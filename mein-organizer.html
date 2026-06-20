@@ -173,6 +173,9 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
     <section id="view-einstellungen" class="hidden"></section>
     <section id="view-einkaufsliste" class="hidden"></section>
     <section id="view-flashcards" class="hidden"></section>
+    <section id="view-gesundheit" class="hidden"></section>
+    <section id="view-buecher" class="hidden"></section>
+    <section id="view-ziele" class="hidden"></section>
   </main>
   <nav id="bottomNav">
     <button data-view="home" onclick="showView('home')"><span class="nav-ico">🏠</span><span class="nav-lbl">Home</span></button>
@@ -201,7 +204,9 @@ let DB={
   baustellen:[{id:"b0",name:"Standard"}], baustelle:[],
   notfallKontakte:[], passwoerter:[], tagebuch:[],
   finanzen:{eintraege:[],budget:0,kategorien:["Essen","Transport","Freizeit","Sonstiges"]},
-  gewohnheiten:[], rezepte:[], einkaufsliste:[], flashcards:[], pruefungen:[]
+  gewohnheiten:[], rezepte:[], einkaufsliste:[], flashcards:[], pruefungen:[],
+  gesundheit:{gewicht:[],schlaf:[],blutdruck:[],wasser:[]},
+  buecher:[], ziele:[], letzteAktionen:[]
 };
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert("Speicher voll! Tipp: weniger/kleinere PDFs & Fotos.\n"+e.message);} if(typeof syncAuto==="function")syncAuto(); }
 function load(){ const r=localStorage.getItem(KEY); if(r){try{DB=deepMerge(DB,JSON.parse(r));}catch(e){}} }
@@ -280,18 +285,19 @@ function lock(){ closeMenu(); document.getElementById("pwInput").value=""; docum
   document.getElementById("app").classList.add("hidden"); document.getElementById("gate").classList.remove("hidden"); initGate(); }
 
 /* ===================== NAVIGATION ===================== */
-const ALL_VIEWS=["home","kalender","schule","baustelle","statistik","notfall","passwort","tagebuch","finanzen","gewohnheiten","rezepte","einstellungen","einkaufsliste","flashcards"];
+const ALL_VIEWS=["home","kalender","schule","baustelle","statistik","notfall","passwort","tagebuch","finanzen","gewohnheiten","rezepte","einstellungen","einkaufsliste","flashcards","gesundheit","buecher","ziele"];
 function showView(v){
   window._curView=v;
   ALL_VIEWS.forEach(x=>document.getElementById("view-"+x).classList.toggle("hidden",x!==v));
   document.querySelectorAll("#bottomNav button[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
-  const renders={home:renderHome,einstellungen:renderEinstellungen,statistik:renderStatistik,notfall:renderNotfall,passwort:renderPasswort,tagebuch:renderTagebuch,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,rezepte:renderRezepte,einkaufsliste:renderEinkaufsliste,flashcards:renderFlashcards};
+  const renders={home:renderHome,einstellungen:renderEinstellungen,statistik:renderStatistik,notfall:renderNotfall,passwort:renderPasswort,tagebuch:renderTagebuch,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,rezepte:renderRezepte,einkaufsliste:renderEinkaufsliste,flashcards:renderFlashcards,gesundheit:renderGesundheit,buecher:renderBuecher,ziele:renderZiele};
+  trackAktion(v);
   updateNavBadges();
   if(renders[v])renders[v]();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function renderAll(){ renderHome(); renderKalender(); renderSchule(); renderBaustelle(); }
-function openMenu(){ const items=[{ico:"📅",t:"Kalender",v:"kalender"},{ico:"🎓",t:"Schule",v:"schule"},{ico:"🏗️",t:"Baustelle",v:"baustelle"},{ico:"📊",t:"Statistik",v:"statistik"},{ico:"🛒",t:"Einkaufsliste",v:"einkaufsliste"},{ico:"🃏",t:"Lernkarten",v:"flashcards"},{ico:"🚨",t:"Notfall-Kontakte",v:"notfall"},{ico:"🔑",t:"Passwort-Manager",v:"passwort"},{ico:"📖",t:"Tagebuch",v:"tagebuch"},{ico:"💶",t:"Finanzen",v:"finanzen"},{ico:"🏅",t:"Gewohnheiten",v:"gewohnheiten"},{ico:"🍳",t:"Rezepte",v:"rezepte"},{ico:"⚙️",t:"Einstellungen",v:"einstellungen"}];
+function openMenu(){ const items=[{ico:"📅",t:"Kalender",v:"kalender"},{ico:"🎓",t:"Schule",v:"schule"},{ico:"🏗️",t:"Baustelle",v:"baustelle"},{ico:"📊",t:"Statistik",v:"statistik"},{ico:"🛒",t:"Einkaufsliste",v:"einkaufsliste"},{ico:"🃏",t:"Lernkarten",v:"flashcards"},{ico:"💪",t:"Gesundheit",v:"gesundheit"},{ico:"📚",t:"Bücher",v:"buecher"},{ico:"🎯",t:"Jahresziele",v:"ziele"},{ico:"🚨",t:"Notfall-Kontakte",v:"notfall"},{ico:"🔑",t:"Passwort-Manager",v:"passwort"},{ico:"📖",t:"Tagebuch",v:"tagebuch"},{ico:"💶",t:"Finanzen",v:"finanzen"},{ico:"🏅",t:"Gewohnheiten",v:"gewohnheiten"},{ico:"🍳",t:"Rezepte",v:"rezepte"},{ico:"⚙️",t:"Einstellungen",v:"einstellungen"}];
   document.getElementById("menuRoot").innerHTML=`<div class="overlay" onclick="if(event.target===this)closeMenu()"><div class="sheet">
     <div style="display:flex;align-items:center;gap:13px;margin-bottom:8px"><div class="avatar grad" style="width:54px;height:54px;font-size:28px;color:#fff">${DB.profil.emoji||"🙂"}</div>
     <div><div style="font-weight:800;font-size:17px">${esc(DB.profil.name||"Ich")}</div><div class="muted">Mein Organizer</div></div></div>
@@ -456,7 +462,7 @@ function renderFaecher(){ const b=document.getElementById("schule_body");
 function addFach(){ const n=val("s_name"); if(!n){alert("Bitte Namen eingeben.");return;} DB.faecher.push({id:uid(),name:n,color:val("s_color")||"#4f5bd5",noten:[],summary:"",wunschnote:"",nextWeight:1,lernSek:0,zeugnisziel:"",zeugnisAnzahl:3}); save(); renderSchule(); }
 function renderFachDetail(el){ const f=DB.faecher.find(x=>x.id===openFach); const avg=fachSchnitt(f); const wunsch=f.wunschnote||"";
   const needed=wunsch?neededGrade(f,parseFloat(wunsch),parseFloat(f.nextWeight||1)):null;
-  el.innerHTML=`<button class="ghost small" onclick="openFach=null;renderSchule()">← Alle Fächer</button><h1 style="margin-top:10px">🎓 ${esc(f.name)}</h1>
+  el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="ghost small" onclick="openFach=null;renderSchule()">← Alle Fächer</button><button class="ghost small" onclick="printFachPDF('${f.id}')">📄 PDF exportieren</button></div><h1 style="margin-top:4px">🎓 ${esc(f.name)}</h1>
     <div class="row" style="margin-bottom:14px"><div class="stat"><div class="big" style="color:${avg?gradeColor(avg):'var(--muted)'}">${avg?avg.toFixed(2):'–'}</div><div class="muted">Ø gewichtet</div></div><div class="stat"><div class="big">${f.noten.length}</div><div class="muted">Noten</div></div><div class="stat"><div class="big">${Math.round((f.lernSek||0)/60)}</div><div class="muted">Lern-Min.</div></div></div>
     ${f.noten.length>1?`<div class="card"><h2>📈 Notenverlauf</h2>${notenChart(f)}</div>`:""}
     <div class="card"><h2>🎯 Wunschnoten-Rechner (nächste Arbeit)</h2><div class="row"><div class="field"><label>Wunsch-Durchschnitt</label><input type="number" id="w_wunsch" min="1" max="6" step="0.1" value="${wunsch}" placeholder="2.0" oninput="updateWunsch()"></div><div class="field"><label>Gewichtung nächste Note</label><input type="number" id="w_weight" min="0.1" step="0.5" value="${f.nextWeight||1}" oninput="updateWunsch()"></div></div><div id="wunsch_out" style="padding:12px;border-radius:11px;background:var(--panel2)">${wunschText(needed)}</div></div>
@@ -701,6 +707,14 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
       <div class="row"><div class="field"><label>Neue PIN (4 Ziffern)</label><input type="tel" id="pin_new" maxlength="4" placeholder="z.B. 1234" style="letter-spacing:6px;font-size:20px"></div><div class="field"><label>PIN wiederholen</label><input type="tel" id="pin_rep" maxlength="4" placeholder="1234" style="letter-spacing:6px;font-size:20px"></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ok" onclick="savePin()">💾 PIN speichern & aktivieren</button>${DB.settings.loginMode==="pin"?`<button class="ghost" onclick="deactivatePin()">🔓 Zurück zu Passwort</button>`:""}</div>
       <p class="muted" id="pin_status" style="margin-top:8px"></p></div>
+    <div class="card"><h2>🔐 Biometrische Anmeldung (Face ID / Fingerabdruck)</h2>
+      <p class="muted" style="margin-bottom:10px">Nutze Face ID oder Fingerabdruck zum Entsperren — funktioniert auf Handy und modernen Laptops.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="grad" onclick="registerBiometric()">🔐 Biometrie aktivieren</button>
+        ${DB.settings.biometricId?`<button class="ghost" onclick="DB.settings.biometricId=null;save();renderEinstellungen()">🗑️ Biometrie löschen</button>`:""}
+      </div>
+      <p class="muted" style="margin-top:8px">${DB.settings.biometricId?"✅ Biometrische Anmeldung ist aktiv.":"❌ Noch nicht aktiviert."}</p>
+    </div>
     <div class="card"><h2>🌍 Sprache / Language</h2>
       <div style="display:flex;gap:10px"><button class="${(DB.settings.lang||"de")==="de"?"grad":"ghost"}" onclick="setLang('de')">🇩🇪 Deutsch</button><button class="${DB.settings.lang==="en"?"grad":"ghost"}" onclick="setLang('en')">🇬🇧 English</button></div></div>
     <div class="card"><h2>🔔 Benachrichtigungen</h2>
@@ -840,6 +854,7 @@ function renderTagebuch(){ const el=document.getElementById("view-tagebuch"); co
     <div class="field"><label>Was war heute besonders?</label><textarea id="tb_text" style="min-height:120px" placeholder="Schreib hier über deinen Tag...">${esc(existing?.text||"")}</textarea></div>
     <div class="field"><label>Dankbar für...</label><input id="tb_dank" placeholder="z.B. gutes Wetter, Freunde..." value="${esc(existing?.dank||"")}"></div>
     <button class="grad" onclick="saveTagebuch()">💾 Speichern</button></div>
+  ${stimmungsVerlauf()}
   <div class="card"><h2>Frühere Einträge</h2>${(DB.tagebuch||[]).filter(e=>e.date!==today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(e=>`<div style="padding:10px;border-radius:11px;background:var(--panel2);margin-bottom:8px"><div style="display:flex;justify-content:space-between"><strong>${fmtDate(e.date)}</strong><span style="font-size:20px">${e.mood||"😊"}</span></div><p style="margin:6px 0">${esc(e.text||"")}</p>${e.dank?`<div class="muted">🙏 ${esc(e.dank)}</div>`:""}</div>`).join("")||'<div class="empty">Noch keine früheren Einträge.</div>'}</div>`; }
 function saveTagebuch(){ const today=iso(new Date()); if(!DB.tagebuch)DB.tagebuch=[]; const i=DB.tagebuch.findIndex(e=>e.date===today); const entry={id:uid(),date:today,mood:document.getElementById("tb_mood")?.value||"😊",text:document.getElementById("tb_text")?.value||"",dank:document.getElementById("tb_dank")?.value||""}; if(i>=0)DB.tagebuch[i]=entry; else DB.tagebuch.push(entry); save(); alert("✅ Eintrag gespeichert!"); }
 
@@ -987,10 +1002,14 @@ ${upcoming.length?`<div style="background:var(--glass);backdrop-filter:blur(20px
 ${miniKalWidget()}
 ${birthdayWidget()}
 ${(()=>{const{score,col,emoji}=produktivScore();return `<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px"><div style="font-size:32px">${emoji}</div><div style="flex:1"><div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:4px">PRODUKTIVITÄTS-SCORE</div><div style="font-size:24px;font-weight:800;color:${col}">${score} / 100</div></div><div onclick="showView('gewohnheiten')" style="background:var(--panel2);border-radius:12px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer">Details ▶</div></div>`;})()}
+${(DB.letzteAktionen||[]).length>1?`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:700;letter-spacing:.06em">🕐 ZULETZT GEÖFFNET</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${(DB.letzteAktionen||[]).slice(0,5).map(a=>`<div onclick="showView('${a.v}')" style="padding:8px 14px;border-radius:12px;background:var(--panel2);cursor:pointer;font-size:13px;font-weight:600;border:1px solid var(--border);transition:.15s" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform=''">${a.lbl}</div>`).join("")}</div>
+</div>`:""}
 <div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)">
   <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-weight:700;letter-spacing:.06em">⚡ SCHNELLZUGRIFF</div>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
-    ${[["📅","Termin","eventModal()"],["✅","To-Do","quickTodo()"],["💶","Ausgabe","showView('finanzen')"],["📖","Tagebuch","showView('tagebuch')"],["🚨","Notfall","showView('notfall')"],["🔑","Passwort","showView('passwort')"],["📊","Statistik","showView('statistik')"],["⚙️","Settings","showView('einstellungen')"]].map(([ico,lbl,action])=>`<div onclick="${action}" style="text-align:center;padding:12px 4px;border-radius:14px;background:var(--panel2);cursor:pointer;transition:.15s;border:1px solid var(--border)" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform=''"><div style="font-size:26px">${ico}</div><div style="font-size:11px;font-weight:600;margin-top:5px;color:var(--muted)">${lbl}</div></div>`).join("")}
+    ${[["📅","Termin","eventModal()"],["✅","To-Do","quickTodo()"],["💶","Ausgabe","showView('finanzen')"],["📖","Tagebuch","showView('tagebuch')"],["💪","Gesundheit","showView('gesundheit')"],["📚","Bücher","showView('buecher')"],["🎯","Ziele","showView('ziele')"],["🃏","Lernkarten","showView('flashcards')"],["🛒","Einkauf","showView('einkaufsliste')"],["🚨","Notfall","showView('notfall')"],["📊","Statistik","showView('statistik')"],["⚙️","Settings","showView('einstellungen')"]].map(([ico,lbl,action])=>`<div onclick="${action}" style="text-align:center;padding:12px 4px;border-radius:14px;background:var(--panel2);cursor:pointer;transition:.15s;border:1px solid var(--border)" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform=''"><div style="font-size:26px">${ico}</div><div style="font-size:11px;font-weight:600;margin-top:5px;color:var(--muted)">${lbl}</div></div>`).join("")}
   </div>
 </div>`;
   // fetch weather
@@ -1303,6 +1322,162 @@ function fachColor(id){const f=DB.faecher.find(x=>x.id===id);return f?f.color||"
 
 /* ===== HABIT RING SVG ===== */
 function habitRing(g,today,size=64){const checked=(g.checks||[]).includes(today);const streak=calcStreak(g);const r=(size/2)-5;const circ=+(2*Math.PI*r).toFixed(1);const pct=Math.min(100,streak*14);const off=+(circ-(pct/100)*circ).toFixed(1);return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--border)" stroke-width="5"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${checked?"var(--accent2)":"var(--accent)"}" stroke-width="5" stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .5s"/><text x="${size/2}" y="${size/2+5}" text-anchor="middle" dominant-baseline="middle" font-size="18">${g.ico||"🏅"}</text></svg>`;}
+
+/* ===== TRACK LETZTE AKTIONEN ===== */
+function trackAktion(view){
+  if(!DB.letzteAktionen)DB.letzteAktionen=[];
+  const labels={home:"🏠 Home",kalender:"📅 Kalender",schule:"🎓 Schule",baustelle:"🏗️ Baustelle",statistik:"📊 Statistik",finanzen:"💶 Finanzen",gewohnheiten:"🏅 Gewohnheiten",einkaufsliste:"🛒 Einkaufsliste",flashcards:"🃏 Lernkarten",gesundheit:"💪 Gesundheit",buecher:"📚 Bücher",ziele:"🎯 Ziele",tagebuch:"📖 Tagebuch",rezepte:"🍳 Rezepte"};
+  if(!labels[view])return;
+  DB.letzteAktionen=DB.letzteAktionen.filter(a=>a.v!==view);
+  DB.letzteAktionen.unshift({v:view,lbl:labels[view],ts:Date.now()});
+  DB.letzteAktionen=DB.letzteAktionen.slice(0,5);
+  save();
+}
+
+/* ===== TASTATURKÜRZEL ===== */
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey&&e.key==="k"){e.preventDefault();globalSearch();}
+  if(e.ctrlKey&&e.key==="n"){e.preventDefault();if(window._curView==="kalender")eventModal();else if(window._curView==="finanzen")document.getElementById("fi_bet")?.focus();else if(window._curView==="einkaufsliste")document.getElementById("ek_name")?.focus();}
+  if(e.ctrlKey&&e.key==="b"){e.preventDefault();exportData();}
+  if(e.key==="Escape"){closeModal();closeMenu();}
+});
+
+/* ===== NEON GLOW ===== */
+(()=>{const s=document.createElement("style");s.textContent=`button.grad:hover{box-shadow:0 0 18px rgba(214,41,118,0.55),0 4px 20px rgba(214,41,118,.3)!important}.card:hover{box-shadow:0 12px 40px rgba(0,0,0,0.12)!important;transition:box-shadow .25s!important}#bottomNav button.active{text-shadow:0 0 8px currentColor}`;document.head.appendChild(s);})();
+
+/* ===== AUTO-BACKUP MITTERNACHT ===== */
+(()=>{function sc(){const n=new Date(),nx=new Date(n);nx.setHours(24,0,5,0);setTimeout(()=>{exportData();sc();},nx-n);}sc();})();
+
+/* ===== WEBAUTHN (Fingerabdruck / Face ID) ===== */
+async function registerBiometric(){
+  if(!window.PublicKeyCredential){alert("Dein Browser unterstützt keine biometrische Anmeldung.");return;}
+  try{const challenge=crypto.getRandomValues(new Uint8Array(32));
+    const cred=await navigator.credentials.create({publicKey:{challenge,rp:{name:"BABAT RED"},user:{id:new Uint8Array(16),name:DB.profil.name||"user",displayName:DB.profil.name||"BABAT"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{userVerification:"required"},timeout:60000}});
+    DB.settings.biometricId=btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));save();alert("✅ Biometrische Anmeldung aktiviert!");renderEinstellungen();
+  }catch(e){alert("Abgebrochen: "+e.message);}
+}
+async function loginBiometric(){if(!DB.settings?.biometricId)return false;try{const challenge=crypto.getRandomValues(new Uint8Array(32));const credId=Uint8Array.from(atob(DB.settings.biometricId),c=>c.charCodeAt(0));await navigator.credentials.get({publicKey:{challenge,allowCredentials:[{type:"public-key",id:credId}],userVerification:"required",timeout:60000}});return true;}catch(e){return false;}}
+
+/* ===== FACH-PDF ===== */
+function printFachPDF(fachId){
+  const f=DB.faecher.find(x=>x.id===fachId);if(!f)return;const avg=fachSchnitt(f);
+  const w=window.open();if(!w){alert("Popup blockiert.");return;}
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(f.name)}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',sans-serif;padding:32px;color:#1c1c2e}.hdr{background:linear-gradient(135deg,${f.color||"#d62976"},#4f5bd5);color:#fff;border-radius:16px;padding:20px 24px;margin-bottom:20px}.hdr h1{font-size:22px;font-weight:800}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}.stat{background:#f5f0ff;border-radius:12px;padding:14px;text-align:center}.big{font-size:28px;font-weight:800;color:#d62976}.lbl{font-size:11px;color:#7a7a8c;margin-top:4px}table{width:100%;border-collapse:collapse;font-size:13px}th{background:#f5f0ff;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;color:#7a7a8c}td{padding:9px 12px;border-bottom:1px solid #f0f0f8}.notiz{background:#fafafa;padding:12px;border-radius:10px;margin-top:16px;font-size:13px;white-space:pre-line}</style></head><body>
+  <div class="hdr"><h1>🎓 ${esc(f.name)}</h1><div style="opacity:.8;font-size:13px">Notenübersicht · ${new Date().toLocaleDateString("de-DE")}</div></div>
+  <div class="stats"><div class="stat"><div class="big">${avg?avg.toFixed(2):"–"}</div><div class="lbl">Ø Gewichtet</div></div><div class="stat"><div class="big">${f.noten.length}</div><div class="lbl">Noten gesamt</div></div><div class="stat"><div class="big">${Math.round((f.lernSek||0)/60)} Min</div><div class="lbl">Lernzeit</div></div></div>
+  <table><thead><tr><th>Datum</th><th>Note</th><th>Typ</th><th>Gewichtung</th><th>Notiz</th></tr></thead><tbody>
+  ${f.noten.map(n=>`<tr><td>${n.datum?new Date(n.datum).toLocaleDateString("de-DE"):"–"}</td><td><strong style="color:${n.wert<=2?"#22c55e":n.wert<=3.5?"#f59e0b":"#ef4444"}">${n.wert}</strong></td><td>${esc(n.typ||"")}</td><td>${n.gewichtung||1}×</td><td>${esc(n.notiz||"")}</td></tr>`).join("")}
+  </tbody></table>${f.summary?`<div class="notiz"><strong>📝 Zusammenfassung:</strong><br>${esc(f.summary)}</div>`:""}
+  <script>window.print()<\/script></body></html>`);w.document.close();
+}
+
+/* ===== GESUNDHEITS-TRACKER ===== */
+function renderGesundheit(){
+  const el=document.getElementById("view-gesundheit");
+  if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};
+  const g=DB.gesundheit;const today=iso(new Date());
+  const wasserHeute=(g.wasser||[]).filter(w=>w.date===today).reduce((s,w)=>s+w.ml,0);
+  const wasserZiel=2000;const wpct=Math.min(100,wasserHeute/wasserZiel*100);
+  const letzteGew=[...g.gewicht].sort((a,b)=>b.date.localeCompare(a.date));
+  const letzterSc=[...g.schlaf].sort((a,b)=>b.date.localeCompare(a.date));
+  const letzterBP=[...g.blutdruck].sort((a,b)=>b.date.localeCompare(a.date));
+  el.innerHTML=`<h1>💪 Gesundheit</h1>
+  <div class="card"><h2>💧 Wasser heute — ${wasserHeute} ml / ${wasserZiel} ml</h2>
+    <div class="progress-bar" style="height:18px;margin-bottom:12px;border-radius:99px"><div class="fill" style="width:${wpct}%;background:${wpct>=100?"var(--accent2)":"#06b6d4"};border-radius:99px;transition:width .5s"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${[150,250,330,500].map(ml=>`<button class="ghost" onclick="addWasser(${ml})">💧 +${ml} ml</button>`).join("")}<button class="danger small" onclick="resetWasser()">Reset</button></div>
+  </div>
+  <div class="card"><h2>⚖️ Gewicht</h2>
+    <div class="row"><div class="field"><label>Datum</label><input type="date" id="gew_date" value="${today}"></div><div class="field"><label>Gewicht (kg)</label><input type="number" id="gew_val" step="0.1" placeholder="72.5"></div></div>
+    <button class="grad" onclick="addGewicht()">＋ Eintragen</button>
+    ${letzteGew.length?`<div style="margin-top:12px">${letzteGew.slice(0,7).map((e,i)=>{const prev=letzteGew[i+1];const diff=prev?+(e.kg-prev.kg).toFixed(1):0;return `<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><strong>${e.kg} kg</strong><span class="muted">${fmtDate(e.date)}</span>${diff!==0?`<span style="color:${diff<0?"var(--accent2)":"var(--danger)"};font-weight:700">${diff>0?"+":""}${diff} kg</span>`:""}</div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
+  </div>
+  <div class="card"><h2>😴 Schlaf</h2>
+    <div class="row"><div class="field"><label>Datum</label><input type="date" id="schlaf_date" value="${today}"></div><div class="field"><label>Eingeschlafen</label><input type="time" id="schlaf_ein" value="23:00"></div><div class="field"><label>Aufgewacht</label><input type="time" id="schlaf_auf" value="07:00"></div><div class="field" style="max-width:100px"><label>Qualität</label><select id="schlaf_qual"><option value="5">😴 Top</option><option value="4">😊 Gut</option><option value="3">😐 OK</option><option value="2">😪 Schlecht</option><option value="1">😵 Sehr schlecht</option></select></div></div>
+    <button class="grad" onclick="addSchlaf()">＋ Eintragen</button>
+    ${letzterSc.length?`<div style="margin-top:12px">${letzterSc.slice(0,5).map(s=>{const stunden=((s.aufH*60+s.aufM)-(s.einH*60+s.einM)+1440)%1440/60;const col=stunden>=8?"var(--accent2)":stunden>=6?"var(--warn)":"var(--danger)";return `<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><span>${s.ein}–${s.auf}</span><span style="color:${col};font-weight:700">${stunden.toFixed(1)} h</span><span>${["","😵","😪","😐","😊","😴"][s.qual||3]}</span><span class="muted">${fmtDate(s.date)}</span></div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
+  </div>
+  <div class="card"><h2>❤️ Blutdruck</h2>
+    <div class="row"><div class="field"><label>Datum</label><input type="date" id="bp_date" value="${today}"></div><div class="field"><label>Systolisch</label><input type="number" id="bp_sys" placeholder="120"></div><div class="field"><label>Diastolisch</label><input type="number" id="bp_dia" placeholder="80"></div><div class="field"><label>Puls</label><input type="number" id="bp_puls" placeholder="72"></div></div>
+    <button class="grad" onclick="addBlutdruck()">＋ Eintragen</button>
+    ${letzterBP.length?`<div style="margin-top:12px">${letzterBP.slice(0,5).map(b=>{const kat=b.sys>=140||b.dia>=90?"🔴 Hoch":b.sys>=130||b.dia>=85?"🟡 Grenzwertig":"🟢 Normal";return `<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><strong>${b.sys}/${b.dia} mmHg</strong>${b.puls?`<span>${b.puls} bpm</span>`:""}<span>${kat}</span><span class="muted">${fmtDate(b.date)}</span></div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
+  </div>`;
+}
+function addWasser(ml){if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};if(!DB.gesundheit.wasser)DB.gesundheit.wasser=[];DB.gesundheit.wasser.push({date:iso(new Date()),ml});save();renderGesundheit();showBackupToast(`💧 +${ml} ml`);}
+function resetWasser(){const t=iso(new Date());if(DB.gesundheit?.wasser)DB.gesundheit.wasser=DB.gesundheit.wasser.filter(w=>w.date!==t);save();renderGesundheit();}
+function addGewicht(){const v=parseFloat(val("gew_val"));if(!v)return;if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};DB.gesundheit.gewicht.push({id:uid(),date:val("gew_date")||iso(new Date()),kg:v});save();renderGesundheit();}
+function addSchlaf(){const ein=val("schlaf_ein"),auf=val("schlaf_auf");if(!ein||!auf)return;const[einH,einM]=ein.split(":").map(Number),[aufH,aufM]=auf.split(":").map(Number);if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};DB.gesundheit.schlaf.push({id:uid(),date:val("schlaf_date")||iso(new Date()),ein,auf,einH,einM,aufH,aufM,qual:parseInt(val("schlaf_qual"))||3});save();renderGesundheit();}
+function addBlutdruck(){const sys=parseInt(val("bp_sys")),dia=parseInt(val("bp_dia"));if(!sys||!dia)return;if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};DB.gesundheit.blutdruck.push({id:uid(),date:val("bp_date")||iso(new Date()),sys,dia,puls:parseInt(val("bp_puls"))||0});save();renderGesundheit();}
+
+/* ===== BÜCHER-TRACKER ===== */
+function renderBuecher(){
+  const el=document.getElementById("view-buecher");const buecher=DB.buecher||[];
+  const lesen=buecher.filter(b=>b.status==="lesen");const gelesen=buecher.filter(b=>b.status==="gelesen");const liste=buecher.filter(b=>b.status==="liste");
+  el.innerHTML=`<h1>📚 Bücher</h1>
+  <div class="card"><h2>＋ Buch hinzufügen</h2>
+    <div class="row"><div class="field"><label>Titel</label><input id="buch_titel" placeholder="z.B. Atomic Habits"></div><div class="field"><label>Autor</label><input id="buch_autor" placeholder="z.B. James Clear"></div></div>
+    <div class="row"><div class="field"><label>Status</label><select id="buch_status"><option value="liste">📋 Leseliste</option><option value="lesen">📖 Lese gerade</option><option value="gelesen">✅ Gelesen</option></select></div><div class="field" style="max-width:90px"><label>Seiten</label><input type="number" id="buch_seiten" placeholder="320"></div><div class="field" style="max-width:110px"><label>Bewertung</label><select id="buch_bew"><option value="0">–</option><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option></select></div></div>
+    <div class="field"><label>Notizen / Zitate</label><textarea id="buch_notiz" style="min-height:60px" placeholder="Was habe ich gelernt?"></textarea></div>
+    <button class="grad" onclick="addBuch()">＋ Hinzufügen</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><span class="pill" style="background:var(--accent);color:#fff">📖 ${lesen.length} aktiv</span><span class="pill" style="background:var(--accent2);color:#fff">✅ ${gelesen.length} gelesen</span><span class="pill">📋 ${liste.length} geplant</span></div>
+  ${lesen.length?`<div class="card"><h2>📖 Lese gerade</h2>${lesen.map(b=>buchCard(b)).join("")}</div>`:""}
+  ${gelesen.length?`<div class="card"><h2>✅ Gelesen</h2>${gelesen.map(b=>buchCard(b)).join("")}</div>`:""}
+  ${liste.length?`<div class="card"><h2>📋 Leseliste</h2>${liste.map(b=>buchCard(b)).join("")}</div>`:""}
+  ${!buecher.length?`<div class="empty">📚 Noch keine Bücher.<br><span style="font-size:12px">Füge dein erstes Buch hinzu!</span></div>`:""}`;
+}
+function buchCard(b){const stars="⭐".repeat(b.bew||0);return `<div style="padding:12px;border-radius:14px;background:var(--panel2);margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="flex:1"><div style="font-weight:700">${esc(b.titel)}</div><div class="muted" style="font-size:12px">${esc(b.autor||"")}${b.seiten?" · "+b.seiten+" S.":""}</div>${stars?`<div style="margin-top:4px">${stars}</div>`:""}</div><div style="display:flex;gap:6px"><select style="font-size:12px;padding:4px 6px;border-radius:8px" onchange="updateBuchStatus('${b.id}',this.value)"><option ${b.status==="liste"?"selected":""} value="liste">📋</option><option ${b.status==="lesen"?"selected":""} value="lesen">📖</option><option ${b.status==="gelesen"?"selected":""} value="gelesen">✅</option></select><button class="danger small" onclick="delBuch('${b.id}')">✕</button></div></div>${b.notiz?`<p style="margin-top:8px;font-size:13px;color:var(--muted);font-style:italic">"${esc(b.notiz.slice(0,120))}${b.notiz.length>120?"...":""}"</p>`:""}</div>`;}
+function addBuch(){const t=val("buch_titel");if(!t)return;if(!DB.buecher)DB.buecher=[];DB.buecher.push({id:uid(),titel:t,autor:val("buch_autor"),status:val("buch_status")||"liste",seiten:parseInt(val("buch_seiten"))||0,bew:parseInt(val("buch_bew"))||0,notiz:val("buch_notiz"),date:iso(new Date())});save();renderBuecher();}
+function delBuch(id){DB.buecher=(DB.buecher||[]).filter(x=>x.id!==id);save();renderBuecher();}
+function updateBuchStatus(id,status){const b=(DB.buecher||[]).find(x=>x.id===id);if(b){b.status=status;save();renderBuecher();}}
+
+/* ===== JAHRESZIELE ===== */
+function renderZiele(){
+  const el=document.getElementById("view-ziele");const ziele=DB.ziele||[];const year=new Date().getFullYear();
+  const aktiv=ziele.filter(z=>!z.done);const done=ziele.filter(z=>z.done);
+  el.innerHTML=`<h1>🎯 Jahresziele ${year}</h1>
+  <div class="card"><h2>Neues Ziel</h2>
+    <div class="row"><div class="field"><label>Ziel</label><input id="ziel_txt" placeholder="z.B. 10 kg abnehmen, Führerschein machen..."></div><div class="field" style="max-width:150px"><label>Kategorie</label><input id="ziel_kat" placeholder="Gesundheit..."></div></div>
+    <div class="row"><div class="field"><label>Frist</label><input type="date" id="ziel_frist"></div><div class="field" style="max-width:110px"><label>Start-Fortschritt %</label><input type="number" id="ziel_pct" min="0" max="100" value="0"></div></div>
+    <div class="field"><label>Meilensteine (einer pro Zeile)</label><textarea id="ziel_ms" style="min-height:60px" placeholder="Schritt 1&#10;Schritt 2&#10;Schritt 3"></textarea></div>
+    <button class="grad" onclick="addZiel()">🎯 Ziel setzen</button></div>
+  ${aktiv.length?`<div class="card"><h2>🚀 Aktive Ziele (${aktiv.length})</h2>${aktiv.map(z=>zielCard(z)).join("")}</div>`:""}
+  ${done.length?`<div class="card" style="opacity:.8"><h2>🏆 Erreicht (${done.length})</h2>${done.map(z=>zielCard(z)).join("")}</div>`:""}
+  ${!ziele.length?`<div class="empty">🎯 Noch keine Ziele.<br><span style="font-size:12px">Setze dein erstes Jahresziel!</span></div>`:""}`;
+}
+function zielCard(z){
+  const pct=Math.min(100,z.pct||0);const col=pct>=100?"var(--accent2)":pct>=50?"var(--warn)":"var(--accent)";
+  const daysLeft=z.frist?Math.round((new Date(z.frist)-new Date())/86400000):null;
+  const ms=z.milestones||[];
+  return `<div style="padding:14px;border-radius:14px;background:var(--panel2);margin-bottom:12px${z.done?";opacity:.7":""}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div style="flex:1"><div style="font-weight:700;font-size:15px">${z.kat?`<span class="pill" style="background:var(--accent);color:#fff;font-size:11px">${esc(z.kat)}</span> `:""} ${esc(z.txt)}</div>
+      ${z.frist?`<div class="muted" style="font-size:12px;margin-top:3px">${daysLeft!==null?(daysLeft>0?`⏳ Noch ${daysLeft} Tage`:daysLeft===0?"📅 Heute!":"⌛ Überfällig"):""}  · ${fmtDate(z.frist)}</div>`:""}</div>
+      <div style="display:flex;gap:5px;flex-shrink:0">
+        <button class="ok small" onclick="updateZielPct('${z.id}',${Math.min(100,pct+10)})">+10%</button>
+        ${!z.done?`<button class="ghost small" onclick="markZielDone('${z.id}')">✅</button>`:""}
+        <button class="danger small" onclick="delZiel('${z.id}')">✕</button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Fortschritt</span><span style="color:${col};font-weight:700">${pct}%</span></div>
+    <div class="progress-bar" style="height:10px"><div class="fill" style="width:${pct}%;background:${col}"></div></div>
+    ${ms.length?`<div style="margin-top:10px">${ms.map((m,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><input type="checkbox" ${m.done?"checked":""} onchange="toggleMilestone('${z.id}',${i})" style="width:16px;flex:0"><span style="${m.done?"text-decoration:line-through;opacity:.5":""}font-size:13px">${esc(m.txt)}</span></div>`).join("")}</div>`:""}
+  </div>`;
+}
+function addZiel(){const t=val("ziel_txt");if(!t)return;if(!DB.ziele)DB.ziele=[];const ms=(val("ziel_ms")||"").split("\n").filter(x=>x.trim()).map(x=>({txt:x.trim(),done:false}));DB.ziele.push({id:uid(),txt:t,kat:val("ziel_kat"),frist:val("ziel_frist")||null,pct:parseInt(val("ziel_pct"))||0,milestones:ms,done:false,date:iso(new Date())});save();renderZiele();}
+function delZiel(id){DB.ziele=(DB.ziele||[]).filter(x=>x.id!==id);save();renderZiele();}
+function markZielDone(id){const z=(DB.ziele||[]).find(x=>x.id===id);if(z){z.done=true;z.pct=100;save();konfetti();renderZiele();}}
+function updateZielPct(id,pct){const z=(DB.ziele||[]).find(x=>x.id===id);if(z){z.pct=pct;if(z.pct===100){z.done=true;konfetti();}save();renderZiele();}}
+function toggleMilestone(zielId,idx){const z=(DB.ziele||[]).find(x=>x.id===zielId);if(!z||!z.milestones[idx])return;z.milestones[idx].done=!z.milestones[idx].done;const dp=Math.round(z.milestones.filter(m=>m.done).length/z.milestones.length*100);z.pct=dp;save();renderZiele();}
+
+/* ===== STIMMUNGSVERLAUF AUS TAGEBUCH ===== */
+function stimmungsVerlauf(){
+  const eintraege=[...DB.tagebuch].sort((a,b)=>a.date.localeCompare(b.date)).slice(-14);
+  if(eintraege.length<2)return"";
+  const mm={"😊":5,"🙂":4,"😐":3,"😢":2,"😡":2,"😍":5,"🤩":5,"😴":3,"😤":2,"🥳":5};
+  const data=eintraege.map(e=>({date:e.date,score:mm[e.stimmung]||3}));
+  const W=300,H=80;
+  const pts=data.map((d,i)=>`${(i/(data.length-1)*W).toFixed(0)},${((5-d.score)/5*H).toFixed(0)}`).join(" ");
+  return `<div class="card"><h2>😊 Stimmungsverlauf (14 Tage)</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%;overflow:visible"><defs><linearGradient id="moodGrad" x1="0" y1="0" x2="1" y2="0">${data.map((d,i)=>`<stop offset="${(i/(data.length-1)*100).toFixed(0)}%" stop-color="${d.score>=4?"#22c55e":d.score>=3?"#f59e0b":"#ef4444"}"/>`).join("")}</linearGradient></defs><polyline points="${pts}" fill="none" stroke="url(#moodGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${data.map((d,i)=>`<circle cx="${(i/(data.length-1)*W).toFixed(0)}" cy="${((5-d.score)/5*H).toFixed(0)}" r="4" fill="${d.score>=4?"#22c55e":d.score>=3?"#f59e0b":"#ef4444"}"><title>${fmtDate(d.date)}: ${eintraege[i].stimmung||""}</title></circle>`).join("")}<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="var(--border)" stroke-width="1"/></svg></div>`;
+}
 
 initGate();
 </script>
