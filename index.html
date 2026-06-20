@@ -1382,6 +1382,26 @@ function renderGesundheit(){
   const letzterSc=[...g.schlaf].sort((a,b)=>b.date.localeCompare(a.date));
   const letzterBP=[...g.blutdruck].sort((a,b)=>b.date.localeCompare(a.date));
   el.innerHTML=`<h1>💪 Gesundheit</h1>
+
+  <div class="card" style="border:2px solid var(--accent);background:linear-gradient(135deg,rgba(214,41,118,0.06),rgba(79,91,213,0.06))">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div style="font-size:36px">⌚</div>
+      <div><h2 style="margin:0">Garmin Connect Import</h2><div class="muted" style="font-size:12px">Exportiere Daten aus Garmin Connect → importiere hier</div></div>
+    </div>
+    <div style="background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px">
+      <strong>So geht's:</strong><br>
+      1. Öffne <strong>Garmin Connect</strong> (App oder garminconnect.com)<br>
+      2. Gehe zu → <strong>Profil → Daten exportieren</strong> (oder direkt zum Bereich Gesundheit/Aktivitäten)<br>
+      3. Lade die <strong>.csv Datei</strong> herunter (Gewicht, Schlaf oder Aktivitäten)<br>
+      4. Klicke unten auf "📂 CSV importieren"
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="grad" onclick="document.getElementById('garmin_file').click()">📂 Garmin CSV importieren</button>
+      <button class="ghost small" onclick="showGarminHilfe()">❓ Hilfe</button>
+    </div>
+    <input type="file" id="garmin_file" accept=".csv,.fit" class="hidden" onchange="importGarminCSV(event)">
+    <div id="garmin_status" style="margin-top:10px;font-size:13px"></div>
+  </div>
   <div class="card"><h2>💧 Wasser heute — ${wasserHeute} ml / ${wasserZiel} ml</h2>
     <div class="progress-bar" style="height:18px;margin-bottom:12px;border-radius:99px"><div class="fill" style="width:${wpct}%;background:${wpct>=100?"var(--accent2)":"#06b6d4"};border-radius:99px;transition:width .5s"></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${[150,250,330,500].map(ml=>`<button class="ghost" onclick="addWasser(${ml})">💧 +${ml} ml</button>`).join("")}<button class="danger small" onclick="resetWasser()">Reset</button></div>
@@ -1400,13 +1420,147 @@ function renderGesundheit(){
     <div class="row"><div class="field"><label>Datum</label><input type="date" id="bp_date" value="${today}"></div><div class="field"><label>Systolisch</label><input type="number" id="bp_sys" placeholder="120"></div><div class="field"><label>Diastolisch</label><input type="number" id="bp_dia" placeholder="80"></div><div class="field"><label>Puls</label><input type="number" id="bp_puls" placeholder="72"></div></div>
     <button class="grad" onclick="addBlutdruck()">＋ Eintragen</button>
     ${letzterBP.length?`<div style="margin-top:12px">${letzterBP.slice(0,5).map(b=>{const kat=b.sys>=140||b.dia>=90?"🔴 Hoch":b.sys>=130||b.dia>=85?"🟡 Grenzwertig":"🟢 Normal";return `<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><strong>${b.sys}/${b.dia} mmHg</strong>${b.puls?`<span>${b.puls} bpm</span>`:""}<span>${kat}</span><span class="muted">${fmtDate(b.date)}</span></div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
-  </div>`;
+  </div>
+  ${(g.aktivitaeten||[]).length?`<div class="card"><h2>🏃 Garmin Aktivitäten <span class="pill" style="background:var(--accent);color:#fff;font-size:11px">⌚ Garmin</span></h2>
+    <div style="overflow-x:auto"><table><thead><tr><th>Datum</th><th>Typ</th><th>Distanz</th><th>Schritte</th><th>⌚ HR ⌀</th><th>Kalorien</th></tr></thead><tbody>
+    ${[...g.aktivitaeten].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(a=>`<tr><td>${fmtDate(a.date)}</td><td>${esc(a.typ)}</td><td>${a.distanzKm?a.distanzKm.toFixed(2)+" km":"–"}</td><td>${a.schritte?a.schritte.toLocaleString("de-DE"):"–"}</td><td>${a.hfAvg?a.hfAvg+" bpm":"–"}</td><td>${a.kalorien||"–"}</td></tr>`).join("")}
+    </tbody></table></div>
+    <button class="danger small" style="margin-top:10px" onclick="if(confirm('Alle Garmin-Aktivitäten löschen?')){DB.gesundheit.aktivitaeten=[];save();renderGesundheit();}">🗑️ Alle löschen</button>
+  </div>`:""}`;
 }
 function addWasser(ml){if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};if(!DB.gesundheit.wasser)DB.gesundheit.wasser=[];DB.gesundheit.wasser.push({date:iso(new Date()),ml});save();renderGesundheit();showBackupToast(`💧 +${ml} ml`);}
 function resetWasser(){const t=iso(new Date());if(DB.gesundheit?.wasser)DB.gesundheit.wasser=DB.gesundheit.wasser.filter(w=>w.date!==t);save();renderGesundheit();}
 function addGewicht(){const v=parseFloat(val("gew_val"));if(!v)return;if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};DB.gesundheit.gewicht.push({id:uid(),date:val("gew_date")||iso(new Date()),kg:v});save();renderGesundheit();}
 function addSchlaf(){const ein=val("schlaf_ein"),auf=val("schlaf_auf");if(!ein||!auf)return;const[einH,einM]=ein.split(":").map(Number),[aufH,aufM]=auf.split(":").map(Number);if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};DB.gesundheit.schlaf.push({id:uid(),date:val("schlaf_date")||iso(new Date()),ein,auf,einH,einM,aufH,aufM,qual:parseInt(val("schlaf_qual"))||3});save();renderGesundheit();}
 function addBlutdruck(){const sys=parseInt(val("bp_sys")),dia=parseInt(val("bp_dia"));if(!sys||!dia)return;if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};DB.gesundheit.blutdruck.push({id:uid(),date:val("bp_date")||iso(new Date()),sys,dia,puls:parseInt(val("bp_puls"))||0});save();renderGesundheit();}
+
+/* ===== GARMIN CSV IMPORT ===== */
+function parseCSVRows(text){
+  const lines=text.trim().split(/\r?\n/);
+  const header=lines[0].split(",").map(h=>h.replace(/^"|"$/g,"").trim().toLowerCase());
+  return lines.slice(1).filter(l=>l.trim()).map(line=>{
+    const cols=[];let cur="",inQ=false;
+    for(const ch of line){if(ch==='"')inQ=!inQ;else if(ch===","&&!inQ){cols.push(cur);cur="";}else cur+=ch;}
+    cols.push(cur);
+    const row={};header.forEach((h,i)=>row[h]=(cols[i]||"").replace(/^"|"$/g,"").trim());
+    return row;
+  });
+}
+
+function garminParseDate(s){
+  if(!s)return null;
+  // Garmin dates: "2024-06-20" or "2024-06-20 06:30:00" or "06/20/2024"
+  let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m)return`${m[1]}-${m[2]}-${m[3]}`;
+  m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if(m)return`${m[3]}-${m[1]}-${m[2]}`;
+  return null;
+}
+
+function detectGarminType(header){
+  const h=header.join(" ");
+  if(h.includes("weight"))return"gewicht";
+  if(h.includes("sleep start")||h.includes("sleep end")||h.includes("deep sleep"))return"schlaf";
+  if(h.includes("steps")||h.includes("distance")||h.includes("calories"))return"aktivitaet";
+  if(h.includes("heart rate")||h.includes("average hr"))return"herzfrequenz";
+  if(h.includes("stress"))return"stress";
+  return"unbekannt";
+}
+
+async function importGarminCSV(ev){
+  const file=ev.target.files[0];if(!file)return;
+  const status=document.getElementById("garmin_status");
+  status.innerHTML=`<span style="color:var(--warn)">⏳ Lese Datei...</span>`;
+  try{
+    const text=await file.text();
+    const rows=parseCSVRows(text);
+    if(!rows.length){status.innerHTML=`<span style="color:var(--danger)">❌ Keine Daten gefunden.</span>`;return;}
+    const headers=Object.keys(rows[0]);
+    const typ=detectGarminType(headers);
+    if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};
+    let importiert=0,doppelt=0;
+
+    if(typ==="gewicht"){
+      rows.forEach(r=>{
+        const date=garminParseDate(r["date"]||r["timestamp"]||r["datum"]);
+        const kg=parseFloat((r["weight"]||r["gewicht"]||r["weight (kg)"]||"").replace(",","."));
+        if(!date||!kg)return;
+        if(DB.gesundheit.gewicht.some(e=>e.date===date)){doppelt++;return;}
+        DB.gesundheit.gewicht.push({id:uid(),date,kg,quelle:"garmin"});importiert++;
+      });
+      status.innerHTML=`<span style="color:var(--accent2)">✅ ${importiert} Gewichtseinträge importiert${doppelt?` (${doppelt} übersprungen — bereits vorhanden)`:""}</span>`;
+    }
+    else if(typ==="schlaf"){
+      rows.forEach(r=>{
+        const startStr=r["sleep start"]||r["beginn"]||"";
+        const endStr=r["sleep end"]||r["ende"]||"";
+        const date=garminParseDate(startStr)||garminParseDate(r["date"]||r["datum"]);
+        if(!date)return;
+        if(DB.gesundheit.schlaf.some(e=>e.date===date)){doppelt++;return;}
+        // Parse times
+        const einM=startStr.match(/(\d{2}:\d{2})/);const aufM=endStr.match(/(\d{2}:\d{2})/);
+        const ein=einM?einM[1]:"22:00";const auf=aufM?aufM[1]:"06:00";
+        const[einH,einMin]=ein.split(":").map(Number),[aufH,aufMin]=auf.split(":").map(Number);
+        const deepMin=parseInt(r["deep sleep"]||r["tiefschlaf"]||0);
+        const totalMin=parseInt(r["total sleep time"]||r["schlafdauer"]||0)||((aufH*60+aufMin)-(einH*60+einMin)+1440)%1440;
+        const qual=totalMin>=480?5:totalMin>=360?4:totalMin>=300?3:totalMin>=240?2:1;
+        DB.gesundheit.schlaf.push({id:uid(),date,ein,auf,einH,einMin,aufH,aufM:aufMin,qual,tiefMin:deepMin,quelle:"garmin"});importiert++;
+      });
+      status.innerHTML=`<span style="color:var(--accent2)">✅ ${importiert} Schlafeinträge importiert${doppelt?` (${doppelt} übersprungen)`:""}</span>`;
+    }
+    else if(typ==="aktivitaet"||typ==="herzfrequenz"){
+      // Speichere als eigene Garmin-Aktivitäten
+      if(!DB.gesundheit.aktivitaeten)DB.gesundheit.aktivitaeten=[];
+      rows.forEach(r=>{
+        const date=garminParseDate(r["date"]||r["datum"]||r["start time"]||r["timestamp"]);
+        if(!date)return;
+        if(DB.gesundheit.aktivitaeten.some(e=>e.date===date&&e.typ===(r["activity type"]||r["typ"]||"Aktivität"))){doppelt++;return;}
+        DB.gesundheit.aktivitaeten.push({
+          id:uid(),date,
+          typ:r["activity type"]||r["typ"]||"Aktivität",
+          schritte:parseInt(r["steps"]||r["schritte"]||0),
+          distanzKm:parseFloat((r["distance (km)"]||r["distance"]||r["distanz"]||"0").replace(",","."))||0,
+          kalorien:parseInt(r["calories"]||r["kalorien"]||0),
+          hfAvg:parseInt(r["average hr"]||r["avg hr"]||r["herzfrequenz"]||0),
+          hfMax:parseInt(r["max hr"]||r["max. hr"]||0),
+          quelle:"garmin"
+        });importiert++;
+      });
+      status.innerHTML=`<span style="color:var(--accent2)">✅ ${importiert} Aktivitäten importiert${doppelt?` (${doppelt} übersprungen)`:""}</span>`;
+    }
+    else{
+      status.innerHTML=`<span style="color:var(--warn)">⚠️ Datei-Typ nicht erkannt. Unterstützt: Gewicht, Schlaf, Aktivitäten.<br><span style="font-size:11px">Spalten gefunden: ${headers.slice(0,6).join(", ")}...</span></span>`;
+      ev.target.value="";return;
+    }
+    save();
+    setTimeout(()=>renderGesundheit(),500);
+  }catch(e){status.innerHTML=`<span style="color:var(--danger)">❌ Fehler beim Lesen: ${e.message}</span>`;}
+  ev.target.value="";
+}
+
+function showGarminHilfe(){
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:420px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">⌚ Garmin CSV exportieren</h2><button class="icon" onclick="closeModal()">✕</button></div>
+  <div style="margin-top:16px;font-size:14px;line-height:1.8">
+    <strong>Auf dem Handy (Garmin Connect App):</strong><br>
+    1. Öffne die Garmin Connect App<br>
+    2. Tippe auf dein Profilbild (oben links)<br>
+    3. Gehe zu <strong>Einstellungen → Daten exportieren</strong><br>
+    4. Wähle: Gewichtsdaten, Schlafdaten oder Aktivitäten<br>
+    5. Tippe auf <strong>CSV exportieren</strong><br>
+    6. Schicke die Datei per AirDrop / WhatsApp / E-Mail an dein Gerät<br><br>
+    <strong>Auf dem PC (connect.garmin.com):</strong><br>
+    1. Melde dich an auf <strong>connect.garmin.com</strong><br>
+    2. Klicke auf dein Profil → <strong>Benutzerprofil</strong><br>
+    3. Links: <strong>Daten exportieren</strong><br>
+    4. Lade die gewünschte CSV-Datei herunter<br><br>
+    <strong>Unterstützte Datei-Typen:</strong><br>
+    ✅ Gewichtsverlauf (Weight)<br>
+    ✅ Schlafanalyse (Sleep)<br>
+    ✅ Aktivitäten / Schritte<br>
+    ✅ Herzfrequenz-Daten
+  </div>
+  <button class="grad" style="width:100%;margin-top:16px" onclick="closeModal()">Verstanden!</button></div></div>`;
+}
 
 /* ===== BÜCHER-TRACKER ===== */
 function renderBuecher(){
