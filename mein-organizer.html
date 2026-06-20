@@ -116,6 +116,7 @@
       <button data-view="kalender" class="active" onclick="showView('kalender')">📅<span class="lbl">Kalender</span></button>
       <button data-view="schule" onclick="showView('schule')">🎓<span class="lbl">Schule</span></button>
       <button data-view="baustelle" onclick="showView('baustelle')">🏗️<span class="lbl">Baustelle</span></button>
+      <button data-view="statistik" onclick="showView('statistik')">📊<span class="lbl">Statistik</span></button>
     </nav>
     <span class="spacer"></span>
     <button class="icon" title="Suche" onclick="globalSearch()" style="font-size:18px">🔍</button>
@@ -125,6 +126,7 @@
     <section id="view-kalender"></section>
     <section id="view-schule" class="hidden"></section>
     <section id="view-baustelle" class="hidden"></section>
+    <section id="view-statistik" class="hidden"></section>
     <section id="view-einstellungen" class="hidden"></section>
   </main>
 </div>
@@ -133,16 +135,17 @@
 
 <script>
 /* ===================== SPEICHER ===================== */
-const KEY="meinOrganizer_v3";
+const KEY="meinOrganizer_v4";
 let DB={
-  pwHash:null, profil:{name:"Ich",emoji:"🙂"},
+  pwHash:null, pinHash:null, profil:{name:"Ich",emoji:"🙂"},
   theme:{grad1:"#feda75",grad2:"#d62976",grad3:"#962fbf",grad4:"#4f5bd5",accent:"#d62976",bg:"#fafafa",mode:"hell"},
-  settings:{feiertage:true,lohn:0,sollProTag:8,sollProWoche:40,lastBackup:null,sync:{url:"",key:"",id:"meine-daten",auto:false}},
+  settings:{feiertage:true,lohn:0,sollProTag:8,sollProWoche:40,lastBackup:null,lang:"de",autoLockMin:0,loginMode:"pw",sync:{url:"",key:"",id:"meine-daten",auto:false},suchverlauf:[]},
   kalender:[], kategorien:[
     {id:"k1",name:"Termin",color:"#4f5bd5"},{id:"k2",name:"Ferien",color:"#22c55e"},
-    {id:"k3",name:"Schule",color:"#d62976"},{id:"k4",name:"Privat",color:"#f59e0b"}
+    {id:"k3",name:"Schule",color:"#d62976"},{id:"k4",name:"Privat",color:"#f59e0b"},
+    {id:"k5",name:"Geburtstag",color:"#f97316"}
   ],
-  faecher:[], stundenplan:[], hausaufgaben:[],
+  faecher:[], stundenplan:[], hausaufgaben:[], todos:[],
   baustellen:[{id:"b0",name:"Standard"}], baustelle:[]
 };
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert("Speicher voll! Tipp: weniger/kleinere PDFs & Fotos.\n"+e.message);} if(typeof syncAuto==="function")syncAuto(); }
@@ -150,6 +153,13 @@ function load(){ const r=localStorage.getItem(KEY); if(r){try{DB=deepMerge(DB,JS
 function deepMerge(base,add){ for(const k in add){ if(Array.isArray(add[k])||typeof add[k]!=="object"||add[k]===null) base[k]=add[k]; else base[k]=deepMerge(base[k]||{},add[k]); } return base; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 async function hash(s){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join(""); }
+
+/* ===================== SPRACHE ===================== */
+const T={
+  de:{kalender:"Kalender",schule:"Schule",baustelle:"Baustelle",einstellungen:"Einstellungen",suche:"Suche",neuerEintrag:"＋ Eintrag",heute:"Heute",monat:"Monat",woche:"Woche",bericht:"📋 Bericht",geburtstag:"Geburtstag",todo:"✅ To-Do",statistik:"📊 Statistik"},
+  en:{kalender:"Calendar",schule:"School",baustelle:"Work Log",einstellungen:"Settings",suche:"Search",neuerEintrag:"＋ Add",heute:"Today",monat:"Month",woche:"Week",bericht:"📋 Report",geburtstag:"Birthday",todo:"✅ To-Do",statistik:"📊 Statistics"}
+};
+function t(k){ return (T[DB.settings.lang||"de"]||T.de)[k]||k; }
 
 /* ===================== THEME / DARK MODE ===================== */
 function applyTheme(){
@@ -166,20 +176,46 @@ function applyTheme(){
 function toggleDark(){ DB.theme.mode = DB.theme.mode==="dunkel"?"hell":"dunkel"; applyTheme(); save(); if(!document.getElementById("view-einstellungen").classList.contains("hidden")) renderEinstellungen(); }
 
 /* ===================== LOGIN ===================== */
-function initGate(){ load(); applyTheme(); const setup=!DB.pwHash;
-  document.getElementById("gateTitle").textContent=setup?"Passwort festlegen":"Willkommen zurück";
-  document.getElementById("gateHint").textContent=setup?"Lege ein Passwort fest. Du brauchst es bei jedem Öffnen.":"Gib dein Passwort ein.";
-  document.getElementById("pwConfirmField").classList.toggle("hidden",!setup); }
+function initGate(){ load(); applyTheme();
+  const isPIN=DB.settings.loginMode==="pin"&&DB.pinHash;
+  const setup=isPIN?false:!DB.pwHash;
+  document.getElementById("gateTitle").textContent=isPIN?"PIN eingeben":setup?"Passwort festlegen":"Willkommen zurück";
+  document.getElementById("gateHint").textContent=isPIN?"Gib deine 4-stellige PIN ein.":setup?"Lege ein Passwort fest.":"Gib dein Passwort ein.";
+  document.getElementById("pwConfirmField").classList.toggle("hidden",!setup||isPIN);
+  document.getElementById("pwInput").type=isPIN?"tel":"password";
+  document.getElementById("pwInput").maxLength=isPIN?4:999;
+  document.getElementById("pwInput").placeholder=isPIN?"• • • •":""; }
 async function gateSubmit(){ const err=document.getElementById("gateErr"); const pw=document.getElementById("pwInput").value; err.textContent="";
   const btn=document.querySelector("#gate button.grad"); btn.textContent="⏳ Bitte warten…"; btn.disabled=true;
+  const isPIN=DB.settings.loginMode==="pin"&&DB.pinHash;
+  if(isPIN){ if(await hash(pw)===DB.pinHash) unlock(); else {err.textContent="Falsche PIN.";btn.textContent="Weiter";btn.disabled=false;} return; }
   if(!DB.pwHash){ const c=document.getElementById("pwConfirm").value;
     if(pw.length<4){err.textContent="Mindestens 4 Zeichen.";btn.textContent="Weiter";btn.disabled=false;return;}
     if(pw!==c){err.textContent="Passwörter stimmen nicht überein.";btn.textContent="Weiter";btn.disabled=false;return;}
     DB.pwHash=await hash(pw); save(); unlock();
   } else { if(await hash(pw)===DB.pwHash) unlock(); else {err.textContent="Falsches Passwort.";btn.textContent="Weiter";btn.disabled=false;} } }
 function unlock(){ document.getElementById("gate").classList.add("hidden"); document.getElementById("app").classList.remove("hidden");
-  document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); unlockSync(); checkBackupReminder(); }
-function forgotPassword(){ if(!confirm("Passwort vergessen?\n\nWICHTIG: Alle deine Daten werden gelöscht, da das Passwort nicht wiederhergestellt werden kann.\n\nWirklich fortfahren?"))return; if(!confirm("Letzte Warnung: ALLE Daten werden unwiderruflich gelöscht!"))return; localStorage.clear(); location.reload(); }
+  document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); renderFAB(); unlockSync(); checkBackupReminder(); startAutoLock(); scheduleHANotifications(); }
+function forgotPassword(){ if(!confirm("Passwort vergessen?\n\nWICHTIG: Alle deine Daten werden gelöscht!\n\nWirklich fortfahren?"))return; if(!confirm("Letzte Warnung: ALLE Daten werden unwiderruflich gelöscht!"))return; localStorage.clear(); location.reload(); }
+
+/* ===================== AUTO-SPERRE ===================== */
+let _lockTimer=null;
+function startAutoLock(){ clearTimeout(_lockTimer); const min=parseInt(DB.settings.autoLockMin)||0; if(!min)return;
+  const reset=()=>{ clearTimeout(_lockTimer); _lockTimer=setTimeout(()=>{ lock(); }, min*60000); };
+  ["click","keydown","touchstart"].forEach(e=>document.addEventListener(e,reset,{passive:true})); reset(); }
+
+/* ===================== FAB SCHNELL-EINTRAG ===================== */
+function renderFAB(){ let fab=document.getElementById("fab"); if(!fab){fab=document.createElement("div");fab.id="fab";document.body.appendChild(fab);}
+  fab.innerHTML=`<div id="fab_btn" onclick="toggleFAB()" style="position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;box-shadow:0 4px 20px rgba(214,41,118,.5);z-index:80;transition:transform .2s" class="grad">＋</div>
+  <div id="fab_menu" style="position:fixed;bottom:90px;right:24px;display:none;flex-direction:column;gap:8px;z-index:80;align-items:flex-end">
+    <div onclick="toggleFAB();eventModal()" class="fab-item">📅 Kalender-Eintrag</div>
+    <div onclick="toggleFAB();showView('schule');schuleMode='hausaufgaben';renderSchule();setTimeout(()=>document.getElementById('ha_titel')?.focus(),100)" class="fab-item">📝 Hausaufgabe</div>
+    <div onclick="toggleFAB();showView('baustelle');setTimeout(()=>document.getElementById('b_date')?.focus(),100)" class="fab-item">🏗️ Arbeitstag</div>
+    <div onclick="toggleFAB();quickTodo()" class="fab-item">✅ To-Do</div>
+  </div>`; }
+function toggleFAB(){ const m=document.getElementById("fab_menu"); const b=document.getElementById("fab_btn"); if(!m)return; const open=m.style.display==="flex"; m.style.display=open?"none":"flex"; b.style.transform=open?"":"rotate(45deg)"; }
+// inject FAB CSS
+document.head.insertAdjacentHTML("beforeend",`<style>.fab-item{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12);white-space:nowrap;transition:.15s} .fab-item:hover{background:var(--panel2)}</style>`);
 function checkBackupReminder(){ const lb=DB.settings.lastBackup; if(!lb){ const days=Math.floor((Date.now()-new Date(DB.settings.firstStart||Date.now()).getTime())/86400000); if(!DB.settings.firstStart){DB.settings.firstStart=new Date().toISOString();save();} if(days>=3) showBackupToast("Du hast noch nie ein Backup erstellt!"); return; } const days=Math.floor((Date.now()-new Date(lb).getTime())/86400000); if(days>=7) showBackupToast(`Letztes Backup vor ${days} Tagen.`); }
 function showBackupToast(msg){ const d=document.createElement("div"); d.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:12px 18px;border-radius:13px;font-size:13px;font-weight:600;z-index:999;display:flex;gap:12px;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,.3);animation:fadeUp .4s both"; d.innerHTML=`💾 ${msg} <button onclick="exportData();this.closest('div').remove()" style="background:var(--accent2);color:#fff;border:none;border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:600">Sichern</button><button onclick="this.closest('div').remove()" style="background:transparent;color:inherit;border:none;cursor:pointer;font-size:16px">✕</button>`; document.body.appendChild(d); setTimeout(()=>d.remove(),10000); }
 async function unlockSync(){ const s=DB.settings.sync; if(!s||!s.auto||!s.url||!s.key||!s.id)return;
@@ -193,11 +229,11 @@ function lock(){ closeMenu(); document.getElementById("pwInput").value=""; docum
   document.getElementById("app").classList.add("hidden"); document.getElementById("gate").classList.remove("hidden"); initGate(); }
 
 /* ===================== NAVIGATION ===================== */
-function showView(v){ ["kalender","schule","baustelle","einstellungen"].forEach(x=>document.getElementById("view-"+x).classList.toggle("hidden",x!==v));
+function showView(v){ ["kalender","schule","baustelle","statistik","einstellungen"].forEach(x=>document.getElementById("view-"+x).classList.toggle("hidden",x!==v));
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
-  if(v==="einstellungen")renderEinstellungen(); window.scrollTo({top:0,behavior:"smooth"}); }
+  if(v==="einstellungen")renderEinstellungen(); else if(v==="statistik")renderStatistik(); window.scrollTo({top:0,behavior:"smooth"}); }
 function renderAll(){ renderKalender(); renderSchule(); renderBaustelle(); }
-function openMenu(){ const items=[{ico:"📅",t:"Kalender",v:"kalender"},{ico:"🎓",t:"Schule",v:"schule"},{ico:"🏗️",t:"Baustelle",v:"baustelle"},{ico:"⚙️",t:"Einstellungen",v:"einstellungen"}];
+function openMenu(){ const items=[{ico:"📅",t:"Kalender",v:"kalender"},{ico:"🎓",t:"Schule",v:"schule"},{ico:"🏗️",t:"Baustelle",v:"baustelle"},{ico:"📊",t:"Statistik",v:"statistik"},{ico:"⚙️",t:"Einstellungen",v:"einstellungen"}];
   document.getElementById("menuRoot").innerHTML=`<div class="overlay" onclick="if(event.target===this)closeMenu()"><div class="sheet">
     <div style="display:flex;align-items:center;gap:13px;margin-bottom:8px"><div class="avatar grad" style="width:54px;height:54px;font-size:28px;color:#fff">${DB.profil.emoji||"🙂"}</div>
     <div><div style="font-weight:800;font-size:17px">${esc(DB.profil.name||"Ich")}</div><div class="muted">Mein Organizer</div></div></div>
@@ -214,18 +250,22 @@ function openMenu(){ const items=[{ico:"📅",t:"Kalender",v:"kalender"},{ico:"�
 function closeMenu(){ document.getElementById("menuRoot").innerHTML=""; }
 function closeModal(){ document.getElementById("modalRoot").innerHTML=""; }
 
-/* ===================== GLOBALE SUCHE (#19) ===================== */
-function globalSearch(){ document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card">
+/* ===================== GLOBALE SUCHE + SUCHVERLAUF ===================== */
+function globalSearch(){ const verlauf=DB.settings.suchverlauf||[];
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">🔍 Suche über alles</h2><button class="icon" onclick="closeModal()">✕</button></div>
   <div class="field" style="margin-top:12px"><input id="gs_input" placeholder="Termine, Noten, Arbeitstage, Hausaufgaben..." oninput="runGlobalSearch()" autofocus></div>
+  ${verlauf.length?`<div style="margin-bottom:8px"><div class="muted" style="font-size:11px;margin-bottom:6px;font-weight:700">🕐 Zuletzt gesucht</div>${verlauf.map(q=>`<span class="pill" style="cursor:pointer" onclick="document.getElementById('gs_input').value='${esc(q)}';runGlobalSearch()">${esc(q)}</span>`).join("")}</div>`:""}
   <div id="gs_out"></div></div></div>`; setTimeout(()=>document.getElementById("gs_input").focus(),50); }
 function runGlobalSearch(){ const q=document.getElementById("gs_input").value.toLowerCase().trim(); const out=document.getElementById("gs_out");
   if(!q){out.innerHTML='<div class="empty">Tippe, um zu suchen.</div>';return;}
+  if(q.length>2){ const v=DB.settings.suchverlauf||[]; if(!v.includes(q)){v.unshift(q);DB.settings.suchverlauf=v.slice(0,5);save();} }
   const res=[];
   DB.kalender.forEach(e=>{ if([e.title,e.ort,e.note,catName(e.catId)].join(" ").toLowerCase().includes(q)) res.push({t:"📅 Termin",txt:`${esc(e.title)} — ${fmtDate(e.date)} ${e.ort?"· "+esc(e.ort):""}`,go:()=>{closeModal();showView("kalender");}}); });
   DB.faecher.forEach(f=>{ f.noten.forEach(n=>{ if([f.name,n.titel,String(n.wert)].join(" ").toLowerCase().includes(q)) res.push({t:"🎓 Note",txt:`${esc(f.name)}: ${n.wert} (${esc(n.titel||"")})`,go:()=>{closeModal();openFach=f.id;schuleMode="faecher";showView("schule");renderSchule();}}); });
     if(f.name.toLowerCase().includes(q)||(f.summary||"").toLowerCase().includes(q)) res.push({t:"🎓 Fach",txt:esc(f.name),go:()=>{closeModal();openFach=f.id;schuleMode="faecher";showView("schule");renderSchule();}}); });
   DB.hausaufgaben.forEach(h=>{ if([h.titel,fachName(h.fachId)].join(" ").toLowerCase().includes(q)) res.push({t:"📝 Hausaufgabe",txt:`${esc(h.titel)} — ${fachName(h.fachId)} ${h.faellig?"· bis "+fmtDate(h.faellig):""}`,go:()=>{closeModal();schuleMode="hausaufgaben";showView("schule");renderSchule();}}); });
+  DB.todos.forEach(td=>{ if(td.text.toLowerCase().includes(q)) res.push({t:"✅ To-Do",txt:esc(td.text),go:()=>{closeModal();schuleMode="todos";showView("schule");renderSchule();}}); });
   DB.baustelle.forEach(e=>{ if([e.desc,fmtDate(e.date),siteName(e.siteId)].join(" ").toLowerCase().includes(q)) res.push({t:"🏗️ Arbeitstag",txt:`${fmtDate(e.date)} — ${(e.start||"")}–${(e.end||"")} ${e.desc?"· "+esc(e.desc.slice(0,40)):""}`,go:()=>{closeModal();bRefDate=e.date;bView="tag";showView("baustelle");renderBaustelle();}}); });
   out.innerHTML=res.length?res.map((r,i)=>`<div class="menu-item" onclick="window._gs[${i}]()"><span class="ico" style="font-size:14px">${r.t.split(" ")[0]}</span><div><div style="font-size:12px;color:var(--muted)">${r.t}</div>${r.txt}</div></div>`).join(""):'<div class="empty">Keine Treffer.</div>';
   window._gs=res.map(r=>r.go); }
@@ -245,10 +285,11 @@ function holidaysForYear(y){ const e=easter(y); return [
 ].map(h=>({...h,id:"hol_"+h.date,catId:"_feiertag",_holiday:true})); }
 function holidaysInRange(from,to){ const y1=+from.slice(0,4),y2=+to.slice(0,4); let out=[]; for(let y=y1;y<=y2;y++) out=out.concat(holidaysForYear(y)); return out.filter(h=>h.date>=from&&h.date<=to); }
 
-/* ===================== WIEDERHOLUNG (#2) ===================== */
+/* ===================== WIEDERHOLUNG ===================== */
 function expandEvents(from,to){ const out=[];
   DB.kalender.forEach(e=>{ const r=e.recur||"none";
     if(r==="none"){ if((e.endDate||e.date)>=from && e.date<=to) out.push(e); return; }
+    if(r==="yearly"){ const y1=+from.slice(0,4),y2=+to.slice(0,4); for(let y=y1;y<=y2;y++){ const ds=e.date.replace(/^\d{4}/,y); if(ds>=from&&ds<=to) out.push({...e,date:ds,_recurFrom:e.id}); } return; }
     let cur=new Date(e.date); const limit=new Date(Math.min(new Date(to).getTime(), e.recurUntil?new Date(e.recurUntil).getTime():new Date(to).getTime())); let g=0;
     while(cur<=limit && g<2000){ const ds=iso(cur); if(ds>=from) out.push({...e,date:ds,_recurFrom:e.id});
       if(r==="daily")cur=addDays(cur,1); else if(r==="weekly")cur=addDays(cur,7); else if(r==="monthly")cur.setMonth(cur.getMonth()+1); else break; g++; } });
@@ -318,7 +359,7 @@ function eventModal(id,presetDate){ const e=id?DB.kalender.find(x=>x.id===id):nu
     <div class="row"><div class="field"><label>Von (Zeit)</label><input type="time" id="e_time" value="${e&&e.time?e.time:""}"></div><div class="field"><label>Bis (Zeit)</label><input type="time" id="e_endTime" value="${e&&e.endTime?e.endTime:""}"></div></div>
     <div class="field"><label>Ort (Wo)</label><input id="e_ort" value="${e?esc(e.ort||""):""}" placeholder="z.B. Praxis Dr. Müller"></div>
     <div class="row"><div class="field"><label>Kategorie</label><select id="e_cat">${DB.kategorien.map(k=>`<option value="${k.id}" ${e&&e.catId===k.id?"selected":""}>${esc(k.name)}</option>`).join("")}</select></div>
-    <div class="field"><label>Wiederholung</label><select id="e_recur">${[["none","Keine"],["daily","Täglich"],["weekly","Wöchentlich"],["monthly","Monatlich"]].map(([v,l])=>`<option value="${v}" ${e&&e.recur===v?"selected":""}>${l}</option>`).join("")}</select></div></div>
+    <div class="field"><label>Wiederholung</label><select id="e_recur">${[["none","Keine"],["daily","Täglich"],["weekly","Wöchentlich"],["monthly","Monatlich"],["yearly","Jährlich 🎂"]].map(([v,l])=>`<option value="${v}" ${e&&e.recur===v?"selected":""}>${l}</option>`).join("")}</select></div></div>
     <div class="field"><label>Wiederholen bis (optional)</label><input type="date" id="e_recurUntil" value="${e&&e.recurUntil?e.recurUntil:""}"></div>
     <div class="field"><label>Notiz</label><textarea id="e_note" placeholder="Details...">${e?esc(e.note||""):""}</textarea></div>
     <button class="grad" style="width:100%" onclick="saveEvent('${id||""}')">💾 Speichern</button></div></div>`; }
@@ -346,12 +387,14 @@ function renderSchule(){ const el=document.getElementById("view-schule"); if(ope
     <button class="${schuleMode==='faecher'?'active grad':''}" onclick="schuleMode='faecher';renderSchule()">Fächer</button>
     <button class="${schuleMode==='stundenplan'?'active grad':''}" onclick="schuleMode='stundenplan';renderSchule()">🗓️ Stundenplan</button>
     <button class="${schuleMode==='hausaufgaben'?'active grad':''}" onclick="schuleMode='hausaufgaben';renderSchule()">📝 Hausaufgaben</button>
+    <button class="${schuleMode==='todos'?'active grad':''}" onclick="schuleMode='todos';renderSchule()">✅ To-Do</button>
     <button class="${schuleMode==='bericht'?'active grad':''}" onclick="schuleMode='bericht';renderSchule()">🔍 Bericht</button></div>
     <div id="schule_body"></div>`;
-  if(schuleMode==="faecher")renderFaecher(); else if(schuleMode==="stundenplan")renderStundenplan(); else if(schuleMode==="hausaufgaben")renderHausaufgaben(); else renderNotenBericht(); }
+  if(schuleMode==="faecher")renderFaecher(); else if(schuleMode==="stundenplan")renderStundenplan(); else if(schuleMode==="hausaufgaben")renderHausaufgaben(); else if(schuleMode==="todos")renderTodos(); else renderNotenBericht(); }
 function renderFaecher(){ const b=document.getElementById("schule_body");
-  b.innerHTML=`<div class="card"><div class="row"><div class="field" style="margin:0"><label>Neues Fach</label><input id="s_name" placeholder="z.B. Mathematik" onkeydown="if(event.key==='Enter')addFach()"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addFach()">＋ Fach erstellen</button></div></div></div>
-    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${DB.faecher.length?DB.faecher.map(f=>{const avg=fachSchnitt(f);return `<div class="card" style="cursor:pointer;margin:0;text-align:center" onclick="openFachDetail('${f.id}')"><h3>${esc(f.name)}</h3><div class="muted">${f.noten.length} Noten</div><div style="font-size:32px;font-weight:800;color:${avg?gradeColor(avg):'var(--muted)'}">${avg?avg.toFixed(2):'–'}</div><div class="muted">Ø gewichtet</div></div>`;}).join(""):'<div class="empty">Noch keine Fächer.</div>'}</div>`; }
+  b.innerHTML=`<div class="card"><div class="row"><div class="field" style="margin:0"><label>Neues Fach</label><input id="s_name" placeholder="z.B. Mathematik" onkeydown="if(event.key==='Enter')addFach()"></div><div class="field" style="flex:0;margin:0"><label>Farbe</label><input type="color" id="s_color" value="#4f5bd5" style="width:46px"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addFach()">＋ Fach erstellen</button></div></div></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${DB.faecher.length?DB.faecher.map(f=>{const avg=fachSchnitt(f);return `<div class="card" style="cursor:pointer;margin:0;text-align:center;border-top:4px solid ${f.color||'var(--accent)'}" onclick="openFachDetail('${f.id}')"><h3>${esc(f.name)}</h3><div class="muted">${f.noten.length} Noten</div><div style="font-size:32px;font-weight:800;color:${avg?gradeColor(avg):'var(--muted)'}">${avg?avg.toFixed(2):'–'}</div><div class="muted">Ø gewichtet</div></div>`;}).join(""):'<div class="empty">Noch keine Fächer.</div>'}</div>`; }
+function addFach(){ const n=val("s_name"); if(!n){alert("Bitte Namen eingeben.");return;} DB.faecher.push({id:uid(),name:n,color:val("s_color")||"#4f5bd5",noten:[],summary:"",wunschnote:"",nextWeight:1,lernSek:0,zeugnisziel:"",zeugnisAnzahl:3}); save(); renderSchule(); }
 function renderFachDetail(el){ const f=DB.faecher.find(x=>x.id===openFach); const avg=fachSchnitt(f); const wunsch=f.wunschnote||"";
   const needed=wunsch?neededGrade(f,parseFloat(wunsch),parseFloat(f.nextWeight||1)):null;
   el.innerHTML=`<button class="ghost small" onclick="openFach=null;renderSchule()">← Alle Fächer</button><h1 style="margin-top:10px">🎓 ${esc(f.name)}</h1>
@@ -361,7 +404,15 @@ function renderFachDetail(el){ const f=DB.faecher.find(x=>x.id===openFach); cons
     <div class="card"><h2>🏁 Zeugnis-Ziel (mehrere Noten planen)</h2><div class="row"><div class="field"><label>Zeugnisziel (Ø)</label><input type="number" id="z_ziel" min="1" max="6" step="0.1" value="${f.zeugnisziel||""}" placeholder="2.5" oninput="updateZeugnis()"></div><div class="field"><label>Noch kommende Noten (Anzahl)</label><input type="number" id="z_anzahl" min="1" step="1" value="${f.zeugnisAnzahl||3}" oninput="updateZeugnis()"></div></div><div id="zeugnis_out" style="padding:12px;border-radius:11px;background:var(--panel2)">${zeugnisText(f)}</div></div>
     <div class="card"><h2>⏱️ Lern-Timer (Pomodoro)</h2><div style="text-align:center"><div id="pomo_disp" style="font-size:44px;font-weight:800;font-variant-numeric:tabular-nums">25:00</div><div style="margin-top:8px"><button class="ok" id="pomo_btn" onclick="pomoToggle('${f.id}')">▶ Start (25 Min)</button> <button class="ghost" onclick="pomoReset()">↺</button></div><div class="muted" style="margin-top:8px">Gesamt-Lernzeit: ${pomoFmt(f.lernSek||0)}</div></div></div>
     <div class="card"><h2>Note eintragen</h2><div class="row"><div class="field" style="max-width:110px"><label>Note (1–6)</label><input type="number" id="n_wert" min="1" max="6" step="0.1" placeholder="2.0"></div><div class="field" style="max-width:120px"><label>Gewichtung</label><input type="number" id="n_gew" min="0.1" step="0.5" value="1"></div><div class="field"><label>Bezeichnung</label><input id="n_titel" placeholder="z.B. Klassenarbeit 1"></div></div><div class="field"><label>Test als PDF (optional, max 3 MB)</label><input type="file" id="n_pdf" accept="application/pdf"></div><button class="ok" onclick="addNote()">＋ Note hinzufügen</button><div style="margin-top:14px">${notenTable(f.noten,true)}</div></div>
-    <div class="card"><h2>Zusammenfassung — was wir gelernt haben</h2><textarea id="f_summary" style="min-height:170px" placeholder="Themen, Stoff...">${esc(f.summary||"")}</textarea><div style="margin-top:10px"><button class="ok" onclick="saveSummary()">💾 Speichern</button><button class="danger" onclick="delFach()" style="margin-left:8px">🗑️ Fach löschen</button></div><p class="muted" id="sumSaved" style="margin-top:8px"></p></div>`; }
+    <div class="card"><h2>Zusammenfassung — was wir gelernt haben</h2><textarea id="f_summary" style="min-height:170px" placeholder="Themen, Stoff...">${esc(f.summary||"")}</textarea><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="ok" onclick="saveSummary()">💾 Speichern</button><button class="ghost" onclick="notenPDF()">🖨️ Noten als PDF</button><button class="danger" onclick="delFach()">🗑️ Fach löschen</button></div><p class="muted" id="sumSaved" style="margin-top:8px"></p></div>`; }
+function notenPDF(){ const f=DB.faecher.find(x=>x.id===openFach); if(!f)return; const avg=fachSchnitt(f); const w=window.open(); if(!w){alert("Popup blockiert.");return;}
+  w.document.write(`<html><head><title>Noten – ${f.name}</title><style>body{font-family:sans-serif;padding:24px;color:#111}h1{font-size:20px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#eee}.avg{font-weight:bold;font-size:16px;margin-top:14px}</style></head><body>
+  <h1>📊 Notenübersicht – ${esc(f.name)}</h1><p style="color:#666">Erstellt: ${new Date().toLocaleDateString("de-DE")}</p>
+  <table><thead><tr><th>#</th><th>Note</th><th>Gewichtung</th><th>Bezeichnung</th></tr></thead><tbody>
+  ${f.noten.map((n,i)=>`<tr><td>${i+1}</td><td><strong>${n.wert}</strong></td><td>${n.gewichtung||1}×</td><td>${esc(n.titel||"")}</td></tr>`).join("")}
+  </tbody></table><div class="avg">Ø gewichtet: ${avg?avg.toFixed(2):"–"}</div>
+  ${f.summary?`<h2 style="margin-top:20px">Zusammenfassung</h2><p>${esc(f.summary)}</p>`:""}
+  <script>window.print()<\/script></body></html>`); w.document.close(); }
 function notenChart(f){ const ns=f.noten; const w=Math.max(260,ns.length*44),h=120,pad=20; const max=6,min=1;
   const pts=ns.map((n,i)=>{ const x=pad+(ns.length===1?0:i*(w-2*pad)/(ns.length-1)); const y=pad+((n.wert-min)/(max-min))*(h-2*pad); return [x,y]; });
   const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
@@ -379,7 +430,7 @@ let _nbSearch="";
 function notenBerichtTable(all){ const el=document.getElementById("nb_search"); if(el)_nbSearch=el.value; const q=_nbSearch.toLowerCase().trim(); let list=all; if(q)list=all.filter(n=>[n.fach,n.titel,String(n.wert)].join(" ").toLowerCase().includes(q));
   if(!list.length)return '<div class="empty">Keine Treffer.</div>';
   return `<table><thead><tr><th>Fach</th><th>Note</th><th>Gew.</th><th>Bezeichnung</th><th>PDF</th></tr></thead><tbody>`+list.map(n=>`<tr><td><strong>${esc(n.fach)}</strong></td><td><span style="color:${gradeColor(n.wert)};font-weight:700">${n.wert}</span></td><td>${n.gewichtung||1}×</td><td>${esc(n.titel||"")}</td><td>${n.pdf?`<button class="ghost small" onclick="openPdfFach('${n.fachId}','${n.id}')">📄</button>`:'<span class="muted">–</span>'}</td></tr>`).join("")+`</tbody></table>`; }
-function addFach(){ const n=val("s_name"); if(!n){alert("Bitte Namen eingeben.");return;} DB.faecher.push({id:uid(),name:n,noten:[],summary:"",wunschnote:"",nextWeight:1,lernSek:0,zeugnisziel:"",zeugnisAnzahl:3}); save(); renderSchule(); }
+/* addFach is defined above in renderFaecher block */
 function openFachDetail(id){ openFach=id; renderSchule(); }
 function delFach(){ if(!confirm("Fach mit allen Noten löschen?"))return; DB.faecher=DB.faecher.filter(f=>f.id!==openFach); openFach=null; save(); renderSchule(); }
 async function addNote(){ const w=parseFloat(val("n_wert")); if(isNaN(w)||w<1||w>6){alert("Note zwischen 1 und 6.");return;} const f=DB.faecher.find(x=>x.id===openFach); const gew=parseFloat(val("n_gew"))||1; const file=document.getElementById("n_pdf").files[0]; let pdf=null;
@@ -442,6 +493,17 @@ function toggleHA(id){ const h=DB.hausaufgaben.find(x=>x.id===id); if(h){h.done=
 function delHA(id){ DB.hausaufgaben=DB.hausaufgaben.filter(h=>h.id!==id); save(); renderSchule(); }
 function fachName(id){ const f=DB.faecher.find(x=>x.id===id); return f?f.name:"Allgemein"; }
 
+/* ---- To-Do Liste ---- */
+function renderTodos(){ const b=document.getElementById("schule_body"); const offen=(DB.todos||[]).filter(t=>!t.done); const erledigt=(DB.todos||[]).filter(t=>t.done);
+  b.innerHTML=`<div class="card"><h2>✅ To-Do Liste</h2><div class="row"><div class="field" style="margin:0"><input id="td_text" placeholder="z.B. Vokabeln lernen" onkeydown="if(event.key==='Enter')addTodo()"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addTodo()">＋</button></div></div></div>
+  <div class="card"><h2>Offen (${offen.length})</h2>${offen.length?offen.map(td=>`<div style="display:flex;gap:10px;align-items:center;padding:9px;border-radius:11px;background:var(--panel2);margin-bottom:7px"><input type="checkbox" style="width:20px;flex:0" onchange="toggleTodo('${td.id}')"><div style="flex:1"><strong>${esc(td.text)}</strong>${td.faellig?`<div class="muted">bis ${fmtDate(td.faellig)}</div>`:""}</div><button class="danger small" onclick="delTodo('${td.id}')">✕</button></div>`).join(""):'<div class="empty">Nichts offen 🎉</div>'}</div>
+  ${erledigt.length?`<div class="card"><h2>Erledigt (${erledigt.length})</h2>${erledigt.map(td=>`<div style="display:flex;gap:10px;align-items:center;padding:9px;border-radius:11px;background:var(--panel2);margin-bottom:7px;opacity:.5"><input type="checkbox" checked style="width:20px;flex:0" onchange="toggleTodo('${td.id}')"><s style="flex:1">${esc(td.text)}</s><button class="danger small" onclick="delTodo('${td.id}')">✕</button></div>`).join("")}</div>`:""}`; }
+function addTodo(){ const t=val("td_text"); if(!t)return; if(!DB.todos)DB.todos=[]; DB.todos.push({id:uid(),text:t,done:false}); save(); renderSchule(); }
+function toggleTodo(id){ const td=(DB.todos||[]).find(x=>x.id===id); if(td){td.done=!td.done;save();renderSchule();} }
+function delTodo(id){ DB.todos=(DB.todos||[]).filter(x=>x.id!==id); save(); renderSchule(); }
+function quickTodo(){ document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card"><h2 style="margin:0 0 12px">✅ Schnelles To-Do</h2><div class="field"><input id="qt_text" placeholder="Was muss erledigt werden?" autofocus onkeydown="if(event.key==='Enter')saveQuickTodo()"></div><button class="grad" style="width:100%" onclick="saveQuickTodo()">＋ Hinzufügen</button></div></div>`; setTimeout(()=>document.getElementById("qt_text")?.focus(),50); }
+function saveQuickTodo(){ const t=document.getElementById("qt_text")?.value?.trim(); if(!t)return; if(!DB.todos)DB.todos=[]; DB.todos.push({id:uid(),text:t,done:false}); save(); closeModal(); showBackupToast("To-Do gespeichert! ✅"); }
+
 /* ===================== 3) BAUSTELLE ===================== */
 let bView="tag"; let bRefDate=iso(new Date()); let bSite="alle";
 function renderBaustelle(){ const el=document.getElementById("view-baustelle");
@@ -457,7 +519,7 @@ function renderBaustelle(){ const el=document.getElementById("view-baustelle");
       <span style="flex:1"></span><select id="b_filter" style="max-width:170px" onchange="bSite=this.value;renderBaustelleContent()"><option value="alle" ${bSite==='alle'?'selected':''}>Alle Baustellen</option>${DB.baustellen.map(s=>`<option value="${s.id}" ${bSite===s.id?'selected':''}>${esc(s.name)}</option>`).join("")}</select></div>
     <div class="card" style="display:flex;align-items:center;gap:10px"><button class="ghost small" onclick="navDate(-1)">◀</button><strong id="b_label" style="flex:1;text-align:center"></strong><button class="ghost small" onclick="navDate(1)">▶</button><button class="ghost small" onclick="bRefDate='${iso(new Date())}';renderBaustelle()">Heute</button><button class="ghost small" onclick="printStunden()">📄 PDF</button></div>
     <div id="b_content"></div>`;
-  renderBaustelleContent(); }
+  renderBaustelleContent(); fetchWetter(); }
 function setBView(v){ bView=v; renderBaustelle(); }
 function navDate(dir){ const d=new Date(bRefDate); if(bView==="tag")d.setDate(d.getDate()+dir); else if(bView==="woche")d.setDate(d.getDate()+7*dir); else if(bView==="monat")d.setMonth(d.getMonth()+dir); else d.setFullYear(d.getFullYear()+dir); bRefDate=iso(d); renderBaustelle(); }
 function bRange(){ const d=new Date(bRefDate); let from,to,labelTxt;
@@ -506,6 +568,59 @@ function resizeImage(file){ return new Promise((res,rej)=>{ const r=new FileRead
 function lightbox(src){ const d=document.createElement("div");d.className="lightbox";d.onclick=()=>d.remove();d.innerHTML=`<img src="${src}">`;document.body.appendChild(d); }
 function delFoto(entryId,idx){ if(!confirm("Foto löschen?"))return; const e=DB.baustelle.find(x=>x.id===entryId); if(!e)return; e.fotos.splice(idx,1); save(); renderBaustelleContent(); }
 
+/* ===================== STATISTIK ===================== */
+function renderStatistik(){ const el=document.getElementById("view-statistik");
+  const totalH=DB.baustelle.reduce((s,e)=>s+entryHours(e),0);
+  const lohn=parseFloat(DB.settings.lohn)||0;
+  const avgNote=()=>{ let sw=0,w=0; DB.faecher.forEach(f=>f.noten.forEach(n=>{const g=n.gewichtung||1;sw+=n.wert*g;w+=g;})); return w?sw/w:0; };
+  const avg=avgNote(); const offeneHAs=DB.hausaufgaben.filter(h=>!h.done).length;
+  const offeneTodos=(DB.todos||[]).filter(t=>!t.done).length;
+  const termine=DB.kalender.length; const today=iso(new Date());
+  const naechste=expandEvents(today,iso(addDays(new Date(),30))).filter(e=>!e._holiday).length;
+  // Monatliche Arbeitsstunden (letzte 6 Monate)
+  const mon=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+  const now=new Date(); const monatsDaten=[];
+  for(let i=5;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); const from=iso(d); const to=iso(new Date(d.getFullYear(),d.getMonth()+1,0));
+    const h=DB.baustelle.filter(e=>e.date>=from&&e.date<=to).reduce((s,e)=>s+entryHours(e),0);
+    monatsDaten.push({lbl:mon[d.getMonth()],h}); }
+  const maxH=Math.max(1,...monatsDaten.map(m=>m.h));
+  const barChart=monatsDaten.map(m=>`<div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:4px"><div style="flex:1;display:flex;align-items:flex-end;width:100%"><div style="width:100%;background:var(--accent);border-radius:6px 6px 0 0;height:${Math.max(4,(m.h/maxH)*100)}px;transition:height .5s"></div></div><div style="font-size:11px;color:var(--muted)">${m.lbl}</div><div style="font-size:11px;font-weight:700">${m.h.toFixed(0)}h</div></div>`).join("");
+  // Notenverteilung
+  const alleNoten=[]; DB.faecher.forEach(f=>f.noten.forEach(n=>alleNoten.push(n.wert)));
+  const noteDist=[1,2,3,4,5,6].map(g=>({g,c:alleNoten.filter(n=>Math.round(n)===g).length}));
+  const maxND=Math.max(1,...noteDist.map(x=>x.c));
+  el.innerHTML=`<h1>📊 Statistik</h1>
+  <div class="row" style="margin-bottom:14px">
+    <div class="stat"><div class="big">${totalH.toFixed(0)} h</div><div class="muted">Arbeitsstunden gesamt</div></div>
+    ${lohn>0?`<div class="stat"><div class="big" style="color:var(--accent2)">${(totalH*lohn).toFixed(0)} €</div><div class="muted">Verdienst gesamt</div></div>`:""}
+    <div class="stat"><div class="big" style="color:${avg?gradeColor(avg):"var(--muted)"}">${avg?avg.toFixed(2):"–"}</div><div class="muted">Noten-Ø gesamt</div></div>
+    <div class="stat"><div class="big" style="color:var(--warn)">${offeneHAs}</div><div class="muted">Offene Hausaufgaben</div></div>
+    <div class="stat"><div class="big">${offeneTodos}</div><div class="muted">Offene To-Dos</div></div>
+    <div class="stat"><div class="big" style="color:var(--accent)">${naechste}</div><div class="muted">Termine (nächste 30 Tage)</div></div>
+  </div>
+  <div class="card"><h2>📈 Arbeitsstunden – letzte 6 Monate</h2><div style="display:flex;gap:8px;align-items:flex-end;height:120px;padding:0 4px">${barChart}</div></div>
+  ${alleNoten.length?`<div class="card"><h2>📊 Notenverteilung (alle Fächer)</h2><div style="display:flex;gap:8px;align-items:flex-end;height:100px">${noteDist.map(x=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;background:${gradeColorHex(x.g)};border-radius:6px 6px 0 0;height:${Math.max(4,(x.c/maxND)*80)}px"></div><div style="font-size:12px;font-weight:700">${x.g}</div><div style="font-size:11px;color:var(--muted)">${x.c}×</div></div>`).join("")}</div></div>`:""}
+  <div class="card"><h2>🎓 Fächer-Übersicht</h2>${DB.faecher.length?`<table><thead><tr><th>Fach</th><th>Noten</th><th>Ø</th><th>Lernzeit</th></tr></thead><tbody>${DB.faecher.map(f=>{const a=fachSchnitt(f);return `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${f.color||"var(--accent)"};margin-right:6px"></span><strong>${esc(f.name)}</strong></td><td>${f.noten.length}</td><td style="color:${a?gradeColor(a):"var(--muted)"}"><strong>${a?a.toFixed(2):"–"}</strong></td><td>${pomoFmt(f.lernSek||0)}</td></tr>`;}).join("")}</tbody></table>`:'<div class="empty">Noch keine Fächer.</div>'}</div>`; }
+
+/* ===================== WETTER-WIDGET ===================== */
+async function fetchWetter(){ try{
+  const r=await fetch("https://ipapi.co/json/"); const loc=await r.json();
+  const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current_weather=true`);
+  const d=await w.json(); const cw=d.current_weather;
+  const codes={0:"☀️ Klar",1:"🌤️ Meist klar",2:"⛅ Bewölkt",3:"☁️ Bedeckt",45:"🌫️ Nebel",48:"🌫️ Nebel",51:"🌦️ Nieselregen",61:"🌧️ Regen",71:"❄️ Schnee",80:"🌧️ Schauer",95:"⛈️ Gewitter"};
+  const desc=codes[cw.weathercode]||"🌡️";
+  const inp=document.getElementById("b_wetter"); if(inp&&!inp.value) inp.value=`${desc}, ${Math.round(cw.temperature)}°C`; }catch(e){} }
+
+/* ===================== BENACHRICHTIGUNGEN ===================== */
+function scheduleHANotifications(){ if(!("Notification" in window)||Notification.permission!=="granted")return;
+  const today=iso(new Date()); const morgen=iso(addDays(new Date(),1));
+  DB.hausaufgaben.filter(h=>!h.done&&(h.faellig===today||h.faellig===morgen)).forEach(h=>{
+    const when=h.faellig===today?"heute":"morgen";
+    new Notification(`📝 Hausaufgabe fällig ${when}`,{body:`${h.titel} (${fachName(h.fachId)})`,icon:""}); }); }
+function requestNotifications(){ if(!("Notification" in window)){alert("Dein Browser unterstützt keine Benachrichtigungen.");return;}
+  Notification.requestPermission().then(p=>{ if(p==="granted"){alert("✅ Benachrichtigungen aktiviert! Du wirst an fällige Hausaufgaben erinnert.");scheduleHANotifications();}
+  else alert("Benachrichtigungen wurden abgelehnt."); }); }
+
 /* ===================== EINSTELLUNGEN ===================== */
 function renderEinstellungen(){ const el=document.getElementById("view-einstellungen"); const t=DB.theme; const s=DB.settings;
   el.innerHTML=`<h1>⚙️ Einstellungen</h1>
@@ -515,6 +630,20 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
     <div class="card"><h2>🏗️ Arbeit</h2><div class="row"><div class="field"><label>Stundenlohn (€)</label><input type="number" id="set_lohn" min="0" step="0.5" value="${s.lohn||""}" oninput="saveSettings()"></div><div class="field"><label>Soll pro Tag (h)</label><input type="number" id="set_soll" min="0" step="0.5" value="${s.sollProTag||""}" oninput="saveSettings()"></div><div class="field"><label>Soll pro Woche (h)</label><input type="number" id="set_sollwoche" min="0" step="0.5" value="${s.sollProWoche||""}" oninput="saveSettings()"></div></div><p class="muted">Alles über dem Soll zählt als Überstunden (Tag: pro Tag, Woche: gesamte Woche).</p></div>
     <div class="card"><h2>📅 Kalender</h2><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" style="width:20px;flex:0" id="set_feiertage" ${s.feiertage?"checked":""} onchange="saveSettings()"> Deutsche Feiertage automatisch anzeigen</label></div>
     <div class="card"><h2>🏷️ Kalender-Kategorien</h2><div id="kat_list"></div><div class="row" style="margin-top:10px"><div class="field" style="margin:0"><label>Neue Kategorie</label><input id="kat_name" placeholder="z.B. Geburtstage"></div><div class="field" style="flex:0;margin:0"><label>Farbe</label><input type="color" id="kat_color" value="#4f5bd5"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addKat()">＋</button></div></div></div>
+    <div class="card"><h2>🔢 PIN-Login</h2>
+      <p class="muted" style="margin-bottom:10px">Statt Passwort kannst du eine 4-stellige PIN verwenden.</p>
+      <div class="row"><div class="field"><label>Neue PIN (4 Ziffern)</label><input type="tel" id="pin_new" maxlength="4" placeholder="z.B. 1234" style="letter-spacing:6px;font-size:20px"></div><div class="field"><label>PIN wiederholen</label><input type="tel" id="pin_rep" maxlength="4" placeholder="1234" style="letter-spacing:6px;font-size:20px"></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ok" onclick="savePin()">💾 PIN speichern & aktivieren</button>${DB.settings.loginMode==="pin"?`<button class="ghost" onclick="deactivatePin()">🔓 Zurück zu Passwort</button>`:""}</div>
+      <p class="muted" id="pin_status" style="margin-top:8px"></p></div>
+    <div class="card"><h2>🌍 Sprache / Language</h2>
+      <div style="display:flex;gap:10px"><button class="${(DB.settings.lang||"de")==="de"?"grad":"ghost"}" onclick="setLang('de')">🇩🇪 Deutsch</button><button class="${DB.settings.lang==="en"?"grad":"ghost"}" onclick="setLang('en')">🇬🇧 English</button></div></div>
+    <div class="card"><h2>🔔 Benachrichtigungen</h2>
+      <p class="muted" style="margin-bottom:10px">Erhalte Erinnerungen für fällige Hausaufgaben.</p>
+      <button class="ok" onclick="requestNotifications()">🔔 Benachrichtigungen aktivieren</button>
+      <p class="muted" style="margin-top:8px">Status: ${typeof Notification!=="undefined"?Notification.permission==="granted"?"✅ Aktiv":Notification.permission==="denied"?"❌ Blockiert":"⏳ Nicht angefragt":"Nicht unterstützt"}</p></div>
+    <div class="card"><h2>🔒 Auto-Sperre</h2>
+      <p class="muted" style="margin-bottom:10px">App automatisch sperren nach Inaktivität.</p>
+      <div class="field"><label>Minuten bis zur Sperre (0 = aus)</label><input type="number" id="set_autolock" min="0" max="120" step="1" value="${DB.settings.autoLockMin||0}" oninput="saveSettings()"></div></div>
     <div class="card"><h2>💾 Daten</h2><button class="ghost" onclick="exportData()">⬇️ Backup sichern</button><button class="ghost" onclick="document.getElementById('importFile2').click()">⬆️ Backup laden</button><input type="file" id="importFile2" accept=".json" class="hidden" onchange="importData(event)"><button class="danger" onclick="resetAll()" style="margin-top:8px">🗑️ Alle Daten löschen</button>${DB.settings.lastBackup?`<p class="muted" style="margin-top:8px">Letztes Backup: ${fmtDate(DB.settings.lastBackup.slice(0,10))}</p>`:""}${storageBar()}</div>
     <div class="card"><h2>☁️ Cloud-Sync (Handy + PC)</h2>
       <p class="muted" style="margin-bottom:12px">Synchronisiere deine Daten über ein kostenloses Supabase-Konto. Trage die 3 Werte ein (Anleitung hat dir Claude gegeben), auf jedem Gerät dieselben.</p>
@@ -528,7 +657,13 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
   renderKatList(); }
 function renderKatList(){ const el=document.getElementById("kat_list"); if(!el)return; el.innerHTML=DB.kategorien.map(k=>`<div style="display:flex;gap:9px;align-items:center;padding:8px;border-radius:11px;background:var(--panel2);margin-bottom:7px"><input type="color" value="${k.color}" style="flex:0;width:46px" oninput="updateKat('${k.id}','color',this.value)"><input value="${esc(k.name)}" style="flex:1" onchange="updateKat('${k.id}','name',this.value)"><button class="danger small" onclick="delKat('${k.id}')">✕</button></div>`).join(""); }
 function saveProfil(){ DB.profil.name=val("p_name")||"Ich"; DB.profil.emoji=val("p_emoji")||"🙂"; save(); document.getElementById("avatarBtn").textContent=DB.profil.emoji; alert("Profil gespeichert."); }
-function saveSettings(){ DB.settings.lohn=parseFloat(val("set_lohn"))||0; DB.settings.sollProTag=parseFloat(val("set_soll"))||0; DB.settings.sollProWoche=parseFloat(val("set_sollwoche"))||0; const fe=document.getElementById("set_feiertage"); if(fe)DB.settings.feiertage=fe.checked; save(); renderBaustelle(); }
+function saveSettings(){ DB.settings.lohn=parseFloat(val("set_lohn"))||0; DB.settings.sollProTag=parseFloat(val("set_soll"))||0; DB.settings.sollProWoche=parseFloat(val("set_sollwoche"))||0; const fe=document.getElementById("set_feiertage"); if(fe)DB.settings.feiertage=fe.checked; DB.settings.autoLockMin=parseInt(val("set_autolock"))||0; save(); startAutoLock(); renderBaustelle(); }
+async function savePin(){ const p=document.getElementById("pin_new")?.value; const r=document.getElementById("pin_rep")?.value; const st=document.getElementById("pin_status");
+  if(!p||p.length!==4||!/^\d{4}$/.test(p)){st.textContent="❌ Bitte genau 4 Ziffern eingeben.";return;}
+  if(p!==r){st.textContent="❌ PINs stimmen nicht überein.";return;}
+  DB.pinHash=await hash(p); DB.settings.loginMode="pin"; save(); st.textContent="✅ PIN gespeichert! Beim nächsten Login wird die PIN abgefragt."; renderEinstellungen(); }
+function deactivatePin(){ DB.settings.loginMode="pw"; DB.pinHash=null; save(); renderEinstellungen(); }
+function setLang(l){ DB.settings.lang=l; save(); renderEinstellungen(); renderAll(); }
 function setColor(k,v){ DB.theme[k]=v; applyTheme(); save(); }
 function resetTheme(){ DB.theme=Object.assign(DB.theme,{grad1:"#feda75",grad2:"#d62976",grad3:"#962fbf",grad4:"#4f5bd5",accent:"#d62976",bg:"#fafafa"}); applyTheme(); save(); renderEinstellungen(); }
 function addKat(){ const n=val("kat_name"); if(!n){alert("Bitte Namen eingeben.");return;} DB.kategorien.push({id:uid(),name:n,color:val("kat_color")||"#4f5bd5"}); save(); renderEinstellungen(); }
