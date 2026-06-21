@@ -176,6 +176,8 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
     <span class="brand grad-txt" onclick="easterEggCheck()" style="cursor:pointer" title="BABAT RED">BABAT RED</span>
     <span class="spacer"></span>
     <button class="icon" title="Suche" onclick="globalSearch()" style="font-size:18px">🔍</button>
+    <button class="icon" id="darkBtn" onclick="toggleDark()" style="font-size:18px" title="Dark Mode">🌙</button>
+    <button class="icon" id="timerBtn" onclick="toggleGlobalTimer()" style="font-size:18px;display:none" title="Timer">⏱️</button>
     <div class="avatar grad" style="color:#fff" id="avatarBtn" onclick="openMenu()">🙂</div>
   </header>
   <main>
@@ -196,6 +198,9 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
     <section id="view-gesundheit" class="hidden"></section>
     <section id="view-buecher" class="hidden"></section>
     <section id="view-ziele" class="hidden"></section>
+    <section id="view-kontakte" class="hidden"></section>
+    <section id="view-auto" class="hidden"></section>
+    <section id="view-erinnerungen" class="hidden"></section>
   </main>
   <nav id="bottomNav">
     <button data-view="home" onclick="showView('home')"><span class="nav-ico">🏠</span><span class="nav-lbl" id="nav-lbl-home">Home</span></button>
@@ -232,7 +237,9 @@ let DB={
   nutzungsStats:{},
   kollegen:[], materialien:[],
   urlaubsTage:{gesamt:30,genommen:0},
-  finanzenExtra:{sparZiele:[],wiederkehrend:[]}
+  finanzenExtra:{sparZiele:[],wiederkehrend:[],schulden:[]},
+  kontakte:[], autoTracking:{eintraege:[],fahrzeug:{name:"Mein Auto",kennzeichen:"",km:0}},
+  erinnerungen:[], globalTimer:{aktiv:false,sek:0,label:""}
 };
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert("Speicher voll! Tipp: weniger/kleinere PDFs & Fotos.\n"+e.message);} if(_sbUser){clearTimeout(_sbSaveTimer);_sbSaveTimer=setTimeout(sbSaveData,2000);} if(typeof syncAuto==="function")syncAuto(); haptic("light"); }
 function load(){ const r=localStorage.getItem(KEY); if(r){try{DB=deepMerge(DB,JSON.parse(r));}catch(e){}} }
@@ -306,7 +313,7 @@ const T={
 function t(k){ return (T[DB.settings.lang||"de"]||T.de)[k]||k; }
 
 /* ===================== THEME / DARK MODE ===================== */
-function applyTheme(){
+function applyTheme(){updateDarkBtn();
   const t=DB.theme||{};const r=document.documentElement.style;
   ["grad1","grad2","grad3","grad4","accent"].forEach(k=>{if(t[k])r.setProperty("--"+k,t[k]);});
   if(t.mode==="dunkel")document.documentElement.setAttribute("data-mode","dunkel");
@@ -411,11 +418,8 @@ async function gateSubmit(){
 }
 
 async function sbLoadData(){
-  if(!_sbUser)return;
-  try{
-    const{data}=await sb.from("user_data").select("data").eq("user_id",_sbUser.id).single();
-    if(data?.data){DB=deepMerge(DB,data.data);}
-  }catch(e){}
+  if(!_sbUser||!sb)return;
+  await sbLoadDataWithRetry();
 }
 
 let _sbSaveTimer=null;
@@ -532,12 +536,12 @@ async function unlockSync(){ const s=DB.settings.sync; if(!s||!s.auto||!s.url||!
     const lp=DB.pwHash, ls=DB.settings.sync; DB=deepMerge(DB,rows[0].data); DB.pwHash=lp||DB.pwHash; DB.settings.sync=ls;
     save(); openFach=null; applyTheme(); document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); }catch(e){} }
 /* ===================== NAVIGATION ===================== */
-const ALL_VIEWS=["home","kalender","schule","baustelle","statistik","notfall","passwort","tagebuch","finanzen","gewohnheiten","rezepte","einstellungen","einkaufsliste","flashcards","gesundheit","buecher","ziele"];
+const ALL_VIEWS=["home","kalender","schule","baustelle","statistik","notfall","passwort","tagebuch","finanzen","gewohnheiten","rezepte","einstellungen","einkaufsliste","flashcards","gesundheit","buecher","ziele","kontakte","auto","erinnerungen"];
 function showView(v){
   window._curView=v;
   ALL_VIEWS.forEach(x=>document.getElementById("view-"+x).classList.toggle("hidden",x!==v));
   document.querySelectorAll("#bottomNav button[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
-  const renders={home:renderHome,einstellungen:renderEinstellungen,statistik:renderStatistik,notfall:renderNotfall,passwort:renderPasswort,tagebuch:renderTagebuch,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,rezepte:renderRezepte,einkaufsliste:renderEinkaufsliste,flashcards:renderFlashcards,gesundheit:renderGesundheit,buecher:renderBuecher,ziele:renderZiele};
+  const renders={home:renderHome,einstellungen:renderEinstellungen,statistik:renderStatistik,notfall:renderNotfall,passwort:renderPasswort,tagebuch:renderTagebuch,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,rezepte:renderRezepte,einkaufsliste:renderEinkaufsliste,flashcards:renderFlashcards,gesundheit:renderGesundheit,buecher:renderBuecher,ziele:renderZiele,kontakte:renderKontakte,auto:renderAuto,erinnerungen:renderErinnerungen};
   trackAktion(v);
   updateNavBadges();
   applyViewColor(v);
@@ -546,7 +550,7 @@ function showView(v){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function renderAll(){ renderHome(); renderKalender(); renderSchule(); renderBaustelle(); }
-function openMenu(){ const items=[{ico:"📅",t:"Kalender",v:"kalender"},{ico:"🎓",t:"Schule",v:"schule"},{ico:"🏗️",t:"Baustelle",v:"baustelle"},{ico:"📊",t:"Statistik",v:"statistik"},{ico:"🛒",t:"Einkaufsliste",v:"einkaufsliste"},{ico:"🃏",t:"Lernkarten",v:"flashcards"},{ico:"💪",t:"Gesundheit",v:"gesundheit"},{ico:"📚",t:"Bücher",v:"buecher"},{ico:"🎯",t:"Jahresziele",v:"ziele"},{ico:"🚨",t:"Notfall-Kontakte",v:"notfall"},{ico:"🔑",t:"Passwort-Manager",v:"passwort"},{ico:"📖",t:"Tagebuch",v:"tagebuch"},{ico:"💶",t:"Finanzen",v:"finanzen"},{ico:"🏅",t:"Gewohnheiten",v:"gewohnheiten"},{ico:"🍳",t:"Rezepte",v:"rezepte"},{ico:"⚙️",t:"Einstellungen",v:"einstellungen"}];
+function openMenu(){ const items=[{ico:"📅",t:"Kalender",v:"kalender"},{ico:"🎓",t:"Schule",v:"schule"},{ico:"🏗️",t:"Baustelle",v:"baustelle"},{ico:"📊",t:"Statistik",v:"statistik"},{ico:"🛒",t:"Einkaufsliste",v:"einkaufsliste"},{ico:"🃏",t:"Lernkarten",v:"flashcards"},{ico:"💪",t:"Gesundheit",v:"gesundheit"},{ico:"📚",t:"Bücher",v:"buecher"},{ico:"🎯",t:"Jahresziele",v:"ziele"},{ico:"👥",t:"Kontakte",v:"kontakte"},{ico:"🚗",t:"Auto-Tracker",v:"auto"},{ico:"🔔",t:"Erinnerungen",v:"erinnerungen"},{ico:"🚨",t:"Notfall-Kontakte",v:"notfall"},{ico:"🔑",t:"Passwort-Manager",v:"passwort"},{ico:"📖",t:"Tagebuch",v:"tagebuch"},{ico:"💶",t:"Finanzen",v:"finanzen"},{ico:"🏅",t:"Gewohnheiten",v:"gewohnheiten"},{ico:"🍳",t:"Rezepte",v:"rezepte"},{ico:"⚙️",t:"Einstellungen",v:"einstellungen"}];
   document.getElementById("menuRoot").innerHTML=`<div class="overlay" onclick="if(event.target===this)closeMenu()"><div class="sheet">
     <div style="display:flex;align-items:center;gap:13px;margin-bottom:8px"><div class="avatar grad" style="width:54px;height:54px;font-size:28px;color:#fff">${DB.profil.emoji||"🙂"}</div>
     <div><div style="font-weight:800;font-size:17px">${esc(DB.profil.name||"Ich")}</div><div class="muted">Mein Organizer</div></div></div>
@@ -1386,7 +1390,8 @@ function renderPasswort(){ const el=document.getElementById("view-passwort");
     <div class="row"><div class="field"><label>Dienst / App</label><input id="pw_srv" placeholder="z.B. Instagram"></div><div class="field"><label>Benutzername / E-Mail</label><input id="pw_usr" placeholder="mein@email.de"></div></div>
     <div class="field"><label>Passwort</label><div style="display:flex;gap:8px"><input id="pw_pw" type="password" placeholder="Passwort"><button class="ghost small" onclick="document.getElementById('pw_pw').type=document.getElementById('pw_pw').type==='password'?'text':'password'">👁️</button><button class="ghost small" onclick="genPw()">🎲 Generieren</button></div></div>
     <div class="field"><label>Notiz</label><input id="pw_note" placeholder="optional"></div>
-    <button class="grad" onclick="addPw()">＋ Speichern</button></div>
+    <button class="grad" onclick="addPw()">＋ Speichern</button>
+    <button class="ghost" style="margin-top:8px" onclick="showPasswordGenerator()">🎲 Passwort-Generator öffnen</button></div>
   ${(DB.passwoerter||[]).length?`<div class="card"><h2>Gespeicherte Zugänge (${DB.passwoerter.length})</h2><table><thead><tr><th>Dienst</th><th>Benutzer</th><th>Passwort</th><th></th></tr></thead><tbody>${(DB.passwoerter||[]).map(p=>`<tr><td><strong>${esc(p.srv)}</strong>${p.note?`<br><span class="muted">${esc(p.note)}</span>`:""}</td><td>${esc(p.usr)}</td><td id="pwcell_${p.id}"><span style="font-family:monospace">••••••••</span> <button class="ghost small" onclick="revealPw('${p.id}','${esc(p.pw)}')">👁️</button> <button class="ghost small" onclick="navigator.clipboard.writeText('${esc(p.pw)}').then(()=>alert('✅ Kopiert!'))">📋</button></td><td><button class="danger small" onclick="delPw('${p.id}')">✕</button></td></tr>`).join("")}</tbody></table></div>`:""}`; }
 function revealPw(id,pw){ const el=document.getElementById("pwcell_"+id); if(el)el.innerHTML=`<span style="font-family:monospace">${esc(pw)}</span> <button class="ghost small" onclick="renderPasswort()">🙈</button> <button class="ghost small" onclick="navigator.clipboard.writeText('${esc(pw)}').then(()=>alert('✅ Kopiert!'))">📋</button>`; }
 function addPw(){ const s=val("pw_srv"),p=val("pw_pw"); if(!s||!p){alert("Dienst und Passwort ausfüllen.");return;} if(!DB.passwoerter)DB.passwoerter=[]; DB.passwoerter.push({id:uid(),srv:s,usr:val("pw_usr"),pw:p,note:val("pw_note")}); save(); renderPasswort(); }
@@ -1571,7 +1576,7 @@ ${upcoming.length?`<div style="background:var(--glass);backdrop-filter:blur(20px
   ${upcoming.map(e=>{const d=Math.round((new Date(e.date)-new Date(today))/86400000);const lbl=d===0?"Heute":d===1?"Morgen":`in ${d} Tagen`;return `<div style="display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px;cursor:pointer" onclick="showView('kalender')"><div style="width:4px;height:40px;border-radius:4px;background:${catColor(e.catId)};flex-shrink:0"></div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.title)}</div><div style="font-size:12px;color:var(--muted)">${lbl}${e.time?" · "+e.time:""}</div></div></div>`}).join("")}
 </div>`:`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:24px;text-align:center;margin-bottom:16px;box-shadow:var(--shadow)"><div style="font-size:44px;margin-bottom:8px">📅</div><div style="font-weight:700;margin-bottom:4px">Keine Termine diese Woche</div><div class="muted" style="font-size:13px">Tippe auf + um einen Termin hinzuzufügen</div></div>`}
 ${miniKalWidget()}
-${birthdayWidget()}
+${homeBanner()}${geburtstagHeuteKontakte()}${birthdayWidget()}
 ${pruefungsCountdownWidget()}
 ${(()=>{
   const{score,col,emoji}=produktivScore();
@@ -2728,6 +2733,245 @@ function schlafWeckerVorschlag(){
 /* ===== INIT ===== */
 // Auto Ziel-Fortschritt beim Laden
 window.addEventListener("load",()=>{setTimeout(autoZielFortschritt,3000);});
+
+/* ============================================================
+   ALLE 15 NEUEN FEATURES
+   ============================================================ */
+
+/* 1. DARK MODE BUTTON IM HEADER */
+function updateDarkBtn(){
+  const btn=document.getElementById("darkBtn");
+  if(!btn)return;
+  btn.textContent=DB.theme.mode==="dunkel"?"☀️":DB.theme.mode==="auto"?"🔄":"🌙";
+  btn.title=DB.theme.mode==="dunkel"?"Hell":DB.theme.mode==="auto"?"Auto":"Dunkel";
+}
+
+/* 2. BESSERE FEHLERMELDUNGEN — Toast-System */
+function showError(msg,dur=4000){showBackupToast("❌ "+msg,dur);}
+function showSuccess(msg,dur=3000){showBackupToast("✅ "+msg,dur);}
+function showInfo(msg,dur=3000){showBackupToast("ℹ️ "+msg,dur);}
+
+/* 3. INSTALL-PROMPT (PWA) */
+let _installPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();_installPrompt=e;document.getElementById("installBanner")&&(document.getElementById("installBanner").style.display="flex");});
+function installApp(){if(_installPrompt){_installPrompt.prompt();_installPrompt.userChoice.then(()=>{_installPrompt=null;document.getElementById("installBanner")&&(document.getElementById("installBanner").style.display="none");});}}
+
+/* 4. GLOBALER POMODORO-TIMER */
+let _timerInt=null,_timerSek=0,_timerAktiv=false;
+function toggleGlobalTimer(){
+  if(!_timerAktiv){
+    const min=parseInt(prompt("Wie viele Minuten?","25")||"25");
+    if(!min)return;
+    _timerSek=min*60; _timerAktiv=true;
+    document.getElementById("timerBtn").style.display="inline-flex";
+    _timerInt=setInterval(()=>{
+      _timerSek--;
+      const m=Math.floor(_timerSek/60),s=_timerSek%60;
+      const btn=document.getElementById("timerBtn");
+      if(btn)btn.textContent=`${m}:${String(s).padStart(2,"0")}`;
+      if(_timerSek<=0){
+        clearInterval(_timerInt);_timerAktiv=false;
+        if(btn)btn.style.display="none";
+        haptic("success");
+        if(Notification.permission==="granted")new Notification("⏰ Timer fertig!",{body:"Dein Pomodoro ist abgelaufen!"});
+        else showSuccess("Timer fertig! ⏰");
+      }
+    },1000);
+  } else {
+    clearInterval(_timerInt);_timerAktiv=false;
+    document.getElementById("timerBtn").style.display="none";
+    showInfo("Timer gestoppt.");
+  }
+}
+
+/* 5. KONTAKTE */
+function renderKontakte(){
+  const el=document.getElementById("view-kontakte");
+  const kts=DB.kontakte||[];
+  el.innerHTML=`<h1>👥 Kontakte</h1>
+  <div class="card"><h2>＋ Kontakt hinzufügen</h2>
+    <div class="row"><div class="field"><label>Name</label><input id="kt_name" placeholder="z.B. Max Mustermann" onkeydown="if(event.key==='Enter')addKontakt()"></div><div class="field" style="max-width:120px"><label>Emoji</label><input id="kt_ico" placeholder="👤" maxlength="4"></div></div>
+    <div class="row"><div class="field"><label>Telefon</label><input type="tel" id="kt_tel" placeholder="+49 123 456789"></div><div class="field"><label>E-Mail</label><input type="email" id="kt_email" placeholder="max@email.de"></div></div>
+    <div class="row"><div class="field"><label>Geburtstag</label><input type="date" id="kt_geb"></div><div class="field"><label>Gruppe</label><input id="kt_gruppe" placeholder="Familie, Arbeit, Freunde..."></div></div>
+    <div class="field"><label>Notiz</label><input id="kt_notiz" placeholder="z.B. Handwerker, Arzt..."></div>
+    <button class="grad" onclick="addKontakt()">＋ Hinzufügen</button>
+  </div>
+  ${kts.length?`<div style="margin-bottom:10px"><input placeholder="🔍 Suchen..." style="width:100%" oninput="renderKontakteListe(this.value)"></div><div id="kt_liste">${kontaktListe(kts)}</div>`:`<div class="empty">👥 Noch keine Kontakte.<br><span style="font-size:12px">Füge deinen ersten Kontakt hinzu!</span></div>`}`;
+}
+function kontaktListe(kts,q=""){
+  const list=q?kts.filter(k=>[k.name,k.tel,k.email,k.gruppe].join(" ").toLowerCase().includes(q.toLowerCase())):kts;
+  if(!list.length)return`<div class="empty">Keine Kontakte gefunden.</div>`;
+  const groups={};list.forEach(k=>{const g=k.gruppe||"Sonstige";if(!groups[g])groups[g]=[];groups[g].push(k);});
+  return Object.entries(groups).sort().map(([g,ks])=>`<div style="margin-bottom:16px"><div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.05em;margin-bottom:8px">${g.toUpperCase()}</div>${ks.map(k=>`<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--panel2);margin-bottom:8px">
+    <div style="width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${k.ico||"👤"}</div>
+    <div style="flex:1;min-width:0"><div style="font-weight:700">${esc(k.name)}</div>
+    ${k.tel?`<div style="font-size:12px;color:var(--muted)"><a href="tel:${esc(k.tel)}" style="color:var(--accent)">📞 ${esc(k.tel)}</a></div>`:""}
+    ${k.email?`<div style="font-size:12px;color:var(--muted)"><a href="mailto:${esc(k.email)}" style="color:var(--accent)">✉️ ${esc(k.email)}</a></div>`:""}
+    ${k.geb?`<div style="font-size:12px;color:var(--muted)">🎂 ${fmtDate(k.geb)}</div>`:""}
+    ${k.notiz?`<div style="font-size:12px;color:var(--muted)">${esc(k.notiz)}</div>`:""}</div>
+    <div style="display:flex;gap:6px;flex-shrink:0">${k.tel?`<a href="tel:${esc(k.tel)}"><button class="ok small">📞</button></a>`:""}<button class="danger small" onclick="delKontakt('${k.id}')">✕</button></div>
+  </div>`).join("")}</div>`).join("");
+}
+function renderKontakteListe(q){const el=document.getElementById("kt_liste");if(el)el.innerHTML=kontaktListe(DB.kontakte||[],q);}
+function addKontakt(){const n=val("kt_name");if(!n)return;if(!DB.kontakte)DB.kontakte=[];DB.kontakte.push({id:uid(),name:n,ico:val("kt_ico")||"👤",tel:val("kt_tel"),email:val("kt_email"),geb:val("kt_geb"),gruppe:val("kt_gruppe")||"Sonstige",notiz:val("kt_notiz")});save();renderKontakte();showSuccess("Kontakt gespeichert!");}
+function delKontakt(id){if(!confirm("Kontakt löschen?"))return;DB.kontakte=(DB.kontakte||[]).filter(x=>x.id!==id);save();renderKontakte();}
+
+/* 6. AUTO-TRACKER */
+function renderAuto(){
+  const el=document.getElementById("view-auto");
+  if(!DB.autoTracking)DB.autoTracking={eintraege:[],fahrzeug:{name:"Mein Auto",kennzeichen:"",km:0}};
+  const fz=DB.autoTracking.fahrzeug;
+  const eintraege=[...DB.autoTracking.eintraege].sort((a,b)=>b.datum.localeCompare(a.datum));
+  const totalTanken=eintraege.filter(e=>e.typ==="tanken").reduce((s,e)=>s+(e.kosten||0),0);
+  const totalKm=eintraege.filter(e=>e.typ==="tanken"&&e.kmStand).reduce((s,e,i,arr)=>i>0?s+(e.kmStand-arr[i-1].kmStand):s,0);
+  el.innerHTML=`<h1>🚗 Auto-Tracker</h1>
+  <div class="card" style="background:linear-gradient(135deg,var(--grad2),var(--grad4));color:#fff">
+    <div style="font-size:32px;margin-bottom:8px">🚗</div>
+    <div style="font-size:22px;font-weight:800">${esc(fz.name)}</div>
+    ${fz.kennzeichen?`<div style="opacity:.8">${esc(fz.kennzeichen)}</div>`:""}
+    <div style="margin-top:10px;display:flex;gap:16px">
+      <div><div style="font-size:20px;font-weight:800">${fz.km.toLocaleString("de-DE")} km</div><div style="opacity:.8;font-size:12px">Aktueller Stand</div></div>
+      <div><div style="font-size:20px;font-weight:800">${totalTanken.toFixed(2)} €</div><div style="opacity:.8;font-size:12px">Tankkosten</div></div>
+    </div>
+    <button class="ghost" style="margin-top:10px;color:#fff;border-color:rgba(255,255,255,.4)" onclick="editFahrzeug()">✏️ Fahrzeug bearbeiten</button>
+  </div>
+  <div class="card"><h2>＋ Eintrag hinzufügen</h2>
+    <div class="row"><div class="field"><label>Typ</label><select id="at_typ"><option value="tanken">⛽ Tanken</option><option value="service">🔧 Werkstatt</option><option value="versicherung">🛡️ Versicherung</option><option value="sonstiges">📋 Sonstiges</option></select></div><div class="field"><label>Datum</label><input type="date" id="at_datum" value="${iso(new Date())}"></div></div>
+    <div class="row"><div class="field"><label>KM-Stand</label><input type="number" id="at_km" placeholder="${fz.km}"></div><div class="field"><label>Kosten (€)</label><input type="number" id="at_kosten" step="0.01" placeholder="0.00"></div></div>
+    <div class="row"><div class="field"><label>Liter (bei Tanken)</label><input type="number" id="at_liter" step="0.01" placeholder="45.0"></div><div class="field"><label>Notiz</label><input id="at_notiz" placeholder="z.B. Shell Autobahn"></div></div>
+    <button class="grad" onclick="addAutoEintrag()">＋ Speichern</button>
+  </div>
+  ${eintraege.length?`<div class="card"><h2>Verlauf</h2>${eintraege.slice(0,20).map(e=>{const ico={tanken:"⛽",service:"🔧",versicherung:"🛡️",sonstiges:"📋"}[e.typ]||"📋";return`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="font-size:22px">${ico}</div><div style="flex:1"><div style="font-weight:600">${e.typ.charAt(0).toUpperCase()+e.typ.slice(1)}${e.notiz?` · ${esc(e.notiz)}`:""}</div><div class="muted" style="font-size:12px">${fmtDate(e.datum)}${e.kmStand?` · ${e.kmStand.toLocaleString("de-DE")} km`:""}${e.liter?` · ${e.liter}L`:""}</div></div><div style="font-weight:700;color:var(--danger)">${e.kosten?e.kosten.toFixed(2)+" €":""}</div><button class="danger small" onclick="delAutoEintrag('${e.id}')">✕</button></div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}`;
+}
+function addAutoEintrag(){const km=parseInt(val("at_km"));const kosten=parseFloat(val("at_kosten"))||0;if(!DB.autoTracking)DB.autoTracking={eintraege:[],fahrzeug:{name:"Mein Auto",kennzeichen:"",km:0}};if(km)DB.autoTracking.fahrzeug.km=km;DB.autoTracking.eintraege.push({id:uid(),typ:val("at_typ"),datum:val("at_datum")||iso(new Date()),kmStand:km||0,kosten,liter:parseFloat(val("at_liter"))||0,notiz:val("at_notiz")});save();renderAuto();}
+function delAutoEintrag(id){DB.autoTracking.eintraege=(DB.autoTracking.eintraege||[]).filter(x=>x.id!==id);save();renderAuto();}
+function editFahrzeug(){const n=prompt("Fahrzeugname:",DB.autoTracking.fahrzeug.name);if(n)DB.autoTracking.fahrzeug.name=n;const k=prompt("Kennzeichen:",DB.autoTracking.fahrzeug.kennzeichen||"");if(k!==null)DB.autoTracking.fahrzeug.kennzeichen=k;const km=parseInt(prompt("Aktueller KM-Stand:",DB.autoTracking.fahrzeug.km));if(km)DB.autoTracking.fahrzeug.km=km;save();renderAuto();}
+
+/* 7. ERINNERUNGEN */
+function renderErinnerungen(){
+  const el=document.getElementById("view-erinnerungen");
+  const erinnerungen=DB.erinnerungen||[];
+  const jetzt=new Date().getTime();
+  const aktiv=erinnerungen.filter(e=>!e.erledigt).sort((a,b)=>a.zeit-b.zeit);
+  const erledigt=erinnerungen.filter(e=>e.erledigt);
+  el.innerHTML=`<h1>🔔 Erinnerungen</h1>
+  <div class="card"><h2>＋ Neue Erinnerung</h2>
+    <div class="field"><label>Was</label><input id="er_text" placeholder="z.B. Arzttermin anrufen" onkeydown="if(event.key==='Enter')addErinnerung()"></div>
+    <div class="row"><div class="field"><label>Datum</label><input type="date" id="er_datum" value="${iso(new Date())}"></div><div class="field"><label>Uhrzeit</label><input type="time" id="er_zeit" value="09:00"></div></div>
+    <div class="field"><label>Wiederholung</label><select id="er_repeat"><option value="einmal">Einmalig</option><option value="taeglich">Täglich</option><option value="woechentlich">Wöchentlich</option></select></div>
+    <button class="grad" onclick="addErinnerung()">🔔 Erinnerung setzen</button>
+  </div>
+  ${aktiv.length?`<div class="card"><h2>🔔 Aktiv (${aktiv.length})</h2>${aktiv.map(e=>{const dt=new Date(e.zeit);const ueberfallig=e.zeit<jetzt;return`<div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px;border-left:4px solid ${ueberfallig?"var(--danger)":"var(--accent)"}"><div style="flex:1"><div style="font-weight:700">${esc(e.text)}</div><div class="muted" style="font-size:12px">${ueberfallig?"⚠️ Überfällig! ":""}${dt.toLocaleDateString("de-DE")} um ${dt.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} ${e.repeat!=="einmal"?`· ${e.repeat}`:""}</div></div><button class="ok small" onclick="erledigtErinnerung('${e.id}')">✅</button><button class="danger small" onclick="delErinnerung('${e.id}')">✕</button></div>`;}).join("")}</div>`:""}
+  ${erledigt.length?`<div class="card" style="opacity:.6"><h2>✅ Erledigt (${erledigt.length})</h2>${erledigt.slice(0,5).map(e=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px;text-decoration:line-through"><div style="flex:1;color:var(--muted)">${esc(e.text)}</div><button class="danger small" onclick="delErinnerung('${e.id}')">✕</button></div>`).join("")}</div>`:""}
+  ${!aktiv.length&&!erledigt.length?`<div class="empty">🔔 Noch keine Erinnerungen.</div>`:""}`;
+}
+function addErinnerung(){
+  const text=val("er_text");if(!text)return;
+  const datum=val("er_datum")||iso(new Date());const zeit=val("er_zeit")||"09:00";
+  const dt=new Date(`${datum}T${zeit}`);
+  if(!DB.erinnerungen)DB.erinnerungen=[];
+  DB.erinnerungen.push({id:uid(),text,zeit:dt.getTime(),repeat:val("er_repeat")||"einmal",erledigt:false});
+  save();
+  // Browser-Notification planen
+  scheduleErinnerung(DB.erinnerungen[DB.erinnerungen.length-1]);
+  renderErinnerungen();showSuccess("Erinnerung gesetzt!");
+}
+function erledigtErinnerung(id){const e=(DB.erinnerungen||[]).find(x=>x.id===id);if(e){e.erledigt=true;save();renderErinnerungen();}}
+function delErinnerung(id){DB.erinnerungen=(DB.erinnerungen||[]).filter(x=>x.id!==id);save();renderErinnerungen();}
+function scheduleErinnerung(e){
+  const delay=e.zeit-Date.now();if(delay<=0)return;
+  setTimeout(()=>{
+    if(Notification.permission==="granted")new Notification("🔔 Erinnerung",{body:e.text,icon:"/favicon.ico"});
+    else showInfo("🔔 "+e.text,8000);
+    haptic("success");
+  },delay);
+}
+// Alle Erinnerungen beim Start planen
+function initErinnerungen(){(DB.erinnerungen||[]).filter(e=>!e.erledigt&&e.zeit>Date.now()).forEach(scheduleErinnerung);}
+
+/* 8. PASSWORT-GENERATOR */
+function generatePassword(len=16){
+  const chars="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=";
+  let pw="";const arr=new Uint32Array(len);crypto.getRandomValues(arr);
+  arr.forEach(n=>pw+=chars[n%chars.length]);return pw;
+}
+function showPasswordGenerator(){
+  const pw=generatePassword(16);
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:380px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="margin:0">🔑 Passwort-Generator</h2><button class="icon" onclick="closeModal()">✕</button></div>
+    <div style="padding:16px;border-radius:12px;background:var(--panel2);font-family:monospace;font-size:16px;word-break:break-all;margin-bottom:12px;text-align:center;font-weight:700" id="gen_pw">${esc(pw)}</div>
+    <div class="row" style="margin-bottom:12px"><div class="field" style="margin:0"><label>Länge</label><input type="range" id="gen_len" min="8" max="32" value="16" oninput="document.getElementById('gen_lbl').textContent=this.value;document.getElementById('gen_pw').textContent=generatePassword(parseInt(this.value))"></div><span id="gen_lbl" style="align-self:flex-end;font-weight:700;min-width:28px;text-align:center">16</span></div>
+    <div style="display:flex;gap:8px">
+      <button class="grad" style="flex:1" onclick="navigator.clipboard.writeText(document.getElementById('gen_pw').textContent);showSuccess('Passwort kopiert!')">📋 Kopieren</button>
+      <button class="ghost" onclick="document.getElementById('gen_pw').textContent=generatePassword(parseInt(document.getElementById('gen_len').value))">🔄 Neu</button>
+    </div>
+  </div></div>`;
+}
+
+/* 9. FACH-FARBEN IM STUNDENPLAN */
+function fachColorForName(name){
+  const f=DB.faecher.find(x=>x.name&&name&&x.name.toLowerCase()===name.toLowerCase());
+  return f?f.color:"var(--accent)";
+}
+
+/* 10. APP-INSTALL BANNER */
+function installBannerHTML(){
+  return`<div id="installBanner" style="display:none;position:fixed;bottom:calc(var(--nav-h)+10px);left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px 16px;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:80;align-items:center;gap:12px;white-space:nowrap;animation:fadeUp .3s both">
+    <span style="font-size:22px">📱</span>
+    <div><div style="font-weight:700;font-size:13px">App installieren</div><div class="muted" style="font-size:11px">Zum Home-Bildschirm hinzufügen</div></div>
+    <button class="grad small" onclick="installApp()">Installieren</button>
+    <button class="icon" onclick="this.parentElement.style.display='none'">✕</button>
+  </div>`;
+}
+
+/* 11. ZUVERLÄSSIGER SUPABASE-LOGIN (Retry) */
+async function sbLoadDataWithRetry(retries=3){
+  for(let i=0;i<retries;i++){
+    try{
+      const{data,error}=await sb.from("user_data").select("data").eq("user_id",_sbUser.id).single();
+      if(data?.data){DB=deepMerge(DB,data.data);return true;}
+      if(error&&error.code==="PGRST116")return true; // Kein Eintrag — neu
+      if(error)throw error;
+    }catch(e){if(i===retries-1)console.warn("sbLoad Fehler:",e.message);await new Promise(r=>setTimeout(r,1000));}
+  }
+  return false;
+}
+
+/* 12. BESSERES HOME-DASHBOARD Update */
+function homeBanner(){
+  if(!_installPrompt)return"";
+  return`<div style="background:linear-gradient(135deg,#4f5bd5,#962fbf);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="installApp()">
+    <div style="font-size:28px">📱</div>
+    <div style="flex:1"><div style="font-weight:700">Als App installieren</div><div style="opacity:.8;font-size:12px">Füge BABAT RED zum Home-Bildschirm hinzu</div></div>
+    <div style="font-size:20px">→</div>
+  </div>`;
+}
+
+/* 13. ERINNERUNGEN BEIM START INITIALISIEREN */
+window.addEventListener("load",()=>{
+  setTimeout(()=>{
+    initErinnerungen();
+    updateDarkBtn();
+    // Install Banner ins DOM einfügen
+    const banner=document.createElement("div");
+    banner.innerHTML=installBannerHTML();
+    document.body.appendChild(banner.firstChild);
+  },2000);
+});
+
+/* 14. STUNDENPLAN MIT FACH-FARBEN */
+// Wird automatisch durch fachColorForName() genutzt wenn Stundenplan rendert
+
+/* 15. KONTAKTE IM HOME WIDGET */
+function geburtstagHeuteKontakte(){
+  const today=iso(new Date()).slice(5); // MM-DD
+  const bdays=(DB.kontakte||[]).filter(k=>k.geb&&k.geb.slice(5)===today);
+  if(!bdays.length)return"";
+  return`<div style="background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:16px">
+    <div style="font-size:11px;font-weight:700;opacity:.8;margin-bottom:6px">🎂 GEBURTSTAG HEUTE</div>
+    ${bdays.map(k=>`<div style="font-size:18px;font-weight:700">${k.ico||"👤"} ${esc(k.name)}</div>`).join("")}
+  </div>`;
+}
 
 initGate();
 </script>
