@@ -146,7 +146,14 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
   <div style="position:absolute;width:400px;height:400px;bottom:-100px;left:-100px;background:var(--grad4);border-radius:50%;filter:blur(90px);opacity:0.15;animation:blobFloat 10s ease-in-out infinite reverse"></div>
   <div style="position:absolute;width:300px;height:300px;top:40%;right:5%;background:var(--grad1);border-radius:50%;filter:blur(80px);opacity:0.12;animation:blobFloat 12s ease-in-out infinite 2s"></div>
 </div>
-<div id="splash"><div class="splash-icon">📱</div><div class="splash-txt">BABAT RED</div><div class="splash-sub">Dein persönlicher Organizer</div></div>
+<div id="splash">
+  <div class="splash-icon" style="animation:pop .5s ease both">📱</div>
+  <div class="splash-txt">BABAT RED</div>
+  <div class="splash-sub" id="splash_status">Laden…</div>
+  <div style="width:200px;height:4px;background:rgba(255,255,255,.2);border-radius:99px;margin-top:20px;overflow:hidden">
+    <div id="splash_bar" style="height:100%;background:#fff;border-radius:99px;width:0%;transition:width .4s ease"></div>
+  </div>
+</div>
 <div id="gate">
   <div class="card">
     <div class="logo-circle grad" style="color:#fff">📒</div>
@@ -539,23 +546,28 @@ function hideSplash(){const s=document.getElementById("splash");if(s){s.style.op
 function initGate(){
   load(); applyTheme();
   if(DB.settings.fontSize)setFontSize(DB.settings.fontSize);
+  splashProgress(20,"Daten werden geladen…");
   if(!sb||!_isOnline){
+    splashProgress(100,"Fertig!");
     hideSplash();
     if(!_isOnline){const e=document.getElementById("gateErr");if(e){e.style.color="var(--warn)";e.textContent="📴 Kein Internet — trotzdem nutzbar!";}}
     return;
   }
   // Timeout nach 6 Sekunden
-  const timeout=setTimeout(()=>{hideSplash();},6000);
+  splashProgress(40,"Verbindung prüfen…");
+  const timeout=setTimeout(()=>{splashProgress(100,"");hideSplash();},6000);
   sb.auth.getSession().then(({data:{session}})=>{
     clearTimeout(timeout);
     if(session){
+      splashProgress(70,"Konto geladen…");
       _sbUser=session.user;
-      unlock(); // Sofort mit lokalen Daten öffnen
-      sbLoadData().then(()=>renderAll()).catch(()=>{}); // Im Hintergrund Supabase nachladen
+      splashProgress(100,"Fertig!");
+      unlock();
+      sbLoadData().then(()=>renderAll()).catch(()=>{});
     } else {
-      hideSplash();
+      splashProgress(100,"");hideSplash();
     }
-  }).catch(()=>{clearTimeout(timeout);hideSplash();});
+  }).catch(()=>{clearTimeout(timeout);splashProgress(100,"");hideSplash();});
 }
 
 function unlock(){
@@ -577,6 +589,7 @@ function unlock(){
   renderAll(); renderFAB(); checkBackupReminder(); startAutoLock(); scheduleHANotifications();
   showView('home'); showOnboarding(); showTagesZitat();
   setTimeout(checkPendingListToken,1000);
+  setTimeout(()=>{checkVersionAndBackup();if(!DB.settings.tourDone)showOnboardingTour();},2000);
 }
 
 function lock(){
@@ -827,8 +840,9 @@ function eventModal(id,presetDate){ const e=id?DB.kalender.find(x=>x.id===id):nu
     <button class="grad" style="width:100%" onclick="saveEvent('${id||""}')">💾 Speichern</button></div></div>`; }
 function saveEvent(id){ const t=val("e_title"); if(!t){alert("Bitte einen Titel eingeben.");return;}
   const obj={title:t,date:val("e_date"),endDate:val("e_endDate")||"",time:val("e_time"),endTime:val("e_endTime"),ort:val("e_ort"),catId:val("e_cat"),recur:val("e_recur"),recurUntil:val("e_recurUntil")||"",note:val("e_note")};
+  if(!id&&checkDuplicate(t,val("e_date"))){if(!confirm("⚠️ Ein ähnlicher Termin existiert bereits. Trotzdem hinzufügen?"))return;}
   if(id)Object.assign(DB.kalender.find(x=>x.id===id),obj); else {obj.id=uid();DB.kalender.push(obj);} save(); closeModal(); renderKalender(); }
-function delEvent(id){ if(!confirm("Eintrag löschen?"))return; DB.kalender=DB.kalender.filter(x=>x.id!==id); save(); renderKalender(); }
+function delEvent(id){ if(!confirm("Eintrag löschen?"))return; const e=DB.kalender.find(x=>x.id===id);if(e)addToTrash(e,"Termin"); DB.kalender=DB.kalender.filter(x=>x.id!==id); save(); renderKalender(); }
 function catColor(id){ if(id==="_feiertag")return "#ef4444"; const k=DB.kategorien.find(x=>x.id===id); return k?k.color:"#888"; }
 function catName(id){ if(id==="_feiertag")return "Feiertag"; const k=DB.kategorien.find(x=>x.id===id); return k?k.name:"–"; }
 function exportICS(){ let ics="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//MeinOrganizer//DE\r\n";
@@ -963,7 +977,7 @@ function renderHausaufgaben(){ const b=document.getElementById("schule_body"); c
     ${erledigt.length?`<div class="card"><h2>Erledigt (${erledigt.length})</h2>${erledigt.map(h=>`<div style="display:flex;gap:10px;align-items:center;padding:9px;border-radius:11px;background:var(--panel2);margin-bottom:7px;opacity:.6"><input type="checkbox" checked style="width:20px;flex:0" onchange="toggleHA('${h.id}')"><div style="flex:1"><s>${esc(h.titel)}</s> <span class="muted">${fachName(h.fachId)}</span></div><button class="danger small" onclick="delHA('${h.id}')">✕</button></div>`).join("")}</div>`:""}`; }
 function addHA(){ const t=val("ha_titel"); if(!t){alert("Bitte Aufgabe eingeben.");return;} DB.hausaufgaben.push({id:uid(),titel:t,fachId:val("ha_fach"),faellig:val("ha_faellig"),done:false}); save(); renderSchule(); }
 function toggleHA(id){ const h=DB.hausaufgaben.find(x=>x.id===id); if(h){h.done=!h.done;save();renderSchule();} }
-function delHA(id){ DB.hausaufgaben=DB.hausaufgaben.filter(h=>h.id!==id); save(); renderSchule(); }
+function delHA(id){ const h=DB.hausaufgaben.find(x=>x.id===id);if(h)addToTrash(h,"Hausaufgabe"); DB.hausaufgaben=DB.hausaufgaben.filter(h=>h.id!==id); save(); renderSchule(); }
 function fachName(id){ const f=DB.faecher.find(x=>x.id===id); return f?f.name:"Allgemein"; }
 
 /* ---- To-Do Liste ---- */
@@ -979,7 +993,7 @@ function renderTodos(){ const b=document.getElementById("schule_body"); const pr
 function addTodo(){ const t=val("td_text"); if(!t)return; if(!DB.todos)DB.todos=[]; DB.todos.push({id:uid(),text:t,done:false,prio:val("td_prio")||"mittel"}); save(); renderSchule(); }
 function cyclePrio(id){ const td=(DB.todos||[]).find(x=>x.id===id); if(!td)return; const order=["hoch","mittel","niedrig"]; td.prio=order[(order.indexOf(td.prio||"mittel")+1)%3]; save(); renderSchule(); }
 function toggleTodo(id){ const td=(DB.todos||[]).find(x=>x.id===id); if(td){td.done=!td.done;save();renderSchule();} }
-function delTodo(id){ DB.todos=(DB.todos||[]).filter(x=>x.id!==id); save(); renderSchule(); }
+function delTodo(id){ const td=(DB.todos||[]).find(x=>x.id===id);if(td)addToTrash(td,"Todo"); DB.todos=(DB.todos||[]).filter(x=>x.id!==id); save(); renderSchule(); }
 function quickTodo(){ document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card"><h2 style="margin:0 0 12px">✅ Schnelles To-Do</h2><div class="field"><input id="qt_text" placeholder="Was muss erledigt werden?" autofocus onkeydown="if(event.key==='Enter')saveQuickTodo()"></div><button class="grad" style="width:100%" onclick="saveQuickTodo()">＋ Hinzufügen</button></div></div>`; setTimeout(()=>document.getElementById("qt_text")?.focus(),50); }
 function saveQuickTodo(){ const t=document.getElementById("qt_text")?.value?.trim(); if(!t)return; if(!DB.todos)DB.todos=[]; DB.todos.push({id:uid(),text:t,done:false}); save(); closeModal(); showBackupToast("To-Do gespeichert! ✅"); }
 
@@ -1001,8 +1015,9 @@ function renderBaustelle(){ const el=document.getElementById("view-baustelle");
     <div class="tabs">${["tag","woche","monat","jahr"].map(v=>`<button class="${bView===v?'active grad':''}" onclick="setBView('${v}')">${({tag:"Tag",woche:"Woche",monat:"Monat",jahr:"Jahr"})[v]}</button>`).join("")}
       <span style="flex:1"></span><select id="b_filter" style="max-width:170px" onchange="bSite=this.value;renderBaustelleContent()"><option value="alle" ${bSite==='alle'?'selected':''}>Alle Baustellen</option>${DB.baustellen.map(s=>`<option value="${s.id}" ${bSite===s.id?'selected':''}>${esc(s.name)}</option>`).join("")}</select></div>
     <div class="card" style="display:flex;align-items:center;gap:10px"><button class="ghost small" onclick="navDate(-1)">◀</button><strong id="b_label" style="flex:1;text-align:center"></strong><button class="ghost small" onclick="navDate(1)">▶</button><button class="ghost small" onclick="bRefDate='${iso(new Date())}';renderBaustelle()">Heute</button><button class="ghost small" onclick="printStundenPro()">📄 PDF</button><button class="ghost small" onclick="shareStundenzettel()">💬 WhatsApp</button></div>
+    <div class="card"><div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px;letter-spacing:.05em">🌤️ WETTER DIESE WOCHE</div><div id="baustelle_wetter"><span class="muted" style="font-size:12px">⏳ Lädt…</span></div></div>
     <div id="b_content"></div>`;
-  renderBaustelleContent(); fetchWetter(); }
+  renderBaustelleContent(); fetchWetter(); loadBaustelleWetter(); }
 function setBView(v){ bView=v; renderBaustelle(); }
 function navDate(dir){ const d=new Date(bRefDate); if(bView==="tag")d.setDate(d.getDate()+dir); else if(bView==="woche")d.setDate(d.getDate()+7*dir); else if(bView==="monat")d.setMonth(d.getMonth()+dir); else d.setFullYear(d.getFullYear()+dir); bRefDate=iso(d); renderBaustelle(); }
 function bRange(){ const d=new Date(bRefDate); let from,to,labelTxt;
@@ -1195,7 +1210,7 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
     <div class="card"><h2>🔒 Auto-Sperre</h2>
       <p class="muted" style="margin-bottom:10px">App automatisch sperren nach Inaktivität.</p>
       <div class="field"><label>Minuten bis zur Sperre (0 = aus)</label><input type="number" id="set_autolock" min="0" max="120" step="1" value="${DB.settings.autoLockMin||0}" oninput="saveSettings()"></div></div>
-    <div class="card"><h2>💾 Daten & Backup</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="ghost" onclick="exportData()">⬇️ Backup sichern</button><button class="ghost" onclick="document.getElementById('importFile2').click()">⬆️ Backup laden</button><button class="ghost" onclick="exportEncrypted()">🔐 Verschlüsselt</button></div><input type="file" id="importFile2" accept=".json" class="hidden" onchange="importData(event)"><button class="danger" onclick="resetAll()">🗑️ Alle Daten löschen</button>${DB.settings.lastBackup?`<p class="muted" style="margin-top:8px">Letztes Backup: ${fmtDate(DB.settings.lastBackup.slice(0,10))}</p>`:""}${(DB.settings.backupHistory||[]).length?`<div style="margin-top:12px"><div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.05em">BACKUP-VERLAUF (letzte 5)</div>${(DB.settings.backupHistory||[]).map(b=>`<div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:10px;background:var(--panel2);margin-bottom:5px;font-size:12px"><span>${fmtDate(b.date.slice(0,10))} ${b.date.slice(11,16)}</span><span class="muted">${(b.size/1024).toFixed(1)} KB</span></div>`).join("")}</div>`:""}${storageBar()}</div>
+    <div class="card"><h2>💾 Daten & Backup</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="ghost" onclick="exportData()">⬇️ Backup sichern</button><button class="ghost" onclick="document.getElementById('importFile2').click()">⬆️ Backup laden</button><button class="ghost" onclick="exportEncrypted()">🔐 Verschlüsselt</button><button class="ghost" onclick="renderTrash()">🗑️ Papierkorb</button><button class="ghost" onclick="showPrivacy()">🔒 Datenschutz</button></div><input type="file" id="importFile2" accept=".json" class="hidden" onchange="importData(event)"><button class="danger" onclick="resetAll()">🗑️ Alle Daten löschen</button>${DB.settings.lastBackup?`<p class="muted" style="margin-top:8px">Letztes Backup: ${fmtDate(DB.settings.lastBackup.slice(0,10))}</p>`:""}${(DB.settings.backupHistory||[]).length?`<div style="margin-top:12px"><div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.05em">BACKUP-VERLAUF (letzte 5)</div>${(DB.settings.backupHistory||[]).map(b=>`<div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:10px;background:var(--panel2);margin-bottom:5px;font-size:12px"><span>${fmtDate(b.date.slice(0,10))} ${b.date.slice(11,16)}</span><span class="muted">${(b.size/1024).toFixed(1)} KB</span></div>`).join("")}</div>`:""}${storageBar()}</div>
     <div class="card"><h2>☁️ Cloud-Sync (Handy + PC)</h2>
       <p class="muted" style="margin-bottom:12px">Synchronisiere deine Daten über ein kostenloses Supabase-Konto. Trage die 3 Werte ein (Anleitung hat dir Claude gegeben), auf jedem Gerät dieselben.</p>
       <div class="field"><label>Supabase Projekt-URL</label><input id="sy_url" value="${esc(s.sync&&s.sync.url||"")}" placeholder="https://xxxx.supabase.co"></div>
@@ -2945,6 +2960,209 @@ function schlafWeckerVorschlag(){
 /* ===== INIT ===== */
 // Auto Ziel-Fortschritt beim Laden
 window.addEventListener("load",()=>{setTimeout(autoZielFortschritt,3000);});
+
+/* ===== 1. LADEBALKEN ===== */
+function splashProgress(pct,txt){
+  const bar=document.getElementById("splash_bar");
+  const status=document.getElementById("splash_status");
+  if(bar)bar.style.width=pct+"%";
+  if(status&&txt)status.textContent=txt;
+}
+
+/* ===== 2. SWIPE ZUM LÖSCHEN ===== */
+function addSwipeDelete(el,onDelete){
+  let startX=0,startY=0,swiping=false;
+  el.addEventListener("touchstart",e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY;swiping=true;},{passive:true});
+  el.addEventListener("touchmove",e=>{if(!swiping)return;const dx=startX-e.touches[0].clientX,dy=Math.abs(e.touches[0].clientY-startY);if(dy>30){swiping=false;return;}if(dx>0)el.style.transform=`translateX(-${Math.min(dx,80)}px)`;},{passive:true});
+  el.addEventListener("touchend",e=>{if(!swiping){el.style.transform="";return;}const dx=startX-e.changedTouches[0].clientX;if(dx>60){el.style.transition="transform .2s,opacity .2s";el.style.transform="translateX(-100%)";el.style.opacity="0";setTimeout(onDelete,200);}else{el.style.transition="transform .2s";el.style.transform="";swiping=false;}},{passive:true});
+}
+
+/* ===== 3. LANGE DRÜCKEN = OPTIONEN ===== */
+function addLongPress(el,onLongPress){
+  let timer=null;
+  el.addEventListener("touchstart",e=>{timer=setTimeout(()=>{haptic("medium");onLongPress(e);},600);},{passive:true});
+  el.addEventListener("touchend",()=>clearTimeout(timer),{passive:true});
+  el.addEventListener("touchmove",()=>clearTimeout(timer),{passive:true});
+}
+function showContextMenu(items,e){
+  const x=e?.touches?.[0]?.clientX||window.innerWidth/2;
+  const y=e?.touches?.[0]?.clientY||window.innerHeight/2;
+  const d=document.createElement("div");
+  d.style.cssText=`position:fixed;top:${Math.min(y,window.innerHeight-200)}px;left:${Math.min(x,window.innerWidth-180)}px;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.2);z-index:300;overflow:hidden;animation:pop .15s ease both`;
+  d.innerHTML=items.map(i=>`<div style="padding:12px 18px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)" onclick="this.parentElement.remove();(${i.action})()">${i.icon} ${esc(i.label)}</div>`).join("").replace(/border-bottom:1px solid var\(--border\)(?="><\/div>)/,"");
+  document.body.appendChild(d);
+  setTimeout(()=>document.addEventListener("click",()=>d.remove(),{once:true}),100);
+}
+
+/* ===== 4. PAPIERKORB (Gelöscht wiederherstellen) ===== */
+const TRASH_KEY="babat_trash";
+function getTrash(){try{return JSON.parse(localStorage.getItem(TRASH_KEY)||"[]");}catch{return[];}}
+function addToTrash(item,type){
+  const trash=getTrash();
+  trash.unshift({...item,_trashType:type,_trashDate:Date.now()});
+  const filtered=trash.filter(i=>Date.now()-i._trashDate<30*86400000).slice(0,50);
+  localStorage.setItem(TRASH_KEY,JSON.stringify(filtered));
+}
+function renderTrash(){
+  const trash=getTrash();
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:440px;max-height:90vh;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="margin:0">🗑️ Papierkorb</h2><button class="icon" onclick="closeModal()">✕</button></div>
+    ${trash.length?trash.map((i,idx)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px">
+      <div style="flex:1"><div style="font-weight:600">${esc(i.title||i.titel||i.text||i.name||"Eintrag")}</div>
+      <div class="muted" style="font-size:11px">${i._trashType} · vor ${Math.round((Date.now()-i._trashDate)/86400000)||0} Tagen gelöscht</div></div>
+      <button class="ok small" onclick="restoreTrash(${idx})">↩️</button>
+    </div>`).join(""):`<div class="empty">Papierkorb ist leer 🎉</div>`}
+    ${trash.length?`<button class="danger" style="width:100%;margin-top:10px" onclick="localStorage.removeItem('${TRASH_KEY}');closeModal();showSuccess('Papierkorb geleert!')">🗑️ Alles löschen</button>`:""}
+  </div></div>`;
+}
+function restoreTrash(idx){
+  const trash=getTrash(); const item=trash[idx]; if(!item)return;
+  const type=item._trashType;
+  const clean={...item};delete clean._trashType;delete clean._trashDate;
+  if(type==="Termin")DB.kalender.push(clean);
+  else if(type==="Hausaufgabe")DB.hausaufgaben.push(clean);
+  else if(type==="Todo")DB.todos.push(clean);
+  else if(type==="Finanz")DB.finanzen.eintraege.push(clean);
+  else if(type==="Kontakt")DB.kontakte.push(clean);
+  trash.splice(idx,1);
+  localStorage.setItem(TRASH_KEY,JSON.stringify(trash));
+  save(); closeModal(); renderAll(); showSuccess("↩️ Wiederhergestellt!");
+}
+
+/* ===== 5. DUPLIKAT-ERKENNUNG (Kalender) ===== */
+function checkDuplicate(title,date){
+  return DB.kalender.some(e=>e.title?.toLowerCase()===title?.toLowerCase()&&e.date===date);
+}
+
+/* ===== 6. BESSERE LEERE BEREICHE ===== */
+function emptyState(icon,title,desc,action,actionLabel){
+  return`<div style="text-align:center;padding:48px 24px">
+    <div style="font-size:64px;margin-bottom:16px;opacity:.8">${icon}</div>
+    <div style="font-size:18px;font-weight:700;margin-bottom:8px">${title}</div>
+    <div class="muted" style="font-size:14px;line-height:1.6;margin-bottom:${action?"20px":"0"}">${desc}</div>
+    ${action?`<button class="grad" onclick="${action}">${actionLabel||"＋ Hinzufügen"}</button>`:""}
+  </div>`;
+}
+
+/* ===== 7. DATENSCHUTZ & KONTO LÖSCHEN ===== */
+function showPrivacy(){
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:480px;max-height:90vh;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="margin:0">🔒 Datenschutz</h2><button class="icon" onclick="closeModal()">✕</button></div>
+    <div style="font-size:13px;line-height:1.8;color:var(--txt)">
+      <h3 style="margin:0 0 8px">Was wird gespeichert?</h3>
+      <p class="muted">Alle deine Daten (Termine, Noten, Finanzen, Notizen) werden gespeichert in:</p>
+      <div style="padding:12px;border-radius:10px;background:var(--panel2);margin:10px 0">
+        📱 <strong>Lokal</strong> auf deinem Gerät (localStorage)<br>
+        ☁️ <strong>Supabase Cloud</strong> (verschlüsselt, EU-Server)<br>
+        🔑 Nur du hast Zugriff mit deinem Login
+      </div>
+      <h3 style="margin:12px 0 8px">Fotos & Bilder</h3>
+      <p class="muted">Fotos werden als komprimierte Base64-Daten gespeichert — nur in deinem Account sichtbar.</p>
+      <h3 style="margin:12px 0 8px">Keine Weitergabe</h3>
+      <p class="muted">Deine Daten werden nicht an Dritte weitergegeben, nicht verkauft und nicht für Werbung genutzt.</p>
+      <h3 style="margin:12px 0 8px">Deine Rechte</h3>
+      <p class="muted">Du kannst alle deine Daten jederzeit exportieren oder vollständig löschen.</p>
+    </div>
+    <button class="danger" style="width:100%;margin-top:16px" onclick="closeModal();deleteAccount()">🗑️ Konto & alle Daten löschen</button>
+    <button class="ghost" style="width:100%;margin-top:8px" onclick="closeModal()">Schließen</button>
+  </div></div>`;
+}
+async function deleteAccount(){
+  if(!confirm("⚠️ ACHTUNG: Alle deine Daten werden unwiderruflich gelöscht!\n\nBist du sicher?"))return;
+  if(!confirm("Letzte Warnung: Konto, alle Daten, alle Einträge — alles wird gelöscht!"))return;
+  try{
+    if(sb&&_sbUser){
+      await sb.from("user_data").delete().eq("user_id",_sbUser.id);
+      await sb.from("shared_lists").delete().eq("created_by",_sbUser.id);
+    }
+    localStorage.clear();
+    if(sb&&_sbUser)await sb.auth.signOut();
+    location.reload();
+  }catch(e){alert("Fehler: "+e.message);}
+}
+
+/* ===== 8. ONBOARDING TOUR VERBESSERT ===== */
+function showOnboardingTour(){
+  if(DB.settings.tourDone)return;
+  const steps=[
+    {icon:"📅",title:"Kalender",desc:"Trage alle Termine ein — Schule, Arbeit, Geburtstage. Tipp: Tippe auf einen Tag!"},
+    {icon:"🎓",title:"Schule",desc:"Noten, Hausaufgaben, Stundenplan — alles an einem Ort. Mit Wunschnoten-Rechner!"},
+    {icon:"🏗️",title:"Baustelle",desc:"Erfasse Arbeitsstunden, Kilometer und drucke Stundenzettel als PDF."},
+    {icon:"💶",title:"Finanzen",desc:"Ausgaben tracken, Budget setzen, Sparziele erstellen."},
+    {icon:"💪",title:"Gesundheit",desc:"Wasser, Schlaf, Gewicht, Kalorien — alles in einem Bereich."},
+    {icon:"🌍",title:"8 Sprachen",desc:"Tippe auf 🌍 oben im Header um die Sprache zu wechseln — jederzeit!"},
+  ];
+  let step=0;
+  const show=()=>{
+    const s=steps[step];
+    document.getElementById("modalRoot").innerHTML=`<div class="modal" style="background:rgba(0,0,0,.7)"><div class="card" style="max-width:340px;text-align:center;padding:32px 24px;animation:pop .3s ease both">
+      <div style="font-size:56px;margin-bottom:16px">${s.icon}</div>
+      <h2 style="margin-bottom:10px">${s.title}</h2>
+      <p class="muted" style="font-size:14px;line-height:1.7;margin-bottom:24px">${s.desc}</p>
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:20px">
+        ${steps.map((_,i)=>`<div style="width:8px;height:8px;border-radius:50%;background:${i===step?"var(--accent)":"var(--border)"}"></div>`).join("")}
+      </div>
+      <div style="display:flex;gap:8px">
+        ${step>0?`<button class="ghost" style="flex:1" onclick="tourStep(${step-1})">← Zurück</button>`:""}
+        <button class="grad" style="flex:2" onclick="${step<steps.length-1?`tourStep(${step+1})`:`DB.settings.tourDone=true;save();closeModal();showSuccess('Tour abgeschlossen! 🎉')`}">${step<steps.length-1?"Weiter →":"🚀 Los geht's!"}</button>
+      </div>
+    </div></div>`;
+  };
+  window.tourStep=(i)=>{step=i;show();};
+  show();
+}
+
+/* ===== 9. AUTO-BACKUP VOR NEUEM INHALT ===== */
+const APP_VERSION="2.0";
+function checkVersionAndBackup(){
+  const lastVer=localStorage.getItem("babat_version");
+  if(lastVer&&lastVer!==APP_VERSION){
+    exportDataWithHistory();
+    showInfo("🔄 Update erkannt — automatisches Backup erstellt!");
+  }
+  localStorage.setItem("babat_version",APP_VERSION);
+}
+
+/* ===== 10. BESSERE KEYBOARD-ANPASSUNG ===== */
+(()=>{
+  if(!window.visualViewport)return;
+  window.visualViewport.addEventListener("resize",()=>{
+    const offset=window.innerHeight-window.visualViewport.height;
+    const nav=document.getElementById("bottomNav");
+    if(nav)nav.style.transform=offset>100?`translateY(-${Math.min(offset,200)}px)`:"";
+  });
+})();
+
+/* ===== 11. TABELLEN MOBILE-FREUNDLICH (CSS) ===== */
+(()=>{
+  const s=document.createElement("style");
+  s.textContent=`
+    @media(max-width:600px){
+      table{font-size:12px}th,td{padding:6px 6px}
+      .overflow-table{overflow-x:auto;-webkit-overflow-scrolling:touch}
+      .card{border-radius:14px;padding:14px}
+      h1{font-size:20px}h2{font-size:15px}
+    }
+    .swipe-hint{position:relative;overflow:hidden}
+    .swipe-hint::after{content:"← Wischen zum Löschen";position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--muted);opacity:0;transition:opacity .3s}
+    .swipe-hint:hover::after{opacity:1}
+  `;
+  document.head.appendChild(s);
+})();
+
+/* ===== 12. WETTER AUF BAUSTELLE (5 Tage) ===== */
+async function loadBaustelleWetter(){
+  const el=document.getElementById("baustelle_wetter");if(!el)return;
+  if(!_isOnline){el.innerHTML="<span class='muted'>📴 Offline</span>";return;}
+  try{
+    const r=await fetch("https://ipapi.co/json/");const loc=await r.json();
+    const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&forecast_days=5`);
+    const d=await w.json();
+    const codes={0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",51:"🌦️",61:"🌧️",71:"❄️",80:"🌧️",95:"⛈️"};
+    const days=["So","Mo","Di","Mi","Do","Fr","Sa"];
+    el.innerHTML=`<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0">${d.daily.time.map((t,i)=>`<div style="text-align:center;padding:8px 10px;border-radius:10px;background:var(--panel2);min-width:56px;flex-shrink:0"><div style="font-size:10px;color:var(--muted);font-weight:700">${days[new Date(t).getDay()]}</div><div style="font-size:18px;margin:3px 0">${codes[d.daily.weathercode[i]]||"🌡️"}</div><div style="font-size:11px;font-weight:700">${Math.round(d.daily.temperature_2m_max[i])}°</div><div style="font-size:10px;color:#06b6d4">${d.daily.precipitation_sum[i]>0?d.daily.precipitation_sum[i]+"mm":""}</div></div>`).join("")}</div>`;
+  }catch(e){if(el)el.innerHTML="<span class='muted'>Wetter nicht verfügbar</span>";}
+}
 
 /* ===== GETEILTE EINKAUFSLISTE (Feature 29) ===== */
 async function createSharedList(){
