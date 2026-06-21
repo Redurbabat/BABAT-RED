@@ -355,24 +355,44 @@ async function gateSubmit(){
   const btn=document.getElementById("gateBtn");
   const email=(document.getElementById("sbEmail")?.value||"").trim();
   const pass=document.getElementById("sbPass")?.value||"";
-  err.textContent=""; btn.textContent="⏳ Bitte warten…"; btn.disabled=true;
-  if(!email||!pass){err.textContent="❌ Bitte E-Mail und Passwort eingeben.";btn.textContent=_gateMode==="login"?"Anmelden":"Registrieren";btn.disabled=false;return;}
-  if(_gateMode==="register"){
-    const pass2=document.getElementById("sbPassConfirm")?.value||"";
-    const name=(document.getElementById("sbName")?.value||"").trim()||"Ich";
-    if(pass.length<6){err.textContent="❌ Passwort mindestens 6 Zeichen.";btn.textContent="Registrieren";btn.disabled=false;return;}
-    if(pass!==pass2){err.textContent="❌ Passwörter stimmen nicht überein.";btn.textContent="Registrieren";btn.disabled=false;return;}
-    const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name}}});
-    if(error){err.textContent="❌ "+error.message;btn.textContent="Registrieren";btn.disabled=false;return;}
-    if(data.user&&!data.session){
-      err.style.color="var(--accent2)";err.textContent="✅ Bestätigungs-E-Mail gesendet! Bitte E-Mail prüfen.";btn.textContent="Registrieren";btn.disabled=false;return;
+  const resetBtn=()=>{btn.textContent=_gateMode==="login"?"Anmelden":"Registrieren";btn.disabled=false;};
+  err.style.color="var(--danger)"; err.textContent="";
+  btn.textContent="⏳ Bitte warten…"; btn.disabled=true;
+  if(!email||!pass){err.textContent="❌ Bitte E-Mail und Passwort eingeben.";resetBtn();return;}
+  try{
+    if(_gateMode==="register"){
+      const pass2=document.getElementById("sbPassConfirm")?.value||"";
+      const name=(document.getElementById("sbName")?.value||"").trim()||"Ich";
+      if(pass.length<6){err.textContent="❌ Passwort mindestens 6 Zeichen.";resetBtn();return;}
+      if(pass!==pass2){err.textContent="❌ Passwörter stimmen nicht überein.";resetBtn();return;}
+      const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name}}});
+      if(error){err.textContent="❌ "+error.message;resetBtn();return;}
+      if(data.user&&!data.session){
+        err.style.color="var(--accent2)";
+        err.textContent="✅ Bestätigungs-E-Mail gesendet! Bitte E-Mail bestätigen, dann anmelden.";
+        resetBtn();return;
+      }
+      DB.profil.name=name; _sbUser=data.user;
+      await sbSaveData(); unlock();
+    } else {
+      const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error){
+        const msg=error.message;
+        if(msg.includes("Invalid login")||msg.includes("invalid_credentials"))
+          err.textContent="❌ Falsche E-Mail oder falsches Passwort.";
+        else if(msg.includes("Email not confirmed"))
+          err.textContent="❌ E-Mail noch nicht bestätigt! Bitte E-Mail-Postfach prüfen.";
+        else if(msg.includes("rate limit"))
+          err.textContent="❌ Zu viele Versuche. Bitte 1 Minute warten.";
+        else
+          err.textContent="❌ "+msg;
+        resetBtn();return;
+      }
+      _sbUser=data.user; await sbLoadData(); unlock();
     }
-    DB.profil.name=name; _sbUser=data.user;
-    await sbSaveData(); unlock();
-  } else {
-    const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
-    if(error){err.textContent="❌ "+(error.message.includes("Invalid")?"Falsche E-Mail oder falsches Passwort.":error.message);btn.textContent="Anmelden";btn.disabled=false;return;}
-    _sbUser=data.user; await sbLoadData(); unlock();
+  }catch(e){
+    err.textContent="❌ Verbindungsfehler: "+e.message;
+    resetBtn();
   }
 }
 
