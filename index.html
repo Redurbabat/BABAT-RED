@@ -163,6 +163,11 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
       <button class="ghost small" onclick="forgotPasswordSB()" style="font-size:12px">Passwort vergessen?</button>
     </div>
     <p class="muted" style="margin-top:14px;font-size:11px;text-align:center">🔒 Deine Daten sind Ende-zu-Ende verschlüsselt.</p>
+    <div style="display:flex;justify-content:center;gap:8px;margin-top:14px">
+      <button class="ghost small" id="gate_lang_de" onclick="gateLang('de')" style="font-size:12px;padding:5px 10px">🇩🇪 DE</button>
+      <button class="ghost small" id="gate_lang_en" onclick="gateLang('en')" style="font-size:12px;padding:5px 10px">🇬🇧 EN</button>
+      <button class="ghost small" id="gate_lang_ku" onclick="gateLang('ku')" style="font-size:12px;padding:5px 10px">🏳️ KU</button>
+    </div>
   </div>
 </div>
 
@@ -318,6 +323,21 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 let _sbUser=null;
 let _gateMode="login"; // "login" | "register"
 
+function gateLang(l){
+  DB.settings.lang=l; save(); applyLang();
+  // Update login screen text
+  const isReg=_gateMode==="register";
+  document.getElementById("gateTitle").textContent=isReg?t("registrieren"):t("willkommen");
+  document.getElementById("gateHint").textContent=l==="ku"?(isReg?"Hesabê xwe çêke":"Têkeve bo domandina xwe"):l==="en"?(isReg?"Create your account":"Sign in to continue"):(isReg?"Erstelle dein kostenloses Konto":"Melde dich an um fortzufahren");
+  document.getElementById("gateBtn").textContent=isReg?t("registrieren"):t("anmelden");
+  document.getElementById("gateToggleBtn").textContent=isReg?(l==="ku"?"Hesabê te heye? Têkeve":l==="en"?"Already have an account? Sign In":"Schon ein Konto? Anmelden"):t("kein_konto");
+  // Email/Password labels
+  const labels=document.querySelectorAll("#gate label");
+  if(labels[0])labels[0].textContent=t("email");
+  if(labels[1])labels[1].textContent=t("passwort_eingabe");
+  // Highlight active lang button
+  ["de","en","ku"].forEach(x=>{const btn=document.getElementById("gate_lang_"+x);if(btn)btn.className=x===l?"grad small":"ghost small";btn&&(btn.style.cssText="font-size:12px;padding:5px 10px");});
+}
 function toggleGateMode(){
   _gateMode=_gateMode==="login"?"register":"login";
   const isReg=_gateMode==="register";
