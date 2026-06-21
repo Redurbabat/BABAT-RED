@@ -193,11 +193,11 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
     <section id="view-ziele" class="hidden"></section>
   </main>
   <nav id="bottomNav">
-    <button data-view="home" onclick="showView('home')"><span class="nav-ico">🏠</span><span class="nav-lbl">Home</span></button>
-    <button data-view="kalender" onclick="showView('kalender')"><span class="nav-ico">📅</span><span class="nav-lbl">Kalender</span></button>
-    <button data-view="schule" onclick="showView('schule')"><span class="nav-ico">🎓</span><span class="nav-lbl">Schule</span></button>
-    <button data-view="baustelle" onclick="showView('baustelle')"><span class="nav-ico">🏗️</span><span class="nav-lbl">Arbeit</span></button>
-    <button onclick="openMenu()"><span class="nav-ico">☰</span><span class="nav-lbl">Mehr</span></button>
+    <button data-view="home" onclick="showView('home')"><span class="nav-ico">🏠</span><span class="nav-lbl" id="nav-lbl-home">Home</span></button>
+    <button data-view="kalender" onclick="showView('kalender')"><span class="nav-ico">📅</span><span class="nav-lbl" id="nav-lbl-kalender">Kalender</span></button>
+    <button data-view="schule" onclick="showView('schule')"><span class="nav-ico">🎓</span><span class="nav-lbl" id="nav-lbl-schule">Schule</span></button>
+    <button data-view="baustelle" onclick="showView('baustelle')"><span class="nav-ico">🏗️</span><span class="nav-lbl" id="nav-lbl-baustelle">Arbeit</span></button>
+    <button onclick="openMenu()"><span class="nav-ico">☰</span><span class="nav-lbl" id="nav-lbl-mehr">Mehr</span></button>
   </nav>
 </div>
 <div id="menuRoot"></div>
@@ -237,8 +237,66 @@ async function hash(s){ const b=await crypto.subtle.digest("SHA-256",new TextEnc
 
 /* ===================== SPRACHE ===================== */
 const T={
-  de:{kalender:"Kalender",schule:"Schule",baustelle:"Baustelle",einstellungen:"Einstellungen",suche:"Suche",neuerEintrag:"＋ Eintrag",heute:"Heute",monat:"Monat",woche:"Woche",bericht:"📋 Bericht",geburtstag:"Geburtstag",todo:"✅ To-Do",statistik:"📊 Statistik"},
-  en:{kalender:"Calendar",schule:"School",baustelle:"Work Log",einstellungen:"Settings",suche:"Search",neuerEintrag:"＋ Add",heute:"Today",monat:"Month",woche:"Week",bericht:"📋 Report",geburtstag:"Birthday",todo:"✅ To-Do",statistik:"📊 Statistics"}
+  de:{
+    kalender:"Kalender",schule:"Schule",baustelle:"Baustelle",einstellungen:"Einstellungen",
+    suche:"Suche",neuerEintrag:"＋ Eintrag",heute:"Heute",monat:"Monat",woche:"Woche",
+    bericht:"📋 Bericht",geburtstag:"Geburtstag",todo:"✅ To-Do",statistik:"📊 Statistik",
+    home:"Home",finanzen:"Finanzen",gewohnheiten:"Gewohnheiten",tagebuch:"Tagebuch",
+    gesundheit:"Gesundheit",buecher:"Bücher",ziele:"Ziele",rezepte:"Rezepte",
+    einkaufsliste:"Einkaufsliste",flashcards:"Lernkarten",notfall:"Notfall",
+    passwort:"Passwörter",speichern:"💾 Speichern",hinzufuegen:"＋ Hinzufügen",
+    loeschen:"Löschen",abbrechen:"Abbrechen",ok:"OK",ja:"Ja",nein:"Nein",
+    offen:"Offen",erledigt:"Erledigt",name:"Name",datum:"Datum",
+    beschreibung:"Beschreibung",notiz:"Notiz",betrag:"Betrag",
+    stunden:"Stunden",minuten:"Minuten",tag:"Tag",uhrzeit:"Uhrzeit",
+    guten_morgen:"Guten Morgen ☀️",guten_tag:"Guten Tag 👋",guten_abend:"Guten Abend 🌙",
+    willkommen:"Willkommen zurück",anmelden:"Anmelden",registrieren:"Registrieren",
+    email:"E-Mail",passwort_eingabe:"Passwort",kein_konto:"Noch kein Konto? Registrieren",
+    passwort_vergessen:"Passwort vergessen?",abmelden:"🚪 Abmelden",
+    nächste_termine:"NÄCHSTE TERMINE",schnellzugriff:"SCHNELLZUGRIFF",
+    zitat_tag:"ZITAT DES TAGES",letzte_geo:"ZULETZT GEÖFFNET",
+    produktiv_score:"PRODUKTIVITÄTS-SCORE",schnell_notiz:"SCHNELL-NOTIZ",
+  },
+  en:{
+    kalender:"Calendar",schule:"School",baustelle:"Work Log",einstellungen:"Settings",
+    suche:"Search",neuerEintrag:"＋ Add",heute:"Today",monat:"Month",woche:"Week",
+    bericht:"📋 Report",geburtstag:"Birthday",todo:"✅ To-Do",statistik:"📊 Statistics",
+    home:"Home",finanzen:"Finances",gewohnheiten:"Habits",tagebuch:"Diary",
+    gesundheit:"Health",buecher:"Books",ziele:"Goals",rezepte:"Recipes",
+    einkaufsliste:"Shopping",flashcards:"Flashcards",notfall:"Emergency",
+    passwort:"Passwords",speichern:"💾 Save",hinzufuegen:"＋ Add",
+    loeschen:"Delete",abbrechen:"Cancel",ok:"OK",ja:"Yes",nein:"No",
+    offen:"Open",erledigt:"Done",name:"Name",datum:"Date",
+    beschreibung:"Description",notiz:"Note",betrag:"Amount",
+    stunden:"Hours",minuten:"Minutes",tag:"Day",uhrzeit:"Time",
+    guten_morgen:"Good Morning ☀️",guten_tag:"Good Afternoon 👋",guten_abend:"Good Evening 🌙",
+    willkommen:"Welcome back",anmelden:"Sign In",registrieren:"Register",
+    email:"Email",passwort_eingabe:"Password",kein_konto:"No account? Register",
+    passwort_vergessen:"Forgot password?",abmelden:"🚪 Sign Out",
+    nächste_termine:"UPCOMING EVENTS",schnellzugriff:"QUICK ACCESS",
+    zitat_tag:"QUOTE OF THE DAY",letzte_geo:"RECENTLY OPENED",
+    produktiv_score:"PRODUCTIVITY SCORE",schnell_notiz:"QUICK NOTE",
+  },
+  ku:{
+    kalender:"Salname",schule:"Dibistan",baustelle:"Kargehê Avahiyê",einstellungen:"Mîhengan",
+    suche:"Lêgerîn",neuerEintrag:"＋ Zêdekirin",heute:"Îro",monat:"Meh",woche:"Heftê",
+    bericht:"📋 Rapor",geburtstag:"Rojbûn",todo:"✅ Erkan",statistik:"📊 Statîstîk",
+    home:"Malper",finanzen:"Darayî",gewohnheiten:"Adet",tagebuch:"Rojname",
+    gesundheit:"Tenduristî",buecher:"Pirtûk",ziele:"Armanc",rezepte:"Reçete",
+    einkaufsliste:"Lîsteya Kirînê",flashcards:"Kartên Fêrbûnê",notfall:"Acîl",
+    passwort:"Şîfreyên Min",speichern:"💾 Tomar bike",hinzufuegen:"＋ Zêde bike",
+    loeschen:"Jêbirin",abbrechen:"Betalkirîn",ok:"Baş e",ja:"Erê",nein:"Na",
+    offen:"Vekirî",erledigt:"Qediyaye",name:"Nav",datum:"Dîrok",
+    beschreibung:"Danasîn",notiz:"Têbînî",betrag:"Mîqdar",
+    stunden:"Saet",minuten:"Xulek",tag:"Roj",uhrzeit:"Wext",
+    guten_morgen:"Beyanî baş ☀️",guten_tag:"Nîvro baş 👋",guten_abend:"Êvar baş 🌙",
+    willkommen:"Xêr hatî",anmelden:"Têkeve",registrieren:"Qeyd bibe",
+    email:"E-Peyam",passwort_eingabe:"Şîfre",kein_konto:"Hesabê te tune? Qeyd bibe",
+    passwort_vergessen:"Şîfre ji bîr kir?",abmelden:"🚪 Derkeve",
+    nächste_termine:"RANDEVUYÊN PÊŞEROJÊ",schnellzugriff:"GIHÎŞTINA BILEZ",
+    zitat_tag:"GOTINA ROJÊ",letzte_geo:"DAWÎ VEKIRIN",
+    produktiv_score:"XALA HILBERÎNERIYÊ",schnell_notiz:"TÊBÎNIYA BILEZ",
+  }
 };
 function t(k){ return (T[DB.settings.lang||"de"]||T.de)[k]||k; }
 
@@ -331,6 +389,7 @@ function unlock(){
   setTimeout(()=>document.getElementById("splash").style.display="none",300);
   if(_sbUser&&DB.profil.name==="Ich"&&_sbUser.user_metadata?.name) DB.profil.name=_sbUser.user_metadata.name;
   document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂";
+  applyLang();
   renderAll(); renderFAB(); checkBackupReminder(); startAutoLock(); scheduleHANotifications();
   showView('home'); showOnboarding(); showTagesZitat();
   // Show logged-in email in header title tooltip
@@ -871,7 +930,13 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
       <p class="muted" style="margin-top:8px">${DB.settings.biometricId?"✅ Biometrische Anmeldung ist aktiv.":"❌ Noch nicht aktiviert."}</p>
     </div>
     <div class="card"><h2>🌍 Sprache / Language</h2>
-      <div style="display:flex;gap:10px"><button class="${(DB.settings.lang||"de")==="de"?"grad":"ghost"}" onclick="setLang('de')">🇩🇪 Deutsch</button><button class="${DB.settings.lang==="en"?"grad":"ghost"}" onclick="setLang('en')">🇬🇧 English</button></div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="${(DB.settings.lang||"de")==="de"?"grad":"ghost"}" onclick="setLang('de')">🇩🇪 Deutsch</button>
+        <button class="${DB.settings.lang==="en"?"grad":"ghost"}" onclick="setLang('en')">🇬🇧 English</button>
+        <button class="${DB.settings.lang==="ku"?"grad":"ghost"}" onclick="setLang('ku')">🏳️ Kurdî</button>
+      </div>
+      ${DB.settings.lang==="ku"?`<p class="muted" style="margin-top:8px;font-size:12px">🏳️ Zimanê Kurdî (Kurmancî) — زمانی کوردی</p>`:""}
+    </div>
     <div class="card"><h2>🔔 Benachrichtigungen</h2>
       <p class="muted" style="margin-bottom:10px">Erhalte Erinnerungen für fällige Hausaufgaben.</p>
       <button class="ok" onclick="requestNotifications()">🔔 Benachrichtigungen aktivieren</button>
@@ -1108,7 +1173,37 @@ async function savePin(){ const p=document.getElementById("pin_new")?.value; con
   if(p!==r){st.textContent="❌ PINs stimmen nicht überein.";return;}
   DB.pinHash=await hash(p); DB.settings.loginMode="pin"; save(); st.textContent="✅ PIN gespeichert! Beim nächsten Login wird die PIN abgefragt."; renderEinstellungen(); }
 function deactivatePin(){ DB.settings.loginMode="pw"; DB.pinHash=null; save(); renderEinstellungen(); }
-function setLang(l){ DB.settings.lang=l; save(); renderEinstellungen(); renderAll(); }
+function setLang(l){
+  DB.settings.lang=l; save();
+  applyLang();
+  renderEinstellungen(); renderAll();
+}
+function applyLang(){
+  const lang=DB.settings.lang||"de";
+  // Nav Labels
+  const navMap={home:"home",kalender:"kalender",schule:"schule",baustelle:"baustelle"};
+  Object.entries(navMap).forEach(([key,view])=>{
+    const el=document.getElementById("nav-lbl-"+view);
+    if(el)el.textContent=t(key);
+  });
+  const mehr=document.getElementById("nav-lbl-mehr");
+  if(mehr)mehr.textContent=lang==="ku"?"Zêdetir":lang==="en"?"More":"Mehr";
+  // Login screen
+  const gateTitle=document.getElementById("gateTitle");
+  if(gateTitle)gateTitle.textContent=t("willkommen");
+  const gateHint=document.getElementById("gateHint");
+  if(gateHint)gateHint.textContent=lang==="ku"?"Têkeve bo domandina xwe":lang==="en"?"Sign in to continue":"Melde dich an um fortzufahren";
+  const emailLbl=document.querySelector("#gate label");
+  // Gate button
+  const gateBtn=document.getElementById("gateBtn");
+  if(gateBtn&&_gateMode==="login")gateBtn.textContent=t("anmelden");
+  const toggleBtn=document.getElementById("gateToggleBtn");
+  if(toggleBtn)toggleBtn.textContent=t("kein_konto");
+  // Document direction for Kurdish (LTR - Kurmanji uses Latin script)
+  document.documentElement.dir="ltr";
+  // Page title
+  document.title="BABAT RED"+(lang==="ku"?" · Kurdî":lang==="en"?" · English":"");
+}
 function setColor(k,v){ DB.theme[k]=v; applyTheme(); save(); }
 function resetTheme(){ DB.theme=Object.assign(DB.theme,{grad1:"#feda75",grad2:"#d62976",grad3:"#962fbf",grad4:"#4f5bd5",accent:"#d62976",bg:"#fafafa"}); applyTheme(); save(); renderEinstellungen(); }
 function addKat(){ const n=val("kat_name"); if(!n){alert("Bitte Namen eingeben.");return;} DB.kategorien.push({id:uid(),name:n,color:val("kat_color")||"#4f5bd5"}); save(); renderEinstellungen(); }
@@ -1357,7 +1452,7 @@ document.addEventListener("touchend",e=>{const dx=_swipeX-e.changedTouches[0].cl
 function renderHome(){
   const el=document.getElementById("view-home");
   const hour=new Date().getHours();
-  const greet=hour<12?"Guten Morgen ☀️":hour<17?"Guten Tag 👋":"Guten Abend 🌙";
+  const greet=hour<12?t("guten_morgen"):hour<17?t("guten_tag"):t("guten_abend");
   const today=iso(new Date());
   const upcoming=expandEvents(today,iso(addDays(new Date(),7))).filter(e=>!e._holiday).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
   const offTodos=(DB.todos||[]).filter(t=>!t.done).length;
@@ -1374,7 +1469,7 @@ function renderHome(){
 </div>
 <div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">💡 ZITAT DES TAGES</div>
+    <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">💡 ${t("zitat_tag")}</div>
     <button id="fav_quote_btn" class="icon" style="font-size:18px;color:var(--warn)" onclick="toggleLieblingsZitat(this)">${(DB.lieblingsZitate||[]).includes(quote)?"★":"☆"}</button>
   </div>
   <div style="font-style:italic;font-size:14px;line-height:1.65;color:var(--txt)">"${quote}"</div>
@@ -1384,7 +1479,7 @@ function renderHome(){
   ${[["📅",upcoming.length,"TERMINE","showView('kalender')","var(--accent)"],["✅",offTodos,"TO-DOs","showView('schule');schuleMode='todos';renderSchule()","var(--warn)"],["🏅",`${doneG}/${gwh.length}`,"HABITS","showView('gewohnheiten')","var(--accent2)"],avg?["🎓",avg.toFixed(1),"Ø NOTE","showView('schule')",""+gradeColor(avg)]:[null]].filter(x=>x[0]).map(([ico,val,lbl,action,col])=>`<div onclick="${action}" style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:.2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:26px;font-weight:800;color:${col}">${val}</div><div style="font-size:10px;color:var(--muted);font-weight:700;margin-top:3px;letter-spacing:.05em">${lbl}</div></div>`).join("")}
 </div>
 ${upcoming.length?`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)">
-  <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-weight:700;letter-spacing:.06em">📅 NÄCHSTE TERMINE</div>
+  <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-weight:700;letter-spacing:.06em">📅 ${t("nächste_termine")}</div>
   ${upcoming.map(e=>{const d=Math.round((new Date(e.date)-new Date(today))/86400000);const lbl=d===0?"Heute":d===1?"Morgen":`in ${d} Tagen`;return `<div style="display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px;cursor:pointer" onclick="showView('kalender')"><div style="width:4px;height:40px;border-radius:4px;background:${catColor(e.catId)};flex-shrink:0"></div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.title)}</div><div style="font-size:12px;color:var(--muted)">${lbl}${e.time?" · "+e.time:""}</div></div></div>`}).join("")}
 </div>`:`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:24px;text-align:center;margin-bottom:16px;box-shadow:var(--shadow)"><div style="font-size:44px;margin-bottom:8px">📅</div><div style="font-weight:700;margin-bottom:4px">Keine Termine diese Woche</div><div class="muted" style="font-size:13px">Tippe auf + um einen Termin hinzuzufügen</div></div>`}
 ${miniKalWidget()}
@@ -1399,19 +1494,19 @@ ${(()=>{
   const r=28;const circ=+(2*Math.PI*r).toFixed(1);const off=+(circ-(ringPct/100)*circ).toFixed(1);
   return `<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px">
     <svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="${r}" fill="none" stroke="var(--border)" stroke-width="7"/><circle cx="35" cy="35" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 35 35)" style="transition:stroke-dashoffset 1s"/><text x="35" y="40" text-anchor="middle" font-size="14" font-weight="800" fill="${col}">${ringPct}%</text></svg>
-    <div style="flex:1"><div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:4px">PRODUKTIVITÄTS-SCORE</div><div style="font-size:24px;font-weight:800;color:${col}">${score} / 100 ${emoji}</div><div class="muted" style="font-size:12px">${doneG}/${gwh.length} Gewohnheiten heute</div></div>
+    <div style="flex:1"><div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:4px">${t("produktiv_score")}</div><div style="font-size:24px;font-weight:800;color:${col}">${score} / 100 ${emoji}</div><div class="muted" style="font-size:12px">${doneG}/${gwh.length} ${DB.settings.lang==="ku"?"Adetên îro":DB.settings.lang==="en"?"Habits today":"Gewohnheiten heute"}</div></div>
     <div onclick="showView('gewohnheiten')" style="background:var(--panel2);border-radius:12px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer">Details ▶</div></div>`;
 })()}
 <div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
-  <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:700;letter-spacing:.06em">📝 SCHNELL-NOTIZ</div>
+  <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:700;letter-spacing:.06em">📝 ${t("schnell_notiz")}</div>
   <textarea id="home_notiz" placeholder="Gedanken, Ideen, To-Do..." style="width:100%;min-height:60px;background:transparent;border:none;outline:none;resize:none;font-size:14px;color:var(--txt);font-family:inherit" oninput="DB.schnellNotiz=this.value;save()">${esc(DB.schnellNotiz||"")}</textarea>
 </div>
 ${(DB.letzteAktionen||[]).length>1?`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)">
-  <div style="font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:700;letter-spacing:.06em">🕐 ZULETZT GEÖFFNET</div>
+  <div style="font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:700;letter-spacing:.06em">🕐 ${t("letzte_geo")}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">${(DB.letzteAktionen||[]).slice(0,5).map(a=>`<div onclick="showView('${a.v}')" style="padding:8px 14px;border-radius:12px;background:var(--panel2);cursor:pointer;font-size:13px;font-weight:600;border:1px solid var(--border);transition:.15s" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform=''">${a.lbl}</div>`).join("")}</div>
 </div>`:""}
 <div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)">
-  <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-weight:700;letter-spacing:.06em">⚡ SCHNELLZUGRIFF</div>
+  <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-weight:700;letter-spacing:.06em">⚡ ${t("schnellzugriff")}</div>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
     ${[["📅","Termin","eventModal()"],["✅","To-Do","quickTodo()"],["💶","Ausgabe","showView('finanzen')"],["📖","Tagebuch","showView('tagebuch')"],["💪","Gesundheit","showView('gesundheit')"],["📚","Bücher","showView('buecher')"],["🎯","Ziele","showView('ziele')"],["🃏","Lernkarten","showView('flashcards')"],["🛒","Einkauf","showView('einkaufsliste')"],["🚨","Notfall","showView('notfall')"],["📊","Statistik","showView('statistik')"],["⚙️","Settings","showView('einstellungen')"]].map(([ico,lbl,action])=>`<div onclick="${action}" style="text-align:center;padding:12px 4px;border-radius:14px;background:var(--panel2);cursor:pointer;transition:.15s;border:1px solid var(--border)" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform=''"><div style="font-size:26px">${ico}</div><div style="font-size:11px;font-weight:600;margin-top:5px;color:var(--muted)">${lbl}</div></div>`).join("")}
   </div>
