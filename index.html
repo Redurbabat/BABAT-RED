@@ -176,7 +176,6 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
     <span class="brand grad-txt" onclick="easterEggCheck()" style="cursor:pointer" title="BABAT RED">BABAT RED</span>
     <span class="spacer"></span>
     <button class="icon" title="Suche" onclick="globalSearch()" style="font-size:18px">🔍</button>
-    <button class="icon" id="logoutBtn" title="Abmelden" onclick="confirmLogout()" style="font-size:18px;display:none">🚪</button>
     <div class="avatar grad" style="color:#fff" id="avatarBtn" onclick="openMenu()">🙂</div>
   </header>
   <main>
@@ -439,8 +438,15 @@ function lock(){
 function confirmLogout(){
   const lang=DB.settings.lang||"de";
   const msg=lang==="ku"?"Hûn dixwazin derkeve?":lang==="en"?"Do you want to sign out?":"Möchtest du dich wirklich abmelden?";
-  if(!confirm(msg))return;
-  lock();
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:340px;text-align:center">
+    <div style="font-size:48px;margin-bottom:12px">🚪</div>
+    <h2 style="margin-bottom:8px">${lang==="ku"?"Derkeve":lang==="en"?"Sign Out":"Abmelden"}</h2>
+    <p class="muted" style="margin-bottom:20px;font-size:14px">${msg}</p>
+    <div style="display:flex;gap:10px">
+      <button class="ghost" style="flex:1;padding:12px" onclick="closeModal()">${lang==="ku"?"Na":lang==="en"?"Cancel":"Abbrechen"}</button>
+      <button class="danger" style="flex:1;padding:12px;font-size:15px" onclick="closeModal();lock()">🚪 ${lang==="ku"?"Derkeve":lang==="en"?"Sign Out":"Abmelden"}</button>
+    </div>
+  </div></div>`;
 }
 
 async function forgotPasswordSB(){
@@ -989,7 +995,12 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="syncSaveConfig();syncTest()">🔌 Verbinden & Testen</button><button class="ok" onclick="syncSaveConfig();syncPush()">⬆️ Hochladen</button><button class="grad" onclick="syncSaveConfig();syncPull()">⬇️ Herunterladen</button></div>
       <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:12px"><input type="checkbox" style="width:20px;flex:0" id="sy_auto" ${s.sync&&s.sync.auto?"checked":""} onchange="syncSaveConfig()"> Automatisch hochladen beim Speichern</label>
       <p class="muted" id="sy_status" style="margin-top:10px"></p>
-      <p class="muted" style="margin-top:4px;font-size:11px">Hinweis: Sehr viele Fotos/PDFs können die Übertragung verlangsamen. Halte den Key privat.</p></div>`;
+      <p class="muted" style="margin-top:4px;font-size:11px">Hinweis: Sehr viele Fotos/PDFs können die Übertragung verlangsamen. Halte den Key privat.</p></div>
+    ${_sbUser?`<div class="card" style="border:2px solid var(--danger);margin-top:8px">
+      <h2 style="color:var(--danger);margin-bottom:8px">⚠️ Konto</h2>
+      <div class="muted" style="font-size:13px;margin-bottom:14px">Eingeloggt als: <strong>${esc(_sbUser.email||"")}</strong></div>
+      <button class="danger" style="width:100%;padding:14px;font-size:16px;border-radius:14px" onclick="confirmLogout()">🚪 Abmelden</button>
+    </div>`:""}`;
   renderKatList(); }
 function renderKatList(){ const el=document.getElementById("kat_list"); if(!el)return; el.innerHTML=DB.kategorien.map(k=>`<div style="display:flex;gap:9px;align-items:center;padding:8px;border-radius:11px;background:var(--panel2);margin-bottom:7px"><input type="color" value="${k.color}" style="flex:0;width:46px" oninput="updateKat('${k.id}','color',this.value)"><input value="${esc(k.name)}" style="flex:1" onchange="updateKat('${k.id}','name',this.value)"><button class="danger small" onclick="delKat('${k.id}')">✕</button></div>`).join(""); }
 function saveProfil(){ DB.profil.name=val("p_name")||"Ich"; DB.profil.emoji=val("p_emoji")||"🙂"; DB.profil.email=val("p_email")||""; save(); document.getElementById("avatarBtn").textContent=DB.profil.emoji; showBackupToast("✅ Profil gespeichert!"); }
@@ -1017,7 +1028,6 @@ function sbAccountInfo(){
         <div class="muted" style="font-size:13px">${esc(_sbUser.email||"")}</div>
         <div class="muted" style="font-size:11px;margin-top:2px">✅ Daten werden automatisch in der Cloud gespeichert</div>
       </div>
-      <button class="ghost small" onclick="lock()">🚪 Abmelden</button>
     </div>
   </div>`;
 }
