@@ -176,6 +176,7 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
     <span class="brand grad-txt" onclick="easterEggCheck()" style="cursor:pointer" title="BABAT RED">BABAT RED</span>
     <span class="spacer"></span>
     <button class="icon" title="Suche" onclick="globalSearch()" style="font-size:18px">🔍</button>
+    <button class="icon" id="logoutBtn" title="Abmelden" onclick="confirmLogout()" style="font-size:18px;display:none">🚪</button>
     <div class="avatar grad" style="color:#fff" id="avatarBtn" onclick="openMenu()">🙂</div>
   </header>
   <main>
@@ -409,22 +410,37 @@ function unlock(){
   setTimeout(()=>document.getElementById("splash").style.display="none",300);
   if(_sbUser&&DB.profil.name==="Ich"&&_sbUser.user_metadata?.name) DB.profil.name=_sbUser.user_metadata.name;
   document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂";
+  // Abmelden-Button zeigen
+  const logoutBtn=document.getElementById("logoutBtn");
+  if(logoutBtn)logoutBtn.style.display=_sbUser?"inline-flex":"none";
+  // Tooltip mit E-Mail
+  if(_sbUser){
+    const brand=document.querySelector(".brand");if(brand)brand.title=_sbUser.email||"";
+    document.getElementById("avatarBtn").title=_sbUser.email||"";
+  }
   applyLang();
   renderAll(); renderFAB(); checkBackupReminder(); startAutoLock(); scheduleHANotifications();
   showView('home'); showOnboarding(); showTagesZitat();
-  // Show logged-in email in header title tooltip
-  if(_sbUser){const brand=document.querySelector(".brand");if(brand)brand.title=_sbUser.email||"";}
 }
 
 function lock(){
   closeMenu();
   sb.auth.signOut();
   _sbUser=null;
+  const logoutBtn=document.getElementById("logoutBtn");
+  if(logoutBtn)logoutBtn.style.display="none";
   document.getElementById("gate").classList.remove("hidden");
   document.getElementById("app").classList.add("hidden");
   document.getElementById("sbEmail").value="";
   document.getElementById("sbPass").value="";
   document.getElementById("gateErr").textContent="";
+}
+
+function confirmLogout(){
+  const lang=DB.settings.lang||"de";
+  const msg=lang==="ku"?"Hûn dixwazin derkeve?":lang==="en"?"Do you want to sign out?":"Möchtest du dich wirklich abmelden?";
+  if(!confirm(msg))return;
+  lock();
 }
 
 async function forgotPasswordSB(){
