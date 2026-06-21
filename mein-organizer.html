@@ -2378,7 +2378,7 @@ function fahrtkostenChart(){
 }
 
 /* ===== SERVICE WORKER (Offline + Push) ===== */
-if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/BABAT-RED/sw.js",{scope:"/BABAT-RED/"}).catch(()=>{});}
 
 /* ===== DARK MODE AUTOMATISCH AB 20 UHR (Feature 3) ===== */
 (()=>{
@@ -2444,6 +2444,7 @@ function autoKategorie(name){
 function exportICSWithToast(){exportICS();showBackupToast("✅ Kalender als .ics exportiert!");}
 
 /* ===== WHATSAPP TEILEN (Feature 19) ===== */
+const APP_URL="https://redurbabat.github.io/BABAT-RED/";
 function shareWhatsApp(text){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");}
 function shareTermin(eventId){
   const e=DB.kalender.find(x=>x.id===eventId);if(!e)return;
@@ -2451,12 +2452,12 @@ function shareTermin(eventId){
 }
 function shareStundenzettel(){
   const{from,to,labelTxt}=bRange();const totalH=bEntries(from,to).reduce((s,e)=>s+entryHours(e),0);
-  shareWhatsApp(`📄 Stundenzettel ${labelTxt}\n👤 ${DB.profil.name||""}\n⏱ ${totalH.toFixed(1)} Stunden\n${(parseFloat(DB.settings.lohn)||0)>0?"💶 "+((totalH*(parseFloat(DB.settings.lohn)||0)).toFixed(2))+" €":""}`);
+  shareWhatsApp(`📄 Stundenzettel ${labelTxt}\n👤 ${DB.profil.name||""}\n⏱ ${totalH.toFixed(1)} Stunden\n${(parseFloat(DB.settings.lohn)||0)>0?"💶 "+((totalH*(parseFloat(DB.settings.lohn)||0)).toFixed(2))+" €":""}\n🔗 ${APP_URL}`);
 }
 
 /* ===== QR-CODE FÜR APP (Feature 20) ===== */
 function showAppQR(){
-  showQR("https://redbbt.netlify.app","📱 BABAT RED App");
+  showQR("https://redurbabat.github.io/BABAT-RED/","📱 BABAT RED App");
 }
 
 /* ===== JAHRESBERICHT PDF (Feature 21) ===== */
