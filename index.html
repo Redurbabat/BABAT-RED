@@ -201,9 +201,10 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
 /* ===================== SPEICHER ===================== */
 const KEY="meinOrganizer_v4";
 let DB={
-  pwHash:null, pinHash:null, profil:{name:"Ich",emoji:"🙂"},
+  pwHash:null, pinHash:null, profil:{name:"Ich",emoji:"🙂",email:""},
   theme:{grad1:"#feda75",grad2:"#d62976",grad3:"#962fbf",grad4:"#4f5bd5",accent:"#d62976",bg:"#fafafa",mode:"hell"},
   settings:{feiertage:true,lohn:0,sollProTag:8,sollProWoche:40,lastBackup:null,lang:"de",autoLockMin:0,loginMode:"pw",sync:{url:"",key:"",id:"meine-daten",auto:false},suchverlauf:[],kmRate:0.70,hiddenKats:[],backupHistory:[]},
+  zitatVerlauf:[],
   kalender:[], kategorien:[
     {id:"k1",name:"Termin",color:"#4f5bd5"},{id:"k2",name:"Ferien",color:"#22c55e"},
     {id:"k3",name:"Schule",color:"#d62976"},{id:"k4",name:"Privat",color:"#f59e0b"},
@@ -265,7 +266,8 @@ async function gateSubmit(){ const err=document.getElementById("gateErr"); const
     DB.pwHash=await hash(pw); save(); unlock();
   } else { if(await hash(pw)===DB.pwHash) unlock(); else {err.textContent="Falsches Passwort.";btn.textContent="Weiter";btn.disabled=false;} } }
 function unlock(){ document.getElementById("gate").classList.add("hidden"); document.getElementById("app").classList.remove("hidden");
-  document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); renderFAB(); unlockSync(); checkBackupReminder(); startAutoLock(); scheduleHANotifications(); showView('home'); showOnboarding(); }
+  document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); renderFAB(); unlockSync(); checkBackupReminder(); startAutoLock(); scheduleHANotifications(); showView('home'); showOnboarding();
+  showTagesZitat(); }
 function forgotPassword(){ if(!confirm("Passwort vergessen?\n\nWICHTIG: Alle deine Daten werden gelöscht!\n\nWirklich fortfahren?"))return; if(!confirm("Letzte Warnung: ALLE Daten werden unwiderruflich gelöscht!"))return; localStorage.clear(); location.reload(); }
 
 /* ===================== AUTO-SPERRE ===================== */
@@ -727,7 +729,20 @@ function requestNotifications(){ if(!("Notification" in window)){alert("Dein Bro
 /* ===================== EINSTELLUNGEN ===================== */
 function renderEinstellungen(){ const el=document.getElementById("view-einstellungen"); const t=DB.theme; const s=DB.settings;
   el.innerHTML=`<h1>⚙️ Einstellungen</h1>
-    <div class="card"><h2>👤 Profil</h2><div class="row"><div class="field"><label>Name</label><input id="p_name" value="${esc(DB.profil.name||"")}"></div><div class="field" style="max-width:120px"><label>Emoji</label><input id="p_emoji" value="${esc(DB.profil.emoji||"🙂")}" maxlength="4"></div></div><button class="ok" onclick="saveProfil()">💾 Profil speichern</button></div>
+    <div class="card"><h2>👤 Profil & Konto</h2>
+      <div class="row"><div class="field"><label>Name</label><input id="p_name" value="${esc(DB.profil.name||"")}"></div><div class="field" style="max-width:120px"><label>Emoji</label><input id="p_emoji" value="${esc(DB.profil.emoji||"🙂")}" maxlength="4"></div></div>
+      <div class="field"><label>E-Mail</label><input type="email" id="p_email" value="${esc(DB.profil.email||"")}" placeholder="deine@email.de"></div>
+      <button class="ok" onclick="saveProfil()">💾 Profil speichern</button></div>
+    <div class="card"><h2>🔑 Passwort ändern</h2>
+      <div class="field"><label>Aktuelles Passwort</label><input type="password" id="pw_alt" placeholder="Aktuelles Passwort"></div>
+      <div class="field"><label>Neues Passwort</label><input type="password" id="pw_neu" placeholder="Mindestens 4 Zeichen"></div>
+      <div class="field"><label>Neues Passwort wiederholen</label><input type="password" id="pw_wdh" placeholder="Wiederholen"></div>
+      <button class="ok" onclick="changePassword()">🔑 Passwort ändern</button>
+      <p class="muted" id="pw_change_status" style="margin-top:8px"></p></div>
+    <div class="card"><h2>📜 Zitat-Verlauf</h2>
+      <p class="muted" style="margin-bottom:10px;font-size:13px">Alle Zitate die du seit der ersten Nutzung gesehen hast:</p>
+      ${(DB.zitatVerlauf||[]).length?`<div style="max-height:300px;overflow-y:auto">${[...(DB.zitatVerlauf||[])].reverse().map(z=>`<div style="padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px"><div style="font-style:italic;font-size:14px">"${esc(z.zitat)}"</div><div class="muted" style="font-size:11px;margin-top:4px">${fmtDate(z.date)}</div></div>`).join("")}</div>`:'<div class="empty">Noch keine Zitate gespeichert.</div>'}
+    </div>
     <div class="card"><h2>🌗 Modus</h2><button class="ghost" onclick="toggleDark()">${t.mode==="dunkel"?"☀️ Heller Modus":"🌙 Dunkler Modus"}</button></div>
     <div class="card"><h2>🎨 Farben & Themes</h2>
       <p class="muted" style="margin-bottom:10px">Vorgefertigte Themes — ein Klick genügt:</p>
@@ -774,7 +789,21 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
       <p class="muted" style="margin-top:4px;font-size:11px">Hinweis: Sehr viele Fotos/PDFs können die Übertragung verlangsamen. Halte den Key privat.</p></div>`;
   renderKatList(); }
 function renderKatList(){ const el=document.getElementById("kat_list"); if(!el)return; el.innerHTML=DB.kategorien.map(k=>`<div style="display:flex;gap:9px;align-items:center;padding:8px;border-radius:11px;background:var(--panel2);margin-bottom:7px"><input type="color" value="${k.color}" style="flex:0;width:46px" oninput="updateKat('${k.id}','color',this.value)"><input value="${esc(k.name)}" style="flex:1" onchange="updateKat('${k.id}','name',this.value)"><button class="danger small" onclick="delKat('${k.id}')">✕</button></div>`).join(""); }
-function saveProfil(){ DB.profil.name=val("p_name")||"Ich"; DB.profil.emoji=val("p_emoji")||"🙂"; save(); document.getElementById("avatarBtn").textContent=DB.profil.emoji; alert("Profil gespeichert."); }
+function saveProfil(){ DB.profil.name=val("p_name")||"Ich"; DB.profil.emoji=val("p_emoji")||"🙂"; DB.profil.email=val("p_email")||""; save(); document.getElementById("avatarBtn").textContent=DB.profil.emoji; showBackupToast("✅ Profil gespeichert!"); }
+async function changePassword(){
+  const st=document.getElementById("pw_change_status");
+  const alt=document.getElementById("pw_alt")?.value;
+  const neu=document.getElementById("pw_neu")?.value;
+  const wdh=document.getElementById("pw_wdh")?.value;
+  if(!alt||!neu||!wdh){st.textContent="❌ Bitte alle Felder ausfüllen.";return;}
+  if(neu.length<4){st.textContent="❌ Neues Passwort mindestens 4 Zeichen.";return;}
+  if(neu!==wdh){st.textContent="❌ Neue Passwörter stimmen nicht überein.";return;}
+  const altHash=await hash(alt);
+  if(altHash!==DB.pwHash){st.textContent="❌ Aktuelles Passwort ist falsch.";return;}
+  DB.pwHash=await hash(neu); save();
+  st.style.color="var(--accent2)"; st.textContent="✅ Passwort erfolgreich geändert!";
+  document.getElementById("pw_alt").value=""; document.getElementById("pw_neu").value=""; document.getElementById("pw_wdh").value="";
+}
 function saveSettings(){ DB.settings.lohn=parseFloat(val("set_lohn"))||0; DB.settings.sollProTag=parseFloat(val("set_soll"))||0; DB.settings.sollProWoche=parseFloat(val("set_sollwoche"))||0; DB.settings.kmRate=parseFloat(val("set_kmrate"))||0.70; const fe=document.getElementById("set_feiertage"); if(fe)DB.settings.feiertage=fe.checked; DB.settings.autoLockMin=parseInt(val("set_autolock"))||0; save(); startAutoLock(); renderBaustelle(); }
 async function savePin(){ const p=document.getElementById("pin_new")?.value; const r=document.getElementById("pin_rep")?.value; const st=document.getElementById("pin_status");
   if(!p||p.length!==4||!/^\d{4}$/.test(p)){st.textContent="❌ Bitte genau 4 Ziffern eingeben.";return;}
@@ -1865,6 +1894,32 @@ function updateSimulator(fachId){
 
 /* ===== LIEBLINGSZITATE (Feature 29) ===== */
 let _currentQuote="";
+
+/* ===== TAGES-ZITAT NACH LOGIN ===== */
+function showTagesZitat(){
+  const today=iso(new Date());
+  const quote=ZITATE[new Date().getDate()%ZITATE.length];
+  _currentQuote=quote;
+  // Zitat im Verlauf speichern (nur einmal pro Tag)
+  if(!DB.zitatVerlauf)DB.zitatVerlauf=[];
+  if(!DB.zitatVerlauf.find(z=>z.date===today)){
+    DB.zitatVerlauf.push({date:today,zitat:quote});
+    save();
+  }
+  // Modal anzeigen
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()" style="background:rgba(0,0,0,0.6)">
+    <div class="card" style="max-width:380px;text-align:center;padding:32px 28px;animation:pop .4s ease both">
+      <div style="font-size:48px;margin-bottom:16px">💡</div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin-bottom:14px">ZITAT DES TAGES — ${fmtDate(today)}</div>
+      <div style="font-size:18px;font-style:italic;line-height:1.7;color:var(--txt);margin-bottom:24px">"${esc(quote)}"</div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="grad" style="flex:1;padding:14px" onclick="closeModal()">✨ Los geht's!</button>
+        <button class="ghost" onclick="toggleLieblingsZitat(this);this.style.color='var(--warn)'" style="padding:14px 18px;font-size:18px">☆</button>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:12px">📜 ${(DB.zitatVerlauf||[]).length} Zitate gesammelt · <span style="cursor:pointer;color:var(--accent)" onclick="closeModal();showView('einstellungen')">Alle ansehen →</span></div>
+    </div>
+  </div>`;
+}
 function toggleLieblingsZitat(btn){
   const zitat=_currentQuote;if(!zitat)return;
   if(!DB.lieblingsZitate)DB.lieblingsZitate=[];
