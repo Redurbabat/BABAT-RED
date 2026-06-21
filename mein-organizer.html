@@ -235,7 +235,7 @@ let DB={
   urlaubsTage:{gesamt:30,genommen:0},
   finanzenExtra:{sparZiele:[],wiederkehrend:[]}
 };
-function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert("Speicher voll! Tipp: weniger/kleinere PDFs & Fotos.\n"+e.message);} if(_sbUser){clearTimeout(_sbSaveTimer);_sbSaveTimer=setTimeout(sbSaveData,2000);} if(typeof syncAuto==="function")syncAuto(); }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert("Speicher voll! Tipp: weniger/kleinere PDFs & Fotos.\n"+e.message);} if(_sbUser){clearTimeout(_sbSaveTimer);_sbSaveTimer=setTimeout(sbSaveData,2000);} if(typeof syncAuto==="function")syncAuto(); haptic("light"); }
 function load(){ const r=localStorage.getItem(KEY); if(r){try{DB=deepMerge(DB,JSON.parse(r));}catch(e){}} }
 function deepMerge(base,add){ for(const k in add){ if(Array.isArray(add[k])||typeof add[k]!=="object"||add[k]===null) base[k]=add[k]; else base[k]=deepMerge(base[k]||{},add[k]); } return base; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
@@ -2411,8 +2411,7 @@ function haptic(type="light"){
   const patterns={light:[10],medium:[30],success:[10,50,10],error:[50,30,50]};
   navigator.vibrate(patterns[type]||[10]);
 }
-const _origSave=save;
-function save(){_origSave();haptic("light");}
+// Haptic beim Speichern — save() direkt erweitert, kein Override nötig
 
 /* ===== SPRACHEINGABE (Feature 15) ===== */
 function startVoiceInput(targetId){
