@@ -170,12 +170,14 @@ main{max-width:680px;margin:0 auto;padding:14px 16px;padding-bottom:calc(var(--n
   <div style="position:absolute;width:400px;height:400px;bottom:-100px;left:-100px;background:var(--grad4);border-radius:50%;filter:blur(90px);opacity:0.15;animation:blobFloat 10s ease-in-out infinite reverse"></div>
   <div style="position:absolute;width:300px;height:300px;top:40%;right:5%;background:var(--grad1);border-radius:50%;filter:blur(80px);opacity:0.12;animation:blobFloat 12s ease-in-out infinite 2s"></div>
 </div>
-<div id="splash">
-  <div class="splash-icon" style="animation:pop .5s ease both">📱</div>
-  <div class="splash-txt">BABAT RED</div>
-  <div class="splash-sub" id="splash_status">Laden…</div>
-  <div style="width:200px;height:4px;background:rgba(255,255,255,.2);border-radius:99px;margin-top:20px;overflow:hidden">
-    <div id="splash_bar" style="height:100%;background:#fff;border-radius:99px;width:0%;transition:width .4s ease"></div>
+<div id="splash" style="position:fixed;inset:0;background:linear-gradient(135deg,#4f5bd5 0%,#962fbf 40%,#d62976 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:500;transition:opacity .5s">
+  <div style="animation:pop .5s ease both">
+    <div style="width:96px;height:96px;background:rgba(255,255,255,.15);border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:52px;box-shadow:0 8px 32px rgba(0,0,0,.2);backdrop-filter:blur(10px);margin:0 auto">📒</div>
+  </div>
+  <div style="color:#fff;font-size:30px;font-weight:800;margin-top:20px;letter-spacing:-.02em;animation:fadeUp .5s .15s both">BABAT RED</div>
+  <div style="color:rgba(255,255,255,.7);font-size:14px;margin-top:6px;animation:fadeUp .5s .25s both" id="splash_status">Dein persönlicher Organizer</div>
+  <div style="width:180px;height:3px;background:rgba(255,255,255,.2);border-radius:99px;margin-top:32px;overflow:hidden;animation:fadeUp .5s .35s both">
+    <div id="splash_bar" style="height:100%;background:#fff;border-radius:99px;width:0%;transition:width .5s cubic-bezier(.4,0,.2,1)"></div>
   </div>
 </div>
 <div id="gate">
@@ -1925,11 +1927,27 @@ function renderHome(){
   const quote=ZITATE[new Date().getDate()%ZITATE.length];_currentQuote=quote;
   const offHA=DB.hausaufgaben.filter(h=>!h.done).length;
   el.innerHTML=`
-<div style="background:linear-gradient(135deg,var(--grad2),var(--grad4));border-radius:0 0 28px 28px;padding:24px 20px 32px;margin:-18px -18px 20px;color:#fff;position:relative;overflow:hidden">
-  <div style="position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:rgba(255,255,255,0.08);border-radius:50%"></div>
-  <div style="font-size:14px;opacity:0.75;margin-bottom:6px;font-weight:500">${greet}</div>
-  <div style="font-size:28px;font-weight:800;margin-bottom:4px">${esc(DB.profil.name||"Tony")} ${DB.profil.emoji||"🙂"}</div>
-  <div style="font-size:14px;opacity:0.7">${fmtDate(today)} · <span id="home_wetter">🌡️ lädt…</span></div>
+<div style="background:linear-gradient(135deg,var(--grad4),var(--grad2));border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
+  <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,.06);border-radius:50%"></div>
+  <div style="position:absolute;bottom:-40px;left:-30px;width:160px;height:160px;background:rgba(255,255,255,.04);border-radius:50%"></div>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+    <div style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:${DB.profil.foto?"0":"24px"};overflow:hidden;flex-shrink:0;border:2px solid rgba(255,255,255,.4)">
+      ${DB.profil.foto?`<img src="${DB.profil.foto}" style="width:100%;height:100%;object-fit:cover">`:DB.profil.emoji||"🙂"}
+    </div>
+    <div>
+      <div style="font-size:12px;opacity:.75;font-weight:500">${greet}</div>
+      <div style="font-size:20px;font-weight:800;letter-spacing:-.01em">${esc(DB.profil.name||"Tony")}</div>
+    </div>
+    <div style="margin-left:auto;text-align:right">
+      <div style="font-size:11px;opacity:.7">${fmtDate(today)}</div>
+      <div style="font-size:13px;font-weight:600;margin-top:2px" id="home_wetter">🌡️ …</div>
+    </div>
+  </div>
+  ${upcoming.length?`<div style="background:rgba(255,255,255,.15);backdrop-filter:blur(10px);border-radius:16px;padding:12px 14px;border:1px solid rgba(255,255,255,.2)">
+    <div style="font-size:10px;opacity:.7;font-weight:700;letter-spacing:.06em;margin-bottom:8px">📅 NÄCHSTER TERMIN</div>
+    <div style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(upcoming[0].title)}</div>
+    <div style="font-size:12px;opacity:.8;margin-top:3px">${upcoming[0].date===today?"Heute":upcoming[0].date===iso(addDays(new Date(),1))?"Morgen":fmtDate(upcoming[0].date)}${upcoming[0].time?" · "+upcoming[0].time:""}</div>
+  </div>`:`<div style="background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;border:1px solid rgba(255,255,255,.15);text-align:center;font-size:13px;opacity:.8" onclick="eventModal()">📅 Termin hinzufügen ＋</div>`}
 </div>
 <div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -1939,14 +1957,34 @@ function renderHome(){
   <div style="font-style:italic;font-size:14px;line-height:1.65;color:var(--txt)">"${quote}"</div>
   ${(DB.lieblingsZitate||[]).length?`<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)"><div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">★ DEINE FAVORITEN</div>${(DB.lieblingsZitate||[]).slice(0,3).map(z=>`<div style="font-size:12px;color:var(--muted);font-style:italic;margin-bottom:4px">"${esc(z)}"</div>`).join("")}</div>`:""}
 </div>
-<div class="row" style="margin-bottom:16px">
-  ${[["📅",upcoming.length,"TERMINE","showView('kalender')","var(--accent)"],["✅",offTodos,"TO-DOs","showView('schule');schuleMode='todos';renderSchule()","var(--warn)"],["🏅",`${doneG}/${gwh.length}`,"HABITS","showView('gewohnheiten')","var(--accent2)"],avg?["🎓",avg.toFixed(1),"Ø NOTE","showView('schule')",""+gradeColor(avg)]:[null]].filter(x=>x[0]).map(([ico,val,lbl,action,col])=>`<div onclick="${action}" style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:.2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''"><div style="font-size:26px;font-weight:800;color:${col}">${val}</div><div style="font-size:10px;color:var(--muted);font-weight:700;margin-top:3px;letter-spacing:.05em">${lbl}</div></div>`).join("")}
+<!-- STATS ROW -->
+<div style="display:grid;grid-template-columns:repeat(${avg?4:3},1fr);gap:10px;margin-bottom:20px">
+  ${[
+    {ico:"📅",val:upcoming.length,lbl:"Termine",action:"showView('kalender')",col:"#4f5bd5",bg:"rgba(79,91,213,.1)"},
+    {ico:"✅",val:offTodos,lbl:"To-Dos",action:"showView('schule');schuleMode='todos';renderSchule()",col:"#f59e0b",bg:"rgba(245,158,11,.1)"},
+    {ico:"🏅",val:`${doneG}/${gwh.length}`,lbl:"Habits",action:"showView('gewohnheiten')",col:"#22c55e",bg:"rgba(34,197,94,.1)"},
+    ...(avg?[{ico:"🎓",val:avg.toFixed(1),lbl:"Ø Note",action:"showView('schule')",col:gradeColor(avg),bg:"rgba(214,41,118,.1)"}]:[])
+  ].map(s=>`<div onclick="${s.action}" style="background:${s.bg};border:1.5px solid ${s.col}22;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s" onmousedown="this.style.transform='scale(.95)'" onmouseup="this.style.transform=''">
+    <div style="font-size:22px">${s.ico}</div>
+    <div style="font-size:20px;font-weight:800;color:${s.col};margin:4px 0;line-height:1">${s.val}</div>
+    <div style="font-size:10px;font-weight:700;color:${s.col};opacity:.8;letter-spacing:.03em">${s.lbl}</div>
+  </div>`).join("")}
 </div>
-${upcoming.length?`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)">
-  <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-weight:700;letter-spacing:.06em">📅 ${t("nächste_termine")}</div>
-  ${upcoming.map(e=>{const d=Math.round((new Date(e.date)-new Date(today))/86400000);const lbl=d===0?"Heute":d===1?"Morgen":`in ${d} Tagen`;return `<div style="display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px;cursor:pointer" onclick="showView('kalender')"><div style="width:4px;height:40px;border-radius:4px;background:${catColor(e.catId)};flex-shrink:0"></div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.title)}</div><div style="font-size:12px;color:var(--muted)">${lbl}${e.time?" · "+e.time:""}</div></div></div>`}).join("")}
-</div>`:`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:24px;text-align:center;margin-bottom:16px;box-shadow:var(--shadow)"><div style="font-size:44px;margin-bottom:8px">📅</div><div style="font-weight:700;margin-bottom:4px">Keine Termine diese Woche</div><div class="muted" style="font-size:13px">Tippe auf + um einen Termin hinzuzufügen</div></div>`}
-${miniKalWidget()}
+${upcoming.length>1?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">📅 ${t("nächste_termine")}</span>
+    <span onclick="showView('kalender')" style="font-size:12px;color:var(--accent);font-weight:600;cursor:pointer">Alle →</span>
+  </div>
+  ${upcoming.slice(1).map(e=>{const d=Math.round((new Date(e.date)-new Date(today))/86400000);const lbl=d===0?"Heute":d===1?"Morgen":`in ${d} T.`;return `<div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel2);margin-bottom:8px;cursor:pointer;transition:.15s" onclick="showView('kalender')" onmousedown="this.style.opacity='.7'" onmouseup="this.style.opacity=''">
+    <div style="width:36px;height:36px;border-radius:10px;background:${catColor(e.catId)}22;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px">📅</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.title)}</div>
+      <div style="font-size:12px;color:var(--muted)">${lbl}${e.time?" · "+e.time:""}</div>
+    </div>
+    <div style="width:4px;height:32px;border-radius:4px;background:${catColor(e.catId)};flex-shrink:0"></div>
+  </div>`}).join("")}
+</div>`:""}
+<!-- miniKalWidget removed for cleaner design -->
 ${homeBanner()}${geburtstagHeuteKontakte()}${birthdayWidget()}
 ${pruefungsCountdownWidget()}
 ${(()=>{
@@ -1961,18 +1999,37 @@ ${(()=>{
     <div style="flex:1"><div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:4px">${t("produktiv_score")}</div><div style="font-size:24px;font-weight:800;color:${col}">${score} / 100 ${emoji}</div><div class="muted" style="font-size:12px">${doneG}/${gwh.length} ${DB.settings.lang==="ku"?"Adetên îro":DB.settings.lang==="en"?"Habits today":"Gewohnheiten heute"}</div></div>
     <div onclick="showView('gewohnheiten')" style="background:var(--panel2);border-radius:12px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer">Details ▶</div></div>`;
 })()}
-<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
-  <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:700;letter-spacing:.06em">📝 ${t("schnell_notiz")}</div>
-  <textarea id="home_notiz" placeholder="Gedanken, Ideen, To-Do..." style="width:100%;min-height:60px;background:transparent;border:none;outline:none;resize:none;font-size:14px;color:var(--txt);font-family:inherit" oninput="DB.schnellNotiz=this.value;save()">${esc(DB.schnellNotiz||"")}</textarea>
+<div class="card" style="padding:14px 16px">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+    <span style="font-size:16px">📝</span>
+    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">${t("schnell_notiz")}</span>
+  </div>
+  <textarea id="home_notiz" placeholder="Gedanken, Ideen, To-Do..." style="width:100%;min-height:56px;background:var(--panel2);border:1.5px solid var(--border);border-radius:12px;outline:none;resize:none;font-size:14px;color:var(--txt);font-family:inherit;padding:10px 12px;transition:border .15s" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'" oninput="DB.schnellNotiz=this.value;save()">${esc(DB.schnellNotiz||"")}</textarea>
 </div>
 ${(DB.letzteAktionen||[]).length>1?`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)">
   <div style="font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:700;letter-spacing:.06em">🕐 ${t("letzte_geo")}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">${(DB.letzteAktionen||[]).slice(0,5).map(a=>`<div onclick="showView('${a.v}')" style="padding:8px 14px;border-radius:12px;background:var(--panel2);cursor:pointer;font-size:13px;font-weight:600;border:1px solid var(--border);transition:.15s" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform=''">${a.lbl}</div>`).join("")}</div>
 </div>`:""}
 <div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)">
-  <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-weight:700;letter-spacing:.06em">⚡ ${t("schnellzugriff")}</div>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
-    ${[["📅","Termin","eventModal()"],["✅","To-Do","quickTodo()"],["💶","Ausgabe","showView('finanzen')"],["📖","Tagebuch","showView('tagebuch')"],["💪","Gesundheit","showView('gesundheit')"],["📚","Bücher","showView('buecher')"],["🎯","Ziele","showView('ziele')"],["🃏","Lernkarten","showView('flashcards')"],["🛒","Einkauf","showView('einkaufsliste')"],["🚨","Notfall","showView('notfall')"],["📊","Statistik","showView('statistik')"],["⚙️","Settings","showView('einstellungen')"]].map(([ico,lbl,action])=>`<div onclick="${action}" style="text-align:center;padding:12px 4px;border-radius:14px;background:var(--panel2);cursor:pointer;transition:.15s;border:1px solid var(--border)" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform=''"><div style="font-size:26px">${ico}</div><div style="font-size:11px;font-weight:600;margin-top:5px;color:var(--muted)">${lbl}</div></div>`).join("")}
+  <div style="font-size:11px;color:var(--muted);margin-bottom:14px;font-weight:700;letter-spacing:.06em">⚡ ${t("schnellzugriff")}</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+    ${[
+      {ico:"📅",lbl:"Termin",action:"eventModal()",col:"#4f5bd5"},
+      {ico:"✅",lbl:"To-Do",action:"quickTodo()",col:"#f59e0b"},
+      {ico:"💶",lbl:"Finanzen",action:"showView('finanzen')",col:"#22c55e"},
+      {ico:"📖",lbl:"Tagebuch",action:"showView('tagebuch')",col:"#ec4899"},
+      {ico:"💪",lbl:"Gesundheit",action:"showView('gesundheit')",col:"#ef4444"},
+      {ico:"🃏",lbl:"Lernkarten",action:"showView('flashcards')",col:"#f59e0b"},
+      {ico:"🛒",lbl:"Einkauf",action:"showView('einkaufsliste')",col:"#84cc16"},
+      {ico:"🎯",lbl:"Ziele",action:"showView('ziele')",col:"#14b8a6"},
+      {ico:"📚",lbl:"Bücher",action:"showView('buecher')",col:"#8b5cf6"},
+      {ico:"🚗",lbl:"Auto",action:"showView('auto')",col:"#6366f1"},
+      {ico:"📊",lbl:"Statistik",action:"showView('statistik')",col:"#a855f7"},
+      {ico:"⚙️",lbl:"Settings",action:"showView('einstellungen')",col:"#6b7280"}
+    ].map(s=>`<div onclick="${s.action}" style="text-align:center;padding:14px 4px 10px;border-radius:14px;background:var(--panel2);cursor:pointer;border:1.5px solid transparent;transition:all .15s" onmousedown="this.style.transform='scale(.93)';this.style.borderColor='${s.col}44'" onmouseup="this.style.transform='';this.style.borderColor='transparent'">
+      <div style="font-size:28px">${s.ico}</div>
+      <div style="font-size:10px;font-weight:700;margin-top:6px;color:var(--muted)">${s.lbl}</div>
+    </div>`).join("")}
   </div>
 </div>`;
   // fetch weather
