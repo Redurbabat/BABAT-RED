@@ -2,8 +2,8 @@
   "name": "BABAT RED Organizer",
   "short_name": "BABAT RED",
   "description": "Persönlicher Organizer – Kalender, Schule, Baustelle & mehr",
-  "start_url": "/BABAT-RED/",
-  "scope": "/BABAT-RED/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#d62976",
   "theme_color": "#d62976",
@@ -24,8 +24,8 @@
     }
   ],
   "shortcuts": [
-    {"name":"Kalender","url":"/BABAT-RED/#kalender","description":"Termine anzeigen"},
-    {"name":"Baustelle","url":"/BABAT-RED/#baustelle","description":"Arbeitsstunden erfassen"},
-    {"name":"Finanzen","url":"/BABAT-RED/#finanzen","description":"Ausgaben verwalten"}
+    {"name":"Kalender","url":"/#kalender","description":"Termine anzeigen"},
+    {"name":"Baustelle","url":"/#baustelle","description":"Arbeitsstunden erfassen"},
+    {"name":"Finanzen","url":"/#finanzen","description":"Ausgaben verwalten"}
   ]
 }
