@@ -457,7 +457,7 @@ function unlock(){
   document.getElementById("splash").style.opacity="0";
   setTimeout(()=>document.getElementById("splash").style.display="none",300);
   if(_sbUser&&DB.profil.name==="Ich"&&_sbUser.user_metadata?.name) DB.profil.name=_sbUser.user_metadata.name;
-  document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂";
+  updateAvatar();
   // Abmelden-Button zeigen
   const logoutBtn=document.getElementById("logoutBtn");
   if(logoutBtn)logoutBtn.style.display=_sbUser?"inline-flex":"none";
@@ -469,6 +469,7 @@ function unlock(){
   applyLang();
   renderAll(); renderFAB(); checkBackupReminder(); startAutoLock(); scheduleHANotifications();
   showView('home'); showOnboarding(); showTagesZitat();
+  setTimeout(checkPendingListToken,1000);
 }
 
 function lock(){
@@ -600,7 +601,42 @@ function holidaysForYear(y){ const e=easter(y); return [
   {title:"Tag der Arbeit",date:`${y}-05-01`},{title:"Christi Himmelfahrt",date:iso(addDays(e,39))},{title:"Pfingstmontag",date:iso(addDays(e,50))},
   {title:"Tag der dt. Einheit",date:`${y}-10-03`},{title:"1. Weihnachtstag",date:`${y}-12-25`},{title:"2. Weihnachtstag",date:`${y}-12-26`}
 ].map(h=>({...h,id:"hol_"+h.date,catId:"_feiertag",_holiday:true})); }
-function holidaysInRange(from,to){ const y1=+from.slice(0,4),y2=+to.slice(0,4); let out=[]; for(let y=y1;y<=y2;y++) out=out.concat(holidaysForYear(y)); return out.filter(h=>h.date>=from&&h.date<=to); }
+
+/* ===== BASEL-STADT SCHULFERIEN (AGS Basel) ===== */
+function baselFerien(y){
+  const ferien=[];
+  const add=(title,from,to)=>{
+    let d=new Date(from);const end=new Date(to);
+    while(d<=end){ferien.push({title,date:iso(d),id:"bs_"+iso(d),catId:"k2",color:"#22c55e",_holiday:true,_ferien:true});d=addDays(d,1);}
+  };
+  // Fasnacht Basel (Montag nach Aschermittwoch, 3 Tage)
+  const asche=new Date(easter(y));asche.setDate(asche.getDate()-46);
+  const fasnacht=new Date(asche);fasnacht.setDate(fasnacht.getDate()+1);
+  add("🎭 Basler Fasnacht",iso(fasnacht),iso(addDays(fasnacht,2)));
+  // Frühlingsferien (~2 Wochen April)
+  add("🌸 Frühlingsferien BS",`${y}-04-05`,`${y}-04-20`);
+  // Sommerferien (~6 Wochen Jul-Aug)
+  add("☀️ Sommerferien BS",`${y}-07-05`,`${y}-08-17`);
+  // Herbstferien (~2 Wochen Okt)
+  add("🍂 Herbstferien BS",`${y}-10-04`,`${y}-10-19`);
+  // Weihnachtsferien
+  add("🎄 Weihnachtsferien BS",`${y}-12-22`,`${y+1}-01-05`);
+  // Basel-Stadt Feiertage
+  [{title:"Basler Auffahrt",date:`${y}-05-29`},{title:"Bundesfeiertag CH",date:`${y}-08-01`}].forEach(h=>{
+    ferien.push({...h,id:"bsh_"+h.date,catId:"_feiertag",_holiday:true});
+  });
+  return ferien;
+}
+
+function holidaysInRange(from,to){
+  const y1=+from.slice(0,4),y2=+to.slice(0,4);
+  let out=[];
+  for(let y=y1;y<=y2;y++){
+    out=out.concat(holidaysForYear(y));
+    if(DB.settings.baselFerien)out=out.concat(baselFerien(y));
+  }
+  return out.filter(h=>h.date>=from&&h.date<=to);
+}
 
 /* ===================== WIEDERHOLUNG ===================== */
 function expandEvents(from,to){ const out=[];
@@ -979,7 +1015,15 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
       </div>
     </div>
     <div class="card"><h2>👤 Profil & Konto</h2>
-      <div class="row"><div class="field"><label>Name</label><input id="p_name" value="${esc(DB.profil.name||"")}"></div><div class="field" style="max-width:120px"><label>Emoji</label><input id="p_emoji" value="${esc(DB.profil.emoji||"🙂")}" maxlength="4"></div></div>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+        <div style="position:relative;cursor:pointer" onclick="document.getElementById('icon_upload').click()">
+          ${DB.profil.foto?`<img src="${DB.profil.foto}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--accent)">`:`<div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--grad2),var(--grad4));display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff">${DB.profil.emoji||"🙂"}</div>`}
+          <div style="position:absolute;bottom:0;right:0;background:var(--accent);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff">📷</div>
+        </div>
+        <div style="flex:1"><div style="font-weight:700;font-size:16px">${esc(DB.profil.name||"Ich")}</div><div class="muted" style="font-size:13px">${esc(DB.profil.email||_sbUser?.email||"")}</div><button class="ghost small" style="margin-top:6px" onclick="document.getElementById('icon_upload').click()">📷 Foto ändern</button>${DB.profil.foto?`<button class="danger small" style="margin-top:6px;margin-left:6px" onclick="DB.profil.foto=null;save();renderEinstellungen()">✕ Foto löschen</button>`:""}</div>
+      </div>
+      <input type="file" id="icon_upload" accept="image/*" class="hidden" onchange="uploadProfilFoto(event)">
+      <div class="row"><div class="field"><label>Name</label><input id="p_name" value="${esc(DB.profil.name||"")}"></div><div class="field" style="max-width:120px"><label>Emoji (Fallback)</label><input id="p_emoji" value="${esc(DB.profil.emoji||"🙂")}" maxlength="4"></div></div>
       <div class="field"><label>E-Mail</label><input type="email" id="p_email" value="${esc(DB.profil.email||"")}" placeholder="deine@email.de"></div>
       <button class="ok" onclick="saveProfil()">💾 Profil speichern</button></div>
     <div class="card"><h2>🔑 Passwort ändern</h2>
@@ -1002,13 +1046,28 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
       <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${[["accent","Akzent"],["grad1","Verlauf 1"],["grad2","Verlauf 2"],["grad3","Verlauf 3"],["grad4","Verlauf 4"],["bg","Hintergrund"]].map(([k,lbl])=>`<div class="field"><label>${lbl}</label><input type="color" value="${t[k]||"#000000"}" oninput="setColor('${k}',this.value)"></div>`).join("")}</div>
       <button class="ghost" onclick="resetTheme()">↺ Standard zurücksetzen</button></div>
     <div class="card"><h2>🏗️ Arbeit</h2><div class="row"><div class="field"><label>Stundenlohn (€)</label><input type="number" id="set_lohn" min="0" step="0.5" value="${s.lohn||""}" oninput="saveSettings()"></div><div class="field"><label>Soll pro Tag (h)</label><input type="number" id="set_soll" min="0" step="0.5" value="${s.sollProTag||""}" oninput="saveSettings()"></div><div class="field"><label>Soll pro Woche (h)</label><input type="number" id="set_sollwoche" min="0" step="0.5" value="${s.sollProWoche||""}" oninput="saveSettings()"></div><div class="field"><label>Kilometergeld (€/km)</label><input type="number" id="set_kmrate" min="0" step="0.01" value="${s.kmRate||0.70}" oninput="saveSettings()"></div></div><p class="muted">Kilometergeld wird automatisch auf dem Stundenzettel-PDF berechnet. Wochenende (Sa/So) zählt nicht zur Arbeitszeit.</p></div>
-    <div class="card"><h2>📅 Kalender</h2><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" style="width:20px;flex:0" id="set_feiertage" ${s.feiertage?"checked":""} onchange="saveSettings()"> Deutsche Feiertage automatisch anzeigen</label></div>
+    <div class="card"><h2>📅 Kalender</h2>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:10px"><input type="checkbox" style="width:20px;flex:0" id="set_feiertage" ${s.feiertage?"checked":""} onchange="saveSettings()"> Deutsche Feiertage automatisch anzeigen</label>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" style="width:20px;flex:0" id="set_basel" ${s.baselFerien?"checked":""} onchange="saveSettings()"> 🇨🇭 Basel-Stadt Schulferien (AGS Basel) anzeigen</label>
+      ${s.baselFerien?`<p class="muted" style="margin-top:6px;font-size:12px">✅ Basler Fasnacht, Frühlingsferien, Sommerferien, Herbstferien & Weihnachtsferien werden im Kalender angezeigt.</p>`:""}
+    </div>
     <div class="card"><h2>🏷️ Kalender-Kategorien</h2><div id="kat_list"></div><div class="row" style="margin-top:10px"><div class="field" style="margin:0"><label>Neue Kategorie</label><input id="kat_name" placeholder="z.B. Geburtstage"></div><div class="field" style="flex:0;margin:0"><label>Farbe</label><input type="color" id="kat_color" value="#4f5bd5"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addKat()">＋</button></div></div></div>
     <div class="card"><h2>🔢 PIN-Login</h2>
       <p class="muted" style="margin-bottom:10px">Statt Passwort kannst du eine 4-stellige PIN verwenden.</p>
       <div class="row"><div class="field"><label>Neue PIN (4 Ziffern)</label><input type="tel" id="pin_new" maxlength="4" placeholder="z.B. 1234" style="letter-spacing:6px;font-size:20px"></div><div class="field"><label>PIN wiederholen</label><input type="tel" id="pin_rep" maxlength="4" placeholder="1234" style="letter-spacing:6px;font-size:20px"></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ok" onclick="savePin()">💾 PIN speichern & aktivieren</button>${DB.settings.loginMode==="pin"?`<button class="ghost" onclick="deactivatePin()">🔓 Zurück zu Passwort</button>`:""}</div>
       <p class="muted" id="pin_status" style="margin-top:8px"></p></div>
+    <div class="card"><h2>🔒 2-Faktor-Authentifizierung (2FA)</h2>
+      <p class="muted" style="margin-bottom:12px;font-size:13px">Extra Sicherheit: Nach dem Passwort gibst du einen Code aus einer Authenticator-App ein (z.B. Google Authenticator).</p>
+      <div style="background:var(--panel2);border-radius:12px;padding:14px;margin-bottom:12px;font-size:13px;line-height:1.8">
+        <strong>So aktivierst du 2FA:</strong><br>
+        1. Installiere <strong>Google Authenticator</strong> oder <strong>Authy</strong> auf deinem Handy<br>
+        2. Gehe auf <strong>supabase.com</strong> → dein Projekt<br>
+        3. <strong>Authentication → MFA</strong> → Enable TOTP<br>
+        4. Beim nächsten Login → QR-Code scannen → fertig!
+      </div>
+      <a href="https://supabase.com/dashboard" target="_blank"><button class="grad">🔗 Zu Supabase öffnen</button></a>
+    </div>
     <div class="card"><h2>🔐 Biometrische Anmeldung (Face ID / Fingerabdruck)</h2>
       <p class="muted" style="margin-bottom:10px">Nutze Face ID oder Fingerabdruck zum Entsperren — funktioniert auf Handy und modernen Laptops.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1049,7 +1108,37 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
     </div>`:""}`;
   renderKatList(); }
 function renderKatList(){ const el=document.getElementById("kat_list"); if(!el)return; el.innerHTML=DB.kategorien.map(k=>`<div style="display:flex;gap:9px;align-items:center;padding:8px;border-radius:11px;background:var(--panel2);margin-bottom:7px"><input type="color" value="${k.color}" style="flex:0;width:46px" oninput="updateKat('${k.id}','color',this.value)"><input value="${esc(k.name)}" style="flex:1" onchange="updateKat('${k.id}','name',this.value)"><button class="danger small" onclick="delKat('${k.id}')">✕</button></div>`).join(""); }
-function saveProfil(){ DB.profil.name=val("p_name")||"Ich"; DB.profil.emoji=val("p_emoji")||"🙂"; DB.profil.email=val("p_email")||""; save(); document.getElementById("avatarBtn").textContent=DB.profil.emoji; showBackupToast("✅ Profil gespeichert!"); }
+function saveProfil(){
+  DB.profil.name=val("p_name")||"Ich";
+  DB.profil.emoji=val("p_emoji")||"🙂";
+  DB.profil.email=val("p_email")||"";
+  save();
+  updateAvatar();
+  showBackupToast("✅ Profil gespeichert!");
+}
+function updateAvatar(){
+  const btn=document.getElementById("avatarBtn");
+  if(!btn)return;
+  if(DB.profil.foto){
+    btn.innerHTML=`<img src="${DB.profil.foto}" style="width:40px;height:40px;border-radius:50%;object-fit:cover">`;
+    btn.style.background="transparent";
+  } else {
+    btn.innerHTML=DB.profil.emoji||"🙂";
+    btn.style.background="";
+  }
+}
+async function uploadProfilFoto(ev){
+  const file=ev.target.files[0];if(!file)return;
+  try{
+    const resized=await resizeImage(file);
+    DB.profil.foto=resized;
+    save();
+    updateAvatar();
+    renderEinstellungen();
+    showBackupToast("✅ Profilfoto gespeichert!");
+  }catch(e){showBackupToast("❌ Fehler beim Laden des Fotos");}
+  ev.target.value="";
+}
 async function changePassword(){
   const st=document.getElementById("pw_change_status");
   const neu=document.getElementById("pw_neu")?.value;
@@ -1259,7 +1348,7 @@ function steuerRechner(){
   const netto=brutto-steuer;
   document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:360px"><h2 style="margin:0 0 16px">💶 Steuer-Schätzung ${new Date().getFullYear()}</h2><div class="row" style="margin-bottom:12px"><div class="stat"><div class="big">${brutto.toFixed(0)} €</div><div class="muted">Brutto (gesamt)</div></div><div class="stat"><div class="big" style="color:var(--danger)">${steuer.toFixed(0)} €</div><div class="muted">Steuer (ca.)</div></div><div class="stat"><div class="big" style="color:var(--accent2)">${netto.toFixed(0)} €</div><div class="muted">Netto (ca.)</div></div></div><p class="muted" style="font-size:11px">⚠️ Nur eine grobe Schätzung — kein Steuerberater-Ersatz.</p><button class="grad" style="margin-top:12px;width:100%" onclick="closeModal()">OK</button></div></div>`;
 }
-function saveSettings(){ DB.settings.lohn=parseFloat(val("set_lohn"))||0; DB.settings.sollProTag=parseFloat(val("set_soll"))||0; DB.settings.sollProWoche=parseFloat(val("set_sollwoche"))||0; DB.settings.kmRate=parseFloat(val("set_kmrate"))||0.70; const fe=document.getElementById("set_feiertage"); if(fe)DB.settings.feiertage=fe.checked; DB.settings.autoLockMin=parseInt(val("set_autolock"))||0; save(); startAutoLock(); renderBaustelle(); }
+function saveSettings(){ DB.settings.lohn=parseFloat(val("set_lohn"))||0; DB.settings.sollProTag=parseFloat(val("set_soll"))||0; DB.settings.sollProWoche=parseFloat(val("set_sollwoche"))||0; DB.settings.kmRate=parseFloat(val("set_kmrate"))||0.70; const fe=document.getElementById("set_feiertage"); if(fe)DB.settings.feiertage=fe.checked; const bs=document.getElementById("set_basel"); if(bs)DB.settings.baselFerien=bs.checked; DB.settings.autoLockMin=parseInt(val("set_autolock"))||0; save(); startAutoLock(); renderBaustelle(); renderKalender(); }
 async function savePin(){ const p=document.getElementById("pin_new")?.value; const r=document.getElementById("pin_rep")?.value; const st=document.getElementById("pin_status");
   if(!p||p.length!==4||!/^\d{4}$/.test(p)){st.textContent="❌ Bitte genau 4 Ziffern eingeben.";return;}
   if(p!==r){st.textContent="❌ PINs stimmen nicht überein.";return;}
@@ -1820,6 +1909,15 @@ function renderEinkaufsliste(){
   const offen=liste.filter(i=>!i.done);const erledigt=liste.filter(i=>i.done);
   const kats=[...new Set(liste.map(i=>i.kat).filter(Boolean))];
   el.innerHTML=`<h1>🛒 Einkaufsliste</h1>
+  <div class="card" style="border:1px solid var(--accent);background:rgba(214,41,118,0.05)">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="font-size:24px">🔗</div><div><div style="font-weight:700">Liste teilen</div><div class="muted" style="font-size:12px">Erstelle einen Link — jeder mit dem Link kann die Liste bearbeiten</div></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="grad" onclick="createSharedList()">🔗 Geteilte Liste erstellen</button>
+      <button class="ghost" onclick="joinSharedList()">📋 Link eingeben (beitreten)</button>
+      ${DB.settings.sharedListToken?`<button class="ghost small" onclick="copySharedLink()">📋 Link kopieren</button><button class="danger small" onclick="leaveSharedList()">✕ Trennen</button>`:""}
+    </div>
+    ${DB.settings.sharedListToken?`<div style="margin-top:8px;padding:8px;border-radius:8px;background:var(--panel2);font-size:12px;word-break:break-all"><span class="muted">Dein Link: </span><strong>babat-red.vercel.app?list=${DB.settings.sharedListToken}</strong></div>`:""}
+  </div>
   <div class="card"><h2>Hinzufügen</h2>
     <div class="row"><div class="field" style="margin:0"><input id="ek_name" placeholder="z.B. Milch, Brot..." onkeydown="if(event.key==='Enter')addEinkauf()"></div><div class="field" style="max-width:120px;margin:0"><input id="ek_menge" placeholder="Menge (optional)"></div><div class="field" style="max-width:130px;margin:0"><input id="ek_kat" placeholder="Kategorie" list="ek_katlist"><datalist id="ek_katlist">${["Obst & Gemüse","Milchprodukte","Fleisch","Getränke","Süßes","Hygiene","Sonstiges"].map(k=>`<option>${k}</option>`).join("")}</datalist></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addEinkauf()">＋</button></div></div></div>
   ${kats.length>0?kats.map(kat=>{const items=offen.filter(i=>i.kat===kat);if(!items.length)return"";return `<div class="card"><h3 style="margin-bottom:10px">🏷️ ${esc(kat)}</h3>${items.map(i=>einkaufItem(i)).join("")}</div>`;}).join(""):""}
@@ -1828,7 +1926,8 @@ function renderEinkaufsliste(){
   ${erledigt.length?`<div class="card" style="opacity:.6"><h3 style="margin-bottom:10px">✅ Im Wagen (${erledigt.length})</h3>${erledigt.map(i=>einkaufItem(i)).join("")}<button class="danger small" style="margin-top:8px" onclick="clearEinkauf()">🗑️ Erledigte löschen</button></div>`:""}`;
 }
 function einkaufItem(i){return `<div style="display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:7px${i.done?";opacity:.5":""}"><input type="checkbox" ${i.done?"checked":""} style="width:20px;flex:0" onchange="toggleEinkauf('${i.id}')"><div style="flex:1"><strong style="${i.done?"text-decoration:line-through":""}">${esc(i.name)}</strong>${i.menge?` <span class="muted">(${esc(i.menge)})</span>`:""}</div><button class="danger small" onclick="delEinkauf('${i.id}')">✕</button></div>`;}
-function addEinkauf(){const n=val("ek_name");if(!n)return;if(!DB.einkaufsliste)DB.einkaufsliste=[];DB.einkaufsliste.push({id:uid(),name:n,menge:val("ek_menge"),kat:val("ek_kat"),done:false});save();renderEinkaufsliste();}
+function addEinkauf(){const n=val("ek_name");if(!n)return;if(!DB.einkaufsliste)DB.einkaufsliste=[];DB.einkaufsliste.push({id:uid(),name:n,menge:val("ek_menge"),kat:val("ek_kat"),done:false});save();syncSharedList();renderEinkaufsliste();}
+function toggleEinkaufSync(id){toggleEinkauf(id);syncSharedList();}
 function toggleEinkauf(id){const i=(DB.einkaufsliste||[]).find(x=>x.id===id);if(i){i.done=!i.done;save();renderEinkaufsliste();}}
 function delEinkauf(id){DB.einkaufsliste=(DB.einkaufsliste||[]).filter(x=>x.id!==id);save();renderEinkaufsliste();}
 function clearEinkauf(){DB.einkaufsliste=(DB.einkaufsliste||[]).filter(i=>!i.done);save();renderEinkaufsliste();}
@@ -2733,6 +2832,71 @@ function schlafWeckerVorschlag(){
 /* ===== INIT ===== */
 // Auto Ziel-Fortschritt beim Laden
 window.addEventListener("load",()=>{setTimeout(autoZielFortschritt,3000);});
+
+/* ===== GETEILTE EINKAUFSLISTE (Feature 29) ===== */
+async function createSharedList(){
+  if(!sb||!_sbUser){showBackupToast("❌ Login erforderlich.");return;}
+  const token=uid()+uid();
+  try{
+    const{error}=await sb.from("shared_lists").insert({token,name:"Einkaufsliste von "+DB.profil.name,items:DB.einkaufsliste||[],created_by:_sbUser.id});
+    if(error)throw error;
+    DB.settings.sharedListToken=token;save();
+    await navigator.clipboard.writeText(`https://babat-red.vercel.app?list=${token}`);
+    showBackupToast("✅ Link erstellt & kopiert! Schicke ihn weiter.");
+    renderEinkaufsliste();
+  }catch(e){showBackupToast("❌ Fehler: "+e.message);}
+}
+async function joinSharedList(){
+  const input=prompt("Füge den geteilten Link oder Token ein:");
+  if(!input)return;
+  const token=input.includes("?list=")?(input.split("?list=")[1]||"").trim():input.trim();
+  if(!token){showBackupToast("❌ Ungültiger Link.");return;}
+  try{
+    const{data,error}=await sb.from("shared_lists").select("items,name").eq("token",token).single();
+    if(error||!data)throw new Error("Liste nicht gefunden.");
+    DB.settings.sharedListToken=token;
+    DB.einkaufsliste=data.items||[];save();
+    showBackupToast("✅ Liste \""+data.name+"\" verbunden!");
+    renderEinkaufsliste();
+  }catch(e){showBackupToast("❌ "+e.message);}
+}
+async function syncSharedList(){
+  if(!DB.settings.sharedListToken||!sb)return;
+  try{await sb.from("shared_lists").update({items:DB.einkaufsliste,updated_at:new Date().toISOString()}).eq("token",DB.settings.sharedListToken);}catch(e){}
+}
+function copySharedLink(){
+  const link=`https://babat-red.vercel.app?list=${DB.settings.sharedListToken}`;
+  navigator.clipboard.writeText(link);showBackupToast("✅ Link kopiert!");
+}
+function leaveSharedList(){
+  if(!confirm("Verbindung zur geteilten Liste trennen?"))return;
+  DB.settings.sharedListToken=null;save();renderEinkaufsliste();
+  showBackupToast("Liste getrennt.");
+}
+// Beim Speichern der Einkaufsliste auch Cloud-Liste updaten
+const _origAddEinkauf=typeof addEinkauf==="function"?addEinkauf:null;
+
+// URL-Parameter beim Start prüfen (geteilte Liste öffnen)
+(()=>{
+  const params=new URLSearchParams(location.search);
+  const listToken=params.get("list");
+  if(listToken){
+    window._pendingListToken=listToken;
+    history.replaceState({},"",location.pathname);
+  }
+})();
+async function checkPendingListToken(){
+  if(!window._pendingListToken||!sb)return;
+  const token=window._pendingListToken;delete window._pendingListToken;
+  try{
+    const{data}=await sb.from("shared_lists").select("items,name").eq("token",token).single();
+    if(data){
+      DB.settings.sharedListToken=token;DB.einkaufsliste=data.items||[];save();
+      showBackupToast("✅ Geteilte Liste \""+data.name+"\" geöffnet!");
+      showView("einkaufsliste");
+    }
+  }catch(e){}
+}
 
 /* ============================================================
    ALLE 15 NEUEN FEATURES
