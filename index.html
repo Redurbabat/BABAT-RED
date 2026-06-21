@@ -121,7 +121,7 @@ header .brand{font-weight:800;font-size:19px;letter-spacing:-.02em}
 .bottom-sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150;animation:fade .2s both}
 .bottom-sheet{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-radius:24px 24px 0 0;padding:8px 20px 32px;z-index:151;animation:slideUp .3s cubic-bezier(.2,.8,.2,1) both;max-height:85vh;overflow-y:auto}
 .bottom-sheet-handle{width:40px;height:4px;background:var(--border);border-radius:99px;margin:8px auto 16px}
-section{animation:pageIn .25s ease both}
+/* section animation removed - caused blank screen */
 .menu-item{display:flex;align-items:center;gap:13px;padding:13px;border-radius:13px;cursor:pointer;transition:background .15s;font-weight:600}.menu-item:hover{background:var(--panel2)}.menu-item .ico{font-size:21px}
 main{max-width:680px;margin:0 auto;padding:14px 16px;padding-bottom:calc(var(--nav-h) + 20px)}
 @media(max-width:400px){main{padding:10px 12px}}
@@ -1623,21 +1623,7 @@ function errMsg(key){
   return(msgs[key]||{})[lang]||(msgs[key]||{}).de||key;
 }
 
-/* ===== LAZY LOADING (Performance) ===== */
-const _renderCache={};
-const _origShowView=showView;
-function showView(v){
-  window._curView=v;
-  ALL_VIEWS.forEach(x=>{
-    const el=document.getElementById("view-"+x);
-    if(el)el.classList.toggle("hidden",x!==v);
-  });
-  document.querySelectorAll("#bottomNav button[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
-  const renders={home:renderHome,einstellungen:renderEinstellungen,statistik:renderStatistik,notfall:renderNotfall,passwort:renderPasswort,tagebuch:renderTagebuch,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,rezepte:renderRezepte,einkaufsliste:renderEinkaufsliste,flashcards:renderFlashcards,gesundheit:renderGesundheit,buecher:renderBuecher,ziele:renderZiele,kontakte:renderKontakte,auto:renderAuto,erinnerungen:renderErinnerungen};
-  trackAktion(v);updateNavBadges();applyViewColor(v);trackNutzung(v);
-  if(renders[v])renders[v]();
-  window.scrollTo({top:0,behavior:"smooth"});
-}
+/* ===== LAZY LOADING — kein Duplikat von showView, bereits oben definiert ===== */
 
 /* ===== AUTOFOCUS IN MODALS ===== */
 const _origCloseModal=closeModal;
