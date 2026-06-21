@@ -198,9 +198,7 @@ main{max-width:680px;margin:0 auto;padding:14px 16px;padding-bottom:calc(var(--n
       <button class="ghost small" onclick="forgotPasswordSB()" style="font-size:12px">Passwort vergessen?</button>
     </div>
     <p class="muted" style="margin-top:14px;font-size:11px;text-align:center">🔒 Deine Daten sind Ende-zu-Ende verschlüsselt.</p>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:14px">
-      ${Object.entries(LANGS).map(([code,label])=>`<button class="ghost small" id="gate_lang_${code}" onclick="gateLang('${code}')" style="font-size:10px;padding:5px 4px;text-align:center;min-height:32px">${label.split(' ')[0]}<br><span style="font-weight:800">${code.toUpperCase()}</span></button>`).join("")}
-    </div>
+    <div id="gateLangBtns" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:14px"></div>
   </div>
 </div>
 
@@ -473,7 +471,7 @@ let _sbUser=null;
 let _gateMode="login"; // "login" | "register"
 
 function gateLang(l){
-  DB.settings.lang=l; save(); applyLang();
+  DB.settings.lang=l; save(); applyLang(); renderGateLangBtns();
   // Update login screen text
   const isReg=_gateMode==="register";
   document.getElementById("gateTitle").textContent=isReg?t("registrieren"):t("willkommen");
@@ -571,8 +569,16 @@ window.addEventListener("online",()=>{_isOnline=true;showBackupToast("✅ Wieder
 window.addEventListener("offline",()=>{_isOnline=false;showBackupToast("📴 Offline — Daten lokal gespeichert.");});
 function hideSplash(){const s=document.getElementById("splash");if(s){s.style.opacity="0";setTimeout(()=>s.style.display="none",500);}}
 
+function renderGateLangBtns(){
+  const el=document.getElementById("gateLangBtns");
+  if(!el)return;
+  const cur=DB.settings.lang||"de";
+  el.innerHTML=Object.entries(LANGS).map(([code,label])=>`<button class="${code===cur?"grad":"ghost"} small" id="gate_lang_${code}" onclick="gateLang('${code}')" style="font-size:10px;padding:5px 4px;text-align:center;min-height:36px;border-radius:10px">${label.split(" ")[0]}<br><span style="font-weight:800;font-size:11px">${code.toUpperCase()}</span></button>`).join("");
+}
+
 function initGate(){
   load(); applyTheme();
+  renderGateLangBtns();
   if(DB.settings.fontSize)setFontSize(DB.settings.fontSize);
   splashProgress(20,"Daten werden geladen…");
   if(!sb||!_isOnline){
