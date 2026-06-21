@@ -531,9 +531,6 @@ async function unlockSync(){ const s=DB.settings.sync; if(!s||!s.auto||!s.url||!
     if(!r.ok)return; const rows=await r.json(); if(!rows.length)return;
     const lp=DB.pwHash, ls=DB.settings.sync; DB=deepMerge(DB,rows[0].data); DB.pwHash=lp||DB.pwHash; DB.settings.sync=ls;
     save(); openFach=null; applyTheme(); document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); }catch(e){} }
-function lock(){ closeMenu(); document.getElementById("pwInput").value=""; document.getElementById("pwConfirm").value="";
-  document.getElementById("app").classList.add("hidden"); document.getElementById("gate").classList.remove("hidden"); initGate(); }
-
 /* ===================== NAVIGATION ===================== */
 const ALL_VIEWS=["home","kalender","schule","baustelle","statistik","notfall","passwort","tagebuch","finanzen","gewohnheiten","rezepte","einstellungen","einkaufsliste","flashcards","gesundheit","buecher","ziele"];
 function showView(v){
@@ -2451,7 +2448,6 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catc
 
 /* ===== SLIDE-ANIMATION ZWISCHEN VIEWS (Feature 6) ===== */
 const _viewOrder=["home","kalender","schule","baustelle","statistik","finanzen","gewohnheiten","gesundheit","buecher","ziele","einkaufsliste","flashcards","tagebuch","rezepte","notfall","passwort","einstellungen"];
-let _lastView="home";
 function getSlideDirection(from,to){const fi=_viewOrder.indexOf(from),ti=_viewOrder.indexOf(to);return fi<ti?"left":"right";}
 (()=>{const s=document.createElement("style");s.textContent=`
 @keyframes slideLeft{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
@@ -2466,7 +2462,6 @@ function haptic(type="light"){
   const patterns={light:[10],medium:[30],success:[10,50,10],error:[50,30,50]};
   navigator.vibrate(patterns[type]||[10]);
 }
-// Haptic beim Speichern — save() direkt erweitert, kein Override nötig
 
 /* ===== SPRACHEINGABE (Feature 15) ===== */
 function startVoiceInput(targetId){
