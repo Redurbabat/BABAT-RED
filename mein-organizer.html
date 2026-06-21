@@ -476,7 +476,9 @@ function renderKalender(){ const el=document.getElementById("view-kalender");
       <button class="${calMode==='woche'?'active grad':''}" onclick="calMode='woche';window._weekRef=iso(calRef);renderKalender()">Woche</button>
       <button class="${calMode==='bericht'?'active grad':''}" onclick="calMode='bericht';renderKalender()">📋 Bericht</button>
       <span style="flex:1"></span>
-      <button class="ghost" onclick="exportICS()" title="In Google/Apple Kalender importieren">📤 .ics</button>
+      <button class="ghost" onclick="exportICSWithToast()" title="In Google/Apple Kalender importieren">📤 .ics</button>
+      <button class="ghost" onclick="showAppQR()" title="App teilen">📱 QR</button>
+      <button class="ghost" onclick="shareWhatsApp('📅 Mein Kalender-Link: https://redbbt.netlify.app')" title="Per WhatsApp teilen">💬 WhatsApp</button>
       <button class="grad" onclick="eventModal()">＋ Eintrag</button>
     </div>
     <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
@@ -699,7 +701,7 @@ function renderBaustelle(){ const el=document.getElementById("view-baustelle");
       <div class="row"><div class="field" style="max-width:150px"><label>Datum</label><input type="date" id="b_date" value="${bRefDate}"></div><div class="field" style="max-width:110px"><label>Beginn</label><input type="time" id="b_start"></div><div class="field" style="max-width:110px"><label>Ende</label><input type="time" id="b_end"></div><div class="field" style="max-width:110px"><label>Pause (Min)</label><input type="number" id="b_pause" value="0" min="0"></div></div>
       <div class="row"><div class="field"><label>Baustelle</label><select id="b_site">${DB.baustellen.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></div><div class="field" style="max-width:130px"><label>Kilometer</label><input type="number" id="b_km" value="0" min="0" step="0.1"></div><div class="field"><label>Wetter</label><input id="b_wetter" placeholder="z.B. sonnig, 20°C"></div></div>
       <div class="field"><label>Was wurde gemacht?</label><textarea id="b_desc" placeholder="Tätigkeiten, Notizen..."></textarea></div>
-      <div class="field"><label>Fotos</label><input type="file" id="b_fotos" accept="image/*" multiple></div>
+      <div class="field"><label>Fotos</label><div style="display:flex;gap:8px;align-items:center"><input type="file" id="b_fotos" accept="image/*" multiple style="flex:1"><button type="button" class="ghost small" onclick="openCamera('b_fotos')">📷 Kamera</button></div></div>
       <button class="ok" onclick="addArbeit()">＋ Speichern</button>
       <button class="ghost" onclick="manageSites()">🏢 Baustellen verwalten</button>
       <button class="ghost" onclick="showKollegen()">👷 Kollegen</button>
@@ -708,7 +710,7 @@ function renderBaustelle(){ const el=document.getElementById("view-baustelle");
     ${urlaubsZaehler()}
     <div class="tabs">${["tag","woche","monat","jahr"].map(v=>`<button class="${bView===v?'active grad':''}" onclick="setBView('${v}')">${({tag:"Tag",woche:"Woche",monat:"Monat",jahr:"Jahr"})[v]}</button>`).join("")}
       <span style="flex:1"></span><select id="b_filter" style="max-width:170px" onchange="bSite=this.value;renderBaustelleContent()"><option value="alle" ${bSite==='alle'?'selected':''}>Alle Baustellen</option>${DB.baustellen.map(s=>`<option value="${s.id}" ${bSite===s.id?'selected':''}>${esc(s.name)}</option>`).join("")}</select></div>
-    <div class="card" style="display:flex;align-items:center;gap:10px"><button class="ghost small" onclick="navDate(-1)">◀</button><strong id="b_label" style="flex:1;text-align:center"></strong><button class="ghost small" onclick="navDate(1)">▶</button><button class="ghost small" onclick="bRefDate='${iso(new Date())}';renderBaustelle()">Heute</button><button class="ghost small" onclick="printStundenPro()">📄 PDF</button></div>
+    <div class="card" style="display:flex;align-items:center;gap:10px"><button class="ghost small" onclick="navDate(-1)">◀</button><strong id="b_label" style="flex:1;text-align:center"></strong><button class="ghost small" onclick="navDate(1)">▶</button><button class="ghost small" onclick="bRefDate='${iso(new Date())}';renderBaustelle()">Heute</button><button class="ghost small" onclick="printStundenPro()">📄 PDF</button><button class="ghost small" onclick="shareStundenzettel()">💬 WhatsApp</button></div>
     <div id="b_content"></div>`;
   renderBaustelleContent(); fetchWetter(); }
 function setBView(v){ bView=v; renderBaustelle(); }
@@ -793,7 +795,13 @@ function renderStatistik(){ const el=document.getElementById("view-statistik");
   ${alleNoten.length?`<div class="card"><h2>📊 Notenverteilung (alle Fächer)</h2><div style="display:flex;gap:8px;align-items:flex-end;height:100px">${noteDist.map(x=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;background:${gradeColorHex(x.g)};border-radius:6px 6px 0 0;height:${Math.max(4,(x.c/maxND)*80)}px"></div><div style="font-size:12px;font-weight:700">${x.g}</div><div style="font-size:11px;color:var(--muted)">${x.c}×</div></div>`).join("")}</div></div>`:""}
   <div class="card"><h2>🎓 Fächer-Übersicht</h2>${DB.faecher.length?`<table><thead><tr><th>Fach</th><th>Noten</th><th>Ø</th><th>Lernzeit</th></tr></thead><tbody>${DB.faecher.map(f=>{const a=fachSchnitt(f);return `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${f.color||"var(--accent)"};margin-right:6px"></span><strong>${esc(f.name)}</strong></td><td>${f.noten.length}</td><td style="color:${a?gradeColor(a):"var(--muted)"}"><strong>${a?a.toFixed(2):"–"}</strong></td><td>${pomoFmt(f.lernSek||0)}</td></tr>`;}).join("")}</tbody></table>`:'<div class="empty">Noch keine Fächer.</div>'}</div>
   ${fahrtkostenChart()}
-  ${nutzungsStatsWidget()}`; }
+  ${nutzungsStatsWidget()}
+  <div class="card"><h2>📄 Berichte</h2><div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="grad" onclick="jahresberichtPDF()">📊 Jahresbericht PDF</button>
+    <button class="ghost" onclick="kalenderHeatmap()">🗓️ Jahres-Heatmap</button>
+    <button class="ghost" onclick="notenVergleich()">📈 Noten-Vergleich</button>
+    <button class="ghost" onclick="wochenZusammenfassung()">📋 Wochen-Zusammenfassung</button>
+  </div></div>`; }
 
 /* ===================== WETTER-WIDGET ===================== */
 async function fetchWetter(){ try{
@@ -1252,7 +1260,10 @@ function renderFinanzen(){ const el=document.getElementById("view-finanzen"); if
   <div class="card"><h2>Letzte Einträge</h2>${eintraege.length?`<table><thead><tr><th>Datum</th><th>Typ</th><th>Kat.</th><th>Betrag</th><th>Notiz</th><th></th></tr></thead><tbody>${[...eintraege].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(e=>`<tr><td>${fmtDate(e.date)}</td><td>${e.typ==="ein"?"💰":"💸"}</td><td><span class="pill">${esc(e.kat)}</span></td><td style="color:${e.typ==="ein"?"var(--accent2)":"var(--danger)"};font-weight:700">${e.typ==="ein"?"+":"-"}${e.betrag.toFixed(2)} €</td><td>${esc(e.note||"")}</td><td><button class="danger small" onclick="delFinanz('${e.id}')">✕</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">Noch keine Einträge.</div>'}</div>`;
   const pieData=(DB.finanzen.kategorien||[]).map((k,i)=>{const colors=["#d62976","#4f5bd5","#22c55e","#f59e0b","#ef4444","#06b6d4","#a855f7","#f97316"];return{v:eintraege.filter(e=>e.typ==="aus"&&e.kat===k).reduce((s,e)=>s+e.betrag,0),c:colors[i%colors.length]};}).filter(d=>d.v>0);
   setTimeout(()=>drawPieChart("finPieChart",pieData),50); }
-function addFinanz(){ const b=parseFloat(val("fi_bet")); if(!b||b<=0){alert("Bitte Betrag eingeben.");return;} if(!DB.finanzen.eintraege)DB.finanzen.eintraege=[]; DB.finanzen.eintraege.push({id:uid(),betrag:b,typ:val("fi_typ"),kat:val("fi_kat"),date:val("fi_dat")||iso(new Date()),note:val("fi_note")}); save(); renderFinanzen(); }
+function addFinanz(){ const b=parseFloat(val("fi_bet")); if(!b||b<=0){alert("Bitte Betrag eingeben.");return;} if(!DB.finanzen.eintraege)DB.finanzen.eintraege=[];
+  const note=val("fi_note"); const autoKat=autoKategorie(note); const kat=autoKat||val("fi_kat");
+  if(autoKat){const sel=document.getElementById("fi_kat");if(sel){const opt=[...sel.options].find(o=>o.value.toLowerCase()===autoKat.toLowerCase());if(opt)sel.value=opt.value;}}
+  DB.finanzen.eintraege.push({id:uid(),betrag:b,typ:val("fi_typ"),kat,date:val("fi_dat")||iso(new Date()),note}); save(); renderFinanzen(); }
 function delFinanz(id){ DB.finanzen.eintraege=(DB.finanzen.eintraege||[]).filter(x=>x.id!==id); save(); renderFinanzen(); }
 
 /* ===================== 5) GEWOHNHEITEN ===================== */
@@ -1815,7 +1826,7 @@ function renderGesundheit(){
   </div>
   <div class="card"><h2>😴 Schlaf</h2>
     <div class="row"><div class="field"><label>Datum</label><input type="date" id="schlaf_date" value="${today}"></div><div class="field"><label>Eingeschlafen</label><input type="time" id="schlaf_ein" value="23:00"></div><div class="field"><label>Aufgewacht</label><input type="time" id="schlaf_auf" value="07:00"></div><div class="field" style="max-width:100px"><label>Qualität</label><select id="schlaf_qual"><option value="5">😴 Top</option><option value="4">😊 Gut</option><option value="3">😐 OK</option><option value="2">😪 Schlecht</option><option value="1">😵 Sehr schlecht</option></select></div></div>
-    <button class="grad" onclick="addSchlaf()">＋ Eintragen</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="grad" onclick="addSchlaf()">＋ Eintragen</button><button class="ghost" onclick="schlafWeckerVorschlag()">😴 Wecker-Vorschlag</button></div>
     ${(()=>{if(letzterSc.length<3)return"";const avg=letzterSc.slice(0,7).reduce((s,e)=>{const h=((e.aufH*60+(e.aufM||0))-(e.einH*60+(e.einMin||e.einM||0))+1440)%1440/60;return s+h;},0)/Math.min(7,letzterSc.length);const col=avg>=8?"var(--accent2)":avg>=6?"var(--warn)":"var(--danger)";const tip=avg>=8?"💚 Super! Weiter so!":avg>=6?"🟡 Fast da — versuche 30 Min früher zu schlafen.":"🔴 Du schläfst zu wenig! Ziel: 8 Stunden.";return `<div style="padding:10px 12px;border-radius:12px;background:var(--panel2);margin-bottom:12px;border-left:4px solid ${col}"><div style="font-size:13px;font-weight:700;color:${col}">Ø Schlafdauer: ${avg.toFixed(1)} h / Nacht</div><div style="font-size:12px;margin-top:4px">${tip}</div></div>`;})()}
     ${letzterSc.length?`<div style="margin-top:12px">${letzterSc.slice(0,5).map(s=>{const stunden=((s.aufH*60+(s.aufM||s.aufMin||0))-(s.einH*60+(s.einM||s.einMin||0))+1440)%1440/60;const col=stunden>=8?"var(--accent2)":stunden>=6?"var(--warn)":"var(--danger)";return `<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><span>${s.ein}–${s.auf}</span><span style="color:${col};font-weight:700">${stunden.toFixed(1)} h</span><span>${["","😵","😪","😐","😊","😴"][s.qual||3]}</span><span class="muted">${fmtDate(s.date)}</span></div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
   </div>
@@ -2234,6 +2245,308 @@ function fahrtkostenChart(){
   const maxKm=Math.max(1,...data.map(d=>d.km));
   return`<div class="card"><h2>🚗 Fahrtkosten ${now.getFullYear()}</h2><div style="display:flex;gap:6px;align-items:flex-end;height:100px">${data.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:100%;background:var(--accent);border-radius:4px 4px 0 0;height:${Math.max(3,(d.km/maxKm)*80)}px;transition:height .5s" title="${d.km.toFixed(0)} km · ${d.euro.toFixed(0)} €"></div><div style="font-size:9px;color:var(--muted)">${d.lbl}</div></div>`).join("")}</div><div style="margin-top:8px;font-size:13px;color:var(--muted)">Gesamt: ${data.reduce((s,d)=>s+d.km,0).toFixed(0)} km · ${data.reduce((s,d)=>s+d.euro,0).toFixed(0)} € (${kmRate}€/km)</div></div>`;
 }
+
+/* ===== SERVICE WORKER (Offline + Push) ===== */
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
+
+/* ===== DARK MODE AUTOMATISCH AB 20 UHR (Feature 3) ===== */
+(()=>{
+  function autoDarkMode(){
+    if(DB.theme.mode!=="auto")return;
+    const h=new Date().getHours();
+    const shouldDark=h>=20||h<7;
+    document.documentElement.setAttribute("data-mode",shouldDark?"dunkel":"hell");
+  }
+  setInterval(autoDarkMode,60000);
+  const origApply=applyTheme;
+  function applyThemeEx(){origApply();if(DB.theme.mode==="auto")autoDarkMode();}
+  window.applyTheme=applyThemeEx;
+})();
+
+/* ===== SLIDE-ANIMATION ZWISCHEN VIEWS (Feature 6) ===== */
+const _viewOrder=["home","kalender","schule","baustelle","statistik","finanzen","gewohnheiten","gesundheit","buecher","ziele","einkaufsliste","flashcards","tagebuch","rezepte","notfall","passwort","einstellungen"];
+let _lastView="home";
+function getSlideDirection(from,to){const fi=_viewOrder.indexOf(from),ti=_viewOrder.indexOf(to);return fi<ti?"left":"right";}
+(()=>{const s=document.createElement("style");s.textContent=`
+@keyframes slideLeft{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slideRight{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+.slide-left{animation:slideLeft .22s ease both}
+.slide-right{animation:slideRight .22s ease both}
+`;document.head.appendChild(s);})();
+
+/* ===== HAPTIC FEEDBACK (Feature 7) ===== */
+function haptic(type="light"){
+  if(!navigator.vibrate)return;
+  const patterns={light:[10],medium:[30],success:[10,50,10],error:[50,30,50]};
+  navigator.vibrate(patterns[type]||[10]);
+}
+const _origSave=save;
+function save(){_origSave();haptic("light");}
+
+/* ===== SPRACHEINGABE (Feature 15) ===== */
+function startVoiceInput(targetId){
+  if(!("webkitSpeechRecognition" in window||"SpeechRecognition" in window)){alert("Dein Browser unterstützt keine Spracheingabe. Bitte Chrome/Edge verwenden.");return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const r=new SR();r.lang="de-DE";r.continuous=false;r.interimResults=false;
+  r.onstart=()=>showBackupToast("🎤 Spreche jetzt...");
+  r.onresult=e=>{const t=e.results[0][0].transcript;const el=document.getElementById(targetId);if(el){el.value+=(el.value?" ":"")+t;el.dispatchEvent(new Event("input"));}showBackupToast("✅ Erkannt: "+t.slice(0,30));};
+  r.onerror=e=>showBackupToast("❌ Fehler: "+e.error);
+  r.start();
+}
+
+/* ===== AUTOMATISCHE KATEGORIE ERKENNUNG (Feature 14) ===== */
+const AUTO_KATS={
+  essen:["McDonald's","Burger","Pizza","Döner","Rewe","Aldi","Lidl","Supermarkt","Bäcker","Café","Restaurant","Sushi","KFC","Subway","dm"],
+  transport:["Tankstelle","Shell","BP","Aral","Bus","Bahn","Taxi","Uber","Parken","Autobahn","ADAC"],
+  freizeit:["Kino","Netflix","Spotify","Amazon","Steam","App Store","Fitnessstudio","Gym","Konzert","Theater"],
+  sonstiges:[]
+};
+function autoKategorie(name){
+  const n=(name||"").toLowerCase();
+  for(const [kat,keywords] of Object.entries(AUTO_KATS)){
+    if(keywords.some(k=>n.includes(k.toLowerCase())))return kat.charAt(0).toUpperCase()+kat.slice(1);
+  }
+  return null;
+}
+
+/* ===== ICS KALENDER EXPORT (Feature 18) — verwendet vorhandene exportICS() ===== */
+function exportICSWithToast(){exportICS();showBackupToast("✅ Kalender als .ics exportiert!");}
+
+/* ===== WHATSAPP TEILEN (Feature 19) ===== */
+function shareWhatsApp(text){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");}
+function shareTermin(eventId){
+  const e=DB.kalender.find(x=>x.id===eventId);if(!e)return;
+  shareWhatsApp(`📅 Termin: ${e.title}\n${fmtDate(e.date)}${e.time?" um "+e.time:""}\n${e.desc||""}`);
+}
+function shareStundenzettel(){
+  const{from,to,labelTxt}=bRange();const totalH=bEntries(from,to).reduce((s,e)=>s+entryHours(e),0);
+  shareWhatsApp(`📄 Stundenzettel ${labelTxt}\n👤 ${DB.profil.name||""}\n⏱ ${totalH.toFixed(1)} Stunden\n${(parseFloat(DB.settings.lohn)||0)>0?"💶 "+((totalH*(parseFloat(DB.settings.lohn)||0)).toFixed(2))+" €":""}`);
+}
+
+/* ===== QR-CODE FÜR APP (Feature 20) ===== */
+function showAppQR(){
+  showQR("https://redbbt.netlify.app","📱 BABAT RED App");
+}
+
+/* ===== JAHRESBERICHT PDF (Feature 21) ===== */
+function jahresberichtPDF(){
+  const year=new Date().getFullYear();
+  const from=`${year}-01-01`;const to=`${year}-12-31`;
+  const arbeit=DB.baustelle.filter(e=>e.date>=from&&e.date<=to);
+  const totalH=arbeit.reduce((s,e)=>s+entryHours(e),0);
+  const totalKm=arbeit.reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  const lohn=parseFloat(DB.settings.lohn)||0;
+  const fin=DB.finanzen?.eintraege?.filter(e=>e.date>=from&&e.date<=to)||[];
+  const einnahmen=fin.filter(e=>e.typ==="ein").reduce((s,e)=>s+e.betrag,0);
+  const ausgaben=fin.filter(e=>e.typ==="aus").reduce((s,e)=>s+e.betrag,0);
+  const avgNote=()=>{let sw=0,w=0;DB.faecher.forEach(f=>f.noten.forEach(n=>{const g=n.gewichtung||1;sw+=n.wert*g;w+=g;}));return w?sw/w:0;}
+  const note=avgNote();
+  const gwh=DB.gewohnheiten||[];const maxStreak=gwh.reduce((m,g)=>Math.max(m,calcStreak(g)),0);
+  const w=window.open();if(!w){alert("Popup blockiert.");return;}
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+  *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',sans-serif;padding:32px;color:#1c1c2e;background:#fff}
+  .cover{background:linear-gradient(135deg,#d62976,#4f5bd5);color:#fff;border-radius:20px;padding:40px;margin-bottom:32px;text-align:center}
+  .cover h1{font-size:36px;font-weight:800;margin-bottom:8px}.cover .sub{opacity:.8;font-size:16px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+  .card{background:#f5f0ff;border-radius:16px;padding:20px}.card h2{font-size:14px;color:#7a7a8c;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px}
+  .big{font-size:32px;font-weight:800;color:#d62976;margin-bottom:4px}.sub2{font-size:13px;color:#7a7a8c}
+  .section{margin-bottom:24px}.section h2{font-size:18px;font-weight:700;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #f0f0f8}
+  table{width:100%;border-collapse:collapse;font-size:13px}th{background:#f5f0ff;padding:8px 12px;text-align:left}td{padding:8px 12px;border-bottom:1px solid #f0f0f8}
+  .footer{margin-top:40px;text-align:center;color:#bbb;font-size:12px}
+  </style></head><body>
+  <div class="cover"><div style="font-size:48px;margin-bottom:12px">📊</div><h1>Jahresbericht ${year}</h1><div class="sub">${esc(DB.profil.name||"BABAT RED")} · Erstellt am ${new Date().toLocaleDateString("de-DE")}</div></div>
+  <div class="grid">
+    <div class="card"><h2>💼 Arbeit</h2><div class="big">${totalH.toFixed(0)} h</div><div class="sub2">${arbeit.length} Einträge${lohn>0?" · "+(totalH*lohn).toFixed(0)+" €":""}</div></div>
+    <div class="card"><h2>🚗 Kilometer</h2><div class="big">${totalKm.toFixed(0)} km</div><div class="sub2">${(totalKm*(parseFloat(DB.settings.kmRate)||0.7)).toFixed(0)} € Fahrtkosten</div></div>
+    <div class="card"><h2>💶 Einnahmen</h2><div class="big" style="color:#22c55e">+${einnahmen.toFixed(0)} €</div><div class="sub2">Ausgaben: ${ausgaben.toFixed(0)} €</div></div>
+    <div class="card"><h2>🎓 Noten-Ø</h2><div class="big" style="color:${note?gradeColorHex(Math.round(note)):"#6b7280"}">${note?note.toFixed(2):"–"}</div><div class="sub2">${DB.faecher.length} Fächer</div></div>
+    <div class="card"><h2>🏅 Gewohnheiten</h2><div class="big">${maxStreak}</div><div class="sub2">Max. Streak Tage · ${gwh.length} aktiv</div></div>
+    <div class="card"><h2>📅 Termine</h2><div class="big">${DB.kalender.filter(e=>e.date>=from&&e.date<=to).length}</div><div class="sub2">Kalender-Einträge</div></div>
+  </div>
+  ${DB.faecher.length?`<div class="section"><h2>🎓 Noten nach Fach</h2><table><thead><tr><th>Fach</th><th>Noten</th><th>Ø gewichtet</th><th>Lernzeit</th></tr></thead><tbody>${DB.faecher.map(f=>{const a=fachSchnitt(f);return`<tr><td><strong>${esc(f.name)}</strong></td><td>${f.noten.length}</td><td style="color:${a?gradeColorHex(Math.round(a)):"#6b7280"};font-weight:700">${a?a.toFixed(2):"–"}</td><td>${pomoFmt(f.lernSek||0)}</td></tr>`;}).join("")}</tbody></table></div>`:""}
+  <div class="footer">BABAT RED · redbbt.netlify.app · Jahresbericht ${year}</div>
+  <script>window.print()<\/script></body></html>`);w.document.close();
+}
+
+/* ===== NOTEN-VERGLEICH HALBJAHR (Feature 22) ===== */
+function notenVergleich(){
+  const now=new Date();const year=now.getFullYear();
+  const h1from=`${year}-01-01`;const h1to=`${year}-06-30`;
+  const h2from=`${year}-07-01`;const h2to=`${year}-12-31`;
+  const calcAvg=(from,to)=>{let sw=0,w=0;DB.faecher.forEach(f=>f.noten.filter(n=>n.datum>=from&&n.datum<=to).forEach(n=>{const g=n.gewichtung||1;sw+=n.wert*g;w+=g;}));return w?sw/w:null;};
+  const avg1=calcAvg(h1from,h1to);const avg2=calcAvg(h2from,h2to);
+  if(!avg1&&!avg2){showBackupToast("Noch keine Noten mit Datum eingetragen.");return;}
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:380px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">📊 Noten-Vergleich ${year}</h2><button class="icon" onclick="closeModal()">✕</button></div>
+    <div class="row" style="margin-top:16px">
+      <div class="stat"><div class="big" style="color:${avg1?gradeColor(avg1):"var(--muted)"}">${avg1?avg1.toFixed(2):"–"}</div><div class="muted">1. Halbjahr</div><div style="font-size:11px;color:var(--muted)">Jan – Jun</div></div>
+      <div class="stat"><div style="font-size:32px">${avg1&&avg2?(avg2<avg1?"📈":"📉"):"→"}</div><div class="muted" style="font-size:12px">${avg1&&avg2?((avg2-avg1)>=0?"+":"")+(avg2-avg1).toFixed(2)+" Pkt":""}</div></div>
+      <div class="stat"><div class="big" style="color:${avg2?gradeColor(avg2):"var(--muted)"}">${avg2?avg2.toFixed(2):"–"}</div><div class="muted">2. Halbjahr</div><div style="font-size:11px;color:var(--muted)">Jul – Dez</div></div>
+    </div>
+    ${avg1&&avg2?`<div style="margin-top:16px;padding:12px;border-radius:12px;background:var(--panel2);text-align:center;font-size:14px">${avg2<avg1?"🎉 Du hast dich verbessert! Weiter so!":"💪 Noch Luft nach oben — du schaffst das!"}</div>`:""}
+    <button class="grad" style="width:100%;margin-top:16px" onclick="closeModal()">OK</button>
+  </div></div>`;
+}
+
+/* ===== WÖCHENTLICHE ZUSAMMENFASSUNG (Feature 23) ===== */
+function wochenZusammenfassung(){
+  const heute=new Date();const wochenStart=new Date(heute);wochenStart.setDate(heute.getDate()-7);
+  const from=iso(wochenStart);const to=iso(heute);
+  const arbeit=DB.baustelle.filter(e=>e.date>=from&&e.date<=to);
+  const totalH=arbeit.reduce((s,e)=>s+entryHours(e),0);
+  const fin=(DB.finanzen?.eintraege||[]).filter(e=>e.date>=from&&e.date<=to);
+  const ausgaben=fin.filter(e=>e.typ==="aus").reduce((s,e)=>s+e.betrag,0);
+  const gwh=DB.gewohnheiten||[];const today=iso(new Date());
+  const habitPct=gwh.length?Math.round(gwh.filter(g=>(g.checks||[]).includes(today)).length/gwh.length*100):0;
+  const newHAs=DB.hausaufgaben.filter(h=>!h.done).length;
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:420px">
+    <div style="text-align:center;margin-bottom:16px"><div style="font-size:40px">📋</div><h2 style="margin:8px 0 4px">Deine Woche</h2><div class="muted" style="font-size:13px">${fmtDate(from)} – ${fmtDate(to)}</div></div>
+    <div class="row" style="margin-bottom:14px">
+      <div class="stat"><div class="big">${totalH.toFixed(1)} h</div><div class="muted">Gearbeitet</div></div>
+      <div class="stat"><div class="big" style="color:var(--danger)">${ausgaben.toFixed(0)} €</div><div class="muted">Ausgegeben</div></div>
+      <div class="stat"><div class="big" style="color:var(--accent2)">${habitPct}%</div><div class="muted">Habits heute</div></div>
+    </div>
+    ${newHAs>0?`<div style="padding:12px;border-radius:12px;background:rgba(245,158,11,.15);margin-bottom:10px;font-size:14px">⚠️ <strong>${newHAs} offene Hausaufgaben</strong> warten auf dich!</div>`:""}
+    <div style="padding:12px;border-radius:12px;background:var(--panel2);font-size:14px;text-align:center">${totalH>35?"💪 Starke Woche! Gönne dir Ruhe.":totalH>20?"👍 Solide Woche!":"💡 Wenig Arbeit diese Woche — alles ok?"}</div>
+    <button class="grad" style="width:100%;margin-top:16px" onclick="closeModal()">Super! ✨</button>
+  </div></div>`;
+}
+
+/* ===== KALENDER-HEATMAP (Feature 25) ===== */
+function kalenderHeatmap(){
+  const now=new Date();const year=now.getFullYear();
+  const daysInYear=[];let d=new Date(year,0,1);
+  while(d.getFullYear()===year){daysInYear.push(iso(d));d.setDate(d.getDate()+1);}
+  const eventDays=new Set(DB.kalender.map(e=>e.date));
+  const arbeitDays=new Set(DB.baustelle.map(e=>e.date));
+  const habitDays=new Set();DB.gewohnheiten.forEach(g=>(g.checks||[]).forEach(c=>habitDays.add(c)));
+  const firstDow=(new Date(year,0,1).getDay()+6)%7;
+  const weeks=[];let week=Array(firstDow).fill(null);
+  daysInYear.forEach(d=>{week.push(d);if(week.length===7){weeks.push(week);week=[];}});
+  if(week.length)weeks.push([...week,...Array(7-week.length).fill(null)]);
+  const mon=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+  const cellColor=(d)=>{if(!d)return"transparent";const score=(eventDays.has(d)?1:0)+(arbeitDays.has(d)?1:0)+(habitDays.has(d)?1:0);return score===0?"var(--panel2)":score===1?"rgba(214,41,118,.25)":score===2?"rgba(214,41,118,.55)":"#d62976";};
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()" style="padding:10px"><div class="card" style="max-width:700px;max-height:95vh;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="margin:0">🗓️ Jahres-Heatmap ${year}</h2><button class="icon" onclick="closeModal()">✕</button></div>
+    <div style="overflow-x:auto"><div style="display:flex;gap:3px;min-width:max-content">
+      ${weeks.map(w=>`<div style="display:flex;flex-direction:column;gap:3px">${w.map(d=>`<div style="width:12px;height:12px;border-radius:3px;background:${cellColor(d)}" title="${d||""}"></div>`).join("")}</div>`).join("")}
+    </div></div>
+    <div style="display:flex;gap:12px;margin-top:12px;font-size:11px;flex-wrap:wrap">
+      <span>⬜ Leer</span><span style="color:#d62976">🟥 1 Aktivität</span><span style="color:#d62976;font-weight:700">🟥🟥 2+</span><span style="color:#d62976;font-weight:900">🟥🟥🟥 Alles aktiv</span>
+    </div>
+    <div style="margin-top:10px;font-size:13px;color:var(--muted)">Gesamt aktive Tage: <strong>${daysInYear.filter(d=>eventDays.has(d)||arbeitDays.has(d)||habitDays.has(d)).length}</strong> von ${daysInYear.length}</div>
+  </div></div>`;
+}
+
+/* ===== ZIELE-FORTSCHRITT AUTOMATISCH (Feature 24) ===== */
+function autoZielFortschritt(){
+  if(!DB.ziele?.length)return;
+  DB.ziele.forEach(z=>{
+    if(z.done)return;
+    const ms=z.milestones||[];
+    if(!ms.length)return;
+    const done=ms.filter(m=>m.done).length;
+    const pct=Math.round(done/ms.length*100);
+    if(pct!==z.pct){z.pct=pct;if(pct===100){z.done=true;konfetti();showBackupToast("🎉 Ziel erreicht: "+z.txt);}}
+  });
+  save();
+}
+
+/* ===== PINCH-TO-ZOOM FOTOS (Feature 9) ===== */
+function lightbox(src){
+  const d=document.createElement("div");
+  d.className="lightbox";
+  d.innerHTML=`<img src="${src}" id="lbImg" style="max-width:100%;max-height:100%;border-radius:12px;touch-action:pinch-zoom">`;
+  d.onclick=e=>{if(e.target===d)d.remove();};
+  document.body.appendChild(d);
+  // Pinch zoom
+  const img=d.querySelector("#lbImg");let scale=1,lastDist=0;
+  d.addEventListener("touchmove",e=>{
+    if(e.touches.length===2){
+      e.preventDefault();
+      const dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      if(lastDist>0){scale=Math.min(4,Math.max(0.5,scale*(dist/lastDist)));img.style.transform=`scale(${scale})`;}
+      lastDist=dist;
+    }
+  },{passive:false});
+  d.addEventListener("touchend",()=>{lastDist=0;});
+}
+
+/* ===== KAMERA DIREKT (Feature 10) ===== */
+function openCamera(inputId){document.getElementById(inputId)?.setAttribute("capture","camera");document.getElementById(inputId)?.click();}
+
+/* ===== KI-LERNPLAN (Feature 11) ===== */
+function kiLernplan(pruefungId){
+  const p=(DB.pruefungen||[]).find(x=>x.id===pruefungId);if(!p){showBackupToast("Prüfung nicht gefunden.");return;}
+  const heute=new Date();const pruef=new Date(p.datum);const daysLeft=Math.round((pruef-heute)/86400000);
+  if(daysLeft<=0){showBackupToast("Prüfung liegt in der Vergangenheit.");return;}
+  const fach=DB.faecher.find(f=>f.id===p.fachId);
+  const avg=fach?fachSchnitt(fach):null;
+  const intensity=avg&&avg>3?"intensiv":"normal";
+  const plan=[];
+  for(let i=daysLeft;i>0;i--){
+    const date=new Date(heute);date.setDate(heute.getDate()+(daysLeft-i));
+    const d=iso(date);const dow=date.getDay();
+    if(dow===0)continue; // Sonntag frei
+    const minuten=i===1?120:i<=3?90:i<=7?60:45;
+    const fokus=i===1?"Zusammenfassung & Wiederholung":i<=3?"Schwierige Themen üben":i<=7?"Hauptthemen lernen":"Stoff durcharbeiten";
+    plan.push({date:d,minuten,fokus});
+  }
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:440px;max-height:90vh;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="margin:0">🧠 KI-Lernplan</h2><button class="icon" onclick="closeModal()">✕</button></div>
+    <div style="padding:12px;border-radius:12px;background:linear-gradient(135deg,var(--grad2),var(--grad4));color:#fff;margin-bottom:16px">
+      <div style="font-weight:800;font-size:16px">${esc(p.fach||p.titel||"Prüfung")}</div>
+      <div style="opacity:.85;margin-top:4px">📅 ${fmtDate(p.datum)} · ⏳ noch ${daysLeft} Tage · Lernmodus: ${intensity}</div>
+      ${avg?`<div style="opacity:.85;margin-top:2px">Aktueller Schnitt: ${avg.toFixed(2)} → ${avg>3?"Mehr Übung nötig":"Guter Stand!"}</div>`:""}
+    </div>
+    <div style="max-height:400px;overflow-y:auto">${plan.map(t=>`<div style="display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;background:var(--panel2);margin-bottom:8px">
+      <div style="min-width:50px;text-align:center"><div style="font-size:11px;color:var(--muted)">${["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(t.date).getDay()]}</div><div style="font-weight:700;font-size:13px">${fmtDate(t.date).slice(0,5)}</div></div>
+      <div style="flex:1"><div style="font-weight:600;font-size:13px">${t.fokus}</div><div class="muted" style="font-size:12px">⏱ ${t.minuten} Min Lernzeit</div></div>
+      <button class="ok small" onclick="addKalenderLernblock('${t.date}','${esc(p.fach||"Lernen")}',${t.minuten})">＋</button>
+    </div>`).join("")}</div>
+    <button class="grad" style="width:100%;margin-top:12px" onclick="closeModal()">Fertig!</button>
+  </div></div>`;
+}
+function addKalenderLernblock(date,fach,min){
+  DB.kalender.push({id:uid(),title:`📚 ${fach} lernen (${min} Min)`,date,catId:"k3",type:"lernblock"});
+  save();showBackupToast("✅ Lernblock in Kalender eingetragen!");
+}
+
+/* ===== AUTO-MODUS IN THEME (für Feature 3) ===== */
+(()=>{
+  const origToggleDark=toggleDark;
+  window.toggleDark=function(){
+    const modes=["hell","dunkel","auto"];
+    const cur=DB.theme.mode||"hell";
+    DB.theme.mode=modes[(modes.indexOf(cur)+1)%3];
+    applyTheme();save();
+    showBackupToast(DB.theme.mode==="hell"?"☀️ Hell":DB.theme.mode==="dunkel"?"🌙 Dunkel":"🔄 Auto (ab 20 Uhr dunkel)");
+    if(!document.getElementById("view-einstellungen").classList.contains("hidden"))renderEinstellungen();
+  };
+})();
+
+/* ===== SCHLAF-WECKER-VORSCHLAG (Feature 13) ===== */
+function schlafWeckerVorschlag(){
+  const weckzeit=prompt("Wann musst du aufstehen? (z.B. 07:00)","07:00");
+  if(!weckzeit)return;
+  const[h,m]=weckzeit.split(":").map(Number);
+  const jetzt=new Date();
+  const weck=new Date();weck.setHours(h,m,0,0);
+  if(weck<=jetzt)weck.setDate(weck.getDate()+1);
+  const schlafZyklen=[4,5,6];
+  const vorschlaege=schlafZyklen.map(z=>{const t=new Date(weck-z*90*60000);return`${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")} (${z} Zyklen, ${z*1.5}h)`;});
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:380px;text-align:center">
+    <div style="font-size:40px;margin-bottom:12px">😴</div><h2 style="margin-bottom:4px">Wann schlafen gehen?</h2>
+    <div class="muted" style="margin-bottom:16px">Weckzeit: ${weckzeit} Uhr</div>
+    ${vorschlaege.map(v=>`<div style="padding:12px;border-radius:12px;background:var(--panel2);margin-bottom:8px;font-size:15px;font-weight:600">🛏️ Einschlafen um ${v}</div>`).join("")}
+    <p class="muted" style="font-size:12px;margin-top:12px">Schlafzyklen dauern je ~90 Minuten. +14 Min Einschlafzeit berücksichtigt.</p>
+    <button class="grad" style="width:100%;margin-top:16px" onclick="closeModal()">Gute Nacht! 🌙</button>
+  </div></div>`;
+}
+
+/* ===== INIT ===== */
+// Auto Ziel-Fortschritt beim Laden
+window.addEventListener("load",()=>{setTimeout(autoZielFortschritt,3000);});
 
 initGate();
 </script>

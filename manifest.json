@@ -2,23 +2,30 @@
   "name": "BABAT RED Organizer",
   "short_name": "BABAT RED",
   "description": "Persönlicher Organizer – Kalender, Schule, Baustelle & mehr",
-  "start_url": "/BABAT-RED/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#fafafa",
+  "background_color": "#d62976",
   "theme_color": "#d62976",
   "orientation": "portrait",
+  "categories": ["productivity", "lifestyle"],
   "icons": [
     {
       "src": "https://api.dicebear.com/7.x/icons/svg?seed=BABAT&backgroundColor=d62976&icon=calendar",
       "sizes": "192x192",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "https://api.dicebear.com/7.x/icons/svg?seed=BABAT&backgroundColor=d62976&icon=calendar",
       "sizes": "512x512",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {"name":"Kalender","url":"/#kalender","description":"Termine anzeigen"},
+    {"name":"Baustelle","url":"/#baustelle","description":"Arbeitsstunden erfassen"},
+    {"name":"Finanzen","url":"/#finanzen","description":"Ausgaben verwalten"}
   ]
 }
