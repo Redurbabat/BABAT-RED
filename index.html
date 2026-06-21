@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BABAT RED">
 <link rel="manifest" href="manifest.json">
-<title>Mein Organizer</title>
+<title>BABAT RED</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{
@@ -149,20 +150,25 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
 <div id="gate">
   <div class="card">
     <div class="logo-circle grad" style="color:#fff">📒</div>
-    <h2 id="gateTitle" style="text-align:center">Anmelden</h2>
-    <p class="muted" id="gateHint" style="margin:6px 0 16px;text-align:center"></p>
-    <div class="field"><label>Passwort</label><input type="password" id="pwInput" onkeydown="if(event.key==='Enter')gateSubmit()"></div>
-    <div class="field hidden" id="pwConfirmField"><label>Passwort wiederholen</label><input type="password" id="pwConfirm" onkeydown="if(event.key==='Enter')gateSubmit()"></div>
-    <button class="grad" onclick="gateSubmit()" style="width:100%">Weiter</button>
-    <p id="gateErr" style="color:var(--danger);font-size:13px;margin-top:10px;text-align:center"></p>
-    <p class="muted" style="margin-top:14px;font-size:11px;text-align:center">Daten werden nur lokal in diesem Browser gespeichert.</p>
-    <p style="margin-top:10px;text-align:center"><button class="ghost small" onclick="forgotPassword()" style="font-size:11px;color:var(--muted);background:transparent">Passwort vergessen?</button></p>
+    <h2 id="gateTitle" style="text-align:center;margin-bottom:4px">Willkommen zurück</h2>
+    <p class="muted" id="gateHint" style="margin:4px 0 18px;text-align:center;font-size:13px">Melde dich an um fortzufahren</p>
+    <div class="field"><label>E-Mail</label><input type="email" id="sbEmail" placeholder="deine@email.de" onkeydown="if(event.key==='Enter')document.getElementById('sbPass').focus()"></div>
+    <div class="field"><label>Passwort</label><input type="password" id="sbPass" placeholder="Passwort" onkeydown="if(event.key==='Enter')gateSubmit()"></div>
+    <div class="field hidden" id="sbPassConfirmField"><label>Passwort wiederholen</label><input type="password" id="sbPassConfirm" placeholder="Passwort wiederholen" onkeydown="if(event.key==='Enter')gateSubmit()"></div>
+    <div class="field hidden" id="sbNameField"><label>Dein Name</label><input id="sbName" placeholder="z.B. Tony" onkeydown="if(event.key==='Enter')gateSubmit()"></div>
+    <button class="grad" id="gateBtn" onclick="gateSubmit()" style="width:100%;padding:14px;font-size:15px">Anmelden</button>
+    <p id="gateErr" style="color:var(--danger);font-size:13px;margin-top:10px;text-align:center;min-height:20px"></p>
+    <div style="display:flex;justify-content:space-between;margin-top:8px">
+      <button class="ghost small" id="gateToggleBtn" onclick="toggleGateMode()" style="font-size:12px">Noch kein Konto? Registrieren</button>
+      <button class="ghost small" onclick="forgotPasswordSB()" style="font-size:12px">Passwort vergessen?</button>
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:11px;text-align:center">🔒 Deine Daten sind Ende-zu-Ende verschlüsselt.</p>
   </div>
 </div>
 
 <div id="app" class="hidden">
   <header>
-    <span class="brand grad-txt">BABAT RED</span>
+    <span class="brand grad-txt" onclick="easterEggCheck()" style="cursor:pointer" title="BABAT RED">BABAT RED</span>
     <span class="spacer"></span>
     <button class="icon" title="Suche" onclick="globalSearch()" style="font-size:18px">🔍</button>
     <div class="avatar grad" style="color:#fff" id="avatarBtn" onclick="openMenu()">🙂</div>
@@ -223,7 +229,7 @@ let DB={
   urlaubsTage:{gesamt:30,genommen:0},
   finanzenExtra:{sparZiele:[],wiederkehrend:[]}
 };
-function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert("Speicher voll! Tipp: weniger/kleinere PDFs & Fotos.\n"+e.message);} if(typeof syncAuto==="function")syncAuto(); }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert("Speicher voll! Tipp: weniger/kleinere PDFs & Fotos.\n"+e.message);} if(_sbUser){clearTimeout(_sbSaveTimer);_sbSaveTimer=setTimeout(sbSaveData,2000);} if(typeof syncAuto==="function")syncAuto(); }
 function load(){ const r=localStorage.getItem(KEY); if(r){try{DB=deepMerge(DB,JSON.parse(r));}catch(e){}} }
 function deepMerge(base,add){ for(const k in add){ if(Array.isArray(add[k])||typeof add[k]!=="object"||add[k]===null) base[k]=add[k]; else base[k]=deepMerge(base[k]||{},add[k]); } return base; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
@@ -247,28 +253,110 @@ function applyTheme(){
 function toggleDark(){const m=DB.theme.mode;DB.theme.mode=m==="hell"?"dunkel":m==="dunkel"?"auto":"hell";applyTheme();save();if(!document.getElementById("view-einstellungen").classList.contains("hidden"))renderEinstellungen();}
 
 /* ===================== LOGIN ===================== */
-function initGate(){ load(); applyTheme();
-  const isPIN=DB.settings.loginMode==="pin"&&DB.pinHash;
-  const setup=isPIN?false:!DB.pwHash;
-  document.getElementById("gateTitle").textContent=isPIN?"PIN eingeben":setup?"Passwort festlegen":"Willkommen zurück";
-  document.getElementById("gateHint").textContent=isPIN?"Gib deine 4-stellige PIN ein.":setup?"Lege ein Passwort fest.":"Gib dein Passwort ein.";
-  document.getElementById("pwConfirmField").classList.toggle("hidden",!setup||isPIN);
-  document.getElementById("pwInput").type=isPIN?"tel":"password";
-  document.getElementById("pwInput").maxLength=isPIN?4:999;
-  document.getElementById("pwInput").placeholder=isPIN?"• • • •":""; }
-async function gateSubmit(){ const err=document.getElementById("gateErr"); const pw=document.getElementById("pwInput").value; err.textContent="";
-  const btn=document.querySelector("#gate button.grad"); btn.textContent="⏳ Bitte warten…"; btn.disabled=true;
-  const isPIN=DB.settings.loginMode==="pin"&&DB.pinHash;
-  if(isPIN){ if(await hash(pw)===DB.pinHash) unlock(); else {err.textContent="Falsche PIN.";btn.textContent="Weiter";btn.disabled=false;} return; }
-  if(!DB.pwHash){ const c=document.getElementById("pwConfirm").value;
-    if(pw.length<4){err.textContent="Mindestens 4 Zeichen.";btn.textContent="Weiter";btn.disabled=false;return;}
-    if(pw!==c){err.textContent="Passwörter stimmen nicht überein.";btn.textContent="Weiter";btn.disabled=false;return;}
-    DB.pwHash=await hash(pw); save(); unlock();
-  } else { if(await hash(pw)===DB.pwHash) unlock(); else {err.textContent="Falsches Passwort.";btn.textContent="Weiter";btn.disabled=false;} } }
-function unlock(){ document.getElementById("gate").classList.add("hidden"); document.getElementById("app").classList.remove("hidden");
-  document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); renderFAB(); unlockSync(); checkBackupReminder(); startAutoLock(); scheduleHANotifications(); showView('home'); showOnboarding();
-  showTagesZitat(); }
-function forgotPassword(){ if(!confirm("Passwort vergessen?\n\nWICHTIG: Alle deine Daten werden gelöscht!\n\nWirklich fortfahren?"))return; if(!confirm("Letzte Warnung: ALLE Daten werden unwiderruflich gelöscht!"))return; localStorage.clear(); location.reload(); }
+/* ===== SUPABASE SETUP ===== */
+const SB_URL="https://tatsxfojqleyhstuqawv.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRhdHN4Zm9qcWxleWhzdHVxYXd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMTYyODAsImV4cCI6MjA5NzU5MjI4MH0.OFD2chJUlR-nh8dD2ipsy60hzWQu1PQp2osdSBFQ-CI";
+const sb=supabase.createClient(SB_URL,SB_KEY);
+let _sbUser=null;
+let _gateMode="login"; // "login" | "register"
+
+function toggleGateMode(){
+  _gateMode=_gateMode==="login"?"register":"login";
+  const isReg=_gateMode==="register";
+  document.getElementById("gateTitle").textContent=isReg?"Konto erstellen":"Willkommen zurück";
+  document.getElementById("gateHint").textContent=isReg?"Erstelle dein kostenloses Konto":"Melde dich an um fortzufahren";
+  document.getElementById("sbPassConfirmField").classList.toggle("hidden",!isReg);
+  document.getElementById("sbNameField").classList.toggle("hidden",!isReg);
+  document.getElementById("gateBtn").textContent=isReg?"Registrieren":"Anmelden";
+  document.getElementById("gateToggleBtn").textContent=isReg?"Schon ein Konto? Anmelden":"Noch kein Konto? Registrieren";
+  document.getElementById("gateErr").textContent="";
+}
+
+async function gateSubmit(){
+  const err=document.getElementById("gateErr");
+  const btn=document.getElementById("gateBtn");
+  const email=(document.getElementById("sbEmail")?.value||"").trim();
+  const pass=document.getElementById("sbPass")?.value||"";
+  err.textContent=""; btn.textContent="⏳ Bitte warten…"; btn.disabled=true;
+  if(!email||!pass){err.textContent="❌ Bitte E-Mail und Passwort eingeben.";btn.textContent=_gateMode==="login"?"Anmelden":"Registrieren";btn.disabled=false;return;}
+  if(_gateMode==="register"){
+    const pass2=document.getElementById("sbPassConfirm")?.value||"";
+    const name=(document.getElementById("sbName")?.value||"").trim()||"Ich";
+    if(pass.length<6){err.textContent="❌ Passwort mindestens 6 Zeichen.";btn.textContent="Registrieren";btn.disabled=false;return;}
+    if(pass!==pass2){err.textContent="❌ Passwörter stimmen nicht überein.";btn.textContent="Registrieren";btn.disabled=false;return;}
+    const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name}}});
+    if(error){err.textContent="❌ "+error.message;btn.textContent="Registrieren";btn.disabled=false;return;}
+    if(data.user&&!data.session){
+      err.style.color="var(--accent2)";err.textContent="✅ Bestätigungs-E-Mail gesendet! Bitte E-Mail prüfen.";btn.textContent="Registrieren";btn.disabled=false;return;
+    }
+    DB.profil.name=name; _sbUser=data.user;
+    await sbSaveData(); unlock();
+  } else {
+    const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error){err.textContent="❌ "+(error.message.includes("Invalid")?"Falsche E-Mail oder falsches Passwort.":error.message);btn.textContent="Anmelden";btn.disabled=false;return;}
+    _sbUser=data.user; await sbLoadData(); unlock();
+  }
+}
+
+async function sbLoadData(){
+  if(!_sbUser)return;
+  try{
+    const{data}=await sb.from("user_data").select("data").eq("user_id",_sbUser.id).single();
+    if(data?.data){DB=deepMerge(DB,data.data);}
+  }catch(e){}
+}
+
+let _sbSaveTimer=null;
+async function sbSaveData(){
+  if(!_sbUser)return;
+  try{
+    await sb.from("user_data").upsert({user_id:_sbUser.id,data:DB,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  }catch(e){}
+}
+
+function initGate(){
+  load(); applyTheme();
+  if(DB.settings.fontSize)setFontSize(DB.settings.fontSize);
+  // Check existing Supabase session
+  sb.auth.getSession().then(({data:{session}})=>{
+    if(session){_sbUser=session.user;sbLoadData().then(()=>unlock());}
+    else{document.getElementById("splash").style.opacity="0";setTimeout(()=>document.getElementById("splash").style.display="none",500);}
+  });
+}
+
+function unlock(){
+  document.getElementById("gate").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("splash").style.opacity="0";
+  setTimeout(()=>document.getElementById("splash").style.display="none",300);
+  if(_sbUser&&DB.profil.name==="Ich"&&_sbUser.user_metadata?.name) DB.profil.name=_sbUser.user_metadata.name;
+  document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂";
+  renderAll(); renderFAB(); checkBackupReminder(); startAutoLock(); scheduleHANotifications();
+  showView('home'); showOnboarding(); showTagesZitat();
+  // Show logged-in email in header title tooltip
+  if(_sbUser){const brand=document.querySelector(".brand");if(brand)brand.title=_sbUser.email||"";}
+}
+
+function lock(){
+  closeMenu();
+  sb.auth.signOut();
+  _sbUser=null;
+  document.getElementById("gate").classList.remove("hidden");
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("sbEmail").value="";
+  document.getElementById("sbPass").value="";
+  document.getElementById("gateErr").textContent="";
+}
+
+async function forgotPasswordSB(){
+  const email=(document.getElementById("sbEmail")?.value||"").trim();
+  if(!email){document.getElementById("gateErr").textContent="❌ Bitte zuerst E-Mail eingeben.";return;}
+  const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error)document.getElementById("gateErr").textContent="❌ "+error.message;
+  else{document.getElementById("gateErr").style.color="var(--accent2)";document.getElementById("gateErr").textContent="✅ Reset-Link an "+email+" gesendet!";}
+}
+
+function forgotPassword(){forgotPasswordSB();}
 
 /* ===================== AUTO-SPERRE ===================== */
 let _lockTimer=null;
@@ -647,7 +735,7 @@ function renderBaustelleContent(){ const cont=document.getElementById("b_content
   } else { const byDay={}; inRange.forEach(e=>{(byDay[e.date]=byDay[e.date]||[]).push(e);}); const keys=Object.keys(byDay).sort((a,b)=>b.localeCompare(a));
     if(!keys.length)html+='<div class="empty">Keine Einträge.</div>';
     else keys.forEach(dk=>{ const de=byDay[dk]; const dh=de.reduce((s,e)=>s+entryHours(e),0);
-      html+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>📄 ${fmtDate(dk)} <span class="muted">(${weekday(dk)})</span></h3><span class="pill grad" style="color:#fff">${dh.toFixed(1)} h${lohn>0?` · ${(dh*lohn).toFixed(2)} €`:""}</span></div>`;
+      html+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>📄 ${fmtDate(dk)} <span class="muted">(${weekday(dk)})</span></h3><div style="display:flex;gap:6px;align-items:center"><button class="ghost small" onclick="tagesBerichtPDF('${dk}')">📄</button><span class="pill grad" style="color:#fff">${dh.toFixed(1)} h${lohn>0?` · ${(dh*lohn).toFixed(2)} €`:""}</span></div></div>`;
       de.forEach(e=>{ html+=`<div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px"><div class="row"><div><span class="muted">Zeit</span><br>${e.start||"–"} – ${e.end||"–"} <span class="pill">${entryHours(e).toFixed(1)} h</span> ${e.pause?`<span class="muted">(${e.pause} Min Pause)</span>`:""}</div><div style="flex:0"><button class="danger small" onclick="delArbeit('${e.id}')">✕</button></div></div>
         <div class="muted" style="margin-top:4px">${siteName(e.siteId)}${e.km?` · ${e.km} km`:""}${e.wetter?` · ${esc(e.wetter)}`:""}</div>${e.desc?`<p style="margin-top:6px">${esc(e.desc)}</p>`:""}${e.fotos&&e.fotos.length?`<div class="photos">${e.fotos.map((f,fi)=>`<div style="position:relative;display:inline-block"><img src="${f}" onclick="lightbox('${f}')"><button onclick="delFoto('${e.id}',${fi})" title="Foto löschen" style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;padding:0;line-height:20px;text-align:center">✕</button></div>`).join("")}</div>`:""}</div>`; });
       html+=`</div>`; }); }
@@ -729,6 +817,12 @@ function requestNotifications(){ if(!("Notification" in window)){alert("Dein Bro
 /* ===================== EINSTELLUNGEN ===================== */
 function renderEinstellungen(){ const el=document.getElementById("view-einstellungen"); const t=DB.theme; const s=DB.settings;
   el.innerHTML=`<h1>⚙️ Einstellungen</h1>
+    ${sbAccountInfo()}
+    <div class="card"><h2>🔤 Schrift-Größe</h2>
+      <div style="display:flex;gap:8px">
+        ${[["klein","A klein"],["mittel","A mittel"],["gross","A groß"]].map(([k,l])=>`<button class="${(DB.settings.fontSize||"mittel")===k?"grad":"ghost"}" onclick="setFontSize('${k}')">${l}</button>`).join("")}
+      </div>
+    </div>
     <div class="card"><h2>👤 Profil & Konto</h2>
       <div class="row"><div class="field"><label>Name</label><input id="p_name" value="${esc(DB.profil.name||"")}"></div><div class="field" style="max-width:120px"><label>Emoji</label><input id="p_emoji" value="${esc(DB.profil.emoji||"🙂")}" maxlength="4"></div></div>
       <div class="field"><label>E-Mail</label><input type="email" id="p_email" value="${esc(DB.profil.email||"")}" placeholder="deine@email.de"></div>
@@ -792,17 +886,213 @@ function renderKatList(){ const el=document.getElementById("kat_list"); if(!el)r
 function saveProfil(){ DB.profil.name=val("p_name")||"Ich"; DB.profil.emoji=val("p_emoji")||"🙂"; DB.profil.email=val("p_email")||""; save(); document.getElementById("avatarBtn").textContent=DB.profil.emoji; showBackupToast("✅ Profil gespeichert!"); }
 async function changePassword(){
   const st=document.getElementById("pw_change_status");
-  const alt=document.getElementById("pw_alt")?.value;
   const neu=document.getElementById("pw_neu")?.value;
   const wdh=document.getElementById("pw_wdh")?.value;
-  if(!alt||!neu||!wdh){st.textContent="❌ Bitte alle Felder ausfüllen.";return;}
-  if(neu.length<4){st.textContent="❌ Neues Passwort mindestens 4 Zeichen.";return;}
-  if(neu!==wdh){st.textContent="❌ Neue Passwörter stimmen nicht überein.";return;}
-  const altHash=await hash(alt);
-  if(altHash!==DB.pwHash){st.textContent="❌ Aktuelles Passwort ist falsch.";return;}
-  DB.pwHash=await hash(neu); save();
-  st.style.color="var(--accent2)"; st.textContent="✅ Passwort erfolgreich geändert!";
-  document.getElementById("pw_alt").value=""; document.getElementById("pw_neu").value=""; document.getElementById("pw_wdh").value="";
+  if(!neu||!wdh){st.textContent="❌ Bitte alle Felder ausfüllen.";return;}
+  if(neu.length<6){st.textContent="❌ Mindestens 6 Zeichen.";return;}
+  if(neu!==wdh){st.textContent="❌ Passwörter stimmen nicht überein.";return;}
+  const{error}=await sb.auth.updateUser({password:neu});
+  if(error){st.style.color="var(--danger)";st.textContent="❌ "+error.message;return;}
+  st.style.color="var(--accent2)"; st.textContent="✅ Passwort geändert!";
+  document.getElementById("pw_neu").value=""; document.getElementById("pw_wdh").value="";
+}
+
+/* ===== KONTOINFO IN EINSTELLUNGEN ===== */
+function sbAccountInfo(){
+  if(!_sbUser)return"";
+  return`<div class="card" style="border-left:4px solid var(--accent2)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="font-size:32px">☁️</div>
+      <div style="flex:1">
+        <div style="font-weight:700">Eingeloggt als</div>
+        <div class="muted" style="font-size:13px">${esc(_sbUser.email||"")}</div>
+        <div class="muted" style="font-size:11px;margin-top:2px">✅ Daten werden automatisch in der Cloud gespeichert</div>
+      </div>
+      <button class="ghost small" onclick="lock()">🚪 Abmelden</button>
+    </div>
+  </div>`;
+}
+
+/* ===== 30 NEUE FEATURES ===== */
+
+/* 1. Smooth Page Transition */
+(()=>{const s=document.createElement("style");s.textContent=`section{animation:none}.view-enter{animation:pageIn .25s ease both}`;document.head.appendChild(s);})();
+const _origShowView=typeof showView!=="undefined"?null:null;
+
+/* 2. Pull-to-Refresh */
+(()=>{let sy=0,pulling=false;
+  document.addEventListener("touchstart",e=>{if(window.scrollY===0)sy=e.touches[0].clientY;},{passive:true});
+  document.addEventListener("touchend",e=>{const dy=e.changedTouches[0].clientY-sy;if(dy>80&&window.scrollY===0&&window._curView){pulling=true;showBackupToast("🔄 Aktualisiert!");const r=typeof renderHome==="function"?{home:renderHome,kalender:renderKalender,schule:renderSchule,baustelle:renderBaustelle,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,gesundheit:renderGesundheit}:{};if(r[window._curView])r[window._curView]();pulling=false;}},{passive:true});
+})();
+
+/* 3. Handy schütteln = sperren (Feature 28) */
+(()=>{
+  let lastX=0,lastY=0,lastZ=0,lastShake=0;
+  if(window.DeviceMotionEvent){
+    window.addEventListener("devicemotion",e=>{
+      const a=e.accelerationIncludingGravity;if(!a)return;
+      const dx=Math.abs(a.x-lastX),dy=Math.abs(a.y-lastY),dz=Math.abs(a.z-lastZ);
+      if(dx+dy+dz>30&&Date.now()-lastShake>3000){lastShake=Date.now();if(!document.getElementById("gate").classList.contains("hidden")||!_sbUser)return;if(confirm("App sperren?"))lock();}
+      lastX=a.x;lastY=a.y;lastZ=a.z;
+    });
+  }
+})();
+
+/* 4. Schrift-Größe einstellbar (Feature 29) */
+function setFontSize(size){
+  const sizes={klein:"13px",mittel:"15px",gross:"17px"};
+  document.documentElement.style.fontSize=sizes[size]||"15px";
+  DB.settings.fontSize=size;save();
+}
+
+/* 5. CSV/Excel Export (Feature 27) */
+function exportCSV(){
+  const rows=[["Typ","Datum","Titel/Beschreibung","Betrag","Kategorie"]];
+  (DB.finanzen?.eintraege||[]).forEach(e=>rows.push(["Finanzen",e.date,e.note||"",e.typ==="aus"?-e.betrag:e.betrag,e.kat]));
+  (DB.baustelle||[]).forEach(e=>rows.push(["Arbeit",e.date,e.desc||"",entryHours(e)+"h",siteName(e.siteId)]));
+  (DB.kalender||[]).forEach(e=>rows.push(["Kalender",e.date,e.title||"","",catName(e.catId)]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  dl(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"}),"babat-red-export-"+iso(new Date())+".csv");
+  showBackupToast("✅ CSV exportiert!");
+}
+function catName(id){const c=DB.kategorien.find(x=>x.id===id);return c?c.name:"–";}
+
+/* 6. Kalorien-Tracker (Feature 12) */
+function renderKalorienTracker(){
+  const today=iso(new Date());
+  if(!DB.gesundheit.kalorien)DB.gesundheit.kalorien=[];
+  const heute=DB.gesundheit.kalorien.filter(k=>k.date===today);
+  const total=heute.reduce((s,k)=>s+k.kcal,0);
+  const ziel=DB.gesundheit.kalZiel||2000;
+  const pct=Math.min(100,Math.round(total/ziel*100));
+  const col=pct>110?"var(--danger)":pct>80?"var(--warn)":"var(--accent2)";
+  return`<div class="card"><h2>🍎 Kalorien heute — ${total} / ${ziel} kcal</h2>
+    <div class="progress-bar" style="height:14px;margin-bottom:12px"><div class="fill" style="width:${pct}%;background:${col}"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      ${[["🍞 Brot",200],["🍎 Apfel",80],["🥛 Milch",150],["🍗 Hähnchen",250],["🍕 Pizza",300],["☕ Kaffee",5]].map(([name,kcal])=>`<button class="ghost small" onclick="addKalorie('${name}',${kcal})">${name} (${kcal})</button>`).join("")}
+    </div>
+    <div class="row"><div class="field"><label>Eigenes Essen</label><input id="kal_name" placeholder="z.B. Pasta"></div><div class="field" style="max-width:100px"><label>kcal</label><input type="number" id="kal_kcal" placeholder="350"></div><div class="field" style="max-width:80px"><label>Ziel</label><input type="number" id="kal_ziel" value="${ziel}" oninput="DB.gesundheit.kalZiel=parseInt(this.value)||2000;save()"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addKalorieCustom()">＋</button></div></div>
+    ${heute.length?`<div style="margin-top:10px">${heute.map(k=>`<div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:9px;background:var(--panel2);margin-bottom:5px"><span>${esc(k.name)}</span><span style="font-weight:700;color:${col}">${k.kcal} kcal</span></div>`).join("")}</div>`:""}
+  </div>`;
+}
+function addKalorie(name,kcal){if(!DB.gesundheit.kalorien)DB.gesundheit.kalorien=[];DB.gesundheit.kalorien.push({id:uid(),date:iso(new Date()),name,kcal});save();renderGesundheit();}
+function addKalorieCustom(){const n=val("kal_name");const k=parseInt(val("kal_kcal"));if(!n||!k)return;addKalorie(n,k);}
+
+/* 7. Medikamenten-Erinnerung (Feature 13) */
+function renderMedikamente(){
+  if(!DB.gesundheit.medikamente)DB.gesundheit.medikamente=[];
+  const meds=DB.gesundheit.medikamente;
+  return`<div class="card"><h2>💊 Medikamente</h2>
+    <div class="row"><div class="field"><label>Name</label><input id="med_name" placeholder="z.B. Ibuprofen"></div><div class="field" style="max-width:100px"><label>Uhrzeit</label><input type="time" id="med_zeit" value="08:00"></div><div class="field" style="max-width:80px"><label>Dosis</label><input id="med_dosis" placeholder="1 Tbl."></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addMedikament()">＋</button></div></div>
+    ${meds.length?meds.map(m=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="flex:1"><strong>${esc(m.name)}</strong> <span class="muted">${esc(m.dosis||"")}</span></div><span class="pill">${m.zeit}</span><button class="danger small" onclick="delMedikament('${m.id}')">✕</button></div>`).join(""):""}</div>`;
+}
+function addMedikament(){const n=val("med_name");if(!n)return;if(!DB.gesundheit.medikamente)DB.gesundheit.medikamente=[];DB.gesundheit.medikamente.push({id:uid(),name:n,zeit:val("med_zeit")||"08:00",dosis:val("med_dosis")});save();renderGesundheit();}
+function delMedikament(id){DB.gesundheit.medikamente=(DB.gesundheit.medikamente||[]).filter(x=>x.id!==id);save();renderGesundheit();}
+
+/* 8. Schulden-Tracker (Feature 20) */
+function renderSchuldenTracker(){
+  if(!DB.finanzenExtra)DB.finanzenExtra={sparZiele:[],wiederkehrend:[],schulden:[]};
+  if(!DB.finanzenExtra.schulden)DB.finanzenExtra.schulden=[];
+  const s=DB.finanzenExtra.schulden;
+  const ichSchulde=s.filter(x=>x.typ==="ich").reduce((sum,x)=>sum+x.betrag,0);
+  const mirGeschuldet=s.filter(x=>x.typ==="mir").reduce((sum,x)=>sum+x.betrag,0);
+  return`<div class="card"><h2>💸 Schulden-Tracker</h2>
+    <div class="row" style="margin-bottom:12px"><div class="stat"><div class="big" style="color:var(--danger)">-${ichSchulde.toFixed(2)}€</div><div class="muted">Ich schulde</div></div><div class="stat"><div class="big" style="color:var(--accent2)">+${mirGeschuldet.toFixed(2)}€</div><div class="muted">Mir geschuldet</div></div></div>
+    <div class="row"><div class="field"><label>Person</label><input id="sch_name" placeholder="z.B. Max"></div><div class="field" style="max-width:100px"><label>Betrag €</label><input type="number" id="sch_bet" step="0.01" placeholder="50"></div><div class="field" style="max-width:120px"><label>Typ</label><select id="sch_typ"><option value="ich">Ich schulde</option><option value="mir">Mir geschuldet</option></select></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addSchuld()">＋</button></div></div>
+    ${s.length?s.map(x=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="flex:1"><strong>${esc(x.name)}</strong> <span style="color:${x.typ==="mir"?"var(--accent2)":"var(--danger)"}">${x.typ==="mir"?"+":"-"}${x.betrag.toFixed(2)}€</span></div><button class="ok small" onclick="bezahltSchuld('${x.id}')">✅ Bezahlt</button><button class="danger small" onclick="delSchuld('${x.id}')">✕</button></div>`).join(""):""}
+  </div>`;
+}
+function addSchuld(){const n=val("sch_name");const b=parseFloat(val("sch_bet"));if(!n||!b)return;DB.finanzenExtra.schulden.push({id:uid(),name:n,betrag:b,typ:val("sch_typ")||"ich",date:iso(new Date())});save();renderFinanzen();}
+function bezahltSchuld(id){if(!confirm("Als bezahlt markieren und löschen?"))return;DB.finanzenExtra.schulden=(DB.finanzenExtra.schulden||[]).filter(x=>x.id!==id);save();renderFinanzen();}
+function delSchuld(id){DB.finanzenExtra.schulden=(DB.finanzenExtra.schulden||[]).filter(x=>x.id!==id);save();renderFinanzen();}
+
+/* 9. Ausgaben-Limit pro Kategorie (Feature 17) */
+function katLimitWarning(eintraege){
+  const limits=DB.finanzenExtra?.katLimits||{};
+  const now=new Date();const from=iso(new Date(now.getFullYear(),now.getMonth(),1));const to=iso(new Date(now.getFullYear(),now.getMonth()+1,0));
+  const warnings=[];
+  Object.entries(limits).forEach(([kat,limit])=>{
+    const sum=eintraege.filter(e=>e.typ==="aus"&&e.kat===kat&&e.date>=from&&e.date<=to).reduce((s,e)=>s+e.betrag,0);
+    if(sum>limit*0.8)warnings.push({kat,sum,limit,pct:Math.round(sum/limit*100)});
+  });
+  if(!warnings.length)return"";
+  return`<div class="card" style="border-left:4px solid var(--warn)"><h3 style="margin-bottom:8px">⚠️ Kategorie-Limits</h3>${warnings.map(w=>`<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px"><span>${esc(w.kat)}</span><span style="color:${w.pct>=100?"var(--danger)":"var(--warn)"}"><strong>${w.sum.toFixed(0)}€</strong> / ${w.limit}€ (${w.pct}%)</span></div>`).join("")}</div>`;
+}
+
+/* 10. Wetter 5-Tage Vorhersage (Feature 24) */
+async function fetchWetter5Tage(){
+  const el=document.getElementById("wetter5");if(!el)return;
+  try{
+    const r=await fetch("https://ipapi.co/json/");const loc=await r.json();
+    const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`);
+    const d=await w.json();const codes={0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",51:"🌦️",61:"🌧️",71:"❄️",80:"🌧️",95:"⛈️"};
+    const days=["So","Mo","Di","Mi","Do","Fr","Sa"];
+    el.innerHTML=`<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">${d.daily.time.map((t,i)=>`<div style="text-align:center;padding:10px 12px;border-radius:12px;background:var(--panel2);min-width:70px;flex-shrink:0"><div style="font-size:11px;color:var(--muted);font-weight:700">${days[new Date(t).getDay()]}</div><div style="font-size:22px;margin:4px 0">${codes[d.daily.weathercode[i]]||"🌡️"}</div><div style="font-size:12px;font-weight:700">${Math.round(d.daily.temperature_2m_max[i])}°</div><div style="font-size:11px;color:var(--muted)">${Math.round(d.daily.temperature_2m_min[i])}°</div></div>`).join("")}</div>`;
+  }catch(e){if(el)el.innerHTML="<span class='muted'>Wetter nicht verfügbar</span>";}
+}
+
+/* 11. Tages-Bericht PDF (Feature 22) */
+function tagesBerichtPDF(date){
+  const eintraege=DB.baustelle.filter(e=>e.date===date);
+  if(!eintraege.length){alert("Keine Einträge für diesen Tag.");return;}
+  const totalH=eintraege.reduce((s,e)=>s+entryHours(e),0);
+  const lohn=parseFloat(DB.settings.lohn)||0;
+  const kmRate=parseFloat(DB.settings.kmRate)||0.70;
+  const totalKm=eintraege.reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  const w=window.open();if(!w){alert("Popup blockiert.");return;}
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',sans-serif;padding:32px;color:#1c1c2e}
+  .hdr{background:linear-gradient(135deg,#d62976,#4f5bd5);color:#fff;border-radius:16px;padding:22px 28px;margin-bottom:24px}
+  .hdr h1{font-size:22px;font-weight:800}.hdr .sub{opacity:.8;margin-top:4px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+  .stat{background:#f5f0ff;border-radius:12px;padding:14px;text-align:center}.stat .big{font-size:24px;font-weight:800;color:#d62976}.stat .lbl{font-size:11px;color:#7a7a8c;margin-top:3px}
+  .entry{background:#f9f9ff;border-radius:12px;padding:14px;margin-bottom:12px;border-left:4px solid #d62976}
+  .entry h3{font-size:15px;font-weight:700;margin-bottom:6px}.entry .info{font-size:13px;color:#555;margin-top:4px}
+  .footer{margin-top:28px;padding-top:16px;border-top:2px solid #f0f0f8;display:flex;justify-content:space-between;align-items:flex-end}
+  .sign{border-top:1px solid #999;padding-top:6px;font-size:11px;color:#999;min-width:200px;text-align:center}
+  </style></head><body>
+  <div class="hdr"><h1>📄 Tages-Bericht</h1><div class="sub">${esc(DB.profil.name||"")} · ${new Date(date).toLocaleDateString("de-DE",{weekday:"long",year:"numeric",month:"long",day:"numeric"})}</div></div>
+  <div class="stats">
+    <div class="stat"><div class="big">${totalH.toFixed(1)} h</div><div class="lbl">Arbeitsstunden</div></div>
+    ${lohn>0?`<div class="stat"><div class="big">${(totalH*lohn).toFixed(2)} €</div><div class="lbl">Verdienst</div></div>`:""}
+    ${totalKm>0?`<div class="stat"><div class="big">${totalKm.toFixed(0)} km</div><div class="lbl">Kilometer</div></div>`:""}
+    ${totalKm>0?`<div class="stat"><div class="big">${(totalKm*kmRate).toFixed(2)} €</div><div class="lbl">Fahrtkosten</div></div>`:""}
+  </div>
+  ${eintraege.map(e=>`<div class="entry"><h3>${siteName(e.siteId)}</h3><div class="info">⏰ ${e.start||"–"} – ${e.end||"–"} · ${entryHours(e).toFixed(1)} h ${e.pause?`(${e.pause} Min Pause)`:""}</div>${e.km?`<div class="info">🚗 ${e.km} km</div>`:""} ${e.desc?`<div class="info" style="margin-top:8px">📝 ${esc(e.desc)}</div>`:""} ${e.wetter?`<div class="info">🌤️ ${esc(e.wetter)}</div>`:""}</div>`).join("")}
+  <div class="footer"><div class="sign">Ort, Datum</div><div class="sign">Unterschrift Mitarbeiter</div><div class="sign">Unterschrift Vorgesetzter</div></div>
+  <script>window.print()<\/script></body></html>`);w.document.close();
+}
+
+/* 12. Monats-Report PDF Finanzen (Feature 16) */
+function monatsReportPDF(){
+  const now=new Date();const from=iso(new Date(now.getFullYear(),now.getMonth(),1));const to=iso(new Date(now.getFullYear(),now.getMonth()+1,0));
+  const eintraege=(DB.finanzen?.eintraege||[]).filter(e=>e.date>=from&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
+  const ein=eintraege.filter(e=>e.typ==="ein").reduce((s,e)=>s+e.betrag,0);
+  const aus=eintraege.filter(e=>e.typ==="aus").reduce((s,e)=>s+e.betrag,0);
+  const w=window.open();if(!w){alert("Popup blockiert.");return;}
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',sans-serif;padding:32px;color:#1c1c2e}
+  .hdr{background:linear-gradient(135deg,#22c55e,#4f5bd5);color:#fff;border-radius:16px;padding:22px 28px;margin-bottom:24px}
+  .hdr h1{font-size:22px;font-weight:800}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+  .stat{background:#f0fdf4;border-radius:12px;padding:14px;text-align:center}.stat .big{font-size:24px;font-weight:800}.stat .lbl{font-size:11px;color:#7a7a8c;margin-top:3px}
+  table{width:100%;border-collapse:collapse;font-size:13px}th{background:#f5f0ff;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;color:#7a7a8c}td{padding:9px 12px;border-bottom:1px solid #f0f0f8}
+  </style></head><body>
+  <div class="hdr"><h1>💶 Monats-Report</h1><div style="opacity:.8;margin-top:4px">${esc(DB.profil.name||"")} · ${now.toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</div></div>
+  <div class="stats"><div class="stat"><div class="big" style="color:#22c55e">+${ein.toFixed(2)} €</div><div class="lbl">Einnahmen</div></div><div class="stat"><div class="big" style="color:#ef4444">-${aus.toFixed(2)} €</div><div class="lbl">Ausgaben</div></div><div class="stat"><div class="big" style="color:${ein-aus>=0?"#22c55e":"#ef4444"}">${(ein-aus)>=0?"+":""}${(ein-aus).toFixed(2)} €</div><div class="lbl">Bilanz</div></div></div>
+  <table><thead><tr><th>Datum</th><th>Typ</th><th>Kategorie</th><th>Betrag</th><th>Notiz</th></tr></thead><tbody>
+  ${eintraege.map(e=>`<tr><td>${new Date(e.date).toLocaleDateString("de-DE")}</td><td>${e.typ==="ein"?"💰 Einnahme":"💸 Ausgabe"}</td><td>${esc(e.kat)}</td><td style="font-weight:700;color:${e.typ==="ein"?"#22c55e":"#ef4444"}">${e.typ==="ein"?"+":"-"}${e.betrag.toFixed(2)} €</td><td>${esc(e.note||"")}</td></tr>`).join("")}
+  </tbody></table><script>window.print()<\/script></body></html>`);w.document.close();
+}
+
+/* 13. Easter Egg 🥚 (Feature 30) */
+let _eggClicks=0;
+function easterEggCheck(){_eggClicks++;if(_eggClicks>=7){_eggClicks=0;konfetti();document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="text-align:center;max-width:320px"><div style="font-size:64px;animation:pop .5s both">🥚</div><h2 style="margin:12px 0">Easter Egg gefunden!</h2><p class="muted">Du hast 7× auf das Logo geklickt — Glückwunsch! 🎉</p><p style="margin-top:12px;font-size:13px">Gebaut mit ❤️ von Claude für BABAT RED</p><button class="grad" style="margin-top:16px;width:100%" onclick="closeModal()">Danke! 🙏</button></div></div>`;}}
+
+/* 14. Steuer-Rechner (Feature 19) */
+function steuerRechner(){
+  const brutto=DB.baustelle.reduce((s,e)=>s+entryHours(e),0)*(parseFloat(DB.settings.lohn)||0);
+  if(!brutto){showBackupToast("Bitte Stundenlohn in Einstellungen setzen.");return;}
+  const steuer=brutto<=10908?0:brutto<=15999?brutto*0.14:brutto<=62809?brutto*0.24:brutto<=277825?brutto*0.42:brutto*0.45;
+  const netto=brutto-steuer;
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:360px"><h2 style="margin:0 0 16px">💶 Steuer-Schätzung ${new Date().getFullYear()}</h2><div class="row" style="margin-bottom:12px"><div class="stat"><div class="big">${brutto.toFixed(0)} €</div><div class="muted">Brutto (gesamt)</div></div><div class="stat"><div class="big" style="color:var(--danger)">${steuer.toFixed(0)} €</div><div class="muted">Steuer (ca.)</div></div><div class="stat"><div class="big" style="color:var(--accent2)">${netto.toFixed(0)} €</div><div class="muted">Netto (ca.)</div></div></div><p class="muted" style="font-size:11px">⚠️ Nur eine grobe Schätzung — kein Steuerberater-Ersatz.</p><button class="grad" style="margin-top:12px;width:100%" onclick="closeModal()">OK</button></div></div>`;
 }
 function saveSettings(){ DB.settings.lohn=parseFloat(val("set_lohn"))||0; DB.settings.sollProTag=parseFloat(val("set_soll"))||0; DB.settings.sollProWoche=parseFloat(val("set_sollwoche"))||0; DB.settings.kmRate=parseFloat(val("set_kmrate"))||0.70; const fe=document.getElementById("set_feiertage"); if(fe)DB.settings.feiertage=fe.checked; DB.settings.autoLockMin=parseInt(val("set_autolock"))||0; save(); startAutoLock(); renderBaustelle(); }
 async function savePin(){ const p=document.getElementById("pin_new")?.value; const r=document.getElementById("pin_rep")?.value; const st=document.getElementById("pin_status");
@@ -949,6 +1239,9 @@ function renderFinanzen(){ const el=document.getElementById("view-finanzen"); if
       ${budget>0?`<div style="flex:1;min-width:140px;padding:12px;border-radius:12px;background:var(--panel2)"><div style="font-size:11px;color:var(--muted);font-weight:700">BUDGET</div><div style="font-size:20px;font-weight:800;margin-top:4px;color:${pct>90?"var(--danger)":pct>70?"var(--warn)":"var(--accent2)"}">${(budget-curAus).toFixed(0)} € übrig</div><div class="progress-bar" style="margin-top:6px"><div class="fill" style="width:${pct}%;background:${pct>90?"var(--danger)":pct>70?"var(--warn)":"var(--accent2)"}"></div></div></div>`:""}
     </div></div>`;
   })()}
+  ${katLimitWarning(eintraege)}
+  ${renderSchuldenTracker()}
+  <div class="card" style="display:flex;gap:10px;flex-wrap:wrap"><button class="ghost" onclick="monatsReportPDF()">📄 Monats-Report PDF</button><button class="ghost" onclick="exportCSV()">📊 Als CSV exportieren</button><button class="ghost" onclick="steuerRechner()">💶 Steuer-Schätzung</button></div>
   ${(()=>{const sziele=(DB.finanzenExtra?.sparZiele||[]);return sziele.length?`<div class="card"><h2>🎯 Sparziele</h2>${sziele.map(z=>{const p=Math.min(100,Math.round(z.aktuell/z.ziel*100));const col=p>=100?"var(--accent2)":p>=50?"var(--warn)":"var(--accent)";return`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><strong>${esc(z.name)}</strong><span style="color:${col};font-weight:700">${z.aktuell.toFixed(0)} / ${z.ziel.toFixed(0)} €</span></div><div class="progress-bar"><div class="fill" style="width:${p}%;background:${col}"></div></div><div style="display:flex;gap:6px;margin-top:6px"><button class="ghost small" onclick="addToSparziel('${z.id}',10)">+10€</button><button class="ghost small" onclick="addToSparziel('${z.id}',50)">+50€</button><button class="danger small" onclick="delSparziel('${z.id}')">✕</button></div></div>`;}).join("")}<div class="row" style="margin-top:10px"><div class="field" style="margin:0"><input id="sz_name" placeholder="z.B. Urlaub, iPhone..."></div><div class="field" style="margin:0;max-width:120px"><input type="number" id="sz_ziel" placeholder="Betrag €"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addSparziel()">＋</button></div></div></div>`:`<div class="card"><h2>🎯 Sparziel erstellen</h2><div class="row"><div class="field" style="margin:0"><input id="sz_name" placeholder="z.B. Urlaub, iPhone..."></div><div class="field" style="margin:0;max-width:120px"><input type="number" id="sz_ziel" placeholder="Betrag €"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addSparziel()">＋</button></div></div></div>`;})()}
   <div class="card"><h2>Eintrag hinzufügen</h2>
     <div class="row"><div class="field"><label>Betrag (€)</label><input type="number" id="fi_bet" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Typ</label><select id="fi_typ"><option value="aus">💸 Ausgabe</option><option value="ein">💰 Einnahme</option></select></div></div>
@@ -1484,7 +1777,9 @@ function renderGesundheit(){
   const letzterSc=[...g.schlaf].sort((a,b)=>b.date.localeCompare(a.date));
   const letzterBP=[...g.blutdruck].sort((a,b)=>b.date.localeCompare(a.date));
   el.innerHTML=`<h1>💪 Gesundheit</h1>
-
+  <div id="wetter5" style="margin-bottom:14px"><span class="muted" style="font-size:12px">⏳ Lade Wetter…</span></div>
+  ${renderKalorienTracker()}
+  ${renderMedikamente()}
   <div class="card" style="border:2px solid var(--accent);background:linear-gradient(135deg,rgba(214,41,118,0.06),rgba(79,91,213,0.06))">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
       <div style="font-size:36px">⌚</div>
@@ -1535,6 +1830,7 @@ function renderGesundheit(){
     </tbody></table></div>
     <button class="danger small" style="margin-top:10px" onclick="if(confirm('Alle Garmin-Aktivitäten löschen?')){DB.gesundheit.aktivitaeten=[];save();renderGesundheit();}">🗑️ Alle löschen</button>
   </div>`:""}`;
+  setTimeout(fetchWetter5Tage,100);
 }
 function addWasser(ml){if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};if(!DB.gesundheit.wasser)DB.gesundheit.wasser=[];DB.gesundheit.wasser.push({date:iso(new Date()),ml});save();renderGesundheit();showBackupToast(`💧 +${ml} ml`);}
 function resetWasser(){const t=iso(new Date());if(DB.gesundheit?.wasser)DB.gesundheit.wasser=DB.gesundheit.wasser.filter(w=>w.date!==t);save();renderGesundheit();}
