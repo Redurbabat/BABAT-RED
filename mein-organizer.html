@@ -319,7 +319,14 @@ function toggleDark(){const m=DB.theme.mode;DB.theme.mode=m==="hell"?"dunkel":m=
 /* ===== SUPABASE SETUP ===== */
 const SB_URL="https://tatsxfojqleyhstuqawv.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRhdHN4Zm9qcWxleWhzdHVxYXd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMTYyODAsImV4cCI6MjA5NzU5MjI4MH0.OFD2chJUlR-nh8dD2ipsy60hzWQu1PQp2osdSBFQ-CI";
-const sb=supabase.createClient(SB_URL,SB_KEY);
+let sb=null;
+try{
+  if(typeof supabase!=="undefined")sb=supabase.createClient(SB_URL,SB_KEY);
+  else throw new Error("Supabase nicht geladen");
+}catch(e){
+  console.warn("Supabase Init Fehler:",e.message);
+  // Fallback: App läuft ohne Cloud-Sync
+}
 let _sbUser=null;
 let _gateMode="login"; // "login" | "register"
 
@@ -375,6 +382,13 @@ async function gateSubmit(){
       DB.profil.name=name; _sbUser=data.user;
       await sbSaveData(); unlock();
     } else {
+      if(!sb){
+        // Kein Supabase — direkt einloggen (Offline-Modus)
+        err.style.color="var(--warn)";
+        err.textContent="⚠️ Keine Verbindung zu Supabase. Starte im Offline-Modus...";
+        setTimeout(()=>{unlock();},1500);
+        return;
+      }
       const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
       if(error){
         const msg=error.message;
@@ -416,10 +430,21 @@ function initGate(){
   load(); applyTheme();
   if(DB.settings.fontSize)setFontSize(DB.settings.fontSize);
   // Check existing Supabase session
-  sb.auth.getSession().then(({data:{session}})=>{
-    if(session){_sbUser=session.user;sbLoadData().then(()=>unlock());}
-    else{document.getElementById("splash").style.opacity="0";setTimeout(()=>document.getElementById("splash").style.display="none",500);}
-  });
+  if(sb){
+    sb.auth.getSession().then(({data:{session}})=>{
+      if(session){_sbUser=session.user;sbLoadData().then(()=>unlock());}
+      else{document.getElementById("splash").style.opacity="0";setTimeout(()=>document.getElementById("splash").style.display="none",500);}
+    }).catch(()=>{
+      document.getElementById("splash").style.opacity="0";
+      setTimeout(()=>document.getElementById("splash").style.display="none",500);
+    });
+  } else {
+    // Supabase nicht verfügbar — Splash ausblenden, Login zeigen
+    document.getElementById("splash").style.opacity="0";
+    setTimeout(()=>document.getElementById("splash").style.display="none",500);
+    document.getElementById("gateErr").style.color="var(--warn)";
+    document.getElementById("gateErr").textContent="⚠️ Cloud nicht erreichbar — du kannst trotzdem lokal arbeiten.";
+  }
 }
 
 function unlock(){
@@ -444,7 +469,7 @@ function unlock(){
 
 function lock(){
   closeMenu();
-  sb.auth.signOut();
+  if(sb)sb.auth.signOut();
   _sbUser=null;
   const logoutBtn=document.getElementById("logoutBtn");
   if(logoutBtn)logoutBtn.style.display="none";
