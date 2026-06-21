@@ -163,10 +163,8 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
       <button class="ghost small" onclick="forgotPasswordSB()" style="font-size:12px">Passwort vergessen?</button>
     </div>
     <p class="muted" style="margin-top:14px;font-size:11px;text-align:center">🔒 Deine Daten sind Ende-zu-Ende verschlüsselt.</p>
-    <div style="display:flex;justify-content:center;gap:8px;margin-top:14px">
-      <button class="ghost small" id="gate_lang_de" onclick="gateLang('de')" style="font-size:12px;padding:5px 10px">🇩🇪 DE</button>
-      <button class="ghost small" id="gate_lang_en" onclick="gateLang('en')" style="font-size:12px;padding:5px 10px">🇬🇧 EN</button>
-      <button class="ghost small" id="gate_lang_ku" onclick="gateLang('ku')" style="font-size:12px;padding:5px 10px">🏳️ KU</button>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px">
+      ${Object.entries(LANGS).map(([code,label])=>`<button class="ghost small" id="gate_lang_${code}" onclick="gateLang('${code}')" style="font-size:11px;padding:4px 8px">${label.split(' ')[0]} ${code.toUpperCase()}</button>`).join("")}
     </div>
   </div>
 </div>
@@ -176,6 +174,7 @@ main{max-width:1000px;margin:0 auto;padding:18px;padding-bottom:calc(var(--nav-h
     <span class="brand grad-txt" onclick="easterEggCheck()" style="cursor:pointer" title="BABAT RED">BABAT RED</span>
     <span class="spacer"></span>
     <button class="icon" title="Suche" onclick="globalSearch()" style="font-size:18px">🔍</button>
+    <button class="icon" onclick="showLangPicker()" style="font-size:18px" title="Sprache">🌍</button>
     <button class="icon" id="darkBtn" onclick="toggleDark()" style="font-size:18px" title="Dark Mode">🌙</button>
     <button class="icon" id="timerBtn" onclick="toggleGlobalTimer()" style="font-size:18px;display:none" title="Timer">⏱️</button>
     <div class="avatar grad" style="color:#fff" id="avatarBtn" onclick="openMenu()">🙂</div>
@@ -248,6 +247,7 @@ function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(
 async function hash(s){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join(""); }
 
 /* ===================== SPRACHE ===================== */
+const LANGS={de:"🇩🇪 Deutsch",en:"🇬🇧 English",ku:"🏳️ Kurdî",tr:"🇹🇷 Türkçe",es:"🇪🇸 Español",fr:"🇫🇷 Français",it:"🇮🇹 Italiano",nl:"🇳🇱 Nederlands"};
 const T={
   de:{
     kalender:"Kalender",schule:"Schule",baustelle:"Baustelle",einstellungen:"Einstellungen",
@@ -308,6 +308,106 @@ const T={
     nächste_termine:"RANDEVUYÊN PÊŞEROJÊ",schnellzugriff:"GIHÎŞTINA BILEZ",
     zitat_tag:"GOTINA ROJÊ",letzte_geo:"DAWÎ VEKIRIN",
     produktiv_score:"XALA HILBERÎNERIYÊ",schnell_notiz:"TÊBÎNIYA BILEZ",
+  },
+  tr:{
+    kalender:"Takvim",schule:"Okul",baustelle:"İş Yeri",einstellungen:"Ayarlar",
+    suche:"Ara",neuerEintrag:"＋ Ekle",heute:"Bugün",monat:"Ay",woche:"Hafta",
+    bericht:"📋 Rapor",geburtstag:"Doğum Günü",todo:"✅ Yapılacak",statistik:"📊 İstatistik",
+    home:"Ana Sayfa",finanzen:"Finans",gewohnheiten:"Alışkanlıklar",tagebuch:"Günlük",
+    gesundheit:"Sağlık",buecher:"Kitaplar",ziele:"Hedefler",rezepte:"Tarifler",
+    einkaufsliste:"Alışveriş",flashcards:"Flash Kartlar",notfall:"Acil",
+    passwort:"Şifreler",speichern:"💾 Kaydet",hinzufuegen:"＋ Ekle",
+    loeschen:"Sil",abbrechen:"İptal",ok:"Tamam",ja:"Evet",nein:"Hayır",
+    offen:"Açık",erledigt:"Tamamlandı",name:"Ad",datum:"Tarih",
+    beschreibung:"Açıklama",notiz:"Not",betrag:"Miktar",
+    stunden:"Saat",minuten:"Dakika",tag:"Gün",uhrzeit:"Saat",
+    guten_morgen:"Günaydın ☀️",guten_tag:"İyi günler 👋",guten_abend:"İyi akşamlar 🌙",
+    willkommen:"Tekrar hoş geldiniz",anmelden:"Giriş yap",registrieren:"Kayıt ol",
+    email:"E-Posta",passwort_eingabe:"Şifre",kein_konto:"Hesabın yok mu? Kayıt ol",
+    passwort_vergessen:"Şifremi unuttum?",abmelden:"🚪 Çıkış yap",
+    nächste_termine:"YAKLAŞAN ETKİNLİKLER",schnellzugriff:"HIZLI ERİŞİM",
+    zitat_tag:"GÜNÜN SÖZÜ",letzte_geo:"SON AÇILANLAR",
+    produktiv_score:"VERİMLİLİK SKORU",schnell_notiz:"HIZLI NOT",
+  },
+  es:{
+    kalender:"Calendario",schule:"Escuela",baustelle:"Trabajo",einstellungen:"Ajustes",
+    suche:"Buscar",neuerEintrag:"＋ Añadir",heute:"Hoy",monat:"Mes",woche:"Semana",
+    bericht:"📋 Informe",geburtstag:"Cumpleaños",todo:"✅ Tareas",statistik:"📊 Estadísticas",
+    home:"Inicio",finanzen:"Finanzas",gewohnheiten:"Hábitos",tagebuch:"Diario",
+    gesundheit:"Salud",buecher:"Libros",ziele:"Objetivos",rezepte:"Recetas",
+    einkaufsliste:"Lista de compras",flashcards:"Tarjetas",notfall:"Emergencia",
+    passwort:"Contraseñas",speichern:"💾 Guardar",hinzufuegen:"＋ Añadir",
+    loeschen:"Eliminar",abbrechen:"Cancelar",ok:"OK",ja:"Sí",nein:"No",
+    offen:"Abierto",erledigt:"Completado",name:"Nombre",datum:"Fecha",
+    beschreibung:"Descripción",notiz:"Nota",betrag:"Importe",
+    stunden:"Horas",minuten:"Minutos",tag:"Día",uhrzeit:"Hora",
+    guten_morgen:"Buenos días ☀️",guten_tag:"Buenas tardes 👋",guten_abend:"Buenas noches 🌙",
+    willkommen:"Bienvenido de vuelta",anmelden:"Iniciar sesión",registrieren:"Registrarse",
+    email:"Correo",passwort_eingabe:"Contraseña",kein_konto:"¿Sin cuenta? Regístrate",
+    passwort_vergessen:"¿Olvidaste tu contraseña?",abmelden:"🚪 Cerrar sesión",
+    nächste_termine:"PRÓXIMOS EVENTOS",schnellzugriff:"ACCESO RÁPIDO",
+    zitat_tag:"CITA DEL DÍA",letzte_geo:"ÚLTIMOS ABIERTOS",
+    produktiv_score:"PUNTUACIÓN PRODUCTIVIDAD",schnell_notiz:"NOTA RÁPIDA",
+  },
+  fr:{
+    kalender:"Calendrier",schule:"École",baustelle:"Travail",einstellungen:"Paramètres",
+    suche:"Rechercher",neuerEintrag:"＋ Ajouter",heute:"Aujourd'hui",monat:"Mois",woche:"Semaine",
+    bericht:"📋 Rapport",geburtstag:"Anniversaire",todo:"✅ Tâches",statistik:"📊 Statistiques",
+    home:"Accueil",finanzen:"Finances",gewohnheiten:"Habitudes",tagebuch:"Journal",
+    gesundheit:"Santé",buecher:"Livres",ziele:"Objectifs",rezepte:"Recettes",
+    einkaufsliste:"Liste de courses",flashcards:"Fiches",notfall:"Urgence",
+    passwort:"Mots de passe",speichern:"💾 Enregistrer",hinzufuegen:"＋ Ajouter",
+    loeschen:"Supprimer",abbrechen:"Annuler",ok:"OK",ja:"Oui",nein:"Non",
+    offen:"Ouvert",erledigt:"Terminé",name:"Nom",datum:"Date",
+    beschreibung:"Description",notiz:"Note",betrag:"Montant",
+    stunden:"Heures",minuten:"Minutes",tag:"Jour",uhrzeit:"Heure",
+    guten_morgen:"Bonjour ☀️",guten_tag:"Bon après-midi 👋",guten_abend:"Bonsoir 🌙",
+    willkommen:"Bon retour",anmelden:"Se connecter",registrieren:"S'inscrire",
+    email:"E-mail",passwort_eingabe:"Mot de passe",kein_konto:"Pas de compte ? S'inscrire",
+    passwort_vergessen:"Mot de passe oublié ?",abmelden:"🚪 Se déconnecter",
+    nächste_termine:"PROCHAINS ÉVÉNEMENTS",schnellzugriff:"ACCÈS RAPIDE",
+    zitat_tag:"CITATION DU JOUR",letzte_geo:"DERNIERS OUVERTS",
+    produktiv_score:"SCORE PRODUCTIVITÉ",schnell_notiz:"NOTE RAPIDE",
+  },
+  it:{
+    kalender:"Calendario",schule:"Scuola",baustelle:"Lavoro",einstellungen:"Impostazioni",
+    suche:"Cerca",neuerEintrag:"＋ Aggiungi",heute:"Oggi",monat:"Mese",woche:"Settimana",
+    bericht:"📋 Rapporto",geburtstag:"Compleanno",todo:"✅ Attività",statistik:"📊 Statistiche",
+    home:"Home",finanzen:"Finanze",gewohnheiten:"Abitudini",tagebuch:"Diario",
+    gesundheit:"Salute",buecher:"Libri",ziele:"Obiettivi",rezepte:"Ricette",
+    einkaufsliste:"Lista della spesa",flashcards:"Schede",notfall:"Emergenza",
+    passwort:"Password",speichern:"💾 Salva",hinzufuegen:"＋ Aggiungi",
+    loeschen:"Elimina",abbrechen:"Annulla",ok:"OK",ja:"Sì",nein:"No",
+    offen:"Aperto",erledigt:"Completato",name:"Nome",datum:"Data",
+    beschreibung:"Descrizione",notiz:"Nota",betrag:"Importo",
+    stunden:"Ore",minuten:"Minuti",tag:"Giorno",uhrzeit:"Ora",
+    guten_morgen:"Buongiorno ☀️",guten_tag:"Buon pomeriggio 👋",guten_abend:"Buonasera 🌙",
+    willkommen:"Bentornato",anmelden:"Accedi",registrieren:"Registrati",
+    email:"E-mail",passwort_eingabe:"Password",kein_konto:"Nessun account? Registrati",
+    passwort_vergessen:"Password dimenticata?",abmelden:"🚪 Esci",
+    nächste_termine:"PROSSIMI EVENTI",schnellzugriff:"ACCESSO RAPIDO",
+    zitat_tag:"CITAZIONE DEL GIORNO",letzte_geo:"ULTIMI APERTI",
+    produktiv_score:"PUNTEGGIO PRODUTTIVITÀ",schnell_notiz:"NOTA RAPIDA",
+  },
+  nl:{
+    kalender:"Kalender",schule:"School",baustelle:"Werk",einstellungen:"Instellingen",
+    suche:"Zoeken",neuerEintrag:"＋ Toevoegen",heute:"Vandaag",monat:"Maand",woche:"Week",
+    bericht:"📋 Rapport",geburtstag:"Verjaardag",todo:"✅ Taken",statistik:"📊 Statistieken",
+    home:"Home",finanzen:"Financiën",gewohnheiten:"Gewoonten",tagebuch:"Dagboek",
+    gesundheit:"Gezondheid",buecher:"Boeken",ziele:"Doelen",rezepte:"Recepten",
+    einkaufsliste:"Boodschappenlijst",flashcards:"Flitskaarten",notfall:"Noodgeval",
+    passwort:"Wachtwoorden",speichern:"💾 Opslaan",hinzufuegen:"＋ Toevoegen",
+    loeschen:"Verwijderen",abbrechen:"Annuleren",ok:"OK",ja:"Ja",nein:"Nee",
+    offen:"Open",erledigt:"Voltooid",name:"Naam",datum:"Datum",
+    beschreibung:"Beschrijving",notiz:"Notitie",betrag:"Bedrag",
+    stunden:"Uren",minuten:"Minuten",tag:"Dag",uhrzeit:"Tijd",
+    guten_morgen:"Goedemorgen ☀️",guten_tag:"Goedemiddag 👋",guten_abend:"Goedenavond 🌙",
+    willkommen:"Welkom terug",anmelden:"Inloggen",registrieren:"Registreren",
+    email:"E-mail",passwort_eingabe:"Wachtwoord",kein_konto:"Geen account? Registreer",
+    passwort_vergessen:"Wachtwoord vergeten?",abmelden:"🚪 Uitloggen",
+    nächste_termine:"KOMENDE AFSPRAKEN",schnellzugriff:"SNELLE TOEGANG",
+    zitat_tag:"CITAAT VAN DE DAG",letzte_geo:"RECENT GEOPEND",
+    produktiv_score:"PRODUCTIVITEITSSCORE",schnell_notiz:"SNELLE NOTITIE",
   }
 };
 function t(k){ return (T[DB.settings.lang||"de"]||T.de)[k]||k; }
@@ -430,25 +530,32 @@ async function sbSaveData(){
   }catch(e){}
 }
 
+/* ===== OFFLINE ERKENNUNG ===== */
+let _isOnline=navigator.onLine;
+window.addEventListener("online",()=>{_isOnline=true;showBackupToast("✅ Wieder online!");if(_sbUser)sbSaveData();});
+window.addEventListener("offline",()=>{_isOnline=false;showBackupToast("📴 Offline — Daten lokal gespeichert.");});
+function hideSplash(){const s=document.getElementById("splash");if(s){s.style.opacity="0";setTimeout(()=>s.style.display="none",500);}}
+
 function initGate(){
   load(); applyTheme();
   if(DB.settings.fontSize)setFontSize(DB.settings.fontSize);
-  // Check existing Supabase session
-  if(sb){
-    sb.auth.getSession().then(({data:{session}})=>{
-      if(session){_sbUser=session.user;sbLoadData().then(()=>unlock());}
-      else{document.getElementById("splash").style.opacity="0";setTimeout(()=>document.getElementById("splash").style.display="none",500);}
-    }).catch(()=>{
-      document.getElementById("splash").style.opacity="0";
-      setTimeout(()=>document.getElementById("splash").style.display="none",500);
-    });
-  } else {
-    // Supabase nicht verfügbar — Splash ausblenden, Login zeigen
-    document.getElementById("splash").style.opacity="0";
-    setTimeout(()=>document.getElementById("splash").style.display="none",500);
-    document.getElementById("gateErr").style.color="var(--warn)";
-    document.getElementById("gateErr").textContent="⚠️ Cloud nicht erreichbar — du kannst trotzdem lokal arbeiten.";
+  if(!sb||!_isOnline){
+    hideSplash();
+    if(!_isOnline){const e=document.getElementById("gateErr");if(e){e.style.color="var(--warn)";e.textContent="📴 Kein Internet — trotzdem nutzbar!";}}
+    return;
   }
+  // Timeout nach 6 Sekunden
+  const timeout=setTimeout(()=>{hideSplash();},6000);
+  sb.auth.getSession().then(({data:{session}})=>{
+    clearTimeout(timeout);
+    if(session){
+      _sbUser=session.user;
+      unlock(); // Sofort mit lokalen Daten öffnen
+      sbLoadData().then(()=>renderAll()).catch(()=>{}); // Im Hintergrund Supabase nachladen
+    } else {
+      hideSplash();
+    }
+  }).catch(()=>{clearTimeout(timeout);hideSplash();});
 }
 
 function unlock(){
@@ -1077,12 +1184,9 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
       <p class="muted" style="margin-top:8px">${DB.settings.biometricId?"✅ Biometrische Anmeldung ist aktiv.":"❌ Noch nicht aktiviert."}</p>
     </div>
     <div class="card"><h2>🌍 Sprache / Language</h2>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="${(DB.settings.lang||"de")==="de"?"grad":"ghost"}" onclick="setLang('de')">🇩🇪 Deutsch</button>
-        <button class="${DB.settings.lang==="en"?"grad":"ghost"}" onclick="setLang('en')">🇬🇧 English</button>
-        <button class="${DB.settings.lang==="ku"?"grad":"ghost"}" onclick="setLang('ku')">🏳️ Kurdî</button>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">
+        ${Object.entries(LANGS).map(([code,label])=>`<button class="${(DB.settings.lang||"de")===code?"grad":"ghost"}" onclick="setLang('${code}')" style="text-align:left">${label}</button>`).join("")}
       </div>
-      ${DB.settings.lang==="ku"?`<p class="muted" style="margin-top:8px;font-size:12px">🏳️ Zimanê Kurdî (Kurmancî) — زمانی کوردی</p>`:""}
     </div>
     <div class="card"><h2>🔔 Benachrichtigungen</h2>
       <p class="muted" style="margin-bottom:10px">Erhalte Erinnerungen für fällige Hausaufgaben.</p>
@@ -1362,28 +1466,37 @@ function setLang(l){
 function applyLang(){
   const lang=DB.settings.lang||"de";
   // Nav Labels
-  const navMap={home:"home",kalender:"kalender",schule:"schule",baustelle:"baustelle"};
-  Object.entries(navMap).forEach(([key,view])=>{
+  ["home","kalender","schule","baustelle"].forEach(view=>{
     const el=document.getElementById("nav-lbl-"+view);
-    if(el)el.textContent=t(key);
+    if(el)el.textContent=t(view);
   });
+  const mehrLabels={de:"Mehr",en:"More",ku:"Zêdetir",tr:"Daha",es:"Más",fr:"Plus",it:"Altro",nl:"Meer"};
   const mehr=document.getElementById("nav-lbl-mehr");
-  if(mehr)mehr.textContent=lang==="ku"?"Zêdetir":lang==="en"?"More":"Mehr";
+  if(mehr)mehr.textContent=mehrLabels[lang]||"Mehr";
   // Login screen
-  const gateTitle=document.getElementById("gateTitle");
-  if(gateTitle)gateTitle.textContent=t("willkommen");
-  const gateHint=document.getElementById("gateHint");
-  if(gateHint)gateHint.textContent=lang==="ku"?"Têkeve bo domandina xwe":lang==="en"?"Sign in to continue":"Melde dich an um fortzufahren";
-  const emailLbl=document.querySelector("#gate label");
-  // Gate button
-  const gateBtn=document.getElementById("gateBtn");
-  if(gateBtn&&_gateMode==="login")gateBtn.textContent=t("anmelden");
-  const toggleBtn=document.getElementById("gateToggleBtn");
-  if(toggleBtn)toggleBtn.textContent=t("kein_konto");
-  // Document direction for Kurdish (LTR - Kurmanji uses Latin script)
+  const el=(id)=>document.getElementById(id);
+  if(el("gateTitle"))el("gateTitle").textContent=_gateMode==="register"?t("registrieren"):t("willkommen");
+  const hintMap={de:"Melde dich an um fortzufahren",en:"Sign in to continue",ku:"Têkeve bo domandina xwe",tr:"Devam etmek için giriş yap",es:"Inicia sesión para continuar",fr:"Connectez-vous pour continuer",it:"Accedi per continuare",nl:"Log in om door te gaan"};
+  if(el("gateHint"))el("gateHint").textContent=hintMap[lang]||hintMap.de;
+  if(el("gateBtn")&&_gateMode==="login")el("gateBtn").textContent=t("anmelden");
+  if(el("gateToggleBtn"))el("gateToggleBtn").textContent=t("kein_konto");
+  // Highlight active lang in gate
+  Object.keys(LANGS).forEach(code=>{
+    const btn=el("gate_lang_"+code);
+    if(btn)btn.className=code===lang?"grad small":"ghost small";
+    if(btn)btn.style.cssText="font-size:11px;padding:4px 8px";
+  });
   document.documentElement.dir="ltr";
-  // Page title
-  document.title="BABAT RED"+(lang==="ku"?" · Kurdî":lang==="en"?" · English":"");
+  document.title="BABAT RED · "+(LANGS[lang]||"").split(" ").slice(1).join(" ");
+}
+
+function showLangPicker(){
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:360px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="margin:0">🌍 Sprache / Language</h2><button class="icon" onclick="closeModal()">✕</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      ${Object.entries(LANGS).map(([code,label])=>`<button class="${(DB.settings.lang||"de")===code?"grad":"ghost"}" onclick="setLang('${code}');closeModal()" style="text-align:left;padding:12px 14px">${label}</button>`).join("")}
+    </div>
+  </div></div>`;
 }
 function setColor(k,v){ DB.theme[k]=v; applyTheme(); save(); }
 function resetTheme(){ DB.theme=Object.assign(DB.theme,{grad1:"#feda75",grad2:"#d62976",grad3:"#962fbf",grad4:"#4f5bd5",accent:"#d62976",bg:"#fafafa"}); applyTheme(); save(); renderEinstellungen(); }
