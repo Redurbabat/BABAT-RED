@@ -756,7 +756,7 @@ function openMenu(){ const items=[{ico:"📅",t:"Kalender",v:"kalender"},{ico:"�
     <div class="menu-item" style="color:var(--danger)" onclick="lock()"><span class="ico">🔒</span>Sperren</div>
     <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)"></div></div>`; }
 function closeMenu(){ document.getElementById("menuRoot").innerHTML=""; }
-function closeModal(){ document.getElementById("modalRoot").innerHTML=""; }
+function closeModal(){ document.getElementById("modalRoot").innerHTML=""; if(!DB.settings.tourDone&&window._zitatShown){window._zitatShown=false;setTimeout(()=>{if(typeof showOnboardingTour==="function")showOnboardingTour();},400);} }
 
 /* ===================== GLOBALE SUCHE + SUCHVERLAUF ===================== */
 function globalSearch(){ const verlauf=DB.settings.suchverlauf||[];
@@ -1480,7 +1480,7 @@ function exportCSV(){
   dl(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"}),"babat-red-export-"+iso(new Date())+".csv");
   showBackupToast("✅ CSV exportiert!");
 }
-function catName(id){const c=DB.kategorien.find(x=>x.id===id);return c?c.name:"–";}
+/* catName-Duplikat entfernt — Original (mit Feiertag-Behandlung) bleibt erhalten */
 
 /* 6. Kalorien-Tracker (Feature 12) */
 function renderKalorienTracker(){
@@ -1746,13 +1746,7 @@ function errMsg(key){
 
 /* ===== LAZY LOADING — kein Duplikat von showView, bereits oben definiert ===== */
 
-/* ===== AUTOFOCUS IN MODALS ===== */
-const _origCloseModal=closeModal;
-function closeModal(){
-  _origCloseModal();
-  // Tour nach Zitat-Modal
-  if(!DB.settings.tourDone&&window._zitatShown){window._zitatShown=false;setTimeout(showOnboardingTour,400);}
-}
+/* ===== AUTOFOCUS IN MODALS — closeModal-Override entfernt (verursachte Endlosschleife) ===== */
 
 /* ===== SCROLL-INDIKATOR ===== */
 (()=>{
