@@ -239,11 +239,11 @@ main{max-width:680px;margin:0 auto;padding:14px 16px;padding-bottom:calc(var(--n
   <header>
     <span class="brand grad-txt" onclick="easterEggCheck()" style="cursor:pointer" title="BABAT RED">BABAT RED</span>
     <span class="spacer"></span>
-    <button class="icon" title="Suche" onclick="globalSearch()" style="font-size:18px">🔍</button>
-    <button class="icon" onclick="showLangPicker()" style="font-size:18px" title="Sprache">🌍</button>
-    <button class="icon" id="darkBtn" onclick="toggleDark()" style="font-size:18px" title="Dark Mode">🌙</button>
-    <button class="icon" id="timerBtn" onclick="toggleGlobalTimer()" style="font-size:18px;display:none" title="Timer">⏱️</button>
-    <div class="avatar grad" style="color:#fff" id="avatarBtn" onclick="openMenu()">🙂</div>
+    <button class="icon" aria-label="Suche öffnen" title="Suche" onclick="globalSearch()" style="font-size:18px">🔍</button>
+    <button class="icon" aria-label="Sprache wechseln" onclick="showLangPicker()" style="font-size:18px" title="Sprache">🌍</button>
+    <button class="icon" id="darkBtn" aria-label="Dunkelmodus umschalten" onclick="toggleDark()" style="font-size:18px" title="Dark Mode">🌙</button>
+    <button class="icon" id="timerBtn" aria-label="Timer" onclick="toggleGlobalTimer()" style="font-size:18px;display:none" title="Timer">⏱️</button>
+    <div class="avatar grad" role="button" aria-label="Menü öffnen" tabindex="0" style="color:#fff" id="avatarBtn" onclick="openMenu()">🙂</div>
   </header>
   <main>
     <section id="view-home"></section>
@@ -307,7 +307,7 @@ let DB={
   erinnerungen:[], globalTimer:{aktiv:false,sek:0,label:""}
 };
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert("Speicher voll! Tipp: weniger/kleinere PDFs & Fotos.\n"+e.message);} if(_sbUser){clearTimeout(_sbSaveTimer);_sbSaveTimer=setTimeout(sbSaveData,2000);} if(typeof syncAuto==="function")syncAuto(); if(typeof haptic==="function")haptic("light"); }
-function load(){ const r=localStorage.getItem(KEY); if(r){try{DB=deepMerge(DB,JSON.parse(r));}catch(e){}} }
+function load(){ const r=localStorage.getItem(KEY); if(r){try{DB=deepMerge(DB,JSON.parse(r));}catch(e){console.error("Daten beschädigt beim Laden:",e);}} }
 function deepMerge(base,add){ for(const k in add){ if(Array.isArray(add[k])||typeof add[k]!=="object"||add[k]===null) base[k]=add[k]; else base[k]=deepMerge(base[k]||{},add[k]); } return base; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 async function hash(s){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join(""); }
@@ -762,7 +762,7 @@ function closeModal(){ document.getElementById("modalRoot").innerHTML=""; if(!DB
 function globalSearch(){ const verlauf=DB.settings.suchverlauf||[];
   document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">🔍 Suche über alles</h2><button class="icon" onclick="closeModal()">✕</button></div>
-  <div class="field" style="margin-top:12px"><input id="gs_input" placeholder="Termine, Noten, Arbeitstage, Hausaufgaben..." oninput="runGlobalSearch()" autofocus></div>
+  <div class="field" style="margin-top:12px"><input id="gs_input" placeholder="Termine, Noten, Arbeitstage, Hausaufgaben..." oninput="clearTimeout(window._searchT);window._searchT=setTimeout(runGlobalSearch,250)" autofocus></div>
   ${verlauf.length?`<div style="margin-bottom:8px"><div class="muted" style="font-size:11px;margin-bottom:6px;font-weight:700">🕐 Zuletzt gesucht</div>${verlauf.map(q=>`<span class="pill" style="cursor:pointer" onclick="document.getElementById('gs_input').value='${esc(q)}';runGlobalSearch()">${esc(q)}</span>`).join("")}</div>`:""}
   <div id="gs_out"></div></div></div>`; setTimeout(()=>document.getElementById("gs_input").focus(),50); }
 function runGlobalSearch(){ const q=document.getElementById("gs_input").value.toLowerCase().trim(); const out=document.getElementById("gs_out");
@@ -1885,7 +1885,7 @@ function renderPasswort(){ const el=document.getElementById("view-passwort");
 function revealPw(id,pw){ const el=document.getElementById("pwcell_"+id); if(el)el.innerHTML=`<span style="font-family:monospace">${esc(pw)}</span> <button class="ghost small" onclick="renderPasswort()">🙈</button> <button class="ghost small" onclick="navigator.clipboard.writeText('${esc(pw)}').then(()=>alert('✅ Kopiert!'))">📋</button>`; }
 function addPw(){ const s=val("pw_srv"),p=val("pw_pw"); if(!s||!p){alert("Dienst und Passwort ausfüllen.");return;} if(!DB.passwoerter)DB.passwoerter=[]; DB.passwoerter.push({id:uid(),srv:s,usr:val("pw_usr"),pw:p,note:val("pw_note")}); save(); renderPasswort(); }
 function delPw(id){ DB.passwoerter=(DB.passwoerter||[]).filter(x=>x.id!==id); save(); renderPasswort(); }
-function genPw(){ const chars="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*"; let p=""; for(let i=0;i<16;i++)p+=chars[Math.floor(Math.random()*chars.length)]; const el=document.getElementById("pw_pw"); if(el){el.type="text";el.value=p;} }
+function genPw(){ const chars="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*"; let p=""; const arr=new Uint32Array(16); crypto.getRandomValues(arr); arr.forEach(n=>p+=chars[n%chars.length]); const el=document.getElementById("pw_pw"); if(el){el.type="text";el.value=p;} }
 
 /* ===================== 3) TAGEBUCH ===================== */
 function renderTagebuch(){ const el=document.getElementById("view-tagebuch"); const today=iso(new Date()); const existing=(DB.tagebuch||[]).find(e=>e.date===today);
@@ -3521,7 +3521,7 @@ async function joinSharedList(){
 }
 async function syncSharedList(){
   if(!DB.settings.sharedListToken||!sb)return;
-  try{await sb.from("shared_lists").update({items:DB.einkaufsliste,updated_at:new Date().toISOString()}).eq("token",DB.settings.sharedListToken);}catch(e){}
+  try{await sb.from("shared_lists").update({items:DB.einkaufsliste,updated_at:new Date().toISOString()}).eq("token",DB.settings.sharedListToken);}catch(e){console.warn("Geteilte Liste Sync fehlgeschlagen:",e);}
 }
 function copySharedLink(){
   const link=`https://babat-red.vercel.app?list=${DB.settings.sharedListToken}`;
@@ -3554,7 +3554,7 @@ async function checkPendingListToken(){
       showBackupToast("✅ Geteilte Liste \""+data.name+"\" geöffnet!");
       showView("einkaufsliste");
     }
-  }catch(e){}
+  }catch(e){console.warn("Geteilte Liste laden fehlgeschlagen:",e);}
 }
 
 /* ============================================================
