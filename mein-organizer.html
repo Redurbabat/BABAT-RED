@@ -150,6 +150,37 @@ main{max-width:680px;margin:0 auto;padding:14px 16px;padding-bottom:calc(var(--n
 .wev{position:absolute;left:2px;right:2px;border-radius:6px;color:#fff;font-size:10px;padding:2px 4px;overflow:hidden;cursor:pointer;font-weight:600}
 .banner{background:linear-gradient(45deg,var(--grad2),var(--grad4));color:#fff;border-radius:14px;padding:13px 16px;margin-bottom:15px;display:flex;align-items:center;gap:12px;animation:fadeUp .4s both}
 .spgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+/* ===== TEMPUS-STYLE BAUSTELLE ===== */
+.tps-summary{background:linear-gradient(135deg,#5b6ee0,#4f5bd5);color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 4px 20px rgba(79,91,213,.3)}
+.tps-summary .row2{display:flex;flex-wrap:wrap;gap:16px 24px}
+.tps-summary .item{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700}
+.tps-summary .item .ic{font-size:18px;opacity:.9}
+.tps-summary .item .sub{font-size:11px;opacity:.7;font-weight:500;display:block;margin-top:1px}
+.tps-nav{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:8px 10px;margin-bottom:12px}
+.tps-nav button{background:var(--panel2);border:1px solid var(--border);color:var(--txt);min-height:38px;padding:8px 12px;border-radius:10px}
+.tps-day-hdr{background:#bfe3ee;border-radius:14px 14px 0 0;padding:14px;text-align:center}
+[data-mode="dunkel"] .tps-day-hdr{background:#1e3a44}
+.tps-timeline{display:flex;background:var(--panel);border:1px solid var(--border);border-radius:0 0 14px 14px;overflow:hidden}
+.tps-hours{width:56px;flex-shrink:0;border-right:1px solid var(--border)}
+.tps-hour{height:60px;font-size:12px;color:var(--muted);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--border);position:relative}
+.tps-track{flex:1;position:relative}
+.tps-track .hline{position:absolute;left:0;right:0;height:1px;background:var(--border)}
+.tps-ev{position:absolute;left:6px;right:6px;background:#fff;border:1.5px solid var(--accent);border-radius:10px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow:hidden;cursor:pointer;transition:transform .12s}
+[data-mode="dunkel"] .tps-ev{background:var(--panel2)}
+.tps-ev:active{transform:scale(.98)}
+.tps-ev .site{font-weight:700;font-size:13px;margin-bottom:2px}
+.tps-ev .meta{font-size:11px;color:var(--muted)}
+.tps-now{position:absolute;left:0;right:0;height:2px;background:#ef4444;z-index:5}
+.tps-now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ef4444}
+.tps-mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:6px}
+.tps-mgrid .wd{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0}
+.tps-mcell{min-height:62px;border-radius:8px;padding:4px;background:var(--panel2);cursor:pointer;transition:.12s;display:flex;flex-direction:column;gap:2px}
+.tps-mcell:active{transform:scale(.95)}
+.tps-mcell.other{opacity:.35}
+.tps-mcell.today{outline:2px solid var(--accent)}
+.tps-mcell .dn{font-size:12px;font-weight:700}
+.tps-mcell .badge{font-size:9px;background:var(--accent);color:#fff;border-radius:5px;padding:1px 4px;font-weight:700;text-align:center}
+.tps-mcell.weekend{background:var(--bg)}
 .spcell{background:var(--panel2);border-radius:10px;padding:7px;font-size:12px;min-height:54px;cursor:pointer;transition:.12s}.spcell:hover{box-shadow:0 0 0 2px var(--accent) inset}
 #bottomNav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:var(--glass);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-top:1px solid var(--glass-border);display:flex;align-items:center;justify-content:space-around;padding:0 4px env(safe-area-inset-bottom,8px);z-index:40;box-shadow:0 -2px 20px rgba(0,0,0,0.06)}
 #bottomNav button{background:transparent;color:var(--muted);border:none;border-radius:14px;padding:7px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;min-height:52px;transition:color .15s,transform .12s;font-size:11px;font-weight:700;position:relative;overflow:visible}
@@ -1075,17 +1106,86 @@ function renderBaustelleContent(){ const cont=document.getElementById("b_content
   else if(bView==="woche") sollGes=sollWoche;
   else sollGes=days*sollTag;
   const diff=totalH-sollGes; const totalKm=inRange.reduce((s,e)=>s+(parseFloat(e.km)||0),0);
-  let html=wochenAmpel()+`<div class="row" style="margin-bottom:14px"><div class="stat"><div class="big">${totalH.toFixed(1)} h</div><div class="muted">Summe</div></div><div class="stat"><div class="big">${days}</div><div class="muted">Arbeitstage</div></div><div class="stat"><div class="big">${avg.toFixed(1)} h</div><div class="muted">Ø pro Tag</div></div>${lohn>0?`<div class="stat"><div class="big" style="color:var(--accent2)">${(totalH*lohn).toFixed(2)} €</div><div class="muted">Verdienst</div></div>`:""}${sollGes>0?`<div class="stat"><div class="big" style="color:${diff>=0?'var(--accent2)':'var(--danger)'}">${diff>=0?"+":""}${diff.toFixed(1)} h</div><div class="muted">${diff>=0?"Überstunden":"Minusstunden"}</div></div>`:""}${totalKm>0?`<div class="stat"><div class="big">${totalKm.toFixed(0)} km</div><div class="muted">Fahrt</div></div>`:""}</div>`;
-  if(bView==="jahr"){ const mon=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"]; html+=`<div class="card"><h2>12 Monate</h2><table><thead><tr><th>Monat</th><th>Std.</th><th>Tage</th><th>Ø/Tag</th>${lohn>0?"<th>Verdienst</th>":""}</tr></thead><tbody>`;
-    for(let m=0;m<12;m++){ const me=inRange.filter(e=>new Date(e.date).getMonth()===m); const mh=me.reduce((s,e)=>s+entryHours(e),0); const md=new Set(me.map(e=>e.date)).size; html+=`<tr><td><strong>${mon[m]}</strong></td><td>${mh.toFixed(1)}</td><td>${md}</td><td>${md?(mh/md).toFixed(1):"–"}</td>${lohn>0?`<td>${(mh*lohn).toFixed(2)} €</td>`:""}</tr>`; } html+=`</tbody></table></div>`;
-  } else { const byDay={}; inRange.forEach(e=>{(byDay[e.date]=byDay[e.date]||[]).push(e);}); const keys=Object.keys(byDay).sort((a,b)=>b.localeCompare(a));
-    if(!keys.length)html+='<div class="empty">Keine Einträge.</div>';
+  // ===== TEMPUS SUMMARY BAR =====
+  let html=`<div class="tps-summary"><div class="row2">
+    <div class="item"><span class="ic">🕐</span><span>${totalH.toFixed(2)} h<span class="sub">Geleistet</span></span></div>
+    ${sollGes>0?`<div class="item"><span class="ic">🚩</span><span>${sollGes.toFixed(2)} h<span class="sub">Soll</span></span></div>`:""}
+    ${lohn>0?`<div class="item"><span class="ic">💰</span><span>${(totalH*lohn).toFixed(2)}<span class="sub">Verdienst €</span></span></div>`:""}
+    <div class="item"><span class="ic">🚗</span><span>${totalKm.toFixed(0)} km<span class="sub">Fahrt</span></span></div>
+    ${sollGes>0?`<div class="item"><span class="ic">${diff>=0?"📈":"📉"}</span><span style="color:${diff>=0?"#bbf7d0":"#fecaca"}">${diff>=0?"+":""}${diff.toFixed(2)} h<span class="sub">${diff>=0?"Überstunden":"Minus"}</span></span></div>`:""}
+  </div></div>`;
+
+  if(bView==="tag"){
+    // ===== TIMELINE TAGESANSICHT =====
+    const de=inRange.slice().sort((a,b)=>(a.start||"").localeCompare(b.start||""));
+    const startH=6,endH=20,pxH=60;
+    let times=de.flatMap(e=>[e.start,e.end]).filter(Boolean);
+    let minH=startH,maxH=endH;
+    times.forEach(t=>{const h=parseInt(t.split(":")[0]);if(h<minH)minH=h;if(h+1>maxH)maxH=h+1;});
+    minH=Math.min(minH,startH);maxH=Math.max(maxH,endH);
+    const hours=[];for(let h=minH;h<=maxH;h++)hours.push(h);
+    const toY=(t)=>{const[h,m]=t.split(":").map(Number);return((h-minH)*60+m)*(pxH/60);};
+    html+=`<div class="tps-day-hdr"><div style="font-weight:800;font-size:16px">${weekday(bRefDate)}</div><div style="font-size:13px;color:var(--muted)">${fmtDate(bRefDate)}</div><div style="margin-top:6px;font-weight:700">🕐 ${totalH.toFixed(2)} h${sollGes>0?` · 🚩 ${sollGes.toFixed(2)} h`:""}</div></div>`;
+    html+=`<div class="tps-timeline"><div class="tps-hours">${hours.map(h=>`<div class="tps-hour">${String(h).padStart(2,"0")}:00</div>`).join("")}</div><div class="tps-track" style="height:${hours.length*pxH}px">`;
+    hours.forEach((h,i)=>{html+=`<div class="hline" style="top:${i*pxH}px"></div>`;});
+    // Jetzt-Linie
+    const now=new Date();if(bRefDate===iso(now)){const ny=((now.getHours()-minH)*60+now.getMinutes())*(pxH/60);if(ny>=0&&ny<=hours.length*pxH)html+=`<div class="tps-now" style="top:${ny}px"></div>`;}
+    de.forEach(e=>{
+      if(!e.start||!e.end){return;}
+      const y=toY(e.start);const h2=Math.max(36,(entryHours(e)+(e.pause||0)/60)*pxH);
+      html+=`<div class="tps-ev" style="top:${y}px;height:${h2}px" onclick="editArbeit('${e.id}')">
+        <div class="site">${esc(siteName(e.siteId))}</div>
+        <div class="meta">${e.start}–${e.end} · ${entryHours(e).toFixed(2)} h${e.pause?` (${e.pause}′ Pause)`:""}</div>
+        ${e.desc?`<div class="meta" style="margin-top:2px">${esc(e.desc.slice(0,40))}</div>`:""}
+      </div>`;
+    });
+    html+=`</div></div>`;
+    // Einträge ohne Zeit
+    const noTime=de.filter(e=>!e.start||!e.end);
+    if(noTime.length)html+=`<div class="card" style="margin-top:12px"><div class="muted" style="font-size:12px;margin-bottom:8px">Ohne Uhrzeit</div>${noTime.map(e=>`<div style="display:flex;justify-content:space-between;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><span>${esc(siteName(e.siteId))}</span><button class="danger small" onclick="delArbeit('${e.id}')">✕</button></div>`).join("")}</div>`;
+    if(!de.length)html+=`<div class="empty">Keine Einträge an diesem Tag.<br><button class="grad" style="margin-top:12px" onclick="document.getElementById('b_date').value='${bRefDate}';document.getElementById('b_start').focus();window.scrollTo({top:0,behavior:'smooth'})">＋ Arbeitstag erfassen</button></div>`;
+  }
+  else if(bView==="monat"){
+    // ===== MONATSKALENDER MIT EINTRÄGEN =====
+    const d=new Date(bRefDate);const y=d.getFullYear(),m=d.getMonth();
+    const first=new Date(y,m,1);const firstDow=(first.getDay()+6)%7;
+    const daysInM=new Date(y,m+1,0).getDate();
+    const byDay={};inRange.forEach(e=>{(byDay[e.date]=byDay[e.date]||[]).push(e);});
+    html+=`<div class="tps-mgrid">${["Mo","Di","Mi","Do","Fr","Sa","So"].map(w=>`<div class="wd">${w}</div>`).join("")}`;
+    for(let i=0;i<firstDow;i++)html+=`<div class="tps-mcell other"></div>`;
+    for(let day=1;day<=daysInM;day++){
+      const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+      const dow=(new Date(ds).getDay()+6)%7;const isWe=dow>=5;
+      const evs=byDay[ds]||[];const dh=evs.reduce((s,e)=>s+entryHours(e),0);
+      html+=`<div class="tps-mcell${isWe?" weekend":""}${ds===iso(new Date())?" today":""}" onclick="bRefDate='${ds}';bView='tag';renderBaustelle()">
+        <div class="dn">${day}</div>
+        ${dh>0?`<div class="badge">${dh.toFixed(1)}h</div>`:""}
+        ${evs.length>1?`<div style="font-size:9px;color:var(--muted);text-align:center">${evs.length}×</div>`:""}
+      </div>`;
+    }
+    html+=`</div><div class="card" style="margin-top:12px;display:flex;justify-content:space-between"><span class="muted">Monat gesamt</span><strong>${totalH.toFixed(1)} h · ${days} Tage</strong></div>`;
+  }
+  else if(bView==="jahr"){
+    const mon=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"]; html+=`<div class="card"><h2>12 Monate</h2><table><thead><tr><th>Monat</th><th>Std.</th><th>Tage</th><th>Ø/Tag</th>${lohn>0?"<th>€</th>":""}</tr></thead><tbody>`;
+    for(let mm=0;mm<12;mm++){ const me=inRange.filter(e=>new Date(e.date).getMonth()===mm); const mh=me.reduce((s,e)=>s+entryHours(e),0); const md=new Set(me.map(e=>e.date)).size; html+=`<tr onclick="bRefDate='${new Date().getFullYear()}-${String(mm+1).padStart(2,'0')}-01';bView='monat';renderBaustelle()" style="cursor:pointer"><td><strong>${mon[mm]}</strong></td><td>${mh.toFixed(1)}</td><td>${md}</td><td>${md?(mh/md).toFixed(1):"–"}</td>${lohn>0?`<td>${(mh*lohn).toFixed(0)}</td>`:""}</tr>`; } html+=`</tbody></table></div>`;
+  }
+  else { // woche — Liste
+    const byDay={}; inRange.forEach(e=>{(byDay[e.date]=byDay[e.date]||[]).push(e);}); const keys=Object.keys(byDay).sort((a,b)=>b.localeCompare(a));
+    if(!keys.length)html+='<div class="empty">Keine Einträge in dieser Woche.</div>';
     else keys.forEach(dk=>{ const de=byDay[dk]; const dh=de.reduce((s,e)=>s+entryHours(e),0);
-      html+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>📄 ${fmtDate(dk)} <span class="muted">(${weekday(dk)})</span></h3><div style="display:flex;gap:6px;align-items:center"><button class="ghost small" onclick="tagesBerichtPDF('${dk}')">📄</button><span class="pill grad" style="color:#fff">${dh.toFixed(1)} h${lohn>0?` · ${(dh*lohn).toFixed(2)} €`:""}</span></div></div>`;
-      de.forEach(e=>{ html+=`<div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px"><div class="row"><div><span class="muted">Zeit</span><br>${e.start||"–"} – ${e.end||"–"} <span class="pill">${entryHours(e).toFixed(1)} h</span> ${e.pause?`<span class="muted">(${e.pause} Min Pause)</span>`:""}</div><div style="flex:0"><button class="danger small" onclick="delArbeit('${e.id}')">✕</button></div></div>
-        <div class="muted" style="margin-top:4px">${siteName(e.siteId)}${e.km?` · ${e.km} km`:""}${e.wetter?` · ${esc(e.wetter)}`:""}</div>${e.desc?`<p style="margin-top:6px">${esc(e.desc)}</p>`:""}${e.fotos&&e.fotos.length?`<div class="photos">${e.fotos.map((f,fi)=>`<div style="position:relative;display:inline-block"><img src="${f}" onclick="lightbox('${f}')"><button onclick="delFoto('${e.id}',${fi})" title="Foto löschen" style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;padding:0;line-height:20px;text-align:center">✕</button></div>`).join("")}</div>`:""}</div>`; });
+      html+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0" onclick="bRefDate='${dk}';bView='tag';renderBaustelle()" style="cursor:pointer">📄 ${fmtDate(dk)} <span class="muted">(${weekday(dk)})</span></h3><div style="display:flex;gap:6px;align-items:center"><button class="ghost small" onclick="tagesBerichtPDF('${dk}')">📄</button><span class="pill grad" style="color:#fff">${dh.toFixed(1)} h</span></div></div>`;
+      de.forEach(e=>{ html+=`<div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px"><div class="row"><div><span class="muted">Zeit</span><br>${e.start||"–"} – ${e.end||"–"} <span class="pill">${entryHours(e).toFixed(1)} h</span> ${e.pause?`<span class="muted">(${e.pause} Min Pause)</span>`:""}</div><div style="flex:0;display:flex;gap:6px"><button class="ghost small" onclick="editArbeit('${e.id}')">✏️</button><button class="danger small" onclick="delArbeit('${e.id}')">✕</button></div></div>
+        <div class="muted" style="margin-top:4px">${esc(siteName(e.siteId))}${e.km?` · ${e.km} km`:""}${e.wetter?` · ${esc(e.wetter)}`:""}</div>${e.desc?`<p style="margin-top:6px">${esc(e.desc)}</p>`:""}${e.fotos&&e.fotos.length?`<div class="photos">${e.fotos.map((f,fi)=>`<div style="position:relative;display:inline-block"><img src="${f}" onclick="lightbox('${f}')"><button onclick="delFoto('${e.id}',${fi})" style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;padding:0;line-height:20px;text-align:center">✕</button></div>`).join("")}</div>`:""}</div>`; });
       html+=`</div>`; }); }
   cont.innerHTML=html; }
+function editArbeit(id){ const e=DB.baustelle.find(x=>x.id===id); if(!e)return;
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">✏️ Eintrag bearbeiten</h2><button class="icon" onclick="closeModal()">✕</button></div>
+    <div class="row" style="margin-top:12px"><div class="field"><label>Datum</label><input type="date" id="eb_date" value="${e.date}"></div><div class="field" style="max-width:110px"><label>Beginn</label><input type="time" id="eb_start" value="${e.start||""}"></div><div class="field" style="max-width:110px"><label>Ende</label><input type="time" id="eb_end" value="${e.end||""}"></div></div>
+    <div class="row"><div class="field" style="max-width:110px"><label>Pause (Min)</label><input type="number" id="eb_pause" value="${e.pause||0}"></div><div class="field"><label>Baustelle</label><select id="eb_site">${DB.baustellen.map(s=>`<option value="${s.id}" ${s.id===e.siteId?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div><div class="field" style="max-width:110px"><label>Km</label><input type="number" id="eb_km" value="${e.km||0}"></div></div>
+    <div class="field"><label>Tätigkeit</label><textarea id="eb_desc">${esc(e.desc||"")}</textarea></div>
+    <button class="ok" style="width:100%" onclick="saveEditArbeit('${id}')">💾 Speichern</button>
+  </div></div>`; }
+function saveEditArbeit(id){ const e=DB.baustelle.find(x=>x.id===id); if(!e)return; e.date=val("eb_date");e.start=val("eb_start");e.end=val("eb_end");e.pause=parseInt(val("eb_pause"))||0;e.siteId=val("eb_site");e.km=parseFloat(val("eb_km"))||0;e.desc=val("eb_desc"); save(); closeModal(); renderBaustelle(); }
 function entryHours(e){ if(!e.start||!e.end)return 0; const[sh,sm]=e.start.split(":").map(Number),[eh,em]=e.end.split(":").map(Number); let m=(eh*60+em)-(sh*60+sm); if(m<0)m+=1440; m-=(e.pause||0); return Math.max(0,m/60); }
 async function addArbeit(){ const date=val("b_date"); if(!date){alert("Bitte Datum wählen.");return;} const files=document.getElementById("b_fotos").files; const fotos=[]; for(const f of files){try{fotos.push(await resizeImage(f));}catch(e){}}
   DB.baustelle.push({id:uid(),date,start:val("b_start"),end:val("b_end"),pause:parseInt(val("b_pause"))||0,siteId:val("b_site"),km:parseFloat(val("b_km"))||0,wetter:val("b_wetter"),desc:val("b_desc"),fotos}); save(); bRefDate=date; renderBaustelle(); }
