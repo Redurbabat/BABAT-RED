@@ -96,7 +96,10 @@ function notenChart(f){ const ns=f.noten; const w=Math.max(260,ns.length*44),h=1
     ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${gradeColorHex(ns[i].wert)}"/>`).join("")}</svg>`; }
 function gradeColorHex(g){ if(g<2)return"#ef4444";if(g<3)return"#be185d";if(g<4)return"#7c3aed";if(g<5)return"#3730a3";if(g<6)return"#1e3a8a";return"#1d4ed8"; }
 function notenTable(noten,withDel){ if(!noten.length)return '<div class="empty">Noch keine Noten.</div>';
-  return `<table><thead><tr><th>Note</th><th>Gew.</th><th>Bezeichnung</th><th>PDF</th>${withDel?"<th></th>":""}</tr></thead><tbody>`+noten.map(n=>`<tr><td><strong style="color:${gradeColor(n.wert)}">${n.wert}</strong></td><td>${n.gewichtung||1}×</td><td>${esc(n.titel||"")}</td><td>${n.pdf?`<button class="ghost small" onclick="openPdf('${n.id}')">📄</button>`:'<span class="muted">–</span>'}</td>${withDel?`<td><button class="danger small" onclick="delNote('${n.id}')">✕</button></td>`:""}</tr>`).join("")+`</tbody></table>`; }
+  return `<table><thead><tr><th>Note</th><th>Gew.</th><th>Datum</th><th>Bezeichnung</th><th>PDF</th>${withDel?"<th></th>":""}</tr></thead><tbody>`+noten.map(n=>{
+    if(n.dispensiert)return`<tr style="opacity:.5"><td><span class="pill" style="font-size:11px">disp</span></td><td>–</td><td>${n.datum?fmtDate(n.datum):"–"}</td><td>${esc((n.titel||"").replace("[disp] ",""))}</td><td>–</td>${withDel?`<td><button class="danger small" onclick="delNote('${n.id}')">✕</button></td>`:""}</tr>`;
+    return`<tr><td><strong style="color:${gradeColor(n.wert)}">${n.wert}</strong></td><td>${n.gewichtung||1}×</td><td style="color:var(--muted);font-size:12px">${n.datum?fmtDate(n.datum):"–"}</td><td>${esc(n.titel||"")}</td><td>${n.pdf?`<button class="ghost small" onclick="openPdf('${n.id}')">📄</button>`:'<span class="muted">–</span>'}</td>${withDel?`<td><button class="danger small" onclick="delNote('${n.id}')">✕</button></td>`:""}</tr>`;
+  }).join("")+`</tbody></table>`; }
 function renderNotenBericht(){ const b=document.getElementById("schule_body"); const all=[]; DB.faecher.forEach(f=>f.noten.forEach(n=>all.push({...n,fach:f.name,fachId:f.id})));
   b.innerHTML=`<div class="card"><div class="field"><input id="nb_search" placeholder="🔍 Suchen (Fach, Test, Note...)" oninput="renderNotenBericht()" value="${esc(_nbSearch)}"></div><h2>Alle Tests & Noten (${all.length})</h2>${notenBerichtTable(all)}</div>`;
   const s=document.getElementById("nb_search"); if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);} }
@@ -119,8 +122,8 @@ function zeugnisText(f){ const ziel=parseFloat(f.zeugnisziel); const anz=parseIn
   if(need<1)return `🎉 Ziel <strong>${ziel}</strong> bereits sicher — selbst mit ${anz} Einsen erreichst du es locker.`;
   if(need>6)return `⚠️ Ziel <strong>${ziel}</strong> mit nur ${anz} weiteren Noten nicht mehr erreichbar (bräuchtest Ø ${need.toFixed(2)}).`;
   return `Du brauchst in den nächsten <strong>${anz}</strong> Arbeiten im Schnitt eine <strong style="color:${gradeColor(need)};font-size:18px">${need.toFixed(2)}</strong>, um dein Zeugnisziel <strong>${ziel}</strong> zu erreichen.`; }
-function fachSchnitt(f){ if(!f.noten.length)return 0; let sw=0,w=0; f.noten.forEach(n=>{const g=n.gewichtung||1;sw+=n.wert*g;w+=g;}); return w?sw/w:0; }
-function neededGrade(f,wunsch,nextW){ let sw=0,w=0; f.noten.forEach(n=>{const g=n.gewichtung||1;sw+=n.wert*g;w+=g;}); nextW=nextW||1; return {req:(wunsch*(w+nextW)-sw)/nextW,wunsch,nextW}; }
+function fachSchnitt(f){ if(!f.noten.length)return 0; let sw=0,w=0; f.noten.forEach(n=>{if(n.dispensiert||n.wert==null)return;const g=n.gewichtung||1;sw+=n.wert*g;w+=g;}); return w?sw/w:0; }
+function neededGrade(f,wunsch,nextW){ let sw=0,w=0; f.noten.forEach(n=>{if(n.dispensiert||n.wert==null)return;const g=n.gewichtung||1;sw+=n.wert*g;w+=g;}); nextW=nextW||1; return {req:(wunsch*(w+nextW)-sw)/nextW,wunsch,nextW}; }
 function wunschText(n){ if(!n||isNaN(n.req))return '<span class="muted">Gib einen Wunsch-Durchschnitt ein.</span>'; const r=n.req;
   if(r<1)return `🎉 Wunsch <strong>${n.wunsch}</strong> schon erreicht!`;
   if(r>6)return `⚠️ Mit Gewichtung ${n.nextW}× allein nicht mehr erreichbar (bräuchtest ${r.toFixed(2)}).`;

@@ -1815,40 +1815,62 @@ function checkVersionAndBackup(){
 function seedInitialData(){
   if(!DB.semester)DB.semester=[];
   const SEM_ID="sem_j1s2";
-  if(DB.semester.find(s=>s.id===SEM_ID))return;
-  DB.semester.push({id:SEM_ID,name:"Jahr 1 – Semester 2",klasse:"MONE 2B"});
-  const makeFach=(id,name,color,noten)=>({id,name,color,noten:noten.map(n=>({id:uid(),...n})),summary:"",wunschnote:"",nextWeight:1,lernSek:0,zeugnisziel:"",zeugnisAnzahl:3,semesterId:SEM_ID});
-  const n1x=(wert,titel)=>({wert,gewichtung:1,titel});
+  if(!DB.semester.find(s=>s.id===SEM_ID)){
+    DB.semester.push({id:SEM_ID,name:"Jahr 1 – Semester 2",klasse:"MONE 2B"});
+  }
+  const nd=(wert,titel,datum)=>({id:uid(),wert,gewichtung:1,titel,datum});
+  const disp=(titel,datum)=>({id:uid(),wert:null,gewichtung:0,titel:"[disp] "+titel,datum,dispensiert:true});
+  const makeFach=(id,name,color,noten)=>({id,name,color,noten,summary:"",wunschnote:"",nextWeight:1,lernSek:0,zeugnisziel:"",zeugnisAnzahl:3,semesterId:SEM_ID});
   const newFaecher=[
     makeFach("fach_td","Technische Dokumentation","#4f5bd5",[
-      n1x(3.80,"TD-AD: Elektromagnetisch betriebene Schalter + Zeitrelais"),
-      n1x(5.70,"TD-RT: Allgemeines + Gefahren der Elektrizität"),
-      n1x(5.30,"TD-RT: Arbeiten an Elektroinstallationen")
+      nd(3.80,"TD-AD: Elektromagnetisch betriebene Schalter + Zeitrelais","2026-04-22"),
+      nd(5.70,"TD-RT: Allgemeines + Gefahren der Elektrizität","2026-05-13"),
+      nd(5.30,"TD-RT: Arbeiten an Elektroinstallationen","2026-06-03")
     ]),
     makeFach("fach_tg","Technologische Grundlagen","#962fbf",[
-      n1x(4.90,"TG-ET: Spannung, Strom und Widerstand"),
-      n1x(5.00,"TG-MT: Algebra 1"),
-      n1x(4.80,"TG-ET: Schaltungsarten, einfache Messung 1"),
-      n1x(4.70,"TG-ET: Schaltungsarten, einfache Messung 2")
+      nd(4.90,"TG-ET: Spannung, Strom und Widerstand","2026-01-28"),
+      nd(5.00,"TG-MT: Algebra 1","2026-02-04"),
+      nd(4.80,"TG-ET: Schaltungsarten, einfache Messung 1","2026-04-22"),
+      disp("TG-EFT: Bewegungslehre","2026-05-20"),
+      nd(4.70,"TG-ET: Schaltungsarten, einfache Messung 2","2026-06-10")
     ]),
     makeFach("fach_ges","Gesellschaft","#22c55e",[
-      n1x(5.10,"Gesundheit"),
-      n1x(4.60,"Versicherungen"),
-      n1x(4.90,"Parteien, Verbände, Staatsformen, Föderalismus")
+      nd(5.10,"Gesundheit","2026-02-11"),
+      nd(4.60,"Versicherungen","2026-05-27"),
+      nd(4.90,"Parteien, Verbände, Staatsformen, Föderalismus","2026-06-03")
     ]),
     makeFach("fach_sk","Sprache / Kommunikation","#f59e0b",[
-      n1x(5.60,"Präsentation Gesundheit"),
-      n1x(4.30,"Zusammenfassung, Satztypen, Satzzeichen, direkte und indirekte Rede"),
-      n1x(5.20,"Abgabe: Interview, Video, Auswertung (Präsentation 17.6.2026)")
+      nd(5.60,"Präsentation Gesundheit","2026-02-11"),
+      nd(4.30,"Zusammenfassung, Satztypen, Satzzeichen, direkte und indirekte Rede","2026-06-10"),
+      nd(5.20,"Abgabe: Interview, Video, Auswertung (Präsentation 17.6.2026)","2026-06-17")
     ]),
     makeFach("fach_spk","Sportliches Können","#ef4444",[
-      n1x(6.00,"Sportliches Können (Beobachtung)")
+      nd(6.00,"Sportliches Können (Beobachtung)","2025-11-06"),
+      disp("Leistungstest","2025-11-06")
     ]),
     makeFach("fach_ssz","Selbst- und Sozialkompetenz","#d62976",[
-      n1x(6.00,"Selbst- und Sozialkompetenz")
+      nd(6.00,"Selbst- und Sozialkompetenz","2026-06-17")
     ])
   ];
-  newFaecher.forEach(f=>{if(!DB.faecher.find(x=>x.id===f.id))DB.faecher.push(f);});
+  // Entweder neu anlegen oder existierende Noten mit Datum aktualisieren
+  newFaecher.forEach(f=>{
+    const existing=DB.faecher.find(x=>x.id===f.id);
+    if(!existing){
+      DB.faecher.push(f);
+    } else {
+      // Datum und dispensiert-Einträge zu bestehenden Noten hinzufügen
+      f.noten.forEach(nn=>{
+        const match=existing.noten.find(en=>en.titel===nn.titel||(nn.titel&&en.titel&&en.titel.replace("[disp] ","")===nn.titel.replace("[disp] ","")));
+        if(match){
+          if(nn.datum&&!match.datum)match.datum=nn.datum;
+          if(nn.dispensiert)match.dispensiert=true;
+        } else {
+          existing.noten.push(nn);
+        }
+      });
+      existing.semesterId=SEM_ID;
+    }
+  });
   save();
 }
 
