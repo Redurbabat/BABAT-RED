@@ -532,7 +532,10 @@ const THEMES={
   natur:{grad1:"#86efac",grad2:"#22c55e",grad3:"#16a34a",grad4:"#15803d",accent:"#16a34a",bg:"#f0fdf4"},
   sonnenuntergang:{grad1:"#fde68a",grad2:"#fb923c",grad3:"#ef4444",grad4:"#dc2626",accent:"#fb923c",bg:"#fff7ed"},
   lila:{grad1:"#e879f9",grad2:"#a855f7",grad3:"#7c3aed",grad4:"#6d28d9",accent:"#a855f7",bg:"#faf5ff"},
-  schwarz:{grad1:"#6b7280",grad2:"#374151",grad3:"#1f2937",grad4:"#111827",accent:"#6b7280",bg:"#f9fafb"}
+  schwarz:{grad1:"#6b7280",grad2:"#374151",grad3:"#1f2937",grad4:"#111827",accent:"#6b7280",bg:"#f9fafb"},
+  nacht:{grad1:"#60a5fa",grad2:"#3b82f6",grad3:"#2563eb",grad4:"#1e40af",accent:"#3b82f6",bg:"#eff6ff"},
+  herbst:{grad1:"#fcd34d",grad2:"#f97316",grad3:"#ef4444",grad4:"#b45309",accent:"#f97316",bg:"#fff7ed"},
+  wald:{grad1:"#4ade80",grad2:"#22c55e",grad3:"#166534",grad4:"#064e3b",accent:"#16a34a",bg:"#f0fdf4"}
 };
 function applyPresetTheme(name){ const t=THEMES[name]; if(!t)return; Object.assign(DB.theme,t); applyTheme(); save(); renderEinstellungen(); }
 
@@ -1175,11 +1178,11 @@ function nutzungsStatsWidget(){
 /* ===== PRÜFUNGS-COUNTDOWN (Feature 8) ===== */
 function pruefungsCountdownWidget(){
   const heute=iso(new Date());
-  const naechste=(DB.pruefungen||[]).filter(p=>p.datum>=heute).sort((a,b)=>a.datum.localeCompare(b.datum)).slice(0,3);
+  const naechste=(DB.pruefungen||[]).filter(p=>(p.date||p.datum)>=heute).sort((a,b)=>(a.date||a.datum).localeCompare(b.date||b.datum)).slice(0,3);
   if(!naechste.length)return"";
   return`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)">
   <div style="font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:700;letter-spacing:.06em">📝 NÄCHSTE PRÜFUNGEN</div>
-  ${naechste.map(p=>{const d=Math.round((new Date(p.datum)-new Date(heute))/86400000);const col=d<=3?"var(--danger)":d<=7?"var(--warn)":"var(--accent2)";return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><div style="width:42px;height:42px;border-radius:10px;background:${col};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0">${d===0?"Heute":d+"d"}</div><div style="flex:1"><div style="font-weight:700;font-size:14px">${esc(p.fach||p.titel||"Prüfung")}</div><div class="muted" style="font-size:12px">${fmtDate(p.datum)}${p.thema?` · ${esc(p.thema)}`:""}</div></div></div>`;}).join("")}
+  ${naechste.map(p=>{const dat=p.date||p.datum;const d=Math.round((new Date(dat)-new Date(heute))/86400000);const col=d<=3?"var(--danger)":d<=7?"var(--warn)":"var(--accent2)";return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><div style="width:42px;height:42px;border-radius:10px;background:${col};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0">${d===0?"Heute":d+"d"}</div><div style="flex:1"><div style="font-weight:700;font-size:14px">${esc(fachName(p.fachId)||p.fach||"Prüfung")}</div><div class="muted" style="font-size:12px">${fmtDate(dat)}${p.titel?` · ${esc(p.titel)}`:""}</div></div><button class="ghost small" onclick="pruefungZuKalender('${p.id}')">📅</button></div>`;}).join("")}
   </div>`;
 }
 
@@ -2694,4 +2697,71 @@ window.runGlobalSearch=function(){
   }
   _origRunGlobalSearch.apply(this,arguments);
 };
+
+/* ===== VERBESSERUNGEN V3 ===== */
+
+/* Prüfungen automatisch im Kalender anzeigen */
+(()=>{
+  const _origEventsOnDay=eventsOnDay;
+  window.eventsOnDay=function(ds){
+    const evs=_origEventsOnDay(ds);
+    (DB.pruefungen||[]).filter(p=>(p.date||p.datum)===ds).forEach(p=>{
+      const title=`📝 ${fachName(p.fachId)||"Prüfung"}${p.titel?" – "+p.titel:""}`;
+      if(!evs.find(e=>e.title===title&&e.date===ds))
+        evs.push({id:"_pr_"+p.id,title,date:ds,catId:"k3",_pruefung:true,time:p.time||""});
+    });
+    return evs;
+  };
+})();
+
+/* Kontakte: Geburtstage Countdown */
+(()=>{
+  const _origRenderKontakte=renderKontakte;
+  window.renderKontakte=function(){
+    _origRenderKontakte();
+    const el=document.getElementById("view-kontakte");
+    if(!el)return;
+    const today=new Date();today.setHours(0,0,0,0);
+    const upcoming=(DB.kontakte||[])
+      .filter(k=>k.geb)
+      .map(k=>{
+        const g=new Date(k.geb);
+        const next=new Date(today.getFullYear(),g.getMonth(),g.getDate());
+        if(next<today)next.setFullYear(today.getFullYear()+1);
+        return{...k,days:Math.round((next-today)/86400000)};
+      })
+      .filter(k=>k.days<=30)
+      .sort((a,b)=>a.days-b.days);
+    if(!upcoming.length)return;
+    const widget=document.createElement("div");
+    widget.innerHTML=`<div class="card" style="border-left:4px solid #f97316;margin-bottom:16px;padding:14px 16px">
+      <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:10px">🎂 BALD GEBURTSTAG</div>
+      ${upcoming.map(k=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${k.ico||"👤"}</div>
+        <div style="flex:1"><div style="font-weight:700;font-size:13px">${esc(k.name)}</div><div style="font-size:11px;color:var(--muted)">${fmtDate(k.geb)}</div></div>
+        <div style="font-size:13px;font-weight:800;color:${k.days===0?"#ef4444":k.days<=7?"#f97316":"#f59e0b"}">${k.days===0?"🎉 Heute!":"in "+k.days+" T."}</div>
+      </div>`).join("")}
+    </div>`;
+    const h1=el.querySelector("h1");
+    if(h1)h1.after(widget.firstChild);
+  };
+})();
+
+/* Auto-Backup Erinnerung täglich */
+(()=>{
+  function checkAutoBackup(){
+    const lastDate=DB.settings.lastBackupReminder;
+    const today=iso(new Date());
+    if(lastDate===today)return;
+    DB.settings.lastBackupReminder=today;save();
+    setTimeout(()=>{
+      showBackupToast("💾 Tipp: Exportiere deine Daten täglich als Backup! (Einstellungen → Daten sichern)");
+    },8000);
+  }
+  checkAutoBackup();
+  // auch täglich um Mitternacht
+  const now=new Date();
+  const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  setTimeout(()=>{checkAutoBackup();setInterval(checkAutoBackup,86400000);},midnight-now);
+})();
 

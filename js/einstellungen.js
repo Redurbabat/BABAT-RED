@@ -104,7 +104,7 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
     <div class="card"><h2>🎨 Farben & Themes</h2>
       <p class="muted" style="margin-bottom:10px">Vorgefertigte Themes — ein Klick genügt:</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-        ${Object.entries({standard:"🌸 Standard",ozean:"🌊 Ozean",natur:"🌿 Natur",sonnenuntergang:"🌅 Sonnenuntergang",lila:"💜 Lila",schwarz:"🖤 Schwarz"}).map(([k,lbl])=>`<button class="ghost small" onclick="applyPresetTheme('${k}')" style="border:2px solid ${(THEMES[k]||{}).accent||'#888'}">${lbl}</button>`).join("")}
+        ${Object.entries({standard:"🌸 Standard",ozean:"🌊 Ozean",natur:"🌿 Natur",sonnenuntergang:"🌅 Sonnenuntergang",lila:"💜 Lila",schwarz:"🖤 Schwarz",nacht:"🌙 Nacht",herbst:"🍂 Herbst",wald:"🌲 Wald"}).map(([k,lbl])=>`<button class="ghost small" onclick="applyPresetTheme('${k}')" style="border:2px solid ${(THEMES[k]||{}).accent||'#888'}">${lbl}</button>`).join("")}
       </div>
       <p class="muted" style="margin-bottom:12px">Oder manuell anpassen:</p>
       <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${[["accent","Akzent"],["grad1","Verlauf 1"],["grad2","Verlauf 2"],["grad3","Verlauf 3"],["grad4","Verlauf 4"],["bg","Hintergrund"]].map(([k,lbl])=>`<div class="field"><label>${lbl}</label><input type="color" value="${t[k]||"#000000"}" oninput="setColor('${k}',this.value)"></div>`).join("")}</div>
