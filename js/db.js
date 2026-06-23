@@ -3,7 +3,7 @@ const KEY="meinOrganizer_v4";
 let DB={
   pwHash:null, pinHash:null, profil:{name:"Ich",emoji:"🙂",email:""},
   theme:{grad1:"#feda75",grad2:"#d62976",grad3:"#962fbf",grad4:"#4f5bd5",accent:"#d62976",bg:"#fafafa",mode:"hell"},
-  settings:{feiertage:true,lohn:0,sollProTag:8,sollProWoche:40,lastBackup:null,lang:"de",autoLockMin:0,loginMode:"pw",sync:{url:"",key:"",id:"meine-daten",auto:false},suchverlauf:[],kmRate:0.70,hiddenKats:[],backupHistory:[]},
+  settings:{feiertage:true,lohn:0,sollProTag:8,sollProWoche:40,lastBackup:null,lang:"de",autoLockMin:0,loginMode:"pw",sync:{url:"",key:"",id:"meine-daten",auto:false},suchverlauf:[],kmRate:0.70,hiddenKats:[],backupHistory:[],workspace:"privat",activeTab:null},
   zitatVerlauf:[],
   kalender:[], kategorien:[
     {id:"k1",name:"Termin",color:"#4f5bd5"},{id:"k2",name:"Ferien",color:"#22c55e"},

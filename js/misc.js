@@ -99,7 +99,7 @@ const _origShowView=typeof showView!=="undefined"?null:null;
 /* 2. Pull-to-Refresh */
 (()=>{let sy=0,pulling=false;
   document.addEventListener("touchstart",e=>{if(window.scrollY===0)sy=e.touches[0].clientY;},{passive:true});
-  document.addEventListener("touchend",e=>{const dy=e.changedTouches[0].clientY-sy;if(dy>80&&window.scrollY===0&&window._curView){pulling=true;showBackupToast("🔄 Aktualisiert!");const r=typeof renderHome==="function"?{home:renderHome,kalender:renderKalender,schule:renderSchule,baustelle:renderBaustelle,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,gesundheit:renderGesundheit}:{};if(r[window._curView])r[window._curView]();pulling=false;}},{passive:true});
+  document.addEventListener("touchend",e=>{const dy=e.changedTouches[0].clientY-sy;if(dy>80&&window.scrollY===0&&window._curView){pulling=true;showBackupToast("🔄 Aktualisiert!");const ws=typeof getWs==="function"?getWs(DB.settings.workspace||"privat"):null;const r={home:()=>{if(ws&&typeof renderWsDashboard==="function")renderWsDashboard(ws);},kalender:renderKalender,schule:renderSchule,baustelle:renderBaustelle,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,gesundheit:renderGesundheit};if(r[window._curView])r[window._curView]();pulling=false;}},{passive:true});
 })();
 
 /* 3. Handy schütteln = sperren (Feature 28) */
@@ -287,14 +287,7 @@ function setLang(l){
 }
 function applyLang(){
   const lang=DB.settings.lang||"de";
-  // Nav Labels
-  ["home","kalender","schule","baustelle"].forEach(view=>{
-    const el=document.getElementById("nav-lbl-"+view);
-    if(el)el.textContent=t(view);
-  });
-  const mehrLabels={de:"Mehr",en:"More",ku:"Zêdetir",tr:"Daha",es:"Más",fr:"Plus",it:"Altro",nl:"Meer"};
-  const mehr=document.getElementById("nav-lbl-mehr");
-  if(mehr)mehr.textContent=mehrLabels[lang]||"Mehr";
+  // Workspace nav labels handled by workspace.js (no-op here)
   // Login screen
   const el=(id)=>document.getElementById(id);
   if(el("gateTitle"))el("gateTitle").textContent=_gateMode==="register"?t("registrieren"):t("willkommen");
@@ -747,10 +740,11 @@ function updateNavBadges(){
   const offTodos=(DB.todos||[]).filter(t=>!t.done).length;
   const offHA=DB.hausaufgaben.filter(h=>!h.done).length;
   const total=offTodos+offHA;
-  document.querySelectorAll("#bottomNav button[data-view]").forEach(btn=>{
+  // Badge on Schule workspace button
+  document.querySelectorAll("#wsNav button[data-ws]").forEach(btn=>{
     btn.querySelectorAll(".nav-badge").forEach(b=>b.remove());
-    const v=btn.dataset.view;
-    let count=v==="schule"?total:0;
+    const ws=btn.dataset.ws;
+    const count=ws==="schule"?total:0;
     if(count>0){const b=document.createElement("span");b.className="nav-badge";b.textContent=count>9?"9+":count;b.style.cssText="position:absolute;top:2px;right:6px;background:var(--danger);color:#fff;border-radius:999px;min-width:16px;height:16px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px;pointer-events:none";btn.style.position="relative";btn.appendChild(b);}
   });
 }
@@ -1050,7 +1044,7 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ===== NEON GLOW ===== */
-(()=>{const s=document.createElement("style");s.textContent=`button.grad:hover{box-shadow:0 0 18px rgba(214,41,118,0.55),0 4px 20px rgba(214,41,118,.3)!important}.card:hover{box-shadow:0 12px 40px rgba(0,0,0,0.12)!important;transition:box-shadow .25s!important}#bottomNav button.active{text-shadow:0 0 8px currentColor}`;document.head.appendChild(s);})();
+(()=>{const s=document.createElement("style");s.textContent=`button.grad:hover{box-shadow:0 0 18px rgba(214,41,118,0.55),0 4px 20px rgba(214,41,118,.3)!important}.card:hover{box-shadow:0 12px 40px rgba(0,0,0,0.12)!important;transition:box-shadow .25s!important}#wsNav button.active{text-shadow:0 0 8px currentColor}`;document.head.appendChild(s);})();
 
 /* ===== AUTO-BACKUP MITTERNACHT ===== */
 (()=>{function sc(){const n=new Date(),nx=new Date(n);nx.setHours(24,0,5,0);setTimeout(()=>{exportData();sc();},nx-n);}sc();})();
@@ -1871,7 +1865,7 @@ function seedInitialData(){
   if(!window.visualViewport)return;
   window.visualViewport.addEventListener("resize",()=>{
     const offset=window.innerHeight-window.visualViewport.height;
-    const nav=document.getElementById("bottomNav");
+    const nav=document.getElementById("wsNav");
     if(nav)nav.style.transform=offset>100?`translateY(-${Math.min(offset,200)}px)`:"";
   });
 })();
