@@ -291,7 +291,7 @@ let DB={
     {id:"k3",name:"Schule",color:"#d62976"},{id:"k4",name:"Privat",color:"#f59e0b"},
     {id:"k5",name:"Geburtstag",color:"#f97316"}
   ],
-  faecher:[], stundenplan:[], hausaufgaben:[], todos:[],
+  semester:[], faecher:[], stundenplan:[], hausaufgaben:[], todos:[],
   baustellen:[{id:"b0",name:"Standard"}], baustelle:[],
   notfallKontakte:[], passwoerter:[], tagebuch:[],
   finanzen:{eintraege:[],budget:0,kategorien:["Essen","Transport","Freizeit","Sonstiges"]},
@@ -653,6 +653,7 @@ function unlock(){
     document.getElementById("avatarBtn").title=_sbUser.email||"";
   }
   applyLang();
+  seedInitialData();
   renderAll(); renderFAB(); checkBackupReminder(); startAutoLock(); scheduleHANotifications();
   showView('home'); showOnboarding();
   setTimeout(checkPendingListToken,800);
@@ -927,7 +928,7 @@ function exportICS(){ let ics="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//MeinO
 function icsEsc(s){ return (s||"").replace(/[\\;,]/g,m=>"\\"+m).replace(/\n/g,"\\n"); }
 
 /* ===================== 2) SCHULE ===================== */
-let openFach=null, schuleMode="faecher";
+let openFach=null, schuleMode="faecher", schuleActiveSemester=null;
 function renderSchule(){ const el=document.getElementById("view-schule"); if(openFach&&!DB.faecher.find(f=>f.id===openFach))openFach=null;
   if(openFach){renderFachDetail(el);return;}
   el.innerHTML=`${backupBanner()}<h1>🎓 Schule</h1><div class="tabs">
@@ -939,10 +940,53 @@ function renderSchule(){ const el=document.getElementById("view-schule"); if(ope
     <button class="${schuleMode==='pruefungen'?'active grad':''}" onclick="schuleMode='pruefungen';renderSchule()">📝 Prüfungen</button></div>
     <div id="schule_body"></div>`;
   if(schuleMode==="faecher")renderFaecher(); else if(schuleMode==="stundenplan")renderStundenplan(); else if(schuleMode==="hausaufgaben")renderHausaufgaben(); else if(schuleMode==="todos")renderTodos(); else if(schuleMode==="pruefungen")renderPruefungen(); else renderNotenBericht(); }
-function renderFaecher(){ const b=document.getElementById("schule_body");
-  b.innerHTML=`<div class="card"><div class="row"><div class="field" style="margin:0"><label>Neues Fach</label><input id="s_name" placeholder="z.B. Mathematik" onkeydown="if(event.key==='Enter')addFach()"></div><div class="field" style="flex:0;margin:0"><label>Farbe</label><input type="color" id="s_color" value="#4f5bd5" style="width:46px"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addFach()">＋ Fach erstellen</button></div></div></div>
-    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${DB.faecher.length?DB.faecher.map(f=>{const avg=fachSchnitt(f);return `<div class="card" style="cursor:pointer;margin:0;text-align:center;border-top:4px solid ${f.color||'var(--accent)'}" onclick="openFachDetail('${f.id}')"><h3>${esc(f.name)}</h3><div class="muted">${f.noten.length} Noten</div><div style="font-size:32px;font-weight:800;color:${avg?gradeColor(avg):'var(--muted)'}">${avg?avg.toFixed(2):'–'}</div><div class="muted">Ø gewichtet</div></div>`;}).join(""):'<div class="empty">Noch keine Fächer.</div>'}</div>`; }
-function addFach(){ const n=val("s_name"); if(!n){alert("Bitte Namen eingeben.");return;} DB.faecher.push({id:uid(),name:n,color:val("s_color")||"#4f5bd5",noten:[],summary:"",wunschnote:"",nextWeight:1,lernSek:0,zeugnisziel:"",zeugnisAnzahl:3}); save(); renderSchule(); }
+function renderFaecher(){
+  const b=document.getElementById("schule_body");
+  const semesters=DB.semester||[];
+  const semTabs=semesters.length?`<div class="tabs" style="margin-bottom:8px">
+    <button class="${!schuleActiveSemester?'active grad':''}" onclick="schuleActiveSemester=null;renderFaecher()">Alle</button>
+    ${semesters.map(s=>`<button class="${schuleActiveSemester===s.id?'active grad':''}" onclick="schuleActiveSemester='${s.id}';renderFaecher()">${esc(s.name)}</button>`).join("")}
+  </div>`:"";
+  const faecher=schuleActiveSemester?DB.faecher.filter(f=>f.semesterId===schuleActiveSemester):DB.faecher;
+  const activeSem=semesters.find(s=>s.id===schuleActiveSemester);
+  b.innerHTML=`${semTabs}
+  <div class="card">
+    <div class="row" style="flex-wrap:wrap;gap:8px;align-items:flex-end">
+      <div class="field" style="flex:2;min-width:120px;margin:0"><label>Neues Fach</label><input id="s_name" placeholder="z.B. Mathematik" onkeydown="if(event.key==='Enter')addFach()"></div>
+      <div class="field" style="flex:0;margin:0"><label>Farbe</label><input type="color" id="s_color" value="#4f5bd5" style="width:46px"></div>
+      <div class="field" style="flex:1;min-width:100px;margin:0"><label>Semester</label><select id="s_semester"><option value="">– kein –</option>${semesters.map(s=>`<option value="${s.id}"${schuleActiveSemester===s.id?" selected":""}>${esc(s.name)}</option>`).join("")}</select></div>
+      <button class="grad" onclick="addFach()" style="flex:0;white-space:nowrap">＋ Fach</button>
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="muted" style="font-size:12px;font-weight:600">Semester:</span>
+      <button class="ghost small" onclick="openAddSemesterModal()">＋ Semester erstellen</button>
+      ${semesters.map(s=>`<span class="pill" style="cursor:pointer" onclick="schuleActiveSemester='${s.id}';renderFaecher()">${esc(s.name)}</span>`).join("")}
+    </div>
+  </div>
+  ${activeSem?`<div class="banner" style="margin-bottom:14px">📚 <strong>${esc(activeSem.name)}</strong>${activeSem.klasse?` · Klasse ${esc(activeSem.klasse)}`:""}</div>`:""}
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${faecher.length?faecher.map(f=>{const avg=fachSchnitt(f);const sem=semesters.find(s=>s.id===f.semesterId);return `<div class="card" style="cursor:pointer;margin:0;text-align:center;border-top:4px solid ${f.color||'var(--accent)'}" onclick="openFachDetail('${f.id}')"><h3 style="font-size:14px">${esc(f.name)}</h3>${sem&&!schuleActiveSemester?`<div class="muted" style="font-size:10px;margin-bottom:4px">${esc(sem.name)}</div>`:""}<div class="muted" style="font-size:12px">${f.noten.length} Noten</div><div style="font-size:30px;font-weight:800;color:${avg?gradeColor(avg):'var(--muted)'};margin:4px 0">${avg?avg.toFixed(2):'–'}</div><div class="muted" style="font-size:11px">Ø gewichtet</div></div>`;}).join(""):`<div class="empty">${schuleActiveSemester?"Keine Fächer in diesem Semester.":"Noch keine Fächer."}</div>`}</div>`;
+}
+function openAddSemesterModal(){
+  const _scnt=(DB.semester||[]).length;
+  const _sj=Math.ceil((_scnt+1)/2);
+  const _ss=(_scnt%2)+1;
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:380px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">📚 Semester erstellen</h2><button class="icon" onclick="closeModal()">✕</button></div>
+    <div class="field" style="margin-top:14px"><label>Name (z.B. Jahr 1 – Semester 2)</label><input id="sem_name" placeholder="Jahr 1 – Semester 2" value="Jahr ${_sj} – Semester ${_ss}"></div>
+    <div class="field"><label>Klasse (optional)</label><input id="sem_klasse" placeholder="z.B. MONE 2B"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="grad" onclick="addSemester()" style="flex:1">＋ Erstellen</button>
+      <button class="ghost" onclick="closeModal()" style="flex:1">Abbrechen</button>
+    </div>
+  </div></div>`;
+}
+function addSemester(){
+  const n=val("sem_name"); if(!n){alert("Bitte Namen eingeben.");return;}
+  if(!DB.semester)DB.semester=[];
+  const s={id:uid(),name:n,klasse:val("sem_klasse")||""};
+  DB.semester.push(s); schuleActiveSemester=s.id;
+  save(); closeModal(); renderSchule();
+}
+function addFach(){ const n=val("s_name"); if(!n){alert("Bitte Namen eingeben.");return;} const semId=document.getElementById("s_semester")?.value||schuleActiveSemester||""; DB.faecher.push({id:uid(),name:n,color:val("s_color")||"#4f5bd5",noten:[],summary:"",wunschnote:"",nextWeight:1,lernSek:0,zeugnisziel:"",zeugnisAnzahl:3,semesterId:semId}); save(); renderSchule(); }
 function renderFachDetail(el){ const f=DB.faecher.find(x=>x.id===openFach); const avg=fachSchnitt(f); const wunsch=f.wunschnote||"";
   const needed=wunsch?neededGrade(f,parseFloat(wunsch),parseFloat(f.nextWeight||1)):null;
   el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="ghost small" onclick="openFach=null;renderSchule()">← Alle Fächer</button><button class="ghost small" onclick="printFachPDF('${f.id}')">📄 PDF exportieren</button></div><h1 style="margin-top:4px">🎓 ${esc(f.name)}</h1>
@@ -3455,6 +3499,47 @@ function checkVersionAndBackup(){
     showInfo("🔄 Update erkannt — automatisches Backup erstellt!");
   }
   localStorage.setItem("babat_version",APP_VERSION);
+}
+
+/* ===== SEMESTER-STARTDATEN (Jahr 1 – Semester 2) ===== */
+function seedInitialData(){
+  if(!DB.semester)DB.semester=[];
+  const SEM_ID="sem_j1s2";
+  if(DB.semester.find(s=>s.id===SEM_ID))return;
+  DB.semester.push({id:SEM_ID,name:"Jahr 1 – Semester 2",klasse:"MONE 2B"});
+  const makeFach=(id,name,color,noten)=>({id,name,color,noten:noten.map(n=>({id:uid(),...n})),summary:"",wunschnote:"",nextWeight:1,lernSek:0,zeugnisziel:"",zeugnisAnzahl:3,semesterId:SEM_ID});
+  const n1x=(wert,titel)=>({wert,gewichtung:1,titel});
+  const newFaecher=[
+    makeFach("fach_td","Technische Dokumentation","#4f5bd5",[
+      n1x(3.80,"TD-AD: Elektromagnetisch betriebene Schalter + Zeitrelais"),
+      n1x(5.70,"TD-RT: Allgemeines + Gefahren der Elektrizität"),
+      n1x(5.30,"TD-RT: Arbeiten an Elektroinstallationen")
+    ]),
+    makeFach("fach_tg","Technologische Grundlagen","#962fbf",[
+      n1x(4.90,"TG-ET: Spannung, Strom und Widerstand"),
+      n1x(5.00,"TG-MT: Algebra 1"),
+      n1x(4.80,"TG-ET: Schaltungsarten, einfache Messung 1"),
+      n1x(4.70,"TG-ET: Schaltungsarten, einfache Messung 2")
+    ]),
+    makeFach("fach_ges","Gesellschaft","#22c55e",[
+      n1x(5.10,"Gesundheit"),
+      n1x(4.60,"Versicherungen"),
+      n1x(4.90,"Parteien, Verbände, Staatsformen, Föderalismus")
+    ]),
+    makeFach("fach_sk","Sprache / Kommunikation","#f59e0b",[
+      n1x(5.60,"Präsentation Gesundheit"),
+      n1x(4.30,"Zusammenfassung, Satztypen, Satzzeichen, direkte und indirekte Rede"),
+      n1x(5.20,"Abgabe: Interview, Video, Auswertung (Präsentation 17.6.2026)")
+    ]),
+    makeFach("fach_spk","Sportliches Können","#ef4444",[
+      n1x(6.00,"Sportliches Können (Beobachtung)")
+    ]),
+    makeFach("fach_ssz","Selbst- und Sozialkompetenz","#d62976",[
+      n1x(6.00,"Selbst- und Sozialkompetenz")
+    ])
+  ];
+  newFaecher.forEach(f=>{if(!DB.faecher.find(x=>x.id===f.id))DB.faecher.push(f);});
+  save();
 }
 
 /* ===== 10. BESSERE KEYBOARD-ANPASSUNG ===== */
