@@ -1,3 +1,95 @@
+/* ===== VERBESSERUNGEN V2 ===== */
+
+/* Offline-Banner */
+(()=>{
+  const bar=document.createElement("div");
+  bar.id="offlineBar";
+  bar.style.cssText="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#ef4444;color:#fff;text-align:center;padding:7px 16px;font-size:13px;font-weight:700;letter-spacing:.02em;box-shadow:0 2px 8px rgba(0,0,0,.2)";
+  bar.textContent="📴 Kein Internet — Daten werden lokal gespeichert";
+  document.body.prepend(bar);
+  const upd=()=>{bar.style.display=navigator.onLine?"none":"block";};
+  upd();
+  window.addEventListener("online",upd);
+  window.addEventListener("offline",upd);
+})();
+
+/* Wetter-Cache */
+let _homeWetterCache={data:null,ts:0};
+
+/* Schuljahr-Countdown */
+function schuljahrCountdownWidget(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const schulende=new Date("2026-07-04");
+  const diff=Math.ceil((schulende-today)/86400000);
+  if(diff<0||diff>365)return"";
+  const pct=Math.max(0,Math.min(100,Math.round((1-(diff/305))*100)));
+  const col=diff<=7?"#ef4444":diff<=30?"#f59e0b":"#22c55e";
+  return`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:13px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+      <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">🎓 SCHULJAHR 2025/26</span>
+      <span style="font-size:13px;font-weight:800;color:${col}">${diff} Tage bis Schulende</span>
+    </div>
+    <div style="height:6px;background:var(--border);border-radius:99px;overflow:hidden">
+      <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#4f5bd5,#d62976);border-radius:99px;transition:width 1s ease"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:4px">
+      <span style="font-size:10px;color:var(--muted)">Schulstart</span>
+      <span style="font-size:10px;color:var(--muted)">4. Juli 2026</span>
+    </div>
+  </div>`;
+}
+
+/* Hausaufgaben auf Home */
+function hausaufgabenHomeWidget(){
+  const offen=(DB.hausaufgaben||[]).filter(h=>!h.done).sort((a,b)=>(a.faellig||"9999").localeCompare(b.faellig||"9999")).slice(0,3);
+  if(!offen.length)return"";
+  const today=iso(new Date());
+  const tom=iso(addDays(new Date(),1));
+  return`<div class="card" style="padding:14px 16px;margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">📚 HAUSAUFGABEN (${(DB.hausaufgaben||[]).filter(h=>!h.done).length} offen)</span>
+      <span onclick="schuleMode='hausaufgaben';showView('schule');renderSchule()" style="font-size:12px;color:var(--accent);font-weight:600;cursor:pointer">Alle →</span>
+    </div>
+    ${offen.map(h=>{
+      const f=DB.faecher.find(f=>f.id===h.fachId);
+      const due=h.faellig;
+      const overdue=due&&due<today;
+      const dueLabel=!due?"":due===today?`<span style="color:#ef4444;font-weight:700">Heute fällig</span>`:due===tom?`<span style="color:#f59e0b;font-weight:700">Morgen</span>`:overdue?`<span style="color:#ef4444">Überfällig!</span>`:`<span style="color:var(--muted)">${fmtDate(due)}</span>`;
+      return`<div style="display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:${overdue?"rgba(239,68,68,.1)":"var(--panel2)"};margin-bottom:7px;border:1px solid ${overdue?"rgba(239,68,68,.3)":"transparent"}">
+        <div onclick="toggleHA('${h.id}');renderHome()" style="width:20px;height:20px;border-radius:6px;border:2.5px solid ${overdue?"#ef4444":"var(--accent)"};flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s"></div>
+        <div style="flex:1;min-width:0;cursor:pointer" onclick="schuleMode='hausaufgaben';showView('schule');renderSchule()">
+          <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.titel)}</div>
+          <div style="font-size:11px;margin-top:2px">${f?`<span style="color:var(--muted)">${esc(f.name)}</span>`:""}${due?" · "+dueLabel:""}</div>
+        </div>
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+/* Noten-Übersicht auf Home */
+function notenHomeWidget(){
+  const faecher=DB.faecher||[];
+  if(!faecher.length)return"";
+  const activeSem=(DB.semester||[]).find(s=>s.id==="sem_j1s2")||(DB.semester||[])[0];
+  const semFaecher=activeSem?faecher.filter(f=>f.semesterId===activeSem.id):faecher;
+  const withAvg=semFaecher.map(f=>({f,avg:fachSchnitt(f)})).filter(x=>x.avg).sort((a,b)=>b.avg-a.avg);
+  if(!withAvg.length)return"";
+  const total=withAvg.reduce((s,x)=>s+x.avg,0)/withAvg.length;
+  return`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">🎓 NOTEN${activeSem?" · "+esc(activeSem.name):""}</span>
+      <span onclick="showView('schule')" style="font-size:14px;font-weight:800;color:${gradeColor(total)};cursor:pointer">Ø ${total.toFixed(2)}</span>
+    </div>
+    ${withAvg.map(({f,avg})=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer" onclick="openFach='${f.id}';showView('schule');renderSchule()">
+      <div style="font-size:12px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1">${esc(f.name)}</div>
+      <div style="width:70px;height:5px;background:var(--border);border-radius:99px;overflow:hidden;flex-shrink:0">
+        <div style="height:100%;width:${Math.round(avg/6*100)}%;background:${gradeColor(avg)};border-radius:99px"></div>
+      </div>
+      <div style="font-size:13px;font-weight:800;color:${gradeColor(avg)};width:30px;text-align:right;flex-shrink:0">${avg.toFixed(1)}</div>
+    </div>`).join("")}
+  </div>`;
+}
+
 /* ===== 30 NEUE FEATURES ===== */
 
 /* 1. Smooth Page Transition */
@@ -556,7 +648,7 @@ ${upcoming.length>1?`<div class="card" style="padding:14px 16px;margin-bottom:16
   </div>`}).join("")}
 </div>`:""}
 <!-- miniKalWidget removed for cleaner design -->
-${homeBanner()}${geburtstagHeuteKontakte()}${birthdayWidget()}
+${schuljahrCountdownWidget()}${notenHomeWidget()}${hausaufgabenHomeWidget()}${homeBanner()}${geburtstagHeuteKontakte()}${birthdayWidget()}
 ${pruefungsCountdownWidget()}
 ${(()=>{
   const{score,col,emoji}=produktivScore();
@@ -603,8 +695,17 @@ ${(DB.letzteAktionen||[]).length>1?`<div style="background:var(--glass);backdrop
     </div>`).join("")}
   </div>
 </div>`;
-  // fetch weather
-  (async()=>{try{const r=await fetch("https://ipapi.co/json/");const loc=await r.json();const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current_weather=true`);const d=await w.json();const cw=d.current_weather;const codes={0:"☀️ Klar",1:"🌤️ Meist klar",2:"⛅ Bewölkt",3:"☁️ Bedeckt",51:"🌦️ Niesel",61:"🌧️ Regen",71:"❄️ Schnee",80:"🌧️ Schauer",95:"⛈️ Gewitter"};const el2=document.getElementById("home_wetter");if(el2)el2.textContent=`${codes[cw.weathercode]||"🌡️"} ${Math.round(cw.temperature)}°C`;} catch(e){}})();
+  // fetch weather (mit 10-Minuten-Cache)
+  (async()=>{try{
+    const codes={0:"☀️ Klar",1:"🌤️ Meist klar",2:"⛅ Bewölkt",3:"☁️ Bedeckt",51:"🌦️ Niesel",61:"🌧️ Regen",71:"❄️ Schnee",80:"🌧️ Schauer",95:"⛈️ Gewitter"};
+    const setWetter=cw=>{const el2=document.getElementById("home_wetter");if(el2)el2.textContent=`${codes[cw.weathercode]||"🌡️"} ${Math.round(cw.temperature)}°C`;};
+    if(_homeWetterCache.data&&Date.now()-_homeWetterCache.ts<600000){setWetter(_homeWetterCache.data);return;}
+    const r=await fetch("https://ipapi.co/json/");const loc=await r.json();
+    const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current_weather=true`);
+    const cw=(await w.json()).current_weather;
+    _homeWetterCache={data:cw,ts:Date.now()};
+    setWetter(cw);
+  }catch(e){}})();
   // schedule event notifications
   scheduleEventNotifications();
 }
