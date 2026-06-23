@@ -1,8 +1,26 @@
-const CACHE="babat-red-v5";
+const CACHE="babat-red-v6";
 const ASSETS=["/","index.html","manifest.json"];
 
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting();});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});
-self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&e.request.url.startsWith(self.location.origin)){const rc=res.clone();caches.open(CACHE).then(c=>c.put(e.request,rc));}return res;}).catch(()=>caches.match("index.html"))));});
+
+self.addEventListener("fetch",e=>{
+  if(e.request.method!=="GET")return;
+  const url=new URL(e.request.url);
+  // Externe APIs nie aus Cache laden (Wetter, Supabase, Fonts)
+  if(!url.origin.includes(self.location.hostname)&&!ASSETS.includes(url.pathname))return;
+  e.respondWith(
+    caches.open(CACHE).then(async cache=>{
+      const cached=await cache.match(e.request);
+      const fetchPromise=fetch(e.request).then(res=>{
+        if(res.ok)cache.put(e.request,res.clone());
+        return res;
+      }).catch(()=>cached);
+      // Stale-While-Revalidate: gecachte Version sofort zurückgeben, im Hintergrund aktualisieren
+      return cached||fetchPromise;
+    })
+  );
+});
+
 self.addEventListener("push",e=>{const d=e.data?.json()||{title:"BABAT RED",body:"Neue Benachrichtigung"};e.waitUntil(self.registration.showNotification(d.title,{body:d.body,vibrate:[200,100,200]}));});
 self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(clients.matchAll({type:"window"}).then(cs=>{const c=cs.find(x=>x.url.startsWith(self.location.origin));if(c)c.focus();else clients.openWindow("/");}));});

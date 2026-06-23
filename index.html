@@ -10,9 +10,15 @@
 <meta name="apple-mobile-web-app-title" content="BABAT RED">
 <link rel="manifest" href="manifest.json">
 <title>BABAT RED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://tatsxfojqleyhstuqawv.supabase.co">
+<link rel="dns-prefetch" href="https://api.open-meteo.com">
+<link rel="dns-prefetch" href="https://ipapi.co">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{
   --grad1:#feda75;--grad2:#d62976;--grad3:#962fbf;--grad4:#4f5bd5;
   --accent:#d62976;--accent2:#22c55e;--warn:#f59e0b;--danger:#ef4444;
@@ -197,9 +203,9 @@ main{max-width:680px;margin:0 auto;padding:14px 16px;padding-bottom:calc(var(--n
 <body>
 
 <div id="bgBlobs" style="position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none">
-  <div style="position:absolute;width:500px;height:500px;top:-150px;right:-150px;background:var(--grad2);border-radius:50%;filter:blur(100px);opacity:0.18;animation:blobFloat 8s ease-in-out infinite"></div>
-  <div style="position:absolute;width:400px;height:400px;bottom:-100px;left:-100px;background:var(--grad4);border-radius:50%;filter:blur(90px);opacity:0.15;animation:blobFloat 10s ease-in-out infinite reverse"></div>
-  <div style="position:absolute;width:300px;height:300px;top:40%;right:5%;background:var(--grad1);border-radius:50%;filter:blur(80px);opacity:0.12;animation:blobFloat 12s ease-in-out infinite 2s"></div>
+  <div style="position:absolute;width:500px;height:500px;top:-150px;right:-150px;background:var(--grad2);border-radius:50%;filter:blur(100px);opacity:0.18;animation:blobFloat 8s ease-in-out infinite;will-change:transform"></div>
+  <div style="position:absolute;width:400px;height:400px;bottom:-100px;left:-100px;background:var(--grad4);border-radius:50%;filter:blur(90px);opacity:0.15;animation:blobFloat 10s ease-in-out infinite reverse;will-change:transform"></div>
+  <div style="position:absolute;width:300px;height:300px;top:40%;right:5%;background:var(--grad1);border-radius:50%;filter:blur(80px);opacity:0.12;animation:blobFloat 12s ease-in-out infinite 2s;will-change:transform"></div>
 </div>
 <div id="splash" style="position:fixed;inset:0;background:linear-gradient(135deg,#4f5bd5 0%,#962fbf 40%,#d62976 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:500;transition:opacity .5s">
   <div style="animation:pop .5s ease both">
@@ -620,9 +626,9 @@ function initGate(){
     if(!_isOnline){const e=document.getElementById("gateErr");if(e){e.style.color="var(--warn)";e.textContent="📴 Kein Internet — trotzdem nutzbar!";}}
     return;
   }
-  // Timeout nach 6 Sekunden
+  // Timeout nach 3 Sekunden (schnellerer Start)
   splashProgress(40,"Verbindung prüfen…");
-  const timeout=setTimeout(()=>{splashProgress(100,"");hideSplash();},6000);
+  const timeout=setTimeout(()=>{splashProgress(100,"");hideSplash();},3000);
   sb.auth.getSession().then(({data:{session}})=>{
     clearTimeout(timeout);
     if(session){
@@ -742,7 +748,8 @@ function showView(v){
   if(renders[v])renders[v]();
   window.scrollTo({top:0,behavior:"smooth"});
 }
-function renderAll(){ renderHome(); renderKalender(); renderSchule(); renderBaustelle(); }
+function safeRender(fn,name){ try{fn();}catch(e){console.error("Render-Fehler in "+name+":",e);} }
+function renderAll(){ safeRender(renderHome,"Home"); safeRender(renderKalender,"Kalender"); safeRender(renderSchule,"Schule"); safeRender(renderBaustelle,"Baustelle"); }
 function openMenu(){ const items=[{ico:"📅",t:"Kalender",v:"kalender"},{ico:"🎓",t:"Schule",v:"schule"},{ico:"🏗️",t:"Baustelle",v:"baustelle"},{ico:"📊",t:"Statistik",v:"statistik"},{ico:"🛒",t:"Einkaufsliste",v:"einkaufsliste"},{ico:"🃏",t:"Lernkarten",v:"flashcards"},{ico:"💪",t:"Gesundheit",v:"gesundheit"},{ico:"📚",t:"Bücher",v:"buecher"},{ico:"🎯",t:"Jahresziele",v:"ziele"},{ico:"👥",t:"Kontakte",v:"kontakte"},{ico:"🚗",t:"Auto-Tracker",v:"auto"},{ico:"🔔",t:"Erinnerungen",v:"erinnerungen"},{ico:"🚨",t:"Notfall-Kontakte",v:"notfall"},{ico:"🔑",t:"Passwort-Manager",v:"passwort"},{ico:"📖",t:"Tagebuch",v:"tagebuch"},{ico:"💶",t:"Finanzen",v:"finanzen"},{ico:"🏅",t:"Gewohnheiten",v:"gewohnheiten"},{ico:"🍳",t:"Rezepte",v:"rezepte"},{ico:"⚙️",t:"Einstellungen",v:"einstellungen"}];
   document.getElementById("menuRoot").innerHTML=`<div class="overlay" onclick="if(event.target===this)closeMenu()"><div class="sheet">
     <div style="display:flex;align-items:center;gap:13px;margin-bottom:8px"><div class="avatar grad" style="width:54px;height:54px;font-size:28px;color:#fff">${DB.profil.emoji||"🙂"}</div>
@@ -929,7 +936,7 @@ function icsEsc(s){ return (s||"").replace(/[\\;,]/g,m=>"\\"+m).replace(/\n/g,"\
 
 /* ===================== 2) SCHULE ===================== */
 let openFach=null, schuleMode="faecher", schuleActiveSemester=null;
-function renderSchule(){ const el=document.getElementById("view-schule"); if(openFach&&!DB.faecher.find(f=>f.id===openFach))openFach=null;
+function renderSchule(){ try{ const el=document.getElementById("view-schule"); if(openFach&&!DB.faecher.find(f=>f.id===openFach))openFach=null;
   if(openFach){renderFachDetail(el);return;}
   el.innerHTML=`${backupBanner()}<h1>🎓 Schule</h1><div class="tabs">
     <button class="${schuleMode==='faecher'?'active grad':''}" onclick="schuleMode='faecher';renderSchule()">Fächer</button>
@@ -939,7 +946,8 @@ function renderSchule(){ const el=document.getElementById("view-schule"); if(ope
     <button class="${schuleMode==='bericht'?'active grad':''}" onclick="schuleMode='bericht';renderSchule()">🔍 Bericht</button>
     <button class="${schuleMode==='pruefungen'?'active grad':''}" onclick="schuleMode='pruefungen';renderSchule()">📝 Prüfungen</button></div>
     <div id="schule_body"></div>`;
-  if(schuleMode==="faecher")renderFaecher(); else if(schuleMode==="stundenplan")renderStundenplan(); else if(schuleMode==="hausaufgaben")renderHausaufgaben(); else if(schuleMode==="todos")renderTodos(); else if(schuleMode==="pruefungen")renderPruefungen(); else renderNotenBericht(); }
+  if(schuleMode==="faecher")renderFaecher(); else if(schuleMode==="stundenplan")renderStundenplan(); else if(schuleMode==="hausaufgaben")renderHausaufgaben(); else if(schuleMode==="todos")renderTodos(); else if(schuleMode==="pruefungen")renderPruefungen(); else renderNotenBericht();
+  }catch(e){console.error("renderSchule Fehler:",e);const el=document.getElementById("view-schule");if(el)el.innerHTML='<main><div class="card"><p class="muted">Fehler beim Laden. Bitte Seite neu laden.</p></div></main>';} }
 function renderFaecher(){
   const b=document.getElementById("schule_body");
   const semesters=DB.semester||[];
@@ -1316,13 +1324,23 @@ function renderStatistik(){ const el=document.getElementById("view-statistik");
   </div></div>`; }
 
 /* ===================== WETTER-WIDGET ===================== */
-async function fetchWetter(){ try{
+let _wetterCache={data:null,ts:0};
+async function _fetchLoc(){
+  if(_wetterCache.loc&&Date.now()-_wetterCache.ts<3600000)return _wetterCache.loc;
   const r=await fetch("https://ipapi.co/json/"); const loc=await r.json();
+  _wetterCache.loc=loc; _wetterCache.ts=Date.now(); return loc;
+}
+async function fetchWetter(){ try{
+  const loc=await _fetchLoc();
+  if(_wetterCache.data&&Date.now()-_wetterCache.ts<3600000){
+    const inp=document.getElementById("b_wetter"); if(inp&&!inp.value) inp.value=_wetterCache.data; return;
+  }
   const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current_weather=true`);
   const d=await w.json(); const cw=d.current_weather;
   const codes={0:"☀️ Klar",1:"🌤️ Meist klar",2:"⛅ Bewölkt",3:"☁️ Bedeckt",45:"🌫️ Nebel",48:"🌫️ Nebel",51:"🌦️ Nieselregen",61:"🌧️ Regen",71:"❄️ Schnee",80:"🌧️ Schauer",95:"⛈️ Gewitter"};
   const desc=codes[cw.weathercode]||"🌡️";
-  const inp=document.getElementById("b_wetter"); if(inp&&!inp.value) inp.value=`${desc}, ${Math.round(cw.temperature)}°C`; }catch(e){} }
+  const txt=`${desc}, ${Math.round(cw.temperature)}°C`; _wetterCache.data=txt;
+  const inp=document.getElementById("b_wetter"); if(inp&&!inp.value) inp.value=txt; }catch(e){} }
 
 /* ===================== BENACHRICHTIGUNGEN ===================== */
 function scheduleHANotifications(){ if(!("Notification" in window)||Notification.permission!=="granted")return;
@@ -1600,14 +1618,17 @@ function katLimitWarning(eintraege){
 }
 
 /* 10. Wetter 5-Tage Vorhersage (Feature 24) */
+let _wetter5Cache={data:null,ts:0};
 async function fetchWetter5Tage(){
   const el=document.getElementById("wetter5");if(!el)return;
+  if(_wetter5Cache.data&&Date.now()-_wetter5Cache.ts<3600000){el.innerHTML=_wetter5Cache.data;return;}
   try{
-    const r=await fetch("https://ipapi.co/json/");const loc=await r.json();
+    const loc=await _fetchLoc();
     const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`);
     const d=await w.json();const codes={0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",51:"🌦️",61:"🌧️",71:"❄️",80:"🌧️",95:"⛈️"};
     const days=["So","Mo","Di","Mi","Do","Fr","Sa"];
-    el.innerHTML=`<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">${d.daily.time.map((t,i)=>`<div style="text-align:center;padding:10px 12px;border-radius:12px;background:var(--panel2);min-width:70px;flex-shrink:0"><div style="font-size:11px;color:var(--muted);font-weight:700">${days[new Date(t).getDay()]}</div><div style="font-size:22px;margin:4px 0">${codes[d.daily.weathercode[i]]||"🌡️"}</div><div style="font-size:12px;font-weight:700">${Math.round(d.daily.temperature_2m_max[i])}°</div><div style="font-size:11px;color:var(--muted)">${Math.round(d.daily.temperature_2m_min[i])}°</div></div>`).join("")}</div>`;
+    const html=`<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">${d.daily.time.map((t,i)=>`<div style="text-align:center;padding:10px 12px;border-radius:12px;background:var(--panel2);min-width:70px;flex-shrink:0"><div style="font-size:11px;color:var(--muted);font-weight:700">${days[new Date(t).getDay()]}</div><div style="font-size:22px;margin:4px 0">${codes[d.daily.weathercode[i]]||"🌡️"}</div><div style="font-size:12px;font-weight:700">${Math.round(d.daily.temperature_2m_max[i])}°</div><div style="font-size:11px;color:var(--muted)">${Math.round(d.daily.temperature_2m_min[i])}°</div></div>`).join("")}</div>`;
+    el.innerHTML=html; _wetter5Cache={data:html,ts:Date.now()};
   }catch(e){if(el)el.innerHTML="<span class='muted'>Wetter nicht verfügbar</span>";}
 }
 
