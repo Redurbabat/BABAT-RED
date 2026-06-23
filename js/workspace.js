@@ -2,7 +2,7 @@
 
 const WORKSPACES = [
   {
-    id: "privat", name: "Privat", ico: "🏠", color: "#f59e0b",
+    id: "privat", name: "Privat", ico: "🏠", color: "#d62976",
     tabs: [
       {id:"kalender",   lbl:"Kalender",      ico:"📅", view:"kalender"},
       {id:"todos",      lbl:"To-Dos",        ico:"✅", view:"schule",      before:()=>{schuleMode="todos";}},
@@ -21,14 +21,14 @@ const WORKSPACES = [
     ]
   },
   {
-    id: "arbeit", name: "Arbeit", ico: "🏗️", color: "#d62976",
+    id: "arbeit", name: "Arbeit", ico: "🏗️", color: "#f97316",
     tabs: [
       {id:"stunden",     lbl:"Stunden",      ico:"⏱️", view:"baustelle"},
       {id:"statistik",   lbl:"Statistik",    ico:"📊", view:"statistik"},
     ]
   },
   {
-    id: "lernen", name: "Lernen", ico: "📚", color: "#22c55e",
+    id: "lernen", name: "Lernen", ico: "📚", color: "#a855f7",
     tabs: [
       {id:"gewohnheiten",lbl:"Gewohnheiten", ico:"🏅", view:"gewohnheiten"},
       {id:"flashcards",  lbl:"Lernkarten",  ico:"🃏", view:"flashcards"},
@@ -38,7 +38,7 @@ const WORKSPACES = [
     ]
   },
   {
-    id: "finanzen", name: "Finanzen", ico: "💰", color: "#962fbf",
+    id: "finanzen", name: "Finanzen", ico: "💰", color: "#22c55e",
     tabs: [
       {id:"finanzen",    lbl:"Übersicht",    ico:"📊", view:"finanzen"},
       {id:"einkaufsliste",lbl:"Einkauf",    ico:"🛒", view:"einkaufsliste"},
@@ -48,34 +48,42 @@ const WORKSPACES = [
 
 function getWs(id){ return WORKSPACES.find(w=>w.id===id)||WORKSPACES[0]; }
 
+// Update header workspace badge (icon + name)
+function updateWsBadge(ws){
+  const ico=document.getElementById("wsBadgeIco");const name=document.getElementById("wsBadgeName");
+  if(ico)ico.textContent=ws.ico; if(name)name.textContent=ws.name;
+}
+
+// Bottom nav = [Start/Dashboard, ...area functions, Mehr]
+function renderBottomNav(ws, activeTabId){
+  const el=document.getElementById("wsNav");
+  if(!el) return;
+  const items=[`<button class="${!activeTabId?"active":""}" onclick="showWorkspace('${ws.id}')"><span class="ws-ico">${ws.ico}</span><span class="ws-lbl">Start</span></button>`];
+  ws.tabs.forEach(tab=>{
+    items.push(`<button class="${activeTabId===tab.id?"active":""}" onclick="showWsTab('${ws.id}','${tab.id}')"><span class="ws-ico">${tab.ico}</span><span class="ws-lbl">${tab.lbl}</span></button>`);
+  });
+  items.push(`<button onclick="openMenu()"><span class="ws-ico">☰</span><span class="ws-lbl">Mehr</span></button>`);
+  el.innerHTML=items.join("");
+}
+
 function showWorkspace(wsId, skipSave){
   const ws = getWs(wsId);
   if(!skipSave){ DB.settings.workspace=wsId; DB.settings.activeTab=null; save(); }
 
-  // workspace accent color
   document.documentElement.style.setProperty("--ws-color", ws.color);
+  updateWsBadge(ws);
+  renderBottomNav(ws, null);
 
-  // update top nav active state
-  document.querySelectorAll("#wsNav button[data-ws]").forEach(b=>{
-    b.classList.toggle("active", b.dataset.ws===wsId);
-  });
+  // subNav nicht mehr genutzt (Funktionen sind in der Bottom-Nav)
+  const sub=document.getElementById("subNav"); if(sub) sub.innerHTML="";
 
-  // render sub-tabs
-  renderSubNav(ws, null);
-
-  // render dashboard in view-home, hide all other sections
+  // nur Dashboard zeigen, alle anderen Sektionen verstecken
   ALL_VIEWS.forEach(x=>{
     const el=document.getElementById("view-"+x);
     if(el) el.classList.toggle("hidden", x!=="home");
   });
   renderWsDashboard(ws);
   window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function renderSubNav(ws, activeTabId){
-  const el=document.getElementById("subNav");
-  if(!el) return;
-  el.innerHTML=ws.tabs.map(tab=>`<button class="subnav-btn${activeTabId===tab.id?" active":""}" data-tab="${tab.id}" onclick="showWsTab('${ws.id}','${tab.id}')">${tab.ico} ${tab.lbl}</button>`).join("");
 }
 
 function showWsTab(wsId, tabId){
@@ -86,10 +94,36 @@ function showWsTab(wsId, tabId){
   DB.settings.activeTab=tabId;
   save();
   document.documentElement.style.setProperty("--ws-color", ws.color);
-  document.querySelectorAll("#wsNav button[data-ws]").forEach(b=>b.classList.toggle("active",b.dataset.ws===wsId));
-  renderSubNav(ws, tabId);
+  updateWsBadge(ws);
+  renderBottomNav(ws, tabId);
+  const sub=document.getElementById("subNav"); if(sub) sub.innerHTML="";
   if(tab.before) tab.before();
   showView(tab.view);
+}
+
+// ===== WORKSPACE-AUSWAHL (Profilbild / Bereich-Pille) =====
+function openWorkspacePicker(){
+  const cur=DB.settings.workspace||"privat";
+  const cards=WORKSPACES.map(w=>`
+    <button onclick="closeModal();showWorkspace('${w.id}')" style="display:flex;align-items:center;gap:16px;width:100%;padding:18px 18px;border-radius:18px;border:2px solid ${w.id===cur?w.color:"transparent"};background:${w.color}14;cursor:pointer;text-align:left;transition:transform .12s" onmousedown="this.style.transform='scale(.97)'" onmouseup="this.style.transform=''">
+      <div style="width:52px;height:52px;border-radius:15px;background:${w.color};display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;box-shadow:0 4px 14px ${w.color}55">${w.ico}</div>
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:17px;color:var(--txt)">${w.name}</div>
+        <div style="font-size:12px;color:var(--muted)">${w.tabs.map(t=>t.lbl).join(" · ")}</div>
+      </div>
+      ${w.id===cur?`<span style="color:${w.color};font-size:20px;font-weight:800">✓</span>`:`<span style="color:var(--muted);font-size:18px">›</span>`}
+    </button>`).join("");
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()" style="align-items:flex-start;padding-top:8vh">
+    <div class="card" style="max-width:420px;width:100%;animation:pop .25s ease both">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h2 style="margin:0">Bereich wählen</h2>
+        <button class="icon" aria-label="Schließen" onclick="closeModal()">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Jeder Bereich ist wie eine eigene App</p>
+      <div style="display:flex;flex-direction:column;gap:10px">${cards}</div>
+      <button class="ghost" style="width:100%;margin-top:14px" onclick="closeModal();openMenu()">⚙️ Einstellungen & mehr</button>
+    </div>
+  </div>`;
 }
 
 function renderWsDashboard(ws){
@@ -120,7 +154,7 @@ function renderPrivatDashboard(){
   const quote=ZITATE[new Date().getDate()%ZITATE.length];if(typeof window!=="undefined")window._currentQuote=quote;_currentQuote=quote;
 
   el.innerHTML=`
-<div style="background:linear-gradient(135deg,#f59e0b,#f97316);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
+<div style="background:linear-gradient(135deg,#d62976,#962fbf);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
   <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,.06);border-radius:50%"></div>
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
     <div style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:${DB.profil.foto?"0":"24px"};overflow:hidden;flex-shrink:0;border:2px solid rgba(255,255,255,.4)">
@@ -151,10 +185,10 @@ function renderPrivatDashboard(){
 ${upcoming.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
     <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">📅 NÄCHSTE TERMINE</span>
-    <span onclick="showWsTab('privat','kalender')" style="font-size:12px;color:#f59e0b;font-weight:600;cursor:pointer">Alle →</span>
+    <span onclick="showWsTab('privat','kalender')" style="font-size:12px;color:#d62976;font-weight:600;cursor:pointer">Alle →</span>
   </div>
   ${upcoming.map(e=>{const d=Math.round((new Date(e.date)-new Date(today))/86400000);const lbl=d===0?"Heute":d===1?"Morgen":`in ${d} T.`;return`<div onclick="showWsTab('privat','kalender')" style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel2);margin-bottom:8px;cursor:pointer">
-    <div style="width:36px;height:36px;border-radius:10px;background:#f59e0b22;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">📅</div>
+    <div style="width:36px;height:36px;border-radius:10px;background:#d6297622;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">📅</div>
     <div style="flex:1;min-width:0">
       <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.title)}</div>
       <div style="font-size:12px;color:var(--muted)">${lbl}${e.time?" · "+e.time:""}</div>
@@ -275,7 +309,7 @@ function renderArbeitDashboard(){
   const pct=Math.min(100,Math.round(weekH/sollWoche*100));
 
   el.innerHTML=`
-<div style="background:linear-gradient(135deg,#d62976,#962fbf);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
+<div style="background:linear-gradient(135deg,#f97316,#ea580c);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
   <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,.06);border-radius:50%"></div>
   <div style="font-size:13px;opacity:.8;font-weight:600;margin-bottom:16px">🏗️ ARBEIT & BAUSTELLE</div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
@@ -302,7 +336,7 @@ function renderArbeitDashboard(){
   </div>
 </div>
 <div style="display:flex;gap:10px;margin-bottom:16px">
-  <button onclick="showWsTab('arbeit','stunden')" style="flex:1;padding:14px;border-radius:16px;background:#d62976;color:#fff;font-size:14px;font-weight:700;border:none;cursor:pointer">⏱️ Arbeitstag eintragen</button>
+  <button onclick="showWsTab('arbeit','stunden')" style="flex:1;padding:14px;border-radius:16px;background:#f97316;color:#fff;font-size:14px;font-weight:700;border:none;cursor:pointer">⏱️ Arbeitstag eintragen</button>
 </div>
 ${thisWeek.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
   <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:12px">📅 DIESE WOCHE</div>
@@ -311,12 +345,12 @@ ${thisWeek.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px
       <div style="font-weight:700;font-size:13px">${fmtDate(e.date)} <span style="font-size:11px;color:var(--muted)">${siteName(e.siteId)||""}</span></div>
       ${e.desc?`<div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.desc.slice(0,40))}</div>`:""}
     </div>
-    <span style="font-size:15px;font-weight:800;color:#d62976;white-space:nowrap">${entryHours(e).toFixed(1)}h</span>
+    <span style="font-size:15px;font-weight:800;color:#f97316;white-space:nowrap">${entryHours(e).toFixed(1)}h</span>
   </div>`).join("")}
 </div>`:`<div class="card" style="text-align:center;color:var(--muted);padding:28px 16px">
   <div style="font-size:40px;margin-bottom:8px">🏗️</div>
   <div style="margin-bottom:12px">Diese Woche noch keine Einträge.</div>
-  <button onclick="showWsTab('arbeit','stunden')" style="background:#d62976;color:#fff;border:none;padding:11px 22px;border-radius:12px;font-weight:700;cursor:pointer;font-size:14px">Eintrag hinzufügen</button>
+  <button onclick="showWsTab('arbeit','stunden')" style="background:#f97316;color:#fff;border:none;padding:11px 22px;border-radius:12px;font-weight:700;cursor:pointer;font-size:14px">Eintrag hinzufügen</button>
 </div>`}`;
 }
 
@@ -330,7 +364,7 @@ function renderLernenDashboard(){
   const buecher=(DB.buecher||[]).filter(b=>b.status==="lese");
 
   el.innerHTML=`
-<div style="background:linear-gradient(135deg,#22c55e,#059669);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
+<div style="background:linear-gradient(135deg,#a855f7,#7c3aed);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
   <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,.06);border-radius:50%"></div>
   <div style="font-size:13px;opacity:.8;font-weight:600;margin-bottom:16px">📚 LERNEN & ENTWICKLUNG</div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
@@ -351,7 +385,7 @@ function renderLernenDashboard(){
 ${gwh.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
     <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">🏅 GEWOHNHEITEN HEUTE</span>
-    <span onclick="showWsTab('lernen','gewohnheiten')" style="font-size:12px;color:#22c55e;font-weight:600;cursor:pointer">Alle →</span>
+    <span onclick="showWsTab('lernen','gewohnheiten')" style="font-size:12px;color:#a855f7;font-weight:600;cursor:pointer">Alle →</span>
   </div>
   ${gwh.map(g=>{const done=(g.checks||[]).includes(today);return`<div style="display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:${done?"rgba(34,197,94,.1)":"var(--panel2)"};margin-bottom:7px;border:1px solid ${done?"rgba(34,197,94,.3)":"transparent"}">
     <div onclick="toggleGewohnheitDash('${g.id}')" style="width:22px;height:22px;border-radius:6px;border:2.5px solid ${done?"#22c55e":"var(--border)"};flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:${done?"#22c55e":"transparent"}">
@@ -363,12 +397,12 @@ ${gwh.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
 </div>`:`<div class="card" style="text-align:center;color:var(--muted);padding:28px 16px">
   <div style="font-size:40px;margin-bottom:8px">🏅</div>
   <div style="margin-bottom:12px">Noch keine Gewohnheiten erstellt.</div>
-  <button onclick="showWsTab('lernen','gewohnheiten')" style="background:#22c55e;color:#fff;border:none;padding:11px 22px;border-radius:12px;font-weight:700;cursor:pointer;font-size:14px">Gewohnheit erstellen</button>
+  <button onclick="showWsTab('lernen','gewohnheiten')" style="background:#a855f7;color:#fff;border:none;padding:11px 22px;border-radius:12px;font-weight:700;cursor:pointer;font-size:14px">Gewohnheit erstellen</button>
 </div>`}
 ${buecher.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
     <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">📖 AM LESEN</span>
-    <span onclick="showWsTab('lernen','buecher')" style="font-size:12px;color:#22c55e;font-weight:600;cursor:pointer">Alle →</span>
+    <span onclick="showWsTab('lernen','buecher')" style="font-size:12px;color:#a855f7;font-weight:600;cursor:pointer">Alle →</span>
   </div>
   ${buecher.slice(0,3).map(b=>`<div style="display:flex;gap:10px;align-items:center;padding:9px;border-radius:12px;background:var(--panel2);margin-bottom:7px">
     <div style="font-size:26px">${b.cover||"📖"}</div>
@@ -396,7 +430,7 @@ function renderFinanzenDashboard(){
   const recent=alle.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
 
   el.innerHTML=`
-<div style="background:linear-gradient(135deg,#962fbf,#4f5bd5);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
+<div style="background:linear-gradient(135deg,#16a34a,#059669);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
   <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,.06);border-radius:50%"></div>
   <div style="font-size:13px;opacity:.8;font-weight:600;margin-bottom:4px">💰 FINANZEN</div>
   <div style="font-size:11px;opacity:.6;margin-bottom:14px">${now.toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</div>
@@ -427,20 +461,20 @@ ${budget>0?`<div style="background:var(--glass);backdrop-filter:blur(20px);borde
 ${sparZiele.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
     <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">🎯 SPARZIELE</span>
-    <span onclick="showWsTab('finanzen','finanzen')" style="font-size:12px;color:#962fbf;font-weight:600;cursor:pointer">Alle →</span>
+    <span onclick="showWsTab('finanzen','finanzen')" style="font-size:12px;color:#16a34a;font-weight:600;cursor:pointer">Alle →</span>
   </div>
   ${sparZiele.slice(0,3).map(z=>{const pct=z.ziel>0?Math.min(100,Math.round(z.gespart/z.ziel*100)):0;return`<div style="margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-weight:600">${esc(z.name)}</span><span style="color:var(--muted)">${z.gespart||0} / ${z.ziel} CHF</span></div>
-    <div style="height:6px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#962fbf;border-radius:99px"></div></div>
+    <div style="height:6px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#16a34a;border-radius:99px"></div></div>
   </div>`}).join("")}
 </div>`:""}
 <div style="display:flex;gap:10px;margin-bottom:16px">
-  <button onclick="showWsTab('finanzen','finanzen')" style="flex:1;padding:14px;border-radius:16px;background:#962fbf;color:#fff;font-size:14px;font-weight:700;border:none;cursor:pointer">➕ Eintrag hinzufügen</button>
+  <button onclick="showWsTab('finanzen','finanzen')" style="flex:1;padding:14px;border-radius:16px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;border:none;cursor:pointer">➕ Eintrag hinzufügen</button>
 </div>
 ${recent.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
     <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">🕐 LETZTE EINTRÄGE</span>
-    <span onclick="showWsTab('finanzen','finanzen')" style="font-size:12px;color:#962fbf;font-weight:600;cursor:pointer">Alle →</span>
+    <span onclick="showWsTab('finanzen','finanzen')" style="font-size:12px;color:#16a34a;font-weight:600;cursor:pointer">Alle →</span>
   </div>
   ${recent.map(e=>`<div style="display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px">
     <div style="flex:1;min-width:0">

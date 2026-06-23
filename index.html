@@ -63,13 +63,12 @@
 
 <div id="app" class="hidden">
   <header>
-    <span class="brand grad-txt" onclick="easterEggCheck()" style="cursor:pointer" title="BABAT RED">BABAT RED</span>
+    <button id="wsBadge" onclick="openWorkspacePicker()" aria-label="Bereich wechseln" title="Bereich wechseln"><span id="wsBadgeIco">🏠</span><span id="wsBadgeName">Privat</span><span style="opacity:.6;font-size:11px">▾</span></button>
     <span class="spacer"></span>
     <button class="icon" aria-label="Suche öffnen" title="Suche" onclick="globalSearch()" style="font-size:18px">🔍</button>
-    <button class="icon" aria-label="Sprache wechseln" onclick="showLangPicker()" style="font-size:18px" title="Sprache">🌍</button>
     <button class="icon" id="darkBtn" aria-label="Dunkelmodus umschalten" onclick="toggleDark()" style="font-size:18px" title="Dark Mode">🌙</button>
     <button class="icon" id="timerBtn" aria-label="Timer" onclick="toggleGlobalTimer()" style="font-size:18px;display:none" title="Timer">⏱️</button>
-    <div class="avatar grad" role="button" aria-label="Menü öffnen" tabindex="0" style="color:#fff" id="avatarBtn" onclick="openMenu()">🙂</div>
+    <div class="avatar grad" role="button" aria-label="Bereich wechseln" tabindex="0" style="color:#fff" id="avatarBtn" onclick="openWorkspacePicker()">🙂</div>
   </header>
   <div id="subNav"></div>
   <main>
@@ -94,14 +93,7 @@
     <section id="view-auto" class="hidden"></section>
     <section id="view-erinnerungen" class="hidden"></section>
   </main>
-  <nav id="wsNav">
-    <button data-ws="privat"  onclick="showWorkspace('privat')"><span class="ws-ico">🏠</span><span class="ws-lbl">Privat</span></button>
-    <button data-ws="schule"  onclick="showWorkspace('schule')"><span class="ws-ico">🎓</span><span class="ws-lbl">Schule</span></button>
-    <button data-ws="arbeit"  onclick="showWorkspace('arbeit')"><span class="ws-ico">🏗️</span><span class="ws-lbl">Arbeit</span></button>
-    <button data-ws="lernen"  onclick="showWorkspace('lernen')"><span class="ws-ico">📚</span><span class="ws-lbl">Lernen</span></button>
-    <button data-ws="finanzen" onclick="showWorkspace('finanzen')"><span class="ws-ico">💰</span><span class="ws-lbl">Finanzen</span></button>
-    <button onclick="openMenu()"><span class="ws-ico">☰</span><span class="ws-lbl">Mehr</span></button>
-  </nav>
+  <nav id="wsNav"></nav>
 </div>
 <div id="menuRoot"></div>
 <div id="modalRoot"></div>
