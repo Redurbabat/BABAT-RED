@@ -1815,9 +1815,17 @@ function checkVersionAndBackup(){
 function seedInitialData(){
   if(!DB.semester)DB.semester=[];
   const SEM_ID="sem_j1s2";
+  const SEED_V=3; // Version erhöhen = erzwingt Neustart der Daten
   if(!DB.semester.find(s=>s.id===SEM_ID)){
     DB.semester.push({id:SEM_ID,name:"Jahr 1 – Semester 2",klasse:"MONE 2B"});
   }
+  // Fächer komplett ersetzen wenn Seed-Version veraltet
+  const forceReseed=(DB.settings.seedVersion||0)<SEED_V;
+  if(forceReseed){
+    // Alte Fächer von diesem Semester entfernen
+    DB.faecher=DB.faecher.filter(f=>f.semesterId!==SEM_ID);
+  }
+  DB.settings.seedVersion=SEED_V;
   const nd=(wert,titel,datum)=>({id:uid(),wert,gewichtung:1,titel,datum});
   const disp=(titel,datum)=>({id:uid(),wert:null,gewichtung:0,titel:"[disp] "+titel,datum,dispensiert:true});
   const makeFach=(id,name,color,noten)=>({id,name,color,noten,summary:"",wunschnote:"",nextWeight:1,lernSek:0,zeugnisziel:"",zeugnisAnzahl:3,semesterId:SEM_ID});
@@ -1852,24 +1860,8 @@ function seedInitialData(){
       nd(6.00,"Selbst- und Sozialkompetenz","2026-06-17")
     ])
   ];
-  // Entweder neu anlegen oder existierende Noten mit Datum aktualisieren
   newFaecher.forEach(f=>{
-    const existing=DB.faecher.find(x=>x.id===f.id);
-    if(!existing){
-      DB.faecher.push(f);
-    } else {
-      // Datum und dispensiert-Einträge zu bestehenden Noten hinzufügen
-      f.noten.forEach(nn=>{
-        const match=existing.noten.find(en=>en.titel===nn.titel||(nn.titel&&en.titel&&en.titel.replace("[disp] ","")===nn.titel.replace("[disp] ","")));
-        if(match){
-          if(nn.datum&&!match.datum)match.datum=nn.datum;
-          if(nn.dispensiert)match.dispensiert=true;
-        } else {
-          existing.noten.push(nn);
-        }
-      });
-      existing.semesterId=SEM_ID;
-    }
+    if(!DB.faecher.find(x=>x.id===f.id)) DB.faecher.push(f);
   });
   save();
 }
