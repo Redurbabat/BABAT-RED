@@ -64,7 +64,7 @@ function renderGesundheit(){
   </div>`:""}`;
   setTimeout(fetchWetter5Tage,100);
 }
-function addWasser(ml){if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};if(!DB.gesundheit.wasser)DB.gesundheit.wasser=[];DB.gesundheit.wasser.push({date:iso(new Date()),ml});save();renderGesundheit();showBackupToast(`💧 +${ml} ml`);}
+function addWasser(ml){if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};if(!DB.gesundheit.wasser)DB.gesundheit.wasser=[];DB.gesundheit.wasser.push({date:iso(new Date()),ml});save();renderGesundheit();showToast(`💧 +${ml} ml`);}
 function resetWasser(){const t=iso(new Date());if(DB.gesundheit?.wasser)DB.gesundheit.wasser=DB.gesundheit.wasser.filter(w=>w.date!==t);save();renderGesundheit();}
 function addGewicht(){const v=parseFloat(val("gew_val"));if(!v)return;if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};DB.gesundheit.gewicht.push({id:uid(),date:val("gew_date")||iso(new Date()),kg:v});save();renderGesundheit();}
 function addSchlaf(){const ein=val("schlaf_ein"),auf=val("schlaf_auf");if(!ein||!auf)return;const[einH,einM]=ein.split(":").map(Number),[aufH,aufM]=auf.split(":").map(Number);if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};DB.gesundheit.schlaf.push({id:uid(),date:val("schlaf_date")||iso(new Date()),ein,auf,einH,einM,aufH,aufM,qual:parseInt(val("schlaf_qual"))||3});save();renderGesundheit();}

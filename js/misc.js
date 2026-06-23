@@ -99,7 +99,7 @@ const _origShowView=typeof showView!=="undefined"?null:null;
 /* 2. Pull-to-Refresh */
 (()=>{let sy=0,pulling=false;
   document.addEventListener("touchstart",e=>{if(window.scrollY===0)sy=e.touches[0].clientY;},{passive:true});
-  document.addEventListener("touchend",e=>{const dy=e.changedTouches[0].clientY-sy;if(dy>80&&window.scrollY===0&&window._curView){pulling=true;showBackupToast("🔄 Aktualisiert!");const ws=typeof getWs==="function"?getWs(DB.settings.workspace||"privat"):null;const r={home:()=>{if(ws&&typeof renderWsDashboard==="function")renderWsDashboard(ws);},kalender:renderKalender,schule:renderSchule,baustelle:renderBaustelle,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,gesundheit:renderGesundheit};if(r[window._curView])r[window._curView]();pulling=false;}},{passive:true});
+  document.addEventListener("touchend",e=>{const dy=e.changedTouches[0].clientY-sy;if(dy>80&&window.scrollY===0&&window._curView){pulling=true;showToast("🔄 Aktualisiert!");const ws=typeof getWs==="function"?getWs(DB.settings.workspace||"privat"):null;const r={home:()=>{if(ws&&typeof renderWsDashboard==="function")renderWsDashboard(ws);},kalender:renderKalender,schule:renderSchule,baustelle:renderBaustelle,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,gesundheit:renderGesundheit};if(r[window._curView])r[window._curView]();pulling=false;}},{passive:true});
 })();
 
 /* 3. Handy schütteln = sperren (Feature 28) */
@@ -130,7 +130,7 @@ function exportCSV(){
   (DB.kalender||[]).forEach(e=>rows.push(["Kalender",e.date,e.title||"","",catName(e.catId)]));
   const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
   dl(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"}),"babat-red-export-"+iso(new Date())+".csv");
-  showBackupToast("✅ CSV exportiert!");
+  showToast("✅ CSV exportiert!");
 }
 /* catName-Duplikat entfernt — Original (mit Feiertag-Behandlung) bleibt erhalten */
 
@@ -1325,11 +1325,11 @@ function showTagesZitat(){
   </div>`;
 }
 function toggleLieblingsZitat(btn){
-  const zitat=_currentQuote;if(!zitat)return;
+  const zitat=_currentQuote;if(!zitat){showToast("Kein Zitat aktiv");return;}
   if(!DB.lieblingsZitate)DB.lieblingsZitate=[];
   const i=DB.lieblingsZitate.indexOf(zitat);
-  if(i>=0){DB.lieblingsZitate.splice(i,1);if(btn)btn.textContent="☆";}
-  else{DB.lieblingsZitate.push(zitat);if(btn)btn.textContent="★";}
+  if(i>=0){DB.lieblingsZitate.splice(i,1);if(btn)btn.textContent="☆";showToast("Zitat aus Favoriten entfernt");}
+  else{DB.lieblingsZitate.push(zitat);if(btn)btn.textContent="★";showToast("⭐ Zitat gespeichert!");}
   save();
 }
 
@@ -1979,9 +1979,10 @@ function updateDarkBtn(){
 }
 
 /* 2. BESSERE FEHLERMELDUNGEN — Toast-System */
-function showError(msg,dur=4000){showBackupToast("❌ "+msg,dur);}
-function showSuccess(msg,dur=3000){showBackupToast("✅ "+msg,dur);}
-function showInfo(msg,dur=3000){showBackupToast("ℹ️ "+msg,dur);}
+function showToast(msg,dur=2500){const d=document.createElement("div");d.style.cssText="position:fixed;bottom:calc(var(--nav-h,72px) + 16px);left:50%;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:11px 18px;border-radius:13px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.3);animation:fadeUp .3s both;max-width:90vw;text-align:center";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>{d.style.opacity="0";d.style.transition="opacity .3s";setTimeout(()=>d.remove(),300);},dur);}
+function showError(msg,dur=4000){showToast("❌ "+msg,dur);}
+function showSuccess(msg,dur=2500){showToast("✅ "+msg,dur);}
+function showInfo(msg,dur=2500){showToast("ℹ️ "+msg,dur);}
 
 /* 3. INSTALL-PROMPT (PWA) */
 let _installPrompt=null;
@@ -2763,7 +2764,7 @@ window.runGlobalSearch=function(){
     if(lastDate===today)return;
     DB.settings.lastBackupReminder=today;save();
     setTimeout(()=>{
-      showBackupToast("💾 Tipp: Exportiere deine Daten täglich als Backup! (Einstellungen → Daten sichern)");
+      showBackupToast("Tipp: Exportiere deine Daten täglich als Backup! (Einstellungen → Daten sichern)");
     },8000);
   }
   checkAutoBackup();

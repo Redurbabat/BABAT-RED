@@ -117,7 +117,7 @@ function renderPrivatDashboard(){
   const greet=hour<12?"Guten Morgen":hour<17?"Guten Tag":"Guten Abend";
   const upcoming=expandEvents(today,iso(addDays(new Date(),7))).filter(e=>!e._holiday).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
   const offTodos=(DB.todos||[]).filter(t=>!t.done).length;
-  const quote=ZITATE[new Date().getDate()%ZITATE.length];
+  const quote=ZITATE[new Date().getDate()%ZITATE.length];if(typeof window!=="undefined")window._currentQuote=quote;_currentQuote=quote;
 
   el.innerHTML=`
 <div style="background:linear-gradient(135deg,#f59e0b,#f97316);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
@@ -171,8 +171,12 @@ ${typeof geburtstagHeuteKontakte==="function"?geburtstagHeuteKontakte():""}${typ
   <textarea id="home_notiz" placeholder="Gedanken, Ideen, Erinnerungen..." style="width:100%;min-height:60px;background:var(--panel2);border:1.5px solid var(--border);border-radius:12px;outline:none;resize:none;font-size:14px;color:var(--txt);font-family:inherit;padding:10px 12px;transition:border .15s" onfocus="this.style.borderColor='#f59e0b'" onblur="this.style.borderColor='var(--border)'" oninput="DB.schnellNotiz=this.value;save()">${esc(DB.schnellNotiz||"")}</textarea>
 </div>
 <div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:14px 16px;margin-bottom:16px">
-  <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:8px">💡 ZITAT DES TAGES</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">💡 ZITAT DES TAGES</div>
+    <button class="icon" aria-label="Zitat favorisieren" style="font-size:18px;color:var(--warn)" onclick="toggleLieblingsZitat(this)">${(DB.lieblingsZitate||[]).includes(quote)?"★":"☆"}</button>
+  </div>
   <div style="font-style:italic;font-size:14px;line-height:1.65">"${quote}"</div>
+  ${(DB.lieblingsZitate||[]).length?`<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)"><div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">★ DEINE FAVORITEN</div>${(DB.lieblingsZitate||[]).slice(0,3).map(z=>`<div style="font-size:12px;color:var(--muted);font-style:italic;margin-bottom:4px">"${esc(z)}"</div>`).join("")}</div>`:""}
 </div>`;
 
   // Wetter nachladen
