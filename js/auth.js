@@ -175,7 +175,7 @@ function unlock(){
   applyLang();
   seedInitialData();
   renderAll(); renderFAB(); checkBackupReminder(); startAutoLock(); scheduleHANotifications();
-  showView('home'); showOnboarding();
+  showWorkspace(DB.settings.workspace||"privat", true); showOnboarding();
   setTimeout(checkPendingListToken,800);
   setTimeout(checkVersionAndBackup,1500);
   // Zitat zuerst, dann Tour wenn Zitat geschlossen
@@ -253,8 +253,7 @@ const ALL_VIEWS=["home","kalender","schule","baustelle","statistik","notfall","p
 function showView(v){
   window._curView=v;
   ALL_VIEWS.forEach(x=>document.getElementById("view-"+x).classList.toggle("hidden",x!==v));
-  document.querySelectorAll("#bottomNav button[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
-  const renders={home:renderHome,einstellungen:renderEinstellungen,statistik:renderStatistik,notfall:renderNotfall,passwort:renderPasswort,tagebuch:renderTagebuch,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,rezepte:renderRezepte,einkaufsliste:renderEinkaufsliste,flashcards:renderFlashcards,gesundheit:renderGesundheit,buecher:renderBuecher,ziele:renderZiele,kontakte:renderKontakte,auto:renderAuto,erinnerungen:renderErinnerungen};
+  const renders={home:()=>{if(typeof renderWsDashboard==="function")renderWsDashboard(getWs(DB.settings.workspace||"privat"));},einstellungen:renderEinstellungen,statistik:renderStatistik,notfall:renderNotfall,passwort:renderPasswort,tagebuch:renderTagebuch,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,rezepte:renderRezepte,einkaufsliste:renderEinkaufsliste,flashcards:renderFlashcards,gesundheit:renderGesundheit,buecher:renderBuecher,ziele:renderZiele,kontakte:renderKontakte,auto:renderAuto,erinnerungen:renderErinnerungen};
   trackAktion(v);
   updateNavBadges();
   applyViewColor(v);
@@ -263,21 +262,28 @@ function showView(v){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function safeRender(fn,name){ try{fn();}catch(e){console.error("Render-Fehler in "+name+":",e);} }
-function renderAll(){ safeRender(renderHome,"Home"); safeRender(renderKalender,"Kalender"); safeRender(renderSchule,"Schule"); safeRender(renderBaustelle,"Baustelle"); }
-function openMenu(){ const items=[{ico:"📅",t:"Kalender",v:"kalender"},{ico:"🎓",t:"Schule",v:"schule"},{ico:"🏗️",t:"Baustelle",v:"baustelle"},{ico:"📊",t:"Statistik",v:"statistik"},{ico:"🛒",t:"Einkaufsliste",v:"einkaufsliste"},{ico:"🃏",t:"Lernkarten",v:"flashcards"},{ico:"💪",t:"Gesundheit",v:"gesundheit"},{ico:"📚",t:"Bücher",v:"buecher"},{ico:"🎯",t:"Jahresziele",v:"ziele"},{ico:"👥",t:"Kontakte",v:"kontakte"},{ico:"🚗",t:"Auto-Tracker",v:"auto"},{ico:"🔔",t:"Erinnerungen",v:"erinnerungen"},{ico:"🚨",t:"Notfall-Kontakte",v:"notfall"},{ico:"🔑",t:"Passwort-Manager",v:"passwort"},{ico:"📖",t:"Tagebuch",v:"tagebuch"},{ico:"💶",t:"Finanzen",v:"finanzen"},{ico:"🏅",t:"Gewohnheiten",v:"gewohnheiten"},{ico:"🍳",t:"Rezepte",v:"rezepte"},{ico:"⚙️",t:"Einstellungen",v:"einstellungen"}];
+function renderAll(){ safeRender(renderKalender,"Kalender"); safeRender(renderSchule,"Schule"); safeRender(renderBaustelle,"Baustelle"); }
+function openMenu(){
   document.getElementById("menuRoot").innerHTML=`<div class="overlay" onclick="if(event.target===this)closeMenu()"><div class="sheet">
-    <div style="display:flex;align-items:center;gap:13px;margin-bottom:8px"><div class="avatar grad" style="width:54px;height:54px;font-size:28px;color:#fff">${DB.profil.emoji||"🙂"}</div>
-    <div><div style="font-weight:800;font-size:17px">${esc(DB.profil.name||"Ich")}</div><div class="muted">Mein Organizer</div></div></div>
-    <div style="margin:14px 0;border-top:1px solid var(--border)"></div>
-    <div class="muted" style="margin-bottom:6px;font-weight:700">Wechseln zu</div>
-    ${items.map(i=>`<div class="menu-item" onclick="closeMenu();showView('${i.v}')"><span class="ico">${i.ico}</span>${i.t}</div>`).join("")}
+    <div style="display:flex;align-items:center;gap:13px;margin-bottom:8px">
+      <div class="avatar grad" style="width:54px;height:54px;font-size:28px;color:#fff">${DB.profil.emoji||"🙂"}</div>
+      <div><div style="font-weight:800;font-size:17px">${esc(DB.profil.name||"Ich")}</div><div class="muted">BABAT RED</div></div>
+    </div>
     <div style="margin:14px 0;border-top:1px solid var(--border)"></div>
     <div class="menu-item" onclick="closeMenu();globalSearch()"><span class="ico">🔍</span>Globale Suche</div>
+    <div class="menu-item" onclick="closeMenu();showView('einstellungen')"><span class="ico">⚙️</span>Einstellungen</div>
+    <div class="menu-item" onclick="closeMenu();showView('notfall')"><span class="ico">🚨</span>Notfall-Kontakte</div>
+    <div class="menu-item" onclick="closeMenu();showView('passwort')"><span class="ico">🔑</span>Passwort-Manager</div>
+    <div class="menu-item" onclick="closeMenu();showView('auto')"><span class="ico">🚗</span>Auto-Tracker</div>
+    <div class="menu-item" onclick="closeMenu();showView('erinnerungen')"><span class="ico">🔔</span>Erinnerungen</div>
+    <div class="menu-item" onclick="closeMenu();showView('statistik')"><span class="ico">📊</span>Statistik</div>
+    <div style="margin:14px 0;border-top:1px solid var(--border)"></div>
     <div class="menu-item" onclick="toggleDark()"><span class="ico">${DB.theme.mode==="dunkel"?"☀️":"🌙"}</span>${DB.theme.mode==="dunkel"?"Heller Modus":"Dunkler Modus"}</div>
     <div class="menu-item" onclick="closeMenu();exportData()"><span class="ico">⬇️</span>Daten sichern</div>
     <div class="menu-item" onclick="closeMenu();document.getElementById('importFile').click()"><span class="ico">⬆️</span>Backup laden</div>
-    <div class="menu-item" style="color:var(--danger)" onclick="lock()"><span class="ico">🔒</span>Sperren</div>
-    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)"></div></div>`; }
+    <div class="menu-item" style="color:var(--danger)" onclick="lock()"><span class="ico">🔒</span>Sperren / Abmelden</div>
+    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+  </div></div>`; }
 function closeMenu(){ document.getElementById("menuRoot").innerHTML=""; }
 function closeModal(){ document.getElementById("modalRoot").innerHTML=""; if(!DB.settings.tourDone&&window._zitatShown){window._zitatShown=false;setTimeout(()=>{if(typeof showOnboardingTour==="function")showOnboardingTour();},400);} }
 

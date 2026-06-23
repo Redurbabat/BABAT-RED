@@ -6,8 +6,8 @@
   --panel:rgba(255,255,255,0.92);--panel2:rgba(241,243,250,0.94);
   --txt:#1a1a2e;--muted:#6b7280;--border:rgba(210,210,235,0.75);
   --radius:16px;--shadow:0 4px 24px rgba(0,0,0,0.07);--nav-h:72px;
-  --touch:44px;/* min touch target */
-  --sp:16px;/* standard spacing */
+  --touch:44px;--sp:16px;
+  --ws-color:#f59e0b;
 }
 [data-mode="dunkel"]{
   --bg:#0d0f1a;--glass:rgba(20,23,38,0.92);--glass-border:rgba(255,255,255,0.09);
@@ -167,13 +167,20 @@ main{max-width:680px;margin:0 auto;padding:14px 16px;padding-bottom:calc(var(--n
 .tps-mcell .badge{font-size:9px;background:var(--accent);color:#fff;border-radius:5px;padding:1px 4px;font-weight:700;text-align:center}
 .tps-mcell.weekend{background:var(--bg)}
 .spcell{background:var(--panel2);border-radius:10px;padding:7px;font-size:12px;min-height:54px;cursor:pointer;transition:.12s}.spcell:hover{box-shadow:0 0 0 2px var(--accent) inset}
-#bottomNav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:var(--glass);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-top:1px solid var(--glass-border);display:flex;align-items:center;justify-content:space-around;padding:0 4px env(safe-area-inset-bottom,8px);z-index:40;box-shadow:0 -2px 20px rgba(0,0,0,0.06)}
-#bottomNav button{background:transparent;color:var(--muted);border:none;border-radius:14px;padding:7px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;min-height:52px;transition:color .15s,transform .12s;font-size:11px;font-weight:700;position:relative;overflow:visible}
-#bottomNav button.active{color:var(--accent)}
-#bottomNav button.active .nav-ico{transform:translateY(-2px)}
-#bottomNav button.active::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:20px;height:3px;background:var(--accent);border-radius:99px}
-#bottomNav button:active{transform:scale(.9)}
-.nav-ico{font-size:22px;line-height:1;transition:transform .15s}
-.nav-lbl{font-size:11px;font-weight:700;letter-spacing:.01em}
+/* ===== WORKSPACE NAV ===== */
+#wsNav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:var(--glass);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-top:1px solid var(--glass-border);display:flex;align-items:center;justify-content:space-around;padding:0 2px env(safe-area-inset-bottom,8px);z-index:40;box-shadow:0 -2px 20px rgba(0,0,0,0.06)}
+#wsNav button{background:transparent;color:var(--muted);border:none;border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;min-height:52px;transition:color .15s,transform .12s;position:relative;overflow:visible;flex:1}
+#wsNav button.active{color:var(--ws-color)}
+#wsNav button.active .ws-ico{transform:translateY(-2px)}
+#wsNav button.active::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:20px;height:3px;background:var(--ws-color);border-radius:99px;transition:background .3s}
+#wsNav button:active{transform:scale(.9)}
+.ws-ico{font-size:20px;line-height:1;transition:transform .15s}
+.ws-lbl{font-size:10px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+/* ===== SUB NAV ===== */
+#subNav{display:flex;gap:8px;padding:10px 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border);position:sticky;top:56px;z-index:29;min-height:56px;align-items:center}
+#subNav::-webkit-scrollbar{display:none}
+#subNav:empty{display:none}
+.subnav-btn{background:var(--panel2);color:var(--muted);border:1.5px solid var(--border);border-radius:99px;padding:7px 14px;font-size:12px;font-weight:700;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center;gap:5px;transition:all .15s;flex-shrink:0;cursor:pointer}
+.subnav-btn.active{background:var(--ws-color);color:#fff;border-color:var(--ws-color)}
 .fab-item{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.12);white-space:nowrap;transition:.15s}.fab-item:hover{background:var(--panel2)}
-@media(max-width:600px){main{padding:12px;padding-bottom:calc(var(--nav-h)+16px)}.cell{min-height:56px}.spgrid{font-size:10px}#bottomNav button{min-width:48px;padding:6px 8px}}
+@media(max-width:600px){main{padding:12px;padding-bottom:calc(var(--nav-h)+16px)}.cell{min-height:56px}.spgrid{font-size:10px}#wsNav button{padding:5px 6px}}

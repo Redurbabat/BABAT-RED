@@ -71,6 +71,7 @@
     <button class="icon" id="timerBtn" aria-label="Timer" onclick="toggleGlobalTimer()" style="font-size:18px;display:none" title="Timer">⏱️</button>
     <div class="avatar grad" role="button" aria-label="Menü öffnen" tabindex="0" style="color:#fff" id="avatarBtn" onclick="openMenu()">🙂</div>
   </header>
+  <div id="subNav"></div>
   <main>
     <section id="view-home"></section>
     <section id="view-kalender" class="hidden"></section>
@@ -93,12 +94,13 @@
     <section id="view-auto" class="hidden"></section>
     <section id="view-erinnerungen" class="hidden"></section>
   </main>
-  <nav id="bottomNav">
-    <button data-view="home" onclick="showView('home')"><span class="nav-ico">🏠</span><span class="nav-lbl" id="nav-lbl-home">Home</span></button>
-    <button data-view="kalender" onclick="showView('kalender')"><span class="nav-ico">📅</span><span class="nav-lbl" id="nav-lbl-kalender">Kalender</span></button>
-    <button data-view="schule" onclick="showView('schule')"><span class="nav-ico">🎓</span><span class="nav-lbl" id="nav-lbl-schule">Schule</span></button>
-    <button data-view="baustelle" onclick="showView('baustelle')"><span class="nav-ico">🏗️</span><span class="nav-lbl" id="nav-lbl-baustelle">Arbeit</span></button>
-    <button onclick="openMenu()"><span class="nav-ico">☰</span><span class="nav-lbl" id="nav-lbl-mehr">Mehr</span></button>
+  <nav id="wsNav">
+    <button data-ws="privat"  onclick="showWorkspace('privat')"><span class="ws-ico">🏠</span><span class="ws-lbl">Privat</span></button>
+    <button data-ws="schule"  onclick="showWorkspace('schule')"><span class="ws-ico">🎓</span><span class="ws-lbl">Schule</span></button>
+    <button data-ws="arbeit"  onclick="showWorkspace('arbeit')"><span class="ws-ico">🏗️</span><span class="ws-lbl">Arbeit</span></button>
+    <button data-ws="lernen"  onclick="showWorkspace('lernen')"><span class="ws-ico">📚</span><span class="ws-lbl">Lernen</span></button>
+    <button data-ws="finanzen" onclick="showWorkspace('finanzen')"><span class="ws-ico">💰</span><span class="ws-lbl">Finanzen</span></button>
+    <button onclick="openMenu()"><span class="ws-ico">☰</span><span class="ws-lbl">Mehr</span></button>
   </nav>
 </div>
 <div id="menuRoot"></div>
@@ -116,6 +118,7 @@
 <script src="js/gewohnheiten.js"></script>
 <script src="js/gesundheit.js"></script>
 <script src="js/misc.js"></script>
+<script src="js/workspace.js"></script>
 <script src="js/init.js"></script>
 </body>
 </html>
