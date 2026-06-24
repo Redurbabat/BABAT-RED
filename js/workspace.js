@@ -30,6 +30,7 @@ const WORKSPACES = [
   {
     id: "lernen", name: "Lernen", ico: "📚", color: "#22c55e",
     tabs: [
+      {id:"sprachen",    lbl:"Sprachen",     ico:"🌍", view:"sprachen",    before:()=>{renderSprachen();}},
       {id:"gewohnheiten",lbl:"Gewohnheiten", ico:"🏅", view:"gewohnheiten"},
       {id:"flashcards",  lbl:"Lernkarten",  ico:"🃏", view:"flashcards"},
       {id:"buecher",     lbl:"Bücher",       ico:"📖", view:"buecher"},
@@ -324,12 +325,21 @@ function renderLernenDashboard(){
   const doneG=gwh.filter(g=>(g.checks||[]).includes(today)).length;
   const fc=DB.flashcards||[];
   const buecher=(DB.buecher||[]).filter(b=>b.status==="lese");
+  // language stats
+  const spDe=DB.sprachen?.de;
+  const spStreak=spDe?.streak||0;
+  const spNiv=spDe?.niveau||"–";
+  const spPct=spDe?Math.round(["A1","A2","B1","B2","C1","C2"].reduce((s,n)=>s+(spDe.niveauFortschritt?.[n]||0),0)/600*100):0;
 
   el.innerHTML=`
 <div style="background:linear-gradient(135deg,#22c55e,#059669);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
   <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,.06);border-radius:50%"></div>
   <div style="font-size:13px;opacity:.8;font-weight:600;margin-bottom:16px">📚 LERNEN & ENTWICKLUNG</div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+    <div onclick="showWsTab('lernen','sprachen')" style="background:rgba(255,255,255,.2);border-radius:14px;padding:12px;text-align:center;cursor:pointer;backdrop-filter:blur(10px)">
+      <div style="font-size:24px;font-weight:800">🇩🇪 ${spNiv}</div>
+      <div style="font-size:11px;opacity:.8;margin-top:4px">Deutsch</div>
+    </div>
     <div onclick="showWsTab('lernen','gewohnheiten')" style="background:rgba(255,255,255,.2);border-radius:14px;padding:12px;text-align:center;cursor:pointer;backdrop-filter:blur(10px)">
       <div style="font-size:28px;font-weight:800">${doneG}/${gwh.length||0}</div>
       <div style="font-size:11px;opacity:.8;margin-top:4px">Habits heute</div>
@@ -338,12 +348,28 @@ function renderLernenDashboard(){
       <div style="font-size:28px;font-weight:800">${fc.length}</div>
       <div style="font-size:11px;opacity:.8;margin-top:4px">Lernkarten</div>
     </div>
-    <div onclick="showWsTab('lernen','buecher')" style="background:rgba(255,255,255,.2);border-radius:14px;padding:12px;text-align:center;cursor:pointer;backdrop-filter:blur(10px)">
-      <div style="font-size:28px;font-weight:800">${buecher.length}</div>
-      <div style="font-size:11px;opacity:.8;margin-top:4px">Am Lesen</div>
-    </div>
   </div>
 </div>
+
+<!-- Deutsch Widget -->
+<div onclick="showWsTab('lernen','sprachen')" class="card" style="padding:16px;margin-bottom:16px;cursor:pointer;border:2px solid rgba(34,197,94,.3)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">🌍 SPRACHEN LERNEN</span>
+    <span style="font-size:12px;color:#22c55e;font-weight:600">Öffnen →</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <div style="font-size:36px">🇩🇪</div>
+    <div style="flex:1">
+      <div style="font-weight:800;font-size:15px">Deutsch · ${spNiv} → ${spDe?.ziel||"C2"}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px">🔥 ${spStreak} Tage · ${spPct}% gesamt</div>
+      <div style="height:4px;background:var(--border);border-radius:99px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${spPct}%;background:#22c55e;border-radius:99px;transition:width .5s"></div></div>
+    </div>
+  </div>
+  ${spDe?`<div style="display:flex;gap:8px;margin-top:12px">
+    <button onclick="event.stopPropagation();showWsTab('lernen','sprachen')" style="flex:1;padding:10px;border-radius:10px;background:#22c55e;color:#fff;border:none;font-size:13px;font-weight:700;cursor:pointer">▶ Weiterlernen</button>
+  </div>`:`<div style="text-align:center;margin-top:10px;font-size:13px;color:var(--muted)">Tippe um Deutsch zu starten 🚀</div>`}
+</div>
+
 ${gwh.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
     <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">🏅 GEWOHNHEITEN HEUTE</span>
