@@ -249,11 +249,11 @@ async function unlockSync(){ const s=DB.settings.sync; if(!s||!s.auto||!s.url||!
     const lp=DB.pwHash, ls=DB.settings.sync; DB=deepMerge(DB,rows[0].data); DB.pwHash=lp||DB.pwHash; DB.settings.sync=ls;
     save(); openFach=null; applyTheme(); document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); }catch(e){} }
 /* ===================== NAVIGATION ===================== */
-const ALL_VIEWS=["home","kalender","schule","baustelle","statistik","notfall","passwort","tagebuch","finanzen","gewohnheiten","rezepte","einstellungen","einkaufsliste","flashcards","gesundheit","buecher","ziele","kontakte","auto","erinnerungen"];
+const ALL_VIEWS=["home","kalender","schule","baustelle","statistik","notfall","passwort","tagebuch","finanzen","gewohnheiten","rezepte","einstellungen","einkaufsliste","flashcards","gesundheit","buecher","ziele","kontakte","auto","erinnerungen","sprachen"];
 function showView(v){
   window._curView=v;
   ALL_VIEWS.forEach(x=>document.getElementById("view-"+x).classList.toggle("hidden",x!==v));
-  const renders={home:()=>{if(typeof renderWsDashboard==="function")renderWsDashboard(getWs(DB.settings.workspace||"privat"));},einstellungen:renderEinstellungen,statistik:renderStatistik,notfall:renderNotfall,passwort:renderPasswort,tagebuch:renderTagebuch,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,rezepte:renderRezepte,einkaufsliste:renderEinkaufsliste,flashcards:renderFlashcards,gesundheit:renderGesundheit,buecher:renderBuecher,ziele:renderZiele,kontakte:renderKontakte,auto:renderAuto,erinnerungen:renderErinnerungen};
+  const renders={home:()=>{if(typeof renderWsDashboard==="function")renderWsDashboard(getWs(DB.settings.workspace||"privat"));},einstellungen:renderEinstellungen,statistik:renderStatistik,notfall:renderNotfall,passwort:renderPasswort,tagebuch:renderTagebuch,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,rezepte:renderRezepte,einkaufsliste:renderEinkaufsliste,flashcards:renderFlashcards,gesundheit:renderGesundheit,buecher:renderBuecher,ziele:renderZiele,kontakte:renderKontakte,auto:renderAuto,erinnerungen:renderErinnerungen,sprachen:renderSprachen};
   trackAktion(v);
   updateNavBadges();
   applyViewColor(v);
