@@ -1,9 +1,9 @@
-const CACHE="babat-red-v16";
+const CACHE="babat-red-v17";
 const ASSETS=["/","index.html","manifest.json","style.css",
   "js/db.js","js/lang.js","js/auth.js","js/utils.js",
   "js/kalender.js","js/schule.js","js/baustelle.js","js/einstellungen.js",
   "js/finanzen.js","js/gewohnheiten.js","js/gesundheit.js",
-  "js/misc.js","js/sprachen.js","js/workspace.js","js/init.js"];
+  "js/misc.js","js/sprachen.js","js/workspace.js","js/pro.js","js/init.js"];
 
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting();});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});

@@ -356,7 +356,23 @@ ${todos.length?`<div style="background:var(--card);border-radius:18px;padding:14
     <div onclick="(()=>{const todo=(DB.todos||[]).find(x=>x.id==='${t.id}');if(todo){todo.done=true;save();renderWsDashboard(getWs('schule'));}})()" style="width:22px;height:22px;border-radius:7px;border:2.5px solid #4f5bd5;flex-shrink:0;cursor:pointer"></div>
     <div style="font-size:13px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.text)}</div>
   </div>`).join("")}
-</div>`:""}`;
+</div>`:""}
+
+<!-- NOTENTREND -->
+${withAvg.length>=2?`<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:10px">📈 NOTENTREND</div>
+  ${typeof renderNoteTrendSVG==="function"?renderNoteTrendSVG(withAvg.flatMap(({f})=>(DB.noten||[]).filter(n=>n.fachId===f.id).slice(-8))):""}
+</div>`:""}
+
+<!-- KI ASSISTENT -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+  <button onclick="showAIAssistant('Schule Dashboard')" style="padding:14px;border-radius:16px;background:linear-gradient(135deg,#4f5bd5,#962fbf);color:#fff;font-size:13px;font-weight:700;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+    <span>🤖</span> KI-Assistent
+  </button>
+  <button onclick="showAILernplan()" style="padding:14px;border-radius:16px;background:var(--panel);color:var(--txt);font-size:13px;font-weight:700;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+    <span>📅</span> Lernplan
+  </button>
+</div>`;
 }
 
 /* ===== ARBEIT DASHBOARD ===== */
@@ -505,7 +521,21 @@ ${buecher.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px"
       <div style="font-size:11px;color:var(--muted)">${esc(b.author||"")}</div>
     </div>
   </div>`).join("")}
-</div>`:""}`;
+</div>`:""}
+
+<!-- XP LEVEL BAR -->
+${typeof renderXPBar==="function"?renderXPBar():""}
+
+<!-- STREAK HEATMAP -->
+<div id="lernenHeatmap" class="card" style="padding:14px 16px;margin-bottom:16px"></div>`;
+  // Render heatmap after DOM update
+  setTimeout(()=>{
+    const hel=document.getElementById("lernenHeatmap");
+    if(hel&&typeof renderHeatmap==="function"){
+      const gwDates=gwh.flatMap(g=>g.checks||[]);
+      renderHeatmap([...new Set(gwDates)],hel);
+    }
+  },50);
 }
 
 /* ===== FINANZEN DASHBOARD ===== */
