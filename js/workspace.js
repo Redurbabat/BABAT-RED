@@ -215,16 +215,23 @@ ${typeof geburtstagHeuteKontakte==="function"?geburtstagHeuteKontakte():""}${typ
 /* ===== SCHULE DASHBOARD ===== */
 function renderSchuleDashboard(){
   const el=document.getElementById("view-home");
-  const today=iso(new Date()); const today2=new Date(); today2.setHours(0,0,0,0);
+  const today=iso(new Date()); const now=new Date(); now.setHours(0,0,0,0);
   const faecher=DB.faecher||[];
   const activeSem=(DB.semester||[]).find(s=>s.id==="sem_j1s2")||(DB.semester||[])[0];
   const semFaecher=activeSem?faecher.filter(f=>f.semesterId===activeSem.id):faecher;
   const withAvg=semFaecher.map(f=>({f,avg:fachSchnitt(f)})).filter(x=>x.avg>0).sort((a,b)=>b.avg-a.avg);
   const total=withAvg.length?withAvg.reduce((s,x)=>s+x.avg,0)/withAvg.length:null;
-  const offHA=(DB.hausaufgaben||[]).filter(h=>!h.done).length;
-  const bald=(DB.pruefungen||[]).filter(p=>{const d=p.date||p.datum;return d&&d>=today;}).sort((a,b)=>(a.date||a.datum).localeCompare(b.date||b.datum)).slice(0,3);
+  const allHA=(DB.hausaufgaben||[]).filter(h=>!h.done).sort((a,b)=>(a.faellig||"9999").localeCompare(b.faellig||"9999"));
+  const offHA=allHA.length;
+  const bald=(DB.pruefungen||[]).filter(p=>{const d=p.date||p.datum;return d&&d>=today;}).sort((a,b)=>(a.date||a.datum).localeCompare(b.date||b.datum));
   const schulende=new Date("2026-07-04");
-  const daysLeft=Math.max(0,Math.ceil((schulende-today2)/86400000));
+  const daysLeft=Math.max(0,Math.ceil((schulende-now)/86400000));
+  // Heutiger Stundenplan (0=Mo…4=Fr, getDay: 0=So, 1=Mo…)
+  const jsDay=new Date().getDay(); // 0=So,1=Mo…6=Sa
+  const todayTag=jsDay>=1&&jsDay<=5?jsDay-1:-1; // 0=Mo…4=Fr, -1 = Wochenende
+  const todaySlots=todayTag>=0?DB.stundenplan.filter(s=>s.tag===todayTag).sort((a,b)=>a.stunde-b.stunde):[];
+  const tom=iso(addDays(new Date(),1));
+  const todos=(DB.todos||[]).filter(t=>!t.done);
 
   el.innerHTML=`
 <div style="background:linear-gradient(135deg,#4f5bd5,#962fbf);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
@@ -232,7 +239,7 @@ function renderSchuleDashboard(){
   <div style="font-size:13px;opacity:.8;font-weight:600;margin-bottom:4px">🎓 SCHULE</div>
   <div style="font-size:11px;opacity:.6;margin-bottom:16px">${activeSem?esc(activeSem.name):"Aktuelles Semester"}</div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-    <div style="background:rgba(255,255,255,.2);border-radius:14px;padding:12px;text-align:center;backdrop-filter:blur(10px)">
+    <div onclick="showWsTab('schule','noten')" style="background:rgba(255,255,255,.2);border-radius:14px;padding:12px;text-align:center;cursor:pointer;backdrop-filter:blur(10px)">
       <div style="font-size:28px;font-weight:800">${total?total.toFixed(2):"–"}</div>
       <div style="font-size:11px;opacity:.8;margin-top:4px">Ø Note</div>
     </div>
@@ -246,34 +253,110 @@ function renderSchuleDashboard(){
     </div>
   </div>
 </div>
-${withAvg.length?`<div style="background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">📊 NOTEN ÜBERSICHT</span>
-    <span onclick="showWsTab('schule','noten')" style="font-size:12px;color:#4f5bd5;font-weight:600;cursor:pointer">Alle →</span>
+
+<!-- SCHNELL-AKTIONEN -->
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px">
+  <button onclick="showWsTab('schule','hausaufgaben');setTimeout(()=>{const i=document.getElementById('ha_titel');if(i){i.focus();}},200)" style="padding:14px;border-radius:16px;background:var(--card);border:2px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;color:var(--txt);display:flex;align-items:center;gap:8px;justify-content:center;box-shadow:var(--shadow)">
+    <span style="font-size:20px">📝</span> Hausaufgabe
+  </button>
+  <button onclick="showWsTab('schule','noten')" style="padding:14px;border-radius:16px;background:var(--card);border:2px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;color:var(--txt);display:flex;align-items:center;gap:8px;justify-content:center;box-shadow:var(--shadow)">
+    <span style="font-size:20px">🏆</span> Note eintragen
+  </button>
+  <button onclick="showWsTab('schule','stundenplan')" style="padding:14px;border-radius:16px;background:var(--card);border:2px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;color:var(--txt);display:flex;align-items:center;gap:8px;justify-content:center;box-shadow:var(--shadow)">
+    <span style="font-size:20px">🗓️</span> Stundenplan
+  </button>
+  <button onclick="showWsTab('schule','pruefungen')" style="padding:14px;border-radius:16px;background:var(--card);border:2px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;color:var(--txt);display:flex;align-items:center;gap:8px;justify-content:center;box-shadow:var(--shadow)">
+    <span style="font-size:20px">✏️</span> Prüfung eintragen
+  </button>
+</div>
+
+<!-- HEUTE IM UNTERRICHT -->
+<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">📅 HEUTE IM UNTERRICHT</span>
+    <span onclick="showWsTab('schule','stundenplan')" style="font-size:12px;color:#4f5bd5;font-weight:600;cursor:pointer">Bearbeiten →</span>
   </div>
-  ${withAvg.map(({f,avg})=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;cursor:pointer" onclick="openFach='${f.id}';showWsTab('schule','noten')">
-    <div style="flex:1;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}</div>
-    <div style="width:80px;height:5px;background:var(--border);border-radius:99px;overflow:hidden;flex-shrink:0">
-      <div style="height:100%;width:${Math.round(avg/6*100)}%;background:${gradeColor(avg)};border-radius:99px"></div>
-    </div>
-    <div style="font-size:14px;font-weight:800;color:${gradeColor(avg)};width:32px;text-align:right;flex-shrink:0">${avg.toFixed(1)}</div>
-  </div>`).join("")}
-</div>`:""}
-${bald.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+  ${todayTag<0?`<div style="text-align:center;padding:12px 0;color:var(--muted);font-size:14px">🎉 Wochenende — kein Unterricht</div>`:
+    todaySlots.length?`<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">
+      ${todaySlots.map(s=>`<div style="flex-shrink:0;background:${s.color||'#4f5bd5'}22;border:2px solid ${s.color||'#4f5bd5'}44;border-radius:14px;padding:10px 14px;min-width:90px;text-align:center">
+        <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:4px">${s.stunde+1}. Stunde</div>
+        <div style="font-weight:800;font-size:14px;color:${s.color||'#4f5bd5'}">${esc(s.name)}</div>
+        ${s.raum?`<div style="font-size:10px;color:var(--muted);margin-top:3px">📍 ${esc(s.raum)}</div>`:""}
+      </div>`).join("")}
+    </div>`:
+    `<div style="text-align:center;padding:12px 0;color:var(--muted);font-size:13px">Noch kein Stundenplan eingetragen.<br><span onclick="showWsTab('schule','stundenplan')" style="color:#4f5bd5;font-weight:600;cursor:pointer">Stundenplan anlegen →</span></div>`
+  }
+</div>
+
+<!-- HAUSAUFGABEN -->
+<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">📚 HAUSAUFGABEN${offHA>0?" ("+offHA+" offen)":""}</span>
+    <span onclick="showWsTab('schule','hausaufgaben')" style="font-size:12px;color:#4f5bd5;font-weight:600;cursor:pointer">Alle →</span>
+  </div>
+  ${allHA.length?allHA.slice(0,5).map(h=>{
+    const f=DB.faecher.find(f=>f.id===h.fachId);
+    const due=h.faellig;
+    const overdue=due&&due<today;
+    const dueLabel=!due?"":due===today?`<span style="color:#ef4444;font-weight:700">⚠️ Heute!</span>`:due===tom?`<span style="color:#f59e0b;font-weight:700">Morgen</span>`:overdue?`<span style="color:#ef4444;font-weight:700">Überfällig!</span>`:`<span style="color:var(--muted)">${fmtDate(due)}</span>`;
+    return`<div style="display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:${overdue?"rgba(239,68,68,.08)":"var(--panel2)"};margin-bottom:7px;border:1px solid ${overdue?"rgba(239,68,68,.25)":"transparent"}">
+      <div onclick="toggleHA('${h.id}');renderWsDashboard(getWs('schule'))" style="width:22px;height:22px;border-radius:7px;border:2.5px solid ${overdue?"#ef4444":"#4f5bd5"};flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s"></div>
+      <div style="flex:1;min-width:0;cursor:pointer" onclick="showWsTab('schule','hausaufgaben')">
+        <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.titel)}</div>
+        <div style="font-size:11px;margin-top:2px">${f?`<span style="color:${f.color||'#4f5bd5'};font-weight:600">${esc(f.name)}</span>`:""}${due?" · "+dueLabel:""}</div>
+      </div>
+    </div>`;
+  }).join(""):`<div style="text-align:center;padding:12px 0;color:var(--muted);font-size:13px">✅ Keine offenen Hausaufgaben!<br><span onclick="showWsTab('schule','hausaufgaben')" style="color:#4f5bd5;font-weight:600;cursor:pointer">Hausaufgabe hinzufügen →</span></div>`}
+  ${allHA.length>5?`<div onclick="showWsTab('schule','hausaufgaben')" style="text-align:center;padding:8px;font-size:12px;color:#4f5bd5;font-weight:600;cursor:pointer">+ ${allHA.length-5} weitere anzeigen →</div>`:""}
+</div>
+
+<!-- NÄCHSTE PRÜFUNGEN -->
+<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
     <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">✏️ NÄCHSTE PRÜFUNGEN</span>
     <span onclick="showWsTab('schule','pruefungen')" style="font-size:12px;color:#4f5bd5;font-weight:600;cursor:pointer">Alle →</span>
   </div>
-  ${bald.map(p=>{const d=p.date||p.datum;const diff=Math.ceil((new Date(d)-new Date(today))/86400000);return`<div style="display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px">
-    <div style="width:36px;height:36px;border-radius:10px;background:#4f5bd522;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">✏️</div>
+  ${bald.length?bald.slice(0,4).map(p=>{const d=p.date||p.datum;const diff=Math.ceil((new Date(d)-new Date(today))/86400000);return`<div style="display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px">
+    <div style="width:38px;height:38px;border-radius:12px;background:#4f5bd522;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">✏️</div>
     <div style="flex:1;min-width:0">
       <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.fach||p.titel||"Prüfung")}</div>
       <div style="font-size:12px;color:var(--muted)">${fmtDate(d)}</div>
     </div>
-    <span style="font-size:12px;font-weight:700;color:${diff<=3?"#ef4444":diff<=7?"#f59e0b":"#4f5bd5"};white-space:nowrap">in ${diff} T.</span>
-  </div>`}).join("")}
-</div>`:""}
-${typeof hausaufgabenHomeWidget==="function"?hausaufgabenHomeWidget():""}`;
+    <span style="font-size:12px;font-weight:800;color:${diff<=3?"#ef4444":diff<=7?"#f59e0b":"#4f5bd5"};white-space:nowrap;flex-shrink:0">${diff===0?"Heute!":diff===1?"Morgen":"in "+diff+" T."}</span>
+  </div>`;}).join(""):`<div style="text-align:center;padding:12px 0;color:var(--muted);font-size:13px">Keine bevorstehenden Prüfungen<br><span onclick="showWsTab('schule','pruefungen')" style="color:#4f5bd5;font-weight:600;cursor:pointer">Prüfung eintragen →</span></div>`}
+</div>
+
+<!-- NOTEN ÜBERSICHT -->
+${withAvg.length?`<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">📊 NOTEN ÜBERSICHT</span>
+    <span style="font-size:14px;font-weight:800;color:${gradeColor(total)}">${total?("Ø "+total.toFixed(2)):""}</span>
+  </div>
+  ${withAvg.map(({f,avg})=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer" onclick="openFach='${f.id}';showWsTab('schule','noten')">
+    <div style="width:8px;height:28px;border-radius:99px;background:${f.color||gradeColor(avg)};flex-shrink:0"></div>
+    <div style="flex:1;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}</div>
+    <div style="width:80px;height:6px;background:var(--border);border-radius:99px;overflow:hidden;flex-shrink:0">
+      <div style="height:100%;width:${Math.round(avg/6*100)}%;background:${gradeColor(avg)};border-radius:99px"></div>
+    </div>
+    <div style="font-size:15px;font-weight:800;color:${gradeColor(avg)};width:34px;text-align:right;flex-shrink:0">${avg.toFixed(1)}</div>
+  </div>`).join("")}
+</div>`:
+`<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:10px">📊 NOTEN ÜBERSICHT</div>
+  <div style="text-align:center;padding:12px 0;color:var(--muted);font-size:13px">Noch keine Noten eingetragen<br><span onclick="showWsTab('schule','noten')" style="color:#4f5bd5;font-weight:600;cursor:pointer">Fach & Noten hinzufügen →</span></div>
+</div>`}
+
+<!-- TO-DOS -->
+${todos.length?`<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">✅ TO-DOS (${todos.length} offen)</span>
+    <span onclick="showWsTab('schule','hausaufgaben');schuleMode='todos';renderSchule()" style="font-size:12px;color:#4f5bd5;font-weight:600;cursor:pointer">Alle →</span>
+  </div>
+  ${todos.slice(0,3).map(t=>`<div style="display:flex;gap:10px;align-items:center;padding:9px;border-radius:12px;background:var(--panel2);margin-bottom:7px">
+    <div onclick="(()=>{const todo=(DB.todos||[]).find(x=>x.id==='${t.id}');if(todo){todo.done=true;save();renderWsDashboard(getWs('schule'));}})()" style="width:22px;height:22px;border-radius:7px;border:2.5px solid #4f5bd5;flex-shrink:0;cursor:pointer"></div>
+    <div style="font-size:13px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.text)}</div>
+  </div>`).join("")}
+</div>`:""}`;
 }
 
 /* ===== ARBEIT DASHBOARD ===== */
