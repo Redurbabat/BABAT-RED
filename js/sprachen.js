@@ -2,6 +2,7 @@
 let _spLang=null,_spView="liste",_spKontext="alltag";
 let _spGramThema=null,_spQuizQ=[],_spQuizIdx=0,_spQuizSess={r:0,f:0};
 let _spVokabList=[],_spVokabIdx=0,_spFlipped=false,_spSessionStart=null;
+let _spWritingSelected=null,_spWritingResult=null;
 
 /* ===== KONFIGURATION ===== */
 const SP_CONF={
@@ -480,7 +481,7 @@ function renderSprachen(){
 }
 
 function renderSpView(el){
-  const map={dashboard:renderSpDashboard,vokabular:renderSpVokabular,flashcard:renderSpFlashcard,grammatik:renderSpGrammatik,grammatikthema:renderSpGrammThema,quiz:renderSpQuiz,statistiken:renderSpStatistiken,fehler:renderSpFehler};
+  const map={dashboard:renderSpDashboard,vokabular:renderSpVokabular,flashcard:renderSpFlashcard,grammatik:renderSpGrammatik,grammatikthema:renderSpGrammThema,quiz:renderSpQuiz,statistiken:renderSpStatistiken,fehler:renderSpFehler,writing:renderSpWriting};
   (map[_spView]||renderSpDashboard)(el);
 }
 
@@ -492,7 +493,7 @@ function spGo(view,extra){
 }
 
 function spBack(){
-  const map={vokabular:"dashboard",flashcard:"vokabular",grammatik:"dashboard",grammatikthema:"grammatik",quiz:"dashboard",statistiken:"dashboard",fehler:"dashboard"};
+  const map={vokabular:"dashboard",flashcard:"vokabular",grammatik:"dashboard",grammatikthema:"grammatik",quiz:"dashboard",statistiken:"dashboard",fehler:"dashboard",writing:"dashboard"};
   _spView=map[_spView]||"dashboard";
   renderSprachen();
   window.scrollTo({top:0,behavior:"smooth"});
@@ -630,6 +631,13 @@ function renderSpDashboard(el){
     <div style="font-weight:700;font-size:14px">Statistiken</div>
     <div style="font-size:12px;color:var(--muted)">Fortschritt sehen</div>
   </button>
+  <button onclick="_spWritingSelected=null;_spWritingResult=null;spGo('writing')" style="padding:16px;border-radius:16px;background:linear-gradient(135deg,rgba(79,91,213,.12),rgba(150,47,191,.12));border:2px solid #4f5bd555;cursor:pointer;text-align:left;box-shadow:var(--shadow);grid-column:span 2">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="font-size:28px">✍️</div>
+      <div><div style="font-weight:700;font-size:14px">Schreiben mit KI-Feedback</div><div style="font-size:12px;color:var(--muted)">Text schreiben · Claude korrigiert · Fehler speichern</div></div>
+      <div style="margin-left:auto;font-size:18px;color:#4f5bd5">→</div>
+    </div>
+  </button>
 </div>
 
 <!-- Tagesplan -->
@@ -728,6 +736,7 @@ function buildTagesplan(d){
     {id:"vokab",ico:"📚",lbl:`10 neue Wörter auf ${niv}`,min:10,typ:"Vokabular",action:"spGo('vokabular')"},
     {id:"gramm",ico:"📖",lbl:`Grammatik: ${getNextGrammName(d)}`,min:15,typ:"Grammatik",action:"spGo('grammatik')"},
     {id:"quiz",ico:"🎯",lbl:"Schnell-Quiz (10 Fragen)",min:5,typ:"Quiz",action:"spStartQuiz()"},
+    {id:"writing",ico:"✍️",lbl:"Schreiben mit KI-Feedback",min:10,typ:"Schreiben",action:"_spWritingSelected=null;_spWritingResult=null;spGo('writing')"},
   ];
   if(wdhFällig>0)plan.push({id:"wdh",ico:"🔄",lbl:`${Math.min(wdhFällig,20)} Wörter wiederholen`,min:8,typ:"Wiederholung",action:"spStartWiederholung()"});
   return plan;
@@ -1151,3 +1160,318 @@ function spMarkTagesplan(id){
   if(d.tagesplanErledigt?.datum!==today)d.tagesplanErledigt={datum:today,ids:[]};
   if(!d.tagesplanErledigt.ids.includes(id))d.tagesplanErledigt.ids.push(id);
 }
+
+/* ===== SCHREIB-PROMPTS ===== */
+const WRITING_PROMPTS={
+  A1:{
+    alltag:[
+      {id:"a1_al_1",titel:"Mein Tag",aufgabe:"Beschreibe deinen typischen Tag. Was machst du morgens, mittags und abends?",tipps:"Nutze Zeitwörter: morgens, dann, danach, abends. Schreibe Verben im Präsens: ich esse, ich gehe, ich schlafe."},
+      {id:"a1_al_2",titel:"Meine Familie",aufgabe:"Schreibe über deine Familie. Wer gehört dazu? Wie sind sie?",tipps:"Nutze Possessivpronomen: mein/meine. Beschreibe mit Adjektiven: Er ist groß. Sie ist nett."},
+      {id:"a1_al_3",titel:"Meine Stadt",aufgabe:"Beschreibe die Stadt oder den Ort, wo du wohnst. Was gibt es dort?",tipps:"Nutze: Es gibt, Ich wohne in, Die Stadt ist, Man kann"},
+    ],
+    beruf:[
+      {id:"a1_be_1",titel:"Mein Beruf",aufgabe:"Beschreibe deinen Beruf. Was machst du bei der Arbeit? Wann arbeitest du?",tipps:"Nutze: Ich arbeite als ..., Ich beginne um ..., Ich mache ..."},
+      {id:"a1_be_2",titel:"Mein Arbeitsplatz",aufgabe:"Beschreibe deinen Arbeitsplatz. Wie ist es dort? Was brauchst du für die Arbeit?",tipps:"Nutze: Der/Die/Das ... ist, Ich brauche, Es gibt"},
+    ],
+    schule:[
+      {id:"a1_sc_1",titel:"Meine Schule",aufgabe:"Beschreibe deine Schule. Was lernst du? Wann hast du Unterricht?",tipps:"Nutze: In der Schule lerne ich, Mein Lehrer/Meine Lehrerin heißt, Der Unterricht beginnt um"},
+      {id:"a1_sc_2",titel:"Mein Lieblingsfach",aufgabe:"Was ist dein Lieblingsfach? Warum magst du es?",tipps:"Nutze: Ich mag ..., weil ..., Das Fach ist ... (interessant/schwierig/leicht)"},
+    ],
+  },
+  A2:{
+    alltag:[
+      {id:"a2_al_1",titel:"Mein letztes Wochenende",aufgabe:"Erzähle von deinem letzten Wochenende. Was hast du gemacht? Mit wem?",tipps:"Nutze Perfekt: Ich habe ... gemacht, Ich bin ... gegangen. Zeitangaben: Am Samstag, dann, danach, abends."},
+      {id:"a2_al_2",titel:"Ein Einkauf",aufgabe:"Beschreibe einen Einkauf. Wohin bist du gegangen? Was hast du gekauft und warum?",tipps:"Nutze Perfekt: Ich habe ... gekauft. Konjunktion weil: Ich habe ... gekauft, weil es ... war."},
+      {id:"a2_al_3",titel:"Mein Freund / Meine Freundin",aufgabe:"Beschreibe einen guten Freund oder eine gute Freundin. Wie sieht er/sie aus? Was macht ihr zusammen?",tipps:"Nutze Adjektivdeklination: ein netter Freund, eine gute Freundin. Reflexivverben: Wir treffen uns"},
+    ],
+    beruf:[
+      {id:"a2_be_1",titel:"Gestern auf der Arbeit",aufgabe:"Beschreibe was du gestern bei der Arbeit gemacht hast. Was war einfach? Was war schwierig?",tipps:"Nutze Perfekt für Handlungen: Ich habe ... installiert/repariert/geprüft. Komparativ: Es war schwieriger als ..."},
+      {id:"a2_be_2",titel:"Mein Kollege",aufgabe:"Schreibe über einen Kollegen oder eine Kollegin. Was macht er/sie? Wie ist er/sie?",tipps:"Nutze Relativsätze einfach: Er ist ein Kollege, der ... Reflexivverben: Er erinnert sich"},
+    ],
+    schule:[
+      {id:"a2_sc_1",titel:"Eine Prüfung",aufgabe:"Beschreibe eine Prüfung oder einen Test. Wie war sie? Was war schwierig oder einfach?",tipps:"Nutze Perfekt und Vergangenheitsform: Die Prüfung war, Ich habe ... geschrieben. Komparativ: Es war schwieriger als"},
+      {id:"a2_sc_2",titel:"Meine Lernroutine",aufgabe:"Wie lernst du Deutsch? Wann lernst du? Was machst du zum Üben?",tipps:"Nutze Modalverben: Ich muss, Ich kann, Ich will. Häufigkeitsadverbien: täglich, oft, manchmal"},
+    ],
+  },
+  B1:{
+    alltag:[
+      {id:"b1_al_1",titel:"Meine Freizeitaktivitäten",aufgabe:"Schreibe über deine Hobbys und Freizeitaktivitäten. Warum magst du sie? Wann und wie oft machst du sie?",tipps:"Nutze: Relativsätze (die/der/das ... ist), Konjunktionen weil/obwohl/wenn, Infinitiv mit zu"},
+      {id:"b1_al_2",titel:"Eine Reise planen",aufgabe:"Du planst eine Reise. Wohin möchtest du fahren? Was willst du dort machen? Warum hast du dieses Ziel gewählt?",tipps:"Nutze: Futur I (werde ... machen), Modalverben (möchte, will, soll), Infinitiv mit zu, Kausalsätze"},
+      {id:"b1_al_3",titel:"Ein Problem und eine Lösung",aufgabe:"Beschreibe ein Problem in deinem Alltag und erkläre, wie du es gelöst hast oder lösen würdest.",tipps:"Nutze: Konjunktiv II (würde, hätte, wäre), Plusquamperfekt (hatte ... gemacht), Konnektoren (deswegen, obwohl)"},
+    ],
+    beruf:[
+      {id:"b1_be_1",titel:"Ein Kundengespräch",aufgabe:"Schreibe einen kurzen Bericht über ein Gespräch mit einem Kunden. Was wollte der Kunde? Was hast du gemacht?",tipps:"Nutze: Indirekte Rede (Er sagte, dass ...), Perfekt und Präteritum, Modalverben im Kontext"},
+      {id:"b1_be_2",titel:"Warum ich meinen Beruf gewählt habe",aufgabe:"Erkläre warum du deinen Beruf gewählt hast. Was sind die Vor- und Nachteile?",tipps:"Nutze: einerseits ... andererseits, weil / da, Konjunktiv II für Wünsche (Ich hätte gerne ...)"},
+    ],
+    schule:[
+      {id:"b1_sc_1",titel:"Eine Zusammenfassung",aufgabe:"Schreibe eine kurze Zusammenfassung über ein Thema, das du kürzlich gelernt oder gelesen hast.",tipps:"Nutze: Konnektoren (zunächst, dann, schließlich), Passiv einfach (wird ... gemacht), Kausalsätze"},
+      {id:"b1_sc_2",titel:"Vergleich: Früher und heute",aufgabe:"Vergleiche dein Leben von vor 5 Jahren mit heute. Was hat sich verändert und warum?",tipps:"Nutze: Komparativ/Superlativ, Plusquamperfekt für Vergangenheit, Kontrast-Konnektoren (während, wohingegen)"},
+    ],
+  },
+  B2:{
+    alltag:[
+      {id:"b2_al_1",titel:"Pro und Contra: Social Media",aufgabe:"Diskutiere die Vor- und Nachteile von Social Media. Nenne mindestens 3 Argumente für jede Seite und ziehe ein Fazit.",tipps:"Nutze: Konnektoren (einerseits/andererseits, dennoch, wohingegen, infolgedessen), Nominalisierungen, Konzessivkonstruktionen"},
+      {id:"b2_al_2",titel:"Stellungnahme: Stadt oder Land",aufgabe:"Viele Menschen ziehen vom Land in die Stadt. Analysiere die Gründe, Folgen und nimm eine Stellung ein.",tipps:"Nutze: Passiv (wird gemacht/wurde durchgeführt), Konjunktiv II für Hypothesen, elaborierte Kausalsätze"},
+      {id:"b2_al_3",titel:"Ein unvergessliches Erlebnis",aufgabe:"Beschreibe ein unvergessliches Erlebnis aus deinem Leben. Was ist passiert? Was hast du dabei gefühlt und gelernt?",tipps:"Nutze: Erzähltempus (Präteritum), Relativsätze mit Präpositionen (mit dem/der/denen), Konjunktiv I für Gedanken"},
+    ],
+    beruf:[
+      {id:"b2_be_1",titel:"Professioneller Arbeitsrapport",aufgabe:"Schreibe einen professionellen Arbeitsrapport über eine Elektroinstallation, die du durchgeführt hast. Beschreibe Vorgehen, verwendete Materialien und Ergebnis.",tipps:"Nutze: Fachbegriffe (Schaltplan, Sicherung, Stromkreis, Spannung, Kabelkanal), Passiv durchgehend, Nominalisierungen"},
+      {id:"b2_be_2",titel:"Bewerbungsschreiben",aufgabe:"Schreibe ein formelles Bewerbungsschreiben für eine Stelle als Elektriker oder Elektroinstallateur.",tipps:"Nutze: Formelle Anrede (Sehr geehrte Damen und Herren), Konjunktiv II für höfliche Formulierungen, Nominalisierungen"},
+      {id:"b2_be_3",titel:"Antwort auf Kundenbeschwerde",aufgabe:"Ein Kunde hat sich über einen Mangel bei einer Elektroinstallation beschwert. Schreibe eine professionelle Antwort.",tipps:"Nutze: Konzessive Konnektoren (wenngleich, dennoch, trotzdem), Passiv, höflicher Konjunktiv II (würden wir ... empfehlen)"},
+    ],
+    schule:[
+      {id:"b2_sc_1",titel:"Erörterung: Digitale Schule",aufgabe:"Schreibe eine Erörterung (mindestens 150 Wörter) zum Thema: Soll Schule vollständig digital werden?",tipps:"Struktur: These → Argumente → Gegenargument → Widerlegung → Schluss. Nutze B2-Konnektoren und Kausalsätze."},
+      {id:"b2_sc_2",titel:"Brief an einen Freund",aufgabe:"Schreibe einen informativen Brief an einen deutschen Freund und erkläre ihm, wie das Bildungssystem in deiner Heimat funktioniert.",tipps:"Nutze: Indirekte Rede, Relativsätze, Passiv für Beschreibungen, zeitliche Konnektoren"},
+    ],
+  },
+  C1:{
+    alltag:[
+      {id:"c1_al_1",titel:"Kulturvergleich",aufgabe:"Vergleiche die Lebensweise und Mentalität in der Schweiz mit einem anderen Land. Gehe auf gesellschaftliche, kulturelle und wirtschaftliche Aspekte ein.",tipps:"Nutze: Partizipialattribute, Konzessivkonstruktionen (wenngleich, obschon), elaborierte Nominalisierungen, wissenschaftlicher Schreibstil"},
+      {id:"c1_al_2",titel:"Analyse: Digitalisierung",aufgabe:"Analysiere die gesellschaftlichen Auswirkungen der Digitalisierung auf Arbeit und zwischenmenschliche Beziehungen. Welche Chancen und Risiken ergeben sich?",tipps:"Nutze: Partizipialausdrücke, korrelative Konjunktionen (je...desto, sowohl...als auch), Stilmittel, elaborierte Argumentation"},
+      {id:"c1_al_3",titel:"Interpretation eines Zitats",aufgabe:"Interpretiere und kommentiere das Zitat: 'Sprache ist das Haus des Seins.' (Martin Heidegger). Inwiefern stimmen Sie dem zu oder nicht?",tipps:"Nutze: wissenschaftlicher Stil (Es lässt sich feststellen), doppelter Infinitiv, komplexe Satzgefüge, Stilmittel"},
+    ],
+    beruf:[
+      {id:"c1_be_1",titel:"Detaillierter Fachbericht",aufgabe:"Schreibe einen umfassenden Fachbericht über eine komplexe Elektroinstallation inklusive technischer Problemdiagnose, angewendeter Normen und Lösungsweg.",tipps:"Nutze: Sachverständigensprache, Nominalisierungen (die Durchführung, die Feststellung), Passiv durchgehend, Kausalketten"},
+      {id:"c1_be_2",titel:"Präsentationsmanuskript Arbeitssicherheit",aufgabe:"Schreibe ein vollständiges Manuskript für eine 5-Minuten-Präsentation über Arbeitssicherheit im Elektrobereich für neue Mitarbeiter.",tipps:"Nutze: Wissenschaftlicher Schreibstil, rhetorische Fragen, Konnektoren (darüber hinaus, dementsprechend), Partizipialausdrücke"},
+    ],
+    schule:[
+      {id:"c1_sc_1",titel:"Kritische Textanalyse",aufgabe:"Wähle einen kurzen deutschen Text (z.B. eine Zeitungsüberschrift oder ein Zitat) und schreibe eine kritische Analyse: Inhalt, Argumentation, Sprachstil und Wirkung.",tipps:"Nutze: Stilistik (Metapher, Vergleich, Ironie), akademischer Schreibstil, Argumentationsstruktur (These→Analyse→Wertung), Stilebene"},
+    ],
+  },
+  C2:{
+    alltag:[
+      {id:"c2_al_1",titel:"Akademischer Essay",aufgabe:"Schreibe einen akademischen Essay (mindestens 250 Wörter) über ein Thema deiner Wahl. Zeige volles Beherrschung der deutschen Hochsprache.",tipps:"Nutze: Rhetorische Stilmittel (Anapher, Klimax, Chiasmus, Litotes), Textkohärenz (Thema-Rhema), semantische Nuancen, archaische Formeln"},
+      {id:"c2_al_2",titel:"Literarischer Text",aufgabe:"Schreibe einen kurzen literarischen Text (Kurzgeschichte ODER Gedicht) auf Deutsch. Zeige kreative Sprachbeherrschung.",tipps:"Nutze: Erzählperspektiven (auktorial/personal/Ich), Leitmotiv, Symbol, Ellipsen, Stilmittel. Für Gedicht: Reimschema, Rhythmus."},
+      {id:"c2_al_3",titel:"Philosophische Stellungnahme",aufgabe:"'Der Mensch ist das Maß aller Dinge.' Schreibe eine philosophische Stellungnahme (200+ Wörter) zu diesem Protagoras-Zitat.",tipps:"Nutze: Elliptische Konstruktionen, korrelative Konjunktionen (je...desto), Konjunktiv Meisterschaft (I+II alle Zeiten), semantische Nuancen"},
+    ],
+    beruf:[
+      {id:"c2_be_1",titel:"Sachverständigengutachten",aufgabe:"Schreibe ein formelles Sachverständigengutachten (150+ Wörter) über eine fehlerhafte Elektroinstallation mit Normverweis (z.B. SN 411000) und Handlungsempfehlung.",tipps:"Nutze: Hochakademische Sprache, Passiv durchgehend, elaborierte Nominalisierungen, Konzessivkonstruktionen (unbeschadet, wenngleich)"},
+    ],
+    schule:[
+      {id:"c2_sc_1",titel:"Diskursanalyse",aufgabe:"Führe eine Diskursanalyse eines selbstgewählten deutschen Medientextes durch. Analysiere Kohärenz, Kohäsionsmittel, rhetorische Figuren und ideologischen Kontext.",tipps:"Nutze: Textkohärenz-Terminologie, semantische Nuancen, Diskurs-Fachbegriffe, akademischen Schreibstil auf C2-Niveau"},
+    ],
+  },
+};
+
+/* ===== SCHREIB-MODUL ===== */
+function renderSpWriting(el){
+  const d=spDB(_spLang);
+  const niv=d.niveau;
+  const kontextPrompts=(WRITING_PROMPTS[niv]||{})[_spKontext]||[];
+
+  if(!_spWritingSelected){
+    // Prompt-Liste anzeigen
+    el.innerHTML=`
+<button onclick="spBack()" style="background:none;border:none;color:var(--accent);font-weight:700;cursor:pointer;font-size:14px;padding:0 0 12px">← Zurück</button>
+<h2 style="margin:0 0 4px">✍️ Schreiben</h2>
+<div style="font-size:13px;color:var(--muted);margin-bottom:16px">Niveau: <strong style="color:${NIV_FARBE[niv]||"#22c55e"}">${niv}</strong> · Kontext: <strong>${{alltag:"🏠 Alltag",beruf:"⚡ Beruf",schule:"🎓 Schule"}[_spKontext]}</strong></div>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px">
+  ${[{id:"alltag",ico:"🏠",lbl:"Alltag"},{id:"beruf",ico:"⚡",lbl:"Beruf"},{id:"schule",ico:"🎓",lbl:"Schule"}].map(k=>`<button onclick="_spKontext='${k.id}';renderSprachen()" style="padding:10px 4px;border-radius:12px;border:2px solid ${_spKontext===k.id?"#22c55e":"var(--border)"};background:${_spKontext===k.id?"rgba(34,197,94,.1)":"var(--card)"};cursor:pointer;font-size:12px;font-weight:700;color:${_spKontext===k.id?"#22c55e":"var(--txt)"}">${k.ico} ${k.lbl}</button>`).join("")}
+</div>
+
+<div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:12px">📋 AUFGABEN AUSWÄHLEN</div>
+
+${kontextPrompts.length?kontextPrompts.map(p=>`
+<div class="sp-writing-btn" data-pid="${esc(p.id)}" style="padding:18px;border-radius:16px;background:var(--card);border:2px solid var(--border);cursor:pointer;margin-bottom:12px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s" onmousedown="this.style.transform='scale(.98)'" onmouseup="this.style.transform=''">
+  <div style="display:flex;align-items:flex-start;gap:12px">
+    <div style="font-size:28px;line-height:1;flex-shrink:0">✍️</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-weight:800;font-size:15px;margin-bottom:5px">${esc(p.titel)}</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.5">${esc(p.aufgabe)}</div>
+      <div style="margin-top:10px;font-size:12px;background:rgba(79,91,213,.1);color:#4f5bd5;border-radius:99px;padding:4px 12px;display:inline-block;font-weight:600">→ Beginnen</div>
+    </div>
+  </div>
+</div>`).join(""):`
+<div class="card" style="text-align:center;padding:40px;color:var(--muted)">
+  <div style="font-size:48px;margin-bottom:12px">✍️</div>
+  <div style="font-size:15px;font-weight:600;margin-bottom:6px">Keine Aufgaben verfügbar</div>
+  <div style="font-size:13px">Für <strong>${niv} / ${_spKontext}</strong> gibt es noch keine Schreibaufgaben.<br>Wechsle den Kontext oder stelle ein anderes Niveau ein.</div>
+</div>`}`;
+
+    // Buttons verdrahten
+    el.querySelectorAll('.sp-writing-btn').forEach(btn=>{
+      const pid=btn.dataset.pid;
+      const found=Object.values(WRITING_PROMPTS).flatMap(nObj=>Object.values(nObj).flat()).find(p=>p.id===pid);
+      if(found)btn.addEventListener('click',()=>{_spWritingSelected=found;_spWritingResult=null;renderSprachen();});
+    });
+    return;
+  }
+
+  // Schreib-Interface
+  const p=_spWritingSelected;
+  el.innerHTML=`
+<button onclick="_spWritingSelected=null;_spWritingResult=null;renderSprachen()" style="background:none;border:none;color:var(--accent);font-weight:700;cursor:pointer;font-size:14px;padding:0 0 12px">← Zurück zur Liste</button>
+<h2 style="margin:0 0 4px">✍️ ${esc(p.titel)}</h2>
+<div style="font-size:12px;color:var(--muted);margin-bottom:16px">${niv} · ${{alltag:"🏠 Alltag",beruf:"⚡ Beruf",schule:"🎓 Schule"}[_spKontext]}</div>
+
+<div class="card" style="padding:16px;margin-bottom:12px">
+  <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.08em;margin-bottom:8px">📋 AUFGABE</div>
+  <div style="font-size:14px;line-height:1.65;font-weight:500">${esc(p.aufgabe)}</div>
+</div>
+
+<div class="card" style="padding:14px;margin-bottom:12px;border-left:3px solid #22c55e">
+  <div style="font-size:10px;color:#22c55e;font-weight:700;letter-spacing:.08em;margin-bottom:6px">💡 TIPPS</div>
+  <div style="font-size:13px;color:var(--muted);line-height:1.55">${esc(p.tipps)}</div>
+</div>
+
+<div class="card" style="padding:16px;margin-bottom:12px">
+  <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.08em;margin-bottom:10px">✏️ DEIN TEXT</div>
+  <textarea id="sp_writing_text" placeholder="Schreibe hier deinen Text auf Deutsch…" style="width:100%;min-height:200px;padding:12px;border-radius:12px;border:1.5px solid var(--border);background:var(--panel2);font-size:14px;color:var(--txt);line-height:1.6;resize:vertical;font-family:inherit;box-sizing:border-box;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='#4f5bd5'" onblur="this.style.borderColor='var(--border)'"></textarea>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+    <div id="sp_wc" style="font-size:12px;color:var(--muted)">0 Wörter</div>
+    <div style="font-size:12px;color:var(--muted)">Ziel: ≥50 Wörter</div>
+  </div>
+</div>
+
+<button id="sp_check_btn" onclick="spWritingCheck()" style="width:100%;padding:16px;border-radius:16px;background:linear-gradient(135deg,#4f5bd5,#962fbf);color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:16px;transition:opacity .2s">🤖 KI-Feedback anfordern</button>
+
+<div id="sp_writing_result"></div>`;
+
+  // Wortzähler
+  const ta=document.getElementById('sp_writing_text');
+  const wc=document.getElementById('sp_wc');
+  if(ta&&wc){
+    ta.addEventListener('input',()=>{
+      const words=ta.value.trim().split(/\s+/).filter(w=>w.length>0).length;
+      wc.textContent=`${words} Wörter`;
+      wc.style.color=words>=50?'#22c55e':'var(--muted)';
+    });
+  }
+
+  // Vorheriges Ergebnis wiederherstellen
+  if(_spWritingResult)spWritingShowResult(_spWritingResult);
+}
+
+async function spWritingCheck(){
+  const ta=document.getElementById('sp_writing_text');
+  if(!ta)return;
+  const text=ta.value.trim();
+  const words=text.split(/\s+/).filter(w=>w.length>0).length;
+  if(words<5){showToast("Bitte schreibe mindestens ein paar Sätze.");return;}
+
+  const apiKey=DB.apiKey||localStorage.getItem('anthropic_api_key');
+  if(!apiKey){
+    showToast("Kein KI-API-Key gespeichert. Bitte in Einstellungen → KI-Assistent einrichten.");
+    if(typeof showAPIKeySetup==='function')showAPIKeySetup();
+    return;
+  }
+
+  const btn=document.getElementById('sp_check_btn');
+  if(btn){btn.disabled=true;btn.style.opacity='.6';btn.textContent='⏳ KI analysiert…';}
+
+  const p=_spWritingSelected;
+  const d=spDB(_spLang);
+  const nivLabel={A1:'Anfänger',A2:'Grundlegend',B1:'Mittelstufe',B2:'Gehobene Mittelstufe',C1:'Fortgeschritten',C2:'Meister'};
+  const systemPrompt=`Du bist ein erfahrener Deutschlehrer und Sprachcoach. Analysiere den folgenden deutschen Text eines Lernenden auf Niveau ${d.niveau} (${nivLabel[d.niveau]||d.niveau}).
+
+Aufgabe war: "${p.aufgabe}"
+
+Gib präzises, ermutigendes Feedback ausschließlich im folgenden JSON-Format (kein Text davor oder danach):
+{
+  "gesamtbewertung": "Sehr gut / Gut / Befriedigend / Noch üben",
+  "punkte": 75,
+  "kommentar": "Allgemeiner Kommentar in 2-3 Sätzen",
+  "staerken": ["Stärke 1", "Stärke 2"],
+  "verbesserungen": [
+    {"original": "falscher/schwacher Ausdruck", "korrektur": "bessere Version", "erklaerung": "Kurze Erklärung warum"}
+  ],
+  "grammatikFehler": ["Grammatikfehler 1 kurz beschrieben"],
+  "stilTipp": "Ein konkreter Stilverbesserungsvorschlag passend zum Niveau ${d.niveau}",
+  "naechsteSchritte": "Was soll der Lernende als nächstes üben (1-2 Sätze)?"
+}
+
+Passe Strenge und Erwartungen dem Niveau ${d.niveau} an. Sei konstruktiv und präzise.`;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:1200,messages:[{role:'user',content:`Analysiere diesen deutschen Text:\n\n${text}`}],system:systemPrompt})
+    });
+    if(!resp.ok)throw new Error(`API ${resp.status}: ${resp.statusText}`);
+    const data=await resp.json();
+    const raw=data.content?.[0]?.text||'{}';
+    let result;
+    try{const m=raw.match(/\{[\s\S]*\}/);result=JSON.parse(m?m[0]:raw);}
+    catch{result={gesamtbewertung:"Feedback erhalten",punkte:70,kommentar:raw,staerken:[],verbesserungen:[],grammatikFehler:[],stilTipp:"",naechsteSchritte:""};}
+
+    _spWritingResult=result;
+    spWritingShowResult(result);
+
+    // Fehler ins Fehlerbuch speichern
+    if(result.verbesserungen?.length){
+      result.verbesserungen.forEach(v=>{
+        d.fehler=(d.fehler||[]).concat({id:uid(),typ:"Schreiben",inhalt:`${v.original||''} → ${v.korrektur||''}: ${v.erklaerung||''}`,datum:iso(new Date())});
+      });
+    }
+    d.stats.übungen=(d.stats.übungen||0)+1;
+    d.lernzeitMin=(d.lernzeitMin||0)+10;
+    spMarkTagesplan("writing");
+    save();
+
+    if(typeof addXP==='function')addXP('lernzeit_30min');
+    if((result.punkte||0)>=80&&typeof launchKonfetti==='function')launchKonfetti();
+
+  }catch(err){
+    showToast("KI-Fehler: "+err.message);
+    if(btn){btn.disabled=false;btn.style.opacity='1';btn.textContent='🤖 KI-Feedback anfordern';}
+    return;
+  }
+  if(btn){btn.disabled=false;btn.style.opacity='1';btn.textContent='🔄 Erneut prüfen';}
+}
+
+function spWritingShowResult(result){
+  const el=document.getElementById('sp_writing_result');
+  if(!el)return;
+  const pts=result.punkte||0;
+  const emoji=pts>=80?'🏆':pts>=60?'🎉':'💪';
+  const farbe=pts>=80?'#22c55e':pts>=60?'#f59e0b':'#ef4444';
+
+  el.innerHTML=`
+<div style="background:linear-gradient(135deg,#4f5bd5,#962fbf);border-radius:20px;padding:22px 20px;color:#fff;margin-bottom:14px;text-align:center">
+  <div style="font-size:52px;margin-bottom:8px">${emoji}</div>
+  <div style="font-size:42px;font-weight:800;line-height:1">${pts}<span style="font-size:20px">/100</span></div>
+  <div style="font-size:15px;font-weight:600;margin-top:6px;opacity:.9">${esc(result.gesamtbewertung||'')}</div>
+</div>
+
+${result.kommentar?`<div class="card" style="padding:16px;margin-bottom:12px">
+  <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.08em;margin-bottom:8px">💬 GESAMTFEEDBACK</div>
+  <div style="font-size:14px;line-height:1.65">${esc(result.kommentar)}</div>
+</div>`:''}
+
+${result.staerken?.length?`<div class="card" style="padding:16px;margin-bottom:12px">
+  <div style="font-size:10px;color:#22c55e;font-weight:700;letter-spacing:.08em;margin-bottom:10px">✅ STÄRKEN</div>
+  ${result.staerken.map(s=>`<div style="display:flex;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(34,197,94,.08);margin-bottom:7px;align-items:flex-start"><span style="color:#22c55e;font-weight:800;flex-shrink:0">✓</span><span style="font-size:13px;line-height:1.5">${esc(s)}</span></div>`).join('')}
+</div>`:''}
+
+${result.verbesserungen?.length?`<div class="card" style="padding:16px;margin-bottom:12px">
+  <div style="font-size:10px;color:#ef4444;font-weight:700;letter-spacing:.08em;margin-bottom:12px">✏️ KORREKTUREN</div>
+  ${result.verbesserungen.map(v=>`<div style="padding:13px;border-radius:12px;background:rgba(239,68,68,.06);border:1.5px solid rgba(239,68,68,.2);margin-bottom:10px">
+    <div style="font-size:11px;color:var(--muted);margin-bottom:3px">Original:</div>
+    <div style="font-size:14px;text-decoration:line-through;color:#ef4444;margin-bottom:7px">${esc(v.original||'')}</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:3px">Korrektur:</div>
+    <div style="font-size:15px;font-weight:700;color:#22c55e;margin-bottom:7px">${esc(v.korrektur||'')}</div>
+    <div style="font-size:12px;color:var(--muted);font-style:italic;line-height:1.5">${esc(v.erklaerung||'')}</div>
+  </div>`).join('')}
+</div>`:''}
+
+${result.grammatikFehler?.length?`<div class="card" style="padding:16px;margin-bottom:12px">
+  <div style="font-size:10px;color:#f59e0b;font-weight:700;letter-spacing:.08em;margin-bottom:10px">📖 GRAMMATIKHINWEISE</div>
+  ${result.grammatikFehler.map(f=>`<div style="display:flex;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(245,158,11,.08);margin-bottom:7px;align-items:flex-start"><span style="flex-shrink:0">⚠️</span><span style="font-size:13px;line-height:1.5">${esc(f)}</span></div>`).join('')}
+</div>`:''}
+
+${result.stilTipp?`<div class="card" style="padding:16px;margin-bottom:12px;border-left:3px solid #4f5bd5">
+  <div style="font-size:10px;color:#4f5bd5;font-weight:700;letter-spacing:.08em;margin-bottom:8px">✨ STILTIPP</div>
+  <div style="font-size:13px;line-height:1.6">${esc(result.stilTipp)}</div>
+</div>`:''}
+
+${result.naechsteSchritte?`<div class="card" style="padding:16px;margin-bottom:20px">
+  <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.08em;margin-bottom:8px">🎯 NÄCHSTE SCHRITTE</div>
+  <div style="font-size:13px;line-height:1.6">${esc(result.naechsteSchritte)}</div>
+</div>`:''}
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:32px">
+  <button onclick="_spWritingSelected=null;_spWritingResult=null;renderSprachen()" style="padding:14px;border-radius:14px;background:var(--panel2);color:var(--txt);border:1.5px solid var(--border);font-weight:700;font-size:14px;cursor:pointer">← Neue Aufgabe</button>
+  <button onclick="spGo('dashboard')" style="padding:14px;border-radius:14px;background:#22c55e;color:#fff;border:none;font-weight:700;font-size:14px;cursor:pointer">✓ Dashboard</button>
+</div>`;
