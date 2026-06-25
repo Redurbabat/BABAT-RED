@@ -247,10 +247,57 @@ ${bald.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
       <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.fach||p.titel||"Prüfung")}</div>
       <div style="font-size:12px;color:var(--muted)">${fmtDate(d)}</div>
     </div>
-    <span style="font-size:12px;font-weight:700;color:${diff<=3?"#ef4444":diff<=7?"#f59e0b":"#4f5bd5"};white-space:nowrap">in ${diff} T.</span>
-  </div>`}).join("")}
+    <span style="font-size:12px;font-weight:800;color:${diff<=3?"#ef4444":diff<=7?"#f59e0b":"#4f5bd5"};white-space:nowrap;flex-shrink:0">${diff===0?"Heute!":diff===1?"Morgen":"in "+diff+" T."}</span>
+  </div>`;}).join(""):`<div style="text-align:center;padding:12px 0;color:var(--muted);font-size:13px">Keine bevorstehenden Prüfungen<br><span onclick="showWsTab('schule','pruefungen')" style="color:#4f5bd5;font-weight:600;cursor:pointer">Prüfung eintragen →</span></div>`}
+</div>
+
+<!-- NOTEN ÜBERSICHT -->
+${withAvg.length?`<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">📊 NOTEN ÜBERSICHT</span>
+    <span style="font-size:14px;font-weight:800;color:${gradeColor(total)}">${total?("Ø "+total.toFixed(2)):""}</span>
+  </div>
+  ${withAvg.map(({f,avg})=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer" onclick="openFach='${f.id}';showWsTab('schule','noten')">
+    <div style="width:8px;height:28px;border-radius:99px;background:${f.color||gradeColor(avg)};flex-shrink:0"></div>
+    <div style="flex:1;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}</div>
+    <div style="width:80px;height:6px;background:var(--border);border-radius:99px;overflow:hidden;flex-shrink:0">
+      <div style="height:100%;width:${Math.round(avg/6*100)}%;background:${gradeColor(avg)};border-radius:99px"></div>
+    </div>
+    <div style="font-size:15px;font-weight:800;color:${gradeColor(avg)};width:34px;text-align:right;flex-shrink:0">${avg.toFixed(1)}</div>
+  </div>`).join("")}
+</div>`:
+`<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:10px">📊 NOTEN ÜBERSICHT</div>
+  <div style="text-align:center;padding:12px 0;color:var(--muted);font-size:13px">Noch keine Noten eingetragen<br><span onclick="showWsTab('schule','noten')" style="color:#4f5bd5;font-weight:600;cursor:pointer">Fach & Noten hinzufügen →</span></div>
+</div>`}
+
+<!-- TO-DOS -->
+${todos.length?`<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">✅ TO-DOS (${todos.length} offen)</span>
+    <span onclick="showWsTab('schule','hausaufgaben');schuleMode='todos';renderSchule()" style="font-size:12px;color:#4f5bd5;font-weight:600;cursor:pointer">Alle →</span>
+  </div>
+  ${todos.slice(0,3).map(t=>`<div style="display:flex;gap:10px;align-items:center;padding:9px;border-radius:12px;background:var(--panel2);margin-bottom:7px">
+    <div onclick="(()=>{const todo=(DB.todos||[]).find(x=>x.id==='${t.id}');if(todo){todo.done=true;save();renderWsDashboard(getWs('schule'));}})()" style="width:22px;height:22px;border-radius:7px;border:2.5px solid #4f5bd5;flex-shrink:0;cursor:pointer"></div>
+    <div style="font-size:13px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.text)}</div>
+  </div>`).join("")}
 </div>`:""}
-${typeof hausaufgabenHomeWidget==="function"?hausaufgabenHomeWidget():""}`;
+
+<!-- NOTENTREND -->
+${withAvg.length>=2?`<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
+  <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:10px">📈 NOTENTREND</div>
+  ${typeof renderNoteTrendSVG==="function"?renderNoteTrendSVG(withAvg.flatMap(({f})=>(DB.noten||[]).filter(n=>n.fachId===f.id).slice(-8))):""}
+</div>`:""}
+
+<!-- KI ASSISTENT -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+  <button onclick="showAIAssistant('Schule Dashboard')" style="padding:14px;border-radius:16px;background:linear-gradient(135deg,#4f5bd5,#962fbf);color:#fff;font-size:13px;font-weight:700;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+    <span>🤖</span> KI-Assistent
+  </button>
+  <button onclick="showAILernplan()" style="padding:14px;border-radius:16px;background:var(--panel);color:var(--txt);font-size:13px;font-weight:700;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+    <span>📅</span> Lernplan
+  </button>
+</div>`;
 }
 
 /* ===== ARBEIT DASHBOARD ===== */
@@ -399,7 +446,21 @@ ${buecher.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px"
       <div style="font-size:11px;color:var(--muted)">${esc(b.author||"")}</div>
     </div>
   </div>`).join("")}
-</div>`:""}`;
+</div>`:""}
+
+<!-- XP LEVEL BAR -->
+${typeof renderXPBar==="function"?renderXPBar():""}
+
+<!-- STREAK HEATMAP -->
+<div id="lernenHeatmap" class="card" style="padding:14px 16px;margin-bottom:16px"></div>`;
+  // Render heatmap after DOM update
+  setTimeout(()=>{
+    const hel=document.getElementById("lernenHeatmap");
+    if(hel&&typeof renderHeatmap==="function"){
+      const gwDates=gwh.flatMap(g=>g.checks||[]);
+      renderHeatmap([...new Set(gwDates)],hel);
+    }
+  },50);
 }
 
 /* ===== FINANZEN DASHBOARD ===== */

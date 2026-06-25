@@ -24,8 +24,9 @@
     }
   ],
   "shortcuts": [
-    {"name":"Kalender","url":"/#kalender","description":"Termine anzeigen"},
-    {"name":"Baustelle","url":"/#baustelle","description":"Arbeitsstunden erfassen"},
-    {"name":"Finanzen","url":"/#finanzen","description":"Ausgaben verwalten"}
+    {"name":"📚 Hausaufgabe","url":"/?ws=schule&tab=hausaufgaben","description":"Hausaufgabe hinzufügen"},
+    {"name":"🌍 Sprachen","url":"/?ws=lernen&tab=sprachen","description":"Deutsch lernen"},
+    {"name":"📅 Kalender","url":"/?ws=privat&tab=kalender","description":"Termine anzeigen"},
+    {"name":"✏️ Prüfung","url":"/?ws=schule&tab=pruefungen","description":"Prüfung eintragen"}
   ]
 }
