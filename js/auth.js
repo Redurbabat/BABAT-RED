@@ -178,8 +178,13 @@ function unlock(){
   showWorkspace(DB.settings.workspace||"privat", true); showOnboarding();
   setTimeout(checkPendingListToken,800);
   setTimeout(checkVersionAndBackup,1500);
-  // Zitat zuerst, dann Tour wenn Zitat geschlossen
-  if(!DB.settings.zitatHeuteGesehen){showTagesZitat();DB.settings.zitatHeuteGesehen=iso(new Date());save();}
+  // Tagesziat: jeden Tag im Verlauf speichern (immer)
+  const _heute=iso(new Date());
+  if(typeof saveTodayQuote==="function") saveTodayQuote();
+  // Priorität: "Was ist neu" > Tageszitat > Tour
+  const _changelogNeu=typeof CHANGELOG_ID!=="undefined" && parseInt(localStorage.getItem("babat_changelog_seen")||"0")<CHANGELOG_ID;
+  if(_changelogNeu){ setTimeout(()=>{if(typeof showChangelog==="function")showChangelog();},600); }
+  else if(DB.settings.zitatHeuteGesehen!==_heute){showTagesZitat();DB.settings.zitatHeuteGesehen=_heute;save();}
   else if(!DB.settings.tourDone){setTimeout(showOnboardingTour,500);}
 }
 

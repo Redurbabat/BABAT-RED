@@ -1300,16 +1300,21 @@ function updateSimulator(fachId){
 let _currentQuote="";
 
 /* ===== TAGES-ZITAT NACH LOGIN ===== */
-function showTagesZitat(){
+function saveTodayQuote(){
   const today=iso(new Date());
   const quote=ZITATE[new Date().getDate()%ZITATE.length];
   _currentQuote=quote;
-  // Zitat im Verlauf speichern (nur einmal pro Tag)
   if(!DB.zitatVerlauf)DB.zitatVerlauf=[];
   if(!DB.zitatVerlauf.find(z=>z.date===today)){
     DB.zitatVerlauf.push({date:today,zitat:quote});
     save();
   }
+}
+function showTagesZitat(){
+  const today=iso(new Date());
+  const quote=ZITATE[new Date().getDate()%ZITATE.length];
+  _currentQuote=quote;
+  saveTodayQuote();
   // Modal anzeigen
   document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()" style="background:rgba(0,0,0,0.6)">
     <div class="card" style="max-width:380px;text-align:center;padding:32px 28px;animation:pop .4s ease both">
@@ -1803,6 +1808,37 @@ function checkVersionAndBackup(){
     showInfo("🔄 Update erkannt — automatisches Backup erstellt!");
   }
   localStorage.setItem("babat_version",APP_VERSION);
+}
+
+/* ===== "WAS IST NEU" CHANGELOG =====
+   Bei jeder Änderung: neuen Eintrag OBEN einfügen + CHANGELOG_ID erhöhen */
+const CHANGELOG_ID=3;
+const CHANGELOG=[
+  {id:3, datum:"2026-06-23", titel:"Zitate & Bearbeitung", punkte:[
+    "🐛 Zitate von früheren Tagen werden jetzt korrekt gespeichert",
+    "🔔 'Was ist neu'-Anzeige beim Öffnen (dieses Fenster!)",
+    "✏️ Bearbeitungs-Modus in Einstellungen (Ort, Farbe, Schriftgröße, Fotos)",
+  ]},
+  {id:2, datum:"2026-06-23", titel:"Aufräumen", punkte:[
+    "🧹 Sauberer Toast — kein nerviger 'Sichern'-Button bei jedem Klick mehr",
+    "⭐ Lieblings-Zitate können jetzt gespeichert werden",
+  ]},
+  {id:1, datum:"2026-06-22", titel:"tempus-Design", punkte:[
+    "🏗️ Baustelle im tempus-Stil — Timeline, Stempeln, Krank/Urlaub",
+    "🌍 8 Sprachen, ⚡ Elektriker-Lernbereich",
+  ]},
+];
+function showChangelog(force){
+  const seen=parseInt(localStorage.getItem("babat_changelog_seen")||"0");
+  if(!force && seen>=CHANGELOG_ID) return;
+  const neue=CHANGELOG.filter(c=>c.id>seen);
+  const liste=(force?CHANGELOG:neue);
+  if(!liste.length) return;
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()" style="background:rgba(0,0,0,.6)"><div class="card" style="max-width:400px;max-height:85vh;overflow:auto;animation:pop .3s ease both">
+    <div style="text-align:center;margin-bottom:8px"><div style="font-size:40px">🎉</div><h2 style="margin:8px 0 2px">Was ist neu?</h2><div class="muted" style="font-size:12px">Diese Verbesserungen wurden gemacht</div></div>
+    ${liste.map(c=>`<div style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong style="font-size:14px">${esc(c.titel)}</strong><span class="muted" style="font-size:11px">${fmtDate(c.datum)}</span></div>${c.punkte.map(p=>`<div style="padding:8px 12px;border-radius:10px;background:var(--panel2);margin-bottom:6px;font-size:13px;line-height:1.5">${esc(p)}</div>`).join("")}</div>`).join("")}
+    <button class="grad" style="width:100%;margin-top:18px;padding:14px" onclick="localStorage.setItem('babat_changelog_seen','${CHANGELOG_ID}');closeModal()">✨ Verstanden!</button>
+  </div></div>`;
 }
 
 /* ===== SEMESTER-STARTDATEN (Jahr 1 – Semester 2) ===== */
