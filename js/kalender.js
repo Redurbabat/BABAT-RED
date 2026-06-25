@@ -67,7 +67,7 @@ function renderKalender(){ const el=document.getElementById("view-kalender");
       <span style="flex:1"></span>
       <button class="ghost" onclick="exportICSWithToast()" title="In Google/Apple Kalender importieren">📤 .ics</button>
       <button class="ghost" onclick="showAppQR()" title="App teilen">📱 QR</button>
-      <button class="ghost" onclick="shareWhatsApp('📅 Mein Kalender-Link: https://redbbt.netlify.app')" title="Per WhatsApp teilen">💬 WhatsApp</button>
+      <button class="ghost" onclick="shareWhatsApp('📅 Mein Kalender-Link: https://babat-red-red-bbt.vercel.app')" title="Per WhatsApp teilen">💬 WhatsApp</button>
       <button class="grad" onclick="eventModal()">＋ Eintrag</button>
     </div>
     <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">

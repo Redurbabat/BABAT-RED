@@ -49,12 +49,33 @@ const WORKSPACES = [
 
 function getWs(id){ return WORKSPACES.find(w=>w.id===id)||WORKSPACES[0]; }
 
+function openWorkspacePicker(){
+  const cur=DB.settings.workspace||"privat";
+  document.getElementById("menuRoot").innerHTML=`<div class="overlay" onclick="if(event.target===this)closeMenu()"><div class="sheet">
+    <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:12px">BEREICH WECHSELN</div>
+    ${WORKSPACES.map(ws=>`<div onclick="closeMenu();showWorkspace('${ws.id}')" class="menu-item" style="${ws.id===cur?'background:var(--panel2);border-radius:12px;':''}">
+      <span class="ico">${ws.ico}</span>
+      <span style="flex:1">${ws.name}</span>
+      ${ws.id===cur?'<span style="color:var(--accent);font-size:13px;font-weight:700">✓</span>':''}
+    </div>`).join("")}
+    <div style="margin:14px 0;border-top:1px solid var(--border)"></div>
+    <div class="menu-item" onclick="closeMenu();showView('einstellungen')"><span class="ico">⚙️</span>Einstellungen</div>
+    <div class="menu-item" style="color:var(--danger)" onclick="closeMenu();lock()"><span class="ico">🔒</span>Abmelden</div>
+  </div></div>`;
+}
+
 function showWorkspace(wsId, skipSave){
   const ws = getWs(wsId);
   if(!skipSave){ DB.settings.workspace=wsId; DB.settings.activeTab=null; save(); }
 
   // workspace accent color
   document.documentElement.style.setProperty("--ws-color", ws.color);
+
+  // update header badge
+  const badgeIco=document.getElementById("wsBadgeIco");
+  const badgeName=document.getElementById("wsBadgeName");
+  if(badgeIco) badgeIco.textContent=ws.ico;
+  if(badgeName) badgeName.textContent=ws.name;
 
   // update top nav active state
   document.querySelectorAll("#wsNav button[data-ws]").forEach(b=>{
@@ -87,6 +108,8 @@ function showWsTab(wsId, tabId){
   DB.settings.activeTab=tabId;
   save();
   document.documentElement.style.setProperty("--ws-color", ws.color);
+  const _bi=document.getElementById("wsBadgeIco"),_bn=document.getElementById("wsBadgeName");
+  if(_bi)_bi.textContent=ws.ico; if(_bn)_bn.textContent=ws.name;
   document.querySelectorAll("#wsNav button[data-ws]").forEach(b=>b.classList.toggle("active",b.dataset.ws===wsId));
   renderSubNav(ws, tabId);
   if(tab.before) tab.before();

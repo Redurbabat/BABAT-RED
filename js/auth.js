@@ -174,7 +174,7 @@ function unlock(){
   }
   applyLang();
   seedInitialData();
-  renderAll(); renderFAB(); checkBackupReminder(); startAutoLock(); scheduleHANotifications();
+  renderAll(); renderFAB(); startAutoLock(); scheduleHANotifications();
   showWorkspace(DB.settings.workspace||"privat", true); showOnboarding();
   setTimeout(checkPendingListToken,800);
   setTimeout(checkVersionAndBackup,1500);
@@ -240,7 +240,7 @@ function toggleFAB(){ const m=document.getElementById("fab_menu"); const b=docum
 // inject FAB CSS
 document.head.insertAdjacentHTML("beforeend",`<style>.fab-item{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12);white-space:nowrap;transition:.15s} .fab-item:hover{background:var(--panel2)}</style>`);
 function checkBackupReminder(){ const lb=DB.settings.lastBackup; if(!lb){ const days=Math.floor((Date.now()-new Date(DB.settings.firstStart||Date.now()).getTime())/86400000); if(!DB.settings.firstStart){DB.settings.firstStart=new Date().toISOString();save();} if(days>=3) showBackupToast("Du hast noch nie ein Backup erstellt!"); return; } const days=Math.floor((Date.now()-new Date(lb).getTime())/86400000); if(days>=7) showBackupToast(`Letztes Backup vor ${days} Tagen.`); }
-function showBackupToast(msg){ const d=document.createElement("div"); d.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:12px 18px;border-radius:13px;font-size:13px;font-weight:600;z-index:999;display:flex;gap:12px;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,.3);animation:fadeUp .4s both"; d.innerHTML=`💾 ${msg} <button onclick="exportData();this.closest('div').remove()" style="background:var(--accent2);color:#fff;border:none;border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:600">Sichern</button><button onclick="this.closest('div').remove()" style="background:transparent;color:inherit;border:none;cursor:pointer;font-size:16px">✕</button>`; document.body.appendChild(d); setTimeout(()=>d.remove(),10000); }
+function showBackupToast(msg){ if(typeof showToast==="function"){showToast(msg,3500);}else{const d=document.createElement("div");d.style.cssText="position:fixed;bottom:calc(var(--nav-h,72px) + 16px);left:50%;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:11px 18px;border-radius:13px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.3);animation:fadeUp .3s both;max-width:90vw;text-align:center";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3500);} }
 async function unlockSync(){ const s=DB.settings.sync; if(!s||!s.auto||!s.url||!s.key||!s.id)return;
   const leer=!DB.kalender.length&&!DB.faecher.length&&!DB.baustelle.length&&!DB.hausaufgaben.length;
   if(!leer)return; /* aktives Gerät nicht automatisch überschreiben — dort manuell ⬇️ nutzen */

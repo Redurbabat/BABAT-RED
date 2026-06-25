@@ -1459,7 +1459,7 @@ function jahresberichtPDF(){
     <div class="card"><h2>📅 Termine</h2><div class="big">${DB.kalender.filter(e=>e.date>=from&&e.date<=to).length}</div><div class="sub2">Kalender-Einträge</div></div>
   </div>
   ${DB.faecher.length?`<div class="section"><h2>🎓 Noten nach Fach</h2><table><thead><tr><th>Fach</th><th>Noten</th><th>Ø gewichtet</th><th>Lernzeit</th></tr></thead><tbody>${DB.faecher.map(f=>{const a=fachSchnitt(f);return`<tr><td><strong>${esc(f.name)}</strong></td><td>${f.noten.length}</td><td style="color:${a?gradeColorHex(Math.round(a)):"#6b7280"};font-weight:700">${a?a.toFixed(2):"–"}</td><td>${pomoFmt(f.lernSek||0)}</td></tr>`;}).join("")}</tbody></table></div>`:""}
-  <div class="footer">BABAT RED · redbbt.netlify.app · Jahresbericht ${year}</div>
+  <div class="footer">BABAT RED · babat-red-red-bbt.vercel.app · Jahresbericht ${year}</div>
   <script>window.print()<\/script></body></html>`);w.document.close();
 }
 
@@ -2502,7 +2502,6 @@ const _origUnlock=unlock;
 window.unlock=function(){
   _origUnlock.apply(this,arguments);
   try{updateStreak();}catch(e){}
-  try{checkBackupReminderExtended();}catch(e){}
   try{schedulePruefungNotifications();}catch(e){}
   try{scheduleHAAlarm();}catch(e){}
   try{showBiometricLoginBtn();}catch(e){}
