@@ -871,29 +871,9 @@ function renderHabitHeatmap(gwh){
 }
 
 /* ===== 12) FINANZ-KREISDIAGRAMM ===== */
-function drawPieChart(canvasId,data){
-  const canvas=document.getElementById(canvasId);if(!canvas)return;
-  const ctx=canvas.getContext("2d");const total=data.reduce((s,d)=>s+d.v,0);if(!total)return;
-  const cx=canvas.width/2,cy=canvas.height/2,r=Math.min(cx,cy)-8;
-  const colors=["#d62976","#4f5bd5","#22c55e","#f59e0b","#ef4444","#06b6d4","#a855f7","#f97316"];
-  let start=-Math.PI/2;ctx.clearRect(0,0,canvas.width,canvas.height);
-  data.forEach((d,i)=>{const slice=2*Math.PI*d.v/total;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+slice);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();start+=slice;});
-  ctx.beginPath();ctx.arc(cx,cy,r*0.55,0,2*Math.PI);
-  const isDark=document.documentElement.getAttribute("data-mode")==="dunkel"||(!document.documentElement.hasAttribute("data-mode")&&window.matchMedia("(prefers-color-scheme:dark)").matches);
-  ctx.fillStyle=isDark?"#0d0f1a":"#f5f0ff";ctx.fill();
-}
+/* drawPieChart() lebt jetzt zentral in components/charts.js */
 
-/* ===== 13) NOTEN-RADAR-CHART ===== */
-function notenRadar(faecher){
-  if(faecher.length<3)return"";
-  const size=220;const cx=size/2,cy=size/2,r=80;const n=faecher.length;
-  const pts=faecher.map((f,i)=>{const angle=(2*Math.PI*i/n)-Math.PI/2;const avg=fachSchnitt(f);const pct=avg?(6-avg)/5:0;const rr=pct*r;return{x:cx+rr*Math.cos(angle),y:cy+rr*Math.sin(angle),lx:cx+(r+20)*Math.cos(angle),ly:cy+(r+20)*Math.sin(angle),name:f.name,avg};});
-  const poly=pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-  const grid=[0.25,0.5,0.75,1].map(pct=>{const gpts=faecher.map((_,i)=>{const angle=(2*Math.PI*i/n)-Math.PI/2;return `${(cx+pct*r*Math.cos(angle)).toFixed(1)},${(cy+pct*r*Math.sin(angle)).toFixed(1)}`;}).join(" ");return `<polygon points="${gpts}" fill="none" stroke="var(--border)" stroke-width="1"/>`;}).join("");
-  const axes=pts.map(p=>`<line x1="${cx}" y1="${cy}" x2="${p.lx.toFixed(1)}" y2="${p.ly.toFixed(1)}" stroke="var(--border)" stroke-width="1"/>`).join("");
-  const labels=pts.map(p=>`<text x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="var(--muted)">${esc(p.name.slice(0,6))}</text>`).join("");
-  return `<svg viewBox="0 0 ${size} ${size}" style="width:100%;max-width:${size}px;margin:0 auto;display:block">${grid}${axes}<polygon points="${poly}" fill="rgba(214,41,118,0.2)" stroke="var(--accent)" stroke-width="2"/>${pts.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${p.avg?gradeColor(p.avg):'var(--muted)'}"/>`).join("")}${labels}</svg>`;
-}
+/* notenRadar entfernt — war toter Code (keine Aufrufer) */
 
 /* ===== 14) PRÜFUNGSPLAN ===== */
 function renderPruefungen(){
