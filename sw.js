@@ -1,4 +1,4 @@
-const CACHE="babat-red-v17";
+const CACHE="babat-red-v18";
 const ASSETS=["/","index.html","manifest.json","style.css",
   "js/db.js","js/lang.js","js/auth.js","js/utils.js",
   "js/kalender.js","js/schule.js","js/baustelle.js","js/einstellungen.js",

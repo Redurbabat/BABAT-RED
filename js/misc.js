@@ -848,7 +848,7 @@ function wochenAmpel(){
 }
 
 /* ===== 11) GEWOHNHEITEN-HEATMAP ===== */
-function renderHeatmap(gwh){
+function renderHabitHeatmap(gwh){
   const today=new Date();const days=365;
   const start=new Date(today);start.setDate(today.getDate()-days);
   const allChecks=new Set();gwh.forEach(g=>(g.checks||[]).forEach(d=>allChecks.add(d)));
@@ -1008,15 +1008,7 @@ function birthdayWidget(){
 }
 
 /* ===== 19) KONTEXTMENÜ RECHTSKLICK ===== */
-function showContextMenu(e,items){
-  e.preventDefault();document.querySelectorAll(".ctx-menu").forEach(m=>m.remove());
-  const m=document.createElement("div");m.className="ctx-menu";
-  m.style.cssText=`position:fixed;left:${Math.min(e.clientX,window.innerWidth-180)}px;top:${Math.min(e.clientY,window.innerHeight-200)}px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:6px;z-index:500;box-shadow:0 8px 32px rgba(0,0,0,0.2);min-width:160px;animation:pop .15s ease both`;
-  m.innerHTML=items.map(i=>i==="-"?`<div style="height:1px;background:var(--border);margin:4px 0"></div>`:`<div onclick="${i.action};this.closest('.ctx-menu').remove()" style="padding:10px 14px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;transition:.1s" onmouseover="this.style.background='var(--panel2)'" onmouseout="this.style.background=''">${i.ico||""} ${i.lbl}</div>`).join("");
-  document.body.appendChild(m);
-  const close=ev=>{if(!m.contains(ev.target)){m.remove();document.removeEventListener("click",close);}};
-  setTimeout(()=>document.addEventListener("click",close),0);
-}
+/* showContextMenu-Duplikat (e,items) entfernt — die (items,e)-Version weiter unten ist aktiv */
 
 /* ===== FACH-FARBEN SYNCHRONISIEREN ===== */
 function fachColor(id){const f=DB.faecher.find(x=>x.id===id);return f?f.color||"var(--accent)":"var(--accent)";}
@@ -1383,15 +1375,7 @@ function haptic(type="light"){
 }
 
 /* ===== SPRACHEINGABE (Feature 15) ===== */
-function startVoiceInput(targetId){
-  if(!("webkitSpeechRecognition" in window||"SpeechRecognition" in window)){alert("Dein Browser unterstützt keine Spracheingabe. Bitte Chrome/Edge verwenden.");return;}
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const r=new SR();r.lang="de-DE";r.continuous=false;r.interimResults=false;
-  r.onstart=()=>showBackupToast("🎤 Spreche jetzt...");
-  r.onresult=e=>{const t=e.results[0][0].transcript;const el=document.getElementById(targetId);if(el){el.value+=(el.value?" ":"")+t;el.dispatchEvent(new Event("input"));}showBackupToast("✅ Erkannt: "+t.slice(0,30));};
-  r.onerror=e=>showBackupToast("❌ Fehler: "+e.error);
-  r.start();
-}
+/* startVoiceInput-Duplikat entfernt — aktive Version (Callback-basiert) + voiceInputField() in pro.js */
 
 /* ===== AUTOMATISCHE KATEGORIE ERKENNUNG (Feature 14) ===== */
 const AUTO_KATS={

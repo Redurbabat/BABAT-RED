@@ -6,7 +6,7 @@ function renderGewohnheiten(){ const el=document.getElementById("view-gewohnheit
   el.innerHTML=`<h1>🏅 Gewohnheiten</h1>
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><strong>Heute: ${done}/${gwh.length} erledigt</strong><span class="muted">${pct}%</span></div><div class="progress-bar"><div class="fill" style="width:${pct}%"></div></div>${pct===100&&gwh.length>0?`<div style="text-align:center;font-size:20px;margin-top:8px">🎉 Alle erledigt! Super gemacht!</div>`:""}</div>
   <div class="card"><h2>Neue Gewohnheit</h2><div class="row"><div class="field"><label>Name</label><input id="gw_name" placeholder="z.B. Sport, Wasser trinken" onkeydown="if(event.key==='Enter')addGewohnheit()"></div><div class="field" style="max-width:100px"><label>Emoji</label><input id="gw_ico" placeholder="🏃" maxlength="4"></div></div><button class="grad" onclick="addGewohnheit()">＋ Hinzufügen</button></div>
-  ${gwh.length?`<div class="card"><h2>🗓️ Jahres-Heatmap</h2>${renderHeatmap(gwh)}</div>`:""}
+  ${gwh.length?`<div class="card"><h2>🗓️ Jahres-Heatmap</h2>${renderHabitHeatmap(gwh)}</div>`:""}
   ${gwh.length?`<div class="card"><h2>📅 Monats-Streak</h2>${monthStreakCalendar(gwh)}</div>`:""}
   ${!gwh.length?emptyState("🏅","Noch keine Gewohnheiten","Starte mit einer kleinen Gewohnheit — z.B. täglich Wasser trinken oder 10 Min Sport.","addGewohnheit()","＋ Erste Gewohnheit"):""}
   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${gwh.map(g=>{ const checked=(g.checks||[]).includes(today); const streak=calcStreak(g);
