@@ -455,15 +455,7 @@ function miniKalWidget(){ const today=new Date(); const y=today.getFullYear(),m=
   html+=`</div></div>`; return html; }
 
 /* ===================== 1) NOTFALL-KONTAKTE ===================== */
-function renderNotfall(){ const el=document.getElementById("view-notfall");
-  el.innerHTML=`<h1>🚨 Notfall-Kontakte</h1>
-  <div class="card"><h2>Kontakt hinzufügen</h2>
-    <div class="row"><div class="field"><label>Name</label><input id="nf_name" placeholder="z.B. Mama"></div><div class="field"><label>Telefon</label><input id="nf_tel" type="tel" placeholder="+49 ..."></div></div>
-    <div class="row"><div class="field"><label>Beziehung</label><input id="nf_rel" placeholder="z.B. Mutter, Arzt..."></div><div class="field"><label>Notiz</label><input id="nf_note" placeholder="optional"></div></div>
-    <button class="grad" onclick="addNotfall()">＋ Hinzufügen</button></div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${(DB.notfallKontakte||[]).length?(DB.notfallKontakte||[]).map(k=>`<div class="card" style="margin:0"><div style="font-size:28px;text-align:center;margin-bottom:8px">🧑</div><h3 style="text-align:center">${esc(k.name)}</h3><div class="muted" style="text-align:center">${esc(k.rel||"")}</div><a href="tel:${esc(k.tel)}" style="display:block;text-align:center;margin:10px 0;font-size:18px;font-weight:800;color:var(--accent2);text-decoration:none">📞 ${esc(k.tel)}</a>${k.note?`<div class="muted" style="text-align:center">${esc(k.note)}</div>`:""}<button class="danger small" style="width:100%;margin-top:8px" onclick="delNotfall('${k.id}')">Löschen</button></div>`).join(""):`<div class="empty">Noch keine Kontakte.</div>`}</div>`; }
-function addNotfall(){ const n=val("nf_name"),t=val("nf_tel"); if(!n||!t){alert("Name und Telefon ausfüllen.");return;} if(!DB.notfallKontakte)DB.notfallKontakte=[]; DB.notfallKontakte.push({id:uid(),name:n,tel:t,rel:val("nf_rel"),note:val("nf_note")}); save(); renderNotfall(); }
-function delNotfall(id){ DB.notfallKontakte=(DB.notfallKontakte||[]).filter(x=>x.id!==id); save(); renderNotfall(); }
+/* Notfall -> pages/notfall.js (Schritt 6) */
 
 /* ===================== 2) PASSWORT-MANAGER ===================== */
 /* Passwort-Tresor ausgegliedert nach pages/passwort.js (Schritt 4) */
@@ -1970,109 +1962,13 @@ function toggleGlobalTimer(){
 }
 
 /* 5. KONTAKTE */
-function renderKontakte(){
-  const el=document.getElementById("view-kontakte");
-  const kts=DB.kontakte||[];
-  el.innerHTML=`<h1>👥 Kontakte</h1>
-  <div class="card"><h2>＋ Kontakt hinzufügen</h2>
-    <div class="row"><div class="field"><label>Name</label><input id="kt_name" placeholder="z.B. Max Mustermann" onkeydown="if(event.key==='Enter')addKontakt()"></div><div class="field" style="max-width:120px"><label>Emoji</label><input id="kt_ico" placeholder="👤" maxlength="4"></div></div>
-    <div class="row"><div class="field"><label>Telefon</label><input type="tel" id="kt_tel" placeholder="+49 123 456789"></div><div class="field"><label>E-Mail</label><input type="email" id="kt_email" placeholder="max@email.de"></div></div>
-    <div class="row"><div class="field"><label>Geburtstag</label><input type="date" id="kt_geb"></div><div class="field"><label>Gruppe</label><input id="kt_gruppe" placeholder="Familie, Arbeit, Freunde..."></div></div>
-    <div class="field"><label>Notiz</label><input id="kt_notiz" placeholder="z.B. Handwerker, Arzt..."></div>
-    <button class="grad" onclick="addKontakt()">＋ Hinzufügen</button>
-  </div>
-  ${kts.length?`<div style="margin-bottom:10px"><input placeholder="🔍 Suchen..." style="width:100%" oninput="renderKontakteListe(this.value)"></div><div id="kt_liste">${kontaktListe(kts)}</div>`:emptyState("👥","Noch keine Kontakte","Speichere wichtige Personen mit Telefon, E-Mail und Geburtstag.","document.getElementById('kt_name')?.focus()","＋ Ersten Kontakt")}`;
-}
-function kontaktListe(kts,q=""){
-  const list=q?kts.filter(k=>[k.name,k.tel,k.email,k.gruppe].join(" ").toLowerCase().includes(q.toLowerCase())):kts;
-  if(!list.length)return`<div class="empty">Keine Kontakte gefunden.</div>`;
-  const groups={};list.forEach(k=>{const g=k.gruppe||"Sonstige";if(!groups[g])groups[g]=[];groups[g].push(k);});
-  return Object.entries(groups).sort().map(([g,ks])=>`<div style="margin-bottom:16px"><div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.05em;margin-bottom:8px">${g.toUpperCase()}</div>${ks.map(k=>`<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--panel2);margin-bottom:8px">
-    <div style="width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${k.ico||"👤"}</div>
-    <div style="flex:1;min-width:0"><div style="font-weight:700">${esc(k.name)}</div>
-    ${k.tel?`<div style="font-size:12px;color:var(--muted)"><a href="tel:${esc(k.tel)}" style="color:var(--accent)">📞 ${esc(k.tel)}</a></div>`:""}
-    ${k.email?`<div style="font-size:12px;color:var(--muted)"><a href="mailto:${esc(k.email)}" style="color:var(--accent)">✉️ ${esc(k.email)}</a></div>`:""}
-    ${k.geb?`<div style="font-size:12px;color:var(--muted)">🎂 ${fmtDate(k.geb)}</div>`:""}
-    ${k.notiz?`<div style="font-size:12px;color:var(--muted)">${esc(k.notiz)}</div>`:""}</div>
-    <div style="display:flex;gap:6px;flex-shrink:0">${k.tel?`<a href="tel:${esc(k.tel)}"><button class="ok small">📞</button></a>`:""}<button class="danger small" onclick="delKontakt('${k.id}')">✕</button></div>
-  </div>`).join("")}</div>`).join("");
-}
-function renderKontakteListe(q){const el=document.getElementById("kt_liste");if(el)el.innerHTML=kontaktListe(DB.kontakte||[],q);}
-function addKontakt(){const n=val("kt_name");if(!n)return;if(!DB.kontakte)DB.kontakte=[];DB.kontakte.push({id:uid(),name:n,ico:val("kt_ico")||"👤",tel:val("kt_tel"),email:val("kt_email"),geb:val("kt_geb"),gruppe:val("kt_gruppe")||"Sonstige",notiz:val("kt_notiz")});save();renderKontakte();showSuccess("Kontakt gespeichert!");}
-function delKontakt(id){if(!confirm("Kontakt löschen?"))return;DB.kontakte=(DB.kontakte||[]).filter(x=>x.id!==id);save();renderKontakte();}
+/* Kontakte -> pages/kontakte.js (Schritt 6) */
 
 /* 6. AUTO-TRACKER */
-function renderAuto(){
-  const el=document.getElementById("view-auto");
-  if(!DB.autoTracking)DB.autoTracking={eintraege:[],fahrzeug:{name:"Mein Auto",kennzeichen:"",km:0}};
-  const fz=DB.autoTracking.fahrzeug;
-  const eintraege=[...DB.autoTracking.eintraege].sort((a,b)=>b.datum.localeCompare(a.datum));
-  const totalTanken=eintraege.filter(e=>e.typ==="tanken").reduce((s,e)=>s+(e.kosten||0),0);
-  const totalKm=eintraege.filter(e=>e.typ==="tanken"&&e.kmStand).reduce((s,e,i,arr)=>i>0?s+(e.kmStand-arr[i-1].kmStand):s,0);
-  el.innerHTML=`<h1>🚗 Auto-Tracker</h1>
-  <div class="card" style="background:linear-gradient(135deg,var(--grad2),var(--grad4));color:#fff">
-    <div style="font-size:32px;margin-bottom:8px">🚗</div>
-    <div style="font-size:22px;font-weight:800">${esc(fz.name)}</div>
-    ${fz.kennzeichen?`<div style="opacity:.8">${esc(fz.kennzeichen)}</div>`:""}
-    <div style="margin-top:10px;display:flex;gap:16px">
-      <div><div style="font-size:20px;font-weight:800">${fz.km.toLocaleString("de-DE")} km</div><div style="opacity:.8;font-size:12px">Aktueller Stand</div></div>
-      <div><div style="font-size:20px;font-weight:800">${totalTanken.toFixed(2)} €</div><div style="opacity:.8;font-size:12px">Tankkosten</div></div>
-    </div>
-    <button class="ghost" style="margin-top:10px;color:#fff;border-color:rgba(255,255,255,.4)" onclick="editFahrzeug()">✏️ Fahrzeug bearbeiten</button>
-  </div>
-  <div class="card"><h2>＋ Eintrag hinzufügen</h2>
-    <div class="row"><div class="field"><label>Typ</label><select id="at_typ"><option value="tanken">⛽ Tanken</option><option value="service">🔧 Werkstatt</option><option value="versicherung">🛡️ Versicherung</option><option value="sonstiges">📋 Sonstiges</option></select></div><div class="field"><label>Datum</label><input type="date" id="at_datum" value="${iso(new Date())}"></div></div>
-    <div class="row"><div class="field"><label>KM-Stand</label><input type="number" id="at_km" placeholder="${fz.km}"></div><div class="field"><label>Kosten (€)</label><input type="number" id="at_kosten" step="0.01" placeholder="0.00"></div></div>
-    <div class="row"><div class="field"><label>Liter (bei Tanken)</label><input type="number" id="at_liter" step="0.01" placeholder="45.0"></div><div class="field"><label>Notiz</label><input id="at_notiz" placeholder="z.B. Shell Autobahn"></div></div>
-    <button class="grad" onclick="addAutoEintrag()">＋ Speichern</button>
-  </div>
-  ${eintraege.length?`<div class="card"><h2>Verlauf</h2>${eintraege.slice(0,20).map(e=>{const ico={tanken:"⛽",service:"🔧",versicherung:"🛡️",sonstiges:"📋"}[e.typ]||"📋";return`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="font-size:22px">${ico}</div><div style="flex:1"><div style="font-weight:600">${e.typ.charAt(0).toUpperCase()+e.typ.slice(1)}${e.notiz?` · ${esc(e.notiz)}`:""}</div><div class="muted" style="font-size:12px">${fmtDate(e.datum)}${e.kmStand?` · ${e.kmStand.toLocaleString("de-DE")} km`:""}${e.liter?` · ${e.liter}L`:""}</div></div><div style="font-weight:700;color:var(--danger)">${e.kosten?e.kosten.toFixed(2)+" €":""}</div><button class="danger small" onclick="delAutoEintrag('${e.id}')">✕</button></div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}`;
-}
-function addAutoEintrag(){const km=parseInt(val("at_km"));const kosten=parseFloat(val("at_kosten"))||0;if(!DB.autoTracking)DB.autoTracking={eintraege:[],fahrzeug:{name:"Mein Auto",kennzeichen:"",km:0}};if(km)DB.autoTracking.fahrzeug.km=km;DB.autoTracking.eintraege.push({id:uid(),typ:val("at_typ"),datum:val("at_datum")||iso(new Date()),kmStand:km||0,kosten,liter:parseFloat(val("at_liter"))||0,notiz:val("at_notiz")});save();renderAuto();}
-function delAutoEintrag(id){DB.autoTracking.eintraege=(DB.autoTracking.eintraege||[]).filter(x=>x.id!==id);save();renderAuto();}
-function editFahrzeug(){const n=prompt("Fahrzeugname:",DB.autoTracking.fahrzeug.name);if(n)DB.autoTracking.fahrzeug.name=n;const k=prompt("Kennzeichen:",DB.autoTracking.fahrzeug.kennzeichen||"");if(k!==null)DB.autoTracking.fahrzeug.kennzeichen=k;const km=parseInt(prompt("Aktueller KM-Stand:",DB.autoTracking.fahrzeug.km));if(km)DB.autoTracking.fahrzeug.km=km;save();renderAuto();}
+/* Auto-Tracker -> pages/auto.js (Schritt 6) */
 
 /* 7. ERINNERUNGEN */
-function renderErinnerungen(){
-  const el=document.getElementById("view-erinnerungen");
-  const erinnerungen=DB.erinnerungen||[];
-  const jetzt=new Date().getTime();
-  const aktiv=erinnerungen.filter(e=>!e.erledigt).sort((a,b)=>a.zeit-b.zeit);
-  const erledigt=erinnerungen.filter(e=>e.erledigt);
-  el.innerHTML=`<h1>🔔 Erinnerungen</h1>
-  <div class="card"><h2>＋ Neue Erinnerung</h2>
-    <div class="field"><label>Was</label><input id="er_text" placeholder="z.B. Arzttermin anrufen" onkeydown="if(event.key==='Enter')addErinnerung()"></div>
-    <div class="row"><div class="field"><label>Datum</label><input type="date" id="er_datum" value="${iso(new Date())}"></div><div class="field"><label>Uhrzeit</label><input type="time" id="er_zeit" value="09:00"></div></div>
-    <div class="field"><label>Wiederholung</label><select id="er_repeat"><option value="einmal">Einmalig</option><option value="taeglich">Täglich</option><option value="woechentlich">Wöchentlich</option></select></div>
-    <button class="grad" onclick="addErinnerung()">🔔 Erinnerung setzen</button>
-  </div>
-  ${aktiv.length?`<div class="card"><h2>🔔 Aktiv (${aktiv.length})</h2>${aktiv.map(e=>{const dt=new Date(e.zeit);const ueberfallig=e.zeit<jetzt;return`<div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px;border-left:4px solid ${ueberfallig?"var(--danger)":"var(--accent)"}"><div style="flex:1"><div style="font-weight:700">${esc(e.text)}</div><div class="muted" style="font-size:12px">${ueberfallig?"⚠️ Überfällig! ":""}${dt.toLocaleDateString("de-DE")} um ${dt.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} ${e.repeat!=="einmal"?`· ${e.repeat}`:""}</div></div><button class="ok small" onclick="erledigtErinnerung('${e.id}')">✅</button><button class="danger small" onclick="delErinnerung('${e.id}')">✕</button></div>`;}).join("")}</div>`:""}
-  ${erledigt.length?`<div class="card" style="opacity:.6"><h2>✅ Erledigt (${erledigt.length})</h2>${erledigt.slice(0,5).map(e=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px;text-decoration:line-through"><div style="flex:1;color:var(--muted)">${esc(e.text)}</div><button class="danger small" onclick="delErinnerung('${e.id}')">✕</button></div>`).join("")}</div>`:""}
-  ${!aktiv.length&&!erledigt.length?emptyState("🔔","Noch keine Erinnerungen","Setze Erinnerungen für Termine, Medikamente oder wichtige Aufgaben.","document.getElementById('er_text')?.focus()","＋ Erste Erinnerung"):""}`;
-}
-function addErinnerung(){
-  const text=val("er_text");if(!text)return;
-  const datum=val("er_datum")||iso(new Date());const zeit=val("er_zeit")||"09:00";
-  const dt=new Date(`${datum}T${zeit}`);
-  if(!DB.erinnerungen)DB.erinnerungen=[];
-  DB.erinnerungen.push({id:uid(),text,zeit:dt.getTime(),repeat:val("er_repeat")||"einmal",erledigt:false});
-  save();
-  // Browser-Notification planen
-  scheduleErinnerung(DB.erinnerungen[DB.erinnerungen.length-1]);
-  renderErinnerungen();showSuccess("Erinnerung gesetzt!");
-}
-function erledigtErinnerung(id){const e=(DB.erinnerungen||[]).find(x=>x.id===id);if(e){e.erledigt=true;save();renderErinnerungen();}}
-function delErinnerung(id){DB.erinnerungen=(DB.erinnerungen||[]).filter(x=>x.id!==id);save();renderErinnerungen();}
-function scheduleErinnerung(e){
-  const delay=e.zeit-Date.now();if(delay<=0)return;
-  setTimeout(()=>{
-    if(Notification.permission==="granted")new Notification("🔔 Erinnerung",{body:e.text,icon:"/favicon.ico"});
-    else showInfo("🔔 "+e.text,8000);
-    haptic("success");
-  },delay);
-}
-// Alle Erinnerungen beim Start planen
-function initErinnerungen(){(DB.erinnerungen||[]).filter(e=>!e.erledigt&&e.zeit>Date.now()).forEach(scheduleErinnerung);}
+/* Erinnerungen -> pages/erinnerungen.js (Schritt 6) */
 
 /* 8. PASSWORT-GENERATOR */
 function generatePassword(len=16){
