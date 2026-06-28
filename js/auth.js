@@ -1,4 +1,4 @@
-/* ===================== THEME / DARK MODE ===================== */
+﻿/* ===================== THEME / DARK MODE ===================== */
 function applyTheme(){if(typeof updateDarkBtn==="function")updateDarkBtn();
   const t=DB.theme||{};const r=document.documentElement.style;
   ["grad1","grad2","grad3","grad4","accent"].forEach(k=>{if(t[k])r.setProperty("--"+k,t[k]);});
@@ -113,7 +113,7 @@ async function sbSaveData(){
   if(!_sbUser)return;
   try{
     await sb.from("user_data").upsert({user_id:_sbUser.id,data:DB,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-  }catch(e){}
+  }catch(e){console.warn("[BABAT]",e.message||e);}
 }
 
 /* ===== OFFLINE ERKENNUNG ===== */
@@ -252,7 +252,7 @@ async function unlockSync(){ const s=DB.settings.sync; if(!s||!s.auto||!s.url||!
   try{ const r=await fetch(`${s.url}/rest/v1/organizer?id=eq.${encodeURIComponent(s.id)}&select=data`,{headers:{apikey:s.key,Authorization:"Bearer "+s.key}});
     if(!r.ok)return; const rows=await r.json(); if(!rows.length)return;
     const lp=DB.pwHash, ls=DB.settings.sync; DB=deepMerge(DB,rows[0].data); DB.pwHash=lp||DB.pwHash; DB.settings.sync=ls;
-    save(); openFach=null; applyTheme(); document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); }catch(e){} }
+    save(); openFach=null; applyTheme(); if(typeof updateAvatar==="function")updateAvatar();else document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); }catch(e){console.warn("Import-Fehler:",e);} }
 /* ===================== NAVIGATION ===================== */
 const ALL_VIEWS=["home","kalender","schule","baustelle","statistik","notfall","passwort","tagebuch","finanzen","gewohnheiten","rezepte","einstellungen","einkaufsliste","flashcards","gesundheit","buecher","ziele","kontakte","auto","erinnerungen","sprachen"];
 function showView(v){
@@ -292,13 +292,25 @@ function openMenu(){
 function closeMenu(){ document.getElementById("menuRoot").innerHTML=""; }
 function closeModal(){ document.getElementById("modalRoot").innerHTML=""; if(!DB.settings.tourDone&&window._zitatShown){window._zitatShown=false;setTimeout(()=>{if(typeof showOnboardingTour==="function")showOnboardingTour();},400);} }
 
-/* ===================== GLOBALE SUCHE + SUCHVERLAUF ===================== */
-function globalSearch(){ const verlauf=DB.settings.suchverlauf||[];
-  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card">
-  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">🔍 Suche über alles</h2><button class="icon" onclick="closeModal()">✕</button></div>
-  <div class="field" style="margin-top:12px"><input id="gs_input" placeholder="Termine, Noten, Arbeitstage, Hausaufgaben..." oninput="clearTimeout(window._searchT);window._searchT=setTimeout(runGlobalSearch,250)" autofocus></div>
-  ${verlauf.length?`<div style="margin-bottom:8px"><div class="muted" style="font-size:11px;margin-bottom:6px;font-weight:700">🕐 Zuletzt gesucht</div>${verlauf.map(q=>`<span class="pill" style="cursor:pointer" onclick="document.getElementById('gs_input').value='${esc(q)}';runGlobalSearch()">${esc(q)}</span>`).join("")}</div>`:""}
-  <div id="gs_out"></div></div></div>`; setTimeout(()=>document.getElementById("gs_input").focus(),50); }
+/* ===================== GLOBALE SUCHE (inline im Header) ===================== */
+function globalSearch(){ toggleInlineSearch(); }
+function toggleInlineSearch(){
+  const el=document.getElementById("inlineSearch"); if(!el)return;
+  if(el.style.display!=="none"){closeInlineSearch();return;}
+  el.style.display="block";
+  const inp=document.getElementById("gs_input");
+  const out=document.getElementById("gs_out");
+  if(inp){inp.value="";setTimeout(()=>inp.focus(),50);}
+  const verlauf=DB.settings.suchverlauf||[];
+  if(out) out.innerHTML=`<div style="padding:20px 0 4px;text-align:center;color:var(--muted);font-size:13px">🔍 Tippe, um in allen Bereichen zu suchen</div>${verlauf.length?`<div style="margin-top:8px"><div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px;letter-spacing:.04em">🕐 ZULETZT GESUCHT</div><div style="display:flex;flex-wrap:wrap;gap:6px">${verlauf.map(q=>`<span class="pill" style="cursor:pointer" onclick="document.getElementById('gs_input').value='${esc(q)}';runGlobalSearch()">${esc(q)}</span>`).join("")}</div></div>`:""}`;
+}
+function closeInlineSearch(){
+  const el=document.getElementById("inlineSearch"); if(el)el.style.display="none";
+  const inp=document.getElementById("gs_input"); if(inp)inp.value="";
+  const out=document.getElementById("gs_out"); if(out)out.innerHTML="";
+}
+/* Strg+K öffnet/schließt Suche */
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="k"){e.preventDefault();toggleInlineSearch();}if(e.key==="Escape"){closeInlineSearch();}});
 function runGlobalSearch(){
   const q=document.getElementById("gs_input")?.value.toLowerCase().trim()||"";
   const out=document.getElementById("gs_out");

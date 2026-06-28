@@ -66,11 +66,18 @@
   <header>
     <button id="wsBadge" onclick="openWorkspacePicker()" aria-label="Bereich wechseln" title="Bereich wechseln"><span id="wsBadgeIco">🏠</span><span id="wsBadgeName">Privat</span><span style="opacity:.6;font-size:11px">▾</span></button>
     <span class="spacer"></span>
-    <button class="icon" aria-label="Suche öffnen" title="Suche" onclick="globalSearch()" style="font-size:18px">🔍</button>
+    <button class="icon" aria-label="Suche öffnen" title="Suche (Strg+K)" onclick="toggleInlineSearch()" style="font-size:18px" id="searchBtn">🔍</button>
     <button class="icon" id="darkBtn" aria-label="Dunkelmodus umschalten" onclick="toggleDark()" style="font-size:18px" title="Dark Mode">🌙</button>
     <button class="icon" id="timerBtn" aria-label="Timer" onclick="toggleGlobalTimer()" style="font-size:18px;display:none" title="Timer">⏱️</button>
     <div class="avatar grad" role="button" aria-label="Bereich wechseln" tabindex="0" style="color:#fff" id="avatarBtn" onclick="openWorkspacePicker()">🙂</div>
   </header>
+  <div id="inlineSearch" style="display:none;padding:8px 16px 0;position:sticky;top:56px;z-index:28;background:var(--glass);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)">
+    <div style="display:flex;gap:8px;align-items:center">
+      <input id="gs_input" placeholder="Suchen in allen Bereichen… (Strg+K)" aria-label="Globale Suche" autocomplete="off" style="flex:1;border-radius:10px" oninput="clearTimeout(window._searchT);window._searchT=setTimeout(runGlobalSearch,200)">
+      <button class="icon" onclick="closeInlineSearch()" aria-label="Suche schließen" style="font-size:18px;flex-shrink:0">✕</button>
+    </div>
+    <div id="gs_out" style="max-height:60vh;overflow-y:auto;padding:6px 0 8px"></div>
+  </div>
   <div id="subNav"></div>
   <main>
     <section id="view-home"></section>

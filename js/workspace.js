@@ -1,4 +1,4 @@
-/* ===== WORKSPACE SYSTEM ===== */
+﻿/* ===== WORKSPACE SYSTEM ===== */
 
 const WORKSPACES = [
   {
@@ -209,7 +209,7 @@ ${typeof geburtstagHeuteKontakte==="function"?geburtstagHeuteKontakte():""}${typ
     const cw=(await w.json()).current_weather;
     if(typeof _homeWetterCache!=="undefined")_homeWetterCache={data:cw,ts:Date.now()};
     set(cw);
-  }catch(e){}})();
+  }catch(e){console.warn("[BABAT]",e.message||e);}})();
 }
 
 /* ===== SCHULE DASHBOARD ===== */

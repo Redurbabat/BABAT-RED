@@ -1,4 +1,4 @@
-/* ===================== FEIERTAGE (#5) + OSTERN ===================== */
+﻿/* ===================== FEIERTAGE (#5) + OSTERN ===================== */
 function easter(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return new Date(y,mo-1,da); }
 function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
 function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -124,7 +124,7 @@ function eventModal(id,presetDate){ const e=id?DB.kalender.find(x=>x.id===id):nu
     <div class="field"><label>Wiederholen bis (optional)</label><input type="date" id="e_recurUntil" value="${e&&e.recurUntil?e.recurUntil:""}"></div>
     <div class="field"><label>Notiz</label><textarea id="e_note" placeholder="Details...">${e?esc(e.note||""):""}</textarea></div>
     <button class="grad" style="width:100%" onclick="saveEvent('${id||""}')">💾 Speichern</button></div></div>`; }
-function saveEvent(id){ const t=val("e_title"); if(!t){alert("Bitte einen Titel eingeben.");return;}
+function saveEvent(id){ const t=val("e_title"); if(!t){showToast("⚠️ Bitte einen Titel eingeben.");return;}
   const obj={title:t,date:val("e_date"),endDate:val("e_endDate")||"",time:val("e_time"),endTime:val("e_endTime"),ort:val("e_ort"),catId:val("e_cat"),recur:val("e_recur"),recurUntil:val("e_recurUntil")||"",note:val("e_note")};
   if(!id&&checkDuplicate(t,val("e_date"))){if(!confirm("⚠️ Ein ähnlicher Termin existiert bereits. Trotzdem hinzufügen?"))return;}
   if(id)Object.assign(DB.kalender.find(x=>x.id===id),obj); else {obj.id=uid();DB.kalender.push(obj);} save(); closeModal(); renderKalender(); }

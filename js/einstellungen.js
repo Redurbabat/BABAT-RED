@@ -1,4 +1,4 @@
-/* ===================== STATISTIK ===================== */
+﻿/* ===================== STATISTIK ===================== */
 function renderStatistik(){ const el=document.getElementById("view-statistik");
   const totalH=DB.baustelle.reduce((s,e)=>s+entryHours(e),0);
   const lohn=parseFloat(DB.settings.lohn)||0;
@@ -57,7 +57,7 @@ async function fetchWetter(){ try{
   const codes={0:"☀️ Klar",1:"🌤️ Meist klar",2:"⛅ Bewölkt",3:"☁️ Bedeckt",45:"🌫️ Nebel",48:"🌫️ Nebel",51:"🌦️ Nieselregen",61:"🌧️ Regen",71:"❄️ Schnee",80:"🌧️ Schauer",95:"⛈️ Gewitter"};
   const desc=codes[cw.weathercode]||"🌡️";
   const txt=`${desc}, ${Math.round(cw.temperature)}°C`; _wetterCache.data=txt;
-  const inp=document.getElementById("b_wetter"); if(inp&&!inp.value) inp.value=txt; }catch(e){} }
+  const inp=document.getElementById("b_wetter"); if(inp&&!inp.value) inp.value=txt; }catch(e){console.warn("[BABAT]",e.message||e);} }
 
 /* ===================== BENACHRICHTIGUNGEN ===================== */
 function scheduleHANotifications(){ if(!("Notification" in window)||Notification.permission!=="granted")return;
@@ -66,8 +66,8 @@ function scheduleHANotifications(){ if(!("Notification" in window)||Notification
     const when=h.faellig===today?"heute":"morgen";
     new Notification(`📝 Hausaufgabe fällig ${when}`,{body:`${h.titel} (${fachName(h.fachId)})`,icon:""}); }); }
 function requestNotifications(){ if(!("Notification" in window)){alert("Dein Browser unterstützt keine Benachrichtigungen.");return;}
-  Notification.requestPermission().then(p=>{ if(p==="granted"){alert("✅ Benachrichtigungen aktiviert! Du wirst an fällige Hausaufgaben erinnert.");scheduleHANotifications();}
-  else alert("Benachrichtigungen wurden abgelehnt."); }); }
+  Notification.requestPermission().then(p=>{ if(p==="granted"){showSuccess("Benachrichtigungen aktiviert! Du wirst an fällige Hausaufgaben erinnert.");scheduleHANotifications();}
+  else showError&&showError("Benachrichtigungen wurden abgelehnt."); }); }
 
 /* ===================== EINSTELLUNGEN ===================== */
 function renderEinstellungen(){ const el=document.getElementById("view-einstellungen"); const t=DB.theme; const s=DB.settings;

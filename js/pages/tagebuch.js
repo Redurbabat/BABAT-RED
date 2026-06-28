@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    TAGEBUCH (pages/tagebuch.js) — aus misc.js (Schritt 5)
    ============================================================ */
 function renderTagebuch(){ const el=document.getElementById("view-tagebuch"); const today=iso(new Date()); const existing=(DB.tagebuch||[]).find(e=>e.date===today);
@@ -11,4 +11,4 @@ function renderTagebuch(){ const el=document.getElementById("view-tagebuch"); co
     <button class="grad" onclick="saveTagebuch()">💾 Speichern</button></div>
   ${stimmungsVerlauf()}
   <div class="card"><h2>Frühere Einträge</h2>${(DB.tagebuch||[]).filter(e=>e.date!==today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(e=>`<div style="padding:10px;border-radius:11px;background:var(--panel2);margin-bottom:8px"><div style="display:flex;justify-content:space-between"><strong>${fmtDate(e.date)}</strong><span style="font-size:20px">${e.mood||"😊"}</span></div><p style="margin:6px 0">${esc(e.text||"")}</p>${e.dank?`<div class="muted">🙏 ${esc(e.dank)}</div>`:""}</div>`).join("")||'<div class="empty">Noch keine früheren Einträge.</div>'}</div>`; }
-function saveTagebuch(){ const today=iso(new Date()); if(!DB.tagebuch)DB.tagebuch=[]; const i=DB.tagebuch.findIndex(e=>e.date===today); const entry={id:uid(),date:today,mood:document.getElementById("tb_mood")?.value||"😊",text:document.getElementById("tb_text")?.value||"",dank:document.getElementById("tb_dank")?.value||""}; if(i>=0)DB.tagebuch[i]=entry; else DB.tagebuch.push(entry); save(); alert("✅ Eintrag gespeichert!"); }
+function saveTagebuch(){ const today=iso(new Date()); if(!DB.tagebuch)DB.tagebuch=[]; const i=DB.tagebuch.findIndex(e=>e.date===today); const entry={id:uid(),date:today,mood:document.getElementById("tb_mood")?.value||"😊",text:document.getElementById("tb_text")?.value||"",dank:document.getElementById("tb_dank")?.value||""}; if(i>=0)DB.tagebuch[i]=entry; else DB.tagebuch.push(entry); save(); showSuccess("Tagebuch-Eintrag gespeichert!"); }

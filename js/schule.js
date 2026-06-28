@@ -1,4 +1,4 @@
-/* ===================== 2) SCHULE ===================== */
+﻿/* ===================== 2) SCHULE ===================== */
 let openFach=null, schuleMode="faecher", schuleActiveSemester=null;
 function renderSchule(){ try{ const el=document.getElementById("view-schule"); if(openFach&&!DB.faecher.find(f=>f.id===openFach))openFach=null;
   if(openFach){renderFachDetail(el);return;}
@@ -52,13 +52,13 @@ function openAddSemesterModal(){
   </div></div>`;
 }
 function addSemester(){
-  const n=val("sem_name"); if(!n){alert("Bitte Namen eingeben.");return;}
+  const n=val("sem_name"); if(!n){showToast("⚠️ Bitte Namen eingeben.");return;}
   if(!DB.semester)DB.semester=[];
   const s={id:uid(),name:n,klasse:val("sem_klasse")||""};
   DB.semester.push(s); schuleActiveSemester=s.id;
   save(); closeModal(); renderSchule();
 }
-function addFach(){ const n=val("s_name"); if(!n){alert("Bitte Namen eingeben.");return;} const semId=document.getElementById("s_semester")?.value||schuleActiveSemester||""; DB.faecher.push({id:uid(),name:n,color:val("s_color")||"#4f5bd5",noten:[],summary:"",wunschnote:"",nextWeight:1,lernSek:0,zeugnisziel:"",zeugnisAnzahl:3,semesterId:semId}); save(); renderSchule(); }
+function addFach(){ const n=val("s_name"); if(!n){showToast("⚠️ Bitte Namen eingeben.");return;} const semId=document.getElementById("s_semester")?.value||schuleActiveSemester||""; DB.faecher.push({id:uid(),name:n,color:val("s_color")||"#4f5bd5",noten:[],summary:"",wunschnote:"",nextWeight:1,lernSek:0,zeugnisziel:"",zeugnisAnzahl:3,semesterId:semId}); save(); renderSchule(); }
 function renderFachDetail(el){ const f=DB.faecher.find(x=>x.id===openFach); const avg=fachSchnitt(f); const wunsch=f.wunschnote||"";
   const needed=wunsch?neededGrade(f,parseFloat(wunsch),parseFloat(f.nextWeight||1)):null;
   el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="ghost small" onclick="openFach=null;renderSchule()">← Alle Fächer</button><button class="ghost small" onclick="printFachPDF('${f.id}')">📄 PDF exportieren</button></div><h1 style="margin-top:4px">🎓 ${esc(f.name)}</h1>
@@ -79,7 +79,7 @@ function renderFachDetail(el){ const f=DB.faecher.find(x=>x.id===openFach); cons
     <div class="card"><h2>⏱️ Lern-Timer (Pomodoro)</h2><div style="text-align:center"><div id="pomo_disp" style="font-size:44px;font-weight:800;font-variant-numeric:tabular-nums">25:00</div><div style="margin-top:8px"><button class="ok" id="pomo_btn" onclick="pomoToggle('${f.id}')">▶ Start (25 Min)</button> <button class="ghost" onclick="pomoReset()">↺</button></div><div class="muted" style="margin-top:8px">Gesamt-Lernzeit: ${pomoFmt(f.lernSek||0)}</div></div></div>
     <div class="card"><h2>Note eintragen</h2><div class="row"><div class="field" style="max-width:110px"><label>Note (1–6)</label><input type="number" id="n_wert" min="1" max="6" step="0.1" placeholder="2.0"></div><div class="field" style="max-width:120px"><label>Gewichtung</label><input type="number" id="n_gew" min="0.1" step="0.5" value="1"></div><div class="field"><label>Bezeichnung</label><input id="n_titel" placeholder="z.B. Klassenarbeit 1"></div></div><div class="field"><label>Test als PDF (optional, max 3 MB)</label><input type="file" id="n_pdf" accept="application/pdf"></div><button class="ok" onclick="addNote()">＋ Note hinzufügen</button><div style="margin-top:14px">${notenTable(f.noten,true)}</div></div>
     <div class="card"><h2>Zusammenfassung — was wir gelernt haben</h2><textarea id="f_summary" style="min-height:170px" placeholder="Themen, Stoff...">${esc(f.summary||"")}</textarea><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="ok" onclick="saveSummary()">💾 Speichern</button><button class="ghost" onclick="notenPDF()">🖨️ Noten als PDF</button><button class="danger" onclick="delFach()">🗑️ Fach löschen</button></div><p class="muted" id="sumSaved" style="margin-top:8px"></p></div>`; }
-function notenPDF(){ const f=DB.faecher.find(x=>x.id===openFach); if(!f)return; const avg=fachSchnitt(f); const w=window.open(); if(!w){alert("Popup blockiert.");return;}
+function notenPDF(){ const f=DB.faecher.find(x=>x.id===openFach); if(!f)return; const avg=fachSchnitt(f); const w=window.open(); if(!w){showError("Popup blockiert. Bitte Pop-ups erlauben.");return;}
   w.document.write(`<html><head><title>Noten – ${f.name}</title><style>body{font-family:sans-serif;padding:24px;color:#111}h1{font-size:20px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#eee}.avg{font-weight:bold;font-size:16px;margin-top:14px}</style></head><body>
   <h1>📊 Notenübersicht – ${esc(f.name)}</h1><p style="color:#666">Erstellt: ${new Date().toLocaleDateString("de-DE")}</p>
   <table><thead><tr><th>#</th><th>Note</th><th>Gewichtung</th><th>Bezeichnung</th></tr></thead><tbody>
@@ -110,8 +110,8 @@ function notenBerichtTable(all){ const el=document.getElementById("nb_search"); 
 /* addFach is defined above in renderFaecher block */
 function openFachDetail(id){ openFach=id; renderSchule(); }
 function delFach(){ if(!confirm("Fach mit allen Noten löschen?"))return; DB.faecher=DB.faecher.filter(f=>f.id!==openFach); openFach=null; save(); renderSchule(); }
-async function addNote(){ const w=parseFloat(val("n_wert")); if(isNaN(w)||w<1||w>6){alert("Note zwischen 1 und 6.");return;} const f=DB.faecher.find(x=>x.id===openFach); const gew=parseFloat(val("n_gew"))||1; const file=document.getElementById("n_pdf").files[0]; let pdf=null;
-  if(file){ if(file.size>3*1024*1024)alert("PDF zu groß (max 3 MB), wird ohne PDF gespeichert."); else pdf=await fileToB64(file); }
+async function addNote(){ const w=parseFloat(val("n_wert")); if(isNaN(w)||w<1||w>6){showToast("⚠️ Note muss zwischen 1 und 6 liegen.");return;} const f=DB.faecher.find(x=>x.id===openFach); const gew=parseFloat(val("n_gew"))||1; const file=document.getElementById("n_pdf").files[0]; let pdf=null;
+  if(file){ if(file.size>3*1024*1024)showToast("⚠️ PDF zu groß (max 3 MB) — ohne PDF gespeichert."); else pdf=await fileToB64(file); }
   f.noten.push({id:uid(),wert:w,gewichtung:gew,titel:val("n_titel"),pdf}); save(); renderSchule(); }
 function delNote(id){ const f=DB.faecher.find(x=>x.id===openFach); f.noten=f.noten.filter(n=>n.id!==id); save(); renderSchule(); }
 function saveSummary(){ const f=DB.faecher.find(x=>x.id===openFach); f.summary=document.getElementById("f_summary").value; save(); document.getElementById("sumSaved").textContent="✓ Gespeichert "+new Date().toLocaleTimeString("de-DE"); }
@@ -131,13 +131,13 @@ function wunschText(n){ if(!n||isNaN(n.req))return '<span class="muted">Gib eine
 function gradeColor(g){ return gradeColorHex(g); }
 function openPdf(noteId){ const f=DB.faecher.find(x=>x.id===openFach); const n=f.noten.find(x=>x.id===noteId); if(n&&n.pdf)openB64(n.pdf); }
 function openPdfFach(fid,nid){ const f=DB.faecher.find(x=>x.id===fid); const n=f.noten.find(x=>x.id===nid); if(n&&n.pdf)openB64(n.pdf); }
-function openB64(b64){ const w=window.open(); if(w)w.document.write(`<iframe src="${b64}" style="width:100%;height:100%;border:0"></iframe>`); else alert("Popup blockiert."); }
+function openB64(b64){ const w=window.open(); if(w)w.document.write(`<iframe src="${b64}" style="width:100%;height:100%;border:0"></iframe>`); else showError("Popup blockiert. Bitte Pop-ups erlauben."); }
 /* Pomodoro */
 let pomoTimer=null,pomoLeft=1500,pomoFach=null;
 function pomoToggle(fid){ pomoFach=fid; const btn=document.getElementById("pomo_btn");
   if(pomoTimer){ clearInterval(pomoTimer); pomoTimer=null; btn.textContent="▶ Weiter"; return; }
   btn.textContent="⏸ Pause"; pomoTimer=setInterval(()=>{ pomoLeft--; const f=DB.faecher.find(x=>x.id===pomoFach); if(f){f.lernSek=(f.lernSek||0)+1;}
-    if(pomoLeft<=0){ clearInterval(pomoTimer); pomoTimer=null; save(); alert("🎉 25 Minuten geschafft! Mach eine kurze Pause."); pomoLeft=1500; if(openFach===pomoFach)renderSchule(); return; }
+    if(pomoLeft<=0){ clearInterval(pomoTimer); pomoTimer=null; save(); showSuccess("🎉 25 Min geschafft! Kurze Pause."); pomoLeft=1500; if(openFach===pomoFach)renderSchule(); return; }
     const d=document.getElementById("pomo_disp"); if(d)d.textContent=pomoFmtClock(pomoLeft); else {clearInterval(pomoTimer);pomoTimer=null;} },1000); }
 function pomoReset(){ if(pomoTimer){clearInterval(pomoTimer);pomoTimer=null;} pomoLeft=1500; if(pomoFach)save(); const d=document.getElementById("pomo_disp"); if(d)d.textContent="25:00"; const b=document.getElementById("pomo_btn"); if(b)b.textContent="▶ Start (25 Min)"; }
 function pomoFmtClock(s){ return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
@@ -165,7 +165,7 @@ function renderHausaufgaben(){ const b=document.getElementById("schule_body"); c
   b.innerHTML=`<div class="card"><h2>Neue Hausaufgabe / Abgabe</h2><div class="row"><div class="field"><label>Aufgabe</label><input id="ha_titel" placeholder="z.B. Buch S.42 Nr.3"></div><div class="field" style="max-width:160px"><label>Fach</label><select id="ha_fach"><option value="">– kein Fach –</option>${DB.faecher.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select></div><div class="field" style="max-width:150px"><label>Fällig am</label><input type="date" id="ha_faellig"></div></div><button class="ok" onclick="addHA()">＋ Hinzufügen</button></div>
     <div class="card"><h2>Offen (${offen.length})</h2>${offen.length?offen.map(h=>{const ueber=h.faellig&&h.faellig<today;return `<div style="display:flex;gap:10px;align-items:center;padding:9px;border-radius:11px;background:var(--panel2);margin-bottom:7px"><input type="checkbox" style="width:20px;flex:0" onchange="toggleHA('${h.id}')"><div style="flex:1"><strong>${esc(h.titel)}</strong><div class="muted">${fachName(h.fachId)} ${h.faellig?`· <span style="color:${ueber?'var(--danger)':'var(--muted)'}">bis ${fmtDate(h.faellig)}${ueber?" (überfällig!)":""}</span>`:""}</div></div><button class="danger small" onclick="delHA('${h.id}')">✕</button></div>`;}).join(""):'<div class="empty">Nichts offen 🎉</div>'}</div>
     ${erledigt.length?`<div class="card"><h2>Erledigt (${erledigt.length})</h2>${erledigt.map(h=>`<div style="display:flex;gap:10px;align-items:center;padding:9px;border-radius:11px;background:var(--panel2);margin-bottom:7px;opacity:.6"><input type="checkbox" checked style="width:20px;flex:0" onchange="toggleHA('${h.id}')"><div style="flex:1"><s>${esc(h.titel)}</s> <span class="muted">${fachName(h.fachId)}</span></div><button class="danger small" onclick="delHA('${h.id}')">✕</button></div>`).join("")}</div>`:""}`; }
-function addHA(){ const t=val("ha_titel"); if(!t){alert("Bitte Aufgabe eingeben.");return;} DB.hausaufgaben.push({id:uid(),titel:t,fachId:val("ha_fach"),faellig:val("ha_faellig"),done:false}); save(); renderSchule(); }
+function addHA(){ const t=val("ha_titel"); if(!t){showToast("⚠️ Bitte Aufgabe eingeben.");return;} DB.hausaufgaben.push({id:uid(),titel:t,fachId:val("ha_fach"),faellig:val("ha_faellig"),done:false}); save(); renderSchule(); }
 function toggleHA(id){ const h=DB.hausaufgaben.find(x=>x.id===id); if(h){h.done=!h.done;save();renderSchule();} }
 function delHA(id){ const h=DB.hausaufgaben.find(x=>x.id===id);if(h)addToTrash(h,"Hausaufgabe"); DB.hausaufgaben=DB.hausaufgaben.filter(h=>h.id!==id); save(); renderSchule(); }
 function fachName(id){ const f=DB.faecher.find(x=>x.id===id); return f?f.name:"Allgemein"; }

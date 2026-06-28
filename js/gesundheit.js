@@ -1,4 +1,4 @@
-/* ===== GESUNDHEITS-TRACKER ===== */
+﻿/* ===== GESUNDHEITS-TRACKER ===== */
 function renderGesundheit(){
   const el=document.getElementById("view-gesundheit");
   if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};
@@ -198,3 +198,35 @@ function showGarminHilfe(){
   <button class="grad" style="width:100%;margin-top:16px" onclick="closeModal()">Verstanden!</button></div></div>`;
 }
 
+/* Kalorien-Tracker + Medikamente — aus misc.js nach gesundheit.js (Fix 4) */
+/* 6. Kalorien-Tracker (Feature 12) */
+function renderKalorienTracker(){
+  const today=iso(new Date());
+  if(!DB.gesundheit.kalorien)DB.gesundheit.kalorien=[];
+  const heute=DB.gesundheit.kalorien.filter(k=>k.date===today);
+  const total=heute.reduce((s,k)=>s+k.kcal,0);
+  const ziel=DB.gesundheit.kalZiel||2000;
+  const pct=Math.min(100,Math.round(total/ziel*100));
+  const col=pct>110?"var(--danger)":pct>80?"var(--warn)":"var(--accent2)";
+  return`<div class="card"><h2>🍎 Kalorien heute — ${total} / ${ziel} kcal</h2>
+    <div class="progress-bar" style="height:14px;margin-bottom:12px"><div class="fill" style="width:${pct}%;background:${col}"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      ${[["🍞 Brot",200],["🍎 Apfel",80],["🥛 Milch",150],["🍗 Hähnchen",250],["🍕 Pizza",300],["☕ Kaffee",5]].map(([name,kcal])=>`<button class="ghost small" onclick="addKalorie('${name}',${kcal})">${name} (${kcal})</button>`).join("")}
+    </div>
+    <div class="row"><div class="field"><label>Eigenes Essen</label><input id="kal_name" placeholder="z.B. Pasta"></div><div class="field" style="max-width:100px"><label>kcal</label><input type="number" id="kal_kcal" placeholder="350"></div><div class="field" style="max-width:80px"><label>Ziel</label><input type="number" id="kal_ziel" value="${ziel}" oninput="DB.gesundheit.kalZiel=parseInt(this.value)||2000;save()"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addKalorieCustom()">＋</button></div></div>
+    ${heute.length?`<div style="margin-top:10px">${heute.map(k=>`<div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:9px;background:var(--panel2);margin-bottom:5px"><span>${esc(k.name)}</span><span style="font-weight:700;color:${col}">${k.kcal} kcal</span></div>`).join("")}</div>`:""}
+  </div>`;
+}
+function addKalorie(name,kcal){if(!DB.gesundheit.kalorien)DB.gesundheit.kalorien=[];DB.gesundheit.kalorien.push({id:uid(),date:iso(new Date()),name,kcal});save();renderGesundheit();}
+function addKalorieCustom(){const n=val("kal_name");const k=parseInt(val("kal_kcal"));if(!n||!k)return;addKalorie(n,k);}
+
+/* 7. Medikamenten-Erinnerung (Feature 13) */
+function renderMedikamente(){
+  if(!DB.gesundheit.medikamente)DB.gesundheit.medikamente=[];
+  const meds=DB.gesundheit.medikamente;
+  return`<div class="card"><h2>💊 Medikamente</h2>
+    <div class="row"><div class="field"><label>Name</label><input id="med_name" placeholder="z.B. Ibuprofen"></div><div class="field" style="max-width:100px"><label>Uhrzeit</label><input type="time" id="med_zeit" value="08:00"></div><div class="field" style="max-width:80px"><label>Dosis</label><input id="med_dosis" placeholder="1 Tbl."></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addMedikament()">＋</button></div></div>
+    ${meds.length?meds.map(m=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="flex:1"><strong>${esc(m.name)}</strong> <span class="muted">${esc(m.dosis||"")}</span></div><span class="pill">${m.zeit}</span><button class="danger small" onclick="delMedikament('${m.id}')">✕</button></div>`).join(""):""}</div>`;
+}
+function addMedikament(){const n=val("med_name");if(!n)return;if(!DB.gesundheit.medikamente)DB.gesundheit.medikamente=[];DB.gesundheit.medikamente.push({id:uid(),name:n,zeit:val("med_zeit")||"08:00",dosis:val("med_dosis")});save();renderGesundheit();}
+function delMedikament(id){DB.gesundheit.medikamente=(DB.gesundheit.medikamente||[]).filter(x=>x.id!==id);save();renderGesundheit();}

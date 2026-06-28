@@ -1,4 +1,4 @@
-/* ===== VERBESSERUNGEN V2 ===== */
+﻿/* ===== VERBESSERUNGEN V2 ===== */
 
 /* Offline-Banner */
 (()=>{
@@ -133,55 +133,7 @@ function exportCSV(){
   showToast("✅ CSV exportiert!");
 }
 /* catName-Duplikat entfernt — Original (mit Feiertag-Behandlung) bleibt erhalten */
-
-/* 6. Kalorien-Tracker (Feature 12) */
-function renderKalorienTracker(){
-  const today=iso(new Date());
-  if(!DB.gesundheit.kalorien)DB.gesundheit.kalorien=[];
-  const heute=DB.gesundheit.kalorien.filter(k=>k.date===today);
-  const total=heute.reduce((s,k)=>s+k.kcal,0);
-  const ziel=DB.gesundheit.kalZiel||2000;
-  const pct=Math.min(100,Math.round(total/ziel*100));
-  const col=pct>110?"var(--danger)":pct>80?"var(--warn)":"var(--accent2)";
-  return`<div class="card"><h2>🍎 Kalorien heute — ${total} / ${ziel} kcal</h2>
-    <div class="progress-bar" style="height:14px;margin-bottom:12px"><div class="fill" style="width:${pct}%;background:${col}"></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      ${[["🍞 Brot",200],["🍎 Apfel",80],["🥛 Milch",150],["🍗 Hähnchen",250],["🍕 Pizza",300],["☕ Kaffee",5]].map(([name,kcal])=>`<button class="ghost small" onclick="addKalorie('${name}',${kcal})">${name} (${kcal})</button>`).join("")}
-    </div>
-    <div class="row"><div class="field"><label>Eigenes Essen</label><input id="kal_name" placeholder="z.B. Pasta"></div><div class="field" style="max-width:100px"><label>kcal</label><input type="number" id="kal_kcal" placeholder="350"></div><div class="field" style="max-width:80px"><label>Ziel</label><input type="number" id="kal_ziel" value="${ziel}" oninput="DB.gesundheit.kalZiel=parseInt(this.value)||2000;save()"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addKalorieCustom()">＋</button></div></div>
-    ${heute.length?`<div style="margin-top:10px">${heute.map(k=>`<div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:9px;background:var(--panel2);margin-bottom:5px"><span>${esc(k.name)}</span><span style="font-weight:700;color:${col}">${k.kcal} kcal</span></div>`).join("")}</div>`:""}
-  </div>`;
-}
-function addKalorie(name,kcal){if(!DB.gesundheit.kalorien)DB.gesundheit.kalorien=[];DB.gesundheit.kalorien.push({id:uid(),date:iso(new Date()),name,kcal});save();renderGesundheit();}
-function addKalorieCustom(){const n=val("kal_name");const k=parseInt(val("kal_kcal"));if(!n||!k)return;addKalorie(n,k);}
-
-/* 7. Medikamenten-Erinnerung (Feature 13) */
-function renderMedikamente(){
-  if(!DB.gesundheit.medikamente)DB.gesundheit.medikamente=[];
-  const meds=DB.gesundheit.medikamente;
-  return`<div class="card"><h2>💊 Medikamente</h2>
-    <div class="row"><div class="field"><label>Name</label><input id="med_name" placeholder="z.B. Ibuprofen"></div><div class="field" style="max-width:100px"><label>Uhrzeit</label><input type="time" id="med_zeit" value="08:00"></div><div class="field" style="max-width:80px"><label>Dosis</label><input id="med_dosis" placeholder="1 Tbl."></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addMedikament()">＋</button></div></div>
-    ${meds.length?meds.map(m=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="flex:1"><strong>${esc(m.name)}</strong> <span class="muted">${esc(m.dosis||"")}</span></div><span class="pill">${m.zeit}</span><button class="danger small" onclick="delMedikament('${m.id}')">✕</button></div>`).join(""):""}</div>`;
-}
-function addMedikament(){const n=val("med_name");if(!n)return;if(!DB.gesundheit.medikamente)DB.gesundheit.medikamente=[];DB.gesundheit.medikamente.push({id:uid(),name:n,zeit:val("med_zeit")||"08:00",dosis:val("med_dosis")});save();renderGesundheit();}
-function delMedikament(id){DB.gesundheit.medikamente=(DB.gesundheit.medikamente||[]).filter(x=>x.id!==id);save();renderGesundheit();}
-
-/* 8. Schulden-Tracker (Feature 20) */
-function renderSchuldenTracker(){
-  if(!DB.finanzenExtra)DB.finanzenExtra={sparZiele:[],wiederkehrend:[],schulden:[]};
-  if(!DB.finanzenExtra.schulden)DB.finanzenExtra.schulden=[];
-  const s=DB.finanzenExtra.schulden;
-  const ichSchulde=s.filter(x=>x.typ==="ich").reduce((sum,x)=>sum+x.betrag,0);
-  const mirGeschuldet=s.filter(x=>x.typ==="mir").reduce((sum,x)=>sum+x.betrag,0);
-  return`<div class="card"><h2>💸 Schulden-Tracker</h2>
-    <div class="row" style="margin-bottom:12px"><div class="stat"><div class="big" style="color:var(--danger)">-${ichSchulde.toFixed(2)}€</div><div class="muted">Ich schulde</div></div><div class="stat"><div class="big" style="color:var(--accent2)">+${mirGeschuldet.toFixed(2)}€</div><div class="muted">Mir geschuldet</div></div></div>
-    <div class="row"><div class="field"><label>Person</label><input id="sch_name" placeholder="z.B. Max"></div><div class="field" style="max-width:100px"><label>Betrag €</label><input type="number" id="sch_bet" step="0.01" placeholder="50"></div><div class="field" style="max-width:120px"><label>Typ</label><select id="sch_typ"><option value="ich">Ich schulde</option><option value="mir">Mir geschuldet</option></select></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addSchuld()">＋</button></div></div>
-    ${s.length?s.map(x=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="flex:1"><strong>${esc(x.name)}</strong> <span style="color:${x.typ==="mir"?"var(--accent2)":"var(--danger)"}">${x.typ==="mir"?"+":"-"}${x.betrag.toFixed(2)}€</span></div><button class="ok small" onclick="bezahltSchuld('${x.id}')">✅ Bezahlt</button><button class="danger small" onclick="delSchuld('${x.id}')">✕</button></div>`).join(""):""}
-  </div>`;
-}
-function addSchuld(){const n=val("sch_name");const b=parseFloat(val("sch_bet"));if(!n||!b)return;DB.finanzenExtra.schulden.push({id:uid(),name:n,betrag:b,typ:val("sch_typ")||"ich",date:iso(new Date())});save();renderFinanzen();}
-function bezahltSchuld(id){if(!confirm("Als bezahlt markieren und löschen?"))return;DB.finanzenExtra.schulden=(DB.finanzenExtra.schulden||[]).filter(x=>x.id!==id);save();renderFinanzen();}
-function delSchuld(id){DB.finanzenExtra.schulden=(DB.finanzenExtra.schulden||[]).filter(x=>x.id!==id);save();renderFinanzen();}
+/* Kalorien, Medikamente -> gesundheit.js; Schulden -> finanzen/finanzen.js (Fix 4) */
 
 /* 9. Ausgaben-Limit pro Kategorie (Feature 17) */
 function katLimitWarning(eintraege){
@@ -214,12 +166,12 @@ async function fetchWetter5Tage(){
 /* 11. Tages-Bericht PDF (Feature 22) */
 function tagesBerichtPDF(date){
   const eintraege=DB.baustelle.filter(e=>e.date===date);
-  if(!eintraege.length){alert("Keine Einträge für diesen Tag.");return;}
+  if(!eintraege.length){showToast("Keine Einträge für diesen Tag.");return;}
   const totalH=eintraege.reduce((s,e)=>s+entryHours(e),0);
   const lohn=parseFloat(DB.settings.lohn)||0;
   const kmRate=parseFloat(DB.settings.kmRate)||0.70;
   const totalKm=eintraege.reduce((s,e)=>s+(parseFloat(e.km)||0),0);
-  const w=window.open();if(!w){alert("Popup blockiert.");return;}
+  const w=window.open();if(!w){showError("Popup blockiert. Bitte Pop-ups erlauben.");return;}
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',sans-serif;padding:32px;color:#1c1c2e}
   .hdr{background:linear-gradient(135deg,#d62976,#4f5bd5);color:#fff;border-radius:16px;padding:22px 28px;margin-bottom:24px}
   .hdr h1{font-size:22px;font-weight:800}.hdr .sub{opacity:.8;margin-top:4px}
@@ -248,7 +200,7 @@ function monatsReportPDF(){
   const eintraege=(DB.finanzen?.eintraege||[]).filter(e=>e.date>=from&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
   const ein=eintraege.filter(e=>e.typ==="ein").reduce((s,e)=>s+e.betrag,0);
   const aus=eintraege.filter(e=>e.typ==="aus").reduce((s,e)=>s+e.betrag,0);
-  const w=window.open();if(!w){alert("Popup blockiert.");return;}
+  const w=window.open();if(!w){showError("Popup blockiert. Bitte Pop-ups erlauben.");return;}
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',sans-serif;padding:32px;color:#1c1c2e}
   .hdr{background:linear-gradient(135deg,#22c55e,#4f5bd5);color:#fff;border-radius:16px;padding:22px 28px;margin-bottom:24px}
   .hdr h1{font-size:22px;font-weight:800}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
@@ -425,9 +377,9 @@ function showLangPicker(){
 }
 function setColor(k,v){ DB.theme[k]=v; applyTheme(); save(); }
 function resetTheme(){ DB.theme=Object.assign(DB.theme,{grad1:"#feda75",grad2:"#d62976",grad3:"#962fbf",grad4:"#4f5bd5",accent:"#d62976",bg:"#fafafa"}); applyTheme(); save(); renderEinstellungen(); }
-function addKat(){ const n=val("kat_name"); if(!n){alert("Bitte Namen eingeben.");return;} DB.kategorien.push({id:uid(),name:n,color:val("kat_color")||"#4f5bd5"}); save(); renderEinstellungen(); }
+function addKat(){ const n=val("kat_name"); if(!n){showToast("⚠️ Bitte Namen eingeben.");return;} DB.kategorien.push({id:uid(),name:n,color:val("kat_color")||"#4f5bd5"}); save(); renderEinstellungen(); }
 function updateKat(id,field,v){ const k=DB.kategorien.find(x=>x.id===id); if(k){k[field]=v;save();renderKalender();} }
-function delKat(id){ if(DB.kategorien.length<=1){alert("Mindestens eine Kategorie nötig.");return;} if(!confirm("Kategorie löschen?"))return; DB.kategorien=DB.kategorien.filter(k=>k.id!==id); save(); renderEinstellungen(); }
+function delKat(id){ if(DB.kategorien.length<=1){showToast("⚠️ Mindestens eine Kategorie nötig.");return;} if(!confirm("Kategorie löschen?"))return; DB.kategorien=DB.kategorien.filter(k=>k.id!==id); save(); renderEinstellungen(); }
 function resetAll(){ if(!confirm("Wirklich ALLE Daten löschen?"))return; if(!confirm("Letzte Warnung: alles wird gelöscht."))return; localStorage.removeItem(KEY); location.reload(); }
 
 
@@ -490,7 +442,7 @@ async function exportEncrypted(){ const pw=prompt("Backup-Passwort festlegen (f�
     const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,data);
     const out={salt:Array.from(salt),iv:Array.from(iv),data:Array.from(new Uint8Array(cipher)),v:1};
     DB.settings.lastBackup=new Date().toISOString(); save();
-    dl(new Blob([JSON.stringify(out)],{type:"application/json"}),`organizer-verschluesselt-${iso(new Date())}.enc.json`); alert("✅ Verschlüsseltes Backup gespeichert!"); }catch(e){alert("Fehler: "+e.message);} }
+    dl(new Blob([JSON.stringify(out)],{type:"application/json"}),`organizer-verschluesselt-${iso(new Date())}.enc.json`); showSuccess("Verschlüsseltes Backup gespeichert!"); }catch(e){showError("Fehler: "+e.message);} }
 async function importEncrypted(ev){ const file=ev.target.files[0]; if(!file)return; const pw=prompt("Passwort für dieses Backup:"); if(!pw)return;
   try{ const raw=JSON.parse(await file.text()); const enc=new TextEncoder();
     const keyMat=await crypto.subtle.importKey("raw",enc.encode(pw),{name:"PBKDF2"},false,["deriveKey"]);
@@ -498,7 +450,7 @@ async function importEncrypted(ev){ const file=ev.target.files[0]; if(!file)retu
     const iv=new Uint8Array(raw.iv); const cipher=new Uint8Array(raw.data);
     const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,cipher);
     const d=JSON.parse(new TextDecoder().decode(plain)); if(!confirm("Backup laden? Aktuelle Daten werden überschrieben."))return;
-    const pw2=DB.pwHash; DB=deepMerge(DB,d); DB.pwHash=pw2; save(); renderAll(); alert("✅ Backup erfolgreich entschlüsselt & geladen!"); }catch(e){alert("Falsches Passwort oder fehlerhafte Datei.");} }
+    const pw2=DB.pwHash; DB=deepMerge(DB,d); DB.pwHash=pw2; save(); renderAll(); showSuccess("Backup erfolgreich entschlüsselt & geladen!"); }catch(e){showError("Falsches Passwort oder fehlerhafte Datei.");} }
 
 /* ===================== 15) QR-CODE ===================== */
 function showQR(text,title){ const size=200; const url=`https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}`;
@@ -645,7 +597,7 @@ ${(DB.letzteAktionen||[]).length>1?`<div style="background:var(--glass);backdrop
     const cw=(await w.json()).current_weather;
     _homeWetterCache={data:cw,ts:Date.now()};
     setWetter(cw);
-  }catch(e){}})();
+  }catch(e){console.warn("[BABAT]",e.message||e);}})();
   // schedule event notifications
   scheduleEventNotifications();
 }
@@ -749,7 +701,7 @@ function printStundenPro(){
   const totalH=inRange.reduce((s,e)=>s+entryHours(e),0);
   const totalKm=inRange.reduce((s,e)=>s+(parseFloat(e.km)||0),0);
   const kmGeld=totalKm*kmRate;
-  const w=window.open();if(!w){alert("Popup blockiert.");return;}
+  const w=window.open();if(!w){showError("Popup blockiert. Bitte Pop-ups erlauben.");return;}
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Stundenzettel</title><style>
     *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Arial,sans-serif;padding:32px;color:#1c1c2e;background:#fff}
     .header{background:linear-gradient(135deg,#d62976,#4f5bd5);color:#fff;border-radius:16px;padding:24px 28px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center}
@@ -831,7 +783,7 @@ function renderPruefungen(){
   ${up.length?`<div class="card"><h2>📅 Anstehend (${up.length})</h2>${up.map(p=>{const d=Math.round((new Date(p.date)-new Date(today))/86400000);const col=d<=2?"var(--danger)":d<=7?"var(--warn)":"var(--accent2)";const lernplan=d<=7?`<div style="margin-top:8px;padding:8px;background:var(--panel2);border-radius:10px;font-size:12px">💡 Lernplan: ${d<=2?`<strong style="color:var(--danger)">Sofort lernen!</strong>`:d<=4?`Heute + morgen je ${Math.round(60/d)} Min`:d<=7?`Täglich ${Math.round(90/d)} Min bis zur Prüfung`:""}</div>`:"";return `<div style="padding:12px;border-radius:14px;background:var(--panel2);margin-bottom:10px;border-left:4px solid ${col}"><div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${esc(fachName(p.fachId))}</strong>${p.titel?` — ${esc(p.titel)}`:""}</div><button class="danger small" onclick="delPruefung('${p.id}')">✕</button></div><div style="margin-top:6px;display:flex;gap:10px;flex-wrap:wrap"><span class="pill" style="background:${col};color:#fff">${d===0?"Heute!":d===1?"Morgen!":d+" Tage"}</span><span class="muted">${fmtDate(p.date)}</span>${p.gew?`<span class="muted">Gew: ${p.gew}×</span>`:""}</div>${lernplan}</div>`;}).join("")}</div>`:""}
   ${past.length?`<div class="card"><h2>✅ Vergangen</h2>${past.slice(0,5).map(p=>`<div style="padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px;opacity:.6"><strong>${esc(fachName(p.fachId))}</strong>${p.titel?` — ${esc(p.titel)}`:""} <span class="muted">· ${fmtDate(p.date)}</span></div>`).join("")}</div>`:""}`;
 }
-function addPruefung(){const t=val("pr_titel"),d=val("pr_date"),f=val("pr_fach");if(!d){alert("Bitte Datum wählen.");return;}if(!DB.pruefungen)DB.pruefungen=[];DB.pruefungen.push({id:uid(),fachId:f,titel:t,date:d,gew:parseFloat(val("pr_gew"))||1});save();renderSchule();}
+function addPruefung(){const t=val("pr_titel"),d=val("pr_date"),f=val("pr_fach");if(!d){showToast("⚠️ Bitte Datum wählen.");return;}if(!DB.pruefungen)DB.pruefungen=[];DB.pruefungen.push({id:uid(),fachId:f,titel:t,date:d,gew:parseFloat(val("pr_gew"))||1});save();renderSchule();}
 function delPruefung(id){DB.pruefungen=(DB.pruefungen||[]).filter(x=>x.id!==id);save();renderSchule();}
 
 /* ===== 15) EINKAUFSLISTE ===== */
@@ -893,7 +845,7 @@ function renderFlashcards(){
   </div>`:`<div class="empty">Keine Karten für dieses Fach.</div>`}</div>
   <div class="card"><h3 style="margin-bottom:10px">Alle Karten (${cards.length})</h3>${cards.map((c,i)=>`<div style="padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px;display:flex;gap:10px;align-items:center"><div style="flex:1"><div style="font-weight:600">${esc(c.front)}</div><div class="muted" style="font-size:12px">${esc(c.back.slice(0,60))}${c.back.length>60?"...":""}</div></div><button class="danger small" onclick="delFlashcard('${c.id}')">✕</button></div>`).join("")}</div>`:`<div class="empty">Noch keine Lernkarten.<br><span style="font-size:12px">Erstelle deine erste Karte oben!</span></div>`}`;
 }
-function addFlashcard(){const f=val("fc_front"),b=val("fc_back");if(!f||!b){alert("Vorder- und Rückseite ausfüllen.");return;}if(!DB.flashcards)DB.flashcards=[];DB.flashcards.push({id:uid(),fachId:val("fc_fach"),front:f,back:b});save();renderFlashcards();}
+function addFlashcard(){const f=val("fc_front"),b=val("fc_back");if(!f||!b){showToast("⚠️ Vorder- und Rückseite ausfüllen.");return;}if(!DB.flashcards)DB.flashcards=[];DB.flashcards.push({id:uid(),fachId:val("fc_fach"),front:f,back:b});save();renderFlashcards();}
 function delFlashcard(id){DB.flashcards=(DB.flashcards||[]).filter(x=>x.id!==id);save();renderFlashcards();}
 
 /* ===== 17) PRODUKTIVITÄTS-SCORE ===== */
@@ -952,18 +904,18 @@ document.addEventListener("keydown",e=>{
 
 /* ===== WEBAUTHN (Fingerabdruck / Face ID) ===== */
 async function registerBiometric(){
-  if(!window.PublicKeyCredential){alert("Dein Browser unterstützt keine biometrische Anmeldung.");return;}
+  if(!window.PublicKeyCredential){showToast("⚠️ Biometrie nicht verfügbar.");return;}
   try{const challenge=crypto.getRandomValues(new Uint8Array(32));
     const cred=await navigator.credentials.create({publicKey:{challenge,rp:{name:"BABAT RED"},user:{id:new Uint8Array(16),name:DB.profil.name||"user",displayName:DB.profil.name||"BABAT"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{userVerification:"required"},timeout:60000}});
-    DB.settings.biometricId=btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));save();alert("✅ Biometrische Anmeldung aktiviert!");renderEinstellungen();
-  }catch(e){alert("Abgebrochen: "+e.message);}
+    DB.settings.biometricId=btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));save();showSuccess("Biometrische Anmeldung aktiviert!");renderEinstellungen();
+  }catch(e){showToast("Abgebrochen: "+e.message);}
 }
 async function loginBiometric(){if(!DB.settings?.biometricId)return false;try{const challenge=crypto.getRandomValues(new Uint8Array(32));const credId=Uint8Array.from(atob(DB.settings.biometricId),c=>c.charCodeAt(0));await navigator.credentials.get({publicKey:{challenge,allowCredentials:[{type:"public-key",id:credId}],userVerification:"required",timeout:60000}});return true;}catch(e){return false;}}
 
 /* ===== FACH-PDF ===== */
 function printFachPDF(fachId){
   const f=DB.faecher.find(x=>x.id===fachId);if(!f)return;const avg=fachSchnitt(f);
-  const w=window.open();if(!w){alert("Popup blockiert.");return;}
+  const w=window.open();if(!w){showError("Popup blockiert. Bitte Pop-ups erlauben.");return;}
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(f.name)}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',sans-serif;padding:32px;color:#1c1c2e}.hdr{background:linear-gradient(135deg,${f.color||"#d62976"},#4f5bd5);color:#fff;border-radius:16px;padding:20px 24px;margin-bottom:20px}.hdr h1{font-size:22px;font-weight:800}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}.stat{background:#f5f0ff;border-radius:12px;padding:14px;text-align:center}.big{font-size:28px;font-weight:800;color:#d62976}.lbl{font-size:11px;color:#7a7a8c;margin-top:4px}table{width:100%;border-collapse:collapse;font-size:13px}th{background:#f5f0ff;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;color:#7a7a8c}td{padding:9px 12px;border-bottom:1px solid #f0f0f8}.notiz{background:#fafafa;padding:12px;border-radius:10px;margin-top:16px;font-size:13px;white-space:pre-line}</style></head><body>
   <div class="hdr"><h1>🎓 ${esc(f.name)}</h1><div style="opacity:.8;font-size:13px">Notenübersicht · ${new Date().toLocaleDateString("de-DE")}</div></div>
   <div class="stats"><div class="stat"><div class="big">${avg?avg.toFixed(2):"–"}</div><div class="lbl">Ø Gewichtet</div></div><div class="stat"><div class="big">${f.noten.length}</div><div class="lbl">Noten gesamt</div></div><div class="stat"><div class="big">${Math.round((f.lernSek||0)/60)} Min</div><div class="lbl">Lernzeit</div></div></div>
@@ -1175,7 +1127,7 @@ function gewichtKurve(data){
 function calcBMI(){
   const g=parseFloat(document.getElementById("bmi_gewicht")?.value)||0;
   const gr=parseFloat(document.getElementById("bmi_groesse")?.value)||0;
-  if(!g||!gr){alert("Bitte Größe und Gewicht eingeben.");return;}
+  if(!g||!gr){showToast("⚠️ Bitte Größe und Gewicht eingeben.");return;}
   DB.gesundheit.groesse=gr;save();
   const bmi=g/((gr/100)**2);const kat=bmi<18.5?"🔵 Untergewicht":bmi<25?"🟢 Normalgewicht":bmi<30?"🟡 Übergewicht":"🔴 Adipositas";
   const col=bmi<18.5?"#06b6d4":bmi<25?"#22c55e":bmi<30?"#f59e0b":"#ef4444";
@@ -1335,7 +1287,7 @@ function jahresberichtPDF(){
   const avgNote=()=>{let sw=0,w=0;DB.faecher.forEach(f=>f.noten.forEach(n=>{const g=n.gewichtung||1;sw+=n.wert*g;w+=g;}));return w?sw/w:0;}
   const note=avgNote();
   const gwh=DB.gewohnheiten||[];const maxStreak=gwh.reduce((m,g)=>Math.max(m,calcStreak(g)),0);
-  const w=window.open();if(!w){alert("Popup blockiert.");return;}
+  const w=window.open();if(!w){showError("Popup blockiert. Bitte Pop-ups erlauben.");return;}
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
   *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',sans-serif;padding:32px;color:#1c1c2e;background:#fff}
   .cover{background:linear-gradient(135deg,#d62976,#4f5bd5);color:#fff;border-radius:20px;padding:40px;margin-bottom:32px;text-align:center}
@@ -1658,7 +1610,7 @@ async function deleteAccount(){
     localStorage.clear();
     if(sb&&_sbUser)await sb.auth.signOut();
     location.reload();
-  }catch(e){alert("Fehler: "+e.message);}
+  }catch(e){showError("Fehler: "+e.message);}
 }
 
 /* ===== 8. ONBOARDING TOUR VERBESSERT ===== */
@@ -2111,9 +2063,9 @@ function renderSemesterVergleich(){
 /* === FEATURE 6: SEMESTER PDF EXPORT === */
 function exportSemesterPDF(semId){
   const sem=(DB.semester||[]).find(s=>s.id===semId);
-  if(!sem){alert("Semester nicht gefunden.");return;}
+  if(!sem){showToast("⚠️ Semester nicht gefunden.");return;}
   const faecher=DB.faecher.filter(f=>f.semesterId===semId);
-  const w=window.open();if(!w){alert("Popup blockiert.");return;}
+  const w=window.open();if(!w){showError("Popup blockiert. Bitte Pop-ups erlauben.");return;}
   let allAvg=0,allW=0;
   const rows=faecher.map(f=>{const avg=fachSchnitt(f);if(avg){allAvg+=avg;allW++;}return{f,avg};});
   const semAvg=allW?allAvg/allW:0;
@@ -2171,7 +2123,7 @@ function checkBackupReminderExtended(){
 /* === FEATURE 9: EXAM TO CALENDAR === */
 function pruefungZuKalender(pId){
   const p=(DB.pruefungen||[]).find(x=>x.id===pId);
-  if(!p){alert("Prüfung nicht gefunden.");return;}
+  if(!p){showToast("⚠️ Prüfung nicht gefunden.");return;}
   const fname=fachName(p.fachId);
   const title=`📝 Prüfung: ${fname}${p.titel?` – ${p.titel}`:''}`;
   if(DB.kalender.find(e=>e.title===title&&e.date===p.date)){showBackupToast("Bereits im Kalender vorhanden!");return;}
@@ -2287,7 +2239,7 @@ function shareFach(fachId){
   if(navigator.share){
     navigator.share({title:`🎓 ${f.name}`,text,url:location.href}).catch(()=>{});
   } else {
-    navigator.clipboard?.writeText(text).then(()=>showSuccess("In Zwischenablage kopiert!")).catch(()=>alert(text));
+    navigator.clipboard?.writeText(text).then(()=>showSuccess("In Zwischenablage kopiert!")).catch(()=>showToast(text));
   }
 }
 
@@ -2313,7 +2265,7 @@ function showProfileSwitcher(){
 }
 function addProfile(){
   const name=document.getElementById("np_name")?.value?.trim();
-  if(!name){alert("Bitte Name eingeben.");return;}
+  if(!name){showToast("⚠️ Bitte Name eingeben.");return;}
   const emoji=document.getElementById("np_emoji")?.value||"👤";
   initProfiles();DB.profile.push({id:uid(),name,emoji});
   save();showProfileSwitcher();
@@ -2334,18 +2286,18 @@ function deleteProfile(id){DB.profile=(DB.profile||[]).filter(x=>x.id!==id);save
 const _origUnlock=unlock;
 window.unlock=function(){
   _origUnlock.apply(this,arguments);
-  try{updateStreak();}catch(e){}
-  try{schedulePruefungNotifications();}catch(e){}
-  try{scheduleHAAlarm();}catch(e){}
-  try{showBiometricLoginBtn();}catch(e){}
+  try{updateStreak();}catch(e){console.warn("[BABAT]",e.message||e);}
+  try{schedulePruefungNotifications();}catch(e){console.warn("[BABAT]",e.message||e);}
+  try{scheduleHAAlarm();}catch(e){console.warn("[BABAT]",e.message||e);}
+  try{showBiometricLoginBtn();}catch(e){console.warn("[BABAT]",e.message||e);}
 };
 
 /* Patch scheduleHANotifications to also schedule exam notifications */
 const _origScheduleHA=scheduleHANotifications;
 window.scheduleHANotifications=function(){
   _origScheduleHA.apply(this,arguments);
-  try{schedulePruefungNotifications();}catch(e){}
-  try{scheduleHAAlarm();}catch(e){}
+  try{schedulePruefungNotifications();}catch(e){console.warn("[BABAT]",e.message||e);}
+  try{scheduleHAAlarm();}catch(e){console.warn("[BABAT]",e.message||e);}
 };
 
 /* Patch renderHome to add streak + best/worst grades/subjects */
@@ -2477,7 +2429,7 @@ window.renderFaecher=function(){
     exportBtn.innerHTML="📄 Semester als PDF exportieren";
     exportBtn.onclick=()=>exportSemesterPDF(schuleActiveSemester);
     b.prepend(exportBtn);
-  }catch(e){}
+  }catch(e){console.warn("[BABAT]",e.message||e);}
 };
 
 /* Patch renderEinstellungen to add HA alarm + profile switcher (Features 17, 19) */

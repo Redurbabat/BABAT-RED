@@ -342,7 +342,7 @@ function performAutoBackup(){
     if(!DB.settings)DB.settings={};
     DB.settings.lastBackup=Date.now();
     if(typeof save==="function")save();
-  }catch(e){}
+  }catch(e){console.warn("[BABAT]",e.message||e);}
 }
 
 function listBackups(){return Object.keys(localStorage).filter(k=>k.startsWith("babat_bak_")).sort().reverse();}

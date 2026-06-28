@@ -1,4 +1,4 @@
-/* ===================== SPEICHER ===================== */
+﻿/* ===================== SPEICHER ===================== */
 const KEY="meinOrganizer_v4";
 let DB={
   pwHash:null, pinHash:null, profil:{name:"Ich",emoji:"🙂",email:""},
@@ -26,7 +26,7 @@ let DB={
   erinnerungen:[], globalTimer:{aktiv:false,sek:0,label:""},
   sprachen:{}
 };
-function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){alert("Speicher voll! Tipp: weniger/kleinere PDFs & Fotos.\n"+e.message);} if(_sbUser){clearTimeout(_sbSaveTimer);_sbSaveTimer=setTimeout(sbSaveData,2000);} if(typeof syncAuto==="function")syncAuto(); if(typeof haptic==="function")haptic("light"); }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){showError&&showError("Speicher voll! "+e.message)||console.error("Speicher:",e);} if(_sbUser){clearTimeout(_sbSaveTimer);_sbSaveTimer=setTimeout(sbSaveData,2000);} if(typeof syncAuto==="function")syncAuto(); if(typeof haptic==="function")haptic("light"); }
 function load(){ const r=localStorage.getItem(KEY); if(r){try{DB=deepMerge(DB,JSON.parse(r));}catch(e){console.error("Daten beschädigt beim Laden:",e);}} }
 function deepMerge(base,add){ for(const k in add){ if(Array.isArray(add[k])||typeof add[k]!=="object"||add[k]===null) base[k]=add[k]; else base[k]=deepMerge(base[k]||{},add[k]); } return base; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }

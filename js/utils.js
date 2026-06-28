@@ -1,7 +1,7 @@
 /* ===================== IMPORT/EXPORT ===================== */
 function dl(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
 function exportData(){ exportDataWithHistory(); }
-function importData(ev){ const file=ev.target.files[0]; if(!file)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!confirm("Backup laden? Aktuelle Daten werden überschrieben."))return; const pw=DB.pwHash; DB=deepMerge(DB,d); if(!d.pwHash)DB.pwHash=pw; save(); openFach=null; applyTheme(); document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); showView("kalender"); alert("Backup geladen."); }catch(e){alert("Datei konnte nicht gelesen werden.");} }; r.readAsText(file); }
+function importData(ev){ const file=ev.target.files[0]; if(!file)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!confirm("Backup laden? Aktuelle Daten werden überschrieben."))return; const pw=DB.pwHash; DB=deepMerge(DB,d); if(!d.pwHash)DB.pwHash=pw; save(); openFach=null; applyTheme(); if(typeof updateAvatar==="function")updateAvatar(); renderAll(); showView("kalender"); showSuccess&&showSuccess("✅ Backup erfolgreich geladen!"); }catch(e){(showError||alert)("Datei konnte nicht gelesen werden.");} }; r.readAsText(file); }
 
 /* ===================== CLOUD-SYNC (Supabase) ===================== */
 function syncStatus(msg,col){ const el=document.getElementById("sy_status"); if(el){el.textContent=msg; el.style.color=col||"var(--muted)";} }

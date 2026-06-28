@@ -1,4 +1,4 @@
-/* ===================== 4) FINANZEN ===================== */
+﻿/* ===================== 4) FINANZEN ===================== */
 function renderFinanzen(){ const el=document.getElementById("view-finanzen"); if(!DB.finanzen)DB.finanzen={eintraege:[],budget:0,kategorien:["Essen","Transport","Freizeit","Sonstiges"]};
   const eintraege=FinanceService.entries(); const budget=FinanceService.budget();
   const {einnahmen,ausgaben,bilanz}=FinanceService.totals();
@@ -41,3 +41,20 @@ function finanzStatsHtml(einnahmen,ausgaben,bilanz){
   </div>`;
 }
 
+/* Schulden-Tracker — aus misc.js nach finanzen/ (Fix 4) */
+/* 8. Schulden-Tracker (Feature 20) */
+function renderSchuldenTracker(){
+  if(!DB.finanzenExtra)DB.finanzenExtra={sparZiele:[],wiederkehrend:[],schulden:[]};
+  if(!DB.finanzenExtra.schulden)DB.finanzenExtra.schulden=[];
+  const s=DB.finanzenExtra.schulden;
+  const ichSchulde=s.filter(x=>x.typ==="ich").reduce((sum,x)=>sum+x.betrag,0);
+  const mirGeschuldet=s.filter(x=>x.typ==="mir").reduce((sum,x)=>sum+x.betrag,0);
+  return`<div class="card"><h2>💸 Schulden-Tracker</h2>
+    <div class="row" style="margin-bottom:12px"><div class="stat"><div class="big" style="color:var(--danger)">-${ichSchulde.toFixed(2)}€</div><div class="muted">Ich schulde</div></div><div class="stat"><div class="big" style="color:var(--accent2)">+${mirGeschuldet.toFixed(2)}€</div><div class="muted">Mir geschuldet</div></div></div>
+    <div class="row"><div class="field"><label>Person</label><input id="sch_name" placeholder="z.B. Max"></div><div class="field" style="max-width:100px"><label>Betrag €</label><input type="number" id="sch_bet" step="0.01" placeholder="50"></div><div class="field" style="max-width:120px"><label>Typ</label><select id="sch_typ"><option value="ich">Ich schulde</option><option value="mir">Mir geschuldet</option></select></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addSchuld()">＋</button></div></div>
+    ${s.length?s.map(x=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="flex:1"><strong>${esc(x.name)}</strong> <span style="color:${x.typ==="mir"?"var(--accent2)":"var(--danger)"}">${x.typ==="mir"?"+":"-"}${x.betrag.toFixed(2)}€</span></div><button class="ok small" onclick="bezahltSchuld('${x.id}')">✅ Bezahlt</button><button class="danger small" onclick="delSchuld('${x.id}')">✕</button></div>`).join(""):""}
+  </div>`;
+}
+function addSchuld(){const n=val("sch_name");const b=parseFloat(val("sch_bet"));if(!n||!b)return;DB.finanzenExtra.schulden.push({id:uid(),name:n,betrag:b,typ:val("sch_typ")||"ich",date:iso(new Date())});save();renderFinanzen();}
+function bezahltSchuld(id){if(!confirm("Als bezahlt markieren und löschen?"))return;DB.finanzenExtra.schulden=(DB.finanzenExtra.schulden||[]).filter(x=>x.id!==id);save();renderFinanzen();}
+function delSchuld(id){DB.finanzenExtra.schulden=(DB.finanzenExtra.schulden||[]).filter(x=>x.id!==id);save();renderFinanzen();}
