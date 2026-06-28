@@ -4,11 +4,7 @@ function renderFinanzen(){ const el=document.getElementById("view-finanzen"); if
   const {einnahmen,ausgaben,bilanz}=FinanceService.totals();
   const pct=budget?Math.min(100,ausgaben/budget*100):0;
   el.innerHTML=`<h1>💶 Finanzen</h1>
-  <div class="row" style="margin-bottom:14px">
-    <div class="stat"><div class="big" style="color:var(--accent2)">+${einnahmen.toFixed(2)} €</div><div class="muted">Einnahmen</div></div>
-    <div class="stat"><div class="big" style="color:var(--danger)">-${ausgaben.toFixed(2)} €</div><div class="muted">Ausgaben</div></div>
-    <div class="stat"><div class="big" style="color:${bilanz>=0?"var(--accent2)":"var(--danger)"}">${bilanz>=0?"+":""}${bilanz.toFixed(2)} €</div><div class="muted">Bilanz</div></div>
-  </div>
+  ${finanzStatsHtml(einnahmen,ausgaben,bilanz)}
   ${(()=>{
     const {curAus,lastAus,diff,prognose}=FinanceService.monthCompare();
     return `<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -35,4 +31,13 @@ function addFinanz(){ const check=FinanceValidator.entry({betrag:val("fi_bet"),t
   if(autoKat){const sel=document.getElementById("fi_kat");if(sel){const opt=[...sel.options].find(o=>o.value.toLowerCase()===autoKat.toLowerCase());if(opt)sel.value=opt.value;}}
   FinanceService.add({betrag:b,typ:val("fi_typ"),kat,date:val("fi_dat"),note}); renderFinanzen(); }
 function delFinanz(id){ FinanceService.remove(id); renderFinanzen(); }
+
+/* ===== UI-Bausteine (zerlegt aus renderFinanzen, #3) ===== */
+function finanzStatsHtml(einnahmen,ausgaben,bilanz){
+  return `<div class="row" style="margin-bottom:14px">
+    <div class="stat"><div class="big" style="color:var(--accent2)">+${einnahmen.toFixed(2)} €</div><div class="muted">Einnahmen</div></div>
+    <div class="stat"><div class="big" style="color:var(--danger)">-${ausgaben.toFixed(2)} €</div><div class="muted">Ausgaben</div></div>
+    <div class="stat"><div class="big" style="color:${bilanz>=0?"var(--accent2)":"var(--danger)"}">${bilanz>=0?"+":""}${bilanz.toFixed(2)} €</div><div class="muted">Bilanz</div></div>
+  </div>`;
+}
 
