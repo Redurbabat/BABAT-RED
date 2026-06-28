@@ -299,18 +299,108 @@ function globalSearch(){ const verlauf=DB.settings.suchverlauf||[];
   <div class="field" style="margin-top:12px"><input id="gs_input" placeholder="Termine, Noten, Arbeitstage, Hausaufgaben..." oninput="clearTimeout(window._searchT);window._searchT=setTimeout(runGlobalSearch,250)" autofocus></div>
   ${verlauf.length?`<div style="margin-bottom:8px"><div class="muted" style="font-size:11px;margin-bottom:6px;font-weight:700">🕐 Zuletzt gesucht</div>${verlauf.map(q=>`<span class="pill" style="cursor:pointer" onclick="document.getElementById('gs_input').value='${esc(q)}';runGlobalSearch()">${esc(q)}</span>`).join("")}</div>`:""}
   <div id="gs_out"></div></div></div>`; setTimeout(()=>document.getElementById("gs_input").focus(),50); }
-function runGlobalSearch(){ const q=document.getElementById("gs_input").value.toLowerCase().trim(); const out=document.getElementById("gs_out");
-  if(!q){out.innerHTML='<div class="empty">Tippe, um zu suchen.</div>';return;}
-  if(q.length>2){ const v=DB.settings.suchverlauf||[]; if(!v.includes(q)){v.unshift(q);DB.settings.suchverlauf=v.slice(0,5);save();} }
+function runGlobalSearch(){
+  const q=document.getElementById("gs_input")?.value.toLowerCase().trim()||"";
+  const out=document.getElementById("gs_out");
+  if(!out)return;
+  if(!q){out.innerHTML='<div class="empty" style="padding:32px 0">🔍 Tippe, um in allen Bereichen zu suchen.</div>';return;}
+  if(q.length>2){const v=DB.settings.suchverlauf||[];if(!v.includes(q)){v.unshift(q);DB.settings.suchverlauf=v.slice(0,5);save();}}
+
   const res=[];
-  DB.kalender.forEach(e=>{ if([e.title,e.ort,e.note,catName(e.catId)].join(" ").toLowerCase().includes(q)) res.push({t:"📅 Termin",txt:`${esc(e.title)} — ${fmtDate(e.date)} ${e.ort?"· "+esc(e.ort):""}`,go:()=>{closeModal();showView("kalender");}}); });
-  DB.faecher.forEach(f=>{ f.noten.forEach(n=>{ if([f.name,n.titel,String(n.wert)].join(" ").toLowerCase().includes(q)) res.push({t:"🎓 Note",txt:`${esc(f.name)}: ${n.wert} (${esc(n.titel||"")})`,go:()=>{closeModal();openFach=f.id;schuleMode="faecher";showView("schule");renderSchule();}}); });
-    if(f.name.toLowerCase().includes(q)||(f.summary||"").toLowerCase().includes(q)) res.push({t:"🎓 Fach",txt:esc(f.name),go:()=>{closeModal();openFach=f.id;schuleMode="faecher";showView("schule");renderSchule();}}); });
-  DB.hausaufgaben.forEach(h=>{ if([h.titel,fachName(h.fachId)].join(" ").toLowerCase().includes(q)) res.push({t:"📝 Hausaufgabe",txt:`${esc(h.titel)} — ${fachName(h.fachId)} ${h.faellig?"· bis "+fmtDate(h.faellig):""}`,go:()=>{closeModal();schuleMode="hausaufgaben";showView("schule");renderSchule();}}); });
-  DB.todos.forEach(td=>{ if(td.text.toLowerCase().includes(q)) res.push({t:"✅ To-Do",txt:esc(td.text),go:()=>{closeModal();schuleMode="todos";showView("schule");renderSchule();}}); });
-  DB.baustelle.forEach(e=>{ if([e.desc,fmtDate(e.date),siteName(e.siteId)].join(" ").toLowerCase().includes(q)) res.push({t:"🏗️ Arbeitstag",txt:`${fmtDate(e.date)} — ${(e.start||"")}–${(e.end||"")} ${e.desc?"· "+esc(e.desc.slice(0,40)):""}`,go:()=>{closeModal();bRefDate=e.date;bView="tag";showView("baustelle");renderBaustelle();}}); });
-  out.innerHTML=res.length?res.map((r,i)=>`<div class="menu-item" onclick="window._gs[${i}]()"><span class="ico" style="font-size:14px">${r.t.split(" ")[0]}</span><div><div style="font-size:12px;color:var(--muted)">${r.t}</div>${r.txt}</div></div>`).join(""):'<div class="empty">Keine Treffer.</div>';
-  window._gs=res.map(r=>r.go); }
+
+  /* ── Direkte Bereichs-Navigation (z.B. "kalender", "finanzen" tippen) ─── */
+  const navHints=[
+    {keys:["kalender","termine","termin"],lbl:"📅 Kalender öffnen",go:()=>{closeModal();showWsTab("privat","kalender");}},
+    {keys:["schule","note","noten","fach","hausaufgabe","prüfung"],lbl:"🎓 Schule öffnen",go:()=>{closeModal();showWorkspace("schule");}},
+    {keys:["baustelle","arbeit","stunden","arbeitszeit"],lbl:"🏗️ Baustelle öffnen",go:()=>{closeModal();showWorkspace("arbeit");}},
+    {keys:["finanzen","ausgabe","einnahme","budget","geld"],lbl:"💰 Finanzen öffnen",go:()=>{closeModal();showWorkspace("finanzen");}},
+    {keys:["gewohnheit","habit","habits","lernen"],lbl:"📚 Lernen öffnen",go:()=>{closeModal();showWorkspace("lernen");}},
+    {keys:["gesundheit","wasser","schlaf","gewicht","kalorien"],lbl:"💪 Gesundheit öffnen",go:()=>{closeModal();showWsTab("lernen","gesundheit");}},
+    {keys:["kontakt","kontakte","person"],lbl:"👥 Kontakte öffnen",go:()=>{closeModal();showView("kontakte");renderKontakte();}},
+    {keys:["tagebuch","journal","stimmung"],lbl:"📖 Tagebuch öffnen",go:()=>{closeModal();showView("tagebuch");renderTagebuch();}},
+    {keys:["erinnerung","alarm","reminder"],lbl:"🔔 Erinnerungen öffnen",go:()=>{closeModal();showView("erinnerungen");renderErinnerungen();}},
+    {keys:["passwort","tresor","login"],lbl:"🔑 Passwort-Tresor öffnen",go:()=>{closeModal();showView("passwort");renderPasswort();}},
+    {keys:["einstellung","settings","profil","sprache","theme","farbe"],lbl:"⚙️ Einstellungen öffnen",go:()=>{closeModal();showView("einstellungen");renderEinstellungen();}},
+    {keys:["rezept","kochen","küche"],lbl:"🍳 Rezepte öffnen",go:()=>{closeModal();showView("rezepte");renderRezepte();}},
+    {keys:["buch","bücher","lesen","lektüre"],lbl:"📚 Bücher öffnen",go:()=>{closeModal();showWsTab("lernen","buecher");}},
+    {keys:["ziel","ziele","goal"],lbl:"🎯 Ziele öffnen",go:()=>{closeModal();showView("ziele");renderZiele();}},
+    {keys:["notfall","sos","notruf"],lbl:"🚨 Notfall-Kontakte öffnen",go:()=>{closeModal();showView("notfall");renderNotfall();}},
+    {keys:["auto","fahrzeug","km","kilometer"],lbl:"🚗 Auto-Tracker öffnen",go:()=>{closeModal();showView("auto");renderAuto();}},
+  ];
+  navHints.forEach(h=>{if(h.keys.some(k=>k.includes(q)||q.includes(k)))res.push({t:"🧭 Direkt",txt:h.lbl,prio:0,go:h.go});});
+
+  /* ── Kalender ─────────────────────────────────────────────────────────── */
+  (DB.kalender||[]).forEach(e=>{if([e.title,e.ort,e.note,catName(e.catId)].join(" ").toLowerCase().includes(q))
+    res.push({t:"📅 Termin",txt:`${esc(e.title)} · ${fmtDate(e.date)}${e.ort?" · "+esc(e.ort):""}`,prio:1,go:()=>{closeModal();showWsTab("privat","kalender");}});});
+
+  /* ── Schule ───────────────────────────────────────────────────────────── */
+  (DB.faecher||[]).forEach(f=>{
+    if([f.name,f.summary||""].join(" ").toLowerCase().includes(q))
+      res.push({t:"🎓 Fach",txt:esc(f.name),prio:1,go:()=>{closeModal();openFach=f.id;schuleMode="faecher";showView("schule");renderSchule();}});
+    (f.noten||[]).forEach(n=>{if([f.name,n.titel||"",String(n.wert)].join(" ").toLowerCase().includes(q))
+      res.push({t:"🎓 Note",txt:`${esc(f.name)}: ${n.wert}${n.titel?" ("+esc(n.titel)+")":""}`,prio:2,go:()=>{closeModal();openFach=f.id;schuleMode="faecher";showView("schule");renderSchule();}});});
+  });
+  (DB.hausaufgaben||[]).forEach(h=>{if([h.titel,fachName(h.fachId)].join(" ").toLowerCase().includes(q))
+    res.push({t:"📝 Hausaufgabe",txt:`${esc(h.titel)} · ${fachName(h.fachId)}${h.faellig?" · bis "+fmtDate(h.faellig):""}`,prio:1,go:()=>{closeModal();schuleMode="hausaufgaben";showView("schule");renderSchule();}});});
+  (DB.todos||[]).forEach(td=>{if(td.text.toLowerCase().includes(q))
+    res.push({t:"✅ To-Do",txt:esc(td.text),prio:2,go:()=>{closeModal();schuleMode="todos";showView("schule");renderSchule();}});});
+  (DB.pruefungen||[]).forEach(p=>{if([p.fach||"",p.thema||"",p.notizen||""].join(" ").toLowerCase().includes(q))
+    res.push({t:"✏️ Prüfung",txt:`${esc(p.fach||"")}${p.thema?" · "+esc(p.thema):""}${p.datum?" · "+fmtDate(p.datum):""}`,prio:1,go:()=>{closeModal();schuleMode="pruefungen";showView("schule");renderSchule();}});});
+
+  /* ── Baustelle ────────────────────────────────────────────────────────── */
+  (DB.baustelle||[]).forEach(e=>{if([e.desc||"",fmtDate(e.date),siteName(e.siteId)].join(" ").toLowerCase().includes(q))
+    res.push({t:"🏗️ Arbeitstag",txt:`${fmtDate(e.date)} · ${e.start||""}–${e.end||""}${e.desc?" · "+esc(e.desc.slice(0,40)):""}`,prio:2,go:()=>{closeModal();bRefDate=e.date;bView="tag";showView("baustelle");renderBaustelle();}});});
+
+  /* ── Finanzen ─────────────────────────────────────────────────────────── */
+  (DB.finanzen?.eintraege||[]).forEach(e=>{if([e.note||"",e.kat||""].join(" ").toLowerCase().includes(q))
+    res.push({t:"💰 Finanzen",txt:`${e.typ==="ein"?"+":`-`}${e.betrag.toFixed(2)} € · ${esc(e.kat)}${e.note?" · "+esc(e.note):""}`,prio:2,go:()=>{closeModal();showWorkspace("finanzen");}});});
+
+  /* ── Kontakte ─────────────────────────────────────────────────────────── */
+  (DB.kontakte||[]).forEach(k=>{if([k.name,k.tel||"",k.email||"",k.notiz||""].join(" ").toLowerCase().includes(q))
+    res.push({t:"👥 Kontakt",txt:`${esc(k.name)}${k.tel?" · "+esc(k.tel):""}${k.email?" · "+esc(k.email):""}`,prio:1,go:()=>{closeModal();showView("kontakte");renderKontakte();}});});
+
+  /* ── Tagebuch ─────────────────────────────────────────────────────────── */
+  (DB.tagebuch||[]).forEach(e=>{if([e.text||"",e.dank||""].join(" ").toLowerCase().includes(q))
+    res.push({t:"📖 Tagebuch",txt:`${fmtDate(e.date)} · ${esc((e.text||"").slice(0,50))}`,prio:2,go:()=>{closeModal();showView("tagebuch");renderTagebuch();}});});
+
+  /* ── Bücher ───────────────────────────────────────────────────────────── */
+  (DB.buecher||[]).forEach(b=>{if([b.titel||"",b.autor||"",b.notiz||""].join(" ").toLowerCase().includes(q))
+    res.push({t:"📚 Buch",txt:`${esc(b.titel||"")}${b.autor?" · "+esc(b.autor):""}`,prio:2,go:()=>{closeModal();showWsTab("lernen","buecher");}});});
+
+  /* ── Ziele ────────────────────────────────────────────────────────────── */
+  (DB.ziele||[]).forEach(z=>{if([z.txt||"",z.kat||""].join(" ").toLowerCase().includes(q))
+    res.push({t:"🎯 Ziel",txt:`${esc(z.txt||"")}${z.kat?" · "+esc(z.kat):""}`,prio:2,go:()=>{closeModal();showView("ziele");renderZiele();}});});
+
+  /* ── Gewohnheiten ─────────────────────────────────────────────────────── */
+  (DB.gewohnheiten||[]).forEach(g=>{if(g.name.toLowerCase().includes(q))
+    res.push({t:"🏅 Gewohnheit",txt:esc(g.name),prio:2,go:()=>{closeModal();showWsTab("lernen","gewohnheiten");}});});
+
+  /* ── Erinnerungen ─────────────────────────────────────────────────────── */
+  (DB.erinnerungen||[]).forEach(e=>{if((e.text||"").toLowerCase().includes(q))
+    res.push({t:"🔔 Erinnerung",txt:esc(e.text||""),prio:2,go:()=>{closeModal();showView("erinnerungen");renderErinnerungen();}});});
+
+  /* ── Notfall-Kontakte ─────────────────────────────────────────────────── */
+  (DB.notfallKontakte||[]).forEach(k=>{if([k.name,k.tel||""].join(" ").toLowerCase().includes(q))
+    res.push({t:"🚨 Notfall",txt:`${esc(k.name)} · ${esc(k.tel||"")}`,prio:1,go:()=>{closeModal();showView("notfall");renderNotfall();}});});
+
+  /* ── Rezepte ──────────────────────────────────────────────────────────── */
+  (DB.rezepte||[]).forEach(r=>{if([r.name||"",r.kat||"",r.zutaten||""].join(" ").toLowerCase().includes(q))
+    res.push({t:"🍳 Rezept",txt:`${esc(r.name||"")}${r.kat?" · "+esc(r.kat):""}`,prio:2,go:()=>{closeModal();showView("rezepte");renderRezepte();}});});
+
+  /* ── Render ───────────────────────────────────────────────────────────── */
+  res.sort((a,b)=>(a.prio||9)-(b.prio||9));
+  if(!res.length){out.innerHTML=`<div class="empty" style="padding:32px 0">😕 Keine Treffer für "<strong>${esc(q)}</strong>".</div>`;return;}
+  out.innerHTML=res.slice(0,25).map((r,i)=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:${r.prio===0?"rgba(79,91,213,.08)":"var(--panel2)"};margin-bottom:6px;cursor:pointer;border:1px solid ${r.prio===0?"var(--accent)":"transparent"};transition:.12s" onclick="window._gs[${i}]()" onmousedown="this.style.opacity='.7'" onmouseup="this.style.opacity=''">
+      <div style="font-size:20px;width:28px;text-align:center;flex-shrink:0">${r.t.split(" ")[0]}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:11px;font-weight:700;color:${r.prio===0?"var(--accent)":"var(--muted)"};letter-spacing:.04em">${r.t}</div>
+        <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.txt}</div>
+      </div>
+      <div style="font-size:16px;color:var(--muted)">›</div>
+    </div>`).join("");
+  window._gs=res.slice(0,25).map(r=>r.go);
+}
 
 /* ===================== BACKUP-ERINNERUNG (#20) ===================== */
 function backupBanner(){ const lb=DB.settings.lastBackup; if(!lb) return ""; const days=Math.floor((Date.now()-new Date(lb).getTime())/86400000);
