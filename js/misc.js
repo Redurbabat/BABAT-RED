@@ -468,37 +468,7 @@ function delNotfall(id){ DB.notfallKontakte=(DB.notfallKontakte||[]).filter(x=>x
 /* ===================== 2) PASSWORT-MANAGER ===================== */
 /* Passwort-Tresor ausgegliedert nach pages/passwort.js (Schritt 4) */
 
-/* ===================== 3) TAGEBUCH ===================== */
-function renderTagebuch(){ const el=document.getElementById("view-tagebuch"); const today=iso(new Date()); const existing=(DB.tagebuch||[]).find(e=>e.date===today);
-  const moods=["😊","😐","😢","😡","😴","🤩","😰"];
-  el.innerHTML=`<h1>📖 Tagebuch</h1>${zitatDesTages()}
-  <div class="card"><h2>Heutiger Eintrag — ${fmtDate(today)}</h2>
-    <div style="margin-bottom:12px"><label>Stimmung</label><div style="display:flex;gap:10px;flex-wrap:wrap">${moods.map(m=>`<span onclick="document.querySelectorAll('.mood-btn').forEach(b=>b.style.transform='scale(1)');this.style.transform='scale(1.4)';document.getElementById('tb_mood').value='${m}'" class="mood-btn" style="font-size:28px;cursor:pointer;transition:transform .2s;display:inline-block;transform:${existing?.mood===m?"scale(1.4)":"scale(1)"}">${m}</span>`).join("")}</div><input type="hidden" id="tb_mood" value="${existing?.mood||"😊"}"></div>
-    <div class="field"><label>Was war heute besonders?</label><textarea id="tb_text" style="min-height:120px" placeholder="Schreib hier über deinen Tag...">${esc(existing?.text||"")}</textarea></div>
-    <div class="field"><label>Dankbar für...</label><input id="tb_dank" placeholder="z.B. gutes Wetter, Freunde..." value="${esc(existing?.dank||"")}"></div>
-    <button class="grad" onclick="saveTagebuch()">💾 Speichern</button></div>
-  ${stimmungsVerlauf()}
-  <div class="card"><h2>Frühere Einträge</h2>${(DB.tagebuch||[]).filter(e=>e.date!==today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(e=>`<div style="padding:10px;border-radius:11px;background:var(--panel2);margin-bottom:8px"><div style="display:flex;justify-content:space-between"><strong>${fmtDate(e.date)}</strong><span style="font-size:20px">${e.mood||"😊"}</span></div><p style="margin:6px 0">${esc(e.text||"")}</p>${e.dank?`<div class="muted">🙏 ${esc(e.dank)}</div>`:""}</div>`).join("")||'<div class="empty">Noch keine früheren Einträge.</div>'}</div>`; }
-function saveTagebuch(){ const today=iso(new Date()); if(!DB.tagebuch)DB.tagebuch=[]; const i=DB.tagebuch.findIndex(e=>e.date===today); const entry={id:uid(),date:today,mood:document.getElementById("tb_mood")?.value||"😊",text:document.getElementById("tb_text")?.value||"",dank:document.getElementById("tb_dank")?.value||""}; if(i>=0)DB.tagebuch[i]=entry; else DB.tagebuch.push(entry); save(); alert("✅ Eintrag gespeichert!"); }
-
-
-/* ===================== 6) REZEPTE ===================== */
-function renderRezepte(){ const el=document.getElementById("view-rezepte"); const rz=DB.rezepte||[];
-  el.innerHTML=`<h1>🍳 Rezepte</h1>
-  <div class="card"><h2>Neues Rezept</h2>
-    <div class="row"><div class="field"><label>Name</label><input id="rz_name" placeholder="z.B. Pasta Bolognese"></div><div class="field" style="max-width:140px"><label>Kategorie</label><input id="rz_kat" placeholder="Pasta, Fleisch..."></div></div>
-    <div class="row"><div class="field" style="max-width:120px"><label>Portionen</label><input type="number" id="rz_port" min="1" value="2"></div><div class="field" style="max-width:130px"><label>Zeit (Min)</label><input type="number" id="rz_zeit" min="1" placeholder="30"></div></div>
-    <div class="field"><label>Zutaten (eine pro Zeile)</label><textarea id="rz_zut" placeholder="200g Hackfleisch&#10;1 Zwiebel&#10;..."></textarea></div>
-    <div class="field"><label>Zubereitung</label><textarea id="rz_anl" style="min-height:100px" placeholder="1. Zwiebeln schneiden..."></textarea></div>
-    <button class="grad" onclick="addRezept()">＋ Rezept speichern</button></div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${rz.map(r=>`<div class="card" style="margin:0;cursor:pointer" onclick="rezeptDetail('${r.id}')"><h3>🍳 ${esc(r.name)}</h3><div class="muted" style="margin:4px 0">${r.kat?`<span class="pill">${esc(r.kat)}</span> `:""} ${r.port?r.port+" Port. ":""} ${r.zeit?"⏱️"+r.zeit+"min":""}</div><button class="danger small" onclick="event.stopPropagation();delRezept('${r.id}')">🗑️</button></div>`).join("")||'<div class="empty">Noch keine Rezepte.</div>'}</div>`; }
-function addRezept(){ const n=val("rz_name"); if(!n){alert("Bitte Namen eingeben.");return;} if(!DB.rezepte)DB.rezepte=[]; DB.rezepte.push({id:uid(),name:n,kat:val("rz_kat"),port:val("rz_port"),zeit:val("rz_zeit"),zutaten:val("rz_zut"),anleitung:val("rz_anl")}); save(); renderRezepte(); }
-function delRezept(id){ DB.rezepte=(DB.rezepte||[]).filter(x=>x.id!==id); save(); renderRezepte(); }
-function rezeptDetail(id){ const r=(DB.rezepte||[]).find(x=>x.id===id); if(!r)return;
-  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">🍳 ${esc(r.name)}</h2><button class="icon" onclick="closeModal()">✕</button></div>
-  <div class="muted" style="margin:6px 0">${r.kat?`<span class="pill">${esc(r.kat)}</span> `:""} ${r.port?r.port+" Portionen ":""} ${r.zeit?"⏱️ "+r.zeit+" Min":""}</div>
-  ${r.zutaten?`<h3 style="margin:12px 0 6px">🧾 Zutaten</h3><div style="white-space:pre-line;background:var(--panel2);padding:10px;border-radius:10px;font-size:14px">${esc(r.zutaten)}</div>`:""}
-  ${r.anleitung?`<h3 style="margin:12px 0 6px">👨‍🍳 Zubereitung</h3><div style="white-space:pre-line;background:var(--panel2);padding:10px;border-radius:10px;font-size:14px">${esc(r.anleitung)}</div>`:""}</div></div>`; }
+/* Tagebuch -> pages/tagebuch.js, Rezepte -> pages/rezepte.js (Schritt 5) */
 
 /* ===================== 7) MEHR THEMES ===================== */
 const THEMES={
