@@ -30,7 +30,7 @@ function renderFinanzen(){ const el=document.getElementById("view-finanzen"); if
   const colors=["#d62976","#4f5bd5","#22c55e","#f59e0b","#ef4444","#06b6d4","#a855f7","#f97316"];
   const pieData=FinanceService.byCategory().map((c,i)=>({v:c.sum,c:colors[i%colors.length]})).filter(d=>d.v>0);
   setTimeout(()=>drawPieChart("finPieChart",pieData),50); }
-function addFinanz(){ const b=parseFloat(val("fi_bet")); if(!b||b<=0){alert("Bitte Betrag eingeben.");return;} if(!DB.finanzen.eintraege)DB.finanzen.eintraege=[];
+function addFinanz(){ const check=FinanceValidator.entry({betrag:val("fi_bet"),typ:val("fi_typ")}); if(!check.ok){showToast(check.msg);return;} const b=check.value.betrag;
   const note=val("fi_note"); const autoKat=autoKategorie(note); const kat=autoKat||val("fi_kat");
   if(autoKat){const sel=document.getElementById("fi_kat");if(sel){const opt=[...sel.options].find(o=>o.value.toLowerCase()===autoKat.toLowerCase());if(opt)sel.value=opt.value;}}
   FinanceService.add({betrag:b,typ:val("fi_typ"),kat,date:val("fi_dat"),note}); renderFinanzen(); }

@@ -1,6 +1,6 @@
-const CACHE="babat-red-v25";
+const CACHE="babat-red-v26";
 const ASSETS=["/","index.html","manifest.json","style.css",
-  "js/db.js","js/lang.js","js/auth.js","js/utils.js","js/components/ui.js","js/components/charts.js","js/finanzen/financeService.js",
+  "js/db.js","js/lang.js","js/auth.js","js/utils.js","js/components/ui.js","js/components/charts.js","js/finanzen/financeService.js","js/finanzen/financeValidator.js","js/widgets/birthdayWidget.js",
   "js/kalender.js","js/schule.js","js/baustelle.js","js/einstellungen.js",
   "js/finanzen/finanzen.js","js/gewohnheiten.js","js/gesundheit.js",
   "js/misc.js","js/pages/passwort.js","js/pages/tagebuch.js","js/pages/rezepte.js","js/pages/notfall.js","js/pages/kontakte.js","js/pages/auto.js","js/pages/erinnerungen.js","js/sprachen.js","js/workspace.js","js/pro.js","js/init.js"];
