@@ -166,6 +166,11 @@ Wichtige Architektur-Entscheidungen — damit „warum habe ich das so gebaut?" 
 
 2026-06-28  pro.js bewusst NICHT aufgeteilt.
             Grund: Schon sauber gekapselt (IIFE + window-Exports). Umbau = Risiko ohne Nutzen.
+
+2026-06-28  PILOT Feature-Ordner: js/finanzen/ buendelt finanzen.js + financeService.js.
+            Grund: "Eine Aenderung = ein Ordner". Wenn bewaehrt -> weitere Bereiche
+            (schule/, gesundheit/ ...) gleich strukturieren. services/-Layer wird dann
+            durch Feature-Ordner ersetzt. Nur EIN Pilot zuerst, kein Massen-Umbau.
 ```
 
 ---
