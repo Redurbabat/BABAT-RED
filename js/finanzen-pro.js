@@ -110,8 +110,8 @@ async function finImportClipboard(){
   try{
     const text=await navigator.clipboard.readText();
     const ta=document.getElementById("fin_csv_text");
-    if(ta){ta.value=text;showToast("✅ Aus Zwischenablage eingefügt");}
-  }catch(e){showToast("⚠️ Zugriff auf Zwischenablage verweigert — bitte manuell einfügen.");}
+    if(ta){ta.value=text;showBackupToast("✅ Aus Zwischenablage eingefügt");}
+  }catch(e){showBackupToast("⚠️ Zugriff auf Zwischenablage verweigert — bitte manuell einfügen.");}
 }
 
 function finImportFile(event){
@@ -121,17 +121,17 @@ function finImportFile(event){
   reader.onload=e=>{
     const ta=document.getElementById("fin_csv_text");
     if(ta) ta.value=e.target.result;
-    showToast(`✅ "${file.name}" geladen`);
+    showBackupToast(`✅ "${file.name}" geladen`);
   };
   reader.readAsText(file,"UTF-8");
 }
 
 function finImportAnalysieren(){
   const raw=document.getElementById("fin_csv_text")?.value||"";
-  if(!raw.trim()){showToast("Bitte CSV-Text eingeben oder Datei laden.");return;}
+  if(!raw.trim()){showBackupToast("Bitte CSV-Text eingeben oder Datei laden.");return;}
   const fmt=window._finFmt||"Auto";
   const parsed=finParseCSV(raw,fmt);
-  if(!parsed.length){showToast("❌ Keine Buchungen erkannt. Bitte Format prüfen.");return;}
+  if(!parsed.length){showBackupToast("❌ Keine Buchungen erkannt. Bitte Format prüfen.");return;}
 
   // Händlererkennung & Duplikat-Erkennung
   const bestehende=DB.finanzen.eintraege||[];
@@ -212,14 +212,14 @@ function finAlleWaehlen(val){
 
 function finImportSpeichern(){
   const zuImportieren=_finImportVorschau.filter(e=>e.importieren&&!e.duplikat);
-  if(!zuImportieren.length){showToast("Keine Buchungen ausgewählt.");return;}
+  if(!zuImportieren.length){showBackupToast("Keine Buchungen ausgewählt.");return;}
   if(!DB.finanzen.eintraege) DB.finanzen.eintraege=[];
   zuImportieren.forEach(e=>{
     DB.finanzen.eintraege.push({id:uid(),betrag:e.betrag,typ:e.typ,kat:e.kat,date:e.datum,note:e.text,quelle:"import"});
   });
   save();
   _finImportVorschau=[];
-  showToast(`✅ ${zuImportieren.length} Buchungen importiert!`);
+  showBackupToast(`✅ ${zuImportieren.length} Buchungen importiert!`);
   if(typeof launchKonfetti==="function") launchKonfetti();
   renderFinanzen();
 }
@@ -507,9 +507,9 @@ function finInvAddAktie(){
   const name=document.getElementById("inv_a_name")?.value||"";
   const stueck=parseFloat(document.getElementById("inv_a_stueck")?.value);
   const kurs=parseFloat(document.getElementById("inv_a_kurs")?.value);
-  if(!sym||!stueck||!kurs){showToast("Bitte alle Felder ausfüllen.");return;}
+  if(!sym||!stueck||!kurs){showBackupToast("Bitte alle Felder ausfüllen.");return;}
   DB.finanzenExtra.investitionen.aktien.push({id:uid(),symbol:sym,name,stueck,kaufpreis:kurs,aktuellerPreis:kurs,kaufdatum:iso(new Date())});
-  save(); showToast("✅ "+sym+" hinzugefügt");
+  save(); showBackupToast("✅ "+sym+" hinzugefügt");
   renderFinInvestitionen(document.getElementById("view-finanzen"),"");
 }
 
@@ -518,9 +518,9 @@ function finInvAddKrypto(){
   const menge=parseFloat(document.getElementById("inv_c_menge")?.value);
   const kauf=parseFloat(document.getElementById("inv_c_kauf")?.value);
   const akt=parseFloat(document.getElementById("inv_c_akt")?.value)||kauf;
-  if(!sym||!menge||!kauf){showToast("Bitte alle Felder ausfüllen.");return;}
+  if(!sym||!menge||!kauf){showBackupToast("Bitte alle Felder ausfüllen.");return;}
   DB.finanzenExtra.investitionen.krypto.push({id:uid(),symbol:sym,menge,kaufpreis:kauf,aktuellerPreis:akt,kaufdatum:iso(new Date())});
-  save(); showToast("✅ "+sym+" hinzugefügt");
+  save(); showBackupToast("✅ "+sym+" hinzugefügt");
   renderFinInvestitionen(document.getElementById("view-finanzen"),"");
 }
 
@@ -529,9 +529,9 @@ function finInvAddGold(){
   const gramm=parseFloat(document.getElementById("inv_g_gramm")?.value);
   const kauf=parseFloat(document.getElementById("inv_g_kauf")?.value);
   const akt=parseFloat(document.getElementById("inv_g_akt")?.value)||kauf;
-  if(!gramm||!kauf){showToast("Bitte Gramm und Kaufpreis eingeben.");return;}
+  if(!gramm||!kauf){showBackupToast("Bitte Gramm und Kaufpreis eingeben.");return;}
   DB.finanzenExtra.investitionen.gold.push({id:uid(),art,gramm,kaufpreis:kauf,aktuellerPreis:akt,kaufdatum:iso(new Date())});
-  save(); showToast("✅ Gold hinzugefügt");
+  save(); showBackupToast("✅ Gold hinzugefügt");
   renderFinInvestitionen(document.getElementById("view-finanzen"),"");
 }
 
@@ -540,9 +540,9 @@ function finInvAddKonto(){
   const bank=document.getElementById("inv_k_bank")?.value||"";
   const betrag=parseFloat(document.getElementById("inv_k_bet")?.value)||0;
   const ico=document.getElementById("inv_k_ico")?.value||"🏦";
-  if(!name){showToast("Bitte Kontonamen eingeben.");return;}
+  if(!name){showBackupToast("Bitte Kontonamen eingeben.");return;}
   DB.finanzenExtra.investitionen.konten.push({id:uid(),name,bank,betrag,ico,aktualisiert:iso(new Date())});
-  save(); showToast("✅ "+name+" hinzugefügt");
+  save(); showBackupToast("✅ "+name+" hinzugefügt");
   renderFinInvestitionen(document.getElementById("view-finanzen"),"");
 }
 
@@ -581,14 +581,14 @@ const KRYPTO_IDS={
 
 async function finKryptoLivePreise(){
   const list=DB.finanzenExtra.investitionen.krypto;
-  if(!list.length){showToast("Kein Krypto im Portfolio.");return;}
+  if(!list.length){showBackupToast("Kein Krypto im Portfolio.");return;}
 
   const btn=document.getElementById("btn_krypto_live");
   if(btn){btn.textContent="⏳ Laden...";btn.disabled=true;}
 
   const coinIds=[...new Set(list.map(c=>KRYPTO_IDS[c.symbol.toUpperCase()]).filter(Boolean))];
   if(!coinIds.length){
-    showToast("Symbole nicht erkannt. Unterstützt: BTC, ETH, SOL, ...");
+    showBackupToast("Symbole nicht erkannt. Unterstützt: BTC, ETH, SOL, ...");
     if(btn){btn.textContent="🔄 Live-Preise laden";btn.disabled=false;}
     return;
   }
@@ -606,10 +606,10 @@ async function finKryptoLivePreise(){
     });
     DB.finanzenExtra.kryptoLiveTs=Date.now();
     save();
-    showToast("✅ "+updated+" Kurs"+(updated!==1?"e":"")+" aktualisiert");
+    showBackupToast("✅ "+updated+" Kurs"+(updated!==1?"e":"")+" aktualisiert");
     renderFinInvestitionen(document.getElementById("view-finanzen"),"");
   }catch(e){
-    showToast("❌ Preise konnten nicht geladen werden"+(navigator.onLine?"":" (offline)"));
+    showBackupToast("❌ Preise konnten nicht geladen werden"+(navigator.onLine?"":" (offline)"));
     if(btn){btn.textContent="🔄 Live-Preise laden";btn.disabled=false;}
   }
 }
@@ -631,10 +631,10 @@ async function finGoldLivePreis(){
     DB.finanzenExtra.goldLiveTs=Date.now();
     DB.finanzenExtra.goldPreisProGramm=goldProGramm;
     save();
-    showToast("✅ Gold: CHF "+goldProGramm+"/g");
+    showBackupToast("✅ Gold: CHF "+goldProGramm+"/g");
     renderFinInvestitionen(document.getElementById("view-finanzen"),"");
   }catch(e){
-    showToast("❌ Goldpreis konnte nicht geladen werden"+(navigator.onLine?"":" (offline)"));
+    showBackupToast("❌ Goldpreis konnte nicht geladen werden"+(navigator.onLine?"":" (offline)"));
     if(btn){btn.textContent="🔄 Live-Preis laden";btn.disabled=false;}
   }
 }
@@ -707,7 +707,7 @@ function finSofortUebersicht(){
 async function finAnalyseStarten(){
   const res=document.getElementById("fin_analyse_result");
   if(!res) return;
-  if(!DB.apiKey){showToast("Kein API-Key in Einstellungen.");return;}
+  if(!DB.apiKey){showBackupToast("Kein API-Key in Einstellungen.");return;}
   res.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:24px;animation:spin 1s linear infinite">⏳</div><div style="margin-top:8px;font-size:13px;color:var(--muted)">Claude analysiert deine Finanzen…</div></div>`;
 
   const eintraege=DB.finanzen.eintraege||[];
@@ -844,20 +844,20 @@ function finRegelAdd(){
   const op=document.getElementById("regel_op")?.value||"enthaelt";
   const wert=(document.getElementById("regel_wert")?.value||"").trim();
   const kat=document.getElementById("regel_kat")?.value||"";
-  if(!wert||!kat){showToast("Bitte Suchbegriff und Kategorie ausfüllen.");return;}
+  if(!wert||!kat){showBackupToast("Bitte Suchbegriff und Kategorie ausfüllen.");return;}
   if(!DB.finanzenExtra.regeln) DB.finanzenExtra.regeln=[];
   DB.finanzenExtra.regeln.push({id:uid(),operator:op,wert,kategorie:kat,aktiv:true});
   save();
-  showToast(`✅ Regel: "${wert}" → ${kat}`);
+  showBackupToast(`✅ Regel: "${wert}" → ${kat}`);
   renderFinRegeln(document.getElementById("view-finanzen"),"");
 }
 
 function finRegelSchnell(op,wert,kat){
   if(!DB.finanzenExtra.regeln) DB.finanzenExtra.regeln=[];
-  if(DB.finanzenExtra.regeln.some(r=>r.wert===wert&&r.kategorie===kat)){showToast("Regel existiert bereits.");return;}
+  if(DB.finanzenExtra.regeln.some(r=>r.wert===wert&&r.kategorie===kat)){showBackupToast("Regel existiert bereits.");return;}
   DB.finanzenExtra.regeln.push({id:uid(),operator:op,wert,kategorie:kat,aktiv:true});
   save();
-  showToast(`✅ Regel hinzugefügt`);
+  showBackupToast(`✅ Regel hinzugefügt`);
   renderFinRegeln(document.getElementById("view-finanzen"),"");
 }
 
@@ -978,7 +978,7 @@ function finMonatsabschlussErstellen(){
   const bisStr=iso(new Date(prevM.getFullYear(),prevM.getMonth()+1,0));
   const monatKey=vonStr.slice(0,7);
   if(DB.finanzenExtra.monatsabschluesse.some(m=>m.monat===monatKey)){
-    showToast("Monatsabschluss für diesen Monat bereits erstellt.");return;
+    showBackupToast("Monatsabschluss für diesen Monat bereits erstellt.");return;
   }
   const eintraege=DB.finanzen.eintraege||[];
   const mEin=eintraege.filter(e=>e.typ==="ein"&&e.date>=vonStr&&e.date<=bisStr);
@@ -999,7 +999,7 @@ function finMonatsabschlussErstellen(){
     erstellt:iso(now)
   });
   save();
-  showToast(`✅ Monatsabschluss ${prevM.toLocaleDateString("de-CH",{month:"long",year:"numeric"})} erstellt!`);
+  showBackupToast(`✅ Monatsabschluss ${prevM.toLocaleDateString("de-CH",{month:"long",year:"numeric"})} erstellt!`);
   if(typeof launchKonfetti==="function") launchKonfetti();
   renderFinanzen();
 }
@@ -1067,7 +1067,7 @@ async function finImportPDFDatei(file){
     const ok=await finLadePDFJS();
     if(!ok){
       setStatus("❌ PDF.js konnte nicht geladen werden – bitte Internetverbindung prüfen.",true);
-      showToast("❌ PDF.js Ladefehler");
+      showBackupToast("❌ PDF.js Ladefehler");
       return;
     }
     setStatus("📄 Lese PDF \""+file.name+"\"…");
@@ -1094,7 +1094,7 @@ async function finImportPDFDatei(file){
     const txs=finParsePostFinancePDFItems(allItems);
     if(!txs.length){
       setStatus("❌ Keine Buchungen erkannt – ist das ein PostFinance Kontoauszug?",true);
-      showToast("❌ Keine Buchungen gefunden");
+      showBackupToast("❌ Keine Buchungen gefunden");
       return;
     }
     const bestehende=DB.finanzen.eintraege||[];
@@ -1107,11 +1107,11 @@ async function finImportPDFDatei(file){
     });
     finZeigeVorschau(_finImportVorschau);
     setStatus("✅ "+txs.length+" Buchungen erkannt – bitte unten prüfen und importieren.");
-    showToast("✅ "+txs.length+" Buchungen aus PDF erkannt");
+    showBackupToast("✅ "+txs.length+" Buchungen aus PDF erkannt");
   }catch(e){
     const msg="PDF-Fehler: "+(e.message||String(e));
     setStatus("❌ "+msg,true);
-    showToast("❌ "+msg);
+    showBackupToast("❌ "+msg);
   }
 }
 

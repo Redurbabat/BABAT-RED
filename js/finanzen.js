@@ -183,7 +183,7 @@ function finFilterKat(kat){
 
 function addFinanz(){
   const b=parseFloat(val("fi_bet"));
-  if(!b||b<=0){showToast("Bitte Betrag eingeben.");return;}
+  if(!b||b<=0){showBackupToast("Bitte Betrag eingeben.");return;}
   if(!DB.finanzen.eintraege)DB.finanzen.eintraege=[];
   const note=val("fi_note");
   const autoKat=finErkenneHaendler(note);
