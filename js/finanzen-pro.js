@@ -1087,6 +1087,7 @@ async function finImportPDFDatei(file){
           str:s,
           x:Math.round(it.transform[4]),
           y:Math.round((p-1)*10000+(vp.height-it.transform[5])),
+          w:Math.round(it.width||0),
         });
       });
     }
@@ -1116,73 +1117,109 @@ async function finImportPDFDatei(file){
 }
 
 function finParsePostFinancePDFItems(items){
-  // Group into lines by y-coordinate (within 4pt tolerance)
-  const lines=[];
+  // STEP 1: Group items by y-coordinate into lines (same page only)
+  const lineArr=[];
   for(const item of [...items].sort((a,b)=>a.y-b.y||a.x-b.x)){
-    const line=lines.find(l=>Math.abs(l.y-item.y)<=4&&Math.abs(Math.floor(l.y/10000)-Math.floor(item.y/10000))===0);
-    if(line) line.items.push(item);
-    else lines.push({y:item.y,items:[item]});
+    const pg=Math.floor(item.y/10000);
+    const found=lineArr.find(l=>Math.floor(l.y/10000)===pg&&Math.abs(l.y-item.y)<=4);
+    if(found) found.items.push(item);
+    else lineArr.push({y:item.y,items:[item]});
   }
-  lines.forEach(l=>l.items.sort((a,b)=>a.x-b.x));
+  lineArr.forEach(l=>l.items.sort((a,b)=>a.x-b.x));
 
-  // Detect column x-positions from header row
-  let xDatum=57,xValuta=215,xLastschrift=270,xGutschrift=345,xText=420;
-  for(const line of lines){
-    const combined=line.items.map(i=>i.str).join(" ").toLowerCase();
-    if(combined.includes("datum")&&combined.includes("lastschrift")&&combined.includes("gutschrift")){
-      for(const it of line.items){
-        const s=it.str.toLowerCase().trim();
-        if(s==="datum") xDatum=it.x;
-        else if(s==="valuta") xValuta=it.x;
-        else if(s==="lastschrift") xLastschrift=it.x;
-        else if(s==="gutschrift") xGutschrift=it.x;
-        else if(s==="text") xText=it.x;
+  // STEP 2: Merge adjacent characters into words/tokens
+  // PostFinance PDFs encode each character separately — we reconstruct words by proximity
+  function toTokens(its){
+    if(!its.length) return [];
+    const toks=[];
+    let cur={str:its[0].str,x:its[0].x,ex:its[0].x+(its[0].w||Math.max(4,its[0].str.length*5))};
+    for(let i=1;i<its.length;i++){
+      const it=its[i];
+      const gap=it.x-cur.ex;
+      if(gap<12){  // within 12 PDF units → same word
+        cur.str+=it.str;
+        cur.ex=Math.max(cur.ex,it.x+(it.w||Math.max(4,it.str.length*5)));
+      } else {
+        if(cur.str.trim()) toks.push({str:cur.str.trim(),x:cur.x,ex:cur.ex});
+        cur={str:it.str,x:it.x,ex:it.x+(it.w||Math.max(4,it.str.length*5))};
       }
+    }
+    if(cur.str.trim()) toks.push({str:cur.str.trim(),x:cur.x,ex:cur.ex});
+    return toks;
+  }
+
+  const lines=lineArr.map(l=>({y:l.y,toks:toTokens(l.items)}));
+
+  // STEP 3: Detect column positions from merged header row
+  let xDatum=50,xLastschrift=280,xGutschrift=350,xText=120;
+  let headerFound=false;
+  for(const line of lines){
+    const comb=line.toks.map(t=>t.str).join(" ").toLowerCase();
+    if(comb.includes("datum")&&(comb.includes("lastschrift")||comb.includes("gutschrift"))){
+      for(const tok of line.toks){
+        const s=tok.str.toLowerCase();
+        if(s==="datum") xDatum=tok.x;
+        else if(s==="lastschrift"||s==="belastung") xLastschrift=tok.x;
+        else if(s==="gutschrift") xGutschrift=tok.x;
+        else if(s==="text"||s==="buchungsdetails") xText=tok.x;
+      }
+      headerFound=true;
       break;
     }
   }
-  const midLastGut=(xLastschrift+xGutschrift)/2;
+  const midAmts=(xLastschrift+xGutschrift)/2;
+  const reDate=/^\d{1,2}\.\d{1,2}\.\d{2,4}$/;
 
-  const reDate=/^\d{2}\.\d{2}\.\d{2,4}$/;
-  const reAmt=/^\d[\d\s']*\.?\d{0,2}$/;
-
+  // STEP 4: Parse transactions
   const txs=[];
   let cur=null;
 
   for(const line of lines){
-    const combined=line.items.map(i=>i.str).join(" ").toLowerCase();
-    // Skip headers and footers
-    if(combined.includes("datum")&&combined.includes("lastschrift")) continue;
-    if(combined.includes("iban")&&combined.includes("kontonummer")) continue;
-    if(/seite\s+\d+\s*\/\s*\d+/.test(combined)) continue;
-    if(combined.includes("postfinance ag")&&combined.length<40) continue;
+    const comb=line.toks.map(t=>t.str).join(" ").toLowerCase();
+    if(comb.includes("datum")&&(comb.includes("lastschrift")||comb.includes("gutschrift"))) continue;
+    if(comb.includes("iban")||/seite\s+\d/.test(comb)) continue;
+    if(/^kontostand$/i.test(comb.trim())) continue;
 
-    const first=line.items[0];
+    const first=line.toks[0];
     if(!first) continue;
 
-    const isNewTx=reDate.test(first.str)&&Math.abs(first.x-xDatum)<25;
+    const isNewTx=reDate.test(first.str)&&Math.abs(first.x-xDatum)<35;
     if(isNewTx){
       if(cur&&cur.betrag!==0) txs.push(cur);
-      let lastschrift=null,gutschrift=null;
+      let debit=null,credit=null;
       const textParts=[];
-      for(const it of line.items){
-        if(it===first||reDate.test(it.str)) continue;
-        const clean=it.str.replace(/[\s']/g,"");
-        const num=parseFloat(clean.replace(",","."));
-        if(!isNaN(num)&&num>0&&reAmt.test(it.str.replace(/\s/g,""))){
-          if(it.x<midLastGut) lastschrift=num; else gutschrift=num;
+      for(const tok of line.toks){
+        if(tok===first||reDate.test(tok.str)) continue;
+        const clean=tok.str.replace(/[\s']/g,"").replace(",",".");
+        const num=parseFloat(clean);
+        if(!isNaN(num)&&num>0&&/^[\d\s'.,']+$/.test(tok.str)){
+          // Classify number by x-column position
+          if(tok.x>=xLastschrift-25&&tok.x<midAmts) debit=num;
+          else if(tok.x>=midAmts&&tok.x<xLastschrift+200) credit=num;
+          // else: Saldo column → skip
         } else {
-          textParts.push(it.str);
+          textParts.push(tok.str);
         }
       }
-      const betrag=gutschrift?gutschrift:lastschrift?-lastschrift:0;
+      const betrag=credit?credit:debit?-debit:0;
       cur={datum:finDatumNorm(first.str),betrag,text:textParts.join(" ").trim()};
     } else if(cur){
-      // Text continuation — only items in text column
-      const txt=line.items.filter(it=>it.x>=xText-20).map(i=>i.str).join(" ").trim();
-      if(txt&&!/^[\d\s.,']+$/.test(txt)) cur.text=(cur.text+" "+txt).trim();
+      // Continuation line: add non-numeric, non-date tokens as text
+      const txt=line.toks.filter(t=>{
+        if(reDate.test(t.str)) return false;
+        const c=t.str.replace(/[\s']/g,"").replace(",",".");
+        return isNaN(parseFloat(c))||!/^[\d.,']+$/.test(t.str);
+      }).map(t=>t.str).join(" ").trim();
+      if(txt) cur.text=(cur.text+" "+txt).trim();
     }
   }
   if(cur&&cur.betrag!==0) txs.push(cur);
-  return txs.filter(t=>t.betrag!==0&&t.datum);
+  const result=txs.filter(t=>t.betrag!==0&&t.datum);
+
+  // Debug info wenn keine Transaktionen gefunden: erste Tokens ausgeben
+  if(!result.length&&lines.length>0){
+    const dbg=lines.slice(0,8).map(l=>l.toks.map(t=>t.str).join(" | ")).join("\n");
+    console.warn("PostFinance Parser – keine Buchungen. Erste Zeilen:\n"+dbg);
+  }
+  return result;
 }
