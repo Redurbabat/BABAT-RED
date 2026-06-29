@@ -71,27 +71,35 @@ function renderFinImport(el,nav){
   el.innerHTML=nav+`
 <div class="card">
   <h2>📥 Kontoauszug importieren</h2>
-  <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Unterstützte Formate: PostFinance, Raiffeisen, UBS, ZKB, LUKB, oder generisches CSV. Auch manuelles Einfügen möglich.</div>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Unterstützte Formate: PostFinance PDF, PostFinance CSV, Raiffeisen, UBS, ZKB oder generisches CSV.</div>
+
+  <div style="background:#4f5bd522;border:1px solid #4f5bd544;border-radius:12px;padding:12px;margin-bottom:14px">
+    <div style="font-size:12px;font-weight:700;color:#4f5bd5;margin-bottom:8px">📄 PostFinance PDF (direkt)</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Lade deinen monatlichen Kontoauszug als PDF hoch – alle Buchungen werden automatisch erkannt.</div>
+    <button onclick="document.getElementById('fin_pdf_file').click()" class="grad" style="width:100%">📄 PostFinance PDF hochladen</button>
+    <input type="file" id="fin_pdf_file" accept=".pdf" class="hidden" onchange="finImportPDFDatei(event.target.files[0])">
+    <div id="fin_pdf_status" style="font-size:12px;color:var(--muted);margin-top:6px;min-height:18px"></div>
+  </div>
 
   <div style="display:flex;gap:8px;margin-bottom:14px">
-    <button onclick="document.getElementById('fin_import_file').click()" class="grad" style="flex:1">📄 CSV-Datei wählen</button>
-    <button onclick="finImportClipboard()" class="ghost" style="flex:1">📋 Aus Zwischenablage</button>
+    <button onclick="document.getElementById('fin_import_file').click()" class="ghost" style="flex:1">📊 CSV-Datei wählen</button>
+    <button onclick="finImportClipboard()" class="ghost" style="flex:1">📋 Zwischenablage</button>
   </div>
   <input type="file" id="fin_import_file" accept=".csv,.txt" class="hidden" onchange="finImportFile(event)">
 
   <div class="field">
     <label>Oder CSV-Text hier einfügen:</label>
-    <textarea id="fin_csv_text" placeholder="Datum;Buchungstext;Betrag&#10;17.06.2025;Migros;-42.50&#10;16.06.2025;Lohn Arbeitgeber AG;+3500.00" style="width:100%;min-height:100px;background:var(--panel2);border:1.5px solid var(--border);border-radius:10px;padding:10px;font-size:12px;font-family:monospace;color:var(--txt);outline:none;resize:vertical"></textarea>
+    <textarea id="fin_csv_text" placeholder="Datum;Buchungstext;Betrag&#10;17.06.2025;Migros;-42.50&#10;16.06.2025;Lohn Arbeitgeber AG;+3500.00" style="width:100%;min-height:80px;background:var(--panel2);border:1.5px solid var(--border);border-radius:10px;padding:10px;font-size:12px;font-family:monospace;color:var(--txt);outline:none;resize:vertical"></textarea>
   </div>
 
   <div style="margin-bottom:12px">
-    <label style="font-size:12px;color:var(--muted);font-weight:700">FORMAT</label>
+    <label style="font-size:12px;color:var(--muted);font-weight:700">CSV-FORMAT</label>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
       ${["Auto","PostFinance","Raiffeisen","UBS","ZKB","Generisch"].map(f=>`<button id="fmtbtn_${f}" onclick="window._finFmt='${f}';document.querySelectorAll('[id^=fmtbtn_]').forEach(b=>b.classList.remove('grad'));this.classList.add('grad')" class="${f==="Auto"?"grad":"ghost"}" style="font-size:12px;padding:6px 12px">${f}</button>`).join("")}
     </div>
   </div>
 
-  <button onclick="finImportAnalysieren()" class="grad" style="width:100%">🔍 Analysieren & Vorschau</button>
+  <button onclick="finImportAnalysieren()" class="ghost" style="width:100%">🔍 CSV Analysieren & Vorschau</button>
 </div>
 
 <div id="fin_import_vorschau"></div>
@@ -927,4 +935,144 @@ function finMonatsabschlussHtml(){
     </div>`;}).join("")}
   </div>`}
 </div>`;
+}
+
+/* ============================================================
+   PDF IMPORT — PostFinance Kontoauszug (PDF.js)
+   ============================================================ */
+async function finLadePDFJS(){
+  if(window.pdfjsLib) return true;
+  const v="3.11.174";
+  const base=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${v}/build/`;
+  try{
+    await new Promise((res,rej)=>{
+      const s=document.createElement("script");
+      s.src=base+"pdf.min.js";
+      s.onload=res; s.onerror=rej;
+      document.head.appendChild(s);
+    });
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.js";
+    return true;
+  }catch(e){return false;}
+}
+
+async function finImportPDFDatei(file){
+  if(!file) return;
+  const status=document.getElementById("fin_pdf_status");
+  const setStatus=t=>{if(status) status.textContent=t;};
+  try{
+    setStatus("📦 Lade PDF.js…");
+    const ok=await finLadePDFJS();
+    if(!ok){showToast("❌ PDF.js konnte nicht geladen werden (kein Internet?)");setStatus("");return;}
+    setStatus("📄 Lese PDF…");
+    const ab=await file.arrayBuffer();
+    const pdf=await window.pdfjsLib.getDocument({data:ab}).promise;
+    const allItems=[];
+    for(let p=1;p<=pdf.numPages;p++){
+      const page=await pdf.getPage(p);
+      const vp=page.getViewport({scale:1});
+      const content=await page.getTextContent();
+      content.items.forEach(it=>{
+        const s=(it.str||"").trim();
+        if(!s) return;
+        allItems.push({
+          str:s,
+          x:Math.round(it.transform[4]),
+          y:Math.round((p-1)*10000+(vp.height-it.transform[5])),
+        });
+      });
+    }
+    setStatus("🔍 Analysiere Buchungen…");
+    const txs=finParsePostFinancePDFItems(allItems);
+    if(!txs.length){
+      showToast("❌ Keine Buchungen erkannt. Ist das ein PostFinance Kontoauszug?");
+      setStatus("");return;
+    }
+    const bestehende=DB.finanzen.eintraege||[];
+    _finImportVorschau=txs.map(t=>{
+      const kat=finErkenneHaendler(t.text)||"Sonstiges";
+      const typ=t.betrag>0?"ein":"aus";
+      const betrag=Math.abs(t.betrag);
+      const duplikat=bestehende.some(e=>e.date===t.datum&&Math.abs(e.betrag-betrag)<0.01);
+      return{datum:t.datum,text:t.text,betrag,kat,typ,duplikat,importieren:!duplikat};
+    });
+    finZeigeVorschau(_finImportVorschau);
+    setStatus("");
+    showToast(`✅ ${txs.length} Buchungen aus PDF erkannt`);
+  }catch(e){
+    showToast("❌ PDF-Fehler: "+e.message);
+    setStatus("");
+  }
+}
+
+function finParsePostFinancePDFItems(items){
+  // Group into lines by y-coordinate (within 4pt tolerance)
+  const lines=[];
+  for(const item of [...items].sort((a,b)=>a.y-b.y||a.x-b.x)){
+    const line=lines.find(l=>Math.abs(l.y-item.y)<=4&&Math.abs(Math.floor(l.y/10000)-Math.floor(item.y/10000))===0);
+    if(line) line.items.push(item);
+    else lines.push({y:item.y,items:[item]});
+  }
+  lines.forEach(l=>l.items.sort((a,b)=>a.x-b.x));
+
+  // Detect column x-positions from header row
+  let xDatum=57,xValuta=215,xLastschrift=270,xGutschrift=345,xText=420;
+  for(const line of lines){
+    const combined=line.items.map(i=>i.str).join(" ").toLowerCase();
+    if(combined.includes("datum")&&combined.includes("lastschrift")&&combined.includes("gutschrift")){
+      for(const it of line.items){
+        const s=it.str.toLowerCase().trim();
+        if(s==="datum") xDatum=it.x;
+        else if(s==="valuta") xValuta=it.x;
+        else if(s==="lastschrift") xLastschrift=it.x;
+        else if(s==="gutschrift") xGutschrift=it.x;
+        else if(s==="text") xText=it.x;
+      }
+      break;
+    }
+  }
+  const midLastGut=(xLastschrift+xGutschrift)/2;
+
+  const reDate=/^\d{2}\.\d{2}\.\d{2,4}$/;
+  const reAmt=/^\d[\d\s']*\.?\d{0,2}$/;
+
+  const txs=[];
+  let cur=null;
+
+  for(const line of lines){
+    const combined=line.items.map(i=>i.str).join(" ").toLowerCase();
+    // Skip headers and footers
+    if(combined.includes("datum")&&combined.includes("lastschrift")) continue;
+    if(combined.includes("iban")&&combined.includes("kontonummer")) continue;
+    if(/seite\s+\d+\s*\/\s*\d+/.test(combined)) continue;
+    if(combined.includes("postfinance ag")&&combined.length<40) continue;
+
+    const first=line.items[0];
+    if(!first) continue;
+
+    const isNewTx=reDate.test(first.str)&&Math.abs(first.x-xDatum)<25;
+    if(isNewTx){
+      if(cur&&cur.betrag!==0) txs.push(cur);
+      let lastschrift=null,gutschrift=null;
+      const textParts=[];
+      for(const it of line.items){
+        if(it===first||reDate.test(it.str)) continue;
+        const clean=it.str.replace(/[\s']/g,"");
+        const num=parseFloat(clean.replace(",","."));
+        if(!isNaN(num)&&num>0&&reAmt.test(it.str.replace(/\s/g,""))){
+          if(it.x<midLastGut) lastschrift=num; else gutschrift=num;
+        } else {
+          textParts.push(it.str);
+        }
+      }
+      const betrag=gutschrift?gutschrift:lastschrift?-lastschrift:0;
+      cur={datum:finDatumNorm(first.str),betrag,text:textParts.join(" ").trim()};
+    } else if(cur){
+      // Text continuation — only items in text column
+      const txt=line.items.filter(it=>it.x>=xText-20).map(i=>i.str).join(" ").trim();
+      if(txt&&!/^[\d\s.,']+$/.test(txt)) cur.text=(cur.text+" "+txt).trim();
+    }
+  }
+  if(cur&&cur.betrag!==0) txs.push(cur);
+  return txs.filter(t=>t.betrag!==0&&t.datum);
 }
