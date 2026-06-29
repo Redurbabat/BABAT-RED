@@ -258,8 +258,9 @@ ${bald.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
       <div style="font-size:12px;color:var(--muted)">${fmtDate(d)}</div>
     </div>
     <span style="font-size:12px;font-weight:800;color:${diff<=3?"#ef4444":diff<=7?"#f59e0b":"#4f5bd5"};white-space:nowrap;flex-shrink:0">${diff===0?"Heute!":diff===1?"Morgen":"in "+diff+" T."}</span>
-  </div>`;}).join(""):`<div style="text-align:center;padding:12px 0;color:var(--muted);font-size:13px">Keine bevorstehenden Prüfungen<br><span onclick="showWsTab('schule','pruefungen')" style="color:#4f5bd5;font-weight:600;cursor:pointer">Prüfung eintragen →</span></div>`}
+  </div>`;}).join("")}
 </div>
+`:`<div style="text-align:center;padding:12px 0;color:var(--muted);font-size:13px">Keine bevorstehenden Prüfungen<br><span onclick="showWsTab('schule','pruefungen')" style="color:#4f5bd5;font-weight:600;cursor:pointer">Prüfung eintragen →</span></div>`}
 
 <!-- NOTEN ÜBERSICHT -->
 ${withAvg.length?`<div style="background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)">
