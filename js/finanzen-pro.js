@@ -1042,7 +1042,14 @@ async function finLadePDFJS(){
       s.onload=res; s.onerror=rej;
       document.head.appendChild(s);
     });
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.js";
+    // Blob-URL vermeidet Cross-Origin-Worker-Einschränkungen im Browser
+    try{
+      const workerText=await fetch(base+"pdf.worker.min.js").then(r=>{if(!r.ok)throw new Error(r.status);return r.text();});
+      const blob=new Blob([workerText],{type:"application/javascript"});
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(blob);
+    }catch(e){
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.js";
+    }
     return true;
   }catch(e){return false;}
 }
@@ -1050,14 +1057,24 @@ async function finLadePDFJS(){
 async function finImportPDFDatei(file){
   if(!file) return;
   const status=document.getElementById("fin_pdf_status");
-  const setStatus=t=>{if(status) status.textContent=t;};
+  const setStatus=(t,err)=>{
+    if(!status) return;
+    status.textContent=t;
+    status.style.color=err?"var(--danger)":"var(--muted)";
+  };
   try{
-    setStatus("📦 Lade PDF.js…");
+    setStatus("📦 Lade PDF.js vom CDN… (kurz warten)");
     const ok=await finLadePDFJS();
-    if(!ok){showToast("❌ PDF.js konnte nicht geladen werden (kein Internet?)");setStatus("");return;}
-    setStatus("📄 Lese PDF…");
+    if(!ok){
+      setStatus("❌ PDF.js konnte nicht geladen werden – bitte Internetverbindung prüfen.",true);
+      showToast("❌ PDF.js Ladefehler");
+      return;
+    }
+    setStatus("📄 Lese PDF \""+file.name+"\"…");
     const ab=await file.arrayBuffer();
-    const pdf=await window.pdfjsLib.getDocument({data:ab}).promise;
+    const loadTask=window.pdfjsLib.getDocument({data:ab});
+    const pdf=await loadTask.promise;
+    setStatus("📄 "+pdf.numPages+" Seite(n) – lese Text…");
     const allItems=[];
     for(let p=1;p<=pdf.numPages;p++){
       const page=await pdf.getPage(p);
@@ -1073,11 +1090,12 @@ async function finImportPDFDatei(file){
         });
       });
     }
-    setStatus("🔍 Analysiere Buchungen…");
+    setStatus("🔍 Analysiere "+allItems.length+" Text-Elemente…");
     const txs=finParsePostFinancePDFItems(allItems);
     if(!txs.length){
-      showToast("❌ Keine Buchungen erkannt. Ist das ein PostFinance Kontoauszug?");
-      setStatus("");return;
+      setStatus("❌ Keine Buchungen erkannt – ist das ein PostFinance Kontoauszug?",true);
+      showToast("❌ Keine Buchungen gefunden");
+      return;
     }
     const bestehende=DB.finanzen.eintraege||[];
     _finImportVorschau=txs.map(t=>{
@@ -1088,11 +1106,12 @@ async function finImportPDFDatei(file){
       return{datum:t.datum,text:t.text,betrag,kat,typ,duplikat,importieren:!duplikat};
     });
     finZeigeVorschau(_finImportVorschau);
-    setStatus("");
-    showToast(`✅ ${txs.length} Buchungen aus PDF erkannt`);
+    setStatus("✅ "+txs.length+" Buchungen erkannt – bitte unten prüfen und importieren.");
+    showToast("✅ "+txs.length+" Buchungen aus PDF erkannt");
   }catch(e){
-    showToast("❌ PDF-Fehler: "+e.message);
-    setStatus("");
+    const msg="PDF-Fehler: "+(e.message||String(e));
+    setStatus("❌ "+msg,true);
+    showToast("❌ "+msg);
   }
 }
 
