@@ -346,6 +346,8 @@ function finParseGenerisch(lines){
 let _invTab="aktien";
 
 function renderFinInvestitionen(el,nav){
+  // Auto-refresh crypto prices if >5 minutes old and krypto tab is active
+  if(_invTab==="krypto"){const ts=DB.finanzenExtra?.kryptoLiveTs;const kl=DB.finanzenExtra?.investitionen?.krypto||[];if(kl.length&&(!ts||Date.now()-ts>5*60*1000))setTimeout(finKryptoLivePreise,600);}
   const inv=DB.finanzenExtra.investitionen;
   const aktienTotal=inv.aktien.reduce((s,a)=>s+a.stueck*(a.aktuellerPreis||a.kaufpreis),0);
   const kryptoTotal=inv.krypto.reduce((s,c)=>s+c.menge*(c.aktuellerPreis||c.kaufpreis),0);

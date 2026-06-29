@@ -2,6 +2,7 @@
 function easter(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return new Date(y,mo-1,da); }
 function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
 function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function isoWeek(d){ const t=new Date(d); t.setHours(0,0,0,0); t.setDate(t.getDate()+3-(t.getDay()+6)%7); const w1=new Date(t.getFullYear(),0,4); return 1+Math.round(((t-w1)/86400000-3+(w1.getDay()+6)%7)/7); }
 function holidaysForYear(y){ const e=easter(y); return [
   {title:"Neujahr",date:`${y}-01-01`},{title:"Karfreitag",date:iso(addDays(e,-2))},{title:"Ostermontag",date:iso(addDays(e,1))},
   {title:"Tag der Arbeit",date:`${y}-05-01`},{title:"Christi Himmelfahrt",date:iso(addDays(e,39))},{title:"Pfingstmontag",date:iso(addDays(e,50))},
@@ -82,8 +83,8 @@ function renderMonat(){ const body=document.getElementById("cal_body"); const y=
   let html=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button class="ghost small" onclick="calRef.setMonth(calRef.getMonth()-1);renderKalender()">◀</button><strong style="flex:1;text-align:center;font-size:16px">${monthName}</strong><button class="ghost small" onclick="calRef=new Date();calRef.setDate(1);renderKalender()">Heute</button><button class="ghost small" onclick="calRef.setMonth(calRef.getMonth()+1);renderKalender()">▶</button></div><div class="calgrid">`;
   wds.forEach(w=>html+=`<div class="wd">${w}</div>`);
   for(let i=0;i<startWd;i++)html+=`<div class="cell other"></div>`;
-  for(let d=1;d<=dim;d++){ const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`; const evs=eventsOnDay(ds);
-    html+=`<div class="cell ${ds===todayStr?'today':''}" onclick="dayEvents('${ds}')"><span class="daynum">${d}</span>${evs.slice(0,3).map(e=>`<span class="ev" style="background:${catColor(e.catId)}" onclick="event.stopPropagation();${e._holiday?'':`eventModal('${e.id}')`}">${esc(e.title)}</span>`).join("")}${evs.length>3?`<span class="muted" style="font-size:10px">+${evs.length-3}</span>`:""}</div>`; }
+  for(let d=1;d<=dim;d++){ const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`; const evs=eventsOnDay(ds); const col=(startWd+d-1)%7; const kw=col===0?isoWeek(new Date(y,m,d)):null;
+    html+=`<div class="cell ${ds===todayStr?'today':''}" onclick="dayEvents('${ds}')">${kw?`<span style="display:block;font-size:9px;color:var(--muted);font-weight:700;opacity:.7;line-height:1.2">KW${kw}</span>`:"<span style=\"display:block;font-size:9px;line-height:1.2\"> </span>"}<span class="daynum">${d}</span>${evs.slice(0,3).map(e=>`<span class="ev" style="background:${catColor(e.catId)}" onclick="event.stopPropagation();${e._holiday?'':`eventModal('${e.id}')`}">${esc(e.title)}</span>`).join("")}${evs.length>3?`<span class="muted" style="font-size:10px">+${evs.length-3}</span>`:""}</div>`; }
   html+=`</div>`; body.innerHTML=html; }
 function renderWoche(){ const body=document.getElementById("cal_body"); const d=new Date(calRef); /* calRef may be month-first; use a weekRef */
   const ref=window._weekRef?new Date(window._weekRef):new Date(); const wd=(ref.getDay()+6)%7; const mon=addDays(ref,-wd);

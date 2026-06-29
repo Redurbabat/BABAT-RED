@@ -6,6 +6,9 @@ function renderGesundheit(){
   const wasserHeute=(g.wasser||[]).filter(w=>w.date===today).reduce((s,w)=>s+w.ml,0);
   const wasserZiel=2000;const wpct=Math.min(100,wasserHeute/wasserZiel*100);
   const letzteGew=[...g.gewicht].sort((a,b)=>b.date.localeCompare(a.date));
+  const lastWkDate=iso(new Date(Date.now()-7*86400000));
+  const lastWkEntry=letzteGew.find(e=>e.date<=lastWkDate);
+  const gewTrend=letzteGew[0]&&lastWkEntry?+(letzteGew[0].kg-lastWkEntry.kg).toFixed(1):null;
   const letzterSc=[...g.schlaf].sort((a,b)=>b.date.localeCompare(a.date));
   const letzterBP=[...g.blutdruck].sort((a,b)=>b.date.localeCompare(a.date));
   el.innerHTML=`<h1>💪 Gesundheit</h1>
@@ -31,7 +34,7 @@ function renderGesundheit(){
     <input type="file" id="garmin_file" accept=".csv,.fit" class="hidden" onchange="importGarminCSV(event)">
     <div id="garmin_status" style="margin-top:10px;font-size:13px"></div>
   </div>
-  <div class="card"><h2>💧 Wasser heute — ${wasserHeute} ml / ${wasserZiel} ml</h2>
+  <div class="card"><h2>💧 Wasser heute — ${wasserHeute} ml / ${wasserZiel} ml <span style="font-size:14px;font-weight:800;color:${wpct>=100?"#22c55e":"#06b6d4"}">${Math.round(wpct)}%</span></h2>
     <div class="progress-bar" style="height:18px;margin-bottom:12px;border-radius:99px"><div class="fill" style="width:${wpct}%;background:${wpct>=100?"var(--accent2)":"#06b6d4"};border-radius:99px;transition:width .5s"></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${[150,250,330,500].map(ml=>`<button class="ghost" onclick="addWasser(${ml})">💧 +${ml} ml</button>`).join("")}<button class="danger small" onclick="resetWasser()">Reset</button></div>
   </div>
@@ -39,9 +42,10 @@ function renderGesundheit(){
     <div class="row"><div class="field"><label>Größe (cm)</label><input type="number" id="bmi_groesse" placeholder="175" value="${DB.gesundheit.groesse||""}"></div><div class="field"><label>Gewicht (kg)</label><input type="number" id="bmi_gewicht" step="0.1" placeholder="70" value="${letzteGew[0]?.kg||""}"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="ghost" onclick="calcBMI()">Berechnen</button></div></div>
     <div id="bmi_result"></div>
   </div>
-  <div class="card"><h2>⚖️ Gewicht</h2>
+  <div class="card"><h2>⚖️ Gewicht${gewTrend!==null?` <span style="font-size:13px;color:${gewTrend<0?"#22c55e":"var(--danger)"};font-weight:700">${gewTrend>0?"+":""}${gewTrend} kg (7T)</span>`:""}</h2>
     <div class="row"><div class="field"><label>Datum</label><input type="date" id="gew_date" value="${today}"></div><div class="field"><label>Gewicht (kg)</label><input type="number" id="gew_val" step="0.1" placeholder="72.5"></div></div>
     <button class="grad" onclick="addGewicht()">＋ Eintragen</button>
+    ${gewichtZielHtml(letzteGew)}
     ${letzteGew.length>=2?`<div style="margin-top:14px">${gewichtKurve(letzteGew)}</div>`:""}
     ${letzteGew.length?`<div style="margin-top:10px">${letzteGew.slice(0,7).map((e,i)=>{const prev=letzteGew[i+1];const diff=prev?+(e.kg-prev.kg).toFixed(1):0;return `<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><strong>${e.kg} kg</strong><span class="muted">${fmtDate(e.date)}</span>${diff!==0?`<span style="color:${diff<0?"var(--accent2)":"var(--danger)"};font-weight:700">${diff>0?"+":""}${diff} kg</span>`:""}</div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
   </div>
@@ -63,6 +67,22 @@ function renderGesundheit(){
     <button class="danger small" style="margin-top:10px" onclick="if(confirm('Alle Garmin-Aktivitäten löschen?')){DB.gesundheit.aktivitaeten=[];save();renderGesundheit();}">🗑️ Alle löschen</button>
   </div>`:""}`;
   setTimeout(fetchWetter5Tage,100);
+}
+function gewichtZielHtml(lw){
+  if(!DB.gesundheit)return"";
+  if(!DB.gesundheit.gewichtZiel)DB.gesundheit.gewichtZiel=null;
+  const ziel=DB.gesundheit.gewichtZiel;
+  const aktuell=lw.length?lw[0].kg:null;
+  const inp=`<input type="number" id="gew_ziel" step="0.5" placeholder="Zielgewicht kg" style="width:130px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--txt);font-size:13px" value="${ziel||""}" oninput="DB.gesundheit.gewichtZiel=parseFloat(this.value)||null;save();renderGesundheit()">`;
+  let bar="";
+  if(ziel&&aktuell){
+    const start=Math.max(...lw.map(e=>e.kg));
+    const span=start-ziel;
+    const pct=span<=0?100:Math.min(100,Math.max(0,Math.round((start-aktuell)/span*100)));
+    const ok=aktuell<=ziel;
+    bar=`<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${aktuell} kg → ${ziel} kg</span><span style="color:${ok?"#22c55e":"var(--muted)"};font-weight:700">${ok?"✅ Erreicht!":pct+"%"}</span></div><div class="progress-bar"><div class="fill" style="width:${pct}%;background:${ok?"#22c55e":"var(--accent2)"}"></div></div></div>`;
+  }
+  return`<div style="margin-top:10px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:12px;color:var(--muted);font-weight:600">🎯 Zielgewicht:</span>${inp}${ziel?`<button class="danger small" onclick="DB.gesundheit.gewichtZiel=null;save();renderGesundheit()">✕</button>`:""}</div>${bar}</div>`;
 }
 function addWasser(ml){if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};if(!DB.gesundheit.wasser)DB.gesundheit.wasser=[];DB.gesundheit.wasser.push({date:iso(new Date()),ml});save();renderGesundheit();showBackupToast(`💧 +${ml} ml`);}
 function resetWasser(){const t=iso(new Date());if(DB.gesundheit?.wasser)DB.gesundheit.wasser=DB.gesundheit.wasser.filter(w=>w.date!==t);save();renderGesundheit();}
