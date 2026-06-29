@@ -1475,3 +1475,4 @@ ${result.naechsteSchritte?`<div class="card" style="padding:16px;margin-bottom:2
   <button onclick="_spWritingSelected=null;_spWritingResult=null;renderSprachen()" style="padding:14px;border-radius:14px;background:var(--panel2);color:var(--txt);border:1.5px solid var(--border);font-weight:700;font-size:14px;cursor:pointer">← Neue Aufgabe</button>
   <button onclick="spGo('dashboard')" style="padding:14px;border-radius:14px;background:#22c55e;color:#fff;border:none;font-weight:700;font-size:14px;cursor:pointer">✓ Dashboard</button>
 </div>`;
+}
