@@ -9,6 +9,8 @@ function finDB(){
   if(!DB.finanzenExtra.monatsabschluesse)DB.finanzenExtra.monatsabschluesse=[];
   if(!DB.finanzenExtra.investitionen)DB.finanzenExtra.investitionen={aktien:[],krypto:[],gold:[],konten:[]};
   if(!DB.finanzenExtra.investitionen.konten)DB.finanzenExtra.investitionen.konten=[];
+  if(DB.finanzenExtra.kryptoLiveTs===undefined)DB.finanzenExtra.kryptoLiveTs=null;
+  if(DB.finanzenExtra.goldLiveTs===undefined)DB.finanzenExtra.goldLiveTs=null;
   return DB.finanzen;
 }
 

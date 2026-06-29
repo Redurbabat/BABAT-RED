@@ -404,9 +404,17 @@ function finInvAktienHtml(inv){
 
 function finInvKryptoHtml(inv){
   const list=inv.krypto||[];
+  const ts=DB.finanzenExtra?.kryptoLiveTs;
+  const tsLabel=ts?`<span style="font-size:11px;color:var(--muted)">Zuletzt: ${new Date(ts).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}</span>`:"";
   return`<div class="card">
-    <h2>🪙 Krypto-Portfolio</h2>
-    ${list.length?`<div style="overflow-x:auto;margin-bottom:12px"><table style="width:100%;font-size:13px"><thead><tr><th>Coin</th><th>Menge</th><th>Kurs</th><th>Wert</th><th>G/V</th><th></th></tr></thead><tbody>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">🪙 Krypto-Portfolio</h2>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${tsLabel}
+        <button id="btn_krypto_live" onclick="finKryptoLivePreise()" style="background:var(--ws-color);color:#fff;border:none;border-radius:10px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:600">🔄 Live</button>
+      </div>
+    </div>
+    ${list.length?`<div style="overflow-x:auto;margin-bottom:12px"><table style="width:100%;font-size:13px"><thead><tr><th>Coin</th><th>Menge</th><th>Kurs (CHF)</th><th>Wert</th><th>G/V</th><th></th></tr></thead><tbody>
     ${list.map(c=>{const kurs=c.aktuellerPreis||c.kaufpreis;const wert=c.menge*kurs;const gl=wert-c.menge*c.kaufpreis;const glPct=Math.round(gl/(c.menge*c.kaufpreis)*100);return`<tr>
       <td><strong>${esc(c.symbol)}</strong></td>
       <td>${c.menge}</td>
@@ -431,8 +439,16 @@ function finInvGoldHtml(inv){
   const list=inv.gold||[];
   const goldGesamt=list.reduce((s,g)=>s+g.gramm,0);
   const goldWert=list.reduce((s,g)=>s+g.gramm*(g.aktuellerPreis||g.kaufpreis),0);
+  const ts=DB.finanzenExtra?.goldLiveTs;
+  const tsLabel=ts?`<span style="font-size:11px;color:var(--muted)">Zuletzt: ${new Date(ts).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}</span>`:"";
   return`<div class="card">
-    <h2>🥇 Gold & Edelmetalle</h2>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">🥇 Gold & Edelmetalle</h2>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${tsLabel}
+        <button id="btn_gold_live" onclick="finGoldLivePreis()" style="background:#f59e0b;color:#fff;border:none;border-radius:10px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:600">🔄 Live</button>
+      </div>
+    </div>
     ${list.length?`<div style="background:linear-gradient(135deg,#f59e0b22,#f59e0b11);border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid #f59e0b44">
       <div style="display:flex;justify-content:space-around">
         <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:#f59e0b">${goldGesamt.toFixed(1)} g</div><div style="font-size:11px;color:var(--muted)">Gesamt</div></div>
@@ -546,6 +562,81 @@ function finKryptoKursUpdate(id,kurs){
 function finKontoUpdate(id,betrag){
   const k=DB.finanzenExtra.investitionen.konten.find(x=>x.id===id);
   if(k&&!isNaN(betrag)){k.betrag=betrag;k.aktualisiert=iso(new Date());save();}
+}
+
+/* ============================================================
+   LIVE-PREISE (CoinGecko + Frankfurter)
+   ============================================================ */
+const KRYPTO_IDS={
+  BTC:"bitcoin",ETH:"ethereum",SOL:"solana",BNB:"binancecoin",
+  ADA:"cardano",DOT:"polkadot",AVAX:"avalanche-2",MATIC:"matic-network",
+  POL:"matic-network",LINK:"chainlink",UNI:"uniswap",XRP:"ripple",
+  DOGE:"dogecoin",SHIB:"shiba-inu",LTC:"litecoin",BCH:"bitcoin-cash",
+  ATOM:"cosmos",XLM:"stellar",TRX:"tron",VET:"vechain",FIL:"filecoin",
+  AAVE:"aave",ALGO:"algorand",ICP:"internet-computer",NEAR:"near",
+  FTM:"fantom",SAND:"the-sandbox",MANA:"decentraland",AXS:"axie-infinity",
+  HBAR:"hedera-hashgraph",APT:"aptos",ARB:"arbitrum",OP:"optimism",
+  SUI:"sui",SEI:"sei-network",INJ:"injective-protocol",
+};
+
+async function finKryptoLivePreise(){
+  const list=DB.finanzenExtra.investitionen.krypto;
+  if(!list.length){showToast("Kein Krypto im Portfolio.");return;}
+
+  const btn=document.getElementById("btn_krypto_live");
+  if(btn){btn.textContent="⏳ Laden...";btn.disabled=true;}
+
+  const coinIds=[...new Set(list.map(c=>KRYPTO_IDS[c.symbol.toUpperCase()]).filter(Boolean))];
+  if(!coinIds.length){
+    showToast("Symbole nicht erkannt. Unterstützt: BTC, ETH, SOL, ...");
+    if(btn){btn.textContent="🔄 Live-Preise laden";btn.disabled=false;}
+    return;
+  }
+
+  try{
+    const url="https://api.coingecko.com/api/v3/simple/price?ids="+coinIds.join(",")+"&vs_currencies=chf";
+    const res=await fetch(url,{signal:AbortSignal.timeout(8000)});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json();
+
+    let updated=0;
+    list.forEach(c=>{
+      const id=KRYPTO_IDS[c.symbol.toUpperCase()];
+      if(id&&data[id]?.chf!=null){c.aktuellerPreis=data[id].chf;updated++;}
+    });
+    DB.finanzenExtra.kryptoLiveTs=Date.now();
+    save();
+    showToast("✅ "+updated+" Kurs"+(updated!==1?"e":"")+" aktualisiert");
+    renderFinInvestitionen(document.getElementById("view-finanzen"),"");
+  }catch(e){
+    showToast("❌ Preise konnten nicht geladen werden"+(navigator.onLine?"":" (offline)"));
+    if(btn){btn.textContent="🔄 Live-Preise laden";btn.disabled=false;}
+  }
+}
+
+async function finGoldLivePreis(){
+  const btn=document.getElementById("btn_gold_live");
+  if(btn){btn.textContent="⏳ Laden...";btn.disabled=true;}
+  try{
+    const res=await fetch("https://api.frankfurter.app/latest?from=XAU&to=CHF",{signal:AbortSignal.timeout(8000)});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    const chfPerOz=data.rates?.CHF;
+    if(!chfPerOz) throw new Error("no rate");
+    const goldProGramm=parseFloat((chfPerOz/31.1034768).toFixed(2));
+
+    DB.finanzenExtra.investitionen.gold.forEach(g=>{
+      if(!g.art||g.art==="gold") g.aktuellerPreis=goldProGramm;
+    });
+    DB.finanzenExtra.goldLiveTs=Date.now();
+    DB.finanzenExtra.goldPreisProGramm=goldProGramm;
+    save();
+    showToast("✅ Gold: CHF "+goldProGramm+"/g");
+    renderFinInvestitionen(document.getElementById("view-finanzen"),"");
+  }catch(e){
+    showToast("❌ Goldpreis konnte nicht geladen werden"+(navigator.onLine?"":" (offline)"));
+    if(btn){btn.textContent="🔄 Live-Preis laden";btn.disabled=false;}
+  }
 }
 
 /* ============================================================
