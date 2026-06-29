@@ -1,0 +1,771 @@
+/* ===== FINANZEN PRO — Import, Investitionen, Analyse, Regeln ===== */
+
+/* ============================================================
+   HÄNDLERERKENNUNG — Schweizer Merchants
+   ============================================================ */
+const FIN_HAENDLER={
+  // Lebensmittel
+  "Lebensmittel":["migros","coop","aldi","lidl","denner","volg","spar ","landi","manor food","globus food","avec","ok.-","k-kiosk","biocorner","reformhaus","bio am","frischmarkt","produce","market"],
+  // Transport
+  "Transport":["sbb","bls ag","bls bahn","halbtax","ga ","gleis","bahn","tram","bus","vbz","rvb","bvb","rbs","sbb cff","bernmobil","tpg","aare seeland","transn","postauto","postbus","taxi","uber","shell","avia ","bp ag","tamoil","agrola","socar","q1 ","autocenter","parking","parkhaus","garage","fahrt","vignette","autobahn"],
+  // Restaurant / Café
+  "Restaurant":["mcdonald","burger king","kfc","subway","pizza","döner","kebab","restaurant","café","starbucks","coffee","sushi","thai","india","chinese","wok","grill","brasserie","bistro","take away","takeaway","migros restaurant","manor restaurant","coop restaurant","five guys","domino","hesburger","nordsee"],
+  // Elektronik
+  "Elektronik":["digitec","galaxus","mediamarkt","interdiscount","apple store","fnac","microspot","bplaced","bechtle","dell","hp ","lenovo","samsung","brack","amazon"],
+  // Streaming / Abo
+  "Streaming":["netflix","spotify","disney","youtube premium","apple one","appleone","sky abo","dazn","paramount","hbo","amazon prime","audiobook","storytel","blinkist","kindle"],
+  // Telekommunikation
+  "Telekommunikation":["swisscom","sunrise","salt ","yallo","wingo","lebara","m-budget mobile","lycamobile","aldi talk","lycamobile","digitec connect"],
+  // Gesundheit
+  "Gesundheit":["apotheke","drogerie","dm ","müller ","manor drogerie","helsana","css versicherung","sanitas","concordia","assura","swica","atupri","visana","okp","grundversicherung","kranken","arzt","praxis","klinik","spital","zahnarzt","optiker","fielmann","mp-vision","alain afflelou"],
+  // Fitness
+  "Fitness":["fitness","gym","puregym","migros sport","coop sport","ochsner sport","dosenbach","sport check","intersport","globetrotter","aktiv ","yoga","crossfit","swimming","schwimmbad","hallenbad"],
+  // Wohnen
+  "Wohnen":["miete","nebenkosten","strom ","ewz","energie","ikea","hornbach","bauhaus","obi ","lagerhaus","denner bau","jumbo","castorama","coop bau","coop brico","migros bau"],
+  // Versicherung
+  "Versicherung":["zurich","mobiliar","helvetia","allianz","axa","generali","baloise","vaudoise","basler","national suisse","pax ","suva","bvg"],
+  // Kleidung
+  "Kleidung":["h&m","zara","c&a","new yorker","primark","mango","pull&bear","bershka","reserved","uniqlo","manor mode","breuninger","peek&cloppenburg","about you","zalando","bonprix","tchibo","veromoda","jackjones","esprit","s.oliver","tom tailor"],
+  // Online Shopping
+  "Online Shopping":["amazon.","ebay","wish ","aliexpress","asos","otto","galeria","shop.ch","brack","microspot","conrad","distrelec"],
+  // Bildung
+  "Bildung":["bücher","buchhandlung","thalia","ex libris","orell füssli","schulgeld","studiengebühr","kurs","schulung","weiterbildung","udemy","coursera","linkedin learn","phsg","fhnw","eth","uni ","hsg"],
+  // Freizeit
+  "Freizeit":["kino","cinerent","pathé","arena","concert","konzert","theater","oper","museum","zoo","zoo zürich","zoo basel","playmobil","legoland","europapark","disneyland","ticketcorner","ticketmaster","starticket","fernsehen","abo"],
+  // Einkommen (Einnahmen)
+  "Einkommen":["lohn","gehalt","salary","zahlung","lohnzahlung","arbeitgeber","bonus","honorar","dividende","rente","av ","gutschrift lohn","geldeingang","auszahlung","gutschrift von"],
+};
+
+function finErkenneHaendler(text){
+  const n=(text||"").toLowerCase();
+  // Zuerst benutzerdefinierte Regeln
+  const regeln=DB.finanzenExtra?.regeln||[];
+  for(const r of regeln){
+    if(!r.aktiv) continue;
+    const wert=(r.wert||"").toLowerCase();
+    const feld=(r.bedingung==="text")?n:n;
+    if(r.operator==="enthaelt"&&feld.includes(wert)) return r.kategorie;
+    if(r.operator==="beginnt"&&feld.startsWith(wert)) return r.kategorie;
+  }
+  // Dann eingebaute Händler
+  for(const [kat,kws] of Object.entries(FIN_HAENDLER)){
+    if(kws.some(k=>n.includes(k.toLowerCase()))) return kat;
+  }
+  return null;
+}
+
+function finIstEinkommen(text){
+  const n=(text||"").toLowerCase();
+  return FIN_HAENDLER["Einkommen"].some(k=>n.includes(k));
+}
+
+/* ============================================================
+   CSV / KONTOAUSZUG IMPORT
+   ============================================================ */
+let _finImportVorschau=[];
+
+function renderFinImport(el,nav){
+  el.innerHTML=nav+`
+<div class="card">
+  <h2>📥 Kontoauszug importieren</h2>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Unterstützte Formate: PostFinance, Raiffeisen, UBS, ZKB, LUKB, oder generisches CSV. Auch manuelles Einfügen möglich.</div>
+
+  <div style="display:flex;gap:8px;margin-bottom:14px">
+    <button onclick="document.getElementById('fin_import_file').click()" class="grad" style="flex:1">📄 CSV-Datei wählen</button>
+    <button onclick="finImportClipboard()" class="ghost" style="flex:1">📋 Aus Zwischenablage</button>
+  </div>
+  <input type="file" id="fin_import_file" accept=".csv,.txt" class="hidden" onchange="finImportFile(event)">
+
+  <div class="field">
+    <label>Oder CSV-Text hier einfügen:</label>
+    <textarea id="fin_csv_text" placeholder="Datum;Buchungstext;Betrag&#10;17.06.2025;Migros;-42.50&#10;16.06.2025;Lohn Arbeitgeber AG;+3500.00" style="width:100%;min-height:100px;background:var(--panel2);border:1.5px solid var(--border);border-radius:10px;padding:10px;font-size:12px;font-family:monospace;color:var(--txt);outline:none;resize:vertical"></textarea>
+  </div>
+
+  <div style="margin-bottom:12px">
+    <label style="font-size:12px;color:var(--muted);font-weight:700">FORMAT</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+      ${["Auto","PostFinance","Raiffeisen","UBS","ZKB","Generisch"].map(f=>`<button id="fmtbtn_${f}" onclick="window._finFmt='${f}';document.querySelectorAll('[id^=fmtbtn_]').forEach(b=>b.classList.remove('grad'));this.classList.add('grad')" class="${f==="Auto"?"grad":"ghost"}" style="font-size:12px;padding:6px 12px">${f}</button>`).join("")}
+    </div>
+  </div>
+
+  <button onclick="finImportAnalysieren()" class="grad" style="width:100%">🔍 Analysieren & Vorschau</button>
+</div>
+
+<div id="fin_import_vorschau"></div>
+<div id="fin_import_statistik"></div>`;
+}
+
+async function finImportClipboard(){
+  try{
+    const text=await navigator.clipboard.readText();
+    const ta=document.getElementById("fin_csv_text");
+    if(ta){ta.value=text;showToast("✅ Aus Zwischenablage eingefügt");}
+  }catch(e){showToast("⚠️ Zugriff auf Zwischenablage verweigert — bitte manuell einfügen.");}
+}
+
+function finImportFile(event){
+  const file=event.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const ta=document.getElementById("fin_csv_text");
+    if(ta) ta.value=e.target.result;
+    showToast(`✅ "${file.name}" geladen`);
+  };
+  reader.readAsText(file,"UTF-8");
+}
+
+function finImportAnalysieren(){
+  const raw=document.getElementById("fin_csv_text")?.value||"";
+  if(!raw.trim()){showToast("Bitte CSV-Text eingeben oder Datei laden.");return;}
+  const fmt=window._finFmt||"Auto";
+  const parsed=finParseCSV(raw,fmt);
+  if(!parsed.length){showToast("❌ Keine Buchungen erkannt. Bitte Format prüfen.");return;}
+
+  // Händlererkennung & Duplikat-Erkennung
+  const bestehende=DB.finanzen.eintraege||[];
+  const ergebnis=parsed.map(p=>{
+    const kat=finErkenneHaendler(p.text)||"Sonstiges";
+    const typ=finIstEinkommen(p.text)||(p.betrag>0&&!p.text.toLowerCase().includes("gebühr"))?"ein":"aus";
+    const betrag=Math.abs(p.betrag);
+    const duplikat=bestehende.some(e=>e.date===p.datum&&Math.abs(e.betrag-betrag)<0.01&&(e.note||"").toLowerCase().includes((p.text||"").toLowerCase().slice(0,8)));
+    return{...p,kat,typ,betrag,duplikat,importieren:!duplikat};
+  });
+
+  _finImportVorschau=ergebnis;
+  finZeigeVorschau(ergebnis);
+}
+
+function finZeigeVorschau(ergebnis){
+  const neu=ergebnis.filter(e=>!e.duplikat);
+  const duplikate=ergebnis.filter(e=>e.duplikat);
+  const einnahmen=ergebnis.filter(e=>e.typ==="ein").reduce((s,e)=>s+e.betrag,0);
+  const ausgaben=ergebnis.filter(e=>e.typ==="aus").reduce((s,e)=>s+e.betrag,0);
+
+  const stats=`<div class="card" style="border-left:4px solid var(--ws-color)">
+    <h2 style="margin-bottom:12px">📈 Import-Statistik</h2>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px">
+      <div style="background:var(--panel2);border-radius:10px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800;color:#22c55e">${ergebnis.length}</div><div style="font-size:11px;color:var(--muted)">Buchungen gefunden</div></div>
+      <div style="background:var(--panel2);border-radius:10px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800;color:#f59e0b">${duplikate.length}</div><div style="font-size:11px;color:var(--muted)">Duplikate erkannt</div></div>
+      <div style="background:var(--panel2);border-radius:10px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800;color:#22c55e">+${einnahmen.toFixed(0)}</div><div style="font-size:11px;color:var(--muted)">Einnahmen CHF</div></div>
+      <div style="background:var(--panel2);border-radius:10px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--danger)">-${ausgaben.toFixed(0)}</div><div style="font-size:11px;color:var(--muted)">Ausgaben CHF</div></div>
+    </div>
+    ${ergebnis.length?`<div style="font-size:12px;color:var(--muted)">Erkannte Händler: ${[...new Set(ergebnis.map(e=>e.kat))].join(", ")}</div>`:""}
+  </div>`;
+
+  const vorschau=`<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="margin:0">📋 Vorschau (${neu.length} neu)</h2>
+      <div style="display:flex;gap:8px">
+        <button onclick="finAlleWaehlen(true)" class="ghost small">Alle</button>
+        <button onclick="finAlleWaehlen(false)" class="ghost small">Keine</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto">
+      ${ergebnis.map((e,i)=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:${e.duplikat?"var(--panel2)":"var(--card)"};border:1px solid ${e.duplikat?"var(--border)":"var(--ws-color)44"};opacity:${e.duplikat?.6:1}">
+          <input type="checkbox" id="fip_${i}" ${e.importieren?"checked":""} ${e.duplikat?"disabled":""} onchange="_finImportVorschau[${i}].importieren=this.checked">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px">${esc(e.text||"")}</span>
+              <span style="font-size:14px;font-weight:700;color:${e.typ==="ein"?"#22c55e":"var(--danger)"};flex-shrink:0">${e.typ==="ein"?"+":"-"}${e.betrag.toFixed(2)}</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:4px;align-items:center">
+              <span style="font-size:11px;color:var(--muted)">${e.datum}</span>
+              <select onchange="_finImportVorschau[${i}].kat=this.value" style="font-size:11px;border:1px solid var(--border);border-radius:6px;padding:2px 4px;background:var(--panel2);color:var(--txt)">
+                ${(DB.finanzen.kategorien||[]).map(k=>`<option ${k===e.kat?"selected":""}>${k}</option>`).join("")}
+              </select>
+              <select onchange="_finImportVorschau[${i}].typ=this.value" style="font-size:11px;border:1px solid var(--border);border-radius:6px;padding:2px 4px;background:var(--panel2);color:var(--txt)">
+                <option value="aus" ${e.typ==="aus"?"selected":""}>💸 Ausgabe</option>
+                <option value="ein" ${e.typ==="ein"?"selected":""}>💰 Einnahme</option>
+              </select>
+              ${e.duplikat?`<span style="font-size:10px;color:#f59e0b;font-weight:700">⚠️ Duplikat</span>`:""}
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px">
+      <button onclick="finImportSpeichern()" class="grad" style="flex:1">✅ ${neu.length} Buchungen importieren</button>
+      <button onclick="document.getElementById('fin_import_vorschau').innerHTML='';document.getElementById('fin_import_statistik').innerHTML=''" class="ghost">✕ Abbrechen</button>
+    </div>
+  </div>`;
+
+  document.getElementById("fin_import_statistik").innerHTML=stats;
+  document.getElementById("fin_import_vorschau").innerHTML=vorschau;
+}
+
+function finAlleWaehlen(val){
+  _finImportVorschau.forEach((e,i)=>{if(!e.duplikat){e.importieren=val;const cb=document.getElementById("fip_"+i);if(cb)cb.checked=val;}});
+}
+
+function finImportSpeichern(){
+  const zuImportieren=_finImportVorschau.filter(e=>e.importieren&&!e.duplikat);
+  if(!zuImportieren.length){showToast("Keine Buchungen ausgewählt.");return;}
+  if(!DB.finanzen.eintraege) DB.finanzen.eintraege=[];
+  zuImportieren.forEach(e=>{
+    DB.finanzen.eintraege.push({id:uid(),betrag:e.betrag,typ:e.typ,kat:e.kat,date:e.datum,note:e.text,quelle:"import"});
+  });
+  save();
+  _finImportVorschau=[];
+  showToast(`✅ ${zuImportieren.length} Buchungen importiert!`);
+  if(typeof launchKonfetti==="function") launchKonfetti();
+  renderFinanzen();
+}
+
+/* ===== CSV PARSER (Multi-Format) ===== */
+function finParseCSV(raw,fmt){
+  const lines=raw.trim().split(/\r?\n/);
+  if(lines.length<2) return [];
+
+  const autoFmt=fmt==="Auto"?finDetektFormat(raw):fmt;
+  if(autoFmt==="PostFinance") return finParsePostFinance(lines);
+  if(autoFmt==="Raiffeisen") return finParseRaiffeisen(lines);
+  if(autoFmt==="UBS") return finParseUBS(lines);
+  if(autoFmt==="ZKB") return finParseZKB(lines);
+  return finParseGenerisch(lines);
+}
+
+function finDetektFormat(raw){
+  const r=raw.toLowerCase();
+  if(r.includes("buchungsdatum")&&r.includes("belastung in chf")) return "PostFinance";
+  if(r.includes("buchungsdatum")&&r.includes("belastung chf")) return "Raiffeisen";
+  if(r.includes("trade date")&&r.includes("value date")) return "UBS";
+  if(r.includes("buchungsdatum")&&r.includes("valuta")&&!r.includes("belastung")) return "ZKB";
+  return "Generisch";
+}
+
+function finParseZeile(z){return z.replace(/^"|"$/g,"").split(/[;,\t]/).map(c=>c.replace(/^"|"$/g,"").trim());}
+
+function finDatumNorm(d){
+  if(!d) return iso(new Date());
+  const m=d.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/);
+  if(m) return `${m[3].length===2?"20"+m[3]:m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  const m2=d.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m2) return d;
+  return iso(new Date());
+}
+
+function finBetragNorm(s){
+  if(!s||!s.trim()) return null;
+  const clean=s.replace(/[''\s]/g,"").replace(",",".");
+  const n=parseFloat(clean);
+  return isNaN(n)?null:n;
+}
+
+function finParsePostFinance(lines){
+  const result=[];
+  for(let i=1;i<lines.length;i++){
+    const c=finParseZeile(lines[i]);
+    if(c.length<3||!c[0]) continue;
+    const datum=finDatumNorm(c[0]);
+    const text=c[1]||"";
+    const belastung=finBetragNorm(c[2]);
+    const gutschrift=finBetragNorm(c[3]);
+    if(belastung) result.push({datum,text,betrag:-Math.abs(belastung)});
+    else if(gutschrift) result.push({datum,text,betrag:Math.abs(gutschrift)});
+  }
+  return result;
+}
+
+function finParseRaiffeisen(lines){
+  const result=[];
+  for(let i=1;i<lines.length;i++){
+    const c=finParseZeile(lines[i]);
+    if(c.length<4||!c[0]) continue;
+    const datum=finDatumNorm(c[0]);
+    const text=c[2]||"";
+    const belastung=finBetragNorm(c[3]);
+    const gutschrift=finBetragNorm(c[4]);
+    if(belastung&&belastung<0) result.push({datum,text,betrag:belastung});
+    else if(gutschrift&&gutschrift>0) result.push({datum,text,betrag:gutschrift});
+    else if(belastung) result.push({datum,text,betrag:-Math.abs(belastung)});
+  }
+  return result;
+}
+
+function finParseUBS(lines){
+  const result=[];
+  let startIdx=0;
+  for(let i=0;i<lines.length;i++){if(lines[i].toLowerCase().includes("trade date")){startIdx=i+1;break;}}
+  for(let i=startIdx;i<lines.length;i++){
+    const c=finParseZeile(lines[i]);
+    if(c.length<4||!c[0]) continue;
+    const datum=finDatumNorm(c[0]);
+    const betrag=finBetragNorm(c[2]);
+    const text=c[5]||c[3]||"";
+    if(betrag!==null) result.push({datum,text,betrag});
+  }
+  return result;
+}
+
+function finParseZKB(lines){
+  const result=[];
+  for(let i=1;i<lines.length;i++){
+    const c=finParseZeile(lines[i]);
+    if(c.length<4||!c[0]) continue;
+    const datum=finDatumNorm(c[0]);
+    const text=c[2]||"";
+    const betrag=finBetragNorm(c[3]);
+    if(betrag!==null) result.push({datum,text,betrag});
+  }
+  return result;
+}
+
+function finParseGenerisch(lines){
+  const result=[];
+  const hdr=finParseZeile(lines[0]).map(h=>h.toLowerCase());
+  const iDatum=hdr.findIndex(h=>h.includes("datum")||h.includes("date")||h.includes("buchung"));
+  const iBetrag=hdr.findIndex(h=>h.includes("betrag")||h.includes("amount")||h.includes("summe")||h.includes("wert"));
+  const iText=hdr.findIndex(h=>h.includes("text")||h.includes("buchung")||h.includes("beschreibung")||h.includes("empfänger")||h.includes("description")||h.includes("note"));
+  for(let i=1;i<lines.length;i++){
+    const c=finParseZeile(lines[i]);
+    if(!c.length||!c[0]) continue;
+    const datum=finDatumNorm(iDatum>=0?c[iDatum]:c[0]);
+    const betrag=finBetragNorm(iBetrag>=0?c[iBetrag]:c[c.length-1]);
+    const text=(iText>=0?c[iText]:c[1])||"";
+    if(betrag!==null) result.push({datum,text,betrag});
+  }
+  return result;
+}
+
+/* ============================================================
+   INVESTITIONEN
+   ============================================================ */
+let _invTab="aktien";
+
+function renderFinInvestitionen(el,nav){
+  const inv=DB.finanzenExtra.investitionen;
+  const aktienTotal=inv.aktien.reduce((s,a)=>s+a.stueck*(a.aktuellerPreis||a.kaufpreis),0);
+  const kryptoTotal=inv.krypto.reduce((s,c)=>s+c.menge*(c.aktuellerPreis||c.kaufpreis),0);
+  const goldTotal=inv.gold.reduce((s,g)=>s+g.gramm*(g.aktuellerPreis||g.kaufpreis),0);
+  const kontoTotal=inv.konten.reduce((s,k)=>s+k.betrag,0);
+  const total=aktienTotal+kryptoTotal+goldTotal+kontoTotal;
+
+  const tabs=["aktien","krypto","gold","konten"];
+
+  el.innerHTML=nav+`
+<div style="background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:20px;padding:20px;margin-bottom:16px;color:#fff">
+  <div style="font-size:11px;opacity:.7;margin-bottom:4px">PORTFOLIO GESAMT</div>
+  <div style="font-size:32px;font-weight:800;margin-bottom:12px">CHF ${total.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+    ${[{l:"📈 Aktien",v:aktienTotal},{l:"🪙 Krypto",v:kryptoTotal},{l:"🥇 Gold",v:goldTotal},{l:"🏦 Konten",v:kontoTotal}].map(x=>`<div style="background:rgba(255,255,255,.2);border-radius:10px;padding:8px;text-align:center"><div style="font-size:10px;opacity:.8">${x.l}</div><div style="font-size:13px;font-weight:700">${x.v.toFixed(0)}</div></div>`).join("")}
+  </div>
+</div>
+
+<div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto">
+  ${tabs.map(t=>`<button onclick="_invTab='${t}';renderFinInvestitionen(document.getElementById('view-finanzen'),'')" style="flex-shrink:0;background:${_invTab===t?"var(--ws-color)":"var(--panel2)"};color:${_invTab===t?"#fff":"var(--txt)"};border:none;border-radius:12px;padding:8px 16px;cursor:pointer;font-weight:600;font-size:13px">${{aktien:"📈 Aktien",krypto:"🪙 Krypto",gold:"🥇 Gold",konten:"🏦 Konten"}[t]}</button>`).join("")}
+</div>
+
+<div id="inv_tab_body">
+  ${_invTab==="aktien"?finInvAktienHtml(inv):_invTab==="krypto"?finInvKryptoHtml(inv):_invTab==="gold"?finInvGoldHtml(inv):finInvKontenHtml(inv)}
+</div>`;
+}
+
+function finInvAktienHtml(inv){
+  const list=inv.aktien||[];
+  const cols=list.map(a=>{const kurs=a.aktuellerPreis||a.kaufpreis;const wert=a.stueck*kurs;const gl=wert-a.stueck*a.kaufpreis;const glPct=Math.round(gl/(a.stueck*a.kaufpreis)*100);return{...a,kurs,wert,gl,glPct};});
+  return`<div class="card">
+    <h2>📈 Aktien-Portfolio</h2>
+    ${cols.length?`<div style="overflow-x:auto;margin-bottom:12px"><table style="width:100%;font-size:13px"><thead><tr><th>Symbol</th><th>Stück</th><th>Kurs</th><th>Wert</th><th>G/V</th><th></th></tr></thead><tbody>
+    ${cols.map(a=>`<tr>
+      <td><strong>${esc(a.symbol)}</strong><div style="font-size:10px;color:var(--muted)">${esc(a.name||"")}</div></td>
+      <td>${a.stueck}</td>
+      <td>
+        <input type="number" value="${a.kurs}" style="width:80px;border:1px solid var(--border);border-radius:6px;padding:3px 6px;background:var(--panel2);color:var(--txt);font-size:12px" onchange="finAktieKursUpdate('${a.id}',parseFloat(this.value))">
+      </td>
+      <td style="font-weight:700">${a.wert.toFixed(0)}</td>
+      <td style="color:${a.gl>=0?"#22c55e":"var(--danger)"};font-weight:700">${a.gl>=0?"+":""}${a.gl.toFixed(0)} (${a.glPct}%)</td>
+      <td><button class="danger small" onclick="finInvDel('aktien','${a.id}')">✕</button></td>
+    </tr>`).join("")}</tbody></table></div>`:"<div class='empty' style='margin-bottom:12px'>Noch keine Aktien</div>"}
+    <div style="background:var(--panel2);border-radius:12px;padding:12px">
+      <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:10px">NEUE POSITION</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label style="font-size:11px">Symbol (z.B. NESN)</label><input id="inv_a_sym" placeholder="NESN" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+        <div><label style="font-size:11px">Name</label><input id="inv_a_name" placeholder="Nestlé" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+        <div><label style="font-size:11px">Stückzahl</label><input id="inv_a_stueck" type="number" step="0.001" placeholder="10" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+        <div><label style="font-size:11px">Kaufkurs (CHF)</label><input id="inv_a_kurs" type="number" step="0.01" placeholder="80.50" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+      </div>
+      <button onclick="finInvAddAktie()" class="grad" style="width:100%;margin-top:10px">＋ Hinzufügen</button>
+    </div>
+  </div>`;
+}
+
+function finInvKryptoHtml(inv){
+  const list=inv.krypto||[];
+  return`<div class="card">
+    <h2>🪙 Krypto-Portfolio</h2>
+    ${list.length?`<div style="overflow-x:auto;margin-bottom:12px"><table style="width:100%;font-size:13px"><thead><tr><th>Coin</th><th>Menge</th><th>Kurs</th><th>Wert</th><th>G/V</th><th></th></tr></thead><tbody>
+    ${list.map(c=>{const kurs=c.aktuellerPreis||c.kaufpreis;const wert=c.menge*kurs;const gl=wert-c.menge*c.kaufpreis;const glPct=Math.round(gl/(c.menge*c.kaufpreis)*100);return`<tr>
+      <td><strong>${esc(c.symbol)}</strong></td>
+      <td>${c.menge}</td>
+      <td><input type="number" value="${kurs}" style="width:80px;border:1px solid var(--border);border-radius:6px;padding:3px 6px;background:var(--panel2);color:var(--txt);font-size:12px" onchange="finKryptoKursUpdate('${c.id}',parseFloat(this.value))"></td>
+      <td style="font-weight:700">${wert.toFixed(0)}</td>
+      <td style="color:${gl>=0?"#22c55e":"var(--danger)"};font-weight:700">${gl>=0?"+":""}${gl.toFixed(0)} (${glPct}%)</td>
+      <td><button class="danger small" onclick="finInvDel('krypto','${c.id}')">✕</button></td>
+    </tr>`;}).join("")}</tbody></table></div>`:"<div class='empty' style='margin-bottom:12px'>Noch keine Kryptowährungen</div>"}
+    <div style="background:var(--panel2);border-radius:12px;padding:12px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label style="font-size:11px">Symbol (z.B. BTC)</label><input id="inv_c_sym" placeholder="BTC" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+        <div><label style="font-size:11px">Menge</label><input id="inv_c_menge" type="number" step="0.000001" placeholder="0.01" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+        <div><label style="font-size:11px">Kaufpreis (CHF/Stück)</label><input id="inv_c_kauf" type="number" step="0.01" placeholder="45000" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+        <div><label style="font-size:11px">Aktueller Kurs</label><input id="inv_c_akt" type="number" step="0.01" placeholder="50000" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+      </div>
+      <button onclick="finInvAddKrypto()" class="grad" style="width:100%;margin-top:10px">＋ Hinzufügen</button>
+    </div>
+  </div>`;
+}
+
+function finInvGoldHtml(inv){
+  const list=inv.gold||[];
+  const goldGesamt=list.reduce((s,g)=>s+g.gramm,0);
+  const goldWert=list.reduce((s,g)=>s+g.gramm*(g.aktuellerPreis||g.kaufpreis),0);
+  return`<div class="card">
+    <h2>🥇 Gold & Edelmetalle</h2>
+    ${list.length?`<div style="background:linear-gradient(135deg,#f59e0b22,#f59e0b11);border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid #f59e0b44">
+      <div style="display:flex;justify-content:space-around">
+        <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:#f59e0b">${goldGesamt.toFixed(1)} g</div><div style="font-size:11px;color:var(--muted)">Gesamt</div></div>
+        <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:#f59e0b">${goldWert.toFixed(0)} CHF</div><div style="font-size:11px;color:var(--muted)">Wert</div></div>
+      </div>
+    </div>
+    ${list.map(g=>{const kurs=g.aktuellerPreis||g.kaufpreis;const wert=g.gramm*kurs;const gl=wert-g.gramm*g.kaufpreis;return`<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--panel2);border-radius:10px;margin-bottom:8px">
+      <span style="font-size:22px">${g.art==="silber"?"🥈":"🥇"}</span>
+      <div style="flex:1"><div style="font-weight:600">${g.gramm} g ${esc(g.art||"Gold")}</div><div style="font-size:12px;color:var(--muted)">${g.kaufdatum||""}</div></div>
+      <div style="text-align:right">
+        <div style="font-weight:700">${wert.toFixed(0)} CHF</div>
+        <div style="font-size:11px;color:${gl>=0?"#22c55e":"var(--danger)"}">${gl>=0?"+":""}${gl.toFixed(0)}</div>
+      </div>
+      <button class="danger small" onclick="finInvDel('gold','${g.id}')">✕</button>
+    </div>`}).join("")}`:"<div class='empty' style='margin-bottom:12px'>Noch kein Gold erfasst</div>"}
+    <div style="background:var(--panel2);border-radius:12px;padding:12px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label style="font-size:11px">Art</label><select id="inv_g_art" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:13px;margin-top:3px"><option value="gold">🥇 Gold</option><option value="silber">🥈 Silber</option><option value="platin">Platin</option></select></div>
+        <div><label style="font-size:11px">Gramm</label><input id="inv_g_gramm" type="number" step="0.1" placeholder="31.1" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+        <div><label style="font-size:11px">Kaufpreis (CHF/g)</label><input id="inv_g_kauf" type="number" step="0.01" placeholder="55.00" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+        <div><label style="font-size:11px">Aktueller Preis (CHF/g)</label><input id="inv_g_akt" type="number" step="0.01" placeholder="60.00" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+      </div>
+      <button onclick="finInvAddGold()" class="grad" style="width:100%;margin-top:10px">＋ Hinzufügen</button>
+    </div>
+  </div>`;
+}
+
+function finInvKontenHtml(inv){
+  const list=inv.konten||[];
+  const total=list.reduce((s,k)=>s+k.betrag,0);
+  return`<div class="card">
+    <h2>🏦 Konten & Sparbücher</h2>
+    ${list.length?`<div style="font-size:20px;font-weight:800;color:#22c55e;margin-bottom:12px">Total: CHF ${total.toFixed(2)}</div>
+    ${list.map(k=>`<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--panel2);border-radius:10px;margin-bottom:8px">
+      <span style="font-size:22px">${k.ico||"🏦"}</span>
+      <div style="flex:1"><div style="font-weight:600">${esc(k.name)}</div><div style="font-size:12px;color:var(--muted)">${esc(k.bank||"")}</div></div>
+      <div style="text-align:right;display:flex;align-items:center;gap:8px">
+        <input type="number" value="${k.betrag}" step="0.01" style="width:100px;border:1px solid var(--border);border-radius:8px;padding:6px;background:var(--card);color:var(--txt);font-size:14px;font-weight:700" onchange="finKontoUpdate('${k.id}',parseFloat(this.value))">
+        <button class="danger small" onclick="finInvDel('konten','${k.id}')">✕</button>
+      </div>
+    </div>`).join("")}`:"<div class='empty' style='margin-bottom:12px'>Noch keine Konten erfasst</div>"}
+    <div style="background:var(--panel2);border-radius:12px;padding:12px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label style="font-size:11px">Kontoname</label><input id="inv_k_name" placeholder="Sparkonto" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+        <div><label style="font-size:11px">Bank</label><input id="inv_k_bank" placeholder="Raiffeisen" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+        <div><label style="font-size:11px">Saldo (CHF)</label><input id="inv_k_bet" type="number" step="0.01" placeholder="5000.00" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px"></div>
+        <div><label style="font-size:11px">Icon</label><select id="inv_k_ico" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:16px;margin-top:3px"><option value="🏦">🏦 Bank</option><option value="🏧">🏧 Geldautomat</option><option value="💳">💳 Karte</option><option value="🐷">🐷 Sparschwein</option><option value="💰">💰 Kasse</option></select></div>
+      </div>
+      <button onclick="finInvAddKonto()" class="grad" style="width:100%;margin-top:10px">＋ Hinzufügen</button>
+    </div>
+  </div>`;
+}
+
+function finInvAddAktie(){
+  const sym=(document.getElementById("inv_a_sym")?.value||"").toUpperCase().trim();
+  const name=document.getElementById("inv_a_name")?.value||"";
+  const stueck=parseFloat(document.getElementById("inv_a_stueck")?.value);
+  const kurs=parseFloat(document.getElementById("inv_a_kurs")?.value);
+  if(!sym||!stueck||!kurs){showToast("Bitte alle Felder ausfüllen.");return;}
+  DB.finanzenExtra.investitionen.aktien.push({id:uid(),symbol:sym,name,stueck,kaufpreis:kurs,aktuellerPreis:kurs,kaufdatum:iso(new Date())});
+  save(); showToast("✅ "+sym+" hinzugefügt");
+  renderFinInvestitionen(document.getElementById("view-finanzen"),"");
+}
+
+function finInvAddKrypto(){
+  const sym=(document.getElementById("inv_c_sym")?.value||"").toUpperCase().trim();
+  const menge=parseFloat(document.getElementById("inv_c_menge")?.value);
+  const kauf=parseFloat(document.getElementById("inv_c_kauf")?.value);
+  const akt=parseFloat(document.getElementById("inv_c_akt")?.value)||kauf;
+  if(!sym||!menge||!kauf){showToast("Bitte alle Felder ausfüllen.");return;}
+  DB.finanzenExtra.investitionen.krypto.push({id:uid(),symbol:sym,menge,kaufpreis:kauf,aktuellerPreis:akt,kaufdatum:iso(new Date())});
+  save(); showToast("✅ "+sym+" hinzugefügt");
+  renderFinInvestitionen(document.getElementById("view-finanzen"),"");
+}
+
+function finInvAddGold(){
+  const art=document.getElementById("inv_g_art")?.value||"gold";
+  const gramm=parseFloat(document.getElementById("inv_g_gramm")?.value);
+  const kauf=parseFloat(document.getElementById("inv_g_kauf")?.value);
+  const akt=parseFloat(document.getElementById("inv_g_akt")?.value)||kauf;
+  if(!gramm||!kauf){showToast("Bitte Gramm und Kaufpreis eingeben.");return;}
+  DB.finanzenExtra.investitionen.gold.push({id:uid(),art,gramm,kaufpreis:kauf,aktuellerPreis:akt,kaufdatum:iso(new Date())});
+  save(); showToast("✅ Gold hinzugefügt");
+  renderFinInvestitionen(document.getElementById("view-finanzen"),"");
+}
+
+function finInvAddKonto(){
+  const name=document.getElementById("inv_k_name")?.value||"";
+  const bank=document.getElementById("inv_k_bank")?.value||"";
+  const betrag=parseFloat(document.getElementById("inv_k_bet")?.value)||0;
+  const ico=document.getElementById("inv_k_ico")?.value||"🏦";
+  if(!name){showToast("Bitte Kontonamen eingeben.");return;}
+  DB.finanzenExtra.investitionen.konten.push({id:uid(),name,bank,betrag,ico,aktualisiert:iso(new Date())});
+  save(); showToast("✅ "+name+" hinzugefügt");
+  renderFinInvestitionen(document.getElementById("view-finanzen"),"");
+}
+
+function finInvDel(typ,id){
+  DB.finanzenExtra.investitionen[typ]=DB.finanzenExtra.investitionen[typ].filter(x=>x.id!==id);
+  save(); renderFinInvestitionen(document.getElementById("view-finanzen"),"");
+}
+
+function finAktieKursUpdate(id,kurs){
+  const a=DB.finanzenExtra.investitionen.aktien.find(x=>x.id===id);
+  if(a&&!isNaN(kurs)){a.aktuellerPreis=kurs;save();}
+}
+function finKryptoKursUpdate(id,kurs){
+  const c=DB.finanzenExtra.investitionen.krypto.find(x=>x.id===id);
+  if(c&&!isNaN(kurs)){c.aktuellerPreis=kurs;save();}
+}
+function finKontoUpdate(id,betrag){
+  const k=DB.finanzenExtra.investitionen.konten.find(x=>x.id===id);
+  if(k&&!isNaN(betrag)){k.betrag=betrag;k.aktualisiert=iso(new Date());save();}
+}
+
+/* ============================================================
+   KI-ANALYSE
+   ============================================================ */
+function renderFinAnalyse(el,nav){
+  el.innerHTML=nav+`
+<div class="card">
+  <h2>🤖 KI-Finanzanalyse</h2>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Lass Claude deine Finanzdaten analysieren und erhalte persönliche Empfehlungen.</div>
+  ${!DB.apiKey?`<div style="background:#f59e0b22;border:1px solid #f59e0b44;border-radius:12px;padding:14px;margin-bottom:14px">
+    <div style="font-weight:600;margin-bottom:6px">⚠️ Kein API-Key</div>
+    <div style="font-size:13px">Bitte zuerst den Anthropic API-Key in den Einstellungen eingeben.</div>
+  </div>`:""}
+  <button onclick="finAnalyseStarten()" class="grad" style="width:100%;margin-bottom:14px" ${!DB.apiKey?"disabled":""}>🤖 Analyse starten</button>
+  <div id="fin_analyse_result"></div>
+</div>
+
+<div class="card">
+  <h2>📊 Sofort-Übersicht</h2>
+  ${finSofortUebersicht()}
+</div>`;
+}
+
+function finSofortUebersicht(){
+  const eintraege=DB.finanzen.eintraege||[];
+  const now=new Date();
+  const von6=new Date(now.getFullYear(),now.getMonth()-5,1);
+  const von6Str=iso(von6);
+  const letzte6=eintraege.filter(e=>e.date>=von6Str);
+  const ausgaben=letzte6.filter(e=>e.typ==="aus").reduce((s,e)=>s+e.betrag,0);
+  const einnahmen=letzte6.filter(e=>e.typ==="ein").reduce((s,e)=>s+e.betrag,0);
+  const sparquote=einnahmen>0?Math.round((einnahmen-ausgaben)/einnahmen*100):0;
+
+  const katStats={};
+  letzte6.filter(e=>e.typ==="aus").forEach(e=>{katStats[e.kat]=(katStats[e.kat]||0)+e.betrag;});
+  const topKats=Object.entries(katStats).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  const now2=new Date(now.getFullYear(),now.getMonth(),1);
+  const monatsausgaben=[];
+  for(let i=5;i>=0;i--){
+    const von=iso(new Date(now.getFullYear(),now.getMonth()-i,1));
+    const bis=iso(new Date(now.getFullYear(),now.getMonth()-i+1,0));
+    const aus=eintraege.filter(e=>e.typ==="aus"&&e.date>=von&&e.date<=bis).reduce((s,e)=>s+e.betrag,0);
+    monatsausgaben.push(aus);
+  }
+
+  return`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+    <div style="background:var(--panel2);border-radius:12px;padding:12px;text-align:center">
+      <div style="font-size:11px;color:var(--muted)">Sparquote 6 Monate</div>
+      <div style="font-size:24px;font-weight:800;color:${sparquote>=20?"#22c55e":sparquote>=10?"#f59e0b":"var(--danger)"}">${sparquote}%</div>
+    </div>
+    <div style="background:var(--panel2);border-radius:12px;padding:12px;text-align:center">
+      <div style="font-size:11px;color:var(--muted)">Ø Monat Ausgaben</div>
+      <div style="font-size:24px;font-weight:800">${(ausgaben/6).toFixed(0)}</div>
+    </div>
+  </div>
+  ${topKats.length?`<div style="margin-bottom:14px"><div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px">TOP AUSGABEN-KATEGORIEN</div>
+  ${topKats.map(([k,v])=>{const pct=Math.round(v/ausgaben*100);return`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+    <div style="flex:1;font-size:13px">${k}</div>
+    <div style="flex:2;background:var(--panel2);border-radius:99px;height:8px"><div style="background:var(--ws-color);height:8px;border-radius:99px;width:${pct}%"></div></div>
+    <div style="font-size:13px;font-weight:600;min-width:60px;text-align:right">${v.toFixed(0)} (${pct}%)</div>
+  </div>`;}).join("")}
+  </div>`:""}`;
+}
+
+async function finAnalyseStarten(){
+  const res=document.getElementById("fin_analyse_result");
+  if(!res) return;
+  if(!DB.apiKey){showToast("Kein API-Key in Einstellungen.");return;}
+  res.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:24px;animation:spin 1s linear infinite">⏳</div><div style="margin-top:8px;font-size:13px;color:var(--muted)">Claude analysiert deine Finanzen…</div></div>`;
+
+  const eintraege=DB.finanzen.eintraege||[];
+  const now=new Date();
+  const von3=iso(new Date(now.getFullYear(),now.getMonth()-2,1));
+  const letzte3=eintraege.filter(e=>e.date>=von3);
+  const ausgaben=letzte3.filter(e=>e.typ==="aus").reduce((s,e)=>s+e.betrag,0);
+  const einnahmen=letzte3.filter(e=>e.typ==="ein").reduce((s,e)=>s+e.betrag,0);
+  const katStats={};
+  letzte3.filter(e=>e.typ==="aus").forEach(e=>{katStats[e.kat]=(katStats[e.kat]||0)+e.betrag;});
+  const topKats=Object.entries(katStats).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>`${k}: CHF ${v.toFixed(0)}`).join(", ");
+  const invest=DB.finanzenExtra?.investitionen||{};
+  const investTotal=(invest.aktien||[]).reduce((s,a)=>s+a.stueck*(a.aktuellerPreis||a.kaufpreis),0)+(invest.krypto||[]).reduce((s,c)=>s+c.menge*(c.aktuellerPreis||c.kaufpreis),0)+(invest.gold||[]).reduce((s,g)=>s+g.gramm*(g.aktuellerPreis||g.kaufpreis),0)+(invest.konten||[]).reduce((s,k)=>s+k.betrag,0);
+
+  const prompt=`Du bist ein Schweizer Finanzberater. Analysiere diese Finanzdaten der letzten 3 Monate und gib konkrete, persönliche Empfehlungen auf Deutsch.
+
+Finanzdaten:
+- Einnahmen: CHF ${einnahmen.toFixed(0)}
+- Ausgaben: CHF ${ausgaben.toFixed(0)}
+- Bilanz: CHF ${(einnahmen-ausgaben).toFixed(0)}
+- Sparquote: ${einnahmen>0?Math.round((einnahmen-ausgaben)/einnahmen*100):0}%
+- Ausgaben nach Kategorien: ${topKats||"Keine Daten"}
+- Portfolio-Wert: CHF ${investTotal.toFixed(0)}
+- Gesamte Buchungen: ${letzte3.length}
+
+Gib die Antwort als JSON zurück:
+{
+  "gesamtbewertung": "gut/mittel/schlecht",
+  "haupterkenntnis": "Eine Zeile Zusammenfassung",
+  "staerken": ["Stärke 1", "Stärke 2"],
+  "verbesserungen": ["Konkrete Empfehlung 1", "Empfehlung 2", "Empfehlung 3"],
+  "sparpotenzial": "Geschätzter CHF-Betrag den man monatlich sparen könnte",
+  "naechsteMassnahme": "Die wichtigste einzelne Massnahme sofort",
+  "investitionsempfehlung": "Kurze Empfehlung zum Investieren"
+}`;
+
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":DB.apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:1000,messages:[{role:"user",content:prompt}]})
+    });
+    const data=await r.json();
+    const txt=data.content?.[0]?.text||"";
+    let analyse;
+    try{const m=txt.match(/\{[\s\S]*\}/);analyse=JSON.parse(m?.[0]||txt);}catch(e){analyse=null;}
+
+    if(analyse){
+      const col=analyse.gesamtbewertung==="gut"?"#22c55e":analyse.gesamtbewertung==="mittel"?"#f59e0b":"var(--danger)";
+      res.innerHTML=`
+<div style="background:${col}22;border:1px solid ${col}44;border-radius:16px;padding:16px;margin-bottom:12px">
+  <div style="font-size:22px;font-weight:800;color:${col};margin-bottom:4px">${analyse.gesamtbewertung==="gut"?"✅ Gut":analyse.gesamtbewertung==="mittel"?"⚠️ Mittel":"❌ Verbesserungsbedarf"}</div>
+  <div style="font-size:14px;font-weight:600">${esc(analyse.haupterkenntnis||"")}</div>
+</div>
+${analyse.staerken?.length?`<div style="background:#22c55e22;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-size:11px;font-weight:700;color:#22c55e;margin-bottom:8px">✅ STÄRKEN</div>${analyse.staerken.map(s=>`<div style="font-size:13px;margin-bottom:4px">▸ ${esc(s)}</div>`).join("")}</div>`:""}
+${analyse.verbesserungen?.length?`<div style="background:#f59e0b22;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-size:11px;font-weight:700;color:#f59e0b;margin-bottom:8px">💡 EMPFEHLUNGEN</div>${analyse.verbesserungen.map(v=>`<div style="font-size:13px;margin-bottom:6px">▸ ${esc(v)}</div>`).join("")}</div>`:""}
+${analyse.naechsteMassnahme?`<div style="background:var(--ws-color)22;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-size:11px;font-weight:700;color:var(--ws-color);margin-bottom:4px">🎯 SOFORTMASSNAHME</div><div style="font-size:14px;font-weight:600">${esc(analyse.naechsteMassnahme)}</div></div>`:""}
+${analyse.investitionsempfehlung?`<div style="background:var(--panel2);border-radius:12px;padding:12px"><div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px">📈 INVESTITION</div><div style="font-size:13px">${esc(analyse.investitionsempfehlung)}</div></div>`:""}`;
+    } else {
+      res.innerHTML=`<div style="background:var(--panel2);border-radius:12px;padding:14px;font-size:13px;line-height:1.6">${esc(txt)}</div>`;
+    }
+  }catch(e){
+    res.innerHTML=`<div style="color:var(--danger);font-size:13px">Fehler bei der Analyse: ${esc(e.message||"Unbekannter Fehler")}</div>`;
+  }
+}
+
+/* ============================================================
+   REGELN-ENGINE
+   ============================================================ */
+function renderFinRegeln(el,nav){
+  const regeln=DB.finanzenExtra?.regeln||[];
+  el.innerHTML=nav+`
+<div class="card">
+  <h2>⚙️ Kategorie-Regeln</h2>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Automatische Zuordnung: Wenn Buchungstext eine Bedingung erfüllt, wird automatisch die Kategorie gesetzt. Regeln werden beim Import und bei manuellen Einträgen angewendet.</div>
+
+  ${regeln.length?`<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+    ${regeln.map((r,i)=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--panel2);border-radius:12px;border:1px solid ${r.aktiv?"var(--ws-color)44":"var(--border)"}">
+        <input type="checkbox" ${r.aktiv?"checked":""} onchange="finRegelToggle(${i},this.checked)" style="width:16px;height:16px;flex-shrink:0">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600">Wenn Text <strong>${esc(r.operator==="enthaelt"?"enthält":"beginnt mit")}</strong> "${esc(r.wert)}"</div>
+          <div style="font-size:12px;color:var(--muted)">→ Kategorie: <strong style="color:var(--ws-color)">${esc(r.kategorie)}</strong></div>
+        </div>
+        <button class="danger small" onclick="finRegelDel(${i})">✕</button>
+      </div>
+    `).join("")}
+  </div>`:
+  `<div class="empty" style="margin-bottom:16px">Noch keine Regeln. Erstelle deine erste Regel unten.</div>`}
+
+  <div style="background:var(--panel2);border-radius:14px;padding:14px">
+    <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:12px">NEUE REGEL ERSTELLEN</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+      <div>
+        <label style="font-size:11px">Bedingung</label>
+        <select id="regel_op" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:13px;margin-top:3px">
+          <option value="enthaelt">Text enthält</option>
+          <option value="beginnt">Text beginnt mit</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px">Suchbegriff</label>
+        <input id="regel_wert" placeholder="z.B. Migros" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:14px;margin-top:3px">
+      </div>
+    </div>
+    <div style="margin-bottom:10px">
+      <label style="font-size:11px">Kategorie zuweisen</label>
+      <select id="regel_kat" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--txt);font-size:13px;margin-top:3px">
+        ${(DB.finanzen.kategorien||[]).map(k=>`<option>${k}</option>`).join("")}
+      </select>
+    </div>
+    <button onclick="finRegelAdd()" class="grad" style="width:100%">＋ Regel hinzufügen</button>
+  </div>
+
+  <div style="margin-top:16px">
+    <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:10px">💡 BEISPIEL-REGELN</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      ${[
+        {op:"enthaelt",wert:"Migros",kat:"Lebensmittel"},
+        {op:"enthaelt",wert:"PureGym",kat:"Fitness"},
+        {op:"enthaelt",wert:"Lohn",kat:"Einkommen"},
+        {op:"enthaelt",wert:"Digitec",kat:"Elektronik"},
+        {op:"enthaelt",wert:"Netflix",kat:"Streaming"},
+      ].map(b=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--panel2);border-radius:10px;font-size:12px">
+        <span>Text enthält "<strong>${b.wert}</strong>" → <strong style="color:var(--ws-color)">${b.kat}</strong></span>
+        <button onclick="finRegelSchnell('${b.op}','${b.wert}','${b.kat}')" class="ghost small">＋</button>
+      </div>`).join("")}
+    </div>
+  </div>
+</div>`;
+}
+
+function finRegelAdd(){
+  const op=document.getElementById("regel_op")?.value||"enthaelt";
+  const wert=(document.getElementById("regel_wert")?.value||"").trim();
+  const kat=document.getElementById("regel_kat")?.value||"";
+  if(!wert||!kat){showToast("Bitte Suchbegriff und Kategorie ausfüllen.");return;}
+  if(!DB.finanzenExtra.regeln) DB.finanzenExtra.regeln=[];
+  DB.finanzenExtra.regeln.push({id:uid(),operator:op,wert,kategorie:kat,aktiv:true});
+  save();
+  showToast(`✅ Regel: "${wert}" → ${kat}`);
+  renderFinRegeln(document.getElementById("view-finanzen"),"");
+}
+
+function finRegelSchnell(op,wert,kat){
+  if(!DB.finanzenExtra.regeln) DB.finanzenExtra.regeln=[];
+  if(DB.finanzenExtra.regeln.some(r=>r.wert===wert&&r.kategorie===kat)){showToast("Regel existiert bereits.");return;}
+  DB.finanzenExtra.regeln.push({id:uid(),operator:op,wert,kategorie:kat,aktiv:true});
+  save();
+  showToast(`✅ Regel hinzugefügt`);
+  renderFinRegeln(document.getElementById("view-finanzen"),"");
+}
+
+function finRegelToggle(idx,aktiv){
+  if(DB.finanzenExtra.regeln?.[idx]) DB.finanzenExtra.regeln[idx].aktiv=aktiv;
+  save();
+}
+
+function finRegelDel(idx){
+  DB.finanzenExtra.regeln.splice(idx,1);
+  save();
+  renderFinRegeln(document.getElementById("view-finanzen"),"");
+}
