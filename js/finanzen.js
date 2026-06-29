@@ -3,8 +3,10 @@ let _finTab="uebersicht";
 
 function finDB(){
   if(!DB.finanzen)DB.finanzen={eintraege:[],budget:0,kategorien:["Lebensmittel","Transport","Restaurant","Elektronik","Streaming","Fitness","Gesundheit","Wohnen","Kleidung","Versicherung","Bildung","Freizeit","Online Shopping","Telekommunikation","Sonstiges"]};
-  if(!DB.finanzenExtra)DB.finanzenExtra={sparZiele:[],wiederkehrend:[],schulden:[],katLimits:{},regeln:[],investitionen:{aktien:[],krypto:[],gold:[],konten:[]}};
+  if(!DB.finanzenExtra)DB.finanzenExtra={sparZiele:[],wiederkehrend:[],schulden:[],katLimits:{},regeln:[],gelerntKats:{},monatsabschluesse:[],investitionen:{aktien:[],krypto:[],gold:[],konten:[]}};
   if(!DB.finanzenExtra.regeln)DB.finanzenExtra.regeln=[];
+  if(!DB.finanzenExtra.gelerntKats)DB.finanzenExtra.gelerntKats={};
+  if(!DB.finanzenExtra.monatsabschluesse)DB.finanzenExtra.monatsabschluesse=[];
   if(!DB.finanzenExtra.investitionen)DB.finanzenExtra.investitionen={aktien:[],krypto:[],gold:[],konten:[]};
   if(!DB.finanzenExtra.investitionen.konten)DB.finanzenExtra.investitionen.konten=[];
   return DB.finanzen;
@@ -90,6 +92,8 @@ function renderFinUebersicht(el,nav){
 
 ${katLimitWarning(eintraege)}
 ${renderSchuldenTracker()}
+${finVermoegenChartHtml()}
+${finWiederkehrendHtml()}
 
 <div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -109,6 +113,8 @@ ${renderSchuldenTracker()}
 </div>
 
 ${(()=>{const sziele=(DB.finanzenExtra?.sparZiele||[]);return sziele.length?`<div class="card"><h2>🎯 Sparziele</h2>${sziele.map(z=>{const p=Math.min(100,Math.round(z.aktuell/z.ziel*100));const col=p>=100?"#22c55e":p>=50?"#f59e0b":"#962fbf";return`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><strong>${esc(z.name)}</strong><span style="color:${col};font-weight:700">${z.aktuell.toFixed(0)} / ${z.ziel.toFixed(0)} CHF</span></div><div class="progress-bar"><div class="fill" style="width:${p}%;background:${col}"></div></div><div style="display:flex;gap:6px;margin-top:6px"><button class="ghost small" onclick="addToSparziel('${z.id}',10)">+10</button><button class="ghost small" onclick="addToSparziel('${z.id}',50)">+50</button><button class="danger small" onclick="delSparziel('${z.id}')">✕</button></div></div>`;}).join("")}<div class="row" style="margin-top:10px"><div class="field" style="margin:0"><input id="sz_name" placeholder="Sparname…"></div><div class="field" style="margin:0;max-width:120px"><input type="number" id="sz_ziel" placeholder="CHF Ziel"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addSparziel()">＋</button></div></div></div>`:`<div class="card"><h2>🎯 Sparziel erstellen</h2><div class="row"><div class="field" style="margin:0"><input id="sz_name" placeholder="z.B. Urlaub, iPhone…"></div><div class="field" style="margin:0;max-width:120px"><input type="number" id="sz_ziel" placeholder="CHF Ziel"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addSparziel()">＋</button></div></div></div>`;})()}
+
+${finMonatsabschlussHtml()}
 
 <div class="card">
   <h2>Eintrag hinzufügen</h2>
@@ -181,6 +187,7 @@ function addFinanz(){
   const autoKat=finErkenneHaendler(note);
   const kat=autoKat||val("fi_kat");
   DB.finanzen.eintraege.push({id:uid(),betrag:b,typ:val("fi_typ"),kat,date:val("fi_dat")||iso(new Date()),note,quelle:"manuell"});
+  if(note&&note.length>2){if(!DB.finanzenExtra.gelerntKats)DB.finanzenExtra.gelerntKats={};DB.finanzenExtra.gelerntKats[note.toLowerCase().slice(0,12).trim()]=kat;}
   save();
   renderFinanzen();
 }

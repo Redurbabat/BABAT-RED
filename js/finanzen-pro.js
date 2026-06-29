@@ -38,7 +38,10 @@ const FIN_HAENDLER={
 
 function finErkenneHaendler(text){
   const n=(text||"").toLowerCase();
-  // Zuerst benutzerdefinierte Regeln
+  // Zuerst gelernte Kategorien (aus manuellen Einträgen)
+  const gelernt=DB.finanzenExtra?.gelerntKats||{};
+  for(const [s,k] of Object.entries(gelernt)){if(s&&n.includes(s)) return k;}
+  // Dann benutzerdefinierte Regeln
   const regeln=DB.finanzenExtra?.regeln||[];
   for(const r of regeln){
     if(!r.aktiv) continue;
@@ -768,4 +771,160 @@ function finRegelDel(idx){
   DB.finanzenExtra.regeln.splice(idx,1);
   save();
   renderFinRegeln(document.getElementById("view-finanzen"),"");
+}
+
+/* ============================================================
+   WIEDERKEHRENDE ZAHLUNGEN ERKENNEN
+   ============================================================ */
+function finErkennWiederkehrend(){
+  const eintraege=(DB.finanzen.eintraege||[]).filter(e=>e.typ==="aus"&&e.note&&e.note.length>2);
+  const byMerchant={};
+  eintraege.forEach(e=>{
+    const key=(e.note||"").toLowerCase().slice(0,12).trim();
+    if(!key) return;
+    if(!byMerchant[key]) byMerchant[key]=[];
+    byMerchant[key].push(e);
+  });
+  const result=[];
+  for(const [merchant,entries] of Object.entries(byMerchant)){
+    if(entries.length<2) continue;
+    const months=new Set(entries.map(e=>e.date.slice(0,7)));
+    if(months.size<2) continue;
+    const avg=entries.reduce((s,e)=>s+e.betrag,0)/entries.length;
+    if(!entries.every(e=>Math.abs(e.betrag-avg)/avg<0.35)) continue;
+    const last=entries.sort((a,b)=>b.date.localeCompare(a.date))[0];
+    result.push({merchant,avg,count:entries.length,months:months.size,kat:last.kat,lastDate:last.date});
+  }
+  return result.sort((a,b)=>b.avg-a.avg);
+}
+
+function finWiederkehrendHtml(){
+  const list=finErkennWiederkehrend();
+  if(!list.length) return "";
+  const totalMonat=list.slice(0,8).reduce((s,w)=>s+w.avg,0);
+  return`<div class="card">
+  <h2>🔄 Wiederkehrende Zahlungen</h2>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Automatisch aus Buchungen erkannt</div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    ${list.slice(0,8).map(w=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--panel2);border-radius:10px">
+      <div style="min-width:0">
+        <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px">${esc(w.merchant)}</div>
+        <div style="font-size:11px;color:var(--muted)">${w.months} Monate • ${esc(w.kat||"Sonstiges")}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-weight:700;color:var(--danger)">-${w.avg.toFixed(2)}</div>
+        <div style="font-size:10px;color:var(--muted)">Ø CHF/Mon</div>
+      </div>
+    </div>`).join("")}
+  </div>
+  <div style="margin-top:10px;padding:8px;background:var(--panel2);border-radius:8px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:12px;color:var(--muted)">Monatliche Fixkosten</span>
+    <strong style="color:var(--danger)">CHF ${totalMonat.toFixed(0)}</strong>
+  </div>
+</div>`;
+}
+
+/* ============================================================
+   VERMÖGENSENTWICKLUNG CHART (12 Monate)
+   ============================================================ */
+function finVermoegenChartHtml(){
+  const eintraege=DB.finanzen.eintraege||[];
+  const now=new Date();
+  const monate=[];
+  for(let i=11;i>=0;i--){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    const von=iso(d);
+    const bis=iso(new Date(d.getFullYear(),d.getMonth()+1,0));
+    const ein=eintraege.filter(e=>e.typ==="ein"&&e.date>=von&&e.date<=bis).reduce((s,e)=>s+e.betrag,0);
+    const aus=eintraege.filter(e=>e.typ==="aus"&&e.date>=von&&e.date<=bis).reduce((s,e)=>s+e.betrag,0);
+    monate.push({label:d.toLocaleDateString("de-CH",{month:"short"}),net:ein-aus,ein,aus});
+  }
+  if(!monate.some(m=>m.ein>0||m.aus>0)) return "";
+  const maxAbs=Math.max(...monate.map(m=>Math.abs(m.net)),1);
+  const W=300,barW=18,gap=4;
+  const totalW=monate.length*(barW+gap)-gap;
+  const sx=Math.round((W-totalW)/2);
+  const H=130,cy=62,mh=48;
+  const posMonths=monate.filter(m=>m.net>0);
+  const avgPos=posMonths.length?posMonths.reduce((s,m)=>s+m.net,0)/posMonths.length:0;
+  return`<div class="card">
+  <h2>📈 Vermögensentwicklung</h2>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Monatliche Bilanz – letzte 12 Monate</div>
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+    <line x1="0" y1="${cy}" x2="${W}" y2="${cy}" stroke="#44444488" stroke-width="1"/>
+    ${monate.map((m,i)=>{
+      const x=sx+i*(barW+gap);
+      const h=Math.max(Math.round(Math.abs(m.net)/maxAbs*mh),2);
+      const y=m.net>=0?cy-h:cy;
+      const col=m.net>=0?"#22c55e":"#ef4444";
+      return`<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="3" fill="${col}" opacity="0.85"/><text x="${x+barW/2}" y="${H-2}" font-size="8" text-anchor="middle" fill="#888">${m.label}</text>`;
+    }).join("")}
+  </svg>
+  <div style="display:flex;justify-content:space-around;margin-top:8px;font-size:12px;color:var(--muted)">
+    <span>🟢 Gespart Ø <strong>${avgPos.toFixed(0)} CHF</strong></span>
+    <span>Max <strong>${maxAbs.toFixed(0)} CHF</strong></span>
+    <span>${posMonths.length}/12 Monate positiv</span>
+  </div>
+</div>`;
+}
+
+/* ============================================================
+   MONATSABSCHLUSS
+   ============================================================ */
+function finMonatsabschlussErstellen(){
+  if(!DB.finanzenExtra.monatsabschluesse)DB.finanzenExtra.monatsabschluesse=[];
+  const now=new Date();
+  const prevM=new Date(now.getFullYear(),now.getMonth()-1,1);
+  const vonStr=iso(prevM);
+  const bisStr=iso(new Date(prevM.getFullYear(),prevM.getMonth()+1,0));
+  const monatKey=vonStr.slice(0,7);
+  if(DB.finanzenExtra.monatsabschluesse.some(m=>m.monat===monatKey)){
+    showToast("Monatsabschluss für diesen Monat bereits erstellt.");return;
+  }
+  const eintraege=DB.finanzen.eintraege||[];
+  const mEin=eintraege.filter(e=>e.typ==="ein"&&e.date>=vonStr&&e.date<=bisStr);
+  const mAus=eintraege.filter(e=>e.typ==="aus"&&e.date>=vonStr&&e.date<=bisStr);
+  const totalEin=mEin.reduce((s,e)=>s+e.betrag,0);
+  const totalAus=mAus.reduce((s,e)=>s+e.betrag,0);
+  const bilanz=totalEin-totalAus;
+  const sparquote=totalEin>0?Math.round(bilanz/totalEin*100):0;
+  const katStats={};
+  mAus.forEach(e=>{katStats[e.kat]=(katStats[e.kat]||0)+e.betrag;});
+  const topKat=Object.entries(katStats).sort((a,b)=>b[1]-a[1])[0];
+  DB.finanzenExtra.monatsabschluesse.unshift({
+    id:uid(),monat:monatKey,
+    monatLabel:prevM.toLocaleDateString("de-CH",{month:"long",year:"numeric"}),
+    einnahmen:totalEin,ausgaben:totalAus,bilanz,sparquote,
+    anzahlBuchungen:mEin.length+mAus.length,
+    topKategorie:topKat?topKat[0]:"",topKategorieBetrag:topKat?topKat[1]:0,
+    erstellt:iso(now)
+  });
+  save();
+  showToast(`✅ Monatsabschluss ${prevM.toLocaleDateString("de-CH",{month:"long",year:"numeric"})} erstellt!`);
+  if(typeof launchKonfetti==="function") launchKonfetti();
+  renderFinanzen();
+}
+
+function finMonatsabschlussHtml(){
+  const abschluesse=DB.finanzenExtra?.monatsabschluesse||[];
+  return`<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h2 style="margin:0">📅 Monatsabschlüsse</h2>
+    <button onclick="finMonatsabschlussErstellen()" class="grad small">+ Erstellen</button>
+  </div>
+  ${!abschluesse.length?`<div class="empty" style="margin-bottom:0">Noch keine Abschlüsse. Klicke "+ Erstellen" um den Vormonat abzuschliessen.</div>`:`<div style="display:flex;flex-direction:column;gap:10px">
+    ${abschluesse.slice(0,6).map(m=>{const col=m.bilanz>=0?"#22c55e":"var(--danger)";return`<div style="padding:12px;background:var(--panel2);border-radius:12px;border-left:3px solid ${col}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:700;font-size:13px">${m.monatLabel}</div>
+        <div style="font-weight:800;font-size:15px;color:${col}">${m.bilanz>=0?"+":""}${m.bilanz.toFixed(0)} CHF</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">
+        <div style="text-align:center"><div style="font-size:10px;color:var(--muted)">Einnahmen</div><div style="font-size:12px;font-weight:600;color:#22c55e">+${m.einnahmen.toFixed(0)}</div></div>
+        <div style="text-align:center"><div style="font-size:10px;color:var(--muted)">Ausgaben</div><div style="font-size:12px;font-weight:600;color:var(--danger)">-${m.ausgaben.toFixed(0)}</div></div>
+        <div style="text-align:center"><div style="font-size:10px;color:var(--muted)">Sparquote</div><div style="font-size:12px;font-weight:600;color:${m.sparquote>=20?"#22c55e":m.sparquote>=10?"#f59e0b":"var(--danger)"}">${m.sparquote}%</div></div>
+      </div>
+      ${m.topKategorie?`<div style="font-size:11px;color:var(--muted);margin-top:6px">Top: ${esc(m.topKategorie)} (${m.topKategorieBetrag.toFixed(0)} CHF) • ${m.anzahlBuchungen} Buchungen</div>`:""}
+    </div>`;}).join("")}
+  </div>`}
+</div>`;
 }
