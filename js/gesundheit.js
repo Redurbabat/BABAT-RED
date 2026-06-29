@@ -37,6 +37,7 @@ function renderGesundheit(){
   <div class="card"><h2>💧 Wasser heute — ${wasserHeute} ml / ${wasserZiel} ml <span style="font-size:14px;font-weight:800;color:${wpct>=100?"#22c55e":"#06b6d4"}">${Math.round(wpct)}%</span></h2>
     <div class="progress-bar" style="height:18px;margin-bottom:12px;border-radius:99px"><div class="fill" style="width:${wpct}%;background:${wpct>=100?"var(--accent2)":"#06b6d4"};border-radius:99px;transition:width .5s"></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${[150,250,330,500].map(ml=>`<button class="ghost" onclick="addWasser(${ml})">💧 +${ml} ml</button>`).join("")}<button class="danger small" onclick="resetWasser()">Reset</button></div>
+    ${wasserStreak()>0?`<div style="margin-top:8px;font-size:12px;color:#22c55e;font-weight:600">🔥 ${wasserStreak()} Tag${wasserStreak()===1?"":"e"} Streak — Ziel täglich erreicht!</div>`:""}
   </div>
   <div class="card"><h2>🧮 BMI-Rechner</h2>
     <div class="row"><div class="field"><label>Größe (cm)</label><input type="number" id="bmi_groesse" placeholder="175" value="${DB.gesundheit.groesse||""}"></div><div class="field"><label>Gewicht (kg)</label><input type="number" id="bmi_gewicht" step="0.1" placeholder="70" value="${letzteGew[0]?.kg||""}"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="ghost" onclick="calcBMI()">Berechnen</button></div></div>
@@ -47,7 +48,7 @@ function renderGesundheit(){
     <button class="grad" onclick="addGewicht()">＋ Eintragen</button>
     ${gewichtZielHtml(letzteGew)}
     ${letzteGew.length>=2?`<div style="margin-top:14px">${gewichtKurve(letzteGew)}</div>`:""}
-    ${letzteGew.length?`<div style="margin-top:10px">${letzteGew.slice(0,7).map((e,i)=>{const prev=letzteGew[i+1];const diff=prev?+(e.kg-prev.kg).toFixed(1):0;return `<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><strong>${e.kg} kg</strong><span class="muted">${fmtDate(e.date)}</span>${diff!==0?`<span style="color:${diff<0?"var(--accent2)":"var(--danger)"};font-weight:700">${diff>0?"+":""}${diff} kg</span>`:""}</div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
+    ${letzteGew.length?`<div style="margin-top:10px">${letzteGew.slice(0,7).map((e,i)=>{const prev=letzteGew[i+1];const diff=prev?+(e.kg-prev.kg).toFixed(1):0;return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><strong>${e.kg} kg</strong><span class="muted">${fmtDate(e.date)}</span>${diff!==0?`<span style="color:${diff<0?"var(--accent2)":"var(--danger)"};font-weight:700">${diff>0?"+":""}${diff} kg</span>`:""}<button class="danger small" onclick="delGewicht('${e.id||e.date}')">✕</button></div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
   </div>
   <div class="card"><h2>😴 Schlaf</h2>
     <div class="row"><div class="field"><label>Datum</label><input type="date" id="schlaf_date" value="${today}"></div><div class="field"><label>Eingeschlafen</label><input type="time" id="schlaf_ein" value="23:00"></div><div class="field"><label>Aufgewacht</label><input type="time" id="schlaf_auf" value="07:00"></div><div class="field" style="max-width:100px"><label>Qualität</label><select id="schlaf_qual"><option value="5">😴 Top</option><option value="4">😊 Gut</option><option value="3">😐 OK</option><option value="2">😪 Schlecht</option><option value="1">😵 Sehr schlecht</option></select></div></div>
@@ -58,7 +59,7 @@ function renderGesundheit(){
   <div class="card"><h2>❤️ Blutdruck</h2>
     <div class="row"><div class="field"><label>Datum</label><input type="date" id="bp_date" value="${today}"></div><div class="field"><label>Systolisch</label><input type="number" id="bp_sys" placeholder="120"></div><div class="field"><label>Diastolisch</label><input type="number" id="bp_dia" placeholder="80"></div><div class="field"><label>Puls</label><input type="number" id="bp_puls" placeholder="72"></div></div>
     <button class="grad" onclick="addBlutdruck()">＋ Eintragen</button>
-    ${letzterBP.length?`<div style="margin-top:12px">${letzterBP.slice(0,5).map(b=>{const kat=b.sys>=140||b.dia>=90?"🔴 Hoch":b.sys>=130||b.dia>=85?"🟡 Grenzwertig":"🟢 Normal";return `<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><strong>${b.sys}/${b.dia} mmHg</strong>${b.puls?`<span>${b.puls} bpm</span>`:""}<span>${kat}</span><span class="muted">${fmtDate(b.date)}</span></div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
+    ${letzterBP.length?`<div style="margin-top:12px">${letzterBP.slice(0,5).map(b=>{const high=b.sys>=140||b.dia>=90;const warn=!high&&(b.sys>=130||b.dia>=85);const kat=high?"🔴 Hoch":warn?"🟡 Grenzwertig":"🟢 Normal";const bg=high?"rgba(239,68,68,0.08)":warn?"rgba(245,158,11,0.08)":"rgba(34,197,94,0.06)";return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:${bg};margin-bottom:6px"><strong>${b.sys}/${b.dia} mmHg</strong>${b.puls?`<span>${b.puls} bpm</span>`:""}<span>${kat}</span><span class="muted">${fmtDate(b.date)}</span></div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
   </div>
   ${(g.aktivitaeten||[]).length?`<div class="card"><h2>🏃 Garmin Aktivitäten <span class="pill" style="background:var(--accent);color:#fff;font-size:11px">⌚ Garmin</span></h2>
     <div style="overflow-x:auto"><table><thead><tr><th>Datum</th><th>Typ</th><th>Distanz</th><th>Schritte</th><th>⌚ HR ⌀</th><th>Kalorien</th></tr></thead><tbody>
@@ -67,6 +68,16 @@ function renderGesundheit(){
     <button class="danger small" style="margin-top:10px" onclick="if(confirm('Alle Garmin-Aktivitäten löschen?')){DB.gesundheit.aktivitaeten=[];save();renderGesundheit();}">🗑️ Alle löschen</button>
   </div>`:""}`;
   setTimeout(fetchWetter5Tage,100);
+}
+function wasserStreak(){
+  let s=0;const d=new Date();
+  while(s<365){const ds=iso(d);const ml=(DB.gesundheit?.wasser||[]).filter(w=>w.date===ds).reduce((sum,w)=>sum+w.ml,0);if(ml<2000)break;s++;d.setDate(d.getDate()-1);}
+  return s;
+}
+function delGewicht(id){
+  if(!DB.gesundheit?.gewicht)return;
+  DB.gesundheit.gewicht=DB.gesundheit.gewicht.filter(e=>e.id!==id&&e.date!==id);
+  save();renderGesundheit();
 }
 function gewichtZielHtml(lw){
   if(!DB.gesundheit)return"";

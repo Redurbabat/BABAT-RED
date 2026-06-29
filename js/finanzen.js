@@ -1,6 +1,7 @@
 /* ===================== FINANZEN (tabbed) ===================== */
 let _finTab="uebersicht";
 let _finMonatFilter="monat";
+let _finListeSort="date";
 
 function finDB(){
   if(!DB.finanzen)DB.finanzen={eintraege:[],budget:0,kategorien:["Lebensmittel","Transport","Restaurant","Elektronik","Streaming","Fitness","Gesundheit","Wohnen","Kleidung","Versicherung","Bildung","Freizeit","Online Shopping","Telekommunikation","Sonstiges"]};
@@ -151,7 +152,7 @@ ${finMonatsabschlussHtml()}
       </select>
     </div>
   </div>
-  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">${[["heute","Heute"],["monat","Diesen Monat"],["letzter","Letzten Monat"],["alle","Alle"]].map(([f,l])=>`<button onclick="_finMonatFilter='${f}';finSucheUpdate()" style="font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid ${_finMonatFilter===f?"var(--accent)":"var(--border)"};background:${_finMonatFilter===f?"var(--accent)":"var(--panel2)"};color:${_finMonatFilter===f?"#fff":"var(--txt)"};cursor:pointer;font-weight:600">${l}</button>`).join("")}</div>
+  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">${[["heute","Heute"],["7tage","7 Tage"],["monat","Diesen Monat"],["letzter","Letzten Monat"],["alle","Alle"]].map(([f,l])=>`<button onclick="_finMonatFilter='${f}';finSucheUpdate()" style="font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid ${_finMonatFilter===f?"var(--accent)":"var(--border)"};background:${_finMonatFilter===f?"var(--accent)":"var(--panel2)"};color:${_finMonatFilter===f?"#fff":"var(--txt)"};cursor:pointer;font-weight:600">${l}</button>`).join("")}</div>
   <div id="fin_liste_body">${finListeHtml(eintraege,eintraege.filter(e=>{const n=new Date();const c=iso(new Date(n.getFullYear(),n.getMonth(),1));const nx=iso(new Date(n.getFullYear(),n.getMonth()+1,1));return _finMonatFilter==="heute"?e.date===todayStr:_finMonatFilter==="monat"?e.date>=c&&e.date<nx:_finMonatFilter==="letzter"?e.date>=iso(new Date(n.getFullYear(),n.getMonth()-1,1))&&e.date<c:true;}))}</div>
 </div>`;
 
@@ -161,7 +162,12 @@ ${finMonatsabschlussHtml()}
 
 function finListeHtml(alle,gefiltert){
   if(!gefiltert.length) return'<div class="empty">Keine Einträge.</div>';
-  return`<table><thead><tr><th>Datum</th><th>Kat.</th><th>Betrag</th><th>Notiz</th><th></th></tr></thead><tbody>${[...gefiltert].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50).map(e=>`<tr><td>${fmtDate(e.date)}</td><td><span class="pill" style="font-size:11px">${esc(e.kat)}</span></td><td style="color:${e.typ==="ein"?"#22c55e":"var(--danger)"};font-weight:700;white-space:nowrap">${e.typ==="ein"?"+":"-"}${e.betrag.toFixed(2)}</td><td style="font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.note||"")}</td><td><button class="danger small" onclick="delFinanz('${e.id}')">✕</button></td></tr>`).join("")}</tbody></table>`;
+  const kats=DB.finanzen.kategorien||[];const cols=["#d62976","#4f5bd5","#22c55e","#f59e0b","#ef4444","#06b6d4","#a855f7","#f97316","#10b981","#8b5cf6","#ec4899","#14b8a6","#f59e0b","#6366f1","#84cc16"];const katCol=k=>cols[kats.indexOf(k)%cols.length]||"#888";
+  const ein=gefiltert.filter(e=>e.typ==="ein").reduce((s,e)=>s+e.betrag,0);
+  const aus=gefiltert.filter(e=>e.typ==="aus").reduce((s,e)=>s+e.betrag,0);
+  const net=ein-aus;
+  const summary=`<div style="display:flex;gap:12px;font-size:12px;padding:6px 4px;flex-wrap:wrap"><span style="color:var(--muted)">${gefiltert.length} Einträge</span><span style="color:#22c55e">+${ein.toFixed(2)}</span><span style="color:var(--danger)">-${aus.toFixed(2)}</span><span style="font-weight:700;color:${net>=0?"#22c55e":"var(--danger)"}">${net>=0?"+":""}${net.toFixed(2)} CHF</span><button onclick="_finListeSort=_finListeSort==='date'?'betrag':'date';finSucheUpdate()" style="background:none;border:1px solid var(--border);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:11px;margin-left:auto">⇅ ${_finListeSort==="date"?"nach Datum":"nach Betrag"}</button></div>`;
+  return summary+`<table><thead><tr><th>Datum</th><th>Kat.</th><th>Betrag</th><th>Notiz</th><th></th></tr></thead><tbody>${[...gefiltert].sort((a,b)=>_finListeSort==="betrag"?b.betrag-a.betrag:b.date.localeCompare(a.date)).slice(0,50).map(e=>`<tr><td>${fmtDate(e.date)}</td><td><span class="pill" style="background:${katCol(e.kat)};color:#fff;font-size:11px">${esc(e.kat)}</span></td><td style="color:${e.typ==="ein"?"#22c55e":"var(--danger)"};font-weight:700;white-space:nowrap">${e.typ==="ein"?"+":"-"}${e.betrag.toFixed(2)}</td><td style="font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.note||"")}</td><td><button class="danger small" onclick="if(confirm('Eintrag löschen?'))delFinanz('${e.id}')">✕</button></td></tr>`).join("")}</tbody></table>`;
 }
 
 function finSucheUpdate(){
@@ -171,9 +177,11 @@ function finSucheUpdate(){
   const curMF=iso(new Date(now.getFullYear(),now.getMonth(),1));
   const nextMF=iso(new Date(now.getFullYear(),now.getMonth()+1,1));
   const lastMF=iso(new Date(now.getFullYear(),now.getMonth()-1,1));
+  const sevenAgo=iso(new Date(now-7*86400000));
   const alle=DB.finanzen.eintraege||[];
   let gef=alle;
   if(_finMonatFilter==="heute") gef=gef.filter(e=>e.date===todayF);
+  else if(_finMonatFilter==="7tage") gef=gef.filter(e=>e.date>=sevenAgo&&e.date<=todayF);
   else if(_finMonatFilter==="monat") gef=gef.filter(e=>e.date>=curMF&&e.date<nextMF);
   else if(_finMonatFilter==="letzter") gef=gef.filter(e=>e.date>=lastMF&&e.date<curMF);
   gef=gef.filter(e=>(!q||esc(e.note||"").toLowerCase().includes(q)||e.kat.toLowerCase().includes(q))&&(!kf||e.kat===kf));

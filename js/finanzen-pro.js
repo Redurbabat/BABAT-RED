@@ -346,8 +346,9 @@ function finParseGenerisch(lines){
 let _invTab="aktien";
 
 function renderFinInvestitionen(el,nav){
-  // Auto-refresh crypto prices if >5 minutes old and krypto tab is active
+  // Auto-refresh prices if >5 minutes old
   if(_invTab==="krypto"){const ts=DB.finanzenExtra?.kryptoLiveTs;const kl=DB.finanzenExtra?.investitionen?.krypto||[];if(kl.length&&(!ts||Date.now()-ts>5*60*1000))setTimeout(finKryptoLivePreise,600);}
+  if(_invTab==="gold"){const ts=DB.finanzenExtra?.goldLiveTs;const gl=DB.finanzenExtra?.investitionen?.gold||[];if(gl.length&&(!ts||Date.now()-ts>5*60*1000))setTimeout(finGoldLivePreis,600);}
   const inv=DB.finanzenExtra.investitionen;
   const aktienTotal=inv.aktien.reduce((s,a)=>s+a.stueck*(a.aktuellerPreis||a.kaufpreis),0);
   const kryptoTotal=inv.krypto.reduce((s,c)=>s+c.menge*(c.aktuellerPreis||c.kaufpreis),0);
@@ -408,22 +409,26 @@ function finInvKryptoHtml(inv){
   const list=inv.krypto||[];
   const ts=DB.finanzenExtra?.kryptoLiveTs;
   const tsLabel=ts?`<span style="font-size:11px;color:var(--muted)">Zuletzt: ${new Date(ts).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}</span>`:"";
+  const totalKrypto=list.reduce((s,c)=>s+c.menge*(c.aktuellerPreis||c.kaufpreis),0);
+  const totalKauf=list.reduce((s,c)=>s+c.menge*c.kaufpreis,0);
+  const totalGl=totalKrypto-totalKauf;
   return`<div class="card">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0">🪙 Krypto-Portfolio</h2>
+      <div><h2 style="margin:0">🪙 Krypto-Portfolio</h2>${list.length?`<div style="font-size:13px;margin-top:2px"><span style="font-weight:700">CHF ${totalKrypto.toFixed(0)}</span> <span style="color:${totalGl>=0?"#22c55e":"var(--danger)"};font-size:12px">${totalGl>=0?"+":""}${totalGl.toFixed(0)} (${totalKauf>0?Math.round(totalGl/totalKauf*100):0}%)</span></div>`:""}</div>
       <div style="display:flex;align-items:center;gap:8px">
         ${tsLabel}
         <button id="btn_krypto_live" onclick="finKryptoLivePreise()" style="background:var(--ws-color);color:#fff;border:none;border-radius:10px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:600">🔄 Live</button>
       </div>
     </div>
-    ${list.length?`<div style="overflow-x:auto;margin-bottom:12px"><table style="width:100%;font-size:13px"><thead><tr><th>Coin</th><th>Menge</th><th>Kurs (CHF)</th><th>Wert</th><th>G/V</th><th></th></tr></thead><tbody>
-    ${list.map(c=>{const kurs=c.aktuellerPreis||c.kaufpreis;const wert=c.menge*kurs;const gl=wert-c.menge*c.kaufpreis;const glPct=Math.round(gl/(c.menge*c.kaufpreis)*100);return`<tr>
+    ${list.length?`<div style="overflow-x:auto;margin-bottom:12px"><table style="width:100%;font-size:13px"><thead><tr><th>Coin</th><th>Menge</th><th>Kurs (CHF)</th><th>Wert</th><th>Anteil</th><th>G/V</th><th></th></tr></thead><tbody>
+    ${list.map(c=>{const kurs=c.aktuellerPreis||c.kaufpreis;const wert=c.menge*kurs;const gl=wert-c.menge*c.kaufpreis;const glPct=c.kaufpreis>0?Math.round(gl/(c.menge*c.kaufpreis)*100):0;const anteil=totalKrypto>0?Math.round(wert/totalKrypto*100):0;return`<tr>
       <td><strong>${esc(c.symbol)}</strong></td>
       <td>${c.menge}</td>
       <td><input type="number" value="${kurs}" style="width:80px;border:1px solid var(--border);border-radius:6px;padding:3px 6px;background:var(--panel2);color:var(--txt);font-size:12px" onchange="finKryptoKursUpdate('${c.id}',parseFloat(this.value))"></td>
       <td style="font-weight:700">${wert.toFixed(0)}</td>
+      <td style="color:var(--muted);font-size:12px">${anteil}%</td>
       <td style="color:${gl>=0?"#22c55e":"var(--danger)"};font-weight:700">${gl>=0?"+":""}${gl.toFixed(0)} (${glPct}%)</td>
-      <td><button class="danger small" onclick="finInvDel('krypto','${c.id}')">✕</button></td>
+      <td><button class="danger small" onclick="if(confirm('Löschen?'))finInvDel('krypto','${c.id}')">✕</button></td>
     </tr>`;}).join("")}</tbody></table></div>`:"<div class='empty' style='margin-bottom:12px'>Noch keine Kryptowährungen</div>"}
     <div style="background:var(--panel2);border-radius:12px;padding:12px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -452,9 +457,10 @@ function finInvGoldHtml(inv){
       </div>
     </div>
     ${list.length?`<div style="background:linear-gradient(135deg,#f59e0b22,#f59e0b11);border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid #f59e0b44">
-      <div style="display:flex;justify-content:space-around">
+      <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px">
         <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:#f59e0b">${goldGesamt.toFixed(1)} g</div><div style="font-size:11px;color:var(--muted)">Gesamt</div></div>
         <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:#f59e0b">${goldWert.toFixed(0)} CHF</div><div style="font-size:11px;color:var(--muted)">Wert</div></div>
+        ${DB.finanzenExtra?.goldPreisProGramm?`<div style="text-align:center"><div style="font-size:20px;font-weight:800;color:#f59e0b">CHF ${DB.finanzenExtra.goldPreisProGramm}/g</div><div style="font-size:11px;color:var(--muted)">Live-Preis</div></div>`:""}
       </div>
     </div>
     ${list.map(g=>{const kurs=g.aktuellerPreis||g.kaufpreis;const wert=g.gramm*kurs;const gl=wert-g.gramm*g.kaufpreis;return`<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--panel2);border-radius:10px;margin-bottom:8px">
