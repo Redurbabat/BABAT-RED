@@ -378,20 +378,22 @@ function renderFinInvestitionen(el,nav){
 
 function finInvAktienHtml(inv){
   const list=inv.aktien||[];
-  const cols=list.map(a=>{const kurs=a.aktuellerPreis||a.kaufpreis;const wert=a.stueck*kurs;const gl=wert-a.stueck*a.kaufpreis;const glPct=Math.round(gl/(a.stueck*a.kaufpreis)*100);return{...a,kurs,wert,gl,glPct};});
+  const cols=list.map(a=>{const kurs=a.aktuellerPreis||a.kaufpreis;const wert=a.stueck*kurs;const gl=wert-a.stueck*a.kaufpreis;const glPct=a.stueck*a.kaufpreis>0?Math.round(gl/(a.stueck*a.kaufpreis)*100):0;return{...a,kurs,wert,gl,glPct};});
+  const totalAktien=cols.reduce((s,a)=>s+a.wert,0);const totalKaufAktien=cols.reduce((s,a)=>s+a.stueck*a.kaufpreis,0);const totalGlAktien=totalAktien-totalKaufAktien;
   return`<div class="card">
-    <h2>📈 Aktien-Portfolio</h2>
-    ${cols.length?`<div style="overflow-x:auto;margin-bottom:12px"><table style="width:100%;font-size:13px"><thead><tr><th>Symbol</th><th>Stück</th><th>Kurs</th><th>Wert</th><th>G/V</th><th></th></tr></thead><tbody>
-    ${cols.map(a=>`<tr>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">📈 Aktien-Portfolio</h2>${cols.length?`<div style="text-align:right"><div style="font-weight:800;font-size:16px">CHF ${totalAktien.toFixed(0)}</div><div style="font-size:12px;color:${totalGlAktien>=0?"#22c55e":"var(--danger)"};font-weight:700">${totalGlAktien>=0?"+":""}${totalGlAktien.toFixed(0)} (${totalKaufAktien>0?Math.round(totalGlAktien/totalKaufAktien*100):0}%)</div></div>`:""}</div>
+    ${cols.length?`<div style="overflow-x:auto;margin-bottom:12px"><table style="width:100%;font-size:13px"><thead><tr><th>Symbol</th><th>Stück</th><th>Kurs</th><th>Wert</th><th>Anteil</th><th>G/V</th><th></th></tr></thead><tbody>
+    ${cols.map(a=>{const anteil=totalAktien>0?Math.round(a.wert/totalAktien*100):0;return`<tr>
       <td><strong>${esc(a.symbol)}</strong><div style="font-size:10px;color:var(--muted)">${esc(a.name||"")}</div></td>
       <td>${a.stueck}</td>
       <td>
         <input type="number" value="${a.kurs}" style="width:80px;border:1px solid var(--border);border-radius:6px;padding:3px 6px;background:var(--panel2);color:var(--txt);font-size:12px" onchange="finAktieKursUpdate('${a.id}',parseFloat(this.value))">
       </td>
       <td style="font-weight:700">${a.wert.toFixed(0)}</td>
+      <td style="color:var(--muted);font-size:12px">${anteil}%</td>
       <td style="color:${a.gl>=0?"#22c55e":"var(--danger)"};font-weight:700">${a.gl>=0?"+":""}${a.gl.toFixed(0)} (${a.glPct}%)</td>
-      <td><button class="danger small" onclick="finInvDel('aktien','${a.id}')">✕</button></td>
-    </tr>`).join("")}</tbody></table></div>`:"<div class='empty' style='margin-bottom:12px'>Noch keine Aktien</div>"}
+      <td><button class="danger small" onclick="if(confirm('Löschen?'))finInvDel('aktien','${a.id}')">✕</button></td>
+    </tr>`;}).join("")}</tbody></table></div>`:"<div class='empty' style='margin-bottom:12px'>Noch keine Aktien</div>"}
     <div style="background:var(--panel2);border-radius:12px;padding:12px">
       <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:10px">NEUE POSITION</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -414,7 +416,7 @@ function finInvKryptoHtml(inv){
   const totalGl=totalKrypto-totalKauf;
   return`<div class="card">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-      <div><h2 style="margin:0">🪙 Krypto-Portfolio</h2>${list.length?`<div style="font-size:13px;margin-top:2px"><span style="font-weight:700">CHF ${totalKrypto.toFixed(0)}</span> <span style="color:${totalGl>=0?"#22c55e":"var(--danger)"};font-size:12px">${totalGl>=0?"+":""}${totalGl.toFixed(0)} (${totalKauf>0?Math.round(totalGl/totalKauf*100):0}%)</span></div>`:""}</div>
+      <div><h2 style="margin:0">🪙 Krypto-Portfolio</h2>${list.length?`<div style="font-size:13px;margin-top:2px"><span style="font-weight:700">CHF ${totalKrypto.toFixed(0)}</span> <span style="color:${totalGl>=0?"#22c55e":"var(--danger)"};font-size:12px">${totalGl>=0?"+":""}${totalGl.toFixed(0)} (${totalKauf>0?Math.round(totalGl/totalKauf*100):0}%)</span></div>${(()=>{if(list.length<2)return"";const perf=list.map(c=>{const gl=c.menge*(c.aktuellerPreis||c.kaufpreis)-c.menge*c.kaufpreis;const pct=c.kaufpreis>0?Math.round(gl/(c.menge*c.kaufpreis)*100):0;return{sym:c.symbol,pct};});const best=perf.reduce((a,b)=>b.pct>a.pct?b:a,perf[0]);const worst=perf.reduce((a,b)=>b.pct<a.pct?b:a,perf[0]);return`<div style="font-size:11px;margin-top:2px"><span style="color:#22c55e">↑ ${best.sym} ${best.pct>0?"+":""}${best.pct}%</span> · <span style="color:var(--danger)">↓ ${worst.sym} ${worst.pct>0?"+":""}${worst.pct}%</span></div>`;})()}`:""}</div>
       <div style="display:flex;align-items:center;gap:8px">
         ${tsLabel}
         <button id="btn_krypto_live" onclick="finKryptoLivePreise()" style="background:var(--ws-color);color:#fff;border:none;border-radius:10px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:600">🔄 Live</button>
@@ -470,7 +472,7 @@ function finInvGoldHtml(inv){
         <div style="font-weight:700">${wert.toFixed(0)} CHF</div>
         <div style="font-size:11px;color:${gl>=0?"#22c55e":"var(--danger)"}">${gl>=0?"+":""}${gl.toFixed(0)}</div>
       </div>
-      <button class="danger small" onclick="finInvDel('gold','${g.id}')">✕</button>
+      <button class="danger small" onclick="if(confirm('Löschen?'))finInvDel('gold','${g.id}')">✕</button>
     </div>`}).join("")}`:"<div class='empty' style='margin-bottom:12px'>Noch kein Gold erfasst</div>"}
     <div style="background:var(--panel2);border-radius:12px;padding:12px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -484,13 +486,23 @@ function finInvGoldHtml(inv){
   </div>`;
 }
 
+function finPortfolioUebersicht(inv){
+  const aktW=( inv.aktien||[]).reduce((s,a)=>s+a.stueck*(a.aktuellerPreis||a.kaufpreis),0);
+  const krypW=(inv.krypto||[]).reduce((s,c)=>s+c.menge*(c.aktuellerPreis||c.kaufpreis),0);
+  const goldW=(inv.gold||[]).reduce((s,g)=>s+g.gramm*(g.aktuellerPreis||g.kaufpreis),0);
+  const kontW=(inv.konten||[]).reduce((s,k)=>s+k.betrag,0);
+  const total=aktW+krypW+goldW+kontW;
+  if(!total)return"";
+  const items=[{l:"📈 Aktien",v:aktW,col:"#4f5bd5"},{l:"🪙 Krypto",v:krypW,col:"#f59e0b"},{l:"🥇 Gold",v:goldW,col:"#f59e0b"},{l:"🏦 Konten",v:kontW,col:"#22c55e"}].filter(i=>i.v>0);
+  return`<div class="card" style="margin-bottom:0"><h2 style="margin-bottom:12px">📊 Portfolio-Übersicht</h2><div style="font-size:24px;font-weight:800;margin-bottom:12px">CHF ${total.toFixed(0)}</div><div style="display:flex;height:10px;border-radius:99px;overflow:hidden;margin-bottom:10px">${items.map(i=>`<div style="width:${Math.round(i.v/total*100)}%;background:${i.col}"></div>`).join("")}</div><div style="display:flex;flex-wrap:wrap;gap:8px">${items.map(i=>`<div style="flex:1;min-width:80px;background:var(--panel2);border-radius:10px;padding:8px;text-align:center"><div style="font-size:11px;color:var(--muted)">${i.l}</div><div style="font-weight:700;font-size:14px">${i.v.toFixed(0)}</div><div style="font-size:10px;color:var(--muted)">${Math.round(i.v/total*100)}%</div></div>`).join("")}</div></div>`;
+}
 function finInvKontenHtml(inv){
   const list=inv.konten||[];
   const total=list.reduce((s,k)=>s+k.betrag,0);
   return`<div class="card">
     <h2>🏦 Konten & Sparbücher</h2>
-    ${list.length?`<div style="font-size:20px;font-weight:800;color:#22c55e;margin-bottom:12px">Total: CHF ${total.toFixed(2)}</div>
-    ${list.map(k=>`<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--panel2);border-radius:10px;margin-bottom:8px">
+    ${list.length?`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div style="font-size:20px;font-weight:800;color:${total>=0?"#22c55e":"var(--danger)"}">Total: CHF ${total.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2})}</div><span style="font-size:12px;color:var(--muted)">${list.length} Konto${list.length!==1?"en":""}</span></div>
+    ${list.map(k=>`<div style="display:flex;align-items:center;gap:10px;padding:10px;background:${k.betrag<0?"rgba(239,68,68,0.07)":"var(--panel2)"};border-radius:10px;margin-bottom:8px;border-left:3px solid ${k.betrag<0?"var(--danger)":"#22c55e"}">
       <span style="font-size:22px">${k.ico||"🏦"}</span>
       <div style="flex:1"><div style="font-weight:600">${esc(k.name)}</div><div style="font-size:12px;color:var(--muted)">${esc(k.bank||"")}</div></div>
       <div style="text-align:right;display:flex;align-items:center;gap:8px">

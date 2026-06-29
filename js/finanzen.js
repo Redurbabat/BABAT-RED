@@ -58,6 +58,9 @@ function renderFinUebersicht(el,nav){
   const sparquote=curEin>0?Math.round((curEin-curAus)/curEin*100):0;
   const todayStr=iso(now);
   const heuteAus=eintraege.filter(e=>e.typ==="aus"&&e.date===todayStr).reduce((s,e)=>s+e.betrag,0);
+  const daysWithData=Math.max(1,new Set(eintraege.filter(e=>e.typ==="aus").map(e=>e.date)).size);
+  const avgProTag=ausgaben>0?Math.round(ausgaben/daysWithData):0;
+  const topKat=(()=>{const m={};eintraege.filter(e=>e.typ==="aus").forEach(e=>m[e.kat]=(m[e.kat]||0)+e.betrag);const kv=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return kv?kv[0]:null;})();
   const invest=DB.finanzenExtra?.investitionen||{};
   const investTotal=(invest.konten||[]).reduce((s,k)=>s+k.betrag,0)+(invest.gold||[]).reduce((s,g)=>s+g.gramm*(g.aktuellerPreis||g.kaufpreis),0)+(invest.aktien||[]).reduce((s,a)=>s+a.stueck*(a.aktuellerPreis||a.kaufpreis),0)+(invest.krypto||[]).reduce((s,c)=>s+c.menge*(c.aktuellerPreis||c.kaufpreis),0);
 
@@ -79,6 +82,11 @@ function renderFinUebersicht(el,nav){
       <div style="font-size:16px;font-weight:700">${investTotal.toFixed(0)}</div>
     </div>
   </div>
+  <div style="margin-top:8px;font-size:11px;opacity:.85;display:flex;gap:14px;flex-wrap:wrap">
+    <span style="color:${bilanz>=0?"#86efac":"#fca5a5"}">${bilanz>=0?"💰 +":"📉 "}${bilanz.toFixed(0)} CHF Bilanz</span>
+    ${avgProTag?`<span>📊 Ø ${avgProTag} CHF/Tag</span>`:""}
+    ${topKat?`<span>🏆 ${esc(topKat)}</span>`:""}
+  </div>
 </div>
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
@@ -87,12 +95,13 @@ function renderFinUebersicht(el,nav){
     <div style="font-size:22px;font-weight:800;margin-top:4px;color:var(--danger)">${curAus.toFixed(0)}</div>
     ${lastAus?`<div style="font-size:11px;color:${diff>0?"var(--danger)":"#22c55e"}">${diff>0?"▲":"▼"} ${Math.abs(diff)}% vs Vormonat</div>`:""}
     ${heuteAus>0?`<div style="font-size:11px;color:var(--muted);margin-top:2px">Heute: CHF ${heuteAus.toFixed(2)}</div>`:""}
-    ${budget>0?`<div style="margin-top:8px;background:var(--panel2);border-radius:99px;height:6px"><div style="background:${pct>90?"var(--danger)":pct>70?"#f59e0b":"#22c55e"};border-radius:99px;height:6px;width:${pct}%"></div></div><div style="font-size:11px;margin-top:4px;color:var(--muted)">Budget: ${(budget-curAus).toFixed(0)} übrig</div>`:""}
+    ${budget>0?`<div style="margin-top:8px;background:var(--panel2);border-radius:99px;height:6px"><div style="background:${pct>90?"var(--danger)":pct>70?"#f59e0b":"#22c55e"};border-radius:99px;height:6px;width:${pct}%"></div></div><div style="font-size:11px;margin-top:4px;color:var(--muted)">Budget: ${(budget-curAus).toFixed(0)} übrig · <span style="color:${pct>90?"var(--danger)":pct>70?"#f59e0b":"#22c55e"};font-weight:700">${Math.round(pct)}% verbraucht</span></div>`:""}
   </div>
   <div style="background:var(--card);border-radius:16px;padding:14px;border:1px solid var(--border)">
     <div style="font-size:11px;color:var(--muted);font-weight:700">EINNAHMEN MONAT</div>
     <div style="font-size:22px;font-weight:800;margin-top:4px;color:#22c55e">${curEin.toFixed(0)}</div>
-    ${sparquote>0?`<div style="font-size:11px;color:#22c55e;margin-top:4px">💰 Sparquote: ${sparquote}%</div>`:""}
+    ${sparquote>0?`<div style="font-size:11px;color:${sparquote>=20?"#22c55e":"#f59e0b"};margin-top:4px">💰 Sparquote: ${sparquote}%${sparquote>=20?" 🏆":sparquote>=10?" 👍":""}</div>`:""}
+    ${curEin>0&&curAus>curEin?`<div style="font-size:11px;color:var(--danger);margin-top:2px">⚠️ Mehr ausgegeben als eingenommen</div>`:""}
     ${prognose&&budget>0?`<div style="font-size:11px;color:${prognose>budget?"var(--danger)":"var(--muted)"}">Prognose: ${prognose}${prognose>budget?" ⚠️":""}</div>`:""}
   </div>
 </div>
@@ -108,15 +117,16 @@ ${finWiederkehrendHtml()}
   </div>
   <canvas id="finPieChart" width="160" height="160" style="display:block;margin:0 auto 12px"></canvas>
   <div style="display:flex;flex-wrap:wrap;gap:6px">
-    ${(()=>{const cols=["#d62976","#4f5bd5","#22c55e","#f59e0b","#ef4444","#06b6d4","#a855f7","#f97316","#10b981","#8b5cf6","#ec4899","#14b8a6","#f59e0b","#6366f1","#84cc16"];return (DB.finanzen.kategorien||[]).map((k,i)=>{const sum=eintraege.filter(e=>e.typ==="aus"&&e.kat===k).reduce((s,e)=>s+e.betrag,0);return sum?`<span class="pill" style="background:${cols[i%cols.length]};color:#fff;cursor:pointer" onclick="finFilterKat('${esc(k)}')">${esc(k)}: ${sum.toFixed(0)}</span>`:"";}).join("");})()}
+    ${(()=>{const cols=["#d62976","#4f5bd5","#22c55e","#f59e0b","#ef4444","#06b6d4","#a855f7","#f97316","#10b981","#8b5cf6","#ec4899","#14b8a6","#f59e0b","#6366f1","#84cc16"];return (DB.finanzen.kategorien||[]).map((k,i)=>{const sum=eintraege.filter(e=>e.typ==="aus"&&e.kat===k).reduce((s,e)=>s+e.betrag,0);const pctKat=ausgaben>0?Math.round(sum/ausgaben*100):0;return sum?`<span class="pill" style="background:${cols[i%cols.length]};color:#fff;cursor:pointer" onclick="finFilterKat('${esc(k)}')">${esc(k)}: ${sum.toFixed(0)} <span style="opacity:.75">${pctKat}%</span></span>`:"";}).join("");})()}
   </div>
 </div>
 
-<div class="card" style="display:flex;gap:8px;flex-wrap:wrap">
+<div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
   <button class="ghost" onclick="monatsReportPDF()">📄 PDF</button>
   <button class="ghost" onclick="exportCSV()">📊 CSV</button>
   <button class="ghost" onclick="steuerRechner()">💶 Steuer</button>
   <button class="grad" onclick="finanzMonatsvergleich()">📊 6 Monate</button>
+  ${eintraege.length?`<span style="font-size:12px;color:var(--muted);margin-left:auto">${eintraege.length} Buchungen gesamt</span>`:""}
 </div>
 
 ${(()=>{const sziele=(DB.finanzenExtra?.sparZiele||[]);return sziele.length?`<div class="card"><h2>🎯 Sparziele</h2>${sziele.map(z=>{const p=Math.min(100,Math.round(z.aktuell/z.ziel*100));const col=p>=100?"#22c55e":p>=50?"#f59e0b":"#962fbf";return`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><strong>${esc(z.name)}</strong><span style="color:${col};font-weight:700">${z.aktuell.toFixed(0)} / ${z.ziel.toFixed(0)} CHF</span></div><div class="progress-bar"><div class="fill" style="width:${p}%;background:${col}"></div></div><div style="display:flex;gap:6px;margin-top:6px"><button class="ghost small" onclick="addToSparziel('${z.id}',10)">+10</button><button class="ghost small" onclick="addToSparziel('${z.id}',50)">+50</button><button class="danger small" onclick="delSparziel('${z.id}')">✕</button></div></div>`;}).join("")}<div class="row" style="margin-top:10px"><div class="field" style="margin:0"><input id="sz_name" placeholder="Sparname…"></div><div class="field" style="margin:0;max-width:120px"><input type="number" id="sz_ziel" placeholder="CHF Ziel"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addSparziel()">＋</button></div></div></div>`:`<div class="card"><h2>🎯 Sparziel erstellen</h2><div class="row"><div class="field" style="margin:0"><input id="sz_name" placeholder="z.B. Urlaub, iPhone…"></div><div class="field" style="margin:0;max-width:120px"><input type="number" id="sz_ziel" placeholder="CHF Ziel"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addSparziel()">＋</button></div></div></div>`;})()}
@@ -126,7 +136,7 @@ ${finMonatsabschlussHtml()}
 <div class="card">
   <h2>Eintrag hinzufügen</h2>
   <div class="row">
-    <div class="field"><label>Betrag (CHF)</label><input type="number" id="fi_bet" min="0" step="0.01" placeholder="0.00"></div>
+    <div class="field"><label>Betrag (CHF)</label><input type="number" id="fi_bet" min="0" step="0.01" placeholder="0.00" onkeydown="if(event.key==='Enter')document.getElementById('fi_note').focus()"></div>
     <div class="field"><label>Typ</label><select id="fi_typ"><option value="aus">💸 Ausgabe</option><option value="ein">💰 Einnahme</option></select></div>
   </div>
   <div class="row">
@@ -134,12 +144,14 @@ ${finMonatsabschlussHtml()}
     <div class="field"><label>Datum <button class="ghost" style="font-size:10px;padding:2px 6px;margin-left:4px;vertical-align:middle" onclick="document.getElementById('fi_dat').value=iso(new Date())">Heute</button></label><input type="date" id="fi_dat" value="${iso(new Date())}"></div>
   </div>
   <div class="row">
-    <div class="field"><label>Empfänger / Notiz</label><input id="fi_note" placeholder="z.B. Migros, Lohn…" oninput="finAutoKatHint(this.value)"></div>
-    <div class="field"><label>Monatsbudget (CHF)</label><input type="number" id="fi_bud" placeholder="z.B. 2000" value="${DB.finanzen.budget||""}" oninput="DB.finanzen.budget=parseFloat(this.value)||0;save()"></div>
+    <div class="field"><label>Empfänger / Notiz</label><input id="fi_note" placeholder="z.B. Migros, Lohn…" oninput="finAutoKatHint(this.value)" onkeydown="if(event.key==='Enter')addFinanz()"></div>
+    <div class="field"><label>Monatsbudget (CHF) <span class="muted" style="font-size:11px">${budget>0&&curAus>0?`${Math.round(pct)}% verbraucht`:""}</span></label><input type="number" id="fi_bud" placeholder="z.B. 2000" value="${DB.finanzen.budget||""}" oninput="DB.finanzen.budget=parseFloat(this.value)||0;save()"></div>
   </div>
   <div id="fi_kat_hint" style="font-size:12px;color:#22c55e;margin-bottom:8px"></div>
   <button class="grad" onclick="addFinanz()">＋ Hinzufügen</button>
 </div>
+
+${(()=>{const last7=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=iso(d);const day=["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()];const amt=eintraege.filter(e=>e.typ==="aus"&&e.date===ds).reduce((s,e)=>s+e.betrag,0);last7.push({day,amt,ds});}const max=Math.max(1,...last7.map(d=>d.amt));return last7.some(d=>d.amt>0)?`<div class="card"><h2>📉 Ausgaben letzte 7 Tage</h2><div style="display:flex;gap:4px;align-items:flex-end;height:52px">${last7.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:100%;background:${d.ds===iso(new Date())?"var(--accent)":"var(--accent2)"};border-radius:3px 3px 0 0;height:${d.amt?Math.max(4,Math.round(d.amt/max*40)):2}px" title="${d.amt.toFixed(0)} CHF"></div><div style="font-size:9px;color:var(--muted)">${d.day}</div><div style="font-size:9px;font-weight:600">${d.amt?d.amt.toFixed(0):""}</div></div>`).join("")}</div></div>`:"";})()}
 
 <div class="card" id="fin_liste_card">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -161,7 +173,7 @@ ${finMonatsabschlussHtml()}
 }
 
 function finListeHtml(alle,gefiltert){
-  if(!gefiltert.length) return'<div class="empty">Keine Einträge.</div>';
+  if(!gefiltert.length){const fn={heute:"heute",monat:"diesem Monat",letzter:"letztem Monat","7tage":"den letzten 7 Tagen"}[_finMonatFilter];return`<div class="empty" style="padding:18px;text-align:center">📭 Keine Einträge${fn?" für "+fn:""}.<br><span style="font-size:12px;color:var(--muted);margin-top:4px;display:block">Anderen Zeitraum wählen oder Eintrag hinzufügen</span></div>`; }
   const kats=DB.finanzen.kategorien||[];const cols=["#d62976","#4f5bd5","#22c55e","#f59e0b","#ef4444","#06b6d4","#a855f7","#f97316","#10b981","#8b5cf6","#ec4899","#14b8a6","#f59e0b","#6366f1","#84cc16"];const katCol=k=>cols[kats.indexOf(k)%cols.length]||"#888";
   const ein=gefiltert.filter(e=>e.typ==="ein").reduce((s,e)=>s+e.betrag,0);
   const aus=gefiltert.filter(e=>e.typ==="aus").reduce((s,e)=>s+e.betrag,0);

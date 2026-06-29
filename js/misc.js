@@ -1279,7 +1279,8 @@ function calcBMI(){
   const bmi=g/((gr/100)**2);const kat=bmi<18.5?"🔵 Untergewicht":bmi<25?"🟢 Normalgewicht":bmi<30?"🟡 Übergewicht":"🔴 Adipositas";
   const col=bmi<18.5?"#06b6d4":bmi<25?"#22c55e":bmi<30?"#f59e0b":"#ef4444";
   const el=document.getElementById("bmi_result");if(!el)return;
-  el.innerHTML=`<div style="margin-top:10px;padding:12px;border-radius:12px;background:var(--panel2);text-align:center"><div style="font-size:32px;font-weight:800;color:${col}">${bmi.toFixed(1)}</div><div style="font-weight:700;margin-top:4px">${kat}</div><div class="muted" style="font-size:12px;margin-top:4px">Normalgewicht: ${(18.5*(gr/100)**2).toFixed(0)}–${(24.9*(gr/100)**2).toFixed(0)} kg</div></div>`;
+  const diff=g-(22*(gr/100)**2);const idealMsg=diff>0?`${diff.toFixed(1)} kg über Idealgewicht`:diff<0?`${Math.abs(diff).toFixed(1)} kg unter Idealgewicht`:"Idealgewicht erreicht!";
+  el.innerHTML=`<div style="margin-top:10px;padding:12px;border-radius:12px;background:var(--panel2);text-align:center;border-left:4px solid ${col}"><div style="font-size:32px;font-weight:800;color:${col}">${bmi.toFixed(1)}</div><div style="font-weight:700;margin-top:4px;font-size:16px">${kat}</div><div class="muted" style="font-size:12px;margin-top:4px">Normalgewicht: ${(18.5*(gr/100)**2).toFixed(0)}–${(24.9*(gr/100)**2).toFixed(0)} kg</div><div style="font-size:12px;margin-top:4px;color:${diff<=0?"#22c55e":"var(--muted)"}">${idealMsg}</div></div>`;
 }
 
 /* ===== NOTEN-SIMULATOR (Feature 7) ===== */
