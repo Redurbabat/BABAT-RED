@@ -295,6 +295,66 @@ export interface Gesundheit {
   groesse?: number;
 }
 
+export interface Semester {
+  id: string;
+  name: string;
+  klasse: string;
+}
+
+export interface NoteEintrag {
+  id: string;
+  wert: number;
+  gewichtung: number;
+  titel: string;
+  datum: string;
+  dispensiert?: boolean;
+}
+
+export interface Fach {
+  id: string;
+  name: string;
+  color: string;
+  semesterId: string;
+  noten: NoteEintrag[];
+  summary: string;
+  wunschnote: string;
+  zeugnisziel: string;
+  zeugnisAnzahl: number;
+}
+
+export interface StundenplanEintrag {
+  id: string;
+  tag: number;
+  stunde: number;
+  name: string;
+  raum: string;
+  lehrer: string;
+  color: string;
+}
+
+export interface HausaufgabeEintrag {
+  id: string;
+  titel: string;
+  fachId: string;
+  faellig: string;
+  done: boolean;
+}
+
+export interface TodoEintrag {
+  id: string;
+  text: string;
+  done: boolean;
+  prio: "hoch" | "mittel" | "niedrig";
+}
+
+export interface PruefungEintrag {
+  id: string;
+  fachId: string;
+  titel: string;
+  date: string;
+  gew: number;
+}
+
 export interface UrlaubsTage {
   gesamt: number;
   genommen: number;
@@ -326,11 +386,11 @@ export interface DB {
   zitatVerlauf: unknown[];
   kalender: KalenderEvent[];
   kategorien: Kategorie[];
-  semester: unknown[];
-  faecher: unknown[];
-  stundenplan: unknown[];
-  hausaufgaben: unknown[];
-  todos: unknown[];
+  semester: Semester[];
+  faecher: Fach[];
+  stundenplan: StundenplanEintrag[];
+  hausaufgaben: HausaufgabeEintrag[];
+  todos: TodoEintrag[];
   baustellen: { id: string; name: string }[];
   baustelle: BaustelleEintrag[];
   notfallKontakte: NotfallKontakt[];
@@ -341,7 +401,7 @@ export interface DB {
   rezepte: Rezept[];
   einkaufsliste: EinkaufItem[];
   flashcards: Flashcard[];
-  pruefungen: unknown[];
+  pruefungen: PruefungEintrag[];
   gesundheit: Gesundheit;
   buecher: Buch[];
   ziele: Ziel[];
@@ -405,6 +465,7 @@ export function createDefaultDB(): DB {
     stundenplan: [],
     hausaufgaben: [],
     todos: [],
+    pruefungen: [],
     baustellen: [{ id: "b0", name: "Standard" }],
     baustelle: [],
     notfallKontakte: [],
@@ -419,7 +480,6 @@ export function createDefaultDB(): DB {
     rezepte: [],
     einkaufsliste: [],
     flashcards: [],
-    pruefungen: [],
     gesundheit: { gewicht: [], schlaf: [], blutdruck: [], wasser: [] },
     buecher: [],
     ziele: [],
