@@ -19,6 +19,7 @@ import { SprachenView } from "../features/sprachen/components/SprachenView";
 import { ElektrikerView } from "../features/elektriker/components/ElektrikerView";
 import { PasswortView } from "../features/passwort/components/PasswortView";
 import { EinstellungenView } from "../features/einstellungen/components/EinstellungenView";
+import { StatistikView } from "../features/statistik/components/StatistikView";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 
@@ -43,6 +44,7 @@ const TABS = [
   { id: "elektriker", label: "⚡ Elektriker" },
   { id: "passwort", label: "🔑 Passwort-Tresor" },
   { id: "einstellungen", label: "⚙️ Einstellungen" },
+  { id: "statistik", label: "📊 Statistik" },
 ] as const;
 
 function App() {
@@ -82,6 +84,7 @@ function App() {
       {tab === "elektriker" && <ElektrikerView showToast={showToast} />}
       {tab === "passwort" && <PasswortView showToast={showToast} />}
       {tab === "einstellungen" && <EinstellungenView showToast={showToast} />}
+      {tab === "statistik" && <StatistikView />}
       <Toast message={message} />
     </div>
   );
