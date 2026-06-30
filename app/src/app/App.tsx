@@ -7,6 +7,10 @@ import { EinkaufslisteView } from "../features/einkaufsliste/components/Einkaufs
 import { KontakteView } from "../features/kontakte/components/KontakteView";
 import { NotfallView } from "../features/notfall/components/NotfallView";
 import { TagebuchView } from "../features/tagebuch/components/TagebuchView";
+import { FlashcardsView } from "../features/flashcards/components/FlashcardsView";
+import { RezepteView } from "../features/rezepte/components/RezepteView";
+import { AutoView } from "../features/auto/components/AutoView";
+import { ErinnerungenView } from "../features/erinnerungen/components/ErinnerungenView";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 
@@ -19,6 +23,10 @@ const TABS = [
   { id: "kontakte", label: "👥 Kontakte" },
   { id: "notfall", label: "🚨 Notfall" },
   { id: "tagebuch", label: "📖 Tagebuch" },
+  { id: "flashcards", label: "🃏 Lernkarten" },
+  { id: "rezepte", label: "🍳 Rezepte" },
+  { id: "auto", label: "🚗 Auto" },
+  { id: "erinnerungen", label: "🔔 Erinnerungen" },
 ] as const;
 
 function App() {
@@ -46,6 +54,10 @@ function App() {
       {tab === "kontakte" && <KontakteView showToast={showToast} />}
       {tab === "notfall" && <NotfallView showToast={showToast} />}
       {tab === "tagebuch" && <TagebuchView showToast={showToast} />}
+      {tab === "flashcards" && <FlashcardsView showToast={showToast} />}
+      {tab === "rezepte" && <RezepteView showToast={showToast} />}
+      {tab === "auto" && <AutoView showToast={showToast} />}
+      {tab === "erinnerungen" && <ErinnerungenView showToast={showToast} />}
       <Toast message={message} />
     </div>
   );

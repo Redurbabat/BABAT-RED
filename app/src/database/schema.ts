@@ -124,6 +124,41 @@ export interface TagebuchEintrag {
   dank: string;
 }
 
+export interface Rezept {
+  id: string;
+  name: string;
+  kat: string;
+  port: string;
+  zeit: string;
+  zutaten: string;
+  anleitung: string;
+}
+
+export interface Flashcard {
+  id: string;
+  fachId: string;
+  front: string;
+  back: string;
+}
+
+export interface AutoEintrag {
+  id: string;
+  typ: "tanken" | "service" | "versicherung" | "sonstiges";
+  datum: string;
+  kmStand: number;
+  kosten: number;
+  liter: number;
+  notiz: string;
+}
+
+export interface Erinnerung {
+  id: string;
+  text: string;
+  zeit: number;
+  repeat: "einmal" | "taeglich" | "woechentlich";
+  erledigt: boolean;
+}
+
 export interface FinanzenState {
   eintraege: FinanzEintrag[];
   budget: number;
@@ -211,7 +246,7 @@ export interface AutoTrackingFahrzeug {
 }
 
 export interface AutoTracking {
-  eintraege: unknown[];
+  eintraege: AutoEintrag[];
   fahrzeug: AutoTrackingFahrzeug;
 }
 
@@ -242,9 +277,9 @@ export interface DB {
   tagebuch: TagebuchEintrag[];
   finanzen: FinanzenState;
   gewohnheiten: Gewohnheit[];
-  rezepte: unknown[];
+  rezepte: Rezept[];
   einkaufsliste: EinkaufItem[];
-  flashcards: unknown[];
+  flashcards: Flashcard[];
   pruefungen: unknown[];
   gesundheit: Gesundheit;
   buecher: Buch[];
@@ -259,7 +294,7 @@ export interface DB {
   finanzenExtra: FinanzenExtra;
   kontakte: Kontakt[];
   autoTracking: AutoTracking;
-  erinnerungen: unknown[];
+  erinnerungen: Erinnerung[];
   globalTimer: GlobalTimer;
   sprachen: Record<string, unknown>;
 }
