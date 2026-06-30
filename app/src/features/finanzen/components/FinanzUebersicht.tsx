@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { useDB } from "../../../hooks/useDB";
+import { useToast } from "../../../hooks/useToast";
+import { formatCHF } from "../../../utils/format";
+import { fmtDate, iso } from "../../../utils/date";
+import {
+  addEintrag,
+  deleteEintrag,
+  setBudget,
+  computeTotals,
+} from "../services/FinanzenService";
+
+interface FinanzUebersichtProps {
+  showToast: ReturnType<typeof useToast>["showToast"];
+}
+
+export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
+  const [db, update] = useDB();
+  const [betrag, setBetragInput] = useState("");
+  const [typ, setTyp] = useState<"ein" | "aus">("aus");
+  const [kat, setKat] = useState(db.finanzen.kategorien[0] ?? "Sonstiges");
+  const [date, setDate] = useState(iso(new Date()));
+  const [note, setNote] = useState("");
+
+  const eintraege = db.finanzen.eintraege;
+  const { einnahmen, ausgaben, bilanz } = computeTotals(eintraege);
+  const budget = db.finanzen.budget || 0;
+
+  function handleAdd() {
+    const b = parseFloat(betrag);
+    if (!b || b <= 0) {
+      showToast("Bitte Betrag eingeben.");
+      return;
+    }
+    update(addEintrag({ betrag: b, typ, kat, date, note }));
+    setBetragInput("");
+    setNote("");
+  }
+
+  function handleDelete(id: string) {
+    if (!window.confirm("Eintrag löschen?")) return;
+    update(deleteEintrag(id));
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div
+        style={{
+          background: "linear-gradient(135deg,#962fbf,#4f5bd5)",
+          borderRadius: 20,
+          padding: 20,
+          color: "#fff",
+        }}
+      >
+        <div style={{ fontSize: 11, opacity: 0.7, fontWeight: 700 }}>BILANZ</div>
+        <div style={{ fontSize: 32, fontWeight: 800, marginBottom: 12 }}>
+          {formatCHF(bilanz)}
+        </div>
+        <div style={{ display: "flex", gap: 16 }}>
+          <span>Einnahmen: +{formatCHF(einnahmen)}</span>
+          <span>Ausgaben: -{formatCHF(ausgaben)}</span>
+        </div>
+      </div>
+
+      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
+        <h2 style={{ marginTop: 0 }}>Eintrag hinzufügen</h2>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Betrag (CHF)"
+            value={betrag}
+            onChange={(e) => setBetragInput(e.target.value)}
+          />
+          <select value={typ} onChange={(e) => setTyp(e.target.value as "ein" | "aus")}>
+            <option value="aus">💸 Ausgabe</option>
+            <option value="ein">💰 Einnahme</option>
+          </select>
+          <select value={kat} onChange={(e) => setKat(e.target.value)}>
+            {db.finanzen.kategorien.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <input
+            placeholder="Notiz"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        </div>
+        <div style={{ marginBottom: 8 }}>
+          <label>
+            Monatsbudget (CHF){" "}
+            <input
+              type="number"
+              value={budget || ""}
+              onChange={(e) => update(setBudget(parseFloat(e.target.value) || 0))}
+              style={{ width: 100 }}
+            />
+          </label>
+        </div>
+        <button onClick={handleAdd}>＋ Hinzufügen</button>
+      </div>
+
+      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
+        <h2 style={{ marginTop: 0 }}>Einträge ({eintraege.length})</h2>
+        {eintraege.length === 0 && <p>📭 Keine Einträge.</p>}
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <tbody>
+            {[...eintraege]
+              .sort((a, b) => b.date.localeCompare(a.date))
+              .map((e) => (
+                <tr key={e.id}>
+                  <td>{fmtDate(e.date)}</td>
+                  <td>{e.kat}</td>
+                  <td style={{ color: e.typ === "ein" ? "#22c55e" : "#ef4444" }}>
+                    {e.typ === "ein" ? "+" : "-"}
+                    {formatCHF(e.betrag)}
+                  </td>
+                  <td>{e.note}</td>
+                  <td>
+                    <button onClick={() => handleDelete(e.id)}>✕</button>
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

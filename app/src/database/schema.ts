@@ -1,0 +1,278 @@
+export interface Profil {
+  name: string;
+  emoji: string;
+  email: string;
+}
+
+export interface Theme {
+  grad1: string;
+  grad2: string;
+  grad3: string;
+  grad4: string;
+  accent: string;
+  bg: string;
+  mode: string;
+}
+
+export interface SyncConfig {
+  url: string;
+  key: string;
+  id: string;
+  auto: boolean;
+}
+
+export interface Settings {
+  feiertage: boolean;
+  lohn: number;
+  sollProTag: number;
+  sollProWoche: number;
+  lastBackup: string | null;
+  lang: string;
+  autoLockMin: number;
+  loginMode: string;
+  sync: SyncConfig;
+  suchverlauf: string[];
+  kmRate: number;
+  hiddenKats: string[];
+  backupHistory: unknown[];
+  workspace: string;
+  activeTab: string | null;
+}
+
+export interface Kategorie {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface FinanzEintrag {
+  id: string;
+  betrag: number;
+  typ: "ein" | "aus";
+  kat: string;
+  date: string;
+  note: string;
+  quelle: string;
+}
+
+export interface FinanzenState {
+  eintraege: FinanzEintrag[];
+  budget: number;
+  kategorien: string[];
+}
+
+export interface Schuld {
+  id: string;
+  name: string;
+  betrag: number;
+  typ: "ich" | "mir";
+  date: string;
+}
+
+export interface SparZiel {
+  id: string;
+  name: string;
+  ziel: number;
+  aktuell: number;
+}
+
+export interface InvestKonto {
+  betrag: number;
+  [key: string]: unknown;
+}
+
+export interface InvestEdelmetall {
+  gramm: number;
+  kaufpreis: number;
+  aktuellerPreis?: number;
+  [key: string]: unknown;
+}
+
+export interface InvestAktie {
+  stueck: number;
+  kaufpreis: number;
+  aktuellerPreis?: number;
+  [key: string]: unknown;
+}
+
+export interface InvestKrypto {
+  menge: number;
+  kaufpreis: number;
+  aktuellerPreis?: number;
+  [key: string]: unknown;
+}
+
+export interface Investitionen {
+  aktien: InvestAktie[];
+  krypto: InvestKrypto[];
+  gold: InvestEdelmetall[];
+  konten: InvestKonto[];
+}
+
+export interface FinanzenExtra {
+  sparZiele: SparZiel[];
+  wiederkehrend: unknown[];
+  schulden: Schuld[];
+  katLimits?: Record<string, number>;
+  regeln?: unknown[];
+  gelerntKats?: Record<string, string>;
+  monatsabschluesse?: unknown[];
+  investitionen?: Investitionen;
+  kryptoLiveTs?: string | null;
+  goldLiveTs?: string | null;
+}
+
+export interface Gesundheit {
+  gewicht: unknown[];
+  schlaf: unknown[];
+  blutdruck: unknown[];
+  wasser: unknown[];
+  medikamente?: unknown[];
+}
+
+export interface UrlaubsTage {
+  gesamt: number;
+  genommen: number;
+}
+
+export interface AutoTrackingFahrzeug {
+  name: string;
+  kennzeichen: string;
+  km: number;
+}
+
+export interface AutoTracking {
+  eintraege: unknown[];
+  fahrzeug: AutoTrackingFahrzeug;
+}
+
+export interface GlobalTimer {
+  aktiv: boolean;
+  sek: number;
+  label: string;
+}
+
+export interface DB {
+  pwHash: string | null;
+  pinHash: string | null;
+  profil: Profil;
+  theme: Theme;
+  settings: Settings;
+  zitatVerlauf: unknown[];
+  kalender: unknown[];
+  kategorien: Kategorie[];
+  semester: unknown[];
+  faecher: unknown[];
+  stundenplan: unknown[];
+  hausaufgaben: unknown[];
+  todos: unknown[];
+  baustellen: { id: string; name: string }[];
+  baustelle: unknown[];
+  notfallKontakte: unknown[];
+  passwoerter: unknown[];
+  tagebuch: unknown[];
+  finanzen: FinanzenState;
+  gewohnheiten: unknown[];
+  rezepte: unknown[];
+  einkaufsliste: unknown[];
+  flashcards: unknown[];
+  pruefungen: unknown[];
+  gesundheit: Gesundheit;
+  buecher: unknown[];
+  ziele: unknown[];
+  letzteAktionen: unknown[];
+  schnellNotiz: string;
+  lieblingsZitate: unknown[];
+  nutzungsStats: Record<string, unknown>;
+  kollegen: unknown[];
+  materialien: unknown[];
+  urlaubsTage: UrlaubsTage;
+  finanzenExtra: FinanzenExtra;
+  kontakte: unknown[];
+  autoTracking: AutoTracking;
+  erinnerungen: unknown[];
+  globalTimer: GlobalTimer;
+  sprachen: Record<string, unknown>;
+}
+
+export function createDefaultDB(): DB {
+  return {
+    pwHash: null,
+    pinHash: null,
+    profil: { name: "Ich", emoji: "🙂", email: "" },
+    theme: {
+      grad1: "#feda75",
+      grad2: "#d62976",
+      grad3: "#962fbf",
+      grad4: "#4f5bd5",
+      accent: "#d62976",
+      bg: "#fafafa",
+      mode: "hell",
+    },
+    settings: {
+      feiertage: true,
+      lohn: 0,
+      sollProTag: 8,
+      sollProWoche: 40,
+      lastBackup: null,
+      lang: "de",
+      autoLockMin: 0,
+      loginMode: "pw",
+      sync: { url: "", key: "", id: "meine-daten", auto: false },
+      suchverlauf: [],
+      kmRate: 0.7,
+      hiddenKats: [],
+      backupHistory: [],
+      workspace: "privat",
+      activeTab: null,
+    },
+    zitatVerlauf: [],
+    kalender: [],
+    kategorien: [
+      { id: "k1", name: "Termin", color: "#4f5bd5" },
+      { id: "k2", name: "Ferien", color: "#22c55e" },
+      { id: "k3", name: "Schule", color: "#d62976" },
+      { id: "k4", name: "Privat", color: "#f59e0b" },
+      { id: "k5", name: "Geburtstag", color: "#f97316" },
+    ],
+    semester: [],
+    faecher: [],
+    stundenplan: [],
+    hausaufgaben: [],
+    todos: [],
+    baustellen: [{ id: "b0", name: "Standard" }],
+    baustelle: [],
+    notfallKontakte: [],
+    passwoerter: [],
+    tagebuch: [],
+    finanzen: {
+      eintraege: [],
+      budget: 0,
+      kategorien: ["Essen", "Transport", "Freizeit", "Sonstiges"],
+    },
+    gewohnheiten: [],
+    rezepte: [],
+    einkaufsliste: [],
+    flashcards: [],
+    pruefungen: [],
+    gesundheit: { gewicht: [], schlaf: [], blutdruck: [], wasser: [] },
+    buecher: [],
+    ziele: [],
+    letzteAktionen: [],
+    schnellNotiz: "",
+    lieblingsZitate: [],
+    nutzungsStats: {},
+    kollegen: [],
+    materialien: [],
+    urlaubsTage: { gesamt: 30, genommen: 0 },
+    finanzenExtra: { sparZiele: [], wiederkehrend: [], schulden: [] },
+    kontakte: [],
+    autoTracking: {
+      eintraege: [],
+      fahrzeug: { name: "Mein Auto", kennzeichen: "", km: 0 },
+    },
+    erinnerungen: [],
+    globalTimer: { aktiv: false, sek: 0, label: "" },
+    sprachen: {},
+  };
+}
