@@ -180,6 +180,7 @@ function unlock(){
     document.getElementById("avatarBtn").title=_sbUser.email||"";
   }
   applyLang();
+  unlockSync();
   seedInitialData();
   renderAll(); renderFAB(); checkBackupReminder(); startAutoLock(); scheduleHANotifications();
   if(typeof checkBirthdays==="function")try{checkBirthdays();}catch(e){}

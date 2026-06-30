@@ -147,7 +147,7 @@ function renderXPBar(){
 /* ============================
    FEATURE 10 — STREAK HEATMAP
    ============================ */
-function renderHeatmap(dates,el){
+function renderHeatmapStreak(dates,el){
   if(!el)return;
   const dateSet=new Set(dates||[]);
   const today=new Date();

@@ -467,9 +467,9 @@ ${typeof renderXPBar==="function"?renderXPBar():""}
   // Render heatmap after DOM update
   setTimeout(()=>{
     const hel=document.getElementById("lernenHeatmap");
-    if(hel&&typeof renderHeatmap==="function"){
+    if(hel&&typeof renderHeatmapStreak==="function"){
       const gwDates=gwh.flatMap(g=>g.checks||[]);
-      renderHeatmap([...new Set(gwDates)],hel);
+      renderHeatmapStreak([...new Set(gwDates)],hel);
     }
   },50);
 }
