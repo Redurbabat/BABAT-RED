@@ -367,6 +367,8 @@ function renderFinInvestitionen(el,nav){
   </div>
 </div>
 
+${finPortfolioUebersicht(inv)?`<div style="margin-bottom:16px">${finPortfolioUebersicht(inv)}</div>`:""}
+
 <div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto">
   ${tabs.map(t=>`<button onclick="_invTab='${t}';renderFinInvestitionen(document.getElementById('view-finanzen'),'')" style="flex-shrink:0;background:${_invTab===t?"var(--ws-color)":"var(--panel2)"};color:${_invTab===t?"#fff":"var(--txt)"};border:none;border-radius:12px;padding:8px 16px;cursor:pointer;font-weight:600;font-size:13px">${{aktien:"📈 Aktien",krypto:"🪙 Krypto",gold:"🥇 Gold",konten:"🏦 Konten"}[t]}</button>`).join("")}
 </div>
@@ -493,7 +495,7 @@ function finPortfolioUebersicht(inv){
   const kontW=(inv.konten||[]).reduce((s,k)=>s+k.betrag,0);
   const total=aktW+krypW+goldW+kontW;
   if(!total)return"";
-  const items=[{l:"📈 Aktien",v:aktW,col:"#4f5bd5"},{l:"🪙 Krypto",v:krypW,col:"#f59e0b"},{l:"🥇 Gold",v:goldW,col:"#f59e0b"},{l:"🏦 Konten",v:kontW,col:"#22c55e"}].filter(i=>i.v>0);
+  const items=[{l:"📈 Aktien",v:aktW,col:"#4f5bd5"},{l:"🪙 Krypto",v:krypW,col:"#f59e0b"},{l:"🥇 Gold",v:goldW,col:"#eab308"},{l:"🏦 Konten",v:kontW,col:"#22c55e"}].filter(i=>i.v>0);
   return`<div class="card" style="margin-bottom:0"><h2 style="margin-bottom:12px">📊 Portfolio-Übersicht</h2><div style="font-size:24px;font-weight:800;margin-bottom:12px">CHF ${total.toFixed(0)}</div><div style="display:flex;height:10px;border-radius:99px;overflow:hidden;margin-bottom:10px">${items.map(i=>`<div style="width:${Math.round(i.v/total*100)}%;background:${i.col}"></div>`).join("")}</div><div style="display:flex;flex-wrap:wrap;gap:8px">${items.map(i=>`<div style="flex:1;min-width:80px;background:var(--panel2);border-radius:10px;padding:8px;text-align:center"><div style="font-size:11px;color:var(--muted)">${i.l}</div><div style="font-weight:700;font-size:14px">${i.v.toFixed(0)}</div><div style="font-size:10px;color:var(--muted)">${Math.round(i.v/total*100)}%</div></div>`).join("")}</div></div>`;
 }
 function finInvKontenHtml(inv){

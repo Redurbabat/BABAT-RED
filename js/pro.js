@@ -329,7 +329,7 @@ function showBiometricLoginBtn(){
    ============================ */
 function setupAutoBackup(){
   const last=DB?.settings?.lastBackup;
-  if(!last||Date.now()-last>22*3600*1000)performAutoBackup();
+  if(!last||Date.now()-new Date(last).getTime()>22*3600*1000)performAutoBackup();
 }
 
 function performAutoBackup(){
