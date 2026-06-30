@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HomeView } from "../features/home/components/HomeView";
 import { FinanzenView } from "../features/finanzen/components/FinanzenView";
 import { GewohnheitenView } from "../features/gewohnheiten/components/GewohnheitenView";
 import { ZieleView } from "../features/ziele/components/ZieleView";
@@ -24,6 +25,7 @@ import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 
 const TABS = [
+  { id: "home", label: "🏠 Home" },
   { id: "finanzen", label: "💰 Finanzen" },
   { id: "gewohnheiten", label: "🏅 Gewohnheiten" },
   { id: "ziele", label: "🎯 Ziele" },
@@ -48,7 +50,7 @@ const TABS = [
 ] as const;
 
 function App() {
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("finanzen");
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("home");
   const { message, showToast } = useToast();
 
   return (
@@ -64,6 +66,7 @@ function App() {
           </button>
         ))}
       </div>
+      {tab === "home" && <HomeView onNavigate={(t) => setTab(t as (typeof TABS)[number]["id"])} />}
       {tab === "finanzen" && <FinanzenView />}
       {tab === "gewohnheiten" && <GewohnheitenView showToast={showToast} />}
       {tab === "ziele" && <ZieleView showToast={showToast} />}
