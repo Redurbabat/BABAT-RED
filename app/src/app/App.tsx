@@ -4,6 +4,9 @@ import { GewohnheitenView } from "../features/gewohnheiten/components/Gewohnheit
 import { ZieleView } from "../features/ziele/components/ZieleView";
 import { BuecherView } from "../features/buecher/components/BuecherView";
 import { EinkaufslisteView } from "../features/einkaufsliste/components/EinkaufslisteView";
+import { KontakteView } from "../features/kontakte/components/KontakteView";
+import { NotfallView } from "../features/notfall/components/NotfallView";
+import { TagebuchView } from "../features/tagebuch/components/TagebuchView";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 
@@ -13,6 +16,9 @@ const TABS = [
   { id: "ziele", label: "🎯 Ziele" },
   { id: "buecher", label: "📚 Bücher" },
   { id: "einkaufsliste", label: "🛒 Einkaufsliste" },
+  { id: "kontakte", label: "👥 Kontakte" },
+  { id: "notfall", label: "🚨 Notfall" },
+  { id: "tagebuch", label: "📖 Tagebuch" },
 ] as const;
 
 function App() {
@@ -37,6 +43,9 @@ function App() {
       {tab === "ziele" && <ZieleView showToast={showToast} />}
       {tab === "buecher" && <BuecherView showToast={showToast} />}
       {tab === "einkaufsliste" && <EinkaufslisteView showToast={showToast} />}
+      {tab === "kontakte" && <KontakteView showToast={showToast} />}
+      {tab === "notfall" && <NotfallView showToast={showToast} />}
+      {tab === "tagebuch" && <TagebuchView showToast={showToast} />}
       <Toast message={message} />
     </div>
   );

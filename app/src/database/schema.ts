@@ -97,6 +97,33 @@ export interface EinkaufItem {
   done: boolean;
 }
 
+export interface Kontakt {
+  id: string;
+  name: string;
+  ico: string;
+  tel: string;
+  email: string;
+  geb: string;
+  gruppe: string;
+  notiz: string;
+}
+
+export interface NotfallKontakt {
+  id: string;
+  name: string;
+  tel: string;
+  rel: string;
+  note: string;
+}
+
+export interface TagebuchEintrag {
+  id: string;
+  date: string;
+  mood: string;
+  text: string;
+  dank: string;
+}
+
 export interface FinanzenState {
   eintraege: FinanzEintrag[];
   budget: number;
@@ -210,9 +237,9 @@ export interface DB {
   todos: unknown[];
   baustellen: { id: string; name: string }[];
   baustelle: unknown[];
-  notfallKontakte: unknown[];
+  notfallKontakte: NotfallKontakt[];
   passwoerter: unknown[];
-  tagebuch: unknown[];
+  tagebuch: TagebuchEintrag[];
   finanzen: FinanzenState;
   gewohnheiten: Gewohnheit[];
   rezepte: unknown[];
@@ -230,7 +257,7 @@ export interface DB {
   materialien: unknown[];
   urlaubsTage: UrlaubsTage;
   finanzenExtra: FinanzenExtra;
-  kontakte: unknown[];
+  kontakte: Kontakt[];
   autoTracking: AutoTracking;
   erinnerungen: unknown[];
   globalTimer: GlobalTimer;
