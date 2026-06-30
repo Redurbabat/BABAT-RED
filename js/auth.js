@@ -167,8 +167,8 @@ function initGate(){
 function unlock(){
   document.getElementById("gate").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
-  document.getElementById("splash").style.opacity="0";
-  setTimeout(()=>document.getElementById("splash").style.display="none",300);
+  const _splash=document.getElementById("splash");
+  if(_splash){ _splash.style.opacity="0"; setTimeout(()=>{const s2=document.getElementById("splash");if(s2)s2.style.display="none";},300); }
   if(_sbUser&&DB.profil.name==="Ich"&&_sbUser.user_metadata?.name) DB.profil.name=_sbUser.user_metadata.name;
   updateAvatar();
   // Abmelden-Button zeigen
@@ -182,6 +182,7 @@ function unlock(){
   applyLang();
   seedInitialData();
   renderAll(); renderFAB(); checkBackupReminder(); startAutoLock(); scheduleHANotifications();
+  if(typeof checkBirthdays==="function")try{checkBirthdays();}catch(e){}
   showWorkspace(DB.settings.workspace||"privat", true); showOnboarding();
   setTimeout(checkPendingListToken,800);
   setTimeout(checkVersionAndBackup,1500);
@@ -264,9 +265,13 @@ function forgotPassword(){forgotPasswordSB();}
 
 /* ===================== AUTO-SPERRE ===================== */
 let _lockTimer=null;
-function startAutoLock(){ clearTimeout(_lockTimer); const min=parseInt(DB.settings.autoLockMin)||0; if(!min)return;
-  const reset=()=>{ clearTimeout(_lockTimer); _lockTimer=setTimeout(()=>{ softLock(); }, min*60000); };
-  ["click","keydown","touchstart"].forEach(e=>document.addEventListener(e,reset,{passive:true})); reset(); }
+let _autoLockReset=null;
+function startAutoLock(){
+  clearTimeout(_lockTimer);
+  if(_autoLockReset){ ["click","keydown","touchstart"].forEach(e=>document.removeEventListener(e,_autoLockReset)); _autoLockReset=null; }
+  const min=parseInt(DB.settings.autoLockMin)||0; if(!min)return;
+  _autoLockReset=()=>{ clearTimeout(_lockTimer); _lockTimer=setTimeout(()=>{ softLock(); }, min*60000); };
+  ["click","keydown","touchstart"].forEach(e=>document.addEventListener(e,_autoLockReset,{passive:true})); _autoLockReset(); }
 
 /* ===================== FAB SCHNELL-EINTRAG ===================== */
 function renderFAB(){ let fab=document.getElementById("fab"); if(!fab){fab=document.createElement("div");fab.id="fab";document.body.appendChild(fab);}

@@ -1574,9 +1574,10 @@ function openCamera(inputId){document.getElementById(inputId)?.setAttribute("cap
 /* ===== KI-LERNPLAN (Feature 11) ===== */
 function kiLernplan(pruefungId){
   const p=(DB.pruefungen||[]).find(x=>x.id===pruefungId);if(!p){showBackupToast("Prüfung nicht gefunden.");return;}
-  const heute=new Date();const pruef=new Date(p.datum);const daysLeft=Math.round((pruef-heute)/86400000);
+  const heute=new Date();const pruef=new Date(p.date);const daysLeft=Math.round((pruef-heute)/86400000);
   if(daysLeft<=0){showBackupToast("Prüfung liegt in der Vergangenheit.");return;}
   const fach=DB.faecher.find(f=>f.id===p.fachId);
+  const fachNm=fachName(p.fachId);
   const avg=fach?fachSchnitt(fach):null;
   const intensity=avg&&avg>3?"intensiv":"normal";
   const plan=[];
@@ -1591,14 +1592,14 @@ function kiLernplan(pruefungId){
   document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="max-width:440px;max-height:90vh;overflow:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="margin:0">🧠 KI-Lernplan</h2><button class="icon" onclick="closeModal()">✕</button></div>
     <div style="padding:12px;border-radius:12px;background:linear-gradient(135deg,var(--grad2),var(--grad4));color:#fff;margin-bottom:16px">
-      <div style="font-weight:800;font-size:16px">${esc(p.fach||p.titel||"Prüfung")}</div>
-      <div style="opacity:.85;margin-top:4px">📅 ${fmtDate(p.datum)} · ⏳ noch ${daysLeft} Tage · Lernmodus: ${intensity}</div>
+      <div style="font-weight:800;font-size:16px">${esc(fachNm||p.titel||"Prüfung")}</div>
+      <div style="opacity:.85;margin-top:4px">📅 ${fmtDate(p.date)} · ⏳ noch ${daysLeft} Tage · Lernmodus: ${intensity}</div>
       ${avg?`<div style="opacity:.85;margin-top:2px">Aktueller Schnitt: ${avg.toFixed(2)} → ${avg>3?"Mehr Übung nötig":"Guter Stand!"}</div>`:""}
     </div>
     <div style="max-height:400px;overflow-y:auto">${plan.map(t=>`<div style="display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;background:var(--panel2);margin-bottom:8px">
       <div style="min-width:50px;text-align:center"><div style="font-size:11px;color:var(--muted)">${["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(t.date).getDay()]}</div><div style="font-weight:700;font-size:13px">${fmtDate(t.date).slice(0,5)}</div></div>
       <div style="flex:1"><div style="font-weight:600;font-size:13px">${t.fokus}</div><div class="muted" style="font-size:12px">⏱ ${t.minuten} Min Lernzeit</div></div>
-      <button class="ok small" onclick="addKalenderLernblock('${t.date}','${esc(p.fach||"Lernen")}',${t.minuten})">＋</button>
+      <button class="ok small" onclick="addKalenderLernblock('${t.date}','${esc(fachNm||"Lernen")}',${t.minuten})">＋</button>
     </div>`).join("")}</div>
     <button class="grad" style="width:100%;margin-top:12px" onclick="closeModal()">Fertig!</button>
   </div></div>`;
@@ -2610,7 +2611,7 @@ function renderPruefungenEnhanced(){
     <div class="row"><div class="field"><label>Fach</label><select id="pr_fach"><option value="">– Fach wählen –</option>${DB.faecher.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select></div><div class="field"><label>Datum</label><input type="date" id="pr_date" value="${today}"></div></div>
     <div class="row"><div class="field"><label>Thema / Was kommt dran?</label><input id="pr_titel" placeholder="z.B. Kapitel 3, Integralrechnung"></div><div class="field" style="max-width:120px"><label>Gewichtung</label><input type="number" id="pr_gew" value="1" min="0.5" step="0.5"></div></div>
     <button class="grad" onclick="addPruefung()">＋ Hinzufügen</button></div>
-  ${up.length?`<div class="card"><h2>📅 Anstehend (${up.length})</h2>${up.map(p=>{const d=Math.round((new Date(p.date)-new Date(today))/86400000);const col=d<=2?"var(--danger)":d<=7?"var(--warn)":"var(--accent2)";const lernplan=d<=7?`<div style="margin-top:8px;padding:8px;background:var(--panel2);border-radius:10px;font-size:12px">💡 ${d<=2?`<strong style="color:var(--danger)">Sofort lernen!</strong>`:d<=4?`Heute + morgen je ${Math.round(60/d)} Min`:d<=7?`Täglich ${Math.round(90/d)} Min bis zur Prüfung`:""}</div>`:"";return`<div style="padding:12px;border-radius:14px;background:var(--panel2);margin-bottom:10px;border-left:4px solid ${col}"><div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${esc(fachName(p.fachId))}</strong>${p.titel?` — ${esc(p.titel)}`:""}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost small" onclick="pruefungZuKalender('${p.id}')" title="In Kalender eintragen">📅 Kalender</button><button class="danger small" onclick="delPruefung('${p.id}')">✕</button></div></div><div style="margin-top:6px;display:flex;gap:10px;flex-wrap:wrap"><span class="pill" style="background:${col};color:#fff">${d===0?"Heute!":d===1?"Morgen!":d+" Tage"}</span><span class="muted">${fmtDate(p.date)}</span>${p.gew?`<span class="muted">Gew: ${p.gew}×</span>`:""}</div>${lernplan}</div>`;}).join("")}</div>`:""}
+  ${up.length?`<div class="card"><h2>📅 Anstehend (${up.length})</h2>${up.map(p=>{const d=Math.round((new Date(p.date)-new Date(today))/86400000);const col=d<=2?"var(--danger)":d<=7?"var(--warn)":"var(--accent2)";const lernplan=d<=7?`<div style="margin-top:8px;padding:8px;background:var(--panel2);border-radius:10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>💡 ${d<=2?`<strong style="color:var(--danger)">Sofort lernen!</strong>`:d<=4?`Heute + morgen je ${Math.round(60/d)} Min`:d<=7?`Täglich ${Math.round(90/d)} Min bis zur Prüfung`:""}</span><button class="ghost small" onclick="kiLernplan('${p.id}')" title="KI-Lernplan erstellen">🧠 Lernplan</button></div>`:"";return`<div style="padding:12px;border-radius:14px;background:var(--panel2);margin-bottom:10px;border-left:4px solid ${col}"><div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${esc(fachName(p.fachId))}</strong>${p.titel?` — ${esc(p.titel)}`:""}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost small" onclick="pruefungZuKalender('${p.id}')" title="In Kalender eintragen">📅 Kalender</button><button class="danger small" onclick="delPruefung('${p.id}')">✕</button></div></div><div style="margin-top:6px;display:flex;gap:10px;flex-wrap:wrap"><span class="pill" style="background:${col};color:#fff">${d===0?"Heute!":d===1?"Morgen!":d+" Tage"}</span><span class="muted">${fmtDate(p.date)}</span>${p.gew?`<span class="muted">Gew: ${p.gew}×</span>`:""}</div>${lernplan}</div>`;}).join("")}</div>`:""}
   ${past.length?`<div class="card"><h2>✅ Vergangen</h2>${past.slice(0,5).map(p=>`<div style="padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px;opacity:.6"><strong>${esc(fachName(p.fachId))}</strong>${p.titel?` — ${esc(p.titel)}`:""} <span class="muted">· ${fmtDate(p.date)}</span></div>`).join("")}</div>`:""}`;
 }
 
