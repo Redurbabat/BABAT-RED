@@ -18,6 +18,7 @@ import { SchuleView } from "../features/schule/components/SchuleView";
 import { SprachenView } from "../features/sprachen/components/SprachenView";
 import { ElektrikerView } from "../features/elektriker/components/ElektrikerView";
 import { PasswortView } from "../features/passwort/components/PasswortView";
+import { EinstellungenView } from "../features/einstellungen/components/EinstellungenView";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 
@@ -41,6 +42,7 @@ const TABS = [
   { id: "sprachen", label: "🗣️ Sprachen" },
   { id: "elektriker", label: "⚡ Elektriker" },
   { id: "passwort", label: "🔑 Passwort-Tresor" },
+  { id: "einstellungen", label: "⚙️ Einstellungen" },
 ] as const;
 
 function App() {
@@ -79,6 +81,7 @@ function App() {
       {tab === "sprachen" && <SprachenView showToast={showToast} />}
       {tab === "elektriker" && <ElektrikerView showToast={showToast} />}
       {tab === "passwort" && <PasswortView showToast={showToast} />}
+      {tab === "einstellungen" && <EinstellungenView showToast={showToast} />}
       <Toast message={message} />
     </div>
   );

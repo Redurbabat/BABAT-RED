@@ -59,6 +59,8 @@ export interface Settings {
   workspace: string;
   activeTab: string | null;
   passwordVault?: VaultMeta;
+  fontSize?: string;
+  baselFerien?: boolean;
 }
 
 export interface Kategorie {
