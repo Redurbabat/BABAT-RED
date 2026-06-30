@@ -755,7 +755,7 @@ function getNextGrammName(d){
 }
 
 function spSetNiveau(lang,val){spDB(lang).niveau=val;save();renderSprachen();}
-function spSetZiel(lang,val){spDB(lang).ziel=val;save();}
+function spSetZiel(lang,val){spDB(lang).ziel=val;save();renderSprachen();}
 
 /* ===== VOKABULAR ===== */
 function renderSpVokabular(el){
@@ -1350,7 +1350,7 @@ async function spWritingCheck(){
   const words=text.split(/\s+/).filter(w=>w.length>0).length;
   if(words<5){showToast("Bitte schreibe mindestens ein paar Sätze.");return;}
 
-  const apiKey=DB.apiKey||localStorage.getItem('anthropic_api_key');
+  const apiKey=DB.settings?.claudeApiKey||localStorage.getItem('anthropic_api_key');
   if(!apiKey){
     showToast("Kein KI-API-Key gespeichert. Bitte in Einstellungen → KI-Assistent einrichten.");
     if(typeof showAPIKeySetup==='function')showAPIKeySetup();

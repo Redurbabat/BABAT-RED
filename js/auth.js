@@ -36,7 +36,7 @@ function gateLang(l){
   if(labels[0])labels[0].textContent=t("email");
   if(labels[1])labels[1].textContent=t("passwort_eingabe");
   // Highlight active lang button
-  ["de","en","ku"].forEach(x=>{const btn=document.getElementById("gate_lang_"+x);if(btn)btn.className=x===l?"grad small":"ghost small";btn&&(btn.style.cssText="font-size:12px;padding:5px 10px");});
+  Object.keys(LANGS).forEach(x=>{const btn=document.getElementById("gate_lang_"+x);if(btn)btn.className=x===l?"grad small":"ghost small";btn&&(btn.style.cssText="font-size:12px;padding:5px 10px");});
 }
 function toggleGateMode(){
   _gateMode=_gateMode==="login"?"register":"login";
@@ -257,6 +257,7 @@ function confirmLogout(){
 async function forgotPasswordSB(){
   const email=(document.getElementById("sbEmail")?.value||"").trim();
   if(!email){document.getElementById("gateErr").textContent="❌ Bitte zuerst E-Mail eingeben.";return;}
+  if(!sb){document.getElementById("gateErr").style.color="var(--warn)";document.getElementById("gateErr").textContent="⚠️ Keine Verbindung zu Supabase — Passwort-Reset offline nicht möglich.";return;}
   const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
   if(error)document.getElementById("gateErr").textContent="❌ "+error.message;
   else{document.getElementById("gateErr").style.color="var(--accent2)";document.getElementById("gateErr").textContent="✅ Reset-Link an "+email+" gesendet!";}

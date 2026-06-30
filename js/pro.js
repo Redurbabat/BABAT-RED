@@ -47,7 +47,7 @@ function launchKonfetti(){
 const XP_ACTIONS={
   vokabel_richtig:5,hausaufgabe_erledigt:15,note_eingetragen:10,
   gewohnheit_check:10,tagebuch_eintrag:20,pruefung_bestanden:50,
-  streak_7tage:100,streak_30tage:500,lernzeit_30min:25,
+  streak_7tage:100,streak_30tage:500,lernzeit_30min:25,richtige_antwort:10,
 };
 
 const ACHIEVEMENTS=[
@@ -272,56 +272,6 @@ function renderSVGPieChart(data,size){
     return`<path d="M${cx},${cy}L${x1},${y1}A${r},${r} 0 ${lg} 1 ${x2},${y2}Z" fill="${d.color||"var(--accent)"}" opacity=".88"><title>${esc(d.label)}: ${d.value}</title></path>`;
   });
   return`<svg viewBox="0 0 ${size} ${size}" style="width:${size}px;height:${size}px">${slices.join("")}</svg>`;
-}
-
-/* ============================
-   FEATURE 16 — WEBAUTHN / BIOMETRIE
-   ============================ */
-async function setupBiometricAuth(){
-  if(!window.PublicKeyCredential){showToast&&showToast("Biometrie nicht verfügbar");return;}
-  try{
-    const ch=crypto.getRandomValues(new Uint8Array(32));
-    const email=(DB?.settings?.email)||"user@babat.app";
-    const uid=new TextEncoder().encode(email);
-    const cred=await navigator.credentials.create({publicKey:{
-      challenge:ch,rp:{name:"BABAT RED",id:location.hostname},
-      user:{id:uid,name:email,displayName:"BABAT RED"},
-      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
-      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},
-      timeout:60000,
-    }});
-    if(!DB.settings)DB.settings={};
-    DB.settings.biometricCredId=[...new Uint8Array(cred.rawId)];
-    DB.settings.biometricEnabled=true;
-    if(typeof save==="function")save();
-    showToast&&showToast("Biometrie eingerichtet 🔐",3000);
-  }catch(e){if(e.name!=="NotAllowedError")showToast&&showToast("Biometrie-Fehler: "+e.message);}
-}
-
-async function biometricLogin(){
-  if(!window.PublicKeyCredential||!DB?.settings?.biometricCredId)return false;
-  try{
-    const ch=crypto.getRandomValues(new Uint8Array(32));
-    const credId=new Uint8Array(DB.settings.biometricCredId);
-    await navigator.credentials.get({publicKey:{challenge:ch,rpId:location.hostname,allowCredentials:[{type:"public-key",id:credId}],userVerification:"required",timeout:60000}});
-    return true;
-  }catch(e){return false;}
-}
-
-function showBiometricLoginBtn(){
-  if(!DB?.settings?.biometricEnabled)return;
-  if(document.getElementById("biometricBtn"))return;
-  const card=document.querySelector("#gate .card");if(!card)return;
-  const btn=document.createElement("button");
-  btn.id="biometricBtn";btn.className="ghost";
-  btn.style.cssText="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px";
-  btn.innerHTML="🔐 Mit Face ID / Touch ID";
-  btn.onclick=async()=>{
-    const ok=await biometricLogin();
-    if(ok){btn.innerHTML="✅ Authentifiziert";setTimeout(()=>typeof gateSubmit==="function"&&gateSubmit(),400);}
-    else showToast&&showToast("Authentifizierung fehlgeschlagen");
-  };
-  card.appendChild(btn);
 }
 
 /* ============================
@@ -625,7 +575,6 @@ ${_spFlipped?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
     launchKonfetti,addXP,renderXPBar,checkAchievements,showAchievementUnlocked,
     renderHeatmap,showQRModal,startVoiceInput,voiceInputField,
     calcTrend,renderNoteTrendSVG,renderSVGBarChart,renderSVGPieChart,
-    setupBiometricAuth,biometricLogin,showBiometricLoginBtn,
     setupAutoBackup,performAutoBackup,restoreBackup,showBackupManager,listBackups,
     showAIAssistant,sendAIMessage,showAILernplan,showAPIKeySetup,saveAPIKey,
     startSharedList,broadcastListUpdate,showShareListModal,

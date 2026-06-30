@@ -46,7 +46,7 @@ function finErkenneHaendler(text){
   for(const r of regeln){
     if(!r.aktiv) continue;
     const wert=(r.wert||"").toLowerCase();
-    const feld=(r.bedingung==="text")?n:n;
+    const feld=n;
     if(r.operator==="enthaelt"&&feld.includes(wert)) return r.kategorie;
     if(r.operator==="beginnt"&&feld.startsWith(wert)) return r.kategorie;
   }
@@ -669,11 +669,11 @@ function renderFinAnalyse(el,nav){
 <div class="card">
   <h2>🤖 KI-Finanzanalyse</h2>
   <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Lass Claude deine Finanzdaten analysieren und erhalte persönliche Empfehlungen.</div>
-  ${!DB.apiKey?`<div style="background:#f59e0b22;border:1px solid #f59e0b44;border-radius:12px;padding:14px;margin-bottom:14px">
+  ${!DB.settings?.claudeApiKey?`<div style="background:#f59e0b22;border:1px solid #f59e0b44;border-radius:12px;padding:14px;margin-bottom:14px">
     <div style="font-weight:600;margin-bottom:6px">⚠️ Kein API-Key</div>
     <div style="font-size:13px">Bitte zuerst den Anthropic API-Key in den Einstellungen eingeben.</div>
   </div>`:""}
-  <button onclick="finAnalyseStarten()" class="grad" style="width:100%;margin-bottom:14px" ${!DB.apiKey?"disabled":""}>🤖 Analyse starten</button>
+  <button onclick="finAnalyseStarten()" class="grad" style="width:100%;margin-bottom:14px" ${!DB.settings?.claudeApiKey?"disabled":""}>🤖 Analyse starten</button>
   <div id="fin_analyse_result"></div>
 </div>
 
@@ -729,7 +729,7 @@ function finSofortUebersicht(){
 async function finAnalyseStarten(){
   const res=document.getElementById("fin_analyse_result");
   if(!res) return;
-  if(!DB.apiKey){showBackupToast("Kein API-Key in Einstellungen.");return;}
+  if(!DB.settings?.claudeApiKey){showBackupToast("Kein API-Key in Einstellungen.");return;}
   res.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:24px;animation:spin 1s linear infinite">⏳</div><div style="margin-top:8px;font-size:13px;color:var(--muted)">Claude analysiert deine Finanzen…</div></div>`;
 
   const eintraege=DB.finanzen.eintraege||[];
@@ -769,7 +769,7 @@ Gib die Antwort als JSON zurück:
   try{
     const r=await fetch("https://api.anthropic.com/v1/messages",{
       method:"POST",
-      headers:{"Content-Type":"application/json","x-api-key":DB.apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      headers:{"Content-Type":"application/json","x-api-key":DB.settings.claudeApiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
       body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:1000,messages:[{role:"user",content:prompt}]})
     });
     const data=await r.json();

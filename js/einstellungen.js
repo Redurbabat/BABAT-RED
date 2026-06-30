@@ -92,7 +92,7 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
       <button class="ok" onclick="saveProfil()">💾 Profil speichern</button></div>
     <div class="card"><h2>🔑 Passwort ändern</h2>
       <div class="field"><label>Aktuelles Passwort</label><input type="password" id="pw_alt" placeholder="Aktuelles Passwort"></div>
-      <div class="field"><label>Neues Passwort</label><input type="password" id="pw_neu" placeholder="Mindestens 4 Zeichen"></div>
+      <div class="field"><label>Neues Passwort</label><input type="password" id="pw_neu" placeholder="Mindestens 6 Zeichen"></div>
       <div class="field"><label>Neues Passwort wiederholen</label><input type="password" id="pw_wdh" placeholder="Wiederholen"></div>
       <button class="ok" onclick="changePassword()">🔑 Passwort ändern</button>
       <p class="muted" id="pw_change_status" style="margin-top:8px"></p></div>
@@ -207,6 +207,7 @@ async function changePassword(){
   if(!neu||!wdh){st.textContent="❌ Bitte alle Felder ausfüllen.";return;}
   if(neu.length<6){st.textContent="❌ Mindestens 6 Zeichen.";return;}
   if(neu!==wdh){st.textContent="❌ Passwörter stimmen nicht überein.";return;}
+  if(!sb){st.style.color="var(--warn)";st.textContent="⚠️ Keine Verbindung zu Supabase — Passwort kann offline nicht geändert werden.";return;}
   const{error}=await sb.auth.updateUser({password:neu});
   if(error){st.style.color="var(--danger)";st.textContent="❌ "+error.message;return;}
   st.style.color="var(--accent2)"; st.textContent="✅ Passwort geändert!";

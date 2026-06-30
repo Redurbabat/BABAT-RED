@@ -145,7 +145,7 @@ ${finMonatsabschlussHtml()}
   </div>
   <div class="row">
     <div class="field"><label>Empfänger / Notiz</label><input id="fi_note" placeholder="z.B. Migros, Lohn…" oninput="finAutoKatHint(this.value)" onkeydown="if(event.key==='Enter')addFinanz()"></div>
-    <div class="field"><label>Monatsbudget (CHF) <span class="muted" style="font-size:11px">${budget>0&&curAus>0?`${Math.round(pct)}% verbraucht`:""}</span></label><input type="number" id="fi_bud" placeholder="z.B. 2000" value="${DB.finanzen.budget||""}" oninput="DB.finanzen.budget=parseFloat(this.value)||0;save()"></div>
+    <div class="field"><label>Monatsbudget (CHF) <span class="muted" style="font-size:11px">${budget>0&&curAus>0?`${Math.round(pct)}% verbraucht`:""}</span></label><input type="number" id="fi_bud" placeholder="z.B. 2000" value="${DB.finanzen.budget||""}" oninput="DB.finanzen.budget=parseFloat(this.value)||0;save()" onchange="renderFinanzen()"></div>
   </div>
   <div id="fi_kat_hint" style="font-size:12px;color:#22c55e;margin-bottom:8px"></div>
   <button class="grad" onclick="addFinanz()">＋ Hinzufügen</button>

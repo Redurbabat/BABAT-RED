@@ -174,14 +174,14 @@ function renderSchuldenTracker(){
   const ichSchulde=s.filter(x=>x.typ==="ich").reduce((sum,x)=>sum+x.betrag,0);
   const mirGeschuldet=s.filter(x=>x.typ==="mir").reduce((sum,x)=>sum+x.betrag,0);
   return`<div class="card"><h2>💸 Schulden-Tracker</h2>
-    <div class="row" style="margin-bottom:12px"><div class="stat"><div class="big" style="color:var(--danger)">-${ichSchulde.toFixed(2)}€</div><div class="muted">Ich schulde</div></div><div class="stat"><div class="big" style="color:var(--accent2)">+${mirGeschuldet.toFixed(2)}€</div><div class="muted">Mir geschuldet</div></div></div>
+    <div class="row" style="margin-bottom:12px"><div class="stat"><div class="big" style="color:var(--danger)">-${ichSchulde.toFixed(2)} CHF</div><div class="muted">Ich schulde</div></div><div class="stat"><div class="big" style="color:var(--accent2)">+${mirGeschuldet.toFixed(2)} CHF</div><div class="muted">Mir geschuldet</div></div></div>
     <div class="row"><div class="field"><label>Person</label><input id="sch_name" placeholder="z.B. Max"></div><div class="field" style="max-width:100px"><label>Betrag €</label><input type="number" id="sch_bet" step="0.01" placeholder="50"></div><div class="field" style="max-width:120px"><label>Typ</label><select id="sch_typ"><option value="ich">Ich schulde</option><option value="mir">Mir geschuldet</option></select></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addSchuld()">＋</button></div></div>
-    ${s.length?s.map(x=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="flex:1"><strong>${esc(x.name)}</strong> <span style="color:${x.typ==="mir"?"var(--accent2)":"var(--danger)"}">${x.typ==="mir"?"+":"-"}${x.betrag.toFixed(2)}€</span></div><button class="ok small" onclick="bezahltSchuld('${x.id}')">✅ Bezahlt</button><button class="danger small" onclick="delSchuld('${x.id}')">✕</button></div>`).join(""):""}
+    ${s.length?s.map(x=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="flex:1"><strong>${esc(x.name)}</strong> <span style="color:${x.typ==="mir"?"var(--accent2)":"var(--danger)"}">${x.typ==="mir"?"+":"-"}${x.betrag.toFixed(2)} CHF</span></div><button class="ok small" onclick="bezahltSchuld('${x.id}')">✅ Bezahlt</button><button class="danger small" onclick="delSchuld('${x.id}')">✕</button></div>`).join(""):""}
   </div>`;
 }
-function addSchuld(){const n=val("sch_name");const b=parseFloat(val("sch_bet"));if(!n||!b)return;DB.finanzenExtra.schulden.push({id:uid(),name:n,betrag:b,typ:val("sch_typ")||"ich",date:iso(new Date())});save();renderFinanzen();}
+function addSchuld(){const n=val("sch_name");const b=parseFloat(val("sch_bet"));if(!n||!b){showBackupToast("Bitte Name und Betrag eingeben.");return;}DB.finanzenExtra.schulden.push({id:uid(),name:n,betrag:b,typ:val("sch_typ")||"ich",date:iso(new Date())});save();renderFinanzen();}
 function bezahltSchuld(id){if(!confirm("Als bezahlt markieren und löschen?"))return;DB.finanzenExtra.schulden=(DB.finanzenExtra.schulden||[]).filter(x=>x.id!==id);save();renderFinanzen();}
-function delSchuld(id){DB.finanzenExtra.schulden=(DB.finanzenExtra.schulden||[]).filter(x=>x.id!==id);save();renderFinanzen();}
+function delSchuld(id){if(!confirm("Eintrag wirklich löschen?"))return;DB.finanzenExtra.schulden=(DB.finanzenExtra.schulden||[]).filter(x=>x.id!==id);save();renderFinanzen();}
 
 /* 9. Ausgaben-Limit pro Kategorie (Feature 17) */
 function katLimitWarning(eintraege){
@@ -256,9 +256,9 @@ function monatsReportPDF(){
   table{width:100%;border-collapse:collapse;font-size:13px}th{background:#f5f0ff;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;color:#7a7a8c}td{padding:9px 12px;border-bottom:1px solid #f0f0f8}
   </style></head><body>
   <div class="hdr"><h1>💶 Monats-Report</h1><div style="opacity:.8;margin-top:4px">${esc(DB.profil.name||"")} · ${now.toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</div></div>
-  <div class="stats"><div class="stat"><div class="big" style="color:#22c55e">+${ein.toFixed(2)} €</div><div class="lbl">Einnahmen</div></div><div class="stat"><div class="big" style="color:#ef4444">-${aus.toFixed(2)} €</div><div class="lbl">Ausgaben</div></div><div class="stat"><div class="big" style="color:${ein-aus>=0?"#22c55e":"#ef4444"}">${(ein-aus)>=0?"+":""}${(ein-aus).toFixed(2)} €</div><div class="lbl">Bilanz</div></div></div>
+  <div class="stats"><div class="stat"><div class="big" style="color:#22c55e">+${ein.toFixed(2)} CHF</div><div class="lbl">Einnahmen</div></div><div class="stat"><div class="big" style="color:#ef4444">-${aus.toFixed(2)} CHF</div><div class="lbl">Ausgaben</div></div><div class="stat"><div class="big" style="color:${ein-aus>=0?"#22c55e":"#ef4444"}">${(ein-aus)>=0?"+":""}${(ein-aus).toFixed(2)} CHF</div><div class="lbl">Bilanz</div></div></div>
   <table><thead><tr><th>Datum</th><th>Typ</th><th>Kategorie</th><th>Betrag</th><th>Notiz</th></tr></thead><tbody>
-  ${eintraege.map(e=>`<tr><td>${new Date(e.date).toLocaleDateString("de-DE")}</td><td>${e.typ==="ein"?"💰 Einnahme":"💸 Ausgabe"}</td><td>${esc(e.kat)}</td><td style="font-weight:700;color:${e.typ==="ein"?"#22c55e":"#ef4444"}">${e.typ==="ein"?"+":"-"}${e.betrag.toFixed(2)} €</td><td>${esc(e.note||"")}</td></tr>`).join("")}
+  ${eintraege.map(e=>`<tr><td>${new Date(e.date).toLocaleDateString("de-DE")}</td><td>${e.typ==="ein"?"💰 Einnahme":"💸 Ausgabe"}</td><td>${esc(e.kat)}</td><td style="font-weight:700;color:${e.typ==="ein"?"#22c55e":"#ef4444"}">${e.typ==="ein"?"+":"-"}${e.betrag.toFixed(2)} CHF</td><td>${esc(e.note||"")}</td></tr>`).join("")}
   </tbody></table><script>window.print()<\/script></body></html>`);w.document.close();
 }
 
@@ -1007,17 +1007,6 @@ function birthdayWidget(){
   </div>`;
 }
 
-/* ===== 19) KONTEXTMENÜ RECHTSKLICK ===== */
-function showContextMenu(e,items){
-  e.preventDefault();document.querySelectorAll(".ctx-menu").forEach(m=>m.remove());
-  const m=document.createElement("div");m.className="ctx-menu";
-  m.style.cssText=`position:fixed;left:${Math.min(e.clientX,window.innerWidth-180)}px;top:${Math.min(e.clientY,window.innerHeight-200)}px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:6px;z-index:500;box-shadow:0 8px 32px rgba(0,0,0,0.2);min-width:160px;animation:pop .15s ease both`;
-  m.innerHTML=items.map(i=>i==="-"?`<div style="height:1px;background:var(--border);margin:4px 0"></div>`:`<div onclick="${i.action};this.closest('.ctx-menu').remove()" style="padding:10px 14px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;transition:.1s" onmouseover="this.style.background='var(--panel2)'" onmouseout="this.style.background=''">${i.ico||""} ${i.lbl}</div>`).join("");
-  document.body.appendChild(m);
-  const close=ev=>{if(!m.contains(ev.target)){m.remove();document.removeEventListener("click",close);}};
-  setTimeout(()=>document.addEventListener("click",close),0);
-}
-
 /* ===== FACH-FARBEN SYNCHRONISIEREN ===== */
 function fachColor(id){const f=DB.faecher.find(x=>x.id===id);return f?f.color||"var(--accent)":"var(--accent)";}
 
@@ -1139,10 +1128,10 @@ function stimmungsVerlauf(){
   const eintraege=[...DB.tagebuch].sort((a,b)=>a.date.localeCompare(b.date)).slice(-14);
   if(eintraege.length<2)return"";
   const mm={"😊":5,"🙂":4,"😐":3,"😢":2,"😡":2,"😍":5,"🤩":5,"😴":3,"😤":2,"🥳":5};
-  const data=eintraege.map(e=>({date:e.date,score:mm[e.stimmung]||3}));
+  const data=eintraege.map(e=>({date:e.date,score:mm[e.mood]||3}));
   const W=300,H=80;
   const pts=data.map((d,i)=>`${(i/(data.length-1)*W).toFixed(0)},${((5-d.score)/5*H).toFixed(0)}`).join(" ");
-  return `<div class="card"><h2>😊 Stimmungsverlauf (14 Tage)</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%;overflow:visible"><defs><linearGradient id="moodGrad" x1="0" y1="0" x2="1" y2="0">${data.map((d,i)=>`<stop offset="${(i/(data.length-1)*100).toFixed(0)}%" stop-color="${d.score>=4?"#22c55e":d.score>=3?"#f59e0b":"#ef4444"}"/>`).join("")}</linearGradient></defs><polyline points="${pts}" fill="none" stroke="url(#moodGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${data.map((d,i)=>`<circle cx="${(i/(data.length-1)*W).toFixed(0)}" cy="${((5-d.score)/5*H).toFixed(0)}" r="4" fill="${d.score>=4?"#22c55e":d.score>=3?"#f59e0b":"#ef4444"}"><title>${fmtDate(d.date)}: ${eintraege[i].stimmung||""}</title></circle>`).join("")}<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="var(--border)" stroke-width="1"/></svg></div>`;
+  return `<div class="card"><h2>😊 Stimmungsverlauf (14 Tage)</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%;overflow:visible"><defs><linearGradient id="moodGrad" x1="0" y1="0" x2="1" y2="0">${data.map((d,i)=>`<stop offset="${(i/(data.length-1)*100).toFixed(0)}%" stop-color="${d.score>=4?"#22c55e":d.score>=3?"#f59e0b":"#ef4444"}"/>`).join("")}</linearGradient></defs><polyline points="${pts}" fill="none" stroke="url(#moodGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${data.map((d,i)=>`<circle cx="${(i/(data.length-1)*W).toFixed(0)}" cy="${((5-d.score)/5*H).toFixed(0)}" r="4" fill="${d.score>=4?"#22c55e":d.score>=3?"#f59e0b":"#ef4444"}"><title>${fmtDate(d.date)}: ${eintraege[i].mood||""}</title></circle>`).join("")}<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="var(--border)" stroke-width="1"/></svg></div>`;
 }
 
 /* ===== VIEW-FARB-BORDER (Feature 5 & 3) ===== */
@@ -1235,8 +1224,8 @@ function toggleMat(id){const m=(DB.materialien||[]).find(x=>x.id===id);if(m){m.d
 function delMat(id){DB.materialien=(DB.materialien||[]).filter(x=>x.id!==id);save();showMaterialien();}
 
 /* ===== SPARZIELE (Feature 18) ===== */
-function addSparziel(){const n=val("sz_name"),z=parseFloat(val("sz_ziel"));if(!n||!z)return;if(!DB.finanzenExtra)DB.finanzenExtra={sparZiele:[],wiederkehrend:[]};if(!DB.finanzenExtra.sparZiele)DB.finanzenExtra.sparZiele=[];DB.finanzenExtra.sparZiele.push({id:uid(),name:n,ziel:z,aktuell:0});save();renderFinanzen();}
-function addToSparziel(id,betrag){const z=(DB.finanzenExtra?.sparZiele||[]).find(x=>x.id===id);if(!z)return;const add=parseFloat(prompt(`Wie viel € einzahlen? (aktuell: ${z.aktuell.toFixed(2)} €)`,betrag)||0);if(!add)return;z.aktuell=Math.min(z.ziel,z.aktuell+add);save();if(z.aktuell>=z.ziel)konfetti();renderFinanzen();}
+function addSparziel(){const n=val("sz_name"),z=parseFloat(val("sz_ziel"));if(!n||!z){showBackupToast("Bitte Name und Ziel eingeben.");return;}if(!DB.finanzenExtra)DB.finanzenExtra={sparZiele:[],wiederkehrend:[]};if(!DB.finanzenExtra.sparZiele)DB.finanzenExtra.sparZiele=[];DB.finanzenExtra.sparZiele.push({id:uid(),name:n,ziel:z,aktuell:0});save();renderFinanzen();}
+function addToSparziel(id,betrag){const z=(DB.finanzenExtra?.sparZiele||[]).find(x=>x.id===id);if(!z)return;const add=parseFloat(prompt(`Wie viel CHF einzahlen? (aktuell: ${z.aktuell.toFixed(2)} CHF)`,betrag)||0);if(!add)return;z.aktuell=Math.min(z.ziel,z.aktuell+add);save();if(z.aktuell>=z.ziel)konfetti();renderFinanzen();}
 function delSparziel(id){if(!confirm("Sparziel löschen?"))return;DB.finanzenExtra.sparZiele=(DB.finanzenExtra.sparZiele||[]).filter(x=>x.id!==id);save();renderFinanzen();}
 
 /* ===== MONATS-STREAK KALENDER (Feature 14) ===== */

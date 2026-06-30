@@ -64,7 +64,7 @@ function renderGesundheit(){
     <div class="row"><div class="field"><label>Datum</label><input type="date" id="bp_date" value="${today}"></div><div class="field"><label>Systolisch</label><input type="number" id="bp_sys" placeholder="120"></div><div class="field"><label>Diastolisch</label><input type="number" id="bp_dia" placeholder="80"></div><div class="field"><label>Puls</label><input type="number" id="bp_puls" placeholder="72"></div></div>
     <button class="grad" onclick="addBlutdruck()">＋ Eintragen</button>
     ${letzterBP.length>=2?(()=>{const n=letzterBP[0],o=letzterBP[1];const d=n.sys-o.sys;const t=d>5?"steigend ↑":d<-5?"sinkend ↓":"stabil →";const tc=d>5?"var(--danger)":d<-5?"#22c55e":"var(--muted)";return`<div style="font-size:12px;margin-top:8px">Systolisch-Trend: <span style="color:${tc};font-weight:700">${t}</span></div>`;})():""}
-    ${letzterBP.length?`<div style="margin-top:12px">${letzterBP.slice(0,5).map(b=>{const high=b.sys>=140||b.dia>=90;const warn=!high&&(b.sys>=130||b.dia>=85);const kat=high?"🔴 Hoch":warn?"🟡 Grenzwertig":"🟢 Normal";const bg=high?"rgba(239,68,68,0.08)":warn?"rgba(245,158,11,0.08)":"rgba(34,197,94,0.06)";return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:${bg};margin-bottom:6px"><strong>${b.sys}/${b.dia} mmHg</strong>${b.puls?`<span>${b.puls} bpm</span>`:""}<span>${kat}</span><span class="muted">${fmtDate(b.date)}</span></div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
+    ${letzterBP.length?`<div style="margin-top:12px">${letzterBP.slice(0,5).map(b=>{const high=b.sys>=140||b.dia>=90;const warn=!high&&(b.sys>=130||b.dia>=85);const kat=high?"🔴 Hoch":warn?"🟡 Grenzwertig":"🟢 Normal";const bg=high?"rgba(239,68,68,0.08)":warn?"rgba(245,158,11,0.08)":"rgba(34,197,94,0.06)";return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:${bg};margin-bottom:6px"><strong>${b.sys}/${b.dia} mmHg</strong>${b.puls?`<span>${b.puls} bpm</span>`:""}<span>${kat}</span><span class="muted">${fmtDate(b.date)}</span><button class="danger small" onclick="delBlutdruck('${b.id}')">✕</button></div>`;}).join("")}</div>`:`<div class="empty">Noch keine Einträge.</div>`}
   </div>
   ${(g.aktivitaeten||[]).length?(()=>{const weekAgo=iso(new Date(Date.now()-7*86400000));const stepsWeek=(g.aktivitaeten||[]).filter(a=>a.date>=weekAgo).reduce((s,a)=>s+(a.schritte||0),0);const calWeek=(g.aktivitaeten||[]).filter(a=>a.date>=weekAgo).reduce((s,a)=>s+(a.kalorien||0),0);return`<div class="card"><h2>🏃 Garmin Aktivitäten <span class="pill" style="background:var(--accent);color:#fff;font-size:11px">⌚ Garmin</span></h2>${stepsWeek||calWeek?`<div style="display:flex;gap:12px;margin-bottom:10px;flex-wrap:wrap">${stepsWeek?`<div class="stat"><div class="big">${stepsWeek.toLocaleString("de-DE")}</div><div class="muted">Schritte (7T)</div></div>`:""}${calWeek?`<div class="stat"><div class="big">${calWeek.toLocaleString("de-DE")}</div><div class="muted">Kalorien (7T)</div></div>`:""}</div>`:""}
     <div style="overflow-x:auto"><table><thead><tr><th>Datum</th><th>Typ</th><th>Distanz</th><th>Schritte</th><th>⌚ HR ⌀</th><th>Kalorien</th></tr></thead><tbody>
@@ -81,7 +81,14 @@ function wasserStreak(){
 }
 function delGewicht(id){
   if(!DB.gesundheit?.gewicht)return;
+  if(!confirm("Eintrag löschen?"))return;
   DB.gesundheit.gewicht=DB.gesundheit.gewicht.filter(e=>e.id!==id&&e.date!==id);
+  save();renderGesundheit();
+}
+function delBlutdruck(id){
+  if(!DB.gesundheit?.blutdruck)return;
+  if(!confirm("Eintrag löschen?"))return;
+  DB.gesundheit.blutdruck=DB.gesundheit.blutdruck.filter(e=>e.id!==id);
   save();renderGesundheit();
 }
 function gewichtZielHtml(lw){
@@ -105,7 +112,7 @@ function resetWasser(){const t=iso(new Date());if(DB.gesundheit?.wasser)DB.gesun
 function addGewicht(){const v=parseFloat(val("gew_val"));if(!v)return;if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};DB.gesundheit.gewicht.push({id:uid(),date:val("gew_date")||iso(new Date()),kg:v});save();renderGesundheit();}
 function addSchlaf(){const ein=val("schlaf_ein"),auf=val("schlaf_auf");if(!ein||!auf)return;const[einH,einM]=ein.split(":").map(Number),[aufH,aufM]=auf.split(":").map(Number);if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};DB.gesundheit.schlaf.push({id:uid(),date:val("schlaf_date")||iso(new Date()),ein,auf,einH,einM,aufH,aufM,qual:parseInt(val("schlaf_qual"))||3});save();renderGesundheit();}
 function addBlutdruck(){const sys=parseInt(val("bp_sys")),dia=parseInt(val("bp_dia"));if(!sys||!dia)return;if(!DB.gesundheit)DB.gesundheit={gewicht:[],schlaf:[],blutdruck:[],wasser:[]};DB.gesundheit.blutdruck.push({id:uid(),date:val("bp_date")||iso(new Date()),sys,dia,puls:parseInt(val("bp_puls"))||0});save();renderGesundheit();}
-function delSchlaf(id){if(!DB.gesundheit?.schlaf)return;DB.gesundheit.schlaf=DB.gesundheit.schlaf.filter(e=>e.id!==id&&e.date!==id);save();renderGesundheit();}
+function delSchlaf(id){if(!DB.gesundheit?.schlaf)return;if(!confirm("Eintrag löschen?"))return;DB.gesundheit.schlaf=DB.gesundheit.schlaf.filter(e=>e.id!==id&&e.date!==id);save();renderGesundheit();}
 
 /* ===== GARMIN CSV IMPORT ===== */
 function parseCSVRows(text){

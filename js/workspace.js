@@ -212,6 +212,7 @@ function renderSchuleDashboard(){
   const bald=(DB.pruefungen||[]).filter(p=>{const d=p.date||p.datum;return d&&d>=today;}).sort((a,b)=>(a.date||a.datum).localeCompare(b.date||b.datum)).slice(0,3);
   const schulende=new Date("2026-07-04");
   const daysLeft=Math.max(0,Math.ceil((schulende-today2)/86400000));
+  const todos=(DB.todos||[]).filter(t=>!t.done);
 
   el.innerHTML=`
 <div style="background:linear-gradient(135deg,#4f5bd5,#962fbf);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
