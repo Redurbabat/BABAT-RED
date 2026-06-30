@@ -62,6 +62,41 @@ export interface Gewohnheit {
   checks: string[];
 }
 
+export interface Milestone {
+  txt: string;
+  done: boolean;
+}
+
+export interface Ziel {
+  id: string;
+  txt: string;
+  kat: string;
+  frist: string | null;
+  pct: number;
+  milestones: Milestone[];
+  done: boolean;
+  date: string;
+}
+
+export interface Buch {
+  id: string;
+  titel: string;
+  autor: string;
+  status: "liste" | "lesen" | "gelesen";
+  seiten: number;
+  bew: number;
+  notiz: string;
+  date: string;
+}
+
+export interface EinkaufItem {
+  id: string;
+  name: string;
+  menge: string;
+  kat: string;
+  done: boolean;
+}
+
 export interface FinanzenState {
   eintraege: FinanzEintrag[];
   budget: number;
@@ -181,12 +216,12 @@ export interface DB {
   finanzen: FinanzenState;
   gewohnheiten: Gewohnheit[];
   rezepte: unknown[];
-  einkaufsliste: unknown[];
+  einkaufsliste: EinkaufItem[];
   flashcards: unknown[];
   pruefungen: unknown[];
   gesundheit: Gesundheit;
-  buecher: unknown[];
-  ziele: unknown[];
+  buecher: Buch[];
+  ziele: Ziel[];
   letzteAktionen: unknown[];
   schnellNotiz: string;
   lieblingsZitate: unknown[];
