@@ -159,6 +159,34 @@ export interface Erinnerung {
   erledigt: boolean;
 }
 
+export interface KalenderEvent {
+  id: string;
+  title: string;
+  date: string;
+  endDate: string;
+  time: string;
+  endTime: string;
+  ort: string;
+  catId: string;
+  recur: "none" | "daily" | "weekly" | "monthly" | "yearly";
+  recurUntil: string;
+  note: string;
+}
+
+export interface BaustelleEintrag {
+  id: string;
+  typ: "arbeit" | "krank" | "urlaub" | "feiertag";
+  datum: string;
+  start: string;
+  ende: string;
+  pause: number;
+  baustelleId: string;
+  km: number;
+  spesen: number;
+  wetter: string;
+  taetigkeit: string;
+}
+
 export interface FinanzenState {
   eintraege: FinanzEintrag[];
   budget: number;
@@ -263,7 +291,7 @@ export interface DB {
   theme: Theme;
   settings: Settings;
   zitatVerlauf: unknown[];
-  kalender: unknown[];
+  kalender: KalenderEvent[];
   kategorien: Kategorie[];
   semester: unknown[];
   faecher: unknown[];
@@ -271,7 +299,7 @@ export interface DB {
   hausaufgaben: unknown[];
   todos: unknown[];
   baustellen: { id: string; name: string }[];
-  baustelle: unknown[];
+  baustelle: BaustelleEintrag[];
   notfallKontakte: NotfallKontakt[];
   passwoerter: unknown[];
   tagebuch: TagebuchEintrag[];
