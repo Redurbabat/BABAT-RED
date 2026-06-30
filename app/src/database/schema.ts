@@ -21,6 +21,27 @@ export interface SyncConfig {
   auto: boolean;
 }
 
+export interface VaultBox {
+  v: number;
+  iv: string;
+  data: string;
+}
+
+export interface VaultMeta {
+  v: number;
+  salt: string;
+  iterations: number;
+  check: VaultBox;
+}
+
+export interface PasswortEintrag {
+  id: string;
+  srv: string;
+  usr: string;
+  secret: VaultBox;
+  note: string;
+}
+
 export interface Settings {
   feiertage: boolean;
   lohn: number;
@@ -37,6 +58,7 @@ export interface Settings {
   backupHistory: unknown[];
   workspace: string;
   activeTab: string | null;
+  passwordVault?: VaultMeta;
 }
 
 export interface Kategorie {
@@ -458,7 +480,7 @@ export interface DB {
   baustellen: { id: string; name: string }[];
   baustelle: BaustelleEintrag[];
   notfallKontakte: NotfallKontakt[];
-  passwoerter: unknown[];
+  passwoerter: PasswortEintrag[];
   tagebuch: TagebuchEintrag[];
   finanzen: FinanzenState;
   gewohnheiten: Gewohnheit[];
