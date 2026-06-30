@@ -254,12 +254,45 @@ export interface FinanzenExtra {
   goldLiveTs?: string | null;
 }
 
+export interface GewichtEintrag {
+  id: string;
+  date: string;
+  kg: number;
+}
+
+export interface SchlafEintrag {
+  id: string;
+  date: string;
+  ein: string;
+  auf: string;
+  einH: number;
+  einM: number;
+  aufH: number;
+  aufM: number;
+  qual: number;
+}
+
+export interface BlutdruckEintrag {
+  id: string;
+  date: string;
+  sys: number;
+  dia: number;
+  puls: number;
+}
+
+export interface WasserEintrag {
+  date: string;
+  ml: number;
+}
+
 export interface Gesundheit {
-  gewicht: unknown[];
-  schlaf: unknown[];
-  blutdruck: unknown[];
-  wasser: unknown[];
+  gewicht: GewichtEintrag[];
+  schlaf: SchlafEintrag[];
+  blutdruck: BlutdruckEintrag[];
+  wasser: WasserEintrag[];
   medikamente?: unknown[];
+  gewichtZiel?: number | null;
+  groesse?: number;
 }
 
 export interface UrlaubsTage {

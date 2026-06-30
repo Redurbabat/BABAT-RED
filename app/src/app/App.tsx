@@ -13,6 +13,7 @@ import { AutoView } from "../features/auto/components/AutoView";
 import { ErinnerungenView } from "../features/erinnerungen/components/ErinnerungenView";
 import { KalenderView } from "../features/kalender/components/KalenderView";
 import { BaustelleView } from "../features/baustelle/components/BaustelleView";
+import { GesundheitView } from "../features/gesundheit/components/GesundheitView";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 
@@ -31,6 +32,7 @@ const TABS = [
   { id: "erinnerungen", label: "🔔 Erinnerungen" },
   { id: "kalender", label: "📅 Kalender" },
   { id: "baustelle", label: "🚧 Baustelle" },
+  { id: "gesundheit", label: "💪 Gesundheit" },
 ] as const;
 
 function App() {
@@ -64,6 +66,7 @@ function App() {
       {tab === "erinnerungen" && <ErinnerungenView showToast={showToast} />}
       {tab === "kalender" && <KalenderView showToast={showToast} />}
       {tab === "baustelle" && <BaustelleView showToast={showToast} />}
+      {tab === "gesundheit" && <GesundheitView showToast={showToast} />}
       <Toast message={message} />
     </div>
   );
