@@ -291,7 +291,7 @@ function closeModal(){ document.getElementById("modalRoot").innerHTML=""; if(!DB
 function globalSearch(){ const verlauf=DB.settings.suchverlauf||[];
   document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">🔍 Suche über alles</h2><button class="icon" onclick="closeModal()">✕</button></div>
-  <div class="field" style="margin-top:12px"><input id="gs_input" placeholder="Termine, Noten, Arbeitstage, Hausaufgaben..." oninput="clearTimeout(window._searchT);window._searchT=setTimeout(runGlobalSearch,250)" autofocus></div>
+  <div class="field" style="margin-top:12px"><input id="gs_input" placeholder="Termine, Noten, Finanzen, Gesundheit, Hausaufgaben..." oninput="clearTimeout(window._searchT);window._searchT=setTimeout(runGlobalSearch,250)" autofocus></div>
   ${verlauf.length?`<div style="margin-bottom:8px"><div class="muted" style="font-size:11px;margin-bottom:6px;font-weight:700">🕐 Zuletzt gesucht</div>${verlauf.map(q=>`<span class="pill" style="cursor:pointer" onclick="document.getElementById('gs_input').value='${esc(q)}';runGlobalSearch()">${esc(q)}</span>`).join("")}</div>`:""}
   <div id="gs_out"></div></div></div>`; setTimeout(()=>document.getElementById("gs_input").focus(),50); }
 function runGlobalSearch(){ const q=document.getElementById("gs_input").value.toLowerCase().trim(); const out=document.getElementById("gs_out");
@@ -304,6 +304,12 @@ function runGlobalSearch(){ const q=document.getElementById("gs_input").value.to
   DB.hausaufgaben.forEach(h=>{ if([h.titel,fachName(h.fachId)].join(" ").toLowerCase().includes(q)) res.push({t:"📝 Hausaufgabe",txt:`${esc(h.titel)} — ${fachName(h.fachId)} ${h.faellig?"· bis "+fmtDate(h.faellig):""}`,go:()=>{closeModal();schuleMode="hausaufgaben";showView("schule");renderSchule();}}); });
   DB.todos.forEach(td=>{ if(td.text.toLowerCase().includes(q)) res.push({t:"✅ To-Do",txt:esc(td.text),go:()=>{closeModal();schuleMode="todos";showView("schule");renderSchule();}}); });
   DB.baustelle.forEach(e=>{ if([e.desc,fmtDate(e.date),siteName(e.siteId)].join(" ").toLowerCase().includes(q)) res.push({t:"🏗️ Arbeitstag",txt:`${fmtDate(e.date)} — ${(e.start||"")}–${(e.end||"")} ${e.desc?"· "+esc(e.desc.slice(0,40)):""}`,go:()=>{closeModal();bRefDate=e.date;bView="tag";showView("baustelle");renderBaustelle();}}); });
+  (DB.finanzen.eintraege||[]).forEach(e=>{ if([e.note,e.kat,fmtDate(e.date),String(e.betrag)].join(" ").toLowerCase().includes(q)) res.push({t:e.typ==="ein"?"💰 Einnahme":"💸 Ausgabe",txt:`${esc(e.kat||"")} — ${e.betrag.toFixed(2)} CHF ${e.note?"· "+esc(e.note):""} (${fmtDate(e.date)})`,go:()=>{closeModal();showView("finanzen");}}); });
+  const g=DB.gesundheit||{}; (g.gewicht||[]).forEach(w=>{ if([fmtDate(w.date),String(w.kg)].join(" ").toLowerCase().includes(q)) res.push({t:"⚖️ Gewicht",txt:`${w.kg} kg — ${fmtDate(w.date)}`,go:()=>{closeModal();showView("gesundheit");}}); });
+  (g.blutdruck||[]).forEach(b=>{ if([fmtDate(b.date),String(b.sys),String(b.dia)].join(" ").toLowerCase().includes(q)) res.push({t:"🩺 Blutdruck",txt:`${b.sys}/${b.dia} — ${fmtDate(b.date)}`,go:()=>{closeModal();showView("gesundheit");}}); });
+  (g.schlaf||[]).forEach(s=>{ if(fmtDate(s.date).toLowerCase().includes(q)) res.push({t:"😴 Schlaf",txt:`${esc(s.ein)}–${esc(s.auf)} — ${fmtDate(s.date)}`,go:()=>{closeModal();showView("gesundheit");}}); });
+  (DB.gewohnheiten||[]).forEach(h=>{ if(h.name.toLowerCase().includes(q)) res.push({t:"🔁 Gewohnheit",txt:esc(h.name),go:()=>{closeModal();showView("gewohnheiten");}}); });
+  (DB.einkaufsliste||[]).forEach(it=>{ if((it.name||"").toLowerCase().includes(q)) res.push({t:"🛒 Einkauf",txt:esc(it.name),go:()=>{closeModal();showView("einkaufsliste");}}); });
   out.innerHTML=res.length?res.map((r,i)=>`<div class="menu-item" onclick="window._gs[${i}]()"><span class="ico" style="font-size:14px">${r.t.split(" ")[0]}</span><div><div style="font-size:12px;color:var(--muted)">${r.t}</div>${r.txt}</div></div>`).join(""):'<div class="empty">Keine Treffer.</div>';
   window._gs=res.map(r=>r.go); }
 
