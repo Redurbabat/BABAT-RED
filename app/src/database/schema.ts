@@ -55,6 +55,13 @@ export interface FinanzEintrag {
   quelle: string;
 }
 
+export interface Gewohnheit {
+  id: string;
+  name: string;
+  ico: string;
+  checks: string[];
+}
+
 export interface FinanzenState {
   eintraege: FinanzEintrag[];
   budget: number;
@@ -172,7 +179,7 @@ export interface DB {
   passwoerter: unknown[];
   tagebuch: unknown[];
   finanzen: FinanzenState;
-  gewohnheiten: unknown[];
+  gewohnheiten: Gewohnheit[];
   rezepte: unknown[];
   einkaufsliste: unknown[];
   flashcards: unknown[];
