@@ -392,6 +392,33 @@ export interface SprachLernstand {
   };
 }
 
+export interface ElFehler {
+  datum: string;
+  thema: string;
+  frage: string;
+}
+
+export interface ElPruefungResult {
+  datum: string;
+  typ: string;
+  richtig: number;
+  total: number;
+}
+
+export interface Elektriker {
+  lernzeit: number;
+  xp: number;
+  streak: number;
+  letzterTag: string | null;
+  fortschritt: Record<string, { datum: string }>;
+  fehler: ElFehler[];
+  berechnungen: number;
+  schaltungen: number;
+  pruefungen: ElPruefungResult[];
+  favoriten: string[];
+  notizen: Record<string, string>;
+}
+
 export interface UrlaubsTage {
   gesamt: number;
   genommen: number;
@@ -455,6 +482,7 @@ export interface DB {
   erinnerungen: Erinnerung[];
   globalTimer: GlobalTimer;
   sprachen: Record<string, SprachLernstand>;
+  elektriker?: Elektriker;
 }
 
 export function createDefaultDB(): DB {

@@ -16,6 +16,7 @@ import { BaustelleView } from "../features/baustelle/components/BaustelleView";
 import { GesundheitView } from "../features/gesundheit/components/GesundheitView";
 import { SchuleView } from "../features/schule/components/SchuleView";
 import { SprachenView } from "../features/sprachen/components/SprachenView";
+import { ElektrikerView } from "../features/elektriker/components/ElektrikerView";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 
@@ -37,6 +38,7 @@ const TABS = [
   { id: "gesundheit", label: "💪 Gesundheit" },
   { id: "schule", label: "🎓 Schule" },
   { id: "sprachen", label: "🗣️ Sprachen" },
+  { id: "elektriker", label: "⚡ Elektriker" },
 ] as const;
 
 function App() {
@@ -73,6 +75,7 @@ function App() {
       {tab === "gesundheit" && <GesundheitView showToast={showToast} />}
       {tab === "schule" && <SchuleView showToast={showToast} />}
       {tab === "sprachen" && <SprachenView showToast={showToast} />}
+      {tab === "elektriker" && <ElektrikerView showToast={showToast} />}
       <Toast message={message} />
     </div>
   );
