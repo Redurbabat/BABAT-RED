@@ -278,7 +278,7 @@ function saveSettings(){ DB.settings.lohn=parseFloat(val("set_lohn"))||0; DB.set
 async function savePin(){ const p=document.getElementById("pin_new")?.value; const r=document.getElementById("pin_rep")?.value; const st=document.getElementById("pin_status");
   if(!p||p.length!==4||!/^\d{4}$/.test(p)){st.textContent="❌ Bitte genau 4 Ziffern eingeben.";return;}
   if(p!==r){st.textContent="❌ PINs stimmen nicht überein.";return;}
-  DB.pinHash=await hash(p); DB.settings.loginMode="pin"; save(); st.textContent="✅ PIN gespeichert! Beim nächsten Login wird die PIN abgefragt."; renderEinstellungen(); }
+  DB.pinHash=await hash(p); DB.settings.loginMode="pin"; if(!DB.settings.autoLockMin)DB.settings.autoLockMin=5; save(); startAutoLock(); st.textContent="✅ PIN gespeichert! Nach "+DB.settings.autoLockMin+" Min. Inaktivität wird die App mit deiner PIN gesperrt (ohne dich abzumelden)."; renderEinstellungen(); }
 function deactivatePin(){ DB.settings.loginMode="pw"; DB.pinHash=null; save(); renderEinstellungen(); }
 function setLang(l){
   DB.settings.lang=l; save();

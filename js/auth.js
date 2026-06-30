@@ -146,8 +146,15 @@ function initGate(){
   sb.auth.getSession().then(({data:{session}})=>{
     clearTimeout(timeout);
     if(session){
-      splashProgress(70,"Konto geladen…");
       _sbUser=session.user;
+      if(sessionStorage.getItem("babat_softlocked")==="1"&&DB.settings.loginMode==="pin"&&DB.pinHash){
+        splashProgress(100,"");hideSplash();
+        _pinUnlockNeedsFullUnlock=true;
+        document.getElementById("pinLockScreen").classList.remove("hidden");
+        setTimeout(()=>document.getElementById("pinLock_input")?.focus(),50);
+        return;
+      }
+      splashProgress(70,"Konto geladen…");
       splashProgress(100,"Fertig!");
       unlock();
       sbLoadData().then(()=>renderAll()).catch(()=>{});
@@ -186,15 +193,49 @@ function unlock(){
 function lock(){
   closeMenu();
   _vaultKey=null;
+  sessionStorage.removeItem("babat_softlocked");
   if(sb)sb.auth.signOut();
   _sbUser=null;
   const logoutBtn=document.getElementById("logoutBtn");
   if(logoutBtn)logoutBtn.style.display="none";
+  document.getElementById("pinLockScreen").classList.add("hidden");
   document.getElementById("gate").classList.remove("hidden");
   document.getElementById("app").classList.add("hidden");
   document.getElementById("sbEmail").value="";
   document.getElementById("sbPass").value="";
   document.getElementById("gateErr").textContent="";
+}
+
+/* ===== PIN-SCHNELLSPERRE (Auto-Lock) ===== */
+let _pinUnlockNeedsFullUnlock=false;
+function softLock(){
+  if(DB.settings.loginMode==="pin"&&DB.pinHash){
+    closeMenu();
+    sessionStorage.setItem("babat_softlocked","1");
+    document.getElementById("app").classList.add("hidden");
+    document.getElementById("pinLockScreen").classList.remove("hidden");
+    const inp=document.getElementById("pinLock_input"); inp.value=""; document.getElementById("pinLockErr").textContent="";
+    setTimeout(()=>inp.focus(),50);
+  } else {
+    lock();
+  }
+}
+async function submitPinUnlock(){
+  const p=document.getElementById("pinLock_input").value;
+  const err=document.getElementById("pinLockErr");
+  if(!p||p.length!==4||!/^\d{4}$/.test(p)){err.textContent="❌ Bitte 4 Ziffern eingeben.";return;}
+  const h=await hash(p);
+  if(h!==DB.pinHash){err.textContent="❌ Falsche PIN.";document.getElementById("pinLock_input").value="";document.getElementById("pinLock_input").focus();return;}
+  sessionStorage.removeItem("babat_softlocked");
+  document.getElementById("pinLockScreen").classList.add("hidden");
+  if(_pinUnlockNeedsFullUnlock){
+    _pinUnlockNeedsFullUnlock=false;
+    unlock();
+    sbLoadData().then(()=>renderAll()).catch(()=>{});
+  } else {
+    document.getElementById("app").classList.remove("hidden");
+    startAutoLock();
+  }
 }
 
 function confirmLogout(){
@@ -224,7 +265,7 @@ function forgotPassword(){forgotPasswordSB();}
 /* ===================== AUTO-SPERRE ===================== */
 let _lockTimer=null;
 function startAutoLock(){ clearTimeout(_lockTimer); const min=parseInt(DB.settings.autoLockMin)||0; if(!min)return;
-  const reset=()=>{ clearTimeout(_lockTimer); _lockTimer=setTimeout(()=>{ lock(); }, min*60000); };
+  const reset=()=>{ clearTimeout(_lockTimer); _lockTimer=setTimeout(()=>{ softLock(); }, min*60000); };
   ["click","keydown","touchstart"].forEach(e=>document.addEventListener(e,reset,{passive:true})); reset(); }
 
 /* ===================== FAB SCHNELL-EINTRAG ===================== */

@@ -340,7 +340,7 @@ function performAutoBackup(){
     while(keys.length>=7)localStorage.removeItem(keys.shift());
     localStorage.setItem(key,snap);
     if(!DB.settings)DB.settings={};
-    DB.settings.lastBackup=Date.now();
+    DB.settings.lastBackup=new Date().toISOString();
     if(typeof save==="function")save();
   }catch(e){}
 }

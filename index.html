@@ -62,6 +62,18 @@
   </div>
 </div>
 
+<div id="pinLockScreen" class="hidden">
+  <div class="card">
+    <div class="logo-circle grad" style="color:#fff">🔒</div>
+    <h2 style="text-align:center;margin-bottom:4px">App gesperrt</h2>
+    <p class="muted" style="margin:4px 0 18px;text-align:center;font-size:13px">Gib deine PIN ein, um fortzufahren</p>
+    <div class="field"><label>PIN</label><input type="tel" inputmode="numeric" id="pinLock_input" maxlength="4" placeholder="••••" style="letter-spacing:10px;font-size:24px;text-align:center" onkeydown="if(event.key==='Enter')submitPinUnlock()"></div>
+    <button class="grad" onclick="submitPinUnlock()" style="width:100%;padding:14px;font-size:15px">Entsperren</button>
+    <p id="pinLockErr" style="color:var(--danger);font-size:13px;margin-top:10px;text-align:center;min-height:20px"></p>
+    <button class="ghost small" onclick="lock()" style="width:100%;margin-top:4px">🔑 Stattdessen mit E-Mail/Passwort anmelden</button>
+  </div>
+</div>
+
 <div id="app" class="hidden">
   <header>
     <span class="brand grad-txt" onclick="easterEggCheck()" style="cursor:pointer" title="BABAT RED">BABAT RED</span>
