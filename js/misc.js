@@ -164,7 +164,7 @@ function renderMedikamente(){
     ${meds.length?meds.map(m=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="flex:1"><strong>${esc(m.name)}</strong> <span class="muted">${esc(m.dosis||"")}</span></div><span class="pill">${m.zeit}</span><button class="danger small" onclick="delMedikament('${m.id}')">✕</button></div>`).join(""):""}</div>`;
 }
 function addMedikament(){const n=val("med_name");if(!n)return;if(!DB.gesundheit.medikamente)DB.gesundheit.medikamente=[];DB.gesundheit.medikamente.push({id:uid(),name:n,zeit:val("med_zeit")||"08:00",dosis:val("med_dosis")});save();renderGesundheit();}
-function delMedikament(id){DB.gesundheit.medikamente=(DB.gesundheit.medikamente||[]).filter(x=>x.id!==id);save();renderGesundheit();}
+function delMedikament(id){if(!confirm("Medikament löschen?"))return;DB.gesundheit.medikamente=(DB.gesundheit.medikamente||[]).filter(x=>x.id!==id);save();renderGesundheit();}
 
 /* 8. Schulden-Tracker (Feature 20) */
 function renderSchuldenTracker(){
@@ -462,8 +462,8 @@ function renderNotfall(){ const el=document.getElementById("view-notfall");
     <div class="row"><div class="field"><label>Beziehung</label><input id="nf_rel" placeholder="z.B. Mutter, Arzt..."></div><div class="field"><label>Notiz</label><input id="nf_note" placeholder="optional"></div></div>
     <button class="grad" onclick="addNotfall()">＋ Hinzufügen</button></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${(DB.notfallKontakte||[]).length?(DB.notfallKontakte||[]).map(k=>`<div class="card" style="margin:0"><div style="font-size:28px;text-align:center;margin-bottom:8px">🧑</div><h3 style="text-align:center">${esc(k.name)}</h3><div class="muted" style="text-align:center">${esc(k.rel||"")}</div><a href="tel:${esc(k.tel)}" style="display:block;text-align:center;margin:10px 0;font-size:18px;font-weight:800;color:var(--accent2);text-decoration:none">📞 ${esc(k.tel)}</a>${k.note?`<div class="muted" style="text-align:center">${esc(k.note)}</div>`:""}<button class="danger small" style="width:100%;margin-top:8px" onclick="delNotfall('${k.id}')">Löschen</button></div>`).join(""):`<div class="empty">Noch keine Kontakte.</div>`}</div>`; }
-function addNotfall(){ const n=val("nf_name"),t=val("nf_tel"); if(!n||!t){alert("Name und Telefon ausfüllen.");return;} if(!DB.notfallKontakte)DB.notfallKontakte=[]; DB.notfallKontakte.push({id:uid(),name:n,tel:t,rel:val("nf_rel"),note:val("nf_note")}); save(); renderNotfall(); }
-function delNotfall(id){ DB.notfallKontakte=(DB.notfallKontakte||[]).filter(x=>x.id!==id); save(); renderNotfall(); }
+function addNotfall(){ const n=val("nf_name"),t=val("nf_tel"); if(!n||!t){showBackupToast("Name und Telefon ausfüllen.");return;} if(!DB.notfallKontakte)DB.notfallKontakte=[]; DB.notfallKontakte.push({id:uid(),name:n,tel:t,rel:val("nf_rel"),note:val("nf_note")}); save(); renderNotfall(); }
+function delNotfall(id){ if(!confirm("Kontakt löschen?"))return; DB.notfallKontakte=(DB.notfallKontakte||[]).filter(x=>x.id!==id); save(); renderNotfall(); }
 
 /* ===================== 2) PASSWORT-MANAGER ===================== */
 let _vaultKey=null;
@@ -497,7 +497,7 @@ function renderTagebuch(){ const el=document.getElementById("view-tagebuch"); co
     <button class="grad" onclick="saveTagebuch()">💾 Speichern</button></div>
   ${stimmungsVerlauf()}
   <div class="card"><h2>Frühere Einträge</h2>${(DB.tagebuch||[]).filter(e=>e.date!==today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(e=>`<div style="padding:10px;border-radius:11px;background:var(--panel2);margin-bottom:8px"><div style="display:flex;justify-content:space-between"><strong>${fmtDate(e.date)}</strong><span style="font-size:20px">${e.mood||"😊"}</span></div><p style="margin:6px 0">${esc(e.text||"")}</p>${e.dank?`<div class="muted">🙏 ${esc(e.dank)}</div>`:""}</div>`).join("")||'<div class="empty">Noch keine früheren Einträge.</div>'}</div>`; }
-function saveTagebuch(){ const today=iso(new Date()); if(!DB.tagebuch)DB.tagebuch=[]; const i=DB.tagebuch.findIndex(e=>e.date===today); const entry={id:uid(),date:today,mood:document.getElementById("tb_mood")?.value||"😊",text:document.getElementById("tb_text")?.value||"",dank:document.getElementById("tb_dank")?.value||""}; if(i>=0)DB.tagebuch[i]=entry; else DB.tagebuch.push(entry); save(); alert("✅ Eintrag gespeichert!"); }
+function saveTagebuch(){ const today=iso(new Date()); if(!DB.tagebuch)DB.tagebuch=[]; const i=DB.tagebuch.findIndex(e=>e.date===today); const entry={id:uid(),date:today,mood:document.getElementById("tb_mood")?.value||"😊",text:document.getElementById("tb_text")?.value||"",dank:document.getElementById("tb_dank")?.value||""}; if(i>=0)DB.tagebuch[i]=entry; else DB.tagebuch.push(entry); save(); showBackupToast("✅ Eintrag gespeichert!"); }
 
 
 /* ===================== 6) REZEPTE ===================== */
@@ -510,7 +510,7 @@ function renderRezepte(){ const el=document.getElementById("view-rezepte"); cons
     <div class="field"><label>Zubereitung</label><textarea id="rz_anl" style="min-height:100px" placeholder="1. Zwiebeln schneiden..."></textarea></div>
     <button class="grad" onclick="addRezept()">＋ Rezept speichern</button></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${rz.map(r=>`<div class="card" style="margin:0;cursor:pointer" onclick="rezeptDetail('${r.id}')"><h3>🍳 ${esc(r.name)}</h3><div class="muted" style="margin:4px 0">${r.kat?`<span class="pill">${esc(r.kat)}</span> `:""} ${r.port?r.port+" Port. ":""} ${r.zeit?"⏱️"+r.zeit+"min":""}</div><button class="danger small" onclick="event.stopPropagation();delRezept('${r.id}')">🗑️</button></div>`).join("")||'<div class="empty">Noch keine Rezepte.</div>'}</div>`; }
-function addRezept(){ const n=val("rz_name"); if(!n){alert("Bitte Namen eingeben.");return;} if(!DB.rezepte)DB.rezepte=[]; DB.rezepte.push({id:uid(),name:n,kat:val("rz_kat"),port:val("rz_port"),zeit:val("rz_zeit"),zutaten:val("rz_zut"),anleitung:val("rz_anl")}); save(); renderRezepte(); }
+function addRezept(){ const n=val("rz_name"); if(!n){showBackupToast("Bitte Namen eingeben.");return;} if(!DB.rezepte)DB.rezepte=[]; DB.rezepte.push({id:uid(),name:n,kat:val("rz_kat"),port:val("rz_port"),zeit:val("rz_zeit"),zutaten:val("rz_zut"),anleitung:val("rz_anl")}); save(); renderRezepte(); }
 function delRezept(id){ DB.rezepte=(DB.rezepte||[]).filter(x=>x.id!==id); save(); renderRezepte(); }
 function rezeptDetail(id){ const r=(DB.rezepte||[]).find(x=>x.id===id); if(!r)return;
   document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">🍳 ${esc(r.name)}</h2><button class="icon" onclick="closeModal()">✕</button></div>
@@ -907,8 +907,8 @@ function renderPruefungen(){
   ${up.length?`<div class="card"><h2>📅 Anstehend (${up.length})</h2>${up.map(p=>{const d=Math.round((new Date(p.date)-new Date(today))/86400000);const col=d<=2?"var(--danger)":d<=7?"var(--warn)":"var(--accent2)";const lernplan=d<=7?`<div style="margin-top:8px;padding:8px;background:var(--panel2);border-radius:10px;font-size:12px">💡 Lernplan: ${d<=2?`<strong style="color:var(--danger)">Sofort lernen!</strong>`:d<=4?`Heute + morgen je ${Math.round(60/d)} Min`:d<=7?`Täglich ${Math.round(90/d)} Min bis zur Prüfung`:""}</div>`:"";return `<div style="padding:12px;border-radius:14px;background:var(--panel2);margin-bottom:10px;border-left:4px solid ${col}"><div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${esc(fachName(p.fachId))}</strong>${p.titel?` — ${esc(p.titel)}`:""}</div><button class="danger small" onclick="delPruefung('${p.id}')">✕</button></div><div style="margin-top:6px;display:flex;gap:10px;flex-wrap:wrap"><span class="pill" style="background:${col};color:#fff">${d===0?"Heute!":d===1?"Morgen!":d+" Tage"}</span><span class="muted">${fmtDate(p.date)}</span>${p.gew?`<span class="muted">Gew: ${p.gew}×</span>`:""}</div>${lernplan}</div>`;}).join("")}</div>`:""}
   ${past.length?`<div class="card"><h2>✅ Vergangen</h2>${past.slice(0,5).map(p=>`<div style="padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px;opacity:.6"><strong>${esc(fachName(p.fachId))}</strong>${p.titel?` — ${esc(p.titel)}`:""} <span class="muted">· ${fmtDate(p.date)}</span></div>`).join("")}</div>`:""}`;
 }
-function addPruefung(){const t=val("pr_titel"),d=val("pr_date"),f=val("pr_fach");if(!d){alert("Bitte Datum wählen.");return;}if(!DB.pruefungen)DB.pruefungen=[];DB.pruefungen.push({id:uid(),fachId:f,titel:t,date:d,gew:parseFloat(val("pr_gew"))||1});save();renderSchule();}
-function delPruefung(id){DB.pruefungen=(DB.pruefungen||[]).filter(x=>x.id!==id);save();renderSchule();}
+function addPruefung(){const t=val("pr_titel"),d=val("pr_date"),f=val("pr_fach");if(!d){showBackupToast("Bitte Datum wählen.");return;}if(!DB.pruefungen)DB.pruefungen=[];DB.pruefungen.push({id:uid(),fachId:f,titel:t,date:d,gew:parseFloat(val("pr_gew"))||1});save();renderSchule();}
+function delPruefung(id){if(!confirm("Prüfung löschen?"))return;DB.pruefungen=(DB.pruefungen||[]).filter(x=>x.id!==id);save();renderSchule();}
 
 /* ===== 15) EINKAUFSLISTE ===== */
 function renderEinkaufsliste(){
@@ -934,7 +934,7 @@ function renderEinkaufsliste(){
   ${erledigt.length?`<div class="card" style="opacity:.6"><h3 style="margin-bottom:10px">✅ Im Wagen (${erledigt.length})</h3>${erledigt.map(i=>einkaufItem(i)).join("")}<button class="danger small" style="margin-top:8px" onclick="clearEinkauf()">🗑️ Erledigte löschen</button></div>`:""}`;
 }
 function einkaufItem(i){return `<div style="display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:7px${i.done?";opacity:.5":""}"><input type="checkbox" ${i.done?"checked":""} style="width:20px;flex:0" onchange="toggleEinkaufSync('${i.id}')"><div style="flex:1"><strong style="${i.done?"text-decoration:line-through":""}">${esc(i.name)}</strong>${i.menge?` <span class="muted">(${esc(i.menge)})</span>`:""}</div><button class="danger small" onclick="delEinkauf('${i.id}')">✕</button></div>`;}
-function addEinkauf(){const n=val("ek_name");if(!n)return;if(!DB.einkaufsliste)DB.einkaufsliste=[];DB.einkaufsliste.push({id:uid(),name:n,menge:val("ek_menge"),kat:val("ek_kat"),done:false});save();syncSharedList();renderEinkaufsliste();}
+function addEinkauf(){const n=val("ek_name");if(!n){showBackupToast("Bitte Namen eingeben.");return;}if(!DB.einkaufsliste)DB.einkaufsliste=[];DB.einkaufsliste.push({id:uid(),name:n,menge:val("ek_menge"),kat:val("ek_kat"),done:false});save();syncSharedList();renderEinkaufsliste();}
 function toggleEinkaufSync(id){toggleEinkauf(id);syncSharedList();}
 function toggleEinkauf(id){const i=(DB.einkaufsliste||[]).find(x=>x.id===id);if(i){i.done=!i.done;save();renderEinkaufsliste();}}
 function delEinkauf(id){DB.einkaufsliste=(DB.einkaufsliste||[]).filter(x=>x.id!==id);save();renderEinkaufsliste();}
@@ -969,7 +969,7 @@ function renderFlashcards(){
   </div>`:`<div class="empty">Keine Karten für dieses Fach.</div>`}</div>
   <div class="card"><h3 style="margin-bottom:10px">Alle Karten (${cards.length})</h3>${cards.map((c,i)=>`<div style="padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px;display:flex;gap:10px;align-items:center"><div style="flex:1"><div style="font-weight:600">${esc(c.front)}</div><div class="muted" style="font-size:12px">${esc(c.back.slice(0,60))}${c.back.length>60?"...":""}</div></div><button class="danger small" onclick="delFlashcard('${c.id}')">✕</button></div>`).join("")}</div>`:`<div class="empty">Noch keine Lernkarten.<br><span style="font-size:12px">Erstelle deine erste Karte oben!</span></div>`}`;
 }
-function addFlashcard(){const f=val("fc_front"),b=val("fc_back");if(!f||!b){alert("Vorder- und Rückseite ausfüllen.");return;}if(!DB.flashcards)DB.flashcards=[];DB.flashcards.push({id:uid(),fachId:val("fc_fach"),front:f,back:b});save();renderFlashcards();}
+function addFlashcard(){const f=val("fc_front"),b=val("fc_back");if(!f||!b){showBackupToast("Vorder- und Rückseite ausfüllen.");return;}if(!DB.flashcards)DB.flashcards=[];DB.flashcards.push({id:uid(),fachId:val("fc_fach"),front:f,back:b});save();renderFlashcards();}
 function delFlashcard(id){DB.flashcards=(DB.flashcards||[]).filter(x=>x.id!==id);save();renderFlashcards();}
 
 /* ===== 17) PRODUKTIVITÄTS-SCORE ===== */
@@ -1116,7 +1116,7 @@ function zielCard(z){
     ${ms.length?`<div style="margin-top:10px">${ms.map((m,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><input type="checkbox" ${m.done?"checked":""} onchange="toggleMilestone('${z.id}',${i})" style="width:16px;flex:0"><span style="${m.done?"text-decoration:line-through;opacity:.5":""}font-size:13px">${esc(m.txt)}</span></div>`).join("")}</div>`:""}
   </div>`;
 }
-function addZiel(){const t=val("ziel_txt");if(!t)return;if(!DB.ziele)DB.ziele=[];const ms=(val("ziel_ms")||"").split("\n").filter(x=>x.trim()).map(x=>({txt:x.trim(),done:false}));DB.ziele.push({id:uid(),txt:t,kat:val("ziel_kat"),frist:val("ziel_frist")||null,pct:parseInt(val("ziel_pct"))||0,milestones:ms,done:false,date:iso(new Date())});save();renderZiele();}
+function addZiel(){const t=val("ziel_txt");if(!t){showBackupToast("Bitte Ziel eingeben.");return;}if(!DB.ziele)DB.ziele=[];const ms=(val("ziel_ms")||"").split("\n").filter(x=>x.trim()).map(x=>({txt:x.trim(),done:false}));DB.ziele.push({id:uid(),txt:t,kat:val("ziel_kat"),frist:val("ziel_frist")||null,pct:parseInt(val("ziel_pct"))||0,milestones:ms,done:false,date:iso(new Date())});save();renderZiele();}
 function delZiel(id){DB.ziele=(DB.ziele||[]).filter(x=>x.id!==id);save();renderZiele();}
 function markZielDone(id){const z=(DB.ziele||[]).find(x=>x.id===id);if(z){z.done=true;z.pct=100;save();konfetti();renderZiele();}}
 function updateZielPct(id,pct){const z=(DB.ziele||[]).find(x=>x.id===id);if(z){z.pct=pct;if(z.pct===100){z.done=true;konfetti();}save();renderZiele();}}
@@ -1208,7 +1208,7 @@ function showKollegen(){
   <div id="kol_list" style="margin:12px 0">${kol.length?kol.map(k=>`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--panel2);margin-bottom:6px"><div style="flex:1"><div style="font-weight:700">${esc(k.name)}</div>${k.tel?`<div class="muted" style="font-size:12px">📞 <a href="tel:${esc(k.tel)}">${esc(k.tel)}</a></div>`:""}</div><button class="danger small" onclick="delKollege('${k.id}')">✕</button></div>`).join(""):'<div class="empty">Noch keine Kollegen.</div>'}</div>
   <div class="row"><div class="field" style="margin:0"><input id="kol_name" placeholder="Name"></div><div class="field" style="margin:0"><input id="kol_tel" placeholder="Telefon (optional)" type="tel"></div><div style="flex:0;display:flex;align-items:flex-end"><button class="grad" onclick="addKollege()">＋</button></div></div></div></div>`;
 }
-function addKollege(){const n=val("kol_name");if(!n)return;if(!DB.kollegen)DB.kollegen=[];DB.kollegen.push({id:uid(),name:n,tel:val("kol_tel")});save();showKollegen();}
+function addKollege(){const n=val("kol_name");if(!n){showBackupToast("Bitte Namen eingeben.");return;}if(!DB.kollegen)DB.kollegen=[];DB.kollegen.push({id:uid(),name:n,tel:val("kol_tel")});save();showKollegen();}
 function delKollege(id){DB.kollegen=(DB.kollegen||[]).filter(x=>x.id!==id);save();showKollegen();}
 
 /* ===== MATERIALIEN-LISTE (Feature 24) ===== */
@@ -2483,7 +2483,7 @@ function switchProfile(id){
   DB.profil.name=p.name;DB.profil.emoji=p.emoji;
   save();updateAvatar();closeModal();showSuccess(`Profil gewechselt zu ${p.name}`);
 }
-function deleteProfile(id){DB.profile=(DB.profile||[]).filter(x=>x.id!==id);save();showProfileSwitcher();}
+function deleteProfile(id){if(!confirm("Profil wirklich löschen? Dies kann nicht rückgängig gemacht werden."))return;DB.profile=(DB.profile||[]).filter(x=>x.id!==id);save();showProfileSwitcher();}
 
 /* ===================== HOOK INTO EXISTING FUNCTIONS ===================== */
 

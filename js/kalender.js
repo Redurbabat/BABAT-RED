@@ -129,7 +129,7 @@ function eventModal(id,presetDate){ const e=id?DB.kalender.find(x=>x.id===id):nu
     <div class="field"><label>Wiederholen bis (optional)</label><input type="date" id="e_recurUntil" value="${e&&e.recurUntil?e.recurUntil:""}"></div>
     <div class="field"><label>Notiz</label><textarea id="e_note" placeholder="Details...">${e?esc(e.note||""):""}</textarea></div>
     <button class="grad" style="width:100%" onclick="saveEvent('${id||""}')">💾 Speichern</button></div></div>`; }
-function saveEvent(id){ const t=val("e_title"); if(!t){alert("Bitte einen Titel eingeben.");return;}
+function saveEvent(id){ const t=val("e_title"); if(!t){showBackupToast("Bitte einen Titel eingeben.");return;}
   const obj={title:t,date:val("e_date"),endDate:val("e_endDate")||"",time:val("e_time"),endTime:val("e_endTime"),ort:val("e_ort"),catId:val("e_cat"),recur:val("e_recur"),recurUntil:val("e_recurUntil")||"",note:val("e_note")};
   if(!id&&checkDuplicate(t,val("e_date"))){if(!confirm("⚠️ Ein ähnlicher Termin existiert bereits. Trotzdem hinzufügen?"))return;}
   if(id)Object.assign(DB.kalender.find(x=>x.id===id),obj); else {obj.id=uid();DB.kalender.push(obj);} save(); closeModal(); renderKalender(); }

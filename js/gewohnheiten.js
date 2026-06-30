@@ -22,7 +22,7 @@ function renderGewohnheiten(){ const el=document.getElementById("view-gewohnheit
     });
   },100);
 }
-function addGewohnheit(){ const n=val("gw_name"); if(!n)return; if(!DB.gewohnheiten)DB.gewohnheiten=[]; DB.gewohnheiten.push({id:uid(),name:n,ico:val("gw_ico")||"🏅",checks:[]}); save(); renderGewohnheiten(); }
+function addGewohnheit(){ const n=val("gw_name"); if(!n){showBackupToast("Bitte Namen eingeben.");return;} if(!DB.gewohnheiten)DB.gewohnheiten=[]; DB.gewohnheiten.push({id:uid(),name:n,ico:val("gw_ico")||"🏅",checks:[]}); save(); renderGewohnheiten(); }
 function toggleGewohnheit(id){ const g=(DB.gewohnheiten||[]).find(x=>x.id===id); if(!g)return; const today=iso(new Date()); if(!g.checks)g.checks=[]; const i=g.checks.indexOf(today); if(i>=0){g.checks.splice(i,1);}else{g.checks.push(today);const s=calcStreak(g);if([7,14,30,50,100].includes(s))showBackupToast(`🔥 ${s} Tage Streak – "${esc(g.name)}"! Weiter so!`);} save(); renderGewohnheiten(); }
 function delGewohnheit(id){ if(!confirm("Gewohnheit löschen?"))return; DB.gewohnheiten=(DB.gewohnheiten||[]).filter(x=>x.id!==id); save(); renderGewohnheiten(); }
 function bestStreak(g){ const checks=[...(g.checks||[])].sort();let best=0,cur=0;for(let i=0;i<checks.length;i++){if(i===0){cur=1;}else{const diff=(new Date(checks[i])-new Date(checks[i-1]))/86400000;cur=diff===1?cur+1:1;}if(cur>best)best=cur;}return best; }

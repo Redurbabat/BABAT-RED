@@ -118,7 +118,7 @@ function delFach(){ if(!confirm("Fach mit allen Noten löschen?"))return; DB.fae
 async function addNote(){ const w=parseFloat(val("n_wert")); if(isNaN(w)||w<1||w>6){alert("Note zwischen 1 und 6.");return;} const f=DB.faecher.find(x=>x.id===openFach); const gew=parseFloat(val("n_gew"))||1; const file=document.getElementById("n_pdf").files[0]; let pdf=null;
   if(file){ if(file.size>3*1024*1024)alert("PDF zu groß (max 3 MB), wird ohne PDF gespeichert."); else pdf=await fileToB64(file); }
   f.noten.push({id:uid(),wert:w,gewichtung:gew,titel:val("n_titel"),datum:val("n_datum")||iso(new Date()),pdf}); save(); renderSchule(); }
-function delNote(id){ const f=DB.faecher.find(x=>x.id===openFach); f.noten=f.noten.filter(n=>n.id!==id); save(); renderSchule(); }
+function delNote(id){ if(!confirm("Note löschen?"))return; const f=DB.faecher.find(x=>x.id===openFach); f.noten=f.noten.filter(n=>n.id!==id); save(); renderSchule(); }
 function saveSummary(){ const f=DB.faecher.find(x=>x.id===openFach); f.summary=document.getElementById("f_summary").value; save(); document.getElementById("sumSaved").textContent="✓ Gespeichert "+new Date().toLocaleTimeString("de-DE"); }
 function updateWunsch(){ const f=DB.faecher.find(x=>x.id===openFach); f.wunschnote=val("w_wunsch"); f.nextWeight=val("w_weight")||1; save(); const n=f.wunschnote?neededGrade(f,parseFloat(f.wunschnote),parseFloat(f.nextWeight)):null; document.getElementById("wunsch_out").innerHTML=wunschText(n); }
 function updateZeugnis(){ const f=DB.faecher.find(x=>x.id===openFach); f.zeugnisziel=val("z_ziel"); f.zeugnisAnzahl=parseInt(val("z_anzahl"))||1; save(); document.getElementById("zeugnis_out").innerHTML=zeugnisText(f); }

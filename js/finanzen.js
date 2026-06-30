@@ -226,4 +226,4 @@ function addFinanz(){
   save();
   renderFinanzen();
 }
-function delFinanz(id){DB.finanzen.eintraege=(DB.finanzen.eintraege||[]).filter(x=>x.id!==id);save();renderFinanzen();}
+function delFinanz(id){if(!confirm("Eintrag löschen?"))return;DB.finanzen.eintraege=(DB.finanzen.eintraege||[]).filter(x=>x.id!==id);save();renderFinanzen();}
