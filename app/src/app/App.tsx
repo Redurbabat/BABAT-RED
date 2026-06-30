@@ -15,6 +15,7 @@ import { KalenderView } from "../features/kalender/components/KalenderView";
 import { BaustelleView } from "../features/baustelle/components/BaustelleView";
 import { GesundheitView } from "../features/gesundheit/components/GesundheitView";
 import { SchuleView } from "../features/schule/components/SchuleView";
+import { SprachenView } from "../features/sprachen/components/SprachenView";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 
@@ -35,6 +36,7 @@ const TABS = [
   { id: "baustelle", label: "🚧 Baustelle" },
   { id: "gesundheit", label: "💪 Gesundheit" },
   { id: "schule", label: "🎓 Schule" },
+  { id: "sprachen", label: "🗣️ Sprachen" },
 ] as const;
 
 function App() {
@@ -70,6 +72,7 @@ function App() {
       {tab === "baustelle" && <BaustelleView showToast={showToast} />}
       {tab === "gesundheit" && <GesundheitView showToast={showToast} />}
       {tab === "schule" && <SchuleView showToast={showToast} />}
+      {tab === "sprachen" && <SprachenView showToast={showToast} />}
       <Toast message={message} />
     </div>
   );

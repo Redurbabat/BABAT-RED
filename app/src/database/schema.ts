@@ -355,6 +355,43 @@ export interface PruefungEintrag {
   gew: number;
 }
 
+export interface Vokabel {
+  id: string;
+  wort: string;
+  übers: string;
+  bsp: string;
+  niveau: string;
+  kontext: string;
+  tries: number;
+  richtig: number;
+  letzteWdh: number;
+}
+
+export interface SprachFehler {
+  id: string;
+  typ: string;
+  inhalt: string;
+  datum: string;
+}
+
+export interface SprachLernstand {
+  niveau: string;
+  ziel: string;
+  streak: number;
+  letzterLerntag: string | null;
+  lernzeitMin: number;
+  niveauFortschritt: Record<string, number>;
+  vokabeln: Vokabel[];
+  grammatikErledigt: string[];
+  fehler: SprachFehler[];
+  stats: {
+    wörterGelernt: number;
+    übungen: number;
+    quizRichtig: number;
+    quizTotal: number;
+  };
+}
+
 export interface UrlaubsTage {
   gesamt: number;
   genommen: number;
@@ -417,7 +454,7 @@ export interface DB {
   autoTracking: AutoTracking;
   erinnerungen: Erinnerung[];
   globalTimer: GlobalTimer;
-  sprachen: Record<string, unknown>;
+  sprachen: Record<string, SprachLernstand>;
 }
 
 export function createDefaultDB(): DB {
