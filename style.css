@@ -286,8 +286,34 @@ main{max-width:680px;margin:0 auto;padding:14px 16px;padding-bottom:calc(var(--n
   [data-mode="dunkel"] #gate::before{opacity:.6;filter:blur(52px)}
 }
 
+/* ============================================================
+   FEINSCHLIFF, KONSISTENZ & MICRO-PERFORMANCE (additiv)
+   ============================================================ */
+/* Weiches Scrollen + schärfere Schrift (Typografie-Politur) */
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+h1,h2,h3,p,span,div,td,li{overflow-wrap:break-word}
+
+/* Einheitliche Auswahl- & Fokus-Farbe (Barrierefreiheit + Konsistenz) */
+::selection{background:color-mix(in srgb,var(--accent) 32%,transparent)}
+button:focus-visible,a:focus-visible,.subnav-btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus:not(:focus-visible){outline:none}
+
+/* Schlanke, moderne Scrollleiste (überall konsistent) */
+*{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* Dashboard: große Statistik-Zahlen blenden sanft ein (mehr „Leben") */
+@media (prefers-reduced-motion: no-preference){
+  .stat .big{animation:countUp .5s cubic-bezier(.22,1,.36,1) both}
+}
+
 /* Barrierefreiheit: bei "reduzierte Bewegung" keine Animationen/Transforms */
 @media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
   .card,.stat,button,.pill,.photos img{animation:none!important;transition:none!important;transform:none!important}
-  #gate::before,#splash,.progress-bar .fill::after{animation:none!important}
+  #gate::before,#splash,.progress-bar .fill::after,.stat .big{animation:none!important}
 }
