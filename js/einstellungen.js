@@ -81,7 +81,7 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
     <div class="card"><h2>👤 Profil & Konto</h2>
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
         <div style="position:relative;cursor:pointer" onclick="document.getElementById('icon_upload').click()">
-          ${DB.profil.foto?`<img src="${DB.profil.foto}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--accent)">`:`<div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--grad2),var(--grad4));display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff">${DB.profil.emoji||"🙂"}</div>`}
+          ${DB.profil.foto?`<img src="${DB.profil.foto}" alt="Profilfoto" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--accent)">`:`<div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--grad2),var(--grad4));display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff">${DB.profil.emoji||"🙂"}</div>`}
           <div style="position:absolute;bottom:0;right:0;background:var(--accent);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff">📷</div>
         </div>
         <div style="flex:1"><div style="font-weight:700;font-size:16px">${esc(DB.profil.name||"Ich")}</div><div class="muted" style="font-size:13px">${esc(DB.profil.email||_sbUser?.email||"")}</div><button class="ghost small" style="margin-top:6px" onclick="document.getElementById('icon_upload').click()">📷 Foto ändern</button>${DB.profil.foto?`<button class="danger small" style="margin-top:6px;margin-left:6px" onclick="DB.profil.foto=null;save();renderEinstellungen()">✕ Foto löschen</button>`:""}</div>
@@ -130,7 +130,7 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
         3. <strong>Authentication → MFA</strong> → Enable TOTP<br>
         4. Beim nächsten Login → QR-Code scannen → fertig!
       </div>
-      <a href="https://supabase.com/dashboard" target="_blank"><button class="grad">🔗 Zu Supabase öffnen</button></a>
+      <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer"><button class="grad">🔗 Zu Supabase öffnen</button></a>
     </div>
     <div class="card"><h2>🔐 Biometrische Anmeldung (Face ID / Fingerabdruck)</h2>
       <p class="muted" style="margin-bottom:10px">Nutze Face ID oder Fingerabdruck zum Entsperren — funktioniert auf Handy und modernen Laptops.</p>
@@ -181,7 +181,7 @@ function updateAvatar(){
   const btn=document.getElementById("avatarBtn");
   if(!btn)return;
   if(DB.profil.foto){
-    btn.innerHTML=`<img src="${DB.profil.foto}" style="width:40px;height:40px;border-radius:50%;object-fit:cover">`;
+    btn.innerHTML=`<img src="${DB.profil.foto}" alt="Profilfoto" style="width:40px;height:40px;border-radius:50%;object-fit:cover">`;
     btn.style.background="transparent";
   } else {
     btn.innerHTML=DB.profil.emoji||"🙂";
