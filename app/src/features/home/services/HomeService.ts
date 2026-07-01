@@ -1,4 +1,4 @@
-import type { DB, KalenderEvent } from "../../../database/schema";
+import type { DB, KalenderEvent, HausaufgabeEintrag, PruefungEintrag } from "../../../database/schema";
 import { iso } from "../../../utils/date";
 import { expandEvents } from "../../kalender/services/KalenderService";
 
@@ -21,7 +21,10 @@ export function greeting(): string {
 }
 
 export function zitatDesTages(): string {
-  return ZITATE[new Date().getDate() % ZITATE.length];
+  const d = new Date();
+  const start = new Date(d.getFullYear(), 0, 0);
+  const tagImJahr = Math.floor((d.getTime() - start.getTime()) / 86400000);
+  return ZITATE[tagImJahr % ZITATE.length];
 }
 
 function addDays(d: Date, n: number): Date {
@@ -55,6 +58,22 @@ export function produktivScore(db: DB): ProduktivScore {
   return { score, emoji };
 }
 
+export interface OffeneHausaufgabe extends HausaufgabeEintrag {
+  fachName: string;
+  ueberfaellig: boolean;
+}
+
+export interface AnstehendePruefung extends PruefungEintrag {
+  fachName: string;
+  inTagen: number;
+}
+
+export interface MonatsBilanz {
+  einnahmen: number;
+  ausgaben: number;
+  bilanz: number;
+}
+
 export interface HomeData {
   upcoming: KalenderEvent[];
   offeneTodos: number;
@@ -62,13 +81,16 @@ export interface HomeData {
   habitsTotal: number;
   avgNote: number;
   produktiv: ProduktivScore;
+  monat: MonatsBilanz;
+  hausaufgaben: OffeneHausaufgabe[];
+  pruefungen: AnstehendePruefung[];
 }
 
 export function computeHome(db: DB): HomeData {
   const today = iso(new Date());
   const upcoming = expandEvents(db.kalender || [], today, iso(addDays(new Date(), 7)))
     .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 3);
+    .slice(0, 5);
 
   const offeneTodos = (db.todos || []).filter((t) => !t.done).length;
   const gwh = db.gewohnheiten || [];
@@ -84,6 +106,30 @@ export function computeHome(db: DB): HomeData {
   );
   const avgNote = w ? sw / w : 0;
 
+  // Monats-Bilanz (aktueller Monat)
+  const monatPrefix = today.slice(0, 7);
+  const eintraege = (db.finanzen?.eintraege || []).filter((e) => e.date?.startsWith(monatPrefix));
+  const einnahmen = eintraege.filter((e) => e.typ === "ein").reduce((s, e) => s + e.betrag, 0);
+  const ausgaben = eintraege.filter((e) => e.typ === "aus").reduce((s, e) => s + e.betrag, 0);
+
+  const fachName = (id: string) => (db.faecher || []).find((f) => f.id === id)?.name || "—";
+
+  const hausaufgaben: OffeneHausaufgabe[] = (db.hausaufgaben || [])
+    .filter((h) => !h.done)
+    .sort((a, b) => (a.faellig || "9999").localeCompare(b.faellig || "9999"))
+    .slice(0, 5)
+    .map((h) => ({ ...h, fachName: fachName(h.fachId), ueberfaellig: !!h.faellig && h.faellig < today }));
+
+  const pruefungen: AnstehendePruefung[] = (db.pruefungen || [])
+    .filter((p) => p.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 3)
+    .map((p) => ({
+      ...p,
+      fachName: fachName(p.fachId),
+      inTagen: Math.round((new Date(p.date).getTime() - new Date(today).getTime()) / 86400000),
+    }));
+
   return {
     upcoming,
     offeneTodos,
@@ -91,6 +137,9 @@ export function computeHome(db: DB): HomeData {
     habitsTotal: gwh.length,
     avgNote,
     produktiv: produktivScore(db),
+    monat: { einnahmen, ausgaben, bilanz: einnahmen - ausgaben },
+    hausaufgaben,
+    pruefungen,
   };
 }
 
