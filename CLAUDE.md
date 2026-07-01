@@ -94,4 +94,18 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
-- React-App bleibt optisch simpel (so gewünscht). Kein 1:1-Redesign der Vanilla-Optik.
+
+## 8. Vision & Design-Richtung (NEU — bindend)
+
+- **`VISION.md` + `ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
+  „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
+- **Design-Richtung ENTSCHIEDEN: ruhig & minimal** (Linear/Notion/Tesla): dunkel,
+  gedeckte Farben, viel Weißraum, WENIGE hochwertige Animationen.
+  → Die früheren Aurora/Neon/3D-Effekte (PRs #12–#14) wurden dafür wieder zurückgebaut.
+  Keine neuen „Wow"-Effekte mehr hinzufügen.
+- **Architektur ENTSCHIEDEN: Evolution.** Die React-App `app/` wird schrittweise zur
+  Plattform (Tailwind + Design-Tokens). Kein Monorepo, bevor Desktop/Mobile real starten.
+- **Große Entscheidungen nie automatisch:** immer ≥2 Alternativen + Empfehlung vorlegen,
+  erst nach Zustimmung umsetzen.
+- Weitere Session-Historie: PRs #11 (10 Verbesserungen), #12–#14 (Design-Effekte, später
+  revidiert), #15 (Feinschliff/A11y), #16+ (Phase 1: Vision-Doku, Beruhigung, Design-System).
