@@ -188,3 +188,54 @@ main{max-width:680px;margin:0 auto;padding:14px 16px;padding-bottom:calc(var(--n
 .subnav-btn.active{background:var(--ws-color);color:#fff;border-color:var(--ws-color)}
 .fab-item{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.12);white-space:nowrap;transition:.15s}.fab-item:hover{background:var(--panel2)}
 @media(max-width:600px){main{padding:12px;padding-bottom:calc(var(--nav-h)+16px)}.cell{min-height:56px}.spgrid{font-size:10px}#wsNav button{padding:5px 6px}}
+
+/* ============================================================
+   DESIGN-VERBESSERUNGEN: 3D-Effekte & Animationen (additiv)
+   Alle Effekte sind dezent und werden bei "reduzierte Bewegung"
+   automatisch abgeschaltet (Barrierefreiheit).
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference){
+
+  /* 1) Karten: sanfter 3D-Lift beim Hover (Tiefe durch Schatten) */
+  .card{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease;will-change:transform}
+  .card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.16)}
+
+  /* 2) Stat-Kacheln: 3D-Anheben + minimale Neigung für Tiefe */
+  .stat{transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease}
+  .stat:hover{transform:perspective(700px) translateY(-3px) rotateX(4deg);box-shadow:0 10px 26px rgba(0,0,0,.14)}
+
+  /* 3) Buttons: Hover-Lift + fühlbarer Druck-Effekt (3D-Press) */
+  button:hover{transform:translateY(-2px)}
+  button:active{transform:translateY(1px) scale(.97)}
+
+  /* 4) Verlauf-Buttons: animierter, schimmernder Farbverlauf */
+  button.grad{background-size:220% 220%;animation:gradShift 6s ease infinite}
+  @keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+  /* 5) Eingabefelder: leuchtender Fokus-Ring (Tiefeneindruck) */
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 2px 10px rgba(0,0,0,.06)}
+
+  /* 6) Pills: leichtes Anheben beim Hover */
+  .pill{transition:transform .15s ease,box-shadow .15s ease}
+  .pill:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.1)}
+
+  /* 7) Workspace-Navigation: Icons heben sich beim Antippen/Hover */
+  #wsNav button{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+  #wsNav button:hover .ws-ico{transform:translateY(-3px) scale(1.12)}
+  #wsNav .ws-ico{display:inline-block;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+
+  /* 8) Fotos: sanftes Heranzoomen mit leichter Drehung */
+  .photos img:hover{transform:scale(1.06) rotate(-1.5deg);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+
+  /* 9) Sub-Nav-Chips: 3D-Press-Feedback */
+  .subnav-btn:active,.tabs button:active{transform:scale(.94)}
+
+  /* 10) Karten erscheinen mit weichem 3D-Aufklapp-Effekt */
+  @keyframes cardIn3d{from{opacity:0;transform:perspective(900px) rotateX(6deg) translateY(16px)}to{opacity:1;transform:perspective(900px) rotateX(0) translateY(0)}}
+  .card{animation:cardIn3d .34s cubic-bezier(.22,1,.36,1) both}
+}
+
+/* Barrierefreiheit: bei "reduzierte Bewegung" keine Animationen/Transforms */
+@media (prefers-reduced-motion: reduce){
+  .card,.stat,button,.pill,.photos img{animation:none!important;transition:none!important;transform:none!important}
+}

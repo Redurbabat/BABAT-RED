@@ -6,6 +6,14 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-01
 
+### 🎨 Design: 3D-Effekte & Animationen
+- Karten heben sich beim Hover sanft an (3D-Tiefe durch Schatten) und erscheinen mit weichem Aufklapp-Effekt.
+- Stat-Kacheln mit leichter 3D-Neigung, Buttons mit fühlbarem Druck-Effekt.
+- Verlauf-Buttons mit schimmerndem, animiertem Farbverlauf.
+- Eingabefelder mit leuchtendem Fokus-Ring; Pills, Nav-Icons und Fotos mit dezenten Hover-Animationen.
+- Respektiert „reduzierte Bewegung" (Barrierefreiheit) — dann sind alle Effekte aus.
+
+
 ### 🔑 Passwort-Tresor & Formulare (PR #8)
 - Login-Felder unterstützen jetzt Passwort-Manager (`autocomplete`: E-Mail, Passwort).
 - Registrierung & „Passwort ändern" korrekt als neues Passwort markiert.
