@@ -1,0 +1,43 @@
+# Änderungs-Historie — BABAT RED
+
+Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
+
+---
+
+## 2026-07-01
+
+### 🔑 Passwort-Tresor & Formulare (PR #8)
+- Login-Felder unterstützen jetzt Passwort-Manager (`autocomplete`: E-Mail, Passwort).
+- Registrierung & „Passwort ändern" korrekt als neues Passwort markiert.
+- API-Key-Feld und Tresor-Passwort-Feld: Browser speichert diese sensiblen Werte nicht mehr.
+- `<meta name="description">` für bessere Link-Vorschau ergänzt.
+
+### 💡 Zitat des Tages — Bug behoben + Verbesserungen (PR #7)
+- **Es kamen immer die gleichen Zitate** → behoben: von 10 auf **59 Zitate** erweitert.
+- **Jeden Tag ein neues Zitat** (Auswahl per Tag-des-Jahres statt Tag-des-Monats).
+- **Tageszitat wird mit Datum gespeichert** und erscheint unter *Einstellungen → Zitat-Verlauf*.
+- Elektriker „Tipp des Tages": 10 → 20 Tipps, ebenfalls täglich wechselnd.
+- Barrierefreiheit: `alt`-Texte für 8 Bilder; Sicherheits-Fix an externem Link.
+
+### 💶 Finanzen-Pro wiederhergestellt (PR #6)
+- Die Finanz-Tabs **Import** (Bank-Auszüge PostFinance/Raiffeisen/UBS/ZKB/CSV/PDF),
+  **Investitionen** (Aktien/Krypto/Gold mit Live-Kursen), **Analyse** und **Regeln**
+  waren aus der Live-App verschwunden — jetzt zurück.
+
+### ⚡ Elektriker-Bereich wiederhergestellt (PR #5)
+- Der komplette Elektriker-Lernbereich (14 Theorie-Themen, 6 Rechner, Schaltungs-
+  simulator, Werkzeuge, NIN-Vorschriften, Prüfungen, Statistiken) fehlte in der
+  Live-App und ist wieder da (Workspace-Leiste unten: ⚡ Elektriker).
+
+### 🧱 React-Neubau live unter `/react/` (PR #4)
+- Alle 22 Bereiche als saubere React+TypeScript-Neuimplementierung, erreichbar unter
+  `babat-red.vercel.app/react/`. Läuft **parallel** zur unveränderten Vanilla-App auf `/`.
+- Bewusst optisch vereinfacht — Fokus lag auf Code-/Datei-Organisation.
+
+### 📓 Doku (PR #9)
+- `CLAUDE.md` (Projekt-Gedächtnis: Stand + Regeln) und dieses `CHANGELOG.md` angelegt.
+
+---
+
+> Hinweis: Nach jedem Deploy die Seite einmal **hart neu laden** (Cache leeren),
+> damit die neuen Dateien geladen werden.
