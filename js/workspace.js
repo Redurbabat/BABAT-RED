@@ -45,6 +45,16 @@ const WORKSPACES = [
       {id:"einkaufsliste",lbl:"Einkauf",    ico:"🛒", view:"einkaufsliste"},
     ]
   },
+  {
+    id: "elektriker", name: "Elektriker", ico: "⚡", color: "#dc2626",
+    tabs: [
+      {id:"el_dashboard",  lbl:"Dashboard",    ico:"🏠", view:"elektriker", before:()=>{_elView="dashboard";}},
+      {id:"el_theorie",    lbl:"Theorie",      ico:"📚", view:"elektriker", before:()=>{_elView="theorie";}},
+      {id:"el_berechnung", lbl:"Rechner",      ico:"🧮", view:"elektriker", before:()=>{_elView="berechnungen";}},
+      {id:"el_simulator",  lbl:"Simulator",    ico:"🔌", view:"elektriker", before:()=>{_elView="simulator";}},
+      {id:"el_pruefungen", lbl:"Prüfungen",    ico:"📝", view:"elektriker", before:()=>{_elView="pruefungen";}},
+    ]
+  },
 ];
 
 function getWs(id){ return WORKSPACES.find(w=>w.id===id)||WORKSPACES[0]; }
@@ -117,7 +127,7 @@ function showWsTab(wsId, tabId){
 }
 
 function renderWsDashboard(ws){
-  const fn={privat:renderPrivatDashboard,schule:renderSchuleDashboard,arbeit:renderArbeitDashboard,lernen:renderLernenDashboard,finanzen:renderFinanzenDashboard}[ws.id];
+  const fn={privat:renderPrivatDashboard,schule:renderSchuleDashboard,arbeit:renderArbeitDashboard,lernen:renderLernenDashboard,finanzen:renderFinanzenDashboard,elektriker:()=>{_elView="dashboard";showView("elektriker");}}[ws.id];
   if(fn) fn();
 }
 
