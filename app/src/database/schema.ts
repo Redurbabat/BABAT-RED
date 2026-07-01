@@ -1,0 +1,592 @@
+export interface Profil {
+  name: string;
+  emoji: string;
+  email: string;
+}
+
+export interface Theme {
+  grad1: string;
+  grad2: string;
+  grad3: string;
+  grad4: string;
+  accent: string;
+  bg: string;
+  mode: string;
+}
+
+export interface SyncConfig {
+  url: string;
+  key: string;
+  id: string;
+  auto: boolean;
+}
+
+export interface VaultBox {
+  v: number;
+  iv: string;
+  data: string;
+}
+
+export interface VaultMeta {
+  v: number;
+  salt: string;
+  iterations: number;
+  check: VaultBox;
+}
+
+export interface PasswortEintrag {
+  id: string;
+  srv: string;
+  usr: string;
+  secret: VaultBox;
+  note: string;
+}
+
+export interface Settings {
+  feiertage: boolean;
+  lohn: number;
+  sollProTag: number;
+  sollProWoche: number;
+  lastBackup: string | null;
+  lang: string;
+  autoLockMin: number;
+  loginMode: string;
+  sync: SyncConfig;
+  suchverlauf: string[];
+  kmRate: number;
+  hiddenKats: string[];
+  backupHistory: unknown[];
+  workspace: string;
+  activeTab: string | null;
+  passwordVault?: VaultMeta;
+  fontSize?: string;
+  baselFerien?: boolean;
+}
+
+export interface Kategorie {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface FinanzEintrag {
+  id: string;
+  betrag: number;
+  typ: "ein" | "aus";
+  kat: string;
+  date: string;
+  note: string;
+  quelle: string;
+}
+
+export interface Gewohnheit {
+  id: string;
+  name: string;
+  ico: string;
+  checks: string[];
+}
+
+export interface Milestone {
+  txt: string;
+  done: boolean;
+}
+
+export interface Ziel {
+  id: string;
+  txt: string;
+  kat: string;
+  frist: string | null;
+  pct: number;
+  milestones: Milestone[];
+  done: boolean;
+  date: string;
+}
+
+export interface Buch {
+  id: string;
+  titel: string;
+  autor: string;
+  status: "liste" | "lesen" | "gelesen";
+  seiten: number;
+  bew: number;
+  notiz: string;
+  date: string;
+}
+
+export interface EinkaufItem {
+  id: string;
+  name: string;
+  menge: string;
+  kat: string;
+  done: boolean;
+}
+
+export interface Kontakt {
+  id: string;
+  name: string;
+  ico: string;
+  tel: string;
+  email: string;
+  geb: string;
+  gruppe: string;
+  notiz: string;
+}
+
+export interface NotfallKontakt {
+  id: string;
+  name: string;
+  tel: string;
+  rel: string;
+  note: string;
+}
+
+export interface TagebuchEintrag {
+  id: string;
+  date: string;
+  mood: string;
+  text: string;
+  dank: string;
+}
+
+export interface Rezept {
+  id: string;
+  name: string;
+  kat: string;
+  port: string;
+  zeit: string;
+  zutaten: string;
+  anleitung: string;
+}
+
+export interface Flashcard {
+  id: string;
+  fachId: string;
+  front: string;
+  back: string;
+}
+
+export interface AutoEintrag {
+  id: string;
+  typ: "tanken" | "service" | "versicherung" | "sonstiges";
+  datum: string;
+  kmStand: number;
+  kosten: number;
+  liter: number;
+  notiz: string;
+}
+
+export interface Erinnerung {
+  id: string;
+  text: string;
+  zeit: number;
+  repeat: "einmal" | "taeglich" | "woechentlich";
+  erledigt: boolean;
+}
+
+export interface KalenderEvent {
+  id: string;
+  title: string;
+  date: string;
+  endDate: string;
+  time: string;
+  endTime: string;
+  ort: string;
+  catId: string;
+  recur: "none" | "daily" | "weekly" | "monthly" | "yearly";
+  recurUntil: string;
+  note: string;
+}
+
+export interface BaustelleEintrag {
+  id: string;
+  typ: "arbeit" | "krank" | "urlaub" | "feiertag";
+  datum: string;
+  start: string;
+  ende: string;
+  pause: number;
+  baustelleId: string;
+  km: number;
+  spesen: number;
+  wetter: string;
+  taetigkeit: string;
+}
+
+export interface FinanzenState {
+  eintraege: FinanzEintrag[];
+  budget: number;
+  kategorien: string[];
+}
+
+export interface Schuld {
+  id: string;
+  name: string;
+  betrag: number;
+  typ: "ich" | "mir";
+  date: string;
+}
+
+export interface SparZiel {
+  id: string;
+  name: string;
+  ziel: number;
+  aktuell: number;
+}
+
+export interface InvestKonto {
+  betrag: number;
+  [key: string]: unknown;
+}
+
+export interface InvestEdelmetall {
+  gramm: number;
+  kaufpreis: number;
+  aktuellerPreis?: number;
+  [key: string]: unknown;
+}
+
+export interface InvestAktie {
+  stueck: number;
+  kaufpreis: number;
+  aktuellerPreis?: number;
+  [key: string]: unknown;
+}
+
+export interface InvestKrypto {
+  menge: number;
+  kaufpreis: number;
+  aktuellerPreis?: number;
+  [key: string]: unknown;
+}
+
+export interface Investitionen {
+  aktien: InvestAktie[];
+  krypto: InvestKrypto[];
+  gold: InvestEdelmetall[];
+  konten: InvestKonto[];
+}
+
+export interface FinanzenExtra {
+  sparZiele: SparZiel[];
+  wiederkehrend: unknown[];
+  schulden: Schuld[];
+  katLimits?: Record<string, number>;
+  regeln?: unknown[];
+  gelerntKats?: Record<string, string>;
+  monatsabschluesse?: unknown[];
+  investitionen?: Investitionen;
+  kryptoLiveTs?: string | null;
+  goldLiveTs?: string | null;
+}
+
+export interface GewichtEintrag {
+  id: string;
+  date: string;
+  kg: number;
+}
+
+export interface SchlafEintrag {
+  id: string;
+  date: string;
+  ein: string;
+  auf: string;
+  einH: number;
+  einM: number;
+  aufH: number;
+  aufM: number;
+  qual: number;
+}
+
+export interface BlutdruckEintrag {
+  id: string;
+  date: string;
+  sys: number;
+  dia: number;
+  puls: number;
+}
+
+export interface WasserEintrag {
+  date: string;
+  ml: number;
+}
+
+export interface Gesundheit {
+  gewicht: GewichtEintrag[];
+  schlaf: SchlafEintrag[];
+  blutdruck: BlutdruckEintrag[];
+  wasser: WasserEintrag[];
+  medikamente?: unknown[];
+  gewichtZiel?: number | null;
+  groesse?: number;
+}
+
+export interface Semester {
+  id: string;
+  name: string;
+  klasse: string;
+}
+
+export interface NoteEintrag {
+  id: string;
+  wert: number;
+  gewichtung: number;
+  titel: string;
+  datum: string;
+  dispensiert?: boolean;
+}
+
+export interface Fach {
+  id: string;
+  name: string;
+  color: string;
+  semesterId: string;
+  noten: NoteEintrag[];
+  summary: string;
+  wunschnote: string;
+  zeugnisziel: string;
+  zeugnisAnzahl: number;
+}
+
+export interface StundenplanEintrag {
+  id: string;
+  tag: number;
+  stunde: number;
+  name: string;
+  raum: string;
+  lehrer: string;
+  color: string;
+}
+
+export interface HausaufgabeEintrag {
+  id: string;
+  titel: string;
+  fachId: string;
+  faellig: string;
+  done: boolean;
+}
+
+export interface TodoEintrag {
+  id: string;
+  text: string;
+  done: boolean;
+  prio: "hoch" | "mittel" | "niedrig";
+}
+
+export interface PruefungEintrag {
+  id: string;
+  fachId: string;
+  titel: string;
+  date: string;
+  gew: number;
+}
+
+export interface Vokabel {
+  id: string;
+  wort: string;
+  übers: string;
+  bsp: string;
+  niveau: string;
+  kontext: string;
+  tries: number;
+  richtig: number;
+  letzteWdh: number;
+}
+
+export interface SprachFehler {
+  id: string;
+  typ: string;
+  inhalt: string;
+  datum: string;
+}
+
+export interface SprachLernstand {
+  niveau: string;
+  ziel: string;
+  streak: number;
+  letzterLerntag: string | null;
+  lernzeitMin: number;
+  niveauFortschritt: Record<string, number>;
+  vokabeln: Vokabel[];
+  grammatikErledigt: string[];
+  fehler: SprachFehler[];
+  stats: {
+    wörterGelernt: number;
+    übungen: number;
+    quizRichtig: number;
+    quizTotal: number;
+  };
+}
+
+export interface ElFehler {
+  datum: string;
+  thema: string;
+  frage: string;
+}
+
+export interface ElPruefungResult {
+  datum: string;
+  typ: string;
+  richtig: number;
+  total: number;
+}
+
+export interface Elektriker {
+  lernzeit: number;
+  xp: number;
+  streak: number;
+  letzterTag: string | null;
+  fortschritt: Record<string, { datum: string }>;
+  fehler: ElFehler[];
+  berechnungen: number;
+  schaltungen: number;
+  pruefungen: ElPruefungResult[];
+  favoriten: string[];
+  notizen: Record<string, string>;
+}
+
+export interface UrlaubsTage {
+  gesamt: number;
+  genommen: number;
+}
+
+export interface AutoTrackingFahrzeug {
+  name: string;
+  kennzeichen: string;
+  km: number;
+}
+
+export interface AutoTracking {
+  eintraege: AutoEintrag[];
+  fahrzeug: AutoTrackingFahrzeug;
+}
+
+export interface GlobalTimer {
+  aktiv: boolean;
+  sek: number;
+  label: string;
+}
+
+export interface DB {
+  pwHash: string | null;
+  pinHash: string | null;
+  profil: Profil;
+  theme: Theme;
+  settings: Settings;
+  zitatVerlauf: unknown[];
+  kalender: KalenderEvent[];
+  kategorien: Kategorie[];
+  semester: Semester[];
+  faecher: Fach[];
+  stundenplan: StundenplanEintrag[];
+  hausaufgaben: HausaufgabeEintrag[];
+  todos: TodoEintrag[];
+  baustellen: { id: string; name: string }[];
+  baustelle: BaustelleEintrag[];
+  notfallKontakte: NotfallKontakt[];
+  passwoerter: PasswortEintrag[];
+  tagebuch: TagebuchEintrag[];
+  finanzen: FinanzenState;
+  gewohnheiten: Gewohnheit[];
+  rezepte: Rezept[];
+  einkaufsliste: EinkaufItem[];
+  flashcards: Flashcard[];
+  pruefungen: PruefungEintrag[];
+  gesundheit: Gesundheit;
+  buecher: Buch[];
+  ziele: Ziel[];
+  letzteAktionen: unknown[];
+  schnellNotiz: string;
+  lieblingsZitate: unknown[];
+  nutzungsStats: Record<string, unknown>;
+  kollegen: unknown[];
+  materialien: unknown[];
+  urlaubsTage: UrlaubsTage;
+  finanzenExtra: FinanzenExtra;
+  kontakte: Kontakt[];
+  autoTracking: AutoTracking;
+  erinnerungen: Erinnerung[];
+  globalTimer: GlobalTimer;
+  sprachen: Record<string, SprachLernstand>;
+  elektriker?: Elektriker;
+}
+
+export function createDefaultDB(): DB {
+  return {
+    pwHash: null,
+    pinHash: null,
+    profil: { name: "Ich", emoji: "🙂", email: "" },
+    theme: {
+      grad1: "#feda75",
+      grad2: "#d62976",
+      grad3: "#962fbf",
+      grad4: "#4f5bd5",
+      accent: "#d62976",
+      bg: "#fafafa",
+      mode: "hell",
+    },
+    settings: {
+      feiertage: true,
+      lohn: 0,
+      sollProTag: 8,
+      sollProWoche: 40,
+      lastBackup: null,
+      lang: "de",
+      autoLockMin: 0,
+      loginMode: "pw",
+      sync: { url: "", key: "", id: "meine-daten", auto: false },
+      suchverlauf: [],
+      kmRate: 0.7,
+      hiddenKats: [],
+      backupHistory: [],
+      workspace: "privat",
+      activeTab: null,
+    },
+    zitatVerlauf: [],
+    kalender: [],
+    kategorien: [
+      { id: "k1", name: "Termin", color: "#4f5bd5" },
+      { id: "k2", name: "Ferien", color: "#22c55e" },
+      { id: "k3", name: "Schule", color: "#d62976" },
+      { id: "k4", name: "Privat", color: "#f59e0b" },
+      { id: "k5", name: "Geburtstag", color: "#f97316" },
+    ],
+    semester: [],
+    faecher: [],
+    stundenplan: [],
+    hausaufgaben: [],
+    todos: [],
+    pruefungen: [],
+    baustellen: [{ id: "b0", name: "Standard" }],
+    baustelle: [],
+    notfallKontakte: [],
+    passwoerter: [],
+    tagebuch: [],
+    finanzen: {
+      eintraege: [],
+      budget: 0,
+      kategorien: ["Essen", "Transport", "Freizeit", "Sonstiges"],
+    },
+    gewohnheiten: [],
+    rezepte: [],
+    einkaufsliste: [],
+    flashcards: [],
+    gesundheit: { gewicht: [], schlaf: [], blutdruck: [], wasser: [] },
+    buecher: [],
+    ziele: [],
+    letzteAktionen: [],
+    schnellNotiz: "",
+    lieblingsZitate: [],
+    nutzungsStats: {},
+    kollegen: [],
+    materialien: [],
+    urlaubsTage: { gesamt: 30, genommen: 0 },
+    finanzenExtra: { sparZiele: [], wiederkehrend: [], schulden: [] },
+    kontakte: [],
+    autoTracking: {
+      eintraege: [],
+      fahrzeug: { name: "Mein Auto", kennzeichen: "", km: 0 },
+    },
+    erinnerungen: [],
+    globalTimer: { aktiv: false, sek: 0, label: "" },
+    sprachen: {},
+  };
+}
