@@ -91,7 +91,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         <h3 style={{ marginTop: 0 }}>
           💧 Wasser heute — {wasserHeute} ml / {WASSER_ZIEL} ml ({Math.round(wpct)}%)
         </h3>
-        <div style={{ height: 14, borderRadius: 99, background: "#eee", marginBottom: 10 }}>
+        <div style={{ height: 14, borderRadius: 99, background: "var(--panel-2)", marginBottom: 10 }}>
           <div style={{ height: "100%", width: `${wpct}%`, borderRadius: 99, background: wpct >= 100 ? "#22c55e" : "#06b6d4" }} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -151,7 +151,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         </div>
         {letzteGew.length === 0 && <p>Noch keine Einträge.</p>}
         {letzteGew.slice(0, 7).map((e) => (
-          <div key={e.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6 }}>
+          <div key={e.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
             <strong>{e.kg} kg</strong>
             <span style={{ opacity: 0.7 }}>{fmtDate(e.date)}</span>
             <button onClick={() => update(deleteGewicht(e.id))}>✕</button>
@@ -176,7 +176,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         </div>
         {letzterSc.length === 0 && <p>Noch keine Einträge.</p>}
         {letzterSc.slice(0, 5).map((s) => (
-          <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6 }}>
+          <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
             <span>
               {s.ein}–{s.auf}
             </span>
@@ -202,7 +202,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
           const warn = !high && (b.sys >= 130 || b.dia >= 85);
           const kat = high ? "🔴 Hoch" : warn ? "🟡 Grenzwertig" : "🟢 Normal";
           return (
-            <div key={b.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6 }}>
+            <div key={b.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
               <strong>
                 {b.sys}/{b.dia} mmHg
               </strong>

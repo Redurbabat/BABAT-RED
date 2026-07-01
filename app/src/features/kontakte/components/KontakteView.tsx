@@ -80,7 +80,7 @@ export function KontakteView({ showToast }: KontakteViewProps) {
           {gruppen[g].map((k) => (
             <div
               key={k.id}
-              style={{ display: "flex", gap: 10, alignItems: "center", padding: 10, borderRadius: 12, background: "#f5f4f7", marginBottom: 7 }}
+              style={{ display: "flex", gap: 10, alignItems: "center", padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 7 }}
             >
               <div style={{ fontSize: 24 }}>{k.ico}</div>
               <div style={{ flex: 1 }}>

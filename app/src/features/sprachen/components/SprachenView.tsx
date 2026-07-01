@@ -76,7 +76,7 @@ function SprachListe({ onOpen }: { onOpen: (code: string) => void }) {
                 update(spStreakUpdate(code));
                 onOpen(code);
               }}
-              style={{ display: "flex", gap: 10, alignItems: "center", padding: 10, border: "1px solid #ddd", borderRadius: 8, cursor: "pointer" }}
+              style={{ display: "flex", gap: 10, alignItems: "center", padding: 10, border: "1px solid var(--border-c)", borderRadius: 8, cursor: "pointer" }}
             >
               <span style={{ fontSize: 24 }}>{conf.flag}</span>
               <div style={{ flex: 1 }}>
@@ -178,7 +178,7 @@ function Vokabular({ lang, showToast, onZurueck, onLernen }: { lang: string; sho
       </div>
       <div style={{ marginTop: 16 }}>
         {d.vokabeln.map((v) => (
-          <div key={v.id} style={{ display: "flex", gap: 10, padding: 6, borderBottom: "1px solid #eee" }}>
+          <div key={v.id} style={{ display: "flex", gap: 10, padding: 6, borderBottom: "1px solid var(--border-c)" }}>
             <span style={{ flex: 1 }}>{v.wort} → {v.übers}</span>
             <span style={{ fontSize: 12, color: "#666" }}>{v.niveau} · {vokabSchnitt(v)}%</span>
           </div>
@@ -222,7 +222,7 @@ function Flashcard({ lang, onFertig }: { lang: string; onFertig: () => void }) {
       <div style={{ fontSize: 12, color: "#666" }}>{idx + 1} / {liste.length} · ✅ {sess.r} · ❌ {sess.f}</div>
       <div
         onClick={() => setFlipped((f) => !f)}
-        style={{ marginTop: 16, padding: 40, textAlign: "center", border: "1px solid #ddd", borderRadius: 12, cursor: "pointer", minHeight: 100 }}
+        style={{ marginTop: 16, padding: 40, textAlign: "center", border: "1px solid var(--border-c)", borderRadius: 12, cursor: "pointer", minHeight: 100 }}
       >
         <div style={{ fontSize: 22, fontWeight: 700 }}>{flipped ? v.übers : v.wort}</div>
         {v.bsp && flipped && <div style={{ fontSize: 13, color: "#666", marginTop: 8 }}>{v.bsp}</div>}
@@ -314,7 +314,7 @@ function GrammThemaDetail({ lang, themaId, showToast, onZurueck }: { lang: strin
                     onClick={() => beantworten(i, j, u.r)}
                     disabled={beantwortet !== undefined}
                     style={{
-                      background: beantwortet !== undefined ? (istRichtig ? "#dcfce7" : istGewählt ? "#fee2e2" : undefined) : undefined,
+                      background: beantwortet !== undefined ? (istRichtig ? "rgba(63,185,80,.18)" : istGewählt ? "rgba(229,83,75,.18)" : undefined) : undefined,
                     }}
                   >
                     {a}
@@ -395,7 +395,7 @@ function Quiz({ lang, onFertig }: { lang: string; onFertig: () => void }) {
             key={i}
             onClick={() => antwort(i)}
             disabled={gewählt !== null}
-            style={{ background: gewählt !== null ? (i === q.richtig ? "#dcfce7" : i === gewählt ? "#fee2e2" : undefined) : undefined }}
+            style={{ background: gewählt !== null ? (i === q.richtig ? "rgba(63,185,80,.18)" : i === gewählt ? "rgba(229,83,75,.18)" : undefined) : undefined }}
           >
             {a}
           </button>
@@ -476,7 +476,7 @@ function Fehlerbuch({ lang, showToast, onZurueck }: { lang: string; showToast: (
       </div>
       {fehler.length ? (
         fehler.map((f) => (
-          <div key={f.id} style={{ padding: 8, borderBottom: "1px solid #eee" }}>
+          <div key={f.id} style={{ padding: 8, borderBottom: "1px solid var(--border-c)" }}>
             <div style={{ fontSize: 11, color: "#666" }}>{f.typ}</div>
             <div>{f.inhalt}</div>
             <div style={{ fontSize: 11, color: "#666" }}>{fmtDate(f.datum)}</div>

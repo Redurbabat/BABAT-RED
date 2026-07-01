@@ -102,7 +102,7 @@ function ZielCard({
   const daysLeft = z.frist ? Math.round((new Date(z.frist).getTime() - Date.now()) / 86400000) : null;
 
   return (
-    <div style={{ padding: 14, borderRadius: 14, background: "#f5f4f7", marginBottom: 12, opacity: z.done ? 0.7 : 1 }}>
+    <div style={{ padding: 14, borderRadius: 14, background: "var(--panel-2)", marginBottom: 12, opacity: z.done ? 0.7 : 1 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 700 }}>

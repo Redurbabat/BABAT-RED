@@ -47,7 +47,7 @@ export function BuecherView({ showToast }: BuecherViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>{title}</h3>
         {items.map((b) => (
-          <div key={b.id} style={{ padding: 12, borderRadius: 14, background: "#f5f4f7", marginBottom: 10 }}>
+          <div key={b.id} style={{ padding: 12, borderRadius: 14, background: "var(--panel-2)", marginBottom: 10 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 700 }}>{b.titel}</div>

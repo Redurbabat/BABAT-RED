@@ -31,7 +31,7 @@ export function StatistikView() {
               <div style={{ flex: 1, display: "flex", alignItems: "flex-end", width: "100%" }}>
                 <div style={{ width: "100%", background: "#4f5bd5", borderRadius: "6px 6px 0 0", height: Math.max(4, (m.h / maxH) * 100) }} />
               </div>
-              <div style={{ fontSize: 11, color: "#888" }}>{m.lbl}</div>
+              <div style={{ fontSize: 11, color: "var(--muted-c)" }}>{m.lbl}</div>
               <div style={{ fontSize: 11, fontWeight: 700 }}>{m.h.toFixed(0)}h</div>
             </div>
           ))}
@@ -47,7 +47,7 @@ export function StatistikView() {
               <div key={x.g} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                 <div style={{ width: "100%", background: gradeColor(x.g), borderRadius: "6px 6px 0 0", height: Math.max(4, (x.c / maxND) * 80) }} />
                 <div style={{ fontSize: 12, fontWeight: 700 }}>{x.g}</div>
-                <div style={{ fontSize: 11, color: "#888" }}>{x.c}×</div>
+                <div style={{ fontSize: 11, color: "var(--muted-c)" }}>{x.c}×</div>
               </div>
             ))}
           </div>
@@ -70,7 +70,7 @@ export function StatistikView() {
                     <strong>{f.name}</strong>
                   </td>
                   <td>{f.anzahl}</td>
-                  <td style={{ color: f.schnitt ? gradeColor(f.schnitt) : "#888" }}>
+                  <td style={{ color: f.schnitt ? gradeColor(f.schnitt) : "var(--muted-c)" }}>
                     <strong>{f.schnitt ? f.schnitt.toFixed(2) : "–"}</strong>
                   </td>
                 </tr>
@@ -78,7 +78,7 @@ export function StatistikView() {
             </tbody>
           </table>
         ) : (
-          <div style={{ color: "#888" }}>Noch keine Fächer.</div>
+          <div style={{ color: "var(--muted-c)" }}>Noch keine Fächer.</div>
         )}
       </section>
     </div>
@@ -89,7 +89,7 @@ function Kennzahl({ big, label, color }: { big: string; label: string; color?: s
   return (
     <div style={{ minWidth: 120 }}>
       <div style={{ fontSize: 24, fontWeight: 800, color }}>{big}</div>
-      <div style={{ fontSize: 12, color: "#888" }}>{label}</div>
+      <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{label}</div>
     </div>
   );
 }

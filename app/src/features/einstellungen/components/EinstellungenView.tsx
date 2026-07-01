@@ -71,15 +71,15 @@ export function EinstellungenView({ showToast }: { showToast: (msg: string) => v
       <section style={{ marginBottom: 16 }}>
         <h3>👤 Profil</h3>
         <div style={{ marginBottom: 6 }}>
-          <label style={{ fontSize: 12, color: "#888", marginRight: 6 }}>Name</label>
+          <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Name</label>
           <input value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div style={{ marginBottom: 6 }}>
-          <label style={{ fontSize: 12, color: "#888", marginRight: 6 }}>Emoji (Fallback)</label>
+          <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Emoji (Fallback)</label>
           <input value={emoji} maxLength={4} onChange={(e) => setEmoji(e.target.value)} style={{ width: 60 }} />
         </div>
         <div style={{ marginBottom: 6 }}>
-          <label style={{ fontSize: 12, color: "#888", marginRight: 6 }}>E-Mail</label>
+          <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>E-Mail</label>
           <input type="email" value={email} placeholder="deine@email.de" onChange={(e) => setEmail(e.target.value)} />
         </div>
         <button onClick={() => { update(saveProfil(name, emoji, email)); showToast("✅ Profil gespeichert!"); }}>
@@ -108,7 +108,7 @@ export function EinstellungenView({ showToast }: { showToast: (msg: string) => v
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 8 }}>
           {([["accent", "Akzent"], ["grad1", "Verlauf 1"], ["grad2", "Verlauf 2"], ["grad3", "Verlauf 3"], ["grad4", "Verlauf 4"], ["bg", "Hintergrund"]] as const).map(([k, lbl]) => (
             <div key={k}>
-              <label style={{ fontSize: 12, color: "#888", marginRight: 4 }}>{lbl}</label>
+              <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 4 }}>{lbl}</label>
               <input
                 type="color"
                 value={(t as unknown as Record<string, string>)[k] || "#000000"}
@@ -190,7 +190,7 @@ export function EinstellungenView({ showToast }: { showToast: (msg: string) => v
 function NumField({ label, def, step, onCommit }: { label: string; def: number; step: number; onCommit: (v: number) => void }) {
   return (
     <div>
-      <label style={{ fontSize: 12, color: "#888", marginRight: 6 }}>{label}</label>
+      <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>{label}</label>
       <input
         type="number"
         step={step}

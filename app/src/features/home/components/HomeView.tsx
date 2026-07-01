@@ -37,15 +37,15 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
     <div>
       {/* Begrüßung */}
       <div style={{ marginBottom: 16 }}>
-        <div style={{ fontSize: 12, color: "#888" }}>{greeting()}</div>
+        <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{greeting()}</div>
         <div style={{ fontSize: 20, fontWeight: 800 }}>
           {db.profil.emoji || "🙂"} {db.profil.name || "Tony"}
         </div>
-        <div style={{ fontSize: 12, color: "#888" }}>{fmtDate(today)}</div>
+        <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{fmtDate(today)}</div>
       </div>
 
       {/* Zitat des Tages */}
-      <div style={{ padding: 12, background: "#f3f4f6", borderRadius: 8, marginBottom: 16, fontStyle: "italic" }}>
+      <div style={{ padding: 12, background: "var(--panel-2)", borderRadius: 8, marginBottom: 16, fontStyle: "italic" }}>
         💡 „{zitatDesTages()}"
       </div>
 
@@ -55,7 +55,7 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
           <button key={s.lbl} onClick={() => onNavigate(s.tab)} style={{ textAlign: "center", minWidth: 80, padding: 12 }}>
             <div style={{ fontSize: 22 }}>{s.ico}</div>
             <div style={{ fontSize: 20, fontWeight: 800, color: s.col }}>{s.val}</div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "#888" }}>{s.lbl}</div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted-c)" }}>{s.lbl}</div>
           </button>
         ))}
       </div>
@@ -68,10 +68,10 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
             <div
               key={i}
               onClick={() => onNavigate("kalender")}
-              style={{ cursor: "pointer", padding: 10, background: "#f3f4f6", borderRadius: 8, marginBottom: 6 }}
+              style={{ cursor: "pointer", padding: 10, background: "var(--panel-2)", borderRadius: 8, marginBottom: 6 }}
             >
               <strong>{e.title}</strong>
-              <div style={{ fontSize: 12, color: "#888" }}>{dateLabel(e.date)}{e.time ? ` · ${e.time}` : ""}</div>
+              <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{dateLabel(e.date)}{e.time ? ` · ${e.time}` : ""}</div>
             </div>
           ))}
         </section>
@@ -83,7 +83,7 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
         <div style={{ fontSize: 24, fontWeight: 800 }}>
           {h.produktiv.score} / 100 {h.produktiv.emoji}
         </div>
-        <div style={{ fontSize: 12, color: "#888" }}>{h.habitsDone}/{h.habitsTotal} Gewohnheiten heute</div>
+        <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{h.habitsDone}/{h.habitsTotal} Gewohnheiten heute</div>
       </section>
 
       {/* Schnellnotiz */}
@@ -104,7 +104,7 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
           {quickAccess.map((q) => (
             <button key={q.tab} onClick={() => onNavigate(q.tab)} style={{ textAlign: "center", minWidth: 72, padding: 10 }}>
               <div style={{ fontSize: 24 }}>{q.ico}</div>
-              <div style={{ fontSize: 10, fontWeight: 700, color: "#888" }}>{q.lbl}</div>
+              <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted-c)" }}>{q.lbl}</div>
             </button>
           ))}
         </div>
