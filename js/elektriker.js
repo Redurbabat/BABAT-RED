@@ -311,8 +311,18 @@ function elTippDesTages(){
     "Messgeräte-Kategorie beachten: CAT III oder CAT IV für Installationsarbeiten — CAT I/II reicht nicht.",
     "Bei 400 V Drehstrom: Niemals die Phasenreihenfolge ignorieren — falsche Reihenfolge dreht Motoren rückwärts!",
     "Der FI-Schutzschalter schützt Personen, der LS schützt die Leitung — beide sind unverzichtbar.",
+    "Nach dem Abisolieren immer den Leiter auf Kerben prüfen — eingekerbte Litzen brechen später.",
+    "Steckdosen im Aussenbereich brauchen mindestens IP44 und einen 30-mA-FI.",
+    "Vor dem Bohren immer mit dem Leitungssucher prüfen — Leitungen verlaufen oft senkrecht/waagrecht zu Dosen.",
+    "Klemmstellen nach dem Anziehen mit leichtem Zug prüfen — lose Klemmen erzeugen Wärme.",
+    "Bei Wechselschaltungen: die Korrespondierenden nicht mit dem Neutralleiter verwechseln.",
+    "Schutzleiter (grün-gelb) niemals als aktiver Leiter verwenden — auch nicht kurzzeitig.",
+    "Beim Messen zuerst die Messspitzen an einer bekannten Quelle prüfen (Eigentest).",
+    "Reserve einplanen: Verteiler nie zu 100% belegen — mindestens 20% Platz für Erweiterungen lassen.",
+    "Aderendhülsen immer passend zum Litzenquerschnitt wählen und vollständig crimpen.",
   ];
-  return tipps[new Date().getDate()%tipps.length];
+  const d=new Date();const start=new Date(d.getFullYear(),0,0);const tagImJahr=Math.floor((d-start)/86400000);
+  return tipps[tagImJahr%tipps.length];
 }
 
 /* ===== THEORIE ÜBERSICHT ===== */

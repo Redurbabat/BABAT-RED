@@ -387,8 +387,10 @@ function resetAll(){ if(!confirm("Wirklich ALLE Daten löschen?"))return; if(!co
 window.addEventListener("load",()=>{ setTimeout(()=>{ const s=document.getElementById("splash"); if(s){s.style.opacity="0";setTimeout(()=>s.remove(),500);} },1200); });
 
 /* ===================== 12) ZITAT DES TAGES ===================== */
-const ZITATE=["Der beste Zeitpunkt anzufangen war gestern. Der zweitbeste ist jetzt.","Erfolg ist die Summe kleiner Anstrengungen, die täglich wiederholt werden.","Du schaffst das! 💪","Jeder Experte war einmal ein Anfänger.","Träume groß, fange klein an, handle jetzt.","Disziplin ist die Brücke zwischen Zielen und Erfolg.","Es ist nie zu spät, das zu werden, was du sein könntest.","Lerne jeden Tag etwas Neues.","Fortschritt, nicht Perfektion.","Du bist stärker als du denkst! ⭐"];
-function zitatDesTages(){ const q=ZITATE[new Date().getDate()%ZITATE.length]; return `<div class="banner" style="margin-bottom:14px"><span style="font-size:22px">💡</span><div style="flex:1;font-style:italic">"${q}"</div></div>`; }
+const ZITATE=["Der beste Zeitpunkt anzufangen war gestern. Der zweitbeste ist jetzt.","Erfolg ist die Summe kleiner Anstrengungen, die täglich wiederholt werden.","Du schaffst das! 💪","Jeder Experte war einmal ein Anfänger.","Träume groß, fange klein an, handle jetzt.","Disziplin ist die Brücke zwischen Zielen und Erfolg.","Es ist nie zu spät, das zu werden, was du sein könntest.","Lerne jeden Tag etwas Neues.","Fortschritt, nicht Perfektion.","Du bist stärker als du denkst! ⭐","Wer kämpft, kann verlieren. Wer nicht kämpft, hat schon verloren.","Ein Ziel ohne Plan ist nur ein Wunsch.","Motivation bringt dich in Gang, Gewohnheit hält dich am Laufen.","Kleine Schritte jeden Tag führen zu großen Ergebnissen.","Die Zukunft hängt davon ab, was du heute tust.","Fehler sind der Beweis, dass du es versuchst.","Vergleiche dich mit dem, der du gestern warst.","Auch der längste Weg beginnt mit einem einzelnen Schritt.","Gib niemals auf, denn genau da wendet sich oft das Blatt.","Erfolg ist kein Zufall, sondern harte Arbeit und Ausdauer.","Deine einzige Grenze bist du selbst.","Träume nicht dein Leben, sondern lebe deinen Traum.","Es gibt keinen Aufzug zum Erfolg – nimm die Treppe.","Wer aufhört, besser zu werden, hat aufgehört, gut zu sein.","Konzentriere dich auf den Fortschritt, nicht auf die Perfektion.","Heute ist der erste Tag vom Rest deines Lebens.","Mut steht am Anfang des Handelns, Glück am Ende.","Wer will, findet Wege. Wer nicht will, findet Gründe.","Erfolg beginnt im Kopf.","Der Weg entsteht, indem man ihn geht.","Sei die beste Version von dir selbst.","Große Dinge passieren nie in der Komfortzone.","Was du heute säst, wirst du morgen ernten.","Beständigkeit schlägt Talent.","Jeder Tag ist eine neue Chance.","Glaube an dich, auch wenn es niemand sonst tut.","Erledige zuerst das Wichtigste, nicht das Einfachste.","Deine Gewohnheiten formen deine Zukunft.","Fang an, wo du stehst. Nutze, was du hast. Tu, was du kannst.","Das Geheimnis des Vorankommens ist anzufangen.","Erfolg ist die Fähigkeit, von Misserfolg zu Misserfolg zu gehen, ohne die Begeisterung zu verlieren.","Zeit, die du genießt, ist keine verschwendete Zeit.","Wer nichts riskiert, gewinnt nichts.","Sei geduldig mit dir – Wachstum braucht Zeit.","Die beste Investition ist die in dich selbst.","Erfolg mag den Vorbereiteten.","Ausdauer wird früher oder später belohnt.","Ändere deine Gedanken und du änderst deine Welt.","Nicht warten auf den perfekten Moment – den Moment perfekt machen.","Wer hoch hinaus will, muss klein anfangen.","Aus Steinen, die dir in den Weg gelegt werden, kannst du Schönes bauen.","Erfolg ist die Summe richtiger Entscheidungen.","Jeder Meister war einmal eine Katastrophe.","Deine Einstellung bestimmt deine Richtung.","Tu heute etwas, wofür dein zukünftiges Ich dir dankt.","Es ist nie zu spät für einen neuen Anfang.","Disziplin ist Freiheit.","Fokus ist die Kunst, Nein zu sagen.","Erfolg ist, wenn Vorbereitung auf Gelegenheit trifft."];
+function zitatIndexHeute(){ const d=new Date(); const start=new Date(d.getFullYear(),0,0); const tagImJahr=Math.floor((d-start)/86400000); return tagImJahr%ZITATE.length; }
+function zitatFuerHeute(){ return ZITATE[zitatIndexHeute()]; }
+function zitatDesTages(){ const q=zitatFuerHeute(); return `<div class="banner" style="margin-bottom:14px"><span style="font-size:22px">💡</span><div style="flex:1;font-style:italic">"${q}"</div></div>`; }
 
 /* ===================== 8) KONFETTI ===================== */
 function konfetti(){ const colors=["#feda75","#d62976","#962fbf","#4f5bd5","#22c55e","#f59e0b"];
@@ -454,7 +456,7 @@ async function importEncrypted(ev){ const file=ev.target.files[0]; if(!file)retu
 
 /* ===================== 15) QR-CODE ===================== */
 function showQR(text,title){ const size=200; const url=`https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}`;
-  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="text-align:center;max-width:320px"><h2 style="margin:0 0 12px">${title||"QR-Code"}</h2><img src="${url}" width="${size}" height="${size}" style="border-radius:12px;margin:0 auto;display:block"><p class="muted" style="margin-top:8px;word-break:break-all">${esc(text.slice(0,100))}</p><button class="ghost" style="margin-top:12px;width:100%" onclick="closeModal()">Schließen</button></div></div>`; }
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card" style="text-align:center;max-width:320px"><h2 style="margin:0 0 12px">${title||"QR-Code"}</h2><img src="${url}" alt="QR-Code" width="${size}" height="${size}" style="border-radius:12px;margin:0 auto;display:block"><p class="muted" style="margin-top:8px;word-break:break-all">${esc(text.slice(0,100))}</p><button class="ghost" style="margin-top:12px;width:100%" onclick="closeModal()">Schließen</button></div></div>`; }
 function eventQR(id){ const e=DB.kalender.find(x=>x.id===id); if(!e)return; showQR(`BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:${e.title}\r\nDTSTART;VALUE=DATE:${e.date.replace(/-/g,"")}\r\nEND:VEVENT\r\nEND:VCALENDAR`,`📅 ${esc(e.title)}`); }
 
 /* ===================== FORTSCHRITTSBALKEN ===================== */
@@ -479,7 +481,7 @@ function renderHome(){
   const offTodos=(DB.todos||[]).filter(t=>!t.done).length;
   const gwh=DB.gewohnheiten||[];const doneG=gwh.filter(g=>(g.checks||[]).includes(today)).length;
   const avgN=()=>{let sw=0,w=0;DB.faecher.forEach(f=>f.noten.forEach(n=>{const g=n.gewichtung||1;sw+=n.wert*g;w+=g;}));return w?sw/w:0;};const avg=avgN();
-  const quote=ZITATE[new Date().getDate()%ZITATE.length];_currentQuote=quote;
+  const quote=zitatFuerHeute();_currentQuote=quote;saveTodayQuote();
   const offHA=DB.hausaufgaben.filter(h=>!h.done).length;
   el.innerHTML=`
 <div style="background:linear-gradient(135deg,var(--grad4),var(--grad2));border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
@@ -487,7 +489,7 @@ function renderHome(){
   <div style="position:absolute;bottom:-40px;left:-30px;width:160px;height:160px;background:rgba(255,255,255,.04);border-radius:50%"></div>
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
     <div style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:${DB.profil.foto?"0":"24px"};overflow:hidden;flex-shrink:0;border:2px solid rgba(255,255,255,.4)">
-      ${DB.profil.foto?`<img src="${DB.profil.foto}" style="width:100%;height:100%;object-fit:cover">`:DB.profil.emoji||"🙂"}
+      ${DB.profil.foto?`<img src="${DB.profil.foto}" alt="Profilfoto" style="width:100%;height:100%;object-fit:cover">`:DB.profil.emoji||"🙂"}
     </div>
     <div>
       <div style="font-size:12px;opacity:.75;font-weight:500">${greet}</div>
@@ -1155,7 +1157,7 @@ let _currentQuote="";
 /* ===== TAGES-ZITAT NACH LOGIN ===== */
 function saveTodayQuote(){
   const today=iso(new Date());
-  const quote=ZITATE[new Date().getDate()%ZITATE.length];
+  const quote=zitatFuerHeute();
   _currentQuote=quote;
   if(!DB.zitatVerlauf)DB.zitatVerlauf=[];
   if(!DB.zitatVerlauf.find(z=>z.date===today)){
@@ -1165,7 +1167,7 @@ function saveTodayQuote(){
 }
 function showTagesZitat(){
   const today=iso(new Date());
-  const quote=ZITATE[new Date().getDate()%ZITATE.length];
+  const quote=zitatFuerHeute();
   _currentQuote=quote;
   saveTodayQuote();
   // Modal anzeigen
@@ -1401,7 +1403,7 @@ function autoZielFortschritt(){
 function lightbox(src){
   const d=document.createElement("div");
   d.className="lightbox";
-  d.innerHTML=`<img src="${src}" id="lbImg" style="max-width:100%;max-height:100%;border-radius:12px;touch-action:pinch-zoom">`;
+  d.innerHTML=`<img src="${src}" id="lbImg" alt="Vergrössertes Bild" style="max-width:100%;max-height:100%;border-radius:12px;touch-action:pinch-zoom">`;
   d.onclick=e=>{if(e.target===d)d.remove();};
   document.body.appendChild(d);
   // Pinch zoom

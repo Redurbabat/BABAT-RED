@@ -181,7 +181,7 @@ function showQRModal(text,title){
   const enc=encodeURIComponent(text);
   const m=document.createElement("div");
   m.className="modal";
-  m.innerHTML=`<div class="card" style="max-width:300px;width:100%;text-align:center"><h2 style="margin-bottom:14px">${esc(title||"QR-Code")}</h2><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${enc}" style="width:200px;height:200px;border-radius:12px;border:1px solid var(--border)" loading="lazy"><p style="margin:10px 0;font-size:12px;color:var(--muted);word-break:break-all">${esc(text)}</p><button onclick="this.closest('.modal').remove()" class="ghost" style="width:100%;margin-top:6px">Schließen</button></div>`;
+  m.innerHTML=`<div class="card" style="max-width:300px;width:100%;text-align:center"><h2 style="margin-bottom:14px">${esc(title||"QR-Code")}</h2><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${enc}" alt="QR-Code" style="width:200px;height:200px;border-radius:12px;border:1px solid var(--border)" loading="lazy"><p style="margin:10px 0;font-size:12px;color:var(--muted);word-break:break-all">${esc(text)}</p><button onclick="this.closest('.modal').remove()" class="ghost" style="width:100%;margin-top:6px">Schließen</button></div>`;
   m.onclick=(e)=>{if(e.target===m)m.remove();};
   document.body.appendChild(m);
 }

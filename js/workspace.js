@@ -151,14 +151,14 @@ function renderPrivatDashboard(){
   const greet=hour<12?"Guten Morgen":hour<17?"Guten Tag":"Guten Abend";
   const upcoming=expandEvents(today,iso(addDays(new Date(),7))).filter(e=>!e._holiday).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
   const offTodos=(DB.todos||[]).filter(t=>!t.done).length;
-  const quote=ZITATE[new Date().getDate()%ZITATE.length];
+  const quote=zitatFuerHeute();if(typeof saveTodayQuote==="function")saveTodayQuote();
 
   el.innerHTML=`
 <div style="background:linear-gradient(135deg,#f59e0b,#f97316);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
   <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,.06);border-radius:50%"></div>
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
     <div style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:${DB.profil.foto?"0":"24px"};overflow:hidden;flex-shrink:0;border:2px solid rgba(255,255,255,.4)">
-      ${DB.profil.foto?`<img src="${DB.profil.foto}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:DB.profil.emoji||"🙂"}
+      ${DB.profil.foto?`<img src="${DB.profil.foto}" alt="Profilfoto" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:DB.profil.emoji||"🙂"}
     </div>
     <div>
       <div style="font-size:12px;opacity:.8">${greet}</div>
