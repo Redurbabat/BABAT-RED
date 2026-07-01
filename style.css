@@ -235,7 +235,40 @@ main{max-width:680px;margin:0 auto;padding:14px 16px;padding-bottom:calc(var(--n
   .card{animation:cardIn3d .34s cubic-bezier(.22,1,.36,1) both}
 }
 
+/* ============================================================
+   "WOW"-LOOK: Aurora, Glas-Glanz, Neon, Schimmer (additiv)
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference){
+
+  /* Sanft bewegter Aurora-Farbschleier hinter dem Login */
+  #gate{position:relative;overflow:hidden}
+  #gate::before{content:"";position:absolute;inset:-40%;z-index:-1;pointer-events:none;
+    background:radial-gradient(circle at 30% 30%,var(--grad2),transparent 45%),
+               radial-gradient(circle at 70% 60%,var(--grad4),transparent 45%),
+               radial-gradient(circle at 50% 80%,var(--grad3),transparent 50%);
+    filter:blur(46px);opacity:.45;animation:auroraMove 16s ease-in-out infinite}
+  @keyframes auroraMove{0%,100%{transform:translate(0,0) rotate(0deg) scale(1)}33%{transform:translate(4%,-3%) rotate(6deg) scale(1.08)}66%{transform:translate(-3%,4%) rotate(-6deg) scale(1.05)}}
+
+  /* Splash: sanft atmender Farbverlauf */
+  #splash{background-size:200% 200%!important;animation:auroraShift 9s ease infinite}
+  @keyframes auroraShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+  /* Glas-Karten: feiner Licht-Glanz oben */
+  .card{position:relative}
+  .card::after{content:"";position:absolute;inset:0 0 auto 0;height:38%;border-radius:var(--radius) var(--radius) 0 0;background:linear-gradient(180deg,rgba(255,255,255,.12),transparent);pointer-events:none}
+
+  /* Verlauf-Buttons: dezenter Neon-Puls (zusätzlich zum Schimmer) */
+  button.grad{animation:gradShift 6s ease infinite,neonPulse 3.4s ease-in-out infinite}
+  @keyframes neonPulse{0%,100%{box-shadow:0 4px 20px rgba(214,41,118,.28)}50%{box-shadow:0 6px 30px rgba(214,41,118,.5)}}
+
+  /* Fortschrittsbalken: laufender Licht-Schimmer */
+  .progress-bar .fill{position:relative;overflow:hidden}
+  .progress-bar .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:barShimmer 2.4s linear infinite}
+  @keyframes barShimmer{to{transform:translateX(100%)}}
+}
+
 /* Barrierefreiheit: bei "reduzierte Bewegung" keine Animationen/Transforms */
 @media (prefers-reduced-motion: reduce){
   .card,.stat,button,.pill,.photos img{animation:none!important;transition:none!important;transform:none!important}
+  #gate::before,#splash,.progress-bar .fill::after{animation:none!important}
 }
