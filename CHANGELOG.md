@@ -6,6 +6,13 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-01
 
+### ✨ Design „Wow"-Look
+- Sanft bewegter Aurora-Farbschleier hinter dem Login-Screen.
+- Splash-Screen mit atmendem Farbverlauf.
+- Glas-Karten mit feinem Licht-Glanz, Verlauf-Buttons mit dezentem Neon-Puls.
+- Fortschrittsbalken mit laufendem Licht-Schimmer.
+- Ebenfalls automatisch aus bei „reduzierte Bewegung".
+
 ### 🎨 Design: 3D-Effekte & Animationen
 - Karten heben sich beim Hover sanft an (3D-Tiefe durch Schatten) und erscheinen mit weichem Aufklapp-Effekt.
 - Stat-Kacheln mit leichter 3D-Neigung, Buttons mit fühlbarem Druck-Effekt.
