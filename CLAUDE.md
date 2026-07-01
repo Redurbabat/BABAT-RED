@@ -1,0 +1,97 @@
+# CLAUDE.md — Projekt-Gedächtnis für BABAT RED
+
+> Diese Datei liest Claude Code beim Start **automatisch**. Sie hält fest, **was schon
+> gemacht wurde** und **welche Regeln gelten**. Ergänzt `ARCHITECTURE.md` (Vanilla-Schichten)
+> und `app/README.md` (React-App). Bei Widerspruch gilt: diese Datei zuerst lesen, dann handeln.
+
+---
+
+## 1. Das Projekt in einem Satz
+
+BABAT RED ist ein deutschsprachiger persönlicher Allround-Organizer (Kalender, Schule,
+Arbeit/Baustelle, Finanzen, Gewohnheiten, Elektriker-Lernbereich u. v. m.), lokal-first
+mit Ende-zu-Ende-Verschlüsselung (Passwort-Tresor: PBKDF2 + AES-GCM), optionalem
+Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
+
+## 2. Es gibt ZWEI parallele Apps im selben Repo
+
+| App | Pfad live | Quelle | Status |
+|-----|-----------|--------|--------|
+| **Vanilla** (die echte, produktive App) | `/` | `index.html`, `js/*.js`, `sw.js`, `style.css` | Live, gepflegt, schön gestylt |
+| **React-Neubau** (Parallel-Port) | `/react/` | `app/` (Vite+React+TS), Build in `react/` | Bewusst **optisch vereinfacht** — Fokus lag auf Datei-/Code-Organisation, NICHT auf dem Aussehen |
+
+- Die **Vanilla-App auf `/` ist die echte App des Nutzers.** Sie hat Vorrang.
+- Die React-App unter `/react/` ist eine parallele Neuimplementierung aller 22 Bereiche
+  in sauberer `features/<modul>/{services,components,data}`-Struktur mit typisiertem
+  `app/src/database/schema.ts`. Sie ersetzt die Vanilla-App NICHT.
+
+## 3. Deployment (Vercel)
+
+- Vercel-Projekt: **`red-bbt/babat-red`**, Produktions-Domain: **`babat-red.vercel.app`**.
+- Vercel deployt **automatisch den `main`-Branch** als statische Seite (Repo-Root, kein Build-Schritt).
+- Damit etwas live geht, muss es auf `main`. Der Weg: **Branch → PR → merge** (Vercel deployt dann automatisch).
+- ⚠️ **Claude kann Vercel nicht selbst erreichen/testen** (Sandbox blockiert externe HTTPS).
+  Nach dem Merge muss der **Nutzer im Browser prüfen**. Immer den SW-Cache-Hinweis geben (siehe unten).
+- Wenn `/react/` mal nicht lädt: fast immer eine Vercel-Einstellung (Root Directory / Framework-Preset).
+
+## 4. HARTE REGELN (immer befolgen)
+
+1. **Nie die Vanilla-App kaputt machen.** Änderungen dort möglichst **additiv** und **lokal**.
+   Faustregel aus ARCHITECTURE.md: *Eine Änderung = eine Datei.*
+2. **`main` und Arbeits-Branches sind divergiert.** Der alte Arbeits-Branch
+   `claude/grade-notes-website-j0iy2z` enthält teils andere/ältere Vanilla-Stände als `main`.
+   → **Niemals** diesen Branch blind nach `main` mergen (Konflikte in produktiven Dateien!).
+   Stattdessen gezielt einzelne Dateien/Features **additiv** auf einen frischen Branch von `origin/main` übernehmen.
+3. **Jede Änderung vor dem Merge verifizieren:**
+   - JS: `node --check <datei>` (Syntax) +, wenn möglich, Render-Test via Playwright
+     (Chromium `/opt/pw-browsers/chromium-*/chrome-linux/chrome`, `--no-sandbox`), Seite statisch
+     ausliefern (`python3 -m http.server`), Funktionen rendern und auf Exceptions prüfen.
+   - React (`app/`): `npx tsc -b` + `npx oxlint .` müssen sauber sein.
+4. **Bei jeder Änderung an gecachten Dateien den Service-Worker-Cache bumpen:**
+   `sw.js` → `const CACHE="babat-red-vNN"` hochzählen. Sonst sieht der Nutzer alte Dateien.
+   Dem Nutzer immer sagen: **Seite hart neu laden** nach Deploy.
+5. **Keine Funktionalität entfernen** — nur hinzufügen/reparieren. Externe-API-Features
+   (KI, Live-Kurse, Wetter) sind hier nicht testbar → UI+Verdrahtung verifizieren, das genügt.
+6. **Sicherheit:** Tresor-Krypto (PBKDF2 250 000 Iter., AES-GCM, Prüfwert `BABAT_RED_VAULT_V1`)
+   nie abschwächen; Master-Key lebt nur im Speicher, nie in `localStorage`.
+7. **Auf Deutsch antworten.** Nach getaner Arbeit dem Nutzer mit **Screenshots** bestätigen
+   (`SendUserFile`), wo sinnvoll.
+8. Kein PR/kein Push auf `main` ohne dass der Nutzer „live/deploy" o. ä. gewünscht hat.
+
+## 5. Wichtige technische Fakten
+
+- **Tägliches Zitat:** `js/misc.js` → `ZITATE[]` (59 Stück), Auswahl per **Tag-des-Jahres**
+  (`zitatIndexHeute()` / `zitatFuerHeute()`), NICHT per `getDate()%…` (das gab ewig gleiche Zitate).
+  `saveTodayQuote()` schreibt das Tageszitat mit Datum in `DB.zitatVerlauf`.
+- **Elektriker (Vanilla):** `js/elektriker.js` + Verdrahtung in `index.html`
+  (View `#view-elektriker`, Workspace-Nav), `js/auth.js` (`ALL_VIEWS` + `renders`),
+  `js/workspace.js` (`WORKSPACES` + `renderWsDashboard`). Rotationen per Tag-des-Jahres.
+- **Finanzen-Pro (Vanilla):** `js/finanzen-pro.js` (Bank-Import, Investitionen, Analyse, Regeln),
+  eingebunden über `js/finanzen/finanzen.js` (`_finTab`-Tab-Leiste → `renderFinImport` etc.).
+  Init der Pro-Felder in `DB.finanzenExtra` (`investitionen`/`regeln`/`monatsabschluesse`).
+- **Vanilla-Bereiche/Views** stehen in `js/auth.js` → `const ALL_VIEWS=[…]`.
+- **React-Store:** `app/src/database/store.ts` (`dbStore`, `useDB()` = `[db, update]`,
+  `update(mutator)`); Mutatoren als `(db)=>void`-Closures in `features/*/services`.
+
+## 6. Was in dieser Session gemacht wurde (Chronik)
+
+1. **Vanilla-Fixes** (frühe Runde): diverse Bugfixes, `alert()`→Toast, `confirm()`-Guards,
+   tote Funktionen entfernt (auf altem Arbeits-Branch).
+2. **React-Neubau `app/`**: alle **22 Bereiche** migriert (Finanzen, Gewohnheiten, Ziele,
+   Bücher, Einkaufsliste, Kontakte, Notfall, Tagebuch, Lernkarten, Rezepte, Auto,
+   Erinnerungen, Kalender, Baustelle, Gesundheit, Schule, Sprachen, Elektriker,
+   Passwort-Tresor, Einstellungen, Statistik, Home). Jeweils Service+Component(+Data),
+   `tsc`+`oxlint` sauber, per Playwright verifiziert.
+3. **PR #4**: React-Build unter `/react/` live (additiv, Vanilla unangetastet).
+4. **PR #5**: **Elektriker** in der Vanilla-App wiederhergestellt (fehlte auf `main`).
+5. **PR #6**: **Finanzen-Pro** in der Vanilla-App wiederhergestellt (fehlte auf `main`).
+6. **PR #7**: **Zitat-Bug** behoben (10→59 Zitate, Tag-des-Jahres-Rotation, Verlauf-Speicherung)
+   + 16 sichere Verbesserungen (Elektriker-Tipps, `rel=noopener`, 8× `alt`-Texte).
+7. **PR #8**: Formulare (`autocomplete`), `<meta name=description>`, `autocomplete=off`
+   an sensiblen Feldern.
+
+## 7. Offen / bewusst NICHT gemacht
+
+- **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
+  vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
+- React-App bleibt optisch simpel (so gewünscht). Kein 1:1-Redesign der Vanilla-Optik.
