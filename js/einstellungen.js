@@ -88,12 +88,12 @@ function renderEinstellungen(){ const el=document.getElementById("view-einstellu
       </div>
       <input type="file" id="icon_upload" accept="image/*" class="hidden" onchange="uploadProfilFoto(event)">
       <div class="row"><div class="field"><label>Name</label><input id="p_name" value="${esc(DB.profil.name||"")}"></div><div class="field" style="max-width:120px"><label>Emoji (Fallback)</label><input id="p_emoji" value="${esc(DB.profil.emoji||"🙂")}" maxlength="4"></div></div>
-      <div class="field"><label>E-Mail</label><input type="email" id="p_email" value="${esc(DB.profil.email||"")}" placeholder="deine@email.de"></div>
+      <div class="field"><label>E-Mail</label><input type="email" id="p_email" autocomplete="email" value="${esc(DB.profil.email||"")}" placeholder="deine@email.de"></div>
       <button class="ok" onclick="saveProfil()">💾 Profil speichern</button></div>
     <div class="card"><h2>🔑 Passwort ändern</h2>
-      <div class="field"><label>Aktuelles Passwort</label><input type="password" id="pw_alt" placeholder="Aktuelles Passwort"></div>
-      <div class="field"><label>Neues Passwort</label><input type="password" id="pw_neu" placeholder="Mindestens 4 Zeichen"></div>
-      <div class="field"><label>Neues Passwort wiederholen</label><input type="password" id="pw_wdh" placeholder="Wiederholen"></div>
+      <div class="field"><label>Aktuelles Passwort</label><input type="password" id="pw_alt" autocomplete="current-password" placeholder="Aktuelles Passwort"></div>
+      <div class="field"><label>Neues Passwort</label><input type="password" id="pw_neu" autocomplete="new-password" placeholder="Mindestens 4 Zeichen"></div>
+      <div class="field"><label>Neues Passwort wiederholen</label><input type="password" id="pw_wdh" autocomplete="new-password" placeholder="Wiederholen"></div>
       <button class="ok" onclick="changePassword()">🔑 Passwort ändern</button>
       <p class="muted" id="pw_change_status" style="margin-top:8px"></p></div>
     <div class="card"><h2>📜 Zitat-Verlauf</h2>
