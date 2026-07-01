@@ -190,130 +190,31 @@ main{max-width:680px;margin:0 auto;padding:14px 16px;padding-bottom:calc(var(--n
 @media(max-width:600px){main{padding:12px;padding-bottom:calc(var(--nav-h)+16px)}.cell{min-height:56px}.spgrid{font-size:10px}#wsNav button{padding:5px 6px}}
 
 /* ============================================================
-   DESIGN-VERBESSERUNGEN: 3D-Effekte & Animationen (additiv)
-   Alle Effekte sind dezent und werden bei "reduzierte Bewegung"
-   automatisch abgeschaltet (Barrierefreiheit).
+   RUHIGE MICRO-INTERAKTIONEN (Design-Richtung: minimal & ruhig,
+   siehe VISION.md). Wenige, hochwertige Effekte.
    ============================================================ */
 @media (prefers-reduced-motion: no-preference){
-
-  /* 1) Karten: sanfter 3D-Lift beim Hover (Tiefe durch Schatten) */
-  .card{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease;will-change:transform}
-  .card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.16)}
-
-  /* 2) Stat-Kacheln: 3D-Anheben + minimale Neigung für Tiefe */
-  .stat{transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease}
-  .stat:hover{transform:perspective(700px) translateY(-3px) rotateX(4deg);box-shadow:0 10px 26px rgba(0,0,0,.14)}
-
-  /* 3) Buttons: Hover-Lift + fühlbarer Druck-Effekt (3D-Press) */
-  button:hover{transform:translateY(-2px)}
-  button:active{transform:translateY(1px) scale(.97)}
-
-  /* 4) Verlauf-Buttons: animierter, schimmernder Farbverlauf */
-  button.grad{background-size:220% 220%;animation:gradShift 6s ease infinite}
-  @keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-
-  /* 5) Eingabefelder: leuchtender Fokus-Ring (Tiefeneindruck) */
-  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 2px 10px rgba(0,0,0,.06)}
-
-  /* 6) Pills: leichtes Anheben beim Hover */
-  .pill{transition:transform .15s ease,box-shadow .15s ease}
-  .pill:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.1)}
-
-  /* 7) Workspace-Navigation: Icons heben sich beim Antippen/Hover */
-  #wsNav button{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
-  #wsNav button:hover .ws-ico{transform:translateY(-3px) scale(1.12)}
-  #wsNav .ws-ico{display:inline-block;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
-
-  /* 8) Fotos: sanftes Heranzoomen mit leichter Drehung */
-  .photos img:hover{transform:scale(1.06) rotate(-1.5deg);box-shadow:0 8px 22px rgba(0,0,0,.18)}
-
-  /* 9) Sub-Nav-Chips: 3D-Press-Feedback */
-  .subnav-btn:active,.tabs button:active{transform:scale(.94)}
-
-  /* 10) Karten erscheinen mit weichem 3D-Aufklapp-Effekt */
-  @keyframes cardIn3d{from{opacity:0;transform:perspective(900px) rotateX(6deg) translateY(16px)}to{opacity:1;transform:perspective(900px) rotateX(0) translateY(0)}}
-  .card{animation:cardIn3d .34s cubic-bezier(.22,1,.36,1) both}
+  .card{transition:box-shadow .2s ease,transform .2s ease}
+  .card:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(0,0,0,.10)}
+  button:active{transform:scale(.98)}
+  .stat .big{animation:countUp .45s cubic-bezier(.22,1,.36,1) both}
 }
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
 
-/* ============================================================
-   "WOW"-LOOK: Aurora, Glas-Glanz, Neon, Schimmer (additiv)
-   ============================================================ */
-@media (prefers-reduced-motion: no-preference){
-
-  /* Sanft bewegter Aurora-Farbschleier hinter dem Login */
-  #gate{position:relative;overflow:hidden}
-  #gate::before{content:"";position:absolute;inset:-40%;z-index:-1;pointer-events:none;
-    background:radial-gradient(circle at 30% 30%,var(--grad2),transparent 45%),
-               radial-gradient(circle at 70% 60%,var(--grad4),transparent 45%),
-               radial-gradient(circle at 50% 80%,var(--grad3),transparent 50%);
-    filter:blur(46px);opacity:.45;animation:auroraMove 16s ease-in-out infinite}
-  @keyframes auroraMove{0%,100%{transform:translate(0,0) rotate(0deg) scale(1)}33%{transform:translate(4%,-3%) rotate(6deg) scale(1.08)}66%{transform:translate(-3%,4%) rotate(-6deg) scale(1.05)}}
-
-  /* Splash: sanft atmender Farbverlauf */
-  #splash{background-size:200% 200%!important;animation:auroraShift 9s ease infinite}
-  @keyframes auroraShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-
-  /* Glas-Karten: feiner Licht-Glanz oben */
-  .card{position:relative}
-  .card::after{content:"";position:absolute;inset:0 0 auto 0;height:38%;border-radius:var(--radius) var(--radius) 0 0;background:linear-gradient(180deg,rgba(255,255,255,.12),transparent);pointer-events:none}
-
-  /* Verlauf-Buttons: dezenter Neon-Puls (zusätzlich zum Schimmer) */
-  button.grad{animation:gradShift 6s ease infinite,neonPulse 3.4s ease-in-out infinite}
-  @keyframes neonPulse{0%,100%{box-shadow:0 4px 20px rgba(214,41,118,.28)}50%{box-shadow:0 6px 30px rgba(214,41,118,.5)}}
-
-  /* Fortschrittsbalken: laufender Licht-Schimmer */
-  .progress-bar .fill{position:relative;overflow:hidden}
-  .progress-bar .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:barShimmer 2.4s linear infinite}
-  @keyframes barShimmer{to{transform:translateX(100%)}}
-}
-
-/* ============================================================
-   DARK-MODE-FEINSCHLIFF: Neon-Akzente & mehr Tiefe (additiv)
-   Greift bei explizitem Dunkelmodus ([data-mode="dunkel"]).
-   ============================================================ */
-[data-mode="dunkel"] button.grad{box-shadow:0 4px 22px rgba(214,41,118,.45),inset 0 0 0 1px rgba(255,255,255,.06)}
-[data-mode="dunkel"] .card{box-shadow:0 8px 30px rgba(0,0,0,.5)}
-[data-mode="dunkel"] .card:hover{box-shadow:0 16px 44px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
-[data-mode="dunkel"] input:focus,[data-mode="dunkel"] select:focus,[data-mode="dunkel"] textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent),0 0 16px color-mix(in srgb,var(--accent) 35%,transparent)}
-[data-mode="dunkel"] .stat{box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
-[data-mode="dunkel"] .stat:hover{box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
-[data-mode="dunkel"] #wsNav{box-shadow:0 -1px 0 rgba(255,255,255,.05),0 -8px 30px rgba(0,0,0,.55)}
-[data-mode="dunkel"] .subnav-btn.active,[data-mode="dunkel"] .tabs button.active{box-shadow:0 0 14px color-mix(in srgb,var(--ws-color) 50%,transparent)}
-[data-mode="dunkel"] .pill{box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
-[data-mode="dunkel"] .progress-bar .fill{box-shadow:0 0 10px color-mix(in srgb,var(--accent) 55%,transparent)}
-[data-mode="dunkel"] .grad-txt{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 40%,transparent))}
-@media (prefers-reduced-motion: no-preference){
-  [data-mode="dunkel"] #gate::before{opacity:.6;filter:blur(52px)}
-}
-
-/* ============================================================
-   FEINSCHLIFF, KONSISTENZ & MICRO-PERFORMANCE (additiv)
-   ============================================================ */
-/* Weiches Scrollen + schärfere Schrift (Typografie-Politur) */
+/* Typografie, Konsistenz & Barrierefreiheit */
 html{scroll-behavior:smooth}
 body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 h1,h2,h3,p,span,div,td,li{overflow-wrap:break-word}
-
-/* Einheitliche Auswahl- & Fokus-Farbe (Barrierefreiheit + Konsistenz) */
-::selection{background:color-mix(in srgb,var(--accent) 32%,transparent)}
+::selection{background:color-mix(in srgb,var(--accent) 24%,transparent)}
 button:focus-visible,a:focus-visible,.subnav-btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button:focus:not(:focus-visible){outline:none}
-
-/* Schlanke, moderne Scrollleiste (überall konsistent) */
 *{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
 ::-webkit-scrollbar{width:9px;height:9px}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
 ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 ::-webkit-scrollbar-track{background:transparent}
 
-/* Dashboard: große Statistik-Zahlen blenden sanft ein (mehr „Leben") */
-@media (prefers-reduced-motion: no-preference){
-  .stat .big{animation:countUp .5s cubic-bezier(.22,1,.36,1) both}
-}
-
-/* Barrierefreiheit: bei "reduzierte Bewegung" keine Animationen/Transforms */
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
-  .card,.stat,button,.pill,.photos img{animation:none!important;transition:none!important;transform:none!important}
-  #gate::before,#splash,.progress-bar .fill::after,.stat .big{animation:none!important}
+  .card,.stat,button,.pill,.photos img,.stat .big{animation:none!important;transition:none!important;transform:none!important}
 }

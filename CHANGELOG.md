@@ -6,6 +6,13 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-01
 
+### 🧭 Design-Pivot: ruhig & minimal (neue Richtung, siehe VISION.md)
+- Entscheidung: BABAT RED bekommt einen ruhigen, minimalen Look (Linear/Notion-Stil).
+- Aurora-, Neon-, Schimmer- und 3D-Effekte wurden dafür wieder entfernt.
+- Geblieben sind wenige hochwertige Micro-Interaktionen (sanfter Karten-Hover,
+  Button-Press, Zahlen-Einblendung) sowie alle Barrierefreiheits-Verbesserungen
+  (Tastatur-Fokus, Scrollleisten, Typografie).
+
 ### ✨ Design „Wow"-Look
 - Sanft bewegter Aurora-Farbschleier hinter dem Login-Screen.
 - Splash-Screen mit atmendem Farbverlauf.
