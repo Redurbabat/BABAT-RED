@@ -54,18 +54,26 @@ function App() {
   const { message, showToast } = useToast();
 
   return (
-    <div style={{ fontFamily: "sans-serif", padding: 16, display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            style={{ fontWeight: tab === t.id ? 800 : 400 }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+    <div className="shell">
+      <nav className="sidebar" aria-label="Bereiche">
+        <div className="brand">BABAT <span>RED</span></div>
+        {TABS.map((t) => {
+          const sp = t.label.indexOf(" ");
+          const ico = t.label.slice(0, sp);
+          const lbl = t.label.slice(sp + 1);
+          return (
+            <button
+              key={t.id}
+              className={`nav-item${tab === t.id ? " active" : ""}`}
+              onClick={() => setTab(t.id)}
+            >
+              <span className="ico">{ico}</span>
+              <span className="lbl">{lbl}</span>
+            </button>
+          );
+        })}
+      </nav>
+      <main className="content">
       {tab === "home" && <HomeView onNavigate={(t) => setTab(t as (typeof TABS)[number]["id"])} />}
       {tab === "finanzen" && <FinanzenView />}
       {tab === "gewohnheiten" && <GewohnheitenView showToast={showToast} />}
@@ -89,6 +97,7 @@ function App() {
       {tab === "einstellungen" && <EinstellungenView showToast={showToast} />}
       {tab === "statistik" && <StatistikView />}
       <Toast message={message} />
+      </main>
     </div>
   );
 }

@@ -34,7 +34,7 @@ export function EinkaufslisteView({ showToast }: EinkaufslisteViewProps) {
     return (
       <div
         key={i.id}
-        style={{ display: "flex", gap: 10, alignItems: "center", padding: 10, borderRadius: 12, background: "#f5f4f7", marginBottom: 7, opacity: i.done ? 0.5 : 1 }}
+        style={{ display: "flex", gap: 10, alignItems: "center", padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 7, opacity: i.done ? 0.5 : 1 }}
       >
         <input type="checkbox" checked={i.done} onChange={() => update(toggleEinkauf(i.id))} />
         <div style={{ flex: 1 }}>

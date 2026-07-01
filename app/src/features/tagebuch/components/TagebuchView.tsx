@@ -65,7 +65,7 @@ export function TagebuchView({ showToast }: TagebuchViewProps) {
         <h3 style={{ marginTop: 0 }}>Frühere Einträge</h3>
         {fruehere.length === 0 && <p>Noch keine früheren Einträge.</p>}
         {fruehere.map((e) => (
-          <div key={e.id} style={{ padding: 10, borderRadius: 12, background: "#f5f4f7", marginBottom: 7 }}>
+          <div key={e.id} style={{ padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 7 }}>
             <div style={{ fontWeight: 700 }}>
               {e.mood} {fmtDate(e.date)}
             </div>

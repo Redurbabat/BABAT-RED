@@ -53,17 +53,17 @@ function SetupVault({
   return (
     <div>
       <h2>🔑 Passwort-Tresor</h2>
-      <p style={{ fontSize: 12, color: "#888" }}>
+      <p style={{ fontSize: 12, color: "var(--muted-c)" }}>
         🔐 Ende-zu-Ende verschlüsselt. Lege ein Master-Passwort fest. Es wird niemals gespeichert und kann nicht
         wiederhergestellt werden.
       </p>
       <h3>Tresor einrichten</h3>
       <div style={{ marginBottom: 6 }}>
-        <label style={{ fontSize: 12, color: "#888", marginRight: 6 }}>Master-Passwort (mind. 8 Zeichen)</label>
+        <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Master-Passwort (mind. 8 Zeichen)</label>
         <input type="password" autoComplete="new-password" value={m1} onChange={(e) => setM1(e.target.value)} />
       </div>
       <div style={{ marginBottom: 6 }}>
-        <label style={{ fontSize: 12, color: "#888", marginRight: 6 }}>Master-Passwort wiederholen</label>
+        <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Master-Passwort wiederholen</label>
         <input
           type="password"
           autoComplete="new-password"
@@ -105,7 +105,7 @@ function UnlockVault({
       <div style={{ textAlign: "center", maxWidth: 480, margin: "auto" }}>
         <div style={{ fontSize: 52 }}>🔒</div>
         <h3>Tresor gesperrt</h3>
-        <p style={{ color: "#888" }}>Gib dein Master-Passwort ein. Es wird nicht gespeichert.</p>
+        <p style={{ color: "var(--muted-c)" }}>Gib dein Master-Passwort ein. Es wird nicht gespeichert.</p>
         <input
           type="password"
           autoComplete="current-password"
@@ -189,7 +189,7 @@ function VaultUnlocked({
         <button onClick={() => setGenOpen((g) => !g)}>🎲 Generator</button>
         <button onClick={onLock}>🔒 Sperren</button>
       </div>
-      <p style={{ fontSize: 12, color: "#888" }}>
+      <p style={{ fontSize: 12, color: "var(--muted-c)" }}>
         ✅ Passwörter sind mit AES-GCM verschlüsselt. Das Master-Passwort bleibt nur im Arbeitsspeicher.
       </p>
 
@@ -224,7 +224,7 @@ function VaultUnlocked({
                 <tr key={p.id}>
                   <td>
                     <strong>{p.srv}</strong>
-                    {p.note ? <div style={{ fontSize: 12, color: "#888" }}>{p.note}</div> : null}
+                    {p.note ? <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{p.note}</div> : null}
                   </td>
                   <td>{p.usr || ""}</td>
                   <td>
@@ -239,7 +239,7 @@ function VaultUnlocked({
           </table>
         </div>
       ) : (
-        <div style={{ marginTop: 16, color: "#888" }}>🔐 Noch keine Zugänge gespeichert.</div>
+        <div style={{ marginTop: 16, color: "var(--muted-c)" }}>🔐 Noch keine Zugänge gespeichert.</div>
       )}
     </div>
   );
@@ -251,11 +251,11 @@ function PasswordGenerator({ showToast }: { showToast: (m: string) => void }) {
   const [pw, setPw] = useState(() => generatePassword(16));
 
   return (
-    <div style={{ border: "1px solid #ccc", borderRadius: 8, padding: 12, marginBottom: 12 }}>
+    <div style={{ border: "1px solid var(--border-c)", borderRadius: 8, padding: 12, marginBottom: 12 }}>
       <strong>🔑 Passwort-Generator</strong>
       <div style={{ fontFamily: "monospace", fontWeight: 700, wordBreak: "break-all", margin: "8px 0", textAlign: "center" }}>{pw}</div>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-        <label style={{ fontSize: 12, color: "#888" }}>Länge</label>
+        <label style={{ fontSize: 12, color: "var(--muted-c)" }}>Länge</label>
         <input
           type="range"
           min={8}

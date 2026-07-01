@@ -145,7 +145,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
             <div
               key={fach.id}
               onClick={() => onOpen(fach.id)}
-              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 10, background: "#f5f4f7", borderLeft: `6px solid ${fach.color}`, cursor: "pointer" }}
+              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 10, background: "var(--panel-2)", borderLeft: `6px solid ${fach.color}`, cursor: "pointer" }}
             >
               <strong>{fach.name}</strong>
               <span>{fach.noten.length > 0 ? `Ø ${avg.toFixed(2)} (${fach.noten.length} Noten)` : "Keine Noten"}</span>
@@ -202,7 +202,7 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
         </div>
         {fach.noten.length === 0 && <p>Noch keine Noten.</p>}
         {[...fach.noten].sort((a, b) => b.datum.localeCompare(a.datum)).map((n) => (
-          <div key={n.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6 }}>
+          <div key={n.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
             <strong style={{ color: gradeColor(n.wert) }}>{n.wert}</strong>
             <span>{n.titel}</span>
             <span style={{ opacity: 0.7 }}>×{n.gewichtung}</span>
@@ -304,7 +304,7 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
             <h4 style={{ marginTop: 0 }}>{t}</h4>
             {einträge.length === 0 && <p style={{ opacity: 0.6, fontSize: 13 }}>Keine Einträge.</p>}
             {einträge.map((s) => (
-              <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6, borderLeft: `6px solid ${s.color}` }}>
+              <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6, borderLeft: `6px solid ${s.color}` }}>
                 <span>{s.stunde}. Stunde</span>
                 <strong>{s.name}</strong>
                 <span style={{ opacity: 0.7 }}>{s.raum}</span>
@@ -360,7 +360,7 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
           <button onClick={handleAdd}>＋ Eintragen</button>
         </div>
         {db.hausaufgaben.length > 0 && (
-          <div style={{ height: 10, borderRadius: 99, background: "#eee", marginTop: 10 }}>
+          <div style={{ height: 10, borderRadius: 99, background: "var(--panel-2)", marginTop: 10 }}>
             <div style={{ height: "100%", width: `${pct}%`, borderRadius: 99, background: "#22c55e" }} />
           </div>
         )}
@@ -372,7 +372,7 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
         {offen.map((h) => {
           const ueberfaellig = h.faellig && h.faellig < today;
           return (
-            <div key={h.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: ueberfaellig ? "#fee2e2" : "#f5f4f7", marginBottom: 6 }}>
+            <div key={h.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: ueberfaellig ? "rgba(229,83,75,.18)" : "var(--panel-2)", marginBottom: 6 }}>
               <input type="checkbox" checked={h.done} onChange={() => update(toggleHausaufgabe(h.id))} />
               <strong>{h.titel}</strong>
               <span style={{ opacity: 0.7 }}>{fachName(h.fachId)}</span>
@@ -387,7 +387,7 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
         <h4 style={{ marginTop: 0 }}>Erledigt</h4>
         {erledigt.length === 0 && <p>Noch nichts erledigt.</p>}
         {erledigt.map((h) => (
-          <div key={h.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6, opacity: 0.6 }}>
+          <div key={h.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6, opacity: 0.6 }}>
             <input type="checkbox" checked={h.done} onChange={() => update(toggleHausaufgabe(h.id))} />
             <strong style={{ textDecoration: "line-through" }}>{h.titel}</strong>
             <span>{fachName(h.fachId)}</span>
@@ -434,7 +434,7 @@ function Todos({ showToast }: { showToast: SchuleViewProps["showToast"] }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {sorted.length === 0 && <p>Noch keine To-Dos.</p>}
         {sorted.map((t) => (
-          <div key={t.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "#f5f4f7", opacity: t.done ? 0.6 : 1 }}>
+          <div key={t.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", opacity: t.done ? 0.6 : 1 }}>
             <input type="checkbox" checked={t.done} onChange={() => update(toggleTodo(t.id))} />
             <span style={{ textDecoration: t.done ? "line-through" : undefined }}>{t.text}</span>
             <button onClick={() => update(cyclePrio(t.id))}>{t.prio === "hoch" ? "🔴 Hoch" : t.prio === "mittel" ? "🟡 Mittel" : "🟢 Niedrig"}</button>
@@ -462,7 +462,7 @@ function Bericht() {
         <h3 style={{ marginTop: 0 }}>Fächer</h3>
         {withAvg.length === 0 && <p>Noch keine Noten erfasst.</p>}
         {withAvg.map(({ f, avg }) => (
-          <div key={f.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6, borderLeft: `6px solid ${f.color}` }}>
+          <div key={f.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6, borderLeft: `6px solid ${f.color}` }}>
             <strong>{f.name}</strong>
             <span style={{ color: gradeColor(avg), fontWeight: 700 }}>{avg.toFixed(2)}</span>
             <span style={{ opacity: 0.7 }}>{f.noten.length} Noten</span>
@@ -520,7 +520,7 @@ function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToas
         <h4 style={{ marginTop: 0 }}>Anstehend</h4>
         {up.length === 0 && <p>Keine anstehenden Prüfungen.</p>}
         {up.map((p) => (
-          <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6 }}>
+          <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
             <strong>{p.titel || "Prüfung"}</strong>
             <span style={{ opacity: 0.7 }}>{fachName(p.fachId)}</span>
             <span style={{ opacity: 0.7 }}>{fmtDate(p.date)}</span>
@@ -539,7 +539,7 @@ function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToas
         <h4 style={{ marginTop: 0 }}>Vergangen</h4>
         {past.length === 0 && <p>Keine vergangenen Prüfungen.</p>}
         {past.map((p) => (
-          <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6, opacity: 0.7 }}>
+          <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6, opacity: 0.7 }}>
             <strong>{p.titel || "Prüfung"}</strong>
             <span>{fachName(p.fachId)}</span>
             <span>{fmtDate(p.date)}</span>

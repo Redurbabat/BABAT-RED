@@ -188,7 +188,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>🏗️ Baustellen verwalten</h3>
         {db.baustellen.map((b) => (
-          <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6 }}>
+          <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
             <div style={{ flex: 1 }}>{b.name}</div>
             <button onClick={() => handleRenameSite(b.id, b.name)}>✏️</button>
             <button onClick={() => handleDeleteSite(b.id)}>✕</button>
@@ -204,7 +204,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
           <h3 style={{ marginTop: 0 }}>Verlauf</h3>
           {eintraege.slice(0, 30).map((e) => (
-            <div key={e.id} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6 }}>
+            <div key={e.id} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
               <div style={{ fontSize: 22 }}>{TYP_ICONS[e.typ]}</div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600 }}>

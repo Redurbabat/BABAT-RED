@@ -79,12 +79,12 @@ function Dashboard({ onGo }: { onGo: (m: Mode) => void }) {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
         {cards.map((c) => (
           <button key={c.view} onClick={() => onGo(c.view)}>
-            {c.lbl} <span style={{ color: "#888" }}>({c.sub})</span>
+            {c.lbl} <span style={{ color: "var(--muted-c)" }}>({c.sub})</span>
           </button>
         ))}
         <button onClick={() => onGo("statistiken")}>📊 Statistiken</button>
       </div>
-      <div style={{ padding: 12, background: "#fef3c7", borderRadius: 8 }}>
+      <div style={{ padding: 12, background: "rgba(245,158,11,.16)", borderRadius: 8 }}>
         <strong>💡 Tipp des Tages:</strong> {tippDesTages()}
       </div>
     </div>
@@ -106,10 +106,10 @@ function Theorie({ onZurueck, onOpen }: { onZurueck: () => void; onOpen: (id: st
             <div
               key={t.id}
               onClick={() => onOpen(t.id)}
-              style={{ cursor: "pointer", padding: 10, border: `1px solid ${done ? "#22c55e" : "#ccc"}`, borderRadius: 8 }}
+              style={{ cursor: "pointer", padding: 10, border: `1px solid ${done ? "#22c55e" : "var(--border-c)"}`, borderRadius: 8 }}
             >
               <strong>{t.ico} {t.titel}</strong> {done ? "✅" : "→"}
-              <div style={{ fontSize: 12, color: "#888" }}>{t.erkl.slice(0, 70)}…</div>
+              <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{t.erkl.slice(0, 70)}…</div>
             </div>
           );
         })}
@@ -165,7 +165,7 @@ function ThemaDetail({ themaId, showToast, onZurueck }: { themaId: string; showT
               disabled={gewaehlt !== null}
               style={{
                 textAlign: "left",
-                background: gewaehlt !== null ? (istRichtig ? "#dcfce7" : istGewaehlt ? "#fee2e2" : undefined) : undefined,
+                background: gewaehlt !== null ? (istRichtig ? "rgba(63,185,80,.18)" : istGewaehlt ? "rgba(229,83,75,.18)" : undefined) : undefined,
               }}
             >
               {String.fromCharCode(65 + i)}) {a}
@@ -318,7 +318,7 @@ function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
 function Feld({ id, label, def }: { id: string; label: string; def?: string }) {
   return (
     <div style={{ marginBottom: 6 }}>
-      <label style={{ fontSize: 12, color: "#888", marginRight: 6 }}>{label}</label>
+      <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>{label}</label>
       <input id={id} type="number" defaultValue={def} placeholder="?" />
     </div>
   );
@@ -329,7 +329,7 @@ function ReiheParallel({ onResult, onBump }: { onResult: (s: string) => void; on
   return (
     <div>
       <div style={{ marginBottom: 6 }}>
-        <label style={{ fontSize: 12, color: "#888", marginRight: 6 }}>Widerstände (kommagetrennt, Ω)</label>
+        <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Widerstände (kommagetrennt, Ω)</label>
         <input id="el_rpR" placeholder="z.B. 10, 20, 30" />
       </div>
       <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
@@ -337,7 +337,7 @@ function ReiheParallel({ onResult, onBump }: { onResult: (s: string) => void; on
         <button onClick={() => setRpMode("parallel")} style={{ fontWeight: rpMode === "parallel" ? 800 : 400 }}>Parallelschaltung</button>
       </div>
       <div style={{ marginBottom: 6 }}>
-        <label style={{ fontSize: 12, color: "#888", marginRight: 6 }}>Betriebsspannung U (V) — optional</label>
+        <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Betriebsspannung U (V) — optional</label>
         <input id="el_rpU" type="number" placeholder="230" />
       </div>
       <button
@@ -387,7 +387,7 @@ function Simulator({ onZurueck }: { onZurueck: () => void }) {
         ))}
         <button onClick={() => { setCells({}); setResult(null); }}>🗑️ Leeren</button>
       </div>
-      <div style={{ fontSize: 12, color: "#888", marginBottom: 6 }}>
+      <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 6 }}>
         Bauteil wählen, dann auf Zelle tippen (gleiche Zelle = entfernen).
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: 2, maxWidth: 360, marginBottom: 12 }}>
@@ -400,7 +400,7 @@ function Simulator({ onZurueck }: { onZurueck: () => void }) {
               onClick={() => place(i)}
               style={{
                 aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center",
-                border: `1px solid ${c ? c.color : "#ccc"}`, background: c ? c.color + "33" : undefined,
+                border: `1px solid ${c ? c.color : "var(--border-c)"}`, background: c ? c.color + "33" : undefined,
                 borderRadius: 4, cursor: "pointer", fontSize: 14,
               }}
             >
@@ -414,14 +414,14 @@ function Simulator({ onZurueck }: { onZurueck: () => void }) {
         <button onClick={() => { setCells({ ...SIM_EXAMPLE }); setResult(null); }}>📖 Beispiel laden</button>
       </div>
       {result && (
-        <div style={{ padding: 12, borderRadius: 8, background: result.leer ? "#fee2e2" : result.ok ? "#dcfce7" : "#fef3c7" }}>
+        <div style={{ padding: 12, borderRadius: 8, background: result.leer ? "rgba(229,83,75,.18)" : result.ok ? "rgba(63,185,80,.18)" : "rgba(245,158,11,.16)" }}>
           {result.leer ? (
             "❌ Keine Bauteile platziert."
           ) : (
             <>
               <strong>{result.ok ? "✅ Schaltung sieht gut aus!" : "⚠️ Hinweise zur Schaltung"}</strong>
               {result.tipps.map((t, i) => <div key={i}>▸ {t}</div>)}
-              <div style={{ fontSize: 12, color: "#888", marginTop: 6 }}>{result.count} Bauteile: {result.bauteile}</div>
+              <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 6 }}>{result.count} Bauteile: {result.bauteile}</div>
             </>
           )}
         </div>
@@ -438,8 +438,8 @@ function Werkzeuge({ onZurueck }: { onZurueck: () => void }) {
       <h2>🔧 Werkzeuge</h2>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {EL_WERKZEUGE.map((w) => (
-          <div key={w.id} style={{ border: "1px solid #ccc", borderRadius: 8, padding: 12 }}>
-            <strong>{w.ico} {w.name}</strong> <span style={{ fontSize: 12, color: "#888" }}>({w.typ})</span>
+          <div key={w.id} style={{ border: "1px solid var(--border-c)", borderRadius: 8, padding: 12 }}>
+            <strong>{w.ico} {w.name}</strong> <span style={{ fontSize: 12, color: "var(--muted-c)" }}>({w.typ})</span>
             <p>{w.beschr}</p>
             <div><strong>Anwendung:</strong> {w.anwendung}</div>
             <div style={{ marginTop: 6 }}>
@@ -465,12 +465,12 @@ function Vorschriften({ onZurueck }: { onZurueck: () => void }) {
       <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔍 Vorschriften durchsuchen..." style={{ width: "100%", marginBottom: 12 }} />
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {gefiltert.length ? gefiltert.map((v) => (
-          <div key={v.id} style={{ border: "1px solid #ccc", borderRadius: 8, padding: 12 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: "#888" }}>{v.kat}</span>
+          <div key={v.id} style={{ border: "1px solid var(--border-c)", borderRadius: 8, padding: 12 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--muted-c)" }}>{v.kat}</span>
             <div><strong>{v.titel}</strong></div>
             <div>{v.inhalt}</div>
           </div>
-        )) : <div style={{ color: "#888" }}>Keine Vorschriften gefunden.</div>}
+        )) : <div style={{ color: "var(--muted-c)" }}>Keine Vorschriften gefunden.</div>}
       </div>
     </div>
   );
@@ -558,8 +558,8 @@ function PruefungAktiv({ fragen, typ, onFertig, onAbbruch }: { fragen: ElPruefun
   return (
     <div>
       <button onClick={onAbbruch}>✕ Abbrechen</button>
-      <div style={{ color: "#888" }}>{current + 1} / {fragen.length}</div>
-      <div style={{ fontSize: 12, color: "#888", marginTop: 8 }}>{f.ico} {f.thema}</div>
+      <div style={{ color: "var(--muted-c)" }}>{current + 1} / {fragen.length}</div>
+      <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 8 }}>{f.ico} {f.thema}</div>
       <div style={{ fontWeight: 700, margin: "8px 0" }}>{f.frage}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {f.antworten.map((a, i) => {
@@ -572,7 +572,7 @@ function PruefungAktiv({ fragen, typ, onFertig, onAbbruch }: { fragen: ElPruefun
               disabled={gewaehlt !== null}
               style={{
                 textAlign: "left",
-                background: gewaehlt !== null ? (istRichtig ? "#dcfce7" : istGewaehlt ? "#fee2e2" : undefined) : undefined,
+                background: gewaehlt !== null ? (istRichtig ? "rgba(63,185,80,.18)" : istGewaehlt ? "rgba(229,83,75,.18)" : undefined) : undefined,
               }}
             >
               {String.fromCharCode(65 + i)}) {a}

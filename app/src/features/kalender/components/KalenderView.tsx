@@ -45,7 +45,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   const [query, setQuery] = useState("");
 
   function catColor(id: string) {
-    return db.kategorien.find((k) => k.id === id)?.color || "#888";
+    return db.kategorien.find((k) => k.id === id)?.color || "var(--muted-c)";
   }
   function catName(id: string) {
     return db.kategorien.find((k) => k.id === id)?.name || "–";
@@ -175,7 +175,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         {upcoming.map((e) => (
           <div
             key={e.id + e.date}
-            style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, borderRadius: 12, background: "#f5f4f7", marginBottom: 8 }}
+            style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 8 }}
           >
             <span style={{ width: 10, height: 34, borderRadius: 5, background: catColor(e.catId) }} />
             <div style={{ flex: 1 }}>
@@ -197,7 +197,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         {holidays.map((h) => (
           <div
             key={h.id}
-            style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, borderRadius: 12, background: "#f5f4f7", marginBottom: 8, opacity: 0.7 }}
+            style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 8, opacity: 0.7 }}
           >
             <span style={{ width: 10, height: 34, borderRadius: 5, background: "#ef4444" }} />
             <div style={{ flex: 1 }}>
@@ -212,7 +212,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, opacity: 0.7 }}>
           <h3 style={{ marginTop: 0 }}>Vergangen ({past.length})</h3>
           {past.slice(0, 10).map((e) => (
-            <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 8, borderRadius: 10, background: "#f5f4f7", marginBottom: 6 }}>
+            <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
               <span style={{ width: 10, height: 24, borderRadius: 5, background: catColor(e.catId) }} />
               <div style={{ flex: 1 }}>{e.title}</div>
               <div style={{ fontSize: 12 }}>{fmtDate(e.date)}</div>

@@ -59,8 +59,8 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
               fontSize: 18,
               fontWeight: 700,
               cursor: "pointer",
-              background: flipped ? "linear-gradient(135deg,#d62976,#4f5bd5)" : "#f5f4f7",
-              color: flipped ? "#fff" : "#000",
+              background: flipped ? "linear-gradient(135deg,#d62976,#4f5bd5)" : "var(--panel-2)",
+              color: flipped ? "#fff" : "var(--text-c)",
             }}
           >
             <div>
@@ -81,7 +81,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
           <h3 style={{ marginTop: 0 }}>Alle Karten ({cards.length})</h3>
           {cards.map((c) => (
-            <div key={c.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: 10, borderRadius: 12, background: "#f5f4f7", marginBottom: 7 }}>
+            <div key={c.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 7 }}>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600 }}>{c.front}</div>
                 <div style={{ fontSize: 12, opacity: 0.7 }}>{c.back.slice(0, 60)}{c.back.length > 60 ? "..." : ""}</div>

@@ -87,7 +87,7 @@ export function RezepteView({ showToast }: RezepteViewProps) {
           style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center" }}
           onClick={() => setDetail(null)}
         >
-          <div style={{ background: "#fff", borderRadius: 16, padding: 20, maxWidth: 480, width: "90%", maxHeight: "80vh", overflow: "auto" }} onClick={(e) => e.stopPropagation()}>
+          <div style={{ background: "var(--panel)", borderRadius: 16, padding: 20, maxWidth: 480, width: "90%", maxHeight: "80vh", overflow: "auto" }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h2 style={{ margin: 0 }}>🍳 {detail.name}</h2>
               <button onClick={() => setDetail(null)}>✕</button>
@@ -100,13 +100,13 @@ export function RezepteView({ showToast }: RezepteViewProps) {
             {detail.zutaten && (
               <>
                 <h3 style={{ margin: "12px 0 6px" }}>🧾 Zutaten</h3>
-                <div style={{ whiteSpace: "pre-line", background: "#f5f4f7", padding: 10, borderRadius: 10, fontSize: 14 }}>{detail.zutaten}</div>
+                <div style={{ whiteSpace: "pre-line", background: "var(--panel-2)", padding: 10, borderRadius: 10, fontSize: 14 }}>{detail.zutaten}</div>
               </>
             )}
             {detail.anleitung && (
               <>
                 <h3 style={{ margin: "12px 0 6px" }}>👨‍🍳 Zubereitung</h3>
-                <div style={{ whiteSpace: "pre-line", background: "#f5f4f7", padding: 10, borderRadius: 10, fontSize: 14 }}>{detail.anleitung}</div>
+                <div style={{ whiteSpace: "pre-line", background: "var(--panel-2)", padding: 10, borderRadius: 10, fontSize: 14 }}>{detail.anleitung}</div>
               </>
             )}
           </div>
