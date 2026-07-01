@@ -1,9 +1,22 @@
 ﻿/* ===================== 4) FINANZEN ===================== */
+let _finTab="uebersicht";
 function renderFinanzen(){ const el=document.getElementById("view-finanzen"); if(!DB.finanzen)DB.finanzen={eintraege:[],budget:0,kategorien:["Essen","Transport","Freizeit","Sonstiges"]};
+  if(!DB.finanzenExtra)DB.finanzenExtra={sparZiele:[],wiederkehrend:[],schulden:[]};
+  if(!DB.finanzenExtra.investitionen)DB.finanzenExtra.investitionen={aktien:[],krypto:[],gold:[],konten:[]};
+  if(!DB.finanzenExtra.regeln)DB.finanzenExtra.regeln=[];
+  if(!DB.finanzenExtra.monatsabschluesse)DB.finanzenExtra.monatsabschluesse=[];
+  const _finTabs=[{id:"uebersicht",ico:"📊",lbl:"Übersicht"},{id:"import",ico:"📥",lbl:"Import"},{id:"investitionen",ico:"📈",lbl:"Invest."},{id:"analyse",ico:"🤖",lbl:"Analyse"},{id:"regeln",ico:"⚙️",lbl:"Regeln"}];
+  const nav=`<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:12px">${_finTabs.map(t=>`<button onclick="_finTab='${t.id}';renderFinanzen()" style="flex-shrink:0;padding:8px 14px;border-radius:12px;border:none;cursor:pointer;font-size:13px;font-weight:600;background:${_finTab===t.id?'var(--accent)':'var(--panel2)'};color:${_finTab===t.id?'#fff':'var(--txt)'}">${t.ico} ${t.lbl}</button>`).join('')}</div>`;
+  if(typeof renderFinImport==="function"){
+    if(_finTab==="import"){ renderFinImport(el,nav); return; }
+    if(_finTab==="investitionen"){ renderFinInvestitionen(el,nav); return; }
+    if(_finTab==="analyse"){ renderFinAnalyse(el,nav); return; }
+    if(_finTab==="regeln"){ renderFinRegeln(el,nav); return; }
+  }
   const eintraege=FinanceService.entries(); const budget=FinanceService.budget();
   const {einnahmen,ausgaben,bilanz}=FinanceService.totals();
   const pct=budget?Math.min(100,ausgaben/budget*100):0;
-  el.innerHTML=`<h1>💶 Finanzen</h1>
+  el.innerHTML=nav+`<h1>💶 Finanzen</h1>
   ${finanzStatsHtml(einnahmen,ausgaben,bilanz)}
   ${(()=>{
     const {curAus,lastAus,diff,prognose}=FinanceService.monthCompare();
