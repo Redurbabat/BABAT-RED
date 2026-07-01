@@ -320,6 +320,14 @@ function elTippDesTages(){
     "Beim Messen zuerst die Messspitzen an einer bekannten Quelle prüfen (Eigentest).",
     "Reserve einplanen: Verteiler nie zu 100% belegen — mindestens 20% Platz für Erweiterungen lassen.",
     "Aderendhülsen immer passend zum Litzenquerschnitt wählen und vollständig crimpen.",
+    "Leitungsquerschnitt und Sicherung müssen zusammenpassen — nie eine größere Sicherung als Notlösung einbauen.",
+    "Bei Reihenklemmen die Anzugsdrehmomente des Herstellers einhalten (Drehmomentschraubendreher).",
+    "FI-Typ B nur dort, wo Gleichfehlerströme möglich sind (z. B. Frequenzumrichter, PV, Ladestationen).",
+    "Isolationswiderstand vor Inbetriebnahme messen — mindestens 1 MΩ nach NIN.",
+    "Bei Feuchträumen die Zonen beachten: Zone 0/1/2 haben unterschiedliche IP- und Spannungsanforderungen.",
+    "Kabel niemals über scharfe Kanten führen — Kantenschutz oder Leerrohr verwenden.",
+    "Nach Arbeiten immer die Schutzleiterverbindung prüfen (Durchgangsmessung).",
+    "Beschrifte jeden Stromkreis im Verteiler eindeutig — spätere Fehlersuche wird viel schneller.",
   ];
   const d=new Date();const start=new Date(d.getFullYear(),0,0);const tagImJahr=Math.floor((d-start)/86400000);
   return tipps[tagImJahr%tipps.length];

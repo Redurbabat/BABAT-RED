@@ -1,6 +1,8 @@
 {
   "name": "BABAT RED Organizer",
   "short_name": "BABAT RED",
+  "lang": "de",
+  "dir": "ltr",
   "description": "Persönlicher Organizer – Kalender, Schule, Baustelle & mehr",
   "start_url": "/",
   "scope": "/",
