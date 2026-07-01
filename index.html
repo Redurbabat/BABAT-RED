@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="BABAT RED — dein persönlicher Allround-Organizer: Kalender, Schule, Arbeit, Finanzen, Gewohnheiten und mehr. Ende-zu-Ende verschlüsselt.">
 <meta name="theme-color" content="#d62976">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,13 +44,13 @@
     <div class="logo-circle grad" style="color:#fff">📒</div>
     <h2 id="gateTitle" style="text-align:center;margin-bottom:4px">Willkommen zurück</h2>
     <p class="muted" id="gateHint" style="margin:4px 0 18px;text-align:center;font-size:13px">Melde dich an um fortzufahren</p>
-    <div class="field"><label>E-Mail</label><input type="email" id="sbEmail" placeholder="deine@email.de" onkeydown="if(event.key==='Enter')document.getElementById('sbPass').focus()"></div>
-    <div class="field"><label>Passwort</label><input type="password" id="sbPass" placeholder="Passwort" onkeydown="if(event.key==='Enter')gateSubmit()" oninput="checkPwStrength(this.value)"></div>
+    <div class="field"><label>E-Mail</label><input type="email" id="sbEmail" autocomplete="email" placeholder="deine@email.de" onkeydown="if(event.key==='Enter')document.getElementById('sbPass').focus()"></div>
+    <div class="field"><label>Passwort</label><input type="password" id="sbPass" autocomplete="current-password" placeholder="Passwort" onkeydown="if(event.key==='Enter')gateSubmit()" oninput="checkPwStrength(this.value)"></div>
     <div id="pwStrengthBar" class="hidden" style="margin-top:-8px;margin-bottom:10px">
       <div style="height:4px;border-radius:99px;background:var(--border)"><div id="pwStrengthFill" style="height:100%;border-radius:99px;transition:width .3s,background .3s;width:0%"></div></div>
       <div id="pwStrengthTxt" style="font-size:11px;margin-top:4px;color:var(--muted)"></div>
     </div>
-    <div class="field hidden" id="sbPassConfirmField"><label>Passwort wiederholen</label><input type="password" id="sbPassConfirm" placeholder="Passwort wiederholen" onkeydown="if(event.key==='Enter')gateSubmit()"></div>
+    <div class="field hidden" id="sbPassConfirmField"><label>Passwort wiederholen</label><input type="password" id="sbPassConfirm" autocomplete="new-password" placeholder="Passwort wiederholen" onkeydown="if(event.key==='Enter')gateSubmit()"></div>
     <div class="field hidden" id="sbNameField"><label>Dein Name</label><input id="sbName" placeholder="z.B. Tony" onkeydown="if(event.key==='Enter')gateSubmit()"></div>
     <button class="grad" id="gateBtn" onclick="gateSubmit()" style="width:100%;padding:14px;font-size:15px">Anmelden</button>
     <p id="gateErr" style="color:var(--danger);font-size:13px;margin-top:10px;text-align:center;min-height:20px"></p>

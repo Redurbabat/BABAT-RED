@@ -436,7 +436,7 @@ function _buildAICtx(){
 
 function showAPIKeySetup(){
   const m=document.createElement("div");m.className="modal";
-  m.innerHTML=`<div class="card" style="max-width:380px;width:100%"><h2 style="margin-bottom:4px">🔑 Claude API-Key</h2><p class="muted" style="margin-bottom:14px">Dein Key wird nur lokal gespeichert.</p><div class="field"><label>API Key (sk-ant-…)</label><input id="apiKeyInp" type="password" placeholder="sk-ant-api03-..." style="font-family:monospace"></div><button onclick="saveAPIKey()" class="grad" style="width:100%">Speichern</button><button onclick="this.closest('.modal').remove()" class="ghost" style="width:100%;margin-top:8px">Abbrechen</button></div>`;
+  m.innerHTML=`<div class="card" style="max-width:380px;width:100%"><h2 style="margin-bottom:4px">🔑 Claude API-Key</h2><p class="muted" style="margin-bottom:14px">Dein Key wird nur lokal gespeichert.</p><div class="field"><label>API Key (sk-ant-…)</label><input id="apiKeyInp" type="password" autocomplete="off" placeholder="sk-ant-api03-..." style="font-family:monospace"></div><button onclick="saveAPIKey()" class="grad" style="width:100%">Speichern</button><button onclick="this.closest('.modal').remove()" class="ghost" style="width:100%;margin-top:8px">Abbrechen</button></div>`;
   m.onclick=(e)=>{if(e.target===m)m.remove();};document.body.appendChild(m);
 }
 
