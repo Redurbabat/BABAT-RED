@@ -108,4 +108,4 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 - **Große Entscheidungen nie automatisch:** immer ≥2 Alternativen + Empfehlung vorlegen,
   erst nach Zustimmung umsetzen.
 - Weitere Session-Historie: PRs #11 (10 Verbesserungen), #12–#14 (Design-Effekte, später
-  revidiert), #15 (Feinschliff/A11y), #16-#18 (Phase 1: Vision-Doku, Beruhigung, Design-System), #19 (Phase 2: Dashboard-Widgets, Finanz-Analyse/Monatsbericht/CSV-Import, neues Modul Dokumente mit IndexedDB - jetzt 23 Bereiche in der React-App).
+  revidiert), #15 (Feinschliff/A11y), #16-#18 (Phase 1: Vision-Doku, Beruhigung, Design-System), #19 (Phase 2: Dashboard-Widgets, Finanz-Analyse/Monatsbericht/CSV-Import, neues Modul Dokumente mit IndexedDB - jetzt 23 Bereiche in der React-App), Phase 3 Grundstufe (Cloud-Backup E2E-verschlüsselt in `app/src/features/cloud/`: gleiches Supabase-Konto wie Vanilla, aber eigene Tabelle `user_backup_e2e` mit NUR Chiffrat — SQL in `supabase/phase3_cloud_backup.sql` muss der Nutzer EINMALIG im Supabase SQL-Editor ausführen; Backup-Passwort/Schlüssel nur im Speicher; Supabase per fetch, ohne supabase-js-Abhängigkeit).
