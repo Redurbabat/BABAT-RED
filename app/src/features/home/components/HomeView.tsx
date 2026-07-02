@@ -2,7 +2,7 @@ import type React from "react";
 import { useDB } from "../../../hooks/useDB";
 import { fmtDate, iso } from "../../../utils/date";
 import { gradeColor } from "../../schule/services/SchuleService";
-import { greeting, zitatDesTages, computeHome, saveSchnellNotiz } from "../services/HomeService";
+import { greeting, zitatDesTages, computeHome, saveSchnellNotiz, timeline } from "../services/HomeService";
 import { FinanceMotionMockup, LearningMotionMockup } from "../../../components/motion/PremiumMotionMockups";
 import { MotionCard } from "../../../components/motion/MotionShell";
 
@@ -72,6 +72,9 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
           </MotionCard>
         ))}
       </div>
+
+      {/* Timeline: nächste 7 Tage */}
+      <TimelineWidget onNavigate={onNavigate} panel={panel} panelTitle={panelTitle} dateLabel={dateLabel} />
 
       {/* Widget-Raster */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
@@ -171,6 +174,51 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
             ))}
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* Chronologischer 7-Tage-Strom aus Terminen, Hausaufgaben, Prüfungen & Erinnerungen. */
+function TimelineWidget({
+  onNavigate,
+  panel,
+  panelTitle,
+  dateLabel,
+}: {
+  onNavigate: (tab: string) => void;
+  panel: React.CSSProperties;
+  panelTitle: React.CSSProperties;
+  dateLabel: (d: string) => string;
+}) {
+  const [db] = useDB();
+  const tage = timeline(db);
+  if (!tage.length) return null;
+
+  return (
+    <div style={{ ...panel, marginBottom: 14 }}>
+      <div style={panelTitle}>🗓️ Nächste 7 Tage</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        {tage.map((t) => (
+          <div key={t.date} style={{ display: "flex", gap: 14, padding: "6px 0" }}>
+            <div style={{ width: 86, flexShrink: 0, fontSize: 12, fontWeight: 600, color: dateLabel(t.date) === "Heute" ? "var(--text-c)" : "var(--muted-c)", paddingTop: 2 }}>
+              {dateLabel(t.date)}
+            </div>
+            <div style={{ flex: 1, minWidth: 0, borderLeft: "2px solid var(--border-c)", paddingLeft: 14, display: "flex", flexDirection: "column", gap: 4 }}>
+              {t.items.map((it, i) => (
+                <div
+                  key={i}
+                  onClick={() => onNavigate(it.tab)}
+                  style={{ display: "flex", gap: 8, alignItems: "baseline", cursor: "pointer", fontSize: 13 }}
+                >
+                  <span style={{ flexShrink: 0 }}>{it.icon}</span>
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.text}</span>
+                  {it.sub && <span style={{ color: "var(--muted-c)", fontSize: 12, flexShrink: 0 }}>{it.sub}</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
