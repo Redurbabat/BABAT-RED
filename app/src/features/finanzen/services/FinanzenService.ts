@@ -101,6 +101,26 @@ export function monatsBericht(eintraege: FinanzEintrag[], monat: string): Monats
   };
 }
 
+export interface MonatsTrendPunkt {
+  monat: string; // "YYYY-MM"
+  einnahmen: number;
+  ausgaben: number;
+  bilanz: number;
+}
+
+/** Verlauf der letzten n Kalendermonate (inkl. aktuellem), älteste zuerst. */
+export function monatsTrend(eintraege: FinanzEintrag[], n = 6): MonatsTrendPunkt[] {
+  const jetzt = new Date();
+  const punkte: MonatsTrendPunkt[] = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(jetzt.getFullYear(), jetzt.getMonth() - i, 1);
+    const monat = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const { einnahmen, ausgaben, bilanz } = computeTotals(eintraege.filter((e) => e.date?.startsWith(monat)));
+    punkte.push({ monat, einnahmen, ausgaben, bilanz });
+  }
+  return punkte;
+}
+
 export function verfuegbareMonate(eintraege: FinanzEintrag[]): string[] {
   const set = new Set<string>();
   eintraege.forEach((e) => { if (e.date?.length >= 7) set.add(e.date.slice(0, 7)); });
