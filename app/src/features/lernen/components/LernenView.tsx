@@ -6,6 +6,8 @@ import { gradeColor } from "../../schule/services/SchuleService";
 import { leseRedOs } from "../../wissen/services/WissenService";
 import {
   WOCHENTAGE,
+  notizPaare,
+  baueNotizQuiz,
   srsFaelligeKarten,
   bewerteKarte,
   addLernplan,
@@ -29,6 +31,7 @@ export function LernenView({ showToast }: { showToast: (msg: string) => void }) 
   const [db, update] = useDB();
   const [modus, setModus] = useState<Modus>("dashboard");
   const [quizFach, setQuizFach] = useState<string>("");
+  const [quizQuelle, setQuizQuelle] = useState<"karten" | "notizen">("karten");
 
   const stat = lernStatistik(db);
   const pruefungen = anstehendePruefungen(db).slice(0, 4);
@@ -36,12 +39,13 @@ export function LernenView({ showToast }: { showToast: (msg: string) => void }) 
   const plan = leseRedOs(db).lernplan;
   const heute = lernplanHeute(plan);
   const fachName = (id: string) => (db.faecher || []).find((f) => f.id === id)?.name || "—";
+  const anzahlNotizPaare = notizPaare(leseRedOs(db).notizen).length;
 
   if (modus === "wiederholen") {
     return <Wiederholen onFertig={() => setModus("dashboard")} showToast={showToast} />;
   }
   if (modus === "quiz") {
-    return <Quiz fachId={quizFach || null} onFertig={() => setModus("dashboard")} showToast={showToast} />;
+    return <Quiz fachId={quizFach || null} quelle={quizQuelle} onFertig={() => setModus("dashboard")} showToast={showToast} />;
   }
 
   return (
@@ -91,9 +95,13 @@ export function LernenView({ showToast }: { showToast: (msg: string) => void }) 
               <option value="">Alle Fächer</option>
               {(db.faecher || []).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
-            <button onClick={() => setModus("quiz")} disabled={stat.kartenGesamt < 4}>▶ Quiz starten</button>
+            <button onClick={() => { setQuizQuelle("karten"); setModus("quiz"); }} disabled={stat.kartenGesamt < 4}>▶ Aus Karten</button>
+            <button onClick={() => { setQuizQuelle("notizen"); setModus("quiz"); }} disabled={anzahlNotizPaare < 2}>▶ Aus 🧠 Notizen ({anzahlNotizPaare})</button>
           </div>
-          {stat.kartenGesamt < 4 && <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 8 }}>Mindestens 4 Karten nötig.</div>}
+          {stat.kartenGesamt < 4 && <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 8 }}>Karten-Quiz: mindestens 4 Karten nötig.</div>}
+          <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 6 }}>
+            Notiz-Quiz nutzt Zeilen wie <code>- Begriff: Erklärung</code> aus deinem Wissens-Space.
+          </div>
         </div>
 
         {/* Prüfungen */}
@@ -250,9 +258,13 @@ function Wiederholen({ onFertig, showToast }: { onFertig: () => void; showToast:
 }
 
 /* ===== Quiz-Modus ===== */
-function Quiz({ fachId, onFertig, showToast }: { fachId: string | null; onFertig: () => void; showToast: (m: string) => void }) {
+function Quiz({ fachId, quelle, onFertig, showToast }: { fachId: string | null; quelle: "karten" | "notizen"; onFertig: () => void; showToast: (m: string) => void }) {
   const [db, update] = useDB();
-  const fragen = useMemo(() => baueQuiz(db.flashcards || [], fachId), [db.flashcards, fachId]);
+  const notizen = leseRedOs(db).notizen;
+  const fragen = useMemo(
+    () => (quelle === "notizen" ? baueNotizQuiz(notizPaare(notizen)) : baueQuiz(db.flashcards || [], fachId)),
+    [db.flashcards, fachId, quelle, notizen]
+  );
   const [index, setIndex] = useState(0);
   const [antwort, setAntwort] = useState<number | null>(null);
   const [richtig, setRichtig] = useState(0);
@@ -283,7 +295,7 @@ function Quiz({ fachId, onFertig, showToast }: { fachId: string | null; onFertig
     if (antwort === f.richtig) setRichtig((r) => r + 1);
     if (index + 1 >= fragen.length) {
       const endRichtig = richtig + (antwort === f.richtig ? 1 : 0);
-      update(speichereQuizErgebnis(fachId || "alle", endRichtig, fragen.length));
+      update(speichereQuizErgebnis(quelle === "notizen" ? "notizen" : fachId || "alle", endRichtig, fragen.length));
       showToast(`📊 Quiz gespeichert: ${endRichtig}/${fragen.length}`);
     }
     setAntwort(null);

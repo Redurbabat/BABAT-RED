@@ -94,6 +94,40 @@ export function baueQuiz(karten: Flashcard[], fachId: string | null, anzahl = 10
   });
 }
 
+/* ===== Quiz aus Wissens-Notizen =====
+ * Regelbasiert: Zeilen der Form „- Begriff: Erklärung" (auch **fett**)
+ * in Nicht-Vorlagen/Nicht-Archiv-Notizen werden zu Frage/Antwort-Paaren. */
+export interface NotizPaar {
+  frage: string;
+  antwort: string;
+  notizTitel: string;
+}
+
+export function notizPaare(notizen: { titel: string; inhalt: string; vorlage: boolean; ordner: string }[]): NotizPaar[] {
+  const out: NotizPaar[] = [];
+  for (const n of notizen) {
+    if (n.vorlage || n.ordner === "archive") continue;
+    for (const m of n.inhalt.matchAll(/^\s*[-*] (?:\*\*)?([^:*\n]{2,60}?)(?:\*\*)?:\s+(.{3,200})$/gm)) {
+      const begriff = m[1].trim();
+      const erkl = m[2].trim();
+      if (begriff && erkl && !/^\[.\]/.test(begriff)) {
+        out.push({ frage: begriff, antwort: erkl, notizTitel: n.titel });
+      }
+    }
+  }
+  return out;
+}
+
+export function baueNotizQuiz(paare: NotizPaar[], anzahl = 10): QuizFrage[] {
+  if (paare.length < 2) return [];
+  const fragen = mischen(paare).slice(0, anzahl);
+  return fragen.map((p) => {
+    const falsche = mischen(paare.filter((x) => x.antwort !== p.antwort)).slice(0, 3).map((x) => x.antwort);
+    const optionen = mischen([p.antwort, ...falsche]);
+    return { karteId: "", frage: `${p.frage}? (${p.notizTitel})`, optionen, richtig: optionen.indexOf(p.antwort) };
+  });
+}
+
 export function speichereQuizErgebnis(fachId: string, richtig: number, gesamt: number) {
   return (db: DB) => {
     const e: QuizErgebnis = { id: uid(), fachId, datum: iso(new Date()), richtig, gesamt };

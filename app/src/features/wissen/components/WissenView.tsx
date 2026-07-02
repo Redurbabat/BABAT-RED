@@ -183,6 +183,13 @@ export function WissenView({ showToast }: { showToast: (msg: string) => void }) 
                   }
                 }}
                 onOpen={(id) => { setAktivId(id); setBearbeiten(false); }}
+                onAusVorlage={() => {
+                  const { notiz, mutator } = neueNotiz("Neue Notiz", "inbox", aktiv.inhalt);
+                  update(mutator);
+                  setAktivId(notiz.id);
+                  setBearbeiten(true);
+                  showToast("📐 Neue Notiz aus Vorlage erstellt.");
+                }}
               />
             ) : (
               <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 24, textAlign: "center" }}>
@@ -198,7 +205,7 @@ export function WissenView({ showToast }: { showToast: (msg: string) => void }) 
 }
 
 function NotizEditor({
-  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen,
+  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage,
 }: {
   notiz: WissenNotiz;
   alle: WissenNotiz[];
@@ -208,6 +215,7 @@ function NotizEditor({
   onUpdate: (patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit">>) => void;
   onArchiv: () => void;
   onOpen: (id: string) => void;
+  onAusVorlage: () => void;
 }) {
   const rueckLinks = backlinks(alle, notiz.titel).filter((n) => n.id !== notiz.id);
 
@@ -229,6 +237,11 @@ function NotizEditor({
         <select value={notiz.ordner} onChange={(e) => onUpdate({ ordner: e.target.value as WissenOrdner })} style={{ width: "auto" }}>
           {ORDNER.map((o) => <option key={o.id} value={o.id}>{o.ico} {o.name}</option>)}
         </select>
+        {notiz.vorlage && (
+          <button onClick={onAusVorlage} style={{ background: "var(--accent-c)", color: "#fff" }}>
+            📐 Neue Notiz aus Vorlage
+          </button>
+        )}
         <button onClick={() => setBearbeiten(!bearbeiten)} style={bearbeiten ? { background: "var(--accent-c)", color: "#fff" } : undefined}>
           {bearbeiten ? "✓ Fertig" : "✏️ Bearbeiten"}
         </button>
