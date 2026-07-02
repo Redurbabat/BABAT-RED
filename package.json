@@ -1,0 +1,14 @@
+{
+  "name": "babat-red",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "graph": "uvx --from graphifyy graphify extract .",
+    "graph:update": "uvx --from graphifyy graphify update .",
+    "graph:check": "uvx --from graphifyy graphify check-update .",
+    "graph:tree": "uvx --from graphifyy graphify tree --label BABAT-RED",
+    "graph:callflow": "uvx --from graphifyy graphify export callflow-html"
+  }
+}

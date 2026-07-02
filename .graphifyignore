@@ -1,0 +1,56 @@
+# Generated / dependency folders
+node_modules/
+app/node_modules/
+app/dist/
+react/assets/
+graphify-out/cache/
+graphify-out/converted/
+graphify-out/memory/
+
+# Local editor / OS files
+.git/
+.claude/
+.codex/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Runtime-only or unrelated local files
+*.log
+*.tmp
+*.bak
+
+# Code-only default: docs/images can be enabled later with an LLM or local Ollama backend.
+*.md
+**/*.md
+*.pdf
+**/*.pdf
+*.png
+**/*.png
+*.jpg
+**/*.jpg
+*.jpeg
+**/*.jpeg
+*.webp
+**/*.webp
+*.gif
+**/*.gif
+*.svg
+**/*.svg
+*.ico
+**/*.ico
+*.html
+**/*.html
+*.mp4
+**/*.mp4
+*.mov
+**/*.mov
+*.mp3
+**/*.mp3
+*.wav
+**/*.wav
+
+# Keep generated Graphify deliverables readable, but do not re-ingest heavy caches.
+!graphify-out/graph.json
+!graphify-out/GRAPH_REPORT.md
+!graphify-out/graph.html

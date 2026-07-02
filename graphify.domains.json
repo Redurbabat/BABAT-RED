@@ -1,0 +1,61 @@
+{
+  "project": "BABAT RED",
+  "purpose": "Domain map for Graphify queries and future AI agents.",
+  "domains": [
+    {
+      "name": "Finance",
+      "patterns": ["js/finanzen/**", "js/finanzen-pro.js", "app/src/features/finanzen/**"],
+      "queryHints": ["Finanzen", "Finance", "transactions", "budget", "import", "investments"]
+    },
+    {
+      "name": "Learning",
+      "patterns": ["js/workspace.js", "js/sprachen.js", "app/src/features/flashcards/**", "app/src/features/sprachen/**", "app/src/features/elektriker/**"],
+      "queryHints": ["Learning", "Lernen", "Elektriker", "Pruefung", "flashcards", "Notenziel"]
+    },
+    {
+      "name": "Documents",
+      "patterns": ["app/src/features/dokumente/**"],
+      "queryHints": ["Documents", "Dokumente", "files", "archive"]
+    },
+    {
+      "name": "Wardrobe",
+      "patterns": ["js/workspace.js"],
+      "queryHints": ["Wardrobe", "Kleiderschrank", "prepared space"]
+    },
+    {
+      "name": "AI",
+      "patterns": ["js/workspace.js", "app/src/features/cloud/**"],
+      "queryHints": ["AI Tutor", "analysis", "local AI", "Ollama", "Qwen"]
+    },
+    {
+      "name": "Health",
+      "patterns": ["js/gesundheit.js", "app/src/features/gesundheit/**"],
+      "queryHints": ["Health", "Gesundheit", "fitness", "habits"]
+    },
+    {
+      "name": "Dashboard",
+      "patterns": ["js/workspace.js", "app/src/features/home/**"],
+      "queryHints": ["Dashboard", "renderWsDashboard", "HomeView"]
+    },
+    {
+      "name": "Settings",
+      "patterns": ["js/einstellungen.js", "js/misc.js", "app/src/features/einstellungen/**"],
+      "queryHints": ["Settings", "Einstellungen", "theme", "profile"]
+    },
+    {
+      "name": "Shared Components",
+      "patterns": ["js/components/**", "app/src/components/**"],
+      "queryHints": ["components", "Toast", "charts", "ui"]
+    },
+    {
+      "name": "Services",
+      "patterns": ["app/src/features/*/services/**", "js/finanzen/financeService.js", "js/finanzen/financeValidator.js"],
+      "queryHints": ["service", "store", "dbStore", "business logic"]
+    },
+    {
+      "name": "Utilities",
+      "patterns": ["js/utils.js", "app/src/utils/**", "dev-server.mjs", "smoke-test.mjs"],
+      "queryHints": ["utils", "format", "date", "server", "test"]
+    }
+  ]
+}

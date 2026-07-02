@@ -1,1 +1,3 @@
 .claude/
+graphify-out/cache/
+.codex/hooks.json

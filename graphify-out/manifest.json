@@ -1,0 +1,562 @@
+{
+  "app/.oxlintrc.json": {
+    "mtime": 1782991276.908039,
+    "ast_hash": "1f0703525c59e961c2b7f20e78aa1cd4",
+    "semantic_hash": "1f0703525c59e961c2b7f20e78aa1cd4"
+  },
+  "app/package.json": {
+    "mtime": 1782991276.9108584,
+    "ast_hash": "ed495369ecbd51ab5c7823d2e10f2416",
+    "semantic_hash": "ed495369ecbd51ab5c7823d2e10f2416"
+  },
+  "app/src/app/App.tsx": {
+    "mtime": 1782991276.9136474,
+    "ast_hash": "0b6a6a229e2eec1d94ab6eda3534880c",
+    "semantic_hash": "0b6a6a229e2eec1d94ab6eda3534880c"
+  },
+  "app/src/components/Toast.tsx": {
+    "mtime": 1782991276.9148667,
+    "ast_hash": "7419917f94ad0316ea6d250cf3727a05",
+    "semantic_hash": "7419917f94ad0316ea6d250cf3727a05"
+  },
+  "app/src/database/schema.ts": {
+    "mtime": 1782991276.9148667,
+    "ast_hash": "a84cbc3df0b053f04568a20c2fb59792",
+    "semantic_hash": "a84cbc3df0b053f04568a20c2fb59792"
+  },
+  "app/src/database/store.ts": {
+    "mtime": 1782991276.9158783,
+    "ast_hash": "713ddb9542c4575cd79c09dae87355ab",
+    "semantic_hash": "713ddb9542c4575cd79c09dae87355ab"
+  },
+  "app/src/features/auto/components/AutoView.tsx": {
+    "mtime": 1782991276.9168751,
+    "ast_hash": "1539a9ff0c19ba8f8e48ba2bc6a23548",
+    "semantic_hash": "1539a9ff0c19ba8f8e48ba2bc6a23548"
+  },
+  "app/src/features/auto/services/AutoService.ts": {
+    "mtime": 1782991276.9168751,
+    "ast_hash": "e57b86291cb6cbc99290116ca64543d5",
+    "semantic_hash": "e57b86291cb6cbc99290116ca64543d5"
+  },
+  "app/src/features/baustelle/components/BaustelleView.tsx": {
+    "mtime": 1782991276.917877,
+    "ast_hash": "6fb10f4ccb4af5f91be3cfb383f7d6a8",
+    "semantic_hash": "6fb10f4ccb4af5f91be3cfb383f7d6a8"
+  },
+  "app/src/features/baustelle/services/BaustelleService.ts": {
+    "mtime": 1782991276.917877,
+    "ast_hash": "29b7ada163c7c4d5fdfe1d16c575a5c9",
+    "semantic_hash": "29b7ada163c7c4d5fdfe1d16c575a5c9"
+  },
+  "app/src/features/buecher/components/BuecherView.tsx": {
+    "mtime": 1782991276.9188757,
+    "ast_hash": "54af07b10401caf5583d5821c60eb22b",
+    "semantic_hash": "54af07b10401caf5583d5821c60eb22b"
+  },
+  "app/src/features/buecher/services/BuecherService.ts": {
+    "mtime": 1782991276.9188757,
+    "ast_hash": "510aa6594482f0220a29c008c44287fd",
+    "semantic_hash": "510aa6594482f0220a29c008c44287fd"
+  },
+  "app/src/features/cloud/components/CloudSync.tsx": {
+    "mtime": 1782991276.920212,
+    "ast_hash": "128bc92cdd6ec1d4f226d748adb3a9b7",
+    "semantic_hash": "128bc92cdd6ec1d4f226d748adb3a9b7"
+  },
+  "app/src/features/cloud/services/CloudService.ts": {
+    "mtime": 1782991276.9217217,
+    "ast_hash": "3a272014cc7ec08cf162663183e9d40e",
+    "semantic_hash": "3a272014cc7ec08cf162663183e9d40e"
+  },
+  "app/src/features/dokumente/components/DokumenteView.tsx": {
+    "mtime": 1782991276.9242423,
+    "ast_hash": "30bf7a28578e5321c1ac0f5c3221e38b",
+    "semantic_hash": "30bf7a28578e5321c1ac0f5c3221e38b"
+  },
+  "app/src/features/dokumente/services/DokumenteService.ts": {
+    "mtime": 1782991276.9257433,
+    "ast_hash": "3d8230735d264d317c8648d9d1ec11a7",
+    "semantic_hash": "3d8230735d264d317c8648d9d1ec11a7"
+  },
+  "app/src/features/einkaufsliste/components/EinkaufslisteView.tsx": {
+    "mtime": 1782991276.9267528,
+    "ast_hash": "d868cc97664290a02a94299c5b325df8",
+    "semantic_hash": "d868cc97664290a02a94299c5b325df8"
+  },
+  "app/src/features/einkaufsliste/services/EinkaufslisteService.ts": {
+    "mtime": 1782991276.9277537,
+    "ast_hash": "39e5e84bd0ddaf6e77fa41e51ddd7dfd",
+    "semantic_hash": "39e5e84bd0ddaf6e77fa41e51ddd7dfd"
+  },
+  "app/src/features/einstellungen/components/EinstellungenView.tsx": {
+    "mtime": 1782991276.9287522,
+    "ast_hash": "d5b3d8709e4519147ca7464484183298",
+    "semantic_hash": "d5b3d8709e4519147ca7464484183298"
+  },
+  "app/src/features/einstellungen/services/EinstellungenService.ts": {
+    "mtime": 1782991276.9287522,
+    "ast_hash": "7a08ba6d3745e426d1d0830331b48b10",
+    "semantic_hash": "7a08ba6d3745e426d1d0830331b48b10"
+  },
+  "app/src/features/elektriker/components/ElektrikerView.tsx": {
+    "mtime": 1782991276.9297514,
+    "ast_hash": "706d651927a4b3da82afc2471747f7d0",
+    "semantic_hash": "706d651927a4b3da82afc2471747f7d0"
+  },
+  "app/src/features/elektriker/data/elektrikerData.ts": {
+    "mtime": 1782991276.930753,
+    "ast_hash": "1f4b297bc5e86669ed31c49cdebddb68",
+    "semantic_hash": "1f4b297bc5e86669ed31c49cdebddb68"
+  },
+  "app/src/features/elektriker/services/ElektrikerService.ts": {
+    "mtime": 1782991276.930753,
+    "ast_hash": "16929735ca9badb338dc69b7c7363fac",
+    "semantic_hash": "16929735ca9badb338dc69b7c7363fac"
+  },
+  "app/src/features/erinnerungen/components/ErinnerungenView.tsx": {
+    "mtime": 1782991276.930753,
+    "ast_hash": "27da629a247847954ea5aefcd4111739",
+    "semantic_hash": "27da629a247847954ea5aefcd4111739"
+  },
+  "app/src/features/erinnerungen/services/ErinnerungenService.ts": {
+    "mtime": 1782991276.9321146,
+    "ast_hash": "86f3d4ee3fa6e1a212e4d6b332559067",
+    "semantic_hash": "86f3d4ee3fa6e1a212e4d6b332559067"
+  },
+  "app/src/features/finanzen/components/CsvImport.tsx": {
+    "mtime": 1782991276.933138,
+    "ast_hash": "05b54c851f4500278cc9b38e240874c8",
+    "semantic_hash": "05b54c851f4500278cc9b38e240874c8"
+  },
+  "app/src/features/finanzen/components/FinanzAnalyse.tsx": {
+    "mtime": 1782991276.933138,
+    "ast_hash": "c2c1b2f5382461b5eac75b03afa4f291",
+    "semantic_hash": "c2c1b2f5382461b5eac75b03afa4f291"
+  },
+  "app/src/features/finanzen/components/FinanzUebersicht.tsx": {
+    "mtime": 1782991276.9341464,
+    "ast_hash": "5613ac65b24b57086991ec9bb9821ade",
+    "semantic_hash": "5613ac65b24b57086991ec9bb9821ade"
+  },
+  "app/src/features/finanzen/components/FinanzenView.tsx": {
+    "mtime": 1782991276.9341464,
+    "ast_hash": "5763a5a84777fd4a0da8817dea6f0153",
+    "semantic_hash": "5763a5a84777fd4a0da8817dea6f0153"
+  },
+  "app/src/features/finanzen/components/SchuldenTracker.tsx": {
+    "mtime": 1782991276.9341464,
+    "ast_hash": "54d6a8e2da693642f3af92604f37f6ac",
+    "semantic_hash": "54d6a8e2da693642f3af92604f37f6ac"
+  },
+  "app/src/features/finanzen/components/SparzielTracker.tsx": {
+    "mtime": 1782991276.9354317,
+    "ast_hash": "ab808cdc6fd7b3515cbd8a7a6b3efdd5",
+    "semantic_hash": "ab808cdc6fd7b3515cbd8a7a6b3efdd5"
+  },
+  "app/src/features/finanzen/services/FinanzenService.ts": {
+    "mtime": 1782991276.9364398,
+    "ast_hash": "4e2fac559338912c3a10d7d0fac355eb",
+    "semantic_hash": "4e2fac559338912c3a10d7d0fac355eb"
+  },
+  "app/src/features/finanzen/services/SchuldenService.ts": {
+    "mtime": 1782991276.9364398,
+    "ast_hash": "eedc8490d9cfaa54caced0163eeae590",
+    "semantic_hash": "eedc8490d9cfaa54caced0163eeae590"
+  },
+  "app/src/features/finanzen/services/SparzielService.ts": {
+    "mtime": 1782991276.9364398,
+    "ast_hash": "dd6b9fe6d8ba52eb4d5c73873eeec00e",
+    "semantic_hash": "dd6b9fe6d8ba52eb4d5c73873eeec00e"
+  },
+  "app/src/features/flashcards/components/FlashcardsView.tsx": {
+    "mtime": 1782991276.9374394,
+    "ast_hash": "eee2350a1b56ef318fc735544b14f076",
+    "semantic_hash": "eee2350a1b56ef318fc735544b14f076"
+  },
+  "app/src/features/flashcards/services/FlashcardsService.ts": {
+    "mtime": 1782991276.93844,
+    "ast_hash": "b86685d65ba56644e067712e5e1c7956",
+    "semantic_hash": "b86685d65ba56644e067712e5e1c7956"
+  },
+  "app/src/features/gesundheit/components/GesundheitView.tsx": {
+    "mtime": 1782991276.9407163,
+    "ast_hash": "184df82d45493353da171c963a0d3cb7",
+    "semantic_hash": "184df82d45493353da171c963a0d3cb7"
+  },
+  "app/src/features/gesundheit/services/GesundheitService.ts": {
+    "mtime": 1782991276.9419978,
+    "ast_hash": "fdb81180dd464284a14abd8ac345f386",
+    "semantic_hash": "fdb81180dd464284a14abd8ac345f386"
+  },
+  "app/src/features/gewohnheiten/components/GewohnheitenView.tsx": {
+    "mtime": 1782991276.9430172,
+    "ast_hash": "6cfe108155a1ff5f6be97b31092947b6",
+    "semantic_hash": "6cfe108155a1ff5f6be97b31092947b6"
+  },
+  "app/src/features/gewohnheiten/services/GewohnheitenService.ts": {
+    "mtime": 1782991276.9452891,
+    "ast_hash": "6c8cb28f43de9b0d402391cd0fe5b108",
+    "semantic_hash": "6c8cb28f43de9b0d402391cd0fe5b108"
+  },
+  "app/src/features/home/components/HomeView.tsx": {
+    "mtime": 1782991276.9452891,
+    "ast_hash": "002f78c018b757ffb4d9bf00bf807f94",
+    "semantic_hash": "002f78c018b757ffb4d9bf00bf807f94"
+  },
+  "app/src/features/home/services/HomeService.ts": {
+    "mtime": 1782991276.9462914,
+    "ast_hash": "46a3996350fb9a8e2d6c6d97b02ece4e",
+    "semantic_hash": "46a3996350fb9a8e2d6c6d97b02ece4e"
+  },
+  "app/src/features/kalender/components/KalenderView.tsx": {
+    "mtime": 1782991276.9472911,
+    "ast_hash": "0f0a2d06e7f11f64f62b832ca7081df2",
+    "semantic_hash": "0f0a2d06e7f11f64f62b832ca7081df2"
+  },
+  "app/src/features/kalender/services/KalenderService.ts": {
+    "mtime": 1782991276.9472911,
+    "ast_hash": "147321b27cbc2833936ac2543a68beeb",
+    "semantic_hash": "147321b27cbc2833936ac2543a68beeb"
+  },
+  "app/src/features/kontakte/components/KontakteView.tsx": {
+    "mtime": 1782991276.94867,
+    "ast_hash": "5e95900b7a274b3e489c3e45ebd07ac3",
+    "semantic_hash": "5e95900b7a274b3e489c3e45ebd07ac3"
+  },
+  "app/src/features/kontakte/services/KontakteService.ts": {
+    "mtime": 1782991276.9497194,
+    "ast_hash": "26fcf7a2bd4315f349b6ecdf5258558a",
+    "semantic_hash": "26fcf7a2bd4315f349b6ecdf5258558a"
+  },
+  "app/src/features/notfall/components/NotfallView.tsx": {
+    "mtime": 1782991276.9497194,
+    "ast_hash": "1b126639690017482f6c6595e58d4e17",
+    "semantic_hash": "1b126639690017482f6c6595e58d4e17"
+  },
+  "app/src/features/notfall/services/NotfallService.ts": {
+    "mtime": 1782991276.95073,
+    "ast_hash": "240a9fe44c6613d031f1da5c1ba008ac",
+    "semantic_hash": "240a9fe44c6613d031f1da5c1ba008ac"
+  },
+  "app/src/features/passwort/components/PasswortView.tsx": {
+    "mtime": 1782991276.95173,
+    "ast_hash": "bc2da6d41c56f2b9684de84199a2b28f",
+    "semantic_hash": "bc2da6d41c56f2b9684de84199a2b28f"
+  },
+  "app/src/features/passwort/services/VaultService.ts": {
+    "mtime": 1782991276.95173,
+    "ast_hash": "ff8a90d37edb842e42ec0ad7fe91da35",
+    "semantic_hash": "ff8a90d37edb842e42ec0ad7fe91da35"
+  },
+  "app/src/features/rezepte/components/RezepteView.tsx": {
+    "mtime": 1782991276.9527285,
+    "ast_hash": "1089cbb59993eef0b63037b5d2108c99",
+    "semantic_hash": "1089cbb59993eef0b63037b5d2108c99"
+  },
+  "app/src/features/rezepte/services/RezepteService.ts": {
+    "mtime": 1782991276.9537349,
+    "ast_hash": "2b97bf62ba488a92f3a84228e5818e9c",
+    "semantic_hash": "2b97bf62ba488a92f3a84228e5818e9c"
+  },
+  "app/src/features/schule/components/SchuleView.tsx": {
+    "mtime": 1782991276.9547284,
+    "ast_hash": "ba85702cbf609a9519bf88929449907b",
+    "semantic_hash": "ba85702cbf609a9519bf88929449907b"
+  },
+  "app/src/features/schule/services/SchuleService.ts": {
+    "mtime": 1782991276.9547284,
+    "ast_hash": "67d2c89aeec50541e623e5c72d1c6d1c",
+    "semantic_hash": "67d2c89aeec50541e623e5c72d1c6d1c"
+  },
+  "app/src/features/sprachen/components/SprachenView.tsx": {
+    "mtime": 1782991276.9578815,
+    "ast_hash": "9161a0e198ef8eb09d33d7f5d2f9b8bc",
+    "semantic_hash": "9161a0e198ef8eb09d33d7f5d2f9b8bc"
+  },
+  "app/src/features/sprachen/data/grammatik.ts": {
+    "mtime": 1782991276.959885,
+    "ast_hash": "388bb09e40d5c765c125b7cbe804c4b9",
+    "semantic_hash": "388bb09e40d5c765c125b7cbe804c4b9"
+  },
+  "app/src/features/sprachen/data/vokabular.ts": {
+    "mtime": 1782991276.959885,
+    "ast_hash": "93e9676cb9376e2415f389662288a5cc",
+    "semantic_hash": "93e9676cb9376e2415f389662288a5cc"
+  },
+  "app/src/features/sprachen/services/SprachenService.ts": {
+    "mtime": 1782991276.9608812,
+    "ast_hash": "cfa4710ddc99dd62fa9789f163b18690",
+    "semantic_hash": "cfa4710ddc99dd62fa9789f163b18690"
+  },
+  "app/src/features/statistik/components/StatistikView.tsx": {
+    "mtime": 1782991276.9618797,
+    "ast_hash": "fa99632b9dd866db82b2a7453ee6f2e0",
+    "semantic_hash": "fa99632b9dd866db82b2a7453ee6f2e0"
+  },
+  "app/src/features/statistik/services/StatistikService.ts": {
+    "mtime": 1782991276.96288,
+    "ast_hash": "4d5a1925c4b65c8ff7923199e394b14a",
+    "semantic_hash": "4d5a1925c4b65c8ff7923199e394b14a"
+  },
+  "app/src/features/tagebuch/components/TagebuchView.tsx": {
+    "mtime": 1782991276.9638796,
+    "ast_hash": "f757ed6e711711bb6cb4b2a18185eb3a",
+    "semantic_hash": "f757ed6e711711bb6cb4b2a18185eb3a"
+  },
+  "app/src/features/tagebuch/services/TagebuchService.ts": {
+    "mtime": 1782991276.9648793,
+    "ast_hash": "f59b81014ad0daf2c64b73031fe07029",
+    "semantic_hash": "f59b81014ad0daf2c64b73031fe07029"
+  },
+  "app/src/features/ziele/components/ZieleView.tsx": {
+    "mtime": 1782991276.9658785,
+    "ast_hash": "957d28d07f36f6f0351b9656bc400d01",
+    "semantic_hash": "957d28d07f36f6f0351b9656bc400d01"
+  },
+  "app/src/features/ziele/services/ZieleService.ts": {
+    "mtime": 1782991276.9668815,
+    "ast_hash": "f065dc501771afbdb18bc26b378fa9e0",
+    "semantic_hash": "f065dc501771afbdb18bc26b378fa9e0"
+  },
+  "app/src/hooks/useDB.ts": {
+    "mtime": 1782991276.9678867,
+    "ast_hash": "7e85d60717b974331e86fb574d367326",
+    "semantic_hash": "7e85d60717b974331e86fb574d367326"
+  },
+  "app/src/hooks/useToast.ts": {
+    "mtime": 1782991276.9678867,
+    "ast_hash": "f94f03172dcf2d3928842098cd8b9209",
+    "semantic_hash": "f94f03172dcf2d3928842098cd8b9209"
+  },
+  "app/src/main.tsx": {
+    "mtime": 1782991276.9698842,
+    "ast_hash": "c4921406015db0f35b77d32fa23feaec",
+    "semantic_hash": "c4921406015db0f35b77d32fa23feaec"
+  },
+  "app/src/utils/date.ts": {
+    "mtime": 1782991276.9698842,
+    "ast_hash": "dc7677803beade0f8bf6a4289f7b9959",
+    "semantic_hash": "dc7677803beade0f8bf6a4289f7b9959"
+  },
+  "app/src/utils/format.ts": {
+    "mtime": 1782991276.9698842,
+    "ast_hash": "025acffaf190e8a4e9f7b1f25dd114a8",
+    "semantic_hash": "025acffaf190e8a4e9f7b1f25dd114a8"
+  },
+  "app/tsconfig.app.json": {
+    "mtime": 1782991276.9712236,
+    "ast_hash": "e4f83bdfdf660f5e5364945e14291d70",
+    "semantic_hash": "e4f83bdfdf660f5e5364945e14291d70"
+  },
+  "app/tsconfig.json": {
+    "mtime": 1782991276.9712236,
+    "ast_hash": "852c3a5df14a4b43ac28e9554ebedf4a",
+    "semantic_hash": "852c3a5df14a4b43ac28e9554ebedf4a"
+  },
+  "app/tsconfig.node.json": {
+    "mtime": 1782991276.9722435,
+    "ast_hash": "74cde0261ad0a13045ca0a05ab1542ae",
+    "semantic_hash": "74cde0261ad0a13045ca0a05ab1542ae"
+  },
+  "app/vite.config.ts": {
+    "mtime": 1782991276.9722435,
+    "ast_hash": "f960c8e5fe78be096689ec112a7ac05d",
+    "semantic_hash": "f960c8e5fe78be096689ec112a7ac05d"
+  },
+  "dev-server.mjs": {
+    "mtime": 1782227907.7917264,
+    "ast_hash": "a78cb5bbae6ffd5ae55ebbc9e92d069f",
+    "semantic_hash": "a78cb5bbae6ffd5ae55ebbc9e92d069f"
+  },
+  "js/auth.js": {
+    "mtime": 1782992038.4763186,
+    "ast_hash": "6d7e05dbb55281dcac7de18172391dc9",
+    "semantic_hash": "6d7e05dbb55281dcac7de18172391dc9"
+  },
+  "js/baustelle.js": {
+    "mtime": 1782991276.9761357,
+    "ast_hash": "c1405a6c25bcc5a0d7c01bc0a9134ca2",
+    "semantic_hash": "c1405a6c25bcc5a0d7c01bc0a9134ca2"
+  },
+  "js/components/charts.js": {
+    "mtime": 1782601414.6899078,
+    "ast_hash": "8d7e79216d30a78e0930ba5dd10c4284",
+    "semantic_hash": "8d7e79216d30a78e0930ba5dd10c4284"
+  },
+  "js/components/ui.js": {
+    "mtime": 1782600303.0094528,
+    "ast_hash": "a20ad2f349b15b30a39210fdf30cc522",
+    "semantic_hash": "a20ad2f349b15b30a39210fdf30cc522"
+  },
+  "js/db.js": {
+    "mtime": 1782662151.7452505,
+    "ast_hash": "b484c8bbd23d624ed3971fc9b124d9b0",
+    "semantic_hash": "b484c8bbd23d624ed3971fc9b124d9b0"
+  },
+  "js/einstellungen.js": {
+    "mtime": 1782991276.9781444,
+    "ast_hash": "c05f060da6c3f7bdac403071d4b54e86",
+    "semantic_hash": "c05f060da6c3f7bdac403071d4b54e86"
+  },
+  "js/elektriker.js": {
+    "mtime": 1782991276.9791448,
+    "ast_hash": "2e7bb6a55d4fa3b6ea4cf5593a9b881f",
+    "semantic_hash": "2e7bb6a55d4fa3b6ea4cf5593a9b881f"
+  },
+  "js/finanzen-pro.js": {
+    "mtime": 1782991276.980147,
+    "ast_hash": "237c4fc38b8f23400625a28d9c3a9ea8",
+    "semantic_hash": "237c4fc38b8f23400625a28d9c3a9ea8"
+  },
+  "js/finanzen/financeCategoryService.js": {
+    "mtime": 1782664441.7204728,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "js/finanzen/financeImportService.js": {
+    "mtime": 1782664185.9678593,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "js/finanzen/financeService.js": {
+    "mtime": 1782636689.5145366,
+    "ast_hash": "0dc8151d4a9525e8ec9b2974ee9f1fc0",
+    "semantic_hash": "0dc8151d4a9525e8ec9b2974ee9f1fc0"
+  },
+  "js/finanzen/financeValidator.js": {
+    "mtime": 1782660775.6162753,
+    "ast_hash": "18f9db1585a5dff722bb1f634f680161",
+    "semantic_hash": "18f9db1585a5dff722bb1f634f680161"
+  },
+  "js/finanzen/finanzen.js": {
+    "mtime": 1782991455.444367,
+    "ast_hash": "7f3406f03594ced8e260fb7e973c12bf",
+    "semantic_hash": "7f3406f03594ced8e260fb7e973c12bf"
+  },
+  "js/gesundheit.js": {
+    "mtime": 1782991276.982144,
+    "ast_hash": "fe81e90802db878821d1d99dd263cc7f",
+    "semantic_hash": "fe81e90802db878821d1d99dd263cc7f"
+  },
+  "js/gewohnheiten.js": {
+    "mtime": 1782599944.5655432,
+    "ast_hash": "e62d417b7730a083bf33cc3fcf343110",
+    "semantic_hash": "e62d417b7730a083bf33cc3fcf343110"
+  },
+  "js/init.js": {
+    "mtime": 1782242553.3771942,
+    "ast_hash": "33d9457451d77efe666dadd1b11b9530",
+    "semantic_hash": "33d9457451d77efe666dadd1b11b9530"
+  },
+  "js/kalender.js": {
+    "mtime": 1782662122.305034,
+    "ast_hash": "4d21e5975c55cd0b7df3ff459547998e",
+    "semantic_hash": "4d21e5975c55cd0b7df3ff459547998e"
+  },
+  "js/lang.js": {
+    "mtime": 1782242553.379197,
+    "ast_hash": "84b7622d3b68e2114b0fb3a96b1baf20",
+    "semantic_hash": "84b7622d3b68e2114b0fb3a96b1baf20"
+  },
+  "js/misc.js": {
+    "mtime": 1782992316.5449789,
+    "ast_hash": "56d14feb932f89f139b55388f3d35921",
+    "semantic_hash": "56d14feb932f89f139b55388f3d35921"
+  },
+  "js/pages/auto.js": {
+    "mtime": 1782636439.271714,
+    "ast_hash": "b6391c55ea27e90d3856556694fd9578",
+    "semantic_hash": "b6391c55ea27e90d3856556694fd9578"
+  },
+  "js/pages/erinnerungen.js": {
+    "mtime": 1782636439.3425915,
+    "ast_hash": "4d85cc81e38e45bc2204907ba5c46c63",
+    "semantic_hash": "4d85cc81e38e45bc2204907ba5c46c63"
+  },
+  "js/pages/kontakte.js": {
+    "mtime": 1782636439.184892,
+    "ast_hash": "cae0a19e2da80091ee74f5ddaf21fb29",
+    "semantic_hash": "cae0a19e2da80091ee74f5ddaf21fb29"
+  },
+  "js/pages/notfall.js": {
+    "mtime": 1782662151.70425,
+    "ast_hash": "6d7943d2509ad2654bcd5ed02010e168",
+    "semantic_hash": "6d7943d2509ad2654bcd5ed02010e168"
+  },
+  "js/pages/passwort.js": {
+    "mtime": 1782991276.9856796,
+    "ast_hash": "2aa66a28e29bd7b243da8eeac095690b",
+    "semantic_hash": "2aa66a28e29bd7b243da8eeac095690b"
+  },
+  "js/pages/rezepte.js": {
+    "mtime": 1782662122.3954244,
+    "ast_hash": "0b0e68efb156bcbe60429ff990b4e752",
+    "semantic_hash": "0b0e68efb156bcbe60429ff990b4e752"
+  },
+  "js/pages/tagebuch.js": {
+    "mtime": 1782662151.6892588,
+    "ast_hash": "91b067a96283876020d1d6060d09ffdb",
+    "semantic_hash": "91b067a96283876020d1d6060d09ffdb"
+  },
+  "js/pro.js": {
+    "mtime": 1782991276.987061,
+    "ast_hash": "1f9918fde64292959a62afa270cbbdb5",
+    "semantic_hash": "1f9918fde64292959a62afa270cbbdb5"
+  },
+  "js/schule.js": {
+    "mtime": 1782662151.7002504,
+    "ast_hash": "29da1b65b32f916d5eb6d836e59e0de9",
+    "semantic_hash": "29da1b65b32f916d5eb6d836e59e0de9"
+  },
+  "js/sprachen.js": {
+    "mtime": 1782404682.0843172,
+    "ast_hash": "3da82059243e455c58fb828cd725654b",
+    "semantic_hash": "3da82059243e455c58fb828cd725654b"
+  },
+  "js/utils.js": {
+    "mtime": 1782662210.8747356,
+    "ast_hash": "5ae3020205474592444e1835cc182dd4",
+    "semantic_hash": "5ae3020205474592444e1835cc182dd4"
+  },
+  "js/widgets/birthdayWidget.js": {
+    "mtime": 1782660838.5998688,
+    "ast_hash": "58029883a41aade8eb42ffde6e46350e",
+    "semantic_hash": "58029883a41aade8eb42ffde6e46350e"
+  },
+  "js/workspace.js": {
+    "mtime": 1782994671.3701744,
+    "ast_hash": "5219a02021d40a10eb8249c0e6528896",
+    "semantic_hash": "5219a02021d40a10eb8249c0e6528896"
+  },
+  "manifest.json": {
+    "mtime": 1782991276.988074,
+    "ast_hash": "b6eecbea598d2630934500d3f190eb65",
+    "semantic_hash": "b6eecbea598d2630934500d3f190eb65"
+  },
+  "package.json": {
+    "mtime": 1782995132.1182337,
+    "ast_hash": "be743bd0098ea7dfc1811f2349d3dde1",
+    "semantic_hash": "be743bd0098ea7dfc1811f2349d3dde1"
+  },
+  "smoke-test.mjs": {
+    "mtime": 1782147741.2630215,
+    "ast_hash": "2dc0bf3f27efb34bd113f24f691d2493",
+    "semantic_hash": "2dc0bf3f27efb34bd113f24f691d2493"
+  },
+  "supabase/phase3_cloud_backup.sql": {
+    "mtime": 1782991276.9945385,
+    "ast_hash": "bb888de22449ec37e4a02b8042f9c866",
+    "semantic_hash": "bb888de22449ec37e4a02b8042f9c866"
+  },
+  "sw.js": {
+    "mtime": 1782994607.9080296,
+    "ast_hash": "6a67231fd7b0cb3f19183a511fee7ef0",
+    "semantic_hash": "6a67231fd7b0cb3f19183a511fee7ef0"
+  },
+  "graphify.domains.json": {
+    "mtime": 1782995419.390105,
+    "ast_hash": "6eece063f4922ed210d50812ec9413cd",
+    "semantic_hash": ""
+  }
+}
