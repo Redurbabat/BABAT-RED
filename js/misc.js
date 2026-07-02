@@ -2511,6 +2511,7 @@ window.runGlobalSearch=function(){
 
 /* Kontakte: Geburtstage Countdown */
 (()=>{
+  if(typeof renderKontakte!=="function")return;
   const _origRenderKontakte=renderKontakte;
   window.renderKontakte=function(){
     _origRenderKontakte();
@@ -2559,4 +2560,3 @@ window.runGlobalSearch=function(){
   const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
   setTimeout(()=>{checkAutoBackup();setInterval(checkAutoBackup,86400000);},midnight-now);
 })();
-

@@ -2,7 +2,7 @@
 
 const WORKSPACES = [
   {
-    id: "privat", name: "Privat", ico: "🏠", color: "#f59e0b",
+    id: "privat", name: "Core", ico: "⌂", color: "#f59e0b",
     tabs: [
       {id:"kalender",   lbl:"Kalender",      ico:"📅", view:"kalender"},
       {id:"todos",      lbl:"To-Dos",        ico:"✅", view:"schule",      before:()=>{schuleMode="todos";}},
@@ -28,6 +28,21 @@ const WORKSPACES = [
     ]
   },
   {
+    id: "elektriker", name: "Elektriker", ico: "⚡", color: "#06b6d4",
+    tabs: [
+      {id:"overview", lbl:"Overview", ico:"◇", view:"home", before:()=>{electricSpacePage="overview";}},
+      {id:"sites", lbl:"Baustellen", ico:"▤", view:"home", before:()=>{electricSpacePage="sites";}},
+      {id:"projects", lbl:"Projekte", ico:"⌁", view:"home", before:()=>{electricSpacePage="projects";}},
+      {id:"material", lbl:"Material", ico:"▧", view:"home", before:()=>{electricSpacePage="material";}},
+      {id:"schemas", lbl:"Schemas", ico:"⎍", view:"home", before:()=>{electricSpacePage="schemas";}},
+      {id:"niv", lbl:"NIV", ico:"⚠", view:"home", before:()=>{electricSpacePage="niv";}},
+      {id:"subjects", lbl:"Fächer", ico:"▦", view:"home", before:()=>{electricSpacePage="subjects";}},
+      {id:"abu", lbl:"ABU", ico:"Aa", view:"home", before:()=>{electricSpacePage="abu";}},
+      {id:"reports", lbl:"Reports", ico:"▦", view:"statistik"},
+      {id:"settings", lbl:"Settings", ico:"⚙", view:"home", before:()=>{electricSpacePage="settings";}},
+    ]
+  },
+  {
     id: "lernen", name: "Lernen", ico: "📚", color: "#22c55e",
     tabs: [
       {id:"sprachen",    lbl:"Sprachen",     ico:"🌍", view:"sprachen",    before:()=>{renderSprachen();}},
@@ -39,10 +54,39 @@ const WORKSPACES = [
     ]
   },
   {
-    id: "finanzen", name: "Finanzen", ico: "💰", color: "#962fbf",
+    id: "finanzen", name: "Finance", ico: "💰", color: "#0f766e",
     tabs: [
-      {id:"finanzen",    lbl:"Übersicht",    ico:"📊", view:"finanzen"},
-      {id:"einkaufsliste",lbl:"Einkauf",    ico:"🛒", view:"einkaufsliste"},
+      {id:"overview",     lbl:"Overview",     ico:"◇", view:"home"},
+      {id:"accounts",     lbl:"Accounts",     ico:"◎", view:"finanzen", before:()=>{financeSpacePage="accounts";}},
+      {id:"transactions", lbl:"Transactions", ico:"≡", view:"finanzen", before:()=>{financeSpacePage="transactions";}},
+      {id:"import",       lbl:"Import",       ico:"⇣", view:"finanzen", before:()=>{financeSpacePage="import";}},
+      {id:"investments",  lbl:"Investments",  ico:"↗", view:"finanzen", before:()=>{financeSpacePage="investments";}},
+      {id:"reports",      lbl:"Reports",      ico:"▦", view:"finanzen", before:()=>{financeSpacePage="reports";}},
+      {id:"analysis",     lbl:"AI Analysis",  ico:"✦", view:"finanzen", before:()=>{financeSpacePage="analysis";}},
+      {id:"settings",     lbl:"Settings",     ico:"⚙", view:"finanzen", before:()=>{financeSpacePage="settings";}},
+    ]
+  },
+  {
+    id: "documents", name: "Documents", ico: "📄", color: "#2563eb",
+    tabs: [
+      {id:"overview", lbl:"Overview", ico:"◇", view:"home"},
+      {id:"files", lbl:"Files", ico:"▤", view:"home"},
+      {id:"settings", lbl:"Settings", ico:"⚙", view:"home"},
+    ]
+  },
+  {
+    id: "wardrobe", name: "Wardrobe", ico: "👕", color: "#db2777",
+    tabs: [
+      {id:"overview", lbl:"Overview", ico:"◇", view:"home"},
+      {id:"closet", lbl:"Closet", ico:"▥", view:"home"},
+      {id:"outfits", lbl:"Outfits", ico:"✦", view:"home"},
+    ]
+  },
+  {
+    id: "system", name: "System", ico: "⚙️", color: "#64748b",
+    tabs: [
+      {id:"settings", lbl:"Settings", ico:"⚙", view:"einstellungen"},
+      {id:"account", lbl:"Account", ico:"◎", view:"home"},
     ]
   },
   {
@@ -57,19 +101,218 @@ const WORKSPACES = [
   },
 ];
 
+let financeSpacePage = "transactions";
+let electricSpacePage = "overview";
+let profileClickTimer = null;
+
+const ELECTRIC_SUBJECTS = [
+  {
+    id:"fachzeichnen", title:"Fachzeichnen", tag:"Schemas lesen und zeichnen",
+    summary:"Du lernst Schaltzeichen, Stromlaufplaene, Installationsplaene und saubere Beschriftung. Wichtig ist immer: Quelle, Schutz, Schalter, Verbraucher und Leiterweg klar erkennen.",
+    topics:["Schaltzeichen","Stromlaufplan","Installationsplan","Klemmenplan","Leiterkennzeichnung","Massstab und Legende"],
+    practice:["Einpolige Schaltung zeichnen","Schema in Installationsplan umdenken","Klemmen korrekt nummerieren"]
+  },
+  {
+    id:"schemas", title:"Schemas & Steuerungen", tag:"Selber probieren",
+    summary:"Hier uebst du, wie eine Schaltung logisch aufgebaut ist: Einspeisung, Schutzorgan, Bedienung, Verbraucher und Kontrolle. Erst verstehen, dann verdrahten.",
+    topics:["Lichtschaltung","Wechselschaltung","Steckdosenkreis","Treppenhausautomat","Relais/Schuetz","Motor-Grundschaltung"],
+    practice:["Schaltung Schritt fuer Schritt aufbauen","Fehler im Schema finden","Motoranschluss beschreiben"]
+  },
+  {
+    id:"niv", title:"NIV & Sicherheit", tag:"Schweizer Regeln",
+    summary:"NIV bedeutet sicher installieren, pruefen und dokumentieren. Fuer Montage-Elektriker sind Schutzmassnahmen, Abschalten, Pruefen, Messen und sichere Inbetriebnahme zentral.",
+    topics:["5 Sicherheitsregeln","Schutzleiter","RCD/FI","Isolationsmessung","Durchgaengigkeit","Inbetriebnahme"],
+    practice:["Mess-Reihenfolge lernen","Pruefprotokoll vorbereiten","Gefahrensituation beurteilen"]
+  },
+  {
+    id:"material", title:"Materialkunde", tag:"Werkzeug und Bauteile",
+    summary:"Du erkennst Kabel, Rohre, Dosen, Klemmen, Sicherungen und Apparate. Entscheidend ist: richtiges Material fuer Ort, Belastung, Schutzart und Montageart.",
+    topics:["Kabeltypen","Rohr und Kanal","Dosen und Klemmen","Leitungsschutzschalter","RCD","Werkzeugpflege"],
+    practice:["Materialliste erstellen","Bauteil-Funktion erklaeren","Werkzeug fuer Auftrag waehlen"]
+  },
+  {
+    id:"installation", title:"Installationstechnik", tag:"Montage im Alltag",
+    summary:"Hier geht es um reale Arbeit: anzeichnen, bohren, befestigen, Rohre fuehren, Kabel einziehen, Apparate montieren und sauber abschliessen.",
+    topics:["Aufputz/Unterputz","Kabelzug","Befestigung","Apparate anschliessen","Verteiler-Grundlagen","Ordnung am Arbeitsplatz"],
+    practice:["Arbeitsablauf planen","Material nach Raum sortieren","Montagefehler erkennen"]
+  },
+  {
+    id:"mathe", title:"Elektro-Mathe", tag:"Rechnen fuer die Praxis",
+    summary:"Du brauchst Strom, Spannung, Widerstand, Leistung, Energie und einfache Dimensionierung. Ziel: Zahlen verstehen statt Formeln auswendig abwerfen.",
+    topics:["Ohmsches Gesetz","Leistung P=U*I","Energie kWh","Querschnitt-Grundidee","Spannungsfall","Masseinheiten"],
+    practice:["Leistung berechnen","Strom aus Leistung ableiten","Einheiten umrechnen"]
+  },
+  {
+    id:"abu", title:"ABU", tag:"Allgemeinbildung",
+    summary:"ABU verbindet Sprache, Gesellschaft, Arbeit, Recht, Geld und Alltag. Fuer dich wichtig: Berichte schreiben, Situationen erklaeren, Verträge verstehen und sauber argumentieren.",
+    topics:["Sprache und Kommunikation","Gesellschaft","Arbeitswelt","Recht","Budget","Schweiz und Politik"],
+    practice:["Rapport sauber formulieren","Argumentation schreiben","Lohnabrechnung verstehen"]
+  }
+];
+
+const ELECTRIC_SCHEMAS = [
+  {
+    id:"light", title:"Lichtschaltung", subtitle:"Einpoliger Schalter mit Lampe",
+    parts:[
+      ["L","feed","L",6,30],["LS","breaker","LS",20,30],["S1","switch","S1",38,30],["E1","lamp","Lampe",58,30],["N","neutral","N",78,30],
+      ["PE","earth","PE",58,58]
+    ],
+    wires:[[11,36,20,36,"feed"],[28,36,38,36,"feed"],[46,36,58,36,"switched"],[68,36,78,36,"return"],[62,48,62,58,"earth"]]
+  },
+  {
+    id:"socket", title:"Steckdosenkreis", subtitle:"LS, Steckdose, N und PE",
+    parts:[
+      ["L","feed","L",6,28],["LS","breaker","LS",21,28],["X1","socket","T13",43,28],["N","neutral","N",70,20],["PE","earth","PE",70,43]
+    ],
+    wires:[[11,34,21,34,"feed"],[29,34,43,34,"socket"],[53,34,70,25,"return"],[53,40,70,48,"earth"]]
+  },
+  {
+    id:"dol", title:"Motor DOL Starter", subtitle:"Start/Stop, Schütz und Motor",
+    parts:[
+      ["L1","feed","L1",5,24],["F1","breaker","F1",17,24],["S0","stop","STOP",31,24],["S1","start","START",45,24],["K1","coil","K1",61,24],["M1","motor","M",78,24],
+      ["H1","lamp","Betrieb",61,58],["N","neutral","N",78,58]
+    ],
+    wires:[[10,30,17,30,"feed"],[25,30,31,30,"feed"],[39,30,45,30,"control"],[55,30,61,30,"coil"],[69,30,78,30,"motor"],[65,38,65,58,"aux"],[69,64,78,64,"return"]]
+  },
+  {
+    id:"reverse", title:"Motor Vor-/Rücklauf", subtitle:"DOL Reverse-Forward Grundlogik",
+    parts:[
+      ["L1","feed","L1",4,20],["F1","breaker","F1",15,20],["S0","stop","STOP",27,20],["SF","start","VOR",40,14],["SR","start","RÜCK",40,34],
+      ["KF","coil","KF",57,14],["KR","coil","KR",57,34],["M1","motor","3~ M",78,24],["N","neutral","N",78,58]
+    ],
+    wires:[[9,26,15,26,"feed"],[23,26,27,26,"feed"],[35,26,40,20,"control"],[35,26,40,40,"control"],[49,20,57,20,"forward"],[49,40,57,40,"reverse"],[65,20,78,30,"motor"],[65,40,78,30,"motor"],[82,38,82,58,"return"]]
+  }
+];
+
+let electricSimState = {schema:"light", running:false, zoom:1, switches:{LS:true,S1:false,S0:true,K1:false,KF:false,KR:false}};
+
 function getWs(id){ return WORKSPACES.find(w=>w.id===id)||WORKSPACES[0]; }
+
+function profileDockClick(event){
+  event?.preventDefault();
+  clearTimeout(profileClickTimer);
+  profileClickTimer=setTimeout(()=>{ showProfilePage(); },180);
+}
+
+function profileDockDoubleClick(event){
+  event?.preventDefault();
+  clearTimeout(profileClickTimer);
+  openWorkspacePicker();
+}
+
+function showProfilePage(){
+  closeMenu();
+  showView("profil");
+  renderProfilePage();
+}
+
+function openProfileMoreMenu(){
+  const detail=(title,subtitle)=>()=>showProfileMoreDetail(title,subtitle);
+  const sections=[
+    ["Dein Konto",[
+      ["◎","Kontenuebersicht","Passwort, Sicherheit, Profilangaben",()=>showEditProfile()],
+    ]],
+    ["Wie du BABAT RED nutzt",[
+      ["◇","Gespeichert","Schnellnotizen und Favoriten",detail("Gespeichert","Schnellnotizen, Favoriten und gemerkte Inhalte")],
+      ["↺","Archiv","Backups und Papierkorb",detail("Archiv","Backups, geloeschte Inhalte und alte Eintraege")],
+      ["▧","Deine Aktivitaeten","Statistik und Verlauf",()=>showView("statistik")],
+      ["◔","Benachrichtigungen","Erinnerungen und Alarme",()=>showView("erinnerungen")],
+      ["◷","Zeitmanagement","Timer und Routinen",detail("Zeitmanagement","Timer, Routinen und Fokus-Zeiten")],
+    ]],
+    ["Wer deine Inhalte sehen kann",[
+      ["▢","Konto-Privatsphaere","Privat",detail("Konto-Privatsphaere","Sichtbarkeit, Profilschutz und Freigaben")],
+      ["★","Enge Freunde","3",detail("Enge Freunde","Private Personenlisten fuer BABAT RED")],
+      ["⊘","Blockiert","0",detail("Blockiert","Blockierte Kontakte und gesperrte Bereiche")],
+      ["⌁","Story, Live und Standort","",detail("Story, Live und Standort","Standort- und Live-Freigaben")],
+    ]],
+    ["Wie andere mit dir interagieren koennen",[
+      ["◌","Nachrichten und Antworten","",()=>showView("kontakte")],
+      ["@","Markierungen und Erwaehnungen","",detail("Markierungen und Erwaehnungen","Regeln fuer Namen, Tags und Hinweise")],
+      ["☰","Kommentare","",detail("Kommentare","Antworten, Notizen und interne Kommentare")],
+      ["⇄","Teilen","",detail("Teilen","Export, Freigabe und Weiterleiten")],
+      ["!","Interaktionen limitieren","Aus",detail("Interaktionen limitieren","Temporare Ruhe fuer Kontakte und Hinweise")],
+      ["Aa","Unerwuenschte Begriffe","",detail("Unerwuenschte Begriffe","Filter fuer Begriffe und Textregeln")],
+    ]],
+    ["Deine App und deine Medien",[
+      ["▯","Geraeteberechtigungen","",detail("Geraeteberechtigungen","Kamera, Dateien, Speicher und Browserzugriff")],
+      ["↓","Archivieren und Herunterladen","",()=>{ if(typeof exportData==="function") exportData(); else showProfileMoreDetail("Archivieren und Herunterladen","Backup ist gerade nicht verfuegbar."); }],
+      ["♿","Bedienhilfen","",detail("Bedienhilfen","Lesbarkeit, Kontrast und reduzierte Bewegung")],
+      ["✎","Sprache","",detail("Sprache","Sprache und regionale Formate")],
+      ["▥","Datennutzung und Medienqualitaet","",detail("Datennutzung und Medienqualitaet","Speicher, Performance und Medienqualitaet")],
+    ]],
+    ["Anmeldung",[
+      ["+","Konto hinzufuegen","",detail("Konto hinzufuegen","Weitere Profile und lokale Konten")],
+      ["↩","Abmelden","",()=>lock()],
+    ]]
+  ];
+  const html=sections.map(([title,items])=>`<section class="profile-more-section">
+    <h3>${title}</h3>
+    ${items.map(([ico,lbl,sub],i)=>`<button class="profile-more-item" data-sec="${title}" data-idx="${i}">
+      <span class="profile-more-ico">${ico}</span>
+      <span><strong>${lbl}</strong>${sub?`<small>${sub}</small>`:""}</span>
+      <em>›</em>
+    </button>`).join("")}
+  </section>`).join("");
+  document.getElementById("modalRoot").innerHTML=`<div class="profile-more-page">
+    <div class="profile-more-top">
+      <button onclick="closeModal()" aria-label="Zurueck">‹</button>
+      <strong>Einstellungen und Aktivitaeten</strong>
+      <span></span>
+    </div>
+    <div class="profile-more-search">⌕ <span>Suchen</span></div>
+    ${html}
+  </div>`;
+  document.querySelectorAll(".profile-more-item").forEach(btn=>{
+    btn.onclick=()=>{
+      const sec=sections.find(s=>s[0]===btn.dataset.sec);
+      const fn=sec?.[1]?.[Number(btn.dataset.idx)]?.[3];
+      closeModal();
+      if(typeof fn==="function") fn();
+    };
+  });
+}
+
+function showProfileMoreDetail(title, subtitle){
+  const safeTitle=title||"Einstellung";
+  const safeSubtitle=subtitle||"Diese Option ist vorbereitet.";
+  document.getElementById("modalRoot").innerHTML=`<div class="profile-more-page profile-more-detail">
+    <div class="profile-more-top">
+      <button onclick="openProfileMoreMenu()" aria-label="Zurueck">‹</button>
+      <strong>${safeTitle}</strong>
+      <span></span>
+    </div>
+    <section class="profile-more-section">
+      <h3>${safeSubtitle}</h3>
+      <button class="profile-more-item" onclick="this.classList.toggle('active')">
+        <span class="profile-more-ico">✓</span>
+        <span><strong>Aktiv</strong><small>Diese Einstellung ist fuer dein Profil bereit.</small></span>
+        <em>›</em>
+      </button>
+      <button class="profile-more-item" onclick="this.classList.toggle('active')">
+        <span class="profile-more-ico">◷</span>
+        <span><strong>Automatisch verwalten</strong><small>BABAT RED darf diese Option passend zum Space anpassen.</small></span>
+        <em>›</em>
+      </button>
+      <button class="profile-more-item" onclick="showEditProfile()">
+        <span class="profile-more-ico">◎</span>
+        <span><strong>Profil bearbeiten</strong><small>Name, Avatar und persoenliche Angaben aendern.</small></span>
+        <em>›</em>
+      </button>
+    </section>
+  </div>`;
+}
 
 function openWorkspacePicker(){
   const cur=DB.settings.workspace||"privat";
-  document.getElementById("menuRoot").innerHTML=`<div class="overlay" onclick="if(event.target===this)closeMenu()"><div class="sheet">
-    <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:12px">BEREICH WECHSELN</div>
-    ${WORKSPACES.map(ws=>`<div onclick="closeMenu();showWorkspace('${ws.id}')" class="menu-item" style="${ws.id===cur?'background:var(--panel2);border-radius:12px;':''}">
-      <span class="ico">${ws.ico}</span>
+  document.getElementById("menuRoot").innerHTML=`<div class="overlay space-switcher-overlay" onclick="if(event.target===this)closeMenu()"><div class="sheet space-switcher-sheet">
+    <div class="space-switcher-title">SWITCH SPACE</div>
+    ${WORKSPACES.map(ws=>`<div onclick="closeMenu();showWorkspace('${ws.id}')" class="menu-item space-switcher-item ${ws.id===cur?'active':''}">
+      <span class="space-dot">${ws.id===cur?'●':'○'}</span>
       <span style="flex:1">${ws.name}</span>
-      ${ws.id===cur?'<span style="color:var(--accent);font-size:13px;font-weight:700">✓</span>':''}
+      ${ws.id===cur?'<span class="space-current">ACTIVE</span>':''}
     </div>`).join("")}
     <div style="margin:14px 0;border-top:1px solid var(--border)"></div>
-    <div class="menu-item" onclick="closeMenu();showView('einstellungen')"><span class="ico">⚙️</span>Einstellungen</div>
+    <div class="menu-item" onclick="closeMenu();showWorkspace('system')"><span class="ico">⚙️</span>Einstellungen</div>
     <div class="menu-item" style="color:var(--danger)" onclick="closeMenu();lock()"><span class="ico">🔒</span>Abmelden</div>
   </div></div>`;
 }
@@ -77,9 +320,15 @@ function openWorkspacePicker(){
 function showWorkspace(wsId, skipSave){
   const ws = getWs(wsId);
   if(!skipSave){ DB.settings.workspace=wsId; DB.settings.activeTab=null; save(); }
+  if(wsId==="finanzen") financeSpacePage="overview";
+  if(wsId==="elektriker") electricSpacePage="overview";
 
   // workspace accent color
   document.documentElement.style.setProperty("--ws-color", ws.color);
+  document.body.classList.toggle("finance-space", wsId==="finanzen");
+  document.body.classList.toggle("electric-space", wsId==="elektriker");
+  if(wsId==="finanzen") startFinanceParticles();
+  if(wsId==="elektriker") startElectricParticles();
 
   // update header badge
   const badgeIco=document.getElementById("wsBadgeIco");
@@ -107,7 +356,10 @@ function showWorkspace(wsId, skipSave){
 function renderSubNav(ws, activeTabId){
   const el=document.getElementById("subNav");
   if(!el) return;
-  el.innerHTML=ws.tabs.map(tab=>`<button class="subnav-btn${activeTabId===tab.id?" active":""}" data-tab="${tab.id}" onclick="showWsTab('${ws.id}','${tab.id}')">${tab.ico} ${tab.lbl}</button>`).join("");
+  el.classList.toggle("finance-core-nav", ws.id==="finanzen");
+  el.classList.toggle("electric-core-nav", ws.id==="elektriker");
+  const current=activeTabId || (ws.id==="finanzen"||ws.id==="elektriker" ? "overview" : null);
+  el.innerHTML=ws.tabs.map(tab=>`<button class="subnav-btn${current===tab.id?" active":""}" data-tab="${tab.id}" onclick="showWsTab('${ws.id}','${tab.id}')">${tab.ico} ${tab.lbl}</button>`).join("");
 }
 
 function showWsTab(wsId, tabId){
@@ -118,6 +370,10 @@ function showWsTab(wsId, tabId){
   DB.settings.activeTab=tabId;
   save();
   document.documentElement.style.setProperty("--ws-color", ws.color);
+  document.body.classList.toggle("finance-space", wsId==="finanzen");
+  document.body.classList.toggle("electric-space", wsId==="elektriker");
+  if(wsId==="finanzen") startFinanceParticles();
+  if(wsId==="elektriker") startElectricParticles();
   const _bi=document.getElementById("wsBadgeIco"),_bn=document.getElementById("wsBadgeName");
   if(_bi)_bi.textContent=ws.ico; if(_bn)_bn.textContent=ws.name;
   document.querySelectorAll("#wsNav button[data-ws]").forEach(b=>b.classList.toggle("active",b.dataset.ws===wsId));
@@ -127,8 +383,524 @@ function showWsTab(wsId, tabId){
 }
 
 function renderWsDashboard(ws){
-  const fn={privat:renderPrivatDashboard,schule:renderSchuleDashboard,arbeit:renderArbeitDashboard,lernen:renderLernenDashboard,finanzen:renderFinanzenDashboard,elektriker:()=>{_elView="dashboard";showView("elektriker");}}[ws.id];
-  if(fn) fn();
+  const fn={privat:renderPrivatDashboard,schule:renderSchuleDashboard,arbeit:renderArbeitDashboard,elektriker:renderElektrikerDashboard,lernen:renderLernenDashboard,finanzen:renderFinanzenDashboard,documents:renderPreparedSpaceDashboard,wardrobe:renderPreparedSpaceDashboard,system:renderPreparedSpaceDashboard}[ws.id];
+  if(fn) fn(ws);
+}
+
+function isImmersiveSpace(id){ return id==="finanzen"||id==="elektriker"; }
+
+function startFinanceParticles(){
+  const canvas=document.getElementById("financeParticlesCanvas");
+  if(!canvas || canvas.dataset.ready==="1") return;
+  canvas.dataset.ready="1";
+  const ctx=canvas.getContext("2d");
+  let particles=[];
+  function resize(){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(window.innerWidth*dpr);
+    canvas.height=Math.round(window.innerHeight*dpr);
+    canvas.style.width=window.innerWidth+"px";
+    canvas.style.height=window.innerHeight+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count=Math.max(34,Math.floor((window.innerWidth*window.innerHeight)/15000));
+    particles=Array.from({length:count},()=>({
+      x:Math.random()*window.innerWidth,
+      y:Math.random()*window.innerHeight,
+      vx:(Math.random()-.5)*.22,
+      vy:(Math.random()-.5)*.22,
+      r:Math.random()*1.7+.5,
+      a:Math.random()*.42+.18
+    }));
+  }
+  function tick(){
+    if(document.body.classList.contains("finance-space")){
+      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      const scrollFade=Math.max(.35,1-Math.min(1,window.scrollY/(window.innerHeight*.65))*.45);
+      for(const p of particles){
+        p.x+=p.vx;p.y+=p.vy;
+        if(p.x<0)p.x=window.innerWidth;if(p.x>window.innerWidth)p.x=0;
+        if(p.y<0)p.y=window.innerHeight;if(p.y>window.innerHeight)p.y=0;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(236,253,245,${p.a*scrollFade})`;
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  resize();
+  window.addEventListener("resize",resize);
+  requestAnimationFrame(tick);
+}
+
+function startElectricParticles(){
+  const canvas=document.getElementById("electricParticlesCanvas");
+  if(!canvas || canvas.dataset.ready==="1") return;
+  canvas.dataset.ready="1";
+  const ctx=canvas.getContext("2d");
+  let nodes=[];
+  function resize(){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(window.innerWidth*dpr);
+    canvas.height=Math.round(window.innerHeight*dpr);
+    canvas.style.width=window.innerWidth+"px";
+    canvas.style.height=window.innerHeight+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count=Math.max(18,Math.floor((window.innerWidth*window.innerHeight)/26000));
+    nodes=Array.from({length:count},()=>({
+      x:Math.random()*window.innerWidth,
+      y:Math.random()*window.innerHeight,
+      vx:(Math.random()-.5)*.35,
+      vy:(Math.random()-.5)*.35,
+      phase:Math.random()*Math.PI*2
+    }));
+  }
+  function tick(t){
+    if(document.body.classList.contains("electric-space")){
+      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      for(const n of nodes){
+        n.x+=n.vx;n.y+=n.vy;
+        if(n.x<0||n.x>window.innerWidth)n.vx*=-1;
+        if(n.y<0||n.y>window.innerHeight)n.vy*=-1;
+      }
+      for(let i=0;i<nodes.length;i++){
+        for(let j=i+1;j<nodes.length;j++){
+          const a=nodes[i],b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+          if(d<150){
+            ctx.strokeStyle=`rgba(250,204,21,${(1-d/150)*.32})`;
+            ctx.lineWidth=1;
+            ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+          }
+        }
+      }
+      for(const n of nodes){
+        const pulse=.55+Math.sin(t/500+n.phase)*.35;
+        ctx.fillStyle=`rgba(250,204,21,${pulse})`;
+        ctx.beginPath();ctx.arc(n.x,n.y,2.2,0,Math.PI*2);ctx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  resize();
+  window.addEventListener("resize",resize);
+  requestAnimationFrame(tick);
+}
+
+function renderElektrikerDashboard(){
+  const el=document.getElementById("view-home");
+  const entries=DB.baustelle||[];
+  const monthStart=iso(new Date(new Date().getFullYear(),new Date().getMonth(),1));
+  const monthEntries=entries.filter(e=>e.date>=monthStart);
+  const hours=monthEntries.reduce((s,e)=>s+entryHours(e),0);
+  const sites=new Set(monthEntries.map(e=>e.siteId)).size;
+  const page=electricSpacePage||"overview";
+  if(page!=="overview"){
+    renderElectricPage(el,page,hours,sites);
+    return;
+  }
+  el.innerHTML=`<section class="electric-hero">
+    <div class="electric-hero-copy">
+      <div class="electric-kicker">MONTAGE-ELEKTRIKER EFZ</div>
+      <h1>Dein echter Elektro-Space für Baustelle, Schule und Praxis.</h1>
+      <p>Baustellen, Arbeitszeiten, Material, Schemas, NIV, Fachzeichnen und ABU sind hier getrennt wie eigene Werkzeuge. Kein anderer BABAT-Bereich mischt sich ein.</p>
+      <div class="electric-actions">
+        <button onclick="showWsTab('elektriker','sites')">Baustellen öffnen</button>
+        <button onclick="showWsTab('elektriker','schemas')">Schema üben</button>
+        <button onclick="showWsTab('elektriker','subjects')">Fächer lernen</button>
+      </div>
+    </div>
+    <div class="electric-3d-stage" aria-hidden="true">
+      <div class="electric-panel-3d">
+        <i></i><i></i><i></i><i></i>
+        <span class="wire w1"></span><span class="wire w2"></span><span class="wire w3"></span>
+      </div>
+      <div class="electric-orbit"><b></b></div>
+    </div>
+  </section>
+  <section class="electric-metrics">
+    <div><span>Diesen Monat</span><strong>${hours.toFixed(1)} h</strong></div>
+    <div><span>Baustellen</span><strong>${sites}</strong></div>
+    <div><span>Lernfächer</span><strong>${ELECTRIC_SUBJECTS.length}</strong></div>
+  </section>
+  <section class="electric-grid">
+    ${[
+      ["sites","Baustellen","Arbeitszeiten, Orte, Rapporte und Tagesarbeit."],
+      ["projects","Projekte","Aufträge, offene Arbeiten, Kunden und Status."],
+      ["material","Material","Kabel, Rohre, Dosen, Sicherungen und Werkzeug."],
+      ["schemas","Schemas","Schaltungen selber probieren und Fehler finden."],
+      ["niv","NIV","Sicherheit, Messungen, RCD und Inbetriebnahme."],
+      ["subjects","Fächer","Fachzeichnen, Elektro-Mathe, Installationstechnik."],
+      ["abu","ABU","Sprache, Gesellschaft, Arbeit, Recht und Geld."],
+      ["reports","Reports","Stunden, Kilometer und Monatsauswertung."]
+    ].map(([id,title,txt])=>`<button onclick="showWsTab('elektriker','${id}')" class="electric-card"><strong>${title}</strong><span>${txt}</span></button>`).join("")}
+  </section>`;
+}
+
+function renderElectricPage(el,page,hours,sites){
+  if(page==="sites"){ renderElectricSitesPage(el,hours,sites); return; }
+  if(page==="subjects"){ renderElectricSubjectsPage(el); return; }
+  if(page==="schemas"){ renderElectricSchemaTrainer(el); return; }
+  if(page==="niv"){ renderElectricSubjectDetail(el,"niv"); return; }
+  if(page==="abu"){ renderElectricSubjectDetail(el,"abu"); return; }
+  const data={
+    projects:["Projekte","Aktive Baustellen, Auftragsnummern, offene Arbeiten und nächste Schritte.","Baustellen öffnen","Material"],
+    material:["Material","Materiallisten, Werkzeuge, Kabel, Rohre, Dosen, Automaten und Verbrauchsmaterial.","Materialliste starten","Schemas"],
+    settings:["Settings","Elektriker-Core Einstellungen für Rapport, Lohn, Spesen und Standard-Baustelle.","Einstellungen","Space wechseln"]
+  }[page]||["Elektriker","Eigener Elektriker-Bereich.","Baustellen","Space wechseln"];
+  el.innerHTML=`<section class="electric-page">
+    <div class="electric-kicker">ELEKTRIKER CORE</div>
+    <h1>${data[0]}</h1>
+    <p>${data[1]}</p>
+    <div class="electric-metrics compact">
+      <div><span>Stunden</span><strong>${hours.toFixed(1)} h</strong></div>
+      <div><span>Baustellen</span><strong>${sites}</strong></div>
+      <div><span>Status</span><strong>Aktiv</strong></div>
+    </div>
+    <div class="electric-actions">
+      <button onclick="${page==="settings"?"showView('einstellungen')":"showWsTab('elektriker','sites')"}">${data[2]}</button>
+      <button onclick="${page==="material"?"showWsTab('elektriker','schemas')":"showWsTab('elektriker','material')"}">${data[3]}</button>
+    </div>
+    <div class="electric-work-grid">
+      ${electricWorkCards(page).map(c=>`<article class="electric-work-card"><strong>${c[0]}</strong><span>${c[1]}</span></article>`).join("")}
+    </div>
+  </section>`;
+}
+
+function electricWorkCards(page){
+  const cards={
+    projects:[
+      ["Projektstatus","Offen, in Arbeit, blockiert oder abgeschlossen."],
+      ["Arbeitsort","Adresse, Kunde, Etage, Raum und Treffpunkt."],
+      ["Auftrag","Was muss montiert, gezogen, angeschlossen oder geprüft werden?"],
+      ["Nächster Schritt","Material holen, Plan prüfen, Kabel einziehen, messen."]
+    ],
+    material:[
+      ["Kabel & Leiter","Typ, Querschnitt, Länge und Verlegeart notieren."],
+      ["Schutzorgane","LS, RCD/FI, Sicherungen und Verteiler-Zuordnung."],
+      ["Installationsmaterial","Rohre, Kanäle, Dosen, Klemmen, Apparate."],
+      ["Werkzeug","Bohrer, Messgerät, Zange, Schraubendreher, Beschriftung."]
+    ],
+    settings:[
+      ["Standard-Baustelle","Vorlage für neue Rapporte."],
+      ["Lohn & Spesen","Stundenansatz, Kilometer und Pausen."],
+      ["Prüflisten","Eigene NIV- und Sicherheits-Checklisten."],
+      ["Lernmodus","Schema-Trainer und Fächer anpassen."]
+    ]
+  };
+  return cards[page]||cards.projects;
+}
+
+function renderElectricSitesPage(el,hours,sites){
+  const entries=(DB.baustelle||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,6);
+  el.innerHTML=`<section class="electric-page">
+    <div class="electric-kicker">BAUSTELLEN CORE</div>
+    <h1>Baustellen, Arbeitszeiten und Material.</h1>
+    <p>Dieser Bereich ist nur für deine Elektriker-Arbeit: Rapport, Projekte, Arbeitsort, Stunden, Kilometer, Material und offene Aufgaben.</p>
+    <div class="electric-metrics compact">
+      <div><span>Stunden Monat</span><strong>${hours.toFixed(1)} h</strong></div>
+      <div><span>Arbeitsorte</span><strong>${sites}</strong></div>
+      <div><span>Rapporte</span><strong>${(DB.baustelle||[]).length}</strong></div>
+    </div>
+    <div class="electric-actions">
+      <button onclick="showView('baustelle')">Arbeitszeit erfassen</button>
+      <button onclick="showWsTab('elektriker','projects')">Projekt planen</button>
+      <button onclick="showWsTab('elektriker','material')">Materialliste</button>
+    </div>
+    <div class="electric-work-grid">
+      ${[
+        ["Arbeitszeiten","Start, Ende, Pause, Stunden und Tagesrapport.","showView('baustelle')"],
+        ["Projekte","Kunde, Auftrag, Status, offene Arbeiten und Fotos.","showWsTab('elektriker','projects')"],
+        ["Arbeitsort","Adresse, Stockwerk, Raum, Verteiler und Zugänglichkeit.","showWsTab('elektriker','projects')"],
+        ["Material","Kabel, Rohr, Dosen, Klemmen, LS, RCD und Werkzeug.","showWsTab('elektriker','material')"],
+        ["Sicherheit","5 Regeln, Abschalten, gegen Wiedereinschalten sichern, prüfen.","showWsTab('elektriker','niv')"],
+        ["Abschluss","Messen, beschriften, aufräumen, Rapport schreiben.","showView('baustelle')"]
+      ].map(c=>`<button class="electric-work-card" onclick="${c[2]}"><strong>${c[0]}</strong><span>${c[1]}</span></button>`).join("")}
+    </div>
+    <div class="electric-list">
+      <h2>Letzte Rapporte</h2>
+      ${entries.length?entries.map(e=>`<button onclick="showView('baustelle')" class="electric-list-row"><strong>${fmtDate(e.date||iso(new Date()))}</strong><span>${esc(siteName(e.siteId)||e.desc||"Baustelle")} · ${entryHours(e).toFixed(1)} h</span></button>`).join(""):`<div class="electric-empty">Noch keine Rapporte. Starte mit “Arbeitszeit erfassen”.</div>`}
+    </div>
+  </section>`;
+}
+
+function renderElectricSubjectsPage(el){
+  el.innerHTML=`<section class="electric-page">
+    <div class="electric-kicker">LERNBIBLIOTHEK</div>
+    <h1>Alle Themen für Montage-Elektriker.</h1>
+    <p>Jedes Fach hat eine eigene Seite mit Erklärung, wichtigen Punkten, Praxisübungen und einer Zusammenfassung.</p>
+    <div class="electric-subject-grid">
+      ${ELECTRIC_SUBJECTS.map(s=>`<button class="electric-subject-card" onclick="renderElectricSubjectDetail(document.getElementById('view-home'),'${s.id}')">
+        <small>${s.tag}</small><strong>${s.title}</strong><span>${s.summary}</span>
+      </button>`).join("")}
+    </div>
+  </section>`;
+}
+
+function renderElectricSubjectDetail(el,id){
+  const s=ELECTRIC_SUBJECTS.find(x=>x.id===id)||ELECTRIC_SUBJECTS[0];
+  el.innerHTML=`<section class="electric-page">
+    <button class="electric-back" onclick="showWsTab('elektriker','subjects')">‹ Fächer</button>
+    <div class="electric-kicker">${s.tag}</div>
+    <h1>${s.title}</h1>
+    <p>${s.summary}</p>
+    <div class="electric-work-grid">
+      <article class="electric-work-card wide"><strong>Wichtig</strong><span>${s.summary}</span></article>
+      <article class="electric-work-card"><strong>Prüfungsblick</strong><span>Begriffe erklären, Ablauf beschreiben, Skizze sauber halten und Sicherheit nennen.</span></article>
+      <article class="electric-work-card"><strong>Praxisblick</strong><span>Immer vom Auftrag zum Material, dann zur Ausführung und Prüfung denken.</span></article>
+    </div>
+    <div class="electric-two-col">
+      <div class="electric-list"><h2>Themen</h2>${s.topics.map(t=>`<button class="electric-list-row" onclick="showElectricTopic('${s.id}','${t.replace(/'/g,"")}')"><strong>${t}</strong><span>Erklärung öffnen</span></button>`).join("")}</div>
+      <div class="electric-list"><h2>Üben</h2>${s.practice.map(t=>`<button class="electric-list-row" onclick="showElectricTopic('${s.id}','${t.replace(/'/g,"")}')"><strong>${t}</strong><span>Praxisaufgabe</span></button>`).join("")}</div>
+    </div>
+    <div class="electric-summary"><strong>Zusammenfassung</strong><span>${s.title}: zuerst Schema/Regel verstehen, dann Material wählen, sauber montieren, sicher prüfen und kurz dokumentieren.</span></div>
+  </section>`;
+}
+
+function showElectricTopic(subjectId, topic){
+  const s=ELECTRIC_SUBJECTS.find(x=>x.id===subjectId)||ELECTRIC_SUBJECTS[0];
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card electric-topic-modal">
+    <h2>${esc(topic)}</h2>
+    <p>${esc(s.title)}: ${esc(topic)} gehört zu deinem Montage-Elektriker-Grundwissen. Lerne es immer mit drei Fragen: Was ist die Funktion? Wo wird es eingesetzt? Wie prüfe oder dokumentiere ich es?</p>
+    <div class="electric-mini-schema"><span>L</span><i></i><span>Schutz</span><i></i><span>Schalter</span><i></i><span>Verbraucher</span><i></i><span>N/PE</span></div>
+    <div class="electric-summary"><strong>Merksatz</strong><span>Keine Montage ohne Plan, keine Inbetriebnahme ohne Prüfung, kein Abschluss ohne Beschriftung und Rapport.</span></div>
+    <button class="grad" onclick="closeModal()">Verstanden</button>
+  </div></div>`;
+}
+
+function getElectricSchema(){ return ELECTRIC_SCHEMAS.find(s=>s.id===electricSimState.schema)||ELECTRIC_SCHEMAS[0]; }
+
+function electricIsClosed(id){
+  if(id==="L"||id==="L1"||id==="N"||id==="PE"||id==="M1"||id==="E1"||id==="X1"||id==="H1")return true;
+  if(id==="LS"||id==="F1")return electricSimState.switches.LS!==false;
+  if(id==="S0")return electricSimState.switches.S0!==false;
+  if(id==="S1"||id==="SF"||id==="SR")return !!electricSimState.switches[id];
+  if(id==="K1"||id==="KF"||id==="KR")return !!electricSimState.switches[id];
+  return false;
+}
+
+function electricPowerFlags(){
+  const s=getElectricSchema().id;
+  const ls=electricSimState.switches.LS!==false;
+  const stop=electricSimState.switches.S0!==false;
+  const s1=!!electricSimState.switches.S1;
+  const sf=!!electricSimState.switches.SF;
+  const sr=!!electricSimState.switches.SR;
+  if(s==="light")return {feed:ls,switched:ls&&s1,return:ls&&s1,earth:true};
+  if(s==="socket")return {feed:ls,socket:ls,return:ls,earth:true};
+  if(s==="dol"){
+    const k1=ls&&stop&&(s1||electricSimState.switches.K1);
+    electricSimState.switches.K1=!!k1;
+    return {feed:ls,control:ls&&stop,coil:k1,motor:k1,aux:k1,return:k1};
+  }
+  if(s==="reverse"){
+    let kf=ls&&stop&&(sf||electricSimState.switches.KF)&&!electricSimState.switches.KR;
+    let kr=ls&&stop&&(sr||electricSimState.switches.KR)&&!electricSimState.switches.KF;
+    if(kf&&kr)kr=false;
+    electricSimState.switches.KF=!!kf;
+    electricSimState.switches.KR=!!kr;
+    return {feed:ls,control:ls&&stop,forward:kf,reverse:kr,motor:kf||kr,return:kf||kr};
+  }
+  return {};
+}
+
+function setElectricSchema(id){
+  electricSimState.schema=id;
+  electricSimState.running=false;
+  electricSimState.switches={LS:true,S1:false,S0:true,K1:false,KF:false,KR:false,SF:false,SR:false};
+  renderElectricSchemaTrainer(document.getElementById("view-home"));
+}
+
+function toggleElectricPart(id){
+  const schema=getElectricSchema().id;
+  if(id==="LS"||id==="F1")electricSimState.switches.LS=!electricIsClosed(id);
+  else if(id==="S0")electricSimState.switches.S0=!electricIsClosed(id);
+  else if(id==="S1"&&schema==="dol"){electricSimState.switches.S1=true;electricSimState.switches.K1=true;}
+  else if(id==="S1")electricSimState.switches.S1=!electricSimState.switches.S1;
+  else if(id==="SF"){electricSimState.switches.SF=true;electricSimState.switches.SR=false;electricSimState.switches.KF=true;electricSimState.switches.KR=false;}
+  else if(id==="SR"){electricSimState.switches.SR=true;electricSimState.switches.SF=false;electricSimState.switches.KR=true;electricSimState.switches.KF=false;}
+  else if(id==="K1")electricSimState.switches.K1=!electricSimState.switches.K1;
+  renderElectricSchemaTrainer(document.getElementById("view-home"));
+}
+
+function electricSimPlay(){
+  electricSimState.running=!electricSimState.running;
+  renderElectricSchemaTrainer(document.getElementById("view-home"));
+}
+
+function electricSimStop(){
+  electricSimState.running=false;
+  electricSimState.switches.S1=false;
+  electricSimState.switches.SF=false;
+  electricSimState.switches.SR=false;
+  electricSimState.switches.K1=false;
+  electricSimState.switches.KF=false;
+  electricSimState.switches.KR=false;
+  renderElectricSchemaTrainer(document.getElementById("view-home"));
+}
+
+function electricSimZoom(dir){
+  electricSimState.zoom=Math.max(.75,Math.min(1.6,electricSimState.zoom+(dir*.1)));
+  renderElectricSchemaTrainer(document.getElementById("view-home"));
+}
+
+function renderElectricSchemaTrainer(el){
+  const schema=getElectricSchema();
+  const flags=electricPowerFlags();
+  const isLive=(kind)=>!!flags[kind]&&electricSimState.running;
+  const activeMotor=!!(flags.motor&&electricSimState.running);
+  el.innerHTML=`<section class="sim-page">
+    <div class="sim-toolbar">
+      <button class="sim-tool" onclick="showWsTab('elektriker','overview')">☰<span>MENU</span></button>
+      <button class="sim-tool ${electricSimState.running?'active':''}" onclick="electricSimPlay()">${electricSimState.running?'■':'▶'}<span>${electricSimState.running?'STOP':'PLAY'}</span></button>
+      <button class="sim-tool" onclick="electricSimStop()">▣<span>RESET</span></button>
+      <div class="sim-title"><strong>${schema.title}</strong><small>${schema.subtitle}</small></div>
+      <button class="sim-zoom" onclick="electricSimZoom(-1)">−</button>
+      <button class="sim-zoom" onclick="electricSimZoom(1)">+</button>
+    </div>
+    <div class="sim-layout">
+      <aside class="sim-library">
+        <h3>Schemas</h3>
+        ${ELECTRIC_SCHEMAS.map(s=>`<button class="${s.id===schema.id?'active':''}" onclick="setElectricSchema('${s.id}')"><strong>${s.title}</strong><span>${s.subtitle}</span></button>`).join("")}
+        <h3>Bauteile</h3>
+        ${["LS/F1 Schutz","S0 Stop","S1 Start/Schalter","K1/KF/KR Schütz","M Motor","E1 Lampe"].map(x=>`<div class="sim-chip">${x}</div>`).join("")}
+      </aside>
+      <div class="sim-stage-wrap">
+        <div class="sim-stage" style="--sim-zoom:${electricSimState.zoom}">
+          <div class="sim-grid"></div>
+          <svg class="sim-wires" viewBox="0 0 100 70" preserveAspectRatio="none">
+            ${schema.wires.map(w=>`<line x1="${w[0]}" y1="${w[1]}" x2="${w[2]}" y2="${w[3]}" class="${isLive(w[4])?'live':''}" />`).join("")}
+          </svg>
+          ${schema.parts.map(p=>`<button class="sim-part ${p[1]} ${electricIsClosed(p[0])?'closed':''} ${isLive(p[1])||isLive(p[0])||((p[1]==='motor'||p[1]==='lamp'||p[1]==='coil')&&activeMotor)?'energized':''}" style="left:${p[3]}%;top:${p[4]}%" onclick="toggleElectricPart('${p[0]}')">
+            <span>${p[2]}</span><small>${electricIsClosed(p[0])?'ON':'OFF'}</small>
+          </button>`).join("")}
+          <div class="sim-motor-3d ${activeMotor?'running':''}"><i></i><b>M</b><em></em></div>
+        </div>
+      </div>
+      <aside class="sim-inspector">
+        <h3>Status</h3>
+        <div class="sim-state ${electricSimState.running?'ok':''}">${electricSimState.running?'Simulation läuft':'Simulation pausiert'}</div>
+        <div class="sim-readout"><span>Spannung</span><strong>${electricSimState.running?'230 / 400 V':'0 V'}</strong></div>
+        <div class="sim-readout"><span>Motor/Lampe</span><strong>${activeMotor||flags.switched||flags.socket?'aktiv':'aus'}</strong></div>
+        <div class="sim-readout"><span>Schutz</span><strong>${electricSimState.switches.LS!==false?'geschlossen':'offen'}</strong></div>
+        <p>Klicke Bauteile direkt im Plan. Leuchtende Leitungen bedeuten: dieser Teil ist unter Spannung.</p>
+      </aside>
+    </div>
+  </section>`;
+}
+
+function renderPreparedSpaceDashboard(ws){
+  const el=document.getElementById("view-home");
+  const notes={
+    documents:["DOCUMENTS CORE","Dokumente, Verträge, Ausweise und Archiv bekommen hier ihre eigene App-Welt.","Files","Scan","Archive"],
+    wardrobe:["WARDROBE CORE","Kleiderschrank, Outfits, Größen und Wunschliste werden als eigener Space vorbereitet.","Closet","Outfits","Wishlist"],
+    system:["SYSTEM CORE","Account, Sync, Sicherheit und globale BABAT-RED Einstellungen leben hier gebündelt.","Account","Security","Settings"]
+  };
+  const cfg=notes[ws.id]||["SPACE CORE","Dieser Bereich ist vorbereitet.","Overview","Items","Settings"];
+  el.innerHTML=`<div class="prepared-space" style="--prepared-color:${ws.color}">
+    <div class="prepared-space-kicker">${cfg[0]}</div>
+    <h1>${ws.name}</h1>
+    <p>${cfg[1]}</p>
+    <div class="prepared-space-grid">
+      ${cfg.slice(2).map(x=>`<button class="ghost" onclick="${ws.id==="system"&&x==="Settings"?"showView('einstellungen')":"showWorkspace('"+ws.id+"',true)"}">${x}</button>`).join("")}
+    </div>
+  </div>`;
+}
+
+function renderProfilePage(){
+  const el=document.getElementById("view-profil");
+  if(!el) return;
+  const name=DB.profil?.name||"Redur";
+  const user=((typeof _sbUser!=="undefined"&&_sbUser?.email)||"redur_babat").split("@")[0].replace(/[^\w.]/g,"_");
+  const avatar=DB.profil?.foto?`<img src="${DB.profil.foto}" alt="">`:`<span>${DB.profil?.emoji||"🙂"}</span>`;
+  const cur=getWs(DB.settings.workspace||"privat");
+  const openItems=(DB.hausaufgaben||[]).filter(x=>!x.done).length+(DB.todos||[]).filter(x=>!x.done).length;
+  const financeCount=(DB.finanzen?.eintraege||[]).length;
+  const posts=(DB.kalender||[]).length+financeCount+(DB.baustelle||[]).length;
+  el.innerHTML=`<div class="profile-page">
+    <div class="profile-topbar">
+      <button class="profile-icon-btn" onclick="showWorkspace(DB.settings.workspace||'privat',true)" aria-label="Zurueck">‹</button>
+      <div class="profile-username">${esc(user)}</div>
+      <button class="profile-icon-btn" onclick="openProfileMoreMenu()" aria-label="Einstellungen">☰</button>
+    </div>
+    <div class="profile-cover"></div>
+    <section class="profile-head">
+      <button class="profile-avatar-large" onclick="openWorkspacePicker()" title="Space wechseln">${avatar}</button>
+      <div class="profile-name-row">
+        <h1>${esc(name)}</h1>
+        <span class="profile-lock">🔒</span>
+      </div>
+      <div class="profile-handle">@${esc(user)}</div>
+      <div class="profile-joined">BABAT RED Space · ${esc(cur.name)}</div>
+      <div class="profile-stats">
+        <div><strong>${posts}</strong><span>Einträge</span></div>
+        <div><strong>${WORKSPACES.length}</strong><span>Spaces</span></div>
+        <div><strong>${openItems}</strong><span>Offen</span></div>
+      </div>
+      <div class="profile-actions">
+        <button onclick="showEditProfile()">Bearbeiten</button>
+        <button onclick="openWorkspacePicker()">Space wechseln</button>
+        <button class="profile-small-action" onclick="openProfileMoreMenu()">⚙️</button>
+      </div>
+    </section>
+    <section class="profile-discover">
+      <div class="profile-section-title"><span>Spaces entdecken</span><button onclick="openWorkspacePicker()">Alle ansehen</button></div>
+      <div class="profile-space-strip">
+        ${WORKSPACES.map(ws=>`<button class="profile-space-card ${ws.id===cur.id?'active':''}" onclick="showWorkspace('${ws.id}')">
+          <span class="profile-space-dot" style="background:${ws.color}"></span>
+          <strong>${esc(ws.name)}</strong>
+          <small>${ws.id===cur.id?"Aktiv":"Öffnen"}</small>
+        </button>`).join("")}
+      </div>
+    </section>
+    <section class="profile-tabs">
+      <button class="active">▦</button><button>▷</button><button>◎</button>
+    </section>
+    <section class="profile-empty">
+      <div class="profile-empty-art">✦</div>
+      <h2>Dein BABAT RED Profil</h2>
+      <p>Hier findest du dein Konto, deine Spaces und deine Einstellungen an einem Ort.</p>
+    </section>
+  </div>`;
+}
+
+function showEditProfile(){
+  const name=DB.profil?.name||"Redur";
+  const user=((typeof _sbUser!=="undefined"&&_sbUser?.email)||"redur_babat").split("@")[0].replace(/[^\w.]/g,"_");
+  const avatar=DB.profil?.foto?`<img src="${DB.profil.foto}" alt="">`:`<span>${DB.profil?.emoji||"🙂"}</span>`;
+  document.getElementById("modalRoot").innerHTML=`<div class="profile-edit-page">
+    <div class="profile-edit-top">
+      <button onclick="closeModal()" aria-label="Zurueck">‹</button>
+      <strong>Profil bearbeiten</strong>
+      <button onclick="saveProfileEdit()">Fertig</button>
+    </div>
+    <div class="profile-edit-avatar">${avatar}</div>
+    <button class="profile-edit-link" onclick="showView('einstellungen');closeModal()">Bild oder Avatar bearbeiten</button>
+    <div class="profile-edit-form">
+      <label><span>Name</span><input id="pe_name" value="${esc(name)}"></label>
+      <label><span>Benutzername</span><input id="pe_user" value="${esc(user)}"></label>
+      <label><span>Pronomen</span><input id="pe_pronouns" placeholder="Pronomen" value="${esc(DB.profil?.pronomen||"")}"></label>
+      <label><span>Bio</span><input id="pe_bio" placeholder="Bio" value="${esc(DB.profil?.bio||"")}"></label>
+      <label><span>Links</span><input id="pe_links" placeholder="Links hinzufuegen" value="${esc(DB.profil?.links||"")}"></label>
+      <button class="profile-edit-row" type="button"><span>Banner</span><em>Banner hinzufuegen ›</em></button>
+      <button class="profile-edit-row" type="button"><span>Raster neu anordnen</span><em>Neu ›</em></button>
+      <button class="profile-edit-row" type="button"><span>Geschlecht</span><em>${esc(DB.profil?.geschlecht||"Mann")} ›</em></button>
+      <button class="profile-edit-blue" type="button">Zu professionellem Konto wechseln</button>
+      <button class="profile-edit-blue" type="button">Einstellungen zu personenbezogenen Informationen</button>
+    </div>
+  </div>`;
+}
+
+function saveProfileEdit(){
+  DB.profil=DB.profil||{};
+  DB.profil.name=val("pe_name")||DB.profil.name||"Redur";
+  DB.profil.pronomen=val("pe_pronouns");
+  DB.profil.bio=val("pe_bio");
+  DB.profil.links=val("pe_links");
+  save();
+  if(typeof updateAvatar==="function")updateAvatar();
+  closeModal();
+  renderProfilePage();
+  showToast("Profil gespeichert");
 }
 
 /* helper: toggle habit from dashboard without switching view */
@@ -564,21 +1336,20 @@ function renderFinanzenDashboard(){
   const recent=alle.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
 
   el.innerHTML=`
-<div style="background:linear-gradient(135deg,#962fbf,#4f5bd5);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
-  <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,.06);border-radius:50%"></div>
-  <div style="font-size:13px;opacity:.8;font-weight:600;margin-bottom:4px">💰 FINANZEN</div>
-  <div style="font-size:11px;opacity:.6;margin-bottom:14px">${now.toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</div>
+<div class="finance-hero">
+  <div class="finance-core-label">FINANCE CORE</div>
+  <div class="finance-core-month">${now.toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</div>
   <div style="text-align:center;margin-bottom:16px">
-    <div style="font-size:11px;opacity:.75;letter-spacing:.06em;margin-bottom:4px">BILANZ DIESEN MONAT</div>
-    <div style="font-size:36px;font-weight:800">${bilanz>=0?"+":""}${bilanz.toFixed(2)} CHF</div>
+    <div class="finance-core-caption">BILANZ DIESEN MONAT</div>
+    <div class="finance-core-balance">${bilanz>=0?"+":""}${bilanz.toFixed(2)} CHF</div>
   </div>
   <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
-    <div style="background:rgba(255,255,255,.2);border-radius:14px;padding:12px;text-align:center;backdrop-filter:blur(10px)">
-      <div style="font-size:11px;opacity:.75;margin-bottom:4px">⬆️ EINNAHMEN</div>
+    <div class="finance-hero-tile">
+      <div style="font-size:11px;opacity:.75;margin-bottom:4px">EINNAHMEN</div>
       <div style="font-size:20px;font-weight:800">+${einnahmen.toFixed(2)}</div>
     </div>
-    <div style="background:rgba(255,255,255,.2);border-radius:14px;padding:12px;text-align:center;backdrop-filter:blur(10px)">
-      <div style="font-size:11px;opacity:.75;margin-bottom:4px">⬇️ AUSGABEN</div>
+    <div class="finance-hero-tile">
+      <div style="font-size:11px;opacity:.75;margin-bottom:4px">AUSGABEN</div>
       <div style="font-size:20px;font-weight:800">-${ausgaben.toFixed(2)}</div>
     </div>
   </div>
@@ -595,20 +1366,20 @@ ${budget>0?`<div style="background:var(--glass);backdrop-filter:blur(20px);borde
 ${sparZiele.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
     <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">🎯 SPARZIELE</span>
-    <span onclick="showWsTab('finanzen','finanzen')" style="font-size:12px;color:#962fbf;font-weight:600;cursor:pointer">Alle →</span>
+    <span onclick="showWsTab('finanzen','transactions')" style="font-size:12px;color:#0f766e;font-weight:600;cursor:pointer">Alle →</span>
   </div>
   ${sparZiele.slice(0,3).map(z=>{const pct=z.ziel>0?Math.min(100,Math.round(z.gespart/z.ziel*100)):0;return`<div style="margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-weight:600">${esc(z.name)}</span><span style="color:var(--muted)">${z.gespart||0} / ${z.ziel} CHF</span></div>
-    <div style="height:6px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#962fbf;border-radius:99px"></div></div>
+    <div style="height:6px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#0f766e;border-radius:99px"></div></div>
   </div>`}).join("")}
 </div>`:""}
 <div style="display:flex;gap:10px;margin-bottom:16px">
-  <button onclick="showWsTab('finanzen','finanzen')" style="flex:1;padding:14px;border-radius:16px;background:#962fbf;color:#fff;font-size:14px;font-weight:700;border:none;cursor:pointer">➕ Eintrag hinzufügen</button>
+  <button onclick="showWsTab('finanzen','transactions')" style="flex:1;padding:14px;border-radius:16px;background:#0f766e;color:#fff;font-size:14px;font-weight:700;border:none;cursor:pointer">+ Transaction</button>
 </div>
 ${recent.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
     <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">🕐 LETZTE EINTRÄGE</span>
-    <span onclick="showWsTab('finanzen','finanzen')" style="font-size:12px;color:#962fbf;font-weight:600;cursor:pointer">Alle →</span>
+    <span onclick="showWsTab('finanzen','transactions')" style="font-size:12px;color:#0f766e;font-weight:600;cursor:pointer">Alle →</span>
   </div>
   ${recent.map(e=>`<div style="display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px">
     <div style="flex:1;min-width:0">
@@ -619,3 +1390,33 @@ ${recent.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
   </div>`).join("")}
 </div>`:""}`;
 }
+
+Object.assign(window,{
+  WORKSPACES,
+  getWs,
+  profileDockClick,
+  profileDockDoubleClick,
+  showProfilePage,
+  openProfileMoreMenu,
+  showProfileMoreDetail,
+  openWorkspacePicker,
+  showWorkspace,
+  renderSubNav,
+  showWsTab,
+  renderWsDashboard,
+  renderElektrikerDashboard,
+  renderElectricPage,
+  renderElectricSitesPage,
+  renderElectricSubjectsPage,
+  renderElectricSubjectDetail,
+  renderElectricSchemaTrainer,
+  setElectricSchema,
+  toggleElectricPart,
+  electricSimPlay,
+  electricSimStop,
+  electricSimZoom,
+  showElectricTopic,
+  renderProfilePage,
+  showEditProfile,
+  saveProfileEdit
+});

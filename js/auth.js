@@ -233,14 +233,7 @@ function startAutoLock(){ clearTimeout(_lockTimer); const min=parseInt(DB.settin
   ["click","keydown","touchstart"].forEach(e=>document.addEventListener(e,reset,{passive:true})); reset(); }
 
 /* ===================== FAB SCHNELL-EINTRAG ===================== */
-function renderFAB(){ let fab=document.getElementById("fab"); if(!fab){fab=document.createElement("div");fab.id="fab";document.body.appendChild(fab);}
-  fab.innerHTML=`<div id="fab_btn" onclick="toggleFAB()" style="position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;box-shadow:0 4px 20px rgba(214,41,118,.5);z-index:80;transition:transform .2s" class="grad">＋</div>
-  <div id="fab_menu" style="position:fixed;bottom:90px;right:24px;display:none;flex-direction:column;gap:8px;z-index:80;align-items:flex-end">
-    <div onclick="toggleFAB();eventModal()" class="fab-item">📅 Kalender-Eintrag</div>
-    <div onclick="toggleFAB();showView('schule');schuleMode='hausaufgaben';renderSchule();setTimeout(()=>document.getElementById('ha_titel')?.focus(),100)" class="fab-item">📝 Hausaufgabe</div>
-    <div onclick="toggleFAB();showView('baustelle');setTimeout(()=>document.getElementById('b_date')?.focus(),100)" class="fab-item">🏗️ Arbeitstag</div>
-    <div onclick="toggleFAB();quickTodo()" class="fab-item">✅ To-Do</div>
-  </div>`; }
+function renderFAB(){ document.getElementById("fab")?.remove(); }
 function toggleFAB(){ const m=document.getElementById("fab_menu"); const b=document.getElementById("fab_btn"); if(!m)return; const open=m.style.display==="flex"; m.style.display=open?"none":"flex"; b.style.transform=open?"":"rotate(45deg)"; }
 // inject FAB CSS
 document.head.insertAdjacentHTML("beforeend",`<style>.fab-item{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12);white-space:nowrap;transition:.15s} .fab-item:hover{background:var(--panel2)}</style>`);
@@ -254,11 +247,11 @@ async function unlockSync(){ const s=DB.settings.sync; if(!s||!s.auto||!s.url||!
     const lp=DB.pwHash, ls=DB.settings.sync; DB=deepMerge(DB,rows[0].data); DB.pwHash=lp||DB.pwHash; DB.settings.sync=ls;
     save(); openFach=null; applyTheme(); if(typeof updateAvatar==="function")updateAvatar();else document.getElementById("avatarBtn").textContent=DB.profil.emoji||"🙂"; renderAll(); }catch(e){console.warn("Import-Fehler:",e);} }
 /* ===================== NAVIGATION ===================== */
-const ALL_VIEWS=["home","kalender","schule","baustelle","statistik","notfall","passwort","tagebuch","finanzen","gewohnheiten","rezepte","einstellungen","einkaufsliste","flashcards","gesundheit","buecher","ziele","kontakte","auto","erinnerungen","sprachen","elektriker"];
+const ALL_VIEWS=["home","kalender","schule","baustelle","statistik","notfall","passwort","tagebuch","finanzen","gewohnheiten","rezepte","einstellungen","einkaufsliste","flashcards","gesundheit","buecher","ziele","kontakte","auto","erinnerungen","sprachen","elektriker","profil"];
 function showView(v){
   window._curView=v;
   ALL_VIEWS.forEach(x=>document.getElementById("view-"+x).classList.toggle("hidden",x!==v));
-  const renders={home:()=>{if(typeof renderWsDashboard==="function")renderWsDashboard(getWs(DB.settings.workspace||"privat"));},einstellungen:renderEinstellungen,statistik:renderStatistik,notfall:renderNotfall,passwort:renderPasswort,tagebuch:renderTagebuch,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,rezepte:renderRezepte,einkaufsliste:renderEinkaufsliste,flashcards:renderFlashcards,gesundheit:renderGesundheit,buecher:renderBuecher,ziele:renderZiele,kontakte:renderKontakte,auto:renderAuto,erinnerungen:renderErinnerungen,sprachen:renderSprachen,elektriker:renderElektriker};
+  const renders={home:()=>{if(typeof renderWsDashboard==="function")renderWsDashboard(getWs(DB.settings.workspace||"privat"));},kalender:renderKalender,schule:renderSchule,baustelle:renderBaustelle,einstellungen:renderEinstellungen,statistik:renderStatistik,notfall:renderNotfall,passwort:renderPasswort,tagebuch:renderTagebuch,finanzen:renderFinanzen,gewohnheiten:renderGewohnheiten,rezepte:renderRezepte,einkaufsliste:renderEinkaufsliste,flashcards:renderFlashcards,gesundheit:renderGesundheit,buecher:renderBuecher,ziele:renderZiele,kontakte:renderKontakte,auto:renderAuto,erinnerungen:renderErinnerungen,sprachen:renderSprachen,elektriker:renderElektriker,profil:renderProfilePage};
   trackAktion(v);
   updateNavBadges();
   applyViewColor(v);

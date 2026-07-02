@@ -7,6 +7,10 @@ function renderFinanzen(){ const el=document.getElementById("view-finanzen"); if
   if(!DB.finanzenExtra.monatsabschluesse)DB.finanzenExtra.monatsabschluesse=[];
   const _finTabs=[{id:"uebersicht",ico:"📊",lbl:"Übersicht"},{id:"import",ico:"📥",lbl:"Import"},{id:"investitionen",ico:"📈",lbl:"Invest."},{id:"analyse",ico:"🤖",lbl:"Analyse"},{id:"regeln",ico:"⚙️",lbl:"Regeln"}];
   const nav=`<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:12px">${_finTabs.map(t=>`<button onclick="_finTab='${t.id}';renderFinanzen()" style="flex-shrink:0;padding:8px 14px;border-radius:12px;border:none;cursor:pointer;font-size:13px;font-weight:600;background:${_finTab===t.id?'var(--accent)':'var(--panel2)'};color:${_finTab===t.id?'#fff':'var(--txt)'}">${t.ico} ${t.lbl}</button>`).join('')}</div>`;
+  if(document.body.classList.contains("finance-space") && typeof financeSpacePage!=="undefined" && financeSpacePage!=="transactions"){
+    renderFinanceSpacePage(el, financeSpacePage);
+    return;
+  }
   if(typeof renderFinImport==="function"){
     if(_finTab==="import"){ renderFinImport(el,nav); return; }
     if(_finTab==="investitionen"){ renderFinInvestitionen(el,nav); return; }
@@ -39,6 +43,37 @@ function renderFinanzen(){ const el=document.getElementById("view-finanzen"); if
   const colors=["#d62976","#4f5bd5","#22c55e","#f59e0b","#ef4444","#06b6d4","#a855f7","#f97316"];
   const pieData=FinanceService.byCategory().map((c,i)=>({v:c.sum,c:colors[i%colors.length]})).filter(d=>d.v>0);
   setTimeout(()=>drawPieChart("finPieChart",pieData),50); }
+
+function renderFinanceSpacePage(el,page){
+  const map={
+    accounts:["Accounts","Konten, Karten, Cash und Budget-Toepfe an einem Ort.","Konto verbinden","Neues Konto"],
+    import:["Import","Bank-CSV, Revolut, Twint oder manuelle Dateien sauber einlesen.","Datei importieren","Regeln verwalten"],
+    investments:["Investments","Depot, Sparplaene und Watchlist als eigener Finanzbereich.","Position hinzufuegen","Watchlist"],
+    reports:["Reports","Monatsberichte, Kategorie-Auswertung und Export-Zentrale.","Report erstellen","CSV exportieren"],
+    analysis:["AI Analysis","Muster, Warnungen und Prognosen aus deinen Finanzdaten.","Analyse starten","Insights"],
+    settings:["Settings","Finance-Core Einstellungen fuer Waehrung, Kategorien und Datenschutz.","Kategorien","Budget"]
+  };
+  const cfg=map[page]||map.accounts;
+  const totals=FinanceService.totals();
+  el.innerHTML=`<div class="finance-page-shell">
+    <div class="finance-page-kicker">FINANCE CORE</div>
+    <h1>${cfg[0]}</h1>
+    <p class="finance-page-lead">${cfg[1]}</p>
+    <div class="finance-metrics">
+      <div class="finance-metric"><span>Income</span><strong>+${totals.einnahmen.toFixed(2)} CHF</strong></div>
+      <div class="finance-metric"><span>Expenses</span><strong>-${totals.ausgaben.toFixed(2)} CHF</strong></div>
+      <div class="finance-metric"><span>Balance</span><strong>${totals.bilanz>=0?"+":""}${totals.bilanz.toFixed(2)} CHF</strong></div>
+    </div>
+    <div class="finance-action-row">
+      <button class="finance-primary" onclick="showWsTab('finanzen','transactions')">${cfg[2]}</button>
+      <button class="finance-secondary" onclick="showWsTab('finanzen','transactions')">${cfg[3]}</button>
+    </div>
+    <div class="finance-empty-state">
+      <strong>${cfg[0]} Space</strong>
+      <span>Diese Seite ist als eigener Finance-Bereich vorbereitet. Die bestehenden Transaktionen bleiben unter Transactions erreichbar.</span>
+    </div>
+  </div>`;
+}
 function addFinanz(){ const check=FinanceValidator.entry({betrag:val("fi_bet"),typ:val("fi_typ")}); if(!check.ok){showToast(check.msg);return;} const b=check.value.betrag;
   const note=val("fi_note"); const autoKat=autoKategorie(note); const kat=autoKat||val("fi_kat");
   if(autoKat){const sel=document.getElementById("fi_kat");if(sel){const opt=[...sel.options].find(o=>o.value.toLowerCase()===autoKat.toLowerCase());if(opt)sel.value=opt.value;}}
