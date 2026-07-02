@@ -50,6 +50,21 @@ function toggleGateMode(){
   document.getElementById("gateErr").textContent="";
 }
 
+function startOfflineMode(){
+  const err=document.getElementById("gateErr");
+  const name=(document.getElementById("sbName")?.value||"").trim();
+  const email=(document.getElementById("sbEmail")?.value||"").trim();
+  if(name) DB.profil.name=name;
+  else if(email) DB.profil.name=email.split("@")[0]||DB.profil.name||"Ich";
+  save();
+  _sbUser=null;
+  if(err){
+    err.style.color="var(--warn)";
+    err.textContent="Offline-Modus aktiv. Deine Daten bleiben lokal auf diesem Gerät.";
+  }
+  unlock();
+}
+
 async function gateSubmit(){
   const err=document.getElementById("gateErr");
   const btn=document.getElementById("gateBtn");
@@ -65,6 +80,12 @@ async function gateSubmit(){
       const name=(document.getElementById("sbName")?.value||"").trim()||"Ich";
       if(pass.length<6){err.textContent=errMsg("pw_short");resetBtn();return;}
       if(pass!==pass2){err.textContent=errMsg("pw_mismatch");resetBtn();return;}
+      if(!sb||!_isOnline){
+        DB.profil.name=name;
+        save();
+        startOfflineMode();
+        return;
+      }
       const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name}}});
       if(error){err.textContent="❌ "+error.message;resetBtn();return;}
       if(data.user&&!data.session){
@@ -98,7 +119,7 @@ async function gateSubmit(){
       _sbUser=data.user; await sbLoadData(); unlock();
     }
   }catch(e){
-    err.textContent="❌ Verbindungsfehler: "+e.message;
+    err.textContent="❌ Verbindungsfehler: "+e.message+" Du kannst BABAT RED unten lokal offline starten.";
     resetBtn();
   }
 }
