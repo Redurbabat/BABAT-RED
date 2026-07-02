@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { formatCHF } from "../../../utils/format";
 import { fmtDate, iso } from "../../../utils/date";
-import { kategorienAnalyse, monatsBericht, verfuegbareMonate } from "../services/FinanzenService";
+import { kategorienAnalyse, monatsBericht, monatsTrend, verfuegbareMonate } from "../services/FinanzenService";
 
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 
@@ -100,6 +100,39 @@ export function FinanzAnalyse() {
       ) : (
         <div style={{ color: "var(--muted-c)", fontSize: 13 }}>Keine Ausgaben in diesem Monat.</div>
       )}
+
+      <MonatsVerlauf />
+    </div>
+  );
+}
+
+/* 6-Monats-Verlauf: je Monat ein Balkenpaar (Einnahmen/Ausgaben) + Bilanz. */
+function MonatsVerlauf() {
+  const [db] = useDB();
+  const trend = monatsTrend(db.finanzen.eintraege, 6);
+  const max = Math.max(1, ...trend.flatMap((t) => [t.einnahmen, t.ausgaben]));
+  if (!trend.some((t) => t.einnahmen || t.ausgaben)) return null;
+
+  return (
+    <div style={{ marginTop: 18, borderTop: "1px solid var(--border-c)", paddingTop: 14 }}>
+      <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 }}>
+        📈 Verlauf (6 Monate)
+      </div>
+      {trend.map((t) => (
+        <div key={t.monat} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 7, fontSize: 12 }}>
+          <div style={{ width: 74, flexShrink: 0, color: "var(--muted-c)" }}>{monatLabel(t.monat)}</div>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
+            <div style={{ height: 5, width: `${(t.einnahmen / max) * 100}%`, background: "#3fb950", borderRadius: 99, opacity: 0.8, minWidth: t.einnahmen ? 2 : 0 }} />
+            <div style={{ height: 5, width: `${(t.ausgaben / max) * 100}%`, background: "#e5534b", borderRadius: 99, opacity: 0.8, minWidth: t.ausgaben ? 2 : 0 }} />
+          </div>
+          <div style={{ width: 84, flexShrink: 0, textAlign: "right", color: t.bilanz >= 0 ? "#3fb950" : "#e5534b", fontWeight: 550 }}>
+            {t.bilanz >= 0 ? "+" : ""}{formatCHF(t.bilanz)}
+          </div>
+        </div>
+      ))}
+      <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 6 }}>
+        <span style={{ color: "#3fb950" }}>■</span> Einnahmen&nbsp;&nbsp;<span style={{ color: "#e5534b" }}>■</span> Ausgaben
+      </div>
     </div>
   );
 }

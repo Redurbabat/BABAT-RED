@@ -286,3 +286,71 @@
   button { transition: none; }
   .motion-showcase-card::after { display: none; }
 }
+
+/* ===== RED OS: Wissen / Agenten / Glas ===== */
+.glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.glass:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+}
+
+.wikilink {
+  color: var(--accent-c);
+  cursor: pointer;
+  border-bottom: 1px dashed rgba(94, 106, 210, 0.5);
+  text-decoration: none;
+}
+.wikilink:hover {
+  border-bottom-style: solid;
+}
+
+.md-tag {
+  color: #8b93e6;
+  background: rgba(94, 106, 210, 0.13);
+  border-radius: 5px;
+  padding: 0 4px;
+  font-size: 0.92em;
+}
+
+.markdown {
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.markdown blockquote {
+  margin: 6px 0;
+  padding: 4px 12px;
+  border-left: 3px solid var(--accent-c);
+  color: var(--muted-c);
+}
+.markdown pre {
+  background: var(--panel-2);
+  border: 1px solid var(--border-c);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-size: 12.5px;
+}
+.markdown li.md-check {
+  list-style: none;
+  margin-left: -18px;
+}
+
+@media (max-width: 900px) {
+  .wissen-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass,
+  .glass:hover {
+    transform: none;
+    transition: none;
+  }
+}

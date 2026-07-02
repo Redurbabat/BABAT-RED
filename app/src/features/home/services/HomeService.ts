@@ -148,3 +148,73 @@ export function saveSchnellNotiz(text: string) {
     db.schnellNotiz = text;
   };
 }
+
+/* ===== Timeline: die nächsten 7 Tage als ein chronologischer Strom ===== */
+export interface TimelineItem {
+  icon: string;
+  text: string;
+  sub: string; // z.B. Uhrzeit oder Fach
+  tab: string; // Ziel-Bereich beim Klick
+  time: string; // "HH:MM" oder "" (für Sortierung innerhalb des Tages)
+}
+
+export interface TimelineTag {
+  date: string;
+  items: TimelineItem[];
+}
+
+/** Nächstes Vorkommen einer Erinnerung als ISO-Datum (oder null, wenn außerhalb). */
+function erinnerungsDatum(zeit: number, repeat: string, today: string, bis: string): string | null {
+  const d = new Date(zeit);
+  if (repeat === "taeglich") return today;
+  if (repeat === "woechentlich") {
+    const ziel = d.getDay();
+    const t = new Date(`${today}T12:00`);
+    for (let i = 0; i < 7; i++) {
+      if (t.getDay() === ziel) return iso(t);
+      t.setDate(t.getDate() + 1);
+    }
+    return null;
+  }
+  const tag = iso(d);
+  return tag >= today && tag <= bis ? tag : null;
+}
+
+export function timeline(db: DB, tage = 7): TimelineTag[] {
+  const today = iso(new Date());
+  const bis = iso(addDays(new Date(), tage));
+  const proTag = new Map<string, TimelineItem[]>();
+  const put = (date: string, item: TimelineItem) => {
+    if (!proTag.has(date)) proTag.set(date, []);
+    proTag.get(date)!.push(item);
+  };
+
+  expandEvents(db.kalender || [], today, bis).forEach((e) =>
+    put(e.date, { icon: "📅", text: e.title, sub: e.time || "", tab: "kalender", time: e.time || "" })
+  );
+
+  const fachName = (id: string) => (db.faecher || []).find((f) => f.id === id)?.name || "";
+  (db.hausaufgaben || [])
+    .filter((h) => !h.done && h.faellig && h.faellig >= today && h.faellig <= bis)
+    .forEach((h) => put(h.faellig, { icon: "📚", text: h.titel, sub: fachName(h.fachId), tab: "schule", time: "" }));
+
+  (db.pruefungen || [])
+    .filter((p) => p.date >= today && p.date <= bis)
+    .forEach((p) => put(p.date, { icon: "✏️", text: `Prüfung: ${p.titel}`, sub: fachName(p.fachId), tab: "schule", time: "" }));
+
+  (db.erinnerungen || [])
+    .filter((e) => !e.erledigt)
+    .forEach((e) => {
+      const datum = erinnerungsDatum(e.zeit, e.repeat, today, bis);
+      if (!datum) return;
+      const hhmm = new Date(e.zeit).toTimeString().slice(0, 5);
+      put(datum, { icon: "🔔", text: e.text, sub: hhmm, tab: "erinnerungen", time: hhmm });
+    });
+
+  return [...proTag.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([date, items]) => ({
+      date,
+      items: items.sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99")),
+    }));
+}

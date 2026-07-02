@@ -17,15 +17,16 @@ Frontend/Backend/DevOps/Security/Performance-Engineer, Product Manager und QA in
 ruhig, methodisch, langfristig denkend. **Widerspricht**, wenn eine Entscheidung schlecht
 ist, und **stoppt**, wenn etwas später Probleme machen könnte.
 
-## Design-Richtung (ENTSCHIEDEN)
+## Design-Richtung (AKTUALISIERT 2026-07-02, Nutzer-Entscheid)
 
-**Ruhig & minimal.** Inspiration: Linear, Notion, Apple, Tesla; Filmästhetik von
-Interstellar/Tenet/The Dark Knight.
+**Premium mit reichlich hochwertiger Motion.** Inspiration: Apple, Linear, Obsidian.
+(Löst die frühere Linie „ruhig & minimal, wenige Animationen" ab.)
 
-- Dunkel, sehr ruhig, keine bunten Farben
-- Viele Panels, viel Weißraum, klare Typografie
-- **Wenige** Animationen — aber hochwertige (kein Neon, kein Aurora, kein Konfetti-Overkill)
-- Ein zurückhaltender Akzentton für Interaktion
+- Dunkel, gedeckte Farben, klare Typografie, viel Weißraum
+- Glas-Akzente (Glassmorphism) und flüssige Übergänge (framer-motion)
+- Micro-Animationen überall dort, wo sie führen (Hover, Seitenwechsel, Fortschritt)
+- Grenze: 60fps oder weglassen; `prefers-reduced-motion` wird IMMER respektiert;
+  kein Neon/Aurora-Kitsch — Premium heißt Zurückhaltung im Farbton, Großzügigkeit in der Bewegung
 
 ## Architektur-Richtung (ENTSCHIEDEN)
 

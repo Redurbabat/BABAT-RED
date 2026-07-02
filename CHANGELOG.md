@@ -6,6 +6,27 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-02
 
+### 🧠 RED OS Phase 1 — das KI-Betriebssystem (React-App)
+- **🧠 Wissen:** Obsidian-inspirierter Knowledge Space — Markdown-Notizen mit
+  `[[Wikilinks]]`, Backlinks, `#tags`, PARA-Ordnern (Inbox/Projekte/Bereiche/
+  Ressourcen/Archiv), Volltextsuche, Favoriten, Daily & Weekly Notes, Vorlagen
+  und eigenem **Graph** (ohne Zusatzbibliothek).
+- **🎒 Lernen:** Weg zur Note 6 — SM-2-Wiederholung auf den bestehenden Lernkarten,
+  Wochen-Lernplan pro Fach, Quiz aus eigenen Karten, Prüfungs-Countdown mit
+  Vorbereitungs-Stand, Fach-Fortschritt.
+- **🤖 RED AI:** 10 Agenten (CEO, CTO, Developer, Teacher, Designer, Finance,
+  Security, Research, Project Manager, QA — definiert in `/brain/agents`) mit Chat,
+  **Gedächtnis** (Kurz-/Mittel-/Langzeit, Fakten verwaltbar) und **Automationen**
+  (Daily Brain Update, Weekly Reflection, Duplikat-/Veraltet-Erkennung, Aufgaben
+  aus Notizen → To-Do). KI läuft **lokal über Ollama** (Einrichtung in der App
+  erklärt); ohne Verbindung ehrlicher Vorlagen-Modus.
+- **/brain:** Klartext-Gehirn (CONTEXT, MANIFEST, MISSION, GOALS, RULES, MEMORY + Agenten).
+- Design: Glas-Akzente + Motion gemäß neuer Linie (VISION.md aktualisiert).
+
+### 🚑 Live-App: Login repariert (PR #22)
+- Anmeldungen endeten auf leerer Seite (Splash-Race in `unlock()`) — behoben, SW v45.
+
+
 ### ☁️ Phase 3: Ende-zu-Ende-verschlüsseltes Cloud-Backup (React-App)
 - Neu unter *Einstellungen → ☁️ Cloud-Backup*: Anmeldung mit dem **bestehenden Konto**
   der Haupt-App, dann werden die Daten **vor dem Hochladen verschlüsselt**

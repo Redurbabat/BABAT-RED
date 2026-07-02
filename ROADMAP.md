@@ -37,7 +37,18 @@
 - Tauri-Grundgerüst, Offline, Dateizugriff, Auto-Update
 - Claude liefert Code + Schritt-für-Schritt-Anleitung; Builds/Tests auf dem Windows-Laptop des Nutzers
 
-## Phase 5 — KI-Schicht
+## Phase 5 — KI-Schicht 🔨 (RED OS Phase 1 fertig, 2026-07-02)
+
+- [x] **RED OS Grundausbau** (`app/`): 🧠 Wissen (Markdown, [[Wikilinks]], Backlinks,
+  Tags, PARA, Suche, Daily/Weekly Notes, Vorlagen, eigener Graph), 🎒 Lernen
+  (SM-2-Wiederholung, Lernplan, Quiz, Prüfungs-Countdown, Note-6-Ziel),
+  🤖 RED AI (10 Agenten aus `/brain/agents`, Chat, Gedächtnis kurz/mittel/lang,
+  Automationen: Daily Brain Update, Weekly Reflection, Duplikat-/Veraltet-Erkennung,
+  Aufgaben aus Notizen), lokale KI über **Ollama** (Vorlagen-Modus ohne KI)
+- [ ] Offen: Ollama-Streaming, Agent-zu-Agent-Übergaben, KI-Verdichtung des Gedächtnisses,
+  Quiz aus Notizen, Templates-Verwaltung im UI
+
+### Alte Phase-5-Ideen (weiter gültig)
 
 - Dokumenten-Zusammenfassung, Finanz-Analyse, Lern-Tutor, Quiz-Generator
 - Über Nutzer-API-Key (Anthropic); optional lokale KI via Ollama (Anleitung)
