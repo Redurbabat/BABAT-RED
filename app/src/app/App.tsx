@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HomeView } from "../features/home/components/HomeView";
 import { FinanzenView } from "../features/finanzen/components/FinanzenView";
 import { GewohnheitenView } from "../features/gewohnheiten/components/GewohnheitenView";
@@ -22,12 +22,20 @@ import { ElektrikerView } from "../features/elektriker/components/ElektrikerView
 import { PasswortView } from "../features/passwort/components/PasswortView";
 import { EinstellungenView } from "../features/einstellungen/components/EinstellungenView";
 import { StatistikView } from "../features/statistik/components/StatistikView";
+import { WissenView } from "../features/wissen/components/WissenView";
+import { LernenView } from "../features/lernen/components/LernenView";
+import { RedAiView } from "../features/agenten/components/RedAiView";
+import { dailyBrainUpdate } from "../features/agenten/services/AutomationService";
+import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 import { MotionNavButton, MotionPage, SpaceSwitchPulse } from "../components/motion/MotionShell";
 
 const TABS = [
   { id: "home", label: "🏠 Home" },
+  { id: "wissen", label: "🧠 Wissen" },
+  { id: "lernen", label: "🎒 Lernen" },
+  { id: "redai", label: "🤖 RED AI" },
   { id: "finanzen", label: "💰 Finanzen" },
   { id: "gewohnheiten", label: "🏅 Gewohnheiten" },
   { id: "ziele", label: "🎯 Ziele" },
@@ -57,6 +65,11 @@ function App() {
   const { message, showToast } = useToast();
   const activeTab = TABS.find((t) => t.id === tab);
 
+  // RED OS: Daily Brain Update — 1x pro Tag beim App-Start (siehe AutomationService)
+  useEffect(() => {
+    dbStore.update(dailyBrainUpdate());
+  }, []);
+
   return (
     <div className="shell">
       <nav className="sidebar" aria-label="Bereiche">
@@ -80,6 +93,9 @@ function App() {
       <main className="content">
       <SpaceSwitchPulse activeLabel={activeTab?.label ?? "BABAT RED"} />
       <MotionPage motionKey={tab}>
+        {tab === "wissen" && <WissenView showToast={showToast} />}
+        {tab === "lernen" && <LernenView showToast={showToast} />}
+        {tab === "redai" && <RedAiView showToast={showToast} />}
         {tab === "home" && <HomeView onNavigate={(t) => setTab(t as (typeof TABS)[number]["id"])} />}
         {tab === "finanzen" && <FinanzenView />}
         {tab === "gewohnheiten" && <GewohnheitenView showToast={showToast} />}

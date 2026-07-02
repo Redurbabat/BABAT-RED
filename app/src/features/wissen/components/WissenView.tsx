@@ -1,0 +1,272 @@
+import type React from "react";
+import { useMemo, useState } from "react";
+import { useDB } from "../../../hooks/useDB";
+import type { WissenNotiz, WissenOrdner } from "../../../database/schema";
+import { fmtDate } from "../../../utils/date";
+import {
+  ORDNER,
+  leseRedOs,
+  parseTags,
+  alleTags,
+  backlinks,
+  sucheNotizen,
+  neueNotiz,
+  updateNotiz,
+  archiviereNotiz,
+  loescheNotizEndgueltig,
+  holeOderErstelleDaily,
+  holeOderErstelleWeekly,
+  seedVorlagen,
+  findeNotiz,
+} from "../services/WissenService";
+import { Markdown, toggleCheckboxInText } from "./Markdown";
+import { GraphView } from "./GraphView";
+
+type Ansicht = "liste" | "graph";
+
+export function WissenView({ showToast }: { showToast: (msg: string) => void }) {
+  const [db, update] = useDB();
+  const alle = leseRedOs(db).notizen;
+
+  const [ansicht, setAnsicht] = useState<Ansicht>("liste");
+  const [suche, setSuche] = useState("");
+  const [ordnerFilter, setOrdnerFilter] = useState<WissenOrdner | "alle" | "favoriten" | "vorlagen">("alle");
+  const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const [aktivId, setAktivId] = useState<string | null>(null);
+  const [bearbeiten, setBearbeiten] = useState(false);
+
+  // Vorlagen einmalig säen
+  if (!alle.some((n) => n.vorlage)) update(seedVorlagen());
+
+  const notizen = useMemo(() => {
+    let liste = alle;
+    if (ordnerFilter === "favoriten") liste = liste.filter((n) => n.favorit);
+    else if (ordnerFilter === "vorlagen") liste = liste.filter((n) => n.vorlage);
+    else if (ordnerFilter !== "alle") liste = liste.filter((n) => n.ordner === ordnerFilter && !n.vorlage);
+    else liste = liste.filter((n) => !n.vorlage);
+    if (tagFilter) liste = liste.filter((n) => parseTags(n.inhalt).includes(tagFilter));
+    liste = sucheNotizen(liste, suche);
+    return [...liste].sort((a, b) => b.geaendert.localeCompare(a.geaendert));
+  }, [alle, ordnerFilter, tagFilter, suche]);
+
+  const aktiv = alle.find((n) => n.id === aktivId) || null;
+  const tags = useMemo(() => alleTags(alle.filter((n) => !n.vorlage)).slice(0, 14), [alle]);
+
+  const oeffneWikilink = (titel: string) => {
+    const ziel = findeNotiz(alle, titel);
+    if (ziel) { setAktivId(ziel.id); setBearbeiten(false); return; }
+    const { notiz, mutator } = neueNotiz(titel, "inbox", "");
+    update(mutator);
+    setAktivId(notiz.id);
+    setBearbeiten(true);
+    showToast(`🧠 Neue Notiz „${titel}" angelegt.`);
+  };
+
+  const neu = () => {
+    const { notiz, mutator } = neueNotiz("Neue Notiz", ordnerFilter === "alle" || ordnerFilter === "favoriten" || ordnerFilter === "vorlagen" ? "inbox" : ordnerFilter);
+    update(mutator);
+    setAktivId(notiz.id);
+    setBearbeiten(true);
+  };
+
+  const oeffneDaily = () => {
+    const { id, mutator } = holeOderErstelleDaily(db);
+    if (mutator) update(mutator);
+    setAktivId(id); setBearbeiten(false); setAnsicht("liste");
+  };
+
+  const oeffneWeekly = () => {
+    const { id, mutator } = holeOderErstelleWeekly(db);
+    if (mutator) update(mutator);
+    setAktivId(id); setBearbeiten(false); setAnsicht("liste");
+  };
+
+  const railBtn: React.CSSProperties = { display: "flex", alignItems: "center", gap: 7, width: "100%", textAlign: "left", background: "transparent", border: "none", padding: "5px 8px", borderRadius: 7, fontSize: 13 };
+
+  return (
+    <div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+        <h1 style={{ margin: 0 }}>🧠 Wissen</h1>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button onClick={oeffneDaily}>📅 Heute</button>
+          <button onClick={oeffneWeekly}>🗓️ Woche</button>
+          <button onClick={() => setAnsicht(ansicht === "graph" ? "liste" : "graph")}>
+            {ansicht === "graph" ? "📄 Liste" : "🕸️ Graph"}
+          </button>
+          <button onClick={neu} style={{ background: "var(--accent-c)", color: "#fff" }}>＋ Notiz</button>
+        </div>
+      </div>
+
+      {ansicht === "graph" ? (
+        <div className="panel">
+          <GraphView
+            notizen={alle}
+            onOpen={(id, titel) => {
+              if (id.startsWith("ghost:")) { oeffneWikilink(titel); }
+              else { setAktivId(id); setBearbeiten(false); }
+              setAnsicht("liste");
+            }}
+          />
+        </div>
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: "170px 250px 1fr", gap: 12, alignItems: "start" }} className="wissen-grid">
+          {/* Seitenleiste: PARA + Tags */}
+          <div className="panel" style={{ padding: 10 }}>
+            <button style={{ ...railBtn, fontWeight: ordnerFilter === "alle" ? 650 : 400 }} onClick={() => { setOrdnerFilter("alle"); setTagFilter(null); }}>
+              🗂️ Alle <span style={{ marginLeft: "auto", color: "var(--muted-c)", fontSize: 11 }}>{alle.filter((n) => !n.vorlage).length}</span>
+            </button>
+            {ORDNER.map((o) => (
+              <button key={o.id} style={{ ...railBtn, fontWeight: ordnerFilter === o.id ? 650 : 400 }} onClick={() => setOrdnerFilter(o.id)}>
+                {o.ico} {o.name}
+                <span style={{ marginLeft: "auto", color: "var(--muted-c)", fontSize: 11 }}>{alle.filter((n) => n.ordner === o.id && !n.vorlage).length}</span>
+              </button>
+            ))}
+            <button style={{ ...railBtn, fontWeight: ordnerFilter === "favoriten" ? 650 : 400 }} onClick={() => setOrdnerFilter("favoriten")}>⭐ Favoriten</button>
+            <button style={{ ...railBtn, fontWeight: ordnerFilter === "vorlagen" ? 650 : 400 }} onClick={() => setOrdnerFilter("vorlagen")}>📐 Vorlagen</button>
+            {tags.length > 0 && (
+              <div style={{ borderTop: "1px solid var(--border-c)", marginTop: 8, paddingTop: 8, display: "flex", flexWrap: "wrap", gap: 5 }}>
+                {tags.map((t) => (
+                  <button
+                    key={t.tag}
+                    onClick={() => setTagFilter(tagFilter === t.tag ? null : t.tag)}
+                    style={{ fontSize: 11, padding: "2px 7px", borderRadius: 99, background: tagFilter === t.tag ? "var(--accent-c)" : "var(--panel-2)", color: tagFilter === t.tag ? "#fff" : "var(--muted-c)", border: "none" }}
+                  >
+                    #{t.tag}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Notizliste */}
+          <div className="panel" style={{ padding: 10, maxHeight: 560, overflowY: "auto" }}>
+            <input placeholder="🔍 Suchen…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 8 }} />
+            {notizen.length ? notizen.map((n) => (
+              <div
+                key={n.id}
+                onClick={() => { setAktivId(n.id); setBearbeiten(false); }}
+                style={{
+                  padding: "8px 9px", borderRadius: 8, cursor: "pointer", marginBottom: 2,
+                  background: aktivId === n.id ? "var(--panel-2)" : "transparent",
+                }}
+              >
+                <div style={{ fontSize: 13, fontWeight: 550, display: "flex", gap: 6, alignItems: "center" }}>
+                  {n.favorit && <span style={{ fontSize: 11 }}>⭐</span>}
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.titel}</span>
+                </div>
+                <div style={{ fontSize: 11, color: "var(--muted-c)" }}>{fmtDate(n.geaendert.slice(0, 10))}</div>
+              </div>
+            )) : (
+              <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 12 }}>Keine Notizen hier.</div>
+            )}
+          </div>
+
+          {/* Editor / Vorschau */}
+          <div className="panel" style={{ minHeight: 400 }}>
+            {aktiv ? (
+              <NotizEditor
+                notiz={aktiv}
+                alle={alle}
+                bearbeiten={bearbeiten}
+                setBearbeiten={setBearbeiten}
+                onWikilink={oeffneWikilink}
+                onUpdate={(patch) => update(updateNotiz(aktiv.id, patch))}
+                onArchiv={() => {
+                  if (aktiv.ordner === "archive") {
+                    if (!window.confirm(`„${aktiv.titel}" ENDGÜLTIG löschen?`)) return;
+                    update(loescheNotizEndgueltig(aktiv.id));
+                    setAktivId(null);
+                    showToast("🗑️ Endgültig gelöscht.");
+                  } else {
+                    update(archiviereNotiz(aktiv.id));
+                    showToast("🗄️ Ins Archiv verschoben.");
+                  }
+                }}
+                onOpen={(id) => { setAktivId(id); setBearbeiten(false); }}
+              />
+            ) : (
+              <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 24, textAlign: "center" }}>
+                Wähle eine Notiz — oder starte mit <b>📅 Heute</b> (Daily Note).<br />
+                Verlinke Wissen mit <code>[[Titel]]</code>, markiere mit <code>#tags</code>.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NotizEditor({
+  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen,
+}: {
+  notiz: WissenNotiz;
+  alle: WissenNotiz[];
+  bearbeiten: boolean;
+  setBearbeiten: (b: boolean) => void;
+  onWikilink: (titel: string) => void;
+  onUpdate: (patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit">>) => void;
+  onArchiv: () => void;
+  onOpen: (id: string) => void;
+}) {
+  const rueckLinks = backlinks(alle, notiz.titel).filter((n) => n.id !== notiz.id);
+
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10, flexWrap: "wrap" }}>
+        {bearbeiten ? (
+          <input
+            value={notiz.titel}
+            onChange={(e) => onUpdate({ titel: e.target.value })}
+            aria-label="Titel"
+            placeholder="Titel"
+            style={{ flex: 1, minWidth: 160, fontWeight: 650, fontSize: 16 }}
+          />
+        ) : (
+          <h2 style={{ margin: 0, flex: 1, minWidth: 160 }}>{notiz.titel}</h2>
+        )}
+        <button onClick={() => onUpdate({ favorit: !notiz.favorit })} aria-label="Favorit">{notiz.favorit ? "⭐" : "☆"}</button>
+        <select value={notiz.ordner} onChange={(e) => onUpdate({ ordner: e.target.value as WissenOrdner })} style={{ width: "auto" }}>
+          {ORDNER.map((o) => <option key={o.id} value={o.id}>{o.ico} {o.name}</option>)}
+        </select>
+        <button onClick={() => setBearbeiten(!bearbeiten)} style={bearbeiten ? { background: "var(--accent-c)", color: "#fff" } : undefined}>
+          {bearbeiten ? "✓ Fertig" : "✏️ Bearbeiten"}
+        </button>
+        <button onClick={onArchiv} aria-label="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
+      </div>
+
+      {bearbeiten ? (
+        <textarea
+          value={notiz.inhalt}
+          onChange={(e) => onUpdate({ inhalt: e.target.value })}
+          placeholder={"Markdown… \n[[Wikilink]] verbindet Notizen, #tag markiert Themen, - [ ] ist eine Aufgabe."}
+          style={{ width: "100%", minHeight: 340, resize: "vertical", fontFamily: "ui-monospace, monospace", fontSize: 13, lineHeight: 1.6 }}
+        />
+      ) : (
+        <Markdown
+          text={notiz.inhalt || "*Leer — klicke ✏️ Bearbeiten.*"}
+          onWikilink={onWikilink}
+          onToggleCheckbox={(zeile, neu) => onUpdate({ inhalt: toggleCheckboxInText(notiz.inhalt, zeile, neu) })}
+        />
+      )}
+
+      <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 12 }}>
+        Erstellt {fmtDate(notiz.erstellt.slice(0, 10))} · Geändert {fmtDate(notiz.geaendert.slice(0, 10))}
+        {parseTags(notiz.inhalt).length > 0 && <> · {parseTags(notiz.inhalt).map((t) => `#${t}`).join(" ")}</>}
+      </div>
+
+      {rueckLinks.length > 0 && (
+        <div style={{ borderTop: "1px solid var(--border-c)", marginTop: 14, paddingTop: 10 }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
+            🔗 Verweise auf diese Notiz ({rueckLinks.length})
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {rueckLinks.map((n) => (
+              <button key={n.id} onClick={() => onOpen(n.id)} style={{ fontSize: 12 }}>{n.titel}</button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

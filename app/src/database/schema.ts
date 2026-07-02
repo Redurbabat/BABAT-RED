@@ -164,6 +164,99 @@ export interface Flashcard {
   fachId: string;
   front: string;
   back: string;
+  /* SM-2 Spaced Repetition (RED OS Lernen) — optional, additiv */
+  srsFaellig?: string; // ISO-Datum der nächsten Wiederholung
+  srsIntervall?: number; // Tage
+  srsEf?: number; // Easiness-Faktor (Start 2.5)
+  srsWdh?: number; // erfolgreiche Wiederholungen in Folge
+}
+
+/* ===== RED OS: Wissen (Knowledge Space) ===== */
+export type WissenOrdner = "inbox" | "projects" | "areas" | "resources" | "archive";
+
+export interface WissenNotiz {
+  id: string;
+  titel: string;
+  inhalt: string; // Markdown; [[Wikilinks]] und #tags werden daraus gelesen
+  ordner: WissenOrdner;
+  favorit: boolean;
+  vorlage: boolean; // Template
+  erstellt: string; // ISO-Datum+Zeit
+  geaendert: string;
+}
+
+/* ===== RED OS: Agenten & Memory ===== */
+export interface AgentNachricht {
+  rolle: "user" | "agent";
+  text: string;
+  zeit: string;
+}
+
+export interface AgentChat {
+  agentId: string;
+  nachrichten: AgentNachricht[];
+}
+
+export interface MemoryEreignis {
+  id: string;
+  text: string;
+  zeit: string; // ISO-Datum+Zeit
+  quelle: string; // Modul/Automation
+}
+
+export interface MemoryWoche {
+  woche: string; // z.B. "2026-W27"
+  zusammenfassung: string;
+}
+
+export interface MemoryFakt {
+  id: string;
+  text: string;
+  zeit: string;
+}
+
+export interface RedMemory {
+  kurzzeit: MemoryEreignis[]; // rollierend, max ~200
+  mittelfristig: MemoryWoche[]; // rollierend, max 26 Wochen
+  langzeit: MemoryFakt[]; // dauerhaft, nutzerverwaltet
+}
+
+/* ===== RED OS: Lernen ===== */
+export interface LernplanEintrag {
+  id: string;
+  fachId: string;
+  thema: string;
+  wochentag: number; // 0=So … 6=Sa
+  minuten: number;
+}
+
+export interface QuizErgebnis {
+  id: string;
+  fachId: string;
+  datum: string;
+  richtig: number;
+  gesamt: number;
+}
+
+/* ===== RED OS: Automation ===== */
+export interface AutomationEintrag {
+  id: string;
+  zeit: string;
+  typ: "daily" | "weekly" | "hinweis" | "aufgabe" | "duplikat" | "veraltet";
+  text: string;
+}
+
+export interface RedOs {
+  notizen: WissenNotiz[];
+  chats: AgentChat[];
+  memory: RedMemory;
+  lernplan: LernplanEintrag[];
+  quizVerlauf: QuizErgebnis[];
+  automatikLog: AutomationEintrag[];
+  letzterDailyRun: string; // ISO-Datum
+  letzteWeeklyWoche: string; // "2026-W27"
+  ollamaUrl: string;
+  ollamaModel: string;
 }
 
 export interface AutoEintrag {
@@ -519,6 +612,22 @@ export interface DB {
   sprachen: Record<string, SprachLernstand>;
   elektriker?: Elektriker;
   dokumente?: DokumentMeta[];
+  redOs?: RedOs;
+}
+
+export function createDefaultRedOs(): RedOs {
+  return {
+    notizen: [],
+    chats: [],
+    memory: { kurzzeit: [], mittelfristig: [], langzeit: [] },
+    lernplan: [],
+    quizVerlauf: [],
+    automatikLog: [],
+    letzterDailyRun: "",
+    letzteWeeklyWoche: "",
+    ollamaUrl: "http://localhost:11434",
+    ollamaModel: "llama3.2",
+  };
 }
 
 export function createDefaultDB(): DB {

@@ -1,0 +1,163 @@
+import type { DB, Flashcard, LernplanEintrag, PruefungEintrag, QuizErgebnis } from "../../../database/schema";
+import { uid } from "../../../database/store";
+import { iso } from "../../../utils/date";
+import { ros } from "../../wissen/services/WissenService";
+
+/* ============================================================
+ * RED OS — Lernen: der Weg zur Note 6.
+ * SM-2-Wiederholung auf den BESTEHENDEN Lernkarten (additive Felder),
+ * Lernplan pro Fach, Quiz aus eigenen Karten, Prüfungs-Countdown.
+ * ============================================================ */
+
+/* ===== SM-2 (vereinfacht, 4 Stufen wie Anki) ===== */
+export type SrsBewertung = 0 | 1 | 2 | 3; // Nochmal | Schwer | Gut | Einfach
+
+export function srsFaelligeKarten(karten: Flashcard[], heute = iso(new Date())): Flashcard[] {
+  return karten.filter((k) => !k.srsFaellig || k.srsFaellig <= heute);
+}
+
+/** Wendet SM-2 an und liefert die aktualisierten Felder. */
+export function sm2(karte: Flashcard, bewertung: SrsBewertung, heute = new Date()): Pick<Flashcard, "srsFaellig" | "srsIntervall" | "srsEf" | "srsWdh"> {
+  let ef = karte.srsEf ?? 2.5;
+  let wdh = karte.srsWdh ?? 0;
+  let intervall = karte.srsIntervall ?? 0;
+
+  if (bewertung === 0) {
+    wdh = 0;
+    intervall = 0; // heute nochmal
+  } else {
+    const q = bewertung + 2; // 1→3(Schwer), 2→4(Gut), 3→5(Einfach)
+    ef = Math.max(1.3, ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+    wdh += 1;
+    if (wdh === 1) intervall = 1;
+    else if (wdh === 2) intervall = bewertung === 3 ? 4 : 3;
+    else intervall = Math.round(Math.max(1, intervall) * ef * (bewertung === 1 ? 0.7 : 1));
+    intervall = Math.min(intervall, 365);
+  }
+  const f = new Date(heute);
+  f.setDate(f.getDate() + intervall);
+  return { srsFaellig: iso(f), srsIntervall: intervall, srsEf: Math.round(ef * 100) / 100, srsWdh: wdh };
+}
+
+export function bewerteKarte(id: string, bewertung: SrsBewertung) {
+  return (db: DB) => {
+    db.flashcards = (db.flashcards || []).map((k) => (k.id === id ? { ...k, ...sm2(k, bewertung) } : k));
+  };
+}
+
+/* ===== Lernplan ===== */
+export const WOCHENTAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+
+export function addLernplan(fachId: string, thema: string, wochentag: number, minuten: number) {
+  return (db: DB) => {
+    const e: LernplanEintrag = { id: uid(), fachId, thema, wochentag, minuten };
+    ros(db).lernplan = [...ros(db).lernplan, e];
+  };
+}
+
+export function delLernplan(id: string) {
+  return (db: DB) => {
+    ros(db).lernplan = ros(db).lernplan.filter((e) => e.id !== id);
+  };
+}
+
+export function lernplanHeute(plan: LernplanEintrag[], d = new Date()): LernplanEintrag[] {
+  return plan.filter((e) => e.wochentag === d.getDay());
+}
+
+/* ===== Quiz aus eigenen Karten ===== */
+export interface QuizFrage {
+  karteId: string;
+  frage: string;
+  optionen: string[]; // enthält die richtige Antwort
+  richtig: number; // Index in optionen
+}
+
+function mischen<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Multiple-Choice-Quiz: Frage = Vorderseite, Optionen = echte Rückseite + 3 fremde. */
+export function baueQuiz(karten: Flashcard[], fachId: string | null, anzahl = 10): QuizFrage[] {
+  const pool = karten.filter((k) => (!fachId || k.fachId === fachId) && k.front.trim() && k.back.trim());
+  if (pool.length < 2) return [];
+  const fragen = mischen(pool).slice(0, anzahl);
+  return fragen.map((k) => {
+    const falsche = mischen(pool.filter((x) => x.id !== k.id && x.back !== k.back)).slice(0, 3).map((x) => x.back);
+    const optionen = mischen([k.back, ...falsche]);
+    return { karteId: k.id, frage: k.front, optionen, richtig: optionen.indexOf(k.back) };
+  });
+}
+
+export function speichereQuizErgebnis(fachId: string, richtig: number, gesamt: number) {
+  return (db: DB) => {
+    const e: QuizErgebnis = { id: uid(), fachId, datum: iso(new Date()), richtig, gesamt };
+    ros(db).quizVerlauf = [e, ...ros(db).quizVerlauf].slice(0, 100);
+  };
+}
+
+/* ===== Prüfungsvorbereitung ===== */
+export interface PruefungMitVorbereitung extends PruefungEintrag {
+  fachName: string;
+  inTagen: number;
+  kartenImFach: number;
+  faelligImFach: number;
+}
+
+export function anstehendePruefungen(db: DB, heute = iso(new Date())): PruefungMitVorbereitung[] {
+  const fachName = (id: string) => (db.faecher || []).find((f) => f.id === id)?.name || "—";
+  const karten = db.flashcards || [];
+  return (db.pruefungen || [])
+    .filter((p) => p.date >= heute)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((p) => ({
+      ...p,
+      fachName: fachName(p.fachId),
+      inTagen: Math.round((new Date(p.date).getTime() - new Date(heute).getTime()) / 86400000),
+      kartenImFach: karten.filter((k) => k.fachId === p.fachId).length,
+      faelligImFach: srsFaelligeKarten(karten.filter((k) => k.fachId === p.fachId), heute).length,
+    }));
+}
+
+/* ===== Note-6-Ziel & Statistik ===== */
+export interface FachFortschritt {
+  fachId: string;
+  name: string;
+  schnitt: number; // 0 = keine Noten
+  luecke: number; // 6 - schnitt
+}
+
+export function noteSechsFortschritt(db: DB): FachFortschritt[] {
+  return (db.faecher || []).map((f) => {
+    let sw = 0, w = 0;
+    f.noten.forEach((n) => { const g = n.gewichtung || 1; sw += n.wert * g; w += g; });
+    const schnitt = w ? Math.round((sw / w) * 100) / 100 : 0;
+    return { fachId: f.id, name: f.name, schnitt, luecke: schnitt ? Math.max(0, Math.round((6 - schnitt) * 100) / 100) : 6 };
+  }).sort((a, b) => a.schnitt - b.schnitt);
+}
+
+export interface LernStatistik {
+  kartenGesamt: number;
+  kartenGelernt: number; // mind. 1 Wiederholung
+  heuteFaellig: number;
+  quizSchnitt: number; // Prozent über letzte 10 Quiz
+}
+
+export function lernStatistik(db: DB): LernStatistik {
+  const karten = db.flashcards || [];
+  const quiz = (db.redOs?.quizVerlauf || []).slice(0, 10);
+  const quizSchnitt = quiz.length
+    ? Math.round((quiz.reduce((s, q) => s + q.richtig / Math.max(1, q.gesamt), 0) / quiz.length) * 100)
+    : 0;
+  return {
+    kartenGesamt: karten.length,
+    kartenGelernt: karten.filter((k) => (k.srsWdh ?? 0) > 0).length,
+    heuteFaellig: srsFaelligeKarten(karten).length,
+    quizSchnitt,
+  };
+}
