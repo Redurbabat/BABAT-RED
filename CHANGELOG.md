@@ -6,6 +6,14 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-02
 
+### ⚡ RED OS Stufe 2 — die Agenten werden flüssig
+- **Streaming-Chat:** Agenten-Antworten erscheinen Wort für Wort (lokales Ollama, NDJSON-Stream).
+- **Modell-Auswahl:** Nach „Verbindung testen" sind alle installierten Ollama-Modelle wählbar.
+- **Agent-Übergabe:** Ein Gespräch mit Kontext an einen anderen Agenten weiterreichen („→ übergeben an…").
+- **✨ KI-Verdichtung:** Die Wochen-Zusammenfassung im Gedächtnis kann die lokale KI in 2–3 Sätze verdichten.
+- **Quiz aus Notizen:** Zeilen wie `- Begriff: Erklärung` im Wissens-Space werden zu Quiz-Fragen (mit Quellen-Hinweis).
+- **Notiz aus Vorlage:** Vorlagen haben jetzt einen „📐 Neue Notiz aus Vorlage"-Knopf.
+
 ### 🧠 RED OS Phase 1 — das KI-Betriebssystem (React-App)
 - **🧠 Wissen:** Obsidian-inspirierter Knowledge Space — Markdown-Notizen mit
   `[[Wikilinks]]`, Backlinks, `#tags`, PARA-Ordnern (Inbox/Projekte/Bereiche/

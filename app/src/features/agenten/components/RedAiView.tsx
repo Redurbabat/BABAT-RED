@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { dbStore } from "../../../database/store";
 import { AGENTS, findAgent, type RedAgent } from "../data/agents";
-import { chatMitAgent, ollamaErreichbar, type ChatMessage } from "../services/OllamaService";
-import { addFakt, delFakt, merkeEreignis } from "../services/MemoryService";
+import { chatMitAgent, ollamaErreichbar, ollamaModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
+import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
 import { leseRedOs, ros, offeneAufgaben } from "../../wissen/services/WissenService";
 import { uebernimmAufgabe } from "../services/AutomationService";
 import { Markdown } from "../../wissen/components/Markdown";
@@ -19,7 +19,7 @@ export function RedAiView({ showToast }: { showToast: (msg: string) => void }) {
   const agent = agentId ? findAgent(agentId) : null;
 
   if (agent) {
-    return <AgentChat agent={agent} onZurueck={() => setAgentId(null)} showToast={showToast} />;
+    return <AgentChat agent={agent} onZurueck={() => setAgentId(null)} onWechsel={(id) => setAgentId(id)} showToast={showToast} />;
   }
 
   const r = leseRedOs(db);
@@ -78,7 +78,7 @@ export function RedAiView({ showToast }: { showToast: (msg: string) => void }) {
         </div>
 
         {/* Gedächtnis */}
-        <Gedaechtnis />
+        <Gedaechtnis showToast={showToast} />
 
         {/* Ollama-Einstellungen */}
         <OllamaEinstellungen showToast={showToast} />
@@ -87,10 +87,30 @@ export function RedAiView({ showToast }: { showToast: (msg: string) => void }) {
   );
 }
 
-function Gedaechtnis() {
+function Gedaechtnis({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const m = leseRedOs(db).memory;
   const [neu, setNeu] = useState("");
+  const [verdichtet, setVerdichtet] = useState(false);
+
+  const verdichten = async () => {
+    setVerdichtet(true);
+    try {
+      const basis = baueWochenZusammenfassung(dbStore.getSnapshot());
+      const ereignisse = leseRedOs(dbStore.getSnapshot()).memory.kurzzeit.slice(0, 15).map((e) => e.text).join("; ");
+      const text = await ollamaEinzelAnfrage(
+        dbStore.getSnapshot(),
+        "Du bist das Gedächtnis von BABAT RED. Verdichte die Wochendaten zu 2-3 deutschen Sätzen: das Wichtigste zuerst, keine Aufzählung, keine Floskeln.",
+        `Kennzahlen: ${basis}\nEreignisse: ${ereignisse}`
+      );
+      update(speichereWochenZusammenfassung(text.trim()));
+      showToast("✨ Woche mit KI verdichtet.");
+    } catch (e) {
+      showToast(`❌ ${e instanceof Error ? e.message : "KI nicht erreichbar."}`);
+    } finally {
+      setVerdichtet(false);
+    }
+  };
   return (
     <div style={panel}>
       <div style={panelTitle}>🧬 Langzeit-Gedächtnis (Fakten)</div>
@@ -111,6 +131,9 @@ function Gedaechtnis() {
           <b>Woche {m.mittelfristig[0].woche}:</b> {m.mittelfristig[0].zusammenfassung}
         </div>
       )}
+      <button onClick={verdichten} disabled={verdichtet} style={{ fontSize: 12, marginTop: 8 }}>
+        {verdichtet ? "⏳ verdichtet…" : "✨ Woche mit KI verdichten"}
+      </button>
     </div>
   );
 }
@@ -123,10 +146,13 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
   const setzen = (patch: Partial<{ ollamaUrl: string; ollamaModel: string }>) =>
     update((d: DB) => { Object.assign(ros(d), patch); });
 
+  const [modelle, setModelle] = useState<string[]>([]);
+
   const testen = async () => {
     setStatus("unbekannt");
     const ok = await ollamaErreichbar(r.ollamaUrl);
     setStatus(ok ? "ok" : "offline");
+    if (ok) setModelle(await ollamaModelle(r.ollamaUrl));
     showToast(ok ? "🟢 Ollama verbunden!" : "🔴 Ollama nicht erreichbar.");
   };
 
@@ -140,7 +166,14 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
         </label>
         <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
           Modell
-          <input value={r.ollamaModel} onChange={(e) => setzen({ ollamaModel: e.target.value })} style={{ width: "100%", marginTop: 3 }} />
+          {modelle.length ? (
+            <select value={r.ollamaModel} onChange={(e) => setzen({ ollamaModel: e.target.value })} style={{ width: "100%", marginTop: 3 }}>
+              {!modelle.includes(r.ollamaModel) && <option value={r.ollamaModel}>{r.ollamaModel}</option>}
+              {modelle.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+          ) : (
+            <input value={r.ollamaModel} onChange={(e) => setzen({ ollamaModel: e.target.value })} style={{ width: "100%", marginTop: 3 }} />
+          )}
         </label>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <button onClick={testen}>Verbindung testen</button>
@@ -158,10 +191,11 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
 }
 
 /* ===== Chat mit einem Agenten ===== */
-function AgentChat({ agent, onZurueck, showToast }: { agent: RedAgent; onZurueck: () => void; showToast: (m: string) => void }) {
+function AgentChat({ agent, onZurueck, onWechsel, showToast }: { agent: RedAgent; onZurueck: () => void; onWechsel: (agentId: string) => void; showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const [frage, setFrage] = useState("");
   const [laedt, setLaedt] = useState(false);
+  const [laufend, setLaufend] = useState(""); // Streaming: bisher empfangener Text
   const endeRef = useRef<HTMLDivElement>(null);
 
   const chat = leseRedOs(db).chats.find((c) => c.agentId === agent.id);
@@ -169,7 +203,7 @@ function AgentChat({ agent, onZurueck, showToast }: { agent: RedAgent; onZurueck
 
   useEffect(() => {
     endeRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [nachrichten.length, laedt]);
+  }, [nachrichten.length, laedt, laufend]);
 
   const senden = async () => {
     const text = frage.trim();
@@ -184,7 +218,7 @@ function AgentChat({ agent, onZurueck, showToast }: { agent: RedAgent; onZurueck
     });
     try {
       const verlauf: ChatMessage[] = nachrichten.map((n) => ({ role: n.rolle === "user" ? "user" : "assistant", content: n.text }));
-      const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text);
+      const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => setLaufend(bisher));
       update((d: DB) => {
         const c = ros(d).chats.find((x) => x.agentId === agent.id)!;
         c.nachrichten = [...c.nachrichten, { rolle: "agent", text: antwort, zeit: new Date().toISOString() }];
@@ -192,7 +226,29 @@ function AgentChat({ agent, onZurueck, showToast }: { agent: RedAgent; onZurueck
       });
     } finally {
       setLaedt(false);
+      setLaufend("");
     }
+  };
+
+  // Übergabe: die letzte Frage+Antwort wandern als Kontext zum Ziel-Agenten
+  const uebergeben = (zielId: string) => {
+    const ziel = findAgent(zielId);
+    if (!ziel || !nachrichten.length) return;
+    const letzte = nachrichten.slice(-2);
+    const kontext = letzte.map((n) => `${n.rolle === "user" ? "Nutzer" : agent.name}: ${n.text}`).join("\n\n");
+    update((d: DB) => {
+      const r = ros(d);
+      let c = r.chats.find((x) => x.agentId === zielId);
+      if (!c) { c = { agentId: zielId, nachrichten: [] }; r.chats = [...r.chats, c]; }
+      c.nachrichten = [...c.nachrichten, {
+        rolle: "agent",
+        text: `📋 **Übergabe von ${agent.name}:**\n\n${kontext.slice(0, 1200)}\n\n*Ich übernehme ab hier.*`,
+        zeit: new Date().toISOString(),
+      }];
+      merkeEreignis(`Übergabe ${agent.name} → ${ziel.name}`, "agenten")(d);
+    });
+    showToast(`📋 An ${ziel.name} übergeben.`);
+    onWechsel(zielId);
   };
 
   const leeren = () => {
@@ -210,6 +266,19 @@ function AgentChat({ agent, onZurueck, showToast }: { agent: RedAgent; onZurueck
           <div style={{ fontWeight: 650 }}>{agent.name}</div>
           <div style={{ fontSize: 11.5, color: "var(--muted-c)" }}>{agent.rolle.split(".")[0]}.</div>
         </div>
+        {nachrichten.length > 0 && (
+          <select
+            value=""
+            onChange={(e) => e.target.value && uebergeben(e.target.value)}
+            style={{ width: "auto", fontSize: 12 }}
+            aria-label="An Agent übergeben"
+          >
+            <option value="">→ übergeben an…</option>
+            {AGENTS.filter((a) => a.id !== agent.id).map((a) => (
+              <option key={a.id} value={a.id}>{a.emoji} {a.name}</option>
+            ))}
+          </select>
+        )}
         {nachrichten.length > 0 && <button onClick={leeren} style={{ fontSize: 12 }}>🧹 Leeren</button>}
       </div>
 
@@ -235,7 +304,18 @@ function AgentChat({ agent, onZurueck, showToast }: { agent: RedAgent; onZurueck
             </div>
           </div>
         ))}
-        {laedt && <div style={{ color: "var(--muted-c)", fontSize: 13 }}>{agent.emoji} denkt…</div>}
+        {laedt && (
+          laufend ? (
+            <div style={{ alignSelf: "flex-start", maxWidth: "85%" }}>
+              <div style={{ background: "var(--panel-2)", borderRadius: 12, padding: "8px 12px", fontSize: 13.5, lineHeight: 1.55 }}>
+                <Markdown text={laufend} />
+                <span style={{ color: "var(--accent-c)" }}>▍</span>
+              </div>
+            </div>
+          ) : (
+            <div style={{ color: "var(--muted-c)", fontSize: 13 }}>{agent.emoji} denkt…</div>
+          )
+        )}
         <div ref={endeRef} />
       </div>
 

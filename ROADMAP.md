@@ -45,8 +45,9 @@
   🤖 RED AI (10 Agenten aus `/brain/agents`, Chat, Gedächtnis kurz/mittel/lang,
   Automationen: Daily Brain Update, Weekly Reflection, Duplikat-/Veraltet-Erkennung,
   Aufgaben aus Notizen), lokale KI über **Ollama** (Vorlagen-Modus ohne KI)
-- [ ] Offen: Ollama-Streaming, Agent-zu-Agent-Übergaben, KI-Verdichtung des Gedächtnisses,
-  Quiz aus Notizen, Templates-Verwaltung im UI
+- [x] Stufe 2 (2026-07-02): Ollama-Streaming + Modell-Auswahl, Agent-zu-Agent-Übergabe,
+  KI-Verdichtung des Gedächtnisses, Quiz aus Notizen, Notiz-aus-Vorlage
+- [ ] Offen: Notiz-Export (.md), Karteikarten-Vorschläge vom Teacher, Agent-Aktionen in Modulen
 
 ### Alte Phase-5-Ideen (weiter gültig)
 
