@@ -5,14 +5,14 @@
     "semantic_hash": "1f0703525c59e961c2b7f20e78aa1cd4"
   },
   "app/package.json": {
-    "mtime": 1782991276.9108584,
-    "ast_hash": "ed495369ecbd51ab5c7823d2e10f2416",
-    "semantic_hash": "ed495369ecbd51ab5c7823d2e10f2416"
+    "mtime": 1782995798.7407668,
+    "ast_hash": "4bd85c78ca8dffd79e6289614bb43912",
+    "semantic_hash": ""
   },
   "app/src/app/App.tsx": {
-    "mtime": 1782991276.9136474,
-    "ast_hash": "0b6a6a229e2eec1d94ab6eda3534880c",
-    "semantic_hash": "0b6a6a229e2eec1d94ab6eda3534880c"
+    "mtime": 1782996071.972956,
+    "ast_hash": "fe894936605383607cb218db07161ab5",
+    "semantic_hash": ""
   },
   "app/src/components/Toast.tsx": {
     "mtime": 1782991276.9148667,
@@ -140,9 +140,9 @@
     "semantic_hash": "5613ac65b24b57086991ec9bb9821ade"
   },
   "app/src/features/finanzen/components/FinanzenView.tsx": {
-    "mtime": 1782991276.9341464,
-    "ast_hash": "5763a5a84777fd4a0da8817dea6f0153",
-    "semantic_hash": "5763a5a84777fd4a0da8817dea6f0153"
+    "mtime": 1782996095.8801703,
+    "ast_hash": "4ca35dff4551bf78cc7bc90a2a6456d9",
+    "semantic_hash": ""
   },
   "app/src/features/finanzen/components/SchuldenTracker.tsx": {
     "mtime": 1782991276.9341464,
@@ -200,9 +200,9 @@
     "semantic_hash": "6c8cb28f43de9b0d402391cd0fe5b108"
   },
   "app/src/features/home/components/HomeView.tsx": {
-    "mtime": 1782991276.9452891,
-    "ast_hash": "002f78c018b757ffb4d9bf00bf807f94",
-    "semantic_hash": "002f78c018b757ffb4d9bf00bf807f94"
+    "mtime": 1782996083.6636186,
+    "ast_hash": "8f67eb182d0e5f0109e00e586ccfc361",
+    "semantic_hash": ""
   },
   "app/src/features/home/services/HomeService.ts": {
     "mtime": 1782991276.9462914,
@@ -558,5 +558,20 @@
     "mtime": 1782995419.390105,
     "ast_hash": "6eece063f4922ed210d50812ec9413cd",
     "semantic_hash": "6eece063f4922ed210d50812ec9413cd"
+  },
+  "app/src/components/motion/MotionShell.tsx": {
+    "mtime": 1782995888.673529,
+    "ast_hash": "49edbab11b53f565fb902ba8fbfc6a0c",
+    "semantic_hash": ""
+  },
+  "app/src/components/motion/PremiumMotionMockups.tsx": {
+    "mtime": 1782995888.676525,
+    "ast_hash": "9ba0ba3e4dd514e3b78dfc432a0ed9ad",
+    "semantic_hash": ""
+  },
+  "app/src/components/motion/motionTokens.ts": {
+    "mtime": 1782995888.673529,
+    "ast_hash": "35ed00742e9c61c2428c1718eb56ec3e",
+    "semantic_hash": ""
   }
 }

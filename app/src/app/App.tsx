@@ -24,6 +24,7 @@ import { EinstellungenView } from "../features/einstellungen/components/Einstell
 import { StatistikView } from "../features/statistik/components/StatistikView";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
+import { MotionNavButton, MotionPage, SpaceSwitchPulse } from "../components/motion/MotionShell";
 
 const TABS = [
   { id: "home", label: "🏠 Home" },
@@ -54,6 +55,7 @@ const TABS = [
 function App() {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("home");
   const { message, showToast } = useToast();
+  const activeTab = TABS.find((t) => t.id === tab);
 
   return (
     <div className="shell">
@@ -64,41 +66,44 @@ function App() {
           const ico = t.label.slice(0, sp);
           const lbl = t.label.slice(sp + 1);
           return (
-            <button
+            <MotionNavButton
               key={t.id}
               className={`nav-item${tab === t.id ? " active" : ""}`}
               onClick={() => setTab(t.id)}
             >
               <span className="ico">{ico}</span>
               <span className="lbl">{lbl}</span>
-            </button>
+            </MotionNavButton>
           );
         })}
       </nav>
       <main className="content">
-      {tab === "home" && <HomeView onNavigate={(t) => setTab(t as (typeof TABS)[number]["id"])} />}
-      {tab === "finanzen" && <FinanzenView />}
-      {tab === "gewohnheiten" && <GewohnheitenView showToast={showToast} />}
-      {tab === "ziele" && <ZieleView showToast={showToast} />}
-      {tab === "buecher" && <BuecherView showToast={showToast} />}
-      {tab === "einkaufsliste" && <EinkaufslisteView showToast={showToast} />}
-      {tab === "kontakte" && <KontakteView showToast={showToast} />}
-      {tab === "notfall" && <NotfallView showToast={showToast} />}
-      {tab === "tagebuch" && <TagebuchView showToast={showToast} />}
-      {tab === "dokumente" && <DokumenteView showToast={showToast} />}
-      {tab === "flashcards" && <FlashcardsView showToast={showToast} />}
-      {tab === "rezepte" && <RezepteView showToast={showToast} />}
-      {tab === "auto" && <AutoView showToast={showToast} />}
-      {tab === "erinnerungen" && <ErinnerungenView showToast={showToast} />}
-      {tab === "kalender" && <KalenderView showToast={showToast} />}
-      {tab === "baustelle" && <BaustelleView showToast={showToast} />}
-      {tab === "gesundheit" && <GesundheitView showToast={showToast} />}
-      {tab === "schule" && <SchuleView showToast={showToast} />}
-      {tab === "sprachen" && <SprachenView showToast={showToast} />}
-      {tab === "elektriker" && <ElektrikerView showToast={showToast} />}
-      {tab === "passwort" && <PasswortView showToast={showToast} />}
-      {tab === "einstellungen" && <EinstellungenView showToast={showToast} />}
-      {tab === "statistik" && <StatistikView />}
+      <SpaceSwitchPulse activeLabel={activeTab?.label ?? "BABAT RED"} />
+      <MotionPage motionKey={tab}>
+        {tab === "home" && <HomeView onNavigate={(t) => setTab(t as (typeof TABS)[number]["id"])} />}
+        {tab === "finanzen" && <FinanzenView />}
+        {tab === "gewohnheiten" && <GewohnheitenView showToast={showToast} />}
+        {tab === "ziele" && <ZieleView showToast={showToast} />}
+        {tab === "buecher" && <BuecherView showToast={showToast} />}
+        {tab === "einkaufsliste" && <EinkaufslisteView showToast={showToast} />}
+        {tab === "kontakte" && <KontakteView showToast={showToast} />}
+        {tab === "notfall" && <NotfallView showToast={showToast} />}
+        {tab === "tagebuch" && <TagebuchView showToast={showToast} />}
+        {tab === "dokumente" && <DokumenteView showToast={showToast} />}
+        {tab === "flashcards" && <FlashcardsView showToast={showToast} />}
+        {tab === "rezepte" && <RezepteView showToast={showToast} />}
+        {tab === "auto" && <AutoView showToast={showToast} />}
+        {tab === "erinnerungen" && <ErinnerungenView showToast={showToast} />}
+        {tab === "kalender" && <KalenderView showToast={showToast} />}
+        {tab === "baustelle" && <BaustelleView showToast={showToast} />}
+        {tab === "gesundheit" && <GesundheitView showToast={showToast} />}
+        {tab === "schule" && <SchuleView showToast={showToast} />}
+        {tab === "sprachen" && <SprachenView showToast={showToast} />}
+        {tab === "elektriker" && <ElektrikerView showToast={showToast} />}
+        {tab === "passwort" && <PasswortView showToast={showToast} />}
+        {tab === "einstellungen" && <EinstellungenView showToast={showToast} />}
+        {tab === "statistik" && <StatistikView />}
+      </MotionPage>
       <Toast message={message} />
       </main>
     </div>

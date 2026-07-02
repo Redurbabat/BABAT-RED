@@ -19,6 +19,8 @@ Thumbs.db
 *.log
 *.tmp
 *.bak
+js/finanzen/financeCategoryService.js
+js/finanzen/financeImportService.js
 
 # Code-only default: docs/images can be enabled later with an LLM or local Ollama backend.
 *.md

@@ -3,6 +3,8 @@ import { useDB } from "../../../hooks/useDB";
 import { fmtDate, iso } from "../../../utils/date";
 import { gradeColor } from "../../schule/services/SchuleService";
 import { greeting, zitatDesTages, computeHome, saveSchnellNotiz } from "../services/HomeService";
+import { FinanceMotionMockup, LearningMotionMockup } from "../../../components/motion/PremiumMotionMockups";
+import { MotionCard } from "../../../components/motion/MotionShell";
 
 export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) {
   const [db, update] = useDB();
@@ -52,17 +54,22 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
         </div>
       </div>
 
+      <div className="motion-os-grid" style={{ marginBottom: 14 }}>
+        <FinanceMotionMockup onClick={() => onNavigate("finanzen")} />
+        <LearningMotionMockup onClick={() => onNavigate("elektriker")} />
+      </div>
+
       {/* Kennzahlen */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10, marginBottom: 14 }}>
         {stats.map((s) => (
-          <div
+          <MotionCard
             key={s.lbl}
             onClick={() => onNavigate(s.tab)}
             style={{ ...panel, padding: "14px 16px", cursor: "pointer" }}
           >
             <div style={{ fontSize: 22, fontWeight: 650, color: s.col, letterSpacing: "-0.01em" }}>{s.val}</div>
             <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 2 }}>{s.lbl}</div>
-          </div>
+          </MotionCard>
         ))}
       </div>
 
