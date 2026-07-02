@@ -119,3 +119,21 @@ Rules:
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+
+## BABAT RED GStack-lite
+
+BABAT RED uses a lightweight, project-specific GStack adaptation for AI engineering workflow. The full upstream GStack runtime is not vendored here. Use `docs/GSTACK_WORKFLOW.md` plus `.claude/commands/` for project commands.
+
+Command routing:
+- Architecture / planning: `/architecture-review`
+- UI / UX / premium design: `/design-review`
+- Finance Space: `/finance-review`
+- Learning / electrician Space: `/learning-review`
+- Performance: `/performance-review`
+- Security: `/security-review`
+- Release readiness: `/release-review`
+- Refactoring: `/refactor-review`
+- Bugfix investigation: `/bugfix-review`
+- Documentation sync: `/docs-review`
+
+Default stance: review first, then implement only after the requested scope is clear. Never delete user data, never break the live Vanilla app, and never auto-deploy.

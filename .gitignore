@@ -1,3 +1,6 @@
-.claude/
+.claude/*
+!.claude/commands/
+!.claude/commands/**
+!.claude/README.md
 graphify-out/cache/
 .codex/hooks.json

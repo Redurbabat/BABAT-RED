@@ -76,6 +76,7 @@ Primary Spaces:
 ## AI-Agent Workflow
 
 - Start with `SKILL.md`, `AGENTS.md`, `GRAPHIFY_README.md`, and the relevant docs.
+- For structured review and planning work, use the BABAT RED GStack-lite workflows in `docs/GSTACK_WORKFLOW.md` and `.claude/commands/`.
 - Use Graphify artifacts to orient before large changes:
   - `graphify-out/GRAPH_REPORT.md`
   - `graphify-out/graph.json`
