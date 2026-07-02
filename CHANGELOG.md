@@ -4,6 +4,26 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ---
 
+## 2026-07-02
+
+### 🧱 Phase 2 der React-App (`/react/`) — PR #19
+- **Home-Dashboard** als ruhiges Widget-Raster: klickbare Kennzahlen (Termine, To-Dos,
+  Habits, Ø Note, **Monats-Bilanz**), Panels für nächste Termine, **offene Hausaufgaben**
+  (überfällig rot), **anstehende Prüfungen** (Countdown), Produktiv-Score mit Balken,
+  Schnell-Notiz, Schnellzugriff.
+- **Finanzen vertieft:** Monatsbericht mit Monats-Auswahl, Kategorien-Analyse mit
+  Anteils-Balken, Budget-Fortschritt, **CSV-Import** für Kontoauszüge (erkennt ;/,/Tab,
+  deutsche Datums-/Betragsformate, Vorschau vor Import).
+- **Neues Modul Dokumente:** Dateien (PDF, Bilder …) lokal speichern — mit Tags, Notiz,
+  Suche, Öffnen & Download. Dateien liegen in IndexedDB (bis 25 MB pro Datei).
+
+### 🎨 Design-Umbau (PRs #16–#18)
+- Neue Richtung „ruhig & minimal" in `VISION.md` + `ROADMAP.md` festgehalten.
+- Live-App (`/`) beruhigt: Aurora/Neon/3D entfernt, dezente Micro-Interaktionen.
+- React-App: dunkles Design-System (Tailwind-Tokens, Seitenleiste im Linear-Stil).
+
+---
+
 ## 2026-07-01
 
 ### 🧭 Design-Pivot: ruhig & minimal (neue Richtung, siehe VISION.md)
