@@ -54,6 +54,16 @@ const WORKSPACES = [
     ]
   },
   {
+    id: "knowledge", name: "Brain", ico: "☄", color: "#8b5cf6",
+    tabs: [
+      {id:"overview", lbl:"Overview", ico:"◇", view:"home", before:()=>{knowledgePage="overview";}},
+      {id:"notes", lbl:"Notes", ico:"▤", view:"home", before:()=>{knowledgePage="notes";}},
+      {id:"editor", lbl:"Editor", ico:"✎", view:"home", before:()=>{knowledgePage="editor";}},
+      {id:"graph", lbl:"Graph", ico:"◎", view:"home", before:()=>{knowledgePage="graph";}},
+      {id:"backlinks", lbl:"Backlinks", ico:"↔", view:"home", before:()=>{knowledgePage="backlinks";}},
+    ]
+  },
+  {
     id: "finanzen", name: "Finance", ico: "💰", color: "#0f766e",
     tabs: [
       {id:"overview",     lbl:"Overview",     ico:"◇", view:"home"},
@@ -94,6 +104,7 @@ const WORKSPACES = [
 let financeSpacePage = "transactions";
 let electricSpacePage = "overview";
 let learningSpacePage = "overview";
+let knowledgePage = "overview";
 let profileClickTimer = null;
 let electricLabMode = "builder";
 
@@ -367,12 +378,14 @@ function showWorkspace(wsId, skipSave){
   if(wsId==="finanzen") financeSpacePage="overview";
   if(wsId==="elektriker") electricSpacePage="overview";
   if(wsId==="lernen") learningSpacePage="overview";
+  if(wsId==="knowledge") knowledgePage="overview";
 
   // workspace accent color
   document.documentElement.style.setProperty("--ws-color", ws.color);
   document.body.classList.toggle("finance-space", wsId==="finanzen");
   document.body.classList.toggle("electric-space", wsId==="elektriker");
   document.body.classList.toggle("learning-space", wsId==="lernen");
+  document.body.classList.toggle("knowledge-space", wsId==="knowledge");
   if(wsId==="finanzen") startFinanceParticles();
   if(wsId==="elektriker") startElectricParticles();
 
@@ -405,7 +418,8 @@ function renderSubNav(ws, activeTabId){
   el.classList.toggle("finance-core-nav", ws.id==="finanzen");
   el.classList.toggle("electric-core-nav", ws.id==="elektriker");
   el.classList.toggle("learning-core-nav", ws.id==="lernen");
-  const current=activeTabId || (ws.id==="finanzen"||ws.id==="elektriker"||ws.id==="lernen" ? "overview" : null);
+  el.classList.toggle("knowledge-core-nav", ws.id==="knowledge");
+  const current=activeTabId || (ws.id==="finanzen"||ws.id==="elektriker"||ws.id==="lernen"||ws.id==="knowledge" ? "overview" : null);
   el.innerHTML=ws.tabs.map(tab=>`<button class="subnav-btn${current===tab.id?" active":""}" data-tab="${tab.id}" onclick="showWsTab('${ws.id}','${tab.id}')">${tab.ico} ${tab.lbl}</button>`).join("");
 }
 
@@ -422,6 +436,7 @@ function showWsTab(wsId, tabId){
   document.body.classList.toggle("finance-space", wsId==="finanzen");
   document.body.classList.toggle("electric-space", wsId==="elektriker");
   document.body.classList.toggle("learning-space", wsId==="lernen");
+  document.body.classList.toggle("knowledge-space", wsId==="knowledge");
   if(wsId==="finanzen") startFinanceParticles();
   if(wsId==="elektriker") startElectricParticles();
   const _bi=document.getElementById("wsBadgeIco"),_bn=document.getElementById("wsBadgeName");
@@ -434,11 +449,11 @@ function showWsTab(wsId, tabId){
 }
 
 function renderWsDashboard(ws){
-  const fn={privat:renderPrivatDashboard,schule:renderSchuleDashboard,arbeit:renderArbeitDashboard,elektriker:renderElektrikerDashboard,lernen:renderLernenDashboard,finanzen:renderFinanzenDashboard,documents:renderPreparedSpaceDashboard,wardrobe:renderPreparedSpaceDashboard,system:renderPreparedSpaceDashboard}[ws.id];
+  const fn={privat:renderPrivatDashboard,schule:renderSchuleDashboard,arbeit:renderArbeitDashboard,elektriker:renderElektrikerDashboard,lernen:renderLernenDashboard,knowledge:renderKnowledgeDashboard,finanzen:renderFinanzenDashboard,documents:renderPreparedSpaceDashboard,wardrobe:renderPreparedSpaceDashboard,system:renderPreparedSpaceDashboard}[ws.id];
   if(fn) fn(ws);
 }
 
-function isImmersiveSpace(id){ return id==="finanzen"||id==="elektriker"||id==="lernen"; }
+function isImmersiveSpace(id){ return id==="finanzen"||id==="elektriker"||id==="lernen"||id==="knowledge"; }
 
 function startFinanceParticles(){
   const canvas=document.getElementById("financeParticlesCanvas");
@@ -971,6 +986,222 @@ function renderPreparedSpaceDashboard(ws){
       ${cfg.slice(2).map(x=>`<button class="ghost" onclick="${ws.id==="system"&&x==="Settings"?"showView('einstellungen')":"showWorkspace('"+ws.id+"',true)"}">${x}</button>`).join("")}
     </div>
   </div>`;
+}
+
+const KNOWLEDGE_CATEGORIES = ["Elektriker","BABAT RED","Finance","AI","Schule","Firma","Persönlich"];
+
+function ensureKnowledgeData(){
+  DB.knowledge=DB.knowledge||{notes:[],activeId:null,query:"",category:"Alle"};
+  DB.knowledge.notes=DB.knowledge.notes||[];
+  if(DB.knowledge.notes.length===0){
+    const now=new Date().toISOString();
+    DB.knowledge.notes=[
+      {id:uid(),title:"Elektriker lernen",category:"Elektriker",tags:["elektriker","schema","niv"],favorite:true,body:"# Elektriker lernen\n\nZiel: Richtung Note 6 arbeiten.\n\nWichtige Bereiche:\n- [[Fachzeichnen]]\n- [[NIV Sicherheit]]\n- [[Schema Lab]]\n\nMerksatz: Erst verstehen, dann verdrahten, dann prüfen.",createdAt:now,updatedAt:now},
+      {id:uid(),title:"BABAT RED Vision",category:"BABAT RED",tags:["vision","system","spaces"],favorite:true,body:"# BABAT RED Vision\n\nBABAT RED wird mein persönliches Betriebssystem.\n\nSpaces:\n- [[Finance Ideen]]\n- [[Elektriker lernen]]\n- [[KI Tools]]\n\nPrinzip: Ein Space = eine eigene Welt.",createdAt:now,updatedAt:now},
+      {id:uid(),title:"Finance Ideen",category:"Finance",tags:["finance","budget","reports"],favorite:false,body:"# Finance Ideen\n\n- CSV Import sauber machen\n- Kategorien automatisch erkennen\n- Monatsreport\n- Sparziele\n\nVerknüpft mit [[BABAT RED Vision]].",createdAt:now,updatedAt:now},
+      {id:uid(),title:"KI Tools",category:"AI",tags:["ai","prompts","tools"],favorite:false,body:"# KI Tools\n\nIdeen:\n- Lokaler Tutor für [[Elektriker lernen]]\n- Prompt-Bibliothek\n- Review-Assistent für BABAT RED Architektur\n\nSpäter: Ollama/Qwen anbinden, ohne API-Kosten.",createdAt:now,updatedAt:now},
+      {id:uid(),title:"Fachzeichnen",category:"Elektriker",tags:["fachzeichnen","schema"],favorite:false,body:"# Fachzeichnen\n\nSchemas lesen, zeichnen und erklären.\n\nÜben:\n- Symbole erkennen\n- Leiter sauber verfolgen\n- Zusammenfassung nach jedem Schema schreiben.",createdAt:now,updatedAt:now},
+      {id:uid(),title:"NIV Sicherheit",category:"Elektriker",tags:["niv","sicherheit"],favorite:false,body:"# NIV Sicherheit\n\nFokus:\n- 5 Sicherheitsregeln\n- Schutzleiter\n- RCD/FI\n- Messungen\n- Inbetriebnahme\n\nVerknüpft mit [[Elektriker lernen]].",createdAt:now,updatedAt:now}
+    ];
+    DB.knowledge.activeId=DB.knowledge.notes[0].id;
+    save();
+  }
+  if(!DB.knowledge.activeId || !DB.knowledge.notes.find(n=>n.id===DB.knowledge.activeId)){
+    DB.knowledge.activeId=DB.knowledge.notes[0]?.id||null;
+  }
+}
+
+function knowledgeNotes(){
+  ensureKnowledgeData();
+  const q=(DB.knowledge.query||"").toLowerCase().trim();
+  const cat=DB.knowledge.category||"Alle";
+  return DB.knowledge.notes
+    .filter(n=>cat==="Alle"||n.category===cat)
+    .filter(n=>!q||[n.title,n.category,(n.tags||[]).join(" "),n.body].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>(b.favorite===true)-(a.favorite===true)||String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
+}
+
+function activeKnowledgeNote(){
+  ensureKnowledgeData();
+  return DB.knowledge.notes.find(n=>n.id===DB.knowledge.activeId)||DB.knowledge.notes[0]||null;
+}
+
+function knowledgeLinks(body){
+  return [...String(body||"").matchAll(/\[\[([^\]]+)\]\]/g)].map(m=>m[1].trim()).filter(Boolean);
+}
+
+function knowledgeBacklinks(title){
+  const t=String(title||"").toLowerCase();
+  return (DB.knowledge?.notes||[]).filter(n=>n.title.toLowerCase()!==t && knowledgeLinks(n.body).some(x=>x.toLowerCase()===t));
+}
+
+function markdownLite(text){
+  let html=esc(text||"");
+  html=html.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>");
+  html=html.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  html=html.replace(/\[\[([^\]]+)\]\]/g,(_,name)=>`<button class="knowledge-link" onclick="openKnowledgeByTitle('${esc(String(name)).replace(/'/g,"&#39;")}')">${esc(name)}</button>`);
+  html=html.replace(/^- (.*)$/gm,"<div class=\"knowledge-bullet\">• $1</div>");
+  return html.split(/\n{2,}/).map(block=>/^<h[123]|^<div/.test(block)?block:`<p>${block.replace(/\n/g,"<br>")}</p>`).join("");
+}
+
+function renderKnowledgeDashboard(){
+  ensureKnowledgeData();
+  const el=document.getElementById("view-home");
+  const note=activeKnowledgeNote();
+  const notes=knowledgeNotes();
+  if(knowledgePage==="graph"){ renderKnowledgeGraph(el); return; }
+  if(knowledgePage==="backlinks"){ renderKnowledgeBacklinksPage(el); return; }
+  const links=knowledgeLinks(note?.body||"");
+  const backlinks=knowledgeBacklinks(note?.title||"");
+  el.innerHTML=`<section class="knowledge-shell">
+    <div class="knowledge-hero">
+      <div>
+        <div class="knowledge-kicker">SECOND BRAIN</div>
+        <h1>Knowledge Space</h1>
+        <p>Obsidian-artiger Vault für Notizen, Ideen, Elektriker-Wissen, BABAT RED Architektur, Prompts, Projekte und Verknüpfungen.</p>
+      </div>
+      <div class="knowledge-orbit" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+    </div>
+    <div class="knowledge-stats">
+      <div><span>Notizen</span><strong>${DB.knowledge.notes.length}</strong></div>
+      <div><span>Links</span><strong>${DB.knowledge.notes.reduce((sum,n)=>sum+knowledgeLinks(n.body).length,0)}</strong></div>
+      <div><span>Favoriten</span><strong>${DB.knowledge.notes.filter(n=>n.favorite).length}</strong></div>
+      <div><span>Kategorien</span><strong>${KNOWLEDGE_CATEGORIES.length}</strong></div>
+    </div>
+    <div class="knowledge-layout">
+      <aside class="knowledge-sidebar">
+        <div class="knowledge-search">
+          <input value="${esc(DB.knowledge.query||"")}" placeholder="Suchen..." oninput="setKnowledgeQuery(this.value)">
+          <button onclick="createKnowledgeNote()">＋</button>
+        </div>
+        <div class="knowledge-cats">
+          ${["Alle",...KNOWLEDGE_CATEGORIES].map(c=>`<button class="${(DB.knowledge.category||"Alle")===c?'active':''}" onclick="setKnowledgeCategory('${c}')">${esc(c)}</button>`).join("")}
+        </div>
+        <div class="knowledge-note-list">
+          ${notes.map(n=>`<button class="${n.id===note?.id?'active':''}" onclick="selectKnowledgeNote('${n.id}')">
+            <strong>${n.favorite?"★ ":""}${esc(n.title)}</strong>
+            <span>${esc(n.category)} · ${(n.tags||[]).map(t=>"#"+t).join(" ")}</span>
+          </button>`).join("")}
+        </div>
+      </aside>
+      <main class="knowledge-main">
+        ${knowledgePage==="editor" ? knowledgeEditor(note) : knowledgeReader(note,links,backlinks)}
+      </main>
+    </div>
+  </section>`;
+}
+
+function knowledgeReader(note,links,backlinks){
+  if(!note)return `<div class="knowledge-panel"><h2>Keine Notiz</h2><button onclick="createKnowledgeNote()">Erste Notiz erstellen</button></div>`;
+  return `<article class="knowledge-panel">
+    <div class="knowledge-note-head">
+      <div><span>${esc(note.category)}</span><h2>${esc(note.title)}</h2></div>
+      <div class="knowledge-note-actions">
+        <button onclick="toggleKnowledgeFavorite('${note.id}')">${note.favorite?"★":"☆"}</button>
+        <button onclick="openKnowledgeEditor()">Bearbeiten</button>
+        <button class="danger" onclick="deleteKnowledgeNote('${note.id}')">Löschen</button>
+      </div>
+    </div>
+    <div class="knowledge-tags">${(note.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join("")}</div>
+    <div class="knowledge-preview">${markdownLite(note.body)}</div>
+    <div class="knowledge-meta-grid">
+      <section><h3>Links</h3>${links.length?links.map(l=>`<button onclick="openKnowledgeByTitle('${esc(l).replace(/'/g,"&#39;")}')">[[${esc(l)}]]</button>`).join(""):"<p>Keine Links.</p>"}</section>
+      <section><h3>Backlinks</h3>${backlinks.length?backlinks.map(n=>`<button onclick="selectKnowledgeNote('${n.id}')">${esc(n.title)}</button>`).join(""):"<p>Noch keine Backlinks.</p>"}</section>
+    </div>
+  </article>`;
+}
+
+function knowledgeEditor(note){
+  if(!note)return "";
+  return `<article class="knowledge-panel knowledge-editor">
+    <div class="knowledge-note-head">
+      <div><span>Editor</span><h2>${esc(note.title)}</h2></div>
+      <div class="knowledge-note-actions"><button onclick="saveKnowledgeEditor()">Speichern</button><button onclick="showKnowledgePreview()">Vorschau</button></div>
+    </div>
+    <label>Titel<input id="kn_title" value="${esc(note.title)}"></label>
+    <label>Kategorie<select id="kn_category">${KNOWLEDGE_CATEGORIES.map(c=>`<option ${note.category===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
+    <label>Tags<input id="kn_tags" value="${esc((note.tags||[]).join(", "))}" placeholder="elektriker, schema, idee"></label>
+    <label>Markdown<textarea id="kn_body" rows="16" placeholder="Schreibe mit Markdown und [[Wiki Links]]...">${esc(note.body)}</textarea></label>
+  </article>`;
+}
+
+function renderKnowledgeGraph(el){
+  ensureKnowledgeData();
+  const notes=DB.knowledge.notes;
+  el.innerHTML=`<section class="knowledge-shell">
+    <div class="knowledge-hero compact"><div><div class="knowledge-kicker">GRAPH VIEW</div><h1>Notiz-Netzwerk</h1><p>Mockup für die spätere 3D/Graph-Animation. Linien entstehen aus [[Wiki Links]].</p></div></div>
+    <div class="knowledge-graph">
+      ${notes.map((n,i)=>`<button class="knowledge-node ${n.favorite?'fav':''}" style="--x:${12+(i*23)%74}%;--y:${18+(i*31)%64}%" onclick="selectKnowledgeNote('${n.id}')">${esc(n.title)}</button>`).join("")}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        ${notes.map((n,i)=>knowledgeLinks(n.body).map(link=>{const j=notes.findIndex(x=>x.title.toLowerCase()===link.toLowerCase());return j>=0?`<line x1="${12+(i*23)%74}" y1="${18+(i*31)%64}" x2="${12+(j*23)%74}" y2="${18+(j*31)%64}" />`:"";}).join("")).join("")}
+      </svg>
+    </div>
+  </section>`;
+}
+
+function renderKnowledgeBacklinksPage(el){
+  const note=activeKnowledgeNote();
+  const backlinks=knowledgeBacklinks(note?.title||"");
+  el.innerHTML=`<section class="knowledge-shell">
+    <div class="knowledge-hero compact"><div><div class="knowledge-kicker">BACKLINKS</div><h1>${esc(note?.title||"Notiz")}</h1><p>Alle Notizen, die auf diese Notiz verweisen.</p></div></div>
+    <div class="knowledge-panel">
+      ${backlinks.length?backlinks.map(n=>`<button class="knowledge-backlink-row" onclick="selectKnowledgeNote('${n.id}')"><strong>${esc(n.title)}</strong><span>${esc(n.category)} · ${(n.tags||[]).map(t=>"#"+t).join(" ")}</span></button>`).join(""):"<p>Keine Backlinks gefunden.</p>"}
+    </div>
+  </section>`;
+}
+
+function setKnowledgeQuery(q){ DB.knowledge.query=q; save(); renderKnowledgeDashboard(); }
+function setKnowledgeCategory(c){ DB.knowledge.category=c; save(); renderKnowledgeDashboard(); }
+function selectKnowledgeNote(id){ DB.knowledge.activeId=id; knowledgePage="overview"; save(); renderKnowledgeDashboard(); }
+function openKnowledgeEditor(){ knowledgePage="editor"; renderKnowledgeDashboard(); }
+function showKnowledgePreview(){ knowledgePage="overview"; renderKnowledgeDashboard(); }
+function openKnowledgeByTitle(title){
+  ensureKnowledgeData();
+  let note=DB.knowledge.notes.find(n=>n.title.toLowerCase()===String(title).toLowerCase());
+  if(!note){
+    const now=new Date().toISOString();
+    note={id:uid(),title:String(title),category:"Persönlich",tags:[],favorite:false,body:`# ${title}\n\nNeue verknüpfte Notiz.`,createdAt:now,updatedAt:now};
+    DB.knowledge.notes.push(note);
+  }
+  DB.knowledge.activeId=note.id;
+  knowledgePage="overview";
+  save();
+  renderKnowledgeDashboard();
+}
+function createKnowledgeNote(){
+  ensureKnowledgeData();
+  const now=new Date().toISOString();
+  const note={id:uid(),title:"Neue Notiz",category:DB.knowledge.category==="Alle"?"Persönlich":DB.knowledge.category,tags:[],favorite:false,body:"# Neue Notiz\n\nSchreibe hier deine Idee. Verlinke mit [[BABAT RED Vision]].",createdAt:now,updatedAt:now};
+  DB.knowledge.notes.unshift(note);
+  DB.knowledge.activeId=note.id;
+  knowledgePage="editor";
+  save();
+  renderKnowledgeDashboard();
+}
+function saveKnowledgeEditor(){
+  const note=activeKnowledgeNote();
+  if(!note)return;
+  note.title=val("kn_title")||"Unbenannte Notiz";
+  note.category=val("kn_category")||"Persönlich";
+  note.tags=(val("kn_tags")||"").split(",").map(x=>x.trim().replace(/^#/,"")).filter(Boolean);
+  note.body=val("kn_body")||"";
+  note.updatedAt=new Date().toISOString();
+  save();
+  knowledgePage="overview";
+  renderKnowledgeDashboard();
+  showToast("Notiz gespeichert");
+}
+function toggleKnowledgeFavorite(id){
+  const n=DB.knowledge.notes.find(x=>x.id===id);
+  if(n){n.favorite=!n.favorite;n.updatedAt=new Date().toISOString();save();renderKnowledgeDashboard();}
+}
+function deleteKnowledgeNote(id){
+  const n=DB.knowledge.notes.find(x=>x.id===id);
+  if(!n||!confirm(`Notiz "${n.title}" löschen?`))return;
+  DB.knowledge.notes=DB.knowledge.notes.filter(x=>x.id!==id);
+  DB.knowledge.activeId=DB.knowledge.notes[0]?.id||null;
+  save();
+  renderKnowledgeDashboard();
 }
 
 function renderProfilePage(){
@@ -1768,6 +1999,17 @@ Object.assign(window,{
   learningAnswer,
   learningTutorMock,
   renderElektrikerDashboard,
+  renderKnowledgeDashboard,
+  setKnowledgeQuery,
+  setKnowledgeCategory,
+  selectKnowledgeNote,
+  openKnowledgeEditor,
+  showKnowledgePreview,
+  openKnowledgeByTitle,
+  createKnowledgeNote,
+  saveKnowledgeEditor,
+  toggleKnowledgeFavorite,
+  deleteKnowledgeNote,
   renderElectricPage,
   renderElectricSubjectsPage,
   renderElectricSubjectDetail,

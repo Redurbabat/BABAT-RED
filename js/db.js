@@ -24,7 +24,8 @@ let DB={
   finanzenExtra:{sparZiele:[],wiederkehrend:[],schulden:[]},
   kontakte:[], autoTracking:{eintraege:[],fahrzeug:{name:"Mein Auto",kennzeichen:"",km:0}},
   erinnerungen:[], globalTimer:{aktiv:false,sek:0,label:""},
-  sprachen:{}
+  sprachen:{},
+  knowledge:{notes:[],activeId:null,query:"",category:"Alle"}
 };
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){showError&&showError("Speicher voll! "+e.message)||console.error("Speicher:",e);} if(_sbUser){clearTimeout(_sbSaveTimer);_sbSaveTimer=setTimeout(sbSaveData,2000);} if(typeof syncAuto==="function")syncAuto(); if(typeof haptic==="function")haptic("light"); }
 function load(){ const r=localStorage.getItem(KEY); if(r){try{DB=deepMerge(DB,JSON.parse(r));}catch(e){console.error("Daten beschädigt beim Laden:",e);}} }
