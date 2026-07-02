@@ -1,3 +1,4 @@
+import type React from "react";
 import { useDB } from "../../../hooks/useDB";
 import { fmtDate, iso } from "../../../utils/date";
 import { gradeColor } from "../../schule/services/SchuleService";
@@ -11,11 +12,17 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
 
   const dateLabel = (d: string) => (d === today ? "Heute" : d === morgen ? "Morgen" : fmtDate(d));
 
-  const stats: { ico: string; val: string; lbl: string; tab: string; col?: string }[] = [
-    { ico: "📅", val: String(h.upcoming.length), lbl: "Termine", tab: "kalender" },
-    { ico: "✅", val: String(h.offeneTodos), lbl: "To-Dos", tab: "schule" },
-    { ico: "🏅", val: `${h.habitsDone}/${h.habitsTotal}`, lbl: "Habits", tab: "gewohnheiten" },
-    ...(h.avgNote ? [{ ico: "🎓", val: h.avgNote.toFixed(1), lbl: "Ø Note", tab: "schule", col: gradeColor(h.avgNote) }] : []),
+  const stats: { val: string; lbl: string; tab: string; col?: string }[] = [
+    { val: String(h.upcoming.length), lbl: "Termine (7 Tage)", tab: "kalender" },
+    { val: String(h.offeneTodos), lbl: "Offene To-Dos", tab: "schule" },
+    { val: `${h.habitsDone}/${h.habitsTotal}`, lbl: "Habits heute", tab: "gewohnheiten" },
+    ...(h.avgNote ? [{ val: h.avgNote.toFixed(1), lbl: "Ø Note", tab: "schule", col: gradeColor(h.avgNote) }] : []),
+    {
+      val: `${h.monat.bilanz >= 0 ? "+" : ""}${h.monat.bilanz.toFixed(0)} €`,
+      lbl: "Monats-Bilanz",
+      tab: "finanzen",
+      col: h.monat.bilanz >= 0 ? "#3fb950" : "#e5534b",
+    },
   ];
 
   const quickAccess: { ico: string; lbl: string; tab: string }[] = [
@@ -26,89 +33,138 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
     { ico: "🃏", lbl: "Lernkarten", tab: "flashcards" },
     { ico: "🛒", lbl: "Einkauf", tab: "einkaufsliste" },
     { ico: "🎯", lbl: "Ziele", tab: "ziele" },
-    { ico: "📚", lbl: "Bücher", tab: "buecher" },
-    { ico: "🚗", lbl: "Auto", tab: "auto" },
     { ico: "📊", lbl: "Statistik", tab: "statistik" },
-    { ico: "🔑", lbl: "Tresor", tab: "passwort" },
-    { ico: "⚙️", lbl: "Settings", tab: "einstellungen" },
   ];
+
+  const panel: React.CSSProperties = { background: "var(--panel)", border: "1px solid var(--border-c)", borderRadius: 10, padding: 16 };
+  const panelTitle: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 };
 
   return (
     <div>
-      {/* Begrüßung */}
-      <div style={{ marginBottom: 16 }}>
-        <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{greeting()}</div>
-        <div style={{ fontSize: 20, fontWeight: 800 }}>
-          {db.profil.emoji || "🙂"} {db.profil.name || "Tony"}
+      {/* Kopf */}
+      <div style={{ marginBottom: 20 }}>
+        <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{greeting()} · {fmtDate(today)}</div>
+        <div style={{ fontSize: 22, fontWeight: 650, letterSpacing: "-0.01em" }}>
+          {db.profil.emoji || "🙂"} {db.profil.name || "Ich"}
         </div>
-        <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{fmtDate(today)}</div>
+        <div style={{ fontSize: 13, color: "var(--muted-c)", fontStyle: "italic", marginTop: 6 }}>
+          „{zitatDesTages()}"
+        </div>
       </div>
 
-      {/* Zitat des Tages */}
-      <div style={{ padding: 12, background: "var(--panel-2)", borderRadius: 8, marginBottom: 16, fontStyle: "italic" }}>
-        💡 „{zitatDesTages()}"
-      </div>
-
-      {/* Statistik-Kacheln */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
+      {/* Kennzahlen */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10, marginBottom: 14 }}>
         {stats.map((s) => (
-          <button key={s.lbl} onClick={() => onNavigate(s.tab)} style={{ textAlign: "center", minWidth: 80, padding: 12 }}>
-            <div style={{ fontSize: 22 }}>{s.ico}</div>
-            <div style={{ fontSize: 20, fontWeight: 800, color: s.col }}>{s.val}</div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted-c)" }}>{s.lbl}</div>
-          </button>
+          <div
+            key={s.lbl}
+            onClick={() => onNavigate(s.tab)}
+            style={{ ...panel, padding: "14px 16px", cursor: "pointer" }}
+          >
+            <div style={{ fontSize: 22, fontWeight: 650, color: s.col, letterSpacing: "-0.01em" }}>{s.val}</div>
+            <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 2 }}>{s.lbl}</div>
+          </div>
         ))}
       </div>
 
-      {/* Nächste Termine */}
-      {h.upcoming.length > 0 && (
-        <section style={{ marginBottom: 16 }}>
-          <h3>📅 Nächste Termine</h3>
-          {h.upcoming.map((e, i) => (
-            <div
-              key={i}
-              onClick={() => onNavigate("kalender")}
-              style={{ cursor: "pointer", padding: 10, background: "var(--panel-2)", borderRadius: 8, marginBottom: 6 }}
-            >
-              <strong>{e.title}</strong>
-              <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{dateLabel(e.date)}{e.time ? ` · ${e.time}` : ""}</div>
-            </div>
-          ))}
-        </section>
-      )}
-
-      {/* Produktiv-Score */}
-      <section style={{ marginBottom: 16 }}>
-        <h3>Produktiv-Score</h3>
-        <div style={{ fontSize: 24, fontWeight: 800 }}>
-          {h.produktiv.score} / 100 {h.produktiv.emoji}
+      {/* Widget-Raster */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
+        {/* Nächste Termine */}
+        <div style={panel}>
+          <div style={panelTitle}>📅 Nächste Termine</div>
+          {h.upcoming.length ? (
+            h.upcoming.map((e, i) => (
+              <div
+                key={i}
+                onClick={() => onNavigate("kalender")}
+                style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.upcoming.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
+              >
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.title}</span>
+                <span style={{ color: "var(--muted-c)", flexShrink: 0, fontSize: 12 }}>{dateLabel(e.date)}{e.time ? ` · ${e.time}` : ""}</span>
+              </div>
+            ))
+          ) : (
+            <div style={{ color: "var(--muted-c)", fontSize: 13 }}>Keine Termine in den nächsten 7 Tagen.</div>
+          )}
         </div>
-        <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{h.habitsDone}/{h.habitsTotal} Gewohnheiten heute</div>
-      </section>
 
-      {/* Schnellnotiz */}
-      <section style={{ marginBottom: 16 }}>
-        <h3>📝 Schnell-Notiz</h3>
-        <textarea
-          defaultValue={db.schnellNotiz || ""}
-          placeholder="Gedanken, Ideen, To-Do..."
-          style={{ width: "100%", minHeight: 56 }}
-          onBlur={(e) => update(saveSchnellNotiz(e.target.value))}
-        />
-      </section>
-
-      {/* Schnellzugriff */}
-      <section style={{ marginBottom: 16 }}>
-        <h3>⚡ Schnellzugriff</h3>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {quickAccess.map((q) => (
-            <button key={q.tab} onClick={() => onNavigate(q.tab)} style={{ textAlign: "center", minWidth: 72, padding: 10 }}>
-              <div style={{ fontSize: 24 }}>{q.ico}</div>
-              <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted-c)" }}>{q.lbl}</div>
-            </button>
-          ))}
+        {/* Offene Hausaufgaben */}
+        <div style={panel}>
+          <div style={panelTitle}>📚 Offene Hausaufgaben</div>
+          {h.hausaufgaben.length ? (
+            h.hausaufgaben.map((ha, i) => (
+              <div
+                key={ha.id}
+                onClick={() => onNavigate("schule")}
+                style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.hausaufgaben.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
+              >
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {ha.titel} <span style={{ color: "var(--muted-c)", fontSize: 12 }}>· {ha.fachName}</span>
+                </span>
+                <span style={{ color: ha.ueberfaellig ? "#e5534b" : "var(--muted-c)", flexShrink: 0, fontSize: 12 }}>
+                  {ha.faellig ? dateLabel(ha.faellig) : "—"}
+                </span>
+              </div>
+            ))
+          ) : (
+            <div style={{ color: "var(--muted-c)", fontSize: 13 }}>Alles erledigt. ✅</div>
+          )}
         </div>
-      </section>
+
+        {/* Anstehende Prüfungen */}
+        {h.pruefungen.length > 0 && (
+          <div style={panel}>
+            <div style={panelTitle}>✏️ Anstehende Prüfungen</div>
+            {h.pruefungen.map((p, i) => (
+              <div
+                key={p.id}
+                onClick={() => onNavigate("schule")}
+                style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.pruefungen.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
+              >
+                <span>{p.titel} <span style={{ color: "var(--muted-c)", fontSize: 12 }}>· {p.fachName}</span></span>
+                <span style={{ color: p.inTagen <= 3 ? "#e5534b" : "var(--muted-c)", flexShrink: 0, fontSize: 12 }}>
+                  {p.inTagen === 0 ? "Heute" : p.inTagen === 1 ? "Morgen" : `in ${p.inTagen} Tagen`}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Produktiv-Score */}
+        <div style={panel}>
+          <div style={panelTitle}>Produktiv-Score</div>
+          <div style={{ fontSize: 26, fontWeight: 650 }}>
+            {h.produktiv.score} <span style={{ color: "var(--muted-c)", fontSize: 15, fontWeight: 500 }}>/ 100</span> {h.produktiv.emoji}
+          </div>
+          <div style={{ height: 6, background: "var(--panel-2)", borderRadius: 99, marginTop: 10 }}>
+            <div style={{ height: 6, width: `${h.produktiv.score}%`, background: "var(--accent-c)", borderRadius: 99, transition: "width .4s ease" }} />
+          </div>
+          <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 8 }}>{h.habitsDone}/{h.habitsTotal} Gewohnheiten heute</div>
+        </div>
+
+        {/* Schnell-Notiz */}
+        <div style={panel}>
+          <div style={panelTitle}>📝 Schnell-Notiz</div>
+          <textarea
+            defaultValue={db.schnellNotiz || ""}
+            placeholder="Gedanken, Ideen, To-Do…"
+            style={{ width: "100%", minHeight: 84, resize: "vertical" }}
+            onBlur={(e) => update(saveSchnellNotiz(e.target.value))}
+          />
+        </div>
+
+        {/* Schnellzugriff */}
+        <div style={panel}>
+          <div style={panelTitle}>Schnellzugriff</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+            {quickAccess.map((q) => (
+              <button key={q.tab} onClick={() => onNavigate(q.tab)} style={{ padding: "10px 4px", textAlign: "center" }}>
+                <div style={{ fontSize: 18 }}>{q.ico}</div>
+                <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 3 }}>{q.lbl}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

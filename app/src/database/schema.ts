@@ -465,6 +465,16 @@ export interface GlobalTimer {
   label: string;
 }
 
+export interface DokumentMeta {
+  id: string;
+  name: string;
+  mime: string;
+  size: number;
+  tags: string[];
+  notiz: string;
+  datum: string;
+}
+
 export interface DB {
   pwHash: string | null;
   pinHash: string | null;
@@ -507,6 +517,7 @@ export interface DB {
   globalTimer: GlobalTimer;
   sprachen: Record<string, SprachLernstand>;
   elektriker?: Elektriker;
+  dokumente?: DokumentMeta[];
 }
 
 export function createDefaultDB(): DB {
