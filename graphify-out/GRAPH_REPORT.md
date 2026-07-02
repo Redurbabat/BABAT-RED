@@ -1,8 +1,7 @@
-# Graph Report - BABAT RED  (2026-07-02)
+# Graph Report - .  (2026-07-02)
 
 ## Corpus Check
-- 111 files · ~82,872 words
-- Verdict: corpus is large enough that graph structure adds value.
+- cluster-only mode — file stats not available
 
 ## Summary
 - 1349 nodes · 3263 edges · 73 communities (65 shown, 8 thin omitted)
@@ -10,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `124d92c8`
+- Built from commit: `fcc6c149`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,36 +20,36 @@
 - [[_COMMUNITY_Community 3|Community 3]]
 - [[_COMMUNITY_Community 4|Community 4]]
 - [[_COMMUNITY_Community 5|Community 5]]
-- [[_COMMUNITY_Community 6|Community 6]]
+- [[_COMMUNITY_schema.ts|schema.ts]]
 - [[_COMMUNITY_Community 7|Community 7]]
-- [[_COMMUNITY_Community 8|Community 8]]
+- [[_COMMUNITY_useDB|useDB]]
 - [[_COMMUNITY_Community 9|Community 9]]
 - [[_COMMUNITY_Community 10|Community 10]]
-- [[_COMMUNITY_Community 11|Community 11]]
+- [[_COMMUNITY_App.tsx|App.tsx]]
 - [[_COMMUNITY_Community 12|Community 12]]
-- [[_COMMUNITY_Community 13|Community 13]]
-- [[_COMMUNITY_Community 14|Community 14]]
+- [[_COMMUNITY_esc|esc]]
+- [[_COMMUNITY_iso|iso]]
 - [[_COMMUNITY_Community 15|Community 15]]
 - [[_COMMUNITY_Community 16|Community 16]]
-- [[_COMMUNITY_Community 17|Community 17]]
+- [[_COMMUNITY_useDB.ts|useDB.ts]]
 - [[_COMMUNITY_Community 18|Community 18]]
 - [[_COMMUNITY_Community 19|Community 19]]
 - [[_COMMUNITY_Community 20|Community 20]]
 - [[_COMMUNITY_Community 21|Community 21]]
 - [[_COMMUNITY_Community 22|Community 22]]
-- [[_COMMUNITY_Community 23|Community 23]]
+- [[_COMMUNITY_kalender.js|kalender.js]]
 - [[_COMMUNITY_Community 24|Community 24]]
 - [[_COMMUNITY_Community 25|Community 25]]
-- [[_COMMUNITY_Community 26|Community 26]]
+- [[_COMMUNITY_date.ts|date.ts]]
 - [[_COMMUNITY_Community 27|Community 27]]
 - [[_COMMUNITY_Community 28|Community 28]]
-- [[_COMMUNITY_Community 29|Community 29]]
+- [[_COMMUNITY_fmtDate|fmtDate]]
 - [[_COMMUNITY_Community 30|Community 30]]
 - [[_COMMUNITY_Community 31|Community 31]]
 - [[_COMMUNITY_Community 32|Community 32]]
 - [[_COMMUNITY_Community 33|Community 33]]
 - [[_COMMUNITY_Community 34|Community 34]]
-- [[_COMMUNITY_Community 35|Community 35]]
+- [[_COMMUNITY_BaustelleView.tsx|BaustelleView.tsx]]
 - [[_COMMUNITY_Community 36|Community 36]]
 - [[_COMMUNITY_Community 37|Community 37]]
 - [[_COMMUNITY_Community 38|Community 38]]
@@ -137,7 +136,7 @@ Nodes (46): closeModal(), save(), uid(), addSchuld(), addGewohnheit(), saveEvent
 Cohesion: 0.10
 Nodes (45): buildTagesplan(), getNextGrammName(), GRAMM, NIV_FARBE, NIV_LABEL, NIVEAUS, renderSpDashboard(), renderSpFehler() (+37 more)
 
-### Community 6 - "Community 6"
+### Community 6 - "schema.ts"
 Cohesion: 0.05
 Nodes (41): AutoTracking, AutoTrackingFahrzeug, BlutdruckEintrag, Elektriker, ElFehler, ElPruefungResult, FinanzenExtra, FinanzenState (+33 more)
 
@@ -145,7 +144,7 @@ Nodes (41): AutoTracking, AutoTrackingFahrzeug, BlutdruckEintrag, Elektriker, El
 Cohesion: 0.08
 Nodes (39): delEvent(), addToTrash(), delPruefung(), todoDrop(), addFach(), addHA(), addNote(), addTodo() (+31 more)
 
-### Community 8 - "Community 8"
+### Community 8 - "useDB"
 Cohesion: 0.09
 Nodes (36): FinanzEintrag, Berechnungen(), PruefungAktiv(), Simulator(), CsvImport(), FinanzAnalyse(), MONATE, FinanzUebersicht() (+28 more)
 
@@ -157,7 +156,7 @@ Nodes (35): PasswortEintrag, VaultBox, VaultMeta, hint, authRequest(), AuthRespo
 Cohesion: 0.11
 Nodes (34): Vokabel, Fehlerbuch(), Flashcard(), Grammatik(), GrammThemaDetail(), Mode, Quiz(), SprachDashboard() (+26 more)
 
-### Community 11 - "Community 11"
+### Community 11 - "App.tsx"
 Cohesion: 0.12
 Nodes (21): App(), TABS, Toast(), ToastProps, ElektrikerView(), FinanzenView(), SparzielTracker(), SparzielTrackerProps (+13 more)
 
@@ -165,11 +164,11 @@ Nodes (21): App(), TABS, Toast(), ToastProps, ElektrikerView(), FinanzenView(), 
 Cohesion: 0.10
 Nodes (36): renderStatistik(), finKontoUpdate(), finVermoegenChartHtml(), addDays(), countdownBox(), expandEvents(), iso(), checkAutoBackup() (+28 more)
 
-### Community 13 - "Community 13"
+### Community 13 - "esc"
 Cohesion: 0.08
 Nodes (34): buchCard(), deleteAccount(), einkaufItem(), eventQR(), exportSemesterPDF(), jahresberichtPDF(), kiLernplan(), monatsReportPDF() (+26 more)
 
-### Community 14 - "Community 14"
+### Community 14 - "iso"
 Cohesion: 0.19
 Nodes (17): Gewohnheit, BaustelleView(), updateStreak(), GewohnheitenView(), GewohnheitenViewProps, addGewohnheit(), bestStreak(), calcStreak() (+9 more)
 
@@ -181,7 +180,7 @@ Nodes (28): Fach, FachDetail(), Mode, STUNDEN, TAGE, addFach(), addHausaufgabe()
 Cohesion: 0.08
 Nodes (18): ACHIEVEMENTS, _aiHist, _buildAICtx(), listBackups(), performAutoBackup(), renderXPBar(), _saveWidgetOrder(), sendAIMessage() (+10 more)
 
-### Community 17 - "Community 17"
+### Community 17 - "useDB.ts"
 Cohesion: 0.12
 Nodes (15): createDefaultDB(), DB, Schuld, DBStore, deepMerge(), Listener, uid(), addSchuld() (+7 more)
 
@@ -205,7 +204,7 @@ Nodes (22): dependencies, react, react-dom, tailwindcss, @tailwindcss/vite, devD
 Cohesion: 0.10
 Nodes (19): compilerOptions, allowArbitraryExtensions, allowImportingTsExtensions, erasableSyntaxOnly, jsx, lib, module, moduleDetection (+11 more)
 
-### Community 23 - "Community 23"
+### Community 23 - "kalender.js"
 Cohesion: 0.16
 Nodes (16): backupBanner(), baselFerien(), berichtTable(), calRef, easter(), eventModal(), eventsOnDay(), filterEv() (+8 more)
 
@@ -217,7 +216,7 @@ Nodes (16): addBlutdruck(), addGewicht(), addKalorie(), addKalorieCustom(), addM
 Cohesion: 0.21
 Nodes (16): KalenderEvent, EMPTY, KalenderView(), KalenderViewProps, RECUR_LABELS, addDays(), addEvent(), deleteEvent() (+8 more)
 
-### Community 26 - "Community 26"
+### Community 26 - "date.ts"
 Cohesion: 0.12
 Nodes (24): GesundheitView(), GesundheitViewProps, addBlutdruck(), addGewicht(), addSchlaf(), addWasser(), calcBMI(), deleteBlutdruck() (+16 more)
 
@@ -229,7 +228,7 @@ Nodes (14): ALL_VIEWS, checkBackupReminder(), closeInlineSearch(), forgotPasswor
 Cohesion: 0.12
 Nodes (16): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, noEmit, noFallthroughCasesInSwitch (+8 more)
 
-### Community 29 - "Community 29"
+### Community 29 - "fmtDate"
 Cohesion: 0.15
 Nodes (16): bEntries(), bRange(), printStunden(), siteName(), dayEvents(), printStundenPro(), shareStundenzettel(), shareTermin() (+8 more)
 
@@ -253,7 +252,7 @@ Nodes (15): renderAll(), unlockSync(), addArbeit(), resizeImage(), stempelEnde()
 Cohesion: 0.13
 Nodes (14): background_color, categories, description, dir, display, icons, lang, name (+6 more)
 
-### Community 35 - "Community 35"
+### Community 35 - "BaustelleView.tsx"
 Cohesion: 0.23
 Nodes (12): BaustelleEintrag, BaustelleViewProps, TYP_ICONS, addEintrag(), addSite(), deleteEintrag(), deleteSite(), entryHours() (+4 more)
 
@@ -361,11 +360,11 @@ Nodes (7): EinkaufItem, EinkaufslisteView(), EinkaufslisteViewProps, addEinkauf(
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `save()` connect `Community 4` to `Community 0`, `Community 1`, `Community 2`, `Community 5`, `Community 7`, `Community 12`, `Community 13`, `Community 16`, `Community 19`, `Community 23`, `Community 24`, `Community 27`, `Community 32`, `Community 33`, `Community 37`, `Community 39`, `Community 42`, `Community 45`, `Community 46`, `Community 48`, `Community 49`, `Community 50`, `Community 51`, `Community 53`, `Community 54`, `Community 55`, `Community 56`, `Community 57`, `Community 58`?**
+- **Why does `save()` connect `Community 4` to `Community 0`, `Community 1`, `Community 2`, `Community 5`, `Community 7`, `Community 12`, `esc`, `Community 16`, `Community 19`, `kalender.js`, `Community 24`, `Community 27`, `Community 32`, `Community 33`, `Community 37`, `Community 39`, `Community 42`, `Community 45`, `Community 46`, `Community 48`, `Community 49`, `Community 50`, `Community 51`, `Community 53`, `Community 54`, `Community 55`, `Community 56`, `Community 57`, `Community 58`?**
   _High betweenness centrality (0.096) - this node is a cross-community bridge._
-- **Why does `iso()` connect `Community 12` to `Community 0`, `Community 1`, `Community 2`, `Community 4`, `Community 5`, `Community 7`, `Community 13`, `Community 18`, `Community 19`, `Community 23`, `Community 24`, `Community 29`, `Community 33`, `Community 37`, `Community 44`, `Community 46`, `Community 49`, `Community 51`, `Community 53`, `Community 56`?**
+- **Why does `iso()` connect `Community 12` to `Community 0`, `Community 1`, `Community 2`, `Community 4`, `Community 5`, `Community 7`, `esc`, `Community 18`, `Community 19`, `kalender.js`, `Community 24`, `fmtDate`, `Community 33`, `Community 37`, `Community 44`, `Community 46`, `Community 49`, `Community 51`, `Community 53`, `Community 56`?**
   _High betweenness centrality (0.044) - this node is a cross-community bridge._
-- **Why does `esc()` connect `Community 13` to `Community 0`, `Community 1`, `Community 2`, `Community 5`, `Community 7`, `Community 39`, `Community 42`, `Community 44`, `Community 12`, `Community 16`, `Community 18`, `Community 19`, `Community 23`, `Community 56`, `Community 57`, `Community 27`, `Community 29`?**
+- **Why does `esc()` connect `esc` to `Community 0`, `Community 1`, `Community 2`, `Community 5`, `Community 7`, `Community 39`, `Community 42`, `Community 44`, `Community 12`, `Community 16`, `Community 18`, `Community 19`, `kalender.js`, `Community 56`, `Community 57`, `Community 27`, `fmtDate`?**
   _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Are the 185 inferred relationships involving `save()` (e.g. with `checkBackupReminder()` and `gateLang()`) actually correct?**
   _`save()` has 185 INFERRED edges - model-reasoned connections that need verification._
