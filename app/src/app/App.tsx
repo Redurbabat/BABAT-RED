@@ -29,100 +29,139 @@ import { dailyBrainUpdate } from "../features/agenten/services/AutomationService
 import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
-import { MotionNavButton, MotionPage, SpaceSwitchPulse } from "../components/motion/MotionShell";
+import { MotionPage } from "../components/motion/MotionShell";
+import { CouncilOverview, FinanceOsOverview, LearningOsOverview, MockSpaceOverview, RedOsDashboard } from "./RedOsDashboard";
+import { RedOsShell } from "./RedOsShell";
+import type { SpaceId, TabId } from "./redOsSpaces";
+import { getSpace, spaceFromTab } from "./redOsSpaces";
 
-const TABS = [
-  { id: "home", label: "🏠 Home" },
-  { id: "wissen", label: "🧠 Wissen" },
-  { id: "lernen", label: "🎒 Lernen" },
-  { id: "redai", label: "🤖 RED AI" },
-  { id: "finanzen", label: "💰 Finanzen" },
-  { id: "gewohnheiten", label: "🏅 Gewohnheiten" },
-  { id: "ziele", label: "🎯 Ziele" },
-  { id: "buecher", label: "📚 Bücher" },
-  { id: "einkaufsliste", label: "🛒 Einkaufsliste" },
-  { id: "kontakte", label: "👥 Kontakte" },
-  { id: "notfall", label: "🚨 Notfall" },
-  { id: "tagebuch", label: "📖 Tagebuch" },
-  { id: "dokumente", label: "📄 Dokumente" },
-  { id: "flashcards", label: "🃏 Lernkarten" },
-  { id: "rezepte", label: "🍳 Rezepte" },
-  { id: "auto", label: "🚗 Auto" },
-  { id: "erinnerungen", label: "🔔 Erinnerungen" },
-  { id: "kalender", label: "📅 Kalender" },
-  { id: "baustelle", label: "🚧 Baustelle" },
-  { id: "gesundheit", label: "💪 Gesundheit" },
-  { id: "schule", label: "🎓 Schule" },
-  { id: "sprachen", label: "🗣️ Sprachen" },
-  { id: "elektriker", label: "⚡ Elektriker" },
-  { id: "passwort", label: "🔑 Passwort-Tresor" },
-  { id: "einstellungen", label: "⚙️ Einstellungen" },
-  { id: "statistik", label: "📊 Statistik" },
-] as const;
+const TAB_KEY = "redOs.activeTab";
+const SPACE_KEY = "redOs.activeSpace";
+
+function isTabId(value: string | null): value is TabId {
+  return !!value;
+}
+
+function isSpaceId(value: string | null): value is SpaceId {
+  return [
+    "dashboard",
+    "learning",
+    "finance",
+    "knowledge",
+    "documents",
+    "projects",
+    "health",
+    "wardrobe",
+    "council",
+    "settings",
+  ].includes(value ?? "");
+}
 
 function App() {
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("home");
+  const [tab, setTab] = useState<TabId>(() => {
+    const saved = localStorage.getItem(TAB_KEY);
+    return isTabId(saved) ? saved : "dashboard";
+  });
+  const [space, setSpace] = useState<SpaceId>(() => {
+    const saved = localStorage.getItem(SPACE_KEY);
+    return isSpaceId(saved) ? saved : spaceFromTab(tab);
+  });
   const { message, showToast } = useToast();
-  const activeTab = TABS.find((t) => t.id === tab);
 
-  // RED OS: Daily Brain Update — 1x pro Tag beim App-Start (siehe AutomationService)
   useEffect(() => {
     dbStore.update(dailyBrainUpdate());
   }, []);
 
+  useEffect(() => {
+    localStorage.setItem(TAB_KEY, tab);
+    localStorage.setItem(SPACE_KEY, space);
+  }, [tab, space]);
+
+  const navigate = (nextTab: TabId) => {
+    setTab(nextTab);
+    setSpace(spaceFromTab(nextTab));
+  };
+
+  const changeSpace = (nextSpace: SpaceId) => {
+    const next = getSpace(nextSpace);
+    setSpace(nextSpace);
+    setTab(next.tab);
+  };
+
   return (
-    <div className="shell">
-      <nav className="sidebar" aria-label="Bereiche">
-        <div className="brand">BABAT <span>RED</span></div>
-        {TABS.map((t) => {
-          const sp = t.label.indexOf(" ");
-          const ico = t.label.slice(0, sp);
-          const lbl = t.label.slice(sp + 1);
-          return (
-            <MotionNavButton
-              key={t.id}
-              className={`nav-item${tab === t.id ? " active" : ""}`}
-              onClick={() => setTab(t.id)}
-            >
-              <span className="ico">{ico}</span>
-              <span className="lbl">{lbl}</span>
-            </MotionNavButton>
-          );
-        })}
-      </nav>
-      <main className="content">
-      <SpaceSwitchPulse activeLabel={activeTab?.label ?? "BABAT RED"} />
+    <RedOsShell activeSpace={space} activeTab={tab} onSpaceChange={changeSpace} onNavigate={navigate}>
       <MotionPage motionKey={tab}>
-        {tab === "wissen" && <WissenView showToast={showToast} />}
+        {tab === "dashboard" && <RedOsDashboard onNavigate={navigate} onSpace={changeSpace} />}
+        {tab === "home" && <HomeView onNavigate={(target) => navigate(target as TabId)} />}
+
+        {tab === "learning" && <LearningOsOverview onNavigate={navigate} />}
         {tab === "lernen" && <LernenView showToast={showToast} />}
-        {tab === "redai" && <RedAiView showToast={showToast} />}
-        {tab === "home" && <HomeView onNavigate={(t) => setTab(t as (typeof TABS)[number]["id"])} />}
+        {tab === "schule" && <SchuleView showToast={showToast} />}
+        {tab === "elektriker" && <ElektrikerView showToast={showToast} />}
+        {tab === "flashcards" && <FlashcardsView showToast={showToast} />}
+
+        {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}
-        {tab === "gewohnheiten" && <GewohnheitenView showToast={showToast} />}
+
+        {tab === "knowledge" && <WissenView showToast={showToast} />}
+        {tab === "wissen" && <WissenView showToast={showToast} />}
+
+        {tab === "documents" && <Dokus showToast={showToast} />}
+        {tab === "dokumente" && <DokumenteView showToast={showToast} />}
+
+        {tab === "projects" && (
+          <MockSpaceOverview title="Projects" subtitle="Projekt-Cockpit für BABAT RED, Ziele, Termine und Baustellen. Erste Version mit bestehenden Modulen verbunden.">
+            <button onClick={() => navigate("ziele")}>Ziele</button>
+            <button onClick={() => navigate("kalender")}>Kalender</button>
+            <button onClick={() => navigate("baustelle")}>Baustelle</button>
+          </MockSpaceOverview>
+        )}
         {tab === "ziele" && <ZieleView showToast={showToast} />}
+        {tab === "kalender" && <KalenderView showToast={showToast} />}
+        {tab === "baustelle" && <BaustelleView showToast={showToast} />}
+
+        {tab === "health" && (
+          <MockSpaceOverview title="Health" subtitle="Gesundheit, Gewohnheiten und Tagebuch bleiben als stabile Module verfügbar.">
+            <button onClick={() => navigate("gesundheit")}>Gesundheit</button>
+            <button onClick={() => navigate("gewohnheiten")}>Gewohnheiten</button>
+            <button onClick={() => navigate("tagebuch")}>Tagebuch</button>
+          </MockSpaceOverview>
+        )}
+        {tab === "gesundheit" && <GesundheitView showToast={showToast} />}
+        {tab === "gewohnheiten" && <GewohnheitenView showToast={showToast} />}
+        {tab === "tagebuch" && <TagebuchView showToast={showToast} />}
+
+        {tab === "wardrobe" && (
+          <MockSpaceOverview title="Wardrobe" subtitle="Mockup-Space für Kleidung, Stil und Inventar. Noch ohne echte Datenfunktionen." />
+        )}
+
+        {tab === "council" && <CouncilOverview />}
+        {tab === "redai" && <RedAiView showToast={showToast} />}
+
+        {tab === "settings" && <EinstellungenView showToast={showToast} />}
+        {tab === "einstellungen" && <EinstellungenView showToast={showToast} />}
+        {tab === "passwort" && <PasswortView showToast={showToast} />}
+
         {tab === "buecher" && <BuecherView showToast={showToast} />}
         {tab === "einkaufsliste" && <EinkaufslisteView showToast={showToast} />}
         {tab === "kontakte" && <KontakteView showToast={showToast} />}
         {tab === "notfall" && <NotfallView showToast={showToast} />}
-        {tab === "tagebuch" && <TagebuchView showToast={showToast} />}
-        {tab === "dokumente" && <DokumenteView showToast={showToast} />}
-        {tab === "flashcards" && <FlashcardsView showToast={showToast} />}
         {tab === "rezepte" && <RezepteView showToast={showToast} />}
         {tab === "auto" && <AutoView showToast={showToast} />}
         {tab === "erinnerungen" && <ErinnerungenView showToast={showToast} />}
-        {tab === "kalender" && <KalenderView showToast={showToast} />}
-        {tab === "baustelle" && <BaustelleView showToast={showToast} />}
-        {tab === "gesundheit" && <GesundheitView showToast={showToast} />}
-        {tab === "schule" && <SchuleView showToast={showToast} />}
         {tab === "sprachen" && <SprachenView showToast={showToast} />}
-        {tab === "elektriker" && <ElektrikerView showToast={showToast} />}
-        {tab === "passwort" && <PasswortView showToast={showToast} />}
-        {tab === "einstellungen" && <EinstellungenView showToast={showToast} />}
         {tab === "statistik" && <StatistikView />}
       </MotionPage>
       <Toast message={message} />
-      </main>
-    </div>
+    </RedOsShell>
+  );
+}
+
+function Dokus({ showToast }: { showToast: (msg: string) => void }) {
+  return (
+    <MockSpaceOverview title="Documents" subtitle="Dokumenten-Space mit bestehender Dokumentenverwaltung und späteren Vorlagen.">
+      <DokumenteView showToast={showToast} />
+    </MockSpaceOverview>
   );
 }
 

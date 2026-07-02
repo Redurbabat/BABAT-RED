@@ -1,0 +1,211 @@
+import type React from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useDB } from "../hooks/useDB";
+import { saveProfil, toggleDark } from "../features/einstellungen/services/EinstellungenService";
+import type { SpaceId, TabId } from "./redOsSpaces";
+import { getSpace, SPACES } from "./redOsSpaces";
+
+type RedOsShellProps = {
+  activeSpace: SpaceId;
+  activeTab: TabId;
+  onSpaceChange: (space: SpaceId) => void;
+  onNavigate: (tab: TabId) => void;
+  children: React.ReactNode;
+};
+
+const COLLAPSE_KEY = "redOs.sidebarCollapsed";
+
+export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, children }: RedOsShellProps) {
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === "1");
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [db, update] = useDB();
+  const space = getSpace(activeSpace);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
+  }, [collapsed]);
+
+  const shellStyle = { "--active-accent": space.accent } as React.CSSProperties;
+  const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
+
+  return (
+    <div className={`red-os-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle}>
+      <div className="red-background" aria-hidden="true" />
+      <aside className="red-sidebar" aria-label="RED OS Spaces">
+        <div className="red-brand">
+          <button className="red-mobile-trigger" onClick={() => setMobileOpen((open) => !open)} aria-label="Navigation öffnen">
+            ☰
+          </button>
+          <div className="red-brand-mark">R</div>
+          <div className="red-brand-copy">
+            <strong>BABAT RED</strong>
+            <span>Personal OS</span>
+          </div>
+          <button className="red-collapse" onClick={() => setCollapsed((value) => !value)} aria-label="Sidebar einklappen">
+            {collapsed ? ">" : "<"}
+          </button>
+        </div>
+
+        <div className={`red-space-nav${mobileOpen ? " mobile-open" : ""}`}>
+          {SPACES.map((item) => (
+            <button
+              key={item.id}
+              className={`red-space-item${activeSpace === item.id ? " active" : ""}`}
+              style={{ "--space-accent": item.accent } as React.CSSProperties}
+              onClick={() => {
+                onSpaceChange(item.id);
+                setMobileOpen(false);
+              }}
+              title={item.label}
+            >
+              <span className="red-space-icon">{item.icon}</span>
+              <span className="red-space-label">{item.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="red-sidebar-footer">
+          <button className="red-profile-button" onClick={() => setProfileOpen((open) => !open)} aria-expanded={profileOpen}>
+            <span className="red-avatar">{db.profil.emoji || initials}</span>
+            <span>
+              <strong>{db.profil.name || "Profil"}</strong>
+              <small>{db.settings.workspace || "privat"}</small>
+            </span>
+          </button>
+          <AnimatePresence>
+            {profileOpen && (
+              <ProfilePopover
+                name={db.profil.name}
+                emoji={db.profil.emoji}
+                email={db.profil.email}
+                onClose={() => setProfileOpen(false)}
+                onSave={(name, emoji, email) => update(saveProfil(name, emoji, email))}
+                onTheme={() => update(toggleDark())}
+                onSettings={() => {
+                  onNavigate("settings");
+                  setProfileOpen(false);
+                }}
+                reduceMotion={!!reduceMotion}
+              />
+            )}
+          </AnimatePresence>
+        </div>
+      </aside>
+
+      <section className="red-main-frame">
+        <header className="red-topbar">
+          <div>
+            <span>{space.tone}</span>
+            <strong>{space.label}</strong>
+          </div>
+          <button className="red-command-search" onClick={() => window.alert("Command Palette Mockup: Suche, Aktionen und Space-Wechsel werden hier gebündelt.")}>
+            <span>⌘</span>
+            Search RED OS
+          </button>
+        </header>
+
+        <div className="red-workspace">
+          <nav className="red-section-sidebar" aria-label={`${space.label} Navigation`}>
+            <div className="red-section-title">
+              <span>{space.icon}</span>
+              <strong>{space.shortLabel}</strong>
+            </div>
+            {space.nav.map((item) => (
+              <button
+                key={item.id}
+                className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
+                onClick={() => item.tab && onNavigate(item.tab)}
+                disabled={!item.tab}
+                title={item.description || item.label}
+              >
+                <span>{item.icon}</span>
+                <strong>{item.label}</strong>
+              </button>
+            ))}
+          </nav>
+
+          <motion.main
+            className="red-main-content"
+            key={`${activeSpace}-${activeTab}`}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {children}
+          </motion.main>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function ProfilePopover({
+  name,
+  emoji,
+  email,
+  onSave,
+  onTheme,
+  onSettings,
+  onClose,
+  reduceMotion,
+}: {
+  name: string;
+  emoji: string;
+  email: string;
+  onSave: (name: string, emoji: string, email: string) => void;
+  onTheme: () => void;
+  onSettings: () => void;
+  onClose: () => void;
+  reduceMotion: boolean;
+}) {
+  const [draftName, setDraftName] = useState(name || "");
+  const [draftEmoji, setDraftEmoji] = useState(emoji || "🙂");
+  const [draftEmail, setDraftEmail] = useState(email || "");
+  const [role, setRole] = useState("Elektriker in Ausbildung · Ziel Note 6");
+
+  return (
+    <motion.div
+      className="red-profile-popover"
+      initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.98 }}
+      animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+      exit={reduceMotion ? undefined : { opacity: 0, y: 8, scale: 0.98 }}
+      transition={{ duration: 0.18 }}
+    >
+      <div className="red-profile-head">
+        <span>{draftEmoji}</span>
+        <div>
+          <strong>Profil</strong>
+          <small>Direkt bearbeiten</small>
+        </div>
+        <button onClick={onClose} aria-label="Profil schließen">×</button>
+      </div>
+      <label>
+        Profilbild / Emoji
+        <input value={draftEmoji} maxLength={4} onChange={(event) => setDraftEmoji(event.target.value)} />
+      </label>
+      <label>
+        Name
+        <input value={draftName} onChange={(event) => setDraftName(event.target.value)} />
+      </label>
+      <label>
+        Rolle / Ziel
+        <input value={role} onChange={(event) => setRole(event.target.value)} />
+      </label>
+      <label>
+        E-Mail
+        <input type="email" value={draftEmail} onChange={(event) => setDraftEmail(event.target.value)} />
+      </label>
+      <div className="red-profile-actions">
+        <button onClick={() => onSave(draftName, draftEmoji, draftEmail)}>Speichern</button>
+        <button onClick={onTheme}>Theme wechseln</button>
+        <button onClick={onSettings}>Settings</button>
+        <button onClick={() => window.alert("Safe Mode Mockup: Schutzfunktionen bleiben an bestehende Passwort- und Backup-Module gekoppelt.")}>
+          Safe Mode
+        </button>
+      </div>
+    </motion.div>
+  );
+}
