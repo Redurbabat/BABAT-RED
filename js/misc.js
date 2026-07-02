@@ -2511,8 +2511,8 @@ window.runGlobalSearch=function(){
 
 /* Kontakte: Geburtstage Countdown */
 (()=>{
-  if(typeof renderKontakte!=="function")return;
-  const _origRenderKontakte=renderKontakte;
+  if(typeof window.renderKontakte!=="function")return;
+  const _origRenderKontakte=window.renderKontakte;
   window.renderKontakte=function(){
     _origRenderKontakte();
     const el=document.getElementById("view-kontakte");

@@ -38,7 +38,7 @@ const WORKSPACES = [
       {id:"niv", lbl:"NIV", ico:"⚠", view:"home", before:()=>{electricSpacePage="niv";}},
       {id:"subjects", lbl:"Fächer", ico:"▦", view:"home", before:()=>{electricSpacePage="subjects";}},
       {id:"abu", lbl:"ABU", ico:"Aa", view:"home", before:()=>{electricSpacePage="abu";}},
-      {id:"reports", lbl:"Reports", ico:"▦", view:"statistik"},
+      {id:"reports", lbl:"Reports", ico:"▦", view:"home", before:()=>{electricSpacePage="reports";}},
       {id:"settings", lbl:"Settings", ico:"⚙", view:"home", before:()=>{electricSpacePage="settings";}},
     ]
   },
@@ -87,16 +87,6 @@ const WORKSPACES = [
     tabs: [
       {id:"settings", lbl:"Settings", ico:"⚙", view:"einstellungen"},
       {id:"account", lbl:"Account", ico:"◎", view:"home"},
-    ]
-  },
-  {
-    id: "elektriker", name: "Elektriker", ico: "⚡", color: "#dc2626",
-    tabs: [
-      {id:"el_dashboard",  lbl:"Dashboard",    ico:"🏠", view:"elektriker", before:()=>{_elView="dashboard";}},
-      {id:"el_theorie",    lbl:"Theorie",      ico:"📚", view:"elektriker", before:()=>{_elView="theorie";}},
-      {id:"el_berechnung", lbl:"Rechner",      ico:"🧮", view:"elektriker", before:()=>{_elView="berechnungen";}},
-      {id:"el_simulator",  lbl:"Simulator",    ico:"🔌", view:"elektriker", before:()=>{_elView="simulator";}},
-      {id:"el_pruefungen", lbl:"Prüfungen",    ico:"📝", view:"elektriker", before:()=>{_elView="pruefungen";}},
     ]
   },
 ];
@@ -202,11 +192,13 @@ function profileDockDoubleClick(event){
 
 function showProfilePage(){
   closeMenu();
+  closeModal();
   showView("profil");
   renderProfilePage();
 }
 
 function openProfileMoreMenu(){
+  closeMenu();
   const detail=(title,subtitle)=>()=>showProfileMoreDetail(title,subtitle);
   const sections=[
     ["Dein Konto",[
@@ -319,6 +311,8 @@ function openWorkspacePicker(){
 
 function showWorkspace(wsId, skipSave){
   const ws = getWs(wsId);
+  if(typeof closeModal==="function") closeModal();
+  if(typeof closeMenu==="function") closeMenu();
   if(!skipSave){ DB.settings.workspace=wsId; DB.settings.activeTab=null; save(); }
   if(wsId==="finanzen") financeSpacePage="overview";
   if(wsId==="elektriker") electricSpacePage="overview";
@@ -366,6 +360,8 @@ function showWsTab(wsId, tabId){
   const ws=getWs(wsId);
   const tab=ws.tabs.find(t=>t.id===tabId);
   if(!tab) return;
+  if(typeof closeModal==="function") closeModal();
+  if(typeof closeMenu==="function") closeMenu();
   DB.settings.workspace=wsId;
   DB.settings.activeTab=tabId;
   save();
@@ -545,6 +541,7 @@ function renderElectricPage(el,page,hours,sites){
   const data={
     projects:["Projekte","Aktive Baustellen, Auftragsnummern, offene Arbeiten und nächste Schritte.","Baustellen öffnen","Material"],
     material:["Material","Materiallisten, Werkzeuge, Kabel, Rohre, Dosen, Automaten und Verbrauchsmaterial.","Materialliste starten","Schemas"],
+    reports:["Reports","Monatsstunden, Baustellen, Rapporte, Kilometer und offene Abschlüsse in einem Elektriker-Bericht.","Baustellen öffnen","Material"],
     settings:["Settings","Elektriker-Core Einstellungen für Rapport, Lohn, Spesen und Standard-Baustelle.","Einstellungen","Space wechseln"]
   }[page]||["Elektriker","Eigener Elektriker-Bereich.","Baustellen","Space wechseln"];
   el.innerHTML=`<section class="electric-page">
@@ -881,11 +878,11 @@ function showEditProfile(){
       <label><span>Pronomen</span><input id="pe_pronouns" placeholder="Pronomen" value="${esc(DB.profil?.pronomen||"")}"></label>
       <label><span>Bio</span><input id="pe_bio" placeholder="Bio" value="${esc(DB.profil?.bio||"")}"></label>
       <label><span>Links</span><input id="pe_links" placeholder="Links hinzufuegen" value="${esc(DB.profil?.links||"")}"></label>
-      <button class="profile-edit-row" type="button"><span>Banner</span><em>Banner hinzufuegen ›</em></button>
-      <button class="profile-edit-row" type="button"><span>Raster neu anordnen</span><em>Neu ›</em></button>
-      <button class="profile-edit-row" type="button"><span>Geschlecht</span><em>${esc(DB.profil?.geschlecht||"Mann")} ›</em></button>
-      <button class="profile-edit-blue" type="button">Zu professionellem Konto wechseln</button>
-      <button class="profile-edit-blue" type="button">Einstellungen zu personenbezogenen Informationen</button>
+      <button class="profile-edit-row" type="button" onclick="showToast('Banner-Funktion ist vorbereitet')"><span>Banner</span><em>Banner hinzufuegen ›</em></button>
+      <button class="profile-edit-row" type="button" onclick="showToast('Raster kann spaeter sortiert werden')"><span>Raster neu anordnen</span><em>Neu ›</em></button>
+      <button class="profile-edit-row" type="button" onclick="cycleProfileGender()"><span>Geschlecht</span><em id="pe_gender_label">${esc(DB.profil?.geschlecht||"Mann")} ›</em></button>
+      <button class="profile-edit-blue" type="button" onclick="showToast('Professionelles Konto ist vorbereitet')">Zu professionellem Konto wechseln</button>
+      <button class="profile-edit-blue" type="button" onclick="openProfileMoreMenu()">Einstellungen zu personenbezogenen Informationen</button>
     </div>
   </div>`;
 }
@@ -896,11 +893,21 @@ function saveProfileEdit(){
   DB.profil.pronomen=val("pe_pronouns");
   DB.profil.bio=val("pe_bio");
   DB.profil.links=val("pe_links");
+  const genderLabel=document.getElementById("pe_gender_label");
+  if(genderLabel) DB.profil.geschlecht=genderLabel.textContent.replace("›","").trim();
   save();
   if(typeof updateAvatar==="function")updateAvatar();
   closeModal();
   renderProfilePage();
   showToast("Profil gespeichert");
+}
+
+function cycleProfileGender(){
+  const values=["Mann","Frau","Divers","Nicht angeben"];
+  const label=document.getElementById("pe_gender_label");
+  const current=(label?.textContent||"Mann").replace("›","").trim();
+  const next=values[(values.indexOf(current)+1+values.length)%values.length]||values[0];
+  if(label) label.textContent=next+" ›";
 }
 
 /* helper: toggle habit from dashboard without switching view */
@@ -1418,5 +1425,6 @@ Object.assign(window,{
   showElectricTopic,
   renderProfilePage,
   showEditProfile,
+  cycleProfileGender,
   saveProfileEdit
 });
