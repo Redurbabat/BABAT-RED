@@ -138,6 +138,17 @@ const ELECTRIC_SUBJECTS = [
   }
 ];
 
+const ELECTRIC_NIV_CARDS = [
+  ["Art. 3 Sicherheit","Installationen muessen nach anerkannten Regeln der Technik erstellt, geaendert, instand gehalten und kontrolliert werden. Sie duerfen Menschen, Tiere und Sachen nicht gefaehrden."],
+  ["Art. 7 Bewilligung","Wer in eigener Verantwortung Installationsarbeiten ausfuehrt, braucht eine Installationsbewilligung und muss fachkundig sein."],
+  ["Art. 8 Fachkunde","Fachkundig ist insbesondere, wer die hoehere Fachpruefung als Elektroinstallations- und Sicherheitsexperte bestanden hat."],
+  ["Art. 10a Montage-Elektriker","Montage-Elektriker EFZ duerfen nur Installationen in Betrieb nehmen, die von ihrer Ausbildung erfasst sind. Anderes nur unter Aufsicht."],
+  ["Lernende und Hilfskraefte","Installationsarbeiten nur unter Anleitung und Aufsicht von fachkundigen Personen oder berechtigten Personen."],
+  ["Sicherheitsnachweis","Der SiNa beschreibt Installation, Normen, Kontrollperiode, Installateur und Ergebnisse der Schluss-/Abnahmekontrolle."],
+  ["Unabhaengigkeit","Abnahme-, periodische und Stichprobenkontrollen muessen unabhaengig sein. Eigene Arbeit selber kontrollieren reicht nicht."],
+  ["Privat ohne Bewilligung","Nur einfache Arbeiten wie Leuchten montieren oder einzelne Schalter/Steckdosen ersetzen, wenn die Bedingungen wie RCD 30 mA erfuellt sind."]
+];
+
 const ELECTRIC_SCHEMAS = [
   {
     id:"light", title:"Lichtschaltung", subtitle:"Einpoliger Schalter mit Lampe",
@@ -185,15 +196,30 @@ let electricSimState = {
 };
 
 const ELECTRIC_PART_LIBRARY = [
-  {type:"feed", label:"L", name:"Phase L", terminals:["L"], x:10, y:24},
-  {type:"neutral", label:"N", name:"Neutralleiter", terminals:["N"], x:10, y:48},
-  {type:"earth", label:"PE", name:"Schutzleiter", terminals:["PE"], x:10, y:70},
-  {type:"breaker", label:"LS", name:"Leitungsschutz", terminals:["in","out"], x:28, y:24},
-  {type:"rcd", label:"FI", name:"RCD/FI", terminals:["L","N"], x:28, y:48},
-  {type:"switch", label:"S1", name:"Schalter", terminals:["in","out"], x:48, y:32},
-  {type:"socket", label:"T13", name:"Steckdose", terminals:["L","N","PE"], x:70, y:45},
-  {type:"lamp", label:"E1", name:"Lampe", terminals:["L","N","PE"], x:72, y:28},
-  {type:"motor", label:"M", name:"Motor", terminals:["L1","L2","L3","PE"], x:72, y:64}
+  {group:"Einspeisung", type:"feed", label:"L", name:"Phase L", terminals:["L"], x:10, y:24},
+  {group:"Einspeisung", type:"feed3", label:"L1 L2 L3", name:"Drehstromquelle", terminals:["L1","L2","L3"], x:10, y:18},
+  {group:"Einspeisung", type:"neutral", label:"N", name:"Neutralleiter", terminals:["N"], x:10, y:48},
+  {group:"Einspeisung", type:"earth", label:"PE", name:"Schutzleiter", terminals:["PE"], x:10, y:70},
+  {group:"Schutz", type:"breaker", label:"LS", name:"Leitungsschutz", terminals:["in","out"], x:28, y:24},
+  {group:"Schutz", type:"fuse", label:"FU", name:"Sicherung", terminals:["in","out"], x:26, y:18},
+  {group:"Schutz", type:"rcd", label:"FI", name:"RCD/FI 30 mA", terminals:["L","N"], x:28, y:48},
+  {group:"Schutz", type:"overload", label:"F1", name:"Motorschutz/Überlast", terminals:["1","2","3","4","5","6"], x:52, y:68},
+  {group:"Bedienung", type:"switch", label:"S1", name:"Schalter", terminals:["in","out"], x:48, y:32},
+  {group:"Bedienung", type:"pushNO", label:"NO", name:"Taster Schliesser", terminals:["13","14"], x:42, y:24},
+  {group:"Bedienung", type:"pushNC", label:"NC", name:"Taster Oeffner", terminals:["11","12"], x:42, y:42},
+  {group:"Bedienung", type:"selector", label:"S", name:"Wahlschalter", terminals:["1","2","3","4"], x:40, y:56},
+  {group:"Steuerung", type:"contactor", label:"K", name:"Schuetz Spule", terminals:["A1","A2"], x:58, y:28},
+  {group:"Steuerung", type:"contactNO", label:"K NO", name:"Hilfskontakt Schliesser", terminals:["13","14"], x:58, y:42},
+  {group:"Steuerung", type:"contactNC", label:"K NC", name:"Hilfskontakt Oeffner", terminals:["21","22"], x:58, y:56},
+  {group:"Steuerung", type:"timer", label:"KT", name:"Zeitrelais", terminals:["A1","A2","15","18"], x:58, y:70},
+  {group:"Verbraucher", type:"socket", label:"T13", name:"Steckdose", terminals:["L","N","PE"], x:70, y:45},
+  {group:"Verbraucher", type:"lamp", label:"E1", name:"Lampe", terminals:["L","N","PE"], x:72, y:28},
+  {group:"Verbraucher", type:"motor", label:"M", name:"Motor 3~", terminals:["U","V","W","PE"], x:74, y:64},
+  {group:"Verbraucher", type:"psu", label:"24V", name:"Netzteil", terminals:["L","N","+","-"], x:76, y:50},
+  {group:"Anzeige", type:"indicator", label:"H", name:"Meldeleuchte", terminals:["L","N"], x:82, y:28},
+  {group:"Anzeige", type:"buzzer", label:"BZ", name:"Summer", terminals:["+","-"], x:82, y:44},
+  {group:"Klemmen", type:"terminal", label:"X", name:"Klemme", terminals:["1","2"], x:34, y:72},
+  {group:"Klemmen", type:"bridge", label:"BR", name:"Bruecke", terminals:["1","2","3"], x:34, y:82}
 ];
 
 function getWs(id){ return WORKSPACES.find(w=>w.id===id)||WORKSPACES[0]; }
@@ -601,6 +627,7 @@ function renderElectricSubjectsPage(el){
 
 function renderElectricSubjectDetail(el,id){
   const s=ELECTRIC_SUBJECTS.find(x=>x.id===id)||ELECTRIC_SUBJECTS[0];
+  const nivCards=id==="niv"?`<div class="electric-list"><h2>NIV Lernkarten</h2>${ELECTRIC_NIV_CARDS.map((c,i)=>`<button class="electric-list-row" onclick="showElectricNivCard(${i})"><strong>${c[0]}</strong><span>${c[1]}</span></button>`).join("")}</div>`:"";
   el.innerHTML=`<section class="electric-page">
     <button class="electric-back" onclick="showWsTab('elektriker','subjects')">‹ Fächer</button>
     <div class="electric-kicker">${s.tag}</div>
@@ -615,8 +642,19 @@ function renderElectricSubjectDetail(el,id){
       <div class="electric-list"><h2>Themen</h2>${s.topics.map(t=>`<button class="electric-list-row" onclick="showElectricTopic('${s.id}','${t.replace(/'/g,"")}')"><strong>${t}</strong><span>Erklärung öffnen</span></button>`).join("")}</div>
       <div class="electric-list"><h2>Üben</h2>${s.practice.map(t=>`<button class="electric-list-row" onclick="showElectricTopic('${s.id}','${t.replace(/'/g,"")}')"><strong>${t}</strong><span>Praxisaufgabe</span></button>`).join("")}</div>
     </div>
+    ${nivCards}
     <div class="electric-summary"><strong>Zusammenfassung</strong><span>${s.title}: zuerst Schema/Regel verstehen, dann Material wählen, sauber montieren, sicher prüfen und kurz dokumentieren.</span></div>
   </section>`;
+}
+
+function showElectricNivCard(index){
+  const c=ELECTRIC_NIV_CARDS[index]||ELECTRIC_NIV_CARDS[0];
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card electric-topic-modal">
+    <h2>${esc(c[0])}</h2>
+    <p>${esc(c[1])}</p>
+    <div class="electric-summary"><strong>Pruefungsfrage</strong><span>Kannst du dazu sagen: Wer darf es? Unter welcher Bedingung? Wie wird die Sicherheit nachgewiesen?</span></div>
+    <button class="grad" onclick="closeModal()">Gemerkt</button>
+  </div></div>`;
 }
 
 function renderElectricQuizPage(el){
@@ -788,7 +826,7 @@ function electricPartTerminalType(key){
   const [id,terminal]=key.split(":");
   const p=electricGetPart(id);
   if(!p) return "";
-  if(p.type==="feed"||terminal==="L"||terminal==="L1"||terminal==="L2"||terminal==="L3") return "phase";
+  if(p.type==="feed"||p.type==="feed3"||terminal==="L"||terminal==="L1"||terminal==="L2"||terminal==="L3") return "phase";
   if(p.type==="neutral"||terminal==="N") return "neutral";
   if(p.type==="earth"||terminal==="PE") return "earth";
   return p.type;
@@ -809,6 +847,8 @@ function electricTestCustomSchema(){
     result={ok:false,boom:false,title:"PE fehlt",msg:"Der Schutzleiter fehlt. Bei Steckdose, Lampe mit Schutzklasse I oder Motor muss PE sauber mitgeführt werden."};
   } else if(!has("breaker")){
     result={ok:false,boom:false,title:"Schutzorgan fehlt",msg:"Vor dem Verbraucher fehlt LS/FI. Setze ein Schutzorgan zwischen Einspeisung und Verbraucher."};
+  } else if(has("motor")&&!has("overload")){
+    result={ok:false,boom:false,title:"Motorschutz fehlt",msg:"Beim Motor gehoert ein Ueberlast-/Motorschutz in den Leistungspfad. So wird der Motor bei Ueberlast abgeschaltet."};
   }
   electricSimState.lastCheck=result;
   DB.settings.electricSolved=Number(DB.settings.electricSolved||0)+(result.ok?1:0);
@@ -867,6 +907,7 @@ function renderElectricBuilder(){
   const parts=electricSimState.customParts;
   const wires=electricSimState.customWires;
   const check=electricSimState.lastCheck;
+  const groups=[...new Set(ELECTRIC_PART_LIBRARY.map(p=>p.group))];
   const lineFor=w=>{
     const [aId,aT]=w.a.split(":"),[bId,bT]=w.b.split(":");
     const a=electricGetPart(aId),b=electricGetPart(bId);
@@ -876,8 +917,8 @@ function renderElectricBuilder(){
   };
   return `<div class="sim-layout builder">
     <aside class="sim-library">
-      <h3>Bauteile setzen</h3>
-      ${ELECTRIC_PART_LIBRARY.map(p=>`<button onclick="electricAddPart('${p.type}')"><strong>${p.label}</strong><span>${p.name}</span></button>`).join("")}
+      <h3>Schema-Bibliothek</h3>
+      ${groups.map(g=>`<div class="sim-lib-group"><strong>${g}</strong>${ELECTRIC_PART_LIBRARY.filter(p=>p.group===g).map(p=>`<button onclick="electricAddPart('${p.type}')"><strong>${p.label}</strong><span>${p.name}</span></button>`).join("")}</div>`).join("")}
       <h3>Aktionen</h3>
       <button onclick="electricTestCustomSchema()"><strong>Prüfen</strong><span>Fehler suchen und erklären</span></button>
       <button onclick="electricLoadBuilderExample()"><strong>Beispiel</strong><span>Lichtschaltung starten</span></button>
@@ -1551,6 +1592,7 @@ Object.assign(window,{
   electricTestCustomSchema,
   electricQuickTask,
   showElectricTopic,
+  showElectricNivCard,
   renderProfilePage,
   showEditProfile,
   cycleProfileGender,
