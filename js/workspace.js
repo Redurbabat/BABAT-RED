@@ -23,23 +23,20 @@ const WORKSPACES = [
   {
     id: "arbeit", name: "Arbeit", ico: "🏗️", color: "#d62976",
     tabs: [
-      {id:"stunden",     lbl:"Stunden",      ico:"⏱️", view:"baustelle"},
-      {id:"statistik",   lbl:"Statistik",    ico:"📊", view:"statistik"},
+      {id:"baustellen",  lbl:"Baustellen",   ico:"▤", view:"baustelle"},
+      {id:"stunden",     lbl:"Arbeitszeit",  ico:"⏱️", view:"baustelle"},
+      {id:"statistik",   lbl:"Auswertung",   ico:"📊", view:"statistik"},
     ]
   },
   {
     id: "elektriker", name: "Elektriker", ico: "⚡", color: "#06b6d4",
     tabs: [
-      {id:"overview", lbl:"Overview", ico:"◇", view:"home", before:()=>{electricSpacePage="overview";}},
-      {id:"sites", lbl:"Baustellen", ico:"▤", view:"home", before:()=>{electricSpacePage="sites";}},
-      {id:"projects", lbl:"Projekte", ico:"⌁", view:"home", before:()=>{electricSpacePage="projects";}},
-      {id:"material", lbl:"Material", ico:"▧", view:"home", before:()=>{electricSpacePage="material";}},
-      {id:"schemas", lbl:"Schemas", ico:"⎍", view:"home", before:()=>{electricSpacePage="schemas";}},
-      {id:"niv", lbl:"NIV", ico:"⚠", view:"home", before:()=>{electricSpacePage="niv";}},
+      {id:"overview", lbl:"Lernhub", ico:"◇", view:"home", before:()=>{electricSpacePage="overview";}},
+      {id:"schemas", lbl:"Schema-Lab", ico:"⎍", view:"home", before:()=>{electricSpacePage="schemas";}},
       {id:"subjects", lbl:"Fächer", ico:"▦", view:"home", before:()=>{electricSpacePage="subjects";}},
+      {id:"niv", lbl:"NIV", ico:"⚠", view:"home", before:()=>{electricSpacePage="niv";}},
       {id:"abu", lbl:"ABU", ico:"Aa", view:"home", before:()=>{electricSpacePage="abu";}},
-      {id:"reports", lbl:"Reports", ico:"▦", view:"home", before:()=>{electricSpacePage="reports";}},
-      {id:"settings", lbl:"Settings", ico:"⚙", view:"home", before:()=>{electricSpacePage="settings";}},
+      {id:"quiz", lbl:"Übungen", ico:"✓", view:"home", before:()=>{electricSpacePage="quiz";}},
     ]
   },
   {
@@ -94,6 +91,7 @@ const WORKSPACES = [
 let financeSpacePage = "transactions";
 let electricSpacePage = "overview";
 let profileClickTimer = null;
+let electricLabMode = "builder";
 
 const ELECTRIC_SUBJECTS = [
   {
@@ -136,7 +134,7 @@ const ELECTRIC_SUBJECTS = [
     id:"abu", title:"ABU", tag:"Allgemeinbildung",
     summary:"ABU verbindet Sprache, Gesellschaft, Arbeit, Recht, Geld und Alltag. Fuer dich wichtig: Berichte schreiben, Situationen erklaeren, Verträge verstehen und sauber argumentieren.",
     topics:["Sprache und Kommunikation","Gesellschaft","Arbeitswelt","Recht","Budget","Schweiz und Politik"],
-    practice:["Rapport sauber formulieren","Argumentation schreiben","Lohnabrechnung verstehen"]
+    practice:["Kurze Dokumentation formulieren","Argumentation schreiben","Lohnabrechnung verstehen"]
   }
 ];
 
@@ -174,7 +172,29 @@ const ELECTRIC_SCHEMAS = [
   }
 ];
 
-let electricSimState = {schema:"light", running:false, zoom:1, switches:{LS:true,S1:false,S0:true,K1:false,KF:false,KR:false}};
+let electricSimState = {
+  schema:"light",
+  running:false,
+  zoom:1,
+  switches:{LS:true,S1:false,S0:true,K1:false,KR:false},
+  customParts:[],
+  customWires:[],
+  selectedTerminal:null,
+  lastCheck:null,
+  nextPart:1
+};
+
+const ELECTRIC_PART_LIBRARY = [
+  {type:"feed", label:"L", name:"Phase L", terminals:["L"], x:10, y:24},
+  {type:"neutral", label:"N", name:"Neutralleiter", terminals:["N"], x:10, y:48},
+  {type:"earth", label:"PE", name:"Schutzleiter", terminals:["PE"], x:10, y:70},
+  {type:"breaker", label:"LS", name:"Leitungsschutz", terminals:["in","out"], x:28, y:24},
+  {type:"rcd", label:"FI", name:"RCD/FI", terminals:["L","N"], x:28, y:48},
+  {type:"switch", label:"S1", name:"Schalter", terminals:["in","out"], x:48, y:32},
+  {type:"socket", label:"T13", name:"Steckdose", terminals:["L","N","PE"], x:70, y:45},
+  {type:"lamp", label:"E1", name:"Lampe", terminals:["L","N","PE"], x:72, y:28},
+  {type:"motor", label:"M", name:"Motor", terminals:["L1","L2","L3","PE"], x:72, y:64}
+];
 
 function getWs(id){ return WORKSPACES.find(w=>w.id===id)||WORKSPACES[0]; }
 
@@ -484,25 +504,22 @@ function startElectricParticles(){
 
 function renderElektrikerDashboard(){
   const el=document.getElementById("view-home");
-  const entries=DB.baustelle||[];
-  const monthStart=iso(new Date(new Date().getFullYear(),new Date().getMonth(),1));
-  const monthEntries=entries.filter(e=>e.date>=monthStart);
-  const hours=monthEntries.reduce((s,e)=>s+entryHours(e),0);
-  const sites=new Set(monthEntries.map(e=>e.siteId)).size;
+  const solved=Number(DB.settings.electricSolved||0);
+  const mistakes=Number(DB.settings.electricMistakes||0);
   const page=electricSpacePage||"overview";
   if(page!=="overview"){
-    renderElectricPage(el,page,hours,sites);
+    renderElectricPage(el,page,solved,mistakes);
     return;
   }
   el.innerHTML=`<section class="electric-hero">
     <div class="electric-hero-copy">
-      <div class="electric-kicker">MONTAGE-ELEKTRIKER EFZ</div>
-      <h1>Dein echter Elektro-Space für Baustelle, Schule und Praxis.</h1>
-      <p>Baustellen, Arbeitszeiten, Material, Schemas, NIV, Fachzeichnen und ABU sind hier getrennt wie eigene Werkzeuge. Kein anderer BABAT-Bereich mischt sich ein.</p>
+      <div class="electric-kicker">ELEKTRO LERN-LAB</div>
+      <h1>Lernen, verdrahten, testen, verstehen.</h1>
+      <p>Der Elektriker-Space ist jetzt nur fürs Lernen: Schemas bauen, Fehler sehen, NIV üben, Fächer trainieren und Prüfungssituationen vorbereiten.</p>
       <div class="electric-actions">
-        <button onclick="showWsTab('elektriker','sites')">Baustellen öffnen</button>
-        <button onclick="showWsTab('elektriker','schemas')">Schema üben</button>
+        <button onclick="showWsTab('elektriker','schemas')">Schema-Lab öffnen</button>
         <button onclick="showWsTab('elektriker','subjects')">Fächer lernen</button>
+        <button onclick="showWsTab('elektriker','quiz')">Übungen starten</button>
       </div>
     </div>
     <div class="electric-3d-stage" aria-hidden="true">
@@ -514,48 +531,42 @@ function renderElektrikerDashboard(){
     </div>
   </section>
   <section class="electric-metrics">
-    <div><span>Diesen Monat</span><strong>${hours.toFixed(1)} h</strong></div>
-    <div><span>Baustellen</span><strong>${sites}</strong></div>
+    <div><span>Richtige Tests</span><strong>${solved}</strong></div>
+    <div><span>Gefundene Fehler</span><strong>${mistakes}</strong></div>
     <div><span>Lernfächer</span><strong>${ELECTRIC_SUBJECTS.length}</strong></div>
   </section>
   <section class="electric-grid">
     ${[
-      ["sites","Baustellen","Arbeitszeiten, Orte, Rapporte und Tagesarbeit."],
-      ["projects","Projekte","Aufträge, offene Arbeiten, Kunden und Status."],
-      ["material","Material","Kabel, Rohre, Dosen, Sicherungen und Werkzeug."],
-      ["schemas","Schemas","Schaltungen selber probieren und Fehler finden."],
-      ["niv","NIV","Sicherheit, Messungen, RCD und Inbetriebnahme."],
+      ["schemas","Schema-Lab","Bauteile setzen, Leiter verbinden und Fehler prüfen."],
       ["subjects","Fächer","Fachzeichnen, Elektro-Mathe, Installationstechnik."],
+      ["niv","NIV","Sicherheit, Messungen, RCD und Inbetriebnahme."],
       ["abu","ABU","Sprache, Gesellschaft, Arbeit, Recht und Geld."],
-      ["reports","Reports","Stunden, Kilometer und Monatsauswertung."]
+      ["quiz","Übungen","Kleine Praxisaufgaben statt lange Texte."]
     ].map(([id,title,txt])=>`<button onclick="showWsTab('elektriker','${id}')" class="electric-card"><strong>${title}</strong><span>${txt}</span></button>`).join("")}
   </section>`;
 }
 
-function renderElectricPage(el,page,hours,sites){
-  if(page==="sites"){ renderElectricSitesPage(el,hours,sites); return; }
+function renderElectricPage(el,page,solved,mistakes){
   if(page==="subjects"){ renderElectricSubjectsPage(el); return; }
   if(page==="schemas"){ renderElectricSchemaTrainer(el); return; }
   if(page==="niv"){ renderElectricSubjectDetail(el,"niv"); return; }
   if(page==="abu"){ renderElectricSubjectDetail(el,"abu"); return; }
+  if(page==="quiz"){ renderElectricQuizPage(el); return; }
   const data={
-    projects:["Projekte","Aktive Baustellen, Auftragsnummern, offene Arbeiten und nächste Schritte.","Baustellen öffnen","Material"],
-    material:["Material","Materiallisten, Werkzeuge, Kabel, Rohre, Dosen, Automaten und Verbrauchsmaterial.","Materialliste starten","Schemas"],
-    reports:["Reports","Monatsstunden, Baustellen, Rapporte, Kilometer und offene Abschlüsse in einem Elektriker-Bericht.","Baustellen öffnen","Material"],
-    settings:["Settings","Elektriker-Core Einstellungen für Rapport, Lohn, Spesen und Standard-Baustelle.","Einstellungen","Space wechseln"]
-  }[page]||["Elektriker","Eigener Elektriker-Bereich.","Baustellen","Space wechseln"];
+    settings:["Settings","Lernmodus, Schema-Lab und Übungsstand für deinen Elektriker-Space.","Fächer","Schema-Lab"]
+  }[page]||["Elektriker","Eigener Lernbereich für Elektriker.","Fächer","Schema-Lab"];
   el.innerHTML=`<section class="electric-page">
-    <div class="electric-kicker">ELEKTRIKER CORE</div>
+    <div class="electric-kicker">ELEKTRIKER LERNEN</div>
     <h1>${data[0]}</h1>
     <p>${data[1]}</p>
     <div class="electric-metrics compact">
-      <div><span>Stunden</span><strong>${hours.toFixed(1)} h</strong></div>
-      <div><span>Baustellen</span><strong>${sites}</strong></div>
-      <div><span>Status</span><strong>Aktiv</strong></div>
+      <div><span>Richtig</span><strong>${solved}</strong></div>
+      <div><span>Fehler gelernt</span><strong>${mistakes}</strong></div>
+      <div><span>Status</span><strong>Lernmodus</strong></div>
     </div>
     <div class="electric-actions">
-      <button onclick="${page==="settings"?"showView('einstellungen')":"showWsTab('elektriker','sites')"}">${data[2]}</button>
-      <button onclick="${page==="material"?"showWsTab('elektriker','schemas')":"showWsTab('elektriker','material')"}">${data[3]}</button>
+      <button onclick="showWsTab('elektriker','subjects')">${data[2]}</button>
+      <button onclick="showWsTab('elektriker','schemas')">${data[3]}</button>
     </div>
     <div class="electric-work-grid">
       ${electricWorkCards(page).map(c=>`<article class="electric-work-card"><strong>${c[0]}</strong><span>${c[1]}</span></article>`).join("")}
@@ -565,66 +576,21 @@ function renderElectricPage(el,page,hours,sites){
 
 function electricWorkCards(page){
   const cards={
-    projects:[
-      ["Projektstatus","Offen, in Arbeit, blockiert oder abgeschlossen."],
-      ["Arbeitsort","Adresse, Kunde, Etage, Raum und Treffpunkt."],
-      ["Auftrag","Was muss montiert, gezogen, angeschlossen oder geprüft werden?"],
-      ["Nächster Schritt","Material holen, Plan prüfen, Kabel einziehen, messen."]
-    ],
-    material:[
-      ["Kabel & Leiter","Typ, Querschnitt, Länge und Verlegeart notieren."],
-      ["Schutzorgane","LS, RCD/FI, Sicherungen und Verteiler-Zuordnung."],
-      ["Installationsmaterial","Rohre, Kanäle, Dosen, Klemmen, Apparate."],
-      ["Werkzeug","Bohrer, Messgerät, Zange, Schraubendreher, Beschriftung."]
-    ],
     settings:[
-      ["Standard-Baustelle","Vorlage für neue Rapporte."],
-      ["Lohn & Spesen","Stundenansatz, Kilometer und Pausen."],
-      ["Prüflisten","Eigene NIV- und Sicherheits-Checklisten."],
-      ["Lernmodus","Schema-Trainer und Fächer anpassen."]
+      ["Schema-Lab","Freies Verdrahten mit Fehlerprüfung."],
+      ["Übungsmodus","Kurze Aufgaben mit sofortigem Feedback."],
+      ["NIV-Fokus","Sicherheit, Messung und Dokumentation."],
+      ["Fächer","Alle Lernbereiche sauber getrennt."]
     ]
   };
-  return cards[page]||cards.projects;
-}
-
-function renderElectricSitesPage(el,hours,sites){
-  const entries=(DB.baustelle||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,6);
-  el.innerHTML=`<section class="electric-page">
-    <div class="electric-kicker">BAUSTELLEN CORE</div>
-    <h1>Baustellen, Arbeitszeiten und Material.</h1>
-    <p>Dieser Bereich ist nur für deine Elektriker-Arbeit: Rapport, Projekte, Arbeitsort, Stunden, Kilometer, Material und offene Aufgaben.</p>
-    <div class="electric-metrics compact">
-      <div><span>Stunden Monat</span><strong>${hours.toFixed(1)} h</strong></div>
-      <div><span>Arbeitsorte</span><strong>${sites}</strong></div>
-      <div><span>Rapporte</span><strong>${(DB.baustelle||[]).length}</strong></div>
-    </div>
-    <div class="electric-actions">
-      <button onclick="showView('baustelle')">Arbeitszeit erfassen</button>
-      <button onclick="showWsTab('elektriker','projects')">Projekt planen</button>
-      <button onclick="showWsTab('elektriker','material')">Materialliste</button>
-    </div>
-    <div class="electric-work-grid">
-      ${[
-        ["Arbeitszeiten","Start, Ende, Pause, Stunden und Tagesrapport.","showView('baustelle')"],
-        ["Projekte","Kunde, Auftrag, Status, offene Arbeiten und Fotos.","showWsTab('elektriker','projects')"],
-        ["Arbeitsort","Adresse, Stockwerk, Raum, Verteiler und Zugänglichkeit.","showWsTab('elektriker','projects')"],
-        ["Material","Kabel, Rohr, Dosen, Klemmen, LS, RCD und Werkzeug.","showWsTab('elektriker','material')"],
-        ["Sicherheit","5 Regeln, Abschalten, gegen Wiedereinschalten sichern, prüfen.","showWsTab('elektriker','niv')"],
-        ["Abschluss","Messen, beschriften, aufräumen, Rapport schreiben.","showView('baustelle')"]
-      ].map(c=>`<button class="electric-work-card" onclick="${c[2]}"><strong>${c[0]}</strong><span>${c[1]}</span></button>`).join("")}
-    </div>
-    <div class="electric-list">
-      <h2>Letzte Rapporte</h2>
-      ${entries.length?entries.map(e=>`<button onclick="showView('baustelle')" class="electric-list-row"><strong>${fmtDate(e.date||iso(new Date()))}</strong><span>${esc(siteName(e.siteId)||e.desc||"Baustelle")} · ${entryHours(e).toFixed(1)} h</span></button>`).join(""):`<div class="electric-empty">Noch keine Rapporte. Starte mit “Arbeitszeit erfassen”.</div>`}
-    </div>
-  </section>`;
+  return cards[page]||cards.settings;
 }
 
 function renderElectricSubjectsPage(el){
   el.innerHTML=`<section class="electric-page">
     <div class="electric-kicker">LERNBIBLIOTHEK</div>
     <h1>Alle Themen für Montage-Elektriker.</h1>
-    <p>Jedes Fach hat eine eigene Seite mit Erklärung, wichtigen Punkten, Praxisübungen und einer Zusammenfassung.</p>
+    <p>Wähle ein Fach. Jede Seite ist kurz aufgebaut: merken, üben, prüfen.</p>
     <div class="electric-subject-grid">
       ${ELECTRIC_SUBJECTS.map(s=>`<button class="electric-subject-card" onclick="renderElectricSubjectDetail(document.getElementById('view-home'),'${s.id}')">
         <small>${s.tag}</small><strong>${s.title}</strong><span>${s.summary}</span>
@@ -641,9 +607,9 @@ function renderElectricSubjectDetail(el,id){
     <h1>${s.title}</h1>
     <p>${s.summary}</p>
     <div class="electric-work-grid">
-      <article class="electric-work-card wide"><strong>Wichtig</strong><span>${s.summary}</span></article>
-      <article class="electric-work-card"><strong>Prüfungsblick</strong><span>Begriffe erklären, Ablauf beschreiben, Skizze sauber halten und Sicherheit nennen.</span></article>
-      <article class="electric-work-card"><strong>Praxisblick</strong><span>Immer vom Auftrag zum Material, dann zur Ausführung und Prüfung denken.</span></article>
+      <button class="electric-work-card wide" onclick="showWsTab('elektriker','schemas')"><strong>Praxis</strong><span>Direkt im Schema-Lab ausprobieren.</span></button>
+      <button class="electric-work-card" onclick="electricQuickTask('${s.id}')"><strong>Mini-Aufgabe</strong><span>Eine kurze Übung mit Feedback starten.</span></button>
+      <button class="electric-work-card" onclick="showWsTab('elektriker','quiz')"><strong>Prüfen</strong><span>Quiz und Fehlertraining öffnen.</span></button>
     </div>
     <div class="electric-two-col">
       <div class="electric-list"><h2>Themen</h2>${s.topics.map(t=>`<button class="electric-list-row" onclick="showElectricTopic('${s.id}','${t.replace(/'/g,"")}')"><strong>${t}</strong><span>Erklärung öffnen</span></button>`).join("")}</div>
@@ -653,13 +619,42 @@ function renderElectricSubjectDetail(el,id){
   </section>`;
 }
 
+function renderElectricQuizPage(el){
+  const tasks=[
+    ["Lichtschaltung","Baue L -> LS -> S1 -> E1 und N/PE sauber zur Lampe.","showWsTab('elektriker','schemas')"],
+    ["Steckdose","Steckdose braucht L, N und PE. Prüfe, was passiert, wenn PE fehlt.","showWsTab('elektriker','schemas')"],
+    ["NIV","Nenne vor jeder Inbetriebnahme: freischalten, sichern, prüfen, messen, dokumentieren.","showElectricTopic('niv','Inbetriebnahme')"],
+    ["Fachzeichnen","Zeichne Quelle, Schutz, Schalter und Verbraucher in logisch lesbarer Reihenfolge.","showElectricTopic('fachzeichnen','Stromlaufplan')"],
+    ["ABU","Formuliere kurz: Situation, Problem, Lösung, nächster Schritt.","showElectricTopic('abu','Dokumentation formulieren')"]
+  ];
+  el.innerHTML=`<section class="electric-page">
+    <div class="electric-kicker">ÜBUNGEN</div>
+    <h1>Kurz üben statt lange lesen.</h1>
+    <p>Jede Aufgabe führt dich zu einem kleinen praktischen Schritt. Ziel: sehen, klicken, testen, verstehen.</p>
+    <div class="electric-work-grid">
+      ${tasks.map(t=>`<button class="electric-work-card" onclick="${t[2]}"><strong>${t[0]}</strong><span>${t[1]}</span></button>`).join("")}
+    </div>
+  </section>`;
+}
+
+function electricQuickTask(subjectId){
+  const s=ELECTRIC_SUBJECTS.find(x=>x.id===subjectId)||ELECTRIC_SUBJECTS[0];
+  const task=s.practice[0]||"Erkläre das Thema in drei Sätzen.";
+  document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card electric-topic-modal">
+    <h2>${esc(s.title)} Übung</h2>
+    <p>${esc(task)}</p>
+    <div class="electric-summary"><strong>So denkst du</strong><span>1. Funktion nennen. 2. Leiterweg oder Ablauf beschreiben. 3. Prüfung/Sicherheit erwähnen.</span></div>
+    <button class="grad" onclick="closeModal();showWsTab('elektriker','schemas')">Im Schema-Lab üben</button>
+  </div></div>`;
+}
+
 function showElectricTopic(subjectId, topic){
   const s=ELECTRIC_SUBJECTS.find(x=>x.id===subjectId)||ELECTRIC_SUBJECTS[0];
   document.getElementById("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card electric-topic-modal">
     <h2>${esc(topic)}</h2>
     <p>${esc(s.title)}: ${esc(topic)} gehört zu deinem Montage-Elektriker-Grundwissen. Lerne es immer mit drei Fragen: Was ist die Funktion? Wo wird es eingesetzt? Wie prüfe oder dokumentiere ich es?</p>
     <div class="electric-mini-schema"><span>L</span><i></i><span>Schutz</span><i></i><span>Schalter</span><i></i><span>Verbraucher</span><i></i><span>N/PE</span></div>
-    <div class="electric-summary"><strong>Merksatz</strong><span>Keine Montage ohne Plan, keine Inbetriebnahme ohne Prüfung, kein Abschluss ohne Beschriftung und Rapport.</span></div>
+    <div class="electric-summary"><strong>Merksatz</strong><span>Keine Montage ohne Plan, keine Inbetriebnahme ohne Prüfung, kein Abschluss ohne Beschriftung und Dokumentation.</span></div>
     <button class="grad" onclick="closeModal()">Verstanden</button>
   </div></div>`;
 }
@@ -740,6 +735,88 @@ function electricSimZoom(dir){
   renderElectricSchemaTrainer(document.getElementById("view-home"));
 }
 
+function toggleElectricLabMode(){
+  electricLabMode=electricLabMode==="builder"?"demo":"builder";
+  renderElectricSchemaTrainer(document.getElementById("view-home"));
+}
+
+function electricTerminalKey(partId, terminal){ return partId+":"+terminal; }
+function electricWireExists(a,b){ return electricSimState.customWires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a)); }
+
+function electricAddPart(type){
+  const tpl=ELECTRIC_PART_LIBRARY.find(p=>p.type===type)||ELECTRIC_PART_LIBRARY[0];
+  const count=electricSimState.customParts.length;
+  electricSimState.customParts.push({
+    id:"P"+electricSimState.nextPart++,
+    type:tpl.type,
+    label:tpl.label,
+    name:tpl.name,
+    terminals:[...tpl.terminals],
+    x:Math.min(86,tpl.x+(count%3)*7),
+    y:Math.min(82,tpl.y+Math.floor(count/3)*10)
+  });
+  electricSimState.lastCheck=null;
+  renderElectricSchemaTrainer(document.getElementById("view-home"));
+}
+
+function electricSelectTerminal(partId, terminal){
+  const key=electricTerminalKey(partId,terminal);
+  if(!electricSimState.selectedTerminal){ electricSimState.selectedTerminal=key; renderElectricSchemaTrainer(document.getElementById("view-home")); return; }
+  if(electricSimState.selectedTerminal===key){ electricSimState.selectedTerminal=null; renderElectricSchemaTrainer(document.getElementById("view-home")); return; }
+  if(!electricWireExists(electricSimState.selectedTerminal,key)) electricSimState.customWires.push({a:electricSimState.selectedTerminal,b:key});
+  electricSimState.selectedTerminal=null;
+  electricSimState.lastCheck=null;
+  renderElectricSchemaTrainer(document.getElementById("view-home"));
+}
+
+function electricClearBuilder(){
+  electricSimState.customParts=[];
+  electricSimState.customWires=[];
+  electricSimState.selectedTerminal=null;
+  electricSimState.lastCheck=null;
+  electricSimState.nextPart=1;
+  renderElectricSchemaTrainer(document.getElementById("view-home"));
+}
+
+function electricLoadBuilderExample(){
+  electricClearBuilder();
+  ["feed","breaker","switch","lamp","neutral","earth"].forEach(electricAddPart);
+}
+
+function electricGetPart(id){ return electricSimState.customParts.find(p=>p.id===id); }
+function electricPartTerminalType(key){
+  const [id,terminal]=key.split(":");
+  const p=electricGetPart(id);
+  if(!p) return "";
+  if(p.type==="feed"||terminal==="L"||terminal==="L1"||terminal==="L2"||terminal==="L3") return "phase";
+  if(p.type==="neutral"||terminal==="N") return "neutral";
+  if(p.type==="earth"||terminal==="PE") return "earth";
+  return p.type;
+}
+
+function electricTestCustomSchema(){
+  const parts=electricSimState.customParts;
+  const wires=electricSimState.customWires;
+  const has=t=>parts.some(p=>p.type===t);
+  const wireTypes=w=>[electricPartTerminalType(w.a),electricPartTerminalType(w.b)];
+  let result={ok:true,title:"Schema läuft sauber",boom:false,msg:"Stromweg ist plausibel. L, N und PE sind getrennt und ein Verbraucher ist angeschlossen."};
+  if(parts.length<4||wires.length<3) result={ok:false,boom:false,title:"Noch nicht fertig",msg:"Setze mindestens Quelle, Schutz, Schalter/Verbraucher und mehrere Leiter."};
+  else if(wires.some(w=>{const t=wireTypes(w);return t.includes("phase")&&t.includes("neutral");})){
+    result={ok:false,boom:true,title:"BOOM: Kurzschluss L-N",msg:"Du hast Phase und Neutralleiter direkt verbunden. Das erzeugt einen sehr hohen Kurzschlussstrom. Führe L zuerst über Schutz/Schalter zum Verbraucher und N getrennt zurück."};
+  } else if(wires.some(w=>{const t=wireTypes(w);return t.includes("phase")&&t.includes("earth");})){
+    result={ok:false,boom:true,title:"BOOM: Phase auf PE",msg:"Phase liegt auf dem Schutzleiter. Das ist gefährlich: Gehäuse könnten unter Spannung stehen. PE darf nur Schutzverbindung sein, nie Betriebsleiter."};
+  } else if((has("socket")||has("lamp")||has("motor"))&&!wires.some(w=>wireTypes(w).includes("earth"))){
+    result={ok:false,boom:false,title:"PE fehlt",msg:"Der Schutzleiter fehlt. Bei Steckdose, Lampe mit Schutzklasse I oder Motor muss PE sauber mitgeführt werden."};
+  } else if(!has("breaker")){
+    result={ok:false,boom:false,title:"Schutzorgan fehlt",msg:"Vor dem Verbraucher fehlt LS/FI. Setze ein Schutzorgan zwischen Einspeisung und Verbraucher."};
+  }
+  electricSimState.lastCheck=result;
+  DB.settings.electricSolved=Number(DB.settings.electricSolved||0)+(result.ok?1:0);
+  DB.settings.electricMistakes=Number(DB.settings.electricMistakes||0)+(result.ok?0:1);
+  save();
+  renderElectricSchemaTrainer(document.getElementById("view-home"));
+}
+
 function renderElectricSchemaTrainer(el){
   const schema=getElectricSchema();
   const flags=electricPowerFlags();
@@ -750,11 +827,12 @@ function renderElectricSchemaTrainer(el){
       <button class="sim-tool" onclick="showWsTab('elektriker','overview')">☰<span>MENU</span></button>
       <button class="sim-tool ${electricSimState.running?'active':''}" onclick="electricSimPlay()">${electricSimState.running?'■':'▶'}<span>${electricSimState.running?'STOP':'PLAY'}</span></button>
       <button class="sim-tool" onclick="electricSimStop()">▣<span>RESET</span></button>
+      <button class="sim-tool ${electricLabMode==='builder'?'active':''}" onclick="toggleElectricLabMode()">✎<span>${electricLabMode==='builder'?'DEMO':'BAUEN'}</span></button>
       <div class="sim-title"><strong>${schema.title}</strong><small>${schema.subtitle}</small></div>
       <button class="sim-zoom" onclick="electricSimZoom(-1)">−</button>
       <button class="sim-zoom" onclick="electricSimZoom(1)">+</button>
     </div>
-    <div class="sim-layout">
+    ${electricLabMode==="builder"?renderElectricBuilder():`<div class="sim-layout">
       <aside class="sim-library">
         <h3>Schemas</h3>
         ${ELECTRIC_SCHEMAS.map(s=>`<button class="${s.id===schema.id?'active':''}" onclick="setElectricSchema('${s.id}')"><strong>${s.title}</strong><span>${s.subtitle}</span></button>`).join("")}
@@ -781,8 +859,50 @@ function renderElectricSchemaTrainer(el){
         <div class="sim-readout"><span>Schutz</span><strong>${electricSimState.switches.LS!==false?'geschlossen':'offen'}</strong></div>
         <p>Klicke Bauteile direkt im Plan. Leuchtende Leitungen bedeuten: dieser Teil ist unter Spannung.</p>
       </aside>
-    </div>
+    </div>`}
   </section>`;
+}
+
+function renderElectricBuilder(){
+  const parts=electricSimState.customParts;
+  const wires=electricSimState.customWires;
+  const check=electricSimState.lastCheck;
+  const lineFor=w=>{
+    const [aId,aT]=w.a.split(":"),[bId,bT]=w.b.split(":");
+    const a=electricGetPart(aId),b=electricGetPart(bId);
+    if(!a||!b)return "";
+    const cls=check?.boom&&([electricPartTerminalType(w.a),electricPartTerminalType(w.b)].includes("phase"))?"danger":"custom";
+    return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="${cls}" />`;
+  };
+  return `<div class="sim-layout builder">
+    <aside class="sim-library">
+      <h3>Bauteile setzen</h3>
+      ${ELECTRIC_PART_LIBRARY.map(p=>`<button onclick="electricAddPart('${p.type}')"><strong>${p.label}</strong><span>${p.name}</span></button>`).join("")}
+      <h3>Aktionen</h3>
+      <button onclick="electricTestCustomSchema()"><strong>Prüfen</strong><span>Fehler suchen und erklären</span></button>
+      <button onclick="electricLoadBuilderExample()"><strong>Beispiel</strong><span>Lichtschaltung starten</span></button>
+      <button onclick="electricClearBuilder()"><strong>Leeren</strong><span>Neu beginnen</span></button>
+    </aside>
+    <div class="sim-stage-wrap">
+      <div class="sim-stage electric-builder-stage" style="--sim-zoom:${electricSimState.zoom}">
+        <div class="sim-grid"></div>
+        <svg class="sim-wires" viewBox="0 0 100 90" preserveAspectRatio="none">${wires.map(lineFor).join("")}</svg>
+        ${parts.map(p=>`<div class="builder-part ${p.type}" style="left:${p.x}%;top:${p.y}%">
+          <strong>${p.label}</strong><small>${p.name}</small>
+          <div class="builder-terminals">${p.terminals.map(t=>{const key=electricTerminalKey(p.id,t);return`<button class="${electricSimState.selectedTerminal===key?'selected':''}" onclick="electricSelectTerminal('${p.id}','${t}')">${t}</button>`;}).join("")}</div>
+        </div>`).join("")}
+        ${check?.boom?`<div class="boom-effect">BOOM</div>`:""}
+      </div>
+    </div>
+    <aside class="sim-inspector">
+      <h3>Prüfung</h3>
+      <div class="sim-state ${check?.ok?'ok':check?'bad':''}">${check?check.title:"Noch nicht geprüft"}</div>
+      <p>${check?check.msg:"Klicke erst ein Anschluss-Punkt, dann einen zweiten Anschluss-Punkt. Danach erstellt BABAT RED den Leiter."}</p>
+      <div class="sim-readout"><span>Bauteile</span><strong>${parts.length}</strong></div>
+      <div class="sim-readout"><span>Leiter</span><strong>${wires.length}</strong></div>
+      <div class="sim-readout"><span>Auswahl</span><strong>${electricSimState.selectedTerminal?electricSimState.selectedTerminal:"-"}</strong></div>
+    </aside>
+  </div>`;
 }
 
 function renderPreparedSpaceDashboard(ws){
@@ -1413,15 +1533,23 @@ Object.assign(window,{
   renderWsDashboard,
   renderElektrikerDashboard,
   renderElectricPage,
-  renderElectricSitesPage,
   renderElectricSubjectsPage,
   renderElectricSubjectDetail,
+  renderElectricQuizPage,
   renderElectricSchemaTrainer,
+  renderElectricBuilder,
   setElectricSchema,
   toggleElectricPart,
   electricSimPlay,
   electricSimStop,
   electricSimZoom,
+  toggleElectricLabMode,
+  electricAddPart,
+  electricSelectTerminal,
+  electricClearBuilder,
+  electricLoadBuilderExample,
+  electricTestCustomSchema,
+  electricQuickTask,
   showElectricTopic,
   renderProfilePage,
   showEditProfile,
