@@ -40,14 +40,17 @@ const WORKSPACES = [
     ]
   },
   {
-    id: "lernen", name: "Lernen", ico: "📚", color: "#22c55e",
+    id: "lernen", name: "Learning", ico: "◫", color: "#7dd3fc",
     tabs: [
-      {id:"sprachen",    lbl:"Sprachen",     ico:"🌍", view:"sprachen",    before:()=>{renderSprachen();}},
-      {id:"gewohnheiten",lbl:"Gewohnheiten", ico:"🏅", view:"gewohnheiten"},
-      {id:"flashcards",  lbl:"Lernkarten",  ico:"🃏", view:"flashcards"},
-      {id:"buecher",     lbl:"Bücher",       ico:"📖", view:"buecher"},
-      {id:"gesundheit",  lbl:"Gesundheit",  ico:"💪", view:"gesundheit"},
-      {id:"rezepte",     lbl:"Rezepte",      ico:"🍳", view:"rezepte"},
+      {id:"overview",    lbl:"Overview",      ico:"◇", view:"home", before:()=>{learningSpacePage="overview";}},
+      {id:"electrician", lbl:"Elektriker",    ico:"⚡", view:"home", before:()=>{learningSpacePage="electrician";}},
+      {id:"exam",        lbl:"Pruefung",      ico:"✓", view:"home", before:()=>{learningSpacePage="exam";}},
+      {id:"cards",       lbl:"Karteikarten",  ico:"▤", view:"flashcards"},
+      {id:"tutor",       lbl:"AI Tutor",      ico:"✦", view:"home", before:()=>{learningSpacePage="tutor";}},
+      {id:"grades",      lbl:"Notenziel",     ico:"6", view:"home", before:()=>{learningSpacePage="grades";}},
+      {id:"sprachen",    lbl:"Sprachen",      ico:"Aa", view:"sprachen", before:()=>{renderSprachen();}},
+      {id:"gewohnheiten",lbl:"Habits",        ico:"○", view:"gewohnheiten"},
+      {id:"buecher",     lbl:"Buecher",       ico:"▥", view:"buecher"},
     ]
   },
   {
@@ -90,6 +93,7 @@ const WORKSPACES = [
 
 let financeSpacePage = "transactions";
 let electricSpacePage = "overview";
+let learningSpacePage = "overview";
 let profileClickTimer = null;
 let electricLabMode = "builder";
 
@@ -362,11 +366,13 @@ function showWorkspace(wsId, skipSave){
   if(!skipSave){ DB.settings.workspace=wsId; DB.settings.activeTab=null; save(); }
   if(wsId==="finanzen") financeSpacePage="overview";
   if(wsId==="elektriker") electricSpacePage="overview";
+  if(wsId==="lernen") learningSpacePage="overview";
 
   // workspace accent color
   document.documentElement.style.setProperty("--ws-color", ws.color);
   document.body.classList.toggle("finance-space", wsId==="finanzen");
   document.body.classList.toggle("electric-space", wsId==="elektriker");
+  document.body.classList.toggle("learning-space", wsId==="lernen");
   if(wsId==="finanzen") startFinanceParticles();
   if(wsId==="elektriker") startElectricParticles();
 
@@ -398,7 +404,8 @@ function renderSubNav(ws, activeTabId){
   if(!el) return;
   el.classList.toggle("finance-core-nav", ws.id==="finanzen");
   el.classList.toggle("electric-core-nav", ws.id==="elektriker");
-  const current=activeTabId || (ws.id==="finanzen"||ws.id==="elektriker" ? "overview" : null);
+  el.classList.toggle("learning-core-nav", ws.id==="lernen");
+  const current=activeTabId || (ws.id==="finanzen"||ws.id==="elektriker"||ws.id==="lernen" ? "overview" : null);
   el.innerHTML=ws.tabs.map(tab=>`<button class="subnav-btn${current===tab.id?" active":""}" data-tab="${tab.id}" onclick="showWsTab('${ws.id}','${tab.id}')">${tab.ico} ${tab.lbl}</button>`).join("");
 }
 
@@ -414,6 +421,7 @@ function showWsTab(wsId, tabId){
   document.documentElement.style.setProperty("--ws-color", ws.color);
   document.body.classList.toggle("finance-space", wsId==="finanzen");
   document.body.classList.toggle("electric-space", wsId==="elektriker");
+  document.body.classList.toggle("learning-space", wsId==="lernen");
   if(wsId==="finanzen") startFinanceParticles();
   if(wsId==="elektriker") startElectricParticles();
   const _bi=document.getElementById("wsBadgeIco"),_bn=document.getElementById("wsBadgeName");
@@ -421,6 +429,7 @@ function showWsTab(wsId, tabId){
   document.querySelectorAll("#wsNav button[data-ws]").forEach(b=>b.classList.toggle("active",b.dataset.ws===wsId));
   renderSubNav(ws, tabId);
   if(tab.before) tab.before();
+  if(tab.view==="home") renderWsDashboard(ws);
   showView(tab.view);
 }
 
@@ -429,7 +438,7 @@ function renderWsDashboard(ws){
   if(fn) fn(ws);
 }
 
-function isImmersiveSpace(id){ return id==="finanzen"||id==="elektriker"; }
+function isImmersiveSpace(id){ return id==="finanzen"||id==="elektriker"||id==="lernen"; }
 
 function startFinanceParticles(){
   const canvas=document.getElementById("financeParticlesCanvas");
@@ -1488,6 +1497,189 @@ ${typeof renderXPBar==="function"?renderXPBar():""}
   },50);
 }
 
+function learningModules(){
+  return [
+    ["Elektrotechnik","Spannung, Strom, Widerstand, Leistung und Messwerte sicher verstehen.","Ohm, P=U*I, kWh"],
+    ["Installationen","Von Auftrag bis Abnahme: planen, montieren, pruefen, dokumentieren.","UP/AP, Rohre, Klemmen"],
+    ["Schaltungen","Licht, Steckdose, Relais, Schuetz und Motor als klare Logik bauen.","Quelle -> Schutz -> Last"],
+    ["Normen","NIV, NIN-Grundidee, Sicherheitsnachweis und Schweizer Praxis.","Pruefen statt raten"],
+    ["Sicherheit","5 Sicherheitsregeln, RCD/FI, Schutzleiter, Messreihenfolge.","Null Risiko"],
+    ["Werkzeuge","Multimeter, Duspol, Abisolieren, Beschriften und saubere Montage.","Praxis-Fokus"],
+    ["Fehleranalyse","Symptome lesen, Ursache eingrenzen, sauber begruenden.","Messen, Denken, Fixen"]
+  ];
+}
+
+function learningStats(){
+  const faecher=DB.faecher||[];
+  const avgs=faecher.map(f=>({f,avg:typeof fachSchnitt==="function"?fachSchnitt(f):0})).filter(x=>x.avg);
+  const avg=avgs.length?avgs.reduce((s,x)=>s+x.avg,0)/avgs.length:0;
+  const openHA=(DB.hausaufgaben||[]).filter(h=>!h.done).length;
+  const openTodos=(DB.todos||[]).filter(t=>!t.done).length;
+  const cards=(DB.flashcards||[]).length;
+  const streak=DB.sprachen?.de?.streak||0;
+  const xp=Math.round((avg||4.2)*190 + cards*8 + streak*18 + faecher.length*25);
+  return {
+    avg,avgs,openTasks:openHA+openTodos,cards,streak,
+    level:Math.max(1,Math.floor(xp/450)+1),
+    xp,subjects:faecher.length,
+    goalGap:avg?Math.max(0,6-avg):0
+  };
+}
+
+function learningMetric(label,value,sub){
+  return `<div class="learning-metric"><span>${label}</span><strong>${value}</strong><small>${sub||""}</small></div>`;
+}
+
+function learningCircuitMock(){
+  return `<div class="learning-orbit-stage" aria-hidden="true">
+    <div class="learning-ring"></div>
+    <div class="learning-board">
+      <i></i><i></i><i></i><i></i>
+      <b class="lb-line l1"></b><b class="lb-line l2"></b><b class="lb-line l3"></b><b class="lb-line l4"></b>
+      <span class="learning-node n1">L1</span><span class="learning-node n2">N</span><span class="learning-node n3">PE</span>
+    </div>
+  </div>`;
+}
+
+function renderLearningOverview(el,stats){
+  const avg=stats.avg?stats.avg.toFixed(2):"--";
+  const gap=stats.goalGap?`noch ${stats.goalGap.toFixed(2)} bis 6.0`:"Zielkurs";
+  el.innerHTML=`<section class="learning-hero">
+    <div class="learning-hero-copy">
+      <div class="learning-kicker">LEARNING CORE · ELEKTRIKER EFZ</div>
+      <h1>Richtung Note 6.</h1>
+      <p>Ein eigener Lern-Space fuer Schule, Elektriker-Faecher, Pruefungen und spaeter lokale KI. Fokus: verstehen, ueben, auswerten, besser werden.</p>
+      <div class="learning-actions">
+        <button onclick="showWsTab('lernen','electrician')">Elektriker Module</button>
+        <button onclick="showWsTab('lernen','exam')">Pruefungsmodus</button>
+        <button onclick="showWorkspace('elektriker')">Schema-Lab oeffnen</button>
+      </div>
+    </div>
+    ${learningCircuitMock()}
+  </section>
+  <section class="learning-metrics">
+    ${learningMetric("XP",stats.xp,`Level ${stats.level}`)}
+    ${learningMetric("Streak",stats.streak+" Tage","Deutsch / Lernen")}
+    ${learningMetric("Noten-Ø",avg,gap)}
+    ${learningMetric("Offen",stats.openTasks,"Aufgaben und Todos")}
+  </section>
+  <section class="learning-two-col">
+    <div class="learning-panel">
+      <div class="learning-panel-head"><span>Heute</span><strong>Kontrollraum</strong></div>
+      <div class="learning-goal"><b>1</b><span>Eine Aufgabe abschliessen</span></div>
+      <div class="learning-goal"><b>2</b><span>15 Minuten Fachzeichnen oder NIV</span></div>
+      <div class="learning-goal"><b>3</b><span>3 Karteikarten wiederholen</span></div>
+    </div>
+    <div class="learning-panel">
+      <div class="learning-panel-head"><span>Aktuelle Faecher</span><strong>${stats.subjects||"Noch keine"} aktiv</strong></div>
+      ${(stats.avgs.length?stats.avgs.slice(0,4).map(x=>`<div class="learning-subject-row"><span>${esc(x.f.name)}</span><b style="color:${typeof gradeColor==="function"?gradeColor(x.avg):"#7dd3fc"}">${x.avg.toFixed(2)}</b></div>`).join(""):`<div class="learning-muted">Lege in Schule Faecher und Noten an, dann rechnet BABAT RED hier dein Zielsystem.</div>`)}
+    </div>
+  </section>
+  <section class="learning-grid">
+    ${learningModules().map(m=>`<button class="learning-card" onclick="showWsTab('lernen','electrician')"><span>${m[0]}</span><p>${m[1]}</p><em>${m[2]}</em></button>`).join("")}
+  </section>`;
+}
+
+function renderLearningElectrician(el){
+  const modules=learningModules();
+  el.innerHTML=`<section class="learning-page">
+    <div class="learning-kicker">ELEKTRIKER MODUL</div>
+    <h2>Alles fuer Montage-Elektriker, aber sauber getrennt vom Arbeitsbereich.</h2>
+    <p>Hier geht es nur um Lernen: Faecher, Schaltungen, Normen, Sicherheit, Werkzeuge und Fehleranalyse. Arbeitszeiten und Baustellen bleiben im Arbeit-Space.</p>
+    <div class="learning-grid learning-grid-wide">
+      ${modules.map((m,i)=>`<article class="learning-card learning-card-static"><span>${m[0]}</span><p>${m[1]}</p><em>${m[2]}</em><div class="learning-progress"><i style="width:${28+i*8}%"></i></div></article>`).join("")}
+    </div>
+    <div class="learning-two-col">
+      <div class="learning-panel learning-schema-tile" onclick="showWorkspace('elektriker')">
+        <div class="learning-panel-head"><span>Schema Lab</span><strong>Interaktiv</strong></div>
+        <div class="learning-mini-schema"><i></i><i></i><i></i><b></b></div>
+        <p>Zum echten Elektriker-Space wechseln: Schema selber bauen, testen und Fehler sichtbar machen.</p>
+      </div>
+      <div class="learning-panel">
+        <div class="learning-panel-head"><span>Lernplan</span><strong>Note 6 Routine</strong></div>
+        <div class="learning-goal"><b>Mo</b><span>Fachzeichnen + Schema lesen</span></div>
+        <div class="learning-goal"><b>Mi</b><span>NIV/Sicherheit + Messung</span></div>
+        <div class="learning-goal"><b>Fr</b><span>Pruefungsmodus + Fehleranalyse</span></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderLearningExam(el){
+  el.innerHTML=`<section class="learning-page">
+    <div class="learning-kicker">PRUEFUNGSMODUS MOCKUP</div>
+    <h2>Kurze Tests, Punkte und Schwachstellen.</h2>
+    <p>Erste sichtbare Version ohne externe KI: Multiple Choice, offene Frage und Auswertung. Spaeter koennen echte Fragen aus deinen Faecher-Daten kommen.</p>
+    <div class="learning-exam">
+      <div class="learning-panel-head"><span>Frage 1 / 3</span><strong id="learningExamScore">0 Punkte</strong></div>
+      <h3>Welche Reihenfolge passt fuer sicheres Arbeiten?</h3>
+      <button class="learning-exam-option" onclick="learningAnswer(this,0)">Messen, einschalten, abdecken, markieren</button>
+      <button class="learning-exam-option" onclick="learningAnswer(this,1)">Freischalten, sichern, Spannungsfreiheit pruefen</button>
+      <button class="learning-exam-option" onclick="learningAnswer(this,0)">Direkt anschliessen und danach testen</button>
+      <label class="learning-open-answer">Offene Frage
+        <textarea placeholder="Erklaere kurz, warum PE nie als aktiver Leiter verwendet werden darf."></textarea>
+      </label>
+    </div>
+  </section>`;
+}
+
+function renderLearningTutor(el){
+  el.innerHTML=`<section class="learning-page">
+    <div class="learning-kicker">AI TUTOR MOCKUP</div>
+    <h2>Platzhalter fuer lokale KI/Ollama/Qwen.</h2>
+    <p>Keine API-Kosten. Das Feld simuliert nur, wie der spaetere Tutor Elektrotechnik erklaeren kann.</p>
+    <div class="learning-tutor-box">
+      <textarea id="learningTutorInput" placeholder="Beispiel: Erklaere mir RCD/FI so, dass ich es in der Pruefung sagen kann."></textarea>
+      <button onclick="learningTutorMock()">Antwort vorbereiten</button>
+      <div id="learningTutorAnswer" class="learning-tutor-answer">Der Tutor wartet auf deine Frage.</div>
+    </div>
+  </section>`;
+}
+
+function renderLearningGrades(el,stats){
+  el.innerHTML=`<section class="learning-page">
+    <div class="learning-kicker">NOTEN-ZIELSYSTEM</div>
+    <h2>Zielnote 6 pro Fach.</h2>
+    <p>Die App zeigt dir, wo du stehst und was als naechstes Sinn macht.</p>
+    <div class="learning-grid">
+      ${(stats.avgs.length?stats.avgs.map(x=>`<article class="learning-grade-card">
+        <span>${esc(x.f.name)}</span>
+        <strong>${x.avg.toFixed(2)}</strong>
+        <p>${x.avg>=5.5?"Sehr nah an 6.0. Jetzt Pruefungsfehler reduzieren.":`Verbesserung: +${Math.max(0,6-x.avg).toFixed(2)}. Fokus auf Uebungen und Zusammenfassungen.`}</p>
+      </article>`).join(""):`<article class="learning-grade-card"><span>Keine Faecher</span><strong>--</strong><p>Fuege im Schule-Space Faecher und Noten ein.</p></article>`)}
+    </div>
+  </section>`;
+}
+
+function renderLearningPage(el,page,stats){
+  if(page==="electrician") return renderLearningElectrician(el);
+  if(page==="exam") return renderLearningExam(el);
+  if(page==="tutor") return renderLearningTutor(el);
+  if(page==="grades") return renderLearningGrades(el,stats);
+  return renderLearningOverview(el,stats);
+}
+
+function learningAnswer(btn,ok){
+  btn.parentElement.querySelectorAll(".learning-exam-option").forEach(b=>b.disabled=true);
+  btn.classList.add(ok?"correct":"wrong");
+  const score=document.getElementById("learningExamScore");
+  if(score) score.textContent=ok?"1 Punkt":"0 Punkte";
+  if(typeof showToast==="function") showToast(ok?"Richtig. Sauber begruendet weiterlernen.":"Fast. Sicherheitsreihenfolge nochmals pruefen.");
+}
+
+function learningTutorMock(){
+  const q=val("learningTutorInput")||"Erklaere mir RCD/FI kurz.";
+  const out=document.getElementById("learningTutorAnswer");
+  if(!out) return;
+  out.innerHTML=`<strong>Mock-Antwort</strong><span>Zu deiner Frage: "${esc(q)}" wuerde der lokale Tutor spaeter Schritt fuer Schritt antworten. Fuer jetzt: Erklaere immer Funktion, Einsatzort, Pruefung und typische Fehler. Bei RCD/FI: Er vergleicht hin- und rueckfliessenden Strom und schaltet bei Differenz ab.</span>`;
+}
+
+function renderLernenDashboard(){
+  const el=document.getElementById("view-home");
+  if(!el) return;
+  renderLearningPage(el,learningSpacePage||"overview",learningStats());
+}
+
 /* ===== FINANZEN DASHBOARD ===== */
 function renderFinanzenDashboard(){
   const el=document.getElementById("view-home");
@@ -1572,6 +1764,9 @@ Object.assign(window,{
   renderSubNav,
   showWsTab,
   renderWsDashboard,
+  renderLernenDashboard,
+  learningAnswer,
+  learningTutorMock,
   renderElektrikerDashboard,
   renderElectricPage,
   renderElectricSubjectsPage,
