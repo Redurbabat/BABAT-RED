@@ -61,6 +61,7 @@ export interface Settings {
   passwordVault?: VaultMeta;
   fontSize?: string;
   baselFerien?: boolean;
+  cloud?: { auto?: boolean };
 }
 
 export interface Kategorie {

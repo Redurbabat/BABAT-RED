@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
+import { CloudSync } from "../../cloud/components/CloudSync";
 import {
   LANGS,
   THEMES,
@@ -50,6 +51,9 @@ export function EinstellungenView({ showToast }: { showToast: (msg: string) => v
   return (
     <div>
       <h2>⚙️ Einstellungen</h2>
+
+      {/* Cloud-Backup (Phase 3) */}
+      <CloudSync showToast={showToast} />
 
       {/* Schriftgröße */}
       <section style={{ marginBottom: 16 }}>

@@ -6,6 +6,14 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-02
 
+### ☁️ Phase 3: Ende-zu-Ende-verschlüsseltes Cloud-Backup (React-App)
+- Neu unter *Einstellungen → ☁️ Cloud-Backup*: Anmeldung mit dem **bestehenden Konto**
+  der Haupt-App, dann werden die Daten **vor dem Hochladen verschlüsselt**
+  (gleiche Krypto wie der Passwort-Tresor) — die Cloud sieht nur Datensalat.
+- Manuell sichern, aus der Cloud wiederherstellen, optional automatisch bei jeder Änderung.
+- ⚠️ Einmalig nötig: `supabase/phase3_cloud_backup.sql` im Supabase SQL-Editor ausführen.
+- ⚠️ Backup-Passwort gut merken: ohne Passwort ist das Backup unlesbar (gewollt, E2E).
+
 ### 🧱 Phase 2 der React-App (`/react/`) — PR #19
 - **Home-Dashboard** als ruhiges Widget-Raster: klickbare Kennzahlen (Termine, To-Dos,
   Habits, Ø Note, **Monats-Bilanz**), Panels für nächste Termine, **offene Hausaufgaben**

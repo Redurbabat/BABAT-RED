@@ -24,10 +24,13 @@
 - [ ] Offen: Timeline-Widget, weitere Auswertungen
 
 
-## Phase 3 — Cloud & Konten
+## Phase 3 — Cloud & Konten 🔨 (Grundstufe erledigt)
 
-- Supabase-Sync in der React-App (Login, Geräte-Sync, Backup)
-- Verschlüsselte Backups, Geräteverwaltung
+- [x] Cloud-Backup in der React-App: gleiches Supabase-Konto wie die Haupt-App,
+  **Ende-zu-Ende verschlüsselt** (PBKDF2 250k + AES-GCM, separates Backup-Passwort),
+  eigene Tabelle `user_backup_e2e` (SQL: `supabase/phase3_cloud_backup.sql`, einmalig ausführen)
+- [x] Manuell sichern / aus Cloud laden + Auto-Sync-Schalter (Einstellungen → ☁️ Cloud-Backup)
+- [ ] Offen: Geräteverwaltung, Registrierung direkt in der React-App
 
 ## Phase 4 — Desktop (Tauri) 🧑‍💻 braucht Nutzer-Tests
 
