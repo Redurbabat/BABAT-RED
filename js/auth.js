@@ -181,8 +181,7 @@ function initGate(){
 function unlock(){
   document.getElementById("gate").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
-  document.getElementById("splash").style.opacity="0";
-  setTimeout(()=>document.getElementById("splash").style.display="none",300);
+  hideSplash(); // null-sicher: Splash kann nach 1.2s bereits aus dem DOM entfernt sein
   if(_sbUser&&DB.profil.name==="Ich"&&_sbUser.user_metadata?.name) DB.profil.name=_sbUser.user_metadata.name;
   updateAvatar();
   // Abmelden-Button zeigen
