@@ -9,18 +9,20 @@
 - Vanilla-App repariert & ergänzt (Elektriker, Finanzen-Pro wiederhergestellt; Zitat-Bug u. v. m.)
 - Doku: `CLAUDE.md`, `CHANGELOG.md`, `ARCHITECTURE.md`
 
-## Phase 1 — Design-System & Fundament 🔨 (in Arbeit)
+## Phase 1 — Design-System & Fundament ✅ (abgeschlossen)
 
 - [x] `VISION.md` + `ROADMAP.md` (dieses Dokument)
-- [ ] Vanilla-App beruhigen: Aurora/Neon/3D-Effekte zurückbauen → ruhige Micro-Interaktionen
-- [ ] React-App: Tailwind + Design-Tokens (dunkel, ruhig, Linear/Notion-Stil)
-- [ ] React-App: neue Shell (Seitenleiste, Panels, Typografie), Kernbereiche im neuen Look
+- [x] Vanilla-App beruhigen: Aurora/Neon/3D-Effekte zurückbauen → ruhige Micro-Interaktionen
+- [x] React-App: Tailwind + Design-Tokens (dunkel, ruhig, Linear/Notion-Stil)
+- [x] React-App: neue Shell (Seitenleiste, Panels, Typografie), Kernbereiche im neuen Look
 
-## Phase 2 — Kernbereiche vertiefen
+## Phase 2 — Kernbereiche vertiefen 🔨 (grösstenteils erledigt)
 
-- Dashboard: Widgets, Statistiken, Timeline, Schnellzugriffe
-- Finanzen (React): Budgets, Monatsberichte, Kategorien-Analyse, CSV-Import
-- Neues Modul **Dokumente**: PDF-Upload, Verwaltung, Tags, Suche (Grundstufe ohne externe Dienste)
+- [x] Dashboard: Widget-Raster (Kennzahlen, Termine, Hausaufgaben, Prüfungen, Produktiv-Score, Notiz, Schnellzugriff)
+- [x] Finanzen (React): Kategorien-Analyse, Monatsbericht, Budget-Fortschritt, CSV-Import
+- [x] Neues Modul **Dokumente** (Grundstufe): Upload (IndexedDB), Tags, Suche, Öffnen/Download
+- [ ] Offen: Timeline-Widget, weitere Auswertungen
+
 
 ## Phase 3 — Cloud & Konten
 
