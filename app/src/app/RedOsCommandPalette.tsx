@@ -2,8 +2,29 @@ import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { RedBadge, RedSearchInput } from "../components/red-os/RedOsUi";
+import { useDB } from "../hooks/useDB";
+import type { DB } from "../database/schema";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
+
+/* Globale Inhaltssuche: durchsucht die echten Daten und springt in das
+   passende Modul. Additiv — verändert die Palette nur inhaltlich. */
+type ContentHit = { label: string; detail: string; icon: string; keywords: string; tab: TabId };
+
+function contentHits(db: DB): ContentHit[] {
+  const hits: ContentHit[] = [];
+  const push = (label: string, detail: string, icon: string, tab: TabId, extra = "") => {
+    if (label?.trim()) hits.push({ label: label.slice(0, 80), detail, icon, tab, keywords: `${label} ${extra}` });
+  };
+  (db.redOs?.notizen ?? []).filter((n) => !n.vorlage).forEach((n) => push(n.titel, "Notiz · Brain", "□", "wissen", n.inhalt.slice(0, 200)));
+  (db.kontakte ?? []).forEach((k) => push(k.name, "Kontakt", "◉", "kontakte", `${k.tel} ${k.email}`));
+  (db.ziele ?? []).forEach((z) => push(z.txt, `Ziel · ${z.pct}%`, "◎", "ziele", z.kat));
+  (db.kalender ?? []).forEach((e) => push(e.title, `Termin · ${e.date}`, "◷", "kalender"));
+  (db.rezepte ?? []).forEach((r) => push(r.name, "Rezept", "▦", "rezepte", `${r.kat} ${r.zutaten}`));
+  (db.buecher ?? []).forEach((b) => push(b.titel, `Buch · ${b.autor}`, "▤", "buecher", b.autor));
+  (db.einkaufsliste ?? []).filter((i) => !i.done).forEach((i) => push(i.name, "Einkaufsliste", "▤", "einkaufsliste", i.kat));
+  return hits;
+}
 
 type Command = {
   id: string;
@@ -22,6 +43,7 @@ type CommandPaletteProps = {
 };
 
 export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }: CommandPaletteProps) {
+  const [db] = useDB();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -69,15 +91,25 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
       },
     ];
 
-    return [...spaceCommands, ...navCommands, ...actionCommands];
-  }, [onNavigate, onSpaceChange]);
+    const inhaltCommands: Command[] = contentHits(db).map((h, i) => ({
+      id: `inhalt:${h.tab}:${i}`,
+      label: h.label,
+      detail: h.detail,
+      icon: h.icon,
+      keywords: h.keywords,
+      run: () => onNavigate(h.tab),
+    }));
+
+    return [...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
+  }, [db, onNavigate, onSpaceChange]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return commands.slice(0, 12);
+    // Ohne Suchbegriff nur die Navigation zeigen (nicht alle Inhalte fluten)
+    if (!needle) return commands.filter((c) => !c.id.startsWith("inhalt:")).slice(0, 12);
     return commands
       .filter((command) => `${command.label} ${command.detail} ${command.keywords}`.toLowerCase().includes(needle))
-      .slice(0, 12);
+      .slice(0, 20);
   }, [commands, query]);
 
   useEffect(() => {
@@ -140,7 +172,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
                 setQuery(event.target.value);
                 setActiveIndex(0);
               }}
-              placeholder="Space, Modul oder Aktion suchen..."
+              placeholder="Space, Modul, Aktion oder Inhalt suchen…"
               aria-label="Command Palette Suche"
             />
             <RedBadge>Ctrl K</RedBadge>

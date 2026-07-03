@@ -97,6 +97,21 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 
 ## 8. Vision & Design-Richtung (NEU — bindend)
 
+- **⛔ EINGEFROREN (Nutzer-Ansage 2026-07-03): Design + App-Struktur NICHT ändern.**
+  Der Nutzer hat den aktuellen Stand der React-App (`/react/`) ausdrücklich abgenommen
+  („so hat es mir gefallen"). Ab jetzt gilt: die **Spaces** (Dashboard, Learning, Finance,
+  Knowledge, Documents, Projects, Health, Alltag, Council, Settings), die **Navigation**
+  (Sidebar, Section-Nav, Mobile-Nav, Command-Palette) und das **Layout/Design** bleiben,
+  wie sie sind. Nur **additive Verbesserungen INNERHALB** dieser Struktur — keine neuen/
+  umbenannten/verschobenen Spaces, keine Nav-Umbauten, keine Layout-Redesigns ohne
+  ausdrücklichen neuen Auftrag. Verbessern ja, umbauen nein.
+- **KI funktioniert live:** Cloud-Anbieter-Vorlagen im RED-AI-Panel (Standard **Groq**,
+  kostenlos, browser-/CORS-freundlich; dazu OpenRouter/DeepSeek/ChatLLM/manuell). Nutzer
+  trägt nur den API-Key ein (nur lokal gespeichert). Ollama lokal via Bridge bleibt Option.
+- **`/` leitet auf `/react/` um** (vercel.json + sw.js v47 + manifest start_url): die
+  RED-OS-App ist die Haupt-App; alte Vanilla-App als Backup unter `/index.html` bzw. `/classic`.
+
+
 - **`VISION.md` + `ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
 - **Design-Richtung ENTSCHIEDEN: ruhig & minimal** (Linear/Notion/Tesla): dunkel,
