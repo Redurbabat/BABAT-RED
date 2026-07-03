@@ -138,7 +138,7 @@ function Gedaechtnis({ showToast }: { showToast: (m: string) => void }) {
   );
 }
 
-type ProviderPatch = Partial<{ kiProvider: "ollama" | "openai"; ollamaUrl: string; ollamaModel: string; openaiUrl: string; openaiKey: string; openaiModel: string }>;
+type ProviderPatch = Partial<{ kiProvider: "ollama" | "openai"; ollamaUrl: string; ollamaModel: string; ollamaSecret: string; openaiUrl: string; openaiKey: string; openaiModel: string }>;
 
 function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
@@ -181,8 +181,21 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
       {provider === "ollama" ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
-            Server-Adresse
-            <input value={r.ollamaUrl} onChange={(e) => setzen({ ollamaUrl: e.target.value })} style={{ width: "100%", marginTop: 3 }} />
+            Server-Adresse <span style={{ color: "var(--muted-c)" }}>· Ollama direkt oder die Bridge</span>
+            <input value={r.ollamaUrl} onChange={(e) => setzen({ ollamaUrl: e.target.value })} placeholder="http://localhost:11434 oder http://localhost:8787" style={{ width: "100%", marginTop: 3 }} />
+          </label>
+          <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
+            Bridge-Secret <span style={{ color: "var(--muted-c)" }}>· optional, nur mit Bridge</span>
+            <input
+              type="password"
+              value={r.ollamaSecret || ""}
+              onChange={(e) => setzen({ ollamaSecret: e.target.value })}
+              placeholder="leer lassen bei direkter Ollama-Verbindung"
+              autoComplete="off"
+              spellCheck={false}
+              autoCapitalize="off"
+              style={{ width: "100%", marginTop: 3 }}
+            />
           </label>
           <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
             Modell
@@ -192,7 +205,7 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
                 {modelle.map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
             ) : (
-              <input value={r.ollamaModel} onChange={(e) => setzen({ ollamaModel: e.target.value })} style={{ width: "100%", marginTop: 3 }} />
+              <input value={r.ollamaModel} onChange={(e) => setzen({ ollamaModel: e.target.value })} placeholder="z.B. qwen3:8b" style={{ width: "100%", marginTop: 3 }} />
             )}
           </label>
         </div>
@@ -237,8 +250,9 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
 
       <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginTop: 10, lineHeight: 1.5 }}>
         {provider === "ollama" ? (
-          <>Auf deinem Laptop: <code>ollama.com</code> installieren, <code>ollama pull llama3.2</code>,
-          und <code>OLLAMA_ORIGINS=https://babat-red.vercel.app</code> setzen (sonst blockiert der Browser). Alles bleibt lokal.</>
+          <>Zwei Wege, beide lokal: <b>(A) Direkt</b> — <code>ollama.com</code> installieren + <code>OLLAMA_ORIGINS=https://babat-red.vercel.app</code> setzen.
+          <b> (B) Bridge (empfohlen)</b> — den Mini-Server in <code>local-ai-bridge/</code> starten (<code>npm install &amp;&amp; npm start</code>),
+          Server-Adresse auf <code>http://localhost:8787</code> zeigen und das Bridge-Secret eintragen. Anleitung: <code>local-ai-bridge/README.md</code>.</>
         ) : (
           <>Funktioniert mit jedem OpenAI-kompatiblen Dienst (OpenRouter, DeepSeek, Qwen, GLM, LM Studio …).
           Basis-URL + eigener Schlüssel. ⚠️ In einer Web-App ist der Schlüssel im Browser sichtbar — nutze am besten

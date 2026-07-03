@@ -30,9 +30,17 @@ export function baueSystemPrompt(agent: RedAgent, db: DB): string {
   ].join("\n\n");
 }
 
-export async function ollamaErreichbar(url: string): Promise<boolean> {
+/** Header für Ollama/Bridge — fügt das optionale Bridge-Secret hinzu. */
+function ollamaHeaders(secret?: string, json = false): Record<string, string> {
+  const h: Record<string, string> = {};
+  if (json) h["Content-Type"] = "application/json";
+  if (secret) h["x-red-secret"] = secret;
+  return h;
+}
+
+export async function ollamaErreichbar(url: string, secret?: string): Promise<boolean> {
   try {
-    const res = await fetch(`${url.replace(/\/$/, "")}/api/tags`, { signal: AbortSignal.timeout(2500) });
+    const res = await fetch(`${url.replace(/\/$/, "")}/api/tags`, { headers: ollamaHeaders(secret), signal: AbortSignal.timeout(2500) });
     return res.ok;
   } catch {
     return false;
@@ -40,9 +48,9 @@ export async function ollamaErreichbar(url: string): Promise<boolean> {
 }
 
 /** Installierte Modelle vom Ollama-Server ([] wenn nicht erreichbar). */
-export async function ollamaModelle(url: string): Promise<string[]> {
+export async function ollamaModelle(url: string, secret?: string): Promise<string[]> {
   try {
-    const res = await fetch(`${url.replace(/\/$/, "")}/api/tags`, { signal: AbortSignal.timeout(2500) });
+    const res = await fetch(`${url.replace(/\/$/, "")}/api/tags`, { headers: ollamaHeaders(secret), signal: AbortSignal.timeout(2500) });
     if (!res.ok) return [];
     const json = (await res.json()) as { models?: { name?: string }[] };
     return (json.models || []).map((m) => m.name || "").filter(Boolean);
@@ -56,13 +64,14 @@ export async function ollamaChatStream(
   url: string,
   model: string,
   messages: ChatMessage[],
-  onToken: (bisher: string) => void
+  onToken: (bisher: string) => void,
+  secret?: string
 ): Promise<string> {
   let res: Response;
   try {
     res = await fetch(`${url.replace(/\/$/, "")}/api/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: ollamaHeaders(secret, true),
       body: JSON.stringify({ model, messages, stream: true }),
     });
   } catch {
@@ -102,12 +111,12 @@ export async function ollamaChatStream(
   return text;
 }
 
-export async function ollamaChat(url: string, model: string, messages: ChatMessage[]): Promise<string> {
+export async function ollamaChat(url: string, model: string, messages: ChatMessage[], secret?: string): Promise<string> {
   let res: Response;
   try {
     res = await fetch(`${url.replace(/\/$/, "")}/api/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: ollamaHeaders(secret, true),
       body: JSON.stringify({ model, messages, stream: false }),
     });
   } catch {
@@ -202,15 +211,16 @@ export interface KiConfig {
   url: string;
   key: string;
   model: string;
+  secret: string; // Bridge-Secret (nur ollama)
 }
 
 export function kiConfig(db: DB): KiConfig {
   const r = db.redOs;
   const provider = r?.kiProvider === "openai" ? "openai" : "ollama";
   if (provider === "openai") {
-    return { provider, url: r?.openaiUrl || "", key: r?.openaiKey || "", model: r?.openaiModel || "" };
+    return { provider, url: r?.openaiUrl || "", key: r?.openaiKey || "", model: r?.openaiModel || "", secret: "" };
   }
-  return { provider, url: r?.ollamaUrl || "http://localhost:11434", key: "", model: r?.ollamaModel || "llama3.2" };
+  return { provider, url: r?.ollamaUrl || "http://localhost:11434", key: "", model: r?.ollamaModel || "llama3.2", secret: r?.ollamaSecret || "" };
 }
 
 /** Zentrale Chat-Funktion, die den gewählten Anbieter nutzt. */
@@ -220,13 +230,13 @@ export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: strin
     if (!c.url || !c.key) throw new Error("Cloud-KI: Basis-URL und API-Schlüssel fehlen (RED AI → KI-Anbieter).");
     return onToken ? openaiChatStream(c.url, c.key, c.model, messages, onToken) : openaiChat(c.url, c.key, c.model, messages);
   }
-  return onToken ? ollamaChatStream(c.url, c.model, messages, onToken) : ollamaChat(c.url, c.model, messages);
+  return onToken ? ollamaChatStream(c.url, c.model, messages, onToken, c.secret) : ollamaChat(c.url, c.model, messages, c.secret);
 }
 
 /** Erreichbarkeit + Modell-Liste des aktiven Anbieters (für die Einstellungen). */
 export async function kiErreichbar(db: DB): Promise<boolean> {
   const c = kiConfig(db);
-  if (c.provider === "ollama") return ollamaErreichbar(c.url);
+  if (c.provider === "ollama") return ollamaErreichbar(c.url, c.secret);
   if (!c.url || !c.key) return false;
   try {
     const res = await fetch(`${c.url.replace(/\/$/, "")}/models`, { headers: { Authorization: `Bearer ${c.key}` }, signal: AbortSignal.timeout(4000) });
@@ -238,7 +248,7 @@ export async function kiErreichbar(db: DB): Promise<boolean> {
 
 export async function kiModelle(db: DB): Promise<string[]> {
   const c = kiConfig(db);
-  if (c.provider === "ollama") return ollamaModelle(c.url);
+  if (c.provider === "ollama") return ollamaModelle(c.url, c.secret);
   if (!c.url || !c.key) return [];
   try {
     const res = await fetch(`${c.url.replace(/\/$/, "")}/models`, { headers: { Authorization: `Bearer ${c.key}` }, signal: AbortSignal.timeout(5000) });

@@ -6,6 +6,16 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-02
 
+### 🌉 RED Local AI Bridge — Webseite ↔ lokales Ollama
+- Neuer Mini-Server in **`local-ai-bridge/`** (Node/Express): nimmt Anfragen der
+  RED-Webseite entgegen (CORS-Schutz + geheimes Zugangswort) und leitet sie an
+  dein lokales Ollama weiter. Kein API-Key für Ollama nötig, alles bleibt lokal.
+  Endpunkte `/api/chat` (auch streamend) und `/api/tags`, Modell-Auswahl (z.B. `qwen3:8b`).
+- In RED (RED AI → KI-Anbieter → Lokal): neues Feld **Bridge-Secret** — Server-
+  Adresse einfach auf `http://localhost:8787` zeigen, Secret eintragen, fertig.
+  Anleitung: `local-ai-bridge/README.md`. `.env.example` mitgeliefert.
+
+
 ### 🎓 RED Teacher: Karteikarten aus deinen Notizen
 - Im Bereich **🎒 Lernen** neu: „Karten-Vorschläge vom RED Teacher". Notiz +
   Ziel-Fach wählen → **✨ Vorschläge holen**. Mit verbundener KI erzeugt der
