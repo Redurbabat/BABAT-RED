@@ -100,11 +100,16 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                 name={db.profil.name}
                 emoji={db.profil.emoji}
                 email={db.profil.email}
+                rolle={db.profil.rolle || ""}
                 onClose={() => setProfileOpen(false)}
-                onSave={(name, emoji, email) => update(saveProfil(name, emoji, email))}
+                onSave={(name, emoji, email, rolle) => update(saveProfil(name, emoji, email, rolle))}
                 onTheme={() => update(toggleDark())}
                 onSettings={() => {
                   onNavigate("settings");
+                  setProfileOpen(false);
+                }}
+                onVault={() => {
+                  onNavigate("passwort");
                   setProfileOpen(false);
                 }}
                 reduceMotion={!!reduceMotion}
@@ -137,13 +142,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               <button
                 key={item.id}
                 className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
-                onClick={() => item.tab && onNavigate(item.tab)}
-                disabled={!item.tab}
+                onClick={() => onNavigate(item.tab)}
                 title={item.description || item.label}
               >
                 <span>{item.icon}</span>
                 <strong>{item.label}</strong>
-                {!item.tab && <em>Soon</em>}
               </button>
             ))}
           </nav>
@@ -186,25 +189,29 @@ function ProfilePopover({
   name,
   emoji,
   email,
+  rolle,
   onSave,
   onTheme,
   onSettings,
+  onVault,
   onClose,
   reduceMotion,
 }: {
   name: string;
   emoji: string;
   email: string;
-  onSave: (name: string, emoji: string, email: string) => void;
+  rolle: string;
+  onSave: (name: string, emoji: string, email: string, rolle: string) => void;
   onTheme: () => void;
   onSettings: () => void;
+  onVault: () => void;
   onClose: () => void;
   reduceMotion: boolean;
 }) {
   const [draftName, setDraftName] = useState(name || "");
   const [draftEmoji, setDraftEmoji] = useState(emoji || "🙂");
   const [draftEmail, setDraftEmail] = useState(email || "");
-  const [role, setRole] = useState("Elektriker in Ausbildung · Ziel Note 6");
+  const [role, setRole] = useState(rolle);
 
   return (
     <motion.div
@@ -239,12 +246,10 @@ function ProfilePopover({
         <input type="email" value={draftEmail} onChange={(event) => setDraftEmail(event.target.value)} />
       </label>
       <div className="red-profile-actions">
-        <button onClick={() => onSave(draftName, draftEmoji, draftEmail)}>Speichern</button>
+        <button onClick={() => onSave(draftName, draftEmoji, draftEmail, role)}>Speichern</button>
         <button onClick={onTheme}>Theme wechseln</button>
         <button onClick={onSettings}>Settings</button>
-        <button onClick={() => window.alert("Safe Mode Mockup: Schutzfunktionen bleiben an bestehende Passwort- und Backup-Module gekoppelt.")}>
-          Safe Mode
-        </button>
+        <button onClick={onVault}>Tresor</button>
       </div>
     </motion.div>
   );

@@ -14,7 +14,7 @@ const VALID_SPACES: SpaceId[] = [
   "documents",
   "projects",
   "health",
-  "wardrobe",
+  "alltag",
   "council",
   "settings",
 ];
@@ -28,7 +28,7 @@ const VALID_TABS: TabId[] = [
   "documents",
   "projects",
   "health",
-  "wardrobe",
+  "alltag",
   "council",
   "settings",
   "gewohnheiten",

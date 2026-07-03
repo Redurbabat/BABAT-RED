@@ -50,9 +50,6 @@ export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
             <RedButton onClick={() => onNavigate("wissen")}>Mit Brain verknüpfen</RedButton>
           </div>
         </RedPanel>
-        <RedPanel eyebrow="Nächste Ausbaustufe">
-          <p className="red-muted">OCR, PDF-Vorschau, Rechnungs-Import und Space-Tags werden hier später angebunden.</p>
-        </RedPanel>
       </div>
     </div>
   );
@@ -109,6 +106,7 @@ export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const waterToday = db.gesundheit.wasser.find((entry) => entry.date === iso(new Date()))?.ml ?? 0;
   const lastWeight = [...db.gesundheit.gewicht].sort((a, b) => b.date.localeCompare(a.date))[0];
   const habitsDone = db.gewohnheiten.filter((habit) => habit.checks.includes(iso(new Date()))).length;
+  const offeneHabits = db.gewohnheiten.filter((habit) => !habit.checks.includes(iso(new Date())));
 
   return (
     <div className="red-space-overview">
@@ -122,12 +120,17 @@ export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
         <StatCard label="Habits" value={`${habitsDone}/${db.gewohnheiten.length}`} detail="heute erledigt" />
       </div>
       <div className="red-grid red-grid-main">
-        <RedPanel eyebrow="Stabilitäts-Check">
-          <div className="red-goal-list">
-            <div><span>01</span><p>Wasserstand prüfen</p></div>
-            <div><span>02</span><p>Eine Gewohnheit abschließen</p></div>
-            <div><span>03</span><p>Kurz Tagebuch schreiben</p></div>
-          </div>
+        <RedPanel eyebrow="Heute offen">
+          {offeneHabits.length ? (
+            offeneHabits.slice(0, 4).map((habit) => (
+              <button key={habit.id} className="red-list-row" onClick={() => onNavigate("gewohnheiten")}>
+                <span>{habit.ico || "✓"}</span>
+                <strong>{habit.name}</strong>
+              </button>
+            ))
+          ) : (
+            <p className="red-muted">Alle Gewohnheiten für heute erledigt. ✓</p>
+          )}
         </RedPanel>
         <RedPanel eyebrow="Quick Actions">
           <div className="red-command-row">
@@ -136,30 +139,43 @@ export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
             <RedButton onClick={() => onNavigate("tagebuch")}>Tagebuch</RedButton>
           </div>
         </RedPanel>
-        <RedPanel eyebrow="Nächste Ausbaustufe">
-          <p className="red-muted">Schlaftrend, Wochenanalyse, Gewichtsziel und Mood-Korrelation werden später echte Health-Insights.</p>
-        </RedPanel>
       </div>
     </div>
   );
 }
 
-export function WardrobeSpaceDashboard() {
+export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
+  const [db] = useDB();
+  const offeneEinkaeufe = db.einkaufsliste.filter((item) => !item.done).length;
+  const anstehend = db.erinnerungen.filter((erinnerung) => !erinnerung.erledigt).length;
+  const module = [
+    { tab: "einkaufsliste" as TabId, label: "Einkaufsliste", detail: `${offeneEinkaeufe} offen` },
+    { tab: "erinnerungen" as TabId, label: "Erinnerungen", detail: `${anstehend} offen` },
+    { tab: "kontakte" as TabId, label: "Kontakte", detail: `${db.kontakte.length} Einträge` },
+    { tab: "rezepte" as TabId, label: "Rezepte", detail: `${db.rezepte.length} gespeichert` },
+    { tab: "buecher" as TabId, label: "Bücher", detail: `${db.buecher.length} erfasst` },
+    { tab: "auto" as TabId, label: "Auto", detail: `${db.autoTracking.eintraege.length} Einträge` },
+    { tab: "notfall" as TabId, label: "Notfall", detail: `${db.notfallKontakte.length} Kontakte` },
+  ];
+
   return (
-    <div className="red-space-overview wardrobe-space">
+    <div className="red-space-overview">
       <div className="red-section-heading">
-        <span>Wardrobe Space</span>
-        <strong>Style inventory</strong>
+        <span>Alltag Space</span>
+        <strong>Daily life</strong>
       </div>
       <div className="red-grid red-grid-three">
-        <StatCard label="Inventar" value="Mockup" detail="Kleidungsstücke später erfassen" />
-        <StatCard label="Outfits" value="Mockup" detail="Kombinationen planen" />
-        <StatCard label="Pflege" value="Mockup" detail="Waschen, Reparieren, Kaufen" />
+        <StatCard label="Einkaufsliste" value={`${offeneEinkaeufe}`} detail="offene Artikel" />
+        <StatCard label="Erinnerungen" value={`${anstehend}`} detail="anstehend" />
+        <StatCard label="Kontakte" value={`${db.kontakte.length}`} detail="gespeichert" />
       </div>
-      <RedPanel eyebrow="Vision">
-        <p className="red-muted">
-          Wardrobe wird ein ruhiger Inventar-Space: Kleidungsstücke, Outfits, Farben, Anlässe und Einkaufsentscheidungen.
-        </p>
+      <RedPanel eyebrow="Module">
+        {module.map((item) => (
+          <button key={item.tab} className="red-list-row" onClick={() => onNavigate(item.tab)}>
+            <span>{item.detail}</span>
+            <strong>{item.label}</strong>
+          </button>
+        ))}
       </RedPanel>
     </div>
   );

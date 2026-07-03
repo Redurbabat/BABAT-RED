@@ -2,6 +2,7 @@ export interface Profil {
   name: string;
   emoji: string;
   email: string;
+  rolle?: string;
 }
 
 export interface Theme {
