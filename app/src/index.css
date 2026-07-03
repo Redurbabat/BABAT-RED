@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./components/ui/styles.css";
+@import "./components/navigation/styles.css";
 
 /* ============================================================
    BABAT RED — Design-Tokens (ruhig & minimal, siehe VISION.md)
