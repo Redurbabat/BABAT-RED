@@ -4,6 +4,8 @@ import { useDB } from "../../../hooks/useDB";
 import type { Flashcard } from "../../../database/schema";
 import { gradeColor } from "../../schule/services/SchuleService";
 import { leseRedOs } from "../../wissen/services/WissenService";
+import { regelVorschlaege, kiVorschlaege, addKartenAusVorschlaegen, type KartenVorschlag } from "../services/KartenVorschlagService";
+import { dbStore } from "../../../database/store";
 import {
   WOCHENTAGE,
   notizPaare,
@@ -169,7 +171,114 @@ export function LernenView({ showToast }: { showToast: (msg: string) => void }) 
           )}
           <LernplanForm faecher={db.faecher || []} onAdd={(fachId, thema, tag, min) => { update(addLernplan(fachId, thema, tag, min)); showToast("✅ Lernplan-Eintrag angelegt."); }} />
         </div>
+
+        {/* Karten-Vorschläge vom RED Teacher */}
+        <div style={{ gridColumn: "1 / -1" }}>
+          <TeacherKarten showToast={showToast} />
+        </div>
       </div>
+    </div>
+  );
+}
+
+function TeacherKarten({ showToast }: { showToast: (m: string) => void }) {
+  const [db, update] = useDB();
+  // Daily/Weekly-Notizen ans Ende sortieren — Inhalts-Notizen zuerst (bessere Default-Auswahl)
+  const istTagesnotiz = (t: string) => /^(Daily|Weekly) /.test(t);
+  const notizen = leseRedOs(db).notizen
+    .filter((n) => !n.vorlage && n.ordner !== "archive")
+    .sort((a, b) => Number(istTagesnotiz(a.titel)) - Number(istTagesnotiz(b.titel)));
+  const faecher = db.faecher || [];
+  const [fachId, setFachId] = useState(faecher[0]?.id || "");
+  const [notizId, setNotizId] = useState<string>(notizen[0]?.id || "");
+  const [vorschlaege, setVorschlaege] = useState<KartenVorschlag[] | null>(null);
+  const [gewaehlt, setGewaehlt] = useState<Set<number>>(new Set());
+  const [laedt, setLaedt] = useState(false);
+  const [kiGenutzt, setKiGenutzt] = useState(false);
+
+  const holen = async () => {
+    setLaedt(true);
+    setVorschlaege(null);
+    try {
+      const notiz = notizen.find((n) => n.id === notizId);
+      let out: KartenVorschlag[] = [];
+      let ki = false;
+      if (notiz) {
+        try {
+          out = await kiVorschlaege(dbStore.getSnapshot(), notiz.titel, notiz.inhalt);
+          ki = true;
+        } catch {
+          out = regelVorschlaege([notiz]);
+        }
+      } else {
+        out = regelVorschlaege(notizen);
+      }
+      setKiGenutzt(ki);
+      setVorschlaege(out);
+      setGewaehlt(new Set(out.map((_, i) => i)));
+      if (!out.length) showToast("Keine Vorschläge — schreibe in der Notiz Zeilen wie „- Begriff: Erklärung“ oder verbinde die KI.");
+      else showToast(ki ? "🎓 RED Teacher hat Karten erstellt." : "🎓 Vorschläge aus deinen Notizen (ohne KI).");
+    } finally {
+      setLaedt(false);
+    }
+  };
+
+  const speichern = () => {
+    if (!fachId || !vorschlaege) return;
+    const auswahl = vorschlaege.filter((_, i) => gewaehlt.has(i));
+    if (!auswahl.length) { showToast("Nichts ausgewählt."); return; }
+    update(addKartenAusVorschlaegen(fachId, auswahl));
+    showToast(`✅ ${auswahl.length} Karte${auswahl.length === 1 ? "" : "n"} gespeichert.`);
+    setVorschlaege(null);
+  };
+
+  const toggle = (i: number) => setGewaehlt((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; });
+
+  return (
+    <div style={panel}>
+      <div style={panelTitle}>🎓 Karten-Vorschläge vom RED Teacher</div>
+      {!faecher.length ? (
+        <div style={{ fontSize: 13, color: "var(--muted-c)" }}>Zuerst Fächer im Bereich 🎓 Schule anlegen.</div>
+      ) : !notizen.length ? (
+        <div style={{ fontSize: 13, color: "var(--muted-c)" }}>Schreibe zuerst Notizen im Bereich 🧠 Wissen.</div>
+      ) : (
+        <>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            <select value={notizId} onChange={(e) => setNotizId(e.target.value)} style={{ flex: 1, minWidth: 160 }}>
+              {notizen.map((n) => <option key={n.id} value={n.id}>📄 {n.titel}</option>)}
+            </select>
+            <span style={{ fontSize: 12, color: "var(--muted-c)" }}>→ Fach:</span>
+            <select value={fachId} onChange={(e) => setFachId(e.target.value)} style={{ width: "auto" }}>
+              {faecher.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+            </select>
+            <button onClick={holen} disabled={laedt} style={{ background: "var(--accent-c)", color: "#fff" }}>
+              {laedt ? "⏳ Teacher denkt…" : "✨ Vorschläge holen"}
+            </button>
+          </div>
+
+          {vorschlaege && vorschlaege.length > 0 && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginBottom: 8 }}>
+                {kiGenutzt ? "Von der KI erstellt" : "Aus deinen Notizen (ohne KI)"} · {gewaehlt.size}/{vorschlaege.length} ausgewählt
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 320, overflowY: "auto" }}>
+                {vorschlaege.map((v, i) => (
+                  <label key={i} style={{ display: "flex", gap: 9, alignItems: "flex-start", padding: "7px 9px", background: "var(--panel-2)", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>
+                    <input type="checkbox" checked={gewaehlt.has(i)} onChange={() => toggle(i)} style={{ marginTop: 3 }} />
+                    <span style={{ flex: 1 }}>
+                      <b>{v.front}</b>
+                      <span style={{ color: "var(--muted-c)" }}> → {v.back}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <button onClick={speichern} style={{ marginTop: 10, background: "var(--accent-c)", color: "#fff" }}>
+                💾 {gewaehlt.size} als Lernkarten speichern
+              </button>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
