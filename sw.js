@@ -1,5 +1,5 @@
-const CACHE="babat-red-v46";
-const ASSETS=["/","index.html","manifest.json","style.css",
+const CACHE="babat-red-v47";
+const ASSETS=["index.html","manifest.json","style.css",
   "js/db.js","js/lang.js","js/auth.js","js/utils.js","js/components/ui.js","js/components/charts.js","js/finanzen/financeService.js","js/finanzen/financeValidator.js","js/widgets/birthdayWidget.js",
   "js/kalender.js","js/schule.js","js/baustelle.js","js/einstellungen.js",
   "js/finanzen/finanzen.js","js/finanzen-pro.js","js/gewohnheiten.js","js/gesundheit.js",
@@ -11,6 +11,13 @@ self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
   const url=new URL(e.request.url);
+  // Haupt-App ist jetzt die RED-OS-App unter /react/. Wurzel "/" dorthin
+  // umleiten — auch für Nutzer mit altem Cache, deren SW "/" abfängt, bevor
+  // Vercel greift. Alte Vanilla-App bleibt unter /index.html bzw. /classic.
+  if(url.origin===self.location.origin && url.pathname==="/"){
+    e.respondWith(Response.redirect(new URL("/react/",self.location.origin).href,307));
+    return;
+  }
   // /react/ NIE cachen: die React-App hat gehashte Dateinamen und muss
   // nach jedem Deploy sofort frisch geladen werden (sonst klebt die alte App im Cache)
   if(url.pathname.startsWith("/react"))return;
