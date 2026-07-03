@@ -77,12 +77,6 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
     },
   ];
 
-  const goals = [
-    "20 Minuten fokussiert lernen",
-    "Eine offene Aufgabe schließen",
-    "Finanzen kurz prüfen",
-  ];
-
   useEffect(() => {
     localStorage.setItem(WIDGET_KEY, JSON.stringify(visibleWidgets));
   }, [visibleWidgets]);
@@ -111,19 +105,6 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
         <div>
           <p className="red-kicker">RED OS · {fmtDate(today)}</p>
           <h1>{greeting()}, {db.profil.name || "RED Operator"}</h1>
-          <p>
-            Persönliches Betriebssystem für Schule, Finanzen, Wissen und Agenten.
-            Ruhig, fokussiert, kontrolliert.
-          </p>
-        </div>
-        <div className="red-boot-card" aria-label="Systemstatus">
-          <span>BOOT SEQUENCE</span>
-          <strong>RED OS online</strong>
-          <div className="red-boot-lines">
-            <i />
-            <i />
-            <i />
-          </div>
         </div>
       </section>
 
@@ -156,16 +137,7 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
       </section>}
 
       <section className="red-grid red-grid-main">
-        {visibleWidgets.includes("goals") && <RedPanel eyebrow="Heutige Ziele">
-          <div className="red-goal-list">
-            {goals.map((goal, index) => (
-              <div key={goal}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <p>{goal}</p>
-              </div>
-            ))}
-          </div>
-        </RedPanel>}
+        {visibleWidgets.includes("goals") && <TagesZieleWidget />}
 
         {visibleWidgets.includes("tasks") && <RedPanel eyebrow="Aktuelle Aufgaben">
           {home.hausaufgaben.slice(0, 4).length ? (
@@ -247,6 +219,72 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
         </div>
       </section>}
     </div>
+  );
+}
+
+/* ===== Heutige Ziele: echte, editierbare Tagesziele (pro Tag, lokal) ===== */
+type TagesZiel = { text: string; done: boolean };
+
+const TAGESZIELE_KEY = "redOs.tagesZiele";
+
+function leseTagesZiele(datum: string): TagesZiel[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(TAGESZIELE_KEY) || "null");
+    if (parsed && parsed.datum === datum && Array.isArray(parsed.ziele)) return parsed.ziele;
+  } catch { /* defekter Eintrag → leer starten */ }
+  return [];
+}
+
+function TagesZieleWidget() {
+  const heute = iso(new Date());
+  const [ziele, setZiele] = useState<TagesZiel[]>(() => leseTagesZiele(heute));
+  const [entwurf, setEntwurf] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem(TAGESZIELE_KEY, JSON.stringify({ datum: heute, ziele }));
+  }, [heute, ziele]);
+
+  const hinzufuegen = () => {
+    const text = entwurf.trim();
+    if (!text) return;
+    setZiele((current) => [...current, { text, done: false }]);
+    setEntwurf("");
+  };
+
+  return (
+    <RedPanel eyebrow="Heutige Ziele">
+      <div className="red-goal-list">
+        {ziele.map((ziel, index) => (
+          <div key={`${ziel.text}-${index}`} style={ziel.done ? { opacity: 0.55 } : undefined}>
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            <p
+              style={{ cursor: "pointer", textDecoration: ziel.done ? "line-through" : "none", flex: 1 }}
+              onClick={() => setZiele((current) => current.map((z, i) => (i === index ? { ...z, done: !z.done } : z)))}
+            >
+              {ziel.text}
+            </p>
+            <button
+              aria-label={`Ziel entfernen: ${ziel.text}`}
+              style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", opacity: 0.6 }}
+              onClick={() => setZiele((current) => current.filter((_, i) => i !== index))}
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        {!ziele.length && <p className="red-muted">Noch keine Ziele für heute. Trag dir 1–3 kleine Ziele ein.</p>}
+      </div>
+      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+        <input
+          value={entwurf}
+          onChange={(event) => setEntwurf(event.target.value)}
+          onKeyDown={(event) => event.key === "Enter" && hinzufuegen()}
+          placeholder="Neues Tagesziel…"
+          style={{ flex: 1 }}
+        />
+        <RedButton onClick={hinzufuegen}>+</RedButton>
+      </div>
+    </RedPanel>
   );
 }
 
@@ -396,7 +434,7 @@ export function FinanceOsOverview({ onNavigate }: { onNavigate: (tab: TabId) => 
   );
 }
 
-export function CouncilOverview() {
+export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
   const council = useMemo(
     () =>
       AGENTS.filter((agent) =>
@@ -413,31 +451,21 @@ export function CouncilOverview() {
       </div>
       <div className="red-council-grid">
         {council.map((agent) => (
-          <MotionCard key={agent.id} className="red-agent-card" style={{ "--agent-accent": agent.farbe } as React.CSSProperties}>
+          <MotionCard
+            key={agent.id}
+            className="red-agent-card"
+            style={{ "--agent-accent": agent.farbe, cursor: "pointer" } as React.CSSProperties}
+            onClick={() => onNavigate("redai")}
+          >
             <div>
               <span>{agent.emoji}</span>
               <strong>{agent.name}</strong>
             </div>
             <p>{agent.rolle}</p>
-            <small>Status: bereit · Aufgabe: {agent.ziele[0]} · Empfehlung: {agent.regeln[0]}</small>
+            <small>Zum Chatten antippen →</small>
           </MotionCard>
         ))}
       </div>
-    </div>
-  );
-}
-
-export function MockSpaceOverview({ title, subtitle, children }: { title: string; subtitle: string; children?: React.ReactNode }) {
-  return (
-    <div className="red-space-overview">
-      <div className="red-section-heading">
-        <span>RED OS Space</span>
-        <strong>{title}</strong>
-      </div>
-      <RedPanel>
-        <p className="red-muted">{subtitle}</p>
-        {children && <div className="red-command-row">{children}</div>}
-      </RedPanel>
     </div>
   );
 }

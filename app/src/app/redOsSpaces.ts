@@ -6,7 +6,7 @@ export type SpaceId =
   | "documents"
   | "projects"
   | "health"
-  | "wardrobe"
+  | "alltag"
   | "council"
   | "settings";
 
@@ -43,7 +43,7 @@ export type SpaceNavItem = {
   id: string;
   label: string;
   icon: string;
-  tab?: TabId;
+  tab: TabId;
   description?: string;
 };
 
@@ -71,9 +71,8 @@ export const SPACES: SpaceDefinition[] = [
     tab: "dashboard",
     nav: [
       { id: "overview", label: "Übersicht", icon: "⌂", tab: "dashboard" },
-      { id: "today", label: "Heute", icon: "☉" },
+      { id: "today", label: "Heute", icon: "☉", tab: "home" },
       { id: "tasks", label: "Aktuelle Aufgaben", icon: "✓", tab: "schule" },
-      { id: "quick", label: "Schnellzugriffe", icon: "⌘" },
     ],
   },
   {
@@ -87,16 +86,11 @@ export const SPACES: SpaceDefinition[] = [
     tab: "learning",
     nav: [
       { id: "overview", label: "Übersicht", icon: "⌂", tab: "learning" },
-      { id: "subjects", label: "Fächer", icon: "▦", tab: "schule" },
+      { id: "subjects", label: "Fächer & Prüfungen", icon: "▦", tab: "schule" },
       { id: "electrical", label: "Elektrotechnik", icon: "⚡", tab: "elektriker" },
-      { id: "tasks", label: "Aufgaben", icon: "✓", tab: "schule" },
-      { id: "exams", label: "Prüfungen", icon: "✎", tab: "schule" },
       { id: "cards", label: "Karteikarten", icon: "▣", tab: "flashcards" },
-      { id: "grade6", label: "Notenziel 6", icon: "◎", tab: "learning" },
       { id: "plan", label: "Lernplan", icon: "◷", tab: "lernen" },
-      { id: "formulas", label: "Formeln", icon: "ƒ", tab: "elektriker" },
-      { id: "norms", label: "Normen", icon: "§", tab: "elektriker" },
-      { id: "weaknesses", label: "Schwächen", icon: "△", tab: "learning" },
+      { id: "languages", label: "Sprachen", icon: "文", tab: "sprachen" },
       { id: "teacher", label: "KI-Lehrer", icon: "AI", tab: "redai" },
     ],
   },
@@ -111,13 +105,7 @@ export const SPACES: SpaceDefinition[] = [
     tab: "finance",
     nav: [
       { id: "overview", label: "Übersicht", icon: "⌂", tab: "finance" },
-      { id: "accounts", label: "Konten", icon: "◫" },
-      { id: "expenses", label: "Ausgaben", icon: "−", tab: "finanzen" },
-      { id: "income", label: "Einnahmen", icon: "+", tab: "finanzen" },
-      { id: "budget", label: "Budget", icon: "◷", tab: "finanzen" },
-      { id: "portfolio", label: "Portfolio", icon: "↗", tab: "finanzen" },
-      { id: "simulator", label: "Simulator", icon: "∑" },
-      { id: "bills", label: "Rechnungen", icon: "□" },
+      { id: "entries", label: "Buchungen & Budget", icon: "◫", tab: "finanzen" },
       { id: "stats", label: "Statistiken", icon: "▥", tab: "statistik" },
       { id: "analysis", label: "AI Analysis", icon: "AI", tab: "redai" },
     ],
@@ -133,14 +121,9 @@ export const SPACES: SpaceDefinition[] = [
     tab: "knowledge",
     nav: [
       { id: "notes", label: "Notizen", icon: "□", tab: "knowledge" },
-      { id: "daily", label: "Daily Notes", icon: "☉", tab: "wissen" },
       { id: "projects", label: "Projekte", icon: "▤", tab: "projects" },
-      { id: "resources", label: "Ressourcen", icon: "◫", tab: "wissen" },
-      { id: "graph", label: "Graph", icon: "⌁", tab: "wissen" },
-      { id: "tags", label: "Tags", icon: "#" },
-      { id: "backlinks", label: "Backlinks", icon: "↩", tab: "wissen" },
-      { id: "templates", label: "Templates", icon: "▧", tab: "wissen" },
-      { id: "inbox", label: "Inbox", icon: "↓", tab: "wissen" },
+      { id: "docs", label: "Dokumente", icon: "▧", tab: "dokumente" },
+      { id: "ai", label: "RED AI", icon: "AI", tab: "redai" },
     ],
   },
   {
@@ -155,7 +138,7 @@ export const SPACES: SpaceDefinition[] = [
     nav: [
       { id: "overview", label: "Übersicht", icon: "⌂", tab: "documents" },
       { id: "files", label: "Dateien", icon: "▧", tab: "dokumente" },
-      { id: "templates", label: "Templates", icon: "□" },
+      { id: "brain", label: "Notizen (Brain)", icon: "◬", tab: "wissen" },
     ],
   },
   {
@@ -191,18 +174,23 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
-    id: "wardrobe",
-    label: "Wardrobe",
-    shortLabel: "Wardrobe",
-    icon: "◇",
-    accent: "#c4b5fd",
-    tone: "Mockup space",
-    summary: "Platzhalter für Stil, Outfits und persönliche Systeme.",
-    tab: "wardrobe",
+    id: "alltag",
+    label: "Alltag",
+    shortLabel: "Alltag",
+    icon: "✦",
+    accent: "#fbbf24",
+    tone: "Daily life",
+    summary: "Einkauf, Erinnerungen, Kontakte, Rezepte, Bücher, Auto, Notfall.",
+    tab: "alltag",
     nav: [
-      { id: "overview", label: "Übersicht", icon: "⌂", tab: "wardrobe" },
-      { id: "closet", label: "Kleiderschrank", icon: "◇" },
-      { id: "ideas", label: "Ideen", icon: "✦" },
+      { id: "overview", label: "Übersicht", icon: "⌂", tab: "alltag" },
+      { id: "einkauf", label: "Einkaufsliste", icon: "▤", tab: "einkaufsliste" },
+      { id: "erinnerungen", label: "Erinnerungen", icon: "◷", tab: "erinnerungen" },
+      { id: "kontakte", label: "Kontakte", icon: "◉", tab: "kontakte" },
+      { id: "rezepte", label: "Rezepte", icon: "▦", tab: "rezepte" },
+      { id: "buecher", label: "Bücher", icon: "□", tab: "buecher" },
+      { id: "auto", label: "Auto", icon: "◫", tab: "auto" },
+      { id: "notfall", label: "Notfall", icon: "✚", tab: "notfall" },
     ],
   },
   {
@@ -218,7 +206,6 @@ export const SPACES: SpaceDefinition[] = [
       { id: "overview", label: "Übersicht", icon: "⌂", tab: "council" },
       { id: "chat", label: "RED AI", icon: "AI", tab: "redai" },
       { id: "memory", label: "Memory", icon: "◬", tab: "wissen" },
-      { id: "security", label: "Security RED", icon: "◈" },
     ],
   },
   {
@@ -246,8 +233,10 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   schule: "learning",
   elektriker: "learning",
   flashcards: "learning",
+  sprachen: "learning",
   finanzen: "finance",
   finance: "finance",
+  statistik: "finance",
   wissen: "knowledge",
   knowledge: "knowledge",
   dokumente: "documents",
@@ -259,6 +248,14 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   gesundheit: "health",
   gewohnheiten: "health",
   tagebuch: "health",
+  alltag: "alltag",
+  einkaufsliste: "alltag",
+  erinnerungen: "alltag",
+  kontakte: "alltag",
+  rezepte: "alltag",
+  buecher: "alltag",
+  auto: "alltag",
+  notfall: "alltag",
   redai: "council",
   council: "council",
   einstellungen: "settings",

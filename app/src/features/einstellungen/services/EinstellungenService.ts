@@ -38,11 +38,12 @@ export function applyFontSize(size: string) {
 }
 
 /* ===== Profil ===== */
-export function saveProfil(name: string, emoji: string, email: string) {
+export function saveProfil(name: string, emoji: string, email: string, rolle?: string) {
   return (db: DB) => {
     db.profil.name = name || "Ich";
     db.profil.emoji = emoji || "🙂";
     db.profil.email = email || "";
+    if (rolle !== undefined) db.profil.rolle = rolle;
   };
 }
 

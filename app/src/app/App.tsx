@@ -31,7 +31,7 @@ import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 import { MotionPage } from "../components/motion/MotionShell";
 import { CouncilOverview, FinanceOsOverview, LearningOsOverview, RedOsDashboard } from "./RedOsDashboard";
-import { DocumentsSpaceDashboard, HealthSpaceDashboard, ProjectsSpaceDashboard, WardrobeSpaceDashboard } from "./RedOsSpaceDashboards";
+import { AlltagSpaceDashboard, DocumentsSpaceDashboard, HealthSpaceDashboard, ProjectsSpaceDashboard } from "./RedOsSpaceDashboards";
 import { RedOsShell } from "./RedOsShell";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { spaceFromTab } from "./redOsSpaces";
@@ -53,7 +53,7 @@ function isSpaceId(value: string | null): value is SpaceId {
     "documents",
     "projects",
     "health",
-    "wardrobe",
+    "alltag",
     "council",
     "settings",
   ].includes(value ?? "");
@@ -149,9 +149,9 @@ function App() {
         {tab === "gewohnheiten" && <GewohnheitenView showToast={showToast} />}
         {tab === "tagebuch" && <TagebuchView showToast={showToast} />}
 
-        {tab === "wardrobe" && <WardrobeSpaceDashboard />}
+        {tab === "alltag" && <AlltagSpaceDashboard onNavigate={navigate} />}
 
-        {tab === "council" && <CouncilOverview />}
+        {tab === "council" && <CouncilOverview onNavigate={navigate} />}
         {tab === "redai" && <RedAiView showToast={showToast} />}
 
         {tab === "settings" && <EinstellungenView showToast={showToast} />}
