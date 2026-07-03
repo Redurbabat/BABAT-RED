@@ -11,6 +11,7 @@ interface BaseButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
   iconRight?: React.ReactNode;
   isLoading?: boolean;
   isFullWidth?: boolean;
+  ariaLabel?: string;
 }
 
 export const Button = forwardRef<HTMLButtonElement, BaseButtonProps>(
@@ -25,6 +26,8 @@ export const Button = forwardRef<HTMLButtonElement, BaseButtonProps>(
       className = '',
       disabled,
       children,
+      ariaLabel,
+      title,
       ...props
     },
     ref,
@@ -41,11 +44,19 @@ export const Button = forwardRef<HTMLButtonElement, BaseButtonProps>(
       .join(' ');
 
     return (
-      <button ref={ref} className={classes} disabled={disabled || isLoading} {...props}>
-        {isLoading && <span className="button-spinner" />}
-        {icon && !isLoading && <span className="button-icon">{icon}</span>}
+      <button
+        ref={ref}
+        className={classes}
+        disabled={disabled || isLoading}
+        aria-label={ariaLabel || (typeof children === 'string' ? children : undefined)}
+        aria-busy={isLoading}
+        title={title}
+        {...props}
+      >
+        {isLoading && <span className="button-spinner" aria-hidden="true" />}
+        {icon && !isLoading && <span className="button-icon" aria-hidden="true">{icon}</span>}
         {children && <span className="button-text">{children}</span>}
-        {iconRight && !isLoading && <span className="button-icon-right">{iconRight}</span>}
+        {iconRight && !isLoading && <span className="button-icon-right" aria-hidden="true">{iconRight}</span>}
       </button>
     );
   },
@@ -54,7 +65,7 @@ export const Button = forwardRef<HTMLButtonElement, BaseButtonProps>(
 Button.displayName = 'Button';
 
 export const IconButton = forwardRef<HTMLButtonElement, Omit<BaseButtonProps, 'children'>>(
-  ({ variant = 'ghost', size = 'md', icon, className = '', ...props }, ref) => {
+  ({ variant = 'ghost', size = 'md', icon, className = '', ariaLabel, title, ...props }, ref) => {
     const baseClass = 'design-icon-button';
     const variantClass = `variant-${variant}`;
     const sizeClass = `size-${size}`;
@@ -62,8 +73,8 @@ export const IconButton = forwardRef<HTMLButtonElement, Omit<BaseButtonProps, 'c
     const classes = [baseClass, variantClass, sizeClass, className].filter(Boolean).join(' ');
 
     return (
-      <button ref={ref} className={classes} {...props}>
-        {icon}
+      <button ref={ref} className={classes} aria-label={ariaLabel} title={title} {...props}>
+        <span aria-hidden="true">{icon}</span>
       </button>
     );
   },

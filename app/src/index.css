@@ -1,34 +1,23 @@
 @import "tailwindcss";
+@import "./styles/design-tokens.css";
+@import "./styles/mobile-first.css";
+@import "./styles/utilities.css";
 @import "./components/ui/styles.css";
 @import "./components/navigation/styles.css";
 
 /* ============================================================
-   BABAT RED — Design-Tokens (ruhig & minimal, siehe VISION.md)
-   Dunkel, gedeckte Farben, viel Weißraum, wenige Animationen.
-   Inspiration: Linear / Notion.
+   BABAT RED — Global Styles
+   Konfiguriert mit Design-Tokens (siehe design-tokens.css)
    ============================================================ */
-@theme {
-  --color-bg: #0b0c0f;
-  --color-panel: #141519;
-  --color-panel-2: #1c1d23;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-text: #e6e7eb;
-  --color-muted: #8a8f98;
-  --color-accent: #5e6ad2;
-  --color-accent-hover: #6e79df;
-  --color-danger: #e5534b;
-  --color-ok: #3fb950;
-}
 
-/* Vars auch für Inline-Styles in den Feature-Views verfügbar */
 :root {
-  --bg: #0b0c0f;
-  --panel: #141519;
-  --panel-2: #1c1d23;
-  --border-c: rgba(255, 255, 255, 0.08);
-  --text-c: #e6e7eb;
-  --muted-c: #8a8f98;
-  --accent-c: #5e6ad2;
+  --bg: var(--color-bg-primary);
+  --panel: var(--color-bg-secondary);
+  --panel-2: var(--color-bg-tertiary);
+  --border-c: var(--color-border-light);
+  --text-c: var(--color-text-primary);
+  --muted-c: var(--color-text-tertiary);
+  --accent-c: var(--color-semantic-accent);
   --red-deep-space: #050609;
   --red-graphite: #11141a;
   --red-graphite-2: #181c24;
@@ -36,51 +25,10 @@
   --red-off-white: #f8fafc;
   --red-warm-gold: #e8b339;
   --red-panel: linear-gradient(155deg, rgba(17, 20, 26, 0.92), rgba(10, 12, 18, 0.82));
-  --red-glass: rgba(255, 255, 255, 0.055);
-  --red-border: rgba(255, 255, 255, 0.105);
-  --red-glow: 0 0 42px rgba(125, 211, 252, 0.12);
+  --red-glass: var(--color-semantic-glass);
+  --red-border: var(--color-semantic-border);
+  --red-glow: var(--color-semantic-glow);
   color-scheme: dark;
-  
-  /* Design System CSS Variables */
-  --ds-spacing-xs: 4px;
-  --ds-spacing-sm: 8px;
-  --ds-spacing-md: 16px;
-  --ds-spacing-lg: 24px;
-  --ds-spacing-xl: 32px;
-  --ds-spacing-2xl: 48px;
-  
-  --ds-font-xs: 12px;
-  --ds-font-sm: 13px;
-  --ds-font-base: 14px;
-  --ds-font-lg: 16px;
-  --ds-font-xl: 18px;
-  --ds-font-2xl: 20px;
-  
-  --ds-font-sans: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
-  --ds-font-mono: "JetBrains Mono", monospace;
-  
-  --ds-radius-sm: 4px;
-  --ds-radius-base: 8px;
-  --ds-radius-md: 12px;
-  --ds-radius-lg: 16px;
-  --ds-radius-full: 9999px;
-  
-  --ds-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --ds-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  --ds-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  --ds-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-  
-  --ds-transition-fast: 0.1s ease;
-  --ds-transition-base: 0.12s ease;
-  --ds-transition-slow: 0.2s ease;
-  
-  --ds-z-dropdown: 1000;
-  --ds-z-sticky: 1020;
-  --ds-z-fixed: 1030;
-  --ds-z-modal-backdrop: 1040;
-  --ds-z-modal: 1050;
-  --ds-z-popover: 1060;
-  --ds-z-tooltip: 1070;
 }
 
 /* ---------- Basis (gilt für alle 22 Module) ---------- */

@@ -5,7 +5,11 @@
       "Bash(powershell *)",
       "Bash(uvx *)",
       "Bash(npm run build *)",
-      "Bash(npm run build *)"
+      "Bash(npm run build *)",
+      "Bash(npm run *)",
+      "Bash(taskkill *)",
+      "Bash(Bash(git add *))",
+      "Bash(Bash(git commit *))"
     ]
   }
 }
