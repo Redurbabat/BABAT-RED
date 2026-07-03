@@ -12,9 +12,27 @@ import { baueKontext } from "./MemoryService";
  * (deterministisch aus ihrer Arbeitsweise) — ehrlich gekennzeichnet.
  * ============================================================ */
 
+/* Multimodale Inhalte: Text + optional Bilder (data:-URLs). Das
+   OpenAI-kompatible /chat/completions akzeptiert content als Array. */
+export type ContentPart =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string } };
+
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
-  content: string;
+  content: string | ContentPart[];
+}
+
+/** Ollama erwartet content:string + images:[base64]. Wandelt Array-Inhalte um. */
+function fuerOllama(messages: ChatMessage[]): unknown[] {
+  return messages.map((m) => {
+    if (typeof m.content === "string") return m;
+    const text = m.content.filter((p): p is Extract<ContentPart, { type: "text" }> => p.type === "text").map((p) => p.text).join("\n");
+    const images = m.content
+      .filter((p): p is Extract<ContentPart, { type: "image_url" }> => p.type === "image_url")
+      .map((p) => p.image_url.url.replace(/^data:[^,]+,/, ""));
+    return images.length ? { role: m.role, content: text, images } : { role: m.role, content: text };
+  });
 }
 
 export function baueSystemPrompt(agent: RedAgent, db: DB): string {
@@ -72,7 +90,7 @@ export async function ollamaChatStream(
     res = await fetch(`${url.replace(/\/$/, "")}/api/chat`, {
       method: "POST",
       headers: ollamaHeaders(secret, true),
-      body: JSON.stringify({ model, messages, stream: true }),
+      body: JSON.stringify({ model, messages: fuerOllama(messages), stream: true }),
     });
   } catch {
     throw new Error(
@@ -117,7 +135,7 @@ export async function ollamaChat(url: string, model: string, messages: ChatMessa
     res = await fetch(`${url.replace(/\/$/, "")}/api/chat`, {
       method: "POST",
       headers: ollamaHeaders(secret, true),
-      body: JSON.stringify({ model, messages, stream: false }),
+      body: JSON.stringify({ model, messages: fuerOllama(messages), stream: false }),
     });
   } catch {
     throw new Error(
@@ -283,12 +301,16 @@ export async function chatMitAgent(
   agent: RedAgent,
   verlauf: ChatMessage[],
   frage: string,
-  onToken?: (bisher: string) => void
+  onToken?: (bisher: string) => void,
+  bilder?: string[]
 ): Promise<{ text: string; echteKi: boolean }> {
+  const userContent: string | ContentPart[] = bilder && bilder.length
+    ? [{ type: "text", text: frage || "Bitte analysiere dieses Bild." }, ...bilder.map((url) => ({ type: "image_url" as const, image_url: { url } }))]
+    : frage;
   const messages: ChatMessage[] = [
     { role: "system", content: baueSystemPrompt(agent, db) },
     ...verlauf.slice(-12),
-    { role: "user", content: frage },
+    { role: "user", content: userContent },
   ];
   try {
     const text = await kiChat(db, messages, onToken);
