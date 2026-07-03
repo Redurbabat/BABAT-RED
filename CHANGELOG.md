@@ -6,6 +6,16 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-02
 
+### 🧠 KI-Anbieter wählbar: Lokal (Ollama) oder Cloud (OpenAI-kompatibel)
+- Unter *RED AI → KI-Anbieter* umschaltbar: **🦙 Lokal (Ollama)** oder
+  **☁️ Cloud** — ein OpenAI-kompatibler Adapter deckt OpenRouter, DeepSeek,
+  Qwen, GLM, LM Studio u.a. ab (Basis-URL + eigener Schlüssel + Modell).
+- Streaming (Wort für Wort) für beide; „Verbindung testen" lädt die Modell-Liste.
+- ⚠️ Schlüssel wird **nur lokal** gespeichert (Teil des E2E-Backups, nie im Repo).
+  In einer Web-App im Browser sichtbar → am besten Key mit Limit; OpenRouter
+  erlaubt Browser-Anfragen am zuverlässigsten. Ollama bleibt die private Wahl.
+
+
 ### 🌌 RED Nexus — Morgen-Briefing + Zusammenhänge (im RED-OS-Dashboard)
 - **Briefing vom RED CEO** aus echten Daten (Termine, nächste Prüfung + fällige
   Karten, offene/überfällige Hausaufgaben, To-Dos, Monats-Bilanz, Gewohnheiten)

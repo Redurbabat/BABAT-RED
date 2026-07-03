@@ -126,10 +126,134 @@ export async function ollamaChat(url: string, model: string, messages: ChatMessa
   return antwort;
 }
 
+/* ============================================================
+ * OpenAI-kompatibler Adapter (OpenRouter, DeepSeek, Qwen, GLM,
+ * LM Studio …). Ein Adapter deckt alle Dienste ab, die den
+ * /chat/completions-Standard sprechen. Schlüssel bleibt lokal.
+ * ============================================================ */
+export async function openaiChat(url: string, key: string, model: string, messages: ChatMessage[]): Promise<string> {
+  let res: Response;
+  try {
+    res = await fetch(`${url.replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model, messages, stream: false }),
+    });
+  } catch {
+    throw new Error("Cloud-KI nicht erreichbar (Internet/CORS?). Tipp: OpenRouter erlaubt Browser-Anfragen zuverlässig.");
+  }
+  if (!res.ok) {
+    const t = await res.text().catch(() => "");
+    if (res.status === 401) throw new Error("API-Schlüssel ungültig (401).");
+    throw new Error(`Cloud-KI-Fehler ${res.status}${t ? ": " + t.slice(0, 120) : ""}`);
+  }
+  const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const a = json.choices?.[0]?.message?.content?.trim();
+  if (!a) throw new Error("Leere Antwort vom Modell.");
+  return a;
+}
+
+export async function openaiChatStream(url: string, key: string, model: string, messages: ChatMessage[], onToken: (bisher: string) => void): Promise<string> {
+  let res: Response;
+  try {
+    res = await fetch(`${url.replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model, messages, stream: true }),
+    });
+  } catch {
+    throw new Error("Cloud-KI nicht erreichbar (Internet/CORS?). Tipp: OpenRouter erlaubt Browser-Anfragen zuverlässig.");
+  }
+  if (!res.ok || !res.body) {
+    const t = await res.text().catch(() => "");
+    if (res.status === 401) throw new Error("API-Schlüssel ungültig (401).");
+    throw new Error(`Cloud-KI-Fehler ${res.status}${t ? ": " + t.slice(0, 120) : ""}`);
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let puffer = "", text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    puffer += dec.decode(value, { stream: true });
+    const zeilen = puffer.split("\n");
+    puffer = zeilen.pop() || "";
+    for (const z of zeilen) {
+      const t = z.trim();
+      if (!t.startsWith("data:")) continue;
+      const d = t.slice(5).trim();
+      if (d === "[DONE]") continue;
+      try {
+        const j = JSON.parse(d) as { choices?: { delta?: { content?: string } }[] };
+        const c = j.choices?.[0]?.delta?.content;
+        if (c) { text += c; onToken(text); }
+      } catch {
+        /* halbe SSE-Zeile — kommt mit dem nächsten Chunk */
+      }
+    }
+  }
+  if (!text.trim()) throw new Error("Leere Antwort vom Modell.");
+  return text;
+}
+
+/* ===== Provider-Weiche ===== */
+export interface KiConfig {
+  provider: "ollama" | "openai";
+  url: string;
+  key: string;
+  model: string;
+}
+
+export function kiConfig(db: DB): KiConfig {
+  const r = db.redOs;
+  const provider = r?.kiProvider === "openai" ? "openai" : "ollama";
+  if (provider === "openai") {
+    return { provider, url: r?.openaiUrl || "", key: r?.openaiKey || "", model: r?.openaiModel || "" };
+  }
+  return { provider, url: r?.ollamaUrl || "http://localhost:11434", key: "", model: r?.ollamaModel || "llama3.2" };
+}
+
+/** Zentrale Chat-Funktion, die den gewählten Anbieter nutzt. */
+export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: string) => void): Promise<string> {
+  const c = kiConfig(db);
+  if (c.provider === "openai") {
+    if (!c.url || !c.key) throw new Error("Cloud-KI: Basis-URL und API-Schlüssel fehlen (RED AI → KI-Anbieter).");
+    return onToken ? openaiChatStream(c.url, c.key, c.model, messages, onToken) : openaiChat(c.url, c.key, c.model, messages);
+  }
+  return onToken ? ollamaChatStream(c.url, c.model, messages, onToken) : ollamaChat(c.url, c.model, messages);
+}
+
+/** Erreichbarkeit + Modell-Liste des aktiven Anbieters (für die Einstellungen). */
+export async function kiErreichbar(db: DB): Promise<boolean> {
+  const c = kiConfig(db);
+  if (c.provider === "ollama") return ollamaErreichbar(c.url);
+  if (!c.url || !c.key) return false;
+  try {
+    const res = await fetch(`${c.url.replace(/\/$/, "")}/models`, { headers: { Authorization: `Bearer ${c.key}` }, signal: AbortSignal.timeout(4000) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function kiModelle(db: DB): Promise<string[]> {
+  const c = kiConfig(db);
+  if (c.provider === "ollama") return ollamaModelle(c.url);
+  if (!c.url || !c.key) return [];
+  try {
+    const res = await fetch(`${c.url.replace(/\/$/, "")}/models`, { headers: { Authorization: `Bearer ${c.key}` }, signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { data?: { id?: string }[] };
+    return (json.data || []).map((m) => m.id || "").filter(Boolean).slice(0, 100);
+  } catch {
+    return [];
+  }
+}
+
 /** Vorlagen-Modus: deterministische, ehrliche Antwort ohne KI. */
 export function vorlagenAntwort(agent: RedAgent, frage: string): string {
   return [
-    `**${agent.emoji} ${agent.name} — Vorlagen-Modus** *(lokale KI nicht verbunden)*`,
+    `**${agent.emoji} ${agent.name} — Vorlagen-Modus** *(KI nicht verbunden)*`,
     ``,
     `Zu deiner Anfrage: „${frage.slice(0, 140)}${frage.length > 140 ? "…" : ""}"`,
     ``,
@@ -139,7 +263,7 @@ export function vorlagenAntwort(agent: RedAgent, frage: string): string {
     `Meine Leitplanken dabei:`,
     ...agent.regeln.map((r) => `- ${r}`),
     ``,
-    `👉 Verbinde lokale KI (Ollama) in den Einstellungen unten, dann beantworte ich das inhaltlich — privat, auf deinem Gerät.`,
+    `👉 Verbinde eine KI unter *RED AI → KI-Anbieter* (lokal via Ollama oder ein Cloud-Modell), dann beantworte ich das inhaltlich.`,
   ].join("\n");
 }
 
@@ -151,17 +275,13 @@ export async function chatMitAgent(
   frage: string,
   onToken?: (bisher: string) => void
 ): Promise<{ text: string; echteKi: boolean }> {
-  const url = db.redOs?.ollamaUrl || "http://localhost:11434";
-  const model = db.redOs?.ollamaModel || "llama3.2";
   const messages: ChatMessage[] = [
     { role: "system", content: baueSystemPrompt(agent, db) },
     ...verlauf.slice(-12),
     { role: "user", content: frage },
   ];
   try {
-    const text = onToken
-      ? await ollamaChatStream(url, model, messages, onToken)
-      : await ollamaChat(url, model, messages);
+    const text = await kiChat(db, messages, onToken);
     return { text, echteKi: true };
   } catch (e) {
     const hinweis = e instanceof Error ? `\n\n> ⚠️ ${e.message}` : "";
@@ -169,11 +289,9 @@ export async function chatMitAgent(
   }
 }
 
-/** Freie Einzel-Anfrage an die lokale KI (für Verdichtung u.ä.) — wirft bei Fehlern. */
-export async function ollamaEinzelAnfrage(db: DB, systemPrompt: string, frage: string): Promise<string> {
-  const url = db.redOs?.ollamaUrl || "http://localhost:11434";
-  const model = db.redOs?.ollamaModel || "llama3.2";
-  return ollamaChat(url, model, [
+/** Freie Einzel-Anfrage an die aktive KI (für Verdichtung u.ä.) — wirft bei Fehlern. */
+export function ollamaEinzelAnfrage(db: DB, systemPrompt: string, frage: string): Promise<string> {
+  return kiChat(db, [
     { role: "system", content: systemPrompt },
     { role: "user", content: frage },
   ]);
