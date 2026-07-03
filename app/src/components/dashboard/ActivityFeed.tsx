@@ -3,11 +3,36 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import {
+  DollarSign,
+  FileText,
+  Brain,
+  CheckCircle,
+  AlertCircle,
+} from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useActivityFeed } from '@/hooks/useActivityFeed';
 
 export function ActivityFeed() {
   const activities = useActivityFeed();
+
+  const getIcon = (iconType: string) => {
+    const size = 18;
+    switch (iconType) {
+      case 'dollar':
+        return <DollarSign size={size} />;
+      case 'file':
+        return <FileText size={size} />;
+      case 'brain':
+        return <Brain size={size} />;
+      case 'check':
+        return <CheckCircle size={size} />;
+      case 'alert':
+        return <AlertCircle size={size} />;
+      default:
+        return <DollarSign size={size} />;
+    }
+  };
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -31,7 +56,7 @@ export function ActivityFeed() {
                 className="flex items-start space-x-4 border-b border-slate-100 px-6 py-4 transition-colors dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/30"
               >
                 <div className={cn('rounded-lg p-2.5', activity.color)}>
-                  {activity.icon}
+                  {getIcon(activity.iconType)}
                 </div>
 
                 <div className="flex-1 min-w-0">

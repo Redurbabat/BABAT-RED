@@ -1,5 +1,4 @@
 import { useDB } from "./useDB";
-import { DollarSign, FileText, Brain, CheckCircle, AlertCircle } from "lucide-react";
 
 export interface Activity {
   id: string;
@@ -7,7 +6,7 @@ export interface Activity {
   title: string;
   description: string;
   timestamp: string;
-  icon: any;
+  iconType: 'dollar' | 'file' | 'brain' | 'check' | 'alert';
   color: string;
 }
 
@@ -35,14 +34,15 @@ export function useActivityFeed(): Activity[] {
     new Date(b.date).getTime() - new Date(a.date).getTime()
   ).slice(0, 3);
 
-  sortedEintraege.forEach((eintrag, idx) => {
+  sortedEintraege.forEach(() => {
+    const eintrag = sortedEintraege[0];
     activities.push({
       id: `fin-${eintrag.id}`,
       type: 'transaction',
       title: eintrag.typ === 'ein' ? 'Income Recorded' : 'Expense Recorded',
       description: `${eintrag.kat || 'Other'} • €${eintrag.betrag.toFixed(2)}`,
       timestamp: formatTimeAgo(eintrag.date),
-      icon: <DollarSign size={18} />,
+      iconType: 'dollar',
       color: eintrag.typ === 'ein' 
         ? 'bg-green-500/20 text-green-600 dark:text-green-400'
         : 'bg-red-500/20 text-red-600 dark:text-red-400',
@@ -56,9 +56,9 @@ export function useActivityFeed(): Activity[] {
       id: `card-${recent.id}`,
       type: 'note',
       title: 'Flashcard Added',
-      description: `${recent.front.slice(0, 40)}... • Added to ${recent.fachId || 'Unknown'}`,
+      description: `${recent.front.slice(0, 40)}...`,
       timestamp: formatTimeAgo(new Date().toISOString()),
-      icon: <FileText size={18} />,
+      iconType: 'file',
       color: 'bg-blue-500/20 text-blue-600 dark:text-blue-400',
     });
   }
@@ -73,12 +73,11 @@ export function useActivityFeed(): Activity[] {
       title: 'Quiz Completed',
       description: `Score: ${lastQuiz.richtig}/${lastQuiz.gesamt} (${percentage}%)`,
       timestamp: formatTimeAgo(lastQuiz.datum),
-      icon: <Brain size={18} />,
+      iconType: 'brain',
       color: 'bg-purple-500/20 text-purple-600 dark:text-purple-400',
     });
   }
 
-  const totalCards = db.flashcards?.length || 0;
   const learnedCards = (db.flashcards || []).filter(k => (k.srsWdh ?? 0) > 0).length;
   
   if (learnedCards >= 10 && learnedCards % 5 === 0) {
@@ -88,7 +87,7 @@ export function useActivityFeed(): Activity[] {
       title: 'Achievement Unlocked',
       description: `Learned ${learnedCards} cards - Keep it up!`,
       timestamp: 'Today',
-      icon: <CheckCircle size={18} />,
+      iconType: 'check',
       color: 'bg-yellow-500/20 text-yellow-600 dark:text-yellow-400',
     });
   }
@@ -106,9 +105,9 @@ export function useActivityFeed(): Activity[] {
       id: 'budget-alert',
       type: 'alert',
       title: 'Budget Alert',
-      description: `You've spent ${Math.round(percentage)}% of your monthly budget`,
+      description: `You've spent ${Math.round(percentage)}% of monthly budget`,
       timestamp: 'Today',
-      icon: <AlertCircle size={18} />,
+      iconType: 'alert',
       color: 'bg-red-500/20 text-red-600 dark:text-red-400',
     });
   }

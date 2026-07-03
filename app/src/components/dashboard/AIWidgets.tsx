@@ -2,12 +2,39 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
+import {
+  TrendingUp,
+  BookOpen,
+  Zap,
+  Award,
+  Clock,
+} from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
 import { cn } from '@/utils/cn';
 import { useAIWidgets } from '@/hooks/useAIWidgets';
 
 export function AIWidgets() {
   const widgets = useAIWidgets();
+
+  const getIcon = (iconType: string) => {
+    const size = 24;
+    switch (iconType) {
+      case 'trending':
+        return <TrendingUp size={size} />;
+      case 'book':
+        return <BookOpen size={size} />;
+      case 'fire':
+        return <span className="text-lg">🔥</span>;
+      case 'zap':
+        return <Zap size={size} />;
+      case 'award':
+        return <Award size={size} />;
+      case 'clock':
+        return <Clock size={size} />;
+      default:
+        return <TrendingUp size={size} />;
+    }
+  };
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       {widgets.map((widget, index) => (
@@ -58,7 +85,7 @@ export function AIWidgets() {
                   transition={{ duration: 3, repeat: Infinity }}
                   className="text-slate-400 dark:text-slate-600"
                 >
-                  {widget.icon}
+                  {getIcon(widget.iconType)}
                 </motion.div>
               </div>
             </CardContent>

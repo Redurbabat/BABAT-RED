@@ -1,5 +1,4 @@
 import { useDB } from "./useDB";
-import { TrendingUp, BookOpen, Zap, Award, Clock } from "lucide-react";
 import { lernStatistik } from "../features/lernen/services/LernenService";
 
 export interface Widget {
@@ -7,7 +6,7 @@ export interface Widget {
   title: string;
   value: string | number;
   subtitle: string;
-  icon: any;
+  iconType: 'trending' | 'book' | 'fire' | 'zap' | 'award' | 'clock';
   gradient: string;
   action?: string;
 }
@@ -35,7 +34,7 @@ export function useAIWidgets(): Widget[] {
       title: 'Productivity Score',
       value: `${Math.min(100, Math.round(Number(avgGrade) * 10 + 30))}%`,
       subtitle: 'Based on activity',
-      icon: <TrendingUp size={24} />,
+      iconType: 'trending',
       gradient: 'from-green-500/20 to-emerald-500/20 dark:from-green-600/30 dark:to-emerald-600/30',
       action: 'View Details',
     },
@@ -44,7 +43,7 @@ export function useAIWidgets(): Widget[] {
       title: 'Learning Progress',
       value: stats.kartenGelernt,
       subtitle: `${stats.kartenGesamt} cards total`,
-      icon: <BookOpen size={24} />,
+      iconType: 'book',
       gradient: 'from-blue-500/20 to-cyan-500/20 dark:from-blue-600/30 dark:to-cyan-600/30',
       action: 'Continue',
     },
@@ -53,7 +52,7 @@ export function useAIWidgets(): Widget[] {
       title: 'Daily Streak',
       value: avgDailyTask,
       subtitle: 'Average tasks per day',
-      icon: <span className="text-lg">🔥</span>,
+      iconType: 'fire',
       gradient: 'from-orange-500/20 to-red-500/20 dark:from-orange-600/30 dark:to-red-600/30',
       action: 'Keep Going',
     },
@@ -62,7 +61,7 @@ export function useAIWidgets(): Widget[] {
       title: 'Quiz Average',
       value: `${stats.quizSchnitt}%`,
       subtitle: 'Last 10 quizzes',
-      icon: <Zap size={24} />,
+      iconType: 'zap',
       gradient: 'from-purple-500/20 to-pink-500/20 dark:from-purple-600/30 dark:to-pink-600/30',
       action: 'Review',
     },
@@ -71,7 +70,7 @@ export function useAIWidgets(): Widget[] {
       title: 'Subjects Tracked',
       value: db.faecher?.length || 0,
       subtitle: 'Active subjects',
-      icon: <Award size={24} />,
+      iconType: 'award',
       gradient: 'from-yellow-500/20 to-amber-500/20 dark:from-yellow-600/30 dark:to-amber-600/30',
       action: 'View All',
     },
@@ -80,7 +79,7 @@ export function useAIWidgets(): Widget[] {
       title: 'This Month',
       value: `€${lastMonthExpenses.toFixed(0)}`,
       subtitle: 'Total spending',
-      icon: <Clock size={24} />,
+      iconType: 'clock',
       gradient: 'from-indigo-500/20 to-blue-500/20 dark:from-indigo-600/30 dark:to-blue-600/30',
       action: 'Learn More',
     },
