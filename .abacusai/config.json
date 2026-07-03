@@ -9,7 +9,8 @@
       "Bash(npm run *)",
       "Bash(taskkill *)",
       "Bash(Bash(git add *))",
-      "Bash(Bash(git commit *))"
+      "Bash(Bash(git commit *))",
+      "Bash(dir *)"
     ]
   }
 }
