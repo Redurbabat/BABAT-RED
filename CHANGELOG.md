@@ -6,6 +6,34 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-02
 
+### 🎓 RED Teacher: Karteikarten aus deinen Notizen
+- Im Bereich **🎒 Lernen** neu: „Karten-Vorschläge vom RED Teacher". Notiz +
+  Ziel-Fach wählen → **✨ Vorschläge holen**. Mit verbundener KI erzeugt der
+  Teacher Frage/Antwort-Karten; ohne KI regelbasiert aus „- Begriff: Erklärung".
+- Auswählen per Häkchen → als echte Lernkarten (SM-2) speichern. Nutzt die
+  KI, die du unter *RED AI → KI-Anbieter* verbunden hast.
+
+
+### 🧠 KI-Anbieter wählbar: Lokal (Ollama) oder Cloud (OpenAI-kompatibel)
+- Unter *RED AI → KI-Anbieter* umschaltbar: **🦙 Lokal (Ollama)** oder
+  **☁️ Cloud** — ein OpenAI-kompatibler Adapter deckt OpenRouter, DeepSeek,
+  Qwen, GLM, LM Studio u.a. ab (Basis-URL + eigener Schlüssel + Modell).
+- Streaming (Wort für Wort) für beide; „Verbindung testen" lädt die Modell-Liste.
+- ⚠️ Schlüssel wird **nur lokal** gespeichert (Teil des E2E-Backups, nie im Repo).
+  In einer Web-App im Browser sichtbar → am besten Key mit Limit; OpenRouter
+  erlaubt Browser-Anfragen am zuverlässigsten. Ollama bleibt die private Wahl.
+
+
+### 🌌 RED Nexus — Morgen-Briefing + Zusammenhänge (im RED-OS-Dashboard)
+- **Briefing vom RED CEO** aus echten Daten (Termine, nächste Prüfung + fällige
+  Karten, offene/überfällige Hausaufgaben, To-Dos, Monats-Bilanz, Gewohnheiten)
+  mit klarer Tages-Priorität; optional „✨ vom CEO verdichten" (lokale KI).
+- **🔗 Zusammenhänge:** RED verbindet die Spaces — z.B. „Prüfung in 2 Tagen —
+  5 Karten fällig", „überfällige Hausaufgabe zuerst", „schwächstes Fach = Hebel
+  Richtung Note 6", „Aufgaben aus Notizen übernehmen". Als abschaltbare Widgets
+  ins bestehende RED-OS-Dashboard integriert.
+
+
 ### ⚡ RED OS Stufe 2 — die Agenten werden flüssig
 - **Streaming-Chat:** Agenten-Antworten erscheinen Wort für Wort (lokales Ollama, NDJSON-Stream).
 - **Modell-Auswahl:** Nach „Verbindung testen" sind alle installierten Ollama-Modelle wählbar.

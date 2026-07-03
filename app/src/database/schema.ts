@@ -183,6 +183,40 @@ export interface WissenNotiz {
   vorlage: boolean; // Template
   erstellt: string; // ISO-Datum+Zeit
   geaendert: string;
+  properties?: {
+    type?: 'note' | 'project' | 'person' | 'concept' | 'reference';
+    priority?: 'low' | 'normal' | 'high' | 'urgent';
+    status?: 'todo' | 'in-progress' | 'done' | 'archived';
+    dueDate?: string;
+    tags?: string[];
+    aliases?: string[];
+    color?: string;
+    createdBy?: 'user' | 'ai';
+    confidence?: number;
+  };
+  ai?: {
+    embedding?: number[];
+    embeddingModel?: string;
+    embeddingDate?: string;
+    aiSummary?: string;
+    aiConnections?: {
+      notizId: string;
+      relevance: number;
+      reason: string;
+    }[];
+    aiSuggestedTags?: {
+      tag: string;
+      confidence: number;
+    }[];
+  };
+  media?: {
+    mediaLinks?: {
+      type: 'image' | 'video' | 'pdf' | 'file';
+      dataUrl?: string;
+      url?: string;
+      caption?: string;
+    }[];
+  };
 }
 
 /* ===== RED OS: Agenten & Memory ===== */

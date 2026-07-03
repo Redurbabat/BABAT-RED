@@ -30,7 +30,8 @@ import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 import { MotionPage } from "../components/motion/MotionShell";
-import { CouncilOverview, FinanceOsOverview, LearningOsOverview, RedOsDashboard } from "./RedOsDashboard";
+import { RedOsDashboard } from "./RedOsDashboard";
+import { FinanceCommandCenter, KnowledgeBrainCenter, LearningMissionControl, RedCouncilCommandCenter } from "./RedOsPhase3Spaces";
 import { DocumentsSpaceDashboard, HealthSpaceDashboard, ProjectsSpaceDashboard, WardrobeSpaceDashboard } from "./RedOsSpaceDashboards";
 import { RedOsShell } from "./RedOsShell";
 import type { SpaceId, TabId } from "./redOsSpaces";
@@ -124,16 +125,16 @@ function App() {
         {tab === "dashboard" && <RedOsDashboard onNavigate={navigate} onSpace={changeSpace} />}
         {tab === "home" && <HomeView onNavigate={(target) => navigate(target as TabId)} />}
 
-        {tab === "learning" && <LearningOsOverview onNavigate={navigate} />}
+        {tab === "learning" && <LearningMissionControl onNavigate={navigate} />}
         {tab === "lernen" && <LernenView showToast={showToast} />}
         {tab === "schule" && <SchuleView showToast={showToast} />}
         {tab === "elektriker" && <ElektrikerView showToast={showToast} />}
         {tab === "flashcards" && <FlashcardsView showToast={showToast} />}
 
-        {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
+        {tab === "finance" && <FinanceCommandCenter onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}
 
-        {tab === "knowledge" && <WissenView showToast={showToast} />}
+        {tab === "knowledge" && <KnowledgeBrainCenter onNavigate={navigate} />}
         {tab === "wissen" && <WissenView showToast={showToast} />}
 
         {tab === "documents" && <DocumentsSpaceDashboard onNavigate={navigate} />}
@@ -151,7 +152,7 @@ function App() {
 
         {tab === "wardrobe" && <WardrobeSpaceDashboard />}
 
-        {tab === "council" && <CouncilOverview />}
+        {tab === "council" && <RedCouncilCommandCenter onNavigate={navigate} />}
         {tab === "redai" && <RedAiView showToast={showToast} />}
 
         {tab === "settings" && <EinstellungenView showToast={showToast} />}
