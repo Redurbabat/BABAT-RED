@@ -6,6 +6,18 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-02
 
+### 🌌 RED Nexus + Morgen-Briefing — die zentrale Schaltzentrale
+- Neuer Start-Bereich **🌌 Nexus**: verbindet alle Spaces auf einer Seite.
+- **Morgen-Briefing vom RED CEO** aus deinen echten Daten (Termine, nächste
+  Prüfung + fällige Karten, offene/überfällige Hausaufgaben, To-Dos, Monats-
+  Bilanz, Gewohnheiten) mit klarer Tages-Priorität. Optional „✨ vom CEO
+  verdichten" (lokale KI).
+- **🔗 Zusammenhänge:** RED erkennt Verbindungen über Spaces hinweg — z.B.
+  „Prüfung in 2 Tagen — 5 Karten fällig, jetzt wiederholen", „überfällige
+  Hausaufgabe zuerst", „schwächstes Fach = grösster Hebel Richtung Note 6",
+  „Aufgaben aus Notizen übernehmen".
+- **Space-Kacheln** mit Live-Werten + Alarm-Punkt; ein Klick öffnet den Space.
+
 ### ⚡ RED OS Stufe 2 — die Agenten werden flüssig
 - **Streaming-Chat:** Agenten-Antworten erscheinen Wort für Wort (lokales Ollama, NDJSON-Stream).
 - **Modell-Auswahl:** Nach „Verbindung testen" sind alle installierten Ollama-Modelle wählbar.

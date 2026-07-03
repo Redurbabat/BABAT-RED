@@ -47,6 +47,8 @@
   Aufgaben aus Notizen), lokale KI über **Ollama** (Vorlagen-Modus ohne KI)
 - [x] Stufe 2 (2026-07-02): Ollama-Streaming + Modell-Auswahl, Agent-zu-Agent-Übergabe,
   KI-Verdichtung des Gedächtnisses, Quiz aus Notizen, Notiz-aus-Vorlage
+- [x] RED Nexus (2026-07-03): zentrale Übersicht aller Spaces + Morgen-Briefing
+  vom RED CEO (echte Daten, optional KI-Verdichtung) + Cross-Space-Zusammenhänge
 - [ ] Offen: Notiz-Export (.md), Karteikarten-Vorschläge vom Teacher, Agent-Aktionen in Modulen
 
 ### Alte Phase-5-Ideen (weiter gültig)

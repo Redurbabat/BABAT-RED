@@ -25,6 +25,7 @@ import { StatistikView } from "../features/statistik/components/StatistikView";
 import { WissenView } from "../features/wissen/components/WissenView";
 import { LernenView } from "../features/lernen/components/LernenView";
 import { RedAiView } from "../features/agenten/components/RedAiView";
+import { NexusView } from "../features/nexus/components/NexusView";
 import { dailyBrainUpdate } from "../features/agenten/services/AutomationService";
 import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
@@ -32,6 +33,7 @@ import { Toast } from "../components/Toast";
 import { MotionNavButton, MotionPage, SpaceSwitchPulse } from "../components/motion/MotionShell";
 
 const TABS = [
+  { id: "nexus", label: "🌌 Nexus" },
   { id: "home", label: "🏠 Home" },
   { id: "wissen", label: "🧠 Wissen" },
   { id: "lernen", label: "🎒 Lernen" },
@@ -61,7 +63,7 @@ const TABS = [
 ] as const;
 
 function App() {
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("home");
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("nexus");
   const { message, showToast } = useToast();
   const activeTab = TABS.find((t) => t.id === tab);
 
@@ -93,6 +95,7 @@ function App() {
       <main className="content">
       <SpaceSwitchPulse activeLabel={activeTab?.label ?? "BABAT RED"} />
       <MotionPage motionKey={tab}>
+        {tab === "nexus" && <NexusView onNavigate={(t) => setTab(t as (typeof TABS)[number]["id"])} showToast={showToast} />}
         {tab === "wissen" && <WissenView showToast={showToast} />}
         {tab === "lernen" && <LernenView showToast={showToast} />}
         {tab === "redai" && <RedAiView showToast={showToast} />}
