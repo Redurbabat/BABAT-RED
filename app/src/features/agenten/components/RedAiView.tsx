@@ -13,6 +13,17 @@ import type { DB } from "../../../database/schema";
 const panel: React.CSSProperties = { background: "var(--panel)", border: "1px solid var(--border-c)", borderRadius: 10, padding: 16 };
 const panelTitle: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 };
 
+/* Fertige Cloud-Anbieter: Basis-URL + gutes Standardmodell vorausgefüllt,
+   Nutzer trägt nur den Schlüssel ein. Alle sind OpenAI-kompatibel. */
+type CloudPreset = { id: string; label: string; url: string; model: string; keyUrl: string; hinweis: string };
+const CLOUD_PRESETS: CloudPreset[] = [
+  { id: "groq", label: "Groq — kostenlos & schnell (empfohlen)", url: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile", keyUrl: "https://console.groq.com/keys", hinweis: "Kostenloses Konto, sehr schnell, funktioniert zuverlässig direkt im Browser." },
+  { id: "openrouter", label: "OpenRouter — viele Modelle", url: "https://openrouter.ai/api/v1", model: "deepseek/deepseek-chat", keyUrl: "https://openrouter.ai/keys", hinweis: "Gratis-Modelle mit Endung „:free\", sonst sehr günstig. Browser-freundlich." },
+  { id: "deepseek", label: "DeepSeek — sehr günstig", url: "https://api.deepseek.com", model: "deepseek-chat", keyUrl: "https://platform.deepseek.com/api_keys", hinweis: "Sehr günstig, eigenes Konto nötig." },
+  { id: "chatllm", label: "ChatLLM (Abacus) — RouteLLM", url: "https://routellm.abacus.ai/v1", model: "route-llm", keyUrl: "https://apps.abacus.ai", hinweis: "Abacus.AI ChatLLM. Falls der Browser die Anfrage blockiert (CORS), nimm stattdessen Groq." },
+  { id: "custom", label: "Andere / manuell eintragen", url: "", model: "", keyUrl: "", hinweis: "Beliebiger OpenAI-kompatibler Dienst (LM Studio, Together, Fireworks …)." },
+];
+
 export function RedAiView({ showToast }: { showToast: (msg: string) => void }) {
   const [db, update] = useDB();
   const [agentId, setAgentId] = useState<string | null>(null);
@@ -211,9 +222,38 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {(() => {
+            const aktiv = CLOUD_PRESETS.find((p) => p.url && p.url === r.openaiUrl)?.id ?? (r.openaiUrl ? "custom" : "groq");
+            const preset = CLOUD_PRESETS.find((p) => p.id === aktiv);
+            return (
+              <>
+                <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
+                  Anbieter-Vorlage <span style={{ color: "#3fb950" }}>· URL + Modell werden gesetzt, du gibst nur den Schlüssel ein</span>
+                  <select
+                    value={aktiv}
+                    onChange={(e) => {
+                      const p = CLOUD_PRESETS.find((x) => x.id === e.target.value);
+                      if (!p) return;
+                      setzen({ openaiUrl: p.url, openaiModel: p.model });
+                      setStatus("unbekannt"); setModelle([]);
+                    }}
+                    style={{ width: "100%", marginTop: 3 }}
+                  >
+                    {CLOUD_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                  </select>
+                </label>
+                {preset && preset.keyUrl && (
+                  <div style={{ fontSize: 11.5, color: "var(--muted-c)", lineHeight: 1.5 }}>
+                    {preset.hinweis} Schlüssel holen:{" "}
+                    <a href={preset.keyUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-c)" }}>{preset.keyUrl.replace(/^https:\/\//, "")}</a>
+                  </div>
+                )}
+              </>
+            );
+          })()}
           <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
             Basis-URL
-            <input value={r.openaiUrl || ""} onChange={(e) => setzen({ openaiUrl: e.target.value })} placeholder="https://openrouter.ai/api/v1" style={{ width: "100%", marginTop: 3 }} />
+            <input value={r.openaiUrl || ""} onChange={(e) => setzen({ openaiUrl: e.target.value })} placeholder="https://api.groq.com/openai/v1" style={{ width: "100%", marginTop: 3 }} />
           </label>
           <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
             API-Schlüssel <span style={{ color: "#e8b339" }}>· nur lokal gespeichert</span>
@@ -254,9 +294,9 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
           <b> (B) Bridge (empfohlen)</b> — den Mini-Server in <code>local-ai-bridge/</code> starten (<code>npm install &amp;&amp; npm start</code>),
           Server-Adresse auf <code>http://localhost:8787</code> zeigen und das Bridge-Secret eintragen. Anleitung: <code>local-ai-bridge/README.md</code>.</>
         ) : (
-          <>Funktioniert mit jedem OpenAI-kompatiblen Dienst (OpenRouter, DeepSeek, Qwen, GLM, LM Studio …).
-          Basis-URL + eigener Schlüssel. ⚠️ In einer Web-App ist der Schlüssel im Browser sichtbar — nutze am besten
-          einen Key mit Limit. <b>OpenRouter</b> erlaubt Browser-Anfragen am zuverlässigsten (CORS).</>
+          <><b>Schnellster Weg:</b> oben „Groq — kostenlos" wählen, Schlüssel von <code>console.groq.com/keys</code> holen,
+          einfügen, „Verbindung testen". ⚠️ In einer Web-App ist der Schlüssel im Browser sichtbar — nutze einen Key
+          mit Limit und teile den Bildschirm nicht. Der Schlüssel wird <b>nur lokal</b> gespeichert (Teil deines E2E-Backups), nie im Code.</>
         )}
       </div>
     </div>
