@@ -10,6 +10,14 @@ import { uebernimmAufgabe } from "../services/AutomationService";
 import { Markdown } from "../../wissen/components/Markdown";
 import type { DB } from "../../../database/schema";
 
+/* Minimale Typen für die Browser-Spracherkennung (Web Speech API). */
+interface SpeechRec {
+  lang: string; interimResults: boolean; continuous: boolean;
+  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+  onend: () => void; onerror: () => void; start: () => void; stop: () => void;
+}
+type SpeechCtor = new () => SpeechRec;
+
 const panel: React.CSSProperties = { background: "var(--panel)", border: "1px solid var(--border-c)", borderRadius: 10, padding: 16 };
 const panelTitle: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 };
 
@@ -309,7 +317,11 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast }: { agent: RedAgent
   const [frage, setFrage] = useState("");
   const [laedt, setLaedt] = useState(false);
   const [laufend, setLaufend] = useState(""); // Streaming: bisher empfangener Text
+  const [bild, setBild] = useState<string | null>(null); // data:-URL des angehängten Fotos
+  const [hoert, setHoert] = useState(false); // Spracheingabe aktiv
   const endeRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const erkennungRef = useRef<SpeechRec | null>(null);
 
   const chat = leseRedOs(db).chats.find((c) => c.agentId === agent.id);
   const nachrichten = chat?.nachrichten || [];
@@ -318,20 +330,51 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast }: { agent: RedAgent
     endeRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [nachrichten.length, laedt, laufend]);
 
+  const fotoWaehlen = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { showToast("Bitte nur Bilder anhängen."); return; }
+    if (file.size > 5 * 1024 * 1024) { showToast("Bild zu groß (max. 5 MB)."); return; }
+    const reader = new FileReader();
+    reader.onload = () => setBild(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const sprechen = () => {
+    const w = window as unknown as { webkitSpeechRecognition?: SpeechCtor; SpeechRecognition?: SpeechCtor };
+    const Ctor = w.webkitSpeechRecognition || w.SpeechRecognition;
+    if (!Ctor) { showToast("🎤 Spracheingabe braucht Chrome/Android (hier nicht verfügbar)."); return; }
+    if (hoert) { erkennungRef.current?.stop(); setHoert(false); return; }
+    const rec = new Ctor();
+    rec.lang = "de-DE"; rec.interimResults = true; rec.continuous = false;
+    rec.onresult = (ev) => {
+      const t = Array.from(ev.results).map((r) => r[0].transcript).join("");
+      setFrage(t);
+    };
+    rec.onend = () => setHoert(false);
+    rec.onerror = () => setHoert(false);
+    erkennungRef.current = rec;
+    setHoert(true);
+    rec.start();
+  };
+
   const senden = async () => {
     const text = frage.trim();
-    if (!text || laedt) return;
-    setFrage("");
+    if ((!text && !bild) || laedt) return;
+    const gesendetesBild = bild;
+    const anzeige = text || (gesendetesBild ? "📷 Bild zur Analyse" : "");
+    setFrage(""); setBild(null);
     setLaedt(true);
     update((d: DB) => {
       const r = ros(d);
       let c = r.chats.find((x) => x.agentId === agent.id);
       if (!c) { c = { agentId: agent.id, nachrichten: [] }; r.chats = [...r.chats, c]; }
-      c.nachrichten = [...c.nachrichten, { rolle: "user", text, zeit: new Date().toISOString() }];
+      c.nachrichten = [...c.nachrichten, { rolle: "user", text: anzeige + (gesendetesBild && text ? " 📷" : ""), zeit: new Date().toISOString() }];
     });
     try {
       const verlauf: ChatMessage[] = nachrichten.map((n) => ({ role: n.rolle === "user" ? "user" : "assistant", content: n.text }));
-      const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => setLaufend(bisher));
+      const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => setLaufend(bisher), gesendetesBild ? [gesendetesBild] : undefined);
       update((d: DB) => {
         const c = ros(d).chats.find((x) => x.agentId === agent.id)!;
         c.nachrichten = [...c.nachrichten, { rolle: "agent", text: antwort, zeit: new Date().toISOString() }];
@@ -432,16 +475,33 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast }: { agent: RedAgent
         <div ref={endeRef} />
       </div>
 
-      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+      {bild && (
+        <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8 }}>
+          <img src={bild} alt="Anhang" style={{ height: 56, borderRadius: 8, border: "1px solid var(--border-c)" }} />
+          <button onClick={() => setBild(null)} style={{ fontSize: 12 }} aria-label="Bild entfernen">✕ Bild entfernen</button>
+          <span style={{ fontSize: 11.5, color: "var(--muted-c)" }}>wird mit deiner Frage analysiert (Vision-Modell nötig)</span>
+        </div>
+      )}
+      <div style={{ display: "flex", gap: 6, marginTop: 10, alignItems: "center" }}>
+        <input ref={fileRef} type="file" accept="image/*" onChange={fotoWaehlen} style={{ display: "none" }} />
+        <button onClick={() => fileRef.current?.click()} title="Foto anhängen" aria-label="Foto anhängen" style={{ fontSize: 17, padding: "6px 10px" }}>📎</button>
+        <button
+          onClick={sprechen}
+          title="Sprechen (Mikrofon)"
+          aria-label="Mit Mikrofon sprechen"
+          style={{ fontSize: 17, padding: "6px 10px", background: hoert ? "#e5534b" : undefined, color: hoert ? "#fff" : undefined }}
+        >
+          🎤
+        </button>
         <input
-          placeholder={`${agent.name} fragen…`}
+          placeholder={hoert ? "Ich höre zu…" : `${agent.name} fragen…`}
           value={frage}
           onChange={(e) => setFrage(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && senden()}
           style={{ flex: 1 }}
           autoFocus
         />
-        <button onClick={senden} disabled={laedt || !frage.trim()} style={{ background: "var(--accent-c)", color: "#fff" }}>
+        <button onClick={senden} disabled={laedt || (!frage.trim() && !bild)} style={{ background: "var(--accent-c)", color: "#fff" }}>
           Senden
         </button>
       </div>
