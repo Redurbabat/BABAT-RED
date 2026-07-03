@@ -3,74 +3,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
-import {
-  DollarSign,
-  FileText,
-  Brain,
-  CheckCircle,
-  AlertCircle,
-} from 'lucide-react';
 import { cn } from '@/utils/cn';
-
-interface Activity {
-  id: string;
-  type: 'transaction' | 'note' | 'agent' | 'achievement' | 'alert';
-  title: string;
-  description: string;
-  timestamp: string;
-  icon: React.ReactNode;
-  color: string;
-}
-
-const activities: Activity[] = [
-  {
-    id: '1',
-    type: 'transaction',
-    title: 'Expense Recorded',
-    description: 'Coffee at Starbucks • $4.50',
-    timestamp: '2 minutes ago',
-    icon: <DollarSign size={18} />,
-    color: 'bg-green-500/20 text-green-600 dark:text-green-400',
-  },
-  {
-    id: '2',
-    type: 'note',
-    title: 'Note Created',
-    description: 'Machine Learning Basics • Added 3 flashcards',
-    timestamp: '15 minutes ago',
-    icon: <FileText size={18} />,
-    color: 'bg-blue-500/20 text-blue-600 dark:text-blue-400',
-  },
-  {
-    id: '3',
-    type: 'agent',
-    title: 'AI Analysis Complete',
-    description: 'Weekly spending report generated',
-    timestamp: '1 hour ago',
-    icon: <Brain size={18} />,
-    color: 'bg-purple-500/20 text-purple-600 dark:text-purple-400',
-  },
-  {
-    id: '4',
-    type: 'achievement',
-    title: 'Achievement Unlocked',
-    description: 'Learned 50 new vocabulary words',
-    timestamp: '3 hours ago',
-    icon: <CheckCircle size={18} />,
-    color: 'bg-yellow-500/20 text-yellow-600 dark:text-yellow-400',
-  },
-  {
-    id: '5',
-    type: 'alert',
-    title: 'Budget Alert',
-    description: 'You\'ve spent 80% of your monthly budget',
-    timestamp: '5 hours ago',
-    icon: <AlertCircle size={18} />,
-    color: 'bg-red-500/20 text-red-600 dark:text-red-400',
-  },
-];
+import { useActivityFeed } from '@/hooks/useActivityFeed';
 
 export function ActivityFeed() {
+  const activities = useActivityFeed();
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
