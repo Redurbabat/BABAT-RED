@@ -175,6 +175,32 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </button>
         ))}
       </nav>
+      <button
+        className="red-search-fab"
+        onClick={() => setCommandOpen(true)}
+        aria-label="Globale Suche öffnen"
+        title="Suche (Strg/⌘ K)"
+        style={{
+          position: "fixed",
+          right: 18,
+          bottom: "calc(env(safe-area-inset-bottom, 0px) + 78px)",
+          zIndex: 60,
+          width: 52,
+          height: 52,
+          borderRadius: "50%",
+          border: "1px solid var(--border-c, rgba(255,255,255,.15))",
+          background: "var(--active-accent, #7dd3fc)",
+          color: "#0b0f14",
+          fontSize: 22,
+          boxShadow: "0 6px 20px rgba(0,0,0,.35)",
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        🔍
+      </button>
       <RedOsCommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}

@@ -13,6 +13,7 @@ import { findAgent } from "../features/agenten/data/agents";
 import { ollamaEinzelAnfrage } from "../features/agenten/services/OllamaService";
 import { merkeEreignis } from "../features/agenten/services/MemoryService";
 import { morgenBriefing, briefingAlsText, verbindungen } from "../features/nexus/services/NexusService";
+import { teamBefund } from "../features/agenten/services/TeamAnalyse";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
 
@@ -435,36 +436,51 @@ export function FinanceOsOverview({ onNavigate }: { onNavigate: (tab: TabId) => 
 }
 
 export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
-  const council = useMemo(
-    () =>
-      AGENTS.filter((agent) =>
-        ["ceo", "cto", "developer", "teacher", "designer", "finance", "security", "research", "pm"].includes(agent.id)
-      ),
-    []
-  );
+  const [db] = useDB();
+  const befunde = useMemo(() => teamBefund(db), [db]);
+  const dringend = AGENTS.filter((a) => befunde[a.id]?.dringlich);
 
   return (
     <div className="red-space-overview">
       <div className="red-section-heading">
         <span>RED Council</span>
-        <strong>Agent command layer</strong>
+        <strong>Dein Team analysiert alle Bereiche</strong>
       </div>
+
+      {dringend.length > 0 && (
+        <RedPanel eyebrow="Braucht heute Aufmerksamkeit">
+          {dringend.map((a) => (
+            <button key={a.id} className="red-list-row" onClick={() => onNavigate((befunde[a.id]?.bereich || "redai") as TabId)} style={{ borderColor: a.farbe }}>
+              <span>{a.emoji} {a.name}</span>
+              <strong style={{ color: a.farbe }}>{befunde[a.id]?.text}</strong>
+            </button>
+          ))}
+        </RedPanel>
+      )}
+
       <div className="red-council-grid">
-        {council.map((agent) => (
-          <MotionCard
-            key={agent.id}
-            className="red-agent-card"
-            style={{ "--agent-accent": agent.farbe, cursor: "pointer" } as React.CSSProperties}
-            onClick={() => onNavigate("redai")}
-          >
-            <div>
-              <span>{agent.emoji}</span>
-              <strong>{agent.name}</strong>
-            </div>
-            <p>{agent.rolle}</p>
-            <small>Zum Chatten antippen →</small>
-          </MotionCard>
-        ))}
+        {AGENTS.map((agent) => {
+          const b = befunde[agent.id];
+          return (
+            <MotionCard
+              key={agent.id}
+              className="red-agent-card"
+              style={{ "--agent-accent": agent.farbe, cursor: "pointer" } as React.CSSProperties}
+              onClick={() => onNavigate("redai")}
+            >
+              <div>
+                <span>{agent.emoji}</span>
+                <strong>{agent.name}</strong>
+              </div>
+              <p>{agent.rolle.split(".")[0]}.</p>
+              {b && (
+                <small style={b.dringlich ? { color: agent.farbe, fontWeight: 600 } : undefined}>
+                  {b.dringlich ? "⚠️ " : "📊 "}{b.text}
+                </small>
+              )}
+            </MotionCard>
+          );
+        })}
       </div>
     </div>
   );
