@@ -257,6 +257,9 @@ export interface RedOs {
   letzteWeeklyWoche: string; // "2026-W27"
   ollamaUrl: string;
   ollamaModel: string;
+  /* Optionales Secret für die RED Local AI Bridge (Header x-red-secret).
+   * Leer = direkte Ollama-Verbindung ohne Bridge. */
+  ollamaSecret?: string;
   /* KI-Anbieter: lokal (Ollama) ODER ein OpenAI-kompatibler Cloud-Dienst
    * (OpenRouter, DeepSeek, Qwen, GLM, LM Studio …). Schlüssel bleibt NUR lokal. */
   kiProvider?: "ollama" | "openai";
@@ -633,6 +636,7 @@ export function createDefaultRedOs(): RedOs {
     letzteWeeklyWoche: "",
     ollamaUrl: "http://localhost:11434",
     ollamaModel: "llama3.2",
+    ollamaSecret: "",
     kiProvider: "ollama",
     openaiUrl: "https://openrouter.ai/api/v1",
     openaiKey: "",
