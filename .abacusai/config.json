@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(python3 <<'EOF' file_path *)",
-      "Bash(powershell *)"
+      "Bash(powershell *)",
+      "Bash(uvx *)",
+      "Bash(npm run build *)"
     ]
   }
 }
