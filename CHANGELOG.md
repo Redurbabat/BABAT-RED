@@ -6,6 +6,14 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-02
 
+### 🎓 RED Teacher: Karteikarten aus deinen Notizen
+- Im Bereich **🎒 Lernen** neu: „Karten-Vorschläge vom RED Teacher". Notiz +
+  Ziel-Fach wählen → **✨ Vorschläge holen**. Mit verbundener KI erzeugt der
+  Teacher Frage/Antwort-Karten; ohne KI regelbasiert aus „- Begriff: Erklärung".
+- Auswählen per Häkchen → als echte Lernkarten (SM-2) speichern. Nutzt die
+  KI, die du unter *RED AI → KI-Anbieter* verbunden hast.
+
+
 ### 🧠 KI-Anbieter wählbar: Lokal (Ollama) oder Cloud (OpenAI-kompatibel)
 - Unter *RED AI → KI-Anbieter* umschaltbar: **🦙 Lokal (Ollama)** oder
   **☁️ Cloud** — ein OpenAI-kompatibler Adapter deckt OpenRouter, DeepSeek,
