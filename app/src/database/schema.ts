@@ -257,6 +257,12 @@ export interface RedOs {
   letzteWeeklyWoche: string; // "2026-W27"
   ollamaUrl: string;
   ollamaModel: string;
+  /* KI-Anbieter: lokal (Ollama) ODER ein OpenAI-kompatibler Cloud-Dienst
+   * (OpenRouter, DeepSeek, Qwen, GLM, LM Studio …). Schlüssel bleibt NUR lokal. */
+  kiProvider?: "ollama" | "openai";
+  openaiUrl?: string; // Basis-URL, z.B. https://openrouter.ai/api/v1
+  openaiKey?: string; // API-Schlüssel des Nutzers (nur localStorage/Backup)
+  openaiModel?: string; // z.B. deepseek/deepseek-chat
 }
 
 export interface AutoEintrag {
@@ -627,6 +633,10 @@ export function createDefaultRedOs(): RedOs {
     letzteWeeklyWoche: "",
     ollamaUrl: "http://localhost:11434",
     ollamaModel: "llama3.2",
+    kiProvider: "ollama",
+    openaiUrl: "https://openrouter.ai/api/v1",
+    openaiKey: "",
+    openaiModel: "deepseek/deepseek-chat",
   };
 }
 

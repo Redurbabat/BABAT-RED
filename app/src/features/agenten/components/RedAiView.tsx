@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { dbStore } from "../../../database/store";
 import { AGENTS, findAgent, type RedAgent } from "../data/agents";
-import { chatMitAgent, ollamaErreichbar, ollamaModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
+import { chatMitAgent, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
 import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
 import { leseRedOs, ros, offeneAufgaben } from "../../wissen/services/WissenService";
 import { uebernimmAufgabe } from "../services/AutomationService";
@@ -138,53 +138,112 @@ function Gedaechtnis({ showToast }: { showToast: (m: string) => void }) {
   );
 }
 
+type ProviderPatch = Partial<{ kiProvider: "ollama" | "openai"; ollamaUrl: string; ollamaModel: string; openaiUrl: string; openaiKey: string; openaiModel: string }>;
+
 function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const r = leseRedOs(db);
+  const provider = r.kiProvider === "openai" ? "openai" : "ollama";
   const [status, setStatus] = useState<"unbekannt" | "ok" | "offline">("unbekannt");
-
-  const setzen = (patch: Partial<{ ollamaUrl: string; ollamaModel: string }>) =>
-    update((d: DB) => { Object.assign(ros(d), patch); });
-
   const [modelle, setModelle] = useState<string[]>([]);
+
+  const setzen = (patch: ProviderPatch) =>
+    update((d: DB) => { Object.assign(ros(d), patch); });
 
   const testen = async () => {
     setStatus("unbekannt");
-    const ok = await ollamaErreichbar(r.ollamaUrl);
+    const ok = await kiErreichbar(dbStore.getSnapshot());
     setStatus(ok ? "ok" : "offline");
-    if (ok) setModelle(await ollamaModelle(r.ollamaUrl));
-    showToast(ok ? "🟢 Ollama verbunden!" : "🔴 Ollama nicht erreichbar.");
+    if (ok) setModelle(await kiModelle(dbStore.getSnapshot()));
+    showToast(ok ? "🟢 KI verbunden!" : "🔴 KI nicht erreichbar.");
   };
 
   return (
     <div style={panel}>
-      <div style={panelTitle}>🦙 Lokale KI (Ollama)</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
-          Server-Adresse
-          <input value={r.ollamaUrl} onChange={(e) => setzen({ ollamaUrl: e.target.value })} style={{ width: "100%", marginTop: 3 }} />
-        </label>
-        <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
-          Modell
-          {modelle.length ? (
-            <select value={r.ollamaModel} onChange={(e) => setzen({ ollamaModel: e.target.value })} style={{ width: "100%", marginTop: 3 }}>
-              {!modelle.includes(r.ollamaModel) && <option value={r.ollamaModel}>{r.ollamaModel}</option>}
-              {modelle.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          ) : (
-            <input value={r.ollamaModel} onChange={(e) => setzen({ ollamaModel: e.target.value })} style={{ width: "100%", marginTop: 3 }} />
-          )}
-        </label>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <button onClick={testen}>Verbindung testen</button>
-          {status === "ok" && <span style={{ color: "#3fb950", fontSize: 12 }}>🟢 verbunden</span>}
-          {status === "offline" && <span style={{ color: "#e5534b", fontSize: 12 }}>🔴 nicht erreichbar</span>}
-        </div>
+      <div style={panelTitle}>🧠 KI-Anbieter</div>
+
+      {/* Umschalter */}
+      <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
+        <button
+          onClick={() => { setzen({ kiProvider: "ollama" }); setStatus("unbekannt"); setModelle([]); }}
+          style={provider === "ollama" ? { background: "var(--accent-c)", color: "#fff" } : undefined}
+        >
+          🦙 Lokal (Ollama)
+        </button>
+        <button
+          onClick={() => { setzen({ kiProvider: "openai" }); setStatus("unbekannt"); setModelle([]); }}
+          style={provider === "openai" ? { background: "var(--accent-c)", color: "#fff" } : undefined}
+        >
+          ☁️ Cloud (OpenAI-kompatibel)
+        </button>
       </div>
+
+      {provider === "ollama" ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
+            Server-Adresse
+            <input value={r.ollamaUrl} onChange={(e) => setzen({ ollamaUrl: e.target.value })} style={{ width: "100%", marginTop: 3 }} />
+          </label>
+          <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
+            Modell
+            {modelle.length ? (
+              <select value={r.ollamaModel} onChange={(e) => setzen({ ollamaModel: e.target.value })} style={{ width: "100%", marginTop: 3 }}>
+                {!modelle.includes(r.ollamaModel) && <option value={r.ollamaModel}>{r.ollamaModel}</option>}
+                {modelle.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+            ) : (
+              <input value={r.ollamaModel} onChange={(e) => setzen({ ollamaModel: e.target.value })} style={{ width: "100%", marginTop: 3 }} />
+            )}
+          </label>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
+            Basis-URL
+            <input value={r.openaiUrl || ""} onChange={(e) => setzen({ openaiUrl: e.target.value })} placeholder="https://openrouter.ai/api/v1" style={{ width: "100%", marginTop: 3 }} />
+          </label>
+          <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
+            API-Schlüssel <span style={{ color: "#e8b339" }}>· nur lokal gespeichert</span>
+            <input
+              type="password"
+              value={r.openaiKey || ""}
+              onChange={(e) => setzen({ openaiKey: e.target.value })}
+              placeholder="sk-…"
+              autoComplete="off"
+              spellCheck={false}
+              autoCapitalize="off"
+              style={{ width: "100%", marginTop: 3 }}
+            />
+          </label>
+          <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
+            Modell
+            {modelle.length ? (
+              <select value={r.openaiModel || ""} onChange={(e) => setzen({ openaiModel: e.target.value })} style={{ width: "100%", marginTop: 3 }}>
+                {r.openaiModel && !modelle.includes(r.openaiModel) && <option value={r.openaiModel}>{r.openaiModel}</option>}
+                {modelle.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+            ) : (
+              <input value={r.openaiModel || ""} onChange={(e) => setzen({ openaiModel: e.target.value })} placeholder="deepseek/deepseek-chat" style={{ width: "100%", marginTop: 3 }} />
+            )}
+          </label>
+        </div>
+      )}
+
+      <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10 }}>
+        <button onClick={testen}>Verbindung testen</button>
+        {status === "ok" && <span style={{ color: "#3fb950", fontSize: 12 }}>🟢 verbunden</span>}
+        {status === "offline" && <span style={{ color: "#e5534b", fontSize: 12 }}>🔴 nicht erreichbar</span>}
+      </div>
+
       <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginTop: 10, lineHeight: 1.5 }}>
-        Einrichtung auf deinem Laptop: <code>ollama.com</code> installieren, dann<br />
-        <code>ollama pull llama3.2</code> und starten mit <code>OLLAMA_ORIGINS=* ollama serve</code><br />
-        (ohne <code>OLLAMA_ORIGINS</code> blockiert der Browser die Verbindung). Alles bleibt auf deinem Gerät.
+        {provider === "ollama" ? (
+          <>Auf deinem Laptop: <code>ollama.com</code> installieren, <code>ollama pull llama3.2</code>,
+          und <code>OLLAMA_ORIGINS=https://babat-red.vercel.app</code> setzen (sonst blockiert der Browser). Alles bleibt lokal.</>
+        ) : (
+          <>Funktioniert mit jedem OpenAI-kompatiblen Dienst (OpenRouter, DeepSeek, Qwen, GLM, LM Studio …).
+          Basis-URL + eigener Schlüssel. ⚠️ In einer Web-App ist der Schlüssel im Browser sichtbar — nutze am besten
+          einen Key mit Limit. <b>OpenRouter</b> erlaubt Browser-Anfragen am zuverlässigsten (CORS).</>
+        )}
       </div>
     </div>
   );
