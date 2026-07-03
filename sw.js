@@ -1,4 +1,4 @@
-const CACHE="babat-red-v45";
+const CACHE="babat-red-v46";
 const ASSETS=["/","index.html","manifest.json","style.css",
   "js/db.js","js/lang.js","js/auth.js","js/utils.js","js/components/ui.js","js/components/charts.js","js/finanzen/financeService.js","js/finanzen/financeValidator.js","js/widgets/birthdayWidget.js",
   "js/kalender.js","js/schule.js","js/baustelle.js","js/einstellungen.js",
@@ -11,6 +11,9 @@ self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
   const url=new URL(e.request.url);
+  // /react/ NIE cachen: die React-App hat gehashte Dateinamen und muss
+  // nach jedem Deploy sofort frisch geladen werden (sonst klebt die alte App im Cache)
+  if(url.pathname.startsWith("/react"))return;
   // Externe APIs nie aus Cache laden (Wetter, Supabase, Fonts)
   if(!url.origin.includes(self.location.hostname)&&!ASSETS.includes(url.pathname))return;
   e.respondWith(
