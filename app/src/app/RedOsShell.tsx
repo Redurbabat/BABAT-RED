@@ -5,6 +5,7 @@ import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../features/einstellungen/services/EinstellungenService";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, SPACES } from "./redOsSpaces";
+import { RedOsCommandPalette } from "./RedOsCommandPalette";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -20,6 +21,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === "1");
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [db, update] = useDB();
   const space = getSpace(activeSpace);
   const reduceMotion = useReducedMotion();
@@ -27,6 +29,22 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   useEffect(() => {
     localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
   }, [collapsed]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        setProfileOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const shellStyle = { "--active-accent": space.accent } as React.CSSProperties;
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
@@ -55,6 +73,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               key={item.id}
               className={`red-space-item${activeSpace === item.id ? " active" : ""}`}
               style={{ "--space-accent": item.accent } as React.CSSProperties}
+              aria-label={item.label}
               onClick={() => {
                 onSpaceChange(item.id);
                 setMobileOpen(false);
@@ -101,9 +120,10 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             <span>{space.tone}</span>
             <strong>{space.label}</strong>
           </div>
-          <button className="red-command-search" onClick={() => window.alert("Command Palette Mockup: Suche, Aktionen und Space-Wechsel werden hier gebündelt.")}>
+          <button className="red-command-search" onClick={() => setCommandOpen(true)}>
             <span>⌘</span>
             Search RED OS
+            <kbd>Ctrl K</kbd>
           </button>
         </header>
 
@@ -123,6 +143,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               >
                 <span>{item.icon}</span>
                 <strong>{item.label}</strong>
+                {!item.tab && <em>Soon</em>}
               </button>
             ))}
           </nav>
@@ -138,6 +159,25 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </motion.main>
         </div>
       </section>
+      <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
+        {SPACES.filter((item) => ["dashboard", "learning", "finance", "knowledge", "council"].includes(item.id)).map((item) => (
+          <button
+            key={item.id}
+            className={activeSpace === item.id ? "active" : ""}
+            onClick={() => onSpaceChange(item.id)}
+            aria-label={item.label}
+          >
+            <span>{item.icon}</span>
+            <small>{item.shortLabel}</small>
+          </button>
+        ))}
+      </nav>
+      <RedOsCommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onNavigate={onNavigate}
+        onSpaceChange={onSpaceChange}
+      />
     </div>
   );
 }

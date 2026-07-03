@@ -30,10 +30,12 @@ import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 import { MotionPage } from "../components/motion/MotionShell";
-import { CouncilOverview, FinanceOsOverview, LearningOsOverview, MockSpaceOverview, RedOsDashboard } from "./RedOsDashboard";
+import { CouncilOverview, FinanceOsOverview, LearningOsOverview, RedOsDashboard } from "./RedOsDashboard";
+import { DocumentsSpaceDashboard, HealthSpaceDashboard, ProjectsSpaceDashboard, WardrobeSpaceDashboard } from "./RedOsSpaceDashboards";
 import { RedOsShell } from "./RedOsShell";
 import type { SpaceId, TabId } from "./redOsSpaces";
-import { getSpace, spaceFromTab } from "./redOsSpaces";
+import { spaceFromTab } from "./redOsSpaces";
+import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -59,10 +61,14 @@ function isSpaceId(value: string | null): value is SpaceId {
 
 function App() {
   const [tab, setTab] = useState<TabId>(() => {
+    const route = parseRedRoute();
+    if (route) return route.tab;
     const saved = localStorage.getItem(TAB_KEY);
     return isTabId(saved) ? saved : "dashboard";
   });
   const [space, setSpace] = useState<SpaceId>(() => {
+    const route = parseRedRoute();
+    if (route) return route.space;
     const saved = localStorage.getItem(SPACE_KEY);
     return isSpaceId(saved) ? saved : spaceFromTab(tab);
   });
@@ -73,19 +79,43 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const route = parseRedRoute();
+    if (!route) {
+      writeRoute({ space, tab }, true);
+    }
+
+    const onRouteChange = () => {
+      const next = parseRedRoute();
+      if (!next) return;
+      setSpace(next.space);
+      setTab(next.tab);
+    };
+
+    window.addEventListener("hashchange", onRouteChange);
+    window.addEventListener("popstate", onRouteChange);
+    return () => {
+      window.removeEventListener("hashchange", onRouteChange);
+      window.removeEventListener("popstate", onRouteChange);
+    };
+  }, []);
+
+  useEffect(() => {
     localStorage.setItem(TAB_KEY, tab);
     localStorage.setItem(SPACE_KEY, space);
   }, [tab, space]);
 
   const navigate = (nextTab: TabId) => {
-    setTab(nextTab);
-    setSpace(spaceFromTab(nextTab));
+    const next = routeForTab(nextTab);
+    setTab(next.tab);
+    setSpace(next.space);
+    writeRoute(next);
   };
 
   const changeSpace = (nextSpace: SpaceId) => {
-    const next = getSpace(nextSpace);
-    setSpace(nextSpace);
+    const next = routeForSpace(nextSpace);
+    setSpace(next.space);
     setTab(next.tab);
+    writeRoute(next);
   };
 
   return (
@@ -106,34 +136,20 @@ function App() {
         {tab === "knowledge" && <WissenView showToast={showToast} />}
         {tab === "wissen" && <WissenView showToast={showToast} />}
 
-        {tab === "documents" && <Dokus showToast={showToast} />}
+        {tab === "documents" && <DocumentsSpaceDashboard onNavigate={navigate} />}
         {tab === "dokumente" && <DokumenteView showToast={showToast} />}
 
-        {tab === "projects" && (
-          <MockSpaceOverview title="Projects" subtitle="Projekt-Cockpit für BABAT RED, Ziele, Termine und Baustellen. Erste Version mit bestehenden Modulen verbunden.">
-            <button onClick={() => navigate("ziele")}>Ziele</button>
-            <button onClick={() => navigate("kalender")}>Kalender</button>
-            <button onClick={() => navigate("baustelle")}>Baustelle</button>
-          </MockSpaceOverview>
-        )}
+        {tab === "projects" && <ProjectsSpaceDashboard onNavigate={navigate} />}
         {tab === "ziele" && <ZieleView showToast={showToast} />}
         {tab === "kalender" && <KalenderView showToast={showToast} />}
         {tab === "baustelle" && <BaustelleView showToast={showToast} />}
 
-        {tab === "health" && (
-          <MockSpaceOverview title="Health" subtitle="Gesundheit, Gewohnheiten und Tagebuch bleiben als stabile Module verfügbar.">
-            <button onClick={() => navigate("gesundheit")}>Gesundheit</button>
-            <button onClick={() => navigate("gewohnheiten")}>Gewohnheiten</button>
-            <button onClick={() => navigate("tagebuch")}>Tagebuch</button>
-          </MockSpaceOverview>
-        )}
+        {tab === "health" && <HealthSpaceDashboard onNavigate={navigate} />}
         {tab === "gesundheit" && <GesundheitView showToast={showToast} />}
         {tab === "gewohnheiten" && <GewohnheitenView showToast={showToast} />}
         {tab === "tagebuch" && <TagebuchView showToast={showToast} />}
 
-        {tab === "wardrobe" && (
-          <MockSpaceOverview title="Wardrobe" subtitle="Mockup-Space für Kleidung, Stil und Inventar. Noch ohne echte Datenfunktionen." />
-        )}
+        {tab === "wardrobe" && <WardrobeSpaceDashboard />}
 
         {tab === "council" && <CouncilOverview />}
         {tab === "redai" && <RedAiView showToast={showToast} />}
@@ -154,14 +170,6 @@ function App() {
       </MotionPage>
       <Toast message={message} />
     </RedOsShell>
-  );
-}
-
-function Dokus({ showToast }: { showToast: (msg: string) => void }) {
-  return (
-    <MockSpaceOverview title="Documents" subtitle="Dokumenten-Space mit bestehender Dokumentenverwaltung und späteren Vorlagen.">
-      <DokumenteView showToast={showToast} />
-    </MockSpaceOverview>
   );
 }
 

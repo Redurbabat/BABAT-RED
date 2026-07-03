@@ -1,0 +1,170 @@
+import type React from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { RedBadge, RedSearchInput } from "../components/red-os/RedOsUi";
+import type { SpaceId, TabId } from "./redOsSpaces";
+import { SPACES } from "./redOsSpaces";
+
+type Command = {
+  id: string;
+  label: string;
+  detail: string;
+  icon: string;
+  keywords: string;
+  run: () => void;
+};
+
+type CommandPaletteProps = {
+  open: boolean;
+  onClose: () => void;
+  onNavigate: (tab: TabId) => void;
+  onSpaceChange: (space: SpaceId) => void;
+};
+
+export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }: CommandPaletteProps) {
+  const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  const commands = useMemo<Command[]>(() => {
+    const spaceCommands = SPACES.map((space) => ({
+      id: `space:${space.id}`,
+      label: space.label,
+      detail: `Space öffnen · ${space.tone}`,
+      icon: space.icon,
+      keywords: `${space.label} ${space.shortLabel} ${space.summary} ${space.tone}`,
+      run: () => onSpaceChange(space.id),
+    }));
+
+    const navCommands = SPACES.flatMap((space) =>
+      space.nav
+        .filter((item) => item.tab)
+        .map((item) => ({
+          id: `nav:${space.id}:${item.id}`,
+          label: item.label,
+          detail: `${space.label} · Unterseite`,
+          icon: item.icon,
+          keywords: `${space.label} ${item.label} ${item.description ?? ""}`,
+          run: () => onNavigate(item.tab as TabId),
+        }))
+    );
+
+    const actionCommands: Command[] = [
+      {
+        id: "action:dashboard",
+        label: "Zurück zum Dashboard",
+        detail: "RED OS Home",
+        icon: "⌂",
+        keywords: "home dashboard start zurück",
+        run: () => onSpaceChange("dashboard"),
+      },
+      {
+        id: "action:profile",
+        label: "Profil öffnen",
+        detail: "Name, Avatar und Theme",
+        icon: "◉",
+        keywords: "profil avatar name theme settings",
+        run: () => onNavigate("settings"),
+      },
+    ];
+
+    return [...spaceCommands, ...navCommands, ...actionCommands];
+  }, [onNavigate, onSpaceChange]);
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return commands.slice(0, 12);
+    return commands
+      .filter((command) => `${command.label} ${command.detail} ${command.keywords}`.toLowerCase().includes(needle))
+      .slice(0, 12);
+  }, [commands, query]);
+
+  useEffect(() => {
+    if (!open) return;
+    setQuery("");
+    setActiveIndex(0);
+    window.setTimeout(() => inputRef.current?.focus(), 0);
+  }, [open]);
+
+  useEffect(() => {
+    if (activeIndex > filtered.length - 1) setActiveIndex(0);
+  }, [activeIndex, filtered.length]);
+
+  if (!open) return null;
+
+  const runCommand = (command: Command) => {
+    command.run();
+    onClose();
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+    }
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveIndex((index) => Math.min(index + 1, filtered.length - 1));
+    }
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((index) => Math.max(index - 1, 0));
+    }
+    if (event.key === "Enter" && filtered[activeIndex]) {
+      event.preventDefault();
+      runCommand(filtered[activeIndex]);
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      <motion.div className="red-command-backdrop" onClick={onClose}>
+        <motion.div
+          className="red-command-palette"
+          role="dialog"
+          aria-modal="true"
+          aria-label="RED OS Command Palette"
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={onKeyDown}
+          initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
+          animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+          exit={reduceMotion ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
+          transition={{ duration: 0.18 }}
+        >
+          <div className="red-command-head">
+            <RedSearchInput
+              ref={inputRef}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActiveIndex(0);
+              }}
+              placeholder="Space, Modul oder Aktion suchen..."
+              aria-label="Command Palette Suche"
+            />
+            <RedBadge>Ctrl K</RedBadge>
+          </div>
+          <div className="red-command-results">
+            {filtered.length ? (
+              filtered.map((command, index) => (
+                <button
+                  key={command.id}
+                  className={`red-command-result${activeIndex === index ? " active" : ""}`}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => runCommand(command)}
+                >
+                  <span>{command.icon}</span>
+                  <strong>{command.label}</strong>
+                  <small>{command.detail}</small>
+                </button>
+              ))
+            ) : (
+              <div className="red-command-empty">Keine Aktion gefunden.</div>
+            )}
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}

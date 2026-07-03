@@ -1,5 +1,5 @@
 import type React from "react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AGENTS } from "../features/agenten/data/agents";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
@@ -7,6 +7,7 @@ import { gradeColor } from "../features/schule/services/SchuleService";
 import { computeHome, greeting, timeline } from "../features/home/services/HomeService";
 import { statistik as elektrikerStatistik, elDB } from "../features/elektriker/services/ElektrikerService";
 import { MotionCard } from "../components/motion/MotionShell";
+import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
 
@@ -15,15 +16,26 @@ type DashboardProps = {
   onSpace: (space: SpaceId) => void;
 };
 
-const panelStyle: React.CSSProperties = {
-  background: "var(--red-panel)",
-  border: "1px solid var(--red-border)",
-  borderRadius: 8,
-  padding: 18,
-};
+type WidgetId = "status" | "goals" | "tasks" | "timeline" | "spaces";
+
+const WIDGET_KEY = "redOs.dashboardWidgets";
+const FAVORITES_KEY = "redOs.favoriteSpaces";
+const DEFAULT_WIDGETS: WidgetId[] = ["status", "goals", "tasks", "timeline", "spaces"];
+const DEFAULT_FAVORITES: SpaceId[] = ["learning", "finance", "knowledge", "council"];
+
+function readList<T extends string>(key: string, fallback: T[]): T[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || "null");
+    return Array.isArray(parsed) && parsed.length ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
   const [db] = useDB();
+  const [visibleWidgets, setVisibleWidgets] = useState<WidgetId[]>(() => readList(WIDGET_KEY, DEFAULT_WIDGETS));
+  const [favoriteSpaces, setFavoriteSpaces] = useState<SpaceId[]>(() => readList(FAVORITES_KEY, DEFAULT_FAVORITES));
   const home = computeHome(db);
   const today = iso(new Date());
   const days = timeline(db).slice(0, 3);
@@ -66,6 +78,28 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
     "Finanzen kurz prüfen",
   ];
 
+  useEffect(() => {
+    localStorage.setItem(WIDGET_KEY, JSON.stringify(visibleWidgets));
+  }, [visibleWidgets]);
+
+  useEffect(() => {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteSpaces));
+  }, [favoriteSpaces]);
+
+  const toggleWidget = (widget: WidgetId) => {
+    setVisibleWidgets((current) =>
+      current.includes(widget) ? current.filter((item) => item !== widget) : [...current, widget]
+    );
+  };
+
+  const toggleFavorite = (space: SpaceId) => {
+    setFavoriteSpaces((current) =>
+      current.includes(space) ? current.filter((item) => item !== space) : [...current, space]
+    );
+  };
+
+  const favoriteSpaceCards = SPACES.filter((space) => favoriteSpaces.includes(space.id));
+
   return (
     <div className="red-dashboard">
       <section className="red-hero">
@@ -88,7 +122,21 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
         </div>
       </section>
 
-      <section className="red-grid red-grid-four">
+      <RedPanel eyebrow="Dashboard Control" title="Widgets & Favoriten">
+        <div className="red-dashboard-controls">
+          {(["status", "goals", "tasks", "timeline", "spaces"] as WidgetId[]).map((widget) => (
+            <button
+              key={widget}
+              className={visibleWidgets.includes(widget) ? "active" : ""}
+              onClick={() => toggleWidget(widget)}
+            >
+              {widget === "status" ? "Status" : widget === "goals" ? "Ziele" : widget === "tasks" ? "Aufgaben" : widget === "timeline" ? "Timeline" : "Spaces"}
+            </button>
+          ))}
+        </div>
+      </RedPanel>
+
+      {visibleWidgets.includes("status") && <section className="red-grid red-grid-four">
         {statusCards.map((card) => (
           <MotionCard key={card.label} className="red-stat-card" onClick={() => onNavigate(card.tab)}>
             <span style={{ color: card.accent }}>{card.label}</span>
@@ -96,11 +144,10 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
             <small>{card.detail}</small>
           </MotionCard>
         ))}
-      </section>
+      </section>}
 
       <section className="red-grid red-grid-main">
-        <div style={panelStyle}>
-          <div className="red-panel-title">Heutige Ziele</div>
+        {visibleWidgets.includes("goals") && <RedPanel eyebrow="Heutige Ziele">
           <div className="red-goal-list">
             {goals.map((goal, index) => (
               <div key={goal}>
@@ -109,10 +156,9 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
               </div>
             ))}
           </div>
-        </div>
+        </RedPanel>}
 
-        <div style={panelStyle}>
-          <div className="red-panel-title">Aktuelle Aufgaben</div>
+        {visibleWidgets.includes("tasks") && <RedPanel eyebrow="Aktuelle Aufgaben">
           {home.hausaufgaben.slice(0, 4).length ? (
             home.hausaufgaben.slice(0, 4).map((task) => (
               <button key={task.id} className="red-list-row" onClick={() => onNavigate("schule")}>
@@ -123,10 +169,9 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
           ) : (
             <p className="red-muted">Keine offenen Hausaufgaben im Dashboard.</p>
           )}
-        </div>
+        </RedPanel>}
 
-        <div style={panelStyle}>
-          <div className="red-panel-title">Nächste 7 Tage</div>
+        {visibleWidgets.includes("timeline") && <RedPanel eyebrow="Nächste 7 Tage">
           {days.length ? (
             days.map((day) => (
               <div key={day.date} className="red-timeline-day">
@@ -141,29 +186,57 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
           ) : (
             <p className="red-muted">Keine Termine in den nächsten Tagen.</p>
           )}
-        </div>
+        </RedPanel>}
       </section>
 
-      <section>
+      {visibleWidgets.includes("spaces") && <section>
         <div className="red-section-heading">
-          <span>Spaces</span>
+          <span>Favorite Spaces</span>
           <strong>Schnellzugriff</strong>
         </div>
-        <div className="red-space-card-grid">
-          {SPACES.map((space) => (
+        <div className="red-space-card-grid compact">
+          {favoriteSpaceCards.map((space) => (
             <button
               key={space.id}
-              className="red-space-card"
+              className="red-space-card favorite"
               style={{ "--space-accent": space.accent } as React.CSSProperties}
               onClick={() => onSpace(space.id)}
             >
               <span>{space.icon}</span>
               <strong>{space.label}</strong>
-              <small>{space.summary}</small>
+              <small>{space.tone}</small>
             </button>
           ))}
         </div>
-      </section>
+        <div className="red-section-heading">
+          <span>All Spaces</span>
+          <strong>Space Library</strong>
+        </div>
+        <div className="red-space-card-grid">
+          {SPACES.map((space) => (
+            <button
+              key={space.id}
+              className={`red-space-card${favoriteSpaces.includes(space.id) ? " pinned" : ""}`}
+              style={{ "--space-accent": space.accent } as React.CSSProperties}
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest(".red-favorite-toggle")) return;
+                onSpace(space.id);
+              }}
+            >
+              <span>{space.icon}</span>
+              <strong>{space.label}</strong>
+              <small>{space.summary}</small>
+              <span
+                className="red-favorite-toggle"
+                onClick={() => toggleFavorite(space.id)}
+                aria-hidden="true"
+              >
+                {favoriteSpaces.includes(space.id) ? "★" : "☆"}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>}
     </div>
   );
 }
@@ -195,10 +268,10 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
         ))}
       </div>
       <div className="red-command-row">
-        <button onClick={() => onNavigate("schule")}>Fächer öffnen</button>
-        <button onClick={() => onNavigate("elektriker")}>Elektrotechnik</button>
-        <button onClick={() => onNavigate("lernen")}>Lernplan</button>
-        <button onClick={() => onNavigate("redai")}>KI-Lehrer</button>
+        <RedButton tone="primary" onClick={() => onNavigate("schule")}>Fächer öffnen</RedButton>
+        <RedButton onClick={() => onNavigate("elektriker")}>Elektrotechnik</RedButton>
+        <RedButton onClick={() => onNavigate("lernen")}>Lernplan</RedButton>
+        <RedButton onClick={() => onNavigate("redai")}>KI-Lehrer</RedButton>
       </div>
     </div>
   );
@@ -231,9 +304,9 @@ export function FinanceOsOverview({ onNavigate }: { onNavigate: (tab: TabId) => 
         ))}
       </div>
       <div className="red-command-row">
-        <button onClick={() => onNavigate("finanzen")}>Finance öffnen</button>
-        <button onClick={() => onNavigate("statistik")}>Statistiken</button>
-        <button onClick={() => onNavigate("redai")}>AI Analysis</button>
+        <RedButton tone="primary" onClick={() => onNavigate("finanzen")}>Finance öffnen</RedButton>
+        <RedButton onClick={() => onNavigate("statistik")}>Statistiken</RedButton>
+        <RedButton onClick={() => onNavigate("redai")}>AI Analysis</RedButton>
       </div>
     </div>
   );
@@ -277,10 +350,10 @@ export function MockSpaceOverview({ title, subtitle, children }: { title: string
         <span>RED OS Space</span>
         <strong>{title}</strong>
       </div>
-      <div style={panelStyle}>
+      <RedPanel>
         <p className="red-muted">{subtitle}</p>
         {children && <div className="red-command-row">{children}</div>}
-      </div>
+      </RedPanel>
     </div>
   );
 }

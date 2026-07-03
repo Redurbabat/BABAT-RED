@@ -1,0 +1,109 @@
+import type { SpaceId, TabId } from "./redOsSpaces";
+import { getSpace, spaceFromTab } from "./redOsSpaces";
+
+export type RedRoute = {
+  space: SpaceId;
+  tab: TabId;
+};
+
+const VALID_SPACES: SpaceId[] = [
+  "dashboard",
+  "learning",
+  "finance",
+  "knowledge",
+  "documents",
+  "projects",
+  "health",
+  "wardrobe",
+  "council",
+  "settings",
+];
+
+const VALID_TABS: TabId[] = [
+  "home",
+  "dashboard",
+  "learning",
+  "finance",
+  "knowledge",
+  "documents",
+  "projects",
+  "health",
+  "wardrobe",
+  "council",
+  "settings",
+  "gewohnheiten",
+  "ziele",
+  "buecher",
+  "einkaufsliste",
+  "kontakte",
+  "notfall",
+  "tagebuch",
+  "flashcards",
+  "rezepte",
+  "auto",
+  "erinnerungen",
+  "kalender",
+  "baustelle",
+  "schule",
+  "sprachen",
+  "elektriker",
+  "passwort",
+  "statistik",
+  "lernen",
+  "finanzen",
+  "wissen",
+  "redai",
+  "dokumente",
+  "gesundheit",
+  "einstellungen",
+];
+
+function isSpaceId(value: string | undefined): value is SpaceId {
+  return !!value && VALID_SPACES.includes(value as SpaceId);
+}
+
+function isTabId(value: string | undefined): value is TabId {
+  return !!value && VALID_TABS.includes(value as TabId);
+}
+
+export function parseRedRoute(hash = window.location.hash): RedRoute | null {
+  const raw = hash.replace(/^#\/?/, "").trim();
+  if (!raw) return null;
+
+  const [spacePart, tabPart] = raw.split("/").filter(Boolean);
+  if (isSpaceId(spacePart)) {
+    const fallbackTab = getSpace(spacePart).tab;
+    const tab = isTabId(tabPart) ? tabPart : fallbackTab;
+    return { space: spacePart, tab };
+  }
+
+  if (isTabId(spacePart)) {
+    return { space: spaceFromTab(spacePart), tab: spacePart };
+  }
+
+  return null;
+}
+
+export function routeForTab(tab: TabId): RedRoute {
+  return { space: spaceFromTab(tab), tab };
+}
+
+export function routeForSpace(space: SpaceId): RedRoute {
+  return { space, tab: getSpace(space).tab };
+}
+
+export function routeHash(route: RedRoute): string {
+  const spaceHome = getSpace(route.space).tab;
+  return route.tab === spaceHome ? `#/${route.space}` : `#/${route.space}/${route.tab}`;
+}
+
+export function writeRoute(route: RedRoute, replace = false) {
+  const nextHash = routeHash(route);
+  const nextUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
+  if (window.location.hash === nextHash) return;
+  if (replace) {
+    window.history.replaceState(null, "", nextUrl);
+  } else {
+    window.history.pushState(null, "", nextUrl);
+  }
+}
