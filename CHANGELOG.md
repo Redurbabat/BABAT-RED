@@ -6,6 +6,16 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-02
 
+### 🌌 RED Nexus — Morgen-Briefing + Zusammenhänge (im RED-OS-Dashboard)
+- **Briefing vom RED CEO** aus echten Daten (Termine, nächste Prüfung + fällige
+  Karten, offene/überfällige Hausaufgaben, To-Dos, Monats-Bilanz, Gewohnheiten)
+  mit klarer Tages-Priorität; optional „✨ vom CEO verdichten" (lokale KI).
+- **🔗 Zusammenhänge:** RED verbindet die Spaces — z.B. „Prüfung in 2 Tagen —
+  5 Karten fällig", „überfällige Hausaufgabe zuerst", „schwächstes Fach = Hebel
+  Richtung Note 6", „Aufgaben aus Notizen übernehmen". Als abschaltbare Widgets
+  ins bestehende RED-OS-Dashboard integriert.
+
+
 ### ⚡ RED OS Stufe 2 — die Agenten werden flüssig
 - **Streaming-Chat:** Agenten-Antworten erscheinen Wort für Wort (lokales Ollama, NDJSON-Stream).
 - **Modell-Auswahl:** Nach „Verbindung testen" sind alle installierten Ollama-Modelle wählbar.
