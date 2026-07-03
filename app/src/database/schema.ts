@@ -639,9 +639,9 @@ export function createDefaultRedOs(): RedOs {
     ollamaModel: "llama3.2",
     ollamaSecret: "",
     kiProvider: "ollama",
-    openaiUrl: "https://openrouter.ai/api/v1",
+    openaiUrl: "https://api.groq.com/openai/v1",
     openaiKey: "",
-    openaiModel: "deepseek/deepseek-chat",
+    openaiModel: "llama-3.3-70b-versatile",
   };
 }
 
