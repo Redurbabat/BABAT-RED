@@ -163,7 +163,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </div>
       </section>
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
-        {SPACES.filter((item) => ["dashboard", "learning", "finance", "knowledge", "council"].includes(item.id)).map((item) => (
+        {SPACES.filter((item) => ["dashboard", "learning", "finance", "alltag", "knowledge", "council"].includes(item.id)).map((item) => (
           <button
             key={item.id}
             className={activeSpace === item.id ? "active" : ""}
