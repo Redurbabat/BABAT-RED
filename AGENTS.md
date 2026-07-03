@@ -1,3 +1,26 @@
+## Universal AI handoff
+
+Before any AI assistant changes this project, read these files in this order:
+
+1. `AI_START_HERE.md`
+2. `AGENTS.md`
+3. `CLAUDE.md`
+4. `VISION.md`
+5. `ROADMAP.md`
+6. `docs/RED_OS_NEXT_EXPANSION_PLAN.md`
+7. Relevant feature files under `app/src/features/` and `app/src/app/`
+
+Rules:
+- GitHub `main` is the source of truth.
+- Do not push old local branches over `main`.
+- Work additively; do not delete features or user data.
+- Keep the current RED OS navigation and design structure stable unless the user explicitly asks for a redesign.
+- For sensitive data such as finance, health, passwords, taxes, private chats, and personal documents, ask before indexing, uploading, or sending to any external AI/API.
+- Mark uncertain facts with `(?)`.
+- Answer the user in German unless they ask otherwise.
+- See `docs/RED_HEALTH_OS_BLUEPRINT.md` before implementing Health OS features.
+- See `docs/RED_OS_NEXT_EXPANSION_PLAN.md` before expanding Learning, Languages, Knowledge, or RED Council.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

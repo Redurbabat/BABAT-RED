@@ -1,0 +1,108 @@
+# AI_START_HERE - BABAT RED Handoff
+
+Diese Datei ist der Einstieg fuer jede KI, die an BABAT RED weiterarbeitet.
+Wenn du eine andere KI nutzt, gib ihr zuerst:
+
+> Lies `AI_START_HERE.md`, `AGENTS.md`, `CLAUDE.md`, `VISION.md` und `ROADMAP.md`. Arbeite danach nur additiv, teste alles und loesche nichts.
+
+## 1. Aktueller Grundsatz
+
+GitHub `main` ist die aktuelle Wahrheit.
+Nicht alte lokale Branches oder alte Chat-Zusammenfassungen ungeprueft ueber `main` pushen.
+
+Aktuelle Haupt-App:
+- Die RED-OS-App ist die Haupt-App.
+- Die Struktur mit Spaces, Sidebar, Section-Navigation, Mobile-Navigation und Command-Palette bleibt erhalten.
+- Verbesserungen sollen innerhalb dieser Struktur passieren.
+
+## 2. Harte Sicherheitsregeln
+
+- Keine Daten loeschen.
+- Keine bestehenden Features entfernen.
+- Keine Navigation gross umbauen, wenn der Nutzer es nicht ausdruecklich verlangt.
+- Keine privaten Daten erfinden.
+- Sensible Themen wie Bank, Steuer, Passwoerter, private Chats und Health-Daten nur auf ausdruecklichen Auftrag verarbeiten.
+- Kein automatisches Senden von E-Mails, Nachrichten, Formularen oder Uploads.
+- Keine API-Keys, Passwoerter oder Tokens in Code, Logs, Screenshots oder Dokumentation speichern.
+- Ende-zu-Ende-Verschluesselung und Passwort-Tresor nie abschwaechen.
+- Bei Unsicherheit mit `(?)` markieren.
+
+## 3. Arbeitsweise fuer jede KI
+
+Vor jeder Code-Aenderung:
+1. `AGENTS.md` lesen.
+2. `CLAUDE.md` lesen.
+3. `VISION.md` und `ROADMAP.md` lesen.
+4. Relevante Feature-Dateien lesen.
+5. Kurz erklaeren, was geaendert wird.
+
+Bei der Umsetzung:
+- Kleine, modulare Aenderungen.
+- Bestehende Services, Hooks und Komponenten wiederverwenden.
+- Keine neuen grossen Abhaengigkeiten ohne Begruendung.
+- Mockups klar als Mockup kennzeichnen.
+- Datenmodelle nur erweitern, nicht brechen.
+
+Nach der Umsetzung:
+- Build/Test ausfuehren.
+- Browser kurz pruefen, wenn UI betroffen ist.
+- Geaenderte Dateien nennen.
+- Sagen, was fertig ist und was noch Mockup ist.
+
+## 4. Design-Regeln
+
+BABAT RED soll sich anfuehlen wie ein persoenliches OS:
+- dunkel, premium, ruhig, modern
+- Apple / Linear / Obsidian / ChatGPT-inspiriert
+- hochwertige Motion, aber kein billiges Neon
+- `prefers-reduced-motion` immer respektieren
+- mobile Ansicht immer mitdenken
+
+Keine grossen visuellen Experimente, wenn sie nicht zur vorhandenen RED-OS-Struktur passen.
+
+## 5. Aktive Haupt-Spaces
+
+- Dashboard
+- Learning / Schule
+- Finance
+- Knowledge / Brain
+- Documents
+- Projects
+- Health
+- Alltag
+- AI / RED Council
+- Settings
+
+Jeder neue Ausbau soll in einen dieser Spaces passen, statt neue Hauptbereiche unkontrolliert zu erfinden.
+
+## 6. Prioritaeten
+
+Aktuelle sinnvolle Reihenfolge:
+1. Stabilitaet und Tests
+2. Learning Space: Elektriker-Ausbildung, Note 6, Karteikarten, Pruefungsmodus
+3. Sprachenlernen: Inhalte, Uebungen, Vokabeln, Schreiben, Sprechen
+4. Knowledge / Brain: Obsidian-aehnliche Notizen, Wikilinks, Memory, Templates
+5. Health OS: Dashboard, Wasser, Schlaf, Aktivitaet, Gym, Nutrition, Recovery
+6. RED Council: Agenten sinnvoll mit Spaces verbinden
+
+## 7. Was andere KIs nie tun sollen
+
+- Nicht "alles neu machen".
+- Nicht `main` mit alten Branches ueberschreiben.
+- Nicht `node_modules` committen.
+- Nicht geheime lokale Dateien committen.
+- Nicht private Nutzerdaten in Doku schreiben.
+- Nicht echte Health-, Finanz- oder Rechtsberatung behaupten.
+
+## 8. Wenn die KI nicht sicher ist
+
+Dann soll sie stoppen und kurz fragen:
+- Soll das direkt umgesetzt werden oder erst als Plan?
+- Darf diese Datei veraendert werden?
+- Ist diese Information echt oder nur Annahme `(?)`?
+
+## 9. Kurzprompt fuer neue KI-Sitzungen
+
+```text
+Du arbeitest an BABAT RED. Lies zuerst AI_START_HERE.md, AGENTS.md, CLAUDE.md, VISION.md und ROADMAP.md. GitHub main ist die Wahrheit. Arbeite additiv, loesche nichts, erfinde keine privaten Daten, teste nach Aenderungen und halte Design/Navigation stabil. Antworte auf Deutsch.
+```
