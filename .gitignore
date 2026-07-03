@@ -2,5 +2,12 @@
 !.claude/commands/
 !.claude/commands/**
 !.claude/README.md
+!.claude/ECC-LICENSE
+!.claude/agents/
+!.claude/agents/**
+!.claude/rules/
+!.claude/rules/**
+!.claude/skills/
+!.claude/skills/**
 graphify-out/cache/
 .codex/hooks.json
