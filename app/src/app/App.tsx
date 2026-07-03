@@ -1,30 +1,4 @@
-import { useEffect, useState } from "react";
-import { HomeView } from "../features/home/components/HomeView";
-import { FinanzenView } from "../features/finanzen/components/FinanzenView";
-import { GewohnheitenView } from "../features/gewohnheiten/components/GewohnheitenView";
-import { ZieleView } from "../features/ziele/components/ZieleView";
-import { BuecherView } from "../features/buecher/components/BuecherView";
-import { EinkaufslisteView } from "../features/einkaufsliste/components/EinkaufslisteView";
-import { KontakteView } from "../features/kontakte/components/KontakteView";
-import { NotfallView } from "../features/notfall/components/NotfallView";
-import { TagebuchView } from "../features/tagebuch/components/TagebuchView";
-import { DokumenteView } from "../features/dokumente/components/DokumenteView";
-import { FlashcardsView } from "../features/flashcards/components/FlashcardsView";
-import { RezepteView } from "../features/rezepte/components/RezepteView";
-import { AutoView } from "../features/auto/components/AutoView";
-import { ErinnerungenView } from "../features/erinnerungen/components/ErinnerungenView";
-import { KalenderView } from "../features/kalender/components/KalenderView";
-import { BaustelleView } from "../features/baustelle/components/BaustelleView";
-import { GesundheitView } from "../features/gesundheit/components/GesundheitView";
-import { SchuleView } from "../features/schule/components/SchuleView";
-import { SprachenView } from "../features/sprachen/components/SprachenView";
-import { ElektrikerView } from "../features/elektriker/components/ElektrikerView";
-import { PasswortView } from "../features/passwort/components/PasswortView";
-import { EinstellungenView } from "../features/einstellungen/components/EinstellungenView";
-import { StatistikView } from "../features/statistik/components/StatistikView";
-import { WissenView } from "../features/wissen/components/WissenView";
-import { LernenView } from "../features/lernen/components/LernenView";
-import { RedAiView } from "../features/agenten/components/RedAiView";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { dailyBrainUpdate } from "../features/agenten/services/AutomationService";
 import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
@@ -36,6 +10,34 @@ import { RedOsShell } from "./RedOsShell";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { spaceFromTab } from "./redOsSpaces";
 import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
+
+/* Module laden erst beim Öffnen (Code-Splitting) — kleineres Start-Bundle. */
+const HomeView = lazy(() => import("../features/home/components/HomeView").then((m) => ({ default: m.HomeView })));
+const FinanzenView = lazy(() => import("../features/finanzen/components/FinanzenView").then((m) => ({ default: m.FinanzenView })));
+const GewohnheitenView = lazy(() => import("../features/gewohnheiten/components/GewohnheitenView").then((m) => ({ default: m.GewohnheitenView })));
+const ZieleView = lazy(() => import("../features/ziele/components/ZieleView").then((m) => ({ default: m.ZieleView })));
+const BuecherView = lazy(() => import("../features/buecher/components/BuecherView").then((m) => ({ default: m.BuecherView })));
+const EinkaufslisteView = lazy(() => import("../features/einkaufsliste/components/EinkaufslisteView").then((m) => ({ default: m.EinkaufslisteView })));
+const KontakteView = lazy(() => import("../features/kontakte/components/KontakteView").then((m) => ({ default: m.KontakteView })));
+const NotfallView = lazy(() => import("../features/notfall/components/NotfallView").then((m) => ({ default: m.NotfallView })));
+const TagebuchView = lazy(() => import("../features/tagebuch/components/TagebuchView").then((m) => ({ default: m.TagebuchView })));
+const DokumenteView = lazy(() => import("../features/dokumente/components/DokumenteView").then((m) => ({ default: m.DokumenteView })));
+const FlashcardsView = lazy(() => import("../features/flashcards/components/FlashcardsView").then((m) => ({ default: m.FlashcardsView })));
+const RezepteView = lazy(() => import("../features/rezepte/components/RezepteView").then((m) => ({ default: m.RezepteView })));
+const AutoView = lazy(() => import("../features/auto/components/AutoView").then((m) => ({ default: m.AutoView })));
+const ErinnerungenView = lazy(() => import("../features/erinnerungen/components/ErinnerungenView").then((m) => ({ default: m.ErinnerungenView })));
+const KalenderView = lazy(() => import("../features/kalender/components/KalenderView").then((m) => ({ default: m.KalenderView })));
+const BaustelleView = lazy(() => import("../features/baustelle/components/BaustelleView").then((m) => ({ default: m.BaustelleView })));
+const GesundheitView = lazy(() => import("../features/gesundheit/components/GesundheitView").then((m) => ({ default: m.GesundheitView })));
+const SchuleView = lazy(() => import("../features/schule/components/SchuleView").then((m) => ({ default: m.SchuleView })));
+const SprachenView = lazy(() => import("../features/sprachen/components/SprachenView").then((m) => ({ default: m.SprachenView })));
+const ElektrikerView = lazy(() => import("../features/elektriker/components/ElektrikerView").then((m) => ({ default: m.ElektrikerView })));
+const PasswortView = lazy(() => import("../features/passwort/components/PasswortView").then((m) => ({ default: m.PasswortView })));
+const EinstellungenView = lazy(() => import("../features/einstellungen/components/EinstellungenView").then((m) => ({ default: m.EinstellungenView })));
+const StatistikView = lazy(() => import("../features/statistik/components/StatistikView").then((m) => ({ default: m.StatistikView })));
+const WissenView = lazy(() => import("../features/wissen/components/WissenView").then((m) => ({ default: m.WissenView })));
+const LernenView = lazy(() => import("../features/lernen/components/LernenView").then((m) => ({ default: m.LernenView })));
+const RedAiView = lazy(() => import("../features/agenten/components/RedAiView").then((m) => ({ default: m.RedAiView })));
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -121,6 +123,7 @@ function App() {
   return (
     <RedOsShell activeSpace={space} activeTab={tab} onSpaceChange={changeSpace} onNavigate={navigate}>
       <MotionPage motionKey={tab}>
+        <Suspense fallback={<p className="red-muted" style={{ padding: 24 }}>Lädt…</p>}>
         {tab === "dashboard" && <RedOsDashboard onNavigate={navigate} onSpace={changeSpace} />}
         {tab === "home" && <HomeView onNavigate={(target) => navigate(target as TabId)} />}
 
@@ -167,6 +170,7 @@ function App() {
         {tab === "erinnerungen" && <ErinnerungenView showToast={showToast} />}
         {tab === "sprachen" && <SprachenView showToast={showToast} />}
         {tab === "statistik" && <StatistikView />}
+        </Suspense>
       </MotionPage>
       <Toast message={message} />
     </RedOsShell>
