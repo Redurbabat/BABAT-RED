@@ -8,6 +8,11 @@ import { computeHome, greeting, timeline } from "../features/home/services/HomeS
 import { statistik as elektrikerStatistik, elDB } from "../features/elektriker/services/ElektrikerService";
 import { MotionCard } from "../components/motion/MotionShell";
 import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
+import { dbStore } from "../database/store";
+import { findAgent } from "../features/agenten/data/agents";
+import { ollamaEinzelAnfrage } from "../features/agenten/services/OllamaService";
+import { merkeEreignis } from "../features/agenten/services/MemoryService";
+import { morgenBriefing, briefingAlsText, verbindungen } from "../features/nexus/services/NexusService";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
 
@@ -16,11 +21,11 @@ type DashboardProps = {
   onSpace: (space: SpaceId) => void;
 };
 
-type WidgetId = "status" | "goals" | "tasks" | "timeline" | "spaces";
+type WidgetId = "briefing" | "insights" | "status" | "goals" | "tasks" | "timeline" | "spaces";
 
 const WIDGET_KEY = "redOs.dashboardWidgets";
 const FAVORITES_KEY = "redOs.favoriteSpaces";
-const DEFAULT_WIDGETS: WidgetId[] = ["status", "goals", "tasks", "timeline", "spaces"];
+const DEFAULT_WIDGETS: WidgetId[] = ["briefing", "insights", "status", "goals", "tasks", "timeline", "spaces"];
 const DEFAULT_FAVORITES: SpaceId[] = ["learning", "finance", "knowledge", "council"];
 
 function readList<T extends string>(key: string, fallback: T[]): T[] {
@@ -124,17 +129,21 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
 
       <RedPanel eyebrow="Dashboard Control" title="Widgets & Favoriten">
         <div className="red-dashboard-controls">
-          {(["status", "goals", "tasks", "timeline", "spaces"] as WidgetId[]).map((widget) => (
+          {(["briefing", "insights", "status", "goals", "tasks", "timeline", "spaces"] as WidgetId[]).map((widget) => (
             <button
               key={widget}
               className={visibleWidgets.includes(widget) ? "active" : ""}
               onClick={() => toggleWidget(widget)}
             >
-              {widget === "status" ? "Status" : widget === "goals" ? "Ziele" : widget === "tasks" ? "Aufgaben" : widget === "timeline" ? "Timeline" : "Spaces"}
+              {widget === "briefing" ? "Briefing" : widget === "insights" ? "Zusammenhänge" : widget === "status" ? "Status" : widget === "goals" ? "Ziele" : widget === "tasks" ? "Aufgaben" : widget === "timeline" ? "Timeline" : "Spaces"}
             </button>
           ))}
         </div>
       </RedPanel>
+
+      {visibleWidgets.includes("briefing") && <BriefingWidget onNavigate={onNavigate} />}
+
+      {visibleWidgets.includes("insights") && <InsightsWidget onNavigate={onNavigate} />}
 
       {visibleWidgets.includes("status") && <section className="red-grid red-grid-four">
         {statusCards.map((card) => (
@@ -238,6 +247,81 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
         </div>
       </section>}
     </div>
+  );
+}
+
+/* ===== RED Nexus Widgets (Briefing + Zusammenhänge) ===== */
+function BriefingWidget({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
+  const [db] = useDB();
+  const briefing = morgenBriefing(db);
+  const ceo = findAgent("ceo");
+  const [kiText, setKiText] = useState<string | null>(null);
+  const [laedt, setLaedt] = useState(false);
+  const [fehler, setFehler] = useState<string | null>(null);
+
+  const verdichten = async () => {
+    setLaedt(true);
+    setFehler(null);
+    try {
+      const text = await ollamaEinzelAnfrage(
+        dbStore.getSnapshot(),
+        `Du bist RED CEO, der strategische Kopf von BABAT RED. Fasse das Tages-Briefing in 3-4 motivierenden, konkreten deutschen Sätzen zusammen. Nenne die EINE wichtigste Priorität zuerst. Keine Aufzählung, keine Floskeln.`,
+        briefingAlsText(briefing)
+      );
+      setKiText(text.trim());
+      dbStore.update(merkeEreignis("RED CEO hat das Tages-Briefing verdichtet.", "nexus"));
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : "KI nicht erreichbar.");
+    } finally {
+      setLaedt(false);
+    }
+  };
+
+  return (
+    <RedPanel eyebrow={`Briefing von RED CEO ${ceo?.emoji ?? ""}`} title={`${briefing.gruss}, ${briefing.name}`}>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
+        <RedButton onClick={verdichten} disabled={laedt}>{laedt ? "…" : "✨ Vom CEO verdichten"}</RedButton>
+      </div>
+      {kiText ? (
+        <p style={{ lineHeight: 1.6 }}>{kiText}</p>
+      ) : (
+        <>
+          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+            {briefing.zeilen.map((z, i) => <div key={i}>{z}</div>)}
+          </div>
+          <p style={{ marginTop: 10, fontWeight: 600 }}>→ {briefing.fazit}</p>
+        </>
+      )}
+      {fehler && <p className="red-muted" style={{ marginTop: 8 }}>⚠️ {fehler}</p>}
+      <div style={{ marginTop: 8 }}>
+        <button className="red-list-row" onClick={() => onNavigate("redai")}>
+          <span>RED AI</span><strong>Mit dem CEO weiterreden</strong>
+        </button>
+      </div>
+    </RedPanel>
+  );
+}
+
+function InsightsWidget({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
+  const [db] = useDB();
+  const verb = verbindungen(db);
+  if (!verb.length) return null;
+  return (
+    <RedPanel eyebrow="Zusammenhänge" title="Was heute zusammenhängt">
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        {verb.map((v, i) => (
+          <button
+            key={i}
+            className="red-list-row"
+            onClick={() => onNavigate(v.tab as TabId)}
+            style={v.dringlich ? { borderColor: "#fb7185" } : undefined}
+          >
+            <span>{v.icon}</span>
+            <strong style={v.dringlich ? { color: "#fb7185" } : undefined}>{v.text}</strong>
+          </button>
+        ))}
+      </div>
+    </RedPanel>
   );
 }
 
