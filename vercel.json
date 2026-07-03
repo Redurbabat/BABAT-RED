@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/react/", "permanent": false },
+    { "source": "/classic", "destination": "/index.html", "permanent": false }
+  ]
+}
