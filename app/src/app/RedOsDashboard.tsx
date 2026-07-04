@@ -8,6 +8,7 @@ import { computeHome, greeting, timeline } from "../features/home/services/HomeS
 import { statistik as elektrikerStatistik, elDB } from "../features/elektriker/services/ElektrikerService";
 import { MotionCard } from "../components/motion/MotionShell";
 import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
+import { berechneLifeScore } from "../features/lifescore/services/LifeScoreService";
 import { verbindungen } from "../features/nexus/services/NexusService";
 import { CeoBriefingCard } from "../features/nexus/components/CeoBriefingCard";
 import { teamBefund } from "../features/agenten/services/TeamAnalyse";
@@ -44,7 +45,15 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
   const days = timeline(db).slice(0, 3);
   const avg = home.avgNote;
 
+  const lifeScore = berechneLifeScore(db);
   const statusCards = [
+    {
+      label: "Life Score",
+      value: lifeScore.score !== null ? `${lifeScore.score}/100` : "Noch offen",
+      detail: lifeScore.score !== null ? `${lifeScore.stufe.ico} ${lifeScore.stufe.label}` : "Daten erfassen füllt den Score",
+      accent: lifeScore.stufe.farbe,
+      tab: "statistik" as TabId,
+    },
     {
       label: "Schule Fortschritt",
       value: avg ? avg.toFixed(2) : "Noch offen",
