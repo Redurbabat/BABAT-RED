@@ -84,6 +84,39 @@ export interface CeoEmpfehlung {
   dringlich: boolean;
 }
 
+/* ===== Läden (Phase „Switzerland", Mock → später echte Quellen) ===== */
+export type LadenKette = "migros" | "coop" | "denner" | "aldi" | "lidl";
+
+/** Öffnungsfenster in Minuten seit Mitternacht (z. B. 8:00 = 480). */
+export interface OeffnungsFenster {
+  vonMin: number;
+  bisMin: number;
+}
+
+export interface AtlasLaden {
+  id: string;
+  kette: LadenKette;
+  name: string; // "Migros Claramarkt"
+  adresse: string;
+  /** [lon, lat] — gleiches Format wie healthRouten/MapLibre. */
+  koordinaten: [number, number];
+  /** Öffnungszeiten pro Wochentag, Index 0 = Sonntag … 6 = Samstag (wie Date.getDay()). */
+  zeiten: (OeffnungsFenster | null)[];
+  /** Nächste ÖV-Station (Stations-ID aus atlasData) für „hinfahren". */
+  stationId?: string;
+  hinweis?: string;
+}
+
+/** Kanton-Fakten (statisch, echte Zahlen; Geometrie liegt in data/geo/kantone.json). */
+export interface KantonInfo {
+  id: string; // Kürzel "BS", "ZH" …
+  name: string;
+  hauptort: string;
+  einwohner: number; // gerundet
+  flaecheKm2: number;
+  sprachen: string[];
+}
+
 /** Karten-Layer (Mock-Map, Phase 1). */
 export type AtlasLayer =
   | "schweiz"

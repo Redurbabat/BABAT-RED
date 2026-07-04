@@ -6,6 +6,16 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-04
 
+### 🇨🇭 RED Atlas Switzerland — Läden & Kantone (feature/red-atlas-switzerland)
+- Neuer Atlas-Bereich **🛒 Läden**: Migros, Coop, Denner, Aldi, Lidl in Basel —
+  Ketten-Filter mit Markenfarben, Suche, „jetzt offen / schliesst bald",
+  Bahnhof-Filialen-Hinweis (sonntags offen), Sprung zur nächsten ÖV-Station.
+- Neuer Atlas-Bereich **🇨🇭 Schweiz**: alle 26 Kantone (Hauptort, Einwohner,
+  Fläche, Sprachen) mit Suche und Gesamt-Kacheln.
+- Saubere Datenschicht für spätere echte Quellen (OSM/BFS):
+  `data/atlasStoreData.ts`, `data/atlasSwissData.ts`, Service-Funktionen
+  deterministisch. Doku: `docs/RED_ATLAS_SWITZERLAND.md`.
+
 ### 🧹 Aufräumen + Vanilla-Fix (PR #60)
 - **Vanilla:** doppelte `renderLernenDashboard`-Definition in `js/workspace.js`
   entfernt (alter, nie ausgeführter Block) — `node --check` jetzt über alle
