@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { useDB } from "../../../hooks/useDB";
 import { useToast } from "../../../hooks/useToast";
 import type { AutoEintrag } from "../../../database/schema";
@@ -58,8 +59,14 @@ export function AutoView({ showToast }: AutoViewProps) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <h2 style={{ marginTop: 0 }}>🚗 Auto-Tracker</h2>
+    <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <AuroraBackground accent="#fbbf24" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Alltag</p>
+          <h1 style={{ margin: 0 }}>🚗 Auto-Tracker</h1>
+        </div>
+      </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, background: "linear-gradient(135deg,#d62976,#4f5bd5)", color: "#fff" }}>
         <div style={{ fontSize: 32 }}>🚗</div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { useDB } from "../../../hooks/useDB";
 import { useToast } from "../../../hooks/useToast";
 import { addKontakt, deleteKontakt, filterKontakte, groupKontakte } from "../services/KontakteService";
@@ -44,8 +45,14 @@ export function KontakteView({ showToast }: KontakteViewProps) {
   const gruppenNamen = Object.keys(gruppen).sort((a, b) => a.localeCompare(b));
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <h2 style={{ marginTop: 0 }}>👥 Kontakte</h2>
+    <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <AuroraBackground accent="#fbbf24" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Alltag</p>
+          <h1 style={{ margin: 0 }}>👥 Kontakte</h1>
+        </div>
+      </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>＋ Kontakt hinzufügen</h3>
