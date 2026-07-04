@@ -193,6 +193,22 @@ Damit ist das **komplette Schweizer ÖV-Netz** on-demand abgedeckt (jede Station
 echte Abfahrten). Das handkuratierte Basler Kernnetz-Roster (unten) bleibt als
 schnelle, immer sichtbare Übersicht + Karten-Geometrie erhalten.
 
+## Echtes BVB/BLT-Kernnetz — Tram + Bus (Roster, 2026-07-04)
+
+Buslinien ergänzt: **30** (SBB–Bad. Bahnhof), **33** (Schifflände–Schönenbuch),
+**34** (Bottmingen Schloss–Claragraben), **36** (Kleinhüningen–Bruderholz),
+**38** (Wiesenplatz–Weil am Rhein/D, grenzüberschreitend), **48** (Bachgraben–
+SBB), **50** (SBB–EuroAirport). Damit rendert die Karte 18 Linien-Layer
+(Tram + Bus + Zug).
+
+> **Bewusst KEIN vollständiger Bus-Roster von Hand.** Das Basler Nebennetz hat
+> ~40 Buslinien; ein garantiert vollständiger & exakter Satz lässt sich aus dem
+> Grafik-PDF (keine Datentabelle) und ohne offizielle Liniendaten nicht
+> fehlerfrei kodieren. Hinterlegt sind nur die **Kern-Buslinien, deren
+> Endstationen belegbar sind**; das **komplette Nebennetz (jede Buslinie, jede
+> Haltestelle) deckt die Phase-6-Live-Suche authoritativ** ab. Farben sind
+> RED-Atlas-Zuordnungen (nicht die offiziellen BVB-Signete).
+
 ## Echtes BVB/BLT-Kernnetz (Roster, 2026-07-04)
 
 Auf Basis des offiziellen Liniennetzplans Basel (Fahrplan ab 14.12.2025) sind
