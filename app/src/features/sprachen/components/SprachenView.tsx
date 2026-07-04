@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { useDB } from "../../../hooks/useDB";
 import type { Vokabel } from "../../../database/schema";
 import { fmtDate } from "../../../utils/date";
@@ -44,7 +45,8 @@ export function SprachenView({ showToast }: { showToast: (msg: string) => void }
   const back = (to: Mode) => setMode(to);
 
   return (
-    <div>
+    <div className="wow-view">
+      <AuroraBackground accent="#67e8f9" />
       {mode === "dashboard" && <SprachDashboard lang={lang} onZurueck={() => setMode("liste")} onGo={setMode} />}
       {mode === "vokabular" && <Vokabular lang={lang} showToast={showToast} onZurueck={() => back("dashboard")} onLernen={() => back("flashcard")} />}
       {mode === "flashcard" && <Flashcard lang={lang} onFertig={() => back("vokabular")} />}
@@ -62,8 +64,14 @@ export function SprachenView({ showToast }: { showToast: (msg: string) => void }
 function SprachListe({ onOpen }: { onOpen: (code: string) => void }) {
   const [db, update] = useDB();
   return (
-    <div>
-      <h2>🗣️ Sprachen</h2>
+    <div className="wow-view">
+      <AuroraBackground accent="#67e8f9" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Learning</p>
+          <h1 style={{ margin: 0 }}>🗣️ Sprachen</h1>
+        </div>
+      </section>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {Object.entries(SP_CONF).map(([code, conf]) => {
           const d = db.sprachen[code];

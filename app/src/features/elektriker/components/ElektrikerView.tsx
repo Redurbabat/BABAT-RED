@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { useDB } from "../../../hooks/useDB";
 import {
   EL_THEMEN,
@@ -48,7 +49,8 @@ export function ElektrikerView({ showToast }: { showToast: (msg: string) => void
   };
 
   return (
-    <div>
+    <div className="wow-view">
+      <AuroraBackground accent="#67e8f9" />
       {mode === "dashboard" && <Dashboard onGo={setMode} />}
       {mode === "theorie" && <Theorie onZurueck={() => setMode("dashboard")} onOpen={openThema} />}
       {mode === "thema" && themaId && <ThemaDetail themaId={themaId} showToast={showToast} onZurueck={() => setMode("theorie")} />}
