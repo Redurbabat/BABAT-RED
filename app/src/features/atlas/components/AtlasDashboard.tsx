@@ -1,6 +1,7 @@
 import { useDB } from "../../../hooks/useDB";
 import { RedPanel } from "../../../components/red-os/RedOsUi";
 import { abfahrten, findeLinie, findeStation, leseAtlas, netzStatus, wetterHeute } from "../services/AtlasService";
+import { useLiveAbfahrten } from "../hooks/useLiveAbfahrten";
 import { AtlasAiPanel } from "./AtlasAiPanel";
 import { AtlasMap } from "./AtlasMap";
 import type { AtlasBereich } from "./AtlasPage";
@@ -12,11 +13,12 @@ export function AtlasDashboard({ onBereich, onStation }: {
   onStation: (id: string) => void;
 }) {
   const [db] = useDB();
-  const favoriten = leseAtlas(db).favoriten;
+  const { favoriten, liveDaten } = leseAtlas(db);
   const wetter = wetterHeute();
   const status = netzStatus();
   const gestoert = status.filter((s) => s.status === "verspaetet");
-  const sbbAbfahrten = abfahrten("bs_bahnhofsbb", new Date(), 1).slice(0, 4);
+  const { daten: liveSbb, status: liveStatus } = useLiveAbfahrten("Basel SBB", liveDaten, 6);
+  const sbbAbfahrten = (liveSbb ?? abfahrten("bs_bahnhofsbb", new Date(), 1)).slice(0, 4);
 
   return (
     <div className="atlas-stack">
@@ -78,7 +80,7 @@ export function AtlasDashboard({ onBereich, onStation }: {
         </RedPanel>
       </div>
 
-      <RedPanel eyebrow="Nächste Abfahrten" title="Basel SBB">
+      <RedPanel eyebrow={liveStatus === "live" ? "Nächste Abfahrten · 📡 LIVE" : "Nächste Abfahrten"} title="Basel SBB">
         <div className="atlas-abfahrten">
           {sbbAbfahrten.map((a, i) => (
             <div key={`${a.linieId}-${i}`} className="atlas-abfahrt-zeile">

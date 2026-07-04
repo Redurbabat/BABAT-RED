@@ -32,16 +32,23 @@ const STANDARD_ORTE: AtlasOrt[] = [
 ];
 
 export function atlasDB(db: DB): AtlasState {
-  if (!db.atlas) db.atlas = { orte: STANDARD_ORTE.map((o) => ({ ...o })), favoriten: ["bs_bahnhofsbb", "tram8"] };
+  if (!db.atlas) db.atlas = { orte: STANDARD_ORTE.map((o) => ({ ...o })), favoriten: ["bs_bahnhofsbb", "tram8"], liveDaten: true };
   if (!db.atlas.orte) db.atlas.orte = [];
   if (!db.atlas.favoriten) db.atlas.favoriten = [];
+  if (db.atlas.liveDaten === undefined) db.atlas.liveDaten = true;
   return db.atlas;
 }
 
 /** Lesen ohne DB-Mutation (für Komponenten ausserhalb von update()). */
-export function leseAtlas(db: DB): AtlasState {
-  if (!db.atlas) return { orte: STANDARD_ORTE.map((o) => ({ ...o })), favoriten: ["bs_bahnhofsbb", "tram8"] };
-  return { orte: db.atlas.orte ?? [], favoriten: db.atlas.favoriten ?? [] };
+export function leseAtlas(db: DB): Required<AtlasState> {
+  if (!db.atlas) return { orte: STANDARD_ORTE.map((o) => ({ ...o })), favoriten: ["bs_bahnhofsbb", "tram8"], liveDaten: true };
+  return { orte: db.atlas.orte ?? [], favoriten: db.atlas.favoriten ?? [], liveDaten: db.atlas.liveDaten ?? true };
+}
+
+export function setLiveDaten(wert: boolean) {
+  return (db: DB) => {
+    atlasDB(db).liveDaten = wert;
+  };
 }
 
 export function toggleFavorit(id: string) {

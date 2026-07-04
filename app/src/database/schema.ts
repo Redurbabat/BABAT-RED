@@ -597,6 +597,9 @@ export interface AtlasOrtEintrag {
 export interface AtlasState {
   orte: AtlasOrtEintrag[];
   favoriten: string[]; // Stations-/Linien-IDs
+  /* Phase 3: echte ÖV-Daten via transport.opendata.ch (nur Stationsnamen
+   * werden gesendet). true = Live-Modus mit Mock-Fallback. */
+  liveDaten?: boolean;
 }
 
 export interface DB {

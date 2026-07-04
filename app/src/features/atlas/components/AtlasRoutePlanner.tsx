@@ -2,21 +2,36 @@ import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { RedButton, RedPanel } from "../../../components/red-os/RedOsUi";
 import { alleRouten, leseAtlas } from "../services/AtlasService";
+import { liveVerbindungen, type LiveVerbindung } from "../services/TransportApi";
 import type { RoutenVorschlag } from "../types/atlasTypes";
 
-/* RED Atlas — Routen-Planer (Phase 1: plausible Mock-Ergebnisse aus
- * AtlasService.planeRoute; Phase 3 ersetzt den Service-Kern durch
- * echte ÖV-Routen von opentransportdata.swiss). */
+/* RED Atlas — Routen-Planer. Phase 3: echte ÖV-Verbindungen über
+ * transport.opendata.ch (wenn Live-Daten an); die Mock-Vorschläge
+ * bleiben als Vergleich für Fuss/Velo/Auto und als Fallback. */
 export function AtlasRoutePlanner() {
   const [db] = useDB();
-  const orte = leseAtlas(db).orte;
+  const { orte, liveDaten } = leseAtlas(db);
   const [von, setVon] = useState("Zuhause");
   const [nach, setNach] = useState("Basel SBB");
   const [routen, setRouten] = useState<RoutenVorschlag[] | null>(null);
+  const [liveVerb, setLiveVerb] = useState<LiveVerbindung[] | null>(null);
+  const [liveStatus, setLiveStatus] = useState<"aus" | "laedt" | "live" | "fallback">("aus");
 
-  const suchen = () => {
+  const suchen = async () => {
     if (!von.trim() || !nach.trim()) return;
     setRouten(alleRouten(von.trim(), nach.trim()));
+    setLiveVerb(null);
+    if (!liveDaten) {
+      setLiveStatus("aus");
+      return;
+    }
+    setLiveStatus("laedt");
+    try {
+      setLiveVerb(await liveVerbindungen(von.trim(), nach.trim()));
+      setLiveStatus("live");
+    } catch {
+      setLiveStatus("fallback");
+    }
   };
 
   return (
@@ -49,8 +64,36 @@ export function AtlasRoutePlanner() {
         </datalist>
       </RedPanel>
 
+      {liveStatus === "laedt" && <p className="red-muted">📡 Echte Verbindungen werden gesucht…</p>}
+      {liveStatus === "fallback" && (
+        <p className="red-muted">⚠️ ÖV-API nicht erreichbar (Ort unbekannt oder offline) — unten die Mock-Vorschläge.</p>
+      )}
+      {liveVerb && (
+        <div className="atlas-stack">
+          <p className="atlas-live-badge" style={{ fontSize: 12, margin: 0 }}>📡 LIVE · echte Verbindungen (transport.opendata.ch)</p>
+          {liveVerb.map((v, i) => (
+            <RedPanel
+              key={i}
+              eyebrow={`🚉 ${v.abfahrt} → ${v.ankunft}${v.gleis ? ` · Gleis ${v.gleis}` : ""}`}
+              title={`${v.dauerMin} min · ${v.umstiege} Umstieg${v.umstiege === 1 ? "" : "e"}${v.produkte.length ? ` · ${v.produkte.join(", ")}` : ""}`}
+            >
+              <div className="atlas-stack" style={{ gap: 6 }}>
+                {v.schritte.map((s, j) => (
+                  <div key={j} className="atlas-ceo-zeile">
+                    <span aria-hidden="true">{s.ico}</span>
+                    <p>{s.text}</p>
+                    <span className="red-muted">{s.dauerMin}′</span>
+                  </div>
+                ))}
+              </div>
+            </RedPanel>
+          ))}
+        </div>
+      )}
+
       {routen && (
         <div className="atlas-stack">
+          {liveVerb && <p className="red-muted" style={{ fontSize: 12, margin: 0 }}>Vergleich (Mock): Fuss, Velo, Auto & Co.</p>}
           {routen.map((r) => (
             <RedPanel key={r.mittel} eyebrow={`${r.ico} ${r.label}`} title={`${r.dauerMin} min`}>
               <div className="atlas-stack" style={{ gap: 6 }}>
@@ -66,7 +109,7 @@ export function AtlasRoutePlanner() {
             </RedPanel>
           ))}
           <p className="red-muted" style={{ fontSize: 12 }}>
-            Mock-Ergebnisse (deterministisch). Echte Fahrpläne folgen in Phase 3.
+            Fuss/Velo/Auto sind Schätzwerte (Mock) — echte ÖV-Verbindungen kommen live von transport.opendata.ch.
           </p>
         </div>
       )}
