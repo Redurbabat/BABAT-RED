@@ -5,6 +5,7 @@ import { AtlasDashboard } from "./AtlasDashboard";
 import { AtlasMap } from "./AtlasMap";
 import { AtlasPlaces } from "./AtlasPlaces";
 import { AtlasRoutePlanner } from "./AtlasRoutePlanner";
+import { AtlasRouten } from "./AtlasRouten";
 import { AtlasStations } from "./AtlasStations";
 import { AtlasTransit } from "./AtlasTransit";
 
@@ -14,7 +15,7 @@ import { AtlasTransit } from "./AtlasTransit";
  * "atlas", die Feinnavigation lebt hier im Modul.
  * ============================================================ */
 
-export type AtlasBereich = "dashboard" | "karte" | "transit" | "station" | "route" | "orte";
+export type AtlasBereich = "dashboard" | "karte" | "transit" | "station" | "route" | "routen" | "orte";
 
 const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "dashboard", label: "Übersicht", ico: "🧭" },
@@ -22,6 +23,7 @@ const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "transit", label: "ÖV & Linien", ico: "🚊" },
   { id: "station", label: "Basel SBB", ico: "🚉" },
   { id: "route", label: "Route planen", ico: "🧭" },
+  { id: "routen", label: "Health Routes", ico: "❤️" },
   { id: "orte", label: "Orte", ico: "📍" },
 ];
 
@@ -30,10 +32,16 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
   const liveDaten = leseAtlas(db).liveDaten;
   const [bereich, setBereich] = useState<AtlasBereich>("dashboard");
   const [stationId, setStationId] = useState("bs_bahnhofsbb");
+  const [healthRouteId, setHealthRouteId] = useState<string | null>(null);
 
   const openStation = (id: string) => {
     setStationId(id);
     setBereich("station");
+  };
+
+  const zeigeRouteAufKarte = (routeId: string) => {
+    setHealthRouteId(routeId);
+    setBereich("karte");
   };
 
   return (
@@ -61,14 +69,15 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
         >
           📡 Live-Daten {liveDaten ? "an" : "aus"}
         </button>
-        <p className="red-muted atlas-sidebar-fuss">Schweiz · Basel · Phase 4 (Live-ÖV + Wetter)</p>
+        <p className="red-muted atlas-sidebar-fuss">Schweiz · Basel · Phase 5 (3D · Health · KI)</p>
       </aside>
       <div className="atlas-inhalt">
         {bereich === "dashboard" && <AtlasDashboard onBereich={setBereich} onStation={openStation} />}
-        {bereich === "karte" && <AtlasMap onStation={openStation} />}
+        {bereich === "karte" && <AtlasMap onStation={openStation} healthRouteId={healthRouteId} />}
         {bereich === "transit" && <AtlasTransit onStation={openStation} />}
         {bereich === "station" && <AtlasStations stationId={stationId} onZurueck={() => setBereich("transit")} onStation={openStation} />}
-        {bereich === "route" && <AtlasRoutePlanner />}
+        {bereich === "route" && <AtlasRoutePlanner showToast={showToast} />}
+        {bereich === "routen" && <AtlasRouten onKarte={zeigeRouteAufKarte} />}
         {bereich === "orte" && <AtlasPlaces showToast={showToast} onRoute={() => setBereich("route")} />}
       </div>
     </div>

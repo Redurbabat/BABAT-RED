@@ -1,21 +1,41 @@
 import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
+import { iso } from "../../../utils/date";
 import { RedButton, RedPanel } from "../../../components/red-os/RedOsUi";
+import { addEintrag } from "../../finanzen/services/FinanzenService";
 import { alleRouten, leseAtlas } from "../services/AtlasService";
 import { liveVerbindungen, type LiveVerbindung } from "../services/TransportApi";
 import type { RoutenVorschlag } from "../types/atlasTypes";
 
 /* RED Atlas — Routen-Planer. Phase 3: echte ÖV-Verbindungen über
- * transport.opendata.ch (wenn Live-Daten an); die Mock-Vorschläge
- * bleiben als Vergleich für Fuss/Velo/Auto und als Fallback. */
-export function AtlasRoutePlanner() {
-  const [db] = useDB();
+ * transport.opendata.ch; Phase 5: Ticketkosten fliessen auf Wunsch
+ * direkt in RED Finance (FinanzenService.addEintrag, Kategorie
+ * "Mobilität" — eine Wahrheit, kein Duplikat). */
+export function AtlasRoutePlanner({ showToast }: { showToast: (m: string) => void }) {
+  const [db, update] = useDB();
   const { orte, liveDaten } = leseAtlas(db);
   const [von, setVon] = useState("Zuhause");
   const [nach, setNach] = useState("Basel SBB");
   const [routen, setRouten] = useState<RoutenVorschlag[] | null>(null);
   const [liveVerb, setLiveVerb] = useState<LiveVerbindung[] | null>(null);
   const [liveStatus, setLiveStatus] = useState<"aus" | "laedt" | "live" | "fallback">("aus");
+  const [ticketFuer, setTicketFuer] = useState<number | null>(null);
+  const [ticketChf, setTicketChf] = useState("");
+
+  const ticketErfassen = (v: LiveVerbindung) => {
+    const betrag = parseFloat(ticketChf.replace(",", "."));
+    if (isNaN(betrag) || betrag <= 0) return;
+    update(addEintrag({
+      betrag,
+      typ: "aus",
+      kat: "Mobilität",
+      date: iso(new Date()),
+      note: `ÖV ${von.trim()} → ${nach.trim()} (${v.abfahrt}, ${v.produkte.join("/") || "ÖV"})`,
+    }));
+    setTicketFuer(null);
+    setTicketChf("");
+    showToast(`💸 ${betrag.toFixed(2)} CHF als Mobilität in Finanzen erfasst.`);
+  };
 
   const suchen = async () => {
     if (!von.trim() || !nach.trim()) return;
@@ -85,6 +105,30 @@ export function AtlasRoutePlanner() {
                     <span className="red-muted">{s.dauerMin}′</span>
                   </div>
                 ))}
+              </div>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8, flexWrap: "wrap" }}>
+                {ticketFuer === i ? (
+                  <>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="0.05"
+                      min="0"
+                      value={ticketChf}
+                      onChange={(e) => setTicketChf(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && ticketErfassen(v)}
+                      placeholder="Preis in CHF…"
+                      aria-label="Ticketpreis in CHF"
+                      style={{ width: 130 }}
+                    />
+                    <RedButton tone="primary" onClick={() => ticketErfassen(v)}>Speichern</RedButton>
+                    <button className="atlas-layer-chip" onClick={() => setTicketFuer(null)}>Abbrechen</button>
+                  </>
+                ) : (
+                  <button className="atlas-layer-chip" onClick={() => { setTicketFuer(i); setTicketChf(""); }}>
+                    💸 Ticket in Finanzen erfassen
+                  </button>
+                )}
               </div>
             </RedPanel>
           ))}

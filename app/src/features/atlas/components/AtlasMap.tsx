@@ -42,10 +42,18 @@ const STANDARD_LAYER: AtlasLayer[] = ["schweiz", "oev", "zug", "wetter"];
  * automatischer Fallback ohne WebGL erhalten. */
 const AtlasMapLibre = lazy(() => import("./AtlasMapLibre").then((m) => ({ default: m.AtlasMapLibre })));
 
-export function AtlasMap({ kompakt = false, onStation }: { kompakt?: boolean; onStation?: (id: string) => void }) {
+export function AtlasMap({ kompakt = false, onStation, healthRouteId = null }: {
+  kompakt?: boolean;
+  onStation?: (id: string) => void;
+  healthRouteId?: string | null;
+}) {
   const [db] = useDB();
-  const [layer, setLayer] = useState<AtlasLayer[]>(STANDARD_LAYER);
+  // Kommt eine Route aus dem Routen-Bereich, den Health-Layer gleich aktivieren.
+  const [layer, setLayer] = useState<AtlasLayer[]>(() =>
+    healthRouteId ? [...STANDARD_LAYER, "basel", "health"] : STANDARD_LAYER
+  );
   const [ansicht, setAnsicht] = useState<"live" | "schema">("live");
+  const [dreiD, setDreiD] = useState(false);
   const [glFehler, setGlFehler] = useState(false);
   const { daten: wetterLive } = useLiveWetter(leseAtlas(db).liveDaten);
   const wetter = wetterLive ?? wetterHeute();
@@ -67,6 +75,16 @@ export function AtlasMap({ kompakt = false, onStation }: { kompakt?: boolean; on
         >
           {live ? "🌍 Live-Karte" : "🗺️ Schema"}
         </button>
+        {live && (
+          <button
+            className={`atlas-layer-chip atlas-ansicht-chip${dreiD ? " active" : ""}`}
+            aria-pressed={dreiD}
+            title="3D-Gelände (lädt Höhendaten von AWS Terrain Tiles — nur solange 3D aktiv ist)"
+            onClick={() => setDreiD(!dreiD)}
+          >
+            ⛰️ 3D
+          </button>
+        )}
         {LAYER_DEFS.map((l) => (
           <button
             key={l.id}
@@ -80,7 +98,7 @@ export function AtlasMap({ kompakt = false, onStation }: { kompakt?: boolean; on
       </div>
       {live ? (
         <Suspense fallback={<p className="red-muted atlas-gl-laden">Karte lädt…</p>}>
-          <AtlasMapLibre layer={layer} kompakt={kompakt} wetter={wetter} onStation={onStation} onFehler={() => setGlFehler(true)} />
+          <AtlasMapLibre layer={layer} kompakt={kompakt} wetter={wetter} dreiD={dreiD} healthRouteId={healthRouteId} onStation={onStation} onFehler={() => setGlFehler(true)} />
         </Suspense>
       ) : baselFokus
         ? <BaselSchema layer={layer} kompakt={kompakt} wetter={wetter} onStation={onStation} />
@@ -88,10 +106,10 @@ export function AtlasMap({ kompakt = false, onStation }: { kompakt?: boolean; on
       <div className="atlas-map-fusszeile">
         <span>
           {live
-            ? `MapLibre GL · Geodaten © swisstopo (swiss-maps) · ${baselFokus ? "Basel" : "Schweiz"}`
+            ? `MapLibre GL · Geodaten © swisstopo (swiss-maps)${dreiD ? " · Gelände: AWS Terrain Tiles" : ""} · ${baselFokus ? "Basel" : "Schweiz"}`
             : baselFokus ? "Basel · Netzschema" : "Schweiz · stilisierte Karte"}
         </span>
-        <span>{live ? "Phase 3: echte GTFS-Fahrpläne" : glFehler ? "WebGL nicht verfügbar" : "Schema-Ansicht"}</span>
+        <span>{live ? (dreiD ? "⛰️ 3D aktiv" : "2D") : glFehler ? "WebGL nicht verfügbar" : "Schema-Ansicht"}</span>
       </div>
     </div>
   );

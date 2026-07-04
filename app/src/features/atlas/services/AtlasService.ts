@@ -2,6 +2,7 @@ import type { AtlasState, DB } from "../../../database/schema";
 import { uid } from "../../../database/store";
 import { iso } from "../../../utils/date";
 import { ATLAS_LINIEN, ATLAS_STATIONEN, ATLAS_WETTER_BASIS } from "../data/atlasData";
+import { HEALTH_ROUTEN } from "../data/healthRouten";
 import type {
   AtlasAbfahrt,
   AtlasLinie,
@@ -217,6 +218,29 @@ export function alleRouten(von: string, nach: string): RoutenVorschlag[] {
   return mittel.map((m) => planeRoute(von, nach, m)).sort((a, b) => a.dauerMin - b.dauerMin);
 }
 
+/* ===== Health-Routen (Phase 5) ===== */
+
+/** Haversine-Distanz einer Route in km (aus echten Koordinaten). */
+export function routenDistanzKm(koordinaten: [number, number][]): number {
+  let km = 0;
+  for (let i = 1; i < koordinaten.length; i++) {
+    const [lon1, lat1] = koordinaten[i - 1];
+    const [lon2, lat2] = koordinaten[i];
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+    km += 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  return Math.round(km * 100) / 100;
+}
+
+/** Geschätzte Dauer: Lauf ~6.5 min/km, Velo ~3 min/km. */
+export function routenDauerMin(distanzKm: number, typ: "lauf" | "velo"): number {
+  return Math.round(distanzKm * (typ === "lauf" ? 6.5 : 3));
+}
+
 /* ===== RED-CEO-Empfehlungen (Mock, aber echte App-Daten) =====
  * Architektur wie CoreSnapshot: deterministisch regelbasiert; eine
  * spätere KI VERBESSERT nur die Formulierung. Kalender-Anbindung ist
@@ -262,6 +286,17 @@ export function ceoEmpfehlungen(db: DB, jetzt = new Date(), wetterBasel?: AtlasW
       ? { ico: "🚴", dringlich: false, text: `Heute wäre das Fahrrad gut: ${wetter.ico} ${wetter.zustand}, ${wetter.tempC} °C, nur ${wetter.regenProzent} % Regenrisiko.` }
       : { ico: "☔", dringlich: false, text: `${wetter.regenProzent} % Regenrisiko (${wetter.zustand}) — heute lieber Tram/Zug statt Velo.` }
   );
+
+  // Phase 5: bei gutem Wetter eine Health-Route vorschlagen (deterministisch).
+  if (wetter.regenProzent <= 30) {
+    const route = HEALTH_ROUTEN[tagesMinute(jetzt) >= 17 * 60 ? 1 : 0];
+    const km = routenDistanzKm(route.koordinaten);
+    out.push({
+      ico: "❤️",
+      dringlich: false,
+      text: `Gutes Wetter für Bewegung: ${route.name} (${km} km, ~${routenDauerMin(km, route.typ)} min) — im Atlas unter Routen.`,
+    });
+  }
 
   return out;
 }
