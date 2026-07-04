@@ -63,6 +63,7 @@ const VALID_TABS: TabId[] = [
   "singularity",
   "simulator",
   "creator",
+  "missionen",
 ];
 
 function isSpaceId(value: string | undefined): value is SpaceId {

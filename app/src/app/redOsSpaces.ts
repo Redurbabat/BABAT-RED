@@ -44,6 +44,7 @@ export type TabId =
   | "singularity"
   | "simulator"
   | "creator"
+  | "missionen"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -296,6 +297,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   singularity: "dashboard",
   simulator: "dashboard",
   creator: "dashboard",
+  missionen: "dashboard",
   redai: "council",
   council: "council",
   einstellungen: "settings",
