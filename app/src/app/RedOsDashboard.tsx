@@ -414,6 +414,7 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
           <p>{AGENTS.length} spezialisierte Agenten analysieren alle Bereiche{dringend.length ? ` — ${dringend.length} brauchen heute Aufmerksamkeit.` : "."}</p>
           <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
             <button className="wow-btn primary" onClick={() => onNavigate("redai")}>💬 Mit Agenten chatten</button>
+            <button className="wow-btn" onClick={() => onNavigate("rat")}>🤝 RED Rat</button>
             <button className="wow-btn" onClick={() => onNavigate("singularity")}>🧠 Singularity Core</button>
           </div>
         </div>
