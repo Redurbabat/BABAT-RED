@@ -1,0 +1,277 @@
+{
+  "displayMode": {
+    "default": "premium",
+    "options": [
+      {
+        "id": "minimal",
+        "description": "Ruhig & reduziert, kaum Bewegung.",
+        "pros": [
+          "schnell",
+          "fokussiert"
+        ],
+        "cons": [
+          "weniger Wow"
+        ],
+        "affectedSpaces": "alle",
+        "performance": "sehr schnell",
+        "uiBehavior": "flache Panels, keine Blobs"
+      },
+      {
+        "id": "premium",
+        "description": "Glas + hochwertige Motion (Standard).",
+        "pros": [
+          "edel",
+          "modern"
+        ],
+        "cons": [
+          "etwas GPU"
+        ],
+        "affectedSpaces": "alle",
+        "performance": "gut",
+        "uiBehavior": "Aurora dezent, Tilt-Hover"
+      },
+      {
+        "id": "cinematic",
+        "description": "Filmisch, große Typo, viel Tiefe.",
+        "pros": [
+          "beeindruckend"
+        ],
+        "cons": [
+          "mehr GPU"
+        ],
+        "affectedSpaces": "Dashboard, Universe",
+        "performance": "mittel",
+        "uiBehavior": "Slides, Vignette, Glow"
+      },
+      {
+        "id": "full3d",
+        "description": "3D überall, wo möglich.",
+        "pros": [
+          "maximaler Wow"
+        ],
+        "cons": [
+          "Performance auf Handy"
+        ],
+        "affectedSpaces": "Universe, Atlas, Graph",
+        "performance": "langsamer",
+        "uiBehavior": "3D-Szenen, Parallax"
+      },
+      {
+        "id": "fullAnimation",
+        "description": "Alle Micro-Animationen an.",
+        "pros": [
+          "lebendig"
+        ],
+        "cons": [
+          "Akku"
+        ],
+        "affectedSpaces": "alle",
+        "performance": "mittel",
+        "uiBehavior": "Übergänge überall"
+      },
+      {
+        "id": "performance",
+        "description": "Auf Tempo optimiert.",
+        "pros": [
+          "flüssig",
+          "sparsam"
+        ],
+        "cons": [
+          "weniger Effekte"
+        ],
+        "affectedSpaces": "alle",
+        "performance": "sehr schnell",
+        "uiBehavior": "Animationen reduziert"
+      },
+      {
+        "id": "lowPower",
+        "description": "Akkuschonend.",
+        "pros": [
+          "Akku+"
+        ],
+        "cons": [
+          "statisch"
+        ],
+        "affectedSpaces": "alle",
+        "performance": "sehr schnell",
+        "uiBehavior": "keine Autoplay-Animationen"
+      },
+      {
+        "id": "oledBlack",
+        "description": "Tiefes Schwarz für OLED.",
+        "pros": [
+          "kontrastreich",
+          "Akku"
+        ],
+        "cons": [
+          "—"
+        ],
+        "affectedSpaces": "alle",
+        "performance": "schnell",
+        "uiBehavior": "#000 Hintergrund"
+      },
+      {
+        "id": "glass",
+        "description": "Glasmorphismus betont.",
+        "pros": [
+          "elegant"
+        ],
+        "cons": [
+          "Blur-GPU"
+        ],
+        "affectedSpaces": "alle",
+        "performance": "mittel",
+        "uiBehavior": "starker Backdrop-Blur"
+      },
+      {
+        "id": "interstellar",
+        "description": "Weltraum-Ästhetik.",
+        "pros": [
+          "episch"
+        ],
+        "cons": [
+          "GPU"
+        ],
+        "affectedSpaces": "Universe, Space",
+        "performance": "mittel",
+        "uiBehavior": "Sternenfeld, Nebel"
+      },
+      {
+        "id": "nolan",
+        "description": "Nüchtern-kinoreif, hoher Kontrast.",
+        "pros": [
+          "seriös"
+        ],
+        "cons": [
+          "—"
+        ],
+        "affectedSpaces": "alle",
+        "performance": "schnell",
+        "uiBehavior": "monochrom + ein Akzent"
+      },
+      {
+        "id": "apple",
+        "description": "Klar, weiß-arm, viel Weißraum.",
+        "pros": [
+          "vertraut"
+        ],
+        "cons": [
+          "—"
+        ],
+        "affectedSpaces": "alle",
+        "performance": "schnell",
+        "uiBehavior": "SF-artige Typo, ruhig"
+      },
+      {
+        "id": "arc",
+        "description": "Verspielt-bunt, weiche Formen.",
+        "pros": [
+          "frisch"
+        ],
+        "cons": [
+          "—"
+        ],
+        "affectedSpaces": "alle",
+        "performance": "schnell",
+        "uiBehavior": "runde Ecken, Farbverläufe"
+      },
+      {
+        "id": "cyber",
+        "description": "Neon-Akzente, dunkel.",
+        "pros": [
+          "auffällig"
+        ],
+        "cons": [
+          "Kitsch-Gefahr"
+        ],
+        "affectedSpaces": "Dashboard",
+        "performance": "mittel",
+        "uiBehavior": "Neon-Glow (dosiert)"
+      },
+      {
+        "id": "scientific",
+        "description": "Daten-dicht, sachlich.",
+        "pros": [
+          "informativ"
+        ],
+        "cons": [
+          "weniger verspielt"
+        ],
+        "affectedSpaces": "Analytics, Finance",
+        "performance": "schnell",
+        "uiBehavior": "Tabellen, Charts, Gitter"
+      }
+    ]
+  },
+  "animationLevel": {
+    "default": "medium",
+    "options": [
+      "off",
+      "low",
+      "medium",
+      "high",
+      "ultra"
+    ]
+  },
+  "threeDLevel": {
+    "default": "selectedSpaces",
+    "options": [
+      "off",
+      "selectedSpaces",
+      "dashboardOnly",
+      "atlasAndUniverse",
+      "fullSystem"
+    ]
+  },
+  "navigationMode": {
+    "default": "sidebar",
+    "options": [
+      "sidebar",
+      "miniSidebar",
+      "appGrid",
+      "commandCenter",
+      "floatingDock",
+      "3dGalaxy",
+      "missionControl"
+    ]
+  },
+  "aiMode": {
+    "default": "dailyBriefing",
+    "options": [
+      "off",
+      "suggestionsOnly",
+      "dailyBriefing",
+      "activeAssistant",
+      "redCeoMode",
+      "fullAgentTeam"
+    ]
+  },
+  "density": {
+    "default": "normal",
+    "options": [
+      "compact",
+      "normal",
+      "spacious",
+      "dashboardDense"
+    ]
+  },
+  "accessibility": {
+    "options": [
+      "reducedMotion",
+      "highContrast",
+      "largeText",
+      "keyboardFirst"
+    ],
+    "note": "prefers-reduced-motion wird immer respektiert."
+  },
+  "privacy": {
+    "default": "sensitiveDataProtected",
+    "options": [
+      "localOnly",
+      "askBeforeAI",
+      "cloudAllowed",
+      "sensitiveDataProtected"
+    ],
+    "note": "Tresor/Tagebuch/Keys nie an externe KI (Charta)."
+  }
+}
