@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { useDB } from "../../../hooks/useDB";
 import { useToast } from "../../../hooks/useToast";
 import type { BaustelleEintrag } from "../../../database/schema";
@@ -118,8 +119,14 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <h2 style={{ marginTop: 0 }}>🚧 Baustelle</h2>
+    <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <AuroraBackground accent="#38bdf8" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Projects</p>
+          <h1 style={{ margin: 0 }}>🚧 Baustelle</h1>
+        </div>
+      </section>
 
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
         <div style={{ flex: 1, minWidth: 100 }}>
