@@ -42,9 +42,14 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
           <p className="wow-hero-eyebrow">RED OS · {fmtDate(today)}</p>
           <h1>{greeting()}, {db.profil.name || "Redur"}</h1>
           <p>Dein persönliches Betriebssystem — heute im Blick, in 3D. Tippe eine Kachel, um in den Bereich zu springen.</p>
-          <button className="wow-btn primary" style={{ marginTop: 14 }} onClick={() => onNavigate("universe")}>
-            🌌 RED Universe öffnen
-          </button>
+          <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+            <button className="wow-btn primary" onClick={() => onNavigate("universe")}>
+              🌌 RED Universe öffnen
+            </button>
+            <button className="wow-btn" onClick={() => onNavigate("singularity")}>
+              🧠 Singularity Core
+            </button>
+          </div>
         </div>
         <div className="wow-scene">
           <TiltCard className="wow-stat" style={{ width: 172, minHeight: 172 }} intensity={16}>
