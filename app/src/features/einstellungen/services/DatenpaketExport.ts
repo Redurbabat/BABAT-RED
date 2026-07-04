@@ -132,6 +132,11 @@ export async function exportiereDatenpaket(handle: FSDirHandle, db: DB, opt: Dat
       throw new Error("Kein Schreibrecht für den Ordner. Bitte Ordner neu wählen.");
     }
   }
+  // Abgewählte sensible Dateien aus früheren Exporten aktiv entfernen,
+  // damit keine Altdaten (Finanzen/Gesundheit) im Ordner liegen bleiben.
+  const entferner = handle as unknown as { removeEntry?: (name: string) => Promise<void> };
+  if (!opt.mitFinanzen) await entferner.removeEntry?.("finanzen.json").catch(() => {});
+  if (!opt.mitGesundheit) await entferner.removeEntry?.("gesundheit.json").catch(() => {});
   return schreibeVault(handle, baueDatenpaket(db, opt));
 }
 
