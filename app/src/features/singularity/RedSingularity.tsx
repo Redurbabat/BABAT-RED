@@ -3,6 +3,7 @@ import { morgenBriefing } from "../nexus/services/NexusService";
 import { AuroraBackground } from "../../components/wow/AuroraBackground";
 import { TiltCard } from "../../components/wow/TiltCard";
 import { GlowRing } from "../../components/wow/WowBits";
+import { SpeakButton } from "../voice/SpeakButton";
 import { singularityLage } from "./SingularityService";
 import type { TabId } from "../../app/redOsSpaces";
 
@@ -55,7 +56,14 @@ export function RedSingularity({ onNavigate }: { onNavigate: (tab: TabId) => voi
       {/* Briefing + Optimierung */}
       <div className="wow-grid cols-2 wow-scene" style={{ marginTop: 20 }}>
         <TiltCard intensity={6} glow={false}>
-          <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>🌅 Tages-Briefing</h3>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+            <h3 className="wow-section-title" style={{ margin: 0, flex: 1 }}>🌅 Tages-Briefing</h3>
+            <SpeakButton
+              className="wow-chip"
+              label="Vorlesen"
+              text={`${brief.gruss}, ${brief.name}. ${brief.zeilen.join(". ")}. ${brief.fazit}`}
+            />
+          </div>
           <p style={{ fontWeight: 700, marginBottom: 8 }}>{brief.gruss}, {brief.name}.</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
             {brief.zeilen.map((z, i) => (
