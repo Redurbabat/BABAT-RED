@@ -193,6 +193,25 @@ Damit ist das **komplette Schweizer ÖV-Netz** on-demand abgedeckt (jede Station
 echte Abfahrten). Das handkuratierte Basler Kernnetz-Roster (unten) bleibt als
 schnelle, immer sichtbare Übersicht + Karten-Geometrie erhalten.
 
+## Echte Geometrie + offizielle Farbe aus OpenStreetMap (2026-07-04)
+
+**Warum nicht GTFS-Static:** Der komplette Schweizer GTFS-Feed sind hunderte MB
+und für eine lokal-first Browser-App unbrauchbar; zudem blockt die
+Build-Umgebung externe Downloads. Stattdessen holt die App die echten Daten
+**im Browser des Nutzers aus OpenStreetMap** (`services/OverpassApi.ts`,
+Overpass API, CORS-fähig, ohne Key): OSM hat die BVB/BLT-Linien als
+`type=route`-Relationen mit **`colour`-Tag (offizielle Linienfarbe)** und
+Wege-Geometrie.
+
+- Auf jeder Linienseite: Button **„🗺 Echte Daten laden"** → holt die offizielle
+  Farbe (übernimmt sie sofort für Badge/Strecke) und zeichnet die **echte
+  Streckengeometrie** als Inline-SVG-Vorschau. Ergebnis wird gecacht.
+- Ehrlicher Fehlerfall: ist eine Linie in OSM (Region Basel) nicht als Route
+  erfasst, erscheint eine klare Meldung statt erfundener Daten.
+- Attribution: „© OpenStreetMap contributors" wird angezeigt.
+- Damit sind **echte Geometrie + offizielle Farben** on-demand für jede Linie
+  verfügbar, ohne Riesen-Download und ohne geratene Farbwerte.
+
 ## Vollständiges Linien-Register + eigene Seite pro Linie (2026-07-04)
 
 Auf Basis der offiziellen Liniennummern aus dem TNW-Liniennetzplan (Nutzer-

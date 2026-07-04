@@ -1993,3 +1993,14 @@
   transition: transform 0.1s ease, filter 0.12s ease;
 }
 .atlas-linien-chip:hover { transform: translateY(-1px); filter: brightness(1.12); }
+
+/* RED Atlas — OSM-Streckenvorschau */
+.atlas-osm-preview {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 10px;
+  border: 1px solid var(--border-c);
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.04);
+}
