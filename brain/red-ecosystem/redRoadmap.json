@@ -1,0 +1,536 @@
+{
+  "global": {
+    "phase1": "Ökosystem-Datenbank (dieser Branch): Spaces/Topics/Connections/Settings/Agents als Daten + Doku.",
+    "phase2": "Ecosystem-Feature in der App: App-Grid aller Spaces, Space-Detail-Seiten aus den Daten.",
+    "phase3": "Knowledge-Graph & 3D-Galaxie speisen sich aus redTopics/redConnections.",
+    "phase4": "Settings-System (Display/Animation/3D/Navigation/AI/Density) live schaltbar.",
+    "phase5": "RED CEO nutzt die Connections fuer die Frage: Was haengt womit zusammen? und fuer Empfehlungen."
+  },
+  "spaces": {
+    "red-core": {
+      "phase1Mvp": "RED Core: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Core: Analyse, Filter, Verknüpfungen zu red-ceo.",
+      "phase3": "RED Core: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Core: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Core: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-ceo": {
+      "phase1Mvp": "RED CEO: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED CEO: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED CEO: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED CEO: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED CEO: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-brain": {
+      "phase1Mvp": "RED Brain: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Brain: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Brain: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Brain: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Brain: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-ai": {
+      "phase1Mvp": "RED AI: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED AI: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED AI: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED AI: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED AI: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-atlas": {
+      "phase1Mvp": "RED Atlas: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Atlas: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Atlas: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Atlas: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Atlas: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-health": {
+      "phase1Mvp": "RED Health: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Health: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Health: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Health: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Health: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-fitness": {
+      "phase1Mvp": "RED Fitness: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Fitness: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Fitness: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Fitness: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Fitness: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-nutrition": {
+      "phase1Mvp": "RED Nutrition: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Nutrition: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Nutrition: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Nutrition: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Nutrition: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-finance": {
+      "phase1Mvp": "RED Finance: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Finance: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Finance: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Finance: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Finance: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-learning": {
+      "phase1Mvp": "RED Learning: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Learning: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Learning: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Learning: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Learning: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-electric": {
+      "phase1Mvp": "RED Electric: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Electric: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Electric: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Electric: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Electric: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-developer": {
+      "phase1Mvp": "RED Developer: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Developer: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Developer: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Developer: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Developer: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-labs": {
+      "phase1Mvp": "RED Labs: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Labs: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Labs: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Labs: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Labs: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-universe": {
+      "phase1Mvp": "RED Universe: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Universe: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Universe: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Universe: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Universe: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-nature": {
+      "phase1Mvp": "RED Nature: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Nature: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Nature: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Nature: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Nature: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-mind": {
+      "phase1Mvp": "RED Mind: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Mind: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Mind: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Mind: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Mind: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-focus": {
+      "phase1Mvp": "RED Focus: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Focus: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Focus: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Focus: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Focus: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-calendar": {
+      "phase1Mvp": "RED Calendar: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Calendar: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Calendar: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Calendar: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Calendar: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-files": {
+      "phase1Mvp": "RED Files: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Files: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Files: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Files: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Files: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-vault": {
+      "phase1Mvp": "RED Vault: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Vault: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Vault: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Vault: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Vault: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-home": {
+      "phase1Mvp": "RED Home: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Home: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Home: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Home: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Home: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-travel": {
+      "phase1Mvp": "RED Travel: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Travel: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Travel: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Travel: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Travel: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-weather": {
+      "phase1Mvp": "RED Weather: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Weather: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Weather: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Weather: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Weather: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-shopping": {
+      "phase1Mvp": "RED Shopping: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Shopping: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Shopping: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Shopping: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Shopping: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-vision": {
+      "phase1Mvp": "RED Vision: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Vision: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Vision: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Vision: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Vision: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-automations": {
+      "phase1Mvp": "RED Automations: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Automations: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Automations: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Automations: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Automations: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-projects": {
+      "phase1Mvp": "RED Projects: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Projects: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Projects: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Projects: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Projects: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-social": {
+      "phase1Mvp": "RED Social: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Social: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Social: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Social: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Social: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-media": {
+      "phase1Mvp": "RED Media: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Media: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Media: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Media: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Media: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-books": {
+      "phase1Mvp": "RED Books: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Books: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Books: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Books: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Books: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-research": {
+      "phase1Mvp": "RED Research: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Research: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Research: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Research: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Research: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-journal": {
+      "phase1Mvp": "RED Journal: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Journal: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Journal: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Journal: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Journal: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-habits": {
+      "phase1Mvp": "RED Habits: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Habits: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Habits: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Habits: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Habits: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-goals": {
+      "phase1Mvp": "RED Goals: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Goals: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Goals: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Goals: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Goals: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-analytics": {
+      "phase1Mvp": "RED Analytics: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Analytics: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Analytics: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Analytics: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Analytics: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-design": {
+      "phase1Mvp": "RED Design: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Design: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Design: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Design: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Design: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-music": {
+      "phase1Mvp": "RED Music: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Music: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Music: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Music: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Music: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-movies": {
+      "phase1Mvp": "RED Movies: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Movies: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Movies: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Movies: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Movies: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-security": {
+      "phase1Mvp": "RED Security: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Security: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Security: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Security: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Security: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-devices": {
+      "phase1Mvp": "RED Devices: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Devices: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Devices: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Devices: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Devices: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-cloud": {
+      "phase1Mvp": "RED Cloud: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Cloud: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Cloud: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Cloud: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Cloud: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-backup": {
+      "phase1Mvp": "RED Backup: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Backup: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Backup: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Backup: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Backup: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-legal": {
+      "phase1Mvp": "RED Legal: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Legal: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Legal: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Legal: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Legal: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-business": {
+      "phase1Mvp": "RED Business: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Business: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Business: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Business: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Business: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-crm": {
+      "phase1Mvp": "RED CRM: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED CRM: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED CRM: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED CRM: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED CRM: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-inventory": {
+      "phase1Mvp": "RED Inventory: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Inventory: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Inventory: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Inventory: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Inventory: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-garage": {
+      "phase1Mvp": "RED Garage: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Garage: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Garage: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Garage: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Garage: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-energy": {
+      "phase1Mvp": "RED Energy: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Energy: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Energy: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Energy: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Energy: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-smart-city": {
+      "phase1Mvp": "RED Smart City: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Smart City: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Smart City: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Smart City: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Smart City: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-switzerland": {
+      "phase1Mvp": "RED Switzerland: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Switzerland: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Switzerland: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Switzerland: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Switzerland: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-basel": {
+      "phase1Mvp": "RED Basel: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Basel: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Basel: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Basel: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Basel: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-transit": {
+      "phase1Mvp": "RED Transit: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Transit: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Transit: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Transit: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Transit: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-maps": {
+      "phase1Mvp": "RED Maps: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Maps: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Maps: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Maps: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Maps: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-sports": {
+      "phase1Mvp": "RED Sports: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Sports: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Sports: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Sports: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Sports: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-sleep": {
+      "phase1Mvp": "RED Sleep: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Sleep: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Sleep: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Sleep: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Sleep: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-recovery": {
+      "phase1Mvp": "RED Recovery: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Recovery: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Recovery: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Recovery: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Recovery: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-biology": {
+      "phase1Mvp": "RED Biology: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Biology: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Biology: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Biology: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Biology: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-physics": {
+      "phase1Mvp": "RED Physics: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Physics: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Physics: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Physics: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Physics: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-quantum": {
+      "phase1Mvp": "RED Quantum: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Quantum: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Quantum: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Quantum: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Quantum: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-space": {
+      "phase1Mvp": "RED Space: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Space: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Space: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Space: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Space: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-robotics": {
+      "phase1Mvp": "RED Robotics: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Robotics: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Robotics: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Robotics: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Robotics: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-future": {
+      "phase1Mvp": "RED Future: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Future: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Future: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Future: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Future: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-skills": {
+      "phase1Mvp": "RED Skills: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Skills: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Skills: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Skills: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Skills: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-language": {
+      "phase1Mvp": "RED Language: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Language: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Language: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Language: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Language: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-culture": {
+      "phase1Mvp": "RED Culture: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Culture: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Culture: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Culture: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Culture: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-history": {
+      "phase1Mvp": "RED History: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED History: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED History: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED History: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED History: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-philosophy": {
+      "phase1Mvp": "RED Philosophy: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Philosophy: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Philosophy: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Philosophy: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Philosophy: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-psychology": {
+      "phase1Mvp": "RED Psychology: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Psychology: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Psychology: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Psychology: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Psychology: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-economy": {
+      "phase1Mvp": "RED Economy: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Economy: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Economy: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Economy: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Economy: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-investing": {
+      "phase1Mvp": "RED Investing: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Investing: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Investing: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Investing: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Investing: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-crypto": {
+      "phase1Mvp": "RED Crypto: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Crypto: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Crypto: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Crypto: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Crypto: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-workplace": {
+      "phase1Mvp": "RED Workplace: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Workplace: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Workplace: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Workplace: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Workplace: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-school": {
+      "phase1Mvp": "RED School: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED School: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED School: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED School: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED School: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-exams": {
+      "phase1Mvp": "RED Exams: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Exams: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Exams: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Exams: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Exams: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    },
+    "red-knowledge-galaxy": {
+      "phase1Mvp": "RED Knowledge Galaxy: Grunddaten erfassen + Übersicht.",
+      "phase2": "RED Knowledge Galaxy: Analyse, Filter, Verknüpfungen zu red-core.",
+      "phase3": "RED Knowledge Galaxy: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.",
+      "phase4": "RED Knowledge Galaxy: Wow-3D-Ansicht + Automatisierungen.",
+      "phase5Vision": "RED Knowledge Galaxy: voll vernetzt im RED CEO, später als eigenständige App umsetzbar."
+    }
+  }
+}

@@ -1,0 +1,59 @@
+---
+type: red-space
+space: RED Movies
+category: productivity
+tags: [red, movies, productivity]
+---
+
+# 🎬 RED Movies
+
+> Filme, Serien, Watchlist, Bewertungen.
+
+## Zweck
+RED Movies ist ein eigenständiger Space im BABAT-RED-Ökosystem. Filme, Serien, Watchlist, Bewertungen. Er ist lokal-first, respektiert die Charta (keine Anlage-/Heil-/Rechtsberatung) und verbindet sich über RED CEO mit den anderen Spaces.
+
+## Kern-Features
+- Übersicht/Dashboard
+- Schnellerfassung
+- Suche & Filter
+- Detailseiten
+- Tags & Kategorien
+- Verlauf/Historie
+- Favoriten
+- Export
+- Movies-Erfassung
+
+## KI-Funktionen
+- Zusammenfassung
+- Muster erkennen
+- Vorschläge
+- Frage-Antwort im Kontext
+- Prioritäten setzen
+
+## Verwandte Spaces
+- [[RED Core]]
+- [[RED CEO]]
+- [[RED Brain]]
+- [[RED Focus]]
+
+## Beispiel-Themen (20)
+- [[Inbox-Zero]]
+- [[PARA-Methode]]
+- [[Wochen-Review]]
+- [[Nächste beste Aktion]]
+- [[Fokus-Session]]
+- [[Vorlagen]]
+- [[Automatisierung]]
+- [[Verknüpfungen]]
+- [[Streaks]]
+- [[Kanban]]
+
+## Roadmap
+- **Phase 1 (MVP):** RED Movies: Grunddaten erfassen + Übersicht.
+- **Phase 2:** RED Movies: Analyse, Filter, Verknüpfungen zu red-core.
+- **Phase 3:** RED Movies: KI-Funktionen (Zusammenfassung, Vorschläge) über den RED-AI-Anbieter.
+- **Phase 4:** RED Movies: Wow-3D-Ansicht + Automatisierungen.
+- **Phase 5 (Vision):** RED Movies: voll vernetzt im RED CEO, später als eigenständige App umsetzbar.
+
+## Offene Ideen
+- (?) Weitere Features nach Nutzung ergänzen.
