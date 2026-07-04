@@ -276,6 +276,80 @@ export interface RedOs {
    * berechnet NUR aus lokalen App-Daten (LifeScoreService). Additiv/optional —
    * alte Backups bleiben gültig. */
   lifeScore?: LifeScoreTag[];
+  /** 📈 RED Invest AI (Finance-Space): Profil, Watchlist, Alarme, Positionen. Additiv/optional. */
+  invest?: InvestState;
+}
+
+/* ===== 📈 RED Invest AI — persönlicher Investment-Assistent =====
+ * WICHTIG: keine Anlageberatung. Alles lokal; KI läuft nur über den vom
+ * Nutzer im RED-AI-Panel konfigurierten Anbieter (eigener API-Key). */
+
+export type InvestRisiko = "sehr_sicher" | "ausgewogen" | "wachstum" | "aggressiv" | "spekulativ";
+
+export interface InvestProfil {
+  eingerichtet: boolean;
+  betrag: number; // Investitionssumme
+  rhythmus: "monatlich" | "einmalig";
+  waehrung: string; // "CHF" | "EUR" | "USD" …
+  risiko: InvestRisiko;
+  /** Anlageklassen in %, frei anpassbar (Summe soll 100 ergeben). */
+  klassen: { aktien: number; etf: number; krypto: number; gold: number; cash: number };
+  maerkte: string[]; // z. B. ["usa","europa","weltweit"]
+  branchen: string[]; // z. B. ["ki","energie","medizin"]
+  kryptos: string[]; // z. B. ["btc","eth"]
+  regeln: string[]; // eigene Regeln in Klartext
+  alter?: number;
+  horizontJahre?: number;
+  maxPositionProzent?: number; // keine Einzelposition über X %
+}
+
+export interface InvestWatchItem {
+  id: string;
+  symbol: string; // "NVDA", "BTC" …
+  name: string;
+  typ: "aktie" | "etf" | "krypto";
+  coingeckoId?: string; // für Live-Kurs (nur Krypto)
+  notiz?: string;
+  hinzugefuegt: string; // ISO-Datum
+  analyse?: InvestAnalyse; // letzte KI-Analyse
+}
+
+export interface InvestAnalyse {
+  datum: string; // ISO
+  score: number; // 0–100
+  risiko: string; // "niedrig" | "mittel" | "hoch"
+  bewertung: string; // z. B. "etwas teuer"
+  langfristig: string;
+  kurzfristig: string;
+  empfehlung: string; // z. B. "Beobachten, bei Rücksetzer kaufen"
+  gruende: string[];
+  risiken: string[];
+  regelKonflikte: string[]; // Konflikte mit den eigenen Regeln
+}
+
+export interface InvestAlarm {
+  id: string;
+  symbol: string;
+  richtung: "unter" | "ueber";
+  preis: number;
+  waehrung: string;
+  ausgeloest?: string; // ISO-Datum, wenn gefeuert
+}
+
+export interface InvestPosition {
+  id: string;
+  symbol: string;
+  name: string;
+  typ: "aktie" | "etf" | "krypto" | "gold" | "cash";
+  branche?: string;
+  wert: number; // aktueller Wert in Profil-Währung (manuell gepflegt)
+}
+
+export interface InvestState {
+  profil: InvestProfil;
+  watchlist: InvestWatchItem[];
+  alarme: InvestAlarm[];
+  positionen: InvestPosition[];
 }
 
 /** Ein gespeicherter Life-Score-Tag (Verlauf, max. ~60 Einträge). */

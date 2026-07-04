@@ -52,6 +52,7 @@ const VALID_TABS: TabId[] = [
   "statistik",
   "lernen",
   "finanzen",
+  "investai",
   "wissen",
   "redai",
   "dokumente",

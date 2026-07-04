@@ -39,6 +39,7 @@ const WissenView = lazy(() => import("../features/wissen/components/WissenView")
 const LernenView = lazy(() => import("../features/lernen/components/LernenView").then((m) => ({ default: m.LernenView })));
 const RedAiView = lazy(() => import("../features/agenten/components/RedAiView").then((m) => ({ default: m.RedAiView })));
 const AtlasPage = lazy(() => import("../features/atlas/components/AtlasPage").then((m) => ({ default: m.AtlasPage })));
+const InvestAiView = lazy(() => import("../features/investai/components/InvestAiView").then((m) => ({ default: m.InvestAiView })));
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -141,6 +142,7 @@ function App() {
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}
+        {tab === "investai" && <InvestAiView showToast={showToast} />}
 
         {tab === "knowledge" && <WissenView showToast={showToast} />}
         {tab === "wissen" && <WissenView showToast={showToast} />}
