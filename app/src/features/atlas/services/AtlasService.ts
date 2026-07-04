@@ -2,14 +2,19 @@ import type { AtlasState, DB } from "../../../database/schema";
 import { uid } from "../../../database/store";
 import { iso } from "../../../utils/date";
 import { ATLAS_LINIEN, ATLAS_STATIONEN, ATLAS_WETTER_BASIS } from "../data/atlasData";
+import { ATLAS_LAEDEN, LADEN_KETTEN } from "../data/atlasStoreData";
+import { KANTONE, SCHWEIZ_GESAMT } from "../data/atlasSwissData";
 import { HEALTH_ROUTEN } from "../data/healthRouten";
 import type {
   AtlasAbfahrt,
+  AtlasLaden,
   AtlasLinie,
   AtlasOrt,
   AtlasStation,
   AtlasWetter,
   CeoEmpfehlung,
+  KantonInfo,
+  LadenKette,
   OrtTyp,
   RoutenVorschlag,
   VerkehrsMittel,
@@ -239,6 +244,77 @@ export function routenDistanzKm(koordinaten: [number, number][]): number {
 /** Geschätzte Dauer: Lauf ~6.5 min/km, Velo ~3 min/km. */
 export function routenDauerMin(distanzKm: number, typ: "lauf" | "velo"): number {
   return Math.round(distanzKm * (typ === "lauf" ? 6.5 : 3));
+}
+
+/* ===== Läden (Phase „Switzerland": Mock aus atlasStoreData) ===== */
+
+export interface LadenMitStatus {
+  laden: AtlasLaden;
+  kette: { label: string; farbe: string; ico: string };
+  offen: boolean;
+  /** "bis 20:00" | "ab 08:00" | "heute geschlossen" */
+  statusText: string;
+  /** Offen, aber es schliesst in ≤ 45 min. */
+  schliesstBald: boolean;
+  station?: AtlasStation;
+}
+
+function minutenText(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/** Offen-Status eines Ladens — deterministisch aus der Uhrzeit. */
+export function ladenStatus(laden: AtlasLaden, jetzt = new Date()): LadenMitStatus {
+  const fenster = laden.zeiten[jetzt.getDay()];
+  const minute = tagesMinute(jetzt);
+  const kette = LADEN_KETTEN[laden.kette];
+  const station = laden.stationId ? findeStation(laden.stationId) : undefined;
+  if (!fenster) {
+    return { laden, kette, offen: false, statusText: "heute geschlossen", schliesstBald: false, station };
+  }
+  if (minute < fenster.vonMin) {
+    return { laden, kette, offen: false, statusText: `öffnet ${minutenText(fenster.vonMin)}`, schliesstBald: false, station };
+  }
+  if (minute >= fenster.bisMin) {
+    return { laden, kette, offen: false, statusText: "geschlossen", schliesstBald: false, station };
+  }
+  return {
+    laden,
+    kette,
+    offen: true,
+    statusText: `offen bis ${minutenText(fenster.bisMin)}`,
+    schliesstBald: fenster.bisMin - minute <= 45,
+    station,
+  };
+}
+
+/** Alle Läden mit Status; offene zuerst, dann alphabetisch. */
+export function laedenMitStatus(kette?: LadenKette | "alle", jetzt = new Date()): LadenMitStatus[] {
+  return ATLAS_LAEDEN
+    .filter((l) => !kette || kette === "alle" || l.kette === kette)
+    .map((l) => ladenStatus(l, jetzt))
+    .sort((a, b) => Number(b.offen) - Number(a.offen) || a.laden.name.localeCompare(b.laden.name, "de"));
+}
+
+export function ladenKetten() {
+  return LADEN_KETTEN;
+}
+
+/* ===== Schweiz-Fakten (statisch aus atlasSwissData) ===== */
+
+export function alleKantone(suche = ""): KantonInfo[] {
+  const q = suche.trim().toLowerCase();
+  const liste = q
+    ? KANTONE.filter((k) =>
+        k.name.toLowerCase().includes(q) || k.id.toLowerCase().includes(q) || k.hauptort.toLowerCase().includes(q))
+    : KANTONE;
+  return [...liste].sort((a, b) => b.einwohner - a.einwohner);
+}
+
+export function schweizGesamt() {
+  return SCHWEIZ_GESAMT;
 }
 
 /* ===== RED-CEO-Empfehlungen (Mock, aber echte App-Daten) =====

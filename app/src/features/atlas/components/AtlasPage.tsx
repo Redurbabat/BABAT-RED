@@ -8,6 +8,8 @@ import { AtlasPlaces } from "./AtlasPlaces";
 import { AtlasLinie } from "./AtlasLinie";
 import { AtlasRoutePlanner } from "./AtlasRoutePlanner";
 import { AtlasRouten } from "./AtlasRouten";
+import { AtlasSchweiz } from "./AtlasSchweiz";
+import { AtlasShops } from "./AtlasShops";
 import { AtlasStations } from "./AtlasStations";
 import { AtlasTransit } from "./AtlasTransit";
 
@@ -17,7 +19,7 @@ import { AtlasTransit } from "./AtlasTransit";
  * "atlas", die Feinnavigation lebt hier im Modul.
  * ============================================================ */
 
-export type AtlasBereich = "dashboard" | "karte" | "transit" | "station" | "linie" | "route" | "routen" | "orte";
+export type AtlasBereich = "dashboard" | "karte" | "transit" | "station" | "linie" | "route" | "routen" | "orte" | "laeden" | "schweiz";
 
 const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "dashboard", label: "Übersicht", ico: "🧭" },
@@ -27,6 +29,8 @@ const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "route", label: "Route planen", ico: "🧭" },
   { id: "routen", label: "Health Routes", ico: "❤️" },
   { id: "orte", label: "Orte", ico: "📍" },
+  { id: "laeden", label: "Läden", ico: "🛒" },
+  { id: "schweiz", label: "Schweiz", ico: "🇨🇭" },
 ];
 
 export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
@@ -95,6 +99,8 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
         {bereich === "route" && <AtlasRoutePlanner showToast={showToast} />}
         {bereich === "routen" && <AtlasRouten onKarte={zeigeRouteAufKarte} />}
         {bereich === "orte" && <AtlasPlaces showToast={showToast} onRoute={() => setBereich("route")} />}
+        {bereich === "laeden" && <AtlasShops onStation={openStation} />}
+        {bereich === "schweiz" && <AtlasSchweiz onKarte={() => setBereich("karte")} />}
       </div>
     </div>
   );
