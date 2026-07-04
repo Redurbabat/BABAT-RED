@@ -46,6 +46,7 @@ export type TabId =
   | "creator"
   | "missionen"
   | "rat"
+  | "autopilot"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -299,6 +300,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   simulator: "dashboard",
   creator: "dashboard",
   missionen: "dashboard",
+  autopilot: "dashboard",
   rat: "council",
   redai: "council",
   council: "council",
