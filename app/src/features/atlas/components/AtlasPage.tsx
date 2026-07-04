@@ -61,7 +61,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
         >
           📡 Live-Daten {liveDaten ? "an" : "aus"}
         </button>
-        <p className="red-muted atlas-sidebar-fuss">Schweiz · Basel · Phase 3 (Live-ÖV)</p>
+        <p className="red-muted atlas-sidebar-fuss">Schweiz · Basel · Phase 4 (Live-ÖV + Wetter)</p>
       </aside>
       <div className="atlas-inhalt">
         {bereich === "dashboard" && <AtlasDashboard onBereich={setBereich} onStation={openStation} />}

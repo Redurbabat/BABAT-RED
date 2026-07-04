@@ -3,8 +3,7 @@ import type { Map as MlMap, Marker as MlMarker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { ATLAS_LINIEN, ATLAS_STATIONEN } from "../data/atlasData";
 import { FOKUS, HEALTH_ROUTE_KOORD, LINIEN_VERLAUF, STADT_KOORD, STATION_KOORD } from "../data/geoPunkte";
-import { wetterHeute } from "../services/AtlasService";
-import type { AtlasLayer } from "../types/atlasTypes";
+import type { AtlasLayer, AtlasWetter } from "../types/atlasTypes";
 
 /* ============================================================
  * RED Atlas Phase 2 — echte Vektor-Karte mit MapLibre GL.
@@ -18,15 +17,18 @@ import type { AtlasLayer } from "../types/atlasTypes";
 
 const LINIEN_LAYER: Record<string, AtlasLayer> = { tram: "tram", bus: "bus", zug: "zug", sbahn: "zug" };
 
-export function AtlasMapLibre({ layer, kompakt, onStation, onFehler }: {
+export function AtlasMapLibre({ layer, kompakt, wetter, onStation, onFehler }: {
   layer: AtlasLayer[];
   kompakt: boolean;
+  wetter: AtlasWetter[]; // live (open-meteo) oder Mock — kommt von AtlasMap
   onStation?: (id: string) => void;
   onFehler: () => void;
 }) {
   const behaelter = useRef<HTMLDivElement>(null);
   const karte = useRef<MlMap | null>(null);
-  const marker = useRef<{ el: MlMarker; art: "stadt" | "wetter" }[]>([]);
+  const marker = useRef<{ el: MlMarker; art: "stadt" | "wetter"; ort?: string }[]>([]);
+  const wetterAktuell = useRef(wetter);
+  wetterAktuell.current = wetter;
   const [bereit, setBereit] = useState(false);
 
   /* Karte einmalig aufbauen */
@@ -112,19 +114,19 @@ export function AtlasMapLibre({ layer, kompakt, onStation, onFehler }: {
           map.on("mouseenter", "stationen", () => { map.getCanvas().style.cursor = "pointer"; });
           map.on("mouseleave", "stationen", () => { map.getCanvas().style.cursor = ""; });
 
-          /* Städte- und Wetter-Marker als DOM (kein Glyph-Server nötig) */
-          const wetter = wetterHeute();
+          /* Städte- und Wetter-Marker als DOM (kein Glyph-Server nötig).
+           * Wetter-Text wird bei Live-Daten unten per Effekt nachgeführt. */
           for (const stadt of STADT_KOORD) {
             const el = document.createElement("div");
             el.className = "atlas-gl-stadt";
             el.textContent = stadt.name;
             marker.current.push({ el: new ml.Marker({ element: el, anchor: "left", offset: [7, 0] }).setLngLat([stadt.lon, stadt.lat]).addTo(map), art: "stadt" });
-            const w = wetter.find((v) => v.ort === stadt.name);
+            const w = wetterAktuell.current.find((v) => v.ort === stadt.name);
             if (w) {
               const wel = document.createElement("div");
               wel.className = "atlas-gl-wetter";
               wel.textContent = `${w.ico} ${w.tempC}°`;
-              marker.current.push({ el: new ml.Marker({ element: wel, anchor: "left", offset: [7, 14] }).setLngLat([stadt.lon, stadt.lat]).addTo(map), art: "wetter" });
+              marker.current.push({ el: new ml.Marker({ element: wel, anchor: "left", offset: [7, 14] }).setLngLat([stadt.lon, stadt.lat]).addTo(map), art: "wetter", ort: stadt.name });
             }
           }
 
@@ -143,6 +145,16 @@ export function AtlasMapLibre({ layer, kompakt, onStation, onFehler }: {
     // Aufbau bewusst nur 1×; Layer/Fokus werden unten nachgeführt.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /* Wetter-Marker aktualisieren, sobald Live-Daten eintreffen */
+  useEffect(() => {
+    if (!bereit) return;
+    for (const m of marker.current) {
+      if (m.art !== "wetter" || !m.ort) continue;
+      const w = wetter.find((v) => v.ort === m.ort);
+      if (w) m.el.getElement().textContent = `${w.ico} ${w.tempC}°`;
+    }
+  }, [wetter, bereit]);
 
   /* Layer-Schalter + Fokus nachführen */
   useEffect(() => {

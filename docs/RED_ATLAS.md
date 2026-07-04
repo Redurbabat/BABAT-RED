@@ -124,6 +124,29 @@ unbrauchbar — die REST-API ist für eine lokal-first Browser-App der richtige 
 - Offen aus Phase 3: Stations-Suche (`/locations`) für beliebige Schweizer
   Bahnhöfe, Favoriten-Abfahrten auf dem Dashboard.
 
+## Phase 4 — Live-Wetter & Störungslage: ✅ umgesetzt 2026-07-04
+
+**Wetterquelle: open-meteo.com** (frei, ohne Key, CORS-offen; MeteoSwiss bietet
+kein offen zugängliches CORS-JSON — daher open-meteo, wie im Plan als Option
+vorgesehen). Eine Sammelanfrage für alle 10 Atlas-Städte, 30 min Cache,
+gesendet werden nur die fixen Stadt-Koordinaten.
+
+- **Echtes Wetter überall:** Dashboard-Panel (📡 LIVE), Wetter-Layer der
+  GL-Karte (Marker werden live nachgeführt) und Schema-Ansicht; WMO-Wettercode
+  → Zustand/Icon (`services/WetterApi.ts`, `hooks/useLiveWetter.ts`).
+- **RED CEO mit echtem Wetter:** Die Velo-/Tram-Empfehlung basiert jetzt auf
+  dem echten Regenrisiko (Override-Parameter in `ceoEmpfehlungen`) — Badge
+  „📡 Mit echtem Wetter" im Panel.
+- **Störungslage aus echten Verspätungen:** Der ÖV-Status auf dem Dashboard
+  leitet sich im Live-Modus aus den realen Verspätungen der Basel-SBB-
+  Abfahrtstafel ab (statt Mock-Netzlage); Abfahrten-Auto-Refresh 60 s war
+  bereits Teil von Phase 3.
+- **Gleicher 📡-Schalter, gleicher Fallback:** Wetter hängt am selben
+  `DB.atlas.liveDaten`; jeder API-Fehler fällt still auf den Mock zurück
+  (ohne LIVE-Badge erkennbar).
+- Offen aus Phase 4: Niederschlags-Radar-Layer, Störungsmeldungen als Texte
+  (braucht eine zusätzliche Quelle, z. B. opentransportdata.swiss-Meldungen).
+
 ## Zukünftige echte Datenquellen
 
 | Bereich | Quelle | Hinweis |
@@ -144,8 +167,8 @@ Calls ohne Erklärung; Keys nur lokal).
   Karten-Suche, Gemeinde-Ebene (municipalities liegen im swiss-maps-Paket bereit).
 - **Phase 3 — echter ÖV: ✅ erledigt** (siehe Abschnitt oben; via
   transport.opendata.ch statt Roh-GTFS). Offen: Stations-Suche, Favoriten-Board.
-- **Phase 4 — Live:** GTFS-RT-Verspätungen, Störungsmeldungen, Wetter-Layer
-  mit echten Daten (MeteoSwiss/open-meteo), Abfahrten-Auto-Refresh.
+- **Phase 4 — Live: ✅ erledigt** (siehe Abschnitt oben; Verspätungen via
+  stationboard, Wetter via open-meteo). Offen: Regen-Radar, Störungs-Texte.
 - **Phase 5 — 3D & Integration:** 3D-Schweiz mit Gelände (Cesium/Terrain),
   RED-Health-Routen (Lauf-/Velostrecken aus dem Health Space, GPX),
   echte RED-CEO-Empfehlungen (KI über OllamaService + CoreSnapshot),

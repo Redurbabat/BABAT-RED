@@ -1,15 +1,18 @@
 import { useDB } from "../../../hooks/useDB";
 import { RedPanel } from "../../../components/red-os/RedOsUi";
 import { findAgent } from "../../agenten/data/agents";
-import { ceoEmpfehlungen } from "../services/AtlasService";
+import { ceoEmpfehlungen, leseAtlas } from "../services/AtlasService";
+import { useLiveWetter } from "../hooks/useLiveWetter";
 
-/* RED-CEO-Empfehlungen für Mobilität (Phase 1: regelbasiert aus
- * Wetter-/Netz-Mock + ECHTEM Kalender; KI-Formulierung folgt später
- * über OllamaService — gleiche Architektur wie das Tages-Briefing). */
+/* RED-CEO-Empfehlungen für Mobilität: regelbasiert aus Netzlage +
+ * ECHTEM Kalender + seit Phase 4 ECHTEM Wetter (open-meteo).
+ * KI-Formulierung folgt später über OllamaService. */
 export function AtlasAiPanel() {
   const [db] = useDB();
   const ceo = findAgent("ceo");
-  const empfehlungen = ceoEmpfehlungen(db);
+  const { daten: wetterLive, status: wetterStatus } = useLiveWetter(leseAtlas(db).liveDaten);
+  const wetterBasel = wetterLive?.find((w) => w.ort === "Basel");
+  const empfehlungen = ceoEmpfehlungen(db, new Date(), wetterBasel);
 
   return (
     <RedPanel eyebrow={`RED CEO ${ceo?.emoji ?? "👑"} · Mobilität`} title="Empfehlung für deinen Weg">
@@ -21,8 +24,10 @@ export function AtlasAiPanel() {
           </div>
         ))}
       </div>
-      <p className="red-muted" style={{ marginTop: 10, fontSize: 12 }}>
-        Phase 1: regelbasiert (Mock-Netz + echter Kalender). Echte Live-Daten &amp; KI-Formulierung folgen — siehe docs/RED_ATLAS.md.
+      <p className={wetterStatus === "live" ? "atlas-live-badge" : "red-muted"} style={{ marginTop: 10, fontSize: 12 }}>
+        {wetterStatus === "live"
+          ? "📡 Mit echtem Wetter (open-meteo) + echtem Kalender."
+          : "Regelbasiert (Wetter-Mock + echter Kalender) — KI-Formulierung folgt."}
       </p>
     </RedPanel>
   );
