@@ -283,6 +283,29 @@ export interface RedOs {
   persoenlichkeit?: KiPersoenlichkeit;
   /** 🔮 Was-wäre-wenn-Simulator: Entscheidungsarchiv. Additiv/optional. */
   entscheidungen?: Entscheidung[];
+  /** 🏗 RED Creator Studio: eigene Themes & Widgets. Additiv/optional. */
+  creator?: CreatorState;
+}
+
+/* ===== 🏗 RED Creator Studio ===== */
+export interface CustomTheme {
+  id: string;
+  name: string;
+  accent: string;  // --wow-accent
+  accent2: string; // --wow-accent-2
+  accent3: string; // --wow-accent-3
+}
+export interface CustomWidget {
+  id: string;
+  label: string;
+  ico: string;
+  accent: string;
+  quelle: string; // Datenquelle-Id (CreatorService.QUELLEN)
+}
+export interface CreatorState {
+  themes: CustomTheme[];
+  widgets: CustomWidget[];
+  aktivesTheme?: string; // id des angewandten Themes
 }
 
 /* ===== 🔮 Was-wäre-wenn-Simulator ===== */

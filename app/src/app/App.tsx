@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { dailyBrainUpdate } from "../features/agenten/services/AutomationService";
+import { wendeAktivesThemeAn } from "../features/creator/CreatorService";
 import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
@@ -44,6 +45,7 @@ const WowEinstellungen = lazy(() => import("../features/einstellungen/components
 const RedUniverse = lazy(() => import("../features/universe/RedUniverse").then((m) => ({ default: m.RedUniverse })));
 const RedSingularity = lazy(() => import("../features/singularity/RedSingularity").then((m) => ({ default: m.RedSingularity })));
 const RedSimulator = lazy(() => import("../features/simulator/RedSimulator").then((m) => ({ default: m.RedSimulator })));
+const RedCreatorStudio = lazy(() => import("../features/creator/RedCreatorStudio").then((m) => ({ default: m.RedCreatorStudio })));
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -85,6 +87,8 @@ function App() {
 
   useEffect(() => {
     dbStore.update(dailyBrainUpdate());
+    // Gespeichertes Creator-Theme beim Start anwenden.
+    wendeAktivesThemeAn(dbStore.getSnapshot());
   }, []);
 
   useEffect(() => {
@@ -139,6 +143,7 @@ function App() {
         {tab === "universe" && <RedUniverse onNavigate={navigate} onClose={() => navigate("dashboard")} />}
         {tab === "singularity" && <RedSingularity onNavigate={navigate} />}
         {tab === "simulator" && <RedSimulator showToast={showToast} onNavigate={navigate} />}
+        {tab === "creator" && <RedCreatorStudio showToast={showToast} />}
         {tab === "home" && <HomeView onNavigate={(target) => navigate(target as TabId)} />}
 
         {tab === "learning" && <LearningOsOverview onNavigate={navigate} />}
