@@ -281,6 +281,31 @@ export interface RedOs {
   /** 🔮 KI-Persönlichkeit: vom Nutzer definierter Charakter, wirkt auf ALLE
    * Agenten-Antworten (fliesst in baueSystemPrompt). Additiv/optional. */
   persoenlichkeit?: KiPersoenlichkeit;
+  /** 🔮 Was-wäre-wenn-Simulator: Entscheidungsarchiv. Additiv/optional. */
+  entscheidungen?: Entscheidung[];
+}
+
+/* ===== 🔮 Was-wäre-wenn-Simulator ===== */
+export interface EntsOption {
+  id: string;
+  text: string;
+  pro: string[];
+  contra: string[];
+  gewicht: number; // 1–5 = Zuversicht des Nutzers
+  szenarien?: { optimistisch: string; neutral: string; pessimistisch: string };
+  chancen?: string[];
+  risiken?: string[];
+  kiScore?: number; // 0–100 aus der KI-Analyse
+}
+
+export interface Entscheidung {
+  id: string;
+  datum: string; // ISO
+  frage: string;
+  optionen: EntsOption[];
+  gewaehlt?: string; // id der gewählten Option
+  empfehlung?: string; // KI-Gesamtempfehlung (ordnet ein, entscheidet nicht)
+  notiz?: string;
 }
 
 /* ===== 🔮 KI-Persönlichkeit ===== */

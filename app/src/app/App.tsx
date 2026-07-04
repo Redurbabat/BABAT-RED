@@ -43,6 +43,7 @@ const InvestAiView = lazy(() => import("../features/investai/components/InvestAi
 const WowEinstellungen = lazy(() => import("../features/einstellungen/components/WowEinstellungen").then((m) => ({ default: m.WowEinstellungen })));
 const RedUniverse = lazy(() => import("../features/universe/RedUniverse").then((m) => ({ default: m.RedUniverse })));
 const RedSingularity = lazy(() => import("../features/singularity/RedSingularity").then((m) => ({ default: m.RedSingularity })));
+const RedSimulator = lazy(() => import("../features/simulator/RedSimulator").then((m) => ({ default: m.RedSimulator })));
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -137,6 +138,7 @@ function App() {
         {tab === "dashboard" && <WowDashboard onNavigate={navigate} onSpace={changeSpace} />}
         {tab === "universe" && <RedUniverse onNavigate={navigate} onClose={() => navigate("dashboard")} />}
         {tab === "singularity" && <RedSingularity onNavigate={navigate} />}
+        {tab === "simulator" && <RedSimulator showToast={showToast} onNavigate={navigate} />}
         {tab === "home" && <HomeView onNavigate={(target) => navigate(target as TabId)} />}
 
         {tab === "learning" && <LearningOsOverview onNavigate={navigate} />}
