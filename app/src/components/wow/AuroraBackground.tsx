@@ -1,16 +1,20 @@
 import { motion, useReducedMotion } from "motion/react";
+import { tageszeit } from "../../features/adaptive/tageszeit";
 
 /* 🌌 Animierter Aurora-/Nebel-Hintergrund für den „Maximal Wow"-Look.
  * Reine CSS/Transform-Blobs (kein WebGL, kein neues Paket) — läuft auf
  * dem Kompositor (transform/opacity), also 60fps-freundlich. Bei
- * reduzierter Bewegung stehen die Blobs still. */
-export function AuroraBackground({ accent = "#7dd3fc" }: { accent?: string }) {
+ * reduzierter Bewegung stehen die Blobs still.
+ * Adaptiv: der warme Blob folgt der TAGESZEIT (morgens warm → nachts tief),
+ * sodass sich die ganze App über den Tag hinweg subtil verfärbt. */
+export function AuroraBackground({ accent = "#7dd3fc", zeitAkzent }: { accent?: string; zeitAkzent?: string }) {
   const reduce = useReducedMotion();
+  const zeit = zeitAkzent ?? tageszeit().akzent;
   const anim = (path: { x: number[]; y: number[]; s: number[] }) =>
     reduce ? undefined : { x: path.x, y: path.y, scale: path.s };
 
   return (
-    <div className="wow-aurora" aria-hidden="true" style={{ ["--wow-accent" as string]: accent }}>
+    <div className="wow-aurora" aria-hidden="true" style={{ ["--wow-accent" as string]: accent, ["--wow-zeit" as string]: zeit }}>
       <motion.span
         className="wow-blob wow-blob-1"
         animate={anim({ x: [0, 60, -30, 0], y: [0, -40, 30, 0], s: [1, 1.15, 0.95, 1] })}

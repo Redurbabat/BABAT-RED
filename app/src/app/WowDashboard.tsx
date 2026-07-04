@@ -8,6 +8,7 @@ import { berechneLifeScore } from "../features/lifescore/services/LifeScoreServi
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { TiltCard } from "../components/wow/TiltCard";
 import { GlowRing } from "../components/wow/WowBits";
+import { tageszeit } from "../features/adaptive/tageszeit";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
 
@@ -39,7 +40,7 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
       {/* Hero */}
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow">RED OS · {fmtDate(today)}</p>
+          <p className="wow-hero-eyebrow">RED OS · {fmtDate(today)} · {tageszeit().ico} {tageszeit().label}</p>
           <h1>{greeting()}, {db.profil.name || "Redur"}</h1>
           <p>Dein persönliches Betriebssystem — heute im Blick, in 3D. Tippe eine Kachel, um in den Bereich zu springen.</p>
           <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
