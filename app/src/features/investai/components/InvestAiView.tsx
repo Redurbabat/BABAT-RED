@@ -9,6 +9,7 @@ import {
   RISIKO_STUFEN, speichereAnalyse, speichereProfil, sterne,
 } from "../services/InvestService";
 import { InvestProfilForm } from "./InvestProfilForm";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 
 /* 📈 RED Invest AI — Finance-Space: persönlicher Investment-Assistent.
  * Erststart = Profil-Onboarding; danach Watchlist mit KI-Analyse (im
@@ -35,12 +36,15 @@ export function InvestAiView({ showToast }: { showToast: (m: string) => void }) 
 
   if (!inv.profil.eingerichtet || profilBearbeiten) {
     return (
-      <div className="red-view">
-        <h1>📈 RED Invest AI</h1>
-        <p className="red-muted">
-          Dein persönlicher Investment-Assistent: Er bewertet Ideen im Kontext DEINER Ziele
-          und Regeln — statt allgemeiner Tipps. Keine Anlageberatung.
-        </p>
+      <div className="wow-view">
+        <AuroraBackground accent="#34d399" />
+        <section className="wow-hero wow-scene">
+          <div className="wow-hero-copy">
+            <p className="wow-hero-eyebrow">📈 RED INVEST AI</p>
+            <h1>Dein Investment-Assistent</h1>
+            <p>Er bewertet Ideen im Kontext DEINER Ziele und Regeln — statt allgemeiner Tipps. Keine Anlageberatung.</p>
+          </div>
+        </section>
         <InvestProfilForm
           start={inv.profil}
           onSpeichern={(p) => {
@@ -107,18 +111,19 @@ export function InvestAiView({ showToast }: { showToast: (m: string) => void }) 
   };
 
   return (
-    <div className="red-view">
-      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <h1 style={{ margin: 0 }}>📈 RED Invest AI</h1>
-        <span className="atlas-layer-chip active">
-          {risiko?.ico} {risiko?.label} · {inv.profil.betrag} {inv.profil.waehrung} {inv.profil.rhythmus}
-        </span>
-        <RedButton onClick={() => setProfilBearbeiten(true)}>👤 Profil bearbeiten</RedButton>
-      </div>
-      <p className="red-muted" style={{ marginTop: 6 }}>
-        Analysen laufen über deinen KI-Anbieter aus dem RED-AI-Panel und richten sich nach
-        deinem Profil, deinen Regeln und deinem Portfolio. Keine Anlageberatung.
-      </p>
+    <div className="wow-view">
+      <AuroraBackground accent="#34d399" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">📈 RED INVEST AI</p>
+          <h1>Dein Investment-Assistent</h1>
+          <p>Analysen laufen über deinen KI-Anbieter und richten sich nach deinem Profil, deinen Regeln und deinem Portfolio. Keine Anlageberatung.</p>
+          <div style={{ display: "flex", gap: 8, marginTop: 14, alignItems: "center", flexWrap: "wrap" }}>
+            <span className="wow-chip active">{risiko?.ico} {risiko?.label} · {inv.profil.betrag} {inv.profil.waehrung} {inv.profil.rhythmus}</span>
+            <button className="wow-btn" onClick={() => setProfilBearbeiten(true)}>👤 Profil bearbeiten</button>
+          </div>
+        </div>
+      </section>
 
       {hinweise.length > 0 && (
         <RedPanel eyebrow="🧭 Portfolio-Kompass" title="Diversifikation nach deinen Regeln">
