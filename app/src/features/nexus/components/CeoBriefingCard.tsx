@@ -5,13 +5,8 @@ import { RedButton, RedPanel } from "../../../components/red-os/RedOsUi";
 import { findAgent } from "../../agenten/data/agents";
 import { ollamaEinzelAnfrage } from "../../agenten/services/OllamaService";
 import { merkeEreignis } from "../../agenten/services/MemoryService";
-import {
-  briefingAlsText,
-  leseCeoConsent,
-  morgenBriefing,
-  setzeCeoConsent,
-  type CeoConsent,
-} from "../services/NexusService";
+import { briefingAlsText, morgenBriefing } from "../services/NexusService";
+import { leseCeoConsent, setzeCeoConsent, type CeoConsent } from "../../../core/consent";
 
 /* ============================================================
  * RED-CEO-Tagesbriefing (Master-Plan R1) — EINE Karte, zwei Orte:

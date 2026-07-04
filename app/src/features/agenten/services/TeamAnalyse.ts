@@ -1,12 +1,11 @@
 import type { DB } from "../../../database/schema";
-import { computeHome } from "../../home/services/HomeService";
-import { iso } from "../../../utils/date";
+import { coreSnapshot } from "../../../core/CoreSnapshot";
 
 /* ============================================================
  * Team-Analyse: Jeder Agent wertet sein Fachgebiet aus den ECHTEN
- * Daten aus (rein abgeleitet, keine erfundenen Zahlen). Wird beim
- * Öffnen berechnet und im RED Council angezeigt — so „arbeitet das
- * Team im Hintergrund und analysiert alles".
+ * Daten aus (rein abgeleitet, keine erfundenen Zahlen). Liest seit
+ * R2 ausschliesslich über die Core-Read-API (core/CoreSnapshot.ts) —
+ * damit gilt die Consent-Matrix automatisch auch im Council.
  * ============================================================ */
 
 export interface AgentBefund {
@@ -16,20 +15,17 @@ export interface AgentBefund {
 }
 
 export function teamBefund(db: DB): Record<string, AgentBefund> {
-  const home = computeHome(db);
-  const heute = iso(new Date());
-  const avg = home.avgNote;
-  const bilanz = home.monat.bilanz;
-  const aufgaben = home.hausaufgaben.length;
-  const habitsOffen = (db.gewohnheiten ?? []).filter((h) => !h.checks.includes(heute)).length;
-  const habitsGesamt = (db.gewohnheiten ?? []).length;
-  const notizen = (db.redOs?.notizen ?? []).filter((n) => !n.vorlage).length;
-  const offeneZiele = (db.ziele ?? []).filter((z) => !z.done).length;
-  const backupAktiv = !!db.settings?.sync?.auto;
+  const s = coreSnapshot(db);
+  const avg = s.schule.notenschnitt;
+  const aufgaben = s.schule.offeneHausaufgaben;
+  const habitsOffen = s.alltag.habitsGesamt - s.alltag.habitsErledigt;
+
+  const ceoTeile = [`${aufgaben} Aufgaben`, `Schnitt ${avg !== null ? avg.toFixed(1) : "—"}`];
+  if (s.finanzen) ceoTeile.push(`Bilanz ${s.finanzen.monatsBilanz >= 0 ? "+" : ""}${s.finanzen.monatsBilanz.toFixed(0)} CHF`);
 
   return {
     ceo: {
-      text: `${aufgaben} Aufgaben · Schnitt ${avg ? avg.toFixed(1) : "—"} · Bilanz ${bilanz >= 0 ? "+" : ""}${bilanz.toFixed(0)} CHF`,
+      text: ceoTeile.join(" · "),
       dringlich: false, bereich: "council",
     },
     pm: {
@@ -37,19 +33,19 @@ export function teamBefund(db: DB): Record<string, AgentBefund> {
       dringlich: aufgaben > 3, bereich: "schule",
     },
     cto: {
-      text: offeneZiele ? `${offeneZiele} aktive Projekte/Ziele` : "Keine aktiven Ziele erfasst",
+      text: s.alltag.offeneZiele ? `${s.alltag.offeneZiele} aktive Projekte/Ziele` : "Keine aktiven Ziele erfasst",
       dringlich: false, bereich: "ziele",
     },
     teacher: {
-      text: avg ? `Notenschnitt ${avg.toFixed(2)} · Richtung Note 6` : "Noch keine Noten erfasst",
-      dringlich: !!avg && avg < 4, bereich: "learning",
+      text: avg !== null ? `Notenschnitt ${avg.toFixed(2)} · Richtung Note 6` : "Noch keine Noten erfasst",
+      dringlich: avg !== null && avg < 4, bereich: "learning",
     },
     lyra: {
       text: "Bereit für Texte, Nachrichten & Sprachen",
       dringlich: false, bereich: "sprachen",
     },
     research: {
-      text: `${notizen} Notizen als Wissensquelle`,
+      text: `${s.wissen.notizen} Notizen als Wissensquelle`,
       dringlich: false, bereich: "knowledge",
     },
     developer: {
@@ -57,23 +53,27 @@ export function teamBefund(db: DB): Record<string, AgentBefund> {
       dringlich: false, bereich: "council",
     },
     vault: {
-      text: backupAktiv ? "Cloud-Backup aktiv · Daten geschützt" : "Backup empfohlen (noch nicht aktiv)",
-      dringlich: !backupAktiv, bereich: "settings",
+      text: s.system.backupAktiv ? "Cloud-Backup aktiv · Daten geschützt" : "Backup empfohlen (noch nicht aktiv)",
+      dringlich: !s.system.backupAktiv, bereich: "settings",
     },
     designer: {
       text: "Design ruhig & konsistent gehalten",
       dringlich: false, bereich: "council",
     },
     finance: {
-      text: `Monatsbilanz ${bilanz >= 0 ? "+" : ""}${bilanz.toFixed(0)} CHF`,
-      dringlich: bilanz < 0, bereich: "finance",
+      text: s.finanzen
+        ? `Monatsbilanz ${s.finanzen.monatsBilanz >= 0 ? "+" : ""}${s.finanzen.monatsBilanz.toFixed(0)} CHF`
+        : "Finanz-Freigabe aus — im CEO-Briefing aktivierbar",
+      dringlich: !!s.finanzen && s.finanzen.monatsBilanz < 0, bereich: "finance",
     },
     qa: {
-      text: habitsGesamt ? `${habitsGesamt - habitsOffen}/${habitsGesamt} Gewohnheiten heute` : "Noch keine Gewohnheiten",
+      text: s.alltag.habitsGesamt
+        ? `${s.alltag.habitsGesamt - habitsOffen}/${s.alltag.habitsGesamt} Gewohnheiten heute`
+        : "Noch keine Gewohnheiten",
       dringlich: false, bereich: "health",
     },
     echo: {
-      text: notizen ? `${notizen} Notizen im Brain vernetzt` : "Brain noch leer — erste Notiz anlegen",
+      text: s.wissen.notizen ? `${s.wissen.notizen} Notizen im Brain vernetzt` : "Brain noch leer — erste Notiz anlegen",
       dringlich: false, bereich: "knowledge",
     },
   };

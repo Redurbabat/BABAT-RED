@@ -153,8 +153,16 @@ Der wichtigste neue Baustein aus dem Prompt, umsetzbar OHNE Strukturänderung:
   im Dashboard-Widget UND im Council-Space. Agenten-Aliase (Alternative A) waren
   bereits umgesetzt (`data/agents.ts`, stabile IDs + Rufnamen). Verifiziert per
   `tsc`, `oxlint`, Playwright (Schalter, Persistenz, beide Orte, keine Exceptions).
-- **R2 — Core-Verbundschicht:** schlanke, typisierte Read-API („was andere Module
-  freigeben") statt Ad-hoc-Zugriffe; Grundlage für alle Agenten-Analysen.
+- **R2 — Core-Verbundschicht: ✅ ERLEDIGT (2026-07-04).** Neu `app/src/core/`:
+  `consent.ts` (Consent-Matrix, aus NexusService hierher gezogen) und
+  `CoreSnapshot.ts` — DIE typisierte Read-API für alles Modul-Übergreifende
+  (nur Aggregate, Consent zentral angewendet: nicht freigegebene Bereiche sind
+  `null`; Tresor/Tagebuch existieren in der API nicht). Konsumenten migriert:
+  `TeamAnalyse.teamBefund()` (Council respektiert damit die Consent-Matrix)
+  und `MemoryService.baueKontext()` — jeder Agenten-Chat erhält jetzt
+  consent-gefilterte Live-Kennzahlen (`snapshotAlsText`). Verifiziert per
+  `tsc`, `oxlint`, Playwright (MINT-Karte zeigt bei Freigabe-aus einen
+  Hinweis statt Zahlen, CEO-Zeile ohne Bilanz, reversibel, keine Exceptions).
 - **R3 — Learning-Vertiefung:** Expansion-Plan Phase B (Elektriker-Inhalte,
   Prüfungsmodus, Formeltrainer) — Priorität 2 laut AI_START_HERE.
 - **R4 — Health OS Grundstufe:** nach `docs/RED_HEALTH_OS_BLUEPRINT.md`, ohne

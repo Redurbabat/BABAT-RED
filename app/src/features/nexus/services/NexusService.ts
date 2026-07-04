@@ -3,7 +3,8 @@ import { formatCHF } from "../../../utils/format";
 import { iso } from "../../../utils/date";
 import { computeHome, greeting } from "../../home/services/HomeService";
 import { lernStatistik, anstehendePruefungen, noteSechsFortschritt } from "../../lernen/services/LernenService";
-import { leseRedOs, offeneAufgaben, ros } from "../../wissen/services/WissenService";
+import { leseRedOs, offeneAufgaben } from "../../wissen/services/WissenService";
+import { leseCeoConsent } from "../../../core/consent";
 
 /* ============================================================
  * RED Nexus — verbindet die Spaces: Morgen-Briefing vom RED CEO
@@ -12,25 +13,8 @@ import { leseRedOs, offeneAufgaben, ros } from "../../wissen/services/WissenServ
  * eingehängt (siehe RedOsDashboard.tsx).
  * ============================================================ */
 
-/* ===== Consent: was der RED CEO lesen darf (Master-Plan R1) =====
- * Tresor & Tagebuch liest der CEO NIE (tauchen hier gar nicht auf).
- * finanzen: nur das Monatsbilanz-Aggregat, Standard AN (wie bisher).
- * gesundheit: nur Tages-Aggregate (Wasser/Schlaf/Gewicht), Standard AUS. */
-export interface CeoConsent {
-  finanzen: boolean;
-  gesundheit: boolean;
-}
-
-export function leseCeoConsent(db: DB): CeoConsent {
-  return { finanzen: true, gesundheit: false, ...db.redOs?.ceoConsent };
-}
-
-export function setzeCeoConsent(feld: keyof CeoConsent, wert: boolean) {
-  return (db: DB) => {
-    const r = ros(db);
-    r.ceoConsent = { ...leseCeoConsent(db), [feld]: wert };
-  };
-}
+/* Consent (leseCeoConsent/setzeCeoConsent) lebt seit R2 in core/consent.ts —
+ * dem RED-Core-Verbund. Hier wird er nur noch angewendet. */
 
 /* ===== Gesundheits-Aggregat (nur bei Opt-in gelesen) ===== */
 function gesundheitsZeile(db: DB): string | null {
