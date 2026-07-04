@@ -50,6 +50,7 @@ export type TabId =
   | "wissensgraph"
   | "autokarten"
   | "zeitkapsel"
+  | "pruefungscoach"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -103,6 +104,7 @@ export const SPACES: SpaceDefinition[] = [
       { id: "electrical", label: "Elektrotechnik", icon: "⚡", tab: "elektriker" },
       { id: "cards", label: "Karteikarten", icon: "▣", tab: "flashcards" },
       { id: "autocards", label: "Auto-Karten", icon: "🎴", tab: "autokarten" },
+      { id: "examcoach", label: "Prüfungs-Coach", icon: "🧑‍🏫", tab: "pruefungscoach" },
       { id: "plan", label: "Lernplan", icon: "◷", tab: "lernen" },
       { id: "languages", label: "Sprachen", icon: "文", tab: "sprachen" },
       { id: "teacher", label: "KI-Lehrer", icon: "AI", tab: "redai" },
@@ -309,6 +311,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   autopilot: "dashboard",
   wissensgraph: "knowledge",
   autokarten: "learning",
+  pruefungscoach: "learning",
   zeitkapsel: "knowledge",
   rat: "council",
   redai: "council",
