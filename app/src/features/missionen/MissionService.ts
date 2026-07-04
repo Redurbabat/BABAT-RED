@@ -91,8 +91,11 @@ export function tagesMissionen(db: DB, jetzt = new Date()): Mission[] {
 }
 
 /* ---- XP / Level ---- */
-export function leseGamification(db: DB): { xp: number; claims: string[] } {
-  return { xp: 0, claims: [], ...(db.redOs?.gamification || {}) };
+export interface GamificationState {
+  xp: number; claims: string[]; streak: number; letzterTag: string; verlauf: { datum: string; xp: number }[];
+}
+export function leseGamification(db: DB): GamificationState {
+  return { xp: 0, claims: [], streak: 0, letzterTag: "", verlauf: [], ...(db.redOs?.gamification || {}) };
 }
 export function levelFuer(xp: number): { level: number; imLevel: number; proLevel: number } {
   const proLevel = 100;
@@ -106,17 +109,73 @@ export function istEingesammelt(db: DB, datum: string, missionId: string): boole
   return leseGamification(db).claims.includes(claimKey(datum, missionId));
 }
 
-/** Erfüllte Mission einsammeln → XP gutschreiben (einmal pro Tag/Mission). */
+/** Erfüllte Mission einsammeln → XP gutschreiben (einmal pro Tag/Mission).
+ * Pflegt Streak (aufeinanderfolgende Sammel-Tage) und XP-Verlauf. */
 export function sammleEin(mission: Mission, jetzt = new Date()) {
   return (db: DB) => {
     if (!mission.erfuellt) return;
     const r = ros(db);
     if (!r.gamification) r.gamification = { xp: 0, claims: [] };
-    const key = claimKey(iso(jetzt), mission.id);
-    if (r.gamification.claims.includes(key)) return;
-    r.gamification.xp += mission.xp;
-    r.gamification.claims = [...r.gamification.claims, key];
+    const g = r.gamification;
+    const heute = iso(jetzt);
+    const key = claimKey(heute, mission.id);
+    if ((g.claims || []).includes(key)) return;
+    g.xp += mission.xp;
+    g.claims = [...(g.claims || []), key];
+
+    // Streak: heute schon gesammelt → unverändert; gestern → +1; sonst → 1.
+    const gestern = iso(new Date(jetzt.getTime() - 86400000));
+    if (g.letzterTag !== heute) {
+      g.streak = g.letzterTag === gestern ? (g.streak || 0) + 1 : 1;
+      g.letzterTag = heute;
+    }
+
+    // XP-Verlauf (für Season/Chart)
+    const v = g.verlauf || [];
+    const eintrag = v.find((e) => e.datum === heute);
+    if (eintrag) eintrag.xp += mission.xp;
+    else v.push({ datum: heute, xp: mission.xp });
+    g.verlauf = v.slice(-90);
   };
+}
+
+/* ---- 🌱 RED Evolution: Stufe nach Level ---- */
+export function evolutionStufe(level: number): { ico: string; titel: string } {
+  if (level >= 10) return { ico: "🌟", titel: "Meister" };
+  if (level >= 7) return { ico: "🔥", titel: "Macher" };
+  if (level >= 4) return { ico: "⚡", titel: "Aufsteiger" };
+  if (level >= 2) return { ico: "🌿", titel: "Setzling" };
+  return { ico: "🌱", titel: "Funke" };
+}
+
+/* ---- 🎖 Abzeichen ---- */
+export interface Badge { id: string; ico: string; titel: string; detail: string; erreicht: boolean; }
+export function badges(db: DB): Badge[] {
+  const g = leseGamification(db);
+  const level = levelFuer(g.xp).level;
+  const gesammelt = g.claims.length;
+  const def: Omit<Badge, "erreicht">[] = [
+    { id: "erste", ico: "🥇", titel: "Erste Mission", detail: "Sammle deine erste Mission ein" },
+    { id: "streak3", ico: "🔥", titel: "3-Tage-Streak", detail: "3 Tage in Folge sammeln" },
+    { id: "streak7", ico: "🔥", titel: "Wochen-Streak", detail: "7 Tage in Folge" },
+    { id: "xp100", ico: "💯", titel: "100 XP", detail: "Sammle insgesamt 100 XP" },
+    { id: "level5", ico: "🌟", titel: "Level 5", detail: "Erreiche Level 5" },
+    { id: "missionen25", ico: "🏆", titel: "25 Missionen", detail: "Sammle 25 Missionen ein" },
+  ];
+  const cond: Record<string, boolean> = {
+    erste: gesammelt >= 1, streak3: g.streak >= 3, streak7: g.streak >= 7,
+    xp100: g.xp >= 100, level5: level >= 5, missionen25: gesammelt >= 25,
+  };
+  return def.map((b) => ({ ...b, erreicht: !!cond[b.id] }));
+}
+
+/* ---- 📅 Season (aktueller Monat) ---- */
+const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+export function seasonInfo(db: DB, jetzt = new Date()): { name: string; xp: number } {
+  const g = leseGamification(db);
+  const prefix = iso(jetzt).slice(0, 7); // "YYYY-MM"
+  const xp = g.verlauf.filter((e) => e.datum.startsWith(prefix)).reduce((s, e) => s + e.xp, 0);
+  return { name: `${MONATE[jetzt.getMonth()]} ${jetzt.getFullYear()}`, xp };
 }
 
 /* ---- Entdeckung des Tages (deterministisch per Tag-des-Jahres) ---- */

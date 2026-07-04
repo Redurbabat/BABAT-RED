@@ -285,8 +285,15 @@ export interface RedOs {
   entscheidungen?: Entscheidung[];
   /** 🏗 RED Creator Studio: eigene Themes & Widgets. Additiv/optional. */
   creator?: CreatorState;
-  /** 🏆 Missionen/Gamification: XP + eingesammelte Missionen. Additiv/optional. */
-  gamification?: { xp: number; claims: string[] };
+  /** 🏆 Missionen/Gamification: XP, eingesammelte Missionen, Streak,
+   * letzter Sammel-Tag und XP-Verlauf (für Seasons). Additiv/optional. */
+  gamification?: {
+    xp: number;
+    claims: string[];
+    streak?: number;
+    letzterTag?: string; // ISO-Datum des letzten Einsammelns
+    verlauf?: { datum: string; xp: number }[]; // XP pro Tag (für Season/Chart)
+  };
 }
 
 /* ===== 🏗 RED Creator Studio ===== */

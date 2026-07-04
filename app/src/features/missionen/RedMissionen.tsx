@@ -4,7 +4,8 @@ import { AuroraBackground } from "../../components/wow/AuroraBackground";
 import { TiltCard } from "../../components/wow/TiltCard";
 import { GlowRing } from "../../components/wow/WowBits";
 import {
-  entdeckungHeute, istEingesammelt, leseGamification, levelFuer, sammleEin, tagesMissionen,
+  badges, entdeckungHeute, evolutionStufe, istEingesammelt, leseGamification, levelFuer,
+  sammleEin, seasonInfo, tagesMissionen,
 } from "./MissionService";
 
 /* 🏆 RED Missionen — tägliche Missionen aus echten Daten, XP & Level,
@@ -15,6 +16,9 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
   const missionen = tagesMissionen(db);
   const g = leseGamification(db);
   const lvl = levelFuer(g.xp);
+  const evo = evolutionStufe(lvl.level);
+  const season = seasonInfo(db);
+  const abzeichen = badges(db);
   const offen = missionen.filter((m) => m.erfuellt && !istEingesammelt(db, heute, m.id)).length;
 
   const einsammeln = (id: string) => {
@@ -31,11 +35,16 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow" style={{ color: "#f59f00" }}>🏆 RED MISSIONEN</p>
-          <h1>Level {lvl.level}</h1>
+          <h1>{evo.ico} {evo.titel} · Level {lvl.level}</h1>
           <p>
-            RED macht dir aus deinen echten Daten tägliche Missionen. Erfüll sie, sammle XP und steig im Level.
+            RED macht dir aus deinen echten Daten tägliche Missionen. Erfüll sie, sammle XP und wachse.
             {offen > 0 && <> <strong style={{ color: "#f59f00" }}> {offen} bereit zum Einsammeln!</strong></>}
           </p>
+          <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+            <span className="wow-chip" style={{ borderColor: "#fb7185" }}>🔥 {g.streak}-Tage-Streak</span>
+            <span className="wow-chip" style={{ borderColor: "#a78bfa" }}>📅 {season.name}: {season.xp} XP</span>
+            <span className="wow-chip" style={{ borderColor: "#37b24d" }}>🎖 {abzeichen.filter((b) => b.erreicht).length}/{abzeichen.length} Abzeichen</span>
+          </div>
         </div>
         <div className="wow-scene">
           <TiltCard className="wow-stat" style={{ width: 176, minHeight: 176 }} intensity={16}>
@@ -92,6 +101,23 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
           );
         })}
         {!missionen.length && <p style={{ color: "var(--wow-muted)" }}>Noch keine Missionen — leg ein paar Gewohnheiten, Karten oder Ziele an.</p>}
+      </div>
+
+      {/* Abzeichen */}
+      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🎖 Abzeichen · {abzeichen.filter((b) => b.erreicht).length}/{abzeichen.length}</h3>
+      <div className="wow-grid cols-3 wow-scene">
+        {abzeichen.map((b) => (
+          <TiltCard key={b.id} intensity={5} glow={false}
+            style={{ ["--wow-card-accent" as string]: b.erreicht ? "#f59f00" : "#3a4150", opacity: b.erreicht ? 1 : 0.5 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <span style={{ fontSize: 30, filter: b.erreicht ? "none" : "grayscale(1)" }}>{b.erreicht ? b.ico : "🔒"}</span>
+              <div>
+                <strong style={{ fontSize: 15 }}>{b.titel}</strong>
+                <p style={{ color: "var(--wow-muted)", fontSize: 12, margin: "2px 0 0" }}>{b.detail}</p>
+              </div>
+            </div>
+          </TiltCard>
+        ))}
       </div>
     </div>
   );
