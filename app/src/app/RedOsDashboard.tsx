@@ -12,6 +12,8 @@ import { berechneLifeScore } from "../features/lifescore/services/LifeScoreServi
 import { verbindungen } from "../features/nexus/services/NexusService";
 import { CeoBriefingCard } from "../features/nexus/components/CeoBriefingCard";
 import { teamBefund } from "../features/agenten/services/TeamAnalyse";
+import { AuroraBackground } from "../components/wow/AuroraBackground";
+import { TiltCard } from "../components/wow/TiltCard";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
 
@@ -367,30 +369,40 @@ export function FinanceOsOverview({ onNavigate }: { onNavigate: (tab: TabId) => 
   const income = db.finanzen.eintraege.filter((e) => e.typ === "ein").reduce((sum, e) => sum + e.betrag, 0);
   const expenses = db.finanzen.eintraege.filter((e) => e.typ === "aus").reduce((sum, e) => sum + e.betrag, 0);
   const cards = [
-    { label: "Bilanz", value: `${home.monat.bilanz.toFixed(0)} CHF`, detail: "Aktueller Monat" },
-    { label: "Einnahmen", value: `${income.toFixed(0)} CHF`, detail: "Erfasste Einnahmen" },
-    { label: "Ausgaben", value: `${expenses.toFixed(0)} CHF`, detail: "Erfasste Ausgaben" },
+    { label: "Bilanz", value: `${home.monat.bilanz.toFixed(0)} CHF`, detail: "Aktueller Monat", accent: home.monat.bilanz >= 0 ? "#34d399" : "#fb7185", ico: "⚖️" },
+    { label: "Einnahmen", value: `${income.toFixed(0)} CHF`, detail: "Erfasste Einnahmen", accent: "#34d399", ico: "📈" },
+    { label: "Ausgaben", value: `${expenses.toFixed(0)} CHF`, detail: "Erfasste Ausgaben", accent: "#fbbf24", ico: "📉" },
   ];
 
   return (
-    <div className="red-space-overview finance-space">
-      <div className="red-section-heading">
-        <span>Finance Space</span>
-        <strong>Cashflow cockpit</strong>
-      </div>
-      <div className="red-grid red-grid-three">
+    <div className="wow-view finance-space">
+      <AuroraBackground accent="#e8b339" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">FINANCE SPACE</p>
+          <h1>Cashflow Cockpit</h1>
+          <p>Deine Monatsbilanz, Konten und die KI-Analyse deiner Investments — auf einen Blick.</p>
+          <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+            <button className="wow-btn primary" onClick={() => onNavigate("finanzen")}>Finance öffnen</button>
+            <button className="wow-btn" onClick={() => onNavigate("investai")}>📈 Invest AI</button>
+            <button className="wow-btn" onClick={() => onNavigate("statistik")}>Statistiken</button>
+          </div>
+        </div>
+      </section>
+      <div className="wow-grid cols-3 wow-scene" style={{ marginTop: 20 }}>
         {cards.map((card) => (
-          <MotionCard key={card.label} className="red-stat-card count-up">
-            <span>{card.label}</span>
-            <strong>{card.value}</strong>
-            <small>{card.detail}</small>
-          </MotionCard>
+          <TiltCard
+            key={card.label}
+            className="wow-stat"
+            style={{ ["--wow-card-accent" as string]: card.accent } as React.CSSProperties}
+            onClick={() => onNavigate("finanzen")}
+          >
+            <span className="wow-stat-spark" aria-hidden="true">{card.ico}</span>
+            <span className="wow-stat-label" style={{ color: card.accent }}>{card.label}</span>
+            <span className="wow-stat-value" style={{ ["--wow-card-accent" as string]: card.accent } as React.CSSProperties}>{card.value}</span>
+            <span className="wow-stat-detail">{card.detail}</span>
+          </TiltCard>
         ))}
-      </div>
-      <div className="red-command-row">
-        <RedButton tone="primary" onClick={() => onNavigate("finanzen")}>Finance öffnen</RedButton>
-        <RedButton onClick={() => onNavigate("statistik")}>Statistiken</RedButton>
-        <RedButton onClick={() => onNavigate("redai")}>AI Analysis</RedButton>
       </div>
     </div>
   );
