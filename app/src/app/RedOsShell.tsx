@@ -6,6 +6,7 @@ import { saveProfil, toggleDark } from "../features/einstellungen/services/Einst
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, SPACES } from "./redOsSpaces";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
+import { AuroraBackground } from "../components/wow/AuroraBackground";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -50,7 +51,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
 
   return (
-    <div className={`red-os-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle}>
+    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle}>
+      <AuroraBackground accent={space.accent} />
       <div className="red-background" aria-hidden="true" />
       <aside className="red-sidebar" aria-label="RED OS Spaces">
         <div className="red-brand">
