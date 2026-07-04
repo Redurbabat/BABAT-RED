@@ -51,6 +51,7 @@ export type TabId =
   | "autokarten"
   | "zeitkapsel"
   | "pruefungscoach"
+  | "wochenfilm"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -87,6 +88,7 @@ export const SPACES: SpaceDefinition[] = [
       { id: "overview", label: "Übersicht", icon: "⌂", tab: "dashboard" },
       { id: "today", label: "Heute", icon: "☉", tab: "home" },
       { id: "tasks", label: "Aktuelle Aufgaben", icon: "✓", tab: "schule" },
+      { id: "wochenfilm", label: "Wochen-Film", icon: "🎬", tab: "wochenfilm" },
     ],
   },
   {
@@ -312,6 +314,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   wissensgraph: "knowledge",
   autokarten: "learning",
   pruefungscoach: "learning",
+  wochenfilm: "dashboard",
   zeitkapsel: "knowledge",
   rat: "council",
   redai: "council",
