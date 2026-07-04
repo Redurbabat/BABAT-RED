@@ -38,6 +38,7 @@ const StatistikView = lazy(() => import("../features/statistik/components/Statis
 const WissenView = lazy(() => import("../features/wissen/components/WissenView").then((m) => ({ default: m.WissenView })));
 const LernenView = lazy(() => import("../features/lernen/components/LernenView").then((m) => ({ default: m.LernenView })));
 const RedAiView = lazy(() => import("../features/agenten/components/RedAiView").then((m) => ({ default: m.RedAiView })));
+const AtlasPage = lazy(() => import("../features/atlas/components/AtlasPage").then((m) => ({ default: m.AtlasPage })));
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -56,6 +57,7 @@ function isSpaceId(value: string | null): value is SpaceId {
     "projects",
     "health",
     "alltag",
+    "atlas",
     "council",
     "settings",
   ].includes(value ?? "");
@@ -153,6 +155,8 @@ function App() {
         {tab === "tagebuch" && <TagebuchView showToast={showToast} />}
 
         {tab === "alltag" && <AlltagSpaceDashboard onNavigate={navigate} />}
+
+        {tab === "atlas" && <AtlasPage showToast={showToast} />}
 
         {tab === "council" && <CouncilOverview onNavigate={navigate} />}
         {tab === "redai" && <RedAiView showToast={showToast} />}

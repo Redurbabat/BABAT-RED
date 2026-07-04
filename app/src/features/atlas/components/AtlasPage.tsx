@@ -1,0 +1,60 @@
+import { useState } from "react";
+import { AtlasDashboard } from "./AtlasDashboard";
+import { AtlasMap } from "./AtlasMap";
+import { AtlasPlaces } from "./AtlasPlaces";
+import { AtlasRoutePlanner } from "./AtlasRoutePlanner";
+import { AtlasStations } from "./AtlasStations";
+import { AtlasTransit } from "./AtlasTransit";
+
+/* ============================================================
+ * RED Atlas — Space-Shell (Phase 1). Eigene Sidebar mit Unter-
+ * bereichen (Muster wie ElektrikerView-Modes): ein Router-Tab
+ * "atlas", die Feinnavigation lebt hier im Modul.
+ * ============================================================ */
+
+export type AtlasBereich = "dashboard" | "karte" | "transit" | "station" | "route" | "orte";
+
+const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
+  { id: "dashboard", label: "Übersicht", ico: "🧭" },
+  { id: "karte", label: "Karte", ico: "🗺️" },
+  { id: "transit", label: "ÖV & Linien", ico: "🚊" },
+  { id: "station", label: "Basel SBB", ico: "🚉" },
+  { id: "route", label: "Route planen", ico: "🧭" },
+  { id: "orte", label: "Orte", ico: "📍" },
+];
+
+export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
+  const [bereich, setBereich] = useState<AtlasBereich>("dashboard");
+  const [stationId, setStationId] = useState("bs_bahnhofsbb");
+
+  const openStation = (id: string) => {
+    setStationId(id);
+    setBereich("station");
+  };
+
+  return (
+    <div className="atlas-shell">
+      <aside className="atlas-sidebar" aria-label="RED Atlas Bereiche">
+        <p className="atlas-sidebar-titel">🗺️ RED Atlas</p>
+        {BEREICHE.map((b) => (
+          <button
+            key={b.id}
+            className={`atlas-nav-btn${bereich === b.id ? " active" : ""}`}
+            onClick={() => setBereich(b.id)}
+          >
+            <span aria-hidden="true">{b.ico}</span> {b.label}
+          </button>
+        ))}
+        <p className="red-muted atlas-sidebar-fuss">Schweiz · Basel-Fokus · Phase 1 (Mock)</p>
+      </aside>
+      <div className="atlas-inhalt">
+        {bereich === "dashboard" && <AtlasDashboard onBereich={setBereich} onStation={openStation} />}
+        {bereich === "karte" && <AtlasMap onStation={openStation} />}
+        {bereich === "transit" && <AtlasTransit onStation={openStation} />}
+        {bereich === "station" && <AtlasStations stationId={stationId} onZurueck={() => setBereich("transit")} onStation={openStation} />}
+        {bereich === "route" && <AtlasRoutePlanner />}
+        {bereich === "orte" && <AtlasPlaces showToast={showToast} onRoute={() => setBereich("route")} />}
+      </div>
+    </div>
+  );
+}
