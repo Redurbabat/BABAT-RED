@@ -163,8 +163,14 @@ Der wichtigste neue Baustein aus dem Prompt, umsetzbar OHNE Strukturänderung:
   consent-gefilterte Live-Kennzahlen (`snapshotAlsText`). Verifiziert per
   `tsc`, `oxlint`, Playwright (MINT-Karte zeigt bei Freigabe-aus einen
   Hinweis statt Zahlen, CEO-Zeile ohne Bilanz, reversibel, keine Exceptions).
-- **R3 — Learning-Vertiefung:** Expansion-Plan Phase B (Elektriker-Inhalte,
-  Prüfungsmodus, Formeltrainer) — Priorität 2 laut AI_START_HERE.
+- **R3 — Learning-Vertiefung: ✅ Stufe 1 ERLEDIGT (2026-07-04).** Elektriker:
+  Fragenpool 14 → 42 (additiver Block `EL_EXTRA_UEBUNGEN`, 2 Zusatzfragen je
+  Thema), ⏱️ Blitz-Prüfung (10 Fragen, 20 s Countdown pro Frage, Zeitablauf =
+  falsch), 🏋️ Formeltrainer (9 Aufgaben-Generatoren: Ohm/Leistung/Energie/
+  Reihe/Parallel/Drehstrom, 1 % Toleranz, Lösungsweg, zählt auf `berechnungen`).
+  Verifiziert per tsc/oxlint/Playwright. Offen aus Phase B: Schwachstellen-
+  Training, Karteikarten aus Themen, Note-6-Rechner pro Fach, mehr Themen
+  (Messgeräte, Fehlerdiagnose, Schaltpläne).
 - **R4 — Health OS Grundstufe:** nach `docs/RED_HEALTH_OS_BLUEPRINT.md`, ohne
   Medizinversprechen; PULSE-Agent erst danach.
 - **R5 — Brain-Ausbau:** Notiz-Export (.md), Karteikarten-Vorschläge, danach

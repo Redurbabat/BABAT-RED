@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import {
   EL_THEMEN,
@@ -13,7 +13,11 @@ import {
   bumpBerechnung,
   bumpSchaltung,
   buildPruefung,
+  fragenPool,
+  neueFormelAufgabe,
+  pruefeFormelAntwort,
   pruefungAbschliessen,
+  type FormelAufgabe,
   calcOhm,
   calcLeistung,
   calcSpfall,
@@ -27,7 +31,7 @@ import {
   type ElPruefungFrage,
 } from "../services/ElektrikerService";
 
-type Mode = "dashboard" | "theorie" | "thema" | "berechnungen" | "simulator" | "werkzeuge" | "vorschriften" | "pruefungen" | "statistiken";
+type Mode = "dashboard" | "theorie" | "thema" | "berechnungen" | "formeltrainer" | "simulator" | "werkzeuge" | "vorschriften" | "pruefungen" | "statistiken";
 
 export function ElektrikerView({ showToast }: { showToast: (msg: string) => void }) {
   const [mode, setMode] = useState<Mode>("dashboard");
@@ -44,6 +48,7 @@ export function ElektrikerView({ showToast }: { showToast: (msg: string) => void
       {mode === "theorie" && <Theorie onZurueck={() => setMode("dashboard")} onOpen={openThema} />}
       {mode === "thema" && themaId && <ThemaDetail themaId={themaId} showToast={showToast} onZurueck={() => setMode("theorie")} />}
       {mode === "berechnungen" && <Berechnungen onZurueck={() => setMode("dashboard")} />}
+      {mode === "formeltrainer" && <Formeltrainer onZurueck={() => setMode("dashboard")} />}
       {mode === "simulator" && <Simulator onZurueck={() => setMode("dashboard")} />}
       {mode === "werkzeuge" && <Werkzeuge onZurueck={() => setMode("dashboard")} />}
       {mode === "vorschriften" && <Vorschriften onZurueck={() => setMode("dashboard")} />}
@@ -63,6 +68,7 @@ function Dashboard({ onGo }: { onGo: (m: Mode) => void }) {
   const cards: { lbl: string; sub: string; view: Mode }[] = [
     { lbl: "📚 Theorie", sub: `${EL_THEMEN.length} Themen`, view: "theorie" },
     { lbl: "🧮 Berechnungen", sub: "6 Rechner", view: "berechnungen" },
+    { lbl: "🏋️ Formeltrainer", sub: "Übungsaufgaben", view: "formeltrainer" },
     { lbl: "🔌 Schaltungssim.", sub: "Interaktiv", view: "simulator" },
     { lbl: "🔧 Werkzeuge", sub: `${EL_WERKZEUGE.length} Werkzeuge`, view: "werkzeuge" },
     { lbl: "📋 Vorschriften", sub: "NIN & NIV", view: "vorschriften" },
@@ -480,23 +486,26 @@ function Vorschriften({ onZurueck }: { onZurueck: () => void }) {
 function Pruefungen({ onZurueck }: { onZurueck: () => void }) {
   const [db] = useDB();
   const d = elDB(db);
-  const [aktiv, setAktiv] = useState<{ fragen: ElPruefungFrage[]; typ: string } | null>(null);
+  const [aktiv, setAktiv] = useState<{ fragen: ElPruefungFrage[]; typ: string; sekProFrage?: number } | null>(null);
 
   if (aktiv) {
-    return <PruefungAktiv fragen={aktiv.fragen} typ={aktiv.typ} onFertig={() => setAktiv(null)} onAbbruch={() => setAktiv(null)} />;
+    return <PruefungAktiv fragen={aktiv.fragen} typ={aktiv.typ} sekProFrage={aktiv.sekProFrage} onFertig={() => setAktiv(null)} onAbbruch={() => setAktiv(null)} />;
   }
 
   const letzteP = (d.pruefungen || []).slice(-5).reverse();
-  const start = (count: number, typ: string) => setAktiv({ fragen: buildPruefung(count), typ });
+  const pool = fragenPool().length;
+  const start = (count: number, typ: string, sekProFrage?: number) => setAktiv({ fragen: buildPruefung(count), typ, sekProFrage });
 
   return (
     <div>
       <button onClick={onZurueck}>← Zurück</button>
       <h2>📝 Prüfungen</h2>
+      <p style={{ color: "var(--muted-c)", fontSize: 13 }}>Fragenpool: {pool} Fragen aus {EL_THEMEN.length} Themen.</p>
       <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
         <button onClick={() => start(5, "mini")}>⚡ Mini-Quiz — 5 Fragen</button>
         <button onClick={() => start(10, "theorie")}>📚 Theorieprüfung — 10 Fragen</button>
-        <button onClick={() => start(14, "gross")}>🏆 Grosse Prüfung — alle {EL_THEMEN.length} Themen</button>
+        <button onClick={() => start(10, "blitz", 20)}>⏱️ Blitz-Prüfung — 10 Fragen · 20 s pro Frage</button>
+        <button onClick={() => start(20, "gross")}>🏆 Grosse Prüfung — 20 Fragen quer durch alle Themen</button>
       </div>
       {letzteP.length > 0 && (
         <div>
@@ -515,12 +524,14 @@ function Pruefungen({ onZurueck }: { onZurueck: () => void }) {
   );
 }
 
-function PruefungAktiv({ fragen, typ, onFertig, onAbbruch }: { fragen: ElPruefungFrage[]; typ: string; onFertig: () => void; onAbbruch: () => void }) {
+function PruefungAktiv({ fragen, typ, sekProFrage, onFertig, onAbbruch }: { fragen: ElPruefungFrage[]; typ: string; sekProFrage?: number; onFertig: () => void; onAbbruch: () => void }) {
   const [, update] = useDB();
   const [current, setCurrent] = useState(0);
   const [richtig, setRichtig] = useState(0);
+  // -1 = Zeit abgelaufen (zählt als falsch, keine Antwort markiert)
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   const [fertig, setFertig] = useState(false);
+  const [restSek, setRestSek] = useState(sekProFrage ?? 0);
 
   const f = fragen[current];
 
@@ -541,6 +552,24 @@ function PruefungAktiv({ fragen, typ, onFertig, onAbbruch }: { fragen: ElPruefun
     }, 1200);
   };
 
+  useEffect(() => {
+    if (!sekProFrage || fertig || gewaehlt !== null) return;
+    setRestSek(sekProFrage);
+    const timer = setInterval(() => {
+      setRestSek((s) => {
+        if (s <= 1) {
+          clearInterval(timer);
+          antworten(-1);
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+    // Neustart nur pro Frage / nach Antwort — antworten() ist stabil genug dafür.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, gewaehlt, fertig, sekProFrage]);
+
   if (fertig) {
     const pct = Math.round((richtig / fragen.length) * 100);
     return (
@@ -558,7 +587,14 @@ function PruefungAktiv({ fragen, typ, onFertig, onAbbruch }: { fragen: ElPruefun
   return (
     <div>
       <button onClick={onAbbruch}>✕ Abbrechen</button>
-      <div style={{ color: "var(--muted-c)" }}>{current + 1} / {fragen.length}</div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ color: "var(--muted-c)" }}>{current + 1} / {fragen.length}</div>
+        {sekProFrage ? (
+          <div style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums", color: restSek <= 5 ? "#fb7185" : "var(--muted-c)" }}>
+            ⏱️ {restSek} s
+          </div>
+        ) : null}
+      </div>
       <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 8 }}>{f.ico} {f.thema}</div>
       <div style={{ fontWeight: 700, margin: "8px 0" }}>{f.frage}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -582,7 +618,7 @@ function PruefungAktiv({ fragen, typ, onFertig, onAbbruch }: { fragen: ElPruefun
       </div>
       {gewaehlt !== null && (
         <div style={{ marginTop: 10, color: gewaehlt === f.richtig ? "#16a34a" : "#dc2626" }}>
-          {gewaehlt === f.richtig ? "✅ Richtig! " : "❌ Falsch. "}{f.erkl}
+          {gewaehlt === f.richtig ? "✅ Richtig! " : gewaehlt === -1 ? "⏱️ Zeit abgelaufen. " : "❌ Falsch. "}{f.erkl}
         </div>
       )}
     </div>
@@ -634,6 +670,67 @@ function Statistiken({ onZurueck }: { onZurueck: () => void }) {
           })}
         </div>
       )}
+    </div>
+  );
+}
+
+/* ===== FORMELTRAINER (R3) ===== */
+function Formeltrainer({ onZurueck }: { onZurueck: () => void }) {
+  const [, update] = useDB();
+  const [aufgabe, setAufgabe] = useState<FormelAufgabe>(() => neueFormelAufgabe());
+  const [eingabe, setEingabe] = useState("");
+  const [ergebnis, setErgebnis] = useState<"richtig" | "falsch" | null>(null);
+  const [runde, setRunde] = useState({ richtig: 0, gesamt: 0 });
+
+  const pruefen = () => {
+    if (ergebnis !== null || eingabe.trim() === "") return;
+    const ok = pruefeFormelAntwort(aufgabe, parseFloat(eingabe.replace(",", ".")));
+    setErgebnis(ok ? "richtig" : "falsch");
+    setRunde((r) => ({ richtig: r.richtig + (ok ? 1 : 0), gesamt: r.gesamt + 1 }));
+    update(bumpBerechnung());
+  };
+
+  const naechste = () => {
+    setAufgabe(neueFormelAufgabe());
+    setEingabe("");
+    setErgebnis(null);
+  };
+
+  return (
+    <div>
+      <button onClick={onZurueck}>← Zurück</button>
+      <h2>🏋️ Formeltrainer</h2>
+      <p style={{ color: "var(--muted-c)", fontSize: 13 }}>
+        Rechne die Aufgabe und trage dein Ergebnis ein (1 % Toleranz). Runde: {runde.richtig}/{runde.gesamt} richtig.
+      </p>
+      <div style={{ padding: 14, border: "1px solid var(--border-c)", borderRadius: 10 }}>
+        <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 6 }}>{aufgabe.thema}</div>
+        <div style={{ fontWeight: 700, marginBottom: 10 }}>{aufgabe.frage}</div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <input
+            type="number"
+            inputMode="decimal"
+            step="any"
+            value={eingabe}
+            onChange={(e) => setEingabe(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && (ergebnis === null ? pruefen() : naechste())}
+            placeholder="Dein Ergebnis…"
+            aria-label={`Ergebnis in ${aufgabe.einheit}`}
+            disabled={ergebnis !== null}
+            style={{ width: 160 }}
+          />
+          <span style={{ color: "var(--muted-c)" }}>{aufgabe.einheit}</span>
+          {ergebnis === null
+            ? <button onClick={pruefen}>Prüfen</button>
+            : <button onClick={naechste}>Nächste Aufgabe →</button>}
+        </div>
+        {ergebnis !== null && (
+          <div style={{ marginTop: 10, color: ergebnis === "richtig" ? "#16a34a" : "#dc2626" }}>
+            {ergebnis === "richtig" ? "✅ Richtig!" : `❌ Nicht ganz — richtig wäre ${Number(aufgabe.loesung.toFixed(3))} ${aufgabe.einheit}.`}
+            <div style={{ color: "var(--muted-c)", marginTop: 4 }}>Lösungsweg: {aufgabe.weg}</div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
