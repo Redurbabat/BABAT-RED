@@ -23,8 +23,10 @@ import {
   type QuizFrage,
   type SrsBewertung,
 } from "../services/LernenService";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { TiltCard } from "../../../components/wow/TiltCard";
 
-const panel: React.CSSProperties = { background: "var(--panel)", border: "1px solid var(--border-c)", borderRadius: 10, padding: 16 };
+const panel: React.CSSProperties = { background: "var(--panel)", border: "1px solid var(--border-c)", borderRadius: 16, padding: 16, boxShadow: "0 8px 24px rgba(0,0,0,.18)", backdropFilter: "blur(8px)" };
 const panelTitle: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 };
 
 type Modus = "dashboard" | "wiederholen" | "quiz";
@@ -51,29 +53,37 @@ export function LernenView({ showToast }: { showToast: (msg: string) => void }) 
   }
 
   return (
-    <div>
-      <h1>🎒 Lernen</h1>
-      <p style={{ color: "var(--muted-c)", fontSize: 13, marginTop: -6, marginBottom: 16 }}>
-        Ziel: <b style={{ color: "var(--text-c)" }}>alle Fächer auf Note 6</b> — mit Wiederholung (SM-2), Lernplan und Quiz.
-      </p>
+    <div className="wow-view">
+      <AuroraBackground accent="#67e8f9" />
 
-      {/* Kennzahlen */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10, marginBottom: 14 }}>
-        <div style={{ ...panel, padding: "14px 16px" }}>
-          <div style={{ fontSize: 22, fontWeight: 650, color: stat.heuteFaellig ? "#e8b339" : "#3fb950" }}>{stat.heuteFaellig}</div>
-          <div style={{ fontSize: 12, color: "var(--muted-c)" }}>Karten heute fällig</div>
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Learning · Grade 6</p>
+          <h1>🎒 Lernen</h1>
+          <p>Ziel: <b>alle Fächer auf Note 6</b> — mit Wiederholung (SM-2), Lernplan und Quiz.</p>
         </div>
-        <div style={{ ...panel, padding: "14px 16px" }}>
-          <div style={{ fontSize: 22, fontWeight: 650 }}>{stat.kartenGelernt}/{stat.kartenGesamt}</div>
-          <div style={{ fontSize: 12, color: "var(--muted-c)" }}>Karten im Training</div>
-        </div>
-        <div style={{ ...panel, padding: "14px 16px" }}>
-          <div style={{ fontSize: 22, fontWeight: 650 }}>{stat.quizSchnitt}%</div>
-          <div style={{ fontSize: 12, color: "var(--muted-c)" }}>Quiz-Schnitt (letzte 10)</div>
-        </div>
+      </section>
+
+      {/* Kennzahlen als 3D-Karten */}
+      <div className="wow-grid cols-3 wow-scene" style={{ margin: "16px 0" }}>
+        <TiltCard className="wow-stat" style={{ ["--wow-card-accent" as string]: stat.heuteFaellig ? "#e8b339" : "#3fb950" } as React.CSSProperties}>
+          <span className="wow-stat-spark" aria-hidden="true">🔁</span>
+          <span className="wow-stat-value" style={{ ["--wow-card-accent" as string]: stat.heuteFaellig ? "#e8b339" : "#3fb950" } as React.CSSProperties}>{stat.heuteFaellig}</span>
+          <span className="wow-stat-detail">Karten heute fällig</span>
+        </TiltCard>
+        <TiltCard className="wow-stat" style={{ ["--wow-card-accent" as string]: "#67e8f9" } as React.CSSProperties}>
+          <span className="wow-stat-spark" aria-hidden="true">🃏</span>
+          <span className="wow-stat-value">{stat.kartenGelernt}/{stat.kartenGesamt}</span>
+          <span className="wow-stat-detail">Karten im Training</span>
+        </TiltCard>
+        <TiltCard className="wow-stat" style={{ ["--wow-card-accent" as string]: "#a78bfa" } as React.CSSProperties}>
+          <span className="wow-stat-spark" aria-hidden="true">❓</span>
+          <span className="wow-stat-value">{stat.quizSchnitt}%</span>
+          <span className="wow-stat-detail">Quiz-Schnitt (letzte 10)</span>
+        </TiltCard>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
+      <div className="wow-scene" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
         {/* Wiederholen */}
         <div style={panel}>
           <div style={panelTitle}>🔁 Wiederholung (SM-2)</div>
