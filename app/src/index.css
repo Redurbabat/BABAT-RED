@@ -1727,16 +1727,21 @@
   align-items: center;
   gap: 8px;
   text-align: left;
-  border-radius: 9px;
+  border-radius: 8px;
   border-color: transparent;
   background: transparent;
   color: #a7b0bf;
+  border-left: 3px solid transparent;
+  font-weight: 600;
 }
+
+.atlas-nav-btn:hover { color: var(--red-off-white); background: rgba(255, 255, 255, 0.04); }
 
 .atlas-nav-btn.active {
   color: var(--red-off-white);
-  border-color: color-mix(in srgb, #38bdf8 40%, transparent);
-  background: color-mix(in srgb, #38bdf8 14%, rgba(255, 255, 255, 0.05));
+  border-color: transparent;
+  border-left-color: #38bdf8;
+  background: color-mix(in srgb, #38bdf8 10%, rgba(255, 255, 255, 0.04));
 }
 
 .atlas-sidebar-fuss {
@@ -1829,15 +1834,17 @@
 .atlas-health-route { fill: none; stroke: rgba(251, 113, 133, 0.75); stroke-width: 1.2; stroke-dasharray: 2 1.4; }
 .atlas-ort-marker { font-size: 3.6px; fill: #fbbf24; }
 
-/* ÖV-Listen */
+/* ÖV-Listen — Linien-Signete im SBB-Stil: kompakt, eckig, kräftig */
 .atlas-linien-badge {
-  min-width: 30px;
-  padding: 2px 7px;
-  border-radius: 7px;
-  font-weight: 700;
-  font-size: 12px;
+  min-width: 34px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.02em;
   color: #0b1220;
   text-align: center;
+  box-shadow: inset 0 -1.5px 0 rgba(0, 0, 0, 0.22);
 }
 
 .atlas-linie-karte { border: 1px solid var(--border-c); border-radius: 12px; overflow: hidden; }
@@ -1895,20 +1902,62 @@
   background: color-mix(in srgb, var(--panel) 70%, transparent);
 }
 
-.atlas-abfahrten { display: flex; flex-direction: column; gap: 6px; }
+/* Abfahrtstafel im SBB-Stil: EINE ruhige Tafel, Zeilen mit feinen
+ * Trennlinien statt einzelner Boxen, Minuten rechtsbündig tabellarisch. */
+.atlas-abfahrten {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-c);
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+}
 
 .atlas-abfahrt-zeile {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
+  gap: 12px;
+  padding: 8px 12px;
   border: 1px solid var(--border-c);
   border-radius: 10px;
 }
 
-.atlas-abfahrt-ziel { flex: 1; font-weight: 500; }
+/* Innerhalb der Tafel: flache Zeilen mit feinen Trennlinien (SBB-Stil). */
+.atlas-abfahrten .atlas-abfahrt-zeile {
+  border: none;
+  border-radius: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-c) 55%, transparent);
+}
+.atlas-abfahrten .atlas-abfahrt-zeile:last-child { border-bottom: none; }
+.atlas-abfahrten .atlas-abfahrt-zeile:hover { background: rgba(255, 255, 255, 0.03); }
+
+.atlas-abfahrt-ziel {
+  flex: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .atlas-abfahrt-ziel.spaet { color: #fb7185; }
-.atlas-abfahrt-zeit { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.atlas-gleis-chip {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted-c);
+  border: 1px solid var(--border-c);
+  border-radius: 5px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+.atlas-abfahrt-zeit {
+  font-weight: 800;
+  font-size: 15px;
+  min-width: 52px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .atlas-abfahrt-zeit.spaet { color: #fb7185; }
 
 .atlas-ceo-zeile {

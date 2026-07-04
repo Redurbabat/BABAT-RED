@@ -152,6 +152,30 @@ function teilWissen(db: DB, heute: string): LifeScoreTeil {
   };
 }
 
+function teilZiele(db: DB): LifeScoreTeil {
+  const offene = (db.ziele || []).filter((z) => !z.done);
+  if (!offene.length) {
+    const erledigt = (db.ziele || []).filter((z) => z.done).length;
+    return {
+      id: "ziele", ico: "🎯", label: "Ziele", gewicht: 10,
+      wert: erledigt ? 100 : null,
+      detail: erledigt ? `alle ${erledigt} Ziele erreicht` : "keine Ziele angelegt",
+    };
+  }
+  // Fortschritt = Ø aus Prozent + erledigten Meilensteinen der offenen Ziele.
+  const werte = offene.map((z) => {
+    const ms = z.milestones || [];
+    const msPct = ms.length ? (ms.filter((m) => m.done).length / ms.length) * 100 : null;
+    return msPct === null ? z.pct : (z.pct + msPct) / 2;
+  });
+  const schnitt = werte.reduce((s, w) => s + w, 0) / werte.length;
+  return {
+    id: "ziele", ico: "🎯", label: "Ziele", gewicht: 10,
+    wert: clamp(schnitt),
+    detail: `${offene.length} aktive${offene.length === 1 ? "s" : ""} Ziel${offene.length === 1 ? "" : "e"} · Ø ${Math.round(schnitt)} % Fortschritt`,
+  };
+}
+
 /* ===== Gesamt ===== */
 
 export function berechneLifeScore(db: DB, jetzt = new Date()): LifeScoreErgebnis {
@@ -164,6 +188,7 @@ export function berechneLifeScore(db: DB, jetzt = new Date()): LifeScoreErgebnis
     teilGesundheit(db, heute, gestern),
     teilFinanzen(db, jetzt),
     teilWissen(db, heute),
+    teilZiele(db),
   ];
   const mitDaten = teile.filter((t) => t.wert !== null);
   const gewichtSumme = mitDaten.reduce((s, t) => s + t.gewicht, 0);
