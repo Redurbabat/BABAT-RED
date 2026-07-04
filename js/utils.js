@@ -38,7 +38,7 @@ function syncAuto(){ const s=DB.settings.sync; if(!s||!s.auto||!syncReady())retu
 /* ===================== HELFER ===================== */
 function storageBar(){ const used=new Blob([JSON.stringify(DB)]).size; const max=5*1024*1024; const pct=Math.min(100,(used/max*100)).toFixed(1); const col=pct>80?"var(--danger)":pct>50?"var(--warn)":"var(--accent2)"; const kb=(used/1024).toFixed(0); return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px"><span>💽 Speichernutzung</span><span>${kb} KB / 5000 KB (${pct}%)</span></div><div style="background:var(--panel2);border-radius:999px;height:8px;overflow:hidden"><div style="background:${col};width:${pct}%;height:100%;border-radius:999px;transition:width .4s"></div></div>${pct>80?`<p style="color:var(--danger);font-size:12px;margin-top:6px">⚠️ Speicher fast voll! Lösche alte Fotos oder PDFs.</p>`:""}</div>`; }
 function val(id){ const e=document.getElementById(id); return e?e.value.trim():""; }
-function esc(s){ return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+function esc(s){ return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
 function fmtDate(d){ if(!d)return""; const[y,m,day]=d.split("-"); return `${day}.${m}.${y}`; }
 function weekday(d){ return new Date(d).toLocaleDateString("de-DE",{weekday:"long"}); }
 function fileToB64(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); }
