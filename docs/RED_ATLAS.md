@@ -72,6 +72,34 @@ sprengen Phase 1 (Mock-Fokus, Bundle klein halten, `keine unnötigen Libraries`)
 Die SVG-Mock-Map kostet 0 kB Abhängigkeiten und wird in Phase 2 als EIN Bauteil
 (`AtlasMap.tsx`) ersetzt — Layer-Logik und alle anderen Bereiche bleiben.
 
+## Phase 2 — echte Karte: ✅ umgesetzt 2026-07-04
+
+**Entscheidung MapLibre GL (mit Messung):** Alternativen waren (a) MapLibre GL,
+(b) Leaflet (~40 kB, aber Raster-Tiles → externer Tile-Server nötig, weniger
+premium), (c) SVG behalten. Gewählt: **MapLibre GL 5 ohne Tile-Server** —
+alle Geodaten lokal, kein API-Key, keine externen Calls, offline-fähig.
+
+- **Bundle-Messung:** maplibre-gl = **273 kB gzip**, als eigener Lazy-Chunk —
+  lädt erst beim Öffnen der Karte; Haupt-Bundle unverändert. Geodaten-Chunks:
+  Kantone 35 kB, Schweiz 10.5 kB, Seen 6.8 kB (gzip), ebenfalls lazy.
+- **Echte Schweizer Geodaten:** `swiss-maps` (npm, swisstopo-basiert,
+  Stand 2024) → einmalig generiertes GeoJSON in `data/geo/` (26 Kantone,
+  22 Seen, Landesgrenze; WGS84, auf 4 Dezimalstellen gerundet ≈ 11 m).
+  Generator-Aufruf ist im Commit dokumentiert; Attribution © swisstopo
+  in der Karten-Fusszeile.
+- **Basel-Detaildaten:** echte Koordinaten für 21 Stationen + geografische
+  Linienverläufe (Tram 8/10, Bus 30, IC 3, S1/S3) in `data/geoPunkte.ts`
+  (~50 m Genauigkeit; Phase 3 ersetzt sie durch GTFS-Stops).
+- **Features:** dunkler Premium-Stil passend zu RED OS, Kantons-/Landesgrenzen,
+  Seen, ÖV-Linien mit Linienfarben, klickbare Stationen (→ Detailansicht),
+  Städte-/Wetter-Labels als DOM-Marker (kein Glyph-Server nötig), Health-Route,
+  Zoom-Buttons, flüssiges `flyTo` zwischen Schweiz- und Basel-Fokus,
+  Layer-Schalter wirken live auf die GL-Layer.
+- **Fallback:** Ohne WebGL schaltet die Karte automatisch auf das Phase-1-Schema
+  zurück; die Schema-Ansicht bleibt zusätzlich per Umschalter verfügbar
+  (keine Funktionalität entfernt).
+- **Screenshots möglich:** `preserveDrawingBuffer` aktiv (Canvas-Exporte).
+
 ## Zukünftige echte Datenquellen
 
 | Bereich | Quelle | Hinweis |
@@ -88,8 +116,8 @@ Calls ohne Erklärung; Keys nur lokal).
 
 ## Roadmap
 
-- **Phase 2 — echte Karte:** MapLibre GL (Begründung + Bundle-Messung vorlegen),
-  echte Schweizer Geodaten (swisstopo/OSM), Basel-Detaildaten, Karten-Suche.
+- **Phase 2 — echte Karte: ✅ erledigt** (siehe Abschnitt oben). Offen daraus:
+  Karten-Suche, Gemeinde-Ebene (municipalities liegen im swiss-maps-Paket bereit).
 - **Phase 3 — echter ÖV:** GTFS von opentransportdata.swiss (Import-Pipeline),
   echte Fahrpläne & Linien, Routen über deren Journey-API; AtlasService-Kern
   austauschen, UI bleibt.
