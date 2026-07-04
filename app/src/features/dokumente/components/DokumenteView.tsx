@@ -1,3 +1,4 @@
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { fmtDate } from "../../../utils/date";
@@ -86,8 +87,14 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
     mime.includes("pdf") ? "📕" : mime.startsWith("image/") ? "🖼️" : mime.startsWith("text/") ? "📄" : "📎";
 
   return (
-    <div>
-      <h1>Dokumente</h1>
+    <div className="wow-view">
+      <AuroraBackground accent="#a78bfa" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Documents</p>
+          <h1 style={{ margin: 0 }}>▧ Dokumente</h1>
+        </div>
+      </section>
 
       {/* Upload */}
       <div className="panel" style={{ marginBottom: 14 }}>

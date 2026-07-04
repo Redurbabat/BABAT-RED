@@ -24,6 +24,7 @@ import { Markdown, toggleCheckboxInText } from "./Markdown";
 import { GraphView } from "./GraphView";
 import { Denkpartner } from "./Denkpartner";
 import { paraVorschlag } from "../services/DenkpartnerService";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { exportiereVault } from "../services/VaultExport";
 import { VaultOrdnerSync } from "./VaultOrdnerSync";
 
@@ -90,7 +91,8 @@ export function WissenView({ showToast }: { showToast: (msg: string) => void }) 
   const railBtn: React.CSSProperties = { display: "flex", alignItems: "center", gap: 7, width: "100%", textAlign: "left", background: "transparent", border: "none", padding: "5px 8px", borderRadius: 7, fontSize: 13 };
 
   return (
-    <div>
+    <div className="wow-view">
+      <AuroraBackground accent="#a78bfa" />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
         <h1 style={{ margin: 0 }}>🧠 Wissen</h1>
         <div style={{ display: "flex", gap: 8 }}>
