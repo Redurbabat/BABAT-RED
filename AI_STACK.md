@@ -42,6 +42,7 @@
 | Continue / OpenHands | https://github.com/continuedev/continue · https://github.com/All-Hands-AI/OpenHands | nur Ideenquelle für Agent-Architektur — keine Installation geplant | 🟢/🟡 |
 | NotebookLM | https://notebooklm.google.com | externes Research-Werkzeug; keine privaten BABAT-Daten hochladen | 🟢 |
 | Docker / PostgreSQL / Redis / Nginx | offizielle Repos | BABAT RED einen eigenen Server bekommt (Self-Hosting). Vorher: bewusst NICHT | 🟢 |
+| GitNexus (Code-Wissensgraph) | https://github.com/abhigyanpatwari/GitNexus | Graphify nicht mehr reicht oder nicht mehr gepflegt wird — macht denselben Job (Code-Graph für KI-Agenten, 43k+ Sterne, 17 MCP-Tools); zwei Graph-Tools parallel wären doppelte Pflege ohne neue Fähigkeit. Achtung: PolyForm-Noncommercial-Lizenz (privat ok) | 🟡 (geprüft 2026-07-04) |
 
 ## 3. Verworfen
 
