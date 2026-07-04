@@ -1975,6 +1975,25 @@
   pointer-events: none;
 }
 
+/* Läden-Popup auf der Karte (Phase „Switzerland" Stufe 2) — dunkel, ruhig */
+.atlas-gl-popup .maplibregl-popup-content {
+  background: rgba(11, 18, 32, 0.96);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 197, 232, 0.28);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.atlas-gl-popup .maplibregl-popup-tip {
+  border-top-color: rgba(11, 18, 32, 0.96);
+  border-bottom-color: rgba(11, 18, 32, 0.96);
+}
+.atlas-gl-popup .popup-muted { color: var(--muted-c); }
+.atlas-gl-popup .popup-offen { color: #37b24d; font-weight: 700; }
+.atlas-gl-popup .popup-zu { color: #868e96; font-weight: 700; }
+
 /* RED Atlas Phase 3 — Live-ÖV */
 .atlas-live-badge {
   color: #4ade80;

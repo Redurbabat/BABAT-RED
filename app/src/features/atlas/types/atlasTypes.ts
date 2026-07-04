@@ -127,4 +127,5 @@ export type AtlasLayer =
   | "zug"
   | "wetter"
   | "orte"
-  | "health";
+  | "health"
+  | "laeden";

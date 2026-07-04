@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as MlMap, Marker as MlMarker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { ATLAS_LINIEN, ATLAS_STATIONEN } from "../data/atlasData";
+import { ATLAS_LAEDEN, LADEN_KETTEN } from "../data/atlasStoreData";
 import { FOKUS, linienVerlauf, STADT_KOORD, STATION_KOORD } from "../data/geoPunkte";
 import { HEALTH_ROUTEN, findeHealthRoute } from "../data/healthRouten";
+import { ladenStatus } from "../services/AtlasService";
 import type { AtlasLayer, AtlasWetter } from "../types/atlasTypes";
 
 /* Höhendaten fürs 3D-Gelände (Phase 5): offene Terrarium-Tiles aus dem
@@ -150,6 +152,47 @@ export function AtlasMapLibre({ layer, kompakt, wetter, dreiD, healthRouteId, on
           map.on("mouseenter", "stationen", () => { map.getCanvas().style.cursor = "pointer"; });
           map.on("mouseleave", "stationen", () => { map.getCanvas().style.cursor = ""; });
 
+          /* Läden (Phase „Switzerland" Stufe 2): Ketten-farbige Marker + dunkles Popup */
+          map.addSource("laeden", {
+            type: "geojson",
+            data: {
+              type: "FeatureCollection",
+              features: ATLAS_LAEDEN.map((l) => ({
+                type: "Feature" as const,
+                properties: { id: l.id, farbe: LADEN_KETTEN[l.kette].farbe },
+                geometry: { type: "Point" as const, coordinates: l.koordinaten },
+              })),
+            },
+          });
+          map.addLayer({
+            id: "laeden",
+            type: "circle",
+            source: "laeden",
+            layout: { visibility: "none" }, // Layer-Effekt schaltet gemäss Chips
+            paint: {
+              "circle-radius": 4.5,
+              "circle-color": ["get", "farbe"],
+              "circle-stroke-color": "#0b1220",
+              "circle-stroke-width": 1.4,
+            },
+          });
+          map.on("click", "laeden", (e) => {
+            const id = e.features?.[0]?.properties?.id as string | undefined;
+            const laden = ATLAS_LAEDEN.find((l) => l.id === id);
+            if (!laden) return;
+            const s = ladenStatus(laden);
+            new ml.Popup({ className: "atlas-gl-popup", closeButton: false, offset: 10 })
+              .setLngLat(laden.koordinaten)
+              .setHTML(
+                `<strong style="color:${s.kette.farbe}">${s.kette.label}</strong> ${laden.name.replace(/</g, "&lt;")}` +
+                `<br><span class="popup-muted">${laden.adresse.replace(/</g, "&lt;")}</span>` +
+                `<br><span class="${s.offen ? "popup-offen" : "popup-zu"}">${s.offen ? "●" : "○"} ${s.statusText}</span>`
+              )
+              .addTo(map);
+          });
+          map.on("mouseenter", "laeden", () => { map.getCanvas().style.cursor = "pointer"; });
+          map.on("mouseleave", "laeden", () => { map.getCanvas().style.cursor = ""; });
+
           /* Städte- und Wetter-Marker als DOM (kein Glyph-Server nötig).
            * Wetter-Text wird bei Live-Daten unten per Effekt nachgeführt. */
           for (const stadt of STADT_KOORD) {
@@ -209,6 +252,7 @@ export function AtlasMapLibre({ layer, kompakt, wetter, dreiD, healthRouteId, on
     sicht("stationen", oev || layer.includes("tram") || layer.includes("bus") || layer.includes("zug"));
     sicht("health-routen", layer.includes("health"));
     sicht("health-route-aktiv", layer.includes("health"));
+    sicht("laeden", layer.includes("laeden"));
     for (const m of marker.current) {
       m.el.getElement().style.display = m.art === "wetter" && !layer.includes("wetter") ? "none" : "";
     }

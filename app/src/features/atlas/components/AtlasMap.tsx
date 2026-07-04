@@ -33,6 +33,7 @@ const LAYER_DEFS: { id: AtlasLayer; label: string; ico: string }[] = [
   { id: "wetter", label: "Wetter", ico: "⛅" },
   { id: "orte", label: "Orte", ico: "📍" },
   { id: "health", label: "Health Routes", ico: "❤️" },
+  { id: "laeden", label: "Läden", ico: "🛒" },
 ];
 
 const STANDARD_LAYER: AtlasLayer[] = ["schweiz", "oev", "zug", "wetter"];
