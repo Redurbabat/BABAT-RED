@@ -4,3 +4,6 @@
 !.claude/README.md
 graphify-out/cache/
 .codex/hooks.json
+
+# Playwright-MCP Test-Artefakte (Screenshots/Snapshots)
+.playwright-mcp/
