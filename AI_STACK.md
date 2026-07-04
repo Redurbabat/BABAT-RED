@@ -31,7 +31,7 @@
 
 | Technologie | Link | Wird integriert, wenn … | Sicherheit |
 |---|---|---|---|
-| **MCP** (Model Context Protocol) | https://github.com/modelcontextprotocol | RED-Agenten von außen (Claude Code/Desktop) auf RED-Daten zugreifen sollen | 🟢 offiziell |
+| **MCP** (Model Context Protocol) | https://github.com/modelcontextprotocol | RED-Agenten von außen (Claude Code/Desktop) auf RED-Daten zugreifen sollen — **Stufenplan: `docs/RED_MCP_PLAN.md`** | 🟢 offiziell |
 | Geprüfte MCP-Server (Auswahl aus https://github.com/punkpeye/awesome-mcp-servers) | s. Link | MCP-Basis steht UND ein konkreter Bedarf besteht (z. B. GitHub-, Filesystem-Server); **jeder Server einzeln geprüft** | 🟡 pro Server prüfen |
 | Anthropic-Beispiele | https://github.com/anthropics | laufende Referenz beim Agenten-Ausbau — nur lesen, nichts installieren | 🟢 |
 | LangGraph (nur Konzepte) | https://github.com/langchain-ai/langgraph | der RED Council echte Multi-Agent-Ketten braucht; Muster übernehmen, Library nur falls Bridge/Server existiert | 🟢 |

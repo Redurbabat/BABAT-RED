@@ -12,6 +12,18 @@ export default defineConfig({
   build: {
     outDir: '../react',
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        // Vendor-Code ändert sich selten → eigener Chunk, bleibt im
+        // Browser-Cache über Deploys hinweg gültig. MapLibre bleibt bewusst
+        // draußen: es lädt weiterhin lazy erst mit der Atlas-Karte.
+        manualChunks(id: string) {
+          if (/node_modules[\\/](react|react-dom|scheduler|motion|framer-motion)[\\/]/.test(id)) {
+            return 'vendor';
+          }
+        },
+      },
+    },
   },
   resolve: {
     alias: {

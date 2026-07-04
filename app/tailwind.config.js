@@ -1,5 +1,3 @@
-import tailwindcss from 'tailwindcss';
-
 export default {
   content: [
     './index.html',
