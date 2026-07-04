@@ -278,6 +278,21 @@ export interface RedOs {
   lifeScore?: LifeScoreTag[];
   /** 📈 RED Invest AI (Finance-Space): Profil, Watchlist, Alarme, Positionen. Additiv/optional. */
   invest?: InvestState;
+  /** 🔮 KI-Persönlichkeit: vom Nutzer definierter Charakter, wirkt auf ALLE
+   * Agenten-Antworten (fliesst in baueSystemPrompt). Additiv/optional. */
+  persoenlichkeit?: KiPersoenlichkeit;
+}
+
+/* ===== 🔮 KI-Persönlichkeit ===== */
+export interface KiPersoenlichkeit {
+  aktiv: boolean;
+  anrede: string;       // wie RED den Nutzer anspricht, z. B. "Redur", "Chef", "du"
+  begruessung: string;  // eigene Begrüssung / Grundhaltung
+  denkweise: string;    // z. B. "pragmatisch, zahlenbasiert, langfristig"
+  werte: string;        // z. B. "Ehrlichkeit, Fokus, Eigenverantwortung"
+  humor: number;        // 0–100 (0 = ganz sachlich, 100 = viel Witz)
+  laenge: "knapp" | "ausgewogen" | "ausfuehrlich";
+  ton: "sachlich" | "freundlich" | "motivierend" | "locker";
 }
 
 /* ===== 📈 RED Invest AI — persönlicher Investment-Assistent =====

@@ -4,6 +4,7 @@ import { CloudSync } from "../../cloud/components/CloudSync";
 import { DatenpaketExport } from "./DatenpaketExport";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { Toggle, WowSection, WowRow } from "../../../components/wow/WowBits";
+import { KiPersoenlichkeitSektion } from "./KiPersoenlichkeitSektion";
 import {
   LANGS, THEMES, THEME_LABELS, applyFontSize, saveProfil, setFontSize,
   toggleDark, applyPresetTheme, resetTheme, saveSettings, setLang,
@@ -122,6 +123,9 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
           </span>
         </div>
       </WowSection>
+
+      {/* KI-Persönlichkeit */}
+      <KiPersoenlichkeitSektion showToast={showToast} />
 
       {/* Sicherheit */}
       <WowSection title="Sicherheit" icon="🔒">

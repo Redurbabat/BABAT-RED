@@ -1,6 +1,7 @@
 import type { DB } from "../../../database/schema";
 import type { RedAgent } from "../data/agents";
 import { CHARTA_KURZ, DOKTRIN } from "../data/doktrin";
+import { persoenlichkeitPrompt } from "./PersoenlichkeitService";
 import { baueKontext } from "./MemoryService";
 
 /* ============================================================
@@ -48,6 +49,7 @@ export function baueSystemPrompt(agent: RedAgent, db: DB): string {
     `Stil: ${agent.stil}`,
     `--- CHARTA (gilt für alle RED-Agenten) ---\n${CHARTA_KURZ}`,
     doktrin ? `--- DEIN BETRIEBSHANDBUCH (Kurzfassung${agent.handbuch ? ` von brain/agents/${agent.handbuch}` : ""}) ---\n${doktrin}` : "",
+    (() => { const pp = persoenlichkeitPrompt(db); return pp ? `--- PERSÖNLICHKEIT (vom Nutzer definiert) ---\n${pp}` : ""; })(),
     `Allgemeine Regeln: Antworte IMMER auf Deutsch. Erfinde keine Daten. Bei großen Entscheidungen: Alternativen + Empfehlung, dann fragen.`,
     `\n--- KONTEXT (Gedächtnis) ---\n${baueKontext(db)}`,
   ].filter(Boolean).join("\n\n");
