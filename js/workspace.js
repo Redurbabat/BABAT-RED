@@ -1,4 +1,4 @@
-﻿/* ===== WORKSPACE SYSTEM ===== */
+/* ===== WORKSPACE SYSTEM ===== */
 
 const WORKSPACES = [
   {
@@ -1629,105 +1629,6 @@ ${thisWeek.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px
 </div>`}`;
 }
 
-/* ===== LERNEN DASHBOARD ===== */
-function renderLernenDashboard(){
-  const el=document.getElementById("view-home");
-  const today=iso(new Date());
-  const gwh=DB.gewohnheiten||[];
-  const doneG=gwh.filter(g=>(g.checks||[]).includes(today)).length;
-  const fc=DB.flashcards||[];
-  const buecher=(DB.buecher||[]).filter(b=>b.status==="lese");
-  // language stats
-  const spDe=DB.sprachen?.de;
-  const spStreak=spDe?.streak||0;
-  const spNiv=spDe?.niveau||"–";
-  const spPct=spDe?Math.round(["A1","A2","B1","B2","C1","C2"].reduce((s,n)=>s+(spDe.niveauFortschritt?.[n]||0),0)/600*100):0;
-
-  el.innerHTML=`
-<div style="background:linear-gradient(135deg,#22c55e,#059669);border-radius:0 0 32px 32px;padding:20px 20px 36px;margin:-14px -16px 20px;color:#fff;position:relative;overflow:hidden">
-  <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,.06);border-radius:50%"></div>
-  <div style="font-size:13px;opacity:.8;font-weight:600;margin-bottom:16px">📚 LERNEN & ENTWICKLUNG</div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-    <div onclick="showWsTab('lernen','sprachen')" style="background:rgba(255,255,255,.2);border-radius:14px;padding:12px;text-align:center;cursor:pointer;backdrop-filter:blur(10px)">
-      <div style="font-size:24px;font-weight:800">🇩🇪 ${spNiv}</div>
-      <div style="font-size:11px;opacity:.8;margin-top:4px">Deutsch</div>
-    </div>
-    <div onclick="showWsTab('lernen','gewohnheiten')" style="background:rgba(255,255,255,.2);border-radius:14px;padding:12px;text-align:center;cursor:pointer;backdrop-filter:blur(10px)">
-      <div style="font-size:28px;font-weight:800">${doneG}/${gwh.length||0}</div>
-      <div style="font-size:11px;opacity:.8;margin-top:4px">Habits heute</div>
-    </div>
-    <div onclick="showWsTab('lernen','flashcards')" style="background:rgba(255,255,255,.2);border-radius:14px;padding:12px;text-align:center;cursor:pointer;backdrop-filter:blur(10px)">
-      <div style="font-size:28px;font-weight:800">${fc.length}</div>
-      <div style="font-size:11px;opacity:.8;margin-top:4px">Lernkarten</div>
-    </div>
-  </div>
-</div>
-
-<!-- Deutsch Widget -->
-<div onclick="showWsTab('lernen','sprachen')" class="card" style="padding:16px;margin-bottom:16px;cursor:pointer;border:2px solid rgba(34,197,94,.3)">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">🌍 SPRACHEN LERNEN</span>
-    <span style="font-size:12px;color:#22c55e;font-weight:600">Öffnen →</span>
-  </div>
-  <div style="display:flex;align-items:center;gap:14px">
-    <div style="font-size:36px">🇩🇪</div>
-    <div style="flex:1">
-      <div style="font-weight:800;font-size:15px">Deutsch · ${spNiv} → ${spDe?.ziel||"C2"}</div>
-      <div style="font-size:12px;color:var(--muted);margin-top:2px">🔥 ${spStreak} Tage · ${spPct}% gesamt</div>
-      <div style="height:4px;background:var(--border);border-radius:99px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${spPct}%;background:#22c55e;border-radius:99px;transition:width .5s"></div></div>
-    </div>
-  </div>
-  ${spDe?`<div style="display:flex;gap:8px;margin-top:12px">
-    <button onclick="event.stopPropagation();showWsTab('lernen','sprachen')" style="flex:1;padding:10px;border-radius:10px;background:#22c55e;color:#fff;border:none;font-size:13px;font-weight:700;cursor:pointer">▶ Weiterlernen</button>
-  </div>`:`<div style="text-align:center;margin-top:10px;font-size:13px;color:var(--muted)">Tippe um Deutsch zu starten 🚀</div>`}
-</div>
-
-${gwh.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">🏅 GEWOHNHEITEN HEUTE</span>
-    <span onclick="showWsTab('lernen','gewohnheiten')" style="font-size:12px;color:#22c55e;font-weight:600;cursor:pointer">Alle →</span>
-  </div>
-  ${gwh.map(g=>{const done=(g.checks||[]).includes(today);return`<div style="display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:${done?"rgba(34,197,94,.1)":"var(--panel2)"};margin-bottom:7px;border:1px solid ${done?"rgba(34,197,94,.3)":"transparent"}">
-    <div onclick="toggleGewohnheitDash('${g.id}')" style="width:22px;height:22px;border-radius:6px;border:2.5px solid ${done?"#22c55e":"var(--border)"};flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:${done?"#22c55e":"transparent"}">
-      ${done?`<span style="color:#fff;font-size:14px;line-height:1">✓</span>`:""}
-    </div>
-    <div style="flex:1;font-weight:600;font-size:13px;${done?"text-decoration:line-through;opacity:.6":""}">${esc(g.name)}</div>
-    <span style="font-size:11px;color:var(--muted)">${g.ico||"🏅"} ${(g.checks||[]).length}×</span>
-  </div>`}).join("")}
-</div>`:`<div class="card" style="text-align:center;color:var(--muted);padding:28px 16px">
-  <div style="font-size:40px;margin-bottom:8px">🏅</div>
-  <div style="margin-bottom:12px">Noch keine Gewohnheiten erstellt.</div>
-  <button onclick="showWsTab('lernen','gewohnheiten')" style="background:#22c55e;color:#fff;border:none;padding:11px 22px;border-radius:12px;font-weight:700;cursor:pointer;font-size:14px">Gewohnheit erstellen</button>
-</div>`}
-${buecher.length?`<div class="card" style="padding:14px 16px;margin-bottom:16px">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-    <span style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em">📖 AM LESEN</span>
-    <span onclick="showWsTab('lernen','buecher')" style="font-size:12px;color:#22c55e;font-weight:600;cursor:pointer">Alle →</span>
-  </div>
-  ${buecher.slice(0,3).map(b=>`<div style="display:flex;gap:10px;align-items:center;padding:9px;border-radius:12px;background:var(--panel2);margin-bottom:7px">
-    <div style="font-size:26px">${b.cover||"📖"}</div>
-    <div style="flex:1;min-width:0">
-      <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.title||"")}</div>
-      <div style="font-size:11px;color:var(--muted)">${esc(b.author||"")}</div>
-    </div>
-  </div>`).join("")}
-</div>`:""}
-
-<!-- XP LEVEL BAR -->
-${typeof renderXPBar==="function"?renderXPBar():""}
-
-<!-- STREAK HEATMAP -->
-<div id="lernenHeatmap" class="card" style="padding:14px 16px;margin-bottom:16px"></div>`;
-  // Render heatmap after DOM update
-  setTimeout(()=>{
-    const hel=document.getElementById("lernenHeatmap");
-    if(hel&&typeof renderHeatmap==="function"){
-      const gwDates=gwh.flatMap(g=>g.checks||[]);
-      renderHeatmap([...new Set(gwDates)],hel);
-    }
-  },50);
-}
-
 function learningModules(){
   return [
     ["Elektrotechnik","Spannung, Strom, Widerstand, Leistung und Messwerte sicher verstehen.","Ohm, P=U*I, kWh"],
@@ -1905,6 +1806,7 @@ function learningTutorMock(){
   out.innerHTML=`<strong>Mock-Antwort</strong><span>Zu deiner Frage: "${esc(q)}" wuerde der lokale Tutor spaeter Schritt fuer Schritt antworten. Fuer jetzt: Erklaere immer Funktion, Einsatzort, Pruefung und typische Fehler. Bei RCD/FI: Er vergleicht hin- und rueckfliessenden Strom und schaltet bei Differenz ab.</span>`;
 }
 
+/* ===== LERNEN DASHBOARD ===== */
 function renderLernenDashboard(){
   const el=document.getElementById("view-home");
   if(!el) return;
