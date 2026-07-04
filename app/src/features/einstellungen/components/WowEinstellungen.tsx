@@ -1,0 +1,157 @@
+import { useState } from "react";
+import { useDB } from "../../../hooks/useDB";
+import { CloudSync } from "../../cloud/components/CloudSync";
+import { DatenpaketExport } from "./DatenpaketExport";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { Toggle, WowSection, WowRow } from "../../../components/wow/WowBits";
+import {
+  LANGS, THEMES, THEME_LABELS, applyFontSize, saveProfil, setFontSize,
+  toggleDark, applyPresetTheme, resetTheme, saveSettings, setLang,
+} from "../services/EinstellungenService";
+
+/* ⚙️ Einstellungen im Instagram-Stil (Pilot): großer Profil-Hero mit
+ * Gradient-Ring, dann gruppierte Sektionen mit Icon-Zeilen, iOS-Toggles
+ * und Chips. Gleiche Logik wie zuvor (EinstellungenService). */
+export function WowEinstellungen({ showToast }: { showToast: (msg: string) => void }) {
+  const [db, update] = useDB();
+  const s = db.settings;
+  const t = db.theme;
+
+  const [name, setName] = useState(db.profil.name || "");
+  const [emoji, setEmoji] = useState(db.profil.emoji || "🙂");
+  const [email, setEmail] = useState(db.profil.email || "");
+  const [editProfil, setEditProfil] = useState(false);
+
+  const fontSize = s.fontSize || "mittel";
+  const notizen = db.redOs?.notizen?.length ?? 0;
+  const ziele = (db.ziele || []).length;
+  const streak = db.elektriker?.streak ?? 0;
+
+  return (
+    <div className="wow-view">
+      <AuroraBackground accent={t.accent || "#7dd3fc"} />
+
+      {/* Instagram-Profil-Hero */}
+      <div className="wow-profile-hero">
+        <div className="wow-avatar-ring"><span>{db.profil.emoji || "🙂"}</span></div>
+        <div className="wow-profile-meta">
+          <h2>{db.profil.name || "Dein Profil"}</h2>
+          <p>{db.profil.rolle || db.profil.email || "BABAT RED · Personal OS"}</p>
+          <div className="wow-profile-stats">
+            <div><strong>{notizen}</strong><small>Notizen</small></div>
+            <div><strong>{ziele}</strong><small>Ziele</small></div>
+            <div><strong>{streak}🔥</strong><small>Streak</small></div>
+          </div>
+        </div>
+        <button className="wow-btn primary" onClick={() => setEditProfil((v) => !v)}>
+          {editProfil ? "Schließen" : "Profil bearbeiten"}
+        </button>
+      </div>
+
+      {editProfil && (
+        <WowSection title="Profil bearbeiten" icon="👤">
+          <div style={{ padding: 18, display: "grid", gap: 12 }}>
+            <label className="wow-field"><span>Name</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} /></label>
+            <label className="wow-field"><span>Emoji / Avatar</span>
+              <input value={emoji} maxLength={4} onChange={(e) => setEmoji(e.target.value)} style={{ width: 90 }} /></label>
+            <label className="wow-field"><span>E-Mail</span>
+              <input type="email" value={email} placeholder="deine@email.ch" onChange={(e) => setEmail(e.target.value)} /></label>
+            <button className="wow-btn primary" style={{ justifySelf: "start" }}
+              onClick={() => { update(saveProfil(name, emoji, email)); setEditProfil(false); showToast("✅ Profil gespeichert!"); }}>
+              💾 Speichern
+            </button>
+          </div>
+        </WowSection>
+      )}
+
+      {/* Darstellung */}
+      <WowSection title="Darstellung" icon="🎨">
+        <WowRow icon="🌙" title="Dunkelmodus" sub={`Aktuell: ${t.mode}`}
+          right={<Toggle on={t.mode !== "hell"} label="Dunkelmodus" onChange={() => update(toggleDark())} />} />
+        <div className="wow-row">
+          <span className="wow-row-ico">🔤</span>
+          <span className="wow-row-text"><strong>Schriftgröße</strong></span>
+          <span className="wow-row-right">
+            {[["klein", "A"], ["mittel", "A"], ["gross", "A"]].map(([k, l], i) => (
+              <button key={k} className={`wow-chip${fontSize === k ? " active" : ""}`}
+                style={{ fontSize: 12 + i * 3 }}
+                onClick={() => { update(setFontSize(k)); applyFontSize(k); }}>{l}</button>
+            ))}
+          </span>
+        </div>
+        <div className="wow-row" style={{ flexWrap: "wrap" }}>
+          <span className="wow-row-ico">🎭</span>
+          <span className="wow-row-text"><strong>Farb-Themes</strong></span>
+          <span className="wow-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
+            {Object.keys(THEMES).map((k) => (
+              <button key={k} className="wow-chip" style={{ borderColor: THEMES[k].accent }}
+                onClick={() => update(applyPresetTheme(k))}>{THEME_LABELS[k]}</button>
+            ))}
+            <button className="wow-chip" onClick={() => update(resetTheme())}>↺</button>
+          </span>
+        </div>
+      </WowSection>
+
+      {/* Arbeit */}
+      <WowSection title="Arbeit & Zeit" icon="🏗️">
+        <NumRow icon="💶" label="Stundenlohn (CHF)" def={s.lohn} step={0.5} onCommit={(v) => update(saveSettings({ lohn: v }))} />
+        <NumRow icon="⏱️" label="Soll pro Tag (h)" def={s.sollProTag} step={0.5} onCommit={(v) => update(saveSettings({ sollProTag: v }))} />
+        <NumRow icon="📆" label="Soll pro Woche (h)" def={s.sollProWoche} step={0.5} onCommit={(v) => update(saveSettings({ sollProWoche: v }))} />
+        <NumRow icon="🚗" label="Kilometergeld (CHF/km)" def={s.kmRate} step={0.01} onCommit={(v) => update(saveSettings({ kmRate: v }))} />
+      </WowSection>
+
+      {/* Kalender */}
+      <WowSection title="Kalender" icon="📅">
+        <WowRow icon="🇩🇪" title="Deutsche Feiertage" sub="Automatisch anzeigen"
+          right={<Toggle on={!!s.feiertage} label="Feiertage" onChange={(v) => update(saveSettings({ feiertage: v }))} />} />
+        <WowRow icon="🇨🇭" title="Basel-Stadt Schulferien" sub="Im Kalender einblenden"
+          right={<Toggle on={!!s.baselFerien} label="Basel-Ferien" onChange={(v) => update(saveSettings({ baselFerien: v }))} />} />
+      </WowSection>
+
+      {/* Sprache */}
+      <WowSection title="Sprache" icon="🌍">
+        <div className="wow-row" style={{ flexWrap: "wrap" }}>
+          <span className="wow-row-ico">💬</span>
+          <span className="wow-row-text"><strong>App-Sprache</strong></span>
+          <span className="wow-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
+            {Object.entries(LANGS).map(([code, label]) => (
+              <button key={code} className={`wow-chip${(s.lang || "de") === code ? " active" : ""}`}
+                onClick={() => update(setLang(code))}>{label}</button>
+            ))}
+          </span>
+        </div>
+      </WowSection>
+
+      {/* Sicherheit */}
+      <WowSection title="Sicherheit" icon="🔒">
+        <NumRow icon="⏳" label="Auto-Sperre nach Minuten (0 = aus)" def={s.autoLockMin} step={1}
+          onCommit={(v) => update(saveSettings({ autoLockMin: Math.round(v) }))} />
+      </WowSection>
+
+      {/* Cloud + Datenpaket (bestehende Komponenten) */}
+      <WowSection title="Cloud & Daten" icon="☁️">
+        <div style={{ padding: 16 }}>
+          <CloudSync showToast={showToast} />
+          <DatenpaketExport showToast={showToast} />
+        </div>
+      </WowSection>
+    </div>
+  );
+}
+
+function NumRow({ icon, label, def, step, onCommit }: {
+  icon: string; label: string; def: number; step: number; onCommit: (v: number) => void;
+}) {
+  return (
+    <div className="wow-row">
+      <span className="wow-row-ico">{icon}</span>
+      <span className="wow-row-text"><strong>{label}</strong></span>
+      <span className="wow-row-right">
+        <input type="number" step={step} min={0} defaultValue={def || ""}
+          onBlur={(e) => onCommit(parseFloat(e.target.value) || 0)}
+          style={{ width: 96, background: "rgba(255,255,255,0.05)", border: "1px solid var(--wow-stroke)", borderRadius: 10, padding: "8px 10px", color: "var(--wow-ink)" }} />
+      </span>
+    </div>
+  );
+}

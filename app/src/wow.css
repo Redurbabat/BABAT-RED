@@ -1,0 +1,300 @@
+/* ============================================================
+   🪄 RED OS — „Maximal Wow" Theme (Pilot: Dashboard + Einstellungen)
+   3D-Tiefe, Glas, Aurora, Glow, Spring. Additiv & scoped auf .wow-*.
+   Ändert NICHTS an bestehenden Klassen — nur neue Optik dort, wo
+   die neuen Komponenten verwendet werden. Cloud/warm-premium Ton.
+   ============================================================ */
+
+:root {
+  --wow-accent: #7dd3fc;
+  --wow-accent-2: #a78bfa;
+  --wow-accent-3: #f0abfc;
+  --wow-warm: #f0a675;          /* Claude-warmer Akzent */
+  --wow-glass: rgba(255, 255, 255, 0.055);
+  --wow-glass-strong: rgba(255, 255, 255, 0.09);
+  --wow-stroke: rgba(255, 255, 255, 0.12);
+  --wow-ink: #f4f6fb;
+  --wow-muted: #9aa3b2;
+  --wow-radius: 22px;
+  --wow-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9), 0 2px 0 rgba(255, 255, 255, 0.05) inset;
+}
+
+/* ---------- Aurora-Hintergrund ---------- */
+.wow-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 120% at 15% 0%, rgba(30, 41, 82, 0.55), transparent 55%),
+    radial-gradient(120% 120% at 100% 100%, rgba(60, 25, 70, 0.5), transparent 55%),
+    #05060a;
+}
+.wow-blob {
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.6;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+.wow-blob-1 { top: -8%; left: -6%; background: radial-gradient(circle, var(--wow-accent), transparent 62%); }
+.wow-blob-2 { bottom: -12%; right: -8%; background: radial-gradient(circle, var(--wow-accent-2), transparent 62%); }
+.wow-blob-3 { top: 30%; left: 40%; background: radial-gradient(circle, var(--wow-warm), transparent 62%); opacity: 0.4; }
+.wow-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(120% 120% at 50% 20%, #000 30%, transparent 80%);
+}
+
+/* ---------- Perspektive-Wrapper ---------- */
+.wow-scene { perspective: 1400px; }
+.wow-grid {
+  display: grid;
+  gap: 18px;
+  perspective: 1400px;
+}
+.wow-grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.wow-grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+/* ---------- Glas-Karte mit 3D ---------- */
+.wow-card {
+  position: relative;
+  border-radius: var(--wow-radius);
+  background:
+    linear-gradient(160deg, var(--wow-glass-strong), var(--wow-glass) 60%),
+    rgba(12, 14, 22, 0.6);
+  border: 1px solid var(--wow-stroke);
+  box-shadow: var(--wow-shadow);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  overflow: hidden;
+  isolation: isolate;
+}
+.wow-card-inner { position: relative; z-index: 2; padding: 20px; }
+.wow-tilt { transform-style: preserve-3d; cursor: default; }
+
+/* wandernder Glanz-Reflex */
+.wow-glare {
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(
+    260px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.16), transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  mix-blend-mode: overlay;
+}
+.wow-tilt:hover .wow-glare { opacity: 1; }
+
+/* farbiger Rand-Glow je Karte (per --accent gesetzt) */
+.wow-card[data-accent]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(160deg, var(--wow-card-accent, var(--wow-accent)), transparent 55%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.7;
+  z-index: 1;
+}
+
+/* ---------- Dashboard: Hero ---------- */
+.wow-hero {
+  position: relative;
+  border-radius: 26px;
+  padding: 30px 28px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--wow-accent) 30%, transparent), transparent 60%),
+    linear-gradient(150deg, rgba(20, 24, 38, 0.9), rgba(10, 12, 20, 0.75));
+  border: 1px solid var(--wow-stroke);
+  box-shadow: var(--wow-shadow);
+  display: flex;
+  gap: 26px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.wow-hero-copy { flex: 1; min-width: 240px; }
+.wow-hero-eyebrow {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--wow-accent);
+}
+.wow-hero h1 {
+  font-size: clamp(26px, 4vw, 40px);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 8px 0 6px;
+  background: linear-gradient(120deg, #fff, #cbd5f5 60%, var(--wow-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.wow-hero p { color: var(--wow-muted); max-width: 46ch; }
+
+/* ---------- Stat-Kacheln ---------- */
+.wow-stat { min-height: 128px; }
+.wow-stat .wow-card-inner { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+.wow-stat-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wow-muted); }
+.wow-stat-value {
+  font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+  background: linear-gradient(120deg, #fff, var(--wow-card-accent, var(--wow-accent)));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.wow-stat-detail { font-size: 12.5px; color: var(--wow-muted); margin-top: auto; }
+.wow-stat-spark {
+  position: absolute; right: -10px; bottom: -10px; z-index: 1;
+  font-size: 92px; opacity: 0.08; filter: saturate(0);
+  transform: translateZ(0);
+}
+
+/* ---------- Space-Karten ---------- */
+.wow-space-card { min-height: 118px; }
+.wow-space-card .wow-card-inner { display: flex; flex-direction: column; gap: 8px; }
+.wow-space-ico {
+  width: 44px; height: 44px; border-radius: 14px;
+  display: grid; place-items: center; font-size: 20px; font-weight: 800;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--wow-card-accent, var(--wow-accent)) 40%, transparent), transparent);
+  border: 1px solid var(--wow-stroke);
+  box-shadow: 0 8px 24px -12px var(--wow-card-accent, var(--wow-accent));
+}
+.wow-space-card strong { font-size: 15px; }
+.wow-space-card small { color: var(--wow-muted); font-size: 12px; }
+
+/* ---------- Glow-Ring ---------- */
+.wow-ring { position: relative; display: grid; place-items: center; }
+.wow-ring svg { position: absolute; inset: 0; }
+.wow-ring-center { text-align: center; z-index: 1; }
+.wow-ring-center strong { font-size: 26px; font-weight: 800; display: block; letter-spacing: -0.02em; }
+.wow-ring-center small { font-size: 11px; color: var(--wow-muted); }
+
+/* ---------- iOS-Toggle ---------- */
+.wow-toggle {
+  width: 50px; height: 30px; border-radius: 999px; border: none;
+  background: rgba(255, 255, 255, 0.14); position: relative; cursor: pointer;
+  transition: background 0.25s ease; flex: none; padding: 0;
+}
+.wow-toggle.on { background: linear-gradient(120deg, var(--wow-accent), var(--wow-accent-2)); box-shadow: 0 0 18px -4px var(--wow-accent); }
+.wow-toggle-knob {
+  position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wow-toggle.on .wow-toggle-knob { transform: translateX(20px); }
+
+/* ---------- Instagram-Sektionen & Zeilen ---------- */
+.wow-section { margin-bottom: 22px; }
+.wow-section-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--wow-muted); margin: 0 0 10px 4px;
+}
+.wow-section-body {
+  border-radius: 18px; overflow: hidden;
+  background: linear-gradient(160deg, var(--wow-glass-strong), var(--wow-glass) 60%), rgba(12, 14, 22, 0.55);
+  border: 1px solid var(--wow-stroke);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.wow-row {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 15px 18px; text-align: left; color: var(--wow-ink);
+  background: transparent; border: none; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font: inherit;
+}
+.wow-section-body > .wow-row:last-child { border-bottom: none; }
+.wow-row.tappable { cursor: pointer; transition: background 0.15s ease; }
+.wow-row.tappable:hover { background: rgba(255, 255, 255, 0.05); }
+.wow-row-ico {
+  width: 38px; height: 38px; border-radius: 11px; flex: none;
+  display: grid; place-items: center; font-size: 18px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid var(--wow-stroke);
+}
+.wow-row-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wow-row-text strong { font-size: 14.5px; font-weight: 600; }
+.wow-row-text small { font-size: 12px; color: var(--wow-muted); }
+.wow-row-right { display: flex; align-items: center; gap: 10px; color: var(--wow-muted); }
+.wow-chevron { font-size: 22px; color: var(--wow-muted); line-height: 1; }
+.wow-row.danger .wow-row-text strong { color: #fb7185; }
+
+/* ---------- Instagram-Profil-Hero ---------- */
+.wow-profile-hero {
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  padding: 26px; margin-bottom: 22px; border-radius: 24px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--wow-accent) 26%, transparent), transparent 55%),
+    linear-gradient(150deg, rgba(20, 24, 38, 0.9), rgba(10, 12, 20, 0.7));
+  border: 1px solid var(--wow-stroke); box-shadow: var(--wow-shadow);
+}
+.wow-avatar-ring {
+  width: 92px; height: 92px; border-radius: 50%; flex: none; padding: 3px;
+  background: conic-gradient(from 210deg, var(--wow-accent), var(--wow-accent-3), var(--wow-warm), var(--wow-accent));
+  display: grid; place-items: center;
+  box-shadow: 0 0 34px -8px var(--wow-accent);
+}
+.wow-avatar-ring > span {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: rgba(8, 10, 16, 0.9); display: grid; place-items: center;
+  font-size: 40px;
+}
+.wow-profile-meta { flex: 1; min-width: 180px; }
+.wow-profile-meta h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 2px; }
+.wow-profile-meta p { color: var(--wow-muted); margin: 0; }
+.wow-profile-stats { display: flex; gap: 22px; margin-top: 12px; }
+.wow-profile-stats div { text-align: center; }
+.wow-profile-stats strong { font-size: 18px; font-weight: 800; display: block; }
+.wow-profile-stats small { font-size: 11px; color: var(--wow-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ---------- Wow-Buttons & Chips ---------- */
+.wow-btn {
+  border: 1px solid var(--wow-stroke); border-radius: 13px; padding: 10px 16px;
+  font-weight: 650; font-size: 13.5px; cursor: pointer; color: var(--wow-ink);
+  background: rgba(255, 255, 255, 0.06); transition: transform 0.15s ease, background 0.15s ease;
+}
+.wow-btn:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.1); }
+.wow-btn.primary {
+  background: linear-gradient(120deg, var(--wow-accent), var(--wow-accent-2));
+  border-color: transparent; color: #08101c;
+  box-shadow: 0 12px 30px -12px var(--wow-accent);
+}
+.wow-chip {
+  border: 1px solid var(--wow-stroke); border-radius: 999px; padding: 7px 14px;
+  font-size: 13px; font-weight: 600; cursor: pointer; color: var(--wow-ink);
+  background: rgba(255, 255, 255, 0.05); transition: all 0.15s ease;
+}
+.wow-chip.active { background: linear-gradient(120deg, var(--wow-accent), var(--wow-accent-2)); color: #08101c; border-color: transparent; }
+
+.wow-field { display: flex; flex-direction: column; gap: 6px; }
+.wow-field > span { font-size: 12px; font-weight: 600; color: var(--wow-muted); }
+.wow-field input, .wow-field select {
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--wow-stroke);
+  border-radius: 12px; padding: 11px 13px; color: var(--wow-ink); font: inherit;
+}
+.wow-field input:focus, .wow-field select:focus { outline: none; border-color: var(--wow-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--wow-accent) 25%, transparent); }
+
+.wow-view { position: relative; z-index: 0; }
+/* Direkter Inhalt liegt garantiert ÜBER der fixed Aurora (die auf z-index:-1 liegt). */
+.wow-view > * { position: relative; z-index: 1; }
+.wow-view > .wow-aurora { z-index: -1; }
+.wow-view-head { margin-bottom: 20px; }
+.wow-view-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+.wow-view-head p { color: var(--wow-muted); margin: 4px 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wow-blob { animation: none !important; }
+}
