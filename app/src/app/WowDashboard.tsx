@@ -53,6 +53,9 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
             <button className="wow-btn" onClick={() => onNavigate("simulator")}>
               🔮 Was-wäre-wenn
             </button>
+            <button className="wow-btn" onClick={() => onNavigate("creator")}>
+              🏗 Creator Studio
+            </button>
           </div>
         </div>
         <div className="wow-scene">
