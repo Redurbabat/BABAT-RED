@@ -53,6 +53,7 @@ const RedWissensGraph = lazy(() => import("../features/wissensgraph/RedWissensGr
 const RedAutoKarten = lazy(() => import("../features/autokarten/RedAutoKarten").then((m) => ({ default: m.RedAutoKarten })));
 const RedZeitkapsel = lazy(() => import("../features/zeitkapsel/RedZeitkapsel").then((m) => ({ default: m.RedZeitkapsel })));
 const RedPruefungsCoach = lazy(() => import("../features/pruefungscoach/RedPruefungsCoach").then((m) => ({ default: m.RedPruefungsCoach })));
+const RedWochenfilm = lazy(() => import("../features/wochenfilm/RedWochenfilm").then((m) => ({ default: m.RedWochenfilm })));
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -158,6 +159,7 @@ function App() {
         {tab === "autokarten" && <RedAutoKarten showToast={showToast} onNavigate={navigate} />}
         {tab === "zeitkapsel" && <RedZeitkapsel showToast={showToast} />}
         {tab === "pruefungscoach" && <RedPruefungsCoach showToast={showToast} onNavigate={navigate} />}
+        {tab === "wochenfilm" && <RedWochenfilm />}
         {tab === "home" && <HomeView onNavigate={(target) => navigate(target as TabId)} />}
 
         {tab === "learning" && <LearningOsOverview onNavigate={navigate} />}
