@@ -168,9 +168,14 @@ Der wichtigste neue Baustein aus dem Prompt, umsetzbar OHNE Strukturänderung:
   Thema), ⏱️ Blitz-Prüfung (10 Fragen, 20 s Countdown pro Frage, Zeitablauf =
   falsch), 🏋️ Formeltrainer (9 Aufgaben-Generatoren: Ohm/Leistung/Energie/
   Reihe/Parallel/Drehstrom, 1 % Toleranz, Lösungsweg, zählt auf `berechnungen`).
-  Verifiziert per tsc/oxlint/Playwright. Offen aus Phase B: Schwachstellen-
-  Training, Karteikarten aus Themen, Note-6-Rechner pro Fach, mehr Themen
-  (Messgeräte, Fehlerdiagnose, Schaltpläne).
+  Verifiziert per tsc/oxlint/Playwright.
+  **Stufe 2 ERLEDIGT (2026-07-04):** 🎯 Schwachstellen-Training (falsche
+  Antworten aus ALLEN Prüfungen werden protokolliert via `merkeFehler`;
+  Training zieht Fragen bevorzugt aus den Fehler-Themen, freigeschaltet ab
+  dem ersten Fehler) + 🃏 Karteikarten aus Themen (je Thema: 3 Frage-Karten
+  + 1 Formel-Karte, Dedupe über front, landen sofort SM-2-fällig in
+  `db.flashcards`). Offen aus Phase B: Note-6-Rechner pro Fach, mehr Themen
+  (Messgeräte, Fehlerdiagnose, Schaltpläne), Lernplan-Integration.
 - **R4 — Health OS Grundstufe:** nach `docs/RED_HEALTH_OS_BLUEPRINT.md`, ohne
   Medizinversprechen; PULSE-Agent erst danach.
 - **R5 — Brain-Ausbau:** Notiz-Export (.md), Karteikarten-Vorschläge, danach

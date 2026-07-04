@@ -13,7 +13,12 @@ import {
   bumpBerechnung,
   bumpSchaltung,
   buildPruefung,
+  buildSchwachstellenPruefung,
   fragenPool,
+  fuegeThemaKartenHinzu,
+  merkeFehler,
+  neueThemaKarten,
+  schwachThemen,
   neueFormelAufgabe,
   pruefeFormelAntwort,
   pruefungAbschliessen,
@@ -185,7 +190,7 @@ function ThemaDetail({ themaId, showToast, onZurueck }: { themaId: string; showT
         </div>
       )}
 
-      <div style={{ marginTop: 16 }}>
+      <div style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button
           onClick={() => {
             update(themaDone(t.id));
@@ -195,6 +200,18 @@ function ThemaDetail({ themaId, showToast, onZurueck }: { themaId: string; showT
           disabled={done}
         >
           {done ? "✅ Bereits als gelernt markiert" : "✅ Als gelernt markieren"}
+        </button>
+        <button
+          onClick={() => {
+            const n = neueThemaKarten(db, t.id).length;
+            update(fuegeThemaKartenHinzu(t.id));
+            showToast(`🃏 ${n} Karteikarte${n === 1 ? "" : "n"} angelegt — ab jetzt im SM-2-Wiederholen (Lernplan).`);
+          }}
+          disabled={neueThemaKarten(db, t.id).length === 0}
+        >
+          {neueThemaKarten(db, t.id).length === 0
+            ? "🃏 Karteikarten bereits erstellt"
+            : `🃏 ${neueThemaKarten(db, t.id).length} Karteikarten aus diesem Thema erstellen`}
         </button>
       </div>
     </div>
@@ -506,6 +523,19 @@ function Pruefungen({ onZurueck }: { onZurueck: () => void }) {
         <button onClick={() => start(10, "theorie")}>📚 Theorieprüfung — 10 Fragen</button>
         <button onClick={() => start(10, "blitz", 20)}>⏱️ Blitz-Prüfung — 10 Fragen · 20 s pro Frage</button>
         <button onClick={() => start(20, "gross")}>🏆 Grosse Prüfung — 20 Fragen quer durch alle Themen</button>
+        <button
+          onClick={() => setAktiv({ fragen: buildSchwachstellenPruefung(d, 10), typ: "schwachstellen" })}
+          disabled={!(d.fehler || []).length}
+        >
+          🎯 Schwachstellen-Training — 10 Fragen aus deinen Fehler-Themen
+        </button>
+        {(d.fehler || []).length
+          ? <p style={{ color: "var(--muted-c)", fontSize: 12, margin: 0 }}>
+              Deine Fehler-Themen: {schwachThemen(d).slice(0, 3).map(([t, n]) => `${t} (${n}×)`).join(" · ")}
+            </p>
+          : <p style={{ color: "var(--muted-c)", fontSize: 12, margin: 0 }}>
+              🎯 Schwachstellen-Training schaltet sich frei, sobald erste falsche Antworten protokolliert sind.
+            </p>}
       </div>
       {letzteP.length > 0 && (
         <div>
@@ -541,6 +571,7 @@ function PruefungAktiv({ fragen, typ, sekProFrage, onFertig, onAbbruch }: { frag
     const korrekt = idx === f.richtig;
     const neuRichtig = korrekt ? richtig + 1 : richtig;
     if (korrekt) setRichtig(neuRichtig);
+    else update(merkeFehler(f.thema, f.frage)); // speist das Schwachstellen-Training
     setTimeout(() => {
       if (current + 1 >= fragen.length) {
         update(pruefungAbschliessen(typ, neuRichtig, fragen.length));
