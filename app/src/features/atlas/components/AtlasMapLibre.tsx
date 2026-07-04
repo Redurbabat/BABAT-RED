@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as MlMap, Marker as MlMarker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { ATLAS_LINIEN, ATLAS_STATIONEN } from "../data/atlasData";
-import { FOKUS, LINIEN_VERLAUF, STADT_KOORD, STATION_KOORD } from "../data/geoPunkte";
+import { FOKUS, linienVerlauf, STADT_KOORD, STATION_KOORD } from "../data/geoPunkte";
 import { HEALTH_ROUTEN, findeHealthRoute } from "../data/healthRouten";
 import type { AtlasLayer, AtlasWetter } from "../types/atlasTypes";
 
@@ -81,8 +81,8 @@ export function AtlasMapLibre({ layer, kompakt, wetter, dreiD, healthRouteId, on
 
           /* ÖV-Linien mit echten Verläufen + Linienfarben */
           for (const linie of ATLAS_LINIEN) {
-            const verlauf = LINIEN_VERLAUF[linie.id];
-            if (!verlauf) continue;
+            const verlauf = linienVerlauf(linie.stationen);
+            if (verlauf.length < 2) continue;
             map.addSource(`linie-${linie.id}`, { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: verlauf } } });
             map.addLayer({
               id: `linie-${linie.id}`,

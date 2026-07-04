@@ -173,6 +173,24 @@ gesendet werden nur die fixen Stadt-Koordinaten.
   Highlight + fitBounds (Zoom 13), 3D an/aus (Terrain + Pitch, DEM-Tiles
   bewusst offline → kein Crash), Ticket→Finanzen; keine Exceptions.
 
+## Echtes BVB/BLT-Kernnetz (Roster, 2026-07-04)
+
+Auf Basis des offiziellen Liniennetzplans Basel (Fahrplan ab 14.12.2025) sind
+die **echten Kern-Tramlinien** hinterlegt (`data/atlasData.ts`): 1 (Bad. Bahnhof–
+Dreirosenbrücke), 2 (Eglisee–Binningen Kronenplatz), 3 (Birsfelden Hard–
+Saint-Louis F), 6 (Allschwil Dorf–Riehen Grenze), 8 (Neuweilerstrasse–Weil am
+Rhein D), 10 (Rodersdorf–Dornach), 11 (Aesch–Saint-Louis F), 14 (Pratteln–
+Dreirosenbrücke) + Bus 30 + IC 3 / S1 / S3. Liniennummern und Endstationen sind
+real; Linienfarben sind RED-Atlas-Zuordnungen (nicht die offiziellen BVB-Signete),
+Stationskoordinaten auf ~100 m nachgeschlagen, Streckengeometrie aus den
+Stationsketten abgeleitet (`geoPunkte.linienVerlauf`).
+
+> Der PDF-Liniennetzplan selbst ist **nicht importierbar** (reine Vektor-/
+> Bildgrafik ohne Text- oder Koordinatentabelle — 20 von 21 Seiten haben null
+> maschinenlesbaren Text). Die vollständige, authoritative Fassung (ALLE
+> Linien inkl. Nebennetz, echte Haltestellen-Koordinaten, offizielle Farben)
+> kommt über den **GTFS-Import in Phase 6** (opentransportdata.swiss).
+
 ## Zukünftige echte Datenquellen
 
 | Bereich | Quelle | Hinweis |
