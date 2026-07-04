@@ -523,3 +523,16 @@
 @media (prefers-reduced-motion: reduce) {
   .uni-stars, .uni-stars-2, .uni-core, .uni-planet-body { animation: none !important; }
 }
+
+/* 🎤 Mikrofon-Knopf beim Zuhören: sanft pulsierend, rot. */
+.mic-an {
+  background: rgba(251, 113, 133, 0.18) !important;
+  border-color: #fb7185 !important;
+  color: #fecdd3 !important;
+  animation: micPuls 1.2s ease-in-out infinite;
+}
+@keyframes micPuls {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.5); }
+  50% { box-shadow: 0 0 0 6px rgba(251, 113, 133, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .mic-an { animation: none; } }

@@ -4,6 +4,7 @@ import type { Entscheidung } from "../../database/schema";
 import { useDB } from "../../hooks/useDB";
 import { AuroraBackground } from "../../components/wow/AuroraBackground";
 import { TiltCard } from "../../components/wow/TiltCard";
+import { MicButton } from "../voice/MicButton";
 import {
   addEntscheidung, analysiereEntscheidung, entferneEntscheidung, kiVerfuegbar,
   leseEntscheidungen, optionScore, speichereKiAnalyse, waehleOption,
@@ -80,7 +81,10 @@ export function RedSimulator({ showToast }: { showToast: (m: string) => void; on
         <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>➕ Neue Entscheidung</h3>
         <label className="wow-field" style={{ marginBottom: 14 }}>
           <span>Deine Frage</span>
-          <input value={frage} onChange={(e) => setFrage(e.target.value)} placeholder="z. B. Soll ich ein neues Auto kaufen oder das alte behalten?" />
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <input value={frage} onChange={(e) => setFrage(e.target.value)} style={{ flex: 1 }} placeholder="z. B. Soll ich ein neues Auto kaufen oder das alte behalten?" />
+            <MicButton onText={setFrage} titel="Frage sprechen" />
+          </div>
         </label>
         <div className="wow-grid cols-2" style={{ gap: 14 }}>
           {builder.map((b, i) => (
