@@ -47,6 +47,7 @@ export type TabId =
   | "missionen"
   | "rat"
   | "autopilot"
+  | "wissensgraph"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -132,6 +133,7 @@ export const SPACES: SpaceDefinition[] = [
     tab: "knowledge",
     nav: [
       { id: "notes", label: "Notizen", icon: "□", tab: "knowledge" },
+      { id: "graph3d", label: "Graph 3D", icon: "🕸", tab: "wissensgraph" },
       { id: "projects", label: "Projekte", icon: "▤", tab: "projects" },
       { id: "docs", label: "Dokumente", icon: "▧", tab: "dokumente" },
       { id: "ai", label: "RED AI", icon: "AI", tab: "redai" },
@@ -301,6 +303,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   creator: "dashboard",
   missionen: "dashboard",
   autopilot: "dashboard",
+  wissensgraph: "knowledge",
   rat: "council",
   redai: "council",
   council: "council",
