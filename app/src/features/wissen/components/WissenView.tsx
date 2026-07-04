@@ -21,8 +21,10 @@ import {
 } from "../services/WissenService";
 import { Markdown, toggleCheckboxInText } from "./Markdown";
 import { GraphView } from "./GraphView";
+import { Denkpartner } from "./Denkpartner";
+import { paraVorschlag } from "../services/DenkpartnerService";
 
-type Ansicht = "liste" | "graph";
+type Ansicht = "liste" | "graph" | "denken";
 
 export function WissenView({ showToast }: { showToast: (msg: string) => void }) {
   const [db, update] = useDB();
@@ -90,6 +92,12 @@ export function WissenView({ showToast }: { showToast: (msg: string) => void }) 
         <div style={{ display: "flex", gap: 8 }}>
           <button onClick={oeffneDaily}>📅 Heute</button>
           <button onClick={oeffneWeekly}>🗓️ Woche</button>
+          <button
+            onClick={() => setAnsicht(ansicht === "denken" ? "liste" : "denken")}
+            style={ansicht === "denken" ? { background: "var(--accent-c)", color: "#fff" } : undefined}
+          >
+            🧠 Denken
+          </button>
           <button onClick={() => setAnsicht(ansicht === "graph" ? "liste" : "graph")}>
             {ansicht === "graph" ? "📄 Liste" : "🕸️ Graph"}
           </button>
@@ -97,7 +105,9 @@ export function WissenView({ showToast }: { showToast: (msg: string) => void }) 
         </div>
       </div>
 
-      {ansicht === "graph" ? (
+      {ansicht === "denken" ? (
+        <Denkpartner showToast={showToast} />
+      ) : ansicht === "graph" ? (
         <div className="panel">
           <GraphView
             notizen={alle}
@@ -190,6 +200,7 @@ export function WissenView({ showToast }: { showToast: (msg: string) => void }) 
                   setBearbeiten(true);
                   showToast("📐 Neue Notiz aus Vorlage erstellt.");
                 }}
+                showToast={showToast}
               />
             ) : (
               <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 24, textAlign: "center" }}>
@@ -205,7 +216,7 @@ export function WissenView({ showToast }: { showToast: (msg: string) => void }) 
 }
 
 function NotizEditor({
-  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage,
+  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, showToast,
 }: {
   notiz: WissenNotiz;
   alle: WissenNotiz[];
@@ -216,8 +227,16 @@ function NotizEditor({
   onArchiv: () => void;
   onOpen: (id: string) => void;
   onAusVorlage: () => void;
+  showToast: (m: string) => void;
 }) {
   const rueckLinks = backlinks(alle, notiz.titel).filter((n) => n.id !== notiz.id);
+
+  const einordnen = () => {
+    const v = paraVorschlag(alle, notiz.id);
+    const name = ORDNER.find((o) => o.id === v.ziel)?.name || v.ziel;
+    onUpdate({ ordner: v.ziel });
+    showToast(`📥→${name}: ${v.grund}`);
+  };
 
   return (
     <div>
@@ -237,6 +256,9 @@ function NotizEditor({
         <select value={notiz.ordner} onChange={(e) => onUpdate({ ordner: e.target.value as WissenOrdner })} style={{ width: "auto" }}>
           {ORDNER.map((o) => <option key={o.id} value={o.id}>{o.ico} {o.name}</option>)}
         </select>
+        {notiz.ordner === "inbox" && !notiz.vorlage && (
+          <button onClick={einordnen} title="PARA-Vorschlag: passenden Ordner wählen">📥 Einordnen</button>
+        )}
         {notiz.vorlage && (
           <button onClick={onAusVorlage} style={{ background: "var(--accent-c)", color: "#fff" }}>
             📐 Neue Notiz aus Vorlage
