@@ -48,6 +48,7 @@ export type TabId =
   | "rat"
   | "autopilot"
   | "wissensgraph"
+  | "autokarten"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -100,6 +101,7 @@ export const SPACES: SpaceDefinition[] = [
       { id: "subjects", label: "Fächer & Prüfungen", icon: "▦", tab: "schule" },
       { id: "electrical", label: "Elektrotechnik", icon: "⚡", tab: "elektriker" },
       { id: "cards", label: "Karteikarten", icon: "▣", tab: "flashcards" },
+      { id: "autocards", label: "Auto-Karten", icon: "🎴", tab: "autokarten" },
       { id: "plan", label: "Lernplan", icon: "◷", tab: "lernen" },
       { id: "languages", label: "Sprachen", icon: "文", tab: "sprachen" },
       { id: "teacher", label: "KI-Lehrer", icon: "AI", tab: "redai" },
@@ -304,6 +306,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   missionen: "dashboard",
   autopilot: "dashboard",
   wissensgraph: "knowledge",
+  autokarten: "learning",
   rat: "council",
   redai: "council",
   council: "council",

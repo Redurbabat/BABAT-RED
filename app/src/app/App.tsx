@@ -50,6 +50,7 @@ const RedMissionen = lazy(() => import("../features/missionen/RedMissionen").the
 const RedRat = lazy(() => import("../features/rat/RedRat").then((m) => ({ default: m.RedRat })));
 const RedAutopilot = lazy(() => import("../features/autopilot/RedAutopilot").then((m) => ({ default: m.RedAutopilot })));
 const RedWissensGraph = lazy(() => import("../features/wissensgraph/RedWissensGraph").then((m) => ({ default: m.RedWissensGraph })));
+const RedAutoKarten = lazy(() => import("../features/autokarten/RedAutoKarten").then((m) => ({ default: m.RedAutoKarten })));
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -152,6 +153,7 @@ function App() {
         {tab === "rat" && <RedRat showToast={showToast} />}
         {tab === "autopilot" && <RedAutopilot showToast={showToast} onNavigate={navigate} />}
         {tab === "wissensgraph" && <RedWissensGraph showToast={showToast} onNavigate={navigate} />}
+        {tab === "autokarten" && <RedAutoKarten showToast={showToast} onNavigate={navigate} />}
         {tab === "home" && <HomeView onNavigate={(target) => navigate(target as TabId)} />}
 
         {tab === "learning" && <LearningOsOverview onNavigate={navigate} />}
