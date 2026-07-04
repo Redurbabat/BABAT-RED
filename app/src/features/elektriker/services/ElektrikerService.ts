@@ -1,4 +1,5 @@
 import type { DB, Elektriker } from "../../../database/schema";
+import { uid } from "../../../database/store";
 import { iso } from "../../../utils/date";
 import { EL_EXTRA_UEBUNGEN, EL_SIM_COMPS, EL_THEMEN } from "../data/elektrikerData";
 
@@ -82,6 +83,70 @@ export function fragenPool(): ElPruefungFrage[] {
 export function buildPruefung(count: number): ElPruefungFrage[] {
   const alle = fragenPool();
   return alle.sort(() => Math.random() - 0.5).slice(0, Math.min(count, alle.length));
+}
+
+/* ===== SCHWACHSTELLEN-TRAINING (R3 Stufe 2) ===== */
+
+/** Falsche Antwort protokollieren (auch aus Prüfungen — Thema als Titel). */
+export function merkeFehler(thema: string, frage: string) {
+  return (db: DB) => {
+    const d = elDB(db);
+    d.fehler.push({ datum: iso(new Date()), thema, frage });
+  };
+}
+
+/** Fehler-Themen (Titel), häufigste zuerst. */
+export function schwachThemen(d: Elektriker): [string, number][] {
+  const proThema: Record<string, number> = {};
+  (d.fehler || []).forEach((f) => { proThema[f.thema] = (proThema[f.thema] || 0) + 1; });
+  return Object.entries(proThema).sort((a, b) => b[1] - a[1]);
+}
+
+/** Prüfung gezielt aus den Fehler-Themen; Rest wird zufällig aufgefüllt. */
+export function buildSchwachstellenPruefung(d: Elektriker, count: number): ElPruefungFrage[] {
+  const schwach = new Set(schwachThemen(d).map(([titel]) => titel));
+  const pool = fragenPool();
+  const prio = pool.filter((f) => schwach.has(f.thema)).sort(() => Math.random() - 0.5);
+  const rest = pool.filter((f) => !schwach.has(f.thema)).sort(() => Math.random() - 0.5);
+  return [...prio, ...rest].slice(0, Math.min(count, pool.length));
+}
+
+/* ===== KARTEIKARTEN AUS THEMEN (R3 Stufe 2) ===== */
+export interface ThemaKarte {
+  front: string;
+  back: string;
+}
+
+/** Alle Karteikarten, die ein Thema hergibt (Fragen + Formel-Karte). */
+export function themaKarten(themaId: string): ThemaKarte[] {
+  const t = EL_THEMEN.find((x) => x.id === themaId);
+  if (!t) return [];
+  const fragen = [t.uebung, ...(EL_EXTRA_UEBUNGEN[t.id] || [])].map((u) => ({
+    front: `⚡ ${u.frage}`,
+    back: `${u.antworten[u.richtig]} — ${u.erkl}`,
+  }));
+  const formelKarte = t.formeln.length
+    ? [{ front: `⚡ ${t.titel}: Wie lauten die wichtigsten Formeln?`, back: t.formeln.join(" · ") }]
+    : [];
+  return [...fragen, ...formelKarte];
+}
+
+/** Nur die Karten, die noch nicht in db.flashcards existieren (Dedupe über front). */
+export function neueThemaKarten(db: DB, themaId: string): ThemaKarte[] {
+  const vorhanden = new Set((db.flashcards || []).map((k) => k.front));
+  return themaKarten(themaId).filter((k) => !vorhanden.has(k.front));
+}
+
+/** Neue Themen-Karten als echte Lernkarten anlegen (sofort SM-2-fällig). */
+export function fuegeThemaKartenHinzu(themaId: string) {
+  return (db: DB) => {
+    const neu = neueThemaKarten(db, themaId);
+    if (!neu.length) return;
+    db.flashcards = [
+      ...(db.flashcards || []),
+      ...neu.map((k) => ({ id: uid(), fachId: "", front: k.front, back: k.back })),
+    ];
+  };
 }
 
 export function pruefungAbschliessen(typ: string, richtig: number, total: number) {
