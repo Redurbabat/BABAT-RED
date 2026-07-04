@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { useDB } from "../../../hooks/useDB";
 import { useToast } from "../../../hooks/useToast";
 import {
@@ -48,8 +49,14 @@ export function SchuleView({ showToast }: SchuleViewProps) {
   const f = faecher.find((x) => x.id === openFach) || null;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <h2 style={{ marginTop: 0 }}>🎓 Schule</h2>
+    <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <AuroraBackground accent="#67e8f9" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Learning</p>
+          <h1 style={{ margin: 0 }}>🎓 Schule</h1>
+        </div>
+      </section>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {(["faecher", "stundenplan", "hausaufgaben", "todos", "bericht", "pruefungen"] as Mode[]).map((m) => (
           <button
