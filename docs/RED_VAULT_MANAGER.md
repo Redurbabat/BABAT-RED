@@ -1,0 +1,79 @@
+# RED Vault-Manager — Regeln für das Second Brain
+
+> Verbindliche Doktrin für die KI-gestützte Pflege des Knowledge-Space von
+> BABAT RED (In-App-„Obsidian": `app/src/features/wissen/`, Notizen in
+> `DB.redOs.notizen`) und für den Export in einen echten Obsidian-Vault
+> (`⬇️ Obsidian`-Export → `services/VaultExport.ts`).
+
+## Oberste Regel
+
+Der Vault ist die einzige Quelle der Wahrheit. Jede Information, die dauerhaft
+gebraucht wird, gehört als Notiz in den Vault — nicht nur in einen Chat.
+
+## Grundregeln
+
+- **Keine Duplikate:** Vor dem Anlegen prüfen, ob eine passende Notiz existiert
+  (`findeNotiz`, `sucheNotizen`, `findeDuplikate`). Vorhandene Notiz aktualisieren
+  statt eine zweite anzulegen.
+- **Sinnvolle, eindeutige Titel.** Der Titel ist die Wikilink-Adresse.
+- **Keine Informationsinseln:** Jede Notiz soll mindestens eine `[[Verbindung]]`
+  zu einer thematisch passenden Notiz haben, sofern sinnvoll. Neue Verbindungen
+  in BEIDEN Notizen ergänzen.
+- **Tags & Frontmatter konsequent** nutzen (Typ, Thema, Quelle).
+- **Quellen dokumentieren.**
+- **An der richtigen Stelle einordnen** (Ordnerstruktur unten).
+
+## Struktur (nummerierter Vault)
+
+```
+00 Inbox        Unsortiertes, schnell erfasst
+01 Wissen       Dauerhaftes Wissen (Konzepte, Fakten, Areas/Resources)
+02 Projekte     Aktive Vorhaben mit Ziel
+03 Personen     Menschen (Kontakte, Beziehungen)
+04 Unternehmen  Firmen/Organisationen
+05 KI           Prompts, Agenten, KI-Notizen
+06 Finanzen     Finanz-Wissen (kein Kontostand — sensibel)
+07 Gesundheit   Gesundheits-Wissen (keine Diagnosen — sensibel)
+08 Vorlagen     Templates
+99 Archiv        Abgeschlossenes/Veraltetes
+```
+
+Der In-App-Space nutzt aktuell PARA (Inbox/Projekte/Bereiche/Ressourcen/Archiv);
+der Export mappt PARA → nummerierte Struktur. Ausbau der In-App-Ordner auf die
+volle nummerierte Struktur ist Stufe 2 (additiv, ohne bestehende Notizen zu
+brechen).
+
+## Beim Erstellen einer Notiz
+
+1. Titel wählen. 2. Auf Duplikat prüfen. 3. Frontmatter setzen
+(Typ/Tags/Quelle/Datum). 4. `[[Wikilinks]]` zu verwandten Notizen. 5. Tags.
+6. Falls nötig, verwandte Notizen aktualisieren (Gegen-Link).
+
+## Beim Bearbeiten
+
+Neue Info zu einem Thema → vorhandene Notiz finden → aktualisieren → neue
+Verbindungen anlegen → Links prüfen → Zusammenfassung anpassen.
+
+## Projekte
+
+Projekt-Notizen mit Wissen, Personen, Aufgaben (`- [ ]`), Dateien,
+Entscheidungen und Quellen verknüpfen.
+
+## Sicherheit (gilt hier besonders)
+
+- Sensible Bereiche (Finanzen-Details, Gesundheit, Passwörter, Tagebuch)
+  nur auf ausdrücklichen Auftrag als Wissen ablegen; keine echten Kontostände,
+  Diagnosen oder Geheimnisse in Klartext-Notizen erfinden.
+- Unsicheres mit `(?)` markieren. Fakten und Vermutungen trennen.
+
+## Langfristiges Ziel
+
+Aus dem Vault ein vollständiges Second Brain bauen, das sich mit jeder
+Unterhaltung verbessert: konsistent, verlinkt, ohne Informationsinseln.
+
+## Obsidian-Brücke
+
+`⬇️ Obsidian`-Export erzeugt einen echten, entpackbaren Vault (`.zip`):
+je Notiz eine `.md` mit YAML-Frontmatter, erhaltenen `[[Wikilinks]]` und `#tags`,
+in der nummerierten Ordnerstruktur — direkt in Obsidian öffenbar. Umgekehrter
+Import (Obsidian → RED OS) und echte Zwei-Wege-Sync sind spätere Stufen.

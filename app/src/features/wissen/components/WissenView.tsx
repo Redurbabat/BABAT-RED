@@ -23,6 +23,7 @@ import { Markdown, toggleCheckboxInText } from "./Markdown";
 import { GraphView } from "./GraphView";
 import { Denkpartner } from "./Denkpartner";
 import { paraVorschlag } from "../services/DenkpartnerService";
+import { exportiereVault } from "../services/VaultExport";
 
 type Ansicht = "liste" | "graph" | "denken";
 
@@ -100,6 +101,23 @@ export function WissenView({ showToast }: { showToast: (msg: string) => void }) 
           </button>
           <button onClick={() => setAnsicht(ansicht === "graph" ? "liste" : "graph")}>
             {ansicht === "graph" ? "📄 Liste" : "🕸️ Graph"}
+          </button>
+          <button
+            onClick={() => {
+              const echte = alle.filter((n) => !n.vorlage).length;
+              if (!echte) { showToast("Noch keine Notizen zum Exportieren."); return; }
+              const { blob, anzahl } = exportiereVault(alle);
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = "RED-OS-Vault.zip";
+              a.click();
+              URL.revokeObjectURL(url);
+              showToast(`⬇️ Obsidian-Vault exportiert (${anzahl} Dateien).`);
+            }}
+            title="Alle Notizen als Obsidian-kompatiblen .md-Vault (.zip) herunterladen"
+          >
+            ⬇️ Obsidian
           </button>
           <button onClick={neu} style={{ background: "var(--accent-c)", color: "#fff" }}>＋ Notiz</button>
         </div>
