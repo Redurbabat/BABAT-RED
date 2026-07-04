@@ -1,5 +1,6 @@
 import type { DB } from "../../../database/schema";
 import type { RedAgent } from "../data/agents";
+import { CHARTA_KURZ, DOKTRIN } from "../data/doktrin";
 import { baueKontext } from "./MemoryService";
 
 /* ============================================================
@@ -36,6 +37,8 @@ function fuerOllama(messages: ChatMessage[]): unknown[] {
 }
 
 export function baueSystemPrompt(agent: RedAgent, db: DB): string {
+  // Doktrin = verdichtetes Betriebshandbuch aus brain/agents (data/doktrin.ts).
+  const doktrin = DOKTRIN[agent.id];
   return [
     `Du bist ${agent.name} ${agent.emoji}, ein Agent im persönlichen KI-Betriebssystem BABAT RED.`,
     `Rolle: ${agent.rolle}`,
@@ -43,9 +46,11 @@ export function baueSystemPrompt(agent: RedAgent, db: DB): string {
     `Deine Regeln:\n${agent.regeln.map((r) => `- ${r}`).join("\n")}`,
     `Arbeitsweise: ${agent.arbeitsweise}`,
     `Stil: ${agent.stil}`,
+    `--- CHARTA (gilt für alle RED-Agenten) ---\n${CHARTA_KURZ}`,
+    doktrin ? `--- DEIN BETRIEBSHANDBUCH (Kurzfassung${agent.handbuch ? ` von brain/agents/${agent.handbuch}` : ""}) ---\n${doktrin}` : "",
     `Allgemeine Regeln: Antworte IMMER auf Deutsch. Erfinde keine Daten. Bei großen Entscheidungen: Alternativen + Empfehlung, dann fragen.`,
     `\n--- KONTEXT (Gedächtnis) ---\n${baueKontext(db)}`,
-  ].join("\n\n");
+  ].filter(Boolean).join("\n\n");
 }
 
 /** Header für Ollama/Bridge — fügt das optionale Bridge-Secret hinzu. */

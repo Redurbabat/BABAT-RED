@@ -76,6 +76,39 @@ export function teamBefund(db: DB): Record<string, AgentBefund> {
       text: s.wissen.notizen ? `${s.wissen.notizen} Notizen im Brain vernetzt` : "Brain noch leer — erste Notiz anlegen",
       dringlich: false, bereich: "knowledge",
     },
+    /* Die 8 neuen Handbuch-Agenten (2026-07-04) — Basis-Befunde. */
+    crypto: {
+      text: "Krypto nüchtern im Blick — Kurse & Alarme im Invest AI",
+      dringlich: false, bereich: "investai",
+    },
+    investment: {
+      text: "Bereit für Unternehmens-Tiefenanalysen (Burggraben, Zahlen)",
+      dringlich: false, bereich: "investai",
+    },
+    marketing: {
+      text: "Bereit für realistische Content-Pläne",
+      dringlich: false, bereich: "redai",
+    },
+    youtube: {
+      text: "Bereit für Ideen, Skripte, Titel & SEO",
+      dringlich: false, bereich: "redai",
+    },
+    dokumente: {
+      text: "Ablage bereit — Rechnungen, Verträge, Fristen",
+      dringlich: false, bereich: "dokumente",
+    },
+    automation: {
+      text: "Daily/Weekly-Automatik im Blick",
+      dringlich: false, bereich: "redai",
+    },
+    navigator: {
+      text: "Kennt jeden Ort im System — einfach fragen, wo etwas liegt",
+      dringlich: false, bereich: "dashboard",
+    },
+    voice: {
+      text: "Die Stimme von RED — bereit fürs Gespräch",
+      dringlich: false, bereich: "redai",
+    },
   };
 }
 
