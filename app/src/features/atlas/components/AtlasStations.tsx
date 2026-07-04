@@ -2,6 +2,7 @@ import { useDB } from "../../../hooks/useDB";
 import { RedButton, RedPanel } from "../../../components/red-os/RedOsUi";
 import { abfahrten, findeLinie, findeStation, leseAtlas, toggleFavorit } from "../services/AtlasService";
 import { useLiveAbfahrten } from "../hooks/useLiveAbfahrten";
+import { AtlasAbfahrtstafel } from "./AtlasAbfahrtstafel";
 
 const STATUS_TEXT = {
   live: "📡 LIVE · transport.opendata.ch · Auto-Refresh 60 s",
@@ -64,18 +65,7 @@ export function AtlasStations({ stationId, liveName, onZurueck, onStation }: {
         <p className={status === "live" ? "atlas-live-badge" : "red-muted"} style={{ fontSize: 12, marginBottom: 8 }}>
           {STATUS_TEXT[status]}
         </p>
-        <div className="atlas-abfahrten">
-          {liste.map((a, i) => (
-            <div key={`${a.linieId}-${i}`} className="atlas-abfahrt-zeile">
-              <span className="atlas-linien-badge" style={{ background: a.farbe }}>{a.linieName}</span>
-              <span className="atlas-abfahrt-ziel">{a.ziel}</span>
-              {a.gleis && <span className="atlas-gleis-chip">Gl. {a.gleis}</span>}
-              <span className={`atlas-abfahrt-zeit${a.status === "verspaetet" ? " spaet" : ""}`}>
-                {a.inMin}′{a.status === "verspaetet" ? ` (+${a.verspaetungMin})` : ""}
-              </span>
-            </div>
-          ))}
-        </div>
+        <AtlasAbfahrtstafel liste={liste} />
       </RedPanel>
 
       {anschluesse.length > 0 && (

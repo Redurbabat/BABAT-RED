@@ -3,6 +3,7 @@ import { RedPanel } from "../../../components/red-os/RedOsUi";
 import { abfahrten, findeLinie, findeStation, leseAtlas, netzStatus, wetterHeute } from "../services/AtlasService";
 import { useLiveAbfahrten } from "../hooks/useLiveAbfahrten";
 import { useLiveWetter } from "../hooks/useLiveWetter";
+import { AtlasAbfahrtstafel } from "./AtlasAbfahrtstafel";
 import { AtlasAiPanel } from "./AtlasAiPanel";
 import { AtlasMap } from "./AtlasMap";
 import type { AtlasBereich } from "./AtlasPage";
@@ -99,18 +100,7 @@ export function AtlasDashboard({ onBereich, onStation }: {
       </div>
 
       <RedPanel eyebrow={liveStatus === "live" ? "Nächste Abfahrten · 📡 LIVE" : "Nächste Abfahrten"} title="Basel SBB">
-        <div className="atlas-abfahrten">
-          {sbbAbfahrten.map((a, i) => (
-            <div key={`${a.linieId}-${i}`} className="atlas-abfahrt-zeile">
-              <span className="atlas-linien-badge" style={{ background: a.farbe }}>{a.linieName}</span>
-              <span className="atlas-abfahrt-ziel">{a.ziel}</span>
-              {a.gleis && <span className="atlas-gleis-chip">Gl. {a.gleis}</span>}
-              <span className={`atlas-abfahrt-zeit${a.status === "verspaetet" ? " spaet" : ""}`}>
-                {a.inMin}′{a.status === "verspaetet" ? ` (+${a.verspaetungMin})` : ""}
-              </span>
-            </div>
-          ))}
-        </div>
+        <AtlasAbfahrtstafel liste={sbbAbfahrten} />
         <button className="red-list-row" style={{ marginTop: 8 }} onClick={() => onStation("bs_bahnhofsbb")}>
           <span>🚉</span><strong>Basel SBB im Detail</strong>
         </button>

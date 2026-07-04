@@ -3,7 +3,8 @@ import { useDB } from "../../../hooks/useDB";
 import { iso } from "../../../utils/date";
 import { RedButton, RedPanel } from "../../../components/red-os/RedOsUi";
 import { addEintrag } from "../../finanzen/services/FinanzenService";
-import { alleRouten, leseAtlas } from "../services/AtlasService";
+import { alleRouten, leseAtlas, toggleFavorit } from "../services/AtlasService";
+import { ATLAS_STATIONEN } from "../data/atlasData";
 import { liveVerbindungen, type LiveVerbindung } from "../services/TransportApi";
 import type { RoutenVorschlag } from "../types/atlasTypes";
 
@@ -13,7 +14,7 @@ import type { RoutenVorschlag } from "../types/atlasTypes";
  * "Mobilität" — eine Wahrheit, kein Duplikat). */
 export function AtlasRoutePlanner({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
-  const { orte, liveDaten } = leseAtlas(db);
+  const { orte, liveDaten, favoriten } = leseAtlas(db);
   const [von, setVon] = useState("Zuhause");
   const [nach, setNach] = useState("Basel SBB");
   const [routen, setRouten] = useState<RoutenVorschlag[] | null>(null);
@@ -37,9 +38,10 @@ export function AtlasRoutePlanner({ showToast }: { showToast: (m: string) => voi
     showToast(`💸 ${betrag.toFixed(2)} CHF als Mobilität in Finanzen erfasst.`);
   };
 
-  const suchen = async () => {
-    if (!von.trim() || !nach.trim()) return;
-    setRouten(alleRouten(von.trim(), nach.trim()));
+  const suchen = async (zielName?: string) => {
+    const ziel = (zielName ?? nach).trim();
+    if (!von.trim() || !ziel) return;
+    setRouten(alleRouten(von.trim(), ziel));
     setLiveVerb(null);
     if (!liveDaten) {
       setLiveStatus("aus");
@@ -47,34 +49,47 @@ export function AtlasRoutePlanner({ showToast }: { showToast: (m: string) => voi
     }
     setLiveStatus("laedt");
     try {
-      setLiveVerb(await liveVerbindungen(von.trim(), nach.trim()));
+      setLiveVerb(await liveVerbindungen(von.trim(), ziel));
       setLiveStatus("live");
     } catch {
       setLiveStatus("fallback");
     }
   };
+  // Schnellwahl (SBB-Stil): Klick auf eine Station sucht sofort dorthin.
+  const suchenNach = (name: string) => { void suchen(name); };
 
   return (
     <div className="atlas-stack">
       <RedPanel eyebrow="Route Planner" title="Von A nach B">
-        <div className="atlas-route-form">
-          <input value={von} onChange={(e) => setVon(e.target.value)} placeholder="Von…" aria-label="Start" list="atlas-orte" />
+        {/* Verbundenes Von/Nach-Formular im SBB-Mobile-Stil. */}
+        <div className="atlas-sbb-form">
+          <div className="atlas-sbb-felder">
+            <div className="atlas-sbb-feld">
+              <span className="atlas-sbb-punkt start" aria-hidden="true" />
+              <input value={von} onChange={(e) => setVon(e.target.value)} placeholder="Von" aria-label="Start" list="atlas-orte" />
+            </div>
+            <div className="atlas-sbb-feld">
+              <span className="atlas-sbb-punkt ziel" aria-hidden="true" />
+              <input
+                value={nach}
+                onChange={(e) => setNach(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && suchen()}
+                placeholder="Nach"
+                aria-label="Ziel"
+                list="atlas-orte"
+              />
+            </div>
+          </div>
           <button
-            className="atlas-layer-chip"
+            className="atlas-sbb-swap"
             aria-label="Start und Ziel tauschen"
             onClick={() => { setVon(nach); setNach(von); setRouten(null); }}
           >
             ⇅
           </button>
-          <input
-            value={nach}
-            onChange={(e) => setNach(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && suchen()}
-            placeholder="Nach…"
-            aria-label="Ziel"
-            list="atlas-orte"
-          />
-          <RedButton tone="primary" onClick={suchen}>Verbindungen</RedButton>
+        </div>
+        <div style={{ marginTop: 10 }}>
+          <RedButton tone="primary" onClick={() => suchen()}>Verbindungen suchen</RedButton>
         </div>
         <datalist id="atlas-orte">
           {orte.map((o) => <option key={o.id} value={o.name} />)}
@@ -83,6 +98,30 @@ export function AtlasRoutePlanner({ showToast }: { showToast: (m: string) => voi
           <option value="Zürich HB" />
         </datalist>
       </RedPanel>
+
+      {!routen && !liveVerb && (
+        <RedPanel eyebrow="Schnellwahl" title="Stationen & Orte">
+          <div className="atlas-fav-liste">
+            {[...orte.map((o) => ({ id: `ort-${o.id}`, name: o.name })),
+              ...ATLAS_STATIONEN.map((s) => ({ id: s.id, name: s.name }))]
+              .sort((a, b) => Number(favoriten.includes(b.id)) - Number(favoriten.includes(a.id)))
+              .map((e) => (
+                <div key={e.id} className="atlas-fav-zeile">
+                  <button className="atlas-fav-name" onClick={() => { setNach(e.name); suchenNach(e.name); }}>
+                    {e.name}
+                  </button>
+                  <button
+                    className={`atlas-fav-stern${favoriten.includes(e.id) ? " aktiv" : ""}`}
+                    aria-label={favoriten.includes(e.id) ? `${e.name} aus Favoriten entfernen` : `${e.name} als Favorit merken`}
+                    onClick={() => update(toggleFavorit(e.id))}
+                  >
+                    ★
+                  </button>
+                </div>
+              ))}
+          </div>
+        </RedPanel>
+      )}
 
       {liveStatus === "laedt" && <p className="red-muted">📡 Echte Verbindungen werden gesucht…</p>}
       {liveStatus === "fallback" && (
