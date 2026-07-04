@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import {
   ATLAS_LINIEN,
@@ -36,9 +36,17 @@ const LAYER_DEFS: { id: AtlasLayer; label: string; ico: string }[] = [
 
 const STANDARD_LAYER: AtlasLayer[] = ["schweiz", "oev", "zug", "wetter"];
 
+/* Phase 2: echte Vektor-Karte (MapLibre, lokale Geodaten) als Standard;
+ * das Netzschema aus Phase 1 bleibt als zweite Ansicht und als
+ * automatischer Fallback ohne WebGL erhalten. */
+const AtlasMapLibre = lazy(() => import("./AtlasMapLibre").then((m) => ({ default: m.AtlasMapLibre })));
+
 export function AtlasMap({ kompakt = false, onStation }: { kompakt?: boolean; onStation?: (id: string) => void }) {
   const [layer, setLayer] = useState<AtlasLayer[]>(STANDARD_LAYER);
+  const [ansicht, setAnsicht] = useState<"live" | "schema">("live");
+  const [glFehler, setGlFehler] = useState(false);
   const baselFokus = layer.includes("basel");
+  const live = ansicht === "live" && !glFehler;
 
   const toggle = (id: AtlasLayer) => {
     setLayer((cur) => (cur.includes(id) ? cur.filter((l) => l !== id) : [...cur, id]));
@@ -47,6 +55,14 @@ export function AtlasMap({ kompakt = false, onStation }: { kompakt?: boolean; on
   return (
     <div className="atlas-map-panel">
       <div className="atlas-layerbar" role="group" aria-label="Karten-Layer">
+        <button
+          className="atlas-layer-chip atlas-ansicht-chip"
+          onClick={() => setAnsicht(ansicht === "live" ? "schema" : "live")}
+          disabled={glFehler}
+          title={glFehler ? "WebGL nicht verfügbar — Schema-Ansicht aktiv" : "Zwischen Vektor-Karte und Netzschema wechseln"}
+        >
+          {live ? "🌍 Live-Karte" : "🗺️ Schema"}
+        </button>
         {LAYER_DEFS.map((l) => (
           <button
             key={l.id}
@@ -58,12 +74,20 @@ export function AtlasMap({ kompakt = false, onStation }: { kompakt?: boolean; on
           </button>
         ))}
       </div>
-      {baselFokus
+      {live ? (
+        <Suspense fallback={<p className="red-muted atlas-gl-laden">Karte lädt…</p>}>
+          <AtlasMapLibre layer={layer} kompakt={kompakt} onStation={onStation} onFehler={() => setGlFehler(true)} />
+        </Suspense>
+      ) : baselFokus
         ? <BaselSchema layer={layer} kompakt={kompakt} onStation={onStation} />
         : <SchweizKarte layer={layer} kompakt={kompakt} />}
       <div className="atlas-map-fusszeile">
-        <span>{baselFokus ? "Basel · Netzschema (Mock)" : "Schweiz · stilisierte Karte (Mock)"}</span>
-        <span>Phase 2: MapLibre + echte Geodaten</span>
+        <span>
+          {live
+            ? `MapLibre GL · Geodaten © swisstopo (swiss-maps) · ${baselFokus ? "Basel" : "Schweiz"}`
+            : baselFokus ? "Basel · Netzschema" : "Schweiz · stilisierte Karte"}
+        </span>
+        <span>{live ? "Phase 3: echte GTFS-Fahrpläne" : glFehler ? "WebGL nicht verfügbar" : "Schema-Ansicht"}</span>
       </div>
     </div>
   );

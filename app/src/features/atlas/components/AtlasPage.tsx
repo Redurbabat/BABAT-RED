@@ -45,7 +45,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
             <span aria-hidden="true">{b.ico}</span> {b.label}
           </button>
         ))}
-        <p className="red-muted atlas-sidebar-fuss">Schweiz · Basel-Fokus · Phase 1 (Mock)</p>
+        <p className="red-muted atlas-sidebar-fuss">Schweiz · Basel-Fokus · Phase 2 (echte Karte)</p>
       </aside>
       <div className="atlas-inhalt">
         {bereich === "dashboard" && <AtlasDashboard onBereich={setBereich} onStation={openStation} />}

@@ -1940,3 +1940,37 @@
 @media (prefers-reduced-motion: no-preference) {
   .atlas-nav-btn, .atlas-layer-chip, .atlas-station-karte { transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
 }
+
+/* RED Atlas Phase 2 — MapLibre-Karte.
+   Wichtig: maplibre-gl.css lädt NACH index.css und setzt auf dem
+   Container position:relative — daher Größe statt absolute setzen. */
+.atlas-gl-wrap { position: relative; }
+.atlas-gl-karte { width: 100%; height: 100%; }
+.atlas-gl-karte .maplibregl-canvas { outline: none; }
+
+.atlas-gl-laden {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+.atlas-gl-stadt {
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  text-shadow: 0 1px 4px rgba(5, 8, 12, 0.9);
+  pointer-events: none;
+}
+
+.atlas-gl-wetter {
+  font-size: 10px;
+  color: var(--muted-c);
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-c);
+  background: rgba(10, 13, 19, 0.72);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
