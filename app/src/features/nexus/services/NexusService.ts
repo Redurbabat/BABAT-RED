@@ -4,6 +4,7 @@ import { iso } from "../../../utils/date";
 import { computeHome, greeting } from "../../home/services/HomeService";
 import { lernStatistik, anstehendePruefungen, noteSechsFortschritt } from "../../lernen/services/LernenService";
 import { leseRedOs, offeneAufgaben } from "../../wissen/services/WissenService";
+import { leseCeoConsent } from "../../../core/consent";
 
 /* ============================================================
  * RED Nexus — verbindet die Spaces: Morgen-Briefing vom RED CEO
@@ -11,6 +12,27 @@ import { leseRedOs, offeneAufgaben } from "../../wissen/services/WissenService";
  * Services (eine Wahrheit). Wird als Widgets ins RedOsDashboard
  * eingehängt (siehe RedOsDashboard.tsx).
  * ============================================================ */
+
+/* Consent (leseCeoConsent/setzeCeoConsent) lebt seit R2 in core/consent.ts —
+ * dem RED-Core-Verbund. Hier wird er nur noch angewendet. */
+
+/* ===== Gesundheits-Aggregat (nur bei Opt-in gelesen) ===== */
+function gesundheitsZeile(db: DB): string | null {
+  const g = db.gesundheit;
+  if (!g) return null;
+  const heute = iso(new Date());
+  const teile: string[] = [];
+  const wasserMl = (g.wasser || []).filter((w) => w.date === heute).reduce((sum, w) => sum + w.ml, 0);
+  if (wasserMl > 0) teile.push(`${(wasserMl / 1000).toFixed(1)} L Wasser heute`);
+  const schlaf = [...(g.schlaf || [])].sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (schlaf) {
+    const min = ((schlaf.aufH * 60 + schlaf.aufM) - (schlaf.einH * 60 + schlaf.einM) + 1440) % 1440;
+    if (min > 0) teile.push(`letzter Schlaf ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`);
+  }
+  const gewicht = [...(g.gewicht || [])].sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (gewicht) teile.push(`${gewicht.kg.toFixed(1)} kg`);
+  return teile.length ? `❤️ Gesundheit: ${teile.join(" · ")}.` : null;
+}
 
 /* ===== Zusammenhänge zwischen den Spaces ===== */
 export interface Verbindung {
@@ -50,7 +72,7 @@ export function verbindungen(db: DB): Verbindung[] {
     out.push({ icon: "⚠️", dringlich: true, tab: "schule", text: `${ueberfaellig} überfällige Hausaufgabe${ueberfaellig === 1 ? "" : "n"} — zuerst erledigen.` });
   }
 
-  if (h.monat.bilanz < 0) {
+  if (leseCeoConsent(db).finanzen && h.monat.bilanz < 0) {
     out.push({ icon: "💸", dringlich: false, tab: "finanzen", text: `Diesen Monat ${formatCHF(Math.abs(h.monat.bilanz))} mehr ausgegeben als eingenommen — Ausgaben prüfen.` });
   }
 
@@ -101,8 +123,13 @@ export function morgenBriefing(db: DB): Briefing {
 
   if (h.offeneTodos) zeilen.push(`✅ ${h.offeneTodos} offene To-Do${h.offeneTodos === 1 ? "" : "s"}.`);
 
-  zeilen.push(`💰 Monats-Bilanz: ${h.monat.bilanz >= 0 ? "+" : ""}${formatCHF(h.monat.bilanz)}.`);
+  const consent = leseCeoConsent(db);
+  if (consent.finanzen) zeilen.push(`💰 Monats-Bilanz: ${h.monat.bilanz >= 0 ? "+" : ""}${formatCHF(h.monat.bilanz)}.`);
   if (h.habitsTotal) zeilen.push(`🏅 Gewohnheiten heute: ${h.habitsDone}/${h.habitsTotal}.`);
+  if (consent.gesundheit) {
+    const gz = gesundheitsZeile(db);
+    if (gz) zeilen.push(gz);
+  }
 
   if (zeilen.length <= 1) zeilen.push("Ruhiger Tag — perfekt, um im Wissens-Space etwas Neues zu verknüpfen oder Karten vorzuarbeiten.");
 

@@ -1,6 +1,6 @@
 import type { DB, Elektriker } from "../../../database/schema";
 import { iso } from "../../../utils/date";
-import { EL_THEMEN, EL_SIM_COMPS } from "../data/elektrikerData";
+import { EL_EXTRA_UEBUNGEN, EL_SIM_COMPS, EL_THEMEN } from "../data/elektrikerData";
 
 export function elDB(db: DB): Elektriker {
   if (!db.elektriker) {
@@ -72,8 +72,15 @@ export interface ElPruefungFrage {
   ico: string;
 }
 
+/** Gesamter Fragenpool: Basis-Übung + Zusatzfragen (R3) je Thema. */
+export function fragenPool(): ElPruefungFrage[] {
+  return EL_THEMEN.flatMap((t) =>
+    [t.uebung, ...(EL_EXTRA_UEBUNGEN[t.id] || [])].map((u) => ({ ...u, thema: t.titel, ico: t.ico }))
+  );
+}
+
 export function buildPruefung(count: number): ElPruefungFrage[] {
-  const alle = EL_THEMEN.map((t) => ({ ...t.uebung, thema: t.titel, ico: t.ico }));
+  const alle = fragenPool();
   return alle.sort(() => Math.random() - 0.5).slice(0, Math.min(count, alle.length));
 }
 
@@ -178,6 +185,76 @@ export function calcReihe(raw: string, U: number, mode: "reihe" | "parallel"): R
   if (mode === "reihe" && Iges) teilWerte = Rs.map((r, i) => `U${i + 1} = ${(Iges * r).toFixed(2)} V`).join(" | ");
   else if (mode === "parallel" && !isNaN(U)) teilWerte = Rs.map((r, i) => `I${i + 1} = ${(U / r).toFixed(3)} A`).join(" | ");
   return { Rges, details, Iges, teilWerte };
+}
+
+/* ===== FORMELTRAINER (R3) =====
+ * Generiert Zahlenaufgaben mit zufälligen, "schönen" Werten.
+ * Reine Logik ohne DOM — die UI fragt nur neueFormelAufgabe() ab
+ * und prüft mit pruefeFormelAntwort() (1 % Toleranz für Rundung). */
+export interface FormelAufgabe {
+  thema: string;
+  frage: string;
+  einheit: string;
+  loesung: number;
+  weg: string;
+}
+
+function zufall(werte: number[]): number {
+  return werte[Math.floor(Math.random() * werte.length)];
+}
+
+const FORMEL_GENERATOREN: (() => FormelAufgabe)[] = [
+  () => { // Ohm: U gesucht
+    const R = zufall([5, 10, 22, 47, 100]), I = zufall([0.5, 1, 2, 4]);
+    return { thema: "Ohmsches Gesetz", frage: `Durch einen Widerstand von ${R} Ω fliessen ${I} A. Wie gross ist die Spannung U?`, einheit: "V", loesung: R * I, weg: `U = R × I = ${R} × ${I} = ${R * I} V` };
+  },
+  () => { // Ohm: I gesucht
+    const U = zufall([12, 24, 48, 230]), R = zufall([4, 6, 12, 46, 115]);
+    return { thema: "Ohmsches Gesetz", frage: `An ${R} Ω liegen ${U} V an. Welcher Strom I fliesst?`, einheit: "A", loesung: U / R, weg: `I = U / R = ${U} / ${R} = ${(U / R).toFixed(3)} A` };
+  },
+  () => { // Ohm: R gesucht
+    const U = zufall([12, 24, 48, 230]), I = zufall([0.5, 1, 2, 5]);
+    return { thema: "Ohmsches Gesetz", frage: `An einem Bauteil liegen ${U} V, es fliessen ${I} A. Wie gross ist der Widerstand R?`, einheit: "Ω", loesung: U / I, weg: `R = U / I = ${U} / ${I} = ${(U / I).toFixed(2)} Ω` };
+  },
+  () => { // Leistung: P gesucht
+    const U = zufall([12, 24, 230, 400]), I = zufall([0.5, 2, 5, 8]);
+    return { thema: "Leistung", frage: `Ein Gerät läuft mit ${U} V und zieht ${I} A. Welche Leistung P nimmt es auf?`, einheit: "W", loesung: U * I, weg: `P = U × I = ${U} × ${I} = ${U * I} W` };
+  },
+  () => { // Leistung: I gesucht
+    const P = zufall([460, 920, 1150, 2300]), U = 230;
+    return { thema: "Leistung", frage: `Ein ${P}-W-Gerät hängt an ${U} V. Welcher Strom I fliesst?`, einheit: "A", loesung: P / U, weg: `I = P / U = ${P} / ${U} = ${(P / U).toFixed(2)} A` };
+  },
+  () => { // Energie in kWh
+    const P = zufall([500, 1000, 1500, 2000]), t = zufall([2, 3, 4, 8]);
+    return { thema: "Energie", frage: `Ein Gerät mit ${P} W läuft ${t} Stunden. Wie viel Energie verbraucht es (in kWh)?`, einheit: "kWh", loesung: (P / 1000) * t, weg: `W = P × t = ${P / 1000} kW × ${t} h = ${((P / 1000) * t).toFixed(2)} kWh` };
+  },
+  () => { // Reihenschaltung
+    const a = zufall([10, 15, 22, 33]), b = zufall([10, 20, 47, 68]), c = zufall([0, 0, 10, 100]);
+    const Rs = c ? [a, b, c] : [a, b];
+    const sum = Rs.reduce((x, y) => x + y, 0);
+    return { thema: "Reihenschaltung", frage: `Widerstände von ${Rs.join(" Ω, ")} Ω sind in Reihe geschaltet. Wie gross ist R_ges?`, einheit: "Ω", loesung: sum, weg: `R_ges = ${Rs.join(" + ")} = ${sum} Ω` };
+  },
+  () => { // Parallelschaltung (2 Widerstände)
+    const a = zufall([10, 20, 30, 40]), b = zufall([20, 40, 60]);
+    const R = 1 / (1 / a + 1 / b);
+    return { thema: "Parallelschaltung", frage: `${a} Ω und ${b} Ω sind parallel geschaltet. Wie gross ist R_ges?`, einheit: "Ω", loesung: R, weg: `1/R_ges = 1/${a} + 1/${b} → R_ges = ${R.toFixed(2)} Ω` };
+  },
+  () => { // Drehstrom-Leistung
+    const I = zufall([5, 10, 16]), cos = zufall([0.8, 0.9, 1]);
+    const P = Math.sqrt(3) * 400 * I * cos;
+    return { thema: "Drehstrom", frage: `Drehstrommotor: 400 V, ${I} A, cosφ = ${cos}. Welche Leistung P (in W)?`, einheit: "W", loesung: P, weg: `P = √3 × U × I × cosφ = 1.732 × 400 × ${I} × ${cos} = ${Math.round(P)} W` };
+  },
+];
+
+export function neueFormelAufgabe(): FormelAufgabe {
+  return FORMEL_GENERATOREN[Math.floor(Math.random() * FORMEL_GENERATOREN.length)]();
+}
+
+/** Antwort prüfen: 1 % relative Toleranz (Rundungen beim Kopfrechnen). */
+export function pruefeFormelAntwort(aufgabe: FormelAufgabe, eingabe: number): boolean {
+  if (isNaN(eingabe)) return false;
+  const abw = Math.abs(eingabe - aufgabe.loesung);
+  return abw <= Math.max(Math.abs(aufgabe.loesung) * 0.01, 0.01);
 }
 
 /* ===== SIMULATOR ===== */

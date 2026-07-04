@@ -267,6 +267,11 @@ export interface RedOs {
   openaiUrl?: string; // Basis-URL, z.B. https://openrouter.ai/api/v1
   openaiKey?: string; // API-Schlüssel des Nutzers (nur localStorage/Backup)
   openaiModel?: string; // z.B. deepseek/deepseek-chat
+  /* Consent-Matrix fürs RED-CEO-Briefing (Master-Plan R1): finanzen =
+   * Monatsbilanz-Aggregat (Standard AN = bisheriges Verhalten, abschaltbar),
+   * gesundheit = Wasser/Schlaf/Gewicht-Aggregat (Standard AUS, Opt-in).
+   * Gilt auch für die KI-Verdichtung, da sie nur den Briefing-Text erhält. */
+  ceoConsent?: { finanzen: boolean; gesundheit: boolean };
 }
 
 export interface AutoEintrag {
@@ -642,6 +647,7 @@ export function createDefaultRedOs(): RedOs {
     openaiUrl: "https://api.groq.com/openai/v1",
     openaiKey: "",
     openaiModel: "llama-3.3-70b-versatile",
+    ceoConsent: { finanzen: true, gesundheit: false },
   };
 }
 

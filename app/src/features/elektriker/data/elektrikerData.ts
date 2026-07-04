@@ -214,6 +214,69 @@ export const EL_VORSCHRIFTEN: ElVorschrift[] =
    inhalt:"1. Freischalten: Spannungsversorgung abschalten. 2. Gegen Wiedereinschalten sichern: Schloss/Schild 'Nicht einschalten'. 3. Spannungsfreiheit feststellen: mit Spannungsprüfer an allen Polen. 4. Erden und kurzschliessen (bei Mittelspannung). 5. Benachbarte, unter Spannung stehende Teile abdecken oder absperren. Diese Regeln retten Leben!"},
 ];
 
+/* ===== Zusätzliche Übungsfragen pro Thema (R3) =====
+ * Additiv zum Feld `uebung` jedes Themas — zusammen ergibt das den
+ * Prüfungs-Fragenpool (ElektrikerService.fragenPool). Key = Thema-ID. */
+export const EL_EXTRA_UEBUNGEN: Record<string, ElUebung[]> =
+{
+  strom: [
+    {frage:"Was beschreibt die elektrische Stromstärke I?", antworten:["Energie pro Zeit","Ladungsmenge pro Zeit","Potenzialdifferenz zwischen zwei Punkten","Widerstand pro Meter Leitung"], richtig:1, erkl:"I = Q / t — Stromstärke ist die Ladungsmenge, die pro Sekunde durch den Leiterquerschnitt fliesst."},
+    {frage:"Welche Frequenz hat der Haushaltsstrom in der Schweiz?", antworten:["16.7 Hz","50 Hz","60 Hz","230 Hz"], richtig:1, erkl:"Das CH-Netz (wie ganz Europa) arbeitet mit 50 Hz Wechselstrom. 16.7 Hz nutzt die Bahn, 60 Hz z. B. die USA."},
+  ],
+  spannung: [
+    {frage:"Wie gross ist in der Schweiz die Spannung zwischen zwei Phasen?", antworten:["230 V","400 V","115 V","690 V"], richtig:1, erkl:"Phase–Phase (verkettet) sind es 400 V, Phase–Neutralleiter 230 V."},
+    {frage:"Wie hoch darf Schutzkleinspannung (SELV) bei Wechselspannung maximal sein?", antworten:["50 V AC","230 V AC","120 V AC","1000 V AC"], richtig:0, erkl:"SELV: max. 50 V AC bzw. 120 V DC — z. B. Klingelanlagen, LED-Systeme."},
+  ],
+  widerstand: [
+    {frage:"Ein Draht wird doppelt so lang. Wie ändert sich sein Widerstand?", antworten:["Er halbiert sich","Er verdoppelt sich","Er bleibt gleich","Er vervierfacht sich"], richtig:1, erkl:"R = ρ × L / A — der Widerstand wächst proportional zur Länge."},
+    {frage:"Welches dieser Materialien leitet am besten?", antworten:["Kupfer","Aluminium","Kohlenstoff","Eisen"], richtig:0, erkl:"Kupfer hat mit ρ = 0.0172 Ω·mm²/m den kleinsten spezifischen Widerstand dieser Auswahl."},
+  ],
+  leistung: [
+    {frage:"Ein 2000-W-Gerät läuft 3 Stunden. Wie viel Energie verbraucht es?", antworten:["6 kWh","2 kWh","0.67 kWh","600 kWh"], richtig:0, erkl:"W = P × t = 2 kW × 3 h = 6 kWh."},
+    {frage:"Durch 10 Ω fliessen 2 A. Welche Leistung wird umgesetzt?", antworten:["20 W","40 W","100 W","400 W"], richtig:1, erkl:"P = I² × R = 2² × 10 = 40 W."},
+  ],
+  ohm: [
+    {frage:"230 V liegen an 46 Ω. Welcher Strom fliesst?", antworten:["5 A","0.2 A","10 A","2.3 A"], richtig:0, erkl:"I = U / R = 230 / 46 = 5 A."},
+    {frage:"Die Spannung wird bei gleichem Widerstand verdoppelt. Der Strom …", antworten:["halbiert sich","verdoppelt sich","bleibt gleich","vervierfacht sich"], richtig:1, erkl:"I = U / R — Strom und Spannung sind proportional (ohmscher Widerstand)."},
+  ],
+  reihenschaltung: [
+    {frage:"Welche Grösse ist in der Reihenschaltung überall gleich?", antworten:["Die Spannung","Der Strom","Die Leistung","Der Widerstand"], richtig:1, erkl:"In der Reihenschaltung fliesst durch alle Bauteile derselbe Strom; die Spannungen teilen sich auf."},
+    {frage:"Drei Widerstände à 15 Ω in Reihe ergeben:", antworten:["5 Ω","45 Ω","15 Ω","30 Ω"], richtig:1, erkl:"R_ges = 15 + 15 + 15 = 45 Ω."},
+  ],
+  parallelschaltung: [
+    {frage:"Welche Grösse ist in der Parallelschaltung überall gleich?", antworten:["Der Strom","Die Spannung","Die Leistung","Der Gesamtwiderstand"], richtig:1, erkl:"Alle Zweige liegen an derselben Spannung; die Ströme teilen sich auf."},
+    {frage:"10 Ω und 40 Ω parallel ergeben:", antworten:["50 Ω","8 Ω","25 Ω","4 Ω"], richtig:1, erkl:"1/R = 1/10 + 1/40 = 0.125 → R_ges = 8 Ω. Immer kleiner als der kleinste Einzelwiderstand."},
+  ],
+  drehstrom: [
+    {frage:"Um wie viel Grad sind die drei Phasen gegeneinander verschoben?", antworten:["90°","120°","180°","60°"], richtig:1, erkl:"Drehstrom = drei um je 120° phasenverschobene Wechselspannungen."},
+    {frage:"Wie heissen die drei Aussenleiter nach heutiger Norm?", antworten:["R, S, T","L1, L2, L3","N, PE, L","U, V, W"], richtig:1, erkl:"Heute L1/L2/L3 (früher R/S/T). N = Neutralleiter, PE = Schutzleiter."},
+  ],
+  fi_schutzschalter: [
+    {frage:"Was vergleicht der FI-Schutzschalter ständig?", antworten:["Hin- und rückfliessenden Strom","Spannung und Frequenz","Leistung und Energie","Phasenfolge L1–L3"], richtig:0, erkl:"Er misst die Differenz zwischen hin- und rückfliessendem Strom — Differenz = Fehlerstrom zur Erde."},
+    {frage:"Welcher FI-Typ erkennt auch glatte Gleichfehlerströme?", antworten:["Typ A","Typ B","Typ AC","Typ F"], richtig:1, erkl:"Typ B — nötig z. B. bei Frequenzumrichtern und Ladestationen."},
+  ],
+  ls_schalter: [
+    {frage:"Was schützt der Leitungsschutzschalter primär?", antworten:["Personen","Die Leitung","Angeschlossene Geräte","Den FI-Schalter"], richtig:1, erkl:"Der LS schützt die Leitung vor Überlast und Kurzschluss; Personenschutz übernimmt der FI."},
+    {frage:"Welche Auslösecharakteristik passt zu Motoren mit hohem Anlaufstrom?", antworten:["Typ B","Typ C","Typ A","Typ F"], richtig:1, erkl:"Typ C löst erst bei 5–10 × In magnetisch aus und verträgt so Anlaufströme von Motoren."},
+  ],
+  leitungen: [
+    {frage:"Welche Aderfarbe hat der Schutzleiter (PE)?", antworten:["Blau","Grün-gelb","Braun","Grau"], richtig:1, erkl:"PE ist immer grün-gelb. Blau = Neutralleiter, braun/schwarz/grau = Phasen."},
+    {frage:"Welcher Querschnitt ist für Beleuchtungsstromkreise üblich?", antworten:["1.5 mm²","2.5 mm²","6 mm²","10 mm²"], richtig:0, erkl:"Beleuchtung: min. 1.5 mm². Steckdosen: 2.5 mm² (bei LS 16 A)."},
+  ],
+  spannungsfall: [
+    {frage:"Wie gross darf der Spannungsfall in der Hausinstallation nach NIN maximal sein?", antworten:["3 %","5 %","10 %","1 %"], richtig:0, erkl:"Max. 3 % in der Hausinstallation, 5 % für Zuleitungen."},
+    {frage:"Wie lässt sich ein zu grosser Spannungsfall beheben?", antworten:["Grösserer Leiterquerschnitt","Längere Leitung","Kleinere Spannung","Dünnerer Draht"], richtig:0, erkl:"ΔU = (2×L×I×ρ)/A — grösserer Querschnitt A senkt den Spannungsfall."},
+  ],
+  schutzklassen: [
+    {frage:"Welche Schutzklasse arbeitet mit Schutzkleinspannung?", antworten:["SK I","SK II","SK III","SK 0"], richtig:2, erkl:"SK III = Schutzkleinspannung (SELV, max. 50 V AC) — z. B. Halogen-Trafosysteme."},
+    {frage:"Was bedeutet die zweite Ziffer bei IP44?", antworten:["Schutz gegen Spritzwasser","Schutz beim Untertauchen","Schutz gegen Tropfwasser","Schutz gegen Strahlwasser"], richtig:0, erkl:"Zweite Ziffer 4 = Spritzwasser aus allen Richtungen — Minimum für Badezimmer-Zone 1."},
+  ],
+  nin_normen: [
+    {frage:"Wofür steht NIV?", antworten:["Niederspannungs-Installationsverordnung","Nationale Installationsvorschrift","Netz-Inspektionsverfahren","Norm für Industrieverteilungen"], richtig:0, erkl:"Die NIV ist die Verordnung (Gesetz); die NIN ist die technische Norm dazu."},
+    {frage:"In welchem Rhythmus wird die NIN aktualisiert?", antworten:["Jährlich","Alle 4 Jahre","Alle 10 Jahre","Gar nicht"], richtig:1, erkl:"Die NIN erscheint alle 4 Jahre neu (z. B. NIN 2020)."},
+  ],
+};
+
 export const EL_SIM_COMPS: Record<string, ElSimComp> =
 {
   lampe:{ico:"💡",lbl:"Lampe",color:"#f59e0b"},

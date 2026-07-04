@@ -2,6 +2,7 @@ import type { DB, MemoryFakt } from "../../../database/schema";
 import { uid } from "../../../database/store";
 import { iso } from "../../../utils/date";
 import { kalenderwoche, leseRedOs, ros } from "../../wissen/services/WissenService";
+import { coreSnapshot, snapshotAlsText } from "../../../core/CoreSnapshot";
 
 /* ============================================================
  * RED OS — Gedächtnis (siehe brain/MEMORY.md)
@@ -60,11 +61,14 @@ export function speichereWochenZusammenfassung(zusammenfassung: string) {
   };
 }
 
-/** Kontext-Block für Agenten-Anfragen (siehe brain/MEMORY.md). */
+/** Kontext-Block für Agenten-Anfragen (siehe brain/MEMORY.md).
+ * Seit R2 zusätzlich mit Live-Kennzahlen aus der Core-Read-API —
+ * consent-gefiltert, nur Aggregate (core/CoreSnapshot.ts). */
 export function baueKontext(db: DB): string {
   const m = leseRedOs(db).memory;
   const teile: string[] = [];
   teile.push(`Nutzer: ${db.profil.name || "Ich"} — Elektriker, Ziel: alle Schulfächer auf Note 6. Sprache: Deutsch.`);
+  teile.push("Aktuelle Kennzahlen (nur freigegebene Bereiche):\n" + snapshotAlsText(coreSnapshot(db)));
   if (m.langzeit.length) teile.push("Fakten:\n" + m.langzeit.map((f) => `- ${f.text}`).join("\n"));
   const woche = m.mittelfristig[0];
   if (woche) teile.push(`Diese Woche (${woche.woche}): ${woche.zusammenfassung}`);
