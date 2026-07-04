@@ -11,7 +11,8 @@ import {
   projekt,
 } from "../data/atlasData";
 import { leseAtlas, wetterHeute } from "../services/AtlasService";
-import type { AtlasLayer } from "../types/atlasTypes";
+import { useLiveWetter } from "../hooks/useLiveWetter";
+import type { AtlasLayer, AtlasWetter } from "../types/atlasTypes";
 
 /* ============================================================
  * RED Atlas — Mock-Map (Phase 1). Bewusst eine leichte, eigene
@@ -42,9 +43,12 @@ const STANDARD_LAYER: AtlasLayer[] = ["schweiz", "oev", "zug", "wetter"];
 const AtlasMapLibre = lazy(() => import("./AtlasMapLibre").then((m) => ({ default: m.AtlasMapLibre })));
 
 export function AtlasMap({ kompakt = false, onStation }: { kompakt?: boolean; onStation?: (id: string) => void }) {
+  const [db] = useDB();
   const [layer, setLayer] = useState<AtlasLayer[]>(STANDARD_LAYER);
   const [ansicht, setAnsicht] = useState<"live" | "schema">("live");
   const [glFehler, setGlFehler] = useState(false);
+  const { daten: wetterLive } = useLiveWetter(leseAtlas(db).liveDaten);
+  const wetter = wetterLive ?? wetterHeute();
   const baselFokus = layer.includes("basel");
   const live = ansicht === "live" && !glFehler;
 
@@ -76,11 +80,11 @@ export function AtlasMap({ kompakt = false, onStation }: { kompakt?: boolean; on
       </div>
       {live ? (
         <Suspense fallback={<p className="red-muted atlas-gl-laden">Karte lädt…</p>}>
-          <AtlasMapLibre layer={layer} kompakt={kompakt} onStation={onStation} onFehler={() => setGlFehler(true)} />
+          <AtlasMapLibre layer={layer} kompakt={kompakt} wetter={wetter} onStation={onStation} onFehler={() => setGlFehler(true)} />
         </Suspense>
       ) : baselFokus
-        ? <BaselSchema layer={layer} kompakt={kompakt} onStation={onStation} />
-        : <SchweizKarte layer={layer} kompakt={kompakt} />}
+        ? <BaselSchema layer={layer} kompakt={kompakt} wetter={wetter} onStation={onStation} />
+        : <SchweizKarte layer={layer} kompakt={kompakt} wetter={wetter} />}
       <div className="atlas-map-fusszeile">
         <span>
           {live
@@ -94,10 +98,9 @@ export function AtlasMap({ kompakt = false, onStation }: { kompakt?: boolean; on
 }
 
 /* ===== Stilisierte Schweiz ===== */
-function SchweizKarte({ layer, kompakt }: { layer: AtlasLayer[]; kompakt: boolean }) {
+function SchweizKarte({ layer, kompakt, wetter }: { layer: AtlasLayer[]; kompakt: boolean; wetter: AtlasWetter[] }) {
   const umriss = useMemo(() => CH_UMRISS.map(([lon, lat]) => projekt(lon, lat).join(",")).join(" "), []);
   const ic = useMemo(() => IC_KORRIDOR.map(([lon, lat]) => projekt(lon, lat).join(",")).join(" "), []);
-  const wetter = wetterHeute();
 
   return (
     <svg viewBox="0 0 214 132" className="atlas-svg" style={{ maxHeight: kompakt ? 240 : 460 }} role="img" aria-label="Stilisierte Schweiz-Karte">
@@ -142,7 +145,7 @@ function SchweizKarte({ layer, kompakt }: { layer: AtlasLayer[]; kompakt: boolea
 }
 
 /* ===== Basel-Netzschema ===== */
-function BaselSchema({ layer, kompakt, onStation }: { layer: AtlasLayer[]; kompakt: boolean; onStation?: (id: string) => void }) {
+function BaselSchema({ layer, kompakt, wetter, onStation }: { layer: AtlasLayer[]; kompakt: boolean; wetter: AtlasWetter[]; onStation?: (id: string) => void }) {
   const [db] = useDB();
   const orte = leseAtlas(db).orte;
   const punkt = (id: string) => BASEL_SCHEMA_PUNKTE.find((p) => p.id === id);
@@ -155,7 +158,7 @@ function BaselSchema({ layer, kompakt, onStation }: { layer: AtlasLayer[]; kompa
     return (layer.includes("zug") || layer.includes("oev")) && l.stationen.some((s) => s.startsWith("bs_"));
   });
 
-  const wetterBasel = layer.includes("wetter") ? wetterHeute().find((w) => w.ort === "Basel") : undefined;
+  const wetterBasel = layer.includes("wetter") ? wetter.find((w) => w.ort === "Basel") : undefined;
 
   return (
     <svg viewBox="0 0 100 92" className="atlas-svg" style={{ maxHeight: kompakt ? 240 : 460 }} role="img" aria-label="Basel-Netzschema">

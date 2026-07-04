@@ -2,6 +2,7 @@ import { useDB } from "../../../hooks/useDB";
 import { RedPanel } from "../../../components/red-os/RedOsUi";
 import { abfahrten, findeLinie, findeStation, leseAtlas, netzStatus, wetterHeute } from "../services/AtlasService";
 import { useLiveAbfahrten } from "../hooks/useLiveAbfahrten";
+import { useLiveWetter } from "../hooks/useLiveWetter";
 import { AtlasAiPanel } from "./AtlasAiPanel";
 import { AtlasMap } from "./AtlasMap";
 import type { AtlasBereich } from "./AtlasPage";
@@ -14,11 +15,14 @@ export function AtlasDashboard({ onBereich, onStation }: {
 }) {
   const [db] = useDB();
   const { favoriten, liveDaten } = leseAtlas(db);
-  const wetter = wetterHeute();
+  const { daten: wetterLive, status: wetterStatus } = useLiveWetter(liveDaten);
+  const wetter = wetterLive ?? wetterHeute();
+  const { daten: liveSbb, status: liveStatus } = useLiveAbfahrten("Basel SBB", liveDaten, 8);
+  const sbbAbfahrten = (liveSbb ?? abfahrten("bs_bahnhofsbb", new Date(), 1)).slice(0, 4);
+  // Phase 4: Störungslage aus ECHTEN Verspätungen ableiten; sonst Mock-Netz.
+  const liveGestoert = liveSbb?.filter((a) => a.status === "verspaetet") ?? null;
   const status = netzStatus();
   const gestoert = status.filter((s) => s.status === "verspaetet");
-  const { daten: liveSbb, status: liveStatus } = useLiveAbfahrten("Basel SBB", liveDaten, 6);
-  const sbbAbfahrten = (liveSbb ?? abfahrten("bs_bahnhofsbb", new Date(), 1)).slice(0, 4);
 
   return (
     <div className="atlas-stack">
@@ -27,7 +31,7 @@ export function AtlasDashboard({ onBereich, onStation }: {
       <AtlasAiPanel />
 
       <div className="red-grid red-grid-three">
-        <RedPanel eyebrow="⛅ Wetter" title="Schweiz heute">
+        <RedPanel eyebrow={wetterStatus === "live" ? "⛅ Wetter · 📡 LIVE" : "⛅ Wetter"} title="Schweiz heute">
           <div className="atlas-stack" style={{ gap: 6 }}>
             {wetter.slice(0, 4).map((w) => (
               <div key={w.ort} className="atlas-abfahrt-zeile">
@@ -40,14 +44,28 @@ export function AtlasDashboard({ onBereich, onStation }: {
           </div>
         </RedPanel>
 
-        <RedPanel eyebrow="🚉 ÖV-Status" title={gestoert.length ? `${gestoert.length} Störung${gestoert.length === 1 ? "" : "en"}` : "Alles pünktlich"}>
+        <RedPanel
+          eyebrow={liveGestoert ? "🚉 ÖV-Status · 📡 LIVE" : "🚉 ÖV-Status"}
+          title={liveGestoert
+            ? liveGestoert.length ? `${liveGestoert.length} Verspätung${liveGestoert.length === 1 ? "" : "en"} ab Basel SBB` : "Alles pünktlich ab Basel SBB"
+            : gestoert.length ? `${gestoert.length} Störung${gestoert.length === 1 ? "" : "en"}` : "Alles pünktlich"}
+        >
           <div className="atlas-stack" style={{ gap: 6 }}>
-            {(gestoert.length ? gestoert : status.slice(0, 4)).map((s) => (
-              <div key={s.linie.id} className="atlas-abfahrt-zeile">
-                <span className="atlas-linien-badge" style={{ background: s.linie.farbe }}>{s.linie.name}</span>
-                <span className={`atlas-abfahrt-ziel${s.status === "verspaetet" ? " spaet" : ""}`}>{s.text}</span>
-              </div>
-            ))}
+            {liveGestoert
+              ? (liveGestoert.length ? liveGestoert : (liveSbb ?? [])).slice(0, 4).map((a, i) => (
+                  <div key={`${a.linieId}-${i}`} className="atlas-abfahrt-zeile">
+                    <span className="atlas-linien-badge" style={{ background: a.farbe }}>{a.linieName}</span>
+                    <span className={`atlas-abfahrt-ziel${a.status === "verspaetet" ? " spaet" : ""}`}>
+                      → {a.ziel}{a.status === "verspaetet" ? ` · +${a.verspaetungMin} min` : " · pünktlich"}
+                    </span>
+                  </div>
+                ))
+              : (gestoert.length ? gestoert : status.slice(0, 4)).map((s) => (
+                  <div key={s.linie.id} className="atlas-abfahrt-zeile">
+                    <span className="atlas-linien-badge" style={{ background: s.linie.farbe }}>{s.linie.name}</span>
+                    <span className={`atlas-abfahrt-ziel${s.status === "verspaetet" ? " spaet" : ""}`}>{s.text}</span>
+                  </div>
+                ))}
           </div>
           <button className="red-list-row" style={{ marginTop: 8 }} onClick={() => onBereich("transit")}>
             <span>🚊</span><strong>Alle Linien & Fahrpläne</strong>

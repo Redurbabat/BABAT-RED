@@ -221,9 +221,10 @@ export function alleRouten(von: string, nach: string): RoutenVorschlag[] {
  * Architektur wie CoreSnapshot: deterministisch regelbasiert; eine
  * spätere KI VERBESSERT nur die Formulierung. Kalender-Anbindung ist
  * bereits echt (liest db.kalender über dieselbe Datumslogik). */
-export function ceoEmpfehlungen(db: DB, jetzt = new Date()): CeoEmpfehlung[] {
+export function ceoEmpfehlungen(db: DB, jetzt = new Date(), wetterBasel?: AtlasWetter): CeoEmpfehlung[] {
   const out: CeoEmpfehlung[] = [];
-  const wetter = wetterFuer("Basel", jetzt);
+  // Phase 4: echtes Wetter (open-meteo) kommt als Override aus dem AiPanel.
+  const wetter = wetterBasel ?? wetterFuer("Basel", jetzt);
   const status = netzStatus(jetzt);
   const linie8 = status.find((s) => s.linie.id === "tram8");
   const sbb = abfahrten("bs_bahnhofsbb", jetzt, 1);
