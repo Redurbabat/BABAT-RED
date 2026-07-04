@@ -142,8 +142,17 @@ Der wichtigste neue Baustein aus dem Prompt, umsetzbar OHNE Strukturänderung:
 
 ## 6. Umsetzungs-Stufen (jede einzeln freigeben, testen, committen)
 
-- **R1 — RED CEO Briefing (nächster Schritt):** CeoBriefingService + Briefing-Karte
-  (Council + Dashboard-Widget), Consent-Schalter in Einstellungen. Rein additiv.
+- **R1 — RED CEO Briefing: ✅ ERLEDIGT (2026-07-04).** Umsetzung wich bewusst vom
+  ursprünglichen Entwurf ab (kein neuer CeoBriefingService — der bestehende
+  `NexusService.morgenBriefing()` war bereits genau das, Regel „keine Duplikate"):
+  Consent-Matrix in `DB.redOs.ceoConsent` (finanzen: Standard AN = bisheriges
+  Verhalten; gesundheit: Standard AUS, Opt-in), Consent-Filter in `morgenBriefing()`
+  + `verbindungen()` (gilt automatisch auch für die KI-Verdichtung, da sie nur den
+  gefilterten Briefing-Text erhält), neue geteilte Karte
+  `features/nexus/components/CeoBriefingCard.tsx` mit Consent-Schaltern — verwendet
+  im Dashboard-Widget UND im Council-Space. Agenten-Aliase (Alternative A) waren
+  bereits umgesetzt (`data/agents.ts`, stabile IDs + Rufnamen). Verifiziert per
+  `tsc`, `oxlint`, Playwright (Schalter, Persistenz, beide Orte, keine Exceptions).
 - **R2 — Core-Verbundschicht:** schlanke, typisierte Read-API („was andere Module
   freigeben") statt Ad-hoc-Zugriffe; Grundlage für alle Agenten-Analysen.
 - **R3 — Learning-Vertiefung:** Expansion-Plan Phase B (Elektriker-Inhalte,

@@ -8,11 +8,8 @@ import { computeHome, greeting, timeline } from "../features/home/services/HomeS
 import { statistik as elektrikerStatistik, elDB } from "../features/elektriker/services/ElektrikerService";
 import { MotionCard } from "../components/motion/MotionShell";
 import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
-import { dbStore } from "../database/store";
-import { findAgent } from "../features/agenten/data/agents";
-import { ollamaEinzelAnfrage } from "../features/agenten/services/OllamaService";
-import { merkeEreignis } from "../features/agenten/services/MemoryService";
-import { morgenBriefing, briefingAlsText, verbindungen } from "../features/nexus/services/NexusService";
+import { verbindungen } from "../features/nexus/services/NexusService";
+import { CeoBriefingCard } from "../features/nexus/components/CeoBriefingCard";
 import { teamBefund } from "../features/agenten/services/TeamAnalyse";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
@@ -289,56 +286,11 @@ function TagesZieleWidget() {
   );
 }
 
-/* ===== RED Nexus Widgets (Briefing + Zusammenhänge) ===== */
+/* ===== RED Nexus Widgets (Briefing + Zusammenhänge) =====
+ * Das CEO-Briefing lebt als gemeinsame Karte in features/nexus/components/
+ * (Master-Plan R1) und wird hier UND im Council-Space verwendet. */
 function BriefingWidget({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
-  const [db] = useDB();
-  const briefing = morgenBriefing(db);
-  const ceo = findAgent("ceo");
-  const [kiText, setKiText] = useState<string | null>(null);
-  const [laedt, setLaedt] = useState(false);
-  const [fehler, setFehler] = useState<string | null>(null);
-
-  const verdichten = async () => {
-    setLaedt(true);
-    setFehler(null);
-    try {
-      const text = await ollamaEinzelAnfrage(
-        dbStore.getSnapshot(),
-        `Du bist RED CEO, der strategische Kopf von BABAT RED. Fasse das Tages-Briefing in 3-4 motivierenden, konkreten deutschen Sätzen zusammen. Nenne die EINE wichtigste Priorität zuerst. Keine Aufzählung, keine Floskeln.`,
-        briefingAlsText(briefing)
-      );
-      setKiText(text.trim());
-      dbStore.update(merkeEreignis("RED CEO hat das Tages-Briefing verdichtet.", "nexus"));
-    } catch (e) {
-      setFehler(e instanceof Error ? e.message : "KI nicht erreichbar.");
-    } finally {
-      setLaedt(false);
-    }
-  };
-
-  return (
-    <RedPanel eyebrow={`Briefing von RED CEO ${ceo?.emoji ?? ""}`} title={`${briefing.gruss}, ${briefing.name}`}>
-      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
-        <RedButton onClick={verdichten} disabled={laedt}>{laedt ? "…" : "✨ Vom CEO verdichten"}</RedButton>
-      </div>
-      {kiText ? (
-        <p style={{ lineHeight: 1.6 }}>{kiText}</p>
-      ) : (
-        <>
-          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-            {briefing.zeilen.map((z, i) => <div key={i}>{z}</div>)}
-          </div>
-          <p style={{ marginTop: 10, fontWeight: 600 }}>→ {briefing.fazit}</p>
-        </>
-      )}
-      {fehler && <p className="red-muted" style={{ marginTop: 8 }}>⚠️ {fehler}</p>}
-      <div style={{ marginTop: 8 }}>
-        <button className="red-list-row" onClick={() => onNavigate("redai")}>
-          <span>RED AI</span><strong>Mit dem CEO weiterreden</strong>
-        </button>
-      </div>
-    </RedPanel>
-  );
+  return <CeoBriefingCard onNavigate={(tab) => onNavigate(tab as TabId)} />;
 }
 
 function InsightsWidget({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
@@ -446,6 +398,8 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
         <span>RED Council</span>
         <strong>Dein Team analysiert alle Bereiche</strong>
       </div>
+
+      <CeoBriefingCard onNavigate={(tab) => onNavigate(tab as TabId)} />
 
       {dringend.length > 0 && (
         <RedPanel eyebrow="Braucht heute Aufmerksamkeit">
