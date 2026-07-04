@@ -1,4 +1,4 @@
-import type { EcosystemData, EcoSpace, EcoTopic } from "./types";
+import type { EcosystemData, EcoSpace, EcoTopic, EcoConnection } from "./types";
 import raw from "./data/ecosystem.json";
 
 const data = raw as EcosystemData;
@@ -54,7 +54,42 @@ export function sucheSpaces(q: string): EcoSpace[] {
   );
 }
 
+/** Alle Space→Space-Kanten (392). */
+export function alleConnections(): EcoConnection[] {
+  return data.connections;
+}
+
+/** Kanten, die einen Space berühren (Quelle oder Ziel) — „Was hängt womit zusammen?". */
+export function kantenVon(spaceId: string): EcoConnection[] {
+  return data.connections.filter(
+    (c) => c.sourceId === spaceId || c.targetId === spaceId,
+  );
+}
+
+/** Farben je Relationstyp (für Graph-Kanten). */
+export const RELATION_COLORS: Record<string, string> = {
+  feeds_into: "#7dd3fc",
+  depends_on: "#fb7185",
+  improves: "#34d399",
+  analyzes: "#a78bfa",
+  visualizes: "#f0abfc",
+  stores_data_for: "#94a3b8",
+  creates_tasks_for: "#fbbf24",
+  gives_context_to: "#67e8f9",
+  warns_about: "#f97316",
+  recommends: "#38bdf8",
+  automates: "#c084fc",
+  learns_from: "#4ade80",
+};
+
+/** Kategorie-Farben (Fallback aus colorHint der Spaces). */
+export function categoryColor(category: string): string {
+  const s = data.spaces.find((sp) => sp.category === category);
+  return s?.colorHint ?? "#a78bfa";
+}
+
 export const ECOSYSTEM_TOTALS = {
   spaces: data.spaces.length,
   topics: data.topics.length,
+  connections: data.connections.length,
 };

@@ -10,6 +10,7 @@ const read = (f) => JSON.parse(readFileSync(join(brain, f), "utf8"));
 
 const spacesRaw = read("redSpaces.json").spaces;
 const topicsRaw = read("redTopics.json").topics;
+const connsRaw = read("redConnections.json").connections;
 
 const spaces = spacesRaw.map((s) => ({
   id: s.id,
@@ -42,6 +43,19 @@ const topics = topicsRaw.map((t) => ({
   priority: t.priority,
 }));
 
-const out = { generatedBy: "_buildData.mjs", spaces, topics };
+// Nur Space→Space-Kanten (Topic-Kanten sind zu viele fuers Bundle).
+const spaceIds = new Set(spaces.map((s) => s.id));
+const connections = connsRaw
+  .filter((c) => spaceIds.has(c.sourceId) && spaceIds.has(c.targetId))
+  .map((c) => ({
+    sourceId: c.sourceId,
+    targetId: c.targetId,
+    relationType: c.relationType,
+    strength: c.strength,
+    description: c.description,
+    redCeoInsight: c.redCeoInsight,
+  }));
+
+const out = { generatedBy: "_buildData.mjs", spaces, topics, connections };
 writeFileSync(join(here, "ecosystem.json"), JSON.stringify(out));
-console.log(JSON.stringify({ spaces: spaces.length, topics: topics.length }));
+console.log(JSON.stringify({ spaces: spaces.length, topics: topics.length, connections: connections.length }));
