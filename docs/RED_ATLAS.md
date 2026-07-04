@@ -147,6 +147,32 @@ gesendet werden nur die fixen Stadt-Koordinaten.
 - Offen aus Phase 4: Niederschlags-Radar-Layer, Störungsmeldungen als Texte
   (braucht eine zusätzliche Quelle, z. B. opentransportdata.swiss-Meldungen).
 
+## Phase 5 — 3D, Health-Routen, KI-CEO, Finanzen: ✅ umgesetzt 2026-07-04
+
+- **3D-Gelände:** ⛰️-Schalter auf der Live-Karte kippt die Perspektive (Pitch/
+  Bearing) und legt einen `raster-dem`-Terrain-Layer + Hillshade darüber.
+  Höhendaten: offene **Terrarium-Tiles aus dem AWS-Open-Data-Programm**
+  (Mapzen/Nextzen-Erbe, ohne Key). Wichtig: die Tiles werden NUR geladen,
+  solange 3D aktiv ist; fehlende Tiles sind nie fatal (Karte bleibt 2D nutzbar).
+- **Health-Routen:** eigener Bereich „Health Routes" mit 3 kuratierten Basler
+  Lauf-/Velostrecken (`data/healthRouten.ts`); Distanz wird echt per **Haversine**
+  aus den Wegpunkten berechnet (`routenDistanzKm`), Dauer geschätzt. „Auf Karte
+  zeigen" hebt die Route hervor und rahmt sie (`fitBounds`). Persönliche
+  GPS-Strecken folgen mit dem Health OS (Master-Plan R4).
+- **RED CEO — KI-Ausformulierung:** Der ✨-Knopf im CEO-Panel lässt die
+  deterministischen Empfehlungen (echtes Wetter + Kalender + Netzlage) von der
+  KI (`OllamaService`, Ollama/Groq/…) zu 2–3 natürlichen Sätzen verdichten.
+  Mechanik bleibt regelbasiert; die KI verbessert nur den Text. Zusätzlich
+  schlägt der CEO bei gutem Wetter eine Health-Route vor.
+- **RED Finance-Anbindung:** Im Routen-Planer lässt sich der Ticketpreis einer
+  echten ÖV-Verbindung per Knopf als Ausgabe (Kategorie „Mobilität") in
+  RED Finance erfassen — über den bestehenden `FinanzenService.addEintrag`
+  (eine Wahrheit, kein Duplikat).
+- **Verifiziert** per Playwright (8 Checks): CEO-Routen-Tipp, KI-Ausformulierung
+  (gemockte Ollama-Antwort), Routen-Katalog mit Haversine-Distanz, Karten-
+  Highlight + fitBounds (Zoom 13), 3D an/aus (Terrain + Pitch, DEM-Tiles
+  bewusst offline → kein Crash), Ticket→Finanzen; keine Exceptions.
+
 ## Zukünftige echte Datenquellen
 
 | Bereich | Quelle | Hinweis |
@@ -169,7 +195,7 @@ Calls ohne Erklärung; Keys nur lokal).
   transport.opendata.ch statt Roh-GTFS). Offen: Stations-Suche, Favoriten-Board.
 - **Phase 4 — Live: ✅ erledigt** (siehe Abschnitt oben; Verspätungen via
   stationboard, Wetter via open-meteo). Offen: Regen-Radar, Störungs-Texte.
-- **Phase 5 — 3D & Integration:** 3D-Schweiz mit Gelände (Cesium/Terrain),
-  RED-Health-Routen (Lauf-/Velostrecken aus dem Health Space, GPX),
-  echte RED-CEO-Empfehlungen (KI über OllamaService + CoreSnapshot),
-  Mobilitätskosten → RED Finance.
+- **Phase 5 — 3D & Integration: ✅ erledigt** (siehe Abschnitt oben). Offen für
+  die Zukunft: GPX-Import persönlicher Strecken (mit Health OS), 3D-Gebäude,
+  KI-Empfehlungen automatisch statt auf Knopfdruck, Regen-Radar-Layer,
+  Stations-Suche für beliebige CH-Bahnhöfe.
