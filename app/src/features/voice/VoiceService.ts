@@ -39,3 +39,47 @@ export function sprich(text: string, opts?: { onEnde?: () => void; rate?: number
 export function stoppSprechen() {
   if (sprachAusgabeVerfuegbar()) window.speechSynthesis.cancel();
 }
+
+/* ===== Stufe 2: Sprach-EINGABE (Spracherkennung) ===== */
+
+interface RedRecognition {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onend: (() => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
+  start(): void;
+  stop(): void;
+}
+
+function recognitionCtor(): (new () => RedRecognition) | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { SpeechRecognition?: new () => RedRecognition; webkitSpeechRecognition?: new () => RedRecognition };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+}
+
+export function spracheingabeVerfuegbar(): boolean {
+  return !!recognitionCtor();
+}
+
+/** Startet die Spracherkennung (Deutsch). Liefert einen Stopp-Handle.
+ * onText bekommt live den erkannten Text (Zwischen- und Endergebnisse),
+ * onEnde feuert, wenn die Aufnahme endet. */
+export function starteHoeren(onText: (text: string) => void, onEnde?: () => void): { stopp: () => void } | null {
+  const Ctor = recognitionCtor();
+  if (!Ctor) return null;
+  const rec = new Ctor();
+  rec.lang = "de-DE";
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.onresult = (e) => {
+    let text = "";
+    for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+    onText(text.trim());
+  };
+  rec.onend = () => onEnde?.();
+  rec.onerror = () => onEnde?.();
+  rec.start();
+  return { stopp: () => rec.stop() };
+}

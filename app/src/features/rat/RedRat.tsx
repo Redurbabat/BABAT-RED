@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDB } from "../../hooks/useDB";
 import { AuroraBackground } from "../../components/wow/AuroraBackground";
 import { TiltCard } from "../../components/wow/TiltCard";
+import { MicButton } from "../voice/MicButton";
 import { frageRat, ratsfaehigeAgenten, STANDARD_RAT, type RatErgebnis } from "./RatService";
 
 /* 🤝 RED Rat — der Nutzer stellt eine Frage, die gewählten Agenten
@@ -48,9 +49,12 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
       <TiltCard intensity={5} glow={false} style={{ marginTop: 20 }}>
         <label className="wow-field" style={{ marginBottom: 12 }}>
           <span>Deine Frage an den Rat</span>
-          <input value={frage} onChange={(e) => setFrage(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && !laufend && einberufen()}
-            placeholder="z. B. Soll ich mein Lernen oder mein React-Projekt priorisieren?" />
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <input value={frage} onChange={(e) => setFrage(e.target.value)} style={{ flex: 1 }}
+              onKeyDown={(e) => e.key === "Enter" && !laufend && einberufen()}
+              placeholder="z. B. Soll ich mein Lernen oder mein React-Projekt priorisieren?" />
+            <MicButton onText={setFrage} titel="Frage sprechen" />
+          </div>
         </label>
         <p className="wow-hero-eyebrow" style={{ margin: "0 0 8px" }}>Wer sitzt im Rat? · {gewaehlt.size}</p>
         <div className="atlas-layerbar" style={{ marginBottom: 12 }}>
