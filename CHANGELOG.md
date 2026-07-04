@@ -6,7 +6,19 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-04
 
-### 🇨🇭 RED Atlas Switzerland — Läden & Kantone (feature/red-atlas-switzerland)
+### 🏆 RED Life Score — RED Universe Stufe 1 (feature/red-life-score, wartet auf Freigabe)
+- Täglicher Punktestand 0–100 aus echten lokalen Daten aller Spaces:
+  Gewohnheiten, Produktivität, Lernen, Gesundheit, Finanzen, Wissen —
+  oben im **Statistik**-Space mit Score-Ring, Bereichs-Balken und
+  14-Tage-Verlauf. Bereiche ohne Daten zählen fair nicht mit.
+- Verlauf in `DB.redOs.lifeScore` (max. 60 Tage, E2E-Backup), rein lokal,
+  deterministisch. Doku: `docs/RED_LIFE_SCORE.md`.
+
+### 🛒 Atlas: Läden-Marker auf der Live-Karte (PR #62)
+- Karten-Layer „Läden": alle 14 Filialen als Ketten-farbige Marker auf der
+  MapLibre-Karte; Klick öffnet dunkles Popup mit Adresse und Offen-Status.
+
+### 🇨🇭 RED Atlas Switzerland — Läden & Kantone (PR #61)
 - Neuer Atlas-Bereich **🛒 Läden**: Migros, Coop, Denner, Aldi, Lidl in Basel —
   Ketten-Filter mit Markenfarben, Suche, „jetzt offen / schliesst bald",
   Bahnhof-Filialen-Hinweis (sonntags offen), Sprung zur nächsten ÖV-Station.
