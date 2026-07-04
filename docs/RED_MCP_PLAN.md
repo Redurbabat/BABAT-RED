@@ -1,6 +1,6 @@
 # RED MCP-Plan — Claude-Zugriff auf RED-Daten (Phase A, Konzept)
 
-> Status: **Plan, noch keine Umsetzung.** Gehört zu `AI_STACK.md` (Eintrag „MCP").
+> Status: **M0 aktiv, M1 umgesetzt (2026-07-04), M2 vorgemerkt.** Gehört zu `AI_STACK.md` (Eintrag „MCP").
 > Prinzip bleibt: nichts installieren, bevor der Auslöser eintritt. Dieses Dokument
 > definiert den Auslöser, die Architektur und die Sicherheitsregeln, damit die
 > Umsetzung später klein und sauber wird.
@@ -22,17 +22,26 @@ BABAT-RED-Daten zugreifen können — z. B. „Was steht diese Woche im Kalender
 
 ## 3. Architektur-Entscheidung: 3 Stufen statt Big Bang
 
-### Stufe M0 — sofort möglich, null Aufwand, kein MCP
+### Stufe M0 — ✅ AKTIV (null Aufwand, kein MCP)
 Claude Code direkt im Vault-Ordner arbeiten lassen (lesen/suchen/verlinken).
-**Das deckt den Wissens-Teil bereits ab.** Kein neuer Code.
+**So geht's:** Im Wissens-Space einmal `📁 Ordner-Sync` einrichten (Chrome/Edge),
+dann ein Terminal in diesem Ordner öffnen und `claude` starten — Claude kann
+alle Notizen lesen, durchsuchen und auf Wunsch gemäß `docs/RED_VAULT_MANAGER.md`
+verlinken/aufräumen.
 
-### Stufe M1 — Daten-Export als Brücke (der eigentliche nächste Schritt)
-Die App bekommt (additiv, z. B. in Einstellungen) einen Export „RED-Datenpaket":
-ausgewählte, **unverschlüsselte** Bereiche (Kalender, Schule, Gewohnheiten, Ziele …)
-als JSON/Markdown in einen lokalen Ordner neben dem Vault.
-Claude liest diese Dateien direkt — immer noch kein MCP-Server nötig.
-- Auslöser: sobald regelmäßig Fragen an Nicht-Wissens-Daten gestellt werden.
-- Aufwand: klein, rein additiv, keine neue Abhängigkeit.
+### Stufe M1 — ✅ UMGESETZT (2026-07-04): „RED-Datenpaket" in den Einstellungen
+Einstellungen → **🤖 RED-Datenpaket**: exportiert Kalender, Schule (Fächer,
+Stundenplan, Hausaufgaben, Prüfungen), Aufgaben, Gewohnheiten, Ziele, Bücher,
+Einkaufsliste, Rezepte, Kontakte, Erinnerungen, Lernkarten, Sprachen, Arbeit
+und Auto (+ optional per Checkbox: Finanzen, Gesundheit) als lesbare
+JSON-Dateien in einen lokalen Ordner (File System Access API, Ordner wird
+gemerkt; Fallback für andere Browser: Download als eine JSON-Datei). Ein
+`README.md` im Paket erklärt Claude den Inhalt.
+**Nie enthalten:** Passwort-Tresor, Tagebuch, Einstellungen/Sync-Zugangsdaten,
+API-Keys (`redOs`). Code: `app/src/features/einstellungen/services/DatenpaketExport.ts`
++ `components/DatenpaketExport.tsx`.
+**Nutzung:** Ordner z. B. neben dem Obsidian-Vault anlegen („RED-Datenpaket"),
+nach Datenänderungen erneut exportieren, dann Claude Code im Ordner fragen.
 
 ### Stufe M2 — echter lokaler MCP-Server (nur wenn M1 nicht mehr reicht)
 Ein kleiner eigener MCP-Server (TypeScript, offizielles SDK

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { CloudSync } from "../../cloud/components/CloudSync";
+import { DatenpaketExport } from "./DatenpaketExport";
 import {
   LANGS,
   THEMES,
@@ -54,6 +55,9 @@ export function EinstellungenView({ showToast }: { showToast: (msg: string) => v
 
       {/* Cloud-Backup (Phase 3) */}
       <CloudSync showToast={showToast} />
+
+      {/* RED-Datenpaket (MCP-Plan Stufe M1) */}
+      <DatenpaketExport showToast={showToast} />
 
       {/* Schriftgröße */}
       <section style={{ marginBottom: 16 }}>
