@@ -14,6 +14,7 @@ import { CeoBriefingCard } from "../features/nexus/components/CeoBriefingCard";
 import { teamBefund } from "../features/agenten/services/TeamAnalyse";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { TiltCard } from "../components/wow/TiltCard";
+import { WowOverview } from "../components/wow/WowOverview";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
 
@@ -331,35 +332,25 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
   const [db] = useDB();
   const electric = elektrikerStatistik(elDB(db));
   const avg = computeHome(db).avgNote;
-  const cards = [
-    { label: "Notenziel 6", value: avg ? `${avg.toFixed(2)} / 6` : "Start", detail: "Alle Fächer Richtung 6 führen" },
-    { label: "Elektrotechnik", value: `${electric.themenGelernt}/${electric.themenGesamt}`, detail: "Themen im Elektriker-Modul" },
-    { label: "XP / Level", value: `${db.elektriker?.xp ?? 0} XP`, detail: `${db.elektriker?.streak ?? 0} Tage Streak` },
-  ];
-
   return (
-    <div className="red-space-overview learning-space">
-      <div className="red-section-heading">
-        <span>Learning Space</span>
-        <strong>Grade 6 trajectory</strong>
-      </div>
-      <div className="electric-lines" aria-hidden="true" />
-      <div className="red-grid red-grid-three">
-        {cards.map((card) => (
-          <MotionCard key={card.label} className="red-stat-card">
-            <span>{card.label}</span>
-            <strong>{card.value}</strong>
-            <small>{card.detail}</small>
-          </MotionCard>
-        ))}
-      </div>
-      <div className="red-command-row">
-        <RedButton tone="primary" onClick={() => onNavigate("schule")}>Fächer öffnen</RedButton>
-        <RedButton onClick={() => onNavigate("elektriker")}>Elektrotechnik</RedButton>
-        <RedButton onClick={() => onNavigate("lernen")}>Lernplan</RedButton>
-        <RedButton onClick={() => onNavigate("redai")}>KI-Lehrer</RedButton>
-      </div>
-    </div>
+    <WowOverview
+      eyebrow="LEARNING SPACE"
+      title="Grade 6 Trajectory"
+      subtitle="Alle Fächer Richtung Note 6 — Schule, Elektrotechnik und dein Lernplan an einem Ort."
+      accent="#f59f00"
+      onNavigate={(t) => onNavigate(t as TabId)}
+      actions={[
+        { label: "Fächer öffnen", tab: "schule", primary: true },
+        { label: "⚡ Elektrotechnik", tab: "elektriker" },
+        { label: "Lernplan", tab: "lernen" },
+        { label: "KI-Lehrer", tab: "redai" },
+      ]}
+      stats={[
+        { label: "Notenziel 6", value: avg ? `${avg.toFixed(2)} / 6` : "Start", detail: "Alle Fächer Richtung 6", accent: "#f59f00", ico: "🎓", tab: "schule" },
+        { label: "Elektrotechnik", value: `${electric.themenGelernt}/${electric.themenGesamt}`, detail: "Themen gelernt", accent: "#3fb950", ico: "⚡", tab: "elektriker" },
+        { label: "XP / Streak", value: `${db.elektriker?.xp ?? 0} XP`, detail: `${db.elektriker?.streak ?? 0} Tage Streak 🔥`, accent: "#67e8f9", ico: "🏆", tab: "lernen" },
+      ]}
+    />
   );
 }
 
@@ -414,46 +405,57 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
   const dringend = AGENTS.filter((a) => befunde[a.id]?.dringlich);
 
   return (
-    <div className="red-space-overview">
-      <div className="red-section-heading">
-        <span>RED Council</span>
-        <strong>Dein Team analysiert alle Bereiche</strong>
+    <div className="wow-view">
+      <AuroraBackground accent="#fb7185" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow" style={{ color: "#fb7185" }}>RED COUNCIL</p>
+          <h1>Dein Agenten-Team</h1>
+          <p>{AGENTS.length} spezialisierte Agenten analysieren alle Bereiche{dringend.length ? ` — ${dringend.length} brauchen heute Aufmerksamkeit.` : "."}</p>
+          <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+            <button className="wow-btn primary" onClick={() => onNavigate("redai")}>💬 Mit Agenten chatten</button>
+            <button className="wow-btn" onClick={() => onNavigate("singularity")}>🧠 Singularity Core</button>
+          </div>
+        </div>
+      </section>
+
+      <div style={{ marginTop: 20 }}>
+        <CeoBriefingCard onNavigate={(tab) => onNavigate(tab as TabId)} />
       </div>
 
-      <CeoBriefingCard onNavigate={(tab) => onNavigate(tab as TabId)} />
-
       {dringend.length > 0 && (
-        <RedPanel eyebrow="Braucht heute Aufmerksamkeit">
-          {dringend.map((a) => (
-            <button key={a.id} className="red-list-row" onClick={() => onNavigate((befunde[a.id]?.bereich || "redai") as TabId)} style={{ borderColor: a.farbe }}>
-              <span>{a.emoji} {a.name}</span>
-              <strong style={{ color: a.farbe }}>{befunde[a.id]?.text}</strong>
-            </button>
-          ))}
-        </RedPanel>
+        <TiltCard intensity={6} glow={false} style={{ marginTop: 16 }}>
+          <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>⚠️ Braucht heute Aufmerksamkeit</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {dringend.map((a) => (
+              <button key={a.id} className="wow-row tappable" style={{ borderRadius: 12, border: "1px solid var(--wow-stroke)" }}
+                onClick={() => onNavigate((befunde[a.id]?.bereich || "redai") as TabId)}>
+                <span className="wow-row-ico">{a.emoji}</span>
+                <span className="wow-row-text"><strong>{a.name}</strong><small>{befunde[a.id]?.text}</small></span>
+                <span className="wow-chevron">›</span>
+              </button>
+            ))}
+          </div>
+        </TiltCard>
       )}
 
-      <div className="red-council-grid">
+      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🛰 Dein Team · {AGENTS.length} Agenten</h3>
+      <div className="wow-grid cols-3 wow-scene">
         {AGENTS.map((agent) => {
           const b = befunde[agent.id];
           return (
-            <MotionCard
+            <TiltCard
               key={agent.id}
-              className="red-agent-card"
-              style={{ "--agent-accent": agent.farbe, cursor: "pointer" } as React.CSSProperties}
+              className="wow-stat"
+              style={{ ["--wow-card-accent" as string]: b?.dringlich ? "#fb7185" : agent.farbe } as React.CSSProperties}
               onClick={() => onNavigate("redai")}
             >
-              <div>
-                <span>{agent.emoji}</span>
-                <strong>{agent.name}</strong>
-              </div>
-              <p>{agent.rolle.split(".")[0]}.</p>
-              {b && (
-                <small style={b.dringlich ? { color: agent.farbe, fontWeight: 600 } : undefined}>
-                  {b.dringlich ? "⚠️ " : "📊 "}{b.text}
-                </small>
-              )}
-            </MotionCard>
+              <span className="wow-stat-spark" aria-hidden="true">{agent.emoji}</span>
+              <span className="wow-stat-label" style={{ color: b?.dringlich ? "#fb7185" : agent.farbe }}>
+                {b?.dringlich ? "⚠️ " : ""}{agent.name}
+              </span>
+              <span className="wow-stat-detail" style={{ marginTop: 6 }}>{b ? b.text : agent.rolle.split(".")[0] + "."}</span>
+            </TiltCard>
           );
         })}
       </div>

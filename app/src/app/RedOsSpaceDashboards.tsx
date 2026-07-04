@@ -2,20 +2,33 @@ import { useState, type CSSProperties } from "react";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
-import { MotionCard } from "../components/motion/MotionShell";
+import { AuroraBackground } from "../components/wow/AuroraBackground";
+import { TiltCard } from "../components/wow/TiltCard";
+import { WowOverview } from "../components/wow/WowOverview";
 import type { TabId } from "./redOsSpaces";
 
 type SpaceDashboardProps = {
   onNavigate: (tab: TabId) => void;
 };
 
-function StatCard({ label, value, detail }: { label: string; value: string; detail: string }) {
+/* Kleine Wow-Liste als Karten-Kind (ersetzt die alten RedPanel-Listen). */
+function WowListe({ title, icon, rows, onNavigate }: {
+  title: string; icon: string; rows: { sub: string; main: string; tab: TabId }[]; onNavigate: (t: TabId) => void;
+}) {
   return (
-    <MotionCard className="red-stat-card">
-      <span>{label}</span>
-      <strong>{value}</strong>
-      <small>{detail}</small>
-    </MotionCard>
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>{icon} {title}</h3>
+      {rows.length ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {rows.map((r, i) => (
+            <button key={i} className="wow-row tappable" style={{ borderRadius: 12, border: "1px solid var(--wow-stroke)" }} onClick={() => onNavigate(r.tab)}>
+              <span className="wow-row-text"><strong>{r.main}</strong><small>{r.sub}</small></span>
+              <span className="wow-chevron">›</span>
+            </button>
+          ))}
+        </div>
+      ) : <p style={{ color: "var(--wow-muted)" }}>Noch nichts erfasst.</p>}
+    </TiltCard>
   );
 }
 
@@ -204,33 +217,25 @@ export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const latest = [...docs].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 4);
 
   return (
-    <div className="red-space-overview">
-      <div className="red-section-heading">
-        <span>Documents Space</span>
-        <strong>File desk</strong>
+    <WowOverview
+      eyebrow="DOCUMENTS SPACE" title="File Desk" accent="#a3a3a3"
+      subtitle="PDFs, Rechnungen, Verträge und Scans — lokal, getaggt und mit deinem Brain verknüpfbar."
+      onNavigate={(t) => onNavigate(t as TabId)}
+      actions={[
+        { label: "Dokumente öffnen", tab: "dokumente", primary: true },
+        { label: "Mit Brain verknüpfen", tab: "wissen" },
+      ]}
+      stats={[
+        { label: "Dokumente", value: `${docs.length}`, detail: "gespeicherte Dateien", accent: "#a3a3a3", ico: "📄", tab: "dokumente" },
+        { label: "Getaggt", value: `${tagged}`, detail: "mit Tags organisiert", accent: "#7dd3fc", ico: "🏷️", tab: "dokumente" },
+        { label: "Speicher", value: `${Math.round(docs.reduce((sum, doc) => sum + doc.size, 0) / 1024)} KB`, detail: "lokal erfasst", accent: "#a78bfa", ico: "💾" },
+      ]}
+    >
+      <div style={{ marginTop: 20 }}>
+        <WowListe title="Letzte Dokumente" icon="🗂" onNavigate={(t) => onNavigate(t as TabId)}
+          rows={latest.map((doc) => ({ main: doc.name, sub: `${doc.mime || "Datei"} · ${fmtDate(doc.datum.slice(0, 10))}`, tab: "dokumente" as TabId }))} />
       </div>
-      <div className="red-grid red-grid-three">
-        <StatCard label="Dokumente" value={`${docs.length}`} detail="gespeicherte Dateien" />
-        <StatCard label="Getaggt" value={`${tagged}`} detail="mit Tags organisiert" />
-        <StatCard label="Speicher" value={`${Math.round(docs.reduce((sum, doc) => sum + doc.size, 0) / 1024)} KB`} detail="lokal erfasst" />
-      </div>
-      <div className="red-grid red-grid-main">
-        <RedPanel eyebrow="Letzte Dokumente">
-          {latest.length ? latest.map((doc) => (
-            <button key={doc.id} className="red-list-row" onClick={() => onNavigate("dokumente")}>
-              <span>{doc.mime || "Datei"} · {fmtDate(doc.datum.slice(0, 10))}</span>
-              <strong>{doc.name}</strong>
-            </button>
-          )) : <p className="red-muted">Noch keine Dokumente gespeichert.</p>}
-        </RedPanel>
-        <RedPanel eyebrow="Quick Actions">
-          <div className="red-command-row">
-            <RedButton tone="primary" onClick={() => onNavigate("dokumente")}>Dokumente öffnen</RedButton>
-            <RedButton onClick={() => onNavigate("wissen")}>Mit Brain verknüpfen</RedButton>
-          </div>
-        </RedPanel>
-      </div>
-    </div>
+    </WowOverview>
   );
 }
 
@@ -241,42 +246,28 @@ export function ProjectsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const upcoming = db.kalender.filter((event) => event.date >= iso(new Date())).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
 
   return (
-    <div className="red-space-overview">
-      <div className="red-section-heading">
-        <span>Projects Space</span>
-        <strong>Build system</strong>
+    <WowOverview
+      eyebrow="PROJECTS SPACE" title="Build System" accent="#7dd3fc"
+      subtitle="Ziele, Kalender und Baustelle — deine Vorhaben in Meilensteinen und Terminen."
+      onNavigate={(t) => onNavigate(t as TabId)}
+      actions={[
+        { label: "Ziele öffnen", tab: "ziele", primary: true },
+        { label: "Kalender", tab: "kalender" },
+        { label: "Baustelle", tab: "baustelle" },
+      ]}
+      stats={[
+        { label: "Aktive Ziele", value: `${activeGoals.length}`, detail: "offene Vorhaben", accent: "#7dd3fc", ico: "🎯", tab: "ziele" },
+        { label: "Erledigt", value: `${doneGoals.length}`, detail: "abgeschlossene Ziele", accent: "#34d399", ico: "✅", tab: "ziele" },
+        { label: "Termine", value: `${upcoming.length}`, detail: "nächste Einträge", accent: "#f0abfc", ico: "📅", tab: "kalender" },
+      ]}
+    >
+      <div className="wow-grid cols-2 wow-scene" style={{ marginTop: 20 }}>
+        <WowListe title="Projekt-Fokus" icon="🎯" onNavigate={(t) => onNavigate(t as TabId)}
+          rows={activeGoals.slice(0, 4).map((g) => ({ main: g.txt, sub: `${g.kat || "Projekt"} · ${g.pct}%`, tab: "ziele" as TabId }))} />
+        <WowListe title="Nächste Termine" icon="📅" onNavigate={(t) => onNavigate(t as TabId)}
+          rows={upcoming.map((e) => ({ main: e.title, sub: `${fmtDate(e.date)}${e.time ? ` · ${e.time}` : ""}`, tab: "kalender" as TabId }))} />
       </div>
-      <div className="red-grid red-grid-three">
-        <StatCard label="Aktive Ziele" value={`${activeGoals.length}`} detail="offene Vorhaben" />
-        <StatCard label="Erledigt" value={`${doneGoals.length}`} detail="abgeschlossene Ziele" />
-        <StatCard label="Termine" value={`${upcoming.length}`} detail="nächste Einträge" />
-      </div>
-      <div className="red-grid red-grid-main">
-        <RedPanel eyebrow="Projekt-Fokus">
-          {activeGoals.slice(0, 4).length ? activeGoals.slice(0, 4).map((goal) => (
-            <button key={goal.id} className="red-list-row" onClick={() => onNavigate("ziele")}>
-              <span>{goal.kat || "Projekt"} · {goal.pct}%</span>
-              <strong>{goal.txt}</strong>
-            </button>
-          )) : <p className="red-muted">Keine aktiven Ziele erfasst.</p>}
-        </RedPanel>
-        <RedPanel eyebrow="Termine">
-          {upcoming.length ? upcoming.map((event) => (
-            <button key={event.id} className="red-list-row" onClick={() => onNavigate("kalender")}>
-              <span>{fmtDate(event.date)} {event.time ? `· ${event.time}` : ""}</span>
-              <strong>{event.title}</strong>
-            </button>
-          )) : <p className="red-muted">Keine kommenden Termine.</p>}
-        </RedPanel>
-        <RedPanel eyebrow="Quick Actions">
-          <div className="red-command-row">
-            <RedButton tone="primary" onClick={() => onNavigate("ziele")}>Ziele öffnen</RedButton>
-            <RedButton onClick={() => onNavigate("kalender")}>Kalender</RedButton>
-            <RedButton onClick={() => onNavigate("baustelle")}>Baustelle</RedButton>
-          </div>
-        </RedPanel>
-      </div>
-    </div>
+    </WowOverview>
   );
 }
 
@@ -297,7 +288,8 @@ export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const sleepLabel = lastSleep ? `${lastSleep.einH}h ${String(lastSleep.einM).padStart(2, "0")}min` : "Offen";
 
   return (
-    <div className="red-space-overview health-os-space">
+    <div className="wow-view health-os-space">
+      <AuroraBackground accent="#34d399" />
       <section className="health-os-hero">
         <div>
           <p className="red-kicker">RED Health OS</p>
@@ -325,10 +317,19 @@ export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
         </div>
       </section>
 
-      <div className="red-grid red-grid-three">
-        <StatCard label="Wasser heute" value={`${waterToday} ml`} detail="Ziel: 3000 ml" />
-        <StatCard label="Gewicht" value={lastWeight ? `${lastWeight.kg} kg` : "Offen"} detail={lastWeight ? fmtDate(lastWeight.date) : "noch kein Eintrag"} />
-        <StatCard label="Schlaf" value={sleepLabel} detail={lastSleep ? `Qualitaet ${lastSleep.qual}/5` : "noch kein Eintrag"} />
+      <div className="wow-grid cols-3 wow-scene" style={{ margin: "18px 0" }}>
+        {[
+          { label: "Wasser heute", value: `${waterToday} ml`, detail: "Ziel: 3000 ml", accent: "#38bdf8", ico: "💧", tab: "gesundheit" as TabId },
+          { label: "Gewicht", value: lastWeight ? `${lastWeight.kg} kg` : "Offen", detail: lastWeight ? fmtDate(lastWeight.date) : "noch kein Eintrag", accent: "#34d399", ico: "⚖️", tab: "gesundheit" as TabId },
+          { label: "Schlaf", value: sleepLabel, detail: lastSleep ? `Qualität ${lastSleep.qual}/5` : "noch kein Eintrag", accent: "#a78bfa", ico: "😴", tab: "gesundheit" as TabId },
+        ].map((s) => (
+          <TiltCard key={s.label} className="wow-stat" style={{ ["--wow-card-accent" as string]: s.accent } as CSSProperties} onClick={() => onNavigate(s.tab)}>
+            <span className="wow-stat-spark" aria-hidden="true">{s.ico}</span>
+            <span className="wow-stat-label" style={{ color: s.accent }}>{s.label}</span>
+            <span className="wow-stat-value" style={{ ["--wow-card-accent" as string]: s.accent } as CSSProperties}>{s.value}</span>
+            <span className="wow-stat-detail">{s.detail}</span>
+          </TiltCard>
+        ))}
       </div>
 
       <div className="health-os-grid">
@@ -406,24 +407,30 @@ export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   ];
 
   return (
-    <div className="red-space-overview">
-      <div className="red-section-heading">
-        <span>Alltag Space</span>
-        <strong>Daily life</strong>
-      </div>
-      <div className="red-grid red-grid-three">
-        <StatCard label="Einkaufsliste" value={`${offeneEinkaeufe}`} detail="offene Artikel" />
-        <StatCard label="Erinnerungen" value={`${anstehend}`} detail="anstehend" />
-        <StatCard label="Kontakte" value={`${db.kontakte.length}`} detail="gespeichert" />
-      </div>
-      <RedPanel eyebrow="Module">
+    <WowOverview
+      eyebrow="ALLTAG SPACE" title="Daily Life" accent="#fbbf24"
+      subtitle="Einkauf, Erinnerungen, Kontakte, Rezepte, Bücher, Auto und Notfall — dein Alltag an einem Ort."
+      onNavigate={(t) => onNavigate(t as TabId)}
+      actions={[
+        { label: "Einkaufsliste", tab: "einkaufsliste", primary: true },
+        { label: "Erinnerungen", tab: "erinnerungen" },
+        { label: "Kontakte", tab: "kontakte" },
+      ]}
+      stats={[
+        { label: "Einkaufsliste", value: `${offeneEinkaeufe}`, detail: "offene Artikel", accent: "#fbbf24", ico: "🛒", tab: "einkaufsliste" },
+        { label: "Erinnerungen", value: `${anstehend}`, detail: "anstehend", accent: "#f0abfc", ico: "🔔", tab: "erinnerungen" },
+        { label: "Kontakte", value: `${db.kontakte.length}`, detail: "gespeichert", accent: "#7dd3fc", ico: "👥", tab: "kontakte" },
+      ]}
+    >
+      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🧩 Alle Module</h3>
+      <div className="wow-grid cols-3 wow-scene">
         {module.map((item) => (
-          <button key={item.tab} className="red-list-row" onClick={() => onNavigate(item.tab)}>
-            <span>{item.detail}</span>
+          <TiltCard key={item.tab} className="wow-space-card" onClick={() => onNavigate(item.tab)}>
             <strong>{item.label}</strong>
-          </button>
+            <small>{item.detail}</small>
+          </TiltCard>
         ))}
-      </RedPanel>
-    </div>
+      </div>
+    </WowOverview>
   );
 }
