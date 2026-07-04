@@ -298,3 +298,97 @@
 @media (prefers-reduced-motion: reduce) {
   .wow-blob { animation: none !important; }
 }
+
+/* ============================================================
+   🪄 Globale Wow-Shell (Rollout Phase A) — glasige Sidebar/Topbar/
+   Bereichs-Nav auf dem Aurora-Hintergrund. Additiv, überschreibt nur
+   Optik der bestehenden .red-*-Chrome-Klassen.
+   ============================================================ */
+.wow-shell.red-os-shell {
+  background:
+    radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, var(--active-accent, #7dd3fc) 16%, transparent), transparent 46%),
+    #05060a;
+}
+/* Aurora liegt hinter allem, aber über der Shell-Grundfarbe */
+.wow-shell > .wow-aurora { z-index: 0; }
+.wow-shell > .red-background { opacity: 0.5; }
+.wow-shell > .red-sidebar,
+.wow-shell > .red-main-frame { position: relative; z-index: 1; }
+
+/* Glas-Sidebar mit Tiefe */
+.wow-shell .red-sidebar {
+  background: linear-gradient(180deg, rgba(14, 17, 26, 0.72), rgba(8, 10, 16, 0.6));
+  border-right: 1px solid var(--wow-stroke);
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+}
+.wow-shell .red-brand-mark {
+  background: linear-gradient(135deg, var(--wow-accent), var(--wow-accent-2));
+  border-color: transparent;
+  color: #08101c;
+  box-shadow: 0 8px 24px -8px var(--wow-accent);
+}
+/* Aktives Space-Item: Glow + Akzentkante */
+.wow-shell .red-space-item {
+  border-radius: 12px;
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+.wow-shell .red-space-item:hover { transform: translateX(2px); }
+.wow-shell .red-space-item.active {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--space-accent) 26%, transparent), rgba(255, 255, 255, 0.04));
+  border: 1px solid color-mix(in srgb, var(--space-accent) 45%, transparent);
+  box-shadow: 0 8px 26px -14px var(--space-accent), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.wow-shell .red-space-item.active .red-space-icon {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--space-accent) 55%, transparent), transparent);
+  box-shadow: 0 0 18px -6px var(--space-accent);
+}
+
+/* Glas-Topbar */
+.wow-shell .red-topbar {
+  background: linear-gradient(180deg, rgba(12, 15, 23, 0.6), rgba(12, 15, 23, 0.15));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--wow-stroke);
+}
+.wow-shell .red-topbar strong {
+  background: linear-gradient(120deg, #fff, color-mix(in srgb, var(--active-accent, #7dd3fc) 80%, #fff));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-weight: 800; letter-spacing: -0.01em;
+}
+.wow-shell .red-command-search {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--wow-stroke);
+  border-radius: 12px;
+}
+.wow-shell .red-command-search:hover { background: rgba(255, 255, 255, 0.09); }
+
+/* Glas-Bereichs-Nav (zweite Spalte) */
+.wow-shell .red-section-sidebar {
+  background: linear-gradient(180deg, rgba(14, 17, 26, 0.5), rgba(8, 10, 16, 0.2));
+  border-right: 1px solid var(--wow-stroke);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.wow-shell .red-section-item {
+  border-radius: 11px;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.wow-shell .red-section-item:hover { transform: translateX(2px); background: rgba(255, 255, 255, 0.05); }
+.wow-shell .red-section-item.active {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--active-accent, #7dd3fc) 22%, transparent), rgba(255, 255, 255, 0.04));
+  box-shadow: 0 6px 20px -12px var(--active-accent, #7dd3fc);
+}
+
+/* Profil-Button glasig */
+.wow-shell .red-profile-button {
+  border-radius: 14px;
+  border: 1px solid var(--wow-stroke);
+  background: rgba(255, 255, 255, 0.04);
+}
+.wow-shell .red-profile-button:hover { background: rgba(255, 255, 255, 0.08); }
+.wow-shell .red-avatar {
+  border-radius: 10px;
+  background: linear-gradient(140deg, var(--wow-accent), var(--wow-accent-3));
+  color: #08101c;
+}
