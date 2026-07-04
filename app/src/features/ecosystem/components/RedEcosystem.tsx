@@ -6,6 +6,7 @@ import {
   sucheSpaces, topicCount, topicsVonSpace,
 } from "../EcosystemService";
 import type { EcoSpace } from "../types";
+import { RedEcosystemGraph } from "./RedEcosystemGraph";
 
 /* 🌌 RED Ökosystem — App-Grid aller 75 Spaces + Detailseiten.
  * Speist sich aus der Ökosystem-Datenbank (brain/red-ecosystem).
@@ -15,6 +16,7 @@ export function RedEcosystem() {
   const [suche, setSuche] = useState("");
   const [kat, setKat] = useState<string | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
+  const [modus, setModus] = useState<"grid" | "graph">("grid");
 
   const kats = useMemo(() => kategorien(), []);
   const gefiltert = useMemo(() => {
@@ -38,47 +40,71 @@ export function RedEcosystem() {
           <h1>Alle {ECOSYSTEM_TOTALS.spaces} Spaces auf einen Blick</h1>
           <p>
             Jeder Space ist eine eigene App mit eigenem Zweck — verbunden zu einem System.
-            {" "}{ECOSYSTEM_TOTALS.topics} Themen, gruppiert in {kats.length} Kategorien.
+            {" "}{ECOSYSTEM_TOTALS.topics} Themen, {ECOSYSTEM_TOTALS.connections} Verbindungen,
+            {" "}{kats.length} Kategorien.
           </p>
         </div>
       </section>
 
       <div className="wow-scene" style={{ display: "grid", gap: 16 }}>
-        <input
-          className="wow-field"
-          placeholder="Space suchen … (Name, Zweck, Kategorie)"
-          value={suche}
-          onChange={(e) => setSuche(e.target.value)}
-          aria-label="Space suchen"
-        />
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8 }}>
           <button
             className="wow-chip"
-            style={kat === null ? { outline: "1px solid #a78bfa" } : undefined}
-            onClick={() => setKat(null)}
+            style={modus === "grid" ? { outline: "1px solid #a78bfa" } : undefined}
+            onClick={() => setModus("grid")}
           >
-            Alle · {ECOSYSTEM_TOTALS.spaces}
+            ▦ Raster
           </button>
-          {kats.map((k) => (
-            <button
-              key={k.name}
-              className="wow-chip"
-              style={kat === k.name ? { outline: "1px solid #a78bfa" } : undefined}
-              onClick={() => setKat(kat === k.name ? null : k.name)}
-            >
-              {k.name} · {k.count}
-            </button>
-          ))}
+          <button
+            className="wow-chip"
+            style={modus === "graph" ? { outline: "1px solid #a78bfa" } : undefined}
+            onClick={() => setModus("graph")}
+          >
+            🌌 Graph
+          </button>
         </div>
 
-        <p style={{ opacity: 0.6, fontSize: 13, margin: 0 }}>{gefiltert.length} Spaces</p>
+        {modus === "graph" ? (
+          <RedEcosystemGraph onOpen={setSelId} />
+        ) : (
+          <>
+            <input
+              className="wow-field"
+              placeholder="Space suchen … (Name, Zweck, Kategorie)"
+              value={suche}
+              onChange={(e) => setSuche(e.target.value)}
+              aria-label="Space suchen"
+            />
 
-        <div className="wow-grid">
-          {gefiltert.map((s) => (
-            <SpaceCard key={s.id} space={s} onOpen={() => setSelId(s.id)} />
-          ))}
-        </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <button
+                className="wow-chip"
+                style={kat === null ? { outline: "1px solid #a78bfa" } : undefined}
+                onClick={() => setKat(null)}
+              >
+                Alle · {ECOSYSTEM_TOTALS.spaces}
+              </button>
+              {kats.map((k) => (
+                <button
+                  key={k.name}
+                  className="wow-chip"
+                  style={kat === k.name ? { outline: "1px solid #a78bfa" } : undefined}
+                  onClick={() => setKat(kat === k.name ? null : k.name)}
+                >
+                  {k.name} · {k.count}
+                </button>
+              ))}
+            </div>
+
+            <p style={{ opacity: 0.6, fontSize: 13, margin: 0 }}>{gefiltert.length} Spaces</p>
+
+            <div className="wow-grid">
+              {gefiltert.map((s) => (
+                <SpaceCard key={s.id} space={s} onOpen={() => setSelId(s.id)} />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

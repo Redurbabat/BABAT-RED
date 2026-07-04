@@ -41,7 +41,17 @@ export type EcoTopic = {
   priority: string;
 };
 
+export type EcoConnection = {
+  sourceId: string;
+  targetId: string;
+  relationType: string;
+  strength: number;
+  description: string;
+  redCeoInsight: string;
+};
+
 export type EcosystemData = {
   spaces: EcoSpace[];
   topics: EcoTopic[];
+  connections: EcoConnection[];
 };
