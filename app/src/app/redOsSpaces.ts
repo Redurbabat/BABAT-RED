@@ -40,6 +40,7 @@ export type TabId =
   | "dokumente"
   | "atlas"
   | "gesundheit"
+  | "universe"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -288,6 +289,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   auto: "alltag",
   notfall: "alltag",
   atlas: "atlas",
+  universe: "dashboard",
   redai: "council",
   council: "council",
   einstellungen: "settings",

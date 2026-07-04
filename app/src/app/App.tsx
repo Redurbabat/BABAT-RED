@@ -41,6 +41,7 @@ const RedAiView = lazy(() => import("../features/agenten/components/RedAiView").
 const AtlasPage = lazy(() => import("../features/atlas/components/AtlasPage").then((m) => ({ default: m.AtlasPage })));
 const InvestAiView = lazy(() => import("../features/investai/components/InvestAiView").then((m) => ({ default: m.InvestAiView })));
 const WowEinstellungen = lazy(() => import("../features/einstellungen/components/WowEinstellungen").then((m) => ({ default: m.WowEinstellungen })));
+const RedUniverse = lazy(() => import("../features/universe/RedUniverse").then((m) => ({ default: m.RedUniverse })));
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -133,6 +134,7 @@ function App() {
       <MotionPage motionKey={tab}>
         <Suspense fallback={<p className="red-muted" style={{ padding: 24 }}>Lädt…</p>}>
         {tab === "dashboard" && <WowDashboard onNavigate={navigate} onSpace={changeSpace} />}
+        {tab === "universe" && <RedUniverse onNavigate={navigate} onClose={() => navigate("dashboard")} />}
         {tab === "home" && <HomeView onNavigate={(target) => navigate(target as TabId)} />}
 
         {tab === "learning" && <LearningOsOverview onNavigate={navigate} />}

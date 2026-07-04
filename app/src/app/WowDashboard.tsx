@@ -42,6 +42,9 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
           <p className="wow-hero-eyebrow">RED OS · {fmtDate(today)}</p>
           <h1>{greeting()}, {db.profil.name || "Redur"}</h1>
           <p>Dein persönliches Betriebssystem — heute im Blick, in 3D. Tippe eine Kachel, um in den Bereich zu springen.</p>
+          <button className="wow-btn primary" style={{ marginTop: 14 }} onClick={() => onNavigate("universe")}>
+            🌌 RED Universe öffnen
+          </button>
         </div>
         <div className="wow-scene">
           <TiltCard className="wow-stat" style={{ width: 172, minHeight: 172 }} intensity={16}>
