@@ -4,6 +4,30 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ---
 
+## 2026-07-04
+
+### 🧹 Aufräumen + Vanilla-Fix (PR #60)
+- **Vanilla:** doppelte `renderLernenDashboard`-Definition in `js/workspace.js`
+  entfernt (alter, nie ausgeführter Block) — `node --check` jetzt über alle
+  Dateien grün. Service-Worker-Cache auf **v48**.
+- **Root entrümpelt:** 6 historische KI-Blueprint-Dokus nach `docs/archiv/`
+  verschoben; kaputte 0-Byte-Datei `$null` gelöscht.
+
+### 🤖 RED-Datenpaket für Claude (PR #58, MCP-Plan M1)
+- Einstellungen → **RED-Datenpaket**: exportiert Kalender, Schule, Aufgaben,
+  Gewohnheiten, Ziele u. v. m. als JSON-Dateien in einen lokalen Ordner, damit
+  Claude Code sie lesen kann. Nie enthalten: Tresor, Tagebuch, API-Keys;
+  Finanzen/Gesundheit nur per Checkbox. Stufenplan: `docs/RED_MCP_PLAN.md`.
+
+### ⚡ Schnellere Updates (PR #57)
+- React-App: Vendor-Chunk (React/Motion) vom App-Code getrennt — nach Deploys
+  lädt der Browser nur noch ~133 kB App-Code statt ~440 kB neu.
+
+### 📋 Tech-Masterplan + Dependabot (PR #56, #59)
+- Neu: `AI_STACK.md` — alle Technologien mit Prinzip „nichts auf Vorrat
+  installieren"; GitNexus geprüft und bewusst vorgemerkt statt integriert.
+- Dependabot aktiv: wöchentliche automatische Dependency-Update-PRs.
+
 ## 2026-07-02
 
 ### 🌉 RED Local AI Bridge — Webseite ↔ lokales Ollama

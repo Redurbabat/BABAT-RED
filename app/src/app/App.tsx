@@ -101,6 +101,10 @@ function App() {
       window.removeEventListener("hashchange", onRouteChange);
       window.removeEventListener("popstate", onRouteChange);
     };
+    // Bewusst nur beim Mount: initiale Route einmal schreiben + Listener einmal
+    // registrieren. space/tab als Deps würden bei jeder Navigation doppelte
+    // History-Einträge erzeugen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

@@ -115,8 +115,16 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 - **KI funktioniert live:** Cloud-Anbieter-Vorlagen im RED-AI-Panel (Standard **Groq**,
   kostenlos, browser-/CORS-freundlich; dazu OpenRouter/DeepSeek/ChatLLM/manuell). Nutzer
   trägt nur den API-Key ein (nur lokal gespeichert). Ollama lokal via Bridge bleibt Option.
-- **`/` leitet auf `/react/` um** (vercel.json + sw.js v47 + manifest start_url): die
+- **`/` leitet auf `/react/` um** (vercel.json + sw.js, aktuell **v48** + manifest start_url): die
   RED-OS-App ist die Haupt-App; alte Vanilla-App als Backup unter `/index.html` bzw. `/classic`.
+- **Session 2026-07-04 (PRs #56–#60):** `AI_STACK.md` (Tech-Masterplan, Prinzip
+  „nichts auf Vorrat installieren") + Dependabot aktiv; Vendor-Chunk-Split in
+  `app/vite.config.ts` (App-Code 133 kB statt 440 kB); **RED-Datenpaket** in den
+  Einstellungen (JSON-Export für Claude, `docs/RED_MCP_PLAN.md` Stufen M0–M2,
+  Tresor/Tagebuch/Keys nie enthalten); Aufräumen: doppeltes
+  `renderLernenDashboard` aus `js/workspace.js` entfernt (war unerreichbar),
+  6 historische Blueprint-Dokus nach `docs/archiv/`. `node --check` ist über
+  ALLE `js/`-Dateien grün — bitte so halten.
 
 
 - **`VISION.md` + `ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
