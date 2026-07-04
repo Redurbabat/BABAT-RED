@@ -59,6 +59,9 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
             <button className="wow-btn" onClick={() => onNavigate("missionen")}>
               🏆 Missionen
             </button>
+            <button className="wow-btn" onClick={() => onNavigate("autopilot")}>
+              🧹 Autopilot
+            </button>
           </div>
         </div>
         <div className="wow-scene">
