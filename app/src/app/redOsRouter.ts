@@ -15,6 +15,7 @@ const VALID_SPACES: SpaceId[] = [
   "projects",
   "health",
   "alltag",
+  "atlas",
   "council",
   "settings",
 ];
@@ -56,6 +57,7 @@ const VALID_TABS: TabId[] = [
   "dokumente",
   "gesundheit",
   "einstellungen",
+  "atlas",
 ];
 
 function isSpaceId(value: string | undefined): value is SpaceId {

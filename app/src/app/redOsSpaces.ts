@@ -7,6 +7,7 @@ export type SpaceId =
   | "projects"
   | "health"
   | "alltag"
+  | "atlas"
   | "council"
   | "settings";
 
@@ -36,6 +37,7 @@ export type TabId =
   | "wissen"
   | "redai"
   | "dokumente"
+  | "atlas"
   | "gesundheit"
   | "einstellungen";
 
@@ -207,6 +209,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "atlas",
+    label: "RED Atlas",
+    shortLabel: "Atlas",
+    icon: "🗺️",
+    accent: "#38bdf8",
+    tone: "Mobility",
+    summary: "Karte, Schweiz, Basel, ÖV, Routen, Orte und Wetter.",
+    tab: "atlas",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "⌂", tab: "atlas", description: "Karte, ÖV-Status, Abfahrten und CEO-Empfehlung" },
+    ],
+  },
+  {
     id: "council",
     label: "AI / RED Council",
     shortLabel: "Council",
@@ -269,6 +284,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   buecher: "alltag",
   auto: "alltag",
   notfall: "alltag",
+  atlas: "atlas",
   redai: "council",
   council: "council",
   einstellungen: "settings",

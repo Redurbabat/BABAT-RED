@@ -584,6 +584,21 @@ export interface DokumentMeta {
   datum: string;
 }
 
+/* ===== RED Atlas (Phase 1) — Orte & Favoriten ===== */
+export interface AtlasOrtEintrag {
+  id: string;
+  name: string;
+  ico: string;
+  typ: "zuhause" | "schule" | "arbeit" | "fitness" | "eigener";
+  adresse: string;
+  notiz: string;
+}
+
+export interface AtlasState {
+  orte: AtlasOrtEintrag[];
+  favoriten: string[]; // Stations-/Linien-IDs
+}
+
 export interface DB {
   pwHash: string | null;
   pinHash: string | null;
@@ -628,6 +643,7 @@ export interface DB {
   elektriker?: Elektriker;
   dokumente?: DokumentMeta[];
   redOs?: RedOs;
+  atlas?: AtlasState;
 }
 
 export function createDefaultRedOs(): RedOs {

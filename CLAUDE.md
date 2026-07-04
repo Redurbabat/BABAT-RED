@@ -101,6 +101,9 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 
 ## 8. Vision & Design-Richtung (NEU — bindend)
 
+- **Ausnahme 2026-07-04 (ausdrücklicher Nutzer-Auftrag):** Neuer Space **RED Atlas**
+  (`app/src/features/atlas/`, Karte/ÖV/Routen/Orte, Doku: `docs/RED_ATLAS.md`).
+  Die Einfrierung unten gilt unverändert für alle bestehenden Spaces.
 - **⛔ EINGEFROREN (Nutzer-Ansage 2026-07-03): Design + App-Struktur NICHT ändern.**
   Der Nutzer hat den aktuellen Stand der React-App (`/react/`) ausdrücklich abgenommen
   („so hat es mir gefallen"). Ab jetzt gilt: die **Spaces** (Dashboard, Learning, Finance,
