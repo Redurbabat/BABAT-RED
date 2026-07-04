@@ -4,6 +4,8 @@ import { findAgent } from "../../agenten/data/agents";
 import { denken } from "../services/DenkpartnerService";
 import type { ChatMessage } from "../../agenten/services/OllamaService";
 import { Markdown } from "./Markdown";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { TiltCard } from "../../../components/wow/TiltCard";
 
 /* Denkpartner-Chat (thinking mode). Bewusst ephemer: der Verlauf lebt nur
    in dieser Sitzung — zum Denken, nicht zum Archivieren. */
@@ -43,15 +45,18 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
   };
 
   return (
-    <div className="panel" style={{ maxWidth: 760, margin: "0 auto", padding: 16 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-        <span style={{ fontSize: 22 }}>{echo?.emoji || "🧠"}</span>
-        <div>
-          <div style={{ fontWeight: 650 }}>Denkpartner · {echo?.name || "ECHO"}</div>
-          <div style={{ fontSize: 11.5, color: "var(--muted-c)" }}>Hilft dir zu denken — nicht zu schreiben. Kennt deine Notizen.</div>
-        </div>
-      </div>
+    <div className="wow-view" style={{ maxWidth: 820, margin: "0 auto" }}>
+      <AuroraBackground accent="#a78bfa" />
 
+      <section className="wow-hero wow-scene" style={{ marginBottom: 16 }}>
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Knowledge · Denkpartner</p>
+          <h1>{echo?.emoji || "🧠"} {echo?.name || "ECHO"}</h1>
+          <p>Hilft dir zu <b>denken</b> — nicht zu schreiben. Kennt deine Notizen und stellt die richtigen Fragen.</p>
+        </div>
+      </section>
+
+      <TiltCard intensity={5} glow={false} className="wow-scene">
       <div style={{ minHeight: 300, maxHeight: 460, overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, padding: "4px 2px" }}>
         {verlauf.length === 0 && !laedt && (
           <div style={{ color: "var(--muted-c)", fontSize: 13.5, lineHeight: 1.6 }}>
@@ -86,10 +91,11 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
           style={{ flex: 1 }}
           autoFocus
         />
-        <button onClick={() => senden(frage)} disabled={laedt || !frage.trim()} style={{ background: "var(--accent-c)", color: "#fff" }}>
+        <button className="wow-btn primary" onClick={() => senden(frage)} disabled={laedt || !frage.trim()}>
           Denken
         </button>
       </div>
+      </TiltCard>
     </div>
   );
 }

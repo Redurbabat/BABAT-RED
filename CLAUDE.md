@@ -104,14 +104,19 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 - **Ausnahme 2026-07-04 (ausdrücklicher Nutzer-Auftrag):** Neuer Space **RED Atlas**
   (`app/src/features/atlas/`, Karte/ÖV/Routen/Orte, Doku: `docs/RED_ATLAS.md`).
   Die Einfrierung unten gilt unverändert für alle bestehenden Spaces.
-- **⛔ EINGEFROREN (Nutzer-Ansage 2026-07-03): Design + App-Struktur NICHT ändern.**
-  Der Nutzer hat den aktuellen Stand der React-App (`/react/`) ausdrücklich abgenommen
-  („so hat es mir gefallen"). Ab jetzt gilt: die **Spaces** (Dashboard, Learning, Finance,
-  Knowledge, Documents, Projects, Health, Alltag, Council, Settings), die **Navigation**
-  (Sidebar, Section-Nav, Mobile-Nav, Command-Palette) und das **Layout/Design** bleiben,
-  wie sie sind. Nur **additive Verbesserungen INNERHALB** dieser Struktur — keine neuen/
-  umbenannten/verschobenen Spaces, keine Nav-Umbauten, keine Layout-Redesigns ohne
-  ausdrücklichen neuen Auftrag. Verbessern ja, umbauen nein.
+- **🎨 DESIGN-RICHTUNG AKTUALISIERT (Nutzer-Entscheid 2026-07-04): „Maximal-Wow" 3D.**
+  Die frühere Einfrierung vom 2026-07-03 ist **AUFGEHOBEN**. Neues Ziel: das premium
+  **Wow-3D-Design** (Aurora-Hintergrund, Glas, Tiefe, Glow, Tilt), zuerst als Pilot in
+  `WowDashboard.tsx` + `WowEinstellungen.tsx` (PR #73). **Wiederverwendbarer Baukasten:**
+  `app/src/components/wow/` (`AuroraBackground`, `TiltCard`, `WowBits` = `Toggle`/`WowSection`/
+  `WowRow`/`GlowRing`) + `app/src/wow.css` (Klassen `wow-scene`, `wow-hero`, `wow-card`,
+  `wow-chip`, `wow-btn`, `wow-grid`, `wow-space-card` …). Weitere Views schrittweise in diesen
+  Look bringen — mit diesem Baukasten, nicht mit eigenen Ad-hoc-Effekten. Struktur (Spaces/
+  Navigation) bleibt bestehen; Bereiche dürfen jetzt aber premium überarbeitet werden.
+- **⚠️ Zwei-Sessions-Koordination:** Es laufen zeitweise ZWEI Claude-Sessions parallel auf
+  `main`. Das teilt den gebauten `react/`-Ordner → Merge-Konflikte. Regel: Vor JEDEM Feature
+  `git fetch origin main` + Branch von `origin/main`; nach Konflikten Quellcode übernehmen und
+  `react/` frisch bauen. Lanes trennen (diese Session zuletzt: Knowledge/Learning/Alltag).
 - **KI funktioniert live:** Cloud-Anbieter-Vorlagen im RED-AI-Panel (Standard **Groq**,
   kostenlos, browser-/CORS-freundlich; dazu OpenRouter/DeepSeek/ChatLLM/manuell). Nutzer
   trägt nur den API-Key ein (nur lokal gespeichert). Ollama lokal via Bridge bleibt Option.
