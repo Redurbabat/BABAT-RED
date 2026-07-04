@@ -1,6 +1,14 @@
 import { useDB } from "../../../hooks/useDB";
 import { RedButton, RedPanel } from "../../../components/red-os/RedOsUi";
 import { abfahrten, findeLinie, findeStation, leseAtlas, toggleFavorit } from "../services/AtlasService";
+import { useLiveAbfahrten } from "../hooks/useLiveAbfahrten";
+
+const STATUS_TEXT = {
+  live: "📡 LIVE · transport.opendata.ch · Auto-Refresh 60 s",
+  laedt: "📡 Live-Abfahrten werden geladen…",
+  fallback: "⚠️ Live-Daten nicht erreichbar — Mock-Fahrplan wird gezeigt.",
+  aus: "Mock-Fahrplan (Live-Daten im Atlas ausgeschaltet).",
+} as const;
 
 /* RED Atlas — Stations-Detail (z. B. Basel SBB): Abfahrten mit Gleis,
  * Tram-/Bus-Anschlüsse, Services (Shops/WC/Velostation) als UI. */
@@ -11,6 +19,7 @@ export function AtlasStations({ stationId, onZurueck, onStation }: {
 }) {
   const [db, update] = useDB();
   const station = findeStation(stationId);
+  const { daten: live, status } = useLiveAbfahrten(station?.name ?? "", leseAtlas(db).liveDaten && !!station);
   if (!station) {
     return (
       <div className="atlas-stack">
@@ -20,7 +29,7 @@ export function AtlasStations({ stationId, onZurueck, onStation }: {
     );
   }
 
-  const liste = abfahrten(station.id, new Date(), 2).slice(0, 10);
+  const liste = live ?? abfahrten(station.id, new Date(), 2).slice(0, 10);
   const favorit = leseAtlas(db).favoriten.includes(station.id);
   const anschluesse = station.linien
     .map(findeLinie)
@@ -39,7 +48,10 @@ export function AtlasStations({ stationId, onZurueck, onStation }: {
         {station.stadt}{station.gleise ? ` · ${station.gleise} Gleise` : ""} · {station.linien.length} Linien
       </p>
 
-      <RedPanel eyebrow="Abfahrten" title="Nächste Verbindungen (Mock-Fahrplan)">
+      <RedPanel eyebrow="Abfahrten" title="Nächste Verbindungen">
+        <p className={status === "live" ? "atlas-live-badge" : "red-muted"} style={{ fontSize: 12, marginBottom: 8 }}>
+          {STATUS_TEXT[status]}
+        </p>
         <div className="atlas-abfahrten">
           {liste.map((a, i) => (
             <div key={`${a.linieId}-${i}`} className="atlas-abfahrt-zeile">

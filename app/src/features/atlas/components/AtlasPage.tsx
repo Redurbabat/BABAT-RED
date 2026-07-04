@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useDB } from "../../../hooks/useDB";
+import { leseAtlas, setLiveDaten } from "../services/AtlasService";
 import { AtlasDashboard } from "./AtlasDashboard";
 import { AtlasMap } from "./AtlasMap";
 import { AtlasPlaces } from "./AtlasPlaces";
@@ -24,6 +26,8 @@ const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
 ];
 
 export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
+  const [db, update] = useDB();
+  const liveDaten = leseAtlas(db).liveDaten;
   const [bereich, setBereich] = useState<AtlasBereich>("dashboard");
   const [stationId, setStationId] = useState("bs_bahnhofsbb");
 
@@ -45,7 +49,19 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
             <span aria-hidden="true">{b.ico}</span> {b.label}
           </button>
         ))}
-        <p className="red-muted atlas-sidebar-fuss">Schweiz · Basel-Fokus · Phase 2 (echte Karte)</p>
+        <button
+          className={`atlas-layer-chip${liveDaten ? " active" : ""}`}
+          style={{ marginTop: 8 }}
+          aria-pressed={liveDaten}
+          title="Echte ÖV-Daten von transport.opendata.ch (es werden nur Stationsnamen gesendet)"
+          onClick={() => {
+            update(setLiveDaten(!liveDaten));
+            showToast(liveDaten ? "📡 Live-Daten aus — Mock-Fahrplan aktiv." : "📡 Live-Daten an.");
+          }}
+        >
+          📡 Live-Daten {liveDaten ? "an" : "aus"}
+        </button>
+        <p className="red-muted atlas-sidebar-fuss">Schweiz · Basel · Phase 3 (Live-ÖV)</p>
       </aside>
       <div className="atlas-inhalt">
         {bereich === "dashboard" && <AtlasDashboard onBereich={setBereich} onStation={openStation} />}

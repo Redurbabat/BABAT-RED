@@ -1974,3 +1974,10 @@
   backdrop-filter: blur(6px);
   pointer-events: none;
 }
+
+/* RED Atlas Phase 3 — Live-ÖV */
+.atlas-live-badge {
+  color: #4ade80;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}

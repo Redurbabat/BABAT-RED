@@ -100,6 +100,30 @@ alle Geodaten lokal, kein API-Key, keine externen Calls, offline-fähig.
   (keine Funktionalität entfernt).
 - **Screenshots möglich:** `preserveDrawingBuffer` aktiv (Canvas-Exporte).
 
+## Phase 3 — echter ÖV: ✅ umgesetzt 2026-07-04
+
+**Datenquelle: `transport.opendata.ch`** (offizielle Schweizer OpenData-ÖV-API,
+gespeist aus SBB-/GTFS-Daten): kostenlos, ohne Key, CORS-freundlich. Der rohe
+GTFS-Download von opentransportdata.swiss wäre hunderte MB und clientseitig
+unbrauchbar — die REST-API ist für eine lokal-first Browser-App der richtige Weg.
+
+- **Live-Abfahrten** (`/stationboard`): echte Abfahrtstafel im Stations-Detail
+  und auf dem Atlas-Dashboard (Basel SBB), mit Gleis, Verspätung (+n rot),
+  „📡 LIVE"-Badge und Auto-Refresh alle 60 s (`hooks/useLiveAbfahrten.ts`).
+- **Echte Verbindungen** (`/connections`): Route-Planner zeigt bis zu 4 echte
+  Verbindungen (Abfahrt/Ankunft/Gleis, Dauer, Umstiege, Produkte, Abschnitte
+  inkl. Fusswege); Mock bleibt als Vergleich für Fuss/Velo/Auto.
+- **Datenschutz & Kontrolle:** Anfragen enthalten NUR Stations-/Ortsnamen.
+  📡-Schalter in der Atlas-Sidebar (persistiert in `DB.atlas.liveDaten`,
+  Standard AN laut Nutzer-Freigabe Phase 3); aus = rein lokaler Mock-Modus.
+- **Robustheit:** 6-s-Timeout; jeder API-Fehler fällt sichtbar gekennzeichnet
+  auf die deterministischen Mockdaten zurück („⚠️ Live-Daten nicht erreichbar").
+- **Getestet** per Playwright mit abgefangener API auf Netzwerk-Ebene
+  (realistische Fixtures): Live-Pfad, Verspätungs-Anzeige, Verbindungs-Mapping,
+  API-Ausfall-Fallback, Schalter-Persistenz.
+- Offen aus Phase 3: Stations-Suche (`/locations`) für beliebige Schweizer
+  Bahnhöfe, Favoriten-Abfahrten auf dem Dashboard.
+
 ## Zukünftige echte Datenquellen
 
 | Bereich | Quelle | Hinweis |
@@ -118,9 +142,8 @@ Calls ohne Erklärung; Keys nur lokal).
 
 - **Phase 2 — echte Karte: ✅ erledigt** (siehe Abschnitt oben). Offen daraus:
   Karten-Suche, Gemeinde-Ebene (municipalities liegen im swiss-maps-Paket bereit).
-- **Phase 3 — echter ÖV:** GTFS von opentransportdata.swiss (Import-Pipeline),
-  echte Fahrpläne & Linien, Routen über deren Journey-API; AtlasService-Kern
-  austauschen, UI bleibt.
+- **Phase 3 — echter ÖV: ✅ erledigt** (siehe Abschnitt oben; via
+  transport.opendata.ch statt Roh-GTFS). Offen: Stations-Suche, Favoriten-Board.
 - **Phase 4 — Live:** GTFS-RT-Verspätungen, Störungsmeldungen, Wetter-Layer
   mit echten Daten (MeteoSwiss/open-meteo), Abfahrten-Auto-Refresh.
 - **Phase 5 — 3D & Integration:** 3D-Schweiz mit Gelände (Cesium/Terrain),
