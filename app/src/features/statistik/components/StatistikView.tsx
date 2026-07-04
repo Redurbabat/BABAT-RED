@@ -1,4 +1,5 @@
 import { useDB } from "../../../hooks/useDB";
+import { LifeScorePanel } from "../../lifescore/components/LifeScoreView";
 import { gradeColor } from "../../schule/services/SchuleService";
 import { computeStatistik } from "../services/StatistikService";
 
@@ -11,6 +12,9 @@ export function StatistikView() {
   return (
     <div>
       <h2>📊 Statistik</h2>
+
+      {/* 🏆 RED Life Score (RED Universe Stufe 1) */}
+      <LifeScorePanel />
 
       {/* Kennzahlen */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginBottom: 16 }}>

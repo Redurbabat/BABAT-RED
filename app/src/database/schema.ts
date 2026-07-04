@@ -272,6 +272,17 @@ export interface RedOs {
    * gesundheit = Wasser/Schlaf/Gewicht-Aggregat (Standard AUS, Opt-in).
    * Gilt auch für die KI-Verdichtung, da sie nur den Briefing-Text erhält. */
   ceoConsent?: { finanzen: boolean; gesundheit: boolean };
+  /* 🏆 RED Life Score (RED Universe Stufe 1): ein Tages-Snapshot pro Datum,
+   * berechnet NUR aus lokalen App-Daten (LifeScoreService). Additiv/optional —
+   * alte Backups bleiben gültig. */
+  lifeScore?: LifeScoreTag[];
+}
+
+/** Ein gespeicherter Life-Score-Tag (Verlauf, max. ~60 Einträge). */
+export interface LifeScoreTag {
+  datum: string; // ISO "2026-07-04"
+  score: number; // 0–100
+  teile: Record<string, number>; // Bereichs-Scores, Key = Bereichs-ID
 }
 
 export interface AutoEintrag {
