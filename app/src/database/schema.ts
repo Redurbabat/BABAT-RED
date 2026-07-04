@@ -285,6 +285,8 @@ export interface RedOs {
   entscheidungen?: Entscheidung[];
   /** 🏗 RED Creator Studio: eigene Themes & Widgets. Additiv/optional. */
   creator?: CreatorState;
+  /** 🕰 Zeitkapseln: Botschaften ans zukünftige Ich, versiegelt bis Datum. Additiv/optional. */
+  zeitkapseln?: Zeitkapsel[];
   /** 🏆 Missionen/Gamification: XP, eingesammelte Missionen, Streak,
    * letzter Sammel-Tag und XP-Verlauf (für Seasons). Additiv/optional. */
   gamification?: {
@@ -315,6 +317,16 @@ export interface CreatorState {
   themes: CustomTheme[];
   widgets: CustomWidget[];
   aktivesTheme?: string; // id des angewandten Themes
+}
+
+/* ===== 🕰 Zeitkapsel ===== */
+export interface Zeitkapsel {
+  id: string;
+  erstellt: string;   // ISO-Datum der Erstellung
+  oeffnetAm: string;  // ISO-Datum "YYYY-MM-DD", ab wann lesbar
+  titel: string;
+  text: string;
+  geoeffnet: boolean; // ob der Nutzer sie nach Reife geöffnet hat
 }
 
 /* ===== 🔮 Was-wäre-wenn-Simulator ===== */
