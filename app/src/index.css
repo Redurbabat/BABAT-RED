@@ -1952,13 +1952,148 @@
 }
 
 .atlas-abfahrt-zeit {
-  font-weight: 800;
-  font-size: 15px;
-  min-width: 52px;
+  font-weight: 700;
+  font-size: 13px;
+  min-width: 44px;
   text-align: right;
+  color: var(--muted-c);
   font-variant-numeric: tabular-nums;
 }
 .atlas-abfahrt-zeit.spaet { color: #fb7185; }
+
+/* SBB-Mobile-Anmutung: Kopfzeile „Linie | Ab | Richtung" über der Tafel. */
+.atlas-abfahrt-kopf {
+  display: flex;
+  gap: 12px;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-c);
+  border-bottom: 1px solid color-mix(in srgb, var(--border-c) 55%, transparent);
+  background: rgba(255, 255, 255, 0.02);
+}
+.atlas-abfahrt-kopf-linie { min-width: 46px; }
+.atlas-abfahrt-kopf-ab { min-width: 50px; }
+
+/* Absolute Abfahrtszeit (17:12) — die Hauptinformation wie bei der SBB,
+ * bei Verspätung rot mit kleinem +X′ daneben. */
+.atlas-abfahrt-ab {
+  min-width: 50px;
+  font-weight: 800;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.atlas-abfahrt-ab.spaet { color: #fb7185; }
+.atlas-abfahrt-plus { font-size: 11px; font-weight: 700; margin-left: 4px; }
+
+/* Spaltenbündige Signete innerhalb der Tafel. */
+.atlas-abfahrten .atlas-linien-badge { min-width: 46px; text-align: center; }
+
+/* Von/Nach-Planer im SBB-Mobile-Stil: EIN verbundenes Feld mit
+ * Start-/Ziel-Punkten, Verbindungslinie und Tausch-Knopf rechts. */
+.atlas-sbb-form {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  border: 1px solid var(--border-c);
+  border-radius: 14px;
+  padding: 4px 10px 4px 14px;
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+}
+.atlas-sbb-felder { flex: 1; position: relative; display: flex; flex-direction: column; }
+.atlas-sbb-felder::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 26px;
+  bottom: 26px;
+  width: 2px;
+  background: color-mix(in srgb, var(--border-c) 80%, transparent);
+}
+.atlas-sbb-feld {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+.atlas-sbb-feld + .atlas-sbb-feld {
+  border-top: 1px solid color-mix(in srgb, var(--border-c) 55%, transparent);
+}
+.atlas-sbb-feld input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 8px 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.atlas-sbb-feld input:focus { outline: none; box-shadow: none; }
+.atlas-sbb-punkt {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #38bdf8;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  background: var(--panel);
+}
+.atlas-sbb-punkt.ziel { border-color: #e2e8f0; }
+.atlas-sbb-swap {
+  align-self: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-c);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.atlas-sbb-swap:hover { background: rgba(255, 255, 255, 0.09); }
+
+/* Stations-Schnellwahl mit ★ (wie die Favoriten-Liste der SBB-App). */
+.atlas-fav-liste {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-c);
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+}
+.atlas-fav-zeile {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-c) 55%, transparent);
+}
+.atlas-fav-zeile:last-child { border-bottom: none; }
+.atlas-fav-zeile:hover { background: rgba(255, 255, 255, 0.03); }
+.atlas-fav-name {
+  flex: 1;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 14px;
+  cursor: pointer;
+}
+.atlas-fav-stern {
+  border: none;
+  background: transparent;
+  color: var(--muted-c);
+  font-size: 17px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.atlas-fav-stern:hover { color: #fbbf24; }
+.atlas-fav-stern.aktiv { color: #fbbf24; }
 
 .atlas-ceo-zeile {
   display: flex;

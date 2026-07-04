@@ -5,6 +5,7 @@ import { findeLinie, leseAtlas, stationenVon, toggleFavorit } from "../services/
 import { findeRosterLinie } from "../data/bvbLinien";
 import { ladeOsmStrecke, osmPunkte, type OsmStrecke } from "../services/OverpassApi";
 import { useLiveAbfahrten } from "../hooks/useLiveAbfahrten";
+import { AtlasAbfahrtstafel } from "./AtlasAbfahrtstafel";
 import type { LinienTyp } from "../types/atlasTypes";
 
 /* RED Atlas — eigene Seite pro Linie (Nutzer-Vision „hochwertigste Lösung"):
@@ -77,16 +78,7 @@ export function AtlasLinie({ nr, onZurueck, onStation, onKarte }: {
 
           <RedPanel eyebrow={status === "live" ? "⏱ Live-Abfahrten · 📡 LIVE" : "⏱ Abfahrten"} title={`ab ${startName}`}>
             {live && live.length ? (
-              <div className="atlas-abfahrten">
-                {live.slice(0, 6).map((a, i) => (
-                  <div key={`${a.linieId}-${i}`} className="atlas-abfahrt-zeile">
-                    <span className="atlas-linien-badge" style={{ background: a.farbe }}>{a.linieName}</span>
-                    <span className="atlas-abfahrt-ziel">{a.ziel}</span>
-                    {a.gleis && <span className="atlas-gleis-chip">Gl. {a.gleis}</span>}
-                    <span className={`atlas-abfahrt-zeit${a.status === "verspaetet" ? " spaet" : ""}`}>{a.inMin}′</span>
-                  </div>
-                ))}
-              </div>
+              <AtlasAbfahrtstafel liste={live.slice(0, 6)} />
             ) : (
               <p className="red-muted">{status === "laedt" ? "📡 Live-Abfahrten werden geladen…" : "Live-Abfahrten hier verfügbar, sobald Live-Daten an sind."}</p>
             )}
