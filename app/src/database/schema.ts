@@ -285,6 +285,8 @@ export interface RedOs {
   entscheidungen?: Entscheidung[];
   /** 🏗 RED Creator Studio: eigene Themes & Widgets. Additiv/optional. */
   creator?: CreatorState;
+  /** 🏆 Missionen/Gamification: XP + eingesammelte Missionen. Additiv/optional. */
+  gamification?: { xp: number; claims: string[] };
 }
 
 /* ===== 🏗 RED Creator Studio ===== */

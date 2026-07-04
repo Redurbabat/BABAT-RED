@@ -46,6 +46,7 @@ const RedUniverse = lazy(() => import("../features/universe/RedUniverse").then((
 const RedSingularity = lazy(() => import("../features/singularity/RedSingularity").then((m) => ({ default: m.RedSingularity })));
 const RedSimulator = lazy(() => import("../features/simulator/RedSimulator").then((m) => ({ default: m.RedSimulator })));
 const RedCreatorStudio = lazy(() => import("../features/creator/RedCreatorStudio").then((m) => ({ default: m.RedCreatorStudio })));
+const RedMissionen = lazy(() => import("../features/missionen/RedMissionen").then((m) => ({ default: m.RedMissionen })));
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -144,6 +145,7 @@ function App() {
         {tab === "singularity" && <RedSingularity onNavigate={navigate} />}
         {tab === "simulator" && <RedSimulator showToast={showToast} onNavigate={navigate} />}
         {tab === "creator" && <RedCreatorStudio showToast={showToast} />}
+        {tab === "missionen" && <RedMissionen showToast={showToast} />}
         {tab === "home" && <HomeView onNavigate={(target) => navigate(target as TabId)} />}
 
         {tab === "learning" && <LearningOsOverview onNavigate={navigate} />}
