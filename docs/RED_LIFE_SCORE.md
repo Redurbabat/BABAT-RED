@@ -1,4 +1,4 @@
-# 🏆 RED Life Score — RED Universe Stufe 1
+# 🏆 RED Life Score — RED Universe (Stand: Stufe 4)
 
 > Die Lieblingsidee aus dem RED-Universe-Plan: **alle Spaces zahlen auf einen
 > täglichen Punktestand ein.** Der Life Score ist der erste Baustein, in dem
@@ -11,7 +11,7 @@ sichtbar oben im **Statistik**-Space (Ring + Bereichs-Balken + 14-Tage-Verlauf).
 Beim Öffnen wird der heutige Wert still gespeichert (1 Eintrag pro Tag,
 Verlauf max. 60 Tage in `DB.redOs.lifeScore`, Teil des E2E-Backups).
 
-## Die 6 Bereiche
+## Die 7 Bereiche
 
 | Bereich | Gewicht | Quelle | Logik |
 |---|---|---|---|
@@ -21,6 +21,7 @@ Verlauf max. 60 Tage in `DB.redOs.lifeScore`, Teil des E2E-Backups).
 | ❤️ Gesundheit | 15 | Schlaf (7–9 h ideal), Wasser (2 l Ziel) | Durchschnitt der erfassten Werte |
 | 💰 Finanzen | 15 | Monatsbilanz, Budget-Tempo | Bilanz ≥ 0 und Ausgaben im Monats-Rhythmus |
 | 🧠 Wissen | 10 | `DB.redOs.notizen` | heute am Second Brain gearbeitet? |
+| 🎯 Ziele | 10 | `DB.ziele` | Ø Fortschritt der aktiven Ziele (Prozent + Meilensteine); alle erreicht = 100 |
 
 **Fairness-Regel:** Bereiche ohne Daten liefern `null` und fallen aus der
 Gewichtung — wer z. B. kein Wasser trackt, wird dafür **nicht** bestraft.

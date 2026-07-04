@@ -82,7 +82,7 @@ export function AtlasLinie({ nr, onZurueck, onStation, onKarte }: {
                   <div key={`${a.linieId}-${i}`} className="atlas-abfahrt-zeile">
                     <span className="atlas-linien-badge" style={{ background: a.farbe }}>{a.linieName}</span>
                     <span className="atlas-abfahrt-ziel">{a.ziel}</span>
-                    {a.gleis && <span className="red-muted">Gleis {a.gleis}</span>}
+                    {a.gleis && <span className="atlas-gleis-chip">Gl. {a.gleis}</span>}
                     <span className={`atlas-abfahrt-zeit${a.status === "verspaetet" ? " spaet" : ""}`}>{a.inMin}′</span>
                   </div>
                 ))}
