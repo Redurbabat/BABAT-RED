@@ -4,7 +4,8 @@ import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 import { MotionPage } from "../components/motion/MotionShell";
-import { CouncilOverview, FinanceOsOverview, LearningOsOverview, RedOsDashboard } from "./RedOsDashboard";
+import { CouncilOverview, FinanceOsOverview, LearningOsOverview } from "./RedOsDashboard";
+import { WowDashboard } from "./WowDashboard";
 import { AlltagSpaceDashboard, DocumentsSpaceDashboard, HealthSpaceDashboard, ProjectsSpaceDashboard } from "./RedOsSpaceDashboards";
 import { RedOsShell } from "./RedOsShell";
 import type { SpaceId, TabId } from "./redOsSpaces";
@@ -33,13 +34,13 @@ const SchuleView = lazy(() => import("../features/schule/components/SchuleView")
 const SprachenView = lazy(() => import("../features/sprachen/components/SprachenView").then((m) => ({ default: m.SprachenView })));
 const ElektrikerView = lazy(() => import("../features/elektriker/components/ElektrikerView").then((m) => ({ default: m.ElektrikerView })));
 const PasswortView = lazy(() => import("../features/passwort/components/PasswortView").then((m) => ({ default: m.PasswortView })));
-const EinstellungenView = lazy(() => import("../features/einstellungen/components/EinstellungenView").then((m) => ({ default: m.EinstellungenView })));
 const StatistikView = lazy(() => import("../features/statistik/components/StatistikView").then((m) => ({ default: m.StatistikView })));
 const WissenView = lazy(() => import("../features/wissen/components/WissenView").then((m) => ({ default: m.WissenView })));
 const LernenView = lazy(() => import("../features/lernen/components/LernenView").then((m) => ({ default: m.LernenView })));
 const RedAiView = lazy(() => import("../features/agenten/components/RedAiView").then((m) => ({ default: m.RedAiView })));
 const AtlasPage = lazy(() => import("../features/atlas/components/AtlasPage").then((m) => ({ default: m.AtlasPage })));
 const InvestAiView = lazy(() => import("../features/investai/components/InvestAiView").then((m) => ({ default: m.InvestAiView })));
+const WowEinstellungen = lazy(() => import("../features/einstellungen/components/WowEinstellungen").then((m) => ({ default: m.WowEinstellungen })));
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -131,7 +132,7 @@ function App() {
     <RedOsShell activeSpace={space} activeTab={tab} onSpaceChange={changeSpace} onNavigate={navigate}>
       <MotionPage motionKey={tab}>
         <Suspense fallback={<p className="red-muted" style={{ padding: 24 }}>Lädt…</p>}>
-        {tab === "dashboard" && <RedOsDashboard onNavigate={navigate} onSpace={changeSpace} />}
+        {tab === "dashboard" && <WowDashboard onNavigate={navigate} onSpace={changeSpace} />}
         {tab === "home" && <HomeView onNavigate={(target) => navigate(target as TabId)} />}
 
         {tab === "learning" && <LearningOsOverview onNavigate={navigate} />}
@@ -167,8 +168,8 @@ function App() {
         {tab === "council" && <CouncilOverview onNavigate={navigate} />}
         {tab === "redai" && <RedAiView showToast={showToast} />}
 
-        {tab === "settings" && <EinstellungenView showToast={showToast} />}
-        {tab === "einstellungen" && <EinstellungenView showToast={showToast} />}
+        {tab === "settings" && <WowEinstellungen showToast={showToast} />}
+        {tab === "einstellungen" && <WowEinstellungen showToast={showToast} />}
         {tab === "passwort" && <PasswortView showToast={showToast} />}
 
         {tab === "buecher" && <BuecherView showToast={showToast} />}
