@@ -193,6 +193,23 @@ Damit ist das **komplette Schweizer ÖV-Netz** on-demand abgedeckt (jede Station
 echte Abfahrten). Das handkuratierte Basler Kernnetz-Roster (unten) bleibt als
 schnelle, immer sichtbare Übersicht + Karten-Geometrie erhalten.
 
+## Vollständiges Linien-Register + eigene Seite pro Linie (2026-07-04)
+
+Auf Basis der offiziellen Liniennummern aus dem TNW-Liniennetzplan (Nutzer-
+Vorlage) sind **alle Linien registriert** (`data/bvbLinien.ts`): 11 Trams
+(1,2,3,6,8,10,11,14,15,16,17), 37 Buslinien (21–85) und die Bahnen SBB/DB/SNCF.
+Der ÖV-Bereich zeigt sie als klickbares Register (Tram/Bus/Bahn).
+
+**Jede Linie hat eine eigene Seite** (`AtlasLinie`, Nutzer-Vision „hochwertigste
+Lösung"): Liniennummer + Farbe, komplette Strecke mit allen Haltestellen
+(klickbar → Station), Live-Abfahrten der Endhaltestelle (📡), Umsteige-/
+Anschlusslinien entlang der Strecke, Favorit, „Route auf der Karte". Für Linien
+mit hinterlegter Strecke (Trams 1/2/3/6/8/10/11/14, Busse 30/33/34/36/38/48/50)
+ist alles gefüllt; die übrigen zeigen ehrlich „Streckendaten folgen" — ihre
+Halte + Live-Abfahrten sind schon jetzt über die Stations-Suche erreichbar.
+Ausbaustufen pro Linie klar markiert: 📍 Live-Position, 🔔 Verspätungs-
+Meldungen, 📅 Fahrplan-Export, 🎨 offizielle Linienfarbe (via GTFS `route_color`).
+
 ## Echtes BVB/BLT-Kernnetz — Tram + Bus (Roster, 2026-07-04)
 
 Buslinien ergänzt: **30** (SBB–Bad. Bahnhof), **33** (Schifflände–Schönenbuch),

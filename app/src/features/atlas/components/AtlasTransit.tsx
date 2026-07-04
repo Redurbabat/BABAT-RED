@@ -4,6 +4,7 @@ import { RedButton, RedPanel } from "../../../components/red-os/RedOsUi";
 import { ATLAS_LINIEN, ATLAS_STATIONEN } from "../data/atlasData";
 import { abfahrten, stationenVon, toggleFavorit, leseAtlas } from "../services/AtlasService";
 import { sucheStationen, type LiveStation } from "../services/TransportApi";
+import { BAHN_LINIEN, ROSTER_BUSSE, ROSTER_TRAMS } from "../data/bvbLinien";
 import type { LinienTyp } from "../types/atlasTypes";
 
 /* RED Atlas — ÖV-Bereich: Linien (Tram/Bus/Zug/S-Bahn), Stationen,
@@ -12,9 +13,10 @@ import type { LinienTyp } from "../types/atlasTypes";
 
 const TYP_LABEL: Record<LinienTyp, string> = { tram: "🚊 Tram", bus: "🚌 Bus", zug: "🚆 Zug", sbahn: "🚈 S-Bahn" };
 
-export function AtlasTransit({ onStation, onLiveStation }: {
+export function AtlasTransit({ onStation, onLiveStation, onLinie }: {
   onStation: (id: string) => void;
   onLiveStation: (s: LiveStation) => void;
+  onLinie: (nr: string) => void;
 }) {
   const [db, update] = useDB();
   const favoriten = leseAtlas(db).favoriten;
@@ -68,6 +70,44 @@ export function AtlasTransit({ onStation, onLiveStation }: {
         )}
       </RedPanel>
 
+      <RedPanel eyebrow="Alle Linien" title="TNW-Liniennetz Basel 2026">
+        <div className="atlas-linien-index">
+          <div className="atlas-linien-gruppe">
+            <span className="red-muted">🚋 Tram</span>
+            <div className="atlas-linien-chips">
+              {ROSTER_TRAMS.map((l) => (
+                <button key={l.nr} className="atlas-linien-badge atlas-linien-chip" style={{ background: l.farbe }} onClick={() => onLinie(l.nr)} title={l.linie ? `${l.linie.von} → ${l.linie.nach}` : `Linie ${l.nr}`}>
+                  {l.nr}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="atlas-linien-gruppe">
+            <span className="red-muted">🚌 Bus</span>
+            <div className="atlas-linien-chips">
+              {ROSTER_BUSSE.map((l) => (
+                <button key={l.nr} className="atlas-linien-badge atlas-linien-chip" style={{ background: l.farbe }} onClick={() => onLinie(l.nr)} title={l.linie ? `${l.linie.von} → ${l.linie.nach}` : `Linie ${l.nr}`}>
+                  {l.nr}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="atlas-linien-gruppe">
+            <span className="red-muted">🚆 Bahn</span>
+            <div className="atlas-linien-chips">
+              {BAHN_LINIEN.map((b) => (
+                <span key={b.nr} className="atlas-linien-badge atlas-linien-chip" style={{ background: b.farbe, cursor: "default" }} title={b.label}>
+                  {b.nr}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+        <p className="red-muted" style={{ fontSize: 12, marginTop: 8 }}>
+          Alle {ROSTER_TRAMS.length + ROSTER_BUSSE.length} Linien aus dem Liniennetzplan. Tippe eine Linie für ihre eigene Seite.
+        </p>
+      </RedPanel>
+
       <RedPanel eyebrow="Public Transport" title="Linien & Fahrpläne">
         <div className="atlas-layerbar" role="group" aria-label="Linien filtern">
           {(["alle", "tram", "bus", "zug", "sbahn"] as const).map((t) => (
@@ -102,6 +142,9 @@ export function AtlasTransit({ onStation, onLiveStation }: {
                         {s.name}
                       </button>
                     ))}
+                  </div>
+                  <div style={{ marginTop: 8 }}>
+                    <button className="atlas-layer-chip" onClick={() => onLinie(l.name)}>📄 Eigene Linienseite öffnen</button>
                   </div>
                 </div>
               )}

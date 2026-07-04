@@ -5,6 +5,7 @@ import type { LiveStation } from "../services/TransportApi";
 import { AtlasDashboard } from "./AtlasDashboard";
 import { AtlasMap } from "./AtlasMap";
 import { AtlasPlaces } from "./AtlasPlaces";
+import { AtlasLinie } from "./AtlasLinie";
 import { AtlasRoutePlanner } from "./AtlasRoutePlanner";
 import { AtlasRouten } from "./AtlasRouten";
 import { AtlasStations } from "./AtlasStations";
@@ -16,7 +17,7 @@ import { AtlasTransit } from "./AtlasTransit";
  * "atlas", die Feinnavigation lebt hier im Modul.
  * ============================================================ */
 
-export type AtlasBereich = "dashboard" | "karte" | "transit" | "station" | "route" | "routen" | "orte";
+export type AtlasBereich = "dashboard" | "karte" | "transit" | "station" | "linie" | "route" | "routen" | "orte";
 
 const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "dashboard", label: "Übersicht", ico: "🧭" },
@@ -34,6 +35,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
   const [bereich, setBereich] = useState<AtlasBereich>("dashboard");
   const [stationId, setStationId] = useState("bs_bahnhofsbb");
   const [liveStationName, setLiveStationName] = useState<string | null>(null);
+  const [linieNr, setLinieNr] = useState<string>("8");
   const [healthRouteId, setHealthRouteId] = useState<string | null>(null);
 
   const openStation = (id: string) => {
@@ -45,6 +47,11 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
   const openLiveStation = (s: LiveStation) => {
     setLiveStationName(s.name);
     setBereich("station");
+  };
+
+  const openLinie = (nr: string) => {
+    setLinieNr(nr);
+    setBereich("linie");
   };
 
   const zeigeRouteAufKarte = (routeId: string) => {
@@ -82,8 +89,9 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
       <div className="atlas-inhalt">
         {bereich === "dashboard" && <AtlasDashboard onBereich={setBereich} onStation={openStation} />}
         {bereich === "karte" && <AtlasMap onStation={openStation} healthRouteId={healthRouteId} />}
-        {bereich === "transit" && <AtlasTransit onStation={openStation} onLiveStation={openLiveStation} />}
+        {bereich === "transit" && <AtlasTransit onStation={openStation} onLiveStation={openLiveStation} onLinie={openLinie} />}
         {bereich === "station" && <AtlasStations stationId={stationId} liveName={liveStationName} onZurueck={() => setBereich("transit")} onStation={openStation} />}
+        {bereich === "linie" && <AtlasLinie nr={linieNr} onZurueck={() => setBereich("transit")} onStation={openStation} onKarte={() => setBereich("karte")} />}
         {bereich === "route" && <AtlasRoutePlanner showToast={showToast} />}
         {bereich === "routen" && <AtlasRouten onKarte={zeigeRouteAufKarte} />}
         {bereich === "orte" && <AtlasPlaces showToast={showToast} onRoute={() => setBereich("route")} />}
