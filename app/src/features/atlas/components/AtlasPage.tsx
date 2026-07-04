@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { leseAtlas, setLiveDaten } from "../services/AtlasService";
+import type { LiveStation } from "../services/TransportApi";
 import { AtlasDashboard } from "./AtlasDashboard";
 import { AtlasMap } from "./AtlasMap";
 import { AtlasPlaces } from "./AtlasPlaces";
@@ -32,10 +33,17 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
   const liveDaten = leseAtlas(db).liveDaten;
   const [bereich, setBereich] = useState<AtlasBereich>("dashboard");
   const [stationId, setStationId] = useState("bs_bahnhofsbb");
+  const [liveStationName, setLiveStationName] = useState<string | null>(null);
   const [healthRouteId, setHealthRouteId] = useState<string | null>(null);
 
   const openStation = (id: string) => {
     setStationId(id);
+    setLiveStationName(null); // statische Station → kein Live-Override
+    setBereich("station");
+  };
+
+  const openLiveStation = (s: LiveStation) => {
+    setLiveStationName(s.name);
     setBereich("station");
   };
 
@@ -69,13 +77,13 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
         >
           📡 Live-Daten {liveDaten ? "an" : "aus"}
         </button>
-        <p className="red-muted atlas-sidebar-fuss">Schweiz · Basel · Phase 5 (3D · Health · KI)</p>
+        <p className="red-muted atlas-sidebar-fuss">Schweiz · Basel · Phase 6 (Live-Suche ganz CH)</p>
       </aside>
       <div className="atlas-inhalt">
         {bereich === "dashboard" && <AtlasDashboard onBereich={setBereich} onStation={openStation} />}
         {bereich === "karte" && <AtlasMap onStation={openStation} healthRouteId={healthRouteId} />}
-        {bereich === "transit" && <AtlasTransit onStation={openStation} />}
-        {bereich === "station" && <AtlasStations stationId={stationId} onZurueck={() => setBereich("transit")} onStation={openStation} />}
+        {bereich === "transit" && <AtlasTransit onStation={openStation} onLiveStation={openLiveStation} />}
+        {bereich === "station" && <AtlasStations stationId={stationId} liveName={liveStationName} onZurueck={() => setBereich("transit")} onStation={openStation} />}
         {bereich === "route" && <AtlasRoutePlanner showToast={showToast} />}
         {bereich === "routen" && <AtlasRouten onKarte={zeigeRouteAufKarte} />}
         {bereich === "orte" && <AtlasPlaces showToast={showToast} onRoute={() => setBereich("route")} />}

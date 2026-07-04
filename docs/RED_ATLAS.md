@@ -173,6 +173,26 @@ gesendet werden nur die fixen Stadt-Koordinaten.
   Highlight + fitBounds (Zoom 13), 3D an/aus (Terrain + Pitch, DEM-Tiles
   bewusst offline → kein Crash), Ticket→Finanzen; keine Exceptions.
 
+## Phase 6 — Live-Stations-Suche für die ganze Schweiz: ✅ umgesetzt 2026-07-04
+
+Statt eines schweren clientseitigen GTFS-Vollimports (hunderte MB, für eine
+lokal-first Browser-App unbrauchbar) nutzt Phase 6 die **`/locations`-API von
+transport.opendata.ch** — dieselbe authoritative Quelle (GTFS/HAFAS) wie die
+Live-Abfahrten. Damit findet RED Atlas **jede Haltestelle in der Schweiz**:
+
+- **Stations-Suche** im ÖV-Bereich (`sucheStationen` → `/locations`): Eingabe
+  eines Namens liefert echte Treffer mit Koordinaten; Klick öffnet das
+  Stations-Detail mit **echten Live-Abfahrten** (auch für Halte, die nicht im
+  statischen Basler Katalog stehen — z. B. Luzern, Bern, Genf).
+- `AtlasStations` kann jetzt gesuchte Live-Stationen (nur Name) darstellen;
+  Favoriten funktionieren auch für sie (`DB.atlas.favoriten`).
+- Datenschutz/Fallback wie gehabt: nur der Suchbegriff/Name wird gesendet,
+  am `📡`-Schalter abschaltbar, Fehler werden sichtbar gemeldet.
+
+Damit ist das **komplette Schweizer ÖV-Netz** on-demand abgedeckt (jede Station,
+echte Abfahrten). Das handkuratierte Basler Kernnetz-Roster (unten) bleibt als
+schnelle, immer sichtbare Übersicht + Karten-Geometrie erhalten.
+
 ## Echtes BVB/BLT-Kernnetz (Roster, 2026-07-04)
 
 Auf Basis des offiziellen Liniennetzplans Basel (Fahrplan ab 14.12.2025) sind

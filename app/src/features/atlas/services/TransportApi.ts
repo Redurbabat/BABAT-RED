@@ -74,6 +74,39 @@ export async function liveAbfahrten(stationName: string, limit = 10, jetzt = new
     });
 }
 
+/* ===== Stations-Suche (Phase 6): jede CH-Haltestelle per /locations =====
+ * Authoritative Quelle für ALLE Schweizer Bahnhöfe/Haltestellen (aus den
+ * GTFS-/HAFAS-Daten hinter transport.opendata.ch). Gesendet wird nur der
+ * Suchbegriff. */
+export interface LiveStation {
+  id: string;
+  name: string;
+  lon: number;
+  lat: number;
+}
+
+interface ApiLocation {
+  id?: string;
+  name?: string;
+  coordinate?: { x?: number | null; y?: number | null }; // x=lat, y=lon
+}
+
+export async function sucheStationen(query: string): Promise<LiveStation[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const data = (await hole(`/locations?query=${encodeURIComponent(q)}&type=station`)) as { stations?: ApiLocation[] };
+  const roh = data.stations;
+  if (!Array.isArray(roh)) throw new Error("ÖV-API: Suche fehlgeschlagen");
+  return roh
+    .filter((s) => s.name)
+    .map((s) => ({
+      id: s.id || s.name!,
+      name: s.name!,
+      lat: s.coordinate?.x ?? 0,
+      lon: s.coordinate?.y ?? 0,
+    }));
+}
+
 export interface LiveVerbindung {
   abfahrt: string; // "08:23"
   ankunft: string;

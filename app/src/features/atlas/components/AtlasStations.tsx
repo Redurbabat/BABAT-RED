@@ -11,16 +11,25 @@ const STATUS_TEXT = {
 } as const;
 
 /* RED Atlas — Stations-Detail (z. B. Basel SBB): Abfahrten mit Gleis,
- * Tram-/Bus-Anschlüsse, Services (Shops/WC/Velostation) als UI. */
-export function AtlasStations({ stationId, onZurueck, onStation }: {
+ * Tram-/Bus-Anschlüsse, Services (Shops/WC/Velostation) als UI.
+ * Phase 6: `liveName` erlaubt beliebige, per Suche gefundene CH-Stationen,
+ * die nicht im statischen Katalog stehen (nur Name + Live-Abfahrten). */
+export function AtlasStations({ stationId, liveName, onZurueck, onStation }: {
   stationId: string;
+  liveName?: string | null;
   onZurueck: () => void;
   onStation: (id: string) => void;
 }) {
   const [db, update] = useDB();
-  const station = findeStation(stationId);
-  const { daten: live, status } = useLiveAbfahrten(station?.name ?? "", leseAtlas(db).liveDaten && !!station);
-  if (!station) {
+  // liveName (gesuchte Station) hat Vorrang — sonst würde die noch stehende
+  // stationId fälschlich die zuletzt geöffnete statische Station zeigen.
+  const station = liveName ? undefined : findeStation(stationId);
+  const liveDaten = leseAtlas(db).liveDaten;
+  // Name für die Live-Abfahrtstafel: statische Station ODER gesuchte Station.
+  const name = station?.name ?? liveName ?? "";
+  const { daten: live, status } = useLiveAbfahrten(name, liveDaten && !!name);
+
+  if (!station && !liveName) {
     return (
       <div className="atlas-stack">
         <RedButton onClick={onZurueck}>← Zurück</RedButton>
@@ -29,9 +38,10 @@ export function AtlasStations({ stationId, onZurueck, onStation }: {
     );
   }
 
-  const liste = live ?? abfahrten(station.id, new Date(), 2).slice(0, 10);
-  const favorit = leseAtlas(db).favoriten.includes(station.id);
-  const anschluesse = station.linien
+  const favId = station?.id ?? liveName ?? "";
+  const liste = live ?? (station ? abfahrten(station.id, new Date(), 2).slice(0, 10) : []);
+  const favorit = leseAtlas(db).favoriten.includes(favId);
+  const anschluesse = (station?.linien ?? [])
     .map(findeLinie)
     .filter((l): l is NonNullable<typeof l> => !!l && (l.typ === "tram" || l.typ === "bus"));
 
@@ -39,13 +49,15 @@ export function AtlasStations({ stationId, onZurueck, onStation }: {
     <div className="atlas-stack">
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <RedButton onClick={onZurueck}>← Zurück</RedButton>
-        <h2 style={{ margin: 0 }}>🚉 {station.name}</h2>
-        <RedButton onClick={() => update(toggleFavorit(station.id))}>
+        <h2 style={{ margin: 0 }}>🚉 {name}</h2>
+        <RedButton onClick={() => update(toggleFavorit(favId))}>
           {favorit ? "★ Favorit" : "☆ Merken"}
         </RedButton>
       </div>
       <p className="red-muted" style={{ margin: 0 }}>
-        {station.stadt}{station.gleise ? ` · ${station.gleise} Gleise` : ""} · {station.linien.length} Linien
+        {station
+          ? `${station.stadt}${station.gleise ? ` · ${station.gleise} Gleise` : ""} · ${station.linien.length} Linien`
+          : "Live-Station aus der ÖV-Suche (transport.opendata.ch)"}
       </p>
 
       <RedPanel eyebrow="Abfahrten" title="Nächste Verbindungen">
@@ -78,7 +90,7 @@ export function AtlasStations({ stationId, onZurueck, onStation }: {
         </RedPanel>
       )}
 
-      {station.services && (
+      {station?.services && (
         <RedPanel eyebrow="Im Bahnhof" title="Services">
           <div className="atlas-stationen-raster">
             {station.services.map((s) => (
@@ -88,7 +100,7 @@ export function AtlasStations({ stationId, onZurueck, onStation }: {
         </RedPanel>
       )}
 
-      {station.id === "bs_bahnhofsbb" && (
+      {station?.id === "bs_bahnhofsbb" && (
         <RedPanel eyebrow="Direkt" title="Weitere Bahnhöfe">
           <button className="red-list-row" onClick={() => onStation("bs_badischer")}>
             <span>🚉</span><strong>Badischer Bahnhof öffnen</strong>
