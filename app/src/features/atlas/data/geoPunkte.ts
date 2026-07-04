@@ -6,17 +6,32 @@
  * Phase 3 ersetzt das durch GTFS-Stops von opentransportdata.swiss).
  * ============================================================ */
 
-/** Stations-ID → [lon, lat] (passend zu ATLAS_STATIONEN). */
+/** Stations-ID → [lon, lat] (passend zu ATLAS_STATIONEN). Koordinaten
+ * sind auf ~100 m genau nachgeschlagen — für die Übersichtskarte
+ * ausreichend; exakte Geometrie folgt mit GTFS (Phase 6). */
 export const STATION_KOORD: Record<string, [number, number]> = {
   bs_bahnhofsbb: [7.5896, 47.5476],
   bs_badischer: [7.6078, 47.5673],
   bs_barfuesser: [7.59, 47.5541],
   bs_marktplatz: [7.5876, 47.5577],
   bs_claraplatz: [7.5917, 47.5636],
+  bs_messeplatz: [7.5985, 47.5628],
+  bs_dreirosen: [7.586, 47.5708],
   bs_kleinhueningen: [7.592, 47.5837],
   bs_weil: [7.6212, 47.5893],
   bs_heuwaage: [7.5867, 47.5513],
   bs_neuweiler: [7.5658, 47.5474],
+  bs_aeschenplatz: [7.5943, 47.5487],
+  bs_bankverein: [7.5921, 47.5518],
+  bs_wettstein: [7.6001, 47.5589],
+  bs_stjohann: [7.5793, 47.5686],
+  bs_stlouis: [7.5637, 47.5842],
+  bs_allschwil: [7.5352, 47.5518],
+  bs_riehen_grenze: [7.6543, 47.5859],
+  bs_eglisee: [7.6155, 47.5735],
+  bs_binningen_kron: [7.5673, 47.5391],
+  bs_birsfelden: [7.6265, 47.5528],
+  bs_aesch: [7.5947, 47.4701],
   bs_kannenfeld: [7.5713, 47.5567],
   bs_rodersdorf: [7.4576, 47.4813],
   bs_muenchenstein: [7.6091, 47.5183],
@@ -45,34 +60,12 @@ export const STADT_KOORD: { name: string; lon: number; lat: number; gross?: bool
   { name: "Sion", lon: 7.36, lat: 46.23 },
 ];
 
-/** Linien-ID → geografischer Verlauf (Wegpunkte, vereinfacht). */
-export const LINIEN_VERLAUF: Record<string, [number, number][]> = {
-  tram8: [
-    STATION_KOORD.bs_neuweiler, [7.578, 47.551], STATION_KOORD.bs_barfuesser,
-    STATION_KOORD.bs_marktplatz, STATION_KOORD.bs_claraplatz, STATION_KOORD.bs_kleinhueningen,
-    STATION_KOORD.bs_weil,
-  ],
-  tram10: [
-    STATION_KOORD.bs_rodersdorf, [7.52, 47.51], STATION_KOORD.bs_heuwaage, STATION_KOORD.bs_barfuesser,
-    STATION_KOORD.bs_bahnhofsbb, STATION_KOORD.bs_muenchenstein, STATION_KOORD.bs_dornach,
-  ],
-  bus30: [
-    STATION_KOORD.bs_bahnhofsbb, [7.578, 47.552], STATION_KOORD.bs_kannenfeld, [7.585, 47.564],
-    STATION_KOORD.bs_badischer,
-  ],
-  ic3: [
-    STATION_KOORD.bs_bahnhofsbb, STATION_KOORD.muttenz, STATION_KOORD.liestal, [7.85, 47.45],
-    [7.95, 47.42], STATION_KOORD.aarau, [8.25, 47.39], [8.44, 47.4], STATION_KOORD.zuerich_hb,
-  ],
-  s1: [
-    STATION_KOORD.bs_bahnhofsbb, STATION_KOORD.muttenz, STATION_KOORD.pratteln,
-    STATION_KOORD.rheinfelden, [7.9, 47.55], STATION_KOORD.frick,
-  ],
-  s3: [
-    STATION_KOORD.bs_bahnhofsbb, STATION_KOORD.muttenz, STATION_KOORD.liestal, [7.8, 47.42],
-    STATION_KOORD.olten,
-  ],
-};
+/** Geografischer Verlauf einer Linie: aus ihren Stationskoordinaten
+ * abgeleitet (eine Wahrheit — keine doppelte Geometrie). Stationen
+ * ohne Koordinate werden übersprungen. */
+export function linienVerlauf(stationIds: string[]): [number, number][] {
+  return stationIds.map((id) => STATION_KOORD[id]).filter((c): c is [number, number] => !!c);
+}
 
 /** Health-Route (Mock): Lauf-Loop am Rheinufer Basel. */
 export const HEALTH_ROUTE_KOORD: [number, number][] = [
