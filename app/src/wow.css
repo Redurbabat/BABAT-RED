@@ -43,7 +43,8 @@
 }
 .wow-blob-1 { top: -8%; left: -6%; background: radial-gradient(circle, var(--wow-accent), transparent 62%); }
 .wow-blob-2 { bottom: -12%; right: -8%; background: radial-gradient(circle, var(--wow-accent-2), transparent 62%); }
-.wow-blob-3 { top: 30%; left: 40%; background: radial-gradient(circle, var(--wow-warm), transparent 62%); opacity: 0.4; }
+/* Blob 3 folgt der Tageszeit (--wow-zeit), Fallback: warmer Ton. */
+.wow-blob-3 { top: 30%; left: 40%; background: radial-gradient(circle, var(--wow-zeit, var(--wow-warm)), transparent 62%); opacity: 0.4; }
 .wow-grain {
   position: absolute;
   inset: 0;
