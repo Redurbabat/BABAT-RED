@@ -106,6 +106,12 @@ export function LifeScorePanel() {
               <span>{verlauf[0].datum.slice(5)}</span>
               <span>{verlauf[verlauf.length - 1].datum.slice(5)}</span>
             </div>
+            <div style={{ fontSize: 12, marginTop: 8 }}>
+              Ø <strong>{Math.round(verlauf.reduce((s, v) => s + v.score, 0) / verlauf.length)}</strong>
+              <span style={{ color: "var(--muted-c)" }}>
+                {" "}· Bester Tag: <strong>{[...verlauf].sort((a, b) => b.score - a.score)[0].score}</strong>
+              </span>
+            </div>
           </div>
         )}
       </div>

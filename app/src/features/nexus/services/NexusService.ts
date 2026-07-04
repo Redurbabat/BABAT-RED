@@ -4,6 +4,7 @@ import { iso } from "../../../utils/date";
 import { computeHome, greeting } from "../../home/services/HomeService";
 import { lernStatistik, anstehendePruefungen, noteSechsFortschritt } from "../../lernen/services/LernenService";
 import { leseRedOs, offeneAufgaben } from "../../wissen/services/WissenService";
+import { berechneLifeScore } from "../../lifescore/services/LifeScoreService";
 import { leseCeoConsent } from "../../../core/consent";
 
 /* ============================================================
@@ -129,6 +130,23 @@ export function morgenBriefing(db: DB): Briefing {
   if (consent.gesundheit) {
     const gz = gesundheitsZeile(db);
     if (gz) zeilen.push(gz);
+  }
+
+  /* 🏆 Life Score (RED Universe): Tages-Stand + stärkster Hebel.
+   * Respektiert die Consent-Matrix: ohne Opt-in fliessen Finanzen/
+   * Gesundheit zwar in den Score (lokal), aber der Hebel-Text nennt
+   * dann keine Detailzahlen aus diesen Bereichen. */
+  const ls = berechneLifeScore(db);
+  if (ls.score !== null) {
+    const hebel = ls.teile
+      .filter((t) => t.wert !== null)
+      .sort((a, b) => (a.wert as number) - (b.wert as number))[0];
+    const hebelText = hebel && hebel.wert !== null && hebel.wert < 70
+      ? ((hebel.id === "finanzen" && !consent.finanzen) || (hebel.id === "health" && !consent.gesundheit)
+        ? ` — stärkster Hebel: ${hebel.ico} ${hebel.label}.`
+        : ` — stärkster Hebel: ${hebel.ico} ${hebel.label} (${hebel.detail}).`)
+      : ".";
+    zeilen.push(`🏆 Life Score: ${ls.score}/100 (${ls.stufe.label})${hebelText}`);
   }
 
   if (zeilen.length <= 1) zeilen.push("Ruhiger Tag — perfekt, um im Wissens-Space etwas Neues zu verknüpfen oder Karten vorzuarbeiten.");
