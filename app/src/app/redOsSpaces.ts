@@ -34,6 +34,7 @@ export type TabId =
   | "statistik"
   | "lernen"
   | "finanzen"
+  | "investai"
   | "wissen"
   | "redai"
   | "dokumente"
@@ -108,6 +109,7 @@ export const SPACES: SpaceDefinition[] = [
     nav: [
       { id: "overview", label: "Übersicht", icon: "⌂", tab: "finance" },
       { id: "entries", label: "Buchungen & Budget", icon: "◫", tab: "finanzen" },
+      { id: "invest", label: "Invest AI", icon: "◈", tab: "investai" },
       { id: "stats", label: "Statistiken", icon: "▥", tab: "statistik" },
       { id: "analysis", label: "AI Analysis", icon: "AI", tab: "redai" },
     ],
@@ -264,6 +266,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   sprachen: "learning",
   finanzen: "finance",
   finance: "finance",
+  investai: "finance",
   statistik: "finance",
   wissen: "knowledge",
   knowledge: "knowledge",

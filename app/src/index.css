@@ -2095,6 +2095,139 @@
 .atlas-fav-stern:hover { color: #fbbf24; }
 .atlas-fav-stern.aktiv { color: #fbbf24; }
 
+/* ===== 📈 RED Invest AI (Finance-Space) ===== */
+
+.invest-form-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.invest-form-raster label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-c);
+}
+
+.invest-risiko-slider { width: 100%; }
+.invest-risiko-skala {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 0 2px;
+}
+
+.invest-klasse-zeile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+.invest-klasse-zeile input[type="range"] { flex: 1; }
+.invest-klasse-label { min-width: 92px; font-weight: 600; font-size: 13px; }
+.invest-klasse-wert {
+  min-width: 46px;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.invest-watch-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.invest-watch-form input { flex: 1; min-width: 130px; }
+
+.invest-watchliste { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.invest-watch-karte {
+  border: 1px solid var(--border-c);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  overflow: hidden;
+}
+.invest-watch-kopf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.invest-watch-kopf:hover { background: rgba(255, 255, 255, 0.03); }
+.invest-watch-symbol {
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  min-width: 52px;
+}
+.invest-watch-name {
+  flex: 1;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.invest-kurs { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.invest-kurs.rauf small { color: #37b24d; }
+.invest-kurs.runter small { color: #fb7185; }
+.invest-score { font-weight: 700; white-space: nowrap; }
+
+.invest-watch-aktionen {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0 14px 10px;
+  flex-wrap: wrap;
+}
+
+.invest-analyse {
+  border-top: 1px solid color-mix(in srgb, var(--border-c) 55%, transparent);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.invest-analyse-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.invest-analyse-raster > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-c);
+  border-radius: 10px;
+}
+.invest-analyse-raster small {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-c);
+  font-weight: 700;
+}
+.invest-liste small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-c);
+  font-weight: 700;
+}
+.invest-liste ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.invest-liste li { padding: 2px 0; line-height: 1.45; font-size: 13px; }
+
+.invest-warnung { border-color: color-mix(in srgb, #fb7185 45%, var(--border-c)); }
+.invest-warnung small, .invest-warnung li { color: #fda4af; }
+
 .atlas-ceo-zeile {
   display: flex;
   align-items: flex-start;
