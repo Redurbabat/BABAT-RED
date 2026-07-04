@@ -66,6 +66,7 @@ const VALID_TABS: TabId[] = [
   "missionen",
   "rat",
   "autopilot",
+  "wissensgraph",
 ];
 
 function isSpaceId(value: string | undefined): value is SpaceId {
