@@ -73,7 +73,20 @@ Unterhaltung verbessert: konsistent, verlinkt, ohne Informationsinseln.
 
 ## Obsidian-Brücke
 
-`⬇️ Obsidian`-Export erzeugt einen echten, entpackbaren Vault (`.zip`):
-je Notiz eine `.md` mit YAML-Frontmatter, erhaltenen `[[Wikilinks]]` und `#tags`,
-in der nummerierten Ordnerstruktur — direkt in Obsidian öffenbar. Umgekehrter
-Import (Obsidian → RED OS) und echte Zwei-Wege-Sync sind spätere Stufen.
+Zwei Wege, beide erzeugen echte `.md`-Dateien mit YAML-Frontmatter, erhaltenen
+`[[Wikilinks]]`/`#tags` und der nummerierten Ordnerstruktur:
+
+1. **`⬇️ Obsidian` (überall):** Export als entpackbares `.zip` (`VaultExport.ts`).
+2. **`📁 Ordner-Sync` (Chrome/Edge, empfohlen für „immer aktuell auf dem
+   Laptop"):** Einmal den Obsidian-Vault-Ordner wählen (File System Access API,
+   Handle in IndexedDB gemerkt), danach „In Ordner synchronisieren" → RED OS
+   schreibt die aktuellen `.md`-Dateien **direkt in den lokalen Ordner**
+   (`VaultSync.ts`). Notizen bleiben lokal, kommen NIE auf GitHub.
+
+**Orphan-Erkennung (Doktrin „keine Informationsinseln"):** `isolierteNotizen()`
+zeigt Notizen ohne ausgehende Links UND ohne Backlinks direkt im Wissens-Space
+zum Verlinken an.
+
+Offene Stufen: Frontmatter-Editor im UI, nummerierte Ordner auch im App-Space
+(Personen/Unternehmen/…), Auto-Verlinkungs-Vorschläge, Import (Obsidian → RED OS)
+für echte Zwei-Wege-Sync.

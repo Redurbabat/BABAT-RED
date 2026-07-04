@@ -225,6 +225,19 @@ export function offeneAufgaben(notizen: WissenNotiz[]): { notizId: string; notiz
   return out;
 }
 
+/** Isolierte Notizen: keine ausgehenden [[Links]] UND keine Backlinks
+ * (Vault-Manager-Doktrin: „keine Informationsinseln"). Daily/Weekly/
+ * Vorlagen/Archiv bleiben aussen vor. */
+export function isolierteNotizen(notizen: WissenNotiz[]): WissenNotiz[] {
+  const echte = notizen.filter((n) => !n.vorlage && n.ordner !== "archive");
+  return echte.filter((n) => {
+    if (/^(Daily|Weekly) /.test(n.titel)) return false;
+    const ausgehend = parseWikilinks(n.inhalt).length > 0;
+    const eingehend = backlinks(echte, n.titel).length > 0;
+    return !ausgehend && !eingehend;
+  });
+}
+
 /* ===== Graph ===== */
 export interface GraphKnoten {
   id: string; // Notiz-ID oder "ghost:<titel>" für noch nicht existierende Ziele

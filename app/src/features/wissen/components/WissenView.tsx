@@ -18,18 +18,21 @@ import {
   holeOderErstelleWeekly,
   seedVorlagen,
   findeNotiz,
+  isolierteNotizen,
 } from "../services/WissenService";
 import { Markdown, toggleCheckboxInText } from "./Markdown";
 import { GraphView } from "./GraphView";
 import { Denkpartner } from "./Denkpartner";
 import { paraVorschlag } from "../services/DenkpartnerService";
 import { exportiereVault } from "../services/VaultExport";
+import { VaultOrdnerSync } from "./VaultOrdnerSync";
 
 type Ansicht = "liste" | "graph" | "denken";
 
 export function WissenView({ showToast }: { showToast: (msg: string) => void }) {
   const [db, update] = useDB();
   const alle = leseRedOs(db).notizen;
+  const isoliert = useMemo(() => isolierteNotizen(alle), [alle]);
 
   const [ansicht, setAnsicht] = useState<Ansicht>("liste");
   const [suche, setSuche] = useState("");
@@ -122,6 +125,24 @@ export function WissenView({ showToast }: { showToast: (msg: string) => void }) 
           <button onClick={neu} style={{ background: "var(--accent-c)", color: "#fff" }}>＋ Notiz</button>
         </div>
       </div>
+
+      <div style={{ marginBottom: 12 }}>
+        <VaultOrdnerSync notizen={alle} showToast={showToast} />
+      </div>
+
+      {isoliert.length > 0 && ansicht === "liste" && (
+        <div className="panel" style={{ marginBottom: 12, borderColor: "rgba(251,191,36,.4)" }}>
+          <strong>🏝️ {isoliert.length} isolierte Notiz{isoliert.length === 1 ? "" : "en"}</strong>
+          <span className="red-muted" style={{ marginLeft: 6, fontSize: 12 }}>(keine Verbindung — im Second Brain verlinken)</span>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+            {isoliert.slice(0, 12).map((n) => (
+              <button key={n.id} onClick={() => { setAktivId(n.id); setBearbeiten(false); }} style={{ fontSize: 12 }}>
+                {n.titel}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {ansicht === "denken" ? (
         <Denkpartner showToast={showToast} />
