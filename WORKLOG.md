@@ -2,6 +2,17 @@
 
 Chronologisches Arbeitsprotokoll. Neueste zuerst.
 
+## 2026-07-05 — RED REALM: Konzept + MVP „Realm Mode v1" (Branch `feature/red-atlas`)
+
+Neu: das OS als begehbare Welt — als ALTERNATIVE Ansicht derselben Daten (kein
+zweiter Datenbestand). PR #140 = Konzept (`docs/RED_REALM.md`: Vision, Architektur,
+additives Datenmodell, Roadmap R0–R4). MVP: `features/realm/` mit RealmService
+(Projektion: Distrikte/Gebäude aus echten Daten, Quests = echte Missionen,
+Bewohner = Agenten) + RedRealm.tsx (Canvas-2.5D-Stadt, Avatar per WASD/Klick,
+Gebäude betreten → echte Einträge → Bereich, CEO-Turm mit Tagesprioritäten,
+Quest-Log mit echtem XP, 4 Skins, Tag/Nacht). Schema additiv `redOs.realm`.
+tsc/oxlint sauber, Build grün, test-realm.mjs 18/18 + Regression grün.
+
 ## 2026-07-05 — Umbenennung: Sprachassistent „Rêber AI" → „RED Lexis" (Branch `feature/red-atlas`)
 
 Der Sprachassistent der Sprachplattform heißt jetzt überall einheitlich **RED Lexis**

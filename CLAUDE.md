@@ -162,6 +162,19 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   - ⚠️ Der Stop-Hook meldet nach jedem PR-Merge „Unverified commit" für den
     GitHub-Merge-Commit (`noreply@github.com`) — bekannter Fehlalarm, NIE deswegen
     `main` umschreiben.
+- **Session 2026-07-05 „RED REALM" (PRs #140+):** Das OS als begehbare Welt
+  (`docs/RED_REALM.md`): Realm ist eine ALTERNATIVE ANSICHT derselben DB
+  (Projektion `baueRealm(db)` — Muster baueUniversum), KEIN zweiter
+  Datenbestand. `features/realm/`: RealmService (Distrikte aus Spaces mit
+  Daten, Gebäude wachsen mit Datenmenge, Quests = tagesMissionen/sammleEin,
+  Bewohner = AGENTS), RedRealm.tsx (Canvas-2.5D, Avatar WASD/Klick,
+  zeitbasierte Bewegung, Kamera-Lerp, Innenraum-Panels mit echten
+  Einträgen, CEO-Turm mit computeHome-Prioritäten, Quest-Log, 4 Skins,
+  Tag/Nacht nach Uhrzeit). Schema additiv: `redOs.realm`
+  {avatarX,avatarY,skin,besucht}. ⚠️ Avatar-Position lebt in avRef
+  (Effekt-Neustarts durch DB-Updates dürfen nicht zurückspringen);
+  DB-Save nur gedrosselt + bei Unmount (sonst Update-Schleife!).
+  Debug `__redRealm`. Tab `realm` (Dashboard-Space, Router!).
 - **Session 2026-07-05 „RED LEXIS" (PRs #136+):** Neues Sprach-Ökosystem
   (`docs/RED_LEXIS.md`, Nutzer-Master-Vision „intelligenteste Sprachlern-
   plattform", Kurdisch zuerst): `DB.redOs.lexis` (additiv, selbstheilend via
