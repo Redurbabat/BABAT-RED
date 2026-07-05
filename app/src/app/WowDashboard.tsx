@@ -6,6 +6,7 @@ import { gradeColor } from "../features/schule/services/SchuleService";
 import { computeHome, greeting, timeline } from "../features/home/services/HomeService";
 import { berechneLifeScore } from "../features/lifescore/services/LifeScoreService";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
+import { MiniUniversum } from "../components/wow/MiniUniversum";
 import { TiltCard } from "../components/wow/TiltCard";
 import { GlowRing } from "../components/wow/WowBits";
 import { RedCeoConnectHints } from "../features/ecosystem/components/RedCeoConnectHints";
@@ -95,6 +96,11 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
             <span className="wow-stat-detail">{s.detail}</span>
           </TiltCard>
         ))}
+      </div>
+
+      {/* 🌌 Mini-Universum: das schwarze Loch direkt beim Start */}
+      <div className="wow-scene" style={{ marginTop: 20 }}>
+        <MiniUniversum onOeffnen={() => onNavigate("wissensgraph")} />
       </div>
 
       {/* Aufgaben + Timeline */}
