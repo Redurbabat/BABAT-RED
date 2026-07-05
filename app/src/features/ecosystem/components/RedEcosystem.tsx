@@ -10,7 +10,18 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { RedEcosystemGraph } from "./RedEcosystemGraph";
 import { RedLookPanel } from "./RedLookPanel";
 import { RedSpaceApp } from "./RedSpaceApp";
+import { RedCollectionApp } from "./RedCollectionApp";
+import { RedCryptoApp } from "./RedCryptoApp";
+import { RedFocusApp } from "./RedFocusApp";
 import { tabForSpace } from "../spaceToTab";
+import { customApp } from "../customApps";
+
+/** Beschriftung des Öffnen-Buttons je nach Ziel. */
+function openLabel(id: string): string {
+  if (customApp(id)) return "▶ Öffnen";
+  if (tabForSpace(id)) return "▶ App öffnen";
+  return "▶ Benutzen";
+}
 
 /* 🌌 RED Ökosystem — App-Grid aller 75 Spaces + Detailseiten.
  * Speist sich aus der Ökosystem-Datenbank (brain/red-ecosystem).
@@ -32,18 +43,24 @@ export function RedEcosystem({ onNavigate }: { onNavigate?: (tab: TabId) => void
 
   const sel = selId ? spaceById(selId) : undefined;
 
-  // Space benutzen: bestehendes Modul öffnen — oder generischen Workspace.
+  // Space benutzen: Custom-App (Vorrang) → bestehendes Modul → generischer Workspace.
   const benutzeSpace = (id: string) => {
+    if (customApp(id)) { setAppId(id); return; }
     const tab = tabForSpace(id);
     if (tab && onNavigate) onNavigate(tab);
     else setAppId(id);
   };
 
   if (appId) {
+    const zurueck = () => setAppId(null);
+    const c = customApp(appId);
+    if (c?.kind === "collection") return <RedCollectionApp spaceId={appId} config={c.config} onBack={zurueck} />;
+    if (c?.kind === "crypto") return <RedCryptoApp spaceId={appId} onBack={zurueck} />;
+    if (c?.kind === "focus") return <RedFocusApp spaceId={appId} onBack={zurueck} />;
     return (
       <RedSpaceApp
         spaceId={appId}
-        onBack={() => setAppId(null)}
+        onBack={zurueck}
         onAi={onNavigate ? () => onNavigate("redai") : undefined}
       />
     );
@@ -56,7 +73,7 @@ export function RedEcosystem({ onNavigate }: { onNavigate?: (tab: TabId) => void
         onOpen={setSelId}
         onBack={() => setSelId(null)}
         onUse={() => benutzeSpace(sel.id)}
-        mapped={!!tabForSpace(sel.id)}
+        openLabel={openLabel(sel.id)}
       />
     );
   }
@@ -144,7 +161,7 @@ export function RedEcosystem({ onNavigate }: { onNavigate?: (tab: TabId) => void
                   space={s}
                   onOpen={() => setSelId(s.id)}
                   onUse={() => benutzeSpace(s.id)}
-                  mapped={!!tabForSpace(s.id)}
+                  openLabel={openLabel(s.id)}
                 />
               ))}
             </div>
@@ -156,12 +173,12 @@ export function RedEcosystem({ onNavigate }: { onNavigate?: (tab: TabId) => void
 }
 
 function SpaceCard({
-  space, onOpen, onUse, mapped,
+  space, onOpen, onUse, openLabel,
 }: {
   space: EcoSpace;
   onOpen: () => void;
   onUse: () => void;
-  mapped: boolean;
+  openLabel: string;
 }) {
   return (
     <TiltCard className="wow-space-card" onClick={onOpen} style={{ cursor: "pointer" }}>
@@ -180,7 +197,7 @@ function SpaceCard({
           onClick={(e) => { e.stopPropagation(); onUse(); }}
           style={{ marginTop: 6, justifySelf: "start", borderColor: space.colorHint, color: space.colorHint }}
         >
-          {mapped ? "▶ App öffnen" : "▶ Benutzen"}
+          {openLabel}
         </button>
       </div>
     </TiltCard>
@@ -188,13 +205,13 @@ function SpaceCard({
 }
 
 function SpaceDetail({
-  space, onOpen, onBack, onUse, mapped,
+  space, onOpen, onBack, onUse, openLabel,
 }: {
   space: EcoSpace;
   onOpen: (id: string) => void;
   onBack: () => void;
   onUse: () => void;
-  mapped: boolean;
+  openLabel: string;
 }) {
   const topics = topicsVonSpace(space.id);
   const verbunden = nachbarn(space.id);
@@ -222,7 +239,11 @@ function SpaceDetail({
             onClick={onUse}
             style={{ marginTop: 14, justifySelf: "start" }}
           >
-            {mapped ? `▶ ${space.displayName} in der App öffnen` : "▶ Space benutzen (Workspace)"}
+            {openLabel === "▶ App öffnen"
+              ? `▶ ${space.displayName} in der App öffnen`
+              : openLabel === "▶ Öffnen"
+                ? `▶ ${space.displayName} öffnen`
+                : "▶ Space benutzen (Workspace)"}
           </button>
         </div>
       </section>
