@@ -1,0 +1,128 @@
+import { useSyncExternalStore } from "react";
+
+/* 🎨 RED-Look — global schaltbares Design des RED-OS.
+ * Umsetzung des RED UI Settings System (docs/RED_UI_SETTINGS_SYSTEM.md,
+ * brain/red-ecosystem/redSettings.json + redDesignModes.json): der Nutzer
+ * wählt Display-Modus, Animations- und 3D-Level. Angewendet als
+ * data-Attribute am <html> → CSS (settings/redLook.css) + Komponenten
+ * (AuroraBackground, TiltCard) reagieren. prefers-reduced-motion gewinnt
+ * immer (in den Komponenten geprüft). Nichts wird auf Vorrat gerendert. */
+
+export type DesignMode =
+  | "minimal" | "premium" | "cinematic" | "full3d" | "fullAnimation"
+  | "performance" | "lowPower" | "oledBlack" | "glass" | "interstellar"
+  | "nolan" | "apple" | "arc" | "cyber" | "scientific";
+
+export type AnimLevel = "off" | "low" | "medium" | "high" | "ultra";
+export type ThreeLevel = "off" | "selectedSpaces" | "dashboardOnly" | "atlasAndUniverse" | "fullSystem";
+
+export type RedLook = {
+  mode: DesignMode;
+  anim: AnimLevel;
+  three: ThreeLevel;
+};
+
+export const DESIGN_MODES: { id: DesignMode; label: string; desc: string; perf: string }[] = [
+  { id: "minimal", label: "Minimal", desc: "Ruhig & reduziert, flache Panels", perf: "sehr schnell" },
+  { id: "premium", label: "Premium", desc: "Glas + hochwertige Motion (Standard)", perf: "gut" },
+  { id: "cinematic", label: "Cinematic", desc: "Filmisch, große Typo, Glow", perf: "mittel" },
+  { id: "full3d", label: "Full 3D", desc: "3D überall, Parallax", perf: "langsamer (Handy!)" },
+  { id: "fullAnimation", label: "Full Animation", desc: "Alle Micro-Animationen", perf: "mittel" },
+  { id: "performance", label: "Performance", desc: "Auf Tempo optimiert", perf: "sehr schnell" },
+  { id: "lowPower", label: "Low Power", desc: "Akkuschonend, kein Autoplay", perf: "sehr schnell" },
+  { id: "oledBlack", label: "OLED Black", desc: "Tiefes Schwarz (#000)", perf: "schnell" },
+  { id: "glass", label: "Glass", desc: "Glasmorphismus betont", perf: "mittel (Blur-GPU)" },
+  { id: "interstellar", label: "Interstellar", desc: "Weltraum, Sternenfeld, Nebel", perf: "mittel" },
+  { id: "nolan", label: "Nolan", desc: "Nüchtern, monochrom + ein Akzent", perf: "schnell" },
+  { id: "apple", label: "Apple", desc: "Klar, viel Weißraum", perf: "schnell" },
+  { id: "arc", label: "Arc", desc: "Verspielt-bunt, Verläufe", perf: "schnell" },
+  { id: "cyber", label: "Cyber", desc: "Neon-Akzente (dosiert)", perf: "mittel" },
+  { id: "scientific", label: "Scientific", desc: "Daten-dicht, Gitter", perf: "schnell" },
+];
+
+export const ANIM_LEVELS: { id: AnimLevel; label: string }[] = [
+  { id: "off", label: "Aus" },
+  { id: "low", label: "Wenig" },
+  { id: "medium", label: "Mittel" },
+  { id: "high", label: "Viel" },
+  { id: "ultra", label: "Ultra" },
+];
+
+export const THREE_LEVELS: { id: ThreeLevel; label: string }[] = [
+  { id: "off", label: "Aus" },
+  { id: "selectedSpaces", label: "Ausgewählte" },
+  { id: "dashboardOnly", label: "Nur Dashboard" },
+  { id: "atlasAndUniverse", label: "Atlas + Universe" },
+  { id: "fullSystem", label: "Ganzes System" },
+];
+
+export const DEFAULT_LOOK: RedLook = { mode: "premium", anim: "medium", three: "selectedSpaces" };
+
+const KEY = "redOs.redLook";
+const MODES = new Set(DESIGN_MODES.map((m) => m.id));
+const ANIMS = new Set(ANIM_LEVELS.map((a) => a.id));
+const THREES = new Set(THREE_LEVELS.map((t) => t.id));
+
+function readStorage(): RedLook {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { ...DEFAULT_LOOK };
+    const p = JSON.parse(raw) as Partial<RedLook>;
+    return {
+      mode: p.mode && MODES.has(p.mode) ? p.mode : DEFAULT_LOOK.mode,
+      anim: p.anim && ANIMS.has(p.anim) ? p.anim : DEFAULT_LOOK.anim,
+      three: p.three && THREES.has(p.three) ? p.three : DEFAULT_LOOK.three,
+    };
+  } catch {
+    return { ...DEFAULT_LOOK };
+  }
+}
+
+let current: RedLook = readStorage();
+const listeners = new Set<() => void>();
+
+/** Wendet den Look als data-Attribute am <html> an (CSS + Komponenten lesen sie). */
+export function applyLook(look: RedLook = current) {
+  if (typeof document === "undefined") return;
+  const el = document.documentElement;
+  el.dataset.redMode = look.mode;
+  el.dataset.anim = look.anim;
+  el.dataset.three = look.three;
+}
+
+export function getLook(): RedLook {
+  return current;
+}
+
+export function setLook(patch: Partial<RedLook>) {
+  current = { ...current, ...patch };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(current));
+  } catch {
+    /* localStorage voll/blockiert — Look gilt trotzdem für die Session */
+  }
+  applyLook(current);
+  listeners.forEach((l) => l());
+}
+
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/** Reaktiver Zugriff auf den aktuellen Look (für Komponenten). */
+export function useRedLook(): RedLook {
+  return useSyncExternalStore(subscribe, getLook, getLook);
+}
+
+/** Darf gekippt/animiert werden? Basiert auf Anim-Level + 3D-Level.
+ * prefers-reduced-motion prüfen die Komponenten zusätzlich selbst. */
+export function tiltErlaubt(look: RedLook): boolean {
+  if (look.three === "off") return false;
+  return look.anim !== "off" && look.anim !== "low";
+}
+
+/** Sollen die Aurora-Blobs sich bewegen? */
+export function auroraBewegt(look: RedLook): boolean {
+  return look.anim !== "off";
+}

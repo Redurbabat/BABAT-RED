@@ -1,0 +1,89 @@
+/* ============================================================
+   🎨 RED-Look — Design-Modi & Animations-Level als data-Attribute.
+   Gesteuert von settings/redLook.ts (data-red-mode / data-anim / data-three
+   am <html>). Additiv & scoped auf .wow-* und die --wow-Variablen — ändert
+   nichts an bestehenden Klassen. Bewegungs-intensive Modi werden von
+   prefers-reduced-motion überschrieben (siehe unten).
+   ============================================================ */
+
+/* ---------- Animations-Level ---------- */
+/* Aus/Wenig: Aurora-Blobs stehen still (JS stoppt zusätzlich in AuroraBackground). */
+:root[data-anim="off"] .wow-blob,
+:root[data-anim="low"] .wow-blob {
+  animation: none !important;
+}
+:root[data-anim="off"] .wow-aurora { opacity: 0.35; }
+:root[data-anim="low"] .wow-aurora { opacity: 0.6; }
+:root[data-anim="ultra"] .wow-blob { opacity: 0.75; filter: blur(80px); }
+
+/* Bewegungs-Präferenz gewinnt immer: keine Aurora-Bewegung, keine Sterne. */
+@media (prefers-reduced-motion: reduce) {
+  .wow-blob { animation: none !important; }
+  .uni-stars, .uni-stars-2 { animation: none !important; }
+}
+
+/* ---------- 3D-Level ---------- */
+:root[data-three="off"] .wow-tilt { transform: none !important; }
+:root[data-three="off"] .wow-glare { display: none; }
+
+/* ---------- Design-Modi ---------- */
+/* Minimal — flach, wenig Blur, ruhige Aurora. */
+:root[data-red-mode="minimal"] .wow-aurora { opacity: 0.4; }
+:root[data-red-mode="minimal"] .wow-blob { filter: blur(120px); opacity: 0.4; }
+:root[data-red-mode="minimal"] .wow-card { backdrop-filter: none; }
+
+/* Performance / Low Power — Animationen aus, günstige Optik. */
+:root[data-red-mode="performance"] .wow-blob,
+:root[data-red-mode="lowPower"] .wow-blob { animation: none !important; }
+:root[data-red-mode="performance"] .wow-tilt,
+:root[data-red-mode="lowPower"] .wow-tilt { transform: none !important; }
+:root[data-red-mode="lowPower"] .wow-aurora { opacity: 0.3; }
+:root[data-red-mode="performance"] .wow-card,
+:root[data-red-mode="lowPower"] .wow-card { backdrop-filter: none; }
+
+/* OLED Black — reines Schwarz. */
+:root[data-red-mode="oledBlack"] .wow-aurora { background: #000; }
+:root[data-red-mode="oledBlack"] { --wow-glass: rgba(255,255,255,0.03); }
+
+/* Glass — starker Backdrop-Blur. */
+:root[data-red-mode="glass"] .wow-card { backdrop-filter: blur(26px) saturate(1.4); }
+:root[data-red-mode="glass"] { --wow-glass: rgba(255,255,255,0.10); --wow-glass-strong: rgba(255,255,255,0.16); }
+
+/* Interstellar — kühler Weltraum-Ton. */
+:root[data-red-mode="interstellar"] { --wow-accent: #8ab4ff; --wow-accent-2: #b39dff; }
+:root[data-red-mode="interstellar"] .wow-aurora {
+  background:
+    radial-gradient(120% 120% at 15% 0%, rgba(20, 28, 70, 0.7), transparent 55%),
+    radial-gradient(120% 120% at 100% 100%, rgba(40, 20, 80, 0.6), transparent 55%),
+    #02030a;
+}
+
+/* Nolan — monochrom, ein Akzent. */
+:root[data-red-mode="nolan"] { --wow-accent: #cfd6e4; --wow-accent-2: #9aa3b2; --wow-accent-3: #6b7280; }
+:root[data-red-mode="nolan"] .wow-aurora { filter: grayscale(0.85); opacity: 0.5; }
+
+/* Apple — hell-ruhig, viel Weißraum (dunkles Grau statt Schwarz, weiche Kanten). */
+:root[data-red-mode="apple"] { --wow-radius: 28px; }
+:root[data-red-mode="apple"] .wow-aurora { opacity: 0.5; }
+:root[data-red-mode="apple"] .wow-blob { filter: blur(110px); opacity: 0.45; }
+
+/* Arc — verspielt-bunt. */
+:root[data-red-mode="arc"] { --wow-accent: #ff9ecb; --wow-accent-2: #a78bfa; --wow-accent-3: #7dd3fc; --wow-radius: 26px; }
+:root[data-red-mode="arc"] .wow-blob { opacity: 0.7; mix-blend-mode: screen; }
+
+/* Cyber — Neon-Akzente, dosiert. */
+:root[data-red-mode="cyber"] { --wow-accent: #22d3ee; --wow-accent-2: #f472b6; --wow-accent-3: #a3e635; }
+:root[data-red-mode="cyber"] .wow-card { border-color: rgba(34, 211, 238, 0.35); }
+:root[data-red-mode="cyber"] .wow-blob { opacity: 0.7; }
+
+/* Scientific — daten-dicht, ruhig, kein Blur. */
+:root[data-red-mode="scientific"] { --wow-radius: 12px; }
+:root[data-red-mode="scientific"] .wow-aurora { opacity: 0.25; }
+:root[data-red-mode="scientific"] .wow-card { backdrop-filter: none; }
+:root[data-red-mode="scientific"] .wow-blob { animation: none !important; opacity: 0.3; }
+
+/* Cinematic / Full3D / Full Animation — kräftigere Aurora. */
+:root[data-red-mode="cinematic"] .wow-aurora,
+:root[data-red-mode="full3d"] .wow-aurora,
+:root[data-red-mode="fullAnimation"] .wow-aurora { opacity: 0.8; }
+:root[data-red-mode="cinematic"] .wow-blob { opacity: 0.72; }

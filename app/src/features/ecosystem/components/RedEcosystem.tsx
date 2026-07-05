@@ -7,6 +7,7 @@ import {
 } from "../EcosystemService";
 import type { EcoSpace } from "../types";
 import { RedEcosystemGraph } from "./RedEcosystemGraph";
+import { RedLookPanel } from "./RedLookPanel";
 
 /* 🌌 RED Ökosystem — App-Grid aller 75 Spaces + Detailseiten.
  * Speist sich aus der Ökosystem-Datenbank (brain/red-ecosystem).
@@ -16,7 +17,7 @@ export function RedEcosystem() {
   const [suche, setSuche] = useState("");
   const [kat, setKat] = useState<string | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
-  const [modus, setModus] = useState<"grid" | "graph">("grid");
+  const [modus, setModus] = useState<"grid" | "graph" | "look">("grid");
 
   const kats = useMemo(() => kategorien(), []);
   const gefiltert = useMemo(() => {
@@ -62,9 +63,18 @@ export function RedEcosystem() {
           >
             🌌 Graph
           </button>
+          <button
+            className="wow-chip"
+            style={modus === "look" ? { outline: "1px solid #a78bfa" } : undefined}
+            onClick={() => setModus("look")}
+          >
+            🎨 Look
+          </button>
         </div>
 
-        {modus === "graph" ? (
+        {modus === "look" ? (
+          <RedLookPanel />
+        ) : modus === "graph" ? (
           <RedEcosystemGraph onOpen={setSelId} />
         ) : (
           <>

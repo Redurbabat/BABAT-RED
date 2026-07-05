@@ -1,6 +1,7 @@
 import type { ReactNode, CSSProperties } from "react";
 import { useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "motion/react";
+import { tiltErlaubt, useRedLook } from "../../settings/redLook";
 
 /* ============================================================
  * 🪄 RED OS „Maximal Wow" — 3D-Tilt-Karte.
@@ -18,7 +19,9 @@ export function TiltCard({
   intensity?: number;
   glow?: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const reducedMotion = useReducedMotion();
+  const look = useRedLook();
+  const reduce = reducedMotion || !tiltErlaubt(look);
   const ref = useRef<HTMLDivElement>(null);
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);

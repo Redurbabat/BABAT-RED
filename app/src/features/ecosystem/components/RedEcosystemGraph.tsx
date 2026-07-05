@@ -2,7 +2,13 @@ import { useMemo, useRef, useState } from "react";
 import { useAnimationFrame, useReducedMotion } from "motion/react";
 import {
   RELATION_COLORS, alleConnections, alleSpaces, categoryColor, kantenVon, spaceById,
+  topicsVonSpace,
 } from "../EcosystemService";
+
+const DIFF_COLOR: Record<string, string> = {
+  einfach: "#4ade80", mittel: "#fbbf24", schwer: "#fb7185",
+  beginner: "#4ade80", intermediate: "#fbbf24", advanced: "#fb7185",
+};
 
 /* 🌌 RED Ökosystem-Graph — die 75 Spaces als navigierbare Konstellation.
  * Gleiche Technik wie der Wissens-Graph (Fibonacci-Kugel + SVG-Perspektive),
@@ -79,11 +85,12 @@ export function RedEcosystemGraph({ onOpen }: { onOpen: (id: string) => void }) 
 
   const pinSpace = pin ? spaceById(pin) : undefined;
   const pinKanten = pin ? kantenVon(pin) : [];
+  const pinTopics = useMemo(() => (pin ? topicsVonSpace(pin).slice(0, 20) : []), [pin]);
 
   return (
     <div style={{ display: "grid", gap: 12 }}>
       <p style={{ opacity: 0.6, fontSize: 13, margin: 0 }}>
-        {spaces.length} Spaces · {kanten.length} Verbindungen · Maus bewegen zum Drehen, Knoten anklicken
+        {spaces.length} Spaces · {kanten.length} Verbindungen · Maus bewegen zum Drehen, Knoten anklicken (zeigt Themen als Sterne), Doppelklick öffnet den Space
       </p>
 
       <div
@@ -146,6 +153,24 @@ export function RedEcosystemGraph({ onOpen }: { onOpen: (id: string) => void }) 
               </g>
             );
           })}
+          {/* Topic-Ebene (Level-of-Detail): Themen des angeklickten Space als Sterne */}
+          {pin && projiziert.get(pin) && (() => {
+            const c = projiziert.get(pin)!;
+            const ring = Math.max(60, 78 * c.scale);
+            return pinTopics.map((t, i) => {
+              const ang = (i / Math.max(1, pinTopics.length)) * Math.PI * 2 - Math.PI / 2;
+              const tx = c.sx + Math.cos(ang) * ring;
+              const ty = c.sy + Math.sin(ang) * ring;
+              const farbe = DIFF_COLOR[t.difficulty] ?? "#cbd5e1";
+              return (
+                <g key={t.id} style={{ cursor: "default" }}>
+                  <title>{t.title} · {t.difficulty} · Priorität {t.priority}</title>
+                  <line x1={c.sx} y1={c.sy} x2={tx} y2={ty} stroke={farbe} strokeOpacity={0.25} strokeWidth={0.8} />
+                  <circle cx={tx} cy={ty} r={2.6} fill={farbe} fillOpacity={0.9} />
+                </g>
+              );
+            });
+          })()}
         </svg>
       </div>
 
