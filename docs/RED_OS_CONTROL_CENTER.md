@@ -24,7 +24,7 @@
 | S2 | Effekt-Schalter einzeln (Hover-Lift, Glow, Parallax, Space-Signaturen, Seiten-Übergang) als Feineinstellung — UND-Verknüpfung mit dem Animations-Level | ✅ 2026-07-05 (`RedLook.effekte` + `data-fx-*`; Ripple entfällt vorerst — es gibt keinen Ripple-Effekt im System) |
 | S3 | Dashboard-Widget-Editor: Widgets ein/aus, Reihenfolge (↑/↓), Breite (halb/voll) — gespeichert in `DB.redOs.dashboardWidgets` | ✅ 2026-07-05 (Drag & S/M/L bewusst vereinfacht zu ↑/↓ + halb/voll — ehrlicher, robuster) |
 | S4 | Design-Presets als 1-Klick-Bundles (Apple/Tesla/Interstellar/… setzen Modus+Ecken+Anim+3D+Theme zusammen) | ✅ 2026-07-05 (vorgezogen als Stufe 2, `settings/redPresets.ts`, 12 Presets, Navigation bleibt Nutzer-Wahl) |
-| S5 | Navigations-Varianten: Mini-Sidebar, Command Center (⌘K ausgebaut), App-Grid (Startbildschirm) | offen |
+| S5 | Navigations-Varianten: App-Grid (Startbildschirm) ✅ 2026-07-05 (als Stufe 6, NavStil 'grid'); Mini-Sidebar + Command-Center-Ausbau | teils offen |
 | S6 | Performance-Profile (Battery Saver/Balanced/High/Ultra) → mappen auf Anim/3D/Effekte | ✅ 2026-07-05 (als Stufe 5; `settings/redPerformance.ts`; FPS-Anzeige kommt mit dem Developer-Panel S10) |
 | S7 | Sound-Design (UI-Sounds aus/minimal/sci-fi, Web Audio, Standard AUS) | offen |
 | S8 | Atlas-/Brain-/Universe-Feineinstellungen (Layer, Graph-Stile: Galaxy/Tree/Mindmap, Linien-Animation) | offen |

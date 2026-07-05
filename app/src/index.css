@@ -2502,3 +2502,90 @@ html[data-ecken="eckig"] .red-space-item { border-radius: 6px; }
 @media (max-width: 840px) {
   .dash-widget.ist-halb { flex-basis: 100%; }
 }
+
+/* ---------- ⊞ App-Grid-Navigation (RED OS S6) ---------- */
+.red-grid-knopf {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 60;
+  display: none;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  font-size: 20px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 13, 22, 0.6);
+  color: #dfe6f5;
+  cursor: pointer;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.red-grid-knopf:hover { background: rgba(255, 255, 255, 0.1); }
+
+.red-appgrid {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-content: center;
+  gap: 26px;
+  background: rgba(4, 5, 10, 0.82);
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  animation: appgrid-auf 0.22s ease;
+}
+@keyframes appgrid-auf { from { opacity: 0; } to { opacity: 1; } }
+.red-appgrid-titel { text-align: center; display: grid; gap: 4px; }
+.red-appgrid-titel strong { font-size: 22px; letter-spacing: 0.12em; color: #f5f7ff; }
+.red-appgrid-titel small { color: #8f99ac; }
+.red-appgrid-zu {
+  position: absolute; top: 18px; right: 22px;
+  width: 40px; height: 40px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06); color: #dfe6f5;
+  font-size: 16px; cursor: pointer;
+}
+.red-appgrid-raster {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 150px));
+  gap: 16px;
+  max-width: min(92vw, 720px);
+}
+.red-appgrid-kachel {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 18px 10px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e6eaf5;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.red-appgrid-kachel:hover { transform: translateY(-4px) scale(1.04); background: rgba(255, 255, 255, 0.09); }
+.red-appgrid-kachel.active { border-color: var(--space-accent, #7dd3fc); box-shadow: 0 0 22px -8px var(--space-accent, #7dd3fc); }
+.red-appgrid-ico {
+  width: 52px; height: 52px; display: grid; place-items: center;
+  font-size: 24px; font-weight: 800; border-radius: 16px;
+  color: var(--space-accent, #cfd6e4);
+  background: color-mix(in srgb, var(--space-accent, #7dd3fc) 14%, rgba(255, 255, 255, 0.04));
+  border: 1px solid color-mix(in srgb, var(--space-accent, #7dd3fc) 35%, transparent);
+}
+.red-appgrid-kachel strong { font-size: 13px; }
+.red-appgrid-kachel small { font-size: 10.5px; color: #8f99ac; }
+@media (prefers-reduced-motion: reduce) {
+  .red-appgrid { animation: none; }
+  .red-appgrid-kachel:hover { transform: none; }
+}
+@media (max-width: 640px) { .red-appgrid-raster { grid-template-columns: repeat(3, minmax(90px, 1fr)); } }
+
+/* Grid-Modus (nur Desktop ≥ 841px): Sidebar weg, ⊞-Knopf sichtbar */
+@media (min-width: 841px) {
+  html[data-nav="grid"] .red-grid-knopf { display: grid; }
+  html[data-nav="grid"] .red-sidebar { display: none; }
+  html[data-nav="grid"] .red-os-shell,
+  html[data-nav="grid"] .red-os-shell.is-collapsed { grid-template-columns: 1fr; }
+}

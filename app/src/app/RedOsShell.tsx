@@ -29,6 +29,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [gridOpen, setGridOpen] = useState(false);
   const [db, update] = useDB();
   const space = getSpace(activeSpace);
   const reduceMotion = useReducedMotion();
@@ -49,6 +50,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       if (event.key === "Escape") {
         setMobileOpen(false);
         setProfileOpen(false);
+        setGridOpen(false);
       }
     };
 
@@ -193,6 +195,44 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </motion.main>
         </div>
       </section>
+      {look.nav === "grid" && (
+        <>
+          <button
+            className="red-grid-knopf"
+            aria-label="App-Grid öffnen"
+            title="Alle Bereiche (App-Grid)"
+            onClick={() => setGridOpen(true)}
+          >
+            ⊞
+          </button>
+          {gridOpen && (
+            <div className="red-appgrid" role="dialog" aria-label="RED OS App-Grid" onClick={() => setGridOpen(false)}>
+              <button className="red-appgrid-zu" aria-label="App-Grid schließen" onClick={() => setGridOpen(false)}>✕</button>
+              <div className="red-appgrid-titel">
+                <strong>RED OS</strong>
+                <small>Wähle einen Bereich</small>
+              </div>
+              <div className="red-appgrid-raster" onClick={(e) => e.stopPropagation()}>
+                {SPACES.map((item) => (
+                  <button
+                    key={item.id}
+                    className={`red-appgrid-kachel${activeSpace === item.id ? " active" : ""}`}
+                    style={{ "--space-accent": item.accent } as React.CSSProperties}
+                    onClick={() => {
+                      onSpaceChange(item.id);
+                      setGridOpen(false);
+                    }}
+                  >
+                    <span className="red-appgrid-ico">{item.icon}</span>
+                    <strong>{item.shortLabel}</strong>
+                    <small>{item.tone}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
       {look.nav === "dock" && (
         <nav className="red-dock" aria-label="RED OS Dock">
           {SPACES.map((item) => (

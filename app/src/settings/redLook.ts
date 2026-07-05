@@ -16,7 +16,7 @@ export type DesignMode =
 export type AnimLevel = "off" | "low" | "medium" | "high" | "ultra";
 export type ThreeLevel = "off" | "selectedSpaces" | "dashboardOnly" | "atlasAndUniverse" | "fullSystem";
 export type EckenStil = "rund" | "modern" | "eckig";
-export type NavStil = "sidebar" | "dock";
+export type NavStil = "sidebar" | "dock" | "grid";
 
 /** 🎛️ Animation Engine: einzelne Effekte, unabhängig vom Level schaltbar.
  * Ein Effekt läuft nur, wenn das Animations-Level ihn erlaubt UND sein
@@ -91,6 +91,7 @@ export const ECKEN_STILE: { id: EckenStil; label: string }[] = [
 export const NAV_STILE: { id: NavStil; label: string }[] = [
   { id: "sidebar", label: "Sidebar" },
   { id: "dock", label: "Dock (Mac/Tesla)" },
+  { id: "grid", label: "App-Grid (Start)" },
 ];
 
 export const DEFAULT_EFFEKTE: RedEffekte = {
