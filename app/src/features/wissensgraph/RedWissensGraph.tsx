@@ -153,7 +153,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     type Proj = { k: UniKnoten; sx: number; sy: number; depth: number; scale: number };
     let projekte: Proj[] = [];
 
-    const projiziere = () => {
+    const projiziere = (t: number) => {
       const R = Math.min(w, h) * 0.42 * zoom;
       const cx = w / 2, cy = h / 2, f = 2.7;
       const cY = Math.cos(yaw), sY = Math.sin(yaw);
@@ -163,6 +163,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const p = positionen.get(k.id);
         if (!p) continue;
         let { x, y, z } = p;
+        // Sanfte Orbital-Drift: alles schwebt minimal ums Zentrum (nicht bei reduced-motion)
+        if (!reduce && k.typ !== "zentrum") {
+          const ph = hash(k.id) * Math.PI * 2;
+          x += Math.sin(t * 0.00023 + ph) * 0.016;
+          y += Math.cos(t * 0.00019 + ph * 1.7) * 0.012;
+          z += Math.sin(t * 0.00021 + ph * 0.6) * 0.016;
+        }
         [x, z] = [x * cY - z * sY, x * sY + z * cY];
         [y, z] = [y * cP - z * sP, y * sP + z * cP];
         const scale = f / (f - z);
@@ -181,7 +188,92 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       return s;
     };
 
-    const zeichne = () => {
+    /* 🕳️ Mini-Gargantua als Galaxie-Zentrum: Aura, gekippte Akkretions-
+     * scheibe (rotiert), Photonenring, schwarzer Ereignishorizont. */
+    const zeichneSchwarzesLoch = (sx: number, sy: number, r: number, t: number, dimmen: boolean) => {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.globalAlpha = dimmen ? 0.35 : 1;
+      ctx.globalCompositeOperation = "lighter";
+      const aura = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 3.2);
+      aura.addColorStop(0, "rgba(246,182,75,0.32)");
+      aura.addColorStop(0.6, "rgba(214,120,40,0.10)");
+      aura.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      // Akkretionsscheibe (gekippt, rotierend, eine Seite heller = Doppler)
+      ctx.save();
+      ctx.scale(1, 0.36);
+      ctx.rotate(reduce ? 0.6 : t * 0.00035);
+      const disk = ctx.createLinearGradient(-r * 2.2, 0, r * 2.2, 0);
+      disk.addColorStop(0, "rgba(255,244,214,0.95)");
+      disk.addColorStop(0.5, "rgba(214,120,40,0.25)");
+      disk.addColorStop(1, "rgba(255,214,140,0.7)");
+      ctx.strokeStyle = disk;
+      ctx.lineWidth = r * 0.55;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      // Photonenring
+      ctx.lineWidth = Math.max(1, r * 0.09);
+      ctx.strokeStyle = "rgba(255,248,225,0.95)";
+      ctx.shadowColor = "#ffe9bf";
+      ctx.shadowBlur = r * 0.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.06, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      // Ereignishorizont
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#000";
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    };
+
+    /* ✨ Licht-Pulse: kleine Lichtpunkte wandern über die Kanten —
+     * sichtbarer „Datenfluss" durch die Galaxie. Deterministisch geseedet. */
+    let pulsSeed = 29;
+    const pulsRnd = () => { pulsSeed = (pulsSeed * 16807) % 2147483647; return pulsSeed / 2147483647; };
+    type Puls = { kante: number; start: number; dauer: number };
+    let pulse: Puls[] = [];
+    const fuellePulse = (t: number) => {
+      const ziel = Math.min(24, Math.ceil(kanten.length / 3));
+      while (pulse.length < ziel) {
+        pulse.push({ kante: Math.floor(pulsRnd() * kanten.length), start: t + pulsRnd() * 1200, dauer: 1300 + pulsRnd() * 1800 });
+      }
+      pulse = pulse.filter((p) => t < p.start + p.dauer);
+    };
+    const zeichnePulse = (t: number, projMap: Map<string, Proj>, hoverAktiv: boolean) => {
+      for (const p of pulse) {
+        if (t < p.start) continue;
+        const e = kanten[p.kante];
+        const a = projMap.get(e.von), b = projMap.get(e.zu);
+        if (!a || !b) continue;
+        const u0 = (t - p.start) / p.dauer;
+        const u = u0 * u0 * (3 - 2 * u0); // ease-in-out
+        const x = a.sx + (b.sx - a.sx) * u;
+        const y = a.sy + (b.sy - a.sy) * u;
+        const tiefe = a.depth + (b.depth - a.depth) * u;
+        const farbe = b.k.farbe;
+        ctx.globalAlpha = (hoverAktiv ? 0.25 : 0.75) * (0.35 + Math.max(0, tiefe) * 0.65) * Math.sin(Math.PI * Math.min(1, u0));
+        ctx.fillStyle = farbe;
+        ctx.shadowColor = farbe;
+        ctx.shadowBlur = 9;
+        ctx.beginPath();
+        ctx.arc(x, y, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+    };
+
+    const zeichne = (t: number) => {
       ctx.clearRect(0, 0, w, h);
       const projMap = new Map(projekte.map((p) => [p.k.id, p]));
       const hover = hoverRef.current;
@@ -204,12 +296,30 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         ctx.stroke();
       }
 
+      // Licht-Pulse über den Kanten (nicht bei reduced-motion)
+      if (!reduce) {
+        fuellePulse(t);
+        zeichnePulse(t, projMap, !!hover);
+      }
+
       // Knoten (hinten → vorn)
       for (const pr of projekte) {
         const { k, sx, sy, depth, scale } = pr;
-        const gross = k.typ === "zentrum" ? 13 : k.typ === "hub" ? 9 : 4 + Math.min(7, k.grad * 0.9);
+        const dim0 = hover && hover.id !== k.id && !nb!.has(k.id);
+        if (k.typ === "zentrum") {
+          // Das Zentrum ist ein schwarzes Loch — alles kreist darum
+          zeichneSchwarzesLoch(sx, sy, 15 * scale, t, !!dim0);
+          ctx.globalAlpha = dim0 ? 0.25 : 0.95;
+          ctx.fillStyle = "#e6eaf5";
+          ctx.font = "13px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("RED OS", sx, sy - 15 * scale - 26);
+          ctx.globalAlpha = 1;
+          continue;
+        }
+        const gross = k.typ === "hub" ? 9 : 4 + Math.min(7, k.grad * 0.9);
         const r = gross * scale * 0.8;
-        const dim = hover && hover.id !== k.id && !nb!.has(k.id);
+        const dim = dim0;
         ctx.globalAlpha = dim ? 0.15 : 0.45 + Math.max(0, depth) * 0.55;
         ctx.fillStyle = k.farbe;
         ctx.shadowColor = k.farbe;
@@ -228,12 +338,12 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           ctx.stroke();
           ctx.setLineDash([]);
         }
-        const label = k.typ === "zentrum" || k.typ === "hub" || hover?.id === k.id ||
+        const label = k.typ === "hub" || hover?.id === k.id ||
           (!hover && depth > 0.35 && k.grad >= 3);
         if (label) {
           ctx.globalAlpha = dim ? 0.2 : 0.92;
           ctx.fillStyle = "#e6eaf5";
-          ctx.font = `${k.typ === "zentrum" ? 13 : k.typ === "hub" ? 12 : 11}px system-ui, sans-serif`;
+          ctx.font = `${k.typ === "hub" ? 12 : 11}px system-ui, sans-serif`;
           ctx.textAlign = "center";
           const t = k.titel.length > 24 ? k.titel.slice(0, 23) + "…" : k.titel;
           ctx.fillText(t, sx, sy - r - 5);
@@ -255,21 +365,21 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     };
 
     let raf = 0;
-    const loop = () => {
+    const loop = (t: number) => {
       if (!dragging) {
         yaw += yawVel; pitch += pitchVel;
         yawVel *= 0.95; pitchVel *= 0.95;
         if (!reduce && Math.abs(yawVel) < 0.0004) yaw += 0.0022; // Auto-Rotation
       }
       pitch = Math.max(-1.2, Math.min(1.2, pitch));
-      projiziere();
+      projiziere(t);
       const hv = findeHover();
       if (hv?.id !== hoverRef.current?.id) {
         hoverRef.current = hv;
         setHoverInfo(hv);
       }
       canvas.style.cursor = hv ? "pointer" : dragging ? "grabbing" : "grab";
-      zeichne();
+      zeichne(t);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
