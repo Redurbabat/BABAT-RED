@@ -2,6 +2,20 @@
 
 Chronologisches Arbeitsprotokoll. Neueste zuerst.
 
+## 2026-07-05 — Ökosystem: alle 75 Spaces benutzbar (Branch `feature/ecosystem-live-apps`)
+
+Jeder der 75 Spaces ist jetzt eine echte, benutzbare App:
+- **~49 Spaces docken an bestehende Module an** (`spaceToTab.ts`): ein Klick
+  („▶ App öffnen") öffnet das voll funktionale Modul (Finanzen, Atlas, Gesundheit,
+  Schule, Elektriker, Kalender, Bücher, Passwort, RED-AI, Universe …).
+- **~26 Spaces ohne eigenes Modul** bekommen den generischen **RED-Space-Workspace**
+  (`RedSpaceApp.tsx` + `SpaceAppService.ts`): persistente Aufgaben/Einträge (Häkchen),
+  Notizen (auto-save), Zähler/Tracker (+/−) und die KI-Funktionen als Buttons in die
+  RED-AI. Speicher: `localStorage` `redOs.spaceApps` (lokal-first, isoliert, additiv).
+- Grid-Karten + Detailseite haben einen prominenten Öffnen-Button; `onNavigate` aus
+  App.tsx durchgereicht. tsc/oxlint sauber, Build grün (Haupt-Bundle 190 kB), Playwright
+  verifiziert (Workspace CRUD + Persistenz, gemappte Spaces öffnen echtes Modul). sw v51→v52.
+
 ## 2026-07-05 — RED Ecosystem Database (Branch `feature/red-ecosystem-database`)
 Ziel: das gesamte RED-Ökosystem als maschinenlesbare Datenbank beschreiben (additiv,
 kein `main`, nichts gelöscht).

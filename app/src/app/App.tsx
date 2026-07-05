@@ -161,7 +161,7 @@ function App() {
         {tab === "zeitkapsel" && <RedZeitkapsel showToast={showToast} />}
         {tab === "pruefungscoach" && <RedPruefungsCoach showToast={showToast} onNavigate={navigate} />}
         {tab === "wochenfilm" && <RedWochenfilm />}
-        {tab === "ecosystem" && <RedEcosystem />}
+        {tab === "ecosystem" && <RedEcosystem onNavigate={navigate} />}
         {tab === "home" && <HomeView onNavigate={(target) => navigate(target as TabId)} />}
 
         {tab === "learning" && <LearningOsOverview onNavigate={navigate} />}

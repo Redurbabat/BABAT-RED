@@ -6,17 +6,21 @@ import {
   sucheSpaces, topicCount, topicsVonSpace,
 } from "../EcosystemService";
 import type { EcoSpace } from "../types";
+import type { TabId } from "../../../app/redOsSpaces";
 import { RedEcosystemGraph } from "./RedEcosystemGraph";
 import { RedLookPanel } from "./RedLookPanel";
+import { RedSpaceApp } from "./RedSpaceApp";
+import { tabForSpace } from "../spaceToTab";
 
 /* 🌌 RED Ökosystem — App-Grid aller 75 Spaces + Detailseiten.
  * Speist sich aus der Ökosystem-Datenbank (brain/red-ecosystem).
  * Klick auf einen Space → Detail (Zweck, Features, Beispiele, KI, Roadmap,
  * verbundene Spaces). Verbundene Spaces sind wieder anklickbar. */
-export function RedEcosystem() {
+export function RedEcosystem({ onNavigate }: { onNavigate?: (tab: TabId) => void }) {
   const [suche, setSuche] = useState("");
   const [kat, setKat] = useState<string | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
+  const [appId, setAppId] = useState<string | null>(null);
   const [modus, setModus] = useState<"grid" | "graph" | "look">("grid");
 
   const kats = useMemo(() => kategorien(), []);
@@ -28,8 +32,33 @@ export function RedEcosystem() {
 
   const sel = selId ? spaceById(selId) : undefined;
 
+  // Space benutzen: bestehendes Modul öffnen — oder generischen Workspace.
+  const benutzeSpace = (id: string) => {
+    const tab = tabForSpace(id);
+    if (tab && onNavigate) onNavigate(tab);
+    else setAppId(id);
+  };
+
+  if (appId) {
+    return (
+      <RedSpaceApp
+        spaceId={appId}
+        onBack={() => setAppId(null)}
+        onAi={onNavigate ? () => onNavigate("redai") : undefined}
+      />
+    );
+  }
+
   if (sel) {
-    return <SpaceDetail space={sel} onOpen={setSelId} onBack={() => setSelId(null)} />;
+    return (
+      <SpaceDetail
+        space={sel}
+        onOpen={setSelId}
+        onBack={() => setSelId(null)}
+        onUse={() => benutzeSpace(sel.id)}
+        mapped={!!tabForSpace(sel.id)}
+      />
+    );
   }
 
   return (
@@ -110,7 +139,13 @@ export function RedEcosystem() {
 
             <div className="wow-grid">
               {gefiltert.map((s) => (
-                <SpaceCard key={s.id} space={s} onOpen={() => setSelId(s.id)} />
+                <SpaceCard
+                  key={s.id}
+                  space={s}
+                  onOpen={() => setSelId(s.id)}
+                  onUse={() => benutzeSpace(s.id)}
+                  mapped={!!tabForSpace(s.id)}
+                />
               ))}
             </div>
           </>
@@ -120,7 +155,14 @@ export function RedEcosystem() {
   );
 }
 
-function SpaceCard({ space, onOpen }: { space: EcoSpace; onOpen: () => void }) {
+function SpaceCard({
+  space, onOpen, onUse, mapped,
+}: {
+  space: EcoSpace;
+  onOpen: () => void;
+  onUse: () => void;
+  mapped: boolean;
+}) {
   return (
     <TiltCard className="wow-space-card" onClick={onOpen} style={{ cursor: "pointer" }}>
       <div className="wow-space-ico" style={{ background: `${space.colorHint}22`, color: space.colorHint }}>
@@ -133,17 +175,26 @@ function SpaceCard({ space, onOpen }: { space: EcoSpace; onOpen: () => void }) {
         <span style={{ fontSize: 12, opacity: 0.55 }}>
           {topicCount(space.id)} Themen · {space.connectedSpaces.length} Verbindungen
         </span>
+        <button
+          className="wow-btn"
+          onClick={(e) => { e.stopPropagation(); onUse(); }}
+          style={{ marginTop: 6, justifySelf: "start", borderColor: space.colorHint, color: space.colorHint }}
+        >
+          {mapped ? "▶ App öffnen" : "▶ Benutzen"}
+        </button>
       </div>
     </TiltCard>
   );
 }
 
 function SpaceDetail({
-  space, onOpen, onBack,
+  space, onOpen, onBack, onUse, mapped,
 }: {
   space: EcoSpace;
   onOpen: (id: string) => void;
   onBack: () => void;
+  onUse: () => void;
+  mapped: boolean;
 }) {
   const topics = topicsVonSpace(space.id);
   const verbunden = nachbarn(space.id);
@@ -166,6 +217,13 @@ function SpaceDetail({
           </p>
           <h1>{space.displayName}</h1>
           <p>{space.longDescription}</p>
+          <button
+            className="wow-btn primary"
+            onClick={onUse}
+            style={{ marginTop: 14, justifySelf: "start" }}
+          >
+            {mapped ? `▶ ${space.displayName} in der App öffnen` : "▶ Space benutzen (Workspace)"}
+          </button>
         </div>
       </section>
 
