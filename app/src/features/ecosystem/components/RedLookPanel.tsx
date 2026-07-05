@@ -3,6 +3,7 @@ import {
 } from "../../../settings/redLook";
 import type { AnimLevel, DesignMode, EckenStil, NavStil, ThreeLevel } from "../../../settings/redLook";
 import { RED_PRESETS, presetAktiv } from "../../../settings/redPresets";
+import { PERF_PROFILE, profilAktiv } from "../../../settings/redPerformance";
 import { applyPresetTheme } from "../../einstellungen/services/EinstellungenService";
 import { useDB } from "../../../hooks/useDB";
 
@@ -73,6 +74,37 @@ export function RedLookPanel() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* ⚡ Performance-Profile: Makro über Anim/3D/Effekte — Design-Modus,
+          Theme, Ecken und Navigation bleiben unangetastet. */}
+      <section className="wow-section">
+        <h3 className="wow-section-title">Performance-Profil</h3>
+        <div className="wow-section-body">
+          <div className="wow-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}>
+            {PERF_PROFILE.map((p) => {
+              const aktiv = profilAktiv(look, p);
+              return (
+                <button
+                  key={p.id}
+                  className="wow-card"
+                  onClick={() => setLook({ anim: p.look.anim, three: p.look.three, effekte: { ...p.look.effekte } })}
+                  style={{
+                    textAlign: "left", padding: 12, cursor: "pointer",
+                    outline: aktiv ? "2px solid var(--wow-accent)" : "none",
+                  }}
+                >
+                  <strong style={{ display: "block", fontSize: 14 }}>{p.ico} {p.label}</strong>
+                  <span style={{ fontSize: 12, opacity: 0.7 }}>{p.desc}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p style={{ fontSize: 12, opacity: 0.55, margin: "10px 0 0" }}>
+            Profile stellen nur Animations-Level, 3D-Level und Effekt-Schalter um —
+            dein Design (Modus, Farben, Ecken, Navigation) bleibt.
+          </p>
         </div>
       </section>
 
