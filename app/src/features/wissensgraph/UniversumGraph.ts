@@ -207,3 +207,35 @@ export const GRAPH_STILE: { id: GraphStil; label: string; ico: string }[] = [
   { id: "scheibe", label: "Scheibe", ico: "💿" },
   { id: "baum", label: "Baum", ico: "🌳" },
 ];
+
+/* 🔗 „Verwandt aus anderen Bereichen" (Brain Stufe 3): Für eine Notiz
+ * die Quer-Einträge aus anderen Spaces finden — 2. Grad über die
+ * gemeinsamen #Tags (dieselben Kanten wie im Universum-Graph, EINE
+ * Quelle der Wahrheit). Notiz↔Notiz-Links zeigt bereits die
+ * bestehende „Verweise"-Sektion — hier bewusst ausgeschlossen
+ * (keine Duplikate). */
+export type VerwandterEintrag = { knoten: UniKnoten; ueber: string };
+
+const QUER_TYPEN = new Set<UniTyp>([
+  "ziel", "fach", "karten", "gewohnheit", "buch", "rezept", "kontakt", "ort",
+]);
+
+export function verwandteAusAnderenBereichen(db: DB, notizId: string, max = 8): VerwandterEintrag[] {
+  const { knoten, kanten } = baueUniversum(db);
+  const byId = new Map(knoten.map((k) => [k.id, k]));
+  if (!byId.has(notizId)) return [];
+  const nachbarIds = (id: string) =>
+    kanten.filter((e) => e.von === id || e.zu === id).map((e) => (e.von === id ? e.zu : e.von));
+  const gefunden = new Map<string, VerwandterEintrag>();
+  for (const tId of nachbarIds(notizId)) {
+    const t = byId.get(tId);
+    if (!t || t.typ !== "tag") continue;
+    for (const mId of nachbarIds(tId)) {
+      const m = byId.get(mId);
+      if (!m || !QUER_TYPEN.has(m.typ) || gefunden.has(mId)) continue;
+      gefunden.set(mId, { knoten: m, ueber: t.titel });
+      if (gefunden.size >= max) return [...gefunden.values()];
+    }
+  }
+  return [...gefunden.values()];
+}

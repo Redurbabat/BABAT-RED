@@ -174,8 +174,8 @@ function App() {
         {tab === "finanzen" && <FinanzenView />}
         {tab === "investai" && <InvestAiView showToast={showToast} />}
 
-        {tab === "knowledge" && <WissenView showToast={showToast} />}
-        {tab === "wissen" && <WissenView showToast={showToast} />}
+        {tab === "knowledge" && <WissenView showToast={showToast} onNavigate={navigate} />}
+        {tab === "wissen" && <WissenView showToast={showToast} onNavigate={navigate} />}
 
         {tab === "documents" && <DocumentsSpaceDashboard onNavigate={navigate} />}
         {tab === "dokumente" && <DokumenteView showToast={showToast} />}
