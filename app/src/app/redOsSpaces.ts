@@ -48,6 +48,7 @@ export type TabId =
   | "rat"
   | "autopilot"
   | "wissensgraph"
+  | "gargantua"
   | "autokarten"
   | "zeitkapsel"
   | "pruefungscoach"
@@ -143,6 +144,7 @@ export const SPACES: SpaceDefinition[] = [
     nav: [
       { id: "notes", label: "Notizen", icon: "□", tab: "knowledge" },
       { id: "graph3d", label: "Graph 3D", icon: "🕸", tab: "wissensgraph" },
+      { id: "gargantua", label: "Gargantua", icon: "🕳", tab: "gargantua", description: "Kino-Ansicht: deine Daten kreisen um das schwarze Loch" },
       { id: "zeitkapsel", label: "Zeitkapsel", icon: "🕰", tab: "zeitkapsel" },
       { id: "projects", label: "Projekte", icon: "▤", tab: "projects" },
       { id: "docs", label: "Dokumente", icon: "▧", tab: "dokumente" },
@@ -314,6 +316,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   missionen: "dashboard",
   autopilot: "dashboard",
   wissensgraph: "knowledge",
+  gargantua: "knowledge",
   autokarten: "learning",
   pruefungscoach: "learning",
   wochenfilm: "dashboard",
