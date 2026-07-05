@@ -1,0 +1,54 @@
+# RED OS Control Center — Vision & Stufenplan
+
+> Nutzer-Vision (2026-07-05): **„RED soll sich nicht wie eine Website anfühlen,
+> sondern wie ein Betriebssystem"** — Windows + Apple Vision Pro + Tesla +
+> Google Earth + JARVIS. Der Nutzer kann ALLES anpassen, nicht nur Dark Mode.
+> Dieses Dokument hält die komplette Vision fest und zerlegt sie in ehrliche,
+> testbare Stufen. Basis ist das bestehende `settings/redLook.ts`
+> (Display-Modus, Animations-Level, 3D-Level) — es wächst zum Control Center.
+
+## Leitplanken (CTO)
+
+- **Eine Stufe = ein PR**, immer mit tsc/oxlint/Build/Playwright grün.
+- Jeder Schalter wirkt **sofort** (data-Attribute am `<html>` + CSS/Komponenten).
+- `prefers-reduced-motion` gewinnt IMMER. Performance-Modi bleiben schnell.
+- Keine neuen Pakete ohne Not (Canvas 2D statt three.js, CSS statt Libs).
+- Additiv: bestehende Looks/Daten werden nie zerstört; unbekannte gespeicherte
+  Werte fallen auf Defaults zurück (Validierung in `readStorage`).
+
+## Stufenplan
+
+| Stufe | Inhalt | Status |
+|---|---|---|
+| **S1** | **Boot-Sequenz** (OS-Start, 1×/Session, skippable), **Dock-Navigation** (Mac/Tesla, Desktop), **Ecken-Stil** (rund/modern/eckig, systemweit) | ✅ 2026-07-05 |
+| S2 | Effekt-Schalter einzeln (Hover-Lift, Ripple, Parallax, Glow, Partikel, Seiten-Übergang) als Feineinstellung unter dem Animations-Level | offen |
+| S3 | Dashboard-Widget-Editor: Widgets ein/aus, Reihenfolge per Drag, Größe (S/M/L) — gespeichert in `DB.redOs` | offen |
+| S4 | Design-Presets als 1-Klick-Bundles (Apple/Tesla/Interstellar/… setzen Modus+Ecken+Anim+3D+Theme zusammen) | offen |
+| S5 | Navigations-Varianten: Mini-Sidebar, Command Center (⌘K ausgebaut), App-Grid (Startbildschirm) | offen |
+| S6 | Performance-Profile (Battery Saver/Balanced/High) → mappen auf Anim/3D/Effekte; FPS-Anzeige im Developer-Bereich | offen |
+| S7 | Sound-Design (UI-Sounds aus/minimal/sci-fi, Web Audio, Standard AUS) | offen |
+| S8 | Atlas-/Brain-/Universe-Feineinstellungen (Layer, Graph-Stile: Galaxy/Tree/Mindmap, Linien-Animation) | offen |
+| S9 | Agenten-Personalisierung (Farbe/Rolle/Persönlichkeit je Agent, in `DB.redOs`) | offen |
+| S10 | Developer-Panel (Logs, DB-Inspektor, Speicher, Modell-Anbieter-Status) | offen |
+
+## Was S1 konkret liefert
+
+- `RedLook` erweitert um `ecken` (`rund | modern | eckig`) und `nav`
+  (`sidebar | dock`) — validiert, lokal gespeichert, als `data-ecken`/`data-nav`
+  am `<html>`.
+- **Boot**: `RedBoot` in `RedOsShell` — Logo + Ring + „RED OS wird gestartet",
+  1,9 s mit Fade, Klick überspringt, `sessionStorage`-Merker (1×/Sitzung),
+  erscheint nicht bei „Animation aus"/reduced-motion.
+- **Dock**: `.red-dock` fixed unten Mitte (Glas, Magnify-Hover, aktiver Punkt
+  in Space-Farbe, Suche-Knopf). Nur Desktop (≥ 841 px) — Mobile behält
+  Header + Bottom-Nav. Sidebar wird im Dock-Modus ausgeblendet, Inhalt volle
+  Breite.
+- **Ecken**: gezielte Overrides für Panels/Karten/Chips/Buttons; „modern" =
+  bisheriger Look (keine Regeln nötig).
+
+## Nicht-Ziele von S1 (bewusst)
+
+- Keine Farb-Wähler (gibt es bereits als Farb-Themes in den Einstellungen).
+- Kein echtes Raymarching/WebGL — erst wenn ein Bereich es wirklich braucht.
+- Keine 100 Module auf Vorrat — Module entstehen, wenn sie Inhalt haben
+  (Prinzip aus AI_STACK.md: nichts auf Vorrat installieren).

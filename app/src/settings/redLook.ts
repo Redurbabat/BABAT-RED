@@ -15,11 +15,17 @@ export type DesignMode =
 
 export type AnimLevel = "off" | "low" | "medium" | "high" | "ultra";
 export type ThreeLevel = "off" | "selectedSpaces" | "dashboardOnly" | "atlasAndUniverse" | "fullSystem";
+export type EckenStil = "rund" | "modern" | "eckig";
+export type NavStil = "sidebar" | "dock";
 
 export type RedLook = {
   mode: DesignMode;
   anim: AnimLevel;
   three: ThreeLevel;
+  /** Ecken-Radius des ganzen Systems (Panels, Karten, Chips). */
+  ecken: EckenStil;
+  /** Navigation: klassische Sidebar oder Mac-/Tesla-Dock unten. */
+  nav: NavStil;
 };
 
 export const DESIGN_MODES: { id: DesignMode; label: string; desc: string; perf: string }[] = [
@@ -56,12 +62,27 @@ export const THREE_LEVELS: { id: ThreeLevel; label: string }[] = [
   { id: "fullSystem", label: "Ganzes System" },
 ];
 
-export const DEFAULT_LOOK: RedLook = { mode: "premium", anim: "medium", three: "selectedSpaces" };
+export const ECKEN_STILE: { id: EckenStil; label: string }[] = [
+  { id: "rund", label: "Rund (Apple)" },
+  { id: "modern", label: "Modern" },
+  { id: "eckig", label: "Eckig (Scharf)" },
+];
+
+export const NAV_STILE: { id: NavStil; label: string }[] = [
+  { id: "sidebar", label: "Sidebar" },
+  { id: "dock", label: "Dock (Mac/Tesla)" },
+];
+
+export const DEFAULT_LOOK: RedLook = {
+  mode: "premium", anim: "medium", three: "selectedSpaces", ecken: "modern", nav: "sidebar",
+};
 
 const KEY = "redOs.redLook";
 const MODES = new Set(DESIGN_MODES.map((m) => m.id));
 const ANIMS = new Set(ANIM_LEVELS.map((a) => a.id));
 const THREES = new Set(THREE_LEVELS.map((t) => t.id));
+const ECKEN = new Set(ECKEN_STILE.map((e) => e.id));
+const NAVS = new Set(NAV_STILE.map((n) => n.id));
 
 function readStorage(): RedLook {
   try {
@@ -72,6 +93,8 @@ function readStorage(): RedLook {
       mode: p.mode && MODES.has(p.mode) ? p.mode : DEFAULT_LOOK.mode,
       anim: p.anim && ANIMS.has(p.anim) ? p.anim : DEFAULT_LOOK.anim,
       three: p.three && THREES.has(p.three) ? p.three : DEFAULT_LOOK.three,
+      ecken: p.ecken && ECKEN.has(p.ecken) ? p.ecken : DEFAULT_LOOK.ecken,
+      nav: p.nav && NAVS.has(p.nav) ? p.nav : DEFAULT_LOOK.nav,
     };
   } catch {
     return { ...DEFAULT_LOOK };
@@ -88,6 +111,8 @@ export function applyLook(look: RedLook = current) {
   el.dataset.redMode = look.mode;
   el.dataset.anim = look.anim;
   el.dataset.three = look.three;
+  el.dataset.ecken = look.ecken;
+  el.dataset.nav = look.nav;
 }
 
 export function getLook(): RedLook {
