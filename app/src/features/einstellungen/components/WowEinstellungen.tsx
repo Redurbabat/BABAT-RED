@@ -7,6 +7,7 @@ import { Toggle, WowSection, WowRow } from "../../../components/wow/WowBits";
 import { KiPersoenlichkeitSektion } from "./KiPersoenlichkeitSektion";
 import { RedLookPanel } from "../../ecosystem/components/RedLookPanel";
 import { MedienHintergruende } from "./MedienHintergruende";
+import { DeveloperPanel } from "./DeveloperPanel";
 import {
   LANGS, THEMES, THEME_LABELS, applyFontSize, saveProfil, setFontSize,
   toggleDark, applyPresetTheme, resetTheme, saveSettings, setLang,
@@ -150,6 +151,13 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
           onCommit={(v) => update(saveSettings({ autoLockMin: Math.round(v) }))} />
       </WowSection>
 
+      {/* 🛠️ Developer (RED OS S10) — read-only, aufklappbar */}
+      <WowSection title="Developer" icon="🛠️">
+        <div style={{ padding: "12px 16px 16px" }}>
+          <DevAufklappbar />
+        </div>
+      </WowSection>
+
       {/* Cloud + Datenpaket (bestehende Komponenten) */}
       <WowSection title="Cloud & Daten" icon="☁️">
         <div style={{ padding: 16 }}>
@@ -157,6 +165,20 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
           <DatenpaketExport showToast={showToast} />
         </div>
       </WowSection>
+    </div>
+  );
+}
+
+/* Developer-Inhalte erst rendern, wenn aufgeklappt (FPS-Zähler & Co.
+ * laufen sonst unnötig mit). */
+function DevAufklappbar() {
+  const [offen, setOffen] = useState(false);
+  return (
+    <div>
+      <button className="wow-chip" onClick={() => setOffen((v) => !v)}>
+        {offen ? "▲ Developer-Panel schließen" : "▼ Developer-Panel öffnen (FPS, Speicher, DB-Inspektor)"}
+      </button>
+      {offen && <div style={{ marginTop: 12 }}><DeveloperPanel /></div>}
     </div>
   );
 }

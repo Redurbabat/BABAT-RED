@@ -29,7 +29,7 @@
 | S7 | Sound-Design (UI-Sounds aus/minimal/sci-fi, Web Audio, Standard AUS) | offen |
 | S8 | Atlas-/Brain-/Universe-Feineinstellungen (Layer, Graph-Stile: Galaxy/Tree/Mindmap, Linien-Animation) | offen |
 | S9 | Agenten-Personalisierung (Farbe/Rolle/Persönlichkeit je Agent, in `DB.redOs`) | offen |
-| S10 | Developer-Panel (Logs, DB-Inspektor, Speicher, Modell-Anbieter-Status) | offen |
+| S10 | Developer-Panel (FPS, Speicher, DB-Inspektor, KI-Anbieter-Status) | ✅ 2026-07-05 (als Stufe 7; read-only, Tresor/Tagebuch ausgeschlossen, Keys nie sichtbar) |
 
 ## Was S1 konkret liefert
 
