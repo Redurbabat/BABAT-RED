@@ -1,164 +1,386 @@
-import { useMemo, useRef, useState } from "react";
-import { useAnimationFrame, useReducedMotion } from "motion/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useReducedMotion } from "motion/react";
 import { useDB } from "../../hooks/useDB";
 import { AuroraBackground } from "../../components/wow/AuroraBackground";
-import { graphDaten, leseRedOs } from "../wissen/services/WissenService";
-import type { WissenOrdner } from "../../database/schema";
+import { baueUniversum, UNI_FARBEN, UNI_TYP_LABEL } from "./UniversumGraph";
+import type { UniKnoten, UniTyp } from "./UniversumGraph";
 import type { TabId } from "../../app/redOsSpaces";
 
-/* 🕸 RED Wissens-Graph 3D — deine Notizen als navigierbare Konstellation.
- * Nutzt graphDaten() (Knoten = Notizen, Kanten = [[Wikilinks]]); eigenes
- * 3D-Layout (Fibonacci-Kugel) + Perspektiv-Projektion in SVG. Maus dreht
- * die Galaxie; Klick fliegt in die Notiz. Kein WebGL, kein neues Paket. */
+/* ============================================================
+ * 🌌 RED Universum-Graph — das zweite Gehirn in echtem 3D.
+ * ALLE Daten (Notizen, Tags, Ziele, Fächer, Karten, Gewohnheiten,
+ * Bücher, Rezepte, Kontakte, Orte) als eine verbundene Galaxie:
+ * Zentrum „RED OS" → Space-Hubs → Einträge, plus echte Querkanten
+ * ([[Wikilinks]], #tags, Tag↔Eintrag-Treffer quer durch die Spaces).
+ *
+ * Echtes 3D ohne WebGL/Pakete: deterministisches Cluster-Layout auf
+ * Kugeln + 3D-Kräfte-Entspannung (einmal vorberechnet), dann
+ * Perspektiv-Projektion auf Canvas 2D mit Tiefen-Nebel und Glow.
+ * Ziehen dreht (mit Schwung), Mausrad zoomt, Klick springt in den
+ * Bereich. Auto-Rotation aus bei prefers-reduced-motion.
+ * ============================================================ */
 
-const ORDNER_FARBE: Record<string, string> = {
-  inbox: "#7dd3fc", projects: "#a78bfa", areas: "#34d399",
-  resources: "#f0abfc", archive: "#8a8f98", ghost: "#5b6472",
-  daily: "#fbbf24", weekly: "#f59f00",
-};
+type P3 = { x: number; y: number; z: number };
+
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) / 4294967295;
+}
 
 export function RedWissensGraph({ showToast, onNavigate }: {
   showToast: (m: string) => void; onNavigate: (t: TabId) => void;
 }) {
   const [db] = useDB();
   const reduce = useReducedMotion();
-  const notizen = leseRedOs(db).notizen;
-  const { knoten, kanten } = useMemo(() => graphDaten(notizen), [notizen]);
+  const { knoten, kanten, gekappt } = useMemo(() => baueUniversum(db), [db]);
+  const [aus, setAus] = useState<Set<UniTyp>>(new Set());
+  const [hoverInfo, setHoverInfo] = useState<UniKnoten | null>(null);
 
-  // Deterministische 3D-Positionen (Fibonacci-Kugel), stabil je Knoten-Set.
-  const pos = useMemo(() => {
-    const N = Math.max(1, knoten.length);
-    const gold = Math.PI * (1 + Math.sqrt(5));
-    const m = new Map<string, [number, number, number]>();
-    knoten.forEach((k, i) => {
-      const theta = Math.acos(1 - (2 * (i + 0.5)) / N);
-      const phi = gold * i;
-      m.set(k.id, [Math.sin(theta) * Math.cos(phi), Math.sin(theta) * Math.sin(phi), Math.cos(theta)]);
+  /* ---------- Layout: Cluster-Kugeln + Kräfte-Entspannung (einmalig) ---------- */
+  const positionen = useMemo(() => {
+    const pos = new Map<string, P3>();
+    const hubs = knoten.filter((k) => k.typ === "hub");
+    const hubPos = new Map<string, P3>();
+    hubs.forEach((h, i) => {
+      const phi = (i / Math.max(1, hubs.length)) * Math.PI * 2;
+      const y = (hash(h.id) - 0.5) * 0.7;
+      const p = { x: Math.cos(phi), y, z: Math.sin(phi) };
+      hubPos.set(h.id, p);
+      pos.set(h.id, p);
     });
-    return m;
-  }, [knoten]);
+    pos.set("zentrum", { x: 0, y: 0, z: 0 });
 
-  const [yaw, setYaw] = useState(0);
-  const [maus, setMaus] = useState({ x: 0, y: 0 });
-  const [hover, setHover] = useState<string | null>(null);
-  const yawRef = useRef(0);
-  useAnimationFrame((_t, delta) => {
-    if (reduce) return;
-    yawRef.current += (delta / 1000) * 0.25; // langsame Autorotation
-    setYaw(yawRef.current);
-  });
+    // Kinder um ihren Hub streuen (Fibonacci-Kugel, deterministisch)
+    const jeHub = new Map<string, UniKnoten[]>();
+    for (const k of knoten) {
+      if (k.typ === "hub" || k.typ === "zentrum") continue;
+      const liste = jeHub.get(k.hub) || [];
+      liste.push(k);
+      jeHub.set(k.hub, liste);
+    }
+    const gold = Math.PI * (1 + Math.sqrt(5));
+    for (const [hubId, kinder] of jeHub) {
+      const zentrumP = hubPos.get(hubId) || { x: 0, y: 0, z: 0 };
+      const N = kinder.length;
+      kinder.forEach((k, i) => {
+        const theta = Math.acos(1 - (2 * (i + 0.5)) / N);
+        const phi = gold * i + hash(k.id) * 0.35;
+        const r = 0.34 + hash(k.id + "r") * 0.22;
+        pos.set(k.id, {
+          x: zentrumP.x + Math.sin(theta) * Math.cos(phi) * r,
+          y: zentrumP.y + Math.sin(theta) * Math.sin(phi) * r,
+          z: zentrumP.z + Math.cos(theta) * r,
+        });
+      });
+    }
 
-  const W = 900, H = 560, R = 210, cx = W / 2, cy = H / 2, f = 2.6;
-  const rotY = yaw + maus.x * 1.2;
-  const pitch = -0.35 + maus.y * 0.7;
+    // Kräfte-Entspannung: Federn ziehen Verbundenes zusammen,
+    // leichte Abstoßung entzerrt — Querkanten formen so echte Brücken.
+    const ids = knoten.map((k) => k.id);
+    const index = new Map(ids.map((id, i) => [id, i]));
+    const p = ids.map((id) => ({ ...(pos.get(id) || { x: 0, y: 0, z: 0 }) }));
+    const fest = new Set([index.get("zentrum") ?? -1]); // Zentrum bleibt im Ursprung
+    const kantenIdx = kanten
+      .map((e) => [index.get(e.von), index.get(e.zu)] as [number | undefined, number | undefined])
+      .filter((e): e is [number, number] => e[0] !== undefined && e[1] !== undefined);
+    for (let it = 0; it < 90; it++) {
+      // Federn
+      for (const [a, b] of kantenIdx) {
+        const dx = p[b].x - p[a].x, dy = p[b].y - p[a].y, dz = p[b].z - p[a].z;
+        const d = Math.max(0.001, Math.hypot(dx, dy, dz));
+        const kraft = (d - 0.42) * 0.02;
+        const fx = (dx / d) * kraft, fy = (dy / d) * kraft, fz = (dz / d) * kraft;
+        if (!fest.has(a)) { p[a].x += fx; p[a].y += fy; p[a].z += fz; }
+        if (!fest.has(b)) { p[b].x -= fx; p[b].y -= fy; p[b].z -= fz; }
+      }
+      // Abstoßung (alle Paare — n ist gekappt, das bleibt flott);
+      // fixierte Knoten (Zentrum) stoßen ab, bewegen sich aber nicht.
+      for (let i = 0; i < p.length; i++) {
+        for (let j = i + 1; j < p.length; j++) {
+          const dx = p[j].x - p[i].x, dy = p[j].y - p[i].y, dz = p[j].z - p[i].z;
+          const d2 = Math.max(0.004, dx * dx + dy * dy + dz * dz);
+          if (d2 > 1) continue;
+          const kraft = 0.0016 / d2;
+          const d = Math.sqrt(d2);
+          const fx = (dx / d) * kraft, fy = (dy / d) * kraft, fz = (dz / d) * kraft;
+          if (!fest.has(i)) { p[i].x -= fx; p[i].y -= fy; p[i].z -= fz; }
+          if (!fest.has(j)) { p[j].x += fx; p[j].y += fy; p[j].z += fz; }
+        }
+      }
+      // sanfte Zentrums-Gravitation gegen Wegdriften
+      for (let i = 0; i < p.length; i++) {
+        if (fest.has(i)) continue;
+        p[i].x *= 0.998; p[i].y *= 0.998; p[i].z *= 0.998;
+      }
+    }
+    ids.forEach((id, i) => pos.set(id, p[i]));
+    return pos;
+  }, [knoten, kanten]);
 
-  const proj = (p: [number, number, number]) => {
-    let [x, y, z] = p;
-    // Yaw um Y-Achse
-    const cyY = Math.cos(rotY), syY = Math.sin(rotY);
-    [x, z] = [x * cyY - z * syY, x * syY + z * cyY];
-    // Pitch um X-Achse
-    const cyP = Math.cos(pitch), syP = Math.sin(pitch);
-    [y, z] = [y * cyP - z * syP, y * syP + z * cyP];
-    const scale = f / (f - z);
-    return { sx: cx + x * R * scale, sy: cy + y * R * scale, depth: z, scale };
-  };
+  /* ---------- Canvas-Renderer mit Interaktion ---------- */
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const hoverRef = useRef<UniKnoten | null>(null);
+  const ausRef = useRef(aus);
+  ausRef.current = aus;
 
-  const projiziert = useMemo(() => {
-    const map = new Map<string, { sx: number; sy: number; depth: number; scale: number }>();
-    knoten.forEach((k) => { const p = pos.get(k.id); if (p) map.set(k.id, proj(p)); });
-    return map;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [knoten, pos, rotY, pitch]);
+  useEffect(() => {
+    const canvas = canvasRef.current, wrap = wrapRef.current;
+    if (!canvas || !wrap) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-  const nachbarn = useMemo(() => {
-    if (!hover) return new Set<string>();
-    const s = new Set<string>();
-    kanten.forEach((e) => { if (e.von === hover) s.add(e.zu); if (e.zu === hover) s.add(e.von); });
-    return s;
-  }, [hover, kanten]);
+    let w = 0, h = 0;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = wrap.clientWidth; h = Math.max(420, Math.min(640, window.innerHeight - 320));
+      canvas.style.height = `${h}px`;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
 
-  const klick = (titel: string, ghost: boolean) => {
-    if (ghost) showToast(`„${titel}" existiert noch nicht — leg die Notiz im Wissen an.`);
-    onNavigate("knowledge");
-  };
+    let yaw = 0.6, pitch = -0.28, zoom = 1;
+    let yawVel = 0, pitchVel = 0;
+    let dragging = false, lastX = 0, lastY = 0;
+    let mausX = -1, mausY = -1;
+
+    const sichtbar = () => knoten.filter((k) => !ausRef.current.has(k.typ));
+
+    type Proj = { k: UniKnoten; sx: number; sy: number; depth: number; scale: number };
+    let projekte: Proj[] = [];
+
+    const projiziere = () => {
+      const R = Math.min(w, h) * 0.42 * zoom;
+      const cx = w / 2, cy = h / 2, f = 2.7;
+      const cY = Math.cos(yaw), sY = Math.sin(yaw);
+      const cP = Math.cos(pitch), sP = Math.sin(pitch);
+      projekte = [];
+      for (const k of sichtbar()) {
+        const p = positionen.get(k.id);
+        if (!p) continue;
+        let { x, y, z } = p;
+        [x, z] = [x * cY - z * sY, x * sY + z * cY];
+        [y, z] = [y * cP - z * sP, y * sP + z * cP];
+        const scale = f / (f - z);
+        projekte.push({ k, sx: cx + x * R * scale, sy: cy + y * R * scale, depth: z, scale });
+      }
+      projekte.sort((a, b) => a.depth - b.depth);
+      // Debug-/Test-Handle (wie window.__redAtlasKarte beim Atlas)
+      (window as unknown as { __uniGraph?: unknown }).__uniGraph = {
+        knoten: projekte.map((x) => ({ id: x.k.id, titel: x.k.titel, sx: x.sx, sy: x.sy })),
+      };
+    };
+
+    const nachbarn = (id: string) => {
+      const s = new Set<string>();
+      for (const e of kanten) { if (e.von === id) s.add(e.zu); if (e.zu === id) s.add(e.von); }
+      return s;
+    };
+
+    const zeichne = () => {
+      ctx.clearRect(0, 0, w, h);
+      const projMap = new Map(projekte.map((p) => [p.k.id, p]));
+      const hover = hoverRef.current;
+      const nb = hover ? nachbarn(hover.id) : null;
+
+      // Kanten
+      for (const e of kanten) {
+        const a = projMap.get(e.von), b = projMap.get(e.zu);
+        if (!a || !b) continue;
+        const aktiv = hover && (e.von === hover.id || e.zu === hover.id);
+        const tiefe = (a.depth + b.depth) / 2;
+        const alpha = aktiv ? 0.75 : Math.max(0.03, 0.05 + tiefe * 0.1) * (hover ? 0.35 : 1);
+        ctx.strokeStyle = e.art === "link" ? `rgba(196,181,253,${alpha})`
+          : e.art === "tag" ? `rgba(240,171,252,${alpha})`
+          : `rgba(148,163,184,${alpha * 0.8})`;
+        ctx.lineWidth = aktiv ? 1.6 : 0.8;
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+        ctx.stroke();
+      }
+
+      // Knoten (hinten → vorn)
+      for (const pr of projekte) {
+        const { k, sx, sy, depth, scale } = pr;
+        const gross = k.typ === "zentrum" ? 13 : k.typ === "hub" ? 9 : 4 + Math.min(7, k.grad * 0.9);
+        const r = gross * scale * 0.8;
+        const dim = hover && hover.id !== k.id && !nb!.has(k.id);
+        ctx.globalAlpha = dim ? 0.15 : 0.45 + Math.max(0, depth) * 0.55;
+        ctx.fillStyle = k.farbe;
+        ctx.shadowColor = k.farbe;
+        ctx.shadowBlur = dim ? 0 : 10 * scale;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        if (k.typ === "ghost") {
+          ctx.globalAlpha = dim ? 0.15 : 0.7;
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = k.farbe;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(sx, sy, r + 2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        const label = k.typ === "zentrum" || k.typ === "hub" || hover?.id === k.id ||
+          (!hover && depth > 0.35 && k.grad >= 3);
+        if (label) {
+          ctx.globalAlpha = dim ? 0.2 : 0.92;
+          ctx.fillStyle = "#e6eaf5";
+          ctx.font = `${k.typ === "zentrum" ? 13 : k.typ === "hub" ? 12 : 11}px system-ui, sans-serif`;
+          ctx.textAlign = "center";
+          const t = k.titel.length > 24 ? k.titel.slice(0, 23) + "…" : k.titel;
+          ctx.fillText(t, sx, sy - r - 5);
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const findeHover = () => {
+      if (mausX < 0) return null;
+      let best: Proj | null = null;
+      let bestD = 169; // 13px²
+      for (const pr of projekte) {
+        const dx = pr.sx - mausX, dy = pr.sy - mausY;
+        const d = dx * dx + dy * dy;
+        if (d < bestD) { bestD = d; best = pr; }
+      }
+      return best?.k ?? null;
+    };
+
+    let raf = 0;
+    const loop = () => {
+      if (!dragging) {
+        yaw += yawVel; pitch += pitchVel;
+        yawVel *= 0.95; pitchVel *= 0.95;
+        if (!reduce && Math.abs(yawVel) < 0.0004) yaw += 0.0022; // Auto-Rotation
+      }
+      pitch = Math.max(-1.2, Math.min(1.2, pitch));
+      projiziere();
+      const hv = findeHover();
+      if (hv?.id !== hoverRef.current?.id) {
+        hoverRef.current = hv;
+        setHoverInfo(hv);
+      }
+      canvas.style.cursor = hv ? "pointer" : dragging ? "grabbing" : "grab";
+      zeichne();
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    const onDown = (e: PointerEvent) => {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    };
+    const onMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      mausX = e.clientX - rect.left; mausY = e.clientY - rect.top;
+      if (dragging) {
+        yawVel = (e.clientX - lastX) * 0.005;
+        pitchVel = (e.clientY - lastY) * 0.004;
+        yaw += yawVel; pitch += pitchVel;
+        lastX = e.clientX; lastY = e.clientY;
+      }
+    };
+    const onUp = () => { dragging = false; };
+    const onLeave = () => { mausX = -1; mausY = -1; };
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      zoom = Math.max(0.55, Math.min(2.4, zoom * (e.deltaY < 0 ? 1.08 : 0.93)));
+    };
+    const onClick = () => {
+      const k = hoverRef.current;
+      if (!k) return;
+      if (k.typ === "ghost") {
+        showToast(`„${k.titel}" existiert noch nicht — leg die Notiz im Wissen an.`);
+        onNavigate("knowledge");
+        return;
+      }
+      onNavigate(k.tab);
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointerleave", onLeave);
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    canvas.addEventListener("click", onClick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointerleave", onLeave);
+      canvas.removeEventListener("wheel", onWheel);
+      canvas.removeEventListener("click", onClick);
+    };
+  }, [knoten, kanten, positionen, reduce, onNavigate, showToast]);
+
+  const datenKnoten = knoten.filter((k) => k.typ !== "hub" && k.typ !== "zentrum");
+  const typenImGraph = [...new Set(datenKnoten.map((k) => k.typ))]
+    .filter((t): t is UniTyp => t in UNI_TYP_LABEL || t === "ghost");
 
   return (
     <div className="wow-view">
       <AuroraBackground accent="#a78bfa" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🕸 WISSENS-GRAPH 3D</p>
-          <h1>Deine Gedanken als Galaxie</h1>
-          <p>{knoten.length} Notizen · {kanten.length} Verbindungen. Beweg die Maus, um zu drehen — klick einen Knoten, um hineinzufliegen.</p>
+          <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🌌 UNIVERSUM-GRAPH · ZWEITES GEHIRN IN 3D</p>
+          <h1>Alles ist verbunden</h1>
+          <p>
+            {datenKnoten.length} Einträge · {kanten.length} Verbindungen — Notizen, Tags, Ziele, Fächer,
+            Gewohnheiten, Bücher, Rezepte, Kontakte und Orte als eine Galaxie.
+            Ziehen dreht, Mausrad zoomt, Klick springt in den Bereich.
+            {gekappt.length > 0 && <> (Gezeigt: {gekappt.join(" · ")})</>}
+          </p>
         </div>
       </section>
 
-      <div className="uni-scene" style={{ marginTop: 18, minHeight: H + 40, display: "grid", placeItems: "center" }}
-        onMouseMove={(e) => {
-          const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-          setMaus({ x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 });
-        }}>
+      <div ref={wrapRef} className="uni-scene" style={{ marginTop: 18, position: "relative" }}>
         <div className="uni-stars" aria-hidden="true" />
-        {knoten.length < 2 ? (
-          <p style={{ color: "var(--wow-muted)", zIndex: 2 }}>
-            Noch zu wenig vernetzt — schreib Notizen und verbinde sie mit [[Wikilinks]], dann wächst deine Galaxie.
+        {datenKnoten.length < 2 ? (
+          <p style={{ color: "var(--wow-muted)", zIndex: 2, position: "relative", padding: 40, textAlign: "center" }}>
+            Noch fast leer — schreib Notizen mit [[Wikilinks]] und #tags, leg Ziele, Gewohnheiten
+            und Bücher an: jede Eingabe wird ein Stern in deiner Galaxie.
           </p>
         ) : (
-          <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: W, position: "relative", zIndex: 1 }}>
-            {/* Kanten */}
-            {kanten.map((e, i) => {
-              const a = projiziert.get(e.von), b = projiziert.get(e.zu);
-              if (!a || !b) return null;
-              const aktiv = hover && (e.von === hover || e.zu === hover);
-              const tiefe = (a.depth + b.depth) / 2;
-              return (
-                <line key={i} x1={a.sx} y1={a.sy} x2={b.sx} y2={b.sy}
-                  stroke={aktiv ? "#c4b5fd" : "#ffffff"}
-                  strokeOpacity={aktiv ? 0.7 : 0.08 + Math.max(0, tiefe) * 0.12}
-                  strokeWidth={aktiv ? 1.6 : 1} />
-              );
-            })}
-            {/* Knoten (hinten zuerst zeichnen) */}
-            {[...knoten].sort((k1, k2) => (projiziert.get(k1.id)!.depth) - (projiziert.get(k2.id)!.depth)).map((k) => {
-              const p = projiziert.get(k.id)!;
-              const ghost = k.ordner === "ghost";
-              const farbe = ORDNER_FARBE[k.ordner] || "#7dd3fc";
-              const r = (5 + Math.min(10, k.grad * 1.6)) * p.scale * 0.85;
-              const near = p.depth > 0.15;
-              const dim = hover && hover !== k.id && !nachbarn.has(k.id);
-              return (
-                <g key={k.id} style={{ cursor: "pointer" }}
-                  onMouseEnter={() => setHover(k.id)} onMouseLeave={() => setHover(null)}
-                  onClick={() => klick(k.titel, ghost)}
-                  opacity={dim ? 0.25 : 1}>
-                  <circle cx={p.sx} cy={p.sy} r={r} fill={farbe}
-                    fillOpacity={ghost ? 0.35 : 0.55 + Math.max(0, p.depth) * 0.4}
-                    stroke={farbe} strokeOpacity={0.9} strokeWidth={hover === k.id ? 2 : 1}
-                    style={ghost ? { strokeDasharray: "3 3" } : undefined} />
-                  {(near || hover === k.id || k.grad >= 3) && (
-                    <text x={p.sx} y={p.sy - r - 4} textAnchor="middle"
-                      fontSize={11 * Math.max(0.7, p.scale * 0.8)} fill="#e6eaf5"
-                      style={{ pointerEvents: "none", opacity: dim ? 0.3 : 0.9 }}>
-                      {k.titel.length > 22 ? k.titel.slice(0, 21) + "…" : k.titel}
-                    </text>
-                  )}
-                </g>
-              );
-            })}
-          </svg>
+          <canvas ref={canvasRef} style={{ width: "100%", display: "block", position: "relative", zIndex: 1, touchAction: "none" }} />
+        )}
+        {hoverInfo && (
+          <div className="wow-card" style={{
+            position: "absolute", left: 14, bottom: 14, zIndex: 3, padding: "10px 14px",
+            maxWidth: 320, pointerEvents: "none",
+          }}>
+            <strong style={{ color: hoverInfo.farbe }}>{hoverInfo.titel}</strong>
+            <div style={{ fontSize: 12, color: "var(--wow-muted)" }}>
+              {UNI_TYP_LABEL[hoverInfo.typ] ?? (hoverInfo.typ === "hub" ? "Space" : hoverInfo.typ === "zentrum" ? "Zentrum" : "noch nicht angelegt")}
+              {" · "}{hoverInfo.grad} Verbindung{hoverInfo.grad === 1 ? "" : "en"} · Klick öffnet
+            </div>
+          </div>
         )}
       </div>
 
-      {/* Legende */}
-      <div className="atlas-layerbar" style={{ marginTop: 12, justifyContent: "center" }}>
-        {(["inbox", "projects", "areas", "resources", "archive"] as WissenOrdner[]).map((o) => (
-          <span key={o} className="wow-chip" style={{ borderColor: ORDNER_FARBE[o] }}>
-            <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: ORDNER_FARBE[o], marginRight: 6 }} />
-            {o}
-          </span>
+      {/* Filter-Chips: Kategorien ein-/ausblenden */}
+      <div className="atlas-layerbar" style={{ marginTop: 12, justifyContent: "center", flexWrap: "wrap" }}>
+        {typenImGraph.map((t) => (
+          <button key={t} className={`wow-chip${aus.has(t) ? "" : " active"}`}
+            style={{ borderColor: UNI_FARBEN[t] }}
+            onClick={() => setAus((s) => {
+              const n = new Set(s);
+              if (n.has(t)) n.delete(t); else n.add(t);
+              return n;
+            })}>
+            <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: UNI_FARBEN[t], marginRight: 6 }} />
+            {UNI_TYP_LABEL[t] ?? "Geplant"}
+          </button>
         ))}
-        <span className="wow-chip" style={{ borderStyle: "dashed" }}>◌ noch nicht angelegt</span>
       </div>
     </div>
   );
