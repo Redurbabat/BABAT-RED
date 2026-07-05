@@ -25,6 +25,9 @@ import {
 } from "../services/LernenService";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
+import { GlowRing } from "../../../components/wow/WowBits";
+import { berechneGami } from "../services/GamificationService";
+import type { DB } from "../../../database/schema";
 
 const panel: React.CSSProperties = { background: "var(--panel)", border: "1px solid var(--border-c)", borderRadius: 16, padding: 16, boxShadow: "0 8px 24px rgba(0,0,0,.18)", backdropFilter: "blur(8px)" };
 const panelTitle: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 };
@@ -63,6 +66,9 @@ export function LernenView({ showToast }: { showToast: (msg: string) => void }) 
           <p>Ziel: <b>alle Fächer auf Note 6</b> — mit Wiederholung (SM-2), Lernplan und Quiz.</p>
         </div>
       </section>
+
+      {/* Gamification: Level, XP, Streak, Note-6-Ring */}
+      <GamiLeiste db={db} />
 
       {/* Kennzahlen als 3D-Karten */}
       <div className="wow-grid cols-3 wow-scene" style={{ margin: "16px 0" }}>
@@ -456,6 +462,47 @@ function Quiz({ fachId, quelle, onFertig, showToast }: { fachId: string | null; 
       <div style={{ textAlign: "center", marginTop: 12 }}>
         <button onClick={onFertig} style={{ fontSize: 12, color: "var(--muted-c)", background: "transparent", border: "none" }}>Abbrechen</button>
       </div>
+    </div>
+  );
+}
+
+/* ===== Gamification-Leiste: Note-6-Ring + Level/XP/Streak ===== */
+function GamiLeiste({ db }: { db: DB }) {
+  const g = berechneGami(db);
+  return (
+    <div className="wow-grid cols-2 wow-scene" style={{ margin: "16px 0" }}>
+      <TiltCard intensity={10}>
+        <div style={{ display: "grid", placeItems: "center", padding: 6 }}>
+          <GlowRing
+            value={g.note6Prozent}
+            color={g.avg && g.avg >= 5.5 ? "#3fb950" : g.avg && g.avg >= 4.5 ? "#e8b339" : "#67e8f9"}
+            size={140}
+            label={g.avg ? g.avg.toFixed(2) : "—"}
+            sub="Richtung Note 6"
+          />
+        </div>
+      </TiltCard>
+      <TiltCard intensity={6} glow={false}>
+        <h3 className="wow-section-title" style={{ margin: "0 0 4px" }}>🏅 Lern-Level</h3>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
+          <span style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em" }}>Lv {g.level}</span>
+          <span style={{ color: "var(--wow-muted, var(--muted-c))", fontWeight: 600 }}>{g.titel}</span>
+        </div>
+        {/* XP-Balken bis zum nächsten Level */}
+        <div style={{ height: 10, background: "var(--panel-2)", borderRadius: 99, overflow: "hidden" }}>
+          <div style={{ height: 10, width: `${g.levelProzent}%`, background: "linear-gradient(90deg,#67e8f9,#a78bfa)", borderRadius: 99, transition: "width .5s ease" }} />
+        </div>
+        <div style={{ fontSize: 12, color: "var(--wow-muted, var(--muted-c))", marginTop: 4 }}>
+          {g.xpImLevel} / {g.xpProLevel} XP bis Level {g.level + 1} · gesamt {g.xp} XP
+        </div>
+        <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+          <span className="wow-chip">🔥 {g.streak} Tag{g.streak === 1 ? "" : "e"} Streak</span>
+          <span className="wow-chip">⭐ {g.xp} XP</span>
+        </div>
+        <p style={{ fontSize: 12, color: "var(--wow-muted, var(--muted-c))", marginTop: 10, lineHeight: 1.5 }}>
+          XP sammelst du durchs Wiederholen von Karten, Quiz-Antworten und eingetragene Noten. Streak = Tage in Folge mit Quiz.
+        </p>
+      </TiltCard>
     </div>
   );
 }
