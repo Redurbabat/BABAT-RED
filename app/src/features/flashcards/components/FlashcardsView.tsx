@@ -2,7 +2,10 @@ import { useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { useDB } from "../../../hooks/useDB";
 import { useToast } from "../../../hooks/useToast";
-import { addFlashcard, deleteFlashcard } from "../services/FlashcardsService";
+import {
+  addFlashcard, deleteFlashcard, importiereKartenPaket, zaehlePaketStatus,
+} from "../services/FlashcardsService";
+import { KARTEN_PAKETE, bibliothekGesamt } from "../data/kartenBibliothek";
 
 interface FlashcardsViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -14,9 +17,14 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
   const [back, setBack] = useState("");
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [fachFilter, setFachFilter] = useState<string>("alle");
+  const [bibOffen, setBibOffen] = useState(false);
 
-  const cards = db.flashcards;
-  const current = cards[idx];
+  // Bewusst ohne useMemo: der DB-Store mutiert Arrays in place,
+  // Referenz-Abhängigkeiten würden veraltete Werte liefern.
+  const cards = fachFilter === "alle" ? db.flashcards : db.flashcards.filter((c) => c.fachId === fachFilter);
+  const current = cards[Math.min(idx, Math.max(0, cards.length - 1))];
+  const faecherMitKarten = db.faecher.filter((f) => db.flashcards.some((c) => c.fachId === f.id));
 
   function handleAdd() {
     if (!front || !back) {
@@ -41,8 +49,82 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Learning</p>
           <h1 style={{ margin: 0 }}>🃏 Lernkarten</h1>
+          <p style={{ margin: "6px 0 0" }}>
+            {db.flashcards.length} Karten in deiner Sammlung · 📚 Bibliothek mit {bibliothekGesamt()} fertigen Karten zum Importieren
+          </p>
         </div>
       </section>
+
+      {/* 📚 Karten-Bibliothek: fertige Pakete pro Lernbereich importieren */}
+      <div style={{ border: "1px solid var(--wow-stroke, #e5e4e7)", borderRadius: 16, padding: 16 }}>
+        <button onClick={() => setBibOffen((v) => !v)}
+          style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", cursor: "pointer", color: "inherit", padding: 0, textAlign: "left" }}>
+          <h3 style={{ margin: 0, flex: 1 }}>📚 Karten-Bibliothek ({bibliothekGesamt()} Karten, {KARTEN_PAKETE.length} Fächer)</h3>
+          <span>{bibOffen ? "▲" : "▼"}</span>
+        </button>
+        {bibOffen && (
+          <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
+            <p style={{ margin: 0, fontSize: 13, opacity: 0.75 }}>
+              Import ist additiv und duplikatsicher: Es werden nur Karten hinzugefügt, die im Fach noch fehlen —
+              deine eigenen Karten bleiben unangetastet. Das Fach wird bei Bedarf automatisch angelegt.
+            </p>
+            {KARTEN_PAKETE.map((p) => {
+              const status = zaehlePaketStatus(db, p);
+              return (
+                <div key={p.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: 10, borderRadius: 12, background: "var(--panel-2)", flexWrap: "wrap" }}>
+                  <span style={{ fontSize: 20 }}>{p.ico}</span>
+                  <div style={{ flex: 1, minWidth: 180 }}>
+                    <div style={{ fontWeight: 600 }}>{p.fach} <span style={{ opacity: 0.6, fontWeight: 400 }}>· {p.karten.length} Karten</span></div>
+                    <div style={{ fontSize: 12, opacity: 0.7 }}>{p.beschreibung}</div>
+                  </div>
+                  {status.neu === 0 ? (
+                    <span style={{ fontSize: 12, color: "#34d399" }}>✅ komplett importiert</span>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        update(importiereKartenPaket(p));
+                        showToast(`✅ ${status.neu} neue Karten in „${p.fach}" importiert${status.vorhanden ? ` (${status.vorhanden} gab es schon)` : ""}`);
+                      }}
+                      style={{ borderColor: p.farbe }}
+                    >
+                      ⬇️ {status.vorhanden > 0 ? `${status.neu} fehlende importieren` : "Importieren"}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+            <button
+              onClick={() => {
+                let neu = 0;
+                for (const p of KARTEN_PAKETE) neu += zaehlePaketStatus(db, p).neu;
+                if (neu === 0) { showToast("Alles schon da — nichts zu importieren."); return; }
+                update((d) => { for (const p of KARTEN_PAKETE) importiereKartenPaket(p)(d); });
+                showToast(`✅ ${neu} neue Karten aus allen ${KARTEN_PAKETE.length} Paketen importiert`);
+              }}
+              style={{ justifySelf: "start", fontWeight: 600 }}
+            >
+              ⬇️📚 Alle Pakete importieren
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Fach-Filter */}
+      {faecherMitKarten.length > 0 && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <button className={`wow-chip${fachFilter === "alle" ? " active" : ""}`}
+            onClick={() => { setFachFilter("alle"); setIdx(0); setFlipped(false); }}>
+            Alle ({db.flashcards.length})
+          </button>
+          {faecherMitKarten.map((f) => (
+            <button key={f.id} className={`wow-chip${fachFilter === f.id ? " active" : ""}`}
+              style={{ borderColor: f.color }}
+              onClick={() => { setFachFilter(f.id); setIdx(0); setFlipped(false); }}>
+              {f.name} ({db.flashcards.filter((c) => c.fachId === f.id).length})
+            </button>
+          ))}
+        </div>
+      )}
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Neue Karte</h3>
