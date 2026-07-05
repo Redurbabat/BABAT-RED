@@ -47,12 +47,13 @@ export function SpaceSignatur({ art, akzent }: { art: SignaturArt; akzent: strin
     const streue = () => {
       const n = art === "netz" ? Math.min(44, Math.round((w * h) / 32000))
         : art === "orbit" ? 26
+        : art === "blitz" ? 24
         : Math.min(60, Math.round((w * h) / 24000));
       teilchen = Array.from({ length: n }, () => ({
         x: rnd() * w,
         y: rnd() * h,
         vx: (rnd() - 0.5) * 0.16,
-        vy: art === "partikel" ? -(0.12 + rnd() * 0.35) : (rnd() - 0.5) * 0.16,
+        vy: art === "partikel" || art === "blitz" ? -(0.12 + rnd() * 0.35) : (rnd() - 0.5) * 0.16,
         r: 0.8 + rnd() * 1.8,
         a: 0.15 + rnd() * 0.4,
         p: rnd() * Math.PI * 2, // Phase (Funkeln/Orbit-Winkel)
@@ -182,11 +183,73 @@ export function SpaceSignatur({ art, akzent }: { art: SignaturArt; akzent: strin
       ctx.globalAlpha = 1;
     };
 
+    // ⚡ Blitz-Bögen (Learning): alle 1.8–4 s zuckt ein gezackter Bogen
+    // durchs Bild und glüht ~0.45 s nach; dazu wenige steigende Funken.
+    let blitzPfad: { x: number; y: number }[] = [];
+    let blitzAst: { x: number; y: number }[] = [];
+    let blitzStart = -1;
+    let naechsterBlitz = 900;
+
+    const neuerBlitz = (t: number) => {
+      const x0 = w * (0.2 + rnd() * 0.6);
+      const zielY = h * (0.55 + rnd() * 0.3);
+      const schritte = 9 + Math.floor(rnd() * 4);
+      blitzPfad = [{ x: x0, y: -12 }];
+      for (let i = 1; i <= schritte; i++) {
+        blitzPfad.push({
+          x: x0 + (rnd() - 0.5) * 90 + (i / schritte) * (rnd() - 0.5) * 120,
+          y: (-12 + (zielY + 12) * i / schritte) + (rnd() - 0.5) * 14,
+        });
+      }
+      // ein kurzer Seitenast ab einem mittleren Knoten
+      const ab = blitzPfad[3 + Math.floor(rnd() * 3)];
+      const richtung = rnd() < 0.5 ? -1 : 1;
+      blitzAst = [ab];
+      for (let i = 1; i <= 4; i++) {
+        blitzAst.push({ x: ab.x + richtung * i * (16 + rnd() * 18), y: ab.y + i * (10 + rnd() * 12) });
+      }
+      blitzStart = t;
+      naechsterBlitz = t + 1800 + rnd() * 2200;
+    };
+
+    const zeichnePfad = (pfad: { x: number; y: number }[], breite: number, alpha: number) => {
+      if (pfad.length < 2) return;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = breite;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(pfad[0].x, pfad[0].y);
+      for (let i = 1; i < pfad.length; i++) ctx.lineTo(pfad[i].x, pfad[i].y);
+      ctx.stroke();
+    };
+
+    const zeichneBlitz = (t: number) => {
+      zeichnePartikel(t); // wenige steigende Funken als Grundstimmung
+      if (t >= naechsterBlitz) neuerBlitz(t);
+      const alter = blitzStart < 0 ? Infinity : t - blitzStart;
+      if (alter < 450) {
+        const leben = 1 - alter / 450;
+        // erste ~70 ms voll grell (Zucken), danach Nachglühen
+        const grell = alter < 70 ? 1 : leben * 0.75;
+        ctx.shadowColor = akzent;
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = farbe(0.9);
+        zeichnePfad(blitzPfad, 2.6, grell * 0.85);
+        zeichnePfad(blitzAst, 1.6, grell * 0.6);
+        ctx.strokeStyle = "rgba(255,255,255,0.95)"; // weißer Kern
+        ctx.shadowBlur = 6;
+        zeichnePfad(blitzPfad, 1, grell);
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+      }
+    };
+
     const zeichne = (t: number) => {
       ctx.clearRect(0, 0, w, h);
       if (art === "partikel") zeichnePartikel(t);
       else if (art === "netz") zeichneNetz(t);
       else if (art === "puls") zeichnePuls(t);
+      else if (art === "blitz") zeichneBlitz(t);
       else zeichneOrbit(t);
     };
 
