@@ -50,6 +50,7 @@ export type TabId =
   | "wissensgraph"
   | "gargantua"
   | "lexis"
+  | "realm"
   | "autokarten"
   | "zeitkapsel"
   | "pruefungscoach"
@@ -92,6 +93,7 @@ export const SPACES: SpaceDefinition[] = [
       { id: "today", label: "Heute", icon: "☉", tab: "home" },
       { id: "tasks", label: "Aktuelle Aufgaben", icon: "✓", tab: "schule" },
       { id: "wochenfilm", label: "Wochen-Film", icon: "🎬", tab: "wochenfilm" },
+      { id: "realm", label: "RED Realm", icon: "🏙", tab: "realm", description: "Realm Mode: dein OS als begehbare Welt" },
       { id: "ecosystem", label: "Ökosystem", icon: "🌌", tab: "ecosystem" },
     ],
   },
@@ -288,6 +290,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   flashcards: "learning",
   sprachen: "learning",
   lexis: "learning",
+  realm: "dashboard",
   finanzen: "finance",
   finance: "finance",
   investai: "finance",

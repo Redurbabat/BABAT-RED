@@ -307,6 +307,15 @@ export interface RedOs {
   /** 📖 RED LEXIS — Sprach-Ökosystem (Kurdisch zuerst, sprachagnostisch).
    * Additiv/optional; selbstheilend über lex() im LexisService. */
   lexis?: LexisState;
+  /** 🏙 RED REALM — begehbare Ansicht des OS. Speichert NUR Avatar/Skin/
+   * besuchte Gebäude; die Welt selbst ist eine Projektion (baueRealm).
+   * Additiv/optional; selbstheilend im RealmService. */
+  realm?: {
+    avatarX: number;
+    avatarY: number;
+    skin: "city" | "cyberpunk" | "minimal" | "nacht";
+    besucht: string[];
+  };
 }
 
 /* ===== 📖 RED LEXIS (Sprach-Ökosystem) ===== */

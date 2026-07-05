@@ -6,6 +6,15 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-05
 
+### 🏙 RED REALM — dein OS als begehbare Welt (MVP)
+- Neuer Bereich **RED Realm** (Dashboard-Space): Distrikte = deine Spaces,
+  Gebäude wachsen mit deinen echten Daten (Bibliothek = Notizen, Universität =
+  RED Lexis, Fitnessstudio = Gewohnheiten, Baustellen = Ziele …).
+- Avatar mit Pfeiltasten/WASD oder Tippen steuern; Gebäude betreten zeigt echte
+  Einträge und springt in den Bereich; **CEO-Turm** nennt die Tagesprioritäten.
+- ⚔️ Quests sind echte Missionen (Einsammeln = echtes XP), Bewohner sind deine
+  Agenten, 4 Welt-Skins, Tag/Nacht nach Uhrzeit. Konzept & Roadmap: `docs/RED_REALM.md`.
+
 ### 📖 Sprachassistent heißt jetzt „RED Lexis" (vorher „Rêber AI")
 - Einheitlicher offizieller Name für die Sprachplattform und ihren Assistenten:
   **RED Lexis** — in allen Screens, Karten, Überschriften, Hilfetexten,
