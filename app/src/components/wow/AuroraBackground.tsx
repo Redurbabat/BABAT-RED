@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import { tageszeit } from "../../features/adaptive/tageszeit";
+import { auroraBewegt, useRedLook } from "../../settings/redLook";
 
 /* 🌌 Animierter Aurora-/Nebel-Hintergrund für den „Maximal Wow"-Look.
  * Reine CSS/Transform-Blobs (kein WebGL, kein neues Paket) — läuft auf
@@ -9,9 +10,11 @@ import { tageszeit } from "../../features/adaptive/tageszeit";
  * sodass sich die ganze App über den Tag hinweg subtil verfärbt. */
 export function AuroraBackground({ accent = "#7dd3fc", zeitAkzent }: { accent?: string; zeitAkzent?: string }) {
   const reduce = useReducedMotion();
+  const look = useRedLook();
+  const still = reduce || !auroraBewegt(look);
   const zeit = zeitAkzent ?? tageszeit().akzent;
   const anim = (path: { x: number[]; y: number[]; s: number[] }) =>
-    reduce ? undefined : { x: path.x, y: path.y, scale: path.s };
+    still ? undefined : { x: path.x, y: path.y, scale: path.s };
 
   return (
     <div className="wow-aurora" aria-hidden="true" style={{ ["--wow-accent" as string]: accent, ["--wow-zeit" as string]: zeit }}>

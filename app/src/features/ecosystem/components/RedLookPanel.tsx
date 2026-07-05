@@ -1,0 +1,89 @@
+import {
+  ANIM_LEVELS, DESIGN_MODES, THREE_LEVELS, setLook, useRedLook,
+} from "../../../settings/redLook";
+import type { AnimLevel, DesignMode, ThreeLevel } from "../../../settings/redLook";
+
+/* 🎨 RED-Look-Panel — schaltet Display-Modus, Animations- & 3D-Level.
+ * Wirkt sofort global (settings/redLook → data-Attribute am <html>).
+ * Umsetzung des RED UI Settings System aus der Ökosystem-Doku. */
+export function RedLookPanel() {
+  const look = useRedLook();
+
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <section className="wow-section">
+        <h3 className="wow-section-title">Display-Modus</h3>
+        <div className="wow-section-body">
+          <div className="wow-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}>
+            {DESIGN_MODES.map((m) => {
+              const aktiv = look.mode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  className="wow-card"
+                  onClick={() => setLook({ mode: m.id as DesignMode })}
+                  style={{
+                    textAlign: "left", padding: 12, cursor: "pointer",
+                    outline: aktiv ? "2px solid var(--wow-accent)" : "none",
+                  }}
+                >
+                  <strong style={{ display: "block", fontSize: 14 }}>{m.label}</strong>
+                  <span style={{ fontSize: 12, opacity: 0.7 }}>{m.desc}</span>
+                  <span style={{ display: "block", fontSize: 11, opacity: 0.45, marginTop: 4 }}>⚡ {m.perf}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <Segment
+        title="Animations-Level"
+        options={ANIM_LEVELS}
+        value={look.anim}
+        onChange={(v) => setLook({ anim: v as AnimLevel })}
+      />
+
+      <Segment
+        title="3D-Level"
+        options={THREE_LEVELS}
+        value={look.three}
+        onChange={(v) => setLook({ three: v as ThreeLevel })}
+      />
+
+      <p style={{ fontSize: 12, opacity: 0.55, margin: 0 }}>
+        Der Look gilt sofort und app-weit (lokal gespeichert). „Reduzierte Bewegung"
+        im System überschreibt Animationen immer.
+      </p>
+    </div>
+  );
+}
+
+function Segment({
+  title, options, value, onChange,
+}: {
+  title: string;
+  options: { id: string; label: string }[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <section className="wow-section">
+      <h3 className="wow-section-title">{title}</h3>
+      <div className="wow-section-body">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {options.map((o) => (
+            <button
+              key={o.id}
+              className="wow-chip"
+              onClick={() => onChange(o.id)}
+              style={value === o.id ? { outline: "2px solid var(--wow-accent)" } : undefined}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

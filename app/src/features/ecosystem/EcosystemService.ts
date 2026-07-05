@@ -66,6 +66,29 @@ export function kantenVon(spaceId: string): EcoConnection[] {
   );
 }
 
+export type CeoHint = {
+  source: EcoSpace;
+  target: EcoSpace;
+  relationType: string;
+  insight: string;
+};
+
+/** RED-CEO-Empfehlungen: „Was solltest du als Nächstes verbinden?"
+ * Aus den recommends/improves-Kanten, stärkste zuerst (deterministisch). */
+export function topEmpfehlungen(n = 4): CeoHint[] {
+  return data.connections
+    .filter((c) => c.relationType === "recommends" || c.relationType === "improves")
+    .sort((a, b) => b.strength - a.strength || a.sourceId.localeCompare(b.sourceId))
+    .map((c) => {
+      const source = spaceById(c.sourceId);
+      const target = spaceById(c.targetId);
+      if (!source || !target) return null;
+      return { source, target, relationType: c.relationType, insight: c.redCeoInsight };
+    })
+    .filter((x): x is CeoHint => !!x)
+    .slice(0, n);
+}
+
 /** Farben je Relationstyp (für Graph-Kanten). */
 export const RELATION_COLORS: Record<string, string> = {
   feeds_into: "#7dd3fc",

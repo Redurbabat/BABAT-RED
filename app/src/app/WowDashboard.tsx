@@ -8,6 +8,7 @@ import { berechneLifeScore } from "../features/lifescore/services/LifeScoreServi
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { TiltCard } from "../components/wow/TiltCard";
 import { GlowRing } from "../components/wow/WowBits";
+import { RedCeoConnectHints } from "../features/ecosystem/components/RedCeoConnectHints";
 import { tageszeit } from "../features/adaptive/tageszeit";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
@@ -125,6 +126,11 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
             </div>
           )) : <p style={{ color: "var(--wow-muted)" }}>Keine Termine in den nächsten Tagen.</p>}
         </TiltCard>
+      </div>
+
+      {/* RED CEO — Ökosystem-Empfehlungen */}
+      <div className="wow-scene" style={{ marginTop: 20 }}>
+        <RedCeoConnectHints onOpen={() => onNavigate("ecosystem")} />
       </div>
 
       {/* Spaces in 3D */}

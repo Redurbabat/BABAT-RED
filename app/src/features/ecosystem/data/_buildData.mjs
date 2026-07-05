@@ -58,4 +58,24 @@ const connections = connsRaw
 
 const out = { generatedBy: "_buildData.mjs", spaces, topics, connections };
 writeFileSync(join(here, "ecosystem.json"), JSON.stringify(out));
-console.log(JSON.stringify({ spaces: spaces.length, topics: topics.length, connections: connections.length }));
+
+// Winzige CEO-Empfehlungen (recommends/improves) — vorberechnet & aufgelöst,
+// damit das Dashboard-Widget NICHT die ganze ecosystem.json ins Haupt-Bundle zieht.
+const spaceMap = new Map(spaces.map((s) => [s.id, s]));
+const ceoHints = connections
+  .filter((c) => c.relationType === "recommends" || c.relationType === "improves")
+  .sort((a, b) => b.strength - a.strength || a.sourceId.localeCompare(b.sourceId))
+  .map((c) => {
+    const s = spaceMap.get(c.sourceId), t = spaceMap.get(c.targetId);
+    if (!s || !t) return null;
+    return {
+      sourceName: s.displayName, sourceIcon: s.icon,
+      targetName: t.displayName,
+      relationType: c.relationType, insight: c.redCeoInsight,
+    };
+  })
+  .filter(Boolean)
+  .slice(0, 8);
+writeFileSync(join(here, "ceoHints.json"), JSON.stringify({ generatedBy: "_buildData.mjs", hints: ceoHints }));
+
+console.log(JSON.stringify({ spaces: spaces.length, topics: topics.length, connections: connections.length, ceoHints: ceoHints.length }));
