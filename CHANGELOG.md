@@ -6,6 +6,17 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-05
 
+### 📚 RED Lexis: Großes Wörterbuch — 11,211 Kurdisch- + 10,622 Deutsch-Einträge
+- Echte offene Daten (FreeDict/Ferheng.org, GPL) direkt im Projekt: Suche in
+  beiden Richtungen (KU→DE, DE→KU mit der/die/das), Wortseiten, 1-Klick-Übernahme
+  „In mein Wörterbuch" / „Jetzt lernen".
+- 🎚 Filter: Niveau, Wortart, Status (ungelernt/gelernt/fällig/heute), Favoriten,
+  schwer, eigene Wörter — kombinierbar mit Suche und Themen.
+- 🎛 Lernmodus: DU entscheidest Niveau, Themen, Wortarten, Richtung, Wörter/Tag,
+  Wiederholungs-Deckel, Auto-Nachschub aus dem Basis-Lexikon und dein Lernziel.
+- 📥 Eigene Listen importieren (CSV/TSV/JSON). Technik: Basis-Lexikon bleibt
+  außerhalb deiner lokalen Datenbank — die bleibt schlank und schnell.
+
 ### 🏙 RED REALM — dein OS als begehbare Welt (MVP)
 - Neuer Bereich **RED Realm** (Dashboard-Space): Distrikte = deine Spaces,
   Gebäude wachsen mit deinen echten Daten (Bibliothek = Notizen, Universität =

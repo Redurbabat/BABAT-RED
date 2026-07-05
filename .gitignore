@@ -1,9 +1,10 @@
-.claude/*
+
+!.claude/README.md
 !.claude/commands/
 !.claude/commands/**
-!.claude/README.md
-graphify-out/cache/
-.codex/hooks.json
-
 # Playwright-MCP Test-Artefakte (Screenshots/Snapshots)
+.claude/*
+.codex/hooks.json
 .playwright-mcp/
+graphify-out/cache/
+tools/lexikon/quellen/

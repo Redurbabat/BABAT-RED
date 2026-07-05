@@ -3,7 +3,7 @@
  * SM-2 aus dem LernenService wiederverwendet (eine SR-Engine im System),
  * duplikatsicherer Starter-Import (Muster: importiereKartenPaket). */
 
-import type { DB, LexisNiveau, LexisSprache, LexisState, LexisWort } from "../../../database/schema";
+import type { DB, LexisLernConfig, LexisNiveau, LexisSprache, LexisState, LexisWort } from "../../../database/schema";
 import { uid } from "../../../database/store";
 import { ros, leseRedOs } from "../../wissen/services/WissenService";
 import { sm2 } from "../../lernen/services/LernenService";
@@ -109,6 +109,34 @@ export function setzeTagesziel(n: number) {
   return (db: DB) => { lex(db).tagesziel = Math.max(1, Math.min(50, Math.round(n))); };
 }
 
+/* ---------- 🎛 Lernmodus-Konfiguration ---------- */
+
+export function defaultLernConfig(): LexisLernConfig {
+  return {
+    niveaus: [], themen: [], wortarten: [],
+    richtung: "gemischt", maxWdhProTag: 0, autoNachschub: false, ziel: "",
+  };
+}
+
+export function leseLernConfig(db: DB): LexisLernConfig {
+  return { ...defaultLernConfig(), ...(leseLexis(db).lernConfig ?? {}) };
+}
+
+export function setzeLernConfig(patch: Partial<LexisLernConfig>) {
+  return (db: DB) => {
+    const l = lex(db);
+    l.lernConfig = { ...defaultLernConfig(), ...(l.lernConfig ?? {}), ...patch };
+  };
+}
+
+/** Passt ein Wort zur Lern-Konfiguration? (leere Filter = alles erlaubt) */
+export function passtZurConfig(w: LexisWort, c: LexisLernConfig): boolean {
+  if (c.niveaus.length && !c.niveaus.includes(w.niveau)) return false;
+  if (c.themen.length && !c.themen.includes(w.thema)) return false;
+  if (c.wortarten.length && !c.wortarten.includes(w.art)) return false;
+  return true;
+}
+
 /* ---------- Training (SM-2 aus dem LernenService) ---------- */
 
 /** Fällige Wörter: nie geübt ODER Fälligkeit erreicht. */
@@ -117,13 +145,16 @@ export function faelligeWoerter(woerter: LexisWort[], heute = isoHeute()): Lexis
 }
 
 /** Heutiger Lernplan: erst Wiederholungen (bereits geübt & fällig),
- * dann bis zum Tagesziel neue (nie geübte) Wörter. */
+ * dann bis zum Tagesziel neue (nie geübte) Wörter — beides gefiltert
+ * nach der 🎛 Lern-Konfiguration (Niveau/Thema/Wortart, max. Wdh.). */
 export function heutePlan(db: DB, code?: string): { neu: LexisWort[]; wdh: LexisWort[] } {
   const l = leseLexis(db);
+  const c = leseLernConfig(db);
   const s = l.sprachen[code ?? l.aktiv];
-  const woerter = s?.woerter ?? [];
+  const woerter = (s?.woerter ?? []).filter((w) => passtZurConfig(w, c));
   const heute = isoHeute();
-  const wdh = woerter.filter((w) => w.srsWdh !== undefined && (!w.srsFaellig || w.srsFaellig <= heute));
+  let wdh = woerter.filter((w) => w.srsWdh !== undefined && (!w.srsFaellig || w.srsFaellig <= heute));
+  if (c.maxWdhProTag > 0) wdh = wdh.slice(0, c.maxWdhProTag);
   const neu = woerter.filter((w) => w.srsWdh === undefined).slice(0, l.tagesziel);
   return { neu, wdh };
 }

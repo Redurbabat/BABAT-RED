@@ -28,13 +28,49 @@
   (`hub:learning`, Thema-Ketten, alle 10 Welten, „Verwandt"-Panel via QUER_TYPEN);
   2 LEXIS-Missionen im Missions-System (XP in `redOs.gamification`).
 
+## 📚 Basis-Lexikon (Phase „Großes Lexikon", PRs #142+)
+
+**RED Lexis besitzt jetzt ein echtes großes Wörterbuch — direkt im Projekt:**
+
+| Richtung | Einträge | Datei |
+|---|---|---|
+| Kurmancî → Deutsch | **11,211** (davon 10,377 mit dt. Übersetzung, 834 nur mit engl. Gloss) | `react/lexikon/kurmanci.json` |
+| Deutsch → Kurmancî | **10,622** (mit Genus der/die/das wo vorhanden) | `react/lexikon/deutsch.json` |
+
+Quellen (legal, offen): **FreeDict kur-deu / deu-kur / kur-eng** (Ferheng.org,
+Erdal Ronahî, GPL-2.0-or-later) — kombiniert, Dubletten gemergt, invertiert,
+normalisiert (NFC, Entity-/Tag-Bereinigung), validiert; die 303 kuratierten
+Starter-Wörter veredeln 265 Kern-Einträge mit Niveau/Thema/Beispiel/
+Aussprache. Attribution: `react/lexikon/LICENSE.md` + UI-Fußnote.
+
+**Zwei-Schichten-Architektur (Kernentscheidung):** Die RED-DB lebt in
+localStorage (~5 MB) — 11'000 Einträge dürfen da NIE hinein. Das Basis-Lexikon
+ist deshalb ein statisches JSON-Asset (lazy fetch + Modul-Cache,
+`LexikonService.ts`); die persönliche Schicht (`DB.redOs.lexis`) enthält nur
+Wörter, die der Nutzer lernt/anlegt (Übernahme ≈ 0,4 KB/Wort — Test wacht
+darüber). Reproduzierbar: `node tools/lexikon/lade-quellen.mjs` →
+`node tools/lexikon/baue-lexikon.mjs` (Zahlen in `manifest.json`).
+
+**Erweiterung auf weitere Sprachen/Quellen:** neue TEI/CSV-Quelle in
+`lade-quellen.mjs` registrieren → Parser wiederverwenden → neues Asset
+`<sprache>.json` → Registry-Eintrag „bereit“. Nutzer-eigene Listen: 📥
+Datei-Import (CSV/TSV/JSON) direkt im ➕-Tab.
+
+**🎚 Filter** (Wörterbuch): Richtung KU↔DE · Niveau A1–C2 · Thema · Wortart ·
+Status (ungelernt/gelernt/fällig/heute) · ⭐ Favoriten · 🧗 schwer (srsEf) ·
+✍️ eigene — kombinierbar mit Volltextsuche.
+**🎛 Lernmodus** (`lernConfig`, additiv): Niveaus, Themen, Wortarten,
+Richtung (KU→DE/DE→KU/gemischt), neue Wörter/Tag, max. Wiederholungen/Tag,
+Auto-Nachschub aus dem Basis-Lexikon, persönliches Lernziel (fließt in
+KI-Prompts). `heutePlan()` respektiert alles.
+
 ## 🚀 Vision 2.0 — die 15 Säulen (Nutzer-Masterplan 2026-07-05)
 
 Status: ✅ = umgesetzt · 🧩 = Grundstein gelegt · 🔜 = geplante Stufe (ehrlich).
 
 | # | Säule | Status | Stand / Weg |
 |---|-------|--------|-------------|
-| 1 | **Sprach-Gehirn** (jedes Wort mit allem verbunden) | 🧩 | Felder `synonyme/antonyme/zerlegung/kultur/dialekt/herkunft` am Wort; Themen-Ketten im Graph. 🔜 Bilder/Videos/Emotionen je Wort. |
+| 1 | **Sprach-Gehirn** (jedes Wort mit allem verbunden) | 🧩 | 11'000+ Einträge im Basis-Lexikon; Felder `synonyme/antonyme/zerlegung/kultur/dialekt/herkunft` am Wort; Themen-Ketten im Graph. 🔜 Bilder/Videos/Emotionen je Wort. |
 | 2 | **Semantic Graph** (Haus→Wohnen→Familie→…) | 🧩 | Wörter hängen im Universum-Graph an Learning + Themen-Ketten + Tag-Querkanten. 🔜 kuratierte semantische Relationen für alle Wörter. |
 | 3 | **AI Memory** (KI kennt Stärken/Schwächen) | 🧩 | Lernstand + schwere Wörter (srsEf) + Fehler-Log fließen in jeden Assistenten-Prompt. 🔜 Lernzeiten-Analyse, automatische Plan-Anpassung. |
 | 4 | **Learning Universe** (Galaxie aus Wörtern) | ✅ | Wörter sind Sterne im Universum-Graph (10 Welten inkl. Galaxy/Gehirn/DNA); 🪐 Wortuniversum je Wortseite. |
