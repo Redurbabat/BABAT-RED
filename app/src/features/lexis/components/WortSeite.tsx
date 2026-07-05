@@ -1,0 +1,122 @@
+import { useState } from "react";
+import type { LexisWort } from "../../../database/schema";
+import { useDB } from "../../../hooks/useDB";
+import { setzeNotiz, toggleFavorit, verwandteWoerter } from "../services/LexisService";
+
+/* 📖 Die Wissensseite eines Wortes: Bedeutung, Beispiel, Aussprache,
+ * Dialekt-Varianten, Herkunft, verwandte Wörter, Favorit & eigene Notiz.
+ * (Vision „jedes Wort eine eigene Wissensseite" — v1-Ausbau, KI-Buttons
+ * folgen in Stufe 2 mit Rêber AI.) */
+
+const ART_LABEL: Record<LexisWort["art"], string> = {
+  substantiv: "Substantiv", verb: "Verb", adjektiv: "Adjektiv", adverb: "Adverb",
+  phrase: "Redewendung", zahl: "Zahl", pronomen: "Pronomen", partikel: "Partikel",
+};
+
+const NIVEAU_FARBE: Record<string, string> = {
+  A1: "#34d399", A2: "#4ade80", B1: "#fbbf24", B2: "#f59e0b", C1: "#fb923c", C2: "#f472b6",
+};
+
+export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
+  wort: LexisWort;
+  alleWoerter: LexisWort[];
+  onWaehle: (w: LexisWort) => void;
+  onUeben: () => void;
+  onZurueck: () => void;
+}) {
+  const [, update] = useDB();
+  const [notiz, setNotiz] = useState(wort.notiz);
+  const verwandte = verwandteWoerter(alleWoerter, wort);
+  const geuebt = wort.srsWdh !== undefined;
+
+  return (
+    <div className="wow-card" style={{ padding: 18 }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
+        <div style={{ flex: 1, minWidth: 200 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <h2 style={{ margin: 0 }}>{wort.wort}</h2>
+            <span style={{
+              fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999,
+              background: NIVEAU_FARBE[wort.niveau] + "26", color: NIVEAU_FARBE[wort.niveau],
+            }}>{wort.niveau}</span>
+            <span style={{ fontSize: 12, opacity: 0.65 }}>{ART_LABEL[wort.art]} · {wort.thema}</span>
+          </div>
+          <p style={{ margin: "6px 0 0", fontSize: 17 }}>
+            {wort.uebers}{wort.en ? <span style={{ opacity: 0.55 }}> · en: {wort.en}</span> : null}
+          </p>
+        </div>
+        <button onClick={() => update(toggleFavorit(wort.id))}
+          aria-pressed={wort.favorit}
+          title={wort.favorit ? "Aus Favoriten entfernen" : "Zu Favoriten"}
+          style={{ fontSize: 18, background: "none", border: "none", cursor: "pointer", opacity: wort.favorit ? 1 : 0.4 }}>
+          ⭐
+        </button>
+        <button onClick={onZurueck} style={{ fontSize: 13 }}>← Liste</button>
+      </div>
+
+      {wort.aussprache && (
+        <p style={{ margin: "10px 0 0", fontSize: 13 }}>
+          🗣 <strong>Aussprache:</strong> {wort.aussprache}
+        </p>
+      )}
+
+      {wort.bsp && (
+        <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
+          <div style={{ fontStyle: "italic" }}>„{wort.bsp}“</div>
+          <div style={{ fontSize: 13, opacity: 0.7, marginTop: 2 }}>{wort.bspUebers}</div>
+        </div>
+      )}
+
+      {(wort.dialekt?.sorani || wort.dialekt?.zazaki) && (
+        <p style={{ margin: "10px 0 0", fontSize: 13 }}>
+          🏔 <strong>Dialekte:</strong>
+          {wort.dialekt.sorani ? ` Soranî: ${wort.dialekt.sorani}` : ""}
+          {wort.dialekt.zazaki ? ` · Zazakî: ${wort.dialekt.zazaki}` : ""}
+        </p>
+      )}
+
+      {wort.herkunft && (
+        <p style={{ margin: "8px 0 0", fontSize: 13, opacity: 0.8 }}>
+          📜 {wort.herkunft}
+        </p>
+      )}
+
+      <p style={{ margin: "10px 0 0", fontSize: 12, opacity: 0.6 }}>
+        {geuebt
+          ? `Gelernt: ${wort.srsWdh} Wiederholung${wort.srsWdh === 1 ? "" : "en"} · nächste Fälligkeit ${wort.srsFaellig ?? "heute"}`
+          : "Noch nie geübt — starte das Training."}
+        {wort.quelle === "eigen" ? " · eigenes Wort" : ""}
+      </p>
+
+      <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+        <button onClick={onUeben} style={{ fontWeight: 600 }}>🎯 Jetzt üben</button>
+      </div>
+
+      {/* Eigene Notiz */}
+      <div style={{ marginTop: 14 }}>
+        <label style={{ fontSize: 12, opacity: 0.7 }}>
+          📝 Eigene Notiz (Eselsbrücke, Korrektur, Kontext)
+          <textarea value={notiz} rows={2}
+            onChange={(e) => setNotiz(e.target.value)}
+            onBlur={() => update(setzeNotiz(wort.id, notiz))}
+            style={{ width: "100%", marginTop: 4, resize: "vertical" }}
+            placeholder="z. B.: klingt wie …" />
+        </label>
+      </div>
+
+      {/* Verwandte Wörter */}
+      {verwandte.length > 0 && (
+        <div style={{ marginTop: 14 }}>
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 6 }}>🕸 Verwandte Wörter</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {verwandte.map((v) => (
+              <button key={v.id} onClick={() => onWaehle(v)} style={{ fontSize: 13 }}>
+                {v.wort} <span style={{ opacity: 0.55 }}>· {v.uebers}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

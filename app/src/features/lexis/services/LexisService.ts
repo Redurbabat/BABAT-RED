@@ -1,0 +1,256 @@
+/* 📖 RED LEXIS — Service.
+ * Selbstheilender Zustand in DB.redOs.lexis (Muster: ros()/AgentConfig),
+ * SM-2 aus dem LernenService wiederverwendet (eine SR-Engine im System),
+ * duplikatsicherer Starter-Import (Muster: importiereKartenPaket). */
+
+import type { DB, LexisNiveau, LexisSprache, LexisState, LexisWort } from "../../../database/schema";
+import { uid } from "../../../database/store";
+import { ros, leseRedOs } from "../../wissen/services/WissenService";
+import { sm2 } from "../../lernen/services/LernenService";
+import type { SrsBewertung } from "../../lernen/services/LernenService";
+import { LEXIKON_KURMANCI } from "../data/lexikonKurmanci";
+import type { StarterWort } from "../data/lexikonKurmanci";
+
+const isoHeute = () => new Date().toISOString().slice(0, 10);
+
+function leereSprache(code: string): LexisSprache {
+  return { code, woerter: [], streak: 0, letzterLerntag: "", xp: 0, alphabetGelernt: [] };
+}
+
+function defaultLexis(): LexisState {
+  return { aktiv: "kurmanci", tagesziel: 10, sprachen: {} };
+}
+
+/** Mutator-Getter: heilt DB.redOs.lexis in-place (Objekt-Identität bleibt). */
+export function lex(db: DB): LexisState {
+  const r = ros(db);
+  if (!r.lexis) r.lexis = defaultLexis();
+  const l = r.lexis;
+  if (!l.aktiv) l.aktiv = "kurmanci";
+  if (!l.tagesziel || l.tagesziel < 1) l.tagesziel = 10;
+  if (!l.sprachen) l.sprachen = {};
+  return l;
+}
+
+/** Read-only-Sicht für Komponenten (heilt nicht, liefert Defaults). */
+export function leseLexis(db: DB): LexisState {
+  const r = leseRedOs(db);
+  return r.lexis ?? defaultLexis();
+}
+
+/** Aktive Sprache (Mutator-Kontext) — legt sie bei Bedarf an. */
+export function lexSprache(db: DB, code?: string): LexisSprache {
+  const l = lex(db);
+  const c = code ?? l.aktiv;
+  if (!l.sprachen[c]) l.sprachen[c] = leereSprache(c);
+  const s = l.sprachen[c];
+  if (!Array.isArray(s.woerter)) s.woerter = [];
+  if (!Array.isArray(s.alphabetGelernt)) s.alphabetGelernt = [];
+  return s;
+}
+
+const norm = (s: string) => s.trim().toLowerCase();
+
+function starterZuWort(sw: StarterWort, thema: string): LexisWort {
+  return {
+    id: uid(),
+    wort: sw.w,
+    uebers: sw.ue,
+    en: sw.en,
+    art: sw.art,
+    niveau: sw.niv,
+    thema,
+    bsp: sw.bsp,
+    bspUebers: sw.bu,
+    aussprache: sw.aus,
+    dialekt: sw.so ? { sorani: sw.so } : undefined,
+    herkunft: sw.her,
+    favorit: false,
+    notiz: "",
+    quelle: "starter",
+  };
+}
+
+/** Starter-Lexikon Kurmancî importieren — additiv & duplikatsicher
+ * (normalisiert über `wort`); Nutzerwörter werden nie überschrieben. */
+export function importiereStarterLexikon() {
+  return (db: DB) => {
+    const s = lexSprache(db, "kurmanci");
+    const vorhanden = new Set(s.woerter.map((w) => norm(w.wort)));
+    for (const t of LEXIKON_KURMANCI) {
+      for (const sw of t.woerter) {
+        if (vorhanden.has(norm(sw.w))) continue;
+        vorhanden.add(norm(sw.w));
+        s.woerter.push(starterZuWort(sw, t.thema));
+      }
+    }
+  };
+}
+
+/** Wie viele Starter-Wörter fehlen noch? (für den Import-Hinweis) */
+export function starterStatus(db: DB, code = "kurmanci"): { vorhanden: number; neu: number } {
+  const s = leseLexis(db).sprachen[code];
+  const drin = new Set((s?.woerter ?? []).map((w) => norm(w.wort)));
+  let neu = 0, vorhanden = 0;
+  for (const t of LEXIKON_KURMANCI) {
+    for (const sw of t.woerter) {
+      if (drin.has(norm(sw.w))) vorhanden++;
+      else neu++;
+    }
+  }
+  return { vorhanden, neu };
+}
+
+export function setzeAktiveSprache(code: string) {
+  return (db: DB) => { lex(db).aktiv = code; };
+}
+
+export function setzeTagesziel(n: number) {
+  return (db: DB) => { lex(db).tagesziel = Math.max(1, Math.min(50, Math.round(n))); };
+}
+
+/* ---------- Training (SM-2 aus dem LernenService) ---------- */
+
+/** Fällige Wörter: nie geübt ODER Fälligkeit erreicht. */
+export function faelligeWoerter(woerter: LexisWort[], heute = isoHeute()): LexisWort[] {
+  return woerter.filter((w) => !w.srsFaellig || w.srsFaellig <= heute);
+}
+
+/** Heutiger Lernplan: erst Wiederholungen (bereits geübt & fällig),
+ * dann bis zum Tagesziel neue (nie geübte) Wörter. */
+export function heutePlan(db: DB, code?: string): { neu: LexisWort[]; wdh: LexisWort[] } {
+  const l = leseLexis(db);
+  const s = l.sprachen[code ?? l.aktiv];
+  const woerter = s?.woerter ?? [];
+  const heute = isoHeute();
+  const wdh = woerter.filter((w) => w.srsWdh !== undefined && (!w.srsFaellig || w.srsFaellig <= heute));
+  const neu = woerter.filter((w) => w.srsWdh === undefined).slice(0, l.tagesziel);
+  return { neu, wdh };
+}
+
+/** SM-2-Antwort auf ein Wort: aktualisiert srs*, XP und Streak. */
+export function wortAntwort(wortId: string, bewertung: SrsBewertung, code?: string) {
+  return (db: DB) => {
+    const s = lexSprache(db, code);
+    const w = s.woerter.find((x) => x.id === wortId);
+    if (!w) return;
+    const patch = sm2(
+      { id: w.id, fachId: "lexis", front: w.wort, back: w.uebers,
+        srsFaellig: w.srsFaellig, srsIntervall: w.srsIntervall, srsEf: w.srsEf, srsWdh: w.srsWdh },
+      bewertung,
+    );
+    Object.assign(w, patch);
+    // XP: richtige Antworten zählen mehr
+    s.xp += bewertung >= 2 ? 5 : 1;
+    // Streak: erster Lern-Moment des Tages zählt
+    const heute = isoHeute();
+    if (s.letzterLerntag !== heute) {
+      const gestern = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      s.streak = s.letzterLerntag === gestern ? s.streak + 1 : 1;
+      s.letzterLerntag = heute;
+    }
+  };
+}
+
+/* ---------- Wörterbuch ---------- */
+
+export function addEigenesWort(eintrag: {
+  wort: string; uebers: string; art: LexisWort["art"]; niveau: LexisNiveau;
+  thema: string; bsp?: string; bspUebers?: string;
+}, code?: string) {
+  return (db: DB) => {
+    const s = lexSprache(db, code);
+    const wort = eintrag.wort.trim();
+    if (!wort || !eintrag.uebers.trim()) return;
+    if (s.woerter.some((w) => norm(w.wort) === norm(wort))) return; // Duplikat
+    s.woerter.push({
+      id: uid(), wort, uebers: eintrag.uebers.trim(), art: eintrag.art,
+      niveau: eintrag.niveau, thema: eintrag.thema.trim() || "Eigene Wörter",
+      bsp: eintrag.bsp?.trim() ?? "", bspUebers: eintrag.bspUebers?.trim() ?? "",
+      favorit: false, notiz: "", quelle: "eigen",
+    });
+  };
+}
+
+export function toggleFavorit(wortId: string, code?: string) {
+  return (db: DB) => {
+    const w = lexSprache(db, code).woerter.find((x) => x.id === wortId);
+    if (w) w.favorit = !w.favorit;
+  };
+}
+
+export function setzeNotiz(wortId: string, notiz: string, code?: string) {
+  return (db: DB) => {
+    const w = lexSprache(db, code).woerter.find((x) => x.id === wortId);
+    if (w) w.notiz = notiz;
+  };
+}
+
+/** Suche über Wort, Übersetzung, Englisch, Thema und Beispielsatz. */
+export function sucheWoerter(woerter: LexisWort[], q: string): LexisWort[] {
+  const s = norm(q);
+  if (!s) return woerter;
+  return woerter.filter((w) =>
+    norm(w.wort).includes(s) || norm(w.uebers).includes(s)
+    || (w.en && norm(w.en).includes(s)) || norm(w.thema).includes(s)
+    || norm(w.bsp).includes(s) || norm(w.bspUebers).includes(s));
+}
+
+/** Verwandte Wörter: gleiches Thema zuerst, dann gleiche Wortart. */
+export function verwandteWoerter(woerter: LexisWort[], wort: LexisWort, max = 6): LexisWort[] {
+  const thema = woerter.filter((w) => w.id !== wort.id && w.thema === wort.thema);
+  const art = woerter.filter((w) => w.id !== wort.id && w.thema !== wort.thema && w.art === wort.art);
+  return [...thema, ...art].slice(0, max);
+}
+
+/* ---------- Alphabet & Statistik ---------- */
+
+export function buchstabeGelernt(zeichen: string, code?: string) {
+  return (db: DB) => {
+    const s = lexSprache(db, code);
+    const i = s.alphabetGelernt.indexOf(zeichen);
+    if (i >= 0) s.alphabetGelernt.splice(i, 1);
+    else s.alphabetGelernt.push(zeichen);
+  };
+}
+
+export type LexisStats = {
+  gesamt: number;
+  gelernt: number;      // mindestens einmal geübt
+  aktiv: number;        // srsWdh >= 2 (sitzt einigermaßen)
+  faellig: number;
+  favoriten: number;
+  jeNiveau: Record<string, number>;
+  jeThema: { thema: string; anzahl: number; gelernt: number }[];
+  xp: number;
+  streak: number;
+};
+
+export function lexisStats(db: DB, code?: string): LexisStats {
+  const l = leseLexis(db);
+  const s = l.sprachen[code ?? l.aktiv];
+  const woerter = s?.woerter ?? [];
+  const jeNiveau: Record<string, number> = {};
+  const themen = new Map<string, { anzahl: number; gelernt: number }>();
+  let gelernt = 0, aktivN = 0, favoriten = 0;
+  for (const w of woerter) {
+    jeNiveau[w.niveau] = (jeNiveau[w.niveau] ?? 0) + 1;
+    const t = themen.get(w.thema) ?? { anzahl: 0, gelernt: 0 };
+    t.anzahl++;
+    if (w.srsWdh !== undefined) { gelernt++; t.gelernt++; }
+    themen.set(w.thema, t);
+    if ((w.srsWdh ?? 0) >= 2) aktivN++;
+    if (w.favorit) favoriten++;
+  }
+  return {
+    gesamt: woerter.length,
+    gelernt,
+    aktiv: aktivN,
+    faellig: faelligeWoerter(woerter).length,
+    favoriten,
+    jeNiveau,
+    jeThema: [...themen.entries()].map(([thema, t]) => ({ thema, ...t })),
+    xp: s?.xp ?? 0,
+    streak: s?.streak ?? 0,
+  };
+}
