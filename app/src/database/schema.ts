@@ -276,6 +276,10 @@ export interface RedOs {
    * Array-Reihenfolge; unbekannte IDs werden beim Lesen verworfen,
    * fehlende mit Defaults ergänzt (selbstheilend, additiv). */
   dashboardWidgets?: { id: string; an: boolean; groesse: "halb" | "voll" }[];
+  /* 🎨 Agenten-Personalisierung (RED OS Control Center S9): Overrides je
+   * Agent-ID — leere Felder = Registry-Standard bleibt. Die Registry
+   * (data/agents.ts) bleibt die Quelle für Ziele/Regeln/Arbeitsweise. */
+  agentenConfig?: Record<string, { name?: string; farbe?: string; rolle?: string; stil?: string }>;
   /* 🏆 RED Life Score (RED Universe Stufe 1): ein Tages-Snapshot pro Datum,
    * berechnet NUR aus lokalen App-Daten (LifeScoreService). Additiv/optional —
    * alte Backups bleiben gültig. */
