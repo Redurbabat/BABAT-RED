@@ -272,6 +272,10 @@ export interface RedOs {
    * gesundheit = Wasser/Schlaf/Gewicht-Aggregat (Standard AUS, Opt-in).
    * Gilt auch für die KI-Verdichtung, da sie nur den Briefing-Text erhält. */
   ceoConsent?: { finanzen: boolean; gesundheit: boolean };
+  /* 🧩 Dashboard-Widget-Editor (RED OS Control Center S3): Reihenfolge =
+   * Array-Reihenfolge; unbekannte IDs werden beim Lesen verworfen,
+   * fehlende mit Defaults ergänzt (selbstheilend, additiv). */
+  dashboardWidgets?: { id: string; an: boolean; groesse: "halb" | "voll" }[];
   /* 🏆 RED Life Score (RED Universe Stufe 1): ein Tages-Snapshot pro Datum,
    * berechnet NUR aus lokalen App-Daten (LifeScoreService). Additiv/optional —
    * alte Backups bleiben gültig. */

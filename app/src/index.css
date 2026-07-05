@@ -2465,3 +2465,40 @@ html[data-ecken="eckig"] .wow-chip,
 html[data-ecken="eckig"] .wow-btn,
 html[data-ecken="eckig"] .red-section-item,
 html[data-ecken="eckig"] .red-space-item { border-radius: 6px; }
+
+/* ---------- 🧩 Dashboard-Widget-Editor (RED OS S3) ---------- */
+.dash-widgets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 14px;
+}
+.dash-widget { flex: 1 1 100%; min-width: 0; }
+.dash-widget.ist-halb { flex: 1 1 calc(50% - 10px); min-width: 300px; }
+.dash-widget.ist-aus { opacity: 0.45; }
+.dash-widget-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 7px 12px;
+  border: 1px dashed rgba(148, 163, 184, 0.45);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--red-off-white, #e6eaf5);
+  background: rgba(10, 13, 22, 0.4);
+}
+.dash-widget-bar button {
+  padding: 3px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.dash-widget-bar button:disabled { opacity: 0.35; cursor: default; }
+@media (max-width: 840px) {
+  .dash-widget.ist-halb { flex-basis: 100%; }
+}
