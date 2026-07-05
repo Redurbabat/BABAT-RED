@@ -189,14 +189,14 @@ export function LexisUebungsStudio() {
         .filter((w) => w.srsWdh !== undefined)
         .slice(0, 12)
         .map((w) => `${w.wort} (${w.uebers})`);
-      const SYSTEM = "Du bist Rêber, ein Kurdisch-Lehrer (Kurmancî, Hawar-Alphabet). "
+      const SYSTEM = "Du bist RED Lexis, ein Kurdisch-Sprachassistent (Kurmancî, Hawar-Alphabet). "
         + "Erstelle Lernmaterial auf Deutsch mit kurdischen Inhalten, immer mit Übersetzung. Kurz und machbar.";
       const text = await ollamaEinzelAnfrage(snap, SYSTEM,
         `Erstelle ${art} passend zu diesem Lernstand: ${s.gelernt} von ${s.gesamt} Wörtern geübt.`
         + (woerter.length ? ` Benutze bevorzugt diese bekannten Wörter: ${woerter.join(", ")}.` : " Der Lernende ist Anfänger (A1)."));
       setInhalt(text);
     } catch {
-      setInhalt("🦁 Rêber ist gerade offline — trag im RED-AI-Panel einen API-Key ein (Groq ist kostenlos), dann erstelle ich dir hier Übungen, Dialoge und Diktate passend zu deinem Lernstand.");
+      setInhalt("🦁 RED Lexis ist gerade offline — trag im RED-AI-Panel einen API-Key ein (Groq ist kostenlos), dann erstelle ich dir hier Übungen, Dialoge und Diktate passend zu deinem Lernstand.");
     } finally {
       setLaedt(false);
     }
@@ -205,7 +205,7 @@ export function LexisUebungsStudio() {
   return (
     <div className="wow-card" style={{ padding: 14 }}>
       <div style={{ fontSize: 12, opacity: 0.75, marginBottom: 8 }}>
-        ✨ Übungs-Studio — Rêber erstellt Material passend zu deinem Lernstand
+        ✨ Übungs-Studio — RED Lexis erstellt Material passend zu deinem Lernstand
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         <button disabled={laedt} style={{ fontSize: 12.5 }} onClick={() => erstelle("eine kleine Übung (5 Aufgaben: Übersetzen und Lückentext)")}>📝 Übung</button>
@@ -214,7 +214,7 @@ export function LexisUebungsStudio() {
       </div>
       {(laedt || inhalt) && (
         <div style={{ marginTop: 10, fontSize: 13.5, whiteSpace: "pre-wrap", background: "var(--panel-2)", padding: 10, borderRadius: 10 }}>
-          {laedt ? "🦁 Rêber schreibt …" : inhalt}
+          {laedt ? "🦁 RED Lexis schreibt …" : inhalt}
         </div>
       )}
     </div>

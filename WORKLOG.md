@@ -2,6 +2,20 @@
 
 Chronologisches Arbeitsprotokoll. Neueste zuerst.
 
+## 2026-07-05 — Umbenennung: Sprachassistent „Rêber AI" → „RED Lexis" (Branch `feature/red-atlas`)
+
+Der Sprachassistent der Sprachplattform heißt jetzt überall einheitlich **RED Lexis**
+(offizieller Name für Plattform UND Assistent). Geändert (nur Anzeige/Texte, keine
+Funktionalität): Agenten-Registry (`agents.ts`: name/rolle/stil), Chat-Panel
+(Tab „🦁 RED Lexis", Platzhalter, Denk-/Offline-/Vorlagen-Modus-Texte, aria-Labels),
+Wortseiten-KI-Hilfe, Übungs-Studio, System-Prompts („Du bist RED Lexis …"),
+Schema-Kommentar, `docs/RED_LEXIS.md`, CLAUDE.md-Chronik, E2E-Tests.
+⚠️ **Stabil geblieben (dokumentiert):** Agent-`id: "reber"` (Chat-Verläufe in
+`redOs.chats` hängen an der ID) sowie interne Datei-/Bezeichner (`ReberChat.tsx`,
+`REBER_MODI`) — bewusst nur Display-Namen geändert, keine Datenstruktur.
+Verifiziert: `tsc -b` + `oxlint` sauber, Build grün, E2E test-lexis 26/26 ·
+test-lexis-ki 18/18 · test-lexis2 22/22.
+
 ## 2026-07-05 — Music-App im Spotify/YouTube-Music-Stil (Branch `feature/ecosystem-music-app`)
 
 `red-music` bekommt eine eigene Musik-App (`RedMusicApp` + `MusicService`, Speicher

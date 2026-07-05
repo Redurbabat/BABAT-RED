@@ -20,7 +20,7 @@ import { KulturBereich } from "./KulturBereich";
 /* 📖 RED LEXIS — „Lernen. Verstehen. Denken. Leben."
  * v1: Wörterbuch mit Wortseiten, Hawar-Alphabet, SM-2-Training, eigene
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
- * Stufe 2 bringt Rêber AI, Wörter im Universum-Graph, Quiz & Missionen. */
+ * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
 type LexisTab = "woerterbuch" | "alphabet" | "training" | "reber" | "kultur" | "neu";
 type TrainModus = "karten" | "quiz" | "memory";
@@ -152,7 +152,7 @@ export function LexisView({ showToast }: LexisViewProps) {
           ["woerterbuch", "📖 Wörterbuch"],
           ["alphabet", "🔤 Alphabet"],
           ["training", "🎯 Training"],
-          ["reber", "🦁 Rêber AI"],
+          ["reber", "🦁 RED Lexis"],
           ["kultur", "🎭 Kultur"],
           ["neu", "➕ Eigenes Wort"],
         ] as [LexisTab, string][]).map(([t, label]) => (

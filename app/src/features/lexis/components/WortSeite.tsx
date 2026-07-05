@@ -10,7 +10,7 @@ import type { OrbitWort } from "./WortUniversum";
 /* 📖 Die Wissensseite eines Wortes: Bedeutung, Beispiel, Aussprache,
  * Dialekt-Varianten, Herkunft, verwandte Wörter, Favorit & eigene Notiz.
  * (Vision „jedes Wort eine eigene Wissensseite" — v1-Ausbau, KI-Buttons
- * folgen in Stufe 2 mit Rêber AI.) */
+ * folgen in Stufe 2 mit RED Lexis.) */
 
 const ART_LABEL: Record<LexisWort["art"], string> = {
   substantiv: "Substantiv", verb: "Verb", adjektiv: "Adjektiv", adverb: "Adverb",
@@ -175,7 +175,7 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
   );
 }
 
-/* 🦁 Rêber-Hilfe direkt am Wort: Erklärung, neue Beispielsätze, Satz-Check.
+/* 🦁 RED-Lexis-Hilfe direkt am Wort: Erklärung, neue Beispielsätze, Satz-Check.
  * Nutzt ollamaEinzelAnfrage (Groq/eigener Provider). Ohne erreichbare KI:
  * ehrlicher Hinweis statt vorgetäuschter Antwort. */
 function ReberWortHilfe({ wort }: { wort: LexisWort }) {
@@ -183,7 +183,7 @@ function ReberWortHilfe({ wort }: { wort: LexisWort }) {
   const [laedt, setLaedt] = useState(false);
   const [satz, setSatz] = useState("");
 
-  const SYSTEM = "Du bist Rêber, ein geduldiger Kurdisch-Lehrer (Kurmancî, Hawar-Alphabet). "
+  const SYSTEM = "Du bist RED Lexis, ein geduldiger Kurdisch-Sprachassistent (Kurmancî, Hawar-Alphabet). "
     + "Antworte auf Deutsch, kurdische Beispiele immer mit deutscher Übersetzung. "
     + "Sei kurz, konkret und ermutigend. Erfinde keine Wörter — sag ehrlich, wenn du unsicher bist.";
 
@@ -194,7 +194,7 @@ function ReberWortHilfe({ wort }: { wort: LexisWort }) {
       const text = await ollamaEinzelAnfrage(dbStore.getSnapshot(), SYSTEM, f);
       setAntwort(text);
     } catch {
-      setAntwort("🦁 Rêber ist gerade offline — trag im RED-AI-Panel einen API-Key ein (Groq ist kostenlos), dann helfe ich dir hier direkt am Wort.");
+      setAntwort("🦁 RED Lexis ist gerade offline — trag im RED-AI-Panel einen API-Key ein (Groq ist kostenlos), dann helfe ich dir hier direkt am Wort.");
     } finally {
       setLaedt(false);
     }
@@ -202,7 +202,7 @@ function ReberWortHilfe({ wort }: { wort: LexisWort }) {
 
   return (
     <div style={{ marginTop: 14, padding: 12, borderRadius: 12, border: "1px dashed rgba(245,158,11,0.45)" }}>
-      <div style={{ fontSize: 12, opacity: 0.75, marginBottom: 8 }}>🦁 Rêber AI zu diesem Wort</div>
+      <div style={{ fontSize: 12, opacity: 0.75, marginBottom: 8 }}>🦁 RED Lexis zu diesem Wort</div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         <button disabled={laedt} style={{ fontSize: 12.5 }}
           onClick={() => frage(`Erkläre mir das kurdische Wort „${wort.wort}“ (${wort.uebers}): Verwendung, typische Wendungen, Stolperfallen.`)}>
@@ -225,7 +225,7 @@ function ReberWortHilfe({ wort }: { wort: LexisWort }) {
       </div>
       {(laedt || antwort) && (
         <div style={{ marginTop: 10, fontSize: 13.5, whiteSpace: "pre-wrap", background: "var(--panel-2)", padding: 10, borderRadius: 10 }}>
-          {laedt ? "🦁 Rêber denkt nach …" : antwort}
+          {laedt ? "🦁 RED Lexis denkt nach …" : antwort}
         </div>
       )}
     </div>

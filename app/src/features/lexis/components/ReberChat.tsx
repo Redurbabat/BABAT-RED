@@ -9,10 +9,11 @@ import type { ChatMessage } from "../../agenten/services/OllamaService";
 import { leseRedOs, ros } from "../../wissen/services/WissenService";
 import { lexisStats } from "../services/LexisService";
 
-/* 🦁 Rêber AI — der Sprachlehrer von RED LEXIS.
+/* 🦁 RED Lexis — der Sprachassistent der Sprachplattform.
+ * (Interner Datei-/Agenten-Name „reber“ bleibt stabil: Chats hängen an der ID.)
  * Nutzt das bestehende Agenten-Framework (chatMitAgent: Groq-Cloud wenn
  * API-Key da, sonst ehrlicher Vorlagen-Modus). Der Lernstand aus LEXIS
- * fließt in den System-Prompt: Rêber weiß, wo du stehst.
+ * fließt in den System-Prompt: RED Lexis weiß, wo du stehst.
  * Verlauf liegt in DB.redOs.chats (stabile Agent-ID "reber"). */
 
 /* 🎓 Multi-AI light (Vision 2.0, Säule 13): 7 Experten-Modi als
@@ -66,7 +67,7 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
     });
     try {
       const snap = dbStore.getSnapshot();
-      // Lernstand in den System-Prompt: Rêber kennt deinen Stand
+      // Lernstand in den System-Prompt: RED Lexis kennt deinen Stand
       const s = lexisStats(snap);
       const schwer = (snap.redOs?.lexis?.sprachen[snap.redOs.lexis.aktiv]?.woerter ?? [])
         .filter((w) => (w.srsEf ?? 2.5) < 2.3)
@@ -89,7 +90,7 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
         const c = ros(d).chats.find((x) => x.agentId === "reber")!;
         c.nachrichten = [...c.nachrichten, { rolle: "agent", text: antwort, zeit: new Date().toISOString() }];
       });
-      if (!echteKi) showToast("🦁 Rêber antwortet im Vorlagen-Modus — API-Key im RED-AI-Panel schaltet echte KI frei.");
+      if (!echteKi) showToast("🦁 RED Lexis antwortet im Vorlagen-Modus — API-Key im RED-AI-Panel schaltet echte KI frei.");
     } finally {
       setLaedt(false);
       setLaufend("");
@@ -109,7 +110,7 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
         <div>
           <strong style={{ color: agent.farbe }}>{agent.name}</strong>
           <div style={{ fontSize: 12, opacity: 0.7 }}>
-            Dein Kurdisch-Lehrer — kennt deinen Lernstand aus LEXIS. Rêber = Wegweiser.
+            Dein Sprachassistent — kennt deinen Lernstand aus deinem Wörterbuch.
           </div>
         </div>
       </div>
@@ -154,7 +155,7 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
         ))}
         {laedt && (
           <div style={{ justifySelf: "start", maxWidth: "85%", padding: "8px 12px", borderRadius: 14, fontSize: 14, background: "var(--panel-2)", whiteSpace: "pre-wrap", opacity: 0.8 }}>
-            {laufend || "🦁 Rêber denkt nach …"}
+            {laufend || "🦁 RED Lexis denkt nach …"}
           </div>
         )}
         <div ref={endeRef} />
@@ -171,8 +172,8 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
       <div style={{ display: "flex", gap: 8 }}>
         <input value={frage} onChange={(e) => setFrage(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") senden(); }}
-          placeholder="Frag Rêber … (Deutsch oder Kurmancî)"
-          aria-label="Rêber fragen"
+          placeholder="Frag RED Lexis … (Deutsch oder Kurmancî)"
+          aria-label="RED Lexis fragen"
           style={{ flex: 1, padding: "10px 14px", borderRadius: 12 }} />
         <button onClick={() => senden()} disabled={laedt} style={{ fontWeight: 600 }}>Senden</button>
       </div>

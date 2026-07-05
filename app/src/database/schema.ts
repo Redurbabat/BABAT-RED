@@ -364,7 +364,7 @@ export interface LexisSprache {
   /** Gelernte Buchstaben (Alphabet-Trainer). */
   alphabetGelernt: string[];
   /** 🧠 AI-Memory-Log: zuletzt falsch bewertete Wörter (gekappt auf 40) —
-   * fließt in Rêbers System-Prompt. Additiv/optional. */
+   * fließt in den System-Prompt des RED-Lexis-Assistenten. Additiv/optional. */
   fehler?: { wortId: string; datum: string }[];
 }
 
