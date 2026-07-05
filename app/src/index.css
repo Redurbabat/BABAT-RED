@@ -348,6 +348,9 @@
   min-width: 0;
   display: grid;
   grid-template-rows: auto 1fr;
+  /* Wichtig für Mobile: sonst bläht der Inhalt (Section-Nav, Hero) die
+   * implizite Spalte auf > Viewport-Breite und wird rechts abgeschnitten. */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .red-topbar {
