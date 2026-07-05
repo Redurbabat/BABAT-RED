@@ -377,12 +377,33 @@ export interface LexisSprache {
   fehler?: { wortId: string; datum: string }[];
 }
 
+/** 🎛 Lernmodus-Konfiguration: der Nutzer steuert vollständig, WAS und
+ * WIE VIEL gelernt wird. Leere Arrays = keine Einschränkung. */
+export interface LexisLernConfig {
+  /** Nur diese Niveaus lernen (leer = alle; "ohne" = Einträge ohne Niveau). */
+  niveaus: string[];
+  /** Nur diese Themen (leer = alle). */
+  themen: string[];
+  /** Nur diese Wortarten (leer = alle). */
+  wortarten: string[];
+  /** Abfrage-Richtung im Training. */
+  richtung: "ku-de" | "de-ku" | "gemischt";
+  /** Max. Wiederholungen pro Tag (0 = unbegrenzt). */
+  maxWdhProTag: number;
+  /** Neue Wörter automatisch aus dem Basis-Lexikon nachziehen. */
+  autoNachschub: boolean;
+  /** Persönliches Lernziel (Freitext, fließt in KI-Prompts). */
+  ziel: string;
+}
+
 export interface LexisState {
   /** Aktive Sprache (Code aus der LEXIS-Sprachregistry, z. B. "kurmanci"). */
   aktiv: string;
   /** Tagesziel: neue Wörter pro Tag. */
   tagesziel: number;
   sprachen: Record<string, LexisSprache>;
+  /** 🎛 Lernmodus-Einstellungen — additiv/optional, selbstheilend. */
+  lernConfig?: LexisLernConfig;
 }
 
 /* ===== 🏗 RED Creator Studio ===== */

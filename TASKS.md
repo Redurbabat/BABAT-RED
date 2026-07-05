@@ -1,5 +1,14 @@
 # TASKS — BABAT RED
 
+## Erledigt (RED LEXIS „Großes Lexikon", 2026-07-05)
+- [x] Import-Pipeline `tools/lexikon/` (FreeDict-TEI → normalisiert/dedupliziert/validiert)
+- [x] **11,211 Kurmancî- + 10,622 Deutsch-Einträge** als Assets (`react/lexikon/*.json`, GPL-Attribution)
+- [x] Zwei-Schichten-Architektur (Basis per fetch, persönliche Schicht klein in der DB)
+- [x] Basis-Suche + KU↔DE-Schalter + Basis-Wortseite mit Übernahme/„Jetzt lernen"
+- [x] 📥 Datei-Import (CSV/TSV/JSON, duplikatsicher)
+- [x] 🎚 Wörterbuch-Filter (Niveau/Wortart/Status/⭐/schwer/eigene) + 🎛 Lernmodus-Config
+- [ ] Später: Frequenz-basierte CEFR-Niveaus für Basis-Einträge, weitere Sprachen (Soranî …), Beispielsätze für Basis-Wörter per KI-Generator
+
 ## Erledigt (RED Ecosystem Database, 2026-07-05)
 - [x] 75 RED Spaces als Daten (`redSpaces.json`)
 - [x] 1500 Topics (`redTopics.json`)

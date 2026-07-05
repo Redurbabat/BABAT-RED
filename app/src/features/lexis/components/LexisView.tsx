@@ -7,8 +7,8 @@ import type { LexisNiveau, LexisWort, LexisWortart } from "../../../database/sch
 import { LEXIS_SPRACHEN, lexisSprachMeta } from "../data/lexisSprachen";
 import { LEXIKON_KURMANCI, LEXIKON_KURMANCI_ANZAHL } from "../data/lexikonKurmanci";
 import {
-  addEigenesWort, heutePlan, importiereStarterLexikon, leseLexis, lexisStats,
-  setzeAktiveSprache, starterStatus, sucheWoerter,
+  addEigenesWort, heutePlan, importiereStarterLexikon, leseLernConfig, leseLexis,
+  lexisStats, setzeAktiveSprache, starterStatus, sucheWoerter,
 } from "../services/LexisService";
 import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
@@ -16,6 +16,10 @@ import { LexisTraining } from "./LexisTraining";
 import { LexisMemory, LexisQuiz, LexisUebungsStudio } from "./LexisSpiele";
 import { ReberChat } from "./ReberChat";
 import { KulturBereich } from "./KulturBereich";
+import { BasisTreffer, BasisWortSeite } from "./LexikonPanel";
+import { LernEinstellungen } from "./LernEinstellungen";
+import { importiereEigeneListe, parseEigeneListe } from "../services/LexikonService";
+import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 
 /* 📖 RED LEXIS — „Lernen. Verstehen. Denken. Leben."
  * v1: Wörterbuch mit Wortseiten, Hawar-Alphabet, SM-2-Training, eigene
@@ -37,6 +41,14 @@ export function LexisView({ showToast }: LexisViewProps) {
   const [gewaehlt, setGewaehlt] = useState<LexisWort | null>(null);
   const [trainStart, setTrainStart] = useState<string | null>(null);
   const [trainModus, setTrainModus] = useState<TrainModus>("karten");
+  // 📚 Basis-Lexikon (Zwei-Schichten): Richtung + geöffneter Basis-Eintrag
+  const [richtung, setRichtung] = useState<LexikonRichtung>("ku");
+  const [basisGewaehlt, setBasisGewaehlt] = useState<LexikonEintrag | null>(null);
+  const [importText, setImportText] = useState("");
+  // 🎚 Wörterbuch-Filter (persönliche Schicht)
+  const [fNiveau, setFNiveau] = useState("alle");
+  const [fArt, setFArt] = useState("alle");
+  const [fStatus, setFStatus] = useState("alle");
   // Formular „eigenes Wort"
   const [neuWort, setNeuWort] = useState("");
   const [neuUebers, setNeuUebers] = useState("");
@@ -55,8 +67,24 @@ export function LexisView({ showToast }: LexisViewProps) {
   const plan = heutePlan(db);
   const themen = [...new Set(woerter.map((w) => w.thema))];
 
+  const heuteIso = new Date().toISOString().slice(0, 10);
+  const statusPasst = (w: LexisWort): boolean => {
+    switch (fStatus) {
+      case "neu": return w.srsWdh === undefined;
+      case "gelernt": return w.srsWdh !== undefined;
+      case "faellig": return w.srsWdh !== undefined && (!w.srsFaellig || w.srsFaellig <= heuteIso);
+      case "heute": return plan.neu.some((x) => x.id === w.id) || plan.wdh.some((x) => x.id === w.id);
+      case "favoriten": return w.favorit;
+      case "schwer": return (w.srsEf ?? 2.5) < 2.3;
+      case "eigene": return w.quelle === "eigen";
+      default: return true;
+    }
+  };
   const gefiltert = sucheWoerter(
-    thema === "alle" ? woerter : woerter.filter((w) => w.thema === thema),
+    (thema === "alle" ? woerter : woerter.filter((w) => w.thema === thema))
+      .filter((w) => (fNiveau === "alle" || w.niveau === fNiveau)
+        && (fArt === "alle" || w.art === fArt)
+        && statusPasst(w)),
     suche,
   );
 
@@ -164,7 +192,17 @@ export function LexisView({ showToast }: LexisViewProps) {
         ))}
       </div>
 
-      {tab === "woerterbuch" && (gewaehlt ? (
+      {tab === "woerterbuch" && basisGewaehlt && !gewaehlt && (
+        <BasisWortSeite eintrag={basisGewaehlt} richtung={richtung}
+          onZurueck={() => setBasisGewaehlt(null)}
+          onGelernt={(kuLemma) => {
+            const w = (lexis.sprachen[lexis.aktiv]?.woerter ?? woerter).find((x) => x.wort.toLowerCase() === kuLemma.toLowerCase());
+            showToast(`✅ „${kuLemma}" übernommen — Training startet.`);
+            setBasisGewaehlt(null);
+            startTraining(w?.id);
+          }} />
+      )}
+      {tab === "woerterbuch" && !basisGewaehlt && (gewaehlt ? (
         <WortSeite wort={woerter.find((w) => w.id === gewaehlt.id) ?? gewaehlt}
           alleWoerter={woerter}
           onWaehle={setGewaehlt}
@@ -172,10 +210,21 @@ export function LexisView({ showToast }: LexisViewProps) {
           onZurueck={() => setGewaehlt(null)} />
       ) : (
         <div style={{ display: "grid", gap: 12 }}>
-          <input value={suche} onChange={(e) => setSuche(e.target.value)}
-            placeholder="🔍 Suche: Wort, Übersetzung, Thema, Beispiel …"
-            aria-label="Wörterbuch durchsuchen"
-            style={{ padding: "10px 14px", borderRadius: 12, fontSize: 14 }} />
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <input value={suche} onChange={(e) => setSuche(e.target.value)}
+              placeholder="🔍 Suche: Wort, Übersetzung, Thema, Beispiel …"
+              aria-label="Wörterbuch durchsuchen"
+              style={{ padding: "10px 14px", borderRadius: 12, fontSize: 14, flex: 1, minWidth: 220 }} />
+            {/* Richtungs-Schalter fürs Basis-Lexikon */}
+            <button aria-pressed={richtung === "ku"} onClick={() => setRichtung("ku")}
+              style={{ fontSize: 12.5, ...(richtung === "ku" ? { outline: "2px solid #f59e0b", fontWeight: 600 } : {}) }}>
+              ☀️ KU→DE
+            </button>
+            <button aria-pressed={richtung === "de"} onClick={() => setRichtung("de")}
+              style={{ fontSize: 12.5, ...(richtung === "de" ? { outline: "2px solid #f59e0b", fontWeight: 600 } : {}) }}>
+              🇩🇪 DE→KU
+            </button>
+          </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <button aria-pressed={thema === "alle"} onClick={() => setThema("alle")}
               style={thema === "alle" ? { outline: "2px solid #f59e0b" } : undefined}>
@@ -190,6 +239,33 @@ export function LexisView({ showToast }: LexisViewProps) {
                 </button>
               );
             })}
+          </div>
+          {/* 🎚 Filter: Niveau · Wortart · Status (kombinierbar mit Thema/Suche) */}
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <select value={fNiveau} onChange={(e) => setFNiveau(e.target.value)} aria-label="Niveau-Filter" style={{ fontSize: 12.5 }}>
+              <option value="alle">Niveau: alle</option>
+              {["A1", "A2", "B1", "B2", "C1", "C2"].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+            <select value={fArt} onChange={(e) => setFArt(e.target.value)} aria-label="Wortart-Filter" style={{ fontSize: 12.5 }}>
+              <option value="alle">Wortart: alle</option>
+              {["substantiv", "verb", "adjektiv", "adverb", "phrase", "zahl", "pronomen", "partikel"].map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+            <select value={fStatus} onChange={(e) => setFStatus(e.target.value)} aria-label="Status-Filter" style={{ fontSize: 12.5 }}>
+              <option value="alle">Status: alle</option>
+              <option value="neu">🆕 ungelernt</option>
+              <option value="gelernt">✅ gelernt</option>
+              <option value="faellig">🔁 wiederholen (fällig)</option>
+              <option value="heute">📅 heute lernen</option>
+              <option value="favoriten">⭐ Favoriten</option>
+              <option value="schwer">🧗 schwer</option>
+              <option value="eigene">✍️ eigene Wörter</option>
+            </select>
+            {(fNiveau !== "alle" || fArt !== "alle" || fStatus !== "alle") && (
+              <span style={{ fontSize: 12, opacity: 0.65 }}>{gefiltert.length} Treffer
+                <button style={{ fontSize: 11.5, marginLeft: 6 }}
+                  onClick={() => { setFNiveau("alle"); setFArt("alle"); setFStatus("alle"); }}>✕ zurücksetzen</button>
+              </span>
+            )}
           </div>
           {woerter.length === 0 ? (
             <p style={{ opacity: 0.7, textAlign: "center", padding: 24 }}>
@@ -217,11 +293,14 @@ export function LexisView({ showToast }: LexisViewProps) {
               )}
               {gefiltert.length === 0 && (
                 <p style={{ fontSize: 13, opacity: 0.65, textAlign: "center", padding: 12 }}>
-                  Kein Treffer für „{suche}" — leg es unter ➕ als eigenes Wort an.
+                  Kein Treffer in deinem Wörterbuch — unten im 📚 Basis-Lexikon suchen
+                  oder unter ➕ als eigenes Wort anlegen.
                 </p>
               )}
             </div>
           )}
+          {/* 📚 Basis-Lexikon: 11'000+ Einträge, read-only, DB-schonend */}
+          <BasisTreffer suche={suche} richtung={richtung} onWaehle={setBasisGewaehlt} />
         </div>
       ))}
 
@@ -229,6 +308,7 @@ export function LexisView({ showToast }: LexisViewProps) {
 
       {tab === "training" && (
         <div style={{ display: "grid", gap: 12 }}>
+          <LernEinstellungen showToast={showToast} />
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"]] as [TrainModus, string][]).map(([m, label]) => (
               <button key={m} aria-pressed={trainModus === m}
@@ -238,7 +318,13 @@ export function LexisView({ showToast }: LexisViewProps) {
               </button>
             ))}
           </div>
-          {trainModus === "karten" && <LexisTraining key={trainStart ?? "plan"} startWortId={trainStart} onFertig={() => setTab("woerterbuch")} />}
+          {trainModus === "karten" && (() => {
+            // Session startet neu, wenn Wörter dazukommen ODER die 🎛-Config
+            // sich ändert (die Warteschlange ist bewusst eingefroren)
+            const lc = leseLernConfig(db);
+            const lcKey = [lc.niveaus.join(","), lc.themen.join(","), lc.wortarten.join(","), lc.maxWdhProTag, lexis.tagesziel].join("|");
+            return <LexisTraining key={`${trainStart ?? "plan"}-${woerter.length}-${lcKey}`} startWortId={trainStart} onFertig={() => setTab("woerterbuch")} />;
+          })()}
           {trainModus === "quiz" && <LexisQuiz onFertig={() => setTrainModus("karten")} />}
           {trainModus === "memory" && <LexisMemory onFertig={() => setTrainModus("karten")} />}
           <LexisUebungsStudio />
@@ -270,6 +356,42 @@ export function LexisView({ showToast }: LexisViewProps) {
           <input value={neuBsp} onChange={(e) => setNeuBsp(e.target.value)} placeholder="Beispielsatz (optional)" aria-label="Beispielsatz" />
           <input value={neuBspUe} onChange={(e) => setNeuBspUe(e.target.value)} placeholder="Beispiel-Übersetzung (optional)" aria-label="Beispiel-Übersetzung" />
           <button onClick={wortHinzufuegen} style={{ fontWeight: 600, justifySelf: "start" }}>Speichern</button>
+
+          {/* 📥 Datei-/Listen-Import: eigene Quellen in Masse (additiv, duplikatsicher) */}
+          <div style={{ marginTop: 10, paddingTop: 12, borderTop: "1px dashed rgba(148,163,184,0.35)" }}>
+            <strong style={{ fontSize: 14 }}>📥 Liste importieren</strong>
+            <p style={{ fontSize: 12, opacity: 0.7, margin: "4px 0 8px" }}>
+              CSV/TSV (wort;übersetzung;thema) oder JSON-Array — Duplikate werden übersprungen.
+            </p>
+            <textarea value={importText} rows={4}
+              onChange={(e) => setImportText(e.target.value)}
+              aria-label="Import-Liste"
+              placeholder={"av;Wasser;Essen\nnan;Brot;Essen"}
+              style={{ width: "100%", fontFamily: "ui-monospace, monospace", fontSize: 12.5 }} />
+            <div style={{ display: "flex", gap: 8, marginTop: 6, alignItems: "center", flexWrap: "wrap" }}>
+              <button style={{ fontWeight: 600 }} onClick={() => {
+                const liste = parseEigeneListe(importText);
+                if (!liste.length) { showToast("Nichts erkannt — Format: wort;übersetzung je Zeile."); return; }
+                const vorher = woerter.length;
+                update(importiereEigeneListe(liste));
+                const neu = (lexis.sprachen[lexis.aktiv]?.woerter.length ?? vorher) - vorher;
+                showToast(`✅ ${neu} neue Wörter importiert (${liste.length - neu} Duplikate übersprungen).`);
+                setImportText("");
+              }}>⬆️ Importieren</button>
+              <label style={{ fontSize: 12.5, cursor: "pointer", opacity: 0.85 }}>
+                📄 Datei wählen…
+                <input type="file" accept=".csv,.tsv,.txt,.json" style={{ display: "none" }}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!f) return;
+                    const r = new FileReader();
+                    r.onload = () => setImportText(String(r.result ?? ""));
+                    r.readAsText(f);
+                  }} />
+              </label>
+            </div>
+          </div>
         </div>
       )}
     </div>

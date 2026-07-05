@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { LexisWort } from "../../../database/schema";
 import { useDB } from "../../../hooks/useDB";
 import type { SrsBewertung } from "../../lernen/services/LernenService";
-import { heutePlan, wortAntwort } from "../services/LexisService";
+import { heutePlan, leseLernConfig, wortAntwort } from "../services/LexisService";
 
 /* 🎯 SM-2-Training: erst fällige Wiederholungen, dann neue Wörter bis zum
  * Tagesziel. Richtung wechselt deterministisch (Kurmancî→Deutsch und
@@ -60,8 +60,9 @@ export function LexisTraining({ startWortId, onFertig }: {
     );
   }
 
-  // Richtung deterministisch je Position: gerade = Kurmancî→Deutsch
-  const vorwaerts = idx % 2 === 0;
+  // Richtung: 🎛 Lern-Konfiguration entscheidet (gemischt = alternierend)
+  const richtungCfg = leseLernConfig(db).richtung;
+  const vorwaerts = richtungCfg === "ku-de" ? true : richtungCfg === "de-ku" ? false : idx % 2 === 0;
   const front = vorwaerts ? aktuelles.wort : aktuelles.uebers;
   const back = vorwaerts ? aktuelles.uebers : aktuelles.wort;
 

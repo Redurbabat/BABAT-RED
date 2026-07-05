@@ -162,6 +162,16 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   - ⚠️ Der Stop-Hook meldet nach jedem PR-Merge „Unverified commit" für den
     GitHub-Merge-Commit (`noreply@github.com`) — bekannter Fehlalarm, NIE deswegen
     `main` umschreiben.
+- **Session 2026-07-05 „LEXIS Großes Lexikon" (PRs #142+):** Echte Daten:
+  11,211 KU- + 10,622 DE-Einträge aus FreeDict/Ferheng (GPL, Attribution
+  `react/lexikon/LICENSE.md`), Pipeline `tools/lexikon/` (reproduzierbar,
+  Zahlen in manifest.json). ⚠️ ZWEI-SCHICHTEN-REGEL: Basis-Lexikon ist
+  statisches Asset (fetch + Modul-Cache, `LexikonService.ts`) — NIEMALS
+  in DB.redOs.lexis importieren (localStorage ~5 MB!); persönliche Schicht
+  nur für Gelerntes (Übernahme ≈ 0,4 KB/Wort, E2E-Wächter). lernConfig
+  (additiv): Niveaus/Themen/Wortarten/Richtung/proTag/maxWdh/autoNachschub/
+  ziel — heutePlan() respektiert alles; planeNachschub() zieht aus Basis.
+  raw.githubusercontent.com ist aus der Sandbox erreichbar (kaikki.org nicht).
 - **Session 2026-07-05 „RED REALM" (PRs #140+):** Das OS als begehbare Welt
   (`docs/RED_REALM.md`): Realm ist eine ALTERNATIVE ANSICHT derselben DB
   (Projektion `baueRealm(db)` — Muster baueUniversum), KEIN zweiter

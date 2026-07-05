@@ -2,6 +2,23 @@
 
 Chronologisches Arbeitsprotokoll. Neueste zuerst.
 
+## 2026-07-05 — RED LEXIS „Großes Lexikon": 11,211 KU- + 10,622 DE-Einträge (Branch `feature/red-atlas`)
+
+Auftrag „echte Daten, nicht nur Architektur" erfüllt: Import-Pipeline
+`tools/lexikon/` (lade-quellen + baue-lexikon: TEI-Parser, NFC-Normalisierung,
+Dubletten-Merge, Richtungs-Invertierung, Validierung) über die offenen
+FreeDict/Ferheng-Wörterbücher kur-deu/deu-kur/kur-eng (GPL-2.0+, Attribution in
+`react/lexikon/LICENSE.md`). Ergebnis als statische Assets: **11,211 Kurmancî-**
+und **10,622 Deutsch-Einträge** — bewusst NICHT in localStorage
+(Zwei-Schichten-Architektur: Basis read-only per fetch, persönliche Schicht in
+der DB nur für Gelerntes; E2E-Wächter prüft den DB-Zuwachs). UI: Basis-Suche im
+Wörterbuch (KU↔DE-Richtungs-Schalter), Basis-Wortseite mit „In mein Wörterbuch"/
+„Jetzt lernen", 📥 Datei-Import (CSV/TSV/JSON). Dazu 🎚 Filter (Niveau/Wortart/
+Status/Favoriten/schwer/eigene) und 🎛 Lernmodus-Konfiguration (Niveaus, Themen,
+Wortarten, Richtung, Tagesmenge, Wdh.-Deckel, Auto-Nachschub, Lernziel → fließt
+in KI-Prompts). Starter-303 veredeln 265 Kern-Einträge. tsc/oxlint/Build
+grün, test-lexikon.mjs + LEXIS-Regression grün.
+
 ## 2026-07-05 — RED REALM: Konzept + MVP „Realm Mode v1" (Branch `feature/red-atlas`)
 
 Neu: das OS als begehbare Welt — als ALTERNATIVE Ansicht derselben Daten (kein

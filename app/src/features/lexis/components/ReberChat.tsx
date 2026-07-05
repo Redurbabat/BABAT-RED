@@ -7,7 +7,7 @@ import { mitAnpassung } from "../../agenten/services/AgentConfigService";
 import { chatMitAgent } from "../../agenten/services/OllamaService";
 import type { ChatMessage } from "../../agenten/services/OllamaService";
 import { leseRedOs, ros } from "../../wissen/services/WissenService";
-import { lexisStats } from "../services/LexisService";
+import { leseLernConfig, lexisStats } from "../services/LexisService";
 
 /* 🦁 RED Lexis — der Sprachassistent der Sprachplattform.
  * (Interner Datei-/Agenten-Name „reber“ bleibt stabil: Chats hängen an der ID.)
@@ -82,7 +82,7 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
         .map((w) => `${w.wort} (${w.uebers})`);
       const agentMitStand = {
         ...agent,
-        arbeitsweise: `${agent.arbeitsweise} ${modus.prompt} Aktueller LEXIS-Lernstand des Schülers: ${s.gesamt} Wörter im Wörterbuch, ${s.gelernt} geübt, ${s.aktiv} sitzen, ${s.streak} Tage Serie.${schwer.length ? ` Schwere Wörter (niedriger Lernfaktor): ${schwer.join(", ")}.` : ""}${fehlerWoerter.length ? ` Zuletzt falsch beantwortet: ${fehlerWoerter.join(", ")} — baue sie sanft in Übungen ein.` : ""}`,
+        arbeitsweise: `${agent.arbeitsweise} ${modus.prompt} Aktueller LEXIS-Lernstand des Schülers: ${s.gesamt} Wörter im Wörterbuch, ${s.gelernt} geübt, ${s.aktiv} sitzen, ${s.streak} Tage Serie.${schwer.length ? ` Schwere Wörter (niedriger Lernfaktor): ${schwer.join(", ")}.` : ""}${fehlerWoerter.length ? ` Zuletzt falsch beantwortet: ${fehlerWoerter.join(", ")} — baue sie sanft in Übungen ein.` : ""}${leseLernConfig(snap).ziel ? ` Persönliches Lernziel: „${leseLernConfig(snap).ziel}“.` : ""}`,
       };
       const verlauf: ChatMessage[] = nachrichten.map((n) => ({ role: n.rolle === "user" ? "user" : "assistant", content: n.text }));
       const { text: antwort, echteKi } = await chatMitAgent(snap, agentMitStand, verlauf, t, (bisher) => setLaufend(bisher));
