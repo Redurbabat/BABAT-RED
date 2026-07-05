@@ -5,6 +5,7 @@ import { DatenpaketExport } from "./DatenpaketExport";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { Toggle, WowSection, WowRow } from "../../../components/wow/WowBits";
 import { KiPersoenlichkeitSektion } from "./KiPersoenlichkeitSektion";
+import { RedLookPanel } from "../../ecosystem/components/RedLookPanel";
 import {
   LANGS, THEMES, THEME_LABELS, applyFontSize, saveProfil, setFontSize,
   toggleDark, applyPresetTheme, resetTheme, saveSettings, setLang,
@@ -92,6 +93,15 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
             <button className="wow-chip" onClick={() => update(resetTheme())}>↺</button>
           </span>
         </div>
+      </WowSection>
+
+      <WowSection title="Design & Look — wie die Webseite aussieht" icon="🌌">
+        <p className="red-muted" style={{ margin: "0 0 4px", fontSize: 13 }}>
+          Wähle Display-Modus, Animations- und 3D-Level — wirkt sofort überall.
+          Für das Interstellar-Schwarze-Loch: Modus <strong>Interstellar</strong>,
+          <strong> Cinematic</strong> oder <strong>Full 3D</strong> (3D nicht „Aus").
+        </p>
+        <RedLookPanel />
       </WowSection>
 
       {/* Arbeit */}

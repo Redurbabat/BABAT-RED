@@ -126,3 +126,12 @@ export function tiltErlaubt(look: RedLook): boolean {
 export function auroraBewegt(look: RedLook): boolean {
   return look.anim !== "off";
 }
+
+/** Wird das Interstellar-Schwarze-Loch (Gargantua) als Hintergrund gezeigt?
+ * Für die filmischen 3D-Modi, solange 3D nicht ganz aus ist. */
+export function gargantuaAn(look: RedLook): boolean {
+  return (
+    (look.mode === "interstellar" || look.mode === "cinematic" || look.mode === "full3d") &&
+    look.three !== "off"
+  );
+}
