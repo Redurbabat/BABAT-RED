@@ -169,7 +169,8 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   alter Bereich „Sprachen" bleibt!). Starter-Lexikon `lexikonKurmanci.ts`
   (303 Wörter, 14 Themen, Beispielsätze, Soranî-Varianten), Hawar-Alphabet
   (31), Wortseiten, SM-2-Training (NUTZT `sm2()` aus LernenService — eine
-  SR-Engine!), Quiz/Memory, Agent **Rêber** (`id:"reber"`, Lernstand fließt
+  SR-Engine!), Quiz/Memory, Sprachassistent **RED Lexis** (Agent-`id:"reber"` bleibt
+  STABIL — Chats hängen daran, nur Anzeigename; Lernstand fließt
   in den System-Prompt), `wort:`-Knoten im Universum-Graph (QUER_TYPEN!),
   2 LEXIS-Missionen (MissionService, Katalog-Cap 5→6). Vision-2.0-Kapitel
   (15 Säulen mit ehrlichem Status) in docs/RED_LEXIS.md. ⚠️ Router:

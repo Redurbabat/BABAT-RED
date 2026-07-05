@@ -4,6 +4,18 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ---
 
+## 2026-07-05
+
+### 📖 Sprachassistent heißt jetzt „RED Lexis" (vorher „Rêber AI")
+- Einheitlicher offizieller Name für die Sprachplattform und ihren Assistenten:
+  **RED Lexis** — in allen Screens, Karten, Überschriften, Hilfetexten,
+  System-Prompts und in der Dokumentation (`docs/RED_LEXIS.md`).
+- Funktionalität unverändert; bestehende Chat-Verläufe bleiben erhalten:
+  die interne Agent-ID `reber` ist bewusst stabil geblieben (nur der
+  Anzeigename wurde geändert und dies im Code/Doku dokumentiert).
+
+---
+
 ## 2026-07-04
 
 ### 🏆 RED Life Score — RED Universe Stufe 1 (feature/red-life-score, wartet auf Freigabe)
