@@ -6,7 +6,17 @@ import { ATLAS_LAEDEN, LADEN_KETTEN } from "../data/atlasStoreData";
 import { FOKUS, linienVerlauf, STADT_KOORD, STATION_KOORD } from "../data/geoPunkte";
 import { HEALTH_ROUTEN, findeHealthRoute } from "../data/healthRouten";
 import { ladenStatus } from "../services/AtlasService";
+import { getLook } from "../../../settings/redLook";
 import type { AtlasLayer, AtlasWetter } from "../types/atlasTypes";
+
+/* ✨ Licht-Fluss auf den ÖV-Linien: klassische MapLibre-Dash-Animation —
+ * die Sequenz verschiebt die Lücken schrittweise, das Auge sieht
+ * Lichtpunkte, die die Linien entlangfliessen. */
+const LICHT_SEQUENZ: number[][] = [
+  [0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1],
+  [2.5, 4, 0.5], [3, 4, 0], [0, 0.5, 3, 3.5], [0, 1, 3, 3],
+  [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5],
+];
 
 /* Höhendaten fürs 3D-Gelände (Phase 5): offene Terrarium-Tiles aus dem
  * AWS-Open-Data-Programm (Mapzen/Nextzen-Erbe, ohne Key). Werden NUR
@@ -48,6 +58,7 @@ export function AtlasMapLibre({ layer, kompakt, wetter, dreiD, healthRouteId, on
   /* Karte einmalig aufbauen */
   useEffect(() => {
     let beendet = false;
+    let lichtTimer = 0;
     (async () => {
       try {
         const [ml, kantone, seen, schweiz] = await Promise.all([
@@ -97,6 +108,43 @@ export function AtlasMapLibre({ layer, kompakt, wetter, dreiD, healthRouteId, on
                 ...(linie.typ === "zug" || linie.typ === "sbahn" ? { "line-dasharray": [2.2, 1.4] } : {}),
               },
             });
+          }
+
+          /* ✨ Licht-Fluss über allen ÖV-Linien (RED-Vision „mit Licht
+           * verbunden"). Ein gemeinsamer Layer, animiert über die Dash-
+           * Sequenz. Läuft nur, wenn Animationen erlaubt sind — beim
+           * Look-Wechsel greift es nach dem nächsten Karten-Aufbau. */
+          const lichtAn = getLook().anim !== "off" &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (lichtAn) {
+            const lichtFeatures = ATLAS_LINIEN
+              .map((l) => {
+                const v = linienVerlauf(l.stationen);
+                return v.length > 1
+                  ? { type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: v } }
+                  : null;
+              })
+              .filter((f): f is NonNullable<typeof f> => f !== null);
+            map.addSource("linien-licht", { type: "geojson", data: { type: "FeatureCollection", features: lichtFeatures } });
+            map.addLayer({
+              id: "linien-licht",
+              type: "line",
+              source: "linien-licht",
+              layout: { "line-cap": "round", "line-join": "round" },
+              paint: {
+                "line-color": "#ffffff",
+                "line-width": 2.4,
+                "line-opacity": 0.55,
+                "line-blur": 0.4,
+                "line-dasharray": LICHT_SEQUENZ[0],
+              },
+            });
+            let schritt = 0;
+            lichtTimer = window.setInterval(() => {
+              if (!map.getLayer("linien-licht")) return;
+              schritt = (schritt + 1) % LICHT_SEQUENZ.length;
+              map.setPaintProperty("linien-licht", "line-dasharray", LICHT_SEQUENZ[schritt]);
+            }, 90);
           }
 
           /* Health-Routen (Phase 5): kompletter Katalog + Hervorhebung */
@@ -219,6 +267,7 @@ export function AtlasMapLibre({ layer, kompakt, wetter, dreiD, healthRouteId, on
     })();
     return () => {
       beendet = true;
+      if (lichtTimer) clearInterval(lichtTimer);
       marker.current = [];
       delete (window as unknown as Record<string, unknown>).__redAtlasKarte;
       karte.current?.remove();
