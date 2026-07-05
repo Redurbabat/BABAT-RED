@@ -2,6 +2,21 @@
 
 Chronologisches Arbeitsprotokoll. Neueste zuerst.
 
+## 2026-07-05 — Ökosystem: maßgeschneiderte Mini-Apps (Branch `feature/ecosystem-custom-apps`)
+
+Viele Workspace-Spaces bekommen eigene, echte Mini-Apps (Vorrang vor Mapping/Workspace):
+- **Collection-Kit** (`RedCollectionApp` + `customApps.ts`-Konfig): Music, Movies, Media,
+  Books, Inventory, Devices, Garage, Social, CRM, Nature, Culture, History, Philosophy,
+  Physics/Quantum/Biology, Developer, Labs, Business, Legal, Workplace u.v.m. — je eigene
+  Felder (Text/Zahl/★-Bewertung/Status-Chip), CRUD, persistent (`redOs.spaceRecords`).
+- **Crypto-Watchlist** (`RedCryptoApp`): Symbol/Bestand/Kurs/Ziel, Positions-Wert +
+  Portfolio-Summe + Ziel-Abstand %, editierbar. Kurse manuell (Live = externe API).
+- **Focus-Pomodoro** (`RedFocusApp`): 25/5-Timer mit Fortschritt + persistentem
+  Session-Zähler (`redOs.spaceKV`).
+- Neuer Speicher `RecordsService.ts` (Records + Zahlen-KV, lokal, isoliert).
+tsc/oxlint sauber, Build grün (Haupt-Bundle 190 kB), Playwright verifiziert (Music-CRUD,
+Crypto-Berechnung, Focus-Countdown + Persistenz). sw v52→v53.
+
 ## 2026-07-05 — Ökosystem: alle 75 Spaces benutzbar (Branch `feature/ecosystem-live-apps`)
 
 Jeder der 75 Spaces ist jetzt eine echte, benutzbare App:
