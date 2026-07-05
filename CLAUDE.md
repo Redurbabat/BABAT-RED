@@ -162,6 +162,23 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   - ⚠️ Der Stop-Hook meldet nach jedem PR-Merge „Unverified commit" für den
     GitHub-Merge-Commit (`noreply@github.com`) — bekannter Fehlalarm, NIE deswegen
     `main` umschreiben.
+- **Session 2026-07-05 „Wissenswelt" (PRs #134–#135):** Universum-Graph zum
+  Modus-Framework ausgebaut (`docs/RED_WISSENSWELT.md`): **10 Welten**
+  (neu: Gehirn/DNA/Sonnensystem/Spinnennetz/Atom/Zeitachse — je ein
+  deterministischer Layout-Zweig im `positionen`-Memo, das jetzt
+  `{ pos, band }` liefert; Band-Map = Kepler-Rotation um Y für
+  Sonnensystem/Atom), 4 **Farb-Paletten** (`redOs.graphPalette`, live per
+  paletteRef ohne Engine-Neustart), Welt-Wechsler-Panel mit Gargantua-Verweis.
+  Funktionen: 🔍 Suche (Enter = Fokus-Flug via `steuerRef.fliegeZu`),
+  ⭐ Favoriten-Ring (`UniKnoten.favorit`), 📈 Stats-Panel, ⏳ Zeitreise
+  (`UniKnoten.zeit`), 💥 Klick-Impuls (extra Pulse auf Anker-Kanten),
+  🚀 `RedLook.startInWelt` (App bootet im Graph; gewinnt bewusst VOR der
+  Route — der Router schreibt bei jeder Navigation den Hash). ⚠️ Wichtiger
+  Fix: **Kamera-Lerp zeitbasiert** (`1−0.92^(dt/16.7)`) — vorher
+  fps-abhängig, auf langsamen Geräten kam der Fokus-Flug kaum voran.
+  Debug-Handle `__uniGraph` erweitert (stil/kamera/typ/hub/favorit/px/py/pz →
+  messbare Welt-Geometrie in Tests). E2E: test-welten (26) +
+  test-weltfunktionen (21) + volle Graph-Regression grün.
 - **Session 2026-07-04 (PRs #56–#60):** `AI_STACK.md` (Tech-Masterplan, Prinzip
   „nichts auf Vorrat installieren") + Dependabot aktiv; Vendor-Chunk-Split in
   `app/vite.config.ts` (App-Code 133 kB statt 440 kB); **RED-Datenpaket** in den

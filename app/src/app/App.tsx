@@ -12,6 +12,7 @@ import { RedOsShell } from "./RedOsShell";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { spaceFromTab } from "./redOsSpaces";
 import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
+import { getLook } from "../settings/redLook";
 
 /* Module laden erst beim Öffnen (Code-Splitting) — kleineres Start-Bundle. */
 const HomeView = lazy(() => import("../features/home/components/HomeView").then((m) => ({ default: m.HomeView })));
@@ -82,12 +83,17 @@ function isSpaceId(value: string | null): value is SpaceId {
 
 function App() {
   const [tab, setTab] = useState<TabId>(() => {
+    // 🚀 „Start im Universum": jeder App-Start landet in der Wissenswelt.
+    // Muss VOR der Route geprüft werden — der Router schreibt bei jeder
+    // Navigation den Hash, ein Reload trägt also praktisch immer eine Route.
+    if (getLook().startInWelt) return "wissensgraph";
     const route = parseRedRoute();
     if (route) return route.tab;
     const saved = localStorage.getItem(TAB_KEY);
     return isTabId(saved) ? saved : "dashboard";
   });
   const [space, setSpace] = useState<SpaceId>(() => {
+    if (getLook().startInWelt) return spaceFromTab(tab); // 🚀 Space passend zur Wissenswelt
     const route = parseRedRoute();
     if (route) return route.space;
     const saved = localStorage.getItem(SPACE_KEY);
@@ -103,7 +109,8 @@ function App() {
 
   useEffect(() => {
     const route = parseRedRoute();
-    if (!route) {
+    if (!route || getLook().startInWelt) {
+      // ohne Route ODER „Start im Universum": URL an den Start-Tab angleichen
       writeRoute({ space, tab }, true);
     }
 
