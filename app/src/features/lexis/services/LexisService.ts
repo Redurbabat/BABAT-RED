@@ -152,6 +152,20 @@ export function wortAntwort(wortId: string, bewertung: SrsBewertung, code?: stri
   };
 }
 
+/** Bonus-XP (Quiz/Memory) — zählt auch als Lern-Moment für die Streak. */
+export function lexisBonusXp(n: number, code?: string) {
+  return (db: DB) => {
+    const s = lexSprache(db, code);
+    s.xp += Math.max(0, Math.round(n));
+    const heute = isoHeute();
+    if (s.letzterLerntag !== heute) {
+      const gestern = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      s.streak = s.letzterLerntag === gestern ? s.streak + 1 : 1;
+      s.letzterLerntag = heute;
+    }
+  };
+}
+
 /* ---------- Wörterbuch ---------- */
 
 export function addEigenesWort(eintrag: {

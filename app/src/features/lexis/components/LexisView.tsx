@@ -13,13 +13,16 @@ import {
 import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
 import { LexisTraining } from "./LexisTraining";
+import { LexisMemory, LexisQuiz } from "./LexisSpiele";
+import { ReberChat } from "./ReberChat";
 
 /* 📖 RED LEXIS — „Lernen. Verstehen. Denken. Leben."
  * v1: Wörterbuch mit Wortseiten, Hawar-Alphabet, SM-2-Training, eigene
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt Rêber AI, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "alphabet" | "training" | "neu";
+type LexisTab = "woerterbuch" | "alphabet" | "training" | "reber" | "neu";
+type TrainModus = "karten" | "quiz" | "memory";
 
 interface LexisViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -32,6 +35,7 @@ export function LexisView({ showToast }: LexisViewProps) {
   const [thema, setThema] = useState<string>("alle");
   const [gewaehlt, setGewaehlt] = useState<LexisWort | null>(null);
   const [trainStart, setTrainStart] = useState<string | null>(null);
+  const [trainModus, setTrainModus] = useState<TrainModus>("karten");
   // Formular „eigenes Wort"
   const [neuWort, setNeuWort] = useState("");
   const [neuUebers, setNeuUebers] = useState("");
@@ -147,6 +151,7 @@ export function LexisView({ showToast }: LexisViewProps) {
           ["woerterbuch", "📖 Wörterbuch"],
           ["alphabet", "🔤 Alphabet"],
           ["training", "🎯 Training"],
+          ["reber", "🦁 Rêber AI"],
           ["neu", "➕ Eigenes Wort"],
         ] as [LexisTab, string][]).map(([t, label]) => (
           <button key={t} aria-pressed={tab === t}
@@ -221,8 +226,23 @@ export function LexisView({ showToast }: LexisViewProps) {
       {tab === "alphabet" && <AlphabetTrainer />}
 
       {tab === "training" && (
-        <LexisTraining startWortId={trainStart} onFertig={() => setTab("woerterbuch")} />
+        <div style={{ display: "grid", gap: 12 }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"]] as [TrainModus, string][]).map(([m, label]) => (
+              <button key={m} aria-pressed={trainModus === m}
+                onClick={() => setTrainModus(m)}
+                style={{ fontSize: 13, ...(trainModus === m ? { outline: "2px solid #f59e0b" } : {}) }}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {trainModus === "karten" && <LexisTraining key={trainStart ?? "plan"} startWortId={trainStart} onFertig={() => setTab("woerterbuch")} />}
+          {trainModus === "quiz" && <LexisQuiz onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "memory" && <LexisMemory onFertig={() => setTrainModus("karten")} />}
+        </div>
       )}
+
+      {tab === "reber" && <ReberChat showToast={showToast} />}
 
       {tab === "neu" && (
         <div className="wow-card" style={{ padding: 16, display: "grid", gap: 10, maxWidth: 560 }}>

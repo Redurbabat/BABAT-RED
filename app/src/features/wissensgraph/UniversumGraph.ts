@@ -16,7 +16,7 @@ import { graphDaten, leseRedOs, parseTags } from "../wissen/services/WissenServi
 export type UniTyp =
   | "zentrum" | "hub" | "notiz" | "ghost" | "tag"
   | "ziel" | "buch" | "fach" | "karten" | "gewohnheit"
-  | "kontakt" | "rezept" | "ort";
+  | "kontakt" | "rezept" | "ort" | "wort";
 
 export type UniKnoten = {
   id: string;
@@ -51,12 +51,13 @@ export const UNI_FARBEN: Record<UniTyp, string> = {
   kontakt: "#fb923c",
   rezept: "#f472b6",
   ort: "#4ade80",
+  wort: "#f59e0b",
 };
 
 export const UNI_TYP_LABEL: Partial<Record<UniTyp, string>> = {
   notiz: "Notizen", tag: "Tags", ziel: "Ziele", buch: "Bücher",
   fach: "Fächer", karten: "Karteikarten", gewohnheit: "Gewohnheiten",
-  kontakt: "Kontakte", rezept: "Rezepte", ort: "Orte",
+  kontakt: "Kontakte", rezept: "Rezepte", ort: "Orte", wort: "Wörter",
 };
 
 const MAX_NOTIZEN = 80;
@@ -165,6 +166,27 @@ export function baueUniversum(db: DB): {
     }
   }
 
+  // 📖 RED LEXIS: Favoriten + gelernte Wörter als Sterne am Learning-Hub,
+  // Thema-Ketten verbinden Wörter desselben Themas (persönlicher Wortschatz
+  // wird Teil des Universums — Vision „jedes Wort ein Knoten").
+  const lexis = db.redOs?.lexis;
+  const lexWoerter = lexis ? lexis.sprachen?.[lexis.aktiv]?.woerter ?? [] : [];
+  if (lexWoerter.length) {
+    const relevant = [...lexWoerter].sort((a, b) => {
+      const fa = (a.favorit ? 2 : 0) + (a.srsWdh !== undefined ? 1 : 0);
+      const fb = (b.favorit ? 2 : 0) + (b.srsWdh !== undefined ? 1 : 0);
+      return fb - fa || (b.srsWdh ?? 0) - (a.srsWdh ?? 0);
+    });
+    const letzterJeThema = new Map<string, string>();
+    for (const w of kappe(relevant, 24, "Wörter")) {
+      add({ id: `wort:${w.id}`, titel: `${w.wort} · ${w.uebers}`, typ: "wort", farbe: UNI_FARBEN.wort, tab: "lexis", hub: "hub:learning" });
+      verbinde("hub:learning", `wort:${w.id}`, "struktur");
+      const vorher = letzterJeThema.get(w.thema);
+      if (vorher) verbinde(vorher, `wort:${w.id}`, "tag"); // Thema-Kette
+      letzterJeThema.set(w.thema, `wort:${w.id}`);
+    }
+  }
+
   // ✅ Gewohnheiten
   for (const gw of kappe(db.gewohnheiten || [], MAX_JE_BEREICH, "Gewohnheiten")) {
     add({ id: `gewohnheit:${gw.id}`, titel: `${gw.ico || "✅"} ${gw.name}`, typ: "gewohnheit", farbe: UNI_FARBEN.gewohnheit, tab: "gewohnheiten", hub: "hub:health" });
@@ -242,7 +264,7 @@ export const GRAPH_PALETTEN: { id: GraphPalette; label: string; ico: string }[] 
 export type VerwandterEintrag = { knoten: UniKnoten; ueber: string };
 
 const QUER_TYPEN = new Set<UniTyp>([
-  "ziel", "fach", "karten", "gewohnheit", "buch", "rezept", "kontakt", "ort",
+  "ziel", "fach", "karten", "gewohnheit", "buch", "rezept", "kontakt", "ort", "wort",
 ]);
 
 export function verwandteAusAnderenBereichen(db: DB, notizId: string, max = 8): VerwandterEintrag[] {

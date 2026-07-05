@@ -1,0 +1,73 @@
+# 📖 RED LEXIS — Das intelligente Sprach-Ökosystem
+
+> Motto: **Lernen. Verstehen. Denken. Leben.**
+> Vision: die weltweit umfassendste Plattform für kurdische Sprache & Kultur,
+> erweiterbar auf jede Sprache. Kein weiterer Vokabeltrainer — ein lebendes
+> Wissensnetz, verbunden mit dem ganzen RED-OS.
+> Code: `app/src/features/lexis/` · Zustand: `DB.redOs.lexis` (additiv,
+> selbstheilend über `lex()` im LexisService).
+
+## Stand v1 (PRs #136 + #137)
+
+- **Sprachagnostisches Fundament**: `LexisState { aktiv, tagesziel, sprachen: Record<code, LexisSprache> }`;
+  Registry `lexisSprachen.ts` mit 10 Sprachen (Kurmancî bereit, Soranî/Zazakî/DE/EN/TR/AR/FA/FR/ES ehrlich „bald").
+- **Starter-Lexikon Kurmancî**: 303 kuratierte Wörter, 14 Themen, je Beispielsatz
+  + Übersetzung, Wortart, Niveau A1–C2, Aussprache-Hinweis (Text), Soranî-Variante
+  wo gesichert, Kultur-Notizen (Newroz, Dengbêj …). Import additiv & duplikatsicher.
+- **Wortseiten** (jedes Wort eine Wissensseite): Bedeutung, Beispiel, Aussprache,
+  Dialekte, Herkunft, verwandte Wörter, ⭐ Favorit, eigene Notiz, 🦁 Rêber-Hilfe.
+- **🔤 Hawar-Alphabet-Trainer** (31 Buchstaben, Fortschritt gespeichert).
+- **🎯 SM-2-Training**: EINE SR-Engine im System (`sm2()` aus LernenService
+  wiederverwendet); erst Fälliges, dann Neues bis Tagesziel; XP + Tages-Streak.
+- **❓ Quiz + 🃏 Memory** aus dem eigenen Wörterbuch.
+- **🦁 Rêber AI** (Agent-ID `reber`, Agenten-Registry): Kurdisch-Lehrer-Charakter;
+  Chat über `chatMitAgent` (Groq-Cloud mit eigenem Key, sonst ehrlicher
+  Vorlagen-Modus); **der LEXIS-Lernstand fließt in den System-Prompt**
+  (Wörterzahl, Geübt/Sitzt, Streak, schwere Wörter via `srsEf < 2.3`).
+- **RED-Ecosystem**: Wörter als `wort:`-Knoten im Universum-Graph
+  (`hub:learning`, Thema-Ketten, alle 10 Welten, „Verwandt"-Panel via QUER_TYPEN);
+  2 LEXIS-Missionen im Missions-System (XP in `redOs.gamification`).
+
+## 🚀 Vision 2.0 — die 15 Säulen (Nutzer-Masterplan 2026-07-05)
+
+Status: ✅ = umgesetzt · 🧩 = Grundstein gelegt · 🔜 = geplante Stufe (ehrlich).
+
+| # | Säule | Status | Stand / Weg |
+|---|-------|--------|-------------|
+| 1 | **Sprach-Gehirn** (jedes Wort mit allem verbunden) | 🧩 | Felder `synonyme/antonyme/zerlegung/kultur/dialekt/herkunft` am Wort; Themen-Ketten im Graph. 🔜 Bilder/Videos/Emotionen je Wort. |
+| 2 | **Semantic Graph** (Haus→Wohnen→Familie→…) | 🧩 | Wörter hängen im Universum-Graph an Learning + Themen-Ketten + Tag-Querkanten. 🔜 kuratierte semantische Relationen für alle Wörter. |
+| 3 | **AI Memory** (KI kennt Stärken/Schwächen) | 🧩 | Lernstand + schwere Wörter (srsEf) + Fehler-Log fließen in jeden Rêber-Prompt. 🔜 Lernzeiten-Analyse, automatische Plan-Anpassung. |
+| 4 | **Learning Universe** (Galaxie aus Wörtern) | ✅ | Wörter sind Sterne im Universum-Graph (10 Welten inkl. Galaxy/Gehirn/DNA); 🪐 Wortuniversum je Wortseite. |
+| 5 | **Real World Learning** (Markt, Arzt, Hochzeit …) | ✅ | Szenarien-Chips im Rêber-Chat starten Rollenspiele auf Kurdisch. 🔜 geführte Szenario-Kampagnen mit Fortschritt. |
+| 6 | **Story Mode** (du bist die Hauptfigur) | ✅ | Rêber-Modus 📖 Geschichtenerzähler: interaktive Geschichte, Antworten steuern den Verlauf. 🔜 gespeicherte Kapitel + Schwierigkeit nach Niveau. |
+| 7 | **AI Teacher Evolution** (Rêber mit Persönlichkeit) | 🧩 | Eigener Charakter, kennt Lernstand + Namen (Profil), personalisierbar im Control Center. 🔜 „lange nicht gelernt"-Erinnerungen (Automations-Lauf). |
+| 8 | **Voice Conversation** (30 min sprechen) | 🔜 | Braucht Kurdisch-STT/TTS — existiert im Browser nicht verlässlich. Weg: Spracheingabe (de) existiert im RED-AI-Chat; kurdische Sprachmodelle beobachten. |
+| 9 | **Kurdische Kultur** (eigener Bereich) | ✅ | 🎭 Kultur-Tab mit kuratierten Artikeln (Newroz, Dengbêj, Regionen, Küche, Literatur …) + Wort-Verweisen ins Lexikon. |
+| 10 | **Sprachlabor** (Wörter zerlegen) | 🧩 | `zerlegung`-Feld (Stamm + Endung) für Kernverben, Synonyme/Antonyme klickbar. 🔜 vollständige Morphologie-Tabellen (Konjugation). |
+| 11 | **Wortuniversum** (3D um jedes Wort) | ✅ | Canvas-Orbit auf der Wortseite: Wort = Sonne, Verwandte kreisen, Klick wechselt das Wort. |
+| 12 | **AI Content Generator** (Übungen/Diktate/Dialoge) | ✅ | ✨-Buttons im Training: Übung/Dialog/Diktat passend zum Lernstand (KI; ohne Key ehrlicher Hinweis). 🔜 bewertete Prüfungen. |
+| 13 | **Multi AI** (7 Spezialisten) | ✅ | Rêber-**Modi**: 📚 Lehrer · 📝 Grammatiker · 🗣 Aussprache · 📖 Geschichtenerzähler · 🎭 Dialog · 🎓 Prüfung · 🌍 Kultur — ehrlich EINE Engine, 7 Experten-Prompts. |
+| 14 | **Wissenskarte** (Google Maps für Sprache) | 🔜 | Heute: Themen-Filter + Graph-Welten. Weg: Zoom-Ebenen Sprache→Thema→Wort→Satz als eigener Graph-Modus. |
+| 15 | **RED Ecosystem** (LEXIS überall) | 🧩 | Wörter im Universum-Graph + „Verwandt"-Panel + Missionen + Dashboard-XP. 🔜 Stufe 2.1: unbekannte Wörter in Notizen/Wiki automatisch erkennen → Lernplan. |
+
+## Datenmodell (schema.ts, alles additiv)
+
+`LexisWort { id, wort, uebers, en?, art, niveau, thema, bsp, bspUebers,
+aussprache?, dialekt?{sorani,zazaki}, herkunft?, synonyme?, antonyme?,
+zerlegung?, kultur?, favorit, notiz, quelle, srsFaellig?/srsIntervall?/
+srsEf?/srsWdh? }` ·
+`LexisSprache { code, woerter[], streak, letzterLerntag, xp, alphabetGelernt[],
+fehler?[{wortId,datum}] }` · `LexisState { aktiv, tagesziel, sprachen }`
+
+Regeln: Tresor/Tagebuch bleiben für Rêber tabu (wie alle Agenten);
+API-Key nur lokal; Starter-Inhalte sind kuratiert v1 — Korrekturen willkommen
+(Notiz-Feld am Wort), fließen in die nächste Lexikon-Version.
+
+## Tests (Scratchpad, Playwright headless)
+
+- `test-lexis.mjs` (26): Import/Duplikatschutz, Wortseite, Favorit, Alphabet,
+  SM-2 (Fälligkeit/XP/Streak), eigenes Wort, Persistenz.
+- `test-lexis-ki.mjs`: Rêber-Chat (Fallback + Verlauf), `wort:`-Graph-Knoten,
+  LEXIS-Mission einsammeln (XP), Quiz + Memory.
+- `test-lexis2.mjs`: Wortuniversum (Pixel + Planet-Klick), Sprachlabor,
+  Rêber-Modi + Szenarien, Kultur-Tab, Fehler-Log.

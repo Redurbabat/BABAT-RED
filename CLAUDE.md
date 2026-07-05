@@ -162,6 +162,19 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   - ⚠️ Der Stop-Hook meldet nach jedem PR-Merge „Unverified commit" für den
     GitHub-Merge-Commit (`noreply@github.com`) — bekannter Fehlalarm, NIE deswegen
     `main` umschreiben.
+- **Session 2026-07-05 „RED LEXIS" (PRs #136+):** Neues Sprach-Ökosystem
+  (`docs/RED_LEXIS.md`, Nutzer-Master-Vision „intelligenteste Sprachlern-
+  plattform", Kurdisch zuerst): `DB.redOs.lexis` (additiv, selbstheilend via
+  `lex()` — Muster ros()), Bereich „RED Lexis" im Learning-Space (Tab `lexis`;
+  alter Bereich „Sprachen" bleibt!). Starter-Lexikon `lexikonKurmanci.ts`
+  (303 Wörter, 14 Themen, Beispielsätze, Soranî-Varianten), Hawar-Alphabet
+  (31), Wortseiten, SM-2-Training (NUTZT `sm2()` aus LernenService — eine
+  SR-Engine!), Quiz/Memory, Agent **Rêber** (`id:"reber"`, Lernstand fließt
+  in den System-Prompt), `wort:`-Knoten im Universum-Graph (QUER_TYPEN!),
+  2 LEXIS-Missionen (MissionService, Katalog-Cap 5→6). Vision-2.0-Kapitel
+  (15 Säulen mit ehrlichem Status) in docs/RED_LEXIS.md. ⚠️ Router:
+  neuer Tab MUSS in `redOsRouter.ts` VALID_TABS (gargantua fehlte dort —
+  behoben in #136).
 - **Session 2026-07-05 „Wissenswelt" (PRs #134–#135):** Universum-Graph zum
   Modus-Framework ausgebaut (`docs/RED_WISSENSWELT.md`): **10 Welten**
   (neu: Gehirn/DNA/Sonnensystem/Spinnennetz/Atom/Zeitachse — je ein

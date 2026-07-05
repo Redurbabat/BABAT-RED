@@ -47,6 +47,28 @@ function katalog(db: DB, heute: string): Mission[] {
     });
   }
 
+  // 📖 RED LEXIS: heute Wörter lernen + fällige Wiederholungen leeren
+  const lexis = db.redOs?.lexis;
+  const lexWoerter = lexis ? lexis.sprachen?.[lexis.aktiv]?.woerter ?? [] : [];
+  if (lexWoerter.length > 0) {
+    const sprache = lexis!.sprachen[lexis!.aktiv];
+    const heuteGelernt = sprache?.letzterLerntag === heute;
+    out.push({
+      id: "lexis", ico: "📖", titel: "In RED LEXIS lernen",
+      detail: heuteGelernt ? "heute gelernt ✓" : "heute noch nicht gelernt",
+      fortschritt: heuteGelernt ? 1 : 0, ziel: 1, erfuellt: heuteGelernt, xp: 30,
+    });
+    const lexFaellig = lexWoerter.filter((w) => w.srsFaellig && w.srsFaellig <= heute).length;
+    const schonGeuebt = lexWoerter.some((w) => w.srsWdh !== undefined);
+    if (schonGeuebt) {
+      out.push({
+        id: "lexisFaellig", ico: "🦁", titel: "Fällige LEXIS-Wörter wiederholen",
+        detail: lexFaellig ? `${lexFaellig} Wort/Wörter fällig` : "alle Wörter wiederholt",
+        fortschritt: lexFaellig === 0 ? 1 : 0, ziel: 1, erfuellt: lexFaellig === 0, xp: 35,
+      });
+    }
+  }
+
   // Keine überfällige Hausaufgabe
   const ueber = h.hausaufgaben.filter((x) => x.ueberfaellig).length;
   if (h.hausaufgaben.length > 0) {
@@ -83,7 +105,7 @@ function katalog(db: DB, heute: string): Mission[] {
     });
   }
 
-  return out.filter((m): m is Mission => m !== null).slice(0, 5);
+  return out.filter((m): m is Mission => m !== null).slice(0, 6);
 }
 
 export function tagesMissionen(db: DB, jetzt = new Date()): Mission[] {
