@@ -166,6 +166,25 @@ export function RedLookPanel() {
         onChange={(v) => setLook({ nav: v as NavStil })}
       />
 
+      {/* 🚀 Start im Universum: App öffnet nach dem Boot in der Wissenswelt */}
+      <section className="wow-section">
+        <h3 className="wow-section-title">Start</h3>
+        <div className="wow-section-body">
+          <button
+            className="wow-chip"
+            aria-pressed={!!look.startInWelt}
+            onClick={() => setLook({ startInWelt: !look.startInWelt })}
+            style={look.startInWelt ? { outline: "2px solid var(--wow-accent)" } : { opacity: 0.55 }}
+          >
+            🚀 Start im Universum {look.startInWelt ? "· an" : "· aus"}
+          </button>
+          <p style={{ fontSize: 12, opacity: 0.55, margin: "10px 0 0" }}>
+            RED öffnet dann bei jedem Start direkt in der 3D-Wissenswelt —
+            dein zweites Gehirn als Startbildschirm.
+          </p>
+        </div>
+      </section>
+
       {/* 🔊 Sound-Design (S7): Standard AUS — reines Opt-in, WebAudio ohne Dateien. */}
       <section className="wow-section">
         <h3 className="wow-section-title">Sound</h3>

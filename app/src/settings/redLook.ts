@@ -38,6 +38,9 @@ export type RedLook = {
   /** Navigation: klassische Sidebar oder Mac-/Tesla-Dock unten. */
   nav: NavStil;
   effekte: RedEffekte;
+  /** 🚀 Start im Universum: App öffnet nach dem Boot im Wissens-Graph
+   * statt auf dem Dashboard (gespeicherte Route/letzter Tab gewinnen weiter). */
+  startInWelt?: boolean;
 };
 
 export const EFFEKT_META: { id: keyof RedEffekte; label: string; ico: string }[] = [
@@ -122,6 +125,7 @@ function readStorage(): RedLook {
       three: p.three && THREES.has(p.three) ? p.three : DEFAULT_LOOK.three,
       ecken: p.ecken && ECKEN.has(p.ecken) ? p.ecken : DEFAULT_LOOK.ecken,
       nav: p.nav && NAVS.has(p.nav) ? p.nav : DEFAULT_LOOK.nav,
+      startInWelt: p.startInWelt === true,
       effekte: {
         hover: fx.hover !== false,
         glow: fx.glow !== false,

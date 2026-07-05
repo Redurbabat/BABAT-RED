@@ -41,7 +41,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const [pausiert, setPausiert] = useState(false);
   const pauseRef = useRef(false);
   pauseRef.current = pausiert;
-  const steuerRef = useRef<{ zentrieren: () => void } | null>(null);
+  const steuerRef = useRef<{ zentrieren: () => void; fliegeZu: (id: string) => void } | null>(null);
   // 🗺️ Graph-Stil (RED OS S8): Galaxy (Kräfte), Kugel, Scheibe, Baum
   const [stil, setStil] = useState<GraphStil>(() => {
     try {
@@ -69,6 +69,31 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   };
   // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
   const [weltOffen, setWeltOffen] = useState(false);
+  // 🔍 Suche: Treffer leuchten, Rest dimmt; Enter = Fokus-Flug zum besten Treffer
+  const [suche, setSuche] = useState("");
+  const sucheRef = useRef("");
+  sucheRef.current = suche;
+  // ⭐ Nur Favoriten hervorheben (Notizen mit favorit=true)
+  const [nurFav, setNurFav] = useState(false);
+  const favRef = useRef(false);
+  favRef.current = nurFav;
+  // 📈 Live-Statistik-Panel
+  const [statsOffen, setStatsOffen] = useState(false);
+  // ⏳ Zeitreise: Notizen jünger als der Cutoff werden ausgeblendet —
+  // man sieht das Netz wachsen (ehrlich: nur Notizen tragen Datum)
+  const [zeitAktiv, setZeitAktiv] = useState(false);
+  const [zeitWert, setZeitWert] = useState(100);
+  const zeitSpanne = useMemo(() => {
+    const ts = knoten.map((k) => (k.zeit ? Date.parse(k.zeit) : NaN)).filter((n) => Number.isFinite(n));
+    if (ts.length < 2) return null;
+    const min = Math.min(...ts), max = Math.max(...ts);
+    return max > min ? { min, max } : null;
+  }, [knoten]);
+  const zeitCutoff = zeitAktiv && zeitSpanne
+    ? zeitSpanne.min + ((zeitSpanne.max - zeitSpanne.min) * zeitWert) / 100
+    : Number.POSITIVE_INFINITY;
+  const zeitRef = useRef(Number.POSITIVE_INFINITY);
+  zeitRef.current = zeitCutoff;
 
   /* ---------- Layout: Cluster-Kugeln + Kräfte-Entspannung (einmalig) ----------
    * Stil-Varianten: galaxy (Kräfte), scheibe (galaxy, flachgedrückt wie eine
@@ -424,7 +449,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     let blickZiel = { x: 0, y: 0, z: 0 };
     let zoomZiel = 1;
 
-    const sichtbar = () => knoten.filter((k) => !ausRef.current.has(k.typ));
+    // ⏳ Zeitreise: Notizen mit Datum jenseits des Cutoffs verschwinden
+    const zeitMs = new Map(knoten.filter((k) => k.zeit).map((k) => [k.id, Date.parse(k.zeit!)]));
+    const sichtbar = () => knoten.filter((k) => {
+      if (ausRef.current.has(k.typ)) return false;
+      const zms = zeitMs.get(k.id);
+      return !(zms !== undefined && Number.isFinite(zms) && zms > zeitRef.current);
+    });
 
     type Proj = { k: UniKnoten; sx: number; sy: number; depth: number; scale: number };
     let projekte: Proj[] = [];
@@ -465,9 +496,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       // px/py/pz = rohe Layout-Koordinaten (für messbare Welt-Checks)
       (window as unknown as { __uniGraph?: unknown }).__uniGraph = {
         stil,
+        kamera: { blick: { ...blick }, ziel: { ...blickZiel }, zoom, fokusId: fokus?.id ?? null },
         knoten: projekte.map((x) => {
           const p0 = positionen.pos.get(x.k.id);
-          return { id: x.k.id, titel: x.k.titel, hub: x.k.hub, sx: x.sx, sy: x.sy, px: p0?.x, py: p0?.y, pz: p0?.z };
+          return { id: x.k.id, titel: x.k.titel, typ: x.k.typ, hub: x.k.hub, favorit: x.k.favorit, sx: x.sx, sy: x.sy, px: p0?.x, py: p0?.y, pz: p0?.z };
         }),
       };
     };
@@ -628,6 +660,19 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         ctx.setLineDash([]);
         ctx.globalAlpha = 1;
       }
+      // ⭐ Favoriten-Notiz: goldener Glow-Ring
+      if (k.favorit) {
+        ctx.globalAlpha = dim ? 0.2 : 0.95;
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.6;
+        ctx.shadowColor = "#fbbf24";
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r + 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+      }
       return r;
     };
 
@@ -644,6 +689,15 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       }
       pulse = pulse.filter((p) => t < p.start + p.dauer);
     };
+    /* 💥 Klick-Impuls: Aktivierungswelle — beim Fokus-Klick laufen extra
+     * Licht-Pulse gestaffelt über alle Kanten des angeklickten Knotens. */
+    const impulsAuf = (id: string) => {
+      if (reduce) return;
+      kanten.forEach((e, i) => {
+        if (e.von === id || e.zu === id) pulse.push({ kante: i, start: simT + (i % 5) * 70, dauer: 750 });
+      });
+    };
+
     const zeichnePulse = (t: number, projMap: Map<string, Proj>, hoverAktiv: boolean) => {
       for (const p of pulse) {
         if (t < p.start) continue;
@@ -674,6 +728,12 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       const hover = hoverRef.current;
       const anker = hover ?? fokus; // Hover ODER fokussierter Knoten hebt sein Netz hervor
       const nb = anker ? nachbarn(anker.id) : null;
+      // 🔍/⭐ Filter: Suchtreffer bzw. Favoriten leuchten, alles andere dimmt
+      const q = sucheRef.current.trim().toLowerCase();
+      const nurF = favRef.current;
+      const passt = (k: UniKnoten) =>
+        (!q || k.typ === "zentrum" || k.titel.toLowerCase().includes(q))
+        && (!nurF || k.favorit || k.typ === "hub" || k.typ === "zentrum");
 
       // Kanten: gebogene Fasern + schimmernde Partikel-Strömе entlang der Kurve
       kanten.forEach((e, i) => {
@@ -715,7 +775,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       // Knoten (hinten → vorn)
       for (const pr of projekte) {
         const { k, sx, sy, depth, scale } = pr;
-        const dim0 = anker && anker.id !== k.id && !nb!.has(k.id);
+        const dim0 = (anker && anker.id !== k.id && !nb!.has(k.id)) || !passt(k);
         if (k.typ === "zentrum") {
           // Das Zentrum ist ein schwarzes Loch — außer im Sonnensystem: Sonne
           if (stil === "sonnensystem") zeichneSonne(sx, sy, 13 * scale, t, !!dim0);
@@ -733,6 +793,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         }
         const dim = dim0 as boolean;
         const r = zeichneNeuron(pr, !!dim, t);
+        // 🔍 Suchtreffer: Cyan-Ring um passende Knoten (Zentrum ist oben schon raus)
+        if (q && k.titel.toLowerCase().includes(q)) {
+          ctx.globalAlpha = 0.9;
+          ctx.strokeStyle = "#22d3ee";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(sx, sy, r + 6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
         // Labels im Referenz-Stil: Monospace, Hubs mit echter Statistik
         if (k.typ === "hub") {
           const anzahl = knotenJeHub.get(k.id) || 0;
@@ -772,7 +842,27 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       return best?.k ?? null;
     };
 
-    // HUD: ◎ Zentrieren setzt Kamera + Fokus zurück (Referenz: CENTER)
+    // 🎯 Fokus-Flug auf einen Knoten: Kamera gleitet hin (bandbewusst),
+    // Netz leuchtet auf, Aktivierungswelle läuft über seine Kanten.
+    const fliegeAn = (k: UniKnoten) => {
+      fokus = k;
+      const p = positionen.pos.get(k.id);
+      if (p) {
+        const bd = positionen.band.get(k.id);
+        if (bd && !reduce) {
+          // kreisende Knoten: Ziel = aktuelle (rotierte) Position
+          const th = (simT * 0.00008) / Math.pow(bd, 1.5);
+          const cB = Math.cos(th), sB = Math.sin(th);
+          blickZiel = { x: p.x * cB - p.z * sB, y: p.y, z: p.x * sB + p.z * cB };
+        } else blickZiel = { ...p };
+      }
+      zoomZiel = k.typ === "zentrum" ? 1.15 : 1.85;
+      setFokusInfo(k);
+      impulsAuf(k.id);
+    };
+
+    // HUD: ◎ Zentrieren setzt Kamera + Fokus zurück (Referenz: CENTER);
+    // fliegeZu = Fokus-Flug per Suche (Enter)
     steuerRef.current = {
       zentrieren: () => {
         fokus = null;
@@ -780,6 +870,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         blickZiel = { x: 0, y: 0, z: 0 };
         zoomZiel = 1;
         yaw = yaw0; pitch = pitch0; yawVel = 0; pitchVel = 0;
+      },
+      fliegeZu: (id: string) => {
+        const k = knoten.find((x) => x.id === id);
+        if (k) fliegeAn(k);
       },
     };
 
@@ -797,11 +891,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           && stil !== "dna" && stil !== "zeitachse") yaw += 0.00014 * dt;
       }
       pitch = Math.max(-1.2, Math.min(1.2, pitch));
-      // Kamera gleitet weich zu Fokus-Ziel und Zoom-Ziel
-      blick.x += (blickZiel.x - blick.x) * 0.08;
-      blick.y += (blickZiel.y - blick.y) * 0.08;
-      blick.z += (blickZiel.z - blick.z) * 0.08;
-      zoom += (zoomZiel - zoom) * 0.08;
+      // Kamera gleitet weich zu Fokus-Ziel und Zoom-Ziel — zeitbasiert,
+      // damit der Flug auch bei niedriger fps gleich lang dauert
+      const glatt = 1 - Math.pow(0.92, dt / 16.7);
+      blick.x += (blickZiel.x - blick.x) * glatt;
+      blick.y += (blickZiel.y - blick.y) * glatt;
+      blick.z += (blickZiel.z - blick.z) * glatt;
+      zoom += (zoomZiel - zoom) * glatt;
       projiziere(simT);
       const hv = findeHover();
       if (hv?.id !== hoverRef.current?.id) {
@@ -861,20 +957,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         onNavigate(k.tab);
         return;
       }
-      // Erster Klick → Fokus-Flug: Kamera gleitet hin, Netz leuchtet auf
-      fokus = k;
-      const p = positionen.pos.get(k.id);
-      if (p) {
-        const bd = positionen.band.get(k.id);
-        if (bd && !reduce) {
-          // kreisende Knoten: Ziel = aktuelle (rotierte) Position
-          const th = (simT * 0.00008) / Math.pow(bd, 1.5);
-          const cB = Math.cos(th), sB = Math.sin(th);
-          blickZiel = { x: p.x * cB - p.z * sB, y: p.y, z: p.x * sB + p.z * cB };
-        } else blickZiel = { ...p };
-      }
-      zoomZiel = k.typ === "zentrum" ? 1.15 : 1.85;
-      setFokusInfo(k);
+      // Erster Klick → Fokus-Flug: Kamera gleitet hin, Netz leuchtet auf,
+      // 💥 Aktivierungswelle läuft über die Kanten des Knotens
+      fliegeAn(k);
     };
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
@@ -898,6 +983,28 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const datenKnoten = knoten.filter((k) => k.typ !== "hub" && k.typ !== "zentrum");
   const typenImGraph = [...new Set(datenKnoten.map((k) => k.typ))]
     .filter((t): t is UniTyp => t in UNI_TYP_LABEL || t === "ghost");
+
+  // 📈 Live-Statistik: je Typ, Top-Vernetzte, Notizen ohne Querverbindung
+  const stats = useMemo(() => {
+    const daten = knoten.filter((k) => k.typ !== "hub" && k.typ !== "zentrum");
+    const jeTyp = new Map<UniTyp, number>();
+    for (const k of daten) jeTyp.set(k.typ, (jeTyp.get(k.typ) || 0) + 1);
+    const top = [...daten].sort((a, b) => b.grad - a.grad).slice(0, 3);
+    const verwaist = daten.filter((k) => k.typ === "notiz" && k.grad <= 1).length;
+    return { jeTyp: [...jeTyp.entries()], top, verwaist };
+  }, [knoten]);
+
+  // 🔍 Enter: bester Treffer (Titel-Anfang vor Enthält, dann höchster Grad) → Fokus-Flug
+  const sucheAbschicken = () => {
+    const q = suche.trim().toLowerCase();
+    if (!q) return;
+    const treffer = knoten.filter((k) => k.typ !== "zentrum" && k.titel.toLowerCase().includes(q));
+    if (!treffer.length) { showToast(`Kein Treffer für „${suche.trim()}"`); return; }
+    treffer.sort((a, b) =>
+      (a.titel.toLowerCase().startsWith(q) ? 0 : 1) - (b.titel.toLowerCase().startsWith(q) ? 0 : 1)
+      || b.grad - a.grad);
+    steuerRef.current?.fliegeZu(treffer[0].id);
+  };
 
   return (
     <div className="wow-view">
@@ -927,6 +1034,59 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             Ziehen = drehen · Scrollen = zoomen
           </small>
         </div>
+        {/* 🔍 Suche + ⭐ Favoriten + 📈 Stats + ⏳ Zeitreise (HUD rechts) */}
+        <div style={{ position: "absolute", top: 12, right: 14, zIndex: 3, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end", maxWidth: "55%" }}>
+          <input
+            value={suche}
+            onChange={(e) => setSuche(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") sucheAbschicken(); }}
+            placeholder="🔍 Suchen · Enter fliegt hin"
+            aria-label="Wissenswelt durchsuchen"
+            style={{
+              width: 185, padding: "6px 11px", borderRadius: 999, fontSize: 12,
+              border: "1px solid rgba(148,163,184,0.35)", background: "rgba(8,12,24,0.6)",
+              color: "#e6eaf5", outline: "none",
+            }}
+          />
+          <button className={`wow-chip${nurFav ? " active" : ""}`} aria-pressed={nurFav}
+            title="Nur Favoriten-Notizen hervorheben" onClick={() => setNurFav((v) => !v)}>⭐</button>
+          <button className={`wow-chip${statsOffen ? " active" : ""}`} aria-pressed={statsOffen}
+            title="Live-Statistik" onClick={() => setStatsOffen((v) => !v)}>📈</button>
+          {zeitSpanne && (
+            <button className={`wow-chip${zeitAktiv ? " active" : ""}`} aria-pressed={zeitAktiv}
+              title="Zeitreise: das Netz wachsen sehen" onClick={() => setZeitAktiv((v) => !v)}>⏳</button>
+          )}
+        </div>
+        {statsOffen && (
+          <div className="wow-card" style={{
+            position: "absolute", top: 52, right: 14, zIndex: 3, padding: "10px 14px",
+            width: 235, fontFamily: "ui-monospace, monospace", fontSize: 11, lineHeight: 1.65,
+          }}>
+            <div style={{ letterSpacing: "0.12em", color: "var(--wow-muted)", fontSize: 9.5 }}>📈 LIVE-STATISTIK</div>
+            <div style={{ fontWeight: 700 }}>{datenKnoten.length} KNOTEN · {kanten.length} FASERN</div>
+            {stats.jeTyp.map(([t, n]) => (
+              <div key={t} style={{ color: UNI_FARBEN[t] }}>{(UNI_TYP_LABEL[t] ?? "GEPLANT").toUpperCase()}: {n}</div>
+            ))}
+            <div style={{ marginTop: 5, color: "var(--wow-muted)", fontSize: 9.5, letterSpacing: "0.12em" }}>TOP-VERNETZT</div>
+            {stats.top.map((k) => (
+              <div key={k.id}>· {k.titel.length > 21 ? k.titel.slice(0, 20) + "…" : k.titel} ({k.grad})</div>
+            ))}
+            <div style={{ marginTop: 5, color: stats.verwaist ? "#fbbf24" : "var(--wow-muted)" }}>
+              {stats.verwaist} Notiz{stats.verwaist === 1 ? "" : "en"} ohne Querverbindung
+            </div>
+          </div>
+        )}
+        {zeitAktiv && zeitSpanne && (
+          <div className="wow-card" style={{ position: "absolute", right: 14, bottom: 14, zIndex: 3, padding: "9px 14px", width: 265 }}>
+            <label style={{ fontSize: 10.5, color: "var(--wow-muted)", letterSpacing: "0.08em", textTransform: "uppercase", fontFamily: "ui-monospace, monospace", display: "block" }}>
+              ⏳ Zeitreise (Notizen) · bis {new Date(zeitCutoff).toLocaleDateString("de-CH")}
+              <input type="range" min={0} max={100} value={zeitWert}
+                aria-label="Zeitreise-Cutoff"
+                onChange={(e) => setZeitWert(Number(e.target.value))}
+                style={{ width: "100%", marginTop: 6, accentColor: "#a78bfa" }} />
+            </label>
+          </div>
+        )}
         {datenKnoten.length < 2 ? (
           <p style={{ color: "var(--wow-muted)", zIndex: 2, position: "relative", padding: 40, textAlign: "center" }}>
             Noch fast leer — schreib Notizen mit [[Wikilinks]] und #tags, leg Ziele, Gewohnheiten

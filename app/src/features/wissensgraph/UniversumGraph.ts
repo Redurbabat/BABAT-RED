@@ -31,6 +31,8 @@ export type UniKnoten = {
   hub: string;
   /** ISO-Zeitstempel (nur Notizen — für die Zeitachse). */
   zeit?: string;
+  /** ⭐ Favoriten-Notiz → goldener Ring in der Wissenswelt. */
+  favorit?: boolean;
 };
 
 export type UniKante = { von: string; zu: string; art: "struktur" | "link" | "tag" };
@@ -105,6 +107,7 @@ export function baueUniversum(db: DB): {
   // 🧠 Notizen (+ Ghosts) mit Wikilink-Kanten — direkt aus dem Wissen-Graph
   const notizen = leseRedOs(db).notizen;
   const notizZeit = new Map(notizen.map((n) => [n.id, n.erstellt]));
+  const notizFav = new Set(notizen.filter((n) => n.favorit).map((n) => n.id));
   const g = graphDaten(notizen);
   const behalten = new Set(
     kappe(
@@ -119,6 +122,7 @@ export function baueUniversum(db: DB): {
       id: k.id, titel: k.titel, typ: k.ordner === "ghost" ? "ghost" : "notiz",
       farbe: k.ordner === "ghost" ? UNI_FARBEN.ghost : UNI_FARBEN.notiz,
       tab: "knowledge", hub: "hub:brain", zeit: notizZeit.get(k.id),
+      favorit: notizFav.has(k.id),
     });
     verbinde("hub:brain", k.id, "struktur");
   }
