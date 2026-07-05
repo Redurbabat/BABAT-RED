@@ -18,6 +18,17 @@ export type ThreeLevel = "off" | "selectedSpaces" | "dashboardOnly" | "atlasAndU
 export type EckenStil = "rund" | "modern" | "eckig";
 export type NavStil = "sidebar" | "dock";
 
+/** 🎛️ Animation Engine: einzelne Effekte, unabhängig vom Level schaltbar.
+ * Ein Effekt läuft nur, wenn das Animations-Level ihn erlaubt UND sein
+ * Schalter an ist (Standard: alles an = bisheriges Verhalten). */
+export type RedEffekte = {
+  hover: boolean;      // Hover-Lift/Tilt auf Karten & Panels
+  glow: boolean;       // Akzent-Glow (Schatten, Text-Leuchten)
+  parallax: boolean;   // Pointer-Parallax zwischen den Ebenen
+  partikel: boolean;   // Space-Signaturen (Partikel/Netz/Puls/Blitz/Orbit)
+  uebergang: boolean;  // Seiten-Übergang beim Tab-Wechsel
+};
+
 export type RedLook = {
   mode: DesignMode;
   anim: AnimLevel;
@@ -26,7 +37,16 @@ export type RedLook = {
   ecken: EckenStil;
   /** Navigation: klassische Sidebar oder Mac-/Tesla-Dock unten. */
   nav: NavStil;
+  effekte: RedEffekte;
 };
+
+export const EFFEKT_META: { id: keyof RedEffekte; label: string; ico: string }[] = [
+  { id: "hover", label: "Hover-Lift", ico: "🪄" },
+  { id: "glow", label: "Glow", ico: "✨" },
+  { id: "parallax", label: "Parallax-Tiefe", ico: "🧊" },
+  { id: "partikel", label: "Space-Signaturen", ico: "🌠" },
+  { id: "uebergang", label: "Seiten-Übergang", ico: "🎬" },
+];
 
 export const DESIGN_MODES: { id: DesignMode; label: string; desc: string; perf: string }[] = [
   { id: "minimal", label: "Minimal", desc: "Ruhig & reduziert, flache Panels", perf: "sehr schnell" },
@@ -73,8 +93,13 @@ export const NAV_STILE: { id: NavStil; label: string }[] = [
   { id: "dock", label: "Dock (Mac/Tesla)" },
 ];
 
+export const DEFAULT_EFFEKTE: RedEffekte = {
+  hover: true, glow: true, parallax: true, partikel: true, uebergang: true,
+};
+
 export const DEFAULT_LOOK: RedLook = {
   mode: "premium", anim: "medium", three: "selectedSpaces", ecken: "modern", nav: "sidebar",
+  effekte: { ...DEFAULT_EFFEKTE },
 };
 
 const KEY = "redOs.redLook";
@@ -89,12 +114,20 @@ function readStorage(): RedLook {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { ...DEFAULT_LOOK };
     const p = JSON.parse(raw) as Partial<RedLook>;
+    const fx = (p.effekte ?? {}) as Partial<RedEffekte>;
     return {
       mode: p.mode && MODES.has(p.mode) ? p.mode : DEFAULT_LOOK.mode,
       anim: p.anim && ANIMS.has(p.anim) ? p.anim : DEFAULT_LOOK.anim,
       three: p.three && THREES.has(p.three) ? p.three : DEFAULT_LOOK.three,
       ecken: p.ecken && ECKEN.has(p.ecken) ? p.ecken : DEFAULT_LOOK.ecken,
       nav: p.nav && NAVS.has(p.nav) ? p.nav : DEFAULT_LOOK.nav,
+      effekte: {
+        hover: fx.hover !== false,
+        glow: fx.glow !== false,
+        parallax: fx.parallax !== false,
+        partikel: fx.partikel !== false,
+        uebergang: fx.uebergang !== false,
+      },
     };
   } catch {
     return { ...DEFAULT_LOOK };
@@ -113,6 +146,9 @@ export function applyLook(look: RedLook = current) {
   el.dataset.three = look.three;
   el.dataset.ecken = look.ecken;
   el.dataset.nav = look.nav;
+  el.dataset.fxHover = look.effekte.hover ? "1" : "0";
+  el.dataset.fxGlow = look.effekte.glow ? "1" : "0";
+  el.dataset.fxUebergang = look.effekte.uebergang ? "1" : "0";
 }
 
 export function getLook(): RedLook {
@@ -143,7 +179,7 @@ export function useRedLook(): RedLook {
 /** Darf gekippt/animiert werden? Basiert auf Anim-Level + 3D-Level.
  * prefers-reduced-motion prüfen die Komponenten zusätzlich selbst. */
 export function tiltErlaubt(look: RedLook): boolean {
-  if (look.three === "off") return false;
+  if (look.three === "off" || !look.effekte.hover) return false;
   return look.anim !== "off" && look.anim !== "low";
 }
 
@@ -167,7 +203,7 @@ export function gargantuaAn(look: RedLook): boolean {
  * Signatur. Ruhige/sparsame Modi (Minimal, Performance, Low Power, Nolan,
  * Apple) bleiben bewusst ohne. prefers-reduced-motion prüft die Shell. */
 export function signaturAn(look: RedLook, spaceId: string): boolean {
-  if (look.anim === "off" || look.three === "off") return false;
+  if (look.anim === "off" || look.three === "off" || !look.effekte.partikel) return false;
   if (
     look.mode === "minimal" || look.mode === "performance" ||
     look.mode === "lowPower" || look.mode === "nolan" || look.mode === "apple"
@@ -181,7 +217,7 @@ export function signaturAn(look: RedLook, spaceId: string): boolean {
  * In den filmischen Modi sowie immer bei 3D-Level „Ganzes System";
  * nie ohne Animation/3D. prefers-reduced-motion prüft die Komponente. */
 export function parallaxAn(look: RedLook): boolean {
-  if (look.anim === "off" || look.three === "off") return false;
+  if (look.anim === "off" || look.three === "off" || !look.effekte.parallax) return false;
   return (
     look.mode === "full3d" ||
     look.mode === "cinematic" ||

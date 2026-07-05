@@ -185,8 +185,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           <motion.main
             className="red-main-content"
             key={`${activeSpace}-${activeTab}`}
-            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-            animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            initial={reduceMotion || look.anim === "off" || !look.effekte.uebergang ? false : { opacity: 0, y: 10 }}
+            animate={reduceMotion || look.anim === "off" || !look.effekte.uebergang ? undefined : { opacity: 1, y: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
             {children}
