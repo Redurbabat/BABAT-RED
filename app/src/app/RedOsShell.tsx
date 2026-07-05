@@ -61,6 +61,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
   return (
     <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle}>
+      <RedBoot anAus={!reduceMotion && look.anim !== "off"} />
       <ParallaxTiefe />
       {medium ? (
         <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
@@ -192,6 +193,26 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </motion.main>
         </div>
       </section>
+      {look.nav === "dock" && (
+        <nav className="red-dock" aria-label="RED OS Dock">
+          {SPACES.map((item) => (
+            <button
+              key={item.id}
+              className={activeSpace === item.id ? "active" : ""}
+              style={{ "--space-accent": item.accent } as React.CSSProperties}
+              aria-label={item.label}
+              title={item.label}
+              onClick={() => onSpaceChange(item.id)}
+            >
+              <span>{item.icon}</span>
+            </button>
+          ))}
+          <span className="red-dock-trenner" aria-hidden="true" />
+          <button aria-label="Globale Suche öffnen" title="Suche (Strg/⌘ K)" onClick={() => setCommandOpen(true)}>
+            <span>🔍</span>
+          </button>
+        </nav>
+      )}
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
         {SPACES.filter((item) => ["dashboard", "learning", "finance", "alltag", "knowledge", "council"].includes(item.id)).map((item) => (
           <button
@@ -211,6 +232,36 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         onNavigate={onNavigate}
         onSpaceChange={onSpaceChange}
       />
+    </div>
+  );
+}
+
+/* 🔴 RED-OS-Boot — kurzer System-Start beim ersten Laden der Session:
+ * Logo, Ring, „RED OS wird gestartet". Klick überspringt; bei
+ * „Animation aus" oder reduced-motion erscheint er gar nicht.
+ * Merker in sessionStorage → nur einmal pro Sitzung, nie beim
+ * Navigieren. Reines CSS (red-boot-* in index.css). */
+function RedBoot({ anAus }: { anAus: boolean }) {
+  const [sichtbar, setSichtbar] = useState(
+    () => anAus && sessionStorage.getItem("redOs.booted") !== "1",
+  );
+
+  useEffect(() => {
+    if (!sichtbar) return;
+    sessionStorage.setItem("redOs.booted", "1");
+    const t = setTimeout(() => setSichtbar(false), 1900);
+    return () => clearTimeout(t);
+  }, [sichtbar]);
+
+  if (!sichtbar) return null;
+  return (
+    <div className="red-boot" onClick={() => setSichtbar(false)} role="presentation">
+      <div className="red-boot-kern">
+        <span className="red-boot-ring" aria-hidden="true" />
+        <span className="red-boot-logo">R</span>
+      </div>
+      <strong>RED OS</strong>
+      <small>Dein persönliches Betriebssystem wird gestartet …</small>
     </div>
   );
 }

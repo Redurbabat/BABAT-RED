@@ -1,7 +1,7 @@
 import {
-  ANIM_LEVELS, DESIGN_MODES, THREE_LEVELS, setLook, useRedLook,
+  ANIM_LEVELS, DESIGN_MODES, ECKEN_STILE, NAV_STILE, THREE_LEVELS, setLook, useRedLook,
 } from "../../../settings/redLook";
-import type { AnimLevel, DesignMode, ThreeLevel } from "../../../settings/redLook";
+import type { AnimLevel, DesignMode, EckenStil, NavStil, ThreeLevel } from "../../../settings/redLook";
 
 /* 🎨 RED-Look-Panel — schaltet Display-Modus, Animations- & 3D-Level.
  * Wirkt sofort global (settings/redLook → data-Attribute am <html>).
@@ -49,6 +49,20 @@ export function RedLookPanel() {
         options={THREE_LEVELS}
         value={look.three}
         onChange={(v) => setLook({ three: v as ThreeLevel })}
+      />
+
+      <Segment
+        title="Ecken"
+        options={ECKEN_STILE}
+        value={look.ecken}
+        onChange={(v) => setLook({ ecken: v as EckenStil })}
+      />
+
+      <Segment
+        title="Navigation"
+        options={NAV_STILE}
+        value={look.nav}
+        onChange={(v) => setLook({ nav: v as NavStil })}
       />
 
       <p style={{ fontSize: 12, opacity: 0.55, margin: 0 }}>
