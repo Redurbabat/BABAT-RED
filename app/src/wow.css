@@ -547,3 +547,52 @@
   display: block;
 }
 .wow-shell > .wow-gargantua { z-index: 0; }
+
+/* ---------- 🧊 Echte 3D-Tiefe (Pointer-Parallax + räumliche Panels) ----------
+   --tiefe-x/--tiefe-y (-1…1) kommen von ParallaxTiefe.tsx; ohne die
+   Variablen (Fallback 0) steht alles still. Ebenen bewegen sich
+   gegenläufig zur Maus, hinten am stärksten → Tiefenstaffelung. */
+.wow-shell > .wow-gargantua {
+  transform: translate3d(calc(var(--tiefe-x, 0) * -22px), calc(var(--tiefe-y, 0) * -14px), 0) scale(1.05);
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+.wow-shell > .wow-aurora {
+  transform: translate3d(calc(var(--tiefe-x, 0) * -14px), calc(var(--tiefe-y, 0) * -9px), 0) scale(1.03);
+  transition: transform 0.3s ease-out;
+}
+.wow-shell > .red-background {
+  transform: translate3d(calc(var(--tiefe-x, 0) * -7px), calc(var(--tiefe-y, 0) * -4px), 0);
+  transition: transform 0.35s ease-out;
+}
+
+/* Full-3D-Modus: Panels bekommen räumliche Tiefe (Perspektive + Hover-Lift). */
+html[data-red-mode="full3d"] .red-main-frame { perspective: 1400px; }
+html[data-red-mode="full3d"] .red-ui-panel,
+html[data-red-mode="full3d"] .panel,
+html[data-red-mode="full3d"] .red-stat-card,
+html[data-red-mode="full3d"] .wow-card,
+html[data-red-mode="full3d"] .atlas-station-karte {
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+html[data-red-mode="full3d"] .red-ui-panel:hover,
+html[data-red-mode="full3d"] .panel:hover,
+html[data-red-mode="full3d"] .red-stat-card:hover,
+html[data-red-mode="full3d"] .wow-card:hover,
+html[data-red-mode="full3d"] .atlas-station-karte:hover {
+  transform: translateY(-3px) translateZ(26px);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.55),
+    0 0 0 1px color-mix(in srgb, var(--active-accent, #7dd3fc) 26%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wow-shell > .wow-gargantua,
+  .wow-shell > .wow-aurora,
+  .wow-shell > .red-background { transform: none; transition: none; }
+  html[data-red-mode="full3d"] .red-ui-panel:hover,
+  html[data-red-mode="full3d"] .panel:hover,
+  html[data-red-mode="full3d"] .red-stat-card:hover,
+  html[data-red-mode="full3d"] .wow-card:hover,
+  html[data-red-mode="full3d"] .atlas-station-karte:hover { transform: none; }
+}

@@ -135,3 +135,16 @@ export function gargantuaAn(look: RedLook): boolean {
     look.three !== "off"
   );
 }
+
+/** Läuft das Pointer-Parallax (echte 3D-Tiefe zwischen den Ebenen)?
+ * In den filmischen Modi sowie immer bei 3D-Level „Ganzes System";
+ * nie ohne Animation/3D. prefers-reduced-motion prüft die Komponente. */
+export function parallaxAn(look: RedLook): boolean {
+  if (look.anim === "off" || look.three === "off") return false;
+  return (
+    look.mode === "full3d" ||
+    look.mode === "cinematic" ||
+    look.mode === "interstellar" ||
+    look.three === "fullSystem"
+  );
+}
