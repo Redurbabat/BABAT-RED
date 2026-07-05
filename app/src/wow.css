@@ -536,3 +536,14 @@
   50% { box-shadow: 0 0 0 6px rgba(251, 113, 133, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .mic-an { animation: none; } }
+
+/* ---------- 🕳️ Gargantua (Interstellar-Schwarzes-Loch) ---------- */
+.wow-gargantua {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+.wow-shell > .wow-gargantua { z-index: 0; }

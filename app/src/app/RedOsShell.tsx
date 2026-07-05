@@ -7,6 +7,8 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, SPACES } from "./redOsSpaces";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
+import { Gargantua } from "../components/wow/Gargantua";
+import { gargantuaAn, useRedLook } from "../settings/redLook";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -26,6 +28,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [db, update] = useDB();
   const space = getSpace(activeSpace);
   const reduceMotion = useReducedMotion();
+  const look = useRedLook();
 
   useEffect(() => {
     localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
@@ -52,7 +55,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
   return (
     <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle}>
-      <AuroraBackground accent={space.accent} />
+      {gargantuaAn(look) ? (
+        <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={space.accent} />
+      ) : (
+        <AuroraBackground accent={space.accent} />
+      )}
       <div className="red-background" aria-hidden="true" />
       <aside className="red-sidebar" aria-label="RED OS Spaces">
         <div className="red-brand">
