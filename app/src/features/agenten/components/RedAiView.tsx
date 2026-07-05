@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { dbStore } from "../../../database/store";
 import { AGENTS, findAgent, type RedAgent } from "../data/agents";
+import { leseAgenten, mitAnpassung } from "../services/AgentConfigService";
 import { chatMitAgent, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
 import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
 import { leseRedOs, ros, offeneAufgaben } from "../../wissen/services/WissenService";
@@ -35,7 +36,8 @@ const CLOUD_PRESETS: CloudPreset[] = [
 export function RedAiView({ showToast }: { showToast: (msg: string) => void }) {
   const [db, update] = useDB();
   const [agentId, setAgentId] = useState<string | null>(null);
-  const agent = agentId ? findAgent(agentId) : null;
+  const agentRoh = agentId ? findAgent(agentId) : null;
+  const agent = agentRoh ? mitAnpassung(db, agentRoh) : null;
 
   if (agent) {
     return <AgentChat agent={agent} onZurueck={() => setAgentId(null)} onWechsel={(id) => setAgentId(id)} showToast={showToast} />;
@@ -53,7 +55,7 @@ export function RedAiView({ showToast }: { showToast: (msg: string) => void }) {
 
       {/* Agenten-Raster */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 10, marginBottom: 16 }}>
-        {AGENTS.map((a) => (
+        {leseAgenten(db).map((a) => (
           <div
             key={a.id}
             className="glass"

@@ -28,7 +28,7 @@
 | S6 | Performance-Profile (Battery Saver/Balanced/High/Ultra) → mappen auf Anim/3D/Effekte | ✅ 2026-07-05 (als Stufe 5; `settings/redPerformance.ts`; FPS-Anzeige kommt mit dem Developer-Panel S10) |
 | S7 | Sound-Design (UI-Sounds aus/minimal/sci-fi, Web Audio, Standard AUS) | offen |
 | S8 | Atlas-/Brain-/Universe-Feineinstellungen (Layer, Graph-Stile: Galaxy/Tree/Mindmap, Linien-Animation) | offen |
-| S9 | Agenten-Personalisierung (Farbe/Rolle/Persönlichkeit je Agent, in `DB.redOs`) | offen |
+| S9 | Agenten-Personalisierung (Name/Farbe/Rolle/Persönlichkeit je Agent, in `DB.redOs.agentenConfig`) | ✅ 2026-07-05 (als Stufe 8; fliesst in Council, Chat UND System-Prompts; Chat-Verläufe bleiben an stabiler ID) |
 | S10 | Developer-Panel (FPS, Speicher, DB-Inspektor, KI-Anbieter-Status) | ✅ 2026-07-05 (als Stufe 7; read-only, Tresor/Tagebuch ausgeschlossen, Keys nie sichtbar) |
 
 ## Was S1 konkret liefert

@@ -1,6 +1,8 @@
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { AGENTS } from "../features/agenten/data/agents";
+import { leseAgenten } from "../features/agenten/services/AgentConfigService";
+import { AgentenAnpassen } from "../features/agenten/components/AgentenAnpassen";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../features/schule/services/SchuleService";
@@ -442,7 +444,7 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
 
       <h3 className="wow-section-title" style={{ marginTop: 24 }}>🛰 Dein Team · {AGENTS.length} Agenten</h3>
       <div className="wow-grid cols-3 wow-scene">
-        {AGENTS.map((agent) => {
+        {leseAgenten(db).map((agent) => {
           const b = befunde[agent.id];
           return (
             <TiltCard
@@ -460,6 +462,10 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
           );
         })}
       </div>
+
+      {/* 🎨 RED OS S9: Agenten-Personalisierung */}
+      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🎨 Agenten anpassen</h3>
+      <AgentenAnpassen showToast={() => {}} />
     </div>
   );
 }
