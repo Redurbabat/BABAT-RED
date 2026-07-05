@@ -329,10 +329,10 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
  * Spaces ohne Eintrag (documents, settings) bleiben bewusst ruhig. */
-export type SignaturArt = "partikel" | "netz" | "puls" | "orbit";
+export type SignaturArt = "partikel" | "netz" | "puls" | "orbit" | "blitz";
 export const SIGNATUR_ART: Partial<Record<SpaceId, SignaturArt>> = {
   dashboard: "orbit",
-  learning: "partikel",
+  learning: "blitz",
   finance: "partikel",
   knowledge: "netz",
   projects: "orbit",

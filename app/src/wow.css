@@ -548,6 +548,48 @@
 }
 .wow-shell > .wow-gargantua { z-index: 0; }
 
+/* ---------- 🖼️ Eigener Bild-/Video-Hintergrund pro Space ----------
+   Vollbild hinter dem Inhalt; Dunkel-Verlauf hält Text lesbar. */
+.wow-medienbg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.wow-shell > .wow-medienbg { z-index: 0; }
+.wow-medienbg img,
+.wow-medienbg video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.wow-medienbg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(2, 4, 10, 0.55), rgba(2, 4, 10, 0.35) 40%, rgba(2, 4, 10, 0.72)),
+    radial-gradient(ellipse at 30% 20%, rgba(2, 4, 10, 0.25), transparent 60%);
+}
+
+/* Vorschau-Thumbnail in den Einstellungen */
+.medienbg-vorschau {
+  width: 52px;
+  height: 32px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--wow-stroke, rgba(255, 255, 255, 0.12));
+  flex: 0 0 auto;
+}
+.medienbg-vorschau img,
+.medienbg-vorschau video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 /* ---------- ✨ Space-Signatur (eigene Effekt-Handschrift pro Space) ----------
    Liegt ÜBER Aurora/Gargantua/Gitter, UNTER dem Inhalt (Sidebar/Main
    sind position:relative mit höherem Stapel-Kontext). Sehr leise Alpha,
@@ -583,6 +625,10 @@
   transform: translate3d(calc(var(--tiefe-x, 0) * -10px), calc(var(--tiefe-y, 0) * -6px), 0);
   transition: transform 0.3s ease-out;
 }
+.wow-shell > .wow-medienbg {
+  transform: translate3d(calc(var(--tiefe-x, 0) * -16px), calc(var(--tiefe-y, 0) * -10px), 0) scale(1.04);
+  transition: transform 0.3s ease-out;
+}
 
 /* Full-3D-Modus: Panels bekommen räumliche Tiefe (Perspektive + Hover-Lift). */
 html[data-red-mode="full3d"] .red-main-frame { perspective: 1400px; }
@@ -604,11 +650,74 @@ html[data-red-mode="full3d"] .atlas-station-karte:hover {
     0 0 0 1px color-mix(in srgb, var(--active-accent, #7dd3fc) 26%, transparent);
 }
 
+/* ---------- 🎬 Nolan-Modus: Filmkorn + Vignette (echtes Kino-Gefühl) ----------
+   Korn liegt als hauchdünne Rausch-Ebene ÜBER dem Inhalt (mix-blend),
+   die Vignette dunkelt die Ränder ab — beides pointer-events-frei.
+   Bei „Animation aus" oder reduced-motion steht das Korn still. */
+html[data-red-mode="nolan"] .wow-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 398;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+html[data-red-mode="nolan"] .wow-shell::after {
+  content: "";
+  position: fixed;
+  inset: -80px;
+  z-index: 399;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  animation: nolan-korn 0.85s steps(4) infinite;
+}
+@keyframes nolan-korn {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-22px, 14px); }
+  50% { transform: translate(16px, -18px); }
+  75% { transform: translate(-10px, -8px); }
+  100% { transform: translate(0, 0); }
+}
+html[data-red-mode="nolan"][data-anim="off"] .wow-shell::after { animation: none; }
+
+/* ---------- 🌆 Cyber-Modus: Scanlines + dosiertes Neon ---------- */
+html[data-red-mode="cyber"] .wow-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 399;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0 2px,
+    rgba(0, 0, 0, 0.14) 2px 3px
+  );
+  opacity: 0.55;
+}
+html[data-red-mode="cyber"] .red-ui-panel,
+html[data-red-mode="cyber"] .panel,
+html[data-red-mode="cyber"] .red-stat-card,
+html[data-red-mode="cyber"] .wow-card {
+  border-color: color-mix(in srgb, var(--active-accent, #22d3ee) 38%, transparent);
+  box-shadow: 0 0 20px -8px color-mix(in srgb, var(--active-accent, #22d3ee) 60%, transparent);
+}
+html[data-red-mode="cyber"] .red-topbar strong,
+html[data-red-mode="cyber"] .red-brand-copy strong {
+  text-shadow: 0 0 14px color-mix(in srgb, var(--active-accent, #22d3ee) 70%, transparent);
+}
+html[data-red-mode="cyber"] .red-space-item.active {
+  box-shadow: inset 0 0 16px -8px color-mix(in srgb, var(--space-accent, #22d3ee) 80%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html[data-red-mode="nolan"] .wow-shell::after { animation: none; }
   .wow-shell > .wow-gargantua,
   .wow-shell > .wow-aurora,
   .wow-shell > .red-background,
-  .wow-shell > .wow-signatur { transform: none; transition: none; }
+  .wow-shell > .wow-signatur,
+  .wow-shell > .wow-medienbg { transform: none; transition: none; }
   html[data-red-mode="full3d"] .red-ui-panel:hover,
   html[data-red-mode="full3d"] .panel:hover,
   html[data-red-mode="full3d"] .red-stat-card:hover,

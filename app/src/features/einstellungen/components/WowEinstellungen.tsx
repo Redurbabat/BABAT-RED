@@ -6,6 +6,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { Toggle, WowSection, WowRow } from "../../../components/wow/WowBits";
 import { KiPersoenlichkeitSektion } from "./KiPersoenlichkeitSektion";
 import { RedLookPanel } from "../../ecosystem/components/RedLookPanel";
+import { MedienHintergruende } from "./MedienHintergruende";
 import {
   LANGS, THEMES, THEME_LABELS, applyFontSize, saveProfil, setFontSize,
   toggleDark, applyPresetTheme, resetTheme, saveSettings, setLang,
@@ -102,6 +103,12 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
           <strong> Cinematic</strong> oder <strong>Full 3D</strong> (3D nicht „Aus").
         </p>
         <RedLookPanel />
+      </WowSection>
+
+      <WowSection title="Eigene Hintergründe pro Space (Bild / Video)" icon="🖼️">
+        <div style={{ padding: "12px 16px 16px" }}>
+          <MedienHintergruende showToast={showToast} />
+        </div>
       </WowSection>
 
       {/* Arbeit */}

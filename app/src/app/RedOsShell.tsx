@@ -10,7 +10,9 @@ import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { Gargantua } from "../components/wow/Gargantua";
 import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
 import { SpaceSignatur } from "../components/wow/SpaceSignatur";
+import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { gargantuaAn, signaturAn, useRedLook } from "../settings/redLook";
+import { useSpaceMedien } from "../settings/spaceMedia";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -31,6 +33,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const space = getSpace(activeSpace);
   const reduceMotion = useReducedMotion();
   const look = useRedLook();
+  const medien = useSpaceMedien();
+  const medium = medien.get(activeSpace);
 
   useEffect(() => {
     localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
@@ -58,7 +62,9 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   return (
     <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle}>
       <ParallaxTiefe />
-      {gargantuaAn(look) ? (
+      {medium ? (
+        <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
+      ) : gargantuaAn(look) ? (
         <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={space.accent} />
       ) : (
         <AuroraBackground accent={space.accent} />
