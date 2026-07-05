@@ -37,6 +37,11 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const [aus, setAus] = useState<Set<UniTyp>>(new Set());
   const [hoverInfo, setHoverInfo] = useState<UniKnoten | null>(null);
   const [fokusInfo, setFokusInfo] = useState<UniKnoten | null>(null);
+  // ⏸ HUD-Steuerung (wie in der Referenz: PAUSE / CENTER)
+  const [pausiert, setPausiert] = useState(false);
+  const pauseRef = useRef(false);
+  pauseRef.current = pausiert;
+  const steuerRef = useRef<{ zentrieren: () => void } | null>(null);
   // 🗺️ Graph-Stil (RED OS S8): Galaxy (Kräfte), Kugel, Scheibe, Baum
   const [stil, setStil] = useState<GraphStil>(() => {
     try {
@@ -210,6 +215,17 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     window.addEventListener("resize", resize);
 
     let yaw = 0.6, pitch = -0.28, zoom = 1;
+    // Sim-Zeit: friert bei ⏸ ein (Kamera/Hover laufen weiter)
+    let simT = 0, letztesT = 0;
+    const knotenJeHub = new Map<string, number>();
+    for (const k of knoten) {
+      if (k.typ !== "hub" && k.typ !== "zentrum") knotenJeHub.set(k.hub, (knotenJeHub.get(k.hub) || 0) + 1);
+    }
+    const totalKanten = Math.max(1, kanten.length);
+    const hexA = (hex: string, a: number) => {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${Math.max(0, Math.min(1, a))})`;
+    };
     let yawVel = 0, pitchVel = 0;
     let dragging = false, lastX = 0, lastY = 0;
     let mausX = -1, mausY = -1;
@@ -307,6 +323,71 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       ctx.globalAlpha = 1;
     };
 
+    /* 🧵 Kanten als gebogene Fasern: deterministische Biegung je Kante,
+     * quadratische Bézier-Auswertung für Linie, Partikel und Pulse. */
+    const biegung = (i: number) => hash("kante" + i) - 0.5;
+    const kurvenPunkt = (a: Proj, b: Proj, i: number, u: number) => {
+      const dx = b.sx - a.sx, dy = b.sy - a.sy;
+      const d = Math.max(1, Math.hypot(dx, dy));
+      const o = biegung(i) * Math.min(70, d * 0.35);
+      const cx2 = (a.sx + b.sx) / 2 + (-dy / d) * o;
+      const cy2 = (a.sy + b.sy) / 2 + (dx / d) * o;
+      const v = 1 - u;
+      return { x: v * v * a.sx + 2 * v * u * cx2 + u * u * b.sx, y: v * v * a.sy + 2 * v * u * cy2 + u * u * b.sy, cx: cx2, cy: cy2 };
+    };
+
+    /* 💥 Neuron-Knoten (Nutzer-Referenz „Second Brain"): heller Kern-Glow
+     * plus feine Faser-Strahlen, die im Takt der Sim-Zeit atmen. */
+    const zeichneNeuron = (pr: Proj, dim: boolean, tSim: number) => {
+      const { k, sx, sy, depth, scale } = pr;
+      const istHub = k.typ === "hub";
+      const r = (istHub ? 7.5 : 3 + Math.min(6, k.grad * 0.8)) * scale * 0.9;
+      const tiefenA = dim ? 0.14 : 0.5 + Math.max(0, depth) * 0.5;
+      const ph = hash(k.id) * Math.PI * 2;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const strahlen = istHub ? 16 : k.grad >= 3 ? 10 : 7;
+      ctx.lineWidth = 0.8;
+      for (let i = 0; i < strahlen; i++) {
+        const wk = ph + (i / strahlen) * Math.PI * 2 + Math.sin(tSim * 0.0004 + i) * 0.05;
+        const puls = reduce ? 0.75 : 0.55 + 0.45 * Math.sin(tSim * 0.0011 + ph * 3 + i * 1.7);
+        const L = r * (1.6 + 1.6 * puls);
+        const x2 = sx + Math.cos(wk) * L, y2 = sy + Math.sin(wk) * L;
+        ctx.strokeStyle = hexA(k.farbe, tiefenA * 0.5 * puls);
+        ctx.beginPath();
+        ctx.moveTo(sx + Math.cos(wk) * r * 0.6, sy + Math.sin(wk) * r * 0.6);
+        ctx.quadraticCurveTo(sx + Math.cos(wk + 0.18) * L * 0.6, sy + Math.sin(wk + 0.18) * L * 0.6, x2, y2);
+        ctx.stroke();
+        if (i % 2 === 0) {
+          ctx.globalAlpha = tiefenA * puls * 0.9;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(x2, y2, 1.2, 1.2);
+          ctx.globalAlpha = 1;
+        }
+      }
+      const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 2.2);
+      g.addColorStop(0, `rgba(255,255,255,${0.85 * tiefenA})`);
+      g.addColorStop(0.3, hexA(k.farbe, 0.75 * tiefenA));
+      g.addColorStop(1, hexA(k.farbe, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      if (k.typ === "ghost") {
+        ctx.globalAlpha = dim ? 0.15 : 0.7;
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = k.farbe;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r + 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+      }
+      return r;
+    };
+
     /* ✨ Licht-Pulse: kleine Lichtpunkte wandern über die Kanten —
      * sichtbarer „Datenfluss" durch die Galaxie. Deterministisch geseedet. */
     let pulsSeed = 29;
@@ -328,8 +409,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         if (!a || !b) continue;
         const u0 = (t - p.start) / p.dauer;
         const u = u0 * u0 * (3 - 2 * u0); // ease-in-out
-        const x = a.sx + (b.sx - a.sx) * u;
-        const y = a.sy + (b.sy - a.sy) * u;
+        const pkt = kurvenPunkt(a, b, p.kante, u);
+        const x = pkt.x, y = pkt.y;
         const tiefe = a.depth + (b.depth - a.depth) * u;
         const farbe = b.k.farbe;
         ctx.globalAlpha = (hoverAktiv ? 0.25 : 0.75) * (0.35 + Math.max(0, tiefe) * 0.65) * Math.sin(Math.PI * Math.min(1, u0));
@@ -351,26 +432,40 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       const anker = hover ?? fokus; // Hover ODER fokussierter Knoten hebt sein Netz hervor
       const nb = anker ? nachbarn(anker.id) : null;
 
-      // Kanten
-      for (const e of kanten) {
+      // Kanten: gebogene Fasern + schimmernde Partikel-Strömе entlang der Kurve
+      kanten.forEach((e, i) => {
         const a = projMap.get(e.von), b = projMap.get(e.zu);
-        if (!a || !b) continue;
+        if (!a || !b) return;
         const aktiv = anker && (e.von === anker.id || e.zu === anker.id);
         const tiefe = (a.depth + b.depth) / 2;
-        const alpha = aktiv ? 0.75 : Math.max(0.03, 0.05 + tiefe * 0.1) * (anker ? 0.35 : 1);
-        ctx.strokeStyle = e.art === "link" ? `rgba(196,181,253,${alpha})`
-          : e.art === "tag" ? `rgba(240,171,252,${alpha})`
-          : `rgba(148,163,184,${alpha * 0.8})`;
-        ctx.lineWidth = aktiv ? 1.6 : 0.8;
+        const alpha = aktiv ? 0.8 : Math.max(0.035, 0.055 + tiefe * 0.1) * (anker ? 0.3 : 1);
+        const farbe = e.art === "link" ? "#c4b5fd" : e.art === "tag" ? "#f0abfc" : "#94a3b8";
+        const c = kurvenPunkt(a, b, i, 0.5);
+        ctx.strokeStyle = hexA(farbe, alpha * (e.art === "struktur" ? 0.65 : 1));
+        ctx.lineWidth = aktiv ? 1.4 : 0.7;
         ctx.beginPath();
         ctx.moveTo(a.sx, a.sy);
-        ctx.lineTo(b.sx, b.sy);
+        ctx.quadraticCurveTo(c.cx, c.cy, b.sx, b.sy);
         ctx.stroke();
-      }
+        // Partikel-Faser (Referenz: Ströme aus Lichtpünktchen statt Volltonlinie)
+        const d = Math.hypot(b.sx - a.sx, b.sy - a.sy);
+        const n = Math.min(14, Math.floor(d / 22));
+        if (n > 1) {
+          ctx.fillStyle = farbe;
+          for (let sIdx = 1; sIdx < n; sIdx++) {
+            const u = sIdx / n;
+            const pkt = kurvenPunkt(a, b, i, u);
+            const schimmer = reduce ? 0.5 : 0.3 + 0.7 * Math.abs(Math.sin(t * 0.0016 + i * 2.1 + sIdx * 0.9));
+            ctx.globalAlpha = Math.min(1, alpha * 1.7) * schimmer;
+            ctx.fillRect(pkt.x, pkt.y, 1.1, 1.1);
+          }
+          ctx.globalAlpha = 1;
+        }
+      });
 
-      // Licht-Pulse über den Kanten (nicht bei reduced-motion)
+      // Licht-Pulse über den Kanten (nicht bei reduced-motion; ⏸ friert ein)
       if (!reduce) {
-        fuellePulse(t);
+        if (!pauseRef.current) fuellePulse(t);
         zeichnePulse(t, projMap, !!anker);
       }
 
@@ -381,44 +476,41 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         if (k.typ === "zentrum") {
           // Das Zentrum ist ein schwarzes Loch — alles kreist darum
           zeichneSchwarzesLoch(sx, sy, 15 * scale, t, !!dim0);
-          ctx.globalAlpha = dim0 ? 0.25 : 0.95;
-          ctx.fillStyle = "#e6eaf5";
-          ctx.font = "13px system-ui, sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("RED OS", sx, sy - 15 * scale - 26);
+          ctx.globalAlpha = dim0 ? 0.25 : 0.95;
+          ctx.fillStyle = "#f5f7ff";
+          ctx.font = "700 12px ui-monospace, SFMono-Regular, monospace";
+          ctx.fillText("RED OS", sx, sy - 15 * scale - 30);
+          ctx.globalAlpha = dim0 ? 0.15 : 0.55;
+          ctx.font = "9px ui-monospace, SFMono-Regular, monospace";
+          ctx.fillText(`${knoten.length - 1} KNOTEN · ${kanten.length} FASERN`, sx, sy - 15 * scale - 19);
           ctx.globalAlpha = 1;
           continue;
         }
-        const gross = k.typ === "hub" ? 9 : 4 + Math.min(7, k.grad * 0.9);
-        const r = gross * scale * 0.8;
-        const dim = dim0;
-        ctx.globalAlpha = dim ? 0.15 : 0.45 + Math.max(0, depth) * 0.55;
-        ctx.fillStyle = k.farbe;
-        ctx.shadowColor = k.farbe;
-        ctx.shadowBlur = dim ? 0 : 10 * scale;
-        ctx.beginPath();
-        ctx.arc(sx, sy, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        if (k.typ === "ghost") {
-          ctx.globalAlpha = dim ? 0.15 : 0.7;
-          ctx.setLineDash([3, 3]);
-          ctx.strokeStyle = k.farbe;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(sx, sy, r + 2, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-        const label = k.typ === "hub" || anker?.id === k.id ||
-          (!hover && depth > 0.35 && k.grad >= 3);
-        if (label) {
-          ctx.globalAlpha = dim ? 0.2 : 0.92;
-          ctx.fillStyle = "#e6eaf5";
-          ctx.font = `${k.typ === "hub" ? 12 : 11}px system-ui, sans-serif`;
+        const dim = dim0 as boolean;
+        const r = zeichneNeuron(pr, !!dim, t);
+        // Labels im Referenz-Stil: Monospace, Hubs mit echter Statistik
+        if (k.typ === "hub") {
+          const anzahl = knotenJeHub.get(k.id) || 0;
+          const akt = ((k.grad / totalKanten) * 100).toFixed(1);
           ctx.textAlign = "center";
-          const t = k.titel.length > 24 ? k.titel.slice(0, 23) + "…" : k.titel;
-          ctx.fillText(t, sx, sy - r - 5);
+          ctx.globalAlpha = dim ? 0.25 : 0.95;
+          ctx.fillStyle = k.farbe;
+          ctx.font = "700 11px ui-monospace, SFMono-Regular, monospace";
+          ctx.fillText(k.titel.toUpperCase(), sx, sy - r * 2.2 - 14);
+          ctx.globalAlpha = dim ? 0.15 : 0.6;
+          ctx.fillStyle = "#e6eaf5";
+          ctx.font = "9px ui-monospace, SFMono-Regular, monospace";
+          ctx.fillText(`${anzahl} KNOTEN · AKTIVITÄT ${akt}%`, sx, sy - r * 2.2 - 3);
+          ctx.globalAlpha = 1;
+        } else if (anker?.id === k.id || (!hover && depth > 0.35 && k.grad >= 3)) {
+          ctx.textAlign = "center";
+          ctx.globalAlpha = dim ? 0.2 : 0.9;
+          ctx.fillStyle = "#e6eaf5";
+          ctx.font = "10px ui-monospace, SFMono-Regular, monospace";
+          const tx = k.titel.length > 24 ? k.titel.slice(0, 23) + "…" : k.titel;
+          ctx.fillText(tx, sx, sy - r - 7);
+          ctx.globalAlpha = 1;
         }
       }
       ctx.globalAlpha = 1;
@@ -436,12 +528,26 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       return best?.k ?? null;
     };
 
+    // HUD: ◎ Zentrieren setzt Kamera + Fokus zurück (Referenz: CENTER)
+    steuerRef.current = {
+      zentrieren: () => {
+        fokus = null;
+        setFokusInfo(null);
+        blickZiel = { x: 0, y: 0, z: 0 };
+        zoomZiel = 1;
+        yaw = 0.6; pitch = -0.28; yawVel = 0; pitchVel = 0;
+      },
+    };
+
     let raf = 0;
     const loop = (t: number) => {
+      const dt = letztesT ? Math.min(250, t - letztesT) : 16; // 250: auch bei <10fps läuft die Sim in Echtzeit
+      letztesT = t;
+      if (!pauseRef.current) simT += dt; // ⏸ friert Drift/Fasern/Pulse ein
       if (!dragging) {
         yaw += yawVel; pitch += pitchVel;
         yawVel *= 0.95; pitchVel *= 0.95;
-        if (!reduce && Math.abs(yawVel) < 0.0004) yaw += 0.0022; // Auto-Rotation
+        if (!reduce && !pauseRef.current && Math.abs(yawVel) < 0.0004) yaw += 0.00014 * dt; // Auto-Rotation, zeitbasiert (fps-unabhängig)
       }
       pitch = Math.max(-1.2, Math.min(1.2, pitch));
       // Kamera gleitet weich zu Fokus-Ziel und Zoom-Ziel
@@ -449,14 +555,14 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       blick.y += (blickZiel.y - blick.y) * 0.08;
       blick.z += (blickZiel.z - blick.z) * 0.08;
       zoom += (zoomZiel - zoom) * 0.08;
-      projiziere(t);
+      projiziere(simT);
       const hv = findeHover();
       if (hv?.id !== hoverRef.current?.id) {
         hoverRef.current = hv;
         setHoverInfo(hv);
       }
       canvas.style.cursor = hv ? "pointer" : dragging ? "grabbing" : "grab";
-      zeichne(t);
+      zeichne(simT);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -556,6 +662,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 
       <div ref={wrapRef} className="uni-scene" style={{ marginTop: 18, position: "relative" }}>
         <div className="uni-stars" aria-hidden="true" />
+        {/* HUD wie in der Referenz: PAUSE · CENTER · Zoom-Hinweis */}
+        <div style={{ position: "absolute", top: 12, left: 14, zIndex: 3, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <button className="wow-chip" onClick={() => setPausiert((v) => !v)} aria-pressed={pausiert}>
+            {pausiert ? "▶ Weiter" : "⏸ Pause"}
+          </button>
+          <button className="wow-chip" onClick={() => steuerRef.current?.zentrieren()}>◎ Zentrieren</button>
+          <small style={{ color: "var(--wow-muted)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: "ui-monospace, monospace" }}>
+            Ziehen = drehen · Scrollen = zoomen
+          </small>
+        </div>
         {datenKnoten.length < 2 ? (
           <p style={{ color: "var(--wow-muted)", zIndex: 2, position: "relative", padding: 40, textAlign: "center" }}>
             Noch fast leer — schreib Notizen mit [[Wikilinks]] und #tags, leg Ziele, Gewohnheiten
