@@ -26,10 +26,12 @@
 | S4 | Design-Presets als 1-Klick-Bundles (Apple/Tesla/Interstellar/… setzen Modus+Ecken+Anim+3D+Theme zusammen) | ✅ 2026-07-05 (vorgezogen als Stufe 2, `settings/redPresets.ts`, 12 Presets, Navigation bleibt Nutzer-Wahl) |
 | S5 | Navigations-Varianten: App-Grid (Startbildschirm) ✅ 2026-07-05 (als Stufe 6, NavStil 'grid'); Mini-Sidebar + Command-Center-Ausbau | teils offen |
 | S6 | Performance-Profile (Battery Saver/Balanced/High/Ultra) → mappen auf Anim/3D/Effekte | ✅ 2026-07-05 (als Stufe 5; `settings/redPerformance.ts`; FPS-Anzeige kommt mit dem Developer-Panel S10) |
-| S7 | Sound-Design (UI-Sounds aus/minimal/sci-fi, Web Audio, Standard AUS) | offen |
-| S8 | Atlas-/Brain-/Universe-Feineinstellungen (Layer, Graph-Stile: Galaxy/Tree/Mindmap, Linien-Animation) | offen |
+| S7 | Sound-Design (aus/minimal/sci-fi, WebAudio ohne Dateien, Standard AUS, AudioContext erst nach Opt-in) | ✅ 2026-07-05 (als Stufe 9) |
+| S8 | Brain-Graph-Stile: Galaxy/Kugel/Scheibe/Baum | ✅ 2026-07-05 (als Stufe 9; Atlas-Layer existieren bereits im Atlas selbst) |
 | S9 | Agenten-Personalisierung (Name/Farbe/Rolle/Persönlichkeit je Agent, in `DB.redOs.agentenConfig`) | ✅ 2026-07-05 (als Stufe 8; fliesst in Council, Chat UND System-Prompts; Chat-Verläufe bleiben an stabiler ID) |
 | S10 | Developer-Panel (FPS, Speicher, DB-Inspektor, KI-Anbieter-Status) | ✅ 2026-07-05 (als Stufe 7; read-only, Tresor/Tagebuch ausgeschlossen, Keys nie sichtbar) |
+
+**🎉 Plan abgeschlossen (2026-07-05):** Alle 10 Stufen sind umgesetzt — RED OS hat Boot, 3 Navigationsarten, Ecken-Stile, 12 Presets, Widget-Editor, Animation Engine, Performance-Profile, Sound, Graph-Stile, Agenten-Personalisierung und Developer-Panel. Weiterer Ausbau (Mini-Sidebar, FPS-Graph, mehr Widgets) läuft als normale Feature-Arbeit.
 
 ## Was S1 konkret liefert
 

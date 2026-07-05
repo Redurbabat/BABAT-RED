@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../hooks/useDB";
 import { AuroraBackground } from "../../components/wow/AuroraBackground";
-import { baueUniversum, UNI_FARBEN, UNI_TYP_LABEL } from "./UniversumGraph";
-import type { UniKnoten, UniTyp } from "./UniversumGraph";
+import { baueUniversum, GRAPH_STILE, UNI_FARBEN, UNI_TYP_LABEL } from "./UniversumGraph";
+import type { GraphStil, UniKnoten, UniTyp } from "./UniversumGraph";
 import type { TabId } from "../../app/redOsSpaces";
 
 /* ============================================================
@@ -37,11 +37,69 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const [aus, setAus] = useState<Set<UniTyp>>(new Set());
   const [hoverInfo, setHoverInfo] = useState<UniKnoten | null>(null);
   const [fokusInfo, setFokusInfo] = useState<UniKnoten | null>(null);
+  // 🗺️ Graph-Stil (RED OS S8): Galaxy (Kräfte), Kugel, Scheibe, Baum
+  const [stil, setStil] = useState<GraphStil>(() => {
+    try {
+      const v = localStorage.getItem("redOs.graphStil") as GraphStil | null;
+      return v && GRAPH_STILE.some((s) => s.id === v) ? v : "galaxy";
+    } catch { return "galaxy"; }
+  });
+  const stilWechseln = (v: GraphStil) => {
+    setStil(v);
+    try { localStorage.setItem("redOs.graphStil", v); } catch { /* Session-only */ }
+  };
 
-  /* ---------- Layout: Cluster-Kugeln + Kräfte-Entspannung (einmalig) ---------- */
+  /* ---------- Layout: Cluster-Kugeln + Kräfte-Entspannung (einmalig) ----------
+   * Stil-Varianten: galaxy (Kräfte), scheibe (galaxy, flachgedrückt wie eine
+   * Akkretionsscheibe), kugel (alle Daten auf einer Fibonacci-Sphäre),
+   * baum (Hierarchie: Zentrum → Hubs → Einträge in Ebenen). */
   const positionen = useMemo(() => {
     const pos = new Map<string, P3>();
     const hubs = knoten.filter((k) => k.typ === "hub");
+    const gold0 = Math.PI * (1 + Math.sqrt(5));
+
+    if (stil === "kugel") {
+      pos.set("zentrum", { x: 0, y: 0, z: 0 });
+      hubs.forEach((h, i) => {
+        const phi = (i / Math.max(1, hubs.length)) * Math.PI * 2;
+        pos.set(h.id, { x: Math.cos(phi) * 0.5, y: (hash(h.id) - 0.5) * 0.4, z: Math.sin(phi) * 0.5 });
+      });
+      const daten = knoten.filter((k) => k.typ !== "hub" && k.typ !== "zentrum");
+      const N = Math.max(1, daten.length);
+      daten.forEach((k, i) => {
+        const theta = Math.acos(1 - (2 * (i + 0.5)) / N);
+        const phi = gold0 * i;
+        pos.set(k.id, { x: Math.sin(theta) * Math.cos(phi) * 1.05, y: Math.sin(theta) * Math.sin(phi) * 1.05, z: Math.cos(theta) * 1.05 });
+      });
+      return pos;
+    }
+
+    if (stil === "baum") {
+      pos.set("zentrum", { x: 0, y: -1.05, z: 0 });
+      const nHubs = Math.max(1, hubs.length);
+      hubs.forEach((h, i) => {
+        pos.set(h.id, { x: (i / (nHubs - 1 || 1) - 0.5) * 2.2, y: -0.35, z: (hash(h.id) - 0.5) * 0.3 });
+      });
+      const jeHub0 = new Map<string, UniKnoten[]>();
+      for (const k of knoten) {
+        if (k.typ === "hub" || k.typ === "zentrum") continue;
+        (jeHub0.get(k.hub) ?? jeHub0.set(k.hub, []).get(k.hub)!).push(k);
+      }
+      for (const [hubId, kinder] of jeHub0) {
+        const hp = pos.get(hubId) ?? { x: 0, y: -0.35, z: 0 };
+        const proZeile = 4;
+        kinder.forEach((k, i) => {
+          const zeile = Math.floor(i / proZeile);
+          const spalte = i % proZeile;
+          pos.set(k.id, {
+            x: hp.x + (spalte / (proZeile - 1) - 0.5) * 0.75,
+            y: 0.25 + zeile * 0.28,
+            z: hp.z + (hash(k.id) - 0.5) * 0.35,
+          });
+        });
+      }
+      return pos;
+    }
     const hubPos = new Map<string, P3>();
     hubs.forEach((h, i) => {
       const phi = (i / Math.max(1, hubs.length)) * Math.PI * 2;
@@ -116,8 +174,15 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       }
     }
     ids.forEach((id, i) => pos.set(id, p[i]));
+    // 💿 Scheibe: das Galaxy-Layout flachdrücken — wie eine Akkretionsscheibe
+    if (stil === "scheibe") {
+      for (const [id, q] of pos) {
+        if (id === "zentrum") continue;
+        pos.set(id, { x: q.x * 1.15, y: q.y * 0.1, z: q.z * 1.15 });
+      }
+    }
     return pos;
-  }, [knoten, kanten]);
+  }, [knoten, kanten, stil]);
 
   /* ---------- Canvas-Renderer mit Interaktion ---------- */
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -516,6 +581,18 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             </div>
           );
         })()}
+      </div>
+
+      {/* Graph-Stil (RED OS S8) */}
+      <div className="atlas-layerbar" style={{ marginTop: 12, justifyContent: "center", flexWrap: "wrap" }}>
+        {GRAPH_STILE.map((s) => (
+          <button key={s.id} className={`wow-chip${stil === s.id ? " active" : ""}`}
+            aria-pressed={stil === s.id}
+            style={stil === s.id ? { outline: "2px solid var(--wow-accent)" } : undefined}
+            onClick={() => stilWechseln(s.id)}>
+            {s.ico} {s.label}
+          </button>
+        ))}
       </div>
 
       {/* Filter-Chips: Kategorien ein-/ausblenden */}

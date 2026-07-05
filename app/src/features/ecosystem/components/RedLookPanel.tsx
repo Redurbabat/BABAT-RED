@@ -4,6 +4,8 @@ import {
 import type { AnimLevel, DesignMode, EckenStil, NavStil, ThreeLevel } from "../../../settings/redLook";
 import { RED_PRESETS, presetAktiv } from "../../../settings/redPresets";
 import { PERF_PROFILE, profilAktiv } from "../../../settings/redPerformance";
+import { SOUND_STILE, setSoundStil, spieleErfolg, useSoundStil } from "../../../settings/redSound";
+import type { SoundStil } from "../../../settings/redSound";
 import { applyPresetTheme } from "../../einstellungen/services/EinstellungenService";
 import { useDB } from "../../../hooks/useDB";
 
@@ -13,6 +15,7 @@ import { useDB } from "../../../hooks/useDB";
 export function RedLookPanel() {
   const look = useRedLook();
   const [, update] = useDB();
+  const soundStil = useSoundStil();
 
   return (
     <div style={{ display: "grid", gap: 16 }}>
@@ -162,6 +165,29 @@ export function RedLookPanel() {
         value={look.nav}
         onChange={(v) => setLook({ nav: v as NavStil })}
       />
+
+      {/* 🔊 Sound-Design (S7): Standard AUS — reines Opt-in, WebAudio ohne Dateien. */}
+      <section className="wow-section">
+        <h3 className="wow-section-title">Sound</h3>
+        <div className="wow-section-body">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            {SOUND_STILE.map((s) => (
+              <button key={s.id} className="wow-chip"
+                onClick={() => { setSoundStil(s.id as SoundStil); if (s.id !== "aus") spieleErfolg(); }}
+                style={soundStil === s.id ? { outline: "2px solid var(--wow-accent)" } : undefined}>
+                {s.id === "aus" ? "🔇" : "🔊"} {s.label}
+              </button>
+            ))}
+            {soundStil !== "aus" && (
+              <button className="wow-chip" onClick={() => spieleErfolg()}>▶ Probe hören</button>
+            )}
+          </div>
+          <p style={{ fontSize: 12, opacity: 0.55, margin: "10px 0 0" }}>
+            Dezente UI-Klänge beim Space-Wechsel (WebAudio, keine Dateien).
+            Standard ist AUS — dein RED OS bleibt still, bis du es willst.
+          </p>
+        </div>
+      </section>
 
       <p style={{ fontSize: 12, opacity: 0.55, margin: 0 }}>
         Der Look gilt sofort und app-weit (lokal gespeichert). „Reduzierte Bewegung"
