@@ -136,6 +136,22 @@ export function gargantuaAn(look: RedLook): boolean {
   );
 }
 
+/** Läuft die Space-Signatur (eigene Effekt-Handschrift pro Space)?
+ * Folgt dem 3D-Level: „Nur Dashboard" / „Atlas + Universe" begrenzen auf
+ * die jeweiligen Spaces, „Ausgewählte"/„Ganzes System" erlauben alle mit
+ * Signatur. Ruhige/sparsame Modi (Minimal, Performance, Low Power, Nolan,
+ * Apple) bleiben bewusst ohne. prefers-reduced-motion prüft die Shell. */
+export function signaturAn(look: RedLook, spaceId: string): boolean {
+  if (look.anim === "off" || look.three === "off") return false;
+  if (
+    look.mode === "minimal" || look.mode === "performance" ||
+    look.mode === "lowPower" || look.mode === "nolan" || look.mode === "apple"
+  ) return false;
+  if (look.three === "dashboardOnly") return spaceId === "dashboard";
+  if (look.three === "atlasAndUniverse") return spaceId === "atlas" || spaceId === "dashboard";
+  return true;
+}
+
 /** Läuft das Pointer-Parallax (echte 3D-Tiefe zwischen den Ebenen)?
  * In den filmischen Modi sowie immer bei 3D-Level „Ganzes System";
  * nie ohne Animation/3D. prefers-reduced-motion prüft die Komponente. */

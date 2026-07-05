@@ -548,6 +548,20 @@
 }
 .wow-shell > .wow-gargantua { z-index: 0; }
 
+/* ---------- ✨ Space-Signatur (eigene Effekt-Handschrift pro Space) ----------
+   Liegt ÜBER Aurora/Gargantua/Gitter, UNTER dem Inhalt (Sidebar/Main
+   sind position:relative mit höherem Stapel-Kontext). Sehr leise Alpha,
+   pointer-events aus → stört nie. */
+.wow-signatur {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+.wow-shell > .wow-signatur { z-index: 0; }
+
 /* ---------- 🧊 Echte 3D-Tiefe (Pointer-Parallax + räumliche Panels) ----------
    --tiefe-x/--tiefe-y (-1…1) kommen von ParallaxTiefe.tsx; ohne die
    Variablen (Fallback 0) steht alles still. Ebenen bewegen sich
@@ -564,6 +578,10 @@
 .wow-shell > .red-background {
   transform: translate3d(calc(var(--tiefe-x, 0) * -7px), calc(var(--tiefe-y, 0) * -4px), 0);
   transition: transform 0.35s ease-out;
+}
+.wow-shell > .wow-signatur {
+  transform: translate3d(calc(var(--tiefe-x, 0) * -10px), calc(var(--tiefe-y, 0) * -6px), 0);
+  transition: transform 0.3s ease-out;
 }
 
 /* Full-3D-Modus: Panels bekommen räumliche Tiefe (Perspektive + Hover-Lift). */
@@ -589,7 +607,8 @@ html[data-red-mode="full3d"] .atlas-station-karte:hover {
 @media (prefers-reduced-motion: reduce) {
   .wow-shell > .wow-gargantua,
   .wow-shell > .wow-aurora,
-  .wow-shell > .red-background { transform: none; transition: none; }
+  .wow-shell > .red-background,
+  .wow-shell > .wow-signatur { transform: none; transition: none; }
   html[data-red-mode="full3d"] .red-ui-panel:hover,
   html[data-red-mode="full3d"] .panel:hover,
   html[data-red-mode="full3d"] .red-stat-card:hover,

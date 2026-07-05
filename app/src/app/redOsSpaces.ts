@@ -327,6 +327,21 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   passwort: "settings",
 };
 
+/** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
+ * Spaces ohne Eintrag (documents, settings) bleiben bewusst ruhig. */
+export type SignaturArt = "partikel" | "netz" | "puls" | "orbit";
+export const SIGNATUR_ART: Partial<Record<SpaceId, SignaturArt>> = {
+  dashboard: "orbit",
+  learning: "partikel",
+  finance: "partikel",
+  knowledge: "netz",
+  projects: "orbit",
+  health: "puls",
+  alltag: "partikel",
+  atlas: "netz",
+  council: "netz",
+};
+
 export function getSpace(spaceId: SpaceId): SpaceDefinition {
   return SPACES.find((space) => space.id === spaceId) ?? SPACES[0];
 }
