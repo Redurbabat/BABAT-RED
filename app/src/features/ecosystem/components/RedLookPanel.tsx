@@ -2,15 +2,54 @@ import {
   ANIM_LEVELS, DESIGN_MODES, ECKEN_STILE, NAV_STILE, THREE_LEVELS, setLook, useRedLook,
 } from "../../../settings/redLook";
 import type { AnimLevel, DesignMode, EckenStil, NavStil, ThreeLevel } from "../../../settings/redLook";
+import { RED_PRESETS, presetAktiv } from "../../../settings/redPresets";
+import { applyPresetTheme } from "../../einstellungen/services/EinstellungenService";
+import { useDB } from "../../../hooks/useDB";
 
 /* 🎨 RED-Look-Panel — schaltet Display-Modus, Animations- & 3D-Level.
  * Wirkt sofort global (settings/redLook → data-Attribute am <html>).
  * Umsetzung des RED UI Settings System aus der Ökosystem-Doku. */
 export function RedLookPanel() {
   const look = useRedLook();
+  const [, update] = useDB();
 
   return (
     <div style={{ display: "grid", gap: 16 }}>
+      {/* 🎛️ 1-Klick-Presets: stellen Modus+Ecken+Anim+3D+Farb-Theme zusammen um.
+          Die Navigation (Sidebar/Dock) bleibt bewusst unangetastet. */}
+      <section className="wow-section">
+        <h3 className="wow-section-title">Design-Presets — 1 Klick, komplettes Systemgefühl</h3>
+        <div className="wow-section-body">
+          <div className="wow-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}>
+            {RED_PRESETS.map((p) => {
+              const aktiv = presetAktiv(look, p);
+              return (
+                <button
+                  key={p.id}
+                  className="wow-card"
+                  onClick={() => {
+                    setLook(p.look);
+                    if (p.theme) update(applyPresetTheme(p.theme));
+                  }}
+                  style={{
+                    textAlign: "left", padding: 12, cursor: "pointer",
+                    outline: aktiv ? "2px solid var(--wow-accent)" : "none",
+                  }}
+                >
+                  <strong style={{ display: "block", fontSize: 14 }}>{p.ico} {p.label}</strong>
+                  <span style={{ fontSize: 12, opacity: 0.7 }}>{p.desc}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p style={{ fontSize: 12, opacity: 0.55, margin: "10px 0 0" }}>
+            Presets setzen Modus, Ecken, Animation, 3D und Farb-Theme zusammen.
+            Deine Navigation (Sidebar/Dock) bleibt, wie du sie eingestellt hast —
+            und unten kannst du danach alles einzeln feinjustieren.
+          </p>
+        </div>
+      </section>
+
       <section className="wow-section">
         <h3 className="wow-section-title">Display-Modus</h3>
         <div className="wow-section-body">

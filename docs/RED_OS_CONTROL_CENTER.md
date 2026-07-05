@@ -23,7 +23,7 @@
 | **S1** | **Boot-Sequenz** (OS-Start, 1×/Session, skippable), **Dock-Navigation** (Mac/Tesla, Desktop), **Ecken-Stil** (rund/modern/eckig, systemweit) | ✅ 2026-07-05 |
 | S2 | Effekt-Schalter einzeln (Hover-Lift, Ripple, Parallax, Glow, Partikel, Seiten-Übergang) als Feineinstellung unter dem Animations-Level | offen |
 | S3 | Dashboard-Widget-Editor: Widgets ein/aus, Reihenfolge per Drag, Größe (S/M/L) — gespeichert in `DB.redOs` | offen |
-| S4 | Design-Presets als 1-Klick-Bundles (Apple/Tesla/Interstellar/… setzen Modus+Ecken+Anim+3D+Theme zusammen) | offen |
+| S4 | Design-Presets als 1-Klick-Bundles (Apple/Tesla/Interstellar/… setzen Modus+Ecken+Anim+3D+Theme zusammen) | ✅ 2026-07-05 (vorgezogen als Stufe 2, `settings/redPresets.ts`, 12 Presets, Navigation bleibt Nutzer-Wahl) |
 | S5 | Navigations-Varianten: Mini-Sidebar, Command Center (⌘K ausgebaut), App-Grid (Startbildschirm) | offen |
 | S6 | Performance-Profile (Battery Saver/Balanced/High) → mappen auf Anim/3D/Effekte; FPS-Anzeige im Developer-Bereich | offen |
 | S7 | Sound-Design (UI-Sounds aus/minimal/sci-fi, Web Audio, Standard AUS) | offen |
