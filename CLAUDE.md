@@ -122,6 +122,46 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   trägt nur den API-Key ein (nur lokal gespeichert). Ollama lokal via Bridge bleibt Option.
 - **`/` leitet auf `/react/` um** (vercel.json + sw.js, aktuell **v48** + manifest start_url): die
   RED-OS-App ist die Haupt-App; alte Vanilla-App als Backup unter `/index.html` bzw. `/classic`.
+- **Session 2026-07-05 „RED OS" (PRs #112–#130, 19 Merges):** Nutzer-Vision
+  „RED soll sich wie ein Betriebssystem anfühlen" komplett umgesetzt — Stufenplan
+  + Status in `docs/RED_OS_CONTROL_CENTER.md` (ALLE 10 Stufen ✅).
+  **Kernsysteme (wiederverwenden, nicht doppeln):**
+  - `settings/redLook.ts` v2: `RedLook` = mode/anim/three/**ecken**/**nav**/
+    **effekte{hover,glow,parallax,partikel,uebergang}** → data-Attribute am `<html>`
+    (`data-ecken`, `data-nav`, `data-fx-*`). Helfer: `tiltErlaubt/gargantuaAn/
+    parallaxAn/signaturAn`. Dazu `settings/redPresets.ts` (12 1-Klick-Bundles,
+    setzen nie `nav`), `settings/redPerformance.ts` (Battery→Ultra),
+    `settings/redSound.ts` (Standard AUS, AudioContext erst nach Opt-in).
+  - Shell (`RedOsShell`): Boot-Screen (1×/Session via sessionStorage `redOs.booted`),
+    Dock (`nav:"dock"`), App-Grid (`nav:"grid"`), Space-Wechsel-Sound über `wechsel()`.
+  - Dashboard: Widget-Editor `app/dashboardWidgets.ts` (`DB.redOs.dashboardWidgets`,
+    selbstheilend — neue Widgets NUR in STANDARD ergänzen, Rest passiert allein);
+    9 Widgets inkl. 🌦 Wetter (open-meteo wenn Atlas-📡 an, sonst „Demo"-Label),
+    ✅ Gewohnheiten (abhakbar), 🎯 Ziele (`app/DashboardExtraWidgets.tsx`).
+  - **Universum-Graph** (`features/wissensgraph/UniversumGraph.ts` + `RedWissensGraph.tsx`):
+    ALLE Daten als 3D-Galaxie (Canvas 2D, kein three.js) — schwarzes Loch als
+    Zentrum, Licht-Pulse auf Kanten, Orbital-Drift, Fokus-Flug (1. Klick Kamera,
+    2. Klick öffnet Bereich), 4 Stile (Galaxy/Kugel/Scheibe/Baum, localStorage
+    `redOs.graphStil`), Debug `window.__uniGraph`. `verwandteAusAnderenBereichen()`
+    speist das „Verwandt"-Panel in Notizen (EINE Quelle der Wahrheit!).
+  - Wow-Ebenen (`wow.css`, `components/wow/`): Gargantua, SpaceSignatur (partikel/
+    netz/puls/blitz/orbit — Mapping `SIGNATUR_ART` in `redOsSpaces.ts`),
+    ParallaxTiefe (`--tiefe-x/y`), MiniUniversum (Dashboard), SpaceHintergrund +
+    `settings/spaceMedia.ts` (eigene Bild/Video-BGs, NUR IndexedDB `redOsMedienBg`).
+    Nolan = Filmkorn+Vignette, Cyber = Scanlines+Neon (CSS-only).
+  - Learning: **Karten-Bibliothek** `features/flashcards/data/kartenBibliothek.ts`
+    (505 Karten, 11 Fächer, CH-Kontext/NIN/ABU); Import additiv + duplikatsicher
+    (`importiereKartenPaket`), Fach-Filter-Chips in der FlashcardsView.
+  - Agenten: `AgentConfigService` (`DB.redOs.agentenConfig` — Name/Farbe/Rolle/Stil
+    je Agent, fliesst bis in die System-Prompts; Chats bleiben an stabiler ID).
+  - Atlas: Licht-Fluss-Layer `linien-licht` (Dash-Animation, 90 ms) in AtlasMapLibre.
+  - Fixes: **Mobile-Layout** (`.red-main-frame { grid-template-columns: minmax(0,1fr) }`
+    — vorher war Inhalt auf dem Handy rechts abgeschnitten), Ziele-Crash
+    (`z.milestones ?? []`), Flashcards-Stale-Memo (Store mutiert Arrays in place →
+    KEINE useMemo-Deps auf DB-Arrays legen!).
+  - ⚠️ Der Stop-Hook meldet nach jedem PR-Merge „Unverified commit" für den
+    GitHub-Merge-Commit (`noreply@github.com`) — bekannter Fehlalarm, NIE deswegen
+    `main` umschreiben.
 - **Session 2026-07-04 (PRs #56–#60):** `AI_STACK.md` (Tech-Masterplan, Prinzip
   „nichts auf Vorrat installieren") + Dependabot aktiv; Vendor-Chunk-Split in
   `app/vite.config.ts` (App-Code 133 kB statt 440 kB); **RED-Datenpaket** in den
