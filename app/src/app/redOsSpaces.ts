@@ -49,6 +49,7 @@ export type TabId =
   | "autopilot"
   | "wissensgraph"
   | "gargantua"
+  | "lexis"
   | "autokarten"
   | "zeitkapsel"
   | "pruefungscoach"
@@ -111,6 +112,7 @@ export const SPACES: SpaceDefinition[] = [
       { id: "autocards", label: "Auto-Karten", icon: "🎴", tab: "autokarten" },
       { id: "examcoach", label: "Prüfungs-Coach", icon: "🧑‍🏫", tab: "pruefungscoach" },
       { id: "plan", label: "Lernplan", icon: "◷", tab: "lernen" },
+      { id: "lexis", label: "RED Lexis", icon: "📖", tab: "lexis", description: "Sprach-Ökosystem: Kurdisch lernen — Wörterbuch, Alphabet, SM-2" },
       { id: "languages", label: "Sprachen", icon: "文", tab: "sprachen" },
       { id: "teacher", label: "KI-Lehrer", icon: "AI", tab: "redai" },
     ],
@@ -285,6 +287,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   elektriker: "learning",
   flashcards: "learning",
   sprachen: "learning",
+  lexis: "learning",
   finanzen: "finance",
   finance: "finance",
   investai: "finance",

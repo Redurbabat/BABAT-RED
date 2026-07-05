@@ -304,6 +304,66 @@ export interface RedOs {
     letzterTag?: string; // ISO-Datum des letzten Einsammelns
     verlauf?: { datum: string; xp: number }[]; // XP pro Tag (für Season/Chart)
   };
+  /** 📖 RED LEXIS — Sprach-Ökosystem (Kurdisch zuerst, sprachagnostisch).
+   * Additiv/optional; selbstheilend über lex() im LexisService. */
+  lexis?: LexisState;
+}
+
+/* ===== 📖 RED LEXIS (Sprach-Ökosystem) ===== */
+export type LexisWortart =
+  | "substantiv" | "verb" | "adjektiv" | "adverb"
+  | "phrase" | "zahl" | "pronomen" | "partikel";
+export type LexisNiveau = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+
+export interface LexisWort {
+  id: string;
+  /** Wort in der Zielsprache (z. B. Kurmancî, Hawar-Alphabet). */
+  wort: string;
+  /** Deutsche Übersetzung. */
+  uebers: string;
+  /** Englische Übersetzung (optional). */
+  en?: string;
+  art: LexisWortart;
+  niveau: LexisNiveau;
+  /** Thema/Kategorie (z. B. "Familie", "Zahlen", "Baustelle"). */
+  thema: string;
+  /** Beispielsatz in der Zielsprache. */
+  bsp: string;
+  /** Übersetzung des Beispielsatzes. */
+  bspUebers: string;
+  /** Aussprache-Hinweis als Text (deutsche Vergleichslaute). */
+  aussprache?: string;
+  /** Dialekt-Varianten (nur wo bekannt/gesichert). */
+  dialekt?: { sorani?: string; zazaki?: string };
+  /** Herkunft/Etymologie-Notiz (optional). */
+  herkunft?: string;
+  favorit: boolean;
+  /** Eigene Notiz des Lernenden. */
+  notiz: string;
+  quelle: "starter" | "eigen";
+  /* SM-2 Spaced Repetition — gleiche Felder wie Flashcard (LernenService.sm2) */
+  srsFaellig?: string;
+  srsIntervall?: number;
+  srsEf?: number;
+  srsWdh?: number;
+}
+
+export interface LexisSprache {
+  code: string;
+  woerter: LexisWort[];
+  streak: number;
+  letzterLerntag: string; // ISO-Datum
+  xp: number;
+  /** Gelernte Buchstaben (Alphabet-Trainer). */
+  alphabetGelernt: string[];
+}
+
+export interface LexisState {
+  /** Aktive Sprache (Code aus der LEXIS-Sprachregistry, z. B. "kurmanci"). */
+  aktiv: string;
+  /** Tagesziel: neue Wörter pro Tag. */
+  tagesziel: number;
+  sprachen: Record<string, LexisSprache>;
 }
 
 /* ===== 🏗 RED Creator Studio ===== */
