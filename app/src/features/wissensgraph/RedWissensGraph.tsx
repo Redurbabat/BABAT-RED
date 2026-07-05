@@ -36,6 +36,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const { knoten, kanten, gekappt } = useMemo(() => baueUniversum(db), [db]);
   const [aus, setAus] = useState<Set<UniTyp>>(new Set());
   const [hoverInfo, setHoverInfo] = useState<UniKnoten | null>(null);
+  const [fokusInfo, setFokusInfo] = useState<UniKnoten | null>(null);
 
   /* ---------- Layout: Cluster-Kugeln + Kräfte-Entspannung (einmalig) ---------- */
   const positionen = useMemo(() => {
@@ -147,6 +148,11 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     let yawVel = 0, pitchVel = 0;
     let dragging = false, lastX = 0, lastY = 0;
     let mausX = -1, mausY = -1;
+    // 🎯 Fokus-Flug: Kamera gleitet zu einem Knoten (Look-at + Zoom)
+    let fokus: UniKnoten | null = null;
+    let blick = { x: 0, y: 0, z: 0 };
+    let blickZiel = { x: 0, y: 0, z: 0 };
+    let zoomZiel = 1;
 
     const sichtbar = () => knoten.filter((k) => !ausRef.current.has(k.typ));
 
@@ -162,7 +168,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       for (const k of sichtbar()) {
         const p = positionen.get(k.id);
         if (!p) continue;
-        let { x, y, z } = p;
+        let x = p.x - blick.x, y = p.y - blick.y, z = p.z - blick.z;
         // Sanfte Orbital-Drift: alles schwebt minimal ums Zentrum (nicht bei reduced-motion)
         if (!reduce && k.typ !== "zentrum") {
           const ph = hash(k.id) * Math.PI * 2;
@@ -277,15 +283,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       ctx.clearRect(0, 0, w, h);
       const projMap = new Map(projekte.map((p) => [p.k.id, p]));
       const hover = hoverRef.current;
-      const nb = hover ? nachbarn(hover.id) : null;
+      const anker = hover ?? fokus; // Hover ODER fokussierter Knoten hebt sein Netz hervor
+      const nb = anker ? nachbarn(anker.id) : null;
 
       // Kanten
       for (const e of kanten) {
         const a = projMap.get(e.von), b = projMap.get(e.zu);
         if (!a || !b) continue;
-        const aktiv = hover && (e.von === hover.id || e.zu === hover.id);
+        const aktiv = anker && (e.von === anker.id || e.zu === anker.id);
         const tiefe = (a.depth + b.depth) / 2;
-        const alpha = aktiv ? 0.75 : Math.max(0.03, 0.05 + tiefe * 0.1) * (hover ? 0.35 : 1);
+        const alpha = aktiv ? 0.75 : Math.max(0.03, 0.05 + tiefe * 0.1) * (anker ? 0.35 : 1);
         ctx.strokeStyle = e.art === "link" ? `rgba(196,181,253,${alpha})`
           : e.art === "tag" ? `rgba(240,171,252,${alpha})`
           : `rgba(148,163,184,${alpha * 0.8})`;
@@ -299,13 +306,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       // Licht-Pulse über den Kanten (nicht bei reduced-motion)
       if (!reduce) {
         fuellePulse(t);
-        zeichnePulse(t, projMap, !!hover);
+        zeichnePulse(t, projMap, !!anker);
       }
 
       // Knoten (hinten → vorn)
       for (const pr of projekte) {
         const { k, sx, sy, depth, scale } = pr;
-        const dim0 = hover && hover.id !== k.id && !nb!.has(k.id);
+        const dim0 = anker && anker.id !== k.id && !nb!.has(k.id);
         if (k.typ === "zentrum") {
           // Das Zentrum ist ein schwarzes Loch — alles kreist darum
           zeichneSchwarzesLoch(sx, sy, 15 * scale, t, !!dim0);
@@ -338,7 +345,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           ctx.stroke();
           ctx.setLineDash([]);
         }
-        const label = k.typ === "hub" || hover?.id === k.id ||
+        const label = k.typ === "hub" || anker?.id === k.id ||
           (!hover && depth > 0.35 && k.grad >= 3);
         if (label) {
           ctx.globalAlpha = dim ? 0.2 : 0.92;
@@ -372,6 +379,11 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         if (!reduce && Math.abs(yawVel) < 0.0004) yaw += 0.0022; // Auto-Rotation
       }
       pitch = Math.max(-1.2, Math.min(1.2, pitch));
+      // Kamera gleitet weich zu Fokus-Ziel und Zoom-Ziel
+      blick.x += (blickZiel.x - blick.x) * 0.08;
+      blick.y += (blickZiel.y - blick.y) * 0.08;
+      blick.z += (blickZiel.z - blick.z) * 0.08;
+      zoom += (zoomZiel - zoom) * 0.08;
       projiziere(t);
       const hv = findeHover();
       if (hv?.id !== hoverRef.current?.id) {
@@ -402,17 +414,41 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     const onLeave = () => { mausX = -1; mausY = -1; };
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      zoom = Math.max(0.55, Math.min(2.4, zoom * (e.deltaY < 0 ? 1.08 : 0.93)));
+      zoomZiel = Math.max(0.55, Math.min(2.6, zoomZiel * (e.deltaY < 0 ? 1.08 : 0.93)));
     };
-    const onClick = () => {
-      const k = hoverRef.current;
-      if (!k) return;
-      if (k.typ === "ghost") {
-        showToast(`„${k.titel}" existiert noch nicht — leg die Notiz im Wissen an.`);
-        onNavigate("knowledge");
+    const onClick = (e: MouseEvent) => {
+      // Ziel direkt aus den Klick-Koordinaten bestimmen (nicht aus dem
+      // Hover-Ref: das hinkt einen Frame hinterher, und Touch hat kein Hover)
+      const rect = canvas.getBoundingClientRect();
+      mausX = e.clientX - rect.left;
+      mausY = e.clientY - rect.top;
+      const k = findeHover();
+      if (!k) {
+        // Klick ins Leere → zurückfliegen
+        if (fokus) {
+          fokus = null;
+          blickZiel = { x: 0, y: 0, z: 0 };
+          zoomZiel = 1;
+          setFokusInfo(null);
+        }
         return;
       }
-      onNavigate(k.tab);
+      if (fokus?.id === k.id) {
+        // Zweiter Klick auf den fokussierten Knoten → Bereich öffnen
+        if (k.typ === "ghost") {
+          showToast(`„${k.titel}" existiert noch nicht — leg die Notiz im Wissen an.`);
+          onNavigate("knowledge");
+          return;
+        }
+        onNavigate(k.tab);
+        return;
+      }
+      // Erster Klick → Fokus-Flug: Kamera gleitet hin, Netz leuchtet auf
+      fokus = k;
+      const p = positionen.get(k.id);
+      if (p) blickZiel = { ...p };
+      zoomZiel = k.typ === "zentrum" ? 1.15 : 1.85;
+      setFokusInfo(k);
     };
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
@@ -446,8 +482,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           <h1>Alles ist verbunden</h1>
           <p>
             {datenKnoten.length} Einträge · {kanten.length} Verbindungen — Notizen, Tags, Ziele, Fächer,
-            Gewohnheiten, Bücher, Rezepte, Kontakte und Orte als eine Galaxie.
-            Ziehen dreht, Mausrad zoomt, Klick springt in den Bereich.
+            Gewohnheiten, Bücher, Rezepte, Kontakte und Orte als eine Galaxie ums schwarze Loch.
+            Ziehen dreht, Mausrad zoomt — Klick fliegt zum Knoten, zweiter Klick öffnet den Bereich.
             {gekappt.length > 0 && <> (Gezeigt: {gekappt.join(" · ")})</>}
           </p>
         </div>
@@ -463,18 +499,23 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         ) : (
           <canvas ref={canvasRef} style={{ width: "100%", display: "block", position: "relative", zIndex: 1, touchAction: "none" }} />
         )}
-        {hoverInfo && (
-          <div className="wow-card" style={{
-            position: "absolute", left: 14, bottom: 14, zIndex: 3, padding: "10px 14px",
-            maxWidth: 320, pointerEvents: "none",
-          }}>
-            <strong style={{ color: hoverInfo.farbe }}>{hoverInfo.titel}</strong>
-            <div style={{ fontSize: 12, color: "var(--wow-muted)" }}>
-              {UNI_TYP_LABEL[hoverInfo.typ] ?? (hoverInfo.typ === "hub" ? "Space" : hoverInfo.typ === "zentrum" ? "Zentrum" : "noch nicht angelegt")}
-              {" · "}{hoverInfo.grad} Verbindung{hoverInfo.grad === 1 ? "" : "en"} · Klick öffnet
+        {(hoverInfo ?? fokusInfo) && (() => {
+          const info = (hoverInfo ?? fokusInfo)!;
+          const istFokus = fokusInfo?.id === info.id;
+          return (
+            <div className="wow-card" style={{
+              position: "absolute", left: 14, bottom: 14, zIndex: 3, padding: "10px 14px",
+              maxWidth: 340, pointerEvents: "none",
+            }}>
+              <strong style={{ color: info.farbe }}>{istFokus ? "🎯 " : ""}{info.titel}</strong>
+              <div style={{ fontSize: 12, color: "var(--wow-muted)" }}>
+                {UNI_TYP_LABEL[info.typ] ?? (info.typ === "hub" ? "Space" : info.typ === "zentrum" ? "Zentrum" : "noch nicht angelegt")}
+                {" · "}{info.grad} Verbindung{info.grad === 1 ? "" : "en"}
+                {" · "}{istFokus ? "nochmal klicken → öffnen · ins Leere klicken → zurück" : "Klick fliegt hin"}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
 
       {/* Filter-Chips: Kategorien ein-/ausblenden */}
