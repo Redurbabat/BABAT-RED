@@ -197,3 +197,13 @@ export function baueUniversum(db: DB): {
 
   return { knoten: [...knoten.values()], kanten, gekappt };
 }
+
+/* 🗺️ Graph-Stile (RED OS Control Center S8) — Layout-Varianten des
+ * Universum-Graphen (gerendert in RedWissensGraph.tsx). */
+export type GraphStil = "galaxy" | "kugel" | "scheibe" | "baum";
+export const GRAPH_STILE: { id: GraphStil; label: string; ico: string }[] = [
+  { id: "galaxy", label: "Galaxy", ico: "🌌" },
+  { id: "kugel", label: "Kugel", ico: "🪐" },
+  { id: "scheibe", label: "Scheibe", ico: "💿" },
+  { id: "baum", label: "Baum", ico: "🌳" },
+];

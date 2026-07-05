@@ -12,6 +12,7 @@ import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
 import { SpaceSignatur } from "../components/wow/SpaceSignatur";
 import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { gargantuaAn, signaturAn, useRedLook } from "../settings/redLook";
+import { spieleWechsel } from "../settings/redSound";
 import { useSpaceMedien } from "../settings/spaceMedia";
 
 type RedOsShellProps = {
@@ -36,6 +37,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const look = useRedLook();
   const medien = useSpaceMedien();
   const medium = medien.get(activeSpace);
+  // Space-Wechsel mit optionalem UI-Sound (Standard aus, settings/redSound)
+  const wechsel = (id: SpaceId) => {
+    if (id !== activeSpace) spieleWechsel();
+    onSpaceChange(id);
+  };
 
   useEffect(() => {
     localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
@@ -108,7 +114,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               style={{ "--space-accent": item.accent } as React.CSSProperties}
               aria-label={item.label}
               onClick={() => {
-                onSpaceChange(item.id);
+                wechsel(item.id);
                 setMobileOpen(false);
               }}
               title={item.label}
@@ -219,7 +225,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                     className={`red-appgrid-kachel${activeSpace === item.id ? " active" : ""}`}
                     style={{ "--space-accent": item.accent } as React.CSSProperties}
                     onClick={() => {
-                      onSpaceChange(item.id);
+                      wechsel(item.id);
                       setGridOpen(false);
                     }}
                   >
@@ -242,7 +248,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               style={{ "--space-accent": item.accent } as React.CSSProperties}
               aria-label={item.label}
               title={item.label}
-              onClick={() => onSpaceChange(item.id)}
+              onClick={() => wechsel(item.id)}
             >
               <span>{item.icon}</span>
             </button>
@@ -258,7 +264,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           <button
             key={item.id}
             className={activeSpace === item.id ? "active" : ""}
-            onClick={() => onSpaceChange(item.id)}
+            onClick={() => wechsel(item.id)}
             aria-label={item.label}
           >
             <span>{item.icon}</span>
