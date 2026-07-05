@@ -6,6 +6,7 @@ import {
   verschiebeWidget, widgetsZuruecksetzen,
 } from "./dashboardWidgets";
 import type { WidgetId } from "./dashboardWidgets";
+import { GewohnheitenWidget, WetterWidget, ZieleWidget } from "./DashboardExtraWidgets";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../features/schule/services/SchuleService";
@@ -191,6 +192,12 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         );
       case "ceo":
         return <RedCeoConnectHints onOpen={() => onNavigate("ecosystem")} />;
+      case "wetter":
+        return <WetterWidget onNavigate={onNavigate} />;
+      case "gewohnheiten":
+        return <GewohnheitenWidget onNavigate={onNavigate} />;
+      case "ziele":
+        return <ZieleWidget onNavigate={onNavigate} />;
       case "spaces":
         return (
           <>

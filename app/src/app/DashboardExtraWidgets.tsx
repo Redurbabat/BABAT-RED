@@ -1,0 +1,100 @@
+import { useDB } from "../hooks/useDB";
+import { iso } from "../utils/date";
+import { TiltCard } from "../components/wow/TiltCard";
+import { useLiveWetter } from "../features/atlas/hooks/useLiveWetter";
+import { wetterFuer } from "../features/atlas/services/AtlasService";
+import { calcStreak, toggleGewohnheit } from "../features/gewohnheiten/services/GewohnheitenService";
+import type { TabId } from "./redOsSpaces";
+
+/* ============================================================
+ * 🧩 Zusatz-Widgets fürs Dashboard (Widget-Editor-Registry):
+ * 🌦 Wetter (echt via open-meteo, wenn der 📡-Live-Schalter im Atlas
+ *    an ist — sonst ehrlich als „Demo" markierter Mock),
+ * ✅ Gewohnheiten heute (direkt abhakbar, mit Streak),
+ * 🎯 Ziele (Top-Fortschritte).
+ * ============================================================ */
+
+export function WetterWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const live = !!db.atlas?.liveDaten;
+  const { daten, status } = useLiveWetter(live);
+  const basel = (live && daten?.find((w) => w.ort === "Basel")) || wetterFuer("Basel");
+  const echt = live && status === "live" && !!daten;
+
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <span style={{ fontSize: 44 }} aria-hidden="true">{basel.ico}</span>
+        <div style={{ flex: 1 }}>
+          <h3 className="wow-section-title" style={{ margin: 0 }}>🌦 Wetter Basel</h3>
+          <div style={{ fontSize: 26, fontWeight: 800 }}>{Math.round(basel.tempC)}°C <small style={{ fontSize: 13, fontWeight: 500, opacity: 0.7 }}>{basel.zustand}</small></div>
+          <small style={{ color: "var(--wow-muted)" }}>
+            💨 {Math.round(basel.windKmh)} km/h · 🌧 {Math.round(basel.regenProzent)} %
+            {" · "}{echt ? "live (open-meteo)" : "Demo — 📡 Live-Daten im Atlas einschalten"}
+          </small>
+        </div>
+        <button className="wow-chip" onClick={() => onNavigate("atlas")}>Atlas ›</button>
+      </div>
+    </TiltCard>
+  );
+}
+
+export function GewohnheitenWidget({ onNavigate, showToast }: { onNavigate: (t: TabId) => void; showToast?: (m: string) => void }) {
+  const [db, update] = useDB();
+  const heute = iso(new Date());
+  const liste = (db.gewohnheiten || []).slice(0, 5);
+
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>✅ Gewohnheiten heute</h3>
+      {liste.length ? liste.map((g) => {
+        const erledigt = g.checks.includes(heute);
+        return (
+          <button key={g.id} className="wow-row tappable" style={{ borderRadius: 12 }}
+            onClick={() => update(toggleGewohnheit(g.id, (streak, name) => showToast?.(`🔥 ${streak}er-Streak bei „${name}"!`)))}>
+            <span className="wow-row-ico">{erledigt ? "✅" : g.ico || "⭕"}</span>
+            <span className="wow-row-text">
+              <strong style={erledigt ? { textDecoration: "line-through", opacity: 0.6 } : undefined}>{g.name}</strong>
+              <small>🔥 {calcStreak(g)} Tage Streak</small>
+            </span>
+            <span className="wow-chevron">{erledigt ? "↺" : "✓"}</span>
+          </button>
+        );
+      }) : (
+        <p style={{ color: "var(--wow-muted)" }}>
+          Noch keine Gewohnheiten — <button className="wow-chip" onClick={() => onNavigate("gewohnheiten")}>anlegen ›</button>
+        </p>
+      )}
+    </TiltCard>
+  );
+}
+
+export function ZieleWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const ziele = [...(db.ziele || [])].sort((a, b) => b.pct - a.pct).slice(0, 4);
+
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>🎯 Ziele</h3>
+      {ziele.length ? ziele.map((z) => (
+        <button key={z.id} className="wow-row tappable" style={{ borderRadius: 12, display: "block", width: "100%", textAlign: "left" }}
+          onClick={() => onNavigate("ziele")}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13.5 }}>
+            <strong style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{z.txt}</strong>
+            <span style={{ color: "var(--wow-muted)" }}>{z.pct} %</span>
+          </div>
+          <div style={{ height: 6, borderRadius: 4, background: "rgba(148,163,184,0.2)", marginTop: 5 }} aria-hidden="true">
+            <div style={{
+              width: `${Math.min(100, Math.max(0, z.pct))}%`, height: "100%", borderRadius: 4,
+              background: z.pct >= 100 ? "#34d399" : "linear-gradient(90deg, #38bdf8, #a78bfa)",
+            }} />
+          </div>
+        </button>
+      )) : (
+        <p style={{ color: "var(--wow-muted)" }}>
+          Noch keine Ziele — <button className="wow-chip" onClick={() => onNavigate("ziele")}>erstes Ziel ›</button>
+        </p>
+      )}
+    </TiltCard>
+  );
+}
