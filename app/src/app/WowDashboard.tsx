@@ -1,5 +1,11 @@
 import type React from "react";
+import { useState } from "react";
 import { AGENTS } from "../features/agenten/data/agents";
+import {
+  WIDGET_META, leseWidgets, setzeWidgetAn, setzeWidgetGroesse,
+  verschiebeWidget, widgetsZuruecksetzen,
+} from "./dashboardWidgets";
+import type { WidgetId } from "./dashboardWidgets";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../features/schule/services/SchuleService";
@@ -18,7 +24,9 @@ import { SPACES } from "./redOsSpaces";
  * Daten (computeHome/LifeScore/timeline), nur die Optik ist neu: Aurora,
  * 3D-Tilt-Karten, Glow-Ring, Glas. */
 export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void; onSpace: (s: SpaceId) => void }) {
-  const [db] = useDB();
+  const [db, update] = useDB();
+  const [bearbeiten, setBearbeiten] = useState(false);
+  const widgets = leseWidgets(db);
   const home = computeHome(db);
   const today = iso(new Date());
   const days = timeline(db).slice(0, 3);
@@ -81,80 +89,128 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         </div>
       </section>
 
-      {/* Status-Kacheln in 3D */}
-      <div className="wow-grid cols-3 wow-scene" style={{ marginTop: 20 }}>
-        {stats.map((s) => (
-          <TiltCard
-            key={s.label}
-            className="wow-stat"
-            style={{ ["--wow-card-accent" as string]: s.accent } as React.CSSProperties}
-            onClick={() => onNavigate(s.tab)}
-          >
-            <span className="wow-stat-spark" aria-hidden="true">{s.ico}</span>
-            <span className="wow-stat-label" style={{ color: s.accent }}>{s.label}</span>
-            <span className="wow-stat-value" style={{ ["--wow-card-accent" as string]: s.accent } as React.CSSProperties}>{s.value}</span>
-            <span className="wow-stat-detail">{s.detail}</span>
-          </TiltCard>
-        ))}
+      {/* 🧩 Widget-Editor-Leiste */}
+      <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+        {bearbeiten && (
+          <button className="wow-chip" onClick={() => update(widgetsZuruecksetzen())}>↺ Standard</button>
+        )}
+        <button className="wow-chip" onClick={() => setBearbeiten((v) => !v)}>
+          {bearbeiten ? "✓ Fertig" : "🧩 Anpassen"}
+        </button>
       </div>
 
-      {/* 🌌 Mini-Universum: das schwarze Loch direkt beim Start */}
-      <div className="wow-scene" style={{ marginTop: 20 }}>
-        <MiniUniversum onOeffnen={() => onNavigate("wissensgraph")} />
-      </div>
-
-      {/* Aufgaben + Timeline */}
-      <div className="wow-grid cols-2 wow-scene" style={{ marginTop: 20 }}>
-        <TiltCard intensity={6} glow={false}>
-          <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>✅ Aktuelle Aufgaben</h3>
-          {home.hausaufgaben.slice(0, 4).length ? (
-            home.hausaufgaben.slice(0, 4).map((t) => (
-              <button key={t.id} className="wow-row tappable" onClick={() => onNavigate("schule")} style={{ borderRadius: 12 }}>
-                <span className="wow-row-ico">📘</span>
-                <span className="wow-row-text"><strong>{t.titel}</strong><small>{t.fachName}</small></span>
-                <span className="wow-chevron">›</span>
-              </button>
-            ))
-          ) : <p style={{ color: "var(--wow-muted)" }}>Keine offenen Hausaufgaben. Sauber. ✨</p>}
-        </TiltCard>
-
-        <TiltCard intensity={6} glow={false}>
-          <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>📅 Nächste Tage</h3>
-          {days.length ? days.map((d) => (
-            <div key={d.date} style={{ marginBottom: 10 }}>
-              <small style={{ color: "var(--wow-muted)", fontWeight: 700 }}>{fmtDate(d.date)}</small>
-              {d.items.slice(0, 2).map((it, i) => (
-                <button key={`${it.text}-${i}`} className="wow-row tappable" onClick={() => onNavigate(it.tab as TabId)} style={{ borderRadius: 12, padding: "10px 12px" }}>
-                  <span className="wow-row-ico">{it.icon}</span>
-                  <span className="wow-row-text"><strong>{it.text}</strong></span>
-                </button>
-              ))}
-            </div>
-          )) : <p style={{ color: "var(--wow-muted)" }}>Keine Termine in den nächsten Tagen.</p>}
-        </TiltCard>
-      </div>
-
-      {/* RED CEO — Ökosystem-Empfehlungen */}
-      <div className="wow-scene" style={{ marginTop: 20 }}>
-        <RedCeoConnectHints onOpen={() => onNavigate("ecosystem")} />
-      </div>
-
-      {/* Spaces in 3D */}
-      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🚀 Deine Bereiche</h3>
-      <div className="wow-grid cols-3 wow-scene">
-        {favSpaces.map((s) => (
-          <TiltCard
-            key={s.id}
-            className="wow-space-card"
-            style={{ ["--wow-card-accent" as string]: s.accent } as React.CSSProperties}
-            onClick={() => onNavigate(s.tab)}
-          >
-            <span className="wow-space-ico" style={{ ["--wow-card-accent" as string]: s.accent } as React.CSSProperties}>{s.icon}</span>
-            <strong>{s.label}</strong>
-            <small>{s.summary}</small>
-          </TiltCard>
-        ))}
+      {/* Widgets in Nutzer-Reihenfolge; im Bearbeiten-Modus sind auch
+          ausgeblendete sichtbar (gedimmt), damit man sie zurückholen kann. */}
+      <div className="dash-widgets wow-scene">
+        {widgets.map((w, i) => {
+          if (!w.an && !bearbeiten) return null;
+          const meta = WIDGET_META[w.id];
+          return (
+            <section key={w.id} className={`dash-widget${w.groesse === "halb" ? " ist-halb" : ""}${w.an ? "" : " ist-aus"}`}>
+              {bearbeiten && (
+                <div className="dash-widget-bar">
+                  <span>{meta.ico} {meta.label}</span>
+                  <span style={{ display: "flex", gap: 6 }}>
+                    <button aria-label={`${meta.label} nach oben`} disabled={i === 0}
+                      onClick={() => update(verschiebeWidget(w.id, -1))}>↑</button>
+                    <button aria-label={`${meta.label} nach unten`} disabled={i === widgets.length - 1}
+                      onClick={() => update(verschiebeWidget(w.id, 1))}>↓</button>
+                    <button aria-label={`${meta.label} Breite umschalten`}
+                      onClick={() => update(setzeWidgetGroesse(w.id, w.groesse === "halb" ? "voll" : "halb"))}>
+                      {w.groesse === "halb" ? "◧ halb" : "▣ voll"}
+                    </button>
+                    <button aria-label={w.an ? `${meta.label} ausblenden` : `${meta.label} einblenden`}
+                      onClick={() => update(setzeWidgetAn(w.id, !w.an))}>
+                      {w.an ? "👁 an" : "🚫 aus"}
+                    </button>
+                  </span>
+                </div>
+              )}
+              {w.an && <WidgetInhalt id={w.id} />}
+            </section>
+          );
+        })}
       </div>
     </div>
   );
+
+  /* ---------- Inhalt der einzelnen Widgets ---------- */
+  function WidgetInhalt({ id }: { id: WidgetId }) {
+    switch (id) {
+      case "stats":
+        return (
+          <div className="wow-grid cols-3">
+            {stats.map((s) => (
+              <TiltCard
+                key={s.label}
+                className="wow-stat"
+                style={{ ["--wow-card-accent" as string]: s.accent } as React.CSSProperties}
+                onClick={() => onNavigate(s.tab)}
+              >
+                <span className="wow-stat-spark" aria-hidden="true">{s.ico}</span>
+                <span className="wow-stat-label" style={{ color: s.accent }}>{s.label}</span>
+                <span className="wow-stat-value" style={{ ["--wow-card-accent" as string]: s.accent } as React.CSSProperties}>{s.value}</span>
+                <span className="wow-stat-detail">{s.detail}</span>
+              </TiltCard>
+            ))}
+          </div>
+        );
+      case "universum":
+        return <MiniUniversum onOeffnen={() => onNavigate("wissensgraph")} />;
+      case "aufgaben":
+        return (
+          <TiltCard intensity={6} glow={false}>
+            <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>✅ Aktuelle Aufgaben</h3>
+            {home.hausaufgaben.slice(0, 4).length ? (
+              home.hausaufgaben.slice(0, 4).map((t) => (
+                <button key={t.id} className="wow-row tappable" onClick={() => onNavigate("schule")} style={{ borderRadius: 12 }}>
+                  <span className="wow-row-ico">📘</span>
+                  <span className="wow-row-text"><strong>{t.titel}</strong><small>{t.fachName}</small></span>
+                  <span className="wow-chevron">›</span>
+                </button>
+              ))
+            ) : <p style={{ color: "var(--wow-muted)" }}>Keine offenen Hausaufgaben. Sauber. ✨</p>}
+          </TiltCard>
+        );
+      case "termine":
+        return (
+          <TiltCard intensity={6} glow={false}>
+            <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>📅 Nächste Tage</h3>
+            {days.length ? days.map((d) => (
+              <div key={d.date} style={{ marginBottom: 10 }}>
+                <small style={{ color: "var(--wow-muted)", fontWeight: 700 }}>{fmtDate(d.date)}</small>
+                {d.items.slice(0, 2).map((it, i) => (
+                  <button key={`${it.text}-${i}`} className="wow-row tappable" onClick={() => onNavigate(it.tab as TabId)} style={{ borderRadius: 12, padding: "10px 12px" }}>
+                    <span className="wow-row-ico">{it.icon}</span>
+                    <span className="wow-row-text"><strong>{it.text}</strong></span>
+                  </button>
+                ))}
+              </div>
+            )) : <p style={{ color: "var(--wow-muted)" }}>Keine Termine in den nächsten Tagen.</p>}
+          </TiltCard>
+        );
+      case "ceo":
+        return <RedCeoConnectHints onOpen={() => onNavigate("ecosystem")} />;
+      case "spaces":
+        return (
+          <>
+            <h3 className="wow-section-title" style={{ marginTop: 4 }}>🚀 Deine Bereiche</h3>
+            <div className="wow-grid cols-3">
+              {favSpaces.map((s) => (
+                <TiltCard
+                  key={s.id}
+                  className="wow-space-card"
+                  style={{ ["--wow-card-accent" as string]: s.accent } as React.CSSProperties}
+                  onClick={() => onNavigate(s.tab)}
+                >
+                  <span className="wow-space-ico" style={{ ["--wow-card-accent" as string]: s.accent } as React.CSSProperties}>{s.icon}</span>
+                  <strong>{s.label}</strong>
+                  <small>{s.summary}</small>
+                </TiltCard>
+              ))}
+            </div>
+          </>
+        );
+    }
+  }
 }

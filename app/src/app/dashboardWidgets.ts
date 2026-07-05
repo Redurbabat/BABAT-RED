@@ -1,0 +1,85 @@
+import type { DB } from "../database/schema";
+
+/* ============================================================
+ * 🧩 Dashboard-Widget-Editor (RED OS Control Center, Stufe 3).
+ * Der Nutzer bestimmt, WELCHE Widgets das Dashboard zeigt, in
+ * welcher REIHENFOLGE und BREITE (halb/voll). Zustand liegt in
+ * DB.redOs.dashboardWidgets (additiv, selbstheilend): unbekannte
+ * IDs werden verworfen, neue Widgets automatisch ergänzt — ein
+ * App-Update kann das Dashboard des Nutzers nie kaputt machen.
+ * ============================================================ */
+
+export type WidgetId = "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces";
+export type WidgetGroesse = "halb" | "voll";
+export type WidgetConfig = { id: WidgetId; an: boolean; groesse: WidgetGroesse };
+
+export const WIDGET_META: Record<WidgetId, { label: string; ico: string }> = {
+  stats: { label: "Status-Kacheln", ico: "📊" },
+  universum: { label: "Mini-Universum", ico: "🌌" },
+  aufgaben: { label: "Aktuelle Aufgaben", ico: "✅" },
+  termine: { label: "Nächste Tage", ico: "📅" },
+  ceo: { label: "CEO-Empfehlungen", ico: "🤖" },
+  spaces: { label: "Deine Bereiche", ico: "🚀" },
+};
+
+const STANDARD: WidgetConfig[] = [
+  { id: "stats", an: true, groesse: "voll" },
+  { id: "universum", an: true, groesse: "voll" },
+  { id: "aufgaben", an: true, groesse: "halb" },
+  { id: "termine", an: true, groesse: "halb" },
+  { id: "ceo", an: true, groesse: "voll" },
+  { id: "spaces", an: true, groesse: "voll" },
+];
+
+const GUELTIG = new Set<string>(STANDARD.map((w) => w.id));
+
+/** Konfiguration lesen — heilt unbekannte/fehlende Einträge. */
+export function leseWidgets(db: DB): WidgetConfig[] {
+  const roh = db.redOs?.dashboardWidgets ?? [];
+  const bekannt = roh.filter((w): w is WidgetConfig => GUELTIG.has(w.id));
+  const vorhanden = new Set(bekannt.map((w) => w.id));
+  const fehlend = STANDARD.filter((w) => !vorhanden.has(w.id));
+  return [...bekannt.map((w) => ({
+    id: w.id,
+    an: w.an !== false,
+    groesse: w.groesse === "halb" ? "halb" as const : "voll" as const,
+  })), ...fehlend];
+}
+
+function schreibe(db: DB, widgets: WidgetConfig[]) {
+  if (!db.redOs) return;
+  db.redOs.dashboardWidgets = widgets;
+}
+
+/** Widget ein-/ausblenden. */
+export function setzeWidgetAn(id: WidgetId, an: boolean) {
+  return (db: DB) => {
+    schreibe(db, leseWidgets(db).map((w) => (w.id === id ? { ...w, an } : w)));
+  };
+}
+
+/** Breite umschalten (halb ↔ voll). */
+export function setzeWidgetGroesse(id: WidgetId, groesse: WidgetGroesse) {
+  return (db: DB) => {
+    schreibe(db, leseWidgets(db).map((w) => (w.id === id ? { ...w, groesse } : w)));
+  };
+}
+
+/** Widget in der Reihenfolge verschieben (delta −1 = hoch, +1 = runter). */
+export function verschiebeWidget(id: WidgetId, delta: -1 | 1) {
+  return (db: DB) => {
+    const liste = leseWidgets(db);
+    const i = liste.findIndex((w) => w.id === id);
+    const j = i + delta;
+    if (i < 0 || j < 0 || j >= liste.length) return;
+    [liste[i], liste[j]] = [liste[j], liste[i]];
+    schreibe(db, liste);
+  };
+}
+
+/** Alles auf Standard zurücksetzen. */
+export function widgetsZuruecksetzen() {
+  return (db: DB) => {
+    schreibe(db, STANDARD.map((w) => ({ ...w })));
+  };
+}
