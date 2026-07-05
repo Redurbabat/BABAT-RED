@@ -4,12 +4,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../features/einstellungen/services/EinstellungenService";
 import type { SpaceId, TabId } from "./redOsSpaces";
-import { getSpace, SPACES } from "./redOsSpaces";
+import { getSpace, SIGNATUR_ART, SPACES } from "./redOsSpaces";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { Gargantua } from "../components/wow/Gargantua";
 import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
-import { gargantuaAn, useRedLook } from "../settings/redLook";
+import { SpaceSignatur } from "../components/wow/SpaceSignatur";
+import { gargantuaAn, signaturAn, useRedLook } from "../settings/redLook";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -63,6 +64,9 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         <AuroraBackground accent={space.accent} />
       )}
       <div className="red-background" aria-hidden="true" />
+      {!reduceMotion && signaturAn(look, activeSpace) && SIGNATUR_ART[activeSpace] && (
+        <SpaceSignatur art={SIGNATUR_ART[activeSpace]!} akzent={space.accent} />
+      )}
       <aside className="red-sidebar" aria-label="RED OS Spaces">
         <div className="red-brand">
           <button className="red-mobile-trigger" onClick={() => setMobileOpen((open) => !open)} aria-label="Navigation öffnen">
