@@ -135,9 +135,9 @@ function ZielCard({
       <div style={{ background: "#e5e4e7", borderRadius: 99, height: 10 }}>
         <div style={{ background: pctVal >= 100 ? "#22c55e" : "#962fbf", width: `${pctVal}%`, height: 10, borderRadius: 99 }} />
       </div>
-      {z.milestones.length > 0 && (
+      {(z.milestones ?? []).length > 0 && (
         <div style={{ marginTop: 10 }}>
-          {z.milestones.map((m, i) => (
+          {(z.milestones ?? []).map((m, i) => (
             <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 0", borderBottom: "1px solid #e5e4e7" }}>
               <input type="checkbox" checked={m.done} onChange={() => update(toggleMilestone(z.id, i))} />
               <span style={{ textDecoration: m.done ? "line-through" : "none", opacity: m.done ? 0.5 : 1, fontSize: 13 }}>{m.txt}</span>

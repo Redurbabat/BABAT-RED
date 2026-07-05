@@ -21,6 +21,8 @@ import {
   isolierteNotizen,
 } from "../services/WissenService";
 import { Markdown, toggleCheckboxInText } from "./Markdown";
+import { VerwandtPanel } from "./VerwandtPanel";
+import type { TabId } from "../../../app/redOsSpaces";
 import { GraphView } from "./GraphView";
 import { Denkpartner } from "./Denkpartner";
 import { paraVorschlag } from "../services/DenkpartnerService";
@@ -30,7 +32,7 @@ import { VaultOrdnerSync } from "./VaultOrdnerSync";
 
 type Ansicht = "liste" | "graph" | "denken";
 
-export function WissenView({ showToast }: { showToast: (msg: string) => void }) {
+export function WissenView({ showToast, onNavigate }: { showToast: (msg: string) => void; onNavigate?: (tab: TabId) => void }) {
   const [db, update] = useDB();
   const alle = leseRedOs(db).notizen;
   const isoliert = useMemo(() => isolierteNotizen(alle), [alle]);
@@ -218,6 +220,7 @@ export function WissenView({ showToast }: { showToast: (msg: string) => void }) 
               <NotizEditor
                 notiz={aktiv}
                 alle={alle}
+                onNavigate={onNavigate}
                 bearbeiten={bearbeiten}
                 setBearbeiten={setBearbeiten}
                 onWikilink={oeffneWikilink}
@@ -256,7 +259,7 @@ export function WissenView({ showToast }: { showToast: (msg: string) => void }) 
   );
 }
 
-function NotizEditor({
+function NotizEditor({ onNavigate,
   notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, showToast,
 }: {
   notiz: WissenNotiz;
@@ -269,6 +272,7 @@ function NotizEditor({
   onOpen: (id: string) => void;
   onAusVorlage: () => void;
   showToast: (m: string) => void;
+  onNavigate?: (tab: TabId) => void;
 }) {
   const rueckLinks = backlinks(alle, notiz.titel).filter((n) => n.id !== notiz.id);
 
@@ -343,6 +347,8 @@ function NotizEditor({
           </div>
         </div>
       )}
+
+      {!notiz.vorlage && <VerwandtPanel notizId={notiz.id} onNavigate={onNavigate} />}
     </div>
   );
 }
