@@ -405,3 +405,90 @@ export const LEXIKON_KURMANCI: StarterThema[] = [
 
 /** Gesamtzahl der Starter-Wörter (dynamisch, ehrlich). */
 export const LEXIKON_KURMANCI_ANZAHL = LEXIKON_KURMANCI.reduce((n, t) => n + t.woerter.length, 0);
+
+/* ============================================================
+ * 🔬 SPRACHLABOR (Vision 2.0): kuratierte Wort-Relationen —
+ * Synonyme, Antonyme, Zerlegung (Stamm + Endung / Komposita),
+ * Kultur-Notizen. NUR wo sprachlich gesichert; die Wortseite liest
+ * diese Map als Fallback (kein DB-Migrationszwang, eigene Felder am
+ * Wort gewinnen). Präsensstamm in Klammern, wo er stark abweicht.
+ * ============================================================ */
+export type WortLabor = { syn?: string[]; ant?: string[]; zer?: string; kul?: string };
+
+export const WORT_LABOR: Record<string, WortLabor> = {
+  // Verben: Infinitiv = Vergangenheitsstamm + -in/-n (Präsens mit di- + Präsensstamm)
+  "xwendin": { zer: "xwend (Stamm) + -in · Präsens: ez di-xwîn-im (ich lese)", syn: ["fêrbûn"] },
+  "nivîsandin": { zer: "nivîsand (Stamm) + -in · Präsens: ez di-nivîs-im" },
+  "fêrbûn": { zer: "fêr (kundig) + bûn (werden) — „kundig werden“", syn: ["xwendin"] },
+  "xwarin": { zer: "xwar (Stamm) + -in · Präsens: ez di-xw-im", ant: ["vexwarin"] },
+  "vexwarin": { zer: "ve- (Präfix) + xwarin — „trinken“", ant: ["xwarin"] },
+  "kirin": { zer: "kir (Stamm) + -in · Präsens: ez di-k-im", syn: ["çêkirin"] },
+  "çêkirin": { zer: "çê- (zurecht) + kirin (machen) — „herstellen, bauen“", syn: ["kirin"] },
+  "çûn": { zer: "çû (Stamm) + -n · Präsens: ez di-ç-im", ant: ["hatin"] },
+  "hatin": { zer: "hat (Stamm) + -in · Präsens: ez t-ê-m", ant: ["çûn"] },
+  "dîtin": { zer: "dît (Stamm) + -in · Präsens: ez di-bîn-im" },
+  "gotin": { zer: "got (Stamm) + -in · Präsens: ez di-bêj-im", syn: ["axaftin"] },
+  "axaftin": { zer: "axaft (Stamm) + -in · Präsens: ez di-axiv-im", syn: ["gotin"] },
+  "zanîn": { zer: "zanî (Stamm) + -n · Präsens: ez di-zan-im" },
+  "girtin": { zer: "girt (Stamm) + -in · Präsens: ez di-gir-im", ant: ["dan"] },
+  "dan": { zer: "da (Stamm) + -n · Präsens: ez di-d-im", ant: ["girtin"] },
+  "kirîn": { zer: "kirî (Stamm) + -n · Präsens: ez di-kir-im — Achtung: langes î ≠ kirin (machen)", ant: ["firotin"] },
+  "firotin": { zer: "firot (Stamm) + -in · Präsens: ez di-firoş-im", ant: ["kirîn"] },
+  "bihîstin": { zer: "bihîst (Stamm) + -in · Präsens: ez di-bihîz-im" },
+  "razan": { zer: "raza (Stamm) + -n · Präsens: ez ra-diz-êm", ant: ["rabûn"] },
+  "rabûn": { zer: "ra- (auf) + bûn (sein/werden) — „aufstehen“", ant: ["razan", "rûniştin"] },
+  "rûniştin": { zer: "rû- (nieder) + niştin — „sich setzen“", ant: ["rabûn", "sekinîn"] },
+  "sekinîn": { zer: "sekinî (Stamm) + -n · Präsens: ez di-sekin-im" },
+  "kenîn": { zer: "kenî (Stamm) + -n · Präsens: ez di-ken-im", ant: ["girîn"] },
+  "girîn": { zer: "girî (Stamm) + -n · Präsens: ez di-girî-m", ant: ["kenîn"] },
+  "hez kirin": { zer: "hez (Zuneigung) + kirin (machen) — „lieben“", syn: ["evîn"] },
+  "xebitîn": { zer: "xebitî (Stamm) + -n · Präsens: ez di-xebit-im", syn: ["kar"] },
+  "tamîr kirin": { zer: "tamîr (Reparatur) + kirin (machen)" },
+  "bûn": { zer: "bû (Stamm) + -n · Präsens-Kopula: im / î / e / in" },
+
+  // Komposita & Ableitungen
+  "nexweşxane": { zer: "nexweş (krank) + xane (Haus) — „Krankenhaus“" },
+  "dermanxane": { zer: "derman (Medikament) + xane (Haus) — „Apotheke“" },
+  "balafirgeh": { zer: "balafir (Flugzeug) + -geh (Ort) — „Flughafen“" },
+  "zanîngeh": { zer: "zanîn (Wissen) + -geh (Ort) — „Universität“" },
+  "rawestgeh": { zer: "rawest(an) (anhalten) + -geh (Ort) — „Haltestelle“" },
+  "elektrîkvan": { zer: "elektrîk + -van (Berufs-Endung, wie -er) — „Elektriker“" },
+  "dengbêj": { zer: "deng (Stimme) + bêj (Sagender) — „der mit der Stimme erzählt“", kul: "Die Dengbêj-Kunst ist das lebendige Gedächtnis der Kurden — Epen wie „Memê Alan“ wurden nur mündlich überliefert." },
+  "mêvanperwerî": { zer: "mêvan (Gast) + perwerî (Pflege) — „Gastfreundschaft“" },
+  "rojbaş": { zer: "roj (Tag) + baş (gut) — wörtlich „guter Tag“" },
+  "şev baş": { zer: "şev (Nacht) + baş (gut)" },
+  "êvar baş": { zer: "êvar (Abend) + baş (gut)" },
+  "serbilind": { zer: "ser (Kopf) + bilind (hoch) — „mit erhobenem Kopf“ = stolz", syn: ["bextewar"] },
+  "kêfxweş": { zer: "kêf (Freude) + xweş (schön) — „freudig“", syn: ["dilşad"], ant: ["xemgîn"] },
+  "dilşad": { zer: "dil (Herz) + şad (froh) — „herzensfroh“", syn: ["kêfxweş"], ant: ["xemgîn"] },
+  "azadî": { zer: "azad (frei) + -î (Substantiv-Endung) — „Freiheit“" },
+  "birçî": { ant: ["têr"] },
+  "têr": { ant: ["birçî"] },
+
+  // Synonyme & Antonyme (Substantive/Adjektive)
+  "heval": { syn: ["dost", "hevrê"] },
+  "dost": { syn: ["heval"] },
+  "dayik": { syn: ["dê"], kul: "Die Anrede „dayê!“ (Mama!) trägt große Wärme — auch als Ausruf des Erstaunens gebraucht." },
+  "mal": { syn: ["xanî"], kul: "„Mala te ava!“ (Dein Haus sei gebaut!) ist ein herzlicher Dank — Haus steht für Familie und Segen." },
+  "xanî": { syn: ["mal"] },
+  "kar": { syn: ["xebat"] },
+  "xebat": { syn: ["kar"] },
+  "germ": { ant: ["sar"] },
+  "sar": { ant: ["germ"] },
+  "spî": { ant: ["reş"] },
+  "reş": { ant: ["spî"] },
+  "dûr": { ant: ["nêzîk"] },
+  "nêzîk": { ant: ["dûr"] },
+  "şev": { ant: ["roj"] },
+  "roj": { ant: ["şev"], kul: "Roj heißt Tag UND Sonne — daher „Rojava“ (Sonnenuntergang = Westen) und „Rojhilat“ (Sonnenaufgang = Osten)." },
+  "paqij": { ant: ["qirêj"] },
+  "qirêj": { ant: ["paqij"] },
+  "xemgîn": { ant: ["kêfxweş", "dilşad"] },
+  "bextewar": { syn: ["dilşad"], zer: "bext (Glück/Schicksal) + -ewar — „vom Glück begleitet“" },
+  "evîn": { syn: ["hez kirin"] },
+  "nan": { kul: "Brot ist heilig: Es wird nie weggeworfen, gefallenes Brot hebt man auf. „Nan û xwê“ (Brot und Salz) steht für Freundschaftsbund." },
+  "çay": { kul: "Tee wird stark und im kleinen Glas serviert, oft mehrmals nachgeschenkt — ihn abzulehnen gilt fast als unhöflich." },
+  "agir": { kul: "Das Newroz-Feuer erinnert an die Legende vom Schmied Kawa, der den Tyrannen Dehak besiegte — Feuer = Freiheit." },
+  "çiya": { kul: "„Die Berge sind die einzigen Freunde der Kurden“ — die Berge boten über Jahrhunderte Schutz und Heimat." },
+  "govend": { zer: "Reihentanz: Hand in Hand, kleiner Finger eingehakt; der/die Erste schwenkt das Tuch (destmal)." },
+};

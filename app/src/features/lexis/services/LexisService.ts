@@ -8,7 +8,7 @@ import { uid } from "../../../database/store";
 import { ros, leseRedOs } from "../../wissen/services/WissenService";
 import { sm2 } from "../../lernen/services/LernenService";
 import type { SrsBewertung } from "../../lernen/services/LernenService";
-import { LEXIKON_KURMANCI } from "../data/lexikonKurmanci";
+import { LEXIKON_KURMANCI, WORT_LABOR } from "../data/lexikonKurmanci";
 import type { StarterWort } from "../data/lexikonKurmanci";
 
 const isoHeute = () => new Date().toISOString().slice(0, 10);
@@ -142,8 +142,14 @@ export function wortAntwort(wortId: string, bewertung: SrsBewertung, code?: stri
     Object.assign(w, patch);
     // XP: richtige Antworten zählen mehr
     s.xp += bewertung >= 2 ? 5 : 1;
-    // Streak: erster Lern-Moment des Tages zählt
     const heute = isoHeute();
+    // 🧠 AI-Memory: falsch/schwer bewertete Wörter ins Fehler-Log (Kappe 40)
+    if (bewertung <= 1) {
+      if (!Array.isArray(s.fehler)) s.fehler = [];
+      s.fehler.push({ wortId, datum: heute });
+      if (s.fehler.length > 40) s.fehler = s.fehler.slice(-40);
+    }
+    // Streak: erster Lern-Moment des Tages zählt
     if (s.letzterLerntag !== heute) {
       const gestern = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
       s.streak = s.letzterLerntag === gestern ? s.streak + 1 : 1;
@@ -208,6 +214,18 @@ export function sucheWoerter(woerter: LexisWort[], q: string): LexisWort[] {
     norm(w.wort).includes(s) || norm(w.uebers).includes(s)
     || (w.en && norm(w.en).includes(s)) || norm(w.thema).includes(s)
     || norm(w.bsp).includes(s) || norm(w.bspUebers).includes(s));
+}
+
+/** 🔬 Sprachlabor-Daten eines Wortes: eigene Felder am Wort gewinnen,
+ * sonst kuratierte WORT_LABOR-Map (Starter-Lexikon) als Fallback. */
+export function wortLabor(w: LexisWort): { synonyme: string[]; antonyme: string[]; zerlegung?: string; kultur?: string } {
+  const lab = WORT_LABOR[w.wort] ?? {};
+  return {
+    synonyme: w.synonyme ?? lab.syn ?? [],
+    antonyme: w.antonyme ?? lab.ant ?? [],
+    zerlegung: w.zerlegung ?? lab.zer,
+    kultur: w.kultur ?? lab.kul,
+  };
 }
 
 /** Verwandte Wörter: gleiches Thema zuerst, dann gleiche Wortart. */

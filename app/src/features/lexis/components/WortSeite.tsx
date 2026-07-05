@@ -3,7 +3,9 @@ import type { LexisWort } from "../../../database/schema";
 import { dbStore } from "../../../database/store";
 import { useDB } from "../../../hooks/useDB";
 import { ollamaEinzelAnfrage } from "../../agenten/services/OllamaService";
-import { setzeNotiz, toggleFavorit, verwandteWoerter } from "../services/LexisService";
+import { setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
+import { WortUniversum } from "./WortUniversum";
+import type { OrbitWort } from "./WortUniversum";
 
 /* 📖 Die Wissensseite eines Wortes: Bedeutung, Beispiel, Aussprache,
  * Dialekt-Varianten, Herkunft, verwandte Wörter, Favorit & eigene Notiz.
@@ -30,6 +32,16 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
   const [notiz, setNotiz] = useState(wort.notiz);
   const verwandte = verwandteWoerter(alleWoerter, wort);
   const geuebt = wort.srsWdh !== undefined;
+  const labor = wortLabor(wort);
+  const findeWort = (name: string) => alleWoerter.find((w) => w.wort.toLowerCase() === name.toLowerCase());
+  // 🪐 Orbit fürs Wortuniversum: Synonyme/Antonyme (aus dem Labor) zuerst,
+  // dann Thema- und Wortart-Nachbarn — jede Beziehung farbcodiert.
+  const orbit: OrbitWort[] = [
+    ...labor.synonyme.map((s) => findeWort(s)).filter((w): w is LexisWort => !!w).map((w) => ({ wort: w, beziehung: "synonym" as const })),
+    ...labor.antonyme.map((s) => findeWort(s)).filter((w): w is LexisWort => !!w).map((w) => ({ wort: w, beziehung: "antonym" as const })),
+    ...alleWoerter.filter((w) => w.id !== wort.id && w.thema === wort.thema).slice(0, 5).map((w) => ({ wort: w, beziehung: "thema" as const })),
+    ...alleWoerter.filter((w) => w.id !== wort.id && w.thema !== wort.thema && w.art === wort.art).slice(0, 3).map((w) => ({ wort: w, beziehung: "wortart" as const })),
+  ].filter((o, i, arr) => arr.findIndex((x) => x.wort.id === o.wort.id) === i);
 
   return (
     <div className="wow-card" style={{ padding: 18 }}>
@@ -82,6 +94,44 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
           📜 {wort.herkunft}
         </p>
       )}
+
+      {/* 🔬 Sprachlabor: Zerlegung, Synonyme, Gegenteile, Kultur-Notiz */}
+      {(labor.zerlegung || labor.synonyme.length > 0 || labor.antonyme.length > 0 || labor.kultur) && (
+        <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 6 }}>🔬 Sprachlabor</div>
+          {labor.zerlegung && (
+            <div style={{ fontSize: 13.5, fontFamily: "ui-monospace, monospace" }}>🧩 {labor.zerlegung}</div>
+          )}
+          {labor.synonyme.length > 0 && (
+            <div style={{ marginTop: 6, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+              <span style={{ fontSize: 12, color: "#34d399" }}>≈ Synonyme:</span>
+              {labor.synonyme.map((s) => {
+                const ziel = findeWort(s);
+                return ziel ? (
+                  <button key={s} onClick={() => onWaehle(ziel)} style={{ fontSize: 12.5, borderColor: "#34d399" }}>{s}</button>
+                ) : <span key={s} style={{ fontSize: 12.5 }}>{s}</span>;
+              })}
+            </div>
+          )}
+          {labor.antonyme.length > 0 && (
+            <div style={{ marginTop: 6, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+              <span style={{ fontSize: 12, color: "#f87171" }}>≠ Gegenteile:</span>
+              {labor.antonyme.map((s) => {
+                const ziel = findeWort(s);
+                return ziel ? (
+                  <button key={s} onClick={() => onWaehle(ziel)} style={{ fontSize: 12.5, borderColor: "#f87171" }}>{s}</button>
+                ) : <span key={s} style={{ fontSize: 12.5 }}>{s}</span>;
+              })}
+            </div>
+          )}
+          {labor.kultur && (
+            <p style={{ margin: "8px 0 0", fontSize: 13, opacity: 0.85 }}>🎭 {labor.kultur}</p>
+          )}
+        </div>
+      )}
+
+      {/* 🪐 Wortuniversum: das Wort als Sonne, Verwandte kreisen */}
+      <WortUniversum zentrum={wort} orbit={orbit} onWaehle={onWaehle} />
 
       <p style={{ margin: "10px 0 0", fontSize: 12, opacity: 0.6 }}>
         {geuebt

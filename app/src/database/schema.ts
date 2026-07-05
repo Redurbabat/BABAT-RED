@@ -337,6 +337,13 @@ export interface LexisWort {
   dialekt?: { sorani?: string; zazaki?: string };
   /** Herkunft/Etymologie-Notiz (optional). */
   herkunft?: string;
+  /** 🔬 Sprachlabor (Vision 2.0): kuratierte Relationen — nur wo gesichert. */
+  synonyme?: string[];
+  antonyme?: string[];
+  /** Wort-Zerlegung, z. B. „xwendin = xwend (Stamm) + -in (Infinitiv)“. */
+  zerlegung?: string;
+  /** Kultur-Notiz am Wort (Vision 2.0: Sprache + Kultur verbunden). */
+  kultur?: string;
   favorit: boolean;
   /** Eigene Notiz des Lernenden. */
   notiz: string;
@@ -356,6 +363,9 @@ export interface LexisSprache {
   xp: number;
   /** Gelernte Buchstaben (Alphabet-Trainer). */
   alphabetGelernt: string[];
+  /** 🧠 AI-Memory-Log: zuletzt falsch bewertete Wörter (gekappt auf 40) —
+   * fließt in Rêbers System-Prompt. Additiv/optional. */
+  fehler?: { wortId: string; datum: string }[];
 }
 
 export interface LexisState {
