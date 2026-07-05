@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../hooks/useDB";
 import { AuroraBackground } from "../../components/wow/AuroraBackground";
-import { baueUniversum, GRAPH_STILE, UNI_FARBEN, UNI_TYP_LABEL } from "./UniversumGraph";
-import type { GraphStil, UniKnoten, UniTyp } from "./UniversumGraph";
+import { baueUniversum, GRAPH_PALETTEN, GRAPH_STILE, UNI_FARBEN, UNI_TYP_LABEL } from "./UniversumGraph";
+import type { GraphPalette, GraphStil, UniKante, UniKnoten, UniTyp } from "./UniversumGraph";
 import type { TabId } from "../../app/redOsSpaces";
 
 /* ============================================================
@@ -53,6 +53,22 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     setStil(v);
     try { localStorage.setItem("redOs.graphStil", v); } catch { /* Session-only */ }
   };
+  // 🌈 Farb-Palette (Wissenswelt): Standard / Neon / Matrix / Mono — färbt
+  // Kanten & Knoten live um (per Ref, ohne die Engine neu zu starten)
+  const [palette, setPalette] = useState<GraphPalette>(() => {
+    try {
+      const v = localStorage.getItem("redOs.graphPalette") as GraphPalette | null;
+      return v && GRAPH_PALETTEN.some((p) => p.id === v) ? v : "standard";
+    } catch { return "standard"; }
+  });
+  const paletteRef = useRef(palette);
+  paletteRef.current = palette;
+  const paletteWechseln = (v: GraphPalette) => {
+    setPalette(v);
+    try { localStorage.setItem("redOs.graphPalette", v); } catch { /* Session-only */ }
+  };
+  // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
+  const [weltOffen, setWeltOffen] = useState(false);
 
   /* ---------- Layout: Cluster-Kugeln + Kräfte-Entspannung (einmalig) ----------
    * Stil-Varianten: galaxy (Kräfte), scheibe (galaxy, flachgedrückt wie eine
@@ -60,8 +76,164 @@ export function RedWissensGraph({ showToast, onNavigate }: {
    * baum (Hierarchie: Zentrum → Hubs → Einträge in Ebenen). */
   const positionen = useMemo(() => {
     const pos = new Map<string, P3>();
+    // 🪐 Band-Map: Knoten mit Band kreisen live um die Y-Achse (Kepler:
+    // innere Bänder schneller) — genutzt von Sonnensystem (Planeten-Systeme)
+    // und Atom (Elektronen-Schalen).
+    const band = new Map<string, number>();
     const hubs = knoten.filter((k) => k.typ === "hub");
     const gold0 = Math.PI * (1 + Math.sqrt(5));
+    const datenAlle = () => knoten.filter((k) => k.typ !== "hub" && k.typ !== "zentrum");
+    const jeHubMap = () => {
+      const m = new Map<string, UniKnoten[]>();
+      for (const k of datenAlle()) (m.get(k.hub) ?? m.set(k.hub, []).get(k.hub)!).push(k);
+      return m;
+    };
+
+    if (stil === "gehirn") {
+      // 🧠 Zwei Hemisphären: Hubs = Hirnareale links/rechts, Zentrum = Hirnstamm
+      pos.set("zentrum", { x: 0, y: 0.95, z: 0 });
+      const seite = new Map<string, number>();
+      hubs.forEach((h, i) => {
+        const s = i % 2 === 0 ? -1 : 1;
+        seite.set(h.id, s);
+        const j = Math.floor(i / 2), n = Math.ceil(hubs.length / 2);
+        const wk = ((j + 0.5) / Math.max(1, n)) * Math.PI; // von vorn nach hinten übers Großhirn
+        pos.set(h.id, { x: s * (0.35 + 0.25 * Math.sin(wk)), y: -Math.cos(wk) * 0.5 - 0.1, z: Math.sin(wk) * 0.55 - 0.15 });
+      });
+      datenAlle().forEach((k, i) => {
+        const hp = pos.get(k.hub) ?? { x: 0.4, y: 0, z: 0 };
+        const s = seite.get(k.hub) ?? 1;
+        const theta = Math.acos(1 - (2 * ((i % 40) + 0.5)) / 40);
+        const phi = gold0 * i + hash(k.id) * 0.4;
+        const r = 0.16 + hash(k.id + "r") * 0.2;
+        let x = hp.x + Math.sin(theta) * Math.cos(phi) * r;
+        // Hemisphären-Grenze: kein Knoten wechselt die Seite
+        if (Math.sign(x) !== s) x = s * (0.08 + Math.abs(x) * 0.4);
+        pos.set(k.id, { x, y: hp.y + Math.sin(theta) * Math.sin(phi) * r * 0.8, z: hp.z + Math.cos(theta) * r });
+      });
+      return { pos, band };
+    }
+
+    if (stil === "dna") {
+      // 🧬 Doppelhelix entlang X: Einträge alternierend auf zwei Strängen,
+      // zwei volle Windungen; Hubs als Beschriftungs-Reihe darüber.
+      pos.set("zentrum", { x: -1.45, y: 0, z: 0 });
+      hubs.forEach((h, i) => {
+        pos.set(h.id, { x: -1.1 + (i / Math.max(1, hubs.length - 1)) * 2.2, y: -0.95, z: 0 });
+      });
+      const daten = datenAlle();
+      const N = Math.max(2, daten.length);
+      daten.forEach((k, i) => {
+        const u = i / (N - 1);
+        const wk = u * Math.PI * 4;
+        const strang = i % 2 === 0 ? 1 : -1;
+        pos.set(k.id, { x: -1.2 + u * 2.4, y: Math.sin(wk) * 0.42 * strang, z: Math.cos(wk) * 0.42 * strang });
+      });
+      return { pos, band };
+    }
+
+    if (stil === "sonnensystem") {
+      // ☀️ Sonne im Zentrum, Hubs = Planeten auf Kreisbahnen, Einträge =
+      // Monde ums Planeten-System; das ganze System kreist per Band (Kepler).
+      pos.set("zentrum", { x: 0, y: 0, z: 0 });
+      hubs.forEach((h, i) => {
+        const rr = 0.45 + i * 0.17;
+        const wk = hash(h.id) * Math.PI * 2;
+        band.set(h.id, i + 1);
+        pos.set(h.id, { x: Math.cos(wk) * rr, y: (hash(h.id + "y") - 0.5) * 0.06, z: Math.sin(wk) * rr });
+      });
+      datenAlle().forEach((k, i) => {
+        const hp = pos.get(k.hub) ?? { x: 0.6, y: 0, z: 0 };
+        const hubIdx = hubs.findIndex((h) => h.id === k.hub);
+        band.set(k.id, (hubIdx < 0 ? hubs.length : hubIdx) + 1);
+        const theta = Math.acos(1 - (2 * ((i % 24) + 0.5)) / 24);
+        const phi = gold0 * i;
+        const r = 0.05 + hash(k.id) * 0.08;
+        pos.set(k.id, {
+          x: hp.x + Math.sin(theta) * Math.cos(phi) * r,
+          y: hp.y + Math.sin(theta) * Math.sin(phi) * r * 0.6,
+          z: hp.z + Math.cos(theta) * r,
+        });
+      });
+      return { pos, band };
+    }
+
+    if (stil === "spinnennetz") {
+      // 🕸 Flaches Netz in der XZ-Ebene: Hubs auf dem Innenring, Einträge auf
+      // drei diskreten Außenringen im Winkel-Sektor ihres Hubs.
+      pos.set("zentrum", { x: 0, y: 0, z: 0 });
+      const nH = Math.max(1, hubs.length);
+      hubs.forEach((h, i) => {
+        const wk = (i / nH) * Math.PI * 2;
+        pos.set(h.id, { x: Math.cos(wk) * 0.45, y: 0, z: Math.sin(wk) * 0.45 });
+      });
+      const RINGE = [0.75, 1.0, 1.25];
+      for (const [hubId, kinder] of jeHubMap()) {
+        const hi = Math.max(0, hubs.findIndex((h) => h.id === hubId));
+        const basis = (hi / nH) * Math.PI * 2;
+        const sektor = (Math.PI * 2) / nH;
+        const proRing = Math.ceil(kinder.length / RINGE.length);
+        kinder.forEach((k, i) => {
+          const ring = RINGE[i % RINGE.length];
+          const slot = Math.floor(i / RINGE.length);
+          const wk = basis - sektor * 0.42 + ((slot + 0.5) / Math.max(1, proRing)) * sektor * 0.84;
+          pos.set(k.id, { x: Math.cos(wk) * ring, y: (hash(k.id) - 0.5) * 0.05, z: Math.sin(wk) * ring });
+        });
+      }
+      return { pos, band };
+    }
+
+    if (stil === "atom") {
+      // ⚛️ Hubs als Kern-Cluster, Einträge als Elektronen auf drei gekippten
+      // Schalen — jede Schale kreist mit eigener Geschwindigkeit (Band).
+      pos.set("zentrum", { x: 0, y: 0, z: 0 });
+      hubs.forEach((h, i) => {
+        const theta = Math.acos(1 - (2 * (i + 0.5)) / Math.max(1, hubs.length));
+        const phi = gold0 * i;
+        pos.set(h.id, { x: Math.sin(theta) * Math.cos(phi) * 0.18, y: Math.sin(theta) * Math.sin(phi) * 0.18, z: Math.cos(theta) * 0.18 });
+      });
+      const daten = datenAlle();
+      const SCHALEN = [0.55, 0.8, 1.05];
+      const proSchale = Math.ceil(daten.length / SCHALEN.length);
+      daten.forEach((k, i) => {
+        const schale = i % SCHALEN.length;
+        const r = SCHALEN[schale];
+        const kippe = schale * (Math.PI / 3);
+        const slot = Math.floor(i / SCHALEN.length);
+        const wk = ((slot + 0.5) / Math.max(1, proSchale)) * Math.PI * 2 + hash(k.id) * 0.2;
+        // Kreis in XZ, dann um X gekippt → drei gekreuzte Elektronen-Schalen
+        const x = Math.cos(wk) * r, z0 = Math.sin(wk) * r;
+        band.set(k.id, schale + 1);
+        pos.set(k.id, { x, y: -z0 * Math.sin(kippe), z: z0 * Math.cos(kippe) });
+      });
+      return { pos, band };
+    }
+
+    if (stil === "zeitachse") {
+      // ⏳ Chronologisch: X = Datum (nur Notizen tragen `zeit`; alles andere
+      // reiht sich ehrlich per Reihenfolge ein), eine Spur je Space.
+      pos.set("zentrum", { x: -1.5, y: 0, z: 0 });
+      const nH = Math.max(1, hubs.length);
+      const spurY = (i: number) => (i / Math.max(1, nH - 1) - 0.5) * 1.7;
+      hubs.forEach((h, i) => pos.set(h.id, { x: -1.35, y: spurY(i), z: 0 }));
+      const zeiten = knoten.filter((k) => k.zeit).map((k) => Date.parse(k.zeit!)).filter((n) => Number.isFinite(n));
+      const minZ = Math.min(...zeiten), maxZ = Math.max(...zeiten);
+      for (const [hubId, kinder] of jeHubMap()) {
+        const hi = Math.max(0, hubs.findIndex((h) => h.id === hubId));
+        kinder.forEach((k, i) => {
+          const tz = k.zeit ? Date.parse(k.zeit) : NaN;
+          const u = Number.isFinite(tz) && zeiten.length > 1 && maxZ > minZ
+            ? (tz - minZ) / (maxZ - minZ)
+            : (i + 0.5) / Math.max(1, kinder.length);
+          pos.set(k.id, {
+            x: -1.2 + u * 2.45,
+            y: spurY(hi) + (hash(k.id) - 0.5) * 0.18,
+            z: (hash(k.id + "z") - 0.5) * 0.1,
+          });
+        });
+      }
+      return { pos, band };
+    }
 
     if (stil === "kugel") {
       pos.set("zentrum", { x: 0, y: 0, z: 0 });
@@ -76,7 +248,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const phi = gold0 * i;
         pos.set(k.id, { x: Math.sin(theta) * Math.cos(phi) * 1.05, y: Math.sin(theta) * Math.sin(phi) * 1.05, z: Math.cos(theta) * 1.05 });
       });
-      return pos;
+      return { pos, band };
     }
 
     if (stil === "baum") {
@@ -103,7 +275,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           });
         });
       }
-      return pos;
+      return { pos, band };
     }
     const hubPos = new Map<string, P3>();
     hubs.forEach((h, i) => {
@@ -186,7 +358,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         pos.set(id, { x: q.x * 1.15, y: q.y * 0.1, z: q.z * 1.15 });
       }
     }
-    return pos;
+    return { pos, band };
   }, [knoten, kanten, stil]);
 
   /* ---------- Canvas-Renderer mit Interaktion ---------- */
@@ -214,7 +386,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     resize();
     window.addEventListener("resize", resize);
 
-    let yaw = 0.6, pitch = -0.28, zoom = 1;
+    // DNA/Zeitachse liest man von der Seite → frontale Start-Kamera
+    const seitlich = stil === "dna" || stil === "zeitachse";
+    const yaw0 = seitlich ? 0.02 : 0.6, pitch0 = seitlich ? -0.1 : -0.28;
+    let yaw = yaw0, pitch = pitch0, zoom = 1;
     // Sim-Zeit: friert bei ⏸ ein (Kamera/Hover laufen weiter)
     let simT = 0, letztesT = 0;
     const knotenJeHub = new Map<string, number>();
@@ -225,6 +400,20 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     const hexA = (hex: string, a: number) => {
       const n = parseInt(hex.slice(1), 16);
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${Math.max(0, Math.min(1, a))})`;
+    };
+    // 🌈 Palette: färbt Knoten/Kanten live um (Ref → kein Engine-Neustart)
+    const farbeVon = (k: UniKnoten) => {
+      const p = paletteRef.current;
+      if (p === "matrix") return k.typ === "hub" || k.typ === "zentrum" ? "#4ade80" : "#86efac";
+      if (p === "mono") return "#e2e8f0";
+      return k.farbe;
+    };
+    const kantenFarbe = (art: UniKante["art"]) => {
+      const p = paletteRef.current;
+      if (p === "neon") return art === "link" ? "#22d3ee" : art === "tag" ? "#f472b6" : "#818cf8";
+      if (p === "matrix") return "#22c55e";
+      if (p === "mono") return "#94a3b8";
+      return art === "link" ? "#c4b5fd" : art === "tag" ? "#f0abfc" : "#94a3b8";
     };
     let yawVel = 0, pitchVel = 0;
     let dragging = false, lastX = 0, lastY = 0;
@@ -247,9 +436,18 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       const cP = Math.cos(pitch), sP = Math.sin(pitch);
       projekte = [];
       for (const k of sichtbar()) {
-        const p = positionen.get(k.id);
+        const p = positionen.pos.get(k.id);
         if (!p) continue;
-        let x = p.x - blick.x, y = p.y - blick.y, z = p.z - blick.z;
+        let x = p.x, y = p.y, z = p.z;
+        // 🪐 Band-Rotation (Sonnensystem/Atom): Knoten kreisen um die Y-Achse,
+        // innere Bänder schneller (Kepler) — friert mit ⏸/reduced-motion ein.
+        const bd = positionen.band.get(k.id);
+        if (bd && !reduce) {
+          const th = (t * 0.00008) / Math.pow(bd, 1.5);
+          const cB = Math.cos(th), sB = Math.sin(th);
+          [x, z] = [x * cB - z * sB, x * sB + z * cB];
+        }
+        x -= blick.x; y -= blick.y; z -= blick.z;
         // Sanfte Orbital-Drift: alles schwebt minimal ums Zentrum (nicht bei reduced-motion)
         if (!reduce && k.typ !== "zentrum") {
           const ph = hash(k.id) * Math.PI * 2;
@@ -263,9 +461,14 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         projekte.push({ k, sx: cx + x * R * scale, sy: cy + y * R * scale, depth: z, scale });
       }
       projekte.sort((a, b) => a.depth - b.depth);
-      // Debug-/Test-Handle (wie window.__redAtlasKarte beim Atlas)
+      // Debug-/Test-Handle (wie window.__redAtlasKarte beim Atlas):
+      // px/py/pz = rohe Layout-Koordinaten (für messbare Welt-Checks)
       (window as unknown as { __uniGraph?: unknown }).__uniGraph = {
-        knoten: projekte.map((x) => ({ id: x.k.id, titel: x.k.titel, sx: x.sx, sy: x.sy })),
+        stil,
+        knoten: projekte.map((x) => {
+          const p0 = positionen.pos.get(x.k.id);
+          return { id: x.k.id, titel: x.k.titel, hub: x.k.hub, sx: x.sx, sy: x.sy, px: p0?.x, py: p0?.y, pz: p0?.z };
+        }),
       };
     };
 
@@ -323,6 +526,45 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       ctx.globalAlpha = 1;
     };
 
+    /* ☀️ Sonne als Zentrum (Sonnensystem-Welt): glühender Kern, pulsierende
+     * Korona, Protuberanzen-Strahlen — statt des schwarzen Lochs. */
+    const zeichneSonne = (sx: number, sy: number, r: number, t: number, dimmen: boolean) => {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.globalAlpha = dimmen ? 0.35 : 1;
+      ctx.globalCompositeOperation = "lighter";
+      const puls = reduce ? 1 : 1 + Math.sin(t * 0.0012) * 0.06;
+      const korona = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 3.4 * puls);
+      korona.addColorStop(0, "rgba(255,240,200,0.9)");
+      korona.addColorStop(0.35, "rgba(251,191,36,0.4)");
+      korona.addColorStop(0.7, "rgba(249,115,22,0.12)");
+      korona.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = korona;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 3.4 * puls, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 14; i++) {
+        const wk = (i / 14) * Math.PI * 2 + (reduce ? 0 : t * 0.0002);
+        const L = r * (1.5 + 0.5 * Math.sin(t * 0.001 + i * 2.3));
+        ctx.strokeStyle = "rgba(253,186,116,0.5)";
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(wk) * r, Math.sin(wk) * r);
+        ctx.lineTo(Math.cos(wk) * L, Math.sin(wk) * L);
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = "source-over";
+      const kern = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      kern.addColorStop(0, "#fffbe9");
+      kern.addColorStop(1, "#fbbf24");
+      ctx.fillStyle = kern;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    };
+
     /* 🧵 Kanten als gebogene Fasern: deterministische Biegung je Kante,
      * quadratische Bézier-Auswertung für Linie, Partikel und Pulse. */
     const biegung = (i: number) => hash("kante" + i) - 0.5;
@@ -340,6 +582,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
      * plus feine Faser-Strahlen, die im Takt der Sim-Zeit atmen. */
     const zeichneNeuron = (pr: Proj, dim: boolean, tSim: number) => {
       const { k, sx, sy, depth, scale } = pr;
+      const farbe = farbeVon(k);
       const istHub = k.typ === "hub";
       const r = (istHub ? 7.5 : 3 + Math.min(6, k.grad * 0.8)) * scale * 0.9;
       const tiefenA = dim ? 0.14 : 0.5 + Math.max(0, depth) * 0.5;
@@ -353,7 +596,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const puls = reduce ? 0.75 : 0.55 + 0.45 * Math.sin(tSim * 0.0011 + ph * 3 + i * 1.7);
         const L = r * (1.6 + 1.6 * puls);
         const x2 = sx + Math.cos(wk) * L, y2 = sy + Math.sin(wk) * L;
-        ctx.strokeStyle = hexA(k.farbe, tiefenA * 0.5 * puls);
+        ctx.strokeStyle = hexA(farbe, tiefenA * 0.5 * puls);
         ctx.beginPath();
         ctx.moveTo(sx + Math.cos(wk) * r * 0.6, sy + Math.sin(wk) * r * 0.6);
         ctx.quadraticCurveTo(sx + Math.cos(wk + 0.18) * L * 0.6, sy + Math.sin(wk + 0.18) * L * 0.6, x2, y2);
@@ -367,8 +610,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       }
       const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 2.2);
       g.addColorStop(0, `rgba(255,255,255,${0.85 * tiefenA})`);
-      g.addColorStop(0.3, hexA(k.farbe, 0.75 * tiefenA));
-      g.addColorStop(1, hexA(k.farbe, 0));
+      g.addColorStop(0.3, hexA(farbe, 0.75 * tiefenA));
+      g.addColorStop(1, hexA(farbe, 0));
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(sx, sy, r * 2.2, 0, Math.PI * 2);
@@ -377,7 +620,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       if (k.typ === "ghost") {
         ctx.globalAlpha = dim ? 0.15 : 0.7;
         ctx.setLineDash([3, 3]);
-        ctx.strokeStyle = k.farbe;
+        ctx.strokeStyle = farbe;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(sx, sy, r + 3, 0, Math.PI * 2);
@@ -412,7 +655,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const pkt = kurvenPunkt(a, b, p.kante, u);
         const x = pkt.x, y = pkt.y;
         const tiefe = a.depth + (b.depth - a.depth) * u;
-        const farbe = b.k.farbe;
+        const farbe = farbeVon(b.k);
         ctx.globalAlpha = (hoverAktiv ? 0.25 : 0.75) * (0.35 + Math.max(0, tiefe) * 0.65) * Math.sin(Math.PI * Math.min(1, u0));
         ctx.fillStyle = farbe;
         ctx.shadowColor = farbe;
@@ -439,7 +682,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const aktiv = anker && (e.von === anker.id || e.zu === anker.id);
         const tiefe = (a.depth + b.depth) / 2;
         const alpha = aktiv ? 0.8 : Math.max(0.035, 0.055 + tiefe * 0.1) * (anker ? 0.3 : 1);
-        const farbe = e.art === "link" ? "#c4b5fd" : e.art === "tag" ? "#f0abfc" : "#94a3b8";
+        const farbe = kantenFarbe(e.art);
         const c = kurvenPunkt(a, b, i, 0.5);
         ctx.strokeStyle = hexA(farbe, alpha * (e.art === "struktur" ? 0.65 : 1));
         ctx.lineWidth = aktiv ? 1.4 : 0.7;
@@ -474,8 +717,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const { k, sx, sy, depth, scale } = pr;
         const dim0 = anker && anker.id !== k.id && !nb!.has(k.id);
         if (k.typ === "zentrum") {
-          // Das Zentrum ist ein schwarzes Loch — alles kreist darum
-          zeichneSchwarzesLoch(sx, sy, 15 * scale, t, !!dim0);
+          // Das Zentrum ist ein schwarzes Loch — außer im Sonnensystem: Sonne
+          if (stil === "sonnensystem") zeichneSonne(sx, sy, 13 * scale, t, !!dim0);
+          else zeichneSchwarzesLoch(sx, sy, 15 * scale, t, !!dim0);
           ctx.textAlign = "center";
           ctx.globalAlpha = dim0 ? 0.25 : 0.95;
           ctx.fillStyle = "#f5f7ff";
@@ -495,7 +739,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           const akt = ((k.grad / totalKanten) * 100).toFixed(1);
           ctx.textAlign = "center";
           ctx.globalAlpha = dim ? 0.25 : 0.95;
-          ctx.fillStyle = k.farbe;
+          ctx.fillStyle = farbeVon(k);
           ctx.font = "700 11px ui-monospace, SFMono-Regular, monospace";
           ctx.fillText(k.titel.toUpperCase(), sx, sy - r * 2.2 - 14);
           ctx.globalAlpha = dim ? 0.15 : 0.6;
@@ -535,7 +779,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         setFokusInfo(null);
         blickZiel = { x: 0, y: 0, z: 0 };
         zoomZiel = 1;
-        yaw = 0.6; pitch = -0.28; yawVel = 0; pitchVel = 0;
+        yaw = yaw0; pitch = pitch0; yawVel = 0; pitchVel = 0;
       },
     };
 
@@ -547,7 +791,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       if (!dragging) {
         yaw += yawVel; pitch += pitchVel;
         yawVel *= 0.95; pitchVel *= 0.95;
-        if (!reduce && !pauseRef.current && Math.abs(yawVel) < 0.0004) yaw += 0.00014 * dt; // Auto-Rotation, zeitbasiert (fps-unabhängig)
+        // Auto-Rotation, zeitbasiert (fps-unabhängig) — aus bei DNA/Zeitachse
+        // (dort ist die Seitenansicht die Lese-Perspektive)
+        if (!reduce && !pauseRef.current && Math.abs(yawVel) < 0.0004
+          && stil !== "dna" && stil !== "zeitachse") yaw += 0.00014 * dt;
       }
       pitch = Math.max(-1.2, Math.min(1.2, pitch));
       // Kamera gleitet weich zu Fokus-Ziel und Zoom-Ziel
@@ -616,8 +863,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       }
       // Erster Klick → Fokus-Flug: Kamera gleitet hin, Netz leuchtet auf
       fokus = k;
-      const p = positionen.get(k.id);
-      if (p) blickZiel = { ...p };
+      const p = positionen.pos.get(k.id);
+      if (p) {
+        const bd = positionen.band.get(k.id);
+        if (bd && !reduce) {
+          // kreisende Knoten: Ziel = aktuelle (rotierte) Position
+          const th = (simT * 0.00008) / Math.pow(bd, 1.5);
+          const cB = Math.cos(th), sB = Math.sin(th);
+          blickZiel = { x: p.x * cB - p.z * sB, y: p.y, z: p.x * sB + p.z * cB };
+        } else blickZiel = { ...p };
+      }
       zoomZiel = k.typ === "zentrum" ? 1.15 : 1.85;
       setFokusInfo(k);
     };
@@ -638,7 +893,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("click", onClick);
     };
-  }, [knoten, kanten, positionen, reduce, onNavigate, showToast]);
+  }, [knoten, kanten, positionen, stil, reduce, onNavigate, showToast]);
 
   const datenKnoten = knoten.filter((k) => k.typ !== "hub" && k.typ !== "zentrum");
   const typenImGraph = [...new Set(datenKnoten.map((k) => k.typ))]
@@ -652,8 +907,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🌌 UNIVERSUM-GRAPH · ZWEITES GEHIRN IN 3D</p>
           <h1>Alles ist verbunden</h1>
           <p>
-            {datenKnoten.length} Einträge · {kanten.length} Verbindungen — Notizen, Tags, Ziele, Fächer,
-            Gewohnheiten, Bücher, Rezepte, Kontakte und Orte als eine Galaxie ums schwarze Loch.
+            {datenKnoten.length} Einträge · {kanten.length} Verbindungen — dein ganzes Wissen als
+            Welt: Galaxie, Gehirn, DNA, Sonnensystem, Spinnennetz, Atom oder Zeitachse (🗺 unten).
             Ziehen dreht, Mausrad zoomt — Klick fliegt zum Knoten, zweiter Klick öffnet den Bereich.
             {gekappt.length > 0 && <> (Gezeigt: {gekappt.join(" · ")})</>}
           </p>
@@ -699,16 +954,50 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         })()}
       </div>
 
-      {/* Graph-Stil (RED OS S8) */}
-      <div className="atlas-layerbar" style={{ marginTop: 12, justifyContent: "center", flexWrap: "wrap" }}>
-        {GRAPH_STILE.map((s) => (
-          <button key={s.id} className={`wow-chip${stil === s.id ? " active" : ""}`}
-            aria-pressed={stil === s.id}
-            style={stil === s.id ? { outline: "2px solid var(--wow-accent)" } : undefined}
-            onClick={() => stilWechseln(s.id)}>
-            {s.ico} {s.label}
+      {/* 🗺 Welt-Wechsler (Wissenswelt): 10 Welten + Gargantua-Kino + Palette */}
+      <div style={{ marginTop: 12 }}>
+        <div className="atlas-layerbar" style={{ justifyContent: "center", flexWrap: "wrap" }}>
+          <button className={`wow-chip${weltOffen ? " active" : ""}`}
+            aria-expanded={weltOffen}
+            onClick={() => setWeltOffen((v) => !v)}>
+            🗺 Welt wechseln · {GRAPH_STILE.find((s) => s.id === stil)?.ico} {GRAPH_STILE.find((s) => s.id === stil)?.label}
           </button>
-        ))}
+          {GRAPH_PALETTEN.map((p) => (
+            <button key={p.id} className={`wow-chip${palette === p.id ? " active" : ""}`}
+              aria-pressed={palette === p.id}
+              style={palette === p.id ? { outline: "2px solid var(--wow-accent)" } : undefined}
+              onClick={() => paletteWechseln(p.id)}>
+              {p.ico} {p.label}
+            </button>
+          ))}
+        </div>
+        {weltOffen && (
+          <div style={{
+            marginTop: 10, display: "grid", gap: 10,
+            gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))",
+          }}>
+            {GRAPH_STILE.map((s) => (
+              <button key={s.id} className="wow-card"
+                aria-pressed={stil === s.id}
+                style={{
+                  textAlign: "left", cursor: "pointer", padding: "10px 12px",
+                  outline: stil === s.id ? "2px solid var(--wow-accent)" : "none",
+                }}
+                onClick={() => stilWechseln(s.id)}>
+                <strong>{s.ico} {s.label}</strong>
+                <div style={{ fontSize: 11.5, color: "var(--wow-muted)", marginTop: 3 }}>{s.desc}</div>
+              </button>
+            ))}
+            <button className="wow-card"
+              style={{ textAlign: "left", cursor: "pointer", padding: "10px 12px" }}
+              onClick={() => onNavigate("gargantua")}>
+              <strong>🕳 Black Hole (Kino)</strong>
+              <div style={{ fontSize: 11.5, color: "var(--wow-muted)", marginTop: 3 }}>
+                Eigener Bereich: Gargantua — deine Daten kreisen um den Ereignishorizont.
+              </div>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Filter-Chips: Kategorien ein-/ausblenden */}

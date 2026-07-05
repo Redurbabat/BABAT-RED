@@ -29,6 +29,8 @@ export type UniKnoten = {
   grad: number;
   /** Hub, zu dem der Knoten gehört (fürs Cluster-Layout). */
   hub: string;
+  /** ISO-Zeitstempel (nur Notizen — für die Zeitachse). */
+  zeit?: string;
 };
 
 export type UniKante = { von: string; zu: string; art: "struktur" | "link" | "tag" };
@@ -102,6 +104,7 @@ export function baueUniversum(db: DB): {
 
   // 🧠 Notizen (+ Ghosts) mit Wikilink-Kanten — direkt aus dem Wissen-Graph
   const notizen = leseRedOs(db).notizen;
+  const notizZeit = new Map(notizen.map((n) => [n.id, n.erstellt]));
   const g = graphDaten(notizen);
   const behalten = new Set(
     kappe(
@@ -115,7 +118,7 @@ export function baueUniversum(db: DB): {
     add({
       id: k.id, titel: k.titel, typ: k.ordner === "ghost" ? "ghost" : "notiz",
       farbe: k.ordner === "ghost" ? UNI_FARBEN.ghost : UNI_FARBEN.notiz,
-      tab: "knowledge", hub: "hub:brain",
+      tab: "knowledge", hub: "hub:brain", zeit: notizZeit.get(k.id),
     });
     verbinde("hub:brain", k.id, "struktur");
   }
@@ -198,14 +201,32 @@ export function baueUniversum(db: DB): {
   return { knoten: [...knoten.values()], kanten, gekappt };
 }
 
-/* 🗺️ Graph-Stile (RED OS Control Center S8) — Layout-Varianten des
- * Universum-Graphen (gerendert in RedWissensGraph.tsx). */
-export type GraphStil = "galaxy" | "kugel" | "scheibe" | "baum";
-export const GRAPH_STILE: { id: GraphStil; label: string; ico: string }[] = [
-  { id: "galaxy", label: "Galaxy", ico: "🌌" },
-  { id: "kugel", label: "Kugel", ico: "🪐" },
-  { id: "scheibe", label: "Scheibe", ico: "💿" },
-  { id: "baum", label: "Baum", ico: "🌳" },
+/* 🗺️ Wissenswelt-Modi — Layout-Varianten des Universum-Graphen
+ * (gerendert in RedWissensGraph.tsx). Ein Modus = eine Layout-Funktion
+ * über derselben Engine (Kamera, Fokus-Flug, Hover, Pulse, Pause). */
+export type GraphStil =
+  | "galaxy" | "kugel" | "scheibe" | "baum"
+  | "gehirn" | "dna" | "sonnensystem" | "spinnennetz" | "atom" | "zeitachse";
+export const GRAPH_STILE: { id: GraphStil; label: string; ico: string; desc: string }[] = [
+  { id: "galaxy", label: "Galaxy", ico: "🌌", desc: "Kräfte-Layout ums schwarze Loch" },
+  { id: "kugel", label: "Kugel", ico: "🪐", desc: "Alle Einträge auf einer Sphäre" },
+  { id: "scheibe", label: "Scheibe", ico: "💿", desc: "Flache Akkretionsscheibe" },
+  { id: "baum", label: "Baum", ico: "🌳", desc: "Hierarchie: Stamm → Äste → Blätter" },
+  { id: "gehirn", label: "Gehirn", ico: "🧠", desc: "Zwei Hemisphären, Hubs als Areale" },
+  { id: "dna", label: "DNA", ico: "🧬", desc: "Doppelhelix, Wissen als Basenpaare" },
+  { id: "sonnensystem", label: "Sonnensystem", ico: "☀️", desc: "Sonne, Planeten-Hubs, Monde kreisen" },
+  { id: "spinnennetz", label: "Spinnennetz", ico: "🕸", desc: "Ringe + Speichen wie ein Netz" },
+  { id: "atom", label: "Atom", ico: "⚛️", desc: "Kern + Elektronen auf Schalen" },
+  { id: "zeitachse", label: "Zeitachse", ico: "⏳", desc: "Chronologisch: links alt, rechts neu" },
+];
+
+/* 🎨 Farb-Paletten der Wissenswelt — wirken in JEDEM Modus. */
+export type GraphPalette = "standard" | "neon" | "matrix" | "mono";
+export const GRAPH_PALETTEN: { id: GraphPalette; label: string; ico: string }[] = [
+  { id: "standard", label: "Standard", ico: "🎨" },
+  { id: "neon", label: "Neon", ico: "🌈" },
+  { id: "matrix", label: "Matrix", ico: "🟩" },
+  { id: "mono", label: "Mono", ico: "⬜" },
 ];
 
 /* 🔗 „Verwandt aus anderen Bereichen" (Brain Stufe 3): Für eine Notiz
