@@ -724,3 +724,21 @@ html[data-red-mode="cyber"] .red-space-item.active {
   html[data-red-mode="full3d"] .wow-card:hover,
   html[data-red-mode="full3d"] .atlas-station-karte:hover { transform: none; }
 }
+
+/* ---------- 🎛️ Animation Engine: einzelne Effekt-Schalter (data-fx-*) ----------
+   Stehen am Datei-Ende → gewinnen bei gleicher Spezifität gegen die
+   Modus-Regeln weiter oben. JS-Effekte (Tilt/Parallax/Signaturen) werden
+   zusätzlich in redLook.ts (tiltErlaubt/parallaxAn/signaturAn) gegated. */
+html[data-fx-hover="0"] :is(.red-ui-panel, .panel, .red-stat-card, .wow-card, .atlas-station-karte, .wow-space-card):hover {
+  transform: none;
+}
+html[data-fx-glow="0"] :is(.wow-card, .red-stat-card, .red-ui-panel, .panel, .wow-space-card) {
+  box-shadow: none;
+}
+html[data-fx-glow="0"] .red-topbar strong,
+html[data-fx-glow="0"] .red-brand-copy strong {
+  text-shadow: none;
+}
+html[data-fx-glow="0"] .red-dock button.active::after {
+  box-shadow: none;
+}

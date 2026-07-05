@@ -21,7 +21,7 @@
 | Stufe | Inhalt | Status |
 |---|---|---|
 | **S1** | **Boot-Sequenz** (OS-Start, 1×/Session, skippable), **Dock-Navigation** (Mac/Tesla, Desktop), **Ecken-Stil** (rund/modern/eckig, systemweit) | ✅ 2026-07-05 |
-| S2 | Effekt-Schalter einzeln (Hover-Lift, Ripple, Parallax, Glow, Partikel, Seiten-Übergang) als Feineinstellung unter dem Animations-Level | offen |
+| S2 | Effekt-Schalter einzeln (Hover-Lift, Glow, Parallax, Space-Signaturen, Seiten-Übergang) als Feineinstellung — UND-Verknüpfung mit dem Animations-Level | ✅ 2026-07-05 (`RedLook.effekte` + `data-fx-*`; Ripple entfällt vorerst — es gibt keinen Ripple-Effekt im System) |
 | S3 | Dashboard-Widget-Editor: Widgets ein/aus, Reihenfolge (↑/↓), Breite (halb/voll) — gespeichert in `DB.redOs.dashboardWidgets` | ✅ 2026-07-05 (Drag & S/M/L bewusst vereinfacht zu ↑/↓ + halb/voll — ehrlicher, robuster) |
 | S4 | Design-Presets als 1-Klick-Bundles (Apple/Tesla/Interstellar/… setzen Modus+Ecken+Anim+3D+Theme zusammen) | ✅ 2026-07-05 (vorgezogen als Stufe 2, `settings/redPresets.ts`, 12 Presets, Navigation bleibt Nutzer-Wahl) |
 | S5 | Navigations-Varianten: Mini-Sidebar, Command Center (⌘K ausgebaut), App-Grid (Startbildschirm) | offen |

@@ -1,5 +1,5 @@
 import {
-  ANIM_LEVELS, DESIGN_MODES, ECKEN_STILE, NAV_STILE, THREE_LEVELS, setLook, useRedLook,
+  ANIM_LEVELS, DESIGN_MODES, ECKEN_STILE, EFFEKT_META, NAV_STILE, THREE_LEVELS, setLook, useRedLook,
 } from "../../../settings/redLook";
 import type { AnimLevel, DesignMode, EckenStil, NavStil, ThreeLevel } from "../../../settings/redLook";
 import { RED_PRESETS, presetAktiv } from "../../../settings/redPresets";
@@ -89,6 +89,33 @@ export function RedLookPanel() {
         value={look.three}
         onChange={(v) => setLook({ three: v as ThreeLevel })}
       />
+
+      {/* 🎛️ Animation Engine: jeder Effekt einzeln — läuft nur, wenn auch
+          das Animations-Level ihn erlaubt (UND-Verknüpfung). */}
+      <section className="wow-section">
+        <h3 className="wow-section-title">Animation Engine — einzelne Effekte</h3>
+        <div className="wow-section-body">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {EFFEKT_META.map((e) => {
+              const an = look.effekte[e.id];
+              return (
+                <button
+                  key={e.id}
+                  className="wow-chip"
+                  aria-pressed={an}
+                  onClick={() => setLook({ effekte: { ...look.effekte, [e.id]: !an } })}
+                  style={an ? { outline: "2px solid var(--wow-accent)" } : { opacity: 0.55 }}
+                >
+                  {e.ico} {e.label} {an ? "· an" : "· aus"}
+                </button>
+              );
+            })}
+          </div>
+          <p style={{ fontSize: 12, opacity: 0.55, margin: "10px 0 0" }}>
+            Ein Effekt läuft nur, wenn sein Schalter an ist UND das Animations-Level ihn zulässt.
+          </p>
+        </div>
+      </section>
 
       <Segment
         title="Ecken"
