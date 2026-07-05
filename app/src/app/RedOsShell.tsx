@@ -8,6 +8,7 @@ import { getSpace, SPACES } from "./redOsSpaces";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { Gargantua } from "../components/wow/Gargantua";
+import { ParallaxTiefe } from "../components/wow/ParallaxTiefe";
 import { gargantuaAn, useRedLook } from "../settings/redLook";
 
 type RedOsShellProps = {
@@ -55,6 +56,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
   return (
     <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle}>
+      <ParallaxTiefe />
       {gargantuaAn(look) ? (
         <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={space.accent} />
       ) : (
