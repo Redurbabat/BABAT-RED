@@ -13,6 +13,7 @@ import { RedSpaceApp } from "./RedSpaceApp";
 import { RedCollectionApp } from "./RedCollectionApp";
 import { RedCryptoApp } from "./RedCryptoApp";
 import { RedFocusApp } from "./RedFocusApp";
+import { RedMusicApp } from "./RedMusicApp";
 import { tabForSpace } from "../spaceToTab";
 import { customApp } from "../customApps";
 
@@ -57,6 +58,7 @@ export function RedEcosystem({ onNavigate }: { onNavigate?: (tab: TabId) => void
     if (c?.kind === "collection") return <RedCollectionApp spaceId={appId} config={c.config} onBack={zurueck} />;
     if (c?.kind === "crypto") return <RedCryptoApp spaceId={appId} onBack={zurueck} />;
     if (c?.kind === "focus") return <RedFocusApp spaceId={appId} onBack={zurueck} />;
+    if (c?.kind === "music") return <RedMusicApp spaceId={appId} onBack={zurueck} />;
     return (
       <RedSpaceApp
         spaceId={appId}

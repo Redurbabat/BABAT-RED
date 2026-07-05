@@ -2,6 +2,15 @@
 
 Chronologisches Arbeitsprotokoll. Neueste zuerst.
 
+## 2026-07-05 — Music-App im Spotify/YouTube-Music-Stil (Branch `feature/ecosystem-music-app`)
+
+`red-music` bekommt eine eigene Musik-App (`RedMusicApp` + `MusicService`, Speicher
+`redOs.music`): Songs mit Titel/Künstler/Link, **Playlists** (anlegen/löschen, Songs per
+Toggle zuordnen), **Favoriten**, ★-Bewertung, Filter Alle/Favoriten/Playlist. **Now Playing**
+mit eingebettetem **YouTube-Player** (Video-ID aus watch/youtu.be/music-Links). sw v53→v54.
+tsc/oxlint sauber, Build grün, Playwright verifiziert (Playlist „Chill" + Song persistiert,
+YouTube-iframe spielt, Gruppierung), 0 Konsolenfehler.
+
 ## 2026-07-05 — Ökosystem: maßgeschneiderte Mini-Apps (Branch `feature/ecosystem-custom-apps`)
 
 Viele Workspace-Spaces bekommen eigene, echte Mini-Apps (Vorrang vor Mapping/Workspace):

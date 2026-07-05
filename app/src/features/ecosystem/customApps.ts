@@ -17,7 +17,8 @@ export type CollectionConfig = {
 export type CustomApp =
   | { kind: "collection"; config: CollectionConfig }
   | { kind: "crypto" }
-  | { kind: "focus" };
+  | { kind: "focus" }
+  | { kind: "music" };
 
 const status = (key: string, label: string, options: string[]): CollField => ({ key, label, type: "status", options });
 const text = (key: string, label: string): CollField => ({ key, label, type: "text" });
@@ -28,7 +29,7 @@ const coll = (addLabel: string, fields: CollField[]): CustomApp => ({ kind: "col
 
 export const CUSTOM_APPS: Record<string, CustomApp> = {
   // Bibliotheken / Sammlungen
-  "red-music": coll("Song hinzufügen", [text("title", "Titel"), text("artist", "Künstler"), rating, status("state", "Status", ["Playlist", "Gehört", "Favorit"])]),
+  "red-music": { kind: "music" },
   "red-movies": coll("Film hinzufügen", [text("title", "Titel"), num("year", "Jahr"), rating, status("state", "Status", ["Watchlist", "Gesehen"])]),
   "red-media": coll("Medium hinzufügen", [text("title", "Titel"), text("type", "Typ"), status("state", "Status", ["Neu", "Konsumiert"])]),
   "red-books": coll("Buch hinzufügen", [text("title", "Titel"), text("author", "Autor"), rating, status("state", "Status", ["Leseliste", "Lese gerade", "Gelesen"])]),
