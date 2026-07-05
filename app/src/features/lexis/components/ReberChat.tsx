@@ -15,11 +15,33 @@ import { lexisStats } from "../services/LexisService";
  * fließt in den System-Prompt: Rêber weiß, wo du stehst.
  * Verlauf liegt in DB.redOs.chats (stabile Agent-ID "reber"). */
 
+/* 🎓 Multi-AI light (Vision 2.0, Säule 13): 7 Experten-Modi als
+ * System-Prompt-Presets auf EINER Engine — ehrlich, kein Fake-Roster. */
+const REBER_MODI: { id: string; label: string; prompt: string }[] = [
+  { id: "lehrer", label: "📚 Lehrer", prompt: "Du bist im Lehrer-Modus: erkläre geduldig, Schritt für Schritt, ende mit einer kleinen Kontrollfrage." },
+  { id: "grammatik", label: "📝 Grammatiker", prompt: "Du bist im Grammatik-Modus: erkläre die Struktur hinter jedem Beispiel (Ezafe, Präsens mit di-, Vergangenheit, Pronomen), mit Mini-Tabellen aus Textzeichen." },
+  { id: "aussprache", label: "🗣 Aussprache", prompt: "Du bist im Aussprache-Modus: beschreibe Laute mit deutschen Vergleichen (ç=tsch, ş=sch, x=ach-Laut, q=Kehl-k, î/û lang), zerlege Wörter in Silben und markiere die Betonung." },
+  { id: "story", label: "📖 Geschichte", prompt: "Du bist im Story-Modus: erzähle eine interaktive Geschichte, der Lernende ist die Hauptfigur. Kurze Absätze auf Kurmancî mit deutscher Übersetzung, am Ende IMMER 2-3 Auswahlmöglichkeiten (A/B/C) — die Antwort steuert den Verlauf." },
+  { id: "dialog", label: "🎭 Dialog", prompt: "Du bist im Dialog-Modus: führe ein Rollenspiel-Gespräch. Du spielst deine Rolle auf Kurmancî (mit Übersetzung in Klammern), wartest auf die Antwort des Lernenden und korrigierst sie sanft, bevor du weiterspielst." },
+  { id: "pruefung", label: "🎓 Prüfung", prompt: "Du bist im Prüfungs-Modus: stelle nacheinander 5 Aufgaben passend zum Lernstand (Übersetzen, Lücke, Satzbau), bewerte jede Antwort kurz und gib am Ende eine Note mit Begründung." },
+  { id: "kultur", label: "🌍 Kultur", prompt: "Du bist im Kultur-Modus: verbinde jede Antwort mit kurdischer Kultur, Geschichte oder Alltag (Newroz, Dengbêj, Gastfreundschaft, Regionen) — Sprache lebt im Kontext." },
+];
+
+/* 🌍 Real-World-Szenarien (Säule 5): ein Klick startet das Rollenspiel. */
+const SZENARIEN: { ico: string; label: string; start: string }[] = [
+  { ico: "🛒", label: "Markt", start: "Rollenspiel: Wir sind auf dem Markt (bazar). Du bist der Verkäufer, ich will Obst kaufen. Starte das Gespräch auf Kurmancî (mit Übersetzung) und warte auf meine Antwort." },
+  { ico: "🍽", label: "Restaurant", start: "Rollenspiel: Ich bin Gast im Restaurant, du bist der Kellner. Begrüße mich auf Kurmancî (mit Übersetzung) und nimm meine Bestellung auf." },
+  { ico: "🏥", label: "Arzt", start: "Rollenspiel: Ich bin beim Arzt (bijîşk), du bist der Arzt. Frag mich auf Kurmancî nach meinen Beschwerden (mit Übersetzung) und hilf mir zu antworten." },
+  { ico: "🏢", label: "Behörde", start: "Rollenspiel: Ich bin bei einer Behörde und muss ein Formular abgeben. Du bist der Beamte. Führe das Gespräch auf Kurmancî (mit Übersetzung), einfachem Niveau." },
+  { ico: "💍", label: "Hochzeit", start: "Rollenspiel: Wir sind auf einer kurdischen Hochzeit (dawet). Du bist ein Verwandter, der mich begrüßt und zum Govend einlädt. Sprich Kurmancî mit Übersetzung." },
+];
+
 export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const [frage, setFrage] = useState("");
   const [laedt, setLaedt] = useState(false);
   const [laufend, setLaufend] = useState("");
+  const [modus, setModus] = useState(REBER_MODI[0]);
   const endeRef = useRef<HTMLDivElement>(null);
 
   const basis = findAgent("reber")!;
@@ -50,9 +72,16 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
         .filter((w) => (w.srsEf ?? 2.5) < 2.3)
         .slice(0, 5)
         .map((w) => `${w.wort} (${w.uebers})`);
+      // 🧠 AI-Memory: Fehler-Log (zuletzt falsch bewertete Wörter) dazu
+      const sprache = snap.redOs?.lexis?.sprachen[snap.redOs.lexis.aktiv];
+      const fehlerWoerter = [...new Set((sprache?.fehler ?? []).slice(-8).map((f) => f.wortId))]
+        .map((id) => sprache?.woerter.find((w) => w.id === id))
+        .filter((w): w is NonNullable<typeof w> => !!w)
+        .slice(0, 5)
+        .map((w) => `${w.wort} (${w.uebers})`);
       const agentMitStand = {
         ...agent,
-        arbeitsweise: `${agent.arbeitsweise} Aktueller LEXIS-Lernstand des Schülers: ${s.gesamt} Wörter im Wörterbuch, ${s.gelernt} geübt, ${s.aktiv} sitzen, ${s.streak} Tage Serie.${schwer.length ? ` Schwere Wörter: ${schwer.join(", ")} — baue sie sanft in Übungen ein.` : ""}`,
+        arbeitsweise: `${agent.arbeitsweise} ${modus.prompt} Aktueller LEXIS-Lernstand des Schülers: ${s.gesamt} Wörter im Wörterbuch, ${s.gelernt} geübt, ${s.aktiv} sitzen, ${s.streak} Tage Serie.${schwer.length ? ` Schwere Wörter (niedriger Lernfaktor): ${schwer.join(", ")}.` : ""}${fehlerWoerter.length ? ` Zuletzt falsch beantwortet: ${fehlerWoerter.join(", ")} — baue sie sanft in Übungen ein.` : ""}`,
       };
       const verlauf: ChatMessage[] = nachrichten.map((n) => ({ role: n.rolle === "user" ? "user" : "assistant", content: n.text }));
       const { text: antwort, echteKi } = await chatMitAgent(snap, agentMitStand, verlauf, t, (bisher) => setLaufend(bisher));
@@ -83,6 +112,28 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
             Dein Kurdisch-Lehrer — kennt deinen Lernstand aus LEXIS. Rêber = Wegweiser.
           </div>
         </div>
+      </div>
+
+      {/* 🎓 Experten-Modi (Multi-AI light) + 🌍 Real-World-Szenarien */}
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {REBER_MODI.map((m) => (
+          <button key={m.id} aria-pressed={modus.id === m.id}
+            onClick={() => setModus(m)}
+            style={{ fontSize: 12.5, ...(modus.id === m.id ? { outline: "2px solid #f59e0b", fontWeight: 600 } : {}) }}>
+            {m.label}
+          </button>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        <span style={{ fontSize: 11.5, opacity: 0.6 }}>🌍 Szenario:</span>
+        {SZENARIEN.map((sz) => (
+          <button key={sz.label} disabled={laedt}
+            title={`Rollenspiel starten: ${sz.label}`}
+            onClick={() => { setModus(REBER_MODI.find((m) => m.id === "dialog") ?? REBER_MODI[0]); senden(sz.start); }}
+            style={{ fontSize: 12.5 }}>
+            {sz.ico} {sz.label}
+          </button>
+        ))}
       </div>
 
       <div style={{ display: "grid", gap: 8, maxHeight: 380, overflowY: "auto", padding: "4px 2px" }}>

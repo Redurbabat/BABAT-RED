@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { LexisWort } from "../../../database/schema";
+import { dbStore } from "../../../database/store";
 import { useDB } from "../../../hooks/useDB";
-import { leseLexis, lexisBonusXp } from "../services/LexisService";
+import { ollamaEinzelAnfrage } from "../../agenten/services/OllamaService";
+import { leseLexis, lexisBonusXp, lexisStats } from "../services/LexisService";
 
 /* 🎮 LEXIS-Spiele: ❓ Multiple-Choice-Quiz und 🃏 Memory —
  * beide arbeiten mit DEINEM Wörterbuch (keine Fremddaten). */
@@ -164,6 +166,57 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
         </div>
       )}
       {!fertig && <button onClick={onFertig} style={{ fontSize: 12, opacity: 0.6, justifySelf: "center" }}>Beenden</button>}
+    </div>
+  );
+}
+
+/* ---------- ✨ Übungs-Studio (AI Content Generator, Vision 2.0 Säule 12) ----------
+ * Die KI erstellt Übung/Dialog/Diktat passend zum Lernstand — ohne
+ * erreichbare KI gibt es einen ehrlichen Hinweis statt Fake-Inhalt. */
+
+export function LexisUebungsStudio() {
+  const [inhalt, setInhalt] = useState("");
+  const [laedt, setLaedt] = useState(false);
+
+  const erstelle = async (art: string) => {
+    setLaedt(true);
+    setInhalt("");
+    try {
+      const snap = dbStore.getSnapshot();
+      const s = lexisStats(snap);
+      const l = snap.redOs?.lexis;
+      const woerter = (l ? l.sprachen[l.aktiv]?.woerter ?? [] : [])
+        .filter((w) => w.srsWdh !== undefined)
+        .slice(0, 12)
+        .map((w) => `${w.wort} (${w.uebers})`);
+      const SYSTEM = "Du bist Rêber, ein Kurdisch-Lehrer (Kurmancî, Hawar-Alphabet). "
+        + "Erstelle Lernmaterial auf Deutsch mit kurdischen Inhalten, immer mit Übersetzung. Kurz und machbar.";
+      const text = await ollamaEinzelAnfrage(snap, SYSTEM,
+        `Erstelle ${art} passend zu diesem Lernstand: ${s.gelernt} von ${s.gesamt} Wörtern geübt.`
+        + (woerter.length ? ` Benutze bevorzugt diese bekannten Wörter: ${woerter.join(", ")}.` : " Der Lernende ist Anfänger (A1)."));
+      setInhalt(text);
+    } catch {
+      setInhalt("🦁 Rêber ist gerade offline — trag im RED-AI-Panel einen API-Key ein (Groq ist kostenlos), dann erstelle ich dir hier Übungen, Dialoge und Diktate passend zu deinem Lernstand.");
+    } finally {
+      setLaedt(false);
+    }
+  };
+
+  return (
+    <div className="wow-card" style={{ padding: 14 }}>
+      <div style={{ fontSize: 12, opacity: 0.75, marginBottom: 8 }}>
+        ✨ Übungs-Studio — Rêber erstellt Material passend zu deinem Lernstand
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <button disabled={laedt} style={{ fontSize: 12.5 }} onClick={() => erstelle("eine kleine Übung (5 Aufgaben: Übersetzen und Lückentext)")}>📝 Übung</button>
+        <button disabled={laedt} style={{ fontSize: 12.5 }} onClick={() => erstelle("einen kurzen Alltags-Dialog (6-8 Zeilen) zum Nachsprechen")}>🎭 Dialog</button>
+        <button disabled={laedt} style={{ fontSize: 12.5 }} onClick={() => erstelle("ein kurzes Diktat (4 Sätze, erst kurdisch, dann Lösung mit Übersetzung)")}>🖊 Diktat</button>
+      </div>
+      {(laedt || inhalt) && (
+        <div style={{ marginTop: 10, fontSize: 13.5, whiteSpace: "pre-wrap", background: "var(--panel-2)", padding: 10, borderRadius: 10 }}>
+          {laedt ? "🦁 Rêber schreibt …" : inhalt}
+        </div>
+      )}
     </div>
   );
 }

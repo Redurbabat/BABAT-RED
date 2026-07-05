@@ -13,15 +13,16 @@ import {
 import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
 import { LexisTraining } from "./LexisTraining";
-import { LexisMemory, LexisQuiz } from "./LexisSpiele";
+import { LexisMemory, LexisQuiz, LexisUebungsStudio } from "./LexisSpiele";
 import { ReberChat } from "./ReberChat";
+import { KulturBereich } from "./KulturBereich";
 
 /* 📖 RED LEXIS — „Lernen. Verstehen. Denken. Leben."
  * v1: Wörterbuch mit Wortseiten, Hawar-Alphabet, SM-2-Training, eigene
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt Rêber AI, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "alphabet" | "training" | "reber" | "neu";
+type LexisTab = "woerterbuch" | "alphabet" | "training" | "reber" | "kultur" | "neu";
 type TrainModus = "karten" | "quiz" | "memory";
 
 interface LexisViewProps {
@@ -152,6 +153,7 @@ export function LexisView({ showToast }: LexisViewProps) {
           ["alphabet", "🔤 Alphabet"],
           ["training", "🎯 Training"],
           ["reber", "🦁 Rêber AI"],
+          ["kultur", "🎭 Kultur"],
           ["neu", "➕ Eigenes Wort"],
         ] as [LexisTab, string][]).map(([t, label]) => (
           <button key={t} aria-pressed={tab === t}
@@ -239,10 +241,16 @@ export function LexisView({ showToast }: LexisViewProps) {
           {trainModus === "karten" && <LexisTraining key={trainStart ?? "plan"} startWortId={trainStart} onFertig={() => setTab("woerterbuch")} />}
           {trainModus === "quiz" && <LexisQuiz onFertig={() => setTrainModus("karten")} />}
           {trainModus === "memory" && <LexisMemory onFertig={() => setTrainModus("karten")} />}
+          <LexisUebungsStudio />
         </div>
       )}
 
       {tab === "reber" && <ReberChat showToast={showToast} />}
+
+      {tab === "kultur" && (
+        <KulturBereich woerter={woerter}
+          onWort={(w) => { setGewaehlt(w); setTab("woerterbuch"); }} />
+      )}
 
       {tab === "neu" && (
         <div className="wow-card" style={{ padding: 16, display: "grid", gap: 10, maxWidth: 560 }}>
