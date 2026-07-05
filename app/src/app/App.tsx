@@ -50,6 +50,7 @@ const RedMissionen = lazy(() => import("../features/missionen/RedMissionen").the
 const RedRat = lazy(() => import("../features/rat/RedRat").then((m) => ({ default: m.RedRat })));
 const RedAutopilot = lazy(() => import("../features/autopilot/RedAutopilot").then((m) => ({ default: m.RedAutopilot })));
 const RedWissensGraph = lazy(() => import("../features/wissensgraph/RedWissensGraph").then((m) => ({ default: m.RedWissensGraph })));
+const RedGargantua = lazy(() => import("../features/wissensgraph/RedGargantua").then((m) => ({ default: m.RedGargantua })));
 const RedAutoKarten = lazy(() => import("../features/autokarten/RedAutoKarten").then((m) => ({ default: m.RedAutoKarten })));
 const RedZeitkapsel = lazy(() => import("../features/zeitkapsel/RedZeitkapsel").then((m) => ({ default: m.RedZeitkapsel })));
 const RedPruefungsCoach = lazy(() => import("../features/pruefungscoach/RedPruefungsCoach").then((m) => ({ default: m.RedPruefungsCoach })));
@@ -157,6 +158,7 @@ function App() {
         {tab === "rat" && <RedRat showToast={showToast} />}
         {tab === "autopilot" && <RedAutopilot showToast={showToast} onNavigate={navigate} />}
         {tab === "wissensgraph" && <RedWissensGraph showToast={showToast} onNavigate={navigate} />}
+        {tab === "gargantua" && <RedGargantua showToast={showToast} onNavigate={navigate} />}
         {tab === "autokarten" && <RedAutoKarten showToast={showToast} onNavigate={navigate} />}
         {tab === "zeitkapsel" && <RedZeitkapsel showToast={showToast} />}
         {tab === "pruefungscoach" && <RedPruefungsCoach showToast={showToast} onNavigate={navigate} />}
