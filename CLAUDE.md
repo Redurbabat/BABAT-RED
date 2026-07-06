@@ -37,8 +37,9 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 ## 4. HARTE REGELN (immer befolgen)
 
 0. **AI-Handoff zuerst:** Wenn eine neue KI oder neue Session an BABAT RED arbeitet,
-   zuerst `AI_START_HERE.md`, `AGENTS.md`, diese Datei, `VISION.md` und `ROADMAP.md`
-   lesen. Für Health/Learning/Brain-Ausbau zusätzlich
+   zuerst `AI_START_HERE.md`, **`RED_CONSTITUTION.md` (31 bindende Engineering-Regeln,
+   Nutzer-Auftrag 2026-07-06 — gilt für JEDE KI)**, `AGENTS.md`, diese Datei,
+   `VISION.md` und `ROADMAP.md` lesen. Für Health/Learning/Brain-Ausbau zusätzlich
    `docs/RED_OS_NEXT_EXPANSION_PLAN.md` und `docs/RED_HEALTH_OS_BLUEPRINT.md`.
 1. **Nie die Vanilla-App kaputt machen.** Änderungen dort möglichst **additiv** und **lokal**.
    Faustregel aus ARCHITECTURE.md: *Eine Änderung = eine Datei.*

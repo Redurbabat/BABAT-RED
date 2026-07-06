@@ -3,7 +3,14 @@
 Diese Datei ist der Einstieg fuer jede KI, die an BABAT RED weiterarbeitet.
 Wenn du eine andere KI nutzt, gib ihr zuerst:
 
-> Lies `AI_START_HERE.md`, `AGENTS.md`, `CLAUDE.md`, `VISION.md` und `ROADMAP.md`. Arbeite danach nur additiv, teste alles und loesche nichts.
+> Lies `AI_START_HERE.md`, `RED_CONSTITUTION.md`, `AGENTS.md`, `CLAUDE.md`, `VISION.md` und `ROADMAP.md`. Arbeite danach nach der RED Engineering Constitution: nur additiv, teste alles und loesche nichts ohne Freigabe.
+
+## 0. RED Engineering Constitution (zuerst lesen!)
+
+`RED_CONSTITUTION.md` (Repo-Root) enthaelt die 31 bindenden Arbeitsregeln
+(Qualitaet vor Geschwindigkeit, Systeme statt Seiten, keine Duplikate,
+keine halbfertigen Funktionen, Premium-UI, alles verbinden). Sie gilt fuer
+JEDE KI und steht direkt nach den Sicherheitsregeln in Abschnitt 2.
 
 ## 1. Aktueller Grundsatz
 
