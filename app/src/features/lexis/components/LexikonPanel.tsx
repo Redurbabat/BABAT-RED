@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import {
-  basisLexikonSync, ladeBasisLexikon, sucheBasis, uebernehmeBasisWort,
+  basisBeispiel, basisLexikonSync, ladeBasisLexikon, ladeBeispiele, sucheBasis, uebernehmeBasisWort,
 } from "../services/LexikonService";
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
@@ -78,7 +78,14 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
   onGelernt: (kuLemma: string) => void;
 }) {
   const [db, update] = useDB();
+  const [, tickBsp] = useState(0);
+  useEffect(() => {
+    let aktiv = true;
+    ladeBeispiele().then((ok) => { if (aktiv && ok) tickBsp((t) => t + 1); });
+    return () => { aktiv = false; };
+  }, []);
   const kuLemma = richtung === "ku" ? eintrag.w : eintrag.ue[0] ?? eintrag.w;
+  const tatoeba = eintrag.bsp ? null : basisBeispiel(kuLemma);
   const schonDrin = (db.redOs?.lexis?.sprachen["kurmanci"]?.woerter ?? [])
     .some((w) => w.wort.toLowerCase() === kuLemma.toLowerCase());
 
@@ -114,6 +121,13 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
         <div style={{ marginTop: 10, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
           <div style={{ fontStyle: "italic" }}>„{eintrag.bsp}“</div>
           <div style={{ fontSize: 13, opacity: 0.7, marginTop: 2 }}>{eintrag.bu}</div>
+        </div>
+      )}
+      {tatoeba && (
+        <div style={{ marginTop: 10, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
+          <div style={{ fontStyle: "italic" }}>„{tatoeba.s}“</div>
+          <div style={{ fontSize: 13, opacity: 0.7, marginTop: 2 }}>{tatoeba.u}</div>
+          <div style={{ fontSize: 10.5, opacity: 0.45, marginTop: 4 }}>💬 Beispielsatz: Tatoeba.org (CC-BY 2.0 FR)</div>
         </div>
       )}
 

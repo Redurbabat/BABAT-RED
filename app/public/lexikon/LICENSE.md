@@ -19,3 +19,10 @@ Zusätzlich enthalten: die RED-eigene kuratierte Starter-Schicht
 Erzeugt reproduzierbar mit `tools/lexikon/lade-quellen.mjs` +
 `tools/lexikon/baue-lexikon.mjs` (Herkunft je Lauf: `tools/lexikon/quellen.lock.json`).
 Die Daten werden OHNE JEDE GEWÄHR bereitgestellt (siehe GPL, Abschnitt 11/12).
+
+## Beispielsätze (optional): Tatoeba
+
+Die optionale Datei `beispiele.json` enthält Satzpaare aus **Tatoeba.org**
+(Lizenz **CC-BY 2.0 FR**, © die jeweiligen Tatoeba-Mitwirkenden).
+Erzeugt lokal mit `tools/lexikon/lade-beispiele-tatoeba.mjs`.
+Attribution wird in der App direkt am Satz angezeigt.
