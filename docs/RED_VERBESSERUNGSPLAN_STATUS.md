@@ -6,7 +6,7 @@
 
 | PDF-Vorschlag | Ist-Stand im echten Repo | Status |
 |---|---|---|
-| PR-001 App Shell Split (HOME/SPACE/Studio) | `app/RedOsShell` + Spaces existieren; Ebenen-Entflechtung mobil (Header/Kontext-Tabs/Dock gleichzeitig) offen | 🔜 **Teil 2a: Shell-Entflechtung** |
+| PR-001 App Shell Split (HOME/SPACE/Studio) | `app/RedOsShell` + Spaces existieren; Ebenen-Entflechtung mobil (Header/Kontext-Tabs/Dock gleichzeitig) offen | ✅ **Teil 2a erledigt**: Topbar mobil entfernt (redundant) — mobil jetzt exakt 1 globale Ebene (Dock/☰) + 1 lokale (Tabs); Desktop unverändert |
 | PR-002 Dock & Navigation Contract | Dock/Grid-Nav vorhanden (`redLook.nav`); Kontrakt „1 globale + 1 lokale Ebene" offen | 🔜 mit 2a |
 | PR-003 Studio MVP (Sichtbarkeit/Reihenfolge/Labels je Bereich) | Dashboard-Widget-Editor existiert; Nav-Editor fehlt | 🔜 **Teil 2b: RED Studio** |
 | PR-004 Design Tokens | `wow.css` + RedLook-Attribute = Token-System v1 | 🧩 vorhanden, Ausbau optional |

@@ -1492,14 +1492,12 @@
     display: none;
   }
 
+  /* Shell-Entflechtung mobil (Teil 2a, Verbesserungsplan): Die Topbar ist
+   * auf kleinen Screens komplett redundant — Space-Name steht im lokalen
+   * Section-Titel, die Suche im Brand-Header. Weg damit = eine ganze
+   * Chrome-Ebene weniger; übrig: 1 globale Ebene (Dock/☰) + 1 lokale (Tabs). */
   .red-topbar {
-    min-height: auto;
-    padding: 12px 14px;
-  }
-
-  .red-command-search {
-    width: auto;
-    max-width: 180px;
+    display: none;
   }
 
   .red-workspace {
