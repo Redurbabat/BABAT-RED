@@ -206,6 +206,45 @@ export function schliesseEtappeAb(kampagneId: string, etappenIdx: number, xp: nu
   };
 }
 
+/* 🦁 Säule 7 „AI Teacher Evolution": RED Lexis meldet sich von selbst,
+ * wenn länger nicht geübt wurde. Der Daily-Lauf (AutomationService) ruft
+ * das einmal pro Tag auf — die Erinnerung landet als persönliche
+ * Chat-Nachricht von RED Lexis (Agent-ID reber bleibt stabil!). */
+export function lexisPausenInfo(db: DB): { tage: number; faellig: number; woerter: number } | null {
+  const l = db.redOs?.lexis;
+  if (!l) return null;
+  let letzter = "";
+  let woerter = 0;
+  for (const sp of Object.values(l.sprachen ?? {})) {
+    woerter += sp?.woerter?.length ?? 0;
+    if (sp?.letzterLerntag && sp.letzterLerntag > letzter) letzter = sp.letzterLerntag;
+  }
+  if (!woerter || !letzter) return null;
+  const tage = Math.floor((Date.now() - new Date(letzter + "T12:00").getTime()) / 86400000);
+  if (tage < 3) return null;
+  const plan = heutePlan(db);
+  return { tage, faellig: plan.wdh.length, woerter };
+}
+
+/** Erinnerung als RED-Lexis-Chat-Nachricht hinterlegen (max. 1×/Tag durch den Daily-Guard). */
+export function lexisErinnerung(info: { tage: number; faellig: number }) {
+  return (db: DB) => {
+    const chats = db.redOs?.chats;
+    if (!chats) return;
+    let chat = chats.find((c) => c.agentId === "reber");
+    if (!chat) { chat = { agentId: "reber", nachrichten: [] }; chats.push(chat); }
+    chat.nachrichten.push({
+      rolle: "agent",
+      zeit: new Date().toISOString(),
+      text: `Roj baş! 🦁 Wir haben uns ${info.tage} Tage nicht gesehen — dein Wortschatz vermisst dich. `
+        + (info.faellig > 0
+          ? `${info.faellig} Wiederholung${info.faellig === 1 ? " wartet" : "en warten"} auf dich. `
+          : "")
+        + "Schon 5 Minuten Training halten deine Serie am Leben. Em dest pê bikin? (Fangen wir an?)",
+    });
+  };
+}
+
 export function setzeAktiveSprache(code: string) {
   return (db: DB) => { lex(db).aktiv = code; };
 }
