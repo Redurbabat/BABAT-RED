@@ -1,5 +1,6 @@
 export type SpaceId =
   | "dashboard"
+  | "discover"
   | "learning"
   | "finance"
   | "knowledge"
@@ -56,6 +57,7 @@ export type TabId =
   | "exam"
   | "path"
   | "intima"
+  | "discover"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -107,6 +109,19 @@ export const SPACES: SpaceDefinition[] = [
       { id: "creator", label: "Creator Studio", icon: "🎨", tab: "creator", description: "Themes & Widgets" },
       { id: "autopilot", label: "Autopilot", icon: "🤖", tab: "autopilot", description: "Automatisches Aufräumen" },
       { id: "ecosystem", label: "Ökosystem", icon: "🌐", tab: "ecosystem" },
+    ],
+  },
+  {
+    id: "discover",
+    label: "RED Discover",
+    shortLabel: "Discover",
+    icon: "✨",
+    accent: "#e8b339",
+    tone: "Tägliche Entdeckungen",
+    summary: "Was RED heute in deinen Daten gefunden hat — Lücken, Fälliges, Zusammenhänge.",
+    tab: "discover",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "✨", tab: "discover", description: "Tägliche Entdeckungen aus allen Bereichen" },
     ],
   },
   {
@@ -304,6 +319,7 @@ export const SPACES: SpaceDefinition[] = [
 export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   home: "dashboard",
   dashboard: "dashboard",
+  discover: "discover",
   lernen: "learning",
   schule: "learning",
   elektriker: "learning",
