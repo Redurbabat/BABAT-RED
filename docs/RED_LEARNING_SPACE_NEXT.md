@@ -50,17 +50,25 @@ die bestehende, funktionierende React-App.
 (GamificationService), `Flashcard` / `db.flashcards`, das `Wiederholen`-UI-Muster
 aus `LernenView`, der Wow-Baukasten (`AuroraBackground`, `GlowRing`, `wow-card`).
 
+## Gebaut: RED Path (geführte Tages-Session)
+
+`features/path/` — der adaptive Lernpfad. `services/PathService.ts` →
+`baueTagesplan(db)` leitet **rein** aus den vorhandenen Daten eine priorisierte
+„Heute"-Liste ab (kein neuer Speicher): nahe Prüfung (`anstehendePruefungen`),
+fällige Recall-Karten (`fsrsFaellige`), schwächstes Fach (`noteSechsFortschritt`),
+LEXIS-Tagesziel (`heutePlan`) — je Schritt mit Begründung und Sprung in den
+passenden Bereich. `RedPath.tsx` (Learning-Tab `path`) rendert das mit Wow-Look.
+Wiederverwendung pur, keine Doppelung.
+
 ## Nächste additive Bausteine (nach Nutzer-Freigabe)
 
 Alle in derselben lokal-first-Architektur, je ein kleiner PR:
 
-1. **RED Path** — adaptiver Lernpfad: was heute dran ist (fällige Karten +
-   Prüfungs-Countdown + schwache Fächer), als eine geführte Tages-Session.
-2. **RED Exam** — Prüfungssimulation aus eigenen Karten/Notizen (baut auf dem
+1. **RED Exam** — Prüfungssimulation aus eigenen Karten/Notizen (baut auf dem
    bestehenden `pruefungscoach` + `baueQuiz`/`baueNotizQuiz` auf).
-3. **Lesson-Renderer** — strukturierte Lektionen (Markdown + eingebettete
+2. **Lesson-Renderer** — strukturierte Lektionen (Markdown + eingebettete
    Karten) im bestehenden Wissen-/Notiz-Renderer, ohne neues Datenmodell.
-4. **District-IA** — Learning als klar gegliederter Space (Recall / Path / Exam /
+3. **District-IA** — Learning als klar gegliederter Space (Recall / Path / Exam /
    Karten / Lexis), Feinschliff über RED Studio (Sichtbarkeit/Reihenfolge).
 
 ## Nicht-Ziele (bewusst)

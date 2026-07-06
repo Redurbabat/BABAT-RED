@@ -64,6 +64,7 @@ const RedWochenfilm = lazy(() => import("../features/wochenfilm/RedWochenfilm").
 const RedEcosystem = lazy(() => import("../features/ecosystem/components/RedEcosystem").then((m) => ({ default: m.RedEcosystem })));
 const LexisView = lazy(() => import("../features/lexis/components/LexisView").then((m) => ({ default: m.LexisView })));
 const RedRecall = lazy(() => import("../features/recall/RedRecall").then((m) => ({ default: m.RedRecall })));
+const RedPath = lazy(() => import("../features/path/RedPath").then((m) => ({ default: m.RedPath })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -191,6 +192,7 @@ function App() {
         {tab === "elektriker" && <ElektrikerView showToast={showToast} />}
         {tab === "flashcards" && <FlashcardsView showToast={showToast} />}
         {tab === "recall" && <RedRecall showToast={showToast} onNavigate={navigate} />}
+        {tab === "path" && <RedPath showToast={showToast} onNavigate={navigate} />}
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}

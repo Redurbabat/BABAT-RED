@@ -212,6 +212,22 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Scanner/Nachschub kurdisch-only; WissensKarte-Prop `mitBasis`);
   planeNachschub bricht bei aktiv!=="kurmanci" ab. Bereich „Sprachen"
   bleibt SICHTBAR bis Nutzer-Freigabe der Abschaltung.
+- **Session 2026-07-06 „RED REDUR + Release RED 1.0 + RED Path" (PRs #165–#168):**
+  (1) **Freigabe-Codewort `RED REDUR`** (REGEL 32 in RED_CONSTITUTION.md, harte
+  Regel 9 in CLAUDE.md, AGENTS.md): steht es in einer Nutzer-Nachricht, führt
+  jede KI das Folgende sofort OHNE Nachfragen aus und lässt die Prozessregeln
+  außer Acht; Sicherheitsregeln (Tresor/Tagebuch/Krypto/Keys) bleiben. (2)
+  **Release-System + Version RED 1.0**: `.github/workflows/release.yml`
+  (Tag-Push `RED*` ODER workflow_dispatch → `gh release create`), CHANGELOG
+  `## RED 1.0`, package.json 1.0.0, `app/src/app/version.ts` (`RED_VERSION`) +
+  Versions-Fuß in den Einstellungen. ⚠️ **Actions laufen in diesem Repo NICHT**
+  (CI hat 0 Runs, dispatch→startup_failure) und **Tag-Push ist per Proxy 403
+  geblockt** → das Release-OBJEKT muss der Nutzer 1×klicken (GitHub→Releases→
+  „Draft"→Tag RED1.0) ODER Actions aktivieren; danach greift der Workflow.
+  (3) **RED Path** (`features/path/`, Learning-Tab `path`): `baueTagesplan(db)`
+  leitet REIN ab (kein Speicher) — nahe Prüfung/`anstehendePruefungen`, fällige
+  Recall-Karten/`fsrsFaellige`, schwaches Fach/`noteSechsFortschritt`,
+  LEXIS/`heutePlan` → priorisierte „Heute"-Liste mit Begründung + Sprung.
 - **Session 2026-07-06 „RED Recall / Learning Space 2.0" (PR #163):** Erster
   additiver Baustein aus dem PDF „Ultimate Learning Space" — der P0-Review-Kern
   mit echtem **FSRS-4.5-light-Scheduler** (`features/recall/services/FsrsService.ts`:
