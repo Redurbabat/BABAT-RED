@@ -1,0 +1,66 @@
+import type { DB } from "../../../database/schema";
+import { leseRedOs } from "../../wissen/services/WissenService";
+import type { TabId } from "../../../app/redOsSpaces";
+
+/* ============================================================
+ * 🧠 RED Memory — „erinnern statt suchen".
+ *
+ * Eine lokale Volltext-Suche über ALLE Bereiche auf einmal. Rein lesend,
+ * kein Speicher. TABU (wie überall): Passwort-Tresor und Tagebuch werden
+ * NIE durchsucht — die bleiben privat.
+ * ============================================================ */
+
+export type MemTyp = "notiz" | "ziel" | "kontakt" | "buch" | "rezept" | "einkauf" | "karte" | "fach" | "gewohnheit";
+
+export interface MemTreffer {
+  typ: MemTyp;
+  icon: string;
+  titel: string;
+  snippet: string;
+  zielTab: TabId;
+  text: string; // durchsuchbarer Volltext (klein)
+}
+
+export const MEM_LABEL: Record<MemTyp, string> = {
+  notiz: "Notizen", ziel: "Ziele", kontakt: "Kontakte", buch: "Bücher",
+  rezept: "Rezepte", einkauf: "Einkauf", karte: "Karten", fach: "Fächer", gewohnheit: "Gewohnheiten",
+};
+
+function alle(db: DB): MemTreffer[] {
+  const t: MemTreffer[] = [];
+  const s = (v: unknown) => (v ? String(v) : "");
+
+  for (const n of leseRedOs(db).notizen || []) {
+    if (n.vorlage) continue;
+    t.push({ typ: "notiz", icon: "□", titel: n.titel || "Notiz", snippet: s(n.inhalt).slice(0, 120), zielTab: "wissen", text: `${n.titel} ${n.inhalt}`.toLowerCase() });
+  }
+  for (const z of db.ziele || []) t.push({ typ: "ziel", icon: "◎", titel: z.txt, snippet: `${z.pct}%${z.done ? " · erledigt" : ""}`, zielTab: "ziele", text: `${z.txt} ${z.kat}`.toLowerCase() });
+  for (const k of db.kontakte || []) t.push({ typ: "kontakt", icon: "◉", titel: k.name, snippet: [k.tel, k.email, k.notiz].filter(Boolean).join(" · "), zielTab: "kontakte", text: `${k.name} ${k.notiz} ${k.tel} ${k.email} ${k.gruppe}`.toLowerCase() });
+  for (const b of db.buecher || []) t.push({ typ: "buch", icon: "📕", titel: b.titel, snippet: [b.autor, b.notiz].filter(Boolean).join(" · "), zielTab: "buecher", text: `${b.titel} ${b.autor} ${b.notiz}`.toLowerCase() });
+  for (const r of db.rezepte || []) t.push({ typ: "rezept", icon: "🍳", titel: r.name, snippet: s(r.kat), zielTab: "rezepte", text: `${r.name} ${r.zutaten} ${r.anleitung} ${r.kat}`.toLowerCase() });
+  for (const e of db.einkaufsliste || []) t.push({ typ: "einkauf", icon: "🛒", titel: e.name, snippet: s(e.menge), zielTab: "einkaufsliste", text: `${e.name}`.toLowerCase() });
+  for (const c of db.flashcards || []) t.push({ typ: "karte", icon: "▣", titel: c.front, snippet: s(c.back), zielTab: "flashcards", text: `${c.front} ${c.back}`.toLowerCase() });
+  for (const f of db.faecher || []) t.push({ typ: "fach", icon: "🎓", titel: f.name, snippet: "Fach", zielTab: "schule", text: `${f.name}`.toLowerCase() });
+  for (const g of db.gewohnheiten || []) t.push({ typ: "gewohnheit", icon: "✓", titel: g.name, snippet: "Gewohnheit", zielTab: "gewohnheiten", text: `${g.name}`.toLowerCase() });
+  return t;
+}
+
+export interface MemErgebnis {
+  treffer: MemTreffer[];
+  zahlen: Record<MemTyp, number>; // Treffer je Typ (für Filter-Chips)
+  gesamtDurchsucht: number;
+}
+
+/** Sucht über alle (nicht-privaten) Bereiche. Optionaler Typ-Filter. */
+export function sucheAlles(db: DB, query: string, typFilter?: MemTyp | null, limit = 80): MemErgebnis {
+  const basis = alle(db);
+  const q = query.trim().toLowerCase();
+  const worte = q.split(/\s+/).filter(Boolean);
+  const passt = (m: MemTreffer) => worte.every((w) => m.text.includes(w));
+  const gefiltert = basis.filter((m) => (!q || passt(m)) && (!typFilter || m.typ === typFilter));
+
+  const zahlen = {} as Record<MemTyp, number>;
+  for (const m of basis.filter((x) => !q || passt(x))) zahlen[m.typ] = (zahlen[m.typ] ?? 0) + 1;
+
+  return { treffer: gefiltert.slice(0, limit), zahlen, gesamtDurchsucht: basis.length };
+}
