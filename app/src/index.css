@@ -2587,3 +2587,39 @@ html[data-ecken="eckig"] .red-space-item { border-radius: 6px; }
   html[data-nav="grid"] .red-os-shell,
   html[data-nav="grid"] .red-os-shell.is-collapsed { grid-template-columns: 1fr; }
 }
+
+/* ♿ Accessibility-Sprint (Verbesserungsplan Teil 2c, WCAG 2.2)
+ * 1) Fokus IMMER sichtbar — nicht nur auf Buttons (2.4.7):
+ *    einheitlicher, deutlicher Ring für alle interaktiven Elemente. */
+a:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent-c);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 2) Fokussiertes darf nicht unter fixen Leisten verschwinden (2.4.11):
+ *    Scroll-Puffer für Bottom-Dock/Mobile-Nav und Sticky-Header. */
+html {
+  scroll-padding-top: 76px;
+  scroll-padding-bottom: 110px;
+}
+
+/* 3) Mindest-Zielgrössen 24×24 CSS-px (2.5.8) für die kompakten
+ *    Navigations-Elemente — grosszügiger auf Touch (44px im Dock). */
+.red-section-item,
+.red-space-item,
+.red-dock button,
+.red-mobile-nav button {
+  min-width: 24px;
+  min-height: 24px;
+}
+@media (max-width: 840px) {
+  .red-mobile-nav button { min-height: 44px; }
+  .red-section-item { min-height: 36px; }
+}
