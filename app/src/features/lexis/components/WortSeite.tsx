@@ -3,6 +3,7 @@ import type { LexisWort } from "../../../database/schema";
 import { useDB } from "../../../hooks/useDB";
 import { setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
+import { konjugiere } from "../data/konjugation";
 import { WortUniversum } from "./WortUniversum";
 import type { OrbitWort } from "./WortUniversum";
 
@@ -128,6 +129,44 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
           )}
         </div>
       )}
+
+      {/* 📖 Konjugation (Säule 10): kuratierte Tabellen für Kernverben */}
+      {wort.art === "verb" && (() => {
+        const kj = konjugiere(wort.wort);
+        if (!kj) return null;
+        return (
+          <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
+            <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 6 }}>📖 Konjugation — {kj.inf} ({kj.ue})</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, fontSize: 13.5 }}>
+              <div>
+                <strong style={{ fontSize: 12.5 }}>Präsens (dema niha)</strong>
+                {kj.praesens.map((z) => (
+                  <div key={z.pronomen + z.form} style={{ display: "flex", gap: 8 }}>
+                    <span style={{ opacity: 0.6, width: 38 }}>{z.pronomen}</span>
+                    <span style={{ fontFamily: "ui-monospace, monospace" }}>{z.form}</span>
+                  </div>
+                ))}
+              </div>
+              <div>
+                <strong style={{ fontSize: 12.5 }}>Präteritum (dema borî)</strong>
+                {kj.praeteritum.map((z, i) => (
+                  <div key={z.pronomen + i} style={{ display: "flex", gap: 8 }}>
+                    <span style={{ opacity: 0.6, width: 52 }}>{z.pronomen}</span>
+                    <span style={{ fontFamily: "ui-monospace, monospace" }}>{z.form}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {kj.transitiv && (
+              <p style={{ margin: "8px 0 0", fontSize: 11.5, opacity: 0.65 }}>
+                ⚠️ Ergativ: Im Präteritum richtet sich das Verb nach dem OBJEKT — z. B. „min sêv xwar" (ich aß den Apfel).
+              </p>
+            )}
+            {kj.bemerkung && <p style={{ margin: "6px 0 0", fontSize: 11.5, opacity: 0.65 }}>ℹ️ {kj.bemerkung}</p>}
+            <p style={{ margin: "6px 0 0", fontSize: 10.5, opacity: 0.45 }}>Kuratierte Tabelle v1 — Korrekturen gern als Wort-Notiz.</p>
+          </div>
+        );
+      })()}
 
       {/* 🪐 Wortuniversum: das Wort als Sonne, Verwandte kreisen */}
       <WortUniversum zentrum={wort} orbit={orbit} onWaehle={onWaehle} />
