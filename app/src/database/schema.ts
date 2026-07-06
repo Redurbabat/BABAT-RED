@@ -170,6 +170,12 @@ export interface Flashcard {
   srsIntervall?: number; // Tage
   srsEf?: number; // Easiness-Faktor (Start 2.5)
   srsWdh?: number; // erfolgreiche Wiederholungen in Folge
+  /* FSRS-4.5-light (RED Recall) — optional, additiv, PARALLEL zu SM-2.
+   * Eigener moderner Review-Modus; die SM-2-Felder bleiben unangetastet. */
+  fsrsS?: number; // Stabilität (Tage bis Retention auf 90 % fällt)
+  fsrsD?: number; // Difficulty 1..10
+  fsrsFaellig?: string; // ISO-Datum der nächsten FSRS-Wiederholung
+  fsrsWdh?: number; // Anzahl FSRS-Reviews
 }
 
 /* ===== RED OS: Wissen (Knowledge Space) ===== */
