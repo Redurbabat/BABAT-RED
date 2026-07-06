@@ -2,6 +2,20 @@
 
 Chronologisches Arbeitsprotokoll. Neueste zuerst.
 
+## 2026-07-06 — RED Engineering Constitution v1.0 + Voll-Audit (Branch `feature/red-atlas`)
+
+Nutzer-Auftrag: Die 31 Konstitutions-Regeln als bindendes Regelwerk für JEDE KI
+verankern + die ganze App danach durchleuchten + ehrliche „Was-sollte-weg"-Liste.
+Umgesetzt: **`RED_CONSTITUTION.md`** (Repo-Root, alle 31 Regeln wörtlich +
+bindender Abschnitt „Zusammenspiel mit den Sicherheitsregeln"), Verweise in
+`AI_START_HERE.md` (Abschnitt 0 + Einstiegs-Prompt), `AGENTS.md` (Lese-Position 2),
+`CLAUDE.md` (Regel 0). Voll-Audit mit 3 parallelen Tiefen-Scans →
+**`docs/RED_AUDIT_KONSTITUTION.md`**: 🗑 A (dist/ tot, graphify-out 3.2 MB
+regenerierbar), 🔀 B (Sprachen↔Lexis-Funktionsduplikat, Canvas-Helfer hash×6/
+lerp×3/dpr×7, uid×3), 🧩 C (alles Halbfertige ehrlich gelabelt), 🛠 D
+(ecosystem.json 452 kB im Bundle, index-Chunk-Diät, 4 Plan-Docs → Archiv).
+NICHTS gelöscht — Nutzer wählt aus, Umsetzung in kleinen Folge-PRs.
+
 ## 2026-07-06 — LEXIS 2.1: 📡 Wort-Scanner, 🗺 Wissenskarte, 🦁 Basis-Wort-KI (Branch `feature/red-atlas`)
 
 Die zwei Vision-2.0-Säulen, die erst durch das große Basis-Lexikon möglich

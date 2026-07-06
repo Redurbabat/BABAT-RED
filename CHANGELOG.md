@@ -6,6 +6,13 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-06
 
+### 🏛 RED Engineering Constitution v1.0 + ehrliches Voll-Audit
+- Neue Datei `RED_CONSTITUTION.md` (Repo-Root): die 31 bindenden Regeln —
+  gilt für JEDE KI, die an RED arbeitet; verlinkt aus AI_START_HERE/AGENTS/CLAUDE.
+- `docs/RED_AUDIT_KONSTITUTION.md`: komplette ehrliche Liste, was weg sollte
+  (toter Alt-Build, Duplikate, Bundle-Bremsen) — nichts wurde gelöscht,
+  du entscheidest, jede Umsetzung wird ein eigener kleiner PR.
+
 ### 📡 RED Lexis: Wort-Scanner — deine Notizen füttern deinen Lernplan
 - RED erkennt kurdische Wörter in deinen Wissens-Notizen, die noch nicht in
   deinem Wörterbuch sind, und zeigt sie im Wörterbuch-Tab: „📡 In deinen
