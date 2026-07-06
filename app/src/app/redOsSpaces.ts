@@ -13,6 +13,7 @@ export type SpaceId =
   | "settings"
   | "intima"
   | "memory"
+  | "metro"
   | "studio";
 
 export type TabId =
@@ -60,6 +61,7 @@ export type TabId =
   | "intima"
   | "discover"
   | "memory"
+  | "metro"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -288,6 +290,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "metro",
+    label: "RED Metro",
+    shortLabel: "Metro",
+    icon: "Ⓜ",
+    accent: "#f472b6",
+    tone: "Apps als U-Bahn-Netz",
+    summary: "Deine Bereiche als Liniennetz — Datenflüsse sichtbar, Station antippen.",
+    tab: "metro",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "Ⓜ", tab: "metro", description: "Liniennetz aller Bereiche mit fließenden Daten" },
+    ],
+  },
+  {
     id: "memory",
     label: "RED Memory",
     shortLabel: "Memory",
@@ -391,6 +406,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   passwort: "settings",
   intima: "intima",
   memory: "memory",
+  metro: "metro",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
