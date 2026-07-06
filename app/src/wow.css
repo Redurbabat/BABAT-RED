@@ -742,3 +742,30 @@ html[data-fx-glow="0"] .red-brand-copy strong {
 html[data-fx-glow="0"] .red-dock button.active::after {
   box-shadow: none;
 }
+
+/* ===== ⏻ RED Boot — Einschalt-Sequenz (1x pro Session) ===== */
+.red-boot {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 42%, #101725 0%, #05070c 65%);
+  animation: redBootEin .35s ease-out;
+  transition: opacity .55s ease;
+}
+.red-boot-aus { opacity: 0; pointer-events: none; }
+.red-boot-kern { display: grid; justify-items: center; gap: 10px; }
+.red-boot-kern strong {
+  font-size: clamp(28px, 5vw, 44px); letter-spacing: .18em;
+  color: #f8fafc; text-shadow: 0 0 34px rgba(251,113,133,.55);
+  animation: redBootPuls 1.4s ease-in-out infinite;
+}
+.red-boot-kern small { font-size: 12px; letter-spacing: .5em; color: #94a3b8; }
+.red-boot-ring {
+  width: 74px; height: 74px; border-radius: 50%;
+  border: 2px solid rgba(251,113,133,.25); border-top-color: #fb7185;
+  box-shadow: 0 0 44px rgba(251,113,133,.28);
+  animation: redBootDreh .9s linear infinite;
+}
+@keyframes redBootDreh { to { transform: rotate(360deg); } }
+@keyframes redBootEin { from { opacity: 0; } }
+@keyframes redBootPuls { 50% { text-shadow: 0 0 54px rgba(251,113,133,.85); } }
+@media (prefers-reduced-motion: reduce) { .red-boot { display: none; } }

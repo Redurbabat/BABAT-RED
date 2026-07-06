@@ -2,6 +2,7 @@ import { useDB } from "../../../hooks/useDB";
 import { LifeScorePanel } from "../../lifescore/components/LifeScoreView";
 import { gradeColor } from "../../schule/services/SchuleService";
 import { computeStatistik } from "../services/StatistikService";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 
 export function StatistikView() {
   const [db] = useDB();
@@ -10,8 +11,15 @@ export function StatistikView() {
   const maxND = Math.max(1, ...s.notenVerteilung.map((x) => x.c));
 
   return (
-    <div>
-      <h2>📊 Statistik</h2>
+    <div className="wow-view">
+      <AuroraBackground accent="#38bdf8" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Insights · Analytics</p>
+          <h1>📊 Statistik</h1>
+          <p>Life Score, Monatsverlauf und Notenverteilung auf einen Blick.</p>
+        </div>
+      </section>
 
       {/* 🏆 RED Life Score (RED Universe Stufe 1) */}
       <LifeScorePanel />

@@ -5,6 +5,7 @@ import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { TiltCard } from "../components/wow/TiltCard";
 import { WowOverview } from "../components/wow/WowOverview";
+import { berechneHealthOs } from "../features/gesundheit/services/HealthOsService";
 import type { TabId } from "./redOsSpaces";
 
 type SpaceDashboardProps = {
@@ -31,184 +32,6 @@ function WowListe({ title, icon, rows, onNavigate }: {
     </TiltCard>
   );
 }
-
-type HealthModule = {
-  id: string;
-  icon: string;
-  title: string;
-  subtitle: string;
-  status: string;
-  detail: string;
-  bullets: string[];
-  tab?: TabId;
-};
-
-const HEALTH_MODULES: HealthModule[] = [
-  {
-    id: "dashboard",
-    icon: "⌂",
-    title: "Dashboard",
-    subtitle: "Today Score, Mission und Ringe",
-    status: "Live",
-    detail: "Startseite fuer Koerper, Energie, Gewohnheiten und Health-Plan.",
-    bullets: ["Profil, Gewicht, Foto", "Today's Score", "Training, Ernaehrung, Schlaf, Hydration"],
-    tab: "health",
-  },
-  {
-    id: "briefing",
-    icon: "☉",
-    title: "Daily Briefing",
-    subtitle: "Morgencheck wie ein Coach",
-    status: "Neu",
-    detail: "RED fasst Schlaf, Wasser, Gewicht, Stress (?) und Tagesmission zusammen.",
-    bullets: ["Schlafstatus", "Wasserziel", "Mission fuer heute"],
-  },
-  {
-    id: "activity",
-    icon: "↗",
-    title: "Activity",
-    subtitle: "Strava-artig, aber ruhiger",
-    status: "Mockup",
-    detail: "Aktivitaeten mit Distanz, Pace, Wetter (?), GPS (?) und AI-Analyse nach dem Training.",
-    bullets: ["Live Karte spaeter (?)", "Heatmap", "Training-Notizen"],
-  },
-  {
-    id: "gym",
-    icon: "▥",
-    title: "Gym",
-    subtitle: "Strong + Hevy als RED Version",
-    status: "Mockup",
-    detail: "Workout Builder, Saetze, Gewicht, Reps, RPE, Timer, Technik und typische Fehler.",
-    bullets: ["Uebungsdatenbank", "Supersaetze", "Progression und PR"],
-  },
-  {
-    id: "nutrition",
-    icon: "○",
-    title: "Nutrition",
-    subtitle: "Essen per Text, Foto oder Barcode",
-    status: "Mockup",
-    detail: "Kalorien, Protein, Fett, Carbs, Mikros, Preis (?) und Meal Planner.",
-    bullets: ["Text-Erfassung", "Foto/Barcode spaeter (?)", "AI Einkaufsliste"],
-  },
-  {
-    id: "hydration",
-    icon: "◌",
-    title: "Hydration",
-    subtitle: "Wasser und Tagesziel",
-    status: "Live",
-    detail: "Bestehende Wasser-Daten aus dem Gesundheit-Modul werden hier sichtbar.",
-    bullets: ["Wasser heute", "3 Liter Ziel", "Trend spaeter"],
-    tab: "gesundheit",
-  },
-  {
-    id: "sleep",
-    icon: "●",
-    title: "Sleep",
-    subtitle: "Schlaf, Rhythmus, Erholung",
-    status: "Live",
-    detail: "Bestehende Schlafdaten werden im Health OS als Recovery-Signal genutzt.",
-    bullets: ["Schlafdauer", "Qualitaet", "Schlafziel"],
-    tab: "gesundheit",
-  },
-  {
-    id: "recovery",
-    icon: "◬",
-    title: "Recovery",
-    subtitle: "Pause, leicht, normal, intensiv",
-    status: "Neu",
-    detail: "Einfache transparente Schaetzung aus Wasser, Schlaf und Habits. Keine Diagnose.",
-    bullets: ["Energie", "Stress (?)", "Belastungsempfehlung"],
-  },
-  {
-    id: "health",
-    icon: "♡",
-    title: "Health",
-    subtitle: "Gesundheitswerte",
-    status: "Live",
-    detail: "Gewicht, Blutdruck, Wasser und Schlaf bleiben im bestehenden Gesundheit-Modul.",
-    bullets: ["Gewicht", "Blutdruck", "Schlaf"],
-    tab: "gesundheit",
-  },
-  {
-    id: "performance",
-    icon: "⚡",
-    title: "Performance",
-    subtitle: "Leistung und Fortschritt",
-    status: "Mockup",
-    detail: "Spaeter: Kraftwerte, Pace, Volumen, Schritte, Wochen- und Monatsvergleich.",
-    bullets: ["Kraft", "Pace", "Volumen"],
-  },
-  {
-    id: "analytics",
-    icon: "▥",
-    title: "Analytics",
-    subtitle: "Charts und Reports",
-    status: "Live Link",
-    detail: "Fuehrt zu Statistik und wird spaeter Health-spezifische Reports bekommen.",
-    bullets: ["Heatmaps", "Monatsbericht", "Jahresbericht"],
-    tab: "statistik",
-  },
-  {
-    id: "goals",
-    icon: "◎",
-    title: "Goals",
-    subtitle: "Muskelaufbau, Fettverlust, Ausdauer",
-    status: "Live Link",
-    detail: "Ziele koennen im bestehenden Zielsystem gepflegt werden.",
-    bullets: ["Muskelaufbau", "Fett verlieren", "Marathon / Hyrox (?)"],
-    tab: "ziele",
-  },
-  {
-    id: "challenges",
-    icon: "✓",
-    title: "Challenges",
-    subtitle: "100 Tage Gym, Protein, Wasser",
-    status: "Live Link",
-    detail: "Challenges starten als Gewohnheiten/Streaks und werden spaeter eigener Bereich.",
-    bullets: ["100 Tage Gym", "30 Tage Wasser", "10000 Schritte (?)"],
-    tab: "gewohnheiten",
-  },
-  {
-    id: "biometrics",
-    icon: "◇",
-    title: "Biometrics",
-    subtitle: "Koerperdaten und Progress",
-    status: "Mockup",
-    detail: "Gewicht live, KFA/Muskelmasse/Umfang/Fotos spaeter nur bewusst und privat.",
-    bullets: ["Gewicht", "Umfang spaeter (?)", "Progress Fotos spaeter (?)"],
-    tab: "gesundheit",
-  },
-  {
-    id: "coach",
-    icon: "AI",
-    title: "AI Coach",
-    subtitle: "Trainer mit RED Council Verbindung",
-    status: "Live Link",
-    detail: "Der Coach nutzt RED AI. Health-Daten werden nur nach klarer Zustimmung an externe KI gegeben.",
-    bullets: ["Motivation", "Tagesplan", "Recovery-Hinweis"],
-    tab: "redai",
-  },
-  {
-    id: "knowledge",
-    icon: "□",
-    title: "Knowledge",
-    subtitle: "Health Wissen im Brain",
-    status: "Live Link",
-    detail: "Notizen, Rezepte, Trainingswissen und Regeln koennen ins Knowledge Brain.",
-    bullets: ["Wikilinks", "Templates", "Quellen"],
-    tab: "wissen",
-  },
-  {
-    id: "settings",
-    icon: "⚙",
-    title: "Settings",
-    subtitle: "Datenschutz und Ziele",
-    status: "Live Link",
-    detail: "Health OS respektiert Datenschutz. Keine Uploads oder externe Analyse ohne Zustimmung.",
-    bullets: ["Datenschutz", "Ziele", "Safe Mode"],
-    tab: "settings",
-  },
-];
 
 export function DocumentsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const [db] = useDB();
@@ -273,19 +96,11 @@ export function ProjectsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
 
 export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const [db] = useDB();
-  const [selectedId, setSelectedId] = useState("dashboard");
-  const waterToday = db.gesundheit.wasser.find((entry) => entry.date === iso(new Date()))?.ml ?? 0;
-  const lastWeight = [...db.gesundheit.gewicht].sort((a, b) => b.date.localeCompare(a.date))[0];
-  const lastSleep = [...db.gesundheit.schlaf].sort((a, b) => b.date.localeCompare(a.date))[0];
-  const habitsDone = db.gewohnheiten.filter((habit) => habit.checks.includes(iso(new Date()))).length;
+  const stand = berechneHealthOs(db);
+  const { todayScore, waterScore, habitScore, sleepScore, recoveryMode, waterToday, briefing, karten } = stand;
+  const [selectedId, setSelectedId] = useState(karten[0]?.id ?? "hydration");
+  const selected = karten.find((k) => k.id === selectedId) ?? karten[0];
   const offeneHabits = db.gewohnheiten.filter((habit) => !habit.checks.includes(iso(new Date())));
-  const selected = HEALTH_MODULES.find((module) => module.id === selectedId) ?? HEALTH_MODULES[0];
-  const waterScore = Math.min(100, Math.round((waterToday / 3000) * 100));
-  const habitScore = db.gewohnheiten.length ? Math.round((habitsDone / db.gewohnheiten.length) * 100) : 70;
-  const sleepScore = lastSleep ? Math.min(100, Math.max(30, Math.round((lastSleep.qual / 5) * 100))) : 68;
-  const todayScore = Math.round((waterScore + habitScore + sleepScore) / 3);
-  const recoveryMode = todayScore >= 82 ? "Normal bis intensiv" : todayScore >= 62 ? "Leicht bis normal" : "Pause oder leicht";
-  const sleepLabel = lastSleep ? `${lastSleep.einH}h ${String(lastSleep.einM).padStart(2, "0")}min` : "Offen";
 
   return (
     <div className="wow-view health-os-space">
@@ -293,16 +108,15 @@ export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
       <section className="health-os-hero">
         <div>
           <p className="red-kicker">RED Health OS</p>
-          <h1>Dein Koerper als Betriebssystem.</h1>
+          <h1>Dein Körper als Betriebssystem.</h1>
           <p>
-            Health, Sport, Ernaehrung, Schlaf und Recovery in einem Space. RED organisiert,
-            motiviert und zeigt Trends - ohne medizinische Diagnose.
+            Health, Schlaf, Hydration, Gewohnheiten und Recovery in einem Space — alle Werte
+            aus deinen echten Daten. RED organisiert und zeigt Trends, ohne medizinische Diagnose.
           </p>
           <div className="red-command-row">
-            <RedButton tone="primary" onClick={() => setSelectedId("briefing")}>Daily Briefing</RedButton>
-            <RedButton onClick={() => setSelectedId("gym")}>Gym</RedButton>
-            <RedButton onClick={() => setSelectedId("nutrition")}>Nutrition</RedButton>
-            <RedButton onClick={() => setSelectedId("coach")}>AI Coach</RedButton>
+            <RedButton tone="primary" onClick={() => onNavigate("gesundheit")}>Health-Daten</RedButton>
+            <RedButton onClick={() => onNavigate("gewohnheiten")}>Challenges</RedButton>
+            <RedButton onClick={() => onNavigate("redai")}>AI Coach</RedButton>
           </div>
         </div>
         <div className="health-score-card">
@@ -310,64 +124,45 @@ export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
           <strong>{todayScore}</strong>
           <small>Recovery: {recoveryMode}</small>
           <div className="health-ring-row">
-            <i style={{ "--ring": `${habitScore}%` } as CSSProperties}><b>{habitScore}</b><small>Training</small></i>
+            <i style={{ "--ring": `${habitScore}%` } as CSSProperties}><b>{habitScore}</b><small>Gewohnheiten</small></i>
             <i style={{ "--ring": `${waterScore}%` } as CSSProperties}><b>{waterScore}</b><small>Wasser</small></i>
             <i style={{ "--ring": `${sleepScore}%` } as CSSProperties}><b>{sleepScore}</b><small>Schlaf</small></i>
           </div>
         </div>
       </section>
 
-      <div className="wow-grid cols-3 wow-scene" style={{ margin: "18px 0" }}>
-        {[
-          { label: "Wasser heute", value: `${waterToday} ml`, detail: "Ziel: 3000 ml", accent: "#38bdf8", ico: "💧", tab: "gesundheit" as TabId },
-          { label: "Gewicht", value: lastWeight ? `${lastWeight.kg} kg` : "Offen", detail: lastWeight ? fmtDate(lastWeight.date) : "noch kein Eintrag", accent: "#34d399", ico: "⚖️", tab: "gesundheit" as TabId },
-          { label: "Schlaf", value: sleepLabel, detail: lastSleep ? `Qualität ${lastSleep.qual}/5` : "noch kein Eintrag", accent: "#a78bfa", ico: "😴", tab: "gesundheit" as TabId },
-        ].map((s) => (
-          <TiltCard key={s.label} className="wow-stat" style={{ ["--wow-card-accent" as string]: s.accent } as CSSProperties} onClick={() => onNavigate(s.tab)}>
-            <span className="wow-stat-spark" aria-hidden="true">{s.ico}</span>
-            <span className="wow-stat-label" style={{ color: s.accent }}>{s.label}</span>
-            <span className="wow-stat-value" style={{ ["--wow-card-accent" as string]: s.accent } as CSSProperties}>{s.value}</span>
-            <span className="wow-stat-detail">{s.detail}</span>
-          </TiltCard>
-        ))}
-      </div>
-
       <div className="health-os-grid">
-        {HEALTH_MODULES.map((module) => (
+        {karten.map((karte) => (
           <button
-            key={module.id}
-            className={`health-module-card ${selected.id === module.id ? "active" : ""}`}
-            onClick={() => setSelectedId(module.id)}
+            key={karte.id}
+            className={`health-module-card ${selected?.id === karte.id ? "active" : ""}`}
+            onClick={() => setSelectedId(karte.id)}
           >
-            <span>{module.icon}</span>
-            <strong>{module.title}</strong>
-            <small>{module.subtitle}</small>
-            <em>{module.status}</em>
+            <span>{karte.icon}</span>
+            <strong>{karte.title}</strong>
+            <small>{karte.wert}</small>
+            <em>{karte.subtitle}</em>
           </button>
         ))}
       </div>
 
       <div className="red-grid red-grid-main health-os-main">
-        <RedPanel eyebrow="Selected Area" title={selected.title}>
-          <p className="red-muted">{selected.detail}</p>
+        <RedPanel eyebrow={selected?.subtitle ?? "Bereich"} title={selected?.title ?? "Health"}>
+          <p className="red-muted">{selected?.detail}</p>
           <div className="health-detail-list">
-            {selected.bullets.map((bullet) => <span key={bullet}>{bullet}</span>)}
+            {(selected?.bullets ?? []).map((bullet) => <span key={bullet}>{bullet}</span>)}
           </div>
           <div className="red-command-row">
-            {selected.tab ? (
-              <RedButton tone="primary" onClick={() => onNavigate(selected.tab!)}>Bereich oeffnen</RedButton>
-            ) : (
-              <RedButton tone="primary" onClick={() => setSelectedId("coach")}>Mit AI Coach planen</RedButton>
-            )}
-            <RedButton onClick={() => onNavigate("gesundheit")}>Health Daten</RedButton>
+            <RedButton tone="primary" onClick={() => selected && onNavigate(selected.tab)}>Bereich öffnen</RedButton>
+            <RedButton onClick={() => onNavigate("gesundheit")}>Health-Daten</RedButton>
           </div>
         </RedPanel>
 
         <RedPanel eyebrow="Daily Briefing" title="Heute">
           <div className="red-goal-list">
-            <div><span>01</span><p>Wasser: {waterToday} ml von 3000 ml.</p></div>
-            <div><span>02</span><p>Schlaf: {lastSleep ? `${sleepLabel}, Qualitaet ${lastSleep.qual}/5.` : "Noch nicht erfasst."}</p></div>
-            <div><span>03</span><p>Empfehlung: {recoveryMode}. Health-Daten bleiben privat.</p></div>
+            {briefing.map((zeile, i) => (
+              <div key={i}><span>{String(i + 1).padStart(2, "0")}</span><p>{zeile}</p></div>
+            ))}
           </div>
         </RedPanel>
 
@@ -380,7 +175,7 @@ export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
               </button>
             ))
           ) : (
-            <p className="red-muted">Alle Gewohnheiten fuer heute erledigt.</p>
+            <p className="red-muted">Alle Gewohnheiten für heute erledigt.</p>
           )}
           <div className="red-command-row">
             <RedButton onClick={() => onNavigate("gewohnheiten")}>Challenges</RedButton>
@@ -388,6 +183,9 @@ export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
           </div>
         </RedPanel>
       </div>
+      <p className="red-muted" style={{ marginTop: 14, fontSize: 13 }}>
+        Wasser heute: {waterToday} ml. Alle Werte lokal berechnet — keine Diagnose, keine Uploads ohne Zustimmung.
+      </p>
     </div>
   );
 }

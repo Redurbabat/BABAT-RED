@@ -1072,9 +1072,11 @@
 .health-os-hero h1 {
   max-width: 720px;
   margin: 8px 0 12px;
-  font-size: clamp(34px, 4.8vw, 66px);
-  line-height: 1;
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.05;
   letter-spacing: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .health-os-hero p {

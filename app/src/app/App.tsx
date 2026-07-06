@@ -5,6 +5,7 @@ import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 import { MotionPage } from "../components/motion/MotionShell";
 import { RedOsShell } from "./RedOsShell";
+import { RedBoot } from "./RedBoot";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { spaceFromTab } from "./redOsSpaces";
 import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
@@ -167,6 +168,8 @@ function App() {
   };
 
   return (
+    <>
+    <RedBoot />
     <RedOsShell activeSpace={space} activeTab={tab} onSpaceChange={changeSpace} onNavigate={navigate}>
       <MotionPage motionKey={tab}>
         <Suspense fallback={<p className="red-muted" style={{ padding: 24 }}>Lädt…</p>}>
@@ -244,6 +247,7 @@ function App() {
       </MotionPage>
       <Toast message={message} />
     </RedOsShell>
+    </>
   );
 }
 

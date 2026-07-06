@@ -3,8 +3,9 @@ import { useDB } from "../../../hooks/useDB";
 import { fmtDate, iso } from "../../../utils/date";
 import { gradeColor } from "../../schule/services/SchuleService";
 import { greeting, zitatDesTages, computeHome, saveSchnellNotiz, timeline } from "../services/HomeService";
-import { FinanceMotionMockup, LearningMotionMockup } from "../../../components/motion/PremiumMotionMockups";
+import { FinanceMotionCard, LearningMotionCard } from "../../../components/motion/PremiumMotionCards";
 import { MotionCard } from "../../../components/motion/MotionShell";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 
 export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) {
   const [db, update] = useDB();
@@ -42,21 +43,20 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
   const panelTitle: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 };
 
   return (
-    <div>
+    <div className="wow-view">
+      <AuroraBackground accent="#7dd3fc" />
       {/* Kopf */}
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{greeting()} · {fmtDate(today)}</div>
-        <div style={{ fontSize: 22, fontWeight: 650, letterSpacing: "-0.01em" }}>
-          {db.profil.emoji || "🙂"} {db.profil.name || "Ich"}
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">{greeting()} · {fmtDate(today)}</p>
+          <h1>{db.profil.emoji || "🙂"} {db.profil.name || "Ich"}</h1>
+          <p style={{ fontStyle: "italic" }}>„{zitatDesTages()}"</p>
         </div>
-        <div style={{ fontSize: 13, color: "var(--muted-c)", fontStyle: "italic", marginTop: 6 }}>
-          „{zitatDesTages()}"
-        </div>
-      </div>
+      </section>
 
       <div className="motion-os-grid" style={{ marginBottom: 14 }}>
-        <FinanceMotionMockup onClick={() => onNavigate("finanzen")} />
-        <LearningMotionMockup onClick={() => onNavigate("elektriker")} />
+        <FinanceMotionCard onClick={() => onNavigate("finanzen")} />
+        <LearningMotionCard onClick={() => onNavigate("elektriker")} />
       </div>
 
       {/* Kennzahlen */}
