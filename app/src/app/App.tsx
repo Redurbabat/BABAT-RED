@@ -64,6 +64,7 @@ const RedWochenfilm = lazy(() => import("../features/wochenfilm/RedWochenfilm").
 const RedEcosystem = lazy(() => import("../features/ecosystem/components/RedEcosystem").then((m) => ({ default: m.RedEcosystem })));
 const LexisView = lazy(() => import("../features/lexis/components/LexisView").then((m) => ({ default: m.LexisView })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
+const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -231,6 +232,7 @@ function App() {
         {tab === "sprachen" && <LexisView showToast={showToast} onNavigate={navigate} />}
         {tab === "lexis" && <LexisView showToast={showToast} onNavigate={navigate} />}
         {tab === "realm" && <RedRealm showToast={showToast} onNavigate={navigate} />}
+        {tab === "studio" && <RedStudio showToast={showToast} />}
         {tab === "statistik" && <StatistikView />}
         </Suspense>
       </MotionPage>

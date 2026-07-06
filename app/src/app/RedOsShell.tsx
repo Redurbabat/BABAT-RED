@@ -4,7 +4,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../features/einstellungen/services/EinstellungenService";
 import type { SpaceId, TabId } from "./redOsSpaces";
-import { getSpace, SIGNATUR_ART, SPACES } from "./redOsSpaces";
+import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
+import { sichtbareSpaces, studioNav } from "./redOsStudio";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { Gargantua } from "../components/wow/Gargantua";
@@ -32,7 +33,10 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [commandOpen, setCommandOpen] = useState(false);
   const [gridOpen, setGridOpen] = useState(false);
   const [db, update] = useDB();
+  // 🎛 RED Studio: effektive Navigation (Sichtbarkeit/Reihenfolge/Labels)
+  const spaces = sichtbareSpaces(db);
   const space = getSpace(activeSpace);
+  const spaceAnzeige = spaces.find((x) => x.id === activeSpace) ?? space;
   const reduceMotion = useReducedMotion();
   const look = useRedLook();
   const medien = useSpaceMedien();
@@ -107,7 +111,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </div>
 
         <div className={`red-space-nav${mobileOpen ? " mobile-open" : ""}`}>
-          {SPACES.map((item) => (
+          {spaces.map((item) => (
             <button
               key={item.id}
               className={`red-space-item${activeSpace === item.id ? " active" : ""}`}
@@ -162,7 +166,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         <header className="red-topbar">
           <div>
             <span>{space.tone}</span>
-            <strong>{space.label}</strong>
+            <strong>{spaceAnzeige.label}</strong>
           </div>
           <button className="red-command-search" onClick={() => setCommandOpen(true)}>
             <span>⌘</span>
@@ -175,9 +179,9 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           <nav className="red-section-sidebar" aria-label={`${space.label} Navigation`}>
             <div className="red-section-title">
               <span>{space.icon}</span>
-              <strong>{space.shortLabel}</strong>
+              <strong>{spaceAnzeige.shortLabel}</strong>
             </div>
-            {space.nav.map((item) => (
+            {studioNav(db, space).map((item) => (
               <button
                 key={item.id}
                 className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
@@ -219,7 +223,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                 <small>Wähle einen Bereich</small>
               </div>
               <div className="red-appgrid-raster" onClick={(e) => e.stopPropagation()}>
-                {SPACES.map((item) => (
+                {spaces.map((item) => (
                   <button
                     key={item.id}
                     className={`red-appgrid-kachel${activeSpace === item.id ? " active" : ""}`}
@@ -241,7 +245,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       )}
       {look.nav === "dock" && (
         <nav className="red-dock" aria-label="RED OS Dock">
-          {SPACES.map((item) => (
+          {spaces.map((item) => (
             <button
               key={item.id}
               className={activeSpace === item.id ? "active" : ""}
@@ -260,7 +264,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </nav>
       )}
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
-        {SPACES.filter((item) => ["dashboard", "learning", "finance", "alltag", "knowledge", "council"].includes(item.id)).map((item) => (
+        {spaces.filter((item) => ["dashboard", "learning", "finance", "alltag", "knowledge", "council"].includes(item.id)).map((item) => (
           <button
             key={item.id}
             className={activeSpace === item.id ? "active" : ""}

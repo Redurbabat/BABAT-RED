@@ -9,7 +9,8 @@ export type SpaceId =
   | "alltag"
   | "atlas"
   | "council"
-  | "settings";
+  | "settings"
+  | "studio";
 
 export type TabId =
   | "home"
@@ -212,6 +213,7 @@ export const SPACES: SpaceDefinition[] = [
       { id: "coach", label: "AI Coach", icon: "AI", tab: "redai" },
       { id: "knowledge", label: "Knowledge", icon: "□", tab: "wissen" },
       { id: "settings", label: "Settings", icon: "⚙", tab: "settings" },
+      { id: "studio", label: "RED Studio", icon: "🎛", tab: "studio", description: "Navigation selbst gestalten: Sichtbarkeit, Reihenfolge, Namen" },
     ],
   },
   {
@@ -331,6 +333,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   redai: "council",
   council: "council",
   einstellungen: "settings",
+  studio: "settings",
   settings: "settings",
   passwort: "settings",
 };

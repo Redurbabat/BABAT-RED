@@ -316,6 +316,8 @@ export interface RedOs {
     skin: "city" | "cyberpunk" | "minimal" | "nacht";
     besucht: string[];
   };
+  /** 🎛 RED Studio: Nav-Konfiguration (additiv, Verbesserungsplan Teil 2b). */
+  studio?: RedStudioConfig;
 }
 
 /* ===== 📖 RED LEXIS (Sprach-Ökosystem) ===== */
@@ -379,6 +381,15 @@ export interface LexisSprache {
 
 /** 🎛 Lernmodus-Konfiguration: der Nutzer steuert vollständig, WAS und
  * WIE VIEL gelernt wird. Leere Arrays = keine Einschränkung. */
+/* 🎛 RED Studio (Verbesserungsplan Teil 2b): Nutzer-Konfiguration der
+ * Navigation — Sichtbarkeit, Reihenfolge und eigene Namen für Bereiche und
+ * deren Tabs. Alles optional/additiv; fehlende Werte = Standard. */
+export interface RedStudioConfig {
+  reihenfolge?: string[];
+  spaces?: Record<string, { sichtbar?: boolean; label?: string }>;
+  tabs?: Record<string, { sichtbar?: boolean; label?: string }>;
+}
+
 export interface LexisLernConfig {
   /** Nur diese Niveaus lernen (leer = alle; "ohne" = Einträge ohne Niveau). */
   niveaus: string[];
