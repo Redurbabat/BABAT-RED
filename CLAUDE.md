@@ -37,8 +37,9 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 ## 4. HARTE REGELN (immer befolgen)
 
 0. **AI-Handoff zuerst:** Wenn eine neue KI oder neue Session an BABAT RED arbeitet,
-   zuerst `AI_START_HERE.md`, `AGENTS.md`, diese Datei, `VISION.md` und `ROADMAP.md`
-   lesen. Für Health/Learning/Brain-Ausbau zusätzlich
+   zuerst `AI_START_HERE.md`, **`RED_CONSTITUTION.md` (31 bindende Engineering-Regeln,
+   Nutzer-Auftrag 2026-07-06 — gilt für JEDE KI)**, `AGENTS.md`, diese Datei,
+   `VISION.md` und `ROADMAP.md` lesen. Für Health/Learning/Brain-Ausbau zusätzlich
    `docs/RED_OS_NEXT_EXPANSION_PLAN.md` und `docs/RED_HEALTH_OS_BLUEPRINT.md`.
 1. **Nie die Vanilla-App kaputt machen.** Änderungen dort möglichst **additiv** und **lokal**.
    Faustregel aus ARCHITECTURE.md: *Eine Änderung = eine Datei.*
@@ -185,6 +186,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (Effekt-Neustarts durch DB-Updates dürfen nicht zurückspringen);
   DB-Save nur gedrosselt + bei Unmount (sonst Update-Schleife!).
   Debug `__redRealm`. Tab `realm` (Dashboard-Space, Router!).
+- **Session 2026-07-06 „Constitution + Audit":** `RED_CONSTITUTION.md` (Root,
+  31 bindende Regeln für JEDE KI, Nutzer-Auftrag; Sicherheitsregeln gewinnen
+  bei Kollision) + `docs/RED_AUDIT_KONSTITUTION.md` (ehrliche Weg-damit-Liste:
+  A dist//graphify-out, B Sprachen↔Lexis-Duplikat + Canvas-Helfer, C alles
+  ehrlich gelabelt, D ecosystem.json-Bundle u. a.). NICHTS gelöscht — Aufräum-
+  PRs nur nach Nutzer-Auswahl, je Position eigener kleiner PR.
 - **Session 2026-07-06 „LEXIS 2.1":** 📡 Wort-Scanner (`lexis/services/WortScanner.ts`
   + `NotizScanner.tsx`): scannt NUR `redOs.notizen` (Tagebuch/Tresor tabu) gegen die
   11k Basis-Lemmata; konservativ = Notiz-Gate über Hawar-Zeichen (ê î û ş ç) +
