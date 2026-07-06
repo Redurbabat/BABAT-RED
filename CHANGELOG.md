@@ -4,6 +4,28 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ---
 
+## 2026-07-06
+
+### 📡 RED Lexis: Wort-Scanner — deine Notizen füttern deinen Lernplan
+- RED erkennt kurdische Wörter in deinen Wissens-Notizen, die noch nicht in
+  deinem Wörterbuch sind, und zeigt sie im Wörterbuch-Tab: „📡 In deinen
+  Notizen entdeckt" — mit Fundort, „➕ lernen" und „alle übernehmen".
+- Privatsphäre: gescannt werden NUR die Wissens-Notizen — Tagebuch und
+  Passwort-Tresor bleiben tabu (steht auch direkt in der Karte).
+
+### 🗺 RED Lexis: Wissenskarte — dein Wortschatz wie eine Landkarte
+- Neuer Tab „🗺 Karte": deine Themen als Inseln (Größe = Wortzahl, grüner
+  Ring = Lernfortschritt). Klick auf eine Insel zoomt hinein — die Wörter
+  erscheinen als Sterne (grün = gelernt, gold = fällig, grau = neu,
+  gedimmt = Basis-Lexikon), Klick auf einen Stern öffnet die Wortseite.
+
+### 🦁 RED Lexis: KI-Hilfe jetzt auch auf Basis-Wortseiten
+- „💡 Erklären", „✍️ 3 Beispielsätze" und der Satz-Check stehen jetzt auch bei
+  den 11'000+ Basis-Einträgen bereit — gerade dort wertvoll, weil die meisten
+  keinen Beispielsatz mitbringen. Ohne API-Key: ehrlicher Hinweis.
+
+---
+
 ## 2026-07-05
 
 ### 📚 RED Lexis: Großes Wörterbuch — 11,211 Kurdisch- + 10,622 Deutsch-Einträge

@@ -220,7 +220,7 @@ function App() {
         {tab === "auto" && <AutoView showToast={showToast} />}
         {tab === "erinnerungen" && <ErinnerungenView showToast={showToast} />}
         {tab === "sprachen" && <SprachenView showToast={showToast} />}
-        {tab === "lexis" && <LexisView showToast={showToast} />}
+        {tab === "lexis" && <LexisView showToast={showToast} onNavigate={navigate} />}
         {tab === "realm" && <RedRealm showToast={showToast} onNavigate={navigate} />}
         {tab === "statistik" && <StatistikView />}
         </Suspense>

@@ -4,6 +4,7 @@ import {
   basisLexikonSync, ladeBasisLexikon, sucheBasis, uebernehmeBasisWort,
 } from "../services/LexikonService";
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
+import { LexisKiHilfe } from "./LexisKiHilfe";
 
 /* 📚 Basis-Lexikon-UI (Zwei-Schichten-Architektur):
  * 11.000+ KU- / 10.000+ DE-Einträge aus dem statischen Asset — durchsuchbar,
@@ -126,6 +127,11 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
           </>
         )}
       </div>
+      {/* 🦁 KI-Hilfe auch für Basis-Einträge — gerade hier wertvoll,
+          weil die meisten keinen Beispielsatz mitbringen. */}
+      <LexisKiHilfe wort={kuLemma}
+        uebers={richtung === "ku" ? (eintrag.ue[0] ?? eintrag.en?.[0] ?? "") : eintrag.w} />
+
       <p style={{ fontSize: 10.5, opacity: 0.45, margin: "10px 0 0" }}>
         Eintrag aus FreeDict/Ferheng.org (GPL) — erst die Übernahme legt ihn in deiner lokalen DB ab.
       </p>

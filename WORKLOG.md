@@ -2,6 +2,25 @@
 
 Chronologisches Arbeitsprotokoll. Neueste zuerst.
 
+## 2026-07-06 — LEXIS 2.1: 📡 Wort-Scanner, 🗺 Wissenskarte, 🦁 Basis-Wort-KI (Branch `feature/red-atlas`)
+
+Die zwei Vision-2.0-Säulen, die erst durch das große Basis-Lexikon möglich
+wurden: **📡 Wort-Scanner** (`services/WortScanner.ts` + `NotizScanner.tsx`) —
+scannt die Wissens-Notizen gegen die 11'211 Basis-Lemmata und schlägt
+unbekannte kurdische Wörter zum Lernen vor („➕ lernen" / „alle übernehmen";
+Privatsphäre: NUR `redOs.notizen`, Tagebuch/Tresor tabu; konservativ:
+Notiz-Gate über Hawar-Sonderzeichen + DE-Stoppwortliste gegen KU/DE-Homographen).
+**🗺 Wissenskarte** (`WissensKarte.tsx`, neuer Tab „🗺 Karte"): Canvas mit zwei
+Zoom-Ebenen — Themen als Inseln (Größe = Wortzahl, grüner Ring =
+Lernfortschritt), Klick zoomt zeitbasiert hinein zu Wort-Sternen
+(Status-Farben, ⭐-Ring), Stern-Klick öffnet die Wortseite; Debug-Handle
+`__wissensKarte`. **🦁 Basis-Wort-KI**: `ReberWortHilfe` zu wiederverwendbarem
+`LexisKiHilfe.tsx` refaktoriert (eine Implementierung) und in die
+Basis-Wortseite eingebaut (Erklären/Beispielsätze/Satz-Check, ehrlicher
+Offline-Hinweis). `LexisView` bekam optionales `onNavigate` (App reicht es
+durch). tsc/oxlint/Build grün; test-lexis21.mjs (20 ✓) + Regression
+test-lexikon (19 ✓), test-lexis (26 ✓), test-lexis2 (22 ✓).
+
 ## 2026-07-05 — RED LEXIS „Großes Lexikon": 11,211 KU- + 10,622 DE-Einträge (Branch `feature/red-atlas`)
 
 Auftrag „echte Daten, nicht nur Architektur" erfüllt: Import-Pipeline

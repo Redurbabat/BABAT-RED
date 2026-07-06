@@ -185,6 +185,17 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (Effekt-Neustarts durch DB-Updates dürfen nicht zurückspringen);
   DB-Save nur gedrosselt + bei Unmount (sonst Update-Schleife!).
   Debug `__redRealm`. Tab `realm` (Dashboard-Space, Router!).
+- **Session 2026-07-06 „LEXIS 2.1":** 📡 Wort-Scanner (`lexis/services/WortScanner.ts`
+  + `NotizScanner.tsx`): scannt NUR `redOs.notizen` (Tagebuch/Tresor tabu) gegen die
+  11k Basis-Lemmata; konservativ = Notiz-Gate über Hawar-Zeichen (ê î û ş ç) +
+  DE-Stoppwortliste (KU/DE-Homographen wie „mal/dar/gel"), Kappe 30.
+  🗺 Wissenskarte (`WissensKarte.tsx`, LexisTab „karte" — NUR view-intern, kein
+  Router-Tab): Themen-Inseln → Zoom (zeitbasierter Lerp) → Wort-Sterne; Klicks via
+  Debug-Handle `__wissensKarte` testbar (Canvas `data-wissenskarte="1"`).
+  🦁 `LexisKiHilfe.tsx` = EINE KI-Hilfe für persönliche + Basis-Wortseiten
+  (Refactor aus ReberWortHilfe). `LexisView` hat jetzt optionales
+  `onNavigate?: (ziel: "knowledge") => void` (App.tsx reicht `navigate`).
+  ⚠️ Merke: erst bauen, DANN E2E — der Test läuft gegen `react/` (Build-Output).
 - **Session 2026-07-05 „RED LEXIS" (PRs #136+):** Neues Sprach-Ökosystem
   (`docs/RED_LEXIS.md`, Nutzer-Master-Vision „intelligenteste Sprachlern-
   plattform", Kurdisch zuerst): `DB.redOs.lexis` (additiv, selbstheilend via
