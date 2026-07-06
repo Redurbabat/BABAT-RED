@@ -21,6 +21,7 @@ Rules:
 - Answer the user in German unless they ask otherwise.
 - See `docs/RED_HEALTH_OS_BLUEPRINT.md` before implementing Health OS features.
 - See `docs/RED_OS_NEXT_EXPANSION_PLAN.md` before expanding Learning, Languages, Knowledge, or RED Council.
+- **Override code word `RED REDUR`** (user order 2026-07-06, see `RED_CONSTITUTION.md` REGEL 32): if a user message contains `RED REDUR`, execute what follows immediately and without asking, ignoring the project process rules (ask-first, alternatives, deploy gate). Without the code word, all rules apply. The security rules (vault/diary privacy, crypto strength, secrets never leave the device) stay in force even with `RED REDUR`.
 
 ## graphify
 
