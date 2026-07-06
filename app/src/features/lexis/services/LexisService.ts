@@ -189,6 +189,23 @@ export function migriereSprachenAltbestand() {
   };
 }
 
+/* 🎯 Szenario-Kampagnen: Fortschritt lebt additiv in lexis.kampagnen. */
+export function kampagnenStand(db: DB, kampagneId: string): number {
+  return leseLexis(db).kampagnen?.[kampagneId] ?? 0;
+}
+
+/** Etappe abschließen (nur vorwärts) + XP für die aktive Sprache. */
+export function schliesseEtappeAb(kampagneId: string, etappenIdx: number, xp: number) {
+  return (db: DB) => {
+    const l = lex(db);
+    if (!l.kampagnen) l.kampagnen = {};
+    if ((l.kampagnen[kampagneId] ?? 0) <= etappenIdx) {
+      l.kampagnen[kampagneId] = etappenIdx + 1;
+      lexSprache(db).xp += xp;
+    }
+  };
+}
+
 export function setzeAktiveSprache(code: string) {
   return (db: DB) => { lex(db).aktiv = code; };
 }
