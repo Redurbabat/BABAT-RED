@@ -6,5 +6,6 @@
 .claude/*
 .codex/hooks.json
 .playwright-mcp/
-graphify-out/cache/
+# (gesamter Ordner unten ignoriert)
 tools/lexikon/quellen/
+graphify-out/
