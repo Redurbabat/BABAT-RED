@@ -52,6 +52,7 @@ export type TabId =
   | "gargantua"
   | "lexis"
   | "recall"
+  | "exam"
   | "path"
   | "realm"
   | "autokarten"
@@ -116,6 +117,7 @@ export const SPACES: SpaceDefinition[] = [
       { id: "cards", label: "Karteikarten", icon: "▣", tab: "flashcards" },
       { id: "path", label: "RED Path", icon: "🧭", tab: "path", description: "Geführte Tages-Session: was heute am meisten bringt" },
       { id: "recall", label: "RED Recall", icon: "🧠", tab: "recall", description: "Fächerübergreifende Wiederholung mit FSRS-Scheduler" },
+      { id: "exam", label: "RED Exam", icon: "EX", tab: "exam", description: "Mock Exams mit offenen Antworten und Fehleranalyse" },
       { id: "autocards", label: "Auto-Karten", icon: "🎴", tab: "autokarten" },
       { id: "examcoach", label: "Prüfungs-Coach", icon: "🧑‍🏫", tab: "pruefungscoach" },
       { id: "plan", label: "Lernplan", icon: "◷", tab: "lernen" },
@@ -294,6 +296,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   elektriker: "learning",
   flashcards: "learning",
   recall: "learning",
+  exam: "learning",
   path: "learning",
   sprachen: "learning",
   lexis: "learning",

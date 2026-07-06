@@ -71,6 +71,7 @@ const VALID_TABS: TabId[] = [
   "gargantua",
   "lexis",
   "recall",
+  "exam",
   "path",
   "realm",
   "autokarten",
