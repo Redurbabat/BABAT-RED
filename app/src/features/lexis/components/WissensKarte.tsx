@@ -70,10 +70,12 @@ function platziereInseln(inseln: KarteInsel[]): void {
   });
 }
 
-export function WissensKarte({ woerter, onWort, onBasisWort }: {
+export function WissensKarte({ woerter, onWort, onBasisWort, mitBasis = true }: {
   woerter: LexisWort[];
   onWort: (w: LexisWort) => void;
   onBasisWort: (e: LexikonEintrag) => void;
+  /** Basis-Lexikon-Sterne einblenden (nur Kurmancî sinnvoll). */
+  mitBasis?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
@@ -83,12 +85,13 @@ export function WissensKarte({ woerter, onWort, onBasisWort }: {
   const steuerRef = useRef<{ zurueck: () => void }>({ zurueck: () => {} });
 
   useEffect(() => {
+    if (!mitBasis) return;
     let aktiv = true;
     ladeBasisLexikon("ku").then((d) => { if (aktiv && d) tick((t) => t + 1); });
     return () => { aktiv = false; };
-  }, []);
+  }, [mitBasis]);
 
-  const basis = basisLexikonSync("ku");
+  const basis = mitBasis ? basisLexikonSync("ku") : null;
   const gelerntAnzahl = woerter.filter((w) => w.srsWdh !== undefined).length;
   const datenSig = `${woerter.length}|${gelerntAnzahl}|${basis ? basis.meta.anzahl : 0}`;
 
@@ -111,7 +114,7 @@ export function WissensKarte({ woerter, onWort, onBasisWort }: {
       liste.push({ label: w.wort, status: statusVon(w), favorit: w.favorit, wort: w, wx: 0, wy: 0, sx: 0, sy: 0 });
       proThema.set(w.thema, liste);
     }
-    for (const e of basisLexikonSync("ku")?.eintraege ?? []) {
+    for (const e of (mitBasis ? basisLexikonSync("ku")?.eintraege : null) ?? []) {
       if (!e.thema || !e.ue.length) continue;
       if (drin.has(e.w.toLowerCase())) continue;
       const liste = proThema.get(e.thema) ?? [];

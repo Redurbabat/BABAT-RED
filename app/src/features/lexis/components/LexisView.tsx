@@ -7,8 +7,9 @@ import type { LexisNiveau, LexisWort, LexisWortart } from "../../../database/sch
 import { LEXIS_SPRACHEN, lexisSprachMeta } from "../data/lexisSprachen";
 import { LEXIKON_KURMANCI, LEXIKON_KURMANCI_ANZAHL } from "../data/lexikonKurmanci";
 import {
-  addEigenesWort, heutePlan, importiereStarterLexikon, leseLernConfig, leseLexis,
-  lexisStats, setzeAktiveSprache, starterStatus, sucheWoerter,
+  addEigenesWort, heutePlan, importiereStarterDeutsch, importiereStarterLexikon,
+  leseLernConfig, leseLexis, lexisStats, setzeAktiveSprache, starterStatus,
+  starterStatusDeutsch, sucheWoerter,
 } from "../services/LexisService";
 import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
@@ -20,6 +21,7 @@ import { BasisTreffer, BasisWortSeite } from "./LexikonPanel";
 import { LernEinstellungen } from "./LernEinstellungen";
 import { NotizScanner } from "./NotizScanner";
 import { WissensKarte } from "./WissensKarte";
+import { GrammatikStudio } from "./GrammatikStudio";
 import { importiereEigeneListe, parseEigeneListe } from "../services/LexikonService";
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 
@@ -28,7 +30,7 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "karte" | "alphabet" | "training" | "reber" | "kultur" | "neu";
+type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "training" | "reber" | "kultur" | "neu";
 type TrainModus = "karten" | "quiz" | "memory";
 
 interface LexisViewProps {
@@ -68,6 +70,10 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const woerter = lexis.sprachen[lexis.aktiv]?.woerter ?? [];
   const stats = lexisStats(db);
   const starter = starterStatus(db);
+  const starterDe = starterStatusDeutsch(db);
+  // Kurdisch-spezifische Bausteine (Basis-Lexikon, Alphabet, Kultur, Assistent,
+  // Scanner) erscheinen nur für Kurmancî — Deutsch nutzt dieselbe Engine + Grammatik.
+  const istKurmanci = lexis.aktiv === "kurmanci";
   const plan = heutePlan(db);
   const themen = [...new Set(woerter.map((w) => w.thema))];
 
@@ -136,7 +142,10 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
             disabled={s.status !== "bereit"}
             aria-pressed={lexis.aktiv === s.code}
             title={s.status === "bereit" ? s.name : `${s.name} — Inhalte folgen`}
-            onClick={() => update(setzeAktiveSprache(s.code))}
+            onClick={() => {
+              update(setzeAktiveSprache(s.code));
+              setTab("woerterbuch"); setGewaehlt(null); setBasisGewaehlt(null); setThema("alle");
+            }}
             style={{
               fontSize: 13, opacity: s.status === "bereit" ? 1 : 0.4,
               outline: lexis.aktiv === s.code ? "2px solid #f59e0b" : "none",
@@ -147,7 +156,26 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       </div>
 
       {/* Starter-Import + Tagesplan */}
-      {starter.neu > 0 && (
+      {lexis.aktiv === "de" && starterDe.neu > 0 && (
+        <div className="wow-card" style={{ padding: 14, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          <span style={{ fontSize: 22 }}>📦</span>
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <strong>Deutsch-Starter (aus dem RED-Sprachen-Fundus)</strong>
+            <div style={{ fontSize: 12.5, opacity: 0.75 }}>
+              {starterDe.neu} kuratierte Wörter (Alltag, Beruf & Baustelle, Schule, A1–C1)
+              mit Beispielsätzen — Import ist additiv & duplikatsicher.
+            </div>
+          </div>
+          <button style={{ fontWeight: 600, borderColor: "#f59e0b" }}
+            onClick={() => {
+              update(importiereStarterDeutsch());
+              showToast(`✅ ${starterDe.neu} deutsche Wörter importiert.`);
+            }}>
+            ⬇️ {starterDe.neu} Wörter importieren
+          </button>
+        </div>
+      )}
+      {istKurmanci && starter.neu > 0 && (
         <div className="wow-card" style={{ padding: 14, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ fontSize: 22 }}>📦</span>
           <div style={{ flex: 1, minWidth: 220 }}>
@@ -183,10 +211,10 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         {([
           ["woerterbuch", "📖 Wörterbuch"],
           ["karte", "🗺 Karte"],
-          ["alphabet", "🔤 Alphabet"],
+          ...(lexis.aktiv === "de" ? [["grammatik", "📐 Grammatik"]] : []),
+          ...(istKurmanci ? [["alphabet", "🔤 Alphabet"]] : []),
           ["training", "🎯 Training"],
-          ["reber", "🦁 RED Lexis"],
-          ["kultur", "🎭 Kultur"],
+          ...(istKurmanci ? [["reber", "🦁 RED Lexis"], ["kultur", "🎭 Kultur"]] : []),
           ["neu", "➕ Eigenes Wort"],
         ] as [LexisTab, string][]).map(([t, label]) => (
           <button key={t} aria-pressed={tab === t}
@@ -209,7 +237,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       )}
       {/* 🗺 Wissenskarte (Vision 2.0, Säule 14): Themen-Inseln → Wort-Sterne */}
       {tab === "karte" && (
-        <WissensKarte woerter={woerter}
+        <WissensKarte woerter={woerter} mitBasis={istKurmanci}
           onWort={(w) => { setGewaehlt(w); setBasisGewaehlt(null); setTab("woerterbuch"); }}
           onBasisWort={(e) => { setBasisGewaehlt(e); setGewaehlt(null); setTab("woerterbuch"); }} />
       )}
@@ -223,23 +251,25 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       ) : (
         <div style={{ display: "grid", gap: 12 }}>
           {/* 📡 Wort-Scanner: kurdische Wörter aus den Wissens-Notizen */}
-          <NotizScanner showToast={showToast}
+          {istKurmanci && <NotizScanner showToast={showToast}
             onWaehle={(e) => { setBasisGewaehlt(e); setGewaehlt(null); }}
-            onNotiz={onNavigate ? () => onNavigate("knowledge") : undefined} />
+            onNotiz={onNavigate ? () => onNavigate("knowledge") : undefined} />}
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <input value={suche} onChange={(e) => setSuche(e.target.value)}
               placeholder="🔍 Suche: Wort, Übersetzung, Thema, Beispiel …"
               aria-label="Wörterbuch durchsuchen"
               style={{ padding: "10px 14px", borderRadius: 12, fontSize: 14, flex: 1, minWidth: 220 }} />
-            {/* Richtungs-Schalter fürs Basis-Lexikon */}
-            <button aria-pressed={richtung === "ku"} onClick={() => setRichtung("ku")}
-              style={{ fontSize: 12.5, ...(richtung === "ku" ? { outline: "2px solid #f59e0b", fontWeight: 600 } : {}) }}>
-              ☀️ KU→DE
-            </button>
-            <button aria-pressed={richtung === "de"} onClick={() => setRichtung("de")}
-              style={{ fontSize: 12.5, ...(richtung === "de" ? { outline: "2px solid #f59e0b", fontWeight: 600 } : {}) }}>
-              🇩🇪 DE→KU
-            </button>
+            {/* Richtungs-Schalter fürs Basis-Lexikon (Kurmancî) */}
+            {istKurmanci && <>
+              <button aria-pressed={richtung === "ku"} onClick={() => setRichtung("ku")}
+                style={{ fontSize: 12.5, ...(richtung === "ku" ? { outline: "2px solid #f59e0b", fontWeight: 600 } : {}) }}>
+                ☀️ KU→DE
+              </button>
+              <button aria-pressed={richtung === "de"} onClick={() => setRichtung("de")}
+                style={{ fontSize: 12.5, ...(richtung === "de" ? { outline: "2px solid #f59e0b", fontWeight: 600 } : {}) }}>
+                🇩🇪 DE→KU
+              </button>
+            </>}
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <button aria-pressed={thema === "alle"} onClick={() => setThema("alle")}
@@ -315,10 +345,12 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               )}
             </div>
           )}
-          {/* 📚 Basis-Lexikon: 11'000+ Einträge, read-only, DB-schonend */}
-          <BasisTreffer suche={suche} richtung={richtung} onWaehle={setBasisGewaehlt} />
+          {/* 📚 Basis-Lexikon: 11'000+ Einträge, read-only, DB-schonend (Kurmancî) */}
+          {istKurmanci && <BasisTreffer suche={suche} richtung={richtung} onWaehle={setBasisGewaehlt} />}
         </div>
       ))}
+
+      {tab === "grammatik" && <GrammatikStudio showToast={showToast} />}
 
       {tab === "alphabet" && <AlphabetTrainer />}
 

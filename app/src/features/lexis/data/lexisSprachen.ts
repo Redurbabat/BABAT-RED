@@ -17,7 +17,7 @@ export const LEXIS_SPRACHEN: LexisSprachMeta[] = [
   { code: "kurmanci", name: "Kurdisch (Kurmancî)", eigenname: "Kurmancî", ico: "☀️", schrift: "Hawar (lateinisch)", status: "bereit" },
   { code: "sorani", name: "Kurdisch (Soranî)", eigenname: "سۆرانی", ico: "🏔", schrift: "Arabisch-basiert", status: "vorbereitet" },
   { code: "zazaki", name: "Zazakî", eigenname: "Zazakî", ico: "🌄", schrift: "Lateinisch", status: "vorbereitet" },
-  { code: "de", name: "Deutsch", eigenname: "Deutsch", ico: "🇩🇪", schrift: "Lateinisch", status: "vorbereitet" },
+  { code: "de", name: "Deutsch", eigenname: "Deutsch", ico: "🇩🇪", schrift: "Lateinisch", status: "bereit" },
   { code: "en", name: "Englisch", eigenname: "English", ico: "🇬🇧", schrift: "Lateinisch", status: "vorbereitet" },
   { code: "tr", name: "Türkisch", eigenname: "Türkçe", ico: "🇹🇷", schrift: "Lateinisch", status: "vorbereitet" },
   { code: "ar", name: "Arabisch", eigenname: "العربية", ico: "🌙", schrift: "Arabisch", status: "vorbereitet" },

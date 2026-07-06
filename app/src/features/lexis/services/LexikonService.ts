@@ -144,6 +144,7 @@ export async function planeNachschub(db: DB): Promise<{ mutator: (db: DB) => voi
   const leer = { mutator: () => {}, anzahl: 0 };
   const lexis = db.redOs?.lexis;
   if (!lexis) return leer;
+  if (lexis.aktiv !== "kurmanci") return leer;   // Basis-Lexikon ist (noch) Kurmancî-only
   const c = { niveaus: [] as string[], themen: [] as string[], wortarten: [] as string[], ...(lexis.lernConfig ?? {}) };
   const woerter = lexis.sprachen[lexis.aktiv]?.woerter ?? [];
   const offeneNeue = woerter.filter((w) => w.srsWdh === undefined
