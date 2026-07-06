@@ -228,7 +228,7 @@ function App() {
         {tab === "rezepte" && <RezepteView showToast={showToast} />}
         {tab === "auto" && <AutoView showToast={showToast} />}
         {tab === "erinnerungen" && <ErinnerungenView showToast={showToast} />}
-        {tab === "sprachen" && <SprachenView showToast={showToast} />}
+        {tab === "sprachen" && <SprachenView showToast={showToast} onLexis={() => navigate("lexis")} />}
         {tab === "lexis" && <LexisView showToast={showToast} onNavigate={navigate} />}
         {tab === "realm" && <RedRealm showToast={showToast} onNavigate={navigate} />}
         {tab === "statistik" && <StatistikView />}

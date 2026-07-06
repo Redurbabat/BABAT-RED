@@ -28,7 +28,11 @@ import { GRAMM, type GrammThema } from "../data/grammatik";
 
 type Mode = "liste" | "dashboard" | "vokabular" | "flashcard" | "grammatik" | "grammatikthema" | "quiz" | "statistiken" | "fehler";
 
-export function SprachenView({ showToast }: { showToast: (msg: string) => void }) {
+export function SprachenView({ showToast, onLexis }: {
+  showToast: (msg: string) => void;
+  /** Sprung zu RED Lexis (App-Navigation) — der Nachfolger dieses Bereichs. */
+  onLexis?: () => void;
+}) {
   const [lang, setLang] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("liste");
   const [grammThemaId, setGrammThemaId] = useState<string | null>(null);
@@ -39,7 +43,27 @@ export function SprachenView({ showToast }: { showToast: (msg: string) => void }
   };
 
   if (mode === "liste" || !lang) {
-    return <SprachListe onOpen={openLang} />;
+    return (
+      <div style={{ display: "grid", gap: 12 }}>
+        {onLexis && (
+          <div className="wow-card" style={{ padding: 14, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", border: "1px dashed rgba(245,158,11,0.5)" }}>
+            <span style={{ fontSize: 22 }}>📖</span>
+            <div style={{ flex: 1, minWidth: 240 }}>
+              <strong>Dieser Bereich zieht nach RED Lexis um</strong>
+              <div style={{ fontSize: 12.5, opacity: 0.75 }}>
+                Deutsch (Vokabeln + Grammatik-Studio) lernst du jetzt in RED Lexis —
+                mit SM-2-Training, Filtern und Tagesplan. Dieser Bereich bleibt,
+                bis du die Abschaltung freigibst.
+              </div>
+            </div>
+            <button style={{ fontWeight: 600, borderColor: "#f59e0b" }} onClick={onLexis}>
+              📖 Zu RED Lexis
+            </button>
+          </div>
+        )}
+        <SprachListe onOpen={openLang} />
+      </div>
+    );
   }
 
   const back = (to: Mode) => setMode(to);
