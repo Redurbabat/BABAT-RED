@@ -86,7 +86,7 @@ Status: ✅ = umgesetzt · 🧩 = Grundstein gelegt · 🔜 = geplante Stufe (eh
 | 2 | **Semantic Graph** (Haus→Wohnen→Familie→…) | 🧩 | Wörter hängen im Universum-Graph an Learning + Themen-Ketten + Tag-Querkanten. 🔜 kuratierte semantische Relationen für alle Wörter. |
 | 3 | **AI Memory** (KI kennt Stärken/Schwächen) | 🧩 | Lernstand + schwere Wörter (srsEf) + Fehler-Log fließen in jeden Assistenten-Prompt. 🔜 Lernzeiten-Analyse, automatische Plan-Anpassung. |
 | 4 | **Learning Universe** (Galaxie aus Wörtern) | ✅ | Wörter sind Sterne im Universum-Graph (10 Welten inkl. Galaxy/Gehirn/DNA); 🪐 Wortuniversum je Wortseite. |
-| 5 | **Real World Learning** (Markt, Arzt, Hochzeit …) | ✅ | Szenarien-Chips im RED-Lexis-Chat starten Rollenspiele auf Kurdisch. 🔜 geführte Szenario-Kampagnen mit Fortschritt. |
+| 5 | **Real World Learning** (Markt, Arzt, Hochzeit …) | ✅ | Szenarien-Chips im Chat + **🎯 Szenario-Kampagnen** (`data/kampagnen.ts` + `KampagnenPanel.tsx`, Fortschritt in `lexis.kampagnen`): Markt/Arzt/Behörde à 3 Etappen — Schlüsselwörter → Dialog-Aufgabe im Chat → Mini-Check (+XP). |
 | 6 | **Story Mode** (du bist die Hauptfigur) | ✅ | RED-Lexis-Modus 📖 Geschichtenerzähler: interaktive Geschichte, Antworten steuern den Verlauf. 🔜 gespeicherte Kapitel + Schwierigkeit nach Niveau. |
 | 7 | **AI Teacher Evolution** (Assistent mit Persönlichkeit) | 🧩 | Eigener Charakter, kennt Lernstand + Namen (Profil), personalisierbar im Control Center. 🔜 „lange nicht gelernt"-Erinnerungen (Automations-Lauf). |
 | 8 | **Voice Conversation** (30 min sprechen) | 🔜 | Braucht Kurdisch-STT/TTS — existiert im Browser nicht verlässlich. Weg: Spracheingabe (de) existiert im RED-AI-Chat; kurdische Sprachmodelle beobachten. |

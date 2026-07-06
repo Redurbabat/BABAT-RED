@@ -20,6 +20,7 @@ import { KulturBereich } from "./KulturBereich";
 import { BasisTreffer, BasisWortSeite } from "./LexikonPanel";
 import { LernEinstellungen } from "./LernEinstellungen";
 import { NotizScanner } from "./NotizScanner";
+import { KampagnenPanel } from "./KampagnenPanel";
 import { WissensKarte } from "./WissensKarte";
 /* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
 const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
@@ -430,7 +431,12 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         </div>
       )}
 
-      {tab === "reber" && <ReberChat showToast={showToast} />}
+      {tab === "reber" && (
+        <div style={{ display: "grid", gap: 12 }}>
+          <KampagnenPanel showToast={showToast} />
+          <ReberChat showToast={showToast} />
+        </div>
+      )}
 
       {tab === "kultur" && (
         <KulturBereich woerter={woerter}

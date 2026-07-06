@@ -404,6 +404,8 @@ export interface LexisState {
   sprachen: Record<string, LexisSprache>;
   /** 🎛 Lernmodus-Einstellungen — additiv/optional, selbstheilend. */
   lernConfig?: LexisLernConfig;
+  /** 🎯 Szenario-Kampagnen: Kampagnen-ID -> Anzahl abgeschlossener Etappen (additiv). */
+  kampagnen?: Record<string, number>;
 }
 
 /* ===== 🏗 RED Creator Studio ===== */
