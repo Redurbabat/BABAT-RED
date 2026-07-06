@@ -67,9 +67,9 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
           {c.wortarten.length ? ` · ${c.wortarten.join("/")}` : ""}
           {c.maxWdhProTag ? ` · max ${c.maxWdhProTag} Wdh.` : ""}
         </span>
-        <button disabled={holt} onClick={() => nachschub()} style={{ fontSize: 12.5, borderColor: "#f59e0b" }}>
+        {leseLexis(db).aktiv === "kurmanci" && <button disabled={holt} onClick={() => nachschub()} style={{ fontSize: 12.5, borderColor: "#f59e0b" }}>
           {holt ? "…" : "📚 Nachschub holen"}
-        </button>
+        </button>}
       </div>
       {offen && (
         <div style={{ display: "grid", gap: 10, marginTop: 12 }}>

@@ -186,6 +186,17 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (Effekt-Neustarts durch DB-Updates dürfen nicht zurückspringen);
   DB-Save nur gedrosselt + bei Unmount (sonst Update-Schleife!).
   Debug `__redRealm`. Tab `realm` (Dashboard-Space, Router!).
+- **Session 2026-07-06 „Audit-Umsetzung + LEXIS-Deutsch":** PRs #145–#148
+  (dist/ weg, graphify-out untracked, `utils/canvas.ts` = EINZIGE hash/
+  glaettung-Quelle für alle Canvas-Engines, ecosystem.json lazy via
+  public/ + Lade-Wrapper (Chunk 481→46 kB, `ecosystemTotals()` statt
+  Konstante), 4 Plan-Dokus → docs/archiv/). Dann B1 Teil 1: LEXIS `de`
+  „bereit" — `importiereStarterDeutsch()` nutzt `VOKAB_STARTER` aus
+  sprachen/data WIEDER (kein Duplikat!), `GrammatikStudio.tsx` nutzt GRAMM;
+  `istKurmanci`-Guards in LexisView (Basis-Lexikon/Alphabet/Kultur/Reber/
+  Scanner/Nachschub kurdisch-only; WissensKarte-Prop `mitBasis`);
+  planeNachschub bricht bei aktiv!=="kurmanci" ab. Bereich „Sprachen"
+  bleibt SICHTBAR bis Nutzer-Freigabe der Abschaltung.
 - **Session 2026-07-06 „Constitution + Audit":** `RED_CONSTITUTION.md` (Root,
   31 bindende Regeln für JEDE KI, Nutzer-Auftrag; Sicherheitsregeln gewinnen
   bei Kollision) + `docs/RED_AUDIT_KONSTITUTION.md` (ehrliche Weg-damit-Liste:

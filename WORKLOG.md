@@ -2,6 +2,19 @@
 
 Chronologisches Arbeitsprotokoll. Neueste zuerst.
 
+## 2026-07-06 — Audit-Umsetzung: 4 PRs (#145–#148) + Deutsch in LEXIS (B1 Teil 1)
+
+PR #145: dist/ entfernt, graphify-out/ untracked. PR #146: utils/canvas.ts
+(hash×6, Lerp×3 zentralisiert) + uid-Importe. PR #147: ecosystem.json lazy
+(RedEcosystem-Chunk 481→46 kB, Lade-Wrapper, test-ecosystem 5 OK).
+PR #148: 4 Plan-Dokus → docs/archiv/. Danach B1 Teil 1 (additiv): LEXIS-
+Sprache de aktiviert — importiereStarterDeutsch (58 Vokabeln aus
+sprachen/vokabular WIEDERVERWENDET), GrammatikStudio.tsx (GRAMM-Daten,
+LEXIS-Look, XP), Kurmancî-Guards (Basis/Alphabet/Kultur/Assistent/Scanner/
+Nachschub nur bei aktivem Kurmancî), planeNachschub-Guard. Alter Bereich
+Sprachen bleibt bis zur Freigabe. test-lexis-de 16 OK + Regression
+test-lexis 26 / test-lexikon 19 / test-lexis21 20 OK.
+
 ## 2026-07-06 — RED Engineering Constitution v1.0 + Voll-Audit (Branch `feature/red-atlas`)
 
 Nutzer-Auftrag: Die 31 Konstitutions-Regeln als bindendes Regelwerk für JEDE KI

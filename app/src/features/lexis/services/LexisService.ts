@@ -8,6 +8,7 @@ import { uid } from "../../../database/store";
 import { ros, leseRedOs } from "../../wissen/services/WissenService";
 import { sm2 } from "../../lernen/services/LernenService";
 import type { SrsBewertung } from "../../lernen/services/LernenService";
+import { VOKAB_STARTER } from "../../sprachen/data/vokabular";
 import { LEXIKON_KURMANCI, WORT_LABOR } from "../data/lexikonKurmanci";
 import type { StarterWort } from "../data/lexikonKurmanci";
 
@@ -97,6 +98,56 @@ export function starterStatus(db: DB, code = "kurmanci"): { vorhanden: number; n
       if (drin.has(norm(sw.w))) vorhanden++;
       else neu++;
     }
+  }
+  return { vorhanden, neu };
+}
+
+
+/* ---------- 🇩🇪 Deutsch (Migration aus dem alten Bereich "Sprachen") ----------
+ * Die 58 kuratierten DE-Vokabeln des alten Sprachen-Moduls werden hier
+ * WIEDERVERWENDET (eine Datenquelle!) und aktivieren die LEXIS-Sprache
+ * "de" — gelernt wird mit derselben SM-2-Engine wie Kurmancî. */
+
+const DE_THEMA: Record<string, string> = { alltag: "Alltag", beruf: "Beruf & Baustelle", schule: "Schule" };
+
+function deutschArt(wort: string): LexisWort["art"] {
+  if (/^(der|die|das)\s/i.test(wort)) return "substantiv";
+  if (/(en|rn|ln)$/.test(wort) && wort === wort.toLowerCase()) return "verb";
+  return "adjektiv";
+}
+
+/** Deutsch-Starter importieren (additiv & duplikatsicher). */
+export function importiereStarterDeutsch() {
+  return (db: DB) => {
+    const s = lexSprache(db, "de");
+    const vorhanden = new Set(s.woerter.map((w) => norm(w.wort)));
+    for (const v of VOKAB_STARTER.de ?? []) {
+      if (vorhanden.has(norm(v.wort))) continue;
+      vorhanden.add(norm(v.wort));
+      s.woerter.push({
+        id: uid(),
+        wort: v.wort,
+        uebers: v.übers,
+        art: deutschArt(v.wort),
+        niveau: (["A1", "A2", "B1", "B2", "C1", "C2"].includes(v.niveau) ? v.niveau : "A1") as LexisWort["niveau"],
+        thema: DE_THEMA[v.kontext] ?? v.kontext,
+        bsp: v.bsp,
+        bspUebers: "",
+        favorit: false,
+        notiz: "",
+        quelle: "starter",
+      });
+    }
+  };
+}
+
+/** Wie viele Deutsch-Starter-Wörter fehlen noch? */
+export function starterStatusDeutsch(db: DB): { vorhanden: number; neu: number } {
+  const drin = new Set((leseLexis(db).sprachen["de"]?.woerter ?? []).map((w) => norm(w.wort)));
+  let neu = 0, vorhanden = 0;
+  for (const v of VOKAB_STARTER.de ?? []) {
+    if (drin.has(norm(v.wort))) vorhanden++;
+    else neu++;
   }
   return { vorhanden, neu };
 }
