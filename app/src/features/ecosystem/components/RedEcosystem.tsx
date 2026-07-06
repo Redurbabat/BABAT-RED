@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
 import {
-  ECOSYSTEM_TOTALS, alleSpaces, kategorien, nachbarn, spaceById,
-  sucheSpaces, topicCount, topicsVonSpace,
+  alleSpaces, ecosystemBereit, ecosystemTotals, kategorien, ladeEcosystem,
+  nachbarn, spaceById, sucheSpaces, topicCount, topicsVonSpace,
 } from "../EcosystemService";
 import type { EcoSpace } from "../types";
 import type { TabId } from "../../../app/redOsSpaces";
@@ -28,7 +28,32 @@ function openLabel(id: string): string {
  * Speist sich aus der Ökosystem-Datenbank (brain/red-ecosystem).
  * Klick auf einen Space → Detail (Zweck, Features, Beispiele, KI, Roadmap,
  * verbundene Spaces). Verbundene Spaces sind wieder anklickbar. */
+/** Lade-Wrapper: rendert die eigentliche View erst, wenn die Ökosystem-
+ * Daten da sind — so rechnen alle useMemo-Ableitungen mit vollen Daten. */
 export function RedEcosystem({ onNavigate }: { onNavigate?: (tab: TabId) => void }) {
+  const [status, setStatus] = useState<"laedt" | "bereit" | "fehler">(ecosystemBereit() ? "bereit" : "laedt");
+
+  useEffect(() => {
+    let aktiv = true;
+    ladeEcosystem().then((ok) => { if (aktiv) setStatus(ok ? "bereit" : "fehler"); });
+    return () => { aktiv = false; };
+  }, []);
+
+  if (status !== "bereit") {
+    return (
+      <div className="wow-view" style={{ padding: 24 }}>
+        <p style={{ opacity: 0.7 }}>
+          {status === "laedt"
+            ? "🌌 Ökosystem-Datenbank lädt …"
+            : "🌌 Ökosystem-Daten gerade nicht ladbar (offline?) — Seite neu laden hilft meist."}
+        </p>
+      </div>
+    );
+  }
+  return <RedEcosystemInner onNavigate={onNavigate} />;
+}
+
+function RedEcosystemInner({ onNavigate }: { onNavigate?: (tab: TabId) => void }) {
   const [suche, setSuche] = useState("");
   const [kat, setKat] = useState<string | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
@@ -86,10 +111,10 @@ export function RedEcosystem({ onNavigate }: { onNavigate?: (tab: TabId) => void
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🌌 RED ÖKOSYSTEM</p>
-          <h1>Alle {ECOSYSTEM_TOTALS.spaces} Spaces auf einen Blick</h1>
+          <h1>Alle {ecosystemTotals().spaces} Spaces auf einen Blick</h1>
           <p>
             Jeder Space ist eine eigene App mit eigenem Zweck — verbunden zu einem System.
-            {" "}{ECOSYSTEM_TOTALS.topics} Themen, {ECOSYSTEM_TOTALS.connections} Verbindungen,
+            {" "}{ecosystemTotals().topics} Themen, {ecosystemTotals().connections} Verbindungen,
             {" "}{kats.length} Kategorien.
           </p>
         </div>
@@ -140,7 +165,7 @@ export function RedEcosystem({ onNavigate }: { onNavigate?: (tab: TabId) => void
                 style={kat === null ? { outline: "1px solid #a78bfa" } : undefined}
                 onClick={() => setKat(null)}
               >
-                Alle · {ECOSYSTEM_TOTALS.spaces}
+                Alle · {ecosystemTotals().spaces}
               </button>
               {kats.map((k) => (
                 <button
