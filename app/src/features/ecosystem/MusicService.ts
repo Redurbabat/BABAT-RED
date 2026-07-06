@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { uid } from "../../database/store";
 
 /* 🎵 RED Music — Bibliothek + Playlists (Spotify/YouTube-Music-Stil).
  * Songs mit Titel/Künstler/Link, Favoriten, Bewertung; Playlists gruppieren
@@ -20,9 +21,6 @@ export type MusicData = { playlists: Playlist[]; songs: Song[] };
 const KEY = "redOs.music";
 const EMPTY: MusicData = { playlists: [], songs: [] };
 
-function uid(): string {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-}
 function read(): MusicData {
   try {
     const raw = localStorage.getItem(KEY);

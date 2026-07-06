@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { uid } from "../../database/store";
 
 /* 🗃 Strukturierte Datensätze je Space — für die maßgeschneiderten Mini-Apps
  * (Music/Movies-Bibliothek, Crypto-Watchlist, Inventar …). Jeder Record ist
@@ -15,9 +16,6 @@ type KvStore = Record<string, Record<string, number>>;
 const REC_KEY = "redOs.spaceRecords";
 const KV_KEY = "redOs.spaceKV";
 
-function uid(): string {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-}
 function load<T>(key: string): T {
   try {
     const raw = localStorage.getItem(key);

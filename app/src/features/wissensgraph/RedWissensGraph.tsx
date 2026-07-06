@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { glaettung, hash } from "../../utils/canvas";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../hooks/useDB";
 import { AuroraBackground } from "../../components/wow/AuroraBackground";
@@ -22,11 +23,6 @@ import type { TabId } from "../../app/redOsSpaces";
 
 type P3 = { x: number; y: number; z: number };
 
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return (h >>> 0) / 4294967295;
-}
 
 export function RedWissensGraph({ showToast, onNavigate }: {
   showToast: (m: string) => void; onNavigate: (t: TabId) => void;
@@ -893,7 +889,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       pitch = Math.max(-1.2, Math.min(1.2, pitch));
       // Kamera gleitet weich zu Fokus-Ziel und Zoom-Ziel — zeitbasiert,
       // damit der Flug auch bei niedriger fps gleich lang dauert
-      const glatt = 1 - Math.pow(0.92, dt / 16.7);
+      const glatt = glaettung(dt);
       blick.x += (blickZiel.x - blick.x) * glatt;
       blick.y += (blickZiel.y - blick.y) * glatt;
       blick.z += (blickZiel.z - blick.z) * glatt;

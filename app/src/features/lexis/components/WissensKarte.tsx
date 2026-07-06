@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { glaettung, hash } from "../../../utils/canvas";
 import { useReducedMotion } from "motion/react";
 import type { LexisWort } from "../../../database/schema";
 import { basisLexikonSync, ladeBasisLexikon } from "../services/LexikonService";
@@ -19,11 +20,6 @@ import type { LexikonEintrag } from "../services/LexikonService";
  * der Übernahme ins persönliche Wörterbuch.
  * Deterministisch (FNV-Hash, kein Zufall) · Debug-Handle __wissensKarte. */
 
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return (h >>> 0) / 4294967295;
-}
 
 type KarteStern = {
   label: string;
@@ -183,7 +179,7 @@ export function WissensKarte({ woerter, onWort, onBasisWort }: {
       const dt = Math.min(50, letzt ? t - letzt : 16.7);
       letzt = t;
       // Kamera: zeitbasierter Lerp (fps-unabhängig — Muster Wissenswelt)
-      const glatt = reduce ? 1 : 1 - Math.pow(0.92, dt / 16.7);
+      const glatt = reduce ? 1 : glaettung(dt);
       const driftX = modus === 1 && !reduce ? Math.sin(t * 0.00005) * 10 : 0;
       const driftY = modus === 1 && !reduce ? Math.cos(t * 0.00004) * 7 : 0;
       kam.x += (ziel.x + driftX - kam.x) * glatt;

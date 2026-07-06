@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { hash } from "../../utils/canvas";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../hooks/useDB";
 import { baueUniversum } from "./UniversumGraph";
@@ -21,11 +22,6 @@ import type { TabId } from "../../app/redOsSpaces";
  * das hier ist bewusst ein EIGENER Bereich daneben.
  * ============================================================ */
 
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return (h >>> 0) / 4294967295;
-}
 
 type OrbitKnoten = {
   k: UniKnoten;

@@ -5,17 +5,13 @@
  * redOs.realm (Avatar/Skin/besucht) — selbstheilend, additiv. */
 
 import type { DB } from "../../database/schema";
+import { hash } from "../../utils/canvas";
 import type { TabId } from "../../app/redOsSpaces";
 import { leseRedOs, ros } from "../wissen/services/WissenService";
 import { AGENTS } from "../agenten/data/agents";
 import { tagesMissionen } from "../missionen/MissionService";
 import type { Mission } from "../missionen/MissionService";
 
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return (h >>> 0) / 4294967295;
-}
 
 export type RealmInhalt = { titel: string; sub?: string; tab: TabId };
 
