@@ -12,6 +12,7 @@ export type SpaceId =
   | "council"
   | "settings"
   | "intima"
+  | "memory"
   | "studio";
 
 export type TabId =
@@ -58,6 +59,7 @@ export type TabId =
   | "path"
   | "intima"
   | "discover"
+  | "memory"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -286,6 +288,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "memory",
+    label: "RED Memory",
+    shortLabel: "Memory",
+    icon: "🧠",
+    accent: "#38bdf8",
+    tone: "Erinnern statt suchen",
+    summary: "Eine Suche über alle Bereiche — Tresor und Tagebuch bleiben privat.",
+    tab: "memory",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "🧠", tab: "memory", description: "Volltext-Suche über Notizen, Ziele, Kontakte, Karten …" },
+    ],
+  },
+  {
     id: "intima",
     label: "RED Intima",
     shortLabel: "Intima",
@@ -375,6 +390,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   settings: "settings",
   passwort: "settings",
   intima: "intima",
+  memory: "memory",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
