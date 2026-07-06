@@ -8,6 +8,7 @@ import { KiPersoenlichkeitSektion } from "./KiPersoenlichkeitSektion";
 import { RedLookPanel } from "../../ecosystem/components/RedLookPanel";
 import { MedienHintergruende } from "./MedienHintergruende";
 import { DeveloperPanel } from "./DeveloperPanel";
+import { RED_VERSION } from "../../../app/version";
 import {
   LANGS, THEMES, THEME_LABELS, applyFontSize, saveProfil, setFontSize,
   toggleDark, applyPresetTheme, resetTheme, saveSettings, setLang,
@@ -165,6 +166,11 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
           <DatenpaketExport showToast={showToast} />
         </div>
       </WowSection>
+
+      {/* 🔴 Versions-Fuß — entspricht dem GitHub-Release-Tag */}
+      <div style={{ textAlign: "center", padding: "18px 0 8px", opacity: 0.5, fontSize: 12 }}>
+        BABAT RED · <strong>{RED_VERSION}</strong> · Personal OS
+      </div>
     </div>
   );
 }

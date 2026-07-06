@@ -1,0 +1,44 @@
+# 🔴 RED Release: ein Tag-Push wie `RED1.0` / `RED2.0` veröffentlicht
+# automatisch ein GitHub-Release. Nutzt das auf dem Runner vorinstallierte
+# `gh` (keine Fremd-Action). Ablauf für künftige Versionen:
+#   git tag RED2.0 && git push origin RED2.0
+name: Release
+
+on:
+  push:
+    tags:
+      - "RED*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: GitHub-Release aus Tag erstellen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -e
+          # Anzeige-Titel: "RED1.0" -> "RED 1.0"
+          TITEL="$(printf '%s' "$TAG" | sed -E 's/^RED[ ]?/RED /')"
+          # Release-Text: den passenden CHANGELOG-Abschnitt herausziehen
+          # (Kopfzeile bis zur nächsten "## "), sonst automatische Notizen.
+          NOTES_FILE="$(mktemp)"
+          HEADER="## ${TITEL} "
+          awk -v h="$HEADER" '
+            substr($0,1,length(h))==h {flag=1; print; next}
+            /^## / {if(flag) exit}
+            flag {print}
+          ' CHANGELOG.md > "$NOTES_FILE"
+          if [ -s "$NOTES_FILE" ]; then
+            gh release create "$TAG" --title "$TITEL" --notes-file "$NOTES_FILE"
+          else
+            gh release create "$TAG" --title "$TITEL" --generate-notes
+          fi
