@@ -19,6 +19,7 @@ const VALID_SPACES: SpaceId[] = [
   "council",
   "settings",
   "intima",
+  "discover",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -75,6 +76,7 @@ const VALID_TABS: TabId[] = [
   "exam",
   "path",
   "intima",
+  "discover",
   "realm",
   "autokarten",
   "zeitkapsel",
