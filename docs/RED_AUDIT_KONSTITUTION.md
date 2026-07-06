@@ -85,5 +85,5 @@ nie anfassen). Einziges Feature nur in Vanilla: „Sprachen KI-Schreiben"
 2. ✅ **B2 + B3** (utils/canvas.ts: hash/glaettung zentral, uid-Importe) — erledigt, PR #146. (B4 WowBits offen.)
 3. ✅ **D1** (ecosystem.json lazy fetchen) — erledigt: RedEcosystem-Chunk **481 kB → 46 kB**, Daten via `public/ecosystem.json` + Lade-Wrapper.
 4. **D5** (Doku-Archiv) — Ordnung.
-5. 🧩 **B1 Teil 1 erledigt**: Deutsch in LEXIS aktiviert (58 Vokabeln + Grammatik-Studio, EINE Engine). **Offen: Abschaltung des alten Bereichs „Sprachen“** — braucht Nutzer-Freigabe.
+5. 🧩 **B1 Teil 1 erledigt**: Deutsch in LEXIS aktiviert (58 Vokabeln + Grammatik-Studio, EINE Engine). ✅ **B1 KOMPLETT (Nutzer-Freigabe 2026-07-06)**: eigene Alt-Vokabeln automatisch migriert (alle Sprachen), Bereich aus Nav entfernt, alte Links → LEXIS, Daten in db.sprachen bleiben erhalten.
 6. ✅ **D2 erledigt**: Start-Bundle-Diät — WowDashboard + Space-Übersichten lazy, Agenten-Tagesroutine per dynamischem Import → index-Chunk **256 kB → 69 kB** (gzip 89 → 23 kB). D3 teilweise: Grammatik-Daten (61 kB) als eigener Lazy-Chunk, LexisView 131 → 78 kB; dazu Umzugs-Banner im alten Sprachen-Bereich (Brücke zu B1 Teil 2).

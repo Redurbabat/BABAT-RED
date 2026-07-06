@@ -42,7 +42,7 @@ export function teamBefund(db: DB): Record<string, AgentBefund> {
     },
     lyra: {
       text: "Bereit für Texte, Nachrichten & Sprachen",
-      dringlich: false, bereich: "sprachen",
+      dringlich: false, bereich: "lexis",
     },
     research: {
       text: `${s.wissen.notizen} Notizen als Wissensquelle`,

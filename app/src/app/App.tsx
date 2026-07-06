@@ -39,7 +39,6 @@ const KalenderView = lazy(() => import("../features/kalender/components/Kalender
 const BaustelleView = lazy(() => import("../features/baustelle/components/BaustelleView").then((m) => ({ default: m.BaustelleView })));
 const GesundheitView = lazy(() => import("../features/gesundheit/components/GesundheitView").then((m) => ({ default: m.GesundheitView })));
 const SchuleView = lazy(() => import("../features/schule/components/SchuleView").then((m) => ({ default: m.SchuleView })));
-const SprachenView = lazy(() => import("../features/sprachen/components/SprachenView").then((m) => ({ default: m.SprachenView })));
 const ElektrikerView = lazy(() => import("../features/elektriker/components/ElektrikerView").then((m) => ({ default: m.ElektrikerView })));
 const PasswortView = lazy(() => import("../features/passwort/components/PasswortView").then((m) => ({ default: m.PasswortView })));
 const StatistikView = lazy(() => import("../features/statistik/components/StatistikView").then((m) => ({ default: m.StatistikView })));
@@ -228,7 +227,8 @@ function App() {
         {tab === "rezepte" && <RezepteView showToast={showToast} />}
         {tab === "auto" && <AutoView showToast={showToast} />}
         {tab === "erinnerungen" && <ErinnerungenView showToast={showToast} />}
-        {tab === "sprachen" && <SprachenView showToast={showToast} onLexis={() => navigate("lexis")} />}
+        {/* Alt-Links: der frühere Bereich "Sprachen" lebt jetzt in RED Lexis */}
+        {tab === "sprachen" && <LexisView showToast={showToast} onNavigate={navigate} />}
         {tab === "lexis" && <LexisView showToast={showToast} onNavigate={navigate} />}
         {tab === "realm" && <RedRealm showToast={showToast} onNavigate={navigate} />}
         {tab === "statistik" && <StatistikView />}

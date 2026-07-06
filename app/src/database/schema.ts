@@ -919,6 +919,7 @@ export interface DB {
   autoTracking: AutoTracking;
   erinnerungen: Erinnerung[];
   globalTimer: GlobalTimer;
+  /** Altbestand des früheren Bereichs "Sprachen" — eigene Vokabeln wurden nach LEXIS migriert; Daten bleiben erhalten. */
   sprachen: Record<string, SprachLernstand>;
   elektriker?: Elektriker;
   dokumente?: DokumentMeta[];

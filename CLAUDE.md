@@ -186,6 +186,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (Effekt-Neustarts durch DB-Updates dürfen nicht zurückspringen);
   DB-Save nur gedrosselt + bei Unmount (sonst Update-Schleife!).
   Debug `__redRealm`. Tab `realm` (Dashboard-Space, Router!).
+- **Session 2026-07-06 „B1 final":** Bereich „Sprachen" KOMPLETT weg (Nutzer-
+  Freigabe): `migriereSprachenAltbestand()` in LexisService (idempotent, alle
+  Codes, ku→kurmanci, Starter-Duplikate übersprungen, db.sprachen bleibt);
+  SprachenView/-Service gelöscht, vokabular/grammatik → `lexis/data/`;
+  Tab `sprachen` rendert LexisView (Alt-Links), Nav-Eintrag raus;
+  Sprachwähler: wählbar wenn „bereit" ODER eigene Wörter; LifeScore-Streak
+  aus LEXIS. Sichtbarkeit: Hero-Basis-Zahlen + Status-Karte (`basisStatus`
+  laedt/ok/fehler + Neu-laden) — Antwort auf „ich sehe keine 10'000 Wörter".
 - **Session 2026-07-06 „Audit-Umsetzung + LEXIS-Deutsch":** PRs #145–#148
   (dist/ weg, graphify-out untracked, `utils/canvas.ts` = EINZIGE hash/
   glaettung-Quelle für alle Canvas-Engines, ecosystem.json lazy via
