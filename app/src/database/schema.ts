@@ -324,6 +324,31 @@ export interface RedOs {
   };
   /** 🎛 RED Studio: Nav-Konfiguration (additiv, Verbesserungsplan Teil 2b). */
   studio?: RedStudioConfig;
+  /** ❤️ RED Intima — privater 18+-Bildungsbereich (Aufklärung/Beziehungen/
+   * Gesundheit). Additiv/optional; selbstheilend im IntimaService. Liegt unter
+   * `redOs` → automatisch vom KI-/Datenpaket-Export ausgeschlossen. Reflexionen
+   * sind privat wie Tagebuch/Tresor. */
+  intima?: IntimaState;
+}
+
+/* ===== ❤️ RED Intima (18+ Bildung — privat) ===== */
+export interface IntimaReflexion {
+  id: string;
+  datum: string;   // ISO
+  frage: string;   // Reflexionsfrage/Kontext
+  text: string;    // private Antwort des Nutzers
+}
+export interface IntimaState {
+  /** Einmalige Volljährigkeits-Bestätigung (18+). */
+  bestaetigt?: boolean;
+  /** Gelesene Artikel je Artikel-ID. */
+  gelesen?: string[];
+  /** Abgeleitete/gesammelte XP im Bereich. */
+  xp?: number;
+  /** Beste Quiz-Ergebnisse je Thema (Prozent). */
+  quiz?: Record<string, number>;
+  /** Private Reflexionen (Beziehungskompass) — bleiben lokal, KI-tabu. */
+  reflexionen?: IntimaReflexion[];
 }
 
 /* ===== 📖 RED LEXIS (Sprach-Ökosystem) ===== */

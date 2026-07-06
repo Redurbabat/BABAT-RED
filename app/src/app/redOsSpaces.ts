@@ -10,6 +10,7 @@ export type SpaceId =
   | "atlas"
   | "council"
   | "settings"
+  | "intima"
   | "studio";
 
 export type TabId =
@@ -54,6 +55,7 @@ export type TabId =
   | "recall"
   | "exam"
   | "path"
+  | "intima"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -269,6 +271,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "intima",
+    label: "RED Intima",
+    shortLabel: "Intima",
+    icon: "❤️",
+    accent: "#fb7185",
+    tone: "Aufklärung & Beziehungen (18+)",
+    summary: "Sachliche Bildung zu Beziehungen, Aufklärung und Gesundheit — privat.",
+    tab: "intima",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "❤️", tab: "intima", description: "Themen, Quiz, Beziehungskompass, Glossar (18+, privat)" },
+    ],
+  },
+  {
     id: "settings",
     label: "Settings",
     shortLabel: "Settings",
@@ -343,6 +358,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   studio: "settings",
   settings: "settings",
   passwort: "settings",
+  intima: "intima",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
