@@ -12,6 +12,7 @@ import {
   ros,
 } from "../../wissen/services/WissenService";
 import { baueWochenZusammenfassung, merkeEreignis, speichereWochenZusammenfassung } from "./MemoryService";
+import { lexisErinnerung, lexisPausenInfo } from "../../lexis/services/LexisService";
 
 /* ============================================================
  * RED OS — Automationen. Regelbasiert, lauffähig OHNE KI:
@@ -54,6 +55,13 @@ export function dailyBrainUpdate() {
     pruefungMorgen.forEach((p) => log(db, "hinweis", `✏️ Prüfung „${p.titel}" ${p.date === heute ? "HEUTE" : "morgen"} — Karten wiederholen!`));
     const ueberfaellig = (db.hausaufgaben || []).filter((h) => !h.done && h.faellig && h.faellig < heute).length;
     if (ueberfaellig) log(db, "hinweis", `📚 ${ueberfaellig} Hausaufgabe${ueberfaellig === 1 ? "" : "n"} überfällig.`);
+
+    // 4) 🦁 RED Lexis: „lange nicht gelernt"-Erinnerung (Säule 7)
+    const pause = lexisPausenInfo(db);
+    if (pause) {
+      lexisErinnerung(pause)(db);
+      log(db, "hinweis", `🦁 RED Lexis: ${pause.tage} Tage nicht geübt — Erinnerung in den Chat gelegt (${pause.faellig} fällig).`);
+    }
 
     merkeEreignis("Daily Brain Update gelaufen.", "automation")(db);
     log(db, "daily", "Daily Brain Update abgeschlossen.");
