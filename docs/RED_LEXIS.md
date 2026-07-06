@@ -84,7 +84,7 @@ Status: ✅ = umgesetzt · 🧩 = Grundstein gelegt · 🔜 = geplante Stufe (eh
 |---|-------|--------|-------------|
 | 1 | **Sprach-Gehirn** (jedes Wort mit allem verbunden) | 🧩 | 11'000+ Einträge im Basis-Lexikon; Felder `synonyme/antonyme/zerlegung/kultur/dialekt/herkunft` am Wort; Themen-Ketten im Graph. 🔜 Bilder/Videos/Emotionen je Wort. |
 | 2 | **Semantic Graph** (Haus→Wohnen→Familie→…) | 🧩 | Wörter hängen im Universum-Graph an Learning + Themen-Ketten + Tag-Querkanten. 🔜 kuratierte semantische Relationen für alle Wörter. |
-| 3 | **AI Memory** (KI kennt Stärken/Schwächen) | 🧩 | Lernstand + schwere Wörter (srsEf) + Fehler-Log fließen in jeden Assistenten-Prompt. 🔜 Lernzeiten-Analyse, automatische Plan-Anpassung. |
+| 3 | **AI Memory** (KI kennt Stärken/Schwächen) | ✅ | Lernstand + schwere Wörter (srsEf) + Fehler-Log in jedem Prompt; **🎯 Lern-Coach** (`lexisCoach`): echter Aktivitäts-Verlauf (`lernVerlauf`, Bewertungen/Tag, 7-Tage-Balken) + adaptive Tagesziel-Empfehlung mit Begründung & 1-Klick-Übernahme (Rückstand→runter, starke Serie→rauf). 🔜 Uhrzeit-genaue Analyse. |
 | 4 | **Learning Universe** (Galaxie aus Wörtern) | ✅ | Wörter sind Sterne im Universum-Graph (10 Welten inkl. Galaxy/Gehirn/DNA); 🪐 Wortuniversum je Wortseite. |
 | 5 | **Real World Learning** (Markt, Arzt, Hochzeit …) | ✅ | Szenarien-Chips im Chat + **🎯 Szenario-Kampagnen** (`data/kampagnen.ts` + `KampagnenPanel.tsx`, Fortschritt in `lexis.kampagnen`): Markt/Arzt/Behörde à 3 Etappen — Schlüsselwörter → Dialog-Aufgabe im Chat → Mini-Check (+XP). |
 | 6 | **Story Mode** (du bist die Hauptfigur) | ✅ | RED-Lexis-Modus 📖 Geschichtenerzähler: interaktive Geschichte, Antworten steuern den Verlauf. 🔜 gespeicherte Kapitel + Schwierigkeit nach Niveau. |
