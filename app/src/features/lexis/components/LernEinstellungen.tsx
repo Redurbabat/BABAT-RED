@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { dbStore } from "../../../database/store";
 import { useDB } from "../../../hooks/useDB";
 import type { LexisNiveau, LexisWortart } from "../../../database/schema";
-import { leseLernConfig, leseLexis, setzeLernConfig, setzeTagesziel } from "../services/LexisService";
+import { leseLernConfig, leseLexis, lexisCoach, setzeLernConfig, setzeTagesziel } from "../services/LexisService";
 import { planeNachschub } from "../services/LexikonService";
 
 /* 🎛 Lernmodus-Einstellungen: DER NUTZER entscheidet — Niveau, Themen,
@@ -54,7 +54,45 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
     fontSize: 12, ...(aktiv ? { outline: "2px solid #f59e0b", fontWeight: 600 } : { opacity: 0.65 }),
   });
 
+  const coach = lexisCoach(db);
   return (
+    <>
+    {coach && (
+      <div className="wow-card" style={{ padding: 12, display: "grid", gap: 8, borderColor: "rgba(167,139,250,0.4)" }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <strong style={{ fontSize: 13 }}>🎯 Lern-Coach</strong>
+          <span style={{ fontSize: 11.5, opacity: 0.6 }}>
+            Ø {coach.schnitt7}/Tag · {coach.aktiveTage7}/7 Tage aktiv · {coach.faellig} fällig · {coach.schwer} schwer
+          </span>
+        </div>
+        {/* 7-Tage-Aktivitätsbalken (echte Bewertungen/Tag) */}
+        <div style={{ display: "flex", gap: 3, alignItems: "flex-end", height: 30 }}>
+          {Array.from({ length: 7 }, (_, i) => {
+            const tag = new Date(Date.now() - (6 - i) * 86400000).toISOString().slice(0, 10);
+            const n = (lexis.sprachen[lexis.aktiv]?.lernVerlauf ?? {})[tag] ?? 0;
+            const max = Math.max(1, lexis.tagesziel);
+            return (
+              <div key={tag} title={`${tag}: ${n}`} style={{
+                flex: 1, height: `${Math.max(4, Math.min(100, (n / max) * 100))}%`,
+                background: n > 0 ? "#a78bfa" : "rgba(148,163,184,0.25)", borderRadius: 3, minHeight: 4,
+              }} />
+            );
+          })}
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <span style={{ fontSize: 12.5, flex: 1, minWidth: 200, opacity: 0.85 }}>{coach.grund}</span>
+          {coach.empfehlung !== coach.tagesziel && (
+            <button style={{ fontSize: 12.5, fontWeight: 600, borderColor: "#a78bfa" }}
+              onClick={() => {
+                update(setzeTagesziel(coach.empfehlung));
+                showToast(`🎯 Tagesziel auf ${coach.empfehlung} angepasst — ${coach.empfehlung > coach.tagesziel ? "mehr Schwung!" : "besser durchzuhalten."}`);
+              }}>
+              Tagesziel {coach.tagesziel} → {coach.empfehlung} übernehmen
+            </button>
+          )}
+        </div>
+      </div>
+    )}
     <div className="wow-card" style={{ padding: 12 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <button aria-expanded={offen} onClick={() => setOffen((v) => !v)} style={{ fontWeight: 600, fontSize: 13 }}>
@@ -139,5 +177,6 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
         </div>
       )}
     </div>
+    </>
   );
 }

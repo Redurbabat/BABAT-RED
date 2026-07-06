@@ -377,6 +377,9 @@ export interface LexisSprache {
   /** 🧠 AI-Memory-Log: zuletzt falsch bewertete Wörter (gekappt auf 40) —
    * fließt in den System-Prompt des RED-Lexis-Assistenten. Additiv/optional. */
   fehler?: { wortId: string; datum: string }[];
+  /** 📈 Lern-Aktivität pro Tag (ISO-Datum → Anzahl Bewertungen) für den
+   * Lern-Coach; gekappt auf die letzten ~30 Tage. Additiv/optional. */
+  lernVerlauf?: Record<string, number>;
 }
 
 /** 🎛 Lernmodus-Konfiguration: der Nutzer steuert vollständig, WAS und

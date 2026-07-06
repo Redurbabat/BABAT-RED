@@ -324,6 +324,11 @@ export function wortAntwort(wortId: string, bewertung: SrsBewertung, code?: stri
       s.fehler.push({ wortId, datum: heute });
       if (s.fehler.length > 40) s.fehler = s.fehler.slice(-40);
     }
+    // 📈 Lern-Aktivität des Tages festhalten (für den Lern-Coach), auf 30 Tage gekappt
+    if (!s.lernVerlauf) s.lernVerlauf = {};
+    s.lernVerlauf[heute] = (s.lernVerlauf[heute] ?? 0) + 1;
+    const grenze = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+    for (const tag of Object.keys(s.lernVerlauf)) if (tag < grenze) delete s.lernVerlauf[tag];
     // Streak: erster Lern-Moment des Tages zählt
     if (s.letzterLerntag !== heute) {
       const gestern = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
@@ -331,6 +336,53 @@ export function wortAntwort(wortId: string, bewertung: SrsBewertung, code?: stri
       s.letzterLerntag = heute;
     }
   };
+}
+
+/* 🎯 Lern-Coach (Säule 3 „AI Memory"): analysiert die echte Aktivität +
+ * SRS-Lage und empfiehlt ein realistisches Tagesziel. Ehrlich: basiert auf
+ * gezählten Bewertungen/Tag (keine erfundenen Uhrzeiten). */
+export type LernCoach = {
+  schnitt7: number;        // Ø Bewertungen/Tag der letzten 7 Tage
+  aktiveTage7: number;     // an wie vielen der letzten 7 Tagen geübt
+  faellig: number;
+  schwer: number;
+  tagesziel: number;
+  empfehlung: number;
+  grund: string;
+};
+export function lexisCoach(db: DB): LernCoach | null {
+  const l = leseLexis(db);
+  const s = l.sprachen[l.aktiv];
+  if (!s || (s.woerter?.length ?? 0) === 0) return null;
+  const verlauf = s.lernVerlauf ?? {};
+  let summe = 0, aktiveTage = 0;
+  for (let i = 0; i < 7; i++) {
+    const tag = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    const n = verlauf[tag] ?? 0;
+    summe += n;
+    if (n > 0) aktiveTage++;
+  }
+  const schnitt7 = Math.round((summe / 7) * 10) / 10;
+  const plan = heutePlan(db);
+  const faellig = plan.wdh.length;
+  const schwer = s.woerter.filter((w) => (w.srsEf ?? 2.5) < 2.3).length;
+  const tagesziel = l.tagesziel;
+
+  // Empfehlung: realer Schnitt als Basis, aber bei viel Rückstand bremsen
+  let empfehlung = tagesziel;
+  let grund = "Dein Tagesziel passt gut zu deinem Rhythmus.";
+  const rueckstand = faellig + schwer;
+  if (rueckstand >= tagesziel * 2 && tagesziel > 5) {
+    empfehlung = Math.max(5, Math.round(tagesziel * 0.6));
+    grund = `${rueckstand} Wörter warten (fällig/schwer) — erst festigen. Weniger neue Wörter hilft mehr.`;
+  } else if (aktiveTage >= 5 && schnitt7 >= tagesziel && rueckstand < tagesziel && tagesziel < 30) {
+    empfehlung = Math.min(30, tagesziel + 5);
+    grund = `Starke Serie (${aktiveTage}/7 Tage, Ø ${schnitt7}/Tag) und wenig Rückstand — du kannst mehr. 🚀`;
+  } else if (aktiveTage <= 2 && tagesziel > 8) {
+    empfehlung = Math.max(5, tagesziel - 3);
+    grund = `Zuletzt nur ${aktiveTage}/7 Tage geübt — ein kleineres Ziel ist leichter durchzuhalten.`;
+  }
+  return { schnitt7, aktiveTage7: aktiveTage, faellig, schwer, tagesziel, empfehlung, grund };
 }
 
 /** Bonus-XP (Quiz/Memory) — zählt auch als Lern-Moment für die Streak. */
