@@ -1,7 +1,38 @@
 import type { EcosystemData, EcoSpace, EcoTopic, EcoConnection } from "./types";
-import raw from "./data/ecosystem.json";
 
-const data = raw as EcosystemData;
+/* Audit D1 (Konstitution Regel 18): Die 452-kB-ecosystem.json wird NICHT
+ * mehr ins Bundle importiert, sondern lazy gefetcht (public/ecosystem.json,
+ * Muster LexikonService) — der RedEcosystem-Chunk schrumpft von ~480 kB
+ * auf Code-Größe. Vor dem Laden liefern alle Zugriffe leere Listen;
+ * RedEcosystem gated das Rendern über ladeEcosystem(). */
+
+let data: EcosystemData = { spaces: [], topics: [], connections: [] };
+let bereit = false;
+let laufend: Promise<boolean> | null = null;
+
+/** Ökosystem-Daten laden (lazy, Modul-Cache). false bei Offline/Fehler. */
+export function ladeEcosystem(): Promise<boolean> {
+  if (bereit) return Promise.resolve(true);
+  if (laufend) return laufend;
+  laufend = fetch("ecosystem.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d: EcosystemData | null) => {
+      if (d && Array.isArray(d.spaces)) {
+        data = d;
+        bereit = true;
+        return true;
+      }
+      return false;
+    })
+    .catch(() => false)
+    .finally(() => { laufend = null; });
+  return laufend;
+}
+
+/** Synchron: sind die Daten schon da? (für Render-Pfade) */
+export function ecosystemBereit(): boolean {
+  return bereit;
+}
 
 /** Alle 75 RED Spaces. */
 export function alleSpaces(): EcoSpace[] {
@@ -111,8 +142,11 @@ export function categoryColor(category: string): string {
   return s?.colorHint ?? "#a78bfa";
 }
 
-export const ECOSYSTEM_TOTALS = {
-  spaces: data.spaces.length,
-  topics: data.topics.length,
-  connections: data.connections.length,
-};
+/** Gesamtzahlen (erst nach ladeEcosystem() gefüllt). */
+export function ecosystemTotals(): { spaces: number; topics: number; connections: number } {
+  return {
+    spaces: data.spaces.length,
+    topics: data.topics.length,
+    connections: data.connections.length,
+  };
+}

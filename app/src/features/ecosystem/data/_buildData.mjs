@@ -57,7 +57,8 @@ const connections = connsRaw
   }));
 
 const out = { generatedBy: "_buildData.mjs", spaces, topics, connections };
-writeFileSync(join(here, "ecosystem.json"), JSON.stringify(out));
+// Audit D1: Ziel ist jetzt public/ (lazy fetch statt Bundle-Import)
+writeFileSync(join(here, "..", "..", "..", "..", "public", "ecosystem.json"), JSON.stringify(out));
 
 // Winzige CEO-Empfehlungen (recommends/improves) — vorberechnet & aufgelöst,
 // damit das Dashboard-Widget NICHT die ganze ecosystem.json ins Haupt-Bundle zieht.
