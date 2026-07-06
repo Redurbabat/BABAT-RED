@@ -205,6 +205,20 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Scanner/Nachschub kurdisch-only; WissensKarte-Prop `mitBasis`);
   planeNachschub bricht bei aktiv!=="kurmanci" ab. Bereich „Sprachen"
   bleibt SICHTBAR bis Nutzer-Freigabe der Abschaltung.
+- **Session 2026-07-06 „RED Recall / Learning Space 2.0" (PR #163):** Erster
+  additiver Baustein aus dem PDF „Ultimate Learning Space" — der P0-Review-Kern
+  mit echtem **FSRS-4.5-light-Scheduler** (`features/recall/services/FsrsService.ts`:
+  Stabilität S, Difficulty D, Retrievability `R(t)=(1+FACTOR·t/S)^DECAY`,
+  Ziel-Retention 90 %, Gewichte w[0..18]; deterministisch/offline). ⚠️ PARALLEL
+  zu SM-2: eigene additive Flashcard-Felder `fsrsS/fsrsD/fsrsFaellig/fsrsWdh` —
+  die EINE `sm2()`-Engine (Lernen+LEXIS) NICHT anfassen. Bereich `features/recall/
+  RedRecall.tsx` (Learning-Tab `recall`): Progress-Core (fällig/gefestigt%/Ø
+  Recall-Stärke/Streak via `berechneGami`+`recallStatistik`), fächerübergreifende
+  Fällig-Queue über ALLE `db.flashcards` + Fach-Filter, „Warum jetzt?"-Labels
+  (`warumJetzt`). Debug-Handle `window.__redRecall`. Bewusst KEIN Server-Rewrite
+  (Next.js/Postgres/Expo/R3F/Yjs) — Begründung in `docs/RED_LEARNING_SPACE_NEXT.md`
+  (local-first, Live-App nicht gefährden). Nächste additive Bausteine dort:
+  RED Path / RED Exam / Lesson-Renderer / District-IA.
 - **Session 2026-07-06 „Constitution + Audit":** `RED_CONSTITUTION.md` (Root,
   31 bindende Regeln für JEDE KI, Nutzer-Auftrag; Sicherheitsregeln gewinnen
   bei Kollision) + `docs/RED_AUDIT_KONSTITUTION.md` (ehrliche Weg-damit-Liste:
