@@ -11,6 +11,7 @@ import {
   vaultDecrypt,
   generatePassword,
 } from "../services/VaultService";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 
 export function PasswortView({ showToast }: { showToast: (msg: string) => void }) {
   const [db, update] = useDB();
@@ -183,15 +184,19 @@ function VaultUnlocked({
   };
 
   return (
-    <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <h2 style={{ flex: 1 }}>🔑 Passwort-Tresor</h2>
+    <div className="wow-view">
+      <AuroraBackground accent="#94a3b8" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Security · Vault</p>
+          <h1>🔑 Passwort-Tresor</h1>
+          <p>✅ AES-GCM verschlüsselt. Das Master-Passwort bleibt nur im Arbeitsspeicher.</p>
+        </div>
+      </section>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "flex-end", marginBottom: 8 }}>
         <button onClick={() => setGenOpen((g) => !g)}>🎲 Generator</button>
         <button onClick={onLock}>🔒 Sperren</button>
       </div>
-      <p style={{ fontSize: 12, color: "var(--muted-c)" }}>
-        ✅ Passwörter sind mit AES-GCM verschlüsselt. Das Master-Passwort bleibt nur im Arbeitsspeicher.
-      </p>
 
       {genOpen && <PasswordGenerator showToast={showToast} />}
 

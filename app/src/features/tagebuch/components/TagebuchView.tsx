@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { useToast } from "../../../hooks/useToast";
 import { saveTagebuch } from "../services/TagebuchService";
 import { iso, fmtDate } from "../../../utils/date";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 
 interface TagebuchViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -34,8 +35,15 @@ export function TagebuchView({ showToast }: TagebuchViewProps) {
     .slice(0, 10);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <h2 style={{ marginTop: 0 }}>📖 Tagebuch</h2>
+    <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <AuroraBackground accent="#a78bfa" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Journal · Reflexion</p>
+          <h1>📖 Tagebuch</h1>
+          <p>Stimmung und Gedanken festhalten — Tag für Tag.</p>
+        </div>
+      </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Heutiger Eintrag — {fmtDate(today)}</h3>

@@ -9,6 +9,7 @@ import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWo
 import { leseRedOs, ros, offeneAufgaben } from "../../wissen/services/WissenService";
 import { uebernimmAufgabe } from "../services/AutomationService";
 import { Markdown } from "../../wissen/components/Markdown";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import type { DB } from "../../../database/schema";
 
 /* Minimale Typen für die Browser-Spracherkennung (Web Speech API). */
@@ -47,11 +48,17 @@ export function RedAiView({ showToast }: { showToast: (msg: string) => void }) {
   const aufgaben = offeneAufgaben(r.notizen).slice(0, 6);
 
   return (
-    <div>
-      <h1>🤖 RED AI</h1>
-      <p style={{ color: "var(--muted-c)", fontSize: 13, marginTop: -6, marginBottom: 16 }}>
-        Dein Agenten-Team. Jeder Agent hat Rolle, Ziele und Regeln (definiert in <code>/brain/agents</code>) und kennt dein Gedächtnis.
-      </p>
+    <div className="wow-view">
+      <AuroraBackground accent="#fb7185" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">AI · RED Council</p>
+          <h1>🤖 RED AI</h1>
+          <p>
+            Dein Agenten-Team. Jeder Agent hat Rolle, Ziele und Regeln (definiert in <code>/brain/agents</code>) und kennt dein Gedächtnis.
+          </p>
+        </div>
+      </section>
 
       {/* Agenten-Raster */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 10, marginBottom: 16 }}>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { useToast } from "../../../hooks/useToast";
 import { fmtDate, iso } from "../../../utils/date";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   addGewohnheit,
   bestStreak,
@@ -54,8 +55,15 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <h2 style={{ marginTop: 0 }}>🏅 Gewohnheiten</h2>
+    <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <AuroraBackground accent="#34d399" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Health · Habits</p>
+          <h1>🏅 Gewohnheiten</h1>
+          <p>Tägliche Routinen mit Serien (Streaks) und 30-Tage-Quote.</p>
+        </div>
+      </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>

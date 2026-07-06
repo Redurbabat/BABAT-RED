@@ -16,6 +16,7 @@ import {
   calcBMI,
 } from "../services/GesundheitService";
 import { iso, fmtDate } from "../../../utils/date";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 
 interface GesundheitViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -84,8 +85,15 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <h2 style={{ marginTop: 0 }}>💪 Gesundheit</h2>
+    <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <AuroraBackground accent="#34d399" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Health · Body</p>
+          <h1>💪 Gesundheit</h1>
+          <p>Wasser, Gewicht/BMI, Schlaf und Blutdruck — deine Werte im Blick.</p>
+        </div>
+      </section>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>
