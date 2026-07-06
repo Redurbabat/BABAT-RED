@@ -70,6 +70,7 @@ const VALID_TABS: TabId[] = [
   "wissensgraph",
   "gargantua",
   "lexis",
+  "recall",
   "realm",
   "autokarten",
   "zeitkapsel",

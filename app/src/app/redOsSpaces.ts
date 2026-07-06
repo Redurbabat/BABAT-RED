@@ -51,6 +51,7 @@ export type TabId =
   | "wissensgraph"
   | "gargantua"
   | "lexis"
+  | "recall"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -112,6 +113,7 @@ export const SPACES: SpaceDefinition[] = [
       { id: "subjects", label: "Fächer & Prüfungen", icon: "▦", tab: "schule" },
       { id: "electrical", label: "Elektrotechnik", icon: "⚡", tab: "elektriker" },
       { id: "cards", label: "Karteikarten", icon: "▣", tab: "flashcards" },
+      { id: "recall", label: "RED Recall", icon: "🧠", tab: "recall", description: "Fächerübergreifende Wiederholung mit FSRS-Scheduler" },
       { id: "autocards", label: "Auto-Karten", icon: "🎴", tab: "autokarten" },
       { id: "examcoach", label: "Prüfungs-Coach", icon: "🧑‍🏫", tab: "pruefungscoach" },
       { id: "plan", label: "Lernplan", icon: "◷", tab: "lernen" },
@@ -289,6 +291,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   schule: "learning",
   elektriker: "learning",
   flashcards: "learning",
+  recall: "learning",
   sprachen: "learning",
   lexis: "learning",
   realm: "dashboard",
