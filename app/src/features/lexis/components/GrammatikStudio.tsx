@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { useToast } from "../../../hooks/useToast";
-import { GRAMM } from "../../sprachen/data/grammatik";
-import type { GrammThema } from "../../sprachen/data/grammatik";
+import { GRAMM } from "../data/grammatik";
+import type { GrammThema } from "../data/grammatik";
 import { lexisBonusXp } from "../services/LexisService";
 
 /* 📐 Grammatik-Studio (Migration aus dem alten Bereich „Sprachen").

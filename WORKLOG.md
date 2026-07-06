@@ -2,6 +2,20 @@
 
 Chronologisches Arbeitsprotokoll. Neueste zuerst.
 
+## 2026-07-06 — B1 FINAL: Sprachen komplett in LEXIS aufgegangen + Basis-Lexikon sichtbar
+
+Nutzer-Freigabe erteilt. migriereSprachenAltbestand() (LexisService, idempotent):
+eigene Alt-Vokabeln aus db.sprachen wandern in die passende LEXIS-Sprache
+(alle Codes, ku->kurmanci; Starter-Duplikate uebersprungen; db.sprachen bleibt
+unangetastet). Sprachwaehler: waehlbar wenn bereit ODER eigene Woerter (en/fr/...
+bleiben erreichbar). SprachenView/SprachenService GELOESCHT (Git-Historie),
+vokabular.ts+grammatik.ts nach lexis/data verschoben; Nav-Eintrag raus, alte
+Links #/learning/sprachen rendern LEXIS; LifeScore-Streak auf LEXIS umgehaengt,
+spaceToTab red-language->lexis. SICHTBARKEIT (Nutzer: 'ich sehe keine 10000
+woerter'): Hero zeigt Basis-Zahlen, prominente Status-Karte unterm Suchfeld
+(geladen/laedt/FEHLER + Neu-laden-Button). test-sprachen-final 12 OK +
+Regression test-lexis-de 16 / test-lexis 26 / test-lexikon 19 / test-lexis21 20.
+
 ## 2026-07-06 — Audit-Umsetzung: 4 PRs (#145–#148) + Deutsch in LEXIS (B1 Teil 1)
 
 PR #145: dist/ entfernt, graphify-out/ untracked. PR #146: utils/canvas.ts

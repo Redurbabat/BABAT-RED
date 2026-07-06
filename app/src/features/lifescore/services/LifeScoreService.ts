@@ -75,7 +75,10 @@ function teilLernen(db: DB, heute: string): LifeScoreTeil {
   const karten = db.flashcards || [];
   const faellig = karten.filter((k) => k.srsFaellig && k.srsFaellig <= heute).length;
   const elStreak = db.elektriker?.streak || 0;
-  const spStreak = db.sprachen?.de?.streak || 0;
+  // Sprach-Streak kommt jetzt aus RED Lexis (Altbestand als Fallback)
+  const lexisStreak = Object.values(db.redOs?.lexis?.sprachen ?? {})
+    .reduce((m, sp) => Math.max(m, sp?.streak ?? 0), 0);
+  const spStreak = Math.max(lexisStreak, db.sprachen?.de?.streak || 0);
   const hatDaten = karten.length > 0 || elStreak > 0 || spStreak > 0;
   if (!hatDaten) return { id: "lernen", ico: "📚", label: "Lernen", gewicht: 20, wert: null, detail: "keine Lerndaten" };
   // Wenige fällige Karten = auf Kurs; Streaks geben Bonus.
@@ -84,7 +87,7 @@ function teilLernen(db: DB, heute: string): LifeScoreTeil {
   return {
     id: "lernen", ico: "📚", label: "Lernen", gewicht: 20,
     wert: clamp(kartenScore * 0.8 + streakBonus),
-    detail: `${faellig} Karte(n) fällig · 🔥 Streaks: Elektriker ${elStreak}, Deutsch ${spStreak}`,
+    detail: `${faellig} Karte(n) fällig · 🔥 Streaks: Elektriker ${elStreak}, Lexis ${spStreak}`,
   };
 }
 

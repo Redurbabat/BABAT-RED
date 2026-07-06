@@ -57,7 +57,7 @@ export const SPACE_TO_TAB: Record<string, TabId> = {
   "red-books": "buecher",
   "red-research": "wissen",
   "red-skills": "flashcards",
-  "red-language": "sprachen",
+  "red-language": "lexis",
   "red-school": "schule",
   "red-exams": "pruefungscoach",
 

@@ -8,7 +8,7 @@ import { uid } from "../../../database/store";
 import { ros, leseRedOs } from "../../wissen/services/WissenService";
 import { sm2 } from "../../lernen/services/LernenService";
 import type { SrsBewertung } from "../../lernen/services/LernenService";
-import { VOKAB_STARTER } from "../../sprachen/data/vokabular";
+import { VOKAB_STARTER } from "../data/vokabular";
 import { LEXIKON_KURMANCI, WORT_LABOR } from "../data/lexikonKurmanci";
 import type { StarterWort } from "../data/lexikonKurmanci";
 
@@ -150,6 +150,43 @@ export function starterStatusDeutsch(db: DB): { vorhanden: number; neu: number }
     else neu++;
   }
   return { vorhanden, neu };
+}
+
+/** 🔁 Einmalige Übernahme des Altbestands aus dem früheren Bereich "Sprachen":
+ * EIGENE Vokabeln (nicht Teil des Starters) wandern in die passende
+ * LEXIS-Sprache (gleicher Code, "ku" → kurmanci). Idempotent & duplikatsicher;
+ * db.sprachen bleibt als Altbestand UNANGETASTET (nie Nutzerdaten löschen). */
+export function migriereSprachenAltbestand() {
+  return (db: DB) => {
+    const alt = db.sprachen ?? {};
+    const starterDe = new Set((VOKAB_STARTER.de ?? []).map((v) => norm(v.wort)));
+    for (const [altCode, stand] of Object.entries(alt)) {
+      const vokabeln = stand?.vokabeln ?? [];
+      if (!vokabeln.length) continue;
+      const code = altCode === "ku" ? "kurmanci" : altCode;
+      const s = lexSprache(db, code);
+      const drin = new Set(s.woerter.map((w) => norm(w.wort)));
+      for (const v of vokabeln) {
+        const key = norm(v.wort ?? "");
+        if (!key || drin.has(key)) continue;
+        if (code === "de" && starterDe.has(key)) continue; // kommt über den Starter
+        drin.add(key);
+        s.woerter.push({
+          id: uid(),
+          wort: v.wort,
+          uebers: v.übers ?? "",
+          art: deutschArt(v.wort),
+          niveau: (["A1", "A2", "B1", "B2", "C1", "C2"].includes(v.niveau) ? v.niveau : "A1") as LexisWort["niveau"],
+          thema: DE_THEMA[v.kontext] ?? "Eigene Wörter",
+          bsp: v.bsp ?? "",
+          bspUebers: "",
+          favorit: false,
+          notiz: "",
+          quelle: "eigen",
+        });
+      }
+    }
+  };
 }
 
 export function setzeAktiveSprache(code: string) {

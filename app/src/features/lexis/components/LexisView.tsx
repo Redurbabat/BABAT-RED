@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { useDB } from "../../../hooks/useDB";
@@ -8,8 +8,8 @@ import { LEXIS_SPRACHEN, lexisSprachMeta } from "../data/lexisSprachen";
 import { LEXIKON_KURMANCI, LEXIKON_KURMANCI_ANZAHL } from "../data/lexikonKurmanci";
 import {
   addEigenesWort, heutePlan, importiereStarterDeutsch, importiereStarterLexikon,
-  leseLernConfig, leseLexis, lexisStats, setzeAktiveSprache, starterStatus,
-  starterStatusDeutsch, sucheWoerter,
+  leseLernConfig, leseLexis, lexisStats, migriereSprachenAltbestand,
+  setzeAktiveSprache, starterStatus, starterStatusDeutsch, sucheWoerter,
 } from "../services/LexisService";
 import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
@@ -23,7 +23,7 @@ import { NotizScanner } from "./NotizScanner";
 import { WissensKarte } from "./WissensKarte";
 /* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
 const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
-import { importiereEigeneListe, parseEigeneListe } from "../services/LexikonService";
+import { basisLexikonSync, importiereEigeneListe, ladeBasisLexikon, parseEigeneListe } from "../services/LexikonService";
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 
 /* 📖 RED LEXIS — „Lernen. Verstehen. Denken. Leben."
@@ -64,6 +64,23 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const [neuThema, setNeuThema] = useState("");
   const [neuBsp, setNeuBsp] = useState("");
   const [neuBspUe, setNeuBspUe] = useState("");
+
+  // 📚 Basis-Lexikon-Ladezustand — PROMINENT sichtbar (Nutzer-Feedback:
+  // „ich sehe keine 10'000 Wörter"). Dazu einmalige Übernahme der eigenen
+  // Vokabeln aus dem früheren Bereich „Sprachen" (idempotent).
+  const [basisStatus, setBasisStatus] = useState<"laedt" | "ok" | "fehler">("laedt");
+  const ladeBasis = () => {
+    setBasisStatus("laedt");
+    Promise.all([ladeBasisLexikon("ku"), ladeBasisLexikon("de")])
+      .then(([ku, de]) => setBasisStatus(ku && de ? "ok" : "fehler"));
+  };
+  useEffect(() => {
+    update(migriereSprachenAltbestand());
+    ladeBasis();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const basisKu = basisLexikonSync("ku")?.meta.anzahl ?? 0;
+  const basisDe = basisLexikonSync("de")?.meta.anzahl ?? 0;
 
   // Bewusst ohne useMemo: der Store mutiert Arrays in place.
   const lexis = leseLexis(db);
@@ -133,27 +150,35 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
             {meta.name} · {stats.gesamt} Wörter im Wörterbuch · {stats.gelernt} gelernt ·
             {" "}🔥 {stats.streak} Tage Serie · {stats.xp} XP
           </p>
+          {istKurmanci && <p style={{ margin: "4px 0 0", fontSize: 13.5, opacity: 0.9 }}>
+            📚 Basis-Lexikon: {basisStatus === "ok"
+              ? <strong>{basisKu.toLocaleString("de-CH")} Kurmancî- + {basisDe.toLocaleString("de-CH")} Deutsch-Einträge an Bord</strong>
+              : basisStatus === "laedt" ? "lädt …" : "⚠️ gerade nicht ladbar — unten neu laden"}
+          </p>}
         </div>
       </section>
 
       {/* Sprachen (Registry): eine bereit, weitere ehrlich als „vorbereitet" */}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {LEXIS_SPRACHEN.map((s) => (
+        {LEXIS_SPRACHEN.map((s) => {
+          const waehlbar = s.status === "bereit" || (lexis.sprachen[s.code]?.woerter?.length ?? 0) > 0;
+          return (
           <button key={s.code}
-            disabled={s.status !== "bereit"}
+            disabled={!waehlbar}
             aria-pressed={lexis.aktiv === s.code}
-            title={s.status === "bereit" ? s.name : `${s.name} — Inhalte folgen`}
+            title={waehlbar ? s.name : `${s.name} — Inhalte folgen`}
             onClick={() => {
               update(setzeAktiveSprache(s.code));
               setTab("woerterbuch"); setGewaehlt(null); setBasisGewaehlt(null); setThema("alle");
             }}
             style={{
-              fontSize: 13, opacity: s.status === "bereit" ? 1 : 0.4,
+              fontSize: 13, opacity: waehlbar ? 1 : 0.4,
               outline: lexis.aktiv === s.code ? "2px solid #f59e0b" : "none",
             }}>
-            {s.ico} {s.eigenname}{s.status !== "bereit" ? " · bald" : ""}
+            {s.ico} {s.eigenname}{waehlbar ? "" : " · bald"}
           </button>
-        ))}
+          );
+        })}
       </div>
 
       {/* Starter-Import + Tagesplan */}
@@ -272,6 +297,27 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               </button>
             </>}
           </div>
+          {/* 📚 Status-Karte: macht das grosse Basis-Lexikon UNÜBERSEHBAR */}
+          {istKurmanci && (
+            <div className="wow-card" style={{ padding: "10px 14px", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap",
+              border: basisStatus === "fehler" ? "1px solid rgba(248,113,113,0.6)" : "1px solid rgba(245,158,11,0.35)" }}>
+              <span style={{ fontSize: 18 }}>📚</span>
+              {basisStatus === "ok" && (
+                <span style={{ fontSize: 13, flex: 1, minWidth: 220 }}>
+                  <strong>{(basisKu + basisDe).toLocaleString("de-CH")} Basis-Einträge geladen</strong>
+                  {" "}({basisKu.toLocaleString("de-CH")} KU→DE · {basisDe.toLocaleString("de-CH")} DE→KU) —
+                  die 🔍 Suche findet ALLES: dein Wörterbuch und das grosse Basis-Lexikon (Treffer unten).
+                </span>
+              )}
+              {basisStatus === "laedt" && <span style={{ fontSize: 13, opacity: 0.75 }}>Basis-Lexikon lädt …</span>}
+              {basisStatus === "fehler" && (<>
+                <span style={{ fontSize: 13, color: "#f87171", flex: 1, minWidth: 220 }}>
+                  Basis-Lexikon konnte nicht geladen werden (offline? alter Cache?) — Seite hart neu laden oder:
+                </span>
+                <button style={{ fontSize: 12.5, fontWeight: 600 }} onClick={ladeBasis}>🔄 Neu laden</button>
+              </>)}
+            </div>
+          )}
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <button aria-pressed={thema === "alle"} onClick={() => setThema("alle")}
               style={thema === "alle" ? { outline: "2px solid #f59e0b" } : undefined}>

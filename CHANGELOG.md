@@ -6,6 +6,20 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
 
 ## 2026-07-06
 
+### 🏁 „Sprachen“ ist vollständig in RED Lexis aufgegangen
+- Deine eigenen Vokabeln aus dem alten Bereich wurden **automatisch** in
+  RED Lexis übernommen (alle Sprachen — auch Englisch & Co. bleiben wählbar,
+  sobald eigene Wörter da sind). Nichts ging verloren; die alten Daten
+  bleiben zusätzlich gesichert.
+- Der Menüpunkt „Sprachen“ ist weg; alte Links landen automatisch in RED Lexis.
+
+### 👀 Das große Wörterbuch ist jetzt unübersehbar
+- Oben im LEXIS-Kopf stehen die echten Zahlen (11'211 Kurmancî- + 10'622
+  Deutsch-Einträge), und direkt unter dem Suchfeld zeigt eine Status-Karte,
+  ob das Basis-Lexikon geladen ist — mit klarer Fehlermeldung und
+  „Neu laden“-Knopf, falls nicht. Die Suche findet immer beides:
+  dein Wörterbuch UND die 21'000+ Basis-Einträge.
+
 ### 🏛 RED Engineering Constitution v1.0 + ehrliches Voll-Audit
 - Neue Datei `RED_CONSTITUTION.md` (Repo-Root): die 31 bindenden Regeln —
   gilt für JEDE KI, die an RED arbeitet; verlinkt aus AI_START_HERE/AGENTS/CLAUDE.
