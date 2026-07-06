@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { uid } from "../../database/store";
 
 /* 🧩 RED Space Workspace — echter, funktionaler Speicher je Space.
  * Aufgaben/Einträge, Notizen und Zähler/Tracker, pro Space persistent in
@@ -14,9 +15,6 @@ type Store = Record<string, SpaceApp>;
 const KEY = "redOs.spaceApps";
 const EMPTY: SpaceApp = { items: [], notes: "", trackers: [] };
 
-function uid(): string {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-}
 
 function read(): Store {
   try {

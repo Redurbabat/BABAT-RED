@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { glaettung, hash } from "../../utils/canvas";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../hooks/useDB";
 import type { useToast } from "../../hooks/useToast";
@@ -19,11 +20,6 @@ import type { RealmBewohner, RealmGebaeude, RealmSkin } from "./RealmService";
  * Realm ist eine ANSICHT — jede Aktion wirkt aufs echte System.
  * ============================================================ */
 
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return (h >>> 0) / 4294967295;
-}
 
 type Palette = {
   boden: string; strasse: string; himmelTag: string; himmelNacht: string;
@@ -346,7 +342,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
         av.y = Math.max(40, Math.min(welt.hoehe - 40, av.y));
       }
       // Kamera folgt weich (zeitbasiert)
-      const glatt = 1 - Math.pow(0.9, dt / 16.7);
+      const glatt = glaettung(dt, 0.9);
       cam.x += (av.x - w / 2 - cam.x) * glatt;
       cam.y += (av.y - h / 2 - cam.y) * glatt;
       cam.x = Math.max(0, Math.min(welt.breite - w, cam.x));

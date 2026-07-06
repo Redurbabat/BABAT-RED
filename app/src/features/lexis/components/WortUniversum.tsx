@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { hash } from "../../../utils/canvas";
 import { useReducedMotion } from "motion/react";
 import type { LexisWort } from "../../../database/schema";
 
@@ -8,11 +9,6 @@ import type { LexisWort } from "../../../database/schema";
  * (hash-seeded, kein Zufall), Klick auf einen Planeten wechselt das Wort.
  * prefers-reduced-motion → ein statisches Standbild. */
 
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return (h >>> 0) / 4294967295;
-}
 
 export type OrbitWort = { wort: LexisWort; beziehung: "synonym" | "antonym" | "thema" | "wortart" };
 
