@@ -40,4 +40,4 @@ node brain/red-ecosystem/_generate.mjs
 - Charta gilt: keine Anlage-/Heil-/Rechtsberatung; sensible Spaces (Vault, Journal,
   Health, Finance) sind als `sensitiveDataProtected` markiert.
 
-Siehe auch: `RED_ECOSYSTEM_DATABASE.md` (Datenmodell & Nutzung), `docs/RED_ECOSYSTEM_PLAN.md`.
+Siehe auch: `RED_ECOSYSTEM_DATABASE.md` (Datenmodell & Nutzung), `docs/archiv/RED_ECOSYSTEM_PLAN.md`.
