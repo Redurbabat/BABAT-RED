@@ -8,7 +8,7 @@
 |---|---|---|
 | PR-001 App Shell Split (HOME/SPACE/Studio) | `app/RedOsShell` + Spaces existieren; Ebenen-Entflechtung mobil (Header/Kontext-Tabs/Dock gleichzeitig) offen | ✅ **Teil 2a erledigt**: Topbar mobil entfernt (redundant) — mobil jetzt exakt 1 globale Ebene (Dock/☰) + 1 lokale (Tabs); Desktop unverändert |
 | PR-002 Dock & Navigation Contract | Dock/Grid-Nav vorhanden (`redLook.nav`); Kontrakt „1 globale + 1 lokale Ebene" offen | 🔜 mit 2a |
-| PR-003 Studio MVP (Sichtbarkeit/Reihenfolge/Labels je Bereich) | Dashboard-Widget-Editor existiert; Nav-Editor fehlt | 🔜 **Teil 2b: RED Studio** |
+| PR-003 Studio MVP (Sichtbarkeit/Reihenfolge/Labels je Bereich) | Dashboard-Widget-Editor existiert; Nav-Editor fehlt | ✅ **Teil 2b erledigt**: RED Studio (Settings-Space, Tab `studio`) — Sichtbarkeit/Reihenfolge/Labels für Bereiche + Tabs, `redOs.studio` additiv, Shell nutzt `sichtbareSpaces()`/`studioNav()`; Dashboard+Settings geschützt |
 | PR-004 Design Tokens | `wow.css` + RedLook-Attribute = Token-System v1 | 🧩 vorhanden, Ausbau optional |
 | PR-005 Accessibility Sprint (WCAG 2.2) | aria-Labels verbreitet; Fokus/Kontrast/Targets nie systematisch geprüft | 🔜 **Teil 2c: A11y-Sprint** |
 | PR-006 Performance Split | ✅ ERLEDIGT (Audit D1–D3: index 256→69 kB, Ecosystem 481→46 kB, alles lazy) | ✅ |
