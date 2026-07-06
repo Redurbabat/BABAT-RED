@@ -115,8 +115,8 @@ export function basisZuLexisWort(e: LexikonEintrag, richtung: LexikonRichtung): 
     art: (e.art && GUELTIGE_ARTEN.has(e.art as LexisWortart) ? e.art : "substantiv") as LexisWortart,
     niveau: (e.niveau && GUELTIGE_NIVEAUS.has(e.niveau as LexisNiveau) ? e.niveau : "A1") as LexisNiveau,
     thema: e.thema ?? "Basis-Lexikon",
-    bsp: e.bsp ?? "",
-    bspUebers: e.bu ?? "",
+    bsp: e.bsp ?? basisBeispiel(kuWort)?.s ?? "",
+    bspUebers: e.bu ?? (e.bsp ? "" : basisBeispiel(kuWort)?.u ?? ""),
     aussprache: e.aus,
     dialekt: e.so ? { sorani: e.so } : undefined,
     favorit: false,
@@ -135,6 +135,32 @@ export function uebernehmeBasisWort(e: LexikonEintrag, richtung: LexikonRichtung
     if (vorhanden) return;
     s.woerter.push({ id: uid(), ...vorlage });
   };
+}
+
+/* 💬 Tatoeba-Beispielsätze (Verbesserungsplan 2e): optionales Asset
+ * lexikon/beispiele.json (per tools/lexikon/lade-beispiele-tatoeba.mjs
+ * lokal erzeugt, CC-BY 2.0 FR). Fehlt die Datei, liefert alles null —
+ * die App zeigt dann einfach keine Tatoeba-Sätze. */
+export type BasisBeispiel = { s: string; u: string };
+let beispielCache: Record<string, BasisBeispiel> | null = null;
+let beispielLauf: Promise<boolean> | null = null;
+
+export function ladeBeispiele(): Promise<boolean> {
+  if (beispielCache) return Promise.resolve(true);
+  if (beispielLauf) return beispielLauf;
+  beispielLauf = fetch("lexikon/beispiele.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d?.beispiele) { beispielCache = d.beispiele; return true; }
+      return false;
+    })
+    .catch(() => false)
+    .finally(() => { beispielLauf = null; });
+  return beispielLauf;
+}
+
+export function basisBeispiel(lemma: string): BasisBeispiel | null {
+  return beispielCache?.[norm(lemma)] ?? null;
 }
 
 /** 🎛 Auto-Nachschub: fehlen für den Tagesplan neue Wörter, werden passende
