@@ -1,0 +1,1 @@
+var e=new Intl.NumberFormat(`de-CH`,{style:`currency`,currency:`CHF`,minimumFractionDigits:2,maximumFractionDigits:2});function t(t){return e.format(t)}export{t};

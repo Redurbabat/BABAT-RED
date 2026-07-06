@@ -86,4 +86,4 @@ nie anfassen). Einziges Feature nur in Vanilla: „Sprachen KI-Schreiben"
 3. ✅ **D1** (ecosystem.json lazy fetchen) — erledigt: RedEcosystem-Chunk **481 kB → 46 kB**, Daten via `public/ecosystem.json` + Lade-Wrapper.
 4. **D5** (Doku-Archiv) — Ordnung.
 5. 🧩 **B1 Teil 1 erledigt**: Deutsch in LEXIS aktiviert (58 Vokabeln + Grammatik-Studio, EINE Engine). **Offen: Abschaltung des alten Bereichs „Sprachen“** — braucht Nutzer-Freigabe.
-6. **D2/D3** (Chunk-Diät index/Lexis/Sprachen) — danach messbar.
+6. ✅ **D2 erledigt**: Start-Bundle-Diät — WowDashboard + Space-Übersichten lazy, Agenten-Tagesroutine per dynamischem Import → index-Chunk **256 kB → 69 kB** (gzip 89 → 23 kB). (D3 Lexis-/Sprachen-Daten-Chunks offen — Sprachen ggf. eh Abschaltungs-Kandidat.)

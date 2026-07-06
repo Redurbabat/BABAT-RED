@@ -1,20 +1,26 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { dailyBrainUpdate } from "../features/agenten/services/AutomationService";
 import { wendeAktivesThemeAn } from "../features/creator/CreatorService";
 import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
 import { MotionPage } from "../components/motion/MotionShell";
-import { CouncilOverview, FinanceOsOverview, LearningOsOverview } from "./RedOsDashboard";
-import { WowDashboard } from "./WowDashboard";
-import { AlltagSpaceDashboard, DocumentsSpaceDashboard, HealthSpaceDashboard, ProjectsSpaceDashboard } from "./RedOsSpaceDashboards";
 import { RedOsShell } from "./RedOsShell";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { spaceFromTab } from "./redOsSpaces";
 import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
 import { getLook } from "../settings/redLook";
 
-/* Module laden erst beim Öffnen (Code-Splitting) — kleineres Start-Bundle. */
+/* Module laden erst beim Öffnen (Code-Splitting) — kleineres Start-Bundle.
+ * Audit D2: auch Dashboard + Space-Übersichten sind lazy — sie ziehen die
+ * schweren Service-Bäume (Agenten/Nexus/Schule/Elektriker/LifeScore). */
+const WowDashboard = lazy(() => import("./WowDashboard").then((m) => ({ default: m.WowDashboard })));
+const CouncilOverview = lazy(() => import("./RedOsDashboard").then((m) => ({ default: m.CouncilOverview })));
+const FinanceOsOverview = lazy(() => import("./RedOsDashboard").then((m) => ({ default: m.FinanceOsOverview })));
+const LearningOsOverview = lazy(() => import("./RedOsDashboard").then((m) => ({ default: m.LearningOsOverview })));
+const AlltagSpaceDashboard = lazy(() => import("./RedOsSpaceDashboards").then((m) => ({ default: m.AlltagSpaceDashboard })));
+const DocumentsSpaceDashboard = lazy(() => import("./RedOsSpaceDashboards").then((m) => ({ default: m.DocumentsSpaceDashboard })));
+const HealthSpaceDashboard = lazy(() => import("./RedOsSpaceDashboards").then((m) => ({ default: m.HealthSpaceDashboard })));
+const ProjectsSpaceDashboard = lazy(() => import("./RedOsSpaceDashboards").then((m) => ({ default: m.ProjectsSpaceDashboard })));
 const HomeView = lazy(() => import("../features/home/components/HomeView").then((m) => ({ default: m.HomeView })));
 const FinanzenView = lazy(() => import("../features/finanzen/components/FinanzenView").then((m) => ({ default: m.FinanzenView })));
 const GewohnheitenView = lazy(() => import("../features/gewohnheiten/components/GewohnheitenView").then((m) => ({ default: m.GewohnheitenView })));
@@ -104,9 +110,12 @@ function App() {
   const { message, showToast } = useToast();
 
   useEffect(() => {
-    dbStore.update(dailyBrainUpdate());
-    // Gespeichertes Creator-Theme beim Start anwenden.
+    // Agenten-Tagesroutine dynamisch laden — der Agenten-Baum bleibt so
+    // aus dem Start-Bundle (Audit D2); Theme sofort (kein Flackern).
     wendeAktivesThemeAn(dbStore.getSnapshot());
+    import("../features/agenten/services/AutomationService")
+      .then((m) => dbStore.update(m.dailyBrainUpdate()))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
