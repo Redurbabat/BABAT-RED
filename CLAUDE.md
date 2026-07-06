@@ -212,6 +212,21 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Scanner/Nachschub kurdisch-only; WissensKarte-Prop `mitBasis`);
   planeNachschub bricht bei aktiv!=="kurmanci" ab. Bereich „Sprachen"
   bleibt SICHTBAR bis Nutzer-Freigabe der Abschaltung.
+- **Session 2026-07-06 „RED Max → BABAT RED: neue Bereiche" (PRs #171–#175):**
+  Nutzer-Wunsch: Bereiche seiner anderen Website „RED Max" (Screenshots +
+  100er-Liste) in BABAT RED übernehmen, jeder als eigenes Feld, unser Look,
+  deutsch, additiv. Erkenntnis (in `docs/RED_MAX_VISION.md`): ~85 % existierten
+  schon. **Neu gebaut** (je eigener Space, self-heal, Wow-Look): ❤️ **RED Intima**
+  (privater 18+-Bildungsbereich — Alters-Gate wie Tresor-Guard, Themen/Quiz/
+  Beziehungskompass/Glossar; Daten unter `redOs.intima` → automatisch KI-Export-
+  tabu, Reflexionen privat; `features/intima/`), ✨ **RED Discover**
+  (`baueEntdeckungen(db)` — abgeleitete Tages-Insights), 🧠 **RED Memory**
+  (`sucheAlles` — Volltext über alle Bereiche, Tresor/Tagebuch TABU), Ⓜ **RED
+  Metro** (`features/metro/` — Canvas-U-Bahn-Netz, Spaces als Stationen). ⚠️ Neue
+  Spaces IMMER 6 Stellen: SpaceId+TabId-Union, SPACES-Eintrag, LEGACY_TAB_TO_SPACE
+  (redOsSpaces.ts), App.tsx lazy+render, redOsRouter VALID_SPACES+VALID_TABS.
+  ⚠️ Parallel-Session hatte main vorgeschoben (RED Exam #169) → Intima sauber auf
+  frischem origin/main neu aufgesetzt statt stale Base gemergt.
 - **Session 2026-07-06 „RED REDUR + Release RED 1.0 + RED Path" (PRs #165–#168):**
   (1) **Freigabe-Codewort `RED REDUR`** (REGEL 32 in RED_CONSTITUTION.md, harte
   Regel 9 in CLAUDE.md, AGENTS.md): steht es in einer Nutzer-Nachricht, führt
