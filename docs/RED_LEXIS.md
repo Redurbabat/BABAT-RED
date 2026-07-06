@@ -64,6 +64,18 @@ Richtung (KU→DE/DE→KU/gemischt), neue Wörter/Tag, max. Wiederholungen/Tag,
 Auto-Nachschub aus dem Basis-Lexikon, persönliches Lernziel (fließt in
 KI-Prompts). `heutePlan()` respektiert alles.
 
+## 🇩🇪 Zweite Sprache aktiv: Deutsch (Migration aus „Sprachen“, 2026-07-06)
+
+LEXIS ist jetzt real mehrsprachig: Sprache **de** ist „bereit“ — mit den
+58 kuratierten DE-Vokabeln (Alltag/Beruf & Baustelle/Schule, A1–C1) und dem
+**📐 Grammatik-Studio** (`GrammatikStudio.tsx`), das die GRAMM-Themen des
+alten Sprachen-Bereichs WIEDERVERWENDET (eine Datenquelle, LEXIS-Look,
+XP über lexisBonusXp). Gelernt wird mit derselben SM-2-Engine.
+Kurdisch-spezifische Bausteine (Basis-Lexikon, Alphabet, Kultur, Assistent,
+Scanner, Nachschub) erscheinen nur bei aktivem Kurmancî.
+⚠️ Der alte Bereich „Sprachen“ bleibt sichtbar, bis der Nutzer die
+Abschaltung freigibt (Audit B1, docs/RED_AUDIT_KONSTITUTION.md).
+
 ## 🚀 Vision 2.0 — die 15 Säulen (Nutzer-Masterplan 2026-07-05)
 
 Status: ✅ = umgesetzt · 🧩 = Grundstein gelegt · 🔜 = geplante Stufe (ehrlich).

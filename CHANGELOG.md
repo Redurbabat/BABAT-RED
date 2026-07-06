@@ -13,6 +13,17 @@ Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
   (toter Alt-Build, Duplikate, Bundle-Bremsen) — nichts wurde gelöscht,
   du entscheidest, jede Umsetzung wird ein eigener kleiner PR.
 
+### 🇩🇪 RED Lexis spricht jetzt auch Deutsch (Migration aus „Sprachen“)
+- Sprache **Deutsch** in RED Lexis aktivierbar: 58 kuratierte Wörter
+  (Alltag, Beruf & Baustelle, Schule) + **📐 Grammatik-Studio** mit den
+  bewährten Grammatik-Themen und Übungen (XP inklusive) — alles mit
+  derselben SM-2-Lern-Engine wie Kurdisch.
+- Der alte Bereich „Sprachen“ bleibt vorerst bestehen — er verschwindet
+  erst, wenn du die Abschaltung freigibst.
+- Aufräumen dazu: toter dist/-Ordner entfernt, Canvas-Helfer zentralisiert,
+  Ökosystem lädt seine Daten jetzt erst beim Öffnen (Chunk −90 %),
+  4 überholte Plan-Dokus ins Archiv.
+
 ### 📡 RED Lexis: Wort-Scanner — deine Notizen füttern deinen Lernplan
 - RED erkennt kurdische Wörter in deinen Wissens-Notizen, die noch nicht in
   deinem Wörterbuch sind, und zeigt sie im Wörterbuch-Tab: „📡 In deinen

@@ -85,5 +85,5 @@ nie anfassen). Einziges Feature nur in Vanilla: „Sprachen KI-Schreiben"
 2. ✅ **B2 + B3** (utils/canvas.ts: hash/glaettung zentral, uid-Importe) — erledigt, PR #146. (B4 WowBits offen.)
 3. ✅ **D1** (ecosystem.json lazy fetchen) — erledigt: RedEcosystem-Chunk **481 kB → 46 kB**, Daten via `public/ecosystem.json` + Lade-Wrapper.
 4. **D5** (Doku-Archiv) — Ordnung.
-5. **B1** (Sprachen→LEXIS-Migration) — größtes Stück, eigener Plan vorab.
+5. 🧩 **B1 Teil 1 erledigt**: Deutsch in LEXIS aktiviert (58 Vokabeln + Grammatik-Studio, EINE Engine). **Offen: Abschaltung des alten Bereichs „Sprachen“** — braucht Nutzer-Freigabe.
 6. **D2/D3** (Chunk-Diät index/Lexis/Sprachen) — danach messbar.
