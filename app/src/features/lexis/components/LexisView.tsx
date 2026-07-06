@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { useDB } from "../../../hooks/useDB";
@@ -21,7 +21,8 @@ import { BasisTreffer, BasisWortSeite } from "./LexikonPanel";
 import { LernEinstellungen } from "./LernEinstellungen";
 import { NotizScanner } from "./NotizScanner";
 import { WissensKarte } from "./WissensKarte";
-import { GrammatikStudio } from "./GrammatikStudio";
+/* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
+const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
 import { importiereEigeneListe, parseEigeneListe } from "../services/LexikonService";
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 
@@ -350,7 +351,11 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         </div>
       ))}
 
-      {tab === "grammatik" && <GrammatikStudio showToast={showToast} />}
+      {tab === "grammatik" && (
+        <Suspense fallback={<p style={{ opacity: 0.6, padding: 16 }}>📐 Grammatik lädt …</p>}>
+          <GrammatikStudio showToast={showToast} />
+        </Suspense>
+      )}
 
       {tab === "alphabet" && <AlphabetTrainer />}
 
