@@ -1,20 +1,27 @@
-# 🔴 RED Release: ein Tag-Push wie `RED1.0` / `RED2.0` veröffentlicht
-# automatisch ein GitHub-Release. Nutzt das auf dem Runner vorinstallierte
-# `gh` (keine Fremd-Action). Ablauf für künftige Versionen:
-#   git tag RED2.0 && git push origin RED2.0
+# 🔴 RED Release: veröffentlicht ein GitHub-Release für eine Version.
+# Zwei Wege — beide nutzen das vorinstallierte `gh` (keine Fremd-Action):
+#   1) Tag-Push:  git tag RED2.0 && git push origin RED2.0
+#   2) Manuell:   Actions → „Release" → Run workflow → Version eingeben (z. B. RED1.0)
+# Weg 2 legt den Tag serverseitig an (--target), falls er noch nicht existiert.
 name: Release
 
 on:
   push:
     tags:
       - "RED*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versions-Tag, z. B. RED1.0"
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   publish:
-    name: GitHub-Release aus Tag erstellen
+    name: GitHub-Release erstellen
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,12 +30,14 @@ jobs:
       - name: Release veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          # Bei Tag-Push: ref_name = Tag. Bei manueller Auslösung: Eingabe.
+          TAG: ${{ github.event.inputs.version || github.ref_name }}
+          SHA: ${{ github.sha }}
         run: |
           set -e
           # Anzeige-Titel: "RED1.0" -> "RED 1.0"
           TITEL="$(printf '%s' "$TAG" | sed -E 's/^RED[ ]?/RED /')"
-          # Release-Text: den passenden CHANGELOG-Abschnitt herausziehen
+          # Release-Text: passenden CHANGELOG-Abschnitt herausziehen
           # (Kopfzeile bis zur nächsten "## "), sonst automatische Notizen.
           NOTES_FILE="$(mktemp)"
           HEADER="## ${TITEL} "
@@ -37,8 +46,9 @@ jobs:
             /^## / {if(flag) exit}
             flag {print}
           ' CHANGELOG.md > "$NOTES_FILE"
+          # --target legt den Tag serverseitig an, falls er fehlt (Weg 2).
           if [ -s "$NOTES_FILE" ]; then
-            gh release create "$TAG" --title "$TITEL" --notes-file "$NOTES_FILE"
+            gh release create "$TAG" --target "$SHA" --title "$TITEL" --notes-file "$NOTES_FILE"
           else
-            gh release create "$TAG" --title "$TITEL" --generate-notes
+            gh release create "$TAG" --target "$SHA" --title "$TITEL" --generate-notes
           fi
