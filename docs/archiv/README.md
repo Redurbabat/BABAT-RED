@@ -8,3 +8,12 @@ eindeutig bleibt.
 
 **Verbindlich sind nur die Dokumente im Root und in `docs/`** — bei Widerspruch
 gilt immer der Root-Stand. Nichts hier drin löschen; es ist Projektgeschichte.
+
+---
+
+**Nachtrag 2026-07-06 (Audit D5, `docs/RED_AUDIT_KONSTITUTION.md`):** Vier
+umgesetzte bzw. überholte Plan-Dokumente aus `docs/` hierher verschoben —
+`RED_ECOSYSTEM_PLAN.md`, `RED_KNOWLEDGE_GRAPH_PLAN.md` (der reale Datenweg
+wurde anders gebaut: UniversumGraph statt redConnections, siehe
+`RED_WISSENSWELT.md`), `RED_SPACE_ARCHITECTURE.md`,
+`RED_OS_MASTER_ARCHITECTURE_PLAN.md`. Ist-Stand-Dokus bleiben in `docs/`.
