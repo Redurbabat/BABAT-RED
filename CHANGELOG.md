@@ -1,6 +1,37 @@
 # Änderungs-Historie — BABAT RED
 
 Menschenlesbare Übersicht der Änderungen. Neueste zuerst.
+Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `RED2.0` …).
+
+---
+
+## RED 1.0 — 2026-07-06
+
+Erste offiziell getaggte Version. BABAT RED ist ein deutschsprachiges,
+local-first „persönliches Betriebssystem" (RED OS) mit Ende-zu-Ende-
+Verschlüsselung und optionalem Cloud-Backup.
+
+**Enthalten:**
+- **RED OS Shell** — Boot-Sequenz, Dock/App-Grid, 11 Spaces, Design-Presets,
+  Animation-Engine, Performance-Profile, RED Studio (Navigation selbst gestalten).
+- **20+ Bereiche** — Kalender, Schule/Fächer, Elektriker-Lernbereich, Finanzen
+  (inkl. Invest-AI, Analyse, CSV-Import), Gewohnheiten, Ziele, Bücher, Kontakte,
+  Einkauf, Rezepte, Auto, Notfall, Tagebuch, Gesundheit (RED Health OS),
+  Dokumente, Statistik u. v. m.
+- **Learning Space** — Karteikarten mit SM-2, Karten-Bibliothek (505 Karten),
+  Prüfungs-Coach, Auto-Karten, und **RED Recall** mit echtem FSRS-Scheduler.
+- **RED LEXIS** — Sprach-Ökosystem (Kurdisch/Deutsch), Basis-Lexikon
+  (~11k Einträge), Wortseiten, Alphabet, Grammatik, Wort-Scanner, Wissenskarte.
+- **Knowledge/Brain** — Notizen mit Wikilinks/Backlinks, 3D-Wissensgraph
+  (10 Welten), Gargantua-Ansicht, Zeitkapsel.
+- **RED Atlas** — Karte, ÖV, Routen, Orte, Wetter (MapLibre).
+- **RED Realm** — das OS als begehbare 2.5D-Welt.
+- **RED Council / KI-Agenten** — personalisierbare Agenten, RED-AI-Panel
+  (Groq/OpenRouter/DeepSeek …, API-Key nur lokal).
+- **Sicherheit** — Passwort-Tresor (PBKDF2 250'000 Iter. + AES-GCM), E2E-
+  verschlüsseltes Cloud-Backup, Tresor/Tagebuch für KI-Features tabu.
+- **Governance** — RED Engineering Constitution (32 Regeln), Freigabe-Codewort
+  `RED REDUR`, CI (tsc/lint/build + Vanilla-Syntax).
 
 ---
 
