@@ -1,5 +1,11 @@
 # TASKS — BABAT RED
 
+## Erledigt (LEXIS 2.1, 2026-07-06)
+- [x] 📡 Wort-Scanner: Wissens-Notizen → unbekannte kurdische Wörter erkennen (`WortScanner.ts` + Scanner-Karte; Tagebuch/Tresor tabu)
+- [x] 🗺 Wissenskarte: Themen-Inseln → Wort-Sterne (2 Zoom-Ebenen, `__wissensKarte`)
+- [x] 🦁 KI-Hilfe auf Basis-Wortseiten (`LexisKiHilfe` — ein Refactor, kein Duplikat)
+- [ ] Später: Scanner auch für Wiki-/Web-Artikel (Einfüge-Feld), Karte mit Satz-Ebene (Sprache→Thema→Wort→Satz)
+
 ## Erledigt (RED LEXIS „Großes Lexikon", 2026-07-05)
 - [x] Import-Pipeline `tools/lexikon/` (FreeDict-TEI → normalisiert/dedupliziert/validiert)
 - [x] **11,211 Kurmancî- + 10,622 Deutsch-Einträge** als Assets (`react/lexikon/*.json`, GPL-Attribution)

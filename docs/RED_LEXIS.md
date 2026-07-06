@@ -83,8 +83,8 @@ Status: ✅ = umgesetzt · 🧩 = Grundstein gelegt · 🔜 = geplante Stufe (eh
 | 11 | **Wortuniversum** (3D um jedes Wort) | ✅ | Canvas-Orbit auf der Wortseite: Wort = Sonne, Verwandte kreisen, Klick wechselt das Wort. |
 | 12 | **AI Content Generator** (Übungen/Diktate/Dialoge) | ✅ | ✨-Buttons im Training: Übung/Dialog/Diktat passend zum Lernstand (KI; ohne Key ehrlicher Hinweis). 🔜 bewertete Prüfungen. |
 | 13 | **Multi AI** (7 Spezialisten) | ✅ | RED-Lexis-**Modi**: 📚 Lehrer · 📝 Grammatiker · 🗣 Aussprache · 📖 Geschichtenerzähler · 🎭 Dialog · 🎓 Prüfung · 🌍 Kultur — ehrlich EINE Engine, 7 Experten-Prompts. |
-| 14 | **Wissenskarte** (Google Maps für Sprache) | 🔜 | Heute: Themen-Filter + Graph-Welten. Weg: Zoom-Ebenen Sprache→Thema→Wort→Satz als eigener Graph-Modus. |
-| 15 | **RED Ecosystem** (LEXIS überall) | 🧩 | Wörter im Universum-Graph + „Verwandt"-Panel + Missionen + Dashboard-XP. 🔜 Stufe 2.1: unbekannte Wörter in Notizen/Wiki automatisch erkennen → Lernplan. |
+| 14 | **Wissenskarte** (Google Maps für Sprache) | ✅ | Tab „🗺 Karte" (`WissensKarte.tsx`): Ebene 1 = Themen-Inseln (Größe = Wortzahl, grüner Fortschritts-Ring), Klick zoomt (zeitbasierter Lerp) zu Ebene 2 = Wort-Sterne (Status-Farben, ⭐-Ring), Stern-Klick öffnet die Wortseite. Debug `__wissensKarte`. 🔜 Satz-Ebene (Sprache→Thema→Wort→Satz). |
+| 15 | **RED Ecosystem** (LEXIS überall) | ✅ | Wörter im Universum-Graph + „Verwandt"-Panel + Missionen + Dashboard-XP; **📡 Wort-Scanner** (`WortScanner.ts`): erkennt unbekannte kurdische Wörter in den Wissens-Notizen (Hawar-Evidenz-Gate + DE-Stoppwortliste gegen Homographen; Tagebuch/Tresor tabu) → „➕ lernen"/„alle übernehmen". 🔜 Scanner für eingefügte Artikel/Wiki. |
 
 ## Datenmodell (schema.ts, alles additiv)
 
@@ -107,3 +107,9 @@ API-Key nur lokal; Starter-Inhalte sind kuratiert v1 — Korrekturen willkommen
   LEXIS-Mission einsammeln (XP), Quiz + Memory.
 - `test-lexis2.mjs`: Wortuniversum (Pixel + Planet-Klick), Sprachlabor,
   Assistenten-Modi + Szenarien, Kultur-Tab, Fehler-Log.
+- `test-lexikon.mjs` (19): Basis-Lexikon lädt (Manifest-Zahlen), Suche 11k,
+  Übernahme + DB-Wächter, DE→KU, Listen-Import, Filter, Lernmodus, Nachschub.
+- `test-lexis21.mjs` (20): Wort-Scanner (kurdische Notiz → Funde, deutsche
+  Kontroll-Notiz matcht nicht, Übernahme + Wächter), Wissenskarte (Inseln,
+  Zoom, Stern-Klick → Wortseite, zurück), Basis-Wort-KI (Buttons + ehrlicher
+  Offline-Hinweis), Persistenz.

@@ -18,6 +18,8 @@ import { ReberChat } from "./ReberChat";
 import { KulturBereich } from "./KulturBereich";
 import { BasisTreffer, BasisWortSeite } from "./LexikonPanel";
 import { LernEinstellungen } from "./LernEinstellungen";
+import { NotizScanner } from "./NotizScanner";
+import { WissensKarte } from "./WissensKarte";
 import { importiereEigeneListe, parseEigeneListe } from "../services/LexikonService";
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 
@@ -26,14 +28,16 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "alphabet" | "training" | "reber" | "kultur" | "neu";
+type LexisTab = "woerterbuch" | "karte" | "alphabet" | "training" | "reber" | "kultur" | "neu";
 type TrainModus = "karten" | "quiz" | "memory";
 
 interface LexisViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
+  /** App-Navigation (optional): „Notiz öffnen" springt in den Wissens-Bereich. */
+  onNavigate?: (ziel: "knowledge") => void;
 }
 
-export function LexisView({ showToast }: LexisViewProps) {
+export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const [db, update] = useDB();
   const [tab, setTab] = useState<LexisTab>("woerterbuch");
   const [suche, setSuche] = useState("");
@@ -178,6 +182,7 @@ export function LexisView({ showToast }: LexisViewProps) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {([
           ["woerterbuch", "📖 Wörterbuch"],
+          ["karte", "🗺 Karte"],
           ["alphabet", "🔤 Alphabet"],
           ["training", "🎯 Training"],
           ["reber", "🦁 RED Lexis"],
@@ -202,6 +207,13 @@ export function LexisView({ showToast }: LexisViewProps) {
             startTraining(w?.id);
           }} />
       )}
+      {/* 🗺 Wissenskarte (Vision 2.0, Säule 14): Themen-Inseln → Wort-Sterne */}
+      {tab === "karte" && (
+        <WissensKarte woerter={woerter}
+          onWort={(w) => { setGewaehlt(w); setBasisGewaehlt(null); setTab("woerterbuch"); }}
+          onBasisWort={(e) => { setBasisGewaehlt(e); setGewaehlt(null); setTab("woerterbuch"); }} />
+      )}
+
       {tab === "woerterbuch" && !basisGewaehlt && (gewaehlt ? (
         <WortSeite wort={woerter.find((w) => w.id === gewaehlt.id) ?? gewaehlt}
           alleWoerter={woerter}
@@ -210,6 +222,10 @@ export function LexisView({ showToast }: LexisViewProps) {
           onZurueck={() => setGewaehlt(null)} />
       ) : (
         <div style={{ display: "grid", gap: 12 }}>
+          {/* 📡 Wort-Scanner: kurdische Wörter aus den Wissens-Notizen */}
+          <NotizScanner showToast={showToast}
+            onWaehle={(e) => { setBasisGewaehlt(e); setGewaehlt(null); }}
+            onNotiz={onNavigate ? () => onNavigate("knowledge") : undefined} />
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <input value={suche} onChange={(e) => setSuche(e.target.value)}
               placeholder="🔍 Suche: Wort, Übersetzung, Thema, Beispiel …"
