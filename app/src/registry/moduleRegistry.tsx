@@ -127,6 +127,9 @@ const RedMissingKnowledge = lazy(() => import("../apps/brain/luecken/RedMissingK
 const RedContradiction = lazy(() => import("../apps/brain/widerspruch/RedContradiction").then((m) => ({ default: m.RedContradiction })));
 const RedOpportunity = lazy(() => import("../apps/brain/chancen/RedOpportunity").then((m) => ({ default: m.RedOpportunity })));
 const RedCompound = lazy(() => import("../apps/brain/zins/RedCompound").then((m) => ({ default: m.RedCompound })));
+const RedWiki = lazy(() => import("../apps/brain/wiki/RedWiki").then((m) => ({ default: m.RedWiki })));
+const RedManual = lazy(() => import("../apps/brain/handbuch/RedManual").then((m) => ({ default: m.RedManual })));
+const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedDecisionSim = lazy(() => import("../apps/ai/entscheidung/RedDecisionSim").then((m) => ({ default: m.RedDecisionSim })));
 const RedMemoryCompression = lazy(() => import("../apps/brain/essenz/RedMemoryCompression").then((m) => ({ default: m.RedMemoryCompression })));
 const RedTwin = lazy(() => import("../apps/brain/twin/RedTwin").then((m) => ({ default: m.RedTwin })));
@@ -226,6 +229,9 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   widerspruch: (c) => <RedContradiction showToast={c.showToast} onNavigate={c.navigate} />,
   chancen: (c) => <RedOpportunity showToast={c.showToast} onNavigate={c.navigate} />,
   zins: (c) => <RedCompound showToast={c.showToast} onNavigate={c.navigate} />,
+  wiki: (c) => <RedWiki showToast={c.showToast} onNavigate={c.navigate} />,
+  handbuch: (c) => <RedManual showToast={c.showToast} onNavigate={c.navigate} />,
+  zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   entscheidung: (c) => <RedDecisionSim showToast={c.showToast} onNavigate={c.navigate} />,
   ops: (c) => <RedOps showToast={c.showToast} onNavigate={c.navigate} />,
   trust: (c) => <RedTrust showToast={c.showToast} onNavigate={c.navigate} />,

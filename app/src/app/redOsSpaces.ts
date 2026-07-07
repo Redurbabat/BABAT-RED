@@ -159,6 +159,9 @@ export type TabId =
   | "widerspruch"
   | "chancen"
   | "zins"
+  | "wiki"
+  | "handbuch"
+  | "zukunft"
   | "essenz"
   | "zwilling"
   | "zeitmaschine"
@@ -309,10 +312,13 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   widerspruch: "knowledge",
   chancen: "knowledge",
   zins: "knowledge",
+  wiki: "knowledge",
+  handbuch: "knowledge",
   essenz: "knowledge",
   zwilling: "knowledge",
   zeitmaschine: "dashboard",
   energie: "dashboard",
+  zukunft: "dashboard",
   entscheidung: "council",
   ops: "council",
   trust: "council",
