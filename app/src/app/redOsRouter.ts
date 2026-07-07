@@ -29,6 +29,7 @@ const VALID_SPACES: SpaceId[] = [
   "datenschutz",
   "explorer",
   "puzzle",
+  "tutor",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -93,6 +94,7 @@ const VALID_TABS: TabId[] = [
   "datenschutz",
   "explorer",
   "puzzle",
+  "tutor",
   "realm",
   "autokarten",
   "zeitkapsel",

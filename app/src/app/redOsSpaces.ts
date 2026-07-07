@@ -21,6 +21,7 @@ export type SpaceId =
   | "datenschutz"
   | "explorer"
   | "puzzle"
+  | "tutor"
   | "studio";
 
 export type TabId =
@@ -74,6 +75,7 @@ export type TabId =
   | "datenschutz"
   | "explorer"
   | "puzzle"
+  | "tutor"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -354,6 +356,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "tutor",
+    label: "RED Tutor",
+    shortLabel: "Tutor",
+    icon: "🎓",
+    accent: "#38bdf8",
+    tone: "Geführte Lektionen",
+    summary: "Lektionen mit Text, eingebetteten Karten und Quiz — Fortschritt pro Lektion.",
+    tab: "tutor",
+    nav: [
+      { id: "overview", label: "Lektionen", icon: "🎓", tab: "tutor", description: "Lektion wählen und durcharbeiten" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -515,6 +530,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   datenschutz: "datenschutz",
   explorer: "explorer",
   puzzle: "puzzle",
+  tutor: "tutor",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).

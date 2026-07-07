@@ -76,6 +76,7 @@ const RedPersona = lazy(() => import("../features/persona/RedPersona").then((m) 
 const RedDatenschutz = lazy(() => import("../features/datenschutz/RedDatenschutz").then((m) => ({ default: m.RedDatenschutz })));
 const RedExplorer = lazy(() => import("../features/explorer/RedExplorer").then((m) => ({ default: m.RedExplorer })));
 const RedPuzzle = lazy(() => import("../features/puzzle/RedPuzzle").then((m) => ({ default: m.RedPuzzle })));
+const RedTutor = lazy(() => import("../features/tutor/RedTutor").then((m) => ({ default: m.RedTutor })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -216,6 +217,7 @@ function App() {
         {tab === "datenschutz" && <RedDatenschutz showToast={showToast} onNavigate={navigate} />}
         {tab === "explorer" && <RedExplorer showToast={showToast} onNavigate={navigate} />}
         {tab === "puzzle" && <RedPuzzle showToast={showToast} onNavigate={navigate} />}
+        {tab === "tutor" && <RedTutor showToast={showToast} onNavigate={navigate} />}
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}
