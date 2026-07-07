@@ -364,6 +364,8 @@ export interface RedOs {
   savedSearches?: string[];
   /** 🔔 RED Erinnerungen — lokale Benachrichtigungen (opt-in). Additiv/optional. */
   pings?: { aktiv: boolean; letzteFuerTag?: string };
+  /** 🎨 RED Palette — gewählte Akzentfarben (--wow-accent…). Additiv/optional. */
+  palette?: { accent: string; accent2: string; accent3: string };
 }
 
 /* ===== ❤️ RED Intima (18+ Bildung — privat) ===== */

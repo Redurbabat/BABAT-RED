@@ -36,6 +36,7 @@ export type SpaceId =
   | "erfolge"
   | "pings"
   | "neu"
+  | "palette"
   | "studio";
 
 export type TabId =
@@ -104,6 +105,7 @@ export type TabId =
   | "erfolge"
   | "pings"
   | "neu"
+  | "palette"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -579,6 +581,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "palette",
+    label: "RED Palette",
+    shortLabel: "Palette",
+    icon: "🎨",
+    accent: "#f0abfc",
+    tone: "Akzentfarben",
+    summary: "Fertige Farb-Paletten und ein eigener Akzent-Picker — live in der ganzen App.",
+    tab: "palette",
+    nav: [
+      { id: "overview", label: "Farben", icon: "🎨", tab: "palette", description: "Palette wählen" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -755,6 +770,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   erfolge: "erfolge",
   pings: "pings",
   neu: "neu",
+  palette: "palette",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
