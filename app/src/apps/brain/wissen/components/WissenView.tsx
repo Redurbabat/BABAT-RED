@@ -7,6 +7,8 @@ import {
   ORDNER,
   leseRedOs,
   parseTags,
+  notizTyp,
+  TYP_LABEL,
   alleTags,
   backlinks,
   sucheNotizen,
@@ -207,6 +209,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                 <div style={{ fontSize: 13, fontWeight: 550, display: "flex", gap: 6, alignItems: "center" }}>
                   {n.favorit && <span style={{ fontSize: 11 }}>⭐</span>}
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.titel}</span>
+                  {(() => { const t = notizTyp(n); return t ? <span title={`Notiz-Typ: ${t}`} style={{ marginLeft: "auto", fontSize: 10, opacity: 0.7, whiteSpace: "nowrap" }}>{TYP_LABEL[t]}</span> : null; })()}
                 </div>
                 <div style={{ fontSize: 11, color: "var(--muted-c)" }}>{fmtDate(n.geaendert.slice(0, 10))}</div>
               </div>
