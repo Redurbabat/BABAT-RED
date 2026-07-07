@@ -101,6 +101,8 @@ const RedHuman = lazy(() => import("../features/anatomy/RedHuman").then((m) => (
 const RedSpace = lazy(() => import("../features/space/RedSpace").then((m) => ({ default: m.RedSpace })));
 const RedEarth = lazy(() => import("../features/earth/RedEarth").then((m) => ({ default: m.RedEarth })));
 const RedOcean = lazy(() => import("../features/ocean/RedOcean").then((m) => ({ default: m.RedOcean })));
+const RedGalerie = lazy(() => import("../features/galerie/RedGalerie").then((m) => ({ default: m.RedGalerie })));
+const RedCity = lazy(() => import("../features/city/RedCity").then((m) => ({ default: m.RedCity })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -269,6 +271,8 @@ function App() {
         {tab === "space" && <RedSpace showToast={showToast} onNavigate={navigate} />}
         {tab === "earth" && <RedEarth showToast={showToast} onNavigate={navigate} />}
         {tab === "ocean" && <RedOcean showToast={showToast} onNavigate={navigate} />}
+        {tab === "galerie" && <RedGalerie showToast={showToast} onNavigate={navigate} />}
+        {tab === "city" && <RedCity showToast={showToast} onNavigate={navigate} />}
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}
