@@ -40,6 +40,7 @@ export type SpaceId =
   | "konjugation"
   | "sprachreport"
   | "wochenplan"
+  | "anatomy"
   | "studio";
 
 export type TabId =
@@ -112,6 +113,7 @@ export type TabId =
   | "konjugation"
   | "sprachreport"
   | "wochenplan"
+  | "anatomy"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -639,6 +641,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "anatomy",
+    label: "RED Human",
+    shortLabel: "Anatomie",
+    icon: "🧬",
+    accent: "#f472b6",
+    tone: "Digitale Anatomie",
+    summary: "Erkunde den Körper in Pseudo-3D: Organe, Schichten, Wissen und Quiz.",
+    tab: "anatomy",
+    nav: [
+      { id: "overview", label: "Körper", icon: "🧬", tab: "anatomy", description: "Anatomie-Explorer" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -819,6 +834,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   konjugation: "konjugation",
   sprachreport: "sprachreport",
   wochenplan: "wochenplan",
+  anatomy: "anatomy",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
