@@ -2,7 +2,7 @@ import { createDefaultDB, type DB } from "./schema";
 
 export const STORAGE_KEY = "meinOrganizer_v4";
 
-function deepMerge<T>(base: T, add: unknown): T {
+export function deepMerge<T>(base: T, add: unknown): T {
   if (add === null || typeof add !== "object") return base;
   const result: Record<string, unknown> = { ...(base as Record<string, unknown>) };
   for (const k in add as Record<string, unknown>) {
