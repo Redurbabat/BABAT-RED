@@ -38,17 +38,36 @@ Kette: **Conductor → Verify-Gate → Ledger** (+ Ops-Trace). Alles unter `redO
 | 21 | **Goal Gravity** | im RED Twin | Welche Gewohnheiten/Notizen je Ziel wirklich „ziehen". |
 | 2/6 | **Zeitmaschine / Life Replay** | `home/zeitmaschine` | Monats-Zeitleiste aus allen nicht-privaten Daten. |
 
+## „10 Dinge"-Ausbau (Batch 1–3, PRs #258–#260) — 10 Vision-Ideen als eigene Bereiche
+Rein lokal & deterministisch, additiv, nur nicht-private Bereiche, keine KI-Pflicht.
+Jeder als eigener Tab mit 6-Punkt-Verdrahtung.
+
+| # | Idee | Bereich (Tab) | Kern |
+|---|------|---------------|------|
+| 15 | **Contradiction Finder** | `brain/widerspruch` | Zwei Notizen zum selben Tag mit gegensätzlicher Haltung (Polarität aus Signalwörtern). |
+| 16 | **Opportunity Engine** | `brain/chancen` | Offene Ziele × passende Notizen/Personen (Begriffs-Overlap) + Projekt-Combos. |
+| 27 | **Knowledge Compound Interest** | `brain/zins` | Notizen nach „später zurückverweisenden" Notizen ranken (haben Denken ausgelöst). |
+| 10 | **Personal Wikipedia** | `brain/wiki` | #Tags/verlinkte Titel → Artikel: Definition, verwandte Notizen, Backlinks, Suche. |
+| 26 | **Personal Operating Manual** | `brain/handbuch` | Aggregiert DNA+Energie+Ziele+Gewohnheiten zu „So denke/arbeite/entscheide ich". |
+| 7 | **Future Memory** | `home/zukunft` | Zeit-Marker `@YYYY-MM-DD` in Notizen → am Datum wieder hervorgeholt (fällig/kommend). |
+| 18 | **AI Mentor** | `brain/mentor` | Sokratische Fragen aus Themen/Lücken/Ghost-Links/Zielen/offenen Fragen. |
+| 25 | **AI Shadow** | `brain/muster` | Unbewusste Muster: Signatur-Wörter, wiederkehrende Themen, Rhythmus, Längen-Tendenz. |
+| 24 | **Automatic Book Integration** | `brain/lesestoff` | Bücher (db.buecher + typ:book) über Begriffs-Overlap mit Notizen/Themen verknüpft. |
+| 13 | **Thinking Graph** | `brain/gedankenkette` | Idee-Herkunft aus [[Wikilinks]]+Zeit: „A führte zu B führte zu C" (längster Pfad). |
+
+Neue Services stützen sich auf bestehende Primitive: `baueKnowledgeDna`,
+`baueEnergie`, `findeWissensluecken`, `alleTags`, `notizTyp`, `parseWikilinks`,
+`parseTags`, `leseRedOs`.
+
 ## Bereits vorhanden (frühere Sessions)
-Universe Map (#22, `universe`/`wissensgraph`), Personal Wikipedia (#10, Wissen +
-[[Wikilinks]]), Daily Intelligence (#19, Discover + Morning Brief), Digital Twin als
-Szene (`universe/digitaltwin` — physisch, nicht kognitiv).
+Universe Map (#22, `universe`/`wissensgraph`), Daily Intelligence (#19, Discover +
+Morning Brief), Digital Twin als Szene (`universe/digitaltwin` — physisch, nicht
+kognitiv). (Personal Wikipedia #10 ist jetzt als eigener Bereich `brain/wiki` gebaut.)
 
 ## Nächste sinnvolle, lokal-deterministische Bausteine
-- **#15 Contradiction Finder** — themengleiche Notizen mit gegensätzlichen Aussagen.
-- **#7 Future Memory** — Ziel rückwärts in fehlende Fähigkeiten/Bücher/Projekte zerlegen.
-- **#20 Energy Graph** — Produktivität nach Tageszeit/Wochentag aus Zeitstempeln.
-- **#26 Personal Operating Manual** — RED schreibt ein Handbuch über dich (aus Mustern).
+- **#14 Idea Evolution** — Versionsverlauf einer Idee (baut auf Gedankenketten auf).
 - **#28 Autonomous Researcher** — braucht Live-KI + Netz (in der Sandbox nicht testbar).
+- **#3 Future Memory 2.0** — Ziel rückwärts in fehlende Fähigkeiten/Bücher/Projekte zerlegen.
 
 ## Architektur-Merke
 Neue Analyse-Services stützen sich IMMER auf vorhandene Primitive

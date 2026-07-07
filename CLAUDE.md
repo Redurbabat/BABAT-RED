@@ -378,6 +378,22 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Ledger, Ops-Trace für KI.** Neue redOs-States (ops/trust/conductor) in schema.ts
   + selbstheilende `xState(db)`-Fns (Muster autoState). Doku:
   `docs/architecture/RED_MAX_ARCHITECTURE.md`.
+- **Session 2026-07-07 „10 Dinge aus der 30-Ideen-Vision" (PRs #258–#260):**
+  Nutzer-Auftrag „Weiter ohne stop 10 dinge RED REDUR" — 10 der 30 Wow-Ideen als
+  eigene Bereiche gebaut, rein lokal/deterministisch, additiv, keine KI-Pflicht,
+  nur nicht-private Daten. **Batch 1** (#258): ⚖️ Widersprüche (`brain/widerspruch`,
+  #15, Polarität aus Signalwörtern), 💡 Chancen (`brain/chancen`, #16, Opportunity
+  Engine Ziele×Notizen/Personen), 📈 Zinseszins (`brain/zins`, #27, „später
+  zurückverweisende" Notizen). **Batch 2** (#259): 📖 Wikipedia (`brain/wiki`, #10,
+  Tag/Titel→Artikel + Suche), 📘 Handbuch (`brain/handbuch`, #26, aggregiert
+  DNA+Energie+Ziele+Gewohnheiten), 🔮 Zukunft (`home/zukunft`, #7, Future Memory
+  via `@YYYY-MM-DD`-Marker in Notizen). **Batch 3** (#260): 🧑‍🏫 Mentor
+  (`brain/mentor`, #18, sokratische Fragen), 🕶 Schatten (`brain/muster`, #25,
+  unbewusste Muster), 📚 Bücher-Netz (`brain/lesestoff`, #24, db.buecher+typ:book ×
+  Notizen), 🧩 Gedankenketten (`brain/gedankenkette`, #13, [[Wikilinks]]+Zeit →
+  Idee-Herkunft). Alle stützen sich auf bestehende Primitive (baueKnowledgeDna/
+  baueEnergie/findeWissensluecken/alleTags/notizTyp/parseWikilinks). Doku-Tabelle:
+  `docs/RED_INTELLIGENCE.md`. ⚠️ Privat-Leak-Check je Bereich E2E negativ.
 
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
