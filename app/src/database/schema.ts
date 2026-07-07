@@ -357,6 +357,9 @@ export interface RedOs {
   /** 💰 RED Budget — Monatsbudget je Ausgaben-Kategorie (Umschlag-Prinzip).
    * Additiv/optional; selbstheilend im BudgetService. */
   budgets?: Record<string, number>;
+  /** 🌿 RED Wohl — privates Stimmungs-/Energie-Tagebuch (bleibt privat wie
+   * Tagebuch: nie an KI/Export). Additiv/optional; selbstheilend. */
+  wohl?: { eintraege: { datum: string; stimmung: number; energie: number; notiz: string }[] };
 }
 
 /* ===== ❤️ RED Intima (18+ Bildung — privat) ===== */

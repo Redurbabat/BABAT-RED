@@ -37,6 +37,7 @@ const VALID_SPACES: SpaceId[] = [
   "sprachlabor",
   "budget",
   "fokus",
+  "wohl",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -109,6 +110,7 @@ const VALID_TABS: TabId[] = [
   "sprachlabor",
   "budget",
   "fokus",
+  "wohl",
   "realm",
   "autokarten",
   "zeitkapsel",
