@@ -6,7 +6,7 @@ import {
   verschiebeWidget, widgetsZuruecksetzen,
 } from "./dashboardWidgets";
 import type { WidgetId } from "./dashboardWidgets";
-import { GewohnheitenWidget, WetterWidget, ZieleWidget } from "./DashboardExtraWidgets";
+import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget } from "./DashboardExtraWidgets";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../features/schule/services/SchuleService";
@@ -202,6 +202,12 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         return <GewohnheitenWidget onNavigate={onNavigate} />;
       case "ziele":
         return <ZieleWidget onNavigate={onNavigate} />;
+      case "recall":
+        return <RecallWidget onNavigate={onNavigate} />;
+      case "arena":
+        return <ArenaWidget onNavigate={onNavigate} />;
+      case "lifescore":
+        return <LifeScoreWidget onNavigate={onNavigate} />;
       case "spaces":
         return (
           <>
