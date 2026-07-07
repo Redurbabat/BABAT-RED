@@ -113,6 +113,73 @@ export const LEKTIONEN: Lektion[] = [
   },
 ];
 
+LEKTIONEN.push(
+  {
+    id: "finanz-basics",
+    titel: "Geld im Griff: die 3 Grundregeln",
+    icon: "💰",
+    thema: "Finanzen",
+    dauer: 6,
+    bloecke: [
+      { typ: "text", id: "t1", md: "## Drei Grundregeln\n\n1. **Zahl dir zuerst** — spare einen festen Teil, bevor du ausgibst.\n2. **Kenne deine Fixkosten** — Miete, Abos, Versicherungen zuerst.\n3. **Notgroschen** — 3 Monatsausgaben als Puffer." },
+      { typ: "karte", id: "k1", front: "Was heißt „Zahl dir zuerst“?", back: "Erst sparen (fester Betrag), dann den Rest ausgeben." },
+      { typ: "karte", id: "k2", front: "Wie groß sollte der Notgroschen sein?", back: "Etwa 3 Monatsausgaben." },
+      { typ: "quiz", id: "q1", frage: "Was gehört zu den Fixkosten?", optionen: ["Kino-Besuch", "Miete", "Geschenk"], richtig: 1 },
+    ],
+  },
+  {
+    id: "schlaf-basics",
+    titel: "Besser schlafen: 3 Hebel",
+    icon: "😴",
+    thema: "Gesundheit",
+    dauer: 5,
+    bloecke: [
+      { typ: "text", id: "t1", md: "## Schlaf-Hebel\n\n- **Feste Zeiten** — jeden Tag ähnlich ins Bett und aufstehen.\n- **Licht** — morgens hell, abends dunkel.\n- **Kein Koffein** spät am Tag." },
+      { typ: "karte", id: "k1", front: "Was hilft dem Einschlafen abends?", back: "Dunkles, warmes Licht und feste Zeiten." },
+      { typ: "quiz", id: "q1", frage: "Was stört den Schlaf am meisten?", optionen: ["Morgensonne", "Koffein am Abend", "Feste Zeiten"], richtig: 1 },
+    ],
+  },
+  {
+    id: "zeit-basics",
+    titel: "Zeitmanagement: die 2-Minuten-Regel",
+    icon: "⏱",
+    thema: "Produktivität",
+    dauer: 4,
+    bloecke: [
+      { typ: "text", id: "t1", md: "## Klein anfangen\n\nDie **2-Minuten-Regel**: Dauert etwas unter 2 Minuten, mach es sofort. Größere Aufgaben in kleine Schritte zerlegen." },
+      { typ: "karte", id: "k1", front: "Was sagt die 2-Minuten-Regel?", back: "Unter 2 Minuten → sofort erledigen." },
+      { typ: "quiz", id: "q1", frage: "Wie packt man große Aufgaben an?", optionen: ["Aufschieben", "In kleine Schritte teilen", "Ignorieren"], richtig: 1 },
+    ],
+  },
+  {
+    id: "kurmanci-zahlen",
+    titel: "Kurmancî: Zahlen 1–5",
+    icon: "🔢",
+    thema: "Sprache",
+    dauer: 4,
+    bloecke: [
+      { typ: "text", id: "t1", md: "## Hejmar — Zahlen\n\nDie ersten fünf Zahlen auf Kurmancî." },
+      { typ: "karte", id: "k1", front: "yek", back: "eins" },
+      { typ: "karte", id: "k2", front: "didu", back: "zwei" },
+      { typ: "karte", id: "k3", front: "sê", back: "drei" },
+      { typ: "quiz", id: "q1", frage: "Was heißt „didu“?", optionen: ["eins", "zwei", "drei"], richtig: 1 },
+    ],
+  },
+  {
+    id: "elektro-messen",
+    titel: "Elektro: sicher messen",
+    icon: "🔌",
+    thema: "Elektriker",
+    dauer: 6,
+    bloecke: [
+      { typ: "text", id: "t1", md: "## Vor dem Messen\n\n- Messgerät und Prüfspitzen prüfen.\n- Am bekannten Netz testen (Funktion prüfen).\n- Richtiger Messbereich (V/A/Ω)." },
+      { typ: "karte", id: "k1", front: "Einheit der Spannung?", back: "Volt (V)" },
+      { typ: "karte", id: "k2", front: "Einheit des Widerstands?", back: "Ohm (Ω)" },
+      { typ: "quiz", id: "q1", frage: "Womit misst man Strom?", optionen: ["Voltmeter", "Amperemeter", "Ohmmeter"], richtig: 1 },
+    ],
+  },
+);
+
 export function findeLektion(id: string): Lektion | undefined {
   return LEKTIONEN.find((l) => l.id === id);
 }
