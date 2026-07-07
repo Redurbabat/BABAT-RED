@@ -32,6 +32,7 @@ export type SpaceId =
   | "wohl"
   | "alltaghelfer"
   | "suche"
+  | "wrapped"
   | "studio";
 
 export type TabId =
@@ -96,6 +97,7 @@ export type TabId =
   | "wohl"
   | "alltaghelfer"
   | "suche"
+  | "wrapped"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -519,6 +521,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "wrapped",
+    label: "RED Wrapped",
+    shortLabel: "Wrapped",
+    icon: "🎁",
+    accent: "#e879f9",
+    tone: "Rückblick",
+    summary: "Dein RED-Jahr/Monat in Zahlen — spielerischer Rückblick aus deinen Daten.",
+    tab: "wrapped",
+    nav: [
+      { id: "overview", label: "Rückblick", icon: "🎁", tab: "wrapped", description: "Deine Zahlen im Zeitraum" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -691,6 +706,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   wohl: "wohl",
   alltaghelfer: "alltaghelfer",
   suche: "suche",
+  wrapped: "wrapped",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
