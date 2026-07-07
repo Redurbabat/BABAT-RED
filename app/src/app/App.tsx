@@ -91,6 +91,7 @@ const RedSuche = lazy(() => import("../features/suche/RedSuche").then((m) => ({ 
 const RedWrapped = lazy(() => import("../features/wrapped/RedWrapped").then((m) => ({ default: m.RedWrapped })));
 const RedErfolge = lazy(() => import("../features/erfolge/RedErfolge").then((m) => ({ default: m.RedErfolge })));
 const RedPings = lazy(() => import("../features/pings/RedPings").then((m) => ({ default: m.RedPings })));
+const RedNeu = lazy(() => import("../features/neu/RedNeu").then((m) => ({ default: m.RedNeu })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -249,6 +250,7 @@ function App() {
         {tab === "wrapped" && <RedWrapped showToast={showToast} onNavigate={navigate} />}
         {tab === "erfolge" && <RedErfolge showToast={showToast} onNavigate={navigate} />}
         {tab === "pings" && <RedPings showToast={showToast} onNavigate={navigate} />}
+        {tab === "neu" && <RedNeu showToast={showToast} onNavigate={navigate} />}
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}
