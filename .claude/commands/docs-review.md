@@ -7,9 +7,9 @@ Run a BABAT RED documentation update review.
 Inspect:
 
 - `README.md` if present
-- `ARCHITECTURE.md`
-- `VISION.md`
-- `ROADMAP.md`
+- `docs/architecture/ARCHITECTURE.md`
+- `docs/vision/VISION.md`
+- `docs/roadmap/ROADMAP.md`
 - `CHANGELOG.md`
 - `CLAUDE.md`
 - `AGENTS.md`

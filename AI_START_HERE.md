@@ -3,7 +3,7 @@
 Diese Datei ist der Einstieg fuer jede KI, die an BABAT RED weiterarbeitet.
 Wenn du eine andere KI nutzt, gib ihr zuerst:
 
-> Lies `AI_START_HERE.md`, `RED_CONSTITUTION.md`, `AGENTS.md`, `CLAUDE.md`, `VISION.md` und `ROADMAP.md`. Arbeite danach nach der RED Engineering Constitution: nur additiv, teste alles und loesche nichts ohne Freigabe.
+> Lies `AI_START_HERE.md`, `RED_CONSTITUTION.md`, `AGENTS.md`, `CLAUDE.md`, `docs/vision/VISION.md` und `docs/roadmap/ROADMAP.md`. Arbeite danach nach der RED Engineering Constitution: nur additiv, teste alles und loesche nichts ohne Freigabe.
 
 ## 0. RED Engineering Constitution (zuerst lesen!)
 
@@ -39,7 +39,7 @@ Aktuelle Haupt-App:
 Vor jeder Code-Aenderung:
 1. `AGENTS.md` lesen.
 2. `CLAUDE.md` lesen.
-3. `VISION.md` und `ROADMAP.md` lesen.
+3. `docs/vision/VISION.md` und `docs/roadmap/ROADMAP.md` lesen.
 4. Relevante Feature-Dateien lesen.
 5. Kurz erklaeren, was geaendert wird.
 
@@ -111,5 +111,5 @@ Dann soll sie stoppen und kurz fragen:
 ## 9. Kurzprompt fuer neue KI-Sitzungen
 
 ```text
-Du arbeitest an BABAT RED. Lies zuerst AI_START_HERE.md, AGENTS.md, CLAUDE.md, VISION.md und ROADMAP.md. GitHub main ist die Wahrheit. Arbeite additiv, loesche nichts, erfinde keine privaten Daten, teste nach Aenderungen und halte Design/Navigation stabil. Antworte auf Deutsch.
+Du arbeitest an BABAT RED. Lies zuerst AI_START_HERE.md, AGENTS.md, CLAUDE.md, docs/vision/VISION.md und docs/roadmap/ROADMAP.md. GitHub main ist die Wahrheit. Arbeite additiv, loesche nichts, erfinde keine privaten Daten, teste nach Aenderungen und halte Design/Navigation stabil. Antworte auf Deutsch.
 ```
