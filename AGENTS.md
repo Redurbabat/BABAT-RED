@@ -56,3 +56,15 @@ Rules:
 - Read `docs/GSTACK_WORKFLOW.md` before running one of these reviews.
 - Keep reviews read-only unless the user explicitly asks for fixes.
 - Do not run deploy, browser-daemon, telemetry, GBrain, or auto-commit flows unless explicitly requested and configured.
+
+## OS-Struktur (bindend, Architektur-Neuordnung 2026-07-07)
+
+Die React-App ist in **11 Haupt-Domänen** unter `app/src/apps/<domäne>/<modul>/`
+gegliedert (`home, learning, brain, projects, finance, health, documents,
+universe, ai, tools, settings`; Zuordnung: `docs/architecture/APP_MAP.md`).
+- Neue Module **nur** unter `apps/<domäne>/<modul>` — nie ein neuer Top-Level-Ordner,
+  **kein** `app/src/features/` mehr. Keine neue Haupt-Domäne ohne Architekturgrund.
+- Rendering über `app/src/registry/moduleRegistry.tsx`; Space-Daten in
+  `app/src/registry/spaceRegistry.ts`, Typen/Helfer in `app/src/app/redOsSpaces.ts`.
+- Keine Datenmengen im Code (nur kleine Seeds), jede Datei eine Aufgabe, keine neuen
+  Root-Dokus (docs/-Unterordner). Prüfen: `node tools/validators/check-structure.mjs`.

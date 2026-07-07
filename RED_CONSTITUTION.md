@@ -205,6 +205,17 @@ Jede neue Funktion, Datei oder Information soll — wenn sinnvoll —
 Beziehungen zu anderen Bereichen aufbauen.
 RED ist ein lebendes Ökosystem, kein Ordner voller einzelner Dateien.
 ────────────────────────────────────────
+REGEL 33 — OS-Struktur (Architektur-Neuordnung 2026-07-07)
+Die React-App ist in 11 Haupt-Domänen unter app/src/apps/<domäne>/<modul>/
+gegliedert (home, learning, brain, projects, finance, health, documents,
+universe, ai, tools, settings; Zuordnung in docs/architecture/APP_MAP.md).
+Neue Module NUR unter apps/<domäne>/<modul> — nie ein neuer Top-Level-Ordner,
+kein app/src/features/ mehr. Keine neue Haupt-Domäne ohne Architekturgrund.
+Rendering über die Module-Registry (registry/moduleRegistry.tsx), Space-Daten
+in registry/spaceRegistry.ts. Keine Datenmengen im Code (nur kleine Seeds),
+jede Datei eine Aufgabe, keine neuen Root-Dokus (docs/-Unterordner nutzen).
+Prüfen: node tools/validators/check-structure.mjs.
+────────────────────────────────────────
 
 ## Zusammenspiel mit den Sicherheitsregeln (bindend)
 

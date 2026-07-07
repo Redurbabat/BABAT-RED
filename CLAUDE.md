@@ -69,6 +69,20 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
    Zustimmung"-Zeile (weiter unten) für diese Anweisung aufgehoben. Ohne das
    Codewort gelten alle Regeln. **Ausnahme (bleibt immer):** die Sicherheitsregel **6**
    (Krypto/Tresor/Tagebuch/Keys) — die schützt den Nutzer und gilt auch mit `RED REDUR`.
+10. **OS-Struktur (Architektur-Neuordnung 2026-07-07, bindend):** Die React-App ist
+    in **11 Haupt-Domänen** unter `app/src/apps/<domäne>/<modul>/` gegliedert
+    (`home · learning · brain · projects · finance · health · documents · universe ·
+    ai · tools · settings` — Zuordnung in `docs/architecture/APP_MAP.md`).
+    - **Neue Module NUR unter `apps/<domäne>/<modul>`** — NIE ein neuer Top-Level-Ordner,
+      **kein** `app/src/features/` mehr (existiert nicht). Passt ein Modul nirgends, wird
+      es Untermodul der nächstliegenden Domäne. **Keine neue Haupt-Domäne ohne Architekturgrund.**
+    - Jedes Modul rendert über die **Module-Registry** `app/src/registry/moduleRegistry.tsx`
+      (tab→Render-Thunk); Space-Daten in `app/src/registry/spaceRegistry.ts`, Typen/Helfer
+      in `app/src/app/redOsSpaces.ts`. Neuen Tab dort + im Router (`redOsRouter.ts`) eintragen.
+    - **Keine Datenmengen im Code** (nur kleine Seeds); große Daten als Asset (Muster
+      Lexikon). **Jede Datei hat eine Aufgabe** (REGEL 10) — Riesendateien splitten.
+    - **Keine neuen Root-Dokus**: Dokumentation gehört in den passenden `docs/`-Unterordner
+      (nur die 5 Handoff-Dateien bleiben am Root). Check: `node tools/validators/check-structure.mjs`.
 
 ## 5. Wichtige technische Fakten
 
