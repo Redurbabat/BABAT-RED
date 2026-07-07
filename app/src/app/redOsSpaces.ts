@@ -31,6 +31,7 @@ export type SpaceId =
   | "fokus"
   | "wohl"
   | "alltaghelfer"
+  | "suche"
   | "studio";
 
 export type TabId =
@@ -94,6 +95,7 @@ export type TabId =
   | "fokus"
   | "wohl"
   | "alltaghelfer"
+  | "suche"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -504,6 +506,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "suche",
+    label: "RED Suche",
+    shortLabel: "Suche",
+    icon: "🔎",
+    accent: "#60a5fa",
+    tone: "Volltext über alles",
+    summary: "Schnelle Suche über Notizen, Karten, Ziele, Kontakte & mehr — mit gespeicherten Suchen.",
+    tab: "suche",
+    nav: [
+      { id: "overview", label: "Suchen", icon: "🔎", tab: "suche", description: "Volltextsuche + gespeicherte Suchen" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -675,6 +690,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   fokus: "fokus",
   wohl: "wohl",
   alltaghelfer: "alltaghelfer",
+  suche: "suche",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).

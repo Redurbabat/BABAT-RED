@@ -39,6 +39,7 @@ const VALID_SPACES: SpaceId[] = [
   "fokus",
   "wohl",
   "alltaghelfer",
+  "suche",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -113,6 +114,7 @@ const VALID_TABS: TabId[] = [
   "fokus",
   "wohl",
   "alltaghelfer",
+  "suche",
   "realm",
   "autokarten",
   "zeitkapsel",
