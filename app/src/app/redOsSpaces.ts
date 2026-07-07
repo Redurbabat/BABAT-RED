@@ -28,6 +28,7 @@ export type SpaceId =
   | "werkstatt"
   | "sprachlabor"
   | "budget"
+  | "fokus"
   | "studio";
 
 export type TabId =
@@ -88,6 +89,7 @@ export type TabId =
   | "werkstatt"
   | "sprachlabor"
   | "budget"
+  | "fokus"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -459,6 +461,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "fokus",
+    label: "RED Fokus",
+    shortLabel: "Fokus",
+    icon: "✅",
+    accent: "#f472b6",
+    tone: "Aufgaben-Zentrale",
+    summary: "Alle offenen Aufgaben, Hausaufgaben und fälligen Ziele an einem Ort.",
+    tab: "fokus",
+    nav: [
+      { id: "overview", label: "Aufgaben", icon: "✅", tab: "fokus", description: "Alles Offene gebündelt" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -627,6 +642,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   werkstatt: "werkstatt",
   sprachlabor: "sprachlabor",
   budget: "budget",
+  fokus: "fokus",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
