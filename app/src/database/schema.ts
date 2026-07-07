@@ -298,12 +298,28 @@ export interface TrustState {
   ereignisse: TrustEreignis[];
 }
 
+/* 🧩 RED Skills — wiederverwendbare Vorlagen (Report „anthropics/skills"). */
+export type SkillTyp = "notiz" | "prompt";
+export interface RedSkill {
+  id: string;
+  name: string;
+  icon: string;
+  kategorie: string;
+  beschreibung: string;
+  typ: SkillTyp;
+  vorlage: string;
+  eigen?: boolean;
+}
+
 /* 🔁 RED Conductor — der lokale autonome Tick (Report „loop/conductor"). */
 export interface ConductorAufgabe { name: string; ok: boolean; detail: string }
 export interface ConductorTick { zeit: string; aufgaben: ConductorAufgabe[] }
 export interface ConductorState {
   letzterTag?: string;
   ticks: ConductorTick[];
+  /** Workflow-Id → aktiv (fehlt = an). autoStart = beim App-Boot 1×/Tag ticken. */
+  config?: Record<string, boolean>;
+  autoStart?: boolean;
 }
 
 export interface RedOs {
@@ -366,6 +382,8 @@ export interface RedOs {
   trust?: TrustState;
   /** 🔁 RED Conductor (Report „loop/conductor"): letzte autonome Ticks. Additiv/selbstheilend. */
   conductor?: ConductorState;
+  /** 🧩 RED Skills (Report „anthropics/skills"): eigene wiederverwendbare Vorlagen. Additiv. */
+  skills?: { eigene: RedSkill[] };
   /** 🏆 Missionen/Gamification: XP, eingesammelte Missionen, Streak,
    * letzter Sammel-Tag und XP-Verlauf (für Seasons). Additiv/optional. */
   gamification?: {

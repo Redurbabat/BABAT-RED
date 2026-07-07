@@ -163,6 +163,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "ops", label: "RED Ops", icon: "⚙️" },
       { tab: "trust", label: "RED Trust", icon: "🛡" },
       { tab: "conductor", label: "RED Conductor", icon: "🔁" },
+      { tab: "skills", label: "RED Skills", icon: "🧩" },
     ],
   },
   {

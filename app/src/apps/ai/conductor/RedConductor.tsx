@@ -1,7 +1,7 @@
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { leseConductor, tick } from "./services/ConductorService";
+import { leseConductor, tick, WORKFLOWS, workflowAktiv, setzeWorkflow, setzeAutoStart } from "./services/ConductorService";
 
 /* ============================================================
  * 🔁 RED Conductor — der lokale autonome Tick (RED-Max-Report „loop/conductor").
@@ -18,6 +18,7 @@ export function RedConductor({ showToast, onNavigate }: {
   const [db, update] = useDB();
   const c = leseConductor(db);
   const letzter = c.ticks[0];
+  const autoStart = c.autoStart !== false;
 
   const jetztTicken = () => {
     update(tick({ erzwinge: true }));
@@ -43,6 +44,29 @@ export function RedConductor({ showToast, onNavigate }: {
             </div>
           </div>
           <button className="wow-btn" style={{ fontWeight: 600 }} onClick={jetztTicken}>⚡ Jetzt ticken →</button>
+        </div>
+
+        {/* Konfiguration: welche Workflows + Auto-Start */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <div style={{ fontWeight: 700 }}>⚙️ Welche Workflows?</div>
+            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, cursor: "pointer" }}>
+              <input type="checkbox" checked={autoStart} onChange={(e) => update(setzeAutoStart(e.target.checked))} />
+              beim App-Start automatisch ticken
+            </label>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 8 }}>
+            {WORKFLOWS.map((wf) => {
+              const an = workflowAktiv(db, wf.id);
+              return (
+                <label key={wf.id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, padding: "6px 8px", borderRadius: 8, background: "rgba(255,255,255,0.03)", cursor: "pointer", opacity: an ? 1 : 0.55 }}>
+                  <input type="checkbox" checked={an} onChange={(e) => update(setzeWorkflow(wf.id, e.target.checked))} />
+                  <span style={{ fontWeight: 600 }}>{wf.name}</span>
+                  <span style={{ opacity: 0.65, fontSize: 11.5 }}>{wf.beschreibung}</span>
+                </label>
+              );
+            })}
+          </div>
         </div>
 
         {letzter && (

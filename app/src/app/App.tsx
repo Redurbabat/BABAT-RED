@@ -71,7 +71,7 @@ function App() {
       .catch(() => {});
     // RED Conductor (loop/conductor): autonomer Tick, 1×/Tag, durch das Verify-Gate.
     import("../apps/ai/conductor/services/ConductorService")
-      .then((m) => dbStore.update(m.tick()))
+      .then((m) => dbStore.update(m.tick({ ausBoot: true })))
       .catch(() => {});
   }, []);
 
