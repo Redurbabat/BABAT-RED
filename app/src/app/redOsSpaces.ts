@@ -18,6 +18,7 @@ export type SpaceId =
   | "lab"
   | "story"
   | "persona"
+  | "datenschutz"
   | "studio";
 
 export type TabId =
@@ -68,6 +69,7 @@ export type TabId =
   | "metro"
   | "museum"
   | "persona"
+  | "datenschutz"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -322,6 +324,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "datenschutz",
+    label: "RED Datenschutz",
+    shortLabel: "Datenschutz",
+    icon: "🔐",
+    accent: "#34d399",
+    tone: "Consent & Privatsphäre",
+    summary: "Du entscheidest, was das Gerät je verlässt — FADP/GDPR-orientiert.",
+    tab: "datenschutz",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "🔐", tab: "datenschutz", description: "Einwilligungen, Schutzklassen, Datenquellen" },
+    ],
+  },
+  {
     id: "persona",
     label: "RED Persona",
     shortLabel: "Persona",
@@ -467,6 +482,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   metro: "metro",
   museum: "museum",
   persona: "persona",
+  datenschutz: "datenschutz",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).

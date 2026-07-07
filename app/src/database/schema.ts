@@ -278,6 +278,10 @@ export interface RedOs {
    * gesundheit = Wasser/Schlaf/Gewicht-Aggregat (Standard AUS, Opt-in).
    * Gilt auch für die KI-Verdichtung, da sie nur den Briefing-Text erhält. */
   ceoConsent?: { finanzen: boolean; gesundheit: boolean };
+  /** 🔐 RED Datenschutz-/Consent-Center (aus RED-Max-PDF „Consent by default",
+   * FADP/GDPR Art. 9). Additiv/optional; steuert externen KI-Zugriff je
+   * Datenklasse. Intima/Tresor/Tagebuch bleiben IMMER privat (kein Schalter). */
+  consent?: { aiExtern?: boolean; health?: boolean; finanzen?: boolean; analytics?: boolean };
   /* 🧩 Dashboard-Widget-Editor (RED OS Control Center S3): Reihenfolge =
    * Array-Reihenfolge; unbekannte IDs werden beim Lesen verworfen,
    * fehlende mit Defaults ergänzt (selbstheilend, additiv). */
