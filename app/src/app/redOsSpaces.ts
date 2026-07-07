@@ -19,6 +19,7 @@ export type SpaceId =
   | "story"
   | "persona"
   | "datenschutz"
+  | "explorer"
   | "studio";
 
 export type TabId =
@@ -70,6 +71,7 @@ export type TabId =
   | "museum"
   | "persona"
   | "datenschutz"
+  | "explorer"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -324,6 +326,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "explorer",
+    label: "RED Explorer",
+    shortLabel: "Explorer",
+    icon: "🧭",
+    accent: "#7dd3fc",
+    tone: "Geführter Drilldown",
+    summary: "Wähle etwas und zieh weiter — Verbindungen durch dein ganzes Wissen.",
+    tab: "explorer",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "🧭", tab: "explorer", description: "Startpunkt wählen, Verbindungen erkunden, hinspringen" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -483,6 +498,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   museum: "museum",
   persona: "persona",
   datenschutz: "datenschutz",
+  explorer: "explorer",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
