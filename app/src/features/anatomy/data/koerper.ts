@@ -1,4 +1,4 @@
-import type { SzeneModell, SzeneTeil } from "../../explorer3d/typen";
+import type { SzeneModell, SzeneTeil } from "../../../apps/universe/explorer3d/typen";
 
 /* ============================================================
  * 🧬 RED Human — schematisches Körper-Modell für den Explorer.

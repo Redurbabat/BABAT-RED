@@ -1,4 +1,4 @@
-import type { SzeneModell, SzeneTeil } from "../../../../features/explorer3d/typen";
+import type { SzeneModell, SzeneTeil } from "../../../universe/explorer3d/typen";
 
 /* 🏠 RED Home — Zuhause-Explorer (schematisch, lehrreich). */
 

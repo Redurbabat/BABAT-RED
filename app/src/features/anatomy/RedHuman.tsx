@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useDB } from "../../hooks/useDB";
 import type { TabId } from "../../app/redOsSpaces";
 import { AuroraBackground } from "../../components/wow/AuroraBackground";
-import { Szene3D } from "../explorer3d/Szene3D";
+import { Szene3D } from "../../apps/universe/explorer3d/Szene3D";
 import { baueKoerperModell } from "./data/koerper";
 import { calcBMI } from "../gesundheit/services/GesundheitService";
 

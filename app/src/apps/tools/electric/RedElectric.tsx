@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { TabId } from "../../../app/redOsSpaces";
-import { WeltView } from "../../../features/explorer3d/WeltView";
+import { WeltView } from "../../universe/explorer3d/WeltView";
 import { baueSchaltung } from "./data/schaltung";
 
 export function RedElectric({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {

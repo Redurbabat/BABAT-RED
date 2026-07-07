@@ -54,8 +54,8 @@ const RedAiView = lazy(() => import("../features/agenten/components/RedAiView").
 const AtlasPage = lazy(() => import("../features/atlas/components/AtlasPage").then((m) => ({ default: m.AtlasPage })));
 const InvestAiView = lazy(() => import("../features/investai/components/InvestAiView").then((m) => ({ default: m.InvestAiView })));
 const WowEinstellungen = lazy(() => import("../features/einstellungen/components/WowEinstellungen").then((m) => ({ default: m.WowEinstellungen })));
-const RedUniverse = lazy(() => import("../features/universe/RedUniverse").then((m) => ({ default: m.RedUniverse })));
-const RedSingularity = lazy(() => import("../features/singularity/RedSingularity").then((m) => ({ default: m.RedSingularity })));
+const RedUniverse = lazy(() => import("../apps/universe/universe/RedUniverse").then((m) => ({ default: m.RedUniverse })));
+const RedSingularity = lazy(() => import("../apps/universe/singularity/RedSingularity").then((m) => ({ default: m.RedSingularity })));
 const RedSimulator = lazy(() => import("../features/simulator/RedSimulator").then((m) => ({ default: m.RedSimulator })));
 const RedCreatorStudio = lazy(() => import("../features/creator/RedCreatorStudio").then((m) => ({ default: m.RedCreatorStudio })));
 const RedMissionen = lazy(() => import("../features/missionen/RedMissionen").then((m) => ({ default: m.RedMissionen })));
@@ -75,8 +75,8 @@ const RedPath = lazy(() => import("../features/path/RedPath").then((m) => ({ def
 const RedIntima = lazy(() => import("../features/intima/RedIntima").then((m) => ({ default: m.RedIntima })));
 const RedDiscover = lazy(() => import("../features/discover/RedDiscover").then((m) => ({ default: m.RedDiscover })));
 const RedMemory = lazy(() => import("../features/memory/RedMemory").then((m) => ({ default: m.RedMemory })));
-const RedMetro = lazy(() => import("../features/metro/RedMetro").then((m) => ({ default: m.RedMetro })));
-const RedMuseum = lazy(() => import("../features/museum/RedMuseum").then((m) => ({ default: m.RedMuseum })));
+const RedMetro = lazy(() => import("../apps/universe/metro/RedMetro").then((m) => ({ default: m.RedMetro })));
+const RedMuseum = lazy(() => import("../apps/universe/museum/RedMuseum").then((m) => ({ default: m.RedMuseum })));
 const RedPersona = lazy(() => import("../features/persona/RedPersona").then((m) => ({ default: m.RedPersona })));
 const RedDatenschutz = lazy(() => import("../features/datenschutz/RedDatenschutz").then((m) => ({ default: m.RedDatenschutz })));
 const RedExplorer = lazy(() => import("../features/explorer/RedExplorer").then((m) => ({ default: m.RedExplorer })));
@@ -101,11 +101,11 @@ const RedKonjugation = lazy(() => import("../features/konjugation/RedKonjugation
 const RedSprachreport = lazy(() => import("../features/sprachreport/RedSprachreport").then((m) => ({ default: m.RedSprachreport })));
 const RedWochenplan = lazy(() => import("../features/wochenplan/RedWochenplan").then((m) => ({ default: m.RedWochenplan })));
 const RedHuman = lazy(() => import("../features/anatomy/RedHuman").then((m) => ({ default: m.RedHuman })));
-const RedSpace = lazy(() => import("../features/space/RedSpace").then((m) => ({ default: m.RedSpace })));
-const RedEarth = lazy(() => import("../features/earth/RedEarth").then((m) => ({ default: m.RedEarth })));
-const RedOcean = lazy(() => import("../features/ocean/RedOcean").then((m) => ({ default: m.RedOcean })));
-const RedGalerie = lazy(() => import("../features/galerie/RedGalerie").then((m) => ({ default: m.RedGalerie })));
-const RedCity = lazy(() => import("../features/city/RedCity").then((m) => ({ default: m.RedCity })));
+const RedSpace = lazy(() => import("../apps/universe/space/RedSpace").then((m) => ({ default: m.RedSpace })));
+const RedEarth = lazy(() => import("../apps/universe/earth/RedEarth").then((m) => ({ default: m.RedEarth })));
+const RedOcean = lazy(() => import("../apps/universe/ocean/RedOcean").then((m) => ({ default: m.RedOcean })));
+const RedGalerie = lazy(() => import("../apps/universe/galerie/RedGalerie").then((m) => ({ default: m.RedGalerie })));
+const RedCity = lazy(() => import("../apps/universe/city/RedCity").then((m) => ({ default: m.RedCity })));
 const RedWorkshop = lazy(() => import("../apps/tools/werkzeug/RedWorkshop").then((m) => ({ default: m.RedWorkshop })));
 const RedGarage = lazy(() => import("../apps/tools/garage/RedGarage").then((m) => ({ default: m.RedGarage })));
 const RedEngineer = lazy(() => import("../apps/tools/engineer/RedEngineer").then((m) => ({ default: m.RedEngineer })));
@@ -116,9 +116,9 @@ const RedDrone = lazy(() => import("../apps/tools/drone/RedDrone").then((m) => (
 const RedBuilder = lazy(() => import("../apps/tools/builder/RedBuilder").then((m) => ({ default: m.RedBuilder })));
 const RedHome = lazy(() => import("../apps/tools/home3d/RedHome").then((m) => ({ default: m.RedHome })));
 const RedSurvival = lazy(() => import("../features/survival/RedSurvival").then((m) => ({ default: m.RedSurvival })));
-const RedVerbunden = lazy(() => import("../features/verbunden/RedVerbunden").then((m) => ({ default: m.RedVerbunden })));
-const RedDigitalTwin = lazy(() => import("../features/digitaltwin/RedDigitalTwin").then((m) => ({ default: m.RedDigitalTwin })));
-const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
+const RedVerbunden = lazy(() => import("../apps/universe/verbunden/RedVerbunden").then((m) => ({ default: m.RedVerbunden })));
+const RedDigitalTwin = lazy(() => import("../apps/universe/digitaltwin/RedDigitalTwin").then((m) => ({ default: m.RedDigitalTwin })));
+const RedRealm = lazy(() => import("../apps/universe/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 
 /** tab → Render-Thunk. Props je Modul exakt wie zuvor in App.tsx. */
 export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
