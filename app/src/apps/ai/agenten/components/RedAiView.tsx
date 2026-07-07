@@ -166,12 +166,15 @@ function Gedaechtnis({ showToast }: { showToast: (m: string) => void }) {
   );
 }
 
-type ProviderPatch = Partial<{ kiProvider: "ollama" | "openai"; ollamaUrl: string; ollamaModel: string; ollamaSecret: string; openaiUrl: string; openaiKey: string; openaiModel: string }>;
+type ProviderPatch = Partial<{ kiProvider: "ollama" | "openai" | "anthropic"; ollamaUrl: string; ollamaModel: string; ollamaSecret: string; openaiUrl: string; openaiKey: string; openaiModel: string; anthropicKey: string; anthropicModel: string }>;
+
+/* Empfohlene Claude-Modelle (Freitext bleibt möglich). */
+const CLAUDE_MODELLE = ["claude-opus-4-8", "claude-sonnet-5", "claude-haiku-4-5"];
 
 function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const r = leseRedOs(db);
-  const provider = r.kiProvider === "openai" ? "openai" : "ollama";
+  const provider = r.kiProvider === "openai" ? "openai" : r.kiProvider === "anthropic" ? "anthropic" : "ollama";
   const [status, setStatus] = useState<"unbekannt" | "ok" | "offline">("unbekannt");
   const [modelle, setModelle] = useState<string[]>([]);
 
@@ -204,6 +207,12 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
         >
           ☁️ Cloud (OpenAI-kompatibel)
         </button>
+        <button
+          onClick={() => { setzen({ kiProvider: "anthropic" }); setStatus("unbekannt"); setModelle([]); }}
+          style={provider === "anthropic" ? { background: "var(--accent-c)", color: "#fff" } : undefined}
+        >
+          🧠 Claude (Anthropic)
+        </button>
       </div>
 
       {provider === "ollama" ? (
@@ -234,6 +243,40 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
               </select>
             ) : (
               <input value={r.ollamaModel} onChange={(e) => setzen({ ollamaModel: e.target.value })} placeholder="z.B. qwen3:8b" style={{ width: "100%", marginTop: 3 }} />
+            )}
+          </label>
+        </div>
+      ) : provider === "anthropic" ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ fontSize: 11.5, color: "var(--muted-c)", lineHeight: 1.5 }}>
+            Anthropics Claude direkt aus dem Browser (via <code>anthropic-dangerous-direct-browser-access</code>). Dein Schlüssel bleibt nur lokal. Schlüssel holen:{" "}
+            <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-c)" }}>console.anthropic.com</a>
+          </div>
+          <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
+            API-Schlüssel <span style={{ color: "#e8b339" }}>· nur lokal gespeichert</span>
+            <input
+              type="password"
+              value={r.anthropicKey || ""}
+              onChange={(e) => setzen({ anthropicKey: e.target.value })}
+              placeholder="sk-ant-…"
+              autoComplete="off"
+              spellCheck={false}
+              autoCapitalize="off"
+              style={{ width: "100%", marginTop: 3 }}
+            />
+          </label>
+          <label style={{ fontSize: 12, color: "var(--muted-c)" }}>
+            Modell
+            {modelle.length ? (
+              <select value={r.anthropicModel || ""} onChange={(e) => setzen({ anthropicModel: e.target.value })} style={{ width: "100%", marginTop: 3 }}>
+                {r.anthropicModel && !modelle.includes(r.anthropicModel) && <option value={r.anthropicModel}>{r.anthropicModel}</option>}
+                {modelle.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+            ) : (
+              <select value={r.anthropicModel || "claude-opus-4-8"} onChange={(e) => setzen({ anthropicModel: e.target.value })} style={{ width: "100%", marginTop: 3 }}>
+                {!CLAUDE_MODELLE.includes(r.anthropicModel || "claude-opus-4-8") && <option value={r.anthropicModel}>{r.anthropicModel}</option>}
+                {CLAUDE_MODELLE.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
             )}
           </label>
         </div>
