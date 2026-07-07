@@ -354,6 +354,9 @@ export interface RedOs {
   /** 🚀 RED Onboarding — Nutzer hat die Erste-Schritte-Hilfe geschlossen.
    * Additiv/optional; blendet den Assistenten dauerhaft aus. */
   onboardingWeg?: boolean;
+  /** 💰 RED Budget — Monatsbudget je Ausgaben-Kategorie (Umschlag-Prinzip).
+   * Additiv/optional; selbstheilend im BudgetService. */
+  budgets?: Record<string, number>;
 }
 
 /* ===== ❤️ RED Intima (18+ Bildung — privat) ===== */
