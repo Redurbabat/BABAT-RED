@@ -1,7 +1,7 @@
 import type { DB } from "../../../database/schema";
 import { iso } from "../../../utils/date";
 import { entryHours } from "../../baustelle/services/BaustelleService";
-import { fachSchnitt } from "../../schule/services/SchuleService";
+import { fachSchnitt } from "../../../apps/learning/schule/services/SchuleService";
 import { expandEvents } from "../../kalender/services/KalenderService";
 
 const MON = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];

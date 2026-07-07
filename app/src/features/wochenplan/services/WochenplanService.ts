@@ -1,8 +1,8 @@
 import type { DB } from "../../../database/schema";
 import { iso } from "../../../utils/date";
-import { anstehendePruefungen, noteSechsFortschritt } from "../../lernen/services/LernenService";
-import { fsrsFaellige } from "../../recall/services/FsrsService";
-import { heutePlan } from "../../lexis/services/LexisService";
+import { anstehendePruefungen, noteSechsFortschritt } from "../../../apps/learning/lernen/services/LernenService";
+import { fsrsFaellige } from "../../../apps/learning/recall/services/FsrsService";
+import { heutePlan } from "../../../apps/learning/lexis/services/LexisService";
 import type { TabId } from "../../../app/redOsSpaces";
 
 /* ============================================================

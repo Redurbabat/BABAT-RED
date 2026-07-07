@@ -1,6 +1,6 @@
 import type { DB } from "../../../../database/schema";
 import { leseRedOs } from "../../../../features/wissen/services/WissenService";
-import { berechneGami } from "../../../../features/lernen/services/GamificationService";
+import { berechneGami } from "../../../learning/lernen/services/GamificationService";
 
 /* ============================================================
  * 🏛 RED Museum — deine Trophäenhalle.

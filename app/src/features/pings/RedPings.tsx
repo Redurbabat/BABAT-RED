@@ -6,7 +6,7 @@ import { AuroraBackground } from "../../components/wow/AuroraBackground";
 import { Toggle } from "../../components/wow/WowBits";
 import { iso } from "../../utils/date";
 import { ros, leseRedOs } from "../wissen/services/WissenService";
-import { fsrsFaellige } from "../recall/services/FsrsService";
+import { fsrsFaellige } from "../../apps/learning/recall/services/FsrsService";
 import { sammleFokus } from "../fokus/services/FokusService";
 
 /* ============================================================
