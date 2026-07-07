@@ -23,6 +23,7 @@ export type SpaceId =
   | "puzzle"
   | "tutor"
   | "automationen"
+  | "arena"
   | "studio";
 
 export type TabId =
@@ -78,6 +79,7 @@ export type TabId =
   | "puzzle"
   | "tutor"
   | "automationen"
+  | "arena"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -384,6 +386,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "arena",
+    label: "RED Arena",
+    shortLabel: "Arena",
+    icon: "🎮",
+    accent: "#f43f5e",
+    tone: "Wissens-Roguelike",
+    summary: "Ein echtes Spiel: überlebe die Wellen, der Kampf wird von deinen Lernkarten gespeist.",
+    tab: "arena",
+    nav: [
+      { id: "overview", label: "Spielen", icon: "🎮", tab: "arena", description: "RED Arena starten" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -547,6 +562,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   puzzle: "puzzle",
   tutor: "tutor",
   automationen: "automationen",
+  arena: "arena",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
