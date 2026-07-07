@@ -23,6 +23,9 @@ function contentHits(db: DB): ContentHit[] {
   (db.rezepte ?? []).forEach((r) => push(r.name, "Rezept", "▦", "rezepte", `${r.kat} ${r.zutaten}`));
   (db.buecher ?? []).forEach((b) => push(b.titel, `Buch · ${b.autor}`, "▤", "buecher", b.autor));
   (db.einkaufsliste ?? []).filter((i) => !i.done).forEach((i) => push(i.name, "Einkaufsliste", "▤", "einkaufsliste", i.kat));
+  (db.flashcards ?? []).forEach((c) => push(c.front, `Karteikarte · ${c.back}`.slice(0, 60), "▣", "flashcards", c.back));
+  (db.faecher ?? []).forEach((f) => push(f.name, "Fach · Schule", "🎓", "schule"));
+  (db.gewohnheiten ?? []).forEach((g) => push(g.name, "Gewohnheit", "✓", "gewohnheiten"));
   return hits;
 }
 
@@ -89,6 +92,12 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
         keywords: "profil avatar name theme settings",
         run: () => onNavigate("settings"),
       },
+      { id: "action:path", label: "Heute lernen (RED Path)", detail: "Geführte Tages-Session", icon: "🧭", keywords: "heute lernen path plan session fällig", run: () => onNavigate("path") },
+      { id: "action:recall", label: "Wiederholen (RED Recall)", detail: "Fällige Karten mit FSRS", icon: "🧠", keywords: "wiederholen recall fsrs karten fällig", run: () => onNavigate("recall") },
+      { id: "action:memory", label: "Alles durchsuchen (RED Memory)", detail: "Volltext über alle Bereiche", icon: "🔎", keywords: "suchen memory finden erinnern volltext", run: () => onNavigate("memory") },
+      { id: "action:discover", label: "Entdeckungen (RED Discover)", detail: "Was heute wichtig ist", icon: "✨", keywords: "discover entdecken heute insights", run: () => onNavigate("discover") },
+      { id: "action:persona", label: "Arbeitsmodus wechseln (RED Persona)", detail: "Rolle & Look", icon: "🎭", keywords: "persona modus rolle look student profi fokus", run: () => onNavigate("persona") },
+      { id: "action:datenschutz", label: "Datenschutz & Einwilligungen", detail: "Consent, Privatsphäre, FADP", icon: "🔐", keywords: "datenschutz privacy consent einwilligung fadp gdpr privat", run: () => onNavigate("datenschutz") },
     ];
 
     const inhaltCommands: Command[] = contentHits(db).map((h, i) => ({
