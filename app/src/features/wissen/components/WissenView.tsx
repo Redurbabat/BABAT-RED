@@ -318,6 +318,7 @@ function NotizEditor({ onNavigate,
 
       {bearbeiten ? (
         <>
+          <EditorToolbar notiz={notiz} alle={alle} onUpdate={onUpdate} showToast={showToast} />
           <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 6 }}>
             <MicButton
               titel="Diktieren"
@@ -358,6 +359,74 @@ function NotizEditor({ onNavigate,
       )}
 
       {!notiz.vorlage && <VerwandtPanel notizId={notiz.id} onNavigate={onNavigate} />}
+    </div>
+  );
+}
+
+/* ============================================================
+ * 🧩 Editor-Toolbar (30er 21+22): Slash-Befehle (Schnell-Einfügen) +
+ * Verlinkungsvorschläge (Denkpartner: erkennt Notiz-Titel im Text und
+ * bietet an, sie als [[Wikilink]] zu verlinken).
+ * ============================================================ */
+function EditorToolbar({ notiz, alle, onUpdate, showToast }: {
+  notiz: WissenNotiz;
+  alle: WissenNotiz[];
+  onUpdate: (patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit">>) => void;
+  showToast: (m: string) => void;
+}) {
+  const heute = new Date().toISOString().slice(0, 10);
+  const anhaengen = (snippet: string, cursorHinweis?: string) => {
+    const basis = notiz.inhalt ? notiz.inhalt.replace(/\s*$/, "") + "\n" : "";
+    onUpdate({ inhalt: basis + snippet });
+    if (cursorHinweis) showToast(cursorHinweis);
+  };
+
+  const befehle: { label: string; snippet: string }[] = [
+    { label: "H2", snippet: "## Überschrift" },
+    { label: "Liste", snippet: "- " },
+    { label: "Aufgabe", snippet: "- [ ] " },
+    { label: "[[Link]]", snippet: "[[]]" },
+    { label: "#tag", snippet: "#" },
+    { label: "Zitat", snippet: "> " },
+    { label: "Code", snippet: "```\n\n```" },
+    { label: "Trennlinie", snippet: "---" },
+    { label: "Datum", snippet: heute },
+    { label: "Begriff:", snippet: "- Begriff: Erklärung" },
+  ];
+
+  // Verlinkungsvorschläge: andere Notiz-Titel, die im Text vorkommen, aber
+  // noch nicht als [[…]] verlinkt sind.
+  const inhaltLower = notiz.inhalt.toLowerCase();
+  const vorschlaege = alle
+    .filter((n) => n.id !== notiz.id && !n.vorlage && n.titel.trim().length >= 3)
+    .map((n) => n.titel.trim())
+    .filter((t) => inhaltLower.includes(t.toLowerCase()) && !inhaltLower.includes(`[[${t.toLowerCase()}`))
+    .filter((t, i, arr) => arr.indexOf(t) === i)
+    .slice(0, 6);
+
+  const verlinke = (titel: string) => {
+    const re = new RegExp(`(?<!\\[\\[)${titel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
+    onUpdate({ inhalt: notiz.inhalt.replace(re, `[[${titel}]]`) });
+    showToast(`🔗 „${titel}" verlinkt`);
+  };
+
+  return (
+    <div style={{ marginBottom: 8 }}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        <span style={{ fontSize: 11, opacity: 0.55 }}>Einfügen:</span>
+        {befehle.map((b) => (
+          <button key={b.label} type="button" onClick={() => anhaengen(b.snippet)}
+            style={{ fontSize: 11.5, padding: "3px 8px", borderRadius: 8 }}>{b.label}</button>
+        ))}
+      </div>
+      {vorschlaege.length > 0 && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 6 }}>
+          <span style={{ fontSize: 11, opacity: 0.55 }}>🔗 Verlinken?</span>
+          {vorschlaege.map((t) => (
+            <button key={t} type="button" className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => verlinke(t)}>{t}</button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
