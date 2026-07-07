@@ -1,7 +1,7 @@
 import type { DB, Flashcard, LernplanEintrag, PruefungEintrag, QuizErgebnis } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
-import { ros } from "../../../../features/wissen/services/WissenService";
+import { ros } from "../../../brain/wissen/services/WissenService";
 
 /* ============================================================
  * RED OS — Lernen: der Weg zur Note 6.

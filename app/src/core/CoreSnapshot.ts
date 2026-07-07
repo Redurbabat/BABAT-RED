@@ -1,8 +1,8 @@
 import type { DB } from "../database/schema";
 import { iso } from "../utils/date";
-import { computeHome } from "../features/home/services/HomeService";
+import { computeHome } from "../apps/home/home/services/HomeService";
 import { anstehendePruefungen, lernStatistik, noteSechsFortschritt } from "../apps/learning/lernen/services/LernenService";
-import { leseRedOs, offeneAufgaben } from "../features/wissen/services/WissenService";
+import { leseRedOs, offeneAufgaben } from "../apps/brain/wissen/services/WissenService";
 import { leseCeoConsent, type CeoConsent } from "./consent";
 
 /* ============================================================

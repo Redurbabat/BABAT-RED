@@ -5,7 +5,7 @@ import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { TiltCard } from "../components/wow/TiltCard";
 import { WowOverview } from "../components/wow/WowOverview";
-import { berechneHealthOs } from "../features/gesundheit/services/HealthOsService";
+import { berechneHealthOs } from "../apps/health/gesundheit/services/HealthOsService";
 import type { TabId } from "./redOsSpaces";
 
 type SpaceDashboardProps = {

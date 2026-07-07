@@ -1,0 +1,86 @@
+import type { DB } from "../../../../database/schema";
+import { uid } from "../../../../database/store";
+import { iso } from "../../../../utils/date";
+
+export function addWasser(ml: number) {
+  return (db: DB) => {
+    db.gesundheit.wasser.push({ date: iso(new Date()), ml });
+  };
+}
+
+export function resetWasser() {
+  return (db: DB) => {
+    const today = iso(new Date());
+    db.gesundheit.wasser = db.gesundheit.wasser.filter((w) => w.date !== today);
+  };
+}
+
+export function wasserStreak(db: DB): number {
+  let s = 0;
+  const d = new Date();
+  while (s < 365) {
+    const ds = iso(d);
+    const ml = db.gesundheit.wasser.filter((w) => w.date === ds).reduce((sum, w) => sum + w.ml, 0);
+    if (ml < 2000) break;
+    s++;
+    d.setDate(d.getDate() - 1);
+  }
+  return s;
+}
+
+export function addGewicht(kg: number, date: string) {
+  return (db: DB) => {
+    db.gesundheit.gewicht.push({ id: uid(), date, kg });
+  };
+}
+
+export function deleteGewicht(id: string) {
+  return (db: DB) => {
+    db.gesundheit.gewicht = db.gesundheit.gewicht.filter((e) => e.id !== id);
+  };
+}
+
+export function setGewichtZiel(ziel: number | null) {
+  return (db: DB) => {
+    db.gesundheit.gewichtZiel = ziel;
+  };
+}
+
+export function addSchlaf(date: string, ein: string, auf: string, qual: number) {
+  return (db: DB) => {
+    const [einH, einM] = ein.split(":").map(Number);
+    const [aufH, aufM] = auf.split(":").map(Number);
+    db.gesundheit.schlaf.push({ id: uid(), date, ein, auf, einH, einM, aufH, aufM, qual });
+  };
+}
+
+export function deleteSchlaf(id: string) {
+  return (db: DB) => {
+    db.gesundheit.schlaf = db.gesundheit.schlaf.filter((e) => e.id !== id);
+  };
+}
+
+export function schlafStunden(s: { einH: number; einM: number; aufH: number; aufM: number }): number {
+  const diff = s.aufH * 60 + s.aufM - (s.einH * 60 + s.einM);
+  return ((diff + 1440) % 1440) / 60;
+}
+
+export function addBlutdruck(date: string, sys: number, dia: number, puls: number) {
+  return (db: DB) => {
+    db.gesundheit.blutdruck.push({ id: uid(), date, sys, dia, puls });
+  };
+}
+
+export function deleteBlutdruck(id: string) {
+  return (db: DB) => {
+    db.gesundheit.blutdruck = db.gesundheit.blutdruck.filter((e) => e.id !== id);
+  };
+}
+
+export function calcBMI(groesseCm: number, gewichtKg: number): { bmi: number; kategorie: string } | null {
+  if (!groesseCm || !gewichtKg) return null;
+  const m = groesseCm / 100;
+  const bmi = gewichtKg / (m * m);
+  const kategorie = bmi < 18.5 ? "Untergewicht" : bmi < 25 ? "Normalgewicht" : bmi < 30 ? "Übergewicht" : "Adipositas";
+  return { bmi: +bmi.toFixed(1), kategorie };
+}

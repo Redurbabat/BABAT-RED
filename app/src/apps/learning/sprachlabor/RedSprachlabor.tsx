@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import type { LexisWort } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseLexis, lexisBonusXp } from "../lexis/services/LexisService";
-import { sprich, sprachAusgabeVerfuegbar } from "../../../features/voice/VoiceService";
+import { sprich, sprachAusgabeVerfuegbar } from "../../ai/voice/VoiceService";
 
 /* ============================================================
  * 🎧 RED Sprachlabor — Hörquiz + Satz-Trainer über deine LEXIS-Wörter.

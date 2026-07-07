@@ -7,7 +7,7 @@ import {
   findeDuplikate,
   isolierteNotizen,
   findeVeraltete,
-} from "../../../../features/wissen/services/WissenService";
+} from "../../../brain/wissen/services/WissenService";
 
 /* ============================================================
  * 🧩 RED Puzzle — „Das System prüft sich selbst".

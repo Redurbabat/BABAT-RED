@@ -1,5 +1,5 @@
 import type { DB } from "../../../../database/schema";
-import { ros, leseRedOs } from "../../../../features/wissen/services/WissenService";
+import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { baueQuiz } from "../../lernen/services/LernenService";
 import { leseLexis } from "../../lexis/services/LexisService";
 

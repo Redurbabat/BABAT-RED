@@ -1,6 +1,6 @@
 import type { DB } from "../../../../database/schema";
 import { iso } from "../../../../utils/date";
-import { leseRedOs } from "../../../../features/wissen/services/WissenService";
+import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 
 /* ============================================================
  * Learning-Gamification: XP, Level, Streak und Note-6-Fortschritt —

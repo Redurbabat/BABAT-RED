@@ -1,0 +1,86 @@
+import { useMemo } from "react";
+import { useDB } from "../../../hooks/useDB";
+import type { TabId } from "../../../app/redOsSpaces";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { GlowRing } from "../../../components/wow/WowBits";
+import { badges, leseGamification, levelFuer, evolutionStufe } from "../missionen/MissionService";
+import { berechneLifeScore } from "../lifescore/services/LifeScoreService";
+
+/* ============================================================
+ * 🏅 RED Erfolge — Badges, Level & LifeScore an einem Ort (reuse
+ * MissionService.badges + LifeScoreService). Rein abgeleitet.
+ * ============================================================ */
+
+const AKZENT = "#facc15";
+
+export function RedErfolge({ onNavigate }: {
+  showToast: (msg: string) => void;
+  onNavigate: (tab: TabId) => void;
+}) {
+  const [db] = useDB();
+  const gami = useMemo(() => leseGamification(db), [db]);
+  const lvl = useMemo(() => levelFuer(gami.xp), [gami]);
+  const evo = evolutionStufe(lvl.level);
+  const alle = useMemo(() => badges(db), [db]);
+  const life = useMemo(() => berechneLifeScore(db), [db]);
+  const erreicht = alle.filter((b) => b.erreicht).length;
+
+  return (
+    <div style={{ position: "relative", minHeight: "60vh" }}>
+      <AuroraBackground accent={AKZENT} />
+      <div style={{ position: "relative", maxWidth: 760, margin: "0 auto", padding: "4px 2px 24px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
+          <GlowRing value={lvl.proLevel ? Math.round((lvl.imLevel / lvl.proLevel) * 100) : 0} size={58} color={AKZENT} label={`Lvl ${lvl.level}`} />
+          <div>
+            <h1 style={{ margin: 0, fontSize: 24 }}>🏅 RED Erfolge</h1>
+            <div style={{ fontSize: 12.5, opacity: 0.65 }}>
+              {evo.ico} {evo.titel} · {gami.xp} XP · {erreicht}/{alle.length} Abzeichen · {gami.streak} Tage Streak
+            </div>
+          </div>
+        </div>
+
+        {/* LifeScore */}
+        <div className="wow-card" style={{ padding: 16, marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+            <div style={{ fontSize: 22 }}>{life.stufe.ico}</div>
+            <div style={{ fontWeight: 700 }}>LifeScore: {life.score ?? "—"}{life.score != null ? "/100" : ""}</div>
+            <span className="wow-chip" style={{ marginLeft: "auto", color: life.stufe.farbe }}>{life.stufe.label}</span>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            {life.teile.filter((t) => t.wert != null).map((t) => (
+              <div key={t.id}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 2 }}>
+                  <span>{t.ico} {t.label}</span><span style={{ opacity: 0.7 }}>{t.wert}</span>
+                </div>
+                <div style={{ height: 6, borderRadius: 999, background: "var(--panel-2)", overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${t.wert}%`, background: AKZENT }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Badges */}
+        <div className="wow-card" style={{ padding: 16 }}>
+          <div style={{ fontWeight: 700, marginBottom: 10 }}>🎖 Abzeichen</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
+            {alle.map((b) => (
+              <div key={b.id} style={{ padding: 12, borderRadius: 12, textAlign: "center",
+                background: b.erreicht ? AKZENT + "1a" : "var(--panel-2)", opacity: b.erreicht ? 1 : 0.5,
+                border: b.erreicht ? `1px solid ${AKZENT}55` : "1px solid transparent" }}>
+                <div style={{ fontSize: 28, filter: b.erreicht ? "none" : "grayscale(1)" }}>{b.ico}</div>
+                <div style={{ fontWeight: 600, fontSize: 13, marginTop: 4 }}>{b.titel}</div>
+                <div style={{ fontSize: 11, opacity: 0.65 }}>{b.detail}</div>
+                {b.erreicht && <div style={{ fontSize: 11, color: AKZENT, marginTop: 4 }}>✓ erreicht</div>}
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+            <button className="wow-chip" onClick={() => onNavigate("missionen")}>🎯 Missionen</button>
+            <button className="wow-chip" onClick={() => onNavigate("wrapped")}>🎁 Wrapped</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

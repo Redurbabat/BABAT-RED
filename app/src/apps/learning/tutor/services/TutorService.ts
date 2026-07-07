@@ -1,5 +1,5 @@
 import type { DB, Flashcard } from "../../../../database/schema";
-import { ros, leseRedOs } from "../../../../features/wissen/services/WissenService";
+import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { uid } from "../../../../database/store";
 import { fsrsBewerte, type RecallBewertung } from "../../recall/services/FsrsService";
 import type { Lektion, LektionBlock } from "../data/lektionen";

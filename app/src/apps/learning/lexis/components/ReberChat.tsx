@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import type { DB } from "../../../../database/schema";
 import { dbStore } from "../../../../database/store";
 import { useDB } from "../../../../hooks/useDB";
-import { findAgent } from "../../../../features/agenten/data/agents";
-import { mitAnpassung } from "../../../../features/agenten/services/AgentConfigService";
-import { chatMitAgent } from "../../../../features/agenten/services/OllamaService";
-import type { ChatMessage } from "../../../../features/agenten/services/OllamaService";
-import { leseRedOs, ros } from "../../../../features/wissen/services/WissenService";
+import { findAgent } from "../../../ai/agenten/data/agents";
+import { mitAnpassung } from "../../../ai/agenten/services/AgentConfigService";
+import { chatMitAgent } from "../../../ai/agenten/services/OllamaService";
+import type { ChatMessage } from "../../../ai/agenten/services/OllamaService";
+import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
 import { leseLernConfig, lexisStats } from "../services/LexisService";
 
 /* 🦁 RED Lexis — der Sprachassistent der Sprachplattform.

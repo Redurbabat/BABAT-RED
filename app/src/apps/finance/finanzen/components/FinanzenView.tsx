@@ -1,0 +1,33 @@
+import { useToast } from "../../../../hooks/useToast";
+import { Toast } from "../../../../components/Toast";
+import { FinanzUebersicht } from "./FinanzUebersicht";
+import { FinanzAnalyse } from "./FinanzAnalyse";
+import { CsvImport } from "./CsvImport";
+import { SchuldenTracker } from "./SchuldenTracker";
+import { SparzielTracker } from "./SparzielTracker";
+import { FinanceMotionCard } from "../../../../components/motion/PremiumMotionCards";
+import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
+
+export function FinanzenView() {
+  const { message, showToast } = useToast();
+
+  return (
+    <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <AuroraBackground accent="#e8b339" />
+      <section className="wow-hero wow-scene">
+        <div className="wow-hero-copy">
+          <p className="wow-hero-eyebrow">Finance · Cashflow Cockpit</p>
+          <h1>CHF Finanzen</h1>
+          <p>Budget, Konten, Buchungen, Schulden und Sparziele — mit Import und Analyse.</p>
+        </div>
+        <FinanceMotionCard />
+      </section>
+      <FinanzUebersicht showToast={showToast} />
+      <FinanzAnalyse />
+      <CsvImport showToast={showToast} />
+      <SchuldenTracker showToast={showToast} />
+      <SparzielTracker showToast={showToast} />
+      <Toast message={message} />
+    </div>
+  );
+}

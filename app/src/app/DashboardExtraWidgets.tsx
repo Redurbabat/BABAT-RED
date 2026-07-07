@@ -1,11 +1,11 @@
 import { useDB } from "../hooks/useDB";
 import { iso } from "../utils/date";
 import { TiltCard } from "../components/wow/TiltCard";
-import { useLiveWetter } from "../features/atlas/hooks/useLiveWetter";
-import { wetterFuer } from "../features/atlas/services/AtlasService";
-import { calcStreak, toggleGewohnheit } from "../features/gewohnheiten/services/GewohnheitenService";
+import { useLiveWetter } from "../apps/home/atlas/hooks/useLiveWetter";
+import { wetterFuer } from "../apps/home/atlas/services/AtlasService";
+import { calcStreak, toggleGewohnheit } from "../apps/projects/gewohnheiten/services/GewohnheitenService";
 import type { TabId } from "./redOsSpaces";
-import { berechneLifeScore } from "../features/lifescore/services/LifeScoreService";
+import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
 
 /* ============================================================
  * 🧩 Zusatz-Widgets fürs Dashboard (Widget-Editor-Registry):

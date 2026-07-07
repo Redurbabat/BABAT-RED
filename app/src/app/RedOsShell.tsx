@@ -2,7 +2,7 @@ import type React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useDB } from "../hooks/useDB";
-import { saveProfil, toggleDark } from "../features/einstellungen/services/EinstellungenService";
+import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
 import { sichtbareSpaces, studioNav } from "./redOsStudio";

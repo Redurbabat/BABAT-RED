@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { Flashcard } from "../../../../database/schema";
 import { gradeColor } from "../../schule/services/SchuleService";
-import { leseRedOs } from "../../../../features/wissen/services/WissenService";
+import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { regelVorschlaege, kiVorschlaege, addKartenAusVorschlaegen, type KartenVorschlag } from "../services/KartenVorschlagService";
 import { dbStore } from "../../../../database/store";
 import {

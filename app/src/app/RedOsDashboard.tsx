@@ -1,19 +1,19 @@
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
-import { AGENTS } from "../features/agenten/data/agents";
-import { leseAgenten } from "../features/agenten/services/AgentConfigService";
-import { AgentenAnpassen } from "../features/agenten/components/AgentenAnpassen";
+import { AGENTS } from "../apps/ai/agenten/data/agents";
+import { leseAgenten } from "../apps/ai/agenten/services/AgentConfigService";
+import { AgentenAnpassen } from "../apps/ai/agenten/components/AgentenAnpassen";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
-import { computeHome, greeting, timeline } from "../features/home/services/HomeService";
+import { computeHome, greeting, timeline } from "../apps/home/home/services/HomeService";
 import { statistik as elektrikerStatistik, elDB } from "../apps/learning/elektriker/services/ElektrikerService";
 import { MotionCard } from "../components/motion/MotionShell";
 import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
-import { berechneLifeScore } from "../features/lifescore/services/LifeScoreService";
-import { verbindungen } from "../features/nexus/services/NexusService";
-import { CeoBriefingCard } from "../features/nexus/components/CeoBriefingCard";
-import { teamBefund } from "../features/agenten/services/TeamAnalyse";
+import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
+import { verbindungen } from "../apps/brain/nexus/services/NexusService";
+import { CeoBriefingCard } from "../apps/brain/nexus/components/CeoBriefingCard";
+import { teamBefund } from "../apps/ai/agenten/services/TeamAnalyse";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { TiltCard } from "../components/wow/TiltCard";
 import { WowOverview } from "../components/wow/WowOverview";
@@ -301,7 +301,7 @@ function TagesZieleWidget() {
 }
 
 /* ===== RED Nexus Widgets (Briefing + Zusammenhänge) =====
- * Das CEO-Briefing lebt als gemeinsame Karte in features/nexus/components/
+ * Das CEO-Briefing lebt als gemeinsame Karte in apps/brain/nexus/components/
  * (Master-Plan R1) und wird hier UND im Council-Space verwendet. */
 function BriefingWidget({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
   return <CeoBriefingCard onNavigate={(tab) => onNavigate(tab as TabId)} />;

@@ -1,6 +1,6 @@
 import type { DB } from "../../../database/schema";
 import { notizPaare } from "../lernen/services/LernenService";
-import { leseRedOs } from "../../../features/wissen/services/WissenService";
+import { leseRedOs } from "../../brain/wissen/services/WissenService";
 
 export type ExamSource = "card" | "note";
 

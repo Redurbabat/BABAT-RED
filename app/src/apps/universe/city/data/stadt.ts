@@ -1,7 +1,7 @@
 import type { DB } from "../../../../database/schema";
 import type { TabId } from "../../../../app/redOsSpaces";
 import type { SzeneModell, SzeneTeil } from "../../explorer3d/typen";
-import { leseRedOs } from "../../../../features/wissen/services/WissenService";
+import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 
 /* ============================================================
  * 🏙 RED City — dein Wissen als Stadt. Jedes Gebäude steht für einen echten

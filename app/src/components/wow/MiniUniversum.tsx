@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../hooks/useDB";
-import { baueUniversum } from "../../features/wissensgraph/UniversumGraph";
+import { baueUniversum } from "../../apps/brain/wissensgraph/UniversumGraph";
 
 /* ============================================================
  * 🌌 Mini-Universum — kleines Dashboard-Widget: dein Daten-Universum

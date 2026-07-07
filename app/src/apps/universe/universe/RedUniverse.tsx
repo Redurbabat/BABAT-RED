@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
-import { berechneLifeScore } from "../../../features/lifescore/services/LifeScoreService";
+import { berechneLifeScore } from "../../home/lifescore/services/LifeScoreService";
 import { SPACES } from "../../../app/redOsSpaces";
 import type { SpaceId, TabId } from "../../../app/redOsSpaces";
 

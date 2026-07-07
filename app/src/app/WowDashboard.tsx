@@ -1,6 +1,6 @@
 import type React from "react";
 import { useState } from "react";
-import { AGENTS } from "../features/agenten/data/agents";
+import { AGENTS } from "../apps/ai/agenten/data/agents";
 import {
   WIDGET_META, leseWidgets, setzeWidgetAn, setzeWidgetGroesse,
   verschiebeWidget, widgetsZuruecksetzen,
@@ -10,17 +10,17 @@ import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidge
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
-import { computeHome, greeting, timeline } from "../features/home/services/HomeService";
-import { berechneLifeScore } from "../features/lifescore/services/LifeScoreService";
+import { computeHome, greeting, timeline } from "../apps/home/home/services/HomeService";
+import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { MiniUniversum } from "../components/wow/MiniUniversum";
 import { TiltCard } from "../components/wow/TiltCard";
 import { GlowRing } from "../components/wow/WowBits";
-import { RedCeoConnectHints } from "../features/ecosystem/components/RedCeoConnectHints";
-import { tageszeit } from "../features/adaptive/tageszeit";
+import { RedCeoConnectHints } from "../apps/settings/ecosystem/components/RedCeoConnectHints";
+import { tageszeit } from "../apps/ai/adaptive/tageszeit";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
-import { ErsteSchritte } from "../features/onboarding/ErsteSchritte";
+import { ErsteSchritte } from "../apps/settings/onboarding/ErsteSchritte";
 
 /* 🪄 RED OS — Dashboard im „Maximal Wow"-Look (Pilot). Nutzt die echten
  * Daten (computeHome/LifeScore/timeline), nur die Optik ist neu: Aurora,

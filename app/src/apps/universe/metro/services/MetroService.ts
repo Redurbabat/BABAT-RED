@@ -1,5 +1,5 @@
 import type { DB } from "../../../../database/schema";
-import { leseRedOs } from "../../../../features/wissen/services/WissenService";
+import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import type { TabId } from "../../../../app/redOsSpaces";
 
 /* ============================================================
