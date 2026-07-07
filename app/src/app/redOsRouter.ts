@@ -23,6 +23,8 @@ const VALID_SPACES: SpaceId[] = [
   "memory",
   "metro",
   "museum",
+  "lab",
+  "story",
 ];
 
 const VALID_TABS: TabId[] = [
