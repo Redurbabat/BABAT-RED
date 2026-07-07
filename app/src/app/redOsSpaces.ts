@@ -30,6 +30,7 @@ export type SpaceId =
   | "budget"
   | "fokus"
   | "wohl"
+  | "alltaghelfer"
   | "studio";
 
 export type TabId =
@@ -92,6 +93,7 @@ export type TabId =
   | "budget"
   | "fokus"
   | "wohl"
+  | "alltaghelfer"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -489,6 +491,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "alltaghelfer",
+    label: "RED Alltag-Helfer",
+    shortLabel: "Alltag",
+    icon: "🧺",
+    accent: "#fb923c",
+    tone: "Kochen & Kontakte",
+    summary: "Rezept-Zutaten auf die Einkaufsliste und kommende Geburtstage im Blick.",
+    tab: "alltaghelfer",
+    nav: [
+      { id: "overview", label: "Helfer", icon: "🧺", tab: "alltaghelfer", description: "Rezept→Einkauf & Geburtstage" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -659,6 +674,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   budget: "budget",
   fokus: "fokus",
   wohl: "wohl",
+  alltaghelfer: "alltaghelfer",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
