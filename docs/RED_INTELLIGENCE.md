@@ -12,6 +12,16 @@ Alle Intelligence-Features lesen/schreiben nur `redOs.notizen` + abgeleitete Dat
 Export oder KI. Kein Server für private Inhalte (Sicherheits-Boden, gilt auch mit
 `RED REDUR`).
 
+## Autonomous-AI-OS-Layer (RED-Max-Report, local-first — `ai`-Domäne)
+Aus `docs/architecture/RED_MAX_ARCHITECTURE.md`. „Kein Agent ohne Trace, kein Commit
+ohne Verifier, keine Autonomie ohne Ledger" — lokal:
+- ⚙️ **RED Ops** (`ai/ops`) — Trace + Kostenschätzung je `kiChat`-Aufruf, Budget-Tiers.
+- 🛡 **RED Trust** (`ai/trust`) — Verifier + Trust-Ledger (watch→queue→auto), Leak-Wächter.
+- 🔁 **RED Conductor** (`ai/conductor`) — autonomer Tick fährt die deterministischen
+  Workflows durchs Verify-Gate; App-Boot 1×/Tag + „Jetzt ticken".
+Kette: **Conductor → Verify-Gate → Ledger** (+ Ops-Trace). Alles unter `redOs`
+(Datenpaket-tabu). Server/Next.js/Python-Rewrite bewusst abgelehnt.
+
 ## Umgesetzt (PRs #238–#242)
 
 | # | Idee | Bereich (Tab) | Kern |
