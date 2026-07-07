@@ -59,6 +59,11 @@ const VALID_SPACES: SpaceId[] = [
   "engineer",
   "electric",
   "labor",
+  "robotics",
+  "drone",
+  "builder",
+  "home3d",
+  "survival",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -153,6 +158,11 @@ const VALID_TABS: TabId[] = [
   "engineer",
   "electric",
   "labor",
+  "robotics",
+  "drone",
+  "builder",
+  "home3d",
+  "survival",
   "realm",
   "autokarten",
   "zeitkapsel",

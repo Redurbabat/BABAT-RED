@@ -108,6 +108,11 @@ const RedGarage = lazy(() => import("../features/garage/RedGarage").then((m) => 
 const RedEngineer = lazy(() => import("../features/engineer/RedEngineer").then((m) => ({ default: m.RedEngineer })));
 const RedElectric = lazy(() => import("../features/electric/RedElectric").then((m) => ({ default: m.RedElectric })));
 const RedLabor = lazy(() => import("../features/lab/RedLabor").then((m) => ({ default: m.RedLabor })));
+const RedRobotics = lazy(() => import("../features/robotics/RedRobotics").then((m) => ({ default: m.RedRobotics })));
+const RedDrone = lazy(() => import("../features/drone/RedDrone").then((m) => ({ default: m.RedDrone })));
+const RedBuilder = lazy(() => import("../features/builder/RedBuilder").then((m) => ({ default: m.RedBuilder })));
+const RedHome = lazy(() => import("../features/home3d/RedHome").then((m) => ({ default: m.RedHome })));
+const RedSurvival = lazy(() => import("../features/survival/RedSurvival").then((m) => ({ default: m.RedSurvival })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -283,6 +288,11 @@ function App() {
         {tab === "engineer" && <RedEngineer showToast={showToast} onNavigate={navigate} />}
         {tab === "electric" && <RedElectric showToast={showToast} onNavigate={navigate} />}
         {tab === "labor" && <RedLabor showToast={showToast} onNavigate={navigate} />}
+        {tab === "robotics" && <RedRobotics showToast={showToast} onNavigate={navigate} />}
+        {tab === "drone" && <RedDrone showToast={showToast} onNavigate={navigate} />}
+        {tab === "builder" && <RedBuilder showToast={showToast} onNavigate={navigate} />}
+        {tab === "home3d" && <RedHome showToast={showToast} onNavigate={navigate} />}
+        {tab === "survival" && <RedSurvival showToast={showToast} onNavigate={navigate} />}
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}

@@ -51,6 +51,11 @@ export type SpaceId =
   | "engineer"
   | "electric"
   | "labor"
+  | "robotics"
+  | "drone"
+  | "builder"
+  | "home3d"
+  | "survival"
   | "studio";
 
 export type TabId =
@@ -134,6 +139,11 @@ export type TabId =
   | "engineer"
   | "electric"
   | "labor"
+  | "robotics"
+  | "drone"
+  | "builder"
+  | "home3d"
+  | "survival"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -804,6 +814,71 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "robotics",
+    label: "RED Robotics",
+    shortLabel: "Robotics",
+    icon: "🤖",
+    accent: "#38bdf8",
+    tone: "Roboter-Explorer",
+    summary: "Roboter aus Modulen: Sensoren, KI-Steuerung, Arme und Räder — wie Maschinen wahrnehmen und handeln.",
+    tab: "robotics",
+    nav: [
+      { id: "overview", label: "Roboter", icon: "🤖", tab: "robotics", description: "Roboter-Explorer" },
+    ],
+  },
+  {
+    id: "drone",
+    label: "RED Drone",
+    shortLabel: "Drone",
+    icon: "🛸",
+    accent: "#22d3ee",
+    tone: "Drohnen-Explorer",
+    summary: "Die Drohne verstehen: Rotoren, Flugregler, GPS und Kamera — die Physik des Fliegens.",
+    tab: "drone",
+    nav: [
+      { id: "overview", label: "Drohne", icon: "🛸", tab: "drone", description: "Drohnen-Explorer" },
+    ],
+  },
+  {
+    id: "builder",
+    label: "RED Builder",
+    shortLabel: "Builder",
+    icon: "🏗",
+    accent: "#f97316",
+    tone: "Bauen & Fabrik",
+    summary: "Bauen, Materialien und Produktionsketten: von Beton und Stahl bis zur Fabrik Erz → Auto.",
+    tab: "builder",
+    nav: [
+      { id: "overview", label: "Bauwelt", icon: "🏗", tab: "builder", description: "Bau-Explorer" },
+    ],
+  },
+  {
+    id: "home3d",
+    label: "RED Home",
+    shortLabel: "Home",
+    icon: "🏠",
+    accent: "#f472b6",
+    tone: "Zuhause-Explorer",
+    summary: "Das Zuhause entdecken: Räume, Smart Home und Energie — Ideen für Komfort und Effizienz.",
+    tab: "home3d",
+    nav: [
+      { id: "overview", label: "Zuhause", icon: "🏠", tab: "home3d", description: "Home-Explorer" },
+    ],
+  },
+  {
+    id: "survival",
+    label: "RED Survival",
+    shortLabel: "Survival",
+    icon: "🧭",
+    accent: "#84cc16",
+    tone: "Überlebenswissen",
+    summary: "Grundwissen für den Notfall: Erste Hilfe, Orientierung, Wasser, Feuer und Schutz.",
+    tab: "survival",
+    nav: [
+      { id: "overview", label: "Szenarien", icon: "🧭", tab: "survival", description: "Survival-Explorer" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -995,6 +1070,11 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   engineer: "engineer",
   electric: "electric",
   labor: "labor",
+  robotics: "robotics",
+  drone: "drone",
+  builder: "builder",
+  home3d: "home3d",
+  survival: "survival",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
