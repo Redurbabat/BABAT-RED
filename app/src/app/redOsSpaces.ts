@@ -151,6 +151,7 @@ export type TabId =
   | "survival"
   | "verbunden"
   | "digitaltwin"
+  | "reasoning"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -283,6 +284,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   survival: "survival",
   verbunden: "verbunden",
   digitaltwin: "digitaltwin",
+  reasoning: "knowledge",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
