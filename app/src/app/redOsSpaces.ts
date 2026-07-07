@@ -160,6 +160,9 @@ export type TabId =
   | "zwilling"
   | "zeitmaschine"
   | "entscheidung"
+  | "ops"
+  | "trust"
+  | "conductor"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -301,6 +304,9 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   zwilling: "knowledge",
   zeitmaschine: "dashboard",
   entscheidung: "council",
+  ops: "council",
+  trust: "council",
+  conductor: "council",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
