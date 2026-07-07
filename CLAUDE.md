@@ -359,6 +359,25 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   im Replay NIE auf (E2E-Leak-Check). Intelligence-Suite jetzt: Twin · MemoryRank ·
   DNA · Verbindungen · Wissenslücken · Essenz (Brain) + Decision Sim (AI) +
   Zeitmaschine (Home). Doku: `docs/RED_INTELLIGENCE.md`.
+- **Session 2026-07-07 „RED Max AI-OS" (PRs #248–#252):** Nutzer-Report „RED
+  Max Research Report" (PDF, `docs/reports/`) — Autonomous-AI-OS-Architektur —
+  **local-first umgesetzt** (nicht der Server-Rewrite!). Doku
+  `docs/architecture/RED_MAX_ARCHITECTURE.md` (adopt/reject-Tabelle; Supabase-
+  Backplane/Next.js/Python bewusst abgelehnt = Sicherheits-Boden). Neu, alle in
+  der **`ai`-Domäne**, alles unter `redOs` (Datenpaket-tabu): ⚙️ **RED Ops**
+  (`ai/ops`, Report „ops/costs") — **ein Choke-Point um `kiChat`** protokolliert
+  jeden LLM-Aufruf (Token-Schätzung chars/4 + Report-Kostenformel 10·in_M+50·out_M)
+  in `redOs.ops`; Budget-Tiers Hobby/Startup/Production. 🛡 **RED Trust**
+  (`ai/trust`, „loop/verify") — deterministische Verifier (leer/ungültig +
+  IMMER Privat-Leak-Wächter Passwort/Key/Tresor) + **Trust-Ledger**
+  (`berechneTier` watch→queue→auto: ≥10 Läufe & ≥90 % ok → auto) +
+  `mitVerifizierung()`-Gate; eingehängt in `laufeAutomationen`. 🔁 **RED
+  Conductor** (`ai/conductor`, „loop/conductor") — `tick()` fährt Morning Brief/
+  Vault-Cleanup/Discover/Recall/Autopilot durchs Gate, verbucht im Ledger;
+  App-Boot-Hook 1×/Tag + „Jetzt ticken". ⚠️ **Kette: Conductor → Verify-Gate →
+  Ledger, Ops-Trace für KI.** Neue redOs-States (ops/trust/conductor) in schema.ts
+  + selbstheilende `xState(db)`-Fns (Muster autoState). Doku:
+  `docs/architecture/RED_MAX_ARCHITECTURE.md`.
 
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
