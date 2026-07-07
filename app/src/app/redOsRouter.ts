@@ -52,6 +52,8 @@ const VALID_SPACES: SpaceId[] = [
   "space",
   "earth",
   "ocean",
+  "galerie",
+  "city",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -139,6 +141,8 @@ const VALID_TABS: TabId[] = [
   "space",
   "earth",
   "ocean",
+  "galerie",
+  "city",
   "realm",
   "autokarten",
   "zeitkapsel",

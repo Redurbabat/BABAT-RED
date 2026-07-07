@@ -44,6 +44,8 @@ export type SpaceId =
   | "space"
   | "earth"
   | "ocean"
+  | "galerie"
+  | "city"
   | "studio";
 
 export type TabId =
@@ -120,6 +122,8 @@ export type TabId =
   | "space"
   | "earth"
   | "ocean"
+  | "galerie"
+  | "city"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -699,6 +703,32 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "galerie",
+    label: "RED Galerie",
+    shortLabel: "Galerie",
+    icon: "🏛",
+    accent: "#e8b339",
+    tone: "Das Wissens-Museum",
+    summary: "Kuratierte Themen-Flügel: Dinosaurier, Raumfahrt, Kunst, Technik, Geschichte.",
+    tab: "galerie",
+    nav: [
+      { id: "overview", label: "Ausstellung", icon: "🏛", tab: "galerie", description: "Wissens-Museum" },
+    ],
+  },
+  {
+    id: "city",
+    label: "RED City",
+    shortLabel: "City",
+    icon: "🏙",
+    accent: "#a78bfa",
+    tone: "Wissen als Stadt",
+    summary: "Deine Daten als Stadt — Gebäude wachsen mit dem Wissen; Antippen öffnet den Bereich.",
+    tab: "city",
+    nav: [
+      { id: "overview", label: "Stadt", icon: "🏙", tab: "city", description: "Wissens-Stadt" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -883,6 +913,8 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   space: "space",
   earth: "earth",
   ocean: "ocean",
+  galerie: "galerie",
+  city: "city",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
