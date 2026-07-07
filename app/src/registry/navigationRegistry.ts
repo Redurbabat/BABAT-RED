@@ -150,6 +150,7 @@ export const DOMAINS: NavDomain[] = [
   {
     id: "ai", label: "AI Council", shortLabel: "AI", icon: "🤖", accent: "#22d3ee", tone: "Agenten & Reasoning",
     module: [
+      { tab: "redos", label: "RED OS", icon: "🖥" },
       { tab: "council", label: "Rat", icon: "🤖" },
       { tab: "redai", label: "RED AI", icon: "💬" },
       { tab: "rat", label: "Council", icon: "⚖️" },
