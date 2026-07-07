@@ -24,7 +24,9 @@ Export oder KI. Kein Server für private Inhalte (Sicherheits-Boden, gilt auch m
 | 12 | Memory Heatmap | in MemoryRank/DNA | Themen nach kumuliertem Rang (Chip-Größe = Gewicht). |
 | 4 | AI Council | `ai/rat` | Multi-Agenten-Debatte (existierte; Decision Sim reicht Fragen hinein). |
 | 11 | AI schreibt Notizen | `brain/reasoning` | Rückkopplungsschleife (Morning Brief/Weekly/Meeting/Decision). |
-| 30 | Digital Twin (kognitiv) | Knowledge DNA (Grundstein) | Denk-Modell aus Notizen; wächst mit MemoryRank/DNA/Connections. |
+| 30 | **Digital Twin (kognitiv)** | `brain/twin` (RED Twin) | Flaggschiff-Cockpit, fusioniert alle Services; Brain-Landing. |
+| 21 | **Goal Gravity** | im RED Twin | Welche Gewohnheiten/Notizen je Ziel wirklich „ziehen". |
+| 2/6 | **Zeitmaschine / Life Replay** | `home/zeitmaschine` | Monats-Zeitleiste aus allen nicht-privaten Daten. |
 
 ## Bereits vorhanden (frühere Sessions)
 Universe Map (#22, `universe`/`wissensgraph`), Personal Wikipedia (#10, Wissen +
@@ -32,13 +34,11 @@ Universe Map (#22, `universe`/`wissensgraph`), Personal Wikipedia (#10, Wissen +
 Szene (`universe/digitaltwin` — physisch, nicht kognitiv).
 
 ## Nächste sinnvolle, lokal-deterministische Bausteine
-- **#23 Memory Compression** — Pyramide: alle Notizen → Kernideen (Top-MemoryRank) →
-  Prinzipien (Top-Themen) → 1 Philosophie.
 - **#15 Contradiction Finder** — themengleiche Notizen mit gegensätzlichen Aussagen.
-- **#7 Future Memory / #21 Goal Gravity** — Ziel rückwärts in tägliche Hebel zerlegen
-  (baut auf RED Path).
-- **#2 Zeitmaschine / #6 Life Replay** — Zeitfenster über alle (nicht-privaten) Daten.
-- **#20 Energy Graph** — Produktivität nach Tageszeit aus Zeitstempeln.
+- **#7 Future Memory** — Ziel rückwärts in fehlende Fähigkeiten/Bücher/Projekte zerlegen.
+- **#20 Energy Graph** — Produktivität nach Tageszeit/Wochentag aus Zeitstempeln.
+- **#26 Personal Operating Manual** — RED schreibt ein Handbuch über dich (aus Mustern).
+- **#28 Autonomous Researcher** — braucht Live-KI + Netz (in der Sandbox nicht testbar).
 
 ## Architektur-Merke
 Neue Analyse-Services stützen sich IMMER auf vorhandene Primitive

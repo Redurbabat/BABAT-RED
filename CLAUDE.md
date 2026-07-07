@@ -346,6 +346,19 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Services IMMER auf vorhandene Primitive stützen (MemoryRankService/KnowledgeDna/
   WissenService), nicht doppeln. Top-3-Nutzer-Vision (MemoryRank · AI Council +
   Decision Sim · Digital Twin/Knowledge DNA) damit abgedeckt.
+- **Session 2026-07-07 „RED Twin + Zeitmaschine" (PRs #245–#246, „grosse
+  änderungen"):** 🪞 **RED Twin** (`brain/twin`, `CognitiveTwinService.baueTwin`)
+  = kognitiver Digital-Zwilling (#30), fusioniert ALLE Intelligence-Services zu
+  EINEM Cockpit: Denk-Profil + größter Hebel heute + **Ziel-Gravitation (#21,
+  Ziel × Gewohnheiten/Notizen)** + Kern-Notizen + abgeleitete Risiken + frische
+  Verbindung + offene Entscheidungen. **Ist jetzt die Landing-Seite der Brain-
+  Domäne** (erstes Modul in navigationRegistry → `domainHome`). ⏳ **Zeitmaschine**
+  (`home/zeitmaschine`, `LifeReplayService.baueReplay`) = Life Replay (#2/#6):
+  Monats-Zeitleiste aus Notizen/Gewohnheiten/Finanzen/Terminen/Zielen mit Monats-
+  Navigator. ⚠️ **Privat-Ausschluss verifiziert:** Tagebuch/Tresor/Intima tauchen
+  im Replay NIE auf (E2E-Leak-Check). Intelligence-Suite jetzt: Twin · MemoryRank ·
+  DNA · Verbindungen · Wissenslücken · Essenz (Brain) + Decision Sim (AI) +
+  Zeitmaschine (Home). Doku: `docs/RED_INTELLIGENCE.md`.
 
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
