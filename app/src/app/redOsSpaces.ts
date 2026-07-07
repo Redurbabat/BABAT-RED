@@ -27,6 +27,7 @@ export type SpaceId =
   | "lernlabor"
   | "werkstatt"
   | "sprachlabor"
+  | "budget"
   | "studio";
 
 export type TabId =
@@ -86,6 +87,7 @@ export type TabId =
   | "lernlabor"
   | "werkstatt"
   | "sprachlabor"
+  | "budget"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -444,6 +446,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "budget",
+    label: "RED Budget",
+    shortLabel: "Budget",
+    icon: "💰",
+    accent: "#22c55e",
+    tone: "Umschlag-Budgets",
+    summary: "Monatsbudgets je Kategorie, Abo-Erkennung und Bilanz-Verlauf.",
+    tab: "budget",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "💰", tab: "budget", description: "Budgets, Abos, Verlauf" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -611,6 +626,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   lernlabor: "lernlabor",
   werkstatt: "werkstatt",
   sprachlabor: "sprachlabor",
+  budget: "budget",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
