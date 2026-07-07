@@ -26,6 +26,7 @@ export type SpaceId =
   | "arena"
   | "lernlabor"
   | "werkstatt"
+  | "sprachlabor"
   | "studio";
 
 export type TabId =
@@ -84,6 +85,7 @@ export type TabId =
   | "arena"
   | "lernlabor"
   | "werkstatt"
+  | "sprachlabor"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -429,6 +431,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "sprachlabor",
+    label: "RED Sprachlabor",
+    shortLabel: "Sprachlabor",
+    icon: "🎧",
+    accent: "#2dd4bf",
+    tone: "Hören & Sätze",
+    summary: "Hörquiz und Satz-Trainer über deine LEXIS-Wörter.",
+    tab: "sprachlabor",
+    nav: [
+      { id: "overview", label: "Übungen", icon: "🎧", tab: "sprachlabor", description: "Hörquiz & Satz-Trainer" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -595,6 +610,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   arena: "arena",
   lernlabor: "lernlabor",
   werkstatt: "werkstatt",
+  sprachlabor: "sprachlabor",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).

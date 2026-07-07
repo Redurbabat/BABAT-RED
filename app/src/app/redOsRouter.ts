@@ -34,6 +34,7 @@ const VALID_SPACES: SpaceId[] = [
   "arena",
   "lernlabor",
   "werkstatt",
+  "sprachlabor",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -103,6 +104,7 @@ const VALID_TABS: TabId[] = [
   "arena",
   "lernlabor",
   "werkstatt",
+  "sprachlabor",
   "realm",
   "autokarten",
   "zeitkapsel",
