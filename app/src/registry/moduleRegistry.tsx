@@ -125,6 +125,7 @@ const RedKnowledgeDna = lazy(() => import("../apps/brain/dna/RedKnowledgeDna").t
 const RedConnectionFinder = lazy(() => import("../apps/brain/verbindungen/RedConnectionFinder").then((m) => ({ default: m.RedConnectionFinder })));
 const RedMissingKnowledge = lazy(() => import("../apps/brain/luecken/RedMissingKnowledge").then((m) => ({ default: m.RedMissingKnowledge })));
 const RedDecisionSim = lazy(() => import("../apps/ai/entscheidung/RedDecisionSim").then((m) => ({ default: m.RedDecisionSim })));
+const RedMemoryCompression = lazy(() => import("../apps/brain/essenz/RedMemoryCompression").then((m) => ({ default: m.RedMemoryCompression })));
 
 /** tab → Render-Thunk. Props je Modul exakt wie zuvor in App.tsx. */
 export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
@@ -212,6 +213,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   verbindungen: (c) => <RedConnectionFinder showToast={c.showToast} onNavigate={c.navigate} />,
   luecken: (c) => <RedMissingKnowledge showToast={c.showToast} onNavigate={c.navigate} />,
   entscheidung: (c) => <RedDecisionSim showToast={c.showToast} onNavigate={c.navigate} />,
+  essenz: (c) => <RedMemoryCompression showToast={c.showToast} onNavigate={c.navigate} />,
 
   documents: (c) => <DocumentsSpaceDashboard onNavigate={c.navigate} />,
   dokumente: (c) => <DokumenteView showToast={c.showToast} />,

@@ -69,6 +69,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "dna", label: "Knowledge DNA", icon: "🧬" },
       { tab: "verbindungen", label: "Verbindungen", icon: "🔗" },
       { tab: "luecken", label: "Wissenslücken", icon: "🧭" },
+      { tab: "essenz", label: "Essenz", icon: "🔺" },
       { tab: "wissensgraph", label: "Graph", icon: "🕸" },
       { tab: "gargantua", label: "Gargantua", icon: "🌌" },
       { tab: "memory", label: "Memory", icon: "💾" },
