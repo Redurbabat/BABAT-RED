@@ -22,6 +22,7 @@ export type SpaceId =
   | "explorer"
   | "puzzle"
   | "tutor"
+  | "automationen"
   | "studio";
 
 export type TabId =
@@ -76,6 +77,7 @@ export type TabId =
   | "explorer"
   | "puzzle"
   | "tutor"
+  | "automationen"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -369,6 +371,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "automationen",
+    label: "RED Automations",
+    shortLabel: "Automations",
+    icon: "⚙️",
+    accent: "#22c55e",
+    tone: "wenn → dann",
+    summary: "Einfache lokale Regeln, die für dich mitdenken — transparent & abschaltbar.",
+    tab: "automationen",
+    nav: [
+      { id: "overview", label: "Regeln", icon: "⚙️", tab: "automationen", description: "Regeln ein/aus, Status, Protokoll" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -531,6 +546,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   explorer: "explorer",
   puzzle: "puzzle",
   tutor: "tutor",
+  automationen: "automationen",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).

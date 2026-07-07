@@ -339,6 +339,9 @@ export interface RedOs {
   /** 🎓 RED Tutor — Fortschritt je Lektion: Liste erledigter Block-IDs.
    * Additiv/optional; selbstheilend im TutorService. */
   tutor?: { fortschritt: Record<string, string[]> };
+  /** ⚙️ RED Automations — Ein/Aus + letzte Ausführung je Regel (Katalog in
+   * features/automationen/data). Additiv/optional; selbstheilend. */
+  automationen?: { regeln: Record<string, { aktiv: boolean; letzteAusfuehrung?: string }> };
 }
 
 /* ===== ❤️ RED Intima (18+ Bildung — privat) ===== */
