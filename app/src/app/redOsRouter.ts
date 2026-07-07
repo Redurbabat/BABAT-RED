@@ -43,6 +43,7 @@ const VALID_SPACES: SpaceId[] = [
   "wrapped",
   "erfolge",
   "pings",
+  "neu",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -121,6 +122,7 @@ const VALID_TABS: TabId[] = [
   "wrapped",
   "erfolge",
   "pings",
+  "neu",
   "realm",
   "autokarten",
   "zeitkapsel",

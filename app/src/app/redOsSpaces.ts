@@ -35,6 +35,7 @@ export type SpaceId =
   | "wrapped"
   | "erfolge"
   | "pings"
+  | "neu"
   | "studio";
 
 export type TabId =
@@ -102,6 +103,7 @@ export type TabId =
   | "wrapped"
   | "erfolge"
   | "pings"
+  | "neu"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -564,6 +566,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "neu",
+    label: "Was ist neu",
+    shortLabel: "Neu",
+    icon: "🆕",
+    accent: "#c084fc",
+    tone: "Changelog",
+    summary: "Die zuletzt gebauten Bereiche — mit Direktsprung.",
+    tab: "neu",
+    nav: [
+      { id: "overview", label: "Neu", icon: "🆕", tab: "neu", description: "Was ist neu in RED" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -739,6 +754,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   wrapped: "wrapped",
   erfolge: "erfolge",
   pings: "pings",
+  neu: "neu",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
