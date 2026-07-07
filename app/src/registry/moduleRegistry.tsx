@@ -130,6 +130,10 @@ const RedCompound = lazy(() => import("../apps/brain/zins/RedCompound").then((m)
 const RedWiki = lazy(() => import("../apps/brain/wiki/RedWiki").then((m) => ({ default: m.RedWiki })));
 const RedManual = lazy(() => import("../apps/brain/handbuch/RedManual").then((m) => ({ default: m.RedManual })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
+const RedMentor = lazy(() => import("../apps/brain/mentor/RedMentor").then((m) => ({ default: m.RedMentor })));
+const RedShadow = lazy(() => import("../apps/brain/muster/RedShadow").then((m) => ({ default: m.RedShadow })));
+const RedBookLink = lazy(() => import("../apps/brain/lesestoff/RedBookLink").then((m) => ({ default: m.RedBookLink })));
+const RedThinkingGraph = lazy(() => import("../apps/brain/gedankenkette/RedThinkingGraph").then((m) => ({ default: m.RedThinkingGraph })));
 const RedDecisionSim = lazy(() => import("../apps/ai/entscheidung/RedDecisionSim").then((m) => ({ default: m.RedDecisionSim })));
 const RedMemoryCompression = lazy(() => import("../apps/brain/essenz/RedMemoryCompression").then((m) => ({ default: m.RedMemoryCompression })));
 const RedTwin = lazy(() => import("../apps/brain/twin/RedTwin").then((m) => ({ default: m.RedTwin })));
@@ -232,6 +236,10 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   wiki: (c) => <RedWiki showToast={c.showToast} onNavigate={c.navigate} />,
   handbuch: (c) => <RedManual showToast={c.showToast} onNavigate={c.navigate} />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
+  mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
+  muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,
+  lesestoff: (c) => <RedBookLink showToast={c.showToast} onNavigate={c.navigate} />,
+  gedankenkette: (c) => <RedThinkingGraph showToast={c.showToast} onNavigate={c.navigate} />,
   entscheidung: (c) => <RedDecisionSim showToast={c.showToast} onNavigate={c.navigate} />,
   ops: (c) => <RedOps showToast={c.showToast} onNavigate={c.navigate} />,
   trust: (c) => <RedTrust showToast={c.showToast} onNavigate={c.navigate} />,
