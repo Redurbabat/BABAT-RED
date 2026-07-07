@@ -11,6 +11,7 @@ import { spaceFromTab } from "./redOsSpaces";
 import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
 import { getLook } from "../settings/redLook";
 import { GlobalShortcuts } from "../features/shortcuts/GlobalShortcuts";
+import { lesePalette, wendePaletteAn } from "../features/palette/PaletteService";
 
 /* Module laden erst beim Öffnen (Code-Splitting) — kleineres Start-Bundle.
  * Audit D2: auch Dashboard + Space-Übersichten sind lazy — sie ziehen die
@@ -92,6 +93,7 @@ const RedWrapped = lazy(() => import("../features/wrapped/RedWrapped").then((m) 
 const RedErfolge = lazy(() => import("../features/erfolge/RedErfolge").then((m) => ({ default: m.RedErfolge })));
 const RedPings = lazy(() => import("../features/pings/RedPings").then((m) => ({ default: m.RedPings })));
 const RedNeu = lazy(() => import("../features/neu/RedNeu").then((m) => ({ default: m.RedNeu })));
+const RedPalette = lazy(() => import("../features/palette/RedPalette").then((m) => ({ default: m.RedPalette })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -142,6 +144,7 @@ function App() {
     // Agenten-Tagesroutine dynamisch laden — der Agenten-Baum bleibt so
     // aus dem Start-Bundle (Audit D2); Theme sofort (kein Flackern).
     wendeAktivesThemeAn(dbStore.getSnapshot());
+    wendePaletteAn(lesePalette(dbStore.getSnapshot()));
     import("../features/agenten/services/AutomationService")
       .then((m) => dbStore.update(m.dailyBrainUpdate()))
       .catch(() => {});
@@ -251,6 +254,7 @@ function App() {
         {tab === "erfolge" && <RedErfolge showToast={showToast} onNavigate={navigate} />}
         {tab === "pings" && <RedPings showToast={showToast} onNavigate={navigate} />}
         {tab === "neu" && <RedNeu showToast={showToast} onNavigate={navigate} />}
+        {tab === "palette" && <RedPalette showToast={showToast} onNavigate={navigate} />}
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}
