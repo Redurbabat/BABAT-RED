@@ -120,6 +120,7 @@ const RedVerbunden = lazy(() => import("../apps/universe/verbunden/RedVerbunden"
 const RedDigitalTwin = lazy(() => import("../apps/universe/digitaltwin/RedDigitalTwin").then((m) => ({ default: m.RedDigitalTwin })));
 const RedRealm = lazy(() => import("../apps/universe/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedReasoning = lazy(() => import("../apps/brain/reasoning/RedReasoning").then((m) => ({ default: m.RedReasoning })));
+const RedMemoryRank = lazy(() => import("../apps/brain/memoryrank/RedMemoryRank").then((m) => ({ default: m.RedMemoryRank })));
 
 /** tab → Render-Thunk. Props je Modul exakt wie zuvor in App.tsx. */
 export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
@@ -202,6 +203,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   knowledge: (c) => <WissenView showToast={c.showToast} onNavigate={c.navigate} />,
   wissen: (c) => <WissenView showToast={c.showToast} onNavigate={c.navigate} />,
   reasoning: (c) => <RedReasoning showToast={c.showToast} onNavigate={c.navigate} />,
+  memoryrank: (c) => <RedMemoryRank showToast={c.showToast} onNavigate={c.navigate} />,
 
   documents: (c) => <DocumentsSpaceDashboard onNavigate={c.navigate} />,
   dokumente: (c) => <DokumenteView showToast={c.showToast} />,
