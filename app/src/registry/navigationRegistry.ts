@@ -63,6 +63,7 @@ export const DOMAINS: NavDomain[] = [
   {
     id: "brain", label: "Brain", shortLabel: "Brain", icon: "🧠", accent: "#a78bfa", tone: "Zweites Gehirn",
     module: [
+      { tab: "zwilling", label: "RED Twin", icon: "🪞" },
       { tab: "wissen", label: "Notizen", icon: "🧠" },
       { tab: "reasoning", label: "Reasoning", icon: "🔁" },
       { tab: "memoryrank", label: "MemoryRank", icon: "🏅" },
