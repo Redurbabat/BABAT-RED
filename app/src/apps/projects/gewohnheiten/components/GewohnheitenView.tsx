@@ -23,7 +23,9 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
   const [name, setName] = useState("");
   const [ico, setIco] = useState("");
 
-  const gwh = db.gewohnheiten;
+  // Altdaten-Schutz: fehlt checks, mit leerem Array anzeigen (Mutationen laufen
+  // ohnehin per id über den Service, der die echte DB heilt).
+  const gwh = (db.gewohnheiten || []).map((g) => (g.checks ? g : { ...g, checks: [] }));
   const today = iso(new Date());
   const done = gwh.filter((g) => g.checks.includes(today)).length;
   const pct = gwh.length ? Math.round((done / gwh.length) * 100) : 0;
