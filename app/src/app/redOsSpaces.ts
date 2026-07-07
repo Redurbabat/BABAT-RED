@@ -156,6 +156,9 @@ export type TabId =
   | "dna"
   | "verbindungen"
   | "luecken"
+  | "widerspruch"
+  | "chancen"
+  | "zins"
   | "essenz"
   | "zwilling"
   | "zeitmaschine"
@@ -303,6 +306,9 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   dna: "knowledge",
   verbindungen: "knowledge",
   luecken: "knowledge",
+  widerspruch: "knowledge",
+  chancen: "knowledge",
+  zins: "knowledge",
   essenz: "knowledge",
   zwilling: "knowledge",
   zeitmaschine: "dashboard",
