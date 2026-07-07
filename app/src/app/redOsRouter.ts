@@ -173,6 +173,7 @@ const VALID_TABS: TabId[] = [
   "verbindungen",
   "luecken",
   "essenz",
+  "zwilling",
   "entscheidung",
   "realm",
   "autokarten",
