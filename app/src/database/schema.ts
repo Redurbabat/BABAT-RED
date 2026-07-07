@@ -360,6 +360,8 @@ export interface RedOs {
   /** 🌿 RED Wohl — privates Stimmungs-/Energie-Tagebuch (bleibt privat wie
    * Tagebuch: nie an KI/Export). Additiv/optional; selbstheilend. */
   wohl?: { eintraege: { datum: string; stimmung: number; energie: number; notiz: string }[] };
+  /** 🔎 RED Suche — gespeicherte Suchanfragen. Additiv/optional. */
+  savedSearches?: string[];
 }
 
 /* ===== ❤️ RED Intima (18+ Bildung — privat) ===== */
