@@ -31,6 +31,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "missionen", label: "Missionen", icon: "🎯" },
       { tab: "statistik", label: "Statistik", icon: "📊" },
       { tab: "wochenfilm", label: "Wochenfilm", icon: "🎬" },
+      { tab: "zeitmaschine", label: "Zeitmaschine", icon: "⏳" },
       { tab: "zeitkapsel", label: "Zeitkapsel", icon: "🕰" },
       { tab: "atlas", label: "Atlas", icon: "🗺" },
       { tab: "neu", label: "Neu", icon: "🆕" },
