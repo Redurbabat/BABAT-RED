@@ -96,6 +96,7 @@ const RedNeu = lazy(() => import("../features/neu/RedNeu").then((m) => ({ defaul
 const RedPalette = lazy(() => import("../features/palette/RedPalette").then((m) => ({ default: m.RedPalette })));
 const RedKonjugation = lazy(() => import("../features/konjugation/RedKonjugation").then((m) => ({ default: m.RedKonjugation })));
 const RedSprachreport = lazy(() => import("../features/sprachreport/RedSprachreport").then((m) => ({ default: m.RedSprachreport })));
+const RedWochenplan = lazy(() => import("../features/wochenplan/RedWochenplan").then((m) => ({ default: m.RedWochenplan })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -259,6 +260,7 @@ function App() {
         {tab === "palette" && <RedPalette showToast={showToast} onNavigate={navigate} />}
         {tab === "konjugation" && <RedKonjugation showToast={showToast} onNavigate={navigate} />}
         {tab === "sprachreport" && <RedSprachreport showToast={showToast} onNavigate={navigate} />}
+        {tab === "wochenplan" && <RedWochenplan showToast={showToast} onNavigate={navigate} />}
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}
