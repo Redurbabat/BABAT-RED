@@ -1,0 +1,16 @@
+{
+  "name": "red-mcp-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lokaler read-only stdio-MCP-Server für das RED-Datenpaket (RED_MCP_PLAN M2). Opt-in — bewusst nicht ins App-Bundle vendored.",
+  "bin": { "red-mcp-server": "./red-mcp-server.mjs" },
+  "scripts": {
+    "start": "node red-mcp-server.mjs",
+    "test": "node redVaultReader.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0"
+  }
+}

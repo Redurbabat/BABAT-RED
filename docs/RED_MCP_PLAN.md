@@ -1,6 +1,6 @@
 # RED MCP-Plan — Claude-Zugriff auf RED-Daten (Phase A, Konzept)
 
-> Status: **M0 aktiv, M1 umgesetzt (2026-07-04), M2 vorgemerkt.** Gehört zu `AI_STACK.md` (Eintrag „MCP").
+> Status: **M0 aktiv, M1 umgesetzt (2026-07-04), M2 umgesetzt (2026-07-07, `tools/mcp/`, opt-in).** Gehört zu `AI_STACK.md` (Eintrag „MCP").
 > Prinzip bleibt: nichts installieren, bevor der Auslöser eintritt. Dieses Dokument
 > definiert den Auslöser, die Architektur und die Sicherheitsregeln, damit die
 > Umsetzung später klein und sauber wird.
@@ -43,14 +43,17 @@ API-Keys (`redOs`). Code: `app/src/features/einstellungen/services/DatenpaketExp
 **Nutzung:** Ordner z. B. neben dem Obsidian-Vault anlegen („RED-Datenpaket"),
 nach Datenänderungen erneut exportieren, dann Claude Code im Ordner fragen.
 
-### Stufe M2 — echter lokaler MCP-Server (nur wenn M1 nicht mehr reicht)
-Ein kleiner eigener MCP-Server (TypeScript, offizielles SDK
-`@modelcontextprotocol/sdk`), der den Export-Ordner als **read-only Tools**
-anbietet (`kalender_lesen`, `notizen_suchen`, …). Läuft nur lokal (stdio),
-kein Netzwerk-Port.
-- Auslöser: strukturierte Abfragen/Suche, die mit reinen Dateien unpraktisch werden,
-  oder Anbindung an Claude Desktop.
-- Erst hier wird überhaupt etwas installiert (nur das offizielle Anthropic-SDK).
+### Stufe M2 — echter lokaler MCP-Server ✅ UMGESETZT (`tools/mcp/`, opt-in)
+Umsetzung des RED-Max-Report-Bausteins „MCP Server + TS SDK". Ein kleiner eigener
+MCP-Server (offizielles SDK `@modelcontextprotocol/sdk`), der den Export-Ordner als
+**read-only Tools** anbietet: `red_list_dateien`, `red_read_datei`, `red_suche`.
+Läuft nur lokal (**stdio, kein Netzwerk-Port**).
+- **Dateien:** `tools/mcp/redVaultReader.mjs` (SDK-freier, eigenständig getesteter
+  Kern mit Privat-Blockliste + Traversal-Schutz), `tools/mcp/red-mcp-server.mjs`
+  (dünner SDK-Wrapper), `tools/mcp/README.md` (Einrichtung), `redVaultReader.test.mjs`.
+- **Opt-in, nicht vendored:** das SDK wird erst per `npm install` in `tools/mcp/`
+  geholt, wenn der Nutzer den Server nutzen will (RED-Prinzip „nichts auf Vorrat").
+- Blockliste: `tresor·tagebuch·passwort·intima·secret·key·.env` werden NIE gelesen.
 
 ## 4. Sicherheitsregeln (nicht verhandelbar)
 
