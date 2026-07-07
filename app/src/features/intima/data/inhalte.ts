@@ -169,6 +169,246 @@ export const THEMEN: IntimaThema[] = [
       },
     ],
   },
+  {
+    id: "anatomie",
+    icon: "🫀",
+    titel: "Körper & Anatomie",
+    unterzeile: "Geschlechtsorgane, Zyklus-Anatomie, Fakten sachlich erklärt",
+    artikel: [
+      {
+        id: "ana-weiblich",
+        titel: "Weibliche Anatomie (Grundlagen)",
+        kurz: "Eierstöcke, Gebärmutter, Zyklus — sachlich erklärt.",
+        phasen: ["jugend", "erwachsen"],
+        absaetze: [
+          "Zu den inneren Geschlechtsorganen zählen Eierstöcke, Eileiter, Gebärmutter und Scheide. Die Eierstöcke bilden Eizellen und Hormone (Östrogen, Progesteron).",
+          "Zur Zyklusmitte reift eine Eizelle heran und wird beim Eisprung freigesetzt. Die Gebärmutterschleimhaut baut sich auf und wird bei ausbleibender Befruchtung mit der Menstruation abgestoßen.",
+          "Anatomie ist von Mensch zu Mensch verschieden — es gibt kein „normales“ Aussehen. Wissen über den eigenen Körper stärkt Selbstbestimmung und Gesundheit.",
+        ],
+        tipp: "Der eigene Körper ist kein Tabu — ihn zu kennen ist ein Teil der Gesundheit.",
+      },
+      {
+        id: "ana-maennlich",
+        titel: "Männliche Anatomie (Grundlagen)",
+        kurz: "Hoden, Samenwege, Hormone — sachlich erklärt.",
+        phasen: ["jugend", "erwachsen"],
+        absaetze: [
+          "Zu den männlichen Geschlechtsorganen gehören Hoden, Nebenhoden, Samenleiter und Penis. In den Hoden werden Spermien und das Hormon Testosteron gebildet.",
+          "Die Spermienbildung beginnt in der Pubertät und läuft danach fortlaufend. Testosteron steuert u. a. Muskelaufbau, Stimme und Körperbehaarung.",
+          "Auch hier gilt: Form und Größe variieren stark und sagen nichts über Gesundheit oder Fähigkeiten aus.",
+        ],
+      },
+      {
+        id: "ana-vielfalt",
+        titel: "Vielfalt & Körperbild",
+        kurz: "Kein Körper gleicht dem anderen — und das ist normal.",
+        phasen: ["jugend", "erwachsen", "eltern"],
+        absaetze: [
+          "Menschen unterscheiden sich in Körperbau, Entwicklungstempo und Merkmalen. Auch geschlechtliche Vielfalt (u. a. intergeschlechtliche Menschen) gehört zur menschlichen Wirklichkeit.",
+          "Idealbilder aus Medien und Werbung sind oft bearbeitet und nicht die Realität. Ein gesundes Körperbild bedeutet, den eigenen Körper zu respektieren statt ihn zu vergleichen.",
+        ],
+        tipp: "Vergleiche mit bearbeiteten Bildern schaden dem Selbstwert — Realität ist vielfältig.",
+      },
+    ],
+  },
+  {
+    id: "hormone",
+    icon: "⚗️",
+    titel: "Hormone & Pubertät",
+    unterzeile: "Botenstoffe, Entwicklung, Stimmungen verstehen",
+    artikel: [
+      {
+        id: "hor-was",
+        titel: "Was Hormone tun",
+        kurz: "Botenstoffe, die Körper und Gefühle steuern.",
+        phasen: ["jugend", "erwachsen"],
+        absaetze: [
+          "Hormone sind Botenstoffe, die über das Blut wirken und viele Vorgänge steuern: Wachstum, Zyklus, Schlaf, Appetit und Stimmung.",
+          "In der Pubertät steigen Geschlechtshormone (Östrogen, Testosteron) stark an und lösen die körperliche Entwicklung aus. Das erklärt auch, warum Gefühle in dieser Zeit intensiver schwanken können.",
+        ],
+      },
+      {
+        id: "hor-pubertaet",
+        titel: "Pubertät im Verlauf",
+        kurz: "Was wann passiert — in eigenem Tempo.",
+        phasen: ["jugend", "eltern"],
+        absaetze: [
+          "Die Pubertät verläuft in Etappen über mehrere Jahre und beginnt bei jedem Menschen zu unterschiedlicher Zeit. Ein früher oder später Start ist meist völlig normal.",
+          "Typische Veränderungen sind Wachstumsschübe, Körperbehaarung, Brustentwicklung bzw. Stimmbruch, erste Menstruation bzw. erster Samenerguss und eine sich verändernde Haut.",
+        ],
+        tipp: "Es gibt kein „zu früh“ oder „zu spät“ — Entwicklung hat viele normale Tempi.",
+      },
+      {
+        id: "hor-stimmung",
+        titel: "Stimmung & seelisches Gleichgewicht",
+        kurz: "Gefühlsschwankungen einordnen.",
+        phasen: ["jugend", "erwachsen"],
+        absaetze: [
+          "Hormonelle Umstellungen können Stimmung, Antrieb und Schlaf beeinflussen — etwa in der Pubertät, im Zyklusverlauf oder in den Wechseljahren.",
+          "Bewegung, Schlaf, soziale Kontakte und Gespräche helfen dem Gleichgewicht. Bei anhaltender Niedergeschlagenheit ist Unterstützung sinnvoll — das ist ein Zeichen von Stärke, nicht von Schwäche.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "fortpflanzung",
+    icon: "🌱",
+    titel: "Fortpflanzung & Schwangerschaft",
+    unterzeile: "Fruchtbarkeit, Befruchtung, Schwangerschaft, Geburt",
+    artikel: [
+      {
+        id: "for-fruchtbarkeit",
+        titel: "Fruchtbarkeit verstehen",
+        kurz: "Wann eine Schwangerschaft möglich ist.",
+        phasen: ["erwachsen"],
+        absaetze: [
+          "Eine Schwangerschaft kann entstehen, wenn eine Samenzelle eine Eizelle befruchtet. Die fruchtbaren Tage liegen rund um den Eisprung; Samenzellen können mehrere Tage überleben.",
+          "Fruchtbarkeit verändert sich mit dem Alter und der Gesundheit beider Personen. Sie ist kein Dauerzustand und lässt sich nicht exakt vorhersagen — Zyklen schwanken.",
+        ],
+        tipp: "Zyklus-Wissen ersetzt keine sichere Verhütung, wenn keine Schwangerschaft gewünscht ist.",
+      },
+      {
+        id: "for-schwangerschaft",
+        titel: "Schwangerschaft im Überblick",
+        kurz: "Neun Monate in drei Abschnitten.",
+        phasen: ["erwachsen", "eltern"],
+        absaetze: [
+          "Eine Schwangerschaft dauert im Schnitt etwa 40 Wochen und wird in drei Trimester eingeteilt. In dieser Zeit entwickelt sich aus der befruchteten Eizelle ein Kind.",
+          "Regelmäßige Vorsorge begleitet Schwangerschaft und Gesundheit. Ernährung, Verzicht auf Alkohol und Nikotin sowie ärztliche Begleitung sind wichtig.",
+        ],
+      },
+      {
+        id: "for-geburt",
+        titel: "Geburt & danach",
+        kurz: "Wie ein Kind zur Welt kommt.",
+        phasen: ["erwachsen", "eltern"],
+        absaetze: [
+          "Die Geburt kann auf verschiedene Weise verlaufen; Fachpersonal begleitet sie. Nach der Geburt braucht der Körper Zeit zur Erholung.",
+          "Auch die seelische Umstellung nach einer Geburt ist bedeutsam. Unterstützung durch Familie, Hebammen und ärztliches Fachpersonal ist normal und hilfreich.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "verhuetung2",
+    icon: "🛡️",
+    titel: "Verhütung vertieft",
+    unterzeile: "Methoden, Sicherheit, Notfallverhütung, gemeinsame Verantwortung",
+    artikel: [
+      {
+        id: "ver-methoden",
+        titel: "Methoden im Vergleich",
+        kurz: "Hormonell, mechanisch, natürlich — Unterschiede.",
+        phasen: ["jugend", "erwachsen"],
+        absaetze: [
+          "Verhütungsmethoden unterscheiden sich in Wirkprinzip, Sicherheit, Anwendung und Nebenwirkungen. Hormonelle Methoden (z. B. Pille, Hormonspirale), mechanische (z. B. Kondom, Kupferspirale) und natürliche Methoden (Zyklusbeobachtung).",
+          "Die Sicherheit wird oft mit dem Pearl-Index angegeben: Je niedriger, desto sicherer. Anwendungsfehler senken die Sicherheit — die korrekte Nutzung ist entscheidend.",
+        ],
+        tipp: "Welche Methode passt, hängt von Gesundheit und Leben ab — ärztliche Beratung hilft bei der Wahl.",
+      },
+      {
+        id: "ver-kondom",
+        titel: "Kondom — doppelter Schutz",
+        kurz: "Das einzige Mittel gegen Schwangerschaft UND viele Infektionen.",
+        phasen: ["jugend", "erwachsen"],
+        absaetze: [
+          "Das Kondom schützt bei richtiger Anwendung zugleich vor einer ungewollten Schwangerschaft und vor vielen sexuell übertragbaren Infektionen.",
+          "Wichtig sind Haltbarkeitsdatum, unbeschädigte Verpackung und korrektes Anwenden. Es lässt sich gut mit anderen Methoden kombinieren.",
+        ],
+      },
+      {
+        id: "ver-notfall",
+        titel: "Notfallverhütung",
+        kurz: "Wenn die Verhütung versagt hat.",
+        phasen: ["erwachsen"],
+        absaetze: [
+          "Wenn ein Verhütungsmittel versagt hat oder keines verwendet wurde, gibt es Notfallverhütung. Sie wirkt umso besser, je früher sie nach dem Vorfall eingesetzt wird.",
+          "Notfallverhütung ist kein Ersatz für regelmäßige Verhütung. In solchen Situationen berät eine Apotheke oder ärztliches Fachpersonal rasch und vertraulich.",
+        ],
+        tipp: "Bei Unsicherheit gilt: schnell handeln und Beratung suchen.",
+      },
+    ],
+  },
+  {
+    id: "sti2",
+    icon: "🧪",
+    titel: "Sexualgesundheit vertieft",
+    unterzeile: "Infektionen, Tests, Schutz, Verantwortung",
+    artikel: [
+      {
+        id: "sti-haeufige",
+        titel: "Häufige Infektionen",
+        kurz: "Was es gibt und wie man vorbeugt.",
+        phasen: ["erwachsen"],
+        absaetze: [
+          "Zu den häufigen sexuell übertragbaren Infektionen zählen u. a. Chlamydien, Tripper (Gonorrhö), HPV, Herpes, Syphilis und HIV. Viele sind gut behandelbar, wenn sie erkannt werden.",
+          "Manche verlaufen lange ohne Symptome. Deshalb sind Schutz (z. B. Kondom) und regelmäßige Tests bei wechselnden Partnerschaften wichtig.",
+        ],
+      },
+      {
+        id: "sti-tests",
+        titel: "Tests & Behandlung",
+        kurz: "Ein Test ist Routine — kein Grund zur Scham.",
+        phasen: ["erwachsen"],
+        absaetze: [
+          "Tests sind einfach, oft vertraulich und teils anonym möglich. Eine frühe Diagnose macht die Behandlung meist unkompliziert und schützt auch andere.",
+          "Bei einer festgestellten Infektion sollten Partnerinnen und Partner informiert werden, damit sie sich ebenfalls testen lassen können.",
+        ],
+        tipp: "Regelmäßige Tests gehören zu einem verantwortungsvollen Umgang mit Sexualität.",
+      },
+      {
+        id: "sti-impfung",
+        titel: "Schutz durch Impfung",
+        kurz: "Gegen manche Infektionen gibt es eine Impfung.",
+        phasen: ["jugend", "erwachsen", "eltern"],
+        absaetze: [
+          "Gegen bestimmte Infektionen wie HPV und Hepatitis B gibt es Schutzimpfungen. Die HPV-Impfung wird oft schon im Jugendalter empfohlen.",
+          "Welche Impfungen sinnvoll sind, klärt ärztliches Fachpersonal individuell.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "consent",
+    icon: "🤝",
+    titel: "Consent & Sicherheit",
+    unterzeile: "Einvernehmen, Respekt, Recht, Hilfe",
+    artikel: [
+      {
+        id: "con-consent",
+        titel: "Consent verstehen",
+        kurz: "Nur ein klares, freiwilliges Ja zählt.",
+        phasen: ["jugend", "erwachsen"],
+        absaetze: [
+          "Consent (Einvernehmen) bedeutet: alle Beteiligten stimmen freiwillig, informiert und ohne Druck zu — und können ihre Zustimmung jederzeit zurücknehmen.",
+          "Schweigen, Zögern oder Passivität sind kein Ja. Wer unter Einfluss von Alkohol/Drogen steht oder schläft, kann nicht zustimmen. Im Zweifel gilt: nachfragen und respektieren.",
+        ],
+        tipp: "Ein Ja kann jederzeit wieder zu einem Nein werden — das ist immer zu respektieren.",
+      },
+      {
+        id: "con-digital",
+        titel: "Sicherheit im Digitalen",
+        kurz: "Bilder, Daten und Grenzen online.",
+        phasen: ["jugend", "erwachsen"],
+        absaetze: [
+          "Persönliche oder intime Bilder sollten nie unter Druck geteilt werden. Einmal verschickt, lässt sich ihre Verbreitung kaum kontrollieren.",
+          "Das Weiterleiten intimer Bilder ohne Einverständnis ist ein Vertrauensbruch und vielerorts strafbar. Wer betroffen ist, sollte Hilfe suchen — das ist kein eigenes Verschulden.",
+        ],
+        tipp: "Kein Mensch schuldet jemandem Bilder — ein Nein braucht keine Begründung.",
+      },
+      {
+        id: "con-hilfe",
+        titel: "Grenzverletzungen & Hilfe",
+        kurz: "Wo es Unterstützung gibt.",
+        phasen: ["jugend", "erwachsen", "eltern", "aelter"],
+        absaetze: [
+          "Grenzüberschreitungen sind nie die Schuld der betroffenen Person. Es gibt vertrauliche Beratungsstellen, die zuhören und Wege aufzeigen.",
+          "Sich anzuvertrauen — einer vertrauten Person oder einer Beratungsstelle — ist ein wichtiger erster Schritt. Niemand muss so etwas allein bewältigen.",
+        ],
+        tipp: "In akuter Gefahr gilt immer: sofort Notruf wählen und Sicherheit suchen.",
+      },
+    ],
+  },
 ];
 
 /** Alle Artikel flach — für Fortschritt/Zählung. */
@@ -195,6 +435,36 @@ export const QUIZ: Record<string, IntimaQuizFrage[]> = {
     { frage: "Verlaufen Infektionen immer mit Symptomen?", optionen: ["Ja, immer spürbar", "Nein, viele verlaufen ohne Symptome", "Nur im Winter"], richtig: 1 },
     { frage: "Gegen welche Infektionen gibt es u. a. eine Impfung?", optionen: ["HPV und Hepatitis B", "Gegen keine", "Nur gegen Erkältung"], richtig: 0 },
     { frage: "Was tun bei anhaltenden Beschwerden?", optionen: ["Abwarten und hoffen", "Ärztlich abklären lassen", "Im Internet selbst diagnostizieren"], richtig: 1 },
+  ],
+  anatomie: [
+    { frage: "Wo werden Eizellen und weibliche Hormone gebildet?", optionen: ["In der Gebärmutter", "In den Eierstöcken", "In der Scheide"], richtig: 1 },
+    { frage: "Wo werden Spermien gebildet?", optionen: ["In den Hoden", "In der Blase", "In den Nieren"], richtig: 0 },
+    { frage: "Gibt es ein „normales“ Aussehen der Geschlechtsorgane?", optionen: ["Ja, nur eine Form ist normal", "Nein, Anatomie ist von Mensch zu Mensch verschieden", "Nur was in Medien gezeigt wird"], richtig: 1 },
+  ],
+  hormone: [
+    { frage: "Was sind Hormone?", optionen: ["Muskelfasern", "Botenstoffe, die über das Blut wirken", "Knochenbestandteile"], richtig: 1 },
+    { frage: "Wann beginnt die Pubertät?", optionen: ["Bei allen exakt gleich", "Zu unterschiedlicher Zeit, meist normal", "Immer mit genau 12 Jahren"], richtig: 1 },
+    { frage: "Was hilft dem seelischen Gleichgewicht?", optionen: ["Schlaf, Bewegung, Gespräche", "Nur Abwarten", "Sich isolieren"], richtig: 0 },
+  ],
+  fortpflanzung: [
+    { frage: "Wann liegen die fruchtbaren Tage?", optionen: ["Rund um den Eisprung", "Nur während der Menstruation", "Es gibt keine"], richtig: 0 },
+    { frage: "Wie lange dauert eine Schwangerschaft im Schnitt?", optionen: ["Etwa 40 Wochen", "Genau 6 Monate", "Etwa 20 Wochen"], richtig: 0 },
+    { frage: "Ersetzt Zyklus-Wissen eine sichere Verhütung?", optionen: ["Ja, vollständig", "Nein", "Nur im Sommer"], richtig: 1 },
+  ],
+  verhuetung2: [
+    { frage: "Was gibt der Pearl-Index an?", optionen: ["Die Kosten einer Methode", "Die Sicherheit einer Verhütungsmethode", "Die Farbe der Verpackung"], richtig: 1 },
+    { frage: "Welche Methode schützt zugleich vor vielen Infektionen?", optionen: ["Das Kondom", "Die Hormonspirale", "Zyklusbeobachtung"], richtig: 0 },
+    { frage: "Was gilt für Notfallverhütung?", optionen: ["Sie ersetzt regelmäßige Verhütung", "Je früher, desto besser", "Sie wirkt immer 100 %"], richtig: 1 },
+  ],
+  sti2: [
+    { frage: "Können Infektionen ohne Symptome verlaufen?", optionen: ["Nein, nie", "Ja, viele bleiben lange unbemerkt", "Nur bei Erkältung"], richtig: 1 },
+    { frage: "Was ist bei einer festgestellten Infektion wichtig?", optionen: ["Nichts sagen", "Partnerinnen/Partner informieren", "Abwarten"], richtig: 1 },
+    { frage: "Gegen welche Infektion wird oft im Jugendalter geimpft?", optionen: ["HPV", "Gegen keine", "Nur Grippe"], richtig: 0 },
+  ],
+  consent: [
+    { frage: "Was zählt als Zustimmung?", optionen: ["Schweigen", "Ein freiwilliges, klares Ja", "Passivität"], richtig: 1 },
+    { frage: "Kann jemand im Schlaf oder stark betrunken zustimmen?", optionen: ["Ja, immer", "Nein", "Nur mit Vertrag"], richtig: 1 },
+    { frage: "Was gilt beim Teilen intimer Bilder ohne Einverständnis?", optionen: ["Völlig harmlos", "Ein Vertrauensbruch und vielerorts strafbar", "Pflicht in Beziehungen"], richtig: 1 },
   ],
 };
 
