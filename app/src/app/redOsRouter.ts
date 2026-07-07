@@ -48,6 +48,7 @@ const VALID_SPACES: SpaceId[] = [
   "konjugation",
   "sprachreport",
   "wochenplan",
+  "anatomy",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -131,6 +132,7 @@ const VALID_TABS: TabId[] = [
   "konjugation",
   "sprachreport",
   "wochenplan",
+  "anatomy",
   "realm",
   "autokarten",
   "zeitkapsel",
