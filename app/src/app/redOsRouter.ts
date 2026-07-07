@@ -172,6 +172,7 @@ const VALID_TABS: TabId[] = [
   "dna",
   "verbindungen",
   "luecken",
+  "essenz",
   "entscheidung",
   "realm",
   "autokarten",
