@@ -20,6 +20,7 @@ export type SpaceId =
   | "persona"
   | "datenschutz"
   | "explorer"
+  | "puzzle"
   | "studio";
 
 export type TabId =
@@ -72,6 +73,7 @@ export type TabId =
   | "persona"
   | "datenschutz"
   | "explorer"
+  | "puzzle"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -339,6 +341,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "puzzle",
+    label: "RED Puzzle",
+    shortLabel: "Puzzle",
+    icon: "🧩",
+    accent: "#a78bfa",
+    tone: "Selbst-Diagnose",
+    summary: "Das System prüft sich selbst: Duplikate, kaputte Links, Waisen, Karten-Probleme.",
+    tab: "puzzle",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "🧩", tab: "puzzle", description: "Befunde ansehen und beheben" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -499,6 +514,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   persona: "persona",
   datenschutz: "datenschutz",
   explorer: "explorer",
+  puzzle: "puzzle",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
