@@ -314,6 +314,15 @@ export interface RedOs {
     letzterTag?: string; // ISO-Datum des letzten Einsammelns
     verlauf?: { datum: string; xp: number }[]; // XP pro Tag (für Season/Chart)
   };
+  /** 🎮 RED Arena — echtes Canvas-Spiel. Speichert NUR den Fortschritt
+   * (Highscore/letzter Score/Anzahl Spiele/beste Welle). Additiv/optional;
+   * selbstheilend im ArenaService. */
+  arena?: {
+    highscore: number;
+    letzterScore: number;
+    gespielt: number;
+    besteWelle: number;
+  };
   /** 📖 RED LEXIS — Sprach-Ökosystem (Kurdisch zuerst, sprachagnostisch).
    * Additiv/optional; selbstheilend über lex() im LexisService. */
   lexis?: LexisState;
