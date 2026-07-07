@@ -38,6 +38,7 @@ export type SpaceId =
   | "neu"
   | "palette"
   | "konjugation"
+  | "sprachreport"
   | "studio";
 
 export type TabId =
@@ -108,6 +109,7 @@ export type TabId =
   | "neu"
   | "palette"
   | "konjugation"
+  | "sprachreport"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -609,6 +611,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "sprachreport",
+    label: "RED Sprachreport",
+    shortLabel: "Sprachreport",
+    icon: "📊",
+    accent: "#2dd4bf",
+    tone: "Sprach-Fortschritt",
+    summary: "Wochenüberblick deiner LEXIS-Sprache: Wörter, Streak, Themen, Tagesziel.",
+    tab: "sprachreport",
+    nav: [
+      { id: "overview", label: "Report", icon: "📊", tab: "sprachreport", description: "Sprach-Fortschritt" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -787,6 +802,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   neu: "neu",
   palette: "palette",
   konjugation: "konjugation",
+  sprachreport: "sprachreport",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
