@@ -1,0 +1,257 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useReducedMotion } from "motion/react";
+import { useDB } from "../../../hooks/useDB";
+import type { TabId } from "../../../app/redOsSpaces";
+import { glaettung } from "../../../utils/canvas";
+import { baueQuiz, type QuizFrage } from "../../../features/lernen/services/LernenService";
+import type { SzeneModell, SzeneTeil } from "./typen";
+
+/* ============================================================
+ * 🧩 Szene3D — wiederverwendbare Pseudo-3D-Explorer-Engine (Canvas 2D).
+ * Drehen (Drag-Orbit), Zoomen (Wheel), Schichten ein/aus, Hotspot-Klick →
+ * Panel (Text/Fakten/Quiz/Sprung). Debug: window.__redSzene.
+ * Geklont aus dem RedWissensGraph-Engine-Skelett (Projektion + Painter's-Sort).
+ * ============================================================ */
+
+interface ProjPunkt { teil: SzeneTeil; sx: number; sy: number; scale: number; depth: number; r: number }
+
+export function Szene3D({ modell, onNavigate }: {
+  modell: SzeneModell;
+  showToast?: (m: string) => void;
+  onNavigate?: (tab: TabId) => void;
+}) {
+  const [db] = useDB();
+  const reduce = useReducedMotion();
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const akzent = modell.akzent ?? "#7dd3fc";
+
+  const [aus, setAus] = useState<Set<string>>(new Set()); // ausgeblendete Schichten
+  const [pickId, setPickId] = useState<string | null>(null);
+
+  // Refs für die rAF-Schleife (überleben Re-Renders)
+  const yaw = useRef(0.5), pitch = useRef(-0.25), yawV = useRef(0), pitchV = useRef(0);
+  const zoom = useRef(1), zoomZiel = useRef(1);
+  const dragRef = useRef<{ x: number; y: number; bewegt: number } | null>(null);
+  const ausRef = useRef(aus); ausRef.current = aus;
+  const reduceRef = useRef(reduce); reduceRef.current = reduce;
+  const projRef = useRef<ProjPunkt[]>([]);
+  const pickRef = useRef<string | null>(null); pickRef.current = pickId;
+
+  const sichtbar = useMemo(() => modell.teile.filter((t) => !aus.has(t.schichtId)), [modell, aus]);
+  const sichtbarRef = useRef(sichtbar); sichtbarRef.current = sichtbar;
+
+  useEffect(() => {
+    const cv = canvasRef.current; if (!cv) return;
+    const ctx = cv.getContext("2d"); if (!ctx) return;
+    let raf = 0, letztesT = 0;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(cv.clientWidth * dpr);
+      cv.height = Math.round(cv.clientHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    // Debug-Handle mit LIVE-Gettern (unabhängig von der rAF-Kadenz — headless
+    // drosselt rAF, Snapshot-Werte wären dann veraltet und machten Tests flaky).
+    (window as unknown as { __redSzene?: unknown }).__redSzene = {
+      get yaw() { return yaw.current; },
+      get pitch() { return pitch.current; },
+      get zoom() { return zoom.current; },
+      get teile() { return sichtbarRef.current.length; },
+      get pick() { return pickRef.current; },
+      pick3d: (id: string) => setPickId(id),
+      dreh: (dy: number) => { yaw.current += dy; },
+      zoomen: (z: number) => { zoomZiel.current = Math.max(0.5, Math.min(2.6, z)); zoom.current = zoomZiel.current; },
+    };
+
+    const projiziere = (p: { x: number; y: number; z: number }) => {
+      const cY = Math.cos(yaw.current), sY = Math.sin(yaw.current);
+      const cP = Math.cos(pitch.current), sP = Math.sin(pitch.current);
+      let x = p.x, y = p.y, z = p.z;
+      [x, z] = [x * cY - z * sY, x * sY + z * cY];
+      [y, z] = [y * cP - z * sP, y * sP + z * cP];
+      const f = 3.2;
+      const scale = f / (f - z);
+      return { x, y, z, scale };
+    };
+
+    const loop = (t: number) => {
+      const dt = letztesT ? Math.min(80, t - letztesT) : 16;
+      letztesT = t;
+      const w = cv.clientWidth, h = cv.clientHeight;
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.36;
+
+      // Auto-Rotation (außer Reduced-Motion / während Drag)
+      if (!reduceRef.current && !dragRef.current) yaw.current += 0.00013 * dt;
+      // Momentum
+      yaw.current += yawV.current; pitch.current += pitchV.current;
+      yawV.current *= 0.9; pitchV.current *= 0.9;
+      pitch.current = Math.max(-1.2, Math.min(1.2, pitch.current));
+      zoom.current += (zoomZiel.current - zoom.current) * glaettung(dt);
+
+      ctx.clearRect(0, 0, w, h);
+      // Hintergrund-Vignette
+      ctx.fillStyle = "rgba(8,8,16,0.5)";
+      ctx.fillRect(0, 0, w, h);
+
+      const zsel = zoom.current;
+      const proj: ProjPunkt[] = [];
+      for (const teil of sichtbarRef.current) {
+        const pr = projiziere(teil.pos);
+        const sx = cx + pr.x * R * pr.scale * zsel;
+        const sy = cy + pr.y * R * pr.scale * zsel;
+        const r = Math.max(4, 10 * (teil.groesse ?? 1) * pr.scale * zsel);
+        proj.push({ teil, sx, sy, scale: pr.scale, depth: pr.z, r });
+      }
+      proj.sort((a, b) => a.depth - b.depth);
+      projRef.current = proj;
+
+      for (const p of proj) {
+        const nah = (p.depth + 1) / 2; // 0..1 Tiefe → Alpha
+        const alpha = 0.35 + 0.6 * nah;
+        const gepickt = pickRef.current === p.teil.id;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, p.r, 0, 7);
+        ctx.fillStyle = p.teil.farbe; ctx.fill();
+        if (gepickt) { ctx.globalAlpha = 1; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.stroke(); }
+        // Label für nahe/gepickte Teile
+        if (nah > 0.55 || gepickt) {
+          ctx.globalAlpha = Math.min(1, alpha + 0.2);
+          ctx.fillStyle = "rgba(255,255,255,0.9)";
+          ctx.font = `${Math.round(11 * Math.min(1.4, p.scale * zsel))}px system-ui, sans-serif`;
+          ctx.fillText(p.teil.label, p.sx + p.r + 4, p.sy + 4);
+        }
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    const down = (e: PointerEvent) => { dragRef.current = { x: e.clientX, y: e.clientY, bewegt: 0 }; };
+    const move = (e: PointerEvent) => {
+      const d = dragRef.current; if (!d) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      d.bewegt += Math.abs(dx) + Math.abs(dy);
+      yaw.current += dx * 0.006; pitch.current += dy * 0.006;
+      yawV.current = dx * 0.0006; pitchV.current = dy * 0.0006;
+      d.x = e.clientX; d.y = e.clientY;
+    };
+    const up = (e: PointerEvent) => {
+      const d = dragRef.current; dragRef.current = null;
+      if (!d || d.bewegt > 8) return; // war ein Drag, kein Klick
+      const rect = cv.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      let best: ProjPunkt | null = null, bestD = 1e9;
+      for (const p of projRef.current) {
+        const dd = Math.hypot(p.sx - mx, p.sy - my);
+        if (dd < p.r + 8 && dd < bestD) { bestD = dd; best = p; }
+      }
+      setPickId(best ? best.teil.id : null);
+    };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); zoomZiel.current = Math.max(0.5, Math.min(2.6, zoomZiel.current * (e.deltaY > 0 ? 0.9 : 1.1))); };
+    cv.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    cv.addEventListener("wheel", wheel, { passive: false });
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      cv.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      cv.removeEventListener("wheel", wheel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const pick = pickId ? modell.teile.find((t) => t.id === pickId) ?? null : null;
+
+  return (
+    <div>
+      {/* Schichten-Umschalter */}
+      {modell.schichten.length > 1 && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+          <span style={{ fontSize: 11, opacity: 0.55, alignSelf: "center" }}>Schichten:</span>
+          {modell.schichten.map((s) => {
+            const an = !aus.has(s.id);
+            return (
+              <button key={s.id} className={an ? "wow-btn" : "wow-chip"} style={{ fontSize: 11.5, borderColor: s.farbe }}
+                onClick={() => setAus((prev) => { const n = new Set(prev); if (an) n.add(s.id); else n.delete(s.id); return n; })}>
+                {an ? "◉" : "○"} {s.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div style={{ position: "relative" }}>
+        <canvas ref={canvasRef} aria-label={`${modell.titel} Szene`}
+          style={{ width: "100%", height: "min(60vh, 540px)", borderRadius: 16, display: "block", touchAction: "none", background: "#0a0a12", border: `1px solid ${akzent}44`, cursor: "grab" }} />
+        <div style={{ position: "absolute", top: 8, left: 10, fontSize: 11, opacity: 0.5 }}>ziehen zum Drehen · Rad zum Zoomen · Punkt antippen</div>
+      </div>
+
+      {pick && <TeilPanel teil={pick} akzent={akzent} db={db} onClose={() => setPickId(null)} onNavigate={onNavigate} />}
+      {modell.hinweis && <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 10 }}>{modell.hinweis}</div>}
+    </div>
+  );
+}
+
+function TeilPanel({ teil, akzent, db, onClose, onNavigate }: {
+  teil: SzeneTeil;
+  akzent: string;
+  db: ReturnType<typeof useDB>[0];
+  onClose: () => void;
+  onNavigate?: (tab: TabId) => void;
+}) {
+  const inhalt = teil.inhalt;
+  return (
+    <div className="wow-card" style={{ padding: 16, marginTop: 12, borderLeft: `3px solid ${teil.farbe}` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+        <span style={{ width: 12, height: 12, borderRadius: 999, background: teil.farbe, display: "inline-block" }} />
+        <h2 style={{ margin: 0, fontSize: 18 }}>{teil.label}</h2>
+        <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 12 }} onClick={onClose}>schließen</button>
+      </div>
+      {inhalt?.text && <p style={{ fontSize: 14, opacity: 0.85, whiteSpace: "pre-wrap" }}>{inhalt.text}</p>}
+      {inhalt?.fakten && inhalt.fakten.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "8px 0" }}>
+          {inhalt.fakten.map((f, i) => (
+            <span key={i} className="wow-chip" style={{ fontSize: 12 }}>{f.label}: <b>{f.wert}</b></span>
+          ))}
+        </div>
+      )}
+      {inhalt?.quizFachId !== undefined && <MiniQuiz db={db} fachId={inhalt.quizFachId} akzent={akzent} />}
+      {inhalt?.sprung && onNavigate && (
+        <button className="wow-btn" style={{ fontWeight: 600, marginTop: 8 }} onClick={() => onNavigate(inhalt.sprung!)}>Öffnen →</button>
+      )}
+    </div>
+  );
+}
+
+function MiniQuiz({ db, fachId, akzent }: { db: ReturnType<typeof useDB>[0]; fachId: string | null; akzent: string }) {
+  const quiz = useMemo<QuizFrage[]>(() => baueQuiz(db.flashcards || [], fachId, 1), [db, fachId]);
+  const [gewaehlt, setGewaehlt] = useState<number | null>(null);
+  if (!quiz.length) return null;
+  const f = quiz[0];
+  return (
+    <div style={{ marginTop: 10, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
+      <div style={{ fontSize: 11, opacity: 0.6, marginBottom: 6 }}>🧠 Kurzes Quiz</div>
+      <div style={{ fontWeight: 600, marginBottom: 8 }}>{f.frage}</div>
+      <div style={{ display: "grid", gap: 6 }}>
+        {f.optionen.map((o, i) => {
+          const richtig = gewaehlt !== null && i === f.richtig;
+          const falsch = gewaehlt === i && i !== f.richtig;
+          return (
+            <button key={i} onClick={() => gewaehlt === null && setGewaehlt(i)} disabled={gewaehlt !== null}
+              style={{ textAlign: "left", padding: "8px 10px", fontSize: 13, borderColor: richtig ? "#4ade80" : falsch ? "#f87171" : akzent + "55",
+                background: richtig ? "#4ade8022" : falsch ? "#f8717122" : "transparent" }}>
+              {richtig ? "✓ " : falsch ? "✗ " : ""}{o}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { TabId } from "../../../app/redOsSpaces";
-import { WeltView } from "../../../features/explorer3d/WeltView";
+import { WeltView } from "../../universe/explorer3d/WeltView";
 import { baueZuhause } from "./data/zuhause";
 
 export function RedHome({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { TabId } from "../../app/redOsSpaces";
-import { WeltView } from "../explorer3d/WeltView";
+import { WeltView } from "../../apps/universe/explorer3d/WeltView";
 import { baueSzenarien } from "./data/szenarien";
 
 export function RedSurvival({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
