@@ -103,6 +103,11 @@ const RedEarth = lazy(() => import("../features/earth/RedEarth").then((m) => ({ 
 const RedOcean = lazy(() => import("../features/ocean/RedOcean").then((m) => ({ default: m.RedOcean })));
 const RedGalerie = lazy(() => import("../features/galerie/RedGalerie").then((m) => ({ default: m.RedGalerie })));
 const RedCity = lazy(() => import("../features/city/RedCity").then((m) => ({ default: m.RedCity })));
+const RedWorkshop = lazy(() => import("../features/werkzeug/RedWorkshop").then((m) => ({ default: m.RedWorkshop })));
+const RedGarage = lazy(() => import("../features/garage/RedGarage").then((m) => ({ default: m.RedGarage })));
+const RedEngineer = lazy(() => import("../features/engineer/RedEngineer").then((m) => ({ default: m.RedEngineer })));
+const RedElectric = lazy(() => import("../features/electric/RedElectric").then((m) => ({ default: m.RedElectric })));
+const RedLabor = lazy(() => import("../features/lab/RedLabor").then((m) => ({ default: m.RedLabor })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -273,6 +278,11 @@ function App() {
         {tab === "ocean" && <RedOcean showToast={showToast} onNavigate={navigate} />}
         {tab === "galerie" && <RedGalerie showToast={showToast} onNavigate={navigate} />}
         {tab === "city" && <RedCity showToast={showToast} onNavigate={navigate} />}
+        {tab === "workshop" && <RedWorkshop showToast={showToast} onNavigate={navigate} />}
+        {tab === "garage" && <RedGarage showToast={showToast} onNavigate={navigate} />}
+        {tab === "engineer" && <RedEngineer showToast={showToast} onNavigate={navigate} />}
+        {tab === "electric" && <RedElectric showToast={showToast} onNavigate={navigate} />}
+        {tab === "labor" && <RedLabor showToast={showToast} onNavigate={navigate} />}
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}
