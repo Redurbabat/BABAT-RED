@@ -175,6 +175,7 @@ const VALID_TABS: TabId[] = [
   "essenz",
   "zwilling",
   "zeitmaschine",
+  "energie",
   "entscheidung",
   "ops",
   "trust",
