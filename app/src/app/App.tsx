@@ -71,6 +71,7 @@ const RedIntima = lazy(() => import("../features/intima/RedIntima").then((m) => 
 const RedDiscover = lazy(() => import("../features/discover/RedDiscover").then((m) => ({ default: m.RedDiscover })));
 const RedMemory = lazy(() => import("../features/memory/RedMemory").then((m) => ({ default: m.RedMemory })));
 const RedMetro = lazy(() => import("../features/metro/RedMetro").then((m) => ({ default: m.RedMetro })));
+const RedMuseum = lazy(() => import("../features/museum/RedMuseum").then((m) => ({ default: m.RedMuseum })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -206,6 +207,7 @@ function App() {
         {tab === "discover" && <RedDiscover showToast={showToast} onNavigate={navigate} />}
         {tab === "memory" && <RedMemory showToast={showToast} onNavigate={navigate} />}
         {tab === "metro" && <RedMetro showToast={showToast} onNavigate={navigate} />}
+        {tab === "museum" && <RedMuseum showToast={showToast} onNavigate={navigate} />}
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}
