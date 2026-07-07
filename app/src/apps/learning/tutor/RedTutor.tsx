@@ -3,7 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
-import { Markdown } from "../../../features/wissen/components/Markdown";
+import { Markdown } from "../../brain/wissen/components/Markdown";
 import { LEKTIONEN, findeLektion, type Lektion, type LektionBlock } from "./data/lektionen";
 import {
   lektionFortschritt,

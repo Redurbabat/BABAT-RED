@@ -1,6 +1,6 @@
 import type { DB, Flashcard } from "../../../../database/schema";
 import { iso } from "../../../../utils/date";
-import { leseRedOs } from "../../../../features/wissen/services/WissenService";
+import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { noteSechsFortschritt } from "../../lernen/services/LernenService";
 import { effektiveStabilitaet } from "../../recall/services/FsrsService";
 

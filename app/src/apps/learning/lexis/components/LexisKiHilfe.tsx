@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { dbStore } from "../../../../database/store";
-import { ollamaEinzelAnfrage } from "../../../../features/agenten/services/OllamaService";
+import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
 
 /* 🦁 RED-Lexis-Hilfe direkt am Wort: Erklärung, neue Beispielsätze,
  * Satz-Check. EINE Implementierung für persönliche Wortseiten UND

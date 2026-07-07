@@ -1,5 +1,5 @@
 import type { DB } from "../../../database/schema";
-import { leseRedOs } from "../../../features/wissen/services/WissenService";
+import { leseRedOs } from "../../brain/wissen/services/WissenService";
 import { notizPaare } from "../lernen/services/LernenService";
 import type { KartenVorschlag } from "../lernen/services/KartenVorschlagService";
 

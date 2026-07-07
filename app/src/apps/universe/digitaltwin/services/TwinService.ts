@@ -1,6 +1,6 @@
 import type { DB, TwinObjekt } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
-import { ros, leseRedOs } from "../../../../features/wissen/services/WissenService";
+import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 
 /* ============================================================
  * 🪞 RED Digital Twin — Objekte deiner persönlichen Szene.

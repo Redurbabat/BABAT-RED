@@ -17,7 +17,7 @@
  *     nicht auf der DE-Stoppwortliste (für gemischte Notizen). */
 
 import type { DB } from "../../../../database/schema";
-import { leseRedOs } from "../../../../features/wissen/services/WissenService";
+import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import type { LexikonEintrag } from "./LexikonService";
 
 export type ScanFund = {

@@ -6,7 +6,7 @@ import { LexisKiHilfe } from "./LexisKiHilfe";
 import { konjugiere } from "../data/konjugation";
 import { WortUniversum } from "./WortUniversum";
 import type { OrbitWort } from "./WortUniversum";
-import { SpeakButton } from "../../../../features/voice/SpeakButton";
+import { SpeakButton } from "../../../ai/voice/SpeakButton";
 
 /* 📖 Die Wissensseite eines Wortes: Bedeutung, Beispiel, Aussprache,
  * Dialekt-Varianten, Herkunft, verwandte Wörter, Favorit & eigene Notiz.

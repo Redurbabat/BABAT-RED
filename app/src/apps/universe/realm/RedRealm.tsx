@@ -4,9 +4,9 @@ import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import type { useToast } from "../../../hooks/useToast";
 import type { TabId } from "../../../app/redOsSpaces";
-import { computeHome } from "../../../features/home/services/HomeService";
-import { istEingesammelt, sammleEin } from "../../../features/missionen/MissionService";
-import type { Mission } from "../../../features/missionen/MissionService";
+import { computeHome } from "../../home/home/services/HomeService";
+import { istEingesammelt, sammleEin } from "../../home/missionen/MissionService";
+import type { Mission } from "../../home/missionen/MissionService";
 import {
   baueRealm, leseRealmZustand, markiereBesucht, REALM_SKINS, setzeAvatar, setzeSkin,
 } from "./RealmService";

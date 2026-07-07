@@ -3,7 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { Szene3D } from "../explorer3d/Szene3D";
-import { leseRedOs } from "../../../features/wissen/services/WissenService";
+import { leseRedOs } from "../../brain/wissen/services/WissenService";
 import { baueVerbunden } from "./data/kette";
 
 /* ============================================================

@@ -1,7 +1,7 @@
 import type { DB } from "../../../database/schema";
-import { berechneLifeScore, lifeScoreVerlauf } from "../../../features/lifescore/services/LifeScoreService";
-import { teamBefund } from "../../../features/agenten/services/TeamAnalyse";
-import { AGENTS } from "../../../features/agenten/data/agents";
+import { berechneLifeScore, lifeScoreVerlauf } from "../../home/lifescore/services/LifeScoreService";
+import { teamBefund } from "../../ai/agenten/services/TeamAnalyse";
+import { AGENTS } from "../../ai/agenten/data/agents";
 
 /* ============================================================
  * 🧠 RED Singularity Core — die verbindende Intelligenz.

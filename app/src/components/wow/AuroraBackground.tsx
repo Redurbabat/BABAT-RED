@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { tageszeit } from "../../features/adaptive/tageszeit";
+import { tageszeit } from "../../apps/ai/adaptive/tageszeit";
 import { auroraBewegt, useRedLook } from "../../settings/redLook";
 
 /* 🌌 Animierter Aurora-/Nebel-Hintergrund für den „Maximal Wow"-Look.

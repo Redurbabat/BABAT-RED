@@ -7,10 +7,10 @@
 import type { DB } from "../../../database/schema";
 import { hash } from "../../../utils/canvas";
 import type { TabId } from "../../../app/redOsSpaces";
-import { leseRedOs, ros } from "../../../features/wissen/services/WissenService";
-import { AGENTS } from "../../../features/agenten/data/agents";
-import { tagesMissionen } from "../../../features/missionen/MissionService";
-import type { Mission } from "../../../features/missionen/MissionService";
+import { leseRedOs, ros } from "../../brain/wissen/services/WissenService";
+import { AGENTS } from "../../ai/agenten/data/agents";
+import { tagesMissionen } from "../../home/missionen/MissionService";
+import type { Mission } from "../../home/missionen/MissionService";
 
 
 export type RealmInhalt = { titel: string; sub?: string; tab: TabId };

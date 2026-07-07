@@ -1,0 +1,288 @@
+import type { DB } from "../../../database/schema";
+import type { TabId } from "../../../app/redOsSpaces";
+import { graphDaten, leseRedOs, parseTags } from "../wissen/services/WissenService";
+
+/* ============================================================
+ * 🌌 Universum-Graph — ALLE Daten des RED-OS als ein verbundenes
+ * 3D-Netz (wie graphify/Obsidian-Graph, aber über alle Spaces):
+ *   Zentrum „RED OS" → Space-Hubs → Einträge; dazu echte Querkanten:
+ *   [[Wikilinks]] zwischen Notizen, #tags als eigene Knoten, und
+ *   Tag↔Eintrag-Treffer quer durch die Spaces (z. B. #fitness
+ *   verbindet Notizen mit dem Ziel „Fitness aufbauen").
+ * Ehrlichkeit: pro Bereich werden höchstens MAX_* Einträge gezeigt
+ * (die zuletzt geänderten/wichtigsten) — die Kopfzeile sagt das an.
+ * ============================================================ */
+
+export type UniTyp =
+  | "zentrum" | "hub" | "notiz" | "ghost" | "tag"
+  | "ziel" | "buch" | "fach" | "karten" | "gewohnheit"
+  | "kontakt" | "rezept" | "ort" | "wort";
+
+export type UniKnoten = {
+  id: string;
+  titel: string;
+  typ: UniTyp;
+  farbe: string;
+  /** Wohin ein Klick springt. */
+  tab: TabId;
+  /** Anzahl Verbindungen (wird beim Bauen gezählt). */
+  grad: number;
+  /** Hub, zu dem der Knoten gehört (fürs Cluster-Layout). */
+  hub: string;
+  /** ISO-Zeitstempel (nur Notizen — für die Zeitachse). */
+  zeit?: string;
+  /** ⭐ Favoriten-Notiz → goldener Ring in der Wissenswelt. */
+  favorit?: boolean;
+};
+
+export type UniKante = { von: string; zu: string; art: "struktur" | "link" | "tag" };
+
+export const UNI_FARBEN: Record<UniTyp, string> = {
+  zentrum: "#f8fafc",
+  hub: "#94a3b8",
+  notiz: "#a78bfa",
+  ghost: "#5b6472",
+  tag: "#f0abfc",
+  ziel: "#38bdf8",
+  buch: "#fbbf24",
+  fach: "#67e8f9",
+  karten: "#22d3ee",
+  gewohnheit: "#34d399",
+  kontakt: "#fb923c",
+  rezept: "#f472b6",
+  ort: "#4ade80",
+  wort: "#f59e0b",
+};
+
+export const UNI_TYP_LABEL: Partial<Record<UniTyp, string>> = {
+  notiz: "Notizen", tag: "Tags", ziel: "Ziele", buch: "Bücher",
+  fach: "Fächer", karten: "Karteikarten", gewohnheit: "Gewohnheiten",
+  kontakt: "Kontakte", rezept: "Rezepte", ort: "Orte", wort: "Wörter",
+};
+
+const MAX_NOTIZEN = 80;
+const MAX_TAGS = 30;
+const MAX_JE_BEREICH = 28;
+
+type Hub = { id: string; titel: string; farbe: string; tab: TabId };
+
+const HUBS: Hub[] = [
+  { id: "hub:brain", titel: "Brain", farbe: "#a78bfa", tab: "knowledge" },
+  { id: "hub:learning", titel: "Learning", farbe: "#67e8f9", tab: "learning" },
+  { id: "hub:projekte", titel: "Ziele & Projekte", farbe: "#38bdf8", tab: "ziele" },
+  { id: "hub:health", titel: "Health", farbe: "#34d399", tab: "gewohnheiten" },
+  { id: "hub:alltag", titel: "Alltag", farbe: "#fbbf24", tab: "alltag" },
+  { id: "hub:atlas", titel: "Atlas", farbe: "#4ade80", tab: "atlas" },
+];
+
+export function baueUniversum(db: DB): {
+  knoten: UniKnoten[];
+  kanten: UniKante[];
+  gekappt: string[];
+} {
+  const knoten = new Map<string, UniKnoten>();
+  const kanten: UniKante[] = [];
+  const gekappt: string[] = [];
+
+  const add = (k: Omit<UniKnoten, "grad">) => {
+    if (!knoten.has(k.id)) knoten.set(k.id, { ...k, grad: 0 });
+  };
+  const verbinde = (von: string, zu: string, art: UniKante["art"]) => {
+    if (von === zu || !knoten.has(von) || !knoten.has(zu)) return;
+    kanten.push({ von, zu, art });
+    knoten.get(von)!.grad++;
+    knoten.get(zu)!.grad++;
+  };
+  const kappe = <T,>(liste: T[], max: number, name: string): T[] => {
+    if (liste.length > max) gekappt.push(`${name}: ${max} von ${liste.length}`);
+    return liste.slice(0, max);
+  };
+
+  // Zentrum + Hubs
+  add({ id: "zentrum", titel: "RED OS", typ: "zentrum", farbe: UNI_FARBEN.zentrum, tab: "dashboard", hub: "zentrum" });
+  for (const h of HUBS) {
+    add({ id: h.id, titel: h.titel, typ: "hub", farbe: h.farbe, tab: h.tab, hub: h.id });
+    verbinde("zentrum", h.id, "struktur");
+  }
+
+  // 🧠 Notizen (+ Ghosts) mit Wikilink-Kanten — direkt aus dem Wissen-Graph
+  const notizen = leseRedOs(db).notizen;
+  const notizZeit = new Map(notizen.map((n) => [n.id, n.erstellt]));
+  const notizFav = new Set(notizen.filter((n) => n.favorit).map((n) => n.id));
+  const g = graphDaten(notizen);
+  const behalten = new Set(
+    kappe(
+      [...g.knoten].sort((a, b) => b.grad - a.grad),
+      MAX_NOTIZEN,
+      "Notizen",
+    ).map((k) => k.id),
+  );
+  for (const k of g.knoten) {
+    if (!behalten.has(k.id)) continue;
+    add({
+      id: k.id, titel: k.titel, typ: k.ordner === "ghost" ? "ghost" : "notiz",
+      farbe: k.ordner === "ghost" ? UNI_FARBEN.ghost : UNI_FARBEN.notiz,
+      tab: "knowledge", hub: "hub:brain", zeit: notizZeit.get(k.id),
+      favorit: notizFav.has(k.id),
+    });
+    verbinde("hub:brain", k.id, "struktur");
+  }
+  for (const e of g.kanten) verbinde(e.von, e.zu, "link");
+
+  // #️⃣ Tags als Knoten + Notiz→Tag-Kanten
+  const tagZaehler = new Map<string, number>();
+  const notizTags = new Map<string, string[]>();
+  for (const n of notizen.filter((n) => !n.vorlage)) {
+    const tags = parseTags(n.inhalt);
+    notizTags.set(n.id, tags);
+    tags.forEach((t) => tagZaehler.set(t, (tagZaehler.get(t) || 0) + 1));
+  }
+  const topTags = new Set(
+    kappe([...tagZaehler.entries()].sort((a, b) => b[1] - a[1]), MAX_TAGS, "Tags").map(([t]) => t),
+  );
+  for (const t of topTags) {
+    add({ id: `tag:${t}`, titel: `#${t}`, typ: "tag", farbe: UNI_FARBEN.tag, tab: "knowledge", hub: "hub:brain" });
+  }
+  for (const [nid, tags] of notizTags) {
+    for (const t of tags) if (topTags.has(t)) verbinde(nid, `tag:${t}`, "tag");
+  }
+
+  // 🎯 Ziele
+  for (const z of kappe(db.ziele || [], MAX_JE_BEREICH, "Ziele")) {
+    add({ id: `ziel:${z.id}`, titel: z.txt, typ: "ziel", farbe: UNI_FARBEN.ziel, tab: "ziele", hub: "hub:projekte" });
+    verbinde("hub:projekte", `ziel:${z.id}`, "struktur");
+  }
+
+  // 📚 Fächer + Karteikarten-Bündel (ehrlich aggregiert statt hunderter Karten)
+  const kartenJeFach = new Map<string, number>();
+  for (const c of db.flashcards || []) kartenJeFach.set(c.fachId, (kartenJeFach.get(c.fachId) || 0) + 1);
+  for (const f of kappe(db.faecher || [], MAX_JE_BEREICH, "Fächer")) {
+    add({ id: `fach:${f.id}`, titel: f.name, typ: "fach", farbe: f.color || UNI_FARBEN.fach, tab: "schule", hub: "hub:learning" });
+    verbinde("hub:learning", `fach:${f.id}`, "struktur");
+    const anz = kartenJeFach.get(f.id) || 0;
+    if (anz > 0) {
+      add({ id: `karten:${f.id}`, titel: `🎴 ${anz} Karten`, typ: "karten", farbe: UNI_FARBEN.karten, tab: "flashcards", hub: "hub:learning" });
+      verbinde(`fach:${f.id}`, `karten:${f.id}`, "struktur");
+    }
+  }
+
+  // 📖 RED LEXIS: Favoriten + gelernte Wörter als Sterne am Learning-Hub,
+  // Thema-Ketten verbinden Wörter desselben Themas (persönlicher Wortschatz
+  // wird Teil des Universums — Vision „jedes Wort ein Knoten").
+  const lexis = db.redOs?.lexis;
+  const lexWoerter = lexis ? lexis.sprachen?.[lexis.aktiv]?.woerter ?? [] : [];
+  if (lexWoerter.length) {
+    const relevant = [...lexWoerter].sort((a, b) => {
+      const fa = (a.favorit ? 2 : 0) + (a.srsWdh !== undefined ? 1 : 0);
+      const fb = (b.favorit ? 2 : 0) + (b.srsWdh !== undefined ? 1 : 0);
+      return fb - fa || (b.srsWdh ?? 0) - (a.srsWdh ?? 0);
+    });
+    const letzterJeThema = new Map<string, string>();
+    for (const w of kappe(relevant, 24, "Wörter")) {
+      add({ id: `wort:${w.id}`, titel: `${w.wort} · ${w.uebers}`, typ: "wort", farbe: UNI_FARBEN.wort, tab: "lexis", hub: "hub:learning" });
+      verbinde("hub:learning", `wort:${w.id}`, "struktur");
+      const vorher = letzterJeThema.get(w.thema);
+      if (vorher) verbinde(vorher, `wort:${w.id}`, "tag"); // Thema-Kette
+      letzterJeThema.set(w.thema, `wort:${w.id}`);
+    }
+  }
+
+  // ✅ Gewohnheiten
+  for (const gw of kappe(db.gewohnheiten || [], MAX_JE_BEREICH, "Gewohnheiten")) {
+    add({ id: `gewohnheit:${gw.id}`, titel: `${gw.ico || "✅"} ${gw.name}`, typ: "gewohnheit", farbe: UNI_FARBEN.gewohnheit, tab: "gewohnheiten", hub: "hub:health" });
+    verbinde("hub:health", `gewohnheit:${gw.id}`, "struktur");
+  }
+
+  // 📖 Bücher / 🍲 Rezepte / 👤 Kontakte
+  for (const b of kappe(db.buecher || [], MAX_JE_BEREICH, "Bücher")) {
+    add({ id: `buch:${b.id}`, titel: b.titel, typ: "buch", farbe: UNI_FARBEN.buch, tab: "buecher", hub: "hub:alltag" });
+    verbinde("hub:alltag", `buch:${b.id}`, "struktur");
+  }
+  for (const r of kappe(db.rezepte || [], MAX_JE_BEREICH, "Rezepte")) {
+    add({ id: `rezept:${r.id}`, titel: r.name, typ: "rezept", farbe: UNI_FARBEN.rezept, tab: "rezepte", hub: "hub:alltag" });
+    verbinde("hub:alltag", `rezept:${r.id}`, "struktur");
+  }
+  for (const k of kappe(db.kontakte || [], MAX_JE_BEREICH, "Kontakte")) {
+    add({ id: `kontakt:${k.id}`, titel: `${k.ico || "👤"} ${k.name}`, typ: "kontakt", farbe: UNI_FARBEN.kontakt, tab: "kontakte", hub: "hub:alltag" });
+    verbinde("hub:alltag", `kontakt:${k.id}`, "struktur");
+  }
+
+  // 📍 Atlas-Orte
+  for (const o of kappe(db.atlas?.orte || [], MAX_JE_BEREICH, "Orte")) {
+    add({ id: `ort:${o.id}`, titel: `${o.ico || "📍"} ${o.name}`, typ: "ort", farbe: UNI_FARBEN.ort, tab: "atlas", hub: "hub:atlas" });
+    verbinde("hub:atlas", `ort:${o.id}`, "struktur");
+  }
+
+  // 🔗 Echte Querkanten: Tag-Wort taucht im Titel eines Eintrags auf
+  // (z. B. #fitness ↔ Ziel „Fitness aufbauen") — verbindet die Spaces.
+  for (const t of topTags) {
+    if (t.length < 3) continue;
+    const wort = t.toLowerCase();
+    for (const k of knoten.values()) {
+      if (k.typ === "tag" || k.typ === "notiz" || k.typ === "ghost" || k.typ === "hub" || k.typ === "zentrum") continue;
+      if (k.titel.toLowerCase().includes(wort)) verbinde(`tag:${t}`, k.id, "tag");
+    }
+  }
+
+  return { knoten: [...knoten.values()], kanten, gekappt };
+}
+
+/* 🗺️ Wissenswelt-Modi — Layout-Varianten des Universum-Graphen
+ * (gerendert in RedWissensGraph.tsx). Ein Modus = eine Layout-Funktion
+ * über derselben Engine (Kamera, Fokus-Flug, Hover, Pulse, Pause). */
+export type GraphStil =
+  | "galaxy" | "kugel" | "scheibe" | "baum"
+  | "gehirn" | "dna" | "sonnensystem" | "spinnennetz" | "atom" | "zeitachse";
+export const GRAPH_STILE: { id: GraphStil; label: string; ico: string; desc: string }[] = [
+  { id: "galaxy", label: "Galaxy", ico: "🌌", desc: "Kräfte-Layout ums schwarze Loch" },
+  { id: "kugel", label: "Kugel", ico: "🪐", desc: "Alle Einträge auf einer Sphäre" },
+  { id: "scheibe", label: "Scheibe", ico: "💿", desc: "Flache Akkretionsscheibe" },
+  { id: "baum", label: "Baum", ico: "🌳", desc: "Hierarchie: Stamm → Äste → Blätter" },
+  { id: "gehirn", label: "Gehirn", ico: "🧠", desc: "Zwei Hemisphären, Hubs als Areale" },
+  { id: "dna", label: "DNA", ico: "🧬", desc: "Doppelhelix, Wissen als Basenpaare" },
+  { id: "sonnensystem", label: "Sonnensystem", ico: "☀️", desc: "Sonne, Planeten-Hubs, Monde kreisen" },
+  { id: "spinnennetz", label: "Spinnennetz", ico: "🕸", desc: "Ringe + Speichen wie ein Netz" },
+  { id: "atom", label: "Atom", ico: "⚛️", desc: "Kern + Elektronen auf Schalen" },
+  { id: "zeitachse", label: "Zeitachse", ico: "⏳", desc: "Chronologisch: links alt, rechts neu" },
+];
+
+/* 🎨 Farb-Paletten der Wissenswelt — wirken in JEDEM Modus. */
+export type GraphPalette = "standard" | "neon" | "matrix" | "mono";
+export const GRAPH_PALETTEN: { id: GraphPalette; label: string; ico: string }[] = [
+  { id: "standard", label: "Standard", ico: "🎨" },
+  { id: "neon", label: "Neon", ico: "🌈" },
+  { id: "matrix", label: "Matrix", ico: "🟩" },
+  { id: "mono", label: "Mono", ico: "⬜" },
+];
+
+/* 🔗 „Verwandt aus anderen Bereichen" (Brain Stufe 3): Für eine Notiz
+ * die Quer-Einträge aus anderen Spaces finden — 2. Grad über die
+ * gemeinsamen #Tags (dieselben Kanten wie im Universum-Graph, EINE
+ * Quelle der Wahrheit). Notiz↔Notiz-Links zeigt bereits die
+ * bestehende „Verweise"-Sektion — hier bewusst ausgeschlossen
+ * (keine Duplikate). */
+export type VerwandterEintrag = { knoten: UniKnoten; ueber: string };
+
+const QUER_TYPEN = new Set<UniTyp>([
+  "ziel", "fach", "karten", "gewohnheit", "buch", "rezept", "kontakt", "ort", "wort",
+]);
+
+export function verwandteAusAnderenBereichen(db: DB, notizId: string, max = 8): VerwandterEintrag[] {
+  const { knoten, kanten } = baueUniversum(db);
+  const byId = new Map(knoten.map((k) => [k.id, k]));
+  if (!byId.has(notizId)) return [];
+  const nachbarIds = (id: string) =>
+    kanten.filter((e) => e.von === id || e.zu === id).map((e) => (e.von === id ? e.zu : e.von));
+  const gefunden = new Map<string, VerwandterEintrag>();
+  for (const tId of nachbarIds(notizId)) {
+    const t = byId.get(tId);
+    if (!t || t.typ !== "tag") continue;
+    for (const mId of nachbarIds(tId)) {
+      const m = byId.get(mId);
+      if (!m || !QUER_TYPEN.has(m.typ) || gefunden.has(mId)) continue;
+      gefunden.set(mId, { knoten: m, ueber: t.titel });
+      if (gefunden.size >= max) return [...gefunden.values()];
+    }
+  }
+  return [...gefunden.values()];
+}

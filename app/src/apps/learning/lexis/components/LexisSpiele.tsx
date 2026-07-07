@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { dbStore } from "../../../../database/store";
 import { useDB } from "../../../../hooks/useDB";
-import { ollamaEinzelAnfrage } from "../../../../features/agenten/services/OllamaService";
+import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
 import { leseLexis, lexisBonusXp, lexisStats } from "../services/LexisService";
 
 /* 🎮 LEXIS-Spiele: ❓ Multiple-Choice-Quiz und 🃏 Memory —

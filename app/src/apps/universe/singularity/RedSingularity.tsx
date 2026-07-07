@@ -1,9 +1,9 @@
 import { useDB } from "../../../hooks/useDB";
-import { morgenBriefing } from "../../../features/nexus/services/NexusService";
+import { morgenBriefing } from "../../brain/nexus/services/NexusService";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
 import { GlowRing } from "../../../components/wow/WowBits";
-import { SpeakButton } from "../../../features/voice/SpeakButton";
+import { SpeakButton } from "../../ai/voice/SpeakButton";
 import { singularityLage } from "./SingularityService";
 import type { TabId } from "../../../app/redOsSpaces";
 

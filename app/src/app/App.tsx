@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useState } from "react";
-import { wendeAktivesThemeAn } from "../features/creator/CreatorService";
+import { wendeAktivesThemeAn } from "../apps/ai/creator/CreatorService";
 import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
@@ -10,8 +10,8 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { spaceFromTab } from "./redOsSpaces";
 import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
 import { getLook } from "../settings/redLook";
-import { GlobalShortcuts } from "../features/shortcuts/GlobalShortcuts";
-import { lesePalette, wendePaletteAn } from "../features/palette/PaletteService";
+import { GlobalShortcuts } from "../apps/settings/shortcuts/GlobalShortcuts";
+import { lesePalette, wendePaletteAn } from "../apps/settings/palette/PaletteService";
 import { renderModule } from "../registry/moduleRegistry";
 
 const TAB_KEY = "redOs.activeTab";
@@ -62,11 +62,11 @@ function App() {
     // aus dem Start-Bundle (Audit D2); Theme sofort (kein Flackern).
     wendeAktivesThemeAn(dbStore.getSnapshot());
     wendePaletteAn(lesePalette(dbStore.getSnapshot()));
-    import("../features/agenten/services/AutomationService")
+    import("../apps/ai/agenten/services/AutomationService")
       .then((m) => dbStore.update(m.dailyBrainUpdate()))
       .catch(() => {});
     // Nutzer-Regeln (RED Automations) einmal pro Tag mitlaufen lassen.
-    import("../features/automationen/services/AutomationenService")
+    import("../apps/ai/automationen/services/AutomationenService")
       .then((m) => dbStore.update(m.laufeAutomationen()))
       .catch(() => {});
   }, []);

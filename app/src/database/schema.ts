@@ -349,7 +349,7 @@ export interface RedOs {
    * Additiv/optional; selbstheilend im TutorService. */
   tutor?: { fortschritt: Record<string, string[]> };
   /** ⚙️ RED Automations — Ein/Aus + letzte Ausführung je Regel (Katalog in
-   * features/automationen/data). Additiv/optional; selbstheilend. */
+   * apps/ai/automationen/data). Additiv/optional; selbstheilend. */
   automationen?: { regeln: Record<string, { aktiv: boolean; letzteAusfuehrung?: string }> };
   /** 🚀 RED Onboarding — Nutzer hat die Erste-Schritte-Hilfe geschlossen.
    * Additiv/optional; blendet den Assistenten dauerhaft aus. */

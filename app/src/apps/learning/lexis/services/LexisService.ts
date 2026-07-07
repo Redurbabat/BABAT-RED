@@ -5,7 +5,7 @@
 
 import type { DB, LexisLernConfig, LexisNiveau, LexisSprache, LexisState, LexisWort } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
-import { ros, leseRedOs } from "../../../../features/wissen/services/WissenService";
+import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { sm2 } from "../../lernen/services/LernenService";
 import type { SrsBewertung } from "../../lernen/services/LernenService";
 import { VOKAB_STARTER } from "../data/vokabular";

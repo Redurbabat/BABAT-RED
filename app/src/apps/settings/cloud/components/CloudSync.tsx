@@ -1,0 +1,197 @@
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
+import { useDB } from "../../../../hooks/useDB";
+import { dbStore } from "../../../../database/store";
+import {
+  type CloudSession,
+  type CloudBackupRow,
+  loadSession,
+  clearSession,
+  cloudLogin,
+  fetchBackup,
+  uploadBackup,
+  encryptDb,
+  decryptBackup,
+  neuerBackupSchluessel,
+  restoreDb,
+  setCloudAuto,
+} from "../services/CloudService";
+
+const hint: React.CSSProperties = { fontSize: 12, color: "var(--muted-c)" };
+
+export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
+  const [db, update] = useDB();
+  const [session, setSession] = useState<CloudSession | null>(() => loadSession());
+  const [cloudRow, setCloudRow] = useState<CloudBackupRow | null>(null);
+  const [cloudGeprueft, setCloudGeprueft] = useState(false);
+
+  // Login-Formular
+  const [email, setEmail] = useState("");
+  const [pass, setPass] = useState("");
+
+  // E2E-Schlüssel — NUR im Arbeitsspeicher
+  const [backupPw, setBackupPw] = useState("");
+  const [key, setKey] = useState<CryptoKey | null>(null);
+  const [salt, setSalt] = useState<string | null>(null);
+  const pwRef = useRef(""); // fürs Neu-Ableiten, falls ein anderes Gerät den Salt erneuert hat
+
+  const [busy, setBusy] = useState(false);
+  const [lastSync, setLastSync] = useState<string | null>(null);
+
+  const fehler = (e: unknown) => showToast(`❌ ${e instanceof Error ? e.message : String(e)}`);
+
+  // Nach Login: prüfen, ob schon ein Cloud-Backup existiert
+  useEffect(() => {
+    if (!session) return;
+    let weg = false;
+    fetchBackup(session)
+      .then((row) => { if (!weg) { setCloudRow(row); setCloudGeprueft(true); } })
+      .catch(() => { if (!weg) setCloudGeprueft(true); });
+    return () => { weg = true; };
+  }, [session]);
+
+  const anmelden = async () => {
+    if (!email.trim() || !pass) { showToast("Bitte E-Mail und Passwort eingeben."); return; }
+    setBusy(true);
+    try {
+      const s = await cloudLogin(email.trim(), pass);
+      setSession(s);
+      setPass("");
+      showToast("✅ Angemeldet.");
+    } catch (e) { fehler(e); } finally { setBusy(false); }
+  };
+
+  const abmelden = () => {
+    clearSession();
+    setSession(null); setCloudRow(null); setCloudGeprueft(false);
+    setKey(null); setSalt(null); setBackupPw(""); pwRef.current = "";
+  };
+
+  const entsperren = async () => {
+    if (backupPw.length < 6) { showToast("Backup-Passwort: mindestens 6 Zeichen."); return; }
+    setBusy(true);
+    try {
+      if (cloudRow) {
+        const r = await decryptBackup(cloudRow.payload, backupPw);
+        setKey(r.key); setSalt(r.saltB64);
+      } else {
+        const r = await neuerBackupSchluessel(backupPw);
+        setKey(r.key); setSalt(r.saltB64);
+      }
+      pwRef.current = backupPw;
+      setBackupPw("");
+      showToast(cloudRow ? "🔓 Backup entsperrt." : "🔑 Backup-Passwort festgelegt.");
+    } catch (e) { fehler(e); } finally { setBusy(false); }
+  };
+
+  const hochladen = async (leise = false) => {
+    if (!session || !key || !salt) return;
+    if (!leise) setBusy(true);
+    try {
+      const payload = await encryptDb(dbStore.getSnapshot(), key, salt);
+      await uploadBackup(session, payload);
+      setLastSync(new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
+      setCloudRow({ payload, updated_at: new Date().toISOString() });
+      if (!leise) showToast("☁️ Verschlüsselt in die Cloud gesichert.");
+    } catch (e) { if (!leise) fehler(e); } finally { if (!leise) setBusy(false); }
+  };
+
+  const herunterladen = async () => {
+    if (!session) return;
+    setBusy(true);
+    try {
+      const row = await fetchBackup(session);
+      if (!row) { showToast("Kein Cloud-Backup vorhanden."); return; }
+      // Salt kann sich geändert haben (anderes Gerät) → mit gemerktem Passwort neu ableiten
+      const r = await decryptBackup(row.payload, pwRef.current);
+      if (!window.confirm("Lokale Daten durch das Cloud-Backup ersetzen? (Die Seite lädt danach neu.)")) return;
+      restoreDb(r.dbJson);
+      window.location.reload();
+    } catch (e) { fehler(e); } finally { setBusy(false); }
+  };
+
+  // Auto-Sync: bei Datenänderung verschlüsselt hochladen (3 s gebündelt)
+  const auto = !!db.settings.cloud?.auto;
+  useEffect(() => {
+    if (!session || !key || !salt || !auto) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsub = dbStore.subscribe(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { void hochladen(true); }, 3000);
+    });
+    return () => { clearTimeout(timer); unsub(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, key, salt, auto]);
+
+  return (
+    <section className="panel" style={{ marginBottom: 16 }}>
+      <h3>☁️ Cloud-Backup (Ende-zu-Ende verschlüsselt)</h3>
+
+      {!session ? (
+        <>
+          <div style={{ ...hint, marginBottom: 8 }}>
+            Gleiches Konto wie in der Haupt-App. Deine Daten werden <b>vor</b> dem Hochladen
+            auf diesem Gerät verschlüsselt — die Cloud sieht nur Datensalat.
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <input type="email" placeholder="E-Mail" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input type="password" placeholder="Passwort" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && anmelden()} />
+            <button onClick={anmelden} disabled={busy} style={{ background: "var(--accent-c)", color: "#fff" }}>
+              {busy ? "⏳ …" : "Anmelden"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+            <span style={{ fontSize: 13 }}>Angemeldet als <b>{session.email}</b></span>
+            <button onClick={abmelden}>Abmelden</button>
+          </div>
+
+          {!key ? (
+            <>
+              <div style={{ ...hint, marginBottom: 8 }}>
+                {!cloudGeprueft
+                  ? "Prüfe Cloud …"
+                  : cloudRow
+                    ? <>Cloud-Backup gefunden (Stand: {new Date(cloudRow.updated_at).toLocaleString("de-DE")}). Gib dein <b>Backup-Passwort</b> ein.</>
+                    : <>Noch kein Cloud-Backup. Lege jetzt ein <b>Backup-Passwort</b> fest. ⚠️ Ohne dieses Passwort ist das Backup <b>unlesbar</b> — es kann nicht zurückgesetzt werden.</>}
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <input
+                  type="password"
+                  placeholder="Backup-Passwort"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={backupPw}
+                  onChange={(e) => setBackupPw(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && entsperren()}
+                />
+                <button onClick={entsperren} disabled={busy || !cloudGeprueft}>
+                  {busy ? "⏳ …" : cloudRow ? "🔓 Entsperren" : "🔑 Festlegen"}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
+                <button onClick={() => hochladen()} disabled={busy} style={{ background: "var(--accent-c)", color: "#fff" }}>
+                  ⬆️ Jetzt sichern
+                </button>
+                <button onClick={herunterladen} disabled={busy || !cloudRow}>⬇️ Aus Cloud laden</button>
+              </div>
+              <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, fontSize: 13 }}>
+                <input type="checkbox" checked={auto} onChange={(e) => update(setCloudAuto(e.target.checked))} />
+                Automatisch sichern (bei jeder Änderung, verschlüsselt)
+              </label>
+              <div style={hint}>
+                {lastSync ? `Zuletzt gesichert: ${lastSync} Uhr · ` : ""}
+                {cloudRow ? `Cloud-Stand: ${new Date(cloudRow.updated_at).toLocaleString("de-DE")}` : "Noch nichts hochgeladen."}
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

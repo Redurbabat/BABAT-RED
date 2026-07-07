@@ -1,7 +1,7 @@
 import type { DB, Flashcard, WissenNotiz } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
-import { ollamaEinzelAnfrage } from "../../../../features/agenten/services/OllamaService";
-import { findAgent } from "../../../../features/agenten/data/agents";
+import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
+import { findAgent } from "../../../ai/agenten/data/agents";
 import { notizPaare } from "./LernenService";
 
 /* ============================================================
