@@ -14,6 +14,7 @@ export type SpaceId =
   | "intima"
   | "memory"
   | "metro"
+  | "museum"
   | "studio";
 
 export type TabId =
@@ -62,6 +63,7 @@ export type TabId =
   | "discover"
   | "memory"
   | "metro"
+  | "museum"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -290,6 +292,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "museum",
+    label: "RED Museum",
+    shortLabel: "Museum",
+    icon: "🏛",
+    accent: "#e8b339",
+    tone: "Deine Trophäenhalle",
+    summary: "Deine Erfolge als Vitrinen — wächst mit allem, was du lernst und erreichst.",
+    tab: "museum",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "🏛", tab: "museum", description: "Erfolge, Meilensteine und Sammlungen" },
+    ],
+  },
+  {
     id: "metro",
     label: "RED Metro",
     shortLabel: "Metro",
@@ -407,6 +422,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   intima: "intima",
   memory: "memory",
   metro: "metro",
+  museum: "museum",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
