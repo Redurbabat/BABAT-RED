@@ -297,6 +297,14 @@ export interface TrustState {
   ereignisse: TrustEreignis[];
 }
 
+/* 🔁 RED Conductor — der lokale autonome Tick (Report „loop/conductor"). */
+export interface ConductorAufgabe { name: string; ok: boolean; detail: string }
+export interface ConductorTick { zeit: string; aufgaben: ConductorAufgabe[] }
+export interface ConductorState {
+  letzterTag?: string;
+  ticks: ConductorTick[];
+}
+
 export interface RedOs {
   notizen: WissenNotiz[];
   chats: AgentChat[];
@@ -355,6 +363,8 @@ export interface RedOs {
   /** 🛡 RED Trust (Report „loop/verify"): Trust-Ledger je autonomer Aktion
    * (watch→queue→auto) + Verifier-Statistik. Additiv/selbstheilend (TrustService). */
   trust?: TrustState;
+  /** 🔁 RED Conductor (Report „loop/conductor"): letzte autonome Ticks. Additiv/selbstheilend. */
+  conductor?: ConductorState;
   /** 🏆 Missionen/Gamification: XP, eingesammelte Missionen, Streak,
    * letzter Sammel-Tag und XP-Verlauf (für Seasons). Additiv/optional. */
   gamification?: {

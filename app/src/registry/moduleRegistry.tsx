@@ -130,6 +130,7 @@ const RedTwin = lazy(() => import("../apps/brain/twin/RedTwin").then((m) => ({ d
 const RedZeitmaschine = lazy(() => import("../apps/home/zeitmaschine/RedZeitmaschine").then((m) => ({ default: m.RedZeitmaschine })));
 const RedOps = lazy(() => import("../apps/ai/ops/RedOps").then((m) => ({ default: m.RedOps })));
 const RedTrust = lazy(() => import("../apps/ai/trust/RedTrust").then((m) => ({ default: m.RedTrust })));
+const RedConductor = lazy(() => import("../apps/ai/conductor/RedConductor").then((m) => ({ default: m.RedConductor })));
 
 /** tab → Render-Thunk. Props je Modul exakt wie zuvor in App.tsx. */
 export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
@@ -219,6 +220,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   entscheidung: (c) => <RedDecisionSim showToast={c.showToast} onNavigate={c.navigate} />,
   ops: (c) => <RedOps showToast={c.showToast} onNavigate={c.navigate} />,
   trust: (c) => <RedTrust showToast={c.showToast} onNavigate={c.navigate} />,
+  conductor: (c) => <RedConductor showToast={c.showToast} onNavigate={c.navigate} />,
   essenz: (c) => <RedMemoryCompression showToast={c.showToast} onNavigate={c.navigate} />,
   zwilling: (c) => <RedTwin showToast={c.showToast} onNavigate={c.navigate} />,
   zeitmaschine: (c) => <RedZeitmaschine showToast={c.showToast} onNavigate={c.navigate} />,
