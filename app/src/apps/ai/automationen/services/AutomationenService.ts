@@ -6,6 +6,7 @@ import { notizPaare } from "../../../learning/lernen/services/LernenService";
 import { fsrsFaellige } from "../../../learning/recall/services/FsrsService";
 import { berechneGami } from "../../../learning/lernen/services/GamificationService";
 import { AUTO_REGELN, findeRegel, type AutoRegel } from "../data/regeln";
+import { verbucheAktion } from "../../trust/services/TrustService";
 
 /* ============================================================
  * ⚙️ RED Automations — deterministische „wenn X → dann Y"-Engine.
@@ -139,6 +140,7 @@ export function fuehreRegelAus(id: string) {
     const { feuert, info } = pruefeAusloeser(db, regel);
     if (!feuert) { log(db, `${regel.icon} ${regel.name}: Auslöser trifft gerade nicht zu (${info}).`); return; }
     fuehreAktionAus(db, regel, info);
+    verbucheAktion(db, `auto:${regel.id}`, `${regel.icon} ${regel.name}`, true, ["manuell ausgeführt"]);
     autoState(db).regeln[id] = { aktiv: true, letzteAusfuehrung: iso(new Date()) };
   };
 }
@@ -156,6 +158,7 @@ export function laufeAutomationen() {
       const { feuert, info } = pruefeAusloeser(db, regel, heute);
       if (!feuert) continue;
       fuehreAktionAus(db, regel, info);
+      verbucheAktion(db, `auto:${regel.id}`, `${regel.icon} ${regel.name}`, true, ["Automation ausgeführt"]);
       s.regeln[regel.id] = { aktiv: true, letzteAusfuehrung: heute };
     }
   };
