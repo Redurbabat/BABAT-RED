@@ -46,6 +46,11 @@ export type SpaceId =
   | "ocean"
   | "galerie"
   | "city"
+  | "workshop"
+  | "garage"
+  | "engineer"
+  | "electric"
+  | "labor"
   | "studio";
 
 export type TabId =
@@ -124,6 +129,11 @@ export type TabId =
   | "ocean"
   | "galerie"
   | "city"
+  | "workshop"
+  | "garage"
+  | "engineer"
+  | "electric"
+  | "labor"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -729,6 +739,71 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "workshop",
+    label: "RED Workshop",
+    shortLabel: "Workshop",
+    icon: "🔧",
+    accent: "#f59e0b",
+    tone: "Werkzeug-Explorer",
+    summary: "Werkzeuge erkunden: Bohrmaschine, Multimeter, Säge & Co. — Aufbau und Funktion.",
+    tab: "workshop",
+    nav: [
+      { id: "overview", label: "Werkzeuge", icon: "🔧", tab: "workshop", description: "Werkzeug-Explorer" },
+    ],
+  },
+  {
+    id: "garage",
+    label: "RED Garage",
+    shortLabel: "Garage",
+    icon: "🚗",
+    accent: "#ef4444",
+    tone: "Auto-Explorer",
+    summary: "Das Auto erkunden: Motor, Getriebe, Bremsen, Batterie — wie ein Fahrzeug funktioniert.",
+    tab: "garage",
+    nav: [
+      { id: "overview", label: "Fahrzeug", icon: "🚗", tab: "garage", description: "Auto-Explorer" },
+    ],
+  },
+  {
+    id: "engineer",
+    label: "RED Engineer",
+    shortLabel: "Engineer",
+    icon: "⚙️",
+    accent: "#22d3ee",
+    tone: "Mechanik-Explorer",
+    summary: "Mechanik erkunden: Zahnräder, Hebel, Hydraulik, Turbinen — die Prinzipien der Technik.",
+    tab: "engineer",
+    nav: [
+      { id: "overview", label: "Mechanik", icon: "⚙️", tab: "engineer", description: "Mechanik-Explorer" },
+    ],
+  },
+  {
+    id: "electric",
+    label: "RED Electric",
+    shortLabel: "Electric",
+    icon: "⚡",
+    accent: "#facc15",
+    tone: "Schaltungs-Explorer",
+    summary: "Elektronik erkunden: Batterie, Widerstand, LED, Arduino — wie ein Stromkreis arbeitet.",
+    tab: "electric",
+    nav: [
+      { id: "overview", label: "Schaltung", icon: "⚡", tab: "electric", description: "Elektronik-Explorer" },
+    ],
+  },
+  {
+    id: "labor",
+    label: "RED Labor",
+    shortLabel: "Labor",
+    icon: "🧪",
+    accent: "#4ade80",
+    tone: "Experimente-Explorer",
+    summary: "Virtuelle Experimente: Chemie, Physik, Biologie — sicher entdecken und verstehen.",
+    tab: "labor",
+    nav: [
+      { id: "overview", label: "Experimente", icon: "🧪", tab: "labor", description: "Experimente-Explorer" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -915,6 +990,11 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   ocean: "ocean",
   galerie: "galerie",
   city: "city",
+  workshop: "workshop",
+  garage: "garage",
+  engineer: "engineer",
+  electric: "electric",
+  labor: "labor",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
