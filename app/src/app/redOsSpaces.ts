@@ -29,6 +29,7 @@ export type SpaceId =
   | "sprachlabor"
   | "budget"
   | "fokus"
+  | "wohl"
   | "studio";
 
 export type TabId =
@@ -90,6 +91,7 @@ export type TabId =
   | "sprachlabor"
   | "budget"
   | "fokus"
+  | "wohl"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -474,6 +476,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "wohl",
+    label: "RED Wohl",
+    shortLabel: "Wohl",
+    icon: "🌿",
+    accent: "#34d399",
+    tone: "Stimmung & Energie",
+    summary: "Privates Stimmungs-/Energie-Tagebuch mit Trend und Gewohnheits-Zusammenhang.",
+    tab: "wohl",
+    nav: [
+      { id: "overview", label: "Heute", icon: "🌿", tab: "wohl", description: "Stimmung & Energie festhalten" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -643,6 +658,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   sprachlabor: "sprachlabor",
   budget: "budget",
   fokus: "fokus",
+  wohl: "wohl",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
