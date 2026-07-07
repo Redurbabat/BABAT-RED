@@ -336,6 +336,9 @@ export interface RedOs {
   /** 🎭 RED Persona — aktiver Arbeitsmodus (Rollen-ID). Additiv/optional;
    * setzt beim Wählen Look-Preset + Start-Bereich (PersonaService). */
   persona?: string;
+  /** 🎓 RED Tutor — Fortschritt je Lektion: Liste erledigter Block-IDs.
+   * Additiv/optional; selbstheilend im TutorService. */
+  tutor?: { fortschritt: Record<string, string[]> };
 }
 
 /* ===== ❤️ RED Intima (18+ Bildung — privat) ===== */
