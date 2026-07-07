@@ -1,0 +1,190 @@
+import type { TabId } from "../app/redOsSpaces";
+
+/* ============================================================
+ * 🧭 Navigations-Registry — die 11 Haupt-Domänen der obersten Ebene.
+ * Verdichtet die früher ~59 Top-Level-Spaces zu 11 Domänen; die Module
+ * erscheinen als Sub-Nav ihrer Domäne. Reine Anzeige-Schicht: Routing,
+ * SpaceId und die Module-Registry bleiben unangetastet (jedes Modul rendert
+ * weiter über seinen Tab). Alte Hash-Routen (#/lexis …) bleiben gültig.
+ * ============================================================ */
+
+export interface NavModul { tab: TabId; label: string; icon: string }
+export interface NavDomain {
+  id: string;
+  label: string;
+  shortLabel: string;
+  icon: string;
+  accent: string;
+  tone: string;
+  module: NavModul[];
+}
+
+export const DOMAINS: NavDomain[] = [
+  {
+    id: "home", label: "Home", shortLabel: "Home", icon: "🏠", accent: "#f472b6", tone: "Dein Start",
+    module: [
+      { tab: "dashboard", label: "Dashboard", icon: "🏠" },
+      { tab: "home", label: "Home", icon: "🏡" },
+      { tab: "discover", label: "Entdecken", icon: "✨" },
+      { tab: "wrapped", label: "Wrapped", icon: "🎁" },
+      { tab: "erfolge", label: "Erfolge", icon: "🏆" },
+      { tab: "missionen", label: "Missionen", icon: "🎯" },
+      { tab: "statistik", label: "Statistik", icon: "📊" },
+      { tab: "wochenfilm", label: "Wochenfilm", icon: "🎬" },
+      { tab: "zeitkapsel", label: "Zeitkapsel", icon: "🕰" },
+      { tab: "atlas", label: "Atlas", icon: "🗺" },
+      { tab: "neu", label: "Neu", icon: "🆕" },
+      { tab: "pings", label: "Erinnerungen", icon: "🔔" },
+    ],
+  },
+  {
+    id: "learning", label: "Learning", shortLabel: "Learning", icon: "🎓", accent: "#7dd3fc", tone: "Lernen & Wissen",
+    module: [
+      { tab: "learning", label: "Übersicht", icon: "🎓" },
+      { tab: "lernen", label: "Lernen", icon: "📖" },
+      { tab: "lexis", label: "Lexis", icon: "🗣" },
+      { tab: "flashcards", label: "Karten", icon: "🃏" },
+      { tab: "recall", label: "Recall", icon: "🔁" },
+      { tab: "path", label: "Pfad", icon: "🧭" },
+      { tab: "exam", label: "Prüfung", icon: "📝" },
+      { tab: "pruefungscoach", label: "Coach", icon: "🎯" },
+      { tab: "tutor", label: "Tutor", icon: "👨‍🏫" },
+      { tab: "arena", label: "Arena", icon: "🎮" },
+      { tab: "lernlabor", label: "Lernlabor", icon: "🔬" },
+      { tab: "werkstatt", label: "Kartenwerkstatt", icon: "🛠" },
+      { tab: "autokarten", label: "Auto-Karten", icon: "⚙️" },
+      { tab: "konjugation", label: "Konjugation", icon: "🔤" },
+      { tab: "sprachlabor", label: "Sprachlabor", icon: "🧪" },
+      { tab: "sprachreport", label: "Sprachreport", icon: "📈" },
+      { tab: "schule", label: "Schule", icon: "🏫" },
+      { tab: "elektriker", label: "Elektriker", icon: "⚡" },
+    ],
+  },
+  {
+    id: "brain", label: "Brain", shortLabel: "Brain", icon: "🧠", accent: "#a78bfa", tone: "Zweites Gehirn",
+    module: [
+      { tab: "wissen", label: "Notizen", icon: "🧠" },
+      { tab: "wissensgraph", label: "Graph", icon: "🕸" },
+      { tab: "gargantua", label: "Gargantua", icon: "🌌" },
+      { tab: "memory", label: "Memory", icon: "💾" },
+      { tab: "suche", label: "Suche", icon: "🔍" },
+      { tab: "explorer", label: "Explorer", icon: "🧭" },
+      { tab: "puzzle", label: "Puzzle", icon: "🧩" },
+    ],
+  },
+  {
+    id: "projects", label: "Projects", shortLabel: "Projects", icon: "📌", accent: "#f59e0b", tone: "Alltag & Vorhaben",
+    module: [
+      { tab: "projects", label: "Übersicht", icon: "📌" },
+      { tab: "ziele", label: "Ziele", icon: "🎯" },
+      { tab: "kalender", label: "Kalender", icon: "📅" },
+      { tab: "baustelle", label: "Baustelle", icon: "🏗" },
+      { tab: "erinnerungen", label: "Erinnerungen", icon: "⏰" },
+      { tab: "wochenplan", label: "Wochenplan", icon: "🗓" },
+      { tab: "gewohnheiten", label: "Gewohnheiten", icon: "✅" },
+      { tab: "fokus", label: "Fokus", icon: "🎯" },
+      { tab: "alltaghelfer", label: "Alltag-Helfer", icon: "🧰" },
+      { tab: "auto", label: "Auto", icon: "🚗" },
+      { tab: "buecher", label: "Bücher", icon: "📚" },
+      { tab: "rezepte", label: "Rezepte", icon: "🍳" },
+      { tab: "einkaufsliste", label: "Einkauf", icon: "🛒" },
+      { tab: "kontakte", label: "Kontakte", icon: "👥" },
+      { tab: "tagebuch", label: "Tagebuch", icon: "📔" },
+    ],
+  },
+  {
+    id: "finance", label: "Finance", shortLabel: "Finance", icon: "💰", accent: "#22c55e", tone: "Geld & Investment",
+    module: [
+      { tab: "finance", label: "Übersicht", icon: "💰" },
+      { tab: "finanzen", label: "Finanzen", icon: "💵" },
+      { tab: "investai", label: "Invest AI", icon: "📈" },
+      { tab: "budget", label: "Budget", icon: "🧧" },
+    ],
+  },
+  {
+    id: "health", label: "Health", shortLabel: "Health", icon: "❤️", accent: "#ef4444", tone: "Körper & Wohl",
+    module: [
+      { tab: "health", label: "Übersicht", icon: "❤️" },
+      { tab: "gesundheit", label: "Gesundheit", icon: "🩺" },
+      { tab: "anatomy", label: "Anatomie", icon: "🧬" },
+      { tab: "intima", label: "Intima", icon: "❤️‍🔥" },
+      { tab: "wohl", label: "Wohl", icon: "🌿" },
+      { tab: "notfall", label: "Notfall", icon: "🚨" },
+      { tab: "survival", label: "Survival", icon: "🧭" },
+    ],
+  },
+  {
+    id: "documents", label: "Documents", shortLabel: "Docs", icon: "📄", accent: "#38bdf8", tone: "Dateien & Datenschutz",
+    module: [
+      { tab: "documents", label: "Übersicht", icon: "📄" },
+      { tab: "dokumente", label: "Dokumente", icon: "🗂" },
+      { tab: "datenschutz", label: "Datenschutz", icon: "🔐" },
+    ],
+  },
+  {
+    id: "universe", label: "Universe", shortLabel: "Universe", icon: "🌌", accent: "#8b5cf6", tone: "Erkundbare Welten",
+    module: [
+      { tab: "realm", label: "Realm", icon: "🏰" },
+      { tab: "universe", label: "Universum", icon: "🌌" },
+      { tab: "verbunden", label: "Verbunden", icon: "🌌" },
+      { tab: "digitaltwin", label: "Digital Twin", icon: "🪞" },
+      { tab: "anatomy", label: "Human", icon: "🧬" },
+      { tab: "space", label: "Space", icon: "🚀" },
+      { tab: "earth", label: "Earth", icon: "🌍" },
+      { tab: "ocean", label: "Ocean", icon: "🌊" },
+      { tab: "galerie", label: "Galerie", icon: "🏛" },
+      { tab: "city", label: "City", icon: "🏙" },
+      { tab: "metro", label: "Metro", icon: "Ⓜ" },
+      { tab: "museum", label: "Museum", icon: "🏺" },
+      { tab: "singularity", label: "Singularity", icon: "🕳" },
+    ],
+  },
+  {
+    id: "ai", label: "AI Council", shortLabel: "AI", icon: "🤖", accent: "#22d3ee", tone: "Agenten & Reasoning",
+    module: [
+      { tab: "council", label: "Rat", icon: "🤖" },
+      { tab: "redai", label: "RED AI", icon: "💬" },
+      { tab: "rat", label: "Council", icon: "⚖️" },
+      { tab: "autopilot", label: "Autopilot", icon: "🛸" },
+      { tab: "automationen", label: "Automationen", icon: "⚙️" },
+      { tab: "simulator", label: "Simulator", icon: "🔮" },
+      { tab: "creator", label: "Creator", icon: "🎨" },
+      { tab: "persona", label: "Persona", icon: "🎭" },
+    ],
+  },
+  {
+    id: "tools", label: "Tools", shortLabel: "Tools", icon: "🔧", accent: "#fb923c", tone: "Werkzeug & Technik",
+    module: [
+      { tab: "workshop", label: "Workshop", icon: "🔧" },
+      { tab: "garage", label: "Garage", icon: "🚗" },
+      { tab: "engineer", label: "Engineer", icon: "⚙️" },
+      { tab: "electric", label: "Electric", icon: "⚡" },
+      { tab: "labor", label: "Labor", icon: "🧪" },
+      { tab: "robotics", label: "Robotics", icon: "🤖" },
+      { tab: "drone", label: "Drone", icon: "🛸" },
+      { tab: "builder", label: "Builder", icon: "🏗" },
+      { tab: "home3d", label: "Home", icon: "🏠" },
+    ],
+  },
+  {
+    id: "settings", label: "Settings", shortLabel: "Settings", icon: "⚙️", accent: "#94a3b8", tone: "System & Look",
+    module: [
+      { tab: "settings", label: "Übersicht", icon: "⚙️" },
+      { tab: "einstellungen", label: "Einstellungen", icon: "🛠" },
+      { tab: "palette", label: "Palette", icon: "🎨" },
+      { tab: "studio", label: "Studio", icon: "🎛" },
+      { tab: "ecosystem", label: "Ecosystem", icon: "🌐" },
+      { tab: "passwort", label: "Tresor", icon: "🔐" },
+    ],
+  },
+];
+
+/** Erster Tab einer Domäne — geöffnet, wenn man die Domänen-Kachel klickt. */
+export function domainHome(d: NavDomain): TabId {
+  return d.module[0].tab;
+}
+
+/** Domäne, die den aktiven Tab enthält (für Highlight + Sub-Nav). */
+export function domainVonTab(tab: TabId): NavDomain {
+  return DOMAINS.find((d) => d.module.some((m) => m.tab === tab)) ?? DOMAINS[0];
+}

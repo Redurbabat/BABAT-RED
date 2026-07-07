@@ -5,7 +5,7 @@ import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
-import { sichtbareSpaces, studioNav } from "./redOsStudio";
+import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { Gargantua } from "../components/wow/Gargantua";
@@ -33,18 +33,17 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [commandOpen, setCommandOpen] = useState(false);
   const [gridOpen, setGridOpen] = useState(false);
   const [db, update] = useDB();
-  // 🎛 RED Studio: effektive Navigation (Sichtbarkeit/Reihenfolge/Labels)
-  const spaces = sichtbareSpaces(db);
-  const space = getSpace(activeSpace);
-  const spaceAnzeige = spaces.find((x) => x.id === activeSpace) ?? space;
+  // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
+  const domain = domainVonTab(activeTab);
+  const space = getSpace(activeSpace); // Visuals: Akzent/Signatur/Hintergrund
   const reduceMotion = useReducedMotion();
   const look = useRedLook();
   const medien = useSpaceMedien();
   const medium = medien.get(activeSpace);
-  // Space-Wechsel mit optionalem UI-Sound (Standard aus, settings/redSound)
-  const wechsel = (id: SpaceId) => {
-    if (id !== activeSpace) spieleWechsel();
-    onSpaceChange(id);
+  // Öffnen eines Tabs; UI-Sound nur bei Domänen-Wechsel (Standard aus).
+  const oeffne = (tab: TabId) => {
+    if (domainVonTab(tab).id !== domain.id) spieleWechsel();
+    onNavigate(tab);
   };
 
   useEffect(() => {
@@ -111,14 +110,14 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </div>
 
         <div className={`red-space-nav${mobileOpen ? " mobile-open" : ""}`}>
-          {spaces.map((item) => (
+          {DOMAINS.map((item) => (
             <button
               key={item.id}
-              className={`red-space-item${activeSpace === item.id ? " active" : ""}`}
+              className={`red-space-item${domain.id === item.id ? " active" : ""}`}
               style={{ "--space-accent": item.accent } as React.CSSProperties}
               aria-label={item.label}
               onClick={() => {
-                wechsel(item.id);
+                oeffne(domainHome(item));
                 setMobileOpen(false);
               }}
               title={item.label}
@@ -165,8 +164,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       <section className="red-main-frame">
         <header className="red-topbar">
           <div>
-            <span>{space.tone}</span>
-            <strong>{spaceAnzeige.label}</strong>
+            <span>{domain.tone}</span>
+            <strong>{domain.label}</strong>
           </div>
           <button className="red-command-search" onClick={() => setCommandOpen(true)}>
             <span>⌘</span>
@@ -176,17 +175,17 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </header>
 
         <div className="red-workspace">
-          <nav className="red-section-sidebar" aria-label={`${space.label} Navigation`}>
+          <nav className="red-section-sidebar" aria-label={`${domain.label} Navigation`}>
             <div className="red-section-title">
-              <span>{space.icon}</span>
-              <strong>{spaceAnzeige.shortLabel}</strong>
+              <span>{domain.icon}</span>
+              <strong>{domain.shortLabel}</strong>
             </div>
-            {studioNav(db, space).map((item) => (
+            {domain.module.map((item) => (
               <button
-                key={item.id}
+                key={item.tab}
                 className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
                 onClick={() => onNavigate(item.tab)}
-                title={item.description || item.label}
+                title={item.label}
               >
                 <span>{item.icon}</span>
                 <strong>{item.label}</strong>
@@ -223,13 +222,13 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                 <small>Wähle einen Bereich</small>
               </div>
               <div className="red-appgrid-raster" onClick={(e) => e.stopPropagation()}>
-                {spaces.map((item) => (
+                {DOMAINS.map((item) => (
                   <button
                     key={item.id}
-                    className={`red-appgrid-kachel${activeSpace === item.id ? " active" : ""}`}
+                    className={`red-appgrid-kachel${domain.id === item.id ? " active" : ""}`}
                     style={{ "--space-accent": item.accent } as React.CSSProperties}
                     onClick={() => {
-                      wechsel(item.id);
+                      oeffne(domainHome(item));
                       setGridOpen(false);
                     }}
                   >
@@ -245,14 +244,14 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       )}
       {look.nav === "dock" && (
         <nav className="red-dock" aria-label="RED OS Dock">
-          {spaces.map((item) => (
+          {DOMAINS.map((item) => (
             <button
               key={item.id}
-              className={activeSpace === item.id ? "active" : ""}
+              className={domain.id === item.id ? "active" : ""}
               style={{ "--space-accent": item.accent } as React.CSSProperties}
               aria-label={item.label}
               title={item.label}
-              onClick={() => wechsel(item.id)}
+              onClick={() => oeffne(domainHome(item))}
             >
               <span>{item.icon}</span>
             </button>
@@ -264,11 +263,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </nav>
       )}
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
-        {spaces.filter((item) => ["dashboard", "learning", "finance", "alltag", "knowledge", "council"].includes(item.id)).map((item) => (
+        {DOMAINS.filter((item) => ["home", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => (
           <button
             key={item.id}
-            className={activeSpace === item.id ? "active" : ""}
-            onClick={() => wechsel(item.id)}
+            className={domain.id === item.id ? "active" : ""}
+            onClick={() => oeffne(domainHome(item))}
             aria-label={item.label}
           >
             <span>{item.icon}</span>
