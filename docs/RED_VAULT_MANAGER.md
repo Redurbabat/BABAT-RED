@@ -87,6 +87,41 @@ Zwei Wege, beide erzeugen echte `.md`-Dateien mit YAML-Frontmatter, erhaltenen
 zeigt Notizen ohne ausgehende Links UND ohne Backlinks direkt im Wissens-Space
 zum Verlinken an.
 
+## Zwei-Wege-Sync: Import (Obsidian → RED OS) ✅
+
+`⬆️ Aus Obsidian importieren` (überall, `VaultImport.ts`): `.md`-Dateien/-Ordner
+zurück in RED holen. Frontmatter (YAML) wird geparst (`parseFrontmatter`), der
+PARA-Ordner aus dem Datei-/Ordnernamen rückwärts abgeleitet, Duplikat-Schutz
+über den Titel. Ordner-Sync (schreiben) bleibt Chrome/Edge; der Import läuft
+über die normale Datei-Auswahl in jedem Browser.
+
+## AI-parsebare Notizen: Properties + Typen ✅ (PDF B1)
+
+Notizen tragen echte, geparste Properties im Frontmatter statt nur abgeleiteter
+Keys: `typ` (`daily · meeting · project · research · decision · book · person ·
+topic`), `status`, `projekt`, `review-date`. `parseFrontmatter()` /
+`setzeFrontmatterFeld()` in `WissenService.ts`; Export mergt Body-Frontmatter
+verlustfrei (`VaultExport.ts`). Type-Templates (Meeting/Research/Decision) über
+`seedVorlagen`.
+
+## Reasoning-Loop: RED schreibt strukturierte Notizen zurück ✅ (PDF B3)
+
+Der Kern der PDF-Vision — die **Rückkopplungsschleife**. Bereich **RED Reasoning**
+(Brain-Domäne, Tab `reasoning`, `ReasoningService.ts` + `RedReasoning.tsx`). RED
+liest Notizen/abgeleitete Daten und schreibt strukturierte Notizen zurück:
+
+- **🌅 Morning Brief** → heutige Daily-Notiz (`baueEntdeckungen` + `offeneAufgaben`).
+- **📊 Weekly Review** → Weekly-Notiz (`baueWochenZusammenfassung`).
+- **⚖️ Decision Journal** → typisierte Entscheidungs-Notiz (`typ: decision`).
+- **🤝 Meeting Cleanup** → Zusammenfassung/Entscheidungen/Action Items/Offene Fragen.
+- **🧹 Vault Cleanup** → Diagnose Duplikate/Waisen/veraltet/Ghost-Links in EINER
+  Ansicht (`vaultDiagnose`).
+
+Rein deterministisch (Templates + Ableitungen), KI-Veredelung optional über die
+Agenten. `setzeAbschnitt` schreibt `## Abschnitte` idempotent (kein Doppel bei
+Wiederholung). **Privat:** liest/schreibt nur `redOs.notizen` — Tagebuch, Tresor,
+Intima bleiben unberührt.
+
 Offene Stufen: Frontmatter-Editor im UI, nummerierte Ordner auch im App-Space
-(Personen/Unternehmen/…), Auto-Verlinkungs-Vorschläge, Import (Obsidian → RED OS)
-für echte Zwei-Wege-Sync.
+(Personen/Unternehmen/…), Auto-Verlinkungs-Vorschläge, Import-Vorschau/Merge-UI,
+Research-Intake- und Argument-Builder-Workflows.
