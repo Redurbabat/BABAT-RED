@@ -153,6 +153,7 @@ export type TabId =
   | "digitaltwin"
   | "reasoning"
   | "memoryrank"
+  | "dna"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -287,6 +288,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   digitaltwin: "digitaltwin",
   reasoning: "knowledge",
   memoryrank: "knowledge",
+  dna: "knowledge",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
