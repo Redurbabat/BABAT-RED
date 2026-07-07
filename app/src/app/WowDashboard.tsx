@@ -20,6 +20,7 @@ import { RedCeoConnectHints } from "../features/ecosystem/components/RedCeoConne
 import { tageszeit } from "../features/adaptive/tageszeit";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
+import { ErsteSchritte } from "../features/onboarding/ErsteSchritte";
 
 /* 🪄 RED OS — Dashboard im „Maximal Wow"-Look (Pilot). Nutzt die echten
  * Daten (computeHome/LifeScore/timeline), nur die Optik ist neu: Aurora,
@@ -89,6 +90,9 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
           </TiltCard>
         </div>
       </section>
+
+      {/* 🚀 Onboarding 2.0 — nur für neue Nutzer, blendet sich selbst aus */}
+      <ErsteSchritte onNavigate={onNavigate} />
 
       {/* 🧩 Widget-Editor-Leiste */}
       <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
