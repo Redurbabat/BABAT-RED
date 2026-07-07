@@ -162,6 +162,10 @@ export type TabId =
   | "wiki"
   | "handbuch"
   | "zukunft"
+  | "mentor"
+  | "muster"
+  | "lesestoff"
+  | "gedankenkette"
   | "essenz"
   | "zwilling"
   | "zeitmaschine"
@@ -314,6 +318,10 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   zins: "knowledge",
   wiki: "knowledge",
   handbuch: "knowledge",
+  mentor: "knowledge",
+  muster: "knowledge",
+  lesestoff: "knowledge",
+  gedankenkette: "knowledge",
   essenz: "knowledge",
   zwilling: "knowledge",
   zeitmaschine: "dashboard",
