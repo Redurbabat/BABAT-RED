@@ -394,6 +394,19 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Idee-Herkunft). Alle stützen sich auf bestehende Primitive (baueKnowledgeDna/
   baueEnergie/findeWissensluecken/alleTags/notizTyp/parseWikilinks). Doku-Tabelle:
   `docs/RED_INTELLIGENCE.md`. ⚠️ Privat-Leak-Check je Bereich E2E negativ.
+- **Session 2026-07-07 „RED Lab: Anthropic-Provider" (aus `Alishahryar1/free-claude-code`,
+  MIT):** CRO-Analyse des Repos (`docs/research/RED_LAB_free-claude-code.md`) →
+  Server/Bots/Voice/Computer-Use abgelehnt (Local-First-Boden), NUR die Provider-Layer-Idee
+  mit nativer Anthropic-Kompatibilität übernommen — **neu in TS am Choke-Point `kiChat`**
+  (`OllamaService.ts`): `anthropicChat/Stream` → `POST /v1/messages`, Header `x-api-key` +
+  `anthropic-version` + `anthropic-dangerous-direct-browser-access`, System-Prompt in
+  Top-Level-`system` getrennt, Bilder→base64, SSE `content_block_delta`. Provider
+  `"anthropic"` in kiConfig/kiChat/kiErreichbar/kiModelle; Schema `anthropicUrl/Key/Model`
+  unter `redOs` (Datenpaket-tabu, Key nur lokal); UI-Umschalter „🧠 Claude (Anthropic)" im
+  RED-AI-Panel (Modelle claude-opus-4-8/sonnet-5/haiku-4-5, Freitext). Ops-Trace greift
+  automatisch. E2E: Request-Form gemockt verifiziert (Header/`/v1/messages`/system-split),
+  Antwort streamt. ⚠️ Anthropics `computer_20251124`/`bash`/`text_editor`-Tools NICHT
+  übernommen — server-/OS-seitig, nicht browser-fähig.
 
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).

@@ -241,9 +241,131 @@ export async function openaiChatStream(url: string, key: string, model: string, 
   return text;
 }
 
+/* ============================================================
+ * Anthropic-Adapter (Claude, /v1/messages).
+ * Idee/Provider-Architektur inspiriert von „free-claude-code" (MIT,
+ * Alishahryar1) — dort ein Python-Proxy; hier NEU in TS, rein im Browser,
+ * ohne Server (Local-First-Boden). Anthropic spricht ein anderes Protokoll
+ * als OpenAI: System-Prompt getrennt (Top-Level `system`), messages nur
+ * user/assistant, Antwort in content[]-Blöcken, Auth per x-api-key.
+ * Direkt-aus-dem-Browser via anthropic-dangerous-direct-browser-access.
+ * ============================================================ */
+const ANTHROPIC_VERSION = "2023-06-01";
+
+function anthropicHeaders(key: string): Record<string, string> {
+  return {
+    "Content-Type": "application/json",
+    "x-api-key": key,
+    "anthropic-version": ANTHROPIC_VERSION,
+    "anthropic-dangerous-direct-browser-access": "true",
+  };
+}
+
+/** Wandelt ChatMessage[] ins Anthropic-Format: system extrahiert, Bilder als base64-Blöcke. */
+function fuerAnthropic(messages: ChatMessage[]): { system: string; messages: { role: "user" | "assistant"; content: unknown }[] } {
+  const sys: string[] = [];
+  const out: { role: "user" | "assistant"; content: unknown }[] = [];
+  for (const m of messages) {
+    if (m.role === "system") {
+      sys.push(typeof m.content === "string" ? m.content : m.content.filter((p): p is Extract<ContentPart, { type: "text" }> => p.type === "text").map((p) => p.text).join("\n"));
+      continue;
+    }
+    if (typeof m.content === "string") { out.push({ role: m.role, content: m.content }); continue; }
+    const bloecke = m.content.map((p) => {
+      if (p.type === "text") return { type: "text", text: p.text };
+      const mt = p.image_url.url.match(/^data:([^;]+);base64,(.*)$/);
+      return mt
+        ? { type: "image", source: { type: "base64", media_type: mt[1], data: mt[2] } }
+        : { type: "image", source: { type: "url", url: p.image_url.url } };
+    });
+    out.push({ role: m.role, content: bloecke });
+  }
+  return { system: sys.join("\n\n"), messages: out };
+}
+
+const ANTHROPIC_MAX_TOKENS = 4096;
+
+export async function anthropicChat(url: string, key: string, model: string, messages: ChatMessage[]): Promise<string> {
+  const { system, messages: msgs } = fuerAnthropic(messages);
+  let res: Response;
+  try {
+    res = await fetch(`${url.replace(/\/$/, "")}/v1/messages`, {
+      method: "POST",
+      headers: anthropicHeaders(key),
+      body: JSON.stringify({ model, max_tokens: ANTHROPIC_MAX_TOKENS, system: system || undefined, messages: msgs, stream: false }),
+    });
+  } catch {
+    throw new Error("Claude (Anthropic) nicht erreichbar (Internet/CORS?). Prüfe deinen Key und dass api.anthropic.com erreichbar ist.");
+  }
+  if (!res.ok) {
+    const t = await res.text().catch(() => "");
+    if (res.status === 401) throw new Error("Anthropic-Schlüssel ungültig (401).");
+    throw new Error(`Claude-Fehler ${res.status}${t ? ": " + t.slice(0, 140) : ""}`);
+  }
+  const json = (await res.json()) as { content?: { type?: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } };
+  const a = (json.content || []).filter((b) => b.type === "text").map((b) => b.text || "").join("").trim();
+  if (!a) throw new Error("Leere Antwort vom Modell.");
+  if (json.usage) setzeNutzung({ in: json.usage.input_tokens || 0, out: json.usage.output_tokens || 0 });
+  return a;
+}
+
+export async function anthropicChatStream(url: string, key: string, model: string, messages: ChatMessage[], onToken: (bisher: string) => void): Promise<string> {
+  const { system, messages: msgs } = fuerAnthropic(messages);
+  let res: Response;
+  try {
+    res = await fetch(`${url.replace(/\/$/, "")}/v1/messages`, {
+      method: "POST",
+      headers: anthropicHeaders(key),
+      body: JSON.stringify({ model, max_tokens: ANTHROPIC_MAX_TOKENS, system: system || undefined, messages: msgs, stream: true }),
+    });
+  } catch {
+    throw new Error("Claude (Anthropic) nicht erreichbar (Internet/CORS?). Prüfe deinen Key und dass api.anthropic.com erreichbar ist.");
+  }
+  if (!res.ok || !res.body) {
+    const t = await res.text().catch(() => "");
+    if (res.status === 401) throw new Error("Anthropic-Schlüssel ungültig (401).");
+    throw new Error(`Claude-Fehler ${res.status}${t ? ": " + t.slice(0, 140) : ""}`);
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let puffer = "", text = "", tokIn = 0, tokOut = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    puffer += dec.decode(value, { stream: true });
+    const zeilen = puffer.split("\n");
+    puffer = zeilen.pop() || "";
+    for (const z of zeilen) {
+      const t = z.trim();
+      if (!t.startsWith("data:")) continue;
+      const d = t.slice(5).trim();
+      if (!d || d === "[DONE]") continue;
+      try {
+        const j = JSON.parse(d) as {
+          type?: string;
+          delta?: { type?: string; text?: string };
+          message?: { usage?: { input_tokens?: number } };
+          usage?: { output_tokens?: number };
+        };
+        if (j.type === "content_block_delta" && j.delta?.type === "text_delta" && j.delta.text) {
+          text += j.delta.text;
+          onToken(text);
+        }
+        if (j.type === "message_start" && j.message?.usage?.input_tokens) tokIn = j.message.usage.input_tokens;
+        if (j.type === "message_delta" && j.usage?.output_tokens) tokOut = j.usage.output_tokens;
+      } catch {
+        /* halbe SSE-Zeile — kommt mit dem nächsten Chunk */
+      }
+    }
+  }
+  if (!text.trim()) throw new Error("Leere Antwort vom Modell.");
+  if (tokIn || tokOut) setzeNutzung({ in: tokIn, out: tokOut });
+  return text;
+}
+
 /* ===== Provider-Weiche ===== */
 export interface KiConfig {
-  provider: "ollama" | "openai";
+  provider: "ollama" | "openai" | "anthropic";
   url: string;
   key: string;
   model: string;
@@ -252,7 +374,10 @@ export interface KiConfig {
 
 export function kiConfig(db: DB): KiConfig {
   const r = db.redOs;
-  const provider = r?.kiProvider === "openai" ? "openai" : "ollama";
+  const provider = r?.kiProvider === "openai" ? "openai" : r?.kiProvider === "anthropic" ? "anthropic" : "ollama";
+  if (provider === "anthropic") {
+    return { provider, url: r?.anthropicUrl || "https://api.anthropic.com", key: r?.anthropicKey || "", model: r?.anthropicModel || "claude-opus-4-8", secret: "" };
+  }
   if (provider === "openai") {
     return { provider, url: r?.openaiUrl || "", key: r?.openaiKey || "", model: r?.openaiModel || "", secret: "" };
   }
@@ -268,6 +393,10 @@ export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: strin
   const inText = messages.map((m) => m.content).join(" ");
   setzeNutzung(null); // echte Provider-Usage dieses Aufrufs (falls geliefert)
   const roh = (): Promise<string> => {
+    if (c.provider === "anthropic") {
+      if (!c.key) throw new Error("Claude (Anthropic): API-Schlüssel fehlt (RED AI → KI-Anbieter).");
+      return onToken ? anthropicChatStream(c.url, c.key, c.model, messages, onToken) : anthropicChat(c.url, c.key, c.model, messages);
+    }
     if (c.provider === "openai") {
       if (!c.url || !c.key) throw new Error("Cloud-KI: Basis-URL und API-Schlüssel fehlen (RED AI → KI-Anbieter).");
       return onToken ? openaiChatStream(c.url, c.key, c.model, messages, onToken) : openaiChat(c.url, c.key, c.model, messages);
@@ -312,7 +441,16 @@ async function protokolliereOps(e: { provider: string; model: string; tokensIn: 
 export async function kiErreichbar(db: DB): Promise<boolean> {
   const c = kiConfig(db);
   if (c.provider === "ollama") return ollamaErreichbar(c.url, c.secret);
-  if (!c.url || !c.key) return false;
+  if (!c.key) return false;
+  if (c.provider === "anthropic") {
+    try {
+      const res = await fetch(`${c.url.replace(/\/$/, "")}/v1/models`, { headers: anthropicHeaders(c.key), signal: AbortSignal.timeout(4000) });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+  if (!c.url) return false;
   try {
     const res = await fetch(`${c.url.replace(/\/$/, "")}/models`, { headers: { Authorization: `Bearer ${c.key}` }, signal: AbortSignal.timeout(4000) });
     return res.ok;
@@ -324,7 +462,18 @@ export async function kiErreichbar(db: DB): Promise<boolean> {
 export async function kiModelle(db: DB): Promise<string[]> {
   const c = kiConfig(db);
   if (c.provider === "ollama") return ollamaModelle(c.url, c.secret);
-  if (!c.url || !c.key) return [];
+  if (!c.key) return [];
+  if (c.provider === "anthropic") {
+    try {
+      const res = await fetch(`${c.url.replace(/\/$/, "")}/v1/models`, { headers: anthropicHeaders(c.key), signal: AbortSignal.timeout(5000) });
+      if (!res.ok) return [];
+      const json = (await res.json()) as { data?: { id?: string }[] };
+      return (json.data || []).map((m) => m.id || "").filter(Boolean).slice(0, 100);
+    } catch {
+      return [];
+    }
+  }
+  if (!c.url) return [];
   try {
     const res = await fetch(`${c.url.replace(/\/$/, "")}/models`, { headers: { Authorization: `Bearer ${c.key}` }, signal: AbortSignal.timeout(5000) });
     if (!res.ok) return [];

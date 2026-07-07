@@ -338,10 +338,13 @@ export interface RedOs {
   ollamaSecret?: string;
   /* KI-Anbieter: lokal (Ollama) ODER ein OpenAI-kompatibler Cloud-Dienst
    * (OpenRouter, DeepSeek, Qwen, GLM, LM Studio …). Schlüssel bleibt NUR lokal. */
-  kiProvider?: "ollama" | "openai";
+  kiProvider?: "ollama" | "openai" | "anthropic";
   openaiUrl?: string; // Basis-URL, z.B. https://openrouter.ai/api/v1
   openaiKey?: string; // API-Schlüssel des Nutzers (nur localStorage/Backup)
   openaiModel?: string; // z.B. deepseek/deepseek-chat
+  anthropicUrl?: string; // Standard https://api.anthropic.com
+  anthropicKey?: string; // Anthropic-Schlüssel des Nutzers (nur localStorage/Backup, Datenpaket-tabu)
+  anthropicModel?: string; // z.B. claude-opus-4-8
   /* Consent-Matrix fürs RED-CEO-Briefing (Master-Plan R1): finanzen =
    * Monatsbilanz-Aggregat (Standard AN = bisheriges Verhalten, abschaltbar),
    * gesundheit = Wasser/Schlaf/Gewicht-Aggregat (Standard AUS, Opt-in).
@@ -1125,6 +1128,9 @@ export function createDefaultRedOs(): RedOs {
     openaiUrl: "https://api.groq.com/openai/v1",
     openaiKey: "",
     openaiModel: "llama-3.3-70b-versatile",
+    anthropicUrl: "https://api.anthropic.com",
+    anthropicKey: "",
+    anthropicModel: "claude-opus-4-8",
     ceoConsent: { finanzen: true, gesundheit: false },
   };
 }
