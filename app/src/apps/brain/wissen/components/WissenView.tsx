@@ -58,7 +58,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
     else liste = liste.filter((n) => !n.vorlage);
     if (tagFilter) liste = liste.filter((n) => parseTags(n.inhalt).includes(tagFilter));
     liste = sucheNotizen(liste, suche);
-    return [...liste].sort((a, b) => b.geaendert.localeCompare(a.geaendert));
+    return [...liste].sort((a, b) => (b.geaendert || b.erstellt || "").localeCompare(a.geaendert || a.erstellt || ""));
   }, [alle, ordnerFilter, tagFilter, suche]);
 
   const aktiv = alle.find((n) => n.id === aktivId) || null;

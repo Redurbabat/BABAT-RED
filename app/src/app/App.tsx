@@ -13,6 +13,7 @@ import { getLook } from "../settings/redLook";
 import { GlobalShortcuts } from "../apps/settings/shortcuts/GlobalShortcuts";
 import { lesePalette, wendePaletteAn } from "../apps/settings/palette/PaletteService";
 import { renderModule } from "../registry/moduleRegistry";
+import { ViewErrorBoundary } from "../components/ViewErrorBoundary";
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -125,9 +126,11 @@ function App() {
     <RedBoot />
     <RedOsShell activeSpace={space} activeTab={tab} onSpaceChange={changeSpace} onNavigate={navigate}>
       <MotionPage motionKey={tab}>
-        <Suspense fallback={<p className="red-muted" style={{ padding: 24 }}>Lädt…</p>}>
-          {renderModule(tab, { navigate, changeSpace, showToast })}
-        </Suspense>
+        <ViewErrorBoundary key={tab} onReset={() => navigate("dashboard" as TabId)}>
+          <Suspense fallback={<p className="red-muted" style={{ padding: 24 }}>Lädt…</p>}>
+            {renderModule(tab, { navigate, changeSpace, showToast })}
+          </Suspense>
+        </ViewErrorBoundary>
       </MotionPage>
       <Toast message={message} />
       <GlobalShortcuts onNavigate={navigate} />

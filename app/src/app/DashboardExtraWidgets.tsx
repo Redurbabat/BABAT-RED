@@ -49,7 +49,7 @@ export function GewohnheitenWidget({ onNavigate, showToast }: { onNavigate: (t: 
     <TiltCard intensity={6} glow={false}>
       <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>✅ Gewohnheiten heute</h3>
       {liste.length ? liste.map((g) => {
-        const erledigt = g.checks.includes(heute);
+        const erledigt = (g.checks || []).includes(heute);
         return (
           <button key={g.id} className="wow-row tappable" style={{ borderRadius: 12 }}
             onClick={() => update(toggleGewohnheit(g.id, (streak, name) => showToast?.(`🔥 ${streak}er-Streak bei „${name}"!`)))}>
