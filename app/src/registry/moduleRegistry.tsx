@@ -124,6 +124,9 @@ const RedMemoryRank = lazy(() => import("../apps/brain/memoryrank/RedMemoryRank"
 const RedKnowledgeDna = lazy(() => import("../apps/brain/dna/RedKnowledgeDna").then((m) => ({ default: m.RedKnowledgeDna })));
 const RedConnectionFinder = lazy(() => import("../apps/brain/verbindungen/RedConnectionFinder").then((m) => ({ default: m.RedConnectionFinder })));
 const RedMissingKnowledge = lazy(() => import("../apps/brain/luecken/RedMissingKnowledge").then((m) => ({ default: m.RedMissingKnowledge })));
+const RedContradiction = lazy(() => import("../apps/brain/widerspruch/RedContradiction").then((m) => ({ default: m.RedContradiction })));
+const RedOpportunity = lazy(() => import("../apps/brain/chancen/RedOpportunity").then((m) => ({ default: m.RedOpportunity })));
+const RedCompound = lazy(() => import("../apps/brain/zins/RedCompound").then((m) => ({ default: m.RedCompound })));
 const RedDecisionSim = lazy(() => import("../apps/ai/entscheidung/RedDecisionSim").then((m) => ({ default: m.RedDecisionSim })));
 const RedMemoryCompression = lazy(() => import("../apps/brain/essenz/RedMemoryCompression").then((m) => ({ default: m.RedMemoryCompression })));
 const RedTwin = lazy(() => import("../apps/brain/twin/RedTwin").then((m) => ({ default: m.RedTwin })));
@@ -220,6 +223,9 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   dna: (c) => <RedKnowledgeDna showToast={c.showToast} onNavigate={c.navigate} />,
   verbindungen: (c) => <RedConnectionFinder showToast={c.showToast} onNavigate={c.navigate} />,
   luecken: (c) => <RedMissingKnowledge showToast={c.showToast} onNavigate={c.navigate} />,
+  widerspruch: (c) => <RedContradiction showToast={c.showToast} onNavigate={c.navigate} />,
+  chancen: (c) => <RedOpportunity showToast={c.showToast} onNavigate={c.navigate} />,
+  zins: (c) => <RedCompound showToast={c.showToast} onNavigate={c.navigate} />,
   entscheidung: (c) => <RedDecisionSim showToast={c.showToast} onNavigate={c.navigate} />,
   ops: (c) => <RedOps showToast={c.showToast} onNavigate={c.navigate} />,
   trust: (c) => <RedTrust showToast={c.showToast} onNavigate={c.navigate} />,
