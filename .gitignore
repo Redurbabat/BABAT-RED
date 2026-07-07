@@ -9,3 +9,6 @@
 # (gesamter Ordner unten ignoriert)
 tools/lexikon/quellen/
 graphify-out/
+# Rohe Lexikon-Quelldumps (FreeDict/Ferheng TEI, ~8 MB) — regenerierbar,
+# gehören nicht in Git (ARCH-no-large-data-in-git). Nur lokal für die Pipeline.
+tools/lexikon/quellen/
