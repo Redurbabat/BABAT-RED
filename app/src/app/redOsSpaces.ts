@@ -155,6 +155,7 @@ export type TabId =
   | "memoryrank"
   | "dna"
   | "verbindungen"
+  | "luecken"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -291,6 +292,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   memoryrank: "knowledge",
   dna: "knowledge",
   verbindungen: "knowledge",
+  luecken: "knowledge",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
