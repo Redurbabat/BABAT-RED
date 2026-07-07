@@ -8,6 +8,7 @@ Repo-Root — jede neue KI-Session liest sie dort zuerst.
 
 | Ordner | Inhalt |
 |--------|--------|
+| `research/` | Open-Source-Analysen und Integrationsentscheidungen |
 | `architecture/` | Architektur & Schichten (`ARCHITECTURE.md`) |
 | `ai/` | KI-Stack & -Pläne (`AI_STACK.md`) |
 | `vision/` | Produktvision (`VISION.md`) |
