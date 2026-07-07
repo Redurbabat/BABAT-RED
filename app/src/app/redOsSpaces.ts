@@ -25,6 +25,7 @@ export type SpaceId =
   | "automationen"
   | "arena"
   | "lernlabor"
+  | "werkstatt"
   | "studio";
 
 export type TabId =
@@ -82,6 +83,7 @@ export type TabId =
   | "automationen"
   | "arena"
   | "lernlabor"
+  | "werkstatt"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -414,6 +416,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "werkstatt",
+    label: "RED Kartenwerkstatt",
+    shortLabel: "Werkstatt",
+    icon: "🛠",
+    accent: "#f59e0b",
+    tone: "Karten bauen",
+    summary: "Bulk-Import, Lückentext-Karten und ein Prüfungs-Trainer.",
+    tab: "werkstatt",
+    nav: [
+      { id: "overview", label: "Werkstatt", icon: "🛠", tab: "werkstatt", description: "Karten erzeugen & Prüfung üben" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -579,6 +594,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   automationen: "automationen",
   arena: "arena",
   lernlabor: "lernlabor",
+  werkstatt: "werkstatt",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
