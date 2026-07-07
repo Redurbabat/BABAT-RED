@@ -327,7 +327,25 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `renderLernenDashboard` aus `js/workspace.js` entfernt (war unerreichbar),
   6 historische Blueprint-Dokus nach `docs/archiv/`. `node --check` ist über
   ALLE `js/`-Dateien grün — bitte so halten.
-
+- **Session 2026-07-07 „Handy-Look + RED Intelligence" (PRs #235–#242):** (a)
+  PDF B3 **RED Reasoning** (Tab `reasoning`, Rückkopplungsschleife: Morning Brief/
+  Weekly Review/Meeting Cleanup/Decision Journal/Vault Cleanup — `ReasoningService`).
+  (b) **Handy-Look** (nur `index.css`-Mobile-Blocks): Bottom-Leiste `repeat(6,1fr)`
+  statt (5) → einreihig, `env(safe-area-inset-*)`, Profil im ☰-Drawer erreichbar.
+  (c) **RED-Intelligence-Suite** aus der 30-Ideen-Vision des Nutzers (alle rein
+  lokal/deterministisch aus `redOs.notizen`, kein Server/keine KI-Pflicht, Doku
+  `docs/RED_INTELLIGENCE.md`): 🏅 **MemoryRank** (`brain/memoryrank`, echtes
+  PageRank über [[Wikilinks]] × Typ × Frische × Favorit + Themen-Heatmap),
+  🧬 **Knowledge DNA** (`brain/dna`, Themen-DNA mit Trend/Denkstile/prägende
+  Notizen/Einflüsse — baut auf MemoryRank), 🔗 **Connection Finder**
+  (`brain/verbindungen`, versteckte Verbindungen über invertierte Indizes +
+  `verbinde()` schreibt [[Link]] zurück), 🧭 **Missing Knowledge**
+  (`brain/luecken`, Ghost-Links/dünne Themen/offene Fragen/verstaubt/Inseln),
+  ⚖️ **Decision Simulator** (`ai/entscheidung`, Optionen × offene Ziele × DNA-Themen
+  → Empfehlung, Handoff an AI Council `rat` + Decision Journal). ⚠️ Neue Analyse-
+  Services IMMER auf vorhandene Primitive stützen (MemoryRankService/KnowledgeDna/
+  WissenService), nicht doppeln. Top-3-Nutzer-Vision (MemoryRank · AI Council +
+  Decision Sim · Digital Twin/Knowledge DNA) damit abgedeckt.
 
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
