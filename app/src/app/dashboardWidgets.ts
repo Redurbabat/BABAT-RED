@@ -9,7 +9,7 @@ import type { DB } from "../database/schema";
  * App-Update kann das Dashboard des Nutzers nie kaputt machen.
  * ============================================================ */
 
-export type WidgetId = "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele";
+export type WidgetId = "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele" | "recall" | "arena" | "lifescore";
 export type WidgetGroesse = "halb" | "voll";
 export type WidgetConfig = { id: WidgetId; an: boolean; groesse: WidgetGroesse };
 
@@ -23,6 +23,9 @@ export const WIDGET_META: Record<WidgetId, { label: string; ico: string }> = {
   wetter: { label: "Wetter Basel", ico: "🌦" },
   gewohnheiten: { label: "Gewohnheiten heute", ico: "✅" },
   ziele: { label: "Ziele", ico: "🎯" },
+  recall: { label: "Recall fällig", ico: "🧠" },
+  arena: { label: "Arena-Highscore", ico: "🎮" },
+  lifescore: { label: "LifeScore", ico: "🏅" },
 };
 
 const STANDARD: WidgetConfig[] = [
@@ -33,6 +36,9 @@ const STANDARD: WidgetConfig[] = [
   { id: "wetter", an: true, groesse: "halb" },
   { id: "gewohnheiten", an: true, groesse: "halb" },
   { id: "ziele", an: true, groesse: "halb" },
+  { id: "recall", an: true, groesse: "halb" },
+  { id: "lifescore", an: true, groesse: "halb" },
+  { id: "arena", an: false, groesse: "halb" },
   { id: "ceo", an: true, groesse: "voll" },
   { id: "spaces", an: true, groesse: "voll" },
 ];

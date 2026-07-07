@@ -5,6 +5,7 @@ import { useLiveWetter } from "../features/atlas/hooks/useLiveWetter";
 import { wetterFuer } from "../features/atlas/services/AtlasService";
 import { calcStreak, toggleGewohnheit } from "../features/gewohnheiten/services/GewohnheitenService";
 import type { TabId } from "./redOsSpaces";
+import { berechneLifeScore } from "../features/lifescore/services/LifeScoreService";
 
 /* ============================================================
  * 🧩 Zusatz-Widgets fürs Dashboard (Widget-Editor-Registry):
@@ -95,6 +96,68 @@ export function ZieleWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
           Noch keine Ziele — <button className="wow-chip" onClick={() => onNavigate("ziele")}>erstes Ziel ›</button>
         </p>
       )}
+    </TiltCard>
+  );
+}
+
+/* ============================================================
+ * 🧩 Widget-Erweiterung (30er 24): Recall-fällig, Arena-Highscore, LifeScore.
+ * Alle rein abgeleitet — reuse bestehender Services.
+ * ============================================================ */
+
+export function RecallWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const faellig = (db.flashcards || []).filter((k) => {
+    const f = k.fsrsFaellig || k.srsFaellig;
+    return (k.fsrsWdh || k.srsWdh) && f && f <= iso(new Date());
+  }).length;
+  return (
+    <TiltCard intensity={6} glow={false} onClick={() => onNavigate("recall")}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <span style={{ fontSize: 40 }} aria-hidden="true">🧠</span>
+        <div style={{ flex: 1 }}>
+          <h3 className="wow-section-title" style={{ margin: 0 }}>Recall fällig</h3>
+          <div style={{ fontSize: 26, fontWeight: 800 }}>{faellig}<small style={{ fontSize: 13, fontWeight: 500, opacity: 0.7 }}> Karten</small></div>
+          <small style={{ color: "var(--wow-muted)" }}>{faellig ? "Jetzt wiederholen lohnt sich" : "Alles gefestigt — stark!"}</small>
+        </div>
+        <button className="wow-chip" onClick={(e) => { e.stopPropagation(); onNavigate("recall"); }}>Üben ›</button>
+      </div>
+    </TiltCard>
+  );
+}
+
+export function ArenaWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const a = db.redOs?.arena ?? { highscore: 0, besteWelle: 0, gespielt: 0 };
+  return (
+    <TiltCard intensity={6} glow={false} onClick={() => onNavigate("arena")}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <span style={{ fontSize: 40 }} aria-hidden="true">🎮</span>
+        <div style={{ flex: 1 }}>
+          <h3 className="wow-section-title" style={{ margin: 0 }}>RED Arena</h3>
+          <div style={{ fontSize: 26, fontWeight: 800 }}>{a.highscore}<small style={{ fontSize: 13, fontWeight: 500, opacity: 0.7 }}> Highscore</small></div>
+          <small style={{ color: "var(--wow-muted)" }}>Beste Welle {a.besteWelle} · {a.gespielt}× gespielt</small>
+        </div>
+        <button className="wow-chip" onClick={(e) => { e.stopPropagation(); onNavigate("arena"); }}>Spielen ›</button>
+      </div>
+    </TiltCard>
+  );
+}
+
+export function LifeScoreWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const life = berechneLifeScore(db);
+  return (
+    <TiltCard intensity={6} glow={false} onClick={() => onNavigate("erfolge")}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <span style={{ fontSize: 40 }} aria-hidden="true">{life.stufe.ico}</span>
+        <div style={{ flex: 1 }}>
+          <h3 className="wow-section-title" style={{ margin: 0 }}>LifeScore</h3>
+          <div style={{ fontSize: 26, fontWeight: 800 }}>{life.score ?? "—"}<small style={{ fontSize: 13, fontWeight: 500, opacity: 0.7 }}>{life.score != null ? "/100" : ""}</small></div>
+          <small style={{ color: life.stufe.farbe }}>{life.stufe.label}</small>
+        </div>
+        <button className="wow-chip" onClick={(e) => { e.stopPropagation(); onNavigate("erfolge"); }}>Erfolge ›</button>
+      </div>
     </TiltCard>
   );
 }
