@@ -342,6 +342,9 @@ export interface RedOs {
   /** ⚙️ RED Automations — Ein/Aus + letzte Ausführung je Regel (Katalog in
    * features/automationen/data). Additiv/optional; selbstheilend. */
   automationen?: { regeln: Record<string, { aktiv: boolean; letzteAusfuehrung?: string }> };
+  /** 🚀 RED Onboarding — Nutzer hat die Erste-Schritte-Hilfe geschlossen.
+   * Additiv/optional; blendet den Assistenten dauerhaft aus. */
+  onboardingWeg?: boolean;
 }
 
 /* ===== ❤️ RED Intima (18+ Bildung — privat) ===== */
