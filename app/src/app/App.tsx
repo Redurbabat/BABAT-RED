@@ -113,6 +113,8 @@ const RedDrone = lazy(() => import("../features/drone/RedDrone").then((m) => ({ 
 const RedBuilder = lazy(() => import("../features/builder/RedBuilder").then((m) => ({ default: m.RedBuilder })));
 const RedHome = lazy(() => import("../features/home3d/RedHome").then((m) => ({ default: m.RedHome })));
 const RedSurvival = lazy(() => import("../features/survival/RedSurvival").then((m) => ({ default: m.RedSurvival })));
+const RedVerbunden = lazy(() => import("../features/verbunden/RedVerbunden").then((m) => ({ default: m.RedVerbunden })));
+const RedDigitalTwin = lazy(() => import("../features/digitaltwin/RedDigitalTwin").then((m) => ({ default: m.RedDigitalTwin })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -293,6 +295,8 @@ function App() {
         {tab === "builder" && <RedBuilder showToast={showToast} onNavigate={navigate} />}
         {tab === "home3d" && <RedHome showToast={showToast} onNavigate={navigate} />}
         {tab === "survival" && <RedSurvival showToast={showToast} onNavigate={navigate} />}
+        {tab === "verbunden" && <RedVerbunden showToast={showToast} onNavigate={navigate} />}
+        {tab === "digitaltwin" && <RedDigitalTwin showToast={showToast} onNavigate={navigate} />}
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}

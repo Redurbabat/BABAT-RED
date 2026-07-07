@@ -366,6 +366,24 @@ export interface RedOs {
   pings?: { aktiv: boolean; letzteFuerTag?: string };
   /** 🎨 RED Palette — gewählte Akzentfarben (--wow-accent…). Additiv/optional. */
   palette?: { accent: string; accent2: string; accent3: string };
+  /** 🪞 RED Digital Twin — dein Zuhause als anklickbare Szene. Objekte selbst
+   * angelegt (Zimmer/PC/Werkzeuge/Bücher/Geräte), je mit freier Info und
+   * optionaler Wissens-Verknüpfung. Additiv/optional; selbstheilend im
+   * TwinService; privat unter `redOs`. */
+  twin?: { objekte: TwinObjekt[] };
+}
+
+/** 🪞 Ein Objekt der Digital-Twin-Szene (selbst angelegt, privat). */
+export interface TwinObjekt {
+  id: string;
+  label: string;
+  icon: string;
+  kategorie: string; // z. B. Raum, Gerät, Werkzeug, Buch
+  x: number;
+  y: number;
+  z: number;
+  info?: string; // freie Wartungs-/Info-Notiz
+  verknuepft?: boolean; // mit Wissen verknüpft (Sprung nach knowledge)
 }
 
 /* ===== ❤️ RED Intima (18+ Bildung — privat) ===== */

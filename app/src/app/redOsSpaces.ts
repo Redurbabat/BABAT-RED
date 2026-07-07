@@ -56,6 +56,8 @@ export type SpaceId =
   | "builder"
   | "home3d"
   | "survival"
+  | "verbunden"
+  | "digitaltwin"
   | "studio";
 
 export type TabId =
@@ -144,6 +146,8 @@ export type TabId =
   | "builder"
   | "home3d"
   | "survival"
+  | "verbunden"
+  | "digitaltwin"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -879,6 +883,32 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "verbunden",
+    label: "RED Verbunden",
+    shortLabel: "Verbunden",
+    icon: "🌌",
+    accent: "#a78bfa",
+    tone: "Alles ist verbunden",
+    summary: "Die Wissenskette von der Schraube bis zur Geschichte — plus RED Forge, die aus Wissen Ideen schmiedet.",
+    tab: "verbunden",
+    nav: [
+      { id: "overview", label: "Kette", icon: "🌌", tab: "verbunden", description: "Wissenskette + Forge" },
+    ],
+  },
+  {
+    id: "digitaltwin",
+    label: "RED Digital Twin",
+    shortLabel: "Twin",
+    icon: "🪞",
+    accent: "#a78bfa",
+    tone: "Dein digitaler Zwilling",
+    summary: "Dein Zuhause als anklickbare Szene — Objekte anlegen, mit Wissen verknüpfen. Alles privat.",
+    tab: "digitaltwin",
+    nav: [
+      { id: "overview", label: "Zwilling", icon: "🪞", tab: "digitaltwin", description: "Digital-Twin-Szene" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -1075,6 +1105,8 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   builder: "builder",
   home3d: "home3d",
   survival: "survival",
+  verbunden: "verbunden",
+  digitaltwin: "digitaltwin",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
