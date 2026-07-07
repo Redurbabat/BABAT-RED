@@ -69,6 +69,54 @@ export function parseTags(inhalt: string): string[] {
   return [...out];
 }
 
+/* ===== Frontmatter / Notiz-Properties (PDF: „AI mag gut parsebare Notizen") =====
+ * Single Source of Truth wie Tags/Links: Properties leben im YAML-Frontmatter-
+ * Block der Notiz und werden bei Bedarf geparst — NICHT doppelt im Schema gespeichert. */
+export type NotizTyp = "daily" | "meeting" | "project" | "research" | "decision" | "book" | "person" | "topic";
+export const NOTIZ_TYPEN: NotizTyp[] = ["daily", "meeting", "project", "research", "decision", "book", "person", "topic"];
+export const TYP_LABEL: Record<NotizTyp, string> = {
+  daily: "📅 Daily", meeting: "🤝 Meeting", project: "📌 Projekt", research: "🔬 Research",
+  decision: "⚖️ Decision", book: "📖 Buch", person: "👤 Person", topic: "🏷 Thema",
+};
+
+export interface NotizProps { typ?: NotizTyp; status?: string; projekt?: string; reviewDate?: string; [k: string]: string | undefined }
+
+/** Liest einen führenden YAML-Frontmatter-Block (--- … ---) → props + Body ohne Block. */
+export function parseFrontmatter(inhalt: string): { props: NotizProps; body: string } {
+  const m = inhalt.match(/^﻿?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n?/);
+  if (!m) return { props: {}, body: inhalt };
+  const props: NotizProps = {};
+  for (const zeile of m[1].split(/\r?\n/)) {
+    const kv = zeile.match(/^([A-Za-z_][\w-]*)[ \t]*:[ \t]*(.*)$/);
+    if (!kv) continue;
+    const key = kv[1].toLowerCase().replace(/[-_]/g, "");
+    const wert = kv[2].trim().replace(/^["']|["']$/g, "");
+    if (!wert) continue;
+    if (key === "reviewdate") props.reviewDate = wert;
+    else if (key === "typ" || key === "type") props.typ = wert as NotizTyp;
+    else if (key === "projekt" || key === "project") props.projekt = wert;
+    else props[key] = wert;
+  }
+  return { props, body: inhalt.slice(m[0].length) };
+}
+
+export function notizProps(n: WissenNotiz): NotizProps { return parseFrontmatter(n.inhalt).props; }
+export function notizTyp(n: WissenNotiz): NotizTyp | undefined {
+  const t = parseFrontmatter(n.inhalt).props.typ;
+  return t && (NOTIZ_TYPEN as string[]).includes(t) ? (t as NotizTyp) : undefined;
+}
+
+/** Setzt/aktualisiert EIN Frontmatter-Feld, ohne andere Felder oder den Body zu verlieren. */
+export function setzeFrontmatterFeld(inhalt: string, key: string, wert: string): string {
+  const m = inhalt.match(/^﻿?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n?/);
+  const feld = `${key}: ${wert}`;
+  if (!m) return `---\n${feld}\n---\n\n${inhalt}`;
+  const block = m[1];
+  const re = new RegExp(`^${key}[ \\t]*:.*$`, "mi");
+  const neu = re.test(block) ? block.replace(re, feld) : `${block}\n${feld}`;
+  return inhalt.slice(0, m.index) + `---\n${neu}\n---\n` + inhalt.slice(m.index! + m[0].length);
+}
+
 /** Alle Tags über alle Notizen mit Häufigkeit. */
 export function alleTags(notizen: WissenNotiz[]): { tag: string; anzahl: number }[] {
   const map = new Map<string, number>();
@@ -340,8 +388,11 @@ export function seedVorlagen() {
     r.notizen = [
       mk("Vorlage: Daily", DAILY_TEMPLATE),
       mk("Vorlage: Weekly", WEEKLY_TEMPLATE),
-      mk("Vorlage: Projekt", "#projekt\n\n## Ziel\n\n## Nächste Schritte\n- [ ] \n\n## Notizen\n"),
-      mk("Vorlage: Fach-Notiz", "#schule\n\n## Thema\n\n## Kernpunkte\n- \n\n## Beispiele\n\n## Fragen an [[RED Teacher]]\n- \n"),
+      mk("Vorlage: Projekt", "---\ntyp: project\nstatus: aktiv\n---\n\n#projekt\n\n## Ziel\n\n## Nächste Schritte\n- [ ] \n\n## Notizen\n"),
+      mk("Vorlage: Fach-Notiz", "---\ntyp: topic\n---\n\n#schule\n\n## Thema\n\n## Kernpunkte\n- \n\n## Beispiele\n\n## Fragen an [[RED Teacher]]\n- \n"),
+      mk("Vorlage: Meeting", "---\ntyp: meeting\nstatus: raw\nprojekt: \n---\n\n#meeting\n\n## Ziel\n\n## Teilnehmer\n- [[Name]]\n\n## Rohnotizen\n\n## Entscheidungen\n\n## Action Items\n- [ ] \n\n## Offene Fragen\n- \n"),
+      mk("Vorlage: Research", "---\ntyp: research\nstatus: offen\n---\n\n#research\n\n## Quelle\n\n## Kernaussagen\n- \n\n## Relevante Claims\n- \n\n## Offene Fragen\n- \n\n## Verknüpfte Notizen\n- [[…]]\n"),
+      mk("Vorlage: Decision", "---\ntyp: decision\nstatus: offen\n---\n\n#decision\n\n## Situation\n\n## Optionen\n- \n\n## Annahmen\n- \n\n## Risiken\n- \n\n## Entscheidung\n\n## Erwartetes Ergebnis\n\n## Rückblick (später)\n"),
       ...r.notizen,
     ];
   };

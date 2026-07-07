@@ -1,5 +1,5 @@
 import type { WissenNotiz } from "../../../../database/schema";
-import { ORDNER, backlinks, parseTags, parseWikilinks } from "./WissenService";
+import { ORDNER, backlinks, parseFrontmatter, parseTags, parseWikilinks } from "./WissenService";
 
 /* ============================================================
  * RED Vault-Export — der Knowledge-Space als echter Obsidian-Vault.
@@ -37,14 +37,21 @@ function yamlListe(werte: string[]): string {
   return werte.map((w) => `\n  - ${w}`).join("");
 }
 
-/** Eine Notiz als Obsidian-.md (Frontmatter + unveränderter Body). */
+/** Eine Notiz als Obsidian-.md (EIN Frontmatter, Body ohne eigenen FM-Block).
+ * Etwaige Notiz-Properties (typ/status/projekt/reviewDate aus dem Body-Frontmatter)
+ * werden hier zusammengeführt — kein doppeltes Frontmatter. */
 export function notizAlsMarkdown(notiz: WissenNotiz, alle: WissenNotiz[]): string {
-  const tags = parseTags(notiz.inhalt);
-  const links = parseWikilinks(notiz.inhalt);
+  const { props, body } = parseFrontmatter(notiz.inhalt);
+  const tags = parseTags(body);
+  const links = parseWikilinks(body);
   const zurueck = backlinks(alle, notiz.titel).map((b) => b.titel);
   const fm: string[] = [
     "---",
     `titel: "${notiz.titel.replace(/"/g, "'")}"`,
+    props.typ ? `typ: ${props.typ}` : "",
+    props.status ? `status: ${props.status}` : "",
+    props.projekt ? `projekt: ${props.projekt}` : "",
+    props.reviewDate ? `review-date: ${props.reviewDate}` : "",
     `ordner: "${ordnerName(notiz.ordner)}"`,
     notiz.favorit ? "favorit: true" : "",
     notiz.vorlage ? "vorlage: true" : "",
@@ -57,8 +64,8 @@ export function notizAlsMarkdown(notiz: WissenNotiz, alle: WissenNotiz[]): strin
     "---",
   ].filter((z) => z !== "");
   // Leerzeile nach dem schliessenden --- (sonst parst Obsidian das Frontmatter
-  // nicht). Body bleibt exakt erhalten (Wikilinks/Tags/Aufgaben unverändert).
-  return fm.join("\n") + "\n\n" + notiz.inhalt.trimEnd() + "\n";
+  // nicht). Body ohne eigenen FM-Block (Wikilinks/Tags/Aufgaben unverändert).
+  return fm.join("\n") + "\n\n" + body.trimEnd() + "\n";
 }
 
 export interface VaultDatei {
