@@ -164,6 +164,7 @@ export type TabId =
   | "trust"
   | "conductor"
   | "redos"
+  | "skills"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -309,6 +310,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   trust: "council",
   conductor: "council",
   redos: "council",
+  skills: "council",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
