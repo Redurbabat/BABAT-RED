@@ -27,6 +27,7 @@ const VALID_SPACES: SpaceId[] = [
   "story",
   "persona",
   "datenschutz",
+  "explorer",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -89,6 +90,7 @@ const VALID_TABS: TabId[] = [
   "museum",
   "persona",
   "datenschutz",
+  "explorer",
   "realm",
   "autokarten",
   "zeitkapsel",
