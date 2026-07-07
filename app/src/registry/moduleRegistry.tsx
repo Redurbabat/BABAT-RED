@@ -1,0 +1,247 @@
+import { lazy, type ReactNode } from "react";
+import type { SpaceId, TabId } from "../app/redOsSpaces";
+
+/* ============================================================
+ * 🗂 Module-Registry — die EINE Quelle dafür, welche Komponente ein Tab rendert.
+ * Ersetzt die früher ~115-zeilige `{tab === "…" && <X/>}`-Kette in App.tsx.
+ * Jeder Eintrag ist ein Render-Thunk `(ctx) => JSX`, damit die exakten Props
+ * je Modul erhalten bleiben (manche brauchen nur showToast, andere onNavigate,
+ * einige Sonderfälle wie onSpace/onClose/Cast). Neue Module hier eintragen.
+ * ============================================================ */
+
+export interface ModuleCtx {
+  navigate: (tab: TabId) => void;
+  changeSpace: (space: SpaceId) => void;
+  showToast: (msg: string) => void;
+}
+
+// — Space-/Dashboard-Übersichten (liegen unter app/) —
+const WowDashboard = lazy(() => import("../app/WowDashboard").then((m) => ({ default: m.WowDashboard })));
+const CouncilOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.CouncilOverview })));
+const FinanceOsOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.FinanceOsOverview })));
+const LearningOsOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.LearningOsOverview })));
+const AlltagSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.AlltagSpaceDashboard })));
+const DocumentsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.DocumentsSpaceDashboard })));
+const HealthSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.HealthSpaceDashboard })));
+const ProjectsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.ProjectsSpaceDashboard })));
+const RedStudio = lazy(() => import("../app/RedStudio").then((m) => ({ default: m.RedStudio })));
+
+// — Feature-Views —
+const HomeView = lazy(() => import("../features/home/components/HomeView").then((m) => ({ default: m.HomeView })));
+const FinanzenView = lazy(() => import("../features/finanzen/components/FinanzenView").then((m) => ({ default: m.FinanzenView })));
+const GewohnheitenView = lazy(() => import("../features/gewohnheiten/components/GewohnheitenView").then((m) => ({ default: m.GewohnheitenView })));
+const ZieleView = lazy(() => import("../features/ziele/components/ZieleView").then((m) => ({ default: m.ZieleView })));
+const BuecherView = lazy(() => import("../features/buecher/components/BuecherView").then((m) => ({ default: m.BuecherView })));
+const EinkaufslisteView = lazy(() => import("../features/einkaufsliste/components/EinkaufslisteView").then((m) => ({ default: m.EinkaufslisteView })));
+const KontakteView = lazy(() => import("../features/kontakte/components/KontakteView").then((m) => ({ default: m.KontakteView })));
+const NotfallView = lazy(() => import("../features/notfall/components/NotfallView").then((m) => ({ default: m.NotfallView })));
+const TagebuchView = lazy(() => import("../features/tagebuch/components/TagebuchView").then((m) => ({ default: m.TagebuchView })));
+const DokumenteView = lazy(() => import("../features/dokumente/components/DokumenteView").then((m) => ({ default: m.DokumenteView })));
+const FlashcardsView = lazy(() => import("../features/flashcards/components/FlashcardsView").then((m) => ({ default: m.FlashcardsView })));
+const RezepteView = lazy(() => import("../features/rezepte/components/RezepteView").then((m) => ({ default: m.RezepteView })));
+const AutoView = lazy(() => import("../features/auto/components/AutoView").then((m) => ({ default: m.AutoView })));
+const ErinnerungenView = lazy(() => import("../features/erinnerungen/components/ErinnerungenView").then((m) => ({ default: m.ErinnerungenView })));
+const KalenderView = lazy(() => import("../features/kalender/components/KalenderView").then((m) => ({ default: m.KalenderView })));
+const BaustelleView = lazy(() => import("../features/baustelle/components/BaustelleView").then((m) => ({ default: m.BaustelleView })));
+const GesundheitView = lazy(() => import("../features/gesundheit/components/GesundheitView").then((m) => ({ default: m.GesundheitView })));
+const SchuleView = lazy(() => import("../features/schule/components/SchuleView").then((m) => ({ default: m.SchuleView })));
+const ElektrikerView = lazy(() => import("../features/elektriker/components/ElektrikerView").then((m) => ({ default: m.ElektrikerView })));
+const PasswortView = lazy(() => import("../features/passwort/components/PasswortView").then((m) => ({ default: m.PasswortView })));
+const StatistikView = lazy(() => import("../features/statistik/components/StatistikView").then((m) => ({ default: m.StatistikView })));
+const WissenView = lazy(() => import("../features/wissen/components/WissenView").then((m) => ({ default: m.WissenView })));
+const LernenView = lazy(() => import("../features/lernen/components/LernenView").then((m) => ({ default: m.LernenView })));
+const RedAiView = lazy(() => import("../features/agenten/components/RedAiView").then((m) => ({ default: m.RedAiView })));
+const AtlasPage = lazy(() => import("../features/atlas/components/AtlasPage").then((m) => ({ default: m.AtlasPage })));
+const InvestAiView = lazy(() => import("../features/investai/components/InvestAiView").then((m) => ({ default: m.InvestAiView })));
+const WowEinstellungen = lazy(() => import("../features/einstellungen/components/WowEinstellungen").then((m) => ({ default: m.WowEinstellungen })));
+const RedUniverse = lazy(() => import("../features/universe/RedUniverse").then((m) => ({ default: m.RedUniverse })));
+const RedSingularity = lazy(() => import("../features/singularity/RedSingularity").then((m) => ({ default: m.RedSingularity })));
+const RedSimulator = lazy(() => import("../features/simulator/RedSimulator").then((m) => ({ default: m.RedSimulator })));
+const RedCreatorStudio = lazy(() => import("../features/creator/RedCreatorStudio").then((m) => ({ default: m.RedCreatorStudio })));
+const RedMissionen = lazy(() => import("../features/missionen/RedMissionen").then((m) => ({ default: m.RedMissionen })));
+const RedRat = lazy(() => import("../features/rat/RedRat").then((m) => ({ default: m.RedRat })));
+const RedAutopilot = lazy(() => import("../features/autopilot/RedAutopilot").then((m) => ({ default: m.RedAutopilot })));
+const RedWissensGraph = lazy(() => import("../features/wissensgraph/RedWissensGraph").then((m) => ({ default: m.RedWissensGraph })));
+const RedGargantua = lazy(() => import("../features/wissensgraph/RedGargantua").then((m) => ({ default: m.RedGargantua })));
+const RedAutoKarten = lazy(() => import("../features/autokarten/RedAutoKarten").then((m) => ({ default: m.RedAutoKarten })));
+const RedZeitkapsel = lazy(() => import("../features/zeitkapsel/RedZeitkapsel").then((m) => ({ default: m.RedZeitkapsel })));
+const RedPruefungsCoach = lazy(() => import("../features/pruefungscoach/RedPruefungsCoach").then((m) => ({ default: m.RedPruefungsCoach })));
+const RedWochenfilm = lazy(() => import("../features/wochenfilm/RedWochenfilm").then((m) => ({ default: m.RedWochenfilm })));
+const RedEcosystem = lazy(() => import("../features/ecosystem/components/RedEcosystem").then((m) => ({ default: m.RedEcosystem })));
+const LexisView = lazy(() => import("../features/lexis/components/LexisView").then((m) => ({ default: m.LexisView })));
+const RedRecall = lazy(() => import("../features/recall/RedRecall").then((m) => ({ default: m.RedRecall })));
+const RedExam = lazy(() => import("../features/exam/RedExam").then((m) => ({ default: m.RedExam })));
+const RedPath = lazy(() => import("../features/path/RedPath").then((m) => ({ default: m.RedPath })));
+const RedIntima = lazy(() => import("../features/intima/RedIntima").then((m) => ({ default: m.RedIntima })));
+const RedDiscover = lazy(() => import("../features/discover/RedDiscover").then((m) => ({ default: m.RedDiscover })));
+const RedMemory = lazy(() => import("../features/memory/RedMemory").then((m) => ({ default: m.RedMemory })));
+const RedMetro = lazy(() => import("../features/metro/RedMetro").then((m) => ({ default: m.RedMetro })));
+const RedMuseum = lazy(() => import("../features/museum/RedMuseum").then((m) => ({ default: m.RedMuseum })));
+const RedPersona = lazy(() => import("../features/persona/RedPersona").then((m) => ({ default: m.RedPersona })));
+const RedDatenschutz = lazy(() => import("../features/datenschutz/RedDatenschutz").then((m) => ({ default: m.RedDatenschutz })));
+const RedExplorer = lazy(() => import("../features/explorer/RedExplorer").then((m) => ({ default: m.RedExplorer })));
+const RedPuzzle = lazy(() => import("../features/puzzle/RedPuzzle").then((m) => ({ default: m.RedPuzzle })));
+const RedTutor = lazy(() => import("../features/tutor/RedTutor").then((m) => ({ default: m.RedTutor })));
+const RedAutomationen = lazy(() => import("../features/automationen/RedAutomationen").then((m) => ({ default: m.RedAutomationen })));
+const RedArena = lazy(() => import("../features/arena/RedArena").then((m) => ({ default: m.RedArena })));
+const RedLernlabor = lazy(() => import("../features/lernlabor/RedLernlabor").then((m) => ({ default: m.RedLernlabor })));
+const RedKartenwerkstatt = lazy(() => import("../features/kartenwerkstatt/RedKartenwerkstatt").then((m) => ({ default: m.RedKartenwerkstatt })));
+const RedSprachlabor = lazy(() => import("../features/sprachlabor/RedSprachlabor").then((m) => ({ default: m.RedSprachlabor })));
+const RedBudget = lazy(() => import("../features/budget/RedBudget").then((m) => ({ default: m.RedBudget })));
+const RedFokus = lazy(() => import("../features/fokus/RedFokus").then((m) => ({ default: m.RedFokus })));
+const RedWohl = lazy(() => import("../features/wohl/RedWohl").then((m) => ({ default: m.RedWohl })));
+const RedAlltag = lazy(() => import("../features/alltaghelfer/RedAlltag").then((m) => ({ default: m.RedAlltag })));
+const RedSuche = lazy(() => import("../features/suche/RedSuche").then((m) => ({ default: m.RedSuche })));
+const RedWrapped = lazy(() => import("../features/wrapped/RedWrapped").then((m) => ({ default: m.RedWrapped })));
+const RedErfolge = lazy(() => import("../features/erfolge/RedErfolge").then((m) => ({ default: m.RedErfolge })));
+const RedPings = lazy(() => import("../features/pings/RedPings").then((m) => ({ default: m.RedPings })));
+const RedNeu = lazy(() => import("../features/neu/RedNeu").then((m) => ({ default: m.RedNeu })));
+const RedPalette = lazy(() => import("../features/palette/RedPalette").then((m) => ({ default: m.RedPalette })));
+const RedKonjugation = lazy(() => import("../features/konjugation/RedKonjugation").then((m) => ({ default: m.RedKonjugation })));
+const RedSprachreport = lazy(() => import("../features/sprachreport/RedSprachreport").then((m) => ({ default: m.RedSprachreport })));
+const RedWochenplan = lazy(() => import("../features/wochenplan/RedWochenplan").then((m) => ({ default: m.RedWochenplan })));
+const RedHuman = lazy(() => import("../features/anatomy/RedHuman").then((m) => ({ default: m.RedHuman })));
+const RedSpace = lazy(() => import("../features/space/RedSpace").then((m) => ({ default: m.RedSpace })));
+const RedEarth = lazy(() => import("../features/earth/RedEarth").then((m) => ({ default: m.RedEarth })));
+const RedOcean = lazy(() => import("../features/ocean/RedOcean").then((m) => ({ default: m.RedOcean })));
+const RedGalerie = lazy(() => import("../features/galerie/RedGalerie").then((m) => ({ default: m.RedGalerie })));
+const RedCity = lazy(() => import("../features/city/RedCity").then((m) => ({ default: m.RedCity })));
+const RedWorkshop = lazy(() => import("../features/werkzeug/RedWorkshop").then((m) => ({ default: m.RedWorkshop })));
+const RedGarage = lazy(() => import("../features/garage/RedGarage").then((m) => ({ default: m.RedGarage })));
+const RedEngineer = lazy(() => import("../features/engineer/RedEngineer").then((m) => ({ default: m.RedEngineer })));
+const RedElectric = lazy(() => import("../features/electric/RedElectric").then((m) => ({ default: m.RedElectric })));
+const RedLabor = lazy(() => import("../features/lab/RedLabor").then((m) => ({ default: m.RedLabor })));
+const RedRobotics = lazy(() => import("../features/robotics/RedRobotics").then((m) => ({ default: m.RedRobotics })));
+const RedDrone = lazy(() => import("../features/drone/RedDrone").then((m) => ({ default: m.RedDrone })));
+const RedBuilder = lazy(() => import("../features/builder/RedBuilder").then((m) => ({ default: m.RedBuilder })));
+const RedHome = lazy(() => import("../features/home3d/RedHome").then((m) => ({ default: m.RedHome })));
+const RedSurvival = lazy(() => import("../features/survival/RedSurvival").then((m) => ({ default: m.RedSurvival })));
+const RedVerbunden = lazy(() => import("../features/verbunden/RedVerbunden").then((m) => ({ default: m.RedVerbunden })));
+const RedDigitalTwin = lazy(() => import("../features/digitaltwin/RedDigitalTwin").then((m) => ({ default: m.RedDigitalTwin })));
+const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
+
+/** tab → Render-Thunk. Props je Modul exakt wie zuvor in App.tsx. */
+export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
+  dashboard: (c) => <WowDashboard onNavigate={c.navigate} onSpace={c.changeSpace} />,
+  universe: (c) => <RedUniverse onNavigate={c.navigate} onClose={() => c.navigate("dashboard")} />,
+  singularity: (c) => <RedSingularity onNavigate={c.navigate} />,
+  simulator: (c) => <RedSimulator showToast={c.showToast} onNavigate={c.navigate} />,
+  creator: (c) => <RedCreatorStudio showToast={c.showToast} />,
+  missionen: (c) => <RedMissionen showToast={c.showToast} />,
+  rat: (c) => <RedRat showToast={c.showToast} />,
+  autopilot: (c) => <RedAutopilot showToast={c.showToast} onNavigate={c.navigate} />,
+  wissensgraph: (c) => <RedWissensGraph showToast={c.showToast} onNavigate={c.navigate} />,
+  gargantua: (c) => <RedGargantua showToast={c.showToast} onNavigate={c.navigate} />,
+  autokarten: (c) => <RedAutoKarten showToast={c.showToast} onNavigate={c.navigate} />,
+  zeitkapsel: (c) => <RedZeitkapsel showToast={c.showToast} />,
+  pruefungscoach: (c) => <RedPruefungsCoach showToast={c.showToast} onNavigate={c.navigate} />,
+  wochenfilm: () => <RedWochenfilm />,
+  ecosystem: (c) => <RedEcosystem onNavigate={c.navigate} />,
+  home: (c) => <HomeView onNavigate={(target) => c.navigate(target as TabId)} />,
+
+  learning: (c) => <LearningOsOverview onNavigate={c.navigate} />,
+  lernen: (c) => <LernenView showToast={c.showToast} />,
+  schule: (c) => <SchuleView showToast={c.showToast} />,
+  elektriker: (c) => <ElektrikerView showToast={c.showToast} />,
+  flashcards: (c) => <FlashcardsView showToast={c.showToast} />,
+  recall: (c) => <RedRecall showToast={c.showToast} onNavigate={c.navigate} />,
+  exam: (c) => <RedExam showToast={c.showToast} onNavigate={c.navigate} />,
+  path: (c) => <RedPath showToast={c.showToast} onNavigate={c.navigate} />,
+  intima: (c) => <RedIntima showToast={c.showToast} onNavigate={c.navigate} />,
+  discover: (c) => <RedDiscover showToast={c.showToast} onNavigate={c.navigate} />,
+  memory: (c) => <RedMemory showToast={c.showToast} onNavigate={c.navigate} />,
+  metro: (c) => <RedMetro showToast={c.showToast} onNavigate={c.navigate} />,
+  museum: (c) => <RedMuseum showToast={c.showToast} onNavigate={c.navigate} />,
+  persona: (c) => <RedPersona showToast={c.showToast} onNavigate={c.navigate} />,
+  datenschutz: (c) => <RedDatenschutz showToast={c.showToast} onNavigate={c.navigate} />,
+  explorer: (c) => <RedExplorer showToast={c.showToast} onNavigate={c.navigate} />,
+  puzzle: (c) => <RedPuzzle showToast={c.showToast} onNavigate={c.navigate} />,
+  tutor: (c) => <RedTutor showToast={c.showToast} onNavigate={c.navigate} />,
+  automationen: (c) => <RedAutomationen showToast={c.showToast} onNavigate={c.navigate} />,
+  arena: (c) => <RedArena showToast={c.showToast} onNavigate={c.navigate} />,
+  lernlabor: (c) => <RedLernlabor showToast={c.showToast} onNavigate={c.navigate} />,
+  werkstatt: (c) => <RedKartenwerkstatt showToast={c.showToast} onNavigate={c.navigate} />,
+  sprachlabor: (c) => <RedSprachlabor showToast={c.showToast} onNavigate={c.navigate} />,
+  budget: (c) => <RedBudget showToast={c.showToast} onNavigate={c.navigate} />,
+  fokus: (c) => <RedFokus showToast={c.showToast} onNavigate={c.navigate} />,
+  wohl: (c) => <RedWohl showToast={c.showToast} onNavigate={c.navigate} />,
+  alltaghelfer: (c) => <RedAlltag showToast={c.showToast} onNavigate={c.navigate} />,
+  suche: (c) => <RedSuche showToast={c.showToast} onNavigate={c.navigate} />,
+  wrapped: (c) => <RedWrapped showToast={c.showToast} onNavigate={c.navigate} />,
+  erfolge: (c) => <RedErfolge showToast={c.showToast} onNavigate={c.navigate} />,
+  pings: (c) => <RedPings showToast={c.showToast} onNavigate={c.navigate} />,
+  neu: (c) => <RedNeu showToast={c.showToast} onNavigate={c.navigate} />,
+  palette: (c) => <RedPalette showToast={c.showToast} onNavigate={c.navigate} />,
+  konjugation: (c) => <RedKonjugation showToast={c.showToast} onNavigate={c.navigate} />,
+  sprachreport: (c) => <RedSprachreport showToast={c.showToast} onNavigate={c.navigate} />,
+  wochenplan: (c) => <RedWochenplan showToast={c.showToast} onNavigate={c.navigate} />,
+  anatomy: (c) => <RedHuman showToast={c.showToast} onNavigate={c.navigate} />,
+  space: (c) => <RedSpace showToast={c.showToast} onNavigate={c.navigate} />,
+  earth: (c) => <RedEarth showToast={c.showToast} onNavigate={c.navigate} />,
+  ocean: (c) => <RedOcean showToast={c.showToast} onNavigate={c.navigate} />,
+  galerie: (c) => <RedGalerie showToast={c.showToast} onNavigate={c.navigate} />,
+  city: (c) => <RedCity showToast={c.showToast} onNavigate={c.navigate} />,
+  workshop: (c) => <RedWorkshop showToast={c.showToast} onNavigate={c.navigate} />,
+  garage: (c) => <RedGarage showToast={c.showToast} onNavigate={c.navigate} />,
+  engineer: (c) => <RedEngineer showToast={c.showToast} onNavigate={c.navigate} />,
+  electric: (c) => <RedElectric showToast={c.showToast} onNavigate={c.navigate} />,
+  labor: (c) => <RedLabor showToast={c.showToast} onNavigate={c.navigate} />,
+  robotics: (c) => <RedRobotics showToast={c.showToast} onNavigate={c.navigate} />,
+  drone: (c) => <RedDrone showToast={c.showToast} onNavigate={c.navigate} />,
+  builder: (c) => <RedBuilder showToast={c.showToast} onNavigate={c.navigate} />,
+  home3d: (c) => <RedHome showToast={c.showToast} onNavigate={c.navigate} />,
+  survival: (c) => <RedSurvival showToast={c.showToast} onNavigate={c.navigate} />,
+  verbunden: (c) => <RedVerbunden showToast={c.showToast} onNavigate={c.navigate} />,
+  digitaltwin: (c) => <RedDigitalTwin showToast={c.showToast} onNavigate={c.navigate} />,
+
+  finance: (c) => <FinanceOsOverview onNavigate={c.navigate} />,
+  finanzen: () => <FinanzenView />,
+  investai: (c) => <InvestAiView showToast={c.showToast} />,
+
+  knowledge: (c) => <WissenView showToast={c.showToast} onNavigate={c.navigate} />,
+  wissen: (c) => <WissenView showToast={c.showToast} onNavigate={c.navigate} />,
+
+  documents: (c) => <DocumentsSpaceDashboard onNavigate={c.navigate} />,
+  dokumente: (c) => <DokumenteView showToast={c.showToast} />,
+
+  projects: (c) => <ProjectsSpaceDashboard onNavigate={c.navigate} />,
+  ziele: (c) => <ZieleView showToast={c.showToast} />,
+  kalender: (c) => <KalenderView showToast={c.showToast} />,
+  baustelle: (c) => <BaustelleView showToast={c.showToast} />,
+
+  health: (c) => <HealthSpaceDashboard onNavigate={c.navigate} />,
+  gesundheit: (c) => <GesundheitView showToast={c.showToast} />,
+  gewohnheiten: (c) => <GewohnheitenView showToast={c.showToast} />,
+  tagebuch: (c) => <TagebuchView showToast={c.showToast} />,
+
+  alltag: (c) => <AlltagSpaceDashboard onNavigate={c.navigate} />,
+
+  atlas: (c) => <AtlasPage showToast={c.showToast} />,
+
+  council: (c) => <CouncilOverview onNavigate={c.navigate} />,
+  redai: (c) => <RedAiView showToast={c.showToast} />,
+
+  settings: (c) => <WowEinstellungen showToast={c.showToast} />,
+  einstellungen: (c) => <WowEinstellungen showToast={c.showToast} />,
+  passwort: (c) => <PasswortView showToast={c.showToast} />,
+
+  buecher: (c) => <BuecherView showToast={c.showToast} />,
+  einkaufsliste: (c) => <EinkaufslisteView showToast={c.showToast} />,
+  kontakte: (c) => <KontakteView showToast={c.showToast} />,
+  notfall: (c) => <NotfallView showToast={c.showToast} />,
+  rezepte: (c) => <RezepteView showToast={c.showToast} />,
+  auto: (c) => <AutoView showToast={c.showToast} />,
+  erinnerungen: (c) => <ErinnerungenView showToast={c.showToast} />,
+
+  // Alt-Links: der frühere Bereich "Sprachen" lebt jetzt in RED Lexis
+  sprachen: (c) => <LexisView showToast={c.showToast} onNavigate={c.navigate} />,
+  lexis: (c) => <LexisView showToast={c.showToast} onNavigate={c.navigate} />,
+  realm: (c) => <RedRealm showToast={c.showToast} onNavigate={c.navigate} />,
+  studio: (c) => <RedStudio showToast={c.showToast} />,
+  statistik: () => <StatistikView />,
+};
+
+/** Rendert das Modul für einen Tab (oder null, wenn unbekannt). */
+export function renderModule(tab: TabId, ctx: ModuleCtx): ReactNode {
+  return MODULES[tab]?.(ctx) ?? null;
+}
