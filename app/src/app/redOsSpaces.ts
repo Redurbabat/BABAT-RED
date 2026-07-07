@@ -37,6 +37,7 @@ export type SpaceId =
   | "pings"
   | "neu"
   | "palette"
+  | "konjugation"
   | "studio";
 
 export type TabId =
@@ -106,6 +107,7 @@ export type TabId =
   | "pings"
   | "neu"
   | "palette"
+  | "konjugation"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -594,6 +596,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "konjugation",
+    label: "RED Konjugation",
+    shortLabel: "Konjugation",
+    icon: "🔤",
+    accent: "#f472b6",
+    tone: "Verben-Trainer",
+    summary: "Kurmancî-Verben in der Gegenwart üben (Multiple Choice).",
+    tab: "konjugation",
+    nav: [
+      { id: "overview", label: "Üben", icon: "🔤", tab: "konjugation", description: "Verben konjugieren" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -771,6 +786,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   pings: "pings",
   neu: "neu",
   palette: "palette",
+  konjugation: "konjugation",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
