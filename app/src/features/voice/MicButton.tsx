@@ -4,13 +4,17 @@ import { spracheingabeVerfuegbar, starteHoeren } from "./VoiceService";
 /* 🎤 Mikrofon-Knopf (RED Voice Stufe 2). Diktiert per Spracherkennung in
  * ein Feld: onText bekommt live den erkannten Text. Blendet sich aus,
  * wenn der Browser keine Sprach-Eingabe kann. */
-export function MicButton({ onText, className = "wow-chip", titel = "Sprechen" }: {
-  onText: (text: string) => void;
+export function MicButton({ onText, onFertig, className = "wow-chip", titel = "Sprechen" }: {
+  /** Live-Text (wird bei jedem Zwischenergebnis gerufen; ersetzt das Feld). */
+  onText?: (text: string) => void;
+  /** Einmalig am Ende mit dem fertigen Text — ideal zum Anhängen (Diktat). */
+  onFertig?: (text: string) => void;
   className?: string;
   titel?: string;
 }) {
   const [hoert, setHoert] = useState(false);
   const handleRef = useRef<{ stopp: () => void } | null>(null);
+  const letzterRef = useRef("");
 
   useEffect(() => () => handleRef.current?.stopp(), []);
 
@@ -22,7 +26,15 @@ export function MicButton({ onText, className = "wow-chip", titel = "Sprechen" }
       setHoert(false);
       return;
     }
-    const h = starteHoeren(onText, () => { setHoert(false); handleRef.current = null; });
+    letzterRef.current = "";
+    const h = starteHoeren(
+      (t) => { letzterRef.current = t; onText?.(t); },
+      () => {
+        setHoert(false);
+        handleRef.current = null;
+        if (letzterRef.current) onFertig?.(letzterRef.current);
+      },
+    );
     if (h) { handleRef.current = h; setHoert(true); }
   };
 

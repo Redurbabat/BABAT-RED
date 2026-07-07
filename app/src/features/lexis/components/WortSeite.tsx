@@ -6,6 +6,7 @@ import { LexisKiHilfe } from "./LexisKiHilfe";
 import { konjugiere } from "../data/konjugation";
 import { WortUniversum } from "./WortUniversum";
 import type { OrbitWort } from "./WortUniversum";
+import { SpeakButton } from "../../voice/SpeakButton";
 
 /* 📖 Die Wissensseite eines Wortes: Bedeutung, Beispiel, Aussprache,
  * Dialekt-Varianten, Herkunft, verwandte Wörter, Favorit & eigene Notiz.
@@ -65,6 +66,11 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
           style={{ fontSize: 18, background: "none", border: "none", cursor: "pointer", opacity: wort.favorit ? 1 : 0.4 }}>
           ⭐
         </button>
+        <SpeakButton
+          text={`${wort.wort}. ${wort.uebers}.${wort.bsp ? " " + wort.bsp : ""}`}
+          label="Anhören"
+          className="wow-chip"
+        />
         <button onClick={onZurueck} style={{ fontSize: 13 }}>← Liste</button>
       </div>
 

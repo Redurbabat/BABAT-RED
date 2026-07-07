@@ -29,6 +29,7 @@ import { paraVorschlag } from "../services/DenkpartnerService";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { exportiereVault } from "../services/VaultExport";
 import { VaultOrdnerSync } from "./VaultOrdnerSync";
+import { MicButton } from "../../voice/MicButton";
 
 type Ansicht = "liste" | "graph" | "denken";
 
@@ -316,12 +317,20 @@ function NotizEditor({ onNavigate,
       </div>
 
       {bearbeiten ? (
-        <textarea
-          value={notiz.inhalt}
-          onChange={(e) => onUpdate({ inhalt: e.target.value })}
-          placeholder={"Markdown… \n[[Wikilink]] verbindet Notizen, #tag markiert Themen, - [ ] ist eine Aufgabe."}
-          style={{ width: "100%", minHeight: 340, resize: "vertical", fontFamily: "ui-monospace, monospace", fontSize: 13, lineHeight: 1.6 }}
-        />
+        <>
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 6 }}>
+            <MicButton
+              titel="Diktieren"
+              onFertig={(t) => { if (t) onUpdate({ inhalt: (notiz.inhalt ? notiz.inhalt.replace(/\s*$/, "") + "\n" : "") + t }); }}
+            />
+          </div>
+          <textarea
+            value={notiz.inhalt}
+            onChange={(e) => onUpdate({ inhalt: e.target.value })}
+            placeholder={"Markdown… \n[[Wikilink]] verbindet Notizen, #tag markiert Themen, - [ ] ist eine Aufgabe."}
+            style={{ width: "100%", minHeight: 340, resize: "vertical", fontFamily: "ui-monospace, monospace", fontSize: 13, lineHeight: 1.6 }}
+          />
+        </>
       ) : (
         <Markdown
           text={notiz.inhalt || "*Leer — klicke ✏️ Bearbeiten.*"}
