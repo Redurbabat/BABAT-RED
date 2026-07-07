@@ -13,3 +13,11 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// PWA: RED-OS-Service-Worker (Scope /react/) registrieren — offline-fähig,
+// getrennt vom Vanilla-SW unter /. Fehler bewusst schlucken (App läuft auch ohne).
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/react/sw.js', { scope: '/react/' }).catch(() => {})
+  })
+}
