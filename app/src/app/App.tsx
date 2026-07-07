@@ -10,6 +10,7 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { spaceFromTab } from "./redOsSpaces";
 import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
 import { getLook } from "../settings/redLook";
+import { GlobalShortcuts } from "../features/shortcuts/GlobalShortcuts";
 
 /* Module laden erst beim Öffnen (Code-Splitting) — kleineres Start-Bundle.
  * Audit D2: auch Dashboard + Space-Übersichten sind lazy — sie ziehen die
@@ -292,6 +293,7 @@ function App() {
         </Suspense>
       </MotionPage>
       <Toast message={message} />
+      <GlobalShortcuts onNavigate={navigate} />
     </RedOsShell>
     </>
   );
