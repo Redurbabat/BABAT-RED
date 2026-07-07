@@ -14,6 +14,7 @@ export function toggleGewohnheit(id: string, onMilestone?: (streak: number, name
   return (db: DB) => {
     const g = db.gewohnheiten.find((x) => x.id === id);
     if (!g) return;
+    if (!g.checks) g.checks = []; // Selbstheilung: Altdaten ohne checks
     const today = iso(new Date());
     const i = g.checks.indexOf(today);
     if (i >= 0) {
@@ -40,9 +41,10 @@ export function renameGewohnheit(id: string, name: string) {
 }
 
 export function calcStreak(g: Gewohnheit): number {
+  const checks = g.checks || [];
   let s = 0;
   const d = new Date();
-  while (g.checks.includes(iso(d))) {
+  while (checks.includes(iso(d))) {
     s++;
     d.setDate(d.getDate() - 1);
   }
@@ -50,7 +52,7 @@ export function calcStreak(g: Gewohnheit): number {
 }
 
 export function bestStreak(g: Gewohnheit): number {
-  const checks = [...g.checks].sort();
+  const checks = [...(g.checks || [])].sort();
   let best = 0;
   let cur = 0;
   for (let i = 0; i < checks.length; i++) {
@@ -66,11 +68,12 @@ export function bestStreak(g: Gewohnheit): number {
 }
 
 export function rate30(g: Gewohnheit): number {
+  const checks = g.checks || [];
   let c = 0;
   for (let i = 0; i < 30; i++) {
     const d = new Date();
     d.setDate(d.getDate() - i);
-    if (g.checks.includes(iso(d))) c++;
+    if (checks.includes(iso(d))) c++;
   }
   return Math.round((c / 30) * 100);
 }
@@ -88,7 +91,7 @@ export function weekStats(gwh: Gewohnheit[]): WeekStat[] {
     const d = new Date();
     d.setDate(d.getDate() - i);
     const ds = iso(d);
-    const pct = gwh.length ? Math.round((gwh.filter((g) => g.checks.includes(ds)).length / gwh.length) * 100) : 0;
+    const pct = gwh.length ? Math.round((gwh.filter((g) => (g.checks || []).includes(ds)).length / gwh.length) * 100) : 0;
     days.push({ ds, pct, day: names[d.getDay()] });
   }
   return days;
