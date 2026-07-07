@@ -17,6 +17,7 @@ export type SpaceId =
   | "museum"
   | "lab"
   | "story"
+  | "persona"
   | "studio";
 
 export type TabId =
@@ -66,6 +67,7 @@ export type TabId =
   | "memory"
   | "metro"
   | "museum"
+  | "persona"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -320,6 +322,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "persona",
+    label: "RED Persona",
+    shortLabel: "Persona",
+    icon: "🎭",
+    accent: "#a78bfa",
+    tone: "Arbeitsmodi",
+    summary: "Rolle wählen — das OS passt Look und Start-Bereich an.",
+    tab: "persona",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "🎭", tab: "persona", description: "Arbeitsmodi: Student, Profi, Kreativ, Fokus …" },
+    ],
+  },
+  {
     id: "museum",
     label: "RED Museum",
     shortLabel: "Museum",
@@ -451,6 +466,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   memory: "memory",
   metro: "metro",
   museum: "museum",
+  persona: "persona",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
