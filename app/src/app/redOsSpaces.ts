@@ -34,6 +34,7 @@ export type SpaceId =
   | "suche"
   | "wrapped"
   | "erfolge"
+  | "pings"
   | "studio";
 
 export type TabId =
@@ -100,6 +101,7 @@ export type TabId =
   | "suche"
   | "wrapped"
   | "erfolge"
+  | "pings"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -549,6 +551,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "pings",
+    label: "RED Erinnerungen",
+    shortLabel: "Pings",
+    icon: "🔔",
+    accent: "#38bdf8",
+    tone: "Benachrichtigungen",
+    summary: "Lokale Erinnerungen an fällige Karten & Aufgaben (opt-in).",
+    tab: "pings",
+    nav: [
+      { id: "overview", label: "Erinnerungen", icon: "🔔", tab: "pings", description: "Benachrichtigungen aktivieren" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -723,6 +738,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   suche: "suche",
   wrapped: "wrapped",
   erfolge: "erfolge",
+  pings: "pings",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).

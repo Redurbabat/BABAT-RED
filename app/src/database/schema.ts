@@ -362,6 +362,8 @@ export interface RedOs {
   wohl?: { eintraege: { datum: string; stimmung: number; energie: number; notiz: string }[] };
   /** 🔎 RED Suche — gespeicherte Suchanfragen. Additiv/optional. */
   savedSearches?: string[];
+  /** 🔔 RED Erinnerungen — lokale Benachrichtigungen (opt-in). Additiv/optional. */
+  pings?: { aktiv: boolean; letzteFuerTag?: string };
 }
 
 /* ===== ❤️ RED Intima (18+ Bildung — privat) ===== */
