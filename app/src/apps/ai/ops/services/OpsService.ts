@@ -1,0 +1,99 @@
+import type { DB, OpsState, OpsEintrag, BudgetTier } from "../../../../database/schema";
+import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
+import { uid } from "../../../../database/store";
+
+export type { OpsState, OpsEintrag, BudgetTier };
+
+/* ============================================================
+ * ⚙️ RED Ops — „ops/costs + telemetry" aus dem RED-Max-Report, local-first.
+ * Jeder LLM-Aufruf (über den EINEN Choke-Point kiChat) hinterlässt einen Trace
+ * mit geschätzten Tokens + Kosten. Kein Server, keine echte Provider-Rechnung —
+ * provider-neutrale Schätzung nach der Report-Fable-Formel. „Kein Agent ohne Trace."
+ * Liegt unter redOs → automatisch Datenpaket-tabu (Keys/Traces verlassen nie das Gerät).
+ * ============================================================ */
+
+/** Report-Budget-Tiers (Monatsbudget in USD). */
+export const BUDGET_TIERS: Record<BudgetTier, { label: string; monat: number }> = {
+  hobby: { label: "Hobby", monat: 91 },
+  startup: { label: "Startup", monat: 281 },
+  production: { label: "Production", monat: 960 },
+};
+
+const CAP = 100;
+
+/** Grobe, provider-neutrale Token-Schätzung (~4 Zeichen/Token). */
+export function schaetzeTokens(text: string): number {
+  return Math.max(0, Math.ceil((text || "").length / 4));
+}
+
+export function kostenFuer(tokensIn: number, tokensOut: number, preisIn: number, preisOut: number): number {
+  return (tokensIn / 1_000_000) * preisIn + (tokensOut / 1_000_000) * preisOut;
+}
+
+/** Self-heal (Muster autoState): legt redOs.ops an, ohne Objekt-Identität zu verlieren. */
+export function opsState(db: DB): OpsState {
+  const r = ros(db);
+  if (!r.ops) r.ops = { preisIn: 10, preisOut: 50, tier: "hobby", log: [] };
+  const o = r.ops;
+  if (typeof o.preisIn !== "number") o.preisIn = 10;
+  if (typeof o.preisOut !== "number") o.preisOut = 50;
+  if (!o.tier) o.tier = "hobby";
+  if (!Array.isArray(o.log)) o.log = [];
+  return o;
+}
+
+export function leseOps(db: DB): OpsState {
+  return leseRedOs(db).ops ?? { preisIn: 10, preisOut: 50, tier: "hobby", log: [] };
+}
+
+/** Mutator: protokolliert einen KI-Aufruf (aus kiChat). */
+export function protokolliereKiAufruf(e: Omit<OpsEintrag, "id" | "kosten">) {
+  return (db: DB) => {
+    const o = opsState(db);
+    const kosten = kostenFuer(e.tokensIn, e.tokensOut, o.preisIn, o.preisOut);
+    o.log = [{ ...e, id: uid(), kosten }, ...o.log].slice(0, CAP);
+  };
+}
+
+export function setzeTier(tier: BudgetTier) {
+  return (db: DB) => { opsState(db).tier = tier; };
+}
+
+export function setzePreise(preisIn: number, preisOut: number) {
+  return (db: DB) => { const o = opsState(db); o.preisIn = preisIn; o.preisOut = preisOut; };
+}
+
+/* ===== Auswertungen (rein ableitend) ===== */
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+export interface OpsAuswertung {
+  gesamt: number;
+  heuteKosten: number;
+  monatKosten: number;
+  monatTokens: number;
+  proProvider: { name: string; kosten: number; anzahl: number }[];
+  proAgent: { name: string; kosten: number; anzahl: number }[];
+  fehler: number;
+}
+
+export function werteOpsAus(db: DB, heute: Date = new Date()): OpsAuswertung {
+  const o = leseOps(db);
+  const heuteStr = iso(heute);
+  const monatStr = heuteStr.slice(0, 7);
+  let heuteKosten = 0, monatKosten = 0, monatTokens = 0, fehler = 0;
+  const prov = new Map<string, { kosten: number; anzahl: number }>();
+  const ag = new Map<string, { kosten: number; anzahl: number }>();
+  for (const e of o.log) {
+    const tag = (e.zeit || "").slice(0, 10);
+    if (tag === heuteStr) heuteKosten += e.kosten;
+    if (tag.slice(0, 7) === monatStr) { monatKosten += e.kosten; monatTokens += e.tokensIn + e.tokensOut; }
+    if (!e.ok) fehler += 1;
+    const p = prov.get(e.provider) || { kosten: 0, anzahl: 0 }; p.kosten += e.kosten; p.anzahl += 1; prov.set(e.provider, p);
+    const aName = e.agent || "—"; const a = ag.get(aName) || { kosten: 0, anzahl: 0 }; a.kosten += e.kosten; a.anzahl += 1; ag.set(aName, a);
+  }
+  return {
+    gesamt: o.log.length, heuteKosten, monatKosten, monatTokens, fehler,
+    proProvider: [...prov.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.kosten - a.kosten),
+    proAgent: [...ag.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.kosten - a.kosten),
+  };
+}

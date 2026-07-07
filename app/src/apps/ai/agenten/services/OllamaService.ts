@@ -248,14 +248,49 @@ export function kiConfig(db: DB): KiConfig {
   return { provider, url: r?.ollamaUrl || "http://localhost:11434", key: "", model: r?.ollamaModel || "llama3.2", secret: r?.ollamaSecret || "" };
 }
 
-/** Zentrale Chat-Funktion, die den gewählten Anbieter nutzt. */
+/** Zentrale Chat-Funktion, die den gewählten Anbieter nutzt.
+ * RED Ops: DIESER Choke-Point protokolliert jeden Aufruf (Trace + Kostenschätzung)
+ * in redOs.ops — „kein Agent ohne Trace". Fehler werden mitgeloggt und neu geworfen. */
 export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: string) => void): Promise<string> {
   const c = kiConfig(db);
-  if (c.provider === "openai") {
-    if (!c.url || !c.key) throw new Error("Cloud-KI: Basis-URL und API-Schlüssel fehlen (RED AI → KI-Anbieter).");
-    return onToken ? openaiChatStream(c.url, c.key, c.model, messages, onToken) : openaiChat(c.url, c.key, c.model, messages);
-  }
-  return onToken ? ollamaChatStream(c.url, c.model, messages, onToken, c.secret) : ollamaChat(c.url, c.model, messages, c.secret);
+  const start = Date.now();
+  const inText = messages.map((m) => m.content).join(" ");
+  const roh = (): Promise<string> => {
+    if (c.provider === "openai") {
+      if (!c.url || !c.key) throw new Error("Cloud-KI: Basis-URL und API-Schlüssel fehlen (RED AI → KI-Anbieter).");
+      return onToken ? openaiChatStream(c.url, c.key, c.model, messages, onToken) : openaiChat(c.url, c.key, c.model, messages);
+    }
+    return onToken ? ollamaChatStream(c.url, c.model, messages, onToken, c.secret) : ollamaChat(c.url, c.model, messages, c.secret);
+  };
+  return (async () => {
+    let ok = true;
+    let out = "";
+    try {
+      out = await roh();
+      return out;
+    } catch (e) {
+      ok = false;
+      throw e;
+    } finally {
+      const tok = (s: string) => Math.max(0, Math.ceil((s || "").length / 4));
+      void protokolliereOps({
+        provider: c.provider, model: c.model || "?",
+        tokensIn: tok(inText), tokensOut: tok(out),
+        ms: Date.now() - start, ok,
+      });
+    }
+  })();
+}
+
+/** Trace-Logger (dynamischer Import, damit OllamaService leichtgewichtig bleibt). */
+async function protokolliereOps(e: { provider: string; model: string; tokensIn: number; tokensOut: number; ms: number; ok: boolean }) {
+  try {
+    const [{ protokolliereKiAufruf }, { dbStore }] = await Promise.all([
+      import("../../ops/services/OpsService"),
+      import("../../../../database/store"),
+    ]);
+    dbStore.update(protokolliereKiAufruf({ ...e, zeit: new Date().toISOString() }));
+  } catch { /* Ops-Logging darf einen KI-Aufruf nie brechen */ }
 }
 
 /** Erreichbarkeit + Modell-Liste des aktiven Anbieters (für die Einstellungen). */

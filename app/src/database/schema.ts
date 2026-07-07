@@ -253,6 +253,50 @@ export interface AutomationEintrag {
   text: string;
 }
 
+/* ⚙️ RED Ops — Trace + Kostenschätzung je LLM-Aufruf (local-first). */
+export type BudgetTier = "hobby" | "startup" | "production";
+export interface OpsEintrag {
+  id: string;
+  zeit: string;
+  provider: string;
+  model: string;
+  agent?: string;
+  tokensIn: number;
+  tokensOut: number;
+  kosten: number;
+  ms: number;
+  ok: boolean;
+}
+export interface OpsState {
+  preisIn: number;
+  preisOut: number;
+  tier: BudgetTier;
+  log: OpsEintrag[];
+}
+
+/* 🛡 RED Trust — Trust-Ledger je autonomer Aktion (watch→queue→auto). */
+export type TrustTier = "watch" | "queue" | "auto";
+export interface TrustAktion {
+  id: string;         // stabile Aktions-ID (z. B. Automations-/Workflow-Id)
+  label: string;
+  laeufe: number;
+  ok: number;
+  tier: TrustTier;
+  letzteZeit?: string;
+  letzterGrund?: string;
+}
+export interface TrustEreignis {
+  id: string;
+  zeit: string;
+  aktion: string;     // Aktions-ID
+  ok: boolean;
+  gruende: string[];
+}
+export interface TrustState {
+  aktionen: Record<string, TrustAktion>;
+  ereignisse: TrustEreignis[];
+}
+
 export interface RedOs {
   notizen: WissenNotiz[];
   chats: AgentChat[];
@@ -305,6 +349,12 @@ export interface RedOs {
   creator?: CreatorState;
   /** 🕰 Zeitkapseln: Botschaften ans zukünftige Ich, versiegelt bis Datum. Additiv/optional. */
   zeitkapseln?: Zeitkapsel[];
+  /** ⚙️ RED Ops (RED-Max-Report „ops/costs"): Trace + Kostenschätzung je LLM-Aufruf.
+   * Nur lokal, Datenpaket-tabu. Additiv/selbstheilend (OpsService.opsState). */
+  ops?: OpsState;
+  /** 🛡 RED Trust (Report „loop/verify"): Trust-Ledger je autonomer Aktion
+   * (watch→queue→auto) + Verifier-Statistik. Additiv/selbstheilend (TrustService). */
+  trust?: TrustState;
   /** 🏆 Missionen/Gamification: XP, eingesammelte Missionen, Streak,
    * letzter Sammel-Tag und XP-Verlauf (für Seasons). Additiv/optional. */
   gamification?: {
