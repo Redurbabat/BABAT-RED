@@ -2,7 +2,7 @@ import type { DB } from "../../../database/schema";
 import { formatCHF } from "../../../utils/format";
 import { iso } from "../../../utils/date";
 import { computeHome, greeting } from "../../home/services/HomeService";
-import { lernStatistik, anstehendePruefungen, noteSechsFortschritt } from "../../lernen/services/LernenService";
+import { lernStatistik, anstehendePruefungen, noteSechsFortschritt } from "../../../apps/learning/lernen/services/LernenService";
 import { leseRedOs, offeneAufgaben } from "../../wissen/services/WissenService";
 import { berechneLifeScore } from "../../lifescore/services/LifeScoreService";
 import { leseCeoConsent } from "../../../core/consent";

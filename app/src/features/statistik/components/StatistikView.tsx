@@ -1,6 +1,6 @@
 import { useDB } from "../../../hooks/useDB";
 import { LifeScorePanel } from "../../lifescore/components/LifeScoreView";
-import { gradeColor } from "../../schule/services/SchuleService";
+import { gradeColor } from "../../../apps/learning/schule/services/SchuleService";
 import { computeStatistik } from "../services/StatistikService";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 

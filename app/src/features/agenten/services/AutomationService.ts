@@ -12,7 +12,7 @@ import {
   ros,
 } from "../../wissen/services/WissenService";
 import { baueWochenZusammenfassung, merkeEreignis, speichereWochenZusammenfassung } from "./MemoryService";
-import { lexisErinnerung, lexisPausenInfo } from "../../lexis/services/LexisService";
+import { lexisErinnerung, lexisPausenInfo } from "../../../apps/learning/lexis/services/LexisService";
 
 /* ============================================================
  * RED OS — Automationen. Regelbasiert, lauffähig OHNE KI:

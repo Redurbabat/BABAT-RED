@@ -2,9 +2,9 @@ import type { DB, Flashcard } from "../../../database/schema";
 import { uid } from "../../../database/store";
 import { iso } from "../../../utils/date";
 import { ros, leseRedOs, offeneAufgaben } from "../../wissen/services/WissenService";
-import { notizPaare } from "../../lernen/services/LernenService";
-import { fsrsFaellige } from "../../recall/services/FsrsService";
-import { berechneGami } from "../../lernen/services/GamificationService";
+import { notizPaare } from "../../../apps/learning/lernen/services/LernenService";
+import { fsrsFaellige } from "../../../apps/learning/recall/services/FsrsService";
+import { berechneGami } from "../../../apps/learning/lernen/services/GamificationService";
 import { AUTO_REGELN, findeRegel, type AutoRegel } from "../data/regeln";
 
 /* ============================================================

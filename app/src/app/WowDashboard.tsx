@@ -9,7 +9,7 @@ import type { WidgetId } from "./dashboardWidgets";
 import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget } from "./DashboardExtraWidgets";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
-import { gradeColor } from "../features/schule/services/SchuleService";
+import { gradeColor } from "../apps/learning/schule/services/SchuleService";
 import { computeHome, greeting, timeline } from "../features/home/services/HomeService";
 import { berechneLifeScore } from "../features/lifescore/services/LifeScoreService";
 import { AuroraBackground } from "../components/wow/AuroraBackground";

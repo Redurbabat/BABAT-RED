@@ -3,7 +3,7 @@ import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { glaettung } from "../../../utils/canvas";
-import { baueQuiz, type QuizFrage } from "../../../features/lernen/services/LernenService";
+import { baueQuiz, type QuizFrage } from "../../learning/lernen/services/LernenService";
 import type { SzeneModell, SzeneTeil } from "./typen";
 
 /* ============================================================

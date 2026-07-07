@@ -1,7 +1,7 @@
 import type React from "react";
 import { useDB } from "../../../hooks/useDB";
 import { fmtDate, iso } from "../../../utils/date";
-import { gradeColor } from "../../schule/services/SchuleService";
+import { gradeColor } from "../../../apps/learning/schule/services/SchuleService";
 import { greeting, zitatDesTages, computeHome, saveSchnellNotiz, timeline } from "../services/HomeService";
 import { FinanceMotionCard, LearningMotionCard } from "../../../components/motion/PremiumMotionCards";
 import { MotionCard } from "../../../components/motion/MotionShell";

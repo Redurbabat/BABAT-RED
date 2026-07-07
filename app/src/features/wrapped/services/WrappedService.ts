@@ -1,8 +1,8 @@
 import type { DB } from "../../../database/schema";
 import { iso } from "../../../utils/date";
 import { leseRedOs } from "../../wissen/services/WissenService";
-import { berechneGami } from "../../lernen/services/GamificationService";
-import { leseArena } from "../../arena/services/ArenaService";
+import { berechneGami } from "../../../apps/learning/lernen/services/GamificationService";
+import { leseArena } from "../../../apps/learning/arena/services/ArenaService";
 
 /* ============================================================
  * 🎁 RED Wrapped — spielerischer Rückblick (rein abgeleitet, kein Speicher).
