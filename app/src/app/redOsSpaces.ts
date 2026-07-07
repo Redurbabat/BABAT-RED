@@ -24,6 +24,7 @@ export type SpaceId =
   | "tutor"
   | "automationen"
   | "arena"
+  | "lernlabor"
   | "studio";
 
 export type TabId =
@@ -80,6 +81,7 @@ export type TabId =
   | "tutor"
   | "automationen"
   | "arena"
+  | "lernlabor"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -399,6 +401,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "lernlabor",
+    label: "RED Lernlabor",
+    shortLabel: "Lernlabor",
+    icon: "🔬",
+    accent: "#818cf8",
+    tone: "Lern-Analytik",
+    summary: "Aktivitäts-Heatmap, Schwächen-Radar und Leitner-Box — deine Lerndaten sichtbar.",
+    tab: "lernlabor",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "🔬", tab: "lernlabor", description: "Heatmap, Radar, Leitner-Box" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -563,6 +578,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   tutor: "tutor",
   automationen: "automationen",
   arena: "arena",
+  lernlabor: "lernlabor",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
