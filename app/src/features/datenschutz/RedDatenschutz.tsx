@@ -5,6 +5,7 @@ import { AuroraBackground } from "../../components/wow/AuroraBackground";
 import { Toggle } from "../../components/wow/WowBits";
 import { leseConsent, setzeConsent, DATENKLASSEN, type ConsentStand, type Schutzklasse } from "./services/ConsentService";
 import { DATENQUELLEN } from "../../data/datenquellen";
+import { DatenKontrolle } from "../datenkontrolle/DatenKontrolle";
 
 /* ============================================================
  * 🔐 RED Datenschutz-Center — „Consent by default" (aus RED-Max-PDF).
@@ -110,6 +111,9 @@ export function RedDatenschutz({ showToast }: {
             ))}
           </div>
         </div>
+
+        {/* 💾 Volle Datenkontrolle — Export/Import */}
+        <DatenKontrolle showToast={showToast} />
       </div>
     </div>
   );
