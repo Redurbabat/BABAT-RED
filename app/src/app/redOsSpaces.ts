@@ -15,6 +15,8 @@ export type SpaceId =
   | "memory"
   | "metro"
   | "museum"
+  | "lab"
+  | "story"
   | "studio";
 
 export type TabId =
@@ -292,6 +294,32 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "lab",
+    label: "RED Lab",
+    shortLabel: "Lab",
+    icon: "🔬",
+    accent: "#22d3ee",
+    tone: "Was wäre wenn?",
+    summary: "Szenarien durchspielen und Ideen simulieren.",
+    tab: "simulator",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "🔬", tab: "simulator", description: "Simulationen und Was-wäre-wenn-Szenarien" },
+    ],
+  },
+  {
+    id: "story",
+    label: "RED Story",
+    shortLabel: "Story",
+    icon: "📖",
+    accent: "#fb7185",
+    tone: "Dein Leben als Geschichte",
+    summary: "Deine Woche als Film — Kapitel, Momente, Erfolge.",
+    tab: "wochenfilm",
+    nav: [
+      { id: "overview", label: "Übersicht", icon: "📖", tab: "wochenfilm", description: "Wochen-Film und Lebensgeschichte" },
+    ],
+  },
+  {
     id: "museum",
     label: "RED Museum",
     shortLabel: "Museum",
@@ -401,7 +429,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   atlas: "atlas",
   universe: "dashboard",
   singularity: "dashboard",
-  simulator: "dashboard",
+  simulator: "lab",
   creator: "dashboard",
   missionen: "dashboard",
   autopilot: "dashboard",
@@ -409,7 +437,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   gargantua: "knowledge",
   autokarten: "learning",
   pruefungscoach: "learning",
-  wochenfilm: "dashboard",
+  wochenfilm: "story",
   ecosystem: "dashboard",
   zeitkapsel: "knowledge",
   rat: "council",
