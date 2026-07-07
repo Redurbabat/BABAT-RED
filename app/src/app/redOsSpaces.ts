@@ -33,6 +33,7 @@ export type SpaceId =
   | "alltaghelfer"
   | "suche"
   | "wrapped"
+  | "erfolge"
   | "studio";
 
 export type TabId =
@@ -98,6 +99,7 @@ export type TabId =
   | "alltaghelfer"
   | "suche"
   | "wrapped"
+  | "erfolge"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -534,6 +536,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "erfolge",
+    label: "RED Erfolge",
+    shortLabel: "Erfolge",
+    icon: "🏅",
+    accent: "#facc15",
+    tone: "Achievements",
+    summary: "Badges, Level und LifeScore an einem Ort.",
+    tab: "erfolge",
+    nav: [
+      { id: "overview", label: "Erfolge", icon: "🏅", tab: "erfolge", description: "Abzeichen, Level, LifeScore" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -707,6 +722,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   alltaghelfer: "alltaghelfer",
   suche: "suche",
   wrapped: "wrapped",
+  erfolge: "erfolge",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
