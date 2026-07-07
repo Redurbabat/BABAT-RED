@@ -136,6 +136,12 @@ export async function ollamaChatStream(
   return text;
 }
 
+/* RED Ops: echte Token-Nutzung des letzten Aufrufs (falls der Provider sie liefert).
+ * kiChat liest & resettet sie; sonst Fallback auf die chars/4-Schätzung. */
+let letzteNutzung: { in: number; out: number } | null = null;
+const setzeNutzung = (n: { in: number; out: number } | null) => { letzteNutzung = n; };
+const holeNutzung = (): { in: number; out: number } | null => letzteNutzung;
+
 export async function ollamaChat(url: string, model: string, messages: ChatMessage[], secret?: string): Promise<string> {
   let res: Response;
   try {
@@ -154,9 +160,12 @@ export async function ollamaChat(url: string, model: string, messages: ChatMessa
     if (res.status === 404 && /model/i.test(txt)) throw new Error(`Modell „${model}" fehlt — hole es mit: ollama pull ${model}`);
     throw new Error(`Ollama-Fehler ${res.status}`);
   }
-  const json = (await res.json()) as { message?: { content?: string } };
+  const json = (await res.json()) as { message?: { content?: string }; prompt_eval_count?: number; eval_count?: number };
   const antwort = json.message?.content?.trim();
   if (!antwort) throw new Error("Leere Antwort vom Modell.");
+  if (typeof json.prompt_eval_count === "number" || typeof json.eval_count === "number") {
+    setzeNutzung({ in: json.prompt_eval_count || 0, out: json.eval_count || 0 });
+  }
   return antwort;
 }
 
@@ -181,9 +190,10 @@ export async function openaiChat(url: string, key: string, model: string, messag
     if (res.status === 401) throw new Error("API-Schlüssel ungültig (401).");
     throw new Error(`Cloud-KI-Fehler ${res.status}${t ? ": " + t.slice(0, 120) : ""}`);
   }
-  const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const json = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
   const a = json.choices?.[0]?.message?.content?.trim();
   if (!a) throw new Error("Leere Antwort vom Modell.");
+  if (json.usage) setzeNutzung({ in: json.usage.prompt_tokens || 0, out: json.usage.completion_tokens || 0 });
   return a;
 }
 
@@ -193,7 +203,7 @@ export async function openaiChatStream(url: string, key: string, model: string, 
     res = await fetch(`${url.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model, messages, stream: true }),
+      body: JSON.stringify({ model, messages, stream: true, stream_options: { include_usage: true } }),
     });
   } catch {
     throw new Error("Cloud-KI nicht erreichbar (Internet/CORS?). Tipp: OpenRouter erlaubt Browser-Anfragen zuverlässig.");
@@ -218,9 +228,10 @@ export async function openaiChatStream(url: string, key: string, model: string, 
       const d = t.slice(5).trim();
       if (d === "[DONE]") continue;
       try {
-        const j = JSON.parse(d) as { choices?: { delta?: { content?: string } }[] };
+        const j = JSON.parse(d) as { choices?: { delta?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
         const c = j.choices?.[0]?.delta?.content;
         if (c) { text += c; onToken(text); }
+        if (j.usage) setzeNutzung({ in: j.usage.prompt_tokens || 0, out: j.usage.completion_tokens || 0 });
       } catch {
         /* halbe SSE-Zeile — kommt mit dem nächsten Chunk */
       }
@@ -255,6 +266,7 @@ export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: strin
   const c = kiConfig(db);
   const start = Date.now();
   const inText = messages.map((m) => m.content).join(" ");
+  setzeNutzung(null); // echte Provider-Usage dieses Aufrufs (falls geliefert)
   const roh = (): Promise<string> => {
     if (c.provider === "openai") {
       if (!c.url || !c.key) throw new Error("Cloud-KI: Basis-URL und API-Schlüssel fehlen (RED AI → KI-Anbieter).");
@@ -273,9 +285,12 @@ export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: strin
       throw e;
     } finally {
       const tok = (s: string) => Math.max(0, Math.ceil((s || "").length / 4));
+      const nutzung = holeNutzung();
       void protokolliereOps({
         provider: c.provider, model: c.model || "?",
-        tokensIn: tok(inText), tokensOut: tok(out),
+        tokensIn: nutzung?.in ?? tok(inText),
+        tokensOut: nutzung?.out ?? tok(out),
+        geschaetzt: !nutzung,
         ms: Date.now() - start, ok,
       });
     }
@@ -283,7 +298,7 @@ export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: strin
 }
 
 /** Trace-Logger (dynamischer Import, damit OllamaService leichtgewichtig bleibt). */
-async function protokolliereOps(e: { provider: string; model: string; tokensIn: number; tokensOut: number; ms: number; ok: boolean }) {
+async function protokolliereOps(e: { provider: string; model: string; tokensIn: number; tokensOut: number; ms: number; ok: boolean; geschaetzt: boolean }) {
   try {
     const [{ protokolliereKiAufruf }, { dbStore }] = await Promise.all([
       import("../../ops/services/OpsService"),

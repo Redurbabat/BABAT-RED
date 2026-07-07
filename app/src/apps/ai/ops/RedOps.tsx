@@ -90,7 +90,7 @@ export function RedOps({ showToast, onNavigate }: {
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {e.ok ? "✓" : "✗"} {e.provider}/{e.model} · {(e.zeit || "").slice(11, 16)}
                   </span>
-                  <span style={{ flexShrink: 0, opacity: 0.75 }}>{e.tokensIn}+{e.tokensOut} tok · {usd(e.kosten)} · {e.ms}ms</span>
+                  <span style={{ flexShrink: 0, opacity: 0.75 }} title={e.geschaetzt ? "Tokens geschätzt (chars/4)" : "echte Provider-usage"}>{e.geschaetzt ? "≈" : ""}{e.tokensIn}+{e.tokensOut} tok · {usd(e.kosten)} · {e.ms}ms</span>
                 </div>
               ))}
             </div>

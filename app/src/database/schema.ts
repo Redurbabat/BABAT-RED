@@ -266,6 +266,7 @@ export interface OpsEintrag {
   kosten: number;
   ms: number;
   ok: boolean;
+  geschaetzt?: boolean; // true = Token per chars/4 geschätzt, false = echte Provider-usage
 }
 export interface OpsState {
   preisIn: number;
