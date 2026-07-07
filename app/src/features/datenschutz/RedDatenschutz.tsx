@@ -4,6 +4,7 @@ import type { TabId } from "../../app/redOsSpaces";
 import { AuroraBackground } from "../../components/wow/AuroraBackground";
 import { Toggle } from "../../components/wow/WowBits";
 import { leseConsent, setzeConsent, DATENKLASSEN, type ConsentStand, type Schutzklasse } from "./services/ConsentService";
+import { DATENQUELLEN } from "../../data/datenquellen";
 
 /* ============================================================
  * 🔐 RED Datenschutz-Center — „Consent by default" (aus RED-Max-PDF).
@@ -86,6 +87,27 @@ export function RedDatenschutz({ showToast }: {
           </div>
           <div style={{ fontSize: 11, opacity: 0.5, marginTop: 10 }}>
             Gesundheit & Intima sind besondere Kategorien (FADP/GDPR Art. 9) und genießen die höchste Schutzklasse.
+          </div>
+        </div>
+
+        {/* Datenquellen & Lizenzen (ARCH-license-registry) */}
+        <div className="wow-card" style={{ padding: 16, marginTop: 16 }}>
+          <div style={{ fontWeight: 700, marginBottom: 8 }}>📜 Datenquellen & Lizenzen</div>
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 10 }}>
+            Offene Fremddaten, die BABAT RED nutzt — mit Lizenz und Namensnennung.
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {DATENQUELLEN.map((q) => (
+              <div key={q.name} style={{ borderBottom: "1px solid var(--border-c)", paddingBottom: 8 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <span style={{ fontSize: 13.5, fontWeight: 600 }}>{q.name}</span>
+                  <span className="wow-chip" style={{ fontSize: 10 }}>{q.lizenz}</span>
+                </div>
+                <div style={{ fontSize: 11.5, opacity: 0.65, marginTop: 2 }}>
+                  {q.attribution} · verwendet in {q.verwendetIn}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
