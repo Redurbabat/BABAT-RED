@@ -6,7 +6,7 @@ Run a BABAT RED UI/UX review.
 
 Inspect the rendered app when possible. If browsing is unavailable, review source:
 
-- `VISION.md`
+- `docs/vision/VISION.md`
 - `docs/ANIMATION_SYSTEM.md`
 - `style.css`
 - `app/src/index.css`

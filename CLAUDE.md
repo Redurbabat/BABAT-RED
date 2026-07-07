@@ -1,7 +1,7 @@
 # CLAUDE.md — Projekt-Gedächtnis für BABAT RED
 
 > Diese Datei liest Claude Code beim Start **automatisch**. Sie hält fest, **was schon
-> gemacht wurde** und **welche Regeln gelten**. Ergänzt `ARCHITECTURE.md` (Vanilla-Schichten)
+> gemacht wurde** und **welche Regeln gelten**. Ergänzt `docs/architecture/ARCHITECTURE.md` (Vanilla-Schichten)
 > und `app/README.md` (React-App). Bei Widerspruch gilt: diese Datei zuerst lesen, dann handeln.
 
 ---
@@ -39,10 +39,10 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 0. **AI-Handoff zuerst:** Wenn eine neue KI oder neue Session an BABAT RED arbeitet,
    zuerst `AI_START_HERE.md`, **`RED_CONSTITUTION.md` (31 bindende Engineering-Regeln,
    Nutzer-Auftrag 2026-07-06 — gilt für JEDE KI)**, `AGENTS.md`, diese Datei,
-   `VISION.md` und `ROADMAP.md` lesen. Für Health/Learning/Brain-Ausbau zusätzlich
+   `docs/vision/VISION.md` und `docs/roadmap/ROADMAP.md` lesen. Für Health/Learning/Brain-Ausbau zusätzlich
    `docs/RED_OS_NEXT_EXPANSION_PLAN.md` und `docs/RED_HEALTH_OS_BLUEPRINT.md`.
 1. **Nie die Vanilla-App kaputt machen.** Änderungen dort möglichst **additiv** und **lokal**.
-   Faustregel aus ARCHITECTURE.md: *Eine Änderung = eine Datei.*
+   Faustregel aus docs/architecture/ARCHITECTURE.md: *Eine Änderung = eine Datei.*
 2. **`main` und Arbeits-Branches sind divergiert.** Der alte Arbeits-Branch
    `claude/grade-notes-website-j0iy2z` enthält teils andere/ältere Vanilla-Stände als `main`.
    → **Niemals** diesen Branch blind nach `main` mergen (Konflikte in produktiven Dateien!).
@@ -305,7 +305,7 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Debug-Handle `__uniGraph` erweitert (stil/kamera/typ/hub/favorit/px/py/pz →
   messbare Welt-Geometrie in Tests). E2E: test-welten (26) +
   test-weltfunktionen (21) + volle Graph-Regression grün.
-- **Session 2026-07-04 (PRs #56–#60):** `AI_STACK.md` (Tech-Masterplan, Prinzip
+- **Session 2026-07-04 (PRs #56–#60):** `docs/ai/AI_STACK.md` (Tech-Masterplan, Prinzip
   „nichts auf Vorrat installieren") + Dependabot aktiv; Vendor-Chunk-Split in
   `app/vite.config.ts` (App-Code 133 kB statt 440 kB); **RED-Datenpaket** in den
   Einstellungen (JSON-Export für Claude, `docs/RED_MCP_PLAN.md` Stufen M0–M2,
@@ -315,7 +315,7 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   ALLE `js/`-Dateien grün — bitte so halten.
 
 
-- **`VISION.md` + `ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
+- **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
 - **Design-Richtung ENTSCHIEDEN: ruhig & minimal** (Linear/Notion/Tesla): dunkel,
   gedeckte Farben, viel Weißraum, WENIGE hochwertige Animationen.
@@ -326,7 +326,7 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 - **Große Entscheidungen nie automatisch:** immer ≥2 Alternativen + Empfehlung vorlegen,
   erst nach Zustimmung umsetzen.
 - Weitere Session-Historie: PRs #11 (10 Verbesserungen), #12–#14 (Design-Effekte, später
-  revidiert), #15 (Feinschliff/A11y), #16-#18 (Phase 1: Vision-Doku, Beruhigung, Design-System), #19 (Phase 2: Dashboard-Widgets, Finanz-Analyse/Monatsbericht/CSV-Import, neues Modul Dokumente mit IndexedDB - jetzt 23 Bereiche in der React-App), Phase 3 Grundstufe (Cloud-Backup E2E-verschlüsselt in `app/src/features/cloud/`: gleiches Supabase-Konto wie Vanilla, aber eigene Tabelle `user_backup_e2e` mit NUR Chiffrat — SQL in `supabase/phase3_cloud_backup.sql` muss der Nutzer EINMALIG im Supabase SQL-Editor ausführen; Backup-Passwort/Schlüssel nur im Speicher; Supabase per fetch, ohne supabase-js-Abhängigkeit), PR #22 (kritischer Login-Fix: Splash-Race in unlock()), **RED OS Phase 1** (Branch red-os/foundation): /brain-Struktur + 10 Agenten-MDs; React-Module `wissen/` (Markdown+[[Wikilinks]]+Backlinks+Tags+PARA+Graph+Daily/Weekly, eigener Renderer), `lernen/` (SM-2 auf flashcards, Lernplan, Quiz, Prüfungs-Countdown), `agenten/` (Registry, Ollama-Service mit Vorlagen-Fallback, Chat-Verlauf in DB.redOs.chats, MemoryService kurz/mittel/lang, AutomationService Daily/Weekly/Duplikate/Aufgaben); Zustand in `DB.redOs` (selbstheilend via ros()/leseRedOs()); Design-Richtung AKTUALISIERT: Premium mit viel hochwertiger Motion (VISION.md), RED OS Stufe 2 (Ollama-Streaming+Modell-Auswahl, Agent-Übergabe, KI-Verdichtung Gedächtnis, Quiz aus Notizen via `- Begriff: Erklärung`, Notiz-aus-Vorlage).
+  revidiert), #15 (Feinschliff/A11y), #16-#18 (Phase 1: Vision-Doku, Beruhigung, Design-System), #19 (Phase 2: Dashboard-Widgets, Finanz-Analyse/Monatsbericht/CSV-Import, neues Modul Dokumente mit IndexedDB - jetzt 23 Bereiche in der React-App), Phase 3 Grundstufe (Cloud-Backup E2E-verschlüsselt in `app/src/features/cloud/`: gleiches Supabase-Konto wie Vanilla, aber eigene Tabelle `user_backup_e2e` mit NUR Chiffrat — SQL in `supabase/phase3_cloud_backup.sql` muss der Nutzer EINMALIG im Supabase SQL-Editor ausführen; Backup-Passwort/Schlüssel nur im Speicher; Supabase per fetch, ohne supabase-js-Abhängigkeit), PR #22 (kritischer Login-Fix: Splash-Race in unlock()), **RED OS Phase 1** (Branch red-os/foundation): /brain-Struktur + 10 Agenten-MDs; React-Module `wissen/` (Markdown+[[Wikilinks]]+Backlinks+Tags+PARA+Graph+Daily/Weekly, eigener Renderer), `lernen/` (SM-2 auf flashcards, Lernplan, Quiz, Prüfungs-Countdown), `agenten/` (Registry, Ollama-Service mit Vorlagen-Fallback, Chat-Verlauf in DB.redOs.chats, MemoryService kurz/mittel/lang, AutomationService Daily/Weekly/Duplikate/Aufgaben); Zustand in `DB.redOs` (selbstheilend via ros()/leseRedOs()); Design-Richtung AKTUALISIERT: Premium mit viel hochwertiger Motion (docs/vision/VISION.md), RED OS Stufe 2 (Ollama-Streaming+Modell-Auswahl, Agent-Übergabe, KI-Verdichtung Gedächtnis, Quiz aus Notizen via `- Begriff: Erklärung`, Notiz-aus-Vorlage).
 
 ## graphify
 

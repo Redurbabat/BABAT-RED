@@ -7,7 +7,7 @@ Run a BABAT RED architecture review before large implementation work or after st
 Inspect:
 
 - `SKILL.md`
-- `ARCHITECTURE.md`
+- `docs/architecture/ARCHITECTURE.md`
 - `CLAUDE.md`
 - `AGENTS.md`
 - `docs/GSTACK_WORKFLOW.md`

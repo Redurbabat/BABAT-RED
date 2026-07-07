@@ -6,8 +6,8 @@ Before any AI assistant changes this project, read these files in this order:
 2. `RED_CONSTITUTION.md` (31 binding engineering rules — applies to EVERY AI)
 3. `AGENTS.md`
 4. `CLAUDE.md`
-5. `VISION.md`
-6. `ROADMAP.md`
+5. `docs/vision/VISION.md`
+6. `docs/roadmap/ROADMAP.md`
 7. `docs/RED_OS_NEXT_EXPANSION_PLAN.md`
 8. Relevant feature files under `app/src/features/` and `app/src/app/`
 
