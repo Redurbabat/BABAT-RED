@@ -39,6 +39,7 @@ export type SpaceId =
   | "palette"
   | "konjugation"
   | "sprachreport"
+  | "wochenplan"
   | "studio";
 
 export type TabId =
@@ -110,6 +111,7 @@ export type TabId =
   | "palette"
   | "konjugation"
   | "sprachreport"
+  | "wochenplan"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -624,6 +626,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "wochenplan",
+    label: "RED Wochenplan",
+    shortLabel: "Wochenplan",
+    icon: "🗓",
+    accent: "#34d399",
+    tone: "7-Tage-Lernplan",
+    summary: "Abgeleiteter Lernplan für die Woche: Prüfungen, Recall, LEXIS, schwaches Fach.",
+    tab: "wochenplan",
+    nav: [
+      { id: "overview", label: "Woche", icon: "🗓", tab: "wochenplan", description: "7-Tage-Lernplan" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -803,6 +818,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   palette: "palette",
   konjugation: "konjugation",
   sprachreport: "sprachreport",
+  wochenplan: "wochenplan",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).
