@@ -461,6 +461,36 @@
   padding: 28px clamp(18px, 3vw, 42px) 70px;
 }
 
+/* Einheitlicher Ladezustand für lazy Bereiche (ViewLoader) */
+.red-view-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 46vh;
+  color: var(--red-muted, #8a90a2);
+}
+.red-view-loader-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(140, 150, 180, 0.18);
+  border-top-color: var(--red-accent, #7c9cff);
+  animation: red-view-spin 0.8s linear infinite;
+}
+.red-view-loader-text {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  opacity: 0.7;
+}
+@keyframes red-view-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-view-loader-ring { animation-duration: 1.6s; }
+}
+
 .red-os-shell.is-collapsed .red-brand-copy,
 .red-os-shell.is-collapsed .red-space-label,
 .red-os-shell.is-collapsed .red-profile-button > span:last-child {

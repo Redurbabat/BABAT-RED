@@ -14,6 +14,7 @@ import { GlobalShortcuts } from "../apps/settings/shortcuts/GlobalShortcuts";
 import { lesePalette, wendePaletteAn } from "../apps/settings/palette/PaletteService";
 import { renderModule } from "../registry/moduleRegistry";
 import { ViewErrorBoundary } from "../components/ViewErrorBoundary";
+import { ViewLoader } from "../components/ViewLoader";
 
 const TAB_KEY = "redOs.activeTab";
 const SPACE_KEY = "redOs.activeSpace";
@@ -76,6 +77,14 @@ function App() {
       .catch(() => {});
   }, []);
 
+  // Bei Bereichswechsel nach oben scrollen — sonst landet man mitten in der
+  // nächsten Seite, wenn die vorige weit gescrollt war. Fenster + Content-Frame.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.querySelectorAll<HTMLElement>(".red-main-frame, .red-workspace, .red-main-content")
+      .forEach((el) => { el.scrollTop = 0; });
+  }, [tab]);
+
   useEffect(() => {
     const route = parseRedRoute();
     if (!route || getLook().startInWelt) {
@@ -127,7 +136,7 @@ function App() {
     <RedOsShell activeSpace={space} activeTab={tab} onSpaceChange={changeSpace} onNavigate={navigate}>
       <MotionPage motionKey={tab}>
         <ViewErrorBoundary key={tab} onReset={() => navigate("dashboard" as TabId)}>
-          <Suspense fallback={<p className="red-muted" style={{ padding: 24 }}>Lädt…</p>}>
+          <Suspense fallback={<ViewLoader />}>
             {renderModule(tab, { navigate, changeSpace, showToast })}
           </Suspense>
         </ViewErrorBoundary>
