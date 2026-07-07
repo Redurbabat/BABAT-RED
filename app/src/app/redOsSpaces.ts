@@ -41,6 +41,9 @@ export type SpaceId =
   | "sprachreport"
   | "wochenplan"
   | "anatomy"
+  | "space"
+  | "earth"
+  | "ocean"
   | "studio";
 
 export type TabId =
@@ -114,6 +117,9 @@ export type TabId =
   | "sprachreport"
   | "wochenplan"
   | "anatomy"
+  | "space"
+  | "earth"
+  | "ocean"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -654,6 +660,45 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "space",
+    label: "RED Space",
+    shortLabel: "Space",
+    icon: "🚀",
+    accent: "#fbbf24",
+    tone: "Das Sonnensystem",
+    summary: "Fliege durch das Sonnensystem: Planeten, Monde und Fakten in Pseudo-3D.",
+    tab: "space",
+    nav: [
+      { id: "overview", label: "Sonnensystem", icon: "🚀", tab: "space", description: "Planeten-Explorer" },
+    ],
+  },
+  {
+    id: "earth",
+    label: "RED Earth",
+    shortLabel: "Earth",
+    icon: "🌍",
+    accent: "#34d399",
+    tone: "Der Globus",
+    summary: "Drehe die Erde: Kontinente, Städte und Naturwunder erkunden.",
+    tab: "earth",
+    nav: [
+      { id: "overview", label: "Globus", icon: "🌍", tab: "earth", description: "Erd-Explorer" },
+    ],
+  },
+  {
+    id: "ocean",
+    label: "RED Ocean",
+    shortLabel: "Ocean",
+    icon: "🌊",
+    accent: "#38bdf8",
+    tone: "Die Ozeane",
+    summary: "Tauche von der Oberfläche bis in die Tiefsee — Schichten und Lebewesen.",
+    tab: "ocean",
+    nav: [
+      { id: "overview", label: "Tiefen", icon: "🌊", tab: "ocean", description: "Ozean-Explorer" },
+    ],
+  },
+  {
     id: "datenschutz",
     label: "RED Datenschutz",
     shortLabel: "Datenschutz",
@@ -835,6 +880,9 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   sprachreport: "sprachreport",
   wochenplan: "wochenplan",
   anatomy: "anatomy",
+  space: "space",
+  earth: "earth",
+  ocean: "ocean",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).

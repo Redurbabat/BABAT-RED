@@ -98,6 +98,9 @@ const RedKonjugation = lazy(() => import("../features/konjugation/RedKonjugation
 const RedSprachreport = lazy(() => import("../features/sprachreport/RedSprachreport").then((m) => ({ default: m.RedSprachreport })));
 const RedWochenplan = lazy(() => import("../features/wochenplan/RedWochenplan").then((m) => ({ default: m.RedWochenplan })));
 const RedHuman = lazy(() => import("../features/anatomy/RedHuman").then((m) => ({ default: m.RedHuman })));
+const RedSpace = lazy(() => import("../features/space/RedSpace").then((m) => ({ default: m.RedSpace })));
+const RedEarth = lazy(() => import("../features/earth/RedEarth").then((m) => ({ default: m.RedEarth })));
+const RedOcean = lazy(() => import("../features/ocean/RedOcean").then((m) => ({ default: m.RedOcean })));
 const RedRealm = lazy(() => import("../features/realm/RedRealm").then((m) => ({ default: m.RedRealm })));
 const RedStudio = lazy(() => import("./RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -263,6 +266,9 @@ function App() {
         {tab === "sprachreport" && <RedSprachreport showToast={showToast} onNavigate={navigate} />}
         {tab === "wochenplan" && <RedWochenplan showToast={showToast} onNavigate={navigate} />}
         {tab === "anatomy" && <RedHuman showToast={showToast} onNavigate={navigate} />}
+        {tab === "space" && <RedSpace showToast={showToast} onNavigate={navigate} />}
+        {tab === "earth" && <RedEarth showToast={showToast} onNavigate={navigate} />}
+        {tab === "ocean" && <RedOcean showToast={showToast} onNavigate={navigate} />}
 
         {tab === "finance" && <FinanceOsOverview onNavigate={navigate} />}
         {tab === "finanzen" && <FinanzenView />}
