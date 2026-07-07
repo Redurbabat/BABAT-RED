@@ -152,6 +152,7 @@ export type TabId =
   | "verbunden"
   | "digitaltwin"
   | "reasoning"
+  | "memoryrank"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -285,6 +286,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   verbunden: "verbunden",
   digitaltwin: "digitaltwin",
   reasoning: "knowledge",
+  memoryrank: "knowledge",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).

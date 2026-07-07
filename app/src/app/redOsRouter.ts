@@ -168,6 +168,7 @@ const VALID_TABS: TabId[] = [
   "verbunden",
   "digitaltwin",
   "reasoning",
+  "memoryrank",
   "realm",
   "autokarten",
   "zeitkapsel",
