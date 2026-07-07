@@ -100,7 +100,7 @@ export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const { todayScore, waterScore, habitScore, sleepScore, recoveryMode, waterToday, briefing, karten } = stand;
   const [selectedId, setSelectedId] = useState(karten[0]?.id ?? "hydration");
   const selected = karten.find((k) => k.id === selectedId) ?? karten[0];
-  const offeneHabits = db.gewohnheiten.filter((habit) => !habit.checks.includes(iso(new Date())));
+  const offeneHabits = (db.gewohnheiten || []).filter((habit) => !(habit.checks || []).includes(iso(new Date())));
 
   return (
     <div className="wow-view health-os-space">
