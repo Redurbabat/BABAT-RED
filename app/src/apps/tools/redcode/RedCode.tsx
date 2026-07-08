@@ -25,6 +25,7 @@ import {
 } from "./services/RedCodeOps";
 import { versionen, papierkorb, versionText, type VersionMeta } from "./services/BackupService";
 import { zeilenDiff, diffStatistik, type DiffZeile } from "./services/diff";
+import { CodeIndexPanel } from "./CodeIndexPanel";
 
 const AKZENT = "#f59e0b";
 
@@ -60,6 +61,7 @@ export function RedCode({ showToast }: { showToast: (m: string) => void }) {
   const [papier, setPapier] = useState<VersionMeta[] | null>(null);
   const [eingabe, setEingabe] = useState<Eingabe>(null);
   const [bestaetigung, setBestaetigung] = useState<Bestaetigung>(null);
+  const [analyse, setAnalyse] = useState(false);
 
   const unterstuetzt = fsUnterstuetzt();
   const dirty = modus === "bearbeiten" && entwurf !== original;
@@ -315,6 +317,7 @@ export function RedCode({ showToast }: { showToast: (m: string) => void }) {
               <b style={{ fontSize: 14 }}>📁 {handle.name}</b>
               {stats && <span style={{ fontSize: 12, opacity: 0.6 }}>{stats.dateien} Dateien · {stats.ordner} Ordner · {formatBytes(stats.bytes)}</span>}
               <div style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <button className="wow-chip" style={analyse ? { background: "rgba(245,158,11,.22)" } : undefined} onClick={() => setAnalyse((a) => !a)}>🔍 Analyse</button>
                 <button className="wow-chip" onClick={neueDatei}>＋ Neue Datei</button>
                 <button className="wow-chip" onClick={zeigePapierkorb}>🗑 Papierkorb</button>
                 <button className="wow-chip" onClick={() => ladeBaum(handle)} disabled={busy}>{busy ? "…" : "↻"}</button>
@@ -323,6 +326,12 @@ export function RedCode({ showToast }: { showToast: (m: string) => void }) {
               </div>
             </div>
 
+            {analyse && baum ? (
+              <div className="wow-card" style={{ padding: 14 }}>
+                <CodeIndexPanel root={handle} baum={baum} onOeffne={(p) => { setAnalyse(false); oeffneDatei(p); }} />
+              </div>
+            ) : (
+            <>
             <div className="wow-card" style={{ padding: "10px 14px", display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
               <input value={suche} onChange={(e) => setSuche(e.target.value)} onKeyDown={(e) => e.key === "Enter" && suchen()} placeholder="🔎 Im ganzen Projekt suchen…" style={{ flex: 1 }} />
               <button className="wow-btn" onClick={suchen} disabled={suchBusy || !suche.trim()}>{suchBusy ? "Sucht…" : "Suchen"}</button>
@@ -417,6 +426,8 @@ export function RedCode({ showToast }: { showToast: (m: string) => void }) {
                 )}
               </div>
             </div>
+            </>
+            )}
           </>
         )}
 
