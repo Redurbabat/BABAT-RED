@@ -428,6 +428,31 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Fallback aufs Sidecars-Panel. 7 Plattformen bleiben andockbar. E2E je Engine gegen
   gemockten Sidecar grün; Voll-Regression 14 Tabs 0 Fehler. ⚠️ RED betreibt weiter NICHTS
   selbst — dockt nur an vom Nutzer gehostete Dienste an.
+- **Session 2026-07-08 „RED Lexis OS — technischer Mitentwickler" (PRs #273–#278):**
+  Nutzer-Vision (`RED REDUR`, „mache alles wirklich"): RED Lexis = Betriebssystem für
+  Entwicklung+Wissen+Sprache, kein Chatbot. Umgesetzt **local-first, browser-only, kein
+  Server** — echte Datei-Arbeit über die **File System Access API** (Nutzer gibt EINEN
+  Projektordner frei, RED liest/schreibt clientseitig, nur dieser Ordner erreichbar).
+  Neuer Bereich 🧰 **RED Code** (Tools-Domäne, Tab `redcode`), Doku `docs/RED_LEXIS_OS.md`
+  (50-Punkte-Vision → erledigt/Sidecar/Zukunft). Alles unter `apps/tools/redcode/`:
+  - **#273 Phase 1** `FsService.ts` (eigene IDB `redCodeFs`, `waehleProjektOrdner`/`leseBaum`/
+    `leseDatei`/`sucheImProjekt`, ignoriert node_modules/.git/dist/react) + Projektbaum/Suche.
+  - **#274 Phase 2** `BackupService.ts` (IDB `redCodeBackup`, Versionen+Papierkorb) +
+    `RedCodeOps.ts` (Snapshot-vor-Schreiben) + `diff.ts` (LCS-Zeilendiff) + Editor/CRUD/
+    Diff/Versionen. ⚠️ Destruktiv = Bestätigung + Auto-Snapshot (Rollback).
+  - **#275 Phase 3** `CodeIndexService.ts` (Regex-heuristisch: Klassen/Funktionen/Exporte/
+    Importe, Duplikate per Hash, große Dateien, verdächtige Exporte) + Analyse-Panel.
+  - **#276 Phase 4** `RedCodeAiService.ts` (Developer-KI ÜBER `kiChat` — erklären/verbessern/
+    refaktor/doku/tests → Codeblock-Extraktion → Diff → Anwenden mit Backup). Ops-Trace greift.
+  - **#277 Phase 5** `ScanService.ts` (RED Agent auf Abruf: TODO/FIXME, fehlende Importe,
+    Dateien ohne Test — stützt sich auf `baueIndex`, schreibt nur nach Bestätigung). ⚠️ KEIN
+    Dauer-Daemon (tab-gebunden, ehrlich benannt).
+  - **#278 Phase 6** RED-Lexis-Dach: Kopf-Navigator in RED Code (🧰 Code · 🗣 Sprache→`lexis` ·
+    🧠 Wissen→`wissen`) + Doku. LEXIS-Sprachkern + Agent `reber` **unangetastet** (nur additiv).
+  ⚠️ Browser-unmöglich (Tests/Builds/git/Pakete/Daemon) → Sidecars (OpenHands/Coolify) oder
+  Zukunft, NICHT vorgetäuscht. Nur Datei-Inhalt geht an die Developer-KI; Tresor/Tagebuch/
+  Intima/Keys nie. E2E je Phase gegen In-Memory-Fake-FS-Handle (12/14/8/12/8 grün); tsc/oxlint/
+  build/Struktur-Validator grün, Vanilla unangetastet.
 
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
