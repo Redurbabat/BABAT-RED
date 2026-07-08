@@ -454,6 +454,31 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Intima/Keys nie. E2E je Phase gegen In-Memory-Fake-FS-Handle (12/14/8/12/8 grün); tsc/oxlint/
   build/Struktur-Validator grün, Vanilla unangetastet.
 
+- **Session 2026-07-08 „RED MAX — Autonomous AI Development OS" (PRs #279–#283):**
+  Nutzer-Vision (`RED REDUR`, „mache es alles"): RED MAX = KEIN Chat, sondern ein autonomes
+  AI-Development-OS. Ziel eingeben + ▶ Start → RED versteht·recherchiert·plant·baut·verifiziert·
+  berichtet — mit Freigabe-Gates (Plan genehmigen, Übernehmen/Verwerfen). **RED MAX ist der
+  Orchestrator, der die bestehenden Systeme verbindet — NICHTS gedoppelt.** Bereich 🟥 RED MAX
+  (ai-Domäne, Tab `redmax`, `apps/ai/redmax/`). Doku `docs/RED_MAX_AUTONOMOUS.md` (12-Systeme→Status).
+  - **#279 Teil 1** `RedMaxService.ts` (State `redOs.redmax`, Muster conductorState; `versteheZiel`=
+    Planner via `ollamaEinzelAnfrage`+Agent cto/ATLAS → JSON-Plan, `ziehPlan` Muster parseKarten) +
+    `RedMax.tsx` (Ziel→Start, Phasen-Stepper+GlowRing, Plan-Gate, Verlauf). 6-Punkt-Verdrahtung.
+  - **#280 Teil 2** `RedMaxResearch.ts` (`fuehreResearch`→`webAufgabe` Browser-Use-Sidecar, ohne
+    Sidecar ehrlich übersprungen) + `plannerKontext` (`baueKnowledgeDna`-Schwerpunkte im Prompt).
+  - **#281 Teil 3** `RedMaxBuild.ts` (`fuehreSchritt`: create→generieren/edit→`entwicklerAktion`→
+    `extrahiereCode`→ RED-Trust `verifiziere` (Privat-Leak-Wächter) → `sichereSchreibe` Snapshot;
+    `verifySignale`=`baueScan`; `rollbackRun`) + `setzeSchrittErgebnis` (jeder Schritt ins
+    Trust-Ledger). Bauen/Verify/Übernehmen/Verwerfen-Rollback im UI.
+  - **#282 Teil 4** Reporter (`baueBericht`/`schreibeBericht` → Daily-Notiz-Abschnitt via
+    `setzeAbschnitt`), `redmaxTier` (berechneTier watch→queue→auto), Auto-Weiter (hält an
+    Freigaben, übernimmt am Ende nur bei Tier `auto`).
+  - **#283 Teil 5** Doku (`docs/RED_MAX_AUTONOMOUS.md`, `RED_MAX_ARCHITECTURE.md` §6) + Chronik.
+  ⚠️ Boden (auch mit RED REDUR): kein Server, kein 5–8h-Wall-Clock-Daemon (gate-/schritt-getrieben),
+  nur der freigegebene RED-Code-Ordner beschreibbar, jede KI-Ausgabe durch den Verifier,
+  destruktiv=Snapshot+Rollback, Privates nie ans Modell, `redOs.redmax` export-tabu. Echte Tests/
+  Builds/`git`=browser-unmöglich → Sidecars (OpenHands/Coolify)/Nutzer, NICHT vorgetäuscht. E2E je
+  Teil gegen Fake-FS/gemockte KI (12/8/11/8 grün); tsc/oxlint/build/Struktur grün, Vanilla unberührt.
+
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
 - **Design-Richtung ENTSCHIEDEN: ruhig & minimal** (Linear/Notion/Tesla): dunkel,
