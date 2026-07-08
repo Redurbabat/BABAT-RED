@@ -281,7 +281,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   atlas: (c) => <AtlasPage showToast={c.showToast} />,
 
   council: (c) => <CouncilOverview onNavigate={c.navigate} />,
-  redai: (c) => <RedAiView showToast={c.showToast} />,
+  redai: (c) => <RedAiView showToast={c.showToast} onNavigate={c.navigate} />,
 
   settings: (c) => <WowEinstellungen showToast={c.showToast} />,
   einstellungen: (c) => <WowEinstellungen showToast={c.showToast} />,

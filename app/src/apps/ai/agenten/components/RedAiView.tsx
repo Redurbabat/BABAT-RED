@@ -11,6 +11,8 @@ import { uebernimmAufgabe } from "../services/AutomationService";
 import { Markdown } from "../../../brain/wissen/components/Markdown";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import type { DB } from "../../../../database/schema";
+import { intentAktion } from "../../kernel/intent/IntentRouter";
+import type { TabId } from "../../../../app/redOsSpaces";
 
 /* Minimale Typen für die Browser-Spracherkennung (Web Speech API). */
 interface SpeechRec {
@@ -36,14 +38,14 @@ const CLOUD_PRESETS: CloudPreset[] = [
   { id: "custom", label: "Andere / manuell eintragen", url: "", model: "", keyUrl: "", hinweis: "Beliebiger OpenAI-kompatibler Dienst (LM Studio, Together, Fireworks …)." },
 ];
 
-export function RedAiView({ showToast }: { showToast: (msg: string) => void }) {
+export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) => void; onNavigate?: (tab: TabId) => void }) {
   const [db, update] = useDB();
   const [agentId, setAgentId] = useState<string | null>(null);
   const agentRoh = agentId ? findAgent(agentId) : null;
   const agent = agentRoh ? mitAnpassung(db, agentRoh) : null;
 
   if (agent) {
-    return <AgentChat agent={agent} onZurueck={() => setAgentId(null)} onWechsel={(id) => setAgentId(id)} showToast={showToast} />;
+    return <AgentChat agent={agent} onZurueck={() => setAgentId(null)} onWechsel={(id) => setAgentId(id)} showToast={showToast} onNavigate={onNavigate} />;
   }
 
   const r = leseRedOs(db);
@@ -368,7 +370,7 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
 }
 
 /* ===== Chat mit einem Agenten ===== */
-function AgentChat({ agent, onZurueck, onWechsel, showToast }: { agent: RedAgent; onZurueck: () => void; onWechsel: (agentId: string) => void; showToast: (m: string) => void }) {
+function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { agent: RedAgent; onZurueck: () => void; onWechsel: (agentId: string) => void; showToast: (m: string) => void; onNavigate?: (tab: TabId) => void }) {
   const [db, update] = useDB();
   const [frage, setFrage] = useState("");
   const [laedt, setLaedt] = useState(false);
@@ -538,6 +540,20 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast }: { agent: RedAgent
           <span style={{ fontSize: 11.5, color: "var(--muted-c)" }}>wird mit deiner Frage analysiert (Vision-Modell nötig)</span>
         </div>
       )}
+      {(() => {
+        const vorschlag = intentAktion(frage);
+        if (!vorschlag || !onNavigate) return null;
+        return (
+          <button
+            className="wow-chip"
+            onClick={() => { onNavigate(vorschlag.vorschlagTab!); showToast(`→ ${vorschlag.aktion}`); }}
+            style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 6 }}
+            title={`Intent: ${vorschlag.domain} (${Math.round(vorschlag.konfidenz * 100)}%)`}
+          >
+            ⚡ {vorschlag.aktion} →
+          </button>
+        );
+      })()}
       <div style={{ display: "flex", gap: 6, marginTop: 10, alignItems: "center" }}>
         <input ref={fileRef} type="file" accept="image/*" onChange={fotoWaehlen} style={{ display: "none" }} />
         <button onClick={() => fileRef.current?.click()} title="Foto anhängen" aria-label="Foto anhängen" style={{ fontSize: 17, padding: "6px 10px" }}>📎</button>
