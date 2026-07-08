@@ -15,7 +15,10 @@ import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { ollamaEinzelAnfrage } from "../../agenten/services/OllamaService";
 import { findAgent } from "../../agenten/data/agents";
 import { baueKnowledgeDna } from "../../../brain/dna/services/KnowledgeDnaService";
-import { verbucheAktion } from "../../trust/services/TrustService";
+import { verbucheAktion, berechneTier } from "../../trust/services/TrustService";
+import type { TrustTier } from "../../../../database/schema";
+import { leseRedOs as _leseRedOs, updateNotiz, holeOderErstelleDaily } from "../../../brain/wissen/services/WissenService";
+import { setzeAbschnitt } from "../../../brain/reasoning/services/ReasoningService";
 
 export type { RedMaxRun, RedMaxPlan };
 
@@ -225,6 +228,74 @@ export function ziehPlan(text: string, ziel: string): RedMaxPlan {
   } catch {
     return leer;
   }
+}
+
+/* ===== Auto-Weiter + Trust-Tier (Teil 4) ===== */
+export function setzeAutoWeiter(an: boolean) {
+  return (db: DB) => {
+    redmaxState(db).autoWeiter = an;
+  };
+}
+
+/** RED MAXs eigener Vertrauens-Tier aus allen bisherigen Bau-Schritten
+ * (watch→queue→auto). Steuert, ob Auto-Weiter am Ende automatisch übernehmen darf. */
+export function redmaxTier(db: DB): TrustTier {
+  const runs = leseRedMax(db).runs;
+  let laeufe = 0;
+  let ok = 0;
+  for (const r of runs) for (const s of r.schritte) {
+    if (s.status === "ok" || s.status === "fehler") {
+      laeufe++;
+      if (s.status === "ok") ok++;
+    }
+  }
+  return berechneTier(laeufe, ok);
+}
+
+/* ===== Reporter (Teil 4) ===== */
+export function baueBericht(run: RedMaxRun): string {
+  const ok = run.schritte.filter((s) => s.status === "ok");
+  const fehler = run.schritte.filter((s) => s.status === "fehler");
+  const uebersprungen = run.schritte.filter((s) => s.status === "uebersprungen");
+  const zeilen: string[] = [];
+  zeilen.push(`**Ziel:** ${run.ziel}`);
+  zeilen.push(`**Ergebnis:** ${ok.length} erledigt · ${fehler.length} Fehler · ${uebersprungen.length} übersprungen`);
+  if (ok.length) {
+    zeilen.push("");
+    zeilen.push("**Geänderte Dateien:**");
+    for (const s of ok) if (s.pfad) zeilen.push(`- \`${s.pfad}\` — ${s.detail || "geändert"}`);
+  }
+  if (fehler.length) {
+    zeilen.push("");
+    zeilen.push("**Nicht umgesetzt:**");
+    for (const s of fehler) zeilen.push(`- ${s.titel}${s.detail ? ` (${s.detail})` : ""}`);
+  }
+  if (run.research?.length) {
+    zeilen.push("");
+    zeilen.push(`**Research:** ${run.research.length} Quelle(n) berücksichtigt.`);
+  }
+  zeilen.push("");
+  zeilen.push("_Hinweis: echte Tests/Builds/Commits sind im Browser nicht ausführbar — extern (Sidecar/Nutzer)._");
+  return zeilen.join("\n");
+}
+
+/** Bericht in die heutige Daily-Notiz schreiben (idempotenter Abschnitt) + am Run merken. */
+export function schreibeBericht(runId: string) {
+  return (db: DB) => {
+    const run = findeRun(redmaxState(db), runId);
+    if (!run) return;
+    const bericht = baueBericht(run);
+    run.bericht = bericht;
+    try {
+      const { id, mutator } = holeOderErstelleDaily(db);
+      mutator?.(db);
+      const notiz = _leseRedOs(db).notizen.find((n) => n.id === id);
+      if (notiz) updateNotiz(id, { inhalt: setzeAbschnitt(notiz.inhalt, "🤖 RED MAX Bericht", bericht) })(db);
+    } catch {
+      /* Bericht bleibt am Run, auch wenn das Vault-Schreiben scheitert */
+    }
+    protokoll(run, "Tagesbericht geschrieben.");
+  };
 }
 
 /* ===== Fortschritt (für Dashboard) ===== */
