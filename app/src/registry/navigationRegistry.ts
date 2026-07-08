@@ -137,6 +137,7 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "documents", label: "Übersicht", icon: "📄" },
       { tab: "dokumente", label: "Dokumente", icon: "🗂" },
+      { tab: "pdftools", label: "PDF-Werkzeuge", icon: "📄" },
       { tab: "datenschutz", label: "Datenschutz", icon: "🔐" },
     ],
   },
