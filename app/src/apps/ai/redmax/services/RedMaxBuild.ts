@@ -23,7 +23,8 @@ import { sichereSchreibe, sichereLoesche, wiederherstelleVersion } from "../../.
 import { versionen } from "../../../tools/redcode/services/BackupService";
 import { entwicklerAktion, extrahiereCode } from "../../../tools/redcode/services/RedCodeAiService";
 import { baueScan, type ScanBefund } from "../../../tools/redcode/services/ScanService";
-import { ollamaEinzelAnfrage } from "../../agenten/services/OllamaService";
+import { ollamaEinzelAnfrage, baueSystemPrompt } from "../../agenten/services/OllamaService";
+import { findAgent } from "../../agenten/data/agents";
 import { verifiziere } from "../../trust/services/TrustService";
 
 export interface SchrittErgebnis {
@@ -44,7 +45,10 @@ export async function projektOrdner(neuWaehlen = false): Promise<FsDirHandle | n
 
 /** Neuen Datei-Inhalt für einen create-Schritt generieren (Developer-KI). */
 async function generiereDatei(db: DB, pfad: string, auftrag: string): Promise<string | null> {
-  const system = "Du bist RED Code, ein erfahrener Entwickler. Erzeuge den KOMPLETTEN Inhalt EINER neuen Datei. Antworte NUR mit einem einzigen Codeblock (```), ohne Erklärung, ohne Auslassungen.";
+  // Rollen-Persona: der Builder FORGE (developer) mit voller Doktrin.
+  const forge = findAgent("developer");
+  const persona = forge ? baueSystemPrompt(forge, db) : "Du bist FORGE, ein erfahrener Entwickler in BABAT RED.";
+  const system = `${persona}\n\nAUFGABE: Erzeuge den KOMPLETTEN Inhalt EINER neuen Datei. Antworte NUR mit einem einzigen Codeblock (\`\`\`), ohne Erklärung, ohne Auslassungen.`;
   const frage = `Neue Datei: ${pfad}\nAufgabe: ${auftrag}\nGib die komplette Datei in EINEM Codeblock.`;
   const antwort = await ollamaEinzelAnfrage(db, system, frage);
   const code = extrahiereCode(antwort);

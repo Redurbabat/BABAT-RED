@@ -357,7 +357,8 @@ export interface RedMaxRun {
   log: { zeit: string; text: string }[];
   zeit: string;
 }
-export interface RedMaxState { runs: RedMaxRun[]; autoWeiter?: boolean }
+export interface RedMaxVorlage { id: string; name: string; icon: string; ziel: string; eigen?: boolean }
+export interface RedMaxState { runs: RedMaxRun[]; autoWeiter?: boolean; vorlagen?: RedMaxVorlage[] }
 
 export interface RedOs {
   notizen: WissenNotiz[];
