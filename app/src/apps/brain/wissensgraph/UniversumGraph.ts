@@ -1,6 +1,6 @@
 import type { DB } from "../../../database/schema";
 import type { TabId } from "../../../app/redOsSpaces";
-import { graphDaten, leseRedOs, parseTags } from "../wissen/services/WissenService";
+import { graphDaten, leseRedOs, parseTags, parseWikilinks } from "../wissen/services/WissenService";
 
 /* ============================================================
  * 🌌 Universum-Graph — ALLE Daten des RED-OS als ein verbundenes
@@ -16,7 +16,7 @@ import { graphDaten, leseRedOs, parseTags } from "../wissen/services/WissenServi
 export type UniTyp =
   | "zentrum" | "hub" | "notiz" | "ghost" | "tag"
   | "ziel" | "buch" | "fach" | "karten" | "gewohnheit"
-  | "kontakt" | "rezept" | "ort" | "wort";
+  | "kontakt" | "rezept" | "ort" | "wort" | "dokument" | "pruefung";
 
 export type UniKnoten = {
   id: string;
@@ -52,12 +52,15 @@ export const UNI_FARBEN: Record<UniTyp, string> = {
   rezept: "#f472b6",
   ort: "#4ade80",
   wort: "#f59e0b",
+  dokument: "#e2e8f0",
+  pruefung: "#fb7185",
 };
 
 export const UNI_TYP_LABEL: Partial<Record<UniTyp, string>> = {
   notiz: "Notizen", tag: "Tags", ziel: "Ziele", buch: "Bücher",
   fach: "Fächer", karten: "Karteikarten", gewohnheit: "Gewohnheiten",
   kontakt: "Kontakte", rezept: "Rezepte", ort: "Orte", wort: "Wörter",
+  dokument: "Dokumente", pruefung: "Prüfungen",
 };
 
 const MAX_NOTIZEN = 80;
@@ -211,6 +214,34 @@ export function baueUniversum(db: DB): {
   for (const o of kappe(db.atlas?.orte || [], MAX_JE_BEREICH, "Orte")) {
     add({ id: `ort:${o.id}`, titel: `${o.ico || "📍"} ${o.name}`, typ: "ort", farbe: UNI_FARBEN.ort, tab: "atlas", hub: "hub:atlas" });
     verbinde("hub:atlas", `ort:${o.id}`, "struktur");
+  }
+
+  // ▧ Dokumente (Brain-Hub — Ablage gehört zum Wissen)
+  for (const d of kappe(db.dokumente || [], MAX_JE_BEREICH, "Dokumente")) {
+    add({ id: `dokument:${d.id}`, titel: `▧ ${d.name}`, typ: "dokument", farbe: UNI_FARBEN.dokument, tab: "dokumente", hub: "hub:brain" });
+    verbinde("hub:brain", `dokument:${d.id}`, "struktur");
+  }
+
+  // 📝 Prüfungen (Learning-Hub)
+  for (const p of kappe(db.pruefungen || [], MAX_JE_BEREICH, "Prüfungen")) {
+    add({ id: `pruefung:${p.id}`, titel: `📝 ${p.titel || "Prüfung"}`, typ: "pruefung", farbe: UNI_FARBEN.pruefung, tab: "schule", hub: "hub:learning" });
+    verbinde("hub:learning", `pruefung:${p.id}`, "struktur");
+  }
+
+  // 🔗 Wikilink-Querkanten: [[Name]] in einer Notiz trifft den Titel eines
+  // typisierten Eintrags (Ziel/Kontakt/Buch/…) → direkte Kante Notiz↔Eintrag.
+  const wikiZiele = new Map<string, string[]>();
+  for (const n of notizen.filter((x) => !x.vorlage)) {
+    if (!behalten.has(n.id)) continue;
+    wikiZiele.set(n.id, parseWikilinks(n.inhalt).map((t) => t.trim().toLowerCase()).filter((t) => t.length >= 3));
+  }
+  for (const [nid, links] of wikiZiele) {
+    if (!links.length) continue;
+    for (const k of knoten.values()) {
+      if (k.typ === "tag" || k.typ === "notiz" || k.typ === "ghost" || k.typ === "hub" || k.typ === "zentrum") continue;
+      const titel = k.titel.toLowerCase();
+      if (links.some((l) => titel.includes(l))) verbinde(nid, k.id, "link");
+    }
   }
 
   // 🔗 Echte Querkanten: Tag-Wort taucht im Titel eines Eintrags auf

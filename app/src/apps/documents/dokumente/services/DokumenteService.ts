@@ -1,5 +1,6 @@
 import type { DB, DokumentMeta } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
+import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
 
 /* ============================================================
@@ -66,6 +67,7 @@ export function neueDokumentMeta(name: string, mime: string, size: number, tags:
 export function addDokument(meta: DokumentMeta) {
   return (db: DB) => {
     db.dokumente = [...(db.dokumente || []), meta];
+    emit("dokument.neu", meta.name);
   };
 }
 

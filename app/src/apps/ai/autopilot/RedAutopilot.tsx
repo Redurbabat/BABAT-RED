@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
-import { GlowRing } from "../../../components/wow/WowBits";
+import { GlowRing, Toggle } from "../../../components/wow/WowBits";
 import { autopilotBefunde, sauberkeitsScore } from "./AutopilotService";
+import { AKTIONEN, addRegel, delRegel, leseRegeln, toggleRegel } from "./RegelService";
+import { KERNEL_EVENTS, letzteEvents, type KernelEventName } from "../../../core/kernel";
 import type { TabId } from "../../../app/redOsSpaces";
 
 /* 🧹 RED Autopilot — findet Aufräum-Baustellen und bietet Ein-Klick-Fixes.
@@ -74,6 +77,84 @@ export function RedAutopilot({ showToast, onNavigate }: { showToast: (m: string)
           </TiltCard>
         ))}
       </div>
+
+      <RegelSektion showToast={showToast} />
     </div>
+  );
+}
+
+/* ⚡ Wenn→Dann-Regeln (Automation Engine, Kernel-Stufe 1c). */
+function RegelSektion({ showToast }: { showToast: (m: string) => void }) {
+  const [db, update] = useDB();
+  const regeln = leseRegeln(db);
+  const eventNamen = Object.keys(KERNEL_EVENTS).filter((e) => e !== "tab.gewechselt") as KernelEventName[];
+  const [wenn, setWenn] = useState<KernelEventName>("notiz.neu");
+  const passende = AKTIONEN.filter((a) => a.passtZu.includes(wenn));
+  const [dann, setDann] = useState(passende[0]?.id ?? "log");
+  const events = letzteEvents().slice(0, 6);
+  const aktionsLabel = (id: string) => AKTIONEN.find((a) => a.id === id)?.label ?? id;
+
+  const anlegen = () => {
+    const aktion = passende.some((a) => a.id === dann) ? dann : passende[0]?.id;
+    if (!aktion) return;
+    update(addRegel(wenn, aktion));
+    showToast("⚡ Regel angelegt.");
+  };
+
+  return (
+    <>
+      <h3 className="wow-section-title" style={{ marginTop: 28 }}>⚡ Wenn→Dann-Regeln · {regeln.length}</h3>
+      <div className="wow-grid cols-2 wow-scene">
+        <TiltCard intensity={6} glow={false}>
+          <strong style={{ fontSize: 14 }}>Neue Regel</strong>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
+            <label style={{ fontSize: 12, color: "var(--wow-muted)" }}>Wenn …
+              <select value={wenn} onChange={(e) => { const w = e.target.value as KernelEventName; setWenn(w); const p = AKTIONEN.filter((a) => a.passtZu.includes(w)); setDann(p[0]?.id ?? "log"); }} style={{ width: "100%", marginTop: 3 }}>
+                {eventNamen.map((e) => <option key={e} value={e}>{KERNEL_EVENTS[e].ico} {KERNEL_EVENTS[e].label}</option>)}
+              </select>
+            </label>
+            <label style={{ fontSize: 12, color: "var(--wow-muted)" }}>… dann
+              <select value={dann} onChange={(e) => setDann(e.target.value)} style={{ width: "100%", marginTop: 3 }}>
+                {passende.map((a) => <option key={a.id} value={a.id}>{a.ico} {a.label}{a.ki ? " (KI-Freigabe nötig)" : ""}</option>)}
+              </select>
+            </label>
+            <p style={{ fontSize: 11.5, color: "var(--wow-muted)", margin: 0 }}>{AKTIONEN.find((a) => a.id === dann)?.hinweis}</p>
+            <button className="wow-btn primary" onClick={anlegen}>＋ Regel anlegen</button>
+          </div>
+        </TiltCard>
+
+        <TiltCard intensity={6} glow={false}>
+          <strong style={{ fontSize: 14 }}>Aktive Regeln</strong>
+          {regeln.length ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
+              {regeln.map((r) => (
+                <div key={r.id} className="wow-row" style={{ borderRadius: 12, border: "1px solid var(--wow-stroke)" }}>
+                  <span className="wow-row-text">
+                    <strong>{KERNEL_EVENTS[r.wennEvent as KernelEventName]?.label ?? r.wennEvent}</strong>
+                    <small>→ {aktionsLabel(r.dannAktion)}</small>
+                  </span>
+                  <Toggle on={r.aktiv} label="Regel aktiv" onChange={() => update(toggleRegel(r.id))} />
+                  <button onClick={() => { update(delRegel(r.id)); showToast("Regel gelöscht."); }} aria-label="Regel löschen" style={{ fontSize: 12 }}>✕</button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p style={{ color: "var(--wow-muted)", fontSize: 13, marginTop: 10 }}>
+              Noch keine Regeln. Beispiel: „Neue Aufgabe erstellt → Kalender-Eintrag heute anlegen".
+            </p>
+          )}
+          {events.length > 0 && (
+            <div style={{ marginTop: 14, borderTop: "1px solid var(--wow-stroke)", paddingTop: 10 }}>
+              <small style={{ color: "var(--wow-muted)" }}>Zuletzt passiert (diese Sitzung):</small>
+              {events.map((e, i) => (
+                <div key={i} style={{ fontSize: 12, color: "var(--wow-muted)", padding: "3px 0" }}>
+                  {KERNEL_EVENTS[e.name].ico} {KERNEL_EVENTS[e.name].label}{e.detail ? ` · ${e.detail}` : ""}
+                </div>
+              ))}
+            </div>
+          )}
+        </TiltCard>
+      </div>
+    </>
   );
 }
