@@ -14,6 +14,7 @@ import type { DB } from "../../../../database/schema";
 import { intentAktion } from "../../kernel/intent/IntentRouter";
 import { contextBudget } from "../../kernel/context/ContextBudgetService";
 import { manifestFuer } from "../../kernel/agents/CapabilityManifest";
+import { capabilityHealth, statusLabel } from "../../kernel/health/HealthState";
 import type { TabId } from "../../../../app/redOsSpaces";
 
 /* Minimale Typen für die Browser-Spracherkennung (Web Speech API). */
@@ -113,6 +114,17 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
 
         {/* Gedächtnis */}
         <Gedaechtnis showToast={showToast} />
+
+        {/* System-Zustand (RED Kernel A5 — Degraded-State) */}
+        <div style={panel}>
+          <div style={panelTitle}>🩺 System-Zustand</div>
+          {capabilityHealth(db).map((c) => (
+            <div key={c.id} style={{ display: "flex", gap: 8, alignItems: "baseline", padding: "5px 0", borderBottom: "1px solid var(--border-c)", fontSize: 12.5 }}>
+              <span style={{ flexShrink: 0 }}>{statusLabel(c.status).split(" ")[0]}</span>
+              <span style={{ flex: 1 }}><b>{c.label}</b> <span style={{ color: "var(--muted-c)" }}>· {c.detail}</span></span>
+            </div>
+          ))}
+        </div>
 
         {/* Ollama-Einstellungen */}
         <OllamaEinstellungen showToast={showToast} />
