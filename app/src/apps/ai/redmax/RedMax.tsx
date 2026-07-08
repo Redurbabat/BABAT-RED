@@ -39,6 +39,7 @@ import {
 import { researchMoeglich, fuehreResearch } from "./services/RedMaxResearch";
 import { projektOrdner, fuehreSchritt, verifySignale, rollbackRun, type SchrittErgebnis } from "./services/RedMaxBuild";
 import { gitKonfiguriert, setzeGit, eroeffnePR, gitConfig } from "./services/RedGitService";
+import { workerVerbunden, starteUndWarte, type WorkerErgebnis } from "./services/RedWorkerService";
 import type { ScanBefund } from "../../tools/redcode/services/ScanService";
 import type { FsDirHandle } from "../../tools/redcode/services/FsService";
 import type { RedMaxSchritt } from "../../../database/schema";
@@ -65,6 +66,37 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
   const [scan, setScan] = useState<ScanBefund | null>(null);
   const [gitBusy, setGitBusy] = useState(false);
   const [gitForm, setGitForm] = useState(false);
+  const [workerBusy, setWorkerBusy] = useState(false);
+  const [workerErg, setWorkerErg] = useState<WorkerErgebnis | null>(null);
+  const [zeigeLog, setZeigeLog] = useState(false);
+
+  const laufeTests = async () => {
+    if (workerBusy) return;
+    setWorkerBusy(true);
+    setWorkerErg(null);
+    try {
+      const erg = await starteUndWarte(dbStore.getSnapshot(), "tests");
+      setWorkerErg(erg);
+      showToast(erg.status === "done" ? "🧪 Worker fertig" : "🧪 Worker meldet Fehler");
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "Worker-Aufruf fehlgeschlagen");
+    } finally {
+      setWorkerBusy(false);
+    }
+  };
+
+  const exportiereRun = () => {
+    if (!run) return;
+    // Run als JSON exportieren — enthält keine Keys (redOs.git/Keys liegen ausserhalb).
+    const daten = JSON.stringify(run, null, 2);
+    const url = URL.createObjectURL(new Blob([daten], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `red-max-run-${run.id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("⬇ Run exportiert");
+  };
 
   const gitPR = async () => {
     if (!run || gitBusy) return;
@@ -285,8 +317,23 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
               <div style={{ flex: 1, minWidth: 220 }}>
                 <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{run.ziel}</div>
                 <PhasenStepper phase={run.phase} />
+                <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+                  <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setZeigeLog((v) => !v)}>📜 Log</button>
+                  <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={exportiereRun}>⬇ Export</button>
+                  {run.status === "laufend" && !run.plan && !busy && (
+                    <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => { update(verwerfeRun(run.id)); showToast("Abgebrochen"); }}>⚠ Abbrechen</button>
+                  )}
+                </div>
               </div>
             </div>
+
+            {zeigeLog && (
+              <div className="wow-card" style={{ padding: 8, marginTop: 8, maxHeight: 160, overflow: "auto" }}>
+                {run.log.map((l, i) => (
+                  <div key={i} style={{ fontSize: 10.5, opacity: 0.8 }}><span style={{ opacity: 0.5 }}>{new Date(l.zeit).toLocaleTimeString("de-CH")}</span> {l.text}</div>
+                ))}
+              </div>
+            )}
 
             {run.status === "fehler" && (
               <div style={{ marginTop: 12, fontSize: 12.5, color: "#f7a8cf" }}>
@@ -350,6 +397,22 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                     <div style={{ fontSize: 10.5, opacity: 0.5, margin: "8px 0" }}>
                       Leichte Projekt-Signale (Scan). Echte Tests/Builds sind im Browser nicht ausführbar → über ein Sidecar (OpenHands) oder lokal beim Nutzer.
                     </div>
+
+                    {/* 🧪 RED Worker — echte Tests über das OpenHands-Sidecar */}
+                    <div style={{ marginBottom: 10 }}>
+                      {workerVerbunden(db) ? (
+                        <button className="wow-chip" onClick={laufeTests} disabled={workerBusy}>{workerBusy ? "🧪 Worker läuft…" : "🧪 Echte Tests im Worker laufen lassen"}</button>
+                      ) : (
+                        <span style={{ fontSize: 11, opacity: 0.6 }}>🧪 Für echte Tests/Builds: <button className="wow-chip" onClick={() => onNavigate("sidecars")}>OpenHands-Worker verbinden</button></span>
+                      )}
+                      {workerErg && (
+                        <div className="wow-card" style={{ padding: 8, marginTop: 6 }}>
+                          <div style={{ fontSize: 11.5 }}>{workerErg.status === "done" ? "✅" : "⛔"} Worker: {workerErg.result || workerErg.status}</div>
+                          {workerErg.logs.length > 0 && <pre style={{ margin: "4px 0 0", fontSize: 10.5, whiteSpace: "pre-wrap", maxHeight: 140, overflow: "auto", opacity: 0.8 }}>{workerErg.logs.join("\n")}</pre>}
+                        </div>
+                      )}
+                    </div>
+
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                       <button className="wow-btn" onClick={uebernehmen}>✅ Übernehmen</button>
                       <button className="wow-chip" onClick={verwerfen}>↩️ Verwerfen (Rollback)</button>
