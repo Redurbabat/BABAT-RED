@@ -186,6 +186,7 @@ export type TabId =
   | "crawl"
   | "pdftools"
   | "webagent"
+  | "redcode"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -305,6 +306,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   sidecars: "workshop",
   crawl: "workshop",
   webagent: "workshop",
+  redcode: "workshop",
   garage: "garage",
   engineer: "engineer",
   electric: "electric",
