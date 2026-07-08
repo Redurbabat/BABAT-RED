@@ -55,8 +55,17 @@ Dienste (Muster wie Ollama-Bridge / Anthropic-Adapter). URLs/Token liegen unter 
   „Health testen", Setup-Kurzanleitung, Lizenz-Warnhinweis, Audit-Log.
 - Schema `redOs.sidecars` / `redOs.sidecarLog` → **Datenpaket-tabu**.
 
-**Nächste Teile** (eigene PRs): Crawl4AI-Adapter (Web→Notiz), Stirling-Adapter (PDF-Werkzeuge),
-Browser-Use-Adapter (Web-Agent) — je echtes Feature mit „nicht verbunden"-Fallback.
+**Capability-Engines als echte Features** (alle live):
+- 🕸 **Crawl4AI → RED Research** (`tools/crawl`, `CrawlService`): `POST /crawl` → Markdown/Links/
+  Metadaten → „Als Notiz speichern" (Quelle+Zeit) in RED.
+- 📄 **Stirling-PDF → RED Docs** (`documents/pdftools`, `StirlingService`): multipart-Ops
+  (OCR/Komprimieren/PDF→Bilder/Passwort entfernen) → Blob-Download.
+- 🌐 **Browser Use → RED Web-Agent** (`tools/webagent`, `BrowserUseService`): `POST /run`
+  {task, allowInternet, maxSteps} → Ergebnis/Schritte → „Als Notiz speichern".
+
+Jeder Adapter läuft über `sidecarFetch` (Token/Timeout/Audit/Kill-Switch) und hat einen
+„nicht verbunden → richte den Sidecar ein"-Fallback. Alle 7 Plattformen bleiben im Panel
+andockbar (Open WebUI zusätzlich schon als OpenAI-kompatibler RED-AI-Provider).
 
 ## Bewusste Nicht-Ziele
 

@@ -419,7 +419,15 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Health-Test, Setup-Anleitung, Lizenz-Warnhinweise (Maxun AGPL / OpenWebUI+Dify Branding),
   Audit-Log. Schema `redOs.sidecars`/`sidecarLog` → Datenpaket-tabu. ⚠️ Nächste Teile:
   Crawl4AI→Notiz, Stirling→PDF-Werkzeuge, Browser-Use→Web-Agent (je echtes Feature +
-  „nicht verbunden"-Fallback).
+  „nicht verbunden"-Fallback). **Teil 2–4 (PRs #269–#271) — alle 3 Capability-Engines
+  live:** 🕸 Crawl4AI→RED Research (`tools/crawl`, `CrawlService`, POST /crawl →
+  Markdown/Links → Notiz), 📄 Stirling→RED Docs (`documents/pdftools`, `StirlingService`,
+  multipart OCR/Komprimieren/PDF→Bilder/Passwort → Blob-Download), 🌐 Browser-Use→RED
+  Web-Agent (`tools/webagent`, `BrowserUseService`, POST /run {task,policy} → Ergebnis →
+  Notiz). Alle über `sidecarFetch` (Token/Timeout/Audit/Kill-Switch) + „nicht verbunden"-
+  Fallback aufs Sidecars-Panel. 7 Plattformen bleiben andockbar. E2E je Engine gegen
+  gemockten Sidecar grün; Voll-Regression 14 Tabs 0 Fehler. ⚠️ RED betreibt weiter NICHTS
+  selbst — dockt nur an vom Nutzer gehostete Dienste an.
 
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
