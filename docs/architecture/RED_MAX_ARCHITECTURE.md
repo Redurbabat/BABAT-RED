@@ -81,3 +81,16 @@ lokal geschätzten Spend gegen den gewählten Tier — damit „RED kalkulierbar
 1. Diese Doku (scope freeze). 2. **RED Ops** (Traces/Kosten). 3. **RED Trust**
 (Verify/Ledger). 4. **RED Conductor** (Tick). 5. Doku-Sync. Premium-UI danach mit dem
 bestehenden Wow-Baukasten — kein Rewrite.
+
+## 6. RED MAX Autonomous Mode (der sichtbare Orchestrator, PRs #279–#283)
+
+Die Ebenen aus §2 sind jetzt zu einer **sichtbaren, gate-getriebenen Pipeline** verbunden:
+Bereich 🟥 **RED MAX** (`app/src/apps/ai/redmax/`, Tab `redmax`). Ziel eingeben → ▶ Start →
+**Verstehen (Planner) · Research (Sidecar, optional) · Plan (Gate) · Bauen (RED Code) ·
+Verify (RED Trust) · Bericht (Vault)** — mit Freigaben und Rollback. RED MAX **doppelt nichts**:
+es nutzt `kiChat`/ATLAS (Planner), Sidecars (Research), `baueKnowledgeDna` (Memory-Priorisierung),
+RED Code (`entwicklerAktion`/`sichereSchreibe`, Builder), RED Trust (`verifiziere`/Ledger, Verify),
+RED Ops (automatischer Trace), Reasoning (`setzeAbschnitt`, Reporter). Details + „12-Systeme→Status":
+`docs/RED_MAX_AUTONOMOUS.md`. Boden unverändert: kein Server, kein Dauer-Daemon, nur der
+freigegebene Ordner beschreibbar, Privates nie ans Modell, `redOs.redmax` export-tabu. Echte
+Tests/Builds/`git` bleiben browser-unmöglich → Sidecar/Nutzer (nicht vorgetäuscht).
