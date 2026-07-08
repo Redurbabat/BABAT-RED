@@ -345,6 +345,10 @@ export interface RedOs {
   anthropicUrl?: string; // Standard https://api.anthropic.com
   anthropicKey?: string; // Anthropic-Schlüssel des Nutzers (nur localStorage/Backup, Datenpaket-tabu)
   anthropicModel?: string; // z.B. claude-opus-4-8
+  // RED Sidecar-Gateway: vom Nutzer selbst gehostete Dienste (Crawl4AI, Stirling-PDF …).
+  // URL/Token nur lokal (Datenpaket-tabu). RED betreibt nichts, dockt nur an.
+  sidecars?: Record<string, { url?: string; token?: string; enabled?: boolean }>;
+  sidecarLog?: { zeit: string; id: string; ms: number; ok: boolean; note?: string }[];
   /* Consent-Matrix fürs RED-CEO-Briefing (Master-Plan R1): finanzen =
    * Monatsbilanz-Aggregat (Standard AN = bisheriges Verhalten, abschaltbar),
    * gesundheit = Wasser/Schlaf/Gewicht-Aggregat (Standard AUS, Opt-in).

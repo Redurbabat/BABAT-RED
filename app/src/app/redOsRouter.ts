@@ -198,6 +198,7 @@ const VALID_TABS: TabId[] = [
   "pruefungscoach",
   "wochenfilm",
   "ecosystem",
+  "sidecars",
 ];
 
 function isSpaceId(value: string | undefined): value is SpaceId {

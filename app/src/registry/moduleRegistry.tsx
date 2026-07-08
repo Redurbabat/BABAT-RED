@@ -129,6 +129,7 @@ const RedOpportunity = lazy(() => import("../apps/brain/chancen/RedOpportunity")
 const RedCompound = lazy(() => import("../apps/brain/zins/RedCompound").then((m) => ({ default: m.RedCompound })));
 const RedWiki = lazy(() => import("../apps/brain/wiki/RedWiki").then((m) => ({ default: m.RedWiki })));
 const RedManual = lazy(() => import("../apps/brain/handbuch/RedManual").then((m) => ({ default: m.RedManual })));
+const RedSidecars = lazy(() => import("../apps/tools/sidecars/RedSidecars").then((m) => ({ default: m.RedSidecars })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedMentor = lazy(() => import("../apps/brain/mentor/RedMentor").then((m) => ({ default: m.RedMentor })));
 const RedShadow = lazy(() => import("../apps/brain/muster/RedShadow").then((m) => ({ default: m.RedShadow })));
@@ -235,6 +236,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   zins: (c) => <RedCompound showToast={c.showToast} onNavigate={c.navigate} />,
   wiki: (c) => <RedWiki showToast={c.showToast} onNavigate={c.navigate} />,
   handbuch: (c) => <RedManual showToast={c.showToast} onNavigate={c.navigate} />,
+  sidecars: (c) => <RedSidecars showToast={c.showToast} onNavigate={c.navigate} />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
   muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,
