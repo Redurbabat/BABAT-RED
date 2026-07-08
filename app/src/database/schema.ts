@@ -322,6 +322,43 @@ export interface ConductorState {
   autoStart?: boolean;
 }
 
+/* 🟥 RED MAX — Autonomous AI Development OS (Orchestrator über die bestehenden
+ * Systeme: Planner→Research→Build→Verify→Report mit Freigabe-Gates). Rein lokal,
+ * schritt-/gate-getrieben (kein Wall-Clock-Daemon). Additiv/selbstheilend. */
+export type RedMaxPhase = "verstehen" | "research" | "plan" | "bauen" | "verify" | "bericht";
+export type RedMaxStatus = "laufend" | "warte_freigabe" | "fertig" | "verworfen" | "fehler";
+export interface RedMaxPlanSchritt { titel: string; werkzeug: string; pfad?: string; begruendung?: string }
+export interface RedMaxPlan {
+  ziel: string;
+  module: string[];
+  vorhanden: string;
+  fehlt: string;
+  risiken: string[];
+  schritte: RedMaxPlanSchritt[];
+}
+export interface RedMaxSchritt {
+  titel: string;
+  werkzeug?: string;
+  pfad?: string;
+  status: "offen" | "ok" | "fehler" | "uebersprungen";
+  detail?: string;
+  versionId?: string; // Backup-Snapshot für Rollback (Teil 3)
+}
+export interface RedMaxQuelle { quelle: string; text: string }
+export interface RedMaxRun {
+  id: string;
+  ziel: string;
+  status: RedMaxStatus;
+  phase: RedMaxPhase;
+  plan?: RedMaxPlan;
+  research?: RedMaxQuelle[];
+  schritte: RedMaxSchritt[];
+  bericht?: string;
+  log: { zeit: string; text: string }[];
+  zeit: string;
+}
+export interface RedMaxState { runs: RedMaxRun[]; autoWeiter?: boolean }
+
 export interface RedOs {
   notizen: WissenNotiz[];
   chats: AgentChat[];
@@ -389,6 +426,9 @@ export interface RedOs {
   trust?: TrustState;
   /** 🔁 RED Conductor (Report „loop/conductor"): letzte autonome Ticks. Additiv/selbstheilend. */
   conductor?: ConductorState;
+  /** 🟥 RED MAX (Autonomous AI Development OS): Planner→Build→Verify→Report-Runs.
+   * Rein lokal, gate-getrieben. Additiv/selbstheilend (RedMaxService). Datenpaket-tabu. */
+  redmax?: RedMaxState;
   /** 🧩 RED Skills (Report „anthropics/skills"): eigene wiederverwendbare Vorlagen. Additiv. */
   skills?: { eigene: RedSkill[] };
   /** 🏆 Missionen/Gamification: XP, eingesammelte Missionen, Streak,
