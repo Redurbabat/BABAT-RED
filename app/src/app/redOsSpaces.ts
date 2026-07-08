@@ -184,6 +184,7 @@ export type TabId =
   | "ecosystem"
   | "sidecars"
   | "crawl"
+  | "pdftools"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -228,6 +229,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   wissen: "knowledge",
   knowledge: "knowledge",
   dokumente: "documents",
+  pdftools: "documents",
   documents: "documents",
   ziele: "projects",
   kalender: "projects",
