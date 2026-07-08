@@ -12,6 +12,7 @@ import { Markdown } from "../../../brain/wissen/components/Markdown";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import type { DB } from "../../../../database/schema";
 import { intentAktion } from "../../kernel/intent/IntentRouter";
+import { contextBudget } from "../../kernel/context/ContextBudgetService";
 import type { TabId } from "../../../../app/redOsSpaces";
 
 /* Minimale Typen für die Browser-Spracherkennung (Web Speech API). */
@@ -351,6 +352,17 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
         {status === "ok" && <span style={{ color: "#3fb950", fontSize: 12 }}>🟢 verbunden</span>}
         {status === "offline" && <span style={{ color: "#e5534b", fontSize: 12 }}>🔴 nicht erreichbar</span>}
       </div>
+
+      {/* 📐 Kontext-Budget des aktiven Modells (RED Kernel A2) */}
+      {(() => {
+        const b = contextBudget(db);
+        return (
+          <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginTop: 8 }}>
+            📐 Kontext: <b>{b.budget.toLocaleString("de-CH")}</b> Tokens nutzbar
+            {" "}(Fenster {b.fenster.toLocaleString("de-CH")}, {b.lokal ? "lokal — sparsam" : "Cloud"})
+          </div>
+        );
+      })()}
 
       <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginTop: 10, lineHeight: 1.5 }}>
         {provider === "ollama" ? (
