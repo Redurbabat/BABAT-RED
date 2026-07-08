@@ -63,6 +63,8 @@ export interface Settings {
   fontSize?: string;
   baselFerien?: boolean;
   cloud?: { auto?: boolean };
+  /** ⚙️ Kernel-Freigaben (Vision #1): z. B. "automation.ki". Additiv/optional. */
+  freigaben?: Record<string, boolean>;
 }
 
 export interface Kategorie {
@@ -253,6 +255,15 @@ export interface AutomationEintrag {
   text: string;
 }
 
+/* ⚙️ Automation Engine (Kernel-Stufe 1c): Wenn→Dann-Regel des Nutzers. */
+export interface AutomationRegel {
+  id: string;
+  wennEvent: string;
+  dannAktion: string;
+  aktiv: boolean;
+  erstellt: string;
+}
+
 /* ⚙️ RED Ops — Trace + Kostenschätzung je LLM-Aufruf (local-first). */
 export type BudgetTier = "hobby" | "startup" | "production";
 export interface OpsEintrag {
@@ -388,6 +399,8 @@ export interface RedOs {
   lernplan: LernplanEintrag[];
   quizVerlauf: QuizErgebnis[];
   automatikLog: AutomationEintrag[];
+  /* ⚙️ Wenn→Dann-Regeln der Automation Engine (Kernel 1c). Additiv. */
+  automationRegeln?: AutomationRegel[];
   letzterDailyRun: string; // ISO-Datum
   letzteWeeklyWoche: string; // "2026-W27"
   ollamaUrl: string;

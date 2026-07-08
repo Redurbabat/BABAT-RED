@@ -3,31 +3,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { RedBadge, RedSearchInput } from "../components/red-os/RedOsUi";
 import { useDB } from "../hooks/useDB";
-import type { DB } from "../database/schema";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
+import { sucheInhalte } from "../core/module";
 
-/* Globale Inhaltssuche: durchsucht die echten Daten und springt in das
-   passende Modul. Additiv — verändert die Palette nur inhaltlich. */
-type ContentHit = { label: string; detail: string; icon: string; keywords: string; tab: TabId };
-
-function contentHits(db: DB): ContentHit[] {
-  const hits: ContentHit[] = [];
-  const push = (label: string, detail: string, icon: string, tab: TabId, extra = "") => {
-    if (label?.trim()) hits.push({ label: label.slice(0, 80), detail, icon, tab, keywords: `${label} ${extra}` });
-  };
-  (db.redOs?.notizen ?? []).filter((n) => !n.vorlage).forEach((n) => push(n.titel, "Notiz · Brain", "□", "wissen", n.inhalt.slice(0, 200)));
-  (db.kontakte ?? []).forEach((k) => push(k.name, "Kontakt", "◉", "kontakte", `${k.tel} ${k.email}`));
-  (db.ziele ?? []).forEach((z) => push(z.txt, `Ziel · ${z.pct}%`, "◎", "ziele", z.kat));
-  (db.kalender ?? []).forEach((e) => push(e.title, `Termin · ${e.date}`, "◷", "kalender"));
-  (db.rezepte ?? []).forEach((r) => push(r.name, "Rezept", "▦", "rezepte", `${r.kat} ${r.zutaten}`));
-  (db.buecher ?? []).forEach((b) => push(b.titel, `Buch · ${b.autor}`, "▤", "buecher", b.autor));
-  (db.einkaufsliste ?? []).filter((i) => !i.done).forEach((i) => push(i.name, "Einkaufsliste", "▤", "einkaufsliste", i.kat));
-  (db.flashcards ?? []).forEach((c) => push(c.front, `Karteikarte · ${c.back}`.slice(0, 60), "▣", "flashcards", c.back));
-  (db.faecher ?? []).forEach((f) => push(f.name, "Fach · Schule", "🎓", "schule"));
-  (db.gewohnheiten ?? []).forEach((g) => push(g.name, "Gewohnheit", "✓", "gewohnheiten"));
-  return hits;
-}
+/* Globale Inhaltssuche (Search Engine 2.0): läuft über die Kernel-
+   Modul-Registry (core/module.ts) — jedes Modul bringt seinen eigenen
+   Such-Provider mit. Neu durchsuchbar: Dokumente, To-Dos, Hausaufgaben,
+   Lernkarten, Lexis-Wörter, Tagebuch (nur Datum — Inhalt bleibt privat). */
 
 type Command = {
   id: string;
@@ -100,7 +83,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
       { id: "action:datenschutz", label: "Datenschutz & Einwilligungen", detail: "Consent, Privatsphäre, FADP", icon: "🔐", keywords: "datenschutz privacy consent einwilligung fadp gdpr privat", run: () => onNavigate("datenschutz") },
     ];
 
-    const inhaltCommands: Command[] = contentHits(db).map((h, i) => ({
+    const inhaltCommands: Command[] = sucheInhalte(db).map((h, i) => ({
       id: `inhalt:${h.tab}:${i}`,
       label: h.label,
       detail: h.detail,

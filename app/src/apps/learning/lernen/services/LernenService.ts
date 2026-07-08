@@ -1,5 +1,6 @@
 import type { DB, Flashcard, LernplanEintrag, PruefungEintrag, QuizErgebnis } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
+import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
 import { ros } from "../../../brain/wissen/services/WissenService";
 
@@ -42,6 +43,7 @@ export function sm2(karte: Flashcard, bewertung: SrsBewertung, heute = new Date(
 export function bewerteKarte(id: string, bewertung: SrsBewertung) {
   return (db: DB) => {
     db.flashcards = (db.flashcards || []).map((k) => (k.id === id ? { ...k, ...sm2(k, bewertung) } : k));
+    emit("karte.gelernt", `Bewertung ${bewertung}`);
   };
 }
 

@@ -13,6 +13,7 @@ import {
   LANGS, THEMES, THEME_LABELS, applyFontSize, saveProfil, setFontSize,
   toggleDark, applyPresetTheme, resetTheme, saveSettings, setLang,
 } from "../services/EinstellungenService";
+import { FREIGABEN, hatFreigabe, setzeFreigabe } from "../../../../core/kernel";
 
 /* ⚙️ Einstellungen im Instagram-Stil (Pilot): großer Profil-Hero mit
  * Gradient-Ring, dann gruppierte Sektionen mit Icon-Zeilen, iOS-Toggles
@@ -145,6 +146,14 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
 
       {/* KI-Persönlichkeit */}
       <KiPersoenlichkeitSektion showToast={showToast} />
+
+      {/* ⚙️ Kernel-Freigaben: was KI & Automation sehen/tun dürfen. */}
+      <WowSection title="Freigaben — was KI & Automation dürfen" icon="🛡️">
+        {FREIGABEN.map((f) => (
+          <WowRow key={f.id} icon="🔐" title={f.label} sub={f.hinweis}
+            right={<Toggle on={hatFreigabe(db, f.id)} label={f.label} onChange={(v) => update(setzeFreigabe(f.id, v))} />} />
+        ))}
+      </WowSection>
 
       {/* Sicherheit */}
       <WowSection title="Sicherheit" icon="🔒">

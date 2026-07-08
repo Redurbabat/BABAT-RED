@@ -1,5 +1,6 @@
 import type { DB, FinanzEintrag } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
+import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
 
 export interface NeuerFinanzEintrag {
@@ -22,6 +23,7 @@ export function addEintrag(input: NeuerFinanzEintrag) {
       quelle: "manuell",
     };
     db.finanzen.eintraege.push(eintrag);
+    emit("buchung.neu", `${eintrag.typ} CHF ${eintrag.betrag} · ${eintrag.kat}`);
   };
 }
 

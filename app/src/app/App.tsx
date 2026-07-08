@@ -6,6 +6,8 @@ import { Toast } from "../components/Toast";
 import { MotionPage } from "../components/motion/MotionShell";
 import { RedOsShell } from "./RedOsShell";
 import { RedBoot } from "./RedBoot";
+import { emit } from "../core/kernel";
+import { starteAutomation } from "../apps/ai/autopilot/RegelService";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { spaceFromTab } from "./redOsSpaces";
 import { parseRedRoute, routeForSpace, routeForTab, writeRoute } from "./redOsRouter";
@@ -116,11 +118,16 @@ function App() {
     localStorage.setItem(SPACE_KEY, space);
   }, [tab, space]);
 
+  // ⚡ Automation Engine (Wenn→Dann) einmalig starten — statisch importiert,
+  // damit der Handler VOR dem Daily Brain Update registriert ist.
+  useEffect(() => { starteAutomation(); }, []);
+
   const navigate = (nextTab: TabId) => {
     const next = routeForTab(nextTab);
     setTab(next.tab);
     setSpace(next.space);
     writeRoute(next);
+    emit("tab.gewechselt", next.tab);
   };
 
   const changeSpace = (nextSpace: SpaceId) => {

@@ -1,5 +1,6 @@
 import type { DB, Fach, NoteEintrag } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
+import { emit } from "../../../../core/kernel";
 
 export function addSemester(name: string, klasse: string) {
   return (db: DB) => {
@@ -157,6 +158,7 @@ export function deleteHausaufgabe(id: string) {
 export function addTodo(text: string, prio: "hoch" | "mittel" | "niedrig") {
   return (db: DB) => {
     db.todos.push({ id: uid(), text, done: false, prio });
+    emit("aufgabe.neu", text);
   };
 }
 

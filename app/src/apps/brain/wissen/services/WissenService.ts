@@ -1,6 +1,7 @@
 import type { DB, RedOs, WissenNotiz, WissenOrdner } from "../../../../database/schema";
 import { createDefaultRedOs } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
+import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
 
 /* ============================================================
@@ -158,7 +159,7 @@ export function neueNotiz(titel: string, ordner: WissenOrdner = "inbox", inhalt 
     erstellt: jetzt(),
     geaendert: jetzt(),
   };
-  return { notiz, mutator: (db: DB) => { ros(db).notizen = [notiz, ...ros(db).notizen]; } };
+  return { notiz, mutator: (db: DB) => { ros(db).notizen = [notiz, ...ros(db).notizen]; emit("notiz.neu", notiz.titel); } };
 }
 
 export function updateNotiz(id: string, patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit" | "vorlage">>) {
