@@ -354,9 +354,13 @@ export interface RedMaxRun {
   research?: RedMaxQuelle[];
   schritte: RedMaxSchritt[];
   bericht?: string;
+  prUrl?: string; // GitHub-PR-Link (RED Git, Teil 9)
   log: { zeit: string; text: string }[];
   zeit: string;
 }
+/** 🔀 RED Git — Konfiguration für echtes Branch→Commit→PR über die GitHub-API
+ * (Token nur lokal, Datenpaket-tabu wie anthropicKey). */
+export interface RedGitConfig { token?: string; owner?: string; repo?: string; base?: string }
 export interface RedMaxVorlage { id: string; name: string; icon: string; ziel: string; eigen?: boolean }
 export type RedMaxAufgabeStatus = "heute" | "morgen" | "blockiert" | "review" | "fertig";
 export interface RedMaxAufgabe { id: string; ziel: string; status: RedMaxAufgabeStatus; zeit: string }
@@ -437,6 +441,9 @@ export interface RedOs {
   /** 🟥 RED MAX (Autonomous AI Development OS): Planner→Build→Verify→Report-Runs.
    * Rein lokal, gate-getrieben. Additiv/selbstheilend (RedMaxService). Datenpaket-tabu. */
   redmax?: RedMaxState;
+  /** 🔀 RED Git — GitHub-Token/Owner/Repo für echtes Branch→Commit→PR aus dem Browser.
+   * Token nur lokal, Datenpaket-tabu (liegt unter redOs). */
+  git?: RedGitConfig;
   /** 🧩 RED Skills (Report „anthropics/skills"): eigene wiederverwendbare Vorlagen. Additiv. */
   skills?: { eigene: RedSkill[] };
   /** 🏆 Missionen/Gamification: XP, eingesammelte Missionen, Streak,
