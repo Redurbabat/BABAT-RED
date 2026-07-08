@@ -30,6 +30,7 @@ import {
   loescheAufgabe,
   QUEUE_SPALTEN,
   redmaxFakten,
+  setzePrUrl,
   versteheZiel,
   PHASEN,
   phasenIndex,
@@ -37,11 +38,13 @@ import {
 } from "./services/RedMaxService";
 import { researchMoeglich, fuehreResearch } from "./services/RedMaxResearch";
 import { projektOrdner, fuehreSchritt, verifySignale, rollbackRun, type SchrittErgebnis } from "./services/RedMaxBuild";
+import { gitKonfiguriert, setzeGit, eroeffnePR, gitConfig } from "./services/RedGitService";
 import type { ScanBefund } from "../../tools/redcode/services/ScanService";
 import type { FsDirHandle } from "../../tools/redcode/services/FsService";
 import type { RedMaxSchritt } from "../../../database/schema";
 
 const AKZENT = "#ef4444";
+const inp = { background: "rgba(0,0,0,.3)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 6, padding: "6px 8px", fontSize: 12 } as const;
 
 /* ============================================================
  * 🟥 RED MAX — Autonomous AI Development OS.
@@ -60,6 +63,26 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
   const [root, setRoot] = useState<FsDirHandle | null>(null);
   const [bauBusy, setBauBusy] = useState(false);
   const [scan, setScan] = useState<ScanBefund | null>(null);
+  const [gitBusy, setGitBusy] = useState(false);
+  const [gitForm, setGitForm] = useState(false);
+
+  const gitPR = async () => {
+    if (!run || gitBusy) return;
+    let handle = root;
+    if (!handle) { handle = await projektOrdner(false); setRoot(handle); }
+    if (!handle) { showToast("Projektordner nötig, um die Datei-Inhalte zu committen."); return; }
+    if (!window.confirm(`RED Git: die geänderten Dateien werden mit deinem Token an ${gitConfig(db).owner}/${gitConfig(db).repo} gepusht und ein Pull Request geöffnet. Fortfahren?`)) return;
+    setGitBusy(true);
+    try {
+      const erg = await eroeffnePR(dbStore.getSnapshot(), handle, run);
+      update(setzePrUrl(run.id, erg.prUrl));
+      showToast(`🔀 PR erstellt (${erg.dateien} Datei[en])`);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "RED Git fehlgeschlagen");
+    } finally {
+      setGitBusy(false);
+    }
+  };
 
   const oeffneOrdner = async () => {
     try {
@@ -339,6 +362,33 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                     <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>📋 Tagesbericht</div>
                     <pre style={{ margin: 0, fontSize: 12, lineHeight: 1.5, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{run.bericht || "—"}</pre>
                     <div style={{ fontSize: 10.5, opacity: 0.5, marginTop: 8 }}>Auch als Abschnitt „🤖 RED MAX Bericht" in deiner heutigen Notiz gespeichert.</div>
+
+                    {/* 🔀 RED Git — echtes Branch/Commit/PR */}
+                    <div style={{ marginTop: 12, borderTop: "1px solid rgba(255,255,255,.08)", paddingTop: 10 }}>
+                      {run.prUrl ? (
+                        <div style={{ fontSize: 12.5 }}>🔀 Pull Request erstellt: <a href={run.prUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{run.prUrl}</a></div>
+                      ) : gitKonfiguriert(db) ? (
+                        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                          <button className="wow-btn" onClick={gitPR} disabled={gitBusy}>{gitBusy ? "Erstellt PR…" : "🔀 Branch/Commit/PR erstellen"}</button>
+                          <span style={{ fontSize: 10.5, opacity: 0.55 }}>echt über die GitHub-API · {gitConfig(db).owner}/{gitConfig(db).repo} · nur nach Bestätigung</span>
+                          <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setGitForm((v) => !v)}>⚙</button>
+                        </div>
+                      ) : (
+                        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                          <span style={{ fontSize: 12, opacity: 0.8 }}>🔀 RED Git: echtes Branch→Commit→PR — richte einen GitHub-Token ein.</span>
+                          <button className="wow-chip" onClick={() => setGitForm(true)}>RED Git einrichten</button>
+                        </div>
+                      )}
+                      {gitForm && (
+                        <div className="wow-card" style={{ padding: 10, marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px,1fr))", gap: 6 }}>
+                          <input placeholder="GitHub-Token (nur lokal)" type="password" defaultValue={gitConfig(db).token || ""} onBlur={(e) => update(setzeGit({ token: e.target.value.trim() }))} style={inp} />
+                          <input placeholder="owner" defaultValue={gitConfig(db).owner || ""} onBlur={(e) => update(setzeGit({ owner: e.target.value.trim() }))} style={inp} />
+                          <input placeholder="repo" defaultValue={gitConfig(db).repo || ""} onBlur={(e) => update(setzeGit({ repo: e.target.value.trim() }))} style={inp} />
+                          <input placeholder="base (Standard main)" defaultValue={gitConfig(db).base || ""} onBlur={(e) => update(setzeGit({ base: e.target.value.trim() }))} style={inp} />
+                          <div style={{ gridColumn: "1 / -1", fontSize: 10, opacity: 0.5 }}>Fine-grained PAT mit „Contents: Read/Write" + „Pull requests: Read/Write". Token bleibt nur lokal (Datenpaket-tabu).</div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>

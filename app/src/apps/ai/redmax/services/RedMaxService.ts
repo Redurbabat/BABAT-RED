@@ -226,6 +226,13 @@ export function markiereFehler(id: string, text: string) {
   };
 }
 
+export function setzePrUrl(runId: string, url: string) {
+  return (db: DB) => {
+    const run = findeRun(redmaxState(db), runId);
+    if (run) { run.prUrl = url; protokoll(run, "PR erstellt: " + url); }
+  };
+}
+
 export function loescheRun(id: string) {
   return (db: DB) => {
     const s = redmaxState(db);
