@@ -27,6 +27,7 @@ import { versionen, papierkorb, versionText, type VersionMeta } from "./services
 import { zeilenDiff, diffStatistik, type DiffZeile } from "./services/diff";
 import { CodeIndexPanel } from "./CodeIndexPanel";
 import { RedCodeAiPanel } from "./RedCodeAiPanel";
+import { RedAgentPanel } from "./RedAgentPanel";
 import type { TabId } from "../../../app/redOsSpaces";
 
 const AKZENT = "#f59e0b";
@@ -64,7 +65,27 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
   const [eingabe, setEingabe] = useState<Eingabe>(null);
   const [bestaetigung, setBestaetigung] = useState<Bestaetigung>(null);
   const [analyse, setAnalyse] = useState(false);
+  const [agent, setAgent] = useState(false);
   const [kiOffen, setKiOffen] = useState(false);
+
+  const agentAnlegen = (pfad: string) => {
+    if (!handle) return;
+    setBestaetigung({
+      text: `Fehlende Datei „${pfad}" jetzt (leer) anlegen?`,
+      onJa: async () => {
+        try {
+          await sichereErstelle(handle, pfad, "");
+          setAgent(false);
+          await ladeBaum(handle);
+          await oeffneDatei(pfad);
+          setModus("bearbeiten");
+          showToast("✨ Datei angelegt: " + pfad);
+        } catch (e) {
+          showToast(e instanceof Error ? e.message : "Anlegen fehlgeschlagen.");
+        }
+      },
+    });
+  };
 
   const unterstuetzt = fsUnterstuetzt();
   const dirty = modus === "bearbeiten" && entwurf !== original;
@@ -351,7 +372,8 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
               <b style={{ fontSize: 14 }}>📁 {handle.name}</b>
               {stats && <span style={{ fontSize: 12, opacity: 0.6 }}>{stats.dateien} Dateien · {stats.ordner} Ordner · {formatBytes(stats.bytes)}</span>}
               <div style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>
-                <button className="wow-chip" style={analyse ? { background: "rgba(245,158,11,.22)" } : undefined} onClick={() => setAnalyse((a) => !a)}>🔍 Analyse</button>
+                <button className="wow-chip" style={analyse ? { background: "rgba(245,158,11,.22)" } : undefined} onClick={() => { setAnalyse((a) => !a); setAgent(false); }}>🔍 Analyse</button>
+                <button className="wow-chip" style={agent ? { background: "rgba(245,158,11,.22)" } : undefined} onClick={() => { setAgent((a) => !a); setAnalyse(false); }}>🤖 Agent</button>
                 <button className="wow-chip" onClick={neueDatei}>＋ Neue Datei</button>
                 <button className="wow-chip" onClick={zeigePapierkorb}>🗑 Papierkorb</button>
                 <button className="wow-chip" onClick={() => ladeBaum(handle)} disabled={busy}>{busy ? "…" : "↻"}</button>
@@ -360,7 +382,11 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
               </div>
             </div>
 
-            {analyse && baum ? (
+            {agent && baum ? (
+              <div className="wow-card" style={{ padding: 14 }}>
+                <RedAgentPanel root={handle} baum={baum} onOeffne={(p) => { setAgent(false); oeffneDatei(p); }} onAnlegen={agentAnlegen} />
+              </div>
+            ) : analyse && baum ? (
               <div className="wow-card" style={{ padding: 14 }}>
                 <CodeIndexPanel root={handle} baum={baum} onOeffne={(p) => { setAnalyse(false); oeffneDatei(p); }} />
               </div>
