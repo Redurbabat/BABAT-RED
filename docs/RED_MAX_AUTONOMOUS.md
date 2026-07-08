@@ -71,6 +71,29 @@ Legende: ✅ gebaut/wiederverwendet · 🔌 dockt an ein vom Nutzer gehostetes S
 **Echte Git-Autonomie ist browser-nativ** (GitHub-API); **echte Test-/Build-Ausführung** lebt im vom
 Nutzer gehosteten Worker — RED kommandiert ihn, täuscht ihn nie vor.
 
+## 🧠 RED CEO — Multi-Agent-Supervisor (PR #289) — die oberste Autonomie-Ebene
+
+Bisher plant EIN Agent (ATLAS). **RED CEO** beruft am Plan-Gate einen **Rat mehrerer Rollen
+GLEICHZEITIG** ein, der den fertigen Plan aus verschiedenen Blickwinkeln prüft, BEVOR gebaut wird:
+
+| Rolle | Agent | Fokus |
+|-------|-------|-------|
+| 🏗️ **ATLAS** | `cto` | Architektur & Machbarkeit — sinnvolle Reihenfolge, additiv, kein Doppeln |
+| 🛡️ **VAULT** | `vault` | Sicherheit & Privatsphäre — Tresor/Tagebuch/Intima/Keys, Leak-/Export-Risiko |
+| 🔭 **ORION** | `research` | Risiken & Alternativen — unsichere Annahmen, einfacherer/sicherer Weg |
+
+- `RedCeoService.holeRat(db, plan)` = `Promise.all` über die Rollen; jede nutzt ihre **echte
+  Persona** (`baueSystemPrompt`) + einen Fokus-Auftrag über den Choke-Point `ollamaEinzelAnfrage`.
+  Die kurze Antwort wird per **Ampel-Heuristik** (Leit-Bewertung OK/VORSICHT/STOP hat Vorrang,
+  robust gegen Verneinungen) zu 🟢/🟡/🔴. Robust: eine nicht erreichbare Rolle → ein 🟡-Urteil, der
+  Rat bricht nie ab.
+- **Rein beratend:** die Genehmigung bleibt beim Nutzer. Bei einem 🔴-Blocker übernimmt **Auto-Weiter
+  nicht automatisch** — das Plan-Gate hält an.
+- ⚠️ **Ehrlich benannt:** „gleichzeitig" = kooperativ nebenläufiges `async` (`Promise.all`) im
+  Browser — **kein OS-Prozess-Parallelismus**. Nichts gedoppelt: die Rollen-Personas und der
+  Einzelanfrage-Pfad existierten bereits; RED CEO gibt der bestehenden Kette (Plan→Build→Verify→
+  Worker→Git→Report) nur den **Kopf**.
+
 ## Sicherheits-Boden (bindend — auch mit `RED REDUR`)
 
 Das ist die Vertrauens-/Sicherheits-Verfassung; sie gilt immer und macht die Autonomie erst sicher.
