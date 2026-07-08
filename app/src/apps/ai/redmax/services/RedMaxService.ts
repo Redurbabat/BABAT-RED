@@ -12,8 +12,10 @@
  * ============================================================ */
 import type { DB, RedMaxState, RedMaxRun, RedMaxPlan, RedMaxPhase } from "../../../../database/schema";
 import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
-import { ollamaEinzelAnfrage } from "../../agenten/services/OllamaService";
+import { ollamaEinzelAnfrage, baueSystemPrompt } from "../../agenten/services/OllamaService";
 import { findAgent } from "../../agenten/data/agents";
+import { uid } from "../../../../database/store";
+import type { RedMaxVorlage } from "../../../../database/schema";
 import { baueKnowledgeDna } from "../../../brain/dna/services/KnowledgeDnaService";
 import { verbucheAktion, berechneTier } from "../../trust/services/TrustService";
 import type { TrustTier } from "../../../../database/schema";
@@ -48,6 +50,32 @@ export function aktuellerRun(db: DB): RedMaxRun | null {
 }
 function findeRun(s: RedMaxState, id: string): RedMaxRun | undefined {
   return s.runs.find((r) => r.id === id);
+}
+
+/* ===== RED Skills — wiederverwendbare Run-Vorlagen (Teil 6) ===== */
+export const BUILTIN_VORLAGEN: RedMaxVorlage[] = [
+  { id: "v-lexis", name: "Lexis verbessern", icon: "🗣", ziel: "Verbessere den Lernbereich RED Lexis: bessere UX, mehr Übungsmodi, sauberere Struktur — additiv, ohne Bestehendes zu brechen." },
+  { id: "v-ui", name: "UI polishen", icon: "✨", ziel: "Poliere die UI des ausgewählten Bereichs: Abstände, Konsistenz, Zustände (leer/lädt/Fehler), Zugänglichkeit — im bestehenden Wow-Look, keine neuen Libs." },
+  { id: "v-bugs", name: "Bugs fixen", icon: "🐛", ziel: "Finde und behebe Bugs im Projekt: prüfe Fehlerzustände, Randfälle und offensichtliche Defekte — minimal-invasiv, jede Änderung begründet." },
+  { id: "v-docs", name: "Docs aktualisieren", icon: "📝", ziel: "Aktualisiere und ergänze die Dokumentation passend zum aktuellen Code (README/Modul-Dokus) — präzise, deutsch, ohne veraltete Angaben." },
+  { id: "v-perf", name: "Performance prüfen", icon: "⚡", ziel: "Prüfe die Performance: große Dateien, teure Renders, unnötige Arbeit — schlage konkrete, sichere Optimierungen vor und setze die risikoarmen um." },
+];
+
+export function leseVorlagen(db: DB): RedMaxVorlage[] {
+  return [...BUILTIN_VORLAGEN, ...(leseRedMax(db).vorlagen ?? [])];
+}
+export function neueVorlage(name: string, ziel: string, icon = "⭐") {
+  return (db: DB) => {
+    const s = redmaxState(db);
+    if (!s.vorlagen) s.vorlagen = [];
+    s.vorlagen = [{ id: "eigen-" + uid(), name: name.trim().slice(0, 60), ziel: ziel.trim().slice(0, 400), icon, eigen: true }, ...s.vorlagen].slice(0, 30);
+  };
+}
+export function loescheVorlage(id: string) {
+  return (db: DB) => {
+    const s = redmaxState(db);
+    s.vorlagen = (s.vorlagen ?? []).filter((v) => v.id !== id);
+  };
 }
 function protokoll(run: RedMaxRun, text: string) {
   run.log = [{ zeit: new Date().toISOString(), text }, ...(run.log || [])].slice(0, 40);
@@ -180,13 +208,16 @@ export function plannerKontext(db: DB): string {
 
 /* ===== Planner — versteht das Ziel und erstellt einen Plan (kiChat → JSON) ===== */
 export async function versteheZiel(db: DB, ziel: string): Promise<RedMaxPlan> {
+  // Rollen-Persona: der volle ATLAS-Prompt (Rolle/Ziele/Regeln/Doktrin/Gedächtnis) + JSON-Zwang.
   const atlas = findAgent("cto");
+  const persona = atlas ? baueSystemPrompt(atlas, db) : "Du bist ATLAS, Planer & Architekt von BABAT RED.";
   const system = [
-    `Du bist ${atlas?.name ?? "ATLAS"}, der Planer & Architekt von BABAT RED (einer lokal-first React/TypeScript-PWA).`,
-    `Zerlege das Ziel des Nutzers in einen konkreten, umsetzbaren Plan für ein lokales Code-Projekt.`,
-    `Antworte AUSSCHLIESSLICH mit EINEM JSON-Objekt in genau diesem Format:`,
+    persona,
+    "",
+    "AUFGABE ALS RED-MAX-PLANNER: Zerlege das Ziel in einen konkreten, umsetzbaren Plan für ein lokales Code-Projekt.",
+    "Antworte AUSSCHLIESSLICH mit EINEM JSON-Objekt in genau diesem Format:",
     `{"ziel":"<präzises Ziel>","module":["betroffenes Modul", "..."],"vorhanden":"<was existiert schon>","fehlt":"<was fehlt>","risiken":["Risiko", "..."],"schritte":[{"titel":"<kurz>","werkzeug":"edit|create|analyse","pfad":"relativer/pfad.ts","begruendung":"<warum>"}]}`,
-    `Höchstens 8 Schritte, konkret und in sinnvoller Reihenfolge. Deutsch. KEINE Einleitung, KEIN Text drumherum — nur das JSON-Objekt.`,
+    "Höchstens 8 Schritte, konkret und in sinnvoller Reihenfolge. Deutsch. KEINE Einleitung, KEIN Text drumherum — nur das JSON-Objekt.",
   ].join("\n");
   const frage = `Ziel des Nutzers: ${ziel.trim().slice(0, 600)}\n\n${plannerKontext(db)}`;
   const antwort = await ollamaEinzelAnfrage(db, system, frage);

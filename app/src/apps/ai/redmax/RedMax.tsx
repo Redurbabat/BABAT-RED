@@ -21,6 +21,9 @@ import {
   schreibeBericht,
   setzeAutoWeiter,
   redmaxTier,
+  leseVorlagen,
+  neueVorlage,
+  loescheVorlage,
   versteheZiel,
   PHASEN,
   phasenIndex,
@@ -166,6 +169,16 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
 
         {/* Ziel-Eingabe + Start */}
         <div className="wow-card" style={{ padding: 14, marginBottom: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+          {/* 🧩 Skills — wiederverwendbare Vorlagen (Klick füllt das Ziel) */}
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+            <span style={{ fontSize: 11, opacity: 0.55 }}>Skills:</span>
+            {leseVorlagen(db).map((v) => (
+              <span key={v.id} className="wow-chip" style={{ fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <button onClick={() => setZiel(v.ziel)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", font: "inherit", padding: 0 }} title={v.ziel}>{v.icon} {v.name}</button>
+                {v.eigen && <button onClick={() => update(loescheVorlage(v.id))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", opacity: 0.5, padding: 0 }} title="Vorlage löschen">✕</button>}
+              </span>
+            ))}
+          </div>
           <textarea
             value={ziel}
             onChange={(e) => setZiel(e.target.value)}
@@ -180,6 +193,12 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
               Auto-Weiter
             </label>
             <span className="wow-chip" style={{ fontSize: 10.5 }} title="Vertrauens-Tier aus bisherigen Bau-Schritten (watch→queue→auto)">Trust: {redmaxTier(db)}</span>
+            {ziel.trim() && (
+              <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => {
+                const name = window.prompt("Als Skill/Vorlage speichern — Name:", ziel.trim().slice(0, 40));
+                if (name && name.trim()) { update(neueVorlage(name.trim(), ziel.trim())); showToast("🧩 Als Skill gespeichert"); }
+              }}>🧩 Als Skill speichern</button>
+            )}
             <span style={{ fontSize: 11, opacity: 0.5 }}>Auto-Weiter hält an Freigaben &amp; übernimmt am Ende nur bei Tier „auto".</span>
           </div>
         </div>
