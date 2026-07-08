@@ -503,6 +503,23 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Keys nur lokal (redOs export-tabu); Privates nie ans Modell/ins Repo. E2E je Teil gegen gemockte
   KI/GitHub/Sidecar (7/8/4/6/6 grün); tsc/oxlint/build/Struktur grün, Vanilla unberührt.
 
+- **Session 2026-07-08 „RED CEO — Multi-Agent-Supervisor" (PR #289):** Nutzer „jetzt geht es um
+  Autonomie" (`RED REDUR`, „mach es nur"). Ehrliche Einordnung: Knowledge (Brain)/Browser (Sidecars)/
+  Developer (RED MAX+Code)/Marketplace (Skills) existieren schon; echter 8-h-Scheduler-Daemon +
+  Vision-Pipeline = browser-unmöglich → Sidecar/Zukunft. Der echte neue Kron-Baustein: **RED CEO** =
+  Multi-Agent-Rat über der bestehenden Kette. `apps/ai/redmax/services/RedCeoService.ts`: `CEO_RAT`
+  (🏗️ ATLAS/`cto` Architektur+Machbarkeit · 🛡️ VAULT/`vault` Sicherheit+Privates · 🔭 ORION/`research`
+  Risiken+Alternativen), `holeRat(db,plan)` = `Promise.all` über die Rollen, jede mit **echter
+  Persona** (`baueSystemPrompt`) + Fokus-Auftrag über `ollamaEinzelAnfrage`; `ampelAus` → 🟢/🟡/🔴
+  (Leit-Bewertung OK/VORSICHT/STOP hat Vorrang, robust gegen Verneinungen wie „kein Leak"); robust
+  (nicht erreichbare Rolle → 🟡, bricht nie ab). Schema additiv `RedMaxRatUrteil` + `RedMaxRun.rat?`,
+  Mutator `setzeRat`. UI: am Plan-Gate „🧠 RED CEO: Rat einholen" → 3 Urteile mit Ampeln. **Rein
+  beratend** (Genehmigung bleibt beim Nutzer); bei 🔴-Blocker hält **Auto-Weiter** an. ⚠️ Ehrlich:
+  „gleichzeitig" = kooperativ nebenläufiges async (kein OS-Prozess-Parallelismus); nichts gedoppelt —
+  Personas/Einzelanfrage existierten, RED CEO gibt der Kette (Plan→Build→Verify→Worker→Git→Report) den
+  Kopf. E2E gegen gemockte KI (unterscheidet ATLAS/VAULT/ORION am System-Prompt, ein „rot", Gate hält
+  bei Auto-Weiter): 13/13 grün; tsc/oxlint/build/Struktur grün, Vanilla unberührt.
+
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
 - **Design-Richtung ENTSCHIEDEN: ruhig & minimal** (Linear/Notion/Tesla): dunkel,

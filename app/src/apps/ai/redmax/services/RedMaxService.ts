@@ -10,7 +10,7 @@
  * Teil 1: Kern-State + realer Planner (kiChat→JSON) + Freigabe-Gate „Plan".
  * Bauen/Verify/Report kommen additiv in Teil 2–4.
  * ============================================================ */
-import type { DB, RedMaxState, RedMaxRun, RedMaxPlan, RedMaxPhase } from "../../../../database/schema";
+import type { DB, RedMaxState, RedMaxRun, RedMaxPlan, RedMaxPhase, RedMaxRatUrteil } from "../../../../database/schema";
 import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { ollamaEinzelAnfrage, baueSystemPrompt } from "../../agenten/services/OllamaService";
 import { findAgent } from "../../agenten/data/agents";
@@ -204,6 +204,18 @@ export function verwerfeRun(id: string) {
     if (!run) return;
     run.status = "verworfen";
     protokoll(run, "Run verworfen.");
+  };
+}
+
+/** 🧠 RED CEO — Rats-Urteile zum Plan festhalten (Teil 11, rein beratend). */
+export function setzeRat(runId: string, urteile: RedMaxRatUrteil[]) {
+  return (db: DB) => {
+    const run = findeRun(redmaxState(db), runId);
+    if (!run) return;
+    run.rat = urteile;
+    const rot = urteile.filter((u) => u.ampel === "rot").length;
+    const gelb = urteile.filter((u) => u.ampel === "gelb").length;
+    protokoll(run, `RED CEO — Rat eingeholt: ${urteile.length} Urteile${rot ? `, ${rot} Blocker` : gelb ? `, ${gelb} Vorbehalt` : ", einstimmig grün"}.`);
   };
 }
 

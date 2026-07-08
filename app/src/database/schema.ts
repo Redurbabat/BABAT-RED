@@ -345,6 +345,15 @@ export interface RedMaxSchritt {
   versionId?: string; // Backup-Snapshot für Rollback (Teil 3)
 }
 export interface RedMaxQuelle { quelle: string; text: string }
+/** 🧠 RED CEO — Urteil eines Rats-Agenten zum Plan (Multi-Agent-Supervisor, Teil 11).
+ * Rein beratend: die Genehmigung bleibt beim Nutzer; bei „rot" hält Auto-Weiter an. */
+export interface RedMaxRatUrteil {
+  agent: string; // Agent-id (cto/vault/research)
+  label: string; // Anzeigename (ATLAS/VAULT/ORION)
+  icon: string;
+  ampel: "gruen" | "gelb" | "rot";
+  urteil: string; // Kurz-Einschätzung des Agenten
+}
 export interface RedMaxRun {
   id: string;
   ziel: string;
@@ -352,6 +361,7 @@ export interface RedMaxRun {
   phase: RedMaxPhase;
   plan?: RedMaxPlan;
   research?: RedMaxQuelle[];
+  rat?: RedMaxRatUrteil[]; // 🧠 RED CEO — Rats-Urteile zum Plan (Teil 11)
   schritte: RedMaxSchritt[];
   bericht?: string;
   prUrl?: string; // GitHub-PR-Link (RED Git, Teil 9)

@@ -31,11 +31,14 @@ import {
   QUEUE_SPALTEN,
   redmaxFakten,
   setzePrUrl,
+  setzeRat,
   versteheZiel,
   PHASEN,
   phasenIndex,
   fortschrittProzent,
 } from "./services/RedMaxService";
+import { holeRat, ratHatBlocker } from "./services/RedCeoService";
+import type { RedMaxRatUrteil } from "../../../database/schema";
 import { researchMoeglich, fuehreResearch } from "./services/RedMaxResearch";
 import { projektOrdner, fuehreSchritt, verifySignale, rollbackRun, type SchrittErgebnis } from "./services/RedMaxBuild";
 import { gitKonfiguriert, setzeGit, eroeffnePR, gitConfig } from "./services/RedGitService";
@@ -69,6 +72,25 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
   const [workerBusy, setWorkerBusy] = useState(false);
   const [workerErg, setWorkerErg] = useState<WorkerErgebnis | null>(null);
   const [zeigeLog, setZeigeLog] = useState(false);
+  const [ratBusy, setRatBusy] = useState(false);
+
+  // 🧠 RED CEO — Multi-Agent-Rat: alle Rollen prüfen den Plan GLEICHZEITIG (Promise.all).
+  // Rein beratend; bei „rot" hält Auto-Weiter an. Genehmigung bleibt beim Nutzer.
+  const ratEinholen = async () => {
+    const r = aktuellerRun(dbStore.getSnapshot());
+    if (!r || !r.plan || ratBusy) return;
+    setRatBusy(true);
+    try {
+      const urteile = await holeRat(dbStore.getSnapshot(), r.plan);
+      update(setzeRat(r.id, urteile));
+      const rot = urteile.filter((u) => u.ampel === "rot").length;
+      showToast(rot ? `🧠 RED CEO: ${rot} Blocker — bitte prüfen` : "🧠 RED CEO: Rat eingeholt");
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "Rat konnte nicht eingeholt werden");
+    } finally {
+      setRatBusy(false);
+    }
+  };
 
   const laufeTests = async () => {
     if (workerBusy) return;
@@ -369,10 +391,28 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                   )}
                 </div>
 
+                {/* 🧠 RED CEO — Multi-Agent-Rat (Supervisor-Ebene über der Kette) */}
+                {run.phase === "plan" && (
+                  <div className="wow-card" style={{ padding: 12, marginTop: 12 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <b style={{ fontSize: 12.5 }}>🧠 RED CEO — Rat</b>
+                      <span style={{ fontSize: 11, opacity: 0.55 }}>ATLAS · VAULT · ORION prüfen den Plan gleichzeitig aus je einem Blickwinkel</span>
+                      <button className="wow-chip" style={{ marginLeft: "auto" }} onClick={ratEinholen} disabled={ratBusy}>{ratBusy ? "Rat tagt…" : run.rat ? "🧠 Rat erneut einholen" : "🧠 Rat einholen"}</button>
+                    </div>
+                    {run.rat && run.rat.length > 0 && (
+                      <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
+                        {run.rat.map((u, i) => <RatUrteilZeile key={i} u={u} />)}
+                        <div style={{ fontSize: 10.5, opacity: 0.5 }}>Beratend — die Genehmigung bleibt bei dir. Bei einem 🔴-Blocker übernimmt Auto-Weiter nicht automatisch.</div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {run.status === "warte_freigabe" && run.phase === "plan" && (
-                  <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                    <button className="wow-btn" onClick={() => { update(genehmigePlan(run.id)); showToast("✅ Plan genehmigt"); if (leseRedMax(db).autoWeiter) setTimeout(ausfuehren, 50); }}>✅ Plan genehmigen</button>
+                  <div style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "center", flexWrap: "wrap" }}>
+                    <button className="wow-btn" onClick={() => { update(genehmigePlan(run.id)); showToast("✅ Plan genehmigt"); if (leseRedMax(db).autoWeiter && !ratHatBlocker(run.rat)) setTimeout(ausfuehren, 50); }}>✅ Plan genehmigen</button>
                     <button className="wow-chip" onClick={() => { update(verwerfeRun(run.id)); showToast("Verworfen"); }}>❌ Verwerfen</button>
+                    {ratHatBlocker(run.rat) && <span style={{ fontSize: 11, color: "#f7a8cf" }}>🔴 RED CEO meldet einen Blocker — Auto-Weiter hält an.</span>}
                   </div>
                 )}
                 {run.phase === "bauen" && run.status === "laufend" && (
@@ -590,6 +630,21 @@ function VerifySignale({ scan }: { scan: ScanBefund }) {
       {zeile("Fehlende Importe", scan.fehlendeImporte.length)}
       {zeile("Ohne Test", scan.ohneTests.length)}
       {zeile("Große Dateien", scan.grosse.length)}
+    </div>
+  );
+}
+
+function RatUrteilZeile({ u }: { u: RedMaxRatUrteil }) {
+  const ampel = u.ampel === "gruen" ? "🟢" : u.ampel === "gelb" ? "🟡" : "🔴";
+  const rand = u.ampel === "gruen" ? "rgba(74,222,128,.35)" : u.ampel === "gelb" ? "rgba(250,204,21,.35)" : "rgba(239,68,68,.5)";
+  return (
+    <div className="wow-card" style={{ padding: 8, borderLeft: `3px solid ${rand}` }}>
+      <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 2 }}>
+        <span style={{ fontSize: 13 }}>{ampel}</span>
+        <span style={{ fontSize: 12 }}>{u.icon}</span>
+        <b style={{ fontSize: 12 }}>{u.label}</b>
+      </div>
+      <div style={{ fontSize: 11.5, opacity: 0.85, lineHeight: 1.45 }}>{u.urteil}</div>
     </div>
   );
 }
