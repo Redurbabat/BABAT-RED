@@ -355,6 +355,8 @@ function OllamaEinstellungen({ showToast }: { showToast: (m: string) => void }) 
           <>Zwei Wege, beide lokal: <b>(A) Direkt</b> — <code>ollama.com</code> installieren + <code>OLLAMA_ORIGINS=https://babat-red.vercel.app</code> setzen.
           <b> (B) Bridge (empfohlen)</b> — den Mini-Server in <code>local-ai-bridge/</code> starten (<code>npm install &amp;&amp; npm start</code>),
           Server-Adresse auf <code>http://localhost:8787</code> zeigen und das Bridge-Secret eintragen. Anleitung: <code>local-ai-bridge/README.md</code>.</>
+        ) : provider === "anthropic" ? (
+          <><b>Claude direkt:</b> Anthropic-Key von <code>console.anthropic.com</code> holen, oben einfügen, Modell wählen (z.B. <code>claude-opus-4-8</code>), „Verbindung testen". Läuft dank <code>anthropic-dangerous-direct-browser-access</code> direkt im Browser. ⚠️ In einer Web-App ist der Schlüssel im Browser sichtbar — nutze einen Key mit Limit und teile den Bildschirm nicht. Der Schlüssel wird <b>nur lokal</b> gespeichert, nie im Code.</>
         ) : (
           <><b>Schnellster Weg:</b> oben „Groq — kostenlos" wählen, Schlüssel von <code>console.groq.com/keys</code> holen,
           einfügen, „Verbindung testen". ⚠️ In einer Web-App ist der Schlüssel im Browser sichtbar — nutze einen Key
