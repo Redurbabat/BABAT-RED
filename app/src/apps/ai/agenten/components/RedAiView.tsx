@@ -13,6 +13,7 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import type { DB } from "../../../../database/schema";
 import { intentAktion } from "../../kernel/intent/IntentRouter";
 import { contextBudget } from "../../kernel/context/ContextBudgetService";
+import { manifestFuer } from "../../kernel/agents/CapabilityManifest";
 import type { TabId } from "../../../../app/redOsSpaces";
 
 /* Minimale Typen für die Browser-Spracherkennung (Web Speech API). */
@@ -490,7 +491,10 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
         <div style={{ fontSize: 22 }}>{agent.emoji}</div>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 650 }}>{agent.name}</div>
-          <div style={{ fontSize: 11.5, color: "var(--muted-c)" }}>{agent.rolle.split(".")[0]}.</div>
+          <div style={{ fontSize: 11.5, color: "var(--muted-c)" }}>
+            {agent.rolle.split(".")[0]}.
+            {(() => { const m = manifestFuer(agent.id); return <span title={`Erlaubte Werkzeuge: ${m.capabilities.join(", ")}`}> · 🧰 {m.allowedTools.length} Tools · {m.domain}</span>; })()}
+          </div>
         </div>
         {nachrichten.length > 0 && (
           <select
