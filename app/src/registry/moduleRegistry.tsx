@@ -133,6 +133,7 @@ const RedSidecars = lazy(() => import("../apps/tools/sidecars/RedSidecars").then
 const RedCrawl = lazy(() => import("../apps/tools/sidecars/RedCrawl").then((m) => ({ default: m.RedCrawl })));
 const RedPdfTools = lazy(() => import("../apps/documents/pdftools/RedPdfTools").then((m) => ({ default: m.RedPdfTools })));
 const RedWebAgent = lazy(() => import("../apps/tools/sidecars/RedWebAgent").then((m) => ({ default: m.RedWebAgent })));
+const RedCode = lazy(() => import("../apps/tools/redcode/RedCode").then((m) => ({ default: m.RedCode })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedMentor = lazy(() => import("../apps/brain/mentor/RedMentor").then((m) => ({ default: m.RedMentor })));
 const RedShadow = lazy(() => import("../apps/brain/muster/RedShadow").then((m) => ({ default: m.RedShadow })));
@@ -243,6 +244,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   crawl: (c) => <RedCrawl showToast={c.showToast} onNavigate={c.navigate} />,
   pdftools: (c) => <RedPdfTools showToast={c.showToast} onNavigate={c.navigate} />,
   webagent: (c) => <RedWebAgent showToast={c.showToast} onNavigate={c.navigate} />,
+  redcode: (c) => <RedCode showToast={c.showToast} />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
   muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,
