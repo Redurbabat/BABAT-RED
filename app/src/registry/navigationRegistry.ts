@@ -192,6 +192,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "home3d", label: "Home", icon: "🏠" },
       { tab: "sidecars", label: "Sidecars", icon: "🔌" },
       { tab: "crawl", label: "Web→Notiz", icon: "🕸" },
+      { tab: "webagent", label: "Web-Agent", icon: "🌐" },
     ],
   },
   {
