@@ -15,6 +15,7 @@ import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { ollamaEinzelAnfrage } from "../../agenten/services/OllamaService";
 import { findAgent } from "../../agenten/data/agents";
 import { baueKnowledgeDna } from "../../../brain/dna/services/KnowledgeDnaService";
+import { verbucheAktion } from "../../trust/services/TrustService";
 
 export type { RedMaxRun, RedMaxPlan };
 
@@ -89,6 +90,42 @@ export function genehmigePlan(id: string) {
     run.phase = "bauen";
     run.status = "laufend";
     protokoll(run, "Plan genehmigt — bereit zum Bauen.");
+  };
+}
+
+/** Ergebnis eines ausgeführten Schritts festhalten + ins Trust-Ledger verbuchen (Teil 3). */
+export function setzeSchrittErgebnis(runId: string, index: number, erg: { status: "ok" | "fehler" | "uebersprungen"; detail: string; versionId?: string }) {
+  return (db: DB) => {
+    const run = findeRun(redmaxState(db), runId);
+    if (!run || !run.schritte[index]) return;
+    const s = run.schritte[index];
+    s.status = erg.status;
+    s.detail = erg.detail;
+    if (erg.versionId) s.versionId = erg.versionId;
+    // Trust-Ledger: jeder Bau-Schritt wird verbucht (watch→queue→auto).
+    verbucheAktion(db, `redmax:${s.werkzeug || "schritt"}`, `🔨 ${s.titel}`, erg.status !== "fehler", [erg.detail]);
+    protokoll(run, `Schritt „${s.titel}": ${erg.status} — ${erg.detail}`);
+  };
+}
+
+/** Nach dem Bauen → Verify-Phase. */
+export function zumVerify(runId: string) {
+  return (db: DB) => {
+    const run = findeRun(redmaxState(db), runId);
+    if (!run) return;
+    run.phase = "verify";
+    protokoll(run, "Bauen abgeschlossen — Verify.");
+  };
+}
+
+/** Run übernehmen → fertig (Bericht folgt in Teil 4). */
+export function uebernehmeRun(runId: string) {
+  return (db: DB) => {
+    const run = findeRun(redmaxState(db), runId);
+    if (!run) return;
+    run.status = "fertig";
+    run.phase = "bericht";
+    protokoll(run, "Änderungen übernommen.");
   };
 }
 
