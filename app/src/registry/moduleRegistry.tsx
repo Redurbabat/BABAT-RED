@@ -244,7 +244,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   crawl: (c) => <RedCrawl showToast={c.showToast} onNavigate={c.navigate} />,
   pdftools: (c) => <RedPdfTools showToast={c.showToast} onNavigate={c.navigate} />,
   webagent: (c) => <RedWebAgent showToast={c.showToast} onNavigate={c.navigate} />,
-  redcode: (c) => <RedCode showToast={c.showToast} />,
+  redcode: (c) => <RedCode showToast={c.showToast} onNavigate={c.navigate} />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
   muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,

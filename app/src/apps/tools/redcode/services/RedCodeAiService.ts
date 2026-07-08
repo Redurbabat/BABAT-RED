@@ -1,0 +1,71 @@
+/* ============================================================
+ * 🦁 RED Code — Developer-KI (über den Choke-Point `kiChat`)
+ *
+ * Schickt Datei + Auftrag an das konfigurierte Modell (Claude/Ollama/OpenAI)
+ * und liefert Erklärung bzw. den kompletten neuen Datei-Inhalt zurück (aus
+ * dem Codeblock extrahiert). Der Nutzer entscheidet, ob er das Ergebnis
+ * anwendet — angewendet wird nur über die sichere Schreib-Kette (Snapshot).
+ * Ops-Trace greift automatisch (kiChat ist protokolliert).
+ * ============================================================ */
+import type { DB } from "../../../../database/schema";
+import { kiChat } from "../../../ai/agenten/services/OllamaService";
+
+export type KiAktion = "erklaeren" | "verbessern" | "refaktor" | "doku" | "tests";
+
+export interface KiErgebnis {
+  aktion: KiAktion;
+  text: string;
+  neuerCode: string | null;
+}
+
+export const AKTIONEN: { id: KiAktion; label: string; icon: string; erzeugtCode: boolean }[] = [
+  { id: "erklaeren", label: "Erklären", icon: "💡", erzeugtCode: false },
+  { id: "verbessern", label: "Verbessern", icon: "✨", erzeugtCode: true },
+  { id: "refaktor", label: "Refaktorieren", icon: "🧱", erzeugtCode: true },
+  { id: "doku", label: "Kommentieren", icon: "📝", erzeugtCode: true },
+  { id: "tests", label: "Tests entwerfen", icon: "🧪", erzeugtCode: true },
+];
+
+/** Ersten Codeblock aus einer Antwort ziehen (```lang … ```). */
+export function extrahiereCode(antwort: string): string | null {
+  const m = antwort.match(/```[a-zA-Z0-9_+-]*\n([\s\S]*?)```/);
+  return m ? m[1].replace(/\n+$/, "\n") : null;
+}
+
+const ANWEISUNG: Record<KiAktion, (pfad: string) => string> = {
+  erklaeren: () =>
+    "Erkläre knapp und strukturiert, was dieser Code tut, welche Rolle die Datei im Projekt spielt und wo mögliche Schwächen/Risiken liegen. Antworte auf Deutsch in Markdown. Es ist KEIN Code nötig.",
+  verbessern: (p) =>
+    `Verbessere den Code (Lesbarkeit, mögliche Bugs, Idiomatik) OHNE das Verhalten zu ändern. Gib ZUERST 2–4 Stichpunkte, was du geändert hast, DANN die KOMPLETTE neue Datei „${p}" in EINEM einzigen Codeblock (\`\`\`), ohne Auslassungen.`,
+  refaktor: (p) =>
+    `Refaktoriere den Code sauber (Struktur, Benennung, kleine Funktionen), Verhalten unverändert. Gib kurze Stichpunkte, DANN die KOMPLETTE neue Datei „${p}" in EINEM Codeblock, ohne Auslassungen.`,
+  doku: (p) =>
+    `Ergänze hilfreiche Kommentare/Docstrings, OHNE die Logik zu ändern. Gib die KOMPLETTE kommentierte Datei „${p}" in EINEM einzigen Codeblock, ohne Auslassungen.`,
+  tests: () =>
+    "Entwirf sinnvolle Unit-Tests für diesen Code. Gib eine kurze Erklärung, DANN eine komplette Testdatei in EINEM Codeblock (Framework passend zur Sprache).",
+};
+
+export async function entwicklerAktion(
+  db: DB,
+  aktion: KiAktion,
+  pfad: string,
+  code: string,
+  onToken?: (bisher: string) => void,
+): Promise<KiErgebnis> {
+  const system =
+    "Du bist RED Code, ein erfahrener Software-Entwickler und Mitentwickler in BABAT RED. Antworte praezise auf Deutsch. Wenn du Code lieferst, IMMER die KOMPLETTE Datei in EINEM Codeblock, niemals mit Auslassungen (kein ...).";
+  const user = `${ANWEISUNG[aktion](pfad)}\n\nDatei: ${pfad}\n\n\`\`\`\n${code}\n\`\`\``;
+  const antwort = await kiChat(db, [
+    { role: "system", content: system },
+    { role: "user", content: user },
+  ], onToken);
+  const neuerCode = aktion === "erklaeren" ? null : extrahiereCode(antwort);
+  return { aktion, text: antwort, neuerCode };
+}
+
+/** Vorschlag für einen Testdatei-Pfad zu einer Quelldatei. */
+export function testPfadVorschlag(pfad: string): string {
+  const punkt = pfad.lastIndexOf(".");
+  if (punkt < 0) return pfad + ".test";
+  return pfad.slice(0, punkt) + ".test" + pfad.slice(punkt);
+}

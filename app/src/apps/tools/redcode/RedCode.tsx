@@ -26,6 +26,8 @@ import {
 import { versionen, papierkorb, versionText, type VersionMeta } from "./services/BackupService";
 import { zeilenDiff, diffStatistik, type DiffZeile } from "./services/diff";
 import { CodeIndexPanel } from "./CodeIndexPanel";
+import { RedCodeAiPanel } from "./RedCodeAiPanel";
+import type { TabId } from "../../../app/redOsSpaces";
 
 const AKZENT = "#f59e0b";
 
@@ -41,7 +43,7 @@ type Modus = "ansicht" | "bearbeiten" | "diff";
 type Eingabe = { titel: string; wert: string; platzhalter: string; onOk: (v: string) => void } | null;
 type Bestaetigung = { text: string; onJa: () => void } | null;
 
-export function RedCode({ showToast }: { showToast: (m: string) => void }) {
+export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [handle, setHandle] = useState<FsDirHandle | null>(null);
   const [baum, setBaum] = useState<BaumKnoten[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,6 +64,7 @@ export function RedCode({ showToast }: { showToast: (m: string) => void }) {
   const [eingabe, setEingabe] = useState<Eingabe>(null);
   const [bestaetigung, setBestaetigung] = useState<Bestaetigung>(null);
   const [analyse, setAnalyse] = useState(false);
+  const [kiOffen, setKiOffen] = useState(false);
 
   const unterstuetzt = fsUnterstuetzt();
   const dirty = modus === "bearbeiten" && entwurf !== original;
@@ -131,7 +134,37 @@ export function RedCode({ showToast }: { showToast: (m: string) => void }) {
     setModus("ansicht");
     setVerList(null);
     setInhaltBinaer(false);
+    setKiOffen(false);
   }
+
+  const kiAnwenden = async (neuerCode: string) => {
+    if (!handle || !aktivPfad) return;
+    try {
+      await sichereSchreibe(handle, aktivPfad, neuerCode);
+      setOriginal(neuerCode);
+      setEntwurf(neuerCode);
+      setKiOffen(false);
+      setModus("ansicht");
+      await ladeBaum(handle);
+      showToast("✓ KI-Vorschlag angewendet (mit Backup)");
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "Anwenden fehlgeschlagen.");
+    }
+  };
+
+  const kiTestdatei = async (vorschlag: string, code: string) => {
+    if (!handle) return;
+    let ziel = vorschlag;
+    try {
+      await sichereErstelle(handle, ziel, code);
+    } catch {
+      ziel = vorschlag.replace(/(\.[^.]+)$/, `-${Date.now()}$1`);
+      await sichereErstelle(handle, ziel, code);
+    }
+    await ladeBaum(handle);
+    await oeffneDatei(ziel);
+    showToast("🧪 Testdatei erstellt: " + ziel);
+  };
 
   const oeffneDatei = async (pfad: string) => {
     if (!handle) return;
@@ -140,6 +173,7 @@ export function RedCode({ showToast }: { showToast: (m: string) => void }) {
     setTreffer(null);
     setVerList(null);
     setPapier(null);
+    setKiOffen(false);
     setModus("ansicht");
     if (istBinaer(pfad)) {
       setInhaltBinaer(true);
@@ -387,6 +421,7 @@ export function RedCode({ showToast }: { showToast: (m: string) => void }) {
                       {!inhaltBinaer && modus === "ansicht" && (
                         <>
                           <button className="wow-chip" onClick={() => setModus("bearbeiten")}>✏️ Bearbeiten</button>
+                          <button className="wow-chip" style={kiOffen ? { background: "rgba(245,158,11,.22)" } : undefined} onClick={() => { setKiOffen((k) => !k); setVerList(null); }}>🦁 KI</button>
                           <button className="wow-chip" onClick={zeigeVersionen}>🕘 Versionen</button>
                         </>
                       )}
@@ -408,6 +443,15 @@ export function RedCode({ showToast }: { showToast: (m: string) => void }) {
 
                     {inhaltBinaer ? (
                       <div style={{ fontSize: 12.5, opacity: 0.6 }}>🗂 Binärdatei — keine Textbearbeitung.</div>
+                    ) : kiOffen ? (
+                      <RedCodeAiPanel
+                        pfad={aktivPfad}
+                        code={modus === "bearbeiten" ? entwurf : original}
+                        onAnwenden={kiAnwenden}
+                        onTestdatei={kiTestdatei}
+                        onNavigate={onNavigate}
+                        onSchliessen={() => setKiOffen(false)}
+                      />
                     ) : verList ? (
                       <VersionenPanel liste={verList} onSchliessen={() => setVerList(null)} onWieder={stelleWiederHer} aktuell={entwurf} />
                     ) : modus === "diff" ? (
