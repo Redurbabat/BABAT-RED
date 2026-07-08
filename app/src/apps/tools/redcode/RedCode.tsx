@@ -342,6 +342,13 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
       <div style={{ position: "relative", maxWidth: 1180, margin: "0 auto", padding: "4px 2px 24px" }}>
+        {/* 🦁 RED Lexis OS — das Dach: Code · Sprache · Wissen (ein Betriebssystem, drei Säulen) */}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 0.3, opacity: 0.8 }}>🦁 RED LEXIS OS</span>
+          <span className="wow-chip" style={{ fontSize: 11.5, background: "rgba(245,158,11,.22)" }}>🧰 Code</span>
+          <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => onNavigate("lexis")}>🗣 Sprache</button>
+          <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => onNavigate("wissen")}>🧠 Wissen</button>
+        </div>
         <div style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🧰 RED Code — Projekt</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>
