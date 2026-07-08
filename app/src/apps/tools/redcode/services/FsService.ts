@@ -199,6 +199,54 @@ export async function leseDatei(root: FsDirHandle, pfad: string): Promise<string
   return await file.text();
 }
 
+/* ===== Schreiben / Verwalten (Phase 2) ===== */
+/** Datei schreiben (überschreibt). Zwischenordner werden bei Bedarf angelegt. */
+export async function schreibeDatei(root: FsDirHandle, pfad: string, data: string | Blob): Promise<void> {
+  const teile = pfad.split("/").filter(Boolean);
+  const name = teile.pop()!;
+  const dir = await ordnerFuer(root, teile, true);
+  const fh = await dir.getFileHandle(name, { create: true });
+  const w = await fh.createWritable();
+  await w.write(data);
+  await w.close();
+}
+
+/** Prüft, ob eine Datei existiert. */
+export async function existiertDatei(root: FsDirHandle, pfad: string): Promise<boolean> {
+  const teile = pfad.split("/").filter(Boolean);
+  const name = teile.pop()!;
+  try {
+    const dir = await ordnerFuer(root, teile, false);
+    await dir.getFileHandle(name);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Neue Datei anlegen. Wirft, wenn sie schon existiert. */
+export async function erstelleDatei(root: FsDirHandle, pfad: string, inhalt = ""): Promise<void> {
+  if (await existiertDatei(root, pfad)) throw new Error("Datei existiert bereits: " + pfad);
+  await schreibeDatei(root, pfad, inhalt);
+}
+
+/** Datei löschen (removeEntry im Elternordner). */
+export async function loesche(root: FsDirHandle, pfad: string): Promise<void> {
+  const teile = pfad.split("/").filter(Boolean);
+  const name = teile.pop()!;
+  const dir = await ordnerFuer(root, teile, false);
+  await dir.removeEntry(name, { recursive: true });
+}
+
+/** Datei umbenennen/verschieben: Inhalt lesen → an neuen Pfad schreiben → alt löschen. */
+export async function verschiebe(root: FsDirHandle, altPfad: string, neuPfad: string): Promise<void> {
+  if (altPfad === neuPfad) return;
+  if (await existiertDatei(root, neuPfad)) throw new Error("Ziel existiert bereits: " + neuPfad);
+  const blob = await leseDateiBlob(root, altPfad);
+  await schreibeDatei(root, neuPfad, blob);
+  await loesche(root, altPfad);
+}
+
 /* ===== Volltextsuche über das Projekt ===== */
 export interface Treffer {
   pfad: string;
