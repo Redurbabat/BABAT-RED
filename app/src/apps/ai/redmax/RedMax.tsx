@@ -18,6 +18,9 @@ import {
   setzeSchrittErgebnis,
   zumVerify,
   uebernehmeRun,
+  schreibeBericht,
+  setzeAutoWeiter,
+  redmaxTier,
   versteheZiel,
   PHASEN,
   phasenIndex,
@@ -60,13 +63,15 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
   };
 
   const ausfuehren = async () => {
-    if (!run || bauBusy) return;
+    const start = aktuellerRun(dbStore.getSnapshot());
+    if (!start || bauBusy) return;
     let handle = root;
     if (!handle) { handle = await projektOrdner(false); setRoot(handle); }
     if (!handle) { showToast("Bitte zuerst einen Projektordner öffnen."); return; }
     setBauBusy(true);
-    const runId = run.id;
-    const schritte: RedMaxSchritt[] = run.schritte;
+    const runId = start.id;
+    const schritte: RedMaxSchritt[] = start.schritte;
+    let fehler = 0;
     try {
       for (let i = 0; i < schritte.length; i++) {
         if (schritte[i].status !== "offen") continue;
@@ -76,12 +81,21 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
         } catch (e) {
           erg = { status: "fehler", detail: e instanceof Error ? e.message : "Fehler" };
         }
+        if (erg.status === "fehler") fehler++;
         update(setzeSchrittErgebnis(runId, i, erg));
       }
       const sig = await verifySignale(handle).catch(() => null);
       setScan(sig);
       update(zumVerify(runId));
-      showToast("🛡 Verify — bitte prüfen & übernehmen");
+      // Auto-Weiter: nur automatisch übernehmen, wenn kein Fehler UND Trust-Tier = auto.
+      const snap = dbStore.getSnapshot();
+      if (leseRedMax(snap).autoWeiter && fehler === 0 && redmaxTier(snap) === "auto") {
+        update(uebernehmeRun(runId));
+        update(schreibeBericht(runId));
+        showToast("🤖 Auto-Weiter: übernommen & berichtet");
+      } else {
+        showToast("🛡 Verify — bitte prüfen & übernehmen");
+      }
     } finally {
       setBauBusy(false);
     }
@@ -90,7 +104,8 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
   const uebernehmen = () => {
     if (!run) return;
     update(uebernehmeRun(run.id));
-    showToast("✅ Änderungen übernommen");
+    update(schreibeBericht(run.id));
+    showToast("✅ Übernommen & Bericht geschrieben");
   };
 
   const verwerfen = async () => {
@@ -158,9 +173,14 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
             rows={2}
             style={{ width: "100%", resize: "vertical", background: "rgba(0,0,0,.25)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, padding: 10, fontSize: 13.5 }}
           />
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <button className="wow-btn" onClick={starten} disabled={busy || !ziel.trim()}>{busy ? "Planer denkt…" : "▶ Start"}</button>
-            <span style={{ fontSize: 11, opacity: 0.5 }}>Planung über deinen konfigurierten KI-Anbieter (RED AI).</span>
+            <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, cursor: "pointer" }}>
+              <input type="checkbox" checked={!!rm.autoWeiter} onChange={(e) => update(setzeAutoWeiter(e.target.checked))} />
+              Auto-Weiter
+            </label>
+            <span className="wow-chip" style={{ fontSize: 10.5 }} title="Vertrauens-Tier aus bisherigen Bau-Schritten (watch→queue→auto)">Trust: {redmaxTier(db)}</span>
+            <span style={{ fontSize: 11, opacity: 0.5 }}>Auto-Weiter hält an Freigaben &amp; übernimmt am Ende nur bei Tier „auto".</span>
           </div>
         </div>
 
@@ -211,7 +231,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
 
                 {run.status === "warte_freigabe" && run.phase === "plan" && (
                   <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                    <button className="wow-btn" onClick={() => { update(genehmigePlan(run.id)); showToast("✅ Plan genehmigt"); }}>✅ Plan genehmigen</button>
+                    <button className="wow-btn" onClick={() => { update(genehmigePlan(run.id)); showToast("✅ Plan genehmigt"); if (leseRedMax(db).autoWeiter) setTimeout(ausfuehren, 50); }}>✅ Plan genehmigen</button>
                     <button className="wow-chip" onClick={() => { update(verwerfeRun(run.id)); showToast("Verworfen"); }}>❌ Verwerfen</button>
                   </div>
                 )}
@@ -245,8 +265,10 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                 )}
 
                 {run.phase === "bericht" && (
-                  <div className="wow-card" style={{ padding: 12, marginTop: 12, fontSize: 12.5 }}>
-                    ✅ Änderungen übernommen. Der zusammenfassende Tagesbericht folgt (Teil 4).
+                  <div className="wow-card" style={{ padding: 12, marginTop: 12 }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>📋 Tagesbericht</div>
+                    <pre style={{ margin: 0, fontSize: 12, lineHeight: 1.5, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{run.bericht || "—"}</pre>
+                    <div style={{ fontSize: 10.5, opacity: 0.5, marginTop: 8 }}>Auch als Abschnitt „🤖 RED MAX Bericht" in deiner heutigen Notiz gespeichert.</div>
                   </div>
                 )}
               </div>
