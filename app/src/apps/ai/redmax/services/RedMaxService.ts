@@ -15,7 +15,7 @@ import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { ollamaEinzelAnfrage, baueSystemPrompt } from "../../agenten/services/OllamaService";
 import { findAgent } from "../../agenten/data/agents";
 import { uid } from "../../../../database/store";
-import type { RedMaxVorlage } from "../../../../database/schema";
+import type { RedMaxVorlage, RedMaxAufgabe, RedMaxAufgabeStatus } from "../../../../database/schema";
 import { baueKnowledgeDna } from "../../../brain/dna/services/KnowledgeDnaService";
 import { verbucheAktion, berechneTier } from "../../trust/services/TrustService";
 import type { TrustTier } from "../../../../database/schema";
@@ -76,6 +76,43 @@ export function loescheVorlage(id: string) {
     const s = redmaxState(db);
     s.vorlagen = (s.vorlagen ?? []).filter((v) => v.id !== id);
   };
+}
+
+/* ===== RED Queue — Aufgaben-Warteschlange (Teil 7) ===== */
+export const QUEUE_SPALTEN: { status: RedMaxAufgabeStatus; label: string; icon: string }[] = [
+  { status: "heute", label: "Heute", icon: "📌" },
+  { status: "morgen", label: "Morgen", icon: "🗓" },
+  { status: "blockiert", label: "Blockiert", icon: "⛔" },
+  { status: "review", label: "Review", icon: "👀" },
+  { status: "fertig", label: "Fertig", icon: "✅" },
+];
+
+export function leseQueue(db: DB): RedMaxAufgabe[] {
+  return leseRedMax(db).queue ?? [];
+}
+export function addAufgabe(ziel: string, status: RedMaxAufgabeStatus = "heute") {
+  return (db: DB) => {
+    const s = redmaxState(db);
+    if (!s.queue) s.queue = [];
+    if (!ziel.trim()) return;
+    s.queue = [{ id: "q-" + uid(), ziel: ziel.trim().slice(0, 400), status, zeit: new Date().toISOString() }, ...s.queue].slice(0, 100);
+  };
+}
+export function setzeAufgabeStatus(id: string, status: RedMaxAufgabeStatus) {
+  return (db: DB) => {
+    const a = (redmaxState(db).queue ?? []).find((x) => x.id === id);
+    if (a) a.status = status;
+  };
+}
+export function loescheAufgabe(id: string) {
+  return (db: DB) => {
+    const s = redmaxState(db);
+    s.queue = (s.queue ?? []).filter((a) => a.id !== id);
+  };
+}
+/** Erste offene „heute"-Aufgabe (für ▶ Nächste / Auto-Weiter). */
+export function naechsteAufgabe(db: DB): RedMaxAufgabe | null {
+  return leseQueue(db).find((a) => a.status === "heute") ?? null;
 }
 function protokoll(run: RedMaxRun, text: string) {
   run.log = [{ zeit: new Date().toISOString(), text }, ...(run.log || [])].slice(0, 40);

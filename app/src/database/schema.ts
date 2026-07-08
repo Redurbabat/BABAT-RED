@@ -358,7 +358,14 @@ export interface RedMaxRun {
   zeit: string;
 }
 export interface RedMaxVorlage { id: string; name: string; icon: string; ziel: string; eigen?: boolean }
-export interface RedMaxState { runs: RedMaxRun[]; autoWeiter?: boolean; vorlagen?: RedMaxVorlage[] }
+export type RedMaxAufgabeStatus = "heute" | "morgen" | "blockiert" | "review" | "fertig";
+export interface RedMaxAufgabe { id: string; ziel: string; status: RedMaxAufgabeStatus; zeit: string }
+export interface RedMaxState {
+  runs: RedMaxRun[];
+  autoWeiter?: boolean;
+  vorlagen?: RedMaxVorlage[];
+  queue?: RedMaxAufgabe[];
+}
 
 export interface RedOs {
   notizen: WissenNotiz[];
