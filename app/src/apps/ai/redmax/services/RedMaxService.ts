@@ -21,6 +21,7 @@ import { verbucheAktion, berechneTier } from "../../trust/services/TrustService"
 import type { TrustTier } from "../../../../database/schema";
 import { leseRedOs as _leseRedOs, updateNotiz, holeOderErstelleDaily } from "../../../brain/wissen/services/WissenService";
 import { setzeAbschnitt } from "../../../brain/reasoning/services/ReasoningService";
+import { addFakt } from "../../agenten/services/MemoryService";
 
 export type { RedMaxRun, RedMaxPlan };
 
@@ -362,8 +363,27 @@ export function schreibeBericht(runId: string) {
     } catch {
       /* Bericht bleibt am Run, auch wenn das Vault-Schreiben scheitert */
     }
+    // 🧠 Langzeit-Memory: EIN konsolidierter Fakt je Run (nur Bau-Metadaten, nichts Privates).
+    try {
+      const ok = run.schritte.filter((s) => s.status === "ok");
+      const fehler = run.schritte.filter((s) => s.status === "fehler");
+      const pfade = ok.map((s) => s.pfad).filter(Boolean).slice(0, 6).join(", ");
+      const datum = new Date().toLocaleDateString("de-CH");
+      addFakt(`RED MAX (${datum}): Ziel „${run.ziel.slice(0, 120)}" — ${ok.length} Datei(en) geändert${pfade ? ` (${pfade})` : ""}${fehler.length ? `, ${fehler.length} Fehler` : ""}.`)(db);
+    } catch {
+      /* Memory-Schreiben darf den Bericht nie brechen */
+    }
     protokoll(run, "Tagesbericht geschrieben.");
   };
+}
+
+/** Zuletzt gelernte RED-MAX-Fakten (aus dem Langzeit-Gedächtnis). */
+export function redmaxFakten(db: DB): string[] {
+  return (_leseRedOs(db).memory?.langzeit ?? [])
+    .filter((f) => f.text.startsWith("RED MAX"))
+    .slice(-8)
+    .reverse()
+    .map((f) => f.text);
 }
 
 /* ===== Fortschritt (für Dashboard) ===== */
