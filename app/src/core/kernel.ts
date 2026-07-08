@@ -25,7 +25,12 @@ export type KernelEventName =
   | "dokument.neu"
   | "karte.gelernt"
   | "buchung.neu"
-  | "tab.gewechselt";
+  | "tab.gewechselt"
+  // Semantische Ereignisse (Odysseus-Idee #6) — für Schwellen-Regeln
+  | "lernen.session.fertig"
+  | "lexis.wort.falsch"
+  | "finanz.budget.ueber"
+  | "redmax.build.fertig";
 
 export interface KernelEvent {
   name: KernelEventName;
@@ -42,6 +47,10 @@ export const KERNEL_EVENTS: Record<KernelEventName, { ico: string; label: string
   "karte.gelernt": { ico: "▣", label: "Lernkarte bewertet" },
   "buchung.neu": { ico: "◫", label: "Finanz-Buchung erfasst" },
   "tab.gewechselt": { ico: "⌂", label: "Bereich gewechselt" },
+  "lernen.session.fertig": { ico: "🎓", label: "Lern-Session beendet" },
+  "lexis.wort.falsch": { ico: "🔤", label: "Vokabel falsch beantwortet" },
+  "finanz.budget.ueber": { ico: "⚠️", label: "Budget überschritten" },
+  "redmax.build.fertig": { ico: "🟥", label: "RED MAX: Build fertig" },
 };
 
 type Handler = (ev: KernelEvent) => void;

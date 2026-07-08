@@ -134,6 +134,7 @@ export function speichereQuizErgebnis(fachId: string, richtig: number, gesamt: n
   return (db: DB) => {
     const e: QuizErgebnis = { id: uid(), fachId, datum: iso(new Date()), richtig, gesamt };
     ros(db).quizVerlauf = [e, ...ros(db).quizVerlauf].slice(0, 100);
+    emit("lernen.session.fertig", `${richtig}/${gesamt} richtig`);
   };
 }
 

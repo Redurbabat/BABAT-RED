@@ -30,7 +30,7 @@ export const AKTIONEN: AktionDef[] = [
   {
     id: "log", ico: "🧾", label: "Im Automatik-Log festhalten",
     hinweis: "Schreibt das Ereignis sichtbar ins Log (RED AI → Automatik).",
-    passtZu: ["notiz.neu", "aufgabe.neu", "dokument.neu", "karte.gelernt", "buchung.neu"],
+    passtZu: ["notiz.neu", "aufgabe.neu", "dokument.neu", "karte.gelernt", "buchung.neu", "lernen.session.fertig", "lexis.wort.falsch", "finanz.budget.ueber", "redmax.build.fertig"],
   },
   {
     id: "kalender", ico: "◷", label: "Kalender-Eintrag heute anlegen",
