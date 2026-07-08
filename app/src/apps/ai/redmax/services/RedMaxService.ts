@@ -14,6 +14,7 @@ import type { DB, RedMaxState, RedMaxRun, RedMaxPlan, RedMaxPhase } from "../../
 import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { ollamaEinzelAnfrage } from "../../agenten/services/OllamaService";
 import { findAgent } from "../../agenten/data/agents";
+import { baueKnowledgeDna } from "../../../brain/dna/services/KnowledgeDnaService";
 
 export type { RedMaxRun, RedMaxPlan };
 
@@ -100,6 +101,16 @@ export function verwerfeRun(id: string) {
   };
 }
 
+/** Research-Quellen an einen Run anhängen (Teil 2). */
+export function speichereResearch(id: string, quellen: { quelle: string; text: string }[]) {
+  return (db: DB) => {
+    const run = findeRun(redmaxState(db), id);
+    if (!run) return;
+    run.research = [...(run.research || []), ...quellen].slice(0, 10);
+    protokoll(run, `Research: ${quellen.length} Quelle(n) hinzugefügt.`);
+  };
+}
+
 export function markiereFehler(id: string, text: string) {
   return (db: DB) => {
     const run = findeRun(redmaxState(db), id);
@@ -116,6 +127,17 @@ export function loescheRun(id: string) {
   };
 }
 
+/* ===== Memory-Priorisierung — Nutzer-Schwerpunkte für den Planner (Teil 2) ===== */
+export function plannerKontext(db: DB): string {
+  try {
+    const dna = baueKnowledgeDna(db);
+    const themen = dna.themen.slice(0, 5).map((t) => `#${t.tag}`).join(", ");
+    return `Nutzer-Schwerpunkte (zur Priorisierung berücksichtigen): ${themen || "—"}. ${dna.zusammenfassung}`.replace(/\*\*/g, "").slice(0, 500);
+  } catch {
+    return "Nutzer-Schwerpunkte: —";
+  }
+}
+
 /* ===== Planner — versteht das Ziel und erstellt einen Plan (kiChat → JSON) ===== */
 export async function versteheZiel(db: DB, ziel: string): Promise<RedMaxPlan> {
   const atlas = findAgent("cto");
@@ -126,7 +148,7 @@ export async function versteheZiel(db: DB, ziel: string): Promise<RedMaxPlan> {
     `{"ziel":"<präzises Ziel>","module":["betroffenes Modul", "..."],"vorhanden":"<was existiert schon>","fehlt":"<was fehlt>","risiken":["Risiko", "..."],"schritte":[{"titel":"<kurz>","werkzeug":"edit|create|analyse","pfad":"relativer/pfad.ts","begruendung":"<warum>"}]}`,
     `Höchstens 8 Schritte, konkret und in sinnvoller Reihenfolge. Deutsch. KEINE Einleitung, KEIN Text drumherum — nur das JSON-Objekt.`,
   ].join("\n");
-  const frage = `Ziel des Nutzers: ${ziel.trim().slice(0, 600)}`;
+  const frage = `Ziel des Nutzers: ${ziel.trim().slice(0, 600)}\n\n${plannerKontext(db)}`;
   const antwort = await ollamaEinzelAnfrage(db, system, frage);
   const plan = ziehPlan(antwort, ziel);
   if (!plan.schritte.length) throw new Error("Der Planer hat keinen verwertbaren Plan geliefert. Bitte KI-Anbieter prüfen (RED AI) oder Ziel schärfer formulieren.");

@@ -14,11 +14,13 @@ import {
   verwerfeRun,
   markiereFehler,
   loescheRun,
+  speichereResearch,
   versteheZiel,
   PHASEN,
   phasenIndex,
   fortschrittProzent,
 } from "./services/RedMaxService";
+import { researchMoeglich, fuehreResearch } from "./services/RedMaxResearch";
 
 const AKZENT = "#ef4444";
 
@@ -34,6 +36,8 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
   const run = aktuellerRun(db);
   const [ziel, setZiel] = useState("");
   const [busy, setBusy] = useState(false);
+  const [researchBusy, setResearchBusy] = useState(false);
+  const kannResearch = researchMoeglich(db);
 
   const starten = async () => {
     const z = ziel.trim();
@@ -51,6 +55,20 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
       showToast(e instanceof Error ? e.message : "Planer-Fehler");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const research = async () => {
+    if (!run || researchBusy) return;
+    setResearchBusy(true);
+    try {
+      const quellen = await fuehreResearch(dbStore.getSnapshot(), run.ziel);
+      update(speichereResearch(run.id, quellen));
+      showToast("🌍 Research hinzugefügt");
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "Research fehlgeschlagen");
+    } finally {
+      setResearchBusy(false);
     }
   };
 
@@ -104,6 +122,30 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
             {run.plan && (
               <div style={{ marginTop: 14 }}>
                 <PlanAnsicht plan={run.plan} />
+
+                {/* 🌍 Research (optional, über Sidecar) */}
+                <div className="wow-card" style={{ padding: 12, marginTop: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <b style={{ fontSize: 12.5 }}>🌍 Research</b>
+                    <span style={{ fontSize: 11, opacity: 0.55 }}>{kannResearch ? "über dein verbundenes Sidecar" : "kein Sidecar verbunden — optional, wird übersprungen"}</span>
+                    {kannResearch ? (
+                      <button className="wow-chip" style={{ marginLeft: "auto" }} onClick={research} disabled={researchBusy}>{researchBusy ? "Recherchiert…" : "🌍 Recherchieren"}</button>
+                    ) : (
+                      <button className="wow-chip" style={{ marginLeft: "auto" }} onClick={() => onNavigate("sidecars")}>🔌 Sidecar einrichten</button>
+                    )}
+                  </div>
+                  {run.research && run.research.length > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      {run.research.map((q, i) => (
+                        <div key={i} style={{ marginBottom: 6 }}>
+                          <div style={{ fontSize: 11, opacity: 0.6 }}>Quelle: {q.quelle}</div>
+                          <pre style={{ margin: 0, fontSize: 11.5, whiteSpace: "pre-wrap", wordBreak: "break-word", opacity: 0.9, maxHeight: 160, overflow: "auto" }}>{q.text}</pre>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 {run.status === "warte_freigabe" && run.phase === "plan" && (
                   <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
                     <button className="wow-btn" onClick={() => { update(genehmigePlan(run.id)); showToast("✅ Plan genehmigt"); }}>✅ Plan genehmigen</button>
