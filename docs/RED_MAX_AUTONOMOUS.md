@@ -56,6 +56,21 @@ RED MAX ist der **Orchestrator**, der die bereits gebauten Systeme verbindet —
 
 Legende: ✅ gebaut/wiederverwendet · 🔌 dockt an ein vom Nutzer gehostetes Sidecar an · 🔭 Zukunft.
 
+## Produkt-Schichten (PRs #284–#288) — vom Orchestrator zum echten Dev-OS
+
+| Schicht | PR | Status | Realisierung |
+|---------|----|--------|--------------|
+| **RED Skills** | #284 | ✅ | Wiederverwendbare Run-Vorlagen (`redmax.vorlagen`, 5 Builtin + eigene) + echte Rollen-Personas (`baueSystemPrompt` ATLAS/FORGE) |
+| **RED Queue** | #285 | ✅ | Aufgaben-Warteschlange (`redmax.queue`: Heute/Morgen/Blockiert/Review/Fertig), ▶ startet Run |
+| **RED Memory** | #286 | ✅ | Langzeit-Fakten je Run (`MemoryService.addFakt`), fließen via `baueKontext` in den Planner |
+| **RED Git** | #287 | ✅ **echt** | Branch→Commit→PR über die GitHub-REST-API (Browser + Token, kein Server), Git-Data-API, nur nach Bestätigung |
+| **RED Worker** | #288 | 🔌 Sidecar | `RedWorkerService` dockt an OpenHands an (`POST /jobs` + Poll) für **echte Tests/Builds**; ohne Worker ehrlich „nicht verbunden" |
+| **Produkt-Reife** | #288 | ✅ | Run-Log-Ansicht, Run-Export (JSON, ohne Keys), Recovery (hängenden Run abbrechen), Trust-Tier-Gate |
+
+**Autonomie-Level** watch→queue→auto (RED Trust) steuert, ob Auto-Weiter am Ende automatisch übernimmt.
+**Echte Git-Autonomie ist browser-nativ** (GitHub-API); **echte Test-/Build-Ausführung** lebt im vom
+Nutzer gehosteten Worker — RED kommandiert ihn, täuscht ihn nie vor.
+
 ## Sicherheits-Boden (bindend — auch mit `RED REDUR`)
 
 Das ist die Vertrauens-/Sicherheits-Verfassung; sie gilt immer und macht die Autonomie erst sicher.

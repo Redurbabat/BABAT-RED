@@ -479,6 +479,30 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Builds/`git`=browser-unmöglich → Sidecars (OpenHands/Coolify)/Nutzer, NICHT vorgetäuscht. E2E je
   Teil gegen Fake-FS/gemockte KI (12/8/11/8 grün); tsc/oxlint/build/Struktur grün, Vanilla unberührt.
 
+- **Session 2026-07-08 „RED MAX Produkt-Schichten" (PRs #284–#288):** Nutzer-Fokus „harte
+  Produkt-Schichten" — aus starker Browser-Orchestrierung ein echtes autonomes Dev-OS. Alles
+  additiv an RED MAX (`apps/ai/redmax/`), echt wo browser-möglich, real andockend wo Server nötig.
+  Doku `docs/RED_MAX_AUTONOMOUS.md`.
+  - **#284 RED Skills**: `redmax.vorlagen` (5 Builtin: Lexis verbessern/UI polishen/Bugs fixen/Docs/
+    Performance + eigene) — Klick füllt Ziel. Echte Rollen-Personas: `versteheZiel` nutzt
+    `baueSystemPrompt(findAgent cto/ATLAS)`, `generiereDatei` → `developer/FORGE` (statt Inline-Prompt).
+  - **#285 RED Queue**: `redmax.queue` (Heute/Morgen/Blockiert/Review/Fertig), Board-UI, ▶ startet
+    Run (→review). `startZiel` aus `starten` extrahiert.
+  - **#286 RED Memory**: `schreibeBericht` schreibt EINEN Fakt/Run via `MemoryService.addFakt`
+    (nur Bau-Metadaten); Planner erinnert automatisch (baueSystemPrompt→baueKontext). Panel „Was
+    RED gelernt hat" (`redmaxFakten`).
+  - **#287 RED Git (ECHT, kein Server)**: `redOs.git` (token/owner/repo/base, Datenpaket-tabu),
+    `RedGitService.eroeffnePR` = GitHub-Git-Data-API aus dem Browser (ref→Branch→Blobs→Tree→Commit→
+    Ref-PATCH→PR; CORS `*` + `Authorization: Bearer`, wie der Anthropic/OpenAI-Direktpfad). UI in
+    der Bericht-Phase, nur nach sichtbarer Bestätigung (nie automatisch). Chromium-only.
+  - **#288 RED Worker + Produkt-Reife**: `RedWorkerService.starteUndWarte` dockt an OpenHands-Sidecar
+    (`POST /jobs`+Poll `GET /jobs/:id`, via `sidecarFetch`) für echte Tests/Builds; ohne Worker
+    ehrlich „nicht verbunden". Plus Run-Log-Ansicht, Run-Export (JSON ohne Keys), Recovery (Abbrechen).
+  ⚠️ Boden bleibt (auch mit RED REDUR): echte Tests/Builds/lokales git = browser-unmöglich → OpenHands-
+  Sidecar/Nutzer, NIE vorgetäuscht; RED Git nutzt die GitHub-API (echt), Push nur nach Klick; Token/
+  Keys nur lokal (redOs export-tabu); Privates nie ans Modell/ins Repo. E2E je Teil gegen gemockte
+  KI/GitHub/Sidecar (7/8/4/6/6 grün); tsc/oxlint/build/Struktur grün, Vanilla unberührt.
+
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
 - **Design-Richtung ENTSCHIEDEN: ruhig & minimal** (Linear/Notion/Tesla): dunkel,
