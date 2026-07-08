@@ -407,6 +407,19 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   automatisch. E2E: Request-Form gemockt verifiziert (Header/`/v1/messages`/system-split),
   Antwort streamt. ⚠️ Anthropics `computer_20251124`/`bash`/`text_editor`-Tools NICHT
   übernommen — server-/OS-seitig, nicht browser-fähig.
+- **Session 2026-07-08 „RED Sidecar-Gateway" (aus Tiefenrecherche-PDF, 10 Projekte):**
+  CRO-Analyse (`docs/research/RED_LAB_tiefenrecherche.md`): RED = Browser-UI, betreibt
+  KEINE Server — dockt nur an vom Nutzer selbst gehostete Sidecars an. **Teil 1**:
+  Gateway-Framework `apps/tools/sidecars/SidecarService.ts` (`RedSidecar<TReq,TRes>` =
+  Report-Vertrag health()/execute(); `sidecarFetch` mit Token/Timeout/Fehler; Audit-Log
+  `redOs.sidecarLog` Cap 50; Kill-Switch `enabled===false`; `sidecarHealth`). Katalog
+  `SIDECARS` (alle 10: crawl4ai/stirling/browseruse = Engines direkt; openwebui/langflow/
+  coolify/openhands/supabase/dify/maxun = Plattformen andocken) mit Rolle/Setup/Lizenz/
+  Warnung. Bereich 🔌 RED Sidecars (Tools-Domäne, Tab `sidecars`): URL+Token+Kill-Switch,
+  Health-Test, Setup-Anleitung, Lizenz-Warnhinweise (Maxun AGPL / OpenWebUI+Dify Branding),
+  Audit-Log. Schema `redOs.sidecars`/`sidecarLog` → Datenpaket-tabu. ⚠️ Nächste Teile:
+  Crawl4AI→Notiz, Stirling→PDF-Werkzeuge, Browser-Use→Web-Agent (je echtes Feature +
+  „nicht verbunden"-Fallback).
 
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).

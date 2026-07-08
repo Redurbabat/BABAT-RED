@@ -182,6 +182,7 @@ export type TabId =
   | "pruefungscoach"
   | "wochenfilm"
   | "ecosystem"
+  | "sidecars"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -297,6 +298,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   galerie: "galerie",
   city: "city",
   workshop: "workshop",
+  sidecars: "workshop",
   garage: "garage",
   engineer: "engineer",
   electric: "electric",
