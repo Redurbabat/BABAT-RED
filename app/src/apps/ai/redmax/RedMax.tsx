@@ -24,6 +24,11 @@ import {
   leseVorlagen,
   neueVorlage,
   loescheVorlage,
+  leseQueue,
+  addAufgabe,
+  setzeAufgabeStatus,
+  loescheAufgabe,
+  QUEUE_SPALTEN,
   versteheZiel,
   PHASEN,
   phasenIndex,
@@ -120,15 +125,13 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
     update(verwerfeRun(run.id));
   };
 
-  const starten = async () => {
-    const z = ziel.trim();
-    if (!z || busy) return;
+  const startZiel = async (z: string) => {
+    if (!z.trim() || busy) return;
     const id = uid();
-    update(starteRun(id, z));
-    setZiel("");
+    update(starteRun(id, z.trim()));
     setBusy(true);
     try {
-      const plan = await versteheZiel(dbStore.getSnapshot(), z);
+      const plan = await versteheZiel(dbStore.getSnapshot(), z.trim());
       update(speicherePlan(id, plan));
       showToast("🗺 Plan bereit — bitte prüfen & genehmigen");
     } catch (e) {
@@ -136,6 +139,21 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
       showToast(e instanceof Error ? e.message : "Planer-Fehler");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const starteAusQueue = async (aufgabeId: string, aufgabeZiel: string) => {
+    update(setzeAufgabeStatus(aufgabeId, "review"));
+    await startZiel(aufgabeZiel);
+  };
+
+  const starten = async () => {
+    const z = ziel.trim();
+    if (!z || busy) return;
+    setZiel("");
+    try {
+      await startZiel(z);
+    } finally {
     }
   };
 
@@ -194,14 +212,46 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
             </label>
             <span className="wow-chip" style={{ fontSize: 10.5 }} title="Vertrauens-Tier aus bisherigen Bau-Schritten (watch→queue→auto)">Trust: {redmaxTier(db)}</span>
             {ziel.trim() && (
-              <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => {
-                const name = window.prompt("Als Skill/Vorlage speichern — Name:", ziel.trim().slice(0, 40));
-                if (name && name.trim()) { update(neueVorlage(name.trim(), ziel.trim())); showToast("🧩 Als Skill gespeichert"); }
-              }}>🧩 Als Skill speichern</button>
+              <>
+                <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => { update(addAufgabe(ziel.trim(), "heute")); showToast("📌 In Queue (Heute)"); }}>＋ In Queue</button>
+                <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => {
+                  const name = window.prompt("Als Skill/Vorlage speichern — Name:", ziel.trim().slice(0, 40));
+                  if (name && name.trim()) { update(neueVorlage(name.trim(), ziel.trim())); showToast("🧩 Als Skill gespeichert"); }
+                }}>🧩 Als Skill speichern</button>
+              </>
             )}
             <span style={{ fontSize: 11, opacity: 0.5 }}>Auto-Weiter hält an Freigaben &amp; übernimmt am Ende nur bei Tier „auto".</span>
           </div>
         </div>
+
+        {/* 📋 RED Queue — Aufgaben-Warteschlange */}
+        {leseQueue(db).length > 0 && (
+          <div className="wow-card" style={{ padding: 12, marginBottom: 12 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 8 }}>📋 Queue ({leseQueue(db).length})</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
+              {QUEUE_SPALTEN.map((sp) => {
+                const items = leseQueue(db).filter((a) => a.status === sp.status);
+                return (
+                  <div key={sp.status}>
+                    <div style={{ fontSize: 11, opacity: 0.6, marginBottom: 4 }}>{sp.icon} {sp.label} ({items.length})</div>
+                    {items.map((a) => (
+                      <div key={a.id} className="wow-card" style={{ padding: 6, marginBottom: 5 }}>
+                        <div style={{ fontSize: 11.5, marginBottom: 4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{a.ziel}</div>
+                        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                          {sp.status !== "fertig" && sp.status !== "review" && <button className="wow-chip" style={{ fontSize: 9.5 }} title="Aufgabe starten" onClick={() => starteAusQueue(a.id, a.ziel)} disabled={busy}>▶</button>}
+                          <select value={a.status} onChange={(e) => update(setzeAufgabeStatus(a.id, e.target.value as typeof a.status))} style={{ fontSize: 9.5, background: "rgba(0,0,0,.3)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 4 }}>
+                            {QUEUE_SPALTEN.map((s) => <option key={s.status} value={s.status}>{s.label}</option>)}
+                          </select>
+                          <button className="wow-chip" style={{ fontSize: 9.5, marginLeft: "auto" }} title="Aufgabe entfernen" onClick={() => update(loescheAufgabe(a.id))}>✕</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Aktueller Run */}
         {run && (
