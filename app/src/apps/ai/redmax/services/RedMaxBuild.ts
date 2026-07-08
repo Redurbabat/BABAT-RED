@@ -1,0 +1,121 @@
+/* ============================================================
+ * 🔨 RED MAX — Builder + Verifier + Rollback (Teil 3)
+ *
+ * Führt die genehmigten Plan-Schritte gegen den freigegebenen RED-Code-
+ * Projektordner aus: erzeugt/verbessert Dateien über die Developer-KI
+ * (entwicklerAktion), lässt JEDE Ausgabe durch den RED-Trust-Verifier
+ * (Privat-Leak-Wächter u. a.) und schreibt nur über die sichere Kette
+ * (Snapshot davor → Rollback möglich). Kein Server; nur der freigegebene
+ * Ordner ist beschreibbar. Echte Tests/Builds/git bleiben browser-unmöglich
+ * (→ Sidecar/Nutzer) und werden NICHT vorgetäuscht.
+ * ============================================================ */
+import type { DB, RedMaxSchritt } from "../../../../database/schema";
+import {
+  ladeProjektOrdner,
+  waehleProjektOrdner,
+  stelleRechteSicher,
+  leseDatei,
+  existiertDatei,
+  leseBaum,
+  type FsDirHandle,
+} from "../../../tools/redcode/services/FsService";
+import { sichereSchreibe, sichereLoesche, wiederherstelleVersion } from "../../../tools/redcode/services/RedCodeOps";
+import { versionen } from "../../../tools/redcode/services/BackupService";
+import { entwicklerAktion, extrahiereCode } from "../../../tools/redcode/services/RedCodeAiService";
+import { baueScan, type ScanBefund } from "../../../tools/redcode/services/ScanService";
+import { ollamaEinzelAnfrage } from "../../agenten/services/OllamaService";
+import { verifiziere } from "../../trust/services/TrustService";
+
+export interface SchrittErgebnis {
+  status: "ok" | "fehler" | "uebersprungen";
+  detail: string;
+  pfad?: string;
+  versionId?: string;
+  erstellt?: boolean;
+}
+
+/** Projektordner holen (gemerkt) oder neu wählen. Rechte sicherstellen. */
+export async function projektOrdner(neuWaehlen = false): Promise<FsDirHandle | null> {
+  const handle = neuWaehlen ? await waehleProjektOrdner() : await ladeProjektOrdner();
+  if (!handle) return null;
+  const ok = await stelleRechteSicher(handle);
+  return ok ? handle : null;
+}
+
+/** Neuen Datei-Inhalt für einen create-Schritt generieren (Developer-KI). */
+async function generiereDatei(db: DB, pfad: string, auftrag: string): Promise<string | null> {
+  const system = "Du bist RED Code, ein erfahrener Entwickler. Erzeuge den KOMPLETTEN Inhalt EINER neuen Datei. Antworte NUR mit einem einzigen Codeblock (```), ohne Erklärung, ohne Auslassungen.";
+  const frage = `Neue Datei: ${pfad}\nAufgabe: ${auftrag}\nGib die komplette Datei in EINEM Codeblock.`;
+  const antwort = await ollamaEinzelAnfrage(db, system, frage);
+  const code = extrahiereCode(antwort);
+  return code ?? (antwort.trim() ? antwort.trim() : null);
+}
+
+/** EINEN Schritt ausführen: generieren → verifizieren → sicher schreiben (Snapshot). */
+export async function fuehreSchritt(root: FsDirHandle, db: DB, schritt: RedMaxSchritt): Promise<SchrittErgebnis> {
+  const pfad = schritt.pfad;
+  if (!pfad || schritt.werkzeug === "analyse") {
+    return { status: "uebersprungen", detail: "Analyse/kein Pfad — kein Schreibvorgang" };
+  }
+
+  // 1) Code erzeugen
+  let code: string | null = null;
+  let existedBefore = false;
+  try {
+    existedBefore = await existiertDatei(root, pfad);
+    if (schritt.werkzeug === "create" || !existedBefore) {
+      code = await generiereDatei(db, pfad, schritt.titel);
+    } else {
+      const alt = await leseDatei(root, pfad);
+      const erg = await entwicklerAktion(db, "verbessern", pfad, alt);
+      code = erg.neuerCode;
+    }
+  } catch (e) {
+    return { status: "fehler", detail: e instanceof Error ? e.message : "KI-Fehler", pfad };
+  }
+  if (!code || !code.trim()) return { status: "fehler", detail: "KI lieferte keinen verwertbaren Code", pfad };
+
+  // 2) Verifizieren (RED Trust: Privat-Leak-Wächter u. a.)
+  const v = verifiziere("text", { text: code });
+  if (!v.ok) return { status: "fehler", detail: "Verify blockiert: " + v.gruende.join(", "), pfad };
+
+  // 3) Sicher schreiben (Snapshot davor, falls die Datei existierte)
+  try {
+    await sichereSchreibe(root, pfad, code);
+    let versionId: string | undefined;
+    if (existedBefore) {
+      const vs = await versionen(pfad);
+      versionId = vs[0]?.id;
+    }
+    return { status: "ok", detail: existedBefore ? "bearbeitet (Snapshot gesichert)" : "erstellt", pfad, versionId, erstellt: !existedBefore };
+  } catch (e) {
+    return { status: "fehler", detail: e instanceof Error ? e.message : "Schreibfehler", pfad };
+  }
+}
+
+/** Verify-Phase: leichte Projekt-Signale (Scan). Echte Tests = browser-unmöglich. */
+export async function verifySignale(root: FsDirHandle): Promise<ScanBefund> {
+  const baum = await leseBaum(root);
+  return baueScan(root, baum);
+}
+
+/** Rollback eines Runs: bearbeitete Dateien auf den Snapshot zurücksetzen,
+ * neu erstellte Dateien löschen. Rein lokal, über die Backup-Kette. */
+export async function rollbackRun(root: FsDirHandle, schritte: RedMaxSchritt[]): Promise<number> {
+  let n = 0;
+  for (const s of schritte) {
+    if (s.status !== "ok" || !s.pfad) continue;
+    try {
+      if (s.werkzeug === "create") {
+        await sichereLoesche(root, s.pfad);
+        n++;
+      } else if (s.versionId) {
+        await wiederherstelleVersion(root, s.versionId, s.pfad);
+        n++;
+      }
+    } catch {
+      /* einzelne Rollbacks dürfen den Rest nicht blockieren */
+    }
+  }
+  return n;
+}

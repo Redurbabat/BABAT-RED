@@ -15,12 +15,19 @@ import {
   markiereFehler,
   loescheRun,
   speichereResearch,
+  setzeSchrittErgebnis,
+  zumVerify,
+  uebernehmeRun,
   versteheZiel,
   PHASEN,
   phasenIndex,
   fortschrittProzent,
 } from "./services/RedMaxService";
 import { researchMoeglich, fuehreResearch } from "./services/RedMaxResearch";
+import { projektOrdner, fuehreSchritt, verifySignale, rollbackRun, type SchrittErgebnis } from "./services/RedMaxBuild";
+import type { ScanBefund } from "../../tools/redcode/services/ScanService";
+import type { FsDirHandle } from "../../tools/redcode/services/FsService";
+import type { RedMaxSchritt } from "../../../database/schema";
 
 const AKZENT = "#ef4444";
 
@@ -38,6 +45,62 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
   const [busy, setBusy] = useState(false);
   const [researchBusy, setResearchBusy] = useState(false);
   const kannResearch = researchMoeglich(db);
+  const [root, setRoot] = useState<FsDirHandle | null>(null);
+  const [bauBusy, setBauBusy] = useState(false);
+  const [scan, setScan] = useState<ScanBefund | null>(null);
+
+  const oeffneOrdner = async () => {
+    try {
+      const h = await projektOrdner(true);
+      if (h) { setRoot(h); showToast("📂 Projektordner verbunden"); }
+      else showToast("Kein Zugriff auf den Ordner.");
+    } catch {
+      /* Abbruch */
+    }
+  };
+
+  const ausfuehren = async () => {
+    if (!run || bauBusy) return;
+    let handle = root;
+    if (!handle) { handle = await projektOrdner(false); setRoot(handle); }
+    if (!handle) { showToast("Bitte zuerst einen Projektordner öffnen."); return; }
+    setBauBusy(true);
+    const runId = run.id;
+    const schritte: RedMaxSchritt[] = run.schritte;
+    try {
+      for (let i = 0; i < schritte.length; i++) {
+        if (schritte[i].status !== "offen") continue;
+        let erg: SchrittErgebnis;
+        try {
+          erg = await fuehreSchritt(handle, dbStore.getSnapshot(), schritte[i]);
+        } catch (e) {
+          erg = { status: "fehler", detail: e instanceof Error ? e.message : "Fehler" };
+        }
+        update(setzeSchrittErgebnis(runId, i, erg));
+      }
+      const sig = await verifySignale(handle).catch(() => null);
+      setScan(sig);
+      update(zumVerify(runId));
+      showToast("🛡 Verify — bitte prüfen & übernehmen");
+    } finally {
+      setBauBusy(false);
+    }
+  };
+
+  const uebernehmen = () => {
+    if (!run) return;
+    update(uebernehmeRun(run.id));
+    showToast("✅ Änderungen übernommen");
+  };
+
+  const verwerfen = async () => {
+    if (!run) return;
+    if (root) {
+      const n = await rollbackRun(root, run.schritte);
+      showToast(n ? `↩️ ${n} Datei(en) zurückgesetzt` : "Verworfen");
+    }
+    update(verwerfeRun(run.id));
+  };
 
   const starten = async () => {
     const z = ziel.trim();
@@ -153,9 +216,37 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                   </div>
                 )}
                 {run.phase === "bauen" && run.status === "laufend" && (
-                  <div className="wow-card" style={{ padding: 12, marginTop: 12, fontSize: 12.5, opacity: 0.85 }}>
-                    🔨 Plan genehmigt. Die autonome Ausführung (Bauen → Verify → Bericht) über RED Code folgt im nächsten Ausbauschritt.
-                    Solange RED MAX nichts ausführt, wird auch nichts geschrieben.
+                  <div className="wow-card" style={{ padding: 12, marginTop: 12 }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 8 }}>🔨 Bauen</div>
+                    <SchritteListe schritte={run.schritte} />
+                    <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                      <button className="wow-btn" onClick={ausfuehren} disabled={bauBusy}>{bauBusy ? "Baut…" : "🔨 Ausführen"}</button>
+                      <button className="wow-chip" onClick={oeffneOrdner}>📂 Projektordner{root ? " ✓" : ""}</button>
+                    </div>
+                    <div style={{ fontSize: 10.5, opacity: 0.5, marginTop: 8 }}>
+                      Nur der freigegebene Ordner wird beschrieben. Jede Änderung wird vorher gesichert (Rollback). Jede KI-Ausgabe läuft durch den RED-Trust-Verifier. Tests/Builds/git bleiben extern (Sidecar/Nutzer).
+                    </div>
+                  </div>
+                )}
+
+                {run.phase === "verify" && (
+                  <div className="wow-card" style={{ padding: 12, marginTop: 12 }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 8 }}>🛡 Verify</div>
+                    <SchritteListe schritte={run.schritte} />
+                    {scan && <VerifySignale scan={scan} />}
+                    <div style={{ fontSize: 10.5, opacity: 0.5, margin: "8px 0" }}>
+                      Leichte Projekt-Signale (Scan). Echte Tests/Builds sind im Browser nicht ausführbar → über ein Sidecar (OpenHands) oder lokal beim Nutzer.
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <button className="wow-btn" onClick={uebernehmen}>✅ Übernehmen</button>
+                      <button className="wow-chip" onClick={verwerfen}>↩️ Verwerfen (Rollback)</button>
+                    </div>
+                  </div>
+                )}
+
+                {run.phase === "bericht" && (
+                  <div className="wow-card" style={{ padding: 12, marginTop: 12, fontSize: 12.5 }}>
+                    ✅ Änderungen übernommen. Der zusammenfassende Tagesbericht folgt (Teil 4).
                   </div>
                 )}
               </div>
@@ -253,6 +344,36 @@ function PlanAnsicht({ plan }: { plan: NonNullable<RedMaxRun["plan"]> }) {
           <span style={{ opacity: 0.6 }}>⚠️ Risiken:</span> {plan.risiken.join(" · ")}
         </div>
       )}
+    </div>
+  );
+}
+
+function SchritteListe({ schritte }: { schritte: RedMaxSchritt[] }) {
+  const ico = (s: RedMaxSchritt["status"]) => (s === "ok" ? "✅" : s === "fehler" ? "⛔" : s === "uebersprungen" ? "⏭" : "◻️");
+  return (
+    <div>
+      {schritte.map((s, i) => (
+        <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", padding: "3px 2px", borderBottom: "1px solid rgba(255,255,255,.06)" }}>
+          <span style={{ fontSize: 12 }}>{ico(s.status)}</span>
+          <span style={{ fontSize: 12.5, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.titel}</span>
+          {s.pfad && <code style={{ fontSize: 10.5, opacity: 0.6 }}>{s.pfad.split("/").pop()}</code>}
+          {s.detail && <span style={{ fontSize: 10.5, opacity: 0.55, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.detail}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function VerifySignale({ scan }: { scan: ScanBefund }) {
+  const zeile = (label: string, n: number) => (
+    <span className="wow-chip" style={{ fontSize: 11, opacity: n ? 1 : 0.5 }}>{label}: {n}</span>
+  );
+  return (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+      {zeile("TODO/FIXME", scan.todos.length)}
+      {zeile("Fehlende Importe", scan.fehlendeImporte.length)}
+      {zeile("Ohne Test", scan.ohneTests.length)}
+      {zeile("Große Dateien", scan.grosse.length)}
     </div>
   );
 }
