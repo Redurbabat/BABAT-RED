@@ -1,4 +1,4 @@
-import { SidecarHealthService } from '../../settings/ecosystem/SidecarHealthService';
+import { SidecarHealthService } from '../../../settings/ecosystem/SidecarHealthService';
 
 export interface ResearchTask {
   query: string;
