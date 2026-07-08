@@ -29,6 +29,7 @@ import {
   setzeAufgabeStatus,
   loescheAufgabe,
   QUEUE_SPALTEN,
+  redmaxFakten,
   versteheZiel,
   PHASEN,
   phasenIndex,
@@ -358,6 +359,17 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                 <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => update(loescheRun(r.id))}>✕</button>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* 🧠 Langzeit-Memory: was RED aus früheren Runs gelernt hat (fließt in den Planner) */}
+        {redmaxFakten(db).length > 0 && (
+          <div className="wow-card" style={{ padding: 14, marginTop: 12 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>🧠 Was RED gelernt hat</div>
+            {redmaxFakten(db).map((f, i) => (
+              <div key={i} style={{ fontSize: 11.5, opacity: 0.85, padding: "2px 0", borderBottom: "1px solid rgba(255,255,255,.06)" }}>{f}</div>
+            ))}
+            <div style={{ fontSize: 10.5, opacity: 0.5, marginTop: 6 }}>Diese Fakten liegen im Langzeit-Gedächtnis und fließen automatisch in die Planung künftiger Ziele.</div>
           </div>
         )}
 
