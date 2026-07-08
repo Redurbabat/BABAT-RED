@@ -1,0 +1,225 @@
+import { useState } from "react";
+import { useDB } from "../../../hooks/useDB";
+import { dbStore, uid } from "../../../database/store";
+import type { TabId } from "../../../app/redOsSpaces";
+import type { RedMaxRun } from "../../../database/schema";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { GlowRing } from "../../../components/wow/WowBits";
+import {
+  leseRedMax,
+  aktuellerRun,
+  starteRun,
+  speicherePlan,
+  genehmigePlan,
+  verwerfeRun,
+  markiereFehler,
+  loescheRun,
+  versteheZiel,
+  PHASEN,
+  phasenIndex,
+  fortschrittProzent,
+} from "./services/RedMaxService";
+
+const AKZENT = "#ef4444";
+
+/* ============================================================
+ * 🟥 RED MAX — Autonomous AI Development OS.
+ * Ziel eingeben → ▶ Start → RED versteht & plant (Planner) → Plan genehmigen.
+ * Bauen/Verify/Bericht folgen additiv. Gate-getrieben, nachvollziehbar,
+ * mit Freigaben — der Nutzer behält die Kontrolle. Kein Wall-Clock-Daemon.
+ * ============================================================ */
+export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
+  const [db, update] = useDB();
+  const rm = leseRedMax(db);
+  const run = aktuellerRun(db);
+  const [ziel, setZiel] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const starten = async () => {
+    const z = ziel.trim();
+    if (!z || busy) return;
+    const id = uid();
+    update(starteRun(id, z));
+    setZiel("");
+    setBusy(true);
+    try {
+      const plan = await versteheZiel(dbStore.getSnapshot(), z);
+      update(speicherePlan(id, plan));
+      showToast("🗺 Plan bereit — bitte prüfen & genehmigen");
+    } catch (e) {
+      update(markiereFehler(id, e instanceof Error ? e.message : "Planer-Fehler"));
+      showToast(e instanceof Error ? e.message : "Planer-Fehler");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pct = fortschrittProzent(run);
+
+  return (
+    <div style={{ position: "relative", minHeight: "60vh" }}>
+      <AuroraBackground accent={AKZENT} />
+      <div style={{ position: "relative", maxWidth: 960, margin: "0 auto", padding: "4px 2px 24px" }}>
+        <div style={{ marginBottom: 14 }}>
+          <h1 style={{ margin: 0, fontSize: 24 }}>🟥 RED MAX</h1>
+          <div style={{ fontSize: 12.5, opacity: 0.65 }}>
+            Autonomes AI-Development-OS: Ziel eingeben, RED versteht · plant · baut · verifiziert · berichtet —
+            mit Freigaben, damit du die Kontrolle behältst. Kein Server, kein Dauer-Daemon.
+          </div>
+        </div>
+
+        {/* Ziel-Eingabe + Start */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+          <textarea
+            value={ziel}
+            onChange={(e) => setZiel(e.target.value)}
+            placeholder="Ziel eingeben — z. B. Mach RED Lexis zur besten Sprachlern-App / Verbessere das gesamte Projekt"
+            rows={2}
+            style={{ width: "100%", resize: "vertical", background: "rgba(0,0,0,.25)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, padding: 10, fontSize: 13.5 }}
+          />
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button className="wow-btn" onClick={starten} disabled={busy || !ziel.trim()}>{busy ? "Planer denkt…" : "▶ Start"}</button>
+            <span style={{ fontSize: 11, opacity: 0.5 }}>Planung über deinen konfigurierten KI-Anbieter (RED AI).</span>
+          </div>
+        </div>
+
+        {/* Aktueller Run */}
+        {run && (
+          <div className="wow-card" style={{ padding: 16, marginBottom: 12 }}>
+            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
+              <GlowRing value={pct} size={96} color={AKZENT} label={`${pct}%`} sub={statusLabel(run)} />
+              <div style={{ flex: 1, minWidth: 220 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{run.ziel}</div>
+                <PhasenStepper phase={run.phase} />
+              </div>
+            </div>
+
+            {run.status === "fehler" && (
+              <div style={{ marginTop: 12, fontSize: 12.5, color: "#f7a8cf" }}>
+                ⚠️ {run.log[0]?.text}
+                <button className="wow-chip" style={{ marginLeft: 8 }} onClick={() => onNavigate("redai")}>KI einrichten</button>
+              </div>
+            )}
+
+            {run.plan && (
+              <div style={{ marginTop: 14 }}>
+                <PlanAnsicht plan={run.plan} />
+                {run.status === "warte_freigabe" && run.phase === "plan" && (
+                  <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                    <button className="wow-btn" onClick={() => { update(genehmigePlan(run.id)); showToast("✅ Plan genehmigt"); }}>✅ Plan genehmigen</button>
+                    <button className="wow-chip" onClick={() => { update(verwerfeRun(run.id)); showToast("Verworfen"); }}>❌ Verwerfen</button>
+                  </div>
+                )}
+                {run.phase === "bauen" && run.status === "laufend" && (
+                  <div className="wow-card" style={{ padding: 12, marginTop: 12, fontSize: 12.5, opacity: 0.85 }}>
+                    🔨 Plan genehmigt. Die autonome Ausführung (Bauen → Verify → Bericht) über RED Code folgt im nächsten Ausbauschritt.
+                    Solange RED MAX nichts ausführt, wird auch nichts geschrieben.
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Verlauf */}
+        {rm.runs.length > 0 && (
+          <div className="wow-card" style={{ padding: 14 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 8 }}>Verlauf ({rm.runs.length})</div>
+            {rm.runs.map((r) => (
+              <div key={r.id} style={{ display: "flex", gap: 8, alignItems: "center", padding: "4px 2px", borderBottom: "1px solid rgba(255,255,255,.06)" }}>
+                <span style={{ fontSize: 11 }}>{PHASEN[phasenIndex(r.phase)]?.icon}</span>
+                <span style={{ fontSize: 12.5, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.ziel}</span>
+                <span className="wow-chip" style={{ fontSize: 10 }}>{statusLabel(r)}</span>
+                <span style={{ fontSize: 10.5, opacity: 0.5 }}>{new Date(r.zeit).toLocaleDateString("de-CH")}</span>
+                <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => update(loescheRun(r.id))}>✕</button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 14 }}>
+          „Kein Agent ohne Trace, kein Commit ohne Verifier, keine Autonomie ohne Ledger." — RED MAX macht genau das sichtbar.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function statusLabel(run: RedMaxRun): string {
+  switch (run.status) {
+    case "laufend": return run.phase === "bauen" ? "bereit" : "läuft";
+    case "warte_freigabe": return "Freigabe nötig";
+    case "fertig": return "fertig";
+    case "verworfen": return "verworfen";
+    case "fehler": return "Fehler";
+  }
+}
+
+function PhasenStepper({ phase }: { phase: RedMaxRun["phase"] }) {
+  const aktiv = phasenIndex(phase);
+  return (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      {PHASEN.map((p, i) => {
+        const zustand = i < aktiv ? "fertig" : i === aktiv ? "aktiv" : "offen";
+        return (
+          <span
+            key={p.id}
+            className="wow-chip"
+            style={{
+              fontSize: 11,
+              opacity: zustand === "offen" ? 0.4 : 1,
+              background: zustand === "aktiv" ? "rgba(239,68,68,.22)" : zustand === "fertig" ? "rgba(74,222,128,.14)" : undefined,
+            }}
+          >
+            {p.icon} {p.label}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function PlanAnsicht({ plan }: { plan: NonNullable<RedMaxRun["plan"]> }) {
+  return (
+    <div>
+      {(plan.vorhanden || plan.fehlt) && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 8, marginBottom: 10 }}>
+          {plan.vorhanden && <Info titel="Vorhanden" text={plan.vorhanden} />}
+          {plan.fehlt && <Info titel="Fehlt" text={plan.fehlt} />}
+        </div>
+      )}
+      {plan.module.length > 0 && (
+        <div style={{ marginBottom: 10, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+          <span style={{ fontSize: 11.5, opacity: 0.6 }}>Module:</span>
+          {plan.module.map((m, i) => <span key={i} className="wow-chip" style={{ fontSize: 11 }}>{m}</span>)}
+        </div>
+      )}
+      <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>Plan ({plan.schritte.length} Schritte)</div>
+      {plan.schritte.map((s, i) => (
+        <div key={i} style={{ padding: "5px 2px", borderBottom: "1px solid rgba(255,255,255,.06)" }}>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <span style={{ fontSize: 11, opacity: 0.5 }}>{i + 1}.</span>
+            <span className="wow-chip" style={{ fontSize: 10 }}>{s.werkzeug}</span>
+            <b style={{ fontSize: 12.5 }}>{s.titel}</b>
+            {s.pfad && <code style={{ fontSize: 11, opacity: 0.65 }}>{s.pfad}</code>}
+          </div>
+          {s.begruendung && <div style={{ fontSize: 11.5, opacity: 0.6, marginLeft: 22 }}>{s.begruendung}</div>}
+        </div>
+      ))}
+      {plan.risiken.length > 0 && (
+        <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>
+          <span style={{ opacity: 0.6 }}>⚠️ Risiken:</span> {plan.risiken.join(" · ")}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Info({ titel, text }: { titel: string; text: string }) {
+  return (
+    <div className="wow-card" style={{ padding: 10 }}>
+      <div style={{ fontSize: 10.5, opacity: 0.55, textTransform: "uppercase", letterSpacing: 0.5 }}>{titel}</div>
+      <div style={{ fontSize: 12.5 }}>{text}</div>
+    </div>
+  );
+}

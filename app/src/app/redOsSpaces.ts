@@ -175,6 +175,7 @@ export type TabId =
   | "trust"
   | "conductor"
   | "redos"
+  | "redmax"
   | "skills"
   | "realm"
   | "autokarten"
@@ -342,6 +343,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   trust: "council",
   conductor: "council",
   redos: "council",
+  redmax: "council",
   skills: "council",
 };
 

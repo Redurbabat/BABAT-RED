@@ -1,0 +1,179 @@
+/* ============================================================
+ * 🟥 RED MAX — Autonomous AI Development OS (Orchestrator)
+ *
+ * KEIN Chat: der Nutzer gibt ein Ziel („Mach RED Lexis besser") + ▶ Start,
+ * RED zerlegt es (Planner), plant, baut, verifiziert und berichtet — mit
+ * Freigabe-Gates (Plan genehmigen, Übernehmen/Verwerfen). Kein Wall-Clock-
+ * Daemon: schritt-/gate-getrieben. Nutzt die bestehenden Systeme (RED Trust
+ * als Verify-Gate, RED Code als Builder, Sidecars als Research) — nichts doppelt.
+ *
+ * Teil 1: Kern-State + realer Planner (kiChat→JSON) + Freigabe-Gate „Plan".
+ * Bauen/Verify/Report kommen additiv in Teil 2–4.
+ * ============================================================ */
+import type { DB, RedMaxState, RedMaxRun, RedMaxPlan, RedMaxPhase } from "../../../../database/schema";
+import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
+import { ollamaEinzelAnfrage } from "../../agenten/services/OllamaService";
+import { findAgent } from "../../agenten/data/agents";
+
+export type { RedMaxRun, RedMaxPlan };
+
+const CAP = 20; // Runs im Verlauf
+
+export const PHASEN: { id: RedMaxPhase; label: string; icon: string }[] = [
+  { id: "verstehen", label: "Verstehen", icon: "🧠" },
+  { id: "research", label: "Research", icon: "🌍" },
+  { id: "plan", label: "Plan", icon: "🗺" },
+  { id: "bauen", label: "Bauen", icon: "🔨" },
+  { id: "verify", label: "Verify", icon: "🛡" },
+  { id: "bericht", label: "Bericht", icon: "📋" },
+];
+
+/* ===== State (selbstheilend, Muster conductorState) ===== */
+export function redmaxState(db: DB): RedMaxState {
+  const r = ros(db);
+  if (!r.redmax) r.redmax = { runs: [] };
+  if (!Array.isArray(r.redmax.runs)) r.redmax.runs = [];
+  return r.redmax;
+}
+export function leseRedMax(db: DB): RedMaxState {
+  return leseRedOs(db).redmax ?? { runs: [] };
+}
+export function aktuellerRun(db: DB): RedMaxRun | null {
+  return leseRedMax(db).runs[0] ?? null;
+}
+function findeRun(s: RedMaxState, id: string): RedMaxRun | undefined {
+  return s.runs.find((r) => r.id === id);
+}
+function protokoll(run: RedMaxRun, text: string) {
+  run.log = [{ zeit: new Date().toISOString(), text }, ...(run.log || [])].slice(0, 40);
+}
+
+/* ===== Run-Lebenszyklus (Mutatoren) ===== */
+/** Neuen Run starten (Phase „verstehen"). `id` vom Aufrufer (uid()), damit die
+ * anschließende async Planner-Antwort demselben Run zugeordnet werden kann. */
+export function starteRun(id: string, ziel: string) {
+  return (db: DB) => {
+    const s = redmaxState(db);
+    const run: RedMaxRun = {
+      id,
+      ziel: ziel.trim().slice(0, 400),
+      status: "laufend",
+      phase: "verstehen",
+      schritte: [],
+      log: [{ zeit: new Date().toISOString(), text: "Ziel erhalten — Planner startet." }],
+      zeit: new Date().toISOString(),
+    };
+    s.runs = [run, ...s.runs].slice(0, CAP);
+  };
+}
+
+/** Plan (Planner-Ergebnis) speichern → Gate „Plan genehmigen". */
+export function speicherePlan(id: string, plan: RedMaxPlan) {
+  return (db: DB) => {
+    const run = findeRun(redmaxState(db), id);
+    if (!run) return;
+    run.plan = plan;
+    run.phase = "plan";
+    run.status = "warte_freigabe";
+    protokoll(run, `Plan erstellt: ${plan.schritte.length} Schritte, ${plan.module.length} Module.`);
+  };
+}
+
+/** Plan genehmigen → Phase „bauen" (Ausführung folgt in Teil 3). */
+export function genehmigePlan(id: string) {
+  return (db: DB) => {
+    const run = findeRun(redmaxState(db), id);
+    if (!run || !run.plan) return;
+    run.schritte = run.plan.schritte.map((s) => ({ titel: s.titel, werkzeug: s.werkzeug, pfad: s.pfad, status: "offen" }));
+    run.phase = "bauen";
+    run.status = "laufend";
+    protokoll(run, "Plan genehmigt — bereit zum Bauen.");
+  };
+}
+
+export function verwerfeRun(id: string) {
+  return (db: DB) => {
+    const run = findeRun(redmaxState(db), id);
+    if (!run) return;
+    run.status = "verworfen";
+    protokoll(run, "Run verworfen.");
+  };
+}
+
+export function markiereFehler(id: string, text: string) {
+  return (db: DB) => {
+    const run = findeRun(redmaxState(db), id);
+    if (!run) return;
+    run.status = "fehler";
+    protokoll(run, "Fehler: " + text.slice(0, 200));
+  };
+}
+
+export function loescheRun(id: string) {
+  return (db: DB) => {
+    const s = redmaxState(db);
+    s.runs = s.runs.filter((r) => r.id !== id);
+  };
+}
+
+/* ===== Planner — versteht das Ziel und erstellt einen Plan (kiChat → JSON) ===== */
+export async function versteheZiel(db: DB, ziel: string): Promise<RedMaxPlan> {
+  const atlas = findAgent("cto");
+  const system = [
+    `Du bist ${atlas?.name ?? "ATLAS"}, der Planer & Architekt von BABAT RED (einer lokal-first React/TypeScript-PWA).`,
+    `Zerlege das Ziel des Nutzers in einen konkreten, umsetzbaren Plan für ein lokales Code-Projekt.`,
+    `Antworte AUSSCHLIESSLICH mit EINEM JSON-Objekt in genau diesem Format:`,
+    `{"ziel":"<präzises Ziel>","module":["betroffenes Modul", "..."],"vorhanden":"<was existiert schon>","fehlt":"<was fehlt>","risiken":["Risiko", "..."],"schritte":[{"titel":"<kurz>","werkzeug":"edit|create|analyse","pfad":"relativer/pfad.ts","begruendung":"<warum>"}]}`,
+    `Höchstens 8 Schritte, konkret und in sinnvoller Reihenfolge. Deutsch. KEINE Einleitung, KEIN Text drumherum — nur das JSON-Objekt.`,
+  ].join("\n");
+  const frage = `Ziel des Nutzers: ${ziel.trim().slice(0, 600)}`;
+  const antwort = await ollamaEinzelAnfrage(db, system, frage);
+  const plan = ziehPlan(antwort, ziel);
+  if (!plan.schritte.length) throw new Error("Der Planer hat keinen verwertbaren Plan geliefert. Bitte KI-Anbieter prüfen (RED AI) oder Ziel schärfer formulieren.");
+  return plan;
+}
+
+/** Robuste JSON-Extraktion (Muster parseKarten): erstes {...} greifen und parsen. */
+export function ziehPlan(text: string, ziel: string): RedMaxPlan {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  const leer: RedMaxPlan = { ziel, module: [], vorhanden: "", fehlt: "", risiken: [], schritte: [] };
+  if (start < 0 || end <= start) return leer;
+  try {
+    const o = JSON.parse(text.slice(start, end + 1)) as Record<string, unknown>;
+    const strArr = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").map((x) => x.trim()).filter(Boolean) : []);
+    const schritte = Array.isArray(o.schritte)
+      ? (o.schritte as unknown[])
+          .map((x) => {
+            const s = x as Record<string, unknown>;
+            const titel = typeof s.titel === "string" ? s.titel.trim() : "";
+            const werkzeug = typeof s.werkzeug === "string" ? s.werkzeug.trim() : "analyse";
+            const pfad = typeof s.pfad === "string" ? s.pfad.trim() : undefined;
+            const begruendung = typeof s.begruendung === "string" ? s.begruendung.trim() : undefined;
+            return { titel, werkzeug, pfad, begruendung };
+          })
+          .filter((s) => s.titel)
+          .slice(0, 8)
+      : [];
+    return {
+      ziel: typeof o.ziel === "string" && o.ziel.trim() ? o.ziel.trim() : ziel,
+      module: strArr(o.module),
+      vorhanden: typeof o.vorhanden === "string" ? o.vorhanden.trim() : "",
+      fehlt: typeof o.fehlt === "string" ? o.fehlt.trim() : "",
+      risiken: strArr(o.risiken),
+      schritte,
+    };
+  } catch {
+    return leer;
+  }
+}
+
+/* ===== Fortschritt (für Dashboard) ===== */
+export function phasenIndex(phase: RedMaxPhase): number {
+  return Math.max(0, PHASEN.findIndex((p) => p.id === phase));
+}
+export function fortschrittProzent(run: RedMaxRun | null): number {
+  if (!run) return 0;
+  if (run.status === "fertig") return 100;
+  return Math.round((phasenIndex(run.phase) / (PHASEN.length - 1)) * 100);
+}

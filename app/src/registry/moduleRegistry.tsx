@@ -145,6 +145,7 @@ const RedTwin = lazy(() => import("../apps/brain/twin/RedTwin").then((m) => ({ d
 const RedZeitmaschine = lazy(() => import("../apps/home/zeitmaschine/RedZeitmaschine").then((m) => ({ default: m.RedZeitmaschine })));
 const RedEnergy = lazy(() => import("../apps/home/energie/RedEnergy").then((m) => ({ default: m.RedEnergy })));
 const RedOps = lazy(() => import("../apps/ai/ops/RedOps").then((m) => ({ default: m.RedOps })));
+const RedMax = lazy(() => import("../apps/ai/redmax/RedMax").then((m) => ({ default: m.RedMax })));
 const RedTrust = lazy(() => import("../apps/ai/trust/RedTrust").then((m) => ({ default: m.RedTrust })));
 const RedConductor = lazy(() => import("../apps/ai/conductor/RedConductor").then((m) => ({ default: m.RedConductor })));
 const RedOsCockpit = lazy(() => import("../apps/ai/cockpit/RedOsCockpit").then((m) => ({ default: m.RedOsCockpit })));
@@ -252,6 +253,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   gedankenkette: (c) => <RedThinkingGraph showToast={c.showToast} onNavigate={c.navigate} />,
   entscheidung: (c) => <RedDecisionSim showToast={c.showToast} onNavigate={c.navigate} />,
   ops: (c) => <RedOps showToast={c.showToast} onNavigate={c.navigate} />,
+  redmax: (c) => <RedMax showToast={c.showToast} onNavigate={c.navigate} />,
   trust: (c) => <RedTrust showToast={c.showToast} onNavigate={c.navigate} />,
   conductor: (c) => <RedConductor showToast={c.showToast} onNavigate={c.navigate} />,
   redos: (c) => <RedOsCockpit showToast={c.showToast} onNavigate={c.navigate} />,
