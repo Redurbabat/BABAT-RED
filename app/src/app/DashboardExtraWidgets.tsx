@@ -7,6 +7,11 @@ import { calcStreak, toggleGewohnheit } from "../apps/projects/gewohnheiten/serv
 import type { TabId } from "./redOsSpaces";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
 import { leseLexis } from "../apps/learning/lexis/services/LexisService";
+import { berechneVermoegen, sparquote } from "../apps/finance/finanzen/services/VermoegenService";
+import { computeTotals } from "../apps/finance/finanzen/services/FinanzenService";
+import { faelligeWiederkehrende } from "../apps/finance/finanzen/services/WiederkehrendService";
+import { sparplanFaellig } from "../apps/finance/finanzen/services/SparzielService";
+import { formatCHF } from "../utils/format";
 
 /* ============================================================
  * 🧩 Zusatz-Widgets fürs Dashboard (Widget-Editor-Registry):
@@ -159,6 +164,46 @@ export function LifeScoreWidget({ onNavigate }: { onNavigate: (t: TabId) => void
         </div>
         <button className="wow-chip" onClick={(e) => { e.stopPropagation(); onNavigate("erfolge"); }}>Erfolge ›</button>
       </div>
+    </TiltCard>
+  );
+}
+
+/* 💰 Finanzen: Nettovermögen + Monatsbilanz + fällige geplante Posten —
+ * rein lesend aus VermoegenService/FinanzenService/WiederkehrendService. */
+export function FinanzenWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const v = berechneVermoegen(db);
+  const ym = iso(new Date()).slice(0, 7);
+  const monat = computeTotals(db.finanzen.eintraege.filter((e) => e.date?.startsWith(ym)));
+  const quote = sparquote(db, ym);
+  const faellig =
+    faelligeWiederkehrende(db).length +
+    (db.finanzenExtra.sparZiele || []).filter((z) => sparplanFaellig(z)).length;
+  const hatDaten = v.netto !== 0 || db.finanzen.eintraege.length > 0;
+  return (
+    <TiltCard intensity={6} glow={false} onClick={() => onNavigate("finanzen")}>
+      <h3 className="wow-section-title" style={{ marginTop: 0 }}>💰 Finanzen</h3>
+      {hatDaten ? (
+        <div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: v.netto >= 0 ? "#3fb950" : "#e5534b" }}>
+            {formatCHF(v.netto)}
+          </div>
+          <small style={{ opacity: 0.7 }}>Nettovermögen</small>
+          <div style={{ fontSize: 13, marginTop: 6 }}>
+            Monat: <span style={{ color: monat.bilanz >= 0 ? "#3fb950" : "#e5534b", fontWeight: 650 }}>
+              {monat.bilanz >= 0 ? "+" : ""}{formatCHF(monat.bilanz)}
+            </span>
+            {quote !== null && <span style={{ opacity: 0.7 }}> · Sparquote {quote}%</span>}
+          </div>
+          {faellig > 0 && (
+            <div style={{ fontSize: 12, color: "#e8b339", marginTop: 4 }}>
+              ⏰ {faellig} geplante Buchung{faellig === 1 ? "" : "en"} fällig
+            </div>
+          )}
+        </div>
+      ) : (
+        <small style={{ opacity: 0.65 }}>Noch keine Finanzdaten — starte in CHF Finanzen.</small>
+      )}
     </TiltCard>
   );
 }

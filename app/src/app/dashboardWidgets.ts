@@ -9,7 +9,7 @@ import type { DB } from "../database/schema";
  * App-Update kann das Dashboard des Nutzers nie kaputt machen.
  * ============================================================ */
 
-export type WidgetId = "heute" | "schnell" | "backup" | "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele" | "recall" | "arena" | "lifescore" | "wortdestages";
+export type WidgetId = "heute" | "schnell" | "backup" | "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele" | "recall" | "arena" | "lifescore" | "wortdestages" | "finanzen";
 export type WidgetGroesse = "halb" | "voll";
 export type WidgetConfig = { id: WidgetId; an: boolean; groesse: WidgetGroesse };
 
@@ -30,6 +30,7 @@ export const WIDGET_META: Record<WidgetId, { label: string; ico: string }> = {
   arena: { label: "Arena-Highscore", ico: "🎮" },
   lifescore: { label: "LifeScore", ico: "🏅" },
   wortdestages: { label: "Wort des Tages", ico: "🗣" },
+  finanzen: { label: "Finanzen", ico: "💰" },
 };
 
 const STANDARD: WidgetConfig[] = [
@@ -46,6 +47,7 @@ const STANDARD: WidgetConfig[] = [
   { id: "recall", an: true, groesse: "halb" },
   { id: "lifescore", an: true, groesse: "halb" },
   { id: "wortdestages", an: true, groesse: "halb" },
+  { id: "finanzen", an: true, groesse: "halb" },
   { id: "arena", an: false, groesse: "halb" },
   { id: "ceo", an: true, groesse: "voll" },
   { id: "spaces", an: true, groesse: "voll" },
