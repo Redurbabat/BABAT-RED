@@ -121,6 +121,7 @@ const VALID_TABS: TabId[] = [
   "recall",
   "exam",
   "path",
+  "lernstoff",
   "intima",
   "discover",
   "memory",

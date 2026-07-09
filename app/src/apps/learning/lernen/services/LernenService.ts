@@ -3,6 +3,7 @@ import { uid } from "../../../../database/store";
 import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
 import { ros } from "../../../brain/wissen/services/WissenService";
+import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
 
 /* ============================================================
  * RED OS — Lernen: der Weg zur Note 6.
@@ -63,6 +64,38 @@ export function delLernplan(id: string) {
   };
 }
 
+/** KI-Ziel-Lernplan (#1): aus einem freien Ziel einen Wochenplan generieren.
+ * Reine Ableitung über den KI-Choke-Point; gibt Roh-Einträge zurück (der Aufrufer
+ * legt sie via addLernplan an). Robuste JSON-Extraktion, klare Fehler. */
+export interface ZielPlanEintrag { thema: string; wochentag: number; minuten: number; }
+export async function kiZielPlan(db: DB, ziel: string): Promise<ZielPlanEintrag[]> {
+  if (ziel.trim().length < 4) throw new Error("Bitte ein konkretes Ziel angeben, z. B. in 4 Wochen fit für die Mathe-Prüfung.");
+  const system = [
+    "Du bist ein Lerncoach. Erstelle aus dem Ziel einen konkreten, verteilten Wochen-Lernplan.",
+    'Antworte AUSSCHLIESSLICH mit einem JSON-Array, jedes Element {"thema":"...","wochentag":0,"minuten":30}.',
+    "wochentag: 1=Mo, 2=Di, 3=Mi, 4=Do, 5=Fr, 6=Sa, 0=So. minuten zwischen 15 und 90.",
+    "4–8 Einträge, sinnvoll über die Woche verteilt. Deutsch. Kein Text ausser dem JSON-Array.",
+  ].join("\n");
+  const antwort = await ollamaEinzelAnfrage(db, system, `Ziel: ${ziel.slice(0, 400)}`);
+  const start = antwort.indexOf("[");
+  const ende = antwort.lastIndexOf("]");
+  if (start < 0 || ende <= start) throw new Error("Die KI hat keinen verwertbaren Plan geliefert. Ist ein KI-Anbieter eingerichtet (RED AI)?");
+  let roh: unknown;
+  try { roh = JSON.parse(antwort.slice(start, ende + 1)); } catch { throw new Error("Der KI-Plan war kein gültiges JSON. Versuch es nochmal."); }
+  if (!Array.isArray(roh)) throw new Error("Der KI-Plan hatte das falsche Format.");
+  const plan = roh
+    .map((e) => e as Record<string, unknown>)
+    .filter((e) => typeof e.thema === "string" && (e.thema as string).trim())
+    .map((e) => ({
+      thema: String(e.thema).slice(0, 80),
+      wochentag: Math.max(0, Math.min(6, Math.round(Number(e.wochentag) || 0))),
+      minuten: Math.max(15, Math.min(90, Math.round(Number(e.minuten) || 30))),
+    }))
+    .slice(0, 10);
+  if (!plan.length) throw new Error("Der KI-Plan enthielt keine gültigen Einträge.");
+  return plan;
+}
+
 export function lernplanHeute(plan: LernplanEintrag[], d = new Date()): LernplanEintrag[] {
   return plan.filter((e) => e.wochentag === d.getDay());
 }
@@ -84,13 +117,54 @@ function mischen<T>(arr: T[]): T[] {
   return a;
 }
 
-/** Multiple-Choice-Quiz: Frage = Vorderseite, Optionen = echte Rückseite + 3 fremde. */
-export function baueQuiz(karten: Flashcard[], fachId: string | null, anzahl = 10): QuizFrage[] {
+/* ===== Adaptive Schwierigkeit (#3) =====
+ * niveau 1 = leicht (1 Distraktor / 2 Optionen), 2 = mittel (3 / 4), 3 = schwer
+ * (5 / 6, mit „ähnlichen" Distraktoren = näher an der Länge der richtigen Antwort,
+ * also schwerer zu unterscheiden). Deterministisch, kein Netz. */
+export type QuizNiveau = 1 | 2 | 3;
+export const NIVEAU_LABEL: Record<QuizNiveau, string> = { 1: "leicht", 2: "mittel", 3: "schwer" };
+
+function distraktorAnzahl(niveau: QuizNiveau): number {
+  return niveau <= 1 ? 1 : niveau >= 3 ? 5 : 3;
+}
+
+/** Baut EINE Quiz-Frage aus einem Karten-Pool auf dem gewünschten Niveau. */
+export function baueFrage(pool: Flashcard[], niveau: QuizNiveau = 2): QuizFrage | null {
+  const gueltig = pool.filter((k) => k.front.trim() && k.back.trim());
+  if (gueltig.length < 2) return null;
+  const k = gueltig[Math.floor(Math.random() * gueltig.length)];
+  const anzahl = Math.min(distraktorAnzahl(niveau), gueltig.length - 1);
+  let kandidaten = gueltig.filter((x) => x.id !== k.id && x.back !== k.back);
+  if (niveau >= 3) {
+    // schwer: bevorzuge Distraktoren mit ähnlicher Länge (schwerer zu erkennen)
+    kandidaten = [...kandidaten].sort((a, b) => Math.abs(a.back.length - k.back.length) - Math.abs(b.back.length - k.back.length));
+  } else {
+    kandidaten = mischen(kandidaten);
+  }
+  const falsche = kandidaten.slice(0, anzahl).map((x) => x.back);
+  const optionen = mischen([k.back, ...falsche]);
+  return { karteId: k.id, frage: k.front, optionen, richtig: optionen.indexOf(k.back) };
+}
+
+/** Passt das Niveau nach einer Antwort an: 2× richtig in Folge → schwerer, Fehler → leichter. */
+export function passeNiveauAn(niveau: QuizNiveau, warRichtig: boolean, serie: number): { niveau: QuizNiveau; serie: number } {
+  if (warRichtig) {
+    const neueSerie = serie + 1;
+    if (neueSerie >= 2 && niveau < 3) return { niveau: (niveau + 1) as QuizNiveau, serie: 0 };
+    return { niveau, serie: neueSerie };
+  }
+  if (niveau > 1) return { niveau: (niveau - 1) as QuizNiveau, serie: 0 };
+  return { niveau, serie: 0 };
+}
+
+/** Multiple-Choice-Quiz: Frage = Vorderseite, Optionen = echte Rückseite + fremde (Niveau-abhängig). */
+export function baueQuiz(karten: Flashcard[], fachId: string | null, anzahl = 10, niveau: QuizNiveau = 2): QuizFrage[] {
   const pool = karten.filter((k) => (!fachId || k.fachId === fachId) && k.front.trim() && k.back.trim());
   if (pool.length < 2) return [];
+  const anz = distraktorAnzahl(niveau);
   const fragen = mischen(pool).slice(0, anzahl);
   return fragen.map((k) => {
-    const falsche = mischen(pool.filter((x) => x.id !== k.id && x.back !== k.back)).slice(0, 3).map((x) => x.back);
+    const falsche = mischen(pool.filter((x) => x.id !== k.id && x.back !== k.back)).slice(0, anz).map((x) => x.back);
     const optionen = mischen([k.back, ...falsche]);
     return { karteId: k.id, frage: k.front, optionen, richtig: optionen.indexOf(k.back) };
   });
