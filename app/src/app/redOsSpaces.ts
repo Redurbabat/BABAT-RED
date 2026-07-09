@@ -192,6 +192,9 @@ export type TabId =
   | "inventar"
   | "challenges"
   | "lifegps"
+  | "lexisstats"
+  | "fehlerlog"
+  | "prompts"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -346,6 +349,9 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   inventar: "projects",
   challenges: "learning",
   lifegps: "dashboard",
+  lexisstats: "learning",
+  fehlerlog: "settings",
+  prompts: "council",
   entscheidung: "council",
   ops: "council",
   trust: "council",

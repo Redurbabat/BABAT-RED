@@ -1,0 +1,95 @@
+import { useMemo } from "react";
+import { useDB } from "../../../hooks/useDB";
+import type { TabId } from "../../../app/redOsSpaces";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { baueLexisStatistik } from "./services/LexisStatistikService";
+
+const AKZENT = "#f0a675";
+
+function Zahl({ label, wert, farbe }: { label: string; wert: string | number; farbe?: string }) {
+  return (
+    <div className="wow-card" style={{ padding: "10px 14px", textAlign: "center", minWidth: 90, flex: 1 }}>
+      <div style={{ fontSize: 20, fontWeight: 700, color: farbe ?? "inherit" }}>{wert}</div>
+      <div style={{ fontSize: 10.5, opacity: 0.6 }}>{label}</div>
+    </div>
+  );
+}
+
+export function RedLexisStatistik({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const s = useMemo(() => baueLexisStatistik(db), [db]);
+  const maxTag = Math.max(1, ...s.verlauf.map((v) => v.anzahl));
+
+  return (
+    <div style={{ position: "relative", minHeight: "60vh" }}>
+      <AuroraBackground accent={AKZENT} />
+      <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: 24 }}>📊 Lexis-Statistik</h1>
+            <div style={{ fontSize: 12.5, opacity: 0.65 }}>Dein Lernfortschritt ({s.sprache}) — rein lokal berechnet, ohne KI.</div>
+          </div>
+          <button className="wow-btn" onClick={() => onNavigate("lexis")}>🗣 Zu RED Lexis</button>
+        </div>
+
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+          <Zahl label="Wörter" wert={s.gesamt} />
+          <Zahl label="Gefestigt" wert={s.gefestigt} farbe="#34d399" />
+          <Zahl label="In Arbeit" wert={s.inArbeit} farbe="#fbbf24" />
+          <Zahl label="Neu" wert={s.neu} />
+          <Zahl label="Fällig heute" wert={s.faelligHeute} farbe={s.faelligHeute ? AKZENT : undefined} />
+          <Zahl label="🔥 Streak" wert={s.streak} />
+          <Zahl label="XP" wert={s.xp} />
+        </div>
+
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.75, marginBottom: 8 }}>
+            <b>Aktivität — letzte 28 Tage</b>
+            <span>Heute {s.heute} · Woche {s.woche} · Monat {s.monat}{s.rekordTag && s.rekordTag.anzahl > 0 ? ` · Rekord ${s.rekordTag.anzahl} (${s.rekordTag.datum.slice(5)})` : ""}</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 3, height: 64 }}>
+            {s.verlauf.map((v) => (
+              <div key={v.datum} title={`${v.datum}: ${v.anzahl}`}
+                style={{ flex: 1, minWidth: 4, height: `${Math.max(4, (v.anzahl / maxTag) * 100)}%`,
+                  background: v.anzahl ? AKZENT : "rgba(255,255,255,0.08)", borderRadius: 2 }} />
+            ))}
+          </div>
+        </div>
+
+        {s.themen.length > 0 && (
+          <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+            <b style={{ fontSize: 12.5 }}>Themen</b>
+            <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
+              {s.themen.map((t) => (
+                <div key={t.thema} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
+                  <span style={{ width: 120, opacity: 0.75, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.thema}</span>
+                  <div style={{ flex: 1, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+                    <div style={{ height: "100%", width: `${(t.gefestigt / Math.max(1, t.anzahl)) * 100}%`, background: "#34d399" }} />
+                  </div>
+                  <span style={{ opacity: 0.55, width: 70, textAlign: "right" }}>{t.gefestigt}/{t.anzahl}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {s.schwierige.length > 0 && (
+          <div className="wow-card" style={{ padding: 14 }}>
+            <b style={{ fontSize: 12.5 }}>🧗 Schwierige Wörter (zuletzt falsch)</b>
+            <div style={{ marginTop: 8, display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {s.schwierige.map((w) => (
+                <span key={w.id} className="wow-chip" title={w.uebers}>{w.wort} — {w.uebers}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {s.gesamt === 0 && (
+          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
+            Noch keine Wörter in dieser Sprache — starte in RED Lexis, dann wächst hier deine Statistik.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

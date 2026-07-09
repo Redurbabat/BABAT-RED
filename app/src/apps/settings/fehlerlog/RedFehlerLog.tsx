@@ -1,0 +1,45 @@
+import { useState } from "react";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { leseFehlerLog, leereFehlerLog } from "./services/FehlerLogService";
+
+const AKZENT = "#f87171";
+
+export function RedFehlerLog({ showToast }: { showToast: (m: string) => void }) {
+  const [stand, setStand] = useState(0); // erzwingt Re-Read nach Leeren
+  const eintraege = leseFehlerLog();
+  void stand;
+
+  return (
+    <div style={{ position: "relative", minHeight: "60vh" }}>
+      <AuroraBackground accent={AKZENT} />
+      <div style={{ position: "relative", maxWidth: 860, margin: "0 auto", padding: "4px 2px 24px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: 24 }}>🩺 Fehler-Log</h1>
+            <div style={{ fontSize: 12.5, opacity: 0.65 }}>Die letzten {eintraege.length} Fehler dieser App — nur lokal, nie im Backup, nie an KI.</div>
+          </div>
+          {eintraege.length > 0 && (
+            <button className="wow-btn" onClick={() => { leereFehlerLog(); setStand((s) => s + 1); showToast("Fehler-Log geleert"); }}>🗑 Leeren</button>
+          )}
+        </div>
+
+        {eintraege.length === 0 ? (
+          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
+            🟢 Keine Fehler aufgezeichnet — alles läuft rund.
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {eintraege.map((e, i) => (
+              <div key={i} className="wow-card" style={{ padding: 10, fontSize: 12, fontFamily: "ui-monospace, monospace" }}>
+                <div style={{ opacity: 0.55, fontSize: 10.5, marginBottom: 3 }}>
+                  {e.zeit.replace("T", " ").slice(0, 19)} · {e.art === "promise" ? "Promise" : "Fehler"}{e.quelle ? ` · ${e.quelle}` : ""}
+                </div>
+                <div style={{ wordBreak: "break-word" }}>{e.text}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

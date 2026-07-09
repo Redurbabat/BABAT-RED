@@ -4,10 +4,12 @@ import './index.css'
 import './wow.css'
 import './settings/redLook.css'
 import { applyLook } from './settings/redLook'
+import { installiereFehlerFang } from './apps/settings/fehlerlog/services/FehlerLogService'
 import App from './app/App.tsx'
 
 applyLook() // gespeicherten RED-Look sofort am <html> setzen (vor erstem Paint)
 
+installiereFehlerFang()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

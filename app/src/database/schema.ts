@@ -541,6 +541,18 @@ export interface RedOs {
   /** 🏁 RED Challenges (Blueprint LEX-007) — 30/60/100-Tage-Challenges,
    * ohne KI, tageweise abhakbar. Additiv/optional; selbstheilend. */
   challenges?: LernChallenge[];
+  /** 📚 RED Prompts (Blueprint AI-008) — persönliche Prompt-Bibliothek.
+   * Additiv/optional; selbstheilend im PromptService. */
+  prompts?: PromptVorlage[];
+}
+
+/** 📚 Eine gespeicherte Prompt-Vorlage (Blueprint AI-008). */
+export interface PromptVorlage {
+  id: string;
+  titel: string;
+  text: string;
+  tags: string[];
+  favorit: boolean;
 }
 
 /** 📦 Ein Gegenstand im Haushaltsinventar (Blueprint SPC-009). */

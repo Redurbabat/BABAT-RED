@@ -49,6 +49,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "lexis", label: "Lexis", icon: "🗣" },
       { tab: "flashcards", label: "Karten", icon: "🃏" },
       { tab: "challenges", label: "Challenges", icon: "🏁" },
+      { tab: "lexisstats", label: "Lexis-Statistik", icon: "📊" },
       { tab: "recall", label: "Recall", icon: "🔁" },
       { tab: "path", label: "Pfad", icon: "🧭" },
       { tab: "lernstoff", label: "Lernstoff", icon: "📥" },
@@ -178,6 +179,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "creator", label: "Creator", icon: "🎨" },
       { tab: "persona", label: "Persona", icon: "🎭" },
       { tab: "ops", label: "RED Ops", icon: "⚙️" },
+      { tab: "prompts", label: "Prompts", icon: "📚" },
       { tab: "trust", label: "RED Trust", icon: "🛡" },
       { tab: "conductor", label: "RED Conductor", icon: "🔁" },
       { tab: "skills", label: "RED Skills", icon: "🧩" },
@@ -206,6 +208,7 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "settings", label: "Übersicht", icon: "⚙️" },
       { tab: "einstellungen", label: "Einstellungen", icon: "🛠" },
+      { tab: "fehlerlog", label: "Fehler-Log", icon: "🩺" },
       { tab: "palette", label: "Palette", icon: "🎨" },
       { tab: "studio", label: "Studio", icon: "🎛" },
       { tab: "ecosystem", label: "Ecosystem", icon: "🌐" },
