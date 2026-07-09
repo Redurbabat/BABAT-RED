@@ -32,7 +32,12 @@ export interface ScanBefund {
 }
 
 const RE_TODO = /\b(TODO|FIXME|HACK|XXX|BUG)\b[:\s-]*(.*)/;
+/* Befund-Kappen: der Scan soll einen Überblick geben, keine erschöpfende Liste —
+ * und das Panel bleibt bei riesigen Projekten flüssig. Alle drei an einem Ort. */
 const TODO_MAX = 200;
+const FEHLENDE_IMPORTE_MAX = 100;
+const OHNE_TESTS_MAX = 60;
+const TODO_TEXT_MAX = 160;
 
 function dirname(p: string): string {
   const i = p.lastIndexOf("/");
@@ -87,7 +92,7 @@ export async function baueScan(root: FsDirHandle, baum: BaumKnoten[]): Promise<S
     for (let i = 0; i < zeilen.length; i++) {
       const m = zeilen[i].match(RE_TODO);
       if (m) {
-        todos.push({ pfad: d.pfad, zeile: i + 1, art: m[1], text: m[2].trim().slice(0, 160) });
+        todos.push({ pfad: d.pfad, zeile: i + 1, art: m[1], text: m[2].trim().slice(0, TODO_TEXT_MAX) });
         if (todos.length >= TODO_MAX) break;
       }
     }
@@ -124,8 +129,8 @@ export async function baueScan(root: FsDirHandle, baum: BaumKnoten[]): Promise<S
 
   return {
     todos,
-    fehlendeImporte: fehlendeImporte.slice(0, 100),
-    ohneTests: ohneTests.slice(0, 60),
+    fehlendeImporte: fehlendeImporte.slice(0, FEHLENDE_IMPORTE_MAX),
+    ohneTests: ohneTests.slice(0, OHNE_TESTS_MAX),
     grosse: index.grosse,
     ungenutzte: index.ungenutzteExporte,
   };

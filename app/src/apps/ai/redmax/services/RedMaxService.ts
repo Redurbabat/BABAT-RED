@@ -65,11 +65,17 @@ export const BUILTIN_VORLAGEN: RedMaxVorlage[] = [
 export function leseVorlagen(db: DB): RedMaxVorlage[] {
   return [...BUILTIN_VORLAGEN, ...(leseRedMax(db).vorlagen ?? [])];
 }
+/** Max. eigene Vorlagen — `neueVorlage` meldet über den Rückgabewert von
+ * `vorlagenVoll`, ob die Kappe erreicht ist (UI soll warnen statt still verlieren). */
+export const VORLAGEN_MAX = 30;
+export function vorlagenVoll(db: DB): boolean {
+  return (leseRedMax(db).vorlagen ?? []).length >= VORLAGEN_MAX;
+}
 export function neueVorlage(name: string, ziel: string, icon = "⭐") {
   return (db: DB) => {
     const s = redmaxState(db);
     if (!s.vorlagen) s.vorlagen = [];
-    s.vorlagen = [{ id: "eigen-" + uid(), name: name.trim().slice(0, 60), ziel: ziel.trim().slice(0, 400), icon, eigen: true }, ...s.vorlagen].slice(0, 30);
+    s.vorlagen = [{ id: "eigen-" + uid(), name: name.trim().slice(0, 60), ziel: ziel.trim().slice(0, 400), icon, eigen: true }, ...s.vorlagen].slice(0, VORLAGEN_MAX);
   };
 }
 export function loescheVorlage(id: string) {

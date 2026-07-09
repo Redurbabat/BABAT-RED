@@ -23,6 +23,7 @@ import {
   redmaxTier,
   leseVorlagen,
   neueVorlage,
+  vorlagenVoll,
   loescheVorlage,
   leseQueue,
   addAufgabe,
@@ -298,7 +299,11 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                 <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => { update(addAufgabe(ziel.trim(), "heute")); showToast("📌 In Queue (Heute)"); }}>＋ In Queue</button>
                 <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => {
                   const name = window.prompt("Als Skill/Vorlage speichern — Name:", ziel.trim().slice(0, 40));
-                  if (name && name.trim()) { update(neueVorlage(name.trim(), ziel.trim())); showToast("🧩 Als Skill gespeichert"); }
+                  if (name && name.trim()) {
+                    const voll = vorlagenVoll(dbStore.getSnapshot());
+                    update(neueVorlage(name.trim(), ziel.trim()));
+                    showToast(voll ? "🧩 Gespeichert — Kappe erreicht, älteste Vorlage wurde entfernt" : "🧩 Als Skill gespeichert");
+                  }
                 }}>🧩 Als Skill speichern</button>
               </>
             )}
