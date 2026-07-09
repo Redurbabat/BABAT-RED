@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:react/assets/ReasoningService-uWBCbeyB.js
 import{C as e,O as t,_ as n,b as r,c as i,d as a,f as o,h as s,o as c,u as l}from"./WissenService-BiBwfv7-.js";import{O as u}from"./LernenService-BBz5y_uy.js";import{t as d}from"./DiscoverService-GGkkhXBE.js";var f=e=>e.trim().toLowerCase();function p(e,t,n){let r=`## ${t}`,i=e.split(`
+========
+import{C as e,O as t,_ as n,b as r,c as i,d as a,f as o,h as s,o as c,u as l}from"./WissenService-BiBwfv7-.js";import{O as u}from"./LernenService-BBz5y_uy.js";import{t as d}from"./DiscoverService-fwNH2sfn.js";var f=e=>e.trim().toLowerCase();function p(e,t,n){let r=`## ${t}`,i=e.split(`
+>>>>>>>> origin/main:react/assets/ReasoningService-DrNmHXGH.js
 `),a=i.findIndex(e=>e.trim()===r),o=`${r}\n${n.trim()}`;if(a===-1)return`${e.trimEnd()}\n\n${o}\n`;let s=i.length;for(let e=a+1;e<i.length;e++)if(/^##\s/.test(i[e])){s=e;break}return[...i.slice(0,a),o,``,...i.slice(s)].join(`
 `).replace(/\n{3,}/g,`
 

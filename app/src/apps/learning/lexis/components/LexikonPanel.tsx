@@ -5,6 +5,7 @@ import {
 } from "../services/LexikonService";
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
+import { etymologieVon, ladeEtymologie } from "../services/EtymologieService";
 
 /* 📚 Basis-Lexikon-UI (Zwei-Schichten-Architektur):
  * 11.000+ KU- / 10.000+ DE-Einträge aus dem statischen Asset — durchsuchbar,
@@ -44,7 +45,7 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
   return (
     <div style={{ display: "grid", gap: 6 }}>
       <div style={{ fontSize: 11.5, opacity: 0.65, letterSpacing: "0.06em" }}>
-        📚 BASIS-LEXIKON · {daten.meta.anzahl.toLocaleString("de-CH")} EINTRÄGE ({richtung === "ku" ? "Kurmancî → Deutsch" : "Deutsch → Kurmancî"})
+        📚 BASIS-LEXIKON · {daten.meta.anzahl.toLocaleString("de-CH")} EINTRÄGE ({richtung === "ku" ? "Kurmancî → Deutsch" : richtung === "tr" ? "Türkçe → Deutsch" : "Deutsch → Kurmancî"})
         {suche.trim() ? ` · ${treffer.length}${treffer.length === 60 ? "+" : ""} Treffer` : ""}
       </div>
       {treffer.map((e) => (
@@ -56,6 +57,13 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
             <strong>{e.gen ? `${GEN_LABEL[e.gen] ?? ""} ` : ""}{e.w}</strong>
             <span style={{ opacity: 0.65 }}> — {e.ue.slice(0, 3).join(", ") || (e.en ? `(en) ${e.en.slice(0, 2).join(", ")}` : "")}</span>
           </div>
+          {/* 📊 LX-067: Häufigkeits-Chip — nur für wirklich häufige Wörter (Top 3000) */}
+          {e.rang !== undefined && e.rang <= 3000 && (
+            <span title={`Platz ${e.rang} der häufigsten ${richtung === "tr" ? "türkischen" : "deutschen"} Wörter (OpenSubtitles-Korpus)`}
+              style={{ fontSize: 10, fontWeight: 700, color: "#34d399", opacity: 0.85 }}>
+              Top {e.rang <= 500 ? 500 : e.rang <= 1500 ? 1500 : 3000}
+            </span>
+          )}
           {e.niveau && <span style={{ fontSize: 10.5, opacity: 0.6 }}>{e.niveau}</span>}
           {e.q?.includes("starter") && <span title="kuratierter Eintrag">⭐</span>}
         </button>
@@ -82,11 +90,17 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
   useEffect(() => {
     let aktiv = true;
     ladeBeispiele().then((ok) => { if (aktiv && ok) tickBsp((t) => t + 1); });
+    ladeEtymologie().then((ok) => { if (aktiv && ok) tickBsp((t) => t + 1); });
     return () => { aktiv = false; };
   }, []);
-  const kuLemma = richtung === "ku" ? eintrag.w : eintrag.ue[0] ?? eintrag.w;
-  const tatoeba = eintrag.bsp ? null : basisBeispiel(kuLemma);
-  const schonDrin = (db.redOs?.lexis?.sprachen["kurmanci"]?.woerter ?? [])
+  // Richtung ku/tr: Lemma ist das Zielsprachen-Wort; de: Übersetzung ist es.
+  const kuLemma = richtung === "de" ? eintrag.ue[0] ?? eintrag.w : eintrag.w;
+  const istTuerkisch = richtung === "tr";
+  // Etymologie + Tatoeba-Beispiele sind Kurmancî-Daten — für Türkisch tabu.
+  const etymologie = istTuerkisch ? null : etymologieVon(kuLemma);
+  const tatoeba = eintrag.bsp || istTuerkisch ? null : basisBeispiel(kuLemma);
+  const zielSprache = istTuerkisch ? "tr" : "kurmanci";
+  const schonDrin = (db.redOs?.lexis?.sprachen[zielSprache]?.woerter ?? [])
     .some((w) => w.wort.toLowerCase() === kuLemma.toLowerCase());
 
   const uebernehmen = (lernen: boolean) => {
@@ -104,6 +118,12 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
             <span style={{ fontSize: 12, opacity: 0.6 }}>
               📚 Basis-Lexikon{eintrag.art ? ` · ${eintrag.art}` : ""}{eintrag.thema ? ` · ${eintrag.thema}` : ""}
             </span>
+            {eintrag.rang !== undefined && (
+              <span title="Platz in der Häufigkeitsliste der deutschen Alltagssprache (OpenSubtitles-Korpus, CC-BY)"
+                style={{ fontSize: 11, fontWeight: 700, color: "#34d399" }}>
+                📊 Häufigkeit: Platz {eintrag.rang.toLocaleString("de-CH")}
+              </span>
+            )}
           </div>
           <div style={{ marginTop: 8, display: "grid", gap: 2 }}>
             {eintrag.ue.map((u) => <div key={u} style={{ fontSize: 16 }}>→ {u}</div>)}
@@ -117,6 +137,11 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
 
       {eintrag.aus && <p style={{ margin: "10px 0 0", fontSize: 13 }}>🗣 <strong>Aussprache:</strong> {eintrag.aus}</p>}
       {eintrag.so && <p style={{ margin: "8px 0 0", fontSize: 13 }}>🏔 <strong>Soranî:</strong> {eintrag.so}</p>}
+      {etymologie && (
+        <p style={{ margin: "8px 0 0", fontSize: 13, opacity: 0.8 }} title="Quelle: ku.wiktionary.org (CC BY-SA 4.0)">
+          🌱 {etymologie}
+        </p>
+      )}
       {eintrag.bsp && (
         <div style={{ marginTop: 10, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
           <div style={{ fontStyle: "italic" }}>„{eintrag.bsp}“</div>
@@ -141,13 +166,14 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
           </>
         )}
       </div>
-      {/* 🦁 KI-Hilfe auch für Basis-Einträge — gerade hier wertvoll,
-          weil die meisten keinen Beispielsatz mitbringen. */}
-      <LexisKiHilfe wort={kuLemma}
-        uebers={richtung === "ku" ? (eintrag.ue[0] ?? eintrag.en?.[0] ?? "") : eintrag.w} />
+      {/* 🦁 KI-Hilfe auch für Basis-Einträge — gerade hier wertvoll, weil die
+          meisten keinen Beispielsatz mitbringen. Der Assistent ist auf Kurdisch
+          spezialisiert — für Türkisch-Einträge ausgeblendet statt vorgetäuscht. */}
+      {!istTuerkisch && <LexisKiHilfe wort={kuLemma}
+        uebers={richtung === "ku" ? (eintrag.ue[0] ?? eintrag.en?.[0] ?? "") : eintrag.w} />}
 
       <p style={{ fontSize: 10.5, opacity: 0.45, margin: "10px 0 0" }}>
-        Eintrag aus FreeDict/Ferheng.org (GPL) — erst die Übernahme legt ihn in deiner lokalen DB ab.
+        Eintrag aus FreeDict{istTuerkisch ? "" : "/Ferheng.org"} (GPL) — erst die Übernahme legt ihn in deiner lokalen DB ab.
       </p>
     </div>
   );

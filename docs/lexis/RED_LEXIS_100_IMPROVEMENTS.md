@@ -84,8 +84,8 @@
 | LX-063 | Themen-Dossiers | Thema-Seite bündelt Wörter+Grammatik+Knoten+Texte | Alles an einem Ort | M | P2 | ✔ | lexis | — | ✅ (Welle 34)
 | LX-064 | Kampagnen aus Pfaden | Lernpfad → Kampagne (bestehendes System) generieren | Gamification | M | P2 | ✔ | lexis, lexisgraph | LX-001 | 🚫 ersetzt: Pfad-Checkliste (W26) deckt den Nutzen; dynamische Kampagnen = eigener Architektur-Entscheid
 | LX-065 | Dialekt-Schicht Soranî | Vorhandene Soranî-Varianten als eigene Ansicht | Dialekt-Brücke | M | P2 | ✔ | lexis | LX-005 | ✅ (Welle 34)
-| LX-066 | Etymologie-Feld | Kuratierte Herkunfts-Notizen an Basis-Wörtern (Asset) | Tiefe | L | P3 | ✔ | tools/lexikon | — | offen: braucht kuratierte Etymologie-Datenquelle (Asset-Pipeline, eigener Entscheid)
-| LX-067 | Frequenz-Ranking | Häufigkeits-Rang im Basis-Lexikon (Asset-Pipeline) | Wichtigste zuerst | M | P2 | ✔ | tools/lexikon | — | offen: braucht Frequenz-Korpus als Quelle (Asset-Pipeline, eigener Entscheid)
+| LX-066 | Etymologie-Feld | Kuratierte Herkunfts-Notizen an Basis-Wörtern (Asset) | Tiefe | L | P3 | ✔ | tools/lexikon | — | ✅ (Session 2026-07-09 „red-lexis"-Branch — tools/lexikon/etymologie-ku.mjs, 8000 Einträge aus ku.wiktionary)
+| LX-067 | Frequenz-Ranking | Häufigkeits-Rang im Basis-Lexikon (Asset-Pipeline) | Wichtigste zuerst | M | P2 | ✔ | tools/lexikon | — | ✅ (Session 2026-07-09 „red-lexis" — tools/lexikon/frequenz-de.mjs, OpenSubtitles-Korpus CC-BY: 5980 DE-Einträge mit Rang+Niveau, Lexikon nach Häufigkeit sortiert)
 | LX-068 | Minimal-Paare-Training | ê/e, î/i-Hörpaare (kuratiert + TTS) | Aussprache-Feinschliff | M | P3 | ✔ | lexis | LX-018 | ✅ (Welle 34)
 | LX-069 | Satzbau-Puzzle | Wörter in SOV-Reihenfolge ziehen (Touch) | Grammatik spielerisch | M | P2 | ✔ | lexis | — | ✅ (Welle 34)
 | LX-070 | Grammatik-Progression im Graph | GRAMM A1→B1 komplett als Seed-Kette | Voller Grammatik-Pfad | M | P2 | ✔ | lexisgraph | LX-011 | ✅ (Welle 34)
@@ -118,7 +118,7 @@
 | LX-092 | Leaderboards | Vergleich mit anderen | Multi-User abgelehnt | ✖ |
 | LX-093 | OCR-Vokabel-Scan (Foto) | Foto→Wörter | Browser-OCR schwach; Sidecar-Kandidat | ✔ |
 | LX-094 | Video-Untertitel-Lernen | YouTube-Subs minen | CORS/ToS; Sidecar-Kandidat | ✔ |
-| LX-095 | Sprachen 3+ (AR/EN-Kurse) | Weitere kuratierte Kurse | Erst KU/DE fertig | ✔ |
+| LX-095 | Sprachen 3+ (AR/EN-Kurse) | Weitere kuratierte Kurse | Erst KU/DE fertig — 🇹🇷 Türkisch seit 2026-07-09 „bereit" (16 944 TR→DE-Basis-Einträge, Nutzer-Auftrag; AR/EN weiter offen) | ✔ |
 | LX-096 | Handschrift-Übung | Canvas-Schreibtraining | Nischen-Nutzen | ✔ |
 | LX-097 | AR-Vokabeln | Objekte scannen | AR abgelehnt (Blueprint) | ✖ |
 | LX-098 | Grammatik-Parser KU | Morphologie-Analyse eigener Sätze | Forschungsprojekt-Größe | ✔ |

@@ -32,3 +32,27 @@ Die optionale Datei `beispiele.json` enthält Satzpaare aus **Tatoeba.org**
 (Lizenz **CC-BY 2.0 FR**, © die jeweiligen Tatoeba-Mitwirkenden).
 Erzeugt lokal mit `tools/lexikon/lade-beispiele-tatoeba.mjs`.
 Attribution wird in der App direkt am Satz angezeigt.
+
+## Türkisch: `tuerkisch.json` (Session 2026-07-09)
+
+Abgeleitetes Werk (GPL-2.0-or-later) aus den FreeDict-Wörterbüchern
+[tur-deu](https://github.com/freedict/fd-dictionaries/tree/master/tur-deu),
+[deu-tur](https://github.com/freedict/fd-dictionaries/tree/master/deu-tur),
+[tur-eng](https://github.com/freedict/fd-dictionaries/tree/master/tur-eng) und
+[eng-tur](https://github.com/freedict/fd-dictionaries/tree/master/eng-tur)
+(invertierte Einträge tragen `q: ["invers"]`). Erzeugt reproduzierbar mit
+`tools/lexikon/baue-tuerkisch.mjs`.
+
+## Häufigkeits-Ranking: FrequencyWords (deutsch.json + tuerkisch.json)
+
+Die `rang`-Felder (und daraus geschätzte CEFR-Niveaus) stammen aus
+[hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords)
+(OpenSubtitles-2018-Korpus, **CC-BY**, © Hermit Dave). Pipeline:
+`tools/lexikon/frequenz-de.mjs` bzw. `baue-tuerkisch.mjs`. Die Niveaus sind
+eine **SCHÄTZUNG** aus dem Häufigkeitsrang, keine offizielle Einstufung.
+
+## Etymologie: `etymologie.json`
+
+Herkunfts-Notizen aus [ku.wiktionary.org](https://ku.wiktionary.org/)
+(**CC BY-SA 4.0**, © die Mitwirkenden), extrahiert mit
+`tools/lexikon/etymologie-ku.mjs` aus den `Etîmolojî`-Abschnitten.

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
 import { leseLexis, setzeEmoji, setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
@@ -8,6 +8,7 @@ import { konjugiere } from "../data/konjugation";
 import { WortUniversum } from "./WortUniversum";
 import type { OrbitWort } from "./WortUniversum";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
+import { etymologieVon, ladeEtymologie } from "../services/EtymologieService";
 
 /* 📖 Die Wissensseite eines Wortes: Bedeutung, Beispiel, Aussprache,
  * Dialekt-Varianten, Herkunft, verwandte Wörter, Favorit & eigene Notiz.
@@ -32,6 +33,10 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
 }) {
   const [db, update] = useDB();
   const [notiz, setNotiz] = useState(wort.notiz);
+  const [etymGeladen, setEtymGeladen] = useState(false);
+  useEffect(() => { ladeEtymologie().then(() => setEtymGeladen(true)); }, []);
+  const etymologie = !wort.herkunft ? etymologieVon(wort.wort) : null;
+  void etymGeladen; // Re-Render-Trigger nach Laden — Wert selbst ungenutzt
   const imNetz = !!refKnoten(db, wort.id); // LX-010: schon als Graph-Knoten verknüpft?
   const verwandte = verwandteWoerter(alleWoerter, wort);
   const geuebt = wort.srsWdh !== undefined;
@@ -114,6 +119,12 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
       {wort.herkunft && (
         <p style={{ margin: "8px 0 0", fontSize: 13, opacity: 0.8 }}>
           📜 {wort.herkunft}
+        </p>
+      )}
+      {/* 🌱 LX-066: Etymologie aus ku.wiktionary — nur wenn keine eigene Herkunft gesetzt ist */}
+      {etymologie && (
+        <p style={{ margin: "8px 0 0", fontSize: 13, opacity: 0.8 }} title="Quelle: ku.wiktionary.org (CC BY-SA 4.0)">
+          🌱 {etymologie}
         </p>
       )}
 
