@@ -54,5 +54,9 @@ Ohne KI voll funktionsfähig · KI optional · [[RED Brain]] ist das Langzeitged
   UI-007 Adaptive UI (Opt-in) + UI-012 Look-Export · SPC-012 Trading-Journal
   (`finance/journal`) · ARCH-010 Papierkorb (`settings/papierkorb`, 7 Module angeschlossen,
   bewusst statt Global-Undo) · LEX-009 Reader light (`learning/reader`, Klick-Wörterbuch)
+- **Wellen 13–16 (2026-07-09, gebaut ✅):** SPC-010 Fahrtenbuch+Service-Wächter
+  (`AutoFahrten`) · BRN-010 Tabelle+Kanban (`WissenAnsichten`, Frontmatter=eine Quelle) ·
+  LEX-011 Immersion light (Kurmancî-Nav, Stufen 0–2) + UI-009 focus-visible ·
+  [[RED Wissensbasis]] (10.000 Einträge, `tools/knowledge/`)
 - **Offen (V2+/Future):** LEX-011 Immersion · BRN-009/010 · ARCH-013/014/015 · SPC-010
   Fahrtenbuch · SPC-019+ Mail/Browser/Community · FUT-005+ AR/IoT/Marketplace

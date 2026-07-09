@@ -41,7 +41,7 @@
 | UI-006 | 12 Look-Presets 1-Klick | P1 | S | settings | Ja | Nein | V1 | ✅ |
 | UI-007 | Adaptive UI (Tageszeit/Wetter) | P2 | M | home | Ja | Nein | V2 | ✅ |
 | UI-008 | Widget-Store (eigene Widgets an/aus) | P2 | M | home | Ja | Nein | V2 | 🔧 |
-| UI-009 | Reduced-Motion/Kontrast (A11y) | P1 | M | settings | Ja | Nein | V1 | 🔧 |
+| UI-009 | Reduced-Motion/Kontrast (A11y) | P1 | M | settings | Ja | Nein | V1 | ✅ |
 | UI-010 | Morphing-Übergänge zwischen Spaces | P2 | M | alle | Ja | Nein | V2 | 🔧 |
 | UI-011 | Eigene Bild/Video-Hintergründe (IDB) | P1 | S | settings | Ja | Nein | V1 | ✅ |
 | UI-012 | Theme-Export/Import (Teilen) | P3 | M | settings | Ja | Nein | Future | ✅ |
@@ -59,7 +59,7 @@
 | SPC-007 | Gesundheit (Werte/Medikamente/Termine) | P0 | M | health | Ja | Ja | MVP | ✅ |
 | SPC-008 | Dokumente (IDB) + PDF-Tools (Sidecar) | P1 | M | documents | Ja | Nein | V1 | ✅ |
 | SPC-009 | RED Inventar (Haushalt/Garantien/QR) | P1 | M | projects | Ja | Nein | V1 | ✅ |
-| SPC-010 | RED Mobility (Fahrtenbuch/Service) | P2 | M | projects | Ja | Nein | V2 | 🔧 |
+| SPC-010 | RED Mobility (Fahrtenbuch/Service) | P2 | M | projects | Ja | Nein | V2 | ✅ |
 | SPC-011 | Mahlzeitenplan → Einkaufsliste | P2 | M | projects | Ja | Ja | V2 | ✅ |
 | SPC-012 | RED Markets (Watchlist/Journal, Paper) | P2 | L | finance | Ja | Ja | V2 | ✅ |
 | SPC-013 | RED Business/CRM (Kunden/Angebote/KPI) | P2 | L | projects | Ja | Ja | V2 | ✅ |
@@ -105,7 +105,7 @@
 | BRN-007 | Web→Notiz (Crawl4AI-Sidecar) | P2 | M | tools | Ja | Ja | V2 | ✅ |
 | BRN-008 | PDF→Notiz (Stirling-Sidecar) | P2 | M | documents | Ja | Ja | V2 | ✅ |
 | BRN-009 | Audio/Video→Notiz (Sidecar) | P3 | L | tools | Ja | Ja | Future | 🆕 |
-| BRN-010 | Notiz-Ansichten (Canvas/Kanban/Tabelle…) | P2 | L | brain | Ja | Nein | V2 | 🆕 |
+| BRN-010 | Notiz-Ansichten (Canvas/Kanban/Tabelle…) | P2 | L | brain | Ja | Nein | V2 | ✅ |
 | BRN-011 | Auto-MOCs + Themencluster | P2 | M | brain | Ja | Ja | V2 | ✅ |
 | BRN-012 | Volltext über alle Bereiche (Memory) | P0 | M | brain | Ja | Nein | MVP | ✅ |
 | BRN-013 | Export MD/PDF/HTML | P1 | M | brain | Ja | Nein | V1 | ✅ |
@@ -125,7 +125,7 @@
 | LEX-008 | Exam-Center (Goethe/DELF/TOEFL-Pläne) | P2 | M | learning | Ja | Nein | V2 | 🔧 |
 | LEX-009 | Bücher-Reader mit Klick-Wörterbuch | P2 | L | learning | Ja | Nein | V2 | ✅ |
 | LEX-010 | Word-Galaxy/Heatmap/Grammar-Tree | P2 | M | learning | Ja | Nein | V2 | ✅ |
-| LEX-011 | Immersion-Mode (10→100 % UI) | P2 | L | alle | Ja | Ja | V2 | 🆕 |
+| LEX-011 | Immersion-Mode (10→100 % UI) | P2 | L | alle | Ja | Ja | V2 | ✅ |
 | LEX-012 | Wort-Scanner aus Notizen | P1 | M | brain | Ja | Nein | V1 | ✅ |
 | LEX-013 | Tagesplan/Nachschub (heutePlan) | P0 | M | learning | Ja | Nein | MVP | ✅ |
 | LEX-014 | KI-Lehrer/Dialoge/Rollenspiele | P3 | L | learning | Nein | Ja | Future | 🔧 |
