@@ -4,6 +4,7 @@ import { createDefaultRedOs } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
+import { sucheRelevant } from "../../../../utils/textRelevanz";
 
 /* ============================================================
  * RED OS — Wissen (Knowledge Space)
@@ -142,10 +143,10 @@ export function backlinks(notizen: WissenNotiz[], titel: string): WissenNotiz[] 
 }
 
 /* ===== Suche ===== */
+/** BM25-Relevanzsuche (lokal, keine Embeddings) über Titel+Inhalt — sortiert nach Treffgüte,
+ * nicht nur exakter Substring wie zuvor (findet Begriffe auch in anderer Reihenfolge). */
 export function sucheNotizen(notizen: WissenNotiz[], q: string): WissenNotiz[] {
-  const s = q.trim().toLowerCase();
-  if (!s) return notizen;
-  return notizen.filter((n) => n.titel.toLowerCase().includes(s) || n.inhalt.toLowerCase().includes(s));
+  return sucheRelevant(notizen, q, (n) => `${n.titel} ${n.inhalt}`);
 }
 
 /* ===== Mutatoren ===== */
