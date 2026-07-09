@@ -1,6 +1,7 @@
 import type { DB, KalenderEvent } from "../../../../database/schema";
 import { kredite, faelligkeitsdatum, monatsrate, addMonthsClamped } from "../../../finance/finanzen/services/KreditService";
 import { erkenneAbos } from "../../../finance/budget/services/BudgetService";
+import { wiederkehrende } from "../../../finance/finanzen/services/WiederkehrendService";
 
 /**
  * RED Finanzen-Brücke (Projects/Kalender): leitet virtuelle Kalender-Einträge
@@ -40,6 +41,40 @@ export function kreditRatenAsEvents(db: DB, from: string, to: string): KalenderE
         recurUntil: "",
         note: "",
       });
+    }
+  }
+  return out;
+}
+
+/** Geplante wiederkehrende Buchungen (WiederkehrendManager) im Zeitraum
+ * [from, to] — je Monat ein Termin am (geklemmten) Fälligkeitstag. */
+export function wiederkehrendAsEvents(db: DB, from: string, to: string): KalenderEvent[] {
+  const out: KalenderEvent[] = [];
+  for (const w of wiederkehrende(db)) {
+    if (!w.aktiv) continue;
+    let ym = from.slice(0, 7);
+    let guard = 0;
+    while (`${ym}-01` <= to && guard < 600) {
+      const [y, m] = ym.split("-").map(Number);
+      const letzterTag = new Date(y, m, 0).getDate();
+      const datum = `${ym}-${String(Math.min(w.tagImMonat, letzterTag)).padStart(2, "0")}`;
+      if (datum >= from && datum <= to) {
+        out.push({
+          id: `wdk_${w.id}_${datum}`,
+          title: `${w.typ === "ein" ? "💰" : "🔁"} ${w.name} (${w.typ === "ein" ? "+" : ""}${Math.round(w.betrag)} CHF)`,
+          date: datum,
+          endDate: datum,
+          time: "",
+          endTime: "",
+          ort: "",
+          catId: "",
+          recur: "none",
+          recurUntil: "",
+          note: "",
+        });
+      }
+      ym = addMonthsClamped(`${ym}-01`, 1).slice(0, 7);
+      guard++;
     }
   }
   return out;

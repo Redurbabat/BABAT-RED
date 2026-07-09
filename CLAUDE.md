@@ -551,6 +551,26 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 - Weitere Session-Historie: PRs #11 (10 Verbesserungen), #12–#14 (Design-Effekte, später
   revidiert), #15 (Feinschliff/A11y), #16-#18 (Phase 1: Vision-Doku, Beruhigung, Design-System), #19 (Phase 2: Dashboard-Widgets, Finanz-Analyse/Monatsbericht/CSV-Import, neues Modul Dokumente mit IndexedDB - jetzt 23 Bereiche in der React-App), Phase 3 Grundstufe (Cloud-Backup E2E-verschlüsselt in `app/src/features/cloud/`: gleiches Supabase-Konto wie Vanilla, aber eigene Tabelle `user_backup_e2e` mit NUR Chiffrat — SQL in `supabase/phase3_cloud_backup.sql` muss der Nutzer EINMALIG im Supabase SQL-Editor ausführen; Backup-Passwort/Schlüssel nur im Speicher; Supabase per fetch, ohne supabase-js-Abhängigkeit), PR #22 (kritischer Login-Fix: Splash-Race in unlock()), **RED OS Phase 1** (Branch red-os/foundation): /brain-Struktur + 10 Agenten-MDs; React-Module `wissen/` (Markdown+[[Wikilinks]]+Backlinks+Tags+PARA+Graph+Daily/Weekly, eigener Renderer), `lernen/` (SM-2 auf flashcards, Lernplan, Quiz, Prüfungs-Countdown), `agenten/` (Registry, Ollama-Service mit Vorlagen-Fallback, Chat-Verlauf in DB.redOs.chats, MemoryService kurz/mittel/lang, AutomationService Daily/Weekly/Duplikate/Aufgaben); Zustand in `DB.redOs` (selbstheilend via ros()/leseRedOs()); Design-Richtung AKTUALISIERT: Premium mit viel hochwertiger Motion (docs/vision/VISION.md), RED OS Stufe 2 (Ollama-Streaming+Modell-Auswahl, Agent-Übergabe, KI-Verdichtung Gedächtnis, Quiz aus Notizen via `- Begriff: Erklärung`, Notiz-aus-Vorlage).
 
+- **Session 2026-07-09 „RED Finance Lead Engineer" (RED REDUR, PRs #334–#351):**
+  Finance-Space komplett ausgebaut (Doku: **`docs/RED_FINANCE.md`** — zuerst lesen bei
+  Finance-Arbeit!). Kritischer Fix: React-CSV-Import hatte KEINE Duplikat-Erkennung
+  (Re-Import verdoppelte Buchungen). Neu, alles additiv in `apps/finance/finanzen/`:
+  **KategorieEngine** (EINE Kategorisierung für manuell+Import: gelernt→Regeln→CH-Händler,
+  `FIN_HAENDLER` aus Vanilla portiert) · CSV-Dedup + je-Zeile-Kategorie + **BankFormate**
+  (PostFinance/Raiffeisen/UBS/ZKB) · **Mehrkonten** (FinKonto, kontoId? an Buchung,
+  Konto-Löschen macht Buchungen NUR konto-los) · **Kredite** (Annuitäten-Tilgungsplan,
+  Restschuld REIN abgeleitet) · **Nettovermögen-Panel** (VermoegenService, Cashflow-Verlauf,
+  Sparquote) · Buchung **bearbeiten** (updateEintrag) · Heatmap+Jahresvergleich · Sparpläne
+  (monatlich?/Fällig-Hinweis, NIE automatisch) · Fixkosten-Markierung (📌 kategorienFix) ·
+  **WiederkehrendService** (typisiert das leere Vanilla-Feld `wiederkehrend`; 1-Klick-Buchen
+  mit Monats-Sperre) · CSV/JSON-Export (portabel.ts) · Budget-Warnung 80/100 % beim Buchen
+  (⚠️ prospektiv VOR update() rechnen — Store mutiert in place!) · Wochenbudget
+  (`redOs.wochenBudgets`, nutzt kalenderwoche()) · KI-Analyse über MINT/kiChat ·
+  **FinanzenBridgeService** (Kalender: kreditrate_/abo_/wdk_-Termine, rein lesend).
+  Schulden: „bezahlt"=Historie statt Löschen. E2E: smoke.mjs + Finance-Flow (Buchung→
+  gespeichert+gelernt), 27 Tabs grün; findeChromium kann jetzt Windows. ⚠️ Merke:
+  Quellcode-Merge allein geht NICHT live — `react/` (Build) muss mitcommittet werden
+  (PR #350) + sw.js-Bump. ⚠️ BudgetService summiert NIE selbst — nutzt kategorienAnalyse.
 - **Session 2026-07-09 „Master-Blueprint + Bau-Welle 1" (RED REDUR):** ~1000 Chat-Rohideen
   kuratiert (dedupliziert, priorisiert, gegen Ist-Stand gemappt — ~70 % existierten schon):
   `docs/blueprint/` (MASTER_BLUEPRINT · FEATURE_MATRIX ~110 IDs ARCH/UI/SPC/AI/BRN/LEX/FUT ·

@@ -24,7 +24,7 @@ import { findDuplicateEvents } from "../services/DuplicateFinderService";
 import { birthdaysAsEvents } from "../services/GeburtstagsBridgeService";
 import { goalDeadlinesAsEvents } from "../services/ZieleBridgeService";
 import { remindersAsEvents } from "../services/ErinnerungenBridgeService";
-import { kreditRatenAsEvents, aboZahlungenAsEvents } from "../services/FinanzenBridgeService";
+import { kreditRatenAsEvents, aboZahlungenAsEvents, wiederkehrendAsEvents } from "../services/FinanzenBridgeService";
 import { MonthView } from "./views/MonthView";
 import { WeekView } from "./views/WeekView";
 import { DayView } from "./views/DayView";
@@ -55,7 +55,7 @@ const EMPTY: NeuesEvent = {
   note: "",
 };
 
-const SYNTH_PREFIXES = ["geb_", "ziel_", "erin_", "kreditrate_", "abo_"];
+const SYNTH_PREFIXES = ["geb_", "ziel_", "erin_", "kreditrate_", "abo_", "wdk_"];
 function istVerbunden(id: string): boolean {
   return SYNTH_PREFIXES.some((p) => id.startsWith(p));
 }
@@ -109,6 +109,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         ...remindersAsEvents(db),
         ...kreditRatenAsEvents(db, from, to),
         ...aboZahlungenAsEvents(db, from, to),
+        ...wiederkehrendAsEvents(db, from, to),
       ].filter((e) => e.date >= from && e.date <= to)
     : [];
   const expanded = [...expandedAll.filter((e) => catVisible(e.catId)), ...verbunden];

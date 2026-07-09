@@ -1118,6 +1118,24 @@ export interface Schuld {
   bezahltAm?: string;
 }
 
+/** Geplante wiederkehrende Buchung (Miete, Lohn, Abo …). KEIN Automatismus:
+ * RED zeigt fällige Posten an, gebucht wird erst per Klick (Geld-Daten werden
+ * nie automatisch verändert). Vanilla hat das Feld nur initialisiert, nie
+ * befüllt — Typ hier erstmals definiert. */
+export interface FinWiederkehrend {
+  id: string;
+  name: string;
+  betrag: number;
+  typ: "ein" | "aus";
+  kat: string;
+  /** Fälligkeitstag im Monat (1–31, wird auf Monatsende geklemmt). */
+  tagImMonat: number;
+  kontoId?: string;
+  aktiv: boolean;
+  /** "YYYY-MM" der letzten Verbuchung — verhindert Doppel-Buchung im Monat. */
+  letzteBuchungYm?: string;
+}
+
 /** Echtes Darlehen mit Zins/Tilgungsplan (im Unterschied zu Schuld = private
  * Person-zu-Person-Schuld ohne Zins). Restschuld wird rein aus Startdatum +
  * Annuitätenformel abgeleitet, nicht manuell nachgeführt. */
@@ -1178,7 +1196,7 @@ export interface Investitionen {
 
 export interface FinanzenExtra {
   sparZiele: SparZiel[];
-  wiederkehrend: unknown[];
+  wiederkehrend: FinWiederkehrend[];
   schulden: Schuld[];
   katLimits?: Record<string, number>;
   regeln?: unknown[];
