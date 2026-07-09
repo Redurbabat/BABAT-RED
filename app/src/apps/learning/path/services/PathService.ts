@@ -3,6 +3,7 @@ import { iso } from "../../../../utils/date";
 import { fsrsFaellige } from "../../recall/services/FsrsService";
 import { anstehendePruefungen, noteSechsFortschritt } from "../../lernen/services/LernenService";
 import { heutePlan } from "../../lexis/services/LexisService";
+import { getNextRecommendedNodes } from "../../lexisgraph/services/LexisGraphService";
 
 /* ============================================================
  * RED Path — die geführte Tages-Lern-Session.
@@ -13,8 +14,8 @@ import { heutePlan } from "../../lexis/services/LexisService";
  * bestehenden Services (FsrsService, LernenService, LexisService) wieder.
  * ============================================================ */
 
-export type PathTyp = "pruefung" | "recall" | "fach" | "lexis";
-export type PathZiel = "recall" | "flashcards" | "pruefungscoach" | "schule" | "lexis";
+export type PathTyp = "pruefung" | "recall" | "fach" | "lexis" | "graph";
+export type PathZiel = "recall" | "flashcards" | "pruefungscoach" | "schule" | "lexis" | "lexisgraph";
 
 export interface PathSchritt {
   typ: PathTyp;
@@ -87,6 +88,19 @@ export function baueTagesplan(db: DB, heute = iso(new Date())): PathSchritt[] {
       zielTab: "lexis",
       anzahl: lexAnzahl,
       prio: 4,
+    });
+  }
+
+  // 5) Lern-Graph: der nächste freigeschaltete Baustein (LX-015)
+  const empf = getNextRecommendedNodes(db, 1)[0];
+  if (empf) {
+    schritte.push({
+      typ: "graph",
+      icon: "🕸",
+      titel: `Lern-Netz: ${empf.node.title}`,
+      grund: "freigeschaltet — alle Voraussetzungen sitzen",
+      zielTab: "lexisgraph",
+      prio: 5,
     });
   }
 

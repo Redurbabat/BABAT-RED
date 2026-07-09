@@ -4,6 +4,7 @@ import type { useToast } from "../../../../hooks/useToast";
 import { GRAMM } from "../data/grammatik";
 import type { GrammThema } from "../data/grammatik";
 import { lexisBonusXp } from "../services/LexisService";
+import { addNode, refKnoten } from "../../lexisgraph/services/LexisGraphService";
 
 /* 📐 Grammatik-Studio (Migration aus dem alten Bereich „Sprachen").
  * WIEDERVERWENDET die kuratierten GRAMM-Daten (eine Quelle!) und bringt
@@ -12,7 +13,7 @@ import { lexisBonusXp } from "../services/LexisService";
  * LEXIS-Gamification. Erste Sprache mit Grammatik-Daten: Deutsch. */
 
 export function GrammatikStudio({ showToast }: { showToast: ReturnType<typeof useToast>["showToast"] }) {
-  const [, update] = useDB();
+  const [db, update] = useDB();
   const niveaus = Object.keys(GRAMM);
   const [niveau, setNiveau] = useState(niveaus[0] ?? "A1");
   const [themaId, setThemaId] = useState<string | null>(null);
@@ -37,11 +38,26 @@ export function GrammatikStudio({ showToast }: { showToast: ReturnType<typeof us
 
   if (thema) {
     const fertig = Object.keys(antworten).length === thema.übung.length;
+    const imNetz = !!refKnoten(db, thema.id); // LX-011: Thema schon im Lern-Graph?
     return (
       <div className="wow-card" style={{ padding: 18, display: "grid", gap: 12 }}>
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           <h2 style={{ margin: 0 }}>{thema.ico} {thema.name}</h2>
           <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(245,158,11,0.16)", color: "#f59e0b" }}>{niveau}</span>
+          <button disabled={imNetz} data-e2e="gramm-ins-netz" style={{ fontSize: 13, ...(imNetz ? { opacity: 0.55 } : {}) }}
+            title={imNetz ? "Bereits im Lern-Graph" : "Als Grammatik-Knoten in den Lern-Graph aufnehmen"}
+            onClick={() => {
+              if (imNetz) return;
+              update(addNode({
+                type: "grammatik", title: thema.name,
+                description: thema.erkl.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160),
+                language: "de", level: niveau, tags: ["grammatik"], mastery: 0,
+                ref: { art: "grammatik", refId: thema.id },
+              }));
+              showToast("🕸 Ins Lern-Netz aufgenommen");
+            }}>
+            🕸 {imNetz ? "Im Netz" : "Ins Lern-Netz"}
+          </button>
           <button onClick={() => { setThemaId(null); setAntworten({}); }} style={{ marginLeft: "auto", fontSize: 13 }}>← Themen</button>
         </div>
         {/* Erklärung/Beispiele sind kuratierte statische Daten (kein Nutzer-Input) */}

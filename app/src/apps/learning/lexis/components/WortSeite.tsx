@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
-import { setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
+import { leseLexis, setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
+import { addNode, refKnoten } from "../../lexisgraph/services/LexisGraphService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
 import { konjugiere } from "../data/konjugation";
 import { WortUniversum } from "./WortUniversum";
@@ -29,8 +30,9 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
   onUeben: () => void;
   onZurueck: () => void;
 }) {
-  const [, update] = useDB();
+  const [db, update] = useDB();
   const [notiz, setNotiz] = useState(wort.notiz);
+  const imNetz = !!refKnoten(db, wort.id); // LX-010: schon als Graph-Knoten verknüpft?
   const verwandte = verwandteWoerter(alleWoerter, wort);
   const geuebt = wort.srsWdh !== undefined;
   const labor = wortLabor(wort);
@@ -71,6 +73,20 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
           label="Anhören"
           className="wow-chip"
         />
+        <button className="wow-chip" disabled={imNetz} data-e2e="ins-netz"
+          title={imNetz ? "Dieses Wort ist bereits im Lern-Graph" : "Als Knoten in den Lern-Graph aufnehmen (Mastery folgt dem Training)"}
+          style={imNetz ? { opacity: 0.55, cursor: "default" } : { cursor: "pointer" }}
+          onClick={() => {
+            if (imNetz) return;
+            update(addNode({
+              type: "vokabel", title: wort.wort, description: wort.uebers,
+              language: leseLexis(db).aktiv, level: wort.niveau,
+              tags: wort.thema ? [wort.thema] : [], mastery: 0,
+              ref: { art: "wort", refId: wort.id },
+            }));
+          }}>
+          🕸 {imNetz ? "Im Lern-Netz" : "Ins Lern-Netz"}
+        </button>
         <button onClick={onZurueck} style={{ fontSize: 13 }}>← Liste</button>
       </div>
 

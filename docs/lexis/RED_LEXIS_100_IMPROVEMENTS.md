@@ -18,15 +18,15 @@
 | LX-007 | CSV-Import/Export | Eigene Wörter portabel | Datenhoheit | — | P0 | ✔ | lexisstats | — | ✅
 | LX-008 | Lexis-Statistik | Streak/Aktivität/Themen/Schwierige | Motivation | — | P0 | ✔ | lexisstats | — | ✅
 | LX-009 | Grammatik-Studio | GRAMM-Themen mit Übungen (A1–B1) | Grammatik ohne KI | — | P0 | ✔ | lexis | — | ✅
-| LX-010 | Wort-Knoten aus Lexis anlegen | 1-Klick „Wort → Graph-Knoten" (ref) auf der Wortseite | Graph füllt sich beim Lernen | S | P0 | ✔ | lexis, lexisgraph | LX-001 |
-| LX-011 | Grammatik-Knoten aus GRAMM | 1-Klick „Thema → Knoten" mit ref.grammatik | Grammatik im Netz | S | P0 | ✔ | lexisgraph | LX-001 |
-| LX-012 | Schwäche-Panel | getWeakNodes prominent im Graph + Sprung ins Training | Gezielt üben | S | P0 | ✔ | lexisgraph | LX-001 |
-| LX-013 | Graph-Export/Import JSON | PortabelLeiste am Lern-Graph (Dedupe per id) | Backup/Teilen | S | P0 | ✔ | lexisgraph | LX-001 |
-| LX-014 | Prüfung ↔ Graph | Prüfungs-Knoten (ref.pruefung); „tests"-Kanten zu Themen | Prüfungsvorbereitung sichtbar | M | P0 | ✔ | lexisgraph, schule | LX-001 |
-| LX-015 | RED Path liest Graph | baueTagesplan ergänzt Top-Empfehlung aus dem Graph | EIN Tagesplan überall | S | P0 | ✔ | path | LX-003 |
+| LX-010 | Wort-Knoten aus Lexis anlegen | 1-Klick „Wort → Graph-Knoten" (ref) auf der Wortseite | Graph füllt sich beim Lernen | S | P0 | ✔ | lexis, lexisgraph | LX-001 | ✅ (Welle 26)
+| LX-011 | Grammatik-Knoten aus GRAMM | 1-Klick „Thema → Knoten" mit ref.grammatik | Grammatik im Netz | S | P0 | ✔ | lexisgraph | LX-001 | ✅ (Welle 26)
+| LX-012 | Schwäche-Panel | getWeakNodes prominent im Graph + Sprung ins Training | Gezielt üben | S | P0 | ✔ | lexisgraph | LX-001 | ✅ (Welle 26)
+| LX-013 | Graph-Export/Import JSON | PortabelLeiste am Lern-Graph (Dedupe per id) | Backup/Teilen | S | P0 | ✔ | lexisgraph | LX-001 | ✅ (Welle 26)
+| LX-014 | Prüfung ↔ Graph | Prüfungs-Knoten (ref.pruefung); „tests"-Kanten zu Themen | Prüfungsvorbereitung sichtbar | M | P0 | ✔ | lexisgraph, schule | LX-001 | ✅ (Welle 26)
+| LX-015 | RED Path liest Graph | baueTagesplan ergänzt Top-Empfehlung aus dem Graph | EIN Tagesplan überall | S | P0 | ✔ | path | LX-003 | ✅ (Welle 26)
 | LX-016 | Fällig-Badge in Nav | Zahl fälliger Wörter am Lexis-Tab | Nichts verpassen | S | P0 | ✔ | shell | — |
-| LX-017 | Lernpfad als Checkliste abhaken | „gelernt" direkt im Pfad togglen | Flow ohne Detail-Umweg | S | P0 | ✔ | lexisgraph | LX-001 |
-| LX-018 | Wortseite: Audio-Aussprache (TTS) | speechSynthesis (Browser-API, offline) | Hören statt raten | S | P0 | ✔ | lexis | — |
+| LX-017 | Lernpfad als Checkliste abhaken | „gelernt" direkt im Pfad togglen | Flow ohne Detail-Umweg | S | P0 | ✔ | lexisgraph | LX-001 | ✅ (Welle 26)
+| LX-018 | Wortseite: Audio-Aussprache (TTS) | speechSynthesis (Browser-API, offline) | Hören statt raten | S | P0 | ✔ | lexis | — | ✅ (SpeakButton existierte; TTS-Training → Welle 27)
 | LX-019 | Tastatur-Kürzel im Training | 1–4 = Bewertung, Space = aufdecken | Schneller lernen | S | P0 | ✔ | lexis | — |
 | LX-020 | Hawar-Sonderzeichen-Leiste | ê î û ş ç als Tipp-Buttons in Eingaben | Mobile-Eingabe | S | P0 | ✔ | lexis | — |
 | LX-021 | Falsch-Antwort-Analyse | Tippfehler-Toleranz (Levenshtein ≤ 1) bei Schreibübung | Fairness | S | P0 | ✔ | lexis | — |
