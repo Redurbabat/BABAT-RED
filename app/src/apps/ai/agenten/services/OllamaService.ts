@@ -384,30 +384,61 @@ export function kiConfig(db: DB): KiConfig {
   return { provider, url: r?.ollamaUrl || "http://localhost:11434", key: "", model: r?.ollamaModel || "llama3.2", secret: r?.ollamaSecret || "" };
 }
 
+/* Netzwerk-Fehler (Fetch schlug fehl, bevor eine Antwort ankam — nicht 4xx/leer/Modell-
+ * Fehler) sind transient und dürfen wiederholt werden. Erkennbar an den festen Fehlertexten
+ * der "nicht erreichbar"-catch-Blöcke oben (jeder Provider-Adapter wirft diese VOR dem
+ * ersten Byte). Alles andere (401, leere Antwort, Modell fehlt) ist deterministisch falsch
+ * und ein Retry würde nur Zeit/Kosten verschwenden. */
+function istTransienterNetzfehler(e: unknown): boolean {
+  const msg = e instanceof Error ? e.message : "";
+  return /nicht erreichbar/i.test(msg);
+}
+
+const wartezeit = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Wiederholt eine transiente Netzwerk-Anfrage mit Backoff (0.5s/1.5s). Bricht sofort ab,
+ * sobald `warGestreamt()` wahr wird — ein Retry darf einen bereits gestarteten Stream
+ * nicht duplizieren, dann zählt nur noch der ursprüngliche Fehler. */
+async function mitRetry<T>(versuch: () => Promise<T>, warGestreamt: () => boolean, maxVersuche = 3): Promise<T> {
+  for (let i = 1; i <= maxVersuche; i++) {
+    try {
+      return await versuch();
+    } catch (e) {
+      if (warGestreamt() || i === maxVersuche || !istTransienterNetzfehler(e)) throw e;
+      await wartezeit(i === 1 ? 500 : 1500);
+    }
+  }
+  throw new Error("unerreichbar"); // nie erreicht (Schleife wirft oder gibt zurück)
+}
+
 /** Zentrale Chat-Funktion, die den gewählten Anbieter nutzt.
  * RED Ops: DIESER Choke-Point protokolliert jeden Aufruf (Trace + Kostenschätzung)
- * in redOs.ops — „kein Agent ohne Trace". Fehler werden mitgeloggt und neu geworfen. */
+ * in redOs.ops — „kein Agent ohne Trace". Fehler werden mitgeloggt und neu geworfen.
+ * Transiente Netzwerkfehler (Verbindung brach ab, bevor Daten kamen) werden bis zu
+ * 2× mit Backoff wiederholt — ein einzelner Wackler killt nicht den ganzen Aufruf. */
 export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: string) => void): Promise<string> {
   const c = kiConfig(db);
   const start = Date.now();
   const inText = messages.map((m) => m.content).join(" ");
   setzeNutzung(null); // echte Provider-Usage dieses Aufrufs (falls geliefert)
+  let gestreamt = false;
+  const gewrapptesOnToken = onToken ? (bisher: string) => { gestreamt = true; onToken(bisher); } : undefined;
   const roh = (): Promise<string> => {
     if (c.provider === "anthropic") {
       if (!c.key) throw new Error("Claude (Anthropic): API-Schlüssel fehlt (RED AI → KI-Anbieter).");
-      return onToken ? anthropicChatStream(c.url, c.key, c.model, messages, onToken) : anthropicChat(c.url, c.key, c.model, messages);
+      return gewrapptesOnToken ? anthropicChatStream(c.url, c.key, c.model, messages, gewrapptesOnToken) : anthropicChat(c.url, c.key, c.model, messages);
     }
     if (c.provider === "openai") {
       if (!c.url || !c.key) throw new Error("Cloud-KI: Basis-URL und API-Schlüssel fehlen (RED AI → KI-Anbieter).");
-      return onToken ? openaiChatStream(c.url, c.key, c.model, messages, onToken) : openaiChat(c.url, c.key, c.model, messages);
+      return gewrapptesOnToken ? openaiChatStream(c.url, c.key, c.model, messages, gewrapptesOnToken) : openaiChat(c.url, c.key, c.model, messages);
     }
-    return onToken ? ollamaChatStream(c.url, c.model, messages, onToken, c.secret) : ollamaChat(c.url, c.model, messages, c.secret);
+    return gewrapptesOnToken ? ollamaChatStream(c.url, c.model, messages, gewrapptesOnToken, c.secret) : ollamaChat(c.url, c.model, messages, c.secret);
   };
   return (async () => {
     let ok = true;
     let out = "";
     try {
-      out = await roh();
+      out = await mitRetry(roh, () => gestreamt);
       return out;
     } catch (e) {
       ok = false;
