@@ -4,8 +4,10 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { ModulKopf } from "../../../components/standard/ModulStandard";
 import { liesDateiAlsText } from "../../../utils/portabel";
 import {
-  ladeBasisLexikon, sucheBasis, uebernehmeBasisWort, type LexikonRichtung,
+  basisLexikonSync, ladeBasisLexikon, sucheBasis, uebernehmeBasisWort, type LexikonRichtung,
 } from "../lexis/services/LexikonService";
+import { leseRedOs, neueNotiz } from "../../brain/wissen/services/WissenService";
+import { leseLexis } from "../lexis/services/LexisService";
 
 /* ============================================================
  * 📖 RED Reader light (Blueprint LEX-009) — eigenen Text lesen,
@@ -18,7 +20,7 @@ import {
 const TEXT_KEY = "redOs.readerText";
 
 export function RedReader({ showToast }: { showToast: (m: string) => void }) {
-  const [, update] = useDB();
+  const [db, update] = useDB();
   const [text, setText] = useState(() => { try { return localStorage.getItem(TEXT_KEY) ?? ""; } catch { return ""; } });
   const [richtung, setRichtung] = useState<LexikonRichtung>("ku");
   const [lexikonBereit, setLexikonBereit] = useState(false);
@@ -43,6 +45,27 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
     return text.slice(0, 40_000).split(/(\p{L}[\p{L}\p{M}'’-]*)/u);
   }, [text]);
 
+  // 💾 LX-033: gespeicherte Lesetexte = Notizen mit #lesetext (EINE Quelle: Brain)
+  const lesetexte = useMemo(
+    () => leseRedOs(db).notizen.filter((n) => n.inhalt.includes("#lesetext")),
+    [db],
+  );
+
+  // 📊 LX-034: Bekannt-Quote — einzigartige Wörter gegen Basis-Lemmata + eigene Wörter
+  const quote = useMemo(() => {
+    if (!text) return null;
+    const tokens = [...new Set(
+      text.slice(0, 40_000).toLowerCase().match(/\p{L}[\p{L}\p{M}'’-]*/gu) ?? [],
+    )].filter((w) => w.length > 1);
+    if (tokens.length === 0) return null;
+    const bekannt = new Set<string>();
+    for (const e of basisLexikonSync(richtung)?.eintraege ?? []) bekannt.add(e.w.toLowerCase());
+    const lx = leseLexis(db);
+    for (const sp of Object.values(lx.sprachen)) for (const w of sp?.woerter ?? []) bekannt.add(w.wort.toLowerCase());
+    const drin = tokens.filter((t) => bekannt.has(t)).length;
+    return { gesamt: tokens.length, drin, prozent: Math.round((drin / tokens.length) * 100) };
+  }, [text, richtung, lexikonBereit, db]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent="#f0a675" />
@@ -65,8 +88,34 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
                 showToast(`„${f.name}" geladen 📖`);
               }} />
           </label>
+          {lesetexte.length > 0 && (
+            <select aria-label="Gespeicherte Lesetexte" data-e2e="lesetext-wahl" defaultValue=""
+              onChange={(e) => {
+                const n = lesetexte.find((x) => x.id === e.target.value);
+                if (n) { speichereText(n.inhalt.replace(/\n*#lesetext\s*$/, "")); showToast(`„${n.titel}“ geladen 📖`); }
+                e.target.value = "";
+              }}>
+              <option value="">📚 Meine Lesetexte …</option>
+              {lesetexte.map((n) => <option key={n.id} value={n.id}>{n.titel}</option>)}
+            </select>
+          )}
+          {text && (
+            <button className="wow-btn" data-e2e="lesetext-speichern" onClick={() => {
+              const titel = "Lesetext: " + (text.trim().split("\n")[0] ?? "").slice(0, 40);
+              if (lesetexte.some((n) => n.titel === titel)) { showToast("📚 Dieser Text ist schon gespeichert"); return; }
+              update(neueNotiz(titel, "inbox", text.slice(0, 100_000) + "\n\n#lesetext").mutator);
+              showToast("💾 Als Lesetext gespeichert (Brain → #lesetext)");
+            }}>💾 Speichern</button>
+          )}
           {text && <button className="wow-btn" onClick={() => { speichereText(""); setAktivWort(null); }}>✖ Text leeren</button>}
         </ModulKopf>
+
+        {quote && (
+          <div className="wow-card" style={{ padding: "8px 14px", marginBottom: 10, fontSize: 12.5, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} data-e2e="bekannt-quote">
+            <span>📊 <b>{quote.prozent} %</b> bekannt ({quote.drin} von {quote.gesamt} Wörtern{lexikonBereit ? "" : " — Lexikon lädt noch, Quote steigt gleich"})</span>
+            <span style={{ opacity: 0.6 }}>{quote.prozent >= 90 ? "sehr leicht" : quote.prozent >= 70 ? "gut lesbar" : quote.prozent >= 40 ? "fordernd" : "schwer — kürzeren Text wählen?"}</span>
+          </div>
+        )}
 
         {!text ? (
           <textarea rows={10} placeholder="Text hier einfügen (Artikel, Liedtext, Kapitel …) — oder oben eine .txt/.md-Datei laden."

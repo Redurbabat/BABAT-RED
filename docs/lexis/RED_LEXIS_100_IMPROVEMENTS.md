@@ -41,13 +41,13 @@
 |---|---|---|---|---|---|---|---|---|
 | LX-026 | Auto-Kanten-Vorschläge | related_to aus gemeinsamen Tags/Themen (Heuristik) | Netz wächst allein | M | P1 | ✔ | lexisgraph | LX-001 | ✅ (Welle 29)
 | LX-027 | Graph-Mini-Karte (Canvas 2D) | Optionale visuelle Ansicht (Muster Wissenskarte) | Überblick | M | P2 | ✔ | lexisgraph | LX-001 |
-| LX-028 | Level-Pfade B1→B2 | Kuratierte Seeds je Niveau (Kurmancî/Deutsch) | Roter Faden | M | P1 | ✔ | lexisgraph | LX-002 |
+| LX-028 | Level-Pfade B1→B2 | Kuratierte Seeds je Niveau (Kurmancî/Deutsch) | Roter Faden | M | P1 | ✔ | lexisgraph | LX-002 | ✅ (Welle 30)
 | LX-029 | Deutsch-Seed | A1-DAG für `de` (GRAMM-Refs a1_*) | Zweitsprache gleichwertig | S | P1 | ✔ | lexisgraph | LX-011 | ✅ (Welle 29)
 | LX-030 | Satz-Training | Lückensätze aus Beispielsätzen des Lexikons | Kontext statt Vokabelliste | M | P1 | ✔ | lexis | LX-005 | ✅ (Welle 28)
 | LX-031 | Hör-Quiz | TTS spricht, Nutzer wählt Übersetzung | Hörverstehen | S | P1 | ✔ | lexis | LX-018 | ✅ (Welle 28)
 | LX-032 | Schreib-Diktat | TTS spricht, Nutzer tippt (Hawar-Leiste) | Rechtschreibung | M | P1 | ✔ | lexis | LX-018/020 | ✅ (Welle 28)
-| LX-033 | Reader: eigene Texte speichern | Texte als Notiz-Typ `lesetext` ablegen | Bibliothek wächst | S | P1 | ✔ | reader, wissen | — |
-| LX-034 | Reader: unbekannte Wörter zählen | Bekannt-Quote je Text (gegen Basis+eigene) | Passenden Text wählen | M | P1 | ✔ | reader | LX-005 |
+| LX-033 | Reader: eigene Texte speichern | Texte als Notiz-Typ `lesetext` ablegen | Bibliothek wächst | S | P1 | ✔ | reader, wissen | — | ✅ (Welle 30)
+| LX-034 | Reader: unbekannte Wörter zählen | Bekannt-Quote je Text (gegen Basis+eigene) | Passenden Text wählen | M | P1 | ✔ | reader | LX-005 | ✅ (Welle 30)
 | LX-035 | Reader → Graph | „Text gelesen" als improves-Kante auf Themen | Lesen zahlt aufs Netz ein | S | P2 | ✔ | reader, lexisgraph | LX-001 |
 | LX-036 | Wort-Notizen | Freitext/Eselsbrücke am Wort (persönliche Schicht) | Merkhilfen | S | P1 | ✔ | lexis | — |
 | LX-037 | Wort-Bilder | Emoji/Bild-URL am Wort (kein Upload in DB) | Visuelles Gedächtnis | S | P2 | ✔ | lexis | — |
@@ -63,7 +63,7 @@
 | LX-047 | Tutor liest Graph | weakNodes+Empfehlungen in reber-System-Prompt | Bessere KI-Hilfe (optional) | S | P1 | ✖ | lexis, agenten | LX-012 | ✅ (Welle 29)
 | LX-048 | Quiz aus Graph-Knoten | Quiz-Generator über Knoten eines Levels | Prüfungssimulation | M | P1 | ✔ | lexisgraph | LX-001 |
 | LX-049 | Memory-Spiel aus Themen | Bestehendes Memory mit Themen-Filter | Spielerisch | S | P2 | ✔ | lexis | — |
-| LX-050 | Verb-Konjugator KU | bûn/hebûn/Regelverben-Tabellen (kuratiert, statisch) | Nachschlagewerk | M | P1 | ✔ | lexis/data | — |
+| LX-050 | Verb-Konjugator KU | bûn/hebûn/Regelverben-Tabellen (kuratiert, statisch) | Nachschlagewerk | M | P1 | ✔ | lexis/data | — | ✅ (Welle 30 — Engine existierte, Panel neu)
 | LX-051 | Aussprache-Vergleich | Aufnahme (MediaRecorder) neben TTS abspielen — lokal | Selbstkontrolle | M | P2 | ✔ | lexis | LX-018 |
 | LX-052 | Karteikasten-Ansicht | SM-2-Boxen visualisiert (Box 1–5) | Verständnis fürs System | S | P2 | ✔ | lexis | — |
 | LX-053 | Lern-Heatmap Jahr | 365-Tage-Kalender (Muster Aktivität, größer) | Langzeit-Motivation | S | P2 | ✔ | lexisstats | — |

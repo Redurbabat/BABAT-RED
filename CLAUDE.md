@@ -643,6 +643,32 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (100 kuratierte Lexis-Verbesserungen LX-001…100, 82 ohne KI, MVP/V2/V3/Future).
   E2E: 15/15 (Seed→Topologie→gelernt→Empfehlung→Persistenz→Zyklus-Abweisung) +
   Smoke-Suite 25 Tabs grün.
+- **Wellen 26–30 „100er-Lexis-Liste" (gleiche Session, PRs #318–#322):** Alle offenen
+  P0- + Kern-P1-Posten der LX-Liste gebaut (Stand-Spalte in
+  `docs/lexis/RED_LEXIS_100_IMPROVEMENTS.md` je Welle gepflegt). **W26 Graph füllt
+  sich** (#318): Wortseite/GrammatikStudio-Button „Ins Lern-Netz" (ref-Knoten,
+  duplikatsicher via `refKnoten`), Prüfung↔Graph (`verknuepfePruefung` tests-Kante),
+  Path liest Graph (PathZiel+`lexisgraph`), Pfad-Checkliste, Schwäche-Panel,
+  Graph-JSON-Export/Import (`importiereGraphJson`). **W27 Training** (#319):
+  `NavModul.badge?(db)` (Fällig-Badge Sub-Nav + Mobile-Summe), Tastatur im Training
+  (Space/1–4, `TastaturKuerzel`-Komponente ohne Dep-Array), Themen-Chips mit
+  Gefestigt-%, Abschluss mit Quote+Morgen-Ausblick, Karte-Leerzustand, TTS an der
+  Karte. **W28 Schreiben/Hören** (#320): `utils/text.ts` (editDistance/normAntwort —
+  EINE Quelle), SchreibDiktat+SatzTraining (`LexisSchreiben.tsx`, HawarLeiste ê î û ş ç),
+  HoerQuiz in LexisSpiele; 3 neue TrainModi. **W29 Graph-Ausbau** (#321): `seedPaket`
+  (additiv je ID — Basis für Mehr-Sprachen/Level-Seeds), Deutsch-A1-Seed (GRAMM-Refs),
+  Kanten-Vorschläge (`kantenVorschlaege` aus Tags), Knoten-Suche + Sprachfilter folgt
+  `lexis.aktiv`, deleteNode→Papierkorb (KORB_TYPEN `lexisknoten` + Sonderfall in
+  stelleWiederHer für nodes+edges), reber-Prompt kennt weakNodes+Empfehlung,
+  Lexis-Statistik: ⏰ tägliche Erinnerung (addErinnerung) + 🎯 Wochenziel
+  (`lernConfig.proWoche` additiv) + 🏁 „30 Tage Lexis"-Challenge. **W30 Reader/
+  Nachschlagen** (#322): Reader speichert Lesetexte als `#lesetext`-Notizen
+  (`neueNotiz(...).mutator`!) + Auswahl-Dropdown + 📊 Bekannt-Quote (Basis-Lemmata+
+  eigene Wörter), 🔀 Verb-Konjugator-Tab (nutzt vorhandene `konjugiere()`-Engine),
+  Kurmancî-A2-Seed (10 Knoten `lgn_seed_a2_*`, hängt an A1-Meilensteinen — Lernpfad
+  überspannt Level). E2E je Welle 16/12/15/18/12 grün + Smoke-Suite. ⚠️ Muster:
+  `neueNotiz` gibt `{notiz, mutator}` zurück; Playwright-Selektoren mit Emoji-Präfix
+  („🗺 Karte") gegen Sidebar-Label-Kollisionen.
 
 ## graphify
 
