@@ -27,6 +27,9 @@ import { remindersAsEvents } from "../services/ErinnerungenBridgeService";
 import { anwenden, type EventVorlage } from "../services/VorlagenService";
 import { buildMarkdown } from "../services/ExportMarkdownService";
 import { berechneJahreszeit, mondphase } from "../services/SeasonService";
+import { anwendenRoutine, type Routine } from "../services/RoutineService";
+import { suggestCategory } from "../services/AutoCategorizeService";
+import { tagHaeufigkeiten, filterByTag } from "../services/TagExtractionService";
 import { MonthView } from "./views/MonthView";
 import { WeekView } from "./views/WeekView";
 import { DayView } from "./views/DayView";
@@ -38,8 +41,11 @@ import { InsightsPanel } from "./InsightsPanel";
 import { QuickAddBar } from "./QuickAddBar";
 import { KalenderToolbar } from "./KalenderToolbar";
 import { TemplatePicker } from "./TemplatePicker";
+import { RoutinePicker } from "./RoutinePicker";
 import { DayInsights } from "./DayInsights";
+import { KalenderExtras } from "./KalenderExtras";
 import { UpcomingHolidaysWidget } from "./UpcomingHolidaysWidget";
+import { TagFilterBar } from "./TagFilterBar";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 
@@ -85,6 +91,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   const [query, setQuery] = useState("");
   const [aktiveCatIds, setAktiveCatIds] = useState<Set<string> | null>(null);
   const [zeigeVerbunden, setZeigeVerbunden] = useState(false);
+  const [aktiverTag, setAktiverTag] = useState<string | null>(null);
 
   const anchorDate = new Date(anchor);
   const year = anchorDate.getFullYear();
@@ -112,8 +119,10 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         (e) => e.date >= from && e.date <= to,
       )
     : [];
-  const expanded = [...expandedAll.filter((e) => catVisible(e.catId)), ...verbunden];
+  const expandedBase = [...expandedAll.filter((e) => catVisible(e.catId)), ...verbunden];
+  const expanded = aktiverTag ? filterByTag(expandedBase, aktiverTag) : expandedBase;
   const holidays = db.settings.feiertage ? holidaysInRange(from, to) : [];
+  const tagListe = tagHaeufigkeiten(db.kalender);
 
   function openNew(date?: string, time?: string) {
     setEditId(null);
@@ -181,6 +190,33 @@ export function KalenderView({ showToast }: KalenderViewProps) {
 
   function handleApplyTemplate(vorlage: EventVorlage) {
     setForm((f) => ({ ...f, ...anwenden(vorlage, f.date, f.time) }));
+  }
+
+  function handleApplyRoutine(routine: Routine) {
+    const schritte = anwendenRoutine(routine, form.date || anchor);
+    update((db) => {
+      schritte.forEach((schritt) => addEvent({ ...EMPTY, ...schritt })(db));
+    });
+    setShowForm(false);
+    setEditId(null);
+    setForm(EMPTY);
+    showToast(`${routine.label}: ${schritte.length} Termine angelegt!`);
+  }
+
+  function handleFormChange(next: NeuesEvent) {
+    if (!editId && next.title !== form.title && form.catId === "k1") {
+      const vorschlag = suggestCategory(next.title, db.kategorien);
+      if (vorschlag) {
+        setForm({ ...next, catId: vorschlag });
+        return;
+      }
+    }
+    setForm(next);
+  }
+
+  function handleSelectOrt(ort: string) {
+    setForm((f) => ({ ...f, ort }));
+    setShowForm(true);
   }
 
   async function handleExportMarkdown() {
@@ -285,10 +321,10 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     return db.kategorien.find((k) => k.id === catId)?.name || "–";
   }
 
-  const past = filterEvents(
-    [...db.kalender].filter((e) => (e.endDate || e.date) < today && catVisible(e.catId)),
-    query,
-  ).sort((a, b) => b.date.localeCompare(a.date));
+  const pastBase = [...db.kalender].filter((e) => (e.endDate || e.date) < today && catVisible(e.catId));
+  const past = filterEvents(aktiverTag ? filterByTag(pastBase, aktiverTag) : pastBase, query).sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
   const upcomingAgenda = filterEvents(expanded, query).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
 
   const conflicts = findConflicts(expandedAll);
@@ -351,14 +387,21 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         onKeineCat={() => setAktiveCatIds(new Set())}
       />
 
+      <TagFilterBar tags={tagListe} aktiverTag={aktiverTag} onSelect={setAktiverTag} />
+
       {showForm && (
         <>
-          {!editId && <TemplatePicker onSelect={handleApplyTemplate} />}
+          {!editId && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <TemplatePicker onSelect={handleApplyTemplate} />
+              <RoutinePicker onSelect={handleApplyRoutine} />
+            </div>
+          )}
           <EventForm
             db={db}
             form={form}
             editId={editId}
-            onChange={setForm}
+            onChange={handleFormChange}
             onSave={handleSave}
             onCancel={() => {
               setShowForm(false);
@@ -402,6 +445,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         <>
           <DayView db={db} dateIso={anchor} events={expanded} onHourClick={(h) => openNew(anchor, String(h).padStart(2, "0") + ":00")} onEventClick={openEditGuarded} />
           <DayInsights dateIso={anchor} events={expanded} />
+          <KalenderExtras db={db} dateIso={anchor} events={expanded} onSelectOrt={handleSelectOrt} />
         </>
       )}
       {view === "jahr" && (
