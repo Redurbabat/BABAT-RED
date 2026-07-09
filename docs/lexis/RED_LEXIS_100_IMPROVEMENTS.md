@@ -118,7 +118,7 @@
 | LX-092 | Leaderboards | Vergleich mit anderen | Multi-User abgelehnt | ✖ |
 | LX-093 | OCR-Vokabel-Scan (Foto) | Foto→Wörter | Browser-OCR schwach; Sidecar-Kandidat | ✔ |
 | LX-094 | Video-Untertitel-Lernen | YouTube-Subs minen | CORS/ToS; Sidecar-Kandidat | ✔ |
-| LX-095 | Sprachen 3+ (AR/EN-Kurse) | Weitere kuratierte Kurse | Erst KU/DE fertig | ✔ |
+| LX-095 | Sprachen 3+ (AR/EN-Kurse) | Weitere kuratierte Kurse | Erst KU/DE fertig — 🇹🇷 Türkisch seit 2026-07-09 „bereit" (16 944 TR→DE-Basis-Einträge, Nutzer-Auftrag; AR/EN weiter offen) | ✔ |
 | LX-096 | Handschrift-Übung | Canvas-Schreibtraining | Nischen-Nutzen | ✔ |
 | LX-097 | AR-Vokabeln | Objekte scannen | AR abgelehnt (Blueprint) | ✖ |
 | LX-098 | Grammatik-Parser KU | Morphologie-Analyse eigener Sätze | Forschungsprojekt-Größe | ✔ |

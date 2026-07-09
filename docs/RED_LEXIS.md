@@ -218,3 +218,22 @@ Session aktiv genutzt — siehe `RED REDUR`-Chronik in `CLAUDE.md`).
   OHNE Übersetzung sind keine lernbaren Einträge — Ranking/Niveau auf dem
   vorhandenen übersetzten Bestand bringt echten Lernwert, Masse ohne
   Übersetzungen wäre vorgetäuschter Inhalt.
+- **🇹🇷 Türkisch ist die dritte „bereite" Sprache** (Nutzer-Auftrag 2026-07-09,
+  LX-095-Anfang): `tools/lexikon/baue-tuerkisch.mjs` baut
+  `lexikon/tuerkisch.json` (TR→DE, **16 944 Einträge**, 1,5 MB) aus den vier
+  FreeDict-Quellen tur-deu/deu-tur/tur-eng/eng-tur (GPL) — direkte Einträge +
+  Inversion, EN-Glossen als Zusatz, Frequenz-Rang/Niveau aus OpenSubtitles
+  tr_50k (nur Einwort-Lemmata — Phrasen dürfen nicht den Rang ihres ersten
+  Wortes erben). Qualitäts-Gate: EN-only-Einträge nur mit Frequenz-Rang
+  (sonst wüchse die Datei auf 6,5 MB toten Gewichts). Verdrahtung:
+  `LexikonRichtung` um `"tr"` erweitert, `uebernehmeBasisWort` zielt für tr
+  auf den Türkisch-Workspace, `BasisTreffer`/`BasisWortSeite` erscheinen im
+  Türkisch-Workspace; Kurmancî-Spezifika (Tatoeba-Sätze, Etymologie,
+  KI-Hilfe/Rêber) sind für Türkisch bewusst AUS statt vorgetäuscht.
+- **📈 Deutsch-Lexikon 10 622 → 15 404 Einträge**:
+  `tools/lexikon/erweitere-deutsch.mjs` invertiert die KU→DE-Paare aus
+  `kurmanci.json` (inkl. der ku.wiktionary-Einträge aus Welle 36, die in
+  `deutsch.json` noch fehlten) zu 4782 neuen DE→KU-Einträgen — nur echte
+  vorhandene Übersetzungen. Ehrlich: Nutzer-Ziel „20 000" ist mit den
+  verfügbaren freien übersetzten Quellen nicht ganz erreichbar; künstliches
+  Auffüllen ohne Übersetzung wäre vorgetäuschter Inhalt.

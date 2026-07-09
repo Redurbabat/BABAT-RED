@@ -77,8 +77,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const [basisStatus, setBasisStatus] = useState<"laedt" | "ok" | "fehler">("laedt");
   const ladeBasis = () => {
     setBasisStatus("laedt");
-    Promise.all([ladeBasisLexikon("ku"), ladeBasisLexikon("de")])
-      .then(([ku, de]) => setBasisStatus(ku && de ? "ok" : "fehler"));
+    Promise.all([ladeBasisLexikon("ku"), ladeBasisLexikon("de"), ladeBasisLexikon("tr")])
+      .then(([ku, de, tr]) => setBasisStatus(ku && de && tr ? "ok" : "fehler"));
   };
   useEffect(() => {
     update(migriereSprachenAltbestand());
@@ -87,6 +87,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   }, []);
   const basisKu = basisLexikonSync("ku")?.meta.anzahl ?? 0;
   const basisDe = basisLexikonSync("de")?.meta.anzahl ?? 0;
+  const basisTr = basisLexikonSync("tr")?.meta.anzahl ?? 0;
 
   // Bewusst ohne useMemo: der Store mutiert Arrays in place.
   const lexis = leseLexis(db);
@@ -98,6 +99,9 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   // Kurdisch-spezifische Bausteine (Basis-Lexikon, Alphabet, Kultur, Assistent,
   // Scanner) erscheinen nur für Kurmancî — Deutsch nutzt dieselbe Engine + Grammatik.
   const istKurmanci = lexis.aktiv === "kurmanci";
+  // 🇹🇷 Türkisch hat ein eigenes Basis-Lexikon (TR→DE) — gleiche Zwei-Schichten-UI
+  const istTuerkisch = lexis.aktiv === "tr";
+  const basisRichtung: LexikonRichtung = istTuerkisch ? "tr" : richtung;
   const plan = heutePlan(db);
   const themen = [...new Set(woerter.map((w) => w.thema))];
 
@@ -159,6 +163,11 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           {istKurmanci && <p style={{ margin: "4px 0 0", fontSize: 13.5, opacity: 0.9 }}>
             📚 Basis-Lexikon: {basisStatus === "ok"
               ? <strong>{basisKu.toLocaleString("de-CH")} Kurmancî- + {basisDe.toLocaleString("de-CH")} Deutsch-Einträge an Bord</strong>
+              : basisStatus === "laedt" ? "lädt …" : "⚠️ gerade nicht ladbar — unten neu laden"}
+          </p>}
+          {istTuerkisch && <p style={{ margin: "4px 0 0", fontSize: 13.5, opacity: 0.9 }}>
+            📚 Basis-Lexikon: {basisStatus === "ok"
+              ? <strong>{basisTr.toLocaleString("de-CH")} Türkisch-Einträge an Bord (TR→DE)</strong>
               : basisStatus === "laedt" ? "lädt …" : "⚠️ gerade nicht ladbar — unten neu laden"}
           </p>}
         </div>
@@ -258,7 +267,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       </div>
 
       {tab === "woerterbuch" && basisGewaehlt && !gewaehlt && (
-        <BasisWortSeite eintrag={basisGewaehlt} richtung={richtung}
+        <BasisWortSeite eintrag={basisGewaehlt} richtung={basisRichtung}
           onZurueck={() => setBasisGewaehlt(null)}
           onGelernt={(kuLemma) => {
             const w = (lexis.sprachen[lexis.aktiv]?.woerter ?? woerter).find((x) => x.wort.toLowerCase() === kuLemma.toLowerCase());
@@ -436,8 +445,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               )}
             </div>
           )}
-          {/* 📚 Basis-Lexikon: 11'000+ Einträge, read-only, DB-schonend (Kurmancî) */}
-          {istKurmanci && <BasisTreffer suche={suche} richtung={richtung} onWaehle={setBasisGewaehlt} />}
+          {/* 📚 Basis-Lexikon: read-only, DB-schonend (Kurmancî + Türkisch) */}
+          {(istKurmanci || istTuerkisch) && <BasisTreffer suche={suche} richtung={basisRichtung} onWaehle={setBasisGewaehlt} />}
         </div>
       ))}
 

@@ -41,7 +41,9 @@ for (const e of datei.eintraege) {
 // Order) und der leere Browse-Zustand zeigen so die wichtigsten Wörter oben.
 datei.eintraege.sort((a, b) => (a.rang ?? Infinity) - (b.rang ?? Infinity) || a.w.localeCompare(b.w, "de"));
 
-datei.meta.quellen += " + Frequenz: hermitdave/FrequencyWords (OpenSubtitles 2018, CC-BY)";
+if (!datei.meta.quellen.includes("FrequencyWords")) {
+  datei.meta.quellen += " + Frequenz: hermitdave/FrequencyWords (OpenSubtitles 2018, CC-BY)";
+}
 datei.meta.niveauRegel = "Rang in der OpenSubtitles-Häufigkeitsliste: <500 A1 · <1500 A2 · <3000 B1 · <5000 B2 · <7500 C1 · Rest C2 (Schätzung!)";
 datei.meta.erzeugt = new Date().toISOString().slice(0, 10);
 

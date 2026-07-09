@@ -45,7 +45,7 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
   return (
     <div style={{ display: "grid", gap: 6 }}>
       <div style={{ fontSize: 11.5, opacity: 0.65, letterSpacing: "0.06em" }}>
-        📚 BASIS-LEXIKON · {daten.meta.anzahl.toLocaleString("de-CH")} EINTRÄGE ({richtung === "ku" ? "Kurmancî → Deutsch" : "Deutsch → Kurmancî"})
+        📚 BASIS-LEXIKON · {daten.meta.anzahl.toLocaleString("de-CH")} EINTRÄGE ({richtung === "ku" ? "Kurmancî → Deutsch" : richtung === "tr" ? "Türkçe → Deutsch" : "Deutsch → Kurmancî"})
         {suche.trim() ? ` · ${treffer.length}${treffer.length === 60 ? "+" : ""} Treffer` : ""}
       </div>
       {treffer.map((e) => (
@@ -59,7 +59,7 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
           </div>
           {/* 📊 LX-067: Häufigkeits-Chip — nur für wirklich häufige Wörter (Top 3000) */}
           {e.rang !== undefined && e.rang <= 3000 && (
-            <span title={`Platz ${e.rang} der häufigsten deutschen Wörter (OpenSubtitles-Korpus)`}
+            <span title={`Platz ${e.rang} der häufigsten ${richtung === "tr" ? "türkischen" : "deutschen"} Wörter (OpenSubtitles-Korpus)`}
               style={{ fontSize: 10, fontWeight: 700, color: "#34d399", opacity: 0.85 }}>
               Top {e.rang <= 500 ? 500 : e.rang <= 1500 ? 1500 : 3000}
             </span>
@@ -93,10 +93,14 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
     ladeEtymologie().then((ok) => { if (aktiv && ok) tickBsp((t) => t + 1); });
     return () => { aktiv = false; };
   }, []);
-  const kuLemma = richtung === "ku" ? eintrag.w : eintrag.ue[0] ?? eintrag.w;
-  const etymologie = etymologieVon(kuLemma);
-  const tatoeba = eintrag.bsp ? null : basisBeispiel(kuLemma);
-  const schonDrin = (db.redOs?.lexis?.sprachen["kurmanci"]?.woerter ?? [])
+  // Richtung ku/tr: Lemma ist das Zielsprachen-Wort; de: Übersetzung ist es.
+  const kuLemma = richtung === "de" ? eintrag.ue[0] ?? eintrag.w : eintrag.w;
+  const istTuerkisch = richtung === "tr";
+  // Etymologie + Tatoeba-Beispiele sind Kurmancî-Daten — für Türkisch tabu.
+  const etymologie = istTuerkisch ? null : etymologieVon(kuLemma);
+  const tatoeba = eintrag.bsp || istTuerkisch ? null : basisBeispiel(kuLemma);
+  const zielSprache = istTuerkisch ? "tr" : "kurmanci";
+  const schonDrin = (db.redOs?.lexis?.sprachen[zielSprache]?.woerter ?? [])
     .some((w) => w.wort.toLowerCase() === kuLemma.toLowerCase());
 
   const uebernehmen = (lernen: boolean) => {
@@ -162,13 +166,14 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
           </>
         )}
       </div>
-      {/* 🦁 KI-Hilfe auch für Basis-Einträge — gerade hier wertvoll,
-          weil die meisten keinen Beispielsatz mitbringen. */}
-      <LexisKiHilfe wort={kuLemma}
-        uebers={richtung === "ku" ? (eintrag.ue[0] ?? eintrag.en?.[0] ?? "") : eintrag.w} />
+      {/* 🦁 KI-Hilfe auch für Basis-Einträge — gerade hier wertvoll, weil die
+          meisten keinen Beispielsatz mitbringen. Der Assistent ist auf Kurdisch
+          spezialisiert — für Türkisch-Einträge ausgeblendet statt vorgetäuscht. */}
+      {!istTuerkisch && <LexisKiHilfe wort={kuLemma}
+        uebers={richtung === "ku" ? (eintrag.ue[0] ?? eintrag.en?.[0] ?? "") : eintrag.w} />}
 
       <p style={{ fontSize: 10.5, opacity: 0.45, margin: "10px 0 0" }}>
-        Eintrag aus FreeDict/Ferheng.org (GPL) — erst die Übernahme legt ihn in deiner lokalen DB ab.
+        Eintrag aus FreeDict{istTuerkisch ? "" : "/Ferheng.org"} (GPL) — erst die Übernahme legt ihn in deiner lokalen DB ab.
       </p>
     </div>
   );
