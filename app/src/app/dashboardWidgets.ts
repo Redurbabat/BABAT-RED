@@ -9,7 +9,7 @@ import type { DB } from "../database/schema";
  * App-Update kann das Dashboard des Nutzers nie kaputt machen.
  * ============================================================ */
 
-export type WidgetId = "heute" | "schnell" | "backup" | "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele" | "recall" | "arena" | "lifescore" | "wortdestages" | "finanzen";
+export type WidgetId = "heute" | "schnell" | "backup" | "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele" | "recall" | "arena" | "lifescore" | "wortdestages" | "finanzen" | "path" | "countdown" | "zitat" | "zuletzt" | "entscheidungen";
 export type WidgetGroesse = "halb" | "voll";
 export type WidgetConfig = { id: WidgetId; an: boolean; groesse: WidgetGroesse };
 
@@ -31,6 +31,11 @@ export const WIDGET_META: Record<WidgetId, { label: string; ico: string }> = {
   lifescore: { label: "LifeScore", ico: "🏅" },
   wortdestages: { label: "Wort des Tages", ico: "🗣" },
   finanzen: { label: "Finanzen", ico: "💰" },
+  path: { label: "Nächste 3 Aktionen", ico: "🧭" },
+  countdown: { label: "Countdown", ico: "⏳" },
+  zitat: { label: "Tageszitat", ico: "💡" },
+  zuletzt: { label: "Zuletzt besucht", ico: "🕘" },
+  entscheidungen: { label: "Offene Entscheidungen", ico: "⚖️" },
 };
 
 const STANDARD: WidgetConfig[] = [
@@ -49,6 +54,11 @@ const STANDARD: WidgetConfig[] = [
   { id: "wortdestages", an: true, groesse: "halb" },
   { id: "finanzen", an: true, groesse: "halb" },
   { id: "arena", an: false, groesse: "halb" },
+  { id: "path", an: true, groesse: "halb" },
+  { id: "countdown", an: true, groesse: "halb" },
+  { id: "zitat", an: true, groesse: "halb" },
+  { id: "zuletzt", an: false, groesse: "halb" },
+  { id: "entscheidungen", an: false, groesse: "halb" },
   { id: "ceo", an: true, groesse: "voll" },
   { id: "spaces", an: true, groesse: "voll" },
 ];
