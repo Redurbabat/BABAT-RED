@@ -30,6 +30,7 @@ const RedStudio = lazy(() => import("../app/RedStudio").then((m) => ({ default: 
 // 🗂 Learning-Gruppen (Nachtschicht Block 3): App-Home + 4 Gruppen-Tabs,
 // die alten 20+ Ansichten rendern darin als Unteransichten weiter.
 const LernGruppe = lazy(() => import("../apps/learning/gruppen/LernGruppe").then((m) => ({ default: m.LernGruppe })));
+const RedGym = lazy(() => import("../apps/health/gym/RedGym").then((m) => ({ default: m.RedGym })));
 const HomeView = lazy(() => import("../apps/home/home/components/HomeView").then((m) => ({ default: m.HomeView })));
 const FinanzenView = lazy(() => import("../apps/finance/finanzen/components/FinanzenView").then((m) => ({ default: m.FinanzenView })));
 const GewohnheitenView = lazy(() => import("../apps/projects/gewohnheiten/components/GewohnheitenView").then((m) => ({ default: m.GewohnheitenView })));
@@ -337,6 +338,9 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   rezepte: (c) => <RezepteView showToast={c.showToast} />,
   auto: (c) => <AutoView showToast={c.showToast} />,
   erinnerungen: (c) => <ErinnerungenView showToast={c.showToast} />,
+
+  // 🏋️ RED Gym (Nachtschicht Block 5)
+  gym: (c) => <RedGym showToast={c.showToast} />,
 
   // 🗂 Learning-Gruppen (Block 3): 4 Sammel-Tabs — NICHTS gelöscht, alle
   // alten Tabs bleiben darunter (und als Direkt-Links) erreichbar.

@@ -104,8 +104,21 @@
     **NICHT gemergt — Empfehlung: Base auf main umstellen und frisch prüfen.**
 - **CHANGELOG.md**: Nacht-Abschnitt ergänzt.
 
-## Block 5 — Health
-_(wird während der Nacht ergänzt)_
+## Block 5 — Health ✅
+- **Annahme bestätigt:** `eisen-3d-gym.jsx`/`volt-und-eisen.jsx` existieren nirgends
+  im Repo → Basis-Version gebaut (ohne 3D, Inhalte vor Show; R3F = Tag-Entscheid).
+- **🏋️ RED Gym** (`apps/health/gym/`, Health-Tab „Gym", Akzent #FF5C7A):
+  - **14 Übungen** (Kniebeuge, Bankdrücken, Kreuzheben, Overhead Press, Klimmzug,
+    LH-Rudern, Liegestütz, Ausfallschritte, Hip Thrust, RDL, Seitheben, Curls,
+    Trizeps-Kabel, Plank) — je Muskelgruppen, 4 Technik-Schritte, 3 Fehler, 1 Tipp.
+  - **1RM-Rechner (Epley)** mit 70/80/90-%-Trainingsgewichten.
+  - **Pausen-Timer** 60/90/120/180 s.
+  - **Trainings-Log**: Übung × Gewicht × Wdh × Sätze, lokal in `DB.redOs.gym`
+    (additiv, selbstheilend, Muster ChallengeService — KEIN Supabase, Nacht-Regel).
+    Verlauf je Übung + Bestwert-Chip in der Liste.
+  - Verdrahtung komplett (TabId `gym`, Router, Registry, Health-Nav, Smoke-Suite).
+- E2E 6/6 (390 px): Rendern, Detail, Log speichert (60 kg × 8 × 3 in redOs.gym),
+  Epley 80×5 → 93,3 kg, Timer läuft, 0 Exceptions.
 
 ## ⛔ Blockiert
 _(bisher nichts)_

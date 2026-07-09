@@ -410,6 +410,16 @@ export interface RedMaxState {
   queue?: RedMaxAufgabe[];
 }
 
+/** 🏋️ RED Gym: EIN geloggter Trainingssatz-Block (Übung × Gewicht × Wdh × Sätze). */
+export interface GymLog {
+  id: string;
+  datum: string;      // ISO-Tag (lokal)
+  uebungId: string;   // Referenz auf den Code-Katalog (data/uebungen.ts)
+  gewicht: number;    // kg (0 = Körpergewicht)
+  wdh: number;
+  saetze: number;
+}
+
 export interface RedOs {
   notizen: WissenNotiz[];
   chats: AgentChat[];
@@ -517,6 +527,10 @@ export interface RedOs {
     skin: "city" | "cyberpunk" | "minimal" | "nacht";
     besucht: string[];
   };
+  /** 🏋️ RED Gym (Nachtschicht Block 5) — lokales Trainings-Log. Additiv/
+   * optional; selbstheilend im GymService. Übungs-KATALOG ist Code (data/),
+   * hier liegen nur die eigenen Trainings-Einträge. */
+  gym?: { logs: GymLog[] };
   /** 🎛 RED Studio: Nav-Konfiguration (additiv, Verbesserungsplan Teil 2b). */
   studio?: RedStudioConfig;
   /** ❤️ RED Intima — privater 18+-Bildungsbereich (Aufklärung/Beziehungen/
