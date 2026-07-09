@@ -22,10 +22,10 @@ export function merkeEreignis(text: string, quelle: string) {
  * allein jeder RED-MAX-Run schreibt einen Fakt. Älteste fliegen zuerst raus. */
 const LANGZEIT_MAX = 300;
 
-export function addFakt(text: string) {
+export function addFakt(text: string, art?: MemoryFakt["art"]) {
   return (db: DB) => {
     const m = ros(db).memory;
-    const fakt: MemoryFakt = { id: uid(), text: text.trim(), zeit: new Date().toISOString() };
+    const fakt: MemoryFakt = { id: uid(), text: text.trim(), zeit: new Date().toISOString(), ...(art ? { art } : {}) };
     m.langzeit = [...m.langzeit, fakt].slice(-LANGZEIT_MAX);
   };
 }

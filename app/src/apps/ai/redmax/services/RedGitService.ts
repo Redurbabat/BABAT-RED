@@ -48,6 +48,20 @@ async function gh(cfg: RedGitConfig, pfad: string, init?: RequestInit): Promise<
   } catch {
     throw new Error("GitHub nicht erreichbar (Internet/CORS?).");
   }
+  // Secondary-Rate-Limit (403 + Retry-After): GitHub drosselt Bursts von Schreib-Aufrufen
+  // (z. B. viele Blob-POSTs). EIN Warte-und-Wiederholen-Versuch statt mitten im PR-Aufbau
+  // mit halb angelegtem Branch abzubrechen. Wartezeit gekappt auf 15 s.
+  if (res.status === 403) {
+    const retryAfter = Number(res.headers.get("Retry-After") || 0);
+    if (retryAfter > 0) {
+      await new Promise((r) => setTimeout(r, Math.min(retryAfter, 15) * 1000));
+      try {
+        res = await fetch(`${API}${pfad}`, { ...init, headers: { ...headers(cfg.token), ...(init?.headers as Record<string, string>) } });
+      } catch {
+        throw new Error("GitHub nicht erreichbar (Internet/CORS?).");
+      }
+    }
+  }
   if (!res.ok) {
     const t = await res.text().catch(() => "");
     if (res.status === 401) throw new Error("GitHub-Token ungültig (401).");
@@ -95,18 +109,21 @@ export async function eroeffnePR(db: DB, root: FsDirHandle, run: RedMaxRun): Pro
   const branch = `red-max-${run.id}`.slice(0, 60).replace(/[^a-zA-Z0-9._/-]/g, "-");
   await gh(cfg, `/repos/${o}/${r}/git/refs`, { method: "POST", body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: baseCommitSha }) });
 
-  // 3) Blobs je Datei (Inhalt aus dem freigegebenen Ordner)
-  const tree: { path: string; mode: string; type: string; sha: string }[] = [];
-  for (const pfad of pfade) {
-    let inhalt: string;
-    try {
-      inhalt = await leseDatei(root, pfad);
-    } catch {
-      continue; // Datei nicht lesbar (evtl. binär/entfernt) → überspringen
-    }
-    const blob = (await gh(cfg, `/repos/${o}/${r}/git/blobs`, { method: "POST", body: JSON.stringify({ content: inhalt, encoding: "utf-8" }) })) as { sha: string };
-    tree.push({ path: pfad, mode: "100644", type: "blob", sha: blob.sha });
-  }
+  // 3) Blobs je Datei (Inhalt aus dem freigegebenen Ordner) — nebenläufig statt seriell:
+  // GitHub erlaubt parallele Blob-POSTs, bei vielen Dateien spart das echte Wartezeit.
+  const blobs = await Promise.all(
+    pfade.map(async (pfad) => {
+      let inhalt: string;
+      try {
+        inhalt = await leseDatei(root, pfad);
+      } catch {
+        return null; // Datei nicht lesbar (evtl. binär/entfernt) → überspringen
+      }
+      const blob = (await gh(cfg, `/repos/${o}/${r}/git/blobs`, { method: "POST", body: JSON.stringify({ content: inhalt, encoding: "utf-8" }) })) as { sha: string };
+      return { path: pfad, mode: "100644", type: "blob", sha: blob.sha };
+    }),
+  );
+  const tree = blobs.filter((b): b is NonNullable<typeof b> => b !== null);
   if (!tree.length) throw new Error("Keine lesbaren Text-Dateien zum Committen.");
 
   // 4) Tree → 5) Commit → 6) Branch-Ref aktualisieren

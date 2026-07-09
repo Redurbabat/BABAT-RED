@@ -422,7 +422,7 @@ export function schreibeBericht(runId: string) {
       const fehler = run.schritte.filter((s) => s.status === "fehler");
       const pfade = ok.map((s) => s.pfad).filter(Boolean).slice(0, 6).join(", ");
       const datum = new Date().toLocaleDateString("de-CH");
-      addFakt(`RED MAX (${datum}): Ziel „${run.ziel.slice(0, 120)}" — ${ok.length} Datei(en) geändert${pfade ? ` (${pfade})` : ""}${fehler.length ? `, ${fehler.length} Fehler` : ""}.`)(db);
+      addFakt(`RED MAX (${datum}): Ziel „${run.ziel.slice(0, 120)}" — ${ok.length} Datei(en) geändert${pfade ? ` (${pfade})` : ""}${fehler.length ? `, ${fehler.length} Fehler` : ""}.`, "redmax")(db);
     } catch {
       /* Memory-Schreiben darf den Bericht nie brechen */
     }
@@ -430,10 +430,12 @@ export function schreibeBericht(runId: string) {
   };
 }
 
-/** Zuletzt gelernte RED-MAX-Fakten (aus dem Langzeit-Gedächtnis). */
+/** Zuletzt gelernte RED-MAX-Fakten (aus dem Langzeit-Gedächtnis).
+ * Primär über das typisierte `art`-Feld; der Text-Präfix bleibt als Fallback
+ * für Alt-Fakten, die vor dem Feld geschrieben wurden. */
 export function redmaxFakten(db: DB): string[] {
   return (_leseRedOs(db).memory?.langzeit ?? [])
-    .filter((f) => f.text.startsWith("RED MAX"))
+    .filter((f) => f.art === "redmax" || f.text.startsWith("RED MAX"))
     .slice(-8)
     .reverse()
     .map((f) => f.text);

@@ -222,6 +222,9 @@ export interface MemoryFakt {
   id: string;
   text: string;
   zeit: string;
+  /** Herkunft/Art (additiv): "redmax" = von RED-MAX-Runs geschrieben. Ersetzt das
+   * brüchige Filtern über text.startsWith("RED MAX") — Alt-Fakten ohne Feld bleiben gültig. */
+  art?: "redmax" | "nutzer";
 }
 
 export interface RedMemory {

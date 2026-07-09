@@ -78,22 +78,24 @@ export async function baueScan(root: FsDirHandle, baum: BaumKnoten[]): Promise<S
   const alleDateien = flacheDateien(baum);
   const pfadSet = new Set(alleDateien.map((d) => d.pfad));
 
-  // TODO/FIXME-Marker
+  // TODO/FIXME-Marker — Dateien in Blöcken parallel lesen (statt streng seriell):
+  // bei großen Projekten dominieren die await-Ketten sonst die Scan-Dauer. Die
+  // Reihenfolge der Befunde bleibt deterministisch (Block-Reihenfolge = Datei-Reihenfolge).
+  const LESE_BLOCK = 16;
   const todos: TodoBefund[] = [];
-  for (const d of index.dateien) {
-    if (todos.length >= TODO_MAX) break;
-    let text: string;
-    try {
-      text = await leseDatei(root, d.pfad);
-    } catch {
-      continue;
-    }
-    const zeilen = text.split("\n");
-    for (let i = 0; i < zeilen.length; i++) {
-      const m = zeilen[i].match(RE_TODO);
-      if (m) {
-        todos.push({ pfad: d.pfad, zeile: i + 1, art: m[1], text: m[2].trim().slice(0, TODO_TEXT_MAX) });
-        if (todos.length >= TODO_MAX) break;
+  for (let start = 0; start < index.dateien.length && todos.length < TODO_MAX; start += LESE_BLOCK) {
+    const block = index.dateien.slice(start, start + LESE_BLOCK);
+    const texte = await Promise.all(block.map((d) => leseDatei(root, d.pfad).catch(() => null)));
+    for (let bi = 0; bi < block.length && todos.length < TODO_MAX; bi++) {
+      const text = texte[bi];
+      if (text === null) continue;
+      const zeilen = text.split("\n");
+      for (let i = 0; i < zeilen.length; i++) {
+        const m = zeilen[i].match(RE_TODO);
+        if (m) {
+          todos.push({ pfad: block[bi].pfad, zeile: i + 1, art: m[1], text: m[2].trim().slice(0, TODO_TEXT_MAX) });
+          if (todos.length >= TODO_MAX) break;
+        }
       }
     }
   }
