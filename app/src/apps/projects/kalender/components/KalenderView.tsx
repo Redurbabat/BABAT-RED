@@ -9,27 +9,15 @@ import {
   deleteEvent,
   updateEvent,
   duplicateEvent,
-  expandEvents,
-  holidaysInRange,
   type NeuesEvent,
 } from "../services/KalenderService";
-import { monthMatrix, weekDays, addMonths, addWeeksToDate, addDaysToDate } from "../services/KalenderGridService";
-import { findConflicts } from "../services/ConflictService";
-import { findDuplicateEvents } from "../services/DuplicateFinderService";
-import { birthdaysAsEvents } from "../services/GeburtstagsBridgeService";
-import { goalDeadlinesAsEvents } from "../services/ZieleBridgeService";
-import { remindersAsEvents } from "../services/ErinnerungenBridgeService";
-import { paymentDueEventsAsEvents } from "../services/FinanzenBridgeService";
-import { healthEventsAsEvents } from "../services/GesundheitBridgeService";
+import { addMonths, addWeeksToDate, addDaysToDate } from "../services/KalenderGridService";
 import { anwenden, type EventVorlage } from "../services/VorlagenService";
-import { berechneJahreszeit, mondphase } from "../services/SeasonService";
 import { anwendenRoutine, type Routine } from "../services/RoutineService";
 import { suggestCategory } from "../services/AutoCategorizeService";
-import { tagHaeufigkeiten, filterByTag } from "../services/TagExtractionService";
-import { filterFuerFeiertagsmodus } from "../services/FeiertagsModusService";
-import { dichteEinstellungen, type Anzeigedichte } from "../services/DisplayDensityService";
-import { parseSmartQuery, filterBySmartQuery } from "../services/SmartSearchService";
+import { type Anzeigedichte } from "../services/DisplayDensityService";
 import { useKalenderExportImport } from "../hooks/useKalenderExportImport";
+import { useKalenderData } from "../hooks/useKalenderData";
 import { MonthView } from "./views/MonthView";
 import { WeekView } from "./views/WeekView";
 import { DayView } from "./views/DayView";
@@ -96,37 +84,38 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   const month = anchorDate.getMonth();
   const today = iso(new Date());
 
-  function rangeForView(): { from: string; to: string } {
-    if (view === "tag") return { from: anchor, to: anchor };
-    if (view === "woche") {
-      const days = weekDays(anchor, [], []);
-      return { from: days[0].date, to: days[6].date };
-    }
-    if (view === "jahr" || view === "statistik") return { from: `${year}-01-01`, to: `${year}-12-31` };
-    if (view === "agenda") return { from: today, to: iso(new Date(Date.now() + 365 * 86400000)) };
-    const grid = monthMatrix(year, month, [], []);
-    return { from: grid[0][0].date, to: grid[5][6].date };
-  }
-
-  const { from, to } = rangeForView();
-  const catVisible = (catId: string) => !catId || !aktiveCatIds || aktiveCatIds.has(catId);
-
-  const expandedAll = expandEvents(db.kalender, from, to);
-  const verbunden = zeigeVerbunden
-    ? [
-        ...birthdaysAsEvents(db, year),
-        ...goalDeadlinesAsEvents(db),
-        ...remindersAsEvents(db),
-        ...paymentDueEventsAsEvents(db),
-        ...healthEventsAsEvents(db),
-      ].filter((e) => e.date >= from && e.date <= to)
-    : [];
-  const expandedBase = [...expandedAll.filter((e) => catVisible(e.catId)), ...verbunden];
-  const expandedTagFiltered = aktiverTag ? filterByTag(expandedBase, aktiverTag) : expandedBase;
-  const holidays = db.settings.feiertage ? holidaysInRange(from, to) : [];
-  const expanded = feiertagsModus ? filterFuerFeiertagsmodus(expandedTagFiltered, holidays) : expandedTagFiltered;
-  const tagListe = tagHaeufigkeiten(db.kalender);
-  const dichteEinst = dichteEinstellungen(dichte);
+  const {
+    expandedAll,
+    expanded,
+    holidays,
+    tagListe,
+    dichteEinst,
+    past,
+    upcomingAgenda,
+    conflicts,
+    duplicates,
+    upcomingHolidays,
+    vorjahrEvents,
+    aktuellerMonatEvents,
+    vorherigerMonatEvents,
+    jahreszeit,
+    mond,
+    headerLabel,
+  } = useKalenderData({
+    db,
+    view,
+    anchor,
+    anchorDate,
+    year,
+    month,
+    today,
+    aktiveCatIds,
+    zeigeVerbunden,
+    aktiverTag,
+    feiertagsModus,
+    dichte,
+    query,
+  });
 
   function openNew(date?: string, time?: string) {
     setEditId(null);
@@ -247,32 +236,6 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     return db.kategorien.find((k) => k.id === catId)?.name || "–";
   }
 
-  const smartAnfrage = parseSmartQuery(query, new Date(today));
-  const pastBase = [...db.kalender].filter((e) => (e.endDate || e.date) < today && catVisible(e.catId));
-  const past = filterBySmartQuery(aktiverTag ? filterByTag(pastBase, aktiverTag) : pastBase, smartAnfrage).sort(
-    (a, b) => b.date.localeCompare(a.date),
-  );
-  const upcomingAgenda = filterBySmartQuery(expanded, smartAnfrage).sort((a, b) =>
-    (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")),
-  );
-
-  const conflicts = findConflicts(expandedAll);
-  const duplicates = findDuplicateEvents(db.kalender);
-
-  const upcomingHolidays = (db.settings.feiertage ? holidaysInRange(today, iso(new Date(Date.now() + 365 * 86400000))) : [])
-    .filter((h) => h.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date));
-
-  const vorjahrEvents = view === "statistik" ? expandEvents(db.kalender, `${year - 1}-01-01`, `${year - 1}-12-31`) : [];
-
-  const heuteDatum = new Date(today);
-  const aktuellerMonatVon = iso(new Date(heuteDatum.getFullYear(), heuteDatum.getMonth(), 1));
-  const vorMonat = addMonths(heuteDatum.getFullYear(), heuteDatum.getMonth(), -1);
-  const vorMonatVon = iso(new Date(vorMonat.year, vorMonat.month, 1));
-  const vorMonatBis = iso(new Date(heuteDatum.getFullYear(), heuteDatum.getMonth(), 0));
-  const aktuellerMonatEvents = view === "statistik" ? expandEvents(db.kalender, aktuellerMonatVon, today) : [];
-  const vorherigerMonatEvents = view === "statistik" ? expandEvents(db.kalender, vorMonatVon, vorMonatBis) : [];
-
   function handleVoiceErgebnis(ergebnis: { titel: string; datum: string | null }) {
     if (!ergebnis.titel) {
       showToast("Kein Titel erkannt.");
@@ -280,18 +243,6 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     }
     handleQuickAdd(ergebnis.titel, ergebnis.datum || today);
   }
-
-  const jahreszeit = berechneJahreszeit(anchor);
-  const mond = mondphase(anchor);
-
-  const headerLabel =
-    view === "jahr" || view === "statistik"
-      ? String(year)
-      : view === "monat"
-        ? anchorDate.toLocaleDateString("de-DE", { month: "long", year: "numeric" })
-        : view === "agenda"
-          ? "Nächste 365 Tage"
-          : anchorDate.toLocaleDateString("de-DE", { day: "2-digit", month: "long", year: "numeric" });
 
   const { handleExportIcs, handleExportCsv, handleImportFile, handlePrint, handleExportMarkdown } = useKalenderExportImport({
     db,
