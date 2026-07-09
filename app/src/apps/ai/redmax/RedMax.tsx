@@ -197,8 +197,12 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
   const verwerfen = async () => {
     if (!run) return;
     if (root) {
-      const n = await rollbackRun(root, run.schritte);
-      showToast(n ? `↩️ ${n} Datei(en) zurückgesetzt` : "Verworfen");
+      const erg = await rollbackRun(root, run.schritte);
+      if (erg.fehlgeschlagen.length) {
+        showToast(`⚠️ ${erg.zurueckgesetzt} zurückgesetzt, Rollback fehlgeschlagen bei: ${erg.fehlgeschlagen.join(", ")}`);
+      } else {
+        showToast(erg.zurueckgesetzt ? `↩️ ${erg.zurueckgesetzt} Datei(en) zurückgesetzt` : "Verworfen");
+      }
     }
     update(verwerfeRun(run.id));
   };

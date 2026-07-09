@@ -12,7 +12,7 @@
  * ============================================================ */
 import type { DB, RedMaxState, RedMaxRun, RedMaxPlan, RedMaxPhase, RedMaxRatUrteil } from "../../../../database/schema";
 import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
-import { ollamaEinzelAnfrage, baueSystemPrompt } from "../../agenten/services/OllamaService";
+import { ollamaEinzelAnfrage, baueSystemPrompt, KiFehler } from "../../agenten/services/OllamaService";
 import { findAgent } from "../../agenten/data/agents";
 import { uid } from "../../../../database/store";
 import type { RedMaxVorlage, RedMaxAufgabe, RedMaxAufgabeStatus } from "../../../../database/schema";
@@ -258,7 +258,9 @@ export function plannerKontext(db: DB): string {
     const dna = baueKnowledgeDna(db);
     const themen = dna.themen.slice(0, 5).map((t) => `#${t.tag}`).join(", ");
     return `Nutzer-Schwerpunkte (zur Priorisierung berücksichtigen): ${themen || "—"}. ${dna.zusammenfassung}`.replace(/\*\*/g, "").slice(0, 500);
-  } catch {
+  } catch (e) {
+    // Nicht still schlucken: ein kaputtes Knowledge-DNA wäre sonst unauffindbar.
+    console.warn("[RED MAX] plannerKontext: Knowledge-DNA nicht lesbar —", e instanceof Error ? e.message : e);
     return "Nutzer-Schwerpunkte: —";
   }
 }
@@ -298,7 +300,7 @@ export async function versteheZiel(db: DB, ziel: string): Promise<RedMaxPlan> {
       /* Reparatur-Aufruf fehlgeschlagen — unten greift die reguläre Fehlermeldung */
     }
   }
-  if (!plan.schritte.length) throw new Error("Der Planer hat keinen verwertbaren Plan geliefert (auch nicht nach Reparatur-Versuch). Bitte KI-Anbieter prüfen (RED AI) oder Ziel schärfer formulieren.");
+  if (!plan.schritte.length) throw new KiFehler("leer", "Der Planer hat keinen verwertbaren Plan geliefert (auch nicht nach Reparatur-Versuch). Bitte KI-Anbieter prüfen (RED AI) oder Ziel schärfer formulieren.");
   return plan;
 }
 
