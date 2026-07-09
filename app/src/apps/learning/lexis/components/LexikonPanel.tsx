@@ -23,6 +23,7 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
   // (der hinkt beim Richtungswechsel einen Render hinterher → null-Crash).
   const [, tick] = useState(0);
   const [fehler, setFehler] = useState(false);
+  const [fNiveau, setFNiveau] = useState<string>("alle"); // 500er #52
 
   useEffect(() => {
     let aktiv = true;
@@ -41,13 +42,37 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
       ? <p style={{ fontSize: 12, opacity: 0.6 }}>📚 Basis-Lexikon gerade nicht ladbar (offline?) — dein persönliches Wörterbuch funktioniert weiter.</p>
       : <p style={{ fontSize: 12, opacity: 0.6 }}>📚 Basis-Lexikon lädt …</p>;
   }
-  const treffer = sucheBasis(richtung, suche, 60);
+  // #52: Niveau-Filter — bei leerer Suche wird direkt im Niveau geblättert
+  const roh = suche.trim() || fNiveau === "alle"
+    ? sucheBasis(richtung, suche, fNiveau === "alle" ? 60 : 400)
+    : daten.eintraege;
+  const treffer = (fNiveau === "alle" ? roh : roh.filter((e) => e.niveau === fNiveau)).slice(0, 60);
+  const hatNiveaus = daten.eintraege.some((e) => e.niveau);
+  const zufall = () => {
+    const e = daten.eintraege[Math.floor(Math.random() * daten.eintraege.length)];
+    if (e) onWaehle(e);
+  };
   return (
     <div style={{ display: "grid", gap: 6 }}>
-      <div style={{ fontSize: 11.5, opacity: 0.65, letterSpacing: "0.06em" }}>
-        📚 BASIS-LEXIKON · {daten.meta.anzahl.toLocaleString("de-CH")} EINTRÄGE ({richtung === "ku" ? "Kurmancî → Deutsch" : richtung === "tr" ? "Türkçe → Deutsch" : "Deutsch → Kurmancî"})
-        {suche.trim() ? ` · ${treffer.length}${treffer.length === 60 ? "+" : ""} Treffer` : ""}
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <div style={{ fontSize: 11.5, opacity: 0.65, letterSpacing: "0.06em" }}>
+          📚 BASIS-LEXIKON · {daten.meta.anzahl.toLocaleString("de-CH")} EINTRÄGE ({richtung === "ku" ? "Kurmancî → Deutsch" : richtung === "tr" ? "Türkçe → Deutsch" : "Deutsch → Kurmancî"})
+          {suche.trim() ? ` · ${treffer.length}${treffer.length === 60 ? "+" : ""} Treffer` : ""}
+        </div>
+        {/* 500er #57: Zufalls-Wort */}
+        <button className="wow-chip" onClick={zufall} data-e2e="zufallswort" style={{ fontSize: 11.5, cursor: "pointer" }}>🎲 Überrasch mich</button>
       </div>
+      {hatNiveaus && (
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }} aria-label="Niveau-Filter" data-e2e="niveau-filter">
+          {["alle", "A1", "A2", "B1", "B2", "C1", "C2"].map((n) => (
+            <button key={n} className="wow-chip" aria-pressed={fNiveau === n}
+              onClick={() => setFNiveau(n)}
+              style={{ fontSize: 11, cursor: "pointer", ...(fNiveau === n ? { outline: "2px solid #f59e0b", fontWeight: 700 } : {}) }}>
+              {n === "alle" ? "Alle Niveaus" : n}
+            </button>
+          ))}
+        </div>
+      )}
       {treffer.map((e) => (
         <button key={e.w + (e.ue[0] ?? "")} className="wow-card"
           onClick={() => onWaehle(e)}
@@ -68,8 +93,8 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
           {e.q?.includes("starter") && <span title="kuratierter Eintrag">⭐</span>}
         </button>
       ))}
-      {treffer.length === 0 && suche.trim() && (
-        <p style={{ fontSize: 12.5, opacity: 0.6 }}>Kein Basis-Treffer für „{suche}".</p>
+      {treffer.length === 0 && (suche.trim() || fNiveau !== "alle") && (
+        <p style={{ fontSize: 12.5, opacity: 0.6 }}>Kein Basis-Treffer{suche.trim() ? ` für „${suche}"` : ""}{fNiveau !== "alle" ? ` auf Niveau ${fNiveau}` : ""}.</p>
       )}
       <p style={{ fontSize: 10.5, opacity: 0.45, margin: "4px 0 0" }}>
         Quellen: FreeDict/Ferheng.org (GPL-2.0-or-later) + RED-Kuratierung · Details: lexikon/LICENSE.md
@@ -132,6 +157,9 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
             ) : null}
           </div>
         </div>
+        {/* 500er #62: Wort + Übersetzung kopieren */}
+        <button aria-label="Wort kopieren" title="Wort + Übersetzung kopieren" style={{ fontSize: 13 }}
+          onClick={() => { void navigator.clipboard?.writeText(`${eintrag.w} — ${eintrag.ue.join(", ") || eintrag.en?.join(", ") || ""}`); }}>📋</button>
         <button onClick={onZurueck} style={{ fontSize: 13 }}>← Liste</button>
       </div>
 

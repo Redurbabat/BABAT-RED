@@ -92,6 +92,9 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
           }}>
           🕸 {imNetz ? "Im Lern-Netz" : "Ins Lern-Netz"}
         </button>
+        {/* 500er #62: Wort + Übersetzung kopieren */}
+        <button aria-label="Wort kopieren" title="Wort + Übersetzung kopieren" style={{ fontSize: 13 }}
+          onClick={() => { void navigator.clipboard?.writeText(`${wort.wort} — ${wort.uebers}`); }}>📋</button>
         <button onClick={onZurueck} style={{ fontSize: 13 }}>← Liste</button>
       </div>
 
