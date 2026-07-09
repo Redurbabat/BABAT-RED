@@ -582,6 +582,18 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   BEWUSST statt Global-Undo ARCH-009 = DB-Snapshot-Explosion) · 📖 Reader light (LEX-009,
   learning/reader, Klick-Wörterbuch gegen Basis-Lexikon via sucheBasis/uebernehmeBasisWort,
   ehrlich ohne EPUB). Voll-Regression: 22 Tabs, 0 Exceptions; größte neue Datei 146 Zeilen.
+- **Wellen 13–17 (gleiche Session, PRs #305–#309):** 🚗 Fahrtenbuch+Service-Wächter
+  (SPC-010, redOs.fahrten + REINE Ableitung aus Service-Einträgen, Panel in AutoView) ·
+  🗂 Notiz-Ansichten Tabelle+Kanban (BRN-010 light, WissenAnsichten.tsx — Kanban-Spalten =
+  status-Frontmatter, Verschieben via setzeFrontmatterFeld) · 🗣 Immersion light (LEX-011,
+  settings/immersion.ts Stufen 0–2, kuratierte Kurmancî-Nav-Labels, red-immersion-Event;
+  Voll-Immersion = ARCH-015/Future) + ♿ focus-visible (UI-009) · 🧠 **RED Wissensbasis**
+  (brain/red-ecosystem/knowledge/: 10.000 Einträge aus echten Quellen — 505 Lernkarten +
+  86 Grammatik + 1500 Ecosystem + 7909 FreeDict-Wortschatz; Generator
+  tools/knowledge/generate-knowledge.mjs, deterministisch, manifest.json; NIE in die
+  localStorage-DB importieren!). Damit hat JEDE Matrix-ID einen Endzustand:
+  ✅ gebaut · 🚫 ersetzt (ARCH-009→Papierkorb) · Future mit Grund (Mail/Browser/AR/
+  Marketplace/i18n/Worker/Plugin-API/Audio-Sidecar).
 
 ## graphify
 
