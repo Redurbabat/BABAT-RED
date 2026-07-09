@@ -67,3 +67,23 @@ export function liesDateiAlsText(file: File): Promise<string> {
     r.readAsText(file);
   });
 }
+
+/** 📅 Termine als iCalendar (.ics) — browser-echte Alternative zum Cloud-Sync.
+ * Minimales, valides VCALENDAR ohne Fremd-Bibliothek. */
+export function ladeIcsHerunter(dateiname: string, termine: { title: string; date: string; time?: string; endTime?: string; ort?: string }[]) {
+  const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  const dt = (datum: string, zeit?: string) =>
+    zeit ? datum.replace(/-/g, "") + "T" + zeit.replace(":", "") + "00" : datum.replace(/-/g, "");
+  const zeilen = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//BABAT RED//DE"];
+  for (const t of termine) {
+    zeilen.push("BEGIN:VEVENT");
+    zeilen.push("UID:" + Math.random().toString(36).slice(2) + "@babat-red");
+    zeilen.push(t.time ? `DTSTART:${dt(t.date, t.time)}` : `DTSTART;VALUE=DATE:${dt(t.date)}`);
+    if (t.endTime) zeilen.push(`DTEND:${dt(t.date, t.endTime)}`);
+    zeilen.push("SUMMARY:" + esc(t.title));
+    if (t.ort) zeilen.push("LOCATION:" + esc(t.ort));
+    zeilen.push("END:VEVENT");
+  }
+  zeilen.push("END:VCALENDAR");
+  ladeHerunter(dateiname, zeilen.join("\r\n"), "text/calendar");
+}

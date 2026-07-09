@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { GesundheitWoche } from "./GesundheitWoche";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import {
@@ -222,6 +223,8 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
           );
         })}
       </div>
+
+      <GesundheitWoche db={db} />
     </div>
   );
 }
