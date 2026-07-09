@@ -5,9 +5,11 @@ import { formatCHF } from "../../../../utils/format";
 import { fmtDate, iso } from "../../../../utils/date";
 import {
   addEintrag,
+  updateEintrag,
   deleteEintrag,
   setBudget,
   computeTotals,
+  type NeuerFinanzEintrag,
 } from "../services/FinanzenService";
 import { konten, KONTO_ICONS } from "../services/KontenService";
 
@@ -23,11 +25,18 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
   const [date, setDate] = useState(iso(new Date()));
   const [note, setNote] = useState("");
   const [kontoId, setKontoId] = useState("");
+  const [editId, setEditId] = useState<string | null>(null);
 
   const eintraege = db.finanzen.eintraege;
   const { einnahmen, ausgaben, bilanz } = computeTotals(eintraege);
   const budget = db.finanzen.budget || 0;
   const aktiveKonten = konten(db).filter((k) => !k.archiviert);
+
+  function formularLeeren() {
+    setBetragInput("");
+    setNote("");
+    setEditId(null);
+  }
 
   function handleAdd() {
     const b = parseFloat(betrag);
@@ -35,13 +44,31 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
       showToast("Bitte Betrag eingeben.");
       return;
     }
-    update(addEintrag({ betrag: b, typ, kat, date, note, kontoId: kontoId || undefined }));
-    setBetragInput("");
-    setNote("");
+    const eintrag: NeuerFinanzEintrag = { betrag: b, typ, kat, date, note, kontoId: kontoId || undefined };
+    if (editId) {
+      update(updateEintrag(editId, eintrag));
+      showToast("✅ Eintrag aktualisiert.");
+    } else {
+      update(addEintrag(eintrag));
+    }
+    formularLeeren();
+  }
+
+  function handleEdit(id: string) {
+    const e = eintraege.find((x) => x.id === id);
+    if (!e) return;
+    setEditId(id);
+    setBetragInput(String(e.betrag));
+    setTyp(e.typ);
+    setKat(e.kat);
+    setDate(e.date);
+    setNote(e.note);
+    setKontoId(e.kontoId || "");
   }
 
   function handleDelete(id: string) {
     if (!window.confirm("Eintrag löschen?")) return;
+    if (id === editId) formularLeeren();
     update(deleteEintrag(id));
   }
 
@@ -66,7 +93,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h2 style={{ marginTop: 0 }}>Eintrag hinzufügen</h2>
+        <h2 style={{ marginTop: 0 }}>{editId ? "Eintrag bearbeiten" : "Eintrag hinzufügen"}</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input
             type="number"
@@ -111,7 +138,10 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             />
           </label>
         </div>
-        <button onClick={handleAdd}>＋ Hinzufügen</button>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button onClick={handleAdd}>{editId ? "✓ Speichern" : "＋ Hinzufügen"}</button>
+          {editId && <button onClick={formularLeeren}>Abbrechen</button>}
+        </div>
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
@@ -134,6 +164,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
                     {e.kontoId ? aktiveKonten.find((k) => k.id === e.kontoId)?.name ?? "" : ""}
                   </td>
                   <td>
+                    <button onClick={() => handleEdit(e.id)} title="Bearbeiten">✎</button>{" "}
                     <button onClick={() => handleDelete(e.id)}>✕</button>
                   </td>
                 </tr>
