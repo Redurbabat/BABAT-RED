@@ -12,6 +12,8 @@ import { DurationFilterSlider } from "./DurationFilterSlider";
 import { PasteImportBar } from "./PasteImportBar";
 import { DateRangeFilterBar } from "./DateRangeFilterBar";
 import type { DatumsBereich } from "../services/DateRangeFilterService";
+import { NotesFilterBar } from "./NotesFilterBar";
+import type { NotizFilterModus } from "../services/NotesFilterService";
 import type { KalenderEvent } from "../../../../database/schema";
 
 interface KalenderFilterBarsProps {
@@ -35,6 +37,8 @@ interface KalenderFilterBarsProps {
   onPasteImport: (events: KalenderEvent[]) => void;
   datumsBereich: DatumsBereich;
   onDatumsBereichChange: (bereich: DatumsBereich) => void;
+  notizModus: NotizFilterModus;
+  onNotizModusChange: (modus: NotizFilterModus) => void;
 }
 
 /** Bündelt Tag/Person/Ort-Filterleisten + die Toggle-Reihe, damit KalenderView.tsx schlank bleibt. */
@@ -59,6 +63,8 @@ export function KalenderFilterBars({
   onPasteImport,
   datumsBereich,
   onDatumsBereichChange,
+  notizModus,
+  onNotizModusChange,
 }: KalenderFilterBarsProps) {
   return (
     <>
@@ -66,6 +72,7 @@ export function KalenderFilterBars({
       <PersonFilterBar personen={personListe} aktivePerson={aktivePerson} onSelect={onSelectPerson} />
       <OrtFilterBar orte={ortListe} aktiverOrt={aktiverOrt} onSelect={onSelectOrt} />
       <DateRangeFilterBar bereich={datumsBereich} onChange={onDatumsBereichChange} />
+      <NotesFilterBar modus={notizModus} onChange={onNotizModusChange} />
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <FeiertagsModusToggle aktiv={feiertagsModus} onToggle={onToggleFeiertag} />
         <DisplayDensityToggle dichte={dichte} onChange={onDichteChange} />

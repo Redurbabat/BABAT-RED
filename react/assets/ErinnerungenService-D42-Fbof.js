@@ -1,1 +1,0 @@
-import{a as e}from"./store-CpsP-pnQ.js";function t(t,n,r,i){return a=>{let o=new Date(`${n}T${r}`);a.erinnerungen.push({id:e(),text:t,zeit:o.getTime(),repeat:i,erledigt:!1})}}function n(e){return t=>{let n=t.erinnerungen.find(t=>t.id===e);n&&(n.erledigt=!0)}}function r(e){return t=>{t.erinnerungen=t.erinnerungen.filter(t=>t.id!==e)}}export{r as n,n as r,t};

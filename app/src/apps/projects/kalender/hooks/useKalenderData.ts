@@ -44,6 +44,14 @@ import { listeWiederholungsserien } from "../services/RecurringSeriesOverviewSer
 import { findeNaechstenFeiertag } from "../services/NearestHolidayService";
 import { berechneStundenDichte } from "../services/EventDensityPerHourService";
 import { berechneWortHaeufigkeiten } from "../services/TitleWordFrequencyService";
+import { filterNachNotizModus, type NotizFilterModus } from "../services/NotesFilterService";
+import { findeBusiestenTagEver } from "../services/BusiestDayEverService";
+import { findeBusiestenMonatEver } from "../services/BusiestMonthEverService";
+import { berechneZeitProOrt } from "../services/TimeByLocationService";
+import { berechneKategorieWachstum } from "../services/CategoryGrowthService";
+import { berechneAbschlussQuote } from "../services/CompletionRateService";
+import { berechneEventTrend } from "../services/EventCountTrendService";
+import { findeLaengstesEvent } from "../services/LongestEventService";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 
@@ -65,6 +73,7 @@ interface Params {
   dichte: Anzeigedichte;
   query: string;
   datumsBereich: DatumsBereich;
+  notizModus: NotizFilterModus;
 }
 
 /** Bündelt sämtliche abgeleiteten Kalender-Daten (Refactor zur Größenreduktion von KalenderView). */
@@ -106,8 +115,9 @@ export function useKalenderData(p: Params) {
   const expandedOrtFiltered = p.aktiverOrt ? filterByExactOrt(expandedPersonFiltered, p.aktiverOrt) : expandedPersonFiltered;
   const expandedDauerGefiltert = p.minDauerMin > 0 ? wendeFilterAn(expandedOrtFiltered, { minDauerMin: p.minDauerMin }) : expandedOrtFiltered;
   const expandedBereichGefiltert = filterNachDatumsBereich(expandedDauerGefiltert, p.datumsBereich);
+  const expandedNotizGefiltert = filterNachNotizModus(expandedBereichGefiltert, p.notizModus);
   const holidays = db.settings.feiertage ? holidaysInRange(from, to) : [];
-  const expanded = p.feiertagsModus ? filterFuerFeiertagsmodus(expandedBereichGefiltert, holidays) : expandedBereichGefiltert;
+  const expanded = p.feiertagsModus ? filterFuerFeiertagsmodus(expandedNotizGefiltert, holidays) : expandedNotizGefiltert;
   const tagListe = tagHaeufigkeiten(db.kalender);
   const personListe = personHaeufigkeiten(db.kalender);
   const ortListe = haeufigeOrte(db.kalender);
@@ -169,6 +179,13 @@ export function useKalenderData(p: Params) {
   const naechsterFeiertag = findeNaechstenFeiertag(upcomingHolidays, today);
   const stundenDichte = view === "statistik" ? berechneStundenDichte(expanded) : [];
   const wortHaeufigkeiten = view === "statistik" ? berechneWortHaeufigkeiten(db.kalender) : [];
+  const busiestDayEver = view === "statistik" ? findeBusiestenTagEver(db.kalender) : null;
+  const busiestMonthEver = view === "statistik" ? findeBusiestenMonatEver(db.kalender) : null;
+  const timeByLocation = view === "statistik" ? berechneZeitProOrt(expanded) : [];
+  const categoryGrowth = view === "statistik" ? berechneKategorieWachstum(aktuellerMonatEvents, vorherigerMonatEvents, db.kategorien) : [];
+  const completionRate = view === "statistik" ? berechneAbschlussQuote(past) : { erledigtAnzahl: 0, verpasstAnzahl: 0, unmarkiertAnzahl: 0, erledigtProzent: 0 };
+  const eventCountTrend = view === "statistik" ? berechneEventTrend(db.kalender, year, month) : [];
+  const longestEvent = view === "statistik" ? findeLaengstesEvent(expanded) : null;
 
   const headerLabel =
     view === "jahr" || view === "statistik"
@@ -220,5 +237,12 @@ export function useKalenderData(p: Params) {
     naechsterFeiertag,
     stundenDichte,
     wortHaeufigkeiten,
+    busiestDayEver,
+    busiestMonthEver,
+    timeByLocation,
+    categoryGrowth,
+    completionRate,
+    eventCountTrend,
+    longestEvent,
   };
 }

@@ -2,6 +2,7 @@ import type { KalenderEvent } from "../../../../database/schema";
 import { NextEventWidget } from "./NextEventWidget";
 import { EventCountdownWidget } from "./EventCountdownWidget";
 import { AnniversaryCounterWidget } from "./AnniversaryCounterWidget";
+import { AllDayEventBadge } from "./AllDayEventBadge";
 
 interface UpcomingEventExtrasProps {
   naechstesEvent: KalenderEvent | null;
@@ -14,6 +15,7 @@ export function UpcomingEventExtras({ naechstesEvent, originalEvent, onClick }: 
   return (
     <>
       <NextEventWidget naechstesEvent={naechstesEvent} onClick={onClick} />
+      {naechstesEvent && <AllDayEventBadge event={naechstesEvent} />}
       {naechstesEvent && (
         <EventCountdownWidget eventName={naechstesEvent.title} zielDatum={naechstesEvent.date} zielZeit={naechstesEvent.time || undefined} />
       )}

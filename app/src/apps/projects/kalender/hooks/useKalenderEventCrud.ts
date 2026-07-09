@@ -1,6 +1,7 @@
 import type { DB, KalenderEvent } from "../../../../database/schema";
 import { addEvent, deleteEvent, updateEvent, duplicateEvent, type NeuesEvent } from "../services/KalenderService";
 import { vermerkeGeoeffnet } from "../services/RecentEventsService";
+import { fuegeMeilensteinHinzu } from "../services/CustomMilestoneService";
 
 const SYNTH_PREFIXES = ["geb_", "ziel_", "erin_"];
 function istVerbunden(id: string): boolean {
@@ -83,5 +84,22 @@ export function useKalenderEventCrud(p: Params) {
     p.showToast("Eintrag dupliziert!");
   }
 
-  return { openNew, openEditGuarded, handleSave, handleDelete, handleDuplicate };
+  function handleQuickAdd(title: string, dateIso: string) {
+    p.update(addEvent({ ...p.leeresEvent, title, date: dateIso }));
+    p.showToast(`Schnelltermin „${title}" am ${dateIso} gespeichert!`);
+  }
+
+  function handleVoiceErgebnis(ergebnis: { titel: string; datum: string | null }, heute: string) {
+    if (!ergebnis.titel) {
+      p.showToast("Kein Titel erkannt.");
+      return;
+    }
+    handleQuickAdd(ergebnis.titel, ergebnis.datum || heute);
+  }
+
+  function handleAddMeilenstein(name: string, datum: string) {
+    p.update(fuegeMeilensteinHinzu(name, datum, crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)));
+  }
+
+  return { openNew, openEditGuarded, handleSave, handleDelete, handleDuplicate, handleQuickAdd, handleVoiceErgebnis, handleAddMeilenstein };
 }

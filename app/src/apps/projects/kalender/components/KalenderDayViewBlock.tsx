@@ -12,10 +12,12 @@ import { KalenderExtras3 } from "./KalenderExtras3";
 import { KalenderExtras4 } from "./KalenderExtras4";
 import { KalenderExtras5 } from "./KalenderExtras5";
 import { KalenderExtras6 } from "./KalenderExtras6";
+import { PrintDayButton } from "./PrintDayButton";
 
 interface KalenderDayViewBlockProps {
   db: DB;
   dateIso: string;
+  dayLabel: string;
   events: KalenderEvent[];
   freierBlock: FreierBlock | null;
   streak: StreakErgebnis;
@@ -28,10 +30,11 @@ interface KalenderDayViewBlockProps {
   onSelectOrt: (ort: string) => void;
 }
 
-/** Bündelt die gesamte Tagesansicht (Kernansicht + Runde 2-9-Zusätze), damit KalenderView.tsx schlank bleibt. */
+/** Bündelt die gesamte Tagesansicht (Kernansicht + Runde 2-10-Zusätze), damit KalenderView.tsx schlank bleibt. */
 export function KalenderDayViewBlock({
   db,
   dateIso,
+  dayLabel,
   events,
   freierBlock,
   streak,
@@ -60,6 +63,7 @@ export function KalenderDayViewBlock({
         onSelectRecent={onEventClick}
       />
       <KalenderExtras6 tagesRandTermine={tagesRandTermine} freiesteStunde={freiesteStunde} />
+      <PrintDayButton events={events} dateIso={dateIso} dayLabel={dayLabel} />
     </>
   );
 }

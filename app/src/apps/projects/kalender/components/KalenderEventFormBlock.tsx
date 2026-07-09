@@ -4,6 +4,7 @@ import type { EventVorlage } from "../services/VorlagenService";
 import type { Routine } from "../services/RoutineService";
 import type { EventVorlage as EventTemplateVorlage } from "../services/EventTemplateService";
 import type { VerknuepfterTermin } from "../services/EventContextService";
+import type { OrtHaeufigkeit } from "../services/HaeufigeOrteService";
 import { TemplatePicker } from "./TemplatePicker";
 import { RoutinePicker } from "./RoutinePicker";
 import { TemplatePickerBar } from "./TemplatePickerBar";
@@ -20,6 +21,8 @@ import { LocationMapLinkButton } from "./LocationMapLinkButton";
 import { EventUrlField } from "./EventUrlField";
 import { DurationEstimatorHint } from "./DurationEstimatorHint";
 import { SingleEventIcsButton } from "./SingleEventIcsButton";
+import { DuplicateToNextWeekButton } from "./DuplicateToNextWeekButton";
+import { LocationAutocompleteInput } from "./LocationAutocompleteInput";
 import { schaetzeDauer } from "../services/DurationEstimatorService";
 
 interface KalenderEventFormBlockProps {
@@ -28,6 +31,7 @@ interface KalenderEventFormBlockProps {
   editId: string | null;
   today: string;
   gepinnt: boolean;
+  ortListe: OrtHaeufigkeit[];
   verknuepfungen: VerknuepfterTermin[];
   onChange: (next: NeuesEvent) => void;
   onSave: () => void;
@@ -39,6 +43,7 @@ interface KalenderEventFormBlockProps {
   onTogglePin: () => void;
   onShared: () => void;
   onEventClick: (id: string) => void;
+  onDuplicateToNextWeek: (neuesEvent: NeuesEvent) => void;
 }
 
 /** Bündelt das Event-Formular + Runde-7/8-Zusätze (Checkliste/Farbe/Pin/Erinnerung/
@@ -49,6 +54,7 @@ export function KalenderEventFormBlock({
   editId,
   today,
   gepinnt,
+  ortListe,
   verknuepfungen,
   onChange,
   onSave,
@@ -60,6 +66,7 @@ export function KalenderEventFormBlock({
   onTogglePin,
   onShared,
   onEventClick,
+  onDuplicateToNextWeek,
 }: KalenderEventFormBlockProps) {
   return (
     <>
@@ -75,6 +82,7 @@ export function KalenderEventFormBlock({
       <EventChecklist notiz={form.note} onChange={(neueNotiz) => onChange({ ...form, note: neueNotiz })} />
       <EventColorPicker value={form.farbe} onChange={(farbe) => onChange({ ...form, farbe })} />
       <EventUrlField value={form.url} onChange={(url) => onChange({ ...form, url })} />
+      <LocationAutocompleteInput value={form.ort} alleOrte={ortListe} onChange={(ort) => onChange({ ...form, ort })} />
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <ReminderPicker value={form.erinnerungMin} onChange={(erinnerungMin) => onChange({ ...form, erinnerungMin })} />
         <PostponeButtons datum={form.date} onPostpone={(neuesDatum) => onChange({ ...form, date: neuesDatum })} />
@@ -87,7 +95,12 @@ export function KalenderEventFormBlock({
             <ShareEventButton event={form} onShared={onShared} />
             {(() => {
               const original = db.kalender.find((e) => e.id === editId);
-              return original ? <SingleEventIcsButton event={original} /> : null;
+              return original ? (
+                <>
+                  <SingleEventIcsButton event={original} />
+                  <DuplicateToNextWeekButton event={original} onDuplicate={onDuplicateToNextWeek} />
+                </>
+              ) : null;
             })()}
           </div>
           {form.date < today && (
