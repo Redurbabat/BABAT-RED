@@ -749,6 +749,31 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   nicht gerechtfertigt). ku.wiktionary.org + dumps.wikimedia.org sind aus der
   Sandbox ERREICHBAR. E2E 13/13 + Smoke grün.
 
+- **Welle 37 „RED AI Lead-Engineer-Auftrag" (Nutzer-Auftrag „RED REDUR", 2026-07-09):**
+  Nutzer-Auftrag: RED AI (Architektur/Agenten/Gedächtnis/RAG/Tool-Calling/Reasoning/Tests)
+  kontinuierlich ausbauen, nur im AI-Bereich, in Wellen à 30–50 Punkten. Start mit einem
+  Grounding-Audit (Explore-Agent über `apps/ai`/`apps/tools`/`apps/brain`) statt blindem
+  Draufloscoden — Ergebnis in `docs/ai/RED_AI_PHASE_PLAN.md` (ehrliche Gap-Liste: kein
+  Retry am `kiChat`, brüchige Plan-JSON-Extraktion ohne Reparatur, reines Substring-Match
+  statt Relevanz-Suche, kein echtes Function-Calling, null Testabdeckung). Welle 37 behebt
+  die ersten 3, real & einzeln verifiziert: 1) **Retry/Backoff am `kiChat`-Choke-Point**
+  (`OllamaService.ts`, PR #330) — transiente Netzfehler 2× mit Backoff, bricht ab sobald
+  ein Stream schon Tokens lieferte (kein Duplikat). 2) **Plan-JSON-Reparatur-Loop**
+  (`RedMaxService.ziehPlan`/`versteheZiel`, PR #331) — Codezaun-Strip + ein Reparatur-
+  Aufruf, der dem Modell sein eigenes kaputtes JSON zurückspiegelt. 3) **Lokale BM25-
+  Relevanzsuche** (`utils/textRelevanz.ts`, PR #333) — dependency-frei, kein Server-
+  Vektorspeicher (Boden aus `RED_MAX_ARCHITECTURE.md` §1 bleibt), ersetzt Substring-Match
+  in `sucheNotizen`. ⚠️ **Parallel-Session-Kollision entdeckt+gelöst:** ein Branch-Wechsel
+  dieser Session hat mitten im Edit einer anderen Session (Kalender-Merge) Dateien im
+  geteilten Arbeitsverzeichnis vertauscht — Lehre gespeichert (Memory
+  `shared-working-dir-parallel-sessions`: nie `git add -A`, bei Session-Konflikt einen
+  **git worktree** (`../BABAT-RED-redai`) statt Branch-Wechsel im Hauptverzeichnis nutzen).
+  Alle 3 Fixes je einzeln `tsc`+`oxlint` grün, PR erstellt+gemergt (Dauerfreigabe). Nächste
+  Wellen (Plan in `docs/ai/RED_AI_PHASE_PLAN.md`): RAG-Kontext-Auswahl statt Recency-Dump
+  in `MemoryService.baueKontext`, echtes JSON-Schema-Tool-Calling (eigene Welle, invasiv),
+  `MemorySucheService` auf BM25 umstellen, Vitest-Einführung (braucht kurze Rückfrage —
+  neue Dependency), RedCeoService 2. Beratungsrunde bei 🔴, Fehler-Taxonomie am `kiChat`.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
