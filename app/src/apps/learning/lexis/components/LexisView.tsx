@@ -14,7 +14,8 @@ import {
 import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
 import { LexisTraining } from "./LexisTraining";
-import { LexisMemory, LexisQuiz, LexisUebungsStudio } from "./LexisSpiele";
+import { HoerQuiz, LexisMemory, LexisQuiz, LexisUebungsStudio } from "./LexisSpiele";
+import { HawarLeiste, SatzTraining, SchreibDiktat } from "./LexisSchreiben";
 import { ReberChat } from "./ReberChat";
 import { KulturBereich } from "./KulturBereich";
 import { BasisTreffer, BasisWortSeite } from "./LexikonPanel";
@@ -33,7 +34,7 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
 type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "training" | "reber" | "kultur" | "neu";
-type TrainModus = "karten" | "quiz" | "memory";
+type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren";
 
 interface LexisViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -422,7 +423,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         <div style={{ display: "grid", gap: 12 }}>
           <LernEinstellungen showToast={showToast} />
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"]] as [TrainModus, string][]).map(([m, label]) => (
+            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"], ["schreiben", "✍️ Diktat"], ["satz", "📝 Sätze"], ["hoeren", "🔊 Hören"]] as [TrainModus, string][]).map(([m, label]) => (
               <button key={m} aria-pressed={trainModus === m}
                 onClick={() => setTrainModus(m)}
                 style={{ fontSize: 13, ...(trainModus === m ? { outline: "2px solid #f59e0b" } : {}) }}>
@@ -439,6 +440,9 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           })()}
           {trainModus === "quiz" && <LexisQuiz onFertig={() => setTrainModus("karten")} />}
           {trainModus === "memory" && <LexisMemory onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "schreiben" && <SchreibDiktat onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "satz" && <SatzTraining onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "hoeren" && <HoerQuiz onFertig={() => setTrainModus("karten")} />}
           <LexisUebungsStudio />
         </div>
       )}
@@ -459,6 +463,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         <div className="wow-card" style={{ padding: 16, display: "grid", gap: 10, maxWidth: 560 }}>
           <strong>➕ Eigenes Wort ins Wörterbuch</strong>
           <input value={neuWort} onChange={(e) => setNeuWort(e.target.value)} placeholder={`Wort (${meta.eigenname})`} aria-label="Neues Wort" />
+          {istKurmanci && <HawarLeiste onZeichen={(z) => setNeuWort((v) => v + z)} />}
           <input value={neuUebers} onChange={(e) => setNeuUebers(e.target.value)} placeholder="Deutsche Übersetzung" aria-label="Übersetzung" />
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <select value={neuArt} onChange={(e) => setNeuArt(e.target.value as LexisWortart)} aria-label="Wortart">
