@@ -205,6 +205,7 @@ export type TabId =
   | "leistung"
   | "tradingjournal"
   | "papierkorb"
+  | "reader"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -372,6 +373,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   leistung: "settings",
   tradingjournal: "finance",
   papierkorb: "settings",
+  reader: "learning",
   entscheidung: "council",
   ops: "council",
   trust: "council",

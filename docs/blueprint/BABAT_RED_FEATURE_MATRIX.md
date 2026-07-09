@@ -16,8 +16,8 @@
 | ARCH-006 | Sidecar-Gateway (Token/Kill-Switch/Audit) | P1 | L | tools | Ja | Ja | V1 | ✅ |
 | ARCH-007 | Feature-Flags zentral | P1 | M | settings | Ja | Nein | V1 | ✅ |
 | ARCH-008 | Animations-Engine Stufen (Aus→Premium) | P1 | M | settings | Ja | Nein | V1 | 🔧 |
-| ARCH-009 | Undo/Redo global | P1 | L | alle | Ja | Nein | V1 | 🆕 |
-| ARCH-010 | Daten-Versionierung + Papierkorb | P1 | L | alle | Ja | Nein | V1 | 🔧 |
+| ARCH-009 | Undo/Redo global — ersetzt durch Papierkorb (ARCH-010) | P1 | L | alle | Ja | Nein | Future | 🚫 |
+| ARCH-010 | Daten-Versionierung + Papierkorb | P1 | L | alle | Ja | Nein | V1 | ✅ |
 | ARCH-011 | Globale Suche über alle Module | P0 | M | brain | Ja | Ja | MVP | ✅ |
 | ARCH-012 | Performance-Monitor je Modul | P2 | M | settings | Ja | Nein | V2 | ✅ |
 | ARCH-013 | Hintergrund-Worker für schwere Jobs | P2 | M | alle | Ja | Nein | V2 | 🆕 |
@@ -39,12 +39,12 @@
 | UI-004 | Mobile-Layout + Safe-Area + Drawer | P0 | M | alle | Ja | Nein | MVP | ✅ |
 | UI-005 | Glass/Parallax/Signaturen (wow-Baukasten) | P1 | M | alle | Ja | Nein | V1 | ✅ |
 | UI-006 | 12 Look-Presets 1-Klick | P1 | S | settings | Ja | Nein | V1 | ✅ |
-| UI-007 | Adaptive UI (Tageszeit/Wetter) | P2 | M | home | Ja | Nein | V2 | 🆕 |
+| UI-007 | Adaptive UI (Tageszeit/Wetter) | P2 | M | home | Ja | Nein | V2 | ✅ |
 | UI-008 | Widget-Store (eigene Widgets an/aus) | P2 | M | home | Ja | Nein | V2 | 🔧 |
 | UI-009 | Reduced-Motion/Kontrast (A11y) | P1 | M | settings | Ja | Nein | V1 | 🔧 |
 | UI-010 | Morphing-Übergänge zwischen Spaces | P2 | M | alle | Ja | Nein | V2 | 🔧 |
 | UI-011 | Eigene Bild/Video-Hintergründe (IDB) | P1 | S | settings | Ja | Nein | V1 | ✅ |
-| UI-012 | Theme-Export/Import (Teilen) | P3 | M | settings | Ja | Nein | Future | 🆕 |
+| UI-012 | Theme-Export/Import (Teilen) | P3 | M | settings | Ja | Nein | Future | ✅ |
 
 ## C — RED Spaces
 
@@ -61,7 +61,7 @@
 | SPC-009 | RED Inventar (Haushalt/Garantien/QR) | P1 | M | projects | Ja | Nein | V1 | ✅ |
 | SPC-010 | RED Mobility (Fahrtenbuch/Service) | P2 | M | projects | Ja | Nein | V2 | 🔧 |
 | SPC-011 | Mahlzeitenplan → Einkaufsliste | P2 | M | projects | Ja | Ja | V2 | ✅ |
-| SPC-012 | RED Markets (Watchlist/Journal, Paper) | P2 | L | finance | Ja | Ja | V2 | 🔧 |
+| SPC-012 | RED Markets (Watchlist/Journal, Paper) | P2 | L | finance | Ja | Ja | V2 | ✅ |
 | SPC-013 | RED Business/CRM (Kunden/Angebote/KPI) | P2 | L | projects | Ja | Ja | V2 | ✅ |
 | SPC-014 | RED Creator (Content-Kalender/Ideen) | P2 | L | projects | Ja | Ja | V2 | ✅ |
 | SPC-015 | RED Atlas (Karte/Routen/Wetter) | P1 | L | home | Ja | Nein | V1 | ✅ |
@@ -106,9 +106,9 @@
 | BRN-008 | PDF→Notiz (Stirling-Sidecar) | P2 | M | documents | Ja | Ja | V2 | ✅ |
 | BRN-009 | Audio/Video→Notiz (Sidecar) | P3 | L | tools | Ja | Ja | Future | 🆕 |
 | BRN-010 | Notiz-Ansichten (Canvas/Kanban/Tabelle…) | P2 | L | brain | Ja | Nein | V2 | 🆕 |
-| BRN-011 | Auto-MOCs + Themencluster | P2 | M | brain | Ja | Ja | V2 | 🔧 |
+| BRN-011 | Auto-MOCs + Themencluster | P2 | M | brain | Ja | Ja | V2 | ✅ |
 | BRN-012 | Volltext über alle Bereiche (Memory) | P0 | M | brain | Ja | Nein | MVP | ✅ |
-| BRN-013 | Export MD/PDF/HTML | P1 | M | brain | Ja | Nein | V1 | 🔧 |
+| BRN-013 | Export MD/PDF/HTML | P1 | M | brain | Ja | Nein | V1 | ✅ |
 | BRN-014 | Obsidian-Vault-Sync (brain/-Ordner) | P1 | M | brain | Ja | Nein | V1 | 🔧 |
 
 ## F — RED Lexis (KI-arm zuerst)
@@ -118,12 +118,12 @@
 | LEX-001 | Sprach-Workspace je Sprache | P0 | L | learning | Ja | Ja | MVP | 🔧 |
 | LEX-002 | Basis-Lexikon 11k KU + 10k DE (Asset) | P0 | L | learning | Ja | Nein | MVP | ✅ |
 | LEX-003 | SR-Training SM-2 + FSRS (Recall) | P0 | M | learning | Ja | Nein | MVP | ✅ |
-| LEX-004 | Vokabel-Listen/Kategorien/Import CSV | P1 | M | learning | Ja | Nein | V1 | 🔧 |
+| LEX-004 | Vokabel-Listen/Kategorien/Import CSV | P1 | M | learning | Ja | Nein | V1 | ✅ |
 | LEX-005 | Grammatik-Studio + Übungen | P1 | M | learning | Ja | Nein | V1 | ✅ |
 | LEX-006 | Statistik (Tag/Woche/Monat/Jahr) | P1 | M | learning | Ja | Nein | V1 | ✅ |
 | LEX-007 | Challenge-Builder (30/60/100 Tage) | P1 | M | learning | Ja | Nein | V1 | ✅ |
 | LEX-008 | Exam-Center (Goethe/DELF/TOEFL-Pläne) | P2 | M | learning | Ja | Nein | V2 | 🔧 |
-| LEX-009 | Bücher-Reader mit Klick-Wörterbuch | P2 | L | learning | Ja | Nein | V2 | 🆕 |
+| LEX-009 | Bücher-Reader mit Klick-Wörterbuch | P2 | L | learning | Ja | Nein | V2 | ✅ |
 | LEX-010 | Word-Galaxy/Heatmap/Grammar-Tree | P2 | M | learning | Ja | Nein | V2 | ✅ |
 | LEX-011 | Immersion-Mode (10→100 % UI) | P2 | L | alle | Ja | Ja | V2 | 🆕 |
 | LEX-012 | Wort-Scanner aus Notizen | P1 | M | brain | Ja | Nein | V1 | ✅ |
