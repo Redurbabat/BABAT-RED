@@ -3,7 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueLexisStatistik } from "./services/LexisStatistikService";
-import { exportiereEigeneCsv, importiereAnkiTxt, importiereCsv, istAnkiTxt } from "./services/LexisCsvService";
+import { exportiereAnkiTxt, exportiereEigeneCsv, importiereAnkiTxt, importiereCsv, istAnkiTxt } from "./services/LexisCsvService";
 import { PortabelLeiste } from "../../../components/standard/ModulStandard";
 import { leseLernConfig, setzeLernConfig } from "../lexis/services/LexisService";
 import { addErinnerung } from "../../projects/erinnerungen/services/ErinnerungenService";
@@ -45,6 +45,11 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
                 update(mutator);
                 return `${anzahl} ${istAnkiTxt(text) ? "Anki-Karten" : "Zeilen"} importiert (Duplikate übersprungen)`;
               }} />
+            {/* 500er #70: Anki-Export (Gegenstück zum TXT-Import) */}
+            <button className="wow-btn" data-e2e="anki-export" onClick={() => {
+              const n = exportiereAnkiTxt(db);
+              showToast(n ? `${n} eigene Wörter als Anki-TXT exportiert` : "Keine eigenen Wörter zum Exportieren");
+            }}>🃏 Anki-Export</button>
             {/* LX-040: tägliche Lern-Erinnerung über das bestehende Erinnerungs-System */}
             <button className="wow-btn" data-e2e="lern-erinnerung" onClick={() => {
               if ((db.erinnerungen ?? []).some((e) => !e.erledigt && e.text.includes("Lexis"))) { showToast("⏰ Lexis-Erinnerung existiert schon"); return; }

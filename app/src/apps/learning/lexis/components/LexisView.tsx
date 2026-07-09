@@ -4,6 +4,7 @@ import { GlowRing } from "../../../../components/wow/WowBits";
 import { useDB } from "../../../../hooks/useDB";
 import type { useToast } from "../../../../hooks/useToast";
 import type { LexisNiveau, LexisWort, LexisWortart } from "../../../../database/schema";
+import { iso } from "../../../../utils/date";
 import { LEXIS_SPRACHEN, lexisSprachMeta } from "../data/lexisSprachen";
 import { LEXIKON_KURMANCI } from "../data/lexikonKurmanci";
 import {
@@ -63,6 +64,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const [fNiveau, setFNiveau] = useState("alle");
   const [fArt, setFArt] = useState("alle");
   const [fStatus, setFStatus] = useState("alle");
+  const [sortier, setSortier] = useState<"standard" | "alpha" | "neueste" | "faellig">("standard"); // 500er #69
   // Formular „eigenes Wort"
   const [neuWort, setNeuWort] = useState("");
   const [neuUebers, setNeuUebers] = useState("");
@@ -104,7 +106,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const plan = heutePlan(db);
   const themen = [...new Set(woerter.map((w) => w.thema))];
 
-  const heuteIso = new Date().toISOString().slice(0, 10);
+  const heuteIso = iso(new Date());
   const statusPasst = (w: LexisWort): boolean => {
     switch (fStatus) {
       case "neu": return w.srsWdh === undefined;
@@ -117,13 +119,18 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       default: return true;
     }
   };
-  const gefiltert = sucheWoerter(
+  const vorsortiert = sucheWoerter(
     (thema === "alle" ? woerter : woerter.filter((w) => w.thema === thema))
       .filter((w) => (fNiveau === "alle" || w.niveau === fNiveau)
         && (fArt === "alle" || w.art === fArt)
         && statusPasst(w)),
     suche,
   );
+  // 500er #69: Sortierung wählbar (Standard = Anlage-Reihenfolge)
+  const gefiltert = sortier === "alpha" ? [...vorsortiert].sort((a, b) => a.wort.localeCompare(b.wort, "de"))
+    : sortier === "neueste" ? [...vorsortiert].reverse()
+    : sortier === "faellig" ? [...vorsortiert].sort((a, b) => (a.srsFaellig ?? "9999") < (b.srsFaellig ?? "9999") ? -1 : 1)
+    : vorsortiert;
 
   const startTraining = (wortId?: string) => {
     setTrainStart(wortId ?? null);
@@ -341,6 +348,13 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               <option value="favoriten">⭐ Favoriten</option>
               <option value="schwer">🧗 schwer</option>
               <option value="eigene">✍️ eigene Wörter</option>
+            </select>
+            {/* 500er #69: Sortierung wählbar */}
+            <select value={sortier} onChange={(e) => setSortier(e.target.value as typeof sortier)} aria-label="Sortierung" style={{ fontSize: 12.5 }}>
+              <option value="standard">Sortierung: Standard</option>
+              <option value="alpha">🔤 alphabetisch</option>
+              <option value="neueste">🆕 neueste zuerst</option>
+              <option value="faellig">⏰ fälligste zuerst</option>
             </select>
             {(fNiveau !== "alle" || fArt !== "alle" || fStatus !== "alle") && (
               <span style={{ fontSize: 12, opacity: 0.65 }}>{gefiltert.length} Treffer

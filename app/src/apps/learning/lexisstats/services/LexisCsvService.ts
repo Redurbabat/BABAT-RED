@@ -1,6 +1,6 @@
 import type { DB, LexisNiveau, LexisWort } from "../../../../database/schema";
 import { leseLexis, addEigenesWort } from "../../lexis/services/LexisService";
-import { ladeCsvHerunter, parseCsv } from "../../../../utils/portabel";
+import { ladeCsvHerunter, ladeHerunter, parseCsv } from "../../../../utils/portabel";
 
 /* ============================================================
  * 📄 Lexis-CSV (Blueprint LEX-004) — eigene Vokabeln als CSV
@@ -22,6 +22,21 @@ export function exportiereEigeneCsv(db: DB): number {
     `lexis-${lx.aktiv}-eigene-woerter.csv`,
     KOPF,
     eigene.map((w) => [w.wort, w.uebers, w.art, w.niveau, w.thema, w.bsp, w.bspUebers]),
+  );
+  return eigene.length;
+}
+
+/** 500er #70 — eigene Wörter als Anki-Klartext (.txt) exportieren:
+ * Gegenstück zum Anki-TXT-Import; Feld 1 Wort · Feld 2 Übersetzung (+Beispiel). */
+export function exportiereAnkiTxt(db: DB): number {
+  const lx = leseLexis(db);
+  const eigene = (lx.sprachen[lx.aktiv]?.woerter ?? []).filter((w) => w.quelle === "eigen");
+  const tab = (s: string | undefined) => (s ?? "").replace(/[\t\n]/g, " ");
+  const zeilen = eigene.map((w) => `${tab(w.wort)}\t${tab(w.uebers)}${w.bsp ? `\t${tab(w.bsp)}` : ""}`);
+  ladeHerunter(
+    `lexis-${lx.aktiv}-anki.txt`,
+    `#separator:tab\n#html:false\n${zeilen.join("\n")}\n`,
+    "text/plain",
   );
   return eigene.length;
 }
