@@ -1,4 +1,6 @@
 import type { TabId } from "../app/redOsSpaces";
+import type { DB } from "../database/schema";
+import { heutePlan } from "../apps/learning/lexis/services/LexisService";
 
 /* ============================================================
  * 🧭 Navigations-Registry — die 11 Haupt-Domänen der obersten Ebene.
@@ -8,7 +10,8 @@ import type { TabId } from "../app/redOsSpaces";
  * weiter über seinen Tab). Alte Hash-Routen (#/lexis …) bleiben gültig.
  * ============================================================ */
 
-export interface NavModul { tab: TabId; label: string; icon: string }
+/** badge: optionaler Live-Zähler am Nav-Eintrag (LX-016) — klein halten, wird bei jedem Render gerufen. */
+export interface NavModul { tab: TabId; label: string; icon: string; badge?: (db: DB) => number }
 export interface NavDomain {
   id: string;
   label: string;
@@ -47,7 +50,7 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "learning", label: "Übersicht", icon: "🎓" },
       { tab: "lernen", label: "Lernen", icon: "📖" },
-      { tab: "lexis", label: "Lexis", icon: "🗣" },
+      { tab: "lexis", label: "Lexis", icon: "🗣", badge: (db) => heutePlan(db).wdh.length },
       { tab: "flashcards", label: "Karten", icon: "🃏" },
       { tab: "challenges", label: "Challenges", icon: "🏁" },
       { tab: "lexisstats", label: "Lexis-Statistik", icon: "📊" },
