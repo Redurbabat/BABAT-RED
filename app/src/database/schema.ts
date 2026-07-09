@@ -1089,6 +1089,8 @@ export interface Schuld {
   betrag: number;
   typ: "ich" | "mir";
   date: string;
+  bezahlt?: boolean;
+  bezahltAm?: string;
 }
 
 export interface SparZiel {

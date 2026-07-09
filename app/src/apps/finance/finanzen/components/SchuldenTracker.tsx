@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import { formatCHF } from "../../../../utils/format";
-import { addSchuld, deleteSchuld, computeSchuldenTotals } from "../services/SchuldenService";
+import { fmtDate } from "../../../../utils/date";
+import { addSchuld, deleteSchuld, markiereBezahlt, computeSchuldenTotals } from "../services/SchuldenService";
 
 interface SchuldenTrackerProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -13,9 +14,12 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
   const [name, setName] = useState("");
   const [betrag, setBetrag] = useState("");
   const [typ, setTyp] = useState<"ich" | "mir">("ich");
+  const [zeigeBezahlt, setZeigeBezahlt] = useState(false);
 
-  const schulden = db.finanzenExtra.schulden || [];
-  const { ichSchulde, mirGeschuldet } = computeSchuldenTotals(schulden);
+  const alle = db.finanzenExtra.schulden || [];
+  const offen = alle.filter((x) => !x.bezahlt);
+  const bezahlt = alle.filter((x) => x.bezahlt);
+  const { ichSchulde, mirGeschuldet } = computeSchuldenTotals(alle);
 
   function handleAdd() {
     const b = parseFloat(betrag);
@@ -28,8 +32,13 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
     setBetrag("");
   }
 
+  function handleBezahlt(id: string) {
+    if (!window.confirm("Als bezahlt markieren? Bleibt in der Historie sichtbar.")) return;
+    update(markiereBezahlt(id));
+  }
+
   function handleDelete(id: string) {
-    if (!window.confirm("Eintrag wirklich löschen?")) return;
+    if (!window.confirm("Eintrag endgültig löschen?")) return;
     update(deleteSchuld(id));
   }
 
@@ -65,7 +74,10 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
         </select>
         <button onClick={handleAdd}>＋</button>
       </div>
-      {schulden.map((x) => (
+      {offen.length === 0 && bezahlt.length === 0 && (
+        <div style={{ color: "var(--muted-c)", fontSize: 13 }}>📭 Keine Einträge.</div>
+      )}
+      {offen.map((x) => (
         <div
           key={x.id}
           style={{ display: "flex", gap: 10, padding: 8, alignItems: "center" }}
@@ -77,9 +89,31 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
               {formatCHF(x.betrag)}
             </span>
           </div>
-          <button onClick={() => handleDelete(x.id)}>✕</button>
+          <button onClick={() => handleBezahlt(x.id)} title="Als bezahlt markieren">✓ bezahlt</button>
+          <button onClick={() => handleDelete(x.id)} title="Endgültig löschen">✕</button>
         </div>
       ))}
+
+      {bezahlt.length > 0 && (
+        <div style={{ marginTop: 10 }}>
+          <button onClick={() => setZeigeBezahlt(!zeigeBezahlt)} style={{ fontSize: 12, color: "var(--muted-c)" }}>
+            {zeigeBezahlt ? "▾" : "▸"} {bezahlt.length} bezahlt
+          </button>
+          {zeigeBezahlt && bezahlt.map((x) => (
+            <div
+              key={x.id}
+              style={{ display: "flex", gap: 10, padding: 8, alignItems: "center", opacity: 0.55 }}
+            >
+              <div style={{ flex: 1, textDecoration: "line-through" }}>
+                <strong>{x.name}</strong>{" "}
+                <span>{formatCHF(x.betrag)}</span>
+                {x.bezahltAm && <span style={{ fontSize: 11, marginLeft: 6 }}>· bezahlt am {fmtDate(x.bezahltAm)}</span>}
+              </div>
+              <button onClick={() => handleDelete(x.id)} title="Endgültig löschen">✕</button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
