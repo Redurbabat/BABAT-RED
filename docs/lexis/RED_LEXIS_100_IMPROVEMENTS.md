@@ -24,15 +24,15 @@
 | LX-013 | Graph-Export/Import JSON | PortabelLeiste am Lern-Graph (Dedupe per id) | Backup/Teilen | S | P0 | ✔ | lexisgraph | LX-001 | ✅ (Welle 26)
 | LX-014 | Prüfung ↔ Graph | Prüfungs-Knoten (ref.pruefung); „tests"-Kanten zu Themen | Prüfungsvorbereitung sichtbar | M | P0 | ✔ | lexisgraph, schule | LX-001 | ✅ (Welle 26)
 | LX-015 | RED Path liest Graph | baueTagesplan ergänzt Top-Empfehlung aus dem Graph | EIN Tagesplan überall | S | P0 | ✔ | path | LX-003 | ✅ (Welle 26)
-| LX-016 | Fällig-Badge in Nav | Zahl fälliger Wörter am Lexis-Tab | Nichts verpassen | S | P0 | ✔ | shell | — |
+| LX-016 | Fällig-Badge in Nav | Zahl fälliger Wörter am Lexis-Tab | Nichts verpassen | S | P0 | ✔ | shell | — | ✅ (Welle 27)
 | LX-017 | Lernpfad als Checkliste abhaken | „gelernt" direkt im Pfad togglen | Flow ohne Detail-Umweg | S | P0 | ✔ | lexisgraph | LX-001 | ✅ (Welle 26)
 | LX-018 | Wortseite: Audio-Aussprache (TTS) | speechSynthesis (Browser-API, offline) | Hören statt raten | S | P0 | ✔ | lexis | — | ✅ (SpeakButton existierte; TTS-Training → Welle 27)
-| LX-019 | Tastatur-Kürzel im Training | 1–4 = Bewertung, Space = aufdecken | Schneller lernen | S | P0 | ✔ | lexis | — |
+| LX-019 | Tastatur-Kürzel im Training | 1–4 = Bewertung, Space = aufdecken | Schneller lernen | S | P0 | ✔ | lexis | — | ✅ (Welle 27)
 | LX-020 | Hawar-Sonderzeichen-Leiste | ê î û ş ç als Tipp-Buttons in Eingaben | Mobile-Eingabe | S | P0 | ✔ | lexis | — |
 | LX-021 | Falsch-Antwort-Analyse | Tippfehler-Toleranz (Levenshtein ≤ 1) bei Schreibübung | Fairness | S | P0 | ✔ | lexis | — |
-| LX-022 | Themen-Kacheln mit Fortschritt | Gefestigt-% je Thema auf der Übersicht | Orientierung | S | P0 | ✔ | lexis | — |
-| LX-023 | „Heute gelernt"-Abschluss | Tages-Zusammenfassung nach letzter Karte | Belohnung | S | P0 | ✔ | lexis | — |
-| LX-024 | Leere-Zustände vereinheitlichen | Jede Lexis-View mit klarem Start-CTA | Onboarding | S | P0 | ✔ | lexis* | — |
+| LX-022 | Themen-Kacheln mit Fortschritt | Gefestigt-% je Thema auf der Übersicht | Orientierung | S | P0 | ✔ | lexis | — | ✅ (Welle 27)
+| LX-023 | „Heute gelernt"-Abschluss | Tages-Zusammenfassung nach letzter Karte | Belohnung | S | P0 | ✔ | lexis | — | ✅ (Welle 27)
+| LX-024 | Leere-Zustände vereinheitlichen | Jede Lexis-View mit klarem Start-CTA | Onboarding | S | P0 | ✔ | lexis* | — | ✅ (Welle 27)
 | LX-025 | E2E-Flow Lern-Graph | Seed→gelernt→Pfad→Empfehlung in smoke.mjs | Regression-Schutz | S | P0 | ✔ | tools/e2e | LX-001 | ✅ (diese Welle)
 
 ## V2 — Tiefe & Verbindung

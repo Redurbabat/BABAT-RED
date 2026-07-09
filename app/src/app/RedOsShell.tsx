@@ -207,17 +207,23 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                 })}
               </div>
             )}
-            {domain.module.filter((item) => modulSichtbar(item.tab)).map((item) => (
-              <button
-                key={item.tab}
-                className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
-                onClick={() => onNavigate(item.tab)}
-                title={item.label}
-              >
-                <span>{item.icon}</span>
-                <strong>{immersionsTabLabel(item.tab, item.label)}</strong>
-              </button>
-            ))}
+            {domain.module.filter((item) => modulSichtbar(item.tab)).map((item) => {
+              const anz = item.badge?.(db) ?? 0; // LX-016: Fällig-Zähler
+              return (
+                <button
+                  key={item.tab}
+                  className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
+                  onClick={() => onNavigate(item.tab)}
+                  title={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
+                >
+                  <span>{item.icon}</span>
+                  <strong>{immersionsTabLabel(item.tab, item.label)}</strong>
+                  {anz > 0 && (
+                    <span data-e2e="nav-badge" style={{ marginLeft: "auto", fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "rgba(244,114,182,0.25)", color: "#f9a8d4" }}>{anz}</span>
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           <motion.main
@@ -290,17 +296,24 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </nav>
       )}
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
-        {DOMAINS.filter((item) => ["home", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => (
-          <button
-            key={item.id}
-            className={domain.id === item.id ? "active" : ""}
-            onClick={() => oeffne(domainHome(item))}
-            aria-label={item.label}
-          >
-            <span>{item.icon}</span>
-            <small>{item.shortLabel}</small>
-          </button>
-        ))}
+        {DOMAINS.filter((item) => ["home", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => {
+          const anz = item.module.reduce((s, m) => s + (m.badge?.(db) ?? 0), 0); // LX-016 (mobil: Summe der Domäne)
+          return (
+            <button
+              key={item.id}
+              className={domain.id === item.id ? "active" : ""}
+              onClick={() => oeffne(domainHome(item))}
+              aria-label={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
+              style={{ position: "relative" }}
+            >
+              <span>{item.icon}</span>
+              <small>{item.shortLabel}</small>
+              {anz > 0 && (
+                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "rgba(244,114,182,0.9)", color: "#1a1a2e" }}>{anz}</span>
+              )}
+            </button>
+          );
+        })}
       </nav>
       <RedOsCommandPalette
         open={commandOpen}

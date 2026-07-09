@@ -263,7 +263,13 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           }} />
       )}
       {/* 🗺 Wissenskarte (Vision 2.0, Säule 14): Themen-Inseln → Wort-Sterne */}
-      {tab === "karte" && (
+      {tab === "karte" && woerter.length === 0 && (
+        <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.75 }}>
+          🗺 Die Wissenskarte wächst mit deinen Wörtern — starte im 📖 Wörterbuch
+          (Starter-Lexikon importieren oder eigenes Wort anlegen).
+        </div>
+      )}
+      {tab === "karte" && woerter.length > 0 && (
         <WissensKarte woerter={woerter} mitBasis={istKurmanci}
           onWort={(w) => { setGewaehlt(w); setBasisGewaehlt(null); setTab("woerterbuch"); }}
           onBasisWort={(e) => { setBasisGewaehlt(e); setGewaehlt(null); setTab("woerterbuch"); }} />
@@ -326,10 +332,16 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
             </button>
             {themen.map((t) => {
               const ico = LEXIKON_KURMANCI.find((x) => x.thema === t)?.ico ?? "🏷";
+              // LX-022: Gefestigt-Anteil (srsWdh ≥ 3) direkt am Themen-Chip
+              const imThema = woerter.filter((w) => w.thema === t);
+              const fest = imThema.filter((w) => (w.srsWdh ?? 0) >= 3).length;
+              const pz = imThema.length ? Math.round((fest / imThema.length) * 100) : 0;
               return (
-                <button key={t} aria-pressed={thema === t} onClick={() => setThema(t)}
+                <button key={t} aria-pressed={thema === t} onClick={() => setThema(t)} data-e2e="thema-chip"
+                  title={`${fest}/${imThema.length} gefestigt`}
                   style={{ fontSize: 13, ...(thema === t ? { outline: "2px solid #f59e0b" } : {}) }}>
                   {ico} {t}
+                  <span style={{ fontSize: 10, marginLeft: 4, color: pz >= 80 ? "#34d399" : pz > 0 ? "#fbbf24" : "inherit", opacity: pz > 0 ? 0.9 : 0.45 }}>{pz}%</span>
                 </button>
               );
             })}
