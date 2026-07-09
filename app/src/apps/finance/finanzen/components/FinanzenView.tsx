@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useToast } from "../../../../hooks/useToast";
 import { Toast } from "../../../../components/Toast";
+import { useDB } from "../../../../hooks/useDB";
 import { FinanzUebersicht } from "./FinanzUebersicht";
 import { VermoegenPanel } from "./VermoegenPanel";
 import { FinanzAnalyse } from "./FinanzAnalyse";
@@ -13,11 +15,32 @@ import { KategorieRegeln } from "./KategorieRegeln";
 import { SchuldenTracker } from "./SchuldenTracker";
 import { KreditTracker } from "./KreditTracker";
 import { SparzielTracker } from "./SparzielTracker";
+import { faelligeWiederkehrende } from "../services/WiederkehrendService";
+import { sparplanFaellig } from "../services/SparzielService";
 import { FinanceMotionCard } from "../../../../components/motion/PremiumMotionCards";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 
+/* Interne Bereichs-Navigation (Muster RedBudget-Modus-Chips): die View war
+ * ein Stapel aus 13 Panels — auf dem Handy kaum navigierbar. Komponenten
+ * bleiben unverändert, nur die Gruppierung ist neu. */
+type Bereich = "buchungen" | "planung" | "vermoegen" | "analyse";
+
 export function FinanzenView() {
   const { message, showToast } = useToast();
+  const [db] = useDB();
+  const [bereich, setBereich] = useState<Bereich>("buchungen");
+
+  // Fällig-Badge für Planung: offene wiederkehrende Posten + offene Sparplan-Raten
+  const faellig =
+    faelligeWiederkehrende(db).length +
+    (db.finanzenExtra.sparZiele || []).filter((z) => sparplanFaellig(z)).length;
+
+  const BEREICHE: [Bereich, string][] = [
+    ["buchungen", "📒 Buchungen"],
+    ["planung", faellig > 0 ? `🗓 Planung (⏰${faellig})` : "🗓 Planung"],
+    ["vermoegen", "💎 Vermögen"],
+    ["analyse", "📊 Analyse"],
+  ];
 
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -30,19 +53,53 @@ export function FinanzenView() {
         </div>
         <FinanceMotionCard />
       </section>
-      <VermoegenPanel />
-      <KontenManager showToast={showToast} />
-      <FinanzUebersicht showToast={showToast} />
-      <FinanzAnalyse />
-      <FinanzStatistik />
-      <FinanzAiAnalyse showToast={showToast} />
-      <CsvImport showToast={showToast} />
-      <FinanzExport showToast={showToast} />
-      <WiederkehrendManager showToast={showToast} />
-      <KategorieRegeln showToast={showToast} />
-      <SchuldenTracker showToast={showToast} />
-      <KreditTracker showToast={showToast} />
-      <SparzielTracker showToast={showToast} />
+
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {BEREICHE.map(([b, label]) => (
+          <button
+            key={b}
+            className={bereich === b ? "wow-btn" : "wow-chip"}
+            style={bereich === b ? { fontWeight: 700 } : undefined}
+            onClick={() => setBereich(b)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {bereich === "buchungen" && (
+        <>
+          <FinanzUebersicht showToast={showToast} />
+          <CsvImport showToast={showToast} />
+          <FinanzExport showToast={showToast} />
+          <KategorieRegeln showToast={showToast} />
+        </>
+      )}
+
+      {bereich === "planung" && (
+        <>
+          <WiederkehrendManager showToast={showToast} />
+          <SparzielTracker showToast={showToast} />
+          <KreditTracker showToast={showToast} />
+          <SchuldenTracker showToast={showToast} />
+        </>
+      )}
+
+      {bereich === "vermoegen" && (
+        <>
+          <VermoegenPanel />
+          <KontenManager showToast={showToast} />
+        </>
+      )}
+
+      {bereich === "analyse" && (
+        <>
+          <FinanzAnalyse />
+          <FinanzStatistik />
+          <FinanzAiAnalyse showToast={showToast} />
+        </>
+      )}
+
       <Toast message={message} />
     </div>
   );
