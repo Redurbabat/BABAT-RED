@@ -10,6 +10,7 @@ export interface NeuerFinanzEintrag {
   kat: string;
   date: string;
   note: string;
+  kontoId?: string;
 }
 
 export function addEintrag(input: NeuerFinanzEintrag) {
@@ -22,6 +23,7 @@ export function addEintrag(input: NeuerFinanzEintrag) {
       date: input.date || iso(new Date()),
       note: input.note,
       quelle: "manuell",
+      kontoId: input.kontoId || undefined,
     };
     db.finanzen.eintraege.push(eintrag);
     // Nutzer-Wahl merken: künftige Vorschläge (CSV-Import & Auto-Kategorie) lernen dazu.
@@ -38,6 +40,25 @@ export function vorschlagFuer(note: string, db: DB): string | null {
 export function deleteEintrag(id: string) {
   return (db: DB) => {
     db.finanzen.eintraege = db.finanzen.eintraege.filter((e) => e.id !== id);
+  };
+}
+
+/** Bestehende Buchung korrigieren (Betrag/Typ/Kategorie/Datum/Notiz/Konto).
+ * id und quelle bleiben unverändert — die Herkunft der Buchung wird nie
+ * umgeschrieben. Kategorie-Korrektur wird gelernt wie bei addEintrag. */
+export function updateEintrag(id: string, patch: Partial<NeuerFinanzEintrag>) {
+  return (db: DB) => {
+    const e = db.finanzen.eintraege.find((x) => x.id === id);
+    if (!e) return;
+    if (patch.betrag !== undefined && patch.betrag > 0) e.betrag = patch.betrag;
+    if (patch.typ !== undefined) e.typ = patch.typ;
+    if (patch.date !== undefined && patch.date) e.date = patch.date;
+    if (patch.note !== undefined) e.note = patch.note;
+    if (patch.kontoId !== undefined) e.kontoId = patch.kontoId || undefined;
+    if (patch.kat !== undefined && patch.kat) {
+      e.kat = patch.kat;
+      lerneKategorie(e.note, patch.kat)(db);
+    }
   };
 }
 
@@ -80,6 +101,33 @@ export function kategorienAnalyse(eintraege: FinanzEintrag[], monatPrefix?: stri
   return [...map.entries()]
     .map(([kat, summe]) => ({ kat, summe, anteil: total ? Math.round((summe / total) * 100) : 0 }))
     .sort((a, b) => b.summe - a.summe);
+}
+
+/* ===== Fixkosten vs. variable Kosten ===== */
+
+export function toggleKategorieFix(kat: string) {
+  return (db: DB) => {
+    if (!db.finanzen.kategorienFix) db.finanzen.kategorienFix = {};
+    if (db.finanzen.kategorienFix[kat]) delete db.finanzen.kategorienFix[kat];
+    else db.finanzen.kategorienFix[kat] = true;
+  };
+}
+
+export interface FixVariabel {
+  fix: number;
+  variabel: number;
+}
+
+/** Ausgaben des Monats in Fixkosten (markierte Kategorien) und variable
+ * Kosten aufteilen — zeigt, wie viel vom Budget wirklich beeinflussbar ist. */
+export function fixVariabelSplit(eintraege: FinanzEintrag[], fixKats: Record<string, boolean>, monatPrefix: string): FixVariabel {
+  let fix = 0, variabel = 0;
+  for (const e of eintraege) {
+    if (e.typ !== "aus" || !e.date?.startsWith(monatPrefix)) continue;
+    if (fixKats[e.kat || "Sonstiges"]) fix += e.betrag;
+    else variabel += e.betrag;
+  }
+  return { fix: Math.round(fix), variabel: Math.round(variabel) };
 }
 
 /* ===== Monatsbericht ===== */

@@ -5,10 +5,15 @@ import { formatCHF } from "../../../../utils/format";
 import { fmtDate, iso } from "../../../../utils/date";
 import {
   addEintrag,
+  updateEintrag,
   deleteEintrag,
   setBudget,
   computeTotals,
+  vorschlagFuer,
+  type NeuerFinanzEintrag,
 } from "../services/FinanzenService";
+import { konten, KONTO_ICONS } from "../services/KontenService";
+import { leseBudgets, budgetUebersicht } from "../../budget/services/BudgetService";
 
 interface FinanzUebersichtProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -21,10 +26,25 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
   const [kat, setKat] = useState(db.finanzen.kategorien[0] ?? "Sonstiges");
   const [date, setDate] = useState(iso(new Date()));
   const [note, setNote] = useState("");
+  const [kontoId, setKontoId] = useState("");
+  const [editId, setEditId] = useState<string | null>(null);
+  const [kontoFilter, setKontoFilter] = useState("");
 
   const eintraege = db.finanzen.eintraege;
   const { einnahmen, ausgaben, bilanz } = computeTotals(eintraege);
   const budget = db.finanzen.budget || 0;
+  const aktiveKonten = konten(db).filter((k) => !k.archiviert);
+  const gefiltert = kontoFilter
+    ? eintraege.filter((e) => (kontoFilter === "__ohne" ? !e.kontoId : e.kontoId === kontoFilter))
+    : eintraege;
+  // Live-Kategorie-Vorschlag aus der Notiz (gelernt > Regeln > Händler-Erkennung)
+  const vorschlag = !editId && note.trim().length >= 3 ? vorschlagFuer(note, db) : null;
+
+  function formularLeeren() {
+    setBetragInput("");
+    setNote("");
+    setEditId(null);
+  }
 
   function handleAdd() {
     const b = parseFloat(betrag);
@@ -32,13 +52,44 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
       showToast("Bitte Betrag eingeben.");
       return;
     }
-    update(addEintrag({ betrag: b, typ, kat, date, note }));
-    setBetragInput("");
-    setNote("");
+    const eintrag: NeuerFinanzEintrag = { betrag: b, typ, kat, date, note, kontoId: kontoId || undefined };
+    if (editId) {
+      update(updateEintrag(editId, eintrag));
+      showToast("✅ Eintrag aktualisiert.");
+    } else {
+      // Budget-Warnung VOR dem update berechnen — der Store mutiert in place,
+      // danach enthielte "bisher" den neuen Betrag schon (Doppelzählung).
+      let warnung = "";
+      if (typ === "aus" && date.startsWith(iso(new Date()).slice(0, 7))) {
+        const katBudget = leseBudgets(db)[kat] || 0;
+        if (katBudget > 0) {
+          const bisher = budgetUebersicht(db).find((z) => z.kat === kat)?.ausgegeben ?? 0;
+          const neuProzent = Math.round(((bisher + b) / katBudget) * 100);
+          if (neuProzent >= 100) warnung = `🚨 Budget "${kat}" überzogen: ${neuProzent}%`;
+          else if (neuProzent >= 80) warnung = `⚠️ Budget "${kat}" bei ${neuProzent}%`;
+        }
+      }
+      update(addEintrag(eintrag));
+      if (warnung) showToast(warnung);
+    }
+    formularLeeren();
+  }
+
+  function handleEdit(id: string) {
+    const e = eintraege.find((x) => x.id === id);
+    if (!e) return;
+    setEditId(id);
+    setBetragInput(String(e.betrag));
+    setTyp(e.typ);
+    setKat(e.kat);
+    setDate(e.date);
+    setNote(e.note);
+    setKontoId(e.kontoId || "");
   }
 
   function handleDelete(id: string) {
     if (!window.confirm("Eintrag löschen?")) return;
+    if (id === editId) formularLeeren();
     update(deleteEintrag(id));
   }
 
@@ -63,7 +114,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h2 style={{ marginTop: 0 }}>Eintrag hinzufügen</h2>
+        <h2 style={{ marginTop: 0 }}>{editId ? "Eintrag bearbeiten" : "Eintrag hinzufügen"}</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input
             type="number"
@@ -88,7 +139,29 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
+          {aktiveKonten.length > 0 && (
+            <select value={kontoId} onChange={(e) => setKontoId(e.target.value)}>
+              <option value="">Kein Konto</option>
+              {aktiveKonten.map((k) => (
+                <option key={k.id} value={k.id}>{KONTO_ICONS[k.typ]} {k.name}</option>
+              ))}
+            </select>
+          )}
         </div>
+        {vorschlag && vorschlag !== kat && (
+          <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 8 }}>
+            💡 Erkannt: <button
+              onClick={() => {
+                if (!db.finanzen.kategorien.includes(vorschlag)) {
+                  update((d) => { d.finanzen.kategorien.push(vorschlag); });
+                }
+                setKat(vorschlag);
+              }}
+              style={{ fontSize: 12 }}
+            >{vorschlag} übernehmen</button>
+            {!db.finanzen.kategorien.includes(vorschlag) && <span style={{ marginLeft: 4 }}>(neue Kategorie)</span>}
+          </div>
+        )}
         <div style={{ marginBottom: 8 }}>
           <label>
             Monatsbudget (CHF){" "}
@@ -100,15 +173,29 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             />
           </label>
         </div>
-        <button onClick={handleAdd}>＋ Hinzufügen</button>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button onClick={handleAdd}>{editId ? "✓ Speichern" : "＋ Hinzufügen"}</button>
+          {editId && <button onClick={formularLeeren}>Abbrechen</button>}
+        </div>
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h2 style={{ marginTop: 0 }}>Einträge ({eintraege.length})</h2>
-        {eintraege.length === 0 && <p>📭 Keine Einträge.</p>}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+          <h2 style={{ margin: 0 }}>Einträge ({gefiltert.length}{kontoFilter ? ` von ${eintraege.length}` : ""})</h2>
+          {aktiveKonten.length > 0 && (
+            <select value={kontoFilter} onChange={(e) => setKontoFilter(e.target.value)} style={{ width: "auto" }}>
+              <option value="">Alle Konten</option>
+              {aktiveKonten.map((k) => (
+                <option key={k.id} value={k.id}>{KONTO_ICONS[k.typ]} {k.name}</option>
+              ))}
+              <option value="__ohne">Ohne Konto</option>
+            </select>
+          )}
+        </div>
+        {gefiltert.length === 0 && <p>📭 Keine Einträge.</p>}
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <tbody>
-            {[...eintraege]
+            {[...gefiltert]
               .sort((a, b) => b.date.localeCompare(a.date))
               .map((e) => (
                 <tr key={e.id}>
@@ -119,7 +206,11 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
                     {formatCHF(e.betrag)}
                   </td>
                   <td>{e.note}</td>
+                  <td style={{ fontSize: 12, color: "var(--muted-c)" }}>
+                    {e.kontoId ? aktiveKonten.find((k) => k.id === e.kontoId)?.name ?? "" : ""}
+                  </td>
                   <td>
+                    <button onClick={() => handleEdit(e.id)} title="Bearbeiten">✎</button>{" "}
                     <button onClick={() => handleDelete(e.id)}>✕</button>
                   </td>
                 </tr>

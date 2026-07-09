@@ -81,6 +81,22 @@ export interface FinanzEintrag {
   date: string;
   note: string;
   quelle: string;
+  /** Konto-Zuordnung (optional — alte Einträge und Einträge ohne Konto-Wahl
+   * bleiben gültig, zählen als "kein Konto zugewiesen"). */
+  kontoId?: string;
+}
+
+export type FinKontoTyp = "giro" | "spar" | "tagesgeld" | "kreditkarte" | "bar" | "wallet";
+
+export interface FinKonto {
+  id: string;
+  name: string;
+  typ: FinKontoTyp;
+  /** Saldo zum Zeitpunkt der Konto-Anlage — spätere Ein-/Ausgänge kommen aus
+   * den zugeordneten FinanzEintrag-Buchungen dazu. */
+  startsaldo: number;
+  waehrung: string;
+  archiviert?: boolean;
 }
 
 export interface Gewohnheit {
@@ -1084,6 +1100,12 @@ export interface FinanzenState {
   eintraege: FinanzEintrag[];
   budget: number;
   kategorien: string[];
+  /** Optional/additiv — alte DBs ohne Konten funktionieren unverändert weiter
+   * (Einträge ohne kontoId gelten als "kein Konto zugewiesen"). */
+  konten?: FinKonto[];
+  /** Kategorien, die als Fixkosten markiert sind (Miete, Versicherung …) —
+   * für die Fix-vs-Variabel-Aufteilung in der Analyse. Optional/additiv. */
+  kategorienFix?: Record<string, boolean>;
 }
 
 export interface Schuld {
@@ -1096,11 +1118,47 @@ export interface Schuld {
   bezahltAm?: string;
 }
 
+/** Geplante wiederkehrende Buchung (Miete, Lohn, Abo …). KEIN Automatismus:
+ * RED zeigt fällige Posten an, gebucht wird erst per Klick (Geld-Daten werden
+ * nie automatisch verändert). Vanilla hat das Feld nur initialisiert, nie
+ * befüllt — Typ hier erstmals definiert. */
+export interface FinWiederkehrend {
+  id: string;
+  name: string;
+  betrag: number;
+  typ: "ein" | "aus";
+  kat: string;
+  /** Fälligkeitstag im Monat (1–31, wird auf Monatsende geklemmt). */
+  tagImMonat: number;
+  kontoId?: string;
+  aktiv: boolean;
+  /** "YYYY-MM" der letzten Verbuchung — verhindert Doppel-Buchung im Monat. */
+  letzteBuchungYm?: string;
+}
+
+/** Echtes Darlehen mit Zins/Tilgungsplan (im Unterschied zu Schuld = private
+ * Person-zu-Person-Schuld ohne Zins). Restschuld wird rein aus Startdatum +
+ * Annuitätenformel abgeleitet, nicht manuell nachgeführt. */
+export interface Kredit {
+  id: string;
+  name: string;
+  betrag: number;
+  zinssatzProzent: number;
+  laufzeitMonate: number;
+  startDatum: string;
+  archiviert?: boolean;
+}
+
 export interface SparZiel {
   id: string;
   name: string;
   ziel: number;
   aktuell: number;
+  /** Sparplan: geplanter Monatsbeitrag (optional/additiv). Kein Automatismus —
+   * RED erinnert nur; die Einzahlung bestätigt der Nutzer selbst. */
+  monatlich?: number;
+  /** "YYYY-MM" der letzten Einzahlung — Anker für den Fällig-Hinweis. */
+  letzteEinzahlungYm?: string;
 }
 
 export interface InvestKonto {
@@ -1138,7 +1196,7 @@ export interface Investitionen {
 
 export interface FinanzenExtra {
   sparZiele: SparZiel[];
-  wiederkehrend: unknown[];
+  wiederkehrend: FinWiederkehrend[];
   schulden: Schuld[];
   katLimits?: Record<string, number>;
   regeln?: unknown[];
@@ -1147,6 +1205,7 @@ export interface FinanzenExtra {
   investitionen?: Investitionen;
   kryptoLiveTs?: string | null;
   goldLiveTs?: string | null;
+  kredite?: Kredit[];
 }
 
 export interface GewichtEintrag {

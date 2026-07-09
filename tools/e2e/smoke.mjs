@@ -25,6 +25,12 @@ function findeChromium() {
     ...globSync("/opt/pw-browsers/chromium-*/chrome-linux/chrome"),
     "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome",
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    ...(process.env.LOCALAPPDATA ? [
+      `${process.env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe`,
+      ...globSync(`${process.env.LOCALAPPDATA.replace(/\\/g, "/")}/ms-playwright/chromium-*/chrome-win/chrome.exe`),
+    ] : []),
   ].filter(Boolean);
   return kandidaten.find((p) => existsSync(p));
 }
@@ -58,6 +64,7 @@ const TABS = [
   "settings/fehlerlog", "settings/papierkorb", "settings/leistung", "settings/palette",
   "atlas/reisen", "alltag/mealplan", "projects/contentplan", "finance/tradingjournal",
   "workshop/audionotiz", "health/gesundheit", "projects/kalender", "learning/lexis",
+  "finance/finanzen", "finance/budget",
 ];
 
 async function main() {
@@ -133,6 +140,21 @@ async function main() {
     return (v.e2e ?? []).some((x) => x.inhalt === "Alt");
   });
   check(versionDa, "Notiz-Edit → alte Fassung als Version gesichert");
+
+  /* — 5) Kern-Flow: Finanz-Buchung → gespeichert + Kategorie gelernt — */
+  await pg.goto(`http://localhost:${PORT}/react/#/finance/finanzen`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  await pg.fill('input[placeholder="Betrag (CHF)"]', "42.50");
+  await pg.fill('input[placeholder="Notiz"]', "E2E-Testkauf");
+  await pg.click("text=＋ Hinzufügen");
+  await pg.waitForTimeout(500);
+  const buchungDa = await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    const e = (db.finanzen?.eintraege ?? []).find((x) => x.note === "E2E-Testkauf");
+    const gelernt = db.finanzenExtra?.gelerntKats?.["e2e-testkauf"];
+    return !!e && Math.abs(e.betrag - 42.5) < 0.001 && e.typ === "aus" && !!gelernt;
+  });
+  check(buchungDa, "Finanz-Buchung → gespeichert + Kategorie gelernt");
 
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
 
