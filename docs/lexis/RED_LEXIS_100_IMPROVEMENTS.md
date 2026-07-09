@@ -39,10 +39,10 @@
 
 | ID | Titel | Beschreibung | Nutzen | Aufw. | Prio | OhneKI | Module | Abh. |
 |---|---|---|---|---|---|---|---|---|
-| LX-026 | Auto-Kanten-Vorschläge | related_to aus gemeinsamen Tags/Themen (Heuristik) | Netz wächst allein | M | P1 | ✔ | lexisgraph | LX-001 |
+| LX-026 | Auto-Kanten-Vorschläge | related_to aus gemeinsamen Tags/Themen (Heuristik) | Netz wächst allein | M | P1 | ✔ | lexisgraph | LX-001 | ✅ (Welle 29)
 | LX-027 | Graph-Mini-Karte (Canvas 2D) | Optionale visuelle Ansicht (Muster Wissenskarte) | Überblick | M | P2 | ✔ | lexisgraph | LX-001 |
 | LX-028 | Level-Pfade B1→B2 | Kuratierte Seeds je Niveau (Kurmancî/Deutsch) | Roter Faden | M | P1 | ✔ | lexisgraph | LX-002 |
-| LX-029 | Deutsch-Seed | A1-DAG für `de` (GRAMM-Refs a1_*) | Zweitsprache gleichwertig | S | P1 | ✔ | lexisgraph | LX-011 |
+| LX-029 | Deutsch-Seed | A1-DAG für `de` (GRAMM-Refs a1_*) | Zweitsprache gleichwertig | S | P1 | ✔ | lexisgraph | LX-011 | ✅ (Welle 29)
 | LX-030 | Satz-Training | Lückensätze aus Beispielsätzen des Lexikons | Kontext statt Vokabelliste | M | P1 | ✔ | lexis | LX-005 | ✅ (Welle 28)
 | LX-031 | Hör-Quiz | TTS spricht, Nutzer wählt Übersetzung | Hörverstehen | S | P1 | ✔ | lexis | LX-018 | ✅ (Welle 28)
 | LX-032 | Schreib-Diktat | TTS spricht, Nutzer tippt (Hawar-Leiste) | Rechtschreibung | M | P1 | ✔ | lexis | LX-018/020 | ✅ (Welle 28)
@@ -53,14 +53,14 @@
 | LX-037 | Wort-Bilder | Emoji/Bild-URL am Wort (kein Upload in DB) | Visuelles Gedächtnis | S | P2 | ✔ | lexis | — |
 | LX-038 | Synonym/Antonym-Felder | Relationen auf Wortebene (klein, optional) | Wortnetz feiner | M | P2 | ✔ | lexis | — |
 | LX-039 | Falsche-Freunde-Liste | Kuratierte KU/DE-Homographen (Scanner-Stopliste nutzen) | Fehler vermeiden | S | P2 | ✔ | lexis | — |
-| LX-040 | Lern-Erinnerung | Reminder-Eintrag „Lexis fällig" (bestehende Erinnerungen) | Gewohnheit | S | P1 | ✔ | reminders | — |
-| LX-041 | Wochenziel + Wochenrückblick | proWoche-Ziel, Sonntags-Karte in Statistik | Dranbleiben | S | P1 | ✔ | lexisstats | — |
+| LX-040 | Lern-Erinnerung | Reminder-Eintrag „Lexis fällig" (bestehende Erinnerungen) | Gewohnheit | S | P1 | ✔ | reminders | — | ✅ (Welle 29)
+| LX-041 | Wochenziel + Wochenrückblick | proWoche-Ziel, Sonntags-Karte in Statistik | Dranbleiben | S | P1 | ✔ | lexisstats | — | ✅ (Welle 29)
 | LX-042 | Streak-Schutz (Joker) | 1 Fehltag/Woche verzeihen (ehrlich angezeigt) | Motivation ohne Frust | S | P2 | ✔ | lexisstats | — |
 | LX-043 | Meilenstein-Feiern | 50/100/500 Wörter → Toast + Statistik-Badge | Belohnung | S | P2 | ✔ | lexisstats | — |
-| LX-044 | Challenge ↔ Lexis | 30-Tage-Challenge-Vorlage „täglich Lexis" verknüpft Streak | Systeme greifen ineinander | S | P1 | ✔ | challenges | — |
+| LX-044 | Challenge ↔ Lexis | 30-Tage-Challenge-Vorlage „täglich Lexis" verknüpft Streak | Systeme greifen ineinander | S | P1 | ✔ | challenges | — | ✅ (Welle 29)
 | LX-045 | Word-Galaxy liest Graph | Sterne nach Mastery färben (statt nur srsWdh) | Eine Wahrheit | S | P2 | ✔ | wordgalaxy | LX-001 |
 | LX-046 | Universum: lerngraph-Kanten | prerequisite-Kanten als QUER_TYPEN im Universum | OS-Gefühl | M | P2 | ✔ | wissensgraph | LX-001 |
-| LX-047 | Tutor liest Graph | weakNodes+Empfehlungen in reber-System-Prompt | Bessere KI-Hilfe (optional) | S | P1 | ✖ | lexis, agenten | LX-012 |
+| LX-047 | Tutor liest Graph | weakNodes+Empfehlungen in reber-System-Prompt | Bessere KI-Hilfe (optional) | S | P1 | ✖ | lexis, agenten | LX-012 | ✅ (Welle 29)
 | LX-048 | Quiz aus Graph-Knoten | Quiz-Generator über Knoten eines Levels | Prüfungssimulation | M | P1 | ✔ | lexisgraph | LX-001 |
 | LX-049 | Memory-Spiel aus Themen | Bestehendes Memory mit Themen-Filter | Spielerisch | S | P2 | ✔ | lexis | — |
 | LX-050 | Verb-Konjugator KU | bûn/hebûn/Regelverben-Tabellen (kuratiert, statisch) | Nachschlagewerk | M | P1 | ✔ | lexis/data | — |
@@ -68,12 +68,12 @@
 | LX-052 | Karteikasten-Ansicht | SM-2-Boxen visualisiert (Box 1–5) | Verständnis fürs System | S | P2 | ✔ | lexis | — |
 | LX-053 | Lern-Heatmap Jahr | 365-Tage-Kalender (Muster Aktivität, größer) | Langzeit-Motivation | S | P2 | ✔ | lexisstats | — |
 | LX-054 | Export Lernstand PDF/MD | Druckbare Wortliste gefestigt/offen | Offline-Wiederholung | S | P2 | ✔ | lexisstats | — |
-| LX-055 | Graph-Papierkorb | deleteNode → Papierkorb-Eintrag (bestehendes System) | Fehlklick-Schutz | S | P1 | ✔ | lexisgraph | — |
+| LX-055 | Graph-Papierkorb | deleteNode → Papierkorb-Eintrag (bestehendes System) | Fehlklick-Schutz | S | P1 | ✔ | lexisgraph | — | ✅ (Welle 29)
 | LX-056 | Kanten-Editor | Relation/strength/explanation nachträglich ändern | Pflegbarkeit | S | P2 | ✔ | lexisgraph | LX-001 |
-| LX-057 | Knoten-Suche | Suchfeld über title/tags im Graph | Skaliert ab 50 Knoten | S | P1 | ✔ | lexisgraph | LX-001 |
+| LX-057 | Knoten-Suche | Suchfeld über title/tags im Graph | Skaliert ab 50 Knoten | S | P1 | ✔ | lexisgraph | LX-001 | ✅ (Welle 29)
 | LX-058 | Duplikat-Warnung Knoten | Titel-Ähnlichkeit beim Anlegen prüfen | Netz sauber halten | S | P2 | ✔ | lexisgraph | LX-001 |
 | LX-059 | Mastery-Verfall (sanft) | Lange nicht geübte Nicht-Ref-Knoten fallen langsam ab | Ehrliches Bild | M | P2 | ✔ | lexisgraph | LX-001 |
-| LX-060 | Sprachwähler im Graph | Filter folgt aktiver Lexis-Sprache | Konsistenz | S | P1 | ✔ | lexisgraph | — |
+| LX-060 | Sprachwähler im Graph | Filter folgt aktiver Lexis-Sprache | Konsistenz | S | P1 | ✔ | lexisgraph | — | ✅ (Welle 29)
 
 ## V3 — Ausbau (je eigener Entscheid)
 

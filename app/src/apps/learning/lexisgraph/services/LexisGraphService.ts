@@ -2,6 +2,7 @@ import type { DB, LexisGraphEdge, LexisGraphNode } from "../../../../database/sc
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
 import { leseLexis } from "../../lexis/services/LexisService";
 import { SEED_EDGES, SEED_NODES } from "../data/seedKurmanci";
+import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
 
 /* ============================================================
  * 🕸 RED Lexis Graph Engine — Lern-Wissensnetz mit Voraussetzungs-DAG.
@@ -64,12 +65,16 @@ export function updateNode(id: string, patch: Partial<Omit<LexisGraphNode, "id" 
   };
 }
 
-/** Löscht den Knoten UND alle Kanten, die ihn berühren (keine Geister-Kanten). */
+/** Löscht den Knoten UND alle Kanten, die ihn berühren (keine Geister-Kanten).
+ * LX-055: vor dem Löschen wandert alles in den Papierkorb (30 Tage Restore). */
 export function deleteNode(id: string) {
   return (db: DB) => {
     const g = graphInPlace(db);
     const i = g.nodes.findIndex((x) => x.id === id);
-    if (i >= 0) g.nodes.splice(i, 1);
+    if (i < 0) return;
+    const beruehrte = g.edges.filter((e) => e.from === id || e.to === id);
+    inPapierkorb("lexisknoten", g.nodes[i].title, { node: g.nodes[i], edges: beruehrte });
+    g.nodes.splice(i, 1);
     g.edges = g.edges.filter((e) => e.from !== id && e.to !== id);
   };
 }
@@ -158,14 +163,48 @@ export function verknuepfePruefung(p: { id: string; titel: string; date: string 
   };
 }
 
+/** Seed-Paket additiv einspielen — nur Knoten/Kanten, deren IDs noch fehlen
+ * (LX-029/028: mehrere Sprach-/Level-Pakete nebeneinander, idempotent). */
+export function seedPaket(nodes: LexisGraphNode[], edges: LexisGraphEdge[]) {
+  return (db: DB) => {
+    const g = graphInPlace(db);
+    const ids = new Set(g.nodes.map((n) => n.id));
+    for (const n of nodes) if (!ids.has(n.id)) { g.nodes.push({ ...n, tags: [...n.tags] }); ids.add(n.id); }
+    const eIds = new Set(g.edges.map((e) => e.id));
+    for (const e of edges) {
+      if (eIds.has(e.id) || !ids.has(e.from) || !ids.has(e.to)) continue;
+      if (e.relation === "prerequisite_of" && erzeugtZyklus(g.edges, e.from, e.to)) continue;
+      g.edges.push({ ...e });
+      eIds.add(e.id);
+    }
+  };
+}
+
 /** Start-DAG Kurmancî A1 einspielen — idempotent (nur wenn der Graph leer ist). */
 export function seedGraph() {
   return (db: DB) => {
     const g = graphInPlace(db);
     if (g.nodes.length > 0) return;
-    g.nodes.push(...SEED_NODES.map((n) => ({ ...n, tags: [...n.tags] })));
-    g.edges.push(...SEED_EDGES.map((e) => ({ ...e })));
+    seedPaket(SEED_NODES, SEED_EDGES)(db);
   };
+}
+
+/** LX-026: related_to-Kandidaten aus gemeinsamen Tags (gleiche Sprache),
+ * ohne bestehende Kante in irgendeiner Richtung. Rein deterministisch. */
+export function kantenVorschlaege(db: DB, max = 5): { von: LexisGraphNode; zu: LexisGraphNode; grund: string }[] {
+  const nodes = getNodes(db);
+  const edges = getEdges(db);
+  const verbunden = new Set(edges.flatMap((e) => [e.from + ">" + e.to, e.to + ">" + e.from]));
+  const out: { von: LexisGraphNode; zu: LexisGraphNode; grund: string }[] = [];
+  for (let i = 0; i < nodes.length && out.length < max; i++) {
+    for (let j = i + 1; j < nodes.length && out.length < max; j++) {
+      const a = nodes[i], b = nodes[j];
+      if (a.language !== b.language || verbunden.has(a.id + ">" + b.id)) continue;
+      const tag = a.tags.find((t) => b.tags.includes(t));
+      if (tag) out.push({ von: a, zu: b, grund: `Gemeinsames Thema „${tag}“` });
+    }
+  }
+  return out;
 }
 
 /* — Abfragen — */

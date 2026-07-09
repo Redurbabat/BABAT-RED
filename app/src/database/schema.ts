@@ -814,6 +814,8 @@ export interface LexisLernConfig {
   autoNachschub: boolean;
   /** Persönliches Lernziel (Freitext, fließt in KI-Prompts). */
   ziel: string;
+  /** Wochenziel: geübte Wörter pro Woche (0/undefined = aus). LX-041, additiv. */
+  proWoche?: number;
 }
 
 export interface LexisState {

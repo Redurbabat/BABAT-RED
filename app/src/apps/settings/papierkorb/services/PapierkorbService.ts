@@ -1,4 +1,4 @@
-import type { DB, RedOs } from "../../../../database/schema";
+import type { DB, LexisGraphEdge, LexisGraphNode, RedOs } from "../../../../database/schema";
 import { ros } from "../../../brain/wissen/services/WissenService";
 
 /* ============================================================
@@ -22,6 +22,7 @@ export const KORB_TYPEN = {
   prompt: { feld: "prompts", label: "📚 Prompt" },
   content: { feld: "contentIdeen", label: "🎥 Content-Idee" },
   trade: { feld: "trades", label: "📓 Trade" },
+  lexisknoten: { feld: "lexisGraph", label: "🕸 Lern-Knoten" }, // Sonderfall: nodes/edges (LX-055)
 } as const;
 export type KorbTyp = keyof typeof KORB_TYPEN;
 
@@ -72,6 +73,19 @@ export function leerePapierkorb() {
 /** Wiederherstellen: Objekt zurück in die redOs-Liste seines Typs (Mutator). */
 export function stelleWiederHer(eintrag: KorbEintrag) {
   return (db: DB) => {
+    // 🕸 Sonderfall Lern-Graph: Knoten + berührte Kanten zurück (LX-055)
+    if (eintrag.typ === "lexisknoten") {
+      const r = ros(db);
+      if (!r.lexisGraph) r.lexisGraph = { nodes: [], edges: [] };
+      const { node, edges } = eintrag.objekt as { node: LexisGraphNode; edges?: LexisGraphEdge[] };
+      if (!node?.id) return;
+      if (!r.lexisGraph.nodes.some((n) => n.id === node.id)) r.lexisGraph.nodes.push(node);
+      const daIds = new Set(r.lexisGraph.nodes.map((n) => n.id));
+      for (const e of edges ?? []) {
+        if (!r.lexisGraph.edges.some((x) => x.id === e.id) && daIds.has(e.from) && daIds.has(e.to)) r.lexisGraph.edges.push(e);
+      }
+      return;
+    }
     const feld = KORB_TYPEN[eintrag.typ].feld as keyof RedOs;
     const r = ros(db) as unknown as Record<string, unknown[]>;
     if (!Array.isArray(r[feld])) r[feld] = [];

@@ -7,9 +7,12 @@ import { ModulKopf, PortabelLeiste } from "../../../components/standard/ModulSta
 import { ladeJsonHerunter } from "../../../utils/portabel";
 import {
   MEISTER_SCHWELLE, addEdge, addNode, getEdges, getLearningPath, getNextRecommendedNodes,
-  getNodes, getPrerequisites, getUnlockedBy, importiereGraphJson, masteryVon, removeEdge, seedGraph, updateNode,
+  deleteNode, getNodes, getPrerequisites, getUnlockedBy, importiereGraphJson, masteryVon, removeEdge, seedPaket, updateNode,
 } from "./services/LexisGraphService";
-import { PruefungPanel, SchwaechePanel } from "./components/GraphPanels";
+import { SEED_EDGES, SEED_NODES } from "./data/seedKurmanci";
+import { SEED_DE_EDGES, SEED_DE_NODES } from "./data/seedDeutsch";
+import { leseLexis } from "../lexis/services/LexisService";
+import { PruefungPanel, SchwaechePanel, VorschlaegePanel } from "./components/GraphPanels";
 
 const AKZENT = "#9b8cff";
 const TYP_ICON: Record<LexisGraphNodeTyp, string> = {
@@ -36,7 +39,13 @@ function MasteryBalken({ wert }: { wert: number }) {
 export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId) => void; showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const [aktivId, setAktivId] = useState<string | null>(null);
-  const [fSprache, setFSprache] = useState(""); const [fLevel, setFLevel] = useState(""); const [fTyp, setFTyp] = useState("");
+  // LX-060: Sprachfilter folgt der aktiven Lexis-Sprache (wenn dort Knoten existieren)
+  const [fSprache, setFSprache] = useState(() => {
+    const a = leseLexis(db).aktiv;
+    return getNodes(db).some((n) => n.language === a) ? a : "";
+  });
+  const [fLevel, setFLevel] = useState(""); const [fTyp, setFTyp] = useState("");
+  const [suche, setSuche] = useState(""); // LX-057
   const [pfadVon, setPfadVon] = useState<string | null>(null);
   const [neuOffen, setNeuOffen] = useState(false);
   const [nTitel, setNTitel] = useState(""); const [nTyp, setNTyp] = useState<LexisGraphNodeTyp>("konzept");
@@ -45,8 +54,10 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
   const nodes = getNodes(db);
   const sprachen = useMemo(() => [...new Set(nodes.map((n) => n.language))].sort(), [nodes]);
   const levels = useMemo(() => [...new Set(nodes.map((n) => n.level))].sort(), [nodes]);
+  const s = suche.trim().toLowerCase();
   const gefiltert = nodes.filter((n) =>
-    (!fSprache || n.language === fSprache) && (!fLevel || n.level === fLevel) && (!fTyp || n.type === fTyp));
+    (!fSprache || n.language === fSprache) && (!fLevel || n.level === fLevel) && (!fTyp || n.type === fTyp) &&
+    (!s || n.title.toLowerCase().includes(s) || n.tags.some((t) => t.toLowerCase().includes(s))));
   const aktiv = nodes.find((n) => n.id === aktivId) ?? null;
   const empfohlen = useMemo(() => getNextRecommendedNodes(db, 4), [db]);
   const pfad = pfadVon ? getLearningPath(db, pfadVon) : null;
@@ -63,8 +74,11 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
       <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
         <ModulKopf titel="🕸 Lern-Graph" untertitel="Wissensnetz mit Voraussetzungen & Lernpfaden — lokal, ohne KI."
           hilfe="Jeder Knoten ist ein Micro-Topic (Konzept, Grammatik, Lernziel …). Kanten sagen, was wofür Voraussetzung ist (hart = Pflicht, weich = hilfreich). Der Lernpfad ordnet alle Voraussetzungen in lernbarer Reihenfolge. Mastery ≥ 80 % gilt als gemeistert; Wort-Knoten leiten ihren Stand aus dem Lexis-Training ab.">
-          {nodes.length === 0 && (
-            <button className="wow-btn" data-e2e="seed" onClick={() => { update(seedGraph()); showToast("🌱 Kurmancî-A1-Startnetz eingespielt"); }}>🌱 Startnetz laden</button>
+          {!nodes.some((n) => n.id.startsWith("lgn_seed_") && !n.id.startsWith("lgn_seed_de_")) && (
+            <button className="wow-btn" data-e2e="seed" onClick={() => { update(seedPaket(SEED_NODES, SEED_EDGES)); showToast("🌱 Kurmancî-A1-Startnetz eingespielt"); }}>🌱 Kurmancî A1</button>
+          )}
+          {!nodes.some((n) => n.id.startsWith("lgn_seed_de_")) && (
+            <button className="wow-btn" data-e2e="seed-de" onClick={() => { update(seedPaket(SEED_DE_NODES, SEED_DE_EDGES)); showToast("🌱 Deutsch-A1-Startnetz eingespielt"); }}>🌱 Deutsch A1</button>
           )}
           <button className="wow-btn" onClick={() => setNeuOffen(!neuOffen)}>＋ Knoten</button>
           <PortabelLeiste showToast={showToast}
@@ -103,8 +117,12 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
         )}
 
         <SchwaechePanel db={db} onOeffne={setAktivId} onUeben={() => onNavigate("lexis")} />
+        {nodes.length > 1 && <VorschlaegePanel db={db} update={update} showToast={showToast} />}
 
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+          <input value={suche} onChange={(e) => setSuche(e.target.value)} data-e2e="graph-suche"
+            placeholder="🔍 Knoten suchen (Titel, Tag) …" aria-label="Knoten suchen"
+            style={{ flex: 1, minWidth: 180, padding: "6px 12px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12.5 }} />
           {[["Sprache", fSprache, setFSprache, sprachen], ["Level", fLevel, setFLevel, levels], ["Typ", fTyp, setFTyp, Object.keys(TYP_ICON)]].map(([label, wert, setz, opts]) => (
             <select key={label as string} value={wert as string} onChange={(e) => (setz as (v: string) => void)(e.target.value)}
               style={{ padding: "6px 10px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12 }}>
@@ -159,6 +177,13 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "10px 0" }}>
               <button className="wow-btn" data-e2e="gelernt" onClick={() => alsGelernt(aktiv)}>✅ Als gelernt markieren</button>
               <button className="wow-btn" data-e2e="pfad-zeigen" onClick={() => setPfadVon(aktiv.id)}>🧭 Lernpfad anzeigen</button>
+              {/* LX-055: löschen = Papierkorb (30 Tage wiederherstellbar) */}
+              <button className="wow-btn" data-e2e="knoten-loeschen" style={{ opacity: 0.75 }} onClick={() => {
+                if (!window.confirm(`„${aktiv.title}“ löschen? (30 Tage im Papierkorb wiederherstellbar)`)) return;
+                update(deleteNode(aktiv.id));
+                setAktivId(null);
+                showToast("🗑 In den Papierkorb verschoben");
+              }}>🗑 Löschen</button>
             </div>
             <PruefungPanel db={db} zielId={aktiv.id} update={update} showToast={showToast} />
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
