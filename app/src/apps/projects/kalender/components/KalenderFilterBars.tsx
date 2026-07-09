@@ -10,6 +10,8 @@ import { DisplayDensityToggle } from "./DisplayDensityToggle";
 import { ColorblindPaletteToggle } from "./ColorblindPaletteToggle";
 import { DurationFilterSlider } from "./DurationFilterSlider";
 import { PasteImportBar } from "./PasteImportBar";
+import { DateRangeFilterBar } from "./DateRangeFilterBar";
+import type { DatumsBereich } from "../services/DateRangeFilterService";
 import type { KalenderEvent } from "../../../../database/schema";
 
 interface KalenderFilterBarsProps {
@@ -31,6 +33,8 @@ interface KalenderFilterBarsProps {
   minDauerMin: number;
   onMinDauerChange: (n: number) => void;
   onPasteImport: (events: KalenderEvent[]) => void;
+  datumsBereich: DatumsBereich;
+  onDatumsBereichChange: (bereich: DatumsBereich) => void;
 }
 
 /** Bündelt Tag/Person/Ort-Filterleisten + die Toggle-Reihe, damit KalenderView.tsx schlank bleibt. */
@@ -53,12 +57,15 @@ export function KalenderFilterBars({
   minDauerMin,
   onMinDauerChange,
   onPasteImport,
+  datumsBereich,
+  onDatumsBereichChange,
 }: KalenderFilterBarsProps) {
   return (
     <>
       <TagFilterBar tags={tagListe} aktiverTag={aktiverTag} onSelect={onSelectTag} />
       <PersonFilterBar personen={personListe} aktivePerson={aktivePerson} onSelect={onSelectPerson} />
       <OrtFilterBar orte={ortListe} aktiverOrt={aktiverOrt} onSelect={onSelectOrt} />
+      <DateRangeFilterBar bereich={datumsBereich} onChange={onDatumsBereichChange} />
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <FeiertagsModusToggle aktiv={feiertagsModus} onToggle={onToggleFeiertag} />
         <DisplayDensityToggle dichte={dichte} onChange={onDichteChange} />

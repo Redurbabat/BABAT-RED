@@ -29,6 +29,12 @@ import { berechneWochentagsVerteilung } from "../services/WeekdayDistributionSer
 import { berechneJahresHeatmap } from "../services/YearHeatmapService";
 import { baueLegende } from "../services/CategoryLegendService";
 import { sortiereMitPinsZuerst } from "../services/EventPinService";
+import { findeKnappeUebergaenge } from "../services/KnapperUebergangService";
+import { berechneMonatsAufschluesselung } from "../services/CategoryMonthBreakdownService";
+import { berechneBalance } from "../services/WorkLifeBalanceService";
+import { findeLeereZeitspannen } from "../services/EmptyDaysFinderService";
+import { leseZuletztGeoeffnet } from "../services/RecentEventsService";
+import { filterNachDatumsBereich, type DatumsBereich } from "../services/DateRangeFilterService";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 
@@ -49,6 +55,7 @@ interface Params {
   feiertagsModus: boolean;
   dichte: Anzeigedichte;
   query: string;
+  datumsBereich: DatumsBereich;
 }
 
 /** Bündelt sämtliche abgeleiteten Kalender-Daten (Refactor zur Größenreduktion von KalenderView). */
@@ -89,8 +96,9 @@ export function useKalenderData(p: Params) {
   const expandedPersonFiltered = p.aktivePerson ? filterByPerson(expandedTagFiltered, p.aktivePerson) : expandedTagFiltered;
   const expandedOrtFiltered = p.aktiverOrt ? filterByExactOrt(expandedPersonFiltered, p.aktiverOrt) : expandedPersonFiltered;
   const expandedDauerGefiltert = p.minDauerMin > 0 ? wendeFilterAn(expandedOrtFiltered, { minDauerMin: p.minDauerMin }) : expandedOrtFiltered;
+  const expandedBereichGefiltert = filterNachDatumsBereich(expandedDauerGefiltert, p.datumsBereich);
   const holidays = db.settings.feiertage ? holidaysInRange(from, to) : [];
-  const expanded = p.feiertagsModus ? filterFuerFeiertagsmodus(expandedDauerGefiltert, holidays) : expandedDauerGefiltert;
+  const expanded = p.feiertagsModus ? filterFuerFeiertagsmodus(expandedBereichGefiltert, holidays) : expandedBereichGefiltert;
   const tagListe = tagHaeufigkeiten(db.kalender);
   const personListe = personHaeufigkeiten(db.kalender);
   const ortListe = haeufigeOrte(db.kalender);
@@ -137,6 +145,11 @@ export function useKalenderData(p: Params) {
   const wochentagsVerteilung = view === "statistik" ? berechneWochentagsVerteilung(expanded) : [];
   const jahresHeatmap = view === "statistik" ? berechneJahresHeatmap(db.kalender, year) : [];
   const kategorienLegende = view === "statistik" ? baueLegende(db.kategorien, expanded) : [];
+  const knappeUebergaenge = view === "tag" ? findeKnappeUebergaenge(expanded, anchor) : [];
+  const monatsAufschluesselung = view === "statistik" ? berechneMonatsAufschluesselung(expanded, db.kategorien) : [];
+  const balance = view === "statistik" ? berechneBalance(expanded, db.kategorien) : { arbeitAnzahl: 0, privatAnzahl: 0, arbeitAnteil: 50 };
+  const leereZeitspannen = view === "statistik" ? findeLeereZeitspannen(db.kalender, `${year}-01-01`, `${year}-12-31`) : [];
+  const zuletztGeoeffnet = leseZuletztGeoeffnet(db);
 
   const headerLabel =
     view === "jahr" || view === "statistik"
@@ -174,5 +187,10 @@ export function useKalenderData(p: Params) {
     jahresHeatmap,
     kategorienLegende,
     gepinnt,
+    knappeUebergaenge,
+    monatsAufschluesselung,
+    balance,
+    leereZeitspannen,
+    zuletztGeoeffnet,
   };
 }

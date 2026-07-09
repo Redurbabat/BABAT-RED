@@ -14,6 +14,8 @@ export interface NeuesEvent {
   recurUntil: string;
   note: string;
   farbe?: string;
+  erinnerungMin?: number;
+  status?: KalenderEvent["status"];
 }
 
 export function addEvent(input: NeuesEvent) {

@@ -67,6 +67,8 @@ export interface Settings {
   freigaben?: Record<string, boolean>;
   /** Gepinnte Kalender-Event-IDs ("An Agenda-Spitze heften"). Additiv/optional. */
   kalenderGepinnt?: string[];
+  /** Zuletzt geöffnete Kalender-Event-IDs, neueste zuerst (Cap 8). Additiv/optional. */
+  kalenderZuletztGeoeffnet?: string[];
 }
 
 export interface Kategorie {
@@ -1091,6 +1093,12 @@ export interface KalenderEvent {
   note: string;
   /** Manuelle Farb-Überschreibung statt Kategorie-Farbe. Additiv/optional. */
   farbe?: string;
+  /** Minuten vor Terminbeginn für die Erinnerung; 0/undefined = keine. Additiv/optional. */
+  erinnerungMin?: number;
+  /** Rückblickender Status für vergangene Termine. Additiv/optional. */
+  status?: "erledigt" | "verpasst";
+  /** Übersprungene Vorkommen einer Wiederholungsserie (ISO-Daten). Additiv/optional. */
+  ausnahmen?: string[];
 }
 
 export interface BaustelleEintrag {

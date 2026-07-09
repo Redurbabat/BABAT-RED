@@ -13,11 +13,15 @@ import { EventColorPicker } from "./EventColorPicker";
 import { PinButton } from "./PinButton";
 import { ShareEventButton } from "./ShareEventButton";
 import { EventContextPanel } from "./EventContextPanel";
+import { ReminderPicker } from "./ReminderPicker";
+import { PostponeButtons } from "./PostponeButtons";
+import { EventStatusToggle } from "./EventStatusToggle";
 
 interface KalenderEventFormBlockProps {
   db: DB;
   form: NeuesEvent;
   editId: string | null;
+  today: string;
   gepinnt: boolean;
   verknuepfungen: VerknuepfterTermin[];
   onChange: (next: NeuesEvent) => void;
@@ -32,12 +36,13 @@ interface KalenderEventFormBlockProps {
   onEventClick: (id: string) => void;
 }
 
-/** Bündelt das Event-Formular + Runde-7-Zusätze (Checkliste/Farbe/Pin), damit
- * KalenderView.tsx nicht direkt wächst. */
+/** Bündelt das Event-Formular + Runde-7/8-Zusätze (Checkliste/Farbe/Pin/Erinnerung/
+ * Status/Verschieben), damit KalenderView.tsx nicht direkt wächst. */
 export function KalenderEventFormBlock({
   db,
   form,
   editId,
+  today,
   gepinnt,
   verknuepfungen,
   onChange,
@@ -63,12 +68,19 @@ export function KalenderEventFormBlock({
       <EventForm db={db} form={form} editId={editId} onChange={onChange} onSave={onSave} onCancel={onCancel} onDuplicate={onDuplicate} />
       <EventChecklist notiz={form.note} onChange={(neueNotiz) => onChange({ ...form, note: neueNotiz })} />
       <EventColorPicker value={form.farbe} onChange={(farbe) => onChange({ ...form, farbe })} />
+      <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+        <ReminderPicker value={form.erinnerungMin} onChange={(erinnerungMin) => onChange({ ...form, erinnerungMin })} />
+        <PostponeButtons datum={form.date} onPostpone={(neuesDatum) => onChange({ ...form, date: neuesDatum })} />
+      </div>
       {editId && (
         <>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <PinButton gepinnt={gepinnt} onToggle={onTogglePin} />
             <ShareEventButton event={form} onShared={onShared} />
           </div>
+          {form.date < today && (
+            <EventStatusToggle status={form.status} onChange={(status) => onChange({ ...form, status })} />
+          )}
           <EventContextPanel verknuepfungen={verknuepfungen} onEventClick={onEventClick} />
         </>
       )}

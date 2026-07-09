@@ -2,26 +2,19 @@ import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import type { KalenderEvent } from "../../../../database/schema";
-import {
-  addEvent,
-  deleteEvent,
-  updateEvent,
-  duplicateEvent,
-  expandEvents,
-  importEvents,
-  type NeuesEvent,
-} from "../services/KalenderService";
+import { addEvent, expandEvents, importEvents, type NeuesEvent } from "../services/KalenderService";
 import { addMonths, addWeeksToDate, addDaysToDate, weekDays } from "../services/KalenderGridService";
 import { type Anzeigedichte } from "../services/DisplayDensityService";
 import { remapKategorienFarben } from "../services/ColorblindPaletteService";
 import { comparePeriods, type PeriodenVergleich } from "../services/PeriodComparisonService";
 import { findeVerknuepfungen } from "../services/EventContextService";
+import type { DatumsBereich } from "../services/DateRangeFilterService";
 import { useKalenderExportImport } from "../hooks/useKalenderExportImport";
 import { useKalenderData } from "../hooks/useKalenderData";
 import { useKalenderFormActions } from "../hooks/useKalenderFormActions";
+import { useKalenderEventCrud } from "../hooks/useKalenderEventCrud";
 import { MonthView } from "./views/MonthView";
 import { WeekView } from "./views/WeekView";
-import { DayView } from "./views/DayView";
 import { YearView } from "./views/YearView";
 import { AgendaView } from "./views/AgendaView";
 import { KalenderHeader } from "./KalenderHeader";
@@ -29,11 +22,7 @@ import { KalenderStatistikPanel } from "./KalenderStatistikPanel";
 import { InsightsPanel } from "./InsightsPanel";
 import { QuickAddBar } from "./QuickAddBar";
 import { KalenderToolbar } from "./KalenderToolbar";
-import { DayInsights } from "./DayInsights";
-import { KalenderExtras } from "./KalenderExtras";
-import { DayExtras2 } from "./DayExtras2";
-import { KalenderExtras3 } from "./KalenderExtras3";
-import { KalenderExtras4 } from "./KalenderExtras4";
+import { KalenderDayViewBlock } from "./KalenderDayViewBlock";
 import { UpcomingHolidaysWidget } from "./UpcomingHolidaysWidget";
 import { KalenderFilterBars } from "./KalenderFilterBars";
 import { KalenderEventFormBlock } from "./KalenderEventFormBlock";
@@ -41,8 +30,7 @@ import { VoiceQuickAddButton } from "./VoiceQuickAddButton";
 import { SmartSearchBar } from "./SmartSearchBar";
 import { SearchHistoryWidget } from "./SearchHistoryWidget";
 import { SplitMonthView } from "./SplitMonthView";
-import { NextEventWidget } from "./NextEventWidget";
-import { EventCountdownWidget } from "./EventCountdownWidget";
+import { UpcomingEventExtras } from "./UpcomingEventExtras";
 import { PrintWeekButton } from "./PrintWeekButton";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
@@ -64,11 +52,6 @@ const EMPTY: NeuesEvent = {
   note: "",
 };
 
-const SYNTH_PREFIXES = ["geb_", "ziel_", "erin_"];
-function istVerbunden(id: string): boolean {
-  return SYNTH_PREFIXES.some((p) => id.startsWith(p));
-}
-
 export function KalenderView({ showToast }: KalenderViewProps) {
   const [db, update] = useDB();
   const [view, setView] = useState<ViewMode>("monat");
@@ -89,6 +72,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   const [splitAnsicht, setSplitAnsicht] = useState(false);
   const [suchVerlauf, setSuchVerlauf] = useState<string[]>([]);
   const [vergleichsErgebnis, setVergleichsErgebnis] = useState<PeriodenVergleich | null>(null);
+  const [datumsBereich, setDatumsBereich] = useState<DatumsBereich>({ von: null, bis: null });
 
   const anchorDate = new Date(anchor);
   const year = anchorDate.getFullYear();
@@ -121,6 +105,11 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     jahresHeatmap,
     kategorienLegende,
     gepinnt,
+    knappeUebergaenge,
+    monatsAufschluesselung,
+    balance,
+    leereZeitspannen,
+    zuletztGeoeffnet,
   } = useKalenderData({
     db,
     view,
@@ -138,70 +127,24 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     feiertagsModus,
     dichte,
     query,
+    datumsBereich,
   });
 
   const farbenblindMap = farbenblindModus ? remapKategorienFarben(db.kategorien) : null;
   const kategorienAnzeige = farbenblindMap ? db.kategorien.map((k) => ({ ...k, color: farbenblindMap[k.id] })) : db.kategorien;
 
-  function openNew(date?: string, time?: string) {
-    setEditId(null);
-    setForm({ ...EMPTY, date: date || anchor, time: time || "" });
-    setShowForm(true);
-  }
-
-  function openEditGuarded(e: KalenderEvent) {
-    if (istVerbunden(e.id)) {
-      showToast("Verbundener Termin – bearbeite das Original im jeweiligen Bereich.");
-      return;
-    }
-    setEditId(e.id);
-    setForm({
-      title: e.title,
-      date: e.date,
-      endDate: e.endDate,
-      time: e.time,
-      endTime: e.endTime,
-      ort: e.ort,
-      catId: e.catId,
-      recur: e.recur,
-      recurUntil: e.recurUntil,
-      note: e.note,
-      farbe: e.farbe,
-    });
-    setShowForm(true);
-  }
-
-  function handleSave() {
-    if (!form.title) {
-      showToast("Bitte einen Titel eingeben.");
-      return;
-    }
-    if (editId) update(updateEvent(editId, form));
-    else update(addEvent(form));
-    setShowForm(false);
-    setEditId(null);
-    setForm(EMPTY);
-    showToast(editId ? "Eintrag aktualisiert!" : "Eintrag gespeichert!");
-  }
-
-  function handleDelete(id: string) {
-    if (!window.confirm("Eintrag löschen?")) return;
-    update(deleteEvent(id));
-    if (editId === id) {
-      setEditId(null);
-      setShowForm(false);
-      setForm(EMPTY);
-    }
-  }
-
-  function handleDuplicate() {
-    if (!editId) return;
-    update(duplicateEvent(editId));
-    setShowForm(false);
-    setEditId(null);
-    setForm(EMPTY);
-    showToast("Eintrag dupliziert!");
-  }
+  const { openNew, openEditGuarded, handleSave, handleDelete, handleDuplicate } = useKalenderEventCrud({
+    db,
+    anchor,
+    editId,
+    form,
+    leeresEvent: EMPTY,
+    setEditId,
+    setForm,
+    setShowForm,
+    update,
+    showToast,
+  });
 
   function handleQuickAdd(title: string, dateIso: string) {
     update(addEvent({ ...EMPTY, title, date: dateIso }));
@@ -356,6 +299,8 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         minDauerMin={minDauerMin}
         onMinDauerChange={setMinDauerMin}
         onPasteImport={handlePasteImport}
+        datumsBereich={datumsBereich}
+        onDatumsBereichChange={setDatumsBereich}
       />
 
       {showForm && (
@@ -363,6 +308,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
           db={db}
           form={form}
           editId={editId}
+          today={today}
           gepinnt={editId ? gepinnt.includes(editId) : false}
           verknuepfungen={(() => {
             if (!editId) return [];
@@ -389,10 +335,11 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         />
       )}
 
-      <NextEventWidget naechstesEvent={upcomingAgenda[0] ?? null} onClick={openEditGuarded} />
-      {upcomingAgenda[0] && (
-        <EventCountdownWidget eventName={upcomingAgenda[0].title} zielDatum={upcomingAgenda[0].date} zielZeit={upcomingAgenda[0].time || undefined} />
-      )}
+      <UpcomingEventExtras
+        naechstesEvent={upcomingAgenda[0] ?? null}
+        originalEvent={upcomingAgenda[0] ? (db.kalender.find((k) => k.id === upcomingAgenda[0].id) ?? null) : null}
+        onClick={openEditGuarded}
+      />
 
       <InsightsPanel
         today={today}
@@ -433,14 +380,18 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         </>
       )}
       {view === "tag" && (
-        <>
-          <DayView db={db} dateIso={anchor} events={expanded} onHourClick={(h) => openNew(anchor, String(h).padStart(2, "0") + ":00")} onEventClick={openEditGuarded} />
-          <DayInsights dateIso={anchor} events={expanded} />
-          <KalenderExtras db={db} dateIso={anchor} events={expanded} onSelectOrt={handleSelectOrt} />
-          <DayExtras2 dateIso={anchor} events={expanded} />
-          <KalenderExtras3 dateIso={anchor} events={expanded} />
-          <KalenderExtras4 dateIso={anchor} freierBlock={freierBlock} streak={streak} />
-        </>
+        <KalenderDayViewBlock
+          db={db}
+          dateIso={anchor}
+          events={expanded}
+          freierBlock={freierBlock}
+          streak={streak}
+          knappeUebergaenge={knappeUebergaenge}
+          zuletztGeoeffnetIds={zuletztGeoeffnet}
+          onHourClick={(h) => openNew(anchor, String(h).padStart(2, "0") + ":00")}
+          onEventClick={openEditGuarded}
+          onSelectOrt={handleSelectOrt}
+        />
       )}
       {view === "jahr" && (
         <YearView
@@ -475,6 +426,9 @@ export function KalenderView({ showToast }: KalenderViewProps) {
           wochentagsVerteilung={wochentagsVerteilung}
           jahresHeatmap={jahresHeatmap}
           kategorienLegende={kategorienLegende}
+          monatsAufschluesselung={monatsAufschluesselung}
+          balance={balance}
+          leereZeitspannen={leereZeitspannen}
           onNavigate={(d, v) => {
             setAnchor(d);
             setView(v);
