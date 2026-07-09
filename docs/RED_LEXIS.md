@@ -105,7 +105,11 @@ aussprache?, dialekt?{sorani,zazaki}, herkunft?, synonyme?, antonyme?,
 zerlegung?, kultur?, favorit, notiz, quelle, srsFaellig?/srsIntervall?/
 srsEf?/srsWdh? }` ·
 `LexisSprache { code, woerter[], streak, letzterLerntag, xp, alphabetGelernt[],
-fehler?[{wortId,datum}] }` · `LexisState { aktiv, tagesziel, sprachen }`
+fehler?[{wortId,datum}] }` · `LexisState { aktiv, tagesziel, sprachen, buecher?,
+pruefungen? }` · `LexisBuch { id, titel, format, sprache, hinzugefuegt,
+woerterGesamt, position, zuletztGelesen?, abgeschlossen? }` (Roh-Text separat
+als Blob in IndexedDB) · `LexisPruefungErgebnis { id, datum, sprache, niveau,
+richtig, gesamt, dauerSek, bestanden }`
 
 Regeln: Tresor/Tagebuch bleiben für den Assistenten tabu (wie alle Agenten);
 API-Key nur lokal; Starter-Inhalte sind kuratiert v1 — Korrekturen willkommen
@@ -125,3 +129,45 @@ API-Key nur lokal; Starter-Inhalte sind kuratiert v1 — Korrekturen willkommen
   Kontroll-Notiz matcht nicht, Übernahme + Wächter), Wissenskarte (Inseln,
   Zoom, Stern-Klick → Wortseite, zurück), Basis-Wort-KI (Buttons + ehrlicher
   Offline-Hinweis), Persistenz.
+
+## Session 2026-07-09 „Beste Sprachlernplattform" (RED REDUR, 4 neue Bausteine)
+
+Nutzer-Auftrag: RED Lexis über Duolingo/Babbel/LingQ/Anki/Language Reactor
+hinaus ausbauen. Vier bislang fehlende Bereiche der 100-Ideen-Vision additiv
+gebaut, alle als neue Tabs in `LexisView.tsx`:
+
+- **📖 Reader** (Bereich „Lesen"): `epubZip.ts` — eigener minimaler ZIP-Reader
+  (kein `jszip`, DEFLATE über die Browser-native `DecompressionStream`-API) —
+  extrahiert EPUB-Kapiteltexte. `LexisReaderService.ts` speichert Roh-Text als
+  Blob in eigener IndexedDB (`babatred-lexis-reader`, Muster Dokumente-Modul,
+  localStorage-schonend); Metadaten additiv in `LexisState.buecher[]`.
+  `LexisReader.tsx`: Bücherregal, .txt/.epub-Upload, paginiertes Lesen, Wort
+  antippen → Sofort-Nachschlagen (eigenes Wörterbuch zuerst, sonst
+  Basis-Lexikon) → optional ins Wörterbuch übernehmen. PDF bewusst NICHT
+  enthalten (bräuchte `pdfjs-dist`) — Ausbaustufe, nicht vorgetäuscht.
+- **📊 Statistik** (Bereich „Analysen"): `LexisStatsPanel.tsx` — reine
+  Aggregation vorhandener Daten (`lexisStats`/`lexisCoach`/`lernVerlauf`),
+  keine neue Datenquelle: Fortschrittsring, Serie/XP, Lerncoach-Empfehlung
+  mit 1-Klick-Übernahme, 30-Tage-Aktivitätsbalken, Niveau-/Themen-Verteilung.
+- **🎓 Prüfung** (Bereich „Prüfungen"): `PruefungService.ts` generiert
+  deterministisch aus dem PERSÖNLICHEN Wörterbuch eine 15-Fragen-Übungsprüfung
+  je CEFR-Niveau (Lückentext aus Beispielsätzen, sonst Multiple-Choice mit
+  Distraktoren), 70 %-Bestehensgrenze, Zeitmessung, Verlauf additiv in
+  `LexisState.pruefungen[]` (Kappe 50). Ehrlich als eigene Übungsprüfung
+  gekennzeichnet — KEINE offizielle Goethe-/telc-Zertifizierung.
+- **🎧 Audio** (Bereich „Hören"/„Sprechen"): `AudioService.ts` kapselt die
+  Browser-native `SpeechSynthesis`-API (Stimmen laden, Vorlesen mit
+  Tempo-Regler, `hatStimme`-Check). `LexisAudio.tsx`: Hörverstehen (Wort/Satz
+  vorlesen, aufdecken) + Diktat (tippen was gehört wurde, XP-Bonus bei
+  richtiger Antwort). Bewusst OHNE Podcasts/Musik (keine Audioquelle, kein
+  Server) — im UI offen kommuniziert statt vorgetäuscht; fehlende TTS-Stimme
+  (v. a. Kurmancî, betriebssystemabhängig) wird angezeigt statt verschwiegen.
+
+⚠️ `LexisView.tsx` wuchs mit dem 4. Tab über die 500-Zeilen-Grenze — der
+„Eigenes Wort"-Formular- + Listen-Import-Block wurde nach `LexisNeuesWort.tsx`
+ausgelagert (444 Zeilen). Schema additiv: `LexisBuch`, `LexisPruefungErgebnis`,
+`LexisState.buecher?`/`.pruefungen?`. `tsc -b` + `npx oxlint .` + `npm run build`
+nach jedem Baustein grün; einzeln committet (4 Commits + dieser Doku-Commit).
+Offene Ausbaustufen (ehrlich, nicht gebaut): PDF-Reader, echte Audio-/Video-
+Inhalte (Podcasts/Hörbücher), Mehrfach-Lernpfade/-Ziele (aktuell nur ein
+Tagesziel) — nächste Kandidaten für eine Folgesession.

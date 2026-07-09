@@ -520,6 +520,24 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Kopf. E2E gegen gemockte KI (unterscheidet ATLAS/VAULT/ORION am System-Prompt, ein „rot", Gate hält
   bei Auto-Weiter): 13/13 grün; tsc/oxlint/build/Struktur grün, Vanilla unberührt.
 
+- **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**
+  Nutzer-Auftrag: nur RED Lexis bearbeiten, gegen Duolingo/Babbel/Anki/LingQ/
+  Language Reactor messen, 4 fehlende Bereiche additiv nachziehen (alle als
+  neue Tabs in `LexisView.tsx`, Doku `docs/RED_LEXIS.md`): **📖 Reader**
+  (eigener minimaler ZIP-Reader `epubZip.ts` ohne `jszip`, EPUB/TXT-Bibliothek,
+  Roh-Text als Blob in eigener IndexedDB, Wort antippen → Sofort-Nachschlagen;
+  PDF ehrlich nicht enthalten), **📊 Statistik** (reine Aggregation
+  vorhandener LexisService-Daten, kein Duplikat), **🎓 Prüfung**
+  (deterministische CEFR-Übungsprüfung aus dem eigenen Wörterbuch, 70 %-
+  Bestehensgrenze — klar als KEINE offizielle Zertifizierung gekennzeichnet),
+  **🎧 Audio** (Hörverstehen/Diktat über die Browser-native SpeechSynthesis-
+  API, bewusst ohne Podcasts/Musik — keine Audioquelle vorhanden, ehrlich
+  kommuniziert statt vorgetäuscht). `LexisView.tsx` wuchs über die
+  500-Zeilen-Grenze → „Eigenes Wort"-Block nach `LexisNeuesWort.tsx`
+  ausgelagert. Schema additiv: `LexisBuch`, `LexisPruefungErgebnis`. Jeder
+  Baustein einzeln `tsc -b`/`oxlint`/`npm run build` grün + eigener Commit,
+  sw.js v54→v58. Kein anderer RED-Bereich angefasst (Nutzer-Vorgabe).
+
 - **`docs/vision/VISION.md` + `docs/roadmap/ROADMAP.md` zuerst lesen.** BABAT RED wird langfristig ein
   „persönliches digitales Betriebssystem" (Master-Prompt des Nutzers, 2026-07-01).
 - **Design-Richtung ENTSCHIEDEN: ruhig & minimal** (Linear/Notion/Tesla): dunkel,
