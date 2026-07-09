@@ -3,6 +3,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import { fmtDate, iso } from "../../../../utils/date";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
+import { zitatDesTages } from "../../../home/home/services/HomeService";
 import {
   addGewohnheit,
   bestStreak,
@@ -43,7 +44,13 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
   }
 
   function handleToggle(id: string) {
-    update(toggleGewohnheit(id, (streak, gName) => showToast(`🔥 ${streak} Tage Streak – "${gName}"! Weiter so!`)));
+    const g = gwh.find((x) => x.id === id);
+    const warAbgehakt = !!g?.checks.includes(today);
+    let meilenstein = false;
+    update(toggleGewohnheit(id, (streak, gName) => { meilenstein = true; showToast(`🔥 ${streak} Tage Streak – "${gName}"! Weiter so!`); }));
+    // 500er #372/#373: klares Feedback — Rückgängig-Hinweis bzw. dezentes Tageszitat
+    if (warAbgehakt) showToast(`↩️ „${g?.name}" für heute wieder offen.`);
+    else if (!meilenstein) showToast(`✅ ${g?.name} — „${zitatDesTages()}“`);
   }
 
   function handleDelete(id: string) {

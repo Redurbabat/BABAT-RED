@@ -8,6 +8,7 @@ export interface NeuesZiel {
   frist: string;
   pct: number;
   milestonesText: string;
+  warum?: string; // 500er #357
 }
 
 export function addZiel(input: NeuesZiel) {
@@ -26,6 +27,7 @@ export function addZiel(input: NeuesZiel) {
       milestones,
       done: false,
       date: iso(new Date()),
+      ...(input.warum?.trim() ? { warum: input.warum.trim() } : {}),
     });
   };
 }

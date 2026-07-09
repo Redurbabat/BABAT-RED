@@ -385,13 +385,13 @@
 350. ⚡ Alltag-Home: „Was steht an"-Sammelkarte über alle Alltagsmodule
 
 ## O · Gewohnheiten, Ziele & Gamification (351–375)
-351. ⚡ Gewohnheit: beste Serie (Rekord) anzeigen
+351. ⚡ Gewohnheit: beste Serie (Rekord) anzeigen ✅ existiert (🏆 Best-Zeile)
 352. ⚡ Wochentage-spezifische Gewohnheiten (nur Mo–Fr)
 353. 🏗 Gewohnheits-Stapeln: „nach X folgt Y"-Verknüpfung (Hinweis-Kette)
 354. ⚡ Skip-Grund festhalten (krank/Reise) — Streak-fair
 355. ⚡ Ziele: Fortschritts-Update-Erinnerung monatlich opt-in
 356. 🏗 Ziel-Meilensteine mit Konfetti + Wochenfilm-Eintrag
-357. ⚡ Ziele: „Warum"-Feld (Motivation sichtbar bei Durchhängern)
+357. ⚡ Ziele: „Warum"-Feld (Motivation sichtbar bei Durchhängern) ✅ W5
 358. ⚡ XP-Übersicht: woher kamen die Punkte (Aufschlüsselung)
 359. 🏗 Season-System: Quartals-„Season" mit Abschlussbericht
 360. ⚡ Erfolge: fast-erreicht-Sektion („noch 2 bis …")
@@ -406,8 +406,8 @@
 369. ⚡ Ziel → Path-Verknüpfung sichtbar („zahlt ein auf Ziel X")
 370. ⚡ Gewohnheiten-Reihenfolge sortierbar
 371. 🏗 Habit-Insights: beste Uhrzeit/Tag-Erfolgsquote je Gewohnheit
-372. ⚡ Doppel-Abhak-Schutz (heute schon? Toast)
-373. ⚡ Motivations-Zitat nach Abhaken (aus ZITATE, dezent)
+372. ⚡ Doppel-Abhak-Schutz (heute schon? Toast) ✅ W5 (Rückgängig-Hinweis)
+373. ⚡ Motivations-Zitat nach Abhaken (aus ZITATE, dezent) ✅ W5
 374. 🔮 Wearable-Import — bleibt abgelehnt, stattdessen manuelle Schnellfelder
 375. ⚡ Ziele archivieren mit Abschluss-Notiz (Learnings)
 
