@@ -15,8 +15,9 @@ import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
 import { LexisTraining } from "./LexisTraining";
 import { FamilienQuiz, HoerQuiz, LexisMemory, LexisQuiz, LexisUebungsStudio } from "./LexisSpiele";
-import { HawarLeiste, SatzTraining, SchreibDiktat } from "./LexisSchreiben";
+import { HawarLeiste, SatzTraining, SatzbauPuzzle, SchreibDiktat } from "./LexisSchreiben";
 import { VerbKonjugator } from "./VerbKonjugator";
+import { MinimalPaare } from "./MinimalPaare";
 import { FALSCHE_FREUNDE } from "../data/falscheFreunde";
 import { StimmenWahl } from "../../../ai/voice/StimmenWahl";
 import { ReberChat } from "./ReberChat";
@@ -37,7 +38,7 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
 type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "neu";
-type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell";
+type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell" | "puzzle";
 
 interface LexisViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -377,10 +378,34 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               </span>
             )}
           </div>
+          {/* 📚 LX-063: Themen-Dossier, sobald ein Thema gewählt ist */}
+          {thema !== "alle" && woerter.length > 0 && (() => {
+            const imThema = woerter.filter((w) => w.thema === thema);
+            const fest = imThema.filter((w) => (w.srsWdh ?? 0) >= 3).length;
+            const faellig = imThema.filter((w) => w.srsFaellig && w.srsFaellig <= new Date().toISOString().slice(0, 10)).length;
+            const mitBsp = imThema.filter((w) => w.bsp).length;
+            return (
+              <div className="wow-card" style={{ padding: 12, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }} data-e2e="dossier">
+                <b style={{ fontSize: 13 }}>📚 Dossier „{thema}“</b>
+                <span style={{ fontSize: 12, opacity: 0.7 }}>{imThema.length} Wörter · ✅ {fest} gefestigt · 🔁 {faellig} fällig · 📝 {mitBsp} mit Beispielsatz</span>
+                <button className="wow-btn" style={{ fontSize: 11.5, marginLeft: "auto" }} onClick={() => startTraining(imThema.find((w) => !w.srsWdh)?.id ?? imThema[0]?.id)}>🎯 Thema üben</button>
+              </div>
+            );
+          })()}
           {woerter.length === 0 ? (
-            <p style={{ opacity: 0.7, textAlign: "center", padding: 24 }}>
-              Noch leer — importiere oben das Starter-Lexikon 📦 oder leg eigene Wörter an.
-            </p>
+            /* 🧭 LX-083: geführter 3-Schritte-Start statt leerem Hinweis */
+            <div className="wow-card" style={{ padding: 20, display: "grid", gap: 10 }} data-e2e="onboarding">
+              <b style={{ fontSize: 15 }}>🧭 In 3 Schritten loslegen</b>
+              <div style={{ fontSize: 13, lineHeight: 1.7 }}>
+                <b>1.</b> 📦 Starter-Lexikon importieren (Knopf oben) — {istKurmanci ? "303 Kurmancî-Wörter" : "kuratierte Wörter"} mit Beispielen.<br />
+                <b>2.</b> 🎛 Im 🎯 Training das Tagesziel prüfen (Standard passt für den Anfang).<br />
+                <b>3.</b> 🕸 Im Lern-Graph das Startnetz laden — dann weiß RED, was worauf aufbaut.
+              </div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <button className="wow-btn" onClick={() => setTab("neu")}>✍️ Oder erstes eigenes Wort anlegen</button>
+                {onNavigate && <button className="wow-btn" onClick={() => onNavigate("knowledge")}>🧠 Zu den Notizen</button>}
+              </div>
+            </div>
           ) : (
             <div style={{ display: "grid", gap: 6 }}>
               {gefiltert.slice(0, 120).map((w) => (
@@ -391,6 +416,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
                     <strong>{w.emoji ? w.emoji + " " : ""}{w.wort}</strong>
                     <span style={{ opacity: 0.65 }}> — {w.uebers}</span>
                   </div>
+                  {/* 🗣 LX-065: Soranî-Variante direkt in der Liste */}
+                  {istKurmanci && w.dialekt?.sorani && <span style={{ fontSize: 10.5, opacity: 0.5 }} title="Soranî-Variante">so. {w.dialekt.sorani}</span>}
                   <span style={{ fontSize: 11, opacity: 0.55 }}>{w.niveau}</span>
                   {w.favorit && <span>⭐</span>}
                   {w.srsWdh !== undefined && <span style={{ fontSize: 11, color: "#34d399" }}>✓</span>}
@@ -420,7 +447,12 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         </Suspense>
       )}
 
-      {tab === "alphabet" && <AlphabetTrainer />}
+      {tab === "alphabet" && (
+        <div style={{ display: "grid", gap: 12 }}>
+          <AlphabetTrainer />
+          <MinimalPaare />
+        </div>
+      )}
 
       {tab === "verben" && <VerbKonjugator />}
 
@@ -428,7 +460,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         <div style={{ display: "grid", gap: 12 }}>
           <LernEinstellungen showToast={showToast} />
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"], ["schreiben", "✍️ Diktat"], ["satz", "📝 Sätze"], ["hoeren", "🔊 Hören"], ["duell", "🤝 Duell"]] as [TrainModus, string][]).map(([m, label]) => (
+            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"], ["schreiben", "✍️ Diktat"], ["satz", "📝 Sätze"], ["hoeren", "🔊 Hören"], ["duell", "🤝 Duell"], ["puzzle", "🧩 Satzbau"]] as [TrainModus, string][]).map(([m, label]) => (
               <button key={m} aria-pressed={trainModus === m}
                 onClick={() => setTrainModus(m)}
                 style={{ fontSize: 13, ...(trainModus === m ? { outline: "2px solid #f59e0b" } : {}) }}>
@@ -449,6 +481,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           {trainModus === "satz" && <SatzTraining onFertig={() => setTrainModus("karten")} />}
           {trainModus === "hoeren" && <HoerQuiz onFertig={() => setTrainModus("karten")} />}
           {trainModus === "duell" && <FamilienQuiz onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "puzzle" && <SatzbauPuzzle onFertig={() => setTrainModus("karten")} />}
           <LexisUebungsStudio />
           {/* 🔊 LX-078: gilt für alle Vorlese-Buttons der App */}
           <StimmenWahl />

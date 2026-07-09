@@ -670,6 +670,34 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `neueNotiz` gibt `{notiz, mutator}` zurück; Playwright-Selektoren mit Emoji-Präfix
   („🗺 Karte") gegen Sidebar-Label-Kollisionen.
 
+- **Wellen 31–34 „100er-Liste: P2/P3-Rest" (gleiche Session, PRs #323–#326):**
+  **W31 Graph-Werkzeuge** (#323): 🗺 Mini-Karte (`GraphMiniKarte.tsx`, Canvas 2D,
+  Ebenen = Prereq-Tiefe, Klick öffnet), Kanten-Editor (`updateEdge`, Stärke-Toggle +
+  Inline-Begründung), Duplikat-Warnung (2-Klick), ⏱ Pfad-Zeitschätzung
+  (`MINUTEN_JE_TYP`/`pfadMinuten`), 🎯 `zielDatum?` an Lernzielen + Tempo-Hinweis,
+  Archiv-Modus. **W32 OS-Verbindung** (#324): Reader „🕸 Gelesen" (`verbucheLesung` →
+  Lektion + improves-Kanten), Word-Galaxy-Ring für Netz-Wörter, Universum `UniTyp
+  lernknoten` (+QUER_TYPEN, prereq-Kanten), 🎓 GraphQuiz (hash-deterministisch),
+  Mastery-Verfall (−10 nach 30 Tagen, gestempelt, `hatVerfallKandidaten`-Guard),
+  Graph-Snapshot vor Import + ↩️ Rückgängig (localStorage Cap 3), `lerngraph.json`
+  im Datenpaket. **W33 Motivation** (#325): 🎨 `emoji?` am Wort (Wortseite/Training/
+  Liste), 🎭 Falsche-Freunde-Panel (`data/falscheFreunde.ts`, Kultur-Tab), 🃏
+  Streak-Joker (Statistik-Ableitung, Engine unberührt), 🏅 Meilensteine, Memory-
+  Themen-Filter, 🗃 Karteikasten, 🗓 Jahres-Heatmap, 📄 Lernstand.md, 🔊 StimmenWahl
+  (`VoiceService` ttsConfig geräte-lokal), ⏱ Sitzungsdauer, 🤝 FamilienQuiz (Duell).
+  **W34 V3-Ausbau** (#326): FSRS-Felder PARALLEL an LexisWort (`fsrsBewerte` in
+  wortAntwort — sm2 unberührt; Anzeige auf Wortseite) + **lernVerlauf-Kappe 30→400
+  Tage** (macht die Heatmap echt), 📚 Themen-Dossier, Soranî in der Liste, 👂
+  MinimalPaare (Alphabet-Tab), 🧩 SatzbauPuzzle (TrainModus), 🌱 Grammatik-Netz
+  GENERIERT aus GRAMM (86 Knoten, `data/seedGrammatik.ts`), Quiz-Niveau-Filter
+  (Level-Test), 🕵️ Fehler-Muster-Cluster, 🗣 Wort-des-Tages-Widget (WidgetId+
+  STANDARD+Case), 🧭 3-Schritte-Onboarding. **Ehrlich offen/ersetzt:** LX-064
+  (Pfad-Checkliste deckt Nutzen), LX-066/067/073 (Datenquellen-Entscheid),
+  LX-074/075 (Dependency-Entscheid), LX-076 (ODbL) — begründet in der 100er-Doku.
+  E2E je Welle 12/12/17/17 grün + Smoke-Suite. ⚠️ Muster: Dashboard-Route im Test =
+  `#dashboard/dashboard`; Universum-Handle `__uniGraph` nur unter
+  `#knowledge/wissensgraph`.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

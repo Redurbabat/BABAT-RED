@@ -163,3 +163,65 @@ export function SatzTraining({ onFertig }: { onFertig: () => void }) {
     </div>
   );
 }
+
+/* ---------- 🧩 Satzbau-Puzzle (LX-069): Wörter in SOV-Reihenfolge tippen ---------- */
+
+export function SatzbauPuzzle({ onFertig }: { onFertig: () => void }) {
+  const [db, update] = useDB();
+  const l = leseLexis(db);
+  const woerter: LexisWort[] = l.sprachen[l.aktiv]?.woerter ?? [];
+  const [saetze] = useState(() =>
+    mische(woerter.filter((w) => w.bsp && w.bsp.split(/\s+/).length >= 3 && w.bsp.split(/\s+/).length <= 8))
+      .slice(0, 6)
+      .map((w) => ({ wort: w, teile: w.bsp!.replace(/[.!?]$/, "").split(/\s+/) })));
+  const [idx, setIdx] = useState(0);
+  const [gelegt, setGelegt] = useState<number[]>([]);
+  const [richtig, setRichtig] = useState(0);
+  const [belohnt, setBelohnt] = useState(false);
+
+  if (saetze.length === 0) {
+    return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Keine passenden Beispielsätze (3–8 Wörter) — das 📦 Starter-Lexikon bringt welche mit.</p>;
+  }
+  if (idx >= saetze.length) {
+    if (!belohnt) { setBelohnt(true); update(lexisBonusXp(richtig)); }
+    return (
+      <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="puzzle-fertig">
+        <h3 style={{ margin: 0 }}>🧩 Puzzle fertig: {richtig}/{saetze.length}</h3>
+        <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
+      </div>
+    );
+  }
+
+  const s = saetze[idx];
+  // Angebots-Reihenfolge deterministisch pro Satz gemischt (Index-Paare)
+  const angebot = s.teile.map((t, i) => ({ t, i })).sort((a, b) => ((a.t + a.i).charCodeAt(0) * 31 + a.i * 7) % 97 - ((b.t + b.i).charCodeAt(0) * 31 + b.i * 7) % 97);
+  const fertigGelegt = gelegt.length === s.teile.length;
+  const korrekt = fertigGelegt && gelegt.every((orig, pos) => s.teile[orig] === s.teile[pos]);
+
+  return (
+    <div style={{ display: "grid", gap: 10 }} data-e2e="puzzle">
+      <div style={{ fontSize: 12, opacity: 0.65 }}>Satz {idx + 1}/{saetze.length} · Tippe die Wörter in der richtigen Reihenfolge · „{s.wort.bspUebers ?? s.wort.uebers}“</div>
+      <div className="wow-card" style={{ padding: 14, minHeight: 46, fontSize: 16, textAlign: "center" }} data-e2e="puzzle-satz">
+        {gelegt.length === 0 ? <span style={{ opacity: 0.4 }}>…</span> : gelegt.map((i) => s.teile[i]).join(" ")}
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+        {angebot.map(({ t, i }) => (
+          <button key={i} disabled={gelegt.includes(i)} data-e2e="puzzle-teil"
+            onClick={() => setGelegt((g) => [...g, i])}
+            style={{ fontSize: 14, fontWeight: 600, opacity: gelegt.includes(i) ? 0.3 : 1 }}>
+            {t}
+          </button>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 6, justifyContent: "center" }}>
+        <button onClick={() => setGelegt([])} style={{ fontSize: 12, opacity: 0.6 }}>↺ Neu legen</button>
+        {fertigGelegt && (
+          <button className="wow-btn" data-e2e="puzzle-weiter" style={{ fontWeight: 600 }}
+            onClick={() => { if (korrekt) setRichtig((r) => r + 1); setGelegt([]); setIdx((i) => i + 1); }}>
+            {korrekt ? "✅ Richtig — weiter" : `❌ Richtig wäre: „${s.teile.join(" ")}“ — weiter`}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

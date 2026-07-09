@@ -7,6 +7,7 @@ import type { DB, LexisLernConfig, LexisNiveau, LexisSprache, LexisState, LexisW
 import { uid } from "../../../../database/store";
 import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { sm2 } from "../../lernen/services/LernenService";
+import { fsrsBewerte } from "../../recall/services/FsrsService";
 import type { SrsBewertung } from "../../lernen/services/LernenService";
 import { VOKAB_STARTER } from "../data/vokabular";
 import { LEXIKON_KURMANCI, WORT_LABOR } from "../data/lexikonKurmanci";
@@ -315,6 +316,13 @@ export function wortAntwort(wortId: string, bewertung: SrsBewertung, code?: stri
       bewertung,
     );
     Object.assign(w, patch);
+    // 🧠 LX-061: FSRS-4.5-light PARALLEL mitführen (eigene fsrs*-Felder,
+    // die sm2()-Engine und ihre Intervalle bleiben unangetastet)
+    Object.assign(w, fsrsBewerte(
+      { id: w.id, fachId: "lexis", front: w.wort, back: w.uebers,
+        fsrsS: w.fsrsS, fsrsD: w.fsrsD, fsrsFaellig: w.fsrsFaellig, fsrsWdh: w.fsrsWdh } as Parameters<typeof fsrsBewerte>[0],
+      bewertung,
+    ));
     // XP: richtige Antworten zählen mehr
     s.xp += bewertung >= 2 ? 5 : 1;
     const heute = isoHeute();
@@ -324,10 +332,11 @@ export function wortAntwort(wortId: string, bewertung: SrsBewertung, code?: stri
       s.fehler.push({ wortId, datum: heute });
       if (s.fehler.length > 40) s.fehler = s.fehler.slice(-40);
     }
-    // 📈 Lern-Aktivität des Tages festhalten (für den Lern-Coach), auf 30 Tage gekappt
+    // 📈 Lern-Aktivität des Tages festhalten — 400 Tage, damit die
+    // Jahres-Heatmap (LX-053) echt ist (~8 KB je Sprache, unkritisch)
     if (!s.lernVerlauf) s.lernVerlauf = {};
     s.lernVerlauf[heute] = (s.lernVerlauf[heute] ?? 0) + 1;
-    const grenze = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+    const grenze = new Date(Date.now() - 400 * 86400000).toISOString().slice(0, 10);
     for (const tag of Object.keys(s.lernVerlauf)) if (tag < grenze) delete s.lernVerlauf[tag];
     // Streak: erster Lern-Moment des Tages zählt
     if (s.letzterLerntag !== heute) {

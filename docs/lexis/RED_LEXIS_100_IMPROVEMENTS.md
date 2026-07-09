@@ -79,29 +79,29 @@
 
 | ID | Titel | Beschreibung | Nutzen | Aufw. | Prio | OhneKI | Module | Abh. |
 |---|---|---|---|---|---|---|---|---|
-| LX-061 | FSRS für Lexis-Wörter | fsrs*-Felder auch an LexisWort (parallel zu SM-2, Muster Recall) | Bessere Intervalle | M | P2 | ✔ | lexis, recall | — |
+| LX-061 | FSRS für Lexis-Wörter | fsrs*-Felder auch an LexisWort (parallel zu SM-2, Muster Recall) | Bessere Intervalle | M | P2 | ✔ | lexis, recall | — | ✅ (Welle 34)
 | LX-062 | Lernpfad-Zeitschätzung | Minuten je Knoten-Typ → Pfad-Dauer | Planbarkeit | S | P2 | ✔ | lexisgraph | LX-001 | ✅ (Welle 31)
-| LX-063 | Themen-Dossiers | Thema-Seite bündelt Wörter+Grammatik+Knoten+Texte | Alles an einem Ort | M | P2 | ✔ | lexis | — |
-| LX-064 | Kampagnen aus Pfaden | Lernpfad → Kampagne (bestehendes System) generieren | Gamification | M | P2 | ✔ | lexis, lexisgraph | LX-001 |
-| LX-065 | Dialekt-Schicht Soranî | Vorhandene Soranî-Varianten als eigene Ansicht | Dialekt-Brücke | M | P2 | ✔ | lexis | LX-005 |
-| LX-066 | Etymologie-Feld | Kuratierte Herkunfts-Notizen an Basis-Wörtern (Asset) | Tiefe | L | P3 | ✔ | tools/lexikon | — |
-| LX-067 | Frequenz-Ranking | Häufigkeits-Rang im Basis-Lexikon (Asset-Pipeline) | Wichtigste zuerst | M | P2 | ✔ | tools/lexikon | — |
-| LX-068 | Minimal-Paare-Training | ê/e, î/i-Hörpaare (kuratiert + TTS) | Aussprache-Feinschliff | M | P3 | ✔ | lexis | LX-018 |
-| LX-069 | Satzbau-Puzzle | Wörter in SOV-Reihenfolge ziehen (Touch) | Grammatik spielerisch | M | P2 | ✔ | lexis | — |
-| LX-070 | Grammatik-Progression im Graph | GRAMM A1→B1 komplett als Seed-Kette | Voller Grammatik-Pfad | M | P2 | ✔ | lexisgraph | LX-011 |
-| LX-071 | Prüfungs-Generator aus Graph | Level-Test aus Knoten+Wörtern eines Levels | Selbsttest | L | P2 | ✔ | exam, lexisgraph | LX-048 |
-| LX-072 | Fehler-Muster-Analyse | Häufige Verwechslungen clustern (lokal, Heuristik) | Gezielte Übung | L | P3 | ✔ | lexisstats | — |
-| LX-073 | Lese-Bibliothek KU | Kuratierte freie Kurmancî-Kurztexte als Asset | Lesestoff | L | P2 | ✔ | reader | LX-033 |
-| LX-074 | EPUB-Import light | EPUB→Text im Browser (JSZip-frei? sonst Entscheid) | Eigene Bücher | L | P3 | ✔ | reader | Dependency-Entscheid |
-| LX-075 | Anki-Import (.apkg light) | Nur Text-Felder aus Anki-Paketen | Umsteiger | L | P3 | ✔ | lexisstats | Dependency-Entscheid |
-| LX-076 | Marble-Import-Paket EN | Optionales ODbL-Asset + Attribution (eigene Doku) | EN-Grundschulnetz | L | P3 | ✔ | lexisgraph | OS_TAXONOMY_LEXIS.md |
+| LX-063 | Themen-Dossiers | Thema-Seite bündelt Wörter+Grammatik+Knoten+Texte | Alles an einem Ort | M | P2 | ✔ | lexis | — | ✅ (Welle 34)
+| LX-064 | Kampagnen aus Pfaden | Lernpfad → Kampagne (bestehendes System) generieren | Gamification | M | P2 | ✔ | lexis, lexisgraph | LX-001 | 🚫 ersetzt: Pfad-Checkliste (W26) deckt den Nutzen; dynamische Kampagnen = eigener Architektur-Entscheid
+| LX-065 | Dialekt-Schicht Soranî | Vorhandene Soranî-Varianten als eigene Ansicht | Dialekt-Brücke | M | P2 | ✔ | lexis | LX-005 | ✅ (Welle 34)
+| LX-066 | Etymologie-Feld | Kuratierte Herkunfts-Notizen an Basis-Wörtern (Asset) | Tiefe | L | P3 | ✔ | tools/lexikon | — | offen: braucht kuratierte Etymologie-Datenquelle (Asset-Pipeline, eigener Entscheid)
+| LX-067 | Frequenz-Ranking | Häufigkeits-Rang im Basis-Lexikon (Asset-Pipeline) | Wichtigste zuerst | M | P2 | ✔ | tools/lexikon | — | offen: braucht Frequenz-Korpus als Quelle (Asset-Pipeline, eigener Entscheid)
+| LX-068 | Minimal-Paare-Training | ê/e, î/i-Hörpaare (kuratiert + TTS) | Aussprache-Feinschliff | M | P3 | ✔ | lexis | LX-018 | ✅ (Welle 34)
+| LX-069 | Satzbau-Puzzle | Wörter in SOV-Reihenfolge ziehen (Touch) | Grammatik spielerisch | M | P2 | ✔ | lexis | — | ✅ (Welle 34)
+| LX-070 | Grammatik-Progression im Graph | GRAMM A1→B1 komplett als Seed-Kette | Voller Grammatik-Pfad | M | P2 | ✔ | lexisgraph | LX-011 | ✅ (Welle 34)
+| LX-071 | Prüfungs-Generator aus Graph | Level-Test aus Knoten+Wörtern eines Levels | Selbsttest | L | P2 | ✔ | exam, lexisgraph | LX-048 | ✅ (Welle 34)
+| LX-072 | Fehler-Muster-Analyse | Häufige Verwechslungen clustern (lokal, Heuristik) | Gezielte Übung | L | P3 | ✔ | lexisstats | — | ✅ (Welle 34)
+| LX-073 | Lese-Bibliothek KU | Kuratierte freie Kurmancî-Kurztexte als Asset | Lesestoff | L | P2 | ✔ | reader | LX-033 | offen: Inhalts-Projekt (freie KU-Texte kuratieren) — Reader+Speichern (W30) sind bereit
+| LX-074 | EPUB-Import light | EPUB→Text im Browser (JSZip-frei? sonst Entscheid) | Eigene Bücher | L | P3 | ✔ | reader | Dependency-Entscheid | offen: Dependency-Entscheid (EPUB-Parser)
+| LX-075 | Anki-Import (.apkg light) | Nur Text-Felder aus Anki-Paketen | Umsteiger | L | P3 | ✔ | lexisstats | Dependency-Entscheid | offen: Dependency-Entscheid (.apkg = ZIP+SQLite)
+| LX-076 | Marble-Import-Paket EN | Optionales ODbL-Asset + Attribution (eigene Doku) | EN-Grundschulnetz | L | P3 | ✔ | lexisgraph | OS_TAXONOMY_LEXIS.md | offen: ODbL-Import nur auf Nutzer-Wunsch (siehe OS_TAXONOMY_LEXIS.md)
 | LX-077 | Graph-Versionierung | Snapshot vor Massenänderung (Muster Notiz-Versionen) | Sicherheit | M | P3 | ✔ | lexisgraph | — | ✅ (Welle 32)
 | LX-078 | Offline-TTS-Stimmen-Wahl | Stimme/Tempo je Sprache wählbar | Hörqualität | S | P3 | ✔ | lexis | LX-018 | ✅ (Welle 33)
 | LX-079 | Lern-Sitzungs-Timer | Pomodoro-artig, in Statistik verbucht | Fokus | S | P3 | ✔ | lexis | — | ✅ (Welle 33)
 | LX-080 | Familien-Quiz-Modus | 2-Spieler-Pass-and-Play am Gerät | Sozial, lokal | M | P3 | ✔ | lexis | — | ✅ (Welle 33)
-| LX-081 | Wort-des-Tages-Widget | Dashboard-Widget aus Basis-Lexikon (deterministisch) | Tägliche Begegnung | S | P2 | ✔ | dashboardWidgets | LX-005 |
+| LX-081 | Wort-des-Tages-Widget | Dashboard-Widget aus Basis-Lexikon (deterministisch) | Tägliche Begegnung | S | P2 | ✔ | dashboardWidgets | LX-005 | ✅ (Welle 34)
 | LX-082 | Graph im RED-Datenpaket | lexisGraph in KI-Export (unbedenklich, keine Keys) | Claude kann beraten | S | P2 | ✖ | settings | — | ✅ (Welle 32)
-| LX-083 | Sprach-Onboarding-Assistent | Geführter 3-Schritte-Start (Sprache→Ziel→Seed) | Einstieg | M | P2 | ✔ | lexis | LX-002 |
+| LX-083 | Sprach-Onboarding-Assistent | Geführter 3-Schritte-Start (Sprache→Ziel→Seed) | Einstieg | M | P2 | ✔ | lexis | LX-002 | ✅ (Welle 34)
 | LX-084 | Ziel-Datum im Graph | Lernziel-Knoten mit Datum → Pfad-Tempo-Hinweis | Prüfungsdruck sichtbar | S | P2 | ✔ | lexisgraph | LX-062 | ✅ (Welle 31)
 | LX-085 | Archiv-Modus | Gemeisterte Knoten ausblendbar | Übersicht ab 100+ | S | P3 | ✔ | lexisgraph | — | ✅ (Welle 31)
 

@@ -15,6 +15,7 @@ import { hatVerfallKandidaten, letzterGraphSnapshot, sichereGraphSnapshot, stell
 import { SEED_EDGES, SEED_NODES } from "./data/seedKurmanci";
 import { SEED_DE_EDGES, SEED_DE_NODES } from "./data/seedDeutsch";
 import { SEED_A2_EDGES, SEED_A2_NODES } from "./data/seedKurmanciA2";
+import { baueGrammatikSeed } from "./data/seedGrammatik";
 import { leseLexis } from "../lexis/services/LexisService";
 import { PruefungPanel, SchwaechePanel, VorschlaegePanel } from "./components/GraphPanels";
 
@@ -96,6 +97,14 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           )}
           {!nodes.some((n) => n.id.startsWith("lgn_seed_de_")) && (
             <button className="wow-btn" data-e2e="seed-de" onClick={() => { update(seedPaket(SEED_DE_NODES, SEED_DE_EDGES)); showToast("🌱 Deutsch-A1-Startnetz eingespielt"); }}>🌱 Deutsch A1</button>
+          )}
+          {/* LX-070: komplette GRAMM-Progression (A1→B1) als generiertes Paket */}
+          {!nodes.some((n) => n.id.startsWith("lgn_seed_gr_")) && (
+            <button className="wow-btn" data-e2e="seed-grammatik" onClick={() => {
+              const { nodes: gn, edges: ge } = baueGrammatikSeed();
+              update(seedPaket(gn, ge));
+              showToast(`🌱 Grammatik-Netz eingespielt (${gn.length} Themen A1→B1)`);
+            }}>🌱 Grammatik de</button>
           )}
           {nodes.some((n) => n.id === "lgn_seed_gespraech") && !nodes.some((n) => n.id.startsWith("lgn_seed_a2_")) && (
             <button className="wow-btn" data-e2e="seed-a2" onClick={() => { update(seedPaket(SEED_A2_NODES, SEED_A2_EDGES)); showToast("🌱 Kurmancî-A2-Netz angebaut (hängt an den A1-Meilensteinen)"); }}>🌱 Kurmancî A2</button>
