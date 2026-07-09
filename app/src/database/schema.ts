@@ -688,6 +688,18 @@ export interface LexisPruefungErgebnis {
   bestanden: boolean;
 }
 
+/** ✍️ RED Lexis Schreiben (additiv): eigene freie Texte je Sprache. */
+export interface LexisText {
+  id: string;
+  titel: string;
+  text: string;
+  sprache: string;
+  erstellt: string; // ISO-Datum
+  bearbeitet: string; // ISO-Datum
+  /** Letzte KI-Korrektur (Freitext) — nur wenn der Nutzer sie angefordert hat. */
+  korrektur?: string;
+}
+
 export interface LexisState {
   /** Aktive Sprache (Code aus der LEXIS-Sprachregistry, z. B. "kurmanci"). */
   aktiv: string;
@@ -702,6 +714,8 @@ export interface LexisState {
   buecher?: LexisBuch[];
   /** 🎓 Prüfungssimulation: Ergebnis-Verlauf (additiv, gekappt auf 50). */
   pruefungen?: LexisPruefungErgebnis[];
+  /** ✍️ Schreiben: eigene freie Texte (additiv, gekappt auf 100). */
+  texte?: LexisText[];
 }
 
 /* ===== 🏗 RED Creator Studio ===== */

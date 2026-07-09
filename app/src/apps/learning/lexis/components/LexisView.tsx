@@ -27,6 +27,7 @@ import { LexisStatsPanel } from "./LexisStatsPanel";
 import { LexisPruefung } from "./LexisPruefung";
 import { LexisAudio } from "./LexisAudio";
 import { LexisNeuesWort } from "./LexisNeuesWort";
+import { LexisSchreiben } from "./LexisSchreiben";
 /* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
 const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
 import { basisLexikonSync, ladeBasisLexikon } from "../services/LexikonService";
@@ -37,7 +38,7 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "neu";
+type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "schreiben" | "neu";
 type TrainModus = "karten" | "quiz" | "memory";
 
 interface LexisViewProps {
@@ -225,6 +226,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           ["statistik", "📊 Statistik"],
           ["pruefung", "🎓 Prüfung"],
           ["audio", "🎧 Audio"],
+          ["schreiben", "✍️ Schreiben"],
           ["neu", "➕ Eigenes Wort"],
         ] as [LexisTab, string][]).map(([t, label]) => (
           <button key={t} aria-pressed={tab === t}
@@ -435,6 +437,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       {tab === "pruefung" && <LexisPruefung showToast={showToast} sprache={lexis.aktiv} />}
 
       {tab === "audio" && <LexisAudio showToast={showToast} sprache={lexis.aktiv} />}
+
+      {tab === "schreiben" && <LexisSchreiben showToast={showToast} sprache={lexis.aktiv} eigenname={meta.eigenname} />}
 
       {tab === "neu" && (
         <LexisNeuesWort showToast={showToast} eigenname={meta.eigenname} woerter={woerter} />
