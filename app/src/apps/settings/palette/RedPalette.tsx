@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { PALETTEN, lesePalette, setzePalette, loeschePalette, wendePaletteAn, type Palette } from "./PaletteService";
+import { LookPortabel } from "./LookPortabel";
 
 /* ============================================================
  * 🎨 RED Palette — Akzentfarben wählen (Presets + eigener Picker).
@@ -69,6 +70,7 @@ export function RedPalette({ showToast, onNavigate }: {
           <button className="wow-chip" onClick={zuruecksetzen}>↺ Standard</button>
           <button className="wow-chip" onClick={() => onNavigate("dashboard")}>Zum Dashboard</button>
         </div>
+        <LookPortabel db={db} update={update} showToast={showToast} />
         <div style={{ fontSize: 11, opacity: 0.45, marginTop: 12 }}>
           Die Palette setzt die --wow-accent-Variablen live und bleibt gespeichert (redOs.palette).
         </div>
