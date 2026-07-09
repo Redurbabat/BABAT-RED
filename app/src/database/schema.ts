@@ -559,6 +559,18 @@ export interface RedOs {
   /** 📓 RED Trading-Journal (Blueprint SPC-012) — Trades mit Lektion.
    * Additiv/optional; selbstheilend im TradingJournalService. */
   trades?: TradeEintrag[];
+  /** 🚗 RED Fahrtenbuch (Blueprint SPC-010) — Fahrten mit Zweck.
+   * Additiv/optional; selbstheilend im FahrtenService. */
+  fahrten?: Fahrt[];
+}
+
+/** 🚗 Eine Fahrt im Fahrtenbuch (Blueprint SPC-010, ohne KI). */
+export interface Fahrt {
+  id: string;
+  datum: string;   // ISO
+  km: number;      // gefahrene km
+  zweck: string;   // z. B. Baustelle Basel
+  privat: boolean; // privat vs. geschäftlich
 }
 
 /** 📓 Ein Trade im Journal (Blueprint SPC-012, manuell, ohne Live-Kurse). */
