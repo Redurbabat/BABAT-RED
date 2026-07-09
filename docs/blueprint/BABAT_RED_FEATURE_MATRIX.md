@@ -22,7 +22,7 @@
 | ARCH-012 | Performance-Monitor je Modul | P2 | M | settings | Ja | Nein | V2 | ✅ |
 | ARCH-013 | Hintergrund-Worker für schwere Jobs | P2 | M | alle | Ja | Nein | V2 | 🆕 |
 | ARCH-014 | Plugin-API (eigene Erweiterungen) | P3 | XL | tools | Ja | Ja | Future | 🆕 |
-| ARCH-015 | Mehrsprachige Oberfläche (i18n) | P2 | L | settings | Ja | Nein | V2 | 🆕 |
+| ARCH-015 | i18n-Kern + volle Nav-Übersetzung (Inhalte ziehen ein) | P2 | L | settings | Ja | Nein | V2 | ✅ |
 | ARCH-016 | Zentrale Fehlerbehandlung + Log-Panel | P1 | M | settings | Ja | Nein | V1 | ✅ |
 | ARCH-017 | Keine Datei >500 Zeilen (Validator) | P0 | S | Repo | Ja | Nein | MVP | 🔧 |
 | ARCH-018 | Benachrichtigungssystem global | P1 | M | home | Ja | Nein | V1 | 🔧 |
@@ -104,7 +104,7 @@
 | BRN-006 | Zeitmaschine/Life-Replay (privatfrei) | P1 | M | home | Ja | Nein | V1 | ✅ |
 | BRN-007 | Web→Notiz (Crawl4AI-Sidecar) | P2 | M | tools | Ja | Ja | V2 | ✅ |
 | BRN-008 | PDF→Notiz (Stirling-Sidecar) | P2 | M | documents | Ja | Ja | V2 | ✅ |
-| BRN-009 | Audio/Video→Notiz (Sidecar) | P3 | L | tools | Ja | Ja | Future | 🆕 |
+| BRN-009 | Audio/Video→Notiz (Sidecar) | P3 | L | tools | Ja | Ja | Future | ✅ |
 | BRN-010 | Notiz-Ansichten (Canvas/Kanban/Tabelle…) | P2 | L | brain | Ja | Nein | V2 | ✅ |
 | BRN-011 | Auto-MOCs + Themencluster | P2 | M | brain | Ja | Ja | V2 | ✅ |
 | BRN-012 | Volltext über alle Bereiche (Memory) | P0 | M | brain | Ja | Nein | MVP | ✅ |
