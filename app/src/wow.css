@@ -769,3 +769,8 @@ html[data-fx-glow="0"] .red-dock button.active::after {
 @keyframes redBootEin { from { opacity: 0; } }
 @keyframes redBootPuls { 50% { text-shadow: 0 0 54px rgba(251,113,133,.85); } }
 @media (prefers-reduced-motion: reduce) { .red-boot { display: none; } }
+
+/* 🌗 Adaptive UI (UI-007, Opt-in): dezente Tageszeit-Tönung der Aurora. */
+html[data-tageszeit="morgen"] .wow-aurora { filter: hue-rotate(18deg) saturate(1.05); }
+html[data-tageszeit="abend"]  .wow-aurora { filter: hue-rotate(-14deg) saturate(1.1); }
+html[data-tageszeit="nacht"]  .wow-aurora { filter: saturate(0.75) brightness(0.85); }
