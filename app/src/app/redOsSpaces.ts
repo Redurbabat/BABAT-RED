@@ -182,6 +182,9 @@ export type TabId =
   | "autokarten"
   | "zeitkapsel"
   | "pruefungscoach"
+  | "lernheute"
+  | "schuleelektro"
+  | "lernwerkstatt"
   | "wochenfilm"
   | "ecosystem"
   | "sidecars"
@@ -281,6 +284,9 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   gargantua: "knowledge",
   autokarten: "learning",
   pruefungscoach: "learning",
+  lernheute: "learning",
+  schuleelektro: "learning",
+  lernwerkstatt: "learning",
   wochenfilm: "story",
   ecosystem: "dashboard",
   zeitkapsel: "knowledge",

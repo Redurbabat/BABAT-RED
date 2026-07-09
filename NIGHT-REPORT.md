@@ -46,8 +46,28 @@
 - **Sweep:** 43 Kern-Tabs aller Domänen im Mobile-Viewport (390 px) durchfahren —
   0 Page-Errors, 0 Konsolen-Fehler, 0 leere Ansichten. Keine weiteren Funde.
 
-## Block 3 — Learning wird voll
-_(wird während der Nacht ergänzt)_
+## Block 3 — Learning wird voll ✅
+- **140 Elektro-MC-Fragen** (`data/elektroQuiz.ts`): 14 Themen × 10 Fragen, je 4
+  Optionen + Lösungserklärung, CH-Niveau (NIN, 230/400 V, 50 Hz), tabellenabhängige
+  Werte ehrlich als „Richtwert" markiert. **Annahme:** Auftrags-Themen ohne eigenes
+  EL_THEMA zugeordnet (Messen→strom/spannung, Kirchhoff→Reihe/Parallel,
+  Trafo+Motoren→drehstrom, Leiterwerkstoffe/Farben→leitungen, 5 Sicherheitsregeln→
+  nin_normen, IP→schutzklassen).
+- **Einbindung:** Fragen fließen in den bestehenden Prüfungs-Pool (fragenPool:
+  Mini/Theorie/Blitz/Große/Schwachstellen ziehen automatisch daraus) UND in die
+  SM-2-Karten-Übernahme (themaKarten, duplikatsicher — pro Thema jetzt ~12 Karten).
+- **Themen-Quiz** (`panels/ThemenQuiz.tsx`): 10 Fragen je Thema, ≥7/10 = Thema
+  absolviert (themaDone) → „Elektrotechnik X/14" ist real erspielbar; falsche
+  Antworten fließen ins Schwachstellen-Training (merkeFehler).
+- **Tab-Konsolidierung 24 → App-Home + 4 Gruppen:** Learning-Nav zeigt nur noch
+  Übersicht · 🌅 Heute · 🏫 Schule & Elektro · 🗣 Sprachen · 🛠 Werkstatt & Statistik.
+  Neue Wrapper `LernGruppe` (Chip-Sub-Nav, merkt Unter-Tab, Auto-Scroll zum aktiven
+  Chip). NICHTS gelöscht: alle 23 alten Tabs bleiben gültig (Router/⌘K/Favoriten/
+  Breadcrumb via neues `versteckt`-Flag) und rendern in den Gruppen weiter.
+  Alt-Link `sprachen` zeigt jetzt die Sprachen-Gruppe.
+- E2E: Gruppen rendern (390 px), Sub-Chip-Wechsel, kompakte Nav (5 Einträge),
+  kompletter 10-Fragen-Quiz-Durchlauf bis Ergebnis — grün. Smoke-Suite (jetzt
+  31 Tabs) komplett grün.
 
 ## Block 4 — Design-Level-Up
 _(wird während der Nacht ergänzt)_

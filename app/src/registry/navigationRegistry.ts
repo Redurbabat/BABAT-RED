@@ -11,7 +11,15 @@ import { heutePlan } from "../apps/learning/lexis/services/LexisService";
  * ============================================================ */
 
 /** badge: optionaler Live-Zähler am Nav-Eintrag (LX-016) — klein halten, wird bei jedem Render gerufen. */
-export interface NavModul { tab: TabId; label: string; icon: string; badge?: (db: DB) => number }
+export interface NavModul {
+  tab: TabId;
+  label: string;
+  icon: string;
+  badge?: (db: DB) => number;
+  /** Nachtschicht Block 3: nicht in der Sub-Nav zeigen (Tab bleibt aber gültig —
+   * für Breadcrumb, Favoriten, ⌘K und Alt-Links). Muster: Learning-Gruppen. */
+  versteckt?: boolean;
+}
 export interface NavDomain {
   id: string;
   label: string;
@@ -47,31 +55,38 @@ export const DOMAINS: NavDomain[] = [
   },
   {
     id: "learning", label: "Learning", shortLabel: "Learning", icon: "🎓", accent: "#7dd3fc", tone: "Lernen & Wissen",
+    /* Nachtschicht Block 3 (A3: max. 4 Unterseiten): sichtbar sind App-Home +
+     * 4 Gruppen; alle alten Tabs bleiben GÜLTIG (versteckt) — sie rendern in den
+     * Gruppen als Unteransichten und funktionieren weiter als Direkt-Links. */
     module: [
       { tab: "learning", label: "Übersicht", icon: "🎓" },
-      { tab: "lernen", label: "Lernen", icon: "📖" },
-      { tab: "lexis", label: "Lexis", icon: "🗣", badge: (db) => heutePlan(db).wdh.length },
-      { tab: "flashcards", label: "Karten", icon: "🃏" },
-      { tab: "challenges", label: "Challenges", icon: "🏁" },
-      { tab: "lexisstats", label: "Lexis-Statistik", icon: "📊" },
-      { tab: "lexisgraph", label: "Lern-Graph", icon: "🕸" },
-      { tab: "wordgalaxy", label: "Word-Galaxy", icon: "🌌" },
-      { tab: "reader", label: "Reader", icon: "📖" },
-      { tab: "recall", label: "Recall", icon: "🔁" },
-      { tab: "path", label: "Pfad", icon: "🧭" },
-      { tab: "lernstoff", label: "Lernstoff", icon: "📥" },
-      { tab: "exam", label: "Prüfung", icon: "📝" },
-      { tab: "pruefungscoach", label: "Coach", icon: "🎯" },
-      { tab: "tutor", label: "Tutor", icon: "👨‍🏫" },
-      { tab: "arena", label: "Arena", icon: "🎮" },
-      { tab: "lernlabor", label: "Lernlabor", icon: "🔬" },
-      { tab: "werkstatt", label: "Kartenwerkstatt", icon: "🛠" },
-      { tab: "autokarten", label: "Auto-Karten", icon: "⚙️" },
-      { tab: "konjugation", label: "Konjugation", icon: "🔤" },
-      { tab: "sprachlabor", label: "Sprachlabor", icon: "🧪" },
-      { tab: "sprachreport", label: "Sprachreport", icon: "📈" },
-      { tab: "schule", label: "Schule", icon: "🏫" },
-      { tab: "elektriker", label: "Elektriker", icon: "⚡" },
+      { tab: "lernheute", label: "Heute", icon: "🌅", badge: (db) => heutePlan(db).wdh.length },
+      { tab: "schuleelektro", label: "Schule & Elektro", icon: "🏫" },
+      { tab: "sprachen", label: "Sprachen", icon: "🗣" },
+      { tab: "lernwerkstatt", label: "Werkstatt & Statistik", icon: "🛠" },
+      { tab: "lernen", label: "Lernen", icon: "📖", versteckt: true },
+      { tab: "lexis", label: "Lexis", icon: "🗣", versteckt: true },
+      { tab: "flashcards", label: "Karten", icon: "🃏", versteckt: true },
+      { tab: "challenges", label: "Challenges", icon: "🏁", versteckt: true },
+      { tab: "lexisstats", label: "Lexis-Statistik", icon: "📊", versteckt: true },
+      { tab: "lexisgraph", label: "Lern-Graph", icon: "🕸", versteckt: true },
+      { tab: "wordgalaxy", label: "Word-Galaxy", icon: "🌌", versteckt: true },
+      { tab: "reader", label: "Reader", icon: "📖", versteckt: true },
+      { tab: "recall", label: "Recall", icon: "🔁", versteckt: true },
+      { tab: "path", label: "Pfad", icon: "🧭", versteckt: true },
+      { tab: "lernstoff", label: "Lernstoff", icon: "📥", versteckt: true },
+      { tab: "exam", label: "Prüfung", icon: "📝", versteckt: true },
+      { tab: "pruefungscoach", label: "Coach", icon: "🎯", versteckt: true },
+      { tab: "tutor", label: "Tutor", icon: "👨‍🏫", versteckt: true },
+      { tab: "arena", label: "Arena", icon: "🎮", versteckt: true },
+      { tab: "lernlabor", label: "Lernlabor", icon: "🔬", versteckt: true },
+      { tab: "werkstatt", label: "Kartenwerkstatt", icon: "🛠", versteckt: true },
+      { tab: "autokarten", label: "Auto-Karten", icon: "⚙️", versteckt: true },
+      { tab: "konjugation", label: "Konjugation", icon: "🔤", versteckt: true },
+      { tab: "sprachlabor", label: "Sprachlabor", icon: "🧪", versteckt: true },
+      { tab: "sprachreport", label: "Sprachreport", icon: "📈", versteckt: true },
+      { tab: "schule", label: "Schule", icon: "🏫", versteckt: true },
+      { tab: "elektriker", label: "Elektriker", icon: "⚡", versteckt: true },
     ],
   },
   {

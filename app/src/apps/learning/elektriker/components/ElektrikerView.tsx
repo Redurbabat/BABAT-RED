@@ -10,6 +10,7 @@ import { Werkzeuge } from "./panels/Werkzeuge";
 import { Vorschriften } from "./panels/Vorschriften";
 import { Pruefungen } from "./panels/Pruefungen";
 import { Statistiken } from "./panels/Statistiken";
+import { ThemenQuiz } from "./panels/ThemenQuiz";
 
 /* ============================================================
  * ⚡ Elektriker — Lernzentrum. Router über die Modi; die einzelnen
@@ -31,7 +32,8 @@ export function ElektrikerView({ showToast }: { showToast: (msg: string) => void
       <AuroraBackground accent="#67e8f9" />
       {mode === "dashboard" && <Dashboard onGo={setMode} />}
       {mode === "theorie" && <Theorie onZurueck={() => setMode("dashboard")} onOpen={openThema} />}
-      {mode === "thema" && themaId && <ThemaDetail themaId={themaId} showToast={showToast} onZurueck={() => setMode("theorie")} />}
+      {mode === "thema" && themaId && <ThemaDetail themaId={themaId} showToast={showToast} onZurueck={() => setMode("theorie")} onQuiz={() => setMode("themenquiz")} />}
+      {mode === "themenquiz" && themaId && <ThemenQuiz themaId={themaId} showToast={showToast} onZurueck={() => setMode("thema")} />}
       {mode === "berechnungen" && <Berechnungen onZurueck={() => setMode("dashboard")} />}
       {mode === "formeltrainer" && <Formeltrainer onZurueck={() => setMode("dashboard")} />}
       {mode === "simulator" && <Simulator onZurueck={() => setMode("dashboard")} />}

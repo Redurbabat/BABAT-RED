@@ -27,6 +27,9 @@ const ProjectsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").
 const RedStudio = lazy(() => import("../app/RedStudio").then((m) => ({ default: m.RedStudio })));
 
 // — Feature-Views —
+// 🗂 Learning-Gruppen (Nachtschicht Block 3): App-Home + 4 Gruppen-Tabs,
+// die alten 20+ Ansichten rendern darin als Unteransichten weiter.
+const LernGruppe = lazy(() => import("../apps/learning/gruppen/LernGruppe").then((m) => ({ default: m.LernGruppe })));
 const HomeView = lazy(() => import("../apps/home/home/components/HomeView").then((m) => ({ default: m.HomeView })));
 const FinanzenView = lazy(() => import("../apps/finance/finanzen/components/FinanzenView").then((m) => ({ default: m.FinanzenView })));
 const GewohnheitenView = lazy(() => import("../apps/projects/gewohnheiten/components/GewohnheitenView").then((m) => ({ default: m.GewohnheitenView })));
@@ -335,8 +338,49 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   auto: (c) => <AutoView showToast={c.showToast} />,
   erinnerungen: (c) => <ErinnerungenView showToast={c.showToast} />,
 
-  // Alt-Links: der frühere Bereich "Sprachen" lebt jetzt in RED Lexis
-  sprachen: (c) => <LexisView showToast={c.showToast} onNavigate={c.navigate} />,
+  // 🗂 Learning-Gruppen (Block 3): 4 Sammel-Tabs — NICHTS gelöscht, alle
+  // alten Tabs bleiben darunter (und als Direkt-Links) erreichbar.
+  lernheute: (c) => (
+    <LernGruppe titel="Heute" icon="🌅" ctx={c} merkKey="lernheute" tabs={[
+      { tab: "path", label: "Pfad", icon: "🧭" },
+      { tab: "recall", label: "Recall", icon: "🔁" },
+      { tab: "flashcards", label: "Karten", icon: "🃏" },
+      { tab: "pruefungscoach", label: "Coach", icon: "🎯" },
+      { tab: "challenges", label: "Challenges", icon: "🏁" },
+    ]} />
+  ),
+  schuleelektro: (c) => (
+    <LernGruppe titel="Schule & Elektro" icon="🏫" ctx={c} merkKey="schuleelektro" tabs={[
+      { tab: "schule", label: "Schule", icon: "🏫" },
+      { tab: "elektriker", label: "Elektro", icon: "⚡" },
+      { tab: "exam", label: "Prüfung", icon: "📝" },
+      { tab: "tutor", label: "Tutor", icon: "👨‍🏫" },
+      { tab: "lernen", label: "Lernen", icon: "📖" },
+      { tab: "lernstoff", label: "Lernstoff", icon: "📥" },
+    ]} />
+  ),
+  lernwerkstatt: (c) => (
+    <LernGruppe titel="Werkstatt & Statistik" icon="🛠" ctx={c} merkKey="lernwerkstatt" tabs={[
+      { tab: "werkstatt", label: "Kartenwerkstatt", icon: "🛠" },
+      { tab: "autokarten", label: "Auto-Karten", icon: "⚙️" },
+      { tab: "lernlabor", label: "Lernlabor", icon: "🔬" },
+      { tab: "arena", label: "Arena", icon: "🎮" },
+      { tab: "sprachreport", label: "Sprachreport", icon: "📈" },
+    ]} />
+  ),
+
+  // Alt-Link "sprachen" = jetzt die Sprachen-GRUPPE (Lexis & Co. als Unteransichten)
+  sprachen: (c) => (
+    <LernGruppe titel="Sprachen" icon="🗣" ctx={c} merkKey="sprachen" tabs={[
+      { tab: "lexis", label: "Lexis", icon: "🗣" },
+      { tab: "lexisgraph", label: "Lern-Graph", icon: "🕸" },
+      { tab: "reader", label: "Reader", icon: "📖" },
+      { tab: "wordgalaxy", label: "Word-Galaxy", icon: "🌌" },
+      { tab: "sprachlabor", label: "Sprachlabor", icon: "🧪" },
+      { tab: "lexisstats", label: "Statistik", icon: "📊" },
+      { tab: "konjugation", label: "Konjugation", icon: "🔤" },
+    ]} />
+  ),
   lexis: (c) => <LexisView showToast={c.showToast} onNavigate={c.navigate} />,
   realm: (c) => <RedRealm showToast={c.showToast} onNavigate={c.navigate} />,
   studio: (c) => <RedStudio showToast={c.showToast} />,
