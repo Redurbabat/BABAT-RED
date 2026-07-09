@@ -774,6 +774,28 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `MemorySucheService` auf BM25 umstellen, Vitest-Einführung (braucht kurze Rückfrage —
   neue Dependency), RedCeoService 2. Beratungsrunde bei 🔴, Fehler-Taxonomie am `kiChat`.
 
+- **Welle 38 „RED AI 56-Punkte-Sweep" (2026-07-09, Branch `redai/welle38` — Nutzer-Vorgabe:
+  NICHT auf main mergen, selbständig weiterarbeiten):** Explore-Agent-Audit über den ganzen
+  RED-AI-Bereich → 56 konkrete Befunde, in Batches A–H abgearbeitet (~40 echte Fixes, je
+  Batch eigener Commit, tsc/oxlint/vitest grün). Höhepunkte: `KiFehler`-Taxonomie
+  (netzwerk/auth/modell/leer/unbekannt) an allen 3 Provider-Adaptern (Retry prüft Typ statt
+  deutschen Fehlertext), RAG-Kontextauswahl `baueKontext(db, frage?)` (Top-8-Fakten per
+  BM25), RED-CEO-**2. Beratungsrunde** bei 🔴 (`revidiert`-Flag + UI-Badge),
+  `langzeit`-Fakten-**Cap 300** + `MemoryFakt.art` (statt text.startsWith("RED MAX")),
+  **redCodeBackup-Retention** (20 Versionen/Datei — wuchs unbegrenzt), `extrahiereCode`
+  nimmt den GRÖSSTEN Codeblock (Inline-Beispiel ersetzte sonst still die echte Datei),
+  `siehtAusWieCode`-Wächter (keine Prosa mehr in Quelldateien), Worker-Poll via AbortSignal
+  abbrechbar, RedGit-Blobs parallel + Retry-After-Behandlung, Sidecar-Antwort-Validierung
+  (kein `[object Object]`). **vitest eingeführt (Nutzer-Freigabe, jsdom, `npm run test`):
+  51 Tests** inkl. kiChat-Integrationstests mit gemocktem fetch — „kein Agent ohne Trace"
+  ist jetzt getestet, nicht nur behauptet. Test-Fund: Agent `reber` fehlte im
+  Council-Befund (`teamBefund`) → ergänzt. Bewusst offen (Begründungen in
+  `docs/ai/RED_AI_PHASE_PLAN.md`): echtes JSON-Schema-Tool-Calling (eigene Welle),
+  kernel/-Scaffolding-Entscheid (ToolRegistry/ToolPolicy/ContextCompactor laut Audit ohne
+  Importeure — anschließen oder entfernen), selfHeal-Generalisierung (Nutzen zu klein).
+  ⚠️ Session-Setup: eigener git-worktree `../BABAT-RED-redai`, weil im Haupt-Checkout
+  eine Parallel-Session arbeitet.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
