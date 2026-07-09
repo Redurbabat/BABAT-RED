@@ -3,6 +3,7 @@ import { Toast } from "../../../../components/Toast";
 import { FinanzUebersicht } from "./FinanzUebersicht";
 import { FinanzAnalyse } from "./FinanzAnalyse";
 import { CsvImport } from "./CsvImport";
+import { KategorieRegeln } from "./KategorieRegeln";
 import { SchuldenTracker } from "./SchuldenTracker";
 import { SparzielTracker } from "./SparzielTracker";
 import { FinanceMotionCard } from "../../../../components/motion/PremiumMotionCards";
@@ -25,6 +26,7 @@ export function FinanzenView() {
       <FinanzUebersicht showToast={showToast} />
       <FinanzAnalyse />
       <CsvImport showToast={showToast} />
+      <KategorieRegeln showToast={showToast} />
       <SchuldenTracker showToast={showToast} />
       <SparzielTracker showToast={showToast} />
       <Toast message={message} />
