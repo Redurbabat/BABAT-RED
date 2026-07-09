@@ -594,6 +594,16 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   localStorage-DB importieren!). Damit hat JEDE Matrix-ID einen Endzustand:
   ✅ gebaut · 🚫 ersetzt (ARCH-009→Papierkorb) · Future mit Grund (Mail/Browser/AR/
   Marketplace/i18n/Worker/Plugin-API/Audio-Sidecar).
+- **Wellen 18–19 (gleiche Session, PRs #310–#311):** 🌍 i18n-Kern `settings/i18n.ts`
+  (ARCH-015 light: `t(key,fallback)`, kuratiertes Kurmancî-Wörterbuch ~140 Nav/Shell-
+  Begriffe, KEIN Framework) + 🗣 Immersion **Stufe 3 „Volle Navigation"** (delegiert an
+  t(), Boot-Hook in main.tsx stellt Sprache her; Modul-INHALTE ziehen schrittweise ins
+  selbe Wörterbuch ein) · 🎙 **Audio→Notiz** (BRN-009, `tools/sidecars/RedAudioNotiz` Tab
+  `audionotiz`: MediaRecorder-Aufnahme ODER Datei → Whisper-Sidecar
+  (whisper-asr-webservice, Katalog-Eintrag, POST /asr multipart via sidecarFetch) →
+  Transkript-Vorschau → neueNotiz mit #audio; Audio NIE an Cloud-KI, ehrlicher
+  „nicht verbunden"-Fallback). E2E: Nav komplett KU + Reload-persistent; Mock-Whisper
+  Transkript→Notiz.
 
 ## graphify
 
