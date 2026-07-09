@@ -26,6 +26,7 @@ const TAB_KU: Partial<Record<TabId, string>> = {
   flashcards: "Kartên bîrê",
   challenges: "Pêşbazî",
   lexisstats: "Amar",
+  lexisgraph: "Tora fêrbûnê",
   wordgalaxy: "Galaksiya peyvan",
   reader: "Xwendin",
   lexis: "Lexis",

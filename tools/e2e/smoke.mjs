@@ -53,7 +53,7 @@ function starteServer() {
 /* ---------- Die Kern-Tabs (bei neuen Modulen hier ergänzen) ---------- */
 const TABS = [
   "dashboard", "dashboard/lifegps", "projects/inventar", "projects/business",
-  "learning/challenges", "learning/lexisstats", "learning/wordgalaxy", "learning/reader",
+  "learning/challenges", "learning/lexisstats", "learning/lexisgraph", "learning/wordgalaxy", "learning/reader",
   "knowledge/wissen", "knowledge/versionen", "council/prompts", "settings/module",
   "settings/fehlerlog", "settings/papierkorb", "settings/leistung", "settings/palette",
   "atlas/reisen", "alltag/mealplan", "projects/contentplan", "finance/tradingjournal",

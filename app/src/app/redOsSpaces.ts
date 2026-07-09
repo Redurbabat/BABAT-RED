@@ -193,6 +193,7 @@ export type TabId =
   | "challenges"
   | "lifegps"
   | "lexisstats"
+  | "lexisgraph"
   | "fehlerlog"
   | "prompts"
   | "versionen"

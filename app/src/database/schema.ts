@@ -562,6 +562,44 @@ export interface RedOs {
   /** 🚗 RED Fahrtenbuch (Blueprint SPC-010) — Fahrten mit Zweck.
    * Additiv/optional; selbstheilend im FahrtenService. */
   fahrten?: Fahrt[];
+  /** 🕸 RED Lexis Lern-Graph (Marble-Prinzip, clean-room — siehe
+   * docs/architecture/OS_TAXONOMY_LEXIS.md): typisierte Lern-Knoten +
+   * Voraussetzungs-DAG. Additiv/optional; selbstheilend im LexisGraphService. */
+  lexisGraph?: { nodes: LexisGraphNode[]; edges: LexisGraphEdge[] };
+}
+
+/* ===== 🕸 RED Lexis Lern-Graph ===== */
+export type LexisGraphNodeTyp =
+  | "konzept" | "vokabel" | "grammatik" | "lektion"
+  | "pruefung" | "thema" | "faehigkeit" | "lernziel";
+export type LexisGraphRelation =
+  | "prerequisite_of" | "related_to" | "part_of" | "example_of"
+  | "tests" | "improves" | "blocks" | "unlocks";
+
+/** Ein Lern-Knoten. Bei `ref` wird der Inhalt NICHT dupliziert, sondern auf
+ * bestehende Daten gezeigt (wort→lexis.woerter, grammatik→GRAMM-Id,
+ * pruefung→db.pruefungen); mastery wird dann ABGELEITET. */
+export interface LexisGraphNode {
+  id: string;
+  type: LexisGraphNodeTyp;
+  title: string;
+  description: string;
+  language: string;      // z. B. "kurmanci", "de", "" = sprachneutral
+  level: string;         // A1–C2 oder ""
+  tags: string[];
+  mastery: number;       // 0–100 (bei ref abgeleitet, Feld dann ignoriert)
+  ref?: { art: "wort" | "grammatik" | "pruefung"; refId: string };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LexisGraphEdge {
+  id: string;
+  from: string;          // Knoten-Id
+  to: string;            // Knoten-Id
+  relation: LexisGraphRelation;
+  strength: "hard" | "soft";
+  explanation: string;   // 1 Zeile: warum diese Verbindung
 }
 
 /** 🚗 Eine Fahrt im Fahrtenbuch (Blueprint SPC-010, ohne KI). */

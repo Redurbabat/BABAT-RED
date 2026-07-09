@@ -628,6 +628,21 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `docs/testing/RED_E2E.md`) statt nicht-laufender GitHub-Actions. Roadmap-Revision
   MVP✅/V2/V3/Future in BABAT_RED_ROADMAP.md; Matrix-Kapitel H (DATA/HEA/CAL/QA/REJ-IDs).
   ⚠️ Regel: neuer Tab → Route in tools/e2e/smoke.mjs TABS ergänzen.
+- **Welle 25 „RED Lexis Graph Engine" (gleiche Session, nach PR #316):** Auftrag „Marble
+  os-taxonomy 1:1" → Repo geprüft (ODbL, 1.590 EN-Grundschul-Topics + 3.221 Prereq-Kanten),
+  **Prinzip clean-room übernommen, Daten NICHT kopiert** (Inhalt unpassend + ODbL-Share-Alike;
+  Begründung `docs/architecture/OS_TAXONOMY_LEXIS.md`). Neu: 🕸 **Lern-Graph**
+  (`learning/lexisgraph`, Tab `lexisgraph`): Schema `redOs.lexisGraph` (Knoten 8 Typen +
+  Kanten 8 Relationen, strength hard/soft + explanation-Pflichtfeld), `LexisGraphService`
+  (CRUD, Zyklus-Schutz bei prerequisite_of, `getLearningPath` = Kahn-Topologie,
+  getWeakNodes/getNextRecommendedNodes, Schwellen 80/50; **Wort-Ref-Mastery aus srsWdh
+  ABGELEITET**, nie doppelt gespeichert), Seed `data/seedKurmanci.ts` (15 Kurmancî-A1-Knoten
+  + 17 begründete Kanten, deterministische IDs, idempotent nur-wenn-leer), mobile-first UI
+  (KEIN 3D: Liste/Filter/Detail/Voraussetzungs-Ampel/Lernpfad-Checkliste/Empfehlungs-Leiste).
+  Dokus: `docs/lexis/RED_LEXIS_GRAPH.md` + `docs/lexis/RED_LEXIS_100_IMPROVEMENTS.md`
+  (100 kuratierte Lexis-Verbesserungen LX-001…100, 82 ohne KI, MVP/V2/V3/Future).
+  E2E: 15/15 (Seed→Topologie→gelernt→Empfehlung→Persistenz→Zyklus-Abweisung) +
+  Smoke-Suite 25 Tabs grün.
 
 ## graphify
 
