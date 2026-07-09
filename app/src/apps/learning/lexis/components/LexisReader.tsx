@@ -25,9 +25,25 @@ function seitenEnde(text: string, ab: number): number {
   return i;
 }
 
+/** 500er #127/#128/#147 — Lese-Look, geräte-lokal (kein DB-Rauschen). */
+interface ReaderLook { gr: number; serif: boolean; abstand: boolean }
+const LOOK_KEY = "redOs.readerLook";
+function leseReaderLook(): ReaderLook {
+  try {
+    const roh = JSON.parse(localStorage.getItem(LOOK_KEY) ?? "{}");
+    return { gr: typeof roh.gr === "number" ? roh.gr : 16, serif: !!roh.serif, abstand: !!roh.abstand };
+  } catch { return { gr: 16, serif: false, abstand: false }; }
+}
+
 export function LexisReader({ showToast, sprache, istKurmanci }: Props) {
   const [db, update] = useDB();
   const [offen, setOffen] = useState<LexisBuch | null>(null);
+  const [look, setLook] = useState<ReaderLook>(leseReaderLook);
+  const patchLook = (p: Partial<ReaderLook>) => {
+    const neu = { ...look, ...p };
+    setLook(neu);
+    try { localStorage.setItem(LOOK_KEY, JSON.stringify(neu)); } catch { /* voll */ }
+  };
   const [text, setText] = useState("");
   const [ladeFehler, setLadeFehler] = useState(false);
   const [pos, setPos] = useState(0);
@@ -100,6 +116,14 @@ export function LexisReader({ showToast, sprache, istKurmanci }: Props) {
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onDateiWahl(f); }} />
           </label>
         </div>
+        {/* 500er #140: 1-Klick zurück in den zuletzt angelesenen Text */}
+        {(() => {
+          const angelesen = buecher.find((b) => !b.abgeschlossen && b.position > 0);
+          return angelesen ? (
+            <button className="wow-chip" data-e2e="weiterlesen" style={{ cursor: "pointer", justifySelf: "start" }}
+              onClick={() => setOffen(angelesen)}>▶ Weiterlesen: „{angelesen.titel}"</button>
+          ) : null;
+        })()}
         {buecher.length === 0 ? (
           <p style={{ opacity: 0.65, textAlign: "center", padding: 20 }}>Noch keine Bücher — leg oben los.</p>
         ) : (
@@ -131,12 +155,32 @@ export function LexisReader({ showToast, sprache, istKurmanci }: Props) {
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <button onClick={() => setOffen(null)}>← Regal</button>
         <strong style={{ flex: 1 }}>{offen.titel}</strong>
+        {/* 500er #127/#128/#147/#148: Lese-Komfort */}
+        <button aria-label="Schrift kleiner" style={{ fontSize: 12 }} disabled={look.gr <= 13}
+          onClick={() => patchLook({ gr: look.gr - 1 })}>A−</button>
+        <button aria-label="Schrift größer" style={{ fontSize: 12 }} disabled={look.gr >= 24}
+          onClick={() => patchLook({ gr: look.gr + 1 })}>A+</button>
+        <button aria-label="Serifenschrift umschalten" aria-pressed={look.serif} style={{ fontSize: 12 }}
+          onClick={() => patchLook({ serif: !look.serif })}>{look.serif ? "Serif ✓" : "Serif"}</button>
+        <button aria-label="Buchstabenabstand umschalten" aria-pressed={look.abstand} title="Mehr Buchstabenabstand (leseleicht)" style={{ fontSize: 12 }}
+          onClick={() => patchLook({ abstand: !look.abstand })}>↔</button>
+        <button aria-label="Vollbild" style={{ fontSize: 12 }}
+          onClick={() => {
+            if (document.fullscreenElement) void document.exitFullscreen();
+            else void document.documentElement.requestFullscreen?.();
+          }}>⛶</button>
         <span style={{ fontSize: 12, opacity: 0.65 }}>{fortschrittProzent}%</span>
       </div>
       {ladeFehler ? (
         <p style={{ opacity: 0.7, padding: 20, textAlign: "center" }}>Text konnte nicht geladen werden (Browser-Speicher geleert?).</p>
       ) : (
-        <div className="wow-card" style={{ padding: 20, lineHeight: 1.8, fontSize: 16, maxWidth: 720, margin: "0 auto" }}>
+        <div className="wow-card" data-e2e="lese-flaeche" style={{
+          padding: 20, lineHeight: 1.8, maxWidth: 720, margin: "0 auto",
+          fontSize: look.gr,
+          fontFamily: look.serif ? "Georgia, 'Times New Roman', serif" : undefined,
+          letterSpacing: look.abstand ? "0.08em" : undefined,
+          wordSpacing: look.abstand ? "0.16em" : undefined,
+        }}>
           {worteInSeite.map((stueck, i) => (
             /\p{L}/u.test(stueck)
               ? <button key={i} onClick={() => wortAntippen(stueck)}
