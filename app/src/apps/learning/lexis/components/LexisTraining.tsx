@@ -23,25 +23,59 @@ export function LexisTraining({ startWortId, onFertig }: {
   onFertig: () => void;
 }) {
   const [db, update] = useDB();
-  // Session-Plan EINMAL beim Start einfrieren (IDs) — der Store mutiert in
-  // place, sonst würde die Warteschlange während der Session springen.
-  const [reihe] = useState<string[]>(() => {
+  // Session-Plan beim Start einfrieren (IDs) — der Store mutiert in place,
+  // sonst würde die Warteschlange während der Session springen.
+  // null = Vorwahl-Bildschirm (500er #77/#78); mit startWortId direkt los.
+  const planeReihe = (limit: number | null, nurFaellige: boolean): string[] => {
     const { neu, wdh } = heutePlan(db);
-    const ids = [...wdh, ...neu].map((w) => w.id);
-    if (startWortId) {
-      const rest = ids.filter((id) => id !== startWortId);
-      return [startWortId, ...rest];
-    }
-    return ids;
-  });
+    const ids = (nurFaellige ? wdh : [...wdh, ...neu]).map((w) => w.id);
+    const geordnet = startWortId ? [startWortId, ...ids.filter((id) => id !== startWortId)] : ids;
+    return limit ? geordnet.slice(0, limit) : geordnet;
+  };
+  const [reihe, setReihe] = useState<string[] | null>(() => (startWortId ? planeReihe(null, false) : null));
   const [idx, setIdx] = useState(0);
   const [offen, setOffen] = useState(false);
   const [richtig, setRichtig] = useState(0);
-  const [start] = useState(() => Date.now()); // LX-079: Sitzungs-Timer
+  const [falsche, setFalsche] = useState<string[]>([]); // 500er #79: Fehler-Schleife
+  const [richtungOverride, setRichtungOverride] = useState<"cfg" | "ku-de" | "de-ku">("cfg"); // 500er #90
+  const [start, setStart] = useState(() => Date.now()); // LX-079: Sitzungs-Timer
   const dauerMin = () => Math.max(1, Math.round((Date.now() - start) / 60_000));
 
   const l = db.redOs?.lexis;
   const woerter: LexisWort[] = l?.sprachen[l.aktiv]?.woerter ?? [];
+  const gesamtPlan = heutePlan(db);
+
+  // 🎛 Vorwahl: Session-Länge + Nur-Fällige (500er #77/#78)
+  if (reihe === null) {
+    const faellig = gesamtPlan.wdh.length;
+    const gesamt = gesamtPlan.wdh.length + gesamtPlan.neu.length;
+    if (!gesamt) {
+      return (
+        <div className="wow-card" style={{ padding: 20, textAlign: "center" }}>
+          <p style={{ margin: 0 }}>🎉 Nichts fällig — importiere das Starter-Lexikon oder komm morgen wieder.</p>
+        </div>
+      );
+    }
+    return (
+      <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="session-wahl">
+        <h3 style={{ margin: "0 0 4px" }}>🎯 Wie viel heute?</h3>
+        <p style={{ margin: "0 0 12px", fontSize: 12.5, opacity: 0.7 }}>{gesamt} im Tagesplan · davon {faellig} Wiederholungen</p>
+        <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+          {[5, 10, 20].map((n) => (
+            <button key={n} className="wow-btn" onClick={() => { setReihe(planeReihe(n, false)); setStart(Date.now()); }}>{n} Wörter</button>
+          ))}
+          <button className="wow-btn primary" onClick={() => { setReihe(planeReihe(null, false)); setStart(Date.now()); }}>Ganzer Plan ({gesamt})</button>
+        </div>
+        {faellig > 0 && (
+          <button className="wow-chip" style={{ marginTop: 10, cursor: "pointer" }} data-e2e="nur-faellige"
+            onClick={() => { setReihe(planeReihe(null, true)); setStart(Date.now()); }}>
+            🔁 Nur Wiederholungen ({faellig}) — ohne neue Wörter
+          </button>
+        )}
+      </div>
+    );
+  }
+
   const aktuelles = woerter.find((w) => w.id === reihe[idx]);
 
   if (!reihe.length) {
@@ -66,13 +100,23 @@ export function LexisTraining({ startWortId, onFertig }: {
         <p style={{ margin: "6px 0 0", fontSize: 12.5, opacity: 0.7 }}>
           {morgenFaellig > 0 ? `⏳ Morgen warten ${morgenFaellig} Wiederholungen.` : "🌤 Für morgen ist nichts vorgemerkt."}
         </p>
-        <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück zur Übersicht</button>
+        <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 12, flexWrap: "wrap" }}>
+          {/* 500er #79: falsche Wörter der Session sofort nochmal */}
+          {falsche.length > 0 && (
+            <button className="wow-btn" data-e2e="fehler-schleife" style={{ fontWeight: 600, borderColor: "#f87171" }}
+              onClick={() => { setReihe([...falsche]); setFalsche([]); setIdx(0); setRichtig(0); setOffen(false); setStart(Date.now()); }}>
+              🔁 Falsche nochmal ({falsche.length})
+            </button>
+          )}
+          <button onClick={onFertig} style={{ fontWeight: 600 }}>Zurück zur Übersicht</button>
+        </div>
       </div>
     );
   }
 
-  // Richtung: 🎛 Lern-Konfiguration entscheidet (gemischt = alternierend)
-  const richtungCfg = leseLernConfig(db).richtung;
+  // Richtung: 🎛 Lern-Konfiguration entscheidet (gemischt = alternierend);
+  // 500er #90: Session-Chip kann sie temporär übersteuern.
+  const richtungCfg = richtungOverride === "cfg" ? leseLernConfig(db).richtung : richtungOverride;
   const vorwaerts = richtungCfg === "ku-de" ? true : richtungCfg === "de-ku" ? false : idx % 2 === 0;
   const front = vorwaerts ? aktuelles.wort : aktuelles.uebers;
   const back = vorwaerts ? aktuelles.uebers : aktuelles.wort;
@@ -80,6 +124,7 @@ export function LexisTraining({ startWortId, onFertig }: {
   const antworten = (b: SrsBewertung) => {
     update(wortAntwort(aktuelles.id, b));
     if (b >= 2) setRichtig((r) => r + 1);
+    else setFalsche((f) => (f.includes(aktuelles.id) ? f : [...f, aktuelles.id])); // #79
     setOffen(false);
     setIdx((i) => i + 1);
   };
@@ -89,9 +134,17 @@ export function LexisTraining({ startWortId, onFertig }: {
       {/* LX-019: Tastatur — Space/Enter deckt auf, 1–4 bewertet (bewusst ohne
        * Dep-Array: Handler sieht so immer den frischen Karten-Zustand). */}
       <TastaturKuerzel offen={offen} aufdecken={() => setOffen((v) => !v)} antworten={antworten} />
-      <div style={{ fontSize: 12, opacity: 0.65 }}>
-        Karte {idx + 1} / {reihe.length} · {vorwaerts ? "Kurmancî → Deutsch" : "Deutsch → Kurmancî"}
-        <span style={{ opacity: 0.7 }}> · ⌨️ Space = aufdecken · 1–4 = bewerten</span>
+      <div style={{ fontSize: 12, opacity: 0.65, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <span>Karte {idx + 1} / {reihe.length} · {vorwaerts ? "Kurmancî → Deutsch" : "Deutsch → Kurmancî"}</span>
+        {/* 500er #90: Richtung direkt in der Session wechseln */}
+        <button className="wow-chip" data-e2e="richtung-chip" style={{ fontSize: 11, cursor: "pointer" }}
+          title="Lernrichtung dieser Session wechseln"
+          onClick={() => setRichtungOverride((r) => (r === "cfg" ? "de-ku" : r === "de-ku" ? "ku-de" : "cfg"))}>
+          🔄 {richtungOverride === "cfg" ? "wie eingestellt" : richtungOverride === "de-ku" ? "DE→KU" : "KU→DE"}
+        </button>
+        <span style={{ opacity: 0.7 }}>⌨️ Space = aufdecken · 1–4 = bewerten</span>
+        {/* 500er #93: sanfter Pausen-Hinweis nach 20 min */}
+        {Date.now() - start > 20 * 60_000 && <span style={{ color: "#fbbf24" }}>🧘 20 min — kurz strecken?</span>}
       </div>
       <button className="wow-card"
         onClick={() => setOffen((v) => !v)}

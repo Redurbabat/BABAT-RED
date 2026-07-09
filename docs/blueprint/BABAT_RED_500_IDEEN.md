@@ -89,9 +89,9 @@
 
 ## D · Lexis Training & Spiele (76–100)
 76. ⚡ Trainings-Streak-Ring um den Start-Button (heutiges Soll)
-77. ⚡ Session-Länge wählbar (5/10/20 Wörter) statt fix Tagesplan
-78. ⚡ Nur-Fällige-Modus-Knopf (ohne neue)
-79. ⚡ Falsche Wörter der Session am Ende nochmal (Fehler-Schleife)
+77. ⚡ Session-Länge wählbar (5/10/20 Wörter) statt fix Tagesplan ✅ W4
+78. ⚡ Nur-Fällige-Modus-Knopf (ohne neue) ✅ W4
+79. ⚡ Falsche Wörter der Session am Ende nochmal (Fehler-Schleife) ✅ W4
 80. 🏗 Audio-first-Modus: Karte spricht automatisch beim Aufdecken (Toggle)
 81. ⚡ Diktat: Groß/Klein-Fehler nur als Hinweis, nicht als Fehler werten
 82. ⚡ Satz-Puzzle: Timer-Modus optional (Gamification)
@@ -99,13 +99,13 @@
 84. ⚡ Hör-Quiz: Wiedergabe-Tempo-Chip (0.75×/1×) je Frage
 85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema
 86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein)
-87. ⚡ Quiz: Erklär-Zeile nach Antwort (Beispielsatz des Worts)
+87. ⚡ Quiz: Erklär-Zeile nach Antwort (Beispielsatz des Worts) ✅ existiert (Beispiel beim Aufdecken)
 88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken
 89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout"
-90. ⚡ Lernrichtungs-Chip direkt im Training (ku→de/de→ku Wechsel)
+90. ⚡ Lernrichtungs-Chip direkt im Training (ku→de/de→ku Wechsel) ✅ W4
 91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix
 92. 🏗 Eingabe-Trainer für Zahlen (hört Zahl, tippt Ziffern)
-93. ⚡ Pausen-Hinweis nach 20 min („Kurz strecken 🧘")
+93. ⚡ Pausen-Hinweis nach 20 min („Kurz strecken 🧘") ✅ W4
 94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar)
 95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in)
 96. ⚡ Trainings-Verlauf: letzte 10 Sessions als Mini-Liste (Quote je Session)
