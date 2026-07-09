@@ -120,8 +120,50 @@
 - E2E 6/6 (390 px): Rendern, Detail, Log speichert (60 kg × 8 × 3 in redOs.gym),
   Epley 80×5 → 93,3 kg, Timer läuft, 0 Exceptions.
 
+## Block 6 — Abschluss ✅
+Finale Smoke-Suite (32 Tabs + 5 Kern-Flows) grün · tsc/oxlint/build grün ·
+Struktur-Validator grün · alle Blöcke einzeln committet · `night-shift-1` gepusht.
+**KEIN Merge in main** — Review durch den Betreiber.
+
 ## ⛔ Blockiert
-_(bisher nichts)_
+- **A2-Bibliotheken (recharts/d3/three/R3F):** bewusst NICHT nachts installiert —
+  Bundle-/Architektur-Entscheid gehört in eine Tag-Session (A4.5-Geist). `motion`
+  (= Framer Motion, neuer Name) ist bereits da und erfüllt den Animations-Standard.
+- **A7 Constitution-Update:** laut Nacht-Regel 1 nur in einer Tag-Session mit dir.
+- **Lighthouse:** existiert in der Sandbox nicht → Chunk-Analyse als Ersatz (Block 4).
 
 ## 💡 Vorschläge
-_(werden am Ende gesammelt)_
+1. **ModuleShell für alle 6 Bereiche** (Phase 2): das LernGruppe-Muster hat sich
+   bewährt — als generische Shell auf Brain/Finance/Health/AI ausrollen (Health hat
+   jetzt 8 Tabs, wäre der nächste Kandidat für 4 Gruppen).
+2. **PR #366 (RED Voice)**: Base von `claude/main-branch-analysis-qq3xjw` auf `main`
+   umstellen, dann ist er sauber prüfbar. **PR #338 (Lexis-Bausteine)**: bei Interesse
+   auf frischem main neu aufsetzen (LexisView wurde seither mehrfach umgebaut).
+3. **Screenshot** vom Dashboard nach `docs/assets/screenshot-dashboard.png` legen —
+   die neue README verweist darauf.
+4. Perf-Tag-Session: LexisView-Chunk (144 kB) splitten, `kantone` (112 kB) hinter
+   den Atlas-Tab ziehen.
+5. Elektro: die 140 Fragen decken die 14 bestehenden Themen ab — wenn du eigene
+   Themen-Schnitte willst (z. B. „Messen" als eigenes Thema), sag es, dann splitten wir.
+
+## 🧪 5 Test-Punkte für dich (am Handy, Branch night-shift-1)
+1. **Dashboard:** Life Score zeigt jetzt „X/7 aktiv" — und ist NICHT mehr 100, wenn
+   nur ein Bereich Daten hat. Stimmt der Wert gefühlt?
+2. **Learning:** Nav hat nur noch Übersicht + 4 Gruppen. Finde alles wieder?
+   (Alte Links/Favoriten funktionieren weiter.)
+3. **Elektro:** Theorie → Thema → „🎓 Themen-Quiz" → 10 Fragen durchspielen —
+   ab 7/10 zählt das Thema im X/14-Fortschritt.
+4. **Health → Gym:** Übung ansehen, eine Einheit loggen, 1RM-Rechner + Timer testen.
+5. **Langsames Netz simulieren** (Chrome DevTools „Slow 3G"): Lade-Ansicht kippt
+   nach 8 s in „Neu laden" statt endlos zu drehen.
+
+## Vorher / Nachher in 5 Sätzen
+Vorher zeigte der Life Score 100/100, sobald ein einziger Bereich Daten hatte —
+jetzt rechnet er ehrlich über alle 7 Bereiche und sagt dazu, wie viele aktiv sind.
+Learning war ein 24-Tab-Labyrinth — jetzt sind es App-Home + 4 klare Gruppen, ohne
+dass eine einzige Ansicht verloren ging. Das Elektro-Lernzentrum hat statt 14
+Einzel-Quizfragen jetzt 140 echte Prüfungsfragen mit Erklärungen, absolvierbaren
+Themen-Quizzen und SM-2-Anbindung. Health kann jetzt Muskeln: 14 Übungen mit sauberer
+Technik-Anleitung, 1RM-Rechner, Pausen-Timer und lokalem Trainings-Log. Dazu: kein
+endlos drehender Spinner mehr, handlungsfähige Leerzustände, schnellere Übergänge
+und eine README, für die man sich nicht schämt.
