@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseFehlerLog, leereFehlerLog } from "./services/FehlerLogService";
+import { ladeJsonHerunter } from "../../../utils/portabel";
+import { RED_VERSION } from "../../../app/version";
+import { iso } from "../../../utils/date";
 
 const AKZENT = "#f87171";
 
@@ -19,7 +22,14 @@ export function RedFehlerLog({ showToast }: { showToast: (m: string) => void }) 
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>Die letzten {eintraege.length} Fehler dieser App — nur lokal, nie im Backup, nie an KI.</div>
           </div>
           {eintraege.length > 0 && (
-            <button className="wow-btn" onClick={() => { leereFehlerLog(); setStand((s) => s + 1); showToast("Fehler-Log geleert"); }}>🗑 Leeren</button>
+            <span style={{ display: "flex", gap: 6 }}>
+              {/* 500er #447: Export für Bug-Reports an sich selbst */}
+              <button className="wow-btn" data-e2e="fehler-export" onClick={() => {
+                ladeJsonHerunter(`red-fehlerlog-${iso(new Date())}.json`, { version: RED_VERSION, exportiert: new Date().toISOString(), fehler: eintraege });
+                showToast("📤 Fehler-Log als JSON exportiert");
+              }}>📤 Export</button>
+              <button className="wow-btn" onClick={() => { leereFehlerLog(); setStand((s) => s + 1); showToast("Fehler-Log geleert"); }}>🗑 Leeren</button>
+            </span>
           )}
         </div>
 

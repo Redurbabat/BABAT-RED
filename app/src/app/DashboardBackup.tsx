@@ -21,9 +21,19 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
   const warnung = tage === null || tage >= 7;
 
   const backupJetzt = () => {
-    ladeJsonHerunter(`babat-red-backup-${iso(new Date())}.json`, { schemaVersion: 4, exportiert: new Date().toISOString(), db });
+    // 500er #450: sprechender Dateiname (Gerät + Schema); #429: Export-Verlauf
+    const geraet = (localStorage.getItem("redOs.geraetName") || "browser").replace(/[^\wäöüÄÖÜ-]+/gu, "-");
+    ladeJsonHerunter(`babat-red-backup-${geraet}-v4-${iso(new Date())}.json`, { schemaVersion: 4, exportiert: new Date().toISOString(), db });
     update((d) => { d.settings.lastBackup = new Date().toISOString(); });
+    try {
+      const verlauf: string[] = JSON.parse(localStorage.getItem("redOs.exportVerlauf") ?? "[]");
+      verlauf.unshift(new Date().toISOString());
+      localStorage.setItem("redOs.exportVerlauf", JSON.stringify(verlauf.slice(0, 5)));
+    } catch { /* voll */ }
   };
+  const exportVerlauf: string[] = (() => {
+    try { return JSON.parse(localStorage.getItem("redOs.exportVerlauf") ?? "[]"); } catch { return []; }
+  })();
 
   return (
     <div>
@@ -38,6 +48,12 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
         <button className="wow-btn" onClick={backupJetzt}>⬇️ JSON-Backup jetzt</button>
         <button className="wow-btn" onClick={() => onNavigate("einstellungen")}>☁️ Cloud-Einstellungen</button>
       </div>
+      {/* 500er #429: die letzten Exporte auf einen Blick */}
+      {exportVerlauf.length > 0 && (
+        <div style={{ fontSize: 10.5, opacity: 0.55, marginTop: 6 }} data-e2e="export-verlauf">
+          📤 Zuletzt exportiert: {exportVerlauf.slice(0, 3).map((z) => z.replace("T", " ").slice(0, 16)).join(" · ")}
+        </div>
+      )}
       {snaps.length > 0 && (
         <div style={{ fontSize: 11, opacity: 0.7, marginTop: 8 }}>
           🛟 Auto-Sicherung (täglich, IndexedDB): {snaps.length} Stand/Stände, zuletzt {snaps[0].datum}
