@@ -219,6 +219,7 @@ const VALID_TABS: TabId[] = [
   "mealplan",
   "contentplan",
   "leistung",
+  "tradingjournal",
 ];
 
 function isSpaceId(value: string | undefined): value is SpaceId {

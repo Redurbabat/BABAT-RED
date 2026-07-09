@@ -556,6 +556,23 @@ export interface RedOs {
   /** 🎥 RED Creator (Blueprint SPC-014) — Content-Ideen + Plan.
    * Additiv/optional; selbstheilend im CreatorService. */
   contentIdeen?: ContentIdee[];
+  /** 📓 RED Trading-Journal (Blueprint SPC-012) — Trades mit Lektion.
+   * Additiv/optional; selbstheilend im TradingJournalService. */
+  trades?: TradeEintrag[];
+}
+
+/** 📓 Ein Trade im Journal (Blueprint SPC-012, manuell, ohne Live-Kurse). */
+export interface TradeEintrag {
+  id: string;
+  symbol: string;
+  richtung: "long" | "short";
+  einstieg: number;
+  ausstieg: number | null;  // null = noch offen
+  menge: number;
+  datum: string;            // ISO Einstieg
+  datumAusstieg: string;    // ISO oder ""
+  grund: string;            // Warum eingestiegen?
+  lektion: string;          // Was gelernt?
 }
 
 /** 🎥 Eine Content-Idee/geplanter Beitrag (Blueprint SPC-014, ohne KI). */

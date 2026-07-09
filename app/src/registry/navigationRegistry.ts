@@ -128,6 +128,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "finance", label: "Übersicht", icon: "💰" },
       { tab: "finanzen", label: "Finanzen", icon: "💵" },
       { tab: "investai", label: "Invest AI", icon: "📈" },
+      { tab: "tradingjournal", label: "Trading-Journal", icon: "📓" },
       { tab: "budget", label: "Budget", icon: "🧧" },
     ],
   },
