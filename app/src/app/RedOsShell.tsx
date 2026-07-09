@@ -213,6 +213,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                 <button
                   key={item.tab}
                   className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
+                  aria-current={item.tab === activeTab ? "page" : undefined}
                   onClick={() => onNavigate(item.tab)}
                   title={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
                 >
@@ -233,7 +234,17 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             animate={reduceMotion || look.anim === "off" || !look.effekte.uebergang ? undefined : { opacity: 1, y: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
+            {/* 🧭 Breadcrumb Domäne › Modul (500er #29) */}
+            {(() => {
+              const modul = domain.module.find((m) => m.tab === activeTab);
+              return modul && modul.tab !== "dashboard" ? (
+                <div style={{ fontSize: 11.5, opacity: 0.55, padding: "2px 2px 8px" }} aria-label="Pfad">
+                  {domain.icon} {domain.label} <span aria-hidden="true">›</span> {modul.icon} {immersionsTabLabel(modul.tab, modul.label)}
+                </div>
+              ) : null;
+            })()}
             {children}
+            <NachObenKnopf />
           </motion.main>
         </div>
       </section>
@@ -422,5 +433,30 @@ function ProfilePopover({
         <button onClick={onVault}>Tresor</button>
       </div>
     </motion.div>
+  );
+}
+
+/* ⬆️ „Nach oben"-Knopf (500er #46) — erscheint ab ~2 Bildschirmhöhen Scroll. */
+function NachObenKnopf() {
+  const [sichtbar, setSichtbar] = useState(false);
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    const onScroll = () => setSichtbar(window.scrollY > window.innerHeight * 2);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  if (!sichtbar) return null;
+  return (
+    <button
+      aria-label="Nach oben"
+      title="Nach oben"
+      onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" })}
+      style={{
+        position: "fixed", right: 18, bottom: 84, zIndex: 40,
+        width: 40, height: 40, borderRadius: 999, cursor: "pointer",
+        background: "rgba(20,22,30,0.85)", border: "1px solid rgba(255,255,255,0.18)",
+        color: "inherit", fontSize: 17, backdropFilter: "blur(6px)",
+      }}
+    >↑</button>
   );
 }
