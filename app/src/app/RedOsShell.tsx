@@ -8,6 +8,7 @@ import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
+import { t } from "../settings/i18n";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { Gargantua } from "../components/wow/Gargantua";
@@ -179,7 +180,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </div>
           <button className="red-command-search" onClick={() => setCommandOpen(true)}>
             <span>⌘</span>
-            Search RED OS
+            {t("shell.suche", "Search RED OS")}
             <kbd>Ctrl K</kbd>
           </button>
         </header>
