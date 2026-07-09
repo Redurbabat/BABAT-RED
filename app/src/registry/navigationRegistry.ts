@@ -51,6 +51,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "flashcards", label: "Karten", icon: "🃏" },
       { tab: "challenges", label: "Challenges", icon: "🏁" },
       { tab: "lexisstats", label: "Lexis-Statistik", icon: "📊" },
+      { tab: "lexisgraph", label: "Lern-Graph", icon: "🕸" },
       { tab: "wordgalaxy", label: "Word-Galaxy", icon: "🌌" },
       { tab: "reader", label: "Reader", icon: "📖" },
       { tab: "recall", label: "Recall", icon: "🔁" },

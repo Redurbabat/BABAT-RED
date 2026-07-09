@@ -209,6 +209,7 @@ const VALID_TABS: TabId[] = [
   "challenges",
   "lifegps",
   "lexisstats",
+  "lexisgraph",
   "fehlerlog",
   "prompts",
   "versionen",

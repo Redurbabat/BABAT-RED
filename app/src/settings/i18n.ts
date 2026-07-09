@@ -31,6 +31,7 @@ const KU: Record<string, string> = {
   // — Learning —
   "tab.learning": "Giştî", "tab.lernen": "Fêrbûn", "tab.lexis": "Lexis",
   "tab.flashcards": "Kartên bîrê", "tab.challenges": "Pêşbazî", "tab.lexisstats": "Amar",
+  "tab.lexisgraph": "Tora fêrbûnê",
   "tab.wordgalaxy": "Galaksiya peyvan", "tab.reader": "Xwendin", "tab.recall": "Bibîranîn",
   "tab.path": "Rê", "tab.lernstoff": "Naveroka fêrbûnê", "tab.exam": "Ezmûn",
   "tab.pruefungscoach": "Rahêner", "tab.tutor": "Mamosta", "tab.arena": "Arena",

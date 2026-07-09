@@ -140,6 +140,7 @@ const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").t
 const RedChallenges = lazy(() => import("../apps/learning/challenges/RedChallenges").then((m) => ({ default: m.RedChallenges })));
 const RedLifeGps = lazy(() => import("../apps/home/lifegps/RedLifeGps").then((m) => ({ default: m.RedLifeGps })));
 const RedLexisStatistik = lazy(() => import("../apps/learning/lexisstats/RedLexisStatistik").then((m) => ({ default: m.RedLexisStatistik })));
+const RedLexisGraph = lazy(() => import("../apps/learning/lexisgraph/RedLexisGraph").then((m) => ({ default: m.RedLexisGraph })));
 const RedFehlerLog = lazy(() => import("../apps/settings/fehlerlog/RedFehlerLog").then((m) => ({ default: m.RedFehlerLog })));
 const RedPrompts = lazy(() => import("../apps/ai/prompts/RedPrompts").then((m) => ({ default: m.RedPrompts })));
 const RedNotizVersionen = lazy(() => import("../apps/brain/versionen/RedNotizVersionen").then((m) => ({ default: m.RedNotizVersionen })));
@@ -271,6 +272,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   challenges: (c) => <RedChallenges showToast={c.showToast} />,
   lifegps: (c) => <RedLifeGps onNavigate={c.navigate} />,
   lexisstats: (c) => <RedLexisStatistik onNavigate={c.navigate} showToast={c.showToast} />,
+  lexisgraph: (c) => <RedLexisGraph onNavigate={c.navigate} showToast={c.showToast} />,
   fehlerlog: (c) => <RedFehlerLog showToast={c.showToast} />,
   prompts: (c) => <RedPrompts showToast={c.showToast} />,
   versionen: (c) => <RedNotizVersionen showToast={c.showToast} />,
