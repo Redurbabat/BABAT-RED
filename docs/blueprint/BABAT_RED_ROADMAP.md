@@ -70,3 +70,31 @@
 ## Arbeitsweise
 1 PR = 1 Feature · jede Welle: bauen → tsc/oxlint/build → E2E → Chronik.
 Priorität bei Konflikten: Sicherheit > Datenintegrität > Funktion > Optik.
+
+
+---
+
+## Roadmap-Revision 2026-07-09 (nach PDF-Review — MVP / V2 / V3 / Future)
+
+### MVP — ✅ ERREICHT
+Alles aus den Abschnitten oben plus Wellen 1–24 (PRs #296–#316): 30+ neue Module,
+Standard-Baukasten, Papierkorb/Versionen, i18n/Immersion, Wissensbasis 10k,
+Heute-Zentrale, Favoriten, Auto-Backup (IDB), E2E-Suite im Repo.
+
+### V2 — Verlässlichkeit & Tiefe (nächste Monate)
+- 🔄 Auto-Backup-Ausbau: wöchentlicher Export-Reminder → Datei; Restore-Test-Knopf
+- 📊 Health: Blutdruck-Verlauf + Medikamenten-Erinnerung (auf vorhandenem State)
+- 🗂 Kanban: Drag&Drop (heute Buttons), Notiz-Galerie-Ansicht
+- 🗣 Immersion: Modul-INHALTE schrittweise ins i18n-Wörterbuch (Lexis zuerst)
+- 🧪 E2E: je neues Modul 1 Kern-Flow in tools/e2e/smoke.mjs (Regel)
+
+### V3 — Architektur-Evolution (bei Bedarf, je eigener Entscheid)
+- 💽 IndexedDB-Voll-Migration der DB (Fundament liegt: autoBackup + schemaVersion 4)
+- 📅 Kalender-Two-Way-Sync via Sidecar (CalDAV-Bridge, selbst gehostet)
+- 🧮 KaTeX/Mermaid in Notizen (wenn echter Bedarf — Dependency-Entscheid)
+- 🔐 Scharfe CSP-Verfeinerung (connect-src-Allowlist statt https:*)
+
+### Future — dokumentiert, bewusst nicht geplant
+Multi-User/Teams/Enterprise · Mail-Client · eigener Browser · Marketplace/SDK ·
+AR/VR/IoT/Wearables/Robotik · **Blockchain: geprüft und abgelehnt** (kein Problem,
+das es löst — siehe docs/research/RED_LAB_pdf_analyse.md).

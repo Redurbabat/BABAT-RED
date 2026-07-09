@@ -613,6 +613,21 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (settings/favoriten.ts localStorage max 8, Stern im Modul-Manager, Icon-Reihe in der
   Shell-Sidebar, `alleTabsMitMeta()`-Helper in navigationRegistry). ⚠️ Dashboard-Widgets
   haben KEIN showToast — Widgets mit Feedback nutzen Inline-Status.
+- **PDF-Review-Wellen 22–24 (gleiche Session, PRs #314–#316):** Zwei Nutzer-PDFs
+  (Zusammenfassung + Executive Summary, ohne Code-Zugriff entstanden) vollständig
+  extrahiert+kritisch bewertet (`docs/research/RED_LAB_pdf_analyse.md`): ~20 Punkte
+  existierten schon, Server-Architektur (Backend/Gateway/JWT/K8s/Elastic) + Blockchain
+  ABGELEHNT (Local-First-Boden), Dependencies (Redux/RxDB/Dexie/Fuse/Recharts) abgelehnt.
+  Übernommen: 🛟 **Auto-Backup nach IndexedDB** (`settings/autoBackup.ts`, 1×/Tag Boot-
+  Snapshot, IDB `redOsAutoBackup` rollierend 7, Restore-Chips im Backup-Widget sichern
+  vorher den Ist-Stand) + schemaVersion 4 im JSON-Backup · 📈 GesundheitWoche (14-Tage
+  Wasser/Schlaf/Gewicht — Tracking existierte, nur Chart fehlte) · 📅 `ladeIcsHerunter`
+  (utils/portabel, valides VCALENDAR) statt CalDAV · 🧪 **E2E-Suite im Repo**
+  (`tools/e2e/smoke.mjs`, 24 Tabs + 3 Kern-Flows, eigener Static-Server Port 8917,
+  `npm run test:e2e`, playwright-core jetzt app-devDependency, Doku
+  `docs/testing/RED_E2E.md`) statt nicht-laufender GitHub-Actions. Roadmap-Revision
+  MVP✅/V2/V3/Future in BABAT_RED_ROADMAP.md; Matrix-Kapitel H (DATA/HEA/CAL/QA/REJ-IDs).
+  ⚠️ Regel: neuer Tab → Route in tools/e2e/smoke.mjs TABS ergänzen.
 
 ## graphify
 
