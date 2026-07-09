@@ -47,3 +47,44 @@ export function importiereCsv(text: string): { mutator: (db: DB) => void; anzahl
   };
   return { mutator, anzahl: daten.length };
 }
+
+/* ---------- 🃏 Anki-Import (LX-075) — über Ankis TXT-Export ----------
+ * Anki → Exportieren → „Notizen im Klartext (.txt)" liefert TSV mit
+ * optionalen `#…`-Kopfzeilen. .apkg (SQLite) BEWUSST nicht: bräuchte die
+ * Dependency sql.js (~1 MB) — der TXT-Weg deckt den Nutzen ohne Paket. */
+
+/** Anki-Feld säubern: HTML, [sound:…]-Marker, Cloze-Klammern, Entities. */
+function ankiFeld(s: string): string {
+  return s
+    .replace(/\[sound:[^\]]*\]/gi, " ")
+    .replace(/\{\{c\d+::([^}:]*)(?:::[^}]*)?\}\}/g, "$1")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Sieht der Text nach einem Anki-TXT-Export aus? (Weiche für den Import.) */
+export function istAnkiTxt(text: string): boolean {
+  const t = text.trimStart();
+  if (t.startsWith("#separator") || t.startsWith("#html")) return true;
+  const ersteDaten = t.split("\n").find((z) => z.trim() && !z.startsWith("#"));
+  return !!ersteDaten && ersteDaten.includes("\t");
+}
+
+/** Anki-TXT → Mutator über die duplikatsichere Wort-Anlage (Feld 1 = Wort, Feld 2 = Übersetzung). */
+export function importiereAnkiTxt(text: string): { mutator: (db: DB) => void; anzahl: number } {
+  const zeilen = text.split(/\r?\n/)
+    .filter((z) => z.trim() && !z.startsWith("#"))
+    .map((z) => z.split("\t").map(ankiFeld))
+    .filter((f) => f[0] && f[1])
+    .slice(0, IMPORT_KAPPE);
+  if (!zeilen.length) throw new Error("Keine Anki-Zeilen gefunden (erwartet: Tab-getrennt, Feld 1 = Wort, Feld 2 = Übersetzung)");
+  const mutator = (db: DB) => {
+    for (const f of zeilen) {
+      addEigenesWort({ wort: f[0], uebers: f[1], art: "substantiv", niveau: "A1", thema: "Anki-Import", bsp: f[2] ?? "", bspUebers: f[3] ?? "" })(db);
+    }
+  };
+  return { mutator, anzahl: zeilen.length };
+}
