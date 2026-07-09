@@ -27,6 +27,8 @@ export type LexikonEintrag = {
   aus?: string;       // Aussprache-Hinweis
   so?: string;        // Soranî-Variante
   q?: string[];       // Quellen-Marker: "starter" | "invers"
+  /** 📊 LX-067: Rang in der OpenSubtitles-Häufigkeitsliste (1 = häufigstes Wort). */
+  rang?: number;
 };
 
 type LexikonDatei = {

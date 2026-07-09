@@ -205,3 +205,16 @@ gefunden und geschlossen, plus additive Zusatzideen außerhalb der 100er-Liste:
 Alle Bausteine `tsc -b`/`oxlint`/`npm run build` grün, in isolierten
 Worktrees entwickelt (geteilte Arbeitskopie wird von einer parallelen
 Session aktiv genutzt — siehe `RED REDUR`-Chronik in `CLAUDE.md`).
+
+- **📊 Frequenz-Ranking** schließt `LX-067`: `tools/lexikon/frequenz-de.mjs`
+  matcht die deutschen Basis-Einträge gegen die OpenSubtitles-Häufigkeitsliste
+  (hermitdave/FrequencyWords 2018, CC-BY, 50k Wörter). Ergebnis: 5980 der
+  10 622 DE-Einträge tragen jetzt `rang` + geschätztes CEFR-`niveau` (vorher:
+  NULL deutsche Einträge mit Niveau!) nach derselben kumulativen Regel wie die
+  KU-Pipeline; das Lexikon ist nach Häufigkeit sortiert, wodurch die 🔍-Suche
+  und der Browse-Zustand automatisch die wichtigsten Wörter zuerst zeigen
+  (`sucheBasis` arbeitet in Insertion-Order — kein Runtime-Code nötig).
+  ⚠️ Nutzer-Wunsch „1 Million deutsche Wörter" ehrlich beantwortet: Wörter
+  OHNE Übersetzung sind keine lernbaren Einträge — Ranking/Niveau auf dem
+  vorhandenen übersetzten Bestand bringt echten Lernwert, Masse ohne
+  Übersetzungen wäre vorgetäuschter Inhalt.
