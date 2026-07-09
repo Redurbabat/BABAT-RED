@@ -266,6 +266,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                   showToast("📐 Neue Notiz aus Vorlage erstellt.");
                 }}
                 showToast={showToast}
+                onTag={(t) => { setTagFilter(t); setAktivId(null); }}
               />
             ) : (
               <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 24, textAlign: "center" }}>
@@ -281,7 +282,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 }
 
 function NotizEditor({ onNavigate,
-  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, showToast,
+  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, showToast, onTag,
 }: {
   notiz: WissenNotiz;
   alle: WissenNotiz[];
@@ -294,6 +295,7 @@ function NotizEditor({ onNavigate,
   onAusVorlage: () => void;
   showToast: (m: string) => void;
   onNavigate?: (tab: TabId) => void;
+  onTag?: (tag: string) => void;
 }) {
   const rueckLinks = backlinks(alle, notiz.titel).filter((n) => n.id !== notiz.id);
 
@@ -316,7 +318,14 @@ function NotizEditor({ onNavigate,
             style={{ flex: 1, minWidth: 160, fontWeight: 650, fontSize: 16 }}
           />
         ) : (
-          <h2 style={{ margin: 0, flex: 1, minWidth: 160 }}>{notiz.titel}</h2>
+          <h2 style={{ margin: 0, flex: 1, minWidth: 160 }}>
+            {notiz.titel}
+            {/* 500er #213: Backlinks-Zähler direkt am Titel */}
+            {rueckLinks.length > 0 && (
+              <span title={`${rueckLinks.length} Notizen verweisen hierauf`}
+                style={{ fontSize: 12, fontWeight: 600, opacity: 0.55, marginLeft: 8 }}>🔗 {rueckLinks.length}</span>
+            )}
+          </h2>
         )}
         <button onClick={() => onUpdate({ favorit: !notiz.favorit })} aria-label="Favorit">{notiz.favorit ? "⭐" : "☆"}</button>
         <select value={notiz.ordner} onChange={(e) => onUpdate({ ordner: e.target.value as WissenOrdner })} style={{ width: "auto" }}>
@@ -336,6 +345,12 @@ function NotizEditor({ onNavigate,
         <button onClick={onArchiv} aria-label="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
       </div>
 
+      {/* 500er #222: Duplikat-Warnung bei gleichem Titel */}
+      {bearbeiten && alle.some((n) => n.id !== notiz.id && !n.vorlage && n.titel.trim().toLowerCase() === notiz.titel.trim().toLowerCase()) && (
+        <div style={{ fontSize: 12, color: "#fbbf24", marginBottom: 6 }} data-e2e="titel-duplikat">
+          ⚠️ Es gibt schon eine Notiz mit diesem Titel — Wikilinks treffen dann die falsche.
+        </div>
+      )}
       {bearbeiten ? (
         <>
           <EditorToolbar notiz={notiz} alle={alle} onUpdate={onUpdate} showToast={showToast} />
@@ -362,7 +377,20 @@ function NotizEditor({ onNavigate,
 
       <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 12 }}>
         Erstellt {fmtDate(notiz.erstellt.slice(0, 10))} · Geändert {fmtDate(notiz.geaendert.slice(0, 10))}
-        {parseTags(notiz.inhalt).length > 0 && <> · {parseTags(notiz.inhalt).map((t) => `#${t}`).join(" ")}</>}
+        {/* 500er #204: Wortanzahl + Lesezeit */}
+        {(() => {
+          const worte = (notiz.inhalt.match(/\S+/g) ?? []).length;
+          return worte > 0 ? <> · {worte} Wörter · ~{Math.max(1, Math.ceil(worte / 200))} min</> : null;
+        })()}
+        {/* 500er #207: Tag-Klick filtert die Liste */}
+        {parseTags(notiz.inhalt).length > 0 && (
+          <> · {parseTags(notiz.inhalt).map((t) => (
+            <button key={t} onClick={() => onTag?.(t)} data-e2e="tag-chip"
+              style={{ background: "none", border: "none", color: "inherit", cursor: onTag ? "pointer" : "default", padding: "0 2px", fontSize: 11, textDecoration: "underline dotted" }}>
+              #{t}
+            </button>
+          ))}</>
+        )}
       </div>
 
       {rueckLinks.length > 0 && (
