@@ -11,6 +11,7 @@ import {
 } from "./services/LexisGraphService";
 import { SEED_EDGES, SEED_NODES } from "./data/seedKurmanci";
 import { SEED_DE_EDGES, SEED_DE_NODES } from "./data/seedDeutsch";
+import { SEED_A2_EDGES, SEED_A2_NODES } from "./data/seedKurmanciA2";
 import { leseLexis } from "../lexis/services/LexisService";
 import { PruefungPanel, SchwaechePanel, VorschlaegePanel } from "./components/GraphPanels";
 
@@ -79,6 +80,9 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           )}
           {!nodes.some((n) => n.id.startsWith("lgn_seed_de_")) && (
             <button className="wow-btn" data-e2e="seed-de" onClick={() => { update(seedPaket(SEED_DE_NODES, SEED_DE_EDGES)); showToast("🌱 Deutsch-A1-Startnetz eingespielt"); }}>🌱 Deutsch A1</button>
+          )}
+          {nodes.some((n) => n.id === "lgn_seed_gespraech") && !nodes.some((n) => n.id.startsWith("lgn_seed_a2_")) && (
+            <button className="wow-btn" data-e2e="seed-a2" onClick={() => { update(seedPaket(SEED_A2_NODES, SEED_A2_EDGES)); showToast("🌱 Kurmancî-A2-Netz angebaut (hängt an den A1-Meilensteinen)"); }}>🌱 Kurmancî A2</button>
           )}
           <button className="wow-btn" onClick={() => setNeuOffen(!neuOffen)}>＋ Knoten</button>
           <PortabelLeiste showToast={showToast}
