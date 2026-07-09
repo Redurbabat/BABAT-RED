@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { DB } from "../../../../database/schema";
 import { schlafStunden } from "../services/GesundheitService";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 📈 Wochenanalyse (PDF-Review Gesundheit) — 14-Tage-Verlauf für
@@ -8,8 +9,6 @@ import { schlafStunden } from "../services/GesundheitService";
  * (Tracking existiert dort längst — hier nur die fehlende
  * Visualisierung, Muster Lexis-Statistik-Balken).
  * ============================================================ */
-
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 function Balken({ werte, farbe, einheit, ziel }: { werte: { tag: string; wert: number }[]; farbe: string; einheit: string; ziel?: number }) {
   const max = Math.max(1, ziel ?? 0, ...werte.map((w) => w.wert));

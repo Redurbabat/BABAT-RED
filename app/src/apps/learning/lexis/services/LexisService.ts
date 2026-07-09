@@ -12,8 +12,9 @@ import type { SrsBewertung } from "../../lernen/services/LernenService";
 import { VOKAB_STARTER } from "../data/vokabular";
 import { LEXIKON_KURMANCI, WORT_LABOR } from "../data/lexikonKurmanci";
 import type { StarterWort } from "../data/lexikonKurmanci";
+import { iso } from "../../../../utils/date";
 
-const isoHeute = () => new Date().toISOString().slice(0, 10);
+const isoHeute = () => iso(new Date());
 
 function leereSprache(code: string): LexisSprache {
   return { code, woerter: [], streak: 0, letzterLerntag: "", xp: 0, alphabetGelernt: [] };

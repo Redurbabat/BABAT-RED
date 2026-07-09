@@ -40,7 +40,7 @@ function Karte({ s, onCheck, onEnd, onDelete }: {
         <span>{s.pct} %</span>
         <span>
           {!s.vorbei && <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }} onClick={onEnd}>Beenden</button>}{" "}
-          <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }} onClick={onDelete}>🗑</button>
+          <button className="wow-btn" aria-label="Challenge löschen" style={{ fontSize: 10.5, padding: "2px 8px" }} onClick={onDelete}>🗑</button>
         </span>
       </div>
     </div>

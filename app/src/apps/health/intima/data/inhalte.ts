@@ -453,7 +453,7 @@ export const QUIZ: Record<string, IntimaQuizFrage[]> = {
   ],
   verhuetung2: [
     { frage: "Was gibt der Pearl-Index an?", optionen: ["Die Kosten einer Methode", "Die Sicherheit einer Verhütungsmethode", "Die Farbe der Verpackung"], richtig: 1 },
-    { frage: "Welche Methode schützt zugleich vor vielen Infektionen?", optionen: ["Das Kondom", "Die Hormonspirale", "Zyklusbeobachtung"], richtig: 0 },
+    { frage: "Welche Methode kommt ganz ohne Hormone aus?", optionen: ["Das Kondom", "Die Pille", "Der Vaginalring"], richtig: 0 },
     { frage: "Was gilt für Notfallverhütung?", optionen: ["Sie ersetzt regelmäßige Verhütung", "Je früher, desto besser", "Sie wirkt immer 100 %"], richtig: 1 },
   ],
   sti2: [

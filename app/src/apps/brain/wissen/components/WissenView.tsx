@@ -1,5 +1,5 @@
 import type React from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { WissenNotiz, WissenOrdner } from "../../../../database/schema";
 import { fmtDate } from "../../../../utils/date";
@@ -49,8 +49,11 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
   const [aktivId, setAktivId] = useState<string | null>(null);
   const [bearbeiten, setBearbeiten] = useState(false);
 
-  // Vorlagen einmalig säen
-  if (!alle.some((n) => n.vorlage)) update(seedVorlagen());
+  // Vorlagen einmalig säen — im Effect, nie in der Render-Phase schreiben
+  useEffect(() => {
+    if (!alle.some((n) => n.vorlage)) update(seedVorlagen());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alle]);
 
   const notizen = useMemo(() => {
     let liste = alle;

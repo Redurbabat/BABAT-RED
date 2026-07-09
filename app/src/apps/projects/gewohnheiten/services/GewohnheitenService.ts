@@ -40,11 +40,14 @@ export function renameGewohnheit(id: string, name: string) {
   };
 }
 
-export function calcStreak(g: Gewohnheit): number {
-  const checks = g.checks || [];
+/** Aktuelle Serie — tolerant: heute noch offen? Dann zählt die Serie ab gestern
+ * weiter (EINE Semantik im ganzen OS; HealthOsService nutzt dieselbe Funktion). */
+export function calcStreak(g: Pick<Gewohnheit, "checks">): number {
+  const checks = new Set(g.checks || []);
   let s = 0;
   const d = new Date();
-  while (checks.includes(iso(d))) {
+  if (!checks.has(iso(d))) d.setDate(d.getDate() - 1);
+  while (checks.has(iso(d))) {
     s++;
     d.setDate(d.getDate() - 1);
   }

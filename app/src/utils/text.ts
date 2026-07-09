@@ -24,3 +24,8 @@ export function editDistance(a: string, b: string): number {
 export function normAntwort(s: string): string {
   return s.trim().toLowerCase().replace(/\s+/g, " ");
 }
+
+/** Regex-Sonderzeichen escapen — Pflicht, bevor Nutzertext in `new RegExp()` wandert. */
+export function regexEscape(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

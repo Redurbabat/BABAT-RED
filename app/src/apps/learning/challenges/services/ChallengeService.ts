@@ -1,6 +1,7 @@
 import type { DB, LernChallenge } from "../../../../database/schema";
 import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 🏁 RED Challenges (Blueprint LEX-007) — 30/60/100-Tage-Challenges.
@@ -14,8 +15,6 @@ export const CHALLENGE_VORLAGEN = [
   { titel: "60 Tage Lernen", icon: "🎓", tage: 60 },
   { titel: "100 Tage Konstanz", icon: "🔥", tage: 100 },
 ] as const;
-
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 /** Lesen (Render): niemals schreiben — leseRedOs liefert eine Kopie. */
 export function leseChallenges(db: DB): LernChallenge[] {

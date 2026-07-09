@@ -165,7 +165,6 @@ export const DOMAINS: NavDomain[] = [
       { tab: "universe", label: "Universum", icon: "🌌" },
       { tab: "verbunden", label: "Verbunden", icon: "🌌" },
       { tab: "digitaltwin", label: "Digital Twin", icon: "🪞" },
-      { tab: "anatomy", label: "Human", icon: "🧬" },
       { tab: "space", label: "Space", icon: "🚀" },
       { tab: "earth", label: "Earth", icon: "🌍" },
       { tab: "ocean", label: "Ocean", icon: "🌊" },
@@ -181,9 +180,9 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "redos", label: "RED OS", icon: "🖥" },
       { tab: "redmax", label: "RED MAX", icon: "🟥" },
-      { tab: "council", label: "Rat", icon: "🤖" },
+      { tab: "council", label: "Übersicht", icon: "🤖" },
       { tab: "redai", label: "RED AI", icon: "💬" },
-      { tab: "rat", label: "Council", icon: "⚖️" },
+      { tab: "rat", label: "Rat", icon: "⚖️" },
       { tab: "entscheidung", label: "Decision Sim", icon: "🎲" },
       { tab: "autopilot", label: "Autopilot", icon: "🛸" },
       { tab: "automationen", label: "Automationen", icon: "⚙️" },
@@ -219,8 +218,7 @@ export const DOMAINS: NavDomain[] = [
   {
     id: "settings", label: "Settings", shortLabel: "Settings", icon: "⚙️", accent: "#94a3b8", tone: "System & Look",
     module: [
-      { tab: "settings", label: "Übersicht", icon: "⚙️" },
-      { tab: "einstellungen", label: "Einstellungen", icon: "🛠" },
+      { tab: "settings", label: "Einstellungen", icon: "⚙️" },
       { tab: "fehlerlog", label: "Fehler-Log", icon: "🩺" },
       { tab: "module", label: "Module", icon: "🎚" },
       { tab: "leistung", label: "Leistung", icon: "📉" },
