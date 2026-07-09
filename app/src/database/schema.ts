@@ -553,6 +553,19 @@ export interface RedOs {
   /** 🍽 RED Wochenplan (Blueprint SPC-011) — Mahlzeitenplan: ISO-Datum →
    * Rezept-ID. Additiv/optional; selbstheilend im WochenplanService. */
   mealplan?: Record<string, string>;
+  /** 🎥 RED Creator (Blueprint SPC-014) — Content-Ideen + Plan.
+   * Additiv/optional; selbstheilend im CreatorService. */
+  contentIdeen?: ContentIdee[];
+}
+
+/** 🎥 Eine Content-Idee/geplanter Beitrag (Blueprint SPC-014, ohne KI). */
+export interface ContentIdee {
+  id: string;
+  titel: string;
+  plattform: string;   // YouTube/TikTok/Instagram/Blog …
+  status: "idee" | "geplant" | "produziert" | "veroeffentlicht";
+  datum: string;       // geplantes ISO-Datum oder ""
+  notiz: string;
 }
 
 /** 💼 Ein Kunde/Lead im CRM (Blueprint SPC-013, ohne KI). */

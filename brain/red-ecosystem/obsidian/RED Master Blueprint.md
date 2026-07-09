@@ -41,5 +41,9 @@ Ohne KI voll funktionsfähig · KI optional · [[RED Brain]] ist das Langzeitged
 - **Welle 5 (2026-07-09, gebaut ✅):** SPC-013 RED Business/CRM (`projects/business`) ·
   LEX-010 Word-Galaxy (`learning/wordgalaxy`, Canvas + utils/canvas-hash) ·
   SPC-011 Mealplan→Einkaufsliste (`projects/mealplan`)
-- **Welle 6 (offen):** LEX-004 Vokabel-CSV · LEX-009 Reader · BRN-010 Notiz-Ansichten ·
-  UI-007 adaptive UI · ARCH-012 Perf-Monitor · SPC-014 Creator
+- **Welle 6 (2026-07-09, gebaut ✅):** SPC-014 Content-Plan (`projects/creator`, Tab
+  `contentplan` — Tab `creator` war von ai/creator belegt!) · ARCH-012 Leistungs-Monitor
+  (`settings/leistung`)
+- **Offen (V2+/Future):** LEX-004 CSV · LEX-009 Reader · LEX-011 Immersion · BRN-010
+  Notiz-Ansichten · UI-007 adaptive UI · ARCH-009 Undo/Redo · ARCH-015 i18n · SPC-019+
+  Mail/Browser/Community · FUT-005+ AR/IoT/Marketplace

@@ -561,6 +561,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   prefers-reduced-motion respektiert) · 🍽 Mealplan (`projects/mealplan`, redOs.mealplan
   Datum→Rezept, Zutaten→Einkaufsliste dedupliziert). ⚠️ `projects/wochenplan` existierte
   schon (LERN-Wochenplan) — deshalb Modulname `mealplan`.
+- **Welle 6 (gleiche Session, nach PR #297-Merge):** 🎥 Content-Plan (`projects/creator`,
+  redOs.contentIdeen, Status-Pipeline Idee→geplant→produziert→veröffentlicht; ⚠️ Tab heißt
+  `contentplan`, weil Tab `creator` schon ai/creator gehört!) · 📉 Leistungs-Monitor
+  (`settings/leistung`, rein lesend: localStorage-Top-12, DB-Bereichs-Größen,
+  navigator.storage.estimate, 3,5-MB-Warnung). Damit sind ALLE ohne KI bau-baren
+  🆕-Posten P0–P2 der Matrix gebaut (14 neue Module); Rest = 🔧-Ausbau/L/XL/Future.
 
 ## graphify
 
