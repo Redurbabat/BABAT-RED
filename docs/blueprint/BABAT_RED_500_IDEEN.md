@@ -226,16 +226,16 @@
 201. ⚡ Notiz-Vorlagen-Galerie sichtbarer (heute versteckt)
 202. ⚡ Zuletzt bearbeitete Notizen im Knowledge-Home
 203. 🏗 Notiz-Verknüpfungs-Vorschläge beim Tippen ([[…-Autocomplete rank nach MemoryRank)
-204. ⚡ Wortanzahl+Lesezeit in der Notiz-Fußzeile
+204. ⚡ Wortanzahl+Lesezeit in der Notiz-Fußzeile ✅ W8
 205. ⚡ Checkbox-Fortschritt (3/7) am Notiz-Listeneintrag
 206. 🏗 Notiz-Zusammenführen (2 Notizen → eine, Versionen sichern)
-207. ⚡ #tag-Klick in Notiz filtert Liste sofort
+207. ⚡ #tag-Klick in Notiz filtert Liste sofort ✅ W8
 208. ⚡ Pin/Anheften wichtiger Notizen oben
 209. 🏗 Tabellen-Editor light (| Pipes | einfügen-Helfer)
 210. ⚡ Bild per URL einbetten (kein Upload — nur Link, Datenschutz-Hinweis)
-211. ⚡ Code-Block-Copy-Button
+211. ⚡ Code-Block-Copy-Button ✅ W8
 212. 🏗 Daily-Note-Streak + Kalender-Mini (welche Tage haben Notizen)
-213. ⚡ Backlinks-Zähler am Titel
+213. ⚡ Backlinks-Zähler am Titel ✅ W8
 214. ⚡ Notiz → Aufgabe extrahieren (– [ ] Zeilen als Todos übernehmen)
 215. 🏗 Vorlagen mit Variablen ({{datum}}, {{woche}})
 216. ⚡ Lange Notizen: Inhaltsverzeichnis aus ## automatisch
@@ -244,7 +244,7 @@
 219. ⚡ Export einzelne Notiz als .md mit Frontmatter ✅ (prüfen/verlinken)
 220. ⚡ Zuletzt gelöschte Notizen (Papierkorb-Anbindung auch für Notizen)
 221. 🏗 Lesemodus (Editor aus, sauber gesetzt)
-222. ⚡ Notiz-Duplikat-Warnung bei gleichem Titel
+222. ⚡ Notiz-Duplikat-Warnung bei gleichem Titel ✅ W8
 223. 🔮 Handschrift-Import (Foto → OCR-Sidecar → Notiz)
 224. ⚡ MOC-Vorlage-Knopf im Ordner (Auto-MOC existiert → sichtbarer)
 225. 🏗 Wochen-Review-Assistent führt durch 5 Fragen → Weekly-Note

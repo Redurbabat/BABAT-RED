@@ -1,5 +1,5 @@
 import type React from "react";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 
 /* ============================================================
  * Eigener Mini-Markdown-Renderer (bewusst ohne Bibliothek).
@@ -66,7 +66,7 @@ export function Markdown({ text, onWikilink, onToggleCheckbox }: Props) {
       i++;
       while (i < zeilen.length && !zeilen[i].startsWith("```")) code.push(zeilen[i++]);
       i++; // schließendes ```
-      bloecke.push(<pre key={key++}><code>{code.join("\n")}</code></pre>);
+      bloecke.push(<CodeBlock key={key++} code={code.join("\n")} />);
       continue;
     }
 
@@ -146,4 +146,23 @@ export function toggleCheckboxInText(text: string, zeilenIndex: number, neu: boo
   if (zeilenIndex < 0 || zeilenIndex >= zeilen.length) return text;
   zeilen[zeilenIndex] = zeilen[zeilenIndex].replace(/\[([ x])\]/, neu ? "[x]" : "[ ]");
   return zeilen.join("\n");
+}
+
+/* 📋 Codeblock mit Copy-Knopf (500er #211). */
+function CodeBlock({ code }: { code: string }) {
+  const [kopiert, setKopiert] = useState(false);
+  return (
+    <div style={{ position: "relative" }}>
+      <button
+        aria-label="Code kopieren"
+        onClick={() => {
+          void navigator.clipboard?.writeText(code);
+          setKopiert(true);
+          window.setTimeout(() => setKopiert(false), 1500);
+        }}
+        style={{ position: "absolute", top: 6, right: 6, fontSize: 11, padding: "2px 8px", opacity: 0.8 }}
+      >{kopiert ? "✓ kopiert" : "📋"}</button>
+      <pre><code>{code}</code></pre>
+    </div>
+  );
 }
