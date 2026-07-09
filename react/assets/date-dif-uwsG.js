@@ -1,0 +1,1 @@
+function e(e){return e.getFullYear()+`-`+String(e.getMonth()+1).padStart(2,`0`)+`-`+String(e.getDate()).padStart(2,`0`)}function t(e){if(!e)return``;let[t,n,r]=e.split(`-`);return`${r}.${n}.${t}`}function n(e){return new Date(e).toLocaleDateString(`de-DE`,{weekday:`long`})}export{e as n,n as r,t};

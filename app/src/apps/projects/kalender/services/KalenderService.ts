@@ -41,6 +41,13 @@ export function duplicateEvent(id: string) {
   };
 }
 
+/** Fügt bereits vollständige KalenderEvent-Objekte an (z.B. aus ICS-/CSV-Import). */
+export function importEvents(events: KalenderEvent[]) {
+  return (db: DB) => {
+    db.kalender.push(...events);
+  };
+}
+
 function addDays(d: Date, n: number): Date {
   const x = new Date(d);
   x.setDate(x.getDate() + n);

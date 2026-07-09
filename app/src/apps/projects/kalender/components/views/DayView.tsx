@@ -1,5 +1,6 @@
 import type { DB, KalenderEvent } from "../../../../../database/schema";
 import { dayHourSlots } from "../../services/KalenderGridService";
+import { longestFreeSlot } from "../../services/FreeTimeService";
 import { EventChip } from "../EventChip";
 
 interface DayViewProps {
@@ -12,6 +13,7 @@ interface DayViewProps {
 
 export function DayView({ db, dateIso, events, onHourClick, onEventClick }: DayViewProps) {
   const { ganztags, stunden } = dayHourSlots(dateIso, events);
+  const freieZeit = longestFreeSlot(events, dateIso);
 
   function catColor(id: string) {
     return db.kategorien.find((k) => k.id === id)?.color || "var(--muted-c)";
@@ -19,6 +21,11 @@ export function DayView({ db, dateIso, events, onHourClick, onEventClick }: DayV
 
   return (
     <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, overflow: "hidden" }}>
+      {freieZeit && (
+        <div style={{ padding: "6px 8px", fontSize: 12, opacity: 0.7, borderBottom: "1px solid #e5e4e7" }}>
+          🟢 Längste freie Zeit: {freieZeit.from} – {freieZeit.to}
+        </div>
+      )}
       {ganztags.length > 0 && (
         <div style={{ padding: 8, borderBottom: "1px solid #e5e4e7", background: "var(--panel-2)" }}>
           <div style={{ fontSize: 11, opacity: 0.7, marginBottom: 4 }}>Ganztägig</div>

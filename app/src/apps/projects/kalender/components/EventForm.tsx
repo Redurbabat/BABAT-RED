@@ -1,5 +1,7 @@
 import type { DB, KalenderEvent } from "../../../../database/schema";
 import type { NeuesEvent } from "../services/KalenderService";
+import { previewNextOccurrences } from "../services/RecurrencePreviewService";
+import { fmtDate } from "../../../../utils/date";
 
 const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
   none: "Keine",
@@ -61,6 +63,11 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
           <input type="date" value={form.recurUntil} onChange={(e) => onChange({ ...form, recurUntil: e.target.value })} placeholder="Wiederholen bis" />
         )}
       </div>
+      {form.recur !== "none" && form.date && (
+        <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>
+          Nächste Termine: {previewNextOccurrences({ date: form.date, recur: form.recur, recurUntil: form.recurUntil }, 4).map(fmtDate).join(" · ")}
+        </div>
+      )}
       <textarea
         placeholder="Notiz"
         value={form.note}
