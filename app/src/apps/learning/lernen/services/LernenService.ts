@@ -3,6 +3,7 @@ import { uid } from "../../../../database/store";
 import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
 import { ros } from "../../../brain/wissen/services/WissenService";
+import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
 
 /* ============================================================
  * RED OS — Lernen: der Weg zur Note 6.
@@ -61,6 +62,38 @@ export function delLernplan(id: string) {
   return (db: DB) => {
     ros(db).lernplan = ros(db).lernplan.filter((e) => e.id !== id);
   };
+}
+
+/** KI-Ziel-Lernplan (#1): aus einem freien Ziel einen Wochenplan generieren.
+ * Reine Ableitung über den KI-Choke-Point; gibt Roh-Einträge zurück (der Aufrufer
+ * legt sie via addLernplan an). Robuste JSON-Extraktion, klare Fehler. */
+export interface ZielPlanEintrag { thema: string; wochentag: number; minuten: number; }
+export async function kiZielPlan(db: DB, ziel: string): Promise<ZielPlanEintrag[]> {
+  if (ziel.trim().length < 4) throw new Error("Bitte ein konkretes Ziel angeben, z. B. in 4 Wochen fit für die Mathe-Prüfung.");
+  const system = [
+    "Du bist ein Lerncoach. Erstelle aus dem Ziel einen konkreten, verteilten Wochen-Lernplan.",
+    'Antworte AUSSCHLIESSLICH mit einem JSON-Array, jedes Element {"thema":"...","wochentag":0,"minuten":30}.',
+    "wochentag: 1=Mo, 2=Di, 3=Mi, 4=Do, 5=Fr, 6=Sa, 0=So. minuten zwischen 15 und 90.",
+    "4–8 Einträge, sinnvoll über die Woche verteilt. Deutsch. Kein Text ausser dem JSON-Array.",
+  ].join("\n");
+  const antwort = await ollamaEinzelAnfrage(db, system, `Ziel: ${ziel.slice(0, 400)}`);
+  const start = antwort.indexOf("[");
+  const ende = antwort.lastIndexOf("]");
+  if (start < 0 || ende <= start) throw new Error("Die KI hat keinen verwertbaren Plan geliefert. Ist ein KI-Anbieter eingerichtet (RED AI)?");
+  let roh: unknown;
+  try { roh = JSON.parse(antwort.slice(start, ende + 1)); } catch { throw new Error("Der KI-Plan war kein gültiges JSON. Versuch es nochmal."); }
+  if (!Array.isArray(roh)) throw new Error("Der KI-Plan hatte das falsche Format.");
+  const plan = roh
+    .map((e) => e as Record<string, unknown>)
+    .filter((e) => typeof e.thema === "string" && (e.thema as string).trim())
+    .map((e) => ({
+      thema: String(e.thema).slice(0, 80),
+      wochentag: Math.max(0, Math.min(6, Math.round(Number(e.wochentag) || 0))),
+      minuten: Math.max(15, Math.min(90, Math.round(Number(e.minuten) || 30))),
+    }))
+    .slice(0, 10);
+  if (!plan.length) throw new Error("Der KI-Plan enthielt keine gültigen Einträge.");
+  return plan;
 }
 
 export function lernplanHeute(plan: LernplanEintrag[], d = new Date()): LernplanEintrag[] {

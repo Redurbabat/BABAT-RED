@@ -15,6 +15,7 @@ import {
   addLernplan,
   delLernplan,
   lernplanHeute,
+  kiZielPlan,
   baueQuiz,
   speichereQuizErgebnis,
   anstehendePruefungen,
@@ -185,6 +186,7 @@ export function LernenView({ showToast }: { showToast: (msg: string) => void }) 
               })}
             </div>
           )}
+          <ZielPlanForm update={update} showToast={showToast} />
           <LernplanForm faecher={db.faecher || []} onAdd={(fachId, thema, tag, min) => { update(addLernplan(fachId, thema, tag, min)); showToast("✅ Lernplan-Eintrag angelegt."); }} />
         </div>
 
@@ -316,6 +318,34 @@ function LernplanForm({ faecher, onAdd }: { faecher: { id: string; name: string 
       </select>
       <input type="number" min={5} step={5} value={minuten} onChange={(e) => setMinuten(parseInt(e.target.value) || 30)} style={{ width: 70 }} aria-label="Minuten" />
       <button onClick={() => { if (fachId && thema.trim()) { onAdd(fachId, thema.trim(), tag, minuten); setThema(""); } }} style={{ background: "var(--accent-c)", color: "#fff" }}>＋</button>
+    </div>
+  );
+}
+
+/** #1: KI erzeugt aus einem freien Ziel einen Wochen-Lernplan (fügt Einträge hinzu). */
+function ZielPlanForm({ update, showToast }: { update: (m: (db: DB) => void) => void; showToast: (m: string) => void }) {
+  const [ziel, setZiel] = useState("");
+  const [busy, setBusy] = useState(false);
+  const generieren = async () => {
+    setBusy(true);
+    try {
+      const plan = await kiZielPlan(dbStore.getSnapshot(), ziel);
+      plan.forEach((e) => update(addLernplan("", e.thema, e.wochentag, e.minuten)));
+      showToast(`🎯 ${plan.length} Lernplan-Einträge aus deinem Ziel erstellt.`);
+      setZiel("");
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "KI-Plan fehlgeschlagen.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 10 }}>
+      <input placeholder="🎯 Ziel (z.B. In 4 Wochen fit für die Mathe-Prüfung)" value={ziel}
+        onChange={(e) => setZiel(e.target.value)} style={{ flex: 1, minWidth: 220 }} />
+      <button onClick={generieren} disabled={busy || ziel.trim().length < 4} style={{ background: "var(--accent-c)", color: "#fff" }}>
+        {busy ? "… KI plant" : "🎯 KI-Plan erstellen"}
+      </button>
     </div>
   );
 }
