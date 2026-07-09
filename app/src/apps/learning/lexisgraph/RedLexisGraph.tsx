@@ -7,8 +7,9 @@ import { ModulKopf, PortabelLeiste } from "../../../components/standard/ModulSta
 import { ladeJsonHerunter } from "../../../utils/portabel";
 import {
   MEISTER_SCHWELLE, addEdge, addNode, getEdges, getLearningPath, getNextRecommendedNodes,
-  deleteNode, getNodes, getPrerequisites, getUnlockedBy, importiereGraphJson, masteryVon, removeEdge, seedPaket, updateNode,
+  deleteNode, getNodes, getPrerequisites, getUnlockedBy, importiereGraphJson, masteryVon, pfadMinuten, removeEdge, seedPaket, updateEdge, updateNode,
 } from "./services/LexisGraphService";
+import { GraphMiniKarte } from "./components/GraphMiniKarte";
 import { SEED_EDGES, SEED_NODES } from "./data/seedKurmanci";
 import { SEED_DE_EDGES, SEED_DE_NODES } from "./data/seedDeutsch";
 import { SEED_A2_EDGES, SEED_A2_NODES } from "./data/seedKurmanciA2";
@@ -50,7 +51,11 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
   const [pfadVon, setPfadVon] = useState<string | null>(null);
   const [neuOffen, setNeuOffen] = useState(false);
   const [nTitel, setNTitel] = useState(""); const [nTyp, setNTyp] = useState<LexisGraphNodeTyp>("konzept");
+  const [nWarnung, setNWarnung] = useState(false); // LX-058
   const [prereqWahl, setPrereqWahl] = useState("");
+  const [archiv, setArchiv] = useState(false);     // LX-085
+  const [karteOffen, setKarteOffen] = useState(false); // LX-027
+  const [editKante, setEditKante] = useState<string | null>(null); // LX-056
 
   const nodes = getNodes(db);
   const sprachen = useMemo(() => [...new Set(nodes.map((n) => n.language))].sort(), [nodes]);
@@ -58,6 +63,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
   const s = suche.trim().toLowerCase();
   const gefiltert = nodes.filter((n) =>
     (!fSprache || n.language === fSprache) && (!fLevel || n.level === fLevel) && (!fTyp || n.type === fTyp) &&
+    (!archiv || masteryVon(db, n) < MEISTER_SCHWELLE) &&
     (!s || n.title.toLowerCase().includes(s) || n.tags.some((t) => t.toLowerCase().includes(s))));
   const aktiv = nodes.find((n) => n.id === aktivId) ?? null;
   const empfohlen = useMemo(() => getNextRecommendedNodes(db, 4), [db]);
@@ -101,9 +107,16 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             </select>
             <button className="wow-btn" data-e2e="knoten-anlegen" onClick={() => {
               if (!nTitel.trim()) return;
+              // LX-058: Duplikat-Warnung — erst warnen, zweiter Klick legt trotzdem an
+              const t = nTitel.trim().toLowerCase();
+              if (!nWarnung && nodes.some((n) => n.title.toLowerCase() === t)) {
+                setNWarnung(true);
+                showToast("⚠️ Ein Knoten mit diesem Titel existiert schon — nochmal klicken legt ihn trotzdem an");
+                return;
+              }
               update(addNode({ type: nTyp, title: nTitel.trim(), description: "", language: fSprache || "kurmanci", level: fLevel || "A1", tags: [], mastery: 0 }));
-              setNTitel(""); setNeuOffen(false); showToast("Knoten angelegt");
-            }}>Anlegen</button>
+              setNTitel(""); setNWarnung(false); setNeuOffen(false); showToast("Knoten angelegt");
+            }}>{nWarnung ? "Trotzdem anlegen" : "Anlegen"}</button>
           </div>
         )}
 
@@ -134,13 +147,39 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
               {(opts as string[]).map((o) => <option key={o} value={o}>{o}</option>)}
             </select>
           ))}
+          {/* LX-085: gemeisterte Knoten ausblendbar */}
+          <button className="wow-chip" data-e2e="archiv-toggle" aria-pressed={archiv} onClick={() => setArchiv(!archiv)}
+            style={{ cursor: "pointer", ...(archiv ? { outline: `1px solid ${AKZENT}` } : {}) }}>
+            {archiv ? "✅ ausgeblendet" : "✅ ausblenden"}
+          </button>
+          {/* LX-027: Mini-Karte umschalten */}
+          <button className="wow-chip" data-e2e="karte-toggle" aria-pressed={karteOffen} onClick={() => setKarteOffen(!karteOffen)}
+            style={{ cursor: "pointer", ...(karteOffen ? { outline: `1px solid ${AKZENT}` } : {}) }}>🗺 Karte</button>
           <span style={{ fontSize: 11.5, opacity: 0.55, alignSelf: "center" }}>{gefiltert.length} Knoten</span>
         </div>
+
+        {karteOffen && (
+          <div className="wow-card" style={{ padding: 10, marginBottom: 12 }}>
+            <GraphMiniKarte db={db} sichtbar={new Set(gefiltert.map((n) => n.id))} onOeffne={setAktivId} />
+            <div style={{ fontSize: 10.5, opacity: 0.5, marginTop: 4 }}>Ebenen = Voraussetzungs-Tiefe · 🟢 gemeistert · 🟡 in Arbeit · 🔴 schwach · Klick öffnet</div>
+          </div>
+        )}
 
         {pfad && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="lernpfad">
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
               <b style={{ fontSize: 12.5 }}>🧭 Lernpfad → {nodes.find((n) => n.id === pfadVon)?.title}</b>
+              {/* LX-062 + LX-084: Restaufwand + Tempo-Hinweis bei Ziel-Datum */}
+              <span style={{ fontSize: 11.5, opacity: 0.65 }} data-e2e="pfad-zeit">
+                ⏱ ~{pfadMinuten(db, pfad)} min übrig
+                {(() => {
+                  const ziel = nodes.find((n) => n.id === pfadVon);
+                  if (!ziel?.zielDatum) return null;
+                  const tage = Math.max(1, Math.ceil((new Date(ziel.zielDatum).getTime() - Date.now()) / 86_400_000));
+                  const offen = pfad.filter((n) => masteryVon(db, n) < MEISTER_SCHWELLE).length;
+                  return ` · 🎯 ${offen} Bausteine in ${tage} Tag${tage === 1 ? "" : "en"} (~${Math.ceil((offen / tage) * 7)}/Woche)`;
+                })()}
+              </span>
               <button className="wow-chip" onClick={() => setPfadVon(null)} style={{ cursor: "pointer" }}>✕ schließen</button>
             </div>
             <ol style={{ margin: "8px 0 0", paddingLeft: 20, fontSize: 12.5, lineHeight: 1.9 }}>
@@ -177,6 +216,15 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 8 }}>
               {aktiv.language} · {aktiv.level} · {aktiv.type}{aktiv.tags.length ? " · " + aktiv.tags.map((t) => "#" + t).join(" ") : ""}
             </div>
+            {/* LX-084: Ziel-Datum an Lernziel-Knoten */}
+            {aktiv.type === "lernziel" && (
+              <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8, fontSize: 12 }}>
+                <span style={{ opacity: 0.7 }}>🎯 Ziel-Datum:</span>
+                <input type="date" value={aktiv.zielDatum ?? ""} data-e2e="ziel-datum" aria-label="Ziel-Datum"
+                  onChange={(e) => update(updateNode(aktiv.id, { zielDatum: e.target.value || undefined }))}
+                  style={{ padding: "3px 8px", borderRadius: 8, fontSize: 12 }} />
+              </div>
+            )}
             <MasteryBalken wert={masteryVon(db, aktiv)} />
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "10px 0" }}>
               <button className="wow-btn" data-e2e="gelernt" onClick={() => alsGelernt(aktiv)}>✅ Als gelernt markieren</button>
@@ -209,8 +257,23 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
                   <div key={edge.id} style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4, flexWrap: "wrap" }}>
                     <span>{masteryVon(db, node) >= MEISTER_SCHWELLE ? "🟢" : "🔴"}</span>
                     <button onClick={() => setAktivId(node.id)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit", textDecoration: "underline" }}>{node.title}</button>
-                    <span className="wow-chip" style={{ fontSize: 10 }}>{edge.strength === "hard" ? "Pflicht" : "hilfreich"}</span>
-                    <span style={{ fontSize: 11, opacity: 0.55, flex: 1, minWidth: 120 }}>{edge.explanation}</span>
+                    {/* LX-056: Klick toggelt Pflicht ↔ hilfreich */}
+                    <button className="wow-chip" data-e2e="kante-staerke" title="Klick wechselt Pflicht/hilfreich"
+                      style={{ fontSize: 10, cursor: "pointer" }}
+                      onClick={() => update(updateEdge(edge.id, { strength: edge.strength === "hard" ? "soft" : "hard" }))}>
+                      {edge.strength === "hard" ? "Pflicht" : "hilfreich"}
+                    </button>
+                    {editKante === edge.id ? (
+                      <input autoFocus defaultValue={edge.explanation} data-e2e="kante-begruendung" aria-label="Begründung bearbeiten"
+                        style={{ flex: 1, minWidth: 140, fontSize: 11, padding: "2px 8px", borderRadius: 6 }}
+                        onBlur={(e) => { update(updateEdge(edge.id, { explanation: e.target.value.trim() || edge.explanation })); setEditKante(null); }}
+                        onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />
+                    ) : (
+                      <button data-e2e="kante-edit" title="Begründung bearbeiten" onClick={() => setEditKante(edge.id)}
+                        style={{ background: "none", border: "none", color: "inherit", fontSize: 11, opacity: 0.55, flex: 1, minWidth: 120, textAlign: "left", cursor: "text", padding: 0 }}>
+                        {edge.explanation} ✏️
+                      </button>
+                    )}
                     <button aria-label="Kante lösen" onClick={() => update(removeEdge(edge.id))} style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer" }}>🗑</button>
                   </div>
                 ))}
