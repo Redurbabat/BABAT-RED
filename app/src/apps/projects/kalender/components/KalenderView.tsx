@@ -9,27 +9,23 @@ import {
   deleteEvent,
   updateEvent,
   duplicateEvent,
-  importEvents,
   expandEvents,
   holidaysInRange,
   filterEvents,
   type NeuesEvent,
 } from "../services/KalenderService";
-import { monthMatrix, weekDays, addMonths, addWeeksToDate, addDaysToDate, type TagZelle } from "../services/KalenderGridService";
-import { exportIcs, parseIcs } from "../services/IcsService";
-import { exportCsv, parseCsv } from "../services/CsvService";
-import { buildPrintHtml } from "../services/PrintService";
+import { monthMatrix, weekDays, addMonths, addWeeksToDate, addDaysToDate } from "../services/KalenderGridService";
 import { findConflicts } from "../services/ConflictService";
 import { findDuplicateEvents } from "../services/DuplicateFinderService";
 import { birthdaysAsEvents } from "../services/GeburtstagsBridgeService";
 import { goalDeadlinesAsEvents } from "../services/ZieleBridgeService";
 import { remindersAsEvents } from "../services/ErinnerungenBridgeService";
 import { anwenden, type EventVorlage } from "../services/VorlagenService";
-import { buildMarkdown } from "../services/ExportMarkdownService";
 import { berechneJahreszeit, mondphase } from "../services/SeasonService";
 import { anwendenRoutine, type Routine } from "../services/RoutineService";
 import { suggestCategory } from "../services/AutoCategorizeService";
 import { tagHaeufigkeiten, filterByTag } from "../services/TagExtractionService";
+import { useKalenderExportImport } from "../hooks/useKalenderExportImport";
 import { MonthView } from "./views/MonthView";
 import { WeekView } from "./views/WeekView";
 import { DayView } from "./views/DayView";
@@ -69,16 +65,6 @@ const EMPTY: NeuesEvent = {
 const SYNTH_PREFIXES = ["geb_", "ziel_", "erin_"];
 function istVerbunden(id: string): boolean {
   return SYNTH_PREFIXES.some((p) => id.startsWith(p));
-}
-
-function downloadBlob(filename: string, content: string, mime: string) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 export function KalenderView({ showToast }: KalenderViewProps) {
@@ -219,22 +205,6 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     setShowForm(true);
   }
 
-  async function handleExportMarkdown() {
-    const tage = tagZellenFuerAktuelleAnsicht();
-    if (!tage) {
-      showToast("Markdown-Export funktioniert in Tag-, Wochen- oder Monatsansicht.");
-      return;
-    }
-    const markdown = buildMarkdown(headerLabel, tage, catName);
-    try {
-      await navigator.clipboard.writeText(markdown);
-      showToast("Markdown in Zwischenablage kopiert!");
-    } catch {
-      downloadBlob("kalender.md", markdown, "text/markdown");
-      showToast("Markdown-Datei heruntergeladen!");
-    }
-  }
-
   function navigate(delta: number) {
     if (view === "tag") setAnchor(addDaysToDate(anchor, delta));
     else if (view === "woche") setAnchor(addWeeksToDate(anchor, delta));
@@ -253,68 +223,6 @@ export function KalenderView({ showToast }: KalenderViewProps) {
       else next.add(catId);
       return next.size === db.kategorien.length ? null : next;
     });
-  }
-
-  function handleExportIcs() {
-    downloadBlob("kalender.ics", exportIcs(db.kalender), "text/calendar");
-    showToast("ICS-Export gespeichert!");
-  }
-
-  function handleExportCsv() {
-    downloadBlob("kalender.csv", exportCsv(db.kalender), "text/csv");
-    showToast("CSV-Export gespeichert!");
-  }
-
-  function handleImportFile(file: File) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const text = String(reader.result || "");
-      const isIcs = file.name.toLowerCase().endsWith(".ics") || text.includes("BEGIN:VCALENDAR");
-      const parsed = isIcs ? parseIcs(text) : parseCsv(text);
-      if (parsed.length === 0) {
-        showToast("Keine Termine gefunden.");
-        return;
-      }
-      update(importEvents(parsed));
-      showToast(`${parsed.length} Termine importiert!`);
-    };
-    reader.readAsText(file);
-  }
-
-  function tagZellenFuerAktuelleAnsicht(): TagZelle[] | null {
-    if (view === "monat") return monthMatrix(year, month, expandedAll, holidays).flat();
-    if (view === "woche") return weekDays(anchor, expandedAll, holidays);
-    if (view === "tag") {
-      return [
-        {
-          date: anchor,
-          inMonth: true,
-          isToday: anchor === today,
-          isWeekend: false,
-          events: expandedAll.filter((e) => e.date <= anchor && (e.endDate || e.date) >= anchor),
-          holidays: holidays.filter((h) => h.date === anchor),
-        },
-      ];
-    }
-    return null;
-  }
-
-  function handlePrint() {
-    const tage = tagZellenFuerAktuelleAnsicht();
-    if (!tage) {
-      showToast("Drucken funktioniert in Tag-, Wochen- oder Monatsansicht.");
-      return;
-    }
-    const html = buildPrintHtml(headerLabel, tage, catName);
-    const win = window.open("", "_blank");
-    if (!win) {
-      showToast("Popup wurde blockiert – bitte Popups erlauben.");
-      return;
-    }
-    win.document.write(html);
-    win.document.close();
-    win.focus();
-    win.print();
   }
 
   function catName(catId: string): string {
@@ -347,6 +255,21 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         : view === "agenda"
           ? "Nächste 365 Tage"
           : anchorDate.toLocaleDateString("de-DE", { day: "2-digit", month: "long", year: "numeric" });
+
+  const { handleExportIcs, handleExportCsv, handleImportFile, handlePrint, handleExportMarkdown } = useKalenderExportImport({
+    db,
+    update,
+    showToast,
+    view,
+    anchor,
+    today,
+    year,
+    month,
+    expandedAll,
+    holidays,
+    headerLabel,
+    catName,
+  });
 
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
