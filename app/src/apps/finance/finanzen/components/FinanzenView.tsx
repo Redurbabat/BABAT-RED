@@ -1,6 +1,7 @@
 import { useToast } from "../../../../hooks/useToast";
 import { Toast } from "../../../../components/Toast";
 import { FinanzUebersicht } from "./FinanzUebersicht";
+import { VermoegenPanel } from "./VermoegenPanel";
 import { FinanzAnalyse } from "./FinanzAnalyse";
 import { FinanzAiAnalyse } from "./FinanzAiAnalyse";
 import { KontenManager } from "./KontenManager";
@@ -26,6 +27,7 @@ export function FinanzenView() {
         </div>
         <FinanceMotionCard />
       </section>
+      <VermoegenPanel />
       <KontenManager showToast={showToast} />
       <FinanzUebersicht showToast={showToast} />
       <FinanzAnalyse />

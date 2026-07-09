@@ -43,6 +43,25 @@ export function deleteEintrag(id: string) {
   };
 }
 
+/** Bestehende Buchung korrigieren (Betrag/Typ/Kategorie/Datum/Notiz/Konto).
+ * id und quelle bleiben unverändert — die Herkunft der Buchung wird nie
+ * umgeschrieben. Kategorie-Korrektur wird gelernt wie bei addEintrag. */
+export function updateEintrag(id: string, patch: Partial<NeuerFinanzEintrag>) {
+  return (db: DB) => {
+    const e = db.finanzen.eintraege.find((x) => x.id === id);
+    if (!e) return;
+    if (patch.betrag !== undefined && patch.betrag > 0) e.betrag = patch.betrag;
+    if (patch.typ !== undefined) e.typ = patch.typ;
+    if (patch.date !== undefined && patch.date) e.date = patch.date;
+    if (patch.note !== undefined) e.note = patch.note;
+    if (patch.kontoId !== undefined) e.kontoId = patch.kontoId || undefined;
+    if (patch.kat !== undefined && patch.kat) {
+      e.kat = patch.kat;
+      lerneKategorie(e.note, patch.kat)(db);
+    }
+  };
+}
+
 export function setBudget(budget: number) {
   return (db: DB) => {
     db.finanzen.budget = budget;
