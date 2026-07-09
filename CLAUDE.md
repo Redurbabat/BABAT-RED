@@ -816,6 +816,28 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   CSV-Parser) bewusst verschoben (kleine Einzel-PRs, in 500er-Liste). E2E: eigener
   Fix-Test 7/7 + Smoke 27 Tabs/5 Flows grün; sw.js v68.
 
+- **Session 2026-07-09 „500er-Liste bauen" (PRs #357–#362, laufend):** Nutzer:
+  „Kannst du die 500 Ideen bauen" → Wellen-Kadenz wie bei der 100er-Liste
+  (5–8 Posten je PR, je E2E+Smoke, Status-Suffix ✅ W<N> bzw. ✅ existiert in
+  `docs/blueprint/BABAT_RED_500_IDEEN.md` pflegen!). Stand: **W1** Dashboard-
+  Widgets #1/#6/#7/#12/#15 (DashboardNeueWidgets.tsx, zuletztTabs.ts,
+  ZITATE→72; ⚠️ dabei echten Altdaten-Bug gefixt: `heileListen()` in
+  database/store.ts — Fach ohne noten[]/Gewohnheit ohne checks[] crashte
+  Home/Lernen/Statistik) · **W2** Shell #29/#39/#41/#42/#46 (Breadcrumb,
+  aria-current, 404-Karte in App.tsx, Fenstertitel, NachObenKnopf) ·
+  **W3** Lexis-Wortschatz #52/#57/#62/#69/#70 (Niveau-Chips im Basis-Lexikon,
+  Zufalls-Wort, Kopieren, Sortierung, exportiereAnkiTxt) · **W4** Training
+  #77/#78/#79/#90/#93 (Vorwahl-Bildschirm Session-Länge/Nur-Fällige —
+  startWortId überspringt ihn, Fehler-Schleife, Richtungs-Chip, Pausen-
+  Hinweis) · **W5** #357 Ziel-warum?-Feld (Schema additiv) + Gewohnheiten-
+  Feedback #372/#373 · **W6** Kalender #305 Geburtstags-Alter (parseGeb
+  liefert jahr) + #310 „+1h" im Formular; 7 Kalender-Posten als ✅ existiert
+  kuratiert. ⚠️ E2E-Fallen dieser Session: `#/dashboard` = Domänen-Home,
+  Widget-Dashboard = `#dashboard/dashboard`; Kalender-Geburtstage erst nach
+  Haken „verbundene Termine"; sw.js je Welle bumpen (aktuell v74). Weiter:
+  Wellen nach Bereichen (Reader/Recall/Brain/Finanzen/Health/Universum/
+  KI/Settings/Design), Status-Pflege in der 500er-Liste je Welle.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

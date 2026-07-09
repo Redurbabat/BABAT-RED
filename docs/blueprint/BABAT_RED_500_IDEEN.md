@@ -142,12 +142,12 @@
 125. 🏗 Auto-Knoten aus Prüfungs-Themen (Schule-Fach → thema-Knoten je Prüfung)
 
 ## F · Reader & Inhalte (126–150)
-126. ⚡ Lesezeichen: Scroll-Position je gespeichertem Text merken
-127. ⚡ Schriftgröße/Zeilenhöhe-Regler im Reader
-128. ⚡ Serifen-Font-Option für lange Texte
+126. ⚡ Lesezeichen: Scroll-Position je gespeichertem Text merken ✅ existiert (setzeLesePosition)
+127. ⚡ Schriftgröße/Zeilenhöhe-Regler im Reader ✅ W7
+128. ⚡ Serifen-Font-Option für lange Texte ✅ W7
 129. ⚡ Klick-Wort: „ins Training"-Direktknopf neben „＋ Lexis"
 130. 🏗 Unbekannte Wörter der Sitzung als Liste sammeln → Bulk-Übernahme
-131. ⚡ Gelesen-Fortschritt % je Bibliothekstext (persistiert)
+131. ⚡ Gelesen-Fortschritt % je Bibliothekstext (persistiert) ✅ existiert (%-Anzeige)
 132. 🏗 B2-Texte schreiben (4 Stück: Arbeit, Politik light, Geschichte, Technik)
 133. ⚡ Vorlese-Modus: Text absatzweise vorlesen (bestehendes TTS)
 134. ⚡ Wortdichte-Anzeige: neue Wörter im Text farblich hinterlegen (Toggle)
@@ -156,15 +156,15 @@
 137. ⚡ Reader-Statistik: gelesene Wörter/Woche in Lexis-Statistik einblenden
 138. 🏗 Lesetext → Lückentext-Generator (jedes 7. bekannte Wort)
 139. ⚡ Text teilen als .md-Download
-140. ⚡ Zuletzt-gelesen-Chip oben (1-Klick zurück in den Text)
+140. ⚡ Zuletzt-gelesen-Chip oben (1-Klick zurück in den Text) ✅ W7
 141. 🏗 Karaoke-Lesen: TTS liest, Wort-Highlight läuft mit
 142. ⚡ Bibliothek: Niveau-Filter-Chips (A1/A2/B1)
 143. ⚡ „Text zu schwer?"-Hinweis mit Link auf leichteren (Quote <40 %)
 144. 🔮 RSS-Import kurdischer Nachrichten via Crawl4AI-Sidecar
 145. ⚡ Reader-Notiz am Text (verknüpft die #lesetext-Notiz)
 146. 🏗 Vokabel-Vorschau vor dem Lesen: 10 seltenste Wörter des Texts vorab lernen
-147. ⚡ Dyslexie-freundliche Option (Buchstabenabstand+)
-148. ⚡ Reader im Vollbild (F-Taste)
+147. ⚡ Dyslexie-freundliche Option (Buchstabenabstand+) ✅ W7
+148. ⚡ Reader im Vollbild (F-Taste) ✅ W7 (⛶-Knopf)
 149. 🏗 Eigene Texte kategorisieren (Ordner-Chips: Lieder/Artikel/Briefe)
 150. 🔮 PDF-Text-Import via Stirling-Sidecar (OCR-Route existiert)
 
