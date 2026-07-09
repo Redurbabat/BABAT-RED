@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { formatCHF } from "../../../../utils/format";
 import { fmtDate, iso } from "../../../../utils/date";
-import { kategorienAnalyse, monatsBericht, monatsTrend, verfuegbareMonate } from "../services/FinanzenService";
+import { kategorienAnalyse, monatsBericht, monatsTrend, verfuegbareMonate, toggleKategorieFix, fixVariabelSplit } from "../services/FinanzenService";
 
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 
@@ -12,7 +12,7 @@ function monatLabel(m: string): string {
 }
 
 export function FinanzAnalyse() {
-  const [db] = useDB();
+  const [db, update] = useDB();
   const eintraege = db.finanzen.eintraege;
   const aktuellerMonat = iso(new Date()).slice(0, 7);
   const monate = verfuegbareMonate(eintraege);
@@ -21,6 +21,8 @@ export function FinanzAnalyse() {
   const analyse = kategorienAnalyse(eintraege, monat);
   const bericht = monatsBericht(eintraege, monat, analyse);
   const budget = db.finanzen.budget || 0;
+  const fixKats = db.finanzen.kategorienFix || {};
+  const { fix, variabel } = fixVariabelSplit(eintraege, fixKats, monat);
 
   return (
     <div className="panel">
@@ -76,13 +78,30 @@ export function FinanzAnalyse() {
         </div>
       )}
 
+      {/* Fix vs. Variabel */}
+      {(fix > 0 || variabel > 0) && (
+        <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 12 }}>
+          Fixkosten <strong style={{ color: "var(--text-c)" }}>{formatCHF(fix)}</strong>
+          {" · "}Variabel <strong style={{ color: "var(--text-c)" }}>{formatCHF(variabel)}</strong>
+          {fix + variabel > 0 && <> ({Math.round((fix / (fix + variabel)) * 100)}% fix)</>}
+          {" — "}📌 an einer Kategorie markiert sie als Fixkosten.
+        </div>
+      )}
+
       {/* Kategorien-Balken */}
       {analyse.length ? (
         <div>
           {analyse.map((k) => (
             <div key={k.kat} style={{ marginBottom: 8 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 3 }}>
-                <span>{k.kat}</span>
+                <span>
+                  <button
+                    onClick={() => update(toggleKategorieFix(k.kat))}
+                    title={fixKats[k.kat] ? "Fixkosten-Markierung entfernen" : "Als Fixkosten markieren"}
+                    style={{ border: "none", background: "none", cursor: "pointer", padding: 0, marginRight: 4, opacity: fixKats[k.kat] ? 1 : 0.3 }}
+                  >📌</button>
+                  {k.kat}
+                </span>
                 <span style={{ color: "var(--muted-c)" }}>{formatCHF(k.summe)} · {k.anteil}%</span>
               </div>
               <div style={{ height: 5, background: "var(--panel-2)", borderRadius: 99 }}>

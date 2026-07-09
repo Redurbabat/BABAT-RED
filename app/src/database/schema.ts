@@ -1103,6 +1103,9 @@ export interface FinanzenState {
   /** Optional/additiv — alte DBs ohne Konten funktionieren unverändert weiter
    * (Einträge ohne kontoId gelten als "kein Konto zugewiesen"). */
   konten?: FinKonto[];
+  /** Kategorien, die als Fixkosten markiert sind (Miete, Versicherung …) —
+   * für die Fix-vs-Variabel-Aufteilung in der Analyse. Optional/additiv. */
+  kategorienFix?: Record<string, boolean>;
 }
 
 export interface Schuld {
@@ -1133,6 +1136,11 @@ export interface SparZiel {
   name: string;
   ziel: number;
   aktuell: number;
+  /** Sparplan: geplanter Monatsbeitrag (optional/additiv). Kein Automatismus —
+   * RED erinnert nur; die Einzahlung bestätigt der Nutzer selbst. */
+  monatlich?: number;
+  /** "YYYY-MM" der letzten Einzahlung — Anker für den Fällig-Hinweis. */
+  letzteEinzahlungYm?: string;
 }
 
 export interface InvestKonto {
