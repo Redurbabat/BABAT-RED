@@ -37,7 +37,10 @@ function fuerOllama(messages: ChatMessage[]): unknown[] {
   });
 }
 
-export function baueSystemPrompt(agent: RedAgent, db: DB): string {
+/** `frage` (optional): die aktuelle Nutzeranfrage — wenn bekannt, wählt baueKontext()
+ * relevante statt ALLER Langzeit-Fakten aus (RAG-artige Auswahl, siehe MemoryService).
+ * Planner-/Rat-/Builder-Aufrufe ohne konkrete Frage lassen es weg (unverändertes Verhalten). */
+export function baueSystemPrompt(agent: RedAgent, db: DB, frage?: string): string {
   // Doktrin = verdichtetes Betriebshandbuch aus brain/agents (data/doktrin.ts).
   const doktrin = DOKTRIN[agent.id];
   return [
@@ -51,7 +54,7 @@ export function baueSystemPrompt(agent: RedAgent, db: DB): string {
     doktrin ? `--- DEIN BETRIEBSHANDBUCH (Kurzfassung${agent.handbuch ? ` von brain/agents/${agent.handbuch}` : ""}) ---\n${doktrin}` : "",
     (() => { const pp = persoenlichkeitPrompt(db); return pp ? `--- PERSÖNLICHKEIT (vom Nutzer definiert) ---\n${pp}` : ""; })(),
     `Allgemeine Regeln: Antworte IMMER auf Deutsch. Erfinde keine Daten. Bei großen Entscheidungen: Alternativen + Empfehlung, dann fragen.`,
-    `\n--- KONTEXT (Gedächtnis) ---\n${baueKontext(db)}`,
+    `\n--- KONTEXT (Gedächtnis) ---\n${baueKontext(db, frage)}`,
   ].filter(Boolean).join("\n\n");
 }
 
@@ -545,7 +548,7 @@ export async function chatMitAgent(
     ? [{ type: "text", text: frage || "Bitte analysiere dieses Bild." }, ...bilder.map((url) => ({ type: "image_url" as const, image_url: { url } }))]
     : frage;
   const messages: ChatMessage[] = [
-    { role: "system", content: baueSystemPrompt(agent, db) },
+    { role: "system", content: baueSystemPrompt(agent, db, frage) },
     ...verlauf.slice(-12),
     { role: "user", content: userContent },
   ];

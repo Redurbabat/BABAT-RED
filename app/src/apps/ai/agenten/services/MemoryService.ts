@@ -3,6 +3,7 @@ import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
 import { kalenderwoche, leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
 import { coreSnapshot, snapshotAlsText } from "../../../../core/CoreSnapshot";
+import { sucheRelevant } from "../../../../utils/textRelevanz";
 
 /* ============================================================
  * RED OS — Gedächtnis (siehe brain/MEMORY.md)
@@ -61,15 +62,30 @@ export function speichereWochenZusammenfassung(zusammenfassung: string) {
   };
 }
 
+/* Fakten-Liste ab dieser Größe wird gegen die aktuelle Frage relevanzsortiert statt
+ * komplett eingefügt — darunter lohnt sich die Filterung nicht (alles passt sowieso). */
+const FAKTEN_RELEVANZ_SCHWELLE = 8;
+const FAKTEN_TOP_N = 8;
+
 /** Kontext-Block für Agenten-Anfragen (siehe brain/MEMORY.md).
  * Seit R2 zusätzlich mit Live-Kennzahlen aus der Core-Read-API —
- * consent-gefiltert, nur Aggregate (core/CoreSnapshot.ts). */
-export function baueKontext(db: DB): string {
+ * consent-gefiltert, nur Aggregate (core/CoreSnapshot.ts).
+ * `frage` (optional): wenn gesetzt und die Langzeit-Fakten die Schwelle überschreiten,
+ * werden nur die zur Frage relevantesten Fakten eingefügt (BM25, lokal, kein Server) —
+ * statt blind ALLE Fakten für jede Anfrage mitzuschicken. Ohne `frage` (z. B. Planner-/
+ * CEO-Kontexte ohne konkrete Nutzerfrage) bleibt das Verhalten wie zuvor: alles rein. */
+export function baueKontext(db: DB, frage?: string): string {
   const m = leseRedOs(db).memory;
   const teile: string[] = [];
   teile.push(`Nutzer: ${db.profil.name || "Ich"} — Elektriker, Ziel: alle Schulfächer auf Note 6. Sprache: Deutsch.`);
   teile.push("Aktuelle Kennzahlen (nur freigegebene Bereiche):\n" + snapshotAlsText(coreSnapshot(db)));
-  if (m.langzeit.length) teile.push("Fakten:\n" + m.langzeit.map((f) => `- ${f.text}`).join("\n"));
+  if (m.langzeit.length) {
+    const relevant = frage && m.langzeit.length > FAKTEN_RELEVANZ_SCHWELLE
+      ? sucheRelevant(m.langzeit, frage, (f) => f.text).slice(0, FAKTEN_TOP_N)
+      : m.langzeit;
+    const gezeigt = relevant.length ? relevant : m.langzeit; // Frage traf keinen Fakten-Begriff ⇒ nicht leer zeigen
+    teile.push("Fakten:\n" + gezeigt.map((f) => `- ${f.text}`).join("\n"));
+  }
   const woche = m.mittelfristig[0];
   if (woche) teile.push(`Diese Woche (${woche.woche}): ${woche.zusammenfassung}`);
   const letzte = m.kurzzeit.slice(0, 10);
