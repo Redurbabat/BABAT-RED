@@ -72,6 +72,7 @@ const LexisView = lazy(() => import("../apps/learning/lexis/components/LexisView
 const RedRecall = lazy(() => import("../apps/learning/recall/RedRecall").then((m) => ({ default: m.RedRecall })));
 const RedExam = lazy(() => import("../apps/learning/exam/RedExam").then((m) => ({ default: m.RedExam })));
 const RedPath = lazy(() => import("../apps/learning/path/RedPath").then((m) => ({ default: m.RedPath })));
+const RedLernstoff = lazy(() => import("../apps/learning/lernstoff/RedLernstoff").then((m) => ({ default: m.RedLernstoff })));
 const RedIntima = lazy(() => import("../apps/health/intima/RedIntima").then((m) => ({ default: m.RedIntima })));
 const RedDiscover = lazy(() => import("../apps/home/discover/RedDiscover").then((m) => ({ default: m.RedDiscover })));
 const RedMemory = lazy(() => import("../apps/brain/memory/RedMemory").then((m) => ({ default: m.RedMemory })));
@@ -178,6 +179,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   recall: (c) => <RedRecall showToast={c.showToast} onNavigate={c.navigate} />,
   exam: (c) => <RedExam showToast={c.showToast} onNavigate={c.navigate} />,
   path: (c) => <RedPath showToast={c.showToast} onNavigate={c.navigate} />,
+  lernstoff: (c) => <RedLernstoff showToast={c.showToast} onNavigate={c.navigate} />,
   intima: (c) => <RedIntima showToast={c.showToast} onNavigate={c.navigate} />,
   discover: (c) => <RedDiscover showToast={c.showToast} onNavigate={c.navigate} />,
   memory: (c) => <RedMemory showToast={c.showToast} onNavigate={c.navigate} />,

@@ -105,6 +105,7 @@ export type TabId =
   | "recall"
   | "exam"
   | "path"
+  | "lernstoff"
   | "intima"
   | "discover"
   | "memory"
@@ -222,6 +223,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   recall: "learning",
   exam: "learning",
   path: "learning",
+  lernstoff: "learning",
   sprachen: "learning",
   lexis: "learning",
   realm: "dashboard",

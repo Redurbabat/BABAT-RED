@@ -49,6 +49,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "flashcards", label: "Karten", icon: "🃏" },
       { tab: "recall", label: "Recall", icon: "🔁" },
       { tab: "path", label: "Pfad", icon: "🧭" },
+      { tab: "lernstoff", label: "Lernstoff", icon: "📥" },
       { tab: "exam", label: "Prüfung", icon: "📝" },
       { tab: "pruefungscoach", label: "Coach", icon: "🎯" },
       { tab: "tutor", label: "Tutor", icon: "👨‍🏫" },
