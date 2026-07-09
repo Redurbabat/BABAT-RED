@@ -120,6 +120,8 @@ export interface Ziel {
   milestones: Milestone[];
   done: boolean;
   date: string;
+  /** 500er #357 — „Warum will ich das?" (Motivation bei Durchhängern, additiv). */
+  warum?: string;
 }
 
 export interface Buch {

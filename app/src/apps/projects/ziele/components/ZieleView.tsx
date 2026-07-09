@@ -16,6 +16,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
   const [frist, setFrist] = useState("");
   const [pct, setPct] = useState("0");
   const [milestonesText, setMilestonesText] = useState("");
+  const [warum, setWarum] = useState(""); // 500er #357
 
   const ziele = db.ziele;
   const aktiv = ziele.filter((z) => !z.done);
@@ -26,12 +27,13 @@ export function ZieleView({ showToast }: ZieleViewProps) {
       showToast("Bitte Ziel eingeben.");
       return;
     }
-    update(addZiel({ txt, kat, frist, pct: parseInt(pct) || 0, milestonesText }));
+    update(addZiel({ txt, kat, frist, pct: parseInt(pct) || 0, milestonesText, warum }));
     setTxt("");
     setKat("");
     setFrist("");
     setPct("0");
     setMilestonesText("");
+    setWarum("");
   }
 
   function handleDelete(id: string) {
@@ -69,6 +71,13 @@ export function ZieleView({ showToast }: ZieleViewProps) {
           value={milestonesText}
           onChange={(e) => setMilestonesText(e.target.value)}
           style={{ minHeight: 60, width: "100%", marginBottom: 8 }}
+        />
+        <input
+          placeholder="💜 Warum will ich das? (Motivation für Durchhänger)"
+          value={warum}
+          onChange={(e) => setWarum(e.target.value)}
+          aria-label="Warum-Feld"
+          style={{ width: "100%", marginBottom: 8 }}
         />
         <button onClick={handleAdd}>🎯 Ziel setzen</button>
       </div>
@@ -120,6 +129,10 @@ function ZielCard({
             <div style={{ fontSize: 12, marginTop: 3 }}>
               {daysLeft !== null ? (daysLeft > 0 ? `⏳ Noch ${daysLeft} Tage` : daysLeft === 0 ? "📅 Heute!" : "⌛ Überfällig") : ""} · {fmtDate(z.frist)}
             </div>
+          )}
+          {/* 500er #357: Motivation sichtbar — gerade bei wenig Fortschritt */}
+          {z.warum && !z.done && (
+            <div style={{ fontSize: 12, marginTop: 3, fontStyle: "italic", opacity: 0.75 }}>💜 {z.warum}</div>
           )}
         </div>
         <div style={{ display: "flex", gap: 5 }}>
