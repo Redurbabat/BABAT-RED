@@ -176,9 +176,9 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
         </div>
       </WowSection>
 
-      {/* 🔴 Versions-Fuß — entspricht dem GitHub-Release-Tag */}
+      {/* 🔴 Versions-Fuß — entspricht dem GitHub-Release-Tag (+ Schema, 500er #432) */}
       <div style={{ textAlign: "center", padding: "18px 0 8px", opacity: 0.5, fontSize: 12 }}>
-        BABAT RED · <strong>{RED_VERSION}</strong> · Personal OS
+        BABAT RED · <strong>{RED_VERSION}</strong> · Personal OS · Daten-Schema v4
       </div>
     </div>
   );

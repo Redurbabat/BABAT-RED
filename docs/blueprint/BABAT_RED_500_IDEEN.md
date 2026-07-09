@@ -469,10 +469,10 @@
 426. ⚡ Backup-Erinnerung: 7-Tage-Banner auch als Nav-Badge auf Settings
 427. ⚡ Restore-Probe: „Backup testen" liest Datei und zeigt Inhalt-Zusammenfassung
 428. 🏗 Selektiver Restore (nur Bereich X aus Backup)
-429. ⚡ Export-Verlauf: wann wurde zuletzt exportiert (Liste 5)
+429. ⚡ Export-Verlauf: wann wurde zuletzt exportiert (Liste 5) ✅ W9
 430. ⚡ localStorage-Füllstand-Ampel im Leistungs-Monitor prominenter
 431. 🏗 IDB-Migration Stufe 2: größte Bereiche (Notizen-Inhalte) optional in IDB (Opt-in, reversibel)
-432. ⚡ Schema-Version im Über-Dialog anzeigen
+432. ⚡ Schema-Version im Über-Dialog anzeigen ✅ W9 (Versions-Fuß)
 433. ⚡ Datenpaket: Bereichs-Checkliste mit Größen (KB je Datei)
 434. 🏗 Verschlüsselter Voll-Export (Passwort → AES-GCM, wie Tresor-Muster) als EINE .redbackup-Datei
 435. ⚡ Import .redbackup mit Vorschau + Merge/Ersetzen-Wahl
@@ -487,10 +487,10 @@
 444. ⚡ Gerät-Name für Sync-Logs (frei benennbar)
 445. ⚡ Datenschutz-Seite: „Was verlässt das Gerät wann" tabellarisch ✅ausbauen
 446. 🏗 Session-Export für Umzug: QR-Serie? → nein (Größe); stattdessen Datei+Anleitung
-447. ⚡ Fehler-Log: Export-Knopf (für Bug-Reports an sich selbst)
+447. ⚡ Fehler-Log: Export-Knopf (für Bug-Reports an sich selbst) ✅ W9
 448. ⚡ SW-Update-Banner: „Neue Version — neu laden" (statt stilles Warten)
 449. 🔮 E2E-Sync für Graph/Lexis-Lernstand separat (kleines Delta statt Voll-DB)
-450. ⚡ Backup-Dateiname mit Gerätename+Version
+450. ⚡ Backup-Dateiname mit Gerätename+Version ✅ W9
 
 ## S · Performance, Technik, A11y & Mobile (451–475)
 451. ⚡ Lexikon-Fetch: AbortController bei Sprachwechsel (Doppel-Ladungen sparen)
