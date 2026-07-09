@@ -145,6 +145,9 @@ const RedPrompts = lazy(() => import("../apps/ai/prompts/RedPrompts").then((m) =
 const RedNotizVersionen = lazy(() => import("../apps/brain/versionen/RedNotizVersionen").then((m) => ({ default: m.RedNotizVersionen })));
 const RedModulManager = lazy(() => import("../apps/settings/module/RedModulManager").then((m) => ({ default: m.RedModulManager })));
 const RedReisen = lazy(() => import("../apps/home/reisen/RedReisen").then((m) => ({ default: m.RedReisen })));
+const RedBusiness = lazy(() => import("../apps/projects/business/RedBusiness").then((m) => ({ default: m.RedBusiness })));
+const RedWordGalaxy = lazy(() => import("../apps/learning/wordgalaxy/RedWordGalaxy").then((m) => ({ default: m.RedWordGalaxy })));
+const RedMealplan = lazy(() => import("../apps/projects/mealplan/RedMealplan").then((m) => ({ default: m.RedMealplan })));
 const RedMentor = lazy(() => import("../apps/brain/mentor/RedMentor").then((m) => ({ default: m.RedMentor })));
 const RedShadow = lazy(() => import("../apps/brain/muster/RedShadow").then((m) => ({ default: m.RedShadow })));
 const RedBookLink = lazy(() => import("../apps/brain/lesestoff/RedBookLink").then((m) => ({ default: m.RedBookLink })));
@@ -267,6 +270,9 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   versionen: (c) => <RedNotizVersionen showToast={c.showToast} />,
   module: (c) => <RedModulManager showToast={c.showToast} />,
   reisen: (c) => <RedReisen showToast={c.showToast} />,
+  business: (c) => <RedBusiness showToast={c.showToast} />,
+  wordgalaxy: (c) => <RedWordGalaxy onNavigate={c.navigate} />,
+  mealplan: (c) => <RedMealplan showToast={c.showToast} onNavigate={c.navigate} />,
   mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
   muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,
   lesestoff: (c) => <RedBookLink showToast={c.showToast} onNavigate={c.navigate} />,

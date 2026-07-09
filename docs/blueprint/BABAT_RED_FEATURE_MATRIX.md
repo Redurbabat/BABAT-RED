@@ -60,9 +60,9 @@
 | SPC-008 | Dokumente (IDB) + PDF-Tools (Sidecar) | P1 | M | documents | Ja | Nein | V1 | ✅ |
 | SPC-009 | RED Inventar (Haushalt/Garantien/QR) | P1 | M | projects | Ja | Nein | V1 | ✅ |
 | SPC-010 | RED Mobility (Fahrtenbuch/Service) | P2 | M | projects | Ja | Nein | V2 | 🔧 |
-| SPC-011 | Mahlzeitenplan → Einkaufsliste | P2 | M | projects | Ja | Ja | V2 | 🔧 |
+| SPC-011 | Mahlzeitenplan → Einkaufsliste | P2 | M | projects | Ja | Ja | V2 | ✅ |
 | SPC-012 | RED Markets (Watchlist/Journal, Paper) | P2 | L | finance | Ja | Ja | V2 | 🔧 |
-| SPC-013 | RED Business/CRM (Kunden/Angebote/KPI) | P2 | L | projects | Ja | Ja | V2 | 🆕 |
+| SPC-013 | RED Business/CRM (Kunden/Angebote/KPI) | P2 | L | projects | Ja | Ja | V2 | ✅ |
 | SPC-014 | RED Creator (Content-Kalender/Ideen) | P2 | L | projects | Ja | Ja | V2 | 🆕 |
 | SPC-015 | RED Atlas (Karte/Routen/Wetter) | P1 | L | home | Ja | Nein | V1 | ✅ |
 | SPC-016 | Reisen (Checklisten/Budget/Journal) | P2 | M | home | Ja | Nein | V2 | ✅ |
@@ -124,7 +124,7 @@
 | LEX-007 | Challenge-Builder (30/60/100 Tage) | P1 | M | learning | Ja | Nein | V1 | ✅ |
 | LEX-008 | Exam-Center (Goethe/DELF/TOEFL-Pläne) | P2 | M | learning | Ja | Nein | V2 | 🔧 |
 | LEX-009 | Bücher-Reader mit Klick-Wörterbuch | P2 | L | learning | Ja | Nein | V2 | 🆕 |
-| LEX-010 | Word-Galaxy/Heatmap/Grammar-Tree | P2 | M | learning | Ja | Nein | V2 | 🆕 |
+| LEX-010 | Word-Galaxy/Heatmap/Grammar-Tree | P2 | M | learning | Ja | Nein | V2 | ✅ |
 | LEX-011 | Immersion-Mode (10→100 % UI) | P2 | L | alle | Ja | Ja | V2 | 🆕 |
 | LEX-012 | Wort-Scanner aus Notizen | P1 | M | brain | Ja | Nein | V1 | ✅ |
 | LEX-013 | Tagesplan/Nachschub (heutePlan) | P0 | M | learning | Ja | Nein | MVP | ✅ |
