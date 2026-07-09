@@ -21,6 +21,14 @@ import { wendeFilterAn } from "../services/FilterKriterienService";
 import { filterFuerFeiertagsmodus } from "../services/FeiertagsModusService";
 import { dichteEinstellungen, type Anzeigedichte } from "../services/DisplayDensityService";
 import { parseSmartQuery, filterBySmartQuery } from "../services/SmartSearchService";
+import { berechneIsoWoche } from "../services/IsoWeekService";
+import { berechneStreak } from "../services/EventStreakService";
+import { findeLaengstenFreienBlock } from "../services/FreeBlockFinderService";
+import { berechneBusiestWeekday } from "../services/BusiestWeekdayService";
+import { berechneWochentagsVerteilung } from "../services/WeekdayDistributionService";
+import { berechneJahresHeatmap } from "../services/YearHeatmapService";
+import { baueLegende } from "../services/CategoryLegendService";
+import { sortiereMitPinsZuerst } from "../services/EventPinService";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 
@@ -93,9 +101,14 @@ export function useKalenderData(p: Params) {
   const pastTagFiltered = p.aktiverTag ? filterByTag(pastBase, p.aktiverTag) : pastBase;
   const pastPersonFiltered = p.aktivePerson ? filterByPerson(pastTagFiltered, p.aktivePerson) : pastTagFiltered;
   const pastFiltered = p.aktiverOrt ? filterByExactOrt(pastPersonFiltered, p.aktiverOrt) : pastPersonFiltered;
-  const past = filterBySmartQuery(pastFiltered, smartAnfrage).sort((a, b) => b.date.localeCompare(a.date));
-  const upcomingAgenda = filterBySmartQuery(expanded, smartAnfrage).sort((a, b) =>
-    (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")),
+  const gepinnt: string[] = Array.isArray((db.settings as any).kalenderGepinnt) ? (db.settings as any).kalenderGepinnt : [];
+  const past = sortiereMitPinsZuerst(
+    filterBySmartQuery(pastFiltered, smartAnfrage).sort((a, b) => b.date.localeCompare(a.date)),
+    gepinnt,
+  );
+  const upcomingAgenda = sortiereMitPinsZuerst(
+    filterBySmartQuery(expanded, smartAnfrage).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""))),
+    gepinnt,
   );
 
   const conflicts = findConflicts(expandedAll);
@@ -117,6 +130,13 @@ export function useKalenderData(p: Params) {
 
   const jahreszeit = berechneJahreszeit(anchor);
   const mond = mondphase(anchor);
+  const isoWoche = berechneIsoWoche(anchor);
+  const streak = berechneStreak(db.kalender, today);
+  const freierBlock = view === "tag" ? findeLaengstenFreienBlock(expanded, anchor) : null;
+  const busiestWeekday = view === "statistik" ? berechneBusiestWeekday(expanded) : [];
+  const wochentagsVerteilung = view === "statistik" ? berechneWochentagsVerteilung(expanded) : [];
+  const jahresHeatmap = view === "statistik" ? berechneJahresHeatmap(db.kalender, year) : [];
+  const kategorienLegende = view === "statistik" ? baueLegende(db.kategorien, expanded) : [];
 
   const headerLabel =
     view === "jahr" || view === "statistik"
@@ -146,5 +166,13 @@ export function useKalenderData(p: Params) {
     jahreszeit,
     mond,
     headerLabel,
+    isoWoche,
+    streak,
+    freierBlock,
+    busiestWeekday,
+    wochentagsVerteilung,
+    jahresHeatmap,
+    kategorienLegende,
+    gepinnt,
   };
 }

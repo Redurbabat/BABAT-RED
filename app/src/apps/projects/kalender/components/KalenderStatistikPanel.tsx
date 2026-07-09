@@ -1,9 +1,14 @@
 import type { DB, KalenderEvent, Kategorie } from "../../../../database/schema";
 import type { PeriodenVergleich } from "../services/PeriodComparisonService";
+import type { WochentagsHaeufigkeit } from "../services/BusiestWeekdayService";
+import type { WochentagsBalken } from "../services/WeekdayDistributionService";
+import type { HeatmapTag } from "../services/YearHeatmapService";
+import type { LegendenEintrag } from "../services/CategoryLegendService";
 import { StatsView } from "./StatsView";
 import { StatsExtras2 } from "./StatsExtras2";
 import { StatsExtras3 } from "./StatsExtras3";
 import { StatsExtras4 } from "./StatsExtras4";
+import { StatsExtras5 } from "./StatsExtras5";
 import { CompareRangePicker } from "./CompareRangePicker";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
@@ -18,6 +23,10 @@ interface KalenderStatistikPanelProps {
   vorherigerMonatEvents: KalenderEvent[];
   kategorien: Kategorie[];
   vergleichsErgebnis: PeriodenVergleich | null;
+  busiestWeekday: WochentagsHaeufigkeit[];
+  wochentagsVerteilung: WochentagsBalken[];
+  jahresHeatmap: HeatmapTag[];
+  kategorienLegende: LegendenEintrag[];
   onNavigate: (dateIso: string, view: ViewMode) => void;
   onCompareRanges: (a: { von: string; bis: string }, b: { von: string; bis: string }) => void;
 }
@@ -32,6 +41,10 @@ export function KalenderStatistikPanel({
   vorherigerMonatEvents,
   kategorien,
   vergleichsErgebnis,
+  busiestWeekday,
+  wochentagsVerteilung,
+  jahresHeatmap,
+  kategorienLegende,
   onNavigate,
   onCompareRanges,
 }: KalenderStatistikPanelProps) {
@@ -68,6 +81,13 @@ export function KalenderStatistikPanel({
         jahresEvents={expanded}
         aktuellerMonatEvents={aktuellerMonatEvents}
         vorherigerMonatEvents={vorherigerMonatEvents}
+      />
+      <StatsExtras5
+        busiestWeekday={busiestWeekday}
+        wochentagsVerteilung={wochentagsVerteilung}
+        jahresHeatmap={jahresHeatmap}
+        kategorienLegende={kategorienLegende}
+        onDayClick={(d) => onNavigate(d, "tag")}
       />
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>⚖️ Zeiträume vergleichen</h3>

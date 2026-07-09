@@ -11,16 +11,14 @@ import {
   importEvents,
   type NeuesEvent,
 } from "../services/KalenderService";
-import { addMonths, addWeeksToDate, addDaysToDate } from "../services/KalenderGridService";
-import { anwenden, type EventVorlage } from "../services/VorlagenService";
-import { anwendenRoutine, type Routine } from "../services/RoutineService";
-import { suggestCategory } from "../services/AutoCategorizeService";
+import { addMonths, addWeeksToDate, addDaysToDate, weekDays } from "../services/KalenderGridService";
 import { type Anzeigedichte } from "../services/DisplayDensityService";
 import { remapKategorienFarben } from "../services/ColorblindPaletteService";
 import { comparePeriods, type PeriodenVergleich } from "../services/PeriodComparisonService";
 import { findeVerknuepfungen } from "../services/EventContextService";
 import { useKalenderExportImport } from "../hooks/useKalenderExportImport";
 import { useKalenderData } from "../hooks/useKalenderData";
+import { useKalenderFormActions } from "../hooks/useKalenderFormActions";
 import { MonthView } from "./views/MonthView";
 import { WeekView } from "./views/WeekView";
 import { DayView } from "./views/DayView";
@@ -28,32 +26,24 @@ import { YearView } from "./views/YearView";
 import { AgendaView } from "./views/AgendaView";
 import { KalenderHeader } from "./KalenderHeader";
 import { KalenderStatistikPanel } from "./KalenderStatistikPanel";
-import { EventForm } from "./EventForm";
 import { InsightsPanel } from "./InsightsPanel";
 import { QuickAddBar } from "./QuickAddBar";
 import { KalenderToolbar } from "./KalenderToolbar";
-import { TemplatePicker } from "./TemplatePicker";
-import { RoutinePicker } from "./RoutinePicker";
 import { DayInsights } from "./DayInsights";
 import { KalenderExtras } from "./KalenderExtras";
 import { DayExtras2 } from "./DayExtras2";
 import { KalenderExtras3 } from "./KalenderExtras3";
+import { KalenderExtras4 } from "./KalenderExtras4";
 import { UpcomingHolidaysWidget } from "./UpcomingHolidaysWidget";
-import { TagFilterBar } from "./TagFilterBar";
-import { PersonFilterBar } from "./PersonFilterBar";
-import { OrtFilterBar } from "./OrtFilterBar";
-import { DurationFilterSlider } from "./DurationFilterSlider";
-import { FeiertagsModusToggle } from "./FeiertagsModusToggle";
-import { DisplayDensityToggle } from "./DisplayDensityToggle";
-import { ColorblindPaletteToggle } from "./ColorblindPaletteToggle";
+import { KalenderFilterBars } from "./KalenderFilterBars";
+import { KalenderEventFormBlock } from "./KalenderEventFormBlock";
 import { VoiceQuickAddButton } from "./VoiceQuickAddButton";
 import { SmartSearchBar } from "./SmartSearchBar";
 import { SearchHistoryWidget } from "./SearchHistoryWidget";
 import { SplitMonthView } from "./SplitMonthView";
-import { EventContextPanel } from "./EventContextPanel";
 import { NextEventWidget } from "./NextEventWidget";
-import { ShareEventButton } from "./ShareEventButton";
-import { PasteImportBar } from "./PasteImportBar";
+import { EventCountdownWidget } from "./EventCountdownWidget";
+import { PrintWeekButton } from "./PrintWeekButton";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 
@@ -124,6 +114,13 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     jahreszeit,
     mond,
     headerLabel,
+    streak,
+    freierBlock,
+    busiestWeekday,
+    wochentagsVerteilung,
+    jahresHeatmap,
+    kategorienLegende,
+    gepinnt,
   } = useKalenderData({
     db,
     view,
@@ -169,6 +166,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
       recur: e.recur,
       recurUntil: e.recurUntil,
       note: e.note,
+      farbe: e.farbe,
     });
     setShowForm(true);
   }
@@ -210,31 +208,21 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     showToast(`Schnelltermin „${title}" am ${dateIso} gespeichert!`);
   }
 
-  function handleApplyTemplate(vorlage: EventVorlage) {
-    setForm((f) => ({ ...f, ...anwenden(vorlage, f.date, f.time) }));
-  }
-
-  function handleApplyRoutine(routine: Routine) {
-    const schritte = anwendenRoutine(routine, form.date || anchor);
-    update((db) => {
-      schritte.forEach((schritt) => addEvent({ ...EMPTY, ...schritt })(db));
-    });
-    setShowForm(false);
-    setEditId(null);
-    setForm(EMPTY);
-    showToast(`${routine.label}: ${schritte.length} Termine angelegt!`);
-  }
-
-  function handleFormChange(next: NeuesEvent) {
-    if (!editId && next.title !== form.title && form.catId === "k1") {
-      const vorschlag = suggestCategory(next.title, db.kategorien);
-      if (vorschlag) {
-        setForm({ ...next, catId: vorschlag });
-        return;
-      }
-    }
-    setForm(next);
-  }
+  const { handleApplyTemplate, handleApplyEventVorlage, handleApplyRoutine, handleTogglePin, handleFormChange } = useKalenderFormActions({
+    db,
+    form,
+    setForm,
+    editId,
+    anchor,
+    leeresEvent: EMPTY,
+    update,
+    showToast,
+    onFormularSchliessen: () => {
+      setShowForm(false);
+      setEditId(null);
+      setForm(EMPTY);
+    },
+  });
 
   function handleSelectOrt(ort: string) {
     setForm((f) => ({ ...f, ort }));
@@ -349,58 +337,62 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         onKeineCat={() => setAktiveCatIds(new Set())}
       />
 
-      <TagFilterBar tags={tagListe} aktiverTag={aktiverTag} onSelect={setAktiverTag} />
-      <PersonFilterBar personen={personListe} aktivePerson={aktivePerson} onSelect={setAktivePerson} />
-      <OrtFilterBar orte={ortListe} aktiverOrt={aktiverOrt} onSelect={setAktiverOrt} />
-
-      <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-        <FeiertagsModusToggle aktiv={feiertagsModus} onToggle={() => setFeiertagsModus((v) => !v)} />
-        <DisplayDensityToggle dichte={dichte} onChange={setDichte} />
-        <ColorblindPaletteToggle aktiv={farbenblindModus} onToggle={() => setFarbenblindModus((v) => !v)} />
-        <DurationFilterSlider minuten={minDauerMin} onChange={setMinDauerMin} />
-        <PasteImportBar onImport={handlePasteImport} />
-      </div>
+      <KalenderFilterBars
+        tagListe={tagListe}
+        aktiverTag={aktiverTag}
+        onSelectTag={setAktiverTag}
+        personListe={personListe}
+        aktivePerson={aktivePerson}
+        onSelectPerson={setAktivePerson}
+        ortListe={ortListe}
+        aktiverOrt={aktiverOrt}
+        onSelectOrt={setAktiverOrt}
+        feiertagsModus={feiertagsModus}
+        onToggleFeiertag={() => setFeiertagsModus((v) => !v)}
+        dichte={dichte}
+        onDichteChange={setDichte}
+        farbenblindModus={farbenblindModus}
+        onToggleFarbenblind={() => setFarbenblindModus((v) => !v)}
+        minDauerMin={minDauerMin}
+        onMinDauerChange={setMinDauerMin}
+        onPasteImport={handlePasteImport}
+      />
 
       {showForm && (
-        <>
-          {!editId && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <TemplatePicker onSelect={handleApplyTemplate} />
-              <RoutinePicker onSelect={handleApplyRoutine} />
-            </div>
-          )}
-          <EventForm
-            db={db}
-            form={form}
-            editId={editId}
-            onChange={handleFormChange}
-            onSave={handleSave}
-            onCancel={() => {
-              setShowForm(false);
-              setEditId(null);
-              setForm(EMPTY);
-            }}
-            onDuplicate={handleDuplicate}
-          />
-          {editId && (
-            <>
-              <ShareEventButton event={form} onShared={() => showToast("In Zwischenablage kopiert!")} />
-              <EventContextPanel
-                verknuepfungen={(() => {
-                  const bearbeitet = db.kalender.find((e) => e.id === editId);
-                  return bearbeitet ? findeVerknuepfungen(bearbeitet, db.kalender) : [];
-                })()}
-                onEventClick={(id) => {
-                  const ziel = db.kalender.find((e) => e.id === id);
-                  if (ziel) openEditGuarded(ziel);
-                }}
-              />
-            </>
-          )}
-        </>
+        <KalenderEventFormBlock
+          db={db}
+          form={form}
+          editId={editId}
+          gepinnt={editId ? gepinnt.includes(editId) : false}
+          verknuepfungen={(() => {
+            if (!editId) return [];
+            const bearbeitet = db.kalender.find((e) => e.id === editId);
+            return bearbeitet ? findeVerknuepfungen(bearbeitet, db.kalender) : [];
+          })()}
+          onChange={handleFormChange}
+          onSave={handleSave}
+          onCancel={() => {
+            setShowForm(false);
+            setEditId(null);
+            setForm(EMPTY);
+          }}
+          onDuplicate={handleDuplicate}
+          onApplyTemplate={handleApplyTemplate}
+          onApplyRoutine={handleApplyRoutine}
+          onApplyEventVorlage={handleApplyEventVorlage}
+          onTogglePin={handleTogglePin}
+          onShared={() => showToast("In Zwischenablage kopiert!")}
+          onEventClick={(id) => {
+            const ziel = db.kalender.find((e) => e.id === id);
+            if (ziel) openEditGuarded(ziel);
+          }}
+        />
       )}
 
       <NextEventWidget naechstesEvent={upcomingAgenda[0] ?? null} onClick={openEditGuarded} />
+      {upcomingAgenda[0] && (
+        <EventCountdownWidget eventName={upcomingAgenda[0].title} zielDatum={upcomingAgenda[0].date} zielZeit={upcomingAgenda[0].time || undefined} />
+      )}
 
       <InsightsPanel
         today={today}
@@ -435,7 +427,10 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         </>
       )}
       {view === "woche" && (
-        <WeekView db={db} dateIso={anchor} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEditGuarded} />
+        <>
+          <WeekView db={db} dateIso={anchor} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEditGuarded} />
+          <PrintWeekButton events={expanded} weekStartIso={weekDays(anchor, [], [])[0].date} weekLabel={headerLabel} />
+        </>
       )}
       {view === "tag" && (
         <>
@@ -444,6 +439,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
           <KalenderExtras db={db} dateIso={anchor} events={expanded} onSelectOrt={handleSelectOrt} />
           <DayExtras2 dateIso={anchor} events={expanded} />
           <KalenderExtras3 dateIso={anchor} events={expanded} />
+          <KalenderExtras4 dateIso={anchor} freierBlock={freierBlock} streak={streak} />
         </>
       )}
       {view === "jahr" && (
@@ -475,6 +471,10 @@ export function KalenderView({ showToast }: KalenderViewProps) {
           vorherigerMonatEvents={vorherigerMonatEvents}
           kategorien={kategorienAnzeige}
           vergleichsErgebnis={vergleichsErgebnis}
+          busiestWeekday={busiestWeekday}
+          wochentagsVerteilung={wochentagsVerteilung}
+          jahresHeatmap={jahresHeatmap}
+          kategorienLegende={kategorienLegende}
           onNavigate={(d, v) => {
             setAnchor(d);
             setView(v);

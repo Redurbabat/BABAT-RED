@@ -13,6 +13,7 @@ export interface NeuesEvent {
   recur: KalenderEvent["recur"];
   recurUntil: string;
   note: string;
+  farbe?: string;
 }
 
 export function addEvent(input: NeuesEvent) {

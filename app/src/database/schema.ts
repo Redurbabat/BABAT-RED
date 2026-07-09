@@ -65,6 +65,8 @@ export interface Settings {
   cloud?: { auto?: boolean };
   /** ⚙️ Kernel-Freigaben (Vision #1): z. B. "automation.ki". Additiv/optional. */
   freigaben?: Record<string, boolean>;
+  /** Gepinnte Kalender-Event-IDs ("An Agenda-Spitze heften"). Additiv/optional. */
+  kalenderGepinnt?: string[];
 }
 
 export interface Kategorie {
@@ -1087,6 +1089,8 @@ export interface KalenderEvent {
   recur: "none" | "daily" | "weekly" | "monthly" | "yearly";
   recurUntil: string;
   note: string;
+  /** Manuelle Farb-Überschreibung statt Kategorie-Farbe. Additiv/optional. */
+  farbe?: string;
 }
 
 export interface BaustelleEintrag {
