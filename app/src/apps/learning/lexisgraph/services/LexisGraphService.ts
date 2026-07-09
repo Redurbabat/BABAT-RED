@@ -17,6 +17,16 @@ import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbSe
 export const MEISTER_SCHWELLE = 80;
 export const SCHWACH_SCHWELLE = 50;
 
+/** LX-062: grobe Lern-Minuten je Knoten-Typ (ehrliche Schätzwerte). */
+export const MINUTEN_JE_TYP: Record<LexisGraphNode["type"], number> = {
+  vokabel: 3, konzept: 10, thema: 15, grammatik: 15, faehigkeit: 20, lektion: 20, lernziel: 25, pruefung: 30,
+};
+
+/** Restaufwand eines Pfads in Minuten (nur noch nicht gemeisterte Knoten). */
+export function pfadMinuten(db: DB, pfad: LexisGraphNode[]): number {
+  return pfad.filter((n) => masteryVon(db, n) < MEISTER_SCHWELLE).reduce((s, n) => s + MINUTEN_JE_TYP[n.type], 0);
+}
+
 const jetzt = () => new Date().toISOString();
 const gid = (p: string) => p + "_" + Math.random().toString(36).slice(2, 10);
 
@@ -86,6 +96,14 @@ export function addEdge(e: Omit<LexisGraphEdge, "id">) {
     if (g.edges.some((x) => x.from === e.from && x.to === e.to && x.relation === e.relation)) return; // Duplikat
     if (e.relation === "prerequisite_of" && erzeugtZyklus(g.edges, e.from, e.to)) return; // DAG schützen
     g.edges.push({ ...e, id: gid("lge") });
+  };
+}
+
+/** LX-056: Kante nachträglich ändern (strength/explanation/relation). */
+export function updateEdge(id: string, patch: Partial<Omit<LexisGraphEdge, "id" | "from" | "to">>) {
+  return (db: DB) => {
+    const e = graphInPlace(db).edges.find((x) => x.id === id);
+    if (e) Object.assign(e, patch);
   };
 }
 

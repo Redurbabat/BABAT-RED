@@ -589,6 +589,8 @@ export interface LexisGraphNode {
   tags: string[];
   mastery: number;       // 0–100 (bei ref abgeleitet, Feld dann ignoriert)
   ref?: { art: "wort" | "grammatik" | "pruefung"; refId: string };
+  /** Ziel-Datum für Lernziel-Knoten (ISO, LX-084, additiv). */
+  zielDatum?: string;
   createdAt: string;
   updatedAt: string;
 }

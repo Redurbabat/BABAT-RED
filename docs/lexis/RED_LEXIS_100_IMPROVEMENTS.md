@@ -40,7 +40,7 @@
 | ID | Titel | Beschreibung | Nutzen | Aufw. | Prio | OhneKI | Module | Abh. |
 |---|---|---|---|---|---|---|---|---|
 | LX-026 | Auto-Kanten-Vorschläge | related_to aus gemeinsamen Tags/Themen (Heuristik) | Netz wächst allein | M | P1 | ✔ | lexisgraph | LX-001 | ✅ (Welle 29)
-| LX-027 | Graph-Mini-Karte (Canvas 2D) | Optionale visuelle Ansicht (Muster Wissenskarte) | Überblick | M | P2 | ✔ | lexisgraph | LX-001 |
+| LX-027 | Graph-Mini-Karte (Canvas 2D) | Optionale visuelle Ansicht (Muster Wissenskarte) | Überblick | M | P2 | ✔ | lexisgraph | LX-001 | ✅ (Welle 31)
 | LX-028 | Level-Pfade B1→B2 | Kuratierte Seeds je Niveau (Kurmancî/Deutsch) | Roter Faden | M | P1 | ✔ | lexisgraph | LX-002 | ✅ (Welle 30)
 | LX-029 | Deutsch-Seed | A1-DAG für `de` (GRAMM-Refs a1_*) | Zweitsprache gleichwertig | S | P1 | ✔ | lexisgraph | LX-011 | ✅ (Welle 29)
 | LX-030 | Satz-Training | Lückensätze aus Beispielsätzen des Lexikons | Kontext statt Vokabelliste | M | P1 | ✔ | lexis | LX-005 | ✅ (Welle 28)
@@ -69,9 +69,9 @@
 | LX-053 | Lern-Heatmap Jahr | 365-Tage-Kalender (Muster Aktivität, größer) | Langzeit-Motivation | S | P2 | ✔ | lexisstats | — |
 | LX-054 | Export Lernstand PDF/MD | Druckbare Wortliste gefestigt/offen | Offline-Wiederholung | S | P2 | ✔ | lexisstats | — |
 | LX-055 | Graph-Papierkorb | deleteNode → Papierkorb-Eintrag (bestehendes System) | Fehlklick-Schutz | S | P1 | ✔ | lexisgraph | — | ✅ (Welle 29)
-| LX-056 | Kanten-Editor | Relation/strength/explanation nachträglich ändern | Pflegbarkeit | S | P2 | ✔ | lexisgraph | LX-001 |
+| LX-056 | Kanten-Editor | Relation/strength/explanation nachträglich ändern | Pflegbarkeit | S | P2 | ✔ | lexisgraph | LX-001 | ✅ (Welle 31)
 | LX-057 | Knoten-Suche | Suchfeld über title/tags im Graph | Skaliert ab 50 Knoten | S | P1 | ✔ | lexisgraph | LX-001 | ✅ (Welle 29)
-| LX-058 | Duplikat-Warnung Knoten | Titel-Ähnlichkeit beim Anlegen prüfen | Netz sauber halten | S | P2 | ✔ | lexisgraph | LX-001 |
+| LX-058 | Duplikat-Warnung Knoten | Titel-Ähnlichkeit beim Anlegen prüfen | Netz sauber halten | S | P2 | ✔ | lexisgraph | LX-001 | ✅ (Welle 31)
 | LX-059 | Mastery-Verfall (sanft) | Lange nicht geübte Nicht-Ref-Knoten fallen langsam ab | Ehrliches Bild | M | P2 | ✔ | lexisgraph | LX-001 |
 | LX-060 | Sprachwähler im Graph | Filter folgt aktiver Lexis-Sprache | Konsistenz | S | P1 | ✔ | lexisgraph | — | ✅ (Welle 29)
 
@@ -80,7 +80,7 @@
 | ID | Titel | Beschreibung | Nutzen | Aufw. | Prio | OhneKI | Module | Abh. |
 |---|---|---|---|---|---|---|---|---|
 | LX-061 | FSRS für Lexis-Wörter | fsrs*-Felder auch an LexisWort (parallel zu SM-2, Muster Recall) | Bessere Intervalle | M | P2 | ✔ | lexis, recall | — |
-| LX-062 | Lernpfad-Zeitschätzung | Minuten je Knoten-Typ → Pfad-Dauer | Planbarkeit | S | P2 | ✔ | lexisgraph | LX-001 |
+| LX-062 | Lernpfad-Zeitschätzung | Minuten je Knoten-Typ → Pfad-Dauer | Planbarkeit | S | P2 | ✔ | lexisgraph | LX-001 | ✅ (Welle 31)
 | LX-063 | Themen-Dossiers | Thema-Seite bündelt Wörter+Grammatik+Knoten+Texte | Alles an einem Ort | M | P2 | ✔ | lexis | — |
 | LX-064 | Kampagnen aus Pfaden | Lernpfad → Kampagne (bestehendes System) generieren | Gamification | M | P2 | ✔ | lexis, lexisgraph | LX-001 |
 | LX-065 | Dialekt-Schicht Soranî | Vorhandene Soranî-Varianten als eigene Ansicht | Dialekt-Brücke | M | P2 | ✔ | lexis | LX-005 |
@@ -102,8 +102,8 @@
 | LX-081 | Wort-des-Tages-Widget | Dashboard-Widget aus Basis-Lexikon (deterministisch) | Tägliche Begegnung | S | P2 | ✔ | dashboardWidgets | LX-005 |
 | LX-082 | Graph im RED-Datenpaket | lexisGraph in KI-Export (unbedenklich, keine Keys) | Claude kann beraten | S | P2 | ✖ | settings | — |
 | LX-083 | Sprach-Onboarding-Assistent | Geführter 3-Schritte-Start (Sprache→Ziel→Seed) | Einstieg | M | P2 | ✔ | lexis | LX-002 |
-| LX-084 | Ziel-Datum im Graph | Lernziel-Knoten mit Datum → Pfad-Tempo-Hinweis | Prüfungsdruck sichtbar | S | P2 | ✔ | lexisgraph | LX-062 |
-| LX-085 | Archiv-Modus | Gemeisterte Knoten ausblendbar | Übersicht ab 100+ | S | P3 | ✔ | lexisgraph | — |
+| LX-084 | Ziel-Datum im Graph | Lernziel-Knoten mit Datum → Pfad-Tempo-Hinweis | Prüfungsdruck sichtbar | S | P2 | ✔ | lexisgraph | LX-062 | ✅ (Welle 31)
+| LX-085 | Archiv-Modus | Gemeisterte Knoten ausblendbar | Übersicht ab 100+ | S | P3 | ✔ | lexisgraph | — | ✅ (Welle 31)
 
 ## Future — dokumentiert, bewusst nicht geplant
 
