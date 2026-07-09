@@ -4,6 +4,7 @@ import type { useToast } from "../../../../hooks/useToast";
 import { formatCHF } from "../../../../utils/format";
 import { fmtDate } from "../../../../utils/date";
 import { parseCsv, bewerteVorschau, importCsvZeilen, type CsvVorschauZeile } from "../services/FinanzenService";
+import { parseBankCsv, type BankFormat } from "../services/BankFormate";
 
 export function CsvImport({ showToast }: { showToast: ReturnType<typeof useToast>["showToast"] }) {
   const [db, update] = useDB();
@@ -11,12 +12,15 @@ export function CsvImport({ showToast }: { showToast: ReturnType<typeof useToast
   const [vorschau, setVorschau] = useState<CsvVorschauZeile[]>([]);
   const [kat, setKat] = useState(db.finanzen.kategorien[0] ?? "Sonstiges");
   const [duplikateUebernehmen, setDuplikateUebernehmen] = useState(false);
+  const [erkanntesFormat, setErkanntesFormat] = useState<BankFormat | null>(null);
 
   const duplikate = vorschau.filter((z) => z.duplikat).length;
   const werdenImportiert = duplikateUebernehmen ? vorschau.length : vorschau.length - duplikate;
 
   const verarbeite = (text: string) => {
-    const rows = parseCsv(text);
+    const bank = parseBankCsv(text);
+    const rows = bank ? bank.zeilen : parseCsv(text);
+    setErkanntesFormat(bank?.format ?? null);
     if (!rows.length) {
       showToast("Keine gültigen Zeilen gefunden (erwartet: Datum + Betrag pro Zeile).");
       return;
@@ -80,6 +84,7 @@ export function CsvImport({ showToast }: { showToast: ReturnType<typeof useToast
               <div style={{ fontSize: 12, color: "var(--muted-c)", margin: "8px 0", display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
                 <span>
                   Vorschau — {vorschau.length} Zeilen erkannt
+                  {erkanntesFormat && <> · <span style={{ color: "var(--accent-c)" }}>🏦 {erkanntesFormat}-Format</span></>}
                   {duplikate > 0 && <> · <span style={{ color: "#e5534b" }}>{duplikate} Duplikat{duplikate === 1 ? "" : "e"}</span></>}
                 </span>
                 {duplikate > 0 && (
