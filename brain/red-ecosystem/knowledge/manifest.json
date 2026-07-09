@@ -1,0 +1,11 @@
+{
+  "ziel": 10000,
+  "gesamt": 10000,
+  "lernkarten": 505,
+  "grammatik": 86,
+  "ecosystem": 1500,
+  "wortschatzKu": 5537,
+  "wortschatzDe": 2372,
+  "mocs": 25,
+  "quellen": "kartenBibliothek.ts · grammatik.ts · redTopics/Spaces/Connections.json · FreeDict kurmanci/deutsch (GPL)"
+}
