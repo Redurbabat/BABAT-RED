@@ -14,6 +14,7 @@ import { computeHome, greeting, timeline } from "../apps/home/home/services/Home
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
 import { HeuteWidget } from "./DashboardHeute";
 import { SchnellWidget } from "./DashboardSchnell";
+import { BackupWidget } from "./DashboardBackup";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { MiniUniversum } from "../components/wow/MiniUniversum";
 import { TiltCard } from "../components/wow/TiltCard";
@@ -202,6 +203,8 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         return <HeuteWidget onNavigate={onNavigate} />;
       case "schnell":
         return <SchnellWidget />;
+      case "backup":
+        return <BackupWidget onNavigate={onNavigate} />;
       case "wetter":
         return <WetterWidget onNavigate={onNavigate} />;
       case "gewohnheiten":

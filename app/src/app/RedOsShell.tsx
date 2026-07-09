@@ -8,6 +8,8 @@ import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
+import { leseFavoriten } from "../settings/favoriten";
+import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
@@ -40,7 +42,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     const f = () => setFlagStand((n) => n + 1);
     window.addEventListener("red-module-flags", f);
     window.addEventListener("red-immersion", f);
-    return () => { window.removeEventListener("red-module-flags", f); window.removeEventListener("red-immersion", f); };
+    window.addEventListener("red-favoriten", f);
+    return () => { window.removeEventListener("red-module-flags", f); window.removeEventListener("red-immersion", f); window.removeEventListener("red-favoriten", f); };
   }, []);
   const [gridOpen, setGridOpen] = useState(false);
   const [db, update] = useDB();
@@ -191,6 +194,19 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               <span>{domain.icon}</span>
               <strong>{domain.shortLabel}</strong>
             </div>
+            {leseFavoriten().length > 0 && (
+              <div style={{ display: "flex", gap: 4, flexWrap: "wrap", padding: "2px 4px 8px" }} aria-label="Favoriten">
+                {leseFavoriten().map((tab) => {
+                  const meta = alleTabsMitMeta()[tab];
+                  return meta ? (
+                    <button key={tab} title={meta.label} aria-label={meta.label} onClick={() => onNavigate(tab)}
+                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "3px 7px", cursor: "pointer", fontSize: 13, color: "inherit" }}>
+                      {meta.icon}
+                    </button>
+                  ) : null;
+                })}
+              </div>
+            )}
             {domain.module.filter((item) => modulSichtbar(item.tab)).map((item) => (
               <button
                 key={item.tab}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { DOMAINS } from "../../../registry/navigationRegistry";
 import { modulSichtbar, setzeModulSichtbar, istGeschuetzt, alleFlagsZuruecksetzen, anzahlAusgeblendet } from "./services/ModulFlagService";
+import { istFavorit, toggleFavorit } from "../../../settings/favoriten";
 
 const AKZENT = "#94a3b8";
 
@@ -39,8 +40,10 @@ export function RedModulManager({ showToast }: { showToast: (m: string) => void 
                     <label key={m.tab} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, opacity: fix ? 0.45 : 1, cursor: fix ? "default" : "pointer" }}>
                       <input type="checkbox" checked={an} disabled={fix}
                         onChange={() => { setzeModulSichtbar(m.tab, !an); setStand((s) => s + 1); }} />
-                      <span>{m.icon} {m.label}</span>
+                      <span style={{ flex: 1 }}>{m.icon} {m.label}</span>
                       {fix && <span style={{ fontSize: 10, opacity: 0.7 }}>(Kern)</span>}
+                      <button aria-label={`Favorit ${m.label}`} onClick={(e) => { e.preventDefault(); if (!toggleFavorit(m.tab)) showToast("Maximal 8 Favoriten"); setStand((s) => s + 1); }}
+                        style={{ background: "none", border: "none", cursor: "pointer", fontSize: 13, opacity: istFavorit(m.tab) ? 1 : 0.3 }}>⭐</button>
                     </label>
                   );
                 })}
