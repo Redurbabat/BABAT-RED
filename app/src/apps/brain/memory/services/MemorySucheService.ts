@@ -1,6 +1,7 @@
 import type { DB } from "../../../../database/schema";
 import { leseRedOs } from "../../wissen/services/WissenService";
 import type { TabId } from "../../../../app/redOsSpaces";
+import { sucheRelevant } from "../../../../utils/textRelevanz";
 
 /* ============================================================
  * 🧠 RED Memory — „erinnern statt suchen".
@@ -51,16 +52,21 @@ export interface MemErgebnis {
   gesamtDurchsucht: number;
 }
 
-/** Sucht über alle (nicht-privaten) Bereiche. Optionaler Typ-Filter. */
+/** Sucht über alle (nicht-privaten) Bereiche. Optionaler Typ-Filter.
+ * Filterung bleibt AND-Substring (jedes Anfrage-Wort muss vorkommen — unverändertes,
+ * präzises Recall-Verhalten), die Reihenfolge der Treffer wird aber per BM25 nach
+ * Relevanz sortiert statt in Einfüge-/Typ-Reihenfolge zu bleiben — wichtig sobald mehr
+ * als `limit` Treffer existieren und sonst zufällig welche abgeschnitten würden. */
 export function sucheAlles(db: DB, query: string, typFilter?: MemTyp | null, limit = 80): MemErgebnis {
   const basis = alle(db);
   const q = query.trim().toLowerCase();
   const worte = q.split(/\s+/).filter(Boolean);
   const passt = (m: MemTreffer) => worte.every((w) => m.text.includes(w));
   const gefiltert = basis.filter((m) => (!q || passt(m)) && (!typFilter || m.typ === typFilter));
+  const sortiert = q ? sucheRelevant(gefiltert, q, (m) => m.text) : gefiltert;
 
   const zahlen = {} as Record<MemTyp, number>;
   for (const m of basis.filter((x) => !q || passt(x))) zahlen[m.typ] = (zahlen[m.typ] ?? 0) + 1;
 
-  return { treffer: gefiltert.slice(0, limit), zahlen, gesamtDurchsucht: basis.length };
+  return { treffer: sortiert.slice(0, limit), zahlen, gesamtDurchsucht: basis.length };
 }
