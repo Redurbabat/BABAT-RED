@@ -698,6 +698,20 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `#dashboard/dashboard`; Universum-Handle `__uniGraph` nur unter
   `#knowledge/wissensgraph`.
 
+- **Welle 35 „Lexis-Entscheid-Posten" (gleiche Session, nach Nutzer-Auswahl):**
+  📚 **Lese-Bibliothek** (LX-073, `reader/data/leseBibliothek.ts` — 8 SELBST
+  VERFASSTE KU-Texte A1/A2, kein Lizenz-Risiko; Reader-Select lädt 1-Klick,
+  Bekannt-Quote greift sofort) · 📕 **EPUB-Import** (LX-074, `utils/epub.ts` —
+  eigener minimaler ZIP-LESER ohne Fremdpaket: Central Directory parsen,
+  stored direkt, deflate via Browser-API `DecompressionStream("deflate-raw")`;
+  nur Text, ehrlich ohne Bilder/DRM; `liesDateiAlsArrayBuffer` in portabel.ts) ·
+  🃏 **Anki-Import** (LX-075, TXT-Export-Weg: `importiereAnkiTxt`/`istAnkiTxt`
+  in LexisCsvService — #-Kopfzeilen, TSV, HTML/[sound:]/Cloze-Strip, über die
+  duplikatsichere addEigenesWort-Anlage; **`.apkg` bewusst NICHT** — bräuchte
+  sql.js ~1 MB, als Dependency-Entscheid dokumentiert). LX-076 (Marble-ODbL)
+  vom Nutzer nicht gewählt → offen. E2E 11/11 (EPUB im Test als byte-genau
+  konstruiertes STORED+DEFLATE-ZIP über den File-Chooser!) + Smoke grün.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

@@ -3,7 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueLexisStatistik } from "./services/LexisStatistikService";
-import { exportiereEigeneCsv, importiereCsv } from "./services/LexisCsvService";
+import { exportiereEigeneCsv, importiereAnkiTxt, importiereCsv, istAnkiTxt } from "./services/LexisCsvService";
 import { PortabelLeiste } from "../../../components/standard/ModulStandard";
 import { leseLernConfig, setzeLernConfig } from "../lexis/services/LexisService";
 import { addErinnerung } from "../../projects/erinnerungen/services/ErinnerungenService";
@@ -39,7 +39,12 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <PortabelLeiste showToast={showToast}
               onExport={() => { const n = exportiereEigeneCsv(db); showToast(`${n} eigene Wörter als CSV exportiert`); }}
-              onImport={(text) => { const { mutator, anzahl } = importiereCsv(text); update(mutator); return `${anzahl} Zeilen importiert (Duplikate übersprungen)`; }} />
+              onImport={(text) => {
+                // LX-075: Weiche — Anki-TXT (Tab-getrennt, #-Kopf) oder unser CSV
+                const { mutator, anzahl } = istAnkiTxt(text) ? importiereAnkiTxt(text) : importiereCsv(text);
+                update(mutator);
+                return `${anzahl} ${istAnkiTxt(text) ? "Anki-Karten" : "Zeilen"} importiert (Duplikate übersprungen)`;
+              }} />
             {/* LX-040: tägliche Lern-Erinnerung über das bestehende Erinnerungs-System */}
             <button className="wow-btn" data-e2e="lern-erinnerung" onClick={() => {
               if ((db.erinnerungen ?? []).some((e) => !e.erledigt && e.text.includes("Lexis"))) { showToast("⏰ Lexis-Erinnerung existiert schon"); return; }

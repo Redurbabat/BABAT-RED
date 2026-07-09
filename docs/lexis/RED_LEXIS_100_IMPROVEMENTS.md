@@ -91,9 +91,9 @@
 | LX-070 | Grammatik-Progression im Graph | GRAMM A1→B1 komplett als Seed-Kette | Voller Grammatik-Pfad | M | P2 | ✔ | lexisgraph | LX-011 | ✅ (Welle 34)
 | LX-071 | Prüfungs-Generator aus Graph | Level-Test aus Knoten+Wörtern eines Levels | Selbsttest | L | P2 | ✔ | exam, lexisgraph | LX-048 | ✅ (Welle 34)
 | LX-072 | Fehler-Muster-Analyse | Häufige Verwechslungen clustern (lokal, Heuristik) | Gezielte Übung | L | P3 | ✔ | lexisstats | — | ✅ (Welle 34)
-| LX-073 | Lese-Bibliothek KU | Kuratierte freie Kurmancî-Kurztexte als Asset | Lesestoff | L | P2 | ✔ | reader | LX-033 | offen: Inhalts-Projekt (freie KU-Texte kuratieren) — Reader+Speichern (W30) sind bereit
-| LX-074 | EPUB-Import light | EPUB→Text im Browser (JSZip-frei? sonst Entscheid) | Eigene Bücher | L | P3 | ✔ | reader | Dependency-Entscheid | offen: Dependency-Entscheid (EPUB-Parser)
-| LX-075 | Anki-Import (.apkg light) | Nur Text-Felder aus Anki-Paketen | Umsteiger | L | P3 | ✔ | lexisstats | Dependency-Entscheid | offen: Dependency-Entscheid (.apkg = ZIP+SQLite)
+| LX-073 | Lese-Bibliothek KU | Kuratierte freie Kurmancî-Kurztexte als Asset | Lesestoff | L | P2 | ✔ | reader | LX-033 | ✅ (Welle 35 — 8 kuratierte A1/A2-Texte, leseBibliothek.ts)
+| LX-074 | EPUB-Import light | EPUB→Text im Browser (JSZip-frei? sonst Entscheid) | Eigene Bücher | L | P3 | ✔ | reader | Dependency-Entscheid | ✅ (Welle 35 — OHNE Fremdpaket: eigener ZIP-Leser + DecompressionStream; nur Text)
+| LX-075 | Anki-Import (.apkg light) | Nur Text-Felder aus Anki-Paketen | Umsteiger | L | P3 | ✔ | lexisstats | Dependency-Entscheid | ✅ (Welle 35 — TXT-Export-Weg; .apkg bewusst offen: bräuchte sql.js)
 | LX-076 | Marble-Import-Paket EN | Optionales ODbL-Asset + Attribution (eigene Doku) | EN-Grundschulnetz | L | P3 | ✔ | lexisgraph | OS_TAXONOMY_LEXIS.md | offen: ODbL-Import nur auf Nutzer-Wunsch (siehe OS_TAXONOMY_LEXIS.md)
 | LX-077 | Graph-Versionierung | Snapshot vor Massenänderung (Muster Notiz-Versionen) | Sicherheit | M | P3 | ✔ | lexisgraph | — | ✅ (Welle 32)
 | LX-078 | Offline-TTS-Stimmen-Wahl | Stimme/Tempo je Sprache wählbar | Hörqualität | S | P3 | ✔ | lexis | LX-018 | ✅ (Welle 33)

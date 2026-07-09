@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { ModulKopf } from "../../../components/standard/ModulStandard";
-import { liesDateiAlsText } from "../../../utils/portabel";
+import { liesDateiAlsArrayBuffer, liesDateiAlsText } from "../../../utils/portabel";
+import { epubZuText } from "../../../utils/epub";
+import { LESE_BIBLIOTHEK } from "./data/leseBibliothek";
 import {
   basisLexikonSync, ladeBasisLexikon, sucheBasis, uebernehmeBasisWort, type LexikonRichtung,
 } from "../lexis/services/LexikonService";
@@ -80,15 +82,35 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
           </select>
           <label className="wow-btn" style={{ cursor: "pointer" }}>
             📂 Datei
-            <input type="file" accept=".txt,.md" style={{ display: "none" }}
+            <input type="file" accept=".txt,.md,.epub" style={{ display: "none" }} data-e2e="reader-datei"
               onChange={async (e) => {
                 const f = e.target.files?.[0];
                 e.target.value = "";
                 if (!f) return;
-                speichereText(await liesDateiAlsText(f));
-                showToast(`„${f.name}" geladen 📖`);
+                try {
+                  if (/\.epub$/i.test(f.name)) {
+                    // 📕 LX-074: EPUB ohne Fremdpaket (ZIP + DecompressionStream)
+                    speichereText(await epubZuText(await liesDateiAlsArrayBuffer(f)));
+                    showToast(`📕 „${f.name}" als Text geladen (ohne Bilder/Layout)`);
+                  } else {
+                    speichereText(await liesDateiAlsText(f));
+                    showToast(`„${f.name}" geladen 📖`);
+                  }
+                } catch (err) {
+                  showToast("Datei nicht lesbar: " + String(err instanceof Error ? err.message : err).slice(0, 80));
+                }
               }} />
           </label>
+          {/* 📚 LX-073: kuratierte Lese-Bibliothek (A1–A2) */}
+          <select aria-label="Lese-Bibliothek" data-e2e="bibliothek" defaultValue=""
+            onChange={(e) => {
+              const t = LESE_BIBLIOTHEK.find((x) => x.id === e.target.value);
+              if (t) { speichereText(t.text); showToast(`📚 „${t.titel}“ (${t.niveau})${t.hinweis ? " — " + t.hinweis : ""}`); }
+              e.target.value = "";
+            }}>
+            <option value="">📚 Bibliothek …</option>
+            {LESE_BIBLIOTHEK.map((t) => <option key={t.id} value={t.id}>{t.titel} ({t.niveau})</option>)}
+          </select>
           {lesetexte.length > 0 && (
             <select aria-label="Gespeicherte Lesetexte" data-e2e="lesetext-wahl" defaultValue=""
               onChange={(e) => {
