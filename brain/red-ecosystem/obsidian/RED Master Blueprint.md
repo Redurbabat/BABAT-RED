@@ -44,6 +44,11 @@ Ohne KI voll funktionsfähig · KI optional · [[RED Brain]] ist das Langzeitged
 - **Welle 6 (2026-07-09, gebaut ✅):** SPC-014 Content-Plan (`projects/creator`, Tab
   `contentplan` — Tab `creator` war von ai/creator belegt!) · ARCH-012 Leistungs-Monitor
   (`settings/leistung`)
-- **Offen (V2+/Future):** LEX-004 CSV · LEX-009 Reader · LEX-011 Immersion · BRN-010
-  Notiz-Ansichten · UI-007 adaptive UI · ARCH-009 Undo/Redo · ARCH-015 i18n · SPC-019+
-  Mail/Browser/Community · FUT-005+ AR/IoT/Marketplace
+- **8h-Session Wellen 7–12 (2026-07-09, gebaut ✅):** RED-Standard-Baukasten
+  (`utils/portabel.ts` + `components/standard/ModulStandard.tsx` — Export/Import/Hilfe für
+  alle Module) · LEX-004 CSV · BRN-013 Export + BRN-011 Auto-MOC (`WissenWerkzeuge`) ·
+  UI-007 Adaptive UI (Opt-in) + UI-012 Look-Export · SPC-012 Trading-Journal
+  (`finance/journal`) · ARCH-010 Papierkorb (`settings/papierkorb`, 7 Module angeschlossen,
+  bewusst statt Global-Undo) · LEX-009 Reader light (`learning/reader`, Klick-Wörterbuch)
+- **Offen (V2+/Future):** LEX-011 Immersion · BRN-009/010 · ARCH-013/014/015 · SPC-010
+  Fahrtenbuch · SPC-019+ Mail/Browser/Community · FUT-005+ AR/IoT/Marketplace

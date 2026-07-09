@@ -221,6 +221,7 @@ const VALID_TABS: TabId[] = [
   "leistung",
   "tradingjournal",
   "papierkorb",
+  "reader",
 ];
 
 function isSpaceId(value: string | undefined): value is SpaceId {

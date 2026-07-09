@@ -567,6 +567,21 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (`settings/leistung`, rein lesend: localStorage-Top-12, DB-Bereichs-Größen,
   navigator.storage.estimate, 3,5-MB-Warnung). Damit sind ALLE ohne KI bau-baren
   🆕-Posten P0–P2 der Matrix gebaut (14 neue Module); Rest = 🔧-Ausbau/L/XL/Future.
+- **8h-Session Wellen 7–12 (gleiche Session, PRs #299–#304):** Nutzer-Regeln ergänzt
+  (wiederverwenden vor neu · Mobile First · RED-Standard je Modul · Architektur darf
+  Features verdrängen). **Standard-Baukasten:** `utils/portabel.ts` (EINE Download/CSV/
+  FileReader-Quelle) + `components/standard/ModulStandard.tsx` (ModulKopf mit Hilfe,
+  PortabelLeiste Export/Import) — Erstnutzer: Lexis-CSV (LEX-004, komponiert
+  addEigenesWort), Inventar/Business/Prompts-JSON (Dedupe-Bug in-Datei gefixt:
+  drin.add nach Insert). Weitere: 📤 Wissen-Export .md/JSON + 🗺 Auto-MOC (BRN-013/011,
+  WissenWerkzeuge.tsx, WissenView bleibt <500 Z.) · 🌗 Adaptive UI Opt-in (UI-007,
+  settings/adaptiveUi.ts, data-tageszeit, Boot-Hook) + 🎛 Look-Export/Import (UI-012,
+  LookPortabel in Palette) · 📓 Trading-Journal (SPC-012, finance/journal, redOs.trades,
+  P&L richtungskorrekt, ohne Live-Kurse) · 🗑 Papierkorb (ARCH-010, settings/papierkorb,
+  localStorage Cap 30/30 T, 7 Lösch-Mutatoren angeschlossen, generischer Restore;
+  BEWUSST statt Global-Undo ARCH-009 = DB-Snapshot-Explosion) · 📖 Reader light (LEX-009,
+  learning/reader, Klick-Wörterbuch gegen Basis-Lexikon via sucheBasis/uebernehmeBasisWort,
+  ehrlich ohne EPUB). Voll-Regression: 22 Tabs, 0 Exceptions; größte neue Datei 146 Zeilen.
 
 ## graphify
 

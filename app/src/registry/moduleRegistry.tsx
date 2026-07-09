@@ -152,6 +152,7 @@ const RedCreator = lazy(() => import("../apps/projects/creator/RedCreator").then
 const RedLeistung = lazy(() => import("../apps/settings/leistung/RedLeistung").then((m) => ({ default: m.RedLeistung })));
 const RedTradingJournal = lazy(() => import("../apps/finance/journal/RedTradingJournal").then((m) => ({ default: m.RedTradingJournal })));
 const RedPapierkorb = lazy(() => import("../apps/settings/papierkorb/RedPapierkorb").then((m) => ({ default: m.RedPapierkorb })));
+const RedReader = lazy(() => import("../apps/learning/reader/RedReader").then((m) => ({ default: m.RedReader })));
 const RedMentor = lazy(() => import("../apps/brain/mentor/RedMentor").then((m) => ({ default: m.RedMentor })));
 const RedShadow = lazy(() => import("../apps/brain/muster/RedShadow").then((m) => ({ default: m.RedShadow })));
 const RedBookLink = lazy(() => import("../apps/brain/lesestoff/RedBookLink").then((m) => ({ default: m.RedBookLink })));
@@ -281,6 +282,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   leistung: () => <RedLeistung />,
   tradingjournal: (c) => <RedTradingJournal showToast={c.showToast} />,
   papierkorb: (c) => <RedPapierkorb showToast={c.showToast} />,
+  reader: (c) => <RedReader showToast={c.showToast} />,
   mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
   muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,
   lesestoff: (c) => <RedBookLink showToast={c.showToast} onNavigate={c.navigate} />,
