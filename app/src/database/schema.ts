@@ -756,6 +756,8 @@ export interface LexisWort {
   dialekt?: { sorani?: string; zazaki?: string };
   /** Herkunft/Etymologie-Notiz (optional). */
   herkunft?: string;
+  /** Merk-Emoji (LX-037, additiv — visuelles Gedächtnis, max 2 Zeichen). */
+  emoji?: string;
   /** 🔬 Sprachlabor (Vision 2.0): kuratierte Relationen — nur wo gesichert. */
   synonyme?: string[];
   antonyme?: string[];

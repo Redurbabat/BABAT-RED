@@ -28,6 +28,14 @@ export interface LexisStatistik {
   themen: { thema: string; anzahl: number; gefestigt: number }[];
   /** Zuletzt falsch bewertete Wörter (max 8). */
   schwierige: LexisWort[];
+  /** LX-053: 364-Tage-Heatmap (52 Wochen, alt → neu). */
+  jahr: { datum: string; anzahl: number }[];
+  /** LX-052: Karteikasten-Boxen [neu, 1×, 2×, 3×, 4×+]. */
+  kaesten: [number, number, number, number, number];
+  /** LX-042: Streak aus dem Verlauf MIT 1 Joker pro 7 Tage. */
+  streakJoker: { tage: number; jokerBenutzt: number };
+  /** LX-043: Meilensteine über geübte Wörter. */
+  meilensteine: { wert: number; erreicht: boolean }[];
 }
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -70,6 +78,35 @@ export function baueLexisStatistik(db: DB, heute = new Date()): LexisStatistik {
   const fehlerIds = new Set((sp?.fehler ?? []).slice(-12).map((f) => f.wortId));
   const schwierige = woerter.filter((w) => fehlerIds.has(w.id)).slice(0, 8);
 
+  // LX-053: 364 Tage (52 volle Wochen) für die Jahres-Heatmap
+  const jahr: { datum: string; anzahl: number }[] = [];
+  for (let i = 363; i >= 0; i--) {
+    const d = new Date(heute);
+    d.setDate(d.getDate() - i);
+    const ds = iso(d);
+    jahr.push({ datum: ds, anzahl: verlaufRoh[ds] ?? 0 });
+  }
+
+  // LX-052: Karteikasten-Verteilung nach Wiederholungen
+  const kaesten: [number, number, number, number, number] = [0, 0, 0, 0, 0];
+  for (const w of woerter) kaesten[Math.min(4, w.srsWdh ?? 0)] += 1;
+
+  // LX-042: Streak mit Joker — rückwärts durch den Verlauf, 1 Fehltag
+  // pro 7-Tage-Fenster wird verziehen (heute zählt nicht als Bruch).
+  let tage = 0, jokerBenutzt = 0, letzterJoker = -99;
+  for (let i = 0; i < 999; i++) {
+    const d = new Date(heute);
+    d.setDate(d.getDate() - i);
+    const aktivTag = (verlaufRoh[iso(d)] ?? 0) > 0;
+    if (aktivTag) { tage += 1; continue; }
+    if (i === 0) continue; // heute noch nicht gelernt ≠ Bruch
+    if (i - letzterJoker > 7) { letzterJoker = i; jokerBenutzt += 1; continue; }
+    break;
+  }
+
+  const geuebt = woerter.filter((w) => (w.srsWdh ?? 0) >= 1).length;
+  const meilensteine = [50, 100, 250, 500, 1000].map((wert) => ({ wert, erreicht: geuebt >= wert }));
+
   return {
     sprache: lx.aktiv,
     gesamt: woerter.length,
@@ -86,5 +123,9 @@ export function baueLexisStatistik(db: DB, heute = new Date()): LexisStatistik {
       .sort((a, b) => b.anzahl - a.anzahl)
       .slice(0, 8),
     schwierige,
+    jahr,
+    kaesten,
+    streakJoker: { tage, jokerBenutzt },
+    meilensteine,
   };
 }

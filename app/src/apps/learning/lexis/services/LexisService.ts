@@ -433,6 +433,14 @@ export function setzeNotiz(wortId: string, notiz: string, code?: string) {
   };
 }
 
+/** LX-037: Merk-Emoji am Wort (max 2 Zeichen, leer = entfernen). */
+export function setzeEmoji(wortId: string, emoji: string, code?: string) {
+  return (db: DB) => {
+    const w = lexSprache(db, code).woerter.find((x) => x.id === wortId);
+    if (w) w.emoji = emoji.trim().slice(0, 4) || undefined;
+  };
+}
+
 /** Suche über Wort, Übersetzung, Englisch, Thema und Beispielsatz. */
 export function sucheWoerter(woerter: LexisWort[], q: string): LexisWort[] {
   const s = norm(q);

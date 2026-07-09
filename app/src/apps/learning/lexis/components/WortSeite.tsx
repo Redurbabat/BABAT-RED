@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
-import { leseLexis, setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
+import { leseLexis, setzeEmoji, setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
 import { addNode, refKnoten } from "../../lexisgraph/services/LexisGraphService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
 import { konjugiere } from "../data/konjugation";
@@ -206,8 +206,15 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
 
       <LexisKiHilfe wort={wort.wort} uebers={wort.uebers} />
 
-      {/* Eigene Notiz */}
-      <div style={{ marginTop: 14 }}>
+      {/* Eigene Notiz + Merk-Emoji (LX-037) */}
+      <div style={{ marginTop: 14, display: "flex", gap: 8, alignItems: "center", fontSize: 12 }}>
+        <span style={{ opacity: 0.7 }}>🎨 Merk-Emoji:</span>
+        <input value={wort.emoji ?? ""} data-e2e="wort-emoji" aria-label="Merk-Emoji"
+          onChange={(e) => update(setzeEmoji(wort.id, e.target.value))}
+          placeholder="z. B. 💧" maxLength={4} style={{ width: 70, textAlign: "center", fontSize: 16 }} />
+        {wort.emoji && <span style={{ opacity: 0.55 }}>erscheint im Training & in der Liste</span>}
+      </div>
+      <div style={{ marginTop: 8 }}>
         <label style={{ fontSize: 12, opacity: 0.7 }}>
           📝 Eigene Notiz (Eselsbrücke, Korrektur, Kontext)
           <textarea value={notiz} rows={2}
