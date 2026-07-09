@@ -197,6 +197,7 @@ export type TabId =
   | "prompts"
   | "versionen"
   | "module"
+  | "reisen"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -356,6 +357,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   prompts: "council",
   versionen: "knowledge",
   module: "settings",
+  reisen: "atlas",
   entscheidung: "council",
   ops: "council",
   trust: "council",

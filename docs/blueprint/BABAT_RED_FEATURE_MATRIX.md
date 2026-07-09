@@ -14,7 +14,7 @@
 | ARCH-004 | Offline-First + localStorage/IDB | P0 | S | alle | Ja | Nein | MVP | ✅ |
 | ARCH-005 | E2E-Cloud-Backup (Supabase, nur Chiffrat) | P0 | M | settings | Ja | Nein | MVP | ✅ |
 | ARCH-006 | Sidecar-Gateway (Token/Kill-Switch/Audit) | P1 | L | tools | Ja | Ja | V1 | ✅ |
-| ARCH-007 | Feature-Flags zentral | P1 | M | settings | Ja | Nein | V1 | 🆕 |
+| ARCH-007 | Feature-Flags zentral | P1 | M | settings | Ja | Nein | V1 | ✅ |
 | ARCH-008 | Animations-Engine Stufen (Aus→Premium) | P1 | M | settings | Ja | Nein | V1 | 🔧 |
 | ARCH-009 | Undo/Redo global | P1 | L | alle | Ja | Nein | V1 | 🆕 |
 | ARCH-010 | Daten-Versionierung + Papierkorb | P1 | L | alle | Ja | Nein | V1 | 🔧 |
@@ -23,7 +23,7 @@
 | ARCH-013 | Hintergrund-Worker für schwere Jobs | P2 | M | alle | Ja | Nein | V2 | 🆕 |
 | ARCH-014 | Plugin-API (eigene Erweiterungen) | P3 | XL | tools | Ja | Ja | Future | 🆕 |
 | ARCH-015 | Mehrsprachige Oberfläche (i18n) | P2 | L | settings | Ja | Nein | V2 | 🆕 |
-| ARCH-016 | Zentrale Fehlerbehandlung + Log-Panel | P1 | M | settings | Ja | Nein | V1 | 🆕 |
+| ARCH-016 | Zentrale Fehlerbehandlung + Log-Panel | P1 | M | settings | Ja | Nein | V1 | ✅ |
 | ARCH-017 | Keine Datei >500 Zeilen (Validator) | P0 | S | Repo | Ja | Nein | MVP | 🔧 |
 | ARCH-018 | Benachrichtigungssystem global | P1 | M | home | Ja | Nein | V1 | 🔧 |
 | ARCH-019 | Tastenkürzel-System | P1 | S | settings | Ja | Nein | V1 | ✅ |
@@ -58,14 +58,14 @@
 | SPC-006 | Finanzen (Budget/Import/Analyse) | P0 | L | finance | Ja | Ja | MVP | ✅ |
 | SPC-007 | Gesundheit (Werte/Medikamente/Termine) | P0 | M | health | Ja | Ja | MVP | ✅ |
 | SPC-008 | Dokumente (IDB) + PDF-Tools (Sidecar) | P1 | M | documents | Ja | Nein | V1 | ✅ |
-| SPC-009 | RED Inventar (Haushalt/Garantien/QR) | P1 | M | projects | Ja | Nein | V1 | 🆕 |
+| SPC-009 | RED Inventar (Haushalt/Garantien/QR) | P1 | M | projects | Ja | Nein | V1 | ✅ |
 | SPC-010 | RED Mobility (Fahrtenbuch/Service) | P2 | M | projects | Ja | Nein | V2 | 🔧 |
 | SPC-011 | Mahlzeitenplan → Einkaufsliste | P2 | M | projects | Ja | Ja | V2 | 🔧 |
 | SPC-012 | RED Markets (Watchlist/Journal, Paper) | P2 | L | finance | Ja | Ja | V2 | 🔧 |
 | SPC-013 | RED Business/CRM (Kunden/Angebote/KPI) | P2 | L | projects | Ja | Ja | V2 | 🆕 |
 | SPC-014 | RED Creator (Content-Kalender/Ideen) | P2 | L | projects | Ja | Ja | V2 | 🆕 |
 | SPC-015 | RED Atlas (Karte/Routen/Wetter) | P1 | L | home | Ja | Nein | V1 | ✅ |
-| SPC-016 | Reisen (Checklisten/Budget/Journal) | P2 | M | home | Ja | Nein | V2 | 🔧 |
+| SPC-016 | Reisen (Checklisten/Budget/Journal) | P2 | M | home | Ja | Nein | V2 | ✅ |
 | SPC-017 | RED Analytics (LifeScore/Statistik/Wrapped) | P1 | M | home | Ja | Ja | V1 | ✅ |
 | SPC-018 | Gamification (XP/Level/Missionen/Erfolge) | P1 | M | home | Ja | Nein | V1 | ✅ |
 | SPC-019 | RED Mail-Client | P3 | XL | — | Ja | Ja | Future | 🆕 |
@@ -84,7 +84,7 @@
 | AI-005 | Trust: Verifier + Ledger + Gates | P1 | M | ai | Ja | Ja | V1 | ✅ |
 | AI-006 | Conductor: Orchestrierungs-Tick | P1 | M | ai | Ja | Ja | V1 | ✅ |
 | AI-007 | RED MAX (Ziel→Plan→Build→Report) | P2 | XL | ai | Nein | Ja | V2 | ✅ |
-| AI-008 | Prompt-Bibliothek | P2 | S | ai | Nein | Ja | V2 | 🆕 |
+| AI-008 | Prompt-Bibliothek | P2 | S | ai | Nein | Ja | V2 | ✅ |
 | AI-009 | Modellvergleich + Auto-Modellwahl | P2 | M | ai | Nein | Ja | V2 | 🔧 |
 | AI-010 | RAG über eigene Notizen | P2 | L | brain | Nein | Ja | V2 | 🔧 |
 | AI-011 | Voice (Sprache↔Text) | P2 | L | ai | Nein | Ja | V2 | 🔧 |
@@ -100,7 +100,7 @@
 | BRN-002 | Wissensgraph 3D (10 Welten/Paletten) | P0 | L | brain | Ja | Nein | MVP | ✅ |
 | BRN-003 | Intelligence-Suite (Rank/DNA/Lücken/Twin…) | P1 | L | brain | Ja | Ja | V1 | ✅ |
 | BRN-004 | Verwaiste/doppelte Notizen erkennen | P1 | S | brain | Ja | Nein | V1 | ✅ |
-| BRN-005 | Notiz-Versionierung + Vergleich | P1 | M | brain | Ja | Nein | V1 | 🆕 |
+| BRN-005 | Notiz-Versionierung + Vergleich | P1 | M | brain | Ja | Nein | V1 | ✅ |
 | BRN-006 | Zeitmaschine/Life-Replay (privatfrei) | P1 | M | home | Ja | Nein | V1 | ✅ |
 | BRN-007 | Web→Notiz (Crawl4AI-Sidecar) | P2 | M | tools | Ja | Ja | V2 | ✅ |
 | BRN-008 | PDF→Notiz (Stirling-Sidecar) | P2 | M | documents | Ja | Ja | V2 | ✅ |
@@ -120,8 +120,8 @@
 | LEX-003 | SR-Training SM-2 + FSRS (Recall) | P0 | M | learning | Ja | Nein | MVP | ✅ |
 | LEX-004 | Vokabel-Listen/Kategorien/Import CSV | P1 | M | learning | Ja | Nein | V1 | 🔧 |
 | LEX-005 | Grammatik-Studio + Übungen | P1 | M | learning | Ja | Nein | V1 | ✅ |
-| LEX-006 | Statistik (Tag/Woche/Monat/Jahr) | P1 | M | learning | Ja | Nein | V1 | 🆕 |
-| LEX-007 | Challenge-Builder (30/60/100 Tage) | P1 | M | learning | Ja | Nein | V1 | 🆕 |
+| LEX-006 | Statistik (Tag/Woche/Monat/Jahr) | P1 | M | learning | Ja | Nein | V1 | ✅ |
+| LEX-007 | Challenge-Builder (30/60/100 Tage) | P1 | M | learning | Ja | Nein | V1 | ✅ |
 | LEX-008 | Exam-Center (Goethe/DELF/TOEFL-Pläne) | P2 | M | learning | Ja | Nein | V2 | 🔧 |
 | LEX-009 | Bücher-Reader mit Klick-Wörterbuch | P2 | L | learning | Ja | Nein | V2 | 🆕 |
 | LEX-010 | Word-Galaxy/Heatmap/Grammar-Tree | P2 | M | learning | Ja | Nein | V2 | 🆕 |
@@ -137,7 +137,7 @@
 | ID | Titel | Prio | Aufw. | Spaces | oK | KIo | Phase | Status |
 |---|---|---|---|---|---|---|---|---|
 | FUT-001 | Digital Twin Ausbau (Prognosen) | P2 | L | brain | teils | Ja | V2 | 🔧 |
-| FUT-002 | Life GPS (Ziel→Route, deterministisch) | P2 | M | home | Ja | Ja | V2 | 🆕 |
+| FUT-002 | Life GPS (Ziel→Route, deterministisch) | P2 | M | home | Ja | Ja | V2 | ✅ |
 | FUT-003 | Future-Memory (@Datum-Marker) | P1 | S | home | Ja | Nein | V1 | ✅ |
 | FUT-004 | RED Realm/City/Metro (begehbare Welt) | P1 | L | universe | Ja | Nein | V1 | ✅ |
 | FUT-005 | AR/VR/Vision Pro | P3 | XL | — | Nein | Ja | Future | 🆕 |

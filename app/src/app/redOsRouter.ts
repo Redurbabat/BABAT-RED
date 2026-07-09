@@ -213,6 +213,7 @@ const VALID_TABS: TabId[] = [
   "prompts",
   "versionen",
   "module",
+  "reisen",
 ];
 
 function isSpaceId(value: string | undefined): value is SpaceId {

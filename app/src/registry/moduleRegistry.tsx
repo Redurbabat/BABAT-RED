@@ -144,6 +144,7 @@ const RedFehlerLog = lazy(() => import("../apps/settings/fehlerlog/RedFehlerLog"
 const RedPrompts = lazy(() => import("../apps/ai/prompts/RedPrompts").then((m) => ({ default: m.RedPrompts })));
 const RedNotizVersionen = lazy(() => import("../apps/brain/versionen/RedNotizVersionen").then((m) => ({ default: m.RedNotizVersionen })));
 const RedModulManager = lazy(() => import("../apps/settings/module/RedModulManager").then((m) => ({ default: m.RedModulManager })));
+const RedReisen = lazy(() => import("../apps/home/reisen/RedReisen").then((m) => ({ default: m.RedReisen })));
 const RedMentor = lazy(() => import("../apps/brain/mentor/RedMentor").then((m) => ({ default: m.RedMentor })));
 const RedShadow = lazy(() => import("../apps/brain/muster/RedShadow").then((m) => ({ default: m.RedShadow })));
 const RedBookLink = lazy(() => import("../apps/brain/lesestoff/RedBookLink").then((m) => ({ default: m.RedBookLink })));
@@ -265,6 +266,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   prompts: (c) => <RedPrompts showToast={c.showToast} />,
   versionen: (c) => <RedNotizVersionen showToast={c.showToast} />,
   module: (c) => <RedModulManager showToast={c.showToast} />,
+  reisen: (c) => <RedReisen showToast={c.showToast} />,
   mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
   muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,
   lesestoff: (c) => <RedBookLink showToast={c.showToast} onNavigate={c.navigate} />,

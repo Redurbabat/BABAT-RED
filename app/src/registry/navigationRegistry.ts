@@ -37,6 +37,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "lifegps", label: "Life GPS", icon: "🧭" },
       { tab: "zeitkapsel", label: "Zeitkapsel", icon: "🕰" },
       { tab: "atlas", label: "Atlas", icon: "🗺" },
+      { tab: "reisen", label: "Reisen", icon: "✈️" },
       { tab: "neu", label: "Neu", icon: "🆕" },
       { tab: "pings", label: "Erinnerungen", icon: "🔔" },
     ],

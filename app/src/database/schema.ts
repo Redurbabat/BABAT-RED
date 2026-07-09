@@ -544,6 +544,22 @@ export interface RedOs {
   /** 📚 RED Prompts (Blueprint AI-008) — persönliche Prompt-Bibliothek.
    * Additiv/optional; selbstheilend im PromptService. */
   prompts?: PromptVorlage[];
+  /** ✈️ RED Reisen (Blueprint SPC-016) — Reisen mit Checkliste, Budget,
+   * Journal. Additiv/optional; selbstheilend im ReisenService. */
+  reisen?: Reise[];
+}
+
+/** ✈️ Eine Reise (Blueprint SPC-016, ohne KI). */
+export interface Reise {
+  id: string;
+  titel: string;
+  ziel: string;          // Ort/Land
+  von: string;           // ISO-Datum oder ""
+  bis: string;           // ISO-Datum oder ""
+  budget: number;        // CHF, 0 = kein Budget
+  ausgaben: { id: string; label: string; betrag: number }[];
+  checkliste: { txt: string; done: boolean }[];
+  journal: { datum: string; text: string }[];
 }
 
 /** 📚 Eine gespeicherte Prompt-Vorlage (Blueprint AI-008). */

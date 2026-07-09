@@ -33,4 +33,9 @@ Ohne KI voll funktionsfähig · KI optional · [[RED Brain]] ist das Langzeitged
 - **Welle 1 (2026-07-09, gebaut ✅):** SPC-009 RED Inventar (`projects/inventar`, Tab `inventar`) ·
   LEX-007 Challenge-Builder (`learning/challenges`, Tab `challenges`) ·
   FUT-002 Life GPS (`home/lifegps`, Tab `lifegps`)
-- **Welle 2 (P1, offen):** LEX-006 Lexis-Statistik · BRN-005 Notiz-Versionen · ARCH-007 Feature-Flags
+- **Welle 2 (2026-07-09, gebaut ✅):** LEX-006 Lexis-Statistik (`learning/lexisstats`) ·
+  ARCH-016 Fehler-Log (`settings/fehlerlog`) · AI-008 Prompts (`ai/prompts`)
+- **Welle 3 (2026-07-09, gebaut ✅):** BRN-005 Notiz-Versionen (`brain/versionen`, Hook in
+  updateNotiz, Diff via RED-Code-zeilenDiff) · ARCH-007 Modul-Flags (`settings/module`)
+- **Welle 4 (2026-07-09, gebaut ✅):** SPC-016 RED Reisen (`home/reisen`, Packliste/Budget/Journal)
+- **Welle 5 (offen):** LEX-004 Vokabel-CSV · LEX-009 Reader · BRN-010 Notiz-Ansichten · UI-007 adaptive UI

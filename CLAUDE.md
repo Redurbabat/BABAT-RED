@@ -545,6 +545,16 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   gewohnheiten — kein Speicher, Muster RED Path). Schema additiv (InventarItem,
   LernChallenge). Hinweis: PRs #170/#290–295 (BABAT Kernel, Odysseus ai/kernel, Sidecar-
   Installer, Lernstoff) waren hier zuvor nicht dokumentiert.
+- **Session 2026-07-09 „Wellen 2–4" (RED REDUR, Fortsetzung):** 6 weitere Blueprint-Module,
+  alle additiv/ohne KI/E2E-getestet: 📊 Lexis-Statistik (`learning/lexisstats`, rein lesend aus
+  LexisState) · 🩺 Fehler-Log (`settings/fehlerlog`, window.onerror→localStorage Cap 50, Boot-Hook
+  main.tsx) · 📚 Prompts (`ai/prompts`, redOs.prompts) · 🕰 Notiz-Versionen (`brain/versionen`,
+  Hook in updateNotiz sichert alte Fassung VOR Inhalts-Änderung, localStorage Cap 10/Notiz+40,
+  Diff = zeilenDiff aus RED Code) · 🎚 Modul-Flags (`settings/module`, Nav-Ausblenden, Kern-Tabs
+  geschützt, Shell-Filter + `red-module-flags`-Event) · ✈️ Reisen (`home/reisen`, redOs.reisen,
+  Packliste/Budget/Journal). ⚠️ WICHTIGES MUSTER: `leseRedOs(db)` liefert eine KOPIE — nur fürs
+  Lesen; Mutatoren MÜSSEN `ros(db)` (in-place) nutzen, sonst verpuffen Writes (Bug in Welle 1
+  gefunden+gefixt; Muster leseX/xInPlace in allen neuen Services).
 
 ## graphify
 
