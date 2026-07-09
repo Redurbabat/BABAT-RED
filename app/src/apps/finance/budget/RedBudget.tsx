@@ -4,6 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   budgetUebersicht, setzeBudget, erkenneAbos, aboMonatssumme, bilanzVerlauf, aktuellesYm,
+  wochenUebersicht, setzeWochenBudget, aktuelleWoche,
 } from "./services/BudgetService";
 
 /* ============================================================
@@ -19,7 +20,10 @@ export function RedBudget({ showToast, onNavigate }: {
 }) {
   const [db, update] = useDB();
   const [modus, setModus] = useState<Modus>("budget");
-  const zeilen = useMemo(() => budgetUebersicht(db), [db]);
+  const [zeitraum, setZeitraum] = useState<"monat" | "woche">("monat");
+  const zeilenMonat = useMemo(() => budgetUebersicht(db), [db]);
+  const zeilenWoche = useMemo(() => wochenUebersicht(db), [db]);
+  const zeilen = zeitraum === "monat" ? zeilenMonat : zeilenWoche;
   const abos = useMemo(() => erkenneAbos(db), [db]);
   const verlauf = useMemo(() => bilanzVerlauf(db), [db]);
   const [neuKat, setNeuKat] = useState("");
@@ -33,7 +37,9 @@ export function RedBudget({ showToast, onNavigate }: {
       <div style={{ position: "relative", maxWidth: 720, margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 12 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>💰 RED Budget</h1>
-          <div style={{ fontSize: 12.5, opacity: 0.65 }}>Umschlag-Budgets, Abos & Bilanz — Monat {aktuellesYm()}.</div>
+          <div style={{ fontSize: 12.5, opacity: 0.65 }}>
+            Umschlag-Budgets, Abos & Bilanz — {zeitraum === "monat" ? `Monat ${aktuellesYm()}` : `Woche ${aktuelleWoche()}`}.
+          </div>
         </div>
 
         <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
@@ -44,13 +50,26 @@ export function RedBudget({ showToast, onNavigate }: {
 
         {modus === "budget" && (
           <div className="wow-card" style={{ padding: 16 }}>
+            <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+              {(["monat", "woche"] as const).map((z) => (
+                <button
+                  key={z}
+                  className={zeitraum === z ? "wow-btn" : "wow-chip"}
+                  style={zeitraum === z ? { fontWeight: 700 } : undefined}
+                  onClick={() => setZeitraum(z)}
+                >
+                  {z === "monat" ? "Monatsbudget" : "Wochenbudget"}
+                </button>
+              ))}
+            </div>
             <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
               <input value={neuKat} onChange={(e) => setNeuKat(e.target.value)} placeholder="Kategorie" aria-label="Budget-Kategorie" style={{ flex: 1, minWidth: 120 }} />
-              <input value={neuBetrag} onChange={(e) => setNeuBetrag(e.target.value)} placeholder="CHF/Monat" inputMode="numeric" aria-label="Budget-Betrag" style={{ width: 110 }} />
+              <input value={neuBetrag} onChange={(e) => setNeuBetrag(e.target.value)} placeholder={zeitraum === "monat" ? "CHF/Monat" : "CHF/Woche"} inputMode="numeric" aria-label="Budget-Betrag" style={{ width: 110 }} />
               <button className="wow-btn" onClick={() => {
                 const b = parseFloat(neuBetrag);
                 if (!neuKat.trim() || !(b > 0)) return;
-                update(setzeBudget(neuKat.trim(), b)); showToast("Budget gesetzt"); setNeuKat(""); setNeuBetrag("");
+                update(zeitraum === "monat" ? setzeBudget(neuKat.trim(), b) : setzeWochenBudget(neuKat.trim(), b));
+                showToast("Budget gesetzt"); setNeuKat(""); setNeuBetrag("");
               }}>Setzen</button>
             </div>
             {zeilen.length === 0 ? (

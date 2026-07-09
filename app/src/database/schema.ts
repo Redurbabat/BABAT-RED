@@ -521,6 +521,9 @@ export interface RedOs {
   /** 💰 RED Budget — Monatsbudget je Ausgaben-Kategorie (Umschlag-Prinzip).
    * Additiv/optional; selbstheilend im BudgetService. */
   budgets?: Record<string, number>;
+  /** 💰 RED Budget — Wochenbudget je Ausgaben-Kategorie (ISO-Woche, Umschlag-
+   * Prinzip wie budgets, nur kürzerer Zeitraum). Additiv/optional. */
+  wochenBudgets?: Record<string, number>;
   /** 🌿 RED Wohl — privates Stimmungs-/Energie-Tagebuch (bleibt privat wie
    * Tagebuch: nie an KI/Export). Additiv/optional; selbstheilend. */
   wohl?: { eintraege: { datum: string; stimmung: number; energie: number; notiz: string }[] };
