@@ -260,3 +260,81 @@ wird gemeldet. Alles andere: einfach tun, was der Nutzer geschrieben hat.
 
 Wenn eine Konstitutions-Regel und eine Sicherheitsregel kollidieren,
 gewinnt die Sicherheitsregel — und die Kollision wird dem Nutzer gemeldet.
+
+────────────────────────────────────────
+
+## REGEL 33 — Die 50 Grundregeln + 5 Goldene Regeln (Nutzer-Auftrag 2026-07-09)
+
+> Bindend für JEDE KI (Claude, Codex, Cursor …) vor jeder Aufgabe.
+> Kurzfassung fürs Bauen: `docs/blueprint/BABAT_RED_RULES.md`.
+
+### Architektur (1–10)
+1. Eine Änderung = ein Feature.
+2. Eine Datei = eine Verantwortung.
+3. Keine Datei über 500 Zeilen.
+4. Ab 400 Zeilen prüfen, ob die Datei aufgeteilt werden soll.
+5. Keine doppelte Logik.
+6. Keine toten Dateien.
+7. Keine toten Funktionen.
+8. Keine unnötigen Abhängigkeiten.
+9. Alles modular entwickeln.
+10. Jedes Modul muss austauschbar sein.
+
+### Struktur (11–20)
+11. Feature-basierte Ordnerstruktur.
+12. Gemeinsame Logik immer in Core verschieben.
+13. Keine Kreisabhängigkeiten.
+14. Öffentliche APIs sauber dokumentieren.
+15. Einheitliche Benennung im gesamten Projekt.
+16. Keine Magic Numbers.
+17. Keine Hardcodes.
+18. Konfiguration statt Quellcode.
+19. Klare Trennung von Frontend, Backend und Core.
+20. Jeder RED Space funktioniert unabhängig.
+
+### Entwicklung (21–30)
+21. Erst planen, dann programmieren.
+22. Erst lesen, dann ändern.
+23. Immer kleinste mögliche Änderung durchführen.
+24. Keine Massenänderungen.
+25. Immer testen.
+26. Erst Refactoring, dann neue Features.
+27. Dokumentation gleichzeitig aktualisieren.
+28. Jeder Commit löst genau ein Problem.
+29. Alte Funktionen niemals ohne Ersatz löschen.
+30. Rückwärtskompatibilität beachten.
+
+### Performance (31–35)
+31. Performance vor unnötigen Animationen.
+32. Lazy Loading überall, wo sinnvoll.
+33. Caching konsequent nutzen.
+34. Hintergrundprozesse auslagern.
+35. Speicherverbrauch gering halten.
+
+### Sicherheit (36–40)
+36. Sicherheit vor Komfort.
+37. Sensible Daten verschlüsseln.
+38. Keine API-Keys im Code.
+39. Rechte nach dem Prinzip der geringsten Berechtigung.
+40. Alle Eingaben validieren.
+
+### Benutzererlebnis (41–48)
+41. Alles muss intuitiv sein.
+42. Jede Animation muss deaktivierbar sein.
+43. Mobile First.
+44. Desktop Premium.
+45. Offline First.
+46. Cloud ist optional.
+47. Barrierefreiheit von Anfang an berücksichtigen.
+48. Einstellungen zentral verwalten.
+
+### Vision (49–50)
+49. KI verbessert Funktionen, ersetzt sie nicht.
+50. Jede Entscheidung muss BABAT RED langfristig besser machen.
+
+### GOLDENE REGELN (G1–G5)
+1. BABAT RED ist kein Dashboard — es ist ein digitales Betriebssystem.
+2. Alles muss miteinander verbunden sein.
+3. Obsidian/RED Brain ist das Langzeitgedächtnis des gesamten Systems.
+4. Jede Funktion muss in 5 Jahren noch erweiterbar sein.
+5. Qualität ist wichtiger als Geschwindigkeit.

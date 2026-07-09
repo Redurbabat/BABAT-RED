@@ -533,6 +533,29 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 - Weitere Session-Historie: PRs #11 (10 Verbesserungen), #12–#14 (Design-Effekte, später
   revidiert), #15 (Feinschliff/A11y), #16-#18 (Phase 1: Vision-Doku, Beruhigung, Design-System), #19 (Phase 2: Dashboard-Widgets, Finanz-Analyse/Monatsbericht/CSV-Import, neues Modul Dokumente mit IndexedDB - jetzt 23 Bereiche in der React-App), Phase 3 Grundstufe (Cloud-Backup E2E-verschlüsselt in `app/src/features/cloud/`: gleiches Supabase-Konto wie Vanilla, aber eigene Tabelle `user_backup_e2e` mit NUR Chiffrat — SQL in `supabase/phase3_cloud_backup.sql` muss der Nutzer EINMALIG im Supabase SQL-Editor ausführen; Backup-Passwort/Schlüssel nur im Speicher; Supabase per fetch, ohne supabase-js-Abhängigkeit), PR #22 (kritischer Login-Fix: Splash-Race in unlock()), **RED OS Phase 1** (Branch red-os/foundation): /brain-Struktur + 10 Agenten-MDs; React-Module `wissen/` (Markdown+[[Wikilinks]]+Backlinks+Tags+PARA+Graph+Daily/Weekly, eigener Renderer), `lernen/` (SM-2 auf flashcards, Lernplan, Quiz, Prüfungs-Countdown), `agenten/` (Registry, Ollama-Service mit Vorlagen-Fallback, Chat-Verlauf in DB.redOs.chats, MemoryService kurz/mittel/lang, AutomationService Daily/Weekly/Duplikate/Aufgaben); Zustand in `DB.redOs` (selbstheilend via ros()/leseRedOs()); Design-Richtung AKTUALISIERT: Premium mit viel hochwertiger Motion (docs/vision/VISION.md), RED OS Stufe 2 (Ollama-Streaming+Modell-Auswahl, Agent-Übergabe, KI-Verdichtung Gedächtnis, Quiz aus Notizen via `- Begriff: Erklärung`, Notiz-aus-Vorlage).
 
+- **Session 2026-07-09 „Master-Blueprint + Bau-Welle 1" (RED REDUR):** ~1000 Chat-Rohideen
+  kuratiert (dedupliziert, priorisiert, gegen Ist-Stand gemappt — ~70 % existierten schon):
+  `docs/blueprint/` (MASTER_BLUEPRINT · FEATURE_MATRIX ~110 IDs ARCH/UI/SPC/AI/BRN/LEX/FUT ·
+  ROADMAP MVP→10J · RULES) + 3 Obsidian-MOCs (`brain/red-ecosystem/obsidian/RED {Master
+  Blueprint, Lexis Roadmap, Architecture Roadmap}.md`). **REGEL 33** (50 Grundregeln + 5
+  Goldene Regeln) in RED_CONSTITUTION.md. **Bau-Welle 1** (additiv, ohne KI, je 6-Punkt-
+  Verdrahtung): 📦 RED Inventar (`projects/inventar`, redOs.inventar, Garantie-Wächter 60 T)
+  · 🏁 RED Challenges (`learning/challenges`, redOs.challenges, 30/60/100-Tage + Streak) ·
+  🧭 RED Life GPS (`home/lifegps`, REINE Ableitung aus ziele/anstehendePruefungen/
+  gewohnheiten — kein Speicher, Muster RED Path). Schema additiv (InventarItem,
+  LernChallenge). Hinweis: PRs #170/#290–295 (BABAT Kernel, Odysseus ai/kernel, Sidecar-
+  Installer, Lernstoff) waren hier zuvor nicht dokumentiert.
+- **Session 2026-07-09 „Wellen 2–4" (RED REDUR, Fortsetzung):** 6 weitere Blueprint-Module,
+  alle additiv/ohne KI/E2E-getestet: 📊 Lexis-Statistik (`learning/lexisstats`, rein lesend aus
+  LexisState) · 🩺 Fehler-Log (`settings/fehlerlog`, window.onerror→localStorage Cap 50, Boot-Hook
+  main.tsx) · 📚 Prompts (`ai/prompts`, redOs.prompts) · 🕰 Notiz-Versionen (`brain/versionen`,
+  Hook in updateNotiz sichert alte Fassung VOR Inhalts-Änderung, localStorage Cap 10/Notiz+40,
+  Diff = zeilenDiff aus RED Code) · 🎚 Modul-Flags (`settings/module`, Nav-Ausblenden, Kern-Tabs
+  geschützt, Shell-Filter + `red-module-flags`-Event) · ✈️ Reisen (`home/reisen`, redOs.reisen,
+  Packliste/Budget/Journal). ⚠️ WICHTIGES MUSTER: `leseRedOs(db)` liefert eine KOPIE — nur fürs
+  Lesen; Mutatoren MÜSSEN `ros(db)` (in-place) nutzen, sonst verpuffen Writes (Bug in Welle 1
+  gefunden+gefixt; Muster leseX/xInPlace in allen neuen Services).
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

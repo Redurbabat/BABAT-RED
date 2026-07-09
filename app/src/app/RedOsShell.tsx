@@ -6,6 +6,7 @@ import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
+import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { Gargantua } from "../components/wow/Gargantua";
@@ -31,6 +32,13 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  // 🎚 ARCH-007: Nav bei Modul-Flag-Änderung live aktualisieren.
+  const [, setFlagStand] = useState(0);
+  useEffect(() => {
+    const f = () => setFlagStand((n) => n + 1);
+    window.addEventListener("red-module-flags", f);
+    return () => window.removeEventListener("red-module-flags", f);
+  }, []);
   const [gridOpen, setGridOpen] = useState(false);
   const [db, update] = useDB();
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
@@ -180,7 +188,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               <span>{domain.icon}</span>
               <strong>{domain.shortLabel}</strong>
             </div>
-            {domain.module.map((item) => (
+            {domain.module.filter((item) => modulSichtbar(item.tab)).map((item) => (
               <button
                 key={item.tab}
                 className={`red-section-item${item.tab === activeTab ? " active" : ""}`}

@@ -535,6 +535,64 @@ export interface RedOs {
    * optionaler Wissens-Verknüpfung. Additiv/optional; selbstheilend im
    * TwinService; privat unter `redOs`. */
   twin?: { objekte: TwinObjekt[] };
+  /** 📦 RED Inventar (Blueprint SPC-009) — Haushaltsinventar mit Garantien.
+   * Additiv/optional; selbstheilend im InventarService. */
+  inventar?: InventarItem[];
+  /** 🏁 RED Challenges (Blueprint LEX-007) — 30/60/100-Tage-Challenges,
+   * ohne KI, tageweise abhakbar. Additiv/optional; selbstheilend. */
+  challenges?: LernChallenge[];
+  /** 📚 RED Prompts (Blueprint AI-008) — persönliche Prompt-Bibliothek.
+   * Additiv/optional; selbstheilend im PromptService. */
+  prompts?: PromptVorlage[];
+  /** ✈️ RED Reisen (Blueprint SPC-016) — Reisen mit Checkliste, Budget,
+   * Journal. Additiv/optional; selbstheilend im ReisenService. */
+  reisen?: Reise[];
+}
+
+/** ✈️ Eine Reise (Blueprint SPC-016, ohne KI). */
+export interface Reise {
+  id: string;
+  titel: string;
+  ziel: string;          // Ort/Land
+  von: string;           // ISO-Datum oder ""
+  bis: string;           // ISO-Datum oder ""
+  budget: number;        // CHF, 0 = kein Budget
+  ausgaben: { id: string; label: string; betrag: number }[];
+  checkliste: { txt: string; done: boolean }[];
+  journal: { datum: string; text: string }[];
+}
+
+/** 📚 Eine gespeicherte Prompt-Vorlage (Blueprint AI-008). */
+export interface PromptVorlage {
+  id: string;
+  titel: string;
+  text: string;
+  tags: string[];
+  favorit: boolean;
+}
+
+/** 📦 Ein Gegenstand im Haushaltsinventar (Blueprint SPC-009). */
+export interface InventarItem {
+  id: string;
+  name: string;
+  kategorie: string;      // z. B. Elektronik, Werkzeug, Möbel
+  ort: string;            // Lagerort/Raum
+  wert: number;           // CHF
+  gekauft: string;        // ISO-Datum oder ""
+  garantieBis: string;    // ISO-Datum oder ""
+  seriennummer: string;
+  notiz: string;
+}
+
+/** 🏁 Eine 30/60/100-Tage-Challenge (Blueprint LEX-007, ohne KI). */
+export interface LernChallenge {
+  id: string;
+  titel: string;
+  icon: string;
+  tage: number;           // Ziel-Länge (z. B. 30/60/100)
+  start: string;          // ISO-Datum des Starts
+  checks: string[];       // abgehakte ISO-Tage
+  beendet: boolean;
 }
 
 /** 🪞 Ein Objekt der Digital-Twin-Szene (selbst angelegt, privat). */

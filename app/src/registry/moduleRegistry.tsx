@@ -136,6 +136,15 @@ const RedPdfTools = lazy(() => import("../apps/documents/pdftools/RedPdfTools").
 const RedWebAgent = lazy(() => import("../apps/tools/sidecars/RedWebAgent").then((m) => ({ default: m.RedWebAgent })));
 const RedCode = lazy(() => import("../apps/tools/redcode/RedCode").then((m) => ({ default: m.RedCode })));
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
+const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
+const RedChallenges = lazy(() => import("../apps/learning/challenges/RedChallenges").then((m) => ({ default: m.RedChallenges })));
+const RedLifeGps = lazy(() => import("../apps/home/lifegps/RedLifeGps").then((m) => ({ default: m.RedLifeGps })));
+const RedLexisStatistik = lazy(() => import("../apps/learning/lexisstats/RedLexisStatistik").then((m) => ({ default: m.RedLexisStatistik })));
+const RedFehlerLog = lazy(() => import("../apps/settings/fehlerlog/RedFehlerLog").then((m) => ({ default: m.RedFehlerLog })));
+const RedPrompts = lazy(() => import("../apps/ai/prompts/RedPrompts").then((m) => ({ default: m.RedPrompts })));
+const RedNotizVersionen = lazy(() => import("../apps/brain/versionen/RedNotizVersionen").then((m) => ({ default: m.RedNotizVersionen })));
+const RedModulManager = lazy(() => import("../apps/settings/module/RedModulManager").then((m) => ({ default: m.RedModulManager })));
+const RedReisen = lazy(() => import("../apps/home/reisen/RedReisen").then((m) => ({ default: m.RedReisen })));
 const RedMentor = lazy(() => import("../apps/brain/mentor/RedMentor").then((m) => ({ default: m.RedMentor })));
 const RedShadow = lazy(() => import("../apps/brain/muster/RedShadow").then((m) => ({ default: m.RedShadow })));
 const RedBookLink = lazy(() => import("../apps/brain/lesestoff/RedBookLink").then((m) => ({ default: m.RedBookLink })));
@@ -249,6 +258,15 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   webagent: (c) => <RedWebAgent showToast={c.showToast} onNavigate={c.navigate} />,
   redcode: (c) => <RedCode showToast={c.showToast} onNavigate={c.navigate} />,
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
+  inventar: (c) => <RedInventar showToast={c.showToast} />,
+  challenges: (c) => <RedChallenges showToast={c.showToast} />,
+  lifegps: (c) => <RedLifeGps onNavigate={c.navigate} />,
+  lexisstats: (c) => <RedLexisStatistik onNavigate={c.navigate} />,
+  fehlerlog: (c) => <RedFehlerLog showToast={c.showToast} />,
+  prompts: (c) => <RedPrompts showToast={c.showToast} />,
+  versionen: (c) => <RedNotizVersionen showToast={c.showToast} />,
+  module: (c) => <RedModulManager showToast={c.showToast} />,
+  reisen: (c) => <RedReisen showToast={c.showToast} />,
   mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
   muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,
   lesestoff: (c) => <RedBookLink showToast={c.showToast} onNavigate={c.navigate} />,
