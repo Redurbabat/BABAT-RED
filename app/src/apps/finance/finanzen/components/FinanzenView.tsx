@@ -3,6 +3,7 @@ import { Toast } from "../../../../components/Toast";
 import { FinanzUebersicht } from "./FinanzUebersicht";
 import { VermoegenPanel } from "./VermoegenPanel";
 import { FinanzAnalyse } from "./FinanzAnalyse";
+import { FinanzStatistik } from "./FinanzStatistik";
 import { FinanzAiAnalyse } from "./FinanzAiAnalyse";
 import { KontenManager } from "./KontenManager";
 import { CsvImport } from "./CsvImport";
@@ -31,6 +32,7 @@ export function FinanzenView() {
       <KontenManager showToast={showToast} />
       <FinanzUebersicht showToast={showToast} />
       <FinanzAnalyse />
+      <FinanzStatistik />
       <FinanzAiAnalyse showToast={showToast} />
       <CsvImport showToast={showToast} />
       <KategorieRegeln showToast={showToast} />
