@@ -5,6 +5,9 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueLexisStatistik } from "./services/LexisStatistikService";
 import { exportiereEigeneCsv, importiereCsv } from "./services/LexisCsvService";
 import { PortabelLeiste } from "../../../components/standard/ModulStandard";
+import { leseLernConfig, setzeLernConfig } from "../lexis/services/LexisService";
+import { addErinnerung } from "../../projects/erinnerungen/services/ErinnerungenService";
+import { leseChallenges, starteChallenge } from "../challenges/services/ChallengeService";
 
 const AKZENT = "#f0a675";
 
@@ -35,8 +38,37 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
             <PortabelLeiste showToast={showToast}
               onExport={() => { const n = exportiereEigeneCsv(db); showToast(`${n} eigene Wörter als CSV exportiert`); }}
               onImport={(text) => { const { mutator, anzahl } = importiereCsv(text); update(mutator); return `${anzahl} Zeilen importiert (Duplikate übersprungen)`; }} />
+            {/* LX-040: tägliche Lern-Erinnerung über das bestehende Erinnerungs-System */}
+            <button className="wow-btn" data-e2e="lern-erinnerung" onClick={() => {
+              if ((db.erinnerungen ?? []).some((e) => !e.erledigt && e.text.includes("Lexis"))) { showToast("⏰ Lexis-Erinnerung existiert schon"); return; }
+              update(addErinnerung("🗣 Lexis: heutige Wörter lernen", new Date().toISOString().slice(0, 10), "18:00", "taeglich"));
+              showToast("⏰ Tägliche Erinnerung um 18:00 angelegt");
+            }}>⏰ Erinnerung</button>
+            {/* LX-044: 1-Klick-Challenge — Systeme greifen ineinander */}
+            <button className="wow-btn" data-e2e="lexis-challenge" onClick={() => {
+              if (leseChallenges(db).some((c) => !c.beendet && c.titel.includes("Lexis"))) { showToast("🏁 Lexis-Challenge läuft schon"); onNavigate("challenges"); return; }
+              update(starteChallenge("30 Tage Lexis", "🗣", 30));
+              showToast("🏁 „30 Tage Lexis“ gestartet — täglich lernen + abhaken!");
+            }}>🏁 30-Tage-Challenge</button>
             <button className="wow-btn" onClick={() => onNavigate("lexis")}>🗣 Zu RED Lexis</button>
           </div>
+        </div>
+
+        {/* LX-041: Wochenziel — geübte Wörter diese Woche vs. selbst gesetztes Ziel */}
+        <div className="wow-card" style={{ padding: 12, marginBottom: 12, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} data-e2e="wochenziel">
+          <b style={{ fontSize: 12.5 }}>🎯 Wochenziel</b>
+          <input type="number" min={0} max={999} value={leseLernConfig(db).proWoche ?? 0} aria-label="Wochenziel"
+            onChange={(e) => update(setzeLernConfig({ proWoche: Math.max(0, Number(e.target.value) || 0) }))}
+            style={{ width: 70, padding: "4px 8px", borderRadius: 8, fontSize: 13 }} />
+          <span style={{ fontSize: 12, opacity: 0.7 }}>Wörter/Woche</span>
+          {(leseLernConfig(db).proWoche ?? 0) > 0 && (
+            <div style={{ flex: 1, minWidth: 160, display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{ flex: 1, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+                <div style={{ height: "100%", width: `${Math.min(100, (s.woche / (leseLernConfig(db).proWoche || 1)) * 100)}%`, background: s.woche >= (leseLernConfig(db).proWoche ?? 0) ? "#34d399" : AKZENT }} />
+              </div>
+              <span style={{ fontSize: 12, opacity: 0.7 }}>{s.woche}/{leseLernConfig(db).proWoche}{s.woche >= (leseLernConfig(db).proWoche ?? 0) ? " ✅" : ""}</span>
+            </div>
+          )}
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>

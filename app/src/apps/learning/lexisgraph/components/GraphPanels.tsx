@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { DB } from "../../../../database/schema";
-import { SCHWACH_SCHWELLE, getWeakNodes, verknuepfePruefung } from "../services/LexisGraphService";
+import { SCHWACH_SCHWELLE, addEdge, getWeakNodes, kantenVorschlaege, verknuepfePruefung } from "../services/LexisGraphService";
 
 /* Zusatz-Panels des Lern-Graphen (LX-012 Schwächen · LX-014 Prüfungs-Verknüpfung).
  * Eigene Datei, damit RedLexisGraph.tsx schlank bleibt (REGEL 10). */
@@ -26,6 +26,35 @@ export function SchwaechePanel({ db, onOeffne, onUeben }: {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** LX-026: deterministische related_to-Vorschläge aus gemeinsamen Tags — 1-Klick-Übernahme. */
+export function VorschlaegePanel({ db, update, showToast }: {
+  db: DB;
+  update: (m: (db: DB) => void) => void;
+  showToast: (m: string) => void;
+}) {
+  const [offen, setOffen] = useState(false);
+  const vorschlaege = offen ? kantenVorschlaege(db, 5) : [];
+  return (
+    <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="vorschlaege">
+      <button onClick={() => setOffen(!offen)} data-e2e="vorschlaege-toggle"
+        style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit", fontWeight: 600, fontSize: 12.5 }}>
+        🔗 Kanten-Vorschläge {offen ? "▾" : "▸"}
+      </button>
+      {offen && vorschlaege.length === 0 && <div style={{ fontSize: 12, opacity: 0.6, marginTop: 6 }}>Keine neuen Vorschläge — alles Passende ist schon verbunden.</div>}
+      {offen && vorschlaege.map((v, i) => (
+        <div key={i} style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginTop: 8, fontSize: 12.5 }}>
+          <span style={{ flex: 1, minWidth: 180 }}>{v.von.title} ↔ {v.zu.title} <span style={{ opacity: 0.55 }}>({v.grund})</span></span>
+          <button className="wow-chip" data-e2e="vorschlag-uebernehmen" style={{ cursor: "pointer" }}
+            onClick={() => {
+              update(addEdge({ from: v.von.id, to: v.zu.id, relation: "related_to", strength: "soft", explanation: v.grund }));
+              showToast("🔗 Verbindung übernommen");
+            }}>＋ Verbinden</button>
+        </div>
+      ))}
     </div>
   );
 }

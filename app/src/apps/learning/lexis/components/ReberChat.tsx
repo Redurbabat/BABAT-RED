@@ -8,6 +8,7 @@ import { chatMitAgent } from "../../../ai/agenten/services/OllamaService";
 import type { ChatMessage } from "../../../ai/agenten/services/OllamaService";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
 import { leseLernConfig, lexisStats } from "../services/LexisService";
+import { getNextRecommendedNodes, getWeakNodes } from "../../lexisgraph/services/LexisGraphService";
 
 /* 🦁 RED Lexis — der Sprachassistent der Sprachplattform.
  * (Interner Datei-/Agenten-Name „reber“ bleibt stabil: Chats hängen an der ID.)
@@ -80,9 +81,12 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
         .filter((w): w is NonNullable<typeof w> => !!w)
         .slice(0, 5)
         .map((w) => `${w.wort} (${w.uebers})`);
+      // 🕸 LX-047: Lern-Graph fließt in den Tutor-Prompt (nur Titel, nichts Privates)
+      const schwachGraph = getWeakNodes(snap).filter((x) => x.mastery > 0).slice(0, 3).map((x) => x.node.title);
+      const empfGraph = getNextRecommendedNodes(snap, 1)[0]?.node.title;
       const agentMitStand = {
         ...agent,
-        arbeitsweise: `${agent.arbeitsweise} ${modus.prompt} Aktueller LEXIS-Lernstand des Schülers: ${s.gesamt} Wörter im Wörterbuch, ${s.gelernt} geübt, ${s.aktiv} sitzen, ${s.streak} Tage Serie.${schwer.length ? ` Schwere Wörter (niedriger Lernfaktor): ${schwer.join(", ")}.` : ""}${fehlerWoerter.length ? ` Zuletzt falsch beantwortet: ${fehlerWoerter.join(", ")} — baue sie sanft in Übungen ein.` : ""}${leseLernConfig(snap).ziel ? ` Persönliches Lernziel: „${leseLernConfig(snap).ziel}“.` : ""}`,
+        arbeitsweise: `${agent.arbeitsweise} ${modus.prompt} Aktueller LEXIS-Lernstand des Schülers: ${s.gesamt} Wörter im Wörterbuch, ${s.gelernt} geübt, ${s.aktiv} sitzen, ${s.streak} Tage Serie.${schwer.length ? ` Schwere Wörter (niedriger Lernfaktor): ${schwer.join(", ")}.` : ""}${fehlerWoerter.length ? ` Zuletzt falsch beantwortet: ${fehlerWoerter.join(", ")} — baue sie sanft in Übungen ein.` : ""}${schwachGraph.length ? ` Schwache Themen im Lern-Graph: ${schwachGraph.join(", ")}.` : ""}${empfGraph ? ` Nächster empfohlener Lern-Baustein: „${empfGraph}“.` : ""}${leseLernConfig(snap).ziel ? ` Persönliches Lernziel: „${leseLernConfig(snap).ziel}“.` : ""}`,
       };
       const verlauf: ChatMessage[] = nachrichten.map((n) => ({ role: n.rolle === "user" ? "user" : "assistant", content: n.text }));
       const { text: antwort, echteKi } = await chatMitAgent(snap, agentMitStand, verlauf, t, (bisher) => setLaufend(bisher));
