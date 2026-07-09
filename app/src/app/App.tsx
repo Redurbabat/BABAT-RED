@@ -15,6 +15,7 @@ import { getLook } from "../settings/redLook";
 import { GlobalShortcuts } from "../apps/settings/shortcuts/GlobalShortcuts";
 import { lesePalette, wendePaletteAn } from "../apps/settings/palette/PaletteService";
 import { renderModule } from "../registry/moduleRegistry";
+import { merkeTabBesuch } from "./zuletztTabs";
 import { ViewErrorBoundary } from "../components/ViewErrorBoundary";
 import { ViewLoader } from "../components/ViewLoader";
 
@@ -116,6 +117,7 @@ function App() {
   useEffect(() => {
     localStorage.setItem(TAB_KEY, tab);
     localStorage.setItem(SPACE_KEY, space);
+    merkeTabBesuch(tab); // 🕘 „Zuletzt besucht"-Widget
   }, [tab, space]);
 
   // ⚡ Automation Engine (Wenn→Dann) einmalig starten — statisch importiert,

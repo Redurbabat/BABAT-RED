@@ -7,6 +7,7 @@ import {
 } from "./dashboardWidgets";
 import type { WidgetId } from "./dashboardWidgets";
 import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget, WortDesTagesWidget, FinanzenWidget } from "./DashboardExtraWidgets";
+import { PathWidget, ZuletztWidget, CountdownWidget, ZitatWidget, EntscheidungenWidget } from "./DashboardNeueWidgets";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
@@ -221,6 +222,16 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         return <WortDesTagesWidget onNavigate={onNavigate} />;
       case "finanzen":
         return <FinanzenWidget onNavigate={onNavigate} />;
+      case "path":
+        return <PathWidget onNavigate={onNavigate} />;
+      case "countdown":
+        return <CountdownWidget onNavigate={onNavigate} />;
+      case "zitat":
+        return <ZitatWidget />;
+      case "zuletzt":
+        return <ZuletztWidget onNavigate={onNavigate} />;
+      case "entscheidungen":
+        return <EntscheidungenWidget onNavigate={onNavigate} />;
       case "spaces":
         return (
           <>

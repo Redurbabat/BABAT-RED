@@ -16,6 +16,14 @@ export function deepMerge<T>(base: T, add: unknown): T {
   return result as T;
 }
 
+/** Self-Heal für Pflicht-Unterlisten in Altdaten/Importen: viele Stellen
+ * (SchuleService, HomeService, Statistik …) iterieren `f.noten`/`g.checks`
+ * ohne Guard — ein importiertes Fach ohne `noten` riss sonst ganze Views um. */
+export function heileListen(db: DB): void {
+  (db.faecher ?? []).forEach((f) => { if (!Array.isArray(f.noten)) f.noten = []; });
+  (db.gewohnheiten ?? []).forEach((g) => { if (!Array.isArray(g.checks)) g.checks = []; });
+}
+
 export function uid(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
@@ -36,6 +44,7 @@ class DBStore {
     if (!raw) return;
     try {
       this.state = deepMerge(this.state, JSON.parse(raw));
+      heileListen(this.state);
     } catch (e) {
       console.error("Daten beschädigt beim Laden:", e);
     }
