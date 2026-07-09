@@ -16,7 +16,7 @@ import { graphDaten, leseRedOs, parseTags, parseWikilinks } from "../wissen/serv
 export type UniTyp =
   | "zentrum" | "hub" | "notiz" | "ghost" | "tag"
   | "ziel" | "buch" | "fach" | "karten" | "gewohnheit"
-  | "kontakt" | "rezept" | "ort" | "wort" | "dokument" | "pruefung";
+  | "kontakt" | "rezept" | "ort" | "wort" | "dokument" | "pruefung" | "lernknoten";
 
 export type UniKnoten = {
   id: string;
@@ -54,13 +54,14 @@ export const UNI_FARBEN: Record<UniTyp, string> = {
   wort: "#f59e0b",
   dokument: "#e2e8f0",
   pruefung: "#fb7185",
+  lernknoten: "#9b8cff",
 };
 
 export const UNI_TYP_LABEL: Partial<Record<UniTyp, string>> = {
   notiz: "Notizen", tag: "Tags", ziel: "Ziele", buch: "Bücher",
   fach: "Fächer", karten: "Karteikarten", gewohnheit: "Gewohnheiten",
   kontakt: "Kontakte", rezept: "Rezepte", ort: "Orte", wort: "Wörter",
-  dokument: "Dokumente", pruefung: "Prüfungen",
+  dokument: "Dokumente", pruefung: "Prüfungen", lernknoten: "Lern-Graph",
 };
 
 const MAX_NOTIZEN = 80;
@@ -190,6 +191,22 @@ export function baueUniversum(db: DB): {
     }
   }
 
+  // 🕸 Lern-Graph (LX-046): Micro-Topics + prerequisite-Kanten im Universum
+  const lg = db.redOs?.lexisGraph;
+  if (lg?.nodes?.length) {
+    const drin = new Set<string>();
+    for (const n of kappe(lg.nodes, 20, "Lern-Graph")) {
+      add({ id: `lernknoten:${n.id}`, titel: `🕸 ${n.title}`, typ: "lernknoten", farbe: UNI_FARBEN.lernknoten, tab: "lexisgraph", hub: "hub:learning" });
+      verbinde("hub:learning", `lernknoten:${n.id}`, "struktur");
+      drin.add(n.id);
+    }
+    for (const e of lg.edges ?? []) {
+      if (e.relation === "prerequisite_of" && drin.has(e.from) && drin.has(e.to)) {
+        verbinde(`lernknoten:${e.from}`, `lernknoten:${e.to}`, "tag");
+      }
+    }
+  }
+
   // ✅ Gewohnheiten
   for (const gw of kappe(db.gewohnheiten || [], MAX_JE_BEREICH, "Gewohnheiten")) {
     add({ id: `gewohnheit:${gw.id}`, titel: `${gw.ico || "✅"} ${gw.name}`, typ: "gewohnheit", farbe: UNI_FARBEN.gewohnheit, tab: "gewohnheiten", hub: "hub:health" });
@@ -295,7 +312,7 @@ export const GRAPH_PALETTEN: { id: GraphPalette; label: string; ico: string }[] 
 export type VerwandterEintrag = { knoten: UniKnoten; ueber: string };
 
 const QUER_TYPEN = new Set<UniTyp>([
-  "ziel", "fach", "karten", "gewohnheit", "buch", "rezept", "kontakt", "ort", "wort",
+  "ziel", "fach", "karten", "gewohnheit", "buch", "rezept", "kontakt", "ort", "wort", "lernknoten",
 ]);
 
 export function verwandteAusAnderenBereichen(db: DB, notizId: string, max = 8): VerwandterEintrag[] {

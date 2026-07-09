@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import type { LexisGraphNode, LexisGraphNodeTyp, LexisGraphRelation } from "../../../database/schema";
@@ -10,6 +10,8 @@ import {
   deleteNode, getNodes, getPrerequisites, getUnlockedBy, importiereGraphJson, masteryVon, pfadMinuten, removeEdge, seedPaket, updateEdge, updateNode,
 } from "./services/LexisGraphService";
 import { GraphMiniKarte } from "./components/GraphMiniKarte";
+import { GraphQuiz } from "./components/GraphQuiz";
+import { hatVerfallKandidaten, letzterGraphSnapshot, sichereGraphSnapshot, stelleGraphSnapshotWieder, wendeVerfallAn } from "./services/LexisGraphService";
 import { SEED_EDGES, SEED_NODES } from "./data/seedKurmanci";
 import { SEED_DE_EDGES, SEED_DE_NODES } from "./data/seedDeutsch";
 import { SEED_A2_EDGES, SEED_A2_NODES } from "./data/seedKurmanciA2";
@@ -56,6 +58,14 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
   const [archiv, setArchiv] = useState(false);     // LX-085
   const [karteOffen, setKarteOffen] = useState(false); // LX-027
   const [editKante, setEditKante] = useState<string | null>(null); // LX-056
+  const [quizOffen, setQuizOffen] = useState(false);   // LX-048
+  const [importRueckgaengig, setImportRueckgaengig] = useState(false); // LX-077
+
+  // LX-059: sanfter Mastery-Verfall — höchstens 1×/30 Tage je Knoten, nur wenn nötig
+  useEffect(() => {
+    if (hatVerfallKandidaten(db)) update(wendeVerfallAn());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const nodes = getNodes(db);
   const sprachen = useMemo(() => [...new Set(nodes.map((n) => n.language))].sort(), [nodes]);
@@ -93,7 +103,19 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           <button className="wow-btn" onClick={() => setNeuOffen(!neuOffen)}>＋ Knoten</button>
           <PortabelLeiste showToast={showToast}
             onExport={() => { ladeJsonHerunter("red-lern-graph.json", { nodes: getNodes(db), edges: getEdges(db) }); showToast(`${nodes.length} Knoten exportiert`); }}
-            onImport={(text) => { const { mutator, anzahl } = importiereGraphJson(text); update(mutator); return `${anzahl} Knoten importiert (Duplikate/Zyklen übersprungen)`; }} />
+            onImport={(text) => {
+              const { mutator, anzahl } = importiereGraphJson(text);
+              sichereGraphSnapshot(db, "vor Import"); // LX-077
+              update(mutator);
+              setImportRueckgaengig(true);
+              return `${anzahl} Knoten importiert (Duplikate/Zyklen übersprungen)`;
+            }} />
+          {importRueckgaengig && letzterGraphSnapshot() && (
+            <button className="wow-btn" data-e2e="import-rueckgaengig" onClick={() => {
+              const snap = letzterGraphSnapshot();
+              if (snap) { update(stelleGraphSnapshotWieder(snap)); setImportRueckgaengig(false); showToast("↩️ Stand vor dem Import wiederhergestellt"); }
+            }}>↩️ Rückgängig</button>
+          )}
           <button className="wow-btn" onClick={() => onNavigate("lexis")}>🗣 RED Lexis</button>
         </ModulKopf>
 
@@ -155,8 +177,13 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           {/* LX-027: Mini-Karte umschalten */}
           <button className="wow-chip" data-e2e="karte-toggle" aria-pressed={karteOffen} onClick={() => setKarteOffen(!karteOffen)}
             style={{ cursor: "pointer", ...(karteOffen ? { outline: `1px solid ${AKZENT}` } : {}) }}>🗺 Karte</button>
+          {/* LX-048: Quiz über die gefilterten Bausteine */}
+          <button className="wow-chip" data-e2e="quiz-toggle" aria-pressed={quizOffen} onClick={() => setQuizOffen(!quizOffen)}
+            style={{ cursor: "pointer", ...(quizOffen ? { outline: `1px solid ${AKZENT}` } : {}) }}>🎓 Quiz</button>
           <span style={{ fontSize: 11.5, opacity: 0.55, alignSelf: "center" }}>{gefiltert.length} Knoten</span>
         </div>
+
+        {quizOffen && <GraphQuiz key={fSprache + fLevel + fTyp} nodes={gefiltert} onSchliessen={() => setQuizOffen(false)} />}
 
         {karteOffen && (
           <div className="wow-card" style={{ padding: 10, marginBottom: 12 }}>

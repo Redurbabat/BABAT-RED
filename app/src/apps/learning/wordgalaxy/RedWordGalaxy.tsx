@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { hash } from "../../../utils/canvas";
 import { leseLexis } from "../lexis/services/LexisService";
+import { getNodes } from "../lexisgraph/services/LexisGraphService";
 
 /* ============================================================
  * 🌌 RED Word-Galaxy (Blueprint LEX-010) — jedes gelernte Wort ist
@@ -11,9 +12,9 @@ import { leseLexis } from "../lexis/services/LexisService";
  * deterministisch über hash() (EINE Quelle: utils/canvas), ohne KI.
  * ============================================================ */
 
-interface Stern { x: number; y: number; r: number; farbe: string; wort: string; uebers: string; puls: number }
+interface Stern { x: number; y: number; r: number; farbe: string; wort: string; uebers: string; puls: number; ring: boolean }
 
-function baueSterne(woerter: { wort: string; uebers: string; thema: string; favorit: boolean; srsWdh?: number }[], w: number, h: number): Stern[] {
+function baueSterne(woerter: { id: string; wort: string; uebers: string; thema: string; favorit: boolean; srsWdh?: number }[], w: number, h: number, imNetz: Set<string>): Stern[] {
   const themen = [...new Set(woerter.map((x) => x.thema || "Sonstiges"))];
   const cx = w / 2, cy = h / 2;
   return woerter.map((wo) => {
@@ -32,6 +33,7 @@ function baueSterne(woerter: { wort: string; uebers: string; thema: string; favo
       farbe: wo.favorit ? "#fbbf24" : wdh >= 3 ? "#34d399" : wdh >= 1 ? "#fde68a" : "rgba(255,255,255,0.55)",
       wort: wo.wort, uebers: wo.uebers,
       puls: (hash(wo.wort + "p") % 100) / 100,
+      ring: imNetz.has(wo.id), // LX-045: Stern ist Knoten im Lern-Graph
     };
   });
 }
@@ -43,6 +45,8 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
 
   const lx = leseLexis(db);
   const woerter = useMemo(() => lx.sprachen[lx.aktiv]?.woerter ?? [], [lx]);
+  // LX-045: Wörter, die als Knoten im Lern-Graph hängen (violetter Ring)
+  const imNetz = useMemo(() => new Set(getNodes(db).filter((n) => n.ref?.art === "wort").map((n) => n.ref!.refId)), [db]);
   const sterneRef = useRef<Stern[]>([]);
 
   useEffect(() => {
@@ -53,7 +57,7 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
     const resize = () => {
       cv.width = cv.clientWidth;
       cv.height = Math.max(420, Math.min(640, window.innerHeight - 260));
-      sterneRef.current = baueSterne(woerter, cv.width, cv.height);
+      sterneRef.current = baueSterne(woerter, cv.width, cv.height, imNetz);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -70,13 +74,20 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
+        if (s.ring) { // LX-045: Lern-Netz-Ring
+          ctx.strokeStyle = "rgba(155,140,255,0.9)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r + 2.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
       ctx.globalAlpha = 1;
       if (!reduziert) raf = requestAnimationFrame(zeichne);
     };
     zeichne();
     return () => { laufend = false; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
-  }, [woerter]);
+  }, [woerter, imNetz]);
 
   const onMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -94,7 +105,7 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🌌 Word-Galaxy</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>
-              {woerter.length} Wörter als Sterne ({lx.aktiv}) — 🟢 {gefestigt} gefestigt · ⭐ Favoriten golden · Themen = Spiralarme.
+              {woerter.length} Wörter als Sterne ({lx.aktiv}) — 🟢 {gefestigt} gefestigt · ⭐ Favoriten golden · 🟣 {[...imNetz].filter((id) => woerter.some((w) => w.id === id)).length} im Lern-Netz (Ring) · Themen = Spiralarme.
             </div>
           </div>
           <button className="wow-btn" onClick={() => onNavigate("lexis")}>🗣 Zu RED Lexis</button>

@@ -225,6 +225,64 @@ export function kantenVorschlaege(db: DB, max = 5): { von: LexisGraphNode; zu: L
   return out;
 }
 
+/** LX-035: gelesenen Text als Lektion verbuchen + improves-Kanten auf die
+ * Wortschatz-Ziele der Sprache (Lesen festigt Vokabular). */
+export function verbucheLesung(titel: string, sprache: string) {
+  return (db: DB) => {
+    const g = graphInPlace(db);
+    let k = g.nodes.find((n) => n.type === "lektion" && n.title === titel);
+    if (!k) {
+      k = { id: gid("lgn"), type: "lektion", title: titel, description: "Im RED Reader gelesen.",
+        language: sprache, level: "—", tags: ["lesen"], mastery: 100, createdAt: jetzt(), updatedAt: jetzt() };
+      g.nodes.push(k);
+    } else { k.mastery = 100; k.updatedAt = jetzt(); }
+    for (const ziel of g.nodes.filter((n) => n.language === sprache && n.tags.includes("wortschatz"))) {
+      if (!g.edges.some((e) => e.from === k!.id && e.to === ziel.id)) {
+        g.edges.push({ id: gid("lge"), from: k.id, to: ziel.id, relation: "improves", strength: "soft", explanation: "Lesen festigt den Wortschatz" });
+      }
+    }
+  };
+}
+
+/** LX-059: sanfter Mastery-Verfall — Nicht-Ref-Knoten, die >30 Tage nicht
+ * angefasst wurden, verlieren 10 Punkte (updatedAt wird gestempelt, damit
+ * der Verfall höchstens 1×/30 Tage greift). Gibt es Kandidaten? → hatVerfall. */
+export function hatVerfallKandidaten(db: DB, stichtag = Date.now()): boolean {
+  return getNodes(db).some((n) => !n.ref && (n.mastery ?? 0) > 0 && stichtag - new Date(n.updatedAt).getTime() > 30 * 86_400_000);
+}
+export function wendeVerfallAn(stichtag = Date.now()) {
+  return (db: DB) => {
+    const g = graphInPlace(db);
+    for (const n of g.nodes) {
+      if (n.ref || !(n.mastery > 0)) continue;
+      if (stichtag - new Date(n.updatedAt).getTime() > 30 * 86_400_000) {
+        n.mastery = Math.max(0, n.mastery - 10);
+        n.updatedAt = new Date(stichtag).toISOString();
+      }
+    }
+  };
+}
+
+/* — LX-077: Graph-Snapshots (geräte-lokal, Cap 3 — Muster Notiz-Versionen) — */
+const SNAP_KEY = "redOs.lexisGraphVersionen";
+export function sichereGraphSnapshot(db: DB, grund: string) {
+  try {
+    const alle = JSON.parse(localStorage.getItem(SNAP_KEY) ?? "[]") as { zeit: string; grund: string; nodes: LexisGraphNode[]; edges: LexisGraphEdge[] }[];
+    alle.unshift({ zeit: new Date().toISOString(), grund, nodes: getNodes(db), edges: getEdges(db) });
+    localStorage.setItem(SNAP_KEY, JSON.stringify(alle.slice(0, 3)));
+  } catch { /* voll/gesperrt — Snapshot ist Komfort, kein Muss */ }
+}
+export function letzterGraphSnapshot(): { zeit: string; grund: string; nodes: LexisGraphNode[]; edges: LexisGraphEdge[] } | null {
+  try { return (JSON.parse(localStorage.getItem(SNAP_KEY) ?? "[]") as ReturnType<typeof letzterGraphSnapshot>[])[0] ?? null; } catch { return null; }
+}
+export function stelleGraphSnapshotWieder(snap: { nodes: LexisGraphNode[]; edges: LexisGraphEdge[] }) {
+  return (db: DB) => {
+    const g = graphInPlace(db);
+    g.nodes.splice(0, g.nodes.length, ...snap.nodes);
+    g.edges.splice(0, g.edges.length, ...snap.edges);
+  };
+}
+
 /* — Abfragen — */
 
 /** Direkte Voraussetzungen eines Knotens (Kanten X --prerequisite_of--> node). */
