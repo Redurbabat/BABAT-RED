@@ -1115,6 +1115,19 @@ export interface Schuld {
   bezahltAm?: string;
 }
 
+/** Echtes Darlehen mit Zins/Tilgungsplan (im Unterschied zu Schuld = private
+ * Person-zu-Person-Schuld ohne Zins). Restschuld wird rein aus Startdatum +
+ * Annuitätenformel abgeleitet, nicht manuell nachgeführt. */
+export interface Kredit {
+  id: string;
+  name: string;
+  betrag: number;
+  zinssatzProzent: number;
+  laufzeitMonate: number;
+  startDatum: string;
+  archiviert?: boolean;
+}
+
 export interface SparZiel {
   id: string;
   name: string;
@@ -1166,6 +1179,7 @@ export interface FinanzenExtra {
   investitionen?: Investitionen;
   kryptoLiveTs?: string | null;
   goldLiveTs?: string | null;
+  kredite?: Kredit[];
 }
 
 export interface GewichtEintrag {

@@ -6,6 +6,7 @@ import { KontenManager } from "./KontenManager";
 import { CsvImport } from "./CsvImport";
 import { KategorieRegeln } from "./KategorieRegeln";
 import { SchuldenTracker } from "./SchuldenTracker";
+import { KreditTracker } from "./KreditTracker";
 import { SparzielTracker } from "./SparzielTracker";
 import { FinanceMotionCard } from "../../../../components/motion/PremiumMotionCards";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
@@ -30,6 +31,7 @@ export function FinanzenView() {
       <CsvImport showToast={showToast} />
       <KategorieRegeln showToast={showToast} />
       <SchuldenTracker showToast={showToast} />
+      <KreditTracker showToast={showToast} />
       <SparzielTracker showToast={showToast} />
       <Toast message={message} />
     </div>
