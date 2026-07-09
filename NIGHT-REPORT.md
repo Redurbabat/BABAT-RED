@@ -87,8 +87,22 @@
 - **Konsistenz-Pass (Abstände/Radien global)** bewusst NICHT nachts durchgezogen —
   zu breite Fläche ohne Review; als Vorschlag für die Tag-Session notiert.
 
-## Block 2 — Repo-Hygiene
-_(wird während der Nacht ergänzt)_
+## Block 2 — Repo-Hygiene ✅
+- **README.md** komplett neu (statt „ka"): Was ist RED, Kern-Features, Sicherheit,
+  Tech-Stack, Setup, Verweis auf RED-ARBEITSAUFTRAG/PHASEN-STATUS. ~60 Zeilen, Deutsch.
+  Screenshot-Platzhalter zeigt auf docs/assets/screenshot-dashboard.png (Bild fehlt noch —
+  am besten 1 Handy-Screenshot vom Dashboard dort ablegen).
+- **Offene PRs bewertet (es waren 3, nicht 2):**
+  - **PR #3** (Vercel-Bot, Speed Insights, 23.06.): eindeutig veraltet (Basis massiv
+    geändert, / leitet auf /react/ um) → **mit Kommentar geschlossen**.
+  - **PR #338** (Lexis: Sprechtrainer/Sammlungen/Lernpfad/Ziele/Kollokationen):
+    echte Arbeit, aber gegen einen ÄLTEREN main gebaut — Kollisionsgefahr mit den
+    inzwischen gemergten Lexis-Wellen (LexisView mehrfach umgebaut). **NICHT gemergt —
+    Empfehlung: Betreiber entscheidet; bei Interesse auf frischem main neu aufsetzen.**
+  - **PR #366** (RED Voice: Vorlesen+Diktat): ⚠️ Base zeigt auf den Arbeits-Branch
+    `claude/main-branch-analysis-qq3xjw` statt auf main — so nicht mergebar.
+    **NICHT gemergt — Empfehlung: Base auf main umstellen und frisch prüfen.**
+- **CHANGELOG.md**: Nacht-Abschnitt ergänzt.
 
 ## Block 5 — Health
 _(wird während der Nacht ergänzt)_

@@ -5,6 +5,28 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## Nachtschicht night-shift-1 — 2026-07-09/10 (Branch, Review ausstehend)
+
+- **Ehrlicher Life Score:** leere Kategorien zählen als 0 (vorher Fake-100);
+  überall „X/7 Bereiche aktiv" (Dashboard, Widget, Detailseite, CEO-Briefing).
+- **Kein hängender Spinner mehr:** globaler Lade-Timeout (8 s) → Fehlertext +
+  „Neu laden"; Skeleton-Zeilen statt nur Ring.
+- **⚡ Elektro:** 140 echte Prüfungsfragen (14 Themen × 10, CH/NIN-Niveau) +
+  Themen-Quiz (≥7/10 = Thema absolviert) — „X/14" ist real erspielbar; Fragen
+  fließen in Prüfungs-Pool und SM-2-Karten.
+- **Learning aufgeräumt:** Nav zeigt Übersicht + 4 Gruppen (Heute · Schule & Elektro ·
+  Sprachen · Werkstatt & Statistik); alle alten Ansichten bleiben als Unteransichten
+  und Direkt-Links erhalten.
+- **AI-Übersicht:** doppelte Agenten-Team-Liste entfernt.
+- **Design:** Leerzustände mit klarer Aktion (Galaxy/Elektro/LifeScore),
+  Seitenwechsel 420 → 240 ms.
+- **Health:** 🏋️ RED Gym — 14 Übungen mit Technik/Fehler/Tipp, 1RM-Rechner (Epley),
+  Pausen-Timer, lokales Trainings-Log.
+- **Repo:** echte README statt „ka"; PR #3 (veralteter Vercel-Bot-Draft) geschlossen;
+  PR #338/#366 zur Review vorgelegt (NIGHT-REPORT.md).
+
+---
+
 ## RED 1.0 — 2026-07-06
 
 Erste offiziell getaggte Version. BABAT RED ist ein deutschsprachiges,
