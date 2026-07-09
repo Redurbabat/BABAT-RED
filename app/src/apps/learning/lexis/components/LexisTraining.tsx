@@ -37,6 +37,8 @@ export function LexisTraining({ startWortId, onFertig }: {
   const [idx, setIdx] = useState(0);
   const [offen, setOffen] = useState(false);
   const [richtig, setRichtig] = useState(0);
+  const [start] = useState(() => Date.now()); // LX-079: Sitzungs-Timer
+  const dauerMin = () => Math.max(1, Math.round((Date.now() - start) / 60_000));
 
   const l = db.redOs?.lexis;
   const woerter: LexisWort[] = l?.sprachen[l.aktiv]?.woerter ?? [];
@@ -59,7 +61,7 @@ export function LexisTraining({ startWortId, onFertig }: {
       <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="abschluss">
         <h3 style={{ margin: 0 }}>✅ Session fertig!</h3>
         <p style={{ margin: "8px 0 0" }}>
-          {reihe.length} Wörter geübt · {richtig} gleich gewusst ({quote} %) · +XP gesammelt.
+          {reihe.length} Wörter geübt · {richtig} gleich gewusst ({quote} %) · ⏱ {dauerMin()} min · +XP gesammelt.
         </p>
         <p style={{ margin: "6px 0 0", fontSize: 12.5, opacity: 0.7 }}>
           {morgenFaellig > 0 ? `⏳ Morgen warten ${morgenFaellig} Wiederholungen.` : "🌤 Für morgen ist nichts vorgemerkt."}
@@ -94,7 +96,7 @@ export function LexisTraining({ startWortId, onFertig }: {
       <button className="wow-card"
         onClick={() => setOffen((v) => !v)}
         style={{ padding: 28, textAlign: "center", cursor: "pointer", minHeight: 150 }}>
-        <div style={{ fontSize: 26, fontWeight: 700 }}>{front}</div>
+        <div style={{ fontSize: 26, fontWeight: 700 }}>{aktuelles.emoji ? aktuelles.emoji + " " : ""}{front}</div>
         {offen ? (
           <div style={{ marginTop: 12 }}>
             <div style={{ fontSize: 20, color: "var(--wow-accent, #f59e0b)" }}>{back}</div>

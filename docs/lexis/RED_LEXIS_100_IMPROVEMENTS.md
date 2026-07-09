@@ -50,24 +50,24 @@
 | LX-034 | Reader: unbekannte Wörter zählen | Bekannt-Quote je Text (gegen Basis+eigene) | Passenden Text wählen | M | P1 | ✔ | reader | LX-005 | ✅ (Welle 30)
 | LX-035 | Reader → Graph | „Text gelesen" als improves-Kante auf Themen | Lesen zahlt aufs Netz ein | S | P2 | ✔ | reader, lexisgraph | LX-001 | ✅ (Welle 32)
 | LX-036 | Wort-Notizen | Freitext/Eselsbrücke am Wort (persönliche Schicht) | Merkhilfen | S | P1 | ✔ | lexis | — |
-| LX-037 | Wort-Bilder | Emoji/Bild-URL am Wort (kein Upload in DB) | Visuelles Gedächtnis | S | P2 | ✔ | lexis | — |
-| LX-038 | Synonym/Antonym-Felder | Relationen auf Wortebene (klein, optional) | Wortnetz feiner | M | P2 | ✔ | lexis | — |
-| LX-039 | Falsche-Freunde-Liste | Kuratierte KU/DE-Homographen (Scanner-Stopliste nutzen) | Fehler vermeiden | S | P2 | ✔ | lexis | — |
+| LX-037 | Wort-Bilder | Emoji/Bild-URL am Wort (kein Upload in DB) | Visuelles Gedächtnis | S | P2 | ✔ | lexis | — | ✅ (Welle 33)
+| LX-038 | Synonym/Antonym-Felder | Relationen auf Wortebene (klein, optional) | Wortnetz feiner | M | P2 | ✔ | lexis | — | ✅ (existierte: wortLabor synonyme/antonyme)
+| LX-039 | Falsche-Freunde-Liste | Kuratierte KU/DE-Homographen (Scanner-Stopliste nutzen) | Fehler vermeiden | S | P2 | ✔ | lexis | — | ✅ (Welle 33)
 | LX-040 | Lern-Erinnerung | Reminder-Eintrag „Lexis fällig" (bestehende Erinnerungen) | Gewohnheit | S | P1 | ✔ | reminders | — | ✅ (Welle 29)
 | LX-041 | Wochenziel + Wochenrückblick | proWoche-Ziel, Sonntags-Karte in Statistik | Dranbleiben | S | P1 | ✔ | lexisstats | — | ✅ (Welle 29)
-| LX-042 | Streak-Schutz (Joker) | 1 Fehltag/Woche verzeihen (ehrlich angezeigt) | Motivation ohne Frust | S | P2 | ✔ | lexisstats | — |
-| LX-043 | Meilenstein-Feiern | 50/100/500 Wörter → Toast + Statistik-Badge | Belohnung | S | P2 | ✔ | lexisstats | — |
+| LX-042 | Streak-Schutz (Joker) | 1 Fehltag/Woche verzeihen (ehrlich angezeigt) | Motivation ohne Frust | S | P2 | ✔ | lexisstats | — | ✅ (Welle 33)
+| LX-043 | Meilenstein-Feiern | 50/100/500 Wörter → Toast + Statistik-Badge | Belohnung | S | P2 | ✔ | lexisstats | — | ✅ (Welle 33)
 | LX-044 | Challenge ↔ Lexis | 30-Tage-Challenge-Vorlage „täglich Lexis" verknüpft Streak | Systeme greifen ineinander | S | P1 | ✔ | challenges | — | ✅ (Welle 29)
 | LX-045 | Word-Galaxy liest Graph | Sterne nach Mastery färben (statt nur srsWdh) | Eine Wahrheit | S | P2 | ✔ | wordgalaxy | LX-001 | ✅ (Welle 32)
 | LX-046 | Universum: lerngraph-Kanten | prerequisite-Kanten als QUER_TYPEN im Universum | OS-Gefühl | M | P2 | ✔ | wissensgraph | LX-001 | ✅ (Welle 32)
 | LX-047 | Tutor liest Graph | weakNodes+Empfehlungen in reber-System-Prompt | Bessere KI-Hilfe (optional) | S | P1 | ✖ | lexis, agenten | LX-012 | ✅ (Welle 29)
 | LX-048 | Quiz aus Graph-Knoten | Quiz-Generator über Knoten eines Levels | Prüfungssimulation | M | P1 | ✔ | lexisgraph | LX-001 | ✅ (Welle 32)
-| LX-049 | Memory-Spiel aus Themen | Bestehendes Memory mit Themen-Filter | Spielerisch | S | P2 | ✔ | lexis | — |
+| LX-049 | Memory-Spiel aus Themen | Bestehendes Memory mit Themen-Filter | Spielerisch | S | P2 | ✔ | lexis | — | ✅ (Welle 33)
 | LX-050 | Verb-Konjugator KU | bûn/hebûn/Regelverben-Tabellen (kuratiert, statisch) | Nachschlagewerk | M | P1 | ✔ | lexis/data | — | ✅ (Welle 30 — Engine existierte, Panel neu)
 | LX-051 | Aussprache-Vergleich | Aufnahme (MediaRecorder) neben TTS abspielen — lokal | Selbstkontrolle | M | P2 | ✔ | lexis | LX-018 |
-| LX-052 | Karteikasten-Ansicht | SM-2-Boxen visualisiert (Box 1–5) | Verständnis fürs System | S | P2 | ✔ | lexis | — |
-| LX-053 | Lern-Heatmap Jahr | 365-Tage-Kalender (Muster Aktivität, größer) | Langzeit-Motivation | S | P2 | ✔ | lexisstats | — |
-| LX-054 | Export Lernstand PDF/MD | Druckbare Wortliste gefestigt/offen | Offline-Wiederholung | S | P2 | ✔ | lexisstats | — |
+| LX-052 | Karteikasten-Ansicht | SM-2-Boxen visualisiert (Box 1–5) | Verständnis fürs System | S | P2 | ✔ | lexis | — | ✅ (Welle 33)
+| LX-053 | Lern-Heatmap Jahr | 365-Tage-Kalender (Muster Aktivität, größer) | Langzeit-Motivation | S | P2 | ✔ | lexisstats | — | ✅ (Welle 33)
+| LX-054 | Export Lernstand PDF/MD | Druckbare Wortliste gefestigt/offen | Offline-Wiederholung | S | P2 | ✔ | lexisstats | — | ✅ (Welle 33)
 | LX-055 | Graph-Papierkorb | deleteNode → Papierkorb-Eintrag (bestehendes System) | Fehlklick-Schutz | S | P1 | ✔ | lexisgraph | — | ✅ (Welle 29)
 | LX-056 | Kanten-Editor | Relation/strength/explanation nachträglich ändern | Pflegbarkeit | S | P2 | ✔ | lexisgraph | LX-001 | ✅ (Welle 31)
 | LX-057 | Knoten-Suche | Suchfeld über title/tags im Graph | Skaliert ab 50 Knoten | S | P1 | ✔ | lexisgraph | LX-001 | ✅ (Welle 29)
@@ -96,9 +96,9 @@
 | LX-075 | Anki-Import (.apkg light) | Nur Text-Felder aus Anki-Paketen | Umsteiger | L | P3 | ✔ | lexisstats | Dependency-Entscheid |
 | LX-076 | Marble-Import-Paket EN | Optionales ODbL-Asset + Attribution (eigene Doku) | EN-Grundschulnetz | L | P3 | ✔ | lexisgraph | OS_TAXONOMY_LEXIS.md |
 | LX-077 | Graph-Versionierung | Snapshot vor Massenänderung (Muster Notiz-Versionen) | Sicherheit | M | P3 | ✔ | lexisgraph | — | ✅ (Welle 32)
-| LX-078 | Offline-TTS-Stimmen-Wahl | Stimme/Tempo je Sprache wählbar | Hörqualität | S | P3 | ✔ | lexis | LX-018 |
-| LX-079 | Lern-Sitzungs-Timer | Pomodoro-artig, in Statistik verbucht | Fokus | S | P3 | ✔ | lexis | — |
-| LX-080 | Familien-Quiz-Modus | 2-Spieler-Pass-and-Play am Gerät | Sozial, lokal | M | P3 | ✔ | lexis | — |
+| LX-078 | Offline-TTS-Stimmen-Wahl | Stimme/Tempo je Sprache wählbar | Hörqualität | S | P3 | ✔ | lexis | LX-018 | ✅ (Welle 33)
+| LX-079 | Lern-Sitzungs-Timer | Pomodoro-artig, in Statistik verbucht | Fokus | S | P3 | ✔ | lexis | — | ✅ (Welle 33)
+| LX-080 | Familien-Quiz-Modus | 2-Spieler-Pass-and-Play am Gerät | Sozial, lokal | M | P3 | ✔ | lexis | — | ✅ (Welle 33)
 | LX-081 | Wort-des-Tages-Widget | Dashboard-Widget aus Basis-Lexikon (deterministisch) | Tägliche Begegnung | S | P2 | ✔ | dashboardWidgets | LX-005 |
 | LX-082 | Graph im RED-Datenpaket | lexisGraph in KI-Export (unbedenklich, keine Keys) | Claude kann beraten | S | P2 | ✖ | settings | — | ✅ (Welle 32)
 | LX-083 | Sprach-Onboarding-Assistent | Geführter 3-Schritte-Start (Sprache→Ziel→Seed) | Einstieg | M | P2 | ✔ | lexis | LX-002 |

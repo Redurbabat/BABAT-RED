@@ -14,9 +14,11 @@ import {
 import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
 import { LexisTraining } from "./LexisTraining";
-import { HoerQuiz, LexisMemory, LexisQuiz, LexisUebungsStudio } from "./LexisSpiele";
+import { FamilienQuiz, HoerQuiz, LexisMemory, LexisQuiz, LexisUebungsStudio } from "./LexisSpiele";
 import { HawarLeiste, SatzTraining, SchreibDiktat } from "./LexisSchreiben";
 import { VerbKonjugator } from "./VerbKonjugator";
+import { FALSCHE_FREUNDE } from "../data/falscheFreunde";
+import { StimmenWahl } from "../../../ai/voice/StimmenWahl";
 import { ReberChat } from "./ReberChat";
 import { KulturBereich } from "./KulturBereich";
 import { BasisTreffer, BasisWortSeite } from "./LexikonPanel";
@@ -35,7 +37,7 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
 type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "neu";
-type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren";
+type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell";
 
 interface LexisViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -386,7 +388,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
                   onClick={() => setGewaehlt(w)}
                   style={{ padding: "10px 14px", textAlign: "left", cursor: "pointer", display: "flex", gap: 10, alignItems: "center" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <strong>{w.wort}</strong>
+                    <strong>{w.emoji ? w.emoji + " " : ""}{w.wort}</strong>
                     <span style={{ opacity: 0.65 }}> — {w.uebers}</span>
                   </div>
                   <span style={{ fontSize: 11, opacity: 0.55 }}>{w.niveau}</span>
@@ -426,7 +428,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         <div style={{ display: "grid", gap: 12 }}>
           <LernEinstellungen showToast={showToast} />
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"], ["schreiben", "✍️ Diktat"], ["satz", "📝 Sätze"], ["hoeren", "🔊 Hören"]] as [TrainModus, string][]).map(([m, label]) => (
+            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"], ["schreiben", "✍️ Diktat"], ["satz", "📝 Sätze"], ["hoeren", "🔊 Hören"], ["duell", "🤝 Duell"]] as [TrainModus, string][]).map(([m, label]) => (
               <button key={m} aria-pressed={trainModus === m}
                 onClick={() => setTrainModus(m)}
                 style={{ fontSize: 13, ...(trainModus === m ? { outline: "2px solid #f59e0b" } : {}) }}>
@@ -446,7 +448,10 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           {trainModus === "schreiben" && <SchreibDiktat onFertig={() => setTrainModus("karten")} />}
           {trainModus === "satz" && <SatzTraining onFertig={() => setTrainModus("karten")} />}
           {trainModus === "hoeren" && <HoerQuiz onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "duell" && <FamilienQuiz onFertig={() => setTrainModus("karten")} />}
           <LexisUebungsStudio />
+          {/* 🔊 LX-078: gilt für alle Vorlese-Buttons der App */}
+          <StimmenWahl />
         </div>
       )}
 
@@ -458,8 +463,24 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       )}
 
       {tab === "kultur" && (
-        <KulturBereich woerter={woerter}
-          onWort={(w) => { setGewaehlt(w); setTab("woerterbuch"); }} />
+        <div style={{ display: "grid", gap: 12 }}>
+          <KulturBereich woerter={woerter}
+            onWort={(w) => { setGewaehlt(w); setTab("woerterbuch"); }} />
+          {/* 🎭 LX-039: Falsche Freunde — sieht deutsch aus, heißt was anderes */}
+          <div className="wow-card" style={{ padding: 14 }} data-e2e="falsche-freunde">
+            <b style={{ fontSize: 13 }}>🎭 Falsche Freunde (KU ↔ DE)</b>
+            <div style={{ fontSize: 11.5, opacity: 0.6, margin: "4px 0 8px" }}>Diese Wörter sehen deutsch aus — bedeuten aber etwas ganz anderes.</div>
+            <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))" }}>
+              {FALSCHE_FREUNDE.map((f) => (
+                <div key={f.wort} className="wow-card" style={{ padding: 10, fontSize: 12.5 }}>
+                  <b>{f.wort}</b> = {f.kuBedeutung}
+                  <div style={{ opacity: 0.65, marginTop: 2 }}>≠ dt. „{f.deWort}“ ({f.deBedeutung})</div>
+                  {f.hinweis && <div style={{ fontSize: 11, opacity: 0.5, marginTop: 2 }}>{f.hinweis}</div>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
 
       {tab === "neu" && (

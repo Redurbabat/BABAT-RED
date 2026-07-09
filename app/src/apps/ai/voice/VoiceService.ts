@@ -22,14 +22,27 @@ export function fuerSprache(text: string): string {
     .trim();
 }
 
+/* LX-078: Stimme + Tempo wählbar (geräte-lokal, nie DB/Backup). */
+const TTS_KEY = "redOs.ttsConfig";
+export function leseTtsConfig(): { stimme?: string; rate: number } {
+  try { return { rate: 1, ...(JSON.parse(localStorage.getItem(TTS_KEY) ?? "{}") as object) }; } catch { return { rate: 1 }; }
+}
+export function setzeTtsConfig(patch: Partial<{ stimme?: string; rate: number }>) {
+  try { localStorage.setItem(TTS_KEY, JSON.stringify({ ...leseTtsConfig(), ...patch })); } catch { /* voll */ }
+}
+export function verfuegbareStimmen(): SpeechSynthesisVoice[] {
+  return sprachAusgabeVerfuegbar() ? window.speechSynthesis.getVoices() : [];
+}
+
 export function sprich(text: string, opts?: { onEnde?: () => void; rate?: number }) {
   if (!sprachAusgabeVerfuegbar()) return;
   window.speechSynthesis.cancel();
+  const cfg = leseTtsConfig();
   const u = new SpeechSynthesisUtterance(fuerSprache(text));
   u.lang = "de-DE";
-  u.rate = opts?.rate ?? 1;
+  u.rate = opts?.rate ?? cfg.rate ?? 1;
   u.pitch = 1;
-  const v = deutscheStimme();
+  const v = (cfg.stimme && verfuegbareStimmen().find((x) => x.name === cfg.stimme)) || deutscheStimme();
   if (v) u.voice = v;
   u.onend = () => opts?.onEnde?.();
   u.onerror = () => opts?.onEnde?.();

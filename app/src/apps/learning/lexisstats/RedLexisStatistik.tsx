@@ -8,6 +8,8 @@ import { PortabelLeiste } from "../../../components/standard/ModulStandard";
 import { leseLernConfig, setzeLernConfig } from "../lexis/services/LexisService";
 import { addErinnerung } from "../../projects/erinnerungen/services/ErinnerungenService";
 import { leseChallenges, starteChallenge } from "../challenges/services/ChallengeService";
+import { ladeHerunter } from "../../../utils/portabel";
+import { leseLexis } from "../lexis/services/LexisService";
 
 const AKZENT = "#f0a675";
 
@@ -77,7 +79,7 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
           <Zahl label="In Arbeit" wert={s.inArbeit} farbe="#fbbf24" />
           <Zahl label="Neu" wert={s.neu} />
           <Zahl label="Fällig heute" wert={s.faelligHeute} farbe={s.faelligHeute ? AKZENT : undefined} />
-          <Zahl label="🔥 Streak" wert={s.streak} />
+          <Zahl label={s.streakJoker.jokerBenutzt ? `🔥 Streak (🃏×${s.streakJoker.jokerBenutzt})` : "🔥 Streak"} wert={Math.max(s.streak, s.streakJoker.tage)} />
           <Zahl label="XP" wert={s.xp} />
         </div>
 
@@ -92,6 +94,63 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
                 style={{ flex: 1, minWidth: 4, height: `${Math.max(4, (v.anzahl / maxTag) * 100)}%`,
                   background: v.anzahl ? AKZENT : "rgba(255,255,255,0.08)", borderRadius: 2 }} />
             ))}
+          </div>
+        </div>
+
+        {/* 🏅 LX-043: Meilensteine (geübte Wörter) */}
+        <div className="wow-card" style={{ padding: 12, marginBottom: 12, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }} data-e2e="meilensteine">
+          <b style={{ fontSize: 12.5 }}>🏅 Meilensteine</b>
+          {s.meilensteine.map((m) => (
+            <span key={m.wert} className="wow-chip" style={{ opacity: m.erreicht ? 1 : 0.35 }} title={m.erreicht ? "erreicht!" : "noch offen"}>
+              {m.erreicht ? "🏅" : "⚪"} {m.wert}
+            </span>
+          ))}
+          {/* LX-054: Lernstand als Markdown */}
+          <button className="wow-btn" data-e2e="md-export" style={{ marginLeft: "auto", fontSize: 11.5 }} onClick={() => {
+            const lx = leseLexis(db);
+            const alle = lx.sprachen[lx.aktiv]?.woerter ?? [];
+            const zeile = (w: { wort: string; uebers: string; emoji?: string }) => `- ${w.emoji ? w.emoji + " " : ""}${w.wort} — ${w.uebers}`;
+            const md = [
+              `# Lexis-Lernstand (${s.sprache}, ${new Date().toISOString().slice(0, 10)})`,
+              "",
+              `Gesamt ${s.gesamt} · gefestigt ${s.gefestigt} · in Arbeit ${s.inArbeit} · neu ${s.neu} · Streak ${s.streak}`,
+              "",
+              "## ✅ Gefestigt (zum Wiederholen unterwegs)",
+              ...alle.filter((w) => (w.srsWdh ?? 0) >= 3).map(zeile),
+              "",
+              "## 🔁 In Arbeit",
+              ...alle.filter((w) => (w.srsWdh ?? 0) >= 1 && (w.srsWdh ?? 0) < 3).map(zeile),
+            ].join("\n");
+            ladeHerunter(`lexis-lernstand-${s.sprache}.md`, md, "text/markdown");
+            showToast("📄 Lernstand als Markdown exportiert");
+          }}>📄 Lernstand.md</button>
+        </div>
+
+        {/* 🗃 LX-052: Karteikasten-Boxen */}
+        <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="karteikasten">
+          <b style={{ fontSize: 12.5 }}>🗃 Karteikasten</b> <span style={{ fontSize: 11, opacity: 0.55 }}>(Box = Anzahl Wiederholungen im SM-2)</span>
+          <div style={{ display: "flex", gap: 8, alignItems: "flex-end", marginTop: 8, height: 64 }}>
+            {(["neu", "1×", "2×", "3×", "4×+"] as const).map((label, i) => {
+              const max = Math.max(1, ...s.kaesten);
+              return (
+                <div key={label} style={{ flex: 1, textAlign: "center" }}>
+                  <div style={{ height: Math.max(4, (s.kaesten[i] / max) * 44), background: i >= 3 ? "#34d399" : i >= 1 ? "#fbbf24" : "rgba(255,255,255,0.25)", borderRadius: 4 }} />
+                  <div style={{ fontSize: 10, opacity: 0.6, marginTop: 3 }}>{label}<br />{s.kaesten[i]}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 🗓 LX-053: Jahres-Heatmap (52 Wochen) */}
+        <div className="wow-card" style={{ padding: 12, marginBottom: 12, overflowX: "auto" }} data-e2e="jahresheatmap">
+          <b style={{ fontSize: 12.5 }}>🗓 Lern-Jahr</b> <span style={{ fontSize: 11, opacity: 0.55 }}>(jede Zelle = 1 Tag, dunkler = mehr geübt)</span>
+          <div style={{ display: "grid", gridTemplateRows: "repeat(7, 8px)", gridAutoFlow: "column", gap: 2, marginTop: 8, width: "max-content" }}>
+            {s.jahr.map((t) => {
+              const stufe = t.anzahl === 0 ? 0 : t.anzahl < 5 ? 1 : t.anzahl < 15 ? 2 : 3;
+              const farbe = ["rgba(255,255,255,0.07)", "rgba(240,166,117,0.35)", "rgba(240,166,117,0.65)", "#f0a675"][stufe];
+              return <div key={t.datum} title={`${t.datum}: ${t.anzahl}`} style={{ width: 8, height: 8, borderRadius: 2, background: farbe }} />;
+            })}
           </div>
         </div>
 
