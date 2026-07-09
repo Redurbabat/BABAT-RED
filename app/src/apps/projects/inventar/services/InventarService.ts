@@ -100,3 +100,28 @@ export function loescheItem(id: string) {
     if (i >= 0) arr.splice(i, 1);
   };
 }
+
+/** JSON-Import (RED-Standard): Array von Items, dedupe per Name+Seriennummer. */
+export function importiereInventarJson(text: string): { mutator: (db: DB) => void; anzahl: number } {
+  const roh = JSON.parse(text);
+  const arr = Array.isArray(roh) ? roh : [];
+  const items = arr
+    .filter((x) => x && typeof x.name === "string" && x.name.trim())
+    .slice(0, 500)
+    .map((x) => ({
+      name: String(x.name), kategorie: String(x.kategorie ?? "Sonstiges"), ort: String(x.ort ?? ""),
+      wert: Number(x.wert) || 0, gekauft: String(x.gekauft ?? ""), garantieBis: String(x.garantieBis ?? ""),
+      seriennummer: String(x.seriennummer ?? ""), notiz: String(x.notiz ?? ""),
+    }));
+  if (!items.length) throw new Error("Keine gültigen Einträge (erwartet: Array mit name-Feld)");
+  const mutator = (db: DB) => {
+    const drin = new Set(leseInventar(db).map((i) => (i.name + "|" + i.seriennummer).toLowerCase()));
+    for (const it of items) {
+      const key = (it.name + "|" + it.seriennummer).toLowerCase();
+      if (drin.has(key)) continue;
+      drin.add(key);
+      fuegeItemHinzu(it)(db);
+    }
+  };
+  return { mutator, anzahl: items.length };
+}

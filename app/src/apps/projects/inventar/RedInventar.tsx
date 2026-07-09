@@ -2,9 +2,12 @@ import { useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { InventarItem } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { PortabelLeiste } from "../../../components/standard/ModulStandard";
+import { ladeJsonHerunter } from "../../../utils/portabel";
 import {
   INVENTAR_KATEGORIEN, baueUebersicht, sucheInventar, garantieStatus,
   fuegeItemHinzu, aktualisiereItem, loescheItem, type GarantieStatus,
+  importiereInventarJson,
 } from "./services/InventarService";
 
 const AKZENT = "#f59e0b";
@@ -47,7 +50,12 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
             <h1 style={{ margin: 0, fontSize: 24 }}>📦 RED Inventar</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>Haushaltsinventar mit Garantie-Wächter — {uebersicht.anzahl} Dinge · Gesamtwert {uebersicht.gesamtwert.toLocaleString("de-CH")} CHF</div>
           </div>
-          <button className="wow-btn" onClick={() => { setForm({ ...LEER }); setEditId(null); }}>＋ Gegenstand</button>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <PortabelLeiste showToast={showToast}
+              onExport={() => { ladeJsonHerunter("red-inventar.json", items); showToast(`${items.length} Einträge exportiert`); }}
+              onImport={(text) => { const { mutator, anzahl } = importiereInventarJson(text); update(mutator); return `${anzahl} Einträge importiert (Duplikate übersprungen)`; }} />
+            <button className="wow-btn" onClick={() => { setForm({ ...LEER }); setEditId(null); }}>＋ Gegenstand</button>
+          </div>
         </div>
 
         {uebersicht.garantieWarnungen.length > 0 && (

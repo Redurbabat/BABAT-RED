@@ -3,6 +3,8 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueLexisStatistik } from "./services/LexisStatistikService";
+import { exportiereEigeneCsv, importiereCsv } from "./services/LexisCsvService";
+import { PortabelLeiste } from "../../../components/standard/ModulStandard";
 
 const AKZENT = "#f0a675";
 
@@ -15,8 +17,8 @@ function Zahl({ label, wert, farbe }: { label: string; wert: string | number; fa
   );
 }
 
-export function RedLexisStatistik({ onNavigate }: { onNavigate: (t: TabId) => void }) {
-  const [db] = useDB();
+export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: TabId) => void; showToast: (m: string) => void }) {
+  const [db, update] = useDB();
   const s = useMemo(() => baueLexisStatistik(db), [db]);
   const maxTag = Math.max(1, ...s.verlauf.map((v) => v.anzahl));
 
@@ -29,7 +31,12 @@ export function RedLexisStatistik({ onNavigate }: { onNavigate: (t: TabId) => vo
             <h1 style={{ margin: 0, fontSize: 24 }}>📊 Lexis-Statistik</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>Dein Lernfortschritt ({s.sprache}) — rein lokal berechnet, ohne KI.</div>
           </div>
-          <button className="wow-btn" onClick={() => onNavigate("lexis")}>🗣 Zu RED Lexis</button>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <PortabelLeiste showToast={showToast}
+              onExport={() => { const n = exportiereEigeneCsv(db); showToast(`${n} eigene Wörter als CSV exportiert`); }}
+              onImport={(text) => { const { mutator, anzahl } = importiereCsv(text); update(mutator); return `${anzahl} Zeilen importiert (Duplikate übersprungen)`; }} />
+            <button className="wow-btn" onClick={() => onNavigate("lexis")}>🗣 Zu RED Lexis</button>
+          </div>
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
