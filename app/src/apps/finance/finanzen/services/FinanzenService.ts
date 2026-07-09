@@ -2,6 +2,7 @@ import type { DB, FinanzEintrag } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
+import { erkenneKategorie, lerneKategorie } from "./KategorieEngine";
 
 export interface NeuerFinanzEintrag {
   betrag: number;
@@ -23,8 +24,15 @@ export function addEintrag(input: NeuerFinanzEintrag) {
       quelle: "manuell",
     };
     db.finanzen.eintraege.push(eintrag);
+    // Nutzer-Wahl merken: künftige Vorschläge (CSV-Import & Auto-Kategorie) lernen dazu.
+    lerneKategorie(input.note, input.kat)(db);
     emit("buchung.neu", `${eintrag.typ} CHF ${eintrag.betrag} · ${eintrag.kat}`);
   };
+}
+
+/** Kategorie-Vorschlag für einen Freitext, für Live-Vorschläge in der Erfassungs-UI. */
+export function vorschlagFuer(note: string, db: DB): string | null {
+  return erkenneKategorie(note, db.finanzenExtra);
 }
 
 export function deleteEintrag(id: string) {
@@ -85,7 +93,12 @@ export interface MonatsBericht {
   topKategorien: KategorieSumme[];
 }
 
-export function monatsBericht(eintraege: FinanzEintrag[], monat: string): MonatsBericht {
+/**
+ * `analyseVoll` optional: wenn der Aufrufer die volle Kategorien-Analyse des Monats
+ * schon berechnet hat (z. B. für eine eigene Anzeige), hier durchreichen statt sie
+ * ein zweites Mal zu berechnen.
+ */
+export function monatsBericht(eintraege: FinanzEintrag[], monat: string, analyseVoll?: KategorieSumme[]): MonatsBericht {
   const rel = eintraege.filter((e) => e.date?.startsWith(monat));
   const { einnahmen, ausgaben, bilanz } = computeTotals(rel);
   const ausgabenListe = rel.filter((e) => e.typ === "aus");
@@ -99,7 +112,7 @@ export function monatsBericht(eintraege: FinanzEintrag[], monat: string): Monats
     bilanz,
     anzahl: rel.length,
     groessteAusgabe: groesste,
-    topKategorien: kategorienAnalyse(eintraege, monat).slice(0, 5),
+    topKategorien: (analyseVoll ?? kategorienAnalyse(eintraege, monat)).slice(0, 5),
   };
 }
 
@@ -196,18 +209,58 @@ export function parseCsv(text: string): CsvZeile[] {
   return rows;
 }
 
-export function importCsvZeilen(zeilen: CsvZeile[], kat: string) {
+/**
+ * Erkennt, ob eine CSV-Zeile schon als Eintrag existiert (gleiches Datum, Betrag
+ * innerhalb 0.01, Notiz-Anfang deckt sich) — verhindert Doppel-Import bei
+ * wiederholtem Datei-Upload. Heuristisch wie vanilla js/finanzen-pro.js.
+ */
+export function istDuplikat(z: CsvZeile, bestehende: FinanzEintrag[]): boolean {
+  const praefix = z.note.toLowerCase().slice(0, 8).trim();
+  return bestehende.some((e) => {
+    if (e.date !== z.date || e.typ !== z.typ) return false;
+    if (Math.abs(e.betrag - z.betrag) > 0.01) return false;
+    if (!praefix) return true; // keine Notiz auf beiden Seiten → Datum+Betrag genügt
+    return e.note.toLowerCase().includes(praefix) || z.note.toLowerCase().includes(e.note.toLowerCase().slice(0, 8).trim());
+  });
+}
+
+export interface CsvVorschauZeile extends CsvZeile {
+  duplikat: boolean;
+  vorschlagKat: string | null;
+}
+
+/** Reichert geparste Zeilen mit Duplikat-Status und Kategorie-Vorschlag an — für die Vorschau-UI. */
+export function bewerteVorschau(zeilen: CsvZeile[], db: DB): CsvVorschauZeile[] {
+  return zeilen.map((z) => ({
+    ...z,
+    duplikat: istDuplikat(z, db.finanzen.eintraege),
+    vorschlagKat: erkenneKategorie(z.note, db.finanzenExtra),
+  }));
+}
+
+/**
+ * Importiert Zeilen; Duplikate werden standardmässig übersprungen (Geld darf durch
+ * Re-Import nicht verdoppelt werden). Jede Zeile bekommt ihre erkannte Kategorie,
+ * `fallbackKat` gilt nur wenn nichts erkannt wurde. Zähle importiert/übersprungen
+ * VOR dem Aufruf über `zeilen.filter(z => z.duplikat)` — der Mutator selbst liefert
+ * kein Ergebnis zurück (Store-Konvention `(draft: DB) => void`).
+ */
+export function importCsvZeilen(zeilen: CsvVorschauZeile[], fallbackKat: string, duplikateUebernehmen = false) {
   return (db: DB) => {
+    let importiert = 0;
     zeilen.forEach((z) => {
+      if (z.duplikat && !duplikateUebernehmen) return;
       db.finanzen.eintraege.push({
         id: uid(),
         betrag: z.betrag,
         typ: z.typ,
-        kat,
+        kat: z.vorschlagKat || fallbackKat,
         date: z.date,
         note: z.note,
         quelle: "csv-import",
       });
+      importiert++;
     });
+    emit("buchung.neu", `CSV-Import: ${importiert} Einträge`);
   };
 }

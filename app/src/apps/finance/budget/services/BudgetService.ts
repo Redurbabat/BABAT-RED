@@ -1,5 +1,6 @@
 import type { DB, FinanzEintrag } from "../../../../database/schema";
 import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
+import { kategorienAnalyse, computeTotals } from "../../finanzen/services/FinanzenService";
 
 /* ============================================================
  * 💰 RED Budget — Umschlag-Budgets, Abo-Tracker, Bilanz-Verlauf.
@@ -29,14 +30,14 @@ export function setzeBudget(kat: string, betrag: number) {
 
 export interface BudgetZeile { kat: string; budget: number; ausgegeben: number; prozent: number }
 
-/** Ausgaben je Kategorie im Monat + Budget-Vergleich. */
+/** Ausgaben je Kategorie im Monat + Budget-Vergleich. Nutzt kategorienAnalyse aus
+ * FinanzenService — EINE Quelle für "Ausgaben pro Kategorie im Monat", nicht erneut
+ * selbst summieren (sonst driften Budget-/Analyse-Ansicht bei künftigen Regeländerungen
+ * auseinander). */
 export function budgetUebersicht(db: DB, ym = aktuellesYm()): BudgetZeile[] {
   const eintraege: FinanzEintrag[] = db.finanzen?.eintraege || [];
   const ausProKat = new Map<string, number>();
-  for (const e of eintraege) {
-    if (e.typ !== "aus" || ymOf(e.date) !== ym) continue;
-    ausProKat.set(e.kat || "Sonstiges", (ausProKat.get(e.kat || "Sonstiges") || 0) + e.betrag);
-  }
+  kategorienAnalyse(eintraege, ym).forEach((k) => ausProKat.set(k.kat, k.summe));
   const b = leseBudgets(db);
   const kats = new Set<string>([...Object.keys(b), ...ausProKat.keys()]);
   return [...kats].map((kat) => {
@@ -73,19 +74,16 @@ export function aboMonatssumme(abos: Abo[]): number {
 
 export interface BilanzMonat { ym: string; ein: number; aus: number; bilanz: number }
 
-/** Ein/Aus/Bilanz der letzten N Monate. */
+/** Ein/Aus/Bilanz der letzten N Monate. Summiert je Monat über computeTotals
+ * (FinanzenService) — nicht erneut selbst reduce()n. */
 export function bilanzVerlauf(db: DB, monate = 6, heute = new Date()): BilanzMonat[] {
   const eintraege: FinanzEintrag[] = db.finanzen?.eintraege || [];
   const out: BilanzMonat[] = [];
   for (let i = monate - 1; i >= 0; i--) {
     const d = new Date(heute.getFullYear(), heute.getMonth() - i, 1);
     const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    let ein = 0, aus = 0;
-    for (const e of eintraege) {
-      if (ymOf(e.date) !== ym) continue;
-      if (e.typ === "ein") ein += e.betrag; else aus += e.betrag;
-    }
-    out.push({ ym, ein: Math.round(ein), aus: Math.round(aus), bilanz: Math.round(ein - aus) });
+    const { einnahmen, ausgaben } = computeTotals(eintraege.filter((e) => ymOf(e.date) === ym));
+    out.push({ ym, ein: Math.round(einnahmen), aus: Math.round(ausgaben), bilanz: Math.round(einnahmen - ausgaben) });
   }
   return out;
 }

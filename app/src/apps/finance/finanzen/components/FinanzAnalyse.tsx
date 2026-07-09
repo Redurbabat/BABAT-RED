@@ -19,7 +19,7 @@ export function FinanzAnalyse() {
   const [monat, setMonat] = useState(monate.includes(aktuellerMonat) ? aktuellerMonat : monate[0] || aktuellerMonat);
 
   const analyse = kategorienAnalyse(eintraege, monat);
-  const bericht = monatsBericht(eintraege, monat);
+  const bericht = monatsBericht(eintraege, monat, analyse);
   const budget = db.finanzen.budget || 0;
 
   return (
