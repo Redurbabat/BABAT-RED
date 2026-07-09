@@ -36,8 +36,13 @@ export interface Simulation {
   basisThemen: number;
 }
 
+/* Mehr Optionen sind keine Entscheidung mehr, sondern eine Liste — und ungebremst
+ * würde jede Option eine volle Begriffs-Analyse kosten. */
+const MAX_OPTIONEN = 10;
+
 export function simuliereEntscheidung(db: DB, frage: string, optionen: string[]): Simulation {
-  const opt = optionen.map((o) => o.trim()).filter(Boolean);
+  // Leere/Ein-Zeichen-"Optionen" raus — sonst kann ein leerer String mit roh=1 die Empfehlung "gewinnen".
+  const opt = optionen.map((o) => o.trim()).filter((o) => o.length >= 2).slice(0, MAX_OPTIONEN);
   const offeneZiele = (db.ziele || []).filter((z) => !z.done);
   const themen = baueKnowledgeDna(db).themen.slice(0, 12);
 

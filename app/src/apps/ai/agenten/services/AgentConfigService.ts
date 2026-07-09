@@ -15,6 +15,10 @@ import type { RedAgent } from "../data/agents";
 export type AgentAnpassung = { name?: string; farbe?: string; rolle?: string; stil?: string };
 
 const FARBE_OK = /^#[0-9a-f]{6}$/i;
+/* Längen-Kappen: die Override-Texte fließen 1:1 in jeden System-Prompt (baueSystemPrompt) —
+ * ohne Kappe bläht ein versehentlich eingefügter Aufsatz jede KI-Anfrage auf. */
+const MAX_NAME = 40;
+const MAX_TEXT = 200;
 
 /** Einen Registry-Agenten mit den Nutzer-Overrides zusammenführen. */
 export function mitAnpassung(db: DB, agent: RedAgent): RedAgent {
@@ -44,12 +48,14 @@ export function istAngepasst(db: DB, agentId: string): boolean {
 export function setzeAgentAnpassung(agentId: string, patch: AgentAnpassung) {
   return (db: DB) => {
     if (!db.redOs) return;
+    // Nur echte Registry-Agenten — verhindert, dass ein UI-Fehler die Map unbegrenzt füllt.
+    if (!AGENTS.some((a) => a.id === agentId)) return;
     const alle = db.redOs.agentenConfig ?? {};
     const bisher = alle[agentId] ?? {};
     const neu: AgentAnpassung = { ...bisher };
     for (const k of ["name", "farbe", "rolle", "stil"] as const) {
       if (patch[k] === undefined) continue;
-      const wert = (patch[k] ?? "").trim();
+      const wert = (patch[k] ?? "").trim().slice(0, k === "name" ? MAX_NAME : MAX_TEXT);
       if (wert === "") delete neu[k];
       else neu[k] = wert;
     }
