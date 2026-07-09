@@ -141,6 +141,47 @@ export function uebernehmeBasisWort(e: LexikonEintrag, richtung: LexikonRichtung
   };
 }
 
+/** 📦 Türkisch-Starter: die N häufigsten Basis-Einträge MIT deutscher
+ * Übersetzung in den Workspace übernehmen (duplikatsicher) — Türkisch hat
+ * kein kuratiertes Starter-Paket wie Kurmancî, aber das Frequenz-Ranking
+ * liefert einen ehrlichen "wichtigste zuerst"-Einstieg. */
+export function importiereTopBasis(richtung: LexikonRichtung, n = 50) {
+  return (db: DB): void => {
+    const d = cache[richtung];
+    if (!d) return;
+    const sprache = richtung === "tr" ? "tr" : "kurmanci";
+    const s = lexSprache(db, sprache);
+    const drin = new Set(s.woerter.map((w) => norm(w.wort)));
+    let uebernommen = 0;
+    for (const e of d.eintraege) {
+      if (uebernommen >= n) break;
+      if (e.rang === undefined || !e.ue.length) continue;
+      const vorlage = basisZuLexisWort(e, richtung);
+      if (drin.has(norm(vorlage.wort))) continue;
+      drin.add(norm(vorlage.wort));
+      s.woerter.push({ id: uid(), ...vorlage });
+      uebernommen++;
+    }
+  };
+}
+
+/** Wie viele Top-Basis-Wörter fehlen noch im Workspace? (für den Import-Hinweis) */
+export function topBasisStatus(db: DB, richtung: LexikonRichtung, n = 50): number {
+  const d = cache[richtung];
+  if (!d) return 0;
+  const sprache = richtung === "tr" ? "tr" : "kurmanci";
+  const drin = new Set((db.redOs?.lexis?.sprachen[sprache]?.woerter ?? []).map((w) => norm(w.wort)));
+  let fehlen = 0, geprueft = 0;
+  for (const e of d.eintraege) {
+    if (geprueft >= n) break;
+    if (e.rang === undefined || !e.ue.length) continue;
+    geprueft++;
+    const lemma = richtung === "de" ? e.ue[0] ?? e.w : e.w;
+    if (!drin.has(norm(lemma))) fehlen++;
+  }
+  return fehlen;
+}
+
 /* 💬 Tatoeba-Beispielsätze (Verbesserungsplan 2e): optionales Asset
  * lexikon/beispiele.json (per tools/lexikon/lade-beispiele-tatoeba.mjs
  * lokal erzeugt, CC-BY 2.0 FR). Fehlt die Datei, liefert alles null —

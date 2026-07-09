@@ -5,12 +5,13 @@ import { useDB } from "../../../../hooks/useDB";
 import type { useToast } from "../../../../hooks/useToast";
 import type { LexisNiveau, LexisWort, LexisWortart } from "../../../../database/schema";
 import { LEXIS_SPRACHEN, lexisSprachMeta } from "../data/lexisSprachen";
-import { LEXIKON_KURMANCI, LEXIKON_KURMANCI_ANZAHL } from "../data/lexikonKurmanci";
+import { LEXIKON_KURMANCI } from "../data/lexikonKurmanci";
 import {
-  addEigenesWort, heutePlan, importiereStarterDeutsch, importiereStarterLexikon,
+  addEigenesWort, heutePlan,
   leseLernConfig, leseLexis, lexisStats, migriereSprachenAltbestand,
-  setzeAktiveSprache, starterStatus, starterStatusDeutsch, sucheWoerter,
+  setzeAktiveSprache, sucheWoerter,
 } from "../services/LexisService";
+import { LexisStarterKarten } from "./LexisStarterKarten";
 import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
 import { LexisTraining } from "./LexisTraining";
@@ -94,8 +95,6 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const meta = lexisSprachMeta(lexis.aktiv);
   const woerter = lexis.sprachen[lexis.aktiv]?.woerter ?? [];
   const stats = lexisStats(db);
-  const starter = starterStatus(db);
-  const starterDe = starterStatusDeutsch(db);
   // Kurdisch-spezifische Bausteine (Basis-Lexikon, Alphabet, Kultur, Assistent,
   // Scanner) erscheinen nur für Kurmancî — Deutsch nutzt dieselbe Engine + Grammatik.
   const istKurmanci = lexis.aktiv === "kurmanci";
@@ -196,45 +195,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         })}
       </div>
 
-      {/* Starter-Import + Tagesplan */}
-      {lexis.aktiv === "de" && starterDe.neu > 0 && (
-        <div className="wow-card" style={{ padding: 14, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-          <span style={{ fontSize: 22 }}>📦</span>
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <strong>Deutsch-Starter (aus dem RED-Sprachen-Fundus)</strong>
-            <div style={{ fontSize: 12.5, opacity: 0.75 }}>
-              {starterDe.neu} kuratierte Wörter (Alltag, Beruf & Baustelle, Schule, A1–C1)
-              mit Beispielsätzen — Import ist additiv & duplikatsicher.
-            </div>
-          </div>
-          <button style={{ fontWeight: 600, borderColor: "#f59e0b" }}
-            onClick={() => {
-              update(importiereStarterDeutsch());
-              showToast(`✅ ${starterDe.neu} deutsche Wörter importiert.`);
-            }}>
-            ⬇️ {starterDe.neu} Wörter importieren
-          </button>
-        </div>
-      )}
-      {istKurmanci && starter.neu > 0 && (
-        <div className="wow-card" style={{ padding: 14, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-          <span style={{ fontSize: 22 }}>📦</span>
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <strong>Starter-Lexikon Kurmancî</strong>
-            <div style={{ fontSize: 12.5, opacity: 0.75 }}>
-              {LEXIKON_KURMANCI_ANZAHL} kuratierte Wörter in {LEXIKON_KURMANCI.length} Themen — mit Beispielsätzen,
-              Aussprache-Hinweisen und Soranî-Varianten. Import ist additiv & duplikatsicher.
-            </div>
-          </div>
-          <button style={{ fontWeight: 600, borderColor: "#f59e0b" }}
-            onClick={() => {
-              update(importiereStarterLexikon());
-              showToast(`✅ ${starter.neu} Wörter importiert — dein Wörterbuch lebt!`);
-            }}>
-            ⬇️ {starter.neu} Wörter importieren
-          </button>
-        </div>
-      )}
+      {/* 📦 Starter-Import je Sprache (ausgelagert: LexisStarterKarten.tsx) */}
+      <LexisStarterKarten showToast={showToast} basisBereit={basisStatus === "ok"} />
 
       <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
         <GlowRing value={Math.min(stats.gelernt, stats.gesamt)} max={Math.max(1, stats.gesamt)}
