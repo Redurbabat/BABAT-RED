@@ -211,6 +211,8 @@ const VALID_TABS: TabId[] = [
   "lexisstats",
   "fehlerlog",
   "prompts",
+  "versionen",
+  "module",
 ];
 
 function isSpaceId(value: string | undefined): value is SpaceId {

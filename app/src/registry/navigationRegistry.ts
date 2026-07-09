@@ -72,6 +72,7 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "zwilling", label: "RED Twin", icon: "🪞" },
       { tab: "wissen", label: "Notizen", icon: "🧠" },
+      { tab: "versionen", label: "Versionen", icon: "🕰" },
       { tab: "reasoning", label: "Reasoning", icon: "🔁" },
       { tab: "memoryrank", label: "MemoryRank", icon: "🏅" },
       { tab: "dna", label: "Knowledge DNA", icon: "🧬" },
@@ -209,6 +210,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "settings", label: "Übersicht", icon: "⚙️" },
       { tab: "einstellungen", label: "Einstellungen", icon: "🛠" },
       { tab: "fehlerlog", label: "Fehler-Log", icon: "🩺" },
+      { tab: "module", label: "Module", icon: "🎚" },
       { tab: "palette", label: "Palette", icon: "🎨" },
       { tab: "studio", label: "Studio", icon: "🎛" },
       { tab: "ecosystem", label: "Ecosystem", icon: "🌐" },

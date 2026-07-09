@@ -195,6 +195,8 @@ export type TabId =
   | "lexisstats"
   | "fehlerlog"
   | "prompts"
+  | "versionen"
+  | "module"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -352,6 +354,8 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   lexisstats: "learning",
   fehlerlog: "settings",
   prompts: "council",
+  versionen: "knowledge",
+  module: "settings",
   entscheidung: "council",
   ops: "council",
   trust: "council",
