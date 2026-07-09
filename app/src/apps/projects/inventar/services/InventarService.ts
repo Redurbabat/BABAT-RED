@@ -1,4 +1,5 @@
 import type { DB, InventarItem } from "../../../../database/schema";
+import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
 
 /* ============================================================
@@ -97,7 +98,10 @@ export function loescheItem(id: string) {
   return (db: DB) => {
     const arr = inventarInPlace(db);
     const i = arr.findIndex((x) => x.id === id);
-    if (i >= 0) arr.splice(i, 1);
+    if (i >= 0) {
+      inPapierkorb("inventar", String(arr[i].name ?? ""), arr[i]);
+      arr.splice(i, 1);
+    }
   };
 }
 

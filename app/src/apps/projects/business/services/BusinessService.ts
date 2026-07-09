@@ -1,4 +1,5 @@
 import type { DB, Kunde } from "../../../../database/schema";
+import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
 
 /* ============================================================
@@ -82,7 +83,10 @@ export function loescheKunde(id: string) {
   return (db: DB) => {
     const arr = kundenInPlace(db);
     const i = arr.findIndex((x) => x.id === id);
-    if (i >= 0) arr.splice(i, 1);
+    if (i >= 0) {
+      inPapierkorb("kunde", String(arr[i].name ?? ""), arr[i]);
+      arr.splice(i, 1);
+    }
   };
 }
 
