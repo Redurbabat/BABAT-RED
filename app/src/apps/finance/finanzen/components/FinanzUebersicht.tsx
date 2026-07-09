@@ -9,6 +9,7 @@ import {
   setBudget,
   computeTotals,
 } from "../services/FinanzenService";
+import { konten, KONTO_ICONS } from "../services/KontenService";
 
 interface FinanzUebersichtProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -21,10 +22,12 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
   const [kat, setKat] = useState(db.finanzen.kategorien[0] ?? "Sonstiges");
   const [date, setDate] = useState(iso(new Date()));
   const [note, setNote] = useState("");
+  const [kontoId, setKontoId] = useState("");
 
   const eintraege = db.finanzen.eintraege;
   const { einnahmen, ausgaben, bilanz } = computeTotals(eintraege);
   const budget = db.finanzen.budget || 0;
+  const aktiveKonten = konten(db).filter((k) => !k.archiviert);
 
   function handleAdd() {
     const b = parseFloat(betrag);
@@ -32,7 +35,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
       showToast("Bitte Betrag eingeben.");
       return;
     }
-    update(addEintrag({ betrag: b, typ, kat, date, note }));
+    update(addEintrag({ betrag: b, typ, kat, date, note, kontoId: kontoId || undefined }));
     setBetragInput("");
     setNote("");
   }
@@ -88,6 +91,14 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
+          {aktiveKonten.length > 0 && (
+            <select value={kontoId} onChange={(e) => setKontoId(e.target.value)}>
+              <option value="">Kein Konto</option>
+              {aktiveKonten.map((k) => (
+                <option key={k.id} value={k.id}>{KONTO_ICONS[k.typ]} {k.name}</option>
+              ))}
+            </select>
+          )}
         </div>
         <div style={{ marginBottom: 8 }}>
           <label>
@@ -119,6 +130,9 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
                     {formatCHF(e.betrag)}
                   </td>
                   <td>{e.note}</td>
+                  <td style={{ fontSize: 12, color: "var(--muted-c)" }}>
+                    {e.kontoId ? aktiveKonten.find((k) => k.id === e.kontoId)?.name ?? "" : ""}
+                  </td>
                   <td>
                     <button onClick={() => handleDelete(e.id)}>✕</button>
                   </td>

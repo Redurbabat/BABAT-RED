@@ -2,6 +2,7 @@ import { useToast } from "../../../../hooks/useToast";
 import { Toast } from "../../../../components/Toast";
 import { FinanzUebersicht } from "./FinanzUebersicht";
 import { FinanzAnalyse } from "./FinanzAnalyse";
+import { KontenManager } from "./KontenManager";
 import { CsvImport } from "./CsvImport";
 import { KategorieRegeln } from "./KategorieRegeln";
 import { SchuldenTracker } from "./SchuldenTracker";
@@ -23,6 +24,7 @@ export function FinanzenView() {
         </div>
         <FinanceMotionCard />
       </section>
+      <KontenManager showToast={showToast} />
       <FinanzUebersicht showToast={showToast} />
       <FinanzAnalyse />
       <CsvImport showToast={showToast} />
