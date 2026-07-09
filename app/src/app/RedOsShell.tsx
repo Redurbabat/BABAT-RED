@@ -6,6 +6,11 @@ import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
+import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
+import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
+import { leseFavoriten } from "../settings/favoriten";
+import { alleTabsMitMeta } from "../registry/navigationRegistry";
+import { t } from "../settings/i18n";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { Gargantua } from "../components/wow/Gargantua";
@@ -31,6 +36,15 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  // 🎚 ARCH-007: Nav bei Modul-Flag-Änderung live aktualisieren.
+  const [, setFlagStand] = useState(0);
+  useEffect(() => {
+    const f = () => setFlagStand((n) => n + 1);
+    window.addEventListener("red-module-flags", f);
+    window.addEventListener("red-immersion", f);
+    window.addEventListener("red-favoriten", f);
+    return () => { window.removeEventListener("red-module-flags", f); window.removeEventListener("red-immersion", f); window.removeEventListener("red-favoriten", f); };
+  }, []);
   const [gridOpen, setGridOpen] = useState(false);
   const [db, update] = useDB();
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
@@ -123,7 +137,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               title={item.label}
             >
               <span className="red-space-icon">{item.icon}</span>
-              <span className="red-space-label">{item.label}</span>
+              <span className="red-space-label">{immersionsDomainLabel(item.id, item.label)}</span>
             </button>
           ))}
         </div>
@@ -169,7 +183,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </div>
           <button className="red-command-search" onClick={() => setCommandOpen(true)}>
             <span>⌘</span>
-            Search RED OS
+            {t("shell.suche", "Search RED OS")}
             <kbd>Ctrl K</kbd>
           </button>
         </header>
@@ -180,17 +194,36 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               <span>{domain.icon}</span>
               <strong>{domain.shortLabel}</strong>
             </div>
-            {domain.module.map((item) => (
-              <button
-                key={item.tab}
-                className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
-                onClick={() => onNavigate(item.tab)}
-                title={item.label}
-              >
-                <span>{item.icon}</span>
-                <strong>{item.label}</strong>
-              </button>
-            ))}
+            {leseFavoriten().length > 0 && (
+              <div style={{ display: "flex", gap: 4, flexWrap: "wrap", padding: "2px 4px 8px" }} aria-label="Favoriten">
+                {leseFavoriten().map((tab) => {
+                  const meta = alleTabsMitMeta()[tab];
+                  return meta ? (
+                    <button key={tab} title={meta.label} aria-label={meta.label} onClick={() => onNavigate(tab)}
+                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "3px 7px", cursor: "pointer", fontSize: 13, color: "inherit" }}>
+                      {meta.icon}
+                    </button>
+                  ) : null;
+                })}
+              </div>
+            )}
+            {domain.module.filter((item) => modulSichtbar(item.tab)).map((item) => {
+              const anz = item.badge?.(db) ?? 0; // LX-016: Fällig-Zähler
+              return (
+                <button
+                  key={item.tab}
+                  className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
+                  onClick={() => onNavigate(item.tab)}
+                  title={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
+                >
+                  <span>{item.icon}</span>
+                  <strong>{immersionsTabLabel(item.tab, item.label)}</strong>
+                  {anz > 0 && (
+                    <span data-e2e="nav-badge" style={{ marginLeft: "auto", fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "rgba(244,114,182,0.25)", color: "#f9a8d4" }}>{anz}</span>
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           <motion.main
@@ -263,17 +296,24 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </nav>
       )}
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
-        {DOMAINS.filter((item) => ["home", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => (
-          <button
-            key={item.id}
-            className={domain.id === item.id ? "active" : ""}
-            onClick={() => oeffne(domainHome(item))}
-            aria-label={item.label}
-          >
-            <span>{item.icon}</span>
-            <small>{item.shortLabel}</small>
-          </button>
-        ))}
+        {DOMAINS.filter((item) => ["home", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => {
+          const anz = item.module.reduce((s, m) => s + (m.badge?.(db) ?? 0), 0); // LX-016 (mobil: Summe der Domäne)
+          return (
+            <button
+              key={item.id}
+              className={domain.id === item.id ? "active" : ""}
+              onClick={() => oeffne(domainHome(item))}
+              aria-label={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
+              style={{ position: "relative" }}
+            >
+              <span>{item.icon}</span>
+              <small>{item.shortLabel}</small>
+              {anz > 0 && (
+                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "rgba(244,114,182,0.9)", color: "#1a1a2e" }}>{anz}</span>
+              )}
+            </button>
+          );
+        })}
       </nav>
       <RedOsCommandPalette
         open={commandOpen}

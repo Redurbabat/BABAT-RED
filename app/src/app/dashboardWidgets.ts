@@ -9,11 +9,14 @@ import type { DB } from "../database/schema";
  * App-Update kann das Dashboard des Nutzers nie kaputt machen.
  * ============================================================ */
 
-export type WidgetId = "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele" | "recall" | "arena" | "lifescore";
+export type WidgetId = "heute" | "schnell" | "backup" | "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele" | "recall" | "arena" | "lifescore" | "wortdestages";
 export type WidgetGroesse = "halb" | "voll";
 export type WidgetConfig = { id: WidgetId; an: boolean; groesse: WidgetGroesse };
 
 export const WIDGET_META: Record<WidgetId, { label: string; ico: string }> = {
+  heute: { label: "Heute wichtig", ico: "👉" },
+  schnell: { label: "Schnellerfassung", ico: "⚡" },
+  backup: { label: "Backup", ico: "💾" },
   stats: { label: "Status-Kacheln", ico: "📊" },
   universum: { label: "Mini-Universum", ico: "🌌" },
   aufgaben: { label: "Aktuelle Aufgaben", ico: "✅" },
@@ -26,9 +29,13 @@ export const WIDGET_META: Record<WidgetId, { label: string; ico: string }> = {
   recall: { label: "Recall fällig", ico: "🧠" },
   arena: { label: "Arena-Highscore", ico: "🎮" },
   lifescore: { label: "LifeScore", ico: "🏅" },
+  wortdestages: { label: "Wort des Tages", ico: "🗣" },
 };
 
 const STANDARD: WidgetConfig[] = [
+  { id: "heute", an: true, groesse: "voll" },
+  { id: "schnell", an: true, groesse: "halb" },
+  { id: "backup", an: true, groesse: "halb" },
   { id: "stats", an: true, groesse: "voll" },
   { id: "universum", an: true, groesse: "voll" },
   { id: "aufgaben", an: true, groesse: "halb" },
@@ -38,6 +45,7 @@ const STANDARD: WidgetConfig[] = [
   { id: "ziele", an: true, groesse: "halb" },
   { id: "recall", an: true, groesse: "halb" },
   { id: "lifescore", an: true, groesse: "halb" },
+  { id: "wortdestages", an: true, groesse: "halb" },
   { id: "arena", an: false, groesse: "halb" },
   { id: "ceo", an: true, groesse: "voll" },
   { id: "spaces", an: true, groesse: "voll" },

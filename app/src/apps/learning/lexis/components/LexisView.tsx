@@ -3,18 +3,23 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../../components/wow/WowBits";
 import { useDB } from "../../../../hooks/useDB";
 import type { useToast } from "../../../../hooks/useToast";
-import type { LexisWort } from "../../../../database/schema";
+import type { LexisNiveau, LexisWort, LexisWortart } from "../../../../database/schema";
 import { LEXIS_SPRACHEN, lexisSprachMeta } from "../data/lexisSprachen";
 import { LEXIKON_KURMANCI, LEXIKON_KURMANCI_ANZAHL } from "../data/lexikonKurmanci";
 import {
-  heutePlan, importiereStarterDeutsch, importiereStarterLexikon,
+  addEigenesWort, heutePlan, importiereStarterDeutsch, importiereStarterLexikon,
   leseLernConfig, leseLexis, lexisStats, migriereSprachenAltbestand,
   setzeAktiveSprache, starterStatus, starterStatusDeutsch, sucheWoerter,
 } from "../services/LexisService";
 import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
 import { LexisTraining } from "./LexisTraining";
-import { LexisMemory, LexisQuiz, LexisUebungsStudio } from "./LexisSpiele";
+import { FamilienQuiz, HoerQuiz, LexisMemory, LexisQuiz, LexisUebungsStudio } from "./LexisSpiele";
+import { HawarLeiste, SatzTraining, SatzbauPuzzle, SchreibDiktat } from "./LexisSchreiben";
+import { VerbKonjugator } from "./VerbKonjugator";
+import { MinimalPaare } from "./MinimalPaare";
+import { FALSCHE_FREUNDE } from "../data/falscheFreunde";
+import { StimmenWahl } from "../../../ai/voice/StimmenWahl";
 import { ReberChat } from "./ReberChat";
 import { KulturBereich } from "./KulturBereich";
 import { BasisTreffer, BasisWortSeite } from "./LexikonPanel";
@@ -22,15 +27,9 @@ import { LernEinstellungen } from "./LernEinstellungen";
 import { NotizScanner } from "./NotizScanner";
 import { KampagnenPanel } from "./KampagnenPanel";
 import { WissensKarte } from "./WissensKarte";
-import { LexisReader } from "./LexisReader";
-import { LexisStatsPanel } from "./LexisStatsPanel";
-import { LexisPruefung } from "./LexisPruefung";
-import { LexisAudio } from "./LexisAudio";
-import { LexisNeuesWort } from "./LexisNeuesWort";
-import { LexisSchreiben } from "./LexisSchreiben";
 /* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
 const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
-import { basisLexikonSync, ladeBasisLexikon } from "../services/LexikonService";
+import { basisLexikonSync, importiereEigeneListe, ladeBasisLexikon, parseEigeneListe } from "../services/LexikonService";
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 
 /* 📖 RED LEXIS — „Lernen. Verstehen. Denken. Leben."
@@ -38,8 +37,8 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "schreiben" | "neu";
-type TrainModus = "karten" | "quiz" | "memory";
+type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "neu";
+type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell" | "puzzle";
 
 interface LexisViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -58,10 +57,19 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   // 📚 Basis-Lexikon (Zwei-Schichten): Richtung + geöffneter Basis-Eintrag
   const [richtung, setRichtung] = useState<LexikonRichtung>("ku");
   const [basisGewaehlt, setBasisGewaehlt] = useState<LexikonEintrag | null>(null);
+  const [importText, setImportText] = useState("");
   // 🎚 Wörterbuch-Filter (persönliche Schicht)
   const [fNiveau, setFNiveau] = useState("alle");
   const [fArt, setFArt] = useState("alle");
   const [fStatus, setFStatus] = useState("alle");
+  // Formular „eigenes Wort"
+  const [neuWort, setNeuWort] = useState("");
+  const [neuUebers, setNeuUebers] = useState("");
+  const [neuArt, setNeuArt] = useState<LexisWortart>("substantiv");
+  const [neuNiveau, setNeuNiveau] = useState<LexisNiveau>("A1");
+  const [neuThema, setNeuThema] = useState("");
+  const [neuBsp, setNeuBsp] = useState("");
+  const [neuBspUe, setNeuBspUe] = useState("");
 
   // 📚 Basis-Lexikon-Ladezustand — PROMINENT sichtbar (Nutzer-Feedback:
   // „ich sehe keine 10'000 Wörter"). Dazu einmalige Übernahme der eigenen
@@ -118,6 +126,23 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
     setTrainStart(wortId ?? null);
     setGewaehlt(null);
     setTab("training");
+  };
+
+  const wortHinzufuegen = () => {
+    if (!neuWort.trim() || !neuUebers.trim()) {
+      showToast("Wort und Übersetzung ausfüllen.");
+      return;
+    }
+    if (woerter.some((w) => w.wort.trim().toLowerCase() === neuWort.trim().toLowerCase())) {
+      showToast(`„${neuWort.trim()}" gibt es schon im Wörterbuch.`);
+      return;
+    }
+    update(addEigenesWort({
+      wort: neuWort, uebers: neuUebers, art: neuArt, niveau: neuNiveau,
+      thema: neuThema || "Eigene Wörter", bsp: neuBsp, bspUebers: neuBspUe,
+    }));
+    showToast(`✅ „${neuWort.trim()}" ins Wörterbuch aufgenommen.`);
+    setNeuWort(""); setNeuUebers(""); setNeuBsp(""); setNeuBspUe(""); setNeuThema("");
   };
 
   return (
@@ -219,14 +244,9 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           ["woerterbuch", "📖 Wörterbuch"],
           ["karte", "🗺 Karte"],
           ...(lexis.aktiv === "de" ? [["grammatik", "📐 Grammatik"]] : []),
-          ...(istKurmanci ? [["alphabet", "🔤 Alphabet"]] : []),
+          ...(istKurmanci ? [["alphabet", "🔤 Alphabet"], ["verben", "🔀 Verben"]] : []),
           ["training", "🎯 Training"],
           ...(istKurmanci ? [["reber", "🦁 RED Lexis"], ["kultur", "🎭 Kultur"]] : []),
-          ["reader", "📖 Reader"],
-          ["statistik", "📊 Statistik"],
-          ["pruefung", "🎓 Prüfung"],
-          ["audio", "🎧 Audio"],
-          ["schreiben", "✍️ Schreiben"],
           ["neu", "➕ Eigenes Wort"],
         ] as [LexisTab, string][]).map(([t, label]) => (
           <button key={t} aria-pressed={tab === t}
@@ -248,7 +268,13 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           }} />
       )}
       {/* 🗺 Wissenskarte (Vision 2.0, Säule 14): Themen-Inseln → Wort-Sterne */}
-      {tab === "karte" && (
+      {tab === "karte" && woerter.length === 0 && (
+        <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.75 }}>
+          🗺 Die Wissenskarte wächst mit deinen Wörtern — starte im 📖 Wörterbuch
+          (Starter-Lexikon importieren oder eigenes Wort anlegen).
+        </div>
+      )}
+      {tab === "karte" && woerter.length > 0 && (
         <WissensKarte woerter={woerter} mitBasis={istKurmanci}
           onWort={(w) => { setGewaehlt(w); setBasisGewaehlt(null); setTab("woerterbuch"); }}
           onBasisWort={(e) => { setBasisGewaehlt(e); setGewaehlt(null); setTab("woerterbuch"); }} />
@@ -311,10 +337,16 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
             </button>
             {themen.map((t) => {
               const ico = LEXIKON_KURMANCI.find((x) => x.thema === t)?.ico ?? "🏷";
+              // LX-022: Gefestigt-Anteil (srsWdh ≥ 3) direkt am Themen-Chip
+              const imThema = woerter.filter((w) => w.thema === t);
+              const fest = imThema.filter((w) => (w.srsWdh ?? 0) >= 3).length;
+              const pz = imThema.length ? Math.round((fest / imThema.length) * 100) : 0;
               return (
-                <button key={t} aria-pressed={thema === t} onClick={() => setThema(t)}
+                <button key={t} aria-pressed={thema === t} onClick={() => setThema(t)} data-e2e="thema-chip"
+                  title={`${fest}/${imThema.length} gefestigt`}
                   style={{ fontSize: 13, ...(thema === t ? { outline: "2px solid #f59e0b" } : {}) }}>
                   {ico} {t}
+                  <span style={{ fontSize: 10, marginLeft: 4, color: pz >= 80 ? "#34d399" : pz > 0 ? "#fbbf24" : "inherit", opacity: pz > 0 ? 0.9 : 0.45 }}>{pz}%</span>
                 </button>
               );
             })}
@@ -346,10 +378,34 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               </span>
             )}
           </div>
+          {/* 📚 LX-063: Themen-Dossier, sobald ein Thema gewählt ist */}
+          {thema !== "alle" && woerter.length > 0 && (() => {
+            const imThema = woerter.filter((w) => w.thema === thema);
+            const fest = imThema.filter((w) => (w.srsWdh ?? 0) >= 3).length;
+            const faellig = imThema.filter((w) => w.srsFaellig && w.srsFaellig <= new Date().toISOString().slice(0, 10)).length;
+            const mitBsp = imThema.filter((w) => w.bsp).length;
+            return (
+              <div className="wow-card" style={{ padding: 12, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }} data-e2e="dossier">
+                <b style={{ fontSize: 13 }}>📚 Dossier „{thema}“</b>
+                <span style={{ fontSize: 12, opacity: 0.7 }}>{imThema.length} Wörter · ✅ {fest} gefestigt · 🔁 {faellig} fällig · 📝 {mitBsp} mit Beispielsatz</span>
+                <button className="wow-btn" style={{ fontSize: 11.5, marginLeft: "auto" }} onClick={() => startTraining(imThema.find((w) => !w.srsWdh)?.id ?? imThema[0]?.id)}>🎯 Thema üben</button>
+              </div>
+            );
+          })()}
           {woerter.length === 0 ? (
-            <p style={{ opacity: 0.7, textAlign: "center", padding: 24 }}>
-              Noch leer — importiere oben das Starter-Lexikon 📦 oder leg eigene Wörter an.
-            </p>
+            /* 🧭 LX-083: geführter 3-Schritte-Start statt leerem Hinweis */
+            <div className="wow-card" style={{ padding: 20, display: "grid", gap: 10 }} data-e2e="onboarding">
+              <b style={{ fontSize: 15 }}>🧭 In 3 Schritten loslegen</b>
+              <div style={{ fontSize: 13, lineHeight: 1.7 }}>
+                <b>1.</b> 📦 Starter-Lexikon importieren (Knopf oben) — {istKurmanci ? "303 Kurmancî-Wörter" : "kuratierte Wörter"} mit Beispielen.<br />
+                <b>2.</b> 🎛 Im 🎯 Training das Tagesziel prüfen (Standard passt für den Anfang).<br />
+                <b>3.</b> 🕸 Im Lern-Graph das Startnetz laden — dann weiß RED, was worauf aufbaut.
+              </div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <button className="wow-btn" onClick={() => setTab("neu")}>✍️ Oder erstes eigenes Wort anlegen</button>
+                {onNavigate && <button className="wow-btn" onClick={() => onNavigate("knowledge")}>🧠 Zu den Notizen</button>}
+              </div>
+            </div>
           ) : (
             <div style={{ display: "grid", gap: 6 }}>
               {gefiltert.slice(0, 120).map((w) => (
@@ -357,9 +413,11 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
                   onClick={() => setGewaehlt(w)}
                   style={{ padding: "10px 14px", textAlign: "left", cursor: "pointer", display: "flex", gap: 10, alignItems: "center" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <strong>{w.wort}</strong>
+                    <strong>{w.emoji ? w.emoji + " " : ""}{w.wort}</strong>
                     <span style={{ opacity: 0.65 }}> — {w.uebers}</span>
                   </div>
+                  {/* 🗣 LX-065: Soranî-Variante direkt in der Liste */}
+                  {istKurmanci && w.dialekt?.sorani && <span style={{ fontSize: 10.5, opacity: 0.5 }} title="Soranî-Variante">so. {w.dialekt.sorani}</span>}
                   <span style={{ fontSize: 11, opacity: 0.55 }}>{w.niveau}</span>
                   {w.favorit && <span>⭐</span>}
                   {w.srsWdh !== undefined && <span style={{ fontSize: 11, color: "#34d399" }}>✓</span>}
@@ -389,13 +447,20 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         </Suspense>
       )}
 
-      {tab === "alphabet" && <AlphabetTrainer />}
+      {tab === "alphabet" && (
+        <div style={{ display: "grid", gap: 12 }}>
+          <AlphabetTrainer />
+          <MinimalPaare />
+        </div>
+      )}
+
+      {tab === "verben" && <VerbKonjugator />}
 
       {tab === "training" && (
         <div style={{ display: "grid", gap: 12 }}>
           <LernEinstellungen showToast={showToast} />
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"]] as [TrainModus, string][]).map(([m, label]) => (
+            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"], ["schreiben", "✍️ Diktat"], ["satz", "📝 Sätze"], ["hoeren", "🔊 Hören"], ["duell", "🤝 Duell"], ["puzzle", "🧩 Satzbau"]] as [TrainModus, string][]).map(([m, label]) => (
               <button key={m} aria-pressed={trainModus === m}
                 onClick={() => setTrainModus(m)}
                 style={{ fontSize: 13, ...(trainModus === m ? { outline: "2px solid #f59e0b" } : {}) }}>
@@ -412,7 +477,14 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           })()}
           {trainModus === "quiz" && <LexisQuiz onFertig={() => setTrainModus("karten")} />}
           {trainModus === "memory" && <LexisMemory onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "schreiben" && <SchreibDiktat onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "satz" && <SatzTraining onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "hoeren" && <HoerQuiz onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "duell" && <FamilienQuiz onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "puzzle" && <SatzbauPuzzle onFertig={() => setTrainModus("karten")} />}
           <LexisUebungsStudio />
+          {/* 🔊 LX-078: gilt für alle Vorlese-Buttons der App */}
+          <StimmenWahl />
         </div>
       )}
 
@@ -424,24 +496,82 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       )}
 
       {tab === "kultur" && (
-        <KulturBereich woerter={woerter}
-          onWort={(w) => { setGewaehlt(w); setTab("woerterbuch"); }} />
+        <div style={{ display: "grid", gap: 12 }}>
+          <KulturBereich woerter={woerter}
+            onWort={(w) => { setGewaehlt(w); setTab("woerterbuch"); }} />
+          {/* 🎭 LX-039: Falsche Freunde — sieht deutsch aus, heißt was anderes */}
+          <div className="wow-card" style={{ padding: 14 }} data-e2e="falsche-freunde">
+            <b style={{ fontSize: 13 }}>🎭 Falsche Freunde (KU ↔ DE)</b>
+            <div style={{ fontSize: 11.5, opacity: 0.6, margin: "4px 0 8px" }}>Diese Wörter sehen deutsch aus — bedeuten aber etwas ganz anderes.</div>
+            <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))" }}>
+              {FALSCHE_FREUNDE.map((f) => (
+                <div key={f.wort} className="wow-card" style={{ padding: 10, fontSize: 12.5 }}>
+                  <b>{f.wort}</b> = {f.kuBedeutung}
+                  <div style={{ opacity: 0.65, marginTop: 2 }}>≠ dt. „{f.deWort}“ ({f.deBedeutung})</div>
+                  {f.hinweis && <div style={{ fontSize: 11, opacity: 0.5, marginTop: 2 }}>{f.hinweis}</div>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
-
-      {tab === "reader" && (
-        <LexisReader showToast={showToast} sprache={lexis.aktiv} istKurmanci={istKurmanci} />
-      )}
-
-      {tab === "statistik" && <LexisStatsPanel />}
-
-      {tab === "pruefung" && <LexisPruefung showToast={showToast} sprache={lexis.aktiv} />}
-
-      {tab === "audio" && <LexisAudio showToast={showToast} sprache={lexis.aktiv} />}
-
-      {tab === "schreiben" && <LexisSchreiben showToast={showToast} sprache={lexis.aktiv} eigenname={meta.eigenname} />}
 
       {tab === "neu" && (
-        <LexisNeuesWort showToast={showToast} eigenname={meta.eigenname} woerter={woerter} />
+        <div className="wow-card" style={{ padding: 16, display: "grid", gap: 10, maxWidth: 560 }}>
+          <strong>➕ Eigenes Wort ins Wörterbuch</strong>
+          <input value={neuWort} onChange={(e) => setNeuWort(e.target.value)} placeholder={`Wort (${meta.eigenname})`} aria-label="Neues Wort" />
+          {istKurmanci && <HawarLeiste onZeichen={(z) => setNeuWort((v) => v + z)} />}
+          <input value={neuUebers} onChange={(e) => setNeuUebers(e.target.value)} placeholder="Deutsche Übersetzung" aria-label="Übersetzung" />
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <select value={neuArt} onChange={(e) => setNeuArt(e.target.value as LexisWortart)} aria-label="Wortart">
+              {(["substantiv", "verb", "adjektiv", "adverb", "phrase", "zahl", "pronomen", "partikel"] as LexisWortart[])
+                .map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+            <select value={neuNiveau} onChange={(e) => setNeuNiveau(e.target.value as LexisNiveau)} aria-label="Niveau">
+              {(["A1", "A2", "B1", "B2", "C1", "C2"] as LexisNiveau[]).map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+            <input value={neuThema} onChange={(e) => setNeuThema(e.target.value)} placeholder="Thema (optional)" style={{ flex: 1, minWidth: 140 }} aria-label="Thema" />
+          </div>
+          <input value={neuBsp} onChange={(e) => setNeuBsp(e.target.value)} placeholder="Beispielsatz (optional)" aria-label="Beispielsatz" />
+          <input value={neuBspUe} onChange={(e) => setNeuBspUe(e.target.value)} placeholder="Beispiel-Übersetzung (optional)" aria-label="Beispiel-Übersetzung" />
+          <button onClick={wortHinzufuegen} style={{ fontWeight: 600, justifySelf: "start" }}>Speichern</button>
+
+          {/* 📥 Datei-/Listen-Import: eigene Quellen in Masse (additiv, duplikatsicher) */}
+          <div style={{ marginTop: 10, paddingTop: 12, borderTop: "1px dashed rgba(148,163,184,0.35)" }}>
+            <strong style={{ fontSize: 14 }}>📥 Liste importieren</strong>
+            <p style={{ fontSize: 12, opacity: 0.7, margin: "4px 0 8px" }}>
+              CSV/TSV (wort;übersetzung;thema) oder JSON-Array — Duplikate werden übersprungen.
+            </p>
+            <textarea value={importText} rows={4}
+              onChange={(e) => setImportText(e.target.value)}
+              aria-label="Import-Liste"
+              placeholder={"av;Wasser;Essen\nnan;Brot;Essen"}
+              style={{ width: "100%", fontFamily: "ui-monospace, monospace", fontSize: 12.5 }} />
+            <div style={{ display: "flex", gap: 8, marginTop: 6, alignItems: "center", flexWrap: "wrap" }}>
+              <button style={{ fontWeight: 600 }} onClick={() => {
+                const liste = parseEigeneListe(importText);
+                if (!liste.length) { showToast("Nichts erkannt — Format: wort;übersetzung je Zeile."); return; }
+                const vorher = woerter.length;
+                update(importiereEigeneListe(liste));
+                const neu = (lexis.sprachen[lexis.aktiv]?.woerter.length ?? vorher) - vorher;
+                showToast(`✅ ${neu} neue Wörter importiert (${liste.length - neu} Duplikate übersprungen).`);
+                setImportText("");
+              }}>⬆️ Importieren</button>
+              <label style={{ fontSize: 12.5, cursor: "pointer", opacity: 0.85 }}>
+                📄 Datei wählen…
+                <input type="file" accept=".csv,.tsv,.txt,.json" style={{ display: "none" }}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!f) return;
+                    const r = new FileReader();
+                    r.onload = () => setImportText(String(r.result ?? ""));
+                    r.readAsText(f);
+                  }} />
+              </label>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -3,6 +3,7 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import type { KalenderEvent } from "../../../../database/schema";
+import { ladeIcsHerunter } from "../../../../utils/portabel";
 import {
   addEvent,
   deleteEvent,
@@ -278,6 +279,11 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Projects</p>
           <h1 style={{ margin: 0 }}>📅 Kalender</h1>
+          <button aria-label="Als .ics exportieren" onClick={() => {
+            if (!db.kalender.length) { showToast("Keine Termine zum Exportieren."); return; }
+            ladeIcsHerunter("babat-red-kalender.ics", db.kalender);
+            showToast(`${db.kalender.length} Termine als .ics exportiert 📅`);
+          }} style={{ fontSize: 12 }}>⬇️ .ics</button>
         </div>
       </section>
 

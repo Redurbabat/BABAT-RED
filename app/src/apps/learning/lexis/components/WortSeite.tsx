@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
-import { setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
+import { leseLexis, setzeEmoji, setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
+import { addNode, refKnoten } from "../../lexisgraph/services/LexisGraphService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
 import { konjugiere } from "../data/konjugation";
 import { WortUniversum } from "./WortUniversum";
@@ -29,8 +30,9 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
   onUeben: () => void;
   onZurueck: () => void;
 }) {
-  const [, update] = useDB();
+  const [db, update] = useDB();
   const [notiz, setNotiz] = useState(wort.notiz);
+  const imNetz = !!refKnoten(db, wort.id); // LX-010: schon als Graph-Knoten verknüpft?
   const verwandte = verwandteWoerter(alleWoerter, wort);
   const geuebt = wort.srsWdh !== undefined;
   const labor = wortLabor(wort);
@@ -71,6 +73,20 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
           label="Anhören"
           className="wow-chip"
         />
+        <button className="wow-chip" disabled={imNetz} data-e2e="ins-netz"
+          title={imNetz ? "Dieses Wort ist bereits im Lern-Graph" : "Als Knoten in den Lern-Graph aufnehmen (Mastery folgt dem Training)"}
+          style={imNetz ? { opacity: 0.55, cursor: "default" } : { cursor: "pointer" }}
+          onClick={() => {
+            if (imNetz) return;
+            update(addNode({
+              type: "vokabel", title: wort.wort, description: wort.uebers,
+              language: leseLexis(db).aktiv, level: wort.niveau,
+              tags: wort.thema ? [wort.thema] : [], mastery: 0,
+              ref: { art: "wort", refId: wort.id },
+            }));
+          }}>
+          🕸 {imNetz ? "Im Lern-Netz" : "Ins Lern-Netz"}
+        </button>
         <button onClick={onZurueck} style={{ fontSize: 13 }}>← Liste</button>
       </div>
 
@@ -190,8 +206,23 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
 
       <LexisKiHilfe wort={wort.wort} uebers={wort.uebers} />
 
-      {/* Eigene Notiz */}
-      <div style={{ marginTop: 14 }}>
+      {/* 🧠 LX-061: FSRS-Stand (parallel zu SM-2, rein informativ) */}
+      {wort.fsrsS !== undefined && (
+        <p style={{ margin: "10px 0 0", fontSize: 12, opacity: 0.65 }} data-e2e="fsrs-info">
+          🧠 Recall-Stabilität ~{Math.round(wort.fsrsS)} Tag{Math.round(wort.fsrsS) === 1 ? "" : "e"}
+          {wort.fsrsFaellig ? ` · FSRS-fällig ${wort.fsrsFaellig}` : ""} (läuft parallel zum SM-2-Training)
+        </p>
+      )}
+
+      {/* Eigene Notiz + Merk-Emoji (LX-037) */}
+      <div style={{ marginTop: 14, display: "flex", gap: 8, alignItems: "center", fontSize: 12 }}>
+        <span style={{ opacity: 0.7 }}>🎨 Merk-Emoji:</span>
+        <input value={wort.emoji ?? ""} data-e2e="wort-emoji" aria-label="Merk-Emoji"
+          onChange={(e) => update(setzeEmoji(wort.id, e.target.value))}
+          placeholder="z. B. 💧" maxLength={4} style={{ width: 70, textAlign: "center", fontSize: 16 }} />
+        {wort.emoji && <span style={{ opacity: 0.55 }}>erscheint im Training & in der Liste</span>}
+      </div>
+      <div style={{ marginTop: 8 }}>
         <label style={{ fontSize: 12, opacity: 0.7 }}>
           📝 Eigene Notiz (Eselsbrücke, Korrektur, Kontext)
           <textarea value={notiz} rows={2}

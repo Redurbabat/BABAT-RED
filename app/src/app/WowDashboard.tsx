@@ -6,12 +6,15 @@ import {
   verschiebeWidget, widgetsZuruecksetzen,
 } from "./dashboardWidgets";
 import type { WidgetId } from "./dashboardWidgets";
-import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget } from "./DashboardExtraWidgets";
+import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget, WortDesTagesWidget } from "./DashboardExtraWidgets";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
 import { computeHome, greeting, timeline } from "../apps/home/home/services/HomeService";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
+import { HeuteWidget } from "./DashboardHeute";
+import { SchnellWidget } from "./DashboardSchnell";
+import { BackupWidget } from "./DashboardBackup";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { MiniUniversum } from "../components/wow/MiniUniversum";
 import { TiltCard } from "../components/wow/TiltCard";
@@ -196,6 +199,12 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         );
       case "ceo":
         return <RedCeoConnectHints onOpen={() => onNavigate("ecosystem")} />;
+      case "heute":
+        return <HeuteWidget onNavigate={onNavigate} />;
+      case "schnell":
+        return <SchnellWidget />;
+      case "backup":
+        return <BackupWidget onNavigate={onNavigate} />;
       case "wetter":
         return <WetterWidget onNavigate={onNavigate} />;
       case "gewohnheiten":
@@ -208,6 +217,8 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         return <ArenaWidget onNavigate={onNavigate} />;
       case "lifescore":
         return <LifeScoreWidget onNavigate={onNavigate} />;
+      case "wortdestages":
+        return <WortDesTagesWidget onNavigate={onNavigate} />;
       case "spaces":
         return (
           <>

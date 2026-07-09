@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
 import type { SrsBewertung } from "../../lernen/services/LernenService";
 import { heutePlan, leseLernConfig, wortAntwort } from "../services/LexisService";
+import { SpeakButton } from "../../../ai/voice/SpeakButton";
+import { iso } from "../../../../utils/date";
 
 /* 🎯 SM-2-Training: erst fällige Wiederholungen, dann neue Wörter bis zum
  * Tagesziel. Richtung wechselt deterministisch (Kurmancî→Deutsch und
@@ -35,6 +37,8 @@ export function LexisTraining({ startWortId, onFertig }: {
   const [idx, setIdx] = useState(0);
   const [offen, setOffen] = useState(false);
   const [richtig, setRichtig] = useState(0);
+  const [start] = useState(() => Date.now()); // LX-079: Sitzungs-Timer
+  const dauerMin = () => Math.max(1, Math.round((Date.now() - start) / 60_000));
 
   const l = db.redOs?.lexis;
   const woerter: LexisWort[] = l?.sprachen[l.aktiv]?.woerter ?? [];
@@ -49,11 +53,18 @@ export function LexisTraining({ startWortId, onFertig }: {
   }
 
   if (idx >= reihe.length || !aktuelles) {
+    // LX-023: ehrliche Tages-Zusammenfassung nach der letzten Karte
+    const morgen = iso(new Date(Date.now() + 86_400_000));
+    const morgenFaellig = woerter.filter((w) => w.srsFaellig && w.srsFaellig <= morgen && !reihe.includes(w.id)).length;
+    const quote = reihe.length ? Math.round((richtig / reihe.length) * 100) : 0;
     return (
-      <div className="wow-card" style={{ padding: 20, textAlign: "center" }}>
+      <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="abschluss">
         <h3 style={{ margin: 0 }}>✅ Session fertig!</h3>
         <p style={{ margin: "8px 0 0" }}>
-          {reihe.length} Wörter geübt · {richtig} gleich gewusst · +XP gesammelt.
+          {reihe.length} Wörter geübt · {richtig} gleich gewusst ({quote} %) · ⏱ {dauerMin()} min · +XP gesammelt.
+        </p>
+        <p style={{ margin: "6px 0 0", fontSize: 12.5, opacity: 0.7 }}>
+          {morgenFaellig > 0 ? `⏳ Morgen warten ${morgenFaellig} Wiederholungen.` : "🌤 Für morgen ist nichts vorgemerkt."}
         </p>
         <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück zur Übersicht</button>
       </div>
@@ -75,13 +86,17 @@ export function LexisTraining({ startWortId, onFertig }: {
 
   return (
     <div style={{ display: "grid", gap: 12 }}>
+      {/* LX-019: Tastatur — Space/Enter deckt auf, 1–4 bewertet (bewusst ohne
+       * Dep-Array: Handler sieht so immer den frischen Karten-Zustand). */}
+      <TastaturKuerzel offen={offen} aufdecken={() => setOffen((v) => !v)} antworten={antworten} />
       <div style={{ fontSize: 12, opacity: 0.65 }}>
         Karte {idx + 1} / {reihe.length} · {vorwaerts ? "Kurmancî → Deutsch" : "Deutsch → Kurmancî"}
+        <span style={{ opacity: 0.7 }}> · ⌨️ Space = aufdecken · 1–4 = bewerten</span>
       </div>
       <button className="wow-card"
         onClick={() => setOffen((v) => !v)}
         style={{ padding: 28, textAlign: "center", cursor: "pointer", minHeight: 150 }}>
-        <div style={{ fontSize: 26, fontWeight: 700 }}>{front}</div>
+        <div style={{ fontSize: 26, fontWeight: 700 }}>{aktuelles.emoji ? aktuelles.emoji + " " : ""}{front}</div>
         {offen ? (
           <div style={{ marginTop: 12 }}>
             <div style={{ fontSize: 20, color: "var(--wow-accent, #f59e0b)" }}>{back}</div>
@@ -108,9 +123,32 @@ export function LexisTraining({ startWortId, onFertig }: {
           ))}
         </div>
       )}
-      <button onClick={onFertig} style={{ fontSize: 12, opacity: 0.6, justifySelf: "center" }}>
-        Session beenden
-      </button>
+      <div style={{ display: "flex", gap: 8, justifyContent: "center", alignItems: "center" }}>
+        <SpeakButton text={aktuelles.wort + (offen && aktuelles.bsp ? ". " + aktuelles.bsp : "")} label="Anhören" className="wow-chip" />
+        <button onClick={onFertig} style={{ fontSize: 12, opacity: 0.6 }}>
+          Session beenden
+        </button>
+      </div>
     </div>
   );
+}
+
+/** LX-019: globale Tastatur-Kürzel — nur solange das Training gemountet ist,
+ * Eingabefelder bleiben unberührt. */
+function TastaturKuerzel({ offen, aufdecken, antworten }: {
+  offen: boolean;
+  aufdecken: () => void;
+  antworten: (b: SrsBewertung) => void;
+}) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); aufdecken(); return; }
+      if (offen && ["1", "2", "3", "4"].includes(e.key)) antworten((Number(e.key) - 1) as SrsBewertung);
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  });
+  return null;
 }

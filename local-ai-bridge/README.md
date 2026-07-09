@@ -74,6 +74,36 @@ Danach denken RED CEO, alle Agenten, das Gedächtnis und der Karten-Teacher
 | `GET`  | `/api/tags` | Modell-Liste (Ollama-Format) |
 | `POST` | `/api/chat` | Chat, auch streamend (Ollama-Format: `{ model, messages, stream }`) |
 
+### 🐳 Docker-Sidecar-Steuerung (`/admin/*`)
+
+Damit RED die Sidecars (Crawl4AI, Stirling-PDF, Open WebUI, Langflow) **aus der
+Web-UI** installieren/starten/stoppen kann, ohne dass du selbst `docker`-Befehle
+tippst. Der Browser kann keine Shell — deshalb führt **die Bridge** feste
+`docker`-Kommandos aus. RED schickt nur `{ id, aktion }`, NIE rohe Befehle.
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| `GET`  | `/admin/docker` | Docker/WSL-Diagnose (`ok` / `docker-fehlt` / `docker-daemon-aus` / `wsl-fehlt`) |
+| `GET`  | `/admin/sidecars/status` | Status aller bekannten Container |
+| `GET`  | `/admin/sidecars/logs?id=…&tail=80` | Letzte Log-Zeilen eines Containers |
+| `POST` | `/admin/sidecars/install` | Image ziehen + Container starten (Body `{ "id": "crawl4ai" }`) |
+| `POST` | `/admin/sidecars/start\|stop\|restart` | Container-Lebenszyklus (Body `{ "id": … }`) |
+
+**Sicherheit der Admin-Endpunkte (hart):**
+- **Nur localhost** — Zugriffe von anderen Adressen → `403`. Docker-Steuerung nie aus dem Netz.
+- **Secret-Pflicht** — `/admin/*` verlangt zwingend ein gesetztes `RED_BRIDGE_SECRET`
+  (Header `x-red-secret`). Ohne Secret ist die Docker-Steuerung **komplett aus** (`403`).
+- **Nur vordefinierte Befehle** — eine feste Map im Bridge-Code kennt genau vier
+  Auto-Dienste. Unbekannte `id` → `400`. Es wird **nie** ein Wert aus dem Body in
+  eine Shell interpoliert (`execFile`, kein `shell:true`).
+- Komplexe Dienste (Dify, Coolify, Maxun, OpenHands, Odysseus, Browser Use) sind
+  bewusst **`manual-required`** — die Bridge installiert sie nicht automatisch,
+  RED zeigt stattdessen die genaue Anleitung.
+
+> Voraussetzung: **Docker Desktop** installiert & gestartet (unter Windows mit
+> WSL2). Prüfe mit `/admin/docker` — RED zeigt dir die passende Anleitung, falls
+> etwas fehlt.
+
 ## Konfiguration (`.env`)
 
 | Variable | Standard | Bedeutung |

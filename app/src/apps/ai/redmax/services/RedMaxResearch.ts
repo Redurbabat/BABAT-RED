@@ -8,6 +8,7 @@
  * ============================================================ */
 import type { DB, RedMaxQuelle } from "../../../../database/schema";
 import { leseSidecars } from "../../../tools/sidecars/services/SidecarService";
+import { mehrpfadigeHealth } from "../../../tools/sidecars/services/SidecarInstallerService";
 import { webAufgabe } from "../../../tools/sidecars/services/BrowserUseService";
 
 export function researchDienst(db: DB): "browseruse" | "crawl4ai" | null {
@@ -29,6 +30,10 @@ export async function fuehreResearch(db: DB, ziel: string): Promise<RedMaxQuelle
   if (dienst === "crawl4ai") {
     throw new Error("Für offene Ziel-Recherche bitte Browser-Use verbinden (Crawl4AI braucht eine konkrete URL).");
   }
+  // Nur bei tatsächlich gesundem Sidecar loslegen — sonst sauber überspringen
+  // (kein 502 ohne Erklärung). Nutzt die mehrpfadige Health-Prüfung.
+  const gesund = await mehrpfadigeHealth(db, dienst);
+  if (!gesund) throw new Error("Browser-Use ist konfiguriert, aber nicht erreichbar (Health rot). Research-Phase übersprungen — prüfe den Dienst unter RED Sidecars.");
   const r = await webAufgabe(
     db,
     `Recherchiere kurz und faktenbasiert zum Ziel: ${ziel.slice(0, 300)}. Nenne 3–5 konkrete Erkenntnisse, Best Practices oder Risiken. Antworte knapp.`,

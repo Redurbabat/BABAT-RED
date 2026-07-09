@@ -1,101 +1,225 @@
 import { useState } from "react";
+import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
-import type { useToast } from "../../../../hooks/useToast";
-import type { LexisText } from "../../../../database/schema";
-import { dbStore } from "../../../../database/store";
-import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
-import { leseLexis } from "../services/LexisService";
-import { leseTexte, loescheText, setzeKorrektur, speichereText, unbekannteWoerter, wortzahl } from "../services/WritingService";
+import { editDistance, normAntwort } from "../../../../utils/text";
+import { leseLexis, lexisBonusXp, wortAntwort } from "../services/LexisService";
+import { SpeakButton } from "../../../ai/voice/SpeakButton";
 
-interface Props {
-  showToast: ReturnType<typeof useToast>["showToast"];
-  sprache: string;
-  eigenname: string;
+/* ✍️ Schreiben & Sätze (LX-020/021/030/032):
+ * SchreibDiktat — Übersetzung sehen (+ anhören), Zielwort TIPPEN;
+ * Tippfehler-Toleranz: Editierdistanz ≤ 1 zählt als „fast richtig".
+ * SatzTraining — Lückensätze aus den eigenen Beispielsätzen.
+ * HawarLeiste — Sonderzeichen-Tasten für Mobile (auch im ➕-Tab nutzbar). */
+
+export const HAWAR_ZEICHEN = ["ê", "î", "û", "ş", "ç"];
+
+export function HawarLeiste({ onZeichen }: { onZeichen: (z: string) => void }) {
+  return (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} data-e2e="hawar-leiste">
+      {HAWAR_ZEICHEN.map((z) => (
+        <button key={z} type="button" onClick={() => onZeichen(z)} aria-label={`Zeichen ${z} einfügen`}
+          style={{ minWidth: 40, padding: "8px 0", fontSize: 16, fontWeight: 600 }}>
+          {z}
+        </button>
+      ))}
+    </div>
+  );
 }
 
-const SYSTEM = (eigenname: string) =>
-  `Du bist RED Lexis, ein geduldiger Sprachassistent für ${eigenname}. Korrigiere den folgenden Text `
-  + `konstruktiv: 1) was schon gut ist, 2) Fehler mit kurzer Erklärung, 3) die korrigierte Fassung. `
-  + `Antworte auf Deutsch. Erfinde nichts, sag ehrlich, wenn du unsicher bist.`;
+function mische<T>(liste: T[]): T[] {
+  const a = [...liste];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
-/** ✍️ Schreiben-Studio (Bereich 5 der Nutzer-Vision): freies Schreiben je
- * Sprache, lokale Wortzahl-/Unbekannt-Wort-Anzeige (keine KI nötig) +
- * optionale KI-Korrektur (bestehende Ollama-Infrastruktur, Muster LexisKiHilfe). */
-export function LexisSchreiben({ showToast, sprache, eigenname }: Props) {
+/* ---------- ✍️ Schreib-Diktat (LX-032 + LX-021) ---------- */
+
+export function SchreibDiktat({ onFertig }: { onFertig: () => void }) {
   const [db, update] = useDB();
-  const texte = leseTexte(db, sprache);
-  const woerter = leseLexis(db).sprachen[sprache]?.woerter ?? [];
+  const l = leseLexis(db);
+  const woerter: LexisWort[] = l.sprachen[l.aktiv]?.woerter ?? [];
+  const [reihe] = useState(() => mische(woerter).slice(0, 10).map((w) => w.id));
+  const [idx, setIdx] = useState(0);
+  const [eingabe, setEingabe] = useState("");
+  const [ergebnis, setErgebnis] = useState<"richtig" | "fast" | "falsch" | null>(null);
+  const [punkte, setPunkte] = useState(0);
 
-  const [offenId, setOffenId] = useState<string | null>(null);
-  const [titel, setTitel] = useState("");
-  const [text, setText] = useState("");
-  const [korrektur, setKorrekturLokal] = useState("");
-  const [laedt, setLaedt] = useState(false);
+  const aktuelles = woerter.find((w) => w.id === reihe[idx]);
+  if (reihe.length === 0) {
+    return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Noch keine Wörter — importiere das Starter-Lexikon oder leg eigene an.</p>;
+  }
+  if (idx >= reihe.length || !aktuelles) {
+    return (
+      <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="diktat-fertig">
+        <h3 style={{ margin: 0 }}>✍️ Diktat fertig!</h3>
+        <p style={{ margin: "8px 0 0" }}>{punkte} von {reihe.length} richtig geschrieben.</p>
+        <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
+      </div>
+    );
+  }
 
-  const unbekannt = text.trim() ? unbekannteWoerter(text, woerter, sprache) : [];
-
-  const neuerText = () => { setOffenId(null); setTitel(""); setText(""); setKorrekturLokal(""); };
-  const oeffnen = (t: LexisText) => { setOffenId(t.id); setTitel(t.titel); setText(t.text); setKorrekturLokal(t.korrektur ?? ""); };
-
-  const speichern = () => {
-    if (!text.trim()) { showToast("Erst etwas schreiben."); return; }
-    update(speichereText(sprache, titel, text, offenId ?? undefined));
-    showToast("✅ Text gespeichert.");
-    if (!offenId) neuerText();
+  const pruefe = () => {
+    if (ergebnis) return;
+    const dist = editDistance(normAntwort(eingabe), normAntwort(aktuelles.wort));
+    const r = dist === 0 ? "richtig" : dist === 1 ? "fast" : "falsch";
+    setErgebnis(r);
+    // LX-021: exakt = Gut · 1 Tippfehler = Schwer (zählt, aber kürzeres Intervall) · falsch = Nochmal
+    update(wortAntwort(aktuelles.id, r === "richtig" ? 2 : r === "fast" ? 1 : 0));
+    if (r !== "falsch") setPunkte((p) => p + (r === "richtig" ? 1 : 0));
   };
-
-  const korrigieren = async () => {
-    if (!text.trim()) return;
-    setLaedt(true);
-    try {
-      const antwort = await ollamaEinzelAnfrage(dbStore.getSnapshot(), SYSTEM(eigenname), text);
-      setKorrekturLokal(antwort);
-      if (offenId) update(setzeKorrektur(offenId, antwort));
-      showToast("✅ Korrektur erhalten.");
-    } catch {
-      setKorrekturLokal("🦁 RED Lexis ist gerade offline — trag im RED-AI-Panel einen API-Key ein (Groq ist kostenlos) für eine echte KI-Korrektur.");
-    } finally {
-      setLaedt(false);
-    }
-  };
+  const weiter = () => { setErgebnis(null); setEingabe(""); setIdx((i) => i + 1); };
 
   return (
-    <div style={{ display: "grid", gap: 14, gridTemplateColumns: "minmax(160px, 220px) 1fr", alignItems: "start" }}>
-      <div style={{ display: "grid", gap: 8 }}>
-        <button style={{ fontWeight: 600 }} onClick={neuerText}>➕ Neuer Text</button>
-        {texte.length === 0 ? (
-          <p style={{ fontSize: 12, opacity: 0.6 }}>Noch keine eigenen Texte.</p>
-        ) : texte.map((t) => (
-          <div key={t.id} className="wow-card" style={{ padding: "8px 10px", display: "flex", gap: 6, alignItems: "center" }}>
-            <button style={{ flex: 1, textAlign: "left", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}
-              onClick={() => oeffnen(t)}>
-              {offenId === t.id ? "▶ " : ""}{t.titel}
+    <div style={{ display: "grid", gap: 10 }} data-e2e="diktat">
+      <div style={{ fontSize: 12, opacity: 0.65 }}>Wort {idx + 1} / {reihe.length} · Schreib das Wort auf {l.aktiv === "de" ? "Deutsch" : "Kurmancî"}</div>
+      <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
+        <div style={{ fontSize: 22, fontWeight: 700 }}>{aktuelles.uebers}</div>
+        <div style={{ marginTop: 8 }}>
+          <SpeakButton text={aktuelles.wort} label="Vorsprechen" className="wow-chip" />
+        </div>
+      </div>
+      <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} data-e2e="diktat-eingabe"
+        onKeyDown={(e) => { if (e.key === "Enter") (ergebnis ? weiter() : pruefe()); }}
+        placeholder="Hier tippen …" aria-label="Antwort eingeben" autoComplete="off"
+        style={{ padding: "12px 14px", borderRadius: 12, fontSize: 16 }} />
+      <HawarLeiste onZeichen={(z) => setEingabe((v) => v + z)} />
+      {!ergebnis ? (
+        <button onClick={pruefe} data-e2e="diktat-pruefen" style={{ fontWeight: 600 }} disabled={!eingabe.trim()}>Prüfen</button>
+      ) : (
+        <div className="wow-card" style={{ padding: 12, textAlign: "center" }} data-e2e="diktat-ergebnis">
+          {ergebnis === "richtig" && <div style={{ color: "#34d399", fontWeight: 600 }}>✅ Richtig!</div>}
+          {ergebnis === "fast" && <div style={{ color: "#fbbf24", fontWeight: 600 }}>🟡 Fast — richtig ist: {aktuelles.wort}</div>}
+          {ergebnis === "falsch" && <div style={{ color: "#f87171", fontWeight: 600 }}>❌ Richtig wäre: {aktuelles.wort}</div>}
+          <button onClick={weiter} data-e2e="diktat-weiter" style={{ marginTop: 8, fontWeight: 600 }}>Weiter →</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- 📝 Satz-Training (LX-030): Lückensätze aus Beispielsätzen ---------- */
+
+type SatzFrage = { wort: LexisWort; satz: string; optionen: string[] };
+
+function baueSatzFragen(woerter: LexisWort[], anzahl = 8): SatzFrage[] {
+  const mitSatz = woerter.filter((w) => w.bsp && w.bsp.toLowerCase().includes(w.wort.toLowerCase()));
+  if (mitSatz.length === 0 || woerter.length < 4) return [];
+  return mische(mitSatz).slice(0, anzahl).map((w) => {
+    const luecke = w.bsp!.replace(new RegExp(w.wort.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), "____");
+    const falsch = mische(woerter.filter((x) => x.id !== w.id)).slice(0, 3).map((x) => x.wort);
+    return { wort: w, satz: luecke, optionen: mische([w.wort, ...falsch]) };
+  });
+}
+
+export function SatzTraining({ onFertig }: { onFertig: () => void }) {
+  const [db, update] = useDB();
+  const l = leseLexis(db);
+  const woerter: LexisWort[] = l.sprachen[l.aktiv]?.woerter ?? [];
+  const [fragen] = useState(() => baueSatzFragen(woerter));
+  const [idx, setIdx] = useState(0);
+  const [gewaehlt, setGewaehlt] = useState<string | null>(null);
+  const [richtig, setRichtig] = useState(0);
+  const [belohnt, setBelohnt] = useState(false);
+
+  if (fragen.length === 0) {
+    return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Keine Beispielsätze gefunden — Wörter mit Beispielsatz (📦 Starter-Lexikon) machen dieses Training möglich.</p>;
+  }
+  if (idx >= fragen.length) {
+    if (!belohnt) { setBelohnt(true); update(lexisBonusXp(richtig)); }
+    return (
+      <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="satz-fertig">
+        <h3 style={{ margin: 0 }}>📝 Satz-Training fertig!</h3>
+        <p style={{ margin: "8px 0 0" }}>{richtig} / {fragen.length} Lücken richtig · +{richtig} XP</p>
+        <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
+      </div>
+    );
+  }
+
+  const f = fragen[idx];
+  return (
+    <div style={{ display: "grid", gap: 10 }} data-e2e="satztraining">
+      <div style={{ fontSize: 12, opacity: 0.65 }}>Satz {idx + 1} / {fragen.length} · Welches Wort fehlt?</div>
+      <div className="wow-card" style={{ padding: 18, textAlign: "center", fontSize: 17, fontStyle: "italic" }}>„{f.satz}“</div>
+      <div style={{ fontSize: 12.5, opacity: 0.6, textAlign: "center" }}>{f.wort.bspUebers ?? f.wort.uebers}</div>
+      <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))" }}>
+        {f.optionen.map((o) => {
+          const stil = gewaehlt === null ? {}
+            : o === f.wort.wort ? { borderColor: "#34d399", color: "#34d399" }
+              : o === gewaehlt ? { borderColor: "#f87171", color: "#f87171" } : { opacity: 0.5 };
+          return (
+            <button key={o} disabled={gewaehlt !== null} data-e2e="satz-option" style={{ padding: "10px 6px", fontWeight: 600, ...stil }}
+              onClick={() => { setGewaehlt(o); if (o === f.wort.wort) setRichtig((r) => r + 1); }}>
+              {o}
             </button>
-            <button style={{ fontSize: 11 }} onClick={() => { update(loescheText(t.id)); if (offenId === t.id) neuerText(); }}>🗑</button>
-          </div>
+          );
+        })}
+      </div>
+      {gewaehlt !== null && (
+        <button onClick={() => { setGewaehlt(null); setIdx((i) => i + 1); }} data-e2e="satz-weiter" style={{ fontWeight: 600, justifySelf: "center" }}>Weiter →</button>
+      )}
+    </div>
+  );
+}
+
+/* ---------- 🧩 Satzbau-Puzzle (LX-069): Wörter in SOV-Reihenfolge tippen ---------- */
+
+export function SatzbauPuzzle({ onFertig }: { onFertig: () => void }) {
+  const [db, update] = useDB();
+  const l = leseLexis(db);
+  const woerter: LexisWort[] = l.sprachen[l.aktiv]?.woerter ?? [];
+  const [saetze] = useState(() =>
+    mische(woerter.filter((w) => w.bsp && w.bsp.split(/\s+/).length >= 3 && w.bsp.split(/\s+/).length <= 8))
+      .slice(0, 6)
+      .map((w) => ({ wort: w, teile: w.bsp!.replace(/[.!?]$/, "").split(/\s+/) })));
+  const [idx, setIdx] = useState(0);
+  const [gelegt, setGelegt] = useState<number[]>([]);
+  const [richtig, setRichtig] = useState(0);
+  const [belohnt, setBelohnt] = useState(false);
+
+  if (saetze.length === 0) {
+    return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Keine passenden Beispielsätze (3–8 Wörter) — das 📦 Starter-Lexikon bringt welche mit.</p>;
+  }
+  if (idx >= saetze.length) {
+    if (!belohnt) { setBelohnt(true); update(lexisBonusXp(richtig)); }
+    return (
+      <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="puzzle-fertig">
+        <h3 style={{ margin: 0 }}>🧩 Puzzle fertig: {richtig}/{saetze.length}</h3>
+        <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
+      </div>
+    );
+  }
+
+  const s = saetze[idx];
+  // Angebots-Reihenfolge deterministisch pro Satz gemischt (Index-Paare)
+  const angebot = s.teile.map((t, i) => ({ t, i })).sort((a, b) => ((a.t + a.i).charCodeAt(0) * 31 + a.i * 7) % 97 - ((b.t + b.i).charCodeAt(0) * 31 + b.i * 7) % 97);
+  const fertigGelegt = gelegt.length === s.teile.length;
+  const korrekt = fertigGelegt && gelegt.every((orig, pos) => s.teile[orig] === s.teile[pos]);
+
+  return (
+    <div style={{ display: "grid", gap: 10 }} data-e2e="puzzle">
+      <div style={{ fontSize: 12, opacity: 0.65 }}>Satz {idx + 1}/{saetze.length} · Tippe die Wörter in der richtigen Reihenfolge · „{s.wort.bspUebers ?? s.wort.uebers}“</div>
+      <div className="wow-card" style={{ padding: 14, minHeight: 46, fontSize: 16, textAlign: "center" }} data-e2e="puzzle-satz">
+        {gelegt.length === 0 ? <span style={{ opacity: 0.4 }}>…</span> : gelegt.map((i) => s.teile[i]).join(" ")}
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+        {angebot.map(({ t, i }) => (
+          <button key={i} disabled={gelegt.includes(i)} data-e2e="puzzle-teil"
+            onClick={() => setGelegt((g) => [...g, i])}
+            style={{ fontSize: 14, fontWeight: 600, opacity: gelegt.includes(i) ? 0.3 : 1 }}>
+            {t}
+          </button>
         ))}
       </div>
-
-      <div style={{ display: "grid", gap: 10 }}>
-        <input value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="Titel" aria-label="Titel" />
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={10}
-          placeholder={`Schreib frei auf ${eigenname} — ein Tagebuch, eine Geschichte, was du willst.`}
-          aria-label="Text" style={{ width: "100%", fontSize: 14.5, lineHeight: 1.6 }} />
-        <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", fontSize: 12, opacity: 0.75 }}>
-          <span>{wortzahl(text)} Wörter</span>
-          {unbekannt.length > 0 && (
-            <span title={unbekannt.join(", ")}>· {unbekannt.length} unbekannte Wörter: {unbekannt.slice(0, 6).join(", ")}{unbekannt.length > 6 ? " …" : ""}</span>
-          )}
-        </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button style={{ fontWeight: 600 }} onClick={speichern}>💾 Speichern</button>
-          <button disabled={laedt || !text.trim()} onClick={korrigieren}>{laedt ? "🦁 denkt nach …" : "✅ KI-Korrektur"}</button>
-        </div>
-        {korrektur && (
-          <div className="wow-card" style={{ padding: 12, fontSize: 13.5, whiteSpace: "pre-wrap" }}>
-            <strong style={{ fontSize: 12.5, opacity: 0.75 }}>🦁 Korrektur</strong>
-            <div style={{ marginTop: 6 }}>{korrektur}</div>
-          </div>
+      <div style={{ display: "flex", gap: 6, justifyContent: "center" }}>
+        <button onClick={() => setGelegt([])} style={{ fontSize: 12, opacity: 0.6 }}>↺ Neu legen</button>
+        {fertigGelegt && (
+          <button className="wow-btn" data-e2e="puzzle-weiter" style={{ fontWeight: 600 }}
+            onClick={() => { if (korrekt) setRichtig((r) => r + 1); setGelegt([]); setIdx((i) => i + 1); }}>
+            {korrekt ? "✅ Richtig — weiter" : `❌ Richtig wäre: „${s.teile.join(" ")}“ — weiter`}
+          </button>
         )}
       </div>
     </div>

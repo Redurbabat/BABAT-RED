@@ -1,4 +1,6 @@
 import type { TabId } from "../app/redOsSpaces";
+import type { DB } from "../database/schema";
+import { heutePlan } from "../apps/learning/lexis/services/LexisService";
 
 /* ============================================================
  * 🧭 Navigations-Registry — die 11 Haupt-Domänen der obersten Ebene.
@@ -8,7 +10,8 @@ import type { TabId } from "../app/redOsSpaces";
  * weiter über seinen Tab). Alte Hash-Routen (#/lexis …) bleiben gültig.
  * ============================================================ */
 
-export interface NavModul { tab: TabId; label: string; icon: string }
+/** badge: optionaler Live-Zähler am Nav-Eintrag (LX-016) — klein halten, wird bei jedem Render gerufen. */
+export interface NavModul { tab: TabId; label: string; icon: string; badge?: (db: DB) => number }
 export interface NavDomain {
   id: string;
   label: string;
@@ -34,8 +37,10 @@ export const DOMAINS: NavDomain[] = [
       { tab: "zeitmaschine", label: "Zeitmaschine", icon: "⏳" },
       { tab: "energie", label: "Energy", icon: "⚡" },
       { tab: "zukunft", label: "Zukunft", icon: "🔮" },
+      { tab: "lifegps", label: "Life GPS", icon: "🧭" },
       { tab: "zeitkapsel", label: "Zeitkapsel", icon: "🕰" },
       { tab: "atlas", label: "Atlas", icon: "🗺" },
+      { tab: "reisen", label: "Reisen", icon: "✈️" },
       { tab: "neu", label: "Neu", icon: "🆕" },
       { tab: "pings", label: "Erinnerungen", icon: "🔔" },
     ],
@@ -45,10 +50,16 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "learning", label: "Übersicht", icon: "🎓" },
       { tab: "lernen", label: "Lernen", icon: "📖" },
-      { tab: "lexis", label: "Lexis", icon: "🗣" },
+      { tab: "lexis", label: "Lexis", icon: "🗣", badge: (db) => heutePlan(db).wdh.length },
       { tab: "flashcards", label: "Karten", icon: "🃏" },
+      { tab: "challenges", label: "Challenges", icon: "🏁" },
+      { tab: "lexisstats", label: "Lexis-Statistik", icon: "📊" },
+      { tab: "lexisgraph", label: "Lern-Graph", icon: "🕸" },
+      { tab: "wordgalaxy", label: "Word-Galaxy", icon: "🌌" },
+      { tab: "reader", label: "Reader", icon: "📖" },
       { tab: "recall", label: "Recall", icon: "🔁" },
       { tab: "path", label: "Pfad", icon: "🧭" },
+      { tab: "lernstoff", label: "Lernstoff", icon: "📥" },
       { tab: "exam", label: "Prüfung", icon: "📝" },
       { tab: "pruefungscoach", label: "Coach", icon: "🎯" },
       { tab: "tutor", label: "Tutor", icon: "👨‍🏫" },
@@ -68,6 +79,7 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "zwilling", label: "RED Twin", icon: "🪞" },
       { tab: "wissen", label: "Notizen", icon: "🧠" },
+      { tab: "versionen", label: "Versionen", icon: "🕰" },
       { tab: "reasoning", label: "Reasoning", icon: "🔁" },
       { tab: "memoryrank", label: "MemoryRank", icon: "🏅" },
       { tab: "dna", label: "Knowledge DNA", icon: "🧬" },
@@ -96,6 +108,9 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "projects", label: "Übersicht", icon: "📌" },
       { tab: "ziele", label: "Ziele", icon: "🎯" },
+      { tab: "inventar", label: "Inventar", icon: "📦" },
+      { tab: "business", label: "Business", icon: "💼" },
+      { tab: "contentplan", label: "Content-Plan", icon: "🎥" },
       { tab: "kalender", label: "Kalender", icon: "📅" },
       { tab: "baustelle", label: "Baustelle", icon: "🏗" },
       { tab: "erinnerungen", label: "Erinnerungen", icon: "⏰" },
@@ -106,6 +121,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "auto", label: "Auto", icon: "🚗" },
       { tab: "buecher", label: "Bücher", icon: "📚" },
       { tab: "rezepte", label: "Rezepte", icon: "🍳" },
+      { tab: "mealplan", label: "Mealplan", icon: "🍽" },
       { tab: "einkaufsliste", label: "Einkauf", icon: "🛒" },
       { tab: "kontakte", label: "Kontakte", icon: "👥" },
       { tab: "tagebuch", label: "Tagebuch", icon: "📔" },
@@ -117,6 +133,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "finance", label: "Übersicht", icon: "💰" },
       { tab: "finanzen", label: "Finanzen", icon: "💵" },
       { tab: "investai", label: "Invest AI", icon: "📈" },
+      { tab: "tradingjournal", label: "Trading-Journal", icon: "📓" },
       { tab: "budget", label: "Budget", icon: "🧧" },
     ],
   },
@@ -174,6 +191,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "creator", label: "Creator", icon: "🎨" },
       { tab: "persona", label: "Persona", icon: "🎭" },
       { tab: "ops", label: "RED Ops", icon: "⚙️" },
+      { tab: "prompts", label: "Prompts", icon: "📚" },
       { tab: "trust", label: "RED Trust", icon: "🛡" },
       { tab: "conductor", label: "RED Conductor", icon: "🔁" },
       { tab: "skills", label: "RED Skills", icon: "🧩" },
@@ -193,6 +211,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "home3d", label: "Home", icon: "🏠" },
       { tab: "redcode", label: "RED Code", icon: "🧰" },
       { tab: "sidecars", label: "Sidecars", icon: "🔌" },
+      { tab: "audionotiz", label: "Audio-Notiz", icon: "🎙" },
       { tab: "crawl", label: "Web→Notiz", icon: "🕸" },
       { tab: "webagent", label: "Web-Agent", icon: "🌐" },
     ],
@@ -202,6 +221,10 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "settings", label: "Übersicht", icon: "⚙️" },
       { tab: "einstellungen", label: "Einstellungen", icon: "🛠" },
+      { tab: "fehlerlog", label: "Fehler-Log", icon: "🩺" },
+      { tab: "module", label: "Module", icon: "🎚" },
+      { tab: "leistung", label: "Leistung", icon: "📉" },
+      { tab: "papierkorb", label: "Papierkorb", icon: "🗑" },
       { tab: "palette", label: "Palette", icon: "🎨" },
       { tab: "studio", label: "Studio", icon: "🎛" },
       { tab: "ecosystem", label: "Ecosystem", icon: "🌐" },
@@ -218,4 +241,14 @@ export function domainHome(d: NavDomain): TabId {
 /** Domäne, die den aktiven Tab enthält (für Highlight + Sub-Nav). */
 export function domainVonTab(tab: TabId): NavDomain {
   return DOMAINS.find((d) => d.module.some((m) => m.tab === tab)) ?? DOMAINS[0];
+}
+
+/** ⭐ Lookup Tab → {label, icon} über alle Domänen (für Favoriten-Reihe u. a.). */
+let tabMetaCache: Partial<Record<TabId, NavModul>> | null = null;
+export function alleTabsMitMeta(): Partial<Record<TabId, NavModul>> {
+  if (!tabMetaCache) {
+    tabMetaCache = {};
+    for (const d of DOMAINS) for (const m of d.module) tabMetaCache[m.tab] = m;
+  }
+  return tabMetaCache;
 }

@@ -31,9 +31,11 @@ import { paraVorschlag } from "../services/DenkpartnerService";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { exportiereVault } from "../services/VaultExport";
 import { VaultOrdnerSync } from "./VaultOrdnerSync";
+import { WissenWerkzeuge } from "./WissenWerkzeuge";
+import { WissenTabelle, WissenKanban } from "./WissenAnsichten";
 import { MicButton } from "../../../ai/voice/MicButton";
 
-type Ansicht = "liste" | "graph" | "denken";
+type Ansicht = "liste" | "graph" | "denken" | "tabelle" | "kanban";
 
 export function WissenView({ showToast, onNavigate }: { showToast: (msg: string) => void; onNavigate?: (tab: TabId) => void }) {
   const [db, update] = useDB();
@@ -112,6 +114,12 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           <button onClick={() => setAnsicht(ansicht === "graph" ? "liste" : "graph")}>
             {ansicht === "graph" ? "📄 Liste" : "🕸️ Graph"}
           </button>
+          <button onClick={() => setAnsicht(ansicht === "tabelle" ? "liste" : "tabelle")}>
+            {ansicht === "tabelle" ? "📄 Liste" : "📋 Tabelle"}
+          </button>
+          <button onClick={() => setAnsicht(ansicht === "kanban" ? "liste" : "kanban")}>
+            {ansicht === "kanban" ? "📄 Liste" : "🧮 Kanban"}
+          </button>
           <button
             onClick={() => {
               const echte = alle.filter((n) => !n.vorlage).length;
@@ -135,6 +143,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 
       <div style={{ marginBottom: 12 }}>
         <VaultOrdnerSync notizen={alle} showToast={showToast} />
+        <WissenWerkzeuge notizen={alle} update={update} showToast={showToast} />
       </div>
 
       {isoliert.length > 0 && ansicht === "liste" && (
@@ -153,6 +162,11 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 
       {ansicht === "denken" ? (
         <Denkpartner showToast={showToast} />
+      ) : ansicht === "tabelle" ? (
+        <WissenTabelle notizen={alle} onOpen={(id) => { setAktivId(id); setBearbeiten(false); setAnsicht("liste"); }} />
+      ) : ansicht === "kanban" ? (
+        <WissenKanban notizen={alle} update={update} showToast={showToast}
+          onOpen={(id) => { setAktivId(id); setBearbeiten(false); setAnsicht("liste"); }} />
       ) : ansicht === "graph" ? (
         <div className="panel">
           <GraphView

@@ -4,6 +4,7 @@ import { dbStore } from "../../../../database/store";
 import { useDB } from "../../../../hooks/useDB";
 import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
 import { leseLexis, lexisBonusXp, lexisStats } from "../services/LexisService";
+import { SpeakButton } from "../../../ai/voice/SpeakButton";
 
 /* 🎮 LEXIS-Spiele: ❓ Multiple-Choice-Quiz und 🃏 Memory —
  * beide arbeiten mit DEINEM Wörterbuch (keine Fremddaten). */
@@ -33,14 +34,34 @@ export function LexisQuiz({ onFertig }: { onFertig: () => void }) {
   const [db, update] = useDB();
   const l = leseLexis(db);
   const woerter = l.sprachen[l.aktiv]?.woerter ?? [];
-  const [fragen] = useState(() => baueLexisQuiz(woerter));
+  // LX-071: Level-Test — Quiz auf ein Niveau eingrenzen
+  const [niveau, setNiveau] = useState("alle");
+  const [fragen, setFragen] = useState(() => baueLexisQuiz(woerter));
   const [idx, setIdx] = useState(0);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   const [richtig, setRichtig] = useState(0);
   const [belohnt, setBelohnt] = useState(false);
+  const starteNiveau = (n: string) => {
+    setNiveau(n);
+    setFragen(baueLexisQuiz(n === "alle" ? woerter : woerter.filter((w) => w.niveau === n)));
+    setIdx(0); setGewaehlt(null); setRichtig(0); setBelohnt(false);
+  };
+  const niveauLeiste = (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} data-e2e="quiz-niveau">
+      {["alle", "A1", "A2", "B1", "B2"].map((n) => (
+        <button key={n} aria-pressed={niveau === n} onClick={() => starteNiveau(n)}
+          style={{ fontSize: 12, ...(niveau === n ? { outline: "2px solid #f59e0b", fontWeight: 600 } : {}) }}>{n}</button>
+      ))}
+    </div>
+  );
 
   if (fragen.length === 0) {
-    return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Mindestens 4 Wörter nötig — importiere das Starter-Lexikon.</p>;
+    return (
+      <div style={{ display: "grid", gap: 8 }}>
+        {niveauLeiste}
+        <p style={{ opacity: 0.7, textAlign: "center", padding: 12 }}>Mindestens 4 Wörter {niveau === "alle" ? "" : `auf ${niveau} `}nötig — importiere das Starter-Lexikon.</p>
+      </div>
+    );
   }
 
   if (idx >= fragen.length) {
@@ -49,8 +70,8 @@ export function LexisQuiz({ onFertig }: { onFertig: () => void }) {
       update(lexisBonusXp(richtig * 2));
     }
     return (
-      <div className="wow-card" style={{ padding: 20, textAlign: "center" }}>
-        <h3 style={{ margin: 0 }}>❓ Quiz fertig: {richtig}/{fragen.length}</h3>
+      <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="quiz-fertig">
+        <h3 style={{ margin: 0 }}>❓ {niveau === "alle" ? "Quiz" : `Level-Test ${niveau}`} fertig: {richtig}/{fragen.length}</h3>
         <p style={{ margin: "8px 0 0" }}>+{richtig * 2} XP fürs Wörterbuch-Wissen.</p>
         <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
       </div>
@@ -67,7 +88,8 @@ export function LexisQuiz({ onFertig }: { onFertig: () => void }) {
 
   return (
     <div style={{ display: "grid", gap: 10 }}>
-      <div style={{ fontSize: 12, opacity: 0.65 }}>Frage {idx + 1} / {fragen.length} · {richtig} richtig</div>
+      {niveauLeiste}
+      <div style={{ fontSize: 12, opacity: 0.65 }}>Frage {idx + 1} / {fragen.length} · {richtig} richtig{niveau !== "alle" ? ` · 🎓 Level-Test ${niveau}` : ""}</div>
       <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
         <div style={{ fontSize: 13, opacity: 0.6 }}>Was heißt …</div>
         <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4 }}>{f.wort.wort}</div>
@@ -99,20 +121,38 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
   const [db, update] = useDB();
   const l = leseLexis(db);
   const woerter = l.sprachen[l.aktiv]?.woerter ?? [];
-  const [karten] = useState<MemoryKarte[]>(() => {
-    const paare = mischen(woerter).slice(0, 6);
-    return mischen(paare.flatMap((w) => [
-      { key: w.id + ":ku", paarId: w.id, text: w.wort },
-      { key: w.id + ":de", paarId: w.id, text: w.uebers },
-    ]));
-  });
+  const themen = [...new Set(woerter.map((w) => w.thema || "Sonstiges"))]; // LX-049
+  const [thema, setThema] = useState("alle");
+  const [runde, setRunde] = useState(0); // neue Karten bei Themen-Wechsel
+  const [karten, setKarten] = useState<MemoryKarte[]>([]);
   const [offen, setOffen] = useState<string[]>([]);
   const [gefunden, setGefunden] = useState<Set<string>>(new Set());
   const [zuege, setZuege] = useState(0);
   const [belohnt, setBelohnt] = useState(false);
 
-  if (karten.length < 4) {
+  // Karten je Runde/Thema neu bauen (LX-049)
+  const starteRunde = (t: string) => {
+    const pool = t === "alle" ? woerter : woerter.filter((w) => (w.thema || "Sonstiges") === t);
+    const paare = mischen(pool).slice(0, 6);
+    setKarten(mischen(paare.flatMap((w) => [
+      { key: w.id + ":ku", paarId: w.id, text: w.wort },
+      { key: w.id + ":de", paarId: w.id, text: w.uebers },
+    ])));
+    setOffen([]); setGefunden(new Set()); setZuege(0); setBelohnt(false);
+    setThema(t); setRunde((r) => r + 1);
+  };
+  if (karten.length === 0 && woerter.length >= 2 && runde === 0) starteRunde("alle");
+
+  if (woerter.length < 2) {
     return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Mindestens 2 Wörter nötig — importiere das Starter-Lexikon.</p>;
+  }
+  if (karten.length < 4) {
+    return (
+      <div style={{ display: "grid", gap: 8 }}>
+        <ThemenFilter themen={themen} thema={thema} onWechsel={starteRunde} />
+        <p style={{ opacity: 0.7, textAlign: "center", padding: 12 }}>Zu wenige Wörter in diesem Thema — anderes wählen.</p>
+      </div>
+    );
   }
 
   const fertig = gefunden.size === karten.length / 2;
@@ -139,6 +179,7 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
 
   return (
     <div style={{ display: "grid", gap: 10 }}>
+      <ThemenFilter themen={themen} thema={thema} onWechsel={starteRunde} />
       <div style={{ fontSize: 12, opacity: 0.65 }}>
         🃏 Finde die Paare (Kurmancî ↔ Deutsch) · {gefunden.size}/{karten.length / 2} · {zuege} Züge
       </div>
@@ -166,6 +207,77 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
         </div>
       )}
       {!fertig && <button onClick={onFertig} style={{ fontSize: 12, opacity: 0.6, justifySelf: "center" }}>Beenden</button>}
+    </div>
+  );
+}
+
+/** LX-049: Themen-Chips fürs Memory (Wechsel startet eine neue Runde). */
+function ThemenFilter({ themen, thema, onWechsel }: { themen: string[]; thema: string; onWechsel: (t: string) => void }) {
+  return (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} data-e2e="memory-themen">
+      {["alle", ...themen].map((t) => (
+        <button key={t} aria-pressed={thema === t} onClick={() => onWechsel(t)}
+          style={{ fontSize: 12, ...(thema === t ? { outline: "2px solid #f59e0b", fontWeight: 600 } : {}) }}>
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- 🤝 Familien-Duell (LX-080): 2 Spieler, ein Gerät ---------- */
+
+export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
+  const [db] = useDB();
+  const l = leseLexis(db);
+  const woerter = l.sprachen[l.aktiv]?.woerter ?? [];
+  const [fragen] = useState(() => baueLexisQuiz(woerter, 10));
+  const [idx, setIdx] = useState(0);
+  const [gewaehlt, setGewaehlt] = useState<string | null>(null);
+  const [punkte, setPunkte] = useState<[number, number]>([0, 0]);
+
+  if (fragen.length < 2) {
+    return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Mindestens 4 Wörter nötig — importiere das Starter-Lexikon.</p>;
+  }
+  const spieler = idx % 2; // 0 = A, 1 = B — abwechselnd
+  if (idx >= fragen.length) {
+    const [a, b] = punkte;
+    return (
+      <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="duell-fertig">
+        <h3 style={{ margin: 0 }}>🤝 Duell vorbei: {a} : {b}</h3>
+        <p style={{ margin: "8px 0 0" }}>{a === b ? "Unentschieden — Rückspiel!" : `🏆 Spieler ${a > b ? "A" : "B"} gewinnt!`}</p>
+        <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
+      </div>
+    );
+  }
+
+  const f = fragen[idx];
+  return (
+    <div style={{ display: "grid", gap: 10 }} data-e2e="duell">
+      <div style={{ fontSize: 12, opacity: 0.65 }}>
+        🤝 Frage {idx + 1}/{fragen.length} · <b style={{ color: spieler === 0 ? "#38bdf8" : "#f472b6" }}>Spieler {spieler === 0 ? "A" : "B"}</b> ist dran · Stand {punkte[0]} : {punkte[1]}
+      </div>
+      <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
+        <div style={{ fontSize: 13, opacity: 0.6 }}>Was heißt …</div>
+        <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4 }}>{f.wort.wort}</div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
+        {f.optionen.map((opt) => {
+          const zustand = gewaehlt ? (opt === f.richtig ? "#34d399" : opt === gewaehlt ? "#f87171" : undefined) : undefined;
+          return (
+            <button key={opt} disabled={gewaehlt !== null} data-e2e="duell-option"
+              onClick={() => {
+                setGewaehlt(opt);
+                if (opt === f.richtig) setPunkte((p) => (spieler === 0 ? [p[0] + 1, p[1]] : [p[0], p[1] + 1]));
+                setTimeout(() => { setGewaehlt(null); setIdx((i) => i + 1); }, 1000);
+              }}
+              style={{ padding: "12px 10px", fontWeight: 600, borderColor: zustand, color: zustand }}>
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+      <button onClick={onFertig} style={{ fontSize: 12, opacity: 0.6, justifySelf: "center" }}>Beenden</button>
     </div>
   );
 }
@@ -217,6 +329,70 @@ export function LexisUebungsStudio() {
           {laedt ? "🦁 RED Lexis schreibt …" : inhalt}
         </div>
       )}
+    </div>
+  );
+}
+
+/* ---------- 🔊 Hör-Quiz (LX-031): TTS spricht, du wählst die Übersetzung ---------- */
+
+export function HoerQuiz({ onFertig }: { onFertig: () => void }) {
+  const [db, update] = useDB();
+  const l = leseLexis(db);
+  const woerter = l.sprachen[l.aktiv]?.woerter ?? [];
+  const [fragen] = useState(() => baueLexisQuiz(woerter));
+  const [idx, setIdx] = useState(0);
+  const [gewaehlt, setGewaehlt] = useState<string | null>(null);
+  const [aufgedeckt, setAufgedeckt] = useState(false);
+  const [richtig, setRichtig] = useState(0);
+  const [belohnt, setBelohnt] = useState(false);
+
+  if (fragen.length === 0) {
+    return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Mindestens 4 Wörter nötig — importiere das Starter-Lexikon.</p>;
+  }
+  if (idx >= fragen.length) {
+    if (!belohnt) { setBelohnt(true); update(lexisBonusXp(richtig * 2)); }
+    return (
+      <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="hoer-fertig">
+        <h3 style={{ margin: 0 }}>🔊 Hör-Quiz fertig: {richtig}/{fragen.length}</h3>
+        <p style={{ margin: "8px 0 0" }}>+{richtig * 2} XP fürs Hörverstehen.</p>
+        <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
+      </div>
+    );
+  }
+
+  const f = fragen[idx];
+  const antworten = (opt: string) => {
+    if (gewaehlt) return;
+    setGewaehlt(opt);
+    if (opt === f.richtig) setRichtig((r) => r + 1);
+    setTimeout(() => { setGewaehlt(null); setAufgedeckt(false); setIdx((i) => i + 1); }, 1100);
+  };
+
+  return (
+    <div style={{ display: "grid", gap: 10 }} data-e2e="hoerquiz">
+      <div style={{ fontSize: 12, opacity: 0.65 }}>Frage {idx + 1} / {fragen.length} · {richtig} richtig · erst hören, dann wählen</div>
+      <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
+        <SpeakButton text={f.wort.wort} label="🔊 Wort anhören" className="wow-btn" />
+        <div style={{ marginTop: 8 }}>
+          {aufgedeckt || gewaehlt
+            ? <span style={{ fontSize: 20, fontWeight: 700 }}>{f.wort.wort}</span>
+            : <button onClick={() => setAufgedeckt(true)} style={{ fontSize: 11.5, opacity: 0.55 }} data-e2e="hoer-zeigen">Wort anzeigen (wenn TTS fehlt)</button>}
+        </div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
+        {f.optionen.map((opt) => {
+          const zustand = gewaehlt
+            ? opt === f.richtig ? "#34d399" : opt === gewaehlt ? "#f87171" : undefined
+            : undefined;
+          return (
+            <button key={opt} onClick={() => antworten(opt)} data-e2e="hoer-option"
+              style={{ padding: "12px 10px", fontWeight: 600, borderColor: zustand, color: zustand }}>
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+      <button onClick={onFertig} style={{ fontSize: 12, opacity: 0.6, justifySelf: "center" }}>Beenden</button>
     </div>
   );
 }

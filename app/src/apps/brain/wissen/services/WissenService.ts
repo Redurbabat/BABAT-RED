@@ -1,4 +1,5 @@
 import type { DB, RedOs, WissenNotiz, WissenOrdner } from "../../../../database/schema";
+import { sichereNotizVersion } from "../../versionen/services/NotizVersionenService";
 import { createDefaultRedOs } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { emit } from "../../../../core/kernel";
@@ -164,6 +165,11 @@ export function neueNotiz(titel: string, ordner: WissenOrdner = "inbox", inhalt 
 
 export function updateNotiz(id: string, patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit" | "vorlage">>) {
   return (db: DB) => {
+    // 🕰 BRN-005: vor einer Inhalts-Änderung die alte Fassung sichern (lokal, Cap 10).
+    if (patch.inhalt !== undefined) {
+      const alt = ros(db).notizen.find((n) => n.id === id);
+      if (alt && alt.inhalt !== patch.inhalt) sichereNotizVersion(alt.id, alt.titel, alt.inhalt);
+    }
     ros(db).notizen = ros(db).notizen.map((n) => (n.id === id ? { ...n, ...patch, geaendert: jetzt() } : n));
   };
 }

@@ -535,6 +535,164 @@ export interface RedOs {
    * optionaler Wissens-Verknüpfung. Additiv/optional; selbstheilend im
    * TwinService; privat unter `redOs`. */
   twin?: { objekte: TwinObjekt[] };
+  /** 📦 RED Inventar (Blueprint SPC-009) — Haushaltsinventar mit Garantien.
+   * Additiv/optional; selbstheilend im InventarService. */
+  inventar?: InventarItem[];
+  /** 🏁 RED Challenges (Blueprint LEX-007) — 30/60/100-Tage-Challenges,
+   * ohne KI, tageweise abhakbar. Additiv/optional; selbstheilend. */
+  challenges?: LernChallenge[];
+  /** 📚 RED Prompts (Blueprint AI-008) — persönliche Prompt-Bibliothek.
+   * Additiv/optional; selbstheilend im PromptService. */
+  prompts?: PromptVorlage[];
+  /** ✈️ RED Reisen (Blueprint SPC-016) — Reisen mit Checkliste, Budget,
+   * Journal. Additiv/optional; selbstheilend im ReisenService. */
+  reisen?: Reise[];
+  /** 💼 RED Business (Blueprint SPC-013) — CRM light: Kunden, Angebote,
+   * Pipeline. Additiv/optional; selbstheilend im BusinessService. */
+  kunden?: Kunde[];
+  /** 🍽 RED Wochenplan (Blueprint SPC-011) — Mahlzeitenplan: ISO-Datum →
+   * Rezept-ID. Additiv/optional; selbstheilend im WochenplanService. */
+  mealplan?: Record<string, string>;
+  /** 🎥 RED Creator (Blueprint SPC-014) — Content-Ideen + Plan.
+   * Additiv/optional; selbstheilend im CreatorService. */
+  contentIdeen?: ContentIdee[];
+  /** 📓 RED Trading-Journal (Blueprint SPC-012) — Trades mit Lektion.
+   * Additiv/optional; selbstheilend im TradingJournalService. */
+  trades?: TradeEintrag[];
+  /** 🚗 RED Fahrtenbuch (Blueprint SPC-010) — Fahrten mit Zweck.
+   * Additiv/optional; selbstheilend im FahrtenService. */
+  fahrten?: Fahrt[];
+  /** 🕸 RED Lexis Lern-Graph (Marble-Prinzip, clean-room — siehe
+   * docs/architecture/OS_TAXONOMY_LEXIS.md): typisierte Lern-Knoten +
+   * Voraussetzungs-DAG. Additiv/optional; selbstheilend im LexisGraphService. */
+  lexisGraph?: { nodes: LexisGraphNode[]; edges: LexisGraphEdge[] };
+}
+
+/* ===== 🕸 RED Lexis Lern-Graph ===== */
+export type LexisGraphNodeTyp =
+  | "konzept" | "vokabel" | "grammatik" | "lektion"
+  | "pruefung" | "thema" | "faehigkeit" | "lernziel";
+export type LexisGraphRelation =
+  | "prerequisite_of" | "related_to" | "part_of" | "example_of"
+  | "tests" | "improves" | "blocks" | "unlocks";
+
+/** Ein Lern-Knoten. Bei `ref` wird der Inhalt NICHT dupliziert, sondern auf
+ * bestehende Daten gezeigt (wort→lexis.woerter, grammatik→GRAMM-Id,
+ * pruefung→db.pruefungen); mastery wird dann ABGELEITET. */
+export interface LexisGraphNode {
+  id: string;
+  type: LexisGraphNodeTyp;
+  title: string;
+  description: string;
+  language: string;      // z. B. "kurmanci", "de", "" = sprachneutral
+  level: string;         // A1–C2 oder ""
+  tags: string[];
+  mastery: number;       // 0–100 (bei ref abgeleitet, Feld dann ignoriert)
+  ref?: { art: "wort" | "grammatik" | "pruefung"; refId: string };
+  /** Ziel-Datum für Lernziel-Knoten (ISO, LX-084, additiv). */
+  zielDatum?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LexisGraphEdge {
+  id: string;
+  from: string;          // Knoten-Id
+  to: string;            // Knoten-Id
+  relation: LexisGraphRelation;
+  strength: "hard" | "soft";
+  explanation: string;   // 1 Zeile: warum diese Verbindung
+}
+
+/** 🚗 Eine Fahrt im Fahrtenbuch (Blueprint SPC-010, ohne KI). */
+export interface Fahrt {
+  id: string;
+  datum: string;   // ISO
+  km: number;      // gefahrene km
+  zweck: string;   // z. B. Baustelle Basel
+  privat: boolean; // privat vs. geschäftlich
+}
+
+/** 📓 Ein Trade im Journal (Blueprint SPC-012, manuell, ohne Live-Kurse). */
+export interface TradeEintrag {
+  id: string;
+  symbol: string;
+  richtung: "long" | "short";
+  einstieg: number;
+  ausstieg: number | null;  // null = noch offen
+  menge: number;
+  datum: string;            // ISO Einstieg
+  datumAusstieg: string;    // ISO oder ""
+  grund: string;            // Warum eingestiegen?
+  lektion: string;          // Was gelernt?
+}
+
+/** 🎥 Eine Content-Idee/geplanter Beitrag (Blueprint SPC-014, ohne KI). */
+export interface ContentIdee {
+  id: string;
+  titel: string;
+  plattform: string;   // YouTube/TikTok/Instagram/Blog …
+  status: "idee" | "geplant" | "produziert" | "veroeffentlicht";
+  datum: string;       // geplantes ISO-Datum oder ""
+  notiz: string;
+}
+
+/** 💼 Ein Kunde/Lead im CRM (Blueprint SPC-013, ohne KI). */
+export interface Kunde {
+  id: string;
+  name: string;
+  firma: string;
+  email: string;
+  tel: string;
+  status: "lead" | "aktiv" | "inaktiv";
+  notiz: string;
+  angebote: { id: string; titel: string; betrag: number; status: "offen" | "angenommen" | "abgelehnt" }[];
+}
+
+/** ✈️ Eine Reise (Blueprint SPC-016, ohne KI). */
+export interface Reise {
+  id: string;
+  titel: string;
+  ziel: string;          // Ort/Land
+  von: string;           // ISO-Datum oder ""
+  bis: string;           // ISO-Datum oder ""
+  budget: number;        // CHF, 0 = kein Budget
+  ausgaben: { id: string; label: string; betrag: number }[];
+  checkliste: { txt: string; done: boolean }[];
+  journal: { datum: string; text: string }[];
+}
+
+/** 📚 Eine gespeicherte Prompt-Vorlage (Blueprint AI-008). */
+export interface PromptVorlage {
+  id: string;
+  titel: string;
+  text: string;
+  tags: string[];
+  favorit: boolean;
+}
+
+/** 📦 Ein Gegenstand im Haushaltsinventar (Blueprint SPC-009). */
+export interface InventarItem {
+  id: string;
+  name: string;
+  kategorie: string;      // z. B. Elektronik, Werkzeug, Möbel
+  ort: string;            // Lagerort/Raum
+  wert: number;           // CHF
+  gekauft: string;        // ISO-Datum oder ""
+  garantieBis: string;    // ISO-Datum oder ""
+  seriennummer: string;
+  notiz: string;
+}
+
+/** 🏁 Eine 30/60/100-Tage-Challenge (Blueprint LEX-007, ohne KI). */
+export interface LernChallenge {
+  id: string;
+  titel: string;
+  icon: string;
+  tage: number;           // Ziel-Länge (z. B. 30/60/100)
+  start: string;          // ISO-Datum des Starts
+  checks: string[];       // abgehakte ISO-Tage
+  beendet: boolean;
 }
 
 /** 🪞 Ein Objekt der Digital-Twin-Szene (selbst angelegt, privat). */
@@ -598,6 +756,8 @@ export interface LexisWort {
   dialekt?: { sorani?: string; zazaki?: string };
   /** Herkunft/Etymologie-Notiz (optional). */
   herkunft?: string;
+  /** Merk-Emoji (LX-037, additiv — visuelles Gedächtnis, max 2 Zeichen). */
+  emoji?: string;
   /** 🔬 Sprachlabor (Vision 2.0): kuratierte Relationen — nur wo gesichert. */
   synonyme?: string[];
   antonyme?: string[];
@@ -614,6 +774,12 @@ export interface LexisWort {
   srsIntervall?: number;
   srsEf?: number;
   srsWdh?: number;
+  /* FSRS-4.5-light PARALLEL zu SM-2 (LX-061, additiv — Muster Flashcard/Recall;
+   * die sm2()-Engine bleibt unangetastet). */
+  fsrsS?: number;
+  fsrsD?: number;
+  fsrsFaellig?: string;
+  fsrsWdh?: number;
 }
 
 export interface LexisSprache {
@@ -658,6 +824,8 @@ export interface LexisLernConfig {
   autoNachschub: boolean;
   /** Persönliches Lernziel (Freitext, fließt in KI-Prompts). */
   ziel: string;
+  /** Wochenziel: geübte Wörter pro Woche (0/undefined = aus). LX-041, additiv. */
+  proWoche?: number;
 }
 
 /** 📖 RED Lexis Reader (additiv): Bücher-Metadaten — der Roh-Text/die EPUB-

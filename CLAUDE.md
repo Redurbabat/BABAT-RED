@@ -551,6 +551,204 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 - Weitere Session-Historie: PRs #11 (10 Verbesserungen), #12–#14 (Design-Effekte, später
   revidiert), #15 (Feinschliff/A11y), #16-#18 (Phase 1: Vision-Doku, Beruhigung, Design-System), #19 (Phase 2: Dashboard-Widgets, Finanz-Analyse/Monatsbericht/CSV-Import, neues Modul Dokumente mit IndexedDB - jetzt 23 Bereiche in der React-App), Phase 3 Grundstufe (Cloud-Backup E2E-verschlüsselt in `app/src/features/cloud/`: gleiches Supabase-Konto wie Vanilla, aber eigene Tabelle `user_backup_e2e` mit NUR Chiffrat — SQL in `supabase/phase3_cloud_backup.sql` muss der Nutzer EINMALIG im Supabase SQL-Editor ausführen; Backup-Passwort/Schlüssel nur im Speicher; Supabase per fetch, ohne supabase-js-Abhängigkeit), PR #22 (kritischer Login-Fix: Splash-Race in unlock()), **RED OS Phase 1** (Branch red-os/foundation): /brain-Struktur + 10 Agenten-MDs; React-Module `wissen/` (Markdown+[[Wikilinks]]+Backlinks+Tags+PARA+Graph+Daily/Weekly, eigener Renderer), `lernen/` (SM-2 auf flashcards, Lernplan, Quiz, Prüfungs-Countdown), `agenten/` (Registry, Ollama-Service mit Vorlagen-Fallback, Chat-Verlauf in DB.redOs.chats, MemoryService kurz/mittel/lang, AutomationService Daily/Weekly/Duplikate/Aufgaben); Zustand in `DB.redOs` (selbstheilend via ros()/leseRedOs()); Design-Richtung AKTUALISIERT: Premium mit viel hochwertiger Motion (docs/vision/VISION.md), RED OS Stufe 2 (Ollama-Streaming+Modell-Auswahl, Agent-Übergabe, KI-Verdichtung Gedächtnis, Quiz aus Notizen via `- Begriff: Erklärung`, Notiz-aus-Vorlage).
 
+- **Session 2026-07-09 „Master-Blueprint + Bau-Welle 1" (RED REDUR):** ~1000 Chat-Rohideen
+  kuratiert (dedupliziert, priorisiert, gegen Ist-Stand gemappt — ~70 % existierten schon):
+  `docs/blueprint/` (MASTER_BLUEPRINT · FEATURE_MATRIX ~110 IDs ARCH/UI/SPC/AI/BRN/LEX/FUT ·
+  ROADMAP MVP→10J · RULES) + 3 Obsidian-MOCs (`brain/red-ecosystem/obsidian/RED {Master
+  Blueprint, Lexis Roadmap, Architecture Roadmap}.md`). **REGEL 33** (50 Grundregeln + 5
+  Goldene Regeln) in RED_CONSTITUTION.md. **Bau-Welle 1** (additiv, ohne KI, je 6-Punkt-
+  Verdrahtung): 📦 RED Inventar (`projects/inventar`, redOs.inventar, Garantie-Wächter 60 T)
+  · 🏁 RED Challenges (`learning/challenges`, redOs.challenges, 30/60/100-Tage + Streak) ·
+  🧭 RED Life GPS (`home/lifegps`, REINE Ableitung aus ziele/anstehendePruefungen/
+  gewohnheiten — kein Speicher, Muster RED Path). Schema additiv (InventarItem,
+  LernChallenge). Hinweis: PRs #170/#290–295 (BABAT Kernel, Odysseus ai/kernel, Sidecar-
+  Installer, Lernstoff) waren hier zuvor nicht dokumentiert.
+- **Session 2026-07-09 „Wellen 2–4" (RED REDUR, Fortsetzung):** 6 weitere Blueprint-Module,
+  alle additiv/ohne KI/E2E-getestet: 📊 Lexis-Statistik (`learning/lexisstats`, rein lesend aus
+  LexisState) · 🩺 Fehler-Log (`settings/fehlerlog`, window.onerror→localStorage Cap 50, Boot-Hook
+  main.tsx) · 📚 Prompts (`ai/prompts`, redOs.prompts) · 🕰 Notiz-Versionen (`brain/versionen`,
+  Hook in updateNotiz sichert alte Fassung VOR Inhalts-Änderung, localStorage Cap 10/Notiz+40,
+  Diff = zeilenDiff aus RED Code) · 🎚 Modul-Flags (`settings/module`, Nav-Ausblenden, Kern-Tabs
+  geschützt, Shell-Filter + `red-module-flags`-Event) · ✈️ Reisen (`home/reisen`, redOs.reisen,
+  Packliste/Budget/Journal). ⚠️ WICHTIGES MUSTER: `leseRedOs(db)` liefert eine KOPIE — nur fürs
+  Lesen; Mutatoren MÜSSEN `ros(db)` (in-place) nutzen, sonst verpuffen Writes (Bug in Welle 1
+  gefunden+gefixt; Muster leseX/xInPlace in allen neuen Services).
+- **Welle 5 (gleiche Session, nach PR #296-Merge):** 💼 RED Business/CRM light
+  (`projects/business`, redOs.kunden — Leads/Angebote/Pipeline-KPI/Quote) · 🌌 Word-Galaxy
+  (`learning/wordgalaxy`, Canvas: Wörter als Sterne, Themen=Spiralarme, hash aus utils/canvas,
+  prefers-reduced-motion respektiert) · 🍽 Mealplan (`projects/mealplan`, redOs.mealplan
+  Datum→Rezept, Zutaten→Einkaufsliste dedupliziert). ⚠️ `projects/wochenplan` existierte
+  schon (LERN-Wochenplan) — deshalb Modulname `mealplan`.
+- **Welle 6 (gleiche Session, nach PR #297-Merge):** 🎥 Content-Plan (`projects/creator`,
+  redOs.contentIdeen, Status-Pipeline Idee→geplant→produziert→veröffentlicht; ⚠️ Tab heißt
+  `contentplan`, weil Tab `creator` schon ai/creator gehört!) · 📉 Leistungs-Monitor
+  (`settings/leistung`, rein lesend: localStorage-Top-12, DB-Bereichs-Größen,
+  navigator.storage.estimate, 3,5-MB-Warnung). Damit sind ALLE ohne KI bau-baren
+  🆕-Posten P0–P2 der Matrix gebaut (14 neue Module); Rest = 🔧-Ausbau/L/XL/Future.
+- **8h-Session Wellen 7–12 (gleiche Session, PRs #299–#304):** Nutzer-Regeln ergänzt
+  (wiederverwenden vor neu · Mobile First · RED-Standard je Modul · Architektur darf
+  Features verdrängen). **Standard-Baukasten:** `utils/portabel.ts` (EINE Download/CSV/
+  FileReader-Quelle) + `components/standard/ModulStandard.tsx` (ModulKopf mit Hilfe,
+  PortabelLeiste Export/Import) — Erstnutzer: Lexis-CSV (LEX-004, komponiert
+  addEigenesWort), Inventar/Business/Prompts-JSON (Dedupe-Bug in-Datei gefixt:
+  drin.add nach Insert). Weitere: 📤 Wissen-Export .md/JSON + 🗺 Auto-MOC (BRN-013/011,
+  WissenWerkzeuge.tsx, WissenView bleibt <500 Z.) · 🌗 Adaptive UI Opt-in (UI-007,
+  settings/adaptiveUi.ts, data-tageszeit, Boot-Hook) + 🎛 Look-Export/Import (UI-012,
+  LookPortabel in Palette) · 📓 Trading-Journal (SPC-012, finance/journal, redOs.trades,
+  P&L richtungskorrekt, ohne Live-Kurse) · 🗑 Papierkorb (ARCH-010, settings/papierkorb,
+  localStorage Cap 30/30 T, 7 Lösch-Mutatoren angeschlossen, generischer Restore;
+  BEWUSST statt Global-Undo ARCH-009 = DB-Snapshot-Explosion) · 📖 Reader light (LEX-009,
+  learning/reader, Klick-Wörterbuch gegen Basis-Lexikon via sucheBasis/uebernehmeBasisWort,
+  ehrlich ohne EPUB). Voll-Regression: 22 Tabs, 0 Exceptions; größte neue Datei 146 Zeilen.
+- **Wellen 13–17 (gleiche Session, PRs #305–#309):** 🚗 Fahrtenbuch+Service-Wächter
+  (SPC-010, redOs.fahrten + REINE Ableitung aus Service-Einträgen, Panel in AutoView) ·
+  🗂 Notiz-Ansichten Tabelle+Kanban (BRN-010 light, WissenAnsichten.tsx — Kanban-Spalten =
+  status-Frontmatter, Verschieben via setzeFrontmatterFeld) · 🗣 Immersion light (LEX-011,
+  settings/immersion.ts Stufen 0–2, kuratierte Kurmancî-Nav-Labels, red-immersion-Event;
+  Voll-Immersion = ARCH-015/Future) + ♿ focus-visible (UI-009) · 🧠 **RED Wissensbasis**
+  (brain/red-ecosystem/knowledge/: 10.000 Einträge aus echten Quellen — 505 Lernkarten +
+  86 Grammatik + 1500 Ecosystem + 7909 FreeDict-Wortschatz; Generator
+  tools/knowledge/generate-knowledge.mjs, deterministisch, manifest.json; NIE in die
+  localStorage-DB importieren!). Damit hat JEDE Matrix-ID einen Endzustand:
+  ✅ gebaut · 🚫 ersetzt (ARCH-009→Papierkorb) · Future mit Grund (Mail/Browser/AR/
+  Marketplace/i18n/Worker/Plugin-API/Audio-Sidecar).
+- **Wellen 18–19 (gleiche Session, PRs #310–#311):** 🌍 i18n-Kern `settings/i18n.ts`
+  (ARCH-015 light: `t(key,fallback)`, kuratiertes Kurmancî-Wörterbuch ~140 Nav/Shell-
+  Begriffe, KEIN Framework) + 🗣 Immersion **Stufe 3 „Volle Navigation"** (delegiert an
+  t(), Boot-Hook in main.tsx stellt Sprache her; Modul-INHALTE ziehen schrittweise ins
+  selbe Wörterbuch ein) · 🎙 **Audio→Notiz** (BRN-009, `tools/sidecars/RedAudioNotiz` Tab
+  `audionotiz`: MediaRecorder-Aufnahme ODER Datei → Whisper-Sidecar
+  (whisper-asr-webservice, Katalog-Eintrag, POST /asr multipart via sidecarFetch) →
+  Transkript-Vorschau → neueNotiz mit #audio; Audio NIE an Cloud-KI, ehrlicher
+  „nicht verbunden"-Fallback). E2E: Nav komplett KU + Reload-persistent; Mock-Whisper
+  Transkript→Notiz.
+- **Qualitäts-Wellen 20–21 (gleiche Session, PRs #312–#313, aus der 100er-Qualitätsliste):**
+  Kuratierung: ~70 der 100 Punkte existierten schon. Neu: 👉 **heute-Widget** (STANDARD
+  Pos. 1 — „Was jetzt?" aus Life-GPS-Top-Etappe + Prüfung/fällige Karten/Termine/Todos/
+  Budget-Warnung, reine Komposition) · ⚡ **schnell-Widget** (Notiz→Inbox, Aufgabe→Fokus,
+  Ausgabe→Finanzen via vorhandene Mutatoren) · 💾 **backup-Widget** (lastBackup-Anzeige,
+  ⚠️ ab 7 Tagen, Voll-JSON-Download — Tresor bleibt chiffriert) · ⭐ **Favoriten-Reihe**
+  (settings/favoriten.ts localStorage max 8, Stern im Modul-Manager, Icon-Reihe in der
+  Shell-Sidebar, `alleTabsMitMeta()`-Helper in navigationRegistry). ⚠️ Dashboard-Widgets
+  haben KEIN showToast — Widgets mit Feedback nutzen Inline-Status.
+- **PDF-Review-Wellen 22–24 (gleiche Session, PRs #314–#316):** Zwei Nutzer-PDFs
+  (Zusammenfassung + Executive Summary, ohne Code-Zugriff entstanden) vollständig
+  extrahiert+kritisch bewertet (`docs/research/RED_LAB_pdf_analyse.md`): ~20 Punkte
+  existierten schon, Server-Architektur (Backend/Gateway/JWT/K8s/Elastic) + Blockchain
+  ABGELEHNT (Local-First-Boden), Dependencies (Redux/RxDB/Dexie/Fuse/Recharts) abgelehnt.
+  Übernommen: 🛟 **Auto-Backup nach IndexedDB** (`settings/autoBackup.ts`, 1×/Tag Boot-
+  Snapshot, IDB `redOsAutoBackup` rollierend 7, Restore-Chips im Backup-Widget sichern
+  vorher den Ist-Stand) + schemaVersion 4 im JSON-Backup · 📈 GesundheitWoche (14-Tage
+  Wasser/Schlaf/Gewicht — Tracking existierte, nur Chart fehlte) · 📅 `ladeIcsHerunter`
+  (utils/portabel, valides VCALENDAR) statt CalDAV · 🧪 **E2E-Suite im Repo**
+  (`tools/e2e/smoke.mjs`, 24 Tabs + 3 Kern-Flows, eigener Static-Server Port 8917,
+  `npm run test:e2e`, playwright-core jetzt app-devDependency, Doku
+  `docs/testing/RED_E2E.md`) statt nicht-laufender GitHub-Actions. Roadmap-Revision
+  MVP✅/V2/V3/Future in BABAT_RED_ROADMAP.md; Matrix-Kapitel H (DATA/HEA/CAL/QA/REJ-IDs).
+  ⚠️ Regel: neuer Tab → Route in tools/e2e/smoke.mjs TABS ergänzen.
+- **Welle 25 „RED Lexis Graph Engine" (gleiche Session, nach PR #316):** Auftrag „Marble
+  os-taxonomy 1:1" → Repo geprüft (ODbL, 1.590 EN-Grundschul-Topics + 3.221 Prereq-Kanten),
+  **Prinzip clean-room übernommen, Daten NICHT kopiert** (Inhalt unpassend + ODbL-Share-Alike;
+  Begründung `docs/architecture/OS_TAXONOMY_LEXIS.md`). Neu: 🕸 **Lern-Graph**
+  (`learning/lexisgraph`, Tab `lexisgraph`): Schema `redOs.lexisGraph` (Knoten 8 Typen +
+  Kanten 8 Relationen, strength hard/soft + explanation-Pflichtfeld), `LexisGraphService`
+  (CRUD, Zyklus-Schutz bei prerequisite_of, `getLearningPath` = Kahn-Topologie,
+  getWeakNodes/getNextRecommendedNodes, Schwellen 80/50; **Wort-Ref-Mastery aus srsWdh
+  ABGELEITET**, nie doppelt gespeichert), Seed `data/seedKurmanci.ts` (15 Kurmancî-A1-Knoten
+  + 17 begründete Kanten, deterministische IDs, idempotent nur-wenn-leer), mobile-first UI
+  (KEIN 3D: Liste/Filter/Detail/Voraussetzungs-Ampel/Lernpfad-Checkliste/Empfehlungs-Leiste).
+  Dokus: `docs/lexis/RED_LEXIS_GRAPH.md` + `docs/lexis/RED_LEXIS_100_IMPROVEMENTS.md`
+  (100 kuratierte Lexis-Verbesserungen LX-001…100, 82 ohne KI, MVP/V2/V3/Future).
+  E2E: 15/15 (Seed→Topologie→gelernt→Empfehlung→Persistenz→Zyklus-Abweisung) +
+  Smoke-Suite 25 Tabs grün.
+- **Wellen 26–30 „100er-Lexis-Liste" (gleiche Session, PRs #318–#322):** Alle offenen
+  P0- + Kern-P1-Posten der LX-Liste gebaut (Stand-Spalte in
+  `docs/lexis/RED_LEXIS_100_IMPROVEMENTS.md` je Welle gepflegt). **W26 Graph füllt
+  sich** (#318): Wortseite/GrammatikStudio-Button „Ins Lern-Netz" (ref-Knoten,
+  duplikatsicher via `refKnoten`), Prüfung↔Graph (`verknuepfePruefung` tests-Kante),
+  Path liest Graph (PathZiel+`lexisgraph`), Pfad-Checkliste, Schwäche-Panel,
+  Graph-JSON-Export/Import (`importiereGraphJson`). **W27 Training** (#319):
+  `NavModul.badge?(db)` (Fällig-Badge Sub-Nav + Mobile-Summe), Tastatur im Training
+  (Space/1–4, `TastaturKuerzel`-Komponente ohne Dep-Array), Themen-Chips mit
+  Gefestigt-%, Abschluss mit Quote+Morgen-Ausblick, Karte-Leerzustand, TTS an der
+  Karte. **W28 Schreiben/Hören** (#320): `utils/text.ts` (editDistance/normAntwort —
+  EINE Quelle), SchreibDiktat+SatzTraining (`LexisSchreiben.tsx`, HawarLeiste ê î û ş ç),
+  HoerQuiz in LexisSpiele; 3 neue TrainModi. **W29 Graph-Ausbau** (#321): `seedPaket`
+  (additiv je ID — Basis für Mehr-Sprachen/Level-Seeds), Deutsch-A1-Seed (GRAMM-Refs),
+  Kanten-Vorschläge (`kantenVorschlaege` aus Tags), Knoten-Suche + Sprachfilter folgt
+  `lexis.aktiv`, deleteNode→Papierkorb (KORB_TYPEN `lexisknoten` + Sonderfall in
+  stelleWiederHer für nodes+edges), reber-Prompt kennt weakNodes+Empfehlung,
+  Lexis-Statistik: ⏰ tägliche Erinnerung (addErinnerung) + 🎯 Wochenziel
+  (`lernConfig.proWoche` additiv) + 🏁 „30 Tage Lexis"-Challenge. **W30 Reader/
+  Nachschlagen** (#322): Reader speichert Lesetexte als `#lesetext`-Notizen
+  (`neueNotiz(...).mutator`!) + Auswahl-Dropdown + 📊 Bekannt-Quote (Basis-Lemmata+
+  eigene Wörter), 🔀 Verb-Konjugator-Tab (nutzt vorhandene `konjugiere()`-Engine),
+  Kurmancî-A2-Seed (10 Knoten `lgn_seed_a2_*`, hängt an A1-Meilensteinen — Lernpfad
+  überspannt Level). E2E je Welle 16/12/15/18/12 grün + Smoke-Suite. ⚠️ Muster:
+  `neueNotiz` gibt `{notiz, mutator}` zurück; Playwright-Selektoren mit Emoji-Präfix
+  („🗺 Karte") gegen Sidebar-Label-Kollisionen.
+
+- **Wellen 31–34 „100er-Liste: P2/P3-Rest" (gleiche Session, PRs #323–#326):**
+  **W31 Graph-Werkzeuge** (#323): 🗺 Mini-Karte (`GraphMiniKarte.tsx`, Canvas 2D,
+  Ebenen = Prereq-Tiefe, Klick öffnet), Kanten-Editor (`updateEdge`, Stärke-Toggle +
+  Inline-Begründung), Duplikat-Warnung (2-Klick), ⏱ Pfad-Zeitschätzung
+  (`MINUTEN_JE_TYP`/`pfadMinuten`), 🎯 `zielDatum?` an Lernzielen + Tempo-Hinweis,
+  Archiv-Modus. **W32 OS-Verbindung** (#324): Reader „🕸 Gelesen" (`verbucheLesung` →
+  Lektion + improves-Kanten), Word-Galaxy-Ring für Netz-Wörter, Universum `UniTyp
+  lernknoten` (+QUER_TYPEN, prereq-Kanten), 🎓 GraphQuiz (hash-deterministisch),
+  Mastery-Verfall (−10 nach 30 Tagen, gestempelt, `hatVerfallKandidaten`-Guard),
+  Graph-Snapshot vor Import + ↩️ Rückgängig (localStorage Cap 3), `lerngraph.json`
+  im Datenpaket. **W33 Motivation** (#325): 🎨 `emoji?` am Wort (Wortseite/Training/
+  Liste), 🎭 Falsche-Freunde-Panel (`data/falscheFreunde.ts`, Kultur-Tab), 🃏
+  Streak-Joker (Statistik-Ableitung, Engine unberührt), 🏅 Meilensteine, Memory-
+  Themen-Filter, 🗃 Karteikasten, 🗓 Jahres-Heatmap, 📄 Lernstand.md, 🔊 StimmenWahl
+  (`VoiceService` ttsConfig geräte-lokal), ⏱ Sitzungsdauer, 🤝 FamilienQuiz (Duell).
+  **W34 V3-Ausbau** (#326): FSRS-Felder PARALLEL an LexisWort (`fsrsBewerte` in
+  wortAntwort — sm2 unberührt; Anzeige auf Wortseite) + **lernVerlauf-Kappe 30→400
+  Tage** (macht die Heatmap echt), 📚 Themen-Dossier, Soranî in der Liste, 👂
+  MinimalPaare (Alphabet-Tab), 🧩 SatzbauPuzzle (TrainModus), 🌱 Grammatik-Netz
+  GENERIERT aus GRAMM (86 Knoten, `data/seedGrammatik.ts`), Quiz-Niveau-Filter
+  (Level-Test), 🕵️ Fehler-Muster-Cluster, 🗣 Wort-des-Tages-Widget (WidgetId+
+  STANDARD+Case), 🧭 3-Schritte-Onboarding. **Ehrlich offen/ersetzt:** LX-064
+  (Pfad-Checkliste deckt Nutzen), LX-066/067/073 (Datenquellen-Entscheid),
+  LX-074/075 (Dependency-Entscheid), LX-076 (ODbL) — begründet in der 100er-Doku.
+  E2E je Welle 12/12/17/17 grün + Smoke-Suite. ⚠️ Muster: Dashboard-Route im Test =
+  `#dashboard/dashboard`; Universum-Handle `__uniGraph` nur unter
+  `#knowledge/wissensgraph`.
+
+- **Welle 35 „Lexis-Entscheid-Posten" (gleiche Session, nach Nutzer-Auswahl):**
+  📚 **Lese-Bibliothek** (LX-073, `reader/data/leseBibliothek.ts` — 8 SELBST
+  VERFASSTE KU-Texte A1/A2, kein Lizenz-Risiko; Reader-Select lädt 1-Klick,
+  Bekannt-Quote greift sofort) · 📕 **EPUB-Import** (LX-074, `utils/epub.ts` —
+  eigener minimaler ZIP-LESER ohne Fremdpaket: Central Directory parsen,
+  stored direkt, deflate via Browser-API `DecompressionStream("deflate-raw")`;
+  nur Text, ehrlich ohne Bilder/DRM; `liesDateiAlsArrayBuffer` in portabel.ts) ·
+  🃏 **Anki-Import** (LX-075, TXT-Export-Weg: `importiereAnkiTxt`/`istAnkiTxt`
+  in LexisCsvService — #-Kopfzeilen, TSV, HTML/[sound:]/Cloze-Strip, über die
+  duplikatsichere addEigenesWort-Anlage; **`.apkg` bewusst NICHT** — bräuchte
+  sql.js ~1 MB, als Dependency-Entscheid dokumentiert). LX-076 (Marble-ODbL)
+  vom Nutzer nicht gewählt → offen. E2E 11/11 (EPUB im Test als byte-genau
+  konstruiertes STORED+DEFLATE-ZIP über den File-Chooser!) + Smoke grün.
+
+- **Welle 36 „ku.wiktionary → Basis-Lexikon" (Nutzer-Auftrag „10000 kurdisch
+  wörter, A1–C2"):** Pipeline `tools/lexikon/wiktionary-ku.py` (offizieller
+  Wikimedia-Dump kuwiktionary ~87 MB bz2, stream-geparst: 1,04 Mio. Seiten,
+  431k KU-Lemmata) + `tools/lexikon/merge-wiktionary.py`. Extrahiert Werger-
+  Blöcke `{{Z|de}}: {{W-|de|…}}` (8'340 Lemmata mit ECHTER DE-Übersetzung,
+  Deutsch-Alphabet-Filter gegen Wiki-Tippfehler) + **Niveau-Rangkarte** über
+  Top-20k-Lemmata: CEFR **A1–C2 als SCHÄTZUNG aus der Verlinkungshäufigkeit**
+  (nur Definitions-/Beispielzeilen — sonst fluten kol3-Ableitungslisten das
+  Ranking; Regel in meta.niveauRegel, ehrlich gelabelt). Merge ADDITIV in
+  **`app/public/lexikon/kurmanci.json`** (⚠️ NICHT react/lexikon — das ist
+  Build-Output und wird von vite überschrieben!): 11'211 → **17'293** Einträge
+  (+6'082 neu, q:["wikiferheng"]), **10'372 mit Niveau** (511 A1 · 1'210 A2 ·
+  1'774 B1 · 2'011 B2 · 2'608 C1 · 2'258 C2), Bestand erbt Niveau per
+  Lemma-Match (4'025). LICENSE.md + manifest.json: CC-BY-SA-4.0-Attribution.
+  Dazu: **8 neue Bibliothekstexte** (A1–B1, selbst verfasst — leseBibliothek
+  jetzt 16). **sql.js-Entscheid: NEIN** (TXT-Weg deckt Anki, ~1 MB Dependency
+  nicht gerechtfertigt). ku.wiktionary.org + dumps.wikimedia.org sind aus der
+  Sandbox ERREICHBAR. E2E 13/13 + Smoke grün.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

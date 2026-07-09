@@ -105,6 +105,7 @@ export type TabId =
   | "recall"
   | "exam"
   | "path"
+  | "lernstoff"
   | "intima"
   | "discover"
   | "memory"
@@ -188,6 +189,25 @@ export type TabId =
   | "pdftools"
   | "webagent"
   | "redcode"
+  | "inventar"
+  | "challenges"
+  | "lifegps"
+  | "lexisstats"
+  | "lexisgraph"
+  | "fehlerlog"
+  | "prompts"
+  | "versionen"
+  | "module"
+  | "reisen"
+  | "business"
+  | "wordgalaxy"
+  | "mealplan"
+  | "contentplan"
+  | "leistung"
+  | "tradingjournal"
+  | "papierkorb"
+  | "reader"
+  | "audionotiz"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -222,6 +242,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   recall: "learning",
   exam: "learning",
   path: "learning",
+  lernstoff: "learning",
   sprachen: "learning",
   lexis: "learning",
   realm: "dashboard",
@@ -338,6 +359,24 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   zeitmaschine: "dashboard",
   energie: "dashboard",
   zukunft: "dashboard",
+  inventar: "projects",
+  challenges: "learning",
+  lifegps: "dashboard",
+  lexisstats: "learning",
+  fehlerlog: "settings",
+  prompts: "council",
+  versionen: "knowledge",
+  module: "settings",
+  reisen: "atlas",
+  business: "projects",
+  wordgalaxy: "learning",
+  mealplan: "alltag",
+  contentplan: "projects",
+  leistung: "settings",
+  tradingjournal: "finance",
+  papierkorb: "settings",
+  reader: "learning",
+  audionotiz: "workshop",
   entscheidung: "council",
   ops: "council",
   trust: "council",

@@ -51,6 +51,13 @@ export function baueDatenpaket(db: DB, opt: DatenpaketOptionen): VaultDatei[] {
     json("auto.json", db.autoTracking),
   ];
   if (db.elektriker) dateien.push(json("elektriker.json", db.elektriker));
+  // 🕸 LX-082: Lern-Graph ist unbedenklich (Micro-Topics, keine Keys/Privates)
+  if (db.redOs?.lexisGraph?.nodes?.length) {
+    dateien.push(json("lerngraph.json", {
+      knoten: db.redOs.lexisGraph.nodes.map((n) => ({ id: n.id, typ: n.type, titel: n.title, sprache: n.language, level: n.level, mastery: n.mastery, zielDatum: n.zielDatum })),
+      kanten: db.redOs.lexisGraph.edges.map((e) => ({ von: e.from, zu: e.to, relation: e.relation, staerke: e.strength, begruendung: e.explanation })),
+    }));
+  }
   if (opt.mitFinanzen) dateien.push(json("finanzen.json", { ...db.finanzen, extra: db.finanzenExtra }));
   if (opt.mitGesundheit) dateien.push(json("gesundheit.json", db.gesundheit));
 

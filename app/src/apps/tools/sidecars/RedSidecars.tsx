@@ -1,25 +1,111 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { dbStore } from "../../../database/store";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { SIDECARS, type SidecarInfo, leseSidecars, setzeSidecar, sidecarHealth } from "./services/SidecarService";
+import {
+  SIDECAR_INSTALL, type InstallStatus, type ContainerStatus, type DockerDiagnose,
+  bridgeAdmin, dockerDiagnose, statusAlle, installiere, starte, stoppe, neustart, logs,
+  mehrpfadigeHealth,
+} from "./services/SidecarInstallerService";
 
 const AKZENT = "#fb923c";
 
-function DienstKarte({ info, showToast }: { info: SidecarInfo; showToast: (m: string) => void }) {
+/* Farbe + Text je UI-Status (7 Zustände aus dem Auftrag). */
+const STATUS_UI: Record<InstallStatus, { farbe: string; text: string }> = {
+  offline: { farbe: "#94a3b8", text: "⚪ offline" },
+  installing: { farbe: "#fbbf24", text: "⏬ installiert…" },
+  starting: { farbe: "#fbbf24", text: "🔄 startet…" },
+  healthy: { farbe: "#8ef0b0", text: "🟢 läuft & gesund" },
+  unhealthy: { farbe: "#f7a8cf", text: "🟠 läuft, Health rot" },
+  "manual-required": { farbe: "#c4b5fd", text: "✋ manuell einrichten" },
+  error: { farbe: "#fca5a5", text: "🔴 Fehler" },
+};
+
+function StatusBadge({ s }: { s: InstallStatus }) {
+  const ui = STATUS_UI[s];
+  return <span style={{ fontSize: 11, fontWeight: 700, color: ui.farbe }}>{ui.text}</span>;
+}
+
+interface KarteProps {
+  info: SidecarInfo;
+  showToast: (m: string) => void;
+  container?: ContainerStatus;
+  bridgeOk: boolean;
+  dockerOk: boolean;
+  onChanged: () => void;
+}
+
+function DienstKarte({ info, showToast, container, bridgeOk, dockerOk, onChanged }: KarteProps) {
   const [db, update] = useDB();
   const cfg = leseSidecars(db).dienste[info.id] || {};
-  const [status, setStatus] = useState<"?" | "ok" | "weg">("?");
-  const [busy, setBusy] = useState(false);
+  const inst = SIDECAR_INSTALL[info.id];
   const set = (patch: Partial<typeof cfg>) => update(setzeSidecar(info.id, patch));
 
-  const testen = async () => {
-    setBusy(true); setStatus("?");
-    const ok = await sidecarHealth(dbStore.getSnapshot(), info.id);
-    setStatus(ok ? "ok" : "weg"); setBusy(false);
-    showToast(ok ? `🟢 ${info.name} erreichbar` : `🔴 ${info.name} nicht erreichbar`);
+  const [status, setStatus] = useState<InstallStatus>("offline");
+  const [busy, setBusy] = useState(false);
+  const [logText, setLogText] = useState<string | null>(null);
+  const [logOffen, setLogOffen] = useState(false);
+
+  // UI-Status aus Container-Zustand + mehrpfadigem Health ableiten.
+  useEffect(() => {
+    let ab = false;
+    (async () => {
+      if (!inst?.auto) { setStatus("manual-required"); return; }
+      if (!container || !container.vorhanden || !container.laeuft) { setStatus("offline"); return; }
+      const gesund = await mehrpfadigeHealth(dbStore.getSnapshot(), info.id);
+      if (!ab) setStatus(gesund ? "healthy" : "unhealthy");
+    })();
+    return () => { ab = true; };
+  }, [container, inst?.auto, info.id]);
+
+  const tuAktion = async (
+    akt: "install" | "start" | "stop" | "restart",
+    fn: () => Promise<{ ok: boolean; hinweis?: string; schritte?: { code: number; err: string }[] }>,
+    startBadge: InstallStatus,
+  ) => {
+    setBusy(true); setStatus(startBadge);
+    try {
+      const r = await fn();
+      if (r.ok) { showToast(`🟢 ${info.name}: ${akt} ok`); }
+      else {
+        const detail = r.hinweis || r.schritte?.map((s) => s.err).filter(Boolean).join(" ").slice(0, 160) || "fehlgeschlagen";
+        showToast(`🔴 ${info.name}: ${detail}`);
+        setStatus("error");
+      }
+    } catch (e) {
+      showToast(`🔴 ${info.name}: ${(e as Error).message}`);
+      setStatus("error");
+    } finally {
+      setBusy(false);
+      onChanged();
+    }
   };
+
+  const healthTest = async () => {
+    setBusy(true);
+    const ok = await sidecarHealth(dbStore.getSnapshot(), info.id);
+    setBusy(false);
+    showToast(ok ? `🟢 ${info.name} erreichbar` : `🔴 ${info.name} nicht erreichbar`);
+    onChanged();
+  };
+
+  const logsZeigen = async () => {
+    setLogOffen(true); setLogText("…");
+    try {
+      const r = await logs(dbStore.getSnapshot(), info.id);
+      setLogText(r.logs || r.hinweis || "(keine Logs)");
+    } catch (e) {
+      setLogText(`Fehler: ${(e as Error).message}`);
+    }
+  };
+
+  const kopiere = (text: string) => {
+    navigator.clipboard?.writeText(text).then(() => showToast("📋 kopiert"), () => showToast("Kopieren nicht möglich"));
+  };
+
+  const adminBereit = bridgeOk && dockerOk;
 
   return (
     <div className="wow-card" style={{ padding: 14 }}>
@@ -27,13 +113,56 @@ function DienstKarte({ info, showToast }: { info: SidecarInfo; showToast: (m: st
         <span style={{ fontSize: 18 }}>{info.emoji}</span>
         <b style={{ fontSize: 14.5 }}>{info.name}</b>
         <span className="wow-chip" style={{ fontSize: 10 }}>{info.kind === "engine" ? "Engine · direkt" : "Plattform · andocken"}</span>
-        <span style={{ marginLeft: "auto", fontSize: 11, opacity: 0.6 }}>{info.lizenz}</span>
+        <span style={{ marginLeft: "auto" }}><StatusBadge s={status} /></span>
       </div>
       <div style={{ fontSize: 12, opacity: 0.75, marginBottom: 8 }}>{info.rolle}</div>
       {info.warnung && <div style={{ fontSize: 11.5, color: "#f7a8cf", background: "rgba(244,114,182,.08)", borderRadius: 8, padding: "6px 9px", marginBottom: 8 }}>⚠️ {info.warnung}</div>}
+
+      {/* ===== Installer-Steuerung ===== */}
+      {inst?.auto ? (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+          <button className="wow-chip" disabled={busy || !adminBereit}
+            onClick={() => tuAktion("install", () => installiere(dbStore.getSnapshot(), info.id), "installing")}>⏬ Installieren</button>
+          <button className="wow-chip" disabled={busy || !adminBereit}
+            onClick={() => tuAktion("start", () => starte(dbStore.getSnapshot(), info.id), "starting")}>▶ Starten</button>
+          <button className="wow-chip" disabled={busy || !adminBereit}
+            onClick={() => tuAktion("stop", () => stoppe(dbStore.getSnapshot(), info.id), "offline")}>⏹ Stoppen</button>
+          <button className="wow-chip" disabled={busy || !adminBereit}
+            onClick={() => tuAktion("restart", () => neustart(dbStore.getSnapshot(), info.id), "starting")}>🔄 Neustart</button>
+          <button className="wow-chip" disabled={busy || !adminBereit} onClick={logsZeigen}>📜 Logs</button>
+        </div>
+      ) : (
+        <div style={{ fontSize: 11.5, background: "rgba(196,181,253,.09)", borderRadius: 8, padding: "7px 9px", marginBottom: 8 }}>
+          <b style={{ color: "#c4b5fd" }}>✋ Manuell einrichten</b>
+          <div style={{ opacity: 0.85, marginTop: 3 }}>{inst?.manualAnleitung}</div>
+        </div>
+      )}
+
+      {/* Bridge-Fallback: PowerShell-Befehle zum Kopieren, falls Auto nicht möglich */}
+      {inst?.auto && !adminBereit && inst.powershell && (
+        <details style={{ marginBottom: 8 }}>
+          <summary style={{ cursor: "pointer", fontSize: 11.5, color: AKZENT }}>Bridge/Docker nicht bereit — Befehle manuell ausführen</summary>
+          <div style={{ marginTop: 6 }}>
+            {inst.powershell.map((c, i) => (
+              <div key={i} style={{ display: "flex", gap: 6, alignItems: "flex-start", marginBottom: 4 }}>
+                <pre style={{ flex: 1, fontSize: 10.5, whiteSpace: "pre-wrap", background: "rgba(255,255,255,.05)", borderRadius: 6, padding: 6, margin: 0 }}>{c}</pre>
+                <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => kopiere(c)}>📋</button>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
+      {logOffen && (
+        <pre style={{ fontSize: 10.5, whiteSpace: "pre-wrap", background: "rgba(0,0,0,.25)", borderRadius: 8, padding: 8, maxHeight: 180, overflow: "auto", marginBottom: 8 }}>
+          {logText}
+        </pre>
+      )}
+
+      {/* ===== Andock-Konfiguration (URL/Token/Health) ===== */}
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <label style={{ fontSize: 11.5, opacity: 0.7 }}>
-          URL <span style={{ opacity: 0.6 }}>· dein selbst gehosteter Dienst</span>
+          URL <span style={{ opacity: 0.6 }}>· dein Dienst</span>
           <input value={cfg.url || ""} onChange={(e) => set({ url: e.target.value })} placeholder={info.standardUrl} style={{ width: "100%", marginTop: 2 }} />
         </label>
         <label style={{ fontSize: 11.5, opacity: 0.7 }}>
@@ -44,9 +173,7 @@ function DienstKarte({ info, showToast }: { info: SidecarInfo; showToast: (m: st
           <label style={{ fontSize: 12, display: "flex", gap: 5, alignItems: "center" }}>
             <input type="checkbox" checked={cfg.enabled !== false} onChange={(e) => set({ enabled: e.target.checked })} /> aktiv (Kill-Switch)
           </label>
-          <button className="wow-chip" onClick={testen} disabled={busy || !cfg.url}>{busy ? "…" : "Health testen"}</button>
-          {status === "ok" && <span style={{ color: "#8ef0b0", fontSize: 12 }}>🟢 erreichbar</span>}
-          {status === "weg" && <span style={{ color: "#f7a8cf", fontSize: 12 }}>🔴 offline</span>}
+          <button className="wow-chip" onClick={healthTest} disabled={busy || !cfg.url}>Health testen</button>
           <a href={`https://github.com/${info.repo}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: AKZENT, marginLeft: "auto" }}>{info.repo}</a>
         </div>
         <details style={{ marginTop: 4 }}>
@@ -64,23 +191,118 @@ export function RedSidecars({ showToast }: { showToast: (m: string) => void; onN
   const engines = SIDECARS.filter((s) => s.kind === "engine");
   const platforms = SIDECARS.filter((s) => s.kind === "platform");
 
+  const [diag, setDiag] = useState<DockerDiagnose | null>(null);
+  const [bridgeOk, setBridgeOk] = useState<boolean | null>(null);
+  const [statusMap, setStatusMap] = useState<Record<string, ContainerStatus>>({});
+  const [busyAlle, setBusyAlle] = useState(false);
+  const [secretGesetzt] = useState(() => !!bridgeAdmin(dbStore.getSnapshot()).secret);
+
+  const laden = useCallback(async () => {
+    try {
+      const d = await dockerDiagnose(dbStore.getSnapshot());
+      setDiag(d); setBridgeOk(true);
+    } catch {
+      setDiag(null); setBridgeOk(false); return;
+    }
+    try {
+      const s = await statusAlle(dbStore.getSnapshot());
+      setStatusMap(s.dienste || {});
+    } catch { /* Status optional */ }
+  }, []);
+
+  useEffect(() => { laden(); }, [laden]);
+
+  const dockerOk = diag?.zustand === "ok";
+
+  const alleInstallieren = async () => {
+    setBusyAlle(true);
+    for (const s of SIDECARS.filter((x) => SIDECAR_INSTALL[x.id]?.auto)) {
+      try { await installiere(dbStore.getSnapshot(), s.id); showToast(`⏬ ${s.name} …`); }
+      catch (e) { showToast(`🔴 ${s.name}: ${(e as Error).message}`); }
+    }
+    setBusyAlle(false); laden();
+    showToast("Alles installieren: fertig (Status prüfen)");
+  };
+  const alleStarten = async () => {
+    setBusyAlle(true);
+    for (const s of SIDECARS.filter((x) => SIDECAR_INSTALL[x.id]?.auto)) {
+      try { await starte(dbStore.getSnapshot(), s.id); } catch { /* weiter */ }
+    }
+    setBusyAlle(false); laden();
+    showToast("Alles starten: fertig");
+  };
+  const diagnoseExport = () => {
+    // KEINE Secrets/Token — nur Zustand & öffentliche Infos.
+    const daten = {
+      erstellt: new Date().toISOString(),
+      docker: diag,
+      bridgeErreichbar: bridgeOk,
+      dienste: Object.fromEntries(SIDECARS.map((s) => [s.id, {
+        auto: !!SIDECAR_INSTALL[s.id]?.auto,
+        container: statusMap[s.id] || null,
+        urlKonfiguriert: !!leseSidecars(dbStore.getSnapshot()).dienste[s.id]?.url,
+      }])),
+    };
+    const blob = new Blob([JSON.stringify(daten, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `red-sidecars-diagnose-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast("📤 Diagnose exportiert (ohne Secrets)");
+  };
+
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
       <div style={{ position: "relative", maxWidth: 920, margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🔌 RED Sidecars</h1>
-          <div style={{ fontSize: 12.5, opacity: 0.65 }}>RED bleibt Browser-App und betreibt <b>keinen Server</b>. Hier dockst du an Dienste an, die du <b>selbst hostest</b> — RED ruft nur ihre APIs (mit Token, Health-Check, Kill-Switch). Alle URLs/Token bleiben nur lokal.</div>
+          <div style={{ fontSize: 12.5, opacity: 0.65 }}>RED bleibt Browser-App und betreibt <b>keinen Server</b>. Über die lokale <b>RED Bridge</b> kann RED Docker-Dienste installieren/starten — die Bridge führt nur feste Befehle aus (localhost, Secret). Alle URLs/Token bleiben lokal.</div>
+        </div>
+
+        {/* ===== Docker/Bridge-Status + Sammelaktionen ===== */}
+        <div className="wow-card" style={{ padding: 12, marginBottom: 14 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            <b style={{ fontSize: 13 }}>🐳 Docker & Bridge</b>
+            {bridgeOk === null && <span style={{ fontSize: 12, opacity: 0.6 }}>prüfe…</span>}
+            {bridgeOk === false && <span style={{ fontSize: 12, color: "#fca5a5" }}>🔴 Bridge nicht erreichbar</span>}
+            {bridgeOk && diag && (
+              <span style={{ fontSize: 12, color: dockerOk ? "#8ef0b0" : "#fbbf24" }}>
+                {dockerOk ? `🟢 Docker bereit (${diag.version || ""})` : `🟡 ${diag.zustand}`}
+              </span>
+            )}
+            <div style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <button className="wow-chip" onClick={laden}>🔄 Aktualisieren</button>
+              <button className="wow-chip" disabled={busyAlle || !bridgeOk || !dockerOk} onClick={alleInstallieren}>⏬ Alles installieren</button>
+              <button className="wow-chip" disabled={busyAlle || !bridgeOk || !dockerOk} onClick={alleStarten}>▶ Alles starten</button>
+              <button className="wow-chip" onClick={diagnoseExport}>📤 Diagnose exportieren</button>
+            </div>
+          </div>
+          {bridgeOk === false && (
+            <div style={{ fontSize: 11.5, opacity: 0.8, marginTop: 8, background: "rgba(251,146,60,.08)", borderRadius: 8, padding: "7px 9px" }}>
+              Die <b>RED Bridge</b> läuft nicht oder ohne Secret. Starte sie lokal:
+              <pre style={{ fontSize: 10.5, whiteSpace: "pre-wrap", marginTop: 5, background: "rgba(255,255,255,.05)", borderRadius: 6, padding: 6 }}>{`cd local-ai-bridge
+npm install
+# .env mit RED_BRIDGE_SECRET=<geheim> anlegen
+npm start`}</pre>
+              Danach in RED AI → KI-Anbieter → Ollama die Bridge-URL (http://localhost:8787) + dasselbe Secret eintragen.
+              {!secretGesetzt && <div style={{ marginTop: 4, color: "#fbbf24" }}>⚠️ In RED ist noch kein Bridge-Secret gesetzt — die Docker-Steuerung braucht es zwingend.</div>}
+            </div>
+          )}
+          {bridgeOk && diag && !dockerOk && diag.hinweis && (
+            <div style={{ fontSize: 11.5, opacity: 0.85, marginTop: 8, background: "rgba(251,191,36,.08)", borderRadius: 8, padding: "7px 9px" }}>{diag.hinweis}</div>
+          )}
         </div>
 
         <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.8, margin: "6px 0 8px", color: AKZENT }}>⚡ Capability-Engines — direkt in RED nutzbar</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 10 }}>
-          {engines.map((s) => <DienstKarte key={s.id} info={s} showToast={showToast} />)}
+          {engines.map((s) => <DienstKarte key={s.id} info={s} showToast={showToast} container={statusMap[s.id]} bridgeOk={!!bridgeOk} dockerOk={dockerOk} onChanged={laden} />)}
         </div>
 
         <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.65, margin: "18px 0 8px" }}>🏗 Plattformen — nur andocken (eigenes Deployment)</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 10 }}>
-          {platforms.map((s) => <DienstKarte key={s.id} info={s} showToast={showToast} />)}
+          {platforms.map((s) => <DienstKarte key={s.id} info={s} showToast={showToast} container={statusMap[s.id]} bridgeOk={!!bridgeOk} dockerOk={dockerOk} onChanged={laden} />)}
         </div>
 
         {log.length > 0 && (
@@ -93,7 +315,7 @@ export function RedSidecars({ showToast }: { showToast: (m: string) => void; onN
             </div>
           </div>
         )}
-        <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 14 }}>Aus der Tiefenrecherche (10 Projekte). RED dockt an, betreibt nichts. Lizenzen beachten (AGPL/Branding).</div>
+        <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 14 }}>Auto-Install über die lokale RED Bridge (localhost, Secret, feste Befehle). Komplexe Dienste = manuell. Lizenzen beachten (AGPL/Branding).</div>
       </div>
     </div>
   );
