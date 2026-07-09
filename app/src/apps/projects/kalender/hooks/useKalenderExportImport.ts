@@ -5,6 +5,7 @@ import { exportIcs, parseIcs } from "../services/IcsService";
 import { exportCsv, parseCsv } from "../services/CsvService";
 import { buildPrintHtml } from "../services/PrintService";
 import { buildMarkdown } from "../services/ExportMarkdownService";
+import { buildStandaloneHtml } from "../services/ExportHtmlService";
 import type { ViewMode } from "../services/ViewMode";
 
 function downloadBlob(filename: string, content: string, mime: string) {
@@ -112,5 +113,16 @@ export function useKalenderExportImport(p: Params) {
     }
   }
 
-  return { handleExportIcs, handleExportCsv, handleImportFile, handlePrint, handleExportMarkdown };
+  function handleExportHtml() {
+    const tage = tagZellenFuerAktuelleAnsicht();
+    if (!tage) {
+      p.showToast("HTML-Export funktioniert in Tag-, Wochen- oder Monatsansicht.");
+      return;
+    }
+    const html = buildStandaloneHtml(p.headerLabel, tage, p.catName);
+    downloadBlob("kalender.html", html, "text/html");
+    p.showToast("HTML-Datei heruntergeladen!");
+  }
+
+  return { handleExportIcs, handleExportCsv, handleImportFile, handlePrint, handleExportMarkdown, handleExportHtml };
 }

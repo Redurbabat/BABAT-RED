@@ -8,8 +8,13 @@ import { goalDeadlinesAsEvents } from "../services/ZieleBridgeService";
 import { remindersAsEvents } from "../services/ErinnerungenBridgeService";
 import { paymentDueEventsAsEvents } from "../services/FinanzenBridgeService";
 import { healthEventsAsEvents } from "../services/GesundheitBridgeService";
+import { documentExpiryEventsAsEvents } from "../services/DokumenteBridgeService";
+import { investmentEventsAsEvents } from "../services/InvestitionsBridgeService";
+import { milestoneEventsAsEvents } from "../services/MeilensteinBridgeService";
+import { examEventsAsEvents } from "../services/SchuleBridgeService";
 import { berechneJahreszeit, mondphase } from "../services/SeasonService";
 import { tagHaeufigkeiten, filterByTag } from "../services/TagExtractionService";
+import { personHaeufigkeiten, filterByPerson } from "../services/PersonExtractionService";
 import { filterFuerFeiertagsmodus } from "../services/FeiertagsModusService";
 import { dichteEinstellungen, type Anzeigedichte } from "../services/DisplayDensityService";
 import { parseSmartQuery, filterBySmartQuery } from "../services/SmartSearchService";
@@ -27,6 +32,7 @@ interface Params {
   aktiveCatIds: Set<string> | null;
   zeigeVerbunden: boolean;
   aktiverTag: string | null;
+  aktivePerson: string | null;
   feiertagsModus: boolean;
   dichte: Anzeigedichte;
   query: string;
@@ -59,20 +65,26 @@ export function useKalenderData(p: Params) {
         ...remindersAsEvents(db),
         ...paymentDueEventsAsEvents(db),
         ...healthEventsAsEvents(db),
+        ...documentExpiryEventsAsEvents(db),
+        ...investmentEventsAsEvents(db),
+        ...milestoneEventsAsEvents(db),
+        ...examEventsAsEvents(db),
       ].filter((e) => e.date >= from && e.date <= to)
     : [];
   const expandedBase = [...expandedAll.filter((e) => catVisible(e.catId)), ...verbunden];
   const expandedTagFiltered = p.aktiverTag ? filterByTag(expandedBase, p.aktiverTag) : expandedBase;
+  const expandedPersonFiltered = p.aktivePerson ? filterByPerson(expandedTagFiltered, p.aktivePerson) : expandedTagFiltered;
   const holidays = db.settings.feiertage ? holidaysInRange(from, to) : [];
-  const expanded = p.feiertagsModus ? filterFuerFeiertagsmodus(expandedTagFiltered, holidays) : expandedTagFiltered;
+  const expanded = p.feiertagsModus ? filterFuerFeiertagsmodus(expandedPersonFiltered, holidays) : expandedPersonFiltered;
   const tagListe = tagHaeufigkeiten(db.kalender);
+  const personListe = personHaeufigkeiten(db.kalender);
   const dichteEinst = dichteEinstellungen(p.dichte);
 
   const smartAnfrage = parseSmartQuery(p.query, new Date(today));
   const pastBase = [...db.kalender].filter((e) => (e.endDate || e.date) < today && catVisible(e.catId));
-  const past = filterBySmartQuery(p.aktiverTag ? filterByTag(pastBase, p.aktiverTag) : pastBase, smartAnfrage).sort(
-    (a, b) => b.date.localeCompare(a.date),
-  );
+  const pastTagFiltered = p.aktiverTag ? filterByTag(pastBase, p.aktiverTag) : pastBase;
+  const pastFiltered = p.aktivePerson ? filterByPerson(pastTagFiltered, p.aktivePerson) : pastTagFiltered;
+  const past = filterBySmartQuery(pastFiltered, smartAnfrage).sort((a, b) => b.date.localeCompare(a.date));
   const upcomingAgenda = filterBySmartQuery(expanded, smartAnfrage).sort((a, b) =>
     (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")),
   );
@@ -111,6 +123,7 @@ export function useKalenderData(p: Params) {
     expanded,
     holidays,
     tagListe,
+    personListe,
     dichteEinst,
     past,
     upcomingAgenda,

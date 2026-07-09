@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import type { KalenderEvent } from "../../../../database/schema";
-import { ladeIcsHerunter } from "../../../../utils/portabel";
 import {
   addEvent,
   deleteEvent,
   updateEvent,
   duplicateEvent,
+  expandEvents,
   type NeuesEvent,
 } from "../services/KalenderService";
 import { addMonths, addWeeksToDate, addDaysToDate } from "../services/KalenderGridService";
@@ -16,6 +15,9 @@ import { anwenden, type EventVorlage } from "../services/VorlagenService";
 import { anwendenRoutine, type Routine } from "../services/RoutineService";
 import { suggestCategory } from "../services/AutoCategorizeService";
 import { type Anzeigedichte } from "../services/DisplayDensityService";
+import { remapKategorienFarben } from "../services/ColorblindPaletteService";
+import { comparePeriods, type PeriodenVergleich } from "../services/PeriodComparisonService";
+import { findeVerknuepfungen } from "../services/EventContextService";
 import { useKalenderExportImport } from "../hooks/useKalenderExportImport";
 import { useKalenderData } from "../hooks/useKalenderData";
 import { MonthView } from "./views/MonthView";
@@ -23,7 +25,8 @@ import { WeekView } from "./views/WeekView";
 import { DayView } from "./views/DayView";
 import { YearView } from "./views/YearView";
 import { AgendaView } from "./views/AgendaView";
-import { StatsView } from "./StatsView";
+import { KalenderHeader } from "./KalenderHeader";
+import { KalenderStatistikPanel } from "./KalenderStatistikPanel";
 import { EventForm } from "./EventForm";
 import { InsightsPanel } from "./InsightsPanel";
 import { QuickAddBar } from "./QuickAddBar";
@@ -33,13 +36,17 @@ import { RoutinePicker } from "./RoutinePicker";
 import { DayInsights } from "./DayInsights";
 import { KalenderExtras } from "./KalenderExtras";
 import { DayExtras2 } from "./DayExtras2";
-import { StatsExtras2 } from "./StatsExtras2";
 import { UpcomingHolidaysWidget } from "./UpcomingHolidaysWidget";
 import { TagFilterBar } from "./TagFilterBar";
+import { PersonFilterBar } from "./PersonFilterBar";
 import { FeiertagsModusToggle } from "./FeiertagsModusToggle";
 import { DisplayDensityToggle } from "./DisplayDensityToggle";
+import { ColorblindPaletteToggle } from "./ColorblindPaletteToggle";
 import { VoiceQuickAddButton } from "./VoiceQuickAddButton";
 import { SmartSearchBar } from "./SmartSearchBar";
+import { SearchHistoryWidget } from "./SearchHistoryWidget";
+import { SplitMonthView } from "./SplitMonthView";
+import { EventContextPanel } from "./EventContextPanel";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 
@@ -76,8 +83,13 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   const [aktiveCatIds, setAktiveCatIds] = useState<Set<string> | null>(null);
   const [zeigeVerbunden, setZeigeVerbunden] = useState(false);
   const [aktiverTag, setAktiverTag] = useState<string | null>(null);
+  const [aktivePerson, setAktivePerson] = useState<string | null>(null);
   const [feiertagsModus, setFeiertagsModus] = useState(false);
   const [dichte, setDichte] = useState<Anzeigedichte>("komfortabel");
+  const [farbenblindModus, setFarbenblindModus] = useState(false);
+  const [splitAnsicht, setSplitAnsicht] = useState(false);
+  const [suchVerlauf, setSuchVerlauf] = useState<string[]>([]);
+  const [vergleichsErgebnis, setVergleichsErgebnis] = useState<PeriodenVergleich | null>(null);
 
   const anchorDate = new Date(anchor);
   const year = anchorDate.getFullYear();
@@ -89,6 +101,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     expanded,
     holidays,
     tagListe,
+    personListe,
     dichteEinst,
     past,
     upcomingAgenda,
@@ -112,10 +125,14 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     aktiveCatIds,
     zeigeVerbunden,
     aktiverTag,
+    aktivePerson,
     feiertagsModus,
     dichte,
     query,
   });
+
+  const farbenblindMap = farbenblindModus ? remapKategorienFarben(db.kategorien) : null;
+  const kategorienAnzeige = farbenblindMap ? db.kategorien.map((k) => ({ ...k, color: farbenblindMap[k.id] })) : db.kategorien;
 
   function openNew(date?: string, time?: string) {
     setEditId(null);
@@ -244,7 +261,20 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     handleQuickAdd(ergebnis.titel, ergebnis.datum || today);
   }
 
-  const { handleExportIcs, handleExportCsv, handleImportFile, handlePrint, handleExportMarkdown } = useKalenderExportImport({
+  function handleQueryChange(raw: string) {
+    setQuery(raw);
+    if (raw.trim().length >= 3) {
+      setSuchVerlauf((v) => [raw, ...v.filter((x) => x !== raw)].slice(0, 5));
+    }
+  }
+
+  function handleCompareRanges(a: { von: string; bis: string }, b: { von: string; bis: string }) {
+    const eventsA = expandEvents(db.kalender, a.von, a.bis);
+    const eventsB = expandEvents(db.kalender, b.von, b.bis);
+    setVergleichsErgebnis(comparePeriods(eventsA, eventsB, `${a.von} – ${a.bis}`, `${b.von} – ${b.bis}`));
+  }
+
+  const { handleExportIcs, handleExportCsv, handleImportFile, handlePrint, handleExportMarkdown, handleExportHtml } = useKalenderExportImport({
     db,
     update,
     showToast,
@@ -269,21 +299,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         fontSize: `${dichteEinst.schriftgroesseFaktor * 100}%`,
       }}
     >
-      <AuroraBackground accent="#38bdf8" />
-      <section className="wow-hero wow-scene">
-        <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow">Projects</p>
-          <h1 style={{ margin: 0 }}>📅 Kalender</h1>
-          <p style={{ fontSize: 12, opacity: 0.7, margin: "4px 0 0" }}>
-            {jahreszeit === "Frühling" ? "🌸" : jahreszeit === "Sommer" ? "☀️" : jahreszeit === "Herbst" ? "🍂" : "❄️"} {jahreszeit} · {mond.emoji} {mond.label}
-          </p>
-          <button aria-label="Als .ics exportieren" onClick={() => {
-            if (!db.kalender.length) { showToast("Keine Termine zum Exportieren."); return; }
-            ladeIcsHerunter("babat-red-kalender.ics", db.kalender);
-            showToast(`${db.kalender.length} Termine als .ics exportiert 📅`);
-          }} style={{ fontSize: 12 }}>⬇️ .ics</button>
-        </div>
-      </section>
+      <KalenderHeader jahreszeit={jahreszeit} mond={mond} kalender={db.kalender} showToast={showToast} />
 
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
         <div style={{ flex: 1 }}>
@@ -304,7 +320,8 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         onImportFile={handleImportFile}
         onPrint={handlePrint}
         onExportMarkdown={handleExportMarkdown}
-        kategorien={db.kategorien}
+        onExportHtml={handleExportHtml}
+        kategorien={kategorienAnzeige}
         aktiveCatIds={aktiveCatIds ?? new Set(db.kategorien.map((k) => k.id))}
         onToggleCat={toggleCat}
         onAlleCat={() => setAktiveCatIds(null)}
@@ -312,10 +329,12 @@ export function KalenderView({ showToast }: KalenderViewProps) {
       />
 
       <TagFilterBar tags={tagListe} aktiverTag={aktiverTag} onSelect={setAktiverTag} />
+      <PersonFilterBar personen={personListe} aktivePerson={aktivePerson} onSelect={setAktivePerson} />
 
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <FeiertagsModusToggle aktiv={feiertagsModus} onToggle={() => setFeiertagsModus((v) => !v)} />
         <DisplayDensityToggle dichte={dichte} onChange={setDichte} />
+        <ColorblindPaletteToggle aktiv={farbenblindModus} onToggle={() => setFarbenblindModus((v) => !v)} />
       </div>
 
       {showForm && (
@@ -339,6 +358,18 @@ export function KalenderView({ showToast }: KalenderViewProps) {
             }}
             onDuplicate={handleDuplicate}
           />
+          {editId && (
+            <EventContextPanel
+              verknuepfungen={(() => {
+                const bearbeitet = db.kalender.find((e) => e.id === editId);
+                return bearbeitet ? findeVerknuepfungen(bearbeitet, db.kalender) : [];
+              })()}
+              onEventClick={(id) => {
+                const ziel = db.kalender.find((e) => e.id === id);
+                if (ziel) openEditGuarded(ziel);
+              }}
+            />
+          )}
         </>
       )}
 
@@ -355,10 +386,24 @@ export function KalenderView({ showToast }: KalenderViewProps) {
 
       {upcomingHolidays.length > 0 && <UpcomingHolidaysWidget holidays={upcomingHolidays} today={today} />}
 
-      {view === "agenda" && <SmartSearchBar onQueryChange={setQuery} />}
+      {view === "agenda" && (
+        <>
+          <SmartSearchBar onQueryChange={handleQueryChange} />
+          <SearchHistoryWidget verlauf={suchVerlauf} onSelect={handleQueryChange} onClear={() => setSuchVerlauf([])} />
+        </>
+      )}
 
       {view === "monat" && (
-        <MonthView db={db} year={year} month={month} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEditGuarded} />
+        <>
+          <button onClick={() => setSplitAnsicht((v) => !v)} style={{ alignSelf: "flex-start", fontSize: 12 }}>
+            {splitAnsicht ? "◱ Einzelansicht" : "🔀 Split-Ansicht (2 Monate)"}
+          </button>
+          {splitAnsicht ? (
+            <SplitMonthView db={db} year={year} month={month} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEditGuarded} />
+          ) : (
+            <MonthView db={db} year={year} month={month} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEditGuarded} />
+          )}
+        </>
       )}
       {view === "woche" && (
         <WeekView db={db} dateIso={anchor} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEditGuarded} />
@@ -390,31 +435,22 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         <AgendaView db={db} upcoming={upcomingAgenda} past={past} holidays={holidays} onEdit={openEditGuarded} onDelete={handleDelete} />
       )}
       {view === "statistik" && (
-        <>
-          <StatsView
-            year={year}
-            events={expanded}
-            vorjahrEvents={vorjahrEvents}
-            kategorien={db.kategorien}
-            onDayClick={(d) => {
-              setAnchor(d);
-              setView("tag");
-            }}
-          />
-          <StatsExtras2
-            year={year}
-            today={today}
-            alleRohenEvents={db.kalender}
-            jahresEvents={expanded}
-            aktuellerMonatEvents={aktuellerMonatEvents}
-            vorherigerMonatEvents={vorherigerMonatEvents}
-            kategorien={db.kategorien}
-            onJahrClick={(j) => {
-              setAnchor(iso(new Date(j, 0, 1)));
-              setView("jahr");
-            }}
-          />
-        </>
+        <KalenderStatistikPanel
+          db={db}
+          year={year}
+          today={today}
+          expanded={expanded}
+          vorjahrEvents={vorjahrEvents}
+          aktuellerMonatEvents={aktuellerMonatEvents}
+          vorherigerMonatEvents={vorherigerMonatEvents}
+          kategorien={kategorienAnzeige}
+          vergleichsErgebnis={vergleichsErgebnis}
+          onNavigate={(d, v) => {
+            setAnchor(d);
+            setView(v);
+          }}
+          onCompareRanges={handleCompareRanges}
+        />
       )}
     </div>
   );
