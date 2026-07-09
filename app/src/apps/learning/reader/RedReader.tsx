@@ -8,6 +8,7 @@ import {
 } from "../lexis/services/LexikonService";
 import { leseRedOs, neueNotiz } from "../../brain/wissen/services/WissenService";
 import { leseLexis } from "../lexis/services/LexisService";
+import { verbucheLesung } from "../lexisgraph/services/LexisGraphService";
 
 /* ============================================================
  * 📖 RED Reader light (Blueprint LEX-009) — eigenen Text lesen,
@@ -106,6 +107,14 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
               update(neueNotiz(titel, "inbox", text.slice(0, 100_000) + "\n\n#lesetext").mutator);
               showToast("💾 Als Lesetext gespeichert (Brain → #lesetext)");
             }}>💾 Speichern</button>
+          )}
+          {text && (
+            <button className="wow-btn" data-e2e="gelesen" title="Lektion im Lern-Graph verbuchen (improves-Kanten auf die Wortschatz-Ziele)"
+              onClick={() => {
+                const titel = "Lesetext: " + (text.trim().split("\n")[0] ?? "").slice(0, 40);
+                update(verbucheLesung(titel, richtung === "ku" ? "kurmanci" : "de"));
+                showToast("🕸 Als gelesene Lektion im Lern-Netz verbucht");
+              }}>🕸 Gelesen</button>
           )}
           {text && <button className="wow-btn" onClick={() => { speichereText(""); setAktivWort(null); }}>✖ Text leeren</button>}
         </ModulKopf>
