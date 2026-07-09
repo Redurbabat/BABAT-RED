@@ -12,6 +12,8 @@ import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
 import { computeHome, greeting, timeline } from "../apps/home/home/services/HomeService";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
+import { HeuteWidget } from "./DashboardHeute";
+import { SchnellWidget } from "./DashboardSchnell";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { MiniUniversum } from "../components/wow/MiniUniversum";
 import { TiltCard } from "../components/wow/TiltCard";
@@ -196,6 +198,10 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         );
       case "ceo":
         return <RedCeoConnectHints onOpen={() => onNavigate("ecosystem")} />;
+      case "heute":
+        return <HeuteWidget onNavigate={onNavigate} />;
+      case "schnell":
+        return <SchnellWidget />;
       case "wetter":
         return <WetterWidget onNavigate={onNavigate} />;
       case "gewohnheiten":
