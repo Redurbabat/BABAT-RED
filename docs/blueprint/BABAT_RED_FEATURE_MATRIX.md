@@ -152,3 +152,17 @@
 - „Jede Notiz als X" ×30 → BRN-010. „AI simuliert X" ×10 → FUT-001/AI-014.
 - Reine Aufzählungen ohne Feature-Gehalt gestrichen.
 - Lexis-KI-Ideen → LEX-014/015 (Future, optional).
+
+## H — PDF-Review 2026-07-09 (neue IDs)
+
+| ID | Titel | Prio | Aufw. | Spaces | oK | KIo | Phase | Status |
+|---|---|---|---|---|---|---|---|---|
+| DATA-001 | Auto-Backup nach IndexedDB (7 Stände + Restore) | P1 | M | settings | Ja | Nein | V1 | ✅ |
+| DATA-002 | schemaVersion im JSON-Backup | P1 | S | settings | Ja | Nein | V1 | ✅ |
+| DATA-003 | IndexedDB-Voll-Migration | P3 | XL | alle | Ja | Nein | V3 | 🔮 |
+| HEA-001 | Gesundheit 14-Tage-Wochenanalyse | P1 | M | health | Ja | Nein | V1 | ✅ |
+| CAL-001 | Kalender-ICS-Export | P1 | S | projects | Ja | Nein | V1 | ✅ |
+| CAL-002 | Two-Way-Kalender-Sync (Sidecar) | P3 | L | projects | Ja | Nein | V3 | 🔮 |
+| QA-100 | E2E-Smoke-Suite im Repo (npm run test:e2e) | P1 | M | Repo | Ja | Nein | V1 | ✅ |
+| REJ-001 | Server-Backend/Gateway/JWT/K8s/Elastic | — | — | — | — | — | abgelehnt | 🚫 |
+| REJ-002 | Blockchain | — | — | — | — | — | abgelehnt | 🚫 |
