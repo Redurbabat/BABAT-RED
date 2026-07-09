@@ -4,6 +4,7 @@ import { dbStore } from "../../../../database/store";
 import { useDB } from "../../../../hooks/useDB";
 import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
 import { leseLexis, lexisBonusXp, lexisStats } from "../services/LexisService";
+import { SpeakButton } from "../../../ai/voice/SpeakButton";
 
 /* 🎮 LEXIS-Spiele: ❓ Multiple-Choice-Quiz und 🃏 Memory —
  * beide arbeiten mit DEINEM Wörterbuch (keine Fremddaten). */
@@ -217,6 +218,70 @@ export function LexisUebungsStudio() {
           {laedt ? "🦁 RED Lexis schreibt …" : inhalt}
         </div>
       )}
+    </div>
+  );
+}
+
+/* ---------- 🔊 Hör-Quiz (LX-031): TTS spricht, du wählst die Übersetzung ---------- */
+
+export function HoerQuiz({ onFertig }: { onFertig: () => void }) {
+  const [db, update] = useDB();
+  const l = leseLexis(db);
+  const woerter = l.sprachen[l.aktiv]?.woerter ?? [];
+  const [fragen] = useState(() => baueLexisQuiz(woerter));
+  const [idx, setIdx] = useState(0);
+  const [gewaehlt, setGewaehlt] = useState<string | null>(null);
+  const [aufgedeckt, setAufgedeckt] = useState(false);
+  const [richtig, setRichtig] = useState(0);
+  const [belohnt, setBelohnt] = useState(false);
+
+  if (fragen.length === 0) {
+    return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Mindestens 4 Wörter nötig — importiere das Starter-Lexikon.</p>;
+  }
+  if (idx >= fragen.length) {
+    if (!belohnt) { setBelohnt(true); update(lexisBonusXp(richtig * 2)); }
+    return (
+      <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="hoer-fertig">
+        <h3 style={{ margin: 0 }}>🔊 Hör-Quiz fertig: {richtig}/{fragen.length}</h3>
+        <p style={{ margin: "8px 0 0" }}>+{richtig * 2} XP fürs Hörverstehen.</p>
+        <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
+      </div>
+    );
+  }
+
+  const f = fragen[idx];
+  const antworten = (opt: string) => {
+    if (gewaehlt) return;
+    setGewaehlt(opt);
+    if (opt === f.richtig) setRichtig((r) => r + 1);
+    setTimeout(() => { setGewaehlt(null); setAufgedeckt(false); setIdx((i) => i + 1); }, 1100);
+  };
+
+  return (
+    <div style={{ display: "grid", gap: 10 }} data-e2e="hoerquiz">
+      <div style={{ fontSize: 12, opacity: 0.65 }}>Frage {idx + 1} / {fragen.length} · {richtig} richtig · erst hören, dann wählen</div>
+      <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
+        <SpeakButton text={f.wort.wort} label="🔊 Wort anhören" className="wow-btn" />
+        <div style={{ marginTop: 8 }}>
+          {aufgedeckt || gewaehlt
+            ? <span style={{ fontSize: 20, fontWeight: 700 }}>{f.wort.wort}</span>
+            : <button onClick={() => setAufgedeckt(true)} style={{ fontSize: 11.5, opacity: 0.55 }} data-e2e="hoer-zeigen">Wort anzeigen (wenn TTS fehlt)</button>}
+        </div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
+        {f.optionen.map((opt) => {
+          const zustand = gewaehlt
+            ? opt === f.richtig ? "#34d399" : opt === gewaehlt ? "#f87171" : undefined
+            : undefined;
+          return (
+            <button key={opt} onClick={() => antworten(opt)} data-e2e="hoer-option"
+              style={{ padding: "12px 10px", fontWeight: 600, borderColor: zustand, color: zustand }}>
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+      <button onClick={onFertig} style={{ fontSize: 12, opacity: 0.6, justifySelf: "center" }}>Beenden</button>
     </div>
   );
 }

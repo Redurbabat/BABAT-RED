@@ -28,8 +28,8 @@
 | LX-017 | Lernpfad als Checkliste abhaken | „gelernt" direkt im Pfad togglen | Flow ohne Detail-Umweg | S | P0 | ✔ | lexisgraph | LX-001 | ✅ (Welle 26)
 | LX-018 | Wortseite: Audio-Aussprache (TTS) | speechSynthesis (Browser-API, offline) | Hören statt raten | S | P0 | ✔ | lexis | — | ✅ (SpeakButton existierte; TTS-Training → Welle 27)
 | LX-019 | Tastatur-Kürzel im Training | 1–4 = Bewertung, Space = aufdecken | Schneller lernen | S | P0 | ✔ | lexis | — | ✅ (Welle 27)
-| LX-020 | Hawar-Sonderzeichen-Leiste | ê î û ş ç als Tipp-Buttons in Eingaben | Mobile-Eingabe | S | P0 | ✔ | lexis | — |
-| LX-021 | Falsch-Antwort-Analyse | Tippfehler-Toleranz (Levenshtein ≤ 1) bei Schreibübung | Fairness | S | P0 | ✔ | lexis | — |
+| LX-020 | Hawar-Sonderzeichen-Leiste | ê î û ş ç als Tipp-Buttons in Eingaben | Mobile-Eingabe | S | P0 | ✔ | lexis | — | ✅ (Welle 28)
+| LX-021 | Falsch-Antwort-Analyse | Tippfehler-Toleranz (Levenshtein ≤ 1) bei Schreibübung | Fairness | S | P0 | ✔ | lexis | — | ✅ (Welle 28)
 | LX-022 | Themen-Kacheln mit Fortschritt | Gefestigt-% je Thema auf der Übersicht | Orientierung | S | P0 | ✔ | lexis | — | ✅ (Welle 27)
 | LX-023 | „Heute gelernt"-Abschluss | Tages-Zusammenfassung nach letzter Karte | Belohnung | S | P0 | ✔ | lexis | — | ✅ (Welle 27)
 | LX-024 | Leere-Zustände vereinheitlichen | Jede Lexis-View mit klarem Start-CTA | Onboarding | S | P0 | ✔ | lexis* | — | ✅ (Welle 27)
@@ -43,9 +43,9 @@
 | LX-027 | Graph-Mini-Karte (Canvas 2D) | Optionale visuelle Ansicht (Muster Wissenskarte) | Überblick | M | P2 | ✔ | lexisgraph | LX-001 |
 | LX-028 | Level-Pfade B1→B2 | Kuratierte Seeds je Niveau (Kurmancî/Deutsch) | Roter Faden | M | P1 | ✔ | lexisgraph | LX-002 |
 | LX-029 | Deutsch-Seed | A1-DAG für `de` (GRAMM-Refs a1_*) | Zweitsprache gleichwertig | S | P1 | ✔ | lexisgraph | LX-011 |
-| LX-030 | Satz-Training | Lückensätze aus Beispielsätzen des Lexikons | Kontext statt Vokabelliste | M | P1 | ✔ | lexis | LX-005 |
-| LX-031 | Hör-Quiz | TTS spricht, Nutzer wählt Übersetzung | Hörverstehen | S | P1 | ✔ | lexis | LX-018 |
-| LX-032 | Schreib-Diktat | TTS spricht, Nutzer tippt (Hawar-Leiste) | Rechtschreibung | M | P1 | ✔ | lexis | LX-018/020 |
+| LX-030 | Satz-Training | Lückensätze aus Beispielsätzen des Lexikons | Kontext statt Vokabelliste | M | P1 | ✔ | lexis | LX-005 | ✅ (Welle 28)
+| LX-031 | Hör-Quiz | TTS spricht, Nutzer wählt Übersetzung | Hörverstehen | S | P1 | ✔ | lexis | LX-018 | ✅ (Welle 28)
+| LX-032 | Schreib-Diktat | TTS spricht, Nutzer tippt (Hawar-Leiste) | Rechtschreibung | M | P1 | ✔ | lexis | LX-018/020 | ✅ (Welle 28)
 | LX-033 | Reader: eigene Texte speichern | Texte als Notiz-Typ `lesetext` ablegen | Bibliothek wächst | S | P1 | ✔ | reader, wissen | — |
 | LX-034 | Reader: unbekannte Wörter zählen | Bekannt-Quote je Text (gegen Basis+eigene) | Passenden Text wählen | M | P1 | ✔ | reader | LX-005 |
 | LX-035 | Reader → Graph | „Text gelesen" als improves-Kante auf Themen | Lesen zahlt aufs Netz ein | S | P2 | ✔ | reader, lexisgraph | LX-001 |
