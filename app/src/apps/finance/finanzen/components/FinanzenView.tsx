@@ -7,6 +7,7 @@ import { FinanzStatistik } from "./FinanzStatistik";
 import { FinanzAiAnalyse } from "./FinanzAiAnalyse";
 import { KontenManager } from "./KontenManager";
 import { CsvImport } from "./CsvImport";
+import { FinanzExport } from "./FinanzExport";
 import { KategorieRegeln } from "./KategorieRegeln";
 import { SchuldenTracker } from "./SchuldenTracker";
 import { KreditTracker } from "./KreditTracker";
@@ -35,6 +36,7 @@ export function FinanzenView() {
       <FinanzStatistik />
       <FinanzAiAnalyse showToast={showToast} />
       <CsvImport showToast={showToast} />
+      <FinanzExport showToast={showToast} />
       <KategorieRegeln showToast={showToast} />
       <SchuldenTracker showToast={showToast} />
       <KreditTracker showToast={showToast} />
