@@ -278,19 +278,45 @@ export async function versteheZiel(db: DB, ziel: string): Promise<RedMaxPlan> {
   ].join("\n");
   const frage = `Ziel des Nutzers: ${ziel.trim().slice(0, 600)}\n\n${plannerKontext(db)}`;
   const antwort = await ollamaEinzelAnfrage(db, system, frage);
-  const plan = ziehPlan(antwort, ziel);
-  if (!plan.schritte.length) throw new Error("Der Planer hat keinen verwertbaren Plan geliefert. Bitte KI-Anbieter prüfen (RED AI) oder Ziel schärfer formulieren.");
+  let plan = ziehPlan(antwort, ziel);
+  if (!plan.schritte.length) {
+    // Reparatur-Versuch: EIN Nachfrage-Aufruf, der dem Modell sein eigenes (kaputtes) Ergebnis
+    // zurückspiegelt und exakt das JSON-Schema wiederholt — deutlich billiger als den ganzen
+    // Plan neu zu erfinden, und behebt die häufigsten Fälle (Markdown-Codezaun, Vor-/Nachtext).
+    const reparaturFrage = [
+      `Deine letzte Antwort war KEIN gültiges JSON im geforderten Format:`,
+      "```",
+      antwort.slice(0, 800),
+      "```",
+      `Antworte JETZT NUR mit dem korrigierten JSON-Objekt (gleiches Schema, gleiches Ziel „${ziel.trim().slice(0, 200)}"). Kein Codezaun, keine Erklärung, kein Text davor/danach.`,
+    ].join("\n");
+    try {
+      const reparatur = await ollamaEinzelAnfrage(db, system, reparaturFrage);
+      const repariert = ziehPlan(reparatur, ziel);
+      if (repariert.schritte.length) plan = repariert;
+    } catch {
+      /* Reparatur-Aufruf fehlgeschlagen — unten greift die reguläre Fehlermeldung */
+    }
+  }
+  if (!plan.schritte.length) throw new Error("Der Planer hat keinen verwertbaren Plan geliefert (auch nicht nach Reparatur-Versuch). Bitte KI-Anbieter prüfen (RED AI) oder Ziel schärfer formulieren.");
   return plan;
 }
 
-/** Robuste JSON-Extraktion (Muster parseKarten): erstes {...} greifen und parsen. */
+/** Entfernt Markdown-Codezäune (```json ... ``` / ``` ... ```) um das eigentliche JSON. */
+function ohneCodezaun(text: string): string {
+  const m = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  return m ? m[1] : text;
+}
+
+/** Robuste JSON-Extraktion (Muster parseKarten): Codezaun entfernen, dann erstes {...} greifen. */
 export function ziehPlan(text: string, ziel: string): RedMaxPlan {
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
+  const bereinigt = ohneCodezaun(text);
+  const start = bereinigt.indexOf("{");
+  const end = bereinigt.lastIndexOf("}");
   const leer: RedMaxPlan = { ziel, module: [], vorhanden: "", fehlt: "", risiken: [], schritte: [] };
   if (start < 0 || end <= start) return leer;
   try {
-    const o = JSON.parse(text.slice(start, end + 1)) as Record<string, unknown>;
+    const o = JSON.parse(bereinigt.slice(start, end + 1)) as Record<string, unknown>;
     const strArr = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").map((x) => x.trim()).filter(Boolean) : []);
     const schritte = Array.isArray(o.schritte)
       ? (o.schritte as unknown[])
