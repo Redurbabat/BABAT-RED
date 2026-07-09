@@ -660,6 +660,34 @@ export interface LexisLernConfig {
   ziel: string;
 }
 
+/** 📖 RED Lexis Reader (additiv): Bücher-Metadaten — der Roh-Text/die EPUB-
+ * Datei liegt als Blob in IndexedDB (LexisReaderService), NICHT hier
+ * (localStorage-schonend, Muster Dokumente). */
+export interface LexisBuch {
+  id: string;
+  titel: string;
+  format: "txt" | "epub";
+  sprache: string; // LEXIS-Sprachcode, z. B. "kurmanci"
+  hinzugefuegt: string; // ISO-Datum
+  woerterGesamt: number;
+  /** Lese-Position als Zeichen-Offset im extrahierten Text. */
+  position: number;
+  zuletztGelesen?: string; // ISO-Datum
+  abgeschlossen?: boolean;
+}
+
+/** 🎓 RED Lexis Prüfungssimulation (additiv): Ergebnis-Verlauf. */
+export interface LexisPruefungErgebnis {
+  id: string;
+  datum: string; // ISO-Datum
+  sprache: string;
+  niveau: LexisNiveau;
+  richtig: number;
+  gesamt: number;
+  dauerSek: number;
+  bestanden: boolean;
+}
+
 export interface LexisState {
   /** Aktive Sprache (Code aus der LEXIS-Sprachregistry, z. B. "kurmanci"). */
   aktiv: string;
@@ -670,6 +698,10 @@ export interface LexisState {
   lernConfig?: LexisLernConfig;
   /** 🎯 Szenario-Kampagnen: Kampagnen-ID -> Anzahl abgeschlossener Etappen (additiv). */
   kampagnen?: Record<string, number>;
+  /** 📖 Reader: Bücher-Bibliothek (additiv, Blobs separat in IndexedDB). */
+  buecher?: LexisBuch[];
+  /** 🎓 Prüfungssimulation: Ergebnis-Verlauf (additiv, gekappt auf 50). */
+  pruefungen?: LexisPruefungErgebnis[];
 }
 
 /* ===== 🏗 RED Creator Studio ===== */
