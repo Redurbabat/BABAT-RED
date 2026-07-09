@@ -7,6 +7,7 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
+import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
 import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { Gargantua } from "../components/wow/Gargantua";
@@ -37,7 +38,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   useEffect(() => {
     const f = () => setFlagStand((n) => n + 1);
     window.addEventListener("red-module-flags", f);
-    return () => window.removeEventListener("red-module-flags", f);
+    window.addEventListener("red-immersion", f);
+    return () => { window.removeEventListener("red-module-flags", f); window.removeEventListener("red-immersion", f); };
   }, []);
   const [gridOpen, setGridOpen] = useState(false);
   const [db, update] = useDB();
@@ -131,7 +133,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               title={item.label}
             >
               <span className="red-space-icon">{item.icon}</span>
-              <span className="red-space-label">{item.label}</span>
+              <span className="red-space-label">{immersionsDomainLabel(item.id, item.label)}</span>
             </button>
           ))}
         </div>
@@ -196,7 +198,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                 title={item.label}
               >
                 <span>{item.icon}</span>
-                <strong>{item.label}</strong>
+                <strong>{immersionsTabLabel(item.tab, item.label)}</strong>
               </button>
             ))}
           </nav>
