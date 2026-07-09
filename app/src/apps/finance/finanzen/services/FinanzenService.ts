@@ -103,6 +103,33 @@ export function kategorienAnalyse(eintraege: FinanzEintrag[], monatPrefix?: stri
     .sort((a, b) => b.summe - a.summe);
 }
 
+/* ===== Fixkosten vs. variable Kosten ===== */
+
+export function toggleKategorieFix(kat: string) {
+  return (db: DB) => {
+    if (!db.finanzen.kategorienFix) db.finanzen.kategorienFix = {};
+    if (db.finanzen.kategorienFix[kat]) delete db.finanzen.kategorienFix[kat];
+    else db.finanzen.kategorienFix[kat] = true;
+  };
+}
+
+export interface FixVariabel {
+  fix: number;
+  variabel: number;
+}
+
+/** Ausgaben des Monats in Fixkosten (markierte Kategorien) und variable
+ * Kosten aufteilen — zeigt, wie viel vom Budget wirklich beeinflussbar ist. */
+export function fixVariabelSplit(eintraege: FinanzEintrag[], fixKats: Record<string, boolean>, monatPrefix: string): FixVariabel {
+  let fix = 0, variabel = 0;
+  for (const e of eintraege) {
+    if (e.typ !== "aus" || !e.date?.startsWith(monatPrefix)) continue;
+    if (fixKats[e.kat || "Sonstiges"]) fix += e.betrag;
+    else variabel += e.betrag;
+  }
+  return { fix: Math.round(fix), variabel: Math.round(variabel) };
+}
+
 /* ===== Monatsbericht ===== */
 export interface MonatsBericht {
   monat: string; // YYYY-MM
