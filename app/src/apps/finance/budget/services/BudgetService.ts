@@ -90,23 +90,26 @@ export function wochenUebersicht(db: DB, woche = aktuelleWoche()): BudgetZeile[]
   }).sort((a, b2) => b2.ausgegeben - a.ausgegeben);
 }
 
-export interface Abo { bezeichnung: string; betrag: number; monate: number }
+export interface Abo { bezeichnung: string; betrag: number; monate: number; letzteDatum?: string }
 
 /** Wiederkehrende Ausgaben erkennen: gleiche Notiz/Kat + ähnlicher Betrag in
- * mehreren Monaten. Konservativ (≥ 2 Monate). */
+ * mehreren Monaten. Konservativ (≥ 2 Monate). `letzteDatum` (jüngste erfasste
+ * Buchung der Gruppe) ist der Anker für die Kalender-Brücke — Tag-des-Monats
+ * für die nächste erwartete Fälligkeit. */
 export function erkenneAbos(db: DB): Abo[] {
   const eintraege: FinanzEintrag[] = (db.finanzen?.eintraege || []).filter((e) => e.typ === "aus");
-  const gruppen = new Map<string, { betrag: number; monate: Set<string> }>();
+  const gruppen = new Map<string, { betrag: number; monate: Set<string>; letzteDatum: string }>();
   for (const e of eintraege) {
     const label = (e.note?.trim() || e.kat || "Ausgabe").toLowerCase();
     const key = `${label}~${Math.round(e.betrag)}`;
-    const g = gruppen.get(key) ?? { betrag: Math.round(e.betrag), monate: new Set() };
+    const g = gruppen.get(key) ?? { betrag: Math.round(e.betrag), monate: new Set(), letzteDatum: "" };
     g.monate.add(ymOf(e.date));
+    if (e.date > g.letzteDatum) g.letzteDatum = e.date;
     gruppen.set(key, g);
   }
   const out: Abo[] = [];
   for (const [key, g] of gruppen) {
-    if (g.monate.size >= 2) out.push({ bezeichnung: key.split("~")[0], betrag: g.betrag, monate: g.monate.size });
+    if (g.monate.size >= 2) out.push({ bezeichnung: key.split("~")[0], betrag: g.betrag, monate: g.monate.size, letzteDatum: g.letzteDatum });
   }
   return out.sort((a, b) => b.betrag - a.betrag);
 }

@@ -31,7 +31,7 @@ export function InsightsPanel({
 
       <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, opacity: 0.8, cursor: "pointer" }}>
         <input type="checkbox" checked={zeigeVerbunden} onChange={onToggleVerbunden} />
-        🔗 Verbundene Termine anzeigen (Geburtstage, Ziel-Fristen, Erinnerungen)
+        🔗 Verbundene Termine anzeigen (Geburtstage, Ziel-Fristen, Erinnerungen, Kreditraten, Abos)
       </label>
 
       {conflicts.length > 0 && (
