@@ -38,4 +38,8 @@ Ohne KI voll funktionsfähig · KI optional · [[RED Brain]] ist das Langzeitged
 - **Welle 3 (2026-07-09, gebaut ✅):** BRN-005 Notiz-Versionen (`brain/versionen`, Hook in
   updateNotiz, Diff via RED-Code-zeilenDiff) · ARCH-007 Modul-Flags (`settings/module`)
 - **Welle 4 (2026-07-09, gebaut ✅):** SPC-016 RED Reisen (`home/reisen`, Packliste/Budget/Journal)
-- **Welle 5 (offen):** LEX-004 Vokabel-CSV · LEX-009 Reader · BRN-010 Notiz-Ansichten · UI-007 adaptive UI
+- **Welle 5 (2026-07-09, gebaut ✅):** SPC-013 RED Business/CRM (`projects/business`) ·
+  LEX-010 Word-Galaxy (`learning/wordgalaxy`, Canvas + utils/canvas-hash) ·
+  SPC-011 Mealplan→Einkaufsliste (`projects/mealplan`)
+- **Welle 6 (offen):** LEX-004 Vokabel-CSV · LEX-009 Reader · BRN-010 Notiz-Ansichten ·
+  UI-007 adaptive UI · ARCH-012 Perf-Monitor · SPC-014 Creator

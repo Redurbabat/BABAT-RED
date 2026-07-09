@@ -547,6 +547,24 @@ export interface RedOs {
   /** ✈️ RED Reisen (Blueprint SPC-016) — Reisen mit Checkliste, Budget,
    * Journal. Additiv/optional; selbstheilend im ReisenService. */
   reisen?: Reise[];
+  /** 💼 RED Business (Blueprint SPC-013) — CRM light: Kunden, Angebote,
+   * Pipeline. Additiv/optional; selbstheilend im BusinessService. */
+  kunden?: Kunde[];
+  /** 🍽 RED Wochenplan (Blueprint SPC-011) — Mahlzeitenplan: ISO-Datum →
+   * Rezept-ID. Additiv/optional; selbstheilend im WochenplanService. */
+  mealplan?: Record<string, string>;
+}
+
+/** 💼 Ein Kunde/Lead im CRM (Blueprint SPC-013, ohne KI). */
+export interface Kunde {
+  id: string;
+  name: string;
+  firma: string;
+  email: string;
+  tel: string;
+  status: "lead" | "aktiv" | "inaktiv";
+  notiz: string;
+  angebote: { id: string; titel: string; betrag: number; status: "offen" | "angenommen" | "abgelehnt" }[];
 }
 
 /** ✈️ Eine Reise (Blueprint SPC-016, ohne KI). */

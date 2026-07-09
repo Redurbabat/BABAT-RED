@@ -555,6 +555,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Packliste/Budget/Journal). ⚠️ WICHTIGES MUSTER: `leseRedOs(db)` liefert eine KOPIE — nur fürs
   Lesen; Mutatoren MÜSSEN `ros(db)` (in-place) nutzen, sonst verpuffen Writes (Bug in Welle 1
   gefunden+gefixt; Muster leseX/xInPlace in allen neuen Services).
+- **Welle 5 (gleiche Session, nach PR #296-Merge):** 💼 RED Business/CRM light
+  (`projects/business`, redOs.kunden — Leads/Angebote/Pipeline-KPI/Quote) · 🌌 Word-Galaxy
+  (`learning/wordgalaxy`, Canvas: Wörter als Sterne, Themen=Spiralarme, hash aus utils/canvas,
+  prefers-reduced-motion respektiert) · 🍽 Mealplan (`projects/mealplan`, redOs.mealplan
+  Datum→Rezept, Zutaten→Einkaufsliste dedupliziert). ⚠️ `projects/wochenplan` existierte
+  schon (LERN-Wochenplan) — deshalb Modulname `mealplan`.
 
 ## graphify
 
