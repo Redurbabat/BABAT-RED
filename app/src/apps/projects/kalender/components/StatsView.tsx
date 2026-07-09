@@ -2,18 +2,20 @@ import type { KalenderEvent, Kategorie } from "../../../../database/schema";
 import { computeYearStats } from "../services/StatsService";
 import { intensityForYear } from "../services/HeatmapService";
 import { MiniHeatmap } from "./MiniHeatmap";
+import { StatsExtras } from "./StatsExtras";
 import { fmtDate } from "../../../../utils/date";
 
 interface StatsViewProps {
   year: number;
   events: KalenderEvent[];
+  vorjahrEvents: KalenderEvent[];
   kategorien: Kategorie[];
   onDayClick: (dateIso: string) => void;
 }
 
 const MONAT_LABEL = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
 
-export function StatsView({ year, events, kategorien, onDayClick }: StatsViewProps) {
+export function StatsView({ year, events, vorjahrEvents, kategorien, onDayClick }: StatsViewProps) {
   const stats = computeYearStats(events, kategorien, year);
   const heatmap = intensityForYear(events, year);
   const maxMonat = Math.max(1, ...stats.proMonat);
@@ -88,6 +90,8 @@ export function StatsView({ year, events, kategorien, onDayClick }: StatsViewPro
             ))}
         </div>
       )}
+
+      <StatsExtras year={year} events={events} vorjahrEvents={vorjahrEvents} kategorien={kategorien} onDayClick={onDayClick} />
     </div>
   );
 }

@@ -24,6 +24,9 @@ import { findDuplicateEvents } from "../services/DuplicateFinderService";
 import { birthdaysAsEvents } from "../services/GeburtstagsBridgeService";
 import { goalDeadlinesAsEvents } from "../services/ZieleBridgeService";
 import { remindersAsEvents } from "../services/ErinnerungenBridgeService";
+import { anwenden, type EventVorlage } from "../services/VorlagenService";
+import { buildMarkdown } from "../services/ExportMarkdownService";
+import { berechneJahreszeit, mondphase } from "../services/SeasonService";
 import { MonthView } from "./views/MonthView";
 import { WeekView } from "./views/WeekView";
 import { DayView } from "./views/DayView";
@@ -34,6 +37,9 @@ import { EventForm } from "./EventForm";
 import { InsightsPanel } from "./InsightsPanel";
 import { QuickAddBar } from "./QuickAddBar";
 import { KalenderToolbar } from "./KalenderToolbar";
+import { TemplatePicker } from "./TemplatePicker";
+import { DayInsights } from "./DayInsights";
+import { UpcomingHolidaysWidget } from "./UpcomingHolidaysWidget";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 
@@ -173,6 +179,26 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     showToast(`Schnelltermin „${title}" am ${dateIso} gespeichert!`);
   }
 
+  function handleApplyTemplate(vorlage: EventVorlage) {
+    setForm((f) => ({ ...f, ...anwenden(vorlage, f.date, f.time) }));
+  }
+
+  async function handleExportMarkdown() {
+    const tage = tagZellenFuerAktuelleAnsicht();
+    if (!tage) {
+      showToast("Markdown-Export funktioniert in Tag-, Wochen- oder Monatsansicht.");
+      return;
+    }
+    const markdown = buildMarkdown(headerLabel, tage, catName);
+    try {
+      await navigator.clipboard.writeText(markdown);
+      showToast("Markdown in Zwischenablage kopiert!");
+    } catch {
+      downloadBlob("kalender.md", markdown, "text/markdown");
+      showToast("Markdown-Datei heruntergeladen!");
+    }
+  }
+
   function navigate(delta: number) {
     if (view === "tag") setAnchor(addDaysToDate(anchor, delta));
     else if (view === "woche") setAnchor(addWeeksToDate(anchor, delta));
@@ -219,12 +245,11 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     reader.readAsText(file);
   }
 
-  function handlePrint() {
-    let tage: TagZelle[];
-    if (view === "monat") tage = monthMatrix(year, month, expandedAll, holidays).flat();
-    else if (view === "woche") tage = weekDays(anchor, expandedAll, holidays);
-    else if (view === "tag") {
-      tage = [
+  function tagZellenFuerAktuelleAnsicht(): TagZelle[] | null {
+    if (view === "monat") return monthMatrix(year, month, expandedAll, holidays).flat();
+    if (view === "woche") return weekDays(anchor, expandedAll, holidays);
+    if (view === "tag") {
+      return [
         {
           date: anchor,
           inMonth: true,
@@ -234,7 +259,13 @@ export function KalenderView({ showToast }: KalenderViewProps) {
           holidays: holidays.filter((h) => h.date === anchor),
         },
       ];
-    } else {
+    }
+    return null;
+  }
+
+  function handlePrint() {
+    const tage = tagZellenFuerAktuelleAnsicht();
+    if (!tage) {
       showToast("Drucken funktioniert in Tag-, Wochen- oder Monatsansicht.");
       return;
     }
@@ -263,6 +294,15 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   const conflicts = findConflicts(expandedAll);
   const duplicates = findDuplicateEvents(db.kalender);
 
+  const upcomingHolidays = (db.settings.feiertage ? holidaysInRange(today, iso(new Date(Date.now() + 365 * 86400000))) : [])
+    .filter((h) => h.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const vorjahrEvents = view === "statistik" ? expandEvents(db.kalender, `${year - 1}-01-01`, `${year - 1}-12-31`) : [];
+
+  const jahreszeit = berechneJahreszeit(anchor);
+  const mond = mondphase(anchor);
+
   const headerLabel =
     view === "jahr" || view === "statistik"
       ? String(year)
@@ -279,6 +319,9 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Projects</p>
           <h1 style={{ margin: 0 }}>📅 Kalender</h1>
+          <p style={{ fontSize: 12, opacity: 0.7, margin: "4px 0 0" }}>
+            {jahreszeit === "Frühling" ? "🌸" : jahreszeit === "Sommer" ? "☀️" : jahreszeit === "Herbst" ? "🍂" : "❄️"} {jahreszeit} · {mond.emoji} {mond.label}
+          </p>
           <button aria-label="Als .ics exportieren" onClick={() => {
             if (!db.kalender.length) { showToast("Keine Termine zum Exportieren."); return; }
             ladeIcsHerunter("babat-red-kalender.ics", db.kalender);
@@ -300,6 +343,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         onExportCsv={handleExportCsv}
         onImportFile={handleImportFile}
         onPrint={handlePrint}
+        onExportMarkdown={handleExportMarkdown}
         kategorien={db.kategorien}
         aktiveCatIds={aktiveCatIds ?? new Set(db.kategorien.map((k) => k.id))}
         onToggleCat={toggleCat}
@@ -308,19 +352,22 @@ export function KalenderView({ showToast }: KalenderViewProps) {
       />
 
       {showForm && (
-        <EventForm
-          db={db}
-          form={form}
-          editId={editId}
-          onChange={setForm}
-          onSave={handleSave}
-          onCancel={() => {
-            setShowForm(false);
-            setEditId(null);
-            setForm(EMPTY);
-          }}
-          onDuplicate={handleDuplicate}
-        />
+        <>
+          {!editId && <TemplatePicker onSelect={handleApplyTemplate} />}
+          <EventForm
+            db={db}
+            form={form}
+            editId={editId}
+            onChange={setForm}
+            onSave={handleSave}
+            onCancel={() => {
+              setShowForm(false);
+              setEditId(null);
+              setForm(EMPTY);
+            }}
+            onDuplicate={handleDuplicate}
+          />
+        </>
       )}
 
       <InsightsPanel
@@ -333,6 +380,8 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         zeigeVerbunden={zeigeVerbunden}
         onToggleVerbunden={() => setZeigeVerbunden((v) => !v)}
       />
+
+      {upcomingHolidays.length > 0 && <UpcomingHolidaysWidget holidays={upcomingHolidays} today={today} />}
 
       {view === "agenda" && (
         <input
@@ -350,7 +399,10 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         <WeekView db={db} dateIso={anchor} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEditGuarded} />
       )}
       {view === "tag" && (
-        <DayView db={db} dateIso={anchor} events={expanded} onHourClick={(h) => openNew(anchor, String(h).padStart(2, "0") + ":00")} onEventClick={openEditGuarded} />
+        <>
+          <DayView db={db} dateIso={anchor} events={expanded} onHourClick={(h) => openNew(anchor, String(h).padStart(2, "0") + ":00")} onEventClick={openEditGuarded} />
+          <DayInsights dateIso={anchor} events={expanded} />
+        </>
       )}
       {view === "jahr" && (
         <YearView
@@ -374,6 +426,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         <StatsView
           year={year}
           events={expanded}
+          vorjahrEvents={vorjahrEvents}
           kategorien={db.kategorien}
           onDayClick={(d) => {
             setAnchor(d);

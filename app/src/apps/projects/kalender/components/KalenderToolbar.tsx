@@ -14,6 +14,7 @@ interface KalenderToolbarProps {
   onExportCsv: () => void;
   onImportFile: (file: File) => void;
   onPrint: () => void;
+  onExportMarkdown: () => void;
   kategorien: Kategorie[];
   aktiveCatIds: Set<string>;
   onToggleCat: (catId: string) => void;
@@ -32,6 +33,7 @@ export function KalenderToolbar({
   onExportCsv,
   onImportFile,
   onPrint,
+  onExportMarkdown,
   kategorien,
   aktiveCatIds,
   onToggleCat,
@@ -90,6 +92,9 @@ export function KalenderToolbar({
         />
         <button onClick={onPrint} title="Aktuelle Ansicht drucken">
           🖨️ Drucken
+        </button>
+        <button onClick={onExportMarkdown} title="Aktuelle Ansicht als Markdown kopieren">
+          📋 Markdown
         </button>
       </div>
 
