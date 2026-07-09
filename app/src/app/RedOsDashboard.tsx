@@ -442,9 +442,14 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
         </TiltCard>
       )}
 
-      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🛰 Dein Team · {AGENTS.length} Agenten</h3>
+      <h3 className="wow-section-title" style={{ marginTop: 24 }}>
+        🛰 Dein Team · {AGENTS.length} Agenten
+        {dringend.length > 0 && <small style={{ fontWeight: 500, opacity: 0.6 }}> · {dringend.length} oben unter „Aufmerksamkeit"</small>}
+      </h3>
       <div className="wow-grid cols-3 wow-scene">
-        {leseAgenten(db).map((agent) => {
+        {/* Nachtschicht Block 1: dringliche Agenten stehen schon im Block darüber —
+            hier nur der Rest, sonst erscheint dasselbe Team doppelt. */}
+        {leseAgenten(db).filter((a) => !befunde[a.id]?.dringlich).map((agent) => {
           const b = befunde[agent.id];
           return (
             <TiltCard

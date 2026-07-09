@@ -52,6 +52,11 @@ export function LifeScorePanel() {
             </text>
           </svg>
           <div style={{ fontWeight: 700, color: s.farbe }}>{s.ico} {s.label}</div>
+          {/* Ehrlichkeit: wie viel Datenbasis steckt hinter dem Score? */}
+          <div style={{ fontSize: 12, opacity: 0.65 }} data-e2e="lifescore-aktiv">
+            {ergebnis.aktiv}/{ergebnis.gesamt} Bereiche aktiv
+            {ergebnis.aktiv < ergebnis.gesamt && " — leere Bereiche zählen als 0"}
+          </div>
         </div>
 
         {/* Bereichs-Balken */}

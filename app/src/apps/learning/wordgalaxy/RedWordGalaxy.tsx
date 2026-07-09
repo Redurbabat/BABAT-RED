@@ -112,8 +112,12 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
         </div>
 
         {woerter.length === 0 ? (
-          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
-            Deine Galaxie ist noch leer — lerne Wörter in RED Lexis, dann leuchten hier die Sterne.
+          /* Leerzustand MIT Aktion (Nachtschicht Block 1/4) */
+          <div className="wow-card" style={{ padding: 24, textAlign: "center", display: "grid", gap: 10, justifyItems: "center" }}>
+            <span style={{ fontSize: 34 }} aria-hidden="true">🌌</span>
+            <strong>Deine Galaxie ist noch leer</strong>
+            <span style={{ fontSize: 13, opacity: 0.7 }}>Jedes gelernte Wort wird hier ein Stern — Themen bilden Spiralarme.</span>
+            <button className="wow-btn primary" onClick={() => onNavigate("lexis")}>🗣 Erste Wörter in RED Lexis lernen</button>
           </div>
         ) : (
           <div style={{ position: "relative" }}>

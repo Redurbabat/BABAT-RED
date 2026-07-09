@@ -88,7 +88,7 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
                 color={life.stufe.farbe}
                 size={140}
                 label={life.score !== null ? String(life.score) : "—"}
-                sub={life.score !== null ? life.stufe.label : "Life Score"}
+                sub={life.score !== null ? `${life.stufe.label} · ${life.aktiv}/${life.gesamt} aktiv` : "Life Score"}
               />
             </div>
           </TiltCard>

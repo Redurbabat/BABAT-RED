@@ -161,6 +161,7 @@ export function LifeScoreWidget({ onNavigate }: { onNavigate: (t: TabId) => void
           <h3 className="wow-section-title" style={{ margin: 0 }}>LifeScore</h3>
           <div style={{ fontSize: 26, fontWeight: 800 }}>{life.score ?? "—"}<small style={{ fontSize: 13, fontWeight: 500, opacity: 0.7 }}>{life.score != null ? "/100" : ""}</small></div>
           <small style={{ color: life.stufe.farbe }}>{life.stufe.label}</small>
+          <small style={{ display: "block", opacity: 0.55 }}>{life.aktiv}/{life.gesamt} Bereiche aktiv</small>
         </div>
         <button className="wow-chip" onClick={(e) => { e.stopPropagation(); onNavigate("erfolge"); }}>Erfolge ›</button>
       </div>

@@ -30,8 +30,21 @@
 6. README.md = „ka" (bestätigt).
 7. Offene PRs sind **3**, nicht 2: #3 (Vercel-Bot-Draft vom 23.06., uralt-Base), #338 (Lexis-Bausteine), #366 (RED Voice — Base zeigt auf einen Arbeits-Branch statt main!).
 
-## Block 1 — Bug-Extermination
-_(wird während der Nacht ergänzt)_
+## Block 1 — Bug-Extermination ✅
+- **Life Score ehrlich:** leere Kategorien zählen jetzt als 0 im gewichteten
+  Durchschnitt (vorher gefiltert → Fake-100 mit 1 aktiver Kategorie). `null` nur
+  noch bei komplett frischem Nutzer. Neue Felder `aktiv`/`gesamt` im Ergebnis;
+  Untertitel „X/7 Bereiche aktiv" in: Dashboard-GlowRing, LifeScore-Widget,
+  LifeScore-Detailseite, CEO-Briefing (NexusService).
+- **„Hängender Spinner" (Word-Galaxy):** Ursache = globaler Suspense-ViewLoader
+  bei hängendem Chunk-Download. Fix: ViewLoader kippt nach 8 s in ehrlichen
+  Fehlerzustand mit „Neu laden"-Retry; dazu Skeleton-Zeilen statt nur Ring
+  (neue CSS-Klasse `red-skeleton`, reduced-motion-sicher). Wirkt für ALLE Bereiche.
+- **Word-Galaxy-Leerzustand** hat jetzt eine echte Aktion (Button → RED Lexis).
+- **AI-Übersicht doppelt:** dringliche Agenten erschienen im „Aufmerksamkeit"-Block
+  UND im Team-Grid → Grid zeigt nur noch die übrigen, Kopfzeile verweist auf oben.
+- **Sweep:** 43 Kern-Tabs aller Domänen im Mobile-Viewport (390 px) durchfahren —
+  0 Page-Errors, 0 Konsolen-Fehler, 0 leere Ansichten. Keine weiteren Funde.
 
 ## Block 3 — Learning wird voll
 _(wird während der Nacht ergänzt)_

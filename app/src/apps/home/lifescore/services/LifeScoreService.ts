@@ -28,6 +28,9 @@ export interface LifeScoreErgebnis {
   score: number | null; // null = noch gar keine Daten
   teile: LifeScoreTeil[];
   stufe: { label: string; farbe: string; ico: string };
+  /** Ehrlichkeit (Nachtschicht Block 1): wie viele der Kategorien haben Daten? */
+  aktiv: number;
+  gesamt: number;
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
@@ -194,11 +197,15 @@ export function berechneLifeScore(db: DB, jetzt = new Date()): LifeScoreErgebnis
     teilZiele(db),
   ];
   const mitDaten = teile.filter((t) => t.wert !== null);
-  const gewichtSumme = mitDaten.reduce((s, t) => s + t.gewicht, 0);
-  const score = gewichtSumme
-    ? clamp(mitDaten.reduce((s, t) => s + (t.wert as number) * t.gewicht, 0) / gewichtSumme)
+  // EHRLICHER Score (Nachtschicht Block 1): leere Kategorien fließen als 0 in den
+  // gewichteten Durchschnitt ein — vorher wurden sie gefiltert, und EINE aktive
+  // Kategorie mit 100 ergab einen Fake-Gesamt-100. null bleibt nur, wenn GAR
+  // keine Kategorie Daten hat (frischer Nutzer).
+  const gewichtGesamt = teile.reduce((s, t) => s + t.gewicht, 0);
+  const score = mitDaten.length
+    ? clamp(teile.reduce((s, t) => s + (t.wert ?? 0) * t.gewicht, 0) / gewichtGesamt)
     : null;
-  return { score, teile, stufe: lifeScoreStufe(score) };
+  return { score, teile, stufe: lifeScoreStufe(score), aktiv: mitDaten.length, gesamt: teile.length };
 }
 
 /** Mutator: heutigen Score in DB.redOs.lifeScore speichern (1 Eintrag/Tag, max. 60). */
