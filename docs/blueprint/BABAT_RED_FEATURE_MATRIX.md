@@ -19,7 +19,7 @@
 | ARCH-009 | Undo/Redo global | P1 | L | alle | Ja | Nein | V1 | 🆕 |
 | ARCH-010 | Daten-Versionierung + Papierkorb | P1 | L | alle | Ja | Nein | V1 | 🔧 |
 | ARCH-011 | Globale Suche über alle Module | P0 | M | brain | Ja | Ja | MVP | ✅ |
-| ARCH-012 | Performance-Monitor je Modul | P2 | M | settings | Ja | Nein | V2 | 🆕 |
+| ARCH-012 | Performance-Monitor je Modul | P2 | M | settings | Ja | Nein | V2 | ✅ |
 | ARCH-013 | Hintergrund-Worker für schwere Jobs | P2 | M | alle | Ja | Nein | V2 | 🆕 |
 | ARCH-014 | Plugin-API (eigene Erweiterungen) | P3 | XL | tools | Ja | Ja | Future | 🆕 |
 | ARCH-015 | Mehrsprachige Oberfläche (i18n) | P2 | L | settings | Ja | Nein | V2 | 🆕 |
@@ -63,7 +63,7 @@
 | SPC-011 | Mahlzeitenplan → Einkaufsliste | P2 | M | projects | Ja | Ja | V2 | ✅ |
 | SPC-012 | RED Markets (Watchlist/Journal, Paper) | P2 | L | finance | Ja | Ja | V2 | 🔧 |
 | SPC-013 | RED Business/CRM (Kunden/Angebote/KPI) | P2 | L | projects | Ja | Ja | V2 | ✅ |
-| SPC-014 | RED Creator (Content-Kalender/Ideen) | P2 | L | projects | Ja | Ja | V2 | 🆕 |
+| SPC-014 | RED Creator (Content-Kalender/Ideen) | P2 | L | projects | Ja | Ja | V2 | ✅ |
 | SPC-015 | RED Atlas (Karte/Routen/Wetter) | P1 | L | home | Ja | Nein | V1 | ✅ |
 | SPC-016 | Reisen (Checklisten/Budget/Journal) | P2 | M | home | Ja | Nein | V2 | ✅ |
 | SPC-017 | RED Analytics (LifeScore/Statistik/Wrapped) | P1 | M | home | Ja | Ja | V1 | ✅ |
