@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { baueQuiz, type QuizFrage } from "../lernen/services/LernenService";
+import { baueFrage, passeNiveauAn, NIVEAU_LABEL, type QuizFrage, type QuizNiveau } from "../lernen/services/LernenService";
 import { parseBulk, parseCloze, importiereKarten, stelleWerkstattFach } from "./services/WerkstattService";
 
 /* ============================================================
@@ -104,34 +104,45 @@ function ClozePanel({ update, showToast }: PanelProps) {
   );
 }
 
+const QUIZ_LAENGE = 10;
+
 function PruefungsPanel({ db, showToast, onNavigate }: PanelProps) {
   const faecher = db.faecher || [];
   const [fachId, setFachId] = useState<string>("");
-  const [quiz, setQuiz] = useState<QuizFrage[] | null>(null);
-  const [i, setI] = useState(0);
+  const [aktiv, setAktiv] = useState(false);
+  const [frage, setFrage] = useState<QuizFrage | null>(null);
+  const [gestellt, setGestellt] = useState(0);   // wie viele Fragen schon gestellt (1-basiert)
   const [richtig, setRichtig] = useState(0);
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
+  const [niveau, setNiveau] = useState<QuizNiveau>(2); // startet mittel, passt sich an
+  const [serie, setSerie] = useState(0);
+
+  const pool = useMemo(() => (db.flashcards || []).filter((k) => !fachId || k.fachId === fachId), [db.flashcards, fachId]);
 
   const starten = () => {
-    const q = baueQuiz(db.flashcards || [], fachId || null, 10);
-    if (q.length < 2) { showToast("Zu wenige Karten für eine Prüfung"); return; }
-    setQuiz(q); setI(0); setRichtig(0); setGewaehlt(null);
+    const erste = baueFrage(pool, 2);
+    if (!erste) { showToast("Zu wenige Karten für eine Prüfung"); return; }
+    setAktiv(true); setFrage(erste); setGestellt(1); setRichtig(0); setGewaehlt(null); setNiveau(2); setSerie(0);
   };
   const antworten = (idx: number) => {
-    if (gewaehlt !== null || !quiz) return;
+    if (gewaehlt !== null || !frage) return;
     setGewaehlt(idx);
-    if (idx === quiz[i].richtig) setRichtig((r) => r + 1);
+    const ok = idx === frage.richtig;
+    if (ok) setRichtig((r) => r + 1);
+    const upd = passeNiveauAn(niveau, ok, serie);   // #3: adaptiv nach jeder Antwort
+    setNiveau(upd.niveau); setSerie(upd.serie);
   };
   const weiter = () => {
-    if (!quiz) return;
-    if (i + 1 >= quiz.length) { showToast(`Ergebnis: ${richtig}/${quiz.length}`); setQuiz(null); return; }
-    setI(i + 1); setGewaehlt(null);
+    if (gestellt >= QUIZ_LAENGE) { showToast(`Ergebnis: ${richtig}/${QUIZ_LAENGE} · zuletzt ${NIVEAU_LABEL[niveau]}`); setAktiv(false); setFrage(null); return; }
+    const naechste = baueFrage(pool, niveau);
+    if (!naechste) { showToast(`Ergebnis: ${richtig}/${gestellt}`); setAktiv(false); setFrage(null); return; }
+    setFrage(naechste); setGestellt((g) => g + 1); setGewaehlt(null);
   };
 
-  if (!quiz) {
+  if (!aktiv || !frage) {
     return (
       <div className="wow-card" style={{ padding: 16 }}>
-        <div style={{ fontWeight: 700, marginBottom: 8 }}>⏱ Prüfungs-Trainer</div>
+        <div style={{ fontWeight: 700, marginBottom: 8 }}>⏱ Prüfungs-Trainer <span style={{ fontWeight: 400, opacity: 0.6, fontSize: 12 }}>· adaptiv (wird leichter/schwerer)</span></div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <select value={fachId} onChange={(e) => setFachId(e.target.value)} style={{ width: "auto" }} aria-label="Fach wählen">
             <option value="">Alle Fächer</option>
@@ -148,10 +159,13 @@ function PruefungsPanel({ db, showToast, onNavigate }: PanelProps) {
     );
   }
 
-  const f = quiz[i];
+  const f = frage;
   return (
     <div className="wow-card" style={{ padding: 16 }}>
-      <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 6 }}>Frage {i + 1}/{quiz.length} · Richtig: {richtig}</div>
+      <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 6, display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <span>Frage {gestellt}/{QUIZ_LAENGE} · Richtig: {richtig}</span>
+        <span className="wow-chip" style={{ fontSize: 10.5 }}>Niveau: {NIVEAU_LABEL[niveau]}</span>
+      </div>
       <h2 style={{ margin: "4px 0 12px" }}>{f.frage}</h2>
       <div style={{ display: "grid", gap: 8 }}>
         {f.optionen.map((o, idx) => {
@@ -166,7 +180,7 @@ function PruefungsPanel({ db, showToast, onNavigate }: PanelProps) {
           );
         })}
       </div>
-      {gewaehlt !== null && <button className="wow-btn" style={{ marginTop: 12, fontWeight: 600 }} onClick={weiter}>{i + 1 >= quiz.length ? "Ergebnis" : "Weiter →"}</button>}
+      {gewaehlt !== null && <button className="wow-btn" style={{ marginTop: 12, fontWeight: 600 }} onClick={weiter}>{gestellt >= QUIZ_LAENGE ? "Ergebnis" : "Weiter →"}</button>}
     </div>
   );
 }

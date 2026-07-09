@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
@@ -25,6 +25,8 @@ export function RedExam({
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [evaluations, setEvaluations] = useState<Record<string, ExamEvaluation>>({});
+  const [mitZeit, setMitZeit] = useState(true);
+  const [remaining, setRemaining] = useState<number | null>(null); // Sekunden; null = ohne Limit
 
   const blueprint = useMemo(() => buildExamBlueprint(db, fachId), [db, fachId]);
   const current = blueprint.questions[index];
@@ -33,6 +35,21 @@ export function RedExam({
   const isComplete = blueprint.questions.length > 0 && resultList.length === blueprint.questions.length;
 
   const answer = current ? answers[current.id] || "" : "";
+  const timeUp = remaining === 0;
+
+  // Live-Countdown im Prüfungsmodus (#25): tickt jede Sekunde, stoppt bei 0 / Ende.
+  useEffect(() => {
+    if (!started || remaining === null || isComplete) return;
+    const t = setInterval(() => setRemaining((r) => (r === null || r <= 0 ? r : r - 1)), 1000);
+    return () => clearInterval(t);
+  }, [started, isComplete, remaining === null]);
+
+  const fmtZeit = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+  const start = () => {
+    setStarted(true);
+    setRemaining(mitZeit ? blueprint.minutes * 60 : null);
+  };
 
   const evaluateCurrent = () => {
     if (!current) return;
@@ -54,6 +71,7 @@ export function RedExam({
     setIndex(0);
     setAnswers({});
     setEvaluations({});
+    setRemaining(null);
   };
 
   if (!blueprint.questions.length) {
@@ -92,7 +110,10 @@ export function RedExam({
                 {faecher.map((fach) => <option key={fach.id} value={fach.id}>{fach.name}</option>)}
               </select>
             )}
-            <button className="wow-btn primary" onClick={() => setStarted(true)}>Mock Exam starten</button>
+            <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 13 }}>
+              <input type="checkbox" checked={mitZeit} onChange={(e) => setMitZeit(e.target.checked)} disabled={started} /> mit Zeitlimit ({blueprint.minutes} min)
+            </label>
+            <button className="wow-btn primary" onClick={start}>Mock Exam starten</button>
             <button className="wow-btn" onClick={() => onNavigate("pruefungscoach")}>Pruefungs-Coach</button>
           </div>
         </div>
@@ -131,8 +152,13 @@ export function RedExam({
         </div>
       ) : current ? (
         <div className="wow-card" style={{ padding: 20 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 10, alignItems: "center" }}>
             <span className="wow-chip">{blueprint.fachName}</span>
+            {remaining !== null && (
+              <span className="wow-chip" style={{ fontVariantNumeric: "tabular-nums", fontWeight: 700, color: timeUp ? "#fca5a5" : remaining < 60 ? "#f59f00" : "inherit" }}>
+                {timeUp ? "⏰ Zeit abgelaufen" : `⏳ ${fmtZeit(remaining)}`}
+              </span>
+            )}
             <span style={{ fontSize: 12, opacity: 0.62 }}>Frage {index + 1}/{blueprint.questions.length} · {current.skill} · {current.origin}</span>
           </div>
           <h2 style={{ margin: "0 0 12px" }}>{current.prompt}</h2>
@@ -140,8 +166,9 @@ export function RedExam({
             value={answer}
             onChange={(event) => setAnswers((prev) => ({ ...prev, [current.id]: event.target.value }))}
             rows={7}
-            placeholder="Schreibe deine Antwort wie in einer Pruefung..."
-            style={{ width: "100%", resize: "vertical" }}
+            disabled={timeUp}
+            placeholder={timeUp ? "Zeit abgelaufen — bewerte deine Antworten und speichere den Versuch." : "Schreibe deine Antwort wie in einer Pruefung..."}
+            style={{ width: "100%", resize: "vertical", opacity: timeUp ? 0.6 : 1 }}
           />
           {evaluations[current.id] && (
             <div className="wow-card" style={{ marginTop: 12, padding: 14, borderColor: evaluations[current.id].score >= 70 ? "#37b24d" : "#f59f00" }}>
@@ -154,7 +181,7 @@ export function RedExam({
             </div>
           )}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
-            <button className="wow-btn primary" onClick={evaluateCurrent}>Antwort bewerten</button>
+            <button className="wow-btn primary" onClick={evaluateCurrent} disabled={timeUp && !answer.trim()}>Antwort bewerten</button>
             <button className="wow-btn" onClick={() => setIndex(Math.max(0, index - 1))} disabled={index === 0}>Zurueck</button>
             <button className="wow-btn" onClick={() => setIndex(Math.min(blueprint.questions.length - 1, index + 1))} disabled={index + 1 >= blueprint.questions.length}>Weiter</button>
             <button className="wow-btn" onClick={saveAttempt} disabled={!isComplete}>Ergebnis speichern</button>

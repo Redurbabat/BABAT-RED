@@ -84,13 +84,54 @@ function mischen<T>(arr: T[]): T[] {
   return a;
 }
 
-/** Multiple-Choice-Quiz: Frage = Vorderseite, Optionen = echte Rückseite + 3 fremde. */
-export function baueQuiz(karten: Flashcard[], fachId: string | null, anzahl = 10): QuizFrage[] {
+/* ===== Adaptive Schwierigkeit (#3) =====
+ * niveau 1 = leicht (1 Distraktor / 2 Optionen), 2 = mittel (3 / 4), 3 = schwer
+ * (5 / 6, mit „ähnlichen" Distraktoren = näher an der Länge der richtigen Antwort,
+ * also schwerer zu unterscheiden). Deterministisch, kein Netz. */
+export type QuizNiveau = 1 | 2 | 3;
+export const NIVEAU_LABEL: Record<QuizNiveau, string> = { 1: "leicht", 2: "mittel", 3: "schwer" };
+
+function distraktorAnzahl(niveau: QuizNiveau): number {
+  return niveau <= 1 ? 1 : niveau >= 3 ? 5 : 3;
+}
+
+/** Baut EINE Quiz-Frage aus einem Karten-Pool auf dem gewünschten Niveau. */
+export function baueFrage(pool: Flashcard[], niveau: QuizNiveau = 2): QuizFrage | null {
+  const gueltig = pool.filter((k) => k.front.trim() && k.back.trim());
+  if (gueltig.length < 2) return null;
+  const k = gueltig[Math.floor(Math.random() * gueltig.length)];
+  const anzahl = Math.min(distraktorAnzahl(niveau), gueltig.length - 1);
+  let kandidaten = gueltig.filter((x) => x.id !== k.id && x.back !== k.back);
+  if (niveau >= 3) {
+    // schwer: bevorzuge Distraktoren mit ähnlicher Länge (schwerer zu erkennen)
+    kandidaten = [...kandidaten].sort((a, b) => Math.abs(a.back.length - k.back.length) - Math.abs(b.back.length - k.back.length));
+  } else {
+    kandidaten = mischen(kandidaten);
+  }
+  const falsche = kandidaten.slice(0, anzahl).map((x) => x.back);
+  const optionen = mischen([k.back, ...falsche]);
+  return { karteId: k.id, frage: k.front, optionen, richtig: optionen.indexOf(k.back) };
+}
+
+/** Passt das Niveau nach einer Antwort an: 2× richtig in Folge → schwerer, Fehler → leichter. */
+export function passeNiveauAn(niveau: QuizNiveau, warRichtig: boolean, serie: number): { niveau: QuizNiveau; serie: number } {
+  if (warRichtig) {
+    const neueSerie = serie + 1;
+    if (neueSerie >= 2 && niveau < 3) return { niveau: (niveau + 1) as QuizNiveau, serie: 0 };
+    return { niveau, serie: neueSerie };
+  }
+  if (niveau > 1) return { niveau: (niveau - 1) as QuizNiveau, serie: 0 };
+  return { niveau, serie: 0 };
+}
+
+/** Multiple-Choice-Quiz: Frage = Vorderseite, Optionen = echte Rückseite + fremde (Niveau-abhängig). */
+export function baueQuiz(karten: Flashcard[], fachId: string | null, anzahl = 10, niveau: QuizNiveau = 2): QuizFrage[] {
   const pool = karten.filter((k) => (!fachId || k.fachId === fachId) && k.front.trim() && k.back.trim());
   if (pool.length < 2) return [];
+  const anz = distraktorAnzahl(niveau);
   const fragen = mischen(pool).slice(0, anzahl);
   return fragen.map((k) => {
-    const falsche = mischen(pool.filter((x) => x.id !== k.id && x.back !== k.back)).slice(0, 3).map((x) => x.back);
+    const falsche = mischen(pool.filter((x) => x.id !== k.id && x.back !== k.back)).slice(0, anz).map((x) => x.back);
     const optionen = mischen([k.back, ...falsche]);
     return { karteId: k.id, frage: k.front, optionen, richtig: optionen.indexOf(k.back) };
   });
