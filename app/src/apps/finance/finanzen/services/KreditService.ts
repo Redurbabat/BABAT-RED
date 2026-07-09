@@ -82,3 +82,21 @@ export function gesamtRestschuld(alle: Kredit[], heute = new Date()): number {
 export function gesamtzinsen(kredit: Kredit): number {
   return Math.round((monatsrate(kredit) * kredit.laufzeitMonate - kredit.betrag) * 100) / 100;
 }
+
+/** "YYYY-MM-DD" um `months` Monate verschieben, Tag-des-Monats geklemmt auf
+ * den letzten gültigen Tag des Zielmonats (z. B. 31. Jan + 1 Monat → 28./29. Feb,
+ * nicht 3. März). Genutzt für Fälligkeits-/Abo-Daten (Kalender-Brücke). */
+export function addMonthsClamped(datum: string, months: number): string {
+  const [y, m, d] = datum.split("-").map(Number);
+  const idx = (m - 1) + months;
+  const zielJahr = y + Math.floor(idx / 12);
+  const zielMonat = ((idx % 12) + 12) % 12; // 0-basiert
+  const letzterTag = new Date(zielJahr, zielMonat + 1, 0).getDate();
+  const tag = Math.min(d, letzterTag);
+  return `${zielJahr}-${String(zielMonat + 1).padStart(2, "0")}-${String(tag).padStart(2, "0")}`;
+}
+
+/** Fälligkeitsdatum der Rate Nr. `ratenNr` (1-basiert). */
+export function faelligkeitsdatum(kredit: Kredit, ratenNr: number): string {
+  return addMonthsClamped(kredit.startDatum, ratenNr - 1);
+}
