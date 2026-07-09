@@ -15,6 +15,9 @@ import { examEventsAsEvents } from "../services/SchuleBridgeService";
 import { berechneJahreszeit, mondphase } from "../services/SeasonService";
 import { tagHaeufigkeiten, filterByTag } from "../services/TagExtractionService";
 import { personHaeufigkeiten, filterByPerson } from "../services/PersonExtractionService";
+import { haeufigeOrte } from "../services/HaeufigeOrteService";
+import { filterByExactOrt } from "../services/OrtFilterService";
+import { wendeFilterAn } from "../services/FilterKriterienService";
 import { filterFuerFeiertagsmodus } from "../services/FeiertagsModusService";
 import { dichteEinstellungen, type Anzeigedichte } from "../services/DisplayDensityService";
 import { parseSmartQuery, filterBySmartQuery } from "../services/SmartSearchService";
@@ -33,6 +36,8 @@ interface Params {
   zeigeVerbunden: boolean;
   aktiverTag: string | null;
   aktivePerson: string | null;
+  aktiverOrt: string | null;
+  minDauerMin: number;
   feiertagsModus: boolean;
   dichte: Anzeigedichte;
   query: string;
@@ -74,16 +79,20 @@ export function useKalenderData(p: Params) {
   const expandedBase = [...expandedAll.filter((e) => catVisible(e.catId)), ...verbunden];
   const expandedTagFiltered = p.aktiverTag ? filterByTag(expandedBase, p.aktiverTag) : expandedBase;
   const expandedPersonFiltered = p.aktivePerson ? filterByPerson(expandedTagFiltered, p.aktivePerson) : expandedTagFiltered;
+  const expandedOrtFiltered = p.aktiverOrt ? filterByExactOrt(expandedPersonFiltered, p.aktiverOrt) : expandedPersonFiltered;
+  const expandedDauerGefiltert = p.minDauerMin > 0 ? wendeFilterAn(expandedOrtFiltered, { minDauerMin: p.minDauerMin }) : expandedOrtFiltered;
   const holidays = db.settings.feiertage ? holidaysInRange(from, to) : [];
-  const expanded = p.feiertagsModus ? filterFuerFeiertagsmodus(expandedPersonFiltered, holidays) : expandedPersonFiltered;
+  const expanded = p.feiertagsModus ? filterFuerFeiertagsmodus(expandedDauerGefiltert, holidays) : expandedDauerGefiltert;
   const tagListe = tagHaeufigkeiten(db.kalender);
   const personListe = personHaeufigkeiten(db.kalender);
+  const ortListe = haeufigeOrte(db.kalender);
   const dichteEinst = dichteEinstellungen(p.dichte);
 
   const smartAnfrage = parseSmartQuery(p.query, new Date(today));
   const pastBase = [...db.kalender].filter((e) => (e.endDate || e.date) < today && catVisible(e.catId));
   const pastTagFiltered = p.aktiverTag ? filterByTag(pastBase, p.aktiverTag) : pastBase;
-  const pastFiltered = p.aktivePerson ? filterByPerson(pastTagFiltered, p.aktivePerson) : pastTagFiltered;
+  const pastPersonFiltered = p.aktivePerson ? filterByPerson(pastTagFiltered, p.aktivePerson) : pastTagFiltered;
+  const pastFiltered = p.aktiverOrt ? filterByExactOrt(pastPersonFiltered, p.aktiverOrt) : pastPersonFiltered;
   const past = filterBySmartQuery(pastFiltered, smartAnfrage).sort((a, b) => b.date.localeCompare(a.date));
   const upcomingAgenda = filterBySmartQuery(expanded, smartAnfrage).sort((a, b) =>
     (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")),
@@ -124,6 +133,7 @@ export function useKalenderData(p: Params) {
     holidays,
     tagListe,
     personListe,
+    ortListe,
     dichteEinst,
     past,
     upcomingAgenda,

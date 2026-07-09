@@ -8,6 +8,7 @@ import {
   updateEvent,
   duplicateEvent,
   expandEvents,
+  importEvents,
   type NeuesEvent,
 } from "../services/KalenderService";
 import { addMonths, addWeeksToDate, addDaysToDate } from "../services/KalenderGridService";
@@ -36,9 +37,12 @@ import { RoutinePicker } from "./RoutinePicker";
 import { DayInsights } from "./DayInsights";
 import { KalenderExtras } from "./KalenderExtras";
 import { DayExtras2 } from "./DayExtras2";
+import { KalenderExtras3 } from "./KalenderExtras3";
 import { UpcomingHolidaysWidget } from "./UpcomingHolidaysWidget";
 import { TagFilterBar } from "./TagFilterBar";
 import { PersonFilterBar } from "./PersonFilterBar";
+import { OrtFilterBar } from "./OrtFilterBar";
+import { DurationFilterSlider } from "./DurationFilterSlider";
 import { FeiertagsModusToggle } from "./FeiertagsModusToggle";
 import { DisplayDensityToggle } from "./DisplayDensityToggle";
 import { ColorblindPaletteToggle } from "./ColorblindPaletteToggle";
@@ -47,6 +51,9 @@ import { SmartSearchBar } from "./SmartSearchBar";
 import { SearchHistoryWidget } from "./SearchHistoryWidget";
 import { SplitMonthView } from "./SplitMonthView";
 import { EventContextPanel } from "./EventContextPanel";
+import { NextEventWidget } from "./NextEventWidget";
+import { ShareEventButton } from "./ShareEventButton";
+import { PasteImportBar } from "./PasteImportBar";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 
@@ -84,6 +91,8 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   const [zeigeVerbunden, setZeigeVerbunden] = useState(false);
   const [aktiverTag, setAktiverTag] = useState<string | null>(null);
   const [aktivePerson, setAktivePerson] = useState<string | null>(null);
+  const [aktiverOrt, setAktiverOrt] = useState<string | null>(null);
+  const [minDauerMin, setMinDauerMin] = useState(0);
   const [feiertagsModus, setFeiertagsModus] = useState(false);
   const [dichte, setDichte] = useState<Anzeigedichte>("komfortabel");
   const [farbenblindModus, setFarbenblindModus] = useState(false);
@@ -102,6 +111,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     holidays,
     tagListe,
     personListe,
+    ortListe,
     dichteEinst,
     past,
     upcomingAgenda,
@@ -126,6 +136,8 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     zeigeVerbunden,
     aktiverTag,
     aktivePerson,
+    aktiverOrt,
+    minDauerMin,
     feiertagsModus,
     dichte,
     query,
@@ -274,6 +286,15 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     setVergleichsErgebnis(comparePeriods(eventsA, eventsB, `${a.von} – ${a.bis}`, `${b.von} – ${b.bis}`));
   }
 
+  function handlePasteImport(events: KalenderEvent[]) {
+    if (events.length === 0) {
+      showToast("Keine Termine im eingefügten Text gefunden.");
+      return;
+    }
+    update(importEvents(events));
+    showToast(`${events.length} Termine importiert!`);
+  }
+
   const { handleExportIcs, handleExportCsv, handleImportFile, handlePrint, handleExportMarkdown, handleExportHtml } = useKalenderExportImport({
     db,
     update,
@@ -330,11 +351,14 @@ export function KalenderView({ showToast }: KalenderViewProps) {
 
       <TagFilterBar tags={tagListe} aktiverTag={aktiverTag} onSelect={setAktiverTag} />
       <PersonFilterBar personen={personListe} aktivePerson={aktivePerson} onSelect={setAktivePerson} />
+      <OrtFilterBar orte={ortListe} aktiverOrt={aktiverOrt} onSelect={setAktiverOrt} />
 
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <FeiertagsModusToggle aktiv={feiertagsModus} onToggle={() => setFeiertagsModus((v) => !v)} />
         <DisplayDensityToggle dichte={dichte} onChange={setDichte} />
         <ColorblindPaletteToggle aktiv={farbenblindModus} onToggle={() => setFarbenblindModus((v) => !v)} />
+        <DurationFilterSlider minuten={minDauerMin} onChange={setMinDauerMin} />
+        <PasteImportBar onImport={handlePasteImport} />
       </div>
 
       {showForm && (
@@ -359,19 +383,24 @@ export function KalenderView({ showToast }: KalenderViewProps) {
             onDuplicate={handleDuplicate}
           />
           {editId && (
-            <EventContextPanel
-              verknuepfungen={(() => {
-                const bearbeitet = db.kalender.find((e) => e.id === editId);
-                return bearbeitet ? findeVerknuepfungen(bearbeitet, db.kalender) : [];
-              })()}
-              onEventClick={(id) => {
-                const ziel = db.kalender.find((e) => e.id === id);
-                if (ziel) openEditGuarded(ziel);
-              }}
-            />
+            <>
+              <ShareEventButton event={form} onShared={() => showToast("In Zwischenablage kopiert!")} />
+              <EventContextPanel
+                verknuepfungen={(() => {
+                  const bearbeitet = db.kalender.find((e) => e.id === editId);
+                  return bearbeitet ? findeVerknuepfungen(bearbeitet, db.kalender) : [];
+                })()}
+                onEventClick={(id) => {
+                  const ziel = db.kalender.find((e) => e.id === id);
+                  if (ziel) openEditGuarded(ziel);
+                }}
+              />
+            </>
           )}
         </>
       )}
+
+      <NextEventWidget naechstesEvent={upcomingAgenda[0] ?? null} onClick={openEditGuarded} />
 
       <InsightsPanel
         today={today}
@@ -414,6 +443,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
           <DayInsights dateIso={anchor} events={expanded} />
           <KalenderExtras db={db} dateIso={anchor} events={expanded} onSelectOrt={handleSelectOrt} />
           <DayExtras2 dateIso={anchor} events={expanded} />
+          <KalenderExtras3 dateIso={anchor} events={expanded} />
         </>
       )}
       {view === "jahr" && (

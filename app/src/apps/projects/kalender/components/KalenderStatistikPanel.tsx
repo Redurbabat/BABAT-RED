@@ -3,6 +3,7 @@ import type { PeriodenVergleich } from "../services/PeriodComparisonService";
 import { StatsView } from "./StatsView";
 import { StatsExtras2 } from "./StatsExtras2";
 import { StatsExtras3 } from "./StatsExtras3";
+import { StatsExtras4 } from "./StatsExtras4";
 import { CompareRangePicker } from "./CompareRangePicker";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
@@ -60,6 +61,13 @@ export function KalenderStatistikPanel({
         aktuellerMonatEvents={aktuellerMonatEvents}
         kategorien={kategorien}
         onMonatClick={(m) => onNavigate(iso(new Date(year, m, 1)), "monat")}
+      />
+      <StatsExtras4
+        year={year}
+        today={today}
+        jahresEvents={expanded}
+        aktuellerMonatEvents={aktuellerMonatEvents}
+        vorherigerMonatEvents={vorherigerMonatEvents}
       />
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>⚖️ Zeiträume vergleichen</h3>
