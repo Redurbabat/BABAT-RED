@@ -3,11 +3,13 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import type { LexisGraphNode, LexisGraphNodeTyp, LexisGraphRelation } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { ModulKopf } from "../../../components/standard/ModulStandard";
+import { ModulKopf, PortabelLeiste } from "../../../components/standard/ModulStandard";
+import { ladeJsonHerunter } from "../../../utils/portabel";
 import {
-  MEISTER_SCHWELLE, addEdge, addNode, getLearningPath, getNextRecommendedNodes,
-  getNodes, getPrerequisites, getUnlockedBy, masteryVon, removeEdge, seedGraph, updateNode,
+  MEISTER_SCHWELLE, addEdge, addNode, getEdges, getLearningPath, getNextRecommendedNodes,
+  getNodes, getPrerequisites, getUnlockedBy, importiereGraphJson, masteryVon, removeEdge, seedGraph, updateNode,
 } from "./services/LexisGraphService";
+import { PruefungPanel, SchwaechePanel } from "./components/GraphPanels";
 
 const AKZENT = "#9b8cff";
 const TYP_ICON: Record<LexisGraphNodeTyp, string> = {
@@ -65,6 +67,9 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             <button className="wow-btn" data-e2e="seed" onClick={() => { update(seedGraph()); showToast("🌱 Kurmancî-A1-Startnetz eingespielt"); }}>🌱 Startnetz laden</button>
           )}
           <button className="wow-btn" onClick={() => setNeuOffen(!neuOffen)}>＋ Knoten</button>
+          <PortabelLeiste showToast={showToast}
+            onExport={() => { ladeJsonHerunter("red-lern-graph.json", { nodes: getNodes(db), edges: getEdges(db) }); showToast(`${nodes.length} Knoten exportiert`); }}
+            onImport={(text) => { const { mutator, anzahl } = importiereGraphJson(text); update(mutator); return `${anzahl} Knoten importiert (Duplikate/Zyklen übersprungen)`; }} />
           <button className="wow-btn" onClick={() => onNavigate("lexis")}>🗣 RED Lexis</button>
         </ModulKopf>
 
@@ -97,6 +102,8 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           </div>
         )}
 
+        <SchwaechePanel db={db} onOeffne={setAktivId} onUeben={() => onNavigate("lexis")} />
+
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
           {[["Sprache", fSprache, setFSprache, sprachen], ["Level", fLevel, setFLevel, levels], ["Typ", fTyp, setFTyp, Object.keys(TYP_ICON)]].map(([label, wert, setz, opts]) => (
             <select key={label as string} value={wert as string} onChange={(e) => (setz as (v: string) => void)(e.target.value)}
@@ -115,13 +122,25 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
               <button className="wow-chip" onClick={() => setPfadVon(null)} style={{ cursor: "pointer" }}>✕ schließen</button>
             </div>
             <ol style={{ margin: "8px 0 0", paddingLeft: 20, fontSize: 12.5, lineHeight: 1.9 }}>
-              {pfad.map((n) => (
-                <li key={n.id}>
-                  <button onClick={() => setAktivId(n.id)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit" }}>
-                    {masteryVon(db, n) >= MEISTER_SCHWELLE ? "✅" : "⬜"} {TYP_ICON[n.type]} {n.title}
-                  </button>
-                </li>
-              ))}
+              {pfad.map((n) => {
+                const fertig = masteryVon(db, n) >= MEISTER_SCHWELLE;
+                return (
+                  <li key={n.id}>
+                    {/* LX-017: direkt im Pfad abhaken (Wort-Refs lernen sich übers Training) */}
+                    <button data-e2e="pfad-toggle" aria-label={fertig ? "Als offen markieren" : "Als gelernt markieren"}
+                      style={{ background: "none", border: "none", cursor: "pointer", padding: 0, font: "inherit" }}
+                      onClick={() => {
+                        if (n.ref?.art === "wort") { showToast("Wort-Knoten lernen sich über das Lexis-Training (SRS)"); return; }
+                        update(updateNode(n.id, { mastery: fertig ? 0 : 100 }));
+                      }}>
+                      {fertig ? "✅" : "⬜"}
+                    </button>{" "}
+                    <button onClick={() => setAktivId(n.id)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit" }}>
+                      {TYP_ICON[n.type]} {n.title}
+                    </button>
+                  </li>
+                );
+              })}
             </ol>
           </div>
         )}
@@ -141,6 +160,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
               <button className="wow-btn" data-e2e="gelernt" onClick={() => alsGelernt(aktiv)}>✅ Als gelernt markieren</button>
               <button className="wow-btn" data-e2e="pfad-zeigen" onClick={() => setPfadVon(aktiv.id)}>🧭 Lernpfad anzeigen</button>
             </div>
+            <PruefungPanel db={db} zielId={aktiv.id} update={update} showToast={showToast} />
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
               <select value={prereqWahl} onChange={(e) => setPrereqWahl(e.target.value)}
                 style={{ padding: "6px 10px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12, maxWidth: 240 }}>

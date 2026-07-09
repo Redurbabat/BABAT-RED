@@ -107,6 +107,57 @@ function erzeugtZyklus(edges: LexisGraphEdge[], from: string, to: string): boole
   return gesehen.has(to);
 }
 
+/** Gibt den Knoten zurück, der auf diese Referenz (Wort/Grammatik/Prüfung) zeigt. */
+export function refKnoten(db: DB, refId: string): LexisGraphNode | undefined {
+  return getNodes(db).find((n) => n.ref?.refId === refId);
+}
+
+/** LX-013: JSON-Import {nodes, edges} — dedupliziert per id, validiert Grundfelder,
+ * verwaiste/zyklische Kanten werden übersprungen. */
+export function importiereGraphJson(text: string): { mutator: (db: DB) => void; anzahl: number } {
+  const roh = JSON.parse(text) as { nodes?: LexisGraphNode[]; edges?: LexisGraphEdge[] };
+  const nodes = (Array.isArray(roh.nodes) ? roh.nodes : [])
+    .filter((n) => n && typeof n.id === "string" && typeof n.title === "string" && typeof n.type === "string")
+    .slice(0, 500);
+  const edges = (Array.isArray(roh.edges) ? roh.edges : [])
+    .filter((e) => e && typeof e.id === "string" && typeof e.from === "string" && typeof e.to === "string" && typeof e.relation === "string")
+    .slice(0, 1000);
+  return {
+    anzahl: nodes.length,
+    mutator: (db: DB) => {
+      const g = graphInPlace(db);
+      const nIds = new Set(g.nodes.map((n) => n.id));
+      for (const n of nodes) if (!nIds.has(n.id)) { g.nodes.push({ ...n, tags: Array.isArray(n.tags) ? [...n.tags] : [] }); nIds.add(n.id); }
+      const eIds = new Set(g.edges.map((e) => e.id));
+      for (const e of edges) {
+        if (eIds.has(e.id) || e.from === e.to || !nIds.has(e.from) || !nIds.has(e.to)) continue;
+        if (e.relation === "prerequisite_of" && erzeugtZyklus(g.edges, e.from, e.to)) continue;
+        g.edges.push({ ...e });
+        eIds.add(e.id);
+      }
+    },
+  };
+}
+
+/** LX-014: Prüfung als Knoten (find-or-create über ref) + tests-Kante zum Ziel-Knoten. */
+export function verknuepfePruefung(p: { id: string; titel: string; date: string }, zielId: string) {
+  return (db: DB) => {
+    const g = graphInPlace(db);
+    let k = g.nodes.find((n) => n.ref?.art === "pruefung" && n.ref.refId === p.id);
+    if (!k) {
+      k = {
+        id: gid("lgn"), type: "pruefung", title: p.titel, description: "Prüfung am " + p.date.slice(0, 10),
+        language: "alle", level: "—", tags: ["pruefung"], mastery: 0,
+        ref: { art: "pruefung", refId: p.id }, createdAt: jetzt(), updatedAt: jetzt(),
+      };
+      g.nodes.push(k);
+    }
+    if (!g.edges.some((e) => e.from === k!.id && e.to === zielId && e.relation === "tests")) {
+      g.edges.push({ id: gid("lge"), from: k.id, to: zielId, relation: "tests", strength: "soft", explanation: `Prüfung „${p.titel}“ prüft dieses Thema` });
+    }
+  };
+}
+
 /** Start-DAG Kurmancî A1 einspielen — idempotent (nur wenn der Graph leer ist). */
 export function seedGraph() {
   return (db: DB) => {
