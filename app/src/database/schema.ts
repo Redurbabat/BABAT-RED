@@ -364,6 +364,7 @@ export interface RedMaxRatUrteil {
   icon: string;
   ampel: "gruen" | "gelb" | "rot";
   urteil: string; // Kurz-Einschätzung des Agenten
+  revidiert?: boolean; // 2. Beratungsrunde: Rat sah einen 🔴-Einwand und durfte widersprechen/bestätigen
 }
 export interface RedMaxRun {
   id: string;

@@ -643,6 +643,7 @@ function RatUrteilZeile({ u }: { u: RedMaxRatUrteil }) {
         <span style={{ fontSize: 13 }}>{ampel}</span>
         <span style={{ fontSize: 12 }}>{u.icon}</span>
         <b style={{ fontSize: 12 }}>{u.label}</b>
+        {u.revidiert && <span style={{ fontSize: 10, opacity: 0.6 }} title="Ein anderes Rats-Mitglied stoppte in Runde 1 — alle Rollen haben erneut Stellung genommen">🔁 2. Runde</span>}
       </div>
       <div style={{ fontSize: 11.5, opacity: 0.85, lineHeight: 1.45 }}>{u.urteil}</div>
     </div>
