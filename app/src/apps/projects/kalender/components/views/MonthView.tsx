@@ -1,0 +1,70 @@
+import type { DB, KalenderEvent } from "../../../../../database/schema";
+import { monthMatrix } from "../../services/KalenderGridService";
+import type { Feiertag } from "../../services/KalenderService";
+import { EventChip } from "../EventChip";
+
+const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+
+interface MonthViewProps {
+  db: DB;
+  year: number;
+  month: number;
+  events: KalenderEvent[];
+  holidays: Feiertag[];
+  onDayClick: (dateIso: string) => void;
+  onEventClick: (event: KalenderEvent) => void;
+}
+
+export function MonthView({ db, year, month, events, holidays, onDayClick, onEventClick }: MonthViewProps) {
+  const weeks = monthMatrix(year, month, events, holidays);
+
+  function catColor(id: string) {
+    return db.kategorien.find((k) => k.id === id)?.color || "var(--muted-c)";
+  }
+
+  return (
+    <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, overflow: "hidden" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", background: "var(--panel-2)" }}>
+        {WOCHENTAGE.map((w) => (
+          <div key={w} style={{ padding: 6, textAlign: "center", fontSize: 12, fontWeight: 700, opacity: 0.7 }}>
+            {w}
+          </div>
+        ))}
+      </div>
+      {weeks.map((week, wi) => (
+        <div key={wi} style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", borderTop: "1px solid #e5e4e7" }}>
+          {week.map((zelle) => (
+            <div
+              key={zelle.date}
+              onClick={() => onDayClick(zelle.date)}
+              style={{
+                minHeight: 84,
+                padding: 4,
+                cursor: "pointer",
+                opacity: zelle.inMonth ? 1 : 0.35,
+                background: zelle.isToday ? "var(--accent-a-10, rgba(56,189,248,0.12))" : zelle.isWeekend ? "var(--panel-2)" : "transparent",
+                borderRight: "1px solid #e5e4e7",
+                overflow: "hidden",
+              }}
+            >
+              <div style={{ fontSize: 12, fontWeight: zelle.isToday ? 800 : 500, marginBottom: 2 }}>
+                {+zelle.date.slice(8, 10)}
+              </div>
+              {zelle.holidays.map((h) => (
+                <div key={h.id} style={{ fontSize: 10, color: "#ef4444", marginBottom: 2 }} title={h.title}>
+                  🎌 {h.title}
+                </div>
+              ))}
+              {zelle.events.slice(0, 3).map((e) => (
+                <EventChip key={e.id} event={e} color={catColor(e.catId)} compact onClick={() => onEventClick(e)} />
+              ))}
+              {zelle.events.length > 3 && (
+                <div style={{ fontSize: 10, opacity: 0.6 }}>+{zelle.events.length - 3} weitere</div>
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -34,6 +34,13 @@ export function deleteEvent(id: string) {
   };
 }
 
+export function duplicateEvent(id: string) {
+  return (db: DB) => {
+    const e = db.kalender.find((x) => x.id === id);
+    if (e) db.kalender.push({ ...e, id: uid(), title: e.title + " (Kopie)" });
+  };
+}
+
 function addDays(d: Date, n: number): Date {
   const x = new Date(d);
   x.setDate(x.getDate() + n);

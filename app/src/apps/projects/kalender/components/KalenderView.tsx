@@ -7,23 +7,33 @@ import {
   addEvent,
   deleteEvent,
   updateEvent,
+  duplicateEvent,
   expandEvents,
   holidaysInRange,
   filterEvents,
   type NeuesEvent,
 } from "../services/KalenderService";
-import { iso, fmtDate } from "../../../../utils/date";
+import { monthMatrix, weekDays, addMonths, addWeeksToDate, addDaysToDate } from "../services/KalenderGridService";
+import { MonthView } from "./views/MonthView";
+import { WeekView } from "./views/WeekView";
+import { DayView } from "./views/DayView";
+import { YearView } from "./views/YearView";
+import { AgendaView } from "./views/AgendaView";
+import { EventForm } from "./EventForm";
+import { iso } from "../../../../utils/date";
 
 interface KalenderViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
 }
 
-const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
-  none: "Keine",
-  daily: "Täglich",
-  weekly: "Wöchentlich",
-  monthly: "Monatlich",
-  yearly: "Jährlich 🎂",
+type ViewMode = "tag" | "woche" | "monat" | "jahr" | "agenda";
+
+const VIEW_LABELS: Record<ViewMode, string> = {
+  tag: "Tag",
+  woche: "Woche",
+  monat: "Monat",
+  jahr: "Jahr",
+  agenda: "Agenda",
 };
 
 const EMPTY: NeuesEvent = {
@@ -41,30 +51,41 @@ const EMPTY: NeuesEvent = {
 
 export function KalenderView({ showToast }: KalenderViewProps) {
   const [db, update] = useDB();
+  const [view, setView] = useState<ViewMode>("monat");
+  const [anchor, setAnchor] = useState(iso(new Date()));
   const [form, setForm] = useState<NeuesEvent>(EMPTY);
   const [editId, setEditId] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
   const [query, setQuery] = useState("");
 
-  function catColor(id: string) {
-    return db.kategorien.find((k) => k.id === id)?.color || "var(--muted-c)";
-  }
-  function catName(id: string) {
-    return db.kategorien.find((k) => k.id === id)?.name || "–";
-  }
+  const anchorDate = new Date(anchor);
+  const year = anchorDate.getFullYear();
+  const month = anchorDate.getMonth();
 
-  function handleSave() {
-    if (!form.title) {
-      showToast("Bitte einen Titel eingeben.");
-      return;
+  function rangeForView(): { from: string; to: string } {
+    if (view === "tag") return { from: anchor, to: anchor };
+    if (view === "woche") {
+      const days = weekDays(anchor, [], []);
+      return { from: days[0].date, to: days[6].date };
     }
-    if (editId) update(updateEvent(editId, form));
-    else update(addEvent(form));
-    setForm(EMPTY);
-    setEditId(null);
-    showToast(editId ? "Eintrag aktualisiert!" : "Eintrag gespeichert!");
+    if (view === "jahr") return { from: `${year}-01-01`, to: `${year}-12-31` };
+    if (view === "agenda") return { from: iso(new Date()), to: iso(new Date(Date.now() + 365 * 86400000)) };
+    // monat: volle Griff-Matrix inkl. Rand aus Vor-/Folgemonat
+    const grid = monthMatrix(year, month, [], []);
+    return { from: grid[0][0].date, to: grid[5][6].date };
   }
 
-  function handleEdit(e: KalenderEvent) {
+  const { from, to } = rangeForView();
+  const expanded = expandEvents(db.kalender, from, to);
+  const holidays = db.settings.feiertage ? holidaysInRange(from, to) : [];
+
+  function openNew(date?: string, time?: string) {
+    setEditId(null);
+    setForm({ ...EMPTY, date: date || anchor, time: time || "" });
+    setShowForm(true);
+  }
+
+  function openEdit(e: KalenderEvent) {
     setEditId(e.id);
     setForm({
       title: e.title,
@@ -78,6 +99,20 @@ export function KalenderView({ showToast }: KalenderViewProps) {
       recurUntil: e.recurUntil,
       note: e.note,
     });
+    setShowForm(true);
+  }
+
+  function handleSave() {
+    if (!form.title) {
+      showToast("Bitte einen Titel eingeben.");
+      return;
+    }
+    if (editId) update(updateEvent(editId, form));
+    else update(addEvent(form));
+    setShowForm(false);
+    setEditId(null);
+    setForm(EMPTY);
+    showToast(editId ? "Eintrag aktualisiert!" : "Eintrag gespeichert!");
   }
 
   function handleDelete(id: string) {
@@ -85,19 +120,45 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     update(deleteEvent(id));
     if (editId === id) {
       setEditId(null);
+      setShowForm(false);
       setForm(EMPTY);
     }
   }
 
+  function handleDuplicate() {
+    if (!editId) return;
+    update(duplicateEvent(editId));
+    setShowForm(false);
+    setEditId(null);
+    setForm(EMPTY);
+    showToast("Eintrag dupliziert!");
+  }
+
+  function navigate(delta: number) {
+    if (view === "tag") setAnchor(addDaysToDate(anchor, delta));
+    else if (view === "woche") setAnchor(addWeeksToDate(anchor, delta));
+    else if (view === "jahr") setAnchor(iso(new Date(year + delta, month, 1)));
+    else {
+      const m = addMonths(year, month, delta);
+      setAnchor(iso(new Date(m.year, m.month, 1)));
+    }
+  }
+
   const today = iso(new Date());
-  const farFuture = iso(new Date(Date.now() + 365 * 86400000));
-  const expanded = expandEvents(db.kalender, today, farFuture);
-  const holidays = db.settings.feiertage ? holidaysInRange(today, farFuture) : [];
   const past = filterEvents(
     [...db.kalender].filter((e) => (e.endDate || e.date) < today),
     query,
   ).sort((a, b) => b.date.localeCompare(a.date));
-  const upcoming = filterEvents(expanded, query).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+  const upcomingAgenda = filterEvents(expanded, query).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+
+  const headerLabel =
+    view === "jahr"
+      ? String(year)
+      : view === "monat"
+        ? anchorDate.toLocaleDateString("de-DE", { month: "long", year: "numeric" })
+        : view === "agenda"
+          ? "Nächste 365 Tage"
+          : anchorDate.toLocaleDateString("de-DE", { day: "2-digit", month: "long", year: "numeric" });
 
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -109,124 +170,82 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         </div>
       </section>
 
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>{editId ? "✏️ Eintrag bearbeiten" : "＋ Neuer Eintrag"}</h3>
-        <input
-          placeholder="Titel (Was)"
-          value={form.title}
-          onChange={(e) => setForm({ ...form, title: e.target.value })}
-          style={{ width: "100%", marginBottom: 8 }}
-        />
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
-          <input type="date" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} placeholder="Bis (optional)" />
-          <input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
-          <input type="time" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} />
-        </div>
-        <input
-          placeholder="Ort"
-          value={form.ort}
-          onChange={(e) => setForm({ ...form, ort: e.target.value })}
-          style={{ width: "100%", marginBottom: 8 }}
-        />
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <select value={form.catId} onChange={(e) => setForm({ ...form, catId: e.target.value })}>
-            {db.kategorien.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.name}
-              </option>
-            ))}
-          </select>
-          <select value={form.recur} onChange={(e) => setForm({ ...form, recur: e.target.value as KalenderEvent["recur"] })}>
-            {Object.entries(RECUR_LABELS).map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-          {form.recur !== "none" && (
-            <input type="date" value={form.recurUntil} onChange={(e) => setForm({ ...form, recurUntil: e.target.value })} placeholder="Wiederholen bis" />
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 4 }}>
+          {view !== "agenda" && (
+            <>
+              <button onClick={() => navigate(-1)}>◀</button>
+              <button onClick={() => setAnchor(today)}>Heute</button>
+              <button onClick={() => navigate(1)}>▶</button>
+            </>
           )}
         </div>
-        <textarea
-          placeholder="Notiz"
-          value={form.note}
-          onChange={(e) => setForm({ ...form, note: e.target.value })}
-          style={{ width: "100%", marginBottom: 8 }}
-        />
-        <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={handleSave}>💾 Speichern</button>
-          {editId && (
+        <strong style={{ flex: 1 }}>{headerLabel}</strong>
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+          {(Object.keys(VIEW_LABELS) as ViewMode[]).map((v) => (
             <button
-              onClick={() => {
-                setEditId(null);
-                setForm(EMPTY);
-              }}
+              key={v}
+              onClick={() => setView(v)}
+              style={{ fontWeight: view === v ? 800 : 400, opacity: view === v ? 1 : 0.7 }}
             >
-              Abbrechen
+              {VIEW_LABELS[v]}
             </button>
-          )}
-        </div>
-      </div>
-
-      <input
-        placeholder="🔍 Suchen..."
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        style={{ width: "100%" }}
-      />
-
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Anstehend ({upcoming.length})</h3>
-        {upcoming.length === 0 && holidays.length === 0 && <p>Keine anstehenden Einträge.</p>}
-        {upcoming.map((e) => (
-          <div
-            key={e.id + e.date}
-            style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 8 }}
-          >
-            <span style={{ width: 10, height: 34, borderRadius: 5, background: catColor(e.catId) }} />
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 700 }}>{e.title}</div>
-              <div style={{ fontSize: 12, opacity: 0.7 }}>
-                {fmtDate(e.date)}
-                {e.endDate && e.endDate !== e.date ? ` – ${fmtDate(e.endDate)}` : ""}
-                {e.time ? ` · ${e.time}` : ""}
-                {e.ort ? ` · ${e.ort}` : ""}
-                {" · "}
-                {catName(e.catId)}
-                {e.recur !== "none" ? ` · 🔁 ${RECUR_LABELS[e.recur]}` : ""}
-              </div>
-            </div>
-            <button onClick={() => handleEdit(e)}>✏️</button>
-            <button onClick={() => handleDelete(e.id)}>✕</button>
-          </div>
-        ))}
-        {holidays.map((h) => (
-          <div
-            key={h.id}
-            style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 8, opacity: 0.7 }}
-          >
-            <span style={{ width: 10, height: 34, borderRadius: 5, background: "#ef4444" }} />
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 700 }}>{h.title}</div>
-              <div style={{ fontSize: 12, opacity: 0.7 }}>{fmtDate(h.date)} · Feiertag</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {past.length > 0 && (
-        <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, opacity: 0.7 }}>
-          <h3 style={{ marginTop: 0 }}>Vergangen ({past.length})</h3>
-          {past.slice(0, 10).map((e) => (
-            <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
-              <span style={{ width: 10, height: 24, borderRadius: 5, background: catColor(e.catId) }} />
-              <div style={{ flex: 1 }}>{e.title}</div>
-              <div style={{ fontSize: 12 }}>{fmtDate(e.date)}</div>
-              <button onClick={() => handleDelete(e.id)}>✕</button>
-            </div>
           ))}
         </div>
+        <button onClick={() => openNew()}>＋ Neuer Termin</button>
+      </div>
+
+      {showForm && (
+        <EventForm
+          db={db}
+          form={form}
+          editId={editId}
+          onChange={setForm}
+          onSave={handleSave}
+          onCancel={() => {
+            setShowForm(false);
+            setEditId(null);
+            setForm(EMPTY);
+          }}
+          onDuplicate={handleDuplicate}
+        />
+      )}
+
+      {view === "agenda" && (
+        <input
+          placeholder="🔍 Suchen..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          style={{ width: "100%" }}
+        />
+      )}
+
+      {view === "monat" && (
+        <MonthView db={db} year={year} month={month} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEdit} />
+      )}
+      {view === "woche" && (
+        <WeekView db={db} dateIso={anchor} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEdit} />
+      )}
+      {view === "tag" && (
+        <DayView db={db} dateIso={anchor} events={expanded} onHourClick={(h) => openNew(anchor, String(h).padStart(2, "0") + ":00")} onEventClick={openEdit} />
+      )}
+      {view === "jahr" && (
+        <YearView
+          year={year}
+          events={expanded}
+          holidays={holidays}
+          onMonthClick={(m) => {
+            setAnchor(iso(new Date(year, m, 1)));
+            setView("monat");
+          }}
+          onDayClick={(d) => {
+            setAnchor(d);
+            setView("tag");
+          }}
+        />
+      )}
+      {view === "agenda" && (
+        <AgendaView db={db} upcoming={upcomingAgenda} past={past} holidays={holidays} onEdit={openEdit} onDelete={handleDelete} />
       )}
     </div>
   );
