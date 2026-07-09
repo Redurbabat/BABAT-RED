@@ -1106,6 +1106,10 @@ export interface FinanzenState {
   /** Kategorien, die als Fixkosten markiert sind (Miete, Versicherung …) —
    * für die Fix-vs-Variabel-Aufteilung in der Analyse. Optional/additiv. */
   kategorienFix?: Record<string, boolean>;
+  /** Eigene Kategorien für EINNAHMEN (Gehalt, Dividenden …) — getrennt von
+   * den Ausgaben-Kategorien. Optional/additiv; Fallback = EINNAHMEN_STANDARD
+   * im FinanzenService (alte Einträge mit Ausgaben-Kategorien bleiben gültig). */
+  einnahmenKategorien?: string[];
 }
 
 export interface Schuld {

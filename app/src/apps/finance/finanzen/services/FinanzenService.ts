@@ -4,6 +4,26 @@ import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
 import { erkenneKategorie, lerneKategorie } from "./KategorieEngine";
 
+/** Standard-Einnahmen-Kategorien (Wunschliste: Gehalt/Nebeneinkünfte/
+ * Dividenden/Zinsen/Cashback/Sonstiges) — Nutzer kann eigene ergänzen. */
+export const EINNAHMEN_STANDARD = ["Gehalt", "Nebeneinkünfte", "Dividenden", "Zinsen", "Cashback", "Sonstige Einnahmen"];
+
+export function einnahmenKategorien(db: DB): string[] {
+  const eigene = db.finanzen.einnahmenKategorien;
+  return eigene && eigene.length ? eigene : EINNAHMEN_STANDARD;
+}
+
+export function addEinnahmenKategorie(kat: string) {
+  return (db: DB) => {
+    const k = kat.trim();
+    if (!k) return;
+    if (!db.finanzen.einnahmenKategorien || !db.finanzen.einnahmenKategorien.length) {
+      db.finanzen.einnahmenKategorien = [...EINNAHMEN_STANDARD];
+    }
+    if (!db.finanzen.einnahmenKategorien.includes(k)) db.finanzen.einnahmenKategorien.push(k);
+  };
+}
+
 export interface NeuerFinanzEintrag {
   betrag: number;
   typ: "ein" | "aus";

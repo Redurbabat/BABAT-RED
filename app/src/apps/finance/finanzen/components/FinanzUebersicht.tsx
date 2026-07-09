@@ -10,6 +10,7 @@ import {
   setBudget,
   computeTotals,
   vorschlagFuer,
+  einnahmenKategorien,
   type NeuerFinanzEintrag,
 } from "../services/FinanzenService";
 import { konten, KONTO_ICONS } from "../services/KontenService";
@@ -37,8 +38,16 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
   const gefiltert = kontoFilter
     ? eintraege.filter((e) => (kontoFilter === "__ohne" ? !e.kontoId : e.kontoId === kontoFilter))
     : eintraege;
-  // Live-Kategorie-Vorschlag aus der Notiz (gelernt > Regeln > Händler-Erkennung)
-  const vorschlag = !editId && note.trim().length >= 3 ? vorschlagFuer(note, db) : null;
+  // Getrennte Kategorien-Listen: Einnahmen (Gehalt/Dividenden …) vs. Ausgaben
+  const katListe = typ === "ein" ? einnahmenKategorien(db) : db.finanzen.kategorien;
+  // Live-Kategorie-Vorschlag aus der Notiz (nur Ausgaben — die Händler-Erkennung ist Ausgaben-orientiert)
+  const vorschlag = !editId && typ === "aus" && note.trim().length >= 3 ? vorschlagFuer(note, db) : null;
+
+  function wechsleTyp(neu: "ein" | "aus") {
+    setTyp(neu);
+    const liste = neu === "ein" ? einnahmenKategorien(db) : db.finanzen.kategorien;
+    if (!liste.includes(kat)) setKat(liste[0] ?? "Sonstiges");
+  }
 
   function formularLeeren() {
     setBetragInput("");
@@ -124,14 +133,15 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             value={betrag}
             onChange={(e) => setBetragInput(e.target.value)}
           />
-          <select value={typ} onChange={(e) => setTyp(e.target.value as "ein" | "aus")}>
+          <select value={typ} onChange={(e) => wechsleTyp(e.target.value as "ein" | "aus")}>
             <option value="aus">💸 Ausgabe</option>
             <option value="ein">💰 Einnahme</option>
           </select>
           <select value={kat} onChange={(e) => setKat(e.target.value)}>
-            {db.finanzen.kategorien.map((k) => (
+            {katListe.map((k) => (
               <option key={k}>{k}</option>
             ))}
+            {!katListe.includes(kat) && <option value={kat}>{kat}</option>}
           </select>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           <input
