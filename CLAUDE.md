@@ -604,6 +604,15 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Transkript-Vorschau → neueNotiz mit #audio; Audio NIE an Cloud-KI, ehrlicher
   „nicht verbunden"-Fallback). E2E: Nav komplett KU + Reload-persistent; Mock-Whisper
   Transkript→Notiz.
+- **Qualitäts-Wellen 20–21 (gleiche Session, PRs #312–#313, aus der 100er-Qualitätsliste):**
+  Kuratierung: ~70 der 100 Punkte existierten schon. Neu: 👉 **heute-Widget** (STANDARD
+  Pos. 1 — „Was jetzt?" aus Life-GPS-Top-Etappe + Prüfung/fällige Karten/Termine/Todos/
+  Budget-Warnung, reine Komposition) · ⚡ **schnell-Widget** (Notiz→Inbox, Aufgabe→Fokus,
+  Ausgabe→Finanzen via vorhandene Mutatoren) · 💾 **backup-Widget** (lastBackup-Anzeige,
+  ⚠️ ab 7 Tagen, Voll-JSON-Download — Tresor bleibt chiffriert) · ⭐ **Favoriten-Reihe**
+  (settings/favoriten.ts localStorage max 8, Stern im Modul-Manager, Icon-Reihe in der
+  Shell-Sidebar, `alleTabsMitMeta()`-Helper in navigationRegistry). ⚠️ Dashboard-Widgets
+  haben KEIN showToast — Widgets mit Feedback nutzen Inline-Status.
 
 ## graphify
 

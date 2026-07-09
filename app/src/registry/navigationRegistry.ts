@@ -238,3 +238,13 @@ export function domainHome(d: NavDomain): TabId {
 export function domainVonTab(tab: TabId): NavDomain {
   return DOMAINS.find((d) => d.module.some((m) => m.tab === tab)) ?? DOMAINS[0];
 }
+
+/** ⭐ Lookup Tab → {label, icon} über alle Domänen (für Favoriten-Reihe u. a.). */
+let tabMetaCache: Partial<Record<TabId, NavModul>> | null = null;
+export function alleTabsMitMeta(): Partial<Record<TabId, NavModul>> {
+  if (!tabMetaCache) {
+    tabMetaCache = {};
+    for (const d of DOMAINS) for (const m of d.module) tabMetaCache[m.tab] = m;
+  }
+  return tabMetaCache;
+}
