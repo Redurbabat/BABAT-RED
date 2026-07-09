@@ -16,6 +16,11 @@ import { EventContextPanel } from "./EventContextPanel";
 import { ReminderPicker } from "./ReminderPicker";
 import { PostponeButtons } from "./PostponeButtons";
 import { EventStatusToggle } from "./EventStatusToggle";
+import { LocationMapLinkButton } from "./LocationMapLinkButton";
+import { EventUrlField } from "./EventUrlField";
+import { DurationEstimatorHint } from "./DurationEstimatorHint";
+import { SingleEventIcsButton } from "./SingleEventIcsButton";
+import { schaetzeDauer } from "../services/DurationEstimatorService";
 
 interface KalenderEventFormBlockProps {
   db: DB;
@@ -66,17 +71,24 @@ export function KalenderEventFormBlock({
         </div>
       )}
       <EventForm db={db} form={form} editId={editId} onChange={onChange} onSave={onSave} onCancel={onCancel} onDuplicate={onDuplicate} />
+      <DurationEstimatorHint geschaetzteDauer={schaetzeDauer(db.kalender, form.title)} />
       <EventChecklist notiz={form.note} onChange={(neueNotiz) => onChange({ ...form, note: neueNotiz })} />
       <EventColorPicker value={form.farbe} onChange={(farbe) => onChange({ ...form, farbe })} />
+      <EventUrlField value={form.url} onChange={(url) => onChange({ ...form, url })} />
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <ReminderPicker value={form.erinnerungMin} onChange={(erinnerungMin) => onChange({ ...form, erinnerungMin })} />
         <PostponeButtons datum={form.date} onPostpone={(neuesDatum) => onChange({ ...form, date: neuesDatum })} />
+        <LocationMapLinkButton ort={form.ort} />
       </div>
       {editId && (
         <>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <PinButton gepinnt={gepinnt} onToggle={onTogglePin} />
             <ShareEventButton event={form} onShared={onShared} />
+            {(() => {
+              const original = db.kalender.find((e) => e.id === editId);
+              return original ? <SingleEventIcsButton event={original} /> : null;
+            })()}
           </div>
           {form.date < today && (
             <EventStatusToggle status={form.status} onChange={(status) => onChange({ ...form, status })} />

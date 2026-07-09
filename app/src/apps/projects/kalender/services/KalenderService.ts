@@ -16,6 +16,7 @@ export interface NeuesEvent {
   farbe?: string;
   erinnerungMin?: number;
   status?: KalenderEvent["status"];
+  url?: string;
 }
 
 export function addEvent(input: NeuesEvent) {

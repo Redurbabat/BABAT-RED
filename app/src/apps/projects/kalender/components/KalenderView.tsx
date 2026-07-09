@@ -9,6 +9,7 @@ import { remapKategorienFarben } from "../services/ColorblindPaletteService";
 import { comparePeriods, type PeriodenVergleich } from "../services/PeriodComparisonService";
 import { findeVerknuepfungen } from "../services/EventContextService";
 import type { DatumsBereich } from "../services/DateRangeFilterService";
+import { fuegeMeilensteinHinzu, entferneMeilenstein } from "../services/CustomMilestoneService";
 import { useKalenderExportImport } from "../hooks/useKalenderExportImport";
 import { useKalenderData } from "../hooks/useKalenderData";
 import { useKalenderFormActions } from "../hooks/useKalenderFormActions";
@@ -31,6 +32,7 @@ import { SmartSearchBar } from "./SmartSearchBar";
 import { SearchHistoryWidget } from "./SearchHistoryWidget";
 import { SplitMonthView } from "./SplitMonthView";
 import { UpcomingEventExtras } from "./UpcomingEventExtras";
+import { KalenderGlobalExtras } from "./KalenderGlobalExtras";
 import { PrintWeekButton } from "./PrintWeekButton";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
@@ -110,6 +112,15 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     balance,
     leereZeitspannen,
     zuletztGeoeffnet,
+    tagWolke,
+    wochenendCountdown,
+    tagesRandTermine,
+    freiesteStunde,
+    meilensteine,
+    serien,
+    naechsterFeiertag,
+    stundenDichte,
+    wortHaeufigkeiten,
   } = useKalenderData({
     db,
     view,
@@ -166,6 +177,10 @@ export function KalenderView({ showToast }: KalenderViewProps) {
       setForm(EMPTY);
     },
   });
+
+  function handleAddMeilenstein(name: string, datum: string) {
+    update(fuegeMeilensteinHinzu(name, datum, crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)));
+  }
 
   function handleSelectOrt(ort: string) {
     setForm((f) => ({ ...f, ort }));
@@ -353,6 +368,14 @@ export function KalenderView({ showToast }: KalenderViewProps) {
       />
 
       {upcomingHolidays.length > 0 && <UpcomingHolidaysWidget holidays={upcomingHolidays} today={today} />}
+      <KalenderGlobalExtras
+        wochenendCountdown={wochenendCountdown}
+        meilensteine={meilensteine}
+        heute={today}
+        naechsterFeiertag={naechsterFeiertag}
+        onAddMeilenstein={handleAddMeilenstein}
+        onRemoveMeilenstein={(id) => update(entferneMeilenstein(id))}
+      />
 
       {view === "agenda" && (
         <>
@@ -388,6 +411,8 @@ export function KalenderView({ showToast }: KalenderViewProps) {
           streak={streak}
           knappeUebergaenge={knappeUebergaenge}
           zuletztGeoeffnetIds={zuletztGeoeffnet}
+          tagesRandTermine={tagesRandTermine}
+          freiesteStunde={freiesteStunde}
           onHourClick={(h) => openNew(anchor, String(h).padStart(2, "0") + ":00")}
           onEventClick={openEditGuarded}
           onSelectOrt={handleSelectOrt}
@@ -429,6 +454,10 @@ export function KalenderView({ showToast }: KalenderViewProps) {
           monatsAufschluesselung={monatsAufschluesselung}
           balance={balance}
           leereZeitspannen={leereZeitspannen}
+          tagWolke={tagWolke}
+          stundenDichte={stundenDichte}
+          wortHaeufigkeiten={wortHaeufigkeiten}
+          serien={serien}
           onNavigate={(d, v) => {
             setAnchor(d);
             setView(v);

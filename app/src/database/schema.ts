@@ -69,12 +69,16 @@ export interface Settings {
   kalenderGepinnt?: string[];
   /** Zuletzt geöffnete Kalender-Event-IDs, neueste zuerst (Cap 8). Additiv/optional. */
   kalenderZuletztGeoeffnet?: string[];
+  /** Frei definierte Kalender-Meilensteine (Name+Zieldatum). Additiv/optional. */
+  kalenderMeilensteine?: { id: string; name: string; datum: string }[];
 }
 
 export interface Kategorie {
   id: string;
   name: string;
   color: string;
+  /** Optionales Emoji-Icon. Additiv/optional. */
+  icon?: string;
 }
 
 export interface FinanzEintrag {
@@ -1099,6 +1103,8 @@ export interface KalenderEvent {
   status?: "erledigt" | "verpasst";
   /** Übersprungene Vorkommen einer Wiederholungsserie (ISO-Daten). Additiv/optional. */
   ausnahmen?: string[];
+  /** Optionaler Link (Video-Call/Website). Additiv/optional. */
+  url?: string;
 }
 
 export interface BaustelleEintrag {

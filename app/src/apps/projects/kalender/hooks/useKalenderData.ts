@@ -35,6 +35,15 @@ import { berechneBalance } from "../services/WorkLifeBalanceService";
 import { findeLeereZeitspannen } from "../services/EmptyDaysFinderService";
 import { leseZuletztGeoeffnet } from "../services/RecentEventsService";
 import { filterNachDatumsBereich, type DatumsBereich } from "../services/DateRangeFilterService";
+import { berechneTagWolke } from "../services/TagCloudService";
+import { berechneWochenendCountdown } from "../services/TimeUntilWeekendService";
+import { findeTagesRandTermine } from "../services/DayBoundaryEventsService";
+import { findeFreiesteStunde } from "../services/SchedulingSuggestionService";
+import { leseMeilensteine } from "../services/CustomMilestoneService";
+import { listeWiederholungsserien } from "../services/RecurringSeriesOverviewService";
+import { findeNaechstenFeiertag } from "../services/NearestHolidayService";
+import { berechneStundenDichte } from "../services/EventDensityPerHourService";
+import { berechneWortHaeufigkeiten } from "../services/TitleWordFrequencyService";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 
@@ -150,6 +159,16 @@ export function useKalenderData(p: Params) {
   const balance = view === "statistik" ? berechneBalance(expanded, db.kategorien) : { arbeitAnzahl: 0, privatAnzahl: 0, arbeitAnteil: 50 };
   const leereZeitspannen = view === "statistik" ? findeLeereZeitspannen(db.kalender, `${year}-01-01`, `${year}-12-31`) : [];
   const zuletztGeoeffnet = leseZuletztGeoeffnet(db);
+  const tagWolke = berechneTagWolke(tagListe);
+  const wochenendCountdown = berechneWochenendCountdown(today);
+  const tagesRandTermine = view === "tag" ? findeTagesRandTermine(expanded, anchor) : { erster: null, letzter: null };
+  const vor14Tagen = iso(new Date(new Date(today).getTime() - 14 * 86400000));
+  const freiesteStunde = view === "tag" ? findeFreiesteStunde(db.kalender, vor14Tagen, today) : null;
+  const meilensteine = leseMeilensteine(db);
+  const serien = view === "statistik" ? listeWiederholungsserien(db.kalender) : [];
+  const naechsterFeiertag = findeNaechstenFeiertag(upcomingHolidays, today);
+  const stundenDichte = view === "statistik" ? berechneStundenDichte(expanded) : [];
+  const wortHaeufigkeiten = view === "statistik" ? berechneWortHaeufigkeiten(db.kalender) : [];
 
   const headerLabel =
     view === "jahr" || view === "statistik"
@@ -192,5 +211,14 @@ export function useKalenderData(p: Params) {
     balance,
     leereZeitspannen,
     zuletztGeoeffnet,
+    tagWolke,
+    wochenendCountdown,
+    tagesRandTermine,
+    freiesteStunde,
+    meilensteine,
+    serien,
+    naechsterFeiertag,
+    stundenDichte,
+    wortHaeufigkeiten,
   };
 }
