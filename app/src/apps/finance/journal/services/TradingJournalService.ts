@@ -1,4 +1,5 @@
 import type { DB, TradeEintrag } from "../../../../database/schema";
+import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
 
 /* ============================================================
@@ -77,6 +78,9 @@ export function loescheTrade(id: string) {
   return (db: DB) => {
     const arr = tradesInPlace(db);
     const i = arr.findIndex((x) => x.id === id);
-    if (i >= 0) arr.splice(i, 1);
+    if (i >= 0) {
+      inPapierkorb("trade", String(arr[i].symbol ?? ""), arr[i]);
+      arr.splice(i, 1);
+    }
   };
 }
