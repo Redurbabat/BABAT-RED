@@ -2,6 +2,7 @@ import type { DB } from "../../../../database/schema";
 import type { TabId } from "../../../../app/redOsSpaces";
 import { iso, fmtDate } from "../../../../utils/date";
 import { calcBMI } from "./GesundheitService";
+import { calcStreak } from "../../../projects/gewohnheiten/services/GewohnheitenService";
 
 /* ============================================================
  * ♡ RED Health OS — leitet ECHTE Health-Kennzahlen aus den
@@ -63,7 +64,7 @@ export function berechneHealthOs(db: DB): HealthOsStand {
   // --- Gewohnheiten / Challenges ---
   const habitsDone = habits.filter((h) => (h.checks || []).includes(heute)).length;
   const habitScore = habits.length ? clamp((habitsDone / habits.length) * 100) : 70;
-  const besteStreak = habits.reduce((max, h) => Math.max(max, aktuelleStreak(h.checks || [])), 0);
+  const besteStreak = habits.reduce((max, h) => Math.max(max, calcStreak(h)), 0);
 
   // --- Today Score & Recovery (transparent gemittelt) ---
   const todayScore = Math.round((waterScore + habitScore + sleepScore) / 3);
@@ -155,20 +156,4 @@ export function berechneHealthOs(db: DB): HealthOsStand {
   ];
 
   return { todayScore, waterScore, habitScore, sleepScore, recoveryMode, waterToday, briefing, karten };
-}
-
-/** Aktuelle Tages-Serie einer Gewohnheit (aufeinanderfolgende Tage bis heute/gestern). */
-function aktuelleStreak(checks: string[]): number {
-  if (!checks.length) return 0;
-  const set = new Set(checks);
-  const heute = iso(new Date());
-  const gestern = iso(new Date(Date.now() - 86400000));
-  let cursor = set.has(heute) ? new Date() : set.has(gestern) ? new Date(Date.now() - 86400000) : null;
-  if (!cursor) return 0;
-  let streak = 0;
-  while (set.has(iso(cursor))) {
-    streak++;
-    cursor = new Date(cursor.getTime() - 86400000);
-  }
-  return streak;
 }

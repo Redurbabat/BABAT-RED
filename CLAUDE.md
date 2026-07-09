@@ -794,6 +794,28 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `MemorySucheService` auf BM25 umstellen, Vitest-Einführung (braucht kurze Rückfrage —
   neue Dependency), RedCeoService 2. Beratungsrunde bei 🔴, Fehler-Taxonomie am `kiChat`.
 
+- **Session 2026-07-09 „Website-Vollaudit + 500 Ideen":** Nutzer-Auftrag „gesamte
+  Webseite analysieren, Bugs finden, doppelte Karten, alles verbessern + 500 Ideen".
+  Zwei systematische Audits (12 Bug-Muster über 583 Dateien, alle 163 useMemo einzeln;
+  UX/Duplikate) → **`docs/research/RED_AUDIT_WEBSEITE_2026-07-09.md`** (5 Bug- + 15
+  UX-Funde mit Status) + **`docs/blueprint/BABAT_RED_500_IDEEN.md`** (500 Ideen, 20
+  Bereiche à 25, Tags ⚡/🏗/🔮/✅). 16 Fixes umgesetzt: ⚠️ **UTC/Lokal-Datums-Mix**
+  (nur die 3 belegten Inkonsistenz-Paare auf `utils/date.iso()` = LOKALE Tagesgrenze:
+  ChallengeService, GesundheitWoche-Achse, LexisService.isoHeute; Leit-Kommentar an
+  `iso()`; Rest der ~35 UTC-Stellen je Bereich in sich konsistent → 500er-Liste #321) ·
+  Chat-Race `find(...)!` nach await (RedAiView/ReberChat: Guard + Leeren disabled) ·
+  RedLexisGraph stale Memos (`[nodes]`→`[db]` — getNodes = geteilte Ref!) · WissenView
+  seedVorlagen Render→useEffect · Arena-pointerdown-Cleanup · **`regexEscape()` NEU in
+  utils/text** (Sprachlabor-Crash bei Wörtern mit `(`; LexisSchreiben umgestellt) ·
+  Sprachlabor-TTS auf sprachbewussten AudioService (Kurdisch nicht mehr mit de-DE) ·
+  Kalender: Hero-ICS-Doppel raus + downloadBlob→portabel · EINE tolerante `calcStreak`
+  (heute offen → ab gestern; HealthOsService delegiert) · Nav: settings/einstellungen-
+  Doppel raus, council=„Übersicht"/rat=„Rat" entkreuzt, anatomy-Doppel raus ·
+  Intima-Doppelfrage ersetzt · 3 aria-labels · kurmanci.json 17293→17289 dedupe +
+  merge-wiktionary.py End-Dedupe. Konsolidierungen (mische/QuizRunner/Heatmaps/
+  CSV-Parser) bewusst verschoben (kleine Einzel-PRs, in 500er-Liste). E2E: eigener
+  Fix-Test 7/7 + Smoke 27 Tabs/5 Flows grün; sw.js v68.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

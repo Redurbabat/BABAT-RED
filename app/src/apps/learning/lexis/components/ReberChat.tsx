@@ -91,7 +91,10 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
       const verlauf: ChatMessage[] = nachrichten.map((n) => ({ role: n.rolle === "user" ? "user" : "assistant", content: n.text }));
       const { text: antwort, echteKi } = await chatMitAgent(snap, agentMitStand, verlauf, t, (bisher) => setLaufend(bisher));
       update((d: DB) => {
-        const c = ros(d).chats.find((x) => x.agentId === "reber")!;
+        const r = ros(d);
+        // Guard: Chat kann während des await geleert worden sein
+        let c = r.chats.find((x) => x.agentId === "reber");
+        if (!c) { c = { agentId: "reber", nachrichten: [] }; r.chats = [...r.chats, c]; }
         c.nachrichten = [...c.nachrichten, { rolle: "agent", text: antwort, zeit: new Date().toISOString() }];
       });
       if (!echteKi) showToast("🦁 RED Lexis antwortet im Vorlagen-Modus — API-Key im RED-AI-Panel schaltet echte KI frei.");

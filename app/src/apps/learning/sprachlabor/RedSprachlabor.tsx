@@ -4,12 +4,14 @@ import type { TabId } from "../../../app/redOsSpaces";
 import type { LexisWort } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseLexis, lexisBonusXp } from "../lexis/services/LexisService";
-import { sprich, sprachAusgabeVerfuegbar } from "../../ai/voice/VoiceService";
+import { sprich, ttsVerfuegbar } from "../lexis/services/AudioService";
+import { regexEscape } from "../../../utils/text";
 
 /* ============================================================
  * 🎧 RED Sprachlabor — Hörquiz + Satz-Trainer über deine LEXIS-Wörter.
  * Hörquiz: RED spricht das Wort, du wählst die Bedeutung. Satz-Trainer:
- * Lücke im Beispielsatz füllen. Reuse: LexisService + VoiceService.
+ * Lücke im Beispielsatz füllen. Reuse: LexisService + AudioService
+ * (sprachbewusstes TTS — Kurmancî nicht mit deutscher Stimme vorlesen).
  * ============================================================ */
 
 const AKZENT = "#2dd4bf";
@@ -27,6 +29,7 @@ export function RedSprachlabor({ showToast, onNavigate }: {
 }) {
   const [db] = useDB();
   const [modus, setModus] = useState<Modus>("hoeren");
+  const sprache = leseLexis(db).aktiv;
   const woerter = useMemo(() => {
     const l = leseLexis(db);
     return (l.sprachen[l.aktiv]?.woerter ?? []).filter((w) => w.wort && w.uebers);
@@ -58,13 +61,13 @@ export function RedSprachlabor({ showToast, onNavigate }: {
             <button key={m} className={modus === m ? "wow-btn" : "wow-chip"} onClick={() => setModus(m)} style={modus === m ? { fontWeight: 700 } : undefined}>{l}</button>
           ))}
         </div>
-        {modus === "hoeren" ? <Hoerquiz woerter={woerter} showToast={showToast} /> : <SatzTrainer woerter={woerter} showToast={showToast} />}
+        {modus === "hoeren" ? <Hoerquiz woerter={woerter} sprache={sprache} showToast={showToast} /> : <SatzTrainer woerter={woerter} showToast={showToast} />}
       </div>
     </div>
   );
 }
 
-function Hoerquiz({ woerter, showToast }: { woerter: LexisWort[]; showToast: (m: string) => void }) {
+function Hoerquiz({ woerter, sprache, showToast }: { woerter: LexisWort[]; sprache: string; showToast: (m: string) => void }) {
   const [, update] = useDB();
   const [n, setN] = useState(0);
   const runde = useMemo(() => {
@@ -85,10 +88,10 @@ function Hoerquiz({ woerter, showToast }: { woerter: LexisWort[]; showToast: (m:
     <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
       <div style={{ fontSize: 12, opacity: 0.6 }}>Was bedeutet dieses Wort?</div>
       <button className="wow-btn" style={{ fontSize: 22, margin: "12px 0", fontWeight: 700 }}
-        onClick={() => sprich(runde.ziel.wort)} disabled={!sprachAusgabeVerfuegbar()} aria-label="Wort anhören">
+        onClick={() => sprich(runde.ziel.wort, sprache)} disabled={!ttsVerfuegbar()} aria-label="Wort anhören">
         🔊 {runde.ziel.wort}
       </button>
-      {!sprachAusgabeVerfuegbar() && <div style={{ fontSize: 11.5, opacity: 0.6 }}>(Sprachausgabe in diesem Browser nicht verfügbar — Wort steht oben.)</div>}
+      {!ttsVerfuegbar() && <div style={{ fontSize: 11.5, opacity: 0.6 }}>(Sprachausgabe in diesem Browser nicht verfügbar — Wort steht oben.)</div>}
       <div style={{ display: "grid", gap: 8, maxWidth: 380, margin: "12px auto 0" }}>
         {runde.optionen.map((o) => {
           const richtig = gewaehlt && o === runde.ziel.uebers;
@@ -117,7 +120,7 @@ function SatzTrainer({ woerter, showToast }: { woerter: LexisWort[]; showToast: 
     return <div className="wow-card" style={{ padding: 18, opacity: 0.75 }}>Keine Beispielsätze vorhanden. Ergänze in RED Lexis Beispielsätze, um hier Lücken zu üben.</div>;
   }
   const wort = mitSatz[n % mitSatz.length];
-  const luecke = wort.bsp.replace(new RegExp(wort.wort, "i"), "_____");
+  const luecke = wort.bsp.replace(new RegExp(regexEscape(wort.wort), "i"), "_____");
   const korrekt = eingabe.trim().toLowerCase() === wort.wort.toLowerCase();
 
   const pruefen = () => {

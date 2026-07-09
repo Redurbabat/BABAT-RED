@@ -1,0 +1,551 @@
+# BABAT RED — 500 Verbesserungen & Ideen (kuratiert, 2026-07-09)
+
+> Auftrag: „500 Verbesserungen oder Ideen". Kompakt, je 1 Zeile, 20 Bereiche × 25.
+> Tags: ⚡ Quick-Win (S, ohne KI) · 🏗 Ausbau (M/L) · 🔮 Future/Entscheid · ✅ existiert
+> schon (ehrlich markiert — nur verbessern, nicht doppeln). Reihenfolge ≠ Priorität.
+> Regeln bleiben: local-first, additiv, keine Fremd-Dependencies ohne Entscheid,
+> Privates (Tresor/Tagebuch/Intima) nie an KI.
+
+## A · Dashboard & Heute (1–25)
+1. ⚡ Widget „Nächste 3 Aktionen" aus RED Path direkt aufs Dashboard
+2. ⚡ Begrüßung mit Tagesphase („Guten Morgen, Redur") + Datum in Kurmancî umschaltbar
+3. ⚡ Widget-Reihenfolge per Drag&Drop (heute ↑↓-Buttons)
+4. ⚡ „Fokus des Tages" manuell pinnen (1 Aufgabe groß)
+5. ⚡ Dashboard-Dichte-Modus: kompakt/komfortabel
+6. ⚡ Widget „Zuletzt besucht" (letzte 5 Tabs)
+7. ⚡ Uhr/Countdown-Widget zur nächsten Prüfung/Termin
+8. 🏗 Morgen-Vorschau: „So sieht morgen aus" (Termine+fällig) abends ab 18 Uhr
+9. ⚡ Konfetti nur bei echten Meilensteinen (LifeScore-Stufe, 100-Wörter)
+10. ⚡ Widget-Fehlerrahmen: kaputtes Widget zeigt Fehlerkarte statt Leere (ErrorBoundary je Widget)
+11. 🏗 „Wochen-Radar": 7-Tage-Balken je Lebensbereich (Lernen/Finanzen/Health)
+12. ⚡ Zitat-Widget aus Vanilla-ZITATE[] auch in React (Tag-des-Jahres)
+13. ⚡ Schnellerfassung: auch Termin (Datum-Parser „morgen 14:00")
+14. 🏗 Sprach-Schnellerfassung (bestehendes starteHoeren) als Dashboard-Mikro
+15. ⚡ Widget „Offene Entscheidungen" (Decision Journal zählt)
+16. ⚡ Klick auf Status-Kachel springt in den Bereich (überall konsistent)
+17. 🏗 Dashboard-Profile: „Morgen"/„Arbeit"/„Abend" umschaltbare Widget-Sets
+18. ⚡ Netzstatus-Chip (offline/online, SW-Version) im Footer
+19. ⚡ „Heute gelernt"-Zusammenfassung abends (Wörter/Karten/Minuten)
+20. 🏗 Wetter: 3-Tage-Verlauf + Regenwarnung für Baustelle
+21. ⚡ Backup-Widget: letzte Auto-Backup-Zeit (IDB) zusätzlich anzeigen
+22. ⚡ Leere Dashboards (neuer Nutzer): geführte 3-Schritte-Karte wie Lexis-Onboarding
+23. 🏗 Widget-Galerie mit Vorschau-Thumbnails im Editor
+24. ⚡ Tastatur: g+d = Dashboard, g+l = Lexis … (Go-Shortcuts)
+25. 🔮 Ambient-Modus: Dashboard als Bildschirmschoner (Uhr+Zitat+Universum)
+
+## B · Navigation & Shell (26–50)
+26. ⚡ Anatomy-Doppel im Menü bereinigt (Health behält, Universe-Duplikat raus) ✅ diese Runde
+27. ⚡ Zuletzt-Tabs im ⌘K zuerst (Frecency)
+28. ⚡ ⌘K: Aktionen („Neue Notiz", „Backup jetzt") zusätzlich zu Tabs
+29. ⚡ Breadcrumb Domäne › Modul im Kopf
+30. ⚡ Sidebar-Sektionen einklappbar, Zustand gemerkt
+31. ⚡ Mobile: Wisch-Geste zwischen Domänen-Home und Modul zurück
+32. 🏗 Nav-Badges generisch: auch Recall-fällig, Erinnerungen-heute (badge?-Feld existiert) ✅ Muster
+33. ⚡ „Neu hier?"-Punkt an Modulen, die der Nutzer noch nie öffnete
+34. ⚡ Suchfeld merkt letzte 5 Suchen (Chips)
+35. ⚡ Doppelklick aufs Domänen-Icon = Domänen-Home
+36. 🏗 Tab-Verlauf: Alt+←/→ durch besuchte Tabs
+37. ⚡ Favoriten-Reihe: Drag-Sortierung (heute Stern-Reihenfolge fix)
+38. ⚡ Icon-only-Sidebar-Modus (schmal) für kleine Laptops
+39. ⚡ aria-current an aktiver Nav (Screenreader)
+40. 🏗 Modul-Manager: Nutzung-Statistik je Tab (öffnungen/Woche) als Ausblende-Hilfe
+41. ⚡ 404-Tab-Fallback: freundliche „Gibt's nicht mehr"-Karte + Home-Link
+42. ⚡ Fenstertitel je Tab („RED · Lexis")
+43. ⚡ Escape schließt oberstes Panel/Detail konsistent überall
+44. 🏗 Kontext-Sidebar rechts: „Verwandt hier" (Universum-Quellen) je aktivem Tab
+45. ⚡ Externe Links: einheitliches ↗-Icon + rel=noopener-Audit
+46. ⚡ Lange Listen: „Nach oben"-Knopf ab 2 Bildschirmen
+47. 🏗 Globale Undo-Snackbar für die 7 Papierkorb-Typen („Rückgängig" 5 s)
+48. ⚡ Domänen-Home: Kacheln zeigen Live-Zahl (7 Notizen heute …)
+49. 🔮 Befehls-Makros: eigene ⌘K-Ketten („Morgenroutine öffnet 3 Tabs")
+50. ⚡ Shell-Fokusring-Audit (alle interaktiven Elemente erreichbar)
+
+## C · Lexis Wortschatz (51–75)
+51. ⚡ Lexikon-Duplikate bereinigt (Groß/Klein + Leerzeichen) + Pipeline-Dedupe ✅ diese Runde
+52. ⚡ Niveau-Filter im BASIS-Lexikon (A1–C2-Chips auf die 10'372 klassifizierten)
+53. ⚡ „Wort des Tages" auch als Push-freier Reader-Banner
+54. ⚡ Basis-Wortseite: „ähnliche Wörter" (Levenshtein ≤ 2 im Basis)
+55. 🏗 Eigene Themen umbenennen/zusammenführen (Wörter behalten)
+56. ⚡ Bulk-Aktion: alle gefilterten Wörter → Favorit/Thema setzen
+57. ⚡ Zufalls-Wort-Knopf („Überrasch mich") im Wörterbuch
+58. 🏗 Bild-Assoziation: Emoji-Vorschlag automatisch aus Übersetzung (Wortliste→Emoji-Map)
+59. ⚡ Aussprache-Feld auch für eigene Wörter im ➕-Formular
+60. ⚡ Wortseite: „im Reader zeigen" (Beispielsatz in Lese-Ansicht)
+61. 🏗 Plural/Female-Formen als eigenes Feld (mê/nêr-Marker aus Wiktionary ziehen)
+62. ⚡ Kopieren-Knopf am Wort (Wort+Übersetzung in Zwischenablage)
+63. 🏗 Wiktionary-Beispielsätze ({{mk|ku}}) in die Pipeline (nächster Dump-Lauf)
+64. ⚡ „Verwandte im Netz"-Chip auf Wortseite (Graph-Nachbarn)
+65. ⚡ Import-Vorschau vor CSV/Anki-Import (erste 5 Zeilen zeigen)
+66. 🏗 Türkisch: Themen-Zuordnung der Top-1000 kuratieren
+67. ⚡ Sprachwähler: Fortschritt je Sprache (x Wörter · y gefestigt) im Dropdown
+68. 🏗 Familien-Wortlisten: Paket „Baustelle-Deutsch" für Arbeit kuratieren
+69. ⚡ Wörterbuch-Sortierung wählbar (alphabetisch/neueste/fälligste)
+70. ⚡ Anki-Export (umgekehrt): eigene Wörter als Anki-TXT raus
+71. 🔮 Wiktionary-Audio (LL-Dateien) als optionale Aussprache-Links (Commons-URLs)
+72. ⚡ Leere Übersetzungs-Altbestände (834 EN-only) im UI als „nur EN" kennzeichnen
+73. 🏗 Sammel-Duplikatsprüfer: eigene Wörter vs Basis (Merge-Vorschlag)
+74. ⚡ Thema-Emoji frei wählbar (heute LEXIKON-Icon-Fallback)
+75. 🔮 Zazakî als 4. Sprache (FreeDict prüfen — Datenlage-Entscheid)
+
+## D · Lexis Training & Spiele (76–100)
+76. ⚡ Trainings-Streak-Ring um den Start-Button (heutiges Soll)
+77. ⚡ Session-Länge wählbar (5/10/20 Wörter) statt fix Tagesplan
+78. ⚡ Nur-Fällige-Modus-Knopf (ohne neue)
+79. ⚡ Falsche Wörter der Session am Ende nochmal (Fehler-Schleife)
+80. 🏗 Audio-first-Modus: Karte spricht automatisch beim Aufdecken (Toggle)
+81. ⚡ Diktat: Groß/Klein-Fehler nur als Hinweis, nicht als Fehler werten
+82. ⚡ Satz-Puzzle: Timer-Modus optional (Gamification)
+83. 🏗 Schwierigkeits-Mix: 70 % fällig, 20 % schwach, 10 % Zufall (konfigurierbar)
+84. ⚡ Hör-Quiz: Wiedergabe-Tempo-Chip (0.75×/1×) je Frage
+85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema
+86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein)
+87. ⚡ Quiz: Erklär-Zeile nach Antwort (Beispielsatz des Worts)
+88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken
+89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout"
+90. ⚡ Lernrichtungs-Chip direkt im Training (ku→de/de→ku Wechsel)
+91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix
+92. 🏗 Eingabe-Trainer für Zahlen (hört Zahl, tippt Ziffern)
+93. ⚡ Pausen-Hinweis nach 20 min („Kurz strecken 🧘")
+94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar)
+95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in)
+96. ⚡ Trainings-Verlauf: letzte 10 Sessions als Mini-Liste (Quote je Session)
+97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar)
+98. 🔮 Live-Transkription beim Sprechtrainer vergleichen (Whisper-Sidecar)
+99. ⚡ „Härtefall-Stapel": manuell Wörter für Extra-Drill markieren
+100. 🏗 Wochen-Rückblick-Karte So-Abend: beste/schwerste Wörter der Woche
+
+## E · Lern-Graph (101–125)
+101. ⚡ Knoten-Detail: Sprung zur Wortseite/GrammatikStudio bei ref (heute nur Anzeige)
+102. ⚡ Kanten-Legende einblendbar (8 Relationen erklärt)
+103. ⚡ Mini-Karte: Zoom/Pan bei >60 Knoten
+104. 🏗 Auto-Layout-Verbesserung: Kanten-Kreuzungen minimieren (Barycenter-Pass)
+105. ⚡ Mehrfach-Auswahl: 2 Knoten anklicken → Kante ziehen
+106. ⚡ Knoten-Farbe nach Sprache (KU/DE/TR) statt nur Mastery (Toggle)
+107. 🏗 Pfad-Export als Markdown-Checkliste (Lernplan zum Ausdrucken)
+108. ⚡ „Warum empfohlen?"-Tooltip an Empfehlungs-Chips (erfüllte Prereqs zeigen)
+109. ⚡ Graph-Statistik-Karte: Knoten/Kanten/gemeistert-% je Sprache
+110. 🏗 Türkisch-A1-Seed (Muster seedDeutsch, Top-Frequenz-Wörter als Refs)
+111. ⚡ Prüfungs-Knoten: Countdown-Badge (Tage bis date)
+112. ⚡ Kanten-Filter: nur prerequisite anzeigen (Fokus-Modus)
+113. 🏗 Lern-Sprint: „Diese Woche: Knoten X" → erzeugt Challenge verknüpft
+114. ⚡ Seed-Pakete-Übersicht: was ist geladen, was verfügbar (Karte)
+115. ⚡ deleteEdge auch im Freischalt-Panel (heute nur bei Voraussetzungen)
+116. 🏗 Import: Konflikt-Ansicht (gleiche id, anderer Inhalt → wählen)
+117. ⚡ Knoten-Suche: auch Beschreibung durchsuchen
+118. ⚡ Graph-Quiz: falsche Antworten verlinken den richtigen Knoten
+119. 🏗 Mastery-Verlauf je Knoten (Mini-Sparkline, letzte 5 Änderungen)
+120. ⚡ „Hängende Knoten"-Filter (ohne jede Kante) zum Aufräumen
+121. 🏗 GRAMM-Netz: Übungs-Ergebnis (Studio-Quote) hebt Knoten-Mastery automatisch
+122. ⚡ Als-gelernt mit Datum protokollieren (updatedAt reicht — anzeigen)
+123. 🔮 Community-Seed-Pakete teilen (Export mit Namensfeld) — Marketplace-Vorstufe
+124. ⚡ Zyklus-Abweisung sichtbar machen (Toast statt stilles Ignorieren)
+125. 🏗 Auto-Knoten aus Prüfungs-Themen (Schule-Fach → thema-Knoten je Prüfung)
+
+## F · Reader & Inhalte (126–150)
+126. ⚡ Lesezeichen: Scroll-Position je gespeichertem Text merken
+127. ⚡ Schriftgröße/Zeilenhöhe-Regler im Reader
+128. ⚡ Serifen-Font-Option für lange Texte
+129. ⚡ Klick-Wort: „ins Training"-Direktknopf neben „＋ Lexis"
+130. 🏗 Unbekannte Wörter der Sitzung als Liste sammeln → Bulk-Übernahme
+131. ⚡ Gelesen-Fortschritt % je Bibliothekstext (persistiert)
+132. 🏗 B2-Texte schreiben (4 Stück: Arbeit, Politik light, Geschichte, Technik)
+133. ⚡ Vorlese-Modus: Text absatzweise vorlesen (bestehendes TTS)
+134. ⚡ Wortdichte-Anzeige: neue Wörter im Text farblich hinterlegen (Toggle)
+135. 🏗 Paralleltext-Ansicht: KU-Text + eigene Übersetzungszeile erfassbar
+136. ⚡ EPUB: Kapitel-Auswahl statt Ganztext bei >5 Kapiteln
+137. ⚡ Reader-Statistik: gelesene Wörter/Woche in Lexis-Statistik einblenden
+138. 🏗 Lesetext → Lückentext-Generator (jedes 7. bekannte Wort)
+139. ⚡ Text teilen als .md-Download
+140. ⚡ Zuletzt-gelesen-Chip oben (1-Klick zurück in den Text)
+141. 🏗 Karaoke-Lesen: TTS liest, Wort-Highlight läuft mit
+142. ⚡ Bibliothek: Niveau-Filter-Chips (A1/A2/B1)
+143. ⚡ „Text zu schwer?"-Hinweis mit Link auf leichteren (Quote <40 %)
+144. 🔮 RSS-Import kurdischer Nachrichten via Crawl4AI-Sidecar
+145. ⚡ Reader-Notiz am Text (verknüpft die #lesetext-Notiz)
+146. 🏗 Vokabel-Vorschau vor dem Lesen: 10 seltenste Wörter des Texts vorab lernen
+147. ⚡ Dyslexie-freundliche Option (Buchstabenabstand+)
+148. ⚡ Reader im Vollbild (F-Taste)
+149. 🏗 Eigene Texte kategorisieren (Ordner-Chips: Lieder/Artikel/Briefe)
+150. 🔮 PDF-Text-Import via Stirling-Sidecar (OCR-Route existiert)
+
+## G · Schule & Prüfungen (151–175)
+151. ⚡ Prüfungs-Countdown auch als Dashboard-Widget
+152. ⚡ Noten-Ziel je Fach (Soll vs Ist-Schnitt farbig)
+153. 🏗 Lernplan-Generator: Tage bis Prüfung × Kartenzahl → Tagespensum
+154. ⚡ Hausaufgaben: wiederkehrende (jede Woche Mathe) als Vorlage
+155. ⚡ Stundenplan: aktueller Tag hervorgehoben + „Jetzt"-Linie
+156. 🏗 Fach-Farben konsistent in Kalender/Karten/Prüfungen durchziehen
+157. ⚡ Prüfung → direkt zugehörige Karten-Session starten (fachId-Filter)
+158. ⚡ Notenrechner: „Was brauche ich für die 5?" (Zielnote-Rechner)
+159. 🏗 Abwesenheits-Tracker (verpasste Lektionen je Fach)
+160. ⚡ Semester-Archiv: alte Semester einklappen statt mischen
+161. ⚡ Prüfungs-Ergebnis nachtragen erinnert automatisch (Erinnerung +1 Tag)
+162. 🏗 Lernstoff-Kapitel als Graph-Knoten (tests-Kanten, Muster LX-014)
+163. ⚡ Karten je Fach zählen in Fach-Kachel
+164. ⚡ ICS-Export der Prüfungen (ladeIcsHerunter existiert)
+165. 🏗 Eltern/Lehrer-Report: Monats-PDF light (md-Export)
+166. ⚡ Pruefungscoach: letzte Quote je Fach anzeigen
+167. ⚡ Fächer archivieren statt löschen
+168. 🏗 Formel-Sammlung je Fach (Markdown-Notizen verknüpft, Filter #formel)
+169. ⚡ Klausur-Simulation: n Zufallskarten unter Zeit (exam existiert → verlinken)
+170. ⚡ Fach-Icon-Auswahl
+171. 🔮 Berufsschul-NIN-Modul: offizielle Lernziele als Seed-Paket kuratieren
+172. ⚡ Hausaufgaben-Fällig-Badge in Nav (badge?-Muster)
+173. 🏗 Wochen-Review Schule: was lief, was steht an (So-Karte)
+174. ⚡ Prüfungen: Gewichtung sichtbar im Schnitt-Tooltip
+175. ⚡ Noten-Import CSV (Zeugnis abtippen erspart)
+
+## H · Recall & Karten (176–200)
+176. ⚡ Karten-Editor: Vorder/Rückseite tauschen-Knopf
+177. ⚡ Bild-Emoji auch an Flashcards (Muster LX-037)
+178. ⚡ Deck-Ansicht: Fach-Farbleiste an jeder Karte
+179. 🏗 Cloze-Karten (Lücken in der Front) — Renderer klein halten
+180. ⚡ Karten-Duplikatsprüfung beim Anlegen (front-Gleichheit)
+181. ⚡ „Heute geschafft"-Ring im Recall-Kopf
+182. 🏗 Lern-Heatmap auch für Recall (Muster LX-053)
+183. ⚡ Karten aus Notiz-Auswahl: markierten Text → Karte (Kontextmenü)
+184. ⚡ Session-Limit-Chip (20/50/alle)
+185. 🏗 Ton-Feedback optional (richtig/falsch, redSound existiert)
+186. ⚡ FSRS-Parameter-Anzeige „ehrlich" (S/D je Karte im Detail)
+187. ⚡ Schwerste-Karten-Liste (niedrigste Stabilität)
+188. 🏗 Karten-Bibliothek v2: 200 neue NIN/ABU-Karten kuratieren
+189. ⚡ Import Anki-TXT auch für Flashcards (Weiche existiert für Lexis)
+190. ⚡ Karten drucken (md/Print-CSS zweispaltig)
+191. 🏗 Lernpartner-Modus: Karte vorlesen lassen, mündlich antworten, selbst bewerten
+192. ⚡ Archiv für gemeisterte Karten (ausblenden ab Stabilität X)
+193. ⚡ Tags an Karten (quer zu Fächern)
+194. 🏗 Karten-Statistik je Fach (Retention-% ehrlich)
+195. ⚡ Zufalls-Reihenfolge-Toggle (heute fix)
+196. ⚡ Rückseite: Markdown light (fett/Listen) rendern
+197. 🏗 Karten-Sets exportier-/importierbar (JSON, Dedupe)
+198. ⚡ „Karte später"-Knopf (ans Session-Ende schieben)
+199. 🔮 Sprach-Antwort-Modus (STT-Vergleich, Sidecar)
+200. ⚡ Recall-Widget: nächstes Fach mit meisten fälligen zeigen
+
+## I · Brain & Notizen (201–225)
+201. ⚡ Notiz-Vorlagen-Galerie sichtbarer (heute versteckt)
+202. ⚡ Zuletzt bearbeitete Notizen im Knowledge-Home
+203. 🏗 Notiz-Verknüpfungs-Vorschläge beim Tippen ([[…-Autocomplete rank nach MemoryRank)
+204. ⚡ Wortanzahl+Lesezeit in der Notiz-Fußzeile
+205. ⚡ Checkbox-Fortschritt (3/7) am Notiz-Listeneintrag
+206. 🏗 Notiz-Zusammenführen (2 Notizen → eine, Versionen sichern)
+207. ⚡ #tag-Klick in Notiz filtert Liste sofort
+208. ⚡ Pin/Anheften wichtiger Notizen oben
+209. 🏗 Tabellen-Editor light (| Pipes | einfügen-Helfer)
+210. ⚡ Bild per URL einbetten (kein Upload — nur Link, Datenschutz-Hinweis)
+211. ⚡ Code-Block-Copy-Button
+212. 🏗 Daily-Note-Streak + Kalender-Mini (welche Tage haben Notizen)
+213. ⚡ Backlinks-Zähler am Titel
+214. ⚡ Notiz → Aufgabe extrahieren (– [ ] Zeilen als Todos übernehmen)
+215. 🏗 Vorlagen mit Variablen ({{datum}}, {{woche}})
+216. ⚡ Lange Notizen: Inhaltsverzeichnis aus ## automatisch
+217. ⚡ Suchen&Ersetzen in einer Notiz
+218. 🏗 Graph-Ansicht nur für Notizen (Backlink-Netz separat vom Universum)
+219. ⚡ Export einzelne Notiz als .md mit Frontmatter ✅ (prüfen/verlinken)
+220. ⚡ Zuletzt gelöschte Notizen (Papierkorb-Anbindung auch für Notizen)
+221. 🏗 Lesemodus (Editor aus, sauber gesetzt)
+222. ⚡ Notiz-Duplikat-Warnung bei gleichem Titel
+223. 🔮 Handschrift-Import (Foto → OCR-Sidecar → Notiz)
+224. ⚡ MOC-Vorlage-Knopf im Ordner (Auto-MOC existiert → sichtbarer)
+225. 🏗 Wochen-Review-Assistent führt durch 5 Fragen → Weekly-Note
+
+## J · Universum & Welten (226–250)
+226. ⚡ Legende ein/aus im Universum (Farbtypen)
+227. ⚡ Fokus-Historie: zurück-Knopf nach Fokus-Flug
+228. 🏗 Zeitreise-Slider prominenter + Play-Knopf (existiert → UI-Politur)
+229. ⚡ lernknoten-Klick öffnet Graph-Detail direkt (Tab-Sprung mit Knoten-Fokus)
+230. 🏗 Welt „Neuronales Netz" (Knoten pulsierend nach Aktivität heute)
+231. ⚡ Screenshot-Knopf (Canvas → PNG-Download)
+232. ⚡ Knoten-Anzahl-Kappe einstellbar (Performance-Regler)
+233. 🏗 Cluster-Beschriftung (Hub-Namen im Raum schweben)
+234. ⚡ Realm: Minimap-Ecke
+235. ⚡ Realm: Tag/Nacht manuell übersteuern
+236. 🏗 Realm: NPC-Sprechblasen aus echten Daten (nächste Prüfung als „Aushang")
+237. ⚡ Metro: Linien nach Domänen-Farben
+238. 🏗 Earth/Ocean/City: Datenpunkte verlinken (Orte aus Atlas echt anfliegen)
+239. ⚡ Galerie: Bilder = Notiz-Cover? (nur URL-basiert)
+240. 🔮 Anatomy: Körpersysteme mit Health-Daten verknüpfen (Puls → Herz pulsiert)
+241. ⚡ Singularity: Warnhinweis was es ist (Erklär-Karte)
+242. 🏗 Welten-Hub-Karte: alle Welten mit Vorschau-Kachel + „Was zeigt mir das?"
+243. ⚡ Reduced-Motion respektieren in ALLEN Welten (Audit)
+244. ⚡ FPS-Schutz: Auto-Downgrade bei <30 fps (redPerformance anbinden)
+245. 🏗 Universum: Kantenstärke = Beziehungsstärke (MemoryRank-Gewicht)
+246. ⚡ Doppelklick = Fokus + Öffnen in einem
+247. ⚡ Suche im Universum: Treffer-Liste seitlich statt nur Flug
+248. 🏗 „Meine Woche"-Kamera-Tour (auto-Flug über 7-Tage-Knoten)
+249. 🔮 VR-Ansicht (WebXR) — Future, erst bei echtem Bedarf
+250. ⚡ Welten merken letzten Stil/Palette pro Welt (heute global)
+
+## K · Finanzen (251–275)
+251. ⚡ Monats-Pfeil ←→ in der Analyse (heute nur aktueller Monat?)
+252. ⚡ Kategorie-Icons im Formular-Dropdown
+253. 🏗 Budget-Vorlagen („50/30/20") 1-Klick
+254. ⚡ Wiederkehrend: „übersprungen diesen Monat"-Option
+255. ⚡ Beträge: CHF-Formatierung überall konsistent (de-CH)
+256. 🏗 Sparziel: Foto/Emoji + Zieldatum-Prognose („bei 200/Mt: Mai 27")
+257. ⚡ Konto-Umbuchung als eigener Typ (heute 2 Buchungen?)
+258. ⚡ Suche in Buchungen (Text/Betrag)
+259. 🏗 Monats-Abschluss-Ritual: Karte „Monat abschließen" mit Zusammenfassung → Notiz
+260. ⚡ Beleg-Notiz-Feld je Buchung (kein Upload, nur Text)
+261. ⚡ Heatmap: Klick auf Tag zeigt Buchungen des Tages
+262. 🏗 Abo-Radar: Kündigungsfristen-Feld + Erinnerung 30 Tage vorher
+263. ⚡ Netto-Verlauf: 12 Monate statt 6 (Toggle)
+264. ⚡ Kredit: Sondertilgung eintragen (Plan neu rechnen)
+265. 🏗 Steuer-Export: Jahres-CSV nach Kategorien gruppiert
+266. ⚡ Budget-Ampel im Nav-Badge (rot bei >100 %)
+267. ⚡ Einnahmen vs Ausgaben-Balken pro Monat (Jahresansicht)
+268. 🏗 Bargeld-Zählhilfe (Münzen/Noten-Rechner → Konto-Abgleich)
+269. ⚡ Duplikat-Warnung manueller Buchungen (gleicher Tag+Betrag+Text)
+270. 🏗 Familien-Split: Buchung markieren „geteilt /2" (nur Rechnung, kein Multi-User)
+271. ⚡ MINT-Analyse: Kontext-Chip zeigt, welche Daten mitgegeben wurden (Transparenz)
+272. ⚡ Investitionen: Einstandswert vs aktuell manuell nachführen (kein Live-Kurs nötig)
+273. 🔮 CSV-Regeln teilen (Export der Kategorie-Regeln)
+274. ⚡ Große-Ausgabe-Wächter: >X CHF → Bestätigungs-Hinweis
+275. 🏗 „Was-wäre-wenn"-Slider: Sparrate ±50 → Zieldaten live
+
+## L · Health (276–300)
+276. ⚡ Wasser-Schnellknöpfe (+250/+500 ml) im Widget
+277. ⚡ Schlaf: Bett/Aufsteh-Zeit statt nur Stunden (Dauer gerechnet)
+278. 🏗 Blutdruck-Verlauf (Felder existieren? sonst additiv) + Ampel nach WHO
+279. ⚡ Gewichts-Ziellinie im Chart
+280. ⚡ Medikamente: Vorrat-Zähler + „reicht bis"-Datum
+281. 🏗 Symptom-Tagebuch (Chips: Kopfweh/Müde …) → Wochen-Muster
+282. ⚡ Health-Home: heute-Ringe (Wasser/Schlaf/Bewegung)
+283. ⚡ Trainings-Log light (Übung+Sätze×Wdh, kein Fremd-Tracker)
+284. 🏗 Dehnpausen-Timer für Baustelle (alle 2 h Erinnerung opt-in)
+285. ⚡ Wohl-Check-in: 3-Fragen-Karte morgens (Stimmung existiert → Ritual)
+286. ⚡ Zyklus aus Health raushalten-Hinweis? (n/a) → stattdessen: Impf-/Arzttermine-Liste
+287. 🏗 Notfall-Karte: ICE-Infos als Vollbild-QR (lokal generiert, kein Dienst)
+288. ⚡ Survival: Checklisten abhakbar (heute statisch?)
+289. ⚡ Wochenbericht Health in den Wochenfilm einspeisen
+290. 🏗 Energie-Korrelation: Schlaf vs LifeScore-Tageswert (Scatter light)
+291. ⚡ Intima: Zugriffs-Log nur lokal anzeigen (wann geöffnet)
+292. ⚡ Gesundheitsziele mit Zielen-Modul verknüpfen (ein Klick erstellt Ziel)
+293. 🏗 Ernährungs-Notiz an Mealplan-Tag (kcal grob, manuell)
+294. ⚡ Arzt-Fragen-Merkzettel (Notiz-Vorlage #arzt)
+295. ⚡ Hydration-Erinnerung opt-in (bestehende Erinnerungen)
+296. 🏗 Anatomy ↔ Gesundheit: Klick auf Organ zeigt eigene Messwerte daneben
+297. ⚡ Schrittzähler-Feld manuell (Handy ablesen, Trend reicht)
+298. 🔮 Bluetooth-Waage/HR — abgelehnt bleibt abgelehnt (Web-BT instabil), dokumentieren
+299. ⚡ Health-Daten im Datenpaket nur mit Haken (existiert ✅ — prüfen sichtbar)
+300. 🏗 Kur/Reha-Modus: reduzierte Ziele temporär (Zeitraum-Schalter)
+
+## M · Kalender & Zeit (301–325)
+301. ⚡ Heute-Linie in der Wochenansicht
+302. ⚡ Termin-Duplikat („nächste Woche gleicher Termin"-Knopf)
+303. 🏗 Monats-Mini-Heatmap: Termine-Dichte
+304. ⚡ Konflikt-Warnung bei Überlappung
+305. ⚡ Geburtstage: Alter anzeigen („wird 30")
+306. 🏗 Zeitblöcke: Fokus-Slots planen (Fokus-Modul verknüpft)
+307. ⚡ Drag zum Verschieben (Grid existiert → DnD nachrüsten)
+308. ⚡ Kategorie-Filter-Chips überm Kalender
+309. 🏗 Wochen-Rückblick: geplante vs wahrgenommene Termine
+310. ⚡ „+1h"-Schnellverschieben am Termin
+311. ⚡ ICS-IMPORT (Gegenstück zum Export, Datei-Parser klein)
+312. 🏗 Reise-Verknüpfung: Reisetage blocken den Kalender sichtbar
+313. ⚡ Feiertage CH/Basel als lokales Datenpaket (statisch, kein API)
+314. ⚡ Erinnerung X min vorher je Termin wählbar
+315. 🏗 Tagesansicht mit Stundenraster (mobile-first)
+316. ⚡ Termine-Suche
+317. ⚡ Farbe pro Kategorie konsistent mit Domänen-Akzenten
+318. 🏗 Serientermine (wöchentlich n-mal) additiv im Schema
+319. ⚡ „Jetzt frei?"-Anzeige (nächste Lücke heute)
+320. ⚡ Vergangene Termine automatisch abgeblendet
+321. 🏗 Zeitzonen-sicher: alles konsequent lokal (Audit der ISO-Slices)
+322. ⚡ Wochenstart Mo/So einstellbar
+323. ⚡ Termin → Notiz verknüpfen (Vorbereitung/Protokoll)
+324. 🔮 CalDAV-Sidecar (bereits als V3 dokumentiert)
+325. ⚡ Countdown-Chips für 3 nächste Highlights
+
+## N · Projekte & Alltag (326–350)
+326. ⚡ Inventar: Foto-URL-Feld (nur Link) + Filter „mit Garantie"
+327. ⚡ Inventar: Gesamtwert-Summe oben
+328. 🏗 Umzugs-Modus: Kisten-Nummern je Item
+329. ⚡ Einkaufsliste: Mengen-Stepper (+/−)
+330. ⚡ Einkaufsliste: „Gekauft"-Verlauf → häufigste als Schnell-Chips ✅teilweise
+331. 🏗 Rezept-Portionen-Rechner (Zutaten ×n)
+332. ⚡ Rezept → Mealplan-Tag ziehen (heute Auswahl) — 1-Klick „nächster freier Tag"
+333. ⚡ Auto: Tankstellen-Preis-Feld fürs Fahrtenbuch (manuell)
+334. 🏗 Auto: Service-Historie als Zeitachse
+335. ⚡ Reisen: Packliste-Vorlagen (Sommer/Winter/Baustelle)
+336. ⚡ Reisen: Countdown + Wetter-Ziel (open-meteo wenn 📡 an)
+337. 🏗 Projekte-Board: einfaches Kanban für private Projekte (Muster Notiz-Kanban)
+338. ⚡ Kontakte: „zuletzt gemeldet"-Feld + Erinnerung „mal wieder anrufen"
+339. ⚡ Kontakte: Geburtstags-Sync in Kalender ✅ (prüfen) + WhatsApp-Link (wa.me)
+340. 🏗 Dokumente: Ablaufdaten (ID/Pass) mit 90-Tage-Warnung
+341. ⚡ Werkstatt/Baustelle: Stunden-Schnellerfassung Widget
+342. ⚡ Baustelle: Foto-Notiz per URL + Bautagebuch-Vorlage
+343. 🏗 Material-Liste je Baustelle (Menge/Einheit/erledigt)
+344. ⚡ Wochenplan: Vorlage „Standard-Woche" kopieren
+345. ⚡ Mealplan: Restessen-Tag-Marker
+346. 🏗 Business/CRM: Follow-up-Fälligkeiten als Badge
+347. ⚡ Content-Plan: Plattform-Chips (YT/IG/TikTok) filterbar
+348. ⚡ Fokus: Pomodoro-Zähler heute im Widget
+349. 🔮 Barcode-Scan für Inventar (BarcodeDetector API, Chromium-only — Entscheid)
+350. ⚡ Alltag-Home: „Was steht an"-Sammelkarte über alle Alltagsmodule
+
+## O · Gewohnheiten, Ziele & Gamification (351–375)
+351. ⚡ Gewohnheit: beste Serie (Rekord) anzeigen
+352. ⚡ Wochentage-spezifische Gewohnheiten (nur Mo–Fr)
+353. 🏗 Gewohnheits-Stapeln: „nach X folgt Y"-Verknüpfung (Hinweis-Kette)
+354. ⚡ Skip-Grund festhalten (krank/Reise) — Streak-fair
+355. ⚡ Ziele: Fortschritts-Update-Erinnerung monatlich opt-in
+356. 🏗 Ziel-Meilensteine mit Konfetti + Wochenfilm-Eintrag
+357. ⚡ Ziele: „Warum"-Feld (Motivation sichtbar bei Durchhängern)
+358. ⚡ XP-Übersicht: woher kamen die Punkte (Aufschlüsselung)
+359. 🏗 Season-System: Quartals-„Season" mit Abschlussbericht
+360. ⚡ Erfolge: fast-erreicht-Sektion („noch 2 bis …")
+361. ⚡ Missionen: tägliche Auswahl 3 aus 6 (Wahlfreiheit)
+362. 🏗 Arena: neue Minispiele (Zahlen-Blitz, Wort-Sprint) — 2 kleine
+363. ⚡ LifeScore: Erklär-Karte „so setzt er sich zusammen"
+364. ⚡ Challenge: Team-Modus lokal (2 Namen, gemeinsamer Kalender)
+365. 🏗 Belohnungs-Regal: selbst definierte Belohnungen für XP einlösen
+366. ⚡ Streak-Gefahr-Hinweis abends (20 Uhr, opt-in): „Noch nichts gelernt"
+367. ⚡ Wochenfilm: Gewohnheiten-Kapitel (beste/gerissene Serien)
+368. 🏗 Jahres-Poster: 365-Punkte-Grafik aller Aktivitäten als Download
+369. ⚡ Ziel → Path-Verknüpfung sichtbar („zahlt ein auf Ziel X")
+370. ⚡ Gewohnheiten-Reihenfolge sortierbar
+371. 🏗 Habit-Insights: beste Uhrzeit/Tag-Erfolgsquote je Gewohnheit
+372. ⚡ Doppel-Abhak-Schutz (heute schon? Toast)
+373. ⚡ Motivations-Zitat nach Abhaken (aus ZITATE, dezent)
+374. 🔮 Wearable-Import — bleibt abgelehnt, stattdessen manuelle Schnellfelder
+375. ⚡ Ziele archivieren mit Abschluss-Notiz (Learnings)
+
+## P · KI & Agenten (376–400)
+376. ⚡ Kontext-Vorschau vor JEDEM KI-Call („das geht raus") einheitlich
+377. ⚡ Agenten-Antworten: Kopieren+In-Notiz-Knopf überall
+378. 🏗 RAG: BM25 (existiert) + Universum-Nachbarn kombinieren (Hybrid-Retrieval)
+379. ⚡ Prompt-Bibliothek: Nutzungszähler + Favoriten
+380. ⚡ KI-Ausfall-Fallback einheitlich (Vorlagen-Modus-Hinweis überall gleich)
+381. 🏗 Agenten-Gedächtnis-Editor: Fakten einsehen/löschen (Transparenz) ✅teilweise → UI
+382. ⚡ Token/Kosten-Badge live neben Senden-Knopf (Ops-Schätzung)
+383. ⚡ Chat-Export als Markdown
+384. 🏗 Auto-Titel für Chats (erste Frage kürzen)
+385. ⚡ Reber: „Erkläre langsamer"-Schnellchips im Chat
+386. 🏗 Wissens-Q&A: Antwort MIT Quellen-Notiz-Links (RAG zeigt Fundstellen)
+387. ⚡ Modell-Wechsler im Chat-Kopf (kiConfig existiert → sichtbar)
+388. ⚡ System-Prompt-Vorschau je Agent (was weiß er über mich?)
+389. 🏗 Council: 2-Runden-Debatte (These→Kritik→Synthese) als Vorlage
+390. ⚡ KI-Antworten als „Entwurf" markiert bis Nutzer übernimmt (Notiz-Flows)
+391. 🏗 Batch-Karten-Generator: Notiz → 10 Karten-VORSCHLÄGE mit Einzel-Übernahme
+392. ⚡ Stopp-Knopf beim Streaming prominent
+393. ⚡ Fehler-Antworten (API down) mit Retry-Knopf
+394. 🏗 Lexis-KI: Satz-Korrektur-Modus mit Diff-Anzeige (rot/grün)
+395. ⚡ Trust-Ledger: letzte 10 Läufe als Mini-Log im Panel ✅prüfen
+396. 🔮 Lokales Embedding-Modell (transformers.js) — Dependency-Entscheid
+397. ⚡ „Privates gesendet?"-Selbsttest-Knopf (Datenpaket-Simulation)
+398. 🏗 Wochen-KI-Report opt-in: 1 Absatz aus Wochenfilm-Daten
+399. ⚡ Agenten-Avatare (Emoji-Wahl) im Chat konsistent
+400. ⚡ KI-Einstellungen: Verbindungstest mit Latenz-Anzeige ✅prüfen
+
+## Q · RED MAX, Code & Sidecars (401–425)
+401. ⚡ RED-MAX-Runs: Dauer je Schritt anzeigen (Transparenz)
+402. ⚡ Run-Vorlagen: letzte Ziele als Wieder-ausführen-Chips
+403. 🏗 Plan-Diff bei Wiederholung: was ändert sich vs letzter Lauf
+404. ⚡ RED Code: Datei-Baum Suchfilter merken
+405. ⚡ RED Code: „Zuletzt geöffnet"-Leiste
+406. 🏗 Diff-Ansicht: Wort-Diff innerhalb Zeilen (heute Zeilen-Diff)
+407. ⚡ Backup-Browser: Größe je Snapshot anzeigen
+408. ⚡ Scan-Ergebnisse: Datei-Sprunglinks
+409. 🏗 Mehr-Dateien-Refactor-Plan (Liste der Edits vor Anwenden, je File Haken)
+410. ⚡ Sidecar-Status-Widget (grün/rot je konfiguriertem Dienst)
+411. ⚡ Sidecar-Logs: Filter nach Dienst
+412. 🏗 Crawl→Reader-Brücke: gecrawlten Artikel direkt als Lesetext speichern
+413. ⚡ Whisper: Sprachwahl-Feld (ku/de/tr) im Audio-Panel
+414. 🏗 OpenHands-Worker: Test-Ergebnis-Parser (rot/grün je Test hübsch)
+415. ⚡ RED Git: Branch-Namens-Vorschlag aus Ziel-Text
+416. ⚡ RED Git: letzter PR-Link merken + Status-Check-Knopf
+417. 🏗 Ops: Kosten-Budget-Warnbanner bei 80 %
+418. ⚡ Conductor: nächster geplanter Tick sichtbar
+419. ⚡ Kernel-Events: Live-Ticker-Panel (Debug light)
+420. 🏗 RED-MAX-Skill „Lexikon-Pipeline aktualisieren" (führt Wiktionary-Lauf via Worker aus)
+421. ⚡ Sidecar-Setup: Copy-Paste-Docker-Befehle je Dienst ✅prüfen
+422. 🔮 Browser-Use: Screenshot-Vorschau des Ergebnisses (Sidecar liefert Bild?)
+423. ⚡ RedCode: .gitignore respektieren-Toggle beim Baum
+424. 🏗 Autopilot: Wochenplan der Automationen (welche liefen wann) als Kalenderchen
+425. ⚡ Alle Sidecar-Panels: „Nicht verbunden"-Zustand mit 1-Klick zur Einrichtung
+
+## R · Daten, Backup, Sync & Sicherheit (426–450)
+426. ⚡ Backup-Erinnerung: 7-Tage-Banner auch als Nav-Badge auf Settings
+427. ⚡ Restore-Probe: „Backup testen" liest Datei und zeigt Inhalt-Zusammenfassung
+428. 🏗 Selektiver Restore (nur Bereich X aus Backup)
+429. ⚡ Export-Verlauf: wann wurde zuletzt exportiert (Liste 5)
+430. ⚡ localStorage-Füllstand-Ampel im Leistungs-Monitor prominenter
+431. 🏗 IDB-Migration Stufe 2: größte Bereiche (Notizen-Inhalte) optional in IDB (Opt-in, reversibel)
+432. ⚡ Schema-Version im Über-Dialog anzeigen
+433. ⚡ Datenpaket: Bereichs-Checkliste mit Größen (KB je Datei)
+434. 🏗 Verschlüsselter Voll-Export (Passwort → AES-GCM, wie Tresor-Muster) als EINE .redbackup-Datei
+435. ⚡ Import .redbackup mit Vorschau + Merge/Ersetzen-Wahl
+436. ⚡ Tresor: Auto-Lock-Timer einstellbar ✅prüfen
+437. 🏗 Tresor: Passwort-Generator (Länge/Zeichen) lokal
+438. ⚡ Tresor: Suchfeld
+439. ⚡ Zwischenablage-Autoclear-Hinweis nach Passwort-Kopie (10 s)
+440. 🏗 Duplikat-Wächter global: gleicher Titel in Bereich X → Hinweis (generischer Helfer)
+441. ⚡ Panik-Taste: Intima+Tagebuch sofort sperren (ein Klick)
+442. ⚡ Cloud-Sync-Status: letzter Push/Pull-Zeitstempel sichtbar ✅prüfen
+443. 🏗 Konflikt-Strategie-Anzeige beim Cloud-Sync (wer gewann)
+444. ⚡ Gerät-Name für Sync-Logs (frei benennbar)
+445. ⚡ Datenschutz-Seite: „Was verlässt das Gerät wann" tabellarisch ✅ausbauen
+446. 🏗 Session-Export für Umzug: QR-Serie? → nein (Größe); stattdessen Datei+Anleitung
+447. ⚡ Fehler-Log: Export-Knopf (für Bug-Reports an sich selbst)
+448. ⚡ SW-Update-Banner: „Neue Version — neu laden" (statt stilles Warten)
+449. 🔮 E2E-Sync für Graph/Lexis-Lernstand separat (kleines Delta statt Voll-DB)
+450. ⚡ Backup-Dateiname mit Gerätename+Version
+
+## S · Performance, Technik, A11y & Mobile (451–475)
+451. ⚡ Lexikon-Fetch: AbortController bei Sprachwechsel (Doppel-Ladungen sparen)
+452. 🏗 Listen-Virtualisierung ab 200 Einträgen (eigener Mini-Windower, keine Dependency)
+453. ⚡ Bilder/Assets: loading=lazy-Audit
+454. ⚡ Debounce der Wörterbuch-Suche (150 ms) — Tipp-Ruckeln weg
+455. 🏗 Web-Worker für editDistance-Massenläufe (Reader-Quote bei Riesentexten)
+456. ⚡ Canvas devicePixelRatio-Audit (alle Welten scharf auf Retina) ✅teilweise
+457. ⚡ Chunk-Analyse-Skript in tools/ (größte Module listen)
+458. 🏗 Route-Preload: Hover über Nav lädt lazy-Chunk vor
+459. ⚡ prefers-reduced-motion: Audit-Liste abarbeiten (alle Animationen)
+460. ⚡ Kontrast-Audit der Chips (WCAG AA) — 3 schwächste fixen
+461. 🏗 Vollständige Tastatur-Bedienung im Lern-Graph (Pfeile zwischen Knoten)
+462. ⚡ Touch-Ziele ≥44px-Audit mobile (schlimmste 5 fixen)
+463. ⚡ iOS-Safari-Test-Checkliste dokumentieren (Nutzer testet, RED kann nicht)
+464. 🏗 Offline-Banner + Warteschlange für KI-Aufrufe (später senden? nein — nur Hinweis)
+465. ⚡ Fehler-Boundary um jeden Tab-Render (eine kaputte View killt nie die Shell)
+466. ⚡ console.error-Sammler in Fehler-Log auch für Warnungen (Schalter)
+467. 🏗 Startzeit-Budget: Boot-Marker messen (performance.mark) + Anzeige im Leistungs-Panel
+468. ⚡ JSON.parse-try/catch-Audit (alle localStorage-Reads) — Rest fixen
+469. ⚡ Doppel-Render-Audit: React.StrictMode lokal aktivieren + Effekte prüfen (dev-only)
+470. 🏗 Bild-Sprites für Emoji-lastige Canvas-Welten (weniger Text-Rendering)
+471. ⚡ Safe-Area-Audit unten (Home-Indicator überlappt nichts)
+472. ⚡ Formular-Enter-Verhalten konsistent (submit vs Zeile)
+473. 🏗 E2E: Mobile-Viewport-Durchlauf (390px) für Top-10-Tabs
+474. ⚡ Lighthouse-Lauf dokumentieren + 3 schnellste Gewinne umsetzen
+475. ⚡ Version+Build-Datum im Fußbereich der Einstellungen ✅prüfen/ausbauen
+
+## T · Design, Wow & Personalisierung (476–500)
+476. ⚡ Themen-Vorschau live beim Hover über Presets
+477. ⚡ Eigene Akzentfarbe per Farbwähler (eine Variable)
+478. 🏗 Saisonale Presets (Newroz-Theme im März, dezent)
+479. ⚡ Karten-Ecken/Radius global einstellbar ✅ (ecken existiert — Feinstufen)
+480. ⚡ Schriftgrößen-Stufe global (90/100/110 %)
+481. 🏗 Hintergrund-Playlist: mehrere eigene BGs rotierend (spaceMedia erweitert)
+482. ⚡ Reduzierter Glas-Effekt-Schalter (Performance+Lesbarkeit)
+483. ⚡ Icon-Stil-Wahl: Emoji vs. monochrom (CSS-Filter)
+484. 🏗 Sound-Themes (2 Sets, weiter Standard AUS)
+485. ⚡ Login/Boot: Name personalisiert + Tagesziel-Teaser
+486. ⚡ Leere-Zustände: einheitliche Illustration (CSS-Art, kein Asset)
+487. 🏗 Druck-Stylesheet global (jede View druckbar sauber)
+488. ⚡ Fokus-Modus: UI-Chrome ausblenden (nur Inhalt) je View
+489. ⚡ Toast-Position wählbar (oben/unten)
+490. 🏗 Onboarding-Tour: 5-Schritte-Overlay beim Erststart (überspringbar)
+491. ⚡ Sprachmix-Anzeige: KU-Labels konsequent wenn Immersion an (Audit)
+492. ⚡ Zahlen-Animationen (CountUp) bei Statistiken — dezent, reduced-motion-safe
+493. 🏗 Wochenfilm: Titelbild-Generator (Canvas-Poster der Woche)
+494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅prüfen
+495. ⚡ Konsistenz-Pass: EIN Datumsformat überall (dd.mm.yyyy)
+496. 🏗 Bereichs-Cover: jedes Modul optional mit Farbverlauf-Header
+497. ⚡ Dark/Light-Sync mit System optional (heute manuell?)
+498. ⚡ App-Icon-Varianten (PWA: 3 Icons zur Wahl, manifest-Alternativen)
+499. 🔮 Community-Themes als JSON teilen (Look-Export existiert → Galerie-Doku)
+500. ⚡ „Was ist neu?"-Karte nach Update (CHANGELOG-Auszug im Dashboard, 1×)
+
+---
+**Arbeitsweise:** ⚡-Posten eignen sich für Wellen (5–10 je PR), 🏗 einzeln,
+🔮 nur nach Entscheid. Nichts hiervon bricht Bestehendes — alles additiv gedacht.

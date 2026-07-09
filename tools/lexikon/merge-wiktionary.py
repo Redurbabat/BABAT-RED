@@ -31,6 +31,22 @@ for e in basis["eintraege"]:
 
 neu = [e for e in wik["eintraege"] if norm(e["w"]) not in vorhanden]
 basis["eintraege"].extend(neu)
+# End-Dedupe (Groß/Klein + Whitespace): reicheren Eintrag behalten, ue vereinen —
+# Wiktionary führt z. B. „Incîl" UND „incîl" als getrennte Seiten.
+gesehen = {}
+for e in basis["eintraege"]:
+    e["w"] = e["w"].strip()
+    k = norm(e["w"])
+    if k in gesehen:
+        alt = gesehen[k]
+        besser, schwaecher = (e, alt) if len(json.dumps(e)) > len(json.dumps(alt)) else (alt, e)
+        for u in schwaecher.get("ue", []):
+            if u not in besser.setdefault("ue", []):
+                besser["ue"].append(u)
+        gesehen[k] = besser
+    else:
+        gesehen[k] = e
+basis["eintraege"] = list(gesehen.values())
 basis["eintraege"].sort(key=lambda e: norm(e["w"]))
 basis["meta"]["anzahl"] = len(basis["eintraege"])
 basis["meta"]["quellen"] = (

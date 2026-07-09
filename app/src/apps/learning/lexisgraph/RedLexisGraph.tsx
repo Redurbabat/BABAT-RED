@@ -69,8 +69,12 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
   }, []);
 
   const nodes = getNodes(db);
-  const sprachen = useMemo(() => [...new Set(nodes.map((n) => n.language))].sort(), [nodes]);
-  const levels = useMemo(() => [...new Set(nodes.map((n) => n.level))].sort(), [nodes]);
+  // Deps [db]: getNodes liefert eine geteilte Ref, addNode/seedPaket pushen
+  // in place — [nodes] wäre stale (Chips würden neue Sprachen/Level verpassen).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const sprachen = useMemo(() => [...new Set(nodes.map((n) => n.language))].sort(), [db]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const levels = useMemo(() => [...new Set(nodes.map((n) => n.level))].sort(), [db]);
   const s = suche.trim().toLowerCase();
   const gefiltert = nodes.filter((n) =>
     (!fSprache || n.language === fSprache) && (!fLevel || n.level === fLevel) && (!fTyp || n.type === fTyp) &&

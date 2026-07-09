@@ -459,7 +459,10 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
       const verlauf: ChatMessage[] = nachrichten.map((n) => ({ role: n.rolle === "user" ? "user" : "assistant", content: n.text }));
       const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => setLaufend(bisher), gesendetesBild ? [gesendetesBild] : undefined);
       update((d: DB) => {
-        const c = ros(d).chats.find((x) => x.agentId === agent.id)!;
+        const r = ros(d);
+        // Guard: „Leeren" kann den Chat während des await entfernt haben
+        let c = r.chats.find((x) => x.agentId === agent.id);
+        if (!c) { c = { agentId: agent.id, nachrichten: [] }; r.chats = [...r.chats, c]; }
         c.nachrichten = [...c.nachrichten, { rolle: "agent", text: antwort, zeit: new Date().toISOString() }];
         merkeEreignis(`Chat mit ${agent.name}${echteKi ? "" : " (Vorlagen-Modus)"}: ${text.slice(0, 60)}`, "agenten")(d);
       });
@@ -521,7 +524,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
             ))}
           </select>
         )}
-        {nachrichten.length > 0 && <button onClick={leeren} style={{ fontSize: 12 }}>🧹 Leeren</button>}
+        {nachrichten.length > 0 && <button onClick={leeren} disabled={laedt} style={{ fontSize: 12 }}>🧹 Leeren</button>}
       </div>
 
       <div style={{ ...panel, minHeight: 320, maxHeight: 480, overflowY: "auto", display: "flex", flexDirection: "column", gap: 12 }}>

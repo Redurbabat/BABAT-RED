@@ -468,8 +468,8 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                       {modus === "diff" && <button className="wow-chip" onClick={() => setModus("bearbeiten")}>← Editor</button>}
                       {!inhaltBinaer && (
                         <>
-                          <button className="wow-chip" onClick={umbenennen}>🔀</button>
-                          <button className="wow-chip" onClick={loeschen}>🗑</button>
+                          <button className="wow-chip" onClick={umbenennen} aria-label="Datei umbenennen">🔀</button>
+                          <button className="wow-chip" onClick={loeschen} aria-label="Datei löschen">🗑</button>
                         </>
                       )}
                     </div>

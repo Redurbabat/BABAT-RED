@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
-import { editDistance, normAntwort } from "../../../../utils/text";
+import { editDistance, normAntwort, regexEscape } from "../../../../utils/text";
 import { leseLexis, lexisBonusXp, wortAntwort } from "../services/LexisService";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
 
@@ -108,7 +108,7 @@ function baueSatzFragen(woerter: LexisWort[], anzahl = 8): SatzFrage[] {
   const mitSatz = woerter.filter((w) => w.bsp && w.bsp.toLowerCase().includes(w.wort.toLowerCase()));
   if (mitSatz.length === 0 || woerter.length < 4) return [];
   return mische(mitSatz).slice(0, anzahl).map((w) => {
-    const luecke = w.bsp!.replace(new RegExp(w.wort.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), "____");
+    const luecke = w.bsp!.replace(new RegExp(regexEscape(w.wort), "i"), "____");
     const falsch = mische(woerter.filter((x) => x.id !== w.id)).slice(0, 3).map((x) => x.wort);
     return { wort: w, satz: luecke, optionen: mische([w.wort, ...falsch]) };
   });

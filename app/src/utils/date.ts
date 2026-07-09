@@ -1,3 +1,6 @@
+/** LOKALE Tagesgrenze (YYYY-MM-DD) — für Tages-Keys IMMER diese Funktion
+ * verwenden, NIE `toISOString().slice(0,10)` (das ist UTC: zwischen 00:00
+ * und 02:00 CH-Zeit liefert es den Vortag → Streaks/Achsen verrutschen). */
 export function iso(d: Date): string {
   return (
     d.getFullYear() +

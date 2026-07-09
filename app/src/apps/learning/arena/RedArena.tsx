@@ -311,9 +311,9 @@ export function RedArena({ showToast, onNavigate }: {
       const rect = cv.getBoundingClientRect();
       g.aim = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     };
-    const klick = () => schiesse();
+    const pdown = (e: PointerEvent) => { pointer(e); schiesse(); };
     cv.addEventListener("pointermove", pointer);
-    cv.addEventListener("pointerdown", (e) => { pointer(e); klick(); });
+    cv.addEventListener("pointerdown", pdown);
 
     // HUD ~8×/s auffrischen (entkoppelt von 60 fps)
     const hudInt = window.setInterval(() => setTick((n) => n + 1), 120);
@@ -324,6 +324,7 @@ export function RedArena({ showToast, onNavigate }: {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       cv.removeEventListener("pointermove", pointer);
+      cv.removeEventListener("pointerdown", pdown);
       window.clearInterval(hudInt);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -3,7 +3,7 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import type { KalenderEvent } from "../../../../database/schema";
-import { ladeIcsHerunter } from "../../../../utils/portabel";
+import { ladeHerunter } from "../../../../utils/portabel";
 import {
   addEvent,
   deleteEvent,
@@ -58,16 +58,6 @@ const EMPTY: NeuesEvent = {
 const SYNTH_PREFIXES = ["geb_", "ziel_", "erin_", "kreditrate_", "abo_", "wdk_"];
 function istVerbunden(id: string): boolean {
   return SYNTH_PREFIXES.some((p) => id.startsWith(p));
-}
-
-function downloadBlob(filename: string, content: string, mime: string) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 export function KalenderView({ showToast }: KalenderViewProps) {
@@ -200,12 +190,12 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   }
 
   function handleExportIcs() {
-    downloadBlob("kalender.ics", exportIcs(db.kalender), "text/calendar");
+    ladeHerunter("kalender.ics", exportIcs(db.kalender), "text/calendar");
     showToast("ICS-Export gespeichert!");
   }
 
   function handleExportCsv() {
-    downloadBlob("kalender.csv", exportCsv(db.kalender), "text/csv");
+    ladeHerunter("kalender.csv", exportCsv(db.kalender), "text/csv");
     showToast("CSV-Export gespeichert!");
   }
 
@@ -285,11 +275,6 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Projects</p>
           <h1 style={{ margin: 0 }}>📅 Kalender</h1>
-          <button aria-label="Als .ics exportieren" onClick={() => {
-            if (!db.kalender.length) { showToast("Keine Termine zum Exportieren."); return; }
-            ladeIcsHerunter("babat-red-kalender.ics", db.kalender);
-            showToast(`${db.kalender.length} Termine als .ics exportiert 📅`);
-          }} style={{ fontSize: 12 }}>⬇️ .ics</button>
         </div>
       </section>
 
