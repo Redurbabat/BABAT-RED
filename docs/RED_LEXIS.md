@@ -171,3 +171,69 @@ nach jedem Baustein grün; einzeln committet (4 Commits + dieser Doku-Commit).
 Offene Ausbaustufen (ehrlich, nicht gebaut): PDF-Reader, echte Audio-/Video-
 Inhalte (Podcasts/Hörbücher), Mehrfach-Lernpfade/-Ziele (aktuell nur ein
 Tagesziel) — nächste Kandidaten für eine Folgesession.
+
+## Session 2026-07-09 (Fortsetzung, Branch `red-lexis`) — Sprechtrainer, Sammlungen,
+## Lernpfad, Ziele, Kollokationen, Etymologie
+
+Weiterarbeit auf einer parallel entstandenen sehr großen Lexis-Erweiterung
+(„Welle 1-37"-Serie, `docs/lexis/RED_LEXIS_100_IMPROVEMENTS.md`) — Abgleich
+ergab: **fast alle 100 kuratierten Punkte bereits ✅**. Zwei echte Lücken
+gefunden und geschlossen, plus additive Zusatzideen außerhalb der 100er-Liste:
+
+- **🎙 Sprechtrainer** schließt `LX-051` (war einziger offener P2-Punkt ohne
+  KI-Pflicht): eigene Aufnahme (MediaRecorder, IndexedDB) neben TTS-Referenz
+  zum Selbstvergleich — bewusst OHNE automatische Ausspracheanalyse.
+- **🌱 Etymologie** schließt `LX-066`: `tools/lexikon/etymologie-ku.mjs`
+  (Node — auf dieser Maschine kein Python installiert, daher Neuimplementierung
+  statt Python-Port) liest denselben ku.wiktionary-Dump wie `wiktionary-ku.py`
+  und rendert `{{ji|…}}`/`{{deyn|…}}`/`{{mîr|…}}`-Entlehnungsketten sowie
+  `{{pêk|…}}`/`{{paş|…}}`-Kompositum/Suffix-Angaben in lesbares Deutsch.
+  8000 Einträge (`app/public/lexikon/etymologie.json`, 486 KB, Zwei-Schichten
+  wie das Basis-Lexikon, `EtymologieService.ts`), davon 4175 überschneiden
+  sich mit dem bestehenden Basis-Lexikon und wurden priorisiert. Angezeigt auf
+  `WortSeite.tsx` (🌱, nur wenn kein manuelles `herkunft`-Feld gesetzt ist) und
+  `BasisWortSeite` in `LexikonPanel.tsx`. ⚠️ Debugging-Hinweis für künftige
+  Dump-Pipelines: `ku.wiktionary` nutzt für Unterabschnitte wie „Etîmolojî"
+  überwiegend `====` (Ebene 4), NICHT `===` (Ebene 3) — ein zu enges
+  Heading-Regex fand zunächst nur 14 von echten 85.803 Abschnitten.
+- **🗂 Sammlungen, 🪜 Lernpfad-Leiter, 🎯 Mehrfach-Ziele, 📖 Kollokationen**:
+  additive Zusatzideen außerhalb der 100er-Liste (Details in den jeweiligen
+  Commits auf `red-lexis`) — eigene Wortlisten, A1–C2-Fortschrittsleiter
+  (Sperre nur motivational), Wochen-/Monats-/Jahresziel zusätzlich zum
+  Tagesziel, durchsuchbare echte Beispielsätze.
+
+Alle Bausteine `tsc -b`/`oxlint`/`npm run build` grün, in isolierten
+Worktrees entwickelt (geteilte Arbeitskopie wird von einer parallelen
+Session aktiv genutzt — siehe `RED REDUR`-Chronik in `CLAUDE.md`).
+
+- **📊 Frequenz-Ranking** schließt `LX-067`: `tools/lexikon/frequenz-de.mjs`
+  matcht die deutschen Basis-Einträge gegen die OpenSubtitles-Häufigkeitsliste
+  (hermitdave/FrequencyWords 2018, CC-BY, 50k Wörter). Ergebnis: 5980 der
+  10 622 DE-Einträge tragen jetzt `rang` + geschätztes CEFR-`niveau` (vorher:
+  NULL deutsche Einträge mit Niveau!) nach derselben kumulativen Regel wie die
+  KU-Pipeline; das Lexikon ist nach Häufigkeit sortiert, wodurch die 🔍-Suche
+  und der Browse-Zustand automatisch die wichtigsten Wörter zuerst zeigen
+  (`sucheBasis` arbeitet in Insertion-Order — kein Runtime-Code nötig).
+  ⚠️ Nutzer-Wunsch „1 Million deutsche Wörter" ehrlich beantwortet: Wörter
+  OHNE Übersetzung sind keine lernbaren Einträge — Ranking/Niveau auf dem
+  vorhandenen übersetzten Bestand bringt echten Lernwert, Masse ohne
+  Übersetzungen wäre vorgetäuschter Inhalt.
+- **🇹🇷 Türkisch ist die dritte „bereite" Sprache** (Nutzer-Auftrag 2026-07-09,
+  LX-095-Anfang): `tools/lexikon/baue-tuerkisch.mjs` baut
+  `lexikon/tuerkisch.json` (TR→DE, **16 944 Einträge**, 1,5 MB) aus den vier
+  FreeDict-Quellen tur-deu/deu-tur/tur-eng/eng-tur (GPL) — direkte Einträge +
+  Inversion, EN-Glossen als Zusatz, Frequenz-Rang/Niveau aus OpenSubtitles
+  tr_50k (nur Einwort-Lemmata — Phrasen dürfen nicht den Rang ihres ersten
+  Wortes erben). Qualitäts-Gate: EN-only-Einträge nur mit Frequenz-Rang
+  (sonst wüchse die Datei auf 6,5 MB toten Gewichts). Verdrahtung:
+  `LexikonRichtung` um `"tr"` erweitert, `uebernehmeBasisWort` zielt für tr
+  auf den Türkisch-Workspace, `BasisTreffer`/`BasisWortSeite` erscheinen im
+  Türkisch-Workspace; Kurmancî-Spezifika (Tatoeba-Sätze, Etymologie,
+  KI-Hilfe/Rêber) sind für Türkisch bewusst AUS statt vorgetäuscht.
+- **📈 Deutsch-Lexikon 10 622 → 15 404 Einträge**:
+  `tools/lexikon/erweitere-deutsch.mjs` invertiert die KU→DE-Paare aus
+  `kurmanci.json` (inkl. der ku.wiktionary-Einträge aus Welle 36, die in
+  `deutsch.json` noch fehlten) zu 4782 neuen DE→KU-Einträgen — nur echte
+  vorhandene Übersetzungen. Ehrlich: Nutzer-Ziel „20 000" ist mit den
+  verfügbaren freien übersetzten Quellen nicht ganz erreichbar; künstliches
+  Auffüllen ohne Übersetzung wäre vorgetäuschter Inhalt.

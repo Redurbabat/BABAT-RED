@@ -19,7 +19,8 @@ export const LEXIS_SPRACHEN: LexisSprachMeta[] = [
   { code: "zazaki", name: "Zazakî", eigenname: "Zazakî", ico: "🌄", schrift: "Lateinisch", status: "vorbereitet" },
   { code: "de", name: "Deutsch", eigenname: "Deutsch", ico: "🇩🇪", schrift: "Lateinisch", status: "bereit" },
   { code: "en", name: "Englisch", eigenname: "English", ico: "🇬🇧", schrift: "Lateinisch", status: "vorbereitet" },
-  { code: "tr", name: "Türkisch", eigenname: "Türkçe", ico: "🇹🇷", schrift: "Lateinisch", status: "vorbereitet" },
+  // 🇹🇷 bereit seit 2026-07-09: 16 944 TR→DE-Basis-Einträge (FreeDict, tuerkisch.json)
+  { code: "tr", name: "Türkisch", eigenname: "Türkçe", ico: "🇹🇷", schrift: "Lateinisch", status: "bereit" },
   { code: "ar", name: "Arabisch", eigenname: "العربية", ico: "🌙", schrift: "Arabisch", status: "vorbereitet" },
   { code: "fa", name: "Persisch", eigenname: "فارسی", ico: "🦁", schrift: "Arabisch-basiert", status: "vorbereitet" },
   { code: "fr", name: "Französisch", eigenname: "Français", ico: "🇫🇷", schrift: "Lateinisch", status: "vorbereitet" },

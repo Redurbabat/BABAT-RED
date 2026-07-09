@@ -5,12 +5,13 @@ import { useDB } from "../../../../hooks/useDB";
 import type { useToast } from "../../../../hooks/useToast";
 import type { LexisNiveau, LexisWort, LexisWortart } from "../../../../database/schema";
 import { LEXIS_SPRACHEN, lexisSprachMeta } from "../data/lexisSprachen";
-import { LEXIKON_KURMANCI, LEXIKON_KURMANCI_ANZAHL } from "../data/lexikonKurmanci";
+import { LEXIKON_KURMANCI } from "../data/lexikonKurmanci";
 import {
-  addEigenesWort, heutePlan, importiereStarterDeutsch, importiereStarterLexikon,
+  addEigenesWort, heutePlan,
   leseLernConfig, leseLexis, lexisStats, migriereSprachenAltbestand,
-  setzeAktiveSprache, starterStatus, starterStatusDeutsch, sucheWoerter,
+  setzeAktiveSprache, sucheWoerter,
 } from "../services/LexisService";
+import { LexisStarterKarten } from "./LexisStarterKarten";
 import { WortSeite } from "./WortSeite";
 import { AlphabetTrainer } from "./AlphabetTrainer";
 import { LexisTraining } from "./LexisTraining";
@@ -77,8 +78,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const [basisStatus, setBasisStatus] = useState<"laedt" | "ok" | "fehler">("laedt");
   const ladeBasis = () => {
     setBasisStatus("laedt");
-    Promise.all([ladeBasisLexikon("ku"), ladeBasisLexikon("de")])
-      .then(([ku, de]) => setBasisStatus(ku && de ? "ok" : "fehler"));
+    Promise.all([ladeBasisLexikon("ku"), ladeBasisLexikon("de"), ladeBasisLexikon("tr")])
+      .then(([ku, de, tr]) => setBasisStatus(ku && de && tr ? "ok" : "fehler"));
   };
   useEffect(() => {
     update(migriereSprachenAltbestand());
@@ -87,17 +88,19 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   }, []);
   const basisKu = basisLexikonSync("ku")?.meta.anzahl ?? 0;
   const basisDe = basisLexikonSync("de")?.meta.anzahl ?? 0;
+  const basisTr = basisLexikonSync("tr")?.meta.anzahl ?? 0;
 
   // Bewusst ohne useMemo: der Store mutiert Arrays in place.
   const lexis = leseLexis(db);
   const meta = lexisSprachMeta(lexis.aktiv);
   const woerter = lexis.sprachen[lexis.aktiv]?.woerter ?? [];
   const stats = lexisStats(db);
-  const starter = starterStatus(db);
-  const starterDe = starterStatusDeutsch(db);
   // Kurdisch-spezifische Bausteine (Basis-Lexikon, Alphabet, Kultur, Assistent,
   // Scanner) erscheinen nur für Kurmancî — Deutsch nutzt dieselbe Engine + Grammatik.
   const istKurmanci = lexis.aktiv === "kurmanci";
+  // 🇹🇷 Türkisch hat ein eigenes Basis-Lexikon (TR→DE) — gleiche Zwei-Schichten-UI
+  const istTuerkisch = lexis.aktiv === "tr";
+  const basisRichtung: LexikonRichtung = istTuerkisch ? "tr" : richtung;
   const plan = heutePlan(db);
   const themen = [...new Set(woerter.map((w) => w.thema))];
 
@@ -161,6 +164,11 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               ? <strong>{basisKu.toLocaleString("de-CH")} Kurmancî- + {basisDe.toLocaleString("de-CH")} Deutsch-Einträge an Bord</strong>
               : basisStatus === "laedt" ? "lädt …" : "⚠️ gerade nicht ladbar — unten neu laden"}
           </p>}
+          {istTuerkisch && <p style={{ margin: "4px 0 0", fontSize: 13.5, opacity: 0.9 }}>
+            📚 Basis-Lexikon: {basisStatus === "ok"
+              ? <strong>{basisTr.toLocaleString("de-CH")} Türkisch-Einträge an Bord (TR→DE)</strong>
+              : basisStatus === "laedt" ? "lädt …" : "⚠️ gerade nicht ladbar — unten neu laden"}
+          </p>}
         </div>
       </section>
 
@@ -187,45 +195,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         })}
       </div>
 
-      {/* Starter-Import + Tagesplan */}
-      {lexis.aktiv === "de" && starterDe.neu > 0 && (
-        <div className="wow-card" style={{ padding: 14, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-          <span style={{ fontSize: 22 }}>📦</span>
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <strong>Deutsch-Starter (aus dem RED-Sprachen-Fundus)</strong>
-            <div style={{ fontSize: 12.5, opacity: 0.75 }}>
-              {starterDe.neu} kuratierte Wörter (Alltag, Beruf & Baustelle, Schule, A1–C1)
-              mit Beispielsätzen — Import ist additiv & duplikatsicher.
-            </div>
-          </div>
-          <button style={{ fontWeight: 600, borderColor: "#f59e0b" }}
-            onClick={() => {
-              update(importiereStarterDeutsch());
-              showToast(`✅ ${starterDe.neu} deutsche Wörter importiert.`);
-            }}>
-            ⬇️ {starterDe.neu} Wörter importieren
-          </button>
-        </div>
-      )}
-      {istKurmanci && starter.neu > 0 && (
-        <div className="wow-card" style={{ padding: 14, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-          <span style={{ fontSize: 22 }}>📦</span>
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <strong>Starter-Lexikon Kurmancî</strong>
-            <div style={{ fontSize: 12.5, opacity: 0.75 }}>
-              {LEXIKON_KURMANCI_ANZAHL} kuratierte Wörter in {LEXIKON_KURMANCI.length} Themen — mit Beispielsätzen,
-              Aussprache-Hinweisen und Soranî-Varianten. Import ist additiv & duplikatsicher.
-            </div>
-          </div>
-          <button style={{ fontWeight: 600, borderColor: "#f59e0b" }}
-            onClick={() => {
-              update(importiereStarterLexikon());
-              showToast(`✅ ${starter.neu} Wörter importiert — dein Wörterbuch lebt!`);
-            }}>
-            ⬇️ {starter.neu} Wörter importieren
-          </button>
-        </div>
-      )}
+      {/* 📦 Starter-Import je Sprache (ausgelagert: LexisStarterKarten.tsx) */}
+      <LexisStarterKarten showToast={showToast} basisBereit={basisStatus === "ok"} />
 
       <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
         <GlowRing value={Math.min(stats.gelernt, stats.gesamt)} max={Math.max(1, stats.gesamt)}
@@ -258,7 +229,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       </div>
 
       {tab === "woerterbuch" && basisGewaehlt && !gewaehlt && (
-        <BasisWortSeite eintrag={basisGewaehlt} richtung={richtung}
+        <BasisWortSeite eintrag={basisGewaehlt} richtung={basisRichtung}
           onZurueck={() => setBasisGewaehlt(null)}
           onGelernt={(kuLemma) => {
             const w = (lexis.sprachen[lexis.aktiv]?.woerter ?? woerter).find((x) => x.wort.toLowerCase() === kuLemma.toLowerCase());
@@ -436,8 +407,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               )}
             </div>
           )}
-          {/* 📚 Basis-Lexikon: 11'000+ Einträge, read-only, DB-schonend (Kurmancî) */}
-          {istKurmanci && <BasisTreffer suche={suche} richtung={richtung} onWaehle={setBasisGewaehlt} />}
+          {/* 📚 Basis-Lexikon: read-only, DB-schonend (Kurmancî + Türkisch) */}
+          {(istKurmanci || istTuerkisch) && <BasisTreffer suche={suche} richtung={basisRichtung} onWaehle={setBasisGewaehlt} />}
         </div>
       ))}
 

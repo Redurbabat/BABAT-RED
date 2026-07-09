@@ -13,7 +13,7 @@ import type { DB, LexisNiveau, LexisWort, LexisWortart } from "../../../../datab
 import { uid } from "../../../../database/store";
 import { lexSprache } from "./LexisService";
 
-export type LexikonRichtung = "ku" | "de";
+export type LexikonRichtung = "ku" | "de" | "tr";
 
 export type LexikonEintrag = {
   w: string;          // Lemma
@@ -27,6 +27,8 @@ export type LexikonEintrag = {
   aus?: string;       // Aussprache-Hinweis
   so?: string;        // Soranî-Variante
   q?: string[];       // Quellen-Marker: "starter" | "invers"
+  /** 📊 LX-067: Rang in der OpenSubtitles-Häufigkeitsliste (1 = häufigstes Wort). */
+  rang?: number;
 };
 
 type LexikonDatei = {
@@ -41,6 +43,7 @@ const laufend: Partial<Record<LexikonRichtung, Promise<LexikonDatei | null>>> = 
 const DATEI: Record<LexikonRichtung, string> = {
   ku: "lexikon/kurmanci.json",
   de: "lexikon/deutsch.json",
+  tr: "lexikon/tuerkisch.json",
 };
 
 /** Basis-Lexikon laden (lazy, gecacht). null bei Offline/Fehler — die
@@ -101,13 +104,13 @@ const GUELTIGE_ARTEN = new Set<LexisWortart>([
 const GUELTIGE_NIVEAUS = new Set<LexisNiveau>(["A1", "A2", "B1", "B2", "C1", "C2"]);
 
 /** Basis-Eintrag → persönliches LexisWort (für die Übernahme in die DB).
- * Richtung ku: Lemma ist Kurmancî. Richtung de: wir drehen um, damit das
- * persönliche Wörterbuch einheitlich Kurmancî-Lemmata trägt. */
+ * Richtung ku/tr: Lemma ist das Zielsprachen-Wort. Richtung de: wir drehen
+ * um, damit das persönliche Wörterbuch einheitlich Kurmancî-Lemmata trägt. */
 export function basisZuLexisWort(e: LexikonEintrag, richtung: LexikonRichtung): Omit<LexisWort, "id"> {
-  const kuWort = richtung === "ku" ? e.w : e.ue[0] ?? e.w;
-  const deUebersetzung = richtung === "ku"
-    ? (e.ue[0] ?? (e.en?.[0] ? `(en) ${e.en[0]}` : ""))
-    : e.w;
+  const kuWort = richtung === "de" ? e.ue[0] ?? e.w : e.w;
+  const deUebersetzung = richtung === "de"
+    ? e.w
+    : (e.ue[0] ?? (e.en?.[0] ? `(en) ${e.en[0]}` : ""));
   return {
     wort: kuWort,
     uebers: deUebersetzung,
@@ -115,8 +118,9 @@ export function basisZuLexisWort(e: LexikonEintrag, richtung: LexikonRichtung): 
     art: (e.art && GUELTIGE_ARTEN.has(e.art as LexisWortart) ? e.art : "substantiv") as LexisWortart,
     niveau: (e.niveau && GUELTIGE_NIVEAUS.has(e.niveau as LexisNiveau) ? e.niveau : "A1") as LexisNiveau,
     thema: e.thema ?? "Basis-Lexikon",
-    bsp: e.bsp ?? basisBeispiel(kuWort)?.s ?? "",
-    bspUebers: e.bu ?? (e.bsp ? "" : basisBeispiel(kuWort)?.u ?? ""),
+    // Tatoeba-Beispiele sind Kurmancî — für Türkisch-Einträge nicht anhängen
+    bsp: e.bsp ?? (richtung === "tr" ? "" : basisBeispiel(kuWort)?.s ?? ""),
+    bspUebers: e.bu ?? (e.bsp || richtung === "tr" ? "" : basisBeispiel(kuWort)?.u ?? ""),
     aussprache: e.aus,
     dialekt: e.so ? { sorani: e.so } : undefined,
     favorit: false,
@@ -126,15 +130,56 @@ export function basisZuLexisWort(e: LexikonEintrag, richtung: LexikonRichtung): 
 }
 
 /** Basis-Wort in die persönliche Schicht übernehmen (duplikatsicher).
- * Liefert die Wort-ID (bestehend oder neu) — z. B. für „Jetzt lernen". */
+ * Richtung tr landet im Türkisch-Workspace, ku/de weiterhin in Kurmancî. */
 export function uebernehmeBasisWort(e: LexikonEintrag, richtung: LexikonRichtung) {
   return (db: DB): void => {
-    const s = lexSprache(db, "kurmanci");
+    const s = lexSprache(db, richtung === "tr" ? "tr" : "kurmanci");
     const vorlage = basisZuLexisWort(e, richtung);
     const vorhanden = s.woerter.find((w) => norm(w.wort) === norm(vorlage.wort));
     if (vorhanden) return;
     s.woerter.push({ id: uid(), ...vorlage });
   };
+}
+
+/** 📦 Türkisch-Starter: die N häufigsten Basis-Einträge MIT deutscher
+ * Übersetzung in den Workspace übernehmen (duplikatsicher) — Türkisch hat
+ * kein kuratiertes Starter-Paket wie Kurmancî, aber das Frequenz-Ranking
+ * liefert einen ehrlichen "wichtigste zuerst"-Einstieg. */
+export function importiereTopBasis(richtung: LexikonRichtung, n = 50) {
+  return (db: DB): void => {
+    const d = cache[richtung];
+    if (!d) return;
+    const sprache = richtung === "tr" ? "tr" : "kurmanci";
+    const s = lexSprache(db, sprache);
+    const drin = new Set(s.woerter.map((w) => norm(w.wort)));
+    let uebernommen = 0;
+    for (const e of d.eintraege) {
+      if (uebernommen >= n) break;
+      if (e.rang === undefined || !e.ue.length) continue;
+      const vorlage = basisZuLexisWort(e, richtung);
+      if (drin.has(norm(vorlage.wort))) continue;
+      drin.add(norm(vorlage.wort));
+      s.woerter.push({ id: uid(), ...vorlage });
+      uebernommen++;
+    }
+  };
+}
+
+/** Wie viele Top-Basis-Wörter fehlen noch im Workspace? (für den Import-Hinweis) */
+export function topBasisStatus(db: DB, richtung: LexikonRichtung, n = 50): number {
+  const d = cache[richtung];
+  if (!d) return 0;
+  const sprache = richtung === "tr" ? "tr" : "kurmanci";
+  const drin = new Set((db.redOs?.lexis?.sprachen[sprache]?.woerter ?? []).map((w) => norm(w.wort)));
+  let fehlen = 0, geprueft = 0;
+  for (const e of d.eintraege) {
+    if (geprueft >= n) break;
+    if (e.rang === undefined || !e.ue.length) continue;
+    geprueft++;
+    const lemma = richtung === "de" ? e.ue[0] ?? e.w : e.w;
+    if (!drin.has(norm(lemma))) fehlen++;
+  }
+  return fehlen;
 }
 
 /* 💬 Tatoeba-Beispielsätze (Verbesserungsplan 2e): optionales Asset
