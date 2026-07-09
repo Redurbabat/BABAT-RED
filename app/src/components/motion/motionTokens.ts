@@ -2,23 +2,26 @@ import type { Variants } from "motion/react";
 
 export const premiumEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+/* Nachtschicht Block 4 (A2: Übergänge 150–300 ms, dezent): Seitenwechsel von
+ * 420 ms auf 240 ms gestrafft, Blur reduziert — fühlt sich am Handy spürbar
+ * schneller an, bleibt aber weich (premiumEase). */
 export const pageVariants: Variants = {
   initial: {
     opacity: 0,
-    y: 14,
-    filter: "blur(10px)",
+    y: 10,
+    filter: "blur(6px)",
   },
   animate: {
     opacity: 1,
     y: 0,
     filter: "blur(0px)",
-    transition: { duration: 0.42, ease: premiumEase },
+    transition: { duration: 0.24, ease: premiumEase },
   },
   exit: {
     opacity: 0,
-    y: -8,
-    filter: "blur(8px)",
-    transition: { duration: 0.2, ease: premiumEase },
+    y: -6,
+    filter: "blur(4px)",
+    transition: { duration: 0.16, ease: premiumEase },
   },
 };
 

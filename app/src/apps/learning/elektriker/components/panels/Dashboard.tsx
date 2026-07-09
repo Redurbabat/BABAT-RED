@@ -26,6 +26,13 @@ export function Dashboard({ onGo }: { onGo: (m: Mode) => void }) {
         Lernfortschritt: {pct}% ({gelernt}/{EL_THEMEN.length} Themen) · 🔥 {d.streak || 0} Tage-Streak ·
         ⏱️ {d.lernzeit || 0} Min · 📝 {d.pruefungen.length} Prüfungen · 🧮 {d.berechnungen || 0} Berechnungen
       </div>
+      {/* Leerzustand MIT Aktion (Nachtschicht Block 4): 0/14 bekommt einen klaren Start */}
+      {gelernt === 0 && (
+        <button onClick={() => onGo("theorie")} data-e2e="elektro-start"
+          style={{ marginBottom: 14, fontWeight: 600, borderColor: "#f59e0b", color: "#f59e0b" }}>
+          🚀 Erstes Thema starten — jedes Thema hat jetzt ein 10-Fragen-Quiz
+        </button>
+      )}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
         {cards.map((c) => (
           <button key={c.view} onClick={() => onGo(c.view)}>

@@ -69,8 +69,23 @@
   kompletter 10-Fragen-Quiz-Durchlauf bis Ergebnis — grün. Smoke-Suite (jetzt
   31 Tabs) komplett grün.
 
-## Block 4 — Design-Level-Up
-_(wird während der Nacht ergänzt)_
+## Block 4 — Design-Level-Up ✅ (Kern; Rest dokumentiert)
+- **Skeleton-Loader + 8s-Timeout/Retry**: bereits in Block 1 im globalen ViewLoader
+  umgesetzt (wirkt für alle lazy geladenen Bereiche).
+- **Leerzustände mit Aktion**: Word-Galaxy (→ Lexis-Button, Block 1), Elektro-Dashboard
+  0/14 (→ „Erstes Thema starten"), LifeScore-Ring ohne Daten (→ „Leg los"-Hinweis).
+  Sweep über 43 Tabs fand keine nackten Crash-/Null-Ansichten mehr.
+- **Übergänge gestrafft** (A2: 150–300 ms): Seitenwechsel 420 → 240 ms, Exit 160 ms,
+  weniger Blur (motionTokens.pageVariants) — reduced-motion-Pfad unverändert.
+- **Aktiver Tab sichtbar**: Auto-Scroll zum aktiven Chip in den neuen Gruppen-Leisten.
+- **Performance-Analyse (Lighthouse gibt es in der Sandbox nicht — Chunk-Analyse):**
+  größte Chunks: maplibre-gl 1004 kB (nur Atlas, lazy — ok), vendor 312 kB,
+  index 148 kB, LexisView 144 kB, kantone 112 kB. Kein gefahrloser Nacht-Quick-Win —
+  Vorschlag für Tag-Session: LexisView weiter splitten, kantone (Swiss-Maps) lazy
+  hinter den Atlas-Tab ziehen. Seitenwechsel fühlen sich durch die kürzeren
+  Übergänge bereits schneller an.
+- **Konsistenz-Pass (Abstände/Radien global)** bewusst NICHT nachts durchgezogen —
+  zu breite Fläche ohne Review; als Vorschlag für die Tag-Session notiert.
 
 ## Block 2 — Repo-Hygiene
 _(wird während der Nacht ergänzt)_
