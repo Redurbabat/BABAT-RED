@@ -23,6 +23,10 @@ Ohne KI voll funktionsfähig · KI optional · [[RED Brain]] ist das Langzeitged
 [[RED Habits]] · [[RED Vault]] · [[RED Files]] · [[RED Analytics]] · [[RED Projects]] ·
 [[RED Automations]] · [[RED Research]] · [[RED Journal]] · [[RED Books]]
 
+## Wissensbasis
+- 🧠 [[RED Wissensbasis]] — **10.000 Einträge** (Lernkarten · Grammatik · Ecosystem ·
+  Kurmancî/Deutsch-Wortschatz), reproduzierbar via `tools/knowledge/generate-knowledge.mjs`.
+
 ## Kuratierungs-Ergebnis (2026-07-09)
 - ~1000 Rohideen → ~110 kuratierte Einträge mit IDs (ARCH/UI/SPC/AI/BRN/LEX/FUT).
 - ~70 % existierten bereits als Module → Status ✅/🔧/🆕 in der Matrix.
