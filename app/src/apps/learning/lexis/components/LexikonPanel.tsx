@@ -57,6 +57,13 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
             <strong>{e.gen ? `${GEN_LABEL[e.gen] ?? ""} ` : ""}{e.w}</strong>
             <span style={{ opacity: 0.65 }}> — {e.ue.slice(0, 3).join(", ") || (e.en ? `(en) ${e.en.slice(0, 2).join(", ")}` : "")}</span>
           </div>
+          {/* 📊 LX-067: Häufigkeits-Chip — nur für wirklich häufige Wörter (Top 3000) */}
+          {e.rang !== undefined && e.rang <= 3000 && (
+            <span title={`Platz ${e.rang} der häufigsten deutschen Wörter (OpenSubtitles-Korpus)`}
+              style={{ fontSize: 10, fontWeight: 700, color: "#34d399", opacity: 0.85 }}>
+              Top {e.rang <= 500 ? 500 : e.rang <= 1500 ? 1500 : 3000}
+            </span>
+          )}
           {e.niveau && <span style={{ fontSize: 10.5, opacity: 0.6 }}>{e.niveau}</span>}
           {e.q?.includes("starter") && <span title="kuratierter Eintrag">⭐</span>}
         </button>
@@ -107,6 +114,12 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
             <span style={{ fontSize: 12, opacity: 0.6 }}>
               📚 Basis-Lexikon{eintrag.art ? ` · ${eintrag.art}` : ""}{eintrag.thema ? ` · ${eintrag.thema}` : ""}
             </span>
+            {eintrag.rang !== undefined && (
+              <span title="Platz in der Häufigkeitsliste der deutschen Alltagssprache (OpenSubtitles-Korpus, CC-BY)"
+                style={{ fontSize: 11, fontWeight: 700, color: "#34d399" }}>
+                📊 Häufigkeit: Platz {eintrag.rang.toLocaleString("de-CH")}
+              </span>
+            )}
           </div>
           <div style={{ marginTop: 8, display: "grid", gap: 2 }}>
             {eintrag.ue.map((u) => <div key={u} style={{ fontSize: 16 }}>→ {u}</div>)}
