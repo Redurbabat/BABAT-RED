@@ -24,6 +24,7 @@ import { KampagnenPanel } from "./KampagnenPanel";
 import { WissensKarte } from "./WissensKarte";
 import { LexisReader } from "./LexisReader";
 import { LexisStatsPanel } from "./LexisStatsPanel";
+import { LexisPruefung } from "./LexisPruefung";
 /* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
 const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
 import { basisLexikonSync, importiereEigeneListe, ladeBasisLexikon, parseEigeneListe } from "../services/LexikonService";
@@ -34,7 +35,7 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "training" | "reber" | "kultur" | "reader" | "statistik" | "neu";
+type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "neu";
 type TrainModus = "karten" | "quiz" | "memory";
 
 interface LexisViewProps {
@@ -246,6 +247,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           ...(istKurmanci ? [["reber", "🦁 RED Lexis"], ["kultur", "🎭 Kultur"]] : []),
           ["reader", "📖 Reader"],
           ["statistik", "📊 Statistik"],
+          ["pruefung", "🎓 Prüfung"],
           ["neu", "➕ Eigenes Wort"],
         ] as [LexisTab, string][]).map(([t, label]) => (
           <button key={t} aria-pressed={tab === t}
@@ -452,6 +454,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       )}
 
       {tab === "statistik" && <LexisStatsPanel />}
+
+      {tab === "pruefung" && <LexisPruefung showToast={showToast} sprache={lexis.aktiv} />}
 
       {tab === "neu" && (
         <div className="wow-card" style={{ padding: 16, display: "grid", gap: 10, maxWidth: 560 }}>
