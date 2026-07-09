@@ -36,6 +36,8 @@ export interface LexisStatistik {
   streakJoker: { tage: number; jokerBenutzt: number };
   /** LX-043: Meilensteine über geübte Wörter. */
   meilensteine: { wert: number; erreicht: boolean }[];
+  /** LX-072: Wo häufen sich die Fehler? (Thema/Wortart, Top 3). */
+  fehlerMuster: { label: string; anzahl: number }[];
 }
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -107,6 +109,22 @@ export function baueLexisStatistik(db: DB, heute = new Date()): LexisStatistik {
   const geuebt = woerter.filter((w) => (w.srsWdh ?? 0) >= 1).length;
   const meilensteine = [50, 100, 250, 500, 1000].map((wert) => ({ wert, erreicht: geuebt >= wert }));
 
+  // LX-072: Fehler nach Thema + Wortart clustern (nur echte Häufungen ≥ 2)
+  const musterMap = new Map<string, number>();
+  const wById = new Map(woerter.map((w) => [w.id, w]));
+  for (const f of sp?.fehler ?? []) {
+    const w = wById.get(f.wortId);
+    if (!w) continue;
+    for (const label of [`Thema „${w.thema || "Sonstiges"}“`, `Wortart ${w.art}`]) {
+      musterMap.set(label, (musterMap.get(label) ?? 0) + 1);
+    }
+  }
+  const fehlerMuster = [...musterMap.entries()]
+    .filter(([, n]) => n >= 2)
+    .map(([label, anzahl]) => ({ label, anzahl }))
+    .sort((a, b) => b.anzahl - a.anzahl)
+    .slice(0, 3);
+
   return {
     sprache: lx.aktiv,
     gesamt: woerter.length,
@@ -127,5 +145,6 @@ export function baueLexisStatistik(db: DB, heute = new Date()): LexisStatistik {
     kaesten,
     streakJoker: { tage, jokerBenutzt },
     meilensteine,
+    fehlerMuster,
   };
 }

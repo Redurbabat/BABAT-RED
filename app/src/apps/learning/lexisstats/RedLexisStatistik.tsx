@@ -171,6 +171,17 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
           </div>
         )}
 
+        {/* 🕵️ LX-072: Fehler-Muster */}
+        {s.fehlerMuster.length > 0 && (
+          <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="fehlermuster">
+            <b style={{ fontSize: 12.5 }}>🕵️ Fehler-Muster</b>
+            <span style={{ fontSize: 11, opacity: 0.55 }}> — hier lohnt gezieltes Üben</span>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+              {s.fehlerMuster.map((m) => <span key={m.label} className="wow-chip">{m.label} · {m.anzahl}×</span>)}
+            </div>
+          </div>
+        )}
+
         {s.schwierige.length > 0 && (
           <div className="wow-card" style={{ padding: 14 }}>
             <b style={{ fontSize: 12.5 }}>🧗 Schwierige Wörter (zuletzt falsch)</b>

@@ -206,6 +206,14 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
 
       <LexisKiHilfe wort={wort.wort} uebers={wort.uebers} />
 
+      {/* 🧠 LX-061: FSRS-Stand (parallel zu SM-2, rein informativ) */}
+      {wort.fsrsS !== undefined && (
+        <p style={{ margin: "10px 0 0", fontSize: 12, opacity: 0.65 }} data-e2e="fsrs-info">
+          🧠 Recall-Stabilität ~{Math.round(wort.fsrsS)} Tag{Math.round(wort.fsrsS) === 1 ? "" : "e"}
+          {wort.fsrsFaellig ? ` · FSRS-fällig ${wort.fsrsFaellig}` : ""} (läuft parallel zum SM-2-Training)
+        </p>
+      )}
+
       {/* Eigene Notiz + Merk-Emoji (LX-037) */}
       <div style={{ marginTop: 14, display: "flex", gap: 8, alignItems: "center", fontSize: 12 }}>
         <span style={{ opacity: 0.7 }}>🎨 Merk-Emoji:</span>

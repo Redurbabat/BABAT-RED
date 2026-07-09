@@ -34,14 +34,34 @@ export function LexisQuiz({ onFertig }: { onFertig: () => void }) {
   const [db, update] = useDB();
   const l = leseLexis(db);
   const woerter = l.sprachen[l.aktiv]?.woerter ?? [];
-  const [fragen] = useState(() => baueLexisQuiz(woerter));
+  // LX-071: Level-Test — Quiz auf ein Niveau eingrenzen
+  const [niveau, setNiveau] = useState("alle");
+  const [fragen, setFragen] = useState(() => baueLexisQuiz(woerter));
   const [idx, setIdx] = useState(0);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   const [richtig, setRichtig] = useState(0);
   const [belohnt, setBelohnt] = useState(false);
+  const starteNiveau = (n: string) => {
+    setNiveau(n);
+    setFragen(baueLexisQuiz(n === "alle" ? woerter : woerter.filter((w) => w.niveau === n)));
+    setIdx(0); setGewaehlt(null); setRichtig(0); setBelohnt(false);
+  };
+  const niveauLeiste = (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} data-e2e="quiz-niveau">
+      {["alle", "A1", "A2", "B1", "B2"].map((n) => (
+        <button key={n} aria-pressed={niveau === n} onClick={() => starteNiveau(n)}
+          style={{ fontSize: 12, ...(niveau === n ? { outline: "2px solid #f59e0b", fontWeight: 600 } : {}) }}>{n}</button>
+      ))}
+    </div>
+  );
 
   if (fragen.length === 0) {
-    return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Mindestens 4 Wörter nötig — importiere das Starter-Lexikon.</p>;
+    return (
+      <div style={{ display: "grid", gap: 8 }}>
+        {niveauLeiste}
+        <p style={{ opacity: 0.7, textAlign: "center", padding: 12 }}>Mindestens 4 Wörter {niveau === "alle" ? "" : `auf ${niveau} `}nötig — importiere das Starter-Lexikon.</p>
+      </div>
+    );
   }
 
   if (idx >= fragen.length) {
@@ -50,8 +70,8 @@ export function LexisQuiz({ onFertig }: { onFertig: () => void }) {
       update(lexisBonusXp(richtig * 2));
     }
     return (
-      <div className="wow-card" style={{ padding: 20, textAlign: "center" }}>
-        <h3 style={{ margin: 0 }}>❓ Quiz fertig: {richtig}/{fragen.length}</h3>
+      <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="quiz-fertig">
+        <h3 style={{ margin: 0 }}>❓ {niveau === "alle" ? "Quiz" : `Level-Test ${niveau}`} fertig: {richtig}/{fragen.length}</h3>
         <p style={{ margin: "8px 0 0" }}>+{richtig * 2} XP fürs Wörterbuch-Wissen.</p>
         <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
       </div>
@@ -68,7 +88,8 @@ export function LexisQuiz({ onFertig }: { onFertig: () => void }) {
 
   return (
     <div style={{ display: "grid", gap: 10 }}>
-      <div style={{ fontSize: 12, opacity: 0.65 }}>Frage {idx + 1} / {fragen.length} · {richtig} richtig</div>
+      {niveauLeiste}
+      <div style={{ fontSize: 12, opacity: 0.65 }}>Frage {idx + 1} / {fragen.length} · {richtig} richtig{niveau !== "alle" ? ` · 🎓 Level-Test ${niveau}` : ""}</div>
       <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
         <div style={{ fontSize: 13, opacity: 0.6 }}>Was heißt …</div>
         <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4 }}>{f.wort.wort}</div>

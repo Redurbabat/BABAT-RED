@@ -6,6 +6,7 @@ import { wetterFuer } from "../apps/home/atlas/services/AtlasService";
 import { calcStreak, toggleGewohnheit } from "../apps/projects/gewohnheiten/services/GewohnheitenService";
 import type { TabId } from "./redOsSpaces";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
+import { leseLexis } from "../apps/learning/lexis/services/LexisService";
 
 /* ============================================================
  * 🧩 Zusatz-Widgets fürs Dashboard (Widget-Editor-Registry):
@@ -158,6 +159,33 @@ export function LifeScoreWidget({ onNavigate }: { onNavigate: (t: TabId) => void
         </div>
         <button className="wow-chip" onClick={(e) => { e.stopPropagation(); onNavigate("erfolge"); }}>Erfolge ›</button>
       </div>
+    </TiltCard>
+  );
+}
+
+/* 🗣 Wort des Tages (LX-081): deterministisch per Tag-des-Jahres aus dem
+ * eigenen Wörterbuch — bevorzugt noch nicht gefestigte Wörter. */
+export function WortDesTagesWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db] = useDB();
+  const lx = leseLexis(db);
+  const woerter = lx.sprachen[lx.aktiv]?.woerter ?? [];
+  const pool = woerter.filter((w) => (w.srsWdh ?? 0) < 3);
+  const quelle = pool.length ? pool : woerter;
+  const start = new Date(new Date().getFullYear(), 0, 0);
+  const tagDesJahres = Math.floor((Date.now() - start.getTime()) / 86_400_000);
+  const wort = quelle.length ? quelle[tagDesJahres % quelle.length] : null;
+  return (
+    <TiltCard intensity={6} glow={false} onClick={() => onNavigate("lexis")}>
+      <h3 className="wow-section-title" style={{ marginTop: 0 }}>🗣 Wort des Tages</h3>
+      {wort ? (
+        <div>
+          <div style={{ fontSize: 24, fontWeight: 800 }}>{wort.emoji ? wort.emoji + " " : ""}{wort.wort}</div>
+          <div style={{ fontSize: 14, opacity: 0.75 }}>{wort.uebers}</div>
+          {wort.bsp && <div style={{ fontSize: 12, opacity: 0.55, marginTop: 4, fontStyle: "italic" }}>„{wort.bsp}“</div>}
+        </div>
+      ) : (
+        <small style={{ opacity: 0.65 }}>Noch keine Wörter — starte in RED Lexis.</small>
+      )}
     </TiltCard>
   );
 }

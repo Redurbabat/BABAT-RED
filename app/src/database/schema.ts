@@ -774,6 +774,12 @@ export interface LexisWort {
   srsIntervall?: number;
   srsEf?: number;
   srsWdh?: number;
+  /* FSRS-4.5-light PARALLEL zu SM-2 (LX-061, additiv — Muster Flashcard/Recall;
+   * die sm2()-Engine bleibt unangetastet). */
+  fsrsS?: number;
+  fsrsD?: number;
+  fsrsFaellig?: string;
+  fsrsWdh?: number;
 }
 
 export interface LexisSprache {
