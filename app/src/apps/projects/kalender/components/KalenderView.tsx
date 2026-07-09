@@ -11,7 +11,6 @@ import {
   duplicateEvent,
   expandEvents,
   holidaysInRange,
-  filterEvents,
   type NeuesEvent,
 } from "../services/KalenderService";
 import { monthMatrix, weekDays, addMonths, addWeeksToDate, addDaysToDate } from "../services/KalenderGridService";
@@ -20,11 +19,16 @@ import { findDuplicateEvents } from "../services/DuplicateFinderService";
 import { birthdaysAsEvents } from "../services/GeburtstagsBridgeService";
 import { goalDeadlinesAsEvents } from "../services/ZieleBridgeService";
 import { remindersAsEvents } from "../services/ErinnerungenBridgeService";
+import { paymentDueEventsAsEvents } from "../services/FinanzenBridgeService";
+import { healthEventsAsEvents } from "../services/GesundheitBridgeService";
 import { anwenden, type EventVorlage } from "../services/VorlagenService";
 import { berechneJahreszeit, mondphase } from "../services/SeasonService";
 import { anwendenRoutine, type Routine } from "../services/RoutineService";
 import { suggestCategory } from "../services/AutoCategorizeService";
 import { tagHaeufigkeiten, filterByTag } from "../services/TagExtractionService";
+import { filterFuerFeiertagsmodus } from "../services/FeiertagsModusService";
+import { dichteEinstellungen, type Anzeigedichte } from "../services/DisplayDensityService";
+import { parseSmartQuery, filterBySmartQuery } from "../services/SmartSearchService";
 import { useKalenderExportImport } from "../hooks/useKalenderExportImport";
 import { MonthView } from "./views/MonthView";
 import { WeekView } from "./views/WeekView";
@@ -40,8 +44,14 @@ import { TemplatePicker } from "./TemplatePicker";
 import { RoutinePicker } from "./RoutinePicker";
 import { DayInsights } from "./DayInsights";
 import { KalenderExtras } from "./KalenderExtras";
+import { DayExtras2 } from "./DayExtras2";
+import { StatsExtras2 } from "./StatsExtras2";
 import { UpcomingHolidaysWidget } from "./UpcomingHolidaysWidget";
 import { TagFilterBar } from "./TagFilterBar";
+import { FeiertagsModusToggle } from "./FeiertagsModusToggle";
+import { DisplayDensityToggle } from "./DisplayDensityToggle";
+import { VoiceQuickAddButton } from "./VoiceQuickAddButton";
+import { SmartSearchBar } from "./SmartSearchBar";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 
@@ -78,6 +88,8 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   const [aktiveCatIds, setAktiveCatIds] = useState<Set<string> | null>(null);
   const [zeigeVerbunden, setZeigeVerbunden] = useState(false);
   const [aktiverTag, setAktiverTag] = useState<string | null>(null);
+  const [feiertagsModus, setFeiertagsModus] = useState(false);
+  const [dichte, setDichte] = useState<Anzeigedichte>("komfortabel");
 
   const anchorDate = new Date(anchor);
   const year = anchorDate.getFullYear();
@@ -101,14 +113,20 @@ export function KalenderView({ showToast }: KalenderViewProps) {
 
   const expandedAll = expandEvents(db.kalender, from, to);
   const verbunden = zeigeVerbunden
-    ? [...birthdaysAsEvents(db, year), ...goalDeadlinesAsEvents(db), ...remindersAsEvents(db)].filter(
-        (e) => e.date >= from && e.date <= to,
-      )
+    ? [
+        ...birthdaysAsEvents(db, year),
+        ...goalDeadlinesAsEvents(db),
+        ...remindersAsEvents(db),
+        ...paymentDueEventsAsEvents(db),
+        ...healthEventsAsEvents(db),
+      ].filter((e) => e.date >= from && e.date <= to)
     : [];
   const expandedBase = [...expandedAll.filter((e) => catVisible(e.catId)), ...verbunden];
-  const expanded = aktiverTag ? filterByTag(expandedBase, aktiverTag) : expandedBase;
+  const expandedTagFiltered = aktiverTag ? filterByTag(expandedBase, aktiverTag) : expandedBase;
   const holidays = db.settings.feiertage ? holidaysInRange(from, to) : [];
+  const expanded = feiertagsModus ? filterFuerFeiertagsmodus(expandedTagFiltered, holidays) : expandedTagFiltered;
   const tagListe = tagHaeufigkeiten(db.kalender);
+  const dichteEinst = dichteEinstellungen(dichte);
 
   function openNew(date?: string, time?: string) {
     setEditId(null);
@@ -229,11 +247,14 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     return db.kategorien.find((k) => k.id === catId)?.name || "–";
   }
 
+  const smartAnfrage = parseSmartQuery(query, new Date(today));
   const pastBase = [...db.kalender].filter((e) => (e.endDate || e.date) < today && catVisible(e.catId));
-  const past = filterEvents(aktiverTag ? filterByTag(pastBase, aktiverTag) : pastBase, query).sort((a, b) =>
-    b.date.localeCompare(a.date),
+  const past = filterBySmartQuery(aktiverTag ? filterByTag(pastBase, aktiverTag) : pastBase, smartAnfrage).sort(
+    (a, b) => b.date.localeCompare(a.date),
   );
-  const upcomingAgenda = filterEvents(expanded, query).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+  const upcomingAgenda = filterBySmartQuery(expanded, smartAnfrage).sort((a, b) =>
+    (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")),
+  );
 
   const conflicts = findConflicts(expandedAll);
   const duplicates = findDuplicateEvents(db.kalender);
@@ -243,6 +264,22 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const vorjahrEvents = view === "statistik" ? expandEvents(db.kalender, `${year - 1}-01-01`, `${year - 1}-12-31`) : [];
+
+  const heuteDatum = new Date(today);
+  const aktuellerMonatVon = iso(new Date(heuteDatum.getFullYear(), heuteDatum.getMonth(), 1));
+  const vorMonat = addMonths(heuteDatum.getFullYear(), heuteDatum.getMonth(), -1);
+  const vorMonatVon = iso(new Date(vorMonat.year, vorMonat.month, 1));
+  const vorMonatBis = iso(new Date(heuteDatum.getFullYear(), heuteDatum.getMonth(), 0));
+  const aktuellerMonatEvents = view === "statistik" ? expandEvents(db.kalender, aktuellerMonatVon, today) : [];
+  const vorherigerMonatEvents = view === "statistik" ? expandEvents(db.kalender, vorMonatVon, vorMonatBis) : [];
+
+  function handleVoiceErgebnis(ergebnis: { titel: string; datum: string | null }) {
+    if (!ergebnis.titel) {
+      showToast("Kein Titel erkannt.");
+      return;
+    }
+    handleQuickAdd(ergebnis.titel, ergebnis.datum || today);
+  }
 
   const jahreszeit = berechneJahreszeit(anchor);
   const mond = mondphase(anchor);
@@ -272,7 +309,15 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   });
 
   return (
-    <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div
+      className="wow-view"
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 16 * dichteEinst.abstandFaktor,
+        fontSize: `${dichteEinst.schriftgroesseFaktor * 100}%`,
+      }}
+    >
       <AuroraBackground accent="#38bdf8" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
@@ -289,7 +334,12 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         </div>
       </section>
 
-      <QuickAddBar today={today} onAdd={handleQuickAdd} />
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div style={{ flex: 1 }}>
+          <QuickAddBar today={today} onAdd={handleQuickAdd} />
+        </div>
+        <VoiceQuickAddButton onErgebnis={handleVoiceErgebnis} onError={showToast} />
+      </div>
 
       <KalenderToolbar
         view={view}
@@ -311,6 +361,11 @@ export function KalenderView({ showToast }: KalenderViewProps) {
       />
 
       <TagFilterBar tags={tagListe} aktiverTag={aktiverTag} onSelect={setAktiverTag} />
+
+      <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+        <FeiertagsModusToggle aktiv={feiertagsModus} onToggle={() => setFeiertagsModus((v) => !v)} />
+        <DisplayDensityToggle dichte={dichte} onChange={setDichte} />
+      </div>
 
       {showForm && (
         <>
@@ -349,14 +404,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
 
       {upcomingHolidays.length > 0 && <UpcomingHolidaysWidget holidays={upcomingHolidays} today={today} />}
 
-      {view === "agenda" && (
-        <input
-          placeholder="🔍 Suchen..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          style={{ width: "100%" }}
-        />
-      )}
+      {view === "agenda" && <SmartSearchBar onQueryChange={setQuery} />}
 
       {view === "monat" && (
         <MonthView db={db} year={year} month={month} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEditGuarded} />
@@ -369,6 +417,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
           <DayView db={db} dateIso={anchor} events={expanded} onHourClick={(h) => openNew(anchor, String(h).padStart(2, "0") + ":00")} onEventClick={openEditGuarded} />
           <DayInsights dateIso={anchor} events={expanded} />
           <KalenderExtras db={db} dateIso={anchor} events={expanded} onSelectOrt={handleSelectOrt} />
+          <DayExtras2 dateIso={anchor} events={expanded} />
         </>
       )}
       {view === "jahr" && (
@@ -390,16 +439,31 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         <AgendaView db={db} upcoming={upcomingAgenda} past={past} holidays={holidays} onEdit={openEditGuarded} onDelete={handleDelete} />
       )}
       {view === "statistik" && (
-        <StatsView
-          year={year}
-          events={expanded}
-          vorjahrEvents={vorjahrEvents}
-          kategorien={db.kategorien}
-          onDayClick={(d) => {
-            setAnchor(d);
-            setView("tag");
-          }}
-        />
+        <>
+          <StatsView
+            year={year}
+            events={expanded}
+            vorjahrEvents={vorjahrEvents}
+            kategorien={db.kategorien}
+            onDayClick={(d) => {
+              setAnchor(d);
+              setView("tag");
+            }}
+          />
+          <StatsExtras2
+            year={year}
+            today={today}
+            alleRohenEvents={db.kalender}
+            jahresEvents={expanded}
+            aktuellerMonatEvents={aktuellerMonatEvents}
+            vorherigerMonatEvents={vorherigerMonatEvents}
+            kategorien={db.kategorien}
+            onJahrClick={(j) => {
+              setAnchor(iso(new Date(j, 0, 1)));
+              setView("jahr");
+            }}
+          />
+        </>
       )}
     </div>
   );

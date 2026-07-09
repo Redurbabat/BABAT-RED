@@ -1,6 +1,8 @@
 import type { DB, KalenderEvent } from "../../../../database/schema";
 import type { NeuesEvent } from "../services/KalenderService";
 import { previewNextOccurrences } from "../services/RecurrencePreviewService";
+import { suggestColorForCategoryName } from "../services/ColorRuleService";
+import { ColorRuleSwatch } from "./ColorRuleSwatch";
 import { fmtDate } from "../../../../utils/date";
 
 const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
@@ -63,6 +65,14 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
           <input type="date" value={form.recurUntil} onChange={(e) => onChange({ ...form, recurUntil: e.target.value })} placeholder="Wiederholen bis" />
         )}
       </div>
+      {!editId && form.title.trim() && (
+        <div style={{ marginBottom: 8 }}>
+          <ColorRuleSwatch
+            farbe={suggestColorForCategoryName(form.title)}
+            label={`Falls neue Kategorie "${form.title}": passende Farbe`}
+          />
+        </div>
+      )}
       {form.recur !== "none" && form.date && (
         <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>
           Nächste Termine: {previewNextOccurrences({ date: form.date, recur: form.recur, recurUntil: form.recurUntil }, 4).map(fmtDate).join(" · ")}
