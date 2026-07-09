@@ -37,7 +37,7 @@
 26. ⚡ Anatomy-Doppel im Menü bereinigt (Health behält, Universe-Duplikat raus) ✅ diese Runde
 27. ⚡ Zuletzt-Tabs im ⌘K zuerst (Frecency)
 28. ⚡ ⌘K: Aktionen („Neue Notiz", „Backup jetzt") zusätzlich zu Tabs
-29. ⚡ Breadcrumb Domäne › Modul im Kopf
+29. ⚡ Breadcrumb Domäne › Modul im Kopf ✅ W2
 30. ⚡ Sidebar-Sektionen einklappbar, Zustand gemerkt
 31. ⚡ Mobile: Wisch-Geste zwischen Domänen-Home und Modul zurück
 32. 🏗 Nav-Badges generisch: auch Recall-fällig, Erinnerungen-heute (badge?-Feld existiert) ✅ Muster
@@ -47,14 +47,14 @@
 36. 🏗 Tab-Verlauf: Alt+←/→ durch besuchte Tabs
 37. ⚡ Favoriten-Reihe: Drag-Sortierung (heute Stern-Reihenfolge fix)
 38. ⚡ Icon-only-Sidebar-Modus (schmal) für kleine Laptops
-39. ⚡ aria-current an aktiver Nav (Screenreader)
+39. ⚡ aria-current an aktiver Nav (Screenreader) ✅ W2
 40. 🏗 Modul-Manager: Nutzung-Statistik je Tab (öffnungen/Woche) als Ausblende-Hilfe
-41. ⚡ 404-Tab-Fallback: freundliche „Gibt's nicht mehr"-Karte + Home-Link
-42. ⚡ Fenstertitel je Tab („RED · Lexis")
+41. ⚡ 404-Tab-Fallback: freundliche „Gibt's nicht mehr"-Karte + Home-Link ✅ W2
+42. ⚡ Fenstertitel je Tab („RED · Lexis") ✅ W2
 43. ⚡ Escape schließt oberstes Panel/Detail konsistent überall
 44. 🏗 Kontext-Sidebar rechts: „Verwandt hier" (Universum-Quellen) je aktivem Tab
 45. ⚡ Externe Links: einheitliches ↗-Icon + rel=noopener-Audit
-46. ⚡ Lange Listen: „Nach oben"-Knopf ab 2 Bildschirmen
+46. ⚡ Lange Listen: „Nach oben"-Knopf ab 2 Bildschirmen ✅ W2
 47. 🏗 Globale Undo-Snackbar für die 7 Papierkorb-Typen („Rückgängig" 5 s)
 48. ⚡ Domänen-Home: Kacheln zeigen Live-Zahl (7 Notizen heute …)
 49. 🔮 Befehls-Makros: eigene ⌘K-Ketten („Morgenroutine öffnet 3 Tabs")

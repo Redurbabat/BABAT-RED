@@ -16,6 +16,7 @@ import { GlobalShortcuts } from "../apps/settings/shortcuts/GlobalShortcuts";
 import { lesePalette, wendePaletteAn } from "../apps/settings/palette/PaletteService";
 import { renderModule } from "../registry/moduleRegistry";
 import { merkeTabBesuch } from "./zuletztTabs";
+import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { ViewErrorBoundary } from "../components/ViewErrorBoundary";
 import { ViewLoader } from "../components/ViewLoader";
 
@@ -118,6 +119,8 @@ function App() {
     localStorage.setItem(TAB_KEY, tab);
     localStorage.setItem(SPACE_KEY, space);
     merkeTabBesuch(tab); // 🕘 „Zuletzt besucht"-Widget
+    const meta = alleTabsMitMeta()[tab]; // 🪟 Fenstertitel je Tab (500er #42)
+    document.title = meta ? `RED · ${meta.label}` : "BABAT RED";
   }, [tab, space]);
 
   // ⚡ Automation Engine (Wenn→Dann) einmalig starten — statisch importiert,
@@ -146,7 +149,15 @@ function App() {
       <MotionPage motionKey={tab}>
         <ViewErrorBoundary key={tab} onReset={() => navigate("dashboard" as TabId)}>
           <Suspense fallback={<ViewLoader />}>
-            {renderModule(tab, { navigate, changeSpace, showToast })}
+            {renderModule(tab, { navigate, changeSpace, showToast }) ?? (
+              /* 🧭 404-Fallback (500er #41): unbekannter/entfernter Tab */
+              <div className="wow-card" style={{ maxWidth: 460, margin: "48px auto", padding: 24, textAlign: "center" }}>
+                <div style={{ fontSize: 34 }}>🧭</div>
+                <h2 style={{ margin: "8px 0 4px" }}>Diesen Bereich gibt es nicht (mehr)</h2>
+                <p style={{ opacity: 0.7, fontSize: 13.5 }}>Der Link zeigt auf „{tab}" — vielleicht wurde der Bereich umbenannt oder entfernt. Deine Daten sind davon nicht betroffen.</p>
+                <button className="wow-btn primary" onClick={() => navigate("dashboard" as TabId)}>🏠 Zum Dashboard</button>
+              </div>
+            )}
           </Suspense>
         </ViewErrorBoundary>
       </MotionPage>
