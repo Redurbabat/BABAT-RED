@@ -27,6 +27,11 @@ import { LernEinstellungen } from "./LernEinstellungen";
 import { NotizScanner } from "./NotizScanner";
 import { KampagnenPanel } from "./KampagnenPanel";
 import { WissensKarte } from "./WissensKarte";
+import { LexisSprechen } from "./LexisSprechen";
+import { LexisSammlungen } from "./LexisSammlungen";
+import { LexisLernpfad } from "./LexisLernpfad";
+import { LexisZiele } from "./LexisZiele";
+import { LexisKollokationen } from "./LexisKollokationen";
 /* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
 const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
 import { basisLexikonSync, importiereEigeneListe, ladeBasisLexikon, parseEigeneListe } from "../services/LexikonService";
@@ -37,7 +42,8 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "neu";
+type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur"
+  | "sprechen" | "sammlungen" | "lernpfad" | "ziele" | "kollokationen" | "neu";
 type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell" | "puzzle";
 
 interface LexisViewProps {
@@ -247,6 +253,11 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           ...(istKurmanci ? [["alphabet", "🔤 Alphabet"], ["verben", "🔀 Verben"]] : []),
           ["training", "🎯 Training"],
           ...(istKurmanci ? [["reber", "🦁 RED Lexis"], ["kultur", "🎭 Kultur"]] : []),
+          ["sprechen", "🎙 Sprechen"],
+          ["sammlungen", "🗂 Sammlungen"],
+          ["lernpfad", "🪜 Lernpfad"],
+          ["ziele", "🎯 Ziele"],
+          ["kollokationen", "📖 Kollokationen"],
           ["neu", "➕ Eigenes Wort"],
         ] as [LexisTab, string][]).map(([t, label]) => (
           <button key={t} aria-pressed={tab === t}
@@ -515,6 +526,18 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           </div>
         </div>
       )}
+
+      {tab === "sprechen" && <LexisSprechen showToast={showToast} sprache={lexis.aktiv} />}
+
+      {tab === "sammlungen" && <LexisSammlungen showToast={showToast} sprache={lexis.aktiv} />}
+
+      {tab === "lernpfad" && (
+        <LexisLernpfad sprache={lexis.aktiv} onNiveauWaehlen={(n) => { setFNiveau(n); setTab("woerterbuch"); }} />
+      )}
+
+      {tab === "ziele" && <LexisZiele showToast={showToast} sprache={lexis.aktiv} />}
+
+      {tab === "kollokationen" && <LexisKollokationen sprache={lexis.aktiv} />}
 
       {tab === "neu" && (
         <div className="wow-card" style={{ padding: 16, display: "grid", gap: 10, maxWidth: 560 }}>
