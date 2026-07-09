@@ -408,7 +408,7 @@ export function kiConfig(db: DB): KiConfig {
  * "netzwerk"`, robust gegen Textänderungen (vorher: brüchiger Regex auf die deutsche
  * Fehlermeldung). Alles andere (401, leere Antwort, Modell fehlt) ist deterministisch
  * falsch und ein Retry würde nur Zeit/Kosten verschwenden. */
-function istTransienterNetzfehler(e: unknown): boolean {
+export function istTransienterNetzfehler(e: unknown): boolean {
   return e instanceof KiFehler && e.art === "netzwerk";
 }
 
@@ -417,7 +417,7 @@ const wartezeit = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Wiederholt eine transiente Netzwerk-Anfrage mit Backoff (0.5s/1.5s). Bricht sofort ab,
  * sobald `warGestreamt()` wahr wird — ein Retry darf einen bereits gestarteten Stream
  * nicht duplizieren, dann zählt nur noch der ursprüngliche Fehler. */
-async function mitRetry<T>(versuch: () => Promise<T>, warGestreamt: () => boolean, maxVersuche = 3): Promise<T> {
+export async function mitRetry<T>(versuch: () => Promise<T>, warGestreamt: () => boolean, maxVersuche = 3): Promise<T> {
   for (let i = 1; i <= maxVersuche; i++) {
     try {
       return await versuch();
