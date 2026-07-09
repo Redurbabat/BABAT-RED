@@ -331,31 +331,31 @@
 300. 🏗 Kur/Reha-Modus: reduzierte Ziele temporär (Zeitraum-Schalter)
 
 ## M · Kalender & Zeit (301–325)
-301. ⚡ Heute-Linie in der Wochenansicht
-302. ⚡ Termin-Duplikat („nächste Woche gleicher Termin"-Knopf)
+301. ⚡ Heute-Linie in der Wochenansicht ✅ existiert (isToday-Zelle)
+302. ⚡ Termin-Duplikat („nächste Woche gleicher Termin"-Knopf) ✅ existiert (Duplizieren im Formular)
 303. 🏗 Monats-Mini-Heatmap: Termine-Dichte
-304. ⚡ Konflikt-Warnung bei Überlappung
-305. ⚡ Geburtstage: Alter anzeigen („wird 30")
+304. ⚡ Konflikt-Warnung bei Überlappung ✅ existiert (findConflicts)
+305. ⚡ Geburtstage: Alter anzeigen („wird 30") ✅ W6
 306. 🏗 Zeitblöcke: Fokus-Slots planen (Fokus-Modul verknüpft)
 307. ⚡ Drag zum Verschieben (Grid existiert → DnD nachrüsten)
 308. ⚡ Kategorie-Filter-Chips überm Kalender
 309. 🏗 Wochen-Rückblick: geplante vs wahrgenommene Termine
-310. ⚡ „+1h"-Schnellverschieben am Termin
+310. ⚡ „+1h"-Schnellverschieben am Termin ✅ W6 (im Formular)
 311. ⚡ ICS-IMPORT (Gegenstück zum Export, Datei-Parser klein)
 312. 🏗 Reise-Verknüpfung: Reisetage blocken den Kalender sichtbar
-313. ⚡ Feiertage CH/Basel als lokales Datenpaket (statisch, kein API)
+313. ⚡ Feiertage CH/Basel als lokales Datenpaket (statisch, kein API) ✅ existiert (holidaysInRange)
 314. ⚡ Erinnerung X min vorher je Termin wählbar
 315. 🏗 Tagesansicht mit Stundenraster (mobile-first)
-316. ⚡ Termine-Suche
+316. ⚡ Termine-Suche ✅ existiert (Agenda-Suche)
 317. ⚡ Farbe pro Kategorie konsistent mit Domänen-Akzenten
 318. 🏗 Serientermine (wöchentlich n-mal) additiv im Schema
 319. ⚡ „Jetzt frei?"-Anzeige (nächste Lücke heute)
-320. ⚡ Vergangene Termine automatisch abgeblendet
+320. ⚡ Vergangene Termine automatisch abgeblendet ✅ existiert (Agenda opacity)
 321. 🏗 Zeitzonen-sicher: alles konsequent lokal (Audit der ISO-Slices)
 322. ⚡ Wochenstart Mo/So einstellbar
 323. ⚡ Termin → Notiz verknüpfen (Vorbereitung/Protokoll)
 324. 🔮 CalDAV-Sidecar (bereits als V3 dokumentiert)
-325. ⚡ Countdown-Chips für 3 nächste Highlights
+325. ⚡ Countdown-Chips für 3 nächste Highlights ✅ existiert (CountdownWidget)
 
 ## N · Projekte & Alltag (326–350)
 326. ⚡ Inventar: Foto-URL-Feld (nur Link) + Filter „mit Garantie"

@@ -37,6 +37,17 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
         <input type="date" value={form.endDate} onChange={(e) => onChange({ ...form, endDate: e.target.value })} placeholder="Bis (optional)" />
         <input type="time" value={form.time} onChange={(e) => onChange({ ...form, time: e.target.value })} />
         <input type="time" value={form.endTime} onChange={(e) => onChange({ ...form, endTime: e.target.value })} />
+        {/* 500er #310: Termin schnell um 1 h verschieben */}
+        {form.time && (
+          <button type="button" data-e2e="plus-1h" title="Start (und Ende) um 1 Stunde verschieben"
+            onClick={() => {
+              const plus1 = (t: string) => {
+                const [h, m] = t.split(":").map(Number);
+                return `${String((h + 1) % 24).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+              };
+              onChange({ ...form, time: plus1(form.time), ...(form.endTime ? { endTime: plus1(form.endTime) } : {}) });
+            }}>+1 h</button>
+        )}
       </div>
       <input
         placeholder="Ort"
