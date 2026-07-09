@@ -712,6 +712,25 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   vom Nutzer nicht gewählt → offen. E2E 11/11 (EPUB im Test als byte-genau
   konstruiertes STORED+DEFLATE-ZIP über den File-Chooser!) + Smoke grün.
 
+- **Welle 36 „ku.wiktionary → Basis-Lexikon" (Nutzer-Auftrag „10000 kurdisch
+  wörter, A1–C2"):** Pipeline `tools/lexikon/wiktionary-ku.py` (offizieller
+  Wikimedia-Dump kuwiktionary ~87 MB bz2, stream-geparst: 1,04 Mio. Seiten,
+  431k KU-Lemmata) + `tools/lexikon/merge-wiktionary.py`. Extrahiert Werger-
+  Blöcke `{{Z|de}}: {{W-|de|…}}` (8'340 Lemmata mit ECHTER DE-Übersetzung,
+  Deutsch-Alphabet-Filter gegen Wiki-Tippfehler) + **Niveau-Rangkarte** über
+  Top-20k-Lemmata: CEFR **A1–C2 als SCHÄTZUNG aus der Verlinkungshäufigkeit**
+  (nur Definitions-/Beispielzeilen — sonst fluten kol3-Ableitungslisten das
+  Ranking; Regel in meta.niveauRegel, ehrlich gelabelt). Merge ADDITIV in
+  **`app/public/lexikon/kurmanci.json`** (⚠️ NICHT react/lexikon — das ist
+  Build-Output und wird von vite überschrieben!): 11'211 → **17'293** Einträge
+  (+6'082 neu, q:["wikiferheng"]), **10'372 mit Niveau** (511 A1 · 1'210 A2 ·
+  1'774 B1 · 2'011 B2 · 2'608 C1 · 2'258 C2), Bestand erbt Niveau per
+  Lemma-Match (4'025). LICENSE.md + manifest.json: CC-BY-SA-4.0-Attribution.
+  Dazu: **8 neue Bibliothekstexte** (A1–B1, selbst verfasst — leseBibliothek
+  jetzt 16). **sql.js-Entscheid: NEIN** (TXT-Weg deckt Anki, ~1 MB Dependency
+  nicht gerechtfertigt). ku.wiktionary.org + dumps.wikimedia.org sind aus der
+  Sandbox ERREICHBAR. E2E 13/13 + Smoke grün.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
