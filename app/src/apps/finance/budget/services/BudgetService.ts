@@ -1,5 +1,5 @@
 import type { DB, FinanzEintrag } from "../../../../database/schema";
-import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
+import { ros, leseRedOs, kalenderwoche } from "../../../brain/wissen/services/WissenService";
 import { kategorienAnalyse, computeTotals } from "../../finanzen/services/FinanzenService";
 
 /* ============================================================
@@ -39,6 +39,49 @@ export function budgetUebersicht(db: DB, ym = aktuellesYm()): BudgetZeile[] {
   const ausProKat = new Map<string, number>();
   kategorienAnalyse(eintraege, ym).forEach((k) => ausProKat.set(k.kat, k.summe));
   const b = leseBudgets(db);
+  const kats = new Set<string>([...Object.keys(b), ...ausProKat.keys()]);
+  return [...kats].map((kat) => {
+    const budget = b[kat] || 0;
+    const ausgegeben = Math.round(ausProKat.get(kat) || 0);
+    return { kat, budget, ausgegeben, prozent: budget > 0 ? Math.round((ausgegeben / budget) * 100) : 0 };
+  }).sort((a, b2) => b2.ausgegeben - a.ausgegeben);
+}
+
+export function aktuelleWoche(heute = new Date()): string {
+  return kalenderwoche(heute);
+}
+
+/** "YYYY-MM-DD" lokal (nicht UTC!) parsen — vermeidet Zeitzonen-Verschiebung
+ * bei Woche-Zuordnung nahe Tagesgrenzen. */
+function lokalesDatum(iso: string): Date {
+  const [y, m, t] = (iso || "").split("-").map(Number);
+  return new Date(y || 1970, (m || 1) - 1, t || 1);
+}
+
+export function leseWochenBudgets(db: DB): Record<string, number> {
+  return leseRedOs(db).wochenBudgets ?? {};
+}
+export function wochenBudgets(db: DB): Record<string, number> {
+  const r = ros(db);
+  if (!r.wochenBudgets) r.wochenBudgets = {};
+  return r.wochenBudgets;
+}
+export function setzeWochenBudget(kat: string, betrag: number) {
+  return (db: DB) => {
+    const b = wochenBudgets(db);
+    if (betrag > 0) b[kat] = betrag; else delete b[kat];
+  };
+}
+
+/** Ausgaben je Kategorie in der ISO-Woche + Budget-Vergleich (Muster: budgetUebersicht). */
+export function wochenUebersicht(db: DB, woche = aktuelleWoche()): BudgetZeile[] {
+  const eintraege: FinanzEintrag[] = db.finanzen?.eintraege || [];
+  const ausProKat = new Map<string, number>();
+  for (const e of eintraege) {
+    if (e.typ !== "aus" || !e.date || kalenderwoche(lokalesDatum(e.date)) !== woche) continue;
+    ausProKat.set(e.kat || "Sonstiges", (ausProKat.get(e.kat || "Sonstiges") || 0) + e.betrag);
+  }
+  const b = leseWochenBudgets(db);
   const kats = new Set<string>([...Object.keys(b), ...ausProKat.keys()]);
   return [...kats].map((kat) => {
     const budget = b[kat] || 0;
