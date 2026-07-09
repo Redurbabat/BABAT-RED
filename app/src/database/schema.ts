@@ -81,6 +81,22 @@ export interface FinanzEintrag {
   date: string;
   note: string;
   quelle: string;
+  /** Konto-Zuordnung (optional — alte Einträge und Einträge ohne Konto-Wahl
+   * bleiben gültig, zählen als "kein Konto zugewiesen"). */
+  kontoId?: string;
+}
+
+export type FinKontoTyp = "giro" | "spar" | "tagesgeld" | "kreditkarte" | "bar" | "wallet";
+
+export interface FinKonto {
+  id: string;
+  name: string;
+  typ: FinKontoTyp;
+  /** Saldo zum Zeitpunkt der Konto-Anlage — spätere Ein-/Ausgänge kommen aus
+   * den zugeordneten FinanzEintrag-Buchungen dazu. */
+  startsaldo: number;
+  waehrung: string;
+  archiviert?: boolean;
 }
 
 export interface Gewohnheit {
@@ -1084,6 +1100,9 @@ export interface FinanzenState {
   eintraege: FinanzEintrag[];
   budget: number;
   kategorien: string[];
+  /** Optional/additiv — alte DBs ohne Konten funktionieren unverändert weiter
+   * (Einträge ohne kontoId gelten als "kein Konto zugewiesen"). */
+  konten?: FinKonto[];
 }
 
 export interface Schuld {

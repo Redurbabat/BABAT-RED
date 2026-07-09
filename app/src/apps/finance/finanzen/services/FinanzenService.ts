@@ -10,6 +10,7 @@ export interface NeuerFinanzEintrag {
   kat: string;
   date: string;
   note: string;
+  kontoId?: string;
 }
 
 export function addEintrag(input: NeuerFinanzEintrag) {
@@ -22,6 +23,7 @@ export function addEintrag(input: NeuerFinanzEintrag) {
       date: input.date || iso(new Date()),
       note: input.note,
       quelle: "manuell",
+      kontoId: input.kontoId || undefined,
     };
     db.finanzen.eintraege.push(eintrag);
     // Nutzer-Wahl merken: künftige Vorschläge (CSV-Import & Auto-Kategorie) lernen dazu.
