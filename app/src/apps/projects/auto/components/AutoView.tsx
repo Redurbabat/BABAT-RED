@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AutoFahrten } from "./AutoFahrten";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
@@ -132,6 +133,8 @@ export function AutoView({ showToast }: AutoViewProps) {
       )}
 
       {eintraege.length === 0 && <p>🚗 Noch keine Einträge.</p>}
+
+      <AutoFahrten showToast={showToast} />
     </div>
   );
 }
