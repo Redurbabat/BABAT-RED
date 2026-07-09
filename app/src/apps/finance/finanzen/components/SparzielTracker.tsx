@@ -36,8 +36,8 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
     update(addToSparziel(id, add));
   }
 
-  function handleDelete(id: string) {
-    if (!window.confirm("Sparziel löschen?")) return;
+  function handleDelete(id: string, geschafft: boolean) {
+    if (!window.confirm(geschafft ? "Sparziel als abgeschlossen entfernen?" : "Sparziel löschen?")) return;
     update(deleteSparziel(id));
   }
 
@@ -46,12 +46,14 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
       <h2 style={{ marginTop: 0 }}>🎯 Sparziele</h2>
       {sparZiele.map((z) => {
         const pct = Math.min(100, Math.round((z.aktuell / z.ziel) * 100));
+        const geschafft = z.aktuell >= z.ziel;
         return (
           <div key={z.id} style={{ marginBottom: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <strong>{z.name}</strong>
               <span>
                 {formatCHF(z.aktuell)} / {formatCHF(z.ziel)}
+                {geschafft && <span style={{ marginLeft: 6, color: "#22c55e" }}>🎉 Ziel erreicht</span>}
               </span>
             </div>
             <div style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>
@@ -65,9 +67,13 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
               />
             </div>
             <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-              <button onClick={() => handleAddBetrag(z.id, z.aktuell, 10)}>+10</button>
-              <button onClick={() => handleAddBetrag(z.id, z.aktuell, 50)}>+50</button>
-              <button onClick={() => handleDelete(z.id)}>✕</button>
+              {!geschafft && (
+                <>
+                  <button onClick={() => handleAddBetrag(z.id, z.aktuell, 10)}>+10</button>
+                  <button onClick={() => handleAddBetrag(z.id, z.aktuell, 50)}>+50</button>
+                </>
+              )}
+              <button onClick={() => handleDelete(z.id, geschafft)}>{geschafft ? "✓ abschließen" : "✕"}</button>
             </div>
           </div>
         );
