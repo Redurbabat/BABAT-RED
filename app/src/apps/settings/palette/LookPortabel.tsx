@@ -4,6 +4,7 @@ import { PortabelLeiste } from "../../../components/standard/ModulStandard";
 import { ladeJsonHerunter } from "../../../utils/portabel";
 import { getLook, setLook, type RedLook } from "../../../settings/redLook";
 import { adaptiveUiAn, setzeAdaptiveUi } from "../../../settings/adaptiveUi";
+import { IMMERSION_STUFEN, immersionStufe, setzeImmersionStufe } from "../../../settings/immersion";
 import { lesePalette, setzePalette, wendePaletteAn, type Palette } from "./PaletteService";
 
 /* ============================================================
@@ -18,6 +19,7 @@ export function LookPortabel({ db, update, showToast }: {
   showToast: (m: string) => void;
 }) {
   const [adaptiv, setAdaptiv] = useState(adaptiveUiAn());
+  const [immersion, setImmersion] = useState(immersionStufe());
 
   const exportieren = () => {
     ladeJsonHerunter("red-look.json", { redLook: getLook(), palette: lesePalette(db) });
@@ -44,6 +46,13 @@ export function LookPortabel({ db, update, showToast }: {
           <input type="checkbox" checked={adaptiv}
             onChange={() => { const neu = !adaptiv; setAdaptiv(neu); setzeAdaptiveUi(neu); showToast(neu ? "🌗 Oberfläche folgt jetzt der Tageszeit" : "Adaptive UI aus"); }} />
           🌗 Tageszeit-Stimmung (dezent)
+        </label>
+        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}>
+          🗣 Immersion (Kurmancî):
+          <select value={immersion} aria-label="Immersions-Stufe"
+            onChange={(e) => { const st = Number(e.target.value); setImmersion(st); setzeImmersionStufe(st); showToast(st ? `Immersion Stufe ${st} — Fêrbûn! 🗣` : "Immersion aus"); }}>
+            {IMMERSION_STUFEN.map((st) => <option key={st.id} value={st.id}>{st.label}</option>)}
+          </select>
         </label>
       </div>
       <div style={{ fontSize: 10.5, opacity: 0.45, marginTop: 6 }}>
