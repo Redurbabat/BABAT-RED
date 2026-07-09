@@ -101,3 +101,28 @@ export function setzeAngebotStatus(kundeId: string, angebotId: string, status: K
     if (a) a.status = status;
   };
 }
+
+/** JSON-Import (RED-Standard): Array von Kunden, dedupe per Name+Firma. */
+export function importiereKundenJson(text: string): { mutator: (db: DB) => void; anzahl: number } {
+  const roh = JSON.parse(text);
+  const arr = Array.isArray(roh) ? roh : [];
+  const kunden = arr
+    .filter((x) => x && typeof x.name === "string" && x.name.trim())
+    .slice(0, 500)
+    .map((x) => ({
+      name: String(x.name), firma: String(x.firma ?? ""), email: String(x.email ?? ""),
+      tel: String(x.tel ?? ""), status: (KUNDE_STATUS as readonly string[]).includes(x.status) ? x.status as Kunde["status"] : "lead",
+      notiz: String(x.notiz ?? ""),
+    }));
+  if (!kunden.length) throw new Error("Keine gültigen Einträge (erwartet: Array mit name-Feld)");
+  const mutator = (db: DB) => {
+    const drin = new Set(leseKunden(db).map((k) => (k.name + "|" + k.firma).toLowerCase()));
+    for (const k of kunden) {
+      const key = (k.name + "|" + k.firma).toLowerCase();
+      if (drin.has(key)) continue;
+      drin.add(key);
+      fuegeKundeHinzu(k)(db);
+    }
+  };
+  return { mutator, anzahl: kunden.length };
+}

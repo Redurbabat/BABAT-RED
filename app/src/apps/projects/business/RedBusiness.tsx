@@ -2,9 +2,12 @@ import { useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { Kunde } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { PortabelLeiste } from "../../../components/standard/ModulStandard";
+import { ladeJsonHerunter } from "../../../utils/portabel";
 import {
   KUNDE_STATUS, STATUS_LABEL, baueKpi, sucheKunden,
   fuegeKundeHinzu, aktualisiereKunde, loescheKunde, fuegeAngebotHinzu, setzeAngebotStatus,
+  importiereKundenJson, leseKunden,
 } from "./services/BusinessService";
 
 const AKZENT = "#fbbf24";
@@ -47,7 +50,12 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
             <h1 style={{ margin: 0, fontSize: 24 }}>💼 RED Business</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>CRM light — Kunden, Angebote, Pipeline. Ohne KI, alles lokal.</div>
           </div>
-          <button className="wow-btn" onClick={() => { setForm({ ...LEER }); setEditId(null); }}>＋ Kunde</button>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <PortabelLeiste showToast={showToast}
+              onExport={() => { const alle = leseKunden(db); ladeJsonHerunter("red-kunden.json", alle); showToast(`${alle.length} Kunden exportiert`); }}
+              onImport={(text) => { const { mutator, anzahl } = importiereKundenJson(text); update(mutator); return `${anzahl} Kunden importiert (Duplikate übersprungen)`; }} />
+            <button className="wow-btn" onClick={() => { setForm({ ...LEER }); setEditId(null); }}>＋ Kunde</button>
+          </div>
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>

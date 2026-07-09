@@ -266,7 +266,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   challenges: (c) => <RedChallenges showToast={c.showToast} />,
   lifegps: (c) => <RedLifeGps onNavigate={c.navigate} />,
-  lexisstats: (c) => <RedLexisStatistik onNavigate={c.navigate} />,
+  lexisstats: (c) => <RedLexisStatistik onNavigate={c.navigate} showToast={c.showToast} />,
   fehlerlog: (c) => <RedFehlerLog showToast={c.showToast} />,
   prompts: (c) => <RedPrompts showToast={c.showToast} />,
   versionen: (c) => <RedNotizVersionen showToast={c.showToast} />,

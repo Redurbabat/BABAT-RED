@@ -68,3 +68,27 @@ export function loeschePrompt(id: string) {
     if (i >= 0) arr.splice(i, 1);
   };
 }
+
+/** JSON-Import (RED-Standard): Array von Prompts, dedupe per Titel. */
+export function importierePromptsJson(text: string): { mutator: (db: DB) => void; anzahl: number } {
+  const roh = JSON.parse(text);
+  const arr = Array.isArray(roh) ? roh : [];
+  const prompts = arr
+    .filter((x) => x && typeof x.titel === "string" && x.titel.trim() && typeof x.text === "string")
+    .slice(0, 500)
+    .map((x) => ({
+      titel: String(x.titel), text: String(x.text),
+      tags: Array.isArray(x.tags) ? x.tags.map(String) : [], favorit: !!x.favorit,
+    }));
+  if (!prompts.length) throw new Error("Keine gültigen Einträge (erwartet: Array mit titel+text)");
+  const mutator = (db: DB) => {
+    const drin = new Set(lesePrompts(db).map((p) => p.titel.toLowerCase()));
+    for (const p of prompts) {
+      const key = p.titel.toLowerCase();
+      if (drin.has(key)) continue;
+      drin.add(key);
+      fuegePromptHinzu(p)(db);
+    }
+  };
+  return { mutator, anzahl: prompts.length };
+}

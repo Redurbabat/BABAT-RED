@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { PortabelLeiste } from "../../../components/standard/ModulStandard";
+import { ladeJsonHerunter } from "../../../utils/portabel";
 import {
   lesePrompts, suchePrompts, fuegePromptHinzu, importiereStarter,
   aktualisierePrompt, loeschePrompt,
+  importierePromptsJson,
 } from "./services/PromptService";
 
 const AKZENT = "#a78bfa";
@@ -40,6 +43,9 @@ export function RedPrompts({ showToast }: { showToast: (m: string) => void }) {
           </div>
           <div style={{ display: "flex", gap: 6 }}>
             {alle.length === 0 && <button className="wow-btn" onClick={() => { update(importiereStarter()); showToast("Starter-Prompts importiert"); }}>✨ Starter laden</button>}
+            <PortabelLeiste showToast={showToast}
+              onExport={() => { ladeJsonHerunter("red-prompts.json", alle); showToast(`${alle.length} Prompts exportiert`); }}
+              onImport={(text) => { const { mutator, anzahl } = importierePromptsJson(text); update(mutator); return `${anzahl} Prompts importiert (Duplikate übersprungen)`; }} />
             <button className="wow-btn" onClick={() => { setForm({ ...LEER }); setEditId(null); }}>＋ Prompt</button>
           </div>
         </div>
