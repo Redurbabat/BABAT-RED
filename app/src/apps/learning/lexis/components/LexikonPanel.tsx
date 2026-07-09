@@ -5,6 +5,7 @@ import {
 } from "../services/LexikonService";
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
+import { etymologieVon, ladeEtymologie } from "../services/EtymologieService";
 
 /* 📚 Basis-Lexikon-UI (Zwei-Schichten-Architektur):
  * 11.000+ KU- / 10.000+ DE-Einträge aus dem statischen Asset — durchsuchbar,
@@ -82,9 +83,11 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
   useEffect(() => {
     let aktiv = true;
     ladeBeispiele().then((ok) => { if (aktiv && ok) tickBsp((t) => t + 1); });
+    ladeEtymologie().then((ok) => { if (aktiv && ok) tickBsp((t) => t + 1); });
     return () => { aktiv = false; };
   }, []);
   const kuLemma = richtung === "ku" ? eintrag.w : eintrag.ue[0] ?? eintrag.w;
+  const etymologie = etymologieVon(kuLemma);
   const tatoeba = eintrag.bsp ? null : basisBeispiel(kuLemma);
   const schonDrin = (db.redOs?.lexis?.sprachen["kurmanci"]?.woerter ?? [])
     .some((w) => w.wort.toLowerCase() === kuLemma.toLowerCase());
@@ -117,6 +120,11 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
 
       {eintrag.aus && <p style={{ margin: "10px 0 0", fontSize: 13 }}>🗣 <strong>Aussprache:</strong> {eintrag.aus}</p>}
       {eintrag.so && <p style={{ margin: "8px 0 0", fontSize: 13 }}>🏔 <strong>Soranî:</strong> {eintrag.so}</p>}
+      {etymologie && (
+        <p style={{ margin: "8px 0 0", fontSize: 13, opacity: 0.8 }} title="Quelle: ku.wiktionary.org (CC BY-SA 4.0)">
+          🌱 {etymologie}
+        </p>
+      )}
       {eintrag.bsp && (
         <div style={{ marginTop: 10, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
           <div style={{ fontStyle: "italic" }}>„{eintrag.bsp}“</div>
