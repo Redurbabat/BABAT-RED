@@ -31,6 +31,7 @@ import { paraVorschlag } from "../services/DenkpartnerService";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { exportiereVault } from "../services/VaultExport";
 import { VaultOrdnerSync } from "./VaultOrdnerSync";
+import { WissenWerkzeuge } from "./WissenWerkzeuge";
 import { MicButton } from "../../../ai/voice/MicButton";
 
 type Ansicht = "liste" | "graph" | "denken";
@@ -135,6 +136,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 
       <div style={{ marginBottom: 12 }}>
         <VaultOrdnerSync notizen={alle} showToast={showToast} />
+        <WissenWerkzeuge notizen={alle} update={update} showToast={showToast} />
       </div>
 
       {isoliert.length > 0 && ansicht === "liste" && (
