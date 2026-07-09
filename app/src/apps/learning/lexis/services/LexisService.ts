@@ -530,3 +530,17 @@ export function lexisStats(db: DB, code?: string): LexisStats {
     streak: s?.streak ?? 0,
   };
 }
+
+/** 🪜 Lernpfad-Leiter (additiv): pro CEFR-Niveau Wortzahl + gelernt, für die
+ * A1→C2-Fortschrittsleiter. Eigene Funktion statt `lexisStats` zu ändern,
+ * damit bestehende Konsumenten (z. B. LexisStatsPanel) unangetastet bleiben. */
+export type LexisNiveauStand = { niveau: LexisNiveau; anzahl: number; gelernt: number; prozent: number };
+export function lexisNiveauLeiter(db: DB, code?: string): LexisNiveauStand[] {
+  const l = leseLexis(db);
+  const woerter = l.sprachen[code ?? l.aktiv]?.woerter ?? [];
+  return (["A1", "A2", "B1", "B2", "C1", "C2"] as LexisNiveau[]).map((niveau) => {
+    const imNiveau = woerter.filter((w) => w.niveau === niveau);
+    const gelernt = imNiveau.filter((w) => w.srsWdh !== undefined).length;
+    return { niveau, anzahl: imNiveau.length, gelernt, prozent: imNiveau.length ? Math.round((gelernt / imNiveau.length) * 100) : 0 };
+  });
+}

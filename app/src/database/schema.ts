@@ -780,6 +780,8 @@ export interface LexisWort {
   fsrsD?: number;
   fsrsFaellig?: string;
   fsrsWdh?: number;
+  /** 🗂 Sammlungen: eigene Wortlisten quer zu Thema (additiv, z. B. "Für die Prüfung"). */
+  sammlungen?: string[];
 }
 
 export interface LexisSprache {
@@ -884,6 +886,30 @@ export interface LexisState {
   pruefungen?: LexisPruefungErgebnis[];
   /** ✍️ Schreiben: eigene freie Texte (additiv, gekappt auf 100). */
   texte?: LexisText[];
+  /** 🎙 Sprechtrainer: Aufnahme-Metadaten (additiv, Blobs separat in IndexedDB). */
+  aufnahmen?: LexisAufnahme[];
+  /** 🎯 Mehrfach-Ziele (Woche/Monat/Jahr, additiv, unabhängig vom Tagesziel). */
+  ziele?: LexisZiel[];
+}
+
+/** 🎙 Sprechtrainer (additiv): Metadaten zu einer eigenen Aussprache-Aufnahme. */
+export interface LexisAufnahme {
+  id: string;
+  bezug: string; // Wort oder Freitext, zu dem die Aufnahme gehört
+  erstellt: string; // ISO-Datum
+}
+
+/** 🎯 Mehrfach-Ziele (additiv): Fortschritt wird IMMER aus lexisStats neu
+ * berechnet (startGelernt ist nur die Basislinie, kein gespeicherter Endwert). */
+export interface LexisZiel {
+  id: string;
+  typ: "woche" | "monat" | "jahr";
+  zielWoerter: number;
+  startGelernt: number;
+  startDatum: string; // ISO-Datum
+  zielDatum: string; // ISO-Datum
+  sprache: string;
+  erreicht?: boolean;
 }
 
 /* ===== 🏗 RED Creator Studio ===== */
