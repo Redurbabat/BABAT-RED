@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { leseTtsConfig, setzeTtsConfig, sprachAusgabeVerfuegbar, sprich, verfuegbareStimmen } from "./VoiceService";
+import { beiStimmenBereit, leseTtsConfig, setzeTtsConfig, sprachAusgabeVerfuegbar, sprich, verfuegbareStimmen } from "./VoiceService";
 
 /* 🔊 Stimmen-Wahl (LX-078): Stimme + Tempo für ALLE SpeakButtons —
  * Einstellung geräte-lokal (localStorage), ehrlicher Hinweis wenn
@@ -9,13 +9,8 @@ export function StimmenWahl() {
   const [cfg, setCfg] = useState(leseTtsConfig());
   const [stimmen, setStimmen] = useState(verfuegbareStimmen());
 
-  useEffect(() => {
-    if (!sprachAusgabeVerfuegbar()) return;
-    const lade = () => setStimmen(verfuegbareStimmen());
-    window.speechSynthesis.addEventListener?.("voiceschanged", lade);
-    lade();
-    return () => window.speechSynthesis.removeEventListener?.("voiceschanged", lade);
-  }, []);
+  // beiStimmenBereit deckt die Browser-Eigenheit ab, dass getVoices() erst leer ist.
+  useEffect(() => beiStimmenBereit(setStimmen), []);
 
   if (!sprachAusgabeVerfuegbar()) {
     return <span style={{ fontSize: 11.5, opacity: 0.55 }}>🔇 Dieser Browser hat keine Sprachausgabe.</span>;
