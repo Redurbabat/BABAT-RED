@@ -535,6 +535,36 @@ export interface RedOs {
    * optionaler Wissens-Verknüpfung. Additiv/optional; selbstheilend im
    * TwinService; privat unter `redOs`. */
   twin?: { objekte: TwinObjekt[] };
+  /** 📦 RED Inventar (Blueprint SPC-009) — Haushaltsinventar mit Garantien.
+   * Additiv/optional; selbstheilend im InventarService. */
+  inventar?: InventarItem[];
+  /** 🏁 RED Challenges (Blueprint LEX-007) — 30/60/100-Tage-Challenges,
+   * ohne KI, tageweise abhakbar. Additiv/optional; selbstheilend. */
+  challenges?: LernChallenge[];
+}
+
+/** 📦 Ein Gegenstand im Haushaltsinventar (Blueprint SPC-009). */
+export interface InventarItem {
+  id: string;
+  name: string;
+  kategorie: string;      // z. B. Elektronik, Werkzeug, Möbel
+  ort: string;            // Lagerort/Raum
+  wert: number;           // CHF
+  gekauft: string;        // ISO-Datum oder ""
+  garantieBis: string;    // ISO-Datum oder ""
+  seriennummer: string;
+  notiz: string;
+}
+
+/** 🏁 Eine 30/60/100-Tage-Challenge (Blueprint LEX-007, ohne KI). */
+export interface LernChallenge {
+  id: string;
+  titel: string;
+  icon: string;
+  tage: number;           // Ziel-Länge (z. B. 30/60/100)
+  start: string;          // ISO-Datum des Starts
+  checks: string[];       // abgehakte ISO-Tage
+  beendet: boolean;
 }
 
 /** 🪞 Ein Objekt der Digital-Twin-Szene (selbst angelegt, privat). */

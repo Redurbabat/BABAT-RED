@@ -205,6 +205,9 @@ const VALID_TABS: TabId[] = [
   "pdftools",
   "webagent",
   "redcode",
+  "inventar",
+  "challenges",
+  "lifegps",
 ];
 
 function isSpaceId(value: string | undefined): value is SpaceId {

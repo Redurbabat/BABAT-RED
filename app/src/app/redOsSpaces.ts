@@ -189,6 +189,9 @@ export type TabId =
   | "pdftools"
   | "webagent"
   | "redcode"
+  | "inventar"
+  | "challenges"
+  | "lifegps"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -340,6 +343,9 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   zeitmaschine: "dashboard",
   energie: "dashboard",
   zukunft: "dashboard",
+  inventar: "projects",
+  challenges: "learning",
+  lifegps: "dashboard",
   entscheidung: "council",
   ops: "council",
   trust: "council",

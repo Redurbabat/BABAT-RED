@@ -34,6 +34,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "zeitmaschine", label: "Zeitmaschine", icon: "⏳" },
       { tab: "energie", label: "Energy", icon: "⚡" },
       { tab: "zukunft", label: "Zukunft", icon: "🔮" },
+      { tab: "lifegps", label: "Life GPS", icon: "🧭" },
       { tab: "zeitkapsel", label: "Zeitkapsel", icon: "🕰" },
       { tab: "atlas", label: "Atlas", icon: "🗺" },
       { tab: "neu", label: "Neu", icon: "🆕" },
@@ -47,6 +48,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "lernen", label: "Lernen", icon: "📖" },
       { tab: "lexis", label: "Lexis", icon: "🗣" },
       { tab: "flashcards", label: "Karten", icon: "🃏" },
+      { tab: "challenges", label: "Challenges", icon: "🏁" },
       { tab: "recall", label: "Recall", icon: "🔁" },
       { tab: "path", label: "Pfad", icon: "🧭" },
       { tab: "lernstoff", label: "Lernstoff", icon: "📥" },
@@ -97,6 +99,7 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "projects", label: "Übersicht", icon: "📌" },
       { tab: "ziele", label: "Ziele", icon: "🎯" },
+      { tab: "inventar", label: "Inventar", icon: "📦" },
       { tab: "kalender", label: "Kalender", icon: "📅" },
       { tab: "baustelle", label: "Baustelle", icon: "🏗" },
       { tab: "erinnerungen", label: "Erinnerungen", icon: "⏰" },
