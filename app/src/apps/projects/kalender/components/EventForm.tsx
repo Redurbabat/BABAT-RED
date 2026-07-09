@@ -1,0 +1,86 @@
+import type { DB, KalenderEvent } from "../../../../database/schema";
+import type { NeuesEvent } from "../services/KalenderService";
+import { previewNextOccurrences } from "../services/RecurrencePreviewService";
+import { fmtDate } from "../../../../utils/date";
+
+const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
+  none: "Keine",
+  daily: "Täglich",
+  weekly: "Wöchentlich",
+  monthly: "Monatlich",
+  yearly: "Jährlich 🎂",
+};
+
+interface EventFormProps {
+  db: DB;
+  form: NeuesEvent;
+  editId: string | null;
+  onChange: (form: NeuesEvent) => void;
+  onSave: () => void;
+  onCancel: () => void;
+  onDuplicate?: () => void;
+}
+
+export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDuplicate }: EventFormProps) {
+  return (
+    <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
+      <h3 style={{ marginTop: 0 }}>{editId ? "✏️ Eintrag bearbeiten" : "＋ Neuer Eintrag"}</h3>
+      <input
+        placeholder="Titel (Was)"
+        value={form.title}
+        onChange={(e) => onChange({ ...form, title: e.target.value })}
+        style={{ width: "100%", marginBottom: 8 }}
+        autoFocus
+      />
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+        <input type="date" value={form.date} onChange={(e) => onChange({ ...form, date: e.target.value })} />
+        <input type="date" value={form.endDate} onChange={(e) => onChange({ ...form, endDate: e.target.value })} placeholder="Bis (optional)" />
+        <input type="time" value={form.time} onChange={(e) => onChange({ ...form, time: e.target.value })} />
+        <input type="time" value={form.endTime} onChange={(e) => onChange({ ...form, endTime: e.target.value })} />
+      </div>
+      <input
+        placeholder="Ort"
+        value={form.ort}
+        onChange={(e) => onChange({ ...form, ort: e.target.value })}
+        style={{ width: "100%", marginBottom: 8 }}
+      />
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+        <select value={form.catId} onChange={(e) => onChange({ ...form, catId: e.target.value })}>
+          {db.kategorien.map((k) => (
+            <option key={k.id} value={k.id}>
+              {k.name}
+            </option>
+          ))}
+        </select>
+        <select value={form.recur} onChange={(e) => onChange({ ...form, recur: e.target.value as KalenderEvent["recur"] })}>
+          {Object.entries(RECUR_LABELS).map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </select>
+        {form.recur !== "none" && (
+          <input type="date" value={form.recurUntil} onChange={(e) => onChange({ ...form, recurUntil: e.target.value })} placeholder="Wiederholen bis" />
+        )}
+      </div>
+      {form.recur !== "none" && form.date && (
+        <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>
+          Nächste Termine: {previewNextOccurrences({ date: form.date, recur: form.recur, recurUntil: form.recurUntil }, 4).map(fmtDate).join(" · ")}
+        </div>
+      )}
+      <textarea
+        placeholder="Notiz"
+        value={form.note}
+        onChange={(e) => onChange({ ...form, note: e.target.value })}
+        style={{ width: "100%", marginBottom: 8 }}
+      />
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button onClick={onSave}>💾 Speichern</button>
+        {editId && onDuplicate && <button onClick={onDuplicate}>⧉ Duplizieren</button>}
+        {editId && <button onClick={onCancel}>Abbrechen</button>}
+      </div>
+    </div>
+  );
+}
+
+export { RECUR_LABELS };

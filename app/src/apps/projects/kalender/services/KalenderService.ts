@@ -34,6 +34,20 @@ export function deleteEvent(id: string) {
   };
 }
 
+export function duplicateEvent(id: string) {
+  return (db: DB) => {
+    const e = db.kalender.find((x) => x.id === id);
+    if (e) db.kalender.push({ ...e, id: uid(), title: e.title + " (Kopie)" });
+  };
+}
+
+/** Fügt bereits vollständige KalenderEvent-Objekte an (z.B. aus ICS-/CSV-Import). */
+export function importEvents(events: KalenderEvent[]) {
+  return (db: DB) => {
+    db.kalender.push(...events);
+  };
+}
+
 function addDays(d: Date, n: number): Date {
   const x = new Date(d);
   x.setDate(x.getDate() + n);

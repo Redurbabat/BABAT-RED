@@ -1,0 +1,184 @@
+import { useEffect, useMemo, useState } from "react";
+import { useDB } from "../../../../hooks/useDB";
+import type { useToast } from "../../../../hooks/useToast";
+import type { LexisBuch } from "../../../../database/schema";
+import {
+  importiereBuch, leseBuecher, leseBuchText, loescheBuch,
+  schlageWortNach, setzeLesePosition,
+} from "../services/LexisReaderService";
+import type { ReaderTreffer } from "../services/LexisReaderService";
+import { uebernehmeBasisWort } from "../services/LexikonService";
+
+const SEITE_ZEICHEN = 1600;
+
+interface Props {
+  showToast: ReturnType<typeof useToast>["showToast"];
+  sprache: string;
+  istKurmanci: boolean;
+}
+
+/** Findet das nächste Wortende ≥ ab, damit Seiten nicht mitten im Wort brechen. */
+function seitenEnde(text: string, ab: number): number {
+  if (ab >= text.length) return text.length;
+  let i = ab;
+  while (i < text.length && /\S/.test(text[i])) i++;
+  return i;
+}
+
+export function LexisReader({ showToast, sprache, istKurmanci }: Props) {
+  const [db, update] = useDB();
+  const [offen, setOffen] = useState<LexisBuch | null>(null);
+  const [text, setText] = useState("");
+  const [ladeFehler, setLadeFehler] = useState(false);
+  const [pos, setPos] = useState(0);
+  const [treffer, setTreffer] = useState<{ wort: string; erg: ReaderTreffer | null } | null>(null);
+  const [hochladen, setHochladen] = useState(false);
+
+  const buecher = leseBuecher(db, sprache);
+
+  useEffect(() => {
+    if (!offen) { setText(""); return; }
+    setLadeFehler(false);
+    leseBuchText(offen.id).then((t) => {
+      if (t === null) { setLadeFehler(true); return; }
+      setText(t);
+      setPos(offen.position ?? 0);
+    });
+  }, [offen]);
+
+  const seite = useMemo(() => {
+    if (!text) return "";
+    const ende = seitenEnde(text, Math.min(text.length, pos + SEITE_ZEICHEN));
+    return text.slice(pos, ende);
+  }, [text, pos]);
+
+  const worteInSeite = useMemo(
+    () => seite.split(/(\p{L}[\p{L}\p{M}'-]*)/gu),
+    [seite],
+  );
+
+  const fortschrittProzent = text.length ? Math.round((pos / text.length) * 100) : 0;
+
+  const gehe = (delta: number) => {
+    const neu = Math.max(0, Math.min(text.length - 1, pos + delta));
+    setPos(neu);
+    update(setzeLesePosition(offen!.id, neu));
+    setTreffer(null);
+  };
+
+  const onDateiWahl = async (f: File) => {
+    setHochladen(true);
+    try {
+      const mutator = await importiereBuch(f, sprache);
+      update(mutator);
+      showToast(`✅ „${f.name}" ins Bücherregal gelegt.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Import fehlgeschlagen.");
+    } finally {
+      setHochladen(false);
+    }
+  };
+
+  const wortAntippen = (roh: string) => {
+    if (!/\p{L}/u.test(roh)) return;
+    const erg = schlageWortNach(db, roh, sprache);
+    setTreffer({ wort: roh, erg });
+  };
+
+  if (!offen) {
+    return (
+      <div style={{ display: "grid", gap: 12 }}>
+        <div className="wow-card" style={{ padding: 14, display: "grid", gap: 8 }}>
+          <strong>📖 Bücherregal</strong>
+          <p style={{ fontSize: 12.5, opacity: 0.75, margin: 0 }}>
+            .txt oder .epub hochladen — beim Lesen kannst du jedes Wort antippen und siehst sofort
+            die Übersetzung. PDF folgt später (braucht eine externe Bibliothek, bewusst noch nicht eingebaut).
+          </p>
+          <label style={{ fontSize: 13, cursor: hochladen ? "wait" : "pointer", fontWeight: 600 }}>
+            {hochladen ? "⏳ liest Datei …" : "📥 Buch hochladen (.txt / .epub)"}
+            <input type="file" accept=".txt,.epub" style={{ display: "none" }} disabled={hochladen}
+              onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onDateiWahl(f); }} />
+          </label>
+        </div>
+        {buecher.length === 0 ? (
+          <p style={{ opacity: 0.65, textAlign: "center", padding: 20 }}>Noch keine Bücher — leg oben los.</p>
+        ) : (
+          <div style={{ display: "grid", gap: 8 }}>
+            {buecher.map((b) => {
+              const prozent = b.woerterGesamt ? Math.min(100, Math.round((b.position / Math.max(1, b.woerterGesamt * 6)) * 100)) : 0;
+              return (
+                <div key={b.id} className="wow-card" style={{ padding: "10px 14px", display: "flex", gap: 10, alignItems: "center" }}>
+                  <button style={{ flex: 1, textAlign: "left", background: "none", border: "none", cursor: "pointer" }}
+                    onClick={() => setOffen(b)}>
+                    <strong>{b.abgeschlossen ? "✅ " : ""}{b.titel}</strong>
+                    <div style={{ fontSize: 11.5, opacity: 0.65 }}>
+                      {b.format.toUpperCase()} · {b.woerterGesamt.toLocaleString("de-CH")} Wörter
+                      {prozent > 0 && ` · ${prozent}% gelesen`}
+                    </div>
+                  </button>
+                  <button style={{ fontSize: 12 }} onClick={() => { update(loescheBuch(b.id)); showToast("🗑 Buch entfernt."); }}>🗑</button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: "grid", gap: 10 }}>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <button onClick={() => setOffen(null)}>← Regal</button>
+        <strong style={{ flex: 1 }}>{offen.titel}</strong>
+        <span style={{ fontSize: 12, opacity: 0.65 }}>{fortschrittProzent}%</span>
+      </div>
+      {ladeFehler ? (
+        <p style={{ opacity: 0.7, padding: 20, textAlign: "center" }}>Text konnte nicht geladen werden (Browser-Speicher geleert?).</p>
+      ) : (
+        <div className="wow-card" style={{ padding: 20, lineHeight: 1.8, fontSize: 16, maxWidth: 720, margin: "0 auto" }}>
+          {worteInSeite.map((stueck, i) => (
+            /\p{L}/u.test(stueck)
+              ? <button key={i} onClick={() => wortAntippen(stueck)}
+                  style={{ background: "none", border: "none", padding: 0, font: "inherit", color: "inherit", cursor: "pointer" }}>
+                  {stueck}
+                </button>
+              : <span key={i}>{stueck}</span>
+          ))}
+        </div>
+      )}
+      <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+        <button disabled={pos === 0} onClick={() => gehe(-SEITE_ZEICHEN)}>← Zurück</button>
+        <button disabled={pos + SEITE_ZEICHEN >= text.length} onClick={() => gehe(SEITE_ZEICHEN)}>Weiter →</button>
+      </div>
+
+      {treffer && (
+        <div className="wow-card" style={{ padding: 14, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", position: "sticky", bottom: 8 }}>
+          <strong style={{ fontSize: 16 }}>{treffer.wort}</strong>
+          {treffer.erg ? (
+            <>
+              <span style={{ opacity: 0.8 }}>
+                {treffer.erg.quelle === "eigen" ? treffer.erg.uebers : (treffer.erg.eintrag.ue[0] ?? treffer.erg.eintrag.en?.[0] ?? "—")}
+              </span>
+              {treffer.erg.quelle === "basis" && istKurmanci && (() => {
+                const basisTreffer = treffer.erg;
+                if (basisTreffer.quelle !== "basis") return null;
+                return (
+                  <button style={{ fontSize: 12.5, fontWeight: 600 }}
+                    onClick={() => {
+                      update(uebernehmeBasisWort(basisTreffer.eintrag, "ku"));
+                      showToast(`✅ „${treffer.wort}" ins Wörterbuch übernommen.`);
+                      setTreffer(null);
+                    }}>
+                    ➕ Merken
+                  </button>
+                );
+              })()}
+            </>
+          ) : <span style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer im Wörterbuch.</span>}
+          <button style={{ marginLeft: "auto", fontSize: 12 }} onClick={() => setTreffer(null)}>✕</button>
+        </div>
+      )}
+    </div>
+  );
+}
