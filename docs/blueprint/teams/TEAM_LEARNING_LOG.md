@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 58
+## Zähler: 65
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -63,3 +63,10 @@
 56. TL-W6 · #194 · Recall: 📊 Retention-Statistik je Fach (gefestigt-% · Ø Recall · geübt, ehrlich aus FSRS)
 57. TL-W6 · #195 · Recall: 🔀 Zufalls-Reihenfolge-Toggle (deterministisch je Tag über hash — kein Test-Flakern)
 58. TL-W6 · #200 · Recall: 🔥 „Am dringendsten"-Zeile (Fach mit meisten fälligen, 1-Klick-Filter)
+59. TL-W7 · #177 · Karten: 🖼 Emoji-Anker an Flashcards (Anlage-Feld, Deck + Recall zeigen ihn)
+60. TL-W7 · #178 · Karten: Fach-Farbleiste an jeder Karte im Deck (EINE Farbquelle: fach.color)
+61. TL-W7 · #189 · Karten: Anki-TXT-Import (Tab-getrennt, HTML/[sound:]-Strip, Anki-Cloze → RED-Cloze, duplikatsicher)
+62. TL-W7 · #190 · Karten: 🖨 Druckliste als zweispaltige Markdown-Tabelle
+63. TL-W7 · #192 · Karten: 📦 „gefestigte ausblenden" (FSRS-Stabilität ≥ 21 T) — Fokus auf das Unsichere
+64. TL-W7 · #193 · Karten: Tags quer zu Fächern (Anlage + Filter-Chips + Anzeige, Schema additiv)
+65. TL-W7 · #197 · Karten: Set-Export/-Import als JSON (Name+Datum, duplikatsicher über Vorderseite)
