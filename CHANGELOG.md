@@ -5,6 +5,13 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 26 „Recall-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🎨 Fach-Farbleiste** an der Recall-Karte — auf einen Blick, welches Fach dran ist.
+- **📐 FSRS-Werte sichtbar:** Stabilität (S) und Schwierigkeit (D) je geübter Karte.
+- **🔀 Zufalls-Reihenfolge** als Toggle (Session-fest gemischt).
+- **🧠 Recall-Widget** nennt das Fach mit den meisten fälligen Karten.
+
 ## 500er-Welle 25 „Lexis-Training" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **✍️ Diktat milder:** Groß/Klein-Fehler zählen als richtig — mit ehrlichem
