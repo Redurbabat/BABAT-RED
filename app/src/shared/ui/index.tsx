@@ -37,8 +37,14 @@ export function EmptyState({ icon = "✨", titel, text, aktion }: {
 }) {
   return (
     <div className="wow-card" style={{ padding: 28, textAlign: "center" }}>
-      <div style={{ fontSize: 40 }}>{icon}</div>
-      <h2 style={{ marginTop: 8, fontSize: 18 }}>{titel}</h2>
+      {/* 500er #486: einheitliche CSS-Illustration (kein Asset) — Icon im Orbit-Ring */}
+      <div aria-hidden="true" style={{
+        width: 84, height: 84, margin: "0 auto", borderRadius: "50%",
+        display: "grid", placeItems: "center", fontSize: 36,
+        background: "radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--wow-accent, #7dd3fc) 22%, transparent), transparent 72%)",
+        border: "1.5px dashed color-mix(in srgb, var(--wow-accent, #7dd3fc) 45%, transparent)",
+      }}>{icon}</div>
+      <h2 style={{ marginTop: 12, fontSize: 18 }}>{titel}</h2>
       {text && <p style={{ opacity: 0.7, fontSize: 14, maxWidth: 420, margin: "6px auto 0" }}>{text}</p>}
       {aktion && (
         <button className="wow-btn" style={{ fontWeight: 600, marginTop: 12 }} onClick={aktion.onClick}>

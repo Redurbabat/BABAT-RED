@@ -520,7 +520,7 @@
 475. ⚡ Version+Build-Datum im Fußbereich der Einstellungen ✅prüfen/ausbauen
 
 ## T · Design, Wow & Personalisierung (476–500)
-476. ⚡ Themen-Vorschau live beim Hover über Presets
+476. ⚡ Themen-Vorschau live beim Hover über Presets ✅ TQ-W4 (Palette: Hover/Fokus = Vorschau, Klick speichert)
 477. ⚡ Eigene Akzentfarbe per Farbwähler (eine Variable) ✅ W18
 478. 🏗 Saisonale Presets (Newroz-Theme im März, dezent)
 479. ⚡ Karten-Ecken/Radius global einstellbar ✅ (ecken existiert — Feinstufen)
@@ -529,16 +529,16 @@
 482. ⚡ Reduzierter Glas-Effekt-Schalter (Performance+Lesbarkeit) ✅ W18
 483. ⚡ Icon-Stil-Wahl: Emoji vs. monochrom (CSS-Filter)
 484. 🏗 Sound-Themes (2 Sets, weiter Standard AUS)
-485. ⚡ Login/Boot: Name personalisiert + Tagesziel-Teaser
-486. ⚡ Leere-Zustände: einheitliche Illustration (CSS-Art, kein Asset)
+485. ⚡ Login/Boot: Name personalisiert + Tagesziel-Teaser ✅ TQ-W4 (Gruß nach Tageszeit + Termine/Aufgaben)
+486. ⚡ Leere-Zustände: einheitliche Illustration (CSS-Art, kein Asset) ✅ TQ-W4 (EmptyState: Icon im Akzent-Orbit-Ring)
 487. 🏗 Druck-Stylesheet global (jede View druckbar sauber)
 488. ⚡ Fokus-Modus: UI-Chrome ausblenden (nur Inhalt) je View
-489. ⚡ Toast-Position wählbar (oben/unten)
+489. ⚡ Toast-Position wählbar (oben/unten) ✅ TQ-W4 (Einstellungen → Darstellung, safe-area-bewusst)
 490. 🏗 Onboarding-Tour: 5-Schritte-Overlay beim Erststart (überspringbar)
 491. ⚡ Sprachmix-Anzeige: KU-Labels konsequent wenn Immersion an (Audit)
 492. ⚡ Zahlen-Animationen (CountUp) bei Statistiken — dezent, reduced-motion-safe
 493. 🏗 Wochenfilm: Titelbild-Generator (Canvas-Poster der Woche)
-494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅prüfen
+494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅ TQ-W4 (TiltCard: hover+fine-pointer-Guard — Touch bekam klebende Kipp-Zustände)
 495. ⚡ Konsistenz-Pass: EIN Datumsformat überall (dd.mm.yyyy)
 496. 🏗 Bereichs-Cover: jedes Modul optional mit Farbverlauf-Header
 497. ⚡ Dark/Light-Sync mit System optional (heute manuell?)

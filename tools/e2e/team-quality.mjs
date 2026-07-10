@@ -238,6 +238,48 @@ async function main() {
   check(mobileFehler === 0, `W3 #473: ${MOBILE_TABS.length} Tabs @390px ohne Überlauf`);
   await pg.setViewportSize({ width: 1280, height: 800 });
 
+  /* ===== TQ-W4: Design & Personalisierung ===== */
+  // W4 #476: Palette-Hover zeigt Vorschau, Verlassen stellt zurück
+  await pg.goto(`${base}#/settings/palette`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+  const accentVor = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--wow-accent").trim());
+  await pg.locator('div.wow-card button').first().hover();
+  await pg.waitForTimeout(200);
+  const accentHover = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--wow-accent").trim());
+  await pg.mouse.move(5, 5);
+  await pg.waitForTimeout(200);
+  const accentNach = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--wow-accent").trim());
+  check(accentHover !== accentVor && accentNach === accentVor, "W4 #476: Preset-Hover-Vorschau (live + Rückstellung)");
+
+  // W4 #489: Toast-Position umschaltbar, Toast erscheint oben
+  await pg.goto(`${base}#/settings/einstellungen`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  await pg.locator('[data-e2e="toast-pos-oben"]').click();
+  await pg.waitForTimeout(300);
+  const toastBox = await pg.locator('div[role="status"]').boundingBox();
+  const posOk = await pg.evaluate(() => localStorage.getItem("redOs.toastPosition") === "oben");
+  check(posOk && toastBox && toastBox.y < 120, "W4 #489: Toast-Position oben (gemerkt + gerendert)");
+  await pg.locator('[data-e2e="toast-pos-unten"]').click();
+
+  // W4 #485: Boot-Screen begrüßt persönlich. Wichtig: Profil in einem FRISCHEN
+  // Tab VOR dem App-Boot in localStorage schreiben (der alte Tab hält eine
+  // Stale-DB im Speicher und würde sie sonst zurückschreiben) — alten Tab schließen.
+  await pg.close();
+  const pg2 = await browser.newPage();
+  pg2.on("pageerror", (e) => fehler.push(e.message.slice(0, 140)));
+  await pg2.goto(`${base}manifest.webmanifest`, { waitUntil: "load" }); // same-origin, ohne App
+  await pg2.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.profil = { ...(db.profil ?? {}), name: "Redur", emoji: "🙂", email: "" };
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg2.goto(`${base}#/dashboard`, { waitUntil: "load" });
+  // Boot-Screen erscheint nach React-Mount und verschwindet nach ~1.9 s → aktiv darauf warten
+  const grussText = await pg2.waitForSelector('[data-e2e="boot-gruss"]', { timeout: 8000 })
+    .then((el) => el.textContent()).catch(() => null);
+  check(!!grussText && grussText.includes("Redur"), "W4 #485: Boot-Screen begrüßt mit Namen");
+  await pg2.close();
+
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
 
   await browser.close();

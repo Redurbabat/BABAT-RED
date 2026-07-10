@@ -86,7 +86,19 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
   return (
     <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle}>
-      <RedBoot anAus={!reduceMotion && look.anim !== "off"} />
+      <RedBoot anAus={!reduceMotion && look.anim !== "off"} name={db.profil.name}
+        teaser={(() => {
+          // 500er #485: Tagesziel-Teaser — heute anstehende Termine + offene Aufgaben
+          const h = new Date();
+          const isoHeute = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`;
+          const termine = (db.kalender ?? []).filter((t) => t.date === isoHeute).length;
+          const offen = (db.todos ?? []).filter((t) => !t.done).length;
+          const teile = [
+            termine > 0 ? `${termine} Termin${termine === 1 ? "" : "e"}` : "",
+            offen > 0 ? `${offen} offene Aufgabe${offen === 1 ? "" : "n"}` : "",
+          ].filter(Boolean);
+          return teile.length ? `Heute: ${teile.join(" · ")}` : "";
+        })()} />
       <ParallaxTiefe />
       {medium ? (
         <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
@@ -341,7 +353,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
  * „Animation aus" oder reduced-motion erscheint er gar nicht.
  * Merker in sessionStorage → nur einmal pro Sitzung, nie beim
  * Navigieren. Reines CSS (red-boot-* in index.css). */
-function RedBoot({ anAus }: { anAus: boolean }) {
+function RedBoot({ anAus, name, teaser }: { anAus: boolean; name?: string; teaser?: string }) {
   const [sichtbar, setSichtbar] = useState(
     () => anAus && sessionStorage.getItem("redOs.booted") !== "1",
   );
@@ -361,7 +373,15 @@ function RedBoot({ anAus }: { anAus: boolean }) {
         <span className="red-boot-logo">R</span>
       </div>
       <strong>RED OS</strong>
-      <small>Dein persönliches Betriebssystem wird gestartet …</small>
+      {/* 500er #485: persönlicher Boot — Begrüßung nach Tageszeit + Tagesziel-Teaser */}
+      <small data-e2e="boot-gruss">
+        {(() => {
+          const h = new Date().getHours();
+          const gruss = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 18 ? "Hallo" : "Guten Abend";
+          return name && name !== "Ich" ? `${gruss}, ${name}!` : `${gruss}!`;
+        })()}
+        {teaser ? <><br />{teaser}</> : <><br />Dein persönliches Betriebssystem startet …</>}
+      </small>
     </div>
   );
 }
