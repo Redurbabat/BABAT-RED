@@ -5,6 +5,19 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 11 „Health" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **💧 Wasser-Widget** auf dem Dashboard: Tagesstand + Fortschrittsbalken,
+  +250/+500 ml direkt antippbar (gleiche Datenquelle wie die Gesundheit-Ansicht).
+- **⚖️ Gewichts-Verlauf mit Ziellinie** in der 14-Tage-Analyse (Recharts +
+  Chart-Theme; Ziellinie erweitert die Skala, statt still zu verschwinden).
+- **🚶 Schrittzähler-Feld** (manuell, 1 Wert/Tag, 7-Tage-Rückblick) — bewusst
+  ohne Sensor/Bluetooth.
+- **🩺 „Arzt-Termin"-Notizvorlage** (#arzt) — wird auch bei Bestandsnutzern
+  nachgesät (Vorlagen-Seed jetzt je Vorlage idempotent).
+- Kuratiert als schon vorhanden: Schlaf mit Ein-/Aufstehzeit, Heute-Ringe im
+  Health-Home, Trainings-Log (RED Gym).
+
 ## 500er-Welle 10 „Recall & Karten" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **RED Recall:** „Heute geschafft"-Ring (aus der neuen Lern-Aktivität), Session-Limit

@@ -6,7 +6,7 @@ import {
   verschiebeWidget, widgetsZuruecksetzen,
 } from "./dashboardWidgets";
 import type { WidgetId } from "./dashboardWidgets";
-import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget, WortDesTagesWidget, FinanzenWidget } from "./DashboardExtraWidgets";
+import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget, WortDesTagesWidget, FinanzenWidget, WasserWidget } from "./DashboardExtraWidgets";
 import { PathWidget, ZuletztWidget, CountdownWidget, ZitatWidget, EntscheidungenWidget } from "./DashboardNeueWidgets";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
@@ -235,6 +235,8 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         return <ZuletztWidget onNavigate={onNavigate} />;
       case "entscheidungen":
         return <EntscheidungenWidget onNavigate={onNavigate} />;
+      case "wasser":
+        return <WasserWidget onNavigate={onNavigate} />;
       case "spaces":
         return (
           <>

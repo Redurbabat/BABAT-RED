@@ -28,6 +28,22 @@ export function wasserStreak(db: DB): number {
   return s;
 }
 
+/** 🚶 Schritte für heute setzen (500er #297) — 1 Eintrag je Tag (Upsert). */
+export function setSchritte(n: number) {
+  return (db: DB) => {
+    if (!Array.isArray(db.gesundheit.schritte)) db.gesundheit.schritte = [];
+    const heute = iso(new Date());
+    const e = db.gesundheit.schritte.find((s) => s.date === heute);
+    if (e) e.n = Math.max(0, Math.round(n));
+    else db.gesundheit.schritte.push({ date: heute, n: Math.max(0, Math.round(n)) });
+  };
+}
+
+export function schritteHeute(db: DB): number {
+  const heute = iso(new Date());
+  return db.gesundheit.schritte?.find((s) => s.date === heute)?.n ?? 0;
+}
+
 export function addGewicht(kg: number, date: string) {
   return (db: DB) => {
     db.gesundheit.gewicht.push({ id: uid(), date, kg });

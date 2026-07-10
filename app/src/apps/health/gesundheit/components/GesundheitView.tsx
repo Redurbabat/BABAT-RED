@@ -15,6 +15,8 @@ import {
   addBlutdruck,
   deleteBlutdruck,
   calcBMI,
+  setSchritte,
+  schritteHeute,
 } from "../services/GesundheitService";
 import { iso, fmtDate } from "../../../../utils/date";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
@@ -39,6 +41,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
   const [schlafEin, setSchlafEin] = useState("23:00");
   const [schlafAuf, setSchlafAuf] = useState("07:00");
   const [schlafQual, setSchlafQual] = useState("3");
+  const [schritteInput, setSchritteInput] = useState("");
   const [bpDate, setBpDate] = useState(today);
   const [bpSys, setBpSys] = useState("");
   const [bpDia, setBpDia] = useState("");
@@ -120,6 +123,29 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         {streak > 0 && (
           <div style={{ marginTop: 8, fontSize: 12, color: "#22c55e", fontWeight: 600 }}>
             🔥 {streak} Tag{streak === 1 ? "" : "e"} Streak
+          </div>
+        )}
+      </div>
+
+      {/* 500er #297: Schritte manuell (Handy ablesen — der Trend reicht, bewusst kein Sensor) */}
+      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }} data-e2e="schritte-karte">
+        <h3 style={{ marginTop: 0 }}>🚶 Schritte heute — {schritteHeute(db).toLocaleString("de-CH")}</h3>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <input inputMode="numeric" placeholder="z. B. 8500" value={schritteInput}
+            onChange={(e) => setSchritteInput(e.target.value)} aria-label="Schritte heute" style={{ width: 120 }} />
+          <button onClick={() => {
+            const n = parseInt(schritteInput);
+            if (!n && n !== 0) { showToast("Bitte Schrittzahl eingeben."); return; }
+            update(setSchritte(n));
+            setSchritteInput("");
+          }} data-e2e="schritte-speichern">💾 Speichern</button>
+          <span style={{ fontSize: 12, opacity: 0.6 }}>Vom Handy ablesen — 1 Wert pro Tag, der Trend zählt.</span>
+        </div>
+        {(g.schritte?.length ?? 0) > 1 && (
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8, fontSize: 12, opacity: 0.75 }}>
+            {[...(g.schritte ?? [])].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7).map((s) => (
+              <span key={s.date}>{fmtDate(s.date)}: {s.n.toLocaleString("de-CH")}</span>
+            ))}
           </div>
         )}
       </div>

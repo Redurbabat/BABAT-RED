@@ -1271,6 +1271,9 @@ export interface Gesundheit {
   medikamente?: unknown[];
   gewichtZiel?: number | null;
   groesse?: number;
+  /* 🚶 Manuell erfasste Schritte je Tag (500er #297, additiv) — Trend
+   * reicht, kein Sensor/Bluetooth (bewusst abgelehnt, Web-BT instabil). */
+  schritte?: { date: string; n: number }[];
 }
 
 export interface Semester {

@@ -49,9 +49,10 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
   const [aktivId, setAktivId] = useState<string | null>(null);
   const [bearbeiten, setBearbeiten] = useState(false);
 
-  // Vorlagen einmalig säen — im Effect, nie in der Render-Phase schreiben
+  // Vorlagen einmalig säen — im Effect, nie in der Render-Phase schreiben.
+  // seedVorlagen ist je Vorlage idempotent — sät Nachzügler (z. B. Arzt-Termin) auch bei Bestandsnutzern.
   useEffect(() => {
-    if (!alle.some((n) => n.vorlage)) update(seedVorlagen());
+    if (!alle.some((n) => n.vorlage && n.titel === "Vorlage: Arzt-Termin")) update(seedVorlagen());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alle]);
 
