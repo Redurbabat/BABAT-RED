@@ -309,7 +309,7 @@ function LernplanForm({ faecher, onAdd }: { faecher: { id: string; name: string 
   if (!faecher.length) return <div style={{ fontSize: 13, color: "var(--muted-c)" }}>Zuerst Fächer im Bereich 🎓 Schule anlegen.</div>;
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-      <select value={fachId} onChange={(e) => setFachId(e.target.value)} style={{ width: "auto" }}>
+      <select value={fachId} onChange={(e) => setFachId(e.target.value)} style={{ width: "auto" }} aria-label="Fach">
         {faecher.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
       </select>
       <input placeholder="Thema (z.B. Bruchrechnen)" value={thema} onChange={(e) => setThema(e.target.value)} style={{ flex: 1, minWidth: 150 }} />

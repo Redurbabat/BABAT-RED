@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 181
+## Zähler: 188
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -186,3 +186,10 @@
 179. TL-W34 · BUG · LexisService.migriereSprachenAltbestand: wandte deutschArt() auf ALLE Sprachen an → Kurmancî-Wörter auf -en/-rn/-ln fälschlich als „verb" getaggt; jetzt nur für code==="de"
 180. TL-W34 · ROBUSTHEIT · LexisGraphService.importiereGraphJson: JSON.parse ohne Guard warf rohen SyntaxError bei kaputter Datei → try/catch mit klarer deutscher Fehlermeldung
 181. TL-W34 · BUG · GamificationService-Streak: new Set(quiz.map(datum)) schluckte undefined + new Date(iso)-86400000ms brach nachts an der Frühjahrs-DST-Lücke → filter(Boolean) + DST-sicherer Cursor (setDate, Mittag)
+182. TL-W35 · A11Y · LexisReader: Buch-Löschknopf (🗑) ohne aria-label → aria-label mit Buchtitel
+183. TL-W35 · A11Y · LernenView: Fach-Auswahl (select) ohne Beschriftung → aria-label="Fach"
+184. TL-W35 · A11Y · RedLexisGraph: Knoten-Typ-Auswahl ohne Beschriftung → aria-label="Knoten-Typ"
+185. TL-W35 · A11Y · RedLexisGraph: 3 Filter-Auswahlen (Sprache/Level/Typ) ohne Beschriftung → aria-label je Filter
+186. TL-W35 · A11Y · RedLexisGraph: Voraussetzungs-Auswahl ohne Beschriftung → aria-label="Voraussetzung wählen"
+187. TL-W35 · A11Y · RedChallenges: 🗑-Löschknopf im „Abgeschlossen"-Block ohne aria-label (Zwilling in der aktiven Liste hatte eins) → aria-label="Challenge löschen"
+188. TL-W35 · A11Y · RedReader: Text-Einfüge-Textarea (Leerzustand) nur mit placeholder → aria-label="Text zum Lesen einfügen"

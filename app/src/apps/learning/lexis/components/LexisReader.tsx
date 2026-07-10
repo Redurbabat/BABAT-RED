@@ -156,7 +156,7 @@ export function LexisReader({ showToast, sprache, istKurmanci }: Props) {
                       {prozent > 0 && ` · ${prozent}% gelesen`}
                     </div>
                   </button>
-                  <button style={{ fontSize: 12 }} onClick={() => { update(loescheBuch(b.id)); showToast("🗑 Buch entfernt."); }}>🗑</button>
+                  <button aria-label={`„${b.titel}" entfernen`} style={{ fontSize: 12 }} onClick={() => { update(loescheBuch(b.id)); showToast("🗑 Buch entfernt."); }}>🗑</button>
                 </div>
               );
             })}
