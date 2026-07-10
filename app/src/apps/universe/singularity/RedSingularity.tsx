@@ -39,6 +39,16 @@ export function RedSingularity({ onNavigate }: { onNavigate: (tab: TabId) => voi
               {lage.dringend > 0 && <span style={{ color: "#fb7185", marginLeft: 10 }}>· {lage.dringend} Baustelle{lage.dringend === 1 ? "" : "n"}</span>}
             </p>
           )}
+          {/* 500er #241: Erklär-Karte — was ist das hier eigentlich? */}
+          <details style={{ marginTop: 10, fontSize: 12.5 }} data-e2e="singularity-erklaerung">
+            <summary style={{ cursor: "pointer", color: "var(--wow-muted)" }}>❓ Was zeigt mir Singularity?</summary>
+            <div className="wow-card" style={{ marginTop: 8, padding: "10px 14px", lineHeight: 1.6 }}>
+              Singularity ist die <strong>Kommandozentrale</strong>: sie rechnet aus deinen echten Daten
+              (Gewohnheiten, Lernen, Finanzen, Health, Notizen) einen Life Score, zeigt den Status jedes
+              Bereichs und schlägt den <strong>grössten Hebel des Tages</strong> vor. Alles wird lokal
+              berechnet — keine KI nötig, nichts verlässt dein Gerät.
+            </div>
+          </details>
         </div>
         <div className="wow-scene">
           <TiltCard className="wow-stat" style={{ width: 176, minHeight: 176 }} intensity={16} onClick={() => onNavigate("statistik")}>

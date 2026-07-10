@@ -250,28 +250,28 @@
 225. 🏗 Wochen-Review-Assistent führt durch 5 Fragen → Weekly-Note
 
 ## J · Universum & Welten (226–250)
-226. ⚡ Legende ein/aus im Universum (Farbtypen)
-227. ⚡ Fokus-Historie: zurück-Knopf nach Fokus-Flug
+226. ⚡ Legende ein/aus im Universum (Farbtypen) ✅ TQ-W2
+227. ⚡ Fokus-Historie: zurück-Knopf nach Fokus-Flug ✅ TQ-W2
 228. 🏗 Zeitreise-Slider prominenter + Play-Knopf (existiert → UI-Politur)
 229. ⚡ lernknoten-Klick öffnet Graph-Detail direkt (Tab-Sprung mit Knoten-Fokus)
 230. 🏗 Welt „Neuronales Netz" (Knoten pulsierend nach Aktivität heute)
-231. ⚡ Screenshot-Knopf (Canvas → PNG-Download)
+231. ⚡ Screenshot-Knopf (Canvas → PNG-Download) ✅ TQ-W2 (+ ladeBlobHerunter in utils/portabel)
 232. ⚡ Knoten-Anzahl-Kappe einstellbar (Performance-Regler)
 233. 🏗 Cluster-Beschriftung (Hub-Namen im Raum schweben)
 234. ⚡ Realm: Minimap-Ecke
 235. ⚡ Realm: Tag/Nacht manuell übersteuern
 236. 🏗 Realm: NPC-Sprechblasen aus echten Daten (nächste Prüfung als „Aushang")
-237. ⚡ Metro: Linien nach Domänen-Farben
+237. ⚡ Metro: Linien nach Domänen-Farben ✅ TQ-W2 (Akzent aus spaceRegistry, EINE Farbquelle)
 238. 🏗 Earth/Ocean/City: Datenpunkte verlinken (Orte aus Atlas echt anfliegen)
 239. ⚡ Galerie: Bilder = Notiz-Cover? (nur URL-basiert)
 240. 🔮 Anatomy: Körpersysteme mit Health-Daten verknüpfen (Puls → Herz pulsiert)
-241. ⚡ Singularity: Warnhinweis was es ist (Erklär-Karte)
+241. ⚡ Singularity: Warnhinweis was es ist (Erklär-Karte) ✅ TQ-W2
 242. 🏗 Welten-Hub-Karte: alle Welten mit Vorschau-Kachel + „Was zeigt mir das?"
-243. ⚡ Reduced-Motion respektieren in ALLEN Welten (Audit)
+243. ⚡ Reduced-Motion respektieren in ALLEN Welten (Audit) ✅ TQ-W2 (Metro war die Lücke — jetzt statisch bei reduced-motion)
 244. ⚡ FPS-Schutz: Auto-Downgrade bei <30 fps (redPerformance anbinden)
 245. 🏗 Universum: Kantenstärke = Beziehungsstärke (MemoryRank-Gewicht)
-246. ⚡ Doppelklick = Fokus + Öffnen in einem
-247. ⚡ Suche im Universum: Treffer-Liste seitlich statt nur Flug
+246. ⚡ Doppelklick = Fokus + Öffnen in einem ✅ TQ-W2
+247. ⚡ Suche im Universum: Treffer-Liste seitlich statt nur Flug ✅ TQ-W2
 248. 🏗 „Meine Woche"-Kamera-Tour (auto-Flug über 7-Tage-Knoten)
 249. 🔮 VR-Ansicht (WebXR) — Future, erst bei echtem Bedarf
 250. ⚡ Welten merken letzten Stil/Palette pro Welt (heute global)

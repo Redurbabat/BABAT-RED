@@ -7,7 +7,12 @@
 
 /** Datei im Browser herunterladen (Blob + unsichtbarer Link). */
 export function ladeHerunter(dateiname: string, inhalt: string, mime = "application/octet-stream") {
-  const blob = new Blob([inhalt], { type: mime + ";charset=utf-8" });
+  ladeBlobHerunter(dateiname, new Blob([inhalt], { type: mime + ";charset=utf-8" }));
+}
+
+/** Fertigen Blob herunterladen (PNG-Screenshots, ZIPs, PDF-Ergebnisse) —
+ * EINE Quelle statt Inline-Kopien in den Views (Audit-Konsolidierung). */
+export function ladeBlobHerunter(dateiname: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

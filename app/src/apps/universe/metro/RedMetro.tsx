@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
+import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { LINIEN, metroAktivitaet } from "./services/MetroService";
@@ -14,6 +15,7 @@ export function RedMetro({ onNavigate }: {
   onNavigate: (tab: TabId) => void;
 }) {
   const [db] = useDB();
+  const reduce = useReducedMotion(); // 500er #243: Welten respektieren reduced-motion
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const aktivitaet = useMemo(() => metroAktivitaet(db), [db]);
   // Stations-Trefferflächen für Klicks (in CSS-Pixeln)
@@ -68,8 +70,8 @@ export function RedMetro({ onNavigate }: {
         ctx.lineTo(px(n - 1), y);
         ctx.stroke();
 
-        // Fließende Datenpunkte
-        const pakete = 3;
+        // Fließende Datenpunkte (bei reduced-motion: keine Bewegung)
+        const pakete = reduce ? 0 : 3;
         for (let p = 0; p < pakete; p++) {
           const frac = ((dt * 0.12 + p / pakete + li * 0.13) % 1);
           const x = px(0) + (px(n - 1) - px(0)) * frac;
@@ -106,14 +108,15 @@ export function RedMetro({ onNavigate }: {
       });
 
       hitsRef.current = hits;
-      raf = requestAnimationFrame(draw);
+      // 500er #243: reduced-motion → EIN statisches Bild statt Dauer-Loop
+      if (!reduce) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
 
-    const onResize = () => groesse();
+    const onResize = () => { groesse(); if (reduce) draw(performance.now()); };
     window.addEventListener("resize", onResize);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", onResize); };
-  }, [aktivitaet]);
+  }, [aktivitaet, reduce]);
 
   const klick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();

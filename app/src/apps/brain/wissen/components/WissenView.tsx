@@ -24,6 +24,7 @@ import {
   fuelleVorlagenVariablen,
 } from "../services/WissenService";
 import { exportiereNotizMd } from "../services/WissenExportService";
+import { ladeBlobHerunter } from "../../../../utils/portabel";
 import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
 import { LeseModus, SuchenErsetzen, VorlagenGalerie } from "./NotizExtras";
 import { Markdown, toggleCheckboxInText } from "./Markdown";
@@ -137,12 +138,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               const echte = alle.filter((n) => !n.vorlage).length;
               if (!echte) { showToast("Noch keine Notizen zum Exportieren."); return; }
               const { blob, anzahl } = exportiereVault(alle);
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = "RED-OS-Vault.zip";
-              a.click();
-              URL.revokeObjectURL(url);
+              ladeBlobHerunter("RED-OS-Vault.zip", blob);
               showToast(`⬇️ Obsidian-Vault exportiert (${anzahl} Dateien).`);
             }}
             title="Alle Notizen als Obsidian-kompatiblen .md-Vault (.zip) herunterladen"

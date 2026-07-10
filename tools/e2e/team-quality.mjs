@@ -136,6 +136,61 @@ async function main() {
   });
   check(korbOk, "W1 #220: gelöschte Notiz liegt im Papierkorb");
 
+  /* ===== TQ-W2: Universum & Welten ===== */
+  // Genug Knoten für den Graph säen (Notizen mit Wikilinks + Tags)
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    db.redOs.notizen = Array.from({ length: 6 }, (_, i) => ({
+      id: `g${i}`, titel: `Galaxie ${i}`, inhalt: `#kosmos [[Galaxie ${(i + 1) % 6}]] Text`,
+      ordner: "inbox", favorit: false, vorlage: false,
+      erstellt: `2026-0${(i % 6) + 1}-01T10:00:00Z`, geaendert: `2026-0${(i % 6) + 1}-01T10:00:00Z`,
+    }));
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.goto(`${base}#/knowledge/wissensgraph`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(3500);
+
+  // W2 #226: Legende-Toggle blendet die Typ-Chips aus/ein
+  const chipsVorher = await pg.locator(".atlas-layerbar").last().locator(".wow-chip").count();
+  await pg.locator('button[title^="Farb-Legende"]').click();
+  await pg.waitForTimeout(300);
+  const legendeWeg = await pg.evaluate(() => localStorage.getItem("redOs.graphLegende") === "0");
+  check(chipsVorher > 0 && legendeWeg, "W2 #226: Legende-Toggle (Chips aus + gemerkt)");
+  await pg.locator('button[title^="Farb-Legende"]').click();
+
+  // W2 #247: Such-Trefferliste erscheint, Klick fliegt hin
+  await pg.fill('input[aria-label="Wissenswelt durchsuchen"]', "Galaxie");
+  await pg.waitForTimeout(400);
+  check(await pg.locator('[data-e2e="such-treffer"] button').count() > 0, "W2 #247: Such-Trefferliste seitlich");
+  await pg.locator('[data-e2e="such-treffer"] button').first().click();
+  await pg.waitForTimeout(800);
+  const fokusDa = await pg.evaluate(() => !!window.__uniGraph?.kamera?.fokusId);
+  check(fokusDa, "W2 #247: Klick auf Treffer setzt Fokus");
+
+  // W2 #227: Zurück-Knopf nach Fokus-Flug
+  check(await pg.locator('[data-e2e="fokus-zurueck"]').count() === 1, "W2 #227: ↩ Zurück-Knopf erscheint nach Flug");
+  await pg.locator('[data-e2e="fokus-zurueck"]').click();
+  await pg.waitForTimeout(600);
+  const fokusWeg = await pg.evaluate(() => !window.__uniGraph?.kamera?.fokusId);
+  check(fokusWeg, "W2 #227: Zurück fliegt zur Übersicht");
+
+  // W2 #231: Screenshot-Knopf vorhanden
+  check(await pg.locator('button[aria-label="Screenshot als PNG"]').count() === 1, "W2 #231: 📸 Screenshot-Knopf im HUD");
+
+  // W2 #243: Metro rendert auch mit reduced-motion (statisch, ohne Fehler)
+  await pg.emulateMedia({ reducedMotion: "reduce" });
+  await pg.goto(`${base}#/metro`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  check(await pg.locator('[data-testid="metro-canvas"]').count() === 1, "W2 #243: Metro rendert mit reduced-motion");
+  await pg.emulateMedia({ reducedMotion: "no-preference" });
+
+  // W2 #241: Singularity-Erklär-Karte
+  await pg.goto(`${base}#/dashboard/singularity`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  check(await pg.locator('[data-e2e="singularity-erklaerung"]').count() === 1, "W2 #241: Singularity-Erklär-Karte");
+
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
 
   await browser.close();
