@@ -123,6 +123,8 @@ export interface Gewohnheit {
 export interface Milestone {
   txt: string;
   done: boolean;
+  /** Erreicht am (500er #356, additiv) — speist den Wochenfilm. */
+  doneAm?: string;
 }
 
 export interface Ziel {

@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 75 / 400
+## Zähler: 79 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -177,3 +177,12 @@ Neue Widgets NUR additiv in STANDARD registriert (an:false — Nutzer schaltet z
 
 #349 (Barcode-Scan) bleibt 🔮 Entscheid: BarcodeDetector ist Chromium-only — braucht Nutzer-Freigabe.
 Bereich N damit abgearbeitet. E2E-Suite läuft jetzt mit 33 Tabs (Route projects/board ergänzt).
+
+### TA-W15 — Ziele & Gewohnheiten II (4 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 355 | Ziel-Update-Erinnerung monatlich | „⏰ Monats-Check erinnern": Einmal-Erinnerung in 30 Tagen. Annahme: Erinnerungen-Modul kennt kein „monatlich" — 30-Tage-Einmal statt Schema-Umbau |
+| 356 | Ziel-Meilensteine Konfetti + Wochenfilm | Schema additiv `Milestone.doneAm?` (iso, lokale Tagesgrenze); 🎉-Toast beim Abhaken; konditionaler Wochenfilm-Slide „🎯 ZIELE" |
+| 366 | Streak-Gefahr-Hinweis abends | „⏰ Abend-Wecker (20:00)" opt-in → tägliche Erinnerung übers bestehende Modul |
+| 369 | Ziel → Path/GPS sichtbar | `baueRoute`-Top-3 (home/lifegps, rein lesend) markiert Ziele mit „🧭 Life-GPS-Etappe". Annahme: RED Path liegt im Learning-Space (tabu) — Life GPS ist die Route-Ableitung im Revier |

@@ -63,6 +63,9 @@ export function toggleMilestone(zielId: string, idx: number) {
     const z = db.ziele.find((x) => x.id === zielId);
     if (!z || !z.milestones[idx]) return;
     z.milestones[idx].done = !z.milestones[idx].done;
+    // 500er #356: Erreicht-Datum stempeln (für Wochenfilm), beim Zurücknehmen löschen
+    if (z.milestones[idx].done) z.milestones[idx].doneAm = iso(new Date());
+    else delete z.milestones[idx].doneAm;
     z.pct = Math.round((z.milestones.filter((m) => m.done).length / z.milestones.length) * 100);
   };
 }

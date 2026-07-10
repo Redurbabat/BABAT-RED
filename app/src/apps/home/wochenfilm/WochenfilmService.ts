@@ -61,6 +61,11 @@ export function wochenFilm(db: DB, jetzt = new Date()): { zeitraum: string; slid
     schritteWoche ? `${schritteWoche.toLocaleString("de-CH")} Schritte` : "",
   ].filter(Boolean).join(" · ") || "Erfasse Wasser/Schlaf, dann füllt sich dein Health-Kapitel";
 
+  // Ziel-Meilensteine der Woche (500er #356)
+  const meilensteine = (db.ziele || []).flatMap((z) =>
+    (z.milestones || []).filter((m) => m.done && m.doneAm && m.doneAm >= vor7).map((m) => ({ ziel: z.txt, txt: m.txt }))
+  );
+
   const slides: FilmSlide[] = [
     { ico: "🎬", eyebrow: "RED WOCHENRÜCKBLICK", titel: "Deine Woche", wert: zeitraum, detail: "Los geht dein Film …", farbe: "#7dd3fc" },
     { ico: "🏆", eyebrow: "LIFE SCORE", titel: "Dein Wochenschnitt", wert: lsAvg !== null ? `${lsAvg}/100` : "—", detail: best ? `Bester Tag: ${best.score} am ${fmtDate(best.datum)}` : "Erfasse Daten, dann füllt sich der Score", farbe: "#37b24d" },
@@ -69,6 +74,7 @@ export function wochenFilm(db: DB, jetzt = new Date()): { zeitraum: string; slid
     { ico: "🧠", eyebrow: "SECOND BRAIN", titel: "Am Wissen gearbeitet", wert: `${notizenWoche}`, detail: `${notizenWoche === 1 ? "Notiz" : "Notizen"} bearbeitet · ${notizen.length} im Brain`, farbe: "#a78bfa" },
     { ico: "🏅", eyebrow: "GEWOHNHEITEN", titel: "Heute erledigt", wert: h.habitsTotal ? `${h.habitsDone}/${h.habitsTotal}` : "—", detail: gewohnheitenDetail(db) ?? (h.habitsTotal ? "Kleine Schritte, große Wirkung" : "Leg dir eine Gewohnheit an"), farbe: "#67e8f9" },
     { ico: "❤️", eyebrow: "HEALTH", titel: "Dein Körper diese Woche", wert: healthWert, detail: healthDetail, farbe: "#fb923c" },
+    ...(meilensteine.length ? [{ ico: "🎯", eyebrow: "ZIELE", titel: "Meilensteine erreicht", wert: `${meilensteine.length}`, detail: meilensteine.slice(0, 2).map((m) => `„${m.txt}" (${m.ziel})`).join(" · "), farbe: "#38bdf8" }] : []),
     { ico: "🚀", eyebrow: "AUSBLICK", titel: `Weiter so, ${name}`, wert: "", detail: "Nächste Woche wird stark. RED ist dabei.", farbe: "#f0abfc" },
   ];
 

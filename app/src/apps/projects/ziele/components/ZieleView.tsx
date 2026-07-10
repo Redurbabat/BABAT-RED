@@ -4,6 +4,9 @@ import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import { fmtDate } from "../../../../utils/date";
 import { addZiel, archiviereZiel, deleteZiel, markZielDone, reaktiviereZiel, toggleMilestone, updateZielPct } from "../services/ZieleService";
+import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
+import { baueRoute } from "../../../home/lifegps/services/LifeGpsService";
+import { iso } from "../../../../utils/date";
 
 interface ZieleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -23,6 +26,11 @@ export function ZieleView({ showToast }: ZieleViewProps) {
   const aktiv = ziele.filter((z) => !z.done && !z.archiviert);
   const done = ziele.filter((z) => z.done && !z.archiviert);
   const archiv = ziele.filter((z) => z.archiviert);
+  // Ziel ↔ Life GPS (500er #369): Top-3-Etappen der Route markieren die Ziele,
+  // die gerade „einzahlen" — rein abgeleitet aus baueRoute (home/lifegps).
+  const gpsTop = new Set(
+    baueRoute(db).etappen.slice(0, 3).filter((e) => e.id.startsWith("ziel_")).map((e) => e.id.slice(5))
+  );
 
   // 500er #375: Archivieren mit Abschluss-Notiz (Learnings)
   function handleArchiv(id: string, txt: string) {
@@ -94,9 +102,22 @@ export function ZieleView({ showToast }: ZieleViewProps) {
 
       {aktiv.length > 0 && (
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-          <h3 style={{ marginTop: 0 }}>🚀 Aktive Ziele ({aktiv.length})</h3>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+            <h3 style={{ margin: 0 }}>🚀 Aktive Ziele ({aktiv.length})</h3>
+            {/* Monatliche Fortschritts-Erinnerung (500er #355, opt-in) */}
+            <button
+              style={{ fontSize: 12 }}
+              title="Erinnerung in 30 Tagen: Ziel-Fortschritte aktualisieren"
+              onClick={() => {
+                const inMonat = new Date();
+                inMonat.setDate(inMonat.getDate() + 30);
+                update(addErinnerung("🎯 Ziele-Check: Fortschritte aktualisieren (monatliches Ritual)", iso(inMonat), "18:00", "einmal"));
+                showToast("⏰ Erinnerung in 30 Tagen angelegt.");
+              }}
+            >⏰ Monats-Check erinnern</button>
+          </div>
           {aktiv.map((z) => (
-            <ZielCard key={z.id} z={z} update={update} onDelete={handleDelete} />
+            <ZielCard key={z.id} z={z} update={update} onDelete={handleDelete} gpsTop={gpsTop.has(z.id)} onMilestone={(txt) => showToast(`🎉✨ Meilenstein erreicht: „${txt}" — landet im Wochenfilm!`)} />
           ))}
         </div>
       )}
@@ -135,11 +156,17 @@ function ZielCard({
   update,
   onDelete,
   onArchiv,
+  gpsTop,
+  onMilestone,
 }: {
   z: import("../../../../database/schema").Ziel;
   update: ReturnType<typeof useDB>[1];
   onDelete: (id: string) => void;
   onArchiv?: (id: string, txt: string) => void;
+  /** 500er #369: Ziel ist gerade Top-Etappe im Life GPS. */
+  gpsTop?: boolean;
+  /** 500er #356: Feedback beim Erreichen eines Meilensteins. */
+  onMilestone?: (txt: string) => void;
 }) {
   const pctVal = Math.min(100, z.pct || 0);
   const daysLeft = z.frist ? Math.round((new Date(z.frist).getTime() - Date.now()) / 86400000) : null;
@@ -151,6 +178,11 @@ function ZielCard({
           <div style={{ fontWeight: 700 }}>
             {z.kat && <span style={{ background: "#962fbf", color: "#fff", borderRadius: 6, padding: "1px 6px", fontSize: 11, marginRight: 4 }}>{z.kat}</span>}
             {z.txt}
+            {gpsTop && (
+              <span style={{ fontSize: 10, color: "#38bdf8", marginLeft: 6 }} title="Dieses Ziel ist gerade eine Top-Etappe deiner Life-GPS-Route" data-e2e="gps-chip">
+                🧭 Life-GPS-Etappe
+              </span>
+            )}
           </div>
           {z.frist && (
             <div style={{ fontSize: 12, marginTop: 3 }}>
@@ -183,7 +215,11 @@ function ZielCard({
         <div style={{ marginTop: 10 }}>
           {(z.milestones ?? []).map((m, i) => (
             <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 0", borderBottom: "1px solid #e5e4e7" }}>
-              <input type="checkbox" checked={m.done} onChange={() => update(toggleMilestone(z.id, i))} />
+              <input type="checkbox" checked={m.done} onChange={() => {
+                const wirdErreicht = !m.done;
+                update(toggleMilestone(z.id, i));
+                if (wirdErreicht) onMilestone?.(m.txt);
+              }} />
               <span style={{ textDecoration: m.done ? "line-through" : "none", opacity: m.done ? 0.5 : 1, fontSize: 13 }}>{m.txt}</span>
             </div>
           ))}

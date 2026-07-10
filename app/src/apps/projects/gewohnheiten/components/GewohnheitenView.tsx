@@ -4,6 +4,7 @@ import { useToast } from "../../../../hooks/useToast";
 import { fmtDate, iso } from "../../../../utils/date";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { zitatDesTages } from "../../../home/home/services/HomeService";
+import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
 import {
   addGewohnheit,
   bestStreak,
@@ -122,6 +123,17 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
           <div style={{ marginTop: 8, fontSize: 12.5, color: "#34d399" }} data-e2e="ketten-hinweis">
             🔗 Als Nächstes dran: {kette.map((k) => `${k.g.ico} ${k.g.name} (nach ${k.nach.name})`).join(" · ")}
           </div>
+        )}
+        {/* Streak-Gefahr-Wecker (500er #366, opt-in): abends 20 Uhr erinnern */}
+        {gwh.length > 0 && (
+          <button
+            style={{ fontSize: 12, marginTop: 8 }}
+            title="Tägliche Erinnerung um 20:00, falls abends noch Gewohnheiten offen sind"
+            onClick={() => {
+              update(addErinnerung("🔥 Streak-Gefahr: Gewohnheiten heute schon abgehakt?", today, "20:00", "taeglich"));
+              showToast("⏰ Abend-Erinnerung (täglich 20:00) angelegt.");
+            }}
+          >⏰ Abend-Wecker (20:00)</button>
         )}
       </div>
 
