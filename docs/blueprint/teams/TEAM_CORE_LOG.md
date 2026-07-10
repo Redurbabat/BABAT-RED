@@ -125,3 +125,18 @@ Kuratiert: R-437 ✅ existiert (PasswordGenerator mit Länge im Tresor).
 localStorage-Fakes IMMER `page.reload()` (Hash-goto lädt nicht neu).
 
 **Zähler: 36/400**
+
+## Welle 9 (TC-W9) — RED MAX Transparenz & Datenschutz
+
+| # | Verbesserung | Listen-Posten |
+|---|--------------|---------------|
+| 37 | ⏱ Dauer je RED-MAX-Schritt (`RedMaxSchritt.dauerMs` additiv, gemessen um `fuehreSchritt`, Anzeige „x.x s" in der Schritt-Liste) | Q-401 |
+| 38 | 🔀 Sprechender Branch-Name aus dem Ziel-Text (`branchVorschlag`: Umlaut-Transliteration, Slug ≤32, `red-max/<slug>-<id>`) statt `red-max-<runid>` | Q-415 |
+| 39 | 🛡 „Privates gesendet?"-Selbsttest am Datenpaket: simuliert den Export und sucht deterministisch nach Tresor/Tagebuch/Intima/Key-Feldern | P-397 |
+
+Kuratiert: Q-408 ✅ existiert (Scan-Zeilen sind bereits Sprunglinks).
+
+**Verifikation W9:** `tsc -b` ✅ · `oxlint` ✅ · Build ✅ · E2E-Smoke ✅ · W9-Test 5/5 ✅.
+⚠️ E2E-Merker: RED-MAX-Bauen/Verify-Blöcke rendern nur mit `run.plan` — Fake-Runs brauchen einen Plan.
+
+**Zähler: 39/400**

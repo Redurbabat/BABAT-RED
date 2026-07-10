@@ -28,6 +28,23 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
     return { dateien, gesamtKb: gesamt / 1024 };
   }, [db, mitFinanzen, mitGesundheit]);
 
+  // 🛡 500er #397: Selbsttest — simuliert den Export und sucht nach privaten
+  // Feldern (Tresor/Tagebuch/Intima/Keys). Deterministisch, rein lesend.
+  const [selbsttest, setSelbsttest] = useState<string | null>(null);
+  const testePrivates = () => {
+    const dateien = baueDatenpaket(db, { mitFinanzen, mitGesundheit });
+    const verboten = ["passwoerter", "tagebuch", "intima", "openaiKey", "anthropicKey", "supabaseKey", "masterKey", "BABAT_RED_VAULT"];
+    const funde: string[] = [];
+    for (const d of dateien) {
+      for (const wort of verboten) {
+        if (d.inhalt.includes(`"${wort}`)) funde.push(`${d.pfad} → ${wort}`);
+      }
+    }
+    setSelbsttest(funde.length
+      ? `⛔ ${funde.length} Fund(e): ${funde.slice(0, 3).join(" · ")} — NICHT exportieren, bitte melden!`
+      : `🛡 Sauber — keine privaten Felder im simulierten Export (${dateien.length} Dateien geprüft).`);
+  };
+
   useEffect(() => {
     if (!unterstuetzt) return;
     ladeExportOrdner().then((h) => h && setHandle(h)).catch(() => {});
@@ -75,6 +92,15 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
           <input type="checkbox" checked={mitGesundheit} onChange={(e) => setMitGesundheit(e.target.checked)} />
           Gesundheit mitnehmen (sensibel)
         </label>
+      </div>
+      {/* 🛡 500er #397: „Privates gesendet?"-Selbsttest */}
+      <div style={{ marginBottom: 8 }}>
+        <button onClick={testePrivates} style={{ fontSize: 12.5 }}>🛡 Selbsttest: Ist Privates im Paket?</button>
+        {selbsttest && (
+          <div data-e2e="privat-selbsttest" style={{ fontSize: 12, marginTop: 4, color: selbsttest.startsWith("🛡") ? "#34d399" : "#fb7185" }}>
+            {selbsttest}
+          </div>
+        )}
       </div>
       {/* 📋 500er #433: Bereichs-Checkliste mit KB je Datei */}
       <details data-e2e="datenpaket-vorschau" style={{ marginBottom: 8, fontSize: 12 }}>

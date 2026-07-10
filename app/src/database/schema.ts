@@ -375,6 +375,7 @@ export interface RedMaxSchritt {
   status: "offen" | "ok" | "fehler" | "uebersprungen";
   detail?: string;
   versionId?: string; // Backup-Snapshot für Rollback (Teil 3)
+  dauerMs?: number; // ⏱ 500er #401: Dauer des Schritts (Transparenz)
 }
 export interface RedMaxQuelle { quelle: string; text: string }
 /** 🧠 RED CEO — Urteil eines Rats-Agenten zum Plan (Multi-Agent-Supervisor, Teil 11).

@@ -433,27 +433,27 @@
 394. 🏗 Lexis-KI: Satz-Korrektur-Modus mit Diff-Anzeige (rot/grün)
 395. ⚡ Trust-Ledger: letzte 10 Läufe als Mini-Log im Panel ✅prüfen
 396. 🔮 Lokales Embedding-Modell (transformers.js) — Dependency-Entscheid
-397. ⚡ „Privates gesendet?"-Selbsttest-Knopf (Datenpaket-Simulation)
+397. ⚡ „Privates gesendet?"-Selbsttest-Knopf (Datenpaket-Simulation) ✅ TC-W9
 398. 🏗 Wochen-KI-Report opt-in: 1 Absatz aus Wochenfilm-Daten
 399. ⚡ Agenten-Avatare (Emoji-Wahl) im Chat konsistent ✅ TC-W8
 400. ⚡ KI-Einstellungen: Verbindungstest mit Latenz-Anzeige ✅prüfen
 
 ## Q · RED MAX, Code & Sidecars (401–425)
-401. ⚡ RED-MAX-Runs: Dauer je Schritt anzeigen (Transparenz)
+401. ⚡ RED-MAX-Runs: Dauer je Schritt anzeigen (Transparenz) ✅ TC-W9
 402. ⚡ Run-Vorlagen: letzte Ziele als Wieder-ausführen-Chips ✅ TC-W8
 403. 🏗 Plan-Diff bei Wiederholung: was ändert sich vs letzter Lauf
 404. ⚡ RED Code: Datei-Baum Suchfilter merken ✅ TC-W5
 405. ⚡ RED Code: „Zuletzt geöffnet"-Leiste ✅ TC-W5
 406. 🏗 Diff-Ansicht: Wort-Diff innerhalb Zeilen (heute Zeilen-Diff)
 407. ⚡ Backup-Browser: Größe je Snapshot anzeigen ✅ TC-W5
-408. ⚡ Scan-Ergebnisse: Datei-Sprunglinks
+408. ⚡ Scan-Ergebnisse: Datei-Sprunglinks ✅ existiert (alle Scan-Zeilen sind onOeffne-Sprunglinks)
 409. 🏗 Mehr-Dateien-Refactor-Plan (Liste der Edits vor Anwenden, je File Haken)
 410. ⚡ Sidecar-Status-Widget (grün/rot je konfiguriertem Dienst)
 411. ⚡ Sidecar-Logs: Filter nach Dienst ✅ TC-W8
 412. 🏗 Crawl→Reader-Brücke: gecrawlten Artikel direkt als Lesetext speichern
 413. ⚡ Whisper: Sprachwahl-Feld (ku/de/tr) im Audio-Panel ✅ TC-W8
 414. 🏗 OpenHands-Worker: Test-Ergebnis-Parser (rot/grün je Test hübsch)
-415. ⚡ RED Git: Branch-Namens-Vorschlag aus Ziel-Text
+415. ⚡ RED Git: Branch-Namens-Vorschlag aus Ziel-Text ✅ TC-W9
 416. ⚡ RED Git: letzter PR-Link merken + Status-Check-Knopf
 417. 🏗 Ops: Kosten-Budget-Warnbanner bei 80 %
 418. ⚡ Conductor: nächster geplanter Tick sichtbar ✅ TC-W5
