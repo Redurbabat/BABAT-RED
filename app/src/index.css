@@ -2739,3 +2739,14 @@ html {
   transition: top 0.15s ease;
 }
 .red-skip-link:focus { top: 0; outline: 2px solid #fff; }
+
+/* neu #65: lange Wörter/URLs brechen um statt das Layout zu sprengen (Mobile). */
+.red-main-content, .wow-view, .wow-card, .panel, .markdown, .red-section-item strong {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+/* neu #70: Doppel-Tap-Zoom auf Bedien-Elementen unterdrücken (300ms-Delay weg),
+ * Pinch-Zoom der Seite bleibt erlaubt (A11y). */
+button, .wow-chip, .wow-btn, .red-section-item, a[role="button"], [data-e2e] {
+  touch-action: manipulation;
+}

@@ -488,7 +488,8 @@ function NachObenKnopf() {
       title="Nach oben"
       onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" })}
       style={{
-        position: "fixed", right: 18, bottom: 84, zIndex: 40,
+        // neu #61: Safe-Area — über der Mobile-Nav UND dem Home-Indicator bleiben
+        position: "fixed", right: 18, bottom: "calc(84px + env(safe-area-inset-bottom, 0px))", zIndex: 40,
         width: 40, height: 40, borderRadius: 999, cursor: "pointer",
         background: "rgba(20,22,30,0.85)", border: "1px solid rgba(255,255,255,0.18)",
         color: "inherit", fontSize: 17, backdropFilter: "blur(6px)",

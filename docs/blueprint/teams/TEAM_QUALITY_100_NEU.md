@@ -81,16 +81,16 @@
 60. ⚡ Lazy weiterer schwerer Welten-Views
 
 ## G · Mobile [61–70]
-61. ⚡ Safe-Area-Audit aller fixed-Elemente
+61. ⚡ Safe-Area-Audit aller fixed-Elemente ✅ TQ-N-W10 (Nach-oben-Knopf auf safe-area-inset-bottom; Toast/Banner/Fokus-aus hatten es)
 62. ⚡ Touch-Ziele ≥44px weitere Bereiche
 63. ⚡ Horizontales-Scroll-Audit @390px (alle Haupt-Tabs)
 64. ⚡ Markdown-Tabellen: overflow-x-Container (schon) + Audit
-65. ⚡ Lange Wörter: overflow-wrap überall
+65. ⚡ Lange Wörter: overflow-wrap überall ✅ TQ-N-W10 (globale Regel auf Content-Container)
 66. ⚡ Mobile-Schriftgröße min 14px
-67. ⚡ user-scalable=yes (A11y-Zoom)
+67. ⚡ user-scalable=yes (A11y-Zoom) ✅ TQ-N-W10 existiert (Viewport ohne user-scalable=no → Zoom erlaubt; per E2E abgesichert)
 68. ⚡ Mobile-Nav: aktiver Tab sichtbar (Auto-Scroll)
 69. 🏗 Detail-Panels als Bottom-Sheet mobil
-70. ⚡ Doppel-Tap-Zoom unterdrücken wo störend (touch-action)
+70. ⚡ Doppel-Tap-Zoom unterdrücken wo störend (touch-action) ✅ TQ-N-W10 (touch-action: manipulation auf Bedien-Elementen; Pinch-Zoom bleibt)
 
 ## H · Design-Feinschliff [71–80]
 71. ⚡ Übergänge vereinheitlichen via `--fx-dur`-Variable

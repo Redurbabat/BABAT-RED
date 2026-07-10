@@ -672,6 +672,32 @@ async function main() {
     if (leer || hscroll) { mobileFehler++; check(false, `W3 #473: ${tab} @390px ${leer ? "leer" : "scrollt horizontal"}`); }
   }
   check(mobileFehler === 0, `W3 #473: ${MOBILE_TABS.length} Tabs @390px ohne Überlauf`);
+
+  /* ===== TQ-N-W10: Mobile ===== */
+  // #65 overflow-wrap: lange Wörter sprengen das Layout nicht
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    db.redOs.notizen = [{ id: "lang", titel: "Langwort", inhalt: "Donaudampfschifffahrtselektrizitaetenhauptbetriebswerkbauunterbeamtengesellschaft", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" }];
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  const keinUeberlauf = await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2);
+  check(keinUeberlauf, "N-W10 #65: langes Wort erzeugt kein horizontales Scrollen");
+  // #70 touch-action: manipulation auf Buttons
+  const touchOk = await pg.evaluate(() => {
+    const b = document.querySelector("button");
+    return b ? getComputedStyle(b).touchAction === "manipulation" : false;
+  });
+  check(touchOk, "N-W10 #70: Buttons haben touch-action: manipulation");
+  // #67 Viewport erlaubt Zoom (kein user-scalable=no)
+  const zoomErlaubt = await pg.evaluate(() => {
+    const m = document.querySelector('meta[name="viewport"]');
+    return !!m && !/user-scalable\s*=\s*no/.test(m.getAttribute("content") ?? "");
+  });
+  check(zoomErlaubt, "N-W10 #67: Pinch-Zoom bleibt erlaubt (A11y)");
   await pg.setViewportSize({ width: 1280, height: 800 });
 
   /* ===== TQ-W4: Design & Personalisierung ===== */
