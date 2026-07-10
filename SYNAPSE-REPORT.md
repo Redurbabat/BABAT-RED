@@ -89,9 +89,23 @@ Audit ist unten dokumentiert; ergänzt wurde die fehlende **Buch-Vorlage**.
   **Bewegungs-Regler** + **Leistungs-/3D-Aus-Modus** → schön UND auf schwachen Geräten nutzbar.
 
 ## Bewusst NICHT gemacht (ehrlich)
-- KI-Wochensynthese, „Frage an mein Wissen"-Ausbau, weitere Block-3-⭐ jenseits von
-  Bewegung/Feuern: nächste Sessions (Doc-Regel „pro Session 3–5, ⭐ zuerst").
+- „Frage an mein Wissen"-Ausbau, weitere Block-3-⭐: nächste Sessions
+  (Doc-Regel „pro Session 3–5, ⭐ zuerst").
 - Kein Auto-Merge, kein Push auf `main` (Nutzer-Freigabe nötig).
+
+### ✅ Nachgezogen: Block 3 #71⭐ — ECHO-Wochensynthese
+„Was hab ich diese Woche gelernt?" ist jetzt gebaut (`DenkpartnerService.baueWochensynthese`
++ Panel im ECHO-/Denken-Bereich der Wissen-Ansicht):
+- **Deterministisch & offline** (immer verfügbar, #85): zählt neue/überarbeitete Notizen der
+  Woche, Schwerpunkte je PARA-Ordner, **neue #Themen** (die es vorher nicht gab), **neu
+  verknüpfte** [[Notizen]], offene Aufgaben und die **meistvernetzten** Notizen der Woche.
+- **Optional KI-Vertiefung** (`wochensyntheseKI`, ECHO-Persona über `kiChat`, geerdet auf die
+  Wochen-Notizen) — ohne KI-Anbieter bleibt die deterministische Zusammenfassung stehen.
+- Stützt sich auf vorhandene Wissen-Primitive (parseTags/parseWikilinks/offeneAufgaben/
+  backlinks) — nichts gedoppelt. Tagebuch/Tresor bleiben außen vor (nur Wissen-Notizen).
+- **Test:** `tools/e2e/test-echo-woche.mjs` — seedt Wochen-Notizen mit #Themen + [[Links]];
+  prüft Zählung, neue Themen (Alt-Themen ausgeschlossen), neue Links, KI-Button, mobil 390px,
+  keine Exceptions. → 🟢 grün. Smoke 36 Tabs grün · `sw.js` v131 → **v132**.
 
 ---
 

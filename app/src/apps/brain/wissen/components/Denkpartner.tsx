@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { dbStore } from "../../../../database/store";
 import { findAgent } from "../../../ai/agenten/data/agents";
-import { denken } from "../services/DenkpartnerService";
+import { baueWochensynthese, denken, wochensyntheseKI } from "../services/DenkpartnerService";
 import type { ChatMessage } from "../../../ai/agenten/services/OllamaService";
 import { Markdown } from "./Markdown";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
@@ -23,6 +23,25 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
   const [laufend, setLaufend] = useState("");
   const endeRef = useRef<HTMLDivElement>(null);
   const [starter] = useState(() => STARTER[Math.floor(Math.random() * STARTER.length)]);
+
+  // 🪞 Wochenrückblick (Block 3 #71⭐): deterministisch sofort, KI optional
+  const synthese = useMemo(() => baueWochensynthese(dbStore.getSnapshot()), []);
+  const [rueckblickAuf, setRueckblickAuf] = useState(false);
+  const [kiText, setKiText] = useState("");
+  const [kiLaedt, setKiLaedt] = useState(false);
+  const vertiefen = async () => {
+    if (kiLaedt) return;
+    setKiLaedt(true);
+    setKiText("");
+    try {
+      const t = await wochensyntheseKI(dbStore.getSnapshot(), (bisher) => setKiText(bisher));
+      setKiText(t);
+    } catch (e) {
+      showToast(`❌ ${e instanceof Error ? e.message : "KI nicht verbunden"} — die Zusammenfassung oben ist bereits vollständig (offline).`);
+    } finally {
+      setKiLaedt(false);
+    }
+  };
 
   useEffect(() => { endeRef.current?.scrollIntoView({ behavior: "smooth" }); }, [verlauf.length, laufend, laedt]);
 
@@ -55,6 +74,42 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
           <p>Hilft dir zu <b>denken</b> — nicht zu schreiben. Kennt deine Notizen und stellt die richtigen Fragen.</p>
         </div>
       </section>
+
+      {/* 🪞 Wochenrückblick: „Was hab ich diese Woche gelernt?" (offline, KI optional) */}
+      <div className="wow-card" style={{ marginBottom: 16, padding: "12px 14px" }}>
+        <button
+          onClick={() => setRueckblickAuf((v) => !v)}
+          aria-expanded={rueckblickAuf}
+          data-e2e="wochenrueckblick-toggle"
+          style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "transparent", border: "none", color: "inherit", cursor: "pointer", fontSize: 15, fontWeight: 600, padding: 0 }}
+        >
+          🪞 Was hab ich diese Woche gelernt?
+          <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--muted-c)" }}>
+            {synthese.leer ? "noch nichts" : `${synthese.neu + synthese.bearbeitet} Notiz${synthese.neu + synthese.bearbeitet === 1 ? "" : "en"}`} {rueckblickAuf ? "▲" : "▼"}
+          </span>
+        </button>
+        {rueckblickAuf && (
+          <div style={{ marginTop: 10 }} data-e2e="wochenrueckblick-inhalt">
+            <div style={{ fontSize: 13.5, lineHeight: 1.55 }}>
+              <Markdown text={synthese.text} />
+            </div>
+            {!synthese.leer && (
+              <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                <button className="wow-btn" onClick={vertiefen} disabled={kiLaedt} data-e2e="wochenrueckblick-ki">
+                  {kiLaedt ? "🧠 ECHO denkt…" : "🪄 Mit ECHO vertiefen (KI)"}
+                </button>
+              </div>
+            )}
+            {(kiText || kiLaedt) && (
+              <div className="wow-card" style={{ marginTop: 10, padding: "10px 12px", background: "var(--panel-2)" }}>
+                <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 4 }}>{echo?.emoji || "🧠"} {echo?.name || "ECHO"} vertieft:</div>
+                <Markdown text={kiText || "…"} />
+                {kiLaedt && <span style={{ color: "var(--accent-c)" }}>▍</span>}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       <TiltCard intensity={5} glow={false} className="wow-scene">
       <div style={{ minHeight: 300, maxHeight: 460, overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, padding: "4px 2px" }}>
