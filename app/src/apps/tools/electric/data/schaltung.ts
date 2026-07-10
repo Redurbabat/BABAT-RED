@@ -11,6 +11,29 @@ const T = (
 
 const RAD = Math.PI / 2;
 
+/* 🖼 Selbst gezeichnete Schaltungs-Illustration (Platine + Bauteile, kein Foto). */
+const ELEC_SVG = `
+<defs><radialGradient id="ledg" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#fff"/><stop offset="0.5" stop-color="#f87171"/><stop offset="1" stop-color="#b91c1c"/></radialGradient></defs>
+<ellipse cx="200" cy="238" rx="150" ry="12" fill="#000" opacity="0.22"/>
+<rect x="30" y="40" width="340" height="170" rx="10" fill="#166534" stroke="#0f5132" stroke-width="2"/>
+<g stroke="#b9a04a" stroke-width="2" fill="none" opacity="0.8">
+  <path d="M90,110 H160 V70 H250"/><path d="M110,150 H230 V120 H300"/><path d="M90,110 V170 H170"/>
+</g>
+<g fill="#caa63a">${Array.from({ length: 6 }, (_, i) => `<circle cx="${70 + i * 50}" cy="196" r="3"/>`).join("")}</g>
+<rect x="60" y="86" width="44" height="20" rx="10" fill="#facc15"/><rect x="58" y="90" width="6" height="12" rx="2" fill="#a16207"/>
+<g><rect x="150" y="60" width="34" height="12" rx="6" fill="#c8a24a"/><rect x="156" y="60" width="4" height="12" fill="#a11d1d"/><rect x="164" y="60" width="4" height="12" fill="#7c1414"/><rect x="172" y="60" width="4" height="12" fill="#d97706"/></g>
+<circle cx="255" cy="66" r="12" fill="url(#ledg)"/>
+<rect x="120" y="128" width="20" height="34" rx="6" fill="#0ea5e9"/><rect x="124" y="120" width="12" height="10" rx="2" fill="#7dd3fc"/>
+<rect x="70" y="150" width="26" height="26" rx="4" fill="#4ade80"/><circle cx="83" cy="163" r="6" fill="#166534"/>
+<rect x="250" y="120" width="70" height="46" rx="6" fill="#166ea0"/><rect x="258" y="128" width="54" height="18" rx="2" fill="#0b3552"/><g fill="#334155">${Array.from({ length: 8 }, (_, i) => `<rect x="${256 + i * 8}" y="158" width="3" height="7"/>`).join("")}</g>
+<rect x="320" y="70" width="30" height="20" rx="4" fill="#86efac"/><circle cx="335" cy="80" r="5" fill="#166534"/>
+`;
+const ELEC_POS: Record<string, { x: number; y: number }> = {
+  board: { x: 50, y: 30 }, batterie: { x: 20, y: 40 }, netzteil: { x: 20, y: 68 },
+  widerstand: { x: 42, y: 26 }, led: { x: 64, y: 26 }, kondensator: { x: 33, y: 58 },
+  schalter: { x: 21, y: 63 }, arduino: { x: 71, y: 55 }, sensor: { x: 84, y: 31 },
+};
+
 export function baueSchaltung(): SzeneModell {
   return {
     titel: "RED Electric",
@@ -62,7 +85,9 @@ export function baueSchaltung(): SzeneModell {
         { art: "box", masse: { x: 0.05, y: 0.03, z: 0.04 } },
         "Misst Umwelt (Licht, Temperatur, Abstand) und liefert Signale an die Steuerung.",
         [{ label: "Beispiel", wert: "Temperatur" }], 0.85),
-    ],
+    ].map((t) => ({ ...t, bild: ELEC_POS[t.id] })),
+    bildSvg: ELEC_SVG,
+    bildViewBox: "0 0 400 250",
     hinweis: "RED Electric ist ein schematischer Lern-Explorer — immer sicher arbeiten.",
   };
 }

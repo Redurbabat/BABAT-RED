@@ -11,6 +11,34 @@ const T = (
 
 const RAD = Math.PI / 2;
 
+/* 🖼 Selbst gezeichnete Quadcopter-Illustration (Draufsicht, kein Foto). */
+const DROHNE_SVG = `
+<defs>
+  <radialGradient id="rot" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#67e8f9" stop-opacity="0.5"/><stop offset="0.7" stop-color="#22d3ee" stop-opacity="0.18"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+  <linearGradient id="dbody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6b7f"/><stop offset="1" stop-color="#33404f"/></linearGradient>
+</defs>
+<ellipse cx="200" cy="160" rx="120" ry="20" fill="#000" opacity="0.28"/>
+<g stroke="#2b333f" stroke-width="14" stroke-linecap="round"><line x1="200" y1="150" x2="96" y2="70"/><line x1="200" y1="150" x2="304" y2="70"/><line x1="200" y1="150" x2="96" y2="230"/><line x1="200" y1="150" x2="304" y2="230"/></g>
+${[[96, 70], [304, 70], [96, 230], [304, 230]].map(([x, y]) => `
+  <circle cx="${x}" cy="${y}" r="44" fill="url(#rot)"/>
+  <circle cx="${x}" cy="${y}" r="44" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.5"/>
+  <ellipse cx="${x}" cy="${y}" rx="42" ry="7" fill="#bff0f8" opacity="0.4"/>
+  <ellipse cx="${x}" cy="${y}" rx="7" ry="42" fill="#bff0f8" opacity="0.4"/>
+  <circle cx="${x}" cy="${y}" r="9" fill="#1f2937" stroke="#0e7490" stroke-width="2"/>`).join("")}
+<rect x="164" y="118" width="72" height="64" rx="12" fill="url(#dbody)" stroke="#1f2733" stroke-width="2"/>
+<rect x="176" y="128" width="48" height="26" rx="4" fill="#22c55e"/>
+<rect x="182" y="133" width="36" height="8" rx="2" fill="#0b3d16"/>
+<circle cx="200" cy="168" r="9" fill="#a78bfa"/>
+<circle cx="200" cy="196" r="13" fill="#1f2937" stroke="#f59e0b" stroke-width="3"/>
+<circle cx="200" cy="196" r="5" fill="#f59e0b"/>
+`;
+
+const DROHNE_POS: Record<string, { x: number; y: number }> = {
+  body: { x: 50, y: 50 }, "arm-vl": { x: 37, y: 37 }, "arm-vr": { x: 63, y: 37 },
+  rotor_vl: { x: 24, y: 23 }, rotor_vr: { x: 76, y: 23 }, rotor_hl: { x: 24, y: 77 }, rotor_hr: { x: 76, y: 77 },
+  motor: { x: 76, y: 23 }, flugregler: { x: 50, y: 45 }, gps: { x: 50, y: 56 }, akku: { x: 50, y: 40 }, kamera: { x: 50, y: 65 },
+};
+
 export function baueDrohne(): SzeneModell {
   return {
     titel: "RED Drone",
@@ -74,7 +102,9 @@ export function baueDrohne(): SzeneModell {
         { art: "box", masse: { x: 0.05, y: 0.04, z: 0.05 } },
         "Filmt aus der Luft — ein Gimbal hält das Bild trotz Bewegung ruhig.",
         [{ label: "Hilfe", wert: "Gimbal" }], 1),
-    ],
+    ].map((t) => ({ ...t, bild: DROHNE_POS[t.id] })),
+    bildSvg: DROHNE_SVG,
+    bildViewBox: "0 0 400 300",
     hinweis: "RED Drone ist ein schematischer Lern-Explorer — echte Flüge nur nach den Regeln.",
   };
 }

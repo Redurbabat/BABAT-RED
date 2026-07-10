@@ -11,6 +11,37 @@ const T = (
 
 const RAD = Math.PI / 2;
 
+/* 🖼 Selbst gezeichnete Roboter-Illustration (Frontansicht, kein Foto). */
+const ROBO_SVG = `
+<defs>
+  <linearGradient id="rmet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+  <linearGradient id="rtor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8c2ce"/><stop offset="1" stop-color="#7d8896"/></linearGradient>
+  <radialGradient id="auge" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#7ff0ff"/><stop offset="1" stop-color="#0891b2"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="278" rx="110" ry="16" fill="#000" opacity="0.28"/>
+<line x1="200" y1="44" x2="200" y2="26" stroke="#64748b" stroke-width="4"/><circle cx="200" cy="22" r="7" fill="#38bdf8"/>
+<rect x="150" y="46" width="100" height="78" rx="18" fill="url(#rmet)" stroke="#64748b" stroke-width="2"/>
+<rect x="166" y="70" width="68" height="30" rx="12" fill="#1f2937"/>
+<circle cx="186" cy="85" r="10" fill="url(#auge)"/><circle cx="214" cy="85" r="10" fill="url(#auge)"/>
+<circle cx="152" cy="110" r="4" fill="#0ea5e9"/><circle cx="248" cy="110" r="4" fill="#7dd3fc"/>
+<rect x="140" y="128" width="120" height="104" rx="16" fill="url(#rtor)" stroke="#64748b" stroke-width="2"/>
+<rect x="164" y="146" width="72" height="30" rx="5" fill="#a78bfa"/>
+<rect x="164" y="184" width="72" height="30" rx="5" fill="#8b5cf6"/>
+<circle cx="182" cy="199" r="7" fill="#c4b5fd"/><rect x="200" y="192" width="30" height="14" rx="3" fill="#6d28d9"/>
+<rect x="104" y="132" width="26" height="92" rx="12" fill="url(#rmet)" stroke="#64748b" stroke-width="2"/>
+<rect x="270" y="132" width="26" height="92" rx="12" fill="url(#rmet)" stroke="#64748b" stroke-width="2"/>
+<circle cx="117" cy="232" r="14" fill="#f59e0b"/><circle cx="283" cy="232" r="14" fill="#f59e0b"/>
+<g><circle cx="164" cy="248" r="26" fill="#1f2937" stroke="#f97316" stroke-width="4"/><circle cx="164" cy="248" r="10" fill="#f97316"/></g>
+<g><circle cx="236" cy="248" r="26" fill="#1f2937" stroke="#f97316" stroke-width="4"/><circle cx="236" cy="248" r="10" fill="#f97316"/></g>
+`;
+
+const ROBO_POS: Record<string, { x: number; y: number }> = {
+  kopf: { x: 50, y: 22 }, rumpf: { x: 50, y: 60 }, kamera: { x: 50, y: 28 },
+  abstand: { x: 38, y: 37 }, mikro: { x: 62, y: 37 }, cpu: { x: 50, y: 53 }, akku: { x: 50, y: 66 },
+  "arm-l": { x: 29, y: 59 }, "arm-r": { x: 71, y: 59 }, motor: { x: 29, y: 77 },
+  "rad-l": { x: 41, y: 83 }, "rad-r": { x: 59, y: 83 },
+};
+
 export function baueRoboter(): SzeneModell {
   return {
     titel: "RED Robotics",
@@ -74,7 +105,9 @@ export function baueRoboter(): SzeneModell {
         { art: "zylinder", masse: { r: 0.12, h: 0.06 }, dreh: { x: RAD } },
         "Zwei angetriebene Räder erlauben Vorwärtsfahrt und Drehen auf der Stelle.",
         [{ label: "Lenkung", wert: "Differenzial" }], 0.9),
-    ],
+    ].map((t) => ({ ...t, bild: ROBO_POS[t.id] })),
+    bildSvg: ROBO_SVG,
+    bildViewBox: "0 0 400 300",
     hinweis: "RED Robotics ist ein schematischer Lern-Explorer.",
   };
 }
