@@ -57,7 +57,7 @@ ${[[176, 54], [194, 47], [212, 55], [162, 62]].map(([x, y]) => `<path d="M${x} $
 ${[[96, 70], [304, 70], [96, 230], [304, 230]].map(([x, y]) => `
   <circle cx="${x}" cy="${y}" r="46" fill="url(#rot)"/>
   <circle cx="${x}" cy="${y}" r="46" fill="none" stroke="#22d3ee" stroke-width="1.5" opacity="0.45"/>
-  ${Array.from({ length: 5 }, (_, k) => { const a = (Math.PI * k) / 5; return `<ellipse cx="${x}" cy="${y}" rx="44" ry="5" fill="#d6f7fd" opacity="0.16" transform="rotate(${(a * 180 / Math.PI).toFixed(0)} ${x} ${y})"/>`; }).join("")}
+  <g class="red-spin-fast" style="transform-box:view-box;transform-origin:${x}px ${y}px">${Array.from({ length: 5 }, (_, k) => { const a = (Math.PI * k) / 5; return `<ellipse cx="${x}" cy="${y}" rx="44" ry="5" fill="#d6f7fd" opacity="0.16" transform="rotate(${(a * 180 / Math.PI).toFixed(0)} ${x} ${y})"/>`; }).join("")}<line x1="${x - 42}" y1="${y}" x2="${x + 42}" y2="${y}" stroke="#eaffff" stroke-width="2" opacity="0.22"/></g>
   <circle cx="${x}" cy="${y}" r="11" fill="url(#dmot)" stroke="#0e7490" stroke-width="2"/><circle cx="${x - 3}" cy="${y - 3}" r="3" fill="#7dd3fc" opacity="0.6"/>
   ${Array.from({ length: 4 }, (_, s) => { const a = Math.PI / 4 + (s * Math.PI) / 2; return `<circle cx="${(x + Math.cos(a) * 7).toFixed(1)}" cy="${(y + Math.sin(a) * 7).toFixed(1)}" r="1.5" fill="url(#dscrew)"/>`; }).join("")}`).join("")}
 ${[[96, 70], [304, 70], [96, 230], [304, 230]].map(([x, y]) => {

@@ -3129,3 +3129,15 @@ html {
 }
 @keyframes redBildFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @keyframes redBuPulse { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
+
+/* 🌀 Explorer Bild-Modus — Bewegung in den Szenen (RED_TOOLS_100 Welle 2). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-e2e="bild-szene"] .red-spin { animation: redSpin 6s linear infinite; }
+  [data-e2e="bild-szene"] .red-spin-r { animation: redSpin 5s linear infinite reverse; }
+  [data-e2e="bild-szene"] .red-spin-fast { animation: redSpin 1.4s linear infinite; }
+  [data-e2e="bild-szene"] .red-blink { animation: redBlink 1.8s ease-in-out infinite; }
+  [data-e2e="bild-szene"] .red-drift { animation: redDrift 9s ease-in-out infinite alternate; }
+}
+@keyframes redSpin { to { transform: rotate(360deg); } }
+@keyframes redBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes redDrift { from { transform: translateX(-6px); } to { transform: translateX(10px); } }

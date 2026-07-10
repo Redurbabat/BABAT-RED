@@ -28,10 +28,10 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 20. ⚡🖼 „Zurück zum Überblick" schliesst Panel + entfokussiert
 
 ## B. Bewegung / Leben in den Szenen
-21. ⚡🖼 Drohne: Rotoren drehen
-22. ⚡🖼 Engineer: Zahnräder drehen (gegenläufig)
+21. ⚡🖼 Drohne: Rotoren drehen ✅ W2
+22. ⚡🖼 Engineer: Zahnräder drehen (gegenläufig) ✅ W2
 23. ⚡🖼 Engineer: Turbine dreht
-24. ⚡🖼 Electric: LED blinkt sanft
+24. ⚡🖼 Electric: LED blinkt sanft ✅ W2
 25. ⚡🖼 Lab: Blasen steigen auf
 26. ⚡🖼 Home: Schornstein-Rauch zieht
 27. ⚡🖼 Garage: Auspuff-Abgas-Puff

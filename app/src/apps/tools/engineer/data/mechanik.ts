@@ -13,7 +13,7 @@ const RAD = Math.PI / 2;
 
 /* 🖼 Selbst gezeichnete Mechanik-Illustration (Zahnräder & Getriebe, realistisch:
  * metallische Verläufe, Zahnschatten, Glanzlichter, kein Foto). */
-const zahnrad = (cx: number, cy: number, r: number, grad: string, zaehne = 12) => {
+const zahnrad = (cx: number, cy: number, r: number, grad: string, zaehne = 12, spin = "") => {
   const t = Array.from({ length: zaehne }, (_, i) => {
     const a = (2 * Math.PI * i) / zaehne;
     const tx = (cx + Math.cos(a) * r).toFixed(1);
@@ -34,7 +34,7 @@ const zahnrad = (cx: number, cy: number, r: number, grad: string, zaehne = 12) =
     const a = (2 * Math.PI * i) / 6;
     return `<circle cx="${(cx + Math.cos(a) * r * 0.2).toFixed(1)}" cy="${(cy + Math.sin(a) * r * 0.2).toFixed(1)}" r="1.5" fill="#c8d2dc" stroke="#0b1a22" stroke-width="0.5"/>`;
   }).join("");
-  return `<g filter="url(#gsh)">${t}<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${grad})" stroke="#0b1a22" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gring)" opacity="0.5"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.6).toFixed(1)}" fill="none" stroke="#0b1a22" stroke-width="1" opacity="0.4"/><circle cx="${cx}" cy="${cy}" r="${rHole}" fill="none" stroke="#0b1a22" stroke-width="0.6" opacity="0.3"/>${speichen}<circle cx="${(cx - r * 0.3).toFixed(1)}" cy="${(cy - r * 0.3).toFixed(1)}" r="${(r * 0.22).toFixed(1)}" fill="#fff" opacity="0.28"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.32).toFixed(1)}" fill="#0b0f1a"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.32).toFixed(1)}" fill="none" stroke="#5a6b78" stroke-width="1.5"/>${bolts}<circle cx="${cx}" cy="${cy}" r="${(r * 0.12).toFixed(1)}" fill="#5a6b78"/><circle cx="${(cx - r * 0.05).toFixed(1)}" cy="${(cy - r * 0.05).toFixed(1)}" r="${(r * 0.05).toFixed(1)}" fill="#e7ecf2" opacity="0.6"/></g>`;
+  return `<g filter="url(#gsh)"><g class="${spin}" style="transform-box:view-box;transform-origin:${cx}px ${cy}px">${t}<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${grad})" stroke="#0b1a22" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gring)" opacity="0.5"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.6).toFixed(1)}" fill="none" stroke="#0b1a22" stroke-width="1" opacity="0.4"/><circle cx="${cx}" cy="${cy}" r="${rHole}" fill="none" stroke="#0b1a22" stroke-width="0.6" opacity="0.3"/>${speichen}<circle cx="${(cx - r * 0.3).toFixed(1)}" cy="${(cy - r * 0.3).toFixed(1)}" r="${(r * 0.22).toFixed(1)}" fill="#fff" opacity="0.28"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.32).toFixed(1)}" fill="#0b0f1a"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.32).toFixed(1)}" fill="none" stroke="#5a6b78" stroke-width="1.5"/>${bolts}<circle cx="${cx}" cy="${cy}" r="${(r * 0.12).toFixed(1)}" fill="#5a6b78"/><circle cx="${(cx - r * 0.05).toFixed(1)}" cy="${(cy - r * 0.05).toFixed(1)}" r="${(r * 0.05).toFixed(1)}" fill="#e7ecf2" opacity="0.6"/></g></g>`;
 };
 const ENG_SVG = `
 <defs>
@@ -111,8 +111,8 @@ const ENG_SVG = `
   }).join("")}
 </g>
 <ellipse cx="200" cy="282" rx="150" ry="13" fill="#000" opacity="0.24" filter="url(#gsh)"/>
-${zahnrad(118, 118, 48, "gcyan", 14)}
-${zahnrad(196, 104, 26, "gteal", 10)}
+${zahnrad(118, 118, 48, "gcyan", 14, "red-spin")}
+${zahnrad(196, 104, 26, "gteal", 10, "red-spin-r")}
 <g filter="url(#gsh)">
   <line x1="300" y1="139" x2="358" y2="127" stroke="#5a3a1a" stroke-width="2" opacity="0.5"/>
   <rect x="250" y="111" width="110" height="10" rx="5" fill="url(#gwood)" transform="rotate(-12 305 116)"/>
@@ -164,7 +164,7 @@ ${zahnrad(196, 104, 26, "gteal", 10)}
   <line x1="238" y1="180" x2="247" y2="172" stroke="#dc2626" stroke-width="1.8"/>
   <circle cx="238" cy="180" r="2.4" fill="#0b1a22"/>
 </g>
-${zahnrad(320, 250, 30, "gviol", 10)}
+${zahnrad(320, 250, 30, "gviol", 10, "red-spin")}
 <g filter="url(#gsh)">
   <path d="M320 220 Q346 208 360 196" fill="none" stroke="#6b5a3a" stroke-width="3.5"/>
   <path d="M320 220 Q346 208 360 196" fill="none" stroke="#c8a15a" stroke-width="1.4" opacity="0.6" stroke-dasharray="3 3"/>

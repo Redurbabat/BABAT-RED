@@ -51,7 +51,7 @@ const ELEC_SVG = `
   <rect x="150" y="92" width="11" height="6" rx="1" fill="#2a2f36"/><rect x="150" y="92" width="11" height="2" fill="#0b0e11"/><rect x="200" y="102" width="6" height="9" rx="1" fill="#8a6a2a"/><rect x="200" y="102" width="6" height="2.4" fill="#c79a3e"/><rect x="308" y="100" width="10" height="5" rx="1" fill="#7f1d1d"/>
 </g>
 <path d="M255,66 L330,40 L330,92 Z" fill="url(#ledBeam)" opacity="0.65"/>
-<circle cx="255" cy="66" r="24" fill="url(#ledGlow)" filter="url(#glow)"/><circle cx="255" cy="66" r="18" fill="url(#ledGlow)"/><circle cx="255" cy="66" r="12" fill="url(#ledg)"/><circle cx="251" cy="62" r="3" fill="#fff"/><circle cx="258" cy="70" r="1.4" fill="#fff" opacity="0.7"/>
+<g class="red-blink"><circle cx="255" cy="66" r="24" fill="url(#ledGlow)" filter="url(#glow)"/><circle cx="255" cy="66" r="18" fill="url(#ledGlow)"/></g><circle cx="255" cy="66" r="12" fill="url(#ledg)"/><circle cx="251" cy="62" r="3" fill="#fff"/><circle cx="258" cy="70" r="1.4" fill="#fff" opacity="0.7"/>
 <g stroke="#b89a3e" stroke-width="1.3" fill="none" opacity="0.7" stroke-linecap="round"><path d="M46,136 V158 H70"/><path d="M215,88 V80 H238"/><path d="M328,119 H322"/><path d="M108,132 V145"/><path d="M345,136 V148"/></g>
 <g fill="#e6cf72">${Array.from({ length: 4 }, () => 0).map((_, i) => `<circle cx="${212 + i * 34}" cy="205" r="2.6"/><circle cx="${211 + i * 34}" cy="204" r="0.9" fill="#fffbe6"/>`).join("")}</g>
 <g filter="url(#esh)">
