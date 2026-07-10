@@ -31,6 +31,7 @@ export interface NeuerFinanzEintrag {
   date: string;
   note: string;
   kontoId?: string;
+  beleg?: string;
 }
 
 export function addEintrag(input: NeuerFinanzEintrag) {
@@ -44,6 +45,7 @@ export function addEintrag(input: NeuerFinanzEintrag) {
       note: input.note,
       quelle: "manuell",
       kontoId: input.kontoId || undefined,
+      beleg: input.beleg?.trim() || undefined,
     };
     db.finanzen.eintraege.push(eintrag);
     // Nutzer-Wahl merken: künftige Vorschläge (CSV-Import & Auto-Kategorie) lernen dazu.
@@ -75,6 +77,7 @@ export function updateEintrag(id: string, patch: Partial<NeuerFinanzEintrag>) {
     if (patch.date !== undefined && patch.date) e.date = patch.date;
     if (patch.note !== undefined) e.note = patch.note;
     if (patch.kontoId !== undefined) e.kontoId = patch.kontoId || undefined;
+    if (patch.beleg !== undefined) e.beleg = patch.beleg.trim() || undefined;
     if (patch.kat !== undefined && patch.kat) {
       e.kat = patch.kat;
       lerneKategorie(e.note, patch.kat)(db);
@@ -86,6 +89,27 @@ export function setBudget(budget: number) {
   return (db: DB) => {
     db.finanzen.budget = budget;
   };
+}
+
+/** Große-Ausgabe-Wächter (500er #274): Schwelle setzen, 0 = aus. */
+export function setGrossAusgabeLimit(limit: number) {
+  return (db: DB) => {
+    db.finanzen.grossAusgabeLimit = limit > 0 ? limit : undefined;
+  };
+}
+
+/** Duplikat-Check für MANUELLE Buchungen (500er #269): gleicher Tag, gleicher
+ * Betrag (±0.01) und gleiche Notiz → wahrscheinlich doppelt erfasst. */
+export function istManuellesDuplikat(input: NeuerFinanzEintrag, bestehende: FinanzEintrag[]): boolean {
+  const note = input.note.trim().toLowerCase();
+  const datum = input.date || iso(new Date());
+  return bestehende.some(
+    (e) =>
+      e.typ === input.typ &&
+      e.date === datum &&
+      Math.abs(e.betrag - input.betrag) <= 0.01 &&
+      e.note.trim().toLowerCase() === note
+  );
 }
 
 export interface FinanzenTotals {

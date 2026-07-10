@@ -30,11 +30,27 @@ export function FinanzAnalyse() {
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           📊 Monatsbericht & Kategorien-Analyse
         </div>
-        <select value={monat} onChange={(e) => setMonat(e.target.value)} style={{ width: "auto" }}>
-          {(monate.length ? monate : [aktuellerMonat]).map((m) => (
-            <option key={m} value={m}>{monatLabel(m)}</option>
-          ))}
-        </select>
+        {/* Monats-Pfeile (500er #251): durch die vorhandenen Monate blättern —
+          * `monate` ist absteigend sortiert, ← = älter (Index+1), → = neuer. */}
+        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <button
+            onClick={() => { const i = monate.indexOf(monat); if (i >= 0 && i < monate.length - 1) setMonat(monate[i + 1]); }}
+            disabled={monate.indexOf(monat) >= monate.length - 1}
+            aria-label="Vorheriger Monat"
+            title="Vorheriger Monat"
+          >←</button>
+          <select value={monat} onChange={(e) => setMonat(e.target.value)} style={{ width: "auto" }}>
+            {(monate.length ? monate : [aktuellerMonat]).map((m) => (
+              <option key={m} value={m}>{monatLabel(m)}</option>
+            ))}
+          </select>
+          <button
+            onClick={() => { const i = monate.indexOf(monat); if (i > 0) setMonat(monate[i - 1]); }}
+            disabled={monate.indexOf(monat) <= 0}
+            aria-label="Nächster Monat"
+            title="Nächster Monat"
+          >→</button>
+        </div>
       </div>
 
       {/* Kennzahlen des Monats */}

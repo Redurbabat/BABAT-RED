@@ -30,7 +30,7 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
 
   function handleAddBetrag(id: string, current: number, vorschlag: number) {
     const input = window.prompt(
-      `Wie viel CHF einzahlen? (aktuell: ${current.toFixed(2)} CHF)`,
+      `Wie viel CHF einzahlen? (aktuell: ${formatCHF(current)})`,
       String(vorschlag),
     );
     const add = parseFloat(input || "0");

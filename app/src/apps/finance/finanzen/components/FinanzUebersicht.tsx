@@ -8,11 +8,14 @@ import {
   updateEintrag,
   deleteEintrag,
   setBudget,
+  setGrossAusgabeLimit,
+  istManuellesDuplikat,
   computeTotals,
   vorschlagFuer,
   einnahmenKategorien,
   type NeuerFinanzEintrag,
 } from "../services/FinanzenService";
+import { kategorieIcon } from "../services/KategorieEngine";
 import { konten, KONTO_ICONS } from "../services/KontenService";
 import { leseBudgets, budgetUebersicht } from "../../budget/services/BudgetService";
 
@@ -28,16 +31,31 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
   const [date, setDate] = useState(iso(new Date()));
   const [note, setNote] = useState("");
   const [kontoId, setKontoId] = useState("");
+  const [beleg, setBeleg] = useState("");
   const [editId, setEditId] = useState<string | null>(null);
   const [kontoFilter, setKontoFilter] = useState("");
+  const [suche, setSuche] = useState("");
 
   const eintraege = db.finanzen.eintraege;
   const { einnahmen, ausgaben, bilanz } = computeTotals(eintraege);
   const budget = db.finanzen.budget || 0;
+  const grossLimit = db.finanzen.grossAusgabeLimit || 0;
   const aktiveKonten = konten(db).filter((k) => !k.archiviert);
-  const gefiltert = kontoFilter
+  const nachKonto = kontoFilter
     ? eintraege.filter((e) => (kontoFilter === "__ohne" ? !e.kontoId : e.kontoId === kontoFilter))
     : eintraege;
+  // Suche in Buchungen (500er #258): Freitext trifft Notiz/Kategorie/Beleg, Zahl trifft Betrag.
+  const sucheNorm = suche.trim().toLowerCase();
+  const sucheZahl = parseFloat(sucheNorm.replace(",", "."));
+  const gefiltert = sucheNorm
+    ? nachKonto.filter(
+        (e) =>
+          e.note.toLowerCase().includes(sucheNorm) ||
+          e.kat.toLowerCase().includes(sucheNorm) ||
+          (e.beleg || "").toLowerCase().includes(sucheNorm) ||
+          (Number.isFinite(sucheZahl) && Math.abs(e.betrag - sucheZahl) <= 0.005)
+      )
+    : nachKonto;
   // Getrennte Kategorien-Listen: Einnahmen (Gehalt/Dividenden …) vs. Ausgaben
   const katListe = typ === "ein" ? einnahmenKategorien(db) : db.finanzen.kategorien;
   // Live-Kategorie-Vorschlag aus der Notiz (nur Ausgaben — die Händler-Erkennung ist Ausgaben-orientiert)
@@ -52,6 +70,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
   function formularLeeren() {
     setBetragInput("");
     setNote("");
+    setBeleg("");
     setEditId(null);
   }
 
@@ -61,11 +80,21 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
       showToast("Bitte Betrag eingeben.");
       return;
     }
-    const eintrag: NeuerFinanzEintrag = { betrag: b, typ, kat, date, note, kontoId: kontoId || undefined };
+    const eintrag: NeuerFinanzEintrag = { betrag: b, typ, kat, date, note, kontoId: kontoId || undefined, beleg: beleg || undefined };
     if (editId) {
       update(updateEintrag(editId, eintrag));
       showToast("✅ Eintrag aktualisiert.");
     } else {
+      // Duplikat-Wächter (500er #269): gleicher Tag + Betrag + Notiz schon vorhanden?
+      if (istManuellesDuplikat(eintrag, eintraege) &&
+        !window.confirm(`⚠️ Sieht nach einem Duplikat aus: ${formatCHF(b)} · "${note || kat}" gibt es an diesem Tag schon. Trotzdem buchen?`)) {
+        return;
+      }
+      // Große-Ausgabe-Wächter (500er #274): ab Schwelle bewusst bestätigen.
+      if (typ === "aus" && grossLimit > 0 && b >= grossLimit &&
+        !window.confirm(`💸 Große Ausgabe: ${formatCHF(b)} liegt über deiner Schwelle von ${formatCHF(grossLimit)}. Wirklich buchen?`)) {
+        return;
+      }
       // Budget-Warnung VOR dem update berechnen — der Store mutiert in place,
       // danach enthielte "bisher" den neuen Betrag schon (Doppelzählung).
       let warnung = "";
@@ -94,6 +123,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
     setDate(e.date);
     setNote(e.note);
     setKontoId(e.kontoId || "");
+    setBeleg(e.beleg || "");
   }
 
   function handleDelete(id: string) {
@@ -139,15 +169,21 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
           </select>
           <select value={kat} onChange={(e) => setKat(e.target.value)}>
             {katListe.map((k) => (
-              <option key={k}>{k}</option>
+              <option key={k} value={k}>{kategorieIcon(k)} {k}</option>
             ))}
-            {!katListe.includes(kat) && <option value={kat}>{kat}</option>}
+            {!katListe.includes(kat) && <option value={kat}>{kategorieIcon(kat)} {kat}</option>}
           </select>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           <input
             placeholder="Notiz"
             value={note}
             onChange={(e) => setNote(e.target.value)}
+          />
+          <input
+            placeholder="📎 Beleg-Detail (optional)"
+            value={beleg}
+            onChange={(e) => setBeleg(e.target.value)}
+            title="Freitext zum Beleg — z. B. Rechnungsnummer, wofür genau (kein Upload)"
           />
           {aktiveKonten.length > 0 && (
             <select value={kontoId} onChange={(e) => setKontoId(e.target.value)}>
@@ -172,13 +208,24 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             {!db.finanzen.kategorien.includes(vorschlag) && <span style={{ marginLeft: 4 }}>(neue Kategorie)</span>}
           </div>
         )}
-        <div style={{ marginBottom: 8 }}>
+        <div style={{ marginBottom: 8, display: "flex", gap: 16, flexWrap: "wrap" }}>
           <label>
             Monatsbudget (CHF){" "}
             <input
               type="number"
               value={budget || ""}
               onChange={(e) => update(setBudget(parseFloat(e.target.value) || 0))}
+              style={{ width: 100 }}
+            />
+          </label>
+          <label title="Ausgaben ab dieser Schwelle fragen vor dem Buchen noch einmal nach (0 = aus)">
+            💸 Nachfragen ab (CHF){" "}
+            <input
+              type="number"
+              min="0"
+              value={grossLimit || ""}
+              placeholder="aus"
+              onChange={(e) => update(setGrossAusgabeLimit(parseFloat(e.target.value) || 0))}
               style={{ width: 100 }}
             />
           </label>
@@ -191,7 +238,15 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-          <h2 style={{ margin: 0 }}>Einträge ({gefiltert.length}{kontoFilter ? ` von ${eintraege.length}` : ""})</h2>
+          <h2 style={{ margin: 0 }}>Einträge ({gefiltert.length}{kontoFilter || sucheNorm ? ` von ${eintraege.length}` : ""})</h2>
+          <input
+            type="search"
+            placeholder="🔍 Suchen (Text oder Betrag)"
+            value={suche}
+            onChange={(e) => setSuche(e.target.value)}
+            style={{ width: "auto", minWidth: 170 }}
+            aria-label="Buchungen durchsuchen"
+          />
           {aktiveKonten.length > 0 && (
             <select value={kontoFilter} onChange={(e) => setKontoFilter(e.target.value)} style={{ width: "auto" }}>
               <option value="">Alle Konten</option>
@@ -202,7 +257,9 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             </select>
           )}
         </div>
-        {gefiltert.length === 0 && <p>📭 Keine Einträge.</p>}
+        {gefiltert.length === 0 && (
+          <p>📭 {sucheNorm ? "Nichts gefunden — Suchtext oder Betrag anpassen." : "Keine Einträge. Erste Buchung oben im Formular erfassen."}</p>
+        )}
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <tbody>
             {[...gefiltert]
@@ -215,7 +272,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
                     {e.typ === "ein" ? "+" : "-"}
                     {formatCHF(e.betrag)}
                   </td>
-                  <td>{e.note}</td>
+                  <td>{e.note}{e.beleg && <span title={e.beleg} style={{ cursor: "help", marginLeft: 4 }}>📎</span>}</td>
                   <td style={{ fontSize: 12, color: "var(--muted-c)" }}>
                     {e.kontoId ? aktiveKonten.find((k) => k.id === e.kontoId)?.name ?? "" : ""}
                   </td>

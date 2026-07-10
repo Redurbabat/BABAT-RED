@@ -84,6 +84,8 @@ export interface FinanzEintrag {
   /** Konto-Zuordnung (optional — alte Einträge und Einträge ohne Konto-Wahl
    * bleiben gültig, zählen als "kein Konto zugewiesen"). */
   kontoId?: string;
+  /** Beleg-/Detail-Notiz (nur Text, kein Upload) — optional/additiv. */
+  beleg?: string;
 }
 
 export type FinKontoTyp = "giro" | "spar" | "tagesgeld" | "kreditkarte" | "bar" | "wallet";
@@ -1133,6 +1135,9 @@ export interface FinanzenState {
    * den Ausgaben-Kategorien. Optional/additiv; Fallback = EINNAHMEN_STANDARD
    * im FinanzenService (alte Einträge mit Ausgaben-Kategorien bleiben gültig). */
   einnahmenKategorien?: string[];
+  /** Große-Ausgabe-Wächter: ab diesem Betrag fragt die Erfassung nach
+   * (0/undefined = aus). Optional/additiv. */
+  grossAusgabeLimit?: number;
 }
 
 export interface Schuld {

@@ -31,6 +31,21 @@ export const FIN_HAENDLER: Record<string, string[]> = {
   Einkommen: ["lohn", "gehalt", "salary", "zahlung", "lohnzahlung", "arbeitgeber", "bonus", "honorar", "dividende", "rente", "av ", "gutschrift lohn", "geldeingang", "auszahlung", "gutschrift von"],
 };
 
+/** Icon je Kategorie (500er #252) — EINE Quelle für Formular-Dropdowns und
+ * Listen. Unbekannte/eigene Kategorien bekommen das neutrale 🏷. */
+const KAT_ICONS: Record<string, string> = {
+  Lebensmittel: "🛒", Transport: "🚌", Restaurant: "🍽", Elektronik: "💻",
+  Streaming: "📺", Telekommunikation: "📱", Gesundheit: "🩺", Fitness: "💪",
+  Wohnen: "🏠", Versicherung: "🛡", Kleidung: "👕", "Online Shopping": "📦",
+  Bildung: "📚", Freizeit: "🎮", Einkommen: "💰", Sonstiges: "🏷",
+  Gehalt: "💰", "Nebeneinkünfte": "💼", Dividenden: "📈", Zinsen: "🏦",
+  Cashback: "🔁", "Sonstige Einnahmen": "💰", Essen: "🍔", Einkauf: "🛒",
+};
+
+export function kategorieIcon(kat: string): string {
+  return KAT_ICONS[kat] || "🏷";
+}
+
 function regelListe(extra: FinanzenExtra): FinRegel[] {
   return ((extra.regeln as FinRegel[] | undefined) || []).filter(
     (r): r is FinRegel => !!r && typeof r === "object" && typeof r.wert === "string"

@@ -277,16 +277,16 @@
 250. ⚡ Welten merken letzten Stil/Palette pro Welt (heute global)
 
 ## K · Finanzen (251–275)
-251. ⚡ Monats-Pfeil ←→ in der Analyse (heute nur aktueller Monat?)
-252. ⚡ Kategorie-Icons im Formular-Dropdown
+251. ⚡ Monats-Pfeil ←→ in der Analyse (heute nur aktueller Monat?) ✅ TA-W1
+252. ⚡ Kategorie-Icons im Formular-Dropdown ✅ TA-W1
 253. 🏗 Budget-Vorlagen („50/30/20") 1-Klick
 254. ⚡ Wiederkehrend: „übersprungen diesen Monat"-Option
-255. ⚡ Beträge: CHF-Formatierung überall konsistent (de-CH)
+255. ⚡ Beträge: CHF-Formatierung überall konsistent (de-CH) ✅ TA-W1
 256. 🏗 Sparziel: Foto/Emoji + Zieldatum-Prognose („bei 200/Mt: Mai 27")
 257. ⚡ Konto-Umbuchung als eigener Typ (heute 2 Buchungen?)
-258. ⚡ Suche in Buchungen (Text/Betrag)
+258. ⚡ Suche in Buchungen (Text/Betrag) ✅ TA-W1
 259. 🏗 Monats-Abschluss-Ritual: Karte „Monat abschließen" mit Zusammenfassung → Notiz
-260. ⚡ Beleg-Notiz-Feld je Buchung (kein Upload, nur Text)
+260. ⚡ Beleg-Notiz-Feld je Buchung (kein Upload, nur Text) ✅ TA-W1
 261. ⚡ Heatmap: Klick auf Tag zeigt Buchungen des Tages
 262. 🏗 Abo-Radar: Kündigungsfristen-Feld + Erinnerung 30 Tage vorher
 263. ⚡ Netto-Verlauf: 12 Monate statt 6 (Toggle)
@@ -295,12 +295,12 @@
 266. ⚡ Budget-Ampel im Nav-Badge (rot bei >100 %)
 267. ⚡ Einnahmen vs Ausgaben-Balken pro Monat (Jahresansicht)
 268. 🏗 Bargeld-Zählhilfe (Münzen/Noten-Rechner → Konto-Abgleich)
-269. ⚡ Duplikat-Warnung manueller Buchungen (gleicher Tag+Betrag+Text)
+269. ⚡ Duplikat-Warnung manueller Buchungen (gleicher Tag+Betrag+Text) ✅ TA-W1
 270. 🏗 Familien-Split: Buchung markieren „geteilt /2" (nur Rechnung, kein Multi-User)
 271. ⚡ MINT-Analyse: Kontext-Chip zeigt, welche Daten mitgegeben wurden (Transparenz)
 272. ⚡ Investitionen: Einstandswert vs aktuell manuell nachführen (kein Live-Kurs nötig)
 273. 🔮 CSV-Regeln teilen (Export der Kategorie-Regeln)
-274. ⚡ Große-Ausgabe-Wächter: >X CHF → Bestätigungs-Hinweis
+274. ⚡ Große-Ausgabe-Wächter: >X CHF → Bestätigungs-Hinweis ✅ TA-W1
 275. 🏗 „Was-wäre-wenn"-Slider: Sparrate ±50 → Zieldaten live
 
 ## L · Health (276–300)

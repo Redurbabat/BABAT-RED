@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
+import { formatCHF } from "../../../../utils/format";
 import { addEintrag } from "../services/FinanzenService";
 
 /* ⚡ 3-Tap-Erfassung (Phase 5): Tap 1 = Finance öffnen, Tap 2 = Betrag,
@@ -31,7 +32,7 @@ export function SchnellAusgabe() {
     if (!b || b <= 0) { setStatus("Zuerst einen Betrag antippen."); return; }
     const sauber = kat.replace(/^\p{Emoji_Presentation}?\s*/u, "").trim() || kat;
     update(addEintrag({ betrag: b, typ: "aus", kat: sauber, date: "", note: "" }));
-    setStatus(`✅ ${b.toFixed(2)} CHF · ${sauber} gebucht`);
+    setStatus(`✅ ${formatCHF(b)} · ${sauber} gebucht`);
     setBetrag(null);
     setFrei("");
   };
