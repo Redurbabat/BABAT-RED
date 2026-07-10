@@ -10,6 +10,8 @@ import { computeHome, greeting, timeline } from "../apps/home/home/services/Home
 import { statistik as elektrikerStatistik, elDB } from "../apps/learning/elektriker/services/ElektrikerService";
 import { fsrsFaellige } from "../apps/learning/recall/services/FsrsService";
 import { LernHeatmap } from "../apps/learning/lernen/components/LernHeatmap";
+import { SchnellAusgabe } from "../apps/finance/finanzen/components/SchnellAusgabe";
+import { FinanzMonatsChart } from "../apps/finance/finanzen/components/FinanzMonatsChart";
 import { MotionCard } from "../components/motion/MotionShell";
 import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
@@ -404,6 +406,8 @@ export function FinanceOsOverview({ onNavigate }: { onNavigate: (tab: TabId) => 
           </TiltCard>
         ))}
       </div>
+      <SchnellAusgabe />
+      <FinanzMonatsChart db={db} />
     </div>
   );
 }

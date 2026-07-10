@@ -5,6 +5,16 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## Tag-Session Phase 5 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **⚡ Ausgabe in 3 Taps:** Finance-Übersicht hat eine Schnell-Ausgabe-Karte —
+  Betrag antippen, Kategorie antippen, gebucht (deine 5 meistgenutzten Kategorien
+  als Chips, die Kategorie-Engine lernt mit).
+- **📊 Monats-Chart:** Einnahmen vs. Ausgaben der letzten 6 Monate als
+  Recharts-Balkendiagramm auf der Finance-Übersicht (gemeinsames Chart-Theme).
+- Sparziele und Elektro-Rechner existierten bereits (SparzielTracker,
+  Elektriker-Berechnungen) — als ✅ kuratiert statt doppelt gebaut.
+
 ## Tag-Session Phase 4 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🃏 Karten in 2 Taps:** Learning-Übersicht hat jetzt einen „Jetzt üben"-Hero-Button
