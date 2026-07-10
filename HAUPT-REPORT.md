@@ -31,7 +31,9 @@ Entscheidung (HAUPT, „entscheide selber"): Operating Manual zuerst (null Risik
 fortsetzbar, ist die von der Infra-Phase geforderte Wissensgrundlage). Datei:
 `docs/operating-manual/RED_OPERATING_MANUAL.md`.
 - **Teil 1 fertig:** Vorwort + Kapitel 1–4 (Anfrage-Analyse · Zerlegung ·
-  Softwareprojekt-Analyse · Beste-Lösung-Entscheidung). Fortsetzung folgt per „Weiter".
+  Softwareprojekt-Analyse · Beste-Lösung-Entscheidung).
+- **Teil 2 fertig:** Kapitel 5–8 (Selbstprüfung/Verifikations-Trichter · Logikfehler ·
+  Unsicherheit · Fakten/Vermutung/Annahme). Fortsetzung folgt per „Weiter".
 
 _(Infrastruktur-Plattform Ruflo/CodeWiki/MCP/Actions = eigene Phasen NACH dem Manual;
 ehrliche Machbarkeits-Bewertung dann; Sandbox kann externe Installs/Actions nur begrenzt.)_
