@@ -1269,12 +1269,22 @@ export interface WasserEintrag {
   ml: number;
 }
 
+/** 💊 500er #280: Medikament mit Vorrat (Stück) und Tagesbedarf. */
+export interface Medikament {
+  id: string;
+  name: string;
+  dosis: string;   // z. B. "1-0-1" oder "400 mg"
+  vorrat: number;  // Stück auf Lager
+  proTag: number;  // Verbrauch pro Tag (für „reicht bis")
+}
+
 export interface Gesundheit {
   gewicht: GewichtEintrag[];
   schlaf: SchlafEintrag[];
   blutdruck: BlutdruckEintrag[];
   wasser: WasserEintrag[];
-  medikamente?: unknown[];
+  /* 💊 500er #280: typisiert (war unknown[]) — Vorrat-Zähler + „reicht bis". */
+  medikamente?: Medikament[];
   gewichtZiel?: number | null;
   groesse?: number;
   /* 🚶 Manuell erfasste Schritte je Tag (500er #297, additiv) — Trend

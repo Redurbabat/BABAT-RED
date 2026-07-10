@@ -5,6 +5,15 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 32 „Health-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **💊 Medikamente:** Vorrat-Zähler mit „reicht bis"-Datum (⚠️ ab ≤ 7 Tagen),
+  −1-Einnahme- und +30-Nachfüll-Knöpfe (Schema typisiert, selbstheilend).
+- **🎯 Zielgewicht → Ziel:** ein Klick legt das Gesundheitsziel im
+  Ziele-Modul an (duplikatsicher).
+- **⏰ Wasser-Erinnerung:** tägliche Hydration-Erinnerung per Opt-in übers
+  bestehende Erinnerungs-System.
+
 ## 500er-Welle 31 „Finanzen-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **←→ Monats-Pfeile** im Monatsbericht — durch die Monate blättern statt

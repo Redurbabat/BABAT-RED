@@ -1,6 +1,49 @@
-import type { DB } from "../../../../database/schema";
+import type { DB, Medikament } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
+
+/* ---------- 💊 Medikamente (500er #280) ---------- */
+
+/** Lesen mit Self-Heal: das Feld war früher unknown[] — nur gültige Einträge. */
+export function leseMedikamente(db: DB): Medikament[] {
+  return (db.gesundheit.medikamente ?? []).filter(
+    (m): m is Medikament => !!m && typeof m === "object" && typeof (m as Medikament).name === "string",
+  );
+}
+
+export function addMedikament(name: string, dosis: string, vorrat: number, proTag: number) {
+  return (db: DB) => {
+    db.gesundheit.medikamente = [
+      ...leseMedikamente(db),
+      { id: uid(), name, dosis, vorrat: Math.max(0, Math.round(vorrat)), proTag: Math.max(0, proTag) },
+    ];
+  };
+}
+
+/** Vorrat anpassen (−1 = Einnahme, +N = Nachschub); nie unter 0. */
+export function aenderMedikamentVorrat(id: string, delta: number) {
+  return (db: DB) => {
+    const liste = leseMedikamente(db);
+    const m = liste.find((x) => x.id === id);
+    if (m) m.vorrat = Math.max(0, m.vorrat + delta);
+    db.gesundheit.medikamente = liste;
+  };
+}
+
+export function deleteMedikament(id: string) {
+  return (db: DB) => {
+    db.gesundheit.medikamente = leseMedikamente(db).filter((m) => m.id !== id);
+  };
+}
+
+/** „Reicht bis"-Datum (ISO) — null, wenn kein Tagesverbrauch gesetzt ist. */
+export function medikamentReichtBis(m: Medikament, heute = new Date()): string | null {
+  if (!m.proTag || m.proTag <= 0) return null;
+  const tage = Math.floor(m.vorrat / m.proTag);
+  const d = new Date(heute);
+  d.setDate(d.getDate() + tage);
+  return iso(d);
+}
 
 export function addWasser(ml: number) {
   return (db: DB) => {

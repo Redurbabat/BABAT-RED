@@ -308,22 +308,22 @@
 277. ⚡ Schlaf: Bett/Aufsteh-Zeit statt nur Stunden (Dauer gerechnet) ✅ existiert (Schlaf mit Ein-/Aufstehzeit)
 278. 🏗 Blutdruck-Verlauf (Felder existieren? sonst additiv) + Ampel nach WHO
 279. ⚡ Gewichts-Ziellinie im Chart ✅ W11
-280. ⚡ Medikamente: Vorrat-Zähler + „reicht bis"-Datum
+280. ⚡ Medikamente: Vorrat-Zähler + „reicht bis"-Datum ✅ W32
 281. 🏗 Symptom-Tagebuch (Chips: Kopfweh/Müde …) → Wochen-Muster
 282. ⚡ Health-Home: heute-Ringe (Wasser/Schlaf/Bewegung) ✅ existiert (health-ring-row im Health-Home)
 283. ⚡ Trainings-Log light (Übung+Sätze×Wdh, kein Fremd-Tracker) ✅ existiert (RED Gym)
 284. 🏗 Dehnpausen-Timer für Baustelle (alle 2 h Erinnerung opt-in)
-285. ⚡ Wohl-Check-in: 3-Fragen-Karte morgens (Stimmung existiert → Ritual)
+285. ⚡ Wohl-Check-in: 3-Fragen-Karte morgens (Stimmung existiert → Ritual) ✅ existiert (RED Wohl: Stimmung + Energie + Notiz täglich)
 286. ⚡ Zyklus aus Health raushalten-Hinweis? (n/a) → stattdessen: Impf-/Arzttermine-Liste
 287. 🏗 Notfall-Karte: ICE-Infos als Vollbild-QR (lokal generiert, kein Dienst)
 288. ⚡ Survival: Checklisten abhakbar (heute statisch?)
 289. ⚡ Wochenbericht Health in den Wochenfilm einspeisen
 290. 🏗 Energie-Korrelation: Schlaf vs LifeScore-Tageswert (Scatter light)
 291. ⚡ Intima: Zugriffs-Log nur lokal anzeigen (wann geöffnet)
-292. ⚡ Gesundheitsziele mit Zielen-Modul verknüpfen (ein Klick erstellt Ziel)
+292. ⚡ Gesundheitsziele mit Zielen-Modul verknüpfen (ein Klick erstellt Ziel) ✅ W32
 293. 🏗 Ernährungs-Notiz an Mealplan-Tag (kcal grob, manuell)
 294. ⚡ Arzt-Fragen-Merkzettel (Notiz-Vorlage #arzt) ✅ W11
-295. ⚡ Hydration-Erinnerung opt-in (bestehende Erinnerungen)
+295. ⚡ Hydration-Erinnerung opt-in (bestehende Erinnerungen) ✅ W32
 296. 🏗 Anatomy ↔ Gesundheit: Klick auf Organ zeigt eigene Messwerte daneben
 297. ⚡ Schrittzähler-Feld manuell (Handy ablesen, Trend reicht) ✅ W11
 298. 🔮 Bluetooth-Waage/HR — abgelehnt bleibt abgelehnt (Web-BT instabil), dokumentieren
