@@ -2730,3 +2730,12 @@ html {
   a { color: #000 !important; text-decoration: underline; }
   body { background: #fff !important; }
 }
+
+/* neu #37: Skip-Link — nur bei Tastatur-Fokus sichtbar, sonst versteckt. */
+.red-skip-link {
+  position: fixed; top: -60px; left: 12px; z-index: 400;
+  background: var(--accent-c, #d62976); color: #fff; padding: 8px 16px;
+  border-radius: 0 0 8px 8px; font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: top 0.15s ease;
+}
+.red-skip-link:focus { top: 0; outline: 2px solid #fff; }

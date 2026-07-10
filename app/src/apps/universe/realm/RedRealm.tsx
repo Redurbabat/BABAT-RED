@@ -453,7 +453,8 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
       </section>
 
       <div ref={wrapRef} style={{ position: "relative", borderRadius: 16, overflow: "hidden" }}>
-        <canvas ref={canvasRef} data-realm="1" style={{ width: "100%", display: "block", touchAction: "none" }} />
+        <canvas ref={canvasRef} data-realm="1" role="img" aria-label="RED Realm — begehbare Welt deines Betriebssystems. Bewegung mit WASD oder Pfeiltasten."
+          style={{ width: "100%", display: "block", touchAction: "none" }} />
 
         {/* HUD oben: Skins + Quests */}
         <div style={{ position: "absolute", top: 10, left: 12, right: 12, zIndex: 3, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>

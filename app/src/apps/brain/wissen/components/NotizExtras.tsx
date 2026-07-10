@@ -5,6 +5,7 @@ import type { WissenNotiz } from "../../../../database/schema";
 import { regexEscape } from "../../../../utils/text";
 import { fmtDate } from "../../../../utils/date";
 import { dailyStreakInfo } from "../services/WissenService";
+import { useFocusTrap } from "../../../../hooks/useFocusTrap";
 import { Markdown } from "./Markdown";
 
 /* ============================================================
@@ -22,6 +23,7 @@ export function LeseModus({ notiz, onClose, onWikilink }: {
   onWikilink: (titel: string) => void;
 }) {
   const [scroll, setScroll] = useState(0); // neu #8: Scroll-Fortschritt
+  const trapRef = useFocusTrap<HTMLDivElement>(true); // neu #31: Focus-Trap
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", esc);
@@ -35,6 +37,7 @@ export function LeseModus({ notiz, onClose, onWikilink }: {
 
   return (
     <div
+      ref={trapRef}
       role="dialog" aria-modal="true" aria-label={`Lesemodus: ${notiz.titel}`} data-e2e="lesemodus"
       onScroll={(e) => {
         const el = e.currentTarget;
@@ -276,6 +279,7 @@ export function WochenReview({ onFertig, onSchliessen }: {
 }) {
   const [i, setI] = useState(0);
   const [antworten, setAntworten] = useState<Record<string, string>>({});
+  const trapRef = useFocusTrap<HTMLDivElement>(true); // neu #31: Focus-Trap
   const frage = REVIEW_FRAGEN[i];
   const letzte = i === REVIEW_FRAGEN.length - 1;
 
@@ -288,7 +292,7 @@ export function WochenReview({ onFertig, onSchliessen }: {
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Wochen-Review"
+    <div ref={trapRef} role="dialog" aria-modal="true" aria-label="Wochen-Review"
       style={{ position: "fixed", inset: 0, zIndex: 220, background: "rgba(4,4,10,0.72)", display: "grid", placeItems: "center", padding: 16 }}
       data-e2e="wochen-review">
       <div className="wow-card" style={{ padding: 22, maxWidth: 480, width: "100%" }}>

@@ -1228,7 +1228,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             <br /><br /><span style={{ fontSize: 12, opacity: 0.7 }}>💡 Später: Ziehen dreht · Mausrad/➕➖ zoomt · Klick fokussiert · <b>Doppelklick öffnet</b> den Bereich.</span>
           </p>
         ) : (
-          <canvas ref={canvasRef} style={{ width: "100%", display: "block", position: "relative", zIndex: 1, touchAction: "none" }} />
+          <canvas ref={canvasRef} role="img"
+            aria-label={`Universum-Graph mit ${datenKnoten.length} Einträgen und ${kanten.length} Verbindungen. Bedienung per Tastatur über die Suche und Filter-Chips.`}
+            style={{ width: "100%", display: "block", position: "relative", zIndex: 1, touchAction: "none" }} />
         )}
         {(hoverInfo ?? fokusInfo) && (() => {
           const info = (hoverInfo ?? fokusInfo)!;

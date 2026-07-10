@@ -228,6 +228,42 @@ async function main() {
   const mutedOk = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--wow-muted").trim().toLowerCase() === "#aab4c4");
   check(mutedOk, "W8 #460: --wow-muted auf AA-Kontrast angehoben");
 
+  /* ===== TQ-N-W5: A11y ===== */
+  await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+  // #37 Skip-Link: erstes Tab-Ziel, wird bei Fokus sichtbar
+  check(await pg.locator('[data-e2e="skip-link"]').count() === 1, "N-W5 #37: Skip-Link vorhanden");
+  const skipZielOk = await pg.evaluate(() => {
+    const a = document.querySelector('[data-e2e="skip-link"]');
+    return a?.getAttribute("href") === "#red-hauptinhalt" && !!document.getElementById("red-hauptinhalt");
+  });
+  check(skipZielOk, "N-W5 #37: Skip-Link zeigt auf Hauptinhalt");
+  await pg.evaluate(() => document.querySelector('[data-e2e="skip-link"]')?.focus());
+  await pg.waitForTimeout(300); // CSS-Transition top:-60→0 abwarten
+  const skipSichtbar = await pg.evaluate(() => {
+    const a = document.querySelector('[data-e2e="skip-link"]');
+    return a ? Math.round(a.getBoundingClientRect().top) >= 0 : false;
+  });
+  check(skipSichtbar, "N-W5 #37: Skip-Link wird bei Fokus sichtbar");
+  // #34 Canvas aria-label im Universum
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    db.redOs.notizen = Array.from({ length: 4 }, (_, i) => ({ id: `a${i}`, titel: `A ${i}`, inhalt: `#x [[A ${(i + 1) % 4}]]`, ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" }));
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.goto(`${base}#/knowledge/wissensgraph`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2500);
+  check(await pg.locator('canvas[role="img"][aria-label*="Universum-Graph"]').count() === 1, "N-W5 #34: Universum-Canvas hat aria-label");
+  // #33 Toast: role=status + aria-live — „↺ Standard" zeigt „Zurückgesetzt"
+  // (Reset statt Preset-Klick, damit der spätere W4-Hover-Test neutral startet)
+  await pg.goto(`${base}#/settings/palette`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+  await pg.locator('button:has-text("↺ Standard")').click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator('div[role="status"][aria-live="polite"]').count() >= 1, "N-W5 #33: Toast mit aria-live=polite");
+
   /* ===== TQ-N-W1: Markdown-Erweiterungen ===== */
   await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
   await pg.waitForTimeout(1500);
@@ -270,7 +306,9 @@ async function main() {
   check(md.callout, "N-W1 #6: Callout-Block");
   // #4: Lesemodus zeigt Task-Fortschritt
   await pg.locator('button[aria-label="Lesemodus"]').click();
-  await pg.waitForTimeout(300);
+  await pg.waitForTimeout(400);
+  // N-W5 #31: Focus-Trap — Fokus liegt im Dialog
+  check(await pg.evaluate(() => !!document.querySelector('[data-e2e="lesemodus"]')?.contains(document.activeElement)), "N-W5 #31: Lesemodus fängt den Fokus (Focus-Trap)");
   check(await pg.locator('[data-e2e="task-fortschritt"]').count() === 1, "N-W1 #4: Task-Fortschritts-Balken im Lesemodus");
   check(await pg.locator('[data-e2e="lese-fortschritt"]').count() === 1, "N-W1 #8: Scroll-Fortschrittsbalken");
   await pg.keyboard.press("Escape");

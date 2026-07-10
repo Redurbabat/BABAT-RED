@@ -157,6 +157,7 @@ export function RedMetro({ onNavigate }: {
       </div>
       <div className="wow-card" style={{ padding: 6, position: "relative" }}>
         <canvas ref={canvasRef} onClick={klick} onMouseMove={bewegung} onMouseLeave={() => setTooltip(null)}
+          role="img" aria-label="RED-Metro-Liniennetz. Stationen sind darunter als Tastatur-Buttons erreichbar."
           style={{ width: "100%", height: "min(64vh, 560px)", display: "block", cursor: "pointer", borderRadius: 12 }}
           data-testid="metro-canvas" />
         {tooltip && (

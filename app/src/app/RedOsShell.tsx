@@ -89,6 +89,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
   return (
     <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined}>
+      {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
+      <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
       <RedBoot anAus={!reduceMotion && look.anim !== "off"} name={db.profil.name}
         teaser={(() => {
           // 500er #485: Tagesziel-Teaser — heute anstehende Termine + offene Aufgaben
@@ -248,6 +250,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </nav>
 
           <motion.main
+            id="red-hauptinhalt" tabIndex={-1}
             className="red-main-content"
             key={`${activeSpace}-${activeTab}`}
             initial={reduceMotion || look.anim === "off" || !look.effekte.uebergang ? false : { opacity: 0, y: 10 }}
