@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { spaceById } from "../EcosystemService";
 import { setKV, useKV } from "../RecordsService";
+import { zaehlePomodoro } from "../../../projects/fokus/services/PomodoroService";
 
 /* 🎯 RED Focus — Pomodoro-Timer (25 min Fokus / 5 min Pause) mit
  * Session-Zähler (persistent). Start/Pause/Reset. */
@@ -29,6 +30,7 @@ export function RedFocusApp({ spaceId, onBack }: { spaceId: string; onBack: () =
     if (left !== 0) return;
     if (mode === "work") {
       setKV(spaceId, "sessions", sessionsRef.current + 1);
+      zaehlePomodoro(); // 500er #348: Tageszähler für RED Fokus
       setMode("break");
       setLeft(BREAK);
     } else {

@@ -16,16 +16,21 @@ const STATUS_LABEL: Record<GarantieStatus, string> = {
   abgelaufen: "🔴 Garantie abgelaufen", ohne: "—",
 };
 
-const LEER = { name: "", kategorie: "Elektronik", ort: "", wert: 0, gekauft: "", garantieBis: "", seriennummer: "", notiz: "" };
+const LEER = { name: "", kategorie: "Elektronik", ort: "", wert: 0, gekauft: "", garantieBis: "", seriennummer: "", notiz: "", fotoUrl: "" };
 
 export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const [query, setQuery] = useState("");
   const [form, setForm] = useState<typeof LEER | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
+  const [nurGarantie, setNurGarantie] = useState(false); // 500er #326
 
   const uebersicht = useMemo(() => baueUebersicht(db), [db]);
-  const items = useMemo(() => sucheInventar(db, query), [db, query]);
+  const alleItems = useMemo(() => sucheInventar(db, query), [db, query]);
+  // 500er #326: Filter „mit Garantie" = Garantie-Datum gesetzt und nicht abgelaufen
+  const items = nurGarantie
+    ? alleItems.filter((it) => { const st = garantieStatus(it); return st === "aktiv" || st === "laeuft-ab"; })
+    : alleItems;
 
   const speichern = () => {
     if (!form || !form.name.trim()) { showToast("Name fehlt"); return; }
@@ -34,7 +39,7 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
     showToast(editId ? "Aktualisiert ✓" : "Hinzugefügt ✓");
     setForm(null); setEditId(null);
   };
-  const bearbeiten = (it: InventarItem) => { setEditId(it.id); setForm({ ...it }); };
+  const bearbeiten = (it: InventarItem) => { setEditId(it.id); setForm({ ...it, fotoUrl: it.fotoUrl ?? "" }); };
   const inp = (k: keyof typeof LEER) => ({
     value: String(form?.[k] ?? ""),
     onChange: (e: { target: { value: string } }) =>
@@ -77,6 +82,8 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
             <input type="date" title="Garantie bis" {...inp("garantieBis")} />
             <input placeholder="Seriennummer" {...inp("seriennummer")} />
             <input placeholder="Notiz" {...inp("notiz")} />
+            {/* 500er #326: Foto nur als Link — kein Upload */}
+            <input placeholder="Foto-URL (https://…)" {...inp("fotoUrl")} data-e2e="foto-url" />
             <div style={{ display: "flex", gap: 8 }}>
               <button className="wow-btn" onClick={speichern}>💾 Speichern</button>
               <button className="wow-btn" onClick={() => { setForm(null); setEditId(null); }}>Abbrechen</button>
@@ -84,7 +91,13 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
           </div>
         )}
 
-        <input placeholder="🔎 Suchen (Name, Ort, Seriennummer …)" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: "100%", marginBottom: 10 }} />
+        <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center" }}>
+          <input placeholder="🔎 Suchen (Name, Ort, Seriennummer …)" value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }} />
+          <button className={`wow-chip${nurGarantie ? " active" : ""}`} aria-pressed={nurGarantie}
+            onClick={() => setNurGarantie((v) => !v)} data-e2e="filter-garantie" style={{ whiteSpace: "nowrap" }}>
+            🛡 mit Garantie
+          </button>
+        </div>
 
         {items.length === 0 ? (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
@@ -96,6 +109,13 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
               const st = garantieStatus(it);
               return (
                 <div key={it.id} className="wow-card" style={{ padding: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                  {/* 500er #326: Mini-Vorschau, wenn eine Foto-URL hinterlegt ist */}
+                  {it.fotoUrl?.startsWith("http") && (
+                    <a href={it.fotoUrl} target="_blank" rel="noopener noreferrer" title="Foto öffnen">
+                      <img src={it.fotoUrl} alt={it.name} loading="lazy" referrerPolicy="no-referrer"
+                        style={{ width: 42, height: 42, objectFit: "cover", borderRadius: 8 }} data-e2e="inventar-foto" />
+                    </a>
+                  )}
                   <div style={{ minWidth: 200 }}>
                     <b style={{ fontSize: 14 }}>{it.name}</b>
                     <div style={{ fontSize: 11.5, opacity: 0.65 }}>

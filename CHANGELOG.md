@@ -5,6 +5,16 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 34 „Alltag-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📦 Inventar:** Foto-URL-Feld (nur Link, no-referrer-Vorschau) und
+  🛡-Filter „mit Garantie".
+- **👥 Kontakte:** „zuletzt gemeldet"-Stempel (🗨-Knopf) + 🔔 „in 30 Tagen
+  ans Melden erinnern" übers Erinnerungs-System.
+- **🎥 Content-Plan:** Plattform-Chips (YouTube/Instagram/…) filtern das Board.
+- **🍅 Pomodoro-Zähler:** RED Fokus zeigt die heutigen Fokus-Sessions des
+  Pomodoro-Timers (eigener kleiner Tageszähler, geräte-lokal).
+
 ## 500er-Welle 33 „Kalender-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **⏰ Termin-Erinnerung:** beim Speichern wählbar 15/30/60 min oder 1 Tag

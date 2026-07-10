@@ -358,7 +358,7 @@
 325. ⚡ Countdown-Chips für 3 nächste Highlights ✅ existiert (CountdownWidget)
 
 ## N · Projekte & Alltag (326–350)
-326. ⚡ Inventar: Foto-URL-Feld (nur Link) + Filter „mit Garantie"
+326. ⚡ Inventar: Foto-URL-Feld (nur Link) + Filter „mit Garantie" ✅ W34
 327. ⚡ Inventar: Gesamtwert-Summe oben ✅ existiert (Gesamtwert im Inventar-Kopf)
 328. 🏗 Umzugs-Modus: Kisten-Nummern je Item
 329. ⚡ Einkaufsliste: Mengen-Stepper (+/−) ✅ W17
@@ -370,7 +370,7 @@
 335. ⚡ Reisen: Packliste-Vorlagen (Sommer/Winter/Baustelle) ✅ W17
 336. ⚡ Reisen: Countdown + Wetter-Ziel (open-meteo wenn 📡 an)
 337. 🏗 Projekte-Board: einfaches Kanban für private Projekte (Muster Notiz-Kanban)
-338. ⚡ Kontakte: „zuletzt gemeldet"-Feld + Erinnerung „mal wieder anrufen"
+338. ⚡ Kontakte: „zuletzt gemeldet"-Feld + Erinnerung „mal wieder anrufen" ✅ W34
 339. ⚡ Kontakte: Geburtstags-Sync in Kalender ✅ (prüfen) + WhatsApp-Link (wa.me) ✅ W17 (WhatsApp-Link; Geburtstags-Sync existierte)
 340. 🏗 Dokumente: Ablaufdaten (ID/Pass) mit 90-Tage-Warnung
 341. ⚡ Werkstatt/Baustelle: Stunden-Schnellerfassung Widget
@@ -379,8 +379,8 @@
 344. ⚡ Wochenplan: Vorlage „Standard-Woche" kopieren
 345. ⚡ Mealplan: Restessen-Tag-Marker ✅ W17
 346. 🏗 Business/CRM: Follow-up-Fälligkeiten als Badge
-347. ⚡ Content-Plan: Plattform-Chips (YT/IG/TikTok) filterbar
-348. ⚡ Fokus: Pomodoro-Zähler heute im Widget
+347. ⚡ Content-Plan: Plattform-Chips (YT/IG/TikTok) filterbar ✅ W34
+348. ⚡ Fokus: Pomodoro-Zähler heute im Widget ✅ W34
 349. 🔮 Barcode-Scan für Inventar (BarcodeDetector API, Chromium-only — Entscheid)
 350. ⚡ Alltag-Home: „Was steht an"-Sammelkarte über alle Alltagsmodule
 

@@ -155,6 +155,8 @@ export interface Kontakt {
   geb: string;
   gruppe: string;
   notiz: string;
+  /** 500er #338: wann zuletzt gemeldet (ISO-Datum, additiv). */
+  zuletztGemeldet?: string;
 }
 
 export interface NotfallKontakt {
@@ -727,6 +729,8 @@ export interface InventarItem {
   garantieBis: string;    // ISO-Datum oder ""
   seriennummer: string;
   notiz: string;
+  /** 500er #326: Foto als reiner Link (kein Upload — Datenschutz/Speicher). */
+  fotoUrl?: string;
 }
 
 /** 🏁 Eine 30/60/100-Tage-Challenge (Blueprint LEX-007, ohne KI). */
