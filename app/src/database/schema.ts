@@ -531,6 +531,10 @@ export interface RedOs {
     streak?: number;
     letzterTag?: string; // ISO-Datum des letzten Einsammelns
     verlauf?: { datum: string; xp: number }[]; // XP pro Tag (für Season/Chart)
+    /** Belohnungs-Regal (500er #365, additiv): eingelöste XP mindern nur das
+     * verfügbare Guthaben — das Level bleibt auf Gesamt-XP. */
+    ausgegebenXp?: number;
+    belohnungen?: { id: string; titel: string; kostenXp: number; zuletzt?: string }[];
   };
   /** 🎮 RED Arena — echtes Canvas-Spiel. Speichert NUR den Fortschritt
    * (Highscore/letzter Score/Anzahl Spiele/beste Welle). Additiv/optional;

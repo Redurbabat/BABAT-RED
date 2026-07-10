@@ -4,6 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { badges, leseGamification, levelFuer, evolutionStufe } from "../missionen/MissionService";
+import { JahresPoster } from "./JahresPoster";
 import { berechneLifeScore } from "../lifescore/services/LifeScoreService";
 
 /* ============================================================
@@ -107,6 +108,8 @@ export function RedErfolge({ onNavigate }: {
             <button className="wow-chip" onClick={() => onNavigate("missionen")}>🎯 Missionen</button>
             <button className="wow-chip" onClick={() => onNavigate("wrapped")}>🎁 Wrapped</button>
           </div>
+          {/* Jahres-Poster (500er #368) */}
+          <JahresPoster />
         </div>
       </div>
     </div>

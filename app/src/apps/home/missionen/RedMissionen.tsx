@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { iso } from "../../../utils/date";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
@@ -7,13 +8,34 @@ import {
   badges, entdeckungHeute, evolutionStufe, istEingesammelt, leseGamification, levelFuer,
   sammleEin, seasonInfo, tagesMissionen,
 } from "./MissionService";
+import { XpHerkunft, QuartalsSeason, BelohnungsRegal } from "./MissionenExtras";
 
 /* 🏆 RED Missionen — tägliche Missionen aus echten Daten, XP & Level,
  * plus Entdeckung des Tages. Alles lokal & deterministisch. */
+/* 3-aus-6-Tagesauswahl (500er #361): Geräte-Merker, welche 3 Missionen heute
+ * im Fokus stehen — reine Priorisierung, einsammeln kann man weiter alle. */
+const WAHL_KEY = "redOs.missionWahl";
+function leseWahl(heute: string): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(WAHL_KEY) || "{}");
+    return raw.datum === heute && Array.isArray(raw.ids) ? raw.ids : [];
+  } catch { return []; }
+}
+
 export function RedMissionen({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const heute = iso(new Date());
-  const missionen = tagesMissionen(db);
+  const [wahl, setWahl] = useState<string[]>(() => leseWahl(iso(new Date())));
+  const missionenRoh = tagesMissionen(db);
+  // Gewählte zuerst (stabile Reihenfolge innerhalb der Gruppen)
+  const missionen = [...missionenRoh].sort((a, b) => Number(wahl.includes(b.id)) - Number(wahl.includes(a.id)));
+
+  function toggleWahl(id: string) {
+    const neu = wahl.includes(id) ? wahl.filter((x) => x !== id) : wahl.length < 3 ? [...wahl, id] : wahl;
+    if (!wahl.includes(id) && wahl.length >= 3) { showToast("Maximal 3 Fokus-Missionen — erst eine abwählen."); return; }
+    setWahl(neu);
+    try { localStorage.setItem(WAHL_KEY, JSON.stringify({ datum: heute, ids: neu })); } catch { /* Anzeige */ }
+  }
   const g = leseGamification(db);
   const lvl = levelFuer(g.xp);
   const evo = evolutionStufe(lvl.level);
@@ -68,8 +90,13 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
         </div>
       </TiltCard>
 
-      {/* Missionen */}
-      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🎯 Heutige Missionen · {missionen.length}</h3>
+      {/* Missionen — mit 3-aus-6-Fokusauswahl (500er #361) */}
+      <h3 className="wow-section-title" style={{ marginTop: 24 }}>
+        🎯 Heutige Missionen · {missionen.length}
+        <span style={{ fontSize: 12, fontWeight: 400, color: "var(--wow-muted)", marginLeft: 8 }}>
+          ⭐ wähle bis zu 3 als Tagesfokus ({wahl.length}/3)
+        </span>
+      </h3>
       <div className="wow-grid cols-2 wow-scene">
         {missionen.map((m) => {
           const eingesammelt = istEingesammelt(db, heute, m.id);
@@ -83,6 +110,13 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
                   <strong style={{ fontSize: 15 }}>{m.titel}</strong>
                   <p style={{ color: "var(--wow-muted)", fontSize: 12, margin: "2px 0 0" }}>{m.detail}</p>
                 </div>
+                <button
+                  onClick={() => toggleWahl(m.id)}
+                  aria-pressed={wahl.includes(m.id)}
+                  title={wahl.includes(m.id) ? "Aus dem Tagesfokus nehmen" : "Als Tagesfokus wählen (max. 3)"}
+                  style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, opacity: wahl.includes(m.id) ? 1 : 0.3 }}
+                  data-e2e="mission-stern"
+                >⭐</button>
                 <span style={{ fontWeight: 800, color: "#f59f00", whiteSpace: "nowrap" }}>+{m.xp} XP</span>
               </div>
               <div style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.08)", marginTop: 12, overflow: "hidden" }}>
@@ -102,6 +136,10 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
         })}
         {!missionen.length && <p style={{ color: "var(--wow-muted)" }}>Noch keine Missionen — leg ein paar Gewohnheiten, Karten oder Ziele an.</p>}
       </div>
+
+      <QuartalsSeason showToast={showToast} />
+      <BelohnungsRegal showToast={showToast} />
+      <XpHerkunft />
 
       {/* Abzeichen */}
       <h3 className="wow-section-title" style={{ marginTop: 24 }}>🎖 Abzeichen · {abzeichen.filter((b) => b.erreicht).length}/{abzeichen.length}</h3>

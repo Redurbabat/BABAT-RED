@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 79 / 400
+## Zähler: 84 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -186,3 +186,16 @@ Bereich N damit abgearbeitet. E2E-Suite läuft jetzt mit 33 Tabs (Route projects
 | 356 | Ziel-Meilensteine Konfetti + Wochenfilm | Schema additiv `Milestone.doneAm?` (iso, lokale Tagesgrenze); 🎉-Toast beim Abhaken; konditionaler Wochenfilm-Slide „🎯 ZIELE" |
 | 366 | Streak-Gefahr-Hinweis abends | „⏰ Abend-Wecker (20:00)" opt-in → tägliche Erinnerung übers bestehende Modul |
 | 369 | Ziel → Path/GPS sichtbar | `baueRoute`-Top-3 (home/lifegps, rein lesend) markiert Ziele mit „🧭 Life-GPS-Etappe". Annahme: RED Path liegt im Learning-Space (tabu) — Life GPS ist die Route-Ableitung im Revier |
+
+### TA-W16 — Gamification (5 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 358 | XP-Aufschlüsselung | `xpAufschluesselung()` (Claims je Quelle) + „Woher kamen die Punkte"-Panel. Ehrlich: Anzahl statt XP — Einzelwerte nicht historisiert |
+| 359 | Season-System (Quartal) | `quartalsBericht()` (XP/aktive Tage/Top-Quelle/endet am) + 📄 Bericht-als-Notiz |
+| 361 | Missionen 3 aus 6 | ⭐-Tagesfokus (localStorage je Tag, max 3, gewählte zuerst) — Einsammeln bleibt für alle möglich (kein Nerf) |
+| 365 | Belohnungs-Regal | Schema additiv `gamification.ausgegebenXp?/belohnungen?`; einlösen kostet Guthaben, Level bleibt auf Gesamt-XP |
+| 368 | Jahres-Poster | `JahresPoster.tsx` (Canvas, 365 Punkte aus Gewohnheiten/Missionen/Notizen/Finanzen/Gesundheit → PNG-Download) in RED Erfolge |
+
+#364 (Challenge-Team-Modus) übersprungen: Challenges liegen unter learning/ — Learning ist für dieses Team tabu.
+Neue Datei `MissionenExtras.tsx` hält RedMissionen unter der 500-Zeilen-Grenze.

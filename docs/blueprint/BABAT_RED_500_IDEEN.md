@@ -392,17 +392,17 @@
 355. ⚡ Ziele: Fortschritts-Update-Erinnerung monatlich opt-in ✅ TA-W15 (30-Tage-Einmal-Erinnerung — Erinnerungen kennen kein monatlich)
 356. 🏗 Ziel-Meilensteine mit Konfetti + Wochenfilm-Eintrag ✅ TA-W15 (Meilenstein-Stempel + Wochenfilm-Slide + 🎉-Feedback)
 357. ⚡ Ziele: „Warum"-Feld (Motivation sichtbar bei Durchhängern) ✅ W5
-358. ⚡ XP-Übersicht: woher kamen die Punkte (Aufschlüsselung)
-359. 🏗 Season-System: Quartals-„Season" mit Abschlussbericht
+358. ⚡ XP-Übersicht: woher kamen die Punkte (Aufschlüsselung) ✅ TA-W16 (Anzahl je Quelle — Einzel-XP nicht historisiert)
+359. 🏗 Season-System: Quartals-„Season" mit Abschlussbericht ✅ TA-W16 (Quartals-Season + Bericht als Notiz)
 360. ⚡ Erfolge: fast-erreicht-Sektion („noch 2 bis …") ✅ W12
-361. ⚡ Missionen: tägliche Auswahl 3 aus 6 (Wahlfreiheit)
+361. ⚡ Missionen: tägliche Auswahl 3 aus 6 (Wahlfreiheit) ✅ TA-W16 (⭐ Tagesfokus 3 aus 6 — Einsammeln bleibt frei)
 362. 🏗 Arena: neue Minispiele (Zahlen-Blitz, Wort-Sprint) — 2 kleine
 363. ⚡ LifeScore: Erklär-Karte „so setzt er sich zusammen" ✅ W12
-364. ⚡ Challenge: Team-Modus lokal (2 Namen, gemeinsamer Kalender)
-365. 🏗 Belohnungs-Regal: selbst definierte Belohnungen für XP einlösen
+364. ⚡ Challenge: Team-Modus lokal (2 Namen, gemeinsamer Kalender) ⛔ Revier-Grenze TA (Challenges liegen im Learning-Space — anderes Team)
+365. 🏗 Belohnungs-Regal: selbst definierte Belohnungen für XP einlösen ✅ TA-W16 (XP-Guthaben, Level bleibt)
 366. ⚡ Streak-Gefahr-Hinweis abends (20 Uhr, opt-in): „Noch nichts gelernt" ✅ TA-W15
 367. ⚡ Wochenfilm: Gewohnheiten-Kapitel (beste/gerissene Serien) ✅ TA-W8
-368. 🏗 Jahres-Poster: 365-Punkte-Grafik aller Aktivitäten als Download
+368. 🏗 Jahres-Poster: 365-Punkte-Grafik aller Aktivitäten als Download ✅ TA-W16 (Canvas-PNG, 365 Punkte)
 369. ⚡ Ziel → Path-Verknüpfung sichtbar („zahlt ein auf Ziel X") ✅ TA-W15 (Life-GPS-Top-Etappe am Ziel sichtbar)
 370. ⚡ Gewohnheiten-Reihenfolge sortierbar ✅ W12
 371. 🏗 Habit-Insights: beste Uhrzeit/Tag-Erfolgsquote je Gewohnheit ✅ TA-W8

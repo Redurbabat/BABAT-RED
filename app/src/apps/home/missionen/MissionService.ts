@@ -217,3 +217,100 @@ export function entdeckungHeute(jetzt = new Date()): string {
   const tag = Math.floor((jetzt.getTime() - new Date(jetzt.getFullYear(), 0, 0).getTime()) / 86400000);
   return ENTDECKUNGEN[tag % ENTDECKUNGEN.length];
 }
+
+/* ---- 📊 XP-Aufschlüsselung (500er #358): woher kamen die Punkte ---- */
+const MISSION_LABELS: Record<string, { ico: string; titel: string }> = {
+  gewohnheiten: { ico: "🏅", titel: "Gewohnheiten" },
+  karten: { ico: "🃏", titel: "Lernkarten" },
+  notiz: { ico: "🧠", titel: "Notizen" },
+  wasser: { ico: "💧", titel: "Wasser" },
+  finanzen: { ico: "💰", titel: "Finanzen" },
+  lifescore: { ico: "🏆", titel: "Life Score" },
+  lexis: { ico: "🗣", titel: "LEXIS" },
+  lexistraining: { ico: "🗣", titel: "LEXIS-Training" },
+};
+
+export interface XpQuelle { id: string; ico: string; titel: string; anzahl: number }
+
+/** Claims je Mission zählen — ehrlich: XP-Werte je Claim sind nicht
+ * historisiert, deshalb Anzahl statt exakter XP-Summe. */
+export function xpAufschluesselung(db: DB): XpQuelle[] {
+  const zaehler = new Map<string, number>();
+  for (const key of leseGamification(db).claims) {
+    const id = key.split(":")[1] || key;
+    zaehler.set(id, (zaehler.get(id) || 0) + 1);
+  }
+  return [...zaehler.entries()]
+    .map(([id, anzahl]) => ({ id, anzahl, ...(MISSION_LABELS[id] || { ico: "⭐", titel: id }) }))
+    .sort((a, b) => b.anzahl - a.anzahl);
+}
+
+/* ---- 📅 Quartals-Season (500er #359) ---- */
+export interface QuartalsBericht {
+  name: string;       // z. B. "Season Q3 2026"
+  xp: number;
+  aktiveTage: number;
+  topQuelle: XpQuelle | null;
+  endetAm: string;    // ISO
+}
+
+export function quartalsBericht(db: DB, jetzt = new Date()): QuartalsBericht {
+  const g = leseGamification(db);
+  const q = Math.floor(jetzt.getMonth() / 3); // 0..3
+  const von = iso(new Date(jetzt.getFullYear(), q * 3, 1));
+  const bis = iso(new Date(jetzt.getFullYear(), q * 3 + 3, 0));
+  const imQuartal = g.verlauf.filter((e) => e.datum >= von && e.datum <= bis);
+  const claimsImQuartal = g.claims.filter((k) => { const d = k.split(":")[0]; return d >= von && d <= bis; });
+  const zaehler = new Map<string, number>();
+  for (const k of claimsImQuartal) { const id = k.split(":")[1]; zaehler.set(id, (zaehler.get(id) || 0) + 1); }
+  const top = [...zaehler.entries()].sort((a, b) => b[1] - a[1])[0];
+  return {
+    name: `Season Q${q + 1} ${jetzt.getFullYear()}`,
+    xp: imQuartal.reduce((s, e) => s + e.xp, 0),
+    aktiveTage: imQuartal.length,
+    topQuelle: top ? { id: top[0], anzahl: top[1], ...(MISSION_LABELS[top[0]] || { ico: "⭐", titel: top[0] }) } : null,
+    endetAm: bis,
+  };
+}
+
+/* ---- 🎁 Belohnungs-Regal (500er #365) ---- */
+
+/** Verfügbares XP-Guthaben (Gesamt minus eingelöst) — das Level rechnet
+ * weiter mit Gesamt-XP, Einlösen kostet nur Guthaben. */
+export function verfuegbareXp(db: DB): number {
+  const g = db.redOs?.gamification;
+  return Math.max(0, (g?.xp || 0) - (g?.ausgegebenXp || 0));
+}
+
+export function leseBelohnungen(db: DB): { id: string; titel: string; kostenXp: number; zuletzt?: string }[] {
+  return db.redOs?.gamification?.belohnungen || [];
+}
+
+export function addBelohnung(titel: string, kostenXp: number) {
+  return (db: DB) => {
+    const r = ros(db);
+    if (!r.gamification) r.gamification = { xp: 0, claims: [] };
+    if (!r.gamification.belohnungen) r.gamification.belohnungen = [];
+    r.gamification.belohnungen.push({ id: "bel_" + Math.random().toString(36).slice(2, 10), titel: titel.trim(), kostenXp: Math.max(1, Math.round(kostenXp)) });
+  };
+}
+
+export function loescheBelohnung(id: string) {
+  return (db: DB) => {
+    const g = ros(db).gamification;
+    if (g?.belohnungen) g.belohnungen = g.belohnungen.filter((b) => b.id !== id);
+  };
+}
+
+/** Einlösen: zieht die Kosten vom Guthaben ab (wiederholbar). */
+export function loeseBelohnungEin(id: string, jetzt = new Date()) {
+  return (db: DB) => {
+    const g = ros(db).gamification;
+    const b = g?.belohnungen?.find((x) => x.id === id);
+    if (!g || !b) return;
+    const verfuegbar = Math.max(0, (g.xp || 0) - (g.ausgegebenXp || 0));
+    if (verfuegbar < b.kostenXp) return;
+    g.ausgegebenXp = (g.ausgegebenXp || 0) + b.kostenXp;
+    b.zuletzt = iso(jetzt);
+  };
+}
