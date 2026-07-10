@@ -23,4 +23,15 @@
   Nachtschicht-Stand mit W10–W36 + ts-fsrs/vitest).
 
 ## Chronik der Aufgaben
-_(noch keine — warte auf erste Betreiber-Aufgabe)_
+### Aufgabe 1 — RED Operating Manual (dauerhaftes Denk-/Arbeitshandbuch)
+Betreiber-Auftrag: vollständiges internes Arbeitsmodell als Handbuch (25 Kapitel +
+7 Spezial-Handbücher), fortsetzbar per „Weiter"; dient zugleich als RED Knowledge Base
+(Grundlage der späteren Infrastruktur-Phasen Ruflo/CodeWiki/MCP/Actions).
+Entscheidung (HAUPT, „entscheide selber"): Operating Manual zuerst (null Risiko,
+fortsetzbar, ist die von der Infra-Phase geforderte Wissensgrundlage). Datei:
+`docs/operating-manual/RED_OPERATING_MANUAL.md`.
+- **Teil 1 fertig:** Vorwort + Kapitel 1–4 (Anfrage-Analyse · Zerlegung ·
+  Softwareprojekt-Analyse · Beste-Lösung-Entscheidung). Fortsetzung folgt per „Weiter".
+
+_(Infrastruktur-Plattform Ruflo/CodeWiki/MCP/Actions = eigene Phasen NACH dem Manual;
+ehrliche Machbarkeits-Bewertung dann; Sandbox kann externe Installs/Actions nur begrenzt.)_
