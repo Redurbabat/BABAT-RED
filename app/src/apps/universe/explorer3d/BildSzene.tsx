@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import type { SzeneModell } from "./typen";
 import { TeilPanel } from "./TeilPanel";
+import { elektroXp } from "../../learning/schaltsim/services/SchaltSimService";
 
 /* ============================================================
  * 🖼 BildSzene — Explorer im „echtes Bild"-Modus. Zeigt eine selbst
@@ -19,7 +20,7 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
   onNavigate?: (tab: TabId) => void;
   onModus?: () => void;
 }) {
-  const [db] = useDB();
+  const [db, update] = useDB();
   const akzent = modell.akzent ?? "#7dd3fc";
   const [aus, setAus] = useState<Set<string>>(new Set());
   const [pickId, setPickId] = useState<string | null>(null);
@@ -51,7 +52,15 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
       const n = new Set(entdeckt); n.add(id);
       setEntdeckt(n);
       try { localStorage.setItem(szeneKey, JSON.stringify([...n])); } catch { /* egal */ }
-      if (n.size === alleMitBild.length && alleMitBild.length > 0) showToast?.(`🏅 Alle ${alleMitBild.length} Teile von ${modell.titel} entdeckt!`);
+      if (n.size === alleMitBild.length && alleMitBild.length > 0) {
+        // 🎓 XP fürs vollständige Entdecken (Welle 7 #33), einmalig je Szene.
+        const xpKey = `${szeneKey}.xp`;
+        if (!localStorage.getItem(xpKey)) {
+          try { localStorage.setItem(xpKey, "1"); } catch { /* egal */ }
+          update(elektroXp(20));
+          showToast?.(`🏅 Alle ${alleMitBild.length} Teile von ${modell.titel} entdeckt! +20 XP`);
+        } else showToast?.(`🏅 Alle ${alleMitBild.length} Teile von ${modell.titel} entdeckt!`);
+      }
     }
   };
 
@@ -189,6 +198,9 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
           <TeilPanel teil={pick} akzent={akzent} db={db} onClose={() => setPickId(null)} onNavigate={onNavigate} />
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button className="wow-chip" style={{ fontSize: 12 }} onClick={() => blaettern(-1)}>‹ Voriges</button>
+            {onNavigate && !pick.inhalt?.sprung && (
+              <button className="wow-chip" style={{ fontSize: 12 }} onClick={() => onNavigate("flashcards")} data-e2e="teil-lernen">🎓 Dazu lernen</button>
+            )}
             <button className="wow-chip" style={{ fontSize: 12, marginLeft: "auto" }} onClick={() => blaettern(1)}>Nächstes Teil ›</button>
           </div>
         </div>

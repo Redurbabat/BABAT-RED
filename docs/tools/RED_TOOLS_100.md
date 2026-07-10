@@ -41,13 +41,13 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 
 ## C. Lern-Integration
 31. 🎓 Selbst-Check je Bauteil aus dessen Fakten (Werte verdeckt, antippen deckt auf) ✅ W3
-32. 🎓 Bauteil → passende Lernkarten-Sprung
-33. 🎓 Entdeckt-Fortschritt gibt XP
+32. 🎓 Bauteil → Lernkarten-Sprung (Panel-Knopf) ✅ W7
+33. 🎓 Entdeckt-Fortschritt gibt XP (+20 je Welt, einmalig) ✅ W7
 34. 🎓 Bauteil-Fakten als Lernkarte übernehmen
 35. 🎓 „Merken"-Stern je Bauteil ✅ W3
 36. 🎓 Bauteil des Tages je Szene ✅ W6
 37. 🎓 Tools-Übersichts-Widget im Dashboard
-38. 🎓 „Alles gelernt"-Abzeichen je Welt
+38. 🎓 „Alles gelernt"-Abzeichen je Welt (🏅 in der Leiste) ✅ W7
 39. 🎓 Fakten-Kopieren-Knopf ✅ W3
 40. 🎓 Szene-übergreifende Suche über alle Bauteile
 
