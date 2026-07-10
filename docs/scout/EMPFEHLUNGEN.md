@@ -9,6 +9,12 @@
 > Regeln: Local-First-Boden bleibt · „wiederverwenden vor neu" · GPL/AGPL nie einbetten ·
 > Einbau = kleiner Einzel-PR + `npm audit` + Bundle-Messung + E2E.
 
+> **⚡ UMSETZUNGS-STATUS (2026-07-10, nach Betreiber-Freigabe):** TOP 5 #1 dompurify ✅
+> eingebaut · #2 cmdk 🔄 Eigenbau-Palette existierte, Fuzzy nachgerüstet · #3 minisearch ✅
+> eingebaut · #4 react-virtual 🚫 kein Ziel (Liste gekappt) · #5 zod ✅ eingebaut ·
+> Platz 6 vitest ✅ (27 Tests) · Platz 7 Storage-APIs ✅ · Platz 8 Boundary 🔄 existierte.
+> Details + offene Posten: **`UMSETZUNG.md`**.
+
 ## 🏆 TOP 5 — sofort lohnend
 
 | # | Empfehlung | Warum jetzt |

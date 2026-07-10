@@ -1,0 +1,55 @@
+# TEAM SCOUT — Umsetzungs-Protokoll (Betreiber-Freigabe 2026-07-10)
+
+> Der Betreiber hat die Umsetzung der Scout-Funde freigegeben („mach alles was du
+> gefunden hast"). Dieses Protokoll hält ehrlich fest, was WIRKLICH eingebaut wurde,
+> was sich bei der Code-Prüfung als BEREITS VORHANDEN herausstellte (Parallel-
+> Sessions!) und was bewusst offen bleibt. Jeder Einbau: eigener Commit,
+> `npm audit` 0 Schwachstellen, `tsc` + `oxlint` + Build + E2E grün.
+
+## ✅ Eingebaut (diese Runde)
+
+| Fund | Was gebaut wurde | Verifikation |
+|---|---|---|
+| **S-032 persist()** | `navigator.storage.persist()` beim Boot (main.tsx) — schützt localStorage+IndexedDB vor Browser-Räumung | tsc/Build ✅, E2E ohne Exceptions |
+| **S-034 Tab-Sync** | BroadcastChannel `babat-red-db` im dbStore: speichernder Tab meldet, andere Tabs laden frisch — Ende des stummen Zwei-Tab-Überschreibens | E2E-Flows (Speichern) grün |
+| **TOP 5 #1 dompurify** | `utils/sanitize.ts` = EINE Sanitize-Quelle (enge Inline-Allowlist, keine Attribute); alle 3 `dangerouslySetInnerHTML`-Stellen (RedTwin, RedKnowledgeDna, GrammatikStudio) umgestellt | npm audit 0, E2E grün |
+| **TOP 5 #3 minisearch** | Fuzzy+Prefix-Suche in RED Memory (`sucheAlles`, WeakMap-Index-Cache, exakte Treffer behalten Vorrang) UND Tippfehler-Fallback in der Command-Palette | E2E grün |
+| **TOP 5 #5 zod** | `database/validate.ts` (flaches Struktur-Schema, deutsche Meldungen) am Voll-DB-Import der Datenkontrolle — präziser Fehler statt späterem View-Crash | 4 Unit-Tests |
+| **Platz 6 vitest-Trio** | vitest + happy-dom (dev-only), `npm test`; **27 Unit-Tests** für sm2, calcStreak, iso, BM25, editDistance/normAntwort/regexEscape, pruefeDbStruktur | 27/27 grün |
+| **Bonus-Bugfix** | Das app-eigene Backup-Widget-Format `{schemaVersion, db}` wurde vom Datenkontrolle-Import als „Unbekanntes Format" ABGELEHNT — jetzt akzeptiert | Unit-Test + Code-Review |
+
+## 🔄 Bei Prüfung als „existiert bereits" erkannt (Parallel-Sessions)
+
+| Fund | Befund |
+|---|---|
+| TOP 5 #2 cmdk | Eigene Command-Palette (`RedOsCommandPalette.tsx`, Ctrl+K) existiert komplett — cmdk wäre Doppelung. Stattdessen wurde ihre Substring-Filterung um MiniSearch-Fuzzy ergänzt |
+| Platz 8 react-error-boundary | `ViewErrorBoundary` existiert und umschließt in App.tsx bereits jedes Modul |
+| S-233 Intl-CHF | `utils/format.ts` nutzt bereits `Intl.NumberFormat("de-CH")` |
+
+## 🚫 Ehrlich verworfen (kein echtes Ziel im Code)
+
+| Fund | Grund |
+|---|---|
+| TOP 5 #4 @tanstack/react-virtual | Die Basis-Lexikon-Liste rendert `slice(0, 60)` — es gibt aktuell KEINE ungebremste 17k-Liste. Wiedervorlage, falls je eine Voll-Listen-Ansicht entsteht |
+| ibantools | Kein einziges IBAN-Feld in der App — Paket ohne Einsatzort wäre toter Ballast |
+| zod an ziehPlan (RED MAX) | Die vorhandene Hand-Validierung + Reparatur-Schleife deckt den Fall bereits gleichwertig ab — Umschreiben ohne Gewinn |
+| sw.js-Bump | Root-SW cached `/react/` bewusst NIE (sw.js Z. 23) und der React-SW ist network-first mit gehashten Assets — Bump wäre ein No-op an einer live-kritischen Datei |
+
+## 📋 Offen für Folge-Runden (Freigabe je Posten empfohlen)
+
+CH-Trio (swissqrbill + @zxing-Scan-Kette) · pdfjs-dist (PDF-Anzeige) ·
+tesseract.js-OCR-Fallback · turndown + katex (Brain) · driver.js-Touren ·
+ical.js-Import (Kalender) · Embeddings-RAG via transformers.js (Opt-in-Projekt) ·
+Workbox-Stufe-0 (eigenes Projekt mit Testrunde) · dev-only-Trio
+visualizer/size-limit/knip · @axe-core/playwright in der Smoke-Suite ·
+`Intl.Segmenter` im WortScanner · `<dialog>`-Migration der Modals ·
+Daten-Paket (Tatoeba/CommonVoice/SNB).
+
+## Verifikations-Stand (Abschluss der Runde)
+
+- `npm audit`: **0 Schwachstellen** (nach allen Installationen)
+- `npx tsc -b`: sauber · `npx oxlint .`: 0 Fehler (nur vorbestehende Warnungen)
+- `npm test`: **27/27 Unit-Tests grün** (neue Ebene!)
+- `npm run build`: ✅ → `react/` frisch gebaut und committet
+- `npm run test:e2e`: **32 Tabs + 4 Flows + 0 JS-Exceptions — komplett grün**
+- Vanilla-App (`/`, `js/*.js`, root `sw.js`): **unangetastet**
