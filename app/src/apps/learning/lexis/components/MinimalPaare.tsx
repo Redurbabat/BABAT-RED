@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
 
 /* 👂 Minimal-Paare (LX-068): fast gleiche Wörter, EIN Laut Unterschied —
@@ -22,6 +22,8 @@ export function MinimalPaare() {
   const [ziel] = useState(() => PAARE.map((_, i) => (i * 7 + 3) % 2)); // deterministisch a/b
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   const [richtig, setRichtig] = useState(0);
+  const timer = useRef<number>(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const fertig = idx >= PAARE.length;
   const p = PAARE[Math.min(idx, PAARE.length - 1)];
@@ -49,7 +51,7 @@ export function MinimalPaare() {
               const stil = gewaehlt === null ? {} : w === ziel[idx] ? { borderColor: "#34d399", color: "#34d399" } : w === gewaehlt ? { borderColor: "#f87171", color: "#f87171" } : {};
               return (
                 <button key={w} disabled={gewaehlt !== null} data-e2e="paar-option"
-                  onClick={() => { setGewaehlt(w); if (w === ziel[idx]) setRichtig((r) => r + 1); setTimeout(() => { setGewaehlt(null); setIdx((i) => i + 1); }, 900); }}
+                  onClick={() => { setGewaehlt(w); if (w === ziel[idx]) setRichtig((r) => r + 1); timer.current = window.setTimeout(() => { setGewaehlt(null); setIdx((i) => i + 1); }, 900); }}
                   style={{ fontSize: 18, fontWeight: 700, minWidth: 100, padding: "10px 0", ...stil }}>
                   {wort}
                 </button>

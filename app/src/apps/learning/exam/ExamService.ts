@@ -2,6 +2,14 @@ import type { DB } from "../../../database/schema";
 import { notizPaare } from "../lernen/services/LernenService";
 import { leseRedOs } from "../../brain/wissen/services/WissenService";
 
+/* Benannte Prüfungs-Konstanten (vorher als Magic Numbers verstreut). */
+export const PASS_SCORE = 70;              // ab hier gilt die Prüfung als bestanden
+export const MIN_MINUTES = 10;             // Untergrenze empfohlene Zeit
+export const MAX_MINUTES = 45;             // Obergrenze empfohlene Zeit
+export const MINUTES_PER_QUESTION = 4;     // grobe Zeit je Frage
+export const LENGTH_BONUS = 0.12;          // Bonus für ausformulierte Antworten
+export const MIN_ANSWER_LEN = 40;          // ab so vielen Zeichen gilt die Antwort als ausformuliert
+
 export type ExamSource = "card" | "note";
 
 export interface ExamQuestion {
@@ -131,7 +139,7 @@ export function buildExamBlueprint(db: DB, fachId = defaultFachId(db), limit = 8
     fachName,
     title,
     questions,
-    minutes: Math.max(10, Math.min(45, questions.length * 4)),
+    minutes: Math.max(MIN_MINUTES, Math.min(MAX_MINUTES, questions.length * MINUTES_PER_QUESTION)),
     focus,
   };
 }
@@ -152,7 +160,7 @@ export function evaluateExamAnswer(answer: string, expected: string): ExamEvalua
   const matchedTerms = expectedTerms.filter((term) => answerTerms.has(term));
   const missingTerms = expectedTerms.filter((term) => !answerTerms.has(term)).slice(0, 6);
   const coverage = expectedTerms.length ? matchedTerms.length / expectedTerms.length : 0;
-  const lengthBonus = answer.trim().length >= 40 ? 0.12 : 0;
+  const lengthBonus = answer.trim().length >= MIN_ANSWER_LEN ? LENGTH_BONUS : 0;
   const score = Math.max(5, Math.min(100, Math.round((coverage + lengthBonus) * 100)));
   const label = score >= 80 ? "Pruefungsreif" : score >= 55 ? "Solide" : score >= 30 ? "Luecken" : "Unsicher";
   const feedback = score >= 80
@@ -169,7 +177,7 @@ export function summarizeExam(evaluations: ExamEvaluation[]): { average: number;
   const average = Math.round(evaluations.reduce((sum, item) => sum + item.score, 0) / evaluations.length);
   return {
     average,
-    passed: average >= 70,
-    label: average >= 85 ? "Note-6-Kurs" : average >= 70 ? "Bestanden" : average >= 50 ? "Nacharbeiten" : "Grundlagen festigen",
+    passed: average >= PASS_SCORE,
+    label: average >= 85 ? "Note-6-Kurs" : average >= PASS_SCORE ? "Bestanden" : average >= 50 ? "Nacharbeiten" : "Grundlagen festigen",
   };
 }

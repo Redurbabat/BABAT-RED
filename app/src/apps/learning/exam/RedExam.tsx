@@ -5,6 +5,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { speichereQuizErgebnis } from "../lernen/services/LernenService";
 import {
+  PASS_SCORE,
   buildExamBlueprint,
   evaluateExamAnswer,
   summarizeExam,
@@ -57,7 +58,7 @@ export function RedExam({
     if (!current) return;
     const evaluation = evaluateExamAnswer(answer, current.expected);
     setEvaluations((prev) => ({ ...prev, [current.id]: evaluation }));
-    if (evaluation.score >= 70) showToast("Antwort bewertet: solide.");
+    if (evaluation.score >= PASS_SCORE) showToast("Antwort bewertet: solide.");
     else showToast("Antwort bewertet: bitte nacharbeiten.");
   };
 
@@ -175,7 +176,7 @@ export function RedExam({
             style={{ width: "100%", resize: "vertical", opacity: timeUp ? 0.6 : 1 }}
           />
           {evaluations[current.id] && (
-            <div className="wow-card" style={{ marginTop: 12, padding: 14, borderColor: evaluations[current.id].score >= 70 ? "#37b24d" : "#f59f00" }}>
+            <div className="wow-card" style={{ marginTop: 12, padding: 14, borderColor: evaluations[current.id].score >= PASS_SCORE ? "#37b24d" : "#f59f00" }}>
               <strong>{evaluations[current.id].label} · {evaluations[current.id].score}%</strong>
               <p style={{ color: "var(--wow-muted)", fontSize: 13, margin: "6px 0" }}>{evaluations[current.id].feedback}</p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

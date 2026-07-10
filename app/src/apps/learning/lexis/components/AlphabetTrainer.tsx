@@ -15,8 +15,8 @@ export function AlphabetTrainer() {
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <p style={{ margin: 0, fontSize: 13, opacity: 0.75 }}>
-        Das Hawar-Alphabet hat 31 Buchstaben. Tippe einen an, lies die Aussprache
-        und markiere ihn mit „✓ Kann ich", wenn er sitzt — {gelernt.size}/31 gelernt.
+        Das Hawar-Alphabet hat {ALPHABET_KURMANCI.length} Buchstaben. Tippe einen an, lies die Aussprache
+        und markiere ihn mit „✓ Kann ich", wenn er sitzt — {gelernt.size}/{ALPHABET_KURMANCI.length} gelernt.
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(52px, 1fr))", gap: 6 }}>
         {ALPHABET_KURMANCI.map((b) => (

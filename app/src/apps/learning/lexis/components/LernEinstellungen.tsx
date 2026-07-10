@@ -116,7 +116,7 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
               Neue Wörter pro Tag{" "}
               <input type="number" min={1} max={50} value={lexis.tagesziel}
                 aria-label="Tagesziel"
-                onChange={(e) => update(setzeTagesziel(Number(e.target.value)))}
+                onChange={(e) => update(setzeTagesziel(Math.max(1, Number(e.target.value) || 1)))}
                 style={{ width: 64 }} />
             </label>
             <label style={{ fontSize: 12.5 }}>

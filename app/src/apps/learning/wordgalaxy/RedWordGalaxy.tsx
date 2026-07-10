@@ -99,11 +99,18 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
     return () => { laufend = false; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
   }, [woerter, imNetz]);
 
-  const onMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    const s = sterneRef.current.find((x) => Math.hypot(x.x - mx, x.y - my) < 8);
+  const zeigeTipBei = (clientX: number, clientY: number, rect: DOMRect) => {
+    const mx = clientX - rect.left, my = clientY - rect.top;
+    // Auf Touch-Geräten größerer Trefferradius (Finger statt Mauszeiger)
+    const s = sterneRef.current.find((x) => Math.hypot(x.x - mx, x.y - my) < 14);
     setTip(s ? { x: mx, y: my, wort: s.wort, uebers: s.uebers } : null);
+  };
+  const onMove = (e: React.MouseEvent<HTMLCanvasElement>) =>
+    zeigeTipBei(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect());
+  // 500er-Audit MOBILE: Tap zeigt den Tooltip (kein Hover auf Touch-Geräten)
+  const onTouch = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    const t = e.touches[0];
+    if (t) zeigeTipBei(t.clientX, t.clientY, e.currentTarget.getBoundingClientRect());
   };
 
   const gefestigt = woerter.filter((w) => (w.srsWdh ?? 0) >= 3).length;
@@ -132,6 +139,7 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
         ) : (
           <div style={{ position: "relative" }}>
             <canvas ref={canvasRef} data-wordgalaxy="1" onMouseMove={onMove} onMouseLeave={() => setTip(null)}
+              onTouchStart={onTouch} onTouchMove={onTouch}
               role="img" aria-label={`Word-Galaxy: ${woerter.length} Wörter als Sterne, ${gefestigt} gefestigt (die Wortliste findest du im Wörterbuch)`}
               style={{ width: "100%", display: "block", borderRadius: 14, background: "radial-gradient(ellipse at center, #101426 0%, #05070f 100%)", cursor: "crosshair" }} />
             {tip && (

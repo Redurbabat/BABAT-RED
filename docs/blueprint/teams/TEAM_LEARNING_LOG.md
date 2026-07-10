@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 138
+## Zähler: 143
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -143,3 +143,8 @@
 136. TL-W23 · A11Y · Word-Galaxy: Canvas role=img mit sprechendem aria-label (Wortliste-Hinweis fürs Wörterbuch)
 137. TL-W23 · A11Y · WissensKarte + WortUniversum: Canvas role=img + aria-label (Fallback-Hinweis auf Buttons/Wörterbuch)
 138. TL-W23 · A11Y · Tutor: Lektions-Kachel mit aria-label inkl. „{prozent}% abgeschlossen" (Fortschritt nicht mehr nur visuell)
+139. TL-W24 · MOBILE · Word-Galaxy: Tap zeigt Tooltip (onTouchStart/Move) + größerer Trefferradius auf Touch — vorher nur Hover (auf dem Handy tot)
+140. TL-W24 · POLISH · MinimalPaare: setTimeout-Cleanup per Ref (kein setState nach Unmount)
+141. TL-W24 · POLISH · LernEinstellungen: Tagesziel auf min. 1 geklemmt (0/leer war sinnlos)
+142. TL-W24 · MAGIC · AlphabetTrainer: „31" durch ALPHABET_KURMANCI.length ersetzt (bleibt korrekt, wenn sich das Alphabet ändert)
+143. TL-W24 · MAGIC · Exam: PASS_SCORE/MIN_MINUTES/MAX_MINUTES/MINUTES_PER_QUESTION/LENGTH_BONUS/MIN_ANSWER_LEN zentral im ExamService (3× hartes 70 vereinheitlicht)
