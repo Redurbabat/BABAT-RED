@@ -41,15 +41,19 @@ export function berechneGami(db: DB): GamiStand {
   const xpProLevel = Math.max(1, xpFuerLevel(level + 1) - xpFuerLevel(level));
   const levelProzent = Math.min(100, Math.round((xpImLevel / xpProLevel) * 100));
 
-  // Streak: aufeinanderfolgende Tage mit Quiz-Aktivität (Verlauf hat Datum)
-  const tage = [...new Set(quiz.map((q) => q.datum))].sort().reverse();
+  // Streak: aufeinanderfolgende Tage mit Quiz-Aktivität (Verlauf hat Datum).
+  // filter(Boolean): alte Verlaufseinträge ohne datum dürfen den Set nicht mit
+  // undefined fluten. Cursor via setDate() statt Millisekunden-Arithmetik —
+  // sonst würde die Frühjahrs-DST-Lücke eine gültige Streak ~1×/Jahr brechen.
+  const tageSet = new Set(quiz.map((q) => q.datum).filter(Boolean) as string[]);
+  const tage = [...tageSet].sort().reverse();
   let streak = 0;
   const heute = iso(new Date());
   const gestern = iso(new Date(Date.now() - 86400000));
   if (tage[0] === heute || tage[0] === gestern) {
-    let cursor = new Date(tage[0]);
+    const cursor = new Date(`${tage[0]}T12:00:00`); // Mittag = DST-sicher
     for (const t of tage) {
-      if (t === iso(cursor)) { streak++; cursor = new Date(cursor.getTime() - 86400000); }
+      if (t === iso(cursor)) { streak++; cursor.setDate(cursor.getDate() - 1); }
       else break;
     }
   }

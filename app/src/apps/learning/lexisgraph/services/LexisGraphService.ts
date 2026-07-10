@@ -193,7 +193,12 @@ export function importiereGraphJson(text: string): {
   anzahl: number;
   konflikte: (db: DB) => { id: string; eigen: LexisGraphNode; import: LexisGraphNode }[];
 } {
-  const roh = JSON.parse(text) as { nodes?: LexisGraphNode[]; edges?: LexisGraphEdge[] };
+  let roh: { nodes?: LexisGraphNode[]; edges?: LexisGraphEdge[] };
+  try {
+    roh = JSON.parse(text) as { nodes?: LexisGraphNode[]; edges?: LexisGraphEdge[] };
+  } catch {
+    throw new Error("Keine gültige Lern-Graph-Datei (kaputtes JSON).");
+  }
   const nodes = (Array.isArray(roh.nodes) ? roh.nodes : [])
     .filter((n) => n && typeof n.id === "string" && typeof n.title === "string" && typeof n.type === "string")
     .slice(0, 500);

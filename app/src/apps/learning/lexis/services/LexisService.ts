@@ -177,7 +177,9 @@ export function migriereSprachenAltbestand() {
           id: uid(),
           wort: v.wort,
           uebers: v.übers ?? "",
-          art: deutschArt(v.wort),
+          // deutschArt() rät nur für Deutsch sinnvoll — bei Kurmancî o. a. nicht
+          // anwenden (sonst werden kurdische Wörter auf en/rn/ln als „verb" vertaggt).
+          art: code === "de" ? deutschArt(v.wort) : "substantiv",
           niveau: (["A1", "A2", "B1", "B2", "C1", "C2"].includes(v.niveau) ? v.niveau : "A1") as LexisWort["niveau"],
           thema: DE_THEMA[v.kontext] ?? "Eigene Wörter",
           bsp: v.bsp ?? "",
@@ -460,9 +462,12 @@ export function benenneThemaUm(alt: string, neu: string, code?: string) {
 }
 
 /** 500er #53: Wort des Tages — deterministisch nach Tag-des-Jahres aus dem
- * eigenen Wörterbuch (kein Speicher, rein abgeleitet). */
+ * eigenen Wörterbuch (kein Speicher, rein abgeleitet). REIN lesend: nutzt
+ * leseLexis (Kopie) statt lexSprache (in-place-Mutator), damit der Aufruf
+ * im Render KEINE Lexis-/Sprach-Struktur als Nebeneffekt anlegt. */
 export function wortDesTages(db: DB, code?: string): LexisWort | null {
-  const ws = lexSprache(db, code).woerter;
+  const l = leseLexis(db);
+  const ws = l.sprachen[code ?? l.aktiv]?.woerter ?? [];
   if (ws.length === 0) return null;
   const start = new Date(new Date().getFullYear(), 0, 0);
   const tag = Math.floor((Date.now() - start.getTime()) / 86_400_000);

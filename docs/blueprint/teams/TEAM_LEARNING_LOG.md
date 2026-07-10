@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 177
+## Zähler: 181
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -182,3 +182,7 @@
 175. TL-W33 · BUG · LexisService: lexisCoach 7-Tage-Buckets über UTC-Keys gegen lokalen lernVerlauf → iso() (schnitt7/aktiveTage korrekt)
 176. TL-W33 · BUG · LexisService: lernVerlauf-Prune-Grenze (400 T) UTC → iso() (Konsistenz)
 177. TL-W33 · BUG · LexisGraphService: Schul-Prüfungs-„heute" (fehlende/einlesen) UTC → iso()
+178. TL-W34 · BUG · LexisService.wortDesTages: schrieb per lexSprache() (in-place-Getter) während des Renders in die DB → jetzt leseLexis() (rein lesend, kein Render-Seiteneffekt)
+179. TL-W34 · BUG · LexisService.migriereSprachenAltbestand: wandte deutschArt() auf ALLE Sprachen an → Kurmancî-Wörter auf -en/-rn/-ln fälschlich als „verb" getaggt; jetzt nur für code==="de"
+180. TL-W34 · ROBUSTHEIT · LexisGraphService.importiereGraphJson: JSON.parse ohne Guard warf rohen SyntaxError bei kaputter Datei → try/catch mit klarer deutscher Fehlermeldung
+181. TL-W34 · BUG · GamificationService-Streak: new Set(quiz.map(datum)) schluckte undefined + new Date(iso)-86400000ms brach nachts an der Frühjahrs-DST-Lücke → filter(Boolean) + DST-sicherer Cursor (setDate, Mittag)
