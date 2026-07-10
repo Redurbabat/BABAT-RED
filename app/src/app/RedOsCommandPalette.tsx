@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import MiniSearch from "minisearch";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { RedBadge, RedSearchInput } from "../components/red-os/RedOsUi";
 import { useDB } from "../hooks/useDB";
@@ -147,14 +148,35 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
     return [...zuletztCommands, ...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
   }, [db, update, onNavigate, onSpaceChange]);
 
+  // Scout TOP 5 #3: MiniSearch-Index über alle Commands — macht die Palette
+  // tippfehler-tolerant („finazen" findet Finanzen). Baut sich nur neu, wenn
+  // sich die Command-Liste ändert (DB-Update), nicht bei jedem Tastendruck.
+  const fuzzyIndex = useMemo(() => {
+    const mini = new MiniSearch({
+      fields: ["label", "keywords", "detail"],
+      searchOptions: { prefix: true, fuzzy: 0.25, boost: { label: 2 } },
+    });
+    mini.addAll(commands.map((c, i) => ({ id: i, label: c.label, keywords: c.keywords, detail: c.detail })));
+    return mini;
+  }, [commands]);
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     // Ohne Suchbegriff nur die Navigation zeigen (nicht alle Inhalte fluten)
     if (!needle) return commands.filter((c) => !c.id.startsWith("inhalt:")).slice(0, 12);
-    return commands
-      .filter((command) => `${command.label} ${command.detail} ${command.keywords}`.toLowerCase().includes(needle))
-      .slice(0, 20);
-  }, [commands, query]);
+    const exakt = commands
+      .filter((command) => `${command.label} ${command.detail} ${command.keywords}`.toLowerCase().includes(needle));
+    // Fuzzy nur als Ergänzung, wenn Substring wenig findet — exakte Treffer behalten Vorrang
+    if (exakt.length < 5 && needle.length >= 3) {
+      const drin = new Set(exakt);
+      for (const r of fuzzyIndex.search(needle)) {
+        const c = commands[r.id as number];
+        if (c && !drin.has(c)) { drin.add(c); exakt.push(c); }
+        if (exakt.length >= 20) break;
+      }
+    }
+    return exakt.slice(0, 20);
+  }, [commands, query, fuzzyIndex]);
 
   useEffect(() => {
     if (!open) return;

@@ -1,3 +1,4 @@
+import MiniSearch from "minisearch";
 import type { DB } from "../../../../database/schema";
 import { leseRedOs } from "../../wissen/services/WissenService";
 import type { TabId } from "../../../../app/redOsSpaces";
@@ -51,16 +52,47 @@ export interface MemErgebnis {
   gesamtDurchsucht: number;
 }
 
-/** Sucht über alle (nicht-privaten) Bereiche. Optionaler Typ-Filter. */
+/* Scout TOP 5 #3: MiniSearch-Index für Tippfehler-Toleranz („Gewonheit" findet
+ * Gewohnheiten). Cache per WeakMap auf die DB-Referenz — der Store ersetzt das
+ * DB-Objekt bei jedem update(), also baut sich der Index nur nach Änderungen
+ * neu, nicht bei jedem Tastendruck. Privat-Tabus stecken bereits in alle(). */
+const indexCache = new WeakMap<DB, { mini: MiniSearch; docs: MemTreffer[] }>();
+
+function indexFuer(db: DB): { mini: MiniSearch; docs: MemTreffer[] } {
+  const c = indexCache.get(db);
+  if (c) return c;
+  const docs = alle(db);
+  const mini = new MiniSearch({
+    fields: ["titel", "text"],
+    searchOptions: { prefix: true, fuzzy: 0.2, boost: { titel: 2 } },
+  });
+  mini.addAll(docs.map((d, i) => ({ id: i, titel: d.titel, text: d.text })));
+  const wert = { mini, docs };
+  indexCache.set(db, wert);
+  return wert;
+}
+
+/** Sucht über alle (nicht-privaten) Bereiche. Optionaler Typ-Filter.
+ *  Exakte Substring-Treffer zuerst (bisheriges Verhalten), dahinter
+ *  fuzzy/prefix-Treffer aus dem MiniSearch-Index. */
 export function sucheAlles(db: DB, query: string, typFilter?: MemTyp | null, limit = 80): MemErgebnis {
-  const basis = alle(db);
+  const { mini, docs: basis } = indexFuer(db);
   const q = query.trim().toLowerCase();
   const worte = q.split(/\s+/).filter(Boolean);
   const passt = (m: MemTreffer) => worte.every((w) => m.text.includes(w));
-  const gefiltert = basis.filter((m) => (!q || passt(m)) && (!typFilter || m.typ === typFilter));
+
+  const exakt = new Set<MemTreffer>(q ? basis.filter(passt) : basis);
+  const alleTreffer: MemTreffer[] = [...exakt];
+  if (q) {
+    for (const r of mini.search(q)) {
+      const doc = basis[r.id as number];
+      if (doc && !exakt.has(doc)) alleTreffer.push(doc);
+    }
+  }
 
   const zahlen = {} as Record<MemTyp, number>;
-  for (const m of basis.filter((x) => !q || passt(x))) zahlen[m.typ] = (zahlen[m.typ] ?? 0) + 1;
+  for (const m of alleTreffer) zahlen[m.typ] = (zahlen[m.typ] ?? 0) + 1;
 
+  const gefiltert = typFilter ? alleTreffer.filter((m) => m.typ === typFilter) : alleTreffer;
   return { treffer: gefiltert.slice(0, limit), zahlen, gesamtDurchsucht: basis.length };
 }
