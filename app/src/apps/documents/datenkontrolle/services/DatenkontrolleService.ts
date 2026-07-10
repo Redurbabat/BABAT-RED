@@ -1,5 +1,6 @@
 import type { DB } from "../../../../database/schema";
 import { deepMerge } from "../../../../database/store";
+import { pruefeDbStruktur } from "../../../../database/validate";
 import { RED_VERSION } from "../../../../app/version";
 
 /* ============================================================
@@ -58,14 +59,24 @@ export function pruefeImport(text: string): ImportBefund {
   }
   if (!roh || typeof roh !== "object") return { ok: false, fehler: "Datei enthält kein Objekt." };
 
-  // Sowohl Hülle {app,daten} als auch nackte DB akzeptieren.
-  const huelle = roh as Partial<ExportHuelle> & Partial<DB>;
-  const daten = (huelle.daten && typeof huelle.daten === "object" ? huelle.daten : roh) as DB;
+  // Hülle {app,daten}, Backup-Widget-Format {schemaVersion,db} und nackte DB akzeptieren.
+  // (Scout-Fund: das app-eigene Backup-Widget exportiert unter dem Schlüssel `db` —
+  //  vorher wurde die EIGENE Backup-Datei hier als „Unbekanntes Format" abgelehnt!)
+  const huelle = roh as Partial<ExportHuelle> & Partial<DB> & { db?: unknown };
+  const daten = (huelle.daten && typeof huelle.daten === "object"
+    ? huelle.daten
+    : huelle.db && typeof huelle.db === "object" && !Array.isArray(huelle.db)
+      ? (huelle.db as DB)
+      : roh) as DB;
 
   if (!daten || typeof daten !== "object") return { ok: false, fehler: "Keine Daten gefunden." };
   // Minimale Plausibilität: irgendein bekanntes Feld muss vorhanden sein.
   const bekannt = ["profil", "flashcards", "redOs", "ziele", "settings", "theme"].some((k) => k in daten);
   if (!bekannt) return { ok: false, fehler: "Unbekanntes Format — keine RED-Felder erkannt." };
+  // Scout TOP 5 #5: Grundtypen der Top-Level-Felder prüfen (zod) — präzise
+  // Fehlermeldung JETZT statt View-Crash SPÄTER.
+  const strukturFehler = pruefeDbStruktur(daten);
+  if (strukturFehler) return { ok: false, fehler: strukturFehler };
 
   const bereiche = ZAEHL_FELDER
     .map((f) => ({ name: f.name, anzahl: Array.isArray(daten[f.key]) ? (daten[f.key] as unknown[]).length : 0 }))
