@@ -5,6 +5,18 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## ☁️ Supabase-Auto-Sync app-weit — 2026-07-10 (Betreiber-Freigabe, Branch night-shift-1)
+
+- **Daten gehen ab jetzt automatisch auf Supabase** — Ende-zu-Ende verschlüsselt:
+  Der Cloud-Auto-Sync läuft jetzt in der **ganzen App** (vorher nur, solange die
+  Einstellungen-Seite offen war). Jede Änderung — Gym-Einheit, Notiz, Buchung —
+  wird gebündelt (3 s) als AES-GCM-Chiffrat in `user_backup_e2e` gesichert.
+- Der Schlüssel bleibt **nur im Arbeitsspeicher** (Constitution): nach einem
+  Seiten-Neuladen einmal das Backup-Passwort in Einstellungen → Cloud entsperren.
+- RED Gym zeigt im Trainings-Log ehrlich an, ob der Cloud-Sync gerade aktiv ist.
+- Verifiziert gegen gemockte Cloud: Upload enthält NUR Chiffrat — „Kniebeuge/60 kg"
+  ist im Netzwerk-Body nicht auffindbar.
+
 ## 500er-Welle 14 „Reader" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🔊 Vorlesen:** Text absatzweise per Browser-Stimme vorlesen (Stopp-Knopf;

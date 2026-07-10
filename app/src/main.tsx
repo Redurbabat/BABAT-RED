@@ -8,6 +8,7 @@ import { installiereFehlerFang } from './apps/settings/fehlerlog/services/Fehler
 import { starteAdaptiveUi } from './settings/adaptiveUi'
 import { immersionStufe, setzeImmersionStufe } from './settings/immersion'
 import { sichereHeuteAutomatisch } from './settings/autoBackup'
+import { starteCloudAutoSync } from './apps/settings/cloud/services/autoSync'
 import App from './app/App.tsx'
 
 applyLook() // gespeicherten RED-Look sofort am <html> setzen (vor erstem Paint)
@@ -16,6 +17,7 @@ installiereFehlerFang()
 starteAdaptiveUi()
 if (immersionStufe() >= 3) setzeImmersionStufe(immersionStufe())
 void sichereHeuteAutomatisch()
+starteCloudAutoSync() // ☁️ E2E-Auto-Sync app-weit (Betreiber-Freigabe 2026-07-10)
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

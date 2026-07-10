@@ -5,6 +5,8 @@ import { fmtDate } from "../../../utils/date";
 import { GYM_UEBUNGEN, epley1RM, type GymUebung } from "./data/uebungen";
 import { addGymLog, bestwert, leseGymLogs, loescheGymLog, verlaufFuer } from "./services/GymService";
 import { GymVerlaufChart } from "./components/GymVerlaufChart";
+import { loadSession } from "../../settings/cloud/services/CloudService";
+import { holeCloudSchluessel } from "../../settings/cloud/services/cloudSchluessel";
 
 /* ============================================================
  * 🏋️ RED Gym (Nachtschicht Block 5) — Health bekommt Muskeln:
@@ -134,8 +136,17 @@ function TrainingsLog({ showToast }: { showToast: (m: string) => void }) {
     setGewicht("");
   };
 
+  // ☁️ Ehrlicher Cloud-Status (Betreiber-Freigabe 2026-07-10): der app-weite
+  // E2E-Auto-Sync sichert auch Gym-Logs — sofern angemeldet + entsperrt + Auto an.
+  const cloudAktiv = !!loadSession() && !!holeCloudSchluessel() && !!db.settings.cloud?.auto;
+
   return (
     <div style={{ display: "grid", gap: 12 }}>
+      <div style={{ fontSize: 11.5, opacity: 0.7 }} data-e2e="gym-cloud-status">
+        {cloudAktiv
+          ? "☁️ Cloud-Sync aktiv — jede Einheit wird verschlüsselt auf Supabase gesichert."
+          : "☁️ Cloud-Sync inaktiv — in Einstellungen → Cloud anmelden, Backup entsperren und „Automatisch sichern“ anhaken."}
+      </div>
       <div className="wow-card" style={{ padding: 14, display: "grid", gap: 8 }}>
         <strong>＋ Einheit loggen</strong>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
