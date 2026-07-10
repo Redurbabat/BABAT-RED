@@ -4,10 +4,13 @@ import { calcOhm, calcLeistung, calcSpfall, calcKabel, calcSicherung, calcReihe,
 
 type CalcMode = "ohm" | "leistung" | "spfall" | "kabel" | "sicherung" | "reihe_par";
 
+/* Eingaben laufen über kontrollierten React-State (vorher imperativ per
+ * document.getElementById — fragil bei Remounts/ID-Kollisionen). */
 export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
   const [, update] = useDB();
   const [calcMode, setCalcMode] = useState<CalcMode>("ohm");
   const [res, setRes] = useState<string>("");
+  const [vals, setVals] = useState<Record<string, string>>({});
 
   const modes: { id: CalcMode; lbl: string }[] = [
     { id: "ohm", lbl: "📐 Ohmsches Gesetz" },
@@ -18,7 +21,14 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
     { id: "reihe_par", lbl: "⇉ Reihe / Parallel" },
   ];
 
-  const num = (id: string): number => parseFloat((document.getElementById(id) as HTMLInputElement)?.value ?? "");
+  const num = (id: string, def?: number): number => {
+    const roh = vals[id];
+    const v = parseFloat(roh === undefined || roh === "" ? String(def ?? "") : roh);
+    return v;
+  };
+  const feld = (id: string, label: string, def?: string) => (
+    <Feld id={id} label={label} value={vals[id] ?? def ?? ""} onChange={(v) => setVals((s) => ({ ...s, [id]: v }))} />
+  );
 
   const setMode = (m: CalcMode) => {
     setCalcMode(m);
@@ -40,9 +50,9 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
       {calcMode === "ohm" && (
         <div>
           <div style={{ fontWeight: 700 }}>U = R × I — zwei Werte eingeben, dritten leer lassen</div>
-          <Feld id="el_U" label="Spannung U (V)" />
-          <Feld id="el_I" label="Strom I (A)" />
-          <Feld id="el_R" label="Widerstand R (Ω)" />
+          {feld("el_U", "Spannung U (V)")}
+          {feld("el_I", "Strom I (A)")}
+          {feld("el_R", "Widerstand R (Ω)")}
           <button onClick={() => { setRes(calcOhm(num("el_U"), num("el_I"), num("el_R"))); update(bumpBerechnung()); }}>Berechnen</button>
         </div>
       )}
@@ -50,10 +60,10 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
       {calcMode === "leistung" && (
         <div>
           <div style={{ fontWeight: 700 }}>P = U × I (min. 2 Werte)</div>
-          <Feld id="el_pU" label="Spannung U (V)" />
-          <Feld id="el_pI" label="Strom I (A)" />
-          <Feld id="el_pP" label="Leistung P (W)" />
-          <Feld id="el_pR" label="Widerstand R (Ω)" />
+          {feld("el_pU", "Spannung U (V)")}
+          {feld("el_pI", "Strom I (A)")}
+          {feld("el_pP", "Leistung P (W)")}
+          {feld("el_pR", "Widerstand R (Ω)")}
           <button onClick={() => { setRes(calcLeistung(num("el_pU"), num("el_pI"), num("el_pP"), num("el_pR"))); update(bumpBerechnung()); }}>Berechnen</button>
         </div>
       )}
@@ -61,14 +71,14 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
       {calcMode === "spfall" && (
         <div>
           <div style={{ fontWeight: 700 }}>ΔU = (2 × L × I × ρ) / A</div>
-          <Feld id="el_sfL" label="Länge L (m)" />
-          <Feld id="el_sfI" label="Strom I (A)" />
-          <Feld id="el_sfA" label="Querschnitt A (mm²)" />
-          <Feld id="el_sfUn" label="Nennspannung (V)" def="230" />
-          <Feld id="el_sfRho" label="ρ (Cu=0.0172, Al=0.028)" def="0.0172" />
+          {feld("el_sfL", "Länge L (m)")}
+          {feld("el_sfI", "Strom I (A)")}
+          {feld("el_sfA", "Querschnitt A (mm²)")}
+          {feld("el_sfUn", "Nennspannung (V)", "230")}
+          {feld("el_sfRho", "ρ (Cu=0.0172, Al=0.028)", "0.0172")}
           <button
             onClick={() => {
-              const r = calcSpfall(num("el_sfL"), num("el_sfI"), num("el_sfA"), num("el_sfUn") || 230, num("el_sfRho") || 0.0172);
+              const r = calcSpfall(num("el_sfL"), num("el_sfI"), num("el_sfA"), num("el_sfUn", 230), num("el_sfRho", 0.0172));
               if (!r) { setRes("Alle Felder ausfüllen!"); return; }
               update(bumpBerechnung());
               setRes(`${r.ok ? "✅" : "❌"} ΔU = ${r.dU.toFixed(2)} V (${r.dUPct.toFixed(2)}%)` +
@@ -81,13 +91,13 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
       {calcMode === "kabel" && (
         <div>
           <div style={{ fontWeight: 700 }}>A = (2 × ρ × L × I) / ΔU_max</div>
-          <Feld id="el_kI" label="Strom I (A)" />
-          <Feld id="el_kL" label="Länge L (m)" />
-          <Feld id="el_kUn" label="Nennspannung (V)" def="230" />
-          <Feld id="el_kDU" label="Max. Spannungsfall %" def="3" />
+          {feld("el_kI", "Strom I (A)")}
+          {feld("el_kL", "Länge L (m)")}
+          {feld("el_kUn", "Nennspannung (V)", "230")}
+          {feld("el_kDU", "Max. Spannungsfall %", "3")}
           <button
             onClick={() => {
-              const r = calcKabel(num("el_kI"), num("el_kL"), num("el_kUn") || 230, num("el_kDU") || 3);
+              const r = calcKabel(num("el_kI"), num("el_kL"), num("el_kUn", 230), num("el_kDU", 3));
               if (!r) { setRes("Alle Felder ausfüllen!"); return; }
               update(bumpBerechnung());
               setRes(`Berechnet: ${r.berechnet.toFixed(2)} mm² → ✅ Empfehlung: ${r.empfehlung} mm² Kupfer (max. ${r.dUmax.toFixed(1)} V Fall)`);
@@ -99,13 +109,13 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
       {calcMode === "sicherung" && (
         <div>
           <div style={{ fontWeight: 700 }}>LS-Nennstrom aus Leistung</div>
-          <Feld id="el_siP" label="Leistung P (W)" />
-          <Feld id="el_siU" label="Spannung U (V)" def="230" />
-          <Feld id="el_siPF" label="cos φ" def="1" />
-          <Feld id="el_siGF" label="Gleichzeitigkeitsfaktor" def="1" />
+          {feld("el_siP", "Leistung P (W)")}
+          {feld("el_siU", "Spannung U (V)", "230")}
+          {feld("el_siPF", "cos φ", "1")}
+          {feld("el_siGF", "Gleichzeitigkeitsfaktor", "1")}
           <button
             onClick={() => {
-              const r = calcSicherung(num("el_siP"), num("el_siU") || 230, num("el_siPF") || 1, num("el_siGF") || 1);
+              const r = calcSicherung(num("el_siP"), num("el_siU", 230), num("el_siPF", 1), num("el_siGF", 1));
               if (!r) { setRes("Leistung eingeben!"); return; }
               update(bumpBerechnung());
               setRes(`Betriebsstrom: ${r.betriebsstrom.toFixed(2)} A → ⚡ LS-Nennstrom: ${r.ls} A · Querschnitt: ${r.querschnitt} mm² Kupfer`);
@@ -116,27 +126,29 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
 
       {calcMode === "reihe_par" && <ReiheParallel onResult={setRes} onBump={() => update(bumpBerechnung())} />}
 
-      {res && <pre style={{ whiteSpace: "pre-wrap", marginTop: 12, fontWeight: 600 }}>{res}</pre>}
+      {res && <pre role="status" aria-live="polite" style={{ whiteSpace: "pre-wrap", marginTop: 12, fontWeight: 600 }}>{res}</pre>}
     </div>
   );
 }
 
-export function Feld({ id, label, def }: { id: string; label: string; def?: string }) {
+export function Feld({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div style={{ marginBottom: 6 }}>
       <label htmlFor={id} style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>{label}</label>
-      <input id={id} type="number" defaultValue={def} placeholder="?" aria-label={label} />
+      <input id={id} type="number" value={value} onChange={(e) => onChange(e.target.value)} placeholder="?" aria-label={label} />
     </div>
   );
 }
 
 export function ReiheParallel({ onResult, onBump }: { onResult: (s: string) => void; onBump: () => void }) {
   const [rpMode, setRpMode] = useState<"reihe" | "parallel">("reihe");
+  const [rWerte, setRWerte] = useState("");
+  const [uWert, setUWert] = useState("");
   return (
     <div>
       <div style={{ marginBottom: 6 }}>
         <label htmlFor="el_rpR" style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Widerstände (kommagetrennt, Ω)</label>
-        <input id="el_rpR" placeholder="z.B. 10, 20, 30" aria-label="Widerstände in Ohm, kommagetrennt" />
+        <input id="el_rpR" value={rWerte} onChange={(e) => setRWerte(e.target.value)} placeholder="z.B. 10, 20, 30" aria-label="Widerstände in Ohm, kommagetrennt" />
       </div>
       <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
         <button aria-pressed={rpMode === "reihe"} onClick={() => setRpMode("reihe")} style={{ fontWeight: rpMode === "reihe" ? 800 : 400 }}>Reihenschaltung</button>
@@ -144,13 +156,12 @@ export function ReiheParallel({ onResult, onBump }: { onResult: (s: string) => v
       </div>
       <div style={{ marginBottom: 6 }}>
         <label htmlFor="el_rpU" style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Betriebsspannung U (V) — optional</label>
-        <input id="el_rpU" type="number" placeholder="230" aria-label="Betriebsspannung U in Volt (optional)" />
+        <input id="el_rpU" type="number" value={uWert} onChange={(e) => setUWert(e.target.value)} placeholder="230" aria-label="Betriebsspannung U in Volt (optional)" />
       </div>
       <button
         onClick={() => {
-          const raw = (document.getElementById("el_rpR") as HTMLInputElement)?.value ?? "";
-          const U = parseFloat((document.getElementById("el_rpU") as HTMLInputElement)?.value ?? "");
-          const r = calcReihe(raw, U, rpMode);
+          const U = parseFloat(uWert);
+          const r = calcReihe(rWerte, U, rpMode);
           if (!r) { onResult("Widerstände eingeben!"); return; }
           onBump();
           onResult(r.details + (r.Iges !== null ? `\nI = ${r.Iges.toFixed(3)} A` : "") + (r.teilWerte ? `\n${r.teilWerte}` : ""));

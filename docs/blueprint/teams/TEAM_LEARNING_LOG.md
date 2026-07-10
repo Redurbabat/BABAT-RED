@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 166
+## Zähler: 167
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -171,3 +171,4 @@
 164. TL-W29 · MAGIC · Elektro-Dashboard: „6 Rechner" + veralteter „154 Karten"-Kommentar entfernt (Zahlen driften nicht mehr)
 165. TL-W29 · POLISH · ReberChat: Nachrichten-Key von Index auf Zeitstempel+Index (stabile Reconciliation)
 166. TL-W29 · POLISH · LexisNeuesWort: Import-Delta deterministisch aus den Daten statt aus In-place-Mutation (kein falsches „0 neu")
+167. TL-W30 · POLISH · Elektro-Berechnungen: alle Eingaben auf kontrollierten React-State umgestellt (vorher fragil per document.getElementById), + label htmlFor + Ergebnis role=status/aria-live
