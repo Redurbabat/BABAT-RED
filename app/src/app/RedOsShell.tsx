@@ -47,6 +47,21 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   }, []);
   const [gridOpen, setGridOpen] = useState(false);
   const [db, update] = useDB();
+
+  // Scout S-193: Fällig-Summe aufs installierte PWA-Icon (Badging API).
+  // Feature-Detection — Browser ohne Unterstützung ignorieren das still.
+  useEffect(() => {
+    const summe = Object.values(alleTabsMitMeta()).reduce((s, m) => s + (m?.badge?.(db) ?? 0), 0);
+    const nav = navigator as Navigator & {
+      setAppBadge?: (n?: number) => Promise<void>;
+      clearAppBadge?: () => Promise<void>;
+    };
+    try {
+      if (summe > 0) void nav.setAppBadge?.(summe).catch(() => {});
+      else void nav.clearAppBadge?.().catch(() => {});
+    } catch { /* nicht unterstützt */ }
+  }, [db]);
+
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
   const space = getSpace(activeSpace); // Visuals: Akzent/Signatur/Hintergrund

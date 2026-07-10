@@ -18,6 +18,15 @@
 | **Platz 6 vitest-Trio** | vitest + happy-dom (dev-only), `npm test`; **27 Unit-Tests** für sm2, calcStreak, iso, BM25, editDistance/normAntwort/regexEscape, pruefeDbStruktur | 27/27 grün |
 | **Bonus-Bugfix** | Das app-eigene Backup-Widget-Format `{schemaVersion, db}` wurde vom Datenkontrolle-Import als „Unbekanntes Format" ABGELEHNT — jetzt akzeptiert | Unit-Test + Code-Review |
 
+## ✅ Eingebaut (Welle 2+3, gleiche Freigabe)
+
+| Fund | Was gebaut wurde | Verifikation |
+|---|---|---|
+| **S-066 turndown** | `utils/htmlZuMarkdown.ts` + Paste-Handler im Notiz-Editor: Webseiten-Kopien werden beim Einfügen zu sauberem Markdown (Überschriften/Listen/Links); Listen-Einrückung auf projektübliches `- ` normalisiert; einfacher Text bleibt unangetastet | 4 Unit-Tests |
+| **S-009 web-vitals** | `settings/webVitals.ts` (Boot-Hook, rein lokal, KEINE Telemetrie) + Ampel-Panel „Gefühlte Geschwindigkeit" im Leistungs-Monitor (LCP/INP/CLS mit offiziellen Schwellen) | tsc/Build/E2E ✅ |
+| **S-002 visualizer** | `ANALYZE=1 npm run build` → `bundle-report.html` (Treemap, gzip-Größen); normale Builds unverändert (dev-only) | Build ✅ |
+| **S-193 Badging API** | Fällig-Summe aller Modul-Badges landet aufs installierte PWA-Icon (`setAppBadge`, Feature-Detection, Effect in der Shell) | tsc/E2E ✅ |
+
 ## 🔄 Bei Prüfung als „existiert bereits" erkannt (Parallel-Sessions)
 
 | Fund | Befund |
@@ -25,6 +34,7 @@
 | TOP 5 #2 cmdk | Eigene Command-Palette (`RedOsCommandPalette.tsx`, Ctrl+K) existiert komplett — cmdk wäre Doppelung. Stattdessen wurde ihre Substring-Filterung um MiniSearch-Fuzzy ergänzt |
 | Platz 8 react-error-boundary | `ViewErrorBoundary` existiert und umschließt in App.tsx bereits jedes Modul |
 | S-233 Intl-CHF | `utils/format.ts` nutzt bereits `Intl.NumberFormat("de-CH")` |
+| S-217 ical.js | Ein kompletter eigener `IcsService` (260 Z., Export UND Import inkl. RRULE-Mapping) existiert und ist in der KalenderView verdrahtet — ical.js wäre Doppelung |
 
 ## 🚫 Ehrlich verworfen (kein echtes Ziel im Code)
 
@@ -38,18 +48,21 @@
 ## 📋 Offen für Folge-Runden (Freigabe je Posten empfohlen)
 
 CH-Trio (swissqrbill + @zxing-Scan-Kette) · pdfjs-dist (PDF-Anzeige) ·
-tesseract.js-OCR-Fallback · turndown + katex (Brain) · driver.js-Touren ·
-ical.js-Import (Kalender) · Embeddings-RAG via transformers.js (Opt-in-Projekt) ·
-Workbox-Stufe-0 (eigenes Projekt mit Testrunde) · dev-only-Trio
-visualizer/size-limit/knip · @axe-core/playwright in der Smoke-Suite ·
-`Intl.Segmenter` im WortScanner · `<dialog>`-Migration der Modals ·
-Daten-Paket (Tatoeba/CommonVoice/SNB).
+tesseract.js-OCR-Fallback · katex/mermaid (Brain, lazy) · driver.js-Touren ·
+Embeddings-RAG via transformers.js (Opt-in-Projekt) · Workbox-Stufe-0
+(eigenes Projekt mit Testrunde) · size-limit + knip (dev-only) ·
+@axe-core/playwright in der Smoke-Suite · `Intl.Segmenter` im WortScanner ·
+`<dialog>`-Migration der Modals · Daten-Paket (Tatoeba/CommonVoice/SNB).
 
-## Verifikations-Stand (Abschluss der Runde)
+## Verifikations-Stand (Abschluss Welle 1–3)
 
 - `npm audit`: **0 Schwachstellen** (nach allen Installationen)
 - `npx tsc -b`: sauber · `npx oxlint .`: 0 Fehler (nur vorbestehende Warnungen)
-- `npm test`: **27/27 Unit-Tests grün** (neue Ebene!)
+- `npm test`: **31/31 Unit-Tests grün** (neue Ebene!)
 - `npm run build`: ✅ → `react/` frisch gebaut und committet
 - `npm run test:e2e`: **32 Tabs + 4 Flows + 0 JS-Exceptions — komplett grün**
+  (nach jeder Welle erneut gelaufen)
 - Vanilla-App (`/`, `js/*.js`, root `sw.js`): **unangetastet**
+- Neue Dependencies gesamt: dompurify · minisearch · zod · turndown · web-vitals
+  (Laufzeit) + vitest · happy-dom · @types/turndown · rollup-plugin-visualizer
+  (dev-only) — jede mit dokumentiertem Einsatzort, keine ohne Job
