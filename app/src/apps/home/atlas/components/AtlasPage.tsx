@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { leseAtlas, setLiveDaten } from "../services/AtlasService";
-import { leseWelt, markiereBesucht } from "../services/WeltService";
+import { leseWelt, markiereBesucht, merkeVerlauf } from "../services/WeltService";
 import type { LiveStation } from "../services/TransportApi";
 import { AtlasGlobus } from "./AtlasGlobus";
 import { AtlasLand } from "./AtlasLand";
@@ -65,6 +65,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
 
   const openLand = (iso3: string) => {
     setLandIso(iso3);
+    update(merkeVerlauf(iso3));
     setBereich("land");
   };
   const zeigeAufGlobus = (iso3: string) => {

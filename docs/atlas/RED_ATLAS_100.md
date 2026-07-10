@@ -79,10 +79,12 @@
 - AT-040 ✅ W5 · Reise-Wunschliste (✈️ Will ich besuchen + Entdecken-Tab).
 
 ## Weitere 60 (Kurzfassung, Wellen 5+)
-- AT-041…060 ▢ · Globus-Feinschliff: Zoom-Presets je Kontinent, Mini-Globus-Widget im
-  Dashboard, Länder-Heatmap (Lernstand), Screenshot/Teilen, Farbenblind-Paletten,
-  reduced-motion-Pfad, Tastatur-Navigation, Länder-Autozoom bei Suche-Enter, Verlauf
-  zuletzt-besucht, Favoriten-Panel.
+- AT-041 ✅ W22 · Verlauf „zuletzt geöffnet" (weltVerlauf, Kappe 12, im Entdecken-Tab).
+- AT-042 ✅ W22 · Globus-Screenshot (Canvas→PNG-Download, preserveDrawingBuffer).
+- AT-043 ✅ W22 · reduced-motion-Pfad (prefers-reduced-motion → Auto-Rotation deaktiviert).
+- AT-044 ✅ W22 · Tastatur: Suche-Enter → erstes Ergebnis fokussieren (Kamera-Flug).
+- AT-045…060 ▢ · Globus-Feinschliff (Rest): Zoom-Presets je Kontinent, Mini-Globus-Widget im
+  Dashboard, Länder-Heatmap (Lernstand), Farbenblind-Paletten, Favoriten-Panel.
 - AT-061…080 ▢ · Lernen: Regionen-Missionen, Streak fürs Länderlernen, Wochenziel,
   Diplome je Kontinent, Fehler-Wiederholung, gemischtes Prüfungsformat, Zeitmodus,
   Duell/Familienquiz, Import/Export des Lernstands, Statistik-Panel.

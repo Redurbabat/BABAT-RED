@@ -15,6 +15,7 @@ import {
   landDesTages,
   leseWelt,
   markiereBesucht,
+  merkeVerlauf,
   rangliste,
   speichereQuizErgebnis,
   toggleGelernt,
@@ -126,6 +127,17 @@ describe("WeltService — Zustand (additiv, selbstheilend)", () => {
     expect(leseWelt(db).wunsch).toContain("JPN");
     toggleWunsch("JPN")(db);
     expect(leseWelt(db).wunsch).not.toContain("JPN");
+  });
+
+  it("merkeVerlauf reiht neueste zuerst, dedupliziert und kappt bei 12 (AT-041)", () => {
+    const db = leereDB();
+    merkeVerlauf("CHE")(db);
+    merkeVerlauf("DEU")(db);
+    merkeVerlauf("CHE")(db); // erneut → wandert nach vorn, kein Duplikat
+    expect(leseWelt(db).verlauf).toEqual(["CHE", "DEU"]);
+    for (let i = 0; i < 15; i++) merkeVerlauf(`X${i}`)(db);
+    expect(leseWelt(db).verlauf.length).toBe(12);
+    expect(leseWelt(db).verlauf[0]).toBe("X14");
   });
 });
 

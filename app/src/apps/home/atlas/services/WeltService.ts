@@ -149,6 +149,7 @@ function ensure(db: DB) {
   a.weltQuiz ??= {};
   a.weltBadges ??= [];
   a.weltWunsch ??= [];
+  a.weltVerlauf ??= [];
   return a;
 }
 export interface WeltStand {
@@ -158,6 +159,7 @@ export interface WeltStand {
   quiz: Record<string, { richtig: number; gesamt: number }>;
   badges: string[];
   wunsch: string[];
+  verlauf: string[];
 }
 export function leseWelt(db: DB): WeltStand {
   const a = db.atlas;
@@ -168,12 +170,20 @@ export function leseWelt(db: DB): WeltStand {
     quiz: a?.weltQuiz ?? {},
     badges: a?.weltBadges ?? [],
     wunsch: a?.weltWunsch ?? [],
+    verlauf: a?.weltVerlauf ?? [],
   };
 }
 export function toggleWunsch(iso3: string) {
   return (db: DB) => {
     const a = ensure(db);
     a.weltWunsch = a.weltWunsch!.includes(iso3) ? a.weltWunsch!.filter((x) => x !== iso3) : [...a.weltWunsch!, iso3];
+  };
+}
+/** Zuletzt geöffnetes Land oben einreihen (dedup, Kappe 12). AT-041. */
+export function merkeVerlauf(iso3: string) {
+  return (db: DB) => {
+    const a = ensure(db);
+    a.weltVerlauf = [iso3, ...a.weltVerlauf!.filter((x) => x !== iso3)].slice(0, 12);
   };
 }
 

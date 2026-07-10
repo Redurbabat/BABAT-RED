@@ -21,6 +21,7 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
   const wunschLaender = welt.wunsch.map((iso3) => findeLand(iso3)).filter(Boolean);
   const heute = useMemo(() => landDesTages(), []);
   const pfad = useMemo(() => kontinentLernpfad(welt.gelernt), [welt.gelernt]);
+  const verlaufLaender = welt.verlauf.map((iso3) => findeLand(iso3)).filter(Boolean);
 
   return (
     <div className="atlas-entdecken">
@@ -35,6 +36,18 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
         </div>
         <span className="atlas-tagesland-pfeil">→</span>
       </button>
+
+      {/* Zuletzt geöffnet (AT-041) */}
+      {verlaufLaender.length > 0 && (
+        <section className="atlas-land-block" data-e2e="atlas-verlauf">
+          <h3>🕘 Zuletzt geöffnet</h3>
+          <div className="atlas-land-nachbarn">
+            {verlaufLaender.map((l) => l && (
+              <button key={l.iso3} className="atlas-chip" onClick={() => onLand(l.iso3)}>{flaggeEmoji(l.iso2)} {l.name}</button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Kontinent-Lernpfad (AT-033) */}
       <section className="atlas-land-block" data-e2e="atlas-lernpfad">

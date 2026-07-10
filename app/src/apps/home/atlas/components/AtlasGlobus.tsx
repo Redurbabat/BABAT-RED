@@ -40,6 +40,7 @@ export function AtlasGlobus({
   const [suche, setSuche] = useState("");
   const [modus, setModus] = useState<FaerbeModus>("politisch");
   const [spin, setSpin] = useState(false);
+  const [reduziert] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const [nacht, setNacht] = useState(false);
   const nachtRef = useRef(false); nachtRef.current = nacht;
   const sonnenMarker = useRef<MlMarker | null>(null);
@@ -208,7 +209,7 @@ export function AtlasGlobus({
 
   /* Auto-Rotation (Google-Earth-Gefühl) — nur wenn eingeschaltet und kein Land fokussiert */
   useEffect(() => {
-    if (!bereit || !spin) return;
+    if (!bereit || !spin || reduziert) return;
     let raf = 0;
     let aktiv = true;
     const dreh = () => {
@@ -241,6 +242,20 @@ export function AtlasGlobus({
     // Hauptstadt-Marker setzen
     if (land.hauptstadtLon != null && land.hauptstadtLat != null) setCapMarker(map, land);
     else capMarker.current?.remove();
+  }
+
+  function screenshot() {
+    const cv = behaelter.current?.querySelector("canvas") as HTMLCanvasElement | null;
+    if (!cv) return;
+    try {
+      const url = cv.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `red-atlas-globus.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch { /* WebGL evtl. „tainted" — dann kein Export */ }
   }
 
   function zufall() {
@@ -281,6 +296,13 @@ export function AtlasGlobus({
           placeholder="🔎 Land oder Hauptstadt …"
           value={suche}
           onChange={(e) => setSuche(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && treffer[0]) {
+              if (karte.current) waehle(karte.current, treffer[0].iso3);
+              onSelect(treffer[0].iso3);
+              setSuche("");
+            }
+          }}
           aria-label="Land suchen"
           data-e2e="atlas-suche"
         />
@@ -307,8 +329,9 @@ export function AtlasGlobus({
         <div className="atlas-globus-aktionen">
           <button className="atlas-chip" data-e2e="atlas-zufall" onClick={zufall} title="Zufälliges Land entdecken">🎲 Zufall</button>
           <button className="atlas-chip" onClick={reset} title="Zurück zur ganzen Welt">🌐 Welt</button>
-          <button className={`atlas-chip${spin ? " active" : ""}`} aria-pressed={spin} onClick={() => setSpin((s) => !s)} title="Globus drehen">🔄 Drehen</button>
+          <button className={`atlas-chip${spin ? " active" : ""}`} aria-pressed={spin} disabled={reduziert} onClick={() => setSpin((s) => !s)} title={reduziert ? "Bewegungsreduktion aktiv — Auto-Rotation deaktiviert" : "Globus drehen"} data-e2e="atlas-drehen">🔄 Drehen</button>
           <button className={`atlas-chip${nacht ? " active" : ""}`} aria-pressed={nacht} onClick={() => setNacht((n) => !n)} title="Tag/Nacht-Schatten (Sonnenstand jetzt)" data-e2e="atlas-nacht">{nacht ? "🌙 Nacht" : "☀️ Tag/Nacht"}</button>
+          <button className="atlas-chip" onClick={screenshot} title="Globus als Bild speichern" data-e2e="atlas-screenshot">📸 Bild</button>
         </div>
         <div className="atlas-globus-modi" role="group" aria-label="Einfärbung">
           {([["politisch", "🗂️ Lernstand"], ["kontinent", "🌍 Kontinent"], ["einkommen", "💰 Einkommen"]] as [FaerbeModus, string][]).map(([m, label]) => (

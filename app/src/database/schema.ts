@@ -1489,6 +1489,7 @@ export interface AtlasState {
   weltQuiz?: Record<string, { richtig: number; gesamt: number }>; // ISO3 → Quiz-Statistik
   weltBadges?: string[]; // freigeschaltete Abzeichen-IDs
   weltWunsch?: string[]; // ISO3 der Reise-Wunschliste („will ich besuchen")
+  weltVerlauf?: string[]; // ISO3 der zuletzt geöffneten Länder (neueste zuerst, Kappe 12)
 }
 
 export interface DB {
