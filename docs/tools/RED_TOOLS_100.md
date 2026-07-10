@@ -56,7 +56,12 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 42. 🎓 Workshop: 3 neue Lernpunkte (Schutzbrille/Wasserwaage/Schraubstock) ✅ W8
 43. 🎓 Labor: 3 neue Lernpunkte (Mikroskop/Bunsenbrenner/Petrischale) ✅ W8
 44. 🎓 Builder: 3 neue Lernpunkte (Betonmischer/Bagger/Schutzhelm) ✅ W8
-45–60. Weitere Bauteile/Fakten je Welt (Home/Robotics/Drone/Engineer/Electric folgen).
+45. 🎓 Home: 3 neue Lernpunkte (Baum/Auto/Sonne) ✅ W9
+46. 🎓 Robotics: 3 neue Lernpunkte (Ladestation/Kiste/Monitor) ✅ W9
+47. 🎓 Drone: 3 neue Lernpunkte (GPS-Satellit/Fernsteuerung/Landeplatz) ✅ W9
+48. 🎓 Engineer: 3 neue Lernpunkte (Blaupause/Ölkanne/Ventil) ✅ W9
+49. 🎓 Electric: 3 neue Lernpunkte (Quarz/Transistor/Display) ✅ W9
+50–60. Weitere Fakten/Detailtiefe je Welt (offen).
 
 ## E. Tools-Domäne allgemein (Sidecars/RedCode/Research/Docs/WebAgent/Audio)
 61–80. Statusanzeigen, „nicht verbunden"-Hilfen, kleine UX-Fixes, Export.

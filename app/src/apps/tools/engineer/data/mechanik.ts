@@ -188,6 +188,7 @@ const ENG_POS: Record<string, { x: number; y: number }> = {
   zahnrad: { x: 30, y: 39 }, zahnrad2: { x: 49, y: 35 }, getriebe: { x: 40, y: 42 }, kette: { x: 22, y: 66 },
   hebel: { x: 76, y: 39 }, rolle: { x: 82, y: 65 }, lager: { x: 50, y: 55 },
   hydraulik: { x: 27, y: 74 }, pneumatik: { x: 57, y: 74 }, turbine: { x: 80, y: 83 },
+  blaupause: { x: 13.5, y: 14 }, oelkanne: { x: 13.3, y: 88 }, ventil: { x: 96, y: 26 },
 };
 
 export function baueMechanik(): SzeneModell {
@@ -240,6 +241,18 @@ export function baueMechanik(): SzeneModell {
         { art: "zylinder", masse: { r: 0.13, h: 0.06 }, dreh: { z: RAD } },
         "Wandelt Strömung (Dampf, Wasser, Gas) in Drehbewegung — Basis vieler Kraftwerke.",
         [{ label: "Wandelt", wert: "Strömung→Dreh" }], 1),
+      T("blaupause", "📐 Technische Zeichnung", -0.5, -0.5, -0.3, "#1e4d7a", "getriebe",
+        { art: "box", masse: { x: 0.14, y: 0.1, z: 0.01 } },
+        "Die Konstruktionszeichnung zeigt ein Bauteil in mehreren Ansichten mit bemassten Massen.",
+        [{ label: "Bemassung", wert: "in mm" }, { label: "Ansichten", wert: "Vorder/Seite/Draufsicht" }], 0.9),
+      T("oelkanne", "🛢 Schmieröl", -0.5, 0.5, -0.3, "#b45309", "kraft",
+        { art: "zylinder", masse: { r: 0.06, h: 0.09 } },
+        "Schmieröl bildet einen Gleitfilm zwischen bewegten Teilen und senkt Reibung und Verschleiss.",
+        [{ label: "Zweck", wert: "Schmierung" }], 0.85),
+      T("ventil", "🔧 Rohrleitung & Ventil", 0.7, -0.55, -0.3, "#7c8794", "fluid",
+        { art: "box", masse: { x: 0.05, y: 0.05, z: 0.05 } },
+        "Ein Ventil öffnet, drosselt oder sperrt den Durchfluss von Flüssigkeit oder Gas in einer Leitung.",
+        [{ label: "Funktion", wert: "Durchfluss steuern" }], 0.85),
     ].map((t) => ({ ...t, bild: ENG_POS[t.id] })),
     bildSvg: ENG_SVG,
     bildViewBox: "0 0 400 300",

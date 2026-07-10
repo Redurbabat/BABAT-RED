@@ -98,6 +98,7 @@ const DROHNE_POS: Record<string, { x: number; y: number }> = {
   body: { x: 50, y: 50 }, "arm-vl": { x: 37, y: 37 }, "arm-vr": { x: 63, y: 37 },
   rotor_vl: { x: 24, y: 23 }, rotor_vr: { x: 76, y: 23 }, rotor_hl: { x: 24, y: 77 }, rotor_hr: { x: 76, y: 77 },
   motor: { x: 76, y: 23 }, flugregler: { x: 50, y: 45 }, gps: { x: 50, y: 56 }, akku: { x: 50, y: 40 }, kamera: { x: 50, y: 65 },
+  sat_gps: { x: 50, y: 8 }, fernsteuerung: { x: 67, y: 95 }, landeplatz: { x: 32, y: 87 },
 };
 
 export function baueDrohne(): SzeneModell {
@@ -163,6 +164,19 @@ export function baueDrohne(): SzeneModell {
         { art: "box", masse: { x: 0.05, y: 0.04, z: 0.05 } },
         "Filmt aus der Luft — ein Gimbal hält das Bild trotz Bewegung ruhig.",
         [{ label: "Hilfe", wert: "Gimbal" }], 1),
+      // — Umgebung (Hotspots auf gezeichneten Hintergrund-Objekten) —
+      T("sat_gps", "🛰️ GPS-Satellit", -0.06, 0.7, 0.5, "#c4b5fd", "steuerung",
+        { art: "box", masse: { x: 0.08, y: 0.05, z: 0.05 } },
+        "Rund 30 GPS-Satelliten umkreisen die Erde; die Drohne braucht Empfang von mindestens vier, um ihre Position zu bestimmen.",
+        [{ label: "Nötig", wert: "min. 4 Satelliten" }], 0.9),
+      T("fernsteuerung", "🎮 Fernsteuerung", 0.55, -0.4, -0.55, "#94a3b8", "steuerung",
+        { art: "box", masse: { x: 0.12, y: 0.05, z: 0.06 } },
+        "Die Fernsteuerung funkt meist auf 2,4 GHz zur Drohne und überträgt die Steuerbefehle nahezu in Echtzeit.",
+        [{ label: "Funk", wert: "2,4 GHz" }], 0.9),
+      T("landeplatz", "🅷 Landeplatz", -0.55, -0.4, -0.5, "#64748b", "rahmen",
+        { art: "box", masse: { x: 0.1, y: 0.01, z: 0.1 } },
+        "Das H markiert einen sicheren Start- und Landeplatz; per GPS kann die Drohne automatisch dorthin zurückkehren.",
+        [{ label: "Kürzel", wert: "H = Home" }], 0.9),
     ].map((t) => ({ ...t, bild: DROHNE_POS[t.id] })),
     bildSvg: DROHNE_SVG,
     bildViewBox: "0 0 400 300",

@@ -71,6 +71,7 @@ const ELEC_POS: Record<string, { x: number; y: number }> = {
   board: { x: 50, y: 30 }, batterie: { x: 20, y: 40 }, netzteil: { x: 20, y: 68 },
   widerstand: { x: 42, y: 26 }, led: { x: 64, y: 26 }, kondensator: { x: 33, y: 58 },
   schalter: { x: 21, y: 63 }, arduino: { x: 71, y: 55 }, sensor: { x: 84, y: 31 },
+  quarz: { x: 54, y: 38 }, transistor: { x: 27, y: 47 }, display: { x: 87, y: 48 },
 };
 
 export function baueSchaltung(): SzeneModell {
@@ -124,6 +125,18 @@ export function baueSchaltung(): SzeneModell {
         { art: "box", masse: { x: 0.05, y: 0.03, z: 0.04 } },
         "Misst Umwelt (Licht, Temperatur, Abstand) und liefert Signale an die Steuerung.",
         [{ label: "Beispiel", wert: "Temperatur" }], 0.85),
+      T("quarz", "🔶 Quarz-Oszillator", 0.15, 0.16, -0.1, "#94a3b8", "bauteile",
+        { art: "zylinder", masse: { r: 0.03, h: 0.08 }, dreh: { z: RAD } },
+        "Ein Schwingquarz gibt dem Mikrocontroller einen sehr genauen Takt — hier 16 MHz, also 16 Millionen Schwingungen pro Sekunde.",
+        [{ label: "Takt", wert: "16 MHz" }], 0.85),
+      T("transistor", "🎚 Transistor", -0.15, 0.18, -0.05, "#334155", "bauteile",
+        { art: "box", masse: { x: 0.05, y: 0.05, z: 0.04 } },
+        "Schaltet oder verstärkt Strom — ein kleines Signal am Basis-Anschluss steuert einen viel grösseren Strom.",
+        [{ label: "Aufgabe", wert: "Schalten / Verstärken" }], 0.85),
+      T("display", "🖥 Display", 0.55, 0.2, 0.18, "#0ea5e9", "steuerung",
+        { art: "box", masse: { x: 0.09, y: 0.02, z: 0.07 } },
+        "Zeigt Messwerte und Texte an — der Mikrocontroller sendet die Daten über wenige Steuerleitungen an das Modul.",
+        [{ label: "Ansteuerung", wert: "digitale Signale" }], 0.9),
     ].map((t) => ({ ...t, bild: ELEC_POS[t.id] })),
     bildSvg: ELEC_SVG,
     bildViewBox: "0 0 400 250",

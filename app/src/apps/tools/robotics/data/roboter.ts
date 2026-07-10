@@ -162,6 +162,8 @@ const ROBO_POS: Record<string, { x: number; y: number }> = {
   abstand: { x: 38, y: 37 }, mikro: { x: 62, y: 37 }, cpu: { x: 50, y: 53 }, akku: { x: 50, y: 66 },
   "arm-l": { x: 29, y: 59 }, "arm-r": { x: 71, y: 59 }, motor: { x: 29, y: 77 },
   "rad-l": { x: 41, y: 83 }, "rad-r": { x: 59, y: 83 },
+  // Hotspots auf gezeichneten Umgebungs-Objekten
+  ladestation: { x: 84, y: 45 }, kiste: { x: 14, y: 88 }, monitor: { x: 20, y: 23 },
 };
 
 export function baueRoboter(): SzeneModell {
@@ -227,6 +229,19 @@ export function baueRoboter(): SzeneModell {
         { art: "zylinder", masse: { r: 0.12, h: 0.06 }, dreh: { x: RAD } },
         "Zwei angetriebene Räder erlauben Vorwärtsfahrt und Drehen auf der Stelle.",
         [{ label: "Lenkung", wert: "Differenzial" }], 0.9),
+      // — Umgebung (gezeichnete Objekte im Labor) —
+      T("ladestation", "🔌 Ladestation", 0.34, -0.14, -0.16, "#22d3ee", "denken",
+        { art: "box", masse: { x: 0.08, y: 0.08, z: 0.05 } },
+        "An der Wand-Dockingstation faehrt der Roboter selbststaendig an und laedt seinen Akku wieder auf.",
+        [{ label: "Zweck", wert: "Akku laden" }, { label: "Ablauf", wert: "Auto-Docking" }], 0.8),
+      T("kiste", "📦 Ersatzteil-Kiste", -0.34, 0.2, -0.1, "#b07a43", "aktion",
+        { art: "box", masse: { x: 0.1, y: 0.08, z: 0.08 } },
+        "In der Kiste liegen Zahnraeder und Ersatzteile — regelmaessige Wartung haelt die Mechanik praezise.",
+        [{ label: "Inhalt", wert: "Zahnraeder" }], 0.8),
+      T("monitor", "🖥️ Diagnose-Monitor", -0.3, -0.5, -0.16, "#38bdf8", "wahrnehmung",
+        { art: "box", masse: { x: 0.1, y: 0.07, z: 0.02 } },
+        "Der Wandbildschirm zeigt Live-Messdaten des Roboters, damit Techniker seinen Zustand ueberwachen.",
+        [{ label: "Zeigt", wert: "Messdaten" }], 0.8),
     ].map((t) => ({ ...t, bild: ROBO_POS[t.id] })),
     bildSvg: ROBO_SVG,
     bildViewBox: "0 0 400 300",

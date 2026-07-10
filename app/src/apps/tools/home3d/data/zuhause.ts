@@ -121,6 +121,7 @@ const HOME_POS: Record<string, { x: number; y: number }> = {
   wohnzimmer: { x: 35, y: 57 }, kueche: { x: 65, y: 57 }, schlaf: { x: 35, y: 76 }, bad: { x: 65, y: 76 },
   licht: { x: 35, y: 51 }, thermostat: { x: 50, y: 71 }, sicherheit: { x: 75, y: 50 },
   solar: { x: 46, y: 37 }, speicher: { x: 24, y: 76 },
+  baum: { x: 8.5, y: 53 }, auto: { x: 10, y: 86 }, sonne: { x: 13, y: 16 },
 };
 
 export function baueZuhause(): SzeneModell {
@@ -182,6 +183,19 @@ export function baueZuhause(): SzeneModell {
         { art: "box", masse: { x: 0.06, y: 0.1, z: 0.06 } },
         "Speichert Solarstrom für abends — macht unabhängiger vom Netz.",
         [{ label: "Nutzen", wert: "Eigenverbrauch" }], 0.9),
+      // — Garten / Umwelt (Hintergrund-Objekte) —
+      T("baum", "🌳 Baum", -0.78, 0.02, -0.3, "#3f6b1f", "energie",
+        { art: "zylinder", masse: { r: 0.06, h: 0.12 } },
+        "Ein Baum spendet Schatten, kühlt im Sommer die Luft und filtert Staub.",
+        [{ label: "Nutzen", wert: "Schatten + O2" }], 1),
+      T("auto", "🚗 Auto", -0.72, 0.34, 0.34, "#9ca3af", "haus",
+        { art: "box", masse: { x: 0.12, y: 0.06, z: 0.07 } },
+        "In der Einfahrt parkt das Auto — ein E-Auto kann direkt am Hausstrom laden.",
+        [{ label: "Laden", wert: "am Hausstrom" }], 0.9),
+      T("sonne", "☀️ Sonne", -0.62, -0.6, -0.4, "#f59e0b", "energie",
+        { art: "kugel", masse: { r: 0.1 } },
+        "Die Sonne liefert Licht und Wärme — die Grundlage für Solarstrom und Tageslicht.",
+        [{ label: "Liefert", wert: "Licht + Wärme" }], 1),
     ].map((t) => ({ ...t, bild: HOME_POS[t.id] })),
     bildSvg: HOME_SVG,
     bildViewBox: "0 0 400 300",
