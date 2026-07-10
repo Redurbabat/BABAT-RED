@@ -61,7 +61,10 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
   const treffer = useMemo(() => {
     if (!aktivWort) return [];
     return sucheBasis(richtung, aktivWort, 5);
-  }, [aktivWort, richtung]);
+    // lexikonBereit als Dep: wird ein Wort vor dem Laden angeklickt, muss der
+    // Treffer nach dem Bereit-Werden neu berechnen (sonst „Lexikon lädt noch …").
+    // sucheBasis liest den Modul-Cache — für den Linter „unnötig", real nötig.
+  }, [aktivWort, richtung, lexikonBereit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const woerter = useMemo(() => {
     // Text in klickbare Tokens zerlegen (Wörter vs. Rest), Kappe fürs Rendering

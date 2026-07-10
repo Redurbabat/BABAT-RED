@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 188
+## Zähler: 193
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -193,3 +193,8 @@
 186. TL-W35 · A11Y · RedLexisGraph: Voraussetzungs-Auswahl ohne Beschriftung → aria-label="Voraussetzung wählen"
 187. TL-W35 · A11Y · RedChallenges: 🗑-Löschknopf im „Abgeschlossen"-Block ohne aria-label (Zwilling in der aktiven Liste hatte eins) → aria-label="Challenge löschen"
 188. TL-W35 · A11Y · RedReader: Text-Einfüge-Textarea (Leerzustand) nur mit placeholder → aria-label="Text zum Lesen einfügen"
+189. TL-W36 · BUG · ExamService.nearestExamTitle: „heute" per UTC (toISOString) → nachts 00–02 CH zeigte eine schon vergangene Prüfung als nächste; jetzt iso() (lokal)
+190. TL-W36 · BUG · ExamService.defaultFachId: gleicher UTC-Vergleich → falsches „nächstes Fach" nachts; jetzt iso() (lokal)
+191. TL-W36 · BUG · RedRecall: recallStatistik-Memo mit Dep [db.flashcards] (in-place mutiert) → Mastery-%/„heute fällig"/Ø-Recall wurden stale; jetzt [db]
+192. TL-W36 · BUG · RedRecall: fachChips-Memo mit Dep [db.flashcards] → Fach-Filter-Zähler aktualisierten nicht bei In-Place-Änderung; jetzt [db]
+193. TL-W36 · BUG · RedReader: treffer-Memo ohne lexikonBereit → Klick vor Lexikon-Ladeschluss blieb auf „Lexikon lädt noch …" hängen; jetzt lexikonBereit als Dep

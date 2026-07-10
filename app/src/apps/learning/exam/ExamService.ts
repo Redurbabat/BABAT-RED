@@ -1,6 +1,7 @@
 import type { DB } from "../../../database/schema";
 import { notizPaare } from "../lernen/services/LernenService";
 import { leseRedOs } from "../../brain/wissen/services/WissenService";
+import { iso } from "../../../utils/date";
 
 /* Benannte Prüfungs-Konstanten (vorher als Magic Numbers verstreut). */
 export const PASS_SCORE = 70;              // ab hier gilt die Prüfung als bestanden
@@ -82,7 +83,7 @@ function terms(text: string): string[] {
 }
 
 function nearestExamTitle(db: DB, fachId: string): string | null {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = iso(new Date()); // LOKALE Tagesgrenze — Prüfungsdaten sind lokal
   const exam = (db.pruefungen || [])
     .filter((item) => item.fachId === fachId && item.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -91,7 +92,7 @@ function nearestExamTitle(db: DB, fachId: string): string | null {
 
 function defaultFachId(db: DB): string {
   const next = (db.pruefungen || [])
-    .filter((item) => item.date >= new Date().toISOString().slice(0, 10))
+    .filter((item) => item.date >= iso(new Date()))
     .sort((a, b) => a.date.localeCompare(b.date))[0]?.fachId;
   return next || (db.faecher || [])[0]?.id || "";
 }

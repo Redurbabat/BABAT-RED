@@ -73,7 +73,9 @@ export function RedRecall({ showToast, onNavigate }: {
     };
   }, []);
 
-  const stat = useMemo(() => recallStatistik(db.flashcards || []), [db.flashcards]);
+  // Dep [db] statt [db.flashcards]: der Store mutiert flashcards IN PLACE
+  // (stabile Referenz) → sonst blieben Mastery-%/„heute fällig"/Ø-Recall stale.
+  const stat = useMemo(() => recallStatistik(db.flashcards || []), [db]);
   const gami = useMemo(() => berechneGami(db), [db]);
 
   // Fächer, die überhaupt Karten haben (für die Filter-Chips)
@@ -81,7 +83,7 @@ export function RedRecall({ showToast, onNavigate }: {
     const map = new Map<string, number>();
     for (const k of db.flashcards || []) map.set(k.fachId, (map.get(k.fachId) ?? 0) + 1);
     return [...map.entries()].map(([id, n]) => ({ id, n })).sort((a, b) => b.n - a.n);
-  }, [db.flashcards]);
+  }, [db]); // [db], nicht [db.flashcards]: in-place-mutiertes Array (siehe oben)
 
   const gefiltert = fachFilter ? alleKarten.filter((k) => k.fachId === fachFilter) : alleKarten;
   const faelligRoh = fsrsFaellige(gefiltert);
