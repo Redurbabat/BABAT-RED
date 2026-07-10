@@ -45,7 +45,7 @@
 - AT-027 ✅ W6 · Länder-Vergleich (zwei Länder nebeneinander, Sieger-Markierung).
 - AT-028 ✅ W6 · Reise-Distanz (Großkreis/Haversine zwischen Hauptstädten + Flugzeit).
 - AT-029 ▢ · Zeitzonen-Anzeige beim Land.
-- AT-030 ▢ · Länder-Umriss-Rätsel („welches Land ist das?").
+- AT-030 ✅ W7 · Länder-Umriss-Rätsel (Canvas-Umriss aus Geometrie, im Welt-Quiz).
 
 ## Wissen & Lernen (offen)
 - AT-031 ✅ W5 · Flaggen-Quiz-Modus (🚩 Nur Flaggen im Welt-Quiz).

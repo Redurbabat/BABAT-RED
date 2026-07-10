@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { AtlasQuizRunner } from "./AtlasQuizRunner";
+import { AtlasUmriss } from "./AtlasUmriss";
 import { alleLaender, baueLaenderQuiz, laenderNachKontinent, leseWelt, speichereQuizErgebnis } from "../services/WeltService";
 
 /* ============================================================
@@ -51,6 +52,10 @@ export function AtlasWeltQuiz({ showToast }: { showToast: (msg: string) => void 
         quiz={quiz}
         onFertig={(r, g) => { update(speichereQuizErgebnis("_welt", r, g)); showToast(`Welt-Quiz: ${r}/${g} richtig`); }}
       />
+
+      <section className="atlas-land-block">
+        <AtlasUmriss />
+      </section>
     </div>
   );
 }

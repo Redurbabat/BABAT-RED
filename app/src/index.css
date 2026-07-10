@@ -2799,3 +2799,9 @@ html {
 .atlas-vgl-a.sieger, .atlas-vgl-b.sieger { color: #3fb950; font-weight: 700; }
 .atlas-vgl-label { padding: 10px 12px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted-c); white-space: nowrap; }
 .atlas-vgl-distanz { padding: 14px; border-radius: 12px; border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 60%, transparent); font-size: 15px; }
+
+/* Atlas Umriss-Rätsel (W7) */
+.atlas-umriss { display: flex; flex-direction: column; gap: 10px; }
+.atlas-umriss-kopf { display: flex; justify-content: space-between; align-items: baseline; }
+.atlas-umriss-kopf h3 { margin: 0; font-size: 15px; }
+.atlas-umriss-canvas { width: 100%; max-width: 340px; align-self: center; background: color-mix(in srgb, var(--panel) 70%, #05070d); border: 1px solid var(--border-c); border-radius: 12px; }
