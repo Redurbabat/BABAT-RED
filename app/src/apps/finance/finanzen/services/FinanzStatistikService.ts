@@ -16,7 +16,7 @@ export interface HeatmapZelle {
 export function ausgabenHeatmap(eintraege: FinanzEintrag[], wochen = 12, heute = new Date()): HeatmapZelle[][] {
   const proTag = new Map<string, number>();
   for (const e of eintraege) {
-    if (e.typ !== "aus" || !e.date) continue;
+    if (e.typ !== "aus" || !e.date || e.quelle === "umbuchung") continue;
     proTag.set(e.date, (proTag.get(e.date) || 0) + e.betrag);
   }
   // Ende = Sonntag der aktuellen Woche
@@ -46,7 +46,7 @@ export interface JahresvergleichMonat {
 export function jahresvergleich(eintraege: FinanzEintrag[], jahr = new Date().getFullYear()): JahresvergleichMonat[] {
   const summen = new Map<string, number>(); // "YYYY-MM" → Ausgaben
   for (const e of eintraege) {
-    if (e.typ !== "aus" || !e.date) continue;
+    if (e.typ !== "aus" || !e.date || e.quelle === "umbuchung") continue;
     const ym = e.date.slice(0, 7);
     summen.set(ym, (summen.get(ym) || 0) + e.betrag);
   }
@@ -58,6 +58,31 @@ export function jahresvergleich(eintraege: FinanzEintrag[], jahr = new Date().ge
       aktuell: Math.round(summen.get(`${jahr}-${mm}`) || 0),
       vorjahr: Math.round(summen.get(`${jahr - 1}-${mm}`) || 0),
     });
+  }
+  return out;
+}
+
+export interface JahresEinAusMonat {
+  monat: number; // 1..12
+  ein: number;
+  aus: number;
+}
+
+/** Einnahmen vs. Ausgaben je Kalendermonat eines Jahres (500er #267) —
+ * Umbuchungen ausgenommen (weder Einnahme noch Ausgabe). */
+export function jahresEinAus(eintraege: FinanzEintrag[], jahr = new Date().getFullYear()): JahresEinAusMonat[] {
+  const ein = new Map<number, number>();
+  const aus = new Map<number, number>();
+  for (const e of eintraege) {
+    if (!e.date?.startsWith(String(jahr)) || e.quelle === "umbuchung") continue;
+    const m = parseInt(e.date.slice(5, 7), 10);
+    if (!m) continue;
+    if (e.typ === "ein") ein.set(m, (ein.get(m) || 0) + e.betrag);
+    else aus.set(m, (aus.get(m) || 0) + e.betrag);
+  }
+  const out: JahresEinAusMonat[] = [];
+  for (let m = 1; m <= 12; m++) {
+    out.push({ monat: m, ein: Math.round(ein.get(m) || 0), aus: Math.round(aus.get(m) || 0) });
   }
   return out;
 }

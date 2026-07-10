@@ -32,6 +32,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
   const [note, setNote] = useState("");
   const [kontoId, setKontoId] = useState("");
   const [beleg, setBeleg] = useState("");
+  const [geteilt, setGeteilt] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [kontoFilter, setKontoFilter] = useState("");
   const [suche, setSuche] = useState("");
@@ -71,6 +72,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
     setBetragInput("");
     setNote("");
     setBeleg("");
+    setGeteilt(false);
     setEditId(null);
   }
 
@@ -80,7 +82,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
       showToast("Bitte Betrag eingeben.");
       return;
     }
-    const eintrag: NeuerFinanzEintrag = { betrag: b, typ, kat, date, note, kontoId: kontoId || undefined, beleg: beleg || undefined };
+    const eintrag: NeuerFinanzEintrag = { betrag: b, typ, kat, date, note, kontoId: kontoId || undefined, beleg: beleg || undefined, geteilt };
     if (editId) {
       update(updateEintrag(editId, eintrag));
       showToast("✅ Eintrag aktualisiert.");
@@ -124,6 +126,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
     setNote(e.note);
     setKontoId(e.kontoId || "");
     setBeleg(e.beleg || "");
+    setGeteilt(!!e.geteilt);
   }
 
   function handleDelete(id: string) {
@@ -185,6 +188,13 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             onChange={(e) => setBeleg(e.target.value)}
             title="Freitext zum Beleg — z. B. Rechnungsnummer, wofür genau (kein Upload)"
           />
+          {typ === "aus" && (
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12 }}
+              title="Rechnung 50/50 geteilt — dein Anteil wird nur angezeigt, gebucht bleibt der volle Betrag">
+              <input type="checkbox" checked={geteilt} onChange={(e) => setGeteilt(e.target.checked)} />
+              ½ geteilt
+            </label>
+          )}
           {aktiveKonten.length > 0 && (
             <select value={kontoId} onChange={(e) => setKontoId(e.target.value)}>
               <option value="">Kein Konto</option>
@@ -271,6 +281,11 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
                   <td style={{ color: e.typ === "ein" ? "#22c55e" : "#ef4444" }}>
                     {e.typ === "ein" ? "+" : "-"}
                     {formatCHF(e.betrag)}
+                    {e.geteilt && (
+                      <span style={{ fontSize: 11, color: "var(--muted-c)", marginLeft: 4 }} title="50/50 geteilt — dein Anteil">
+                        (½ {formatCHF(e.betrag / 2)})
+                      </span>
+                    )}
                   </td>
                   <td>{e.note}{e.beleg && <span title={e.beleg} style={{ cursor: "help", marginLeft: 4 }}>📎</span>}</td>
                   <td style={{ fontSize: 12, color: "var(--muted-c)" }}>

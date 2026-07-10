@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 13 / 400
+## Zähler: 18 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -39,3 +39,13 @@
 | 261 | Heatmap-Klick zeigt Tages-Buchungen | FinanzStatistik: Zelle klickbar → Tagesliste mit Ausgaben |
 | 263 | Netto-Verlauf 12 Monate (Toggle) | VermoegenPanel: 6/12-Monats-Umschalter |
 | 266 | Budget-Ampel im Nav-Badge | `ueberzogeneBudgets()` + `badge` am Budget-Nav-Eintrag (additiv) |
+
+### TA-W3 — Finanzen: Konten & Export (5 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 257 | Konto-Umbuchung als eigener Typ | `umbuchen()` schreibt Buchungs-Paar `quelle:"umbuchung"`; computeTotals/kategorienAnalyse/Heatmap/Jahresvergleich blenden Umbuchungen aus (weder Einnahme noch Ausgabe); UI in KontenManager |
+| 265 | Steuer-Export (Jahres-CSV nach Kategorien) | `steuerExport()` in FinanzExport: Jahr wählbar, Typ/Kategorie/Summe/Anzahl |
+| 267 | Einnahmen-vs-Ausgaben-Balken (Jahresansicht) | `jahresEinAus()` + Umschalter im Jahresvergleich |
+| 268 | Bargeld-Zählhilfe | Neue Komponente `BargeldZaehler.tsx` (CHF-Noten/Münzen), Abgleich mit Bar-Konto-Saldo |
+| 270 | Familien-Split „geteilt /2" | Schema additiv `FinanzEintrag.geteilt?`; Checkbox + ½-Anteil-Anzeige. Annahme: reine Anzeige, Aggregation bleibt voller Betrag |

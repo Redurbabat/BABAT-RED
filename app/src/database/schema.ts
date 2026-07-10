@@ -86,6 +86,9 @@ export interface FinanzEintrag {
   kontoId?: string;
   /** Beleg-/Detail-Notiz (nur Text, kein Upload) — optional/additiv. */
   beleg?: string;
+  /** Familien-Split (500er #270): Buchung ist 50/50 geteilt — reine Anzeige/
+   * Rechenhilfe (dein Anteil = betrag/2), KEINE Multi-User-Logik. */
+  geteilt?: boolean;
 }
 
 export type FinKontoTyp = "giro" | "spar" | "tagesgeld" | "kreditkarte" | "bar" | "wallet";

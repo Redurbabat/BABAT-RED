@@ -1,5 +1,6 @@
 import type { DB, FinKonto, FinKontoTyp } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
+import { iso } from "../../../../utils/date";
 
 export const KONTO_ICONS: Record<FinKontoTyp, string> = {
   giro: "🏦",
@@ -52,6 +53,24 @@ export function deleteKonto(id: string) {
     db.finanzen.eintraege.forEach((e) => {
       if (e.kontoId === id) e.kontoId = undefined;
     });
+  };
+}
+
+/** Konto-Umbuchung (500er #257): EIN Vorgang, der als Buchungs-PAAR mit
+ * quelle "umbuchung" gespeichert wird (Abgang + Eingang). Die Salden je Konto
+ * stimmen dadurch automatisch; computeTotals/kategorienAnalyse blenden
+ * quelle "umbuchung" aus — eine Umbuchung ist weder Einnahme noch Ausgabe. */
+export function umbuchen(vonId: string, zuId: string, betrag: number, datum?: string) {
+  return (db: DB) => {
+    const von = konten(db).find((k) => k.id === vonId);
+    const zu = konten(db).find((k) => k.id === zuId);
+    if (!von || !zu || von.id === zu.id || !(betrag > 0)) return;
+    const date = datum || iso(new Date());
+    const note = `Umbuchung ${von.name} → ${zu.name}`;
+    db.finanzen.eintraege.push(
+      { id: uid(), betrag, typ: "aus", kat: "Umbuchung", date, note, quelle: "umbuchung", kontoId: von.id },
+      { id: uid(), betrag, typ: "ein", kat: "Umbuchung", date, note, quelle: "umbuchung", kontoId: zu.id },
+    );
   };
 }
 

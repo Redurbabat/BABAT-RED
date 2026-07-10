@@ -5,7 +5,7 @@ import { formatCHF } from "../../../../utils/format";
 import type { FinKontoTyp } from "../../../../database/schema";
 import {
   saldenJeKonto, addKonto, updateKonto, toggleArchiviert, deleteKonto,
-  eintraegeOhneKonto, liquiditaet, KONTO_ICONS, KONTO_LABELS,
+  eintraegeOhneKonto, liquiditaet, umbuchen, KONTO_ICONS, KONTO_LABELS,
 } from "../services/KontenService";
 
 interface KontenManagerProps {
@@ -21,6 +21,10 @@ export function KontenManager({ showToast }: KontenManagerProps) {
   const [typ, setTyp] = useState<FinKontoTyp>("giro");
   const [startsaldo, setStartsaldo] = useState("");
   const [zeigeArchiviert, setZeigeArchiviert] = useState(false);
+  // Umbuchung (500er #257)
+  const [umVon, setUmVon] = useState("");
+  const [umZu, setUmZu] = useState("");
+  const [umBetrag, setUmBetrag] = useState("");
 
   const salden = saldenJeKonto(db);
   const aktive = salden.filter((k) => !k.konto.archiviert);
@@ -103,6 +107,34 @@ export function KontenManager({ showToast }: KontenManagerProps) {
                   <button onClick={() => handleDelete(konto.id, konto.name)} title="Löschen">✕</button>
                 </div>
               ))}
+            </div>
+          )}
+
+          {aktive.length >= 2 && (
+            <div style={{ marginTop: 12, padding: "8px 10px", borderRadius: 10, background: "var(--panel-2)" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>🔀 Umbuchung zwischen Konten</div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                <select value={umVon} onChange={(e) => setUmVon(e.target.value)} style={{ width: "auto" }} aria-label="Von Konto">
+                  <option value="">Von …</option>
+                  {aktive.map(({ konto }) => <option key={konto.id} value={konto.id}>{KONTO_ICONS[konto.typ]} {konto.name}</option>)}
+                </select>
+                →
+                <select value={umZu} onChange={(e) => setUmZu(e.target.value)} style={{ width: "auto" }} aria-label="Zu Konto">
+                  <option value="">Zu …</option>
+                  {aktive.filter(({ konto }) => konto.id !== umVon).map(({ konto }) => <option key={konto.id} value={konto.id}>{KONTO_ICONS[konto.typ]} {konto.name}</option>)}
+                </select>
+                <input type="number" step="0.01" min="0" placeholder="CHF" value={umBetrag} onChange={(e) => setUmBetrag(e.target.value)} style={{ width: 100 }} aria-label="Umbuchungs-Betrag" />
+                <button onClick={() => {
+                  const b = parseFloat(umBetrag);
+                  if (!umVon || !umZu || !(b > 0)) { showToast("Bitte beide Konten und einen Betrag wählen."); return; }
+                  update(umbuchen(umVon, umZu, b));
+                  showToast(`🔀 ${formatCHF(b)} umgebucht.`);
+                  setUmBetrag("");
+                }}>Umbuchen</button>
+              </div>
+              <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 4 }}>
+                Zählt nur in den Konto-Salden — nicht als Einnahme/Ausgabe in der Analyse.
+              </div>
             </div>
           )}
 

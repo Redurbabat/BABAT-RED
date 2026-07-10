@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { formatCHF } from "../../../../utils/format";
 import { fmtDate } from "../../../../utils/date";
-import { ausgabenHeatmap, jahresvergleich, verfuegbareJahre } from "../services/FinanzStatistikService";
+import { ausgabenHeatmap, jahresvergleich, jahresEinAus, verfuegbareJahre } from "../services/FinanzStatistikService";
 
 const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const MONATE_KURZ = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
@@ -17,6 +17,10 @@ export function FinanzStatistik() {
   // Heatmap-Klick (500er #261): gewählter Tag → Buchungsliste darunter
   const [tag, setTag] = useState<string | null>(null);
   const tagesBuchungen = tag ? eintraege.filter((e) => e.date === tag && e.typ === "aus") : [];
+  // Jahresansicht (500er #267): Ausgaben-vs-Vorjahr ODER Einnahmen-vs-Ausgaben
+  const [jahresModus, setJahresModus] = useState<"vorjahr" | "einaus">("vorjahr");
+  const einAus = jahresEinAus(eintraege, jahr);
+  const maxEinAus = Math.max(1, ...einAus.flatMap((v) => [v.ein, v.aus]));
 
   const heatmap = ausgabenHeatmap(eintraege, 12);
   const maxTag = Math.max(1, ...heatmap.flat().map((z) => z.betrag));
@@ -88,15 +92,43 @@ export function FinanzStatistik() {
       {/* Jahresvergleich */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, flexWrap: "wrap", gap: 8 }}>
         <div style={{ fontSize: 12, color: "var(--muted-c)" }}>
-          Jahresvergleich: Ausgaben {jahr}{hatVorjahr ? ` vs. ${jahr - 1}` : ""}
-          {" — "}{formatCHF(summeAktuell)}{hatVorjahr ? ` vs. ${formatCHF(summeVorjahr)}` : ""}
+          {jahresModus === "vorjahr" ? (
+            <>Jahresvergleich: Ausgaben {jahr}{hatVorjahr ? ` vs. ${jahr - 1}` : ""}
+            {" — "}{formatCHF(summeAktuell)}{hatVorjahr ? ` vs. ${formatCHF(summeVorjahr)}` : ""}</>
+          ) : (
+            <>Einnahmen vs. Ausgaben {jahr} pro Monat</>
+          )}
         </div>
-        {jahre.length > 1 && (
-          <select value={jahr} onChange={(e) => setJahr(parseInt(e.target.value, 10))} style={{ width: "auto" }}>
-            {jahre.map((j) => <option key={j} value={j}>{j}</option>)}
-          </select>
-        )}
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          <button onClick={() => setJahresModus(jahresModus === "vorjahr" ? "einaus" : "vorjahr")} style={{ fontSize: 11 }}>
+            {jahresModus === "vorjahr" ? "→ Ein vs. Aus" : "→ vs. Vorjahr"}
+          </button>
+          {jahre.length > 1 && (
+            <select value={jahr} onChange={(e) => setJahr(parseInt(e.target.value, 10))} style={{ width: "auto" }}>
+              {jahre.map((j) => <option key={j} value={j}>{j}</option>)}
+            </select>
+          )}
+        </div>
       </div>
+      {jahresModus === "einaus" && (
+        <>
+          <div style={{ display: "flex", gap: 6, alignItems: "flex-end", height: 110, overflowX: "auto" }}>
+            {einAus.map((v) => (
+              <div key={v.monat} style={{ flex: 1, minWidth: 34, textAlign: "center" }} title={`${MONATE_KURZ[v.monat - 1]}: +${formatCHF(v.ein)} / −${formatCHF(v.aus)}`}>
+                <div style={{ display: "flex", gap: 2, alignItems: "flex-end", justifyContent: "center", height: 80 }}>
+                  <div style={{ width: 9, height: `${Math.round((v.ein / maxEinAus) * 76) + (v.ein ? 4 : 0)}px`, background: "#3fb950", borderRadius: "2px 2px 0 0" }} />
+                  <div style={{ width: 9, height: `${Math.round((v.aus / maxEinAus) * 76) + (v.aus ? 4 : 0)}px`, background: "#e5534b", borderRadius: "2px 2px 0 0" }} />
+                </div>
+                <div style={{ fontSize: 10, color: "var(--muted-c)", marginTop: 3 }}>{MONATE_KURZ[v.monat - 1]}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 6 }}>
+            <span style={{ color: "#3fb950" }}>■</span> Einnahmen&nbsp;&nbsp;<span style={{ color: "#e5534b" }}>■</span> Ausgaben
+          </div>
+        </>
+      )}
+      {jahresModus === "vorjahr" && (
       <div style={{ display: "flex", gap: 6, alignItems: "flex-end", height: 110, overflowX: "auto" }}>
         {vergleich.map((v) => (
           <div key={v.monat} style={{ flex: 1, minWidth: 34, textAlign: "center" }} title={`${MONATE_KURZ[v.monat - 1]}: ${formatCHF(v.aktuell)}${hatVorjahr ? ` (Vorjahr ${formatCHF(v.vorjahr)})` : ""}`}>
@@ -110,7 +142,8 @@ export function FinanzStatistik() {
           </div>
         ))}
       </div>
-      {hatVorjahr && (
+      )}
+      {jahresModus === "vorjahr" && hatVorjahr && (
         <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 6 }}>
           <span style={{ color: "var(--accent-c)" }}>■</span> {jahr}&nbsp;&nbsp;
           <span style={{ opacity: 0.45 }}>■</span> {jahr - 1}

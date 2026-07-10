@@ -32,6 +32,7 @@ export interface NeuerFinanzEintrag {
   note: string;
   kontoId?: string;
   beleg?: string;
+  geteilt?: boolean;
 }
 
 export function addEintrag(input: NeuerFinanzEintrag) {
@@ -46,6 +47,7 @@ export function addEintrag(input: NeuerFinanzEintrag) {
       quelle: "manuell",
       kontoId: input.kontoId || undefined,
       beleg: input.beleg?.trim() || undefined,
+      geteilt: input.geteilt || undefined,
     };
     db.finanzen.eintraege.push(eintrag);
     // Nutzer-Wahl merken: künftige Vorschläge (CSV-Import & Auto-Kategorie) lernen dazu.
@@ -78,6 +80,7 @@ export function updateEintrag(id: string, patch: Partial<NeuerFinanzEintrag>) {
     if (patch.note !== undefined) e.note = patch.note;
     if (patch.kontoId !== undefined) e.kontoId = patch.kontoId || undefined;
     if (patch.beleg !== undefined) e.beleg = patch.beleg.trim() || undefined;
+    if (patch.geteilt !== undefined) e.geteilt = patch.geteilt || undefined;
     if (patch.kat !== undefined && patch.kat) {
       e.kat = patch.kat;
       lerneKategorie(e.note, patch.kat)(db);
@@ -119,10 +122,13 @@ export interface FinanzenTotals {
 }
 
 export function computeTotals(eintraege: FinanzEintrag[]): FinanzenTotals {
-  const einnahmen = eintraege
+  // Umbuchungen zwischen eigenen Konten (500er #257) sind weder Einnahme noch
+  // Ausgabe — sie zählen nur in den Konto-Salden (KontenService), nicht hier.
+  const relevant = eintraege.filter((e) => e.quelle !== "umbuchung");
+  const einnahmen = relevant
     .filter((e) => e.typ === "ein")
     .reduce((s, e) => s + e.betrag, 0);
-  const ausgaben = eintraege
+  const ausgaben = relevant
     .filter((e) => e.typ === "aus")
     .reduce((s, e) => s + e.betrag, 0);
   return { einnahmen, ausgaben, bilanz: einnahmen - ausgaben };
@@ -137,7 +143,7 @@ export interface KategorieSumme {
 
 export function kategorienAnalyse(eintraege: FinanzEintrag[], monatPrefix?: string): KategorieSumme[] {
   const relevant = eintraege.filter(
-    (e) => e.typ === "aus" && (!monatPrefix || e.date?.startsWith(monatPrefix))
+    (e) => e.typ === "aus" && e.quelle !== "umbuchung" && (!monatPrefix || e.date?.startsWith(monatPrefix))
   );
   const total = relevant.reduce((s, e) => s + e.betrag, 0);
   const map = new Map<string, number>();

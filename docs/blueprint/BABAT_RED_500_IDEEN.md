@@ -283,7 +283,7 @@
 254. ⚡ Wiederkehrend: „übersprungen diesen Monat"-Option ✅ TA-W2
 255. ⚡ Beträge: CHF-Formatierung überall konsistent (de-CH) ✅ TA-W1
 256. 🏗 Sparziel: Foto/Emoji + Zieldatum-Prognose („bei 200/Mt: Mai 27") ✅ TA-W2
-257. ⚡ Konto-Umbuchung als eigener Typ (heute 2 Buchungen?)
+257. ⚡ Konto-Umbuchung als eigener Typ (heute 2 Buchungen?) ✅ TA-W3
 258. ⚡ Suche in Buchungen (Text/Betrag) ✅ TA-W1
 259. 🏗 Monats-Abschluss-Ritual: Karte „Monat abschließen" mit Zusammenfassung → Notiz
 260. ⚡ Beleg-Notiz-Feld je Buchung (kein Upload, nur Text) ✅ TA-W1
@@ -291,12 +291,12 @@
 262. 🏗 Abo-Radar: Kündigungsfristen-Feld + Erinnerung 30 Tage vorher
 263. ⚡ Netto-Verlauf: 12 Monate statt 6 (Toggle) ✅ TA-W2
 264. ⚡ Kredit: Sondertilgung eintragen (Plan neu rechnen)
-265. 🏗 Steuer-Export: Jahres-CSV nach Kategorien gruppiert
+265. 🏗 Steuer-Export: Jahres-CSV nach Kategorien gruppiert ✅ TA-W3
 266. ⚡ Budget-Ampel im Nav-Badge (rot bei >100 %) ✅ TA-W2
-267. ⚡ Einnahmen vs Ausgaben-Balken pro Monat (Jahresansicht)
-268. 🏗 Bargeld-Zählhilfe (Münzen/Noten-Rechner → Konto-Abgleich)
+267. ⚡ Einnahmen vs Ausgaben-Balken pro Monat (Jahresansicht) ✅ TA-W3
+268. 🏗 Bargeld-Zählhilfe (Münzen/Noten-Rechner → Konto-Abgleich) ✅ TA-W3
 269. ⚡ Duplikat-Warnung manueller Buchungen (gleicher Tag+Betrag+Text) ✅ TA-W1
-270. 🏗 Familien-Split: Buchung markieren „geteilt /2" (nur Rechnung, kein Multi-User)
+270. 🏗 Familien-Split: Buchung markieren „geteilt /2" (nur Rechnung, kein Multi-User) ✅ TA-W3
 271. ⚡ MINT-Analyse: Kontext-Chip zeigt, welche Daten mitgegeben wurden (Transparenz)
 272. ⚡ Investitionen: Einstandswert vs aktuell manuell nachführen (kein Live-Kurs nötig)
 273. 🔮 CSV-Regeln teilen (Export der Kategorie-Regeln)
