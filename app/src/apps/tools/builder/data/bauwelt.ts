@@ -1,9 +1,15 @@
 import type { SzeneModell, SzeneTeil } from "../../../universe/explorer3d/typen";
+import type { SzeneForm } from "../../../universe/explorer3d/formGeometrie";
 
-/* 🏗 RED Builder — Bauen · Materialien · Fabrik (schematisch, lehrreich). */
+/* 🏗 RED Builder — Bauen · Materialien · Fabrik als echtes 3D-Modell (Canvas 2D). */
 
-const T = (id: string, label: string, x: number, y: number, z: number, farbe: string, schichtId: string, text: string, fakten: { label: string; wert: string }[], groesse = 1): SzeneTeil =>
-  ({ id, label, pos: { x, y, z }, farbe, schichtId, groesse, inhalt: { text, fakten, quizFachId: null } });
+const T = (
+  id: string, label: string, x: number, y: number, z: number, farbe: string,
+  schichtId: string, form: SzeneForm, text: string,
+  fakten: { label: string; wert: string }[] = [], groesse = 1,
+): SzeneTeil => ({ id, label, pos: { x, y, z }, farbe, schichtId, groesse, form, inhalt: { text, fakten, quizFachId: null } });
+
+const RAD = Math.PI / 2;
 
 export function baueBauwelt(): SzeneModell {
   return {
@@ -15,35 +21,48 @@ export function baueBauwelt(): SzeneModell {
       { id: "fabrik", label: "Produktionskette", farbe: "#a3e635" },
     ],
     teile: [
-      T("beton", "🧱 Beton", -0.6, -0.4, 0.2, "#94a3b8", "material",
+      // — Materialien (Stapel) —
+      T("beton", "🧱 Beton", -0.62, 0.28, 0.2, "#94a3b8", "material",
+        { art: "box", masse: { x: 0.1, y: 0.08, z: 0.1 } },
         "Zement, Sand, Kies und Wasser — druckfest, mit Stahl kombiniert auch zugfest.",
         [{ label: "Stärke", wert: "Druck" }], 1),
-      T("stahl", "🔩 Stahl", -0.5, -0.05, -0.15, "#cbd5e1", "material",
-        "Fest und zugbelastbar — Bewehrung im Beton und Tragwerk großer Bauten.",
+      T("stahl", "🔩 Stahlträger", -0.5, 0.24, -0.18, "#cbd5e1", "material",
+        { art: "box", masse: { x: 0.28, y: 0.03, z: 0.03 } },
+        "Fest und zugbelastbar — Bewehrung im Beton und Tragwerk grosser Bauten.",
         [{ label: "Stärke", wert: "Zug" }], 1),
-      T("holz", "🪵 Holz", -0.65, 0.25, 0.1, "#a16207", "material",
+      T("holz", "🪵 Holzbalken", -0.66, 0.1, 0.06, "#a16207", "material",
+        { art: "zylinder", masse: { r: 0.03, h: 0.26 }, dreh: { z: RAD } },
         "Nachwachsend, leicht und tragfähig — bindet CO₂ und ist gut zu bearbeiten.",
         [{ label: "Vorteil", wert: "nachhaltig" }], 0.9),
-      T("daemmung", "🧊 Dämmung", -0.35, 0.45, -0.1, "#e2e8f0", "material",
+      T("daemmung", "🧊 Dämmung", -0.34, 0.28, 0.24, "#e2e8f0", "material",
+        { art: "box", masse: { x: 0.12, y: 0.05, z: 0.1 } },
         "Hält Wärme im Haus — spart Energie und Heizkosten.",
         [{ label: "Nutzen", wert: "Energie sparen" }], 0.85),
-      T("fundament", "🏗 Fundament", 0.1, -0.45, 0.2, "#64748b", "bau",
+      // — Bauteil (kleines Haus) —
+      T("fundament", "🏗 Fundament", 0.12, 0.32, 0, "#64748b", "bau",
+        { art: "box", masse: { x: 0.3, y: 0.03, z: 0.28 } },
         "Trägt das ganze Gebäude und verteilt die Last in den Boden.",
         [{ label: "Aufgabe", wert: "Last verteilen" }], 1.2),
-      T("wand", "🧱 Tragwand", 0.25, -0.1, -0.15, "#9ca3af", "bau",
+      T("wand", "🧱 Tragwand", 0.12, 0.12, 0, "#9ca3af", "bau",
+        { art: "box", masse: { x: 0.28, y: 0.16, z: 0.26 } },
         "Trägt Decken und Dach — Öffnungen brauchen Stürze als Überbrückung.",
         [{ label: "Trägt", wert: "Decke/Dach" }], 1),
-      T("dach", "🏠 Dach", 0.1, 0.35, 0.15, "#78716c", "bau",
+      T("dach", "🏠 Dach", 0.12, -0.06, 0, "#78716c", "bau",
+        { art: "box", masse: { x: 0.32, y: 0.04, z: 0.3 }, dreh: { z: RAD * 0.05 } },
         "Schützt vor Wetter — die Neigung leitet Regen und Schnee ab.",
         [{ label: "Schützt vor", wert: "Wetter" }], 1),
-      T("erz", "⛏ Erz → Stahl", 0.55, -0.35, 0.25, "#a3e635", "fabrik",
+      // — Fabrik-Kette —
+      T("erz", "⛏ Erz → Stahl", 0.62, 0.28, 0.24, "#a3e635", "fabrik",
+        { art: "kugel", masse: { r: 0.06 } },
         "Erste Stufe der Kette: Aus Eisenerz wird im Hochofen Stahl.",
         [{ label: "Schritt", wert: "1 · Rohstoff" }], 0.9),
-      T("motor", "⚙️ Stahl → Motor", 0.6, 0.0, -0.1, "#84cc16", "fabrik",
+      T("motor", "⚙️ Stahl → Motor", 0.68, 0.12, -0.12, "#84cc16", "fabrik",
+        { art: "zylinder", masse: { r: 0.06, h: 0.08 }, dreh: { z: RAD } },
         "Zweite Stufe: Aus Stahl werden Teile und Motoren gefertigt.",
         [{ label: "Schritt", wert: "2 · Bauteil" }], 0.9),
-      T("auto", "🚗 Motor → Auto", 0.5, 0.35, 0.1, "#65a30d", "fabrik",
-        "Endstufe: Aus vielen Teilen entsteht am Fließband ein Auto. KI optimiert den Durchsatz.",
+      T("auto", "🚗 Motor → Auto", 0.58, -0.04, 0.1, "#65a30d", "fabrik",
+        { art: "box", masse: { x: 0.14, y: 0.05, z: 0.08 } },
+        "Endstufe: Aus vielen Teilen entsteht am Fliessband ein Auto. KI optimiert den Durchsatz.",
         [{ label: "Schritt", wert: "3 · Produkt" }], 0.9),
     ],
     hinweis: "RED Builder ist ein schematischer Lern-Explorer.",
