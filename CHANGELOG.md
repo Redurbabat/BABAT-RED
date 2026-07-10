@@ -5,6 +5,18 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## Tag-Session Phase 3 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🏋️ RED Gym: 14 → 30 Übungen** (Dips, Latzug, Face Pulls, Schrägbank, Goblet
+  Squat, Beinpresse, Bulgarian Split Squat, Kettlebell Swing u. a.) — je Technik,
+  typische Fehler, Profi-Tipp.
+- **📈 Progressions-Chart** in der Übungs-Detailseite: geschätzter 1RM (Epley) über
+  die Zeit, ab 2 geloggten Einheiten; Körpergewichts-Übungen zeigen Wiederholungen.
+  Erster Recharts-Chart nach REGEL 35 — gemeinsames Theme in
+  `components/standard/chartTheme.ts` (alle künftigen Charts nutzen diese Quelle).
+- Supabase-Trainings-Log und 3D-Übungsansicht bewusst NICHT gebaut (A4.5 —
+  Betreiber-Entscheid nötig; keine 3D-Modelle im Repo).
+
 ## Tag-Session Phase 1+2 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **Constitution (A7):** „RED REDUR"-Bypass aufgehoben (Sicherheits-/Review-Regeln

@@ -4,6 +4,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { fmtDate } from "../../../utils/date";
 import { GYM_UEBUNGEN, epley1RM, type GymUebung } from "./data/uebungen";
 import { addGymLog, bestwert, leseGymLogs, loescheGymLog, verlaufFuer } from "./services/GymService";
+import { GymVerlaufChart } from "./components/GymVerlaufChart";
 
 /* ============================================================
  * 🏋️ RED Gym (Nachtschicht Block 5) — Health bekommt Muskeln:
@@ -95,6 +96,7 @@ function UebungDetail({ u, onZurueck }: { u: GymUebung; onZurueck: () => void })
         {u.fehler.map((f, i) => <li key={i}>{f}</li>)}
       </ul>
       <p style={{ margin: "12px 0 0", fontSize: 13.5 }}>💡 <strong>Tipp:</strong> {u.tipp}</p>
+      <GymVerlaufChart db={db} uebungId={u.id} />
       {verlauf.length > 0 && (
         <>
           <h4 style={{ margin: "14px 0 6px" }}>📈 Deine letzten Einheiten</h4>

@@ -33,6 +33,10 @@
 | Schritt | Status | Datum | Notiz |
 |---|---|---|---|
 | Basis-Gym: 14 Übungen, 1RM (Epley), Pausen-Timer, lokales Log | ✅ | 2026-07-10 | Block 5 — health/gym, redOs.gym |
+| 30 Übungen (16 Ausbau: Dips/Latzug/Face Pulls/Beinpresse/KB-Swing …) | ✅ | 2026-07-10 | Tag-Session — data/uebungen.ts |
+| Progressions-Chart (Recharts + chartTheme, ≈1RM über Zeit) | ✅ | 2026-07-10 | GymVerlaufChart in der Übungs-Detailseite, ab 2 Logs; Körpergewichts-Übungen zeigen Wdh |
+| Trainings-Log → Supabase | ⛔ | 2026-07-10 | A4.5: Supabase-Schema nur mit Betreiber-Entscheid — lokal bleibt der Stand |
+| 3D-Übungsansicht (Three.js/R3F) | ⛔ | 2026-07-10 | keine Übungs-3D-Modelle im Repo — Asset-/Kosten-Entscheid des Betreibers |
 
 ## Phase 4 — Learning-Inhalte
 | Schritt | Status | Datum | Notiz |
