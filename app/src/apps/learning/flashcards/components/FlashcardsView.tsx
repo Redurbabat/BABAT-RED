@@ -17,7 +17,17 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
   const [back, setBack] = useState("");
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [fachFilter, setFachFilter] = useState<string>("alle");
+  // 500er #157: Handoff aus Schule/Prüfungen — startet direkt im Fach-Filter
+  const [fachFilter, setFachFilter] = useState<string>(() => {
+    try {
+      const start = localStorage.getItem("redOs.kartenFachStart");
+      if (start) {
+        localStorage.removeItem("redOs.kartenFachStart");
+        return start;
+      }
+    } catch { /* Komfort — normal starten */ }
+    return "alle";
+  });
   const [bibOffen, setBibOffen] = useState(false);
   const [dupOk, setDupOk] = useState(false); // 500er #180: Duplikat 1× bestätigen
 

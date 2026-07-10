@@ -169,31 +169,31 @@
 150. 🔮 PDF-Text-Import via Stirling-Sidecar (OCR-Route existiert)
 
 ## G · Schule & Prüfungen (151–175)
-151. ⚡ Prüfungs-Countdown auch als Dashboard-Widget
-152. ⚡ Noten-Ziel je Fach (Soll vs Ist-Schnitt farbig)
-153. 🏗 Lernplan-Generator: Tage bis Prüfung × Kartenzahl → Tagespensum
-154. ⚡ Hausaufgaben: wiederkehrende (jede Woche Mathe) als Vorlage
-155. ⚡ Stundenplan: aktueller Tag hervorgehoben + „Jetzt"-Linie
-156. 🏗 Fach-Farben konsistent in Kalender/Karten/Prüfungen durchziehen
-157. ⚡ Prüfung → direkt zugehörige Karten-Session starten (fachId-Filter)
-158. ⚡ Notenrechner: „Was brauche ich für die 5?" (Zielnote-Rechner)
+151. ⚡ Prüfungs-Countdown auch als Dashboard-Widget ✅ existiert (Countdown-Widget aus W1, Bereich A #7)
+152. ⚡ Noten-Ziel je Fach (Soll vs Ist-Schnitt farbig) ✅ TL-W4
+153. 🏗 Lernplan-Generator: Tage bis Prüfung × Kartenzahl → Tagespensum ✅ existiert (Prüfungs-Coach rechnet Karten/Tag)
+154. ⚡ Hausaufgaben: wiederkehrende (jede Woche Mathe) als Vorlage ✅ TL-W4
+155. ⚡ Stundenplan: aktueller Tag hervorgehoben + „Jetzt"-Linie ✅ TL-W4
+156. 🏗 Fach-Farben konsistent in Kalender/Karten/Prüfungen durchziehen ✅ TL-W4 (Schule-seitig: HA+Prüfungen; Kalender = andere Domäne)
+157. ⚡ Prüfung → direkt zugehörige Karten-Session starten (fachId-Filter) ✅ TL-W4
+158. ⚡ Notenrechner: „Was brauche ich für die 5?" (Zielnote-Rechner) ✅ TL-W4
 159. 🏗 Abwesenheits-Tracker (verpasste Lektionen je Fach)
-160. ⚡ Semester-Archiv: alte Semester einklappen statt mischen
-161. ⚡ Prüfungs-Ergebnis nachtragen erinnert automatisch (Erinnerung +1 Tag)
+160. ⚡ Semester-Archiv: alte Semester einklappen statt mischen ✅ TL-W4
+161. ⚡ Prüfungs-Ergebnis nachtragen erinnert automatisch (Erinnerung +1 Tag) ✅ TL-W4
 162. 🏗 Lernstoff-Kapitel als Graph-Knoten (tests-Kanten, Muster LX-014)
-163. ⚡ Karten je Fach zählen in Fach-Kachel
-164. ⚡ ICS-Export der Prüfungen (ladeIcsHerunter existiert)
-165. 🏗 Eltern/Lehrer-Report: Monats-PDF light (md-Export)
+163. ⚡ Karten je Fach zählen in Fach-Kachel ✅ TL-W4
+164. ⚡ ICS-Export der Prüfungen (ladeIcsHerunter existiert) ✅ TL-W4
+165. 🏗 Eltern/Lehrer-Report: Monats-PDF light (md-Export) ✅ TL-W4
 166. ⚡ Pruefungscoach: letzte Quote je Fach anzeigen
 167. ⚡ Fächer archivieren statt löschen
 168. 🏗 Formel-Sammlung je Fach (Markdown-Notizen verknüpft, Filter #formel)
-169. ⚡ Klausur-Simulation: n Zufallskarten unter Zeit (exam existiert → verlinken)
+169. ⚡ Klausur-Simulation: n Zufallskarten unter Zeit (exam existiert → verlinken) ✅ TL-W4
 170. ⚡ Fach-Icon-Auswahl
 171. 🔮 Berufsschul-NIN-Modul: offizielle Lernziele als Seed-Paket kuratieren
 172. ⚡ Hausaufgaben-Fällig-Badge in Nav (badge?-Muster)
-173. 🏗 Wochen-Review Schule: was lief, was steht an (So-Karte)
-174. ⚡ Prüfungen: Gewichtung sichtbar im Schnitt-Tooltip
-175. ⚡ Noten-Import CSV (Zeugnis abtippen erspart)
+173. 🏗 Wochen-Review Schule: was lief, was steht an (So-Karte) ✅ TL-W4
+174. ⚡ Prüfungen: Gewichtung sichtbar im Schnitt-Tooltip ✅ TL-W4
+175. ⚡ Noten-Import CSV (Zeugnis abtippen erspart) ✅ TL-W4
 
 ## H · Recall & Karten (176–200)
 176. ⚡ Karten-Editor: Vorder/Rückseite tauschen-Knopf ✅ W10

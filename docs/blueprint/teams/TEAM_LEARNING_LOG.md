@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 25
+## Zähler: 42
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -30,3 +30,20 @@
 23. TL-W3 · #121 · Grammatik-Studio: Übungs-Quote hebt die Knoten-Mastery im Lern-Netz (`hebeMastery`, nur anheben)
 24. TL-W3 · #125 · Lern-Graph: 🧪 Schul-Prüfungen einlesen (je Fach ein Thema-Knoten + tests-Kanten, idempotent)
 25. TL-W3 · #123 · Lern-Graph: Community-Seed-Vorstufe — Export trägt Name + Datum (Rest bleibt Future/Entscheid)
+26. TL-W4 · #152 · Schule: 🎯 Noten-Ziel je Fach farbig in der Kachel (Soll vs Ist, grün/gelb/rot)
+27. TL-W4 · #154 · Schule: 🔁 Hausaufgaben-Vorlagen (📌 merken, 1-Klick wieder anlegen +7 Tage, lokal Cap 8)
+28. TL-W4 · #155 · Schule: Stundenplan hebt den heutigen Tag hervor („heute"-Badge + Akzent-Rahmen)
+29. TL-W4 · #156 · Schule: Fach-Farben konsistent an Hausaufgaben- und Prüfungs-Zeilen (Kalender = fremde Domäne, dort offen)
+30. TL-W4 · #157 · Schule: 🃏 „Karten üben" an jeder Prüfung — springt mit Fach-Filter in die Lernkarten (Handoff)
+31. TL-W4 · #158 · Schule: Zielnoten-Schnellchips („Was brauche ich für die 5?" in 1 Klick)
+32. TL-W4 · #160 · Schule: Semester-Archiv — alte Semester eingeklappt, neuestes offen
+33. TL-W4 · #161 · Schule: Prüfung anlegen erzeugt automatisch Erinnerung „Ergebnis nachtragen" (+1 Tag, 17:00)
+34. TL-W4 · #163 · Schule: 🃏 Karten-Anzahl je Fach in der Fach-Kachel
+35. TL-W4 · #164 · Schule: 📅 ICS-Export der anstehenden Prüfungen (ladeIcsHerunter wiederverwendet)
+36. TL-W4 · #165 · Schule: 📄 Eltern/Lehrer-Report als Markdown-Download (Gesamt + je Fach alle Noten)
+37. TL-W4 · #169 · Schule: 🎓 Klausur-Simulation (RED Exam) direkt aus den Prüfungen verlinkt
+38. TL-W4 · #173 · Schule: 🗓 Wochen-Review-Karte am Wochenende (neue Noten, fällige HA, Prüfungen nächste Woche)
+39. TL-W4 · #174 · Schule: Schnitt-Tooltip zeigt die Gewichtungs-Rechnung (Summe ÷ Gewichte, Dispens-Hinweis)
+40. TL-W4 · #175 · Schule: 📥 Noten-Import als Liste (wert;gewichtung;titel;datum — Zeugnis abtippen erspart)
+41. TL-W4 · kuratiert · SchuleView (565 Z.) nach REGEL 33.3 in 3 Dateien aufgeteilt (Noten/Woche/Listen) — nichts entfernt
+42. TL-W4 · kuratiert · Schule: aria-labels + aria-pressed an allen Modus-/Lösch-/Checkbox-Elementen (A11y)
