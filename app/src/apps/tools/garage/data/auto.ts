@@ -14,50 +14,65 @@ const T = (
 
 const RAD = Math.PI / 2;
 
-/* 🖼 Selbst gezeichnete Auto-Illustration (Seitenansicht, kein Foto/Fremdbild). */
+/* 🖼 Selbst gezeichnete Auto-Illustration (Seitenansicht, realistisch schattiert,
+ * kein Foto/Fremdbild). Metallic-Lack mit Glanzkante, Glas-Reflexe, Alufelgen
+ * mit Bremsscheibe, Chromleisten und weichem Bodenschatten. */
 const AUTO_SVG = `
 <defs>
   <linearGradient id="karo" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#f97070"/><stop offset="0.5" stop-color="#e23b3b"/><stop offset="1" stop-color="#a11d1d"/>
+    <stop offset="0" stop-color="#ff9a9a"/><stop offset="0.16" stop-color="#f36b6b"/><stop offset="0.5" stop-color="#df3535"/><stop offset="0.82" stop-color="#b21f1f"/><stop offset="1" stop-color="#7d1414"/>
   </linearGradient>
-  <linearGradient id="glas" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#dcefff"/><stop offset="1" stop-color="#7fb0d8"/>
-  </linearGradient>
-  <radialGradient id="reifen" cx="0.5" cy="0.5" r="0.5">
-    <stop offset="0.45" stop-color="#2b2b30"/><stop offset="0.75" stop-color="#141417"/><stop offset="1" stop-color="#0a0a0c"/>
-  </radialGradient>
-  <radialGradient id="felge" cx="0.5" cy="0.5" r="0.5">
-    <stop offset="0" stop-color="#e7ecf2"/><stop offset="1" stop-color="#8a95a3"/>
-  </radialGradient>
+  <linearGradient id="karoLow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f1a1a"/><stop offset="1" stop-color="#4d0d0d"/></linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="glas" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#eaf6ff"/><stop offset="0.5" stop-color="#a9cde8"/><stop offset="1" stop-color="#5f89ad"/></linearGradient>
+  <radialGradient id="reifen" cx="0.42" cy="0.4" r="0.62"><stop offset="0.5" stop-color="#33333a"/><stop offset="0.78" stop-color="#17171b"/><stop offset="1" stop-color="#070709"/></radialGradient>
+  <radialGradient id="alu" cx="0.4" cy="0.36" r="0.7"><stop offset="0" stop-color="#f4f7fb"/><stop offset="0.55" stop-color="#c2cad6"/><stop offset="1" stop-color="#6c7683"/></radialGradient>
+  <radialGradient id="disc" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#9aa2ad"/><stop offset="1" stop-color="#4c525c"/></radialGradient>
+  <radialGradient id="lampe" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#fff4c0"/><stop offset="1" stop-color="#d7b23a"/></radialGradient>
+  <filter id="weich" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
 </defs>
-<ellipse cx="200" cy="200" rx="165" ry="16" fill="#000" opacity="0.32"/>
-<path d="M40,158 Q40,140 66,136 L104,132 Q118,102 152,96 L236,95 Q270,100 286,132 L338,140 Q362,146 362,166 L362,180 Q362,188 352,188 L52,188 Q40,188 40,178 Z" fill="url(#karo)" stroke="#7c1414" stroke-width="1.5"/>
-<path d="M126,130 Q150,104 176,103 L226,103 Q252,106 262,130 Z" fill="url(#glas)" stroke="#5b8bb0" stroke-width="1.2"/>
-<line x1="192" y1="104" x2="192" y2="130" stroke="#5b8bb0" stroke-width="2"/>
-<path d="M52,170 L338,170" stroke="#7c1414" stroke-width="1" opacity="0.5"/>
-<rect x="200" y="140" width="2.5" height="44" rx="1" fill="#7c1414" opacity="0.6"/>
-<rect x="176" y="150" width="16" height="4" rx="2" fill="#2b0d0d" opacity="0.7"/>
-<ellipse cx="52" cy="156" rx="9" ry="7" fill="#fff2b0" stroke="#d9b93a" stroke-width="1.2"/>
-<ellipse cx="352" cy="156" rx="7" ry="6" fill="#ff7676" stroke="#b02525" stroke-width="1"/>
-<g>
-  <circle cx="116" cy="188" r="36" fill="url(#reifen)"/>
-  <circle cx="116" cy="188" r="19" fill="url(#felge)"/>
-  <circle cx="116" cy="188" r="5" fill="#5c6473"/>
-  <g stroke="#7c8695" stroke-width="3">
-    <line x1="116" y1="171" x2="116" y2="205"/><line x1="99" y1="188" x2="133" y2="188"/>
-    <line x1="104" y1="176" x2="128" y2="200"/><line x1="128" y1="176" x2="104" y2="200"/>
-  </g>
-</g>
-<g>
-  <circle cx="292" cy="188" r="36" fill="url(#reifen)"/>
-  <circle cx="292" cy="188" r="19" fill="url(#felge)"/>
-  <circle cx="292" cy="188" r="5" fill="#5c6473"/>
-  <g stroke="#7c8695" stroke-width="3">
-    <line x1="292" y1="171" x2="292" y2="205"/><line x1="275" y1="188" x2="309" y2="188"/>
-    <line x1="280" y1="176" x2="304" y2="200"/><line x1="304" y1="176" x2="280" y2="200"/>
-  </g>
-</g>
-<path d="M158,188 Q116,120 74,164" fill="none" stroke="#7c1414" stroke-width="2" opacity="0.35"/>
+<ellipse cx="204" cy="202" rx="168" ry="15" fill="#000" opacity="0.34" filter="url(#weich)"/>
+<!-- Karosserie-Unterschatten -->
+<path d="M40,168 C40,150 48,146 60,144 L300,138 C340,142 356,150 358,164 L358,182 C358,187 354,189 348,189 L52,189 C44,189 40,185 40,178 Z" fill="url(#karoLow)"/>
+<!-- Hauptkarosserie -->
+<path d="M40,166 C40,149 49,145 61,143 L104,139 C112,137 116,135 122,132 L150,103 C158,96 166,93 178,92 L240,92 C257,93 267,99 275,112 L300,137 C341,141 356,150 358,163 L358,172 C358,177 354,179 349,179 L51,179 C44,179 40,176 40,170 Z" fill="url(#karo)" stroke="#6f1212" stroke-width="1.4"/>
+<!-- Glanzkante oben -->
+<path d="M126,128 L152,102 C160,95 168,93 178,92.5 L240,92.5 C252,93.4 260,97 267,107" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="0.5"/>
+<!-- Sicke / Character-Line -->
+<path d="M62,150 L300,150" stroke="#fff" stroke-width="1.4" opacity="0.28"/>
+<path d="M62,153 L300,153" stroke="#5c0f0f" stroke-width="1.2" opacity="0.4"/>
+<!-- Fenster (Greenhouse) mit Reflex -->
+<path d="M130,130 L153,105 C160,99 167,97 177,97 L235,97 C247,98 253,102 259,111 L270,130 Z" fill="url(#glas)" stroke="#3f6484" stroke-width="1.4"/>
+<path d="M138,128 L156,106 L176,124 Z" fill="#fff" opacity="0.28"/>
+<path d="M198,100 L214,100 L228,128 L212,128 Z" fill="#fff" opacity="0.16"/>
+<!-- B-Säule + Chromrahmen -->
+<rect x="196" y="99" width="5" height="31" rx="1" fill="#2b3a47"/>
+<path d="M130,131 L270,131" stroke="#dfe7ee" stroke-width="2" opacity="0.85"/>
+<!-- Türspalt + Griff -->
+<path d="M204,132 L204,178" stroke="#5c0f0f" stroke-width="1.4" opacity="0.6"/>
+<rect x="176" y="146" width="18" height="5" rx="2.5" fill="#e8edf2" stroke="#9aa4b1" stroke-width="0.6"/>
+<!-- Seitenspiegel -->
+<path d="M126,120 q-10,-2 -12,8 q10,3 14,-2 Z" fill="#c0322f"/>
+<!-- Schweller (dunkel) -->
+<rect x="70" y="172" width="266" height="9" rx="3" fill="#2a0c0c" opacity="0.55"/>
+<!-- Scheinwerfer + Rücklicht -->
+<g><ellipse cx="50" cy="150" rx="11" ry="9" fill="url(#lampe)" stroke="#c79f2c" stroke-width="1.2"/><ellipse cx="50" cy="150" rx="4" ry="3.4" fill="#fff"/></g>
+<rect x="344" y="142" width="14" height="12" rx="3" fill="#ff5a5a" stroke="#a11d1d" stroke-width="1"/><rect x="346" y="145" width="10" height="3" rx="1" fill="#ffd0d0"/>
+<!-- Radkästen (Schatten) -->
+<path d="M150,181 A38,38 0 0 0 74,178" fill="#1a0606" opacity="0.5"/>
+<path d="M330,181 A38,38 0 0 0 254,178" fill="#1a0606" opacity="0.5"/>
+${[116, 300].map((cx) => `
+  <g>
+    <circle cx="${cx}" cy="184" r="37" fill="url(#reifen)"/>
+    <circle cx="${cx}" cy="184" r="37" fill="none" stroke="#000" stroke-width="2" opacity="0.5"/>
+    <circle cx="${cx}" cy="184" r="26" fill="url(#disc)"/>
+    <circle cx="${cx}" cy="184" r="22" fill="url(#alu)"/>
+    ${Array.from({ length: 6 }, (_, i) => { const a = (Math.PI * 2 * i) / 6; return `<path d="M${cx},184 L${(cx + Math.cos(a) * 21).toFixed(1)},${(184 + Math.sin(a) * 21).toFixed(1)} L${(cx + Math.cos(a + 0.28) * 20).toFixed(1)},${(184 + Math.sin(a + 0.28) * 20).toFixed(1)} Z" fill="#e7ecf2" stroke="#8a95a3" stroke-width="0.6"/>`; }).join("")}
+    <circle cx="${cx}" cy="184" r="6.5" fill="#5c6473" stroke="#cdd4dc" stroke-width="1.4"/>
+    <circle cx="${(cx - 9).toFixed(0)}" cy="176" r="8" fill="#fff" opacity="0.12"/>
+  </g>`).join("")}
+<!-- Lack-Reflex-Streifen -->
+<path d="M70,142 L300,138" stroke="url(#sheen)" stroke-width="3" opacity="0.7"/>
 `;
 
 const AUTO_POS: Record<string, { x: number; y: number }> = {

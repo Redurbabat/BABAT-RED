@@ -12,33 +12,42 @@ const T = (
 
 const RAD = Math.PI / 2;
 
-/* 🖼 Selbst gezeichnete Werkstatt-Illustration (Lochwand + Werkbank, kein Foto). */
+/* 🖼 Selbst gezeichnete Werkstatt-Illustration (Lochwand + Werkbank, realistisch
+ * schattiert mit Metall-/Holz-Verläufen und Glanzlichtern, kein Foto). */
 const WERK_SVG = `
 <defs>
-  <linearGradient id="wand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3a4a"/><stop offset="1" stop-color="#222a36"/></linearGradient>
-  <linearGradient id="holz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a3c"/><stop offset="1" stop-color="#7f5222"/></linearGradient>
-  <linearGradient id="metall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe5ec"/><stop offset="1" stop-color="#9aa4b1"/></linearGradient>
+  <linearGradient id="wand" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#37455a"/><stop offset="1" stop-color="#1e2632"/></linearGradient>
+  <linearGradient id="holz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a48"/><stop offset="0.5" stop-color="#a56f30"/><stop offset="1" stop-color="#734a1e"/></linearGradient>
+  <linearGradient id="metall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset="0.5" stop-color="#c3cbd6"/><stop offset="1" stop-color="#8a95a3"/></linearGradient>
+  <linearGradient id="chrom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.5" stop-color="#aeb8c4"/><stop offset="0.55" stop-color="#7c8794"/><stop offset="1" stop-color="#cdd4dc"/></linearGradient>
+  <radialGradient id="griffrot" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#b02525"/></radialGradient>
+  <radialGradient id="griffblau" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#67c7f5"/><stop offset="1" stop-color="#1f6f9e"/></radialGradient>
+  <filter id="tsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.2" flood-color="#000" flood-opacity="0.45"/></filter>
 </defs>
 <rect x="16" y="14" width="368" height="168" rx="8" fill="url(#wand)"/>
-<g fill="#1b2230">
-  ${Array.from({ length: 9 }, (_, r) => Array.from({ length: 20 }, (_, c) => `<circle cx="${34 + c * 17}" cy="${30 + r * 17}" r="1.6"/>`).join("")).join("")}
+<g fill="#141b26">${Array.from({ length: 9 }, (_, r) => Array.from({ length: 20 }, (_, c) => `<circle cx="${34 + c * 17}" cy="${30 + r * 17}" r="1.7"/>`).join("")).join("")}</g>
+<g fill="#3a475a" opacity="0.6">${Array.from({ length: 9 }, (_, r) => Array.from({ length: 20 }, (_, c) => `<circle cx="${34 + c * 17}" cy="${28.5 + r * 17}" r="1.7"/>`).join("")).join("")}</g>
+<rect x="8" y="188" width="384" height="26" rx="4" fill="url(#holz)" stroke="#5c3a17" stroke-width="1.5"/>
+<rect x="8" y="188" width="384" height="5" rx="2" fill="#e2b072" opacity="0.7"/>
+<g stroke="#7a501f" stroke-width="1" opacity="0.35">${Array.from({ length: 7 }, (_, i) => `<line x1="${30 + i * 52}" y1="193" x2="${44 + i * 52}" y2="212"/>`).join("")}</g>
+<g filter="url(#tsh)">
+  <!-- Hammer -->
+  <g><rect x="51" y="50" width="9" height="62" rx="4" fill="url(#holz)"/><rect x="52" y="50" width="3" height="62" fill="#e2b072" opacity="0.5"/><path d="M38,42 h30 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-30 Z" fill="#4a5361"/><rect x="66" y="42" width="12" height="18" rx="2" fill="#2b313c"/><rect x="40" y="44" width="26" height="4" rx="2" fill="#6b7481" opacity="0.7"/></g>
+  <!-- Schraubendreher -->
+  <g><rect x="103" y="40" width="14" height="32" rx="6" fill="url(#griffrot)"/><rect x="106" y="43" width="3" height="26" fill="#fff" opacity="0.4"/><rect x="107" y="70" width="6" height="44" rx="2" fill="url(#chrom)"/><rect x="108" y="112" width="4" height="8" fill="#556"/></g>
+  <!-- Zange -->
+  <g><path d="M150,46 L161,88 M172,46 L161,88" stroke="url(#chrom)" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="150" y="84" width="10" height="28" rx="5" fill="url(#griffrot)"/><rect x="162" y="84" width="10" height="28" rx="5" fill="url(#griffrot)"/></g>
+  <!-- Säge -->
+  <g><rect x="205" y="50" width="72" height="12" rx="4" fill="url(#holz)"/><rect x="206" y="51" width="70" height="3" fill="#e2b072" opacity="0.5"/><path d="M206,64 L288,64 L288,73 L206,73 Z" fill="url(#metall)"/><path d="M208,73 ${Array.from({ length: 20 }, () => `l4,5 l4,-5`).join(" ")}" fill="none" stroke="#7c8694" stroke-width="1.4"/></g>
+  <!-- Bohrmaschine -->
+  <g><rect x="298" y="44" width="50" height="28" rx="9" fill="url(#griffblau)"/><rect x="302" y="47" width="40" height="4" rx="2" fill="#fff" opacity="0.35"/><rect x="320" y="70" width="16" height="28" rx="4" fill="#1a5f88"/><rect x="346" y="52" width="22" height="11" rx="5" fill="url(#chrom)"/><rect x="368" y="54" width="12" height="6" rx="3" fill="#8a95a3"/></g>
 </g>
-<rect x="8" y="188" width="384" height="24" rx="4" fill="url(#holz)" stroke="#5c3a17" stroke-width="1.5"/>
-<rect x="8" y="188" width="384" height="6" rx="3" fill="#c98f4c" opacity="0.6"/>
-<!-- Hammer -->
-<g><rect x="52" y="52" width="8" height="60" rx="3" fill="#8a5a2b"/><rect x="40" y="44" width="34" height="14" rx="3" fill="#3f4653"/><rect x="66" y="44" width="10" height="14" rx="2" fill="#2b313c"/></g>
-<!-- Schraubendreher -->
-<g><rect x="104" y="42" width="12" height="30" rx="5" fill="#e0a02a"/><rect x="107" y="70" width="6" height="42" rx="2" fill="url(#metall)"/><rect x="108" y="110" width="4" height="8" fill="#6b7481"/></g>
-<!-- Zange -->
-<g stroke="#b9c2ce" stroke-width="7" fill="none" stroke-linecap="round"><path d="M150,44 L162,86"/><path d="M172,44 L160,86"/></g><rect x="150" y="84" width="22" height="26" rx="6" fill="#d23f3f"/>
-<!-- Säge -->
-<g><rect x="206" y="52" width="70" height="10" rx="3" fill="#8a5a2b"/><path d="M206,64 L286,64 L286,72 L206,72 Z" fill="url(#metall)"/><path d="M210,72 l6,6 l6,-6 l6,6 l6,-6 l6,6 l6,-6 l6,6 l6,-6 l6,6 l6,-6 l6,6 l6,-6" fill="none" stroke="#9aa4b1" stroke-width="1.5"/></g>
-<!-- Bohrmaschine -->
-<g><rect x="300" y="46" width="46" height="26" rx="8" fill="#2f9ad6"/><rect x="322" y="70" width="14" height="26" rx="3" fill="#1f6f9e"/><rect x="344" y="52" width="22" height="10" rx="4" fill="#cbd5e1"/><rect x="366" y="54" width="12" height="6" rx="3" fill="#94a3b8"/></g>
-<!-- Werkbank-Ablage: Multimeter + Massband + Akkuschrauber -->
-<g><rect x="60" y="150" width="40" height="30" rx="5" fill="#7fbf3f"/><rect x="66" y="156" width="28" height="12" rx="2" fill="#0b3d16"/><text x="80" y="166" font-size="8" fill="#7fffa0" text-anchor="middle">V·A·Ω</text></g>
-<g><rect x="150" y="150" width="32" height="30" rx="6" fill="#a3d030"/><rect x="176" y="158" width="14" height="8" rx="2" fill="#eab308"/></g>
-<g><rect x="250" y="146" width="26" height="34" rx="5" fill="#38bdf8"/><rect x="256" y="180" width="14" height="14" rx="2" fill="#0e7490"/><rect x="272" y="150" width="14" height="8" rx="3" fill="#cbd5e1"/></g>
+<!-- Werkbank-Ablage -->
+<g filter="url(#tsh)">
+  <g><rect x="58" y="148" width="42" height="32" rx="5" fill="#84c743"/><rect x="60" y="150" width="38" height="4" fill="#a8e06a" opacity="0.7"/><rect x="65" y="156" width="28" height="13" rx="2" fill="#08351a"/><text x="79" y="166" font-size="8" fill="#7dffa0" text-anchor="middle" font-family="monospace">V·A·Ω</text><circle cx="70" cy="175" r="2.4" fill="#0b3d16"/><circle cx="88" cy="175" r="2.4" fill="#0b3d16"/></g>
+  <g><rect x="148" y="148" width="34" height="32" rx="7" fill="#a3d030"/><rect x="150" y="150" width="30" height="4" fill="#c7e85a" opacity="0.7"/><rect x="176" y="156" width="14" height="9" rx="2" fill="#eab308"/><circle cx="165" cy="166" r="7" fill="#eab308" opacity="0.5"/></g>
+  <g><rect x="248" y="144" width="28" height="36" rx="5" fill="url(#griffblau)"/><rect x="250" y="147" width="24" height="4" fill="#fff" opacity="0.3"/><rect x="254" y="180" width="16" height="16" rx="2" fill="#0e7490"/><rect x="270" y="148" width="16" height="9" rx="3" fill="url(#chrom)"/></g>
+</g>
 `;
 
 const WERK_POS: Record<string, { x: number; y: number }> = {
