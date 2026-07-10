@@ -122,7 +122,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
           />
         )}
         {bereich === "land" && landIso && (
-          <AtlasLand iso3={landIso} onZurueck={() => setBereich("welt")} onLand={openLand} onGlobus={zeigeAufGlobus} showToast={showToast} />
+          <AtlasLand iso3={landIso} onZurueck={() => setBereich("welt")} onLand={openLand} onGlobus={zeigeAufGlobus} onNahverkehr={() => setBereich("transit")} showToast={showToast} />
         )}
         {bereich === "weltquiz" && <AtlasWeltQuiz showToast={showToast} />}
         {bereich === "karte" && <AtlasMap onStation={openStation} healthRouteId={healthRouteId} />}

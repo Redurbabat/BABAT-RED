@@ -25,12 +25,14 @@ export function AtlasLand({
   onZurueck,
   onLand,
   onGlobus,
+  onNahverkehr,
   showToast,
 }: {
   iso3: string;
   onZurueck: () => void;
   onLand: (iso3: string) => void;
   onGlobus: (iso3: string) => void;
+  onNahverkehr?: () => void;
   showToast: (msg: string) => void;
 }) {
   const [db, update] = useDB();
@@ -70,7 +72,12 @@ export function AtlasLand({
         {land.bipMioUsd > 0 && <Fakt ico="💰" label="BIP" wert={`${formatEinwohner(land.bipMioUsd)} Mio. $`} />}
         {land.einkommen && <Fakt ico="📊" label="Einkommen" wert={land.einkommen.replace(/^\d\.\s*/, "")} />}
       </div>
-      <button className="red-btn" onClick={() => onGlobus(iso3)}>🌍 Auf dem Globus zeigen</button>
+      <div className="atlas-land-nachbarn">
+        <button className="red-btn" onClick={() => onGlobus(iso3)}>🌍 Auf dem Globus zeigen</button>
+        {iso3 === "CHE" && onNahverkehr && (
+          <button className="red-btn" onClick={onNahverkehr}>🚊 Basel ÖV-Netz öffnen</button>
+        )}
+      </div>
 
       {/* Nachbarn / verwandte Länder */}
       {nachbarLaender.length > 0 && (

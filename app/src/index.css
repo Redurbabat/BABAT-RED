@@ -2755,3 +2755,5 @@ html {
 .atlas-globus-fortschritt span { background: rgba(0,0,0,0.4); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; backdrop-filter: blur(8px); }
 .atlas-weltquiz { display: flex; flex-direction: column; gap: 16px; }
 .atlas-weltquiz-filter { display: flex; flex-direction: column; gap: 4px; }
+.atlas-globus-aktionen { display: flex; gap: 6px; margin-top: 6px; }
+.atlas-globus-aktionen .atlas-chip { background: rgba(0,0,0,0.4); color: #fff; border-color: rgba(255,255,255,0.15); font-size: 12px; padding: 5px 10px; }

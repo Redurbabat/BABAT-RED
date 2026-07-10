@@ -162,6 +162,19 @@ export function AtlasGlobus({
     else capMarker.current?.remove();
   }
 
+  function zufall() {
+    const alle = alleLaender();
+    const l = alle[Math.floor(Math.random() * alle.length)];
+    if (karte.current && l) { waehle(karte.current, l.iso3); onSelect(l.iso3); }
+  }
+  function reset() {
+    if (!karte.current) return;
+    if (selRef.current) karte.current.setFeatureState({ source: "welt", id: selRef.current.iso3 }, { sel: false });
+    setSel(null);
+    capMarker.current?.remove();
+    karte.current.flyTo({ center: [8, 30], zoom: 1.4, duration: 1200, essential: true });
+  }
+
   function setCapMarker(map: MlMap, land: WeltLand) {
     import("maplibre-gl").then((ml) => {
       capMarker.current?.remove();
@@ -207,6 +220,10 @@ export function AtlasGlobus({
           <span>🧭 {besucht.length}/{gesamt}</span>
           <span>🎓 {gelernt.length}</span>
           {favoriten.length > 0 && <span>★ {favoriten.length}</span>}
+        </div>
+        <div className="atlas-globus-aktionen">
+          <button className="atlas-chip" data-e2e="atlas-zufall" onClick={zufall} title="Zufälliges Land entdecken">🎲 Zufall</button>
+          <button className="atlas-chip" onClick={reset} title="Zurück zur ganzen Welt">🌐 Welt</button>
         </div>
       </div>
 
