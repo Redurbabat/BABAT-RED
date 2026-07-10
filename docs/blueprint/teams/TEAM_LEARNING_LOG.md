@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 65
+## Zähler: 66
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -70,3 +70,4 @@
 63. TL-W7 · #192 · Karten: 📦 „gefestigte ausblenden" (FSRS-Stabilität ≥ 21 T) — Fokus auf das Unsichere
 64. TL-W7 · #193 · Karten: Tags quer zu Fächern (Anlage + Filter-Chips + Anzeige, Schema additiv)
 65. TL-W7 · #197 · Karten: Set-Export/-Import als JSON (Name+Datum, duplikatsicher über Vorderseite)
+66. TL-W7 · #188 · Karten: Karten-Bibliothek v2 — 213 neue kuratierte NIN/Elektro/ABU/Sicherheit/Berufskunde-Karten (kartenBibliothekV2.ts, additiv in bestehende Fächer)

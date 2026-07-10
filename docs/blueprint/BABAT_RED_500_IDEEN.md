@@ -208,7 +208,7 @@
 185. 🏗 Ton-Feedback optional (richtig/falsch, redSound existiert) ✅ TL-W6 (globaler redSound-Stil, Standard AUS)
 186. ⚡ FSRS-Parameter-Anzeige „ehrlich" (S/D je Karte im Detail) ✅ TL-W6
 187. ⚡ Schwerste-Karten-Liste (niedrigste Stabilität) ✅ W10
-188. 🏗 Karten-Bibliothek v2: 200 neue NIN/ABU-Karten kuratieren
+188. 🏗 Karten-Bibliothek v2: 200 neue NIN/ABU-Karten kuratieren ✅ TL-W7 (kartenBibliothekV2.ts, ~213 neue NIN/ABU/Sicherheit/Berufskunde-Karten)
 189. ⚡ Import Anki-TXT auch für Flashcards (Weiche existiert für Lexis) ✅ TL-W7
 190. ⚡ Karten drucken (md/Print-CSS zweispaltig) ✅ TL-W7 (md-Tabelle zweispaltig)
 191. 🏗 Lernpartner-Modus: Karte vorlesen lassen, mündlich antworten, selbst bewerten ✅ TL-W6

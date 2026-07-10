@@ -5,8 +5,13 @@ import { useToast } from "../../../../hooks/useToast";
 import {
   addFlashcard, deleteFlashcard, importiereAnkiTxtKarten, importiereKartenJson, importiereKartenPaket, istKartenDuplikat, tauscheFlashcard, zaehlePaketStatus,
 } from "../services/FlashcardsService";
-import { KARTEN_PAKETE, bibliothekGesamt } from "../data/kartenBibliothek";
+import { KARTEN_PAKETE as KARTEN_PAKETE_V1 } from "../data/kartenBibliothek";
+import { KARTEN_PAKETE_V2 } from "../data/kartenBibliothekV2";
 import { KartenText } from "./KartenText";
+
+// 500er #188: v1 + v2 zusammenführen (gleiche Fach-Namen landen additiv im selben Fach)
+const KARTEN_PAKETE = [...KARTEN_PAKETE_V1, ...KARTEN_PAKETE_V2];
+const bibliothekGesamt = () => KARTEN_PAKETE.reduce((s, p) => s + p.karten.length, 0);
 import { ladeHerunter, ladeJsonHerunter, liesDateiAlsText } from "../../../../utils/portabel";
 import { iso } from "../../../../utils/date";
 
