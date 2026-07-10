@@ -10,7 +10,7 @@ import { LEXIKON_KURMANCI } from "../data/lexikonKurmanci";
 import {
   addEigenesWort, heutePlan,
   leseLernConfig, leseLexis, lexisStats, migriereSprachenAltbestand,
-  setzeAktiveSprache, sucheWoerter,
+  setzeAktiveSprache, setzeFavoritBulk, setzeThemaBulk, sucheWoerter,
 } from "../services/LexisService";
 import { LexisStarterKarten } from "./LexisStarterKarten";
 import { WortSeite } from "./WortSeite";
@@ -381,6 +381,27 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               </span>
             )}
           </div>
+          {/* 500er #56: Bulk-Aktion auf die aktuell gefilterte Auswahl */}
+          {(fNiveau !== "alle" || fArt !== "alle" || fStatus !== "alle" || thema !== "alle" || suche.trim() !== "") && gefiltert.length > 0 && (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", fontSize: 12.5 }} data-e2e="bulk-aktionen">
+              <span style={{ opacity: 0.6 }}>Auswahl ({gefiltert.length}):</span>
+              <button className="wow-btn" style={{ fontSize: 11.5 }} data-e2e="bulk-favorit"
+                onClick={() => { update(setzeFavoritBulk(gefiltert.map((w) => w.id), true)); showToast(`⭐ ${gefiltert.length} Wörter als Favorit markiert.`); }}>
+                ⭐ Alle → Favorit
+              </button>
+              <select defaultValue="" aria-label="Thema für Auswahl setzen" data-e2e="bulk-thema" style={{ fontSize: 12 }}
+                onChange={(e) => {
+                  const z = e.target.value;
+                  if (!z) return;
+                  update(setzeThemaBulk(gefiltert.map((w) => w.id), z));
+                  showToast(`🏷 ${gefiltert.length} Wörter → Thema „${z}".`);
+                  e.target.value = "";
+                }}>
+                <option value="">→ Thema setzen…</option>
+                {themen.filter((t) => t && t !== thema).map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
+          )}
           {/* 📚 LX-063: Themen-Dossier, sobald ein Thema gewählt ist */}
           {thema !== "alle" && woerter.length > 0 && (() => {
             const imThema = woerter.filter((w) => w.thema === thema);

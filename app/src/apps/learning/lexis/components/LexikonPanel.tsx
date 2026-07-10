@@ -91,6 +91,12 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
               Top {e.rang <= 500 ? 500 : e.rang <= 1500 ? 1500 : 3000}
             </span>
           )}
+          {/* 500er #72: Altbestand ohne DE-Übersetzung ehrlich kennzeichnen */}
+          {e.ue.length === 0 && (e.en?.length ?? 0) > 0 && (
+            <span title="Für diesen Eintrag gibt es bisher nur eine englische Glosse — deutsche Übersetzung fehlt noch."
+              style={{ fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 99, background: "rgba(96,165,250,.16)", color: "#60a5fa" }}
+              data-e2e="nur-en">nur EN</span>
+          )}
           {e.niveau && <span style={{ fontSize: 10.5, opacity: 0.6 }}>{e.niveau}</span>}
           {e.q?.includes("starter") && <span title="kuratierter Eintrag">⭐</span>}
         </button>
@@ -159,6 +165,12 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt, onWaeh
             {eintrag.en?.length ? (
               <div style={{ fontSize: 13, opacity: 0.6 }}>en: {eintrag.en.join(", ")}</div>
             ) : null}
+            {/* 500er #72: ehrlicher Hinweis, wenn nur die englische Glosse existiert */}
+            {eintrag.ue.length === 0 && (eintrag.en?.length ?? 0) > 0 && (
+              <div style={{ fontSize: 12, color: "#60a5fa" }} data-e2e="nur-en-hinweis">
+                🇬🇧 Für dieses Wort gibt es bisher nur die englische Glosse — die deutsche Übersetzung fehlt im Quell-Wörterbuch.
+              </div>
+            )}
           </div>
         </div>
         {/* 500er #62: Wort + Übersetzung kopieren */}

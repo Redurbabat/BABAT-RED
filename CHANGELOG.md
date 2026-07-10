@@ -5,6 +5,17 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 30 „Lexis-Wortschatz" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🏷 Bulk-Aktion:** bei aktivem Filter alle Treffer auf einen Klick als
+  ⭐ Favorit markieren oder gesammelt einem Thema zuordnen.
+- **🕸 „Verwandt im Netz":** die Wortseite zeigt die direkten Lern-Graph-
+  Nachbarn als Chips — Wort-Knoten sind ansteuerbar.
+- **👀 Import-Vorschau:** CSV/Anki-Import zeigt erst die ersten 5 Zeilen,
+  importiert wird erst nach Bestätigung.
+- **🇬🇧 „nur EN"-Kennzeichnung:** Basis-Einträge ohne deutsche Übersetzung
+  sind jetzt ehrlich markiert (Liste + Wortseite).
+
 ## 500er-Welle 29 „Brain-Notizen" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **📐 Vorlagen-Galerie** im Leerzustand des Editors — 1 Klick startet eine

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
@@ -26,6 +26,27 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
   const [db, update] = useDB();
   const s = useMemo(() => baueLexisStatistik(db), [db]);
   const maxTag = Math.max(1, ...s.verlauf.map((v) => v.anzahl));
+  // 500er #65: Import erst als Vorschau (erste 5 Zeilen), dann bewusst bestätigen.
+  const [importWarte, setImportWarte] = useState<string | null>(null);
+  const vorschau = useMemo(() => {
+    if (!importWarte) return [];
+    const anki = istAnkiTxt(importWarte);
+    return importWarte.split(/\r?\n/)
+      .filter((z) => z.trim() && !z.startsWith("#"))
+      .slice(0, 5)
+      .map((z) => (anki ? z.split("\t") : z.split(/[;,]/)).slice(0, 2).map((f) => f.trim()));
+  }, [importWarte]);
+  const importBestaetigen = () => {
+    if (!importWarte) return;
+    try {
+      const { mutator, anzahl } = istAnkiTxt(importWarte) ? importiereAnkiTxt(importWarte) : importiereCsv(importWarte);
+      update(mutator);
+      showToast(`${anzahl} ${istAnkiTxt(importWarte) ? "Anki-Karten" : "Zeilen"} importiert (Duplikate übersprungen)`);
+    } catch (e) {
+      showToast("Import fehlgeschlagen: " + String(e instanceof Error ? e.message : e).slice(0, 80));
+    }
+    setImportWarte(null);
+  };
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -40,10 +61,9 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
             <PortabelLeiste showToast={showToast}
               onExport={() => { const n = exportiereEigeneCsv(db); showToast(`${n} eigene Wörter als CSV exportiert`); }}
               onImport={(text) => {
-                // LX-075: Weiche — Anki-TXT (Tab-getrennt, #-Kopf) oder unser CSV
-                const { mutator, anzahl } = istAnkiTxt(text) ? importiereAnkiTxt(text) : importiereCsv(text);
-                update(mutator);
-                return `${anzahl} ${istAnkiTxt(text) ? "Anki-Karten" : "Zeilen"} importiert (Duplikate übersprungen)`;
+                // 500er #65: erst Vorschau zeigen, Import erst nach Bestätigung
+                setImportWarte(text);
+                return "👀 Vorschau prüfen — dann „Importieren“ bestätigen.";
               }} />
             {/* 500er #70: Anki-Export (Gegenstück zum TXT-Import) */}
             <button className="wow-btn" data-e2e="anki-export" onClick={() => {
@@ -65,6 +85,26 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
             <button className="wow-btn" onClick={() => onNavigate("lexis")}>🗣 Zu RED Lexis</button>
           </div>
         </div>
+
+        {/* 500er #65: Import-Vorschau — erste 5 Zeilen, bewusst bestätigen */}
+        {importWarte && (
+          <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="import-vorschau">
+            <b style={{ fontSize: 13 }}>👀 Import-Vorschau ({istAnkiTxt(importWarte) ? "Anki-TXT" : "CSV"}) — erste {vorschau.length} Zeilen</b>
+            <div style={{ margin: "8px 0", display: "grid", gap: 4, fontSize: 12.5 }}>
+              {vorschau.map((z, i) => (
+                <div key={i} style={{ display: "flex", gap: 10 }}>
+                  <span style={{ opacity: 0.5, width: 16 }}>{i + 1}.</span>
+                  <strong>{z[0] || "—"}</strong>
+                  <span style={{ opacity: 0.7 }}>{z[1] || "—"}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button className="wow-btn" onClick={importBestaetigen} data-e2e="import-bestaetigen">✓ Importieren</button>
+              <button className="wow-btn" onClick={() => setImportWarte(null)}>✕ Abbrechen</button>
+            </div>
+          </div>
+        )}
 
         {/* LX-041: Wochenziel — geübte Wörter diese Woche vs. selbst gesetztes Ziel */}
         <div className="wow-card" style={{ padding: 12, marginBottom: 12, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} data-e2e="wochenziel">

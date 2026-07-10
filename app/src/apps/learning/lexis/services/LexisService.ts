@@ -439,6 +439,24 @@ export function toggleFavorit(wortId: string, code?: string) {
   };
 }
 
+/** 500er #56: Bulk — alle übergebenen Wörter als Favorit markieren. */
+export function setzeFavoritBulk(ids: string[], favorit: boolean, code?: string) {
+  return (db: DB) => {
+    const set = new Set(ids);
+    for (const w of lexSprache(db, code).woerter) if (set.has(w.id)) w.favorit = favorit;
+  };
+}
+
+/** 500er #56: Bulk — allen übergebenen Wörtern ein Thema setzen. */
+export function setzeThemaBulk(ids: string[], thema: string, code?: string) {
+  return (db: DB) => {
+    const t = thema.trim();
+    if (!t) return;
+    const set = new Set(ids);
+    for (const w of lexSprache(db, code).woerter) if (set.has(w.id)) w.thema = t;
+  };
+}
+
 export function setzeNotiz(wortId: string, notiz: string, code?: string) {
   return (db: DB) => {
     const w = lexSprache(db, code).woerter.find((x) => x.id === wortId);
