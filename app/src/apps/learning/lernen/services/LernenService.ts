@@ -4,6 +4,7 @@ import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
 import { ros } from "../../../brain/wissen/services/WissenService";
 import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
+import { zaehleKartenLernung } from "./LernAktivitaetService";
 
 /* ============================================================
  * RED OS — Lernen: der Weg zur Note 6.
@@ -44,6 +45,7 @@ export function sm2(karte: Flashcard, bewertung: SrsBewertung, heute = new Date(
 export function bewerteKarte(id: string, bewertung: SrsBewertung) {
   return (db: DB) => {
     db.flashcards = (db.flashcards || []).map((k) => (k.id === id ? { ...k, ...sm2(k, bewertung) } : k));
+    zaehleKartenLernung(db);
     emit("karte.gelernt", `Bewertung ${bewertung}`);
   };
 }

@@ -42,6 +42,8 @@
 | Schritt | Status | Datum | Notiz |
 |---|---|---|---|
 | 140 Elektro-MC-Fragen (14 Themen × 10) | ✅ | 2026-07-10 | Block 3 — elektroQuiz.ts + Themen-Quiz + Pool + SM-2 |
+| Karten in 2 Taps (Learning → 🃏 Jetzt üben → Karte liegt vor) | ✅ | 2026-07-10 | Hero-CTA mit Fällig-Zahl auf der Learning-Übersicht → RED Recall (startet sofort) |
+| Lern-Heatmap (12 Wochen, Karten + Quiz + LEXIS) | ✅ | 2026-07-10 | redOs.lernAktivitaet additiv (Kappe 400 T), Zähl-Hooks in SM-2 + FSRS; LernHeatmap auf der Übersicht |
 
 ## Phasen 5–6
 Noch nicht begonnen (Finance 3-Tap, Elektro-Rechner, Home-Kacheln mit Live-Status).

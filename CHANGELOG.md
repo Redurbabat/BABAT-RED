@@ -5,6 +5,15 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## Tag-Session Phase 4 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🃏 Karten in 2 Taps:** Learning-Übersicht hat jetzt einen „Jetzt üben"-Hero-Button
+  mit Fällig-Zahl — er springt direkt in RED Recall, wo die erste fällige Karte sofort
+  liegt (kein Start-Bildschirm dazwischen).
+- **🔥 Lern-Heatmap** auf der Learning-Übersicht: 12 Wochen Tages-Aktivität aus
+  Karten-Antworten (SM-2 + FSRS zählen jetzt mit, `redOs.lernAktivitaet` additiv),
+  Quiz-Ergebnissen und dem LEXIS-Lernverlauf — nichts doppelt gespeichert.
+
 ## Tag-Session Phase 3 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🏋️ RED Gym: 14 → 30 Übungen** (Dips, Latzug, Face Pulls, Schrägbank, Goblet

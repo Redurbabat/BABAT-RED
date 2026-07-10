@@ -426,6 +426,10 @@ export interface RedOs {
   memory: RedMemory;
   lernplan: LernplanEintrag[];
   quizVerlauf: QuizErgebnis[];
+  /* 🔥 Karten-Wiederholungen je Tag (ISO-Datum → Anzahl, Kappe 400 Tage).
+   * Additiv (Phase 4) — Quelle für die Lern-Heatmap; Quiz/LEXIS werden
+   * beim Lesen dazugerechnet (lernAktivitaetProTag), nie doppelt gespeichert. */
+  lernAktivitaet?: Record<string, number>;
   automatikLog: AutomationEintrag[];
   /* ⚙️ Wenn→Dann-Regeln der Automation Engine (Kernel 1c). Additiv. */
   automationRegeln?: AutomationRegel[];

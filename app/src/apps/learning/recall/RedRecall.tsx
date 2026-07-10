@@ -5,6 +5,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { berechneGami } from "../lernen/services/GamificationService";
+import { zaehleKartenLernung } from "../lernen/services/LernAktivitaetService";
 import {
   fsrsBewerte,
   fsrsFaellige,
@@ -79,6 +80,7 @@ export function RedRecall({ showToast, onNavigate }: {
     const patch = fsrsBewerte(karte, b);
     update((d) => {
       d.flashcards = (d.flashcards || []).map((k) => (k.id === karte.id ? { ...k, ...patch } : k));
+      zaehleKartenLernung(d);
     });
     setZeigeAntwort(false);
     setGelernt((g) => g + 1);
