@@ -223,7 +223,7 @@
 200. ⚡ Recall-Widget: nächstes Fach mit meisten fälligen zeigen
 
 ## I · Brain & Notizen (201–225)
-201. ⚡ Notiz-Vorlagen-Galerie sichtbarer (heute versteckt)
+201. ⚡ Notiz-Vorlagen-Galerie sichtbarer (heute versteckt) ✅ TQ-W1
 202. ⚡ Zuletzt bearbeitete Notizen im Knowledge-Home ✅ W13
 203. 🏗 Notiz-Verknüpfungs-Vorschläge beim Tippen ([[…-Autocomplete rank nach MemoryRank)
 204. ⚡ Wortanzahl+Lesezeit in der Notiz-Fußzeile ✅ W8
@@ -231,19 +231,19 @@
 206. 🏗 Notiz-Zusammenführen (2 Notizen → eine, Versionen sichern)
 207. ⚡ #tag-Klick in Notiz filtert Liste sofort ✅ W8
 208. ⚡ Pin/Anheften wichtiger Notizen oben ✅ W13
-209. 🏗 Tabellen-Editor light (| Pipes | einfügen-Helfer)
-210. ⚡ Bild per URL einbetten (kein Upload — nur Link, Datenschutz-Hinweis)
+209. 🏗 Tabellen-Editor light (| Pipes | einfügen-Helfer) ✅ TQ-W1 (Renderer + Einfügen-Knopf)
+210. ⚡ Bild per URL einbetten (kein Upload — nur Link, Datenschutz-Hinweis) ✅ TQ-W1
 211. ⚡ Code-Block-Copy-Button ✅ W8
 212. 🏗 Daily-Note-Streak + Kalender-Mini (welche Tage haben Notizen)
 213. ⚡ Backlinks-Zähler am Titel ✅ W8
 214. ⚡ Notiz → Aufgabe extrahieren (– [ ] Zeilen als Todos übernehmen) ✅ W13
-215. 🏗 Vorlagen mit Variablen ({{datum}}, {{woche}})
+215. 🏗 Vorlagen mit Variablen ({{datum}}, {{woche}}) ✅ TQ-W1 (+{{zeit}}/{{datumLang}})
 216. ⚡ Lange Notizen: Inhaltsverzeichnis aus ## automatisch ✅ W13
-217. ⚡ Suchen&Ersetzen in einer Notiz
+217. ⚡ Suchen&Ersetzen in einer Notiz ✅ TQ-W1
 218. 🏗 Graph-Ansicht nur für Notizen (Backlink-Netz separat vom Universum)
-219. ⚡ Export einzelne Notiz als .md mit Frontmatter ✅ (prüfen/verlinken)
-220. ⚡ Zuletzt gelöschte Notizen (Papierkorb-Anbindung auch für Notizen)
-221. 🏗 Lesemodus (Editor aus, sauber gesetzt)
+219. ⚡ Export einzelne Notiz als .md mit Frontmatter ✅ TQ-W1 (Funktion existierte, jetzt am Editor verdrahtet)
+220. ⚡ Zuletzt gelöschte Notizen (Papierkorb-Anbindung auch für Notizen) ✅ TQ-W1
+221. 🏗 Lesemodus (Editor aus, sauber gesetzt) ✅ TQ-W1
 222. ⚡ Notiz-Duplikat-Warnung bei gleichem Titel ✅ W8
 223. 🔮 Handschrift-Import (Foto → OCR-Sidecar → Notiz)
 224. ⚡ MOC-Vorlage-Knopf im Ordner (Auto-MOC existiert → sichtbarer)

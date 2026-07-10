@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+/* ============================================================
+ * 🧪 TEAM-QUALITY E2E — gezielte Checks je Welle (TQ-W1…).
+ * Läuft wie smoke.mjs gegen den GEBAUTEN Stand (react/):
+ *   1) cd app && npx vite build
+ *   2) node tools/e2e/team-quality.mjs
+ * Doku: docs/testing/RED_E2E.md · Log: docs/blueprint/teams/TEAM_QUALITY_LOG.md
+ * ============================================================ */
+import { createServer } from "node:http";
+import { readFileSync, existsSync, globSync } from "node:fs";
+import { extname, join, resolve, dirname } from "node:path";
+import { pathToFileURL, fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const PORT = 8919;
+
+function findeChromium() {
+  const kandidaten = [
+    process.env.CHROME_PATH,
+    ...globSync("/opt/pw-browsers/chromium-*/chrome-linux/chrome"),
+    "/opt/pw-browsers/chromium",
+    "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome",
+  ].filter(Boolean);
+  return kandidaten.find((p) => existsSync(p));
+}
+
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+function starteServer() {
+  return new Promise((res) => {
+    const srv = createServer((req, resp) => {
+      let pfad = decodeURIComponent((req.url ?? "/").split("?")[0].split("#")[0]);
+      if (pfad.endsWith("/")) pfad += "index.html";
+      try {
+        const inhalt = readFileSync(join(ROOT, pfad));
+        resp.setHeader("Content-Type", MIME[extname(pfad)] ?? "application/octet-stream");
+        resp.end(inhalt);
+      } catch { resp.statusCode = 404; resp.end("not found"); }
+    });
+    srv.listen(PORT, () => res(srv));
+  });
+}
+
+async function main() {
+  if (!existsSync(join(ROOT, "react", "index.html"))) {
+    console.error("❌ react/ fehlt — erst bauen: cd app && npx vite build");
+    process.exit(2);
+  }
+  const chrome = findeChromium();
+  if (!chrome) { console.error("❌ Kein Chromium gefunden."); process.exit(2); }
+  const pwPfad = join(ROOT, "app", "node_modules", "playwright-core", "index.mjs");
+  const { chromium } = existsSync(pwPfad) ? await import(pathToFileURL(pwPfad).href) : await import("playwright-core");
+
+  const srv = await starteServer();
+  const browser = await chromium.launch({ executablePath: chrome, args: ["--no-sandbox"] });
+  const pg = await browser.newPage();
+  const fehler = [];
+  pg.on("pageerror", (e) => fehler.push(e.message.slice(0, 140)));
+  pg.on("dialog", (d) => d.accept());
+
+  let fails = 0;
+  const check = (ok, text) => { console.log(`${ok ? "✅" : "❌"} ${text}`); if (!ok) fails++; };
+  const base = `http://localhost:${PORT}/react/`;
+
+  /* ===== TQ-W1: Brain & Notizen ===== */
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.waitForTimeout(2500);
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    db.redOs.notizen = [
+      { id: "tq1", titel: "TQ Tabelle", inhalt: "| Kopf A | Kopf B |\n| --- | --- |\n| eins | zwei |\n\n![Testbild](https://example.com/x.png)\n\nAltwort hier, Altwort dort.", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+      { id: "tq2", titel: "TQ Archiv", inhalt: "weg damit", ordner: "archive", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+      { id: "tqv", titel: "Vorlage: TQ-Test", inhalt: "Heute ist {{datum}} (KW {{woche}})", ordner: "inbox", favorit: false, vorlage: true, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+    ];
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2500);
+
+  // W1 #201: Vorlagen-Galerie im Leerzustand sichtbar
+  check(await pg.locator('[data-e2e="vorlagen-galerie"]').count() === 1, "W1 #201: Vorlagen-Galerie sichtbar");
+
+  // W1 #209/#210: Tabelle + Bild werden gerendert
+  await pg.locator("text=TQ Tabelle").first().click();
+  await pg.waitForTimeout(400);
+  check(await pg.locator("table.md-tabelle").count() === 1, "W1 #209: Pipe-Tabelle wird als <table> gerendert");
+  check(await pg.locator('img[src="https://example.com/x.png"]').count() === 1, "W1 #210: Bild-URL wird als <img loading=lazy> gerendert");
+
+  // W1 #219: .md-Export-Knopf vorhanden
+  check(await pg.locator('button[aria-label="Als Markdown exportieren"]').count() === 1, "W1 #219: .md-Export-Knopf am Editor");
+
+  // W1 #221: Lesemodus öffnet + Esc schließt
+  await pg.locator('button[aria-label="Lesemodus"]').click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator('[data-e2e="lesemodus"]').count() === 1, "W1 #221: Lesemodus öffnet");
+  await pg.keyboard.press("Escape");
+  await pg.waitForTimeout(300);
+  check(await pg.locator('[data-e2e="lesemodus"]').count() === 0, "W1 #221: Esc schließt Lesemodus");
+
+  // W1 #217: Suchen & Ersetzen ersetzt alle Treffer
+  await pg.locator('button:has-text("Bearbeiten")').first().click();
+  await pg.fill('input[aria-label="In der Notiz suchen"]', "Altwort");
+  await pg.fill('input[aria-label="Ersetzen durch"]', "Neuwort");
+  await pg.locator('[data-e2e="suchen-ersetzen"] button').click();
+  await pg.waitForTimeout(500);
+  const ersetzt = await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    const n = db.redOs.notizen.find((x) => x.id === "tq1");
+    return !n.inhalt.includes("Altwort") && (n.inhalt.match(/Neuwort/g) ?? []).length === 2;
+  });
+  check(ersetzt, "W1 #217: Suchen&Ersetzen ersetzt alle Treffer (2/2)");
+
+  // W1 #215: Vorlagen-Variablen werden beim Erstellen gefüllt
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2500);
+  await pg.locator('[data-e2e="vorlagen-galerie"] button:has-text("TQ-Test")').click();
+  await pg.waitForTimeout(500);
+  const varOk = await pg.evaluate(() => {
+    const heute = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    const n = db.redOs.notizen.find((x) => x.titel === "TQ-Test" && !x.vorlage);
+    return !!n && n.inhalt.includes(heute) && !n.inhalt.includes("{{");
+  });
+  check(varOk, "W1 #215: {{datum}}/{{woche}} in neuer Notiz gefüllt");
+
+  // W1 #220: Endgültig löschen → Papierkorb
+  await pg.locator("text=TQ Archiv").first().click();
+  await pg.waitForTimeout(400);
+  await pg.locator('button[aria-label="Löschen"]').click();
+  await pg.waitForTimeout(500);
+  const korbOk = await pg.evaluate(() => {
+    const korb = JSON.parse(localStorage.getItem("redOs.papierkorb") ?? "[]");
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    return korb.some((e) => e.typ === "notiz" && e.titel === "TQ Archiv") && !db.redOs.notizen.some((n) => n.id === "tq2");
+  });
+  check(korbOk, "W1 #220: gelöschte Notiz liegt im Papierkorb");
+
+  check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
+
+  await browser.close();
+  srv.close();
+  console.log(fails ? `\n❌ ${fails} Prüfung(en) fehlgeschlagen` : "\n🟢 TEAM-QUALITY E2E grün");
+  process.exit(fails ? 1 : 0);
+}
+
+main().catch((e) => { console.error("❌", e); process.exit(2); });

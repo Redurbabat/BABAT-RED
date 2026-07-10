@@ -230,12 +230,25 @@ export const WEEKLY_TEMPLATE = `#weekly
 - [ ]
 `;
 
+/** 500er #215: {{variablen}} in Vorlagen-Inhalten füllen — beim ERSTELLEN einer
+ * Notiz aus einer Vorlage (die Vorlage selbst bleibt unangetastet).
+ * Unterstützt: {{datum}} {{datumLang}} {{woche}} {{zeit}} (Groß/Klein egal). */
+export function fuelleVorlagenVariablen(text: string, d = new Date()): string {
+  const werte: Record<string, string> = {
+    datum: iso(d),
+    datumlang: d.toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+    woche: kalenderwoche(d),
+    zeit: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
+  };
+  return text.replace(/\{\{\s*(datum|datumlang|woche|zeit)\s*\}\}/gi, (_, k: string) => werte[k.toLowerCase()] ?? "");
+}
+
 /** Holt die heutige Daily Note oder legt sie an (idempotent). */
 export function holeOderErstelleDaily(db: DB): { id: string; mutator?: (db: DB) => void } {
   const vorhandene = findeNotiz(leseRedOs(db).notizen, dailyTitel());
   if (vorhandene) return { id: vorhandene.id };
   const vorlage = leseRedOs(db).notizen.find((n) => n.vorlage && normTitel(n.titel) === "vorlage: daily");
-  const { notiz, mutator } = neueNotiz(dailyTitel(), "inbox", vorlage?.inhalt ?? DAILY_TEMPLATE);
+  const { notiz, mutator } = neueNotiz(dailyTitel(), "inbox", fuelleVorlagenVariablen(vorlage?.inhalt ?? DAILY_TEMPLATE));
   return { id: notiz.id, mutator };
 }
 
@@ -243,7 +256,7 @@ export function holeOderErstelleWeekly(db: DB): { id: string; mutator?: (db: DB)
   const vorhandene = findeNotiz(leseRedOs(db).notizen, weeklyTitel());
   if (vorhandene) return { id: vorhandene.id };
   const vorlage = leseRedOs(db).notizen.find((n) => n.vorlage && normTitel(n.titel) === "vorlage: weekly");
-  const { notiz, mutator } = neueNotiz(weeklyTitel(), "inbox", vorlage?.inhalt ?? WEEKLY_TEMPLATE);
+  const { notiz, mutator } = neueNotiz(weeklyTitel(), "inbox", fuelleVorlagenVariablen(vorlage?.inhalt ?? WEEKLY_TEMPLATE));
   return { id: notiz.id, mutator };
 }
 

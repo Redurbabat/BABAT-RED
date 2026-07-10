@@ -16,8 +16,9 @@ interface Props {
 
 function inline(text: string, onWikilink?: (t: string) => void): React.ReactNode[] {
   const out: React.ReactNode[] = [];
-  // Reihenfolge: Wikilink | Code | Bold | Italic | Link | Tag
-  const re = /\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\((https?:[^)]+)\)|(^|[\s(])#([\p{L}\p{N}_/-]+)/gu;
+  // Reihenfolge: Wikilink | Code | Bold | Italic | Bild | Link | Tag
+  // (Bild VOR Link, sonst frisst die Link-Regex das ![alt](url) ab dem `[`.)
+  const re = /\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*|!\[([^\]]*)\]\((https?:[^)]+)\)|\[([^\]]+)\]\((https?:[^)]+)\)|(^|[\s(])#([\p{L}\p{N}_/-]+)/gu;
   let last = 0;
   let m: RegExpExecArray | null;
   let key = 0;
@@ -37,13 +38,19 @@ function inline(text: string, onWikilink?: (t: string) => void): React.ReactNode
       out.push(<strong key={key++}>{inline(m[4], onWikilink)}</strong>);
     } else if (m[5] !== undefined) {
       out.push(<em key={key++}>{inline(m[5], onWikilink)}</em>);
-    } else if (m[6] !== undefined) {
+    } else if (m[7] !== undefined) {
+      // 500er #210: Bild per URL — nur der Link ist gespeichert, geladen wird beim Lesen.
       out.push(
-        <a key={key++} href={m[7]} target="_blank" rel="noopener noreferrer">{m[6]}</a>
+        <img key={key++} src={m[7]} alt={m[6] || "Bild"} loading="lazy"
+          style={{ maxWidth: "100%", borderRadius: 8, display: "block", margin: "6px 0" }} />
       );
-    } else if (m[9] !== undefined) {
-      out.push(m[8]);
-      out.push(<span key={key++} className="md-tag">#{m[9]}</span>);
+    } else if (m[8] !== undefined) {
+      out.push(
+        <a key={key++} href={m[9]} target="_blank" rel="noopener noreferrer">{m[8]}</a>
+      );
+    } else if (m[11] !== undefined) {
+      out.push(m[10]);
+      out.push(<span key={key++} className="md-tag">#{m[11]}</span>);
     }
     last = m.index + m[0].length;
   }
@@ -88,6 +95,33 @@ export function Markdown({ text, onWikilink, onToggleCheckbox }: Props) {
     if (z.startsWith("> ")) {
       bloecke.push(<blockquote key={key++}>{inline(z.slice(2), onWikilink)}</blockquote>);
       i++;
+      continue;
+    }
+
+    // 500er #209: Pipe-Tabellen light — | A | B | Zeilen, optionale |---|-Trennzeile.
+    if (/^\s*\|.+\|\s*$/.test(z)) {
+      const rohZeilen: string[] = [];
+      while (i < zeilen.length && /^\s*\|.+\|\s*$/.test(zeilen[i])) rohZeilen.push(zeilen[i++]);
+      const zellen = (r: string) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const istTrenner = (r: string) => zellen(r).every((c) => /^:?-{2,}:?$/.test(c));
+      const kopf = rohZeilen.length > 1 && istTrenner(rohZeilen[1]) ? zellen(rohZeilen[0]) : null;
+      const koerper = (kopf ? rohZeilen.slice(2) : rohZeilen).filter((r) => !istTrenner(r)).map(zellen);
+      bloecke.push(
+        <div key={key++} style={{ overflowX: "auto", margin: "8px 0" }}>
+          <table className="md-tabelle" style={{ borderCollapse: "collapse", fontSize: 13 }}>
+            {kopf && (
+              <thead>
+                <tr>{kopf.map((c, ci) => <th key={ci} style={{ border: "1px solid var(--border-c)", padding: "4px 10px", textAlign: "left" }}>{inline(c, onWikilink)}</th>)}</tr>
+              </thead>
+            )}
+            <tbody>
+              {koerper.map((r, ri) => (
+                <tr key={ri}>{r.map((c, ci) => <td key={ci} style={{ border: "1px solid var(--border-c)", padding: "4px 10px" }}>{inline(c, onWikilink)}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
       continue;
     }
 
