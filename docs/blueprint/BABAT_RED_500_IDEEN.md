@@ -169,26 +169,26 @@
 150. 🔮 PDF-Text-Import via Stirling-Sidecar (OCR-Route existiert)
 
 ## G · Schule & Prüfungen (151–175)
-151. ⚡ Prüfungs-Countdown auch als Dashboard-Widget
+151. ⚡ Prüfungs-Countdown auch als Dashboard-Widget ✅ existiert (⏳ Countdown-Widget zeigt die nächste Prüfung)
 152. ⚡ Noten-Ziel je Fach (Soll vs Ist-Schnitt farbig) ✅ W19
 153. 🏗 Lernplan-Generator: Tage bis Prüfung × Kartenzahl → Tagespensum
 154. ⚡ Hausaufgaben: wiederkehrende (jede Woche Mathe) als Vorlage
-155. ⚡ Stundenplan: aktueller Tag hervorgehoben + „Jetzt"-Linie
+155. ⚡ Stundenplan: aktueller Tag hervorgehoben + „Jetzt"-Linie ✅ W27
 156. 🏗 Fach-Farben konsistent in Kalender/Karten/Prüfungen durchziehen
 157. ⚡ Prüfung → direkt zugehörige Karten-Session starten (fachId-Filter) ✅ W19
 158. ⚡ Notenrechner: „Was brauche ich für die 5?" (Zielnote-Rechner) ✅ existiert (Wunschnoten-Rechner im Fach-Detail)
 159. 🏗 Abwesenheits-Tracker (verpasste Lektionen je Fach)
-160. ⚡ Semester-Archiv: alte Semester einklappen statt mischen
-161. ⚡ Prüfungs-Ergebnis nachtragen erinnert automatisch (Erinnerung +1 Tag)
+160. ⚡ Semester-Archiv: alte Semester einklappen statt mischen ✅ W27
+161. ⚡ Prüfungs-Ergebnis nachtragen erinnert automatisch (Erinnerung +1 Tag) ✅ W27
 162. 🏗 Lernstoff-Kapitel als Graph-Knoten (tests-Kanten, Muster LX-014)
 163. ⚡ Karten je Fach zählen in Fach-Kachel ✅ W19
-164. ⚡ ICS-Export der Prüfungen (ladeIcsHerunter existiert)
+164. ⚡ ICS-Export der Prüfungen (ladeIcsHerunter existiert) ✅ W27
 165. 🏗 Eltern/Lehrer-Report: Monats-PDF light (md-Export)
 166. ⚡ Pruefungscoach: letzte Quote je Fach anzeigen
 167. ⚡ Fächer archivieren statt löschen
 168. 🏗 Formel-Sammlung je Fach (Markdown-Notizen verknüpft, Filter #formel)
 169. ⚡ Klausur-Simulation: n Zufallskarten unter Zeit (exam existiert → verlinken)
-170. ⚡ Fach-Icon-Auswahl
+170. ⚡ Fach-Icon-Auswahl ✅ W27
 171. 🔮 Berufsschul-NIN-Modul: offizielle Lernziele als Seed-Paket kuratieren
 172. ⚡ Hausaufgaben-Fällig-Badge in Nav (badge?-Muster) ✅ W19
 173. 🏗 Wochen-Review Schule: was lief, was steht an (So-Karte)

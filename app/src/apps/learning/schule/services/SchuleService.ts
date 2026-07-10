@@ -14,12 +14,13 @@ export function deleteSemester(id: string) {
   };
 }
 
-export function addFach(name: string, color: string, semesterId: string) {
+export function addFach(name: string, color: string, semesterId: string, icon = "") {
   return (db: DB) => {
     db.faecher.push({
       id: uid(),
       name,
       color,
+      icon,
       semesterId,
       noten: [],
       summary: "",
@@ -27,6 +28,14 @@ export function addFach(name: string, color: string, semesterId: string) {
       zeugnisziel: "",
       zeugnisAnzahl: 3,
     });
+  };
+}
+
+/** 500er #170: Fach-Icon nachträglich setzen/entfernen. */
+export function setzeFachIcon(fachId: string, icon: string) {
+  return (db: DB) => {
+    const f = db.faecher.find((x) => x.id === fachId);
+    if (f) f.icon = icon;
   };
 }
 

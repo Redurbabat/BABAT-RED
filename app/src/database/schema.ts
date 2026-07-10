@@ -1298,6 +1298,8 @@ export interface Fach {
   id: string;
   name: string;
   color: string;
+  /** 500er #170: optionales Emoji-Icon fürs Fach (additiv). */
+  icon?: string;
   semesterId: string;
   noten: NoteEintrag[];
   summary: string;

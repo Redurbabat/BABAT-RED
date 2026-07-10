@@ -5,6 +5,18 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 27 „Schule-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🕐 Stundenplan:** der heutige Tag ist hervorgehoben („· heute") und die
+  ungefähr laufende Stunde trägt einen „◀ jetzt ≈"-Marker.
+- **📦 Semester-Archiv:** bei mehreren Semestern werden ältere eingeklappt
+  gruppiert statt alle Fächer zu mischen — das aktuelle bleibt offen.
+- **⏰ Auto-Erinnerung:** neue Prüfung → Erinnerung „Ergebnis nachtragen"
+  am Folgetag 18:00 wird automatisch gesetzt.
+- **📅 ICS-Export** der anstehenden Prüfungen (1 Klick in den Handy-Kalender).
+- **🎨 Fach-Icons:** wählbares Emoji je Fach (beim Anlegen + im Fach-Detail),
+  sichtbar in der Fächer-Liste.
+
 ## 500er-Welle 26 „Recall-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🎨 Fach-Farbleiste** an der Recall-Karte — auf einen Blick, welches Fach dran ist.
