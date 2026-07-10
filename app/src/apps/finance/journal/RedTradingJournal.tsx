@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { ModulKopf } from "../../../components/standard/ModulStandard";
+import { iso } from "../../../utils/date";
 import {
   leseTrades, tradePnl, baueJournalStatistik,
   fuegeTradeHinzu, schliesseTrade, loescheTrade,
@@ -43,7 +44,7 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
                 update(fuegeTradeHinzu({
                   symbol: form.symbol.trim(), richtung: form.richtung,
                   einstieg: Number(form.einstieg), ausstieg: null, menge: Number(form.menge),
-                  datum: new Date().toISOString().slice(0, 10), datumAusstieg: "",
+                  datum: iso(new Date()), datumAusstieg: "",
                   grund: form.grund.trim(), lektion: "",
                 }));
                 showToast("Trade eröffnet 📓"); setForm(null);

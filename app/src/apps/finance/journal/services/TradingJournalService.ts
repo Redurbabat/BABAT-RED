@@ -1,6 +1,7 @@
 import type { DB, TradeEintrag } from "../../../../database/schema";
 import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 📓 RED Trading-Journal (Blueprint SPC-012) — Trades manuell
@@ -69,7 +70,7 @@ export function schliesseTrade(id: string, ausstieg: number, lektion: string) {
     const t = tradesInPlace(db).find((x) => x.id === id);
     if (!t) return;
     t.ausstieg = ausstieg;
-    t.datumAusstieg = new Date().toISOString().slice(0, 10);
+    t.datumAusstieg = iso(new Date()); // lokale Tagesgrenze
     if (lektion.trim()) t.lektion = lektion.trim();
   };
 }

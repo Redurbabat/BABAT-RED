@@ -1,4 +1,5 @@
 import type { DB, InventarItem } from "../../../../database/schema";
+import { iso } from "../../../../utils/date";
 import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
 
@@ -31,7 +32,7 @@ export type GarantieStatus = "aktiv" | "laeuft-ab" | "abgelaufen" | "ohne";
 
 export function garantieStatus(item: InventarItem, heute = new Date()): GarantieStatus {
   if (!item.garantieBis) return "ohne";
-  const heuteS = heute.toISOString().slice(0, 10);
+  const heuteS = iso(heute); // lokale Tagesgrenze (UTC-Falle behoben)
   if (item.garantieBis < heuteS) return "abgelaufen";
   const diffTage = Math.round(
     (Date.parse(item.garantieBis + "T00:00:00Z") - Date.parse(heuteS + "T00:00:00Z")) / 86_400_000,

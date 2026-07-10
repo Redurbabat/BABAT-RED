@@ -36,6 +36,8 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
   const [editId, setEditId] = useState<string | null>(null);
   const [kontoFilter, setKontoFilter] = useState("");
   const [suche, setSuche] = useState("");
+  // Performance: bei großen Datenbeständen nicht alle Zeilen rendern
+  const [zeige, setZeige] = useState(50);
 
   const eintraege = db.finanzen.eintraege;
   const { einnahmen, ausgaben, bilanz } = computeTotals(eintraege);
@@ -274,6 +276,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
           <tbody>
             {[...gefiltert]
               .sort((a, b) => b.date.localeCompare(a.date))
+              .slice(0, zeige)
               .map((e) => (
                 <tr key={e.id}>
                   <td>{fmtDate(e.date)}</td>
@@ -299,6 +302,11 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
               ))}
           </tbody>
         </table>
+        {gefiltert.length > zeige && (
+          <button onClick={() => setZeige(zeige + 100)} style={{ marginTop: 8, fontSize: 12.5 }}>
+            ▾ Mehr anzeigen ({gefiltert.length - zeige} weitere)
+          </button>
+        )}
       </div>
     </div>
   );

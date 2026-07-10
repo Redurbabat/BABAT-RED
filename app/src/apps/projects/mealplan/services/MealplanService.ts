@@ -1,6 +1,7 @@
 import type { DB, Rezept } from "../../../../database/schema";
 import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
 import { uid } from "../../../../database/store";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 🍽 RED Mealplan (Blueprint SPC-011) — Mahlzeitenplan aus den
@@ -11,7 +12,7 @@ import { uid } from "../../../../database/store";
 
 const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+// UTC-Falle behoben (Audit-Regel utils/date.iso): lokale Tagesgrenze statt toISOString
 
 /** Die 7 Tage der aktuellen Woche (Mo–So). */
 export function wochenTage(heute = new Date()): { datum: string; label: string; istHeute: boolean }[] {

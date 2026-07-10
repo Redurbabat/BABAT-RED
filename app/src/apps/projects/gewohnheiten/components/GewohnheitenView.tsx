@@ -109,7 +109,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
           <strong>
-            Heute: {done}/{gwh.length} erledigt
+            Heute: {done}/{heuteAktive.length} erledigt
           </strong>
           <span>{pct}%</span>
         </div>

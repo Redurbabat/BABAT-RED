@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
+import { iso } from "../../../../utils/date";
 import {
   leseFahrten, baueFahrtenStatistik, baueServiceWaechter,
   fuegeFahrtHinzu, loescheFahrt,
@@ -37,7 +38,7 @@ export function AutoFahrten({ showToast }: { showToast: (m: string) => void }) {
             </label>
             <button onClick={() => {
               if (!Number(form.km)) { showToast("km fehlt"); return; }
-              update(fuegeFahrtHinzu({ datum: new Date().toISOString().slice(0, 10), km: Number(form.km), zweck: form.zweck.trim(), privat: form.privat }));
+              update(fuegeFahrtHinzu({ datum: iso(new Date()), km: Number(form.km), zweck: form.zweck.trim(), privat: form.privat }));
               setForm({ km: "", zweck: "", privat: false });
               showToast("Fahrt eingetragen 🚗");
             }}>＋</button>

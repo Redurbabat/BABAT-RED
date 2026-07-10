@@ -17,6 +17,7 @@ import {
   toggleEventErledigt,
   verschiebeEventDatum,
   wochenRueckblick,
+  catName,
   type NeuesEvent,
 } from "../services/KalenderService";
 import { monthMatrix, weekDays, addMonths, addWeeksToDate, addDaysToDate, kalenderWochenstart, setzeKalenderWochenstart, type TagZelle } from "../services/KalenderGridService";
@@ -274,7 +275,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
       showToast("Drucken funktioniert in Tag-, Wochen- oder Monatsansicht.");
       return;
     }
-    const html = buildPrintHtml(headerLabel, tage, catName);
+    const html = buildPrintHtml(headerLabel, tage, catNameLokal);
     const win = window.open("", "_blank");
     if (!win) {
       showToast("Popup wurde blockiert – bitte Popups erlauben.");
@@ -286,9 +287,8 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     win.print();
   }
 
-  function catName(catId: string): string {
-    return db.kategorien.find((k) => k.id === catId)?.name || "–";
-  }
+  // Zentrale Quelle (REGEL 6) statt lokalem Duplikat
+  const catNameLokal = (catId: string) => catName(db, catId);
 
   const past = filterEvents(
     [...db.kalender].filter((e) => (e.endDate || e.date) < today && catVisible(e.catId)),

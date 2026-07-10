@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 84 / 400
+## Zähler: 92 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -199,3 +199,16 @@ Bereich N damit abgearbeitet. E2E-Suite läuft jetzt mit 33 Tabs (Route projects
 
 #364 (Challenge-Team-Modus) übersprungen: Challenges liegen unter learning/ — Learning ist für dieses Team tabu.
 Neue Datei `MissionenExtras.tsx` hält RedMissionen unter der 500-Zeilen-Grenze.
+
+### TA-W17 — Kuratierter Qualitäts-Sweep im Revier (8 Verbesserungen) — 2026-07-10
+
+| # | Verbesserung | Detail |
+|---|---|---|
+| 1 | 🐛 Mealplan-UTC-Bug | MealplanService definierte ein EIGENES UTC-`iso` (toISOString) — zwischen 00:00–02:00 CH-Zeit landeten Gerichte/Notizen am Vortag. Jetzt utils/date.iso (EINE Quelle) |
+| 2 | 🐛 Inventar-UTC | Garantie-Wächter-Stichtag auf lokale Tagesgrenze umgestellt |
+| 3 | 🐛 AutoFahrten-UTC | Fahrt-Datum auf iso() umgestellt |
+| 4 | 🐛 Trading-Journal-UTC (2×) | Einstieg-/Ausstieg-Datum auf iso() umgestellt |
+| 5 | 🐛 Gewohnheiten-Zähler | Kopf zeigte „done/ALLE" statt „done/heute aktive" — Zahl und Prozent widersprachen sich bei Mo–Fr-Routinen |
+| 6 | ♻️ catName-Duplikat | KalenderView-lokales catName delegiert an die zentrale Quelle (REGEL 6) |
+| 7 | ⚡ Finanz-Tabelle paginiert | Einträge rendern in 50er-Blöcken + „Mehr anzeigen" — vorher alle Buchungen auf einmal (mobil spürbar) |
+| 8 | 🐛 weekday()-UTC (utils/date) | bereits in W10 mit parseIso behoben — hier verifiziert |
