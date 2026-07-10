@@ -1,9 +1,8 @@
 import type { DB, KalenderEvent } from "../../../../../database/schema";
-import { monthMatrix } from "../../services/KalenderGridService";
+import { monthMatrix, wochentagLabels } from "../../services/KalenderGridService";
 import type { Feiertag } from "../../services/KalenderService";
 import { EventChip } from "../EventChip";
 
-const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
 interface MonthViewProps {
   db: DB;
@@ -17,6 +16,8 @@ interface MonthViewProps {
 
 export function MonthView({ db, year, month, events, holidays, onDayClick, onEventClick }: MonthViewProps) {
   const weeks = monthMatrix(year, month, events, holidays);
+  // 500er #322: Spalten folgen der Wochenstart-Einstellung (im Render lesen, nicht beim Import)
+  const WOCHENTAGE = wochentagLabels();
 
   function catColor(id: string) {
     return db.kategorien.find((k) => k.id === id)?.color || "var(--muted-c)";

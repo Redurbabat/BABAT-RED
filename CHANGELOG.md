@@ -5,6 +5,15 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 33 „Kalender-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **⏰ Termin-Erinnerung:** beim Speichern wählbar 15/30/60 min oder 1 Tag
+  vorher — läuft übers bestehende Erinnerungs-System.
+- **🗓 Wochenstart Mo/So** umschaltbar (Toolbar-Knopf, geräte-lokal) —
+  Monats- und Wochenraster inkl. Kopfzeile folgen sofort.
+- **🧠 Termin → Notiz:** ein Klick legt die Vorbereitungs-/Protokoll-Notiz
+  (#termin) im Wissen-Bereich an, duplikatsicher.
+
 ## 500er-Welle 32 „Health-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **💊 Medikamente:** Vorrat-Zähler mit „reicht bis"-Datum (⚠️ ab ≤ 7 Tagen),

@@ -1,6 +1,7 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { Kategorie } from "../../../../database/schema";
 import { CategoryFilterBar } from "./CategoryFilterBar";
+import { leseWochenstart, setzeWochenstart } from "../services/KalenderGridService";
 import { VIEW_LABELS, type ViewMode } from "../services/ViewMode";
 
 interface KalenderToolbarProps {
@@ -19,6 +20,8 @@ interface KalenderToolbarProps {
   onToggleCat: (catId: string) => void;
   onAlleCat: () => void;
   onKeineCat: () => void;
+  /** 500er #322: Eltern-View nach Wochenstart-Wechsel neu rendern. */
+  onWochenstart?: () => void;
 }
 
 export function KalenderToolbar({
@@ -37,8 +40,17 @@ export function KalenderToolbar({
   onToggleCat,
   onAlleCat,
   onKeineCat,
+  onWochenstart,
 }: KalenderToolbarProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  // 500er #322: Wochenstart Mo/So — Umschalten rendert den Kalender neu
+  const [wochenstart, setWochenstartState] = useState(leseWochenstart());
+  const wochenstartWechseln = () => {
+    const neu = wochenstart === "mo" ? "so" : "mo";
+    setzeWochenstart(neu);
+    setWochenstartState(neu);
+    onWochenstart?.();
+  };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -90,6 +102,11 @@ export function KalenderToolbar({
         />
         <button onClick={onPrint} title="Aktuelle Ansicht drucken">
           🖨️ Drucken
+        </button>
+        {/* 500er #322: Wochenstart umschalten (geräte-lokal) */}
+        <button onClick={wochenstartWechseln} data-e2e="wochenstart" aria-pressed={wochenstart === "so"}
+          title="Erster Wochentag im Monats-/Wochen-Raster">
+          🗓 Woche ab {wochenstart === "mo" ? "Mo" : "So"}
         </button>
       </div>
 

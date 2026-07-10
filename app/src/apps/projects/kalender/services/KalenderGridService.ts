@@ -33,11 +33,30 @@ function byTime(a: KalenderEvent, b: KalenderEvent): number {
   return (a.time || "").localeCompare(b.time || "");
 }
 
-/** Montag-basierte Wochenmatrix für einen Monat, immer volle 6 Wochen (42 Tage). */
+/* 500er #322: Wochenstart Mo/So — geräte-lokale Einstellung (kein DB-Schema). */
+export type Wochenstart = "mo" | "so";
+const WOCHENSTART_KEY = "redOs.kalenderWochenstart";
+export function leseWochenstart(): Wochenstart {
+  try { return localStorage.getItem(WOCHENSTART_KEY) === "so" ? "so" : "mo"; } catch { return "mo"; }
+}
+export function setzeWochenstart(w: Wochenstart) {
+  try { localStorage.setItem(WOCHENSTART_KEY, w); } catch { /* verzichtbar */ }
+}
+/** Wochentags-Index relativ zum eingestellten Wochenstart (0 = erster Spaltentag). */
+function wdIndex(d: Date, start: Wochenstart): number {
+  return start === "so" ? d.getDay() : (d.getDay() + 6) % 7;
+}
+/** Spalten-Labels in der eingestellten Reihenfolge. */
+export function wochentagLabels(start: Wochenstart = leseWochenstart()): string[] {
+  const mo = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  return start === "so" ? ["So", ...mo.slice(0, 6)] : mo;
+}
+
+/** Wochenmatrix für einen Monat, immer volle 6 Wochen (42 Tage); Wochenstart folgt der Einstellung. */
 export function monthMatrix(year: number, month: number, events: KalenderEvent[], holidays: Feiertag[]): TagZelle[][] {
   const today = iso(new Date());
   const first = new Date(year, month, 1);
-  const firstWeekday = (first.getDay() + 6) % 7; // Montag=0
+  const firstWeekday = wdIndex(first, leseWochenstart());
   const start = new Date(year, month, 1 - firstWeekday);
 
   const weeks: TagZelle[][] = [];
@@ -54,18 +73,18 @@ export function monthMatrix(year: number, month: number, events: KalenderEvent[]
   return weeks;
 }
 
-/** Montag-Sonntag-Woche, die `dateIso` enthält. */
+/** Woche, die `dateIso` enthält — Startspalte folgt der Wochenstart-Einstellung. */
 export function weekDays(dateIso: string, events: KalenderEvent[], holidays: Feiertag[]): TagZelle[] {
   const today = iso(new Date());
   const d = new Date(dateIso);
-  const weekday = (d.getDay() + 6) % 7;
-  const monday = new Date(d);
-  monday.setDate(d.getDate() - weekday);
+  const weekday = wdIndex(d, leseWochenstart());
+  const startTag = new Date(d);
+  startTag.setDate(d.getDate() - weekday);
 
   const out: TagZelle[] = [];
   for (let i = 0; i < 7; i++) {
-    const cur = new Date(monday);
-    cur.setDate(monday.getDate() + i);
+    const cur = new Date(startTag);
+    cur.setDate(startTag.getDate() + i);
     out.push(toZelle(cur, true, today, events, holidays));
   }
   return out;

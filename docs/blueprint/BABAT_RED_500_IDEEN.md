@@ -344,7 +344,7 @@
 311. ⚡ ICS-IMPORT (Gegenstück zum Export, Datei-Parser klein) ✅ existiert (parseIcs + Import-Weg in der Export-Station)
 312. 🏗 Reise-Verknüpfung: Reisetage blocken den Kalender sichtbar
 313. ⚡ Feiertage CH/Basel als lokales Datenpaket (statisch, kein API) ✅ existiert (holidaysInRange)
-314. ⚡ Erinnerung X min vorher je Termin wählbar
+314. ⚡ Erinnerung X min vorher je Termin wählbar ✅ W33
 315. 🏗 Tagesansicht mit Stundenraster (mobile-first)
 316. ⚡ Termine-Suche ✅ existiert (Agenda-Suche)
 317. ⚡ Farbe pro Kategorie konsistent mit Domänen-Akzenten
@@ -352,8 +352,8 @@
 319. ⚡ „Jetzt frei?"-Anzeige (nächste Lücke heute) ✅ existiert (longestFreeSlot in der Tagesansicht)
 320. ⚡ Vergangene Termine automatisch abgeblendet ✅ existiert (Agenda opacity)
 321. 🏗 Zeitzonen-sicher: alles konsequent lokal (Audit der ISO-Slices)
-322. ⚡ Wochenstart Mo/So einstellbar
-323. ⚡ Termin → Notiz verknüpfen (Vorbereitung/Protokoll)
+322. ⚡ Wochenstart Mo/So einstellbar ✅ W33
+323. ⚡ Termin → Notiz verknüpfen (Vorbereitung/Protokoll) ✅ W33
 324. 🔮 CalDAV-Sidecar (bereits als V3 dokumentiert)
 325. ⚡ Countdown-Chips für 3 nächste Highlights ✅ existiert (CountdownWidget)
 
