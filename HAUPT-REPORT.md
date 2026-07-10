@@ -49,7 +49,17 @@ fortsetzbar, ist die von der Infra-Phase geforderte Wissensgrundlage). Datei:
   Fehler/Best Practices/Qualitätskriterium. Datei: `docs/operating-manual/RED_OPERATING_MANUAL.md`.
 
 ### Aufgabe 2 — Infrastruktur-Plattform (Ruflo/CodeWiki/MCP/Actions), 4 Phasen
-Ehrliche Machbarkeits-Bewertung folgt als Nächstes (Sandbox kann externe Installs/
-laufende Actions/MCP-Server nur begrenzt — der Betreiber muss Teile selbst aktivieren).
-Das Operating Manual ist die von diesen Phasen geforderte Wissensgrundlage (RED
-Knowledge Base) und wurde bewusst zuerst gebaut (null Risiko, fortsetzbar).
+- **Ehrliche 4-Phasen-Bewertung geschrieben:** `docs/architecture/RED_INFRASTRUKTUR_PLATTFORM.md`.
+  Ist-Stand geprüft (~viel existiert schon: RED CEO/MAX, kiChat-Choke-Point, RED Trust,
+  MCP M0/M1/M2, graphify-Wiki, GitNexus, 10k-Wissensbasis, E2E+vitest, release.yml).
+  Je Phase: was echt in der Sandbox baubar ist (empfohlen, null Risiko) vs. was einen
+  Betreiber-Schritt braucht (Actions aktivieren = 1 Klick; MCP lokal eintragen; kein
+  externer Dauer-Server — gegen den Local-First-Boden, mit Grund abgelehnt).
+  Reihenfolge: 1 Agenten-Verfassung → 2 Knowledge-Base-Index+CodeWiki-Pflege →
+  3 Workflows schreiben (CI/gitleaks) + lokale Kadenz → 4 MCP prüfen/erweitern + RAG-Ausbau.
+- **Grenze ehrlich benannt:** GitHub Actions laufen in diesem Repo NICHT (0 Runs,
+  dispatch→startup_failure), Tag-Push per Proxy 403 → Workflows werden vorbereitet, nicht
+  „live geschaltet". Das Operating Manual ist die Wissensgrundlage (RED Knowledge Base)
+  und wurde bewusst zuerst gebaut.
+- **Nächster Schritt (auf Betreiber-Freigabe / eigene Wellen):** Phase 1 umsetzen
+  (Agenten-Verfassung + Registry-Konsolidierung, additiv).
