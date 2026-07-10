@@ -40,6 +40,8 @@ export interface SoundStatus {
   lautstaerke: number; // 0..1
   /** #46: Lern-Zyklus (Arbeit mit Klang → Pause in Stille), null = kein Zyklus. */
   zyklus: { phase: "arbeit" | "pause"; runde: number; runden: number; bis: number } | null;
+  /** #74: Mikrofon-Ambient an? (nur lokal an den Analyser — nie aufgenommen/gesendet) */
+  mikro: boolean;
 }
 
 type Listener = (s: SoundStatus) => void;
@@ -48,7 +50,7 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let analyserNode: AnalyserNode | null = null;
 let aktiveNodes: { stop: () => void } | null = null;
-let status: SoundStatus = { klang: null, spielt: false, autoPausiert: false, sleepBis: null, lautstaerke: 0.6, zyklus: null };
+let status: SoundStatus = { klang: null, spielt: false, autoPausiert: false, sleepBis: null, lautstaerke: 0.6, zyklus: null, mikro: false };
 const listeners = new Set<Listener>();
 let sleepTimer: ReturnType<typeof setTimeout> | null = null;
 let minutenTimer: ReturnType<typeof setInterval> | null = null;
@@ -312,6 +314,37 @@ export function setzeSleep(minuten: number) {
 export function setzeFrageAktiv(aktiv: boolean) {
   if (aktiv && status.spielt) pausiere(true);
   else if (!aktiv && status.autoPausiert) weiter();
+}
+
+/* ===== #74 Mikrofon-Ambient: der Visualizer reagiert auf den Raum. =====
+ * Der Mikrofon-Stream geht NUR in den lokalen AnalyserNode — er wird nie
+ * aufgenommen, nie gespeichert, nie gesendet und ist NICHT hörbar (keine
+ * Verbindung zum Lautsprecher-Ausgang = keine Rückkopplung). */
+let mikroStream: MediaStream | null = null;
+let mikroQuelle: MediaStreamAudioSourceNode | null = null;
+
+export async function mikrofonAn(): Promise<boolean> {
+  if (status.mikro) return true;
+  try {
+    const c = stelleContextSicher();
+    if (c.state === "suspended") void c.resume();
+    mikroStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mikroQuelle = c.createMediaStreamSource(mikroStream);
+    mikroQuelle.connect(analyserNode!); // nur Analyse — NICHT an c.destination!
+    status = { ...status, mikro: true };
+    melde();
+    return true;
+  } catch {
+    return false; // Berechtigung verweigert / kein Mikrofon
+  }
+}
+
+export function mikrofonAus() {
+  try { mikroQuelle?.disconnect(); } catch { /* egal */ }
+  mikroStream?.getTracks().forEach((t) => t.stop());
+  mikroStream = null;
+  mikroQuelle = null;
+  if (status.mikro) { status = { ...status, mikro: false }; melde(); }
 }
 
 /* #51: Fokus-Minuten zählen, solange ein Klang spielt (1 Tick/Minute). */

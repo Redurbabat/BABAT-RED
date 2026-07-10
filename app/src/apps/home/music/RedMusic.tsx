@@ -66,6 +66,14 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
   // #46: optional mit Stille-Pausen (Arbeit mit Klang → Pause in Stille → nächste Runde).
   const [lernMin, setLernMin] = useState(25);
   const [mitPausen, setMitPausen] = useState(false);
+  // #69 Minimal-Modus: nur Klangwelten + Visualizer (gemerkt, geräte-lokal)
+  const [minimal, setMinimal] = useState(() => localStorage.getItem("redOs.musikMinimal") === "1");
+  const toggleMinimal = () => {
+    setMinimal((v) => {
+      localStorage.setItem("redOs.musikMinimal", v ? "0" : "1");
+      return !v;
+    });
+  };
   const starteLernModus = () => {
     const id = (m.klang as KlangId) || "regen";
     if (mitPausen) {
@@ -98,12 +106,22 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
       <AuroraBackground accent={akzent} />
       {s?.klang && <PulsAmbient farbe={akzent} />}
       <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
-        <div style={{ marginBottom: 14 }}>
-          <h1 style={{ margin: 0, fontSize: 24 }}>🎵 RED Musik</h1>
-          <div style={{ fontSize: 12.5, opacity: 0.65 }}>
-            Klangwelten zum Lernen &amp; Arbeiten — lokal erzeugt, sofort spielbar. Spotify &amp; YouTube
-            docken über die offiziellen APIs an (Block 2/3).
+        <div style={{ marginBottom: 14, display: "flex", alignItems: "flex-start", gap: 8 }}>
+          <div style={{ flex: 1 }}>
+            <h1 style={{ margin: 0, fontSize: 24 }}>🎵 RED Musik</h1>
+            {!minimal && (
+              <div style={{ fontSize: 12.5, opacity: 0.65 }}>
+                Klangwelten zum Lernen &amp; Arbeiten — lokal erzeugt, sofort spielbar. Spotify &amp; YouTube
+                docken über die offiziellen APIs an (Block 2/3).
+              </div>
+            )}
           </div>
+          {/* #69 Minimal-Modus: nur Klangwelten + Visualizer */}
+          <button className="wow-chip" data-e2e="minimal-toggle" onClick={toggleMinimal}
+            title="Minimal-Modus: nur Klangwelten + Visualizer"
+            style={{ fontSize: 10.5, background: minimal ? "rgba(30,215,96,.18)" : undefined }}>
+            {minimal ? "⬛ Voll" : "⬜ Minimal"}
+          </button>
         </div>
 
         {/* 🎧 Klangwelten (#43) — spielen JETZT, ohne Keys */}
@@ -161,10 +179,10 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
         </div>
 
         {/* 🎇 Visualizer (#56/#57) — nur sinnvoll, wenn etwas spielt */}
-        {s?.klang && <div style={{ marginBottom: 12 }}><SoundVisualizer akzent={akzent} /></div>}
+        {s?.klang && <div style={{ marginBottom: 12 }}><SoundVisualizer akzent={akzent} showToast={showToast} /></div>}
 
         {/* 📚 Lern-Modus (#41/#42) — das Alleinstellungsmerkmal */}
-        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+        {!minimal && <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <b style={{ fontSize: 13 }}>📚 Lern-Modus</b>
             <span style={{ fontSize: 10.5, opacity: 0.55 }}>Klang + Timer zusammen — am Ende blendet die Musik aus (dein Signal)</span>
@@ -195,10 +213,10 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
             <input type="checkbox" data-e2e="nacht-leiser" checked={!!m.nachtLeiser} onChange={(e) => update(setzeNachtLeiser(e.target.checked))} />
             🌙 Abends automatisch leiser starten (21–7 Uhr: 70 % der Lautstärke)
           </label>
-        </div>
+        </div>}
 
         {/* 📊 Fokus-Statistik (#51) + Streak (#55) */}
-        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+        {!minimal && <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
           <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
             <b style={{ fontSize: 13 }}>📊 Fokus mit Musik</b>
             <span className="wow-chip" style={{ fontSize: 11 }} data-fokus-heute={heuteMin}>heute {heuteMin} Min</span>
@@ -210,10 +228,10 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
               ))}
             </span>
           </div>
-        </div>
+        </div>}
 
         {/* 🎧 Höranalyse (#83) + „Gerade eben gespielt" (#15) — rein abgeleitet */}
-        {(analyse.startsGesamt > 0 || verlauf.length > 0) && (
+        {!minimal && (analyse.startsGesamt > 0 || verlauf.length > 0) && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="hoeranalyse">
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: verlauf.length ? 8 : 0 }}>
               <b style={{ fontSize: 13 }}>🎧 Deine Höranalyse</b>
@@ -244,7 +262,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
         )}
 
         {/* 🔗 Externe Quellen (Block 1 — Login/Playback folgen in Block 2/3) */}
-        <QuellenKarten db={db} update={update} showToast={showToast} akzent={AKZENT} />
+        {!minimal && <QuellenKarten db={db} update={update} showToast={showToast} akzent={AKZENT} />}
 
         <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 8 }}>
           Klangwelten: im Browser erzeugt (keine Samples, keine Lizenzfrage) · Spotify/YouTube: nur offizielle APIs,

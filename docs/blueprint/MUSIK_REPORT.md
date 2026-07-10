@@ -79,6 +79,18 @@ Modul: **`apps/home/music/`** · Tab `music` (home-Domäne) · Akzent `#1ed760` 
   Meer→türkis/Kamin→orange, Puls-Ambient nur bei Klang, Analyse+Verlauf persistiert,
   Tape-Modus, Mini-Player-Farbe via getComputedStyle).
 
+### ✅ Welle 4 aus Block 5 — 5 weitere keylose Ideen
+- **#59 💿 Vinyl** · **#60 〰 Wellenform** (Time-Domain + Spiegelung) · **#61 ✨ Bass-Partikel**
+  (untere Frequenz-Bins → Partikel-Spawn/Speed): 3 neue Modi in `visualizerDraw.ts` — jetzt
+  7 Visualizer-Stile, alle teilen denselben Loop (auch Vollbild/Screensaver).
+- **#69 Minimal-Modus**: ⬜-Toggle im Kopf — nur Klangwelten + Visualizer, Rest ausgeblendet;
+  gemerkt in `localStorage redOs.musikMinimal` (geräte-lokal, Muster graphStil).
+- **#74 Mikrofon-Ambient**: 🎙-Schalter am Visualizer — `getUserMedia` → NUR in den lokalen
+  AnalyserNode (nie an den Ausgang = keine Rückkopplung; nie aufgenommen/gespeichert/gesendet,
+  Hinweis im UI). `mikrofonAus()` beim Modul-Verlassen; Status `mikro` im SoundStatus.
+- **#16** als ✅ existiert kuratiert (Pause-Fade seit W1). E2E 14/14 (3 neue Modi rendern,
+  Fake-Mikro an/aus, Minimal blendet aus + überlebt Reload).
+
 ### ⏳ Block 2 — Spotify (offen)
 OAuth-PKCE-Login, Playlists laden, Web Playback SDK (Play/Pause/Skip/Cover/Fortschritt/Lautstärke),
 „kein Premium"→30-s-Vorschau-Fallback. Braucht `VITE_SPOTIFY_CLIENT_ID` + Redirect-URI beim Nutzer.
