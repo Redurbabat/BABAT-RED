@@ -136,6 +136,44 @@ async function main() {
   });
   check(korbOk, "W1 #220: gelöschte Notiz liegt im Papierkorb");
 
+  /* ===== TQ-W9: Perf / Design ===== */
+  // W9 #464: Offline-Banner erscheint bei offline, verschwindet bei online
+  await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+  await pg.context().setOffline(true);
+  await pg.waitForTimeout(400);
+  check(await pg.locator('[data-e2e="offline-banner"]').count() === 1, "W9 #464: Offline-Banner erscheint");
+  await pg.context().setOffline(false);
+  await pg.waitForTimeout(400);
+  check(await pg.locator('[data-e2e="offline-banner"]').count() === 0, "W9 #464: Offline-Banner verschwindet online");
+
+  // W9 #461: Pfeiltasten bewegen Fokus im Lern-Graph-Raster
+  await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });
+  await pg.waitForTimeout(500);
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    const knoten = (id, t) => ({ id, type: "konzept", title: t, description: "", language: "kurmanci", level: "A1", tags: [], mastery: 0, createdAt: "2026-01-01T10:00:00Z", updatedAt: "2026-01-01T10:00:00Z" });
+    db.redOs.lexisGraph = { nodes: [knoten("k1", "Knoten 1"), knoten("k2", "Knoten 2"), knoten("k3", "Knoten 3")], edges: [] };
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.goto(`${base}#/learning/lexisgraph`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(1800);
+  const anzKnoten = await pg.locator('[data-e2e="knoten"]').count();
+  if (anzKnoten >= 2) {
+    await pg.locator('[data-e2e="knoten"]').first().focus();
+    await pg.keyboard.press("ArrowRight");
+    await pg.waitForTimeout(200);
+    const fokusBewegt = await pg.evaluate(() => {
+      const karten = Array.from(document.querySelectorAll('[data-e2e="knoten"]'));
+      return karten.indexOf(document.activeElement) === 1;
+    });
+    check(fokusBewegt, "W9 #461: Pfeil-rechts bewegt Fokus im Knoten-Raster");
+  } else {
+    check(false, `W9 #461: Knoten-Raster leer (${anzKnoten}) — Seed fehlgeschlagen`);
+  }
+
   /* ===== TQ-W8: Design / A11y ===== */
   // W8 #488: Fokus-Modus blendet Chrome aus
   await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });

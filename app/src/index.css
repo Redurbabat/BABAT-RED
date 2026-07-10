@@ -2702,3 +2702,22 @@ html {
   padding: 7px 14px; cursor: pointer; font-size: 12.5px; font-weight: 600;
   box-shadow: 0 6px 24px rgba(0,0,0,.4);
 }
+
+/* 500er #487: Globales Druck-Stylesheet — jede View druckt sauber:
+ * Navigation/Chrome/Deko weg, nur der Inhalt, schwarz auf weiß. */
+@media print {
+  .red-sidebar, .red-topbar, .red-section-sidebar, .red-mobile-nav,
+  .red-grid-knopf, .red-fokus-knopf, .red-fokus-verlassen, .red-dock,
+  .aurora-bg, .wow-blob, .red-background, .uni-stars, canvas,
+  .red-command-search, .red-collapse, .red-mobile-trigger,
+  [role="status"], .red-nachoben {
+    display: none !important;
+  }
+  .red-os-shell, .red-main-frame, .red-workspace, .red-main-content {
+    display: block !important; margin: 0 !important; padding: 0 !important;
+    background: #fff !important; color: #000 !important; box-shadow: none !important;
+  }
+  .wow-card, .panel { border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; break-inside: avoid; }
+  a { color: #000 !important; text-decoration: underline; }
+  body { background: #fff !important; }
+}

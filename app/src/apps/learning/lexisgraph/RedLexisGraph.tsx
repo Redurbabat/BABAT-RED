@@ -332,7 +332,22 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           </div>
         )}
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 8 }}>
+        {/* 500er #461: Pfeiltasten bewegen den Fokus zwischen den Knoten-Karten */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 8 }}
+          data-e2e="knoten-raster"
+          onKeyDown={(e) => {
+            if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+            const karten = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[data-e2e="knoten"]'));
+            const akt = document.activeElement as HTMLElement;
+            const idx = karten.indexOf(akt as HTMLButtonElement);
+            if (idx < 0) return;
+            e.preventDefault();
+            // Spaltenzahl aus der tatsächlichen Breite ableiten (responsive Raster)
+            const spalten = Math.max(1, Math.round(e.currentTarget.clientWidth / (akt.clientWidth + 8)));
+            const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : e.key === "ArrowDown" ? spalten : -spalten;
+            const ziel = karten[Math.max(0, Math.min(karten.length - 1, idx + delta))];
+            ziel?.focus();
+          }}>
           {gefiltert.map((n) => {
             const m = masteryVon(db, n);
             return (
