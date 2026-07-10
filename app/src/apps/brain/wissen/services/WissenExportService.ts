@@ -12,8 +12,19 @@ import { ladeHerunter, ladeJsonHerunter } from "../../../../utils/portabel";
 
 const dateiname = (t: string) => t.replace(/[^\p{L}\p{N} _-]/gu, "").trim().slice(0, 60) || "notiz";
 
+/** 500er #219: einzelne Notiz als .md MIT Frontmatter (Obsidian-kompatibel). */
 export function exportiereNotizMd(n: WissenNotiz) {
-  ladeHerunter(`${dateiname(n.titel)}.md`, `# ${n.titel}\n\n${n.inhalt}\n`, "text/markdown");
+  const tags = parseTags(n.inhalt);
+  const fm = [
+    "---",
+    `titel: "${n.titel.replace(/"/g, "'")}"`,
+    `ordner: ${n.ordner}`,
+    ...(tags.length ? [`tags: [${tags.join(", ")}]`] : []),
+    `erstellt: ${n.erstellt.slice(0, 10)}`,
+    `geaendert: ${n.geaendert.slice(0, 10)}`,
+    "---",
+  ].join("\n");
+  ladeHerunter(`${dateiname(n.titel)}.md`, `${fm}\n\n# ${n.titel}\n\n${n.inhalt}\n`, "text/markdown");
 }
 
 export function exportiereAlleJson(notizen: WissenNotiz[]) {

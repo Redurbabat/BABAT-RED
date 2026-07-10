@@ -22,6 +22,7 @@ export const KORB_TYPEN = {
   prompt: { feld: "prompts", label: "📚 Prompt" },
   content: { feld: "contentIdeen", label: "🎥 Content-Idee" },
   trade: { feld: "trades", label: "📓 Trade" },
+  notiz: { feld: "notizen", label: "🧠 Notiz" }, // 500er #220: endgültig gelöschte Notizen
   lexisknoten: { feld: "lexisGraph", label: "🕸 Lern-Knoten" }, // Sonderfall: nodes/edges (LX-055)
 } as const;
 export type KorbTyp = keyof typeof KORB_TYPEN;

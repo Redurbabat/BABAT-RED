@@ -223,7 +223,7 @@
 200. ⚡ Recall-Widget: nächstes Fach mit meisten fälligen zeigen ✅ W26
 
 ## I · Brain & Notizen (201–225)
-201. ⚡ Notiz-Vorlagen-Galerie sichtbarer (heute versteckt)
+201. ⚡ Notiz-Vorlagen-Galerie sichtbarer (heute versteckt) ✅ W29
 202. ⚡ Zuletzt bearbeitete Notizen im Knowledge-Home ✅ W13
 203. 🏗 Notiz-Verknüpfungs-Vorschläge beim Tippen ([[…-Autocomplete rank nach MemoryRank)
 204. ⚡ Wortanzahl+Lesezeit in der Notiz-Fußzeile ✅ W8
@@ -232,21 +232,21 @@
 207. ⚡ #tag-Klick in Notiz filtert Liste sofort ✅ W8
 208. ⚡ Pin/Anheften wichtiger Notizen oben ✅ W13
 209. 🏗 Tabellen-Editor light (| Pipes | einfügen-Helfer)
-210. ⚡ Bild per URL einbetten (kein Upload — nur Link, Datenschutz-Hinweis)
+210. ⚡ Bild per URL einbetten (kein Upload — nur Link, Datenschutz-Hinweis) ✅ W29
 211. ⚡ Code-Block-Copy-Button ✅ W8
 212. 🏗 Daily-Note-Streak + Kalender-Mini (welche Tage haben Notizen)
 213. ⚡ Backlinks-Zähler am Titel ✅ W8
 214. ⚡ Notiz → Aufgabe extrahieren (– [ ] Zeilen als Todos übernehmen) ✅ W13
 215. 🏗 Vorlagen mit Variablen ({{datum}}, {{woche}})
 216. ⚡ Lange Notizen: Inhaltsverzeichnis aus ## automatisch ✅ W13
-217. ⚡ Suchen&Ersetzen in einer Notiz
+217. ⚡ Suchen&Ersetzen in einer Notiz ✅ W29
 218. 🏗 Graph-Ansicht nur für Notizen (Backlink-Netz separat vom Universum)
-219. ⚡ Export einzelne Notiz als .md mit Frontmatter ✅ (prüfen/verlinken)
-220. ⚡ Zuletzt gelöschte Notizen (Papierkorb-Anbindung auch für Notizen)
+219. ⚡ Export einzelne Notiz als .md mit Frontmatter ✅ W29 (war unverkabelt — jetzt mit Frontmatter + ⬇️-Knopf am Editor)
+220. ⚡ Zuletzt gelöschte Notizen (Papierkorb-Anbindung auch für Notizen) ✅ W29
 221. 🏗 Lesemodus (Editor aus, sauber gesetzt)
 222. ⚡ Notiz-Duplikat-Warnung bei gleichem Titel ✅ W8
 223. 🔮 Handschrift-Import (Foto → OCR-Sidecar → Notiz)
-224. ⚡ MOC-Vorlage-Knopf im Ordner (Auto-MOC existiert → sichtbarer)
+224. ⚡ MOC-Vorlage-Knopf im Ordner (Auto-MOC existiert → sichtbarer) ✅ W29
 225. 🏗 Wochen-Review-Assistent führt durch 5 Fragen → Weekly-Note
 
 ## J · Universum & Welten (226–250)

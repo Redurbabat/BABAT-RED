@@ -5,6 +5,19 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 29 „Brain-Notizen" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📐 Vorlagen-Galerie** im Leerzustand des Editors — 1 Klick startet eine
+  Notiz aus jeder Vorlage (vorher hinter dem Vorlagen-Filter versteckt).
+- **🖼 Bild per URL:** `![Alt](https://…)` rendert als Bild (kein Upload,
+  no-referrer — die Ziel-Seite sieht keine Herkunft) + Toolbar-Knopf.
+- **↔ Suchen & Ersetzen** in einer Notiz (wörtlich, mit Live-Trefferzahl).
+- **⬇️ Einzel-Export als .md** mit Frontmatter (titel/ordner/tags/daten) —
+  der Service existierte, war aber nirgends verkabelt.
+- **🗑 Notiz-Papierkorb:** endgültig gelöschte Notizen sind 30 Tage im
+  Papierkorb (Einstellungen) wiederherstellbar.
+- **🗺 MOC-Knopf** direkt am aktiven Tag-Filter (ab 3 Notizen zum Tag).
+
 ## 500er-Welle 28 „Karten-Ausbau" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🃏 Anki-Import** für Lernkarten: Anki-TXT-Export einlesen (HTML/[sound:]/

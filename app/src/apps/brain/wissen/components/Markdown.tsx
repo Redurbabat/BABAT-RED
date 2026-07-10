@@ -85,6 +85,18 @@ export function Markdown({ text, onWikilink, onToggleCheckbox }: Props) {
       continue;
     }
 
+    // 500er #210: Bild per URL — ![Alt](https://…) als eigene Zeile.
+    // Kein Upload, nur Link; no-referrer, damit die Ziel-Seite keine Herkunft sieht.
+    const bild = z.match(/^\s*!\[([^\]]*)\]\((https?:[^)\s]+)\)\s*$/);
+    if (bild) {
+      bloecke.push(
+        <img key={key++} src={bild[2]} alt={bild[1] || "Bild"} loading="lazy" referrerPolicy="no-referrer"
+          style={{ maxWidth: "100%", borderRadius: 12, margin: "6px 0" }} data-e2e="md-bild" />
+      );
+      i++;
+      continue;
+    }
+
     if (z.startsWith("> ")) {
       bloecke.push(<blockquote key={key++}>{inline(z.slice(2), onWikilink)}</blockquote>);
       i++;
