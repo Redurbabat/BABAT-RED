@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { leseAtlas, setLiveDaten } from "../services/AtlasService";
+import { leseWelt, markiereBesucht } from "../services/WeltService";
 import type { LiveStation } from "../services/TransportApi";
+import { AtlasGlobus } from "./AtlasGlobus";
+import { AtlasLand } from "./AtlasLand";
 import { AtlasDashboard } from "./AtlasDashboard";
 import { AtlasMap } from "./AtlasMap";
 import { AtlasPlaces } from "./AtlasPlaces";
@@ -19,10 +22,11 @@ import { AtlasTransit } from "./AtlasTransit";
  * "atlas", die Feinnavigation lebt hier im Modul.
  * ============================================================ */
 
-export type AtlasBereich = "dashboard" | "karte" | "transit" | "station" | "linie" | "route" | "routen" | "orte" | "laeden" | "schweiz";
+export type AtlasBereich = "dashboard" | "welt" | "land" | "karte" | "transit" | "station" | "linie" | "route" | "routen" | "orte" | "laeden" | "schweiz";
 
 const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "dashboard", label: "Übersicht", ico: "🧭" },
+  { id: "welt", label: "Welt (3D)", ico: "🌍" },
   { id: "karte", label: "Karte", ico: "🗺️" },
   { id: "transit", label: "ÖV & Linien", ico: "🚊" },
   { id: "station", label: "Basel SBB", ico: "🚉" },
@@ -41,6 +45,18 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
   const [liveStationName, setLiveStationName] = useState<string | null>(null);
   const [linieNr, setLinieNr] = useState<string>("8");
   const [healthRouteId, setHealthRouteId] = useState<string | null>(null);
+  const [landIso, setLandIso] = useState<string | null>(null);
+  const [globusZiel, setGlobusZiel] = useState<string | null>(null);
+  const welt = leseWelt(db);
+
+  const openLand = (iso3: string) => {
+    setLandIso(iso3);
+    setBereich("land");
+  };
+  const zeigeAufGlobus = (iso3: string) => {
+    setGlobusZiel(iso3);
+    setBereich("welt");
+  };
 
   const openStation = (id: string) => {
     setStationId(id);
@@ -92,6 +108,20 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
       </aside>
       <div className="atlas-inhalt">
         {bereich === "dashboard" && <AtlasDashboard onBereich={setBereich} onStation={openStation} />}
+        {bereich === "welt" && (
+          <AtlasGlobus
+            gelernt={welt.gelernt}
+            favoriten={welt.favoriten}
+            besucht={welt.besucht}
+            zielIso3={globusZiel}
+            onSelect={(iso3) => update(markiereBesucht(iso3))}
+            onDetail={openLand}
+            onFehler={() => showToast("🌍 Globus konnte nicht geladen werden.")}
+          />
+        )}
+        {bereich === "land" && landIso && (
+          <AtlasLand iso3={landIso} onZurueck={() => setBereich("welt")} onLand={openLand} onGlobus={zeigeAufGlobus} showToast={showToast} />
+        )}
         {bereich === "karte" && <AtlasMap onStation={openStation} healthRouteId={healthRouteId} />}
         {bereich === "transit" && <AtlasTransit onStation={openStation} onLiveStation={openLiveStation} onLinie={openLinie} />}
         {bereich === "station" && <AtlasStations stationId={stationId} liveName={liveStationName} onZurueck={() => setBereich("transit")} onStation={openStation} />}

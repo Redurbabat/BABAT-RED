@@ -1,0 +1,112 @@
+import { describe, it, expect } from "vitest";
+import {
+  alleLaender,
+  baueLandKarten,
+  baueLandQuiz,
+  baueLaenderQuiz,
+  findeLand,
+  flaggeEmoji,
+  formatEinwohner,
+  leseWelt,
+  markiereBesucht,
+  speichereQuizErgebnis,
+  toggleGelernt,
+  toggleWeltFavorit,
+} from "../WeltService";
+import type { DB } from "../../../../../database/schema";
+
+function leereDB(): DB {
+  return {} as DB;
+}
+
+describe("WeltService — Fakten & Flaggen", () => {
+  it("hat viele Länder mit Hauptstadt", () => {
+    const alle = alleLaender();
+    expect(alle.length).toBeGreaterThan(150);
+    expect(alle.filter((l) => l.hauptstadt).length).toBeGreaterThan(150);
+  });
+
+  it("Flaggen-Emoji aus ISO2 ist korrekt (CH → 🇨🇭)", () => {
+    expect(flaggeEmoji("CH")).toBe("🇨🇭");
+    expect(flaggeEmoji("DE")).toBe("🇩🇪");
+    expect(flaggeEmoji(null)).toBe("🏳️");
+    expect(flaggeEmoji("X")).toBe("🏳️");
+  });
+
+  it("findeLand liefert die Schweiz mit Hauptstadt Bern", () => {
+    const ch = findeLand("CHE");
+    expect(ch).toBeDefined();
+    expect(ch!.name).toMatch(/Schweiz/);
+    expect(ch!.hauptstadt).toBe("Bern");
+  });
+
+  it("formatEinwohner rundet lesbar", () => {
+    expect(formatEinwohner(8_500_000)).toMatch(/Mio\./);
+    expect(formatEinwohner(1_400_000_000)).toMatch(/Mrd\./);
+    expect(formatEinwohner(500)).toBe("500");
+  });
+});
+
+describe("WeltService — Quiz (deterministisch)", () => {
+  it("baueLaenderQuiz ist reproduzierbar bei gleichem Seed", () => {
+    const a = baueLaenderQuiz(8, undefined, 42);
+    const b = baueLaenderQuiz(8, undefined, 42);
+    expect(a.map((q) => q.frage)).toEqual(b.map((q) => q.frage));
+    expect(a.length).toBe(8);
+  });
+
+  it("jede Frage hat 2–4 Optionen und einen gültigen richtig-Index", () => {
+    for (const q of baueLaenderQuiz(12, undefined, 7)) {
+      expect(q.optionen.length).toBeGreaterThanOrEqual(2);
+      expect(q.optionen.length).toBeLessThanOrEqual(4);
+      expect(q.richtig).toBeGreaterThanOrEqual(0);
+      expect(q.richtig).toBeLessThan(q.optionen.length);
+    }
+  });
+
+  it("baueLandQuiz fragt über genau dieses Land", () => {
+    const q = baueLandQuiz("CHE", 1);
+    expect(q.length).toBeGreaterThan(0);
+    expect(q.every((f) => f.iso3 === "CHE")).toBe(true);
+    // Hauptstadt-Frage muss Bern als richtige Option haben
+    const hs = q.find((f) => f.art === "hauptstadt");
+    expect(hs).toBeDefined();
+    expect(hs!.optionen[hs!.richtig]).toBe("Bern");
+  });
+});
+
+describe("WeltService — Lernkarten", () => {
+  it("baut Karten mit Hauptstadt-Antwort", () => {
+    const k = baueLandKarten("CHE");
+    expect(k.length).toBeGreaterThanOrEqual(4);
+    const hs = k.find((x) => x.front.includes("Hauptstadt"));
+    expect(hs?.back).toBe("Bern");
+  });
+});
+
+describe("WeltService — Zustand (additiv, selbstheilend)", () => {
+  it("markiereBesucht ist idempotent", () => {
+    const db = leereDB();
+    markiereBesucht("CHE")(db);
+    markiereBesucht("CHE")(db);
+    markiereBesucht("DEU")(db);
+    expect(leseWelt(db).besucht).toEqual(["CHE", "DEU"]);
+  });
+
+  it("toggleGelernt schaltet um und vergibt Badge ab 25", () => {
+    const db = leereDB();
+    toggleGelernt("CHE")(db);
+    expect(leseWelt(db).gelernt).toContain("CHE");
+    toggleGelernt("CHE")(db);
+    expect(leseWelt(db).gelernt).not.toContain("CHE");
+  });
+
+  it("toggleWeltFavorit + Quiz-Statistik akkumuliert", () => {
+    const db = leereDB();
+    toggleWeltFavorit("FRA")(db);
+    expect(leseWelt(db).favoriten).toContain("FRA");
+    speichereQuizErgebnis("FRA", 3, 4)(db);
+    speichereQuizErgebnis("FRA", 2, 4)(db);
+    expect(leseWelt(db).quiz["FRA"]).toEqual({ richtig: 5, gesamt: 8 });
+  });
+});

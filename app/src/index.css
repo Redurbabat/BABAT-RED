@@ -2682,3 +2682,63 @@ html {
   .red-mobile-nav button { min-height: 44px; }
   .red-section-item { min-height: 36px; }
 }
+
+/* ============================================================
+ * RED Atlas — 3D-Welt-Globus + Land-Detail (Welt-Ausbau)
+ * ============================================================ */
+.atlas-globus-wrap { position: relative; width: 100%; height: min(72vh, 640px); border-radius: 16px; overflow: hidden; border: 1px solid var(--border-c); background: #05070d; }
+.atlas-globus-canvas { position: absolute; inset: 0; }
+.atlas-globus-lade { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted-c); font-size: 15px; }
+.atlas-globus-karte {
+  position: absolute; left: 12px; bottom: 12px; width: min(340px, calc(100% - 24px));
+  padding: 14px; border-radius: 14px; border: 1px solid var(--border-c);
+  background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(16px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.45); animation: atlasKarteRein 0.25s ease;
+}
+@keyframes atlasKarteRein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.atlas-globus-karte-kopf { display: flex; align-items: center; gap: 10px; }
+.atlas-globus-flagge { font-size: 30px; line-height: 1; }
+.atlas-globus-land { margin: 0; font-size: 17px; font-weight: 700; color: var(--text-c); }
+.atlas-globus-x { margin-left: auto; background: none; border: none; color: var(--muted-c); font-size: 16px; cursor: pointer; padding: 4px; }
+.atlas-globus-fakten { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; font-size: 13px; color: var(--muted-c); }
+.atlas-globus-fakten span { background: color-mix(in srgb, var(--accent-c) 12%, transparent); padding: 3px 9px; border-radius: 999px; }
+.atlas-globus-mehr { width: 100%; padding: 9px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600;
+  background: var(--accent-c); color: #fff; }
+.atlas-globus-mehr:hover { filter: brightness(1.08); }
+.atlas-cap-marker { display: flex; align-items: center; gap: 5px; white-space: nowrap; pointer-events: none; transform: translateX(6px); }
+.atlas-cap-dot { width: 9px; height: 9px; border-radius: 50%; background: #e8b339; box-shadow: 0 0 0 3px rgba(232,179,57,0.3), 0 0 10px rgba(232,179,57,0.7); }
+.atlas-cap-label { font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.9); background: rgba(0,0,0,0.35); padding: 1px 6px; border-radius: 6px; }
+
+.atlas-land { display: flex; flex-direction: column; gap: 16px; }
+.atlas-land-kopf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.atlas-land-flagge { font-size: 44px; line-height: 1; }
+.atlas-land-name { margin: 0; font-size: 22px; }
+.atlas-chip { border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--text-c); padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 13px; }
+.atlas-chip.active { background: var(--accent-c); color: #fff; border-color: transparent; }
+.atlas-chip:hover { border-color: var(--accent-c); }
+.atlas-land-fakten { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.atlas-fakt { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 60%, transparent); }
+.atlas-fakt-ico { font-size: 22px; }
+.atlas-fakt-label { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-c); }
+.atlas-fakt-wert { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-c); }
+.atlas-land-block { border-top: 1px solid var(--border-c); padding-top: 14px; }
+.atlas-land-block h3 { margin: 0 0 10px; font-size: 15px; }
+.atlas-land-nachbarn { display: flex; flex-wrap: wrap; gap: 8px; }
+.atlas-land-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.atlas-flip { position: relative; min-height: 84px; padding: 14px; border-radius: 12px; cursor: pointer; text-align: left;
+  border: 1px solid var(--border-c); background: color-mix(in srgb, var(--accent-c) 8%, var(--panel)); color: var(--text-c); transition: transform 0.15s; }
+.atlas-flip:hover { transform: translateY(-2px); }
+.atlas-flip.auf { background: color-mix(in srgb, #3fb950 16%, var(--panel)); }
+.atlas-flip-inhalt { font-size: 14px; font-weight: 600; }
+.atlas-flip-hint { position: absolute; right: 10px; bottom: 8px; color: var(--muted-c); font-size: 13px; }
+.atlas-quiz { display: flex; flex-direction: column; gap: 10px; }
+.atlas-quiz-frage { margin: 0; font-size: 16px; font-weight: 600; }
+.atlas-quiz-optionen { display: grid; gap: 8px; }
+.atlas-quiz-opt { text-align: left; padding: 11px 14px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 65%, transparent); color: var(--text-c); font-size: 14px; }
+.atlas-quiz-opt:hover:not(:disabled) { border-color: var(--accent-c); }
+.atlas-quiz-opt.richtig { background: color-mix(in srgb, #3fb950 30%, transparent); border-color: #3fb950; }
+.atlas-quiz-opt.falsch { background: color-mix(in srgb, #f85149 26%, transparent); border-color: #f85149; }
+.atlas-quiz-fortschritt { margin: 0; font-size: 12px; }
+.atlas-quiz-fertig { text-align: center; padding: 14px; }
+.atlas-quiz-fertig p { font-size: 20px; margin: 0 0 10px; }

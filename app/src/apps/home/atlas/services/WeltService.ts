@@ -1,0 +1,227 @@
+import type { DB } from "../../../../database/schema";
+import { atlasDB } from "./AtlasService";
+import { WELT_LAENDER, type WeltLand } from "../data/weltLaenderData";
+
+/* ============================================================
+ * RED Atlas — Welt-Service (3D-Globus).
+ * EINZIGE Quelle für Länder-Fakten, Flaggen, Quiz und Lernkarten.
+ * Fakten aus Natural Earth 110m (Public Domain, siehe
+ * docs/atlas/WELT_DATEN.md). Alles deterministisch/offline —
+ * kein Math.random (seed-basierter PRNG), kein externer Call.
+ * Zustand additiv in db.atlas (weltBesucht/Gelernt/Favoriten/Quiz),
+ * selbstheilend über atlasDB() (Muster ros()).
+ * ============================================================ */
+
+export type { WeltLand };
+
+/* ---- Flaggen-Emoji aus ISO2 (Regional-Indicator-Symbole) ---- */
+export function flaggeEmoji(iso2: string | null | undefined): string {
+  if (!iso2 || iso2.length !== 2) return "🏳️";
+  const A = 0x1f1e6;
+  const c0 = iso2.toUpperCase().charCodeAt(0) - 65;
+  const c1 = iso2.toUpperCase().charCodeAt(1) - 65;
+  if (c0 < 0 || c0 > 25 || c1 < 0 || c1 > 25) return "🏳️";
+  return String.fromCodePoint(A + c0) + String.fromCodePoint(A + c1);
+}
+
+/* ---- Fakten-Zugriff ---- */
+export function alleLaender(): WeltLand[] {
+  return WELT_LAENDER;
+}
+export function findeLand(iso3: string): WeltLand | undefined {
+  return WELT_LAENDER.find((l) => l.iso3 === iso3);
+}
+export function sucheLaender(q: string): WeltLand[] {
+  const s = q.trim().toLowerCase();
+  if (!s) return [];
+  return WELT_LAENDER.filter(
+    (l) =>
+      l.name.toLowerCase().includes(s) ||
+      l.nameEn.toLowerCase().includes(s) ||
+      (l.hauptstadt || "").toLowerCase().includes(s) ||
+      l.iso2.toLowerCase() === s ||
+      l.iso3.toLowerCase() === s,
+  );
+}
+export function laenderNachKontinent(): Record<string, WeltLand[]> {
+  const map: Record<string, WeltLand[]> = {};
+  for (const l of WELT_LAENDER) (map[l.kontinent] ||= []).push(l);
+  return map;
+}
+/** Länder derselben Subregion (für „Nachbarn / verwandt"). */
+export function nachbarn(land: WeltLand, max = 8): WeltLand[] {
+  return WELT_LAENDER.filter((l) => l.iso3 !== land.iso3 && l.subregion === land.subregion).slice(0, max);
+}
+
+export function formatEinwohner(n: number): string {
+  if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(2).replace(".", ",") + " Mrd.";
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(".", ",") + " Mio.";
+  if (n >= 1_000) return Math.round(n / 1000) + " Tsd.";
+  return String(n);
+}
+
+/* ---- Zustand (additiv, selbstheilend) ---- */
+function ensure(db: DB) {
+  const a = atlasDB(db);
+  a.weltBesucht ??= [];
+  a.weltGelernt ??= [];
+  a.weltFavoriten ??= [];
+  a.weltQuiz ??= {};
+  a.weltBadges ??= [];
+  return a;
+}
+export interface WeltStand {
+  besucht: string[];
+  gelernt: string[];
+  favoriten: string[];
+  quiz: Record<string, { richtig: number; gesamt: number }>;
+  badges: string[];
+}
+export function leseWelt(db: DB): WeltStand {
+  const a = db.atlas;
+  return {
+    besucht: a?.weltBesucht ?? [],
+    gelernt: a?.weltGelernt ?? [],
+    favoriten: a?.weltFavoriten ?? [],
+    quiz: a?.weltQuiz ?? {},
+    badges: a?.weltBadges ?? [],
+  };
+}
+export function markiereBesucht(iso3: string) {
+  return (db: DB) => {
+    const a = ensure(db);
+    if (!a.weltBesucht!.includes(iso3)) a.weltBesucht = [...a.weltBesucht!, iso3];
+  };
+}
+export function toggleGelernt(iso3: string) {
+  return (db: DB) => {
+    const a = ensure(db);
+    a.weltGelernt = a.weltGelernt!.includes(iso3)
+      ? a.weltGelernt!.filter((x) => x !== iso3)
+      : [...a.weltGelernt!, iso3];
+    pruefeBadges(a);
+  };
+}
+export function toggleWeltFavorit(iso3: string) {
+  return (db: DB) => {
+    const a = ensure(db);
+    a.weltFavoriten = a.weltFavoriten!.includes(iso3)
+      ? a.weltFavoriten!.filter((x) => x !== iso3)
+      : [...a.weltFavoriten!, iso3];
+  };
+}
+export function speichereQuizErgebnis(iso3: string, richtig: number, gesamt: number) {
+  return (db: DB) => {
+    const a = ensure(db);
+    const alt = a.weltQuiz![iso3] ?? { richtig: 0, gesamt: 0 };
+    a.weltQuiz = { ...a.weltQuiz!, [iso3]: { richtig: alt.richtig + richtig, gesamt: alt.gesamt + gesamt } };
+    pruefeBadges(a);
+  };
+}
+
+/* ---- Abzeichen (rein abgeleitet aus dem Fortschritt) ---- */
+export const WELT_BADGES: { id: string; name: string; ico: string; test: (s: WeltStand) => boolean }[] = [
+  { id: "erster", name: "Erster Kontakt", ico: "🌍", test: (s) => s.besucht.length >= 1 },
+  { id: "entdecker", name: "Entdecker (10 Länder)", ico: "🧭", test: (s) => s.besucht.length >= 10 },
+  { id: "weltenbummler", name: "Weltenbummler (50)", ico: "✈️", test: (s) => s.besucht.length >= 50 },
+  { id: "gelehrter", name: "Gelehrter (25 gelernt)", ico: "🎓", test: (s) => s.gelernt.length >= 25 },
+  { id: "quizmeister", name: "Quizmeister (100 richtig)", ico: "🏆", test: (s) => Object.values(s.quiz).reduce((n, q) => n + q.richtig, 0) >= 100 },
+];
+function pruefeBadges(a: ReturnType<typeof atlasDB>) {
+  const s = leseWelt({ atlas: a } as DB);
+  const neu = WELT_BADGES.filter((b) => b.test(s)).map((b) => b.id);
+  a.weltBadges = neu;
+}
+
+/* ---- Seed-PRNG (deterministisch) ---- */
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function mischen<T>(arr: T[], rnd: () => number): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function tagesSeed(): number {
+  const d = new Date();
+  return d.getFullYear() * 1000 + Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 86400000);
+}
+
+/* ---- Quiz-Generator (deterministisch) ---- */
+export type QuizArt = "hauptstadt" | "kontinent" | "flagge" | "landZuHauptstadt";
+export interface QuizFrage {
+  art: QuizArt;
+  frage: string;
+  optionen: string[];
+  richtig: number; // Index in optionen
+  iso3: string; // Land, um das es geht
+}
+
+/** Baut `n` Quizfragen aus einer Länder-Auswahl (Default: alle mit Hauptstadt).
+ * seed steuert Reproduzierbarkeit (Default: Tag-des-Jahres). */
+export function baueLaenderQuiz(n = 10, pool?: WeltLand[], seed = tagesSeed()): QuizFrage[] {
+  const rnd = mulberry32(seed);
+  const basis = (pool ?? WELT_LAENDER).filter((l) => l.hauptstadt);
+  const kandidaten = mischen(basis, rnd).slice(0, n);
+  const arten: QuizArt[] = ["hauptstadt", "kontinent", "flagge", "landZuHauptstadt"];
+  return kandidaten.map((land, i) => baueFrage(land, arten[i % arten.length], rnd));
+}
+
+function baueFrage(land: WeltLand, art: QuizArt, rnd: () => number): QuizFrage {
+  const andere = mischen(WELT_LAENDER.filter((l) => l.iso3 !== land.iso3), rnd);
+  if (art === "kontinent") {
+    const falsche = [...new Set(andere.map((l) => l.kontinent).filter((k) => k !== land.kontinent))].slice(0, 3);
+    const opt = mischen([land.kontinent, ...falsche], rnd);
+    return { art, frage: `Zu welchem Kontinent gehört ${land.name} ${flaggeEmoji(land.iso2)}?`, optionen: opt, richtig: opt.indexOf(land.kontinent), iso3: land.iso3 };
+  }
+  if (art === "flagge") {
+    const falsche = andere.slice(0, 3).map((l) => `${flaggeEmoji(l.iso2)} ${l.name}`);
+    const richtigT = `${flaggeEmoji(land.iso2)} ${land.name}`;
+    const opt = mischen([richtigT, ...falsche], rnd);
+    return { art, frage: `Welche Flagge/Land ist ${land.name}?`, optionen: opt, richtig: opt.indexOf(richtigT), iso3: land.iso3 };
+  }
+  if (art === "landZuHauptstadt") {
+    const falsche = andere.slice(0, 3).map((l) => l.name);
+    const opt = mischen([land.name, ...falsche], rnd);
+    return { art, frage: `Welches Land hat die Hauptstadt ${land.hauptstadt}?`, optionen: opt, richtig: opt.indexOf(land.name), iso3: land.iso3 };
+  }
+  // hauptstadt
+  const falsche = andere.filter((l) => l.hauptstadt).slice(0, 3).map((l) => l.hauptstadt!);
+  const opt = mischen([land.hauptstadt!, ...falsche], rnd);
+  return { art, frage: `Was ist die Hauptstadt von ${land.name} ${flaggeEmoji(land.iso2)}?`, optionen: opt, richtig: opt.indexOf(land.hauptstadt!), iso3: land.iso3 };
+}
+
+/** Quiz NUR über ein bestimmtes Land (4 Fragen, je eine Art) — für die Detailseite. */
+export function baueLandQuiz(iso3: string, seed = tagesSeed()): QuizFrage[] {
+  const land = findeLand(iso3);
+  if (!land) return [];
+  const rnd = mulberry32(seed + iso3.charCodeAt(0) * 7 + iso3.charCodeAt(1) * 13);
+  const arten: QuizArt[] = land.hauptstadt ? ["hauptstadt", "kontinent", "flagge", "landZuHauptstadt"] : ["kontinent", "flagge"];
+  return arten.map((a) => baueFrage(land, a, rnd));
+}
+
+/* ---- Lernkarten je Land (front/back) ---- */
+export interface LandKarte {
+  front: string;
+  back: string;
+}
+export function baueLandKarten(iso3: string): LandKarte[] {
+  const l = findeLand(iso3);
+  if (!l) return [];
+  const karten: LandKarte[] = [];
+  if (l.hauptstadt) karten.push({ front: `Hauptstadt von ${l.name}?`, back: l.hauptstadt });
+  karten.push({ front: `Kontinent von ${l.name}?`, back: l.kontinent });
+  karten.push({ front: `Flagge von ${l.name}?`, back: `${flaggeEmoji(l.iso2)} (${l.iso2})` });
+  karten.push({ front: `Einwohner von ${l.name}? (ungefähr)`, back: formatEinwohner(l.einwohner) });
+  karten.push({ front: `Region von ${l.name}?`, back: l.subregion });
+  return karten;
+}
