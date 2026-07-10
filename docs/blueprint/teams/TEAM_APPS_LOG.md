@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 65 / 400
+## Zähler: 71 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -151,3 +151,17 @@ Bereich M damit abgearbeitet (#301/#302/#304/#305/#308/#310/#311/#313/#315/#316/
 | 338 | Kontakte „zuletzt gemeldet" | Schema additiv `Kontakt.zuletztGemeldet?`; 👋-Button, „vor X Tagen", >60-Tage-Hinweis + 1-Klick-Erinnerung |
 | 340 | Dokumente-Ablaufdaten (ID/Pass) | Schema additiv `DokumentMeta.ablaufDatum?`; ⏳-Editor je Dokument, 90-Tage-Warnbanner `ablaufWarnungen()` |
 | — | Kuratiert: Auto-Tracker €→CHF | Anzeige war fälschlich in € — jetzt formatCHF/de-CH (Nutzer lebt in CH) |
+
+### TA-W13 — Alltag III: Baustelle, Business, Creator, Fokus (6 Posten + 1 kuratiert) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 341 | Stunden-Schnellerfassung Widget | Neues Dashboard-Widget „⏱ Baustelle heute" (`DashboardAlltagWidgets.tsx`): heutige Stunden + Ein-/Ausstempeln bucht echten Arbeits-Eintrag |
+| 342 | Baustelle Foto-Notiz + Bautagebuch | Schema additiv `BaustelleEintrag.fotoUrl?`; Foto-Link-Feld + 📷 im Verlauf; „📓 Bautagebuch-Notiz" schreibt Vorlage ins Brain (#bautagebuch) |
+| 343 | Material-Liste je Baustelle | Schema additiv `baustellenMaterial?` (MaterialPosten); `BaustelleMaterial.tsx` (je Baustelle, abhakbar) |
+| 346 | Business Follow-up-Badge | Schema additiv `Kunde.followUpAm?`; 📆-Editor, Fällig-Banner + Nav-Badge (faelligeFollowUps) |
+| 347 | Content-Plan Plattform-Chips | Filter-Chips (Alle/YT/IG/…) über dem Creator-Board |
+| 348 | Fokus Pomodoro-Zähler Widget | 🍅 25-min-Panel in RED Fokus (localStorage-Tageszähler) + Dashboard-Widget „Pomodoro heute" |
+| — | Kuratiert: Baustelle €→CHF | Spesen-Anzeigen auf formatCHF umgestellt |
+
+Neue Widgets NUR additiv in STANDARD registriert (an:false — Nutzer schaltet zu; Selbstheilung ergänzt sie in bestehenden Configs).

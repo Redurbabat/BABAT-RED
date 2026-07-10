@@ -2,6 +2,7 @@ import type { TabId } from "../app/redOsSpaces";
 import type { DB } from "../database/schema";
 import { heutePlan } from "../apps/learning/lexis/services/LexisService";
 import { ueberzogeneBudgets } from "../apps/finance/budget/services/BudgetService";
+import { faelligeFollowUps } from "../apps/projects/business/services/BusinessService";
 
 /* ============================================================
  * 🧭 Navigations-Registry — die 11 Haupt-Domänen der obersten Ebene.
@@ -137,7 +138,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "routinen", label: "Routinen & Tagebuch", icon: "✅" },
       { tab: "ziele", label: "Ziele", icon: "🎯" , versteckt: true },
       { tab: "inventar", label: "Inventar", icon: "📦" , versteckt: true },
-      { tab: "business", label: "Business", icon: "💼" , versteckt: true },
+      { tab: "business", label: "Business", icon: "💼" , versteckt: true, badge: (db) => faelligeFollowUps(db).length },
       { tab: "contentplan", label: "Content-Plan", icon: "🎥" , versteckt: true },
       { tab: "kalender", label: "Kalender", icon: "📅" , versteckt: true },
       { tab: "baustelle", label: "Baustelle", icon: "🏗" , versteckt: true },

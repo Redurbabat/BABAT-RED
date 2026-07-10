@@ -7,8 +7,9 @@ import { ladeJsonHerunter } from "../../../utils/portabel";
 import {
   KUNDE_STATUS, STATUS_LABEL, baueKpi, sucheKunden,
   fuegeKundeHinzu, aktualisiereKunde, loescheKunde, fuegeAngebotHinzu, setzeAngebotStatus,
-  importiereKundenJson, leseKunden,
+  importiereKundenJson, leseKunden, setzeFollowUp, faelligeFollowUps,
 } from "./services/BusinessService";
+import { fmtDate, iso } from "../../../utils/date";
 
 const AKZENT = "#fbbf24";
 const LEER = { name: "", firma: "", email: "", tel: "", status: "lead" as Kunde["status"], notiz: "" };
@@ -33,6 +34,14 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
 
   const kpi = useMemo(() => baueKpi(db), [db]);
   const kunden = useMemo(() => sucheKunden(db, query), [db, query]);
+  // Follow-up-Fälligkeiten (500er #346)
+  const faellig = useMemo(() => faelligeFollowUps(db), [db]);
+
+  function handleFollowUp(id: string, name: string, aktuell?: string) {
+    const input = window.prompt(`Follow-up für „${name}" am (JJJJ-MM-TT, leer = entfernen):`, aktuell || iso(new Date()));
+    if (input === null) return;
+    update(setzeFollowUp(id, input.trim()));
+  }
 
   const speichern = () => {
     if (!form || !form.name.trim()) { showToast("Name fehlt"); return; }
@@ -84,6 +93,12 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
           </div>
         )}
 
+        {faellig.length > 0 && (
+          <div className="wow-card" style={{ padding: 10, marginBottom: 10, borderLeft: `3px solid ${AKZENT}`, fontSize: 12.5 }} data-e2e="followup-banner">
+            📆 <b>Follow-up fällig:</b> {faellig.map((k) => `${k.name} (${fmtDate(k.followUpAm!)})`).join(" · ")}
+          </div>
+        )}
+
         <input placeholder="🔎 Suchen …" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: "100%", marginBottom: 10 }} />
 
         {kunden.length === 0 ? (
@@ -100,9 +115,11 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
                     <div style={{ fontSize: 11.5, opacity: 0.6 }}>
                       {STATUS_LABEL[k.status]}{k.email ? ` · ${k.email}` : ""}{k.tel ? ` · ${k.tel}` : ""}
                       {k.angebote.length ? ` · ${k.angebote.length} Angebot(e)` : ""}
+                      {k.followUpAm ? ` · 📆 Follow-up ${fmtDate(k.followUpAm)}` : ""}
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: 6 }}>
+                    <button className="wow-btn" title="Follow-up-Datum setzen" onClick={() => handleFollowUp(k.id, k.name, k.followUpAm)}>📆</button>
                     <button className="wow-btn" onClick={() => setOffenKunde(offenKunde === k.id ? null : k.id)}>💰</button>
                     <button className="wow-btn" onClick={() => { setEditId(k.id); setForm({ name: k.name, firma: k.firma, email: k.email, tel: k.tel, status: k.status, notiz: k.notiz }); }}>✏️</button>
                     <button className="wow-btn" onClick={() => { if (confirm(`„${k.name}" löschen?`)) { update(loescheKunde(k.id)); showToast("Gelöscht"); } }}>🗑</button>

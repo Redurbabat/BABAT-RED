@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { sammleFokus, fokusStats, toggleTodo, neuesTodo, type FokusPunkt } from "./services/FokusService";
+import { lesePomodoroHeute, zaehlePomodoro } from "../../../app/DashboardAlltagWidgets";
 
 /* ============================================================
  * ✅ RED Fokus — alle offenen Dinge an einem Ort.
@@ -34,6 +35,9 @@ export function RedFokus({ showToast, onNavigate }: {
             </div>
           </div>
         </div>
+
+        {/* 🍅 Pomodoro (500er #348): 25-min-Runden, Zähler speist das Dashboard-Widget */}
+        <PomodoroPanel />
 
         {/* Schnell-Anlegen */}
         <div className="wow-card" style={{ padding: 12, marginBottom: 14, display: "flex", gap: 8 }}>
@@ -73,6 +77,56 @@ export function RedFokus({ showToast, onNavigate }: {
           RED Fokus bündelt nur — abhaken kannst du To-Dos direkt, den Rest im jeweiligen Bereich.
         </div>
       </div>
+    </div>
+  );
+}
+
+/** 🍅 Pomodoro-Panel (500er #348): 25-min-Countdown, solange der Tab offen
+ * ist; fertige Runden zählen in den Tages-Zähler (Dashboard-Widget). */
+function PomodoroPanel() {
+  const [rest, setRest] = useState<number | null>(null);
+  const [heute, setHeute] = useState(lesePomodoroHeute());
+  const intRef = useRef<number>(0);
+
+  useEffect(() => () => window.clearInterval(intRef.current), []);
+
+  function starte() {
+    window.clearInterval(intRef.current);
+    setRest(25 * 60);
+    intRef.current = window.setInterval(() => {
+      setRest((r) => {
+        if (r === null) return r;
+        if (r <= 1) {
+          window.clearInterval(intRef.current);
+          setHeute(zaehlePomodoro());
+          return null;
+        }
+        return r - 1;
+      });
+    }, 1000);
+  }
+
+  function stoppe() {
+    window.clearInterval(intRef.current);
+    setRest(null);
+  }
+
+  return (
+    <div className="wow-card" style={{ padding: 12, marginBottom: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} data-e2e="pomodoro-panel">
+      <strong style={{ fontSize: 13 }}>🍅 Pomodoro</strong>
+      {rest === null ? (
+        <button className="wow-chip" onClick={starte} data-e2e="pomodoro-start">▶ 25 min starten</button>
+      ) : (
+        <>
+          <span style={{ fontSize: 18, fontWeight: 800 }} role="timer">
+            {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, "0")}
+          </span>
+          <button className="wow-chip" onClick={stoppe}>⏹ Abbrechen</button>
+        </>
+      )}
+      <span style={{ fontSize: 12, opacity: 0.65, marginLeft: "auto" }}>
+        Heute: {heute > 0 ? "🍅".repeat(Math.min(heute, 8)) + (heute > 8 ? ` +${heute - 8}` : "") : "—"}
+      </span>
     </div>
   );
 }

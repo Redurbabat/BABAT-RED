@@ -709,6 +709,8 @@ export interface Kunde {
   status: "lead" | "aktiv" | "inaktiv";
   notiz: string;
   angebote: { id: string; titel: string; betrag: number; status: "offen" | "angenommen" | "abgelehnt" }[];
+  /** Follow-up-Fälligkeit (500er #346, additiv): ISO-Datum fürs Nachfassen. */
+  followUpAm?: string;
 }
 
 /** ✈️ Eine Reise (Blueprint SPC-016, ohne KI). */
@@ -1137,6 +1139,15 @@ export interface KalenderEvent {
   erledigt?: boolean;
 }
 
+/** 🧱 Material-Posten je Baustelle (500er #343). */
+export interface MaterialPosten {
+  id: string;
+  baustelleId: string;
+  name: string;
+  menge: string; // frei, z. B. "25 m" oder "3 Stk"
+  erledigt: boolean;
+}
+
 export interface BaustelleEintrag {
   id: string;
   typ: "arbeit" | "krank" | "urlaub" | "feiertag";
@@ -1148,6 +1159,8 @@ export interface BaustelleEintrag {
   km: number;
   spesen: number;
   wetter: string;
+  /** Foto-Notiz per URL (500er #342, additiv) — bewusst kein Upload. */
+  fotoUrl?: string;
   taetigkeit: string;
 }
 
@@ -1547,6 +1560,8 @@ export interface DB {
   hausaufgaben: HausaufgabeEintrag[];
   todos: TodoEintrag[];
   baustellen: { id: string; name: string }[];
+  /** Material-Liste je Baustelle (500er #343, additiv/optional). */
+  baustellenMaterial?: MaterialPosten[];
   baustelle: BaustelleEintrag[];
   notfallKontakte: NotfallKontakt[];
   /** ICE-Notfall-Infos (500er #287) — optional/additiv; für die

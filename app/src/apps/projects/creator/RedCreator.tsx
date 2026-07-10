@@ -12,7 +12,15 @@ export function RedCreator({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const [titel, setTitel] = useState("");
   const [plattform, setPlattform] = useState(PLATTFORMEN[0]);
-  const board = useMemo(() => proStatus(db), [db]);
+  // Plattform-Filter (500er #347): null = alle
+  const [filter, setFilter] = useState<string | null>(null);
+  const boardVoll = useMemo(() => proStatus(db), [db]);
+  const board = useMemo(() => {
+    if (!filter) return boardVoll;
+    const out = {} as typeof boardVoll;
+    for (const st of CONTENT_STATUS) out[st] = boardVoll[st].filter((i) => i.plattform === filter);
+    return out;
+  }, [boardVoll, filter]);
   const gesamt = CONTENT_STATUS.reduce((a, s) => a + board[s].length, 0);
 
   return (
@@ -33,6 +41,18 @@ export function RedCreator({ showToast }: { showToast: (m: string) => void }) {
             if (!titel.trim()) { showToast("Titel fehlt"); return; }
             update(fuegeIdeeHinzu(titel, plattform)); setTitel(""); showToast("Idee gespeichert 💡");
           }}>＋ Idee</button>
+        </div>
+
+        {/* Plattform-Chips (500er #347) */}
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }} data-e2e="plattform-filter">
+          <button className="wow-chip" aria-pressed={filter === null}
+            style={filter === null ? { outline: `2px solid ${AKZENT}`, fontWeight: 700 } : undefined}
+            onClick={() => setFilter(null)}>Alle</button>
+          {PLATTFORMEN.map((pf) => (
+            <button key={pf} className="wow-chip" aria-pressed={filter === pf}
+              style={filter === pf ? { outline: `2px solid ${AKZENT}`, fontWeight: 700 } : undefined}
+              onClick={() => setFilter(filter === pf ? null : pf)}>{pf}</button>
+          ))}
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 10 }}>

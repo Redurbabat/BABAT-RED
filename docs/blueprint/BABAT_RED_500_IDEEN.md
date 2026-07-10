@@ -373,14 +373,14 @@
 338. ⚡ Kontakte: „zuletzt gemeldet"-Feld + Erinnerung „mal wieder anrufen" ✅ TA-W12
 339. ⚡ Kontakte: Geburtstags-Sync in Kalender ✅ (prüfen) + WhatsApp-Link (wa.me) ✅ W17 (WhatsApp-Link; Geburtstags-Sync existierte)
 340. 🏗 Dokumente: Ablaufdaten (ID/Pass) mit 90-Tage-Warnung ✅ TA-W12
-341. ⚡ Werkstatt/Baustelle: Stunden-Schnellerfassung Widget
-342. ⚡ Baustelle: Foto-Notiz per URL + Bautagebuch-Vorlage
-343. 🏗 Material-Liste je Baustelle (Menge/Einheit/erledigt)
+341. ⚡ Werkstatt/Baustelle: Stunden-Schnellerfassung Widget ✅ TA-W13 (Dashboard-Widget mit Stempel-Uhr)
+342. ⚡ Baustelle: Foto-Notiz per URL + Bautagebuch-Vorlage ✅ TA-W13
+343. 🏗 Material-Liste je Baustelle (Menge/Einheit/erledigt) ✅ TA-W13
 344. ⚡ Wochenplan: Vorlage „Standard-Woche" kopieren
 345. ⚡ Mealplan: Restessen-Tag-Marker ✅ W17
-346. 🏗 Business/CRM: Follow-up-Fälligkeiten als Badge
-347. ⚡ Content-Plan: Plattform-Chips (YT/IG/TikTok) filterbar
-348. ⚡ Fokus: Pomodoro-Zähler heute im Widget
+346. 🏗 Business/CRM: Follow-up-Fälligkeiten als Badge ✅ TA-W13
+347. ⚡ Content-Plan: Plattform-Chips (YT/IG/TikTok) filterbar ✅ TA-W13
+348. ⚡ Fokus: Pomodoro-Zähler heute im Widget ✅ TA-W13 (Pomodoro-Timer im Fokus + Widget)
 349. 🔮 Barcode-Scan für Inventar (BarcodeDetector API, Chromium-only — Entscheid)
 350. ⚡ Alltag-Home: „Was steht an"-Sammelkarte über alle Alltagsmodule
 

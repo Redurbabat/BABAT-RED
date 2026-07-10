@@ -14,6 +14,9 @@ import {
   stempelEnde,
 } from "../services/BaustelleService";
 import { iso, fmtDate } from "../../../../utils/date";
+import { formatCHF } from "../../../../utils/format";
+import { neueNotiz } from "../../../brain/wissen/services/WissenService";
+import { BaustelleMaterial } from "./BaustelleMaterial";
 
 interface BaustelleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -38,6 +41,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
   const [spesen, setSpesen] = useState("");
   const [wetter, setWetter] = useState("");
   const [taetigkeit, setTaetigkeit] = useState("");
+  const [fotoUrl, setFotoUrl] = useState("");
   const [newSite, setNewSite] = useState("");
 
   const eintraege = [...db.baustelle].sort((a, b) => (b.datum + b.start).localeCompare(a.datum + a.start));
@@ -68,6 +72,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
         spesen: parseFloat(spesen) || 0,
         wetter,
         taetigkeit,
+        fotoUrl: fotoUrl.trim() || undefined,
       }),
     );
     setStart("");
@@ -76,6 +81,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
     setSpesen("");
     setWetter("");
     setTaetigkeit("");
+    setFotoUrl("");
     showToast("Eintrag gespeichert!");
   }
 
@@ -118,6 +124,28 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
     if (baustelleId === id) setBaustelleId(db.baustellen.find((b) => b.id !== id)?.id || "");
   }
 
+  // Bautagebuch-Vorlage (500er #342): Formular-Stand als Brain-Notiz
+  function handleBautagebuch() {
+    const { mutator } = neueNotiz(
+      `🚧 Bautagebuch ${fmtDate(datum)}`,
+      "inbox",
+      [
+        "#bautagebuch",
+        "",
+        `**Baustelle:** ${siteName(baustelleId)}`,
+        `**Zeit:** ${start || "–"}–${ende || "–"} (Pause ${pause || 0} min)`,
+        wetter ? `**Wetter:** ${wetter}` : "",
+        taetigkeit ? `**Arbeiten:** ${taetigkeit}` : "**Arbeiten:** ",
+        fotoUrl ? `**Fotos:** ${fotoUrl}` : "**Fotos:** ",
+        "",
+        "**Besonderes / Material / Absprachen:**",
+        "- ",
+      ].filter((z) => z !== "").join("\n"),
+    );
+    update(mutator);
+    showToast("📓 Bautagebuch-Notiz erstellt (Brain → Inbox).");
+  }
+
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <AuroraBackground accent="#38bdf8" />
@@ -146,7 +174,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
           <div style={{ fontSize: 12, opacity: 0.7 }}>Kilometer</div>
         </div>
         <div style={{ flex: 1, minWidth: 100 }}>
-          <div style={{ fontSize: 20, fontWeight: 800 }}>{totalSpesen.toFixed(2)} €</div>
+          <div style={{ fontSize: 20, fontWeight: 800 }}>{formatCHF(totalSpesen)}</div>
           <div style={{ fontSize: 12, opacity: 0.7 }}>Spesen</div>
         </div>
       </div>
@@ -180,7 +208,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="number" step="0.1" placeholder="Kilometer" value={km} onChange={(e) => setKm(e.target.value)} />
-          <input type="number" step="0.01" placeholder="Spesen (€)" value={spesen} onChange={(e) => setSpesen(e.target.value)} />
+          <input type="number" step="0.01" placeholder="Spesen (CHF)" value={spesen} onChange={(e) => setSpesen(e.target.value)} />
           <input placeholder="Wetter" value={wetter} onChange={(e) => setWetter(e.target.value)} />
         </div>
         <textarea
@@ -189,7 +217,15 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
           onChange={(e) => setTaetigkeit(e.target.value)}
           style={{ width: "100%", marginBottom: 8 }}
         />
-        <button onClick={handleAdd}>＋ Speichern</button>
+        <input
+          placeholder="📷 Foto-URL (Link zu Cloud-Album, optional)"
+          value={fotoUrl}
+          onChange={(e) => setFotoUrl(e.target.value)}
+          style={{ width: "100%", marginBottom: 8 }}
+          title="Foto-Notiz per Link (500er #342) — bewusst kein Upload"
+        />
+        <button onClick={handleAdd}>＋ Speichern</button>{" "}
+        <button onClick={handleBautagebuch} title="Formular-Stand als Bautagebuch-Notiz ins Brain schreiben">📓 Bautagebuch-Notiz</button>
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
@@ -220,16 +256,21 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
                 <div style={{ fontSize: 12, opacity: 0.7 }}>
                   {e.start && e.ende ? `${e.start}–${e.ende} ` : ""}
                   {e.km ? `· ${e.km} km ` : ""}
-                  {e.spesen ? `· ${e.spesen.toFixed(2)} € ` : ""}
+                  {e.spesen ? `· ${formatCHF(e.spesen)} ` : ""}
                   {e.wetter ? `· ${e.wetter} ` : ""}
                   {e.taetigkeit ? `· ${e.taetigkeit}` : ""}
                 </div>
+                {e.fotoUrl && (
+                  <a href={e.fotoUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12 }}>📷 Fotos</a>
+                )}
               </div>
               <button onClick={() => update(deleteEintrag(e.id))}>✕</button>
             </div>
           ))}
         </div>
       )}
+
+      <BaustelleMaterial showToast={showToast} />
 
       {eintraege.length === 0 && <p>🚧 Noch keine Einträge.</p>}
     </div>

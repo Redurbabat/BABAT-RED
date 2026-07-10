@@ -130,3 +130,18 @@ export function importiereKundenJson(text: string): { mutator: (db: DB) => void;
   };
   return { mutator, anzahl: kunden.length };
 }
+
+/* ===== Follow-up-Fälligkeiten (500er #346) ===== */
+
+export function setzeFollowUp(id: string, datum: string) {
+  return (db: DB) => {
+    const k = kundenInPlace(db).find((x) => x.id === id);
+    if (k) k.followUpAm = datum || undefined;
+  };
+}
+
+/** Kunden mit fälligem Follow-up (Datum ≤ heute) — speist auch den Nav-Badge. */
+export function faelligeFollowUps(db: DB, heute = new Date()): Kunde[] {
+  const h = `${heute.getFullYear()}-${String(heute.getMonth() + 1).padStart(2, "0")}-${String(heute.getDate()).padStart(2, "0")}`;
+  return leseKunden(db).filter((k) => k.followUpAm && k.followUpAm <= h);
+}
