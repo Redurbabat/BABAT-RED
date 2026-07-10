@@ -79,9 +79,11 @@ const BAU_SVG = `
   <line x1="228" y1="55" x2="332" y2="55" stroke="url(#bkran)" stroke-width="2.5"/><line x1="228" y1="61" x2="332" y2="61" stroke="url(#bkran)" stroke-width="2.5"/>
   ${Array.from({ length: 8 }, (_, i) => `<line x1="${232 + i * 12}" y1="55" x2="${238 + i * 12}" y2="61" stroke="#d97706" stroke-width="0.9"/><line x1="${238 + i * 12}" y1="55" x2="${232 + i * 12}" y2="61" stroke="#d97706" stroke-width="0.9"/>`).join("")}
   <polygon points="290,44 300,58 280,58" fill="#d97706"/><rect x="284" y="44" width="12" height="6" rx="1" fill="#fbbf24"/>
-  <line x1="248" y1="61" x2="248" y2="104" stroke="#94a3b8" stroke-width="1"/>
-  <path d="M248 104 q-3 4 0 7 q3 3 0 6" stroke="#e2e8f0" stroke-width="1.6" fill="none"/>
-  <rect x="238" y="118" width="20" height="12" rx="1" fill="url(#beton)" stroke="#6b7280"/><line x1="238" y1="124" x2="258" y2="124" stroke="#7b8695" stroke-width="0.6"/>
+  <g class="red-swing" style="transform-origin:248px 61px">
+    <line x1="248" y1="61" x2="248" y2="104" stroke="#94a3b8" stroke-width="1"/>
+    <path d="M248 104 q-3 4 0 7 q3 3 0 6" stroke="#e2e8f0" stroke-width="1.6" fill="none"/>
+    <rect x="238" y="118" width="20" height="12" rx="1" fill="url(#beton)" stroke="#6b7280"/><line x1="238" y1="124" x2="258" y2="124" stroke="#7b8695" stroke-width="0.6"/>
+  </g>
   <line x1="318" y1="61" x2="318" y2="150" stroke="#64748b" stroke-width="1"/><circle cx="290" cy="61" r="3.5" fill="#334155"/>
 </g>
 <!-- Fabrik-Kette rechts: Förderband, Rollen, Zahnräder, Funken -->

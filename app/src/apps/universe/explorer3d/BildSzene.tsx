@@ -23,6 +23,7 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
   const akzent = modell.akzent ?? "#7dd3fc";
   const [aus, setAus] = useState<Set<string>>(new Set());
   const [pickId, setPickId] = useState<string | null>(null);
+  const [suche, setSuche] = useState("");
   const rahmenRef = useRef<HTMLDivElement | null>(null);
   const illuRef = useRef<SVGSVGElement | null>(null);
 
@@ -123,6 +124,8 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={ueberrasch} data-e2e="szene-random">🎲 Überrasch mich</button>
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={vollbild} data-e2e="szene-vollbild" aria-label="Vollbild">⛶</button>
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={speicherePng} data-e2e="szene-png" aria-label="Als Bild speichern">📷</button>
+        <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔎 Teil suchen…" data-e2e="szene-suche"
+          style={{ fontSize: 11.5, padding: "3px 8px", borderRadius: 999, border: `1px solid ${akzent}55`, background: "transparent", color: "inherit", width: 130 }} />
       </div>
 
       {/* Illustration + Hotspots auf perspektivischer Bühne */}
@@ -139,16 +142,20 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
           {hotspots.map((t) => {
             const gepickt = pickId === t.id;
             const raus = entdeckt.has(t.id);
+            const s = suche.trim().toLowerCase();
+            const treffer = s.length > 0 && t.label.toLowerCase().includes(s);
+            const daneben = s.length > 0 && !treffer;
             return (
               <button key={t.id} data-e2e="bild-hotspot" aria-label={t.label} title={t.label}
+                className={treffer ? "red-treffer" : undefined}
                 onClick={() => oeffne(gepickt ? null : t.id)}
                 style={{
-                  position: "absolute", left: `${t.bild!.x}%`, top: `${t.bild!.y}%`, transform: "translate(-50%,-50%)", zIndex: 2,
+                  position: "absolute", left: `${t.bild!.x}%`, top: `${t.bild!.y}%`, transform: `translate(-50%,-50%) scale(${treffer ? 1.25 : 1})`, zIndex: treffer ? 3 : 2,
                   width: gepickt ? 26 : 20, height: gepickt ? 26 : 20, borderRadius: 999, padding: 0,
                   background: t.farbe, border: `2px solid ${gepickt ? "#fff" : "rgba(255,255,255,0.85)"}`,
-                  boxShadow: `0 0 0 4px ${t.farbe}44, 0 2px 8px rgba(0,0,0,0.5)`, cursor: "pointer",
+                  boxShadow: `0 0 0 4px ${t.farbe}44, 0 2px 8px rgba(0,0,0,0.5)`, cursor: "pointer", opacity: daneben ? 0.3 : 1,
                   display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#0b0f1a", fontWeight: 800,
-                  animation: gepickt || raus ? "none" : "bildpuls 2.4s ease-in-out infinite",
+                  animation: treffer || gepickt || raus ? undefined : "bildpuls 2.4s ease-in-out infinite",
                 }}>
                 {raus && !gepickt ? "✓" : "+"}
               </button>

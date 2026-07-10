@@ -17,7 +17,7 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 9. ⚡🖼 Vollbild-Knopf für die Szene ✅ W1
 10. ⚡🖼 „Bild als PNG speichern" ✅ W1
 11. ⚡🖼 Schichten „Alle an/aus"-Schnellschalter ✅ W1
-12. ⚡🖼 Bauteil-Suche (Filter → Hotspot hervorheben)
+12. ⚡🖼 Bauteil-Suche (Filter → Hotspot hervorheben) ✅ W5
 13. ⚡🖼 Tastatur: Pfeile blättern Teile, Esc schliesst
 14. ⚡🖼 Panel merkt zuletzt geöffnetes Teil je Szene
 15. ⚡🖼 Fade-in der Szene beim Laden
@@ -35,8 +35,8 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 25. ⚡🖼 Lab: Blasen steigen auf ✅ W4
 26. ⚡🖼 Home: Schornstein-Rauch zieht ✅ W4
 27. ⚡🖼 Garage: Auspuff-Abgas-Puff ✅ W4
-28. ⚡🖼 Robotics: Augen-Glow atmet
-29. ⚡🖼 Builder: Kran-Last schaukelt
+28. ⚡🖼 Robotics: Augen-Glow atmet ✅ W5
+29. ⚡🖼 Builder: Kran-Last schaukelt ✅ W5
 30. ⚡🖼 Home: Wolken driften ✅ W4
 
 ## C. Lern-Integration

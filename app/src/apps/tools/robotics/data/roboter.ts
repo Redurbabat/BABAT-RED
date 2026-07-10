@@ -111,7 +111,7 @@ const ROBO_SVG = `
   <circle cx="159" cy="55" r="2" fill="url(#rscrew)"/><circle cx="241" cy="55" r="2" fill="url(#rscrew)"/><circle cx="159" cy="115" r="2" fill="url(#rscrew)"/><circle cx="241" cy="115" r="2" fill="url(#rscrew)"/>
   <rect x="158" y="52" width="84" height="16" rx="8" fill="url(#rgloss)" opacity="0.4"/>
   <rect x="164" y="68" width="72" height="34" rx="14" fill="#0f1622"/>
-  <circle cx="186" cy="85" r="12" fill="url(#augGlow)"/><circle cx="214" cy="85" r="12" fill="url(#augGlow)"/>
+  <g class="red-breathe"><circle cx="186" cy="85" r="12" fill="url(#augGlow)"/><circle cx="214" cy="85" r="12" fill="url(#augGlow)"/></g>
   <circle cx="186" cy="85" r="8.5" fill="url(#auge)"/><circle cx="214" cy="85" r="8.5" fill="url(#auge)"/>
   <circle cx="183" cy="82" r="2.4" fill="#fff"/><circle cx="211" cy="82" r="2.4" fill="#fff"/>
   <rect x="176" y="110" width="48" height="6" rx="3" fill="#64748b"/>
