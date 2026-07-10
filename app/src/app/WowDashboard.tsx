@@ -14,6 +14,7 @@ import { gradeColor } from "../apps/learning/schule/services/SchuleService";
 import { computeHome, greeting, timeline } from "../apps/home/home/services/HomeService";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
 import { spaceLiveStatusAlle } from "./spaceLiveStatus";
+import { WasNeuKarte } from "./WasNeuKarte";
 import { HeuteWidget } from "./DashboardHeute";
 import { SchnellWidget } from "./DashboardSchnell";
 import { BackupWidget } from "./DashboardBackup";
@@ -100,6 +101,9 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
 
       {/* 🚀 Onboarding 2.0 — nur für neue Nutzer, blendet sich selbst aus */}
       <ErsteSchritte onNavigate={onNavigate} />
+
+      {/* 🆕 Was ist neu (500er #500) — 1× je CHANGELOG-Abschnitt */}
+      <WasNeuKarte />
 
       {/* 🧩 Widget-Editor-Leiste */}
       <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>

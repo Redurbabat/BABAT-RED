@@ -521,12 +521,12 @@
 
 ## T · Design, Wow & Personalisierung (476–500)
 476. ⚡ Themen-Vorschau live beim Hover über Presets
-477. ⚡ Eigene Akzentfarbe per Farbwähler (eine Variable)
+477. ⚡ Eigene Akzentfarbe per Farbwähler (eine Variable) ✅ W18
 478. 🏗 Saisonale Presets (Newroz-Theme im März, dezent)
 479. ⚡ Karten-Ecken/Radius global einstellbar ✅ (ecken existiert — Feinstufen)
-480. ⚡ Schriftgrößen-Stufe global (90/100/110 %)
+480. ⚡ Schriftgrößen-Stufe global (90/100/110 %) ✅ W18
 481. 🏗 Hintergrund-Playlist: mehrere eigene BGs rotierend (spaceMedia erweitert)
-482. ⚡ Reduzierter Glas-Effekt-Schalter (Performance+Lesbarkeit)
+482. ⚡ Reduzierter Glas-Effekt-Schalter (Performance+Lesbarkeit) ✅ W18
 483. ⚡ Icon-Stil-Wahl: Emoji vs. monochrom (CSS-Filter)
 484. 🏗 Sound-Themes (2 Sets, weiter Standard AUS)
 485. ⚡ Login/Boot: Name personalisiert + Tagesziel-Teaser
@@ -544,7 +544,7 @@
 497. ⚡ Dark/Light-Sync mit System optional (heute manuell?)
 498. ⚡ App-Icon-Varianten (PWA: 3 Icons zur Wahl, manifest-Alternativen)
 499. 🔮 Community-Themes als JSON teilen (Look-Export existiert → Galerie-Doku)
-500. ⚡ „Was ist neu?"-Karte nach Update (CHANGELOG-Auszug im Dashboard, 1×)
+500. ⚡ „Was ist neu?"-Karte nach Update (CHANGELOG-Auszug im Dashboard, 1×) ✅ W18
 
 ---
 **Arbeitsweise:** ⚡-Posten eignen sich für Wellen (5–10 je PR), 🏗 einzeln,

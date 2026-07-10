@@ -5,6 +5,15 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 18 „Look & Personalisierung" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🎨 Eigene Akzentfarbe** per Farbwähler (Look-Panel → Feinschliff) — gilt
+  systemweit, „↺ Standard" stellt das Theme zurück.
+- **🔠 Größen-Stufe 90/100/110 %** — skaliert die ganze Oberfläche.
+- **🧊 „Glas reduziert"** — schaltet den Weichzeichner ab (schneller, lesbarer).
+- **🆕 „Was ist neu?"-Karte** auf dem Dashboard: zeigt nach einem Update den
+  jüngsten CHANGELOG-Abschnitt genau einmal, „✓ Gesehen" blendet sie aus.
+
 ## 500er-Welle 17 „Alltag" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🛒 Mengen-Stepper** in der Einkaufsliste: ± zählt die führende Zahl hoch/runter
