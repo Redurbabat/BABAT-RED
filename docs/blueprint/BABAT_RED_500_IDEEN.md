@@ -93,10 +93,10 @@
 78. ⚡ Nur-Fällige-Modus-Knopf (ohne neue) ✅ W4
 79. ⚡ Falsche Wörter der Session am Ende nochmal (Fehler-Schleife) ✅ W4
 80. 🏗 Audio-first-Modus: Karte spricht automatisch beim Aufdecken (Toggle)
-81. ⚡ Diktat: Groß/Klein-Fehler nur als Hinweis, nicht als Fehler werten
+81. ⚡ Diktat: Groß/Klein-Fehler nur als Hinweis, nicht als Fehler werten ✅ W25
 82. ⚡ Satz-Puzzle: Timer-Modus optional (Gamification)
 83. 🏗 Schwierigkeits-Mix: 70 % fällig, 20 % schwach, 10 % Zufall (konfigurierbar)
-84. ⚡ Hör-Quiz: Wiedergabe-Tempo-Chip (0.75×/1×) je Frage
+84. ⚡ Hör-Quiz: Wiedergabe-Tempo-Chip (0.75×/1×) je Frage ✅ W25
 85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema
 86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein)
 87. ⚡ Quiz: Erklär-Zeile nach Antwort (Beispielsatz des Worts) ✅ existiert (Beispiel beim Aufdecken)
@@ -106,7 +106,7 @@
 91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix ✅ W21
 92. 🏗 Eingabe-Trainer für Zahlen (hört Zahl, tippt Ziffern)
 93. ⚡ Pausen-Hinweis nach 20 min („Kurz strecken 🧘") ✅ W4
-94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar)
+94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar) ✅ W25
 95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in)
 96. ⚡ Trainings-Verlauf: letzte 10 Sessions als Mini-Liste (Quote je Session)
 97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar)

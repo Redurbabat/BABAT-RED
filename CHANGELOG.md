@@ -5,6 +5,14 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 25 „Lexis-Training" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **✍️ Diktat milder:** Groß/Klein-Fehler zählen als richtig — mit ehrlichem
+  Schreibweise-Hinweis („Nan", nicht „nan").
+- **🐢 Tempo-Chips** im Hör-Quiz: 0.75× fürs genaue Hinhören, 1× normal.
+- **📊 FSRS-Zähler** in der Lexis-Statistik neben dem SM-2-Fällig-Wert —
+  beide Scheduler ehrlich im Vergleich.
+
 ## 500er-Welle 24 „Lern-Graph" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🧾 Kanten-Legende:** die 8 Relationen aufklappbar erklärt.

@@ -89,6 +89,8 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
           <Zahl label="In Arbeit" wert={s.inArbeit} farbe="#fbbf24" />
           <Zahl label="Neu" wert={s.neu} />
           <Zahl label="Fällig heute" wert={s.faelligHeute} farbe={s.faelligHeute ? AKZENT : undefined} />
+          {/* 500er #94: FSRS-Zähler daneben — beide Scheduler ehrlich im Vergleich */}
+          <Zahl label="FSRS fällig" wert={s.fsrsFaelligHeute} farbe={s.fsrsFaelligHeute ? "#a78bfa" : undefined} />
           <Zahl label={s.streakJoker.jokerBenutzt ? `🔥 Streak (🃏×${s.streakJoker.jokerBenutzt})` : "🔥 Streak"} wert={Math.max(s.streak, s.streakJoker.tage)} />
           <Zahl label="XP" wert={s.xp} />
         </div>
