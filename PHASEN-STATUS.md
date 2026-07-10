@@ -16,7 +16,13 @@
 | Schritt | Status | Datum | Notiz |
 |---|---|---|---|
 | Learning 24 → Übersicht + 4 Gruppen | ✅ | 2026-07-10 | Block 3 — LernGruppe-Wrapper, nichts gelöscht |
-| ModuleShell für alle 6 Bereiche | ⏳ | — | Tag-Session (großer Umbau) |
+| ModulGruppe (generische App-Shell) in components/standard | ✅ | 2026-07-10 | aus LernGruppe generalisiert (Re-Export bleibt) |
+| Home 17 → Dashboard + 4 Gruppen (Rückblick/Kompass/Unterwegs/Mehr) | ✅ | 2026-07-10 | 15 neue Gruppen-Tabs, alte Tabs versteckt+gültig |
+| Brain 24 → Twin + 4 Gruppen (Notizen/Denk-Netz/Analyse/Wissen & Coach) | ✅ | 2026-07-10 | |
+| Health 8 → Übersicht + 3 Gruppen (Körper/Wohl & Privat/Notfall & Survival) | ✅ | 2026-07-10 | |
+| AI 16 → Übersicht + 4 Gruppen (Chat & Rat/RED MAX/Autonomie/Denk-Werkzeuge) | ✅ | 2026-07-10 | |
+| Finance | ✅ | 2026-07-10 | war bereits Übersicht + 4 |
+| Projects (19) / Tools (14) / Universe (12) / Settings (9) konsolidieren | ⏳ | — | nächster Schritt (gleiches Muster) |
 | Leerzustände mit Aktion überall | ✅ | 2026-07-10 | Galaxy/Elektro/LifeScore + Sweep ohne Funde |
 
 ## Phase 3 — Health/RED Gym
