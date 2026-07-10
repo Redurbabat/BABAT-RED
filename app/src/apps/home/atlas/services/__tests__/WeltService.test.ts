@@ -3,6 +3,7 @@ import {
   alleLaender,
   baueLandKarten,
   baueLandQuiz,
+  distanzKm,
   baueLaenderQuiz,
   findeLand,
   flaggeEmoji,
@@ -132,5 +133,15 @@ describe("WeltService — Ranglisten & Flaggen-Quiz", () => {
     const q = baueLaenderQuiz(6, undefined, 5, "flagge");
     expect(q.length).toBe(6);
     expect(q.every((f) => f.art === "flagge")).toBe(true);
+  });
+
+  it("distanzKm Schweiz↔Japan ist plausibel (~9700 km) und symmetrisch", () => {
+    const ch = findeLand("CHE")!;
+    const jp = findeLand("JPN")!;
+    const d = distanzKm(ch, jp);
+    expect(d).toBeGreaterThan(9000);
+    expect(d).toBeLessThan(10500);
+    expect(distanzKm(jp, ch)).toBe(d);
+    expect(distanzKm(ch, ch)).toBe(0);
   });
 });

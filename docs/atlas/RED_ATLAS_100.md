@@ -42,8 +42,8 @@
 - AT-024 ▢ · Tag/Nacht-Terminator auf dem Globus (Sonnenstand).
 - AT-025 ✅ W4 · Atmosphären-Sky + 🔄 Auto-Rotation (Google-Earth-Gefühl).
 - AT-026 ▢ · Nachbarländer beim Auswählen mitmarkieren.
-- AT-027 ▢ · Doppel-Land-Vergleich (zwei Länder nebeneinander: Fläche/Einwohner).
-- AT-028 ▢ · „Reise"-Modus: Linie zwischen zwei Ländern + Distanz (Großkreis).
+- AT-027 ✅ W6 · Länder-Vergleich (zwei Länder nebeneinander, Sieger-Markierung).
+- AT-028 ✅ W6 · Reise-Distanz (Großkreis/Haversine zwischen Hauptstädten + Flugzeit).
 - AT-029 ▢ · Zeitzonen-Anzeige beim Land.
 - AT-030 ▢ · Länder-Umriss-Rätsel („welches Land ist das?").
 

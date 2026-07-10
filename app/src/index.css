@@ -2780,3 +2780,22 @@ html {
 .atlas-rang-wert { color: var(--muted-c); font-size: 13px; font-variant-numeric: tabular-nums; }
 .atlas-wunsch-chip { display: inline-flex; align-items: center; gap: 2px; }
 .atlas-wunsch-x { border: none; background: none; color: var(--muted-c); cursor: pointer; font-size: 13px; padding: 2px 4px; }
+
+/* Atlas Vergleich (W6) */
+.atlas-vergleich { display: flex; flex-direction: column; gap: 16px; }
+.atlas-vgl-waehler { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: end; }
+.atlas-vgl-vs { font-weight: 700; color: var(--muted-c); padding-bottom: 10px; }
+.atlas-vgl-wahl { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.atlas-vgl-aktuell { font-weight: 700; font-size: 15px; }
+.atlas-vgl-tabelle { border: 1px solid var(--border-c); border-radius: 14px; overflow: hidden; }
+.atlas-vgl-kopf { display: grid; grid-template-columns: 1fr auto 1fr; background: color-mix(in srgb, var(--accent-c) 10%, var(--panel)); }
+.atlas-vgl-flagge { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px; border: none; background: none; color: var(--text-c); cursor: pointer; font-size: 30px; }
+.atlas-vgl-flagge span { font-size: 13px; font-weight: 600; }
+.atlas-vgl-flagge:hover span { text-decoration: underline; }
+.atlas-vgl-zeile { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-top: 1px solid var(--border-c); }
+.atlas-vgl-a, .atlas-vgl-b { padding: 10px 14px; font-variant-numeric: tabular-nums; }
+.atlas-vgl-a { text-align: right; }
+.atlas-vgl-b { text-align: left; }
+.atlas-vgl-a.sieger, .atlas-vgl-b.sieger { color: #3fb950; font-weight: 700; }
+.atlas-vgl-label { padding: 10px 12px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted-c); white-space: nowrap; }
+.atlas-vgl-distanz { padding: 14px; border-radius: 12px; border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 60%, transparent); font-size: 15px; }

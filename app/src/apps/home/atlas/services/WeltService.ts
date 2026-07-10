@@ -97,6 +97,16 @@ export function toggleWunsch(iso3: string) {
   };
 }
 
+/* ---- Distanz (Großkreis / Haversine, km) ---- */
+export function distanzKm(a: WeltLand, b: WeltLand): number {
+  const la1 = (a.hauptstadtLat ?? a.lat) * Math.PI / 180;
+  const la2 = (b.hauptstadtLat ?? b.lat) * Math.PI / 180;
+  const dLa = la2 - la1;
+  const dLo = ((b.hauptstadtLon ?? b.lon) - (a.hauptstadtLon ?? a.lon)) * Math.PI / 180;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLo / 2) ** 2;
+  return Math.round(6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h))));
+}
+
 /* ---- Ranglisten (rein abgeleitet) ---- */
 export type RangFeld = "einwohner" | "bipMioUsd";
 export function rangliste(feld: RangFeld, n = 10, absteigend = true): WeltLand[] {
