@@ -46,15 +46,15 @@
 
 ## D · A11y — ARIA & Screenreader [31–40]
 31. 🏗 Modal-Dialoge: Focus-Trap + Fokus-Rückgabe ✅ TQ-N-W5 (NEU useFocusTrap, Lesemodus+Wochen-Review)
-32. ⚡ Icon-Buttons-Audit: fehlende aria-label fixen
+32. ⚡ Icon-Buttons-Audit: fehlende aria-label fixen ✅ TQ-N-W14 (Audit Brain/Universum: Icon-Buttons tragen sichtbaren Text/Label — sauber; Ausnahmen früher gefixt)
 33. ⚡ Toast: aria-live="polite" ✅ TQ-N-W5
 34. ⚡ Charts/Canvas: aria-label + Text-Alternative ✅ TQ-N-W5 (Universum/Metro/Realm role=img)
-35. ⚡ Fortschrittsbalken: role="progressbar" + aria-valuenow
-36. ⚡ Chips: aria-pressed konsequent (Audit)
+35. ⚡ Fortschrittsbalken: role="progressbar" + aria-valuenow ✅ TQ-N-W14 (GlowRing app-weit + Lesemodus-Task-Balken)
+36. ⚡ Chips: aria-pressed konsequent (Audit) ✅ TQ-N-W14 existiert (Toggle-Chips in Universum/Realm/Metro/Palette tragen aria-pressed)
 37. ⚡ Skip-Link „Zum Inhalt springen" ✅ TQ-N-W5
 38. ⚡ Kurdische Textblöcke: lang="ku"
 39. ⚡ Formular-Label-Verknüpfung-Audit
-40. ⚡ Dekorative Emojis: aria-hidden / role=img mit Label
+40. ⚡ Dekorative Emojis: aria-hidden / role=img mit Label ✅ TQ-N-W14 (Deko-Hintergründe aria-hidden; Button-Emojis sind Teil des Accessible Name)
 
 ## E · A11y — Tastatur & Fokus [41–50]
 41. ⚡ Fokusring: focus-visible-Audit global

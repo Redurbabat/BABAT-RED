@@ -55,7 +55,10 @@ export function GlowRing({ value, max = 100, size = 128, color = "#7dd3fc", labe
   const c = 2 * Math.PI * r;
   const pct = Math.max(0, Math.min(1, value / max));
   return (
-    <div className="wow-ring" style={{ width: size, height: size }}>
+    // neu #35: für Screenreader als Fortschritt lesbar (Wert von max, mit Label)
+    <div className="wow-ring" style={{ width: size, height: size }}
+      role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={max}
+      aria-label={label ? `${label}${sub ? " " + sub : ""}` : `Fortschritt ${Math.round(pct * 100)}%`}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <defs>
           <linearGradient id={`wg-${label}`} x1="0" y1="0" x2="1" y2="1">

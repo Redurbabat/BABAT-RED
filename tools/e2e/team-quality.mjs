@@ -675,6 +675,8 @@ async function main() {
   await pg.goto(`${base}#/dashboard/singularity`, { waitUntil: "load" });
   await pg.waitForTimeout(1500);
   check(await pg.locator('[data-e2e="singularity-erklaerung"]').count() === 1, "W2 #241: Singularity-Erklär-Karte");
+  // N-W14 #35: GlowRing als role=progressbar (Singularity-Score) für Screenreader
+  check(await pg.locator('.wow-ring[role="progressbar"][aria-valuenow]').count() >= 1, "N-W14 #35: GlowRing hat role=progressbar + aria-valuenow");
 
   /* ===== TQ-W3: Performance / A11y / Mobile ===== */
   // W3 #467: Boot-Zeit wurde gemessen und gespeichert
