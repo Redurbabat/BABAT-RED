@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { STORAGE_KEY } from "../../../database/store";
 import { leseRedOs } from "../../brain/wissen/services/WissenService";
+import { leseWebVitals, vitalAmpel } from "../../../settings/webVitals";
 
 /* ============================================================
  * 📉 RED Leistung (Blueprint ARCH-012) — Performance-/Speicher-
@@ -66,6 +67,24 @@ export function RedLeistung() {
           <div className="wow-card" style={{ padding: 12, marginBottom: 12, borderLeft: "3px solid #f87171" }}>
             <b style={{ fontSize: 13 }}>⚠️ Deine Datenbank ist {kb(dbBytes)} groß</b> — localStorage endet bei ~5 MB.
             Große Datenmengen (Bilder/Videos) gehören in Dokumente (IndexedDB).
+          </div>
+        )}
+
+        {/* Scout S-009: echte Nutzer-Messwerte statt Bauchgefühl — rein lokal */}
+        {Object.keys(leseWebVitals()).length > 0 && (
+          <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="web-vitals">
+            <b style={{ fontSize: 12.5 }}>Gefühlte Geschwindigkeit (Core Web Vitals, dieses Gerät)</b>
+            <div style={{ display: "flex", gap: 14, marginTop: 8, flexWrap: "wrap", fontSize: 13 }}>
+              {Object.entries(leseWebVitals()).map(([name, v]) => (
+                <span key={name}>
+                  {vitalAmpel(name, v.wert)} <b>{name}</b>{" "}
+                  {name === "CLS" ? v.wert.toFixed(3) : `${Math.round(v.wert)} ms`}
+                </span>
+              ))}
+            </div>
+            <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 6 }}>
+              LCP = größtes Element sichtbar · INP = Reaktion auf Eingaben · CLS = Layout-Springen. Nur lokal gespeichert.
+            </div>
           </div>
         )}
 

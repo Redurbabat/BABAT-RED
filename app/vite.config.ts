@@ -1,13 +1,23 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { visualizer } from 'rollup-plugin-visualizer'
 import path from 'path'
 
 // https://vite.dev/config/
 // base '/react/' + Ausgabe nach Repo-Root /react, damit die React-App
 // parallel zur unveränderten Vanilla-App (Root /) ausgeliefert werden kann.
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  // Scout S-002 (dev-only): ANALYZE=1 npm run build → bundle-report.html
+  // zeigt als Treemap, welches Paket wie viel Bundle frisst. Kein Effekt
+  // auf normale Builds.
+  plugins: [
+    react(),
+    tailwindcss(),
+    ...(process.env.ANALYZE
+      ? [visualizer({ filename: 'bundle-report.html', gzipSize: true, template: 'treemap' })]
+      : []),
+  ],
   base: '/react/',
   build: {
     outDir: '../react',

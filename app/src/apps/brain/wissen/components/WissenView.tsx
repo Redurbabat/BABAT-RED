@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { WissenNotiz, WissenOrdner } from "../../../../database/schema";
 import { fmtDate } from "../../../../utils/date";
+import { htmlZuMarkdown, siehtNachHtmlAus } from "../../../../utils/htmlZuMarkdown";
 import {
   ORDNER,
   leseRedOs,
@@ -413,6 +414,17 @@ function NotizEditor({ onNavigate,
           <textarea
             value={notiz.inhalt}
             onChange={(e) => onUpdate({ inhalt: e.target.value })}
+            onPaste={(e) => {
+              // Scout S-066: Webseiten-Kopien kommen als Markdown an, nicht als Tag-Suppe.
+              const html = e.clipboardData.getData("text/html");
+              if (!html || !siehtNachHtmlAus(html)) return; // einfacher Text → Standard-Paste
+              e.preventDefault();
+              const md = htmlZuMarkdown(html);
+              const el = e.currentTarget;
+              const von = el.selectionStart ?? notiz.inhalt.length;
+              const bis = el.selectionEnd ?? notiz.inhalt.length;
+              onUpdate({ inhalt: notiz.inhalt.slice(0, von) + md + notiz.inhalt.slice(bis) });
+            }}
             placeholder={"Markdown… \n[[Wikilink]] verbindet Notizen, #tag markiert Themen, - [ ] ist eine Aufgabe."}
             style={{ width: "100%", minHeight: 340, resize: "vertical", fontFamily: "ui-monospace, monospace", fontSize: 13, lineHeight: 1.6 }}
           />
