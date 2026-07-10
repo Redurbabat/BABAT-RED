@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 96
+## Zähler: 100
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -101,3 +101,7 @@
 94. TL-W12 · #146 · Reader: 👀 Vokabel-Vorschau — bis 12 unbekannte Wörter vor dem Lesen anschauen
 95. TL-W13 · #132 · Reader: 4 selbst verfasste B2-Lesetexte (Arbeit & Recht, Gesellschaft, Geschichte, Technik) + B2-Niveaufilter
 96. TL-W13 · #137 · Reader/Statistik: 📖 gelesene Wörter/Woche (LeseStatService, localStorage) in der Lexis-Statistik
+97. TL-W14 · Block 3 · Elektro: 140 MC-Fragen (14 Themen × 10) fachlich geprüft — vollständig & korrekt (CH/NIN, 230/400 V, 50 Hz)
+98. TL-W14 · Block 3 · Elektro: SM-2-Einbindung verifiziert (Theorie + ThemenQuiz übernehmen Karten duplikatsicher)
+99. TL-W14 · Block 3 · Elektro: 🃏 „Alle Elektro-Karten ins SM-2" (Bulk über alle 14 Themen) + 🔁 Fällig-Anzeige im Dashboard
+100. TL-W14 · Block 3 · Nav: Learning-Navigation verifiziert — 4 sichtbare Gruppen (Heute/Schule&Elektro/Sprachen/Werkstatt), Alt-Tabs versteckt (nichts gelöscht)

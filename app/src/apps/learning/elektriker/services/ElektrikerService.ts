@@ -152,6 +152,24 @@ export function fuegeThemaKartenHinzu(themaId: string) {
   };
 }
 
+/** Block 3 / kuratiert: wie viele Elektro-Karten insgesamt noch fehlen (alle 14 Themen). */
+export function neueElektroKartenGesamt(db: DB): number {
+  return EL_THEMEN.reduce((s, t) => s + neueThemaKarten(db, t.id).length, 0);
+}
+
+/** Block 3 / kuratiert: alle 14 Themen auf einmal ins SM-2 übernehmen (duplikatsicher). */
+export function fuegeAlleElektroKartenHinzu() {
+  return (db: DB) => {
+    for (const t of EL_THEMEN) fuegeThemaKartenHinzu(t.id)(db);
+  };
+}
+
+/** Block 3 / kuratiert: heute fällige Elektro-Karten (⚡-Front) im SM-2-Bestand. */
+export function faelligeElektroKarten(db: DB): number {
+  const heute = iso(new Date());
+  return (db.flashcards || []).filter((k) => k.front.startsWith("⚡") && (!k.srsFaellig || k.srsFaellig <= heute)).length;
+}
+
 export function pruefungAbschliessen(typ: string, richtig: number, total: number) {
   return (db: DB) => {
     const d = elDB(db);
