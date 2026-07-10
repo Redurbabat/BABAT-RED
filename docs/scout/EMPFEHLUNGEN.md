@@ -1,8 +1,11 @@
-# TEAM SCOUT — Empfehlungen (Stand 2026-07-10)
+# TEAM SCOUT — Empfehlungen (Stand 2026-07-10, v2 nach 300er-Runde)
 
 > Entscheidungsvorlage für den Betreiber. **Nichts davon ist installiert** — jede
 > Zeile ist ein Vorschlag mit Freigabe-Gate. Detail-Prüfung je Kandidat (Kriterien,
-> Zahlen, Integrationspläne à 3 Schritte): `docs/scout/kandidaten.md`.
+> Zahlen, Integrationspläne à 3 Schritte): `docs/scout/kandidaten.md`; Tiefen-Dossiers
+> je Bereich: `docs/scout/dossiers/` (305 nummerierte Einträge, Index:
+> `AENDERUNGSLOG.md`); Konzept-Vorbilder: `konzept-vorbilder.md`; offene Daten:
+> `datenquellen.md`.
 > Regeln: Local-First-Boden bleibt · „wiederverwenden vor neu" · GPL/AGPL nie einbetten ·
 > Einbau = kleiner Einzel-PR + `npm audit` + Bundle-Messung + E2E.
 
@@ -50,6 +53,51 @@
 | echarts / chart.js | Doppelung zu vorhandenem Recharts + Canvas-Engines |
 | sonner / react-hot-toast | „Wiederverwenden vor neu": eigener Toast funktioniert |
 | GPL/AGPL-Projekte | Nie einbetten — nur Clean-Room-Konzeptstudium (Muster: Marble/ODbL bei Lexis-Graph) |
+
+## v2-Ergänzungen aus der 300er-Runde (S-299…S-305)
+
+**S-299 · TOP-10-Erweiterung** — die TOP 5 oben bleiben; direkt dahinter reihen sich
+aus den Dossiers:
+
+| Platz | Empfehlung | Quelle | Warum |
+|---|---|---|---|
+| 6 | **vitest + happy-dom + fake-indexeddb** (alle dev-only) | S-197/S-199/S-200 | Größte Qualitätslücke: 0 Unit-Tests bei 100+ deterministischen Services |
+| 7 | **`navigator.storage.persist()` + Web Locks + BroadcastChannel** (0 Dep.) | S-032…S-034 | Eviction-Schutz + Zwei-Tab-Datenverlust-Schutz — je wenige Zeilen |
+| 8 | **react-error-boundary** | S-180 | Modul-Crash reißt nicht mehr die Shell um; dockt an Fehler-Log an |
+| 9 | **swissqrbill + ibantools + @zxing/browser** (CH-Trio) | S-091/S-092/S-138 | QR-Rechnung erzeugen UND scannen — das Schweiz-Alleinstellungsmerkmal |
+| 10 | **pdfjs-dist** (lazy) | S-130 | Schließt die dokumentierte „Reader/Dokumente können kein PDF"-Lücke |
+
+**S-300 · Native-Web-API-Erkenntnis (wichtigste Querschnitts-Korrektur):**
+`<dialog>` (natives Fokus-Management!), View Transitions, `content-visibility`,
+Popover API, scroll-snap, `Intl.Segmenter`, CompressionStream, `crypto.randomUUID()`
+— rund 6 potenzielle Dependencies sind heute Browser-Bordmittel. Ehrliche Korrektur
+zu Runde 1: **vor focus-trap erst `<dialog>`-Umzug prüfen** (S-186). Details:
+`dossiers/ui-bausteine.md` + `dossiers/i18n-utils.md`.
+
+**S-301 · Lizenz-Warnliste aktualisiert:** genanki-js = AGPL ❌ (nie einbetten;
+Anki-TXT-Weg existiert) · tldraw = Sonderlizenz ❌ (Excalidraw MIT ist die freie
+Wahl) · Outline = BSL ❌ · jszip = Dual MIT/GPL → MIT-Option ✅ · ibantools =
+Dual MIT/MPL → MIT-Option ✅ · DOMPurify → Apache-Option ✅ · ical.js/axe-core =
+MPL-2.0 ⚠️ als unveränderte (Dev-)Dependency vertretbar.
+
+**S-302 · Domänen-Schnellwahl** (je Bereich der EINE nächste Schritt):
+Finance → CH-Trio (S-091 ff.) · Learning → driver.js-Touren + FSRS-Benchmark
+(S-050/S-052) · Brain → turndown + katex (S-066/S-072) · KI → gpt-tokenizer, dann
+Embeddings-Opt-in (S-112/S-109) · Dateien → pdfjs-dist + Scan-Kette (S-130/S-141) ·
+Atlas → pmtiles-Offline-Karte (S-151) · Kalender → ical.js-Import (S-217) ·
+Universe/i18n/Storage → nur native APIs, null Pakete.
+
+**S-303 · Prozess-Paket** (keine Dependencies): Pre-Push-Hook lokal (S-209),
+Bundle-Budget im E2E (S-014), Fehler-Log→Regressionstest-Schleife (S-215),
+Quartals-npm-audit + Modellkatalog-Pflege (S-213/S-124).
+
+**S-304 · Daten-Paket:** Tatoeba-Beispielsätze (CC-BY) + CommonVoice-Kurmancî-Audio
+(CC0!) + SNB-Wechselkurse — drei lizenz-einfache Quellen, die echte Feature-Lücken
+schließen, ohne eine Zeile Fremdcode (`datenquellen.md`).
+
+**S-305 · Scout-Selbstverpflichtung:** Wiedervorlage-Rhythmus quartalsweise
+(Registry-Daten altern); jede Empfehlung, die Team Quality einbaut, wird in den
+Dossiers mit ✅-Status nachgeführt (Muster 500er-Liste).
 
 ## Leitplanken für jeden Einbau (Übergabe an Team Quality)
 
