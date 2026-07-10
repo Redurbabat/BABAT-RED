@@ -17,6 +17,7 @@ import {
   archiviereNotiz,
   loescheNotizEndgueltig,
   holeOderErstelleDaily,
+  holeOderErstelleDailyFuer,
   holeOderErstelleWeekly,
   seedVorlagen,
   findeNotiz,
@@ -51,6 +52,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 
   const [ansicht, setAnsicht] = useState<Ansicht>("liste");
   const [suche, setSuche] = useState("");
+  const [sortModus, setSortModus] = useState<"datum" | "titel" | "backlinks">("datum"); // neu #13
   const [ordnerFilter, setOrdnerFilter] = useState<WissenOrdner | "alle" | "favoriten" | "vorlagen">("alle");
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [aktivId, setAktivId] = useState<string | null>(null);
@@ -71,11 +73,19 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
     else liste = liste.filter((n) => !n.vorlage);
     if (tagFilter) liste = liste.filter((n) => parseTags(n.inhalt).includes(tagFilter));
     liste = sucheNotizen(liste, suche);
-    // 500er #208: ⭐ angeheftete (Favoriten) immer oben, darunter nach Änderungsdatum
-    return [...liste].sort((a, b) =>
-      (b.favorit ? 1 : 0) - (a.favorit ? 1 : 0) ||
-      (b.geaendert || b.erstellt || "").localeCompare(a.geaendert || a.erstellt || ""));
-  }, [alle, ordnerFilter, tagFilter, suche]);
+    // neu #13: Sortierung wählbar — Favoriten bleiben immer oben (500er #208)
+    const echte = alle.filter((n) => !n.vorlage);
+    const rang = (n: WissenNotiz) =>
+      sortModus === "titel" ? n.titel.toLowerCase()
+      : sortModus === "backlinks" ? String(9999 - backlinks(echte, n.titel).length).padStart(4, "0")
+      : (n.geaendert || n.erstellt || "");
+    return [...liste].sort((a, b) => {
+      const fav = (b.favorit ? 1 : 0) - (a.favorit ? 1 : 0);
+      if (fav) return fav;
+      const ra = rang(a), rb = rang(b);
+      return sortModus === "datum" ? rb.localeCompare(ra) : ra.localeCompare(rb);
+    });
+  }, [alle, ordnerFilter, tagFilter, suche, sortModus]);
 
   const aktiv = alle.find((n) => n.id === aktivId) || null;
   const tags = useMemo(() => alleTags(alle.filter((n) => !n.vorlage)).slice(0, 14), [alle]);
@@ -245,7 +255,15 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           <div className="panel" style={{ padding: 10, maxHeight: 560, overflowY: "auto" }}>
             {/* 500er #212: Daily-Serie + Mini-Kalender */}
             <DailyStreakKalender notizen={alle} onTag={(t) => { const d = findeNotiz(alle, `Daily ${t}`); if (d) { setAktivId(d.id); setBearbeiten(false); } }} />
-            <input placeholder="🔍 Suchen…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 8 }} />
+            <input placeholder="🔍 Suchen…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 6 }} />
+            {/* neu #13: Sortierung wählbar */}
+            <select value={sortModus} onChange={(e) => setSortModus(e.target.value as typeof sortModus)}
+              aria-label="Notizen sortieren" data-e2e="sort-modus"
+              style={{ width: "100%", marginBottom: 8, fontSize: 11.5, padding: "3px 6px" }}>
+              <option value="datum">🕘 Zuletzt geändert</option>
+              <option value="titel">🔤 Titel (A–Z)</option>
+              <option value="backlinks">🔗 Meist verlinkt</option>
+            </select>
             {notizen.length ? notizen.map((n) => (
               <div
                 key={n.id}
@@ -317,6 +335,11 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                   update(verschmelzeNotizen(aktiv.id, quelleId));
                   showToast(`🔗 „${quelle?.titel ?? "Notiz"}" zusammengeführt (Quelle im Archiv).`);
                 }}
+                onDailySprung={(d) => {
+                  const { id, mutator } = holeOderErstelleDailyFuer(db, d);
+                  if (mutator) update(mutator);
+                  setAktivId(id); setBearbeiten(false);
+                }}
               />
             ) : (
               <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 24, textAlign: "center" }}>
@@ -362,7 +385,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 }
 
 function NotizEditor({ onNavigate,
-  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, showToast, onTag, titelVorschlaege, onMerge,
+  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, showToast, onTag, titelVorschlaege, onMerge, onDailySprung,
 }: {
   notiz: WissenNotiz;
   alle: WissenNotiz[];
@@ -378,7 +401,9 @@ function NotizEditor({ onNavigate,
   onTag?: (tag: string) => void;
   titelVorschlaege: string[];
   onMerge: (quelleId: string) => void;
+  onDailySprung: (d: Date) => void;
 }) {
+  const dailyMatch = notiz.titel.match(/^Daily (\d{4})-(\d{2})-(\d{2})$/);
   const rueckLinks = backlinks(alle, notiz.titel).filter((n) => n.id !== notiz.id);
   const [, updateDb] = useDB();
   // 500er #221: Vollbild-Lesemodus
@@ -411,6 +436,16 @@ function NotizEditor({ onNavigate,
 
   return (
     <div>
+      {/* neu #17: Daily-Sprungpfeile (◀ Gestern / Morgen ▶) */}
+      {dailyMatch && !bearbeiten && (
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }} data-e2e="daily-sprung">
+          <button aria-label="Vorheriger Tag" title="◀ Vortag"
+            onClick={() => { const d = new Date(dailyMatch[0].slice(6) + "T12:00:00"); d.setDate(d.getDate() - 1); onDailySprung(d); }}>◀</button>
+          <span style={{ fontSize: 12, opacity: 0.6 }}>Tages-Notiz blättern</span>
+          <button aria-label="Nächster Tag" title="Folgetag ▶"
+            onClick={() => { const d = new Date(dailyMatch[0].slice(6) + "T12:00:00"); d.setDate(d.getDate() + 1); onDailySprung(d); }}>▶</button>
+        </div>
+      )}
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10, flexWrap: "wrap" }}>
         {bearbeiten ? (
           <input
@@ -488,6 +523,16 @@ function NotizEditor({ onNavigate,
             placeholder={"Markdown… \n[[Wikilink]] verbindet Notizen, #tag markiert Themen, - [ ] ist eine Aufgabe."}
             style={{ width: "100%", minHeight: 340, resize: "vertical", fontFamily: "ui-monospace, monospace", fontSize: 13, lineHeight: 1.6 }}
           />
+          {/* neu #9: Live-Wortzähler im Bearbeiten-Modus */}
+          {(() => {
+            const worte = (notiz.inhalt.match(/\S+/g) ?? []).length;
+            const zeichen = notiz.inhalt.length;
+            return (
+              <div data-e2e="live-zaehler" style={{ fontSize: 11, color: "var(--muted-c)", textAlign: "right", marginTop: 4 }}>
+                {worte} Wörter · {zeichen} Zeichen · Tab rückt ein · ⌨️ [[ + ` paaren automatisch
+              </div>
+            );
+          })()}
         </>
       ) : (
         <>

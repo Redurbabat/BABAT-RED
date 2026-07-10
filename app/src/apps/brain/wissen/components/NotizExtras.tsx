@@ -140,6 +140,15 @@ export function NotizTextarea({ value, onChange, titelVorschlaege, ...rest }: {
     requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = cursor; el.focus(); });
   };
 
+  // neu #5/#7: an Cursor-Position einfügen, Cursor um `cursorRel` verschieben
+  const anCursor = (el: HTMLTextAreaElement, einfuegen: string, cursorRel: number) => {
+    const s = el.selectionStart, e2 = el.selectionEnd;
+    const neu = value.slice(0, s) + einfuegen + value.slice(e2);
+    onChange(neu);
+    const cursor = s + cursorRel;
+    requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = cursor; el.focus(); });
+  };
+
   return (
     <div style={{ position: "relative" }}>
       <textarea
@@ -148,11 +157,26 @@ export function NotizTextarea({ value, onChange, titelVorschlaege, ...rest }: {
         onClick={(e) => pruefe(e.currentTarget)}
         onKeyUp={(e) => { if (!["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) pruefe(e.currentTarget); }}
         onKeyDown={(e) => {
-          if (!treffer.length) return;
-          if (e.key === "ArrowDown") { e.preventDefault(); setAktiv((a) => (a + 1) % treffer.length); }
-          else if (e.key === "ArrowUp") { e.preventDefault(); setAktiv((a) => (a - 1 + treffer.length) % treffer.length); }
-          else if (e.key === "Enter") { e.preventDefault(); einsetzen(treffer[aktiv]); }
-          else if (e.key === "Escape") setTreffer([]);
+          const el = e.currentTarget;
+          // Autocomplete-Navigation hat Vorrang, wenn die Liste offen ist
+          if (treffer.length) {
+            if (e.key === "ArrowDown") { e.preventDefault(); setAktiv((a) => (a + 1) % treffer.length); return; }
+            if (e.key === "ArrowUp") { e.preventDefault(); setAktiv((a) => (a - 1 + treffer.length) % treffer.length); return; }
+            if (e.key === "Enter") { e.preventDefault(); einsetzen(treffer[aktiv]); return; }
+            if (e.key === "Escape") { setTreffer([]); return; }
+          }
+          // neu #5: Tab rückt ein, statt den Fokus zu wechseln
+          if (e.key === "Tab" && el.selectionStart === el.selectionEnd) {
+            e.preventDefault();
+            anCursor(el, "  ", 2);
+            return;
+          }
+          // neu #7: Auto-Paar für `code` (nur bei leerer Auswahl). [[ wird NICHT
+          // gepaart — das würde mit der Wikilink-Autocomplete kollidieren, die
+          // ihrerseits „]]" ergänzt (sonst doppelte Klammern).
+          if (el.selectionStart === el.selectionEnd && e.key === "`") {
+            e.preventDefault(); anCursor(el, "``", 1); return;
+          }
         }}
         {...rest}
       />

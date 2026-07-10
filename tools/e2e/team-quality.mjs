@@ -275,6 +275,61 @@ async function main() {
   check(await pg.locator('[data-e2e="lese-fortschritt"]').count() === 1, "N-W1 #8: Scroll-Fortschrittsbalken");
   await pg.keyboard.press("Escape");
 
+  /* ===== TQ-N-W2: Editor-Feinschliff ===== */
+  // #9 Live-Wortzähler + #5 Tab-Einrückung + #7 Auto-Klammern im Edit-Modus
+  await pg.locator('button:has-text("Bearbeiten")').first().click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator('[data-e2e="live-zaehler"]').count() === 1, "N-W2 #9: Live-Wortzähler im Edit-Modus");
+  const ta2 = pg.locator("textarea").first();
+  await ta2.click();
+  await ta2.press("Control+a");
+  await ta2.press("Delete");
+  await ta2.type("`");                  // Backtick → Auto-Paar "``"
+  await pg.waitForTimeout(200);
+  const autoPaar = await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    return (db.redOs.notizen.find((n) => n.id === "md1")?.inhalt ?? "") === "``";
+  });
+  check(autoPaar, "N-W2 #7: Auto-Klammer-Paar für Code (``)");
+  await ta2.press("Control+a");
+  await ta2.press("Delete");
+  await ta2.press("Tab");
+  await pg.waitForTimeout(200);
+  const tabEin = await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    return (db.redOs.notizen.find((n) => n.id === "md1")?.inhalt ?? "").startsWith("  ");
+  });
+  check(tabEin, "N-W2 #5: Tab rückt ein (2 Leerzeichen)");
+  await pg.locator('button:has-text("Fertig")').first().click();
+
+  // #13 Sortierung wählbar
+  check(await pg.locator('[data-e2e="sort-modus"]').count() === 1, "N-W2 #13: Notiz-Sortierung wählbar");
+  await pg.selectOption('[data-e2e="sort-modus"]', "titel");
+  await pg.waitForTimeout(200);
+
+  // #17 Daily-Sprungpfeile
+  await pg.evaluate(() => {
+    const heute = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    db.redOs.notizen.push({ id: "dly", titel: `Daily ${heute}`, inhalt: "#daily", ordner: "inbox", favorit: false, vorlage: false, erstellt: `${heute}T10:00:00Z`, geaendert: `${heute}T10:00:00Z` });
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2000);
+  await pg.locator('.panel >> text=/^Daily /').first().click();
+  await pg.waitForTimeout(400);
+  check(await pg.locator('[data-e2e="daily-sprung"]').count() === 1, "N-W2 #17: Daily-Sprungpfeile sichtbar");
+  await pg.locator('[data-e2e="daily-sprung"] button[aria-label="Vorheriger Tag"]').click();
+  await pg.waitForTimeout(400);
+  const gestern = await pg.evaluate(() => {
+    const d = new Date(); d.setDate(d.getDate() - 1);
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    return db.redOs.notizen.some((n) => n.titel === `Daily ${iso}`);
+  });
+  check(gestern, "N-W2 #17: ◀ Gestern legt/öffnet Vortags-Daily");
+
   /* ===== TQ-W7: Brain-Rest ===== */
   await pg.evaluate(() => {
     const heute = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
