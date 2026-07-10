@@ -253,7 +253,7 @@
 226. ⚡ Legende ein/aus im Universum (Farbtypen) ✅ TQ-W2 · existiert (Filter-Chips unterm Graph = Legende mit Ein/Aus)
 227. ⚡ Fokus-Historie: zurück-Knopf nach Fokus-Flug ✅ TQ-W2 · W20
 228. 🏗 Zeitreise-Slider prominenter + Play-Knopf (existiert → UI-Politur)
-229. ⚡ lernknoten-Klick öffnet Graph-Detail direkt (Tab-Sprung mit Knoten-Fokus)
+229. ⚡ lernknoten-Klick öffnet Graph-Detail direkt (Tab-Sprung mit Knoten-Fokus) ✅ (sessionStorage-Handoff → RedLexisGraph fokussiert Knoten)
 230. 🏗 Welt „Neuronales Netz" (Knoten pulsierend nach Aktivität heute)
 231. ⚡ Screenshot-Knopf (Canvas → PNG-Download) ✅ TQ-W2 (+ ladeBlobHerunter in utils/portabel) · W20
 232. ⚡ Knoten-Anzahl-Kappe einstellbar (Performance-Regler) ✅ TQ-W6 (Dichte wenig/normal/dicht, gemerkt)
@@ -488,7 +488,7 @@
 445. ⚡ Datenschutz-Seite: „Was verlässt das Gerät wann" tabellarisch ✅ausbauen
 446. 🏗 Session-Export für Umzug: QR-Serie? → nein (Größe); stattdessen Datei+Anleitung
 447. ⚡ Fehler-Log: Export-Knopf (für Bug-Reports an sich selbst) ✅ W9
-448. ⚡ SW-Update-Banner: „Neue Version — neu laden" (statt stilles Warten)
+448. ⚡ SW-Update-Banner: „Neue Version — neu laden" (statt stilles Warten) ✅ (settings/swUpdate.ts, dezentes Banner nur bei echtem Update)
 449. 🔮 E2E-Sync für Graph/Lexis-Lernstand separat (kleines Delta statt Voll-DB)
 450. ⚡ Backup-Dateiname mit Gerätename+Version ✅ W9
 

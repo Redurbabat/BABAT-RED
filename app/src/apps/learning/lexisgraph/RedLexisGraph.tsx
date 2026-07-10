@@ -68,6 +68,15 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // 500er #229: Kam der Sprung aus dem Universum-Graph (lernknoten-Klick), direkt
+  // auf den übergebenen Knoten fokussieren — Handoff-Schlüssel danach leeren.
+  useEffect(() => {
+    let ziel: string | null = null;
+    try { ziel = sessionStorage.getItem("redOs.lexisgraph.fokus"); sessionStorage.removeItem("redOs.lexisgraph.fokus"); } catch { /* egal */ }
+    if (ziel && getNodes(db).some((n) => n.id === ziel)) setAktivId(ziel);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const nodes = getNodes(db);
   // Deps [db]: getNodes liefert eine geteilte Ref, addNode/seedPaket pushen
   // in place — [nodes] wäre stale (Chips würden neue Sprachen/Level verpassen).

@@ -2853,3 +2853,52 @@ html {
   a { color: #000 !important; text-decoration: underline; }
   body { background: #fff !important; }
 }
+
+/* 🔄 SW-Update-Banner (500er #448): dezent unten, sichtbar aber nicht aufdringlich. */
+#red-sw-update {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 4000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px 10px 16px;
+  border-radius: 14px;
+  background: rgba(24, 26, 34, 0.94);
+  color: #f4f5fa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  font-size: 14px;
+  animation: red-sw-auf 0.28s ease;
+}
+@keyframes red-sw-auf {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+#red-sw-update .red-sw-laden {
+  background: var(--accent-c, #6ea8fe);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#red-sw-update .red-sw-x {
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 4px 6px;
+}
+#red-sw-update .red-sw-x:hover { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  #red-sw-update { animation: none; }
+}

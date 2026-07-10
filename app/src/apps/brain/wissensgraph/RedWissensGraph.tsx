@@ -25,6 +25,16 @@ import { CountUp } from "../../../components/CountUp";
 
 type P3 = { x: number; y: number; z: number };
 
+/* 500er #229: Ein lernknoten führt in den Lern-Graph — dabei den konkreten
+ * Knoten mitgeben, damit der Lern-Graph direkt darauf fokussiert (Handoff über
+ * sessionStorage, vom Lern-Graph beim Mount gelesen und geleert). */
+export const LEXISGRAPH_FOKUS_KEY = "redOs.lexisgraph.fokus";
+function merkeGraphFokus(k: UniKnoten): void {
+  if (k.typ === "lernknoten" && k.id.startsWith("lernknoten:")) {
+    try { sessionStorage.setItem(LEXISGRAPH_FOKUS_KEY, k.id.slice("lernknoten:".length)); } catch { /* egal */ }
+  }
+}
+
 
 export function RedWissensGraph({ showToast, onNavigate }: {
   showToast: (m: string) => void; onNavigate: (t: TabId) => void;
@@ -1013,6 +1023,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           onNavigate("knowledge");
           return;
         }
+        merkeGraphFokus(k);
         onNavigate(k.tab);
         return;
       }
@@ -1035,6 +1046,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         onNavigate("knowledge");
         return;
       }
+      merkeGraphFokus(k);
       onNavigate(k.tab);
     };
     canvas.addEventListener("dblclick", onDblClick);
@@ -1044,17 +1056,6 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     canvas.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("wheel", onWheel, { passive: false });
     canvas.addEventListener("click", onClick);
-    // 500er #246: Doppelklick = Fokus + Öffnen in einem
-    const onDbl = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mausX = e.clientX - rect.left;
-      mausY = e.clientY - rect.top;
-      const k = findeHover();
-      if (!k) return;
-      if (k.typ === "ghost") { onNavigate("knowledge"); return; }
-      onNavigate(k.tab);
-    };
-    canvas.addEventListener("dblclick", onDbl);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -1066,7 +1067,6 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("click", onClick);
-      canvas.removeEventListener("dblclick", onDbl);
     };
   }, [knoten, kanten, positionen, stil, reduce, onNavigate, showToast]);
 
