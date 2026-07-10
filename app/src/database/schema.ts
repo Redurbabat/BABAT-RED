@@ -806,6 +806,8 @@ export interface LexisWort {
   herkunft?: string;
   /** Merk-Emoji (LX-037, additiv — visuelles Gedächtnis, max 2 Zeichen). */
   emoji?: string;
+  /** 500er #99: manuell als Härtefall markiert (Extra-Drill, additiv). */
+  drill?: boolean;
   /** 🔬 Sprachlabor (Vision 2.0): kuratierte Relationen — nur wo gesichert. */
   synonyme?: string[];
   antonyme?: string[];

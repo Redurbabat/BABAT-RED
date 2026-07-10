@@ -130,6 +130,7 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
   const [gefunden, setGefunden] = useState<Set<string>>(new Set());
   const [zuege, setZuege] = useState(0);
   const [belohnt, setBelohnt] = useState(false);
+  const [mstart, setMstart] = useState(() => Date.now()); // 500er #85: Zeit
 
   // Karten je Runde/Thema neu bauen (LX-049)
   const starteRunde = (t: string) => {
@@ -139,7 +140,7 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
       { key: w.id + ":ku", paarId: w.id, text: w.wort },
       { key: w.id + ":de", paarId: w.id, text: w.uebers },
     ])));
-    setOffen([]); setGefunden(new Set()); setZuege(0); setBelohnt(false);
+    setOffen([]); setGefunden(new Set()); setZuege(0); setBelohnt(false); setMstart(Date.now());
     setThema(t); setRunde((r) => r + 1);
   };
   if (karten.length === 0 && woerter.length >= 2 && runde === 0) starteRunde("alle");
@@ -157,10 +158,21 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
   }
 
   const fertig = gefunden.size === karten.length / 2;
+  // 500er #85: Bestenliste je Thema (Züge, dann Zeit) lokal
+  const bestKey = "redOs.memoryBest";
+  const leseBest = (): Record<string, { z: number; s: number }> => { try { return JSON.parse(localStorage.getItem(bestKey) ?? "{}"); } catch { return {}; } };
   if (fertig && !belohnt) {
     setBelohnt(true);
     update(lexisBonusXp(10));
+    const sek = Math.round((Date.now() - mstart) / 1000);
+    const best = leseBest();
+    const alt = best[thema];
+    if (!alt || zuege < alt.z || (zuege === alt.z && sek < alt.s)) {
+      best[thema] = { z: zuege, s: sek };
+      try { localStorage.setItem(bestKey, JSON.stringify(best)); } catch { /* voll */ }
+    }
   }
+  const bestHier = leseBest()[thema];
 
   const klick = (k: MemoryKarte) => {
     if (offen.includes(k.key) || gefunden.has(k.paarId) || offen.length === 2) return;
@@ -187,8 +199,13 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
       {fertig ? (
         <div className="wow-card" style={{ padding: 20, textAlign: "center" }}>
           <h3 style={{ margin: 0 }}>🎉 Alle Paare in {zuege} Zügen!</h3>
-          <p style={{ margin: "8px 0 0" }}>+10 XP.</p>
-          <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
+          <p style={{ margin: "8px 0 0" }}>+10 XP · ⏱ {Math.round((Date.now() - mstart) / 1000)}s</p>
+          {/* 500er #85: Bestwert je Thema */}
+          {bestHier && <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "#fbbf24" }} data-e2e="memory-best">🏆 Bestwert „{thema}": {bestHier.z} Züge · {bestHier.s}s</p>}
+          <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 12, flexWrap: "wrap" }}>
+            <button onClick={() => starteRunde(thema)} style={{ fontWeight: 600 }}>🔁 Nochmal</button>
+            <button onClick={onFertig} style={{ fontWeight: 600 }}>Zurück</button>
+          </div>
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: 8 }}>

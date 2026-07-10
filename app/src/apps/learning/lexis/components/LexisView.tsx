@@ -139,6 +139,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       case "heute": return plan.neu.some((x) => x.id === w.id) || plan.wdh.some((x) => x.id === w.id);
       case "favoriten": return w.favorit;
       case "schwer": return (w.srsEf ?? 2.5) < 2.3;
+      case "drill": return !!w.drill; // 500er #99
       case "eigene": return w.quelle === "eigen";
       default: return true;
     }
@@ -385,6 +386,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               <option value="heute">📅 heute lernen</option>
               <option value="favoriten">⭐ Favoriten</option>
               <option value="schwer">🧗 schwer</option>
+              <option value="drill">🔥 Härtefall-Stapel</option>
               <option value="eigene">✍️ eigene Wörter</option>
             </select>
             {/* 500er #69: Sortierung wählbar */}

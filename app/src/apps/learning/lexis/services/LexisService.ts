@@ -536,6 +536,14 @@ export function setzeEmoji(wortId: string, emoji: string, code?: string) {
   };
 }
 
+/** 500er #99: Härtefall-Markierung umschalten (Extra-Drill-Stapel). */
+export function toggleDrill(wortId: string, code?: string) {
+  return (db: DB) => {
+    const w = lexSprache(db, code).woerter.find((x) => x.id === wortId);
+    if (w) w.drill = !w.drill;
+  };
+}
+
 /** Suche über Wort, Übersetzung, Englisch, Thema und Beispielsatz. */
 export function sucheWoerter(woerter: LexisWort[], q: string): LexisWort[] {
   const s = norm(q);

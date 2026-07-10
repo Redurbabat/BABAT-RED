@@ -94,25 +94,25 @@
 79. ⚡ Falsche Wörter der Session am Ende nochmal (Fehler-Schleife) ✅ W4
 80. 🏗 Audio-first-Modus: Karte spricht automatisch beim Aufdecken (Toggle) ✅ TL-W10
 81. ⚡ Diktat: Groß/Klein-Fehler nur als Hinweis, nicht als Fehler werten ✅ TL-W10
-82. ⚡ Satz-Puzzle: Timer-Modus optional (Gamification)
-83. 🏗 Schwierigkeits-Mix: 70 % fällig, 20 % schwach, 10 % Zufall (konfigurierbar)
+82. ⚡ Satz-Puzzle: Timer-Modus optional (Gamification) ✅ TL-W11
+83. 🏗 Schwierigkeits-Mix: 70 % fällig, 20 % schwach, 10 % Zufall (konfigurierbar) 🔮 bleibt (Schwierigkeits-Mix = Config-Ausbau, spaeter)
 84. ⚡ Hör-Quiz: Wiedergabe-Tempo-Chip (0.75×/1×) je Frage ✅ TL-W10
-85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema
-86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein)
+85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema ✅ TL-W11
+86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein) 🔮 bleibt (Duell-Historie = Schema/redOs-Erweiterung, spaeter)
 87. ⚡ Quiz: Erklär-Zeile nach Antwort (Beispielsatz des Worts) ✅ existiert (Beispiel beim Aufdecken)
-88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken
-89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout"
+88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken 🔮 bleibt (Netz-Empfehlung am Ende = braucht Navigate-Prop im Training)
+89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout" 🔮 bleibt (Kombi-Tages-Workout = groessere Orchestrierung)
 90. ⚡ Lernrichtungs-Chip direkt im Training (ku→de/de→ku Wechsel) ✅ W4
 91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix ✅ TL-W10
-92. 🏗 Eingabe-Trainer für Zahlen (hört Zahl, tippt Ziffern)
+92. 🏗 Eingabe-Trainer für Zahlen (hört Zahl, tippt Ziffern) 🔮 bleibt (Zahlen-Eingabe-Trainer = eigener Modus + Daten)
 93. ⚡ Pausen-Hinweis nach 20 min („Kurz strecken 🧘") ✅ W4
 94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar) ✅ TL-W10
-95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in)
-96. ⚡ Trainings-Verlauf: letzte 10 Sessions als Mini-Liste (Quote je Session)
-97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar)
-98. 🔮 Live-Transkription beim Sprechtrainer vergleichen (Whisper-Sidecar)
-99. ⚡ „Härtefall-Stapel": manuell Wörter für Extra-Drill markieren
-100. 🏗 Wochen-Rückblick-Karte So-Abend: beste/schwerste Wörter der Woche
+95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in) 🔮 bleibt (Adaptive Rate = Config + Auswertungslogik)
+96. ⚡ Trainings-Verlauf: letzte 10 Sessions als Mini-Liste (Quote je Session) ✅ TL-W11
+97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar) 🔮 bleibt (Puzzle/Diktat im Duell = groesserer Spielmodus)
+98. 🔮 Live-Transkription beim Sprechtrainer vergleichen (Whisper-Sidecar) 🔮 bleibt (Live-Transkription = Whisper-Sidecar, Future)
+99. ⚡ „Härtefall-Stapel": manuell Wörter für Extra-Drill markieren ✅ TL-W11
+100. 🏗 Wochen-Rückblick-Karte So-Abend: beste/schwerste Wörter der Woche 🔮 bleibt (Wochen-Rueckblick beste/schwerste = per-Wort-Wochendaten noetig)
 
 ## E · Lern-Graph (101–125)
 101. ⚡ Knoten-Detail: Sprung zur Wortseite/GrammatikStudio bei ref (heute nur Anzeige) ✅ TL-W1

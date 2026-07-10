@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
 import { editDistance, normAntwort, regexEscape } from "../../../../utils/text";
@@ -181,6 +181,16 @@ export function SatzbauPuzzle({ onFertig }: { onFertig: () => void }) {
   const [gelegt, setGelegt] = useState<number[]>([]);
   const [richtig, setRichtig] = useState(0);
   const [belohnt, setBelohnt] = useState(false);
+  // 500er #82: optionaler Timer-Modus (Gesamtzeit der Runde)
+  const [timerAn, setTimerAn] = useState(false);
+  const [start, setStart] = useState(() => Date.now());
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!timerAn) return;
+    const id = setInterval(() => tick((t) => t + 1), 1000);
+    return () => clearInterval(id);
+  }, [timerAn]);
+  const sekunden = Math.round((Date.now() - start) / 1000);
 
   if (saetze.length === 0) {
     return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Keine passenden Beispielsätze (3–8 Wörter) — das 📦 Starter-Lexikon bringt welche mit.</p>;
@@ -190,6 +200,7 @@ export function SatzbauPuzzle({ onFertig }: { onFertig: () => void }) {
     return (
       <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="puzzle-fertig">
         <h3 style={{ margin: 0 }}>🧩 Puzzle fertig: {richtig}/{saetze.length}</h3>
+        {timerAn && <p style={{ margin: "6px 0 0", fontSize: 13, opacity: 0.75 }}>⏱ {sekunden}s gebraucht</p>}
         <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
       </div>
     );
@@ -203,7 +214,14 @@ export function SatzbauPuzzle({ onFertig }: { onFertig: () => void }) {
 
   return (
     <div style={{ display: "grid", gap: 10 }} data-e2e="puzzle">
-      <div style={{ fontSize: 12, opacity: 0.65 }}>Satz {idx + 1}/{saetze.length} · Tippe die Wörter in der richtigen Reihenfolge · „{s.wort.bspUebers ?? s.wort.uebers}“</div>
+      <div style={{ fontSize: 12, opacity: 0.65, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <span>Satz {idx + 1}/{saetze.length} · Tippe die Wörter in der richtigen Reihenfolge · „{s.wort.bspUebers ?? s.wort.uebers}“</span>
+        {/* 500er #82: Timer-Modus */}
+        <button className="wow-chip" data-e2e="puzzle-timer" aria-pressed={timerAn} style={{ fontSize: 11, cursor: "pointer" }}
+          onClick={() => { setTimerAn((v) => !v); setStart(Date.now()); }}>
+          {timerAn ? `⏱ ${sekunden}s` : "⏱ Timer"}
+        </button>
+      </div>
       <div className="wow-card" style={{ padding: 14, minHeight: 46, fontSize: 16, textAlign: "center" }} data-e2e="puzzle-satz">
         {gelegt.length === 0 ? <span style={{ opacity: 0.4 }}>…</span> : gelegt.map((i) => s.teile[i]).join(" ")}
       </div>

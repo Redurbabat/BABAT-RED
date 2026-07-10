@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
-import { emojiVorschlag, leseLexis, setzeEmoji, setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
+import { emojiVorschlag, leseLexis, setzeEmoji, setzeNotiz, toggleDrill, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
 import { addNode, getPrerequisites, getUnlockedBy, refKnoten } from "../../lexisgraph/services/LexisGraphService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
 import { konjugiere } from "../data/konjugation";
@@ -232,6 +232,13 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
 
       <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
         <button onClick={onUeben} style={{ fontWeight: 600 }}>🎯 Jetzt üben</button>
+        {/* 500er #99: Härtefall-Stapel — manuell für Extra-Drill markieren */}
+        <button data-e2e="drill-toggle" aria-pressed={!!wort.drill}
+          onClick={() => update(toggleDrill(wort.id))}
+          title="Als Härtefall markieren — erscheint gesammelt im Drill-Filter"
+          style={{ fontWeight: 600, ...(wort.drill ? { borderColor: "#f87171", color: "#f87171" } : {}) }}>
+          {wort.drill ? "🔥 Härtefall ✓" : "🔥 Härtefall"}
+        </button>
       </div>
 
       <LexisKiHilfe wort={wort.wort} uebers={wort.uebers} />

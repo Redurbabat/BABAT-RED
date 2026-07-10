@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 85
+## Zähler: 89
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -90,3 +90,7 @@
 83. TL-W10 · #84 · Hör-Quiz: Wiedergabe-Tempo-Chip (0.75× / 1×) je Frage
 84. TL-W10 · #91 · Training: 🚩 „Fehler melden" → Notiz mit #lexis-fix (neueNotiz wiederverwendet)
 85. TL-W10 · #94 · Lexis-Statistik: FSRS-fällig-Zähler + „mit FSRS geübt" neben SM-2 (Vergleich sichtbar)
+86. TL-W11 · #82 · Satzbau-Puzzle: optionaler Timer-Modus (Gesamtzeit der Runde)
+87. TL-W11 · #85 · Memory: Bestenliste je Thema (Züge + Zeit, lokal) + „Nochmal"-Knopf
+88. TL-W11 · #96 · Training: Verlauf der letzten 10 Sessions (Datum · Quote) auf dem Vorwahl-Bildschirm
+89. TL-W11 · #99 · Lexis: 🔥 Härtefall-Stapel — Wörter manuell markieren (Wortseite) + Status-Filter (Schema `drill` additiv)

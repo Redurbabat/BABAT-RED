@@ -12,6 +12,16 @@ import { iso } from "../../../../utils/date";
 // 500er #80: Audio-first-Modus (Karte spricht beim Aufdecken) — geräte-lokal
 const AUDIO_KEY = "redOs.lexisAudioFirst";
 
+// 500er #96: Trainings-Verlauf (letzte 10 Sessions, geräte-lokal)
+const SESSION_KEY = "redOs.lexisSessions";
+type SessionLog = { datum: string; geuebt: number; quote: number };
+function leseSessions(): SessionLog[] {
+  try { return (JSON.parse(localStorage.getItem(SESSION_KEY) ?? "[]") as SessionLog[]).slice(0, 10); } catch { return []; }
+}
+function loggeSession(s: SessionLog) {
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify([s, ...leseSessions()].slice(0, 10))); } catch { /* voll */ }
+}
+
 /* 🎯 SM-2-Training: erst fällige Wiederholungen, dann neue Wörter bis zum
  * Tagesziel. Richtung wechselt deterministisch (Kurmancî→Deutsch und
  * zurück), bewertet wird wie bei den Lernkarten (Nochmal/Schwer/Gut/Einfach). */
@@ -46,6 +56,7 @@ export function LexisTraining({ startWortId, onFertig }: {
   const [richtungOverride, setRichtungOverride] = useState<"cfg" | "ku-de" | "de-ku">("cfg"); // 500er #90
   const [audioFirst, setAudioFirst] = useState(() => { try { return localStorage.getItem(AUDIO_KEY) === "1"; } catch { return false; } }); // 500er #80
   const [gemeldet, setGemeldet] = useState<string[]>([]); // 500er #91
+  const [geloggt, setGeloggt] = useState(false); // 500er #96
   const [start, setStart] = useState(() => Date.now()); // LX-079: Sitzungs-Timer
   const dauerMin = () => Math.max(1, Math.round((Date.now() - start) / 60_000));
 
@@ -90,6 +101,23 @@ export function LexisTraining({ startWortId, onFertig }: {
             🔁 Nur Wiederholungen ({faellig}) — ohne neue Wörter
           </button>
         )}
+        {/* 500er #96: Verlauf der letzten Sessions */}
+        {(() => {
+          const sessions = leseSessions();
+          if (sessions.length === 0) return null;
+          return (
+            <div style={{ marginTop: 14, fontSize: 11.5, opacity: 0.7 }} data-e2e="session-verlauf">
+              <div style={{ opacity: 0.6, marginBottom: 4 }}>📊 Letzte Sessions</div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+                {sessions.map((s, i) => (
+                  <span key={i} className="wow-chip" title={`${s.geuebt} Wörter · ${s.quote}% gewusst`} style={{ fontSize: 10.5 }}>
+                    {s.datum.slice(5)} · {s.quote}%
+                  </span>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
       </div>
     );
   }
@@ -109,6 +137,8 @@ export function LexisTraining({ startWortId, onFertig }: {
     const morgen = iso(new Date(Date.now() + 86_400_000));
     const morgenFaellig = woerter.filter((w) => w.srsFaellig && w.srsFaellig <= morgen && !reihe.includes(w.id)).length;
     const quote = reihe.length ? Math.round((richtig / reihe.length) * 100) : 0;
+    // 500er #96: Session einmalig protokollieren
+    if (!geloggt && reihe.length > 0) { loggeSession({ datum: iso(new Date()), geuebt: reihe.length, quote }); setGeloggt(true); }
     return (
       <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="abschluss">
         <h3 style={{ margin: 0 }}>✅ Session fertig!</h3>
