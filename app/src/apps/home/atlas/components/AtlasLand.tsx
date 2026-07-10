@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
+import { AtlasQuizRunner } from "./AtlasQuizRunner";
 import {
   baueLandKarten,
   baueLandQuiz,
@@ -94,7 +95,7 @@ export function AtlasLand({
       {/* Quiz */}
       <section className="atlas-land-block">
         <h3>🎓 Quiz {stat && <span className="red-muted" style={{ fontSize: 13 }}>({stat.richtig}/{stat.gesamt} richtig)</span>}</h3>
-        <LandQuiz key={iso3} frLen={quiz.length} quiz={quiz} onFertig={(r, g) => { update(speichereQuizErgebnis(iso3, r, g)); showToast(`Quiz: ${r}/${g} richtig`); }} />
+        <AtlasQuizRunner key={iso3} quiz={quiz} onFertig={(r, g) => { update(speichereQuizErgebnis(iso3, r, g)); showToast(`Quiz: ${r}/${g} richtig`); }} />
       </section>
     </div>
   );
@@ -119,39 +120,3 @@ function FlipKarte({ front, back }: { front: string; back: string }) {
   );
 }
 
-function LandQuiz({ quiz, onFertig }: { quiz: ReturnType<typeof baueLandQuiz>; frLen: number; onFertig: (richtig: number, gesamt: number) => void }) {
-  const [idx, setIdx] = useState(0);
-  const [gewaehlt, setGewaehlt] = useState<number | null>(null);
-  const [richtig, setRichtig] = useState(0);
-  const [fertig, setFertig] = useState(false);
-  if (quiz.length === 0) return <p className="red-muted">Zu wenig Daten für ein Quiz.</p>;
-  if (fertig) return (
-    <div className="atlas-quiz-fertig">
-      <p>🏁 {richtig}/{quiz.length} richtig</p>
-      <button className="red-btn" onClick={() => { setIdx(0); setGewaehlt(null); setRichtig(0); setFertig(false); }}>Nochmal</button>
-    </div>
-  );
-  const f = quiz[idx];
-  const antworten = (i: number) => {
-    if (gewaehlt !== null) return;
-    setGewaehlt(i);
-    if (i === f.richtig) setRichtig((r) => r + 1);
-  };
-  const weiter = () => {
-    if (idx + 1 >= quiz.length) { onFertig(richtig, quiz.length); setFertig(true); }
-    else { setIdx((x) => x + 1); setGewaehlt(null); }
-  };
-  return (
-    <div className="atlas-quiz">
-      <p className="atlas-quiz-frage">{f.frage}</p>
-      <div className="atlas-quiz-optionen">
-        {f.optionen.map((o, i) => {
-          const zustand = gewaehlt === null ? "" : i === f.richtig ? " richtig" : i === gewaehlt ? " falsch" : "";
-          return <button key={i} className={`atlas-quiz-opt${zustand}`} onClick={() => antworten(i)} disabled={gewaehlt !== null}>{o}</button>;
-        })}
-      </div>
-      {gewaehlt !== null && <button className="red-btn" onClick={weiter}>{idx + 1 >= quiz.length ? "Fertig" : "Weiter →"}</button>}
-      <p className="red-muted atlas-quiz-fortschritt">Frage {idx + 1} / {quiz.length}</p>
-    </div>
-  );
-}

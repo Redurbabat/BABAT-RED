@@ -2742,3 +2742,16 @@ html {
 .atlas-quiz-fortschritt { margin: 0; font-size: 12px; }
 .atlas-quiz-fertig { text-align: center; padding: 14px; }
 .atlas-quiz-fertig p { font-size: 20px; margin: 0 0 10px; }
+
+/* Atlas Welt — Suche + Fortschritt + Welt-Quiz (W2) */
+.atlas-globus-suche { position: absolute; top: 12px; left: 12px; width: min(320px, calc(100% - 24px)); z-index: 2; }
+.atlas-globus-suchfeld { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-c);
+  background: color-mix(in srgb, var(--panel) 90%, transparent); backdrop-filter: blur(12px); color: var(--text-c); font-size: 14px; }
+.atlas-globus-treffer { list-style: none; margin: 4px 0 0; padding: 4px; border-radius: 10px; border: 1px solid var(--border-c);
+  background: color-mix(in srgb, var(--panel) 94%, transparent); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+.atlas-globus-treffer li button { display: block; width: 100%; text-align: left; padding: 7px 10px; border: none; background: none; color: var(--text-c); cursor: pointer; border-radius: 7px; font-size: 14px; }
+.atlas-globus-treffer li button:hover { background: color-mix(in srgb, var(--accent-c) 16%, transparent); }
+.atlas-globus-fortschritt { display: flex; gap: 8px; margin-top: 6px; }
+.atlas-globus-fortschritt span { background: rgba(0,0,0,0.4); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; backdrop-filter: blur(8px); }
+.atlas-weltquiz { display: flex; flex-direction: column; gap: 16px; }
+.atlas-weltquiz-filter { display: flex; flex-direction: column; gap: 4px; }

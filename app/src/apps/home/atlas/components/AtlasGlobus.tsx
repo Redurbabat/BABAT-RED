@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Map as MlMap, Marker as MlMarker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { findeLand, flaggeEmoji, formatEinwohner, type WeltLand } from "../services/WeltService";
+import { alleLaender, findeLand, flaggeEmoji, formatEinwohner, sucheLaender, type WeltLand } from "../services/WeltService";
 
 /* ============================================================
  * RED Atlas — 3D-Welt-Globus (MapLibre Globe-Projektion).
@@ -35,6 +35,9 @@ export function AtlasGlobus({
   const hoverId = useRef<string | null>(null);
   const [bereit, setBereit] = useState(false);
   const [sel, setSel] = useState<WeltLand | null>(null);
+  const [suche, setSuche] = useState("");
+  const treffer = suche.trim().length >= 2 ? sucheLaender(suche).slice(0, 8) : [];
+  const gesamt = alleLaender().length;
   // Props in Refs, damit Klick-Handler (einmal gebunden) den aktuellen Stand sieht.
   const selRef = useRef<WeltLand | null>(null);
   selRef.current = sel;
@@ -173,6 +176,40 @@ export function AtlasGlobus({
     <div className="atlas-globus-wrap">
       <div ref={behaelter} className="atlas-globus-canvas" aria-label="3D-Weltkarte" data-e2e="atlas-globus" />
       {!bereit && <div className="atlas-globus-lade">🌍 Globus wird geladen …</div>}
+
+      {/* Suche + Fortschritt (oben links) */}
+      <div className="atlas-globus-suche">
+        <input
+          className="atlas-globus-suchfeld"
+          type="search"
+          placeholder="🔎 Land oder Hauptstadt …"
+          value={suche}
+          onChange={(e) => setSuche(e.target.value)}
+          aria-label="Land suchen"
+          data-e2e="atlas-suche"
+        />
+        {treffer.length > 0 && (
+          <ul className="atlas-globus-treffer" role="listbox">
+            {treffer.map((l) => (
+              <li key={l.iso3}>
+                <button
+                  role="option"
+                  aria-selected={false}
+                  onClick={() => { if (karte.current) waehle(karte.current, l.iso3); onSelect(l.iso3); setSuche(""); }}
+                >
+                  {flaggeEmoji(l.iso2)} {l.name} {l.hauptstadt && <span className="red-muted">· {l.hauptstadt}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="atlas-globus-fortschritt" title="Besuchte / gelernte Länder">
+          <span>🧭 {besucht.length}/{gesamt}</span>
+          <span>🎓 {gelernt.length}</span>
+          {favoriten.length > 0 && <span>★ {favoriten.length}</span>}
+        </div>
+      </div>
+
       {sel && (
         <div className="atlas-globus-karte" role="dialog" aria-label={`Land ${sel.name}`}>
           <div className="atlas-globus-karte-kopf">

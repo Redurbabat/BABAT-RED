@@ -5,6 +5,7 @@ import { leseWelt, markiereBesucht } from "../services/WeltService";
 import type { LiveStation } from "../services/TransportApi";
 import { AtlasGlobus } from "./AtlasGlobus";
 import { AtlasLand } from "./AtlasLand";
+import { AtlasWeltQuiz } from "./AtlasWeltQuiz";
 import { AtlasDashboard } from "./AtlasDashboard";
 import { AtlasMap } from "./AtlasMap";
 import { AtlasPlaces } from "./AtlasPlaces";
@@ -22,11 +23,12 @@ import { AtlasTransit } from "./AtlasTransit";
  * "atlas", die Feinnavigation lebt hier im Modul.
  * ============================================================ */
 
-export type AtlasBereich = "dashboard" | "welt" | "land" | "karte" | "transit" | "station" | "linie" | "route" | "routen" | "orte" | "laeden" | "schweiz";
+export type AtlasBereich = "dashboard" | "welt" | "land" | "weltquiz" | "karte" | "transit" | "station" | "linie" | "route" | "routen" | "orte" | "laeden" | "schweiz";
 
 const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "dashboard", label: "Übersicht", ico: "🧭" },
   { id: "welt", label: "Welt (3D)", ico: "🌍" },
+  { id: "weltquiz", label: "Welt-Quiz", ico: "🎓" },
   { id: "karte", label: "Karte", ico: "🗺️" },
   { id: "transit", label: "ÖV & Linien", ico: "🚊" },
   { id: "station", label: "Basel SBB", ico: "🚉" },
@@ -122,6 +124,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
         {bereich === "land" && landIso && (
           <AtlasLand iso3={landIso} onZurueck={() => setBereich("welt")} onLand={openLand} onGlobus={zeigeAufGlobus} showToast={showToast} />
         )}
+        {bereich === "weltquiz" && <AtlasWeltQuiz showToast={showToast} />}
         {bereich === "karte" && <AtlasMap onStation={openStation} healthRouteId={healthRouteId} />}
         {bereich === "transit" && <AtlasTransit onStation={openStation} onLiveStation={openLiveStation} onLinie={openLinie} />}
         {bereich === "station" && <AtlasStations stationId={stationId} liveName={liveStationName} onZurueck={() => setBereich("transit")} onStation={openStation} />}
