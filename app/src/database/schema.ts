@@ -1125,6 +1125,9 @@ export interface KalenderEvent {
   erinnerungMin?: number;
   /** Verknüpfte Brain-Notiz (500er #323, additiv) — Vorbereitung/Protokoll. */
   notizId?: string;
+  /** Wahrgenommen-Haken (500er #309, additiv) — für den Wochen-Rückblick
+   * „geplant vs. wahrgenommen". */
+  erledigt?: boolean;
 }
 
 export interface BaustelleEintrag {

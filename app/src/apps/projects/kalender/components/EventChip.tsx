@@ -5,16 +5,20 @@ interface EventChipProps {
   color: string;
   onClick: () => void;
   compact?: boolean;
+  /** 500er #307: per Drag auf einen anderen Tag ziehbar (nur einfache Termine). */
+  draggable?: boolean;
 }
 
-export function EventChip({ event, color, onClick, compact }: EventChipProps) {
+export function EventChip({ event, color, onClick, compact, draggable }: EventChipProps) {
   return (
     <button
       onClick={(ev) => {
         ev.stopPropagation();
         onClick();
       }}
-      title={event.title}
+      draggable={draggable}
+      onDragStart={draggable ? (ev) => { ev.dataTransfer.setData("text/red-event-id", event.id); ev.dataTransfer.effectAllowed = "move"; } : undefined}
+      title={draggable ? `${event.title} — ziehen zum Verschieben` : event.title}
       style={{
         display: "flex",
         alignItems: "center",

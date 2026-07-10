@@ -1,6 +1,6 @@
 import type { KalenderEvent } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
-import { iso } from "../../../../utils/date";
+import { iso, parseIso } from "../../../../utils/date";
 
 const FREQ_BY_RECUR: Record<Exclude<KalenderEvent["recur"], "none">, string> = {
   daily: "DAILY",
@@ -17,7 +17,7 @@ const RECUR_BY_FREQ: Record<string, KalenderEvent["recur"]> = {
 };
 
 function addDays(dateIso: string, n: number): string {
-  const d = new Date(dateIso);
+  const d = parseIso(dateIso);
   d.setDate(d.getDate() + n);
   return iso(d);
 }

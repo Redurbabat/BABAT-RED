@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 51 / 400
+## Zähler: 55 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -120,3 +120,14 @@ Bereich L damit abgearbeitet: #282/#283/#276/#277/#279/#294/#297 existierten, #2
 | 323 | Termin → Notiz verknüpfen | Schema additiv `KalenderEvent.notizId?`; „📝 Notiz erstellen & verknüpfen" im Formular (neueNotiz #termin, Inbox) |
 | 315 | Tagesansicht Stundenraster | ✅ existierte (DayView, 24 Slots) — Status kuratiert |
 | 318 | Serientermine | ✅ existierte (recur/recurUntil/expandEvents) — Status kuratiert |
+
+### TA-W10 — Kalender II (4 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 306 | Zeitblöcke: Fokus-Slots planen | „🎯 Fokus-Block einplanen"-Button an der längsten freien Lücke (DayView) → Termin ≤1 h, Hinweis aufs Fokus-Modul |
+| 307 | Drag zum Verschieben | EventChip draggable + Drop auf Monats-Tageszellen; `verschiebeEventDatum` (endDate wandert mit). Nur einfache eigene Termine (keine Serien/verbundenen); mobil bleibt das Formular |
+| 309 | Wochen-Rückblick geplant vs. wahrgenommen | Schema additiv `KalenderEvent.erledigt?`; ✓-Haken in Agenda „Vergangen", `wochenRueckblick()` im InsightsPanel |
+| 321 | Zeitzonen-Audit | NEU `parseIso()` in utils/date (lokale Mitternacht, Gegenstück zu iso()); Kalender-Modul komplett umgestellt (GridService, expandEvents, RecurrencePreview, Ics, anchor) — `new Date("YYYY-MM-DD")` parst UTC und verrutscht westlich von UTC |
+
+Bereich M damit abgearbeitet (#301/#302/#304/#305/#308/#310/#311/#313/#315/#316/#318/#319/#320/#325 existierten, #324 bleibt 🔮 CalDAV-Sidecar/V3).

@@ -17,9 +17,11 @@ interface AgendaViewProps {
   holidays: Feiertag[];
   onEdit: (event: KalenderEvent) => void;
   onDelete: (id: string) => void;
+  /** 500er #309: „wahrgenommen"-Haken für vergangene Termine. */
+  onToggleErledigt?: (id: string) => void;
 }
 
-export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: AgendaViewProps) {
+export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete, onToggleErledigt }: AgendaViewProps) {
   return (
     <>
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
@@ -67,8 +69,14 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
           {past.slice(0, 10).map((e) => (
             <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
               <span style={{ width: 10, height: 24, borderRadius: 5, background: catColor(db, e.catId) }} />
-              <div style={{ flex: 1 }}>{e.title}</div>
+              <div style={{ flex: 1 }}>{e.erledigt ? "✓ " : ""}{e.title}</div>
               <div style={{ fontSize: 12 }}>{fmtDate(e.date)}</div>
+              {onToggleErledigt && (
+                <button
+                  onClick={() => onToggleErledigt(e.id)}
+                  title={e.erledigt ? "Als nicht wahrgenommen markieren" : "Als wahrgenommen abhaken (Wochen-Rückblick)"}
+                >{e.erledigt ? "↩" : "✓"}</button>
+              )}
               <button onClick={() => onDelete(e.id)}>✕</button>
             </div>
           ))}

@@ -336,10 +336,10 @@
 303. 🏗 Monats-Mini-Heatmap: Termine-Dichte ✅ TA-W9 (Dichte-Schattierung in der Monatsansicht)
 304. ⚡ Konflikt-Warnung bei Überlappung ✅ existiert (findConflicts)
 305. ⚡ Geburtstage: Alter anzeigen („wird 30") ✅ W6
-306. 🏗 Zeitblöcke: Fokus-Slots planen (Fokus-Modul verknüpft)
-307. ⚡ Drag zum Verschieben (Grid existiert → DnD nachrüsten)
+306. 🏗 Zeitblöcke: Fokus-Slots planen (Fokus-Modul verknüpft) ✅ TA-W10
+307. ⚡ Drag zum Verschieben (Grid existiert → DnD nachrüsten) ✅ TA-W10 (Monatsansicht, Desktop)
 308. ⚡ Kategorie-Filter-Chips überm Kalender ✅ existiert (CategoryFilterBar in der Toolbar)
-309. 🏗 Wochen-Rückblick: geplante vs wahrgenommene Termine
+309. 🏗 Wochen-Rückblick: geplante vs wahrgenommene Termine ✅ TA-W10
 310. ⚡ „+1h"-Schnellverschieben am Termin ✅ W6 (im Formular)
 311. ⚡ ICS-IMPORT (Gegenstück zum Export, Datei-Parser klein) ✅ existiert (parseIcs + Import-Weg in der Export-Station)
 312. 🏗 Reise-Verknüpfung: Reisetage blocken den Kalender sichtbar ✅ TA-W9
@@ -351,7 +351,7 @@
 318. 🏗 Serientermine (wöchentlich n-mal) additiv im Schema ✅ existiert (recur/recurUntil + expandEvents)
 319. ⚡ „Jetzt frei?"-Anzeige (nächste Lücke heute) ✅ existiert (longestFreeSlot in der Tagesansicht)
 320. ⚡ Vergangene Termine automatisch abgeblendet ✅ existiert (Agenda opacity)
-321. 🏗 Zeitzonen-sicher: alles konsequent lokal (Audit der ISO-Slices)
+321. 🏗 Zeitzonen-sicher: alles konsequent lokal (Audit der ISO-Slices) ✅ TA-W10 (parseIso lokal, Kalender-Modul umgestellt)
 322. ⚡ Wochenstart Mo/So einstellbar ✅ TA-W9
 323. ⚡ Termin → Notiz verknüpfen (Vorbereitung/Protokoll) ✅ TA-W9
 324. 🔮 CalDAV-Sidecar (bereits als V3 dokumentiert)

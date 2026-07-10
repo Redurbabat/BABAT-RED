@@ -11,9 +11,11 @@ interface MonthViewProps {
   holidays: Feiertag[];
   onDayClick: (dateIso: string) => void;
   onEventClick: (event: KalenderEvent) => void;
+  /** 500er #307: Termin per Drag auf einen anderen Tag verschieben. */
+  onEventDrop?: (eventId: string, neuesDatum: string) => void;
 }
 
-export function MonthView({ db, year, month, events, holidays, onDayClick, onEventClick }: MonthViewProps) {
+export function MonthView({ db, year, month, events, holidays, onDayClick, onEventClick, onEventDrop }: MonthViewProps) {
   const weeks = monthMatrix(year, month, events, holidays);
   // Termine-Dichte (500er #303): dunkler = vollerer Tag, subtil hinter den Chips
   const maxDichte = Math.max(1, ...weeks.flat().map((z) => z.events.length));
@@ -33,6 +35,12 @@ export function MonthView({ db, year, month, events, holidays, onDayClick, onEve
             <div
               key={zelle.date}
               onClick={() => onDayClick(zelle.date)}
+              onDragOver={onEventDrop ? (ev) => { ev.preventDefault(); ev.dataTransfer.dropEffect = "move"; } : undefined}
+              onDrop={onEventDrop ? (ev) => {
+                ev.preventDefault();
+                const id = ev.dataTransfer.getData("text/red-event-id");
+                if (id) onEventDrop(id, zelle.date);
+              } : undefined}
               style={{
                 minHeight: 84,
                 padding: 4,
@@ -56,7 +64,15 @@ export function MonthView({ db, year, month, events, holidays, onDayClick, onEve
                 </div>
               ))}
               {zelle.events.slice(0, 3).map((e) => (
-                <EventChip key={e.id} event={e} color={catColor(db, e.catId)} compact onClick={() => onEventClick(e)} />
+                <EventChip
+                  key={e.id}
+                  event={e}
+                  color={catColor(db, e.catId)}
+                  compact
+                  onClick={() => onEventClick(e)}
+                  // Nur einfache eigene Termine ziehbar — Serien/verbundene nicht (#307)
+                  draggable={!!onEventDrop && e.recur === "none" && db.kalender.some((k) => k.id === e.id)}
+                />
               ))}
               {zelle.events.length > 3 && (
                 <div style={{ fontSize: 10, opacity: 0.6 }}>+{zelle.events.length - 3} weitere</div>

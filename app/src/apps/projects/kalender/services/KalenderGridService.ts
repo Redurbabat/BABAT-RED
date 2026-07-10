@@ -1,5 +1,5 @@
 import type { KalenderEvent } from "../../../../database/schema";
-import { iso } from "../../../../utils/date";
+import { iso, parseIso } from "../../../../utils/date";
 import type { Feiertag } from "./KalenderService";
 
 export interface TagZelle {
@@ -87,7 +87,7 @@ export function monthMatrix(year: number, month: number, events: KalenderEvent[]
 /** Die Woche, die `dateIso` enthält — Wochenstart je Einstellung (#322). */
 export function weekDays(dateIso: string, events: KalenderEvent[], holidays: Feiertag[]): TagZelle[] {
   const today = iso(new Date());
-  const d = new Date(dateIso);
+  const d = parseIso(dateIso); // lokal parsen (500er #321)
   const weekday = wochenstartOffset(d);
   const startTag = new Date(d);
   startTag.setDate(d.getDate() - weekday);
@@ -145,13 +145,13 @@ export function addMonths(year: number, month: number, delta: number): { year: n
 }
 
 export function addWeeksToDate(dateIso: string, deltaWeeks: number): string {
-  const d = new Date(dateIso);
+  const d = parseIso(dateIso);
   d.setDate(d.getDate() + deltaWeeks * 7);
   return iso(d);
 }
 
 export function addDaysToDate(dateIso: string, delta: number): string {
-  const d = new Date(dateIso);
+  const d = parseIso(dateIso);
   d.setDate(d.getDate() + delta);
   return iso(d);
 }

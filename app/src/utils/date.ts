@@ -17,6 +17,14 @@ export function fmtDate(d: string): string {
   return `${day}.${m}.${y}`;
 }
 
+/** "YYYY-MM-DD" als LOKALE Mitternacht parsen (500er #321) — Gegenstück zu
+ * iso(). `new Date("YYYY-MM-DD")` parst UTC: westlich von UTC wäre das der
+ * Vortag → Kalender-Raster verrutscht. IMMER diese Funktion für Tages-Keys. */
+export function parseIso(d: string): Date {
+  const [y, m, t] = (d || "").split("-").map(Number);
+  return new Date(y || 1970, (m || 1) - 1, t || 1);
+}
+
 export function weekday(d: string): string {
-  return new Date(d).toLocaleDateString("de-DE", { weekday: "long" });
+  return parseIso(d).toLocaleDateString("de-DE", { weekday: "long" });
 }

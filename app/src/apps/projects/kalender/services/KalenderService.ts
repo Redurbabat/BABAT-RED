@@ -1,6 +1,6 @@
 import type { DB, KalenderEvent } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
-import { iso } from "../../../../utils/date";
+import { iso, parseIso } from "../../../../utils/date";
 
 export interface NeuesEvent {
   title: string;
@@ -33,6 +33,44 @@ export function setzeEventNotiz(id: string, notizId: string) {
     const e = db.kalender.find((x) => x.id === id);
     if (e) e.notizId = notizId;
   };
+}
+
+/** Wahrgenommen-Haken (500er #309) für den Wochen-Rückblick. */
+export function toggleEventErledigt(id: string) {
+  return (db: DB) => {
+    const e = db.kalender.find((x) => x.id === id);
+    if (e) e.erledigt = !e.erledigt;
+  };
+}
+
+/** Termin per Drag auf einen anderen Tag verschieben (500er #307) —
+ * endDate wandert um dieselbe Tages-Differenz mit. Nur für einfache
+ * Termine (keine Serien, keine verbundenen). */
+export function verschiebeEventDatum(id: string, neuesDatum: string) {
+  return (db: DB) => {
+    const e = db.kalender.find((x) => x.id === id);
+    if (!e || !neuesDatum || e.recur !== "none") return;
+    if (e.endDate) {
+      const delta = Math.round((parseIso(neuesDatum).getTime() - parseIso(e.date).getTime()) / 86400000);
+      const end = parseIso(e.endDate);
+      end.setDate(end.getDate() + delta);
+      e.endDate = iso(end);
+    }
+    e.date = neuesDatum;
+  };
+}
+
+export interface WochenRueckblick {
+  geplant: number;
+  wahrgenommen: number;
+}
+
+/** Wochen-Rückblick (500er #309): Termine der letzten 7 Tage — wie viele
+ * davon sind als wahrgenommen abgehakt? Rein abgeleitet. */
+export function wochenRueckblick(events: KalenderEvent[], heute: string): WochenRueckblick {
+  const von = iso(new Date(parseIso(heute).getTime() - 6 * 86400000));
+  const woche = events.filter((e) => e.date >= von && e.date <= heute && e.recur === "none");
+  return { geplant: woche.length, wahrgenommen: woche.filter((e) => e.erledigt).length };
 }
 
 export function addEvent(input: NeuesEvent) {
@@ -138,8 +176,8 @@ export function expandEvents(events: KalenderEvent[], from: string, to: string):
       }
       return;
     }
-    let cur = new Date(e.date);
-    const limitTime = Math.min(new Date(to).getTime(), e.recurUntil ? new Date(e.recurUntil).getTime() : new Date(to).getTime());
+    let cur = parseIso(e.date); // lokal parsen (500er #321)
+    const limitTime = Math.min(parseIso(to).getTime(), e.recurUntil ? parseIso(e.recurUntil).getTime() : parseIso(to).getTime());
     const limit = new Date(limitTime);
     let g = 0;
     while (cur <= limit && g < 2000) {

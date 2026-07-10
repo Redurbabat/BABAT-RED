@@ -1,6 +1,7 @@
 import type { KalenderEvent } from "../../../../database/schema";
 import type { EventKonflikt } from "../services/ConflictService";
 import type { DuplikatPaar } from "../services/DuplicateFinderService";
+import type { WochenRueckblick } from "../services/KalenderService";
 import { CountdownWidget } from "./CountdownWidget";
 import { fmtDate } from "../../../../utils/date";
 
@@ -13,6 +14,8 @@ interface InsightsPanelProps {
   onDeleteDuplicate: (id: string) => void;
   zeigeVerbunden: boolean;
   onToggleVerbunden: () => void;
+  /** 500er #309: geplante vs. wahrgenommene Termine der letzten 7 Tage. */
+  rueckblick?: WochenRueckblick;
 }
 
 export function InsightsPanel({
@@ -24,6 +27,7 @@ export function InsightsPanel({
   onDeleteDuplicate,
   zeigeVerbunden,
   onToggleVerbunden,
+  rueckblick,
 }: InsightsPanelProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -33,6 +37,13 @@ export function InsightsPanel({
         <input type="checkbox" checked={zeigeVerbunden} onChange={onToggleVerbunden} />
         🔗 Verbundene Termine anzeigen (Geburtstage, Ziel-Fristen, Erinnerungen, Kreditraten, Abos)
       </label>
+
+      {rueckblick && rueckblick.geplant > 0 && (
+        <div style={{ fontSize: 12, opacity: 0.8 }} data-e2e="wochen-rueckblick">
+          🗓 Wochen-Rückblick: {rueckblick.wahrgenommen}/{rueckblick.geplant} Termine der letzten 7 Tage wahrgenommen
+          {rueckblick.wahrgenommen < rueckblick.geplant && " — in der Agenda unter ‚Vergangen' abhaken"}
+        </div>
+      )}
 
       {conflicts.length > 0 && (
         <div style={{ border: "1px solid #f59e0b", borderRadius: 12, padding: 10, background: "rgba(245,158,11,0.08)" }}>

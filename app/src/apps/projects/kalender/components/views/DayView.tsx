@@ -10,17 +10,27 @@ interface DayViewProps {
   events: KalenderEvent[];
   onHourClick: (hour: number) => void;
   onEventClick: (event: KalenderEvent) => void;
+  /** 500er #306: Fokus-Block in die längste freie Lücke einplanen. */
+  onFokusBlock?: (from: string, to: string) => void;
 }
 
-export function DayView({ db, dateIso, events, onHourClick, onEventClick }: DayViewProps) {
+export function DayView({ db, dateIso, events, onHourClick, onEventClick, onFokusBlock }: DayViewProps) {
   const { ganztags, stunden } = dayHourSlots(dateIso, events);
   const freieZeit = longestFreeSlot(events, dateIso);
 
   return (
     <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, overflow: "hidden" }}>
       {freieZeit && (
-        <div style={{ padding: "6px 8px", fontSize: 12, opacity: 0.7, borderBottom: "1px solid #e5e4e7" }}>
-          🟢 Längste freie Zeit: {freieZeit.from} – {freieZeit.to}
+        <div style={{ padding: "6px 8px", fontSize: 12, opacity: 0.7, borderBottom: "1px solid #e5e4e7", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <span>🟢 Längste freie Zeit: {freieZeit.from} – {freieZeit.to}</span>
+          {onFokusBlock && (
+            <button
+              style={{ fontSize: 11 }}
+              title="Fokus-Block in diese Lücke legen — danach im Fokus-Modul den Timer starten"
+              onClick={() => onFokusBlock(freieZeit.from, freieZeit.to)}
+              data-e2e="fokus-block"
+            >🎯 Fokus-Block einplanen</button>
+          )}
         </div>
       )}
       {ganztags.length > 0 && (

@@ -14,6 +14,9 @@ import {
   holidaysInRange,
   filterEvents,
   setzeEventNotiz,
+  toggleEventErledigt,
+  verschiebeEventDatum,
+  wochenRueckblick,
   type NeuesEvent,
 } from "../services/KalenderService";
 import { monthMatrix, weekDays, addMonths, addWeeksToDate, addDaysToDate, kalenderWochenstart, setzeKalenderWochenstart, type TagZelle } from "../services/KalenderGridService";
@@ -40,7 +43,7 @@ import { InsightsPanel } from "./InsightsPanel";
 import { QuickAddBar } from "./QuickAddBar";
 import { KalenderToolbar } from "./KalenderToolbar";
 import type { ViewMode } from "../services/ViewMode";
-import { iso, fmtDate } from "../../../../utils/date";
+import { iso, fmtDate, parseIso } from "../../../../utils/date";
 
 interface KalenderViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -77,7 +80,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   // Wochenstart Mo/So (500er #322) — Wert lebt in localStorage, State erzwingt Re-Render
   const [wochenstart, setWochenstart] = useState<"mo" | "so">(kalenderWochenstart());
 
-  const anchorDate = new Date(anchor);
+  const anchorDate = parseIso(anchor); // lokal parsen (500er #321)
   const year = anchorDate.getFullYear();
   const month = anchorDate.getMonth();
   const today = iso(new Date());
@@ -295,6 +298,23 @@ export function KalenderView({ showToast }: KalenderViewProps) {
 
   const conflicts = findConflicts(expandedAll);
   const duplicates = findDuplicateEvents(db.kalender);
+  const rueckblick = wochenRueckblick(db.kalender, today);
+
+  // Fokus-Block (500er #306): max. 1 h in die längste freie Lücke legen
+  function handleFokusBlock(fromZeit: string, toZeit: string) {
+    const [fh, fm] = fromZeit.split(":").map(Number);
+    const endeMin = Math.min(fh * 60 + fm + 60, +toZeit.split(":")[0] * 60 + +toZeit.split(":")[1]);
+    const endTime = `${String(Math.floor(endeMin / 60)).padStart(2, "0")}:${String(endeMin % 60).padStart(2, "0")}`;
+    update(addEvent({ ...EMPTY, title: "🎯 Fokus-Block", date: anchor, time: fromZeit, endTime, note: "Geplante Fokus-Zeit — Timer im Fokus-Modul starten." }));
+    showToast(`🎯 Fokus-Block ${fromZeit}–${endTime} eingeplant.`);
+  }
+
+  // Drag&Drop (500er #307) — nur Desktop; mobil bleibt das Formular der Weg
+  function handleEventDrop(eventId: string, neuesDatum: string) {
+    if (istVerbunden(eventId)) return;
+    update(verschiebeEventDatum(eventId, neuesDatum));
+    showToast(`Termin auf ${fmtDate(neuesDatum)} verschoben.`);
+  }
 
   const headerLabel =
     view === "jahr" || view === "statistik"
@@ -362,6 +382,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         onDeleteDuplicate={handleDelete}
         zeigeVerbunden={zeigeVerbunden}
         onToggleVerbunden={() => setZeigeVerbunden((v) => !v)}
+        rueckblick={rueckblick}
       />
 
       {view === "agenda" && (
@@ -391,13 +412,13 @@ export function KalenderView({ showToast }: KalenderViewProps) {
       )}
 
       {view === "monat" && (
-        <MonthView db={db} year={year} month={month} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEditGuarded} />
+        <MonthView db={db} year={year} month={month} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEditGuarded} onEventDrop={handleEventDrop} />
       )}
       {view === "woche" && (
         <WeekView db={db} dateIso={anchor} events={expanded} holidays={holidays} onDayClick={(d) => openNew(d)} onEventClick={openEditGuarded} />
       )}
       {view === "tag" && (
-        <DayView db={db} dateIso={anchor} events={expanded} onHourClick={(h) => openNew(anchor, String(h).padStart(2, "0") + ":00")} onEventClick={openEditGuarded} />
+        <DayView db={db} dateIso={anchor} events={expanded} onHourClick={(h) => openNew(anchor, String(h).padStart(2, "0") + ":00")} onEventClick={openEditGuarded} onFokusBlock={handleFokusBlock} />
       )}
       {view === "jahr" && (
         <YearView
@@ -415,7 +436,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         />
       )}
       {view === "agenda" && (
-        <AgendaView db={db} upcoming={upcomingAgenda} past={past} holidays={holidays} onEdit={openEditGuarded} onDelete={handleDelete} />
+        <AgendaView db={db} upcoming={upcomingAgenda} past={past} holidays={holidays} onEdit={openEditGuarded} onDelete={handleDelete} onToggleErledigt={(id) => update(toggleEventErledigt(id))} />
       )}
       {view === "statistik" && (
         <StatsView

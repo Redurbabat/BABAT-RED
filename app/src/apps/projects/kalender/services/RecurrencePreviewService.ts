@@ -1,5 +1,5 @@
 import type { KalenderEvent } from "../../../../database/schema";
-import { iso } from "../../../../utils/date";
+import { iso, parseIso } from "../../../../utils/date";
 
 function addDays(d: Date, n: number): Date {
   const x = new Date(d);
@@ -22,20 +22,20 @@ export function previewNextOccurrences(
   if (r === "none") return [event.date];
 
   const out: string[] = [];
-  const untilTime = event.recurUntil ? new Date(event.recurUntil).getTime() : null;
+  const untilTime = event.recurUntil ? parseIso(event.recurUntil).getTime() : null;
 
   if (r === "yearly") {
     const y0 = +event.date.slice(0, 4);
     let g = 0;
     for (let i = 0; out.length < count && g < 2000; i++, g++) {
       const ds = event.date.replace(/^\d{4}/, String(y0 + i));
-      if (untilTime !== null && new Date(ds).getTime() > untilTime) break;
+      if (untilTime !== null && parseIso(ds).getTime() > untilTime) break;
       out.push(ds);
     }
     return out;
   }
 
-  let cur = new Date(event.date);
+  let cur = parseIso(event.date);
   let g = 0;
   while (out.length < count && g < 2000) {
     if (untilTime !== null && cur.getTime() > untilTime) break;
