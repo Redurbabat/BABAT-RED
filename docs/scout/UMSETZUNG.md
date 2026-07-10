@@ -27,6 +27,14 @@
 | **S-002 visualizer** | `ANALYZE=1 npm run build` → `bundle-report.html` (Treemap, gzip-Größen); normale Builds unverändert (dev-only) | Build ✅ |
 | **S-193 Badging API** | Fällig-Summe aller Modul-Badges landet aufs installierte PWA-Icon (`setAppBadge`, Feature-Detection, Effect in der Shell) | tsc/E2E ✅ |
 
+## ✅ Daten-Paket (Betreiber-Auswahl 2026-07-10)
+
+| Quelle | Ergebnis | Verifikation |
+|---|---|---|
+| **Tatoeba (S-276)** | Pipeline `lade-beispiele-tatoeba.mjs` existierte (Parallel-Session), war aber NIE gelaufen — downloads.tatoeba.org war damals per Proxy 403 geblockt, heute erreichbar. Erstmals ausgeführt: **826 echte Satzpaare kmr↔deu, 365 Basis-Lemmata mit Lernsatz** → `lexikon/beispiele.json` (CC-BY 2.0 FR, Attribution in LICENSE.md). App-Verdrahtung (LexikonService lazy) existierte schon | Pipeline-Log, Asset committet |
+| **Wechselkurse (S-295/S-296)** | `WechselkursService` + 💱 Währungsrechner im Finance-Bereich „Vermögen": EZB-Referenzkurse via frankfurter.dev (CORS `*` aus der Sandbox VERIFIZIERT; SNB-API antwortet ohne CORS-Freigabe → dokumentierte Zweitwahl). 1 Abruf/Tag, localStorage-Stand, offline = letzter Stand mit Datum, „Bankkurse weichen ab"-Hinweis | 5 Unit-Tests (rechneUm), Live-Abruf verifiziert |
+| **CommonVoice Kurmancî (S-278)** | ⚠️ EHRLICH OFFEN: Bulk-Download ist gated (API 401, Klick-Einwilligung nötig) — aus der Sandbox nicht automatisierbar. Weg dokumentiert: Betreiber lädt das kmr-Dataset 1× manuell, dann Pipeline nach Tatoeba-Muster | Reachability-Test dokumentiert |
+
 ## 🔄 Bei Prüfung als „existiert bereits" erkannt (Parallel-Sessions)
 
 | Fund | Befund |
