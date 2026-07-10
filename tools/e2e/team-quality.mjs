@@ -275,6 +275,7 @@ async function main() {
       { id: "w6a", titel: "W6 A", inhalt: "#alpha #alpha #beta [[W6 B]] Text", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
       { id: "w6b", titel: "W6 B", inhalt: "#alpha [[W6 A]] verbunden", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
       { id: "w6c", titel: "W6 C", inhalt: "#alpha ganz allein", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+      { id: "w6d", titel: "W6 D", inhalt: "#alpha völlig isoliert", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
     ];
     localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
   });
@@ -294,7 +295,32 @@ async function main() {
   await pg.waitForTimeout(300);
   check(await pg.locator('[data-e2e="ordner-leer"] button').count() === 1, "N-W6 #15: leerer Ordner → Notiz-anlegen-Aktion");
   await pg.fill('input[placeholder="🔍 Suchen…"]', "");
-  // #19 isolierte Knoten im Notiz-Graph
+  // N-W20 #16: unverlinkte Erwähnungen — W6 C erwähnt „W6 A" im Text ohne [[Link]]
+  // (Seed oben: w6c inhalt „#alpha ganz allein" enthält NICHT „W6 A" — daher gezielt setzen)
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    const c = db.redOs.notizen.find((n) => n.id === "w6c");
+    if (c) c.inhalt = "Hier wird W6 A erwähnt, aber nicht verlinkt.";
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2000);
+  await pg.locator('[data-e2e="notiz-liste"] >> text=W6 A').first().click();
+  await pg.waitForTimeout(500);
+  check(await pg.locator('[data-e2e="unverlinkt"]').count() === 1, "N-W20 #16: unverlinkte Erwähnung wird angezeigt");
+  await pg.locator('[data-e2e="erwaehnung-verlinken"]').first().click();
+  await pg.waitForTimeout(500);
+  const verlinkt = await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    return (db.redOs.notizen.find((n) => n.id === "w6c")?.inhalt ?? "").includes("[[W6 A]]");
+  });
+  check(verlinkt, "N-W20 #16: Verlinken schreibt [[W6 A]] in die andere Notiz");
+
+  // #19 isolierte Knoten im Notiz-Graph — nach dem Verlinken hat w6c jetzt eine Kante,
+  // aber das Seed hat weiterhin genug Struktur; Graph-Ansicht öffnen
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2000);
   await pg.locator('button:has-text("🕸️ Graph")').first().click();
   await pg.waitForTimeout(700);
   check(await pg.locator('[data-e2e="graph-isoliert"]').count() === 1, "N-W6 #19: Isolierte-Knoten-Zähler im Notiz-Graph");

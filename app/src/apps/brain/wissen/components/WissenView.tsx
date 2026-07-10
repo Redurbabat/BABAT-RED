@@ -25,6 +25,8 @@ import {
   isolierteNotizen,
   fuelleVorlagenVariablen,
   verschmelzeNotizen,
+  unverlinkteErwaehnungen,
+  verlinkeErwaehnung,
 } from "../services/WissenService";
 import { exportiereNotizMd } from "../services/WissenExportService";
 import { ladeBlobHerunter } from "../../../../utils/portabel";
@@ -594,6 +596,28 @@ function NotizEditor({ onNavigate,
           </div>
         </div>
       )}
+
+      {/* neu #16: unverlinkte Erwähnungen — 1 Klick verlinkt sie */}
+      {!notiz.vorlage && (() => {
+        const erw = unverlinkteErwaehnungen(alle, notiz.titel);
+        return erw.length > 0 ? (
+          <div style={{ borderTop: "1px solid var(--border-c)", marginTop: 14, paddingTop: 10 }} data-e2e="unverlinkt">
+            <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
+              🫥 Unverlinkte Erwähnungen ({erw.length})
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {erw.map((n) => (
+                <span key={n.id} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12 }}>
+                  <button onClick={() => onOpen(n.id)}>{n.titel}</button>
+                  <button data-e2e="erwaehnung-verlinken" title={`„${notiz.titel}" in dieser Notiz verlinken`}
+                    onClick={() => { updateDb(verlinkeErwaehnung(n.id, notiz.titel)); showToast(`🔗 In „${n.titel}" verlinkt.`); }}
+                    style={{ fontSize: 11, padding: "1px 6px" }}>🔗 verlinken</button>
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null;
+      })()}
 
       {!notiz.vorlage && <VerwandtPanel notizId={notiz.id} onNavigate={onNavigate} />}
     </div>

@@ -26,7 +26,7 @@
 13. ⚡ Notiz-Liste: Sortierung wählbar (Titel/Datum/Backlinks) ✅ TQ-N-W2
 14. ⚡ Notiz-Liste: Tastatur ↑↓ + Enter öffnet ✅ TQ-N-W13 (role=listbox/option, Roving-Fokus)
 15. ⚡ Ordner leer → EmptyState mit „Notiz anlegen" ✅ TQ-N-W6
-16. 🏗 Backlinks: unverlinkte Erwähnungen (Titel im Text ohne [[…]])
+16. 🏗 Backlinks: unverlinkte Erwähnungen (Titel im Text ohne [[…]]) ✅ TQ-N-W20 (Wortgrenzen-Erkennung + 1-Klick-Verlinken, Version gesichert)
 17. ⚡ Daily-Note: „◀ Gestern / Morgen ▶"-Sprungpfeile ✅ TQ-N-W2
 18. ⚡ Tag-Wolke: Schriftgröße nach Häufigkeit ✅ TQ-N-W6
 19. ⚡ Graph: isolierte Knoten zählen im HUD ✅ TQ-N-W6 (Notiz-Graph-Legende)

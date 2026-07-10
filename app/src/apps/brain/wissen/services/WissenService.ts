@@ -142,6 +142,34 @@ export function backlinks(notizen: WissenNotiz[], titel: string): WissenNotiz[] 
   return notizen.filter((n) => parseWikilinks(n.inhalt).some((l) => normTitel(l) === q));
 }
 
+/** neu #16: Unverlinkte Erwähnungen — Notizen, deren Text den Titel als ganzes Wort
+ * enthält, ihn aber NICHT als [[Wikilink]] setzen (Obsidian-Muster). Titel < 3 Zeichen
+ * werden ignoriert (zu viele Fehltreffer). */
+export function unverlinkteErwaehnungen(notizen: WissenNotiz[], titel: string): WissenNotiz[] {
+  const t = titel.trim();
+  if (t.length < 3) return [];
+  const q = normTitel(t);
+  const re = new RegExp(`(?<![\\p{L}\\p{N}\\[])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}\\]])`, "iu");
+  return notizen.filter((n) => {
+    if (n.vorlage || normTitel(n.titel) === q) return false;
+    if (parseWikilinks(n.inhalt).some((l) => normTitel(l) === q)) return false; // schon verlinkt
+    return re.test(n.inhalt);
+  });
+}
+
+/** neu #16: eine unverlinkte Erwähnung des Titels zu [[Titel]] machen (erste Fundstelle). */
+export function verlinkeErwaehnung(notizId: string, titel: string) {
+  return (db: DB) => {
+    const r = ros(db);
+    const n = r.notizen.find((x) => x.id === notizId);
+    if (!n) return;
+    const re = new RegExp(`(?<![\\p{L}\\p{N}\\[])(${titel.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?![\\p{L}\\p{N}\\]])`, "iu");
+    if (!re.test(n.inhalt)) return;
+    sichereNotizVersion(n.id, n.titel, n.inhalt);
+    r.notizen = r.notizen.map((x) => (x.id === notizId ? { ...x, inhalt: n.inhalt.replace(re, "[[$1]]"), geaendert: jetzt() } : x));
+  };
+}
+
 /* ===== Suche ===== */
 /** BM25-Relevanzsuche (lokal, keine Embeddings) über Titel+Inhalt — sortiert nach Treffgüte,
  * nicht nur exakter Substring wie zuvor (findet Begriffe auch in anderer Reihenfolge). */
