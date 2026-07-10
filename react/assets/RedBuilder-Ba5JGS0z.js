@@ -1,0 +1,82 @@
+import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-C4ZEuxks.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+<defs>
+  <linearGradient id="bhimmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243449"/><stop offset="1" stop-color="#0d1524"/></linearGradient>
+  <linearGradient id="beton" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3cad4"/><stop offset="1" stop-color="#868e9a"/></linearGradient>
+  <linearGradient id="bholz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a48"/><stop offset="1" stop-color="#7a4e20"/></linearGradient>
+  <linearGradient id="bkran" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+  <linearGradient id="bstahl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5edf5"/><stop offset="0.5" stop-color="#aab6c4"/><stop offset="1" stop-color="#7b8695"/></linearGradient>
+  <linearGradient id="bziegel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b45c3a"/><stop offset="1" stop-color="#7f3a22"/></linearGradient>
+  <radialGradient id="bfunke" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff7d6"/><stop offset="0.4" stop-color="#fbbf24"/><stop offset="1" stop-color="#f9731600"/></radialGradient>
+  <pattern id="bwarn" width="14" height="7" patternUnits="userSpaceOnUse"><rect width="14" height="7" fill="#facc15"/><polygon points="0,0 7,0 0,7" fill="#1f2937"/><polygon points="14,0 14,7 7,7" fill="#1f2937"/></pattern>
+  <filter id="bsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="1" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity="0.4"/></filter>
+</defs>
+<rect x="16" y="20" width="368" height="200" rx="8" fill="url(#bhimmel)"/>
+<rect x="16" y="196" width="368" height="24" fill="#3a4632"/><rect x="16" y="196" width="368" height="4" fill="#4d5b40" opacity="0.7"/>
+<!-- Boden-Schatten unter den Zonen -->
+<ellipse cx="70" cy="196" rx="52" ry="7" fill="#000" opacity="0.28"/><ellipse cx="212" cy="197" rx="60" ry="7" fill="#000" opacity="0.3"/><ellipse cx="342" cy="196" rx="40" ry="6" fill="#000" opacity="0.26"/>
+<g filter="url(#bsh)">
+  <!-- Materialstapel links -->
+  <rect x="40" y="150" width="46" height="20" rx="2" fill="url(#beton)" stroke="#6b7280"/><rect x="46" y="130" width="46" height="20" rx="2" fill="url(#beton)" stroke="#6b7280"/><line x1="63" y1="130" x2="63" y2="170" stroke="#6b7280" stroke-width="0.8" opacity="0.5"/>
+  <!-- Betonstruktur (Rasterfugen) -->
+  ${Array.from({length:3},(e,t)=>`<line x1="40" y1="${157+t*5}" x2="86" y2="${157+t*5}" stroke="#7b8695" stroke-width="0.6" opacity="0.5"/>`).join(``)}
+  <line x1="69" y1="130" x2="69" y2="150" stroke="#7b8695" stroke-width="0.6" opacity="0.45"/>
+  <!-- Stahlträger mit Bewehrungs-Enden -->
+  <rect x="34" y="172" width="72" height="8" rx="2" fill="url(#bstahl)"/><rect x="34" y="172" width="72" height="3" fill="#fff" opacity="0.4"/>
+  ${Array.from({length:4},(e,t)=>`<line x1="${104+t*3}" y1="174" x2="${112+t*3}" y2="174" stroke="#9aa6b4" stroke-width="1.6"/><circle cx="${112+t*3}" cy="174" r="1.4" fill="#e2e8f0"/>`).join(``)}
+  <!-- Holzbalken mit Maserung -->
+  <rect x="40" y="104" width="62" height="9" rx="2" fill="url(#bholz)"/><rect x="44" y="115" width="62" height="9" rx="2" fill="url(#bholz)"/>
+  ${Array.from({length:2},(e,t)=>`<path d="M42 ${107+t*11} q30 ${t?2:-2} 58 0" stroke="#5c3813" stroke-width="0.6" fill="none" opacity="0.55"/><path d="M42 ${110+t*11} q30 ${t?-1.5:1.5} 58 0" stroke="#8a5a25" stroke-width="0.5" fill="none" opacity="0.5"/>`).join(``)}
+  <ellipse cx="41" cy="108.5" rx="1.6" ry="4" fill="#5c3813" opacity="0.6"/><ellipse cx="45" cy="119.5" rx="1.6" ry="4" fill="#5c3813" opacity="0.6"/>
+  <!-- Dämmung -->
+  <rect x="112" y="150" width="26" height="46" fill="#eef2f6" opacity="0.65"/>
+  ${Array.from({length:5},(e,t)=>`<line x1="112" y1="${155+t*8}" x2="138" y2="${155+t*8}" stroke="#cdd7e2" stroke-width="0.8" opacity="0.7"/>`).join(``)}
+  <!-- Rohbau Mitte -->
+  <rect x="168" y="182" width="94" height="14" fill="#5b6675"/>
+  ${Array.from({length:5},(e,t)=>`<line x1="${176+t*18}" y1="182" x2="${176+t*18}" y2="196" stroke="#48525f" stroke-width="0.8"/>`).join(``)}
+  <line x1="168" y1="189" x2="262" y2="189" stroke="#48525f" stroke-width="0.8"/>
+  <rect x="176" y="128" width="78" height="54" fill="none" stroke="#aab2bd" stroke-width="6"/>
+  <line x1="215" y1="128" x2="215" y2="182" stroke="#aab2bd" stroke-width="4"/>
+  <!-- Backstein-Raster in der Tragwand -->
+  ${Array.from({length:4},(e,t)=>`<line x1="182" y1="${138+t*10}" x2="248" y2="${138+t*10}" stroke="#8b93a0" stroke-width="0.7" opacity="0.7"/>`).join(``)}
+  ${Array.from({length:10},(e,t)=>`<line x1="${188+t%5*12}" y1="${133+Math.floor(t/5)*20}" x2="${188+t%5*12}" y2="${143+Math.floor(t/5)*20}" stroke="#8b93a0" stroke-width="0.6" opacity="0.6"/>`).join(``)}
+  <!-- Bewehrungsstahl-Enden oben aus der Wand -->
+  ${Array.from({length:4},(e,t)=>`<line x1="${184+t*20}" y1="128" x2="${184+t*20}" y2="120" stroke="#cbd5e1" stroke-width="1.4"/><circle cx="${184+t*20}" cy="120" r="1.3" fill="#e2e8f0"/>`).join(``)}
+  <!-- Dach mit Ziegeln -->
+  <polygon points="215,96 264,128 166,128" fill="url(#bziegel)" stroke="#57342a" stroke-width="2"/>
+  ${Array.from({length:3},(e,t)=>`<line x1="${190-t*12}" y1="${112+t*8}" x2="${240+t*12}" y2="${112+t*8}" stroke="#5f2f1f" stroke-width="0.8" opacity="0.75"/>`).join(``)}
+  ${Array.from({length:6},(e,t)=>`<line x1="${196+t*8}" y1="112" x2="${192+t*8}" y2="120" stroke="#5f2f1f" stroke-width="0.6" opacity="0.6"/>`).join(``)}
+  <polygon points="215,96 222,100 176,128 166,128" fill="#fff" opacity="0.1"/>
+</g>
+<!-- Kran mit Gitterstruktur, Seil, Haken und Last -->
+<g filter="url(#bsh)">
+  <line x1="286" y1="58" x2="286" y2="182" stroke="url(#bkran)" stroke-width="3"/><line x1="294" y1="58" x2="294" y2="182" stroke="url(#bkran)" stroke-width="3"/>
+  ${Array.from({length:7},(e,t)=>`<line x1="286" y1="${64+t*17}" x2="294" y2="${72+t*17}" stroke="#d97706" stroke-width="1"/><line x1="294" y1="${64+t*17}" x2="286" y2="${72+t*17}" stroke="#d97706" stroke-width="1"/>`).join(``)}
+  <line x1="228" y1="55" x2="332" y2="55" stroke="url(#bkran)" stroke-width="2.5"/><line x1="228" y1="61" x2="332" y2="61" stroke="url(#bkran)" stroke-width="2.5"/>
+  ${Array.from({length:8},(e,t)=>`<line x1="${232+t*12}" y1="55" x2="${238+t*12}" y2="61" stroke="#d97706" stroke-width="0.9"/><line x1="${238+t*12}" y1="55" x2="${232+t*12}" y2="61" stroke="#d97706" stroke-width="0.9"/>`).join(``)}
+  <polygon points="290,44 300,58 280,58" fill="#d97706"/><rect x="284" y="44" width="12" height="6" rx="1" fill="#fbbf24"/>
+  <line x1="248" y1="61" x2="248" y2="104" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M248 104 q-3 4 0 7 q3 3 0 6" stroke="#e2e8f0" stroke-width="1.6" fill="none"/>
+  <rect x="238" y="118" width="20" height="12" rx="1" fill="url(#beton)" stroke="#6b7280"/><line x1="238" y1="124" x2="258" y2="124" stroke="#7b8695" stroke-width="0.6"/>
+  <line x1="318" y1="61" x2="318" y2="150" stroke="#64748b" stroke-width="1"/><circle cx="290" cy="61" r="3.5" fill="#334155"/>
+</g>
+<!-- Fabrik-Kette rechts: Förderband, Rollen, Zahnräder, Funken -->
+<g filter="url(#bsh)">
+  <rect x="304" y="150" width="76" height="9" rx="4" fill="#2b3644"/>
+  ${Array.from({length:6},(e,t)=>`<circle cx="${312+t*12}" cy="154.5" r="3.2" fill="#3f4c5e" stroke="#1c242f" stroke-width="0.6"/>`).join(``)}
+  <circle cx="311" cy="154.5" r="7.5" fill="#556275"/><circle cx="373" cy="154.5" r="7.5" fill="#556275"/>
+  <circle cx="320" cy="139" r="8" fill="#a3e635"/><rect x="338" y="133" width="16" height="15" rx="3" fill="#84cc16"/><rect x="356" y="131" width="18" height="16" rx="3" fill="#65a30d"/><circle cx="360" cy="149" r="3" fill="#1f2937"/><circle cx="370" cy="149" r="3" fill="#1f2937"/>
+  <circle cx="346" cy="120" r="6" fill="none" stroke="#64748b" stroke-width="2.5"/><circle cx="346" cy="120" r="1.6" fill="#94a3b8"/>
+  ${Array.from({length:8},(e,t)=>`<line x1="${346+Math.cos(t*.785)*6}" y1="${120+Math.sin(t*.785)*6}" x2="${346+Math.cos(t*.785)*9}" y2="${120+Math.sin(t*.785)*9}" stroke="#64748b" stroke-width="1.8"/>`).join(``)}
+  <circle cx="357" cy="126" r="4" fill="none" stroke="#475569" stroke-width="2"/>
+  ${Array.from({length:6},(e,t)=>`<line x1="${357+Math.cos(t*1.047)*4}" y1="${126+Math.sin(t*1.047)*4}" x2="${357+Math.cos(t*1.047)*6.5}" y2="${126+Math.sin(t*1.047)*6.5}" stroke="#475569" stroke-width="1.4"/>`).join(``)}
+  <circle cx="323" cy="128" r="5" fill="url(#bfunke)" opacity="0.85"/>
+  ${Array.from({length:5},(e,t)=>`<line x1="323" y1="128" x2="${323+Math.cos(t*1.25-1)*12}" y2="${128+Math.sin(t*1.25-1)*10}" stroke="#fbbf24" stroke-width="0.9" opacity="0.8"/>`).join(``)}
+  ${Array.from({length:4},(e,t)=>`<circle cx="${330+t*4}" cy="${124-t*3}" r="0.9" fill="#fde68a"/>`).join(``)}
+</g>
+<!-- Bauzaun mit Warnstreifen und Absperrpfosten -->
+<g>
+  <rect x="150" y="200" width="120" height="6" rx="1" fill="url(#bwarn)" opacity="0.92"/>
+  ${Array.from({length:4},(e,t)=>`<rect x="${152+t*38}" y="200" width="3" height="14" fill="#b91c1c"/><rect x="${152+t*38}" y="200" width="3" height="4" fill="#fca5a5"/>`).join(``)}
+  <rect x="30" y="188" width="46" height="4" rx="1" fill="url(#bwarn)" opacity="0.85"/>
+</g>
+`,c={beton:{x:16,y:62},stahl:{x:18,y:47},holz:{x:18,y:45},daemmung:{x:31,y:70},fundament:{x:54,y:76},wand:{x:54,y:63},dach:{x:54,y:47},erz:{x:80,y:58},motor:{x:86,y:57},auto:{x:91,y:58}};function l(){return{titel:`RED Builder`,akzent:`#f97316`,schichten:[{id:`material`,label:`Materialien`,farbe:`#f97316`},{id:`bau`,label:`Bauteile`,farbe:`#94a3b8`},{id:`fabrik`,label:`Produktionskette`,farbe:`#a3e635`}],teile:[a(`beton`,`🧱 Beton`,-.62,.28,.2,`#94a3b8`,`material`,{art:`box`,masse:{x:.1,y:.08,z:.1}},`Zement, Sand, Kies und Wasser — druckfest, mit Stahl kombiniert auch zugfest.`,[{label:`Stärke`,wert:`Druck`}],1),a(`stahl`,`🔩 Stahlträger`,-.5,.24,-.18,`#cbd5e1`,`material`,{art:`box`,masse:{x:.28,y:.03,z:.03}},`Fest und zugbelastbar — Bewehrung im Beton und Tragwerk grosser Bauten.`,[{label:`Stärke`,wert:`Zug`}],1),a(`holz`,`🪵 Holzbalken`,-.66,.1,.06,`#a16207`,`material`,{art:`zylinder`,masse:{r:.03,h:.26},dreh:{z:o}},`Nachwachsend, leicht und tragfähig — bindet CO₂ und ist gut zu bearbeiten.`,[{label:`Vorteil`,wert:`nachhaltig`}],.9),a(`daemmung`,`🧊 Dämmung`,-.34,.28,.24,`#e2e8f0`,`material`,{art:`box`,masse:{x:.12,y:.05,z:.1}},`Hält Wärme im Haus — spart Energie und Heizkosten.`,[{label:`Nutzen`,wert:`Energie sparen`}],.85),a(`fundament`,`🏗 Fundament`,.12,.32,0,`#64748b`,`bau`,{art:`box`,masse:{x:.3,y:.03,z:.28}},`Trägt das ganze Gebäude und verteilt die Last in den Boden.`,[{label:`Aufgabe`,wert:`Last verteilen`}],1.2),a(`wand`,`🧱 Tragwand`,.12,.12,0,`#9ca3af`,`bau`,{art:`box`,masse:{x:.28,y:.16,z:.26}},`Trägt Decken und Dach — Öffnungen brauchen Stürze als Überbrückung.`,[{label:`Trägt`,wert:`Decke/Dach`}],1),a(`dach`,`🏠 Dach`,.12,-.06,0,`#78716c`,`bau`,{art:`box`,masse:{x:.32,y:.04,z:.3},dreh:{z:o*.05}},`Schützt vor Wetter — die Neigung leitet Regen und Schnee ab.`,[{label:`Schützt vor`,wert:`Wetter`}],1),a(`erz`,`⛏ Erz → Stahl`,.62,.28,.24,`#a3e635`,`fabrik`,{art:`kugel`,masse:{r:.06}},`Erste Stufe der Kette: Aus Eisenerz wird im Hochofen Stahl.`,[{label:`Schritt`,wert:`1 · Rohstoff`}],.9),a(`motor`,`⚙️ Stahl → Motor`,.68,.12,-.12,`#84cc16`,`fabrik`,{art:`zylinder`,masse:{r:.06,h:.08},dreh:{z:o}},`Zweite Stufe: Aus Stahl werden Teile und Motoren gefertigt.`,[{label:`Schritt`,wert:`2 · Bauteil`}],.9),a(`auto`,`🚗 Motor → Auto`,.58,-.04,.1,`#65a30d`,`fabrik`,{art:`box`,masse:{x:.14,y:.05,z:.08}},`Endstufe: Aus vielen Teilen entsteht am Fliessband ein Auto. KI optimiert den Durchsatz.`,[{label:`Schritt`,wert:`3 · Produkt`}],.9)].map(e=>({...e,bild:c[e.id]})),bildSvg:s,bildViewBox:`0 0 400 240`,hinweis:`RED Builder ist ein schematischer Lern-Explorer.`}}var u=t();function d({showToast:e,onNavigate:t}){return(0,u.jsx)(r,{titel:`🏗 RED Builder`,sub:`Bauen, Materialien und Produktionskette — Erz → Stahl → Motor → Auto. Antippen und lernen.`,modell:(0,i.useMemo)(()=>l(),[]),showToast:e,onNavigate:t})}export{d as RedBuilder};
