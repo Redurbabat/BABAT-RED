@@ -135,7 +135,7 @@ export function AutoView({ showToast }: AutoViewProps) {
                 </div>
               </div>
               <div style={{ fontWeight: 700 }}>{e.kosten ? formatCHF(e.kosten) : ""}</div>
-              <button onClick={() => update(deleteAutoEintrag(e.id))}>✕</button>
+              <button onClick={() => { if (window.confirm("Eintrag löschen?")) update(deleteAutoEintrag(e.id)); }}>✕</button>
             </div>
           ))}
         </div>

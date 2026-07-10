@@ -1,7 +1,7 @@
 import type { DB } from "../../../../database/schema";
 import type { TabId } from "../../../../app/redOsSpaces";
 import { iso, fmtDate } from "../../../../utils/date";
-import { calcBMI, istRehaAktiv, zielFaktor } from "./GesundheitService";
+import { calcBMI, istRehaAktiv, zielFaktor, WASSER_ZIEL_ML } from "./GesundheitService";
 import { eintragHeute } from "../../wohl/services/WohlService";
 import { calcStreak } from "../../../projects/gewohnheiten/services/GewohnheitenService";
 
@@ -14,7 +14,7 @@ import { calcStreak } from "../../../projects/gewohnheiten/services/Gewohnheiten
  * ============================================================ */
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
-const WASSER_ZIEL = 3000; // ml/Tag
+// Wasser-Ziel: EINE Quelle in GesundheitService (war hier abweichend 3000)
 
 /** Schlafdauer in Stunden aus Zubett-/Aufwach-Zeit (über Mitternacht). */
 export function schlafStunden(einH: number, einM: number, aufH: number, aufM: number): number {
@@ -52,7 +52,7 @@ export function berechneHealthOs(db: DB): HealthOsStand {
   const habits = db.gewohnheiten || [];
   // Kur/Reha-Modus (500er #300): Ziele temporär reduziert (75 %)
   const reha = istRehaAktiv(db, heute);
-  const wasserZiel = Math.round(WASSER_ZIEL * zielFaktor(db, heute));
+  const wasserZiel = Math.round(WASSER_ZIEL_ML * zielFaktor(db, heute));
 
   // --- Wasser ---
   const waterToday = g.wasser.find((e) => e.date === heute)?.ml ?? 0;

@@ -20,6 +20,7 @@ import {
   schritteHeute,
   istRehaAktiv,
   setzeRehaModus,
+  WASSER_ZIEL_ML,
   beendeRehaModus,
   zielFaktor,
 } from "../services/GesundheitService";
@@ -38,7 +39,6 @@ interface GesundheitViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
 }
 
-const WASSER_ZIEL = 2000;
 
 export function GesundheitView({ showToast }: GesundheitViewProps) {
   const [db, update] = useDB();
@@ -62,7 +62,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
 
   // Kur/Reha-Modus (500er #300): Ziele temporär auf 75 % reduziert
   const reha = istRehaAktiv(db);
-  const wasserZiel = Math.round(WASSER_ZIEL * zielFaktor(db));
+  const wasserZiel = Math.round(WASSER_ZIEL_ML * zielFaktor(db));
   const wasserHeute = g.wasser.filter((w) => w.date === today).reduce((s, w) => s + w.ml, 0);
   const wpct = Math.min(100, (wasserHeute / wasserZiel) * 100);
   const streak = wasserStreak(db);

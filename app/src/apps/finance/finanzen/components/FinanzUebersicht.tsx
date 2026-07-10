@@ -167,6 +167,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             placeholder="Betrag (CHF)"
             value={betrag}
             onChange={(e) => setBetragInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleAdd()}
           />
           <select value={typ} onChange={(e) => wechsleTyp(e.target.value as "ein" | "aus")}>
             <option value="aus">💸 Ausgabe</option>
@@ -183,6 +184,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             placeholder="Notiz"
             value={note}
             onChange={(e) => setNote(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleAdd()}
           />
           <input
             placeholder="📎 Beleg-Detail (optional)"

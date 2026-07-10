@@ -264,7 +264,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
                   <a href={e.fotoUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12 }}>📷 Fotos</a>
                 )}
               </div>
-              <button onClick={() => update(deleteEintrag(e.id))}>✕</button>
+              <button onClick={() => { if (window.confirm("Eintrag löschen?")) update(deleteEintrag(e.id)); }}>✕</button>
             </div>
           ))}
         </div>

@@ -9,6 +9,7 @@ import { FinanzStatistik } from "./FinanzStatistik";
 import { FinanzAiAnalyse } from "./FinanzAiAnalyse";
 import { KontenManager } from "./KontenManager";
 import { BargeldZaehler } from "./BargeldZaehler";
+import { SchnellAusgabe } from "./SchnellAusgabe";
 import { InvestitionenPanel } from "./InvestitionenPanel";
 import { CsvImport } from "./CsvImport";
 import { FinanzExport } from "./FinanzExport";
@@ -71,6 +72,7 @@ export function FinanzenView() {
 
       {bereich === "buchungen" && (
         <>
+          <SchnellAusgabe />
           <FinanzUebersicht showToast={showToast} />
           <CsvImport showToast={showToast} />
           <FinanzExport showToast={showToast} />

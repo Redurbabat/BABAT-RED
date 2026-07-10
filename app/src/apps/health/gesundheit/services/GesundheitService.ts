@@ -2,6 +2,10 @@ import type { DB } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
 
+/** EINE Quelle fürs Wasser-Tagesziel (ml) — GesundheitView, HealthOs und
+ * LifeScore rechneten vorher mit unterschiedlichen Werten (2000 vs. 3000). */
+export const WASSER_ZIEL_ML = 2000;
+
 export function addWasser(ml: number) {
   return (db: DB) => {
     db.gesundheit.wasser.push({ date: iso(new Date()), ml });
@@ -21,7 +25,7 @@ export function wasserStreak(db: DB): number {
   while (s < 365) {
     const ds = iso(d);
     const ml = db.gesundheit.wasser.filter((w) => w.date === ds).reduce((sum, w) => sum + w.ml, 0);
-    if (ml < 2000) break;
+    if (ml < WASSER_ZIEL_ML) break;
     s++;
     d.setDate(d.getDate() - 1);
   }

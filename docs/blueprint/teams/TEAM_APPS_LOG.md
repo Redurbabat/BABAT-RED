@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 92 / 400
+## Zähler: 98 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -212,3 +212,14 @@ Neue Datei `MissionenExtras.tsx` hält RedMissionen unter der 500-Zeilen-Grenze.
 | 6 | ♻️ catName-Duplikat | KalenderView-lokales catName delegiert an die zentrale Quelle (REGEL 6) |
 | 7 | ⚡ Finanz-Tabelle paginiert | Einträge rendern in 50er-Blöcken + „Mehr anzeigen" — vorher alle Buchungen auf einmal (mobil spürbar) |
 | 8 | 🐛 weekday()-UTC (utils/date) | bereits in W10 mit parseIso behoben — hier verifiziert |
+
+### TA-W18 — Kuratiert: Konsistenz & Komfort (6 Verbesserungen) — 2026-07-10
+
+| # | Verbesserung | Detail |
+|---|---|---|
+| 1 | 🐛 Wasser-Ziel-Inkonsistenz | GesundheitView/LifeScore rechneten mit 2000 ml, HealthOs mit 3000 ml — jetzt EINE Quelle `WASSER_ZIEL_ML` (2000) in GesundheitService; Reha-Faktor überall identisch |
+| 2 | 🛡 Lösch-Bestätigung Auto-Verlauf | ✕ löschte Tank-/Service-Einträge ohne Rückfrage |
+| 3 | 🛡 Lösch-Bestätigung Baustelle-Verlauf | ✕ löschte Arbeitstage (Stunden!) ohne Rückfrage |
+| 4 | ⚡ Enter-Submit Finanz-Formular | Betrag/Notiz-Feld buchen jetzt per Enter (mobil: „Enter" der Tastatur) |
+| 5 | ⚡ Schnell-Ausgabe im Finance-Modul | 3-Tap-Erfassung war nur auf dem Dashboard — jetzt auch oben im Buchungen-Bereich |
+| 6 | 📊 HealthOs-Score ehrlicher | Folge von #1: Wasser-Score misst am selben Ziel wie die Erfassungs-Ansicht |
