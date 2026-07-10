@@ -1,0 +1,67 @@
+# RED Tools — 100 Verbesserungen
+
+Nutzer-Auftrag 2026-07-10: „100 Verbesserungen im Tools-Bereich". Umsetzung
+wellenweise (je Welle E2E + Smoke + Deploy), Status hier gepflegt.
+Tags: ⚡ ohne KI · 🖼 Illustration/Engine · 🎓 Lernen · 🔧 Modul · 🔮 später.
+Status: leer = offen · ✅ = gebaut (Welle N).
+
+## A. Explorer-Engine / Bild-Modus (wirkt über alle 9 Welten)
+1. ⚡🖼 Sanftes Schweben der Illustration (reduced-motion-Guard) ✅ W1
+2. ⚡🖼 Horizont-Glow der Bühne pulsiert dezent ✅ W1
+3. ⚡🖼 Entdeckt-Fortschritt „X/Y Teile" je Szene (localStorage) ✅ W1
+4. ⚡🖼 Voll-entdeckt-Badge bei 100 % ✅ W1
+5. ⚡🖼 Bauteil-Durchblättern „‹ ›" im Panel ✅ W1
+6. ⚡🖼 „Überrasch mich" — zufälliges Bauteil öffnen ✅ W1
+7. ⚡🖼 Hover-Tooltip mit Bauteilname am Hotspot ✅ W1
+8. ⚡🖼 Unentdeckte Hotspots pulsieren, entdeckte ruhig + Haken ✅ W1
+9. ⚡🖼 Vollbild-Knopf für die Szene ✅ W1
+10. ⚡🖼 „Bild als PNG speichern" ✅ W1
+11. ⚡🖼 Schichten „Alle an/aus"-Schnellschalter ✅ W1
+12. ⚡🖼 Bauteil-Suche (Filter → Hotspot hervorheben)
+13. ⚡🖼 Tastatur: Pfeile blättern Teile, Esc schliesst
+14. ⚡🖼 Panel merkt zuletzt geöffnetes Teil je Szene
+15. ⚡🖼 Fade-in der Szene beim Laden
+16. ⚡🖼 Deep-Link zu Bauteil (Hash `#teil=`)
+17. ⚡🖼 Mini-Legende Schichten mit Teile-Anzahl
+18. ⚡🖼 Klick-Ton beim Öffnen (opt-in, redSound-Regel)
+19. ⚡🖼 Kontrast/A11y: aria-live für Panel-Titel
+20. ⚡🖼 „Zurück zum Überblick" schliesst Panel + entfokussiert
+
+## B. Bewegung / Leben in den Szenen
+21. ⚡🖼 Drohne: Rotoren drehen
+22. ⚡🖼 Engineer: Zahnräder drehen (gegenläufig)
+23. ⚡🖼 Engineer: Turbine dreht
+24. ⚡🖼 Electric: LED blinkt sanft
+25. ⚡🖼 Lab: Blasen steigen auf
+26. ⚡🖼 Home: Schornstein-Rauch zieht
+27. ⚡🖼 Garage: Auspuff-Abgas-Puff
+28. ⚡🖼 Robotics: Augen-Glow atmet
+29. ⚡🖼 Builder: Kran-Last schaukelt
+30. ⚡🖼 Drohne/Home: Wolken driften
+
+## C. Lern-Integration
+31. 🎓 Quiz je Bauteil aus dessen Fakten
+32. 🎓 Bauteil → passende Lernkarten-Sprung
+33. 🎓 Entdeckt-Fortschritt gibt XP
+34. 🎓 Bauteil-Fakten als Lernkarte übernehmen
+35. 🎓 „Merken"-Stern je Bauteil
+36. 🎓 Bauteil des Tages je Szene
+37. 🎓 Tools-Übersichts-Widget im Dashboard
+38. 🎓 „Alles gelernt"-Abzeichen je Welt
+39. 🎓 Fakten-Kopieren-Knopf
+40. 🎓 Szene-übergreifende Suche über alle Bauteile
+
+## D. Neue/erweiterte Inhalte je Welt
+41–60. Mehr Bauteile + Fakten je Welt (Garage/Workshop/Home/Robotics/Drone/
+Engineer/Electric/Lab/Builder), 2. Ansicht/Detail, Kontext-Tipps.
+
+## E. Tools-Domäne allgemein (Sidecars/RedCode/Research/Docs/WebAgent/Audio)
+61–80. Statusanzeigen, „nicht verbunden"-Hilfen, kleine UX-Fixes, Export.
+
+## F. Politur / A11y / Performance
+81–100. focus-visible, prefers-reduced-motion-Audit, Touch-Ziele, Ladezustände,
+Fehlermeldungen, Konsistenz der Kopf-/Umschalter, Doku.
+
+---
+### Wellen-Chronik
+(wird je Welle ergänzt)

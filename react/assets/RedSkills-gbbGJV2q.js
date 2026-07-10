@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:react/assets/RedSkills-gbbGJV2q.js
 import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{a as r}from"./store-Jl7iOrnk.js";import{D as i,b as a,v as o}from"./WissenService-BzscBi3u.js";import{B as s,St as c}from"./index-Zs3jbEtW.js";var l=e(n(),1),u=[`Wissen`,`Entscheidung`,`Lernen`,`Produktivität`,`Reflexion`],d=[{id:`meeting-cleanup`,name:`Meeting-Struktur`,icon:`🤝`,kategorie:`Produktivität`,beschreibung:`Rohnotizen eines Meetings in Zusammenfassung, Entscheidungen und Action Items gliedern.`,typ:`notiz`,vorlage:`---
+========
+import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{a as r}from"./store-Jl7iOrnk.js";import{D as i,b as a,v as o}from"./WissenService-BzscBi3u.js";import{R as s,bt as c}from"./index-DagaNio5.js";var l=e(n(),1),u=[`Wissen`,`Entscheidung`,`Lernen`,`Produktivität`,`Reflexion`],d=[{id:`meeting-cleanup`,name:`Meeting-Struktur`,icon:`🤝`,kategorie:`Produktivität`,beschreibung:`Rohnotizen eines Meetings in Zusammenfassung, Entscheidungen und Action Items gliedern.`,typ:`notiz`,vorlage:`---
+>>>>>>>> origin/main:react/assets/RedSkills-DdhGFSec.js
 typ: meeting
 status: raw
 ---
