@@ -16,7 +16,7 @@ function farbe(n: number): string {
   return `${AKZENT}${Math.round(alpha * 255).toString(16).padStart(2, "0")}`;
 }
 
-export function LernHeatmap({ db }: { db: DB }) {
+export function LernHeatmap({ db, onLeer }: { db: DB; onLeer?: () => void }) {
   const zellen = useMemo(() => {
     const aktivitaet = lernAktivitaetProTag(db);
     // Bis zum Ende der aktuellen Woche (So), zurück über 12 volle Wochen.
@@ -41,7 +41,11 @@ export function LernHeatmap({ db }: { db: DB }) {
         <strong>🔥 Lern-Aktivität</strong>
         <span style={{ fontSize: 11.5, opacity: 0.6 }}>{summe} Antworten in {WOCHEN} Wochen · Karten + Quiz + LEXIS</span>
       </div>
-      <div style={{
+      {/* REGEL 36.3: bei 0 Antworten EINE klare Aktion (wenn der Kontext eine anbietet) */}
+      {summe === 0 && onLeer && (
+        <button className="wow-chip" data-e2e="heatmap-cta" style={{ marginTop: 8 }} onClick={onLeer}>▶ Erste Karte wiederholen →</button>
+      )}
+      <div role="img" aria-label={`Lern-Aktivität: ${summe} Antworten in ${WOCHEN} Wochen`} style={{
         display: "grid", gridTemplateRows: "repeat(7, 1fr)", gridAutoFlow: "column",
         gap: 3, marginTop: 12, maxWidth: 420,
       }}>

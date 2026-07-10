@@ -37,8 +37,12 @@ export function RedLernlabor({ onNavigate }: {
 
         {/* Aktivitäts-Heatmap */}
         <div className="wow-card" style={{ padding: 16, marginBottom: 14 }}>
-          <div style={{ fontWeight: 700, marginBottom: 10 }}>🔥 Aktivitäts-Heatmap</div>
-          <div aria-label="Lern-Heatmap" style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 4 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+            <div style={{ fontWeight: 700 }}>🔥 Aktivitäts-Heatmap</div>
+            {/* REGEL 36.3: bei 0 aktiven Tagen EINE klare Aktion */}
+            {aktiveTage === 0 && <button className="wow-chip" data-e2e="heat-cta" onClick={() => onNavigate("recall")}>▶ Jetzt üben →</button>}
+          </div>
+          <div aria-label={`Lern-Heatmap, ${aktiveTage} aktive Tage in 12 Wochen`} role="img" style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 4 }}>
             {chunk(heat, 7).map((woche, wi) => (
               <div key={wi} style={{ display: "grid", gridTemplateRows: "repeat(7, 1fr)", gap: 4 }}>
                 {woche.map((t) => (
@@ -80,6 +84,13 @@ export function RedLernlabor({ onNavigate }: {
         {/* Leitner-Box */}
         <div className="wow-card" style={{ padding: 16 }}>
           <div style={{ fontWeight: 700, marginBottom: 10 }}>🗃 Leitner-Box (Karten-Reife)</div>
+          {/* REGEL 36.3: ohne Karten keine leeren Balken, sondern eine Aktion */}
+          {boxen.every((b) => b.anzahl === 0) ? (
+            <div style={{ opacity: 0.7, fontSize: 13, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              Noch keine Lernkarten — dann füllt sich die Leitner-Box.
+              <button className="wow-chip" data-e2e="leitner-cta" onClick={() => onNavigate("flashcards")}>🃏 Karten anlegen →</button>
+            </div>
+          ) : (
           <div style={{ display: "flex", gap: 8, alignItems: "flex-end", height: 120 }}>
             {boxen.map((b) => (
               <div key={b.stufe} style={{ flex: 1, textAlign: "center" }} title={`${b.anzahl} Karten`}>
@@ -90,6 +101,7 @@ export function RedLernlabor({ onNavigate }: {
               </div>
             ))}
           </div>
+          )}
           <div style={{ fontSize: 11, opacity: 0.5, marginTop: 8 }}>
             Ziel: Karten von links nach rechts wandern lassen — je weiter rechts, desto länger sitzt das Wissen.
           </div>

@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 127
+## Zähler: 132
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -132,3 +132,8 @@
 125. TL-W21 · BUG · KampagnenPanel: i%0=NaN bei Ein-Wort-Etappen + Doppel-Distraktoren → eindeutige Distraktoren, rot über optionen.length statt hartem 3
 126. TL-W21 · BUG · LexisPruefung: Key-Kollision bei gleicher Option → Composite-Key `${idx}-${oi}-${o}`
 127. TL-W21 · BUG · Word-Galaxy: bei prefers-reduced-motion blieb der Canvas nach Resize leer → paint() aus dem Resize-Handler (Frame neu zeichnen ohne raf-Schleife)
+128. TL-W22 · EMPTY · Lernlabor: Leitner-Box ohne Karten zeigt „Karten anlegen →" statt leerer Balken (REGEL 36.3)
+129. TL-W22 · EMPTY · Lernlabor: Aktivitäts-Heatmap ohne aktive Tage zeigt „▶ Jetzt üben →" + role=img/aria-label
+130. TL-W22 · EMPTY · LernHeatmap: bei 0 Antworten optionale „Erste Karte wiederholen →"-Aktion (Recall wired) + role=img/aria-label
+131. TL-W22 · EMPTY · LexisAudio: Leerzustand mit „📖 Zum Wörterbuch"-Aktion statt nacktem Text (LexisView reicht setTab)
+132. TL-W22 · EMPTY · Sprachlabor: SatzTrainer ohne Beispielsätze zeigt „Zu RED Lexis →"-Aktion

@@ -525,7 +525,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       {tab === "reader" && <LexisReader showToast={showToast} sprache={lexis.aktiv} istKurmanci={istKurmanci} />}
       {tab === "statistik" && <LexisStatsPanel />}
       {tab === "pruefung" && <LexisPruefung showToast={showToast} sprache={lexis.aktiv} />}
-      {tab === "audio" && <LexisAudio showToast={showToast} sprache={lexis.aktiv} />}
+      {tab === "audio" && <LexisAudio showToast={showToast} sprache={lexis.aktiv} onZumWoerterbuch={() => setTab("woerterbuch")} />}
 
       {tab === "training" && (
         <div style={{ display: "grid", gap: 12 }}>

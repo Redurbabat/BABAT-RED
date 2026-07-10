@@ -8,6 +8,8 @@ import { hatStimme, ladeStimmen, sprich, ttsVerfuegbar } from "../services/Audio
 interface Props {
   showToast: ReturnType<typeof useToast>["showToast"];
   sprache: string;
+  /** REGEL 36.3: Sprung zum Wörterbuch-Tab für den Leerzustand. */
+  onZumWoerterbuch?: () => void;
 }
 
 type Modus = "hoeren" | "diktat";
@@ -23,7 +25,7 @@ const zufallsWort = (pool: LexisWort[], letzteId?: string): LexisWort | null => 
 /** 🎧 Audio-/Aussprache-Training (Bereich 6/7 der Nutzer-Vision): Hörverstehen
  * + Diktat über die Browser-native SpeechSynthesis-API — bewusst ohne
  * Podcasts/Musik (keine Inhaltsquelle vorhanden, nicht vorgetäuscht). */
-export function LexisAudio({ showToast, sprache }: Props) {
+export function LexisAudio({ showToast, sprache, onZumWoerterbuch }: Props) {
   const [db, update] = useDB();
   const woerter = leseLexis(db).sprachen[sprache]?.woerter ?? [];
   const [modus, setModus] = useState<Modus>("hoeren");
@@ -68,7 +70,14 @@ export function LexisAudio({ showToast, sprache }: Props) {
     </p>;
   }
   if (!woerter.length) {
-    return <p style={{ opacity: 0.7, padding: 20, textAlign: "center" }}>Noch keine Wörter — erst im Wörterbuch anlegen oder Starter importieren.</p>;
+    return (
+      <div className="wow-card" style={{ padding: 24, textAlign: "center", display: "grid", gap: 10, justifyItems: "center" }} data-e2e="audio-leer">
+        <span style={{ fontSize: 34 }} aria-hidden="true">🎧</span>
+        <strong>Noch keine Wörter zum Hören</strong>
+        <p style={{ opacity: 0.7, fontSize: 13, margin: 0 }}>Lege im Wörterbuch Wörter an oder importiere das Starter-Lexikon — dann übst du hier Hörverstehen & Diktat.</p>
+        {onZumWoerterbuch && <button className="wow-btn" onClick={onZumWoerterbuch}>📖 Zum Wörterbuch</button>}
+      </div>
+    );
   }
 
   return (

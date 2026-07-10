@@ -68,7 +68,7 @@ export function RedSprachlabor({ showToast, onNavigate }: {
             <button key={m} className={modus === m ? "wow-btn" : "wow-chip"} onClick={() => setModus(m)} style={modus === m ? { fontWeight: 700 } : undefined}>{l}</button>
           ))}
         </div>
-        {modus === "hoeren" ? <Hoerquiz woerter={woerter} sprache={sprache} showToast={showToast} /> : <SatzTrainer woerter={woerter} showToast={showToast} />}
+        {modus === "hoeren" ? <Hoerquiz woerter={woerter} sprache={sprache} showToast={showToast} /> : <SatzTrainer woerter={woerter} showToast={showToast} onNavigate={onNavigate} />}
       </div>
     </div>
   );
@@ -116,7 +116,7 @@ function Hoerquiz({ woerter, sprache, showToast }: { woerter: LexisWort[]; sprac
   );
 }
 
-function SatzTrainer({ woerter, showToast }: { woerter: LexisWort[]; showToast: (m: string) => void }) {
+function SatzTrainer({ woerter, showToast, onNavigate }: { woerter: LexisWort[]; showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [, update] = useDB();
   const mitSatz = useMemo(() => woerter.filter((w) => w.bsp && w.bsp.toLowerCase().includes(w.wort.toLowerCase())), [woerter]);
   const [n, setN] = useState(0);
@@ -124,7 +124,12 @@ function SatzTrainer({ woerter, showToast }: { woerter: LexisWort[]; showToast: 
   const [geprueft, setGeprueft] = useState(false);
 
   if (mitSatz.length === 0) {
-    return <div className="wow-card" style={{ padding: 18, opacity: 0.75 }}>Keine Beispielsätze vorhanden. Ergänze in RED Lexis Beispielsätze, um hier Lücken zu üben.</div>;
+    return (
+      <div className="wow-card" style={{ padding: 18, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <span style={{ opacity: 0.8, flex: 1, minWidth: 200 }}>Keine Beispielsätze vorhanden. Ergänze in RED Lexis Beispielsätze, um hier Lücken zu üben.</span>
+        <button className="wow-btn" data-e2e="satz-leer-cta" onClick={() => onNavigate("lexis")}>Zu RED Lexis →</button>
+      </div>
+    );
   }
   const wort = mitSatz[n % mitSatz.length];
   const luecke = wort.bsp.replace(new RegExp(regexEscape(wort.wort), "i"), "_____");

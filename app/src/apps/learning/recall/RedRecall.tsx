@@ -348,7 +348,7 @@ export function RedRecall({ showToast, onNavigate }: {
             <div className="wow-card" style={{ padding: 14, marginTop: 16 }} data-e2e="recall-heatmap">
               <strong style={{ fontSize: 14 }}>🔥 Deine Lern-Aktivität</strong>
               <div style={{ marginTop: 8 }}>
-                <LernHeatmap db={db} />
+                <LernHeatmap db={db} onLeer={() => onNavigate("flashcards")} />
               </div>
             </div>
           </>
