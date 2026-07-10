@@ -3,6 +3,7 @@ import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
 import { leseLexis } from "../../lexis/services/LexisService";
 import { SEED_EDGES, SEED_NODES } from "../data/seedKurmanci";
 import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 🕸 RED Lexis Graph Engine — Lern-Wissensnetz mit Voraussetzungs-DAG.
@@ -247,14 +248,14 @@ export function verknuepfePruefung(p: { id: string; titel: string; date: string 
  * thema-Knoten (deterministische Id `lgn_fach_<fachId>`), je Prüfung ein
  * pruefung-Knoten mit tests-Kante (find-or-create, idempotent). */
 export function fehlendeSchulPruefungen(db: DB): number {
-  const heute = new Date().toISOString().slice(0, 10);
+  const heute = iso(new Date());
   const vorhandene = new Set(getNodes(db).filter((n) => n.ref?.art === "pruefung").map((n) => n.ref!.refId));
   return (db.pruefungen ?? []).filter((p) => p.date.slice(0, 10) >= heute && !vorhandene.has(p.id)).length;
 }
 export function knotenAusSchulPruefungen() {
   return (db: DB) => {
     const g = graphInPlace(db);
-    const heute = new Date().toISOString().slice(0, 10);
+    const heute = iso(new Date());
     for (const p of (db.pruefungen ?? []).filter((x) => x.date.slice(0, 10) >= heute)) {
       const fach = (db.faecher ?? []).find((f) => f.id === p.fachId);
       const fachKnotenId = "lgn_fach_" + p.fachId;

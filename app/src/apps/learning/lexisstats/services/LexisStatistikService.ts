@@ -1,5 +1,6 @@
 import type { DB, LexisWort } from "../../../../database/schema";
 import { leseLexis } from "../../lexis/services/LexisService";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 📊 RED Lexis-Statistik (Blueprint LEX-006) — Tages-/Wochen-/
@@ -40,7 +41,8 @@ export interface LexisStatistik {
   fehlerMuster: { label: string; anzahl: number }[];
 }
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+/* iso() = LOKALE Tagesgrenze (utils/date) — konsistent mit lernVerlauf-Keys
+ * und srsFaellig, die ebenfalls lokal geschrieben werden. */
 
 export function baueLexisStatistik(db: DB, heute = new Date()): LexisStatistik {
   const lx = leseLexis(db);

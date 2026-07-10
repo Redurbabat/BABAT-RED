@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 171
+## Zähler: 177
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -176,3 +176,9 @@
 169. TL-W31 · BUG · Lexis-Statistik-Panel: FSRS-fällig-Zähler nutzte UTC-Datum gegen lokal gespeichertes fsrsFaellig → iso()
 170. TL-W31 · BUG · Lexis-Statistik: tägliche Erinnerung mit UTC-Startdatum → iso() (kein Tagesversatz nahe Mitternacht)
 171. TL-W32 · POLISH · Challenges: bare confirm() → window.confirm() (Konsistenz, kein Global-Shadowing-Risiko)
+172. TL-W33 · BUG · Lexis-Statistik-Service: lokales iso() war als UTC redefiniert → Verlauf/Jahr-Heatmap/heute/fällig/Streak-Joker nachts off-by-one; jetzt utils/date.iso()
+173. TL-W33 · BUG · LexisService: Streak-„gestern" (calcStreak-Update) nutzte UTC gegen lokal gespeicherten letzterLerntag → iso() (kein Streak-Bruch/Doppelzählung nachts)
+174. TL-W33 · BUG · LexisService: lexisBonusXp-Streak-Update gleicher UTC-Bug → iso()
+175. TL-W33 · BUG · LexisService: lexisCoach 7-Tage-Buckets über UTC-Keys gegen lokalen lernVerlauf → iso() (schnitt7/aktiveTage korrekt)
+176. TL-W33 · BUG · LexisService: lernVerlauf-Prune-Grenze (400 T) UTC → iso() (Konsistenz)
+177. TL-W33 · BUG · LexisGraphService: Schul-Prüfungs-„heute" (fehlende/einlesen) UTC → iso()
