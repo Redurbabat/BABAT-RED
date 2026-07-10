@@ -13,13 +13,17 @@ import { baueVault, type VaultDatei } from "./VaultExport";
 
 /* Minimale Typen der File System Access API (nicht überall in lib.dom). */
 export interface FSDirHandle {
+  kind?: "directory";
   name: string;
   getDirectoryHandle(name: string, opts?: { create?: boolean }): Promise<FSDirHandle>;
   getFileHandle(name: string, opts?: { create?: boolean }): Promise<FSFileHandle>;
+  entries?(): AsyncIterableIterator<[string, FSDirHandle | FSFileHandle]>;
   queryPermission?(opts: { mode: "read" | "readwrite" }): Promise<PermissionState>;
   requestPermission?(opts: { mode: "read" | "readwrite" }): Promise<PermissionState>;
 }
 interface FSFileHandle {
+  kind?: "file";
+  getFile?(): Promise<File>;
   createWritable(): Promise<{ write(data: string): Promise<void>; close(): Promise<void> }>;
 }
 
@@ -111,4 +115,28 @@ export async function schreibeVault(dir: FSDirHandle, dateien: VaultDatei[]): Pr
 export async function synchronisiereOrdner(handle: FSDirHandle, notizen: WissenNotiz[]): Promise<number> {
   if (!(await stelleRechteSicher(handle))) throw new Error("Kein Schreibrecht für den Ordner. Bitte Ordner neu wählen.");
   return schreibeVault(handle, baueVault(notizen));
+}
+
+/* ===== Lesen (direkte Obsidian-Verbindung) ===== */
+/** Alle .md-Dateien aus dem verbundenen Vault-Ordner rekursiv lesen (name = relativer
+ * Pfad, damit der Import den PARA-Ordner erkennt). Versteckte Ordner (.obsidian, .trash)
+ * und der interne RED-Vorlagen-Ordner werden übersprungen. Nur Chromium. */
+export async function leseVaultOrdner(handle: FSDirHandle): Promise<{ name: string; text: string }[]> {
+  if (!(await stelleRechteSicher(handle))) throw new Error("Kein Leserecht für den Ordner. Bitte Ordner neu wählen.");
+  const out: { name: string; text: string }[] = [];
+  const walk = async (dir: FSDirHandle, prefix: string) => {
+    const iter = dir.entries?.();
+    if (!iter) return;
+    for await (const [name, entry] of iter) {
+      if (entry.kind === "directory") {
+        if (name.startsWith(".")) continue; // .obsidian / .trash usw.
+        await walk(entry as FSDirHandle, `${prefix}${name}/`);
+      } else if (name.toLowerCase().endsWith(".md")) {
+        const file = await (entry as FSFileHandle).getFile?.();
+        if (file) out.push({ name: `${prefix}${name}`, text: await file.text() });
+      }
+    }
+  };
+  await walk(handle, "");
+  return out;
 }

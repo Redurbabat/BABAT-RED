@@ -151,3 +151,31 @@ weiterhin zusammengehörige Einträge über alle Bereiche.
   JS-Exception · Linien-Regler (Strahl/Fluss-aus/Reset) persistieren · Ultra-3D gemerkt ·
   Was-ist-was-Panel · **mobil 390px** · Screenshots (Herz/Torus/Kristall/Wirbel). → 🟢 grün.
 - `tsc`/`oxlint`/`build` sauber · Smoke 36 Tabs grün · `sw.js` v128 → **v129**.
+
+---
+
+# 🔗 Direkte Obsidian-Verbindung
+
+> Nutzer-Auftrag: „verbinde es direkt mit den Obsidian-Daten."
+
+**Vorher:** Die Verbindung war einseitig — RED konnte `.md` in einen Ordner *schreiben*
+(`synchronisiereOrdner`), aber die echten Obsidian-Dateien **nicht direkt aus dem
+verbundenen Ordner lesen**; Import lief nur über einen separaten Datei-Picker.
+
+**Neu:** Echte Zwei-Wege-Verbindung über EINEN Ordner (File System Access API, Chromium):
+- **🔗 Mit Obsidian-Ordner verbinden** — Vault-Ordner einmal wählen, Handle bleibt in
+  IndexedDB gemerkt (überlebt Reloads). Status-Badge „🔗 Verbunden: <Vault>".
+- **⬇️ Aus Obsidian lesen** (`leseVaultOrdner` in `VaultSync.ts`): liest die echten `.md`
+  **rekursiv** aus dem verbundenen Ordner (inkl. Unterordner; `.obsidian`/`.trash`
+  übersprungen), importiert **duplikatsicher** — RED-Notizen werden **nie überschrieben**,
+  nur neue kommen dazu (Daten-Schutz-Regel).
+- **📁 Nach Obsidian schreiben** — RED-Notizen als `.md` mit `[[Links]]` in denselben Ordner
+  (bestand, klarer benannt).
+- Gelesene Obsidian-Notizen landen in `db.redOs.notizen` → **erscheinen sofort als Knoten
+  im 3D-Graph** (jede Welt, feuernde Neuronal-Ansicht inklusive).
+- Fallback ohne Chromium bzw. für Einzeldateien: `⬆️ .md-Dateien wählen` (Datei-Picker).
+
+**Test:** `tools/e2e/test-obsidian.mjs` — stubbt die FS-API mit einem Fake-Vault (3 `.md`
+mit Frontmatter + `[[Wikilinks]]`, inkl. Unterordner): verbinden → direkt lesen → 3 Notizen
+in RED → **erscheinen im Graph** → zweites Lesen dupliziert nicht. → 🟢 grün.
+Smoke 36 Tabs grün · `sw.js` v129 → **v130**.
