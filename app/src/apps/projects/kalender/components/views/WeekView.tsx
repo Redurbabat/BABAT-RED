@@ -1,10 +1,8 @@
 import type { DB, KalenderEvent } from "../../../../../database/schema";
-import { weekDays } from "../../services/KalenderGridService";
-import type { Feiertag } from "../../services/KalenderService";
+import { weekDays, wochentagLabels } from "../../services/KalenderGridService";
+import { catColor, type Feiertag } from "../../services/KalenderService";
 import { EventChip } from "../EventChip";
 import { fmtDate } from "../../../../../utils/date";
-
-const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
 interface WeekViewProps {
   db: DB;
@@ -17,10 +15,7 @@ interface WeekViewProps {
 
 export function WeekView({ db, dateIso, events, holidays, onDayClick, onEventClick }: WeekViewProps) {
   const days = weekDays(dateIso, events, holidays);
-
-  function catColor(id: string) {
-    return db.kategorien.find((k) => k.id === id)?.color || "var(--muted-c)";
-  }
+  const labels = wochentagLabels();
 
   return (
     <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, overflow: "hidden" }}>
@@ -37,7 +32,7 @@ export function WeekView({ db, dateIso, events, holidays, onDayClick, onEventCli
               background: zelle.isToday ? "var(--accent-a-10, rgba(56,189,248,0.12))" : zelle.isWeekend ? "var(--panel-2)" : "transparent",
             }}
           >
-            <div style={{ fontSize: 11, opacity: 0.7 }}>{WOCHENTAGE[i]}</div>
+            <div style={{ fontSize: 11, opacity: 0.7 }}>{labels[i]}</div>
             <div style={{ fontSize: 16, fontWeight: zelle.isToday ? 800 : 600, marginBottom: 6 }}>
               {fmtDate(zelle.date)}
             </div>
@@ -47,7 +42,7 @@ export function WeekView({ db, dateIso, events, holidays, onDayClick, onEventCli
               </div>
             ))}
             {zelle.events.map((e) => (
-              <EventChip key={e.id} event={e} color={catColor(e.catId)} onClick={() => onEventClick(e)} />
+              <EventChip key={e.id} event={e} color={catColor(db, e.catId)} onClick={() => onEventClick(e)} />
             ))}
           </div>
         ))}

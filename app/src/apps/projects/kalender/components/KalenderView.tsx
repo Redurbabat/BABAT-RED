@@ -13,9 +13,12 @@ import {
   expandEvents,
   holidaysInRange,
   filterEvents,
+  setzeEventNotiz,
   type NeuesEvent,
 } from "../services/KalenderService";
-import { monthMatrix, weekDays, addMonths, addWeeksToDate, addDaysToDate, type TagZelle } from "../services/KalenderGridService";
+import { monthMatrix, weekDays, addMonths, addWeeksToDate, addDaysToDate, kalenderWochenstart, setzeKalenderWochenstart, type TagZelle } from "../services/KalenderGridService";
+import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
+import { neueNotiz, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { exportIcs, parseIcs } from "../services/IcsService";
 import { exportCsv, parseCsv } from "../services/CsvService";
 import { buildPrintHtml } from "../services/PrintService";
@@ -25,6 +28,7 @@ import { birthdaysAsEvents } from "../services/GeburtstagsBridgeService";
 import { goalDeadlinesAsEvents } from "../services/ZieleBridgeService";
 import { remindersAsEvents } from "../services/ErinnerungenBridgeService";
 import { kreditRatenAsEvents, aboZahlungenAsEvents, wiederkehrendAsEvents } from "../services/FinanzenBridgeService";
+import { reisenAsEvents } from "../services/ReisenBridgeService";
 import { MonthView } from "./views/MonthView";
 import { WeekView } from "./views/WeekView";
 import { DayView } from "./views/DayView";
@@ -36,7 +40,7 @@ import { InsightsPanel } from "./InsightsPanel";
 import { QuickAddBar } from "./QuickAddBar";
 import { KalenderToolbar } from "./KalenderToolbar";
 import type { ViewMode } from "../services/ViewMode";
-import { iso } from "../../../../utils/date";
+import { iso, fmtDate } from "../../../../utils/date";
 
 interface KalenderViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -55,7 +59,7 @@ const EMPTY: NeuesEvent = {
   note: "",
 };
 
-const SYNTH_PREFIXES = ["geb_", "ziel_", "erin_", "kreditrate_", "abo_", "wdk_"];
+const SYNTH_PREFIXES = ["geb_", "ziel_", "erin_", "kreditrate_", "abo_", "wdk_", "reise_"];
 function istVerbunden(id: string): boolean {
   return SYNTH_PREFIXES.some((p) => id.startsWith(p));
 }
@@ -70,6 +74,8 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   const [query, setQuery] = useState("");
   const [aktiveCatIds, setAktiveCatIds] = useState<Set<string> | null>(null);
   const [zeigeVerbunden, setZeigeVerbunden] = useState(false);
+  // Wochenstart Mo/So (500er #322) — Wert lebt in localStorage, State erzwingt Re-Render
+  const [wochenstart, setWochenstart] = useState<"mo" | "so">(kalenderWochenstart());
 
   const anchorDate = new Date(anchor);
   const year = anchorDate.getFullYear();
@@ -100,7 +106,9 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         ...kreditRatenAsEvents(db, from, to),
         ...aboZahlungenAsEvents(db, from, to),
         ...wiederkehrendAsEvents(db, from, to),
-      ].filter((e) => e.date >= from && e.date <= to)
+        // Reise-Blocker (500er #312): mehrtägig — zählt, wenn der Zeitraum den View schneidet
+        ...reisenAsEvents(db),
+      ].filter((e) => (e.endDate || e.date) >= from && e.date <= to)
     : [];
   const expanded = [...expandedAll.filter((e) => catVisible(e.catId)), ...verbunden];
   const holidays = db.settings.feiertage ? holidaysInRange(from, to) : [];
@@ -138,12 +146,41 @@ export function KalenderView({ showToast }: KalenderViewProps) {
       return;
     }
     if (editId) update(updateEvent(editId, form));
-    else update(addEvent(form));
+    else {
+      update(addEvent(form));
+      // Erinnerung X min vorher (500er #314): einmalig beim Anlegen erzeugt.
+      // Annahme: spätere Termin-Änderungen passen die Erinnerung nicht an
+      // (sie lebt eigenständig im Erinnerungen-Modul).
+      if (form.erinnerungMin && form.time) {
+        const dt = new Date(`${form.date}T${form.time}`);
+        dt.setMinutes(dt.getMinutes() - form.erinnerungMin);
+        const zeit = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        update(addErinnerung(`🔔 ${form.title}${form.ort ? ` (${form.ort})` : ""} um ${form.time}`, iso(dt), zeit, "einmal"));
+      }
+    }
     setShowForm(false);
     setEditId(null);
     setForm(EMPTY);
-    showToast(editId ? "Eintrag aktualisiert!" : "Eintrag gespeichert!");
+    showToast(editId ? "Eintrag aktualisiert!" : form.erinnerungMin && form.time ? "Eintrag gespeichert + Erinnerung angelegt!" : "Eintrag gespeichert!");
   }
+
+  // Termin ↔ Notiz (500er #323): Notiz im Brain anlegen und am Event verankern
+  function handleNotizAnlegen() {
+    if (!editId) return;
+    const { notiz, mutator } = neueNotiz(
+      `📅 ${form.title}`,
+      "inbox",
+      `#termin\n\nVorbereitung/Protokoll zu **${form.title}** am ${fmtDate(form.date)}${form.time ? ` um ${form.time}` : ""}${form.ort ? ` (${form.ort})` : ""}.\n\n- `,
+    );
+    update(mutator);
+    update(setzeEventNotiz(editId, notiz.id));
+    showToast("📝 Notiz erstellt und verknüpft (Brain → Inbox).");
+  }
+
+  const aktuellesEvent = editId ? db.kalender.find((e) => e.id === editId) : null;
+  const notizTitel = aktuellesEvent?.notizId
+    ? leseRedOs(db).notizen.find((n) => n.id === aktuellesEvent.notizId)?.titel ?? null
+    : null;
 
   function handleDelete(id: string) {
     if (!window.confirm("Eintrag löschen?")) return;
@@ -311,6 +348,8 @@ export function KalenderView({ showToast }: KalenderViewProps) {
             setForm(EMPTY);
           }}
           onDuplicate={handleDuplicate}
+          notizTitel={notizTitel}
+          onNotizAnlegen={handleNotizAnlegen}
         />
       )}
 
@@ -332,6 +371,23 @@ export function KalenderView({ showToast }: KalenderViewProps) {
           onChange={(e) => setQuery(e.target.value)}
           style={{ width: "100%" }}
         />
+      )}
+
+      {/* Wochenstart Mo/So (500er #322) — wirkt auf Monats- und Wochenansicht */}
+      {(view === "monat" || view === "woche") && (
+        <div style={{ fontSize: 12, display: "flex", justifyContent: "flex-end" }}>
+          <button
+            onClick={() => {
+              const neu = wochenstart === "mo" ? "so" : "mo";
+              setzeKalenderWochenstart(neu);
+              setWochenstart(neu);
+            }}
+            title="Ersten Tag der Woche umschalten"
+            data-e2e="wochenstart-toggle"
+          >
+            📆 Wochenstart: {wochenstart === "mo" ? "Montag" : "Sonntag"}
+          </button>
+        </div>
       )}
 
       {view === "monat" && (

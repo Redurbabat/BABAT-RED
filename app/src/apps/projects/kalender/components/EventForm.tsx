@@ -19,9 +19,12 @@ interface EventFormProps {
   onSave: () => void;
   onCancel: () => void;
   onDuplicate?: () => void;
+  /** 500er #323: Titel der verknüpften Notiz (falls vorhanden) + Anlegen-Handler. */
+  notizTitel?: string | null;
+  onNotizAnlegen?: () => void;
 }
 
-export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDuplicate }: EventFormProps) {
+export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDuplicate, notizTitel, onNotizAnlegen }: EventFormProps) {
   return (
     <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
       <h3 style={{ marginTop: 0 }}>{editId ? "✏️ Eintrag bearbeiten" : "＋ Neuer Eintrag"}</h3>
@@ -73,6 +76,20 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
         {form.recur !== "none" && (
           <input type="date" value={form.recurUntil} onChange={(e) => onChange({ ...form, recurUntil: e.target.value })} placeholder="Wiederholen bis" />
         )}
+        {/* 500er #314: Erinnerung X Minuten vorher (nur mit Startzeit sinnvoll) */}
+        {form.time && !editId && (
+          <select
+            value={form.erinnerungMin ?? 0}
+            onChange={(e) => onChange({ ...form, erinnerungMin: parseInt(e.target.value, 10) || undefined })}
+            title="Erinnerung vor dem Termin (landet im Erinnerungen-Modul)"
+            aria-label="Erinnerung vor dem Termin"
+          >
+            <option value={0}>🔕 Keine Erinnerung</option>
+            {[5, 15, 30, 60, 120].map((m) => (
+              <option key={m} value={m}>🔔 {m >= 60 ? `${m / 60} h` : `${m} min`} vorher</option>
+            ))}
+          </select>
+        )}
       </div>
       {form.recur !== "none" && form.date && (
         <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>
@@ -85,6 +102,18 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
         onChange={(e) => onChange({ ...form, note: e.target.value })}
         style={{ width: "100%", marginBottom: 8 }}
       />
+      {/* 500er #323: Termin ↔ Brain-Notiz (Vorbereitung/Protokoll) */}
+      {editId && onNotizAnlegen && (
+        <div style={{ fontSize: 12.5, marginBottom: 8 }}>
+          {notizTitel ? (
+            <span>📝 Verknüpfte Notiz: <strong>{notizTitel}</strong> (Brain → Notizen)</span>
+          ) : (
+            <button type="button" onClick={onNotizAnlegen} title="Notiz für Vorbereitung/Protokoll im Brain anlegen und verknüpfen">
+              📝 Notiz erstellen &amp; verknüpfen
+            </button>
+          )}
+        </div>
+      )}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button onClick={onSave}>💾 Speichern</button>
         {editId && onDuplicate && <button onClick={onDuplicate}>⧉ Duplizieren</button>}

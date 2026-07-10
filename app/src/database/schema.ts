@@ -1120,6 +1120,11 @@ export interface KalenderEvent {
   recur: "none" | "daily" | "weekly" | "monthly" | "yearly";
   recurUntil: string;
   note: string;
+  /** Erinnerung X Minuten vorher (500er #314, additiv) — beim Anlegen wird
+   * ein Eintrag im Erinnerungen-Modul erzeugt. */
+  erinnerungMin?: number;
+  /** Verknüpfte Brain-Notiz (500er #323, additiv) — Vorbereitung/Protokoll. */
+  notizId?: string;
 }
 
 export interface BaustelleEintrag {

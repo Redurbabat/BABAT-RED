@@ -1,5 +1,6 @@
 import type { DB, KalenderEvent } from "../../../../../database/schema";
 import { dayHourSlots } from "../../services/KalenderGridService";
+import { catColor } from "../../services/KalenderService";
 import { longestFreeSlot } from "../../services/FreeTimeService";
 import { EventChip } from "../EventChip";
 
@@ -15,10 +16,6 @@ export function DayView({ db, dateIso, events, onHourClick, onEventClick }: DayV
   const { ganztags, stunden } = dayHourSlots(dateIso, events);
   const freieZeit = longestFreeSlot(events, dateIso);
 
-  function catColor(id: string) {
-    return db.kategorien.find((k) => k.id === id)?.color || "var(--muted-c)";
-  }
-
   return (
     <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, overflow: "hidden" }}>
       {freieZeit && (
@@ -30,7 +27,7 @@ export function DayView({ db, dateIso, events, onHourClick, onEventClick }: DayV
         <div style={{ padding: 8, borderBottom: "1px solid #e5e4e7", background: "var(--panel-2)" }}>
           <div style={{ fontSize: 11, opacity: 0.7, marginBottom: 4 }}>Ganztägig</div>
           {ganztags.map((e) => (
-            <EventChip key={e.id} event={e} color={catColor(e.catId)} onClick={() => onEventClick(e)} />
+            <EventChip key={e.id} event={e} color={catColor(db, e.catId)} onClick={() => onEventClick(e)} />
           ))}
         </div>
       )}
@@ -53,7 +50,7 @@ export function DayView({ db, dateIso, events, onHourClick, onEventClick }: DayV
             </div>
             <div style={{ flex: 1 }}>
               {slot.events.map((e) => (
-                <EventChip key={e.id} event={e} color={catColor(e.catId)} onClick={() => onEventClick(e)} />
+                <EventChip key={e.id} event={e} color={catColor(db, e.catId)} onClick={() => onEventClick(e)} />
               ))}
             </div>
           </div>

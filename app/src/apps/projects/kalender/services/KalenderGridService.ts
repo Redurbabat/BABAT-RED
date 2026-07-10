@@ -33,11 +33,41 @@ function byTime(a: KalenderEvent, b: KalenderEvent): number {
   return (a.time || "").localeCompare(b.time || "");
 }
 
-/** Montag-basierte Wochenmatrix für einen Monat, immer volle 6 Wochen (42 Tage). */
+/* ===== Wochenstart Mo/So (500er #322) =====
+ * Geräte-Einstellung in localStorage (Muster graphStil) — Standard Montag.
+ * Die Grid-Funktionen lesen sie direkt, damit keine Signatur bricht. */
+const WOCHENSTART_KEY = "redOs.kalenderWochenstart";
+
+export function kalenderWochenstart(): "mo" | "so" {
+  try {
+    return localStorage.getItem(WOCHENSTART_KEY) === "so" ? "so" : "mo";
+  } catch {
+    return "mo";
+  }
+}
+
+export function setzeKalenderWochenstart(start: "mo" | "so"): void {
+  try { localStorage.setItem(WOCHENSTART_KEY, start); } catch { /* Anzeige-only */ }
+}
+
+/** Offset eines Wochentags relativ zum eingestellten Wochenstart (0..6). */
+function wochenstartOffset(d: Date): number {
+  return kalenderWochenstart() === "so" ? d.getDay() : (d.getDay() + 6) % 7;
+}
+
+/** Kopfzeilen-Labels in der eingestellten Reihenfolge. */
+export function wochentagLabels(): string[] {
+  return kalenderWochenstart() === "so"
+    ? ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
+    : ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+}
+
+/** Wochenmatrix für einen Monat, immer volle 6 Wochen (42 Tage) —
+ * Wochenstart Mo oder So je Einstellung (#322). */
 export function monthMatrix(year: number, month: number, events: KalenderEvent[], holidays: Feiertag[]): TagZelle[][] {
   const today = iso(new Date());
   const first = new Date(year, month, 1);
-  const firstWeekday = (first.getDay() + 6) % 7; // Montag=0
+  const firstWeekday = wochenstartOffset(first);
   const start = new Date(year, month, 1 - firstWeekday);
 
   const weeks: TagZelle[][] = [];
@@ -54,18 +84,18 @@ export function monthMatrix(year: number, month: number, events: KalenderEvent[]
   return weeks;
 }
 
-/** Montag-Sonntag-Woche, die `dateIso` enthält. */
+/** Die Woche, die `dateIso` enthält — Wochenstart je Einstellung (#322). */
 export function weekDays(dateIso: string, events: KalenderEvent[], holidays: Feiertag[]): TagZelle[] {
   const today = iso(new Date());
   const d = new Date(dateIso);
-  const weekday = (d.getDay() + 6) % 7;
-  const monday = new Date(d);
-  monday.setDate(d.getDate() - weekday);
+  const weekday = wochenstartOffset(d);
+  const startTag = new Date(d);
+  startTag.setDate(d.getDate() - weekday);
 
   const out: TagZelle[] = [];
   for (let i = 0; i < 7; i++) {
-    const cur = new Date(monday);
-    cur.setDate(monday.getDate() + i);
+    const cur = new Date(startTag);
+    cur.setDate(startTag.getDate() + i);
     out.push(toZelle(cur, true, today, events, holidays));
   }
   return out;

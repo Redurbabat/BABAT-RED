@@ -13,6 +13,26 @@ export interface NeuesEvent {
   recur: KalenderEvent["recur"];
   recurUntil: string;
   note: string;
+  /** 500er #314: Erinnerung X Minuten vorher (0/undefined = keine). */
+  erinnerungMin?: number;
+}
+
+/** EINE Farb-Quelle für Kategorie-Farben (500er #317) — vorher hatte jede
+ * Ansicht ihren eigenen catColor-Helfer (REGEL 6: keine Duplikate). */
+export function catColor(db: DB, catId: string): string {
+  return db.kategorien.find((k) => k.id === catId)?.color || "var(--muted-c)";
+}
+
+export function catName(db: DB, catId: string): string {
+  return db.kategorien.find((k) => k.id === catId)?.name || "–";
+}
+
+/** Brain-Notiz an einen Termin hängen (500er #323). */
+export function setzeEventNotiz(id: string, notizId: string) {
+  return (db: DB) => {
+    const e = db.kalender.find((x) => x.id === id);
+    if (e) e.notizId = notizId;
+  };
 }
 
 export function addEvent(input: NeuesEvent) {

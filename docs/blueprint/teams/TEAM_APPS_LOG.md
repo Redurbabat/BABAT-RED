@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 45 / 400
+## Zähler: 51 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -107,3 +107,16 @@ Bereich L damit abgearbeitet: #282/#283/#276/#277/#279/#294/#297 existierten, #2
 | 367 | Wochenfilm: Gewohnheiten-Kapitel | `gewohnheitenDetail()`: beste laufende Serie + gerissene Serien (best ≥3) im GEWOHNHEITEN-Slide |
 | 371 | Habit-Insights (Erfolgsquote je Tag) | `wochentagQuoten()` (8 Wochen, ≥3 Fälle); Karte zeigt Stark/Schwach-Tag. Annahme: keine „beste Uhrzeit" — checks sind Tages-Daten, ehrlich nur Tag-Quote |
 | 375 | Ziele archivieren mit Learnings | Schema additiv `Ziel.archiviert?/learnings?`; 📦-Button an erreichten Zielen, Archiv-Sektion mit ↩ Zurückholen |
+
+### TA-W9 — Kalender I (6 Posten + 2 kuratiert) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 303 | Monats-Heatmap Termine-Dichte | MonthView: subtile Dichte-Schattierung je Tageszelle (relativ zum Monats-Maximum) |
+| 312 | Reise-Verknüpfung blockt Kalender | Neue `ReisenBridgeService` (redOs.reisen, Präfix `reise_`, mehrtägig via endDate), in „verbundene Termine" |
+| 314 | Erinnerung X min vorher | Schema additiv `KalenderEvent.erinnerungMin?`; Select im Formular, beim ANLEGEN wird eine Erinnerung erzeugt. Annahme: spätere Termin-Änderungen passen die Erinnerung nicht an |
+| 317 | Kategorie-Farben konsistent | `catColor()`/`catName()` zentral in KalenderService — 4 lokale Duplikate in Month/Week/Day/Agenda entfernt (REGEL 6) |
+| 322 | Wochenstart Mo/So einstellbar | `kalenderWochenstart()` (localStorage), monthMatrix/weekDays/Labels folgen, Toggle in Monat/Woche |
+| 323 | Termin → Notiz verknüpfen | Schema additiv `KalenderEvent.notizId?`; „📝 Notiz erstellen & verknüpfen" im Formular (neueNotiz #termin, Inbox) |
+| 315 | Tagesansicht Stundenraster | ✅ existierte (DayView, 24 Slots) — Status kuratiert |
+| 318 | Serientermine | ✅ existierte (recur/recurUntil/expandEvents) — Status kuratiert |
