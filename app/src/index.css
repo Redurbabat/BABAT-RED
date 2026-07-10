@@ -2767,3 +2767,16 @@ html {
   background: rgba(0,0,0,0.5); padding: 10px 12px; border-radius: 12px; backdrop-filter: blur(10px); }
 .atlas-globus-legende span { display: flex; align-items: center; gap: 7px; color: #fff; font-size: 12px; }
 .atlas-globus-legende i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* Atlas Entdecken — Ranglisten + Wunschliste (W5) */
+.atlas-entdecken { display: flex; flex-direction: column; gap: 16px; }
+.atlas-rangliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.atlas-rang-zeile { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 60%, transparent); color: var(--text-c); cursor: pointer; }
+.atlas-rang-zeile:hover { border-color: var(--accent-c); }
+.atlas-rang-nr { width: 22px; font-weight: 700; color: var(--muted-c); }
+.atlas-rang-flagge { font-size: 20px; }
+.atlas-rang-name { flex: 1; font-weight: 600; }
+.atlas-rang-wert { color: var(--muted-c); font-size: 13px; font-variant-numeric: tabular-nums; }
+.atlas-wunsch-chip { display: inline-flex; align-items: center; gap: 2px; }
+.atlas-wunsch-x { border: none; background: none; color: var(--muted-c); cursor: pointer; font-size: 13px; padding: 2px 4px; }

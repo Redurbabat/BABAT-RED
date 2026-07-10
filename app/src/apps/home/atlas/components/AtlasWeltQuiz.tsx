@@ -13,12 +13,13 @@ export function AtlasWeltQuiz({ showToast }: { showToast: (msg: string) => void 
   const welt = leseWelt(db);
   const [kontinent, setKontinent] = useState<string>("alle");
   const [laenge, setLaenge] = useState(10);
+  const [nurFlaggen, setNurFlaggen] = useState(false);
   const [runId, setRunId] = useState(0); // erzwingt frischen Runner bei „Neues Quiz"
   const kontinente = useMemo(() => Object.keys(laenderNachKontinent()).sort(), []);
 
   const pool = useMemo(() => (kontinent === "alle" ? alleLaender() : alleLaender().filter((l) => l.kontinent === kontinent)), [kontinent]);
   // seed variiert je Start (runId), bleibt aber innerhalb eines Laufs stabil
-  const quiz = useMemo(() => baueLaenderQuiz(laenge, pool, 1000 + runId * 97 + laenge), [pool, laenge, runId]);
+  const quiz = useMemo(() => baueLaenderQuiz(laenge, pool, 1000 + runId * 97 + laenge, nurFlaggen ? "flagge" : undefined), [pool, laenge, runId, nurFlaggen]);
 
   const gesamtRichtig = Object.values(welt.quiz).reduce((n, q) => n + q.richtig, 0);
 
@@ -40,6 +41,7 @@ export function AtlasWeltQuiz({ showToast }: { showToast: (msg: string) => void 
           {[5, 10, 20].map((n) => (
             <button key={n} className={`atlas-chip${laenge === n ? " active" : ""}`} onClick={() => { setLaenge(n); setRunId((r) => r + 1); }}>{n} Fragen</button>
           ))}
+          <button className={`atlas-chip${nurFlaggen ? " active" : ""}`} aria-pressed={nurFlaggen} onClick={() => { setNurFlaggen((f) => !f); setRunId((r) => r + 1); }}>🚩 Nur Flaggen</button>
           <button className="red-btn" data-e2e="atlas-weltquiz-neu" onClick={() => setRunId((r) => r + 1)}>🔄 Neues Quiz</button>
         </div>
       </div>

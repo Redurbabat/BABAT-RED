@@ -68,6 +68,7 @@ function ensure(db: DB) {
   a.weltFavoriten ??= [];
   a.weltQuiz ??= {};
   a.weltBadges ??= [];
+  a.weltWunsch ??= [];
   return a;
 }
 export interface WeltStand {
@@ -76,6 +77,7 @@ export interface WeltStand {
   favoriten: string[];
   quiz: Record<string, { richtig: number; gesamt: number }>;
   badges: string[];
+  wunsch: string[];
 }
 export function leseWelt(db: DB): WeltStand {
   const a = db.atlas;
@@ -85,7 +87,21 @@ export function leseWelt(db: DB): WeltStand {
     favoriten: a?.weltFavoriten ?? [],
     quiz: a?.weltQuiz ?? {},
     badges: a?.weltBadges ?? [],
+    wunsch: a?.weltWunsch ?? [],
   };
+}
+export function toggleWunsch(iso3: string) {
+  return (db: DB) => {
+    const a = ensure(db);
+    a.weltWunsch = a.weltWunsch!.includes(iso3) ? a.weltWunsch!.filter((x) => x !== iso3) : [...a.weltWunsch!, iso3];
+  };
+}
+
+/* ---- Ranglisten (rein abgeleitet) ---- */
+export type RangFeld = "einwohner" | "bipMioUsd";
+export function rangliste(feld: RangFeld, n = 10, absteigend = true): WeltLand[] {
+  const sortiert = [...WELT_LAENDER].filter((l) => l[feld] > 0).sort((a, b) => (absteigend ? b[feld] - a[feld] : a[feld] - b[feld]));
+  return sortiert.slice(0, n);
 }
 export function markiereBesucht(iso3: string) {
   return (db: DB) => {
@@ -168,12 +184,13 @@ export interface QuizFrage {
 
 /** Baut `n` Quizfragen aus einer Länder-Auswahl (Default: alle mit Hauptstadt).
  * seed steuert Reproduzierbarkeit (Default: Tag-des-Jahres). */
-export function baueLaenderQuiz(n = 10, pool?: WeltLand[], seed = tagesSeed()): QuizFrage[] {
+export function baueLaenderQuiz(n = 10, pool?: WeltLand[], seed = tagesSeed(), nurArt?: QuizArt): QuizFrage[] {
   const rnd = mulberry32(seed);
-  const basis = (pool ?? WELT_LAENDER).filter((l) => l.hauptstadt);
+  // Für „nur Flaggen/Kontinent" reicht jedes Land; sonst nur Länder mit Hauptstadt.
+  const basis = (pool ?? WELT_LAENDER).filter((l) => (nurArt === "flagge" || nurArt === "kontinent" ? true : l.hauptstadt));
   const kandidaten = mischen(basis, rnd).slice(0, n);
   const arten: QuizArt[] = ["hauptstadt", "kontinent", "flagge", "landZuHauptstadt"];
-  return kandidaten.map((land, i) => baueFrage(land, arten[i % arten.length], rnd));
+  return kandidaten.map((land, i) => baueFrage(land, nurArt ?? arten[i % arten.length], rnd));
 }
 
 function baueFrage(land: WeltLand, art: QuizArt, rnd: () => number): QuizFrage {

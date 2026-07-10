@@ -1485,6 +1485,7 @@ export interface AtlasState {
   weltFavoriten?: string[]; // ISO3 der Favoriten-Länder
   weltQuiz?: Record<string, { richtig: number; gesamt: number }>; // ISO3 → Quiz-Statistik
   weltBadges?: string[]; // freigeschaltete Abzeichen-IDs
+  weltWunsch?: string[]; // ISO3 der Reise-Wunschliste („will ich besuchen")
 }
 
 export interface DB {

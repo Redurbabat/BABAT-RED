@@ -9,9 +9,11 @@ import {
   formatEinwohner,
   leseWelt,
   markiereBesucht,
+  rangliste,
   speichereQuizErgebnis,
   toggleGelernt,
   toggleWeltFavorit,
+  toggleWunsch,
 } from "../WeltService";
 import type { DB } from "../../../../../database/schema";
 
@@ -108,5 +110,27 @@ describe("WeltService — Zustand (additiv, selbstheilend)", () => {
     speichereQuizErgebnis("FRA", 3, 4)(db);
     speichereQuizErgebnis("FRA", 2, 4)(db);
     expect(leseWelt(db).quiz["FRA"]).toEqual({ richtig: 5, gesamt: 8 });
+  });
+
+  it("toggleWunsch schaltet die Reise-Wunschliste", () => {
+    const db = leereDB();
+    toggleWunsch("JPN")(db);
+    expect(leseWelt(db).wunsch).toContain("JPN");
+    toggleWunsch("JPN")(db);
+    expect(leseWelt(db).wunsch).not.toContain("JPN");
+  });
+});
+
+describe("WeltService — Ranglisten & Flaggen-Quiz", () => {
+  it("rangliste liefert absteigend sortierte Top-N", () => {
+    const top = rangliste("einwohner", 10);
+    expect(top.length).toBe(10);
+    for (let i = 1; i < top.length; i++) expect(top[i - 1].einwohner).toBeGreaterThanOrEqual(top[i].einwohner);
+  });
+
+  it("baueLaenderQuiz nurArt=flagge erzeugt nur Flaggen-Fragen", () => {
+    const q = baueLaenderQuiz(6, undefined, 5, "flagge");
+    expect(q.length).toBe(6);
+    expect(q.every((f) => f.art === "flagge")).toBe(true);
   });
 });

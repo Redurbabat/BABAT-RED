@@ -12,6 +12,7 @@ import {
   speichereQuizErgebnis,
   toggleGelernt,
   toggleWeltFavorit,
+  toggleWunsch,
 } from "../services/WeltService";
 
 /* ============================================================
@@ -48,6 +49,7 @@ export function AtlasLand({
 
   const istFav = welt.favoriten.includes(iso3);
   const istGelernt = welt.gelernt.includes(iso3);
+  const istWunsch = welt.wunsch.includes(iso3);
   const stat = welt.quiz[iso3];
 
   return (
@@ -61,6 +63,7 @@ export function AtlasLand({
         </div>
         <button className={`atlas-chip${istFav ? " active" : ""}`} onClick={() => update(toggleWeltFavorit(iso3))} aria-pressed={istFav} title="Favorit">{istFav ? "★" : "☆"}</button>
         <button className={`atlas-chip${istGelernt ? " active" : ""}`} onClick={() => { update(toggleGelernt(iso3)); showToast(istGelernt ? "Als ungelernt markiert." : `✓ ${land.name} gelernt!`); }} aria-pressed={istGelernt} title="Gelernt">{istGelernt ? "✓ Gelernt" : "Als gelernt"}</button>
+        <button className={`atlas-chip${istWunsch ? " active" : ""}`} onClick={() => { update(toggleWunsch(iso3)); showToast(istWunsch ? "Von Wunschliste entfernt" : `✈️ ${land.name} zur Wunschliste`); }} aria-pressed={istWunsch} title="Reise-Wunschliste">{istWunsch ? "✈️ Auf Wunschliste" : "✈️ Will ich besuchen"}</button>
       </div>
 
       {/* Fakten */}

@@ -48,16 +48,16 @@
 - AT-030 ▢ · Länder-Umriss-Rätsel („welches Land ist das?").
 
 ## Wissen & Lernen (offen)
-- AT-031 ▢ · Flaggen-Quiz-Modus (nur Flaggen).
+- AT-031 ✅ W5 · Flaggen-Quiz-Modus (🚩 Nur Flaggen im Welt-Quiz).
 - AT-032 ▢ · Hauptstadt→Land- und Land→Hauptstadt-Richtungen wählbar.
 - AT-033 ▢ · Kontinent-Lernpfad (erst Europa meistern, dann …).
 - AT-034 ▢ · Lernkarten ins SRS übernehmen (FSRS/sm2) — Anbindung an Recall.
 - AT-035 ▢ · Länder-Steckbrief als Notiz merken (Anbindung an Brain/Wissen).
 - AT-036 ▢ · Nachbarländer-Kette lernen (Landgrenzen-Graph).
-- AT-037 ▢ · „Größte/kleinste/bevölkerungsreichste" Ranglisten-Quiz.
+- AT-037 ✅ W5 · Ranglisten-Panel (Top 10 Bevölkerung/BIP) im Entdecken-Tab.
 - AT-038 ▢ · Sprachen/Währung je Land (zusätzliche kuratierte Fakten).
 - AT-039 ▢ · Tages-Land (Land des Tages, Tag-des-Jahres-Rotation).
-- AT-040 ▢ · Persönliche „Besucht/Will ich besuchen"-Liste (Reise-Wunschliste).
+- AT-040 ✅ W5 · Reise-Wunschliste (✈️ Will ich besuchen + Entdecken-Tab).
 
 ## Weitere 60 (Kurzfassung, Wellen 5+)
 - AT-041…060 ▢ · Globus-Feinschliff: Zoom-Presets je Kontinent, Mini-Globus-Widget im
