@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 197
+## Zähler: 205
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -202,3 +202,11 @@
 195. TL-W37 · BUG · SchuleWoche: Hausaufgabe-aus-Vorlage-Fälligkeit (heute+7) per UTC → nachts 6 Tage statt 7 (off-by-one); jetzt iso()
 196. TL-W37 · BUG · RedLexisStatistik: Lernstand-Markdown-Kopf stempelte das Datum per UTC → Export zeigte nachts das Vortagesdatum; jetzt iso()
 197. TL-W37 · BUG · RedLexisGraph: Graph-JSON-Export „exportiertAm" per UTC → falscher Tag off-hours; jetzt iso()
+198. TL-W38 · A11Y · FlashcardsView: Vorderseite-Input (Neue Karte) nur mit placeholder → aria-label="Vorderseite (Frage)"
+199. TL-W38 · A11Y · FlashcardsView: Rückseite-Textarea nur mit placeholder → aria-label="Rückseite (Antwort)"
+200. TL-W38 · A11Y · FlashcardsView: 🔀-Zufallskarte-Button ohne aria-label → aria-label="Zufällige Karte"
+201. TL-W38 · A11Y · RedLexisGraph: Neuer-Knoten-Titel-Input nur mit placeholder → aria-label="Titel des Micro-Topics"
+202. TL-W38 · A11Y · RedLexisGraph: ✕-Details-schließen-Button (icon-only) ohne aria-label → aria-label="Details schließen"
+203. TL-W38 · A11Y · SchuleNoten: Semestername-Input nur mit placeholder → aria-label
+204. TL-W38 · A11Y · SchuleNoten: Klasse-Input nur mit placeholder → aria-label
+205. TL-W38 · A11Y · SchuleNoten: Fachname-Input nur mit placeholder → aria-label

@@ -83,8 +83,8 @@ export function FaecherListe({ showToast, onOpen }: { showToast: Toast; onOpen: 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Semester</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Semestername" value={semName} onChange={(e) => setSemName(e.target.value)} />
-          <input placeholder="Klasse" value={semKlasse} onChange={(e) => setSemKlasse(e.target.value)} />
+          <input aria-label="Semestername" placeholder="Semestername" value={semName} onChange={(e) => setSemName(e.target.value)} />
+          <input aria-label="Klasse" placeholder="Klasse" value={semKlasse} onChange={(e) => setSemKlasse(e.target.value)} />
           <button onClick={handleAddSemester}>＋ Semester</button>
         </div>
         {db.semester.length === 0 && <p>Noch keine Semester.</p>}
@@ -98,7 +98,7 @@ export function FaecherListe({ showToast, onOpen }: { showToast: Toast; onOpen: 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Fach hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Fachname" value={name} onChange={(e) => setName(e.target.value)} />
+          <input aria-label="Fachname" placeholder="Fachname" value={name} onChange={(e) => setName(e.target.value)} />
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Fach-Farbe" />
           {/* 500er #170: Fach-Emoji */}
           <select value={icon} onChange={(e) => setIcon(e.target.value)} aria-label="Fach-Emoji" style={{ width: 70 }}>

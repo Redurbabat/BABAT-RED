@@ -194,8 +194,8 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Neue Karte</h3>
-        <input placeholder="Vorderseite (Frage) — {{Wort}} wird zur Lücke (Cloze)" value={front} onChange={(e) => { setFront(e.target.value); setDupOk(false); }} style={{ width: "100%", marginBottom: 8 }} />
-        <textarea placeholder="Rückseite (Antwort) — **fett** und - Listen werden gerendert" value={back} onChange={(e) => setBack(e.target.value)} style={{ minHeight: 60, width: "100%", marginBottom: 8 }} />
+        <input aria-label="Vorderseite (Frage)" placeholder="Vorderseite (Frage) — {{Wort}} wird zur Lücke (Cloze)" value={front} onChange={(e) => { setFront(e.target.value); setDupOk(false); }} style={{ width: "100%", marginBottom: 8 }} />
+        <textarea aria-label="Rückseite (Antwort)" placeholder="Rückseite (Antwort) — **fett** und - Listen werden gerendert" value={back} onChange={(e) => setBack(e.target.value)} style={{ minHeight: 60, width: "100%", marginBottom: 8 }} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           {/* 500er #177: Emoji-Anker · #193: Tags quer zu Fächern */}
           <input placeholder="🖼 Emoji" value={emoji} onChange={(e) => setEmoji(e.target.value)} maxLength={4} style={{ width: 90 }} aria-label="Emoji-Anker" />
@@ -288,7 +288,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
             <button onClick={() => { setIdx(Math.max(0, idx - 1)); setFlipped(false); }}>◀ Zurück</button>
             <span>{idx + 1} / {cards.length}</span>
             <button onClick={() => { setIdx(Math.min(cards.length - 1, idx + 1)); setFlipped(false); }}>Weiter ▶</button>
-            <button onClick={() => { setIdx(Math.floor(Math.random() * cards.length)); setFlipped(false); }}>🔀</button>
+            <button aria-label="Zufällige Karte" onClick={() => { setIdx(Math.floor(Math.random() * cards.length)); setFlipped(false); }}>🔀</button>
           </div>
         </div>
       )}
