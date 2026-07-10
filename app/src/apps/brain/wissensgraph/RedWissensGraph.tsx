@@ -30,7 +30,15 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 }) {
   const [db] = useDB();
   const reduce = useReducedMotion();
-  const { knoten, kanten, gekappt } = useMemo(() => baueUniversum(db), [db]);
+  // 500er #232: Knoten-Kappe (Performance-Regler) — wenig/normal/dicht, gemerkt
+  const [kappeFaktor, setKappeFaktor] = useState(() => {
+    try { const v = Number(localStorage.getItem("redOs.graphKappe")); return v === 0.5 || v === 2 ? v : 1; } catch { return 1; }
+  });
+  const kappeWechseln = (v: number) => {
+    setKappeFaktor(v);
+    try { localStorage.setItem("redOs.graphKappe", String(v)); } catch { /* Session-only */ }
+  };
+  const { knoten, kanten, gekappt } = useMemo(() => baueUniversum(db, kappeFaktor), [db, kappeFaktor]);
   const [aus, setAus] = useState<Set<UniTyp>>(new Set());
   const [hoverInfo, setHoverInfo] = useState<UniKnoten | null>(null);
   const [fokusInfo, setFokusInfo] = useState<UniKnoten | null>(null);
@@ -78,7 +86,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   });
   const stilWechseln = (v: GraphStil) => {
     setStil(v);
-    try { localStorage.setItem("redOs.graphStil", v); } catch { /* Session-only */ }
+    try {
+      localStorage.setItem("redOs.graphStil", v);
+      // 500er #250: jede Welt merkt sich ihre letzte Palette
+      const map = JSON.parse(localStorage.getItem("redOs.graphPaletteJeStil") ?? "{}");
+      const gemerkt = map?.[v];
+      if (gemerkt && GRAPH_PALETTEN.some((p) => p.id === gemerkt)) {
+        setPalette(gemerkt as GraphPalette);
+        localStorage.setItem("redOs.graphPalette", gemerkt);
+      }
+    } catch { /* Session-only */ }
   };
   // 🌈 Farb-Palette (Wissenswelt): Standard / Neon / Matrix / Mono — färbt
   // Kanten & Knoten live um (per Ref, ohne die Engine neu zu starten)
@@ -92,7 +109,14 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   paletteRef.current = palette;
   const paletteWechseln = (v: GraphPalette) => {
     setPalette(v);
-    try { localStorage.setItem("redOs.graphPalette", v); } catch { /* Session-only */ }
+    try {
+      localStorage.setItem("redOs.graphPalette", v);
+      // 500er #250: Palette unter der aktuellen Welt merken
+      const map = JSON.parse(localStorage.getItem("redOs.graphPaletteJeStil") ?? "{}");
+      const sauber = map && typeof map === "object" ? map : {};
+      sauber[stil] = v;
+      localStorage.setItem("redOs.graphPaletteJeStil", JSON.stringify(sauber));
+    } catch { /* Session-only */ }
   };
   // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
   const [weltOffen, setWeltOffen] = useState(false);
@@ -1213,6 +1237,15 @@ export function RedWissensGraph({ showToast, onNavigate }: {
               style={palette === p.id ? { outline: "2px solid var(--wow-accent)" } : undefined}
               onClick={() => paletteWechseln(p.id)}>
               {p.ico} {p.label}
+            </button>
+          ))}
+          {/* 500er #232: Dichte-Regler (Knoten-Kappe) */}
+          {([[0.5, "· wenig"], [1, "·· normal"], [2, "··· dicht"]] as const).map(([f, label]) => (
+            <button key={f} className={`wow-chip${kappeFaktor === f ? " active" : ""}`}
+              aria-pressed={kappeFaktor === f} data-e2e={`kappe-${f}`}
+              title="Wie viele Knoten je Bereich gezeigt werden (Performance-Regler)"
+              onClick={() => kappeWechseln(f)}>
+              {label}
             </button>
           ))}
         </div>

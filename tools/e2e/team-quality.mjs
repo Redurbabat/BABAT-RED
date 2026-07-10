@@ -179,6 +179,32 @@ async function main() {
   // W2 #231: Screenshot-Knopf vorhanden
   check(await pg.locator('button[aria-label="Screenshot als PNG"]').count() === 1, "W2 #231: 📸 Screenshot-Knopf im HUD");
 
+  /* ===== TQ-W6: Universum-Rest ===== */
+  // W6 #232: Dichte-Regler setzt Kappe + wird gemerkt
+  await pg.locator('button:has-text("🗺 Welt wechseln")').click();
+  await pg.locator('[data-e2e="kappe-0.5"]').click();
+  await pg.waitForTimeout(400);
+  check(await pg.evaluate(() => localStorage.getItem("redOs.graphKappe") === "0.5"), "W6 #232: Knoten-Kappe einstellbar (gemerkt)");
+  await pg.locator('[data-e2e="kappe-1"]').click();
+
+  // W6 #250: Palette wird je Welt gemerkt
+  await pg.locator('button:has-text("Neon")').first().click();
+  await pg.waitForTimeout(200);
+  const jeStil = await pg.evaluate(() => JSON.parse(localStorage.getItem("redOs.graphPaletteJeStil") ?? "{}"));
+  check(Object.values(jeStil).includes("neon"), "W6 #250: Palette je Welt gemerkt");
+
+  // W6 #235: Realm Tag/Nacht manuell übersteuerbar
+  await pg.goto(`${base}#/dashboard/realm`, { waitUntil: "load" });
+  await pg.waitForTimeout(1800);
+  if (await pg.locator('[data-e2e="realm-zeit-nacht"]').count() === 1) {
+    await pg.locator('[data-e2e="realm-zeit-nacht"]').click();
+    await pg.waitForTimeout(300);
+    check(await pg.evaluate(() => localStorage.getItem("redOs.realmZeit") === "nacht"), "W6 #235: Realm-Nachtmodus manuell (gemerkt)");
+    await pg.locator('[data-e2e="realm-zeit-auto"]').click();
+  } else {
+    check(false, "W6 #235: Realm-Zeit-Chips nicht gefunden");
+  }
+
   // W2 #243: Metro rendert auch mit reduced-motion (statisch, ohne Fehler)
   await pg.emulateMedia({ reducedMotion: "reduce" });
   await pg.goto(`${base}#/metro`, { waitUntil: "load" });

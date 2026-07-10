@@ -256,10 +256,10 @@
 229. ⚡ lernknoten-Klick öffnet Graph-Detail direkt (Tab-Sprung mit Knoten-Fokus)
 230. 🏗 Welt „Neuronales Netz" (Knoten pulsierend nach Aktivität heute)
 231. ⚡ Screenshot-Knopf (Canvas → PNG-Download) ✅ TQ-W2 (+ ladeBlobHerunter in utils/portabel)
-232. ⚡ Knoten-Anzahl-Kappe einstellbar (Performance-Regler)
-233. 🏗 Cluster-Beschriftung (Hub-Namen im Raum schweben)
+232. ⚡ Knoten-Anzahl-Kappe einstellbar (Performance-Regler) ✅ TQ-W6 (Dichte wenig/normal/dicht, gemerkt)
+233. 🏗 Cluster-Beschriftung (Hub-Namen im Raum schweben) ✅ existiert (Hub-Labels + KNOTEN/AKTIVITÄT werden gezeichnet)
 234. ⚡ Realm: Minimap-Ecke
-235. ⚡ Realm: Tag/Nacht manuell übersteuern
+235. ⚡ Realm: Tag/Nacht manuell übersteuern ✅ TQ-W6 (🕐/☀️/🌙-Chips, gemerkt)
 236. 🏗 Realm: NPC-Sprechblasen aus echten Daten (nächste Prüfung als „Aushang")
 237. ⚡ Metro: Linien nach Domänen-Farben ✅ TQ-W2 (Akzent aus spaceRegistry, EINE Farbquelle)
 238. 🏗 Earth/Ocean/City: Datenpunkte verlinken (Orte aus Atlas echt anfliegen)
@@ -274,7 +274,7 @@
 247. ⚡ Suche im Universum: Treffer-Liste seitlich statt nur Flug ✅ TQ-W2
 248. 🏗 „Meine Woche"-Kamera-Tour (auto-Flug über 7-Tage-Knoten)
 249. 🔮 VR-Ansicht (WebXR) — Future, erst bei echtem Bedarf
-250. ⚡ Welten merken letzten Stil/Palette pro Welt (heute global)
+250. ⚡ Welten merken letzten Stil/Palette pro Welt (heute global) ✅ TQ-W6 (Palette je Welt in redOs.graphPaletteJeStil)
 
 ## K · Finanzen (251–275)
 251. ⚡ Monats-Pfeil ←→ in der Analyse (heute nur aktueller Monat?)
