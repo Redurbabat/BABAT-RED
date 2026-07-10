@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";
@@ -8,7 +8,8 @@ import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
-import { leseFavoriten } from "../settings/favoriten";
+import { leseFavoriten, ordneFavorit } from "../settings/favoriten";
+import { wurdeBesucht } from "./zuletztTabs";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
@@ -30,6 +31,27 @@ type RedOsShellProps = {
 };
 
 const COLLAPSE_KEY = "redOs.sidebarCollapsed";
+const SEKTION_KEY = "redOs.sektionZu";
+
+/* ⌨️ Go-Shortcuts (500er #24): „g" + Buchstabe springt in den Bereich. */
+const GO_ZIELE: Record<string, TabId> = {
+  d: "dashboard", l: "lexis", w: "wissen", f: "finanzen", k: "kalender",
+  r: "recall", g: "gewohnheiten", h: "gesundheit", u: "wissensgraph", s: "einstellungen",
+};
+
+function tipptGerade(ziel: EventTarget | null): boolean {
+  const el = ziel as HTMLElement | null;
+  return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
+}
+
+function leseSektionZu(): Record<string, boolean> {
+  try {
+    const roh = JSON.parse(localStorage.getItem(SEKTION_KEY) ?? "{}");
+    return roh && typeof roh === "object" ? roh : {};
+  } catch {
+    return {};
+  }
+}
 
 export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, children }: RedOsShellProps) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === "1");
@@ -46,6 +68,10 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     return () => { window.removeEventListener("red-module-flags", f); window.removeEventListener("red-immersion", f); window.removeEventListener("red-favoriten", f); };
   }, []);
   const [gridOpen, setGridOpen] = useState(false);
+  // 📁 Einklappbare Modul-Sektion je Domäne (500er #30), Zustand gemerkt.
+  const [sektionZu, setSektionZu] = useState<Record<string, boolean>>(() => leseSektionZu());
+  // ⭐ Favoriten-Drag (500er #37).
+  const [dragFav, setDragFav] = useState<TabId | null>(null);
   const [db, update] = useDB();
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
@@ -64,6 +90,12 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
   }, [collapsed]);
 
+  // Navigations-Ref, damit der [](-)Keydown-Effekt nie stale wird.
+  const navRef = useRef(onNavigate);
+  navRef.current = onNavigate;
+  // ⌨️ „g"-Präfix für Go-Shortcuts (500er #24), 1,5 s Fenster.
+  const goPraefix = useRef<number | null>(null);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -74,6 +106,30 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         setMobileOpen(false);
         setProfileOpen(false);
         setGridOpen(false);
+      }
+      // ⏪ Tab-Verlauf (500er #36): der Hash-Router schreibt History-Einträge —
+      // Alt+←/→ läuft deshalb einfach über die Browser-History.
+      if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        event.preventDefault();
+        if (event.key === "ArrowLeft") history.back();
+        else history.forward();
+        return;
+      }
+      // ⌨️ Go-Shortcuts (500er #24): g+d = Dashboard, g+l = Lexis …
+      if (event.ctrlKey || event.metaKey || event.altKey || tipptGerade(event.target)) return;
+      const taste = event.key.toLowerCase();
+      if (goPraefix.current !== null) {
+        window.clearTimeout(goPraefix.current);
+        goPraefix.current = null;
+        const ziel = GO_ZIELE[taste];
+        if (ziel) {
+          event.preventDefault();
+          navRef.current(ziel);
+          return;
+        }
+      }
+      if (taste === "g") {
+        goPraefix.current = window.setTimeout(() => { goPraefix.current = null; }, 1500);
       }
     };
 
@@ -190,38 +246,61 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
         <div className="red-workspace">
           <nav className="red-section-sidebar" aria-label={`${domain.label} Navigation`}>
-            <div className="red-section-title">
+            <button
+              type="button"
+              className="red-section-title red-section-toggle"
+              aria-expanded={!sektionZu[domain.id]}
+              title={sektionZu[domain.id] ? "Sektion ausklappen" : "Sektion einklappen"}
+              onClick={() => {
+                const neu = { ...sektionZu, [domain.id]: !sektionZu[domain.id] };
+                setSektionZu(neu);
+                try { localStorage.setItem(SEKTION_KEY, JSON.stringify(neu)); } catch { /* egal */ }
+              }}
+            >
               <span>{domain.icon}</span>
               <strong>{domain.shortLabel}</strong>
-            </div>
+              <span className="red-section-chevron" aria-hidden="true">{sektionZu[domain.id] ? "▸" : "▾"}</span>
+            </button>
             {leseFavoriten().length > 0 && (
               <div style={{ display: "flex", gap: 4, flexWrap: "wrap", padding: "2px 4px 8px" }} aria-label="Favoriten">
                 {leseFavoriten().map((tab) => {
                   const meta = alleTabsMitMeta()[tab];
                   return meta ? (
-                    <button key={tab} title={meta.label} aria-label={meta.label} onClick={() => onNavigate(tab)}
-                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "3px 7px", cursor: "pointer", fontSize: 13, color: "inherit" }}>
+                    <button key={tab} title={`${meta.label} — zum Sortieren ziehen`} aria-label={meta.label} onClick={() => onNavigate(tab)}
+                      draggable
+                      onDragStart={() => setDragFav(tab)}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragFav && dragFav !== tab) ordneFavorit(dragFav, tab);
+                        setDragFav(null);
+                      }}
+                      onDragEnd={() => setDragFav(null)}
+                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "3px 7px", cursor: "pointer", fontSize: 13, color: "inherit", opacity: dragFav === tab ? 0.4 : 1 }}>
                       {meta.icon}
                     </button>
                   ) : null;
                 })}
               </div>
             )}
-            {domain.module.filter((item) => modulSichtbar(item.tab) && !item.versteckt).map((item) => {
+            {!sektionZu[domain.id] && domain.module.filter((item) => modulSichtbar(item.tab) && !item.versteckt).map((item) => {
               const anz = item.badge?.(db) ?? 0; // LX-016: Fällig-Zähler
+              const neuHier = item.tab !== activeTab && !wurdeBesucht(item.tab); // 500er #33
               return (
                 <button
                   key={item.tab}
                   className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
                   aria-current={item.tab === activeTab ? "page" : undefined}
                   onClick={() => onNavigate(item.tab)}
-                  title={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
+                  title={anz > 0 ? `${item.label} — ${anz} fällig` : neuHier ? `${item.label} — noch nie geöffnet` : item.label}
                 >
                   <span>{item.icon}</span>
                   <strong>{immersionsTabLabel(item.tab, item.label)}</strong>
-                  {anz > 0 && (
+                  {anz > 0 ? (
                     <span data-e2e="nav-badge" style={{ marginLeft: "auto", fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "rgba(244,114,182,0.25)", color: "#f9a8d4" }}>{anz}</span>
-                  )}
+                  ) : neuHier ? (
+                    <span className="red-neu-punkt" data-e2e="neu-punkt" aria-hidden="true" />
+                  ) : null}
                 </button>
               );
             })}

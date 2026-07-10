@@ -2602,6 +2602,33 @@ html[data-ecken="eckig"] .red-space-item { border-radius: 6px; }
   text-underline-offset: 3px;
 }
 
+/* 📁 Einklappbare Modul-Sektion (500er #30) — Titel als Button im alten Look */
+.red-section-toggle {
+  width: 100%;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.red-section-chevron {
+  margin-left: auto;
+  opacity: 0.55;
+  font-size: 11px;
+}
+
+/* 🔵 „Neu hier?"-Punkt (500er #33) */
+.red-neu-punkt {
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #67e8f9;
+  box-shadow: 0 0 6px rgba(103, 232, 249, 0.8);
+  flex: none;
+}
+
 /* 🧯 Widget-Fehlerkarte (500er #10) */
 .widget-fehlerkarte {
   padding: 14px;

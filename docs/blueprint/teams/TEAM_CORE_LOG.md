@@ -22,4 +22,18 @@
 **Verifikation W1:** `tsc -b` ✅ · `oxlint` ✅ (keine neuen Warnungen) ·
 `npm run build` ✅ · E2E-Smoke 32 Tabs + 5 Flows ✅ · gezielter W1-Test 11/11 ✅.
 
-**Zähler: 6/400**
+## Welle 2 (TC-W2) — Shell & Navigation
+
+| # | Verbesserung | Listen-Posten |
+|---|--------------|---------------|
+| 7 | Go-Shortcuts: `g`+`d/l/w/f/k/r/g/h/u/s` springt in den Bereich (1,5-s-Fenster, feuert nie beim Tippen in Inputs) | B-24 |
+| 8 | Modul-Sektion je Domäne einklappbar (Titel = Toggle-Button mit Chevron, `redOs.sektionZu` gemerkt) | B-30 |
+| 9 | „Neu hier?"-Punkt an nie geöffneten Modulen (`redOs.besuchteTabs`, Erststart mit Zuletzt-Tabs vorbefüllt) | B-33 |
+| 10 | Alt+←/→ = Tab-Verlauf zurück/vor (über die Hash-Router-History) | B-36 |
+| 11 | Favoriten-Reihe per Drag&Drop sortierbar (`ordneFavorit` in settings/favoriten.ts) | B-37 |
+
+Kuratiert: B-22 ✅ existiert (ErsteSchritte-Onboarding) · B-38 ✅ existiert (is-collapsed = Icon-only).
+
+**Verifikation W2:** `tsc -b` ✅ · `oxlint` ✅ · Build ✅ · E2E-Smoke 32 Tabs/5 Flows ✅ · W2-Test 11/11 ✅.
+
+**Zähler: 11/400**

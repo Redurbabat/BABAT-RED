@@ -28,9 +28,9 @@
 19. ⚡ „Heute gelernt"-Zusammenfassung abends (Wörter/Karten/Minuten)
 20. 🏗 Wetter: 3-Tage-Verlauf + Regenwarnung für Baustelle
 21. ⚡ Backup-Widget: letzte Auto-Backup-Zeit (IDB) zusätzlich anzeigen ✅ existiert (Snapshot-Zeile)
-22. ⚡ Leere Dashboards (neuer Nutzer): geführte 3-Schritte-Karte wie Lexis-Onboarding
+22. ⚡ Leere Dashboards (neuer Nutzer): geführte 3-Schritte-Karte wie Lexis-Onboarding ✅ existiert (ErsteSchritte-Onboarding im Dashboard)
 23. 🏗 Widget-Galerie mit Vorschau-Thumbnails im Editor
-24. ⚡ Tastatur: g+d = Dashboard, g+l = Lexis … (Go-Shortcuts)
+24. ⚡ Tastatur: g+d = Dashboard, g+l = Lexis … (Go-Shortcuts) ✅ TC-W2
 25. 🔮 Ambient-Modus: Dashboard als Bildschirmschoner (Uhr+Zitat+Universum)
 
 ## B · Navigation & Shell (26–50)
@@ -38,15 +38,15 @@
 27. ⚡ Zuletzt-Tabs im ⌘K zuerst (Frecency) ✅ W16
 28. ⚡ ⌘K: Aktionen („Neue Notiz", „Backup jetzt") zusätzlich zu Tabs ✅ W16
 29. ⚡ Breadcrumb Domäne › Modul im Kopf ✅ W2
-30. ⚡ Sidebar-Sektionen einklappbar, Zustand gemerkt
+30. ⚡ Sidebar-Sektionen einklappbar, Zustand gemerkt ✅ TC-W2
 31. ⚡ Mobile: Wisch-Geste zwischen Domänen-Home und Modul zurück
 32. 🏗 Nav-Badges generisch: auch Recall-fällig, Erinnerungen-heute (badge?-Feld existiert) ✅ Muster
-33. ⚡ „Neu hier?"-Punkt an Modulen, die der Nutzer noch nie öffnete
+33. ⚡ „Neu hier?"-Punkt an Modulen, die der Nutzer noch nie öffnete ✅ TC-W2
 34. ⚡ Suchfeld merkt letzte 5 Suchen (Chips) ✅ W16
 35. ⚡ Doppelklick aufs Domänen-Icon = Domänen-Home ✅ existiert (1 Klick aufs Icon öffnet schon das Domänen-Home)
-36. 🏗 Tab-Verlauf: Alt+←/→ durch besuchte Tabs
-37. ⚡ Favoriten-Reihe: Drag-Sortierung (heute Stern-Reihenfolge fix)
-38. ⚡ Icon-only-Sidebar-Modus (schmal) für kleine Laptops
+36. 🏗 Tab-Verlauf: Alt+←/→ durch besuchte Tabs ✅ TC-W2
+37. ⚡ Favoriten-Reihe: Drag-Sortierung (heute Stern-Reihenfolge fix) ✅ TC-W2
+38. ⚡ Icon-only-Sidebar-Modus (schmal) für kleine Laptops ✅ existiert (is-collapsed blendet Labels aus)
 39. ⚡ aria-current an aktiver Nav (Screenreader) ✅ W2
 40. 🏗 Modul-Manager: Nutzung-Statistik je Tab (öffnungen/Woche) als Ausblende-Hilfe
 41. ⚡ 404-Tab-Fallback: freundliche „Gibt's nicht mehr"-Karte + Home-Link ✅ W2
