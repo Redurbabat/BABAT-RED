@@ -268,6 +268,16 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               <option value="titel">🔤 Titel (A–Z)</option>
               <option value="backlinks">🔗 Meist verlinkt</option>
             </select>
+            {/* neu #14: ↑↓ bewegt den Fokus zwischen den Notiz-Einträgen */}
+            <div role="listbox" aria-label="Notizen" data-e2e="notiz-liste"
+              onKeyDown={(e) => {
+                if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+                const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("[data-notiz-item]"));
+                const idx = items.indexOf(document.activeElement as HTMLElement);
+                if (idx < 0) return;
+                e.preventDefault();
+                items[Math.max(0, Math.min(items.length - 1, idx + (e.key === "ArrowDown" ? 1 : -1)))]?.focus();
+              }}>
             {notizen.length ? notizen.map((n) => (
               <NotizListItem key={n.id} n={n} aktiv={aktivId === n.id}
                 onOpen={() => { setAktivId(n.id); setBearbeiten(false); }} />
@@ -281,6 +291,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                 <button onClick={neu} style={{ fontSize: 12.5, background: "var(--accent-c)", color: "#fff" }}>＋ Notiz anlegen</button>
               </div>
             )}
+            </div>
           </div>
 
           {/* Editor / Vorschau */}
@@ -671,7 +682,9 @@ const NotizListItem = memo(function NotizListItem({ n, aktiv, onOpen }: {
   const offen = (n.inhalt.match(/^\s*[-*] \[ \]/gm) ?? []).length;
   const total = done + offen;
   return (
-    <div onClick={onOpen}
+    // neu #14: als echtes Listen-Option-Element tastaturbedienbar (Enter/Space öffnet)
+    <div onClick={onOpen} role="option" aria-selected={aktiv} tabIndex={0} data-notiz-item
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
       style={{ padding: "8px 9px", borderRadius: 8, cursor: "pointer", marginBottom: 2, background: aktiv ? "var(--panel-2)" : "transparent" }}>
       <div style={{ fontSize: 13, fontWeight: 550, display: "flex", gap: 6, alignItems: "center" }}>
         {n.favorit && <span style={{ fontSize: 11 }}>⭐</span>}

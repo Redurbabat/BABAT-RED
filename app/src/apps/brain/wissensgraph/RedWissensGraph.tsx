@@ -1140,6 +1140,11 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           }} aria-label="Knoten als CSV" title="Knoten-Liste als CSV herunterladen">⬇ CSV</button>
           <button className={`wow-chip${legendeAn ? " active" : ""}`} aria-pressed={legendeAn}
             onClick={legendeWechseln} title="Farb-Legende (Typ-Filter) ein-/ausblenden">🏷</button>
+          {/* neu #24: Hinweis-Chip, wenn Bewegung-reduzieren aktiv ist */}
+          {reduce && (
+            <span className="wow-chip" data-e2e="rm-hinweis" style={{ cursor: "default", opacity: 0.8, fontSize: 11 }}
+              title="Systemeinstellung Bewegung reduzieren ist aktiv — Animationen sind aus.">🐢 Ruhe-Modus</span>
+          )}
           {/* neu #23: aktueller Fokus-Knoten benannt im HUD */}
           {fokusInfo && (
             <span className="wow-chip" data-e2e="fokus-name" style={{ color: fokusInfo.farbe, cursor: "default" }}>🎯 {fokusInfo.titel.length > 22 ? fokusInfo.titel.slice(0, 21) + "…" : fokusInfo.titel}</span>

@@ -272,8 +272,9 @@ async function main() {
     const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
     db.redOs = db.redOs || {};
     db.redOs.notizen = [
-      { id: "w6a", titel: "W6 A", inhalt: "#alpha #alpha #beta Text", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
-      { id: "w6b", titel: "W6 B", inhalt: "#alpha isoliert", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+      { id: "w6a", titel: "W6 A", inhalt: "#alpha #alpha #beta [[W6 B]] Text", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+      { id: "w6b", titel: "W6 B", inhalt: "#alpha [[W6 A]] verbunden", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+      { id: "w6c", titel: "W6 C", inhalt: "#alpha ganz allein", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
     ];
     localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
   });
@@ -297,10 +298,31 @@ async function main() {
   await pg.locator('button:has-text("🕸️ Graph")').first().click();
   await pg.waitForTimeout(700);
   check(await pg.locator('[data-e2e="graph-isoliert"]').count() === 1, "N-W6 #19: Isolierte-Knoten-Zähler im Notiz-Graph");
+  // N-W13 #12: Kanten-Tooltip zeigt die Beziehung (SVG <title>)
+  check(await pg.locator('.panel svg line title').count() >= 1, "N-W13 #12: Kanten-Hover-Tooltip (Beziehung) im Notiz-Graph");
+  // frisch in die Listenansicht (Toggle-Label „📄 Liste" ist bei mehreren Views mehrdeutig)
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2200);
+  // N-W13 #14: Notiz-Liste ist Listbox, Items tastaturbedienbar (↑↓ + Enter)
+  check(await pg.locator('[data-e2e="notiz-liste"][role="listbox"]').count() === 1, "N-W13 #14: Notiz-Liste ist role=listbox");
+  const items14 = await pg.locator('[data-notiz-item][tabindex="0"]').count();
+  check(items14 >= 2, "N-W13 #14: Notiz-Items sind fokussierbar (tabindex)");
+  await pg.locator('[data-notiz-item]').first().focus();
+  await pg.keyboard.press("ArrowDown");
+  await pg.waitForTimeout(150);
+  check(await pg.evaluate(() => {
+    const items = Array.from(document.querySelectorAll('[data-notiz-item]'));
+    return items.indexOf(document.activeElement) === 1;
+  }), "N-W13 #14: ArrowDown bewegt den Fokus");
+  await pg.keyboard.press("Enter");
+  await pg.waitForTimeout(300);
+  check(await pg.locator('[data-e2e="live-zaehler"], [data-e2e="task-fortschritt"], .markdown, button:has-text("Bearbeiten")').count() >= 1, "N-W13 #14: Enter öffnet die Notiz");
 
   /* ===== TQ-N-W7: Performance ===== */
-  await pg.locator('button:has-text("📄 Liste")').first().click();
-  await pg.waitForTimeout(500);
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2000);
   // #59 memoisiertes Listen-Item rendert korrekt (Titel + Checkbox-Stand)
   const items = await pg.locator('.panel [data-e2e="checkbox-stand"], .panel div:has-text("W6 A")').count();
   check(items >= 1, "N-W7 #59: memoisiertes Listen-Item rendert");
@@ -620,6 +642,10 @@ async function main() {
   await pg.goto(`${base}#/metro`, { waitUntil: "load" });
   await pg.waitForTimeout(1500);
   check(await pg.locator('[data-testid="metro-canvas"]').count() === 1, "W2 #243: Metro rendert mit reduced-motion");
+  // N-W13 #24: reduced-motion-Hinweis-Chip im Universum-Graph
+  await pg.goto(`${base}#/knowledge/wissensgraph`, { waitUntil: "load" });
+  await pg.waitForTimeout(2500);
+  check(await pg.locator('[data-e2e="rm-hinweis"]').count() === 1, "N-W13 #24: Ruhe-Modus-Hinweis-Chip bei reduced-motion");
   await pg.emulateMedia({ reducedMotion: "no-preference" });
 
   /* ===== TQ-N-W4: Metro + Realm ===== */

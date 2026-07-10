@@ -40,13 +40,19 @@ export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen:
           const a = pos.get(k.von), b = pos.get(k.zu);
           if (!a || !b) return null;
           const aktiv = hover === k.von || hover === k.zu;
+          // neu #12: Beziehung beim Hovern (Wikilink zwischen zwei Notizen)
+          const vonT = knoten.find((n) => n.id === k.von)?.titel ?? "?";
+          const zuT = knoten.find((n) => n.id === k.zu)?.titel ?? "?";
           return (
             <line
               key={i}
               x1={a.x * W} y1={a.y * H} x2={b.x * W} y2={b.y * H}
               stroke={aktiv ? "var(--accent-c)" : "rgba(255,255,255,.13)"}
               strokeWidth={aktiv ? 1.6 : 1}
-            />
+              style={{ cursor: "help" }}
+            >
+              <title>🔗 „{vonT}" verlinkt „{zuT}"</title>
+            </line>
           );
         })}
         {knoten.map((k) => {

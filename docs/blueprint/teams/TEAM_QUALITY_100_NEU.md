@@ -22,9 +22,9 @@
 
 ## B · Notiz-Organisation & Graph (Brain) [11–20]
 11. ⚡ Graph: Zoom +/- Buttons + Reset ✅ TQ-N-W3
-12. ⚡ Graph: Kanten-Hover zeigt Beziehung
+12. ⚡ Graph: Kanten-Hover zeigt Beziehung ✅ TQ-N-W13 (Notiz-Graph: SVG-title mit Wikilink-Beziehung)
 13. ⚡ Notiz-Liste: Sortierung wählbar (Titel/Datum/Backlinks) ✅ TQ-N-W2
-14. ⚡ Notiz-Liste: Tastatur ↑↓ + Enter öffnet
+14. ⚡ Notiz-Liste: Tastatur ↑↓ + Enter öffnet ✅ TQ-N-W13 (role=listbox/option, Roving-Fokus)
 15. ⚡ Ordner leer → EmptyState mit „Notiz anlegen" ✅ TQ-N-W6
 16. 🏗 Backlinks: unverlinkte Erwähnungen (Titel im Text ohne [[…]])
 17. ⚡ Daily-Note: „◀ Gestern / Morgen ▶"-Sprungpfeile ✅ TQ-N-W2
@@ -36,7 +36,7 @@
 21. ⚡ Metro: Stations-Hover-Tooltip (Name + Aktivität) ✅ TQ-N-W4
 22. ⚡ Metro: Tastatur-Bedienung (Tab/Enter zwischen Stationen) ✅ TQ-N-W4 (echte Buttons-Reihe)
 23. ⚡ Graph: aktueller Fokus-Knoten benannt im HUD ✅ TQ-N-W3
-24. ⚡ Welten: reduced-motion-Hinweis-Chip wenn aktiv
+24. ⚡ Welten: reduced-motion-Hinweis-Chip wenn aktiv ✅ TQ-N-W13 (🐢 Ruhe-Modus im Universum-HUD)
 25. ⚡ Graph: Knoten-Liste als CSV exportieren ✅ TQ-N-W3
 26. ⚡ Singularity: Kennzahlen mit CountUp
 27. ⚡ Graph: Doppelklick-Hinweis im Leerzustand ✅ TQ-N-W3 (+ HUD-Überlappungs-Bugfix: maxWidth)
