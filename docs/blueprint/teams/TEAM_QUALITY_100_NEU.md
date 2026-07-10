@@ -13,21 +13,21 @@
 2. ⚡ Markdown: `~~durchgestrichen~~` ✅ TQ-N-W1
 3. ⚡ Markdown: verschachtelte Listen (Einrückungs-Ebenen) ✅ TQ-N-W1
 4. ⚡ Lesemodus: Task-Fortschritts-Balken (x/y Häkchen erledigt) ✅ TQ-N-W1
-5. ⚡ Editor: Tab in der Textarea fügt Einrückung ein statt Fokuswechsel
+5. ⚡ Editor: Tab in der Textarea fügt Einrückung ein statt Fokuswechsel ✅ TQ-N-W2
 6. 🏗 Markdown: `> [!info|warn|tip]`-Callout-Blöcke ✅ TQ-N-W1
-7. ⚡ Editor: Auto-Klammer-Paare (`[[`→`[[]]`, Backticks)
+7. ⚡ Editor: Auto-Klammer-Paare (Backticks; `[[` bewusst NICHT — kollidiert mit Autocomplete) ✅ TQ-N-W2
 8. ⚡ Lesemodus: Scroll-Fortschrittsbalken oben ✅ TQ-N-W1
-9. ⚡ Editor: Live-Wortzähler auch im Bearbeiten-Modus
+9. ⚡ Editor: Live-Wortzähler auch im Bearbeiten-Modus ✅ TQ-N-W2
 10. ⚡ Markdown: `==markiert==` (Highlight) ✅ TQ-N-W1
 
 ## B · Notiz-Organisation & Graph (Brain) [11–20]
 11. ⚡ Graph: Zoom +/- Buttons + Reset
 12. ⚡ Graph: Kanten-Hover zeigt Beziehung
-13. ⚡ Notiz-Liste: Sortierung wählbar (Titel/Datum/Backlinks)
+13. ⚡ Notiz-Liste: Sortierung wählbar (Titel/Datum/Backlinks) ✅ TQ-N-W2
 14. ⚡ Notiz-Liste: Tastatur ↑↓ + Enter öffnet
 15. ⚡ Ordner leer → EmptyState mit „Notiz anlegen"
 16. 🏗 Backlinks: unverlinkte Erwähnungen (Titel im Text ohne [[…]])
-17. ⚡ Daily-Note: „◀ Gestern / Morgen ▶"-Sprungpfeile
+17. ⚡ Daily-Note: „◀ Gestern / Morgen ▶"-Sprungpfeile ✅ TQ-N-W2
 18. ⚡ Tag-Wolke: Schriftgröße nach Häufigkeit
 19. ⚡ Graph: isolierte Knoten zählen im HUD
 20. ⚡ Graph: 🎲 Zufalls-Knoten-Sprung
