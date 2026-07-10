@@ -34,6 +34,13 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
 
   const hotspots = useMemo(() => modell.teile.filter((t) => t.bild && !aus.has(t.schichtId)), [modell, aus]);
   const alleMitBild = useMemo(() => modell.teile.filter((t) => t.bild), [modell]);
+  // 🗓 Bauteil des Tages (Welle 6 #36): deterministisch per Tag-des-Jahres.
+  const heuteTeil = useMemo(() => {
+    if (!alleMitBild.length) return null;
+    const d = new Date();
+    const doy = Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 86400000);
+    return alleMitBild[doy % alleMitBild.length];
+  }, [alleMitBild]);
   const pick = pickId ? modell.teile.find((t) => t.id === pickId) ?? null : null;
   const buehne = useMemo(() => baueBuehne(akzent), [akzent]);
   const fertig = alleMitBild.length > 0 && alleMitBild.every((t) => entdeckt.has(t.id));
@@ -119,6 +126,10 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
         <span data-e2e="szene-fortschritt" style={{ fontSize: 12, fontWeight: 700, color: fertig ? "#4ade80" : "var(--wow-muted, #9aa4b1)" }}>
           {fertig ? "🏅 " : "🔍 "}{entdeckt.size}/{alleMitBild.length} Teile entdeckt
         </span>
+        {heuteTeil && (
+          <button className="wow-chip" style={{ fontSize: 11.5 }} data-e2e="szene-heute" onClick={() => oeffne(heuteTeil.id)}
+            title="Bauteil des Tages">🗓 Heute: {heuteTeil.label.replace(/^[^\s]+\s/, "")}</button>
+        )}
         <button className="wow-chip" style={{ fontSize: 11.5, marginLeft: "auto" }} onClick={() => blaettern(-1)} data-e2e="szene-prev" aria-label="Voriges Teil">‹</button>
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => blaettern(1)} data-e2e="szene-next" aria-label="Nächstes Teil">Nächstes ›</button>
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={ueberrasch} data-e2e="szene-random">🎲 Überrasch mich</button>
@@ -129,12 +140,18 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
       </div>
 
       {/* Illustration + Hotspots auf perspektivischer Bühne */}
-      <div ref={rahmenRef} data-e2e="bild-szene" style={{ position: "relative", width: "100%", borderRadius: 16, overflow: "hidden", border: `1px solid ${akzent}44`, background: "#070a12" }}>
+      <div ref={rahmenRef} data-e2e="bild-szene" tabIndex={0} role="group" aria-label={`${modell.titel} — Pfeiltasten blättern, Esc schliesst`}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") { e.preventDefault(); blaettern(1); }
+          else if (e.key === "ArrowLeft") { e.preventDefault(); blaettern(-1); }
+          else if (e.key === "Escape") setPickId(null);
+        }}
+        style={{ position: "relative", width: "100%", borderRadius: 16, overflow: "hidden", border: `1px solid ${akzent}44`, background: "#070a12", outline: "none" }}>
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}
           dangerouslySetInnerHTML={{ __html: buehne }} />
         {/* Illustration schwebt sanft; Hotspots bleiben ruhig (stabile Tap-Ziele) */}
-        <div style={{ position: "relative", zIndex: 1 }}>
+        <div key={modell.titel} className="red-bild-fadein" style={{ position: "relative", zIndex: 1 }}>
           <svg ref={illuRef} className="red-bild-illu" viewBox={modell.bildViewBox ?? "0 0 400 300"}
             style={{ width: "100%", height: "auto", display: "block", filter: "drop-shadow(0 14px 18px rgba(0,0,0,0.45))" }}
             role="img" aria-label={`${modell.titel} Illustration`}

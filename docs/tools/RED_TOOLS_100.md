@@ -18,9 +18,9 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 10. ⚡🖼 „Bild als PNG speichern" ✅ W1
 11. ⚡🖼 Schichten „Alle an/aus"-Schnellschalter ✅ W1
 12. ⚡🖼 Bauteil-Suche (Filter → Hotspot hervorheben) ✅ W5
-13. ⚡🖼 Tastatur: Pfeile blättern Teile, Esc schliesst
+13. ⚡🖼 Tastatur: Pfeile blättern Teile, Esc schliesst ✅ W6
 14. ⚡🖼 Panel merkt zuletzt geöffnetes Teil je Szene
-15. ⚡🖼 Fade-in der Szene beim Laden
+15. ⚡🖼 Fade-in der Szene beim Laden ✅ W6
 16. ⚡🖼 Deep-Link zu Bauteil (Hash `#teil=`)
 17. ⚡🖼 Mini-Legende Schichten mit Teile-Anzahl
 18. ⚡🖼 Klick-Ton beim Öffnen (opt-in, redSound-Regel)
@@ -45,7 +45,7 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 33. 🎓 Entdeckt-Fortschritt gibt XP
 34. 🎓 Bauteil-Fakten als Lernkarte übernehmen
 35. 🎓 „Merken"-Stern je Bauteil ✅ W3
-36. 🎓 Bauteil des Tages je Szene
+36. 🎓 Bauteil des Tages je Szene ✅ W6
 37. 🎓 Tools-Übersichts-Widget im Dashboard
 38. 🎓 „Alles gelernt"-Abzeichen je Welt
 39. 🎓 Fakten-Kopieren-Knopf ✅ W3
