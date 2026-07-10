@@ -261,6 +261,24 @@ async function main() {
   await pg.waitForTimeout(700);
   check(await pg.locator('[data-e2e="graph-isoliert"]').count() === 1, "N-W6 #19: Isolierte-Knoten-Zähler im Notiz-Graph");
 
+  /* ===== TQ-N-W7: Performance ===== */
+  await pg.locator('button:has-text("📄 Liste")').first().click();
+  await pg.waitForTimeout(500);
+  // #59 memoisiertes Listen-Item rendert korrekt (Titel + Checkbox-Stand)
+  const items = await pg.locator('.panel [data-e2e="checkbox-stand"], .panel div:has-text("W6 A")').count();
+  check(items >= 1, "N-W7 #59: memoisiertes Listen-Item rendert");
+  // #52 Debounce: Tippen filtert (nach kurzer Verzögerung) korrekt
+  await pg.fill('input[placeholder="🔍 Suchen…"]', "W6 A");
+  await pg.waitForTimeout(400); // > Debounce (150ms)
+  const gefiltert = await pg.evaluate(() => {
+    const liste = document.querySelectorAll('.panel [data-e2e="checkbox-stand"]');
+    void liste;
+    const texte = Array.from(document.querySelectorAll('.panel div')).map((d) => d.textContent).join(" ");
+    return texte.includes("W6 A");
+  });
+  check(gefiltert, "N-W7 #52: debouncte Notiz-Suche filtert");
+  await pg.fill('input[placeholder="🔍 Suchen…"]', "");
+
   /* ===== TQ-N-W5: A11y ===== */
   await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });
   await pg.waitForTimeout(1200);

@@ -70,14 +70,14 @@
 
 ## F · Performance [51–60]
 51. ⚡ useMemo-Audit: teure Graph-/Welt-Berechnungen
-52. ⚡ Debounce Graph-/Notiz-Suche
+52. ⚡ Debounce Graph-/Notiz-Suche ✅ TQ-N-W7 (Notiz-Suche via useDebounce; Graph-Suche filtert on-Enter)
 53. ⚡ Canvas nur zeichnen wenn sichtbar (IntersectionObserver)
 54. ⚡ Bilder width/height gegen Layout-Shift
-55. ⚡ Passive Listener für scroll/touch
+55. ⚡ Passive Listener für scroll/touch ✅ TQ-N-W7 existiert (Audit: kein nicht-passiver scroll/touch/wheel-Listener; Universum-wheel bewusst passive:false für preventDefault)
 56. ⚡ Event-Listener-Cleanup-Audit (Rest)
 57. 🏗 requestIdleCallback für nicht-kritische Boot-Arbeit
 58. ⚡ localStorage-Writes drosseln
-59. ⚡ React.memo für schwere Listen-Items
+59. ⚡ React.memo für schwere Listen-Items ✅ TQ-N-W7 (NotizListItem memoisiert)
 60. ⚡ Lazy weiterer schwerer Welten-Views
 
 ## G · Mobile [61–70]

@@ -1,6 +1,7 @@
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
+import { useDebounce } from "../../../../hooks/useDebounce";
 import type { WissenNotiz, WissenOrdner } from "../../../../database/schema";
 import { fmtDate } from "../../../../utils/date";
 import {
@@ -52,6 +53,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 
   const [ansicht, setAnsicht] = useState<Ansicht>("liste");
   const [suche, setSuche] = useState("");
+  const sucheAktiv = useDebounce(suche); // neu #52: Tippen bleibt flüssig
   const [sortModus, setSortModus] = useState<"datum" | "titel" | "backlinks">("datum"); // neu #13
   const [ordnerFilter, setOrdnerFilter] = useState<WissenOrdner | "alle" | "favoriten" | "vorlagen">("alle");
   const [tagFilter, setTagFilter] = useState<string | null>(null);
@@ -72,7 +74,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
     else if (ordnerFilter !== "alle") liste = liste.filter((n) => n.ordner === ordnerFilter && !n.vorlage);
     else liste = liste.filter((n) => !n.vorlage);
     if (tagFilter) liste = liste.filter((n) => parseTags(n.inhalt).includes(tagFilter));
-    liste = sucheNotizen(liste, suche);
+    liste = sucheNotizen(liste, sucheAktiv); // neu #52: gefiltert mit verzögertem Wert
     // neu #13: Sortierung wählbar — Favoriten bleiben immer oben (500er #208)
     const echte = alle.filter((n) => !n.vorlage);
     const rang = (n: WissenNotiz) =>
@@ -85,7 +87,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
       const ra = rang(a), rb = rang(b);
       return sortModus === "datum" ? rb.localeCompare(ra) : ra.localeCompare(rb);
     });
-  }, [alle, ordnerFilter, tagFilter, suche, sortModus]);
+  }, [alle, ordnerFilter, tagFilter, sucheAktiv, sortModus]);
 
   const aktiv = alle.find((n) => n.id === aktivId) || null;
   const tags = useMemo(() => alleTags(alle.filter((n) => !n.vorlage)).slice(0, 14), [alle]);
@@ -267,30 +269,8 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               <option value="backlinks">🔗 Meist verlinkt</option>
             </select>
             {notizen.length ? notizen.map((n) => (
-              <div
-                key={n.id}
-                onClick={() => { setAktivId(n.id); setBearbeiten(false); }}
-                style={{
-                  padding: "8px 9px", borderRadius: 8, cursor: "pointer", marginBottom: 2,
-                  background: aktivId === n.id ? "var(--panel-2)" : "transparent",
-                }}
-              >
-                <div style={{ fontSize: 13, fontWeight: 550, display: "flex", gap: 6, alignItems: "center" }}>
-                  {n.favorit && <span style={{ fontSize: 11 }}>⭐</span>}
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.titel}</span>
-                  {(() => { const t = notizTyp(n); return t ? <span title={`Notiz-Typ: ${t}`} style={{ marginLeft: "auto", fontSize: 10, opacity: 0.7, whiteSpace: "nowrap" }}>{TYP_LABEL[t]}</span> : null; })()}
-                </div>
-                <div style={{ fontSize: 11, color: "var(--muted-c)" }}>
-                  {fmtDate(n.geaendert.slice(0, 10))}
-                  {/* 500er #205: Checkbox-Fortschritt am Listeneintrag */}
-                  {(() => {
-                    const done = (n.inhalt.match(/^\s*[-*] \[x\]/gim) ?? []).length;
-                    const offen = (n.inhalt.match(/^\s*[-*] \[ \]/gm) ?? []).length;
-                    const total = done + offen;
-                    return total > 0 ? <span style={{ marginLeft: 6, color: done === total ? "#34d399" : "inherit" }} data-e2e="checkbox-stand">☑ {done}/{total}</span> : null;
-                  })()}
-                </div>
-              </div>
+              <NotizListItem key={n.id} n={n} aktiv={aktivId === n.id}
+                onOpen={() => { setAktivId(n.id); setBearbeiten(false); }} />
             )) : (
               // neu #15: leerer Ordner → klare Aktion statt bloßem „0"
               <div style={{ textAlign: "center", padding: "20px 12px" }} data-e2e="ordner-leer">
@@ -679,3 +659,29 @@ function EditorToolbar({ notiz, alle, onUpdate, showToast }: {
     </div>
   );
 }
+
+/* neu #59: Memoisiertes Listen-Item — rendert nur neu, wenn sich seine
+ * eigene Notiz oder der Aktiv-Zustand ändert (nicht bei jeder Suche/Tastatureingabe
+ * in der Liste). Merklich flüssiger bei vielen Notizen. */
+const NotizListItem = memo(function NotizListItem({ n, aktiv, onOpen }: {
+  n: WissenNotiz; aktiv: boolean; onOpen: () => void;
+}) {
+  const t = notizTyp(n);
+  const done = (n.inhalt.match(/^\s*[-*] \[x\]/gim) ?? []).length;
+  const offen = (n.inhalt.match(/^\s*[-*] \[ \]/gm) ?? []).length;
+  const total = done + offen;
+  return (
+    <div onClick={onOpen}
+      style={{ padding: "8px 9px", borderRadius: 8, cursor: "pointer", marginBottom: 2, background: aktiv ? "var(--panel-2)" : "transparent" }}>
+      <div style={{ fontSize: 13, fontWeight: 550, display: "flex", gap: 6, alignItems: "center" }}>
+        {n.favorit && <span style={{ fontSize: 11 }}>⭐</span>}
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.titel}</span>
+        {t ? <span title={`Notiz-Typ: ${t}`} style={{ marginLeft: "auto", fontSize: 10, opacity: 0.7, whiteSpace: "nowrap" }}>{TYP_LABEL[t]}</span> : null}
+      </div>
+      <div style={{ fontSize: 11, color: "var(--muted-c)" }}>
+        {fmtDate(n.geaendert.slice(0, 10))}
+        {total > 0 ? <span style={{ marginLeft: 6, color: done === total ? "#34d399" : "inherit" }} data-e2e="checkbox-stand">☑ {done}/{total}</span> : null}
+      </div>
+    </div>
+  );
+});
