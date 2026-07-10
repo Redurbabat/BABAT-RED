@@ -19,6 +19,8 @@ const DROHNE_SVG = `
   <linearGradient id="dbody" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#6f8092"/><stop offset="0.5" stop-color="#465667"/><stop offset="1" stop-color="#2a3644"/></linearGradient>
   <linearGradient id="darm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4756"/><stop offset="1" stop-color="#232b36"/></linearGradient>
   <radialGradient id="dmot" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#0d1117"/></radialGradient>
+  <radialGradient id="dscrew" cx="0.35" cy="0.3" r="0.85"><stop offset="0" stop-color="#eef2f7"/><stop offset="0.55" stop-color="#94a3b8"/><stop offset="1" stop-color="#334155"/></radialGradient>
+  <pattern id="dcarbon" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="none"/><line x1="0" y1="0" x2="0" y2="9" stroke="#0b0f14" stroke-width="1.2" opacity="0.22"/><line x1="4.5" y1="0" x2="4.5" y2="9" stroke="#c7d2de" stroke-width="0.6" opacity="0.07"/></pattern>
   <filter id="dsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/></filter>
 </defs>
 <ellipse cx="200" cy="175" rx="130" ry="22" fill="#000" opacity="0.26" filter="url(#dsh)"/>
@@ -28,12 +30,35 @@ ${[[96, 70], [304, 70], [96, 230], [304, 230]].map(([x, y]) => `
   <circle cx="${x}" cy="${y}" r="46" fill="url(#rot)"/>
   <circle cx="${x}" cy="${y}" r="46" fill="none" stroke="#22d3ee" stroke-width="1.5" opacity="0.45"/>
   ${Array.from({ length: 5 }, (_, k) => { const a = (Math.PI * k) / 5; return `<ellipse cx="${x}" cy="${y}" rx="44" ry="5" fill="#d6f7fd" opacity="0.16" transform="rotate(${(a * 180 / Math.PI).toFixed(0)} ${x} ${y})"/>`; }).join("")}
-  <circle cx="${x}" cy="${y}" r="11" fill="url(#dmot)" stroke="#0e7490" stroke-width="2"/><circle cx="${x - 3}" cy="${y - 3}" r="3" fill="#7dd3fc" opacity="0.6"/>`).join("")}
+  <circle cx="${x}" cy="${y}" r="11" fill="url(#dmot)" stroke="#0e7490" stroke-width="2"/><circle cx="${x - 3}" cy="${y - 3}" r="3" fill="#7dd3fc" opacity="0.6"/>
+  ${Array.from({ length: 4 }, (_, s) => { const a = Math.PI / 4 + (s * Math.PI) / 2; return `<circle cx="${(x + Math.cos(a) * 7).toFixed(1)}" cy="${(y + Math.sin(a) * 7).toFixed(1)}" r="1.5" fill="url(#dscrew)"/>`; }).join("")}`).join("")}
+${[[96, 70], [304, 70], [96, 230], [304, 230]].map(([x, y]) => {
+  const dx = x - 200, dy = y - 150, len = Math.hypot(dx, dy);
+  const ox = (-dy / len) * 5, oy = (dx / len) * 5;
+  const ux = dx / len, uy = dy / len;
+  const led = y < 150 ? "#22c55e" : "#ef4444";
+  const lx = (200 + dx * 0.74 - ox).toFixed(1), ly = (150 + dy * 0.74 - oy).toFixed(1);
+  const fx = (x - uy * 9).toFixed(1), fy = (y + ux * 9).toFixed(1);
+  const gx = (x + uy * 9).toFixed(1), gy = (y - ux * 9).toFixed(1);
+  return `
+  <line x1="${(200 + ox).toFixed(1)}" y1="${(150 + oy).toFixed(1)}" x2="${(200 + dx * 0.7 + ox).toFixed(1)}" y2="${(150 + dy * 0.7 + oy).toFixed(1)}" stroke="#f97316" stroke-width="1.4" opacity="0.55" stroke-linecap="round"/>
+  <line x1="${(200 - ox).toFixed(1)}" y1="${(150 - oy).toFixed(1)}" x2="${(200 + dx * 0.7 - ox).toFixed(1)}" y2="${(150 + dy * 0.7 - oy).toFixed(1)}" stroke="#1e293b" stroke-width="1.4" opacity="0.5" stroke-linecap="round"/>
+  <line x1="${fx}" y1="${fy}" x2="${(Number(fx) - ux * 12).toFixed(1)}" y2="${(Number(fy) - uy * 12).toFixed(1)}" stroke="#0b1220" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+  <line x1="${gx}" y1="${gy}" x2="${(Number(gx) - ux * 12).toFixed(1)}" y2="${(Number(gy) - uy * 12).toFixed(1)}" stroke="#0b1220" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+  <circle cx="${lx}" cy="${ly}" r="5.5" fill="${led}" opacity="0.22"/>
+  <circle cx="${lx}" cy="${ly}" r="2.4" fill="${led}"/>
+  <circle cx="${(Number(lx) - 0.8).toFixed(1)}" cy="${(Number(ly) - 0.8).toFixed(1)}" r="0.9" fill="#fff" opacity="0.8"/>`;
+}).join("")}
 <rect x="162" y="116" width="76" height="68" rx="14" fill="url(#dbody)" stroke="#161d26" stroke-width="2" filter="url(#dsh)"/>
+<rect x="162" y="116" width="76" height="68" rx="14" fill="url(#dcarbon)"/>
 <rect x="170" y="120" width="60" height="10" rx="5" fill="#fff" opacity="0.22"/>
 <rect x="176" y="130" width="48" height="26" rx="4" fill="#16a34a"/><rect x="180" y="134" width="40" height="9" rx="2" fill="#052e14"/><circle cx="186" cy="150" r="2.2" fill="#4ade80"/><circle cx="196" cy="150" r="2.2" fill="#4ade80"/>
 <circle cx="200" cy="168" r="9" fill="#a78bfa"/><circle cx="197" cy="165" r="2.4" fill="#ede9fe"/>
 <circle cx="200" cy="198" r="14" fill="url(#dmot)" stroke="#f59e0b" stroke-width="3"/><circle cx="200" cy="198" r="6" fill="#f59e0b"/><circle cx="196" cy="194" r="2" fill="#fff" opacity="0.6"/>
+${[[167, 121], [233, 121], [167, 179], [233, 179]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="url(#dscrew)"/><circle cx="${x - 0.7}" cy="${y - 0.7}" r="0.7" fill="#fff" opacity="0.7"/>`).join("")}
+<path d="M233 123 L252 100" stroke="#0b1220" stroke-width="2.4" stroke-linecap="round"/><path d="M233 123 L252 100" stroke="#38bdf8" stroke-width="0.8" opacity="0.5"/><circle cx="253" cy="98" r="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+<path d="M170 176 Q200 188 230 176" fill="none" stroke="#fff" stroke-width="2" opacity="0.1"/>
+<path d="M200 111 Q216 112 224 118" fill="none" stroke="#e2f3ff" stroke-width="1.4" opacity="0.35"/>
 `;
 
 const DROHNE_POS: Record<string, { x: number; y: number }> = {

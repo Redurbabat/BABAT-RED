@@ -20,22 +20,36 @@ const ELEC_SVG = `
   <linearGradient id="pcb" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#1c7a42"/><stop offset="1" stop-color="#0f4d2b"/></linearGradient>
   <linearGradient id="ic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3948"/><stop offset="1" stop-color="#111a24"/></linearGradient>
   <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8fce"/><stop offset="1" stop-color="#0e5680"/></linearGradient>
+  <radialGradient id="via" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#3a2a12"/><stop offset="0.6" stop-color="#caa84a"/><stop offset="1" stop-color="#8a6c22"/></radialGradient>
+  <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.5" stop-color="#94a3b8"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+  <linearGradient id="ledBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fecaca" stop-opacity="0.55"/><stop offset="1" stop-color="#fecaca" stop-opacity="0"/></linearGradient>
   <filter id="esh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="2.5" stdDeviation="2" flood-color="#000" flood-opacity="0.4"/></filter>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <ellipse cx="200" cy="236" rx="152" ry="11" fill="#000" opacity="0.24" filter="url(#esh)"/>
 <rect x="30" y="40" width="340" height="170" rx="10" fill="url(#pcb)" stroke="#0a3a20" stroke-width="2"/>
 <rect x="34" y="44" width="332" height="8" rx="4" fill="#fff" opacity="0.06"/>
+<rect x="38" y="48" width="324" height="154" rx="7" fill="none" stroke="#dfe9c4" stroke-width="0.7" opacity="0.28" stroke-dasharray="2 3"/>
+<g stroke="#dfe9c4" stroke-width="0.7" opacity="0.22" stroke-linecap="round"><path d="M52,60 H90"/><path d="M300,190 H352"/><path d="M52,190 H92"/><path d="M310,60 H352"/></g>
 <g stroke="#cdb24e" stroke-width="2.4" fill="none" opacity="0.85" stroke-linecap="round"><path d="M90,110 H160 V70 H250"/><path d="M110,150 H230 V120 H300"/><path d="M90,110 V170 H170"/></g>
+<g stroke="#b89a3e" stroke-width="1.3" fill="none" opacity="0.7" stroke-linecap="round"><path d="M250,70 H300 V96 H322"/><path d="M300,120 V150 H340"/><path d="M160,70 V52"/><path d="M82,162 H118"/><path d="M96,162 H118 V126"/><path d="M255,84 V66"/><path d="M186,66 H255"/><path d="M300,150 V166"/></g>
 <g fill="#e6cf72">${Array.from({ length: 6 }, (_, i) => `<circle cx="${70 + i * 50}" cy="196" r="3.4"/><circle cx="${69 + i * 50}" cy="195" r="1.2" fill="#fffbe6"/>`).join("")}</g>
+<g fill="#e6cf72">${Array.from({ length: 5 }, (_, i) => `<circle cx="${118 + i * 46}" cy="70" r="2.6"/><circle cx="${117 + i * 46}" cy="69" r="0.9" fill="#fffbe6"/>`).join("")}</g>
+<g>${Array.from({ length: 7 }, (_, i) => `<circle cx="${62 + i * 46}" cy="98" r="3.1" fill="url(#via)"/><circle cx="${62 + i * 46}" cy="98" r="1.1" fill="#12331e"/>`).join("")}</g>
+<g fill="#0e3f23" opacity="0.5">${Array.from({ length: 10 }, (_, i) => `<circle cx="${48 + i * 33}" cy="180" r="1.1"/>`).join("")}</g>
 <g filter="url(#esh)">
-  <rect x="58" y="84" width="48" height="22" rx="11" fill="#facc15"/><rect x="60" y="87" width="40" height="5" rx="2" fill="#fff" opacity="0.4"/><rect x="56" y="90" width="6" height="12" rx="2" fill="#a16207"/>
+  <rect x="58" y="84" width="48" height="22" rx="11" fill="#facc15"/><rect x="60" y="87" width="40" height="5" rx="2" fill="#fff" opacity="0.4"/><rect x="56" y="90" width="6" height="12" rx="2" fill="#a16207"/><rect x="106" y="92" width="5" height="8" rx="1.5" fill="#a16207"/><path d="M62,95 h5 M64.5,92.5 v5" stroke="#7c1414" stroke-width="1.3" stroke-linecap="round"/><path d="M100,95 h5" stroke="#7c1414" stroke-width="1.3" stroke-linecap="round"/>
   <g><rect x="148" y="59" width="38" height="13" rx="6" fill="#d8c07a"/><rect x="155" y="59" width="4" height="13" fill="#a11d1d"/><rect x="163" y="59" width="4" height="13" fill="#7c1414"/><rect x="171" y="59" width="4" height="13" fill="#d97706"/></g>
   <rect x="118" y="126" width="22" height="36" rx="7" fill="url(#chip)"/><rect x="121" y="120" width="14" height="10" rx="2" fill="#93c5fd"/><rect x="120" y="129" width="4" height="30" fill="#fff" opacity="0.25"/>
   <rect x="68" y="148" width="28" height="28" rx="4" fill="#4ade80"/><circle cx="82" cy="162" r="6" fill="#0b3d16"/><rect x="70" y="150" width="24" height="4" fill="#bbf7d0" opacity="0.6"/>
-  <rect x="248" y="118" width="74" height="48" rx="6" fill="url(#ic)"/><rect x="256" y="126" width="58" height="20" rx="2" fill="#0a1622"/><text x="285" y="140" font-size="8" fill="#5b8db5" text-anchor="middle" font-family="monospace">MCU</text><g fill="#94a3b8">${Array.from({ length: 8 }, (_, i) => `<rect x="${254 + i * 8.2}" y="158" width="3" height="7" rx="1"/>`).join("")}</g>
-  <rect x="318" y="68" width="32" height="22" rx="4" fill="#86efac"/><circle cx="334" cy="79" r="5" fill="#166534"/>
+  <rect x="248" y="118" width="74" height="48" rx="6" fill="url(#ic)"/><rect x="256" y="126" width="58" height="20" rx="2" fill="#0a1622"/><circle cx="255" cy="125" r="1.8" fill="#334155"/><text x="285" y="140" font-size="8" fill="#5b8db5" text-anchor="middle" font-family="monospace">MCU U1</text><g fill="url(#pin)">${Array.from({ length: 8 }, (_, i) => `<rect x="${254 + i * 8.2}" y="166" width="3" height="7" rx="1"/>`).join("")}</g><g fill="url(#pin)">${Array.from({ length: 8 }, (_, i) => `<rect x="${254 + i * 8.2}" y="111" width="3" height="7" rx="1"/>`).join("")}</g><g fill="url(#pin)">${Array.from({ length: 5 }, (_, i) => `<rect x="240" y="${122 + i * 8.5}" width="8" height="3" rx="1"/><rect x="322" y="${122 + i * 8.5}" width="8" height="3" rx="1"/>`).join("")}</g>
+  <rect x="318" y="68" width="32" height="22" rx="4" fill="#86efac"/><circle cx="334" cy="79" r="5" fill="#166534"/><g fill="url(#pin)">${Array.from({ length: 3 }, (_, i) => `<rect x="${322 + i * 9}" y="88" width="3" height="6" rx="1"/>`).join("")}</g>
+  <g>${Array.from({ length: 4 }, (_, i) => `<rect x="${196 + i * 15}" y="176" width="9" height="5" rx="1" fill="#1e293b"/><rect x="${196 + i * 15}" y="176" width="9" height="1.6" fill="#475569"/>`).join("")}</g>
+  <rect x="150" y="92" width="11" height="6" rx="1" fill="#2a2f36"/><rect x="150" y="92" width="11" height="2" fill="#0b0e11"/><rect x="200" y="102" width="6" height="9" rx="1" fill="#8a6a2a"/><rect x="200" y="102" width="6" height="2.4" fill="#c79a3e"/><rect x="308" y="100" width="10" height="5" rx="1" fill="#7f1d1d"/>
 </g>
-<circle cx="255" cy="66" r="18" fill="url(#ledGlow)"/><circle cx="255" cy="66" r="12" fill="url(#ledg)"/><circle cx="251" cy="62" r="3" fill="#fff"/>
+<path d="M255,66 L330,40 L330,92 Z" fill="url(#ledBeam)" opacity="0.65"/>
+<circle cx="255" cy="66" r="24" fill="url(#ledGlow)" filter="url(#glow)"/><circle cx="255" cy="66" r="18" fill="url(#ledGlow)"/><circle cx="255" cy="66" r="12" fill="url(#ledg)"/><circle cx="251" cy="62" r="3" fill="#fff"/><circle cx="258" cy="70" r="1.4" fill="#fff" opacity="0.7"/>
+<g fill="#e8f0d8" opacity="0.85" font-size="7" font-family="monospace" text-anchor="middle"><text x="167" y="82">R1</text><text x="129" y="176">C1</text><text x="255" y="90">D1</text><text x="82" y="184">SW1</text><text x="82" y="118">BAT</text><text x="334" y="102">S1</text></g>
 `;
 const ELEC_POS: Record<string, { x: number; y: number }> = {
   board: { x: 50, y: 30 }, batterie: { x: 20, y: 40 }, netzteil: { x: 20, y: 68 },
