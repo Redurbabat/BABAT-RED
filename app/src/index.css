@@ -2560,6 +2560,58 @@ html[data-ecken="eckig"] .red-space-item { border-radius: 6px; }
   .dash-widget.ist-halb { flex-basis: 100%; }
 }
 
+/* ☰ Drag&Drop-Sortierung im Bearbeiten-Modus (500er #3) */
+.dash-widget.wird-gezogen {
+  opacity: 0.5;
+  outline: 2px dashed rgba(148, 163, 184, 0.6);
+  outline-offset: 4px;
+}
+
+/* ◱ Dichte-Modus „kompakt" (500er #5) */
+.dash-widgets.ist-dicht { gap: 10px; }
+.dash-widgets.ist-dicht .dash-widget { font-size: 0.94em; }
+.dash-widgets.ist-dicht .wow-stat,
+.dash-widgets.ist-dicht .wow-card { padding: 12px; }
+
+/* 🔌 Netzstatus-Chip im Dashboard-Kopf (500er #18) */
+.wow-netz-chip {
+  margin-left: 10px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+.wow-netz-chip.ist-offline {
+  border-color: rgba(248, 113, 113, 0.6);
+  background: rgba(248, 113, 113, 0.12);
+}
+
+/* 🗓 Datum-Umschalter Deutsch/Kurmancî (500er #2) */
+.wow-datum-toggle {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted rgba(148, 163, 184, 0.6);
+  text-underline-offset: 3px;
+}
+
+/* 🧯 Widget-Fehlerkarte (500er #10) */
+.widget-fehlerkarte {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  background: rgba(248, 113, 113, 0.08);
+}
+.widget-fehlerkarte strong { font-size: 13px; }
+.widget-fehlerkarte p { margin: 6px 0 10px; font-size: 12px; opacity: 0.7; }
+
 /* ---------- ⊞ App-Grid-Navigation (RED OS S6) ---------- */
 .red-grid-knopf {
   position: fixed;

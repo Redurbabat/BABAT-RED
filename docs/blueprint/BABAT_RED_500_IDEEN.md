@@ -8,15 +8,15 @@
 
 ## A · Dashboard & Heute (1–25)
 1. ⚡ Widget „Nächste 3 Aktionen" aus RED Path direkt aufs Dashboard ✅ W1
-2. ⚡ Begrüßung mit Tagesphase („Guten Morgen, Redur") + Datum in Kurmancî umschaltbar
-3. ⚡ Widget-Reihenfolge per Drag&Drop (heute ↑↓-Buttons)
-4. ⚡ „Fokus des Tages" manuell pinnen (1 Aufgabe groß)
-5. ⚡ Dashboard-Dichte-Modus: kompakt/komfortabel
+2. ⚡ Begrüßung mit Tagesphase („Guten Morgen, Redur") + Datum in Kurmancî umschaltbar ✅ TC-W1
+3. ⚡ Widget-Reihenfolge per Drag&Drop (heute ↑↓-Buttons) ✅ TC-W1
+4. ⚡ „Fokus des Tages" manuell pinnen (1 Aufgabe groß) ✅ TC-W1
+5. ⚡ Dashboard-Dichte-Modus: kompakt/komfortabel ✅ TC-W1
 6. ⚡ Widget „Zuletzt besucht" (letzte 5 Tabs) ✅ W1
 7. ⚡ Uhr/Countdown-Widget zur nächsten Prüfung/Termin ✅ W1
 8. 🏗 Morgen-Vorschau: „So sieht morgen aus" (Termine+fällig) abends ab 18 Uhr
 9. ⚡ Konfetti nur bei echten Meilensteinen (LifeScore-Stufe, 100-Wörter)
-10. ⚡ Widget-Fehlerrahmen: kaputtes Widget zeigt Fehlerkarte statt Leere (ErrorBoundary je Widget)
+10. ⚡ Widget-Fehlerrahmen: kaputtes Widget zeigt Fehlerkarte statt Leere (ErrorBoundary je Widget) ✅ TC-W1
 11. 🏗 „Wochen-Radar": 7-Tage-Balken je Lebensbereich (Lernen/Finanzen/Health)
 12. ⚡ Zitat-Widget aus Vanilla-ZITATE[] auch in React (Tag-des-Jahres) ✅ W1 (alle 72 Zitate)
 13. ⚡ Schnellerfassung: auch Termin (Datum-Parser „morgen 14:00")
@@ -24,7 +24,7 @@
 15. ⚡ Widget „Offene Entscheidungen" (Decision Journal zählt) ✅ W1
 16. ⚡ Klick auf Status-Kachel springt in den Bereich (überall konsistent) ✅ existiert
 17. 🏗 Dashboard-Profile: „Morgen"/„Arbeit"/„Abend" umschaltbare Widget-Sets
-18. ⚡ Netzstatus-Chip (offline/online, SW-Version) im Footer
+18. ⚡ Netzstatus-Chip (offline/online, SW-Version) im Footer ✅ TC-W1
 19. ⚡ „Heute gelernt"-Zusammenfassung abends (Wörter/Karten/Minuten)
 20. 🏗 Wetter: 3-Tage-Verlauf + Regenwarnung für Baustelle
 21. ⚡ Backup-Widget: letzte Auto-Backup-Zeit (IDB) zusätzlich anzeigen ✅ existiert (Snapshot-Zeile)

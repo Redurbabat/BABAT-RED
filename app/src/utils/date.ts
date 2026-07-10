@@ -20,3 +20,14 @@ export function fmtDate(d: string): string {
 export function weekday(d: string): string {
   return new Date(d).toLocaleDateString("de-DE", { weekday: "long" });
 }
+
+const KU_MONATE = ["Çile", "Sibat", "Adar", "Nîsan", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Berfanbar"];
+const KU_WOCHENTAGE = ["Yekşem", "Duşem", "Sêşem", "Çarşem", "Pêncşem", "În", "Şemî"];
+
+/** Datum in Kurmancî („Pêncşem, 10. Tîrmeh 2026") — 500er #2.
+ * T12:00 verhindert, dass der UTC-Parser über die Tagesgrenze rutscht. */
+export function fmtDateKu(d: string): string {
+  if (!d) return "";
+  const dt = new Date(d + "T12:00:00");
+  return `${KU_WOCHENTAGE[dt.getDay()]}, ${dt.getDate()}. ${KU_MONATE[dt.getMonth()]} ${dt.getFullYear()}`;
+}
