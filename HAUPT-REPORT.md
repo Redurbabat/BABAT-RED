@@ -69,6 +69,11 @@ fortsetzbar, ist die von der Infra-Phase geforderte Wissensgrundlage). Datei:
   Ruflo-Übernahme/Ablehnung-Tabelle (Server-Runtime/Cloud-State abgelehnt = Boden).
   Beschreibend (Ist-Stand aus brain/agents/*.md + agents.ts + RedCeoService), bricht
   keinen Agenten, reine Doku.
-- **Nächster Schritt (eigene Wellen):** Phase 2 (Knowledge-Base-Index `docs/RED_KNOWLEDGE_BASE.md`
-  + graphify-Wiki-Pflege), dann Phase 3 (CI/gitleaks-Workflows schreiben), Phase 4 (MCP
-  prüfen/erweitern + RAG-Ausbau).
+### Aufgabe 2 · Phase 2 — Knowledge Base (✅ Kern umgesetzt)
+- `docs/RED_KNOWLEDGE_BASE.md`: eine kuratierte Tür zu allem Wissen — Handoff-Reihenfolge,
+  Operating Manual als Herzstück, Architektur, Bereichs-Wissen, Blaupausen/Roadmap,
+  generierter Code-Wiki (graphify + GitNexus, EIN Wiki), 10k-Wissensbasis-Assets,
+  Testing. Alle ~30 Links gegen den echten Baum geprüft (kein Dead-Link). Verlinkt nur.
+- **Nächster Schritt (eigene Wellen):** Phase 3 (CI/gitleaks-Workflow-Dateien schreiben,
+  lokale Kadenz dokumentieren — Aktivierung = Betreiber-Klick), Phase 4 (MCP prüfen/
+  erweitern + RAG-Ausbau).

@@ -114,6 +114,13 @@ der statische graphify-Wiki + Markdown-Dokus decken es lokal-first ab.
 **Empfehlung Phase 2:** Knowledge-Base-Index + graphify-Wiki-Pflege + Doku-Lücken. Reine
 Doku/Artefakte, kein Risiko.
 
+**✅ Status Phase 2 (Kern umgesetzt):** `docs/RED_KNOWLEDGE_BASE.md` — die eine kuratierte
+Tür: Handoff-Reihenfolge, Denk-/Arbeitsmodell (Operating Manual als Herzstück),
+Architektur, Bereichs-Wissen, Blaupausen/Roadmap, generierter Code-Wiki (graphify +
+GitNexus, EIN Wiki), 10k-Wissensbasis-Assets, Testing/Qualität. Alle Links gegen den
+echten Baum geprüft. Verlinkt nur (keine zweite Quelle). Offen/optional: einzelne
+Modul-Dokus, wo sie fehlen, additiv nachtragen und hier einhängen.
+
 ---
 
 ## Phase 3 — GitHub Actions + Tests + Qualitätssicherung
