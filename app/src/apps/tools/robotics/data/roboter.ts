@@ -11,28 +11,43 @@ const T = (
 
 const RAD = Math.PI / 2;
 
-/* 🖼 Selbst gezeichnete Roboter-Illustration (Frontansicht, kein Foto). */
+/* 🖼 Selbst gezeichnete Roboter-Illustration (Frontansicht, realistisch schattiert,
+ * metallischer Look mit Glanzlichtern, leuchtenden Augen und Fugen, kein Foto). */
 const ROBO_SVG = `
 <defs>
-  <linearGradient id="rmet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
-  <linearGradient id="rtor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8c2ce"/><stop offset="1" stop-color="#7d8896"/></linearGradient>
-  <radialGradient id="auge" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#7ff0ff"/><stop offset="1" stop-color="#0891b2"/></radialGradient>
+  <linearGradient id="rmet" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#f4f8fc"/><stop offset="0.5" stop-color="#c8d1dc"/><stop offset="1" stop-color="#7c8794"/></linearGradient>
+  <linearGradient id="rtor" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#d3dbe4"/><stop offset="0.55" stop-color="#a3aeba"/><stop offset="1" stop-color="#6b7682"/></linearGradient>
+  <radialGradient id="auge" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#7ff0ff"/><stop offset="1" stop-color="#0663a0"/></radialGradient>
+  <radialGradient id="augGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#7ff0ff" stop-opacity="0.7"/><stop offset="1" stop-color="#7ff0ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rpanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+  <radialGradient id="rrad" cx="0.5" cy="0.4" r="0.6"><stop offset="0.55" stop-color="#2b3340"/><stop offset="1" stop-color="#0d1016"/></radialGradient>
+  <filter id="rsh" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity="0.4"/></filter>
 </defs>
-<ellipse cx="200" cy="278" rx="110" ry="16" fill="#000" opacity="0.28"/>
-<line x1="200" y1="44" x2="200" y2="26" stroke="#64748b" stroke-width="4"/><circle cx="200" cy="22" r="7" fill="#38bdf8"/>
-<rect x="150" y="46" width="100" height="78" rx="18" fill="url(#rmet)" stroke="#64748b" stroke-width="2"/>
-<rect x="166" y="70" width="68" height="30" rx="12" fill="#1f2937"/>
-<circle cx="186" cy="85" r="10" fill="url(#auge)"/><circle cx="214" cy="85" r="10" fill="url(#auge)"/>
-<circle cx="152" cy="110" r="4" fill="#0ea5e9"/><circle cx="248" cy="110" r="4" fill="#7dd3fc"/>
-<rect x="140" y="128" width="120" height="104" rx="16" fill="url(#rtor)" stroke="#64748b" stroke-width="2"/>
-<rect x="164" y="146" width="72" height="30" rx="5" fill="#a78bfa"/>
-<rect x="164" y="184" width="72" height="30" rx="5" fill="#8b5cf6"/>
-<circle cx="182" cy="199" r="7" fill="#c4b5fd"/><rect x="200" y="192" width="30" height="14" rx="3" fill="#6d28d9"/>
-<rect x="104" y="132" width="26" height="92" rx="12" fill="url(#rmet)" stroke="#64748b" stroke-width="2"/>
-<rect x="270" y="132" width="26" height="92" rx="12" fill="url(#rmet)" stroke="#64748b" stroke-width="2"/>
-<circle cx="117" cy="232" r="14" fill="#f59e0b"/><circle cx="283" cy="232" r="14" fill="#f59e0b"/>
-<g><circle cx="164" cy="248" r="26" fill="#1f2937" stroke="#f97316" stroke-width="4"/><circle cx="164" cy="248" r="10" fill="#f97316"/></g>
-<g><circle cx="236" cy="248" r="26" fill="#1f2937" stroke="#f97316" stroke-width="4"/><circle cx="236" cy="248" r="10" fill="#f97316"/></g>
+<ellipse cx="200" cy="280" rx="112" ry="14" fill="#000" opacity="0.3" filter="url(#rsh)"/>
+<g filter="url(#rsh)">
+  <line x1="200" y1="44" x2="200" y2="24" stroke="#8090a0" stroke-width="4"/><circle cx="200" cy="20" r="8" fill="#38bdf8"/><circle cx="200" cy="20" r="14" fill="url(#augGlow)"/>
+  <!-- Arme (hinter dem Rumpf) -->
+  <rect x="104" y="132" width="26" height="92" rx="13" fill="url(#rmet)" stroke="#5b6675" stroke-width="1.5"/><rect x="270" y="132" width="26" height="92" rx="13" fill="url(#rmet)" stroke="#5b6675" stroke-width="1.5"/>
+  <circle cx="117" cy="228" r="15" fill="url(#rmet)" stroke="#5b6675" stroke-width="1.5"/><circle cx="283" cy="228" r="15" fill="url(#rmet)" stroke="#5b6675" stroke-width="1.5"/>
+  <!-- Kopf -->
+  <rect x="150" y="46" width="100" height="78" rx="20" fill="url(#rmet)" stroke="#5b6675" stroke-width="2"/>
+  <rect x="158" y="52" width="84" height="16" rx="8" fill="#fff" opacity="0.35"/>
+  <rect x="164" y="68" width="72" height="34" rx="14" fill="#0f1622"/>
+  <circle cx="186" cy="85" r="12" fill="url(#augGlow)"/><circle cx="214" cy="85" r="12" fill="url(#augGlow)"/>
+  <circle cx="186" cy="85" r="8.5" fill="url(#auge)"/><circle cx="214" cy="85" r="8.5" fill="url(#auge)"/>
+  <circle cx="183" cy="82" r="2.4" fill="#fff"/><circle cx="211" cy="82" r="2.4" fill="#fff"/>
+  <rect x="176" y="110" width="48" height="6" rx="3" fill="#64748b"/>
+  <circle cx="152" cy="112" r="4" fill="#0ea5e9"/><circle cx="248" cy="112" r="4" fill="#7dd3fc"/>
+  <!-- Rumpf -->
+  <rect x="138" y="128" width="124" height="106" rx="18" fill="url(#rtor)" stroke="#5b6675" stroke-width="2"/>
+  <rect x="146" y="134" width="108" height="12" rx="6" fill="#fff" opacity="0.3"/>
+  <rect x="164" y="148" width="72" height="30" rx="5" fill="url(#rpanel)"/><rect x="168" y="152" width="64" height="6" rx="3" fill="#fff" opacity="0.3"/>
+  <rect x="164" y="186" width="72" height="30" rx="5" fill="#7c3aed"/><circle cx="182" cy="201" r="7" fill="#c4b5fd"/><rect x="198" y="194" width="32" height="14" rx="3" fill="#5b21b6"/>
+  <circle cx="146" cy="230" r="2.4" fill="#5b6675"/><circle cx="254" cy="230" r="2.4" fill="#5b6675"/>
+  <!-- Räder -->
+  <circle cx="164" cy="248" r="27" fill="url(#rrad)" stroke="#f97316" stroke-width="4"/><circle cx="164" cy="248" r="11" fill="#f59e0b"/><circle cx="159" cy="243" r="3" fill="#fff" opacity="0.5"/>
+  <circle cx="236" cy="248" r="27" fill="url(#rrad)" stroke="#f97316" stroke-width="4"/><circle cx="236" cy="248" r="11" fill="#f59e0b"/><circle cx="231" cy="243" r="3" fill="#fff" opacity="0.5"/>
+</g>
 `;
 
 const ROBO_POS: Record<string, { x: number; y: number }> = {

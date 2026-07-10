@@ -11,26 +11,29 @@ const T = (
 
 const RAD = Math.PI / 2;
 
-/* 🖼 Selbst gezeichnete Quadcopter-Illustration (Draufsicht, kein Foto). */
+/* 🖼 Selbst gezeichnete Quadcopter-Illustration (Draufsicht, realistisch: drehende
+ * Rotoren als Bewegungsunschärfe, glänzender Körper, LED-Arme, kein Foto). */
 const DROHNE_SVG = `
 <defs>
-  <radialGradient id="rot" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#67e8f9" stop-opacity="0.5"/><stop offset="0.7" stop-color="#22d3ee" stop-opacity="0.18"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
-  <linearGradient id="dbody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6b7f"/><stop offset="1" stop-color="#33404f"/></linearGradient>
+  <radialGradient id="rot" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#a5f3fc" stop-opacity="0.6"/><stop offset="0.6" stop-color="#22d3ee" stop-opacity="0.22"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+  <linearGradient id="dbody" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#6f8092"/><stop offset="0.5" stop-color="#465667"/><stop offset="1" stop-color="#2a3644"/></linearGradient>
+  <linearGradient id="darm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d4756"/><stop offset="1" stop-color="#232b36"/></linearGradient>
+  <radialGradient id="dmot" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#0d1117"/></radialGradient>
+  <filter id="dsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/></filter>
 </defs>
-<ellipse cx="200" cy="160" rx="120" ry="20" fill="#000" opacity="0.28"/>
-<g stroke="#2b333f" stroke-width="14" stroke-linecap="round"><line x1="200" y1="150" x2="96" y2="70"/><line x1="200" y1="150" x2="304" y2="70"/><line x1="200" y1="150" x2="96" y2="230"/><line x1="200" y1="150" x2="304" y2="230"/></g>
+<ellipse cx="200" cy="175" rx="130" ry="22" fill="#000" opacity="0.26" filter="url(#dsh)"/>
+<g stroke="url(#darm)" stroke-width="16" stroke-linecap="round"><line x1="200" y1="150" x2="96" y2="70"/><line x1="200" y1="150" x2="304" y2="70"/><line x1="200" y1="150" x2="96" y2="230"/><line x1="200" y1="150" x2="304" y2="230"/></g>
+<g stroke="#7dd3fc" stroke-width="2.5" opacity="0.55"><line x1="200" y1="150" x2="96" y2="70"/><line x1="200" y1="150" x2="304" y2="70"/></g>
 ${[[96, 70], [304, 70], [96, 230], [304, 230]].map(([x, y]) => `
-  <circle cx="${x}" cy="${y}" r="44" fill="url(#rot)"/>
-  <circle cx="${x}" cy="${y}" r="44" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.5"/>
-  <ellipse cx="${x}" cy="${y}" rx="42" ry="7" fill="#bff0f8" opacity="0.4"/>
-  <ellipse cx="${x}" cy="${y}" rx="7" ry="42" fill="#bff0f8" opacity="0.4"/>
-  <circle cx="${x}" cy="${y}" r="9" fill="#1f2937" stroke="#0e7490" stroke-width="2"/>`).join("")}
-<rect x="164" y="118" width="72" height="64" rx="12" fill="url(#dbody)" stroke="#1f2733" stroke-width="2"/>
-<rect x="176" y="128" width="48" height="26" rx="4" fill="#22c55e"/>
-<rect x="182" y="133" width="36" height="8" rx="2" fill="#0b3d16"/>
-<circle cx="200" cy="168" r="9" fill="#a78bfa"/>
-<circle cx="200" cy="196" r="13" fill="#1f2937" stroke="#f59e0b" stroke-width="3"/>
-<circle cx="200" cy="196" r="5" fill="#f59e0b"/>
+  <circle cx="${x}" cy="${y}" r="46" fill="url(#rot)"/>
+  <circle cx="${x}" cy="${y}" r="46" fill="none" stroke="#22d3ee" stroke-width="1.5" opacity="0.45"/>
+  ${Array.from({ length: 5 }, (_, k) => { const a = (Math.PI * k) / 5; return `<ellipse cx="${x}" cy="${y}" rx="44" ry="5" fill="#d6f7fd" opacity="0.16" transform="rotate(${(a * 180 / Math.PI).toFixed(0)} ${x} ${y})"/>`; }).join("")}
+  <circle cx="${x}" cy="${y}" r="11" fill="url(#dmot)" stroke="#0e7490" stroke-width="2"/><circle cx="${x - 3}" cy="${y - 3}" r="3" fill="#7dd3fc" opacity="0.6"/>`).join("")}
+<rect x="162" y="116" width="76" height="68" rx="14" fill="url(#dbody)" stroke="#161d26" stroke-width="2" filter="url(#dsh)"/>
+<rect x="170" y="120" width="60" height="10" rx="5" fill="#fff" opacity="0.22"/>
+<rect x="176" y="130" width="48" height="26" rx="4" fill="#16a34a"/><rect x="180" y="134" width="40" height="9" rx="2" fill="#052e14"/><circle cx="186" cy="150" r="2.2" fill="#4ade80"/><circle cx="196" cy="150" r="2.2" fill="#4ade80"/>
+<circle cx="200" cy="168" r="9" fill="#a78bfa"/><circle cx="197" cy="165" r="2.4" fill="#ede9fe"/>
+<circle cx="200" cy="198" r="14" fill="url(#dmot)" stroke="#f59e0b" stroke-width="3"/><circle cx="200" cy="198" r="6" fill="#f59e0b"/><circle cx="196" cy="194" r="2" fill="#fff" opacity="0.6"/>
 `;
 
 const DROHNE_POS: Record<string, { x: number; y: number }> = {
