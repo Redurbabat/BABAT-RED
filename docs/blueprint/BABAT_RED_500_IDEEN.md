@@ -496,26 +496,26 @@
 451. ⚡ Lexikon-Fetch: AbortController bei Sprachwechsel (Doppel-Ladungen sparen)
 452. 🏗 Listen-Virtualisierung ab 200 Einträgen (eigener Mini-Windower, keine Dependency)
 453. ⚡ Bilder/Assets: loading=lazy-Audit
-454. ⚡ Debounce der Wörterbuch-Suche (150 ms) — Tipp-Ruckeln weg
+454. ⚡ Debounce der Wörterbuch-Suche (150 ms) — Tipp-Ruckeln weg ✅ TQ-W3 (useDebounce-Hook, EINE Quelle)
 455. 🏗 Web-Worker für editDistance-Massenläufe (Reader-Quote bei Riesentexten)
 456. ⚡ Canvas devicePixelRatio-Audit (alle Welten scharf auf Retina) ✅teilweise
-457. ⚡ Chunk-Analyse-Skript in tools/ (größte Module listen)
+457. ⚡ Chunk-Analyse-Skript in tools/ (größte Module listen) ✅ TQ-W3 (tools/perf/chunk-analyse.mjs)
 458. 🏗 Route-Preload: Hover über Nav lädt lazy-Chunk vor
 459. ⚡ prefers-reduced-motion: Audit-Liste abarbeiten (alle Animationen)
 460. ⚡ Kontrast-Audit der Chips (WCAG AA) — 3 schwächste fixen
 461. 🏗 Vollständige Tastatur-Bedienung im Lern-Graph (Pfeile zwischen Knoten)
 462. ⚡ Touch-Ziele ≥44px-Audit mobile (schlimmste 5 fixen)
-463. ⚡ iOS-Safari-Test-Checkliste dokumentieren (Nutzer testet, RED kann nicht)
+463. ⚡ iOS-Safari-Test-Checkliste dokumentieren (Nutzer testet, RED kann nicht) ✅ TQ-W3 (docs/testing/RED_IOS_CHECKLISTE.md)
 464. 🏗 Offline-Banner + Warteschlange für KI-Aufrufe (später senden? nein — nur Hinweis)
 465. ⚡ Fehler-Boundary um jeden Tab-Render (eine kaputte View killt nie die Shell) ✅ existiert (ViewErrorBoundary)
-466. ⚡ console.error-Sammler in Fehler-Log auch für Warnungen (Schalter)
-467. 🏗 Startzeit-Budget: Boot-Marker messen (performance.mark) + Anzeige im Leistungs-Panel
+466. ⚡ console.error-Sammler in Fehler-Log auch für Warnungen (Schalter) ✅ TQ-W3 (Opt-in, error+warn)
+467. 🏗 Startzeit-Budget: Boot-Marker messen (performance.mark) + Anzeige im Leistungs-Panel ✅ TQ-W3 (Historie 7, Ampel-Farbe)
 468. ⚡ JSON.parse-try/catch-Audit (alle localStorage-Reads) — Rest fixen
-469. ⚡ Doppel-Render-Audit: React.StrictMode lokal aktivieren + Effekte prüfen (dev-only)
+469. ⚡ Doppel-Render-Audit: React.StrictMode lokal aktivieren + Effekte prüfen (dev-only) ✅ existiert (main.tsx rendert schon in <StrictMode>)
 470. 🏗 Bild-Sprites für Emoji-lastige Canvas-Welten (weniger Text-Rendering)
-471. ⚡ Safe-Area-Audit unten (Home-Indicator überlappt nichts)
+471. ⚡ Safe-Area-Audit unten (Home-Indicator überlappt nichts) ✅ TQ-W3 (Toast auf safe-area-inset-bottom; Nav-Leiste hatte es schon)
 472. ⚡ Formular-Enter-Verhalten konsistent (submit vs Zeile)
-473. 🏗 E2E: Mobile-Viewport-Durchlauf (390px) für Top-10-Tabs
+473. 🏗 E2E: Mobile-Viewport-Durchlauf (390px) für Top-10-Tabs ✅ TQ-W3 (in tools/e2e/team-quality.mjs, prüft Überlauf)
 474. ⚡ Lighthouse-Lauf dokumentieren + 3 schnellste Gewinne umsetzen
 475. ⚡ Version+Build-Datum im Fußbereich der Einstellungen ✅prüfen/ausbauen
 

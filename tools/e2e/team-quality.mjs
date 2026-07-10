@@ -191,6 +191,53 @@ async function main() {
   await pg.waitForTimeout(1500);
   check(await pg.locator('[data-e2e="singularity-erklaerung"]').count() === 1, "W2 #241: Singularity-Erklär-Karte");
 
+  /* ===== TQ-W3: Performance / A11y / Mobile ===== */
+  // W3 #467: Boot-Zeit wurde gemessen und gespeichert
+  const bootOk = await pg.evaluate(() => {
+    try {
+      const z = JSON.parse(localStorage.getItem("redOs.bootZeiten") ?? "[]");
+      return Array.isArray(z) && z.length > 0 && typeof z[0].ms === "number";
+    } catch { return false; }
+  });
+  check(bootOk, "W3 #467: Boot-Zeit gemessen (redOs.bootZeiten)");
+
+  // W3 #467: Leistungs-Panel zeigt die Startzeit
+  await pg.goto(`${base}#/settings/leistung`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+  check(await pg.locator('[data-e2e="boot-zeit"]').count() === 1, "W3 #467: Startzeit-Karte im Leistungs-Panel");
+
+  // W3 #466: console.error-Sammler (Opt-in) zeichnet auf
+  await pg.goto(`${base}#/settings/fehlerlog`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+  await pg.locator('[data-e2e="konsole-schalter"]').check();
+  await pg.evaluate(() => console.error("TQ-Testfehler"));
+  await pg.waitForTimeout(300);
+  const konsoleOk = await pg.evaluate(() => {
+    const log = JSON.parse(localStorage.getItem("redOs.fehlerLog") ?? "[]");
+    return log.some((e) => e.art === "konsole" && e.text.includes("TQ-Testfehler"));
+  });
+  check(konsoleOk, "W3 #466: console.error landet im Fehler-Log (Opt-in)");
+  await pg.locator('[data-e2e="konsole-schalter"]').uncheck();
+
+  // W3 #473: Mobile-Viewport-Durchlauf (390px) — Top-Tabs ohne horizontales Scrollen
+  await pg.setViewportSize({ width: 390, height: 844 });
+  const MOBILE_TABS = [
+    "dashboard", "knowledge/wissen", "learning/lexis", "finance/finanzen", "health/gesundheit",
+    "projects/kalender", "settings/leistung", "knowledge/wissensgraph", "metro", "dashboard/singularity",
+  ];
+  let mobileFehler = 0;
+  for (const tab of MOBILE_TABS) {
+    await pg.goto(`${base}#/${tab}`, { waitUntil: "load" });
+    await pg.waitForTimeout(900);
+    const { leer, hscroll } = await pg.evaluate(() => ({
+      leer: (document.getElementById("root")?.textContent ?? "").length < 50,
+      hscroll: document.documentElement.scrollWidth > window.innerWidth + 2,
+    }));
+    if (leer || hscroll) { mobileFehler++; check(false, `W3 #473: ${tab} @390px ${leer ? "leer" : "scrollt horizontal"}`); }
+  }
+  check(mobileFehler === 0, `W3 #473: ${MOBILE_TABS.length} Tabs @390px ohne Überlauf`);
+  await pg.setViewportSize({ width: 1280, height: 800 });
+
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
 
   await browser.close();
