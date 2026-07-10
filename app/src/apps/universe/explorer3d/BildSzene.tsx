@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import type { SzeneModell } from "./typen";
@@ -46,6 +46,10 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
   }, [alleMitBild]);
   const pick = pickId ? modell.teile.find((t) => t.id === pickId) ?? null : null;
   const buehne = useMemo(() => baueBuehne(akzent), [akzent]);
+  // Gesamtzahl je Szene festhalten, damit der Werkstätten-Hub „X/Y" zeigen kann (Welle 11 #37).
+  useEffect(() => {
+    try { localStorage.setItem(`${szeneKey}.total`, String(alleMitBild.length)); } catch { /* egal */ }
+  }, [szeneKey, alleMitBild.length]);
   const fertig = alleMitBild.length > 0 && alleMitBild.every((t) => entdeckt.has(t.id));
 
   const oeffne = (id: string | null) => {

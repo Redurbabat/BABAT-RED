@@ -46,7 +46,7 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 34. 🎓 Bauteil-Fakten als Lernkarte übernehmen
 35. 🎓 „Merken"-Stern je Bauteil ✅ W3
 36. 🎓 Bauteil des Tages je Szene ✅ W6
-37. 🎓 Tools-Übersichts-Widget im Dashboard
+37. 🎓 Tools-Übersicht: Entdeckt-Fortschritt je Welt im Werkstätten-/Tech-Labs-Hub ✅ W11
 38. 🎓 „Alles gelernt"-Abzeichen je Welt (🏅 in der Leiste) ✅ W7
 39. 🎓 Fakten-Kopieren-Knopf ✅ W3
 40. 🎓 Szene-übergreifende Suche über alle Bauteile
