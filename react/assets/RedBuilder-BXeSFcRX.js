@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:react/assets/RedBuilder-BXeSFcRX.js
 import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-D8IQLwh6.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+========
+import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-BO0Wy60r.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+>>>>>>>> origin/main:react/assets/RedBuilder-BtYMvCeU.js
 <defs>
   <linearGradient id="bhimmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243449"/><stop offset="1" stop-color="#0d1524"/></linearGradient>
   <linearGradient id="beton" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3cad4"/><stop offset="1" stop-color="#868e9a"/></linearGradient>
@@ -11,6 +15,16 @@ import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./v
   <filter id="bsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="1" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity="0.4"/></filter>
 </defs>
 <rect x="16" y="20" width="368" height="200" rx="8" fill="url(#bhimmel)"/>
+<!-- bb Himmel-Deko: Sonne + Wolken (hinter den Zonen) -->
+<defs>
+  <radialGradient id="bbsonne" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff4c2"/><stop offset="0.6" stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b00"/></radialGradient>
+  <linearGradient id="bbtrommel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+</defs>
+<circle cx="354" cy="42" r="20" fill="url(#bbsonne)"/><circle cx="354" cy="42" r="9" fill="#fde68a" opacity="0.9"/>
+<g fill="#3b4a63" opacity="0.5">
+  <ellipse cx="120" cy="40" rx="18" ry="7"/><ellipse cx="134" cy="36" rx="12" ry="8"/><ellipse cx="106" cy="38" rx="10" ry="6"/>
+  <ellipse cx="250" cy="32" rx="16" ry="6"/><ellipse cx="262" cy="29" rx="11" ry="7"/>
+</g>
 <rect x="16" y="196" width="368" height="24" fill="#3a4632"/><rect x="16" y="196" width="368" height="4" fill="#4d5b40" opacity="0.7"/>
 <!-- Boden-Schatten unter den Zonen -->
 <ellipse cx="70" cy="196" rx="52" ry="7" fill="#000" opacity="0.28"/><ellipse cx="212" cy="197" rx="60" ry="7" fill="#000" opacity="0.3"/><ellipse cx="342" cy="196" rx="40" ry="6" fill="#000" opacity="0.26"/>
@@ -78,5 +92,72 @@ import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./v
   <rect x="150" y="200" width="120" height="6" rx="1" fill="url(#bwarn)" opacity="0.92"/>
   ${Array.from({length:4},(e,t)=>`<rect x="${152+t*38}" y="200" width="3" height="14" fill="#b91c1c"/><rect x="${152+t*38}" y="200" width="3" height="4" fill="#fca5a5"/>`).join(``)}
   <rect x="30" y="188" width="46" height="4" rx="1" fill="url(#bwarn)" opacity="0.85"/>
+</g>
+<!-- bb Bauschild (Himmel-Ecke links) -->
+<g filter="url(#bsh)">
+  <rect x="36" y="30" width="52" height="30" rx="2" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+  <rect x="36" y="30" width="52" height="8" fill="#1f2937"/>
+  <line x1="42" y1="46" x2="82" y2="46" stroke="#78350f" stroke-width="1.4"/><line x1="42" y1="51" x2="74" y2="51" stroke="#78350f" stroke-width="1.2"/><line x1="42" y1="56" x2="78" y2="56" stroke="#78350f" stroke-width="1.2"/>
+  <polygon points="34,60 40,60 40,54" fill="#1f2937"/>
+</g>
+<!-- bb Gerüst (Gasse links vom Rohbau) -->
+<g stroke="#cbd5e1" stroke-width="1.6" opacity="0.9">
+  <line x1="156" y1="132" x2="156" y2="196"/><line x1="170" y1="132" x2="170" y2="196"/>
+  <line x1="156" y1="146" x2="170" y2="146"/><line x1="156" y1="162" x2="170" y2="162"/><line x1="156" y1="178" x2="170" y2="178"/>
+  <line x1="156" y1="146" x2="170" y2="162"/><line x1="156" y1="178" x2="170" y2="162"/>
+</g>
+<rect x="154" y="145" width="18" height="3" fill="#a16207"/><rect x="154" y="177" width="18" height="3" fill="#a16207"/>
+<!-- bb kleiner Bagger (Gasse links) -->
+<g filter="url(#bsh)">
+  <rect x="138" y="185" width="18" height="9" rx="2" fill="#f59e0b"/>
+  <rect x="141" y="179" width="10" height="7" rx="1" fill="#fbbf24"/><rect x="142" y="180" width="5" height="4" fill="#93c5fd"/>
+  <path d="M155 182 q11 -6 15 5" stroke="#b45309" stroke-width="2.5" fill="none"/>
+  <path d="M170 188 l5 6 -7 1 z" fill="#78716c"/>
+  <rect x="136" y="193" width="22" height="5" rx="2.5" fill="#1f2937"/>
+  <circle cx="141" cy="195.5" r="1.6" fill="#6b7280"/><circle cx="153" cy="195.5" r="1.6" fill="#6b7280"/>
+</g>
+<!-- bb Betonmischer (Gasse rechts) -->
+<g filter="url(#bsh)">
+  <rect x="266" y="182" width="20" height="12" rx="2" fill="#2563eb"/>
+  <rect x="268" y="184" width="8" height="7" rx="1" fill="#93c5fd"/>
+  <ellipse cx="292" cy="179" rx="12" ry="9" fill="url(#bbtrommel)" stroke="#7c2d12" stroke-width="1"/>
+  <path d="M284 173 l8 12 M291 171 l6 14 M298 174 l3 11" stroke="#7c2d12" stroke-width="1" fill="none" opacity="0.7"/>
+  <circle cx="272" cy="196" r="4" fill="#1f2937" stroke="#374151"/><circle cx="288" cy="196" r="4" fill="#1f2937" stroke="#374151"/><circle cx="299" cy="196" r="4" fill="#1f2937" stroke="#374151"/>
+  <circle cx="272" cy="196" r="1.4" fill="#6b7280"/><circle cx="288" cy="196" r="1.4" fill="#6b7280"/><circle cx="299" cy="196" r="1.4" fill="#6b7280"/>
+</g>
+<!-- bb Bauplan-Tafel (Staffelei, Vordergrund links) -->
+<g filter="url(#bsh)">
+  <rect x="40" y="196" width="30" height="20" rx="1.5" fill="#1d4ed8" stroke="#1e3a8a"/>
+  <g stroke="#93c5fd" stroke-width="0.7" opacity="0.85" fill="none">
+    <rect x="44" y="200" width="10" height="8"/><line x1="44" y1="212" x2="66" y2="212"/><line x1="58" y1="200" x2="66" y2="200"/><circle cx="62" cy="204" r="2.4"/>
+  </g>
+  <line x1="42" y1="216" x2="38" y2="220" stroke="#78716c" stroke-width="2"/><line x1="68" y1="216" x2="72" y2="220" stroke="#78716c" stroke-width="2"/>
+</g>
+<!-- bb Bauarbeiter mit Helm (Vordergrund links) -->
+<g filter="url(#bsh)">
+  <ellipse cx="100" cy="216" rx="7" ry="2" fill="#000" opacity="0.25"/>
+  <rect x="97" y="206" width="3" height="9" fill="#1f2937"/><rect x="101" y="206" width="3" height="9" fill="#1f2937"/>
+  <rect x="95.5" y="196" width="9" height="12" rx="2" fill="#f97316"/>
+  <rect x="95.5" y="199" width="9" height="2.5" fill="#fde68a"/>
+  <line x1="104.5" y1="199" x2="110" y2="205" stroke="#f97316" stroke-width="3"/>
+  <circle cx="100" cy="192" r="4" fill="#f2c9a0"/>
+  <path d="M95.5 191.5 a4.5 4.5 0 0 1 9 0 z" fill="#facc15"/><rect x="94.5" y="190.5" width="11" height="2" rx="1" fill="#eab308"/>
+</g>
+<!-- bb Schubkarre (Vordergrund) -->
+<g filter="url(#bsh)">
+  <path d="M118 201 l20 0 -4 8 -12 0 z" fill="#dc2626" stroke="#991b1b"/>
+  <path d="M120 203 q4 3 12 3 q4 0 4 -2" fill="#b45309" opacity="0.9"/>
+  <line x1="138" y1="201" x2="147" y2="207" stroke="#78716c" stroke-width="2"/>
+  <line x1="122" y1="209" x2="126" y2="215" stroke="#374151" stroke-width="2"/>
+  <circle cx="120" cy="213" r="4" fill="#1f2937" stroke="#4b5563"/><circle cx="120" cy="213" r="1.4" fill="#6b7280"/>
+</g>
+<!-- bb Ziegelpalette (Vordergrund rechts) -->
+<g filter="url(#bsh)">
+  <rect x="306" y="212" width="30" height="5" fill="#8a5a25"/><rect x="308" y="216" width="4" height="3" fill="#5c3813"/><rect x="330" y="216" width="4" height="3" fill="#5c3813"/>
+  ${Array.from({length:8},(e,t)=>`<rect x="${308+t%4*7}" y="${203+Math.floor(t/4)*4.5}" width="6" height="4" rx="0.5" fill="url(#bziegel)" stroke="#57342a" stroke-width="0.4"/>`).join(``)}
+</g>
+<!-- bb Verkehrskegel (Vordergrund) -->
+<g filter="url(#bsh)">
+  ${Array.from([82,300,332],e=>`<polygon points="${e},203 ${e-5},216 ${e+5},216" fill="#f97316"/><rect x="${e-6}" y="215" width="12" height="3" rx="1" fill="#ea580c"/><rect x="${e-3.4}" y="207" width="6.8" height="2.4" fill="#fff" opacity="0.85"/>`).join(``)}
 </g>
 `,c={beton:{x:16,y:62},stahl:{x:18,y:47},holz:{x:18,y:45},daemmung:{x:31,y:70},fundament:{x:54,y:76},wand:{x:54,y:63},dach:{x:54,y:47},erz:{x:80,y:58},motor:{x:86,y:57},auto:{x:91,y:58}};function l(){return{titel:`RED Builder`,akzent:`#f97316`,schichten:[{id:`material`,label:`Materialien`,farbe:`#f97316`},{id:`bau`,label:`Bauteile`,farbe:`#94a3b8`},{id:`fabrik`,label:`Produktionskette`,farbe:`#a3e635`}],teile:[a(`beton`,`🧱 Beton`,-.62,.28,.2,`#94a3b8`,`material`,{art:`box`,masse:{x:.1,y:.08,z:.1}},`Zement, Sand, Kies und Wasser — druckfest, mit Stahl kombiniert auch zugfest.`,[{label:`Stärke`,wert:`Druck`}],1),a(`stahl`,`🔩 Stahlträger`,-.5,.24,-.18,`#cbd5e1`,`material`,{art:`box`,masse:{x:.28,y:.03,z:.03}},`Fest und zugbelastbar — Bewehrung im Beton und Tragwerk grosser Bauten.`,[{label:`Stärke`,wert:`Zug`}],1),a(`holz`,`🪵 Holzbalken`,-.66,.1,.06,`#a16207`,`material`,{art:`zylinder`,masse:{r:.03,h:.26},dreh:{z:o}},`Nachwachsend, leicht und tragfähig — bindet CO₂ und ist gut zu bearbeiten.`,[{label:`Vorteil`,wert:`nachhaltig`}],.9),a(`daemmung`,`🧊 Dämmung`,-.34,.28,.24,`#e2e8f0`,`material`,{art:`box`,masse:{x:.12,y:.05,z:.1}},`Hält Wärme im Haus — spart Energie und Heizkosten.`,[{label:`Nutzen`,wert:`Energie sparen`}],.85),a(`fundament`,`🏗 Fundament`,.12,.32,0,`#64748b`,`bau`,{art:`box`,masse:{x:.3,y:.03,z:.28}},`Trägt das ganze Gebäude und verteilt die Last in den Boden.`,[{label:`Aufgabe`,wert:`Last verteilen`}],1.2),a(`wand`,`🧱 Tragwand`,.12,.12,0,`#9ca3af`,`bau`,{art:`box`,masse:{x:.28,y:.16,z:.26}},`Trägt Decken und Dach — Öffnungen brauchen Stürze als Überbrückung.`,[{label:`Trägt`,wert:`Decke/Dach`}],1),a(`dach`,`🏠 Dach`,.12,-.06,0,`#78716c`,`bau`,{art:`box`,masse:{x:.32,y:.04,z:.3},dreh:{z:o*.05}},`Schützt vor Wetter — die Neigung leitet Regen und Schnee ab.`,[{label:`Schützt vor`,wert:`Wetter`}],1),a(`erz`,`⛏ Erz → Stahl`,.62,.28,.24,`#a3e635`,`fabrik`,{art:`kugel`,masse:{r:.06}},`Erste Stufe der Kette: Aus Eisenerz wird im Hochofen Stahl.`,[{label:`Schritt`,wert:`1 · Rohstoff`}],.9),a(`motor`,`⚙️ Stahl → Motor`,.68,.12,-.12,`#84cc16`,`fabrik`,{art:`zylinder`,masse:{r:.06,h:.08},dreh:{z:o}},`Zweite Stufe: Aus Stahl werden Teile und Motoren gefertigt.`,[{label:`Schritt`,wert:`2 · Bauteil`}],.9),a(`auto`,`🚗 Motor → Auto`,.58,-.04,.1,`#65a30d`,`fabrik`,{art:`box`,masse:{x:.14,y:.05,z:.08}},`Endstufe: Aus vielen Teilen entsteht am Fliessband ein Auto. KI optimiert den Durchsatz.`,[{label:`Schritt`,wert:`3 · Produkt`}],.9)].map(e=>({...e,bild:c[e.id]})),bildSvg:s,bildViewBox:`0 0 400 240`,hinweis:`RED Builder ist ein schematischer Lern-Explorer.`}}var u=t();function d({showToast:e,onNavigate:t}){return(0,u.jsx)(r,{titel:`🏗 RED Builder`,sub:`Bauen, Materialien und Produktionskette — Erz → Stahl → Motor → Auto. Antippen und lernen.`,modell:(0,i.useMemo)(()=>l(),[]),showToast:e,onNavigate:t})}export{d as RedBuilder};

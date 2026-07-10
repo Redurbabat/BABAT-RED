@@ -23,7 +23,35 @@ const LAB_SVG = `
   <linearGradient id="lglas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0.7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
   <linearGradient id="lschild" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fefce8"/><stop offset="1" stop-color="#fde68a"/></linearGradient>
   <filter id="lsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity="0.35"/></filter>
+  <linearGradient id="lbshelf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b98ad"/><stop offset="1" stop-color="#4a5568"/></linearGradient>
+  <linearGradient id="lbamber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+  <linearGradient id="lbblue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
 </defs>
+<!-- WAND: Periodensystem-Poster, Warnschild, Wandregal mit Glasware (hinter den Geraeten) -->
+<g opacity="0.9">
+  <rect x="14" y="12" width="76" height="52" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+  <rect x="14" y="12" width="76" height="9" rx="2" fill="#334155"/>
+  <text x="52" y="19" text-anchor="middle" font-size="5" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-weight="700">PERIODENSYSTEM</text>
+  <g stroke="#cbd5e1" stroke-width="0.5"><line x1="22" y1="24" x2="22" y2="61"/><line x1="33" y1="24" x2="33" y2="61"/><line x1="44" y1="24" x2="44" y2="61"/><line x1="55" y1="24" x2="55" y2="61"/><line x1="66" y1="24" x2="66" y2="61"/><line x1="77" y1="24" x2="77" y2="61"/><line x1="18" y1="33" x2="86" y2="33"/><line x1="18" y1="42" x2="86" y2="42"/><line x1="18" y1="51" x2="86" y2="51"/></g>
+  <rect x="18" y="24" width="4" height="9" fill="#f87171" opacity="0.7"/><rect x="82" y="24" width="4" height="9" fill="#c084fc" opacity="0.7"/><rect x="44" y="42" width="11" height="9" fill="#4ade80" opacity="0.6"/><rect x="55" y="51" width="11" height="9" fill="#60a5fa" opacity="0.6"/>
+</g>
+<g>
+  <polygon points="120,16 138,50 102,50" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+  <text x="120" y="47" text-anchor="middle" font-size="20" fill="#1c1917" font-family="Segoe UI, sans-serif" font-weight="900">!</text>
+</g>
+<g>
+  <rect x="252" y="60" width="4" height="14" fill="#3a4250"/><rect x="382" y="60" width="4" height="14" fill="#3a4250"/>
+  <rect x="244" y="60" width="150" height="7" rx="2" fill="url(#lbshelf)"/><rect x="244" y="67" width="150" height="3" fill="#000" opacity="0.25"/>
+  <!-- Amber-Flasche -->
+  <rect x="263" y="28" width="6" height="7" fill="#78350f"/><rect x="258" y="34" width="16" height="26" rx="3" fill="url(#lbamber)" stroke="#92400e" stroke-width="0.8"/><rect x="260" y="43" width="12" height="10" rx="1" fill="#fef3c7" opacity="0.85"/><rect x="261" y="37" width="3" height="20" rx="1.5" fill="#fff" opacity="0.3"/>
+  <!-- Blaue Flasche -->
+  <rect x="286" y="32" width="6" height="7" fill="#1e3a8a"/><rect x="282" y="38" width="15" height="22" rx="3" fill="url(#lbblue)" stroke="#1e3a8a" stroke-width="0.8"/><rect x="283" y="41" width="3" height="17" rx="1.5" fill="#fff" opacity="0.3"/>
+  <!-- Becherglas -->
+  <path d="M304,40 L304,60 L320,60 L320,40" fill="#dbeafe" opacity="0.5" stroke="#93c5fd" stroke-width="1"/><rect x="304" y="52" width="16" height="8" fill="#60a5fa" opacity="0.55"/><line x1="316" y1="44" x2="316" y2="58" stroke="#fff" stroke-width="1" opacity="0.4"/>
+  <!-- Reagenzglas-Staender -->
+  <rect x="356" y="52" width="32" height="8" rx="1" fill="#7c5a3a"/><rect x="356" y="45" width="32" height="3" fill="#8b6a45"/>
+  <rect x="360" y="41" width="5" height="17" rx="2.5" fill="#fca5a5" opacity="0.75" stroke="#fff" stroke-width="0.4"/><rect x="369" y="41" width="5" height="17" rx="2.5" fill="#86efac" opacity="0.75" stroke="#fff" stroke-width="0.4"/><rect x="378" y="41" width="5" height="17" rx="2.5" fill="#93c5fd" opacity="0.75" stroke="#fff" stroke-width="0.4"/>
+</g>
 <ellipse cx="200" cy="238" rx="152" ry="11" fill="#000" opacity="0.24" filter="url(#lsh)"/>
 <rect x="20" y="196" width="360" height="22" rx="4" fill="url(#ltisch)"/><rect x="20" y="196" width="360" height="5" rx="2" fill="#8b98ad" opacity="0.6"/>
 <rect x="20" y="216" width="360" height="3" rx="1.5" fill="#1c222c" opacity="0.55"/><rect x="20" y="218" width="360" height="4" fill="#000" opacity="0.18"/>
@@ -73,6 +101,35 @@ const LAB_SVG = `
     <rect x="150" y="200" width="24" height="11" rx="2" fill="url(#lschild)" stroke="#d97706" stroke-width="0.6"/><text x="162" y="208.5" text-anchor="middle" font-size="7" fill="#7c2d12">pH 7</text>
     <rect x="332" y="200" width="24" height="11" rx="2" fill="url(#lschild)" stroke="#d97706" stroke-width="0.6"/><text x="344" y="208.5" text-anchor="middle" font-size="7" fill="#7c2d12">N-S</text>
   </g>
+</g>
+<!-- Kleinkram auf dem Tisch: Mikroskop, Bunsenbrenner, Petrischale, Schutzbrille -->
+<g filter="url(#lsh)">
+  <ellipse cx="35" cy="195" rx="15" ry="3.5" fill="#000" opacity="0.25"/>
+  <path d="M24,194 L46,194 L44,187 L26,187 Z" fill="#3f4a5a"/>
+  <rect x="32.5" y="162" width="5" height="26" rx="1" fill="#5b6675"/>
+  <rect x="27" y="176" width="16" height="4" rx="1" fill="#475569"/><circle cx="35" cy="178" r="1.8" fill="#bfdbfe"/>
+  <rect x="33" y="171" width="9" height="6" rx="1" fill="#475569"/>
+  <g transform="rotate(20 40 158)"><rect x="36" y="150" width="8" height="24" rx="4" fill="#334155"/><circle cx="40" cy="150" r="3.5" fill="#1e293b"/></g>
+  <rect x="40" y="164" width="6" height="5" rx="2" fill="#64748b"/>
+</g>
+<g filter="url(#lsh)">
+  <ellipse cx="252" cy="195" rx="9" ry="2.5" fill="#000" opacity="0.25"/>
+  <path d="M246,195 L258,195 L255,186 L249,186 Z" fill="#3f4a5a"/>
+  <rect x="250" y="164" width="5" height="24" fill="#64748b"/><rect x="248" y="176" width="9" height="4" fill="#475569"/>
+  <path d="M252.5,164 q-6,-10 0,-22 q6,12 0,22 Z" fill="#fb923c" opacity="0.85"/>
+  <path d="M252.5,162 q-3,-7 0,-15 q3,8 0,15 Z" fill="#60a5fa" opacity="0.9"/>
+</g>
+<g>
+  <ellipse cx="101" cy="193" rx="12" ry="3.5" fill="#cbd5e1" opacity="0.5" stroke="#94a3b8" stroke-width="0.8"/>
+  <ellipse cx="101" cy="192" rx="9" ry="2.4" fill="#fca5a5" opacity="0.4"/>
+  <ellipse cx="98" cy="191.5" rx="2" ry="0.8" fill="#fff" opacity="0.5"/>
+</g>
+<g filter="url(#lsh)">
+  <ellipse cx="182" cy="192" rx="12" ry="2.6" fill="#000" opacity="0.2"/>
+  <rect x="172" y="184" width="20" height="9" rx="4.5" fill="#38bdf8" opacity="0.55" stroke="#0284c7" stroke-width="1"/>
+  <line x1="182" y1="184" x2="182" y2="193" stroke="#0284c7" stroke-width="1"/>
+  <path d="M172,187 q-4,0 -5,4" stroke="#0284c7" stroke-width="1.5" fill="none"/>
+  <ellipse cx="177" cy="188" rx="2.5" ry="1.2" fill="#fff" opacity="0.5"/>
 </g>
 `;
 const LAB_POS: Record<string, { x: number; y: number }> = {

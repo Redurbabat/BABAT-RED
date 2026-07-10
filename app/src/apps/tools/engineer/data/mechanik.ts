@@ -48,7 +48,68 @@ const ENG_SVG = `
   <radialGradient id="gglass" cx="0.4" cy="0.32" r="0.75"><stop offset="0" stop-color="#f8fafc"/><stop offset="0.6" stop-color="#dbe3ec"/><stop offset="1" stop-color="#9aa4b1"/></radialGradient>
   <linearGradient id="goil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <filter id="gsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity="0.4"/></filter>
+  <linearGradient id="egWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2530"/><stop offset="1" stop-color="#0b131b"/></linearGradient>
+  <linearGradient id="egBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e4d7a"/><stop offset="1" stop-color="#123a5e"/></linearGradient>
+  <linearGradient id="egBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6531"/><stop offset="1" stop-color="#734d24"/></linearGradient>
+  <linearGradient id="egBenchF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f3d1c"/><stop offset="1" stop-color="#3d2712"/></linearGradient>
 </defs>
+<!-- eg: Maschinenraum-/Werkstatt-Umfeld (dezent, hinter den Bauteilen) -->
+<rect x="0" y="0" width="400" height="252" fill="url(#egWall)" opacity="0.15"/>
+<g opacity="0.5">
+  <path d="M12 14 L300 14" fill="none" stroke="url(#gmet)" stroke-width="6"/>
+  <rect x="60" y="9" width="8" height="10" rx="1.5" fill="#8794a2"/>
+  <rect x="150" y="9" width="8" height="10" rx="1.5" fill="#8794a2"/>
+  <path d="M384 30 L384 240" fill="none" stroke="url(#gmet)" stroke-width="7"/>
+  <path d="M384 240 Q384 252 372 252 L360 252" fill="none" stroke="url(#gmet)" stroke-width="7"/>
+  <circle cx="384" cy="78" r="5" fill="#6b7684"/>
+  <circle cx="384" cy="160" r="5" fill="#6b7684"/>
+  <rect x="378" y="115" width="12" height="8" rx="1.5" fill="#8794a2"/>
+</g>
+<g opacity="0.42" transform="rotate(-3 54 42)">
+  <rect x="8" y="10" width="90" height="64" rx="3" fill="url(#egBlue)" stroke="#0e2a45" stroke-width="1.5"/>
+  ${Array.from({ length: 4 }, (_, i) => {
+    const gx = (22 + i * 18).toFixed(0);
+    return `<line x1="${gx}" y1="12" x2="${gx}" y2="72" stroke="#5b86a8" stroke-width="0.4" opacity="0.5"/>`;
+  }).join("")}
+  ${Array.from({ length: 3 }, (_, i) => {
+    const gy = (26 + i * 16).toFixed(0);
+    return `<line x1="10" y1="${gy}" x2="96" y2="${gy}" stroke="#5b86a8" stroke-width="0.4" opacity="0.5"/>`;
+  }).join("")}
+  <circle cx="38" cy="42" r="13" fill="none" stroke="#cfe6f5" stroke-width="1"/>
+  <circle cx="38" cy="42" r="7" fill="none" stroke="#cfe6f5" stroke-width="0.8"/>
+  <line x1="38" y1="26" x2="38" y2="58" stroke="#cfe6f5" stroke-width="0.5"/>
+  <line x1="22" y1="42" x2="54" y2="42" stroke="#cfe6f5" stroke-width="0.5"/>
+  <rect x="64" y="32" width="26" height="18" fill="none" stroke="#cfe6f5" stroke-width="0.9"/>
+  <line x1="64" y1="56" x2="90" y2="56" stroke="#cfe6f5" stroke-width="0.5"/>
+  <line x1="64" y1="64" x2="84" y2="64" stroke="#cfe6f5" stroke-width="0.5"/>
+</g>
+<g opacity="0.55">
+  <line x1="6" y1="158" x2="6" y2="204" stroke="#3a4653" stroke-width="3"/>
+  <line x1="26" y1="158" x2="26" y2="204" stroke="#3a4653" stroke-width="3"/>
+  <circle cx="16" cy="158" r="11" fill="url(#gmet)" stroke="#0b1a22" stroke-width="0.8"/>
+  <circle cx="16" cy="158" r="4" fill="#5a6b78"/>
+  <circle cx="16" cy="204" r="11" fill="url(#gmet)" stroke="#0b1a22" stroke-width="0.8"/>
+  <circle cx="16" cy="204" r="4" fill="#5a6b78"/>
+</g>
+<g opacity="0.92">
+  <polygon points="18,262 382,262 396,286 4,286" fill="url(#egBenchF)"/>
+  <polygon points="30,254 372,254 382,262 18,262" fill="url(#egBench)"/>
+  <line x1="18" y1="262" x2="382" y2="262" stroke="#3a2c18" stroke-width="1" opacity="0.6"/>
+  <rect x="40" y="264" width="6" height="20" fill="#5f3d1c"/>
+  <rect x="352" y="264" width="6" height="20" fill="#5f3d1c"/>
+  ${Array.from({ length: 3 }, (_, i) => {
+    const py = (256 + i * 2).toFixed(1);
+    return `<line x1="34" y1="${py}" x2="370" y2="${py}" stroke="#000" stroke-width="0.4" opacity="0.12"/>`;
+  }).join("")}
+</g>
+<g opacity="0.6">
+  <rect x="6" y="244" width="86" height="9" rx="4.5" fill="url(#gmet)"/>
+  <line x1="6" y1="248.5" x2="92" y2="248.5" stroke="#0b1a22" stroke-width="0.5" opacity="0.4"/>
+  ${Array.from({ length: 4 }, (_, i) => {
+    const rx = (16 + i * 20).toFixed(0);
+    return `<circle cx="${rx}" cy="257" r="4.5" fill="#6b7684" stroke="#0b1a22" stroke-width="0.6"/>`;
+  }).join("")}
+</g>
 <ellipse cx="200" cy="282" rx="150" ry="13" fill="#000" opacity="0.24" filter="url(#gsh)"/>
 ${zahnrad(118, 118, 48, "gcyan", 14)}
 ${zahnrad(196, 104, 26, "gteal", 10)}
@@ -107,6 +168,20 @@ ${zahnrad(320, 250, 30, "gviol", 10)}
 <g filter="url(#gsh)">
   <path d="M320 220 Q346 208 360 196" fill="none" stroke="#6b5a3a" stroke-width="3.5"/>
   <path d="M320 220 Q346 208 360 196" fill="none" stroke="#c8a15a" stroke-width="1.4" opacity="0.6" stroke-dasharray="3 3"/>
+</g>
+${[[110, 270], [172, 277], [286, 275]].map(([nx, ny]) => {
+  const pts = [[5, 0], [2.5, 4.3], [-2.5, 4.3], [-5, 0], [-2.5, -4.3], [2.5, -4.3]].map(([dx, dy]) => `${(nx + dx).toFixed(1)},${(ny + dy).toFixed(1)}`).join(" ");
+  return `<polygon points="${pts}" fill="url(#gmet)" stroke="#0b1a22" stroke-width="0.6" filter="url(#gsh)"/><circle cx="${nx}" cy="${ny}" r="1.8" fill="#0b0f1a"/>`;
+}).join("")}
+<g filter="url(#gsh)"><circle cx="248" cy="272" r="4" fill="url(#gmet)" stroke="#0b1a22" stroke-width="0.6"/><line x1="244.7" y1="272" x2="251.3" y2="272" stroke="#0b1a22" stroke-width="1"/></g>
+<g filter="url(#gsh)"><circle cx="146" cy="270" r="4" fill="url(#gmet)" stroke="#0b1a22" stroke-width="0.6"/><line x1="146" y1="266.7" x2="146" y2="273.3" stroke="#0b1a22" stroke-width="1"/></g>
+<g filter="url(#gsh)">
+  <path d="M60 254 L84 243" stroke="#7c8794" stroke-width="2.5" fill="none"/>
+  <circle cx="84" cy="243" r="1.7" fill="#5a6b78"/>
+  <rect x="38" y="252" width="30" height="22" rx="4" fill="#b45309" stroke="#5f2f08" stroke-width="0.8"/>
+  <rect x="41" y="255" width="24" height="5" rx="2" fill="#fff" opacity="0.25"/>
+  <rect x="45" y="245" width="16" height="9" rx="2" fill="#92400e"/>
+  <path d="M44 250 Q53 239 62 250" fill="none" stroke="#5a6b78" stroke-width="2"/>
 </g>
 `;
 const ENG_POS: Record<string, { x: number; y: number }> = {

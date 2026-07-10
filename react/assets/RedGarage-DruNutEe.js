@@ -1,4 +1,64 @@
+<<<<<<<< HEAD:react/assets/RedGarage-DruNutEe.js
 import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-D8IQLwh6.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+========
+import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-BO0Wy60r.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+<!-- gg Werkstatt-Hintergrund (hinter dem Auto) -->
+<defs>
+  <linearGradient id="ggWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3444"/><stop offset="1" stop-color="#1c2430"/></linearGradient>
+  <linearGradient id="ggFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4150"/><stop offset="1" stop-color="#252b36"/></linearGradient>
+  <linearGradient id="ggCart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2564f"/><stop offset="1" stop-color="#a81f1f"/></linearGradient>
+  <linearGradient id="ggDrum" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#256038"/><stop offset="0.5" stop-color="#4fae6a"/><stop offset="1" stop-color="#256038"/></linearGradient>
+  <radialGradient id="ggTire" cx="0.4" cy="0.4" r="0.6"><stop offset="0.5" stop-color="#2c2c31"/><stop offset="1" stop-color="#0d0d10"/></radialGradient>
+</defs>
+<rect x="0" y="0" width="400" height="152" fill="url(#ggWall)"/>
+<rect x="0" y="150" width="400" height="90" fill="url(#ggFloor)"/>
+<rect x="0" y="148" width="400" height="4" fill="#0f151d" opacity="0.6"/>
+<line x1="60" y1="240" x2="150" y2="152" stroke="#5a6472" stroke-width="1" opacity="0.25"/>
+<line x1="360" y1="240" x2="250" y2="152" stroke="#5a6472" stroke-width="1" opacity="0.25"/>
+<line x1="120" y1="0" x2="120" y2="148" stroke="#38424f" stroke-width="1.5" opacity="0.5"/>
+<line x1="280" y1="0" x2="280" y2="148" stroke="#38424f" stroke-width="1.5" opacity="0.5"/>
+<!-- Werkzeugwand (Pegboard) -->
+<rect x="22" y="12" width="118" height="56" rx="3" fill="#24303c" stroke="#46586b" stroke-width="1.5"/>
+<rect x="34" y="22" width="6" height="30" rx="3" fill="#b8c0cc" transform="rotate(18 37 37)"/>
+<circle cx="33" cy="24" r="5" fill="none" stroke="#b8c0cc" stroke-width="3"/>
+<rect x="66" y="20" width="4" height="30" rx="2" fill="#8a5a2b"/>
+<rect x="60" y="18" width="18" height="8" rx="2" fill="#7c8794"/>
+<rect x="98" y="20" width="4" height="20" rx="2" fill="#c0c7d0"/>
+<rect x="96" y="38" width="8" height="12" rx="3" fill="#e0a83a"/>
+<path d="M118,20 L124,44 M128,20 L122,44" stroke="#9aa4b1" stroke-width="3" stroke-linecap="round"/>
+<!-- Uhr -->
+<circle cx="164" cy="34" r="13" fill="#f4f1e8" stroke="#2b3444" stroke-width="2.5"/>
+<line x1="164" y1="34" x2="164" y2="26" stroke="#1c2430" stroke-width="2"/>
+<line x1="164" y1="34" x2="170" y2="37" stroke="#1c2430" stroke-width="2"/>
+<circle cx="164" cy="34" r="1.6" fill="#c0392b"/>
+<!-- Wandschild GARAGE -->
+<rect x="186" y="16" width="160" height="28" rx="4" fill="#141b24" stroke="#f2b632" stroke-width="2.4"/>
+<text x="266" y="35" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="4" fill="#f2b632">GARAGE</text>
+<!-- Bodenmarkierung (Parkfeld) -->
+<rect x="30" y="206" width="344" height="26" rx="2" fill="none" stroke="#e6b23a" stroke-width="2" stroke-dasharray="10 7" opacity="0.35"/>
+<!-- Ölfleck -->
+<ellipse cx="210" cy="214" rx="46" ry="9" fill="#0a0a0c" opacity="0.35"/>
+<ellipse cx="234" cy="212" rx="10" ry="3" fill="#0a0a0c" opacity="0.3"/>
+<!-- Roter Werkzeugwagen (links) -->
+<rect x="2" y="150" width="38" height="52" rx="3" fill="url(#ggCart)" stroke="#7d1414" stroke-width="1.2"/>
+<rect x="0" y="146" width="42" height="6" rx="2" fill="#c9d1db"/>
+<rect x="7" y="158" width="28" height="9" rx="2" fill="#b83030"/><line x1="14" y1="162.5" x2="28" y2="162.5" stroke="#f3d9d9" stroke-width="1.4"/>
+<rect x="7" y="170" width="28" height="9" rx="2" fill="#b83030"/><line x1="14" y1="174.5" x2="28" y2="174.5" stroke="#f3d9d9" stroke-width="1.4"/>
+<rect x="7" y="182" width="28" height="12" rx="2" fill="#b83030"/><line x1="14" y1="188" x2="28" y2="188" stroke="#f3d9d9" stroke-width="1.4"/>
+<circle cx="11" cy="204" r="3" fill="#1a1a1e"/><circle cx="31" cy="204" r="3" fill="#1a1a1e"/>
+<!-- Reifenstapel (links) -->
+<ellipse cx="60" cy="200" rx="20" ry="7" fill="url(#ggTire)"/><ellipse cx="60" cy="200" rx="8" ry="2.6" fill="#42424a"/>
+<ellipse cx="60" cy="190" rx="20" ry="7" fill="url(#ggTire)"/><ellipse cx="60" cy="190" rx="8" ry="2.6" fill="#42424a"/>
+<ellipse cx="60" cy="180" rx="20" ry="7" fill="url(#ggTire)"/><ellipse cx="60" cy="180" rx="8" ry="2.6" fill="#42424a"/>
+<!-- Ölfass (rechts) -->
+<ellipse cx="380" cy="150" rx="15" ry="4.5" fill="#2f6f43"/>
+<rect x="365" y="150" width="30" height="54" fill="url(#ggDrum)"/>
+<ellipse cx="380" cy="204" rx="15" ry="4.5" fill="#1d4a2c"/>
+<line x1="365" y1="164" x2="395" y2="164" stroke="#1d4a2c" stroke-width="2"/>
+<line x1="365" y1="190" x2="395" y2="190" stroke="#1d4a2c" stroke-width="2"/>
+<rect x="370" y="170" width="20" height="14" rx="1.5" fill="#e8efe6" opacity="0.85"/>
+<text x="380" y="180" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" font-weight="700" fill="#2f6f43">OIL</text>
+>>>>>>>> origin/main:react/assets/RedGarage-D_V0hiSX.js
 <defs>
   <linearGradient id="karo" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#ff9a9a"/><stop offset="0.16" stop-color="#f36b6b"/><stop offset="0.5" stop-color="#df3535"/><stop offset="0.82" stop-color="#b21f1f"/><stop offset="1" stop-color="#7d1414"/>
@@ -67,4 +127,17 @@ ${[116,300].map(e=>`
 <ellipse cx="360" cy="180" rx="4" ry="3" fill="#3a3a40" stroke="#c9ced6" stroke-width="1.2"/>
 <!-- Lack-Reflex-Streifen -->
 <path d="M70,142 L300,138" stroke="url(#sheen)" stroke-width="3" opacity="0.7"/>
+<!-- gg Vordergrund-Kleinkram (vor dem Auto) -->
+<!-- Wagenheber -->
+<rect x="196" y="196" width="16" height="12" rx="2" fill="#2b6cb0"/>
+<rect x="201" y="186" width="6" height="12" fill="#4a5568"/>
+<circle cx="204" cy="185" r="3" fill="#718096"/>
+<!-- Warnkegel links -->
+<rect x="160" y="203" width="16" height="4" rx="1.5" fill="#d96a12"/>
+<path d="M164,204 L172,204 L169.5,186 L166.5,186 Z" fill="#f07a1e" stroke="#c85a10" stroke-width="0.8"/>
+<rect x="165" y="192" width="6" height="3" fill="#fff" opacity="0.9"/>
+<!-- Warnkegel rechts -->
+<rect x="342" y="203" width="16" height="4" rx="1.5" fill="#d96a12"/>
+<path d="M346,204 L354,204 L351.5,186 L348.5,186 Z" fill="#f07a1e" stroke="#c85a10" stroke-width="0.8"/>
+<rect x="347" y="192" width="6" height="3" fill="#fff" opacity="0.9"/>
 `,c={chassis:{x:50,y:68},kabine:{x:48,y:46},motorhaube:{x:27,y:55},motor:{x:22,y:62},getriebe:{x:37,y:70},auspuff:{x:84,y:76},oel:{x:30,y:74},batterie:{x:24,y:58},licht:{x:13,y:65},"rad-vl":{x:29,y:76},"rad-vr":{x:29,y:84},"rad-hl":{x:73,y:76},"rad-hr":{x:73,y:84},bremsen:{x:29,y:70},federung:{x:70,y:72}};function l(){return{titel:`RED Garage`,akzent:`#ef4444`,schichten:[{id:`karosserie`,label:`Karosserie`,farbe:`#3b82f6`},{id:`antrieb`,label:`Antrieb`,farbe:`#ef4444`},{id:`fahrwerk`,label:`Fahrwerk`,farbe:`#94a3b8`},{id:`elektrik`,label:`Elektrik`,farbe:`#facc15`}],teile:[a(`chassis`,`🚗 Karosserie`,0,.06,0,`#2563eb`,`karosserie`,{art:`box`,masse:{x:.9,y:.11,z:.4}},`Die tragende Struktur (Chassis + Aussenhaut). Schützt Insassen und trägt alle Bauteile.`,[{label:`Bauweise`,wert:`meist selbsttragend`}],1.2),a(`kabine`,`🪟 Fahrgastzelle`,.06,-.16,0,`#60a5fa`,`karosserie`,{art:`box`,masse:{x:.42,y:.13,z:.33}},`Der Innenraum mit Sitzen und Sicherheitszelle — auf Steifigkeit und Crash-Schutz ausgelegt.`,[{label:`Schutz`,wert:`Knautschzone + Zelle`}],1),a(`motorhaube`,`🔺 Motorhaube`,-.62,-.05,0,`#3b82f6`,`karosserie`,{art:`box`,masse:{x:.28,y:.04,z:.36}},`Deckt den Motorraum ab und lässt sich zur Wartung öffnen.`,[{label:`Zugang`,wert:`Motor, Öl, Batterie`}],.8),a(`rad-vl`,`🛞 Rad vorne links`,-.52,.3,.36,`#334155`,`fahrwerk`,{art:`zylinder`,masse:{r:.17,h:.12},dreh:{x:o}},`Einziger Kontakt zur Strasse — das Profil sorgt für Grip, besonders bei Nässe.`,[{label:`Profil min.`,wert:`1,6 mm`}],1),a(`rad-vr`,`🛞 Rad vorne rechts`,-.52,.3,-.36,`#334155`,`fahrwerk`,{art:`zylinder`,masse:{r:.17,h:.12},dreh:{x:o}},`Gelenkt über die Spurstange — Sturz und Spur beeinflussen Verschleiss und Fahrverhalten.`,[{label:`gelenkt`,wert:`Vorderachse`}],1),a(`rad-hl`,`🛞 Rad hinten links`,.55,.3,.36,`#334155`,`fahrwerk`,{art:`zylinder`,masse:{r:.17,h:.12},dreh:{x:o}},`Überträgt bei Heckantrieb die Kraft auf die Strasse.`,[{label:`Reifendruck`,wert:`regelmässig prüfen`}],1),a(`rad-hr`,`🛞 Rad hinten rechts`,.55,.3,-.36,`#334155`,`fahrwerk`,{art:`zylinder`,masse:{r:.17,h:.12},dreh:{x:o}},`Zusammen mit der Bremse Teil des sicherheitsrelevanten Fahrwerks.`,[{label:`Wechsel`,wert:`achsweise`}],1),a(`motor`,`🔧 Motor`,-.6,.02,0,`#ef4444`,`antrieb`,{art:`box`,masse:{x:.16,y:.1,z:.22}},`Das Herz des Autos — verbrennt Kraftstoff oder nutzt Strom und erzeugt Bewegung.`,[{label:`Zylinder`,wert:`meist 3–6`}],1.2),a(`getriebe`,`⚙️ Getriebe`,-.28,.06,0,`#f97316`,`antrieb`,{art:`zylinder`,masse:{r:.1,h:.28},dreh:{x:o}},`Passt Drehzahl und Kraft an — Gänge übersetzen die Motorkraft auf die Räder.`,[{label:`Gänge`,wert:`5–8`}],1),a(`auspuff`,`💨 Auspuff`,.7,.2,.16,`#fb923c`,`antrieb`,{art:`zylinder`,masse:{r:.05,h:.5},dreh:{z:o}},`Leitet Abgase ab und reinigt sie im Katalysator; dämpft den Lärm.`,[{label:`Bauteil`,wert:`Kat + Schalldämpfer`}],.8),a(`oel`,`🛢 Ölwanne`,-.4,.16,0,`#a16207`,`antrieb`,{art:`box`,masse:{x:.14,y:.04,z:.16}},`Sammelt und speichert das Motoröl — schmiert und kühlt; regelmässiger Wechsel verlängert die Lebensdauer.`,[{label:`Wechsel`,wert:`~15.000 km`}],.8),a(`bremsen`,`🛑 Bremse`,-.52,.3,.24,`#dc2626`,`fahrwerk`,{art:`zylinder`,masse:{r:.09,h:.04},dreh:{x:o}},`Wandeln Bewegung in Wärme um — Beläge pressen auf die Bremsscheibe.`,[{label:`Prinzip`,wert:`Reibung`}],.9),a(`federung`,`🌀 Federung`,.2,.2,.3,`#94a3b8`,`fahrwerk`,{art:`zylinder`,masse:{r:.04,h:.2}},`Dämpft Stösse für Komfort und Bodenhaftung — Federn plus Stossdämpfer.`,[{label:`Aufgabe`,wert:`Dämpfung`}],.8),a(`batterie`,`🔋 Batterie`,-.42,-.02,.22,`#facc15`,`elektrik`,{art:`box`,masse:{x:.1,y:.07,z:.09}},`Speichert Strom, startet den Motor und versorgt die Elektronik.`,[{label:`Spannung`,wert:`12 V`}],.9),a(`licht`,`💡 Scheinwerfer`,-.88,.02,.24,`#fde047`,`elektrik`,{art:`kugel`,masse:{r:.06}},`Scheinwerfer, Blinker und Rücklichter — Sicherheit und Kommunikation im Verkehr.`,[{label:`Trend`,wert:`LED`}],.8)].map(e=>({...e,bild:c[e.id]})),bildSvg:s,bildViewBox:`0 0 400 240`,hinweis:`RED Garage ist ein schematischer Lern-Explorer — keine Reparaturanleitung.`}}var u=t();function d({showToast:e,onNavigate:t}){return(0,u.jsx)(r,{titel:`🚗 RED Garage`,sub:`Das Auto erkunden — Motor, Fahrwerk und Elektrik. Bauteil antippen und verstehen.`,modell:(0,i.useMemo)(()=>l(),[]),showToast:e,onNavigate:t})}export{d as RedGarage};

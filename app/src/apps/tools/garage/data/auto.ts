@@ -18,6 +18,62 @@ const RAD = Math.PI / 2;
  * kein Foto/Fremdbild). Metallic-Lack mit Glanzkante, Glas-Reflexe, Alufelgen
  * mit Bremsscheibe, Chromleisten und weichem Bodenschatten. */
 const AUTO_SVG = `
+<!-- gg Werkstatt-Hintergrund (hinter dem Auto) -->
+<defs>
+  <linearGradient id="ggWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3444"/><stop offset="1" stop-color="#1c2430"/></linearGradient>
+  <linearGradient id="ggFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4150"/><stop offset="1" stop-color="#252b36"/></linearGradient>
+  <linearGradient id="ggCart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2564f"/><stop offset="1" stop-color="#a81f1f"/></linearGradient>
+  <linearGradient id="ggDrum" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#256038"/><stop offset="0.5" stop-color="#4fae6a"/><stop offset="1" stop-color="#256038"/></linearGradient>
+  <radialGradient id="ggTire" cx="0.4" cy="0.4" r="0.6"><stop offset="0.5" stop-color="#2c2c31"/><stop offset="1" stop-color="#0d0d10"/></radialGradient>
+</defs>
+<rect x="0" y="0" width="400" height="152" fill="url(#ggWall)"/>
+<rect x="0" y="150" width="400" height="90" fill="url(#ggFloor)"/>
+<rect x="0" y="148" width="400" height="4" fill="#0f151d" opacity="0.6"/>
+<line x1="60" y1="240" x2="150" y2="152" stroke="#5a6472" stroke-width="1" opacity="0.25"/>
+<line x1="360" y1="240" x2="250" y2="152" stroke="#5a6472" stroke-width="1" opacity="0.25"/>
+<line x1="120" y1="0" x2="120" y2="148" stroke="#38424f" stroke-width="1.5" opacity="0.5"/>
+<line x1="280" y1="0" x2="280" y2="148" stroke="#38424f" stroke-width="1.5" opacity="0.5"/>
+<!-- Werkzeugwand (Pegboard) -->
+<rect x="22" y="12" width="118" height="56" rx="3" fill="#24303c" stroke="#46586b" stroke-width="1.5"/>
+<rect x="34" y="22" width="6" height="30" rx="3" fill="#b8c0cc" transform="rotate(18 37 37)"/>
+<circle cx="33" cy="24" r="5" fill="none" stroke="#b8c0cc" stroke-width="3"/>
+<rect x="66" y="20" width="4" height="30" rx="2" fill="#8a5a2b"/>
+<rect x="60" y="18" width="18" height="8" rx="2" fill="#7c8794"/>
+<rect x="98" y="20" width="4" height="20" rx="2" fill="#c0c7d0"/>
+<rect x="96" y="38" width="8" height="12" rx="3" fill="#e0a83a"/>
+<path d="M118,20 L124,44 M128,20 L122,44" stroke="#9aa4b1" stroke-width="3" stroke-linecap="round"/>
+<!-- Uhr -->
+<circle cx="164" cy="34" r="13" fill="#f4f1e8" stroke="#2b3444" stroke-width="2.5"/>
+<line x1="164" y1="34" x2="164" y2="26" stroke="#1c2430" stroke-width="2"/>
+<line x1="164" y1="34" x2="170" y2="37" stroke="#1c2430" stroke-width="2"/>
+<circle cx="164" cy="34" r="1.6" fill="#c0392b"/>
+<!-- Wandschild GARAGE -->
+<rect x="186" y="16" width="160" height="28" rx="4" fill="#141b24" stroke="#f2b632" stroke-width="2.4"/>
+<text x="266" y="35" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="4" fill="#f2b632">GARAGE</text>
+<!-- Bodenmarkierung (Parkfeld) -->
+<rect x="30" y="206" width="344" height="26" rx="2" fill="none" stroke="#e6b23a" stroke-width="2" stroke-dasharray="10 7" opacity="0.35"/>
+<!-- Ölfleck -->
+<ellipse cx="210" cy="214" rx="46" ry="9" fill="#0a0a0c" opacity="0.35"/>
+<ellipse cx="234" cy="212" rx="10" ry="3" fill="#0a0a0c" opacity="0.3"/>
+<!-- Roter Werkzeugwagen (links) -->
+<rect x="2" y="150" width="38" height="52" rx="3" fill="url(#ggCart)" stroke="#7d1414" stroke-width="1.2"/>
+<rect x="0" y="146" width="42" height="6" rx="2" fill="#c9d1db"/>
+<rect x="7" y="158" width="28" height="9" rx="2" fill="#b83030"/><line x1="14" y1="162.5" x2="28" y2="162.5" stroke="#f3d9d9" stroke-width="1.4"/>
+<rect x="7" y="170" width="28" height="9" rx="2" fill="#b83030"/><line x1="14" y1="174.5" x2="28" y2="174.5" stroke="#f3d9d9" stroke-width="1.4"/>
+<rect x="7" y="182" width="28" height="12" rx="2" fill="#b83030"/><line x1="14" y1="188" x2="28" y2="188" stroke="#f3d9d9" stroke-width="1.4"/>
+<circle cx="11" cy="204" r="3" fill="#1a1a1e"/><circle cx="31" cy="204" r="3" fill="#1a1a1e"/>
+<!-- Reifenstapel (links) -->
+<ellipse cx="60" cy="200" rx="20" ry="7" fill="url(#ggTire)"/><ellipse cx="60" cy="200" rx="8" ry="2.6" fill="#42424a"/>
+<ellipse cx="60" cy="190" rx="20" ry="7" fill="url(#ggTire)"/><ellipse cx="60" cy="190" rx="8" ry="2.6" fill="#42424a"/>
+<ellipse cx="60" cy="180" rx="20" ry="7" fill="url(#ggTire)"/><ellipse cx="60" cy="180" rx="8" ry="2.6" fill="#42424a"/>
+<!-- Ölfass (rechts) -->
+<ellipse cx="380" cy="150" rx="15" ry="4.5" fill="#2f6f43"/>
+<rect x="365" y="150" width="30" height="54" fill="url(#ggDrum)"/>
+<ellipse cx="380" cy="204" rx="15" ry="4.5" fill="#1d4a2c"/>
+<line x1="365" y1="164" x2="395" y2="164" stroke="#1d4a2c" stroke-width="2"/>
+<line x1="365" y1="190" x2="395" y2="190" stroke="#1d4a2c" stroke-width="2"/>
+<rect x="370" y="170" width="20" height="14" rx="1.5" fill="#e8efe6" opacity="0.85"/>
+<text x="380" y="180" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" font-weight="700" fill="#2f6f43">OIL</text>
 <defs>
   <linearGradient id="karo" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#ff9a9a"/><stop offset="0.16" stop-color="#f36b6b"/><stop offset="0.5" stop-color="#df3535"/><stop offset="0.82" stop-color="#b21f1f"/><stop offset="1" stop-color="#7d1414"/>
@@ -86,6 +142,19 @@ ${[116, 300].map((cx) => `
 <ellipse cx="360" cy="180" rx="4" ry="3" fill="#3a3a40" stroke="#c9ced6" stroke-width="1.2"/>
 <!-- Lack-Reflex-Streifen -->
 <path d="M70,142 L300,138" stroke="url(#sheen)" stroke-width="3" opacity="0.7"/>
+<!-- gg Vordergrund-Kleinkram (vor dem Auto) -->
+<!-- Wagenheber -->
+<rect x="196" y="196" width="16" height="12" rx="2" fill="#2b6cb0"/>
+<rect x="201" y="186" width="6" height="12" fill="#4a5568"/>
+<circle cx="204" cy="185" r="3" fill="#718096"/>
+<!-- Warnkegel links -->
+<rect x="160" y="203" width="16" height="4" rx="1.5" fill="#d96a12"/>
+<path d="M164,204 L172,204 L169.5,186 L166.5,186 Z" fill="#f07a1e" stroke="#c85a10" stroke-width="0.8"/>
+<rect x="165" y="192" width="6" height="3" fill="#fff" opacity="0.9"/>
+<!-- Warnkegel rechts -->
+<rect x="342" y="203" width="16" height="4" rx="1.5" fill="#d96a12"/>
+<path d="M346,204 L354,204 L351.5,186 L348.5,186 Z" fill="#f07a1e" stroke="#c85a10" stroke-width="0.8"/>
+<rect x="347" y="192" width="6" height="3" fill="#fff" opacity="0.9"/>
 `;
 
 const AUTO_POS: Record<string, { x: number; y: number }> = {
