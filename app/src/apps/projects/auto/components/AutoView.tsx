@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { AutoFahrten } from "./AutoFahrten";
+import { AutoServiceZeitachse } from "./AutoServiceZeitachse";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import type { AutoEintrag } from "../../../../database/schema";
 import { addAutoEintrag, deleteAutoEintrag, updateFahrzeug } from "../services/AutoService";
 import { iso, fmtDate } from "../../../../utils/date";
+import { formatCHF } from "../../../../utils/format";
 
 interface AutoViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -79,7 +81,7 @@ export function AutoView({ showToast }: AutoViewProps) {
             <div style={{ opacity: 0.8, fontSize: 12 }}>Aktueller Stand</div>
           </div>
           <div>
-            <div style={{ fontSize: 20, fontWeight: 800 }}>{totalTanken.toFixed(2)} €</div>
+            <div style={{ fontSize: 20, fontWeight: 800 }}>{formatCHF(totalTanken)}</div>
             <div style={{ opacity: 0.8, fontSize: 12 }}>Tankkosten</div>
           </div>
         </div>
@@ -99,12 +101,18 @@ export function AutoView({ showToast }: AutoViewProps) {
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="number" placeholder={String(fz.km)} value={km} onChange={(e) => setKm(e.target.value)} />
-          <input type="number" step="0.01" placeholder="Kosten (€)" value={kosten} onChange={(e) => setKosten(e.target.value)} />
+          <input type="number" step="0.01" placeholder="Kosten (CHF)" value={kosten} onChange={(e) => setKosten(e.target.value)} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="number" step="0.01" placeholder="Liter (bei Tanken)" value={liter} onChange={(e) => setLiter(e.target.value)} />
           <input placeholder="Notiz" value={notiz} onChange={(e) => setNotiz(e.target.value)} />
         </div>
+        {/* Tankstellen-Preis (500er #333): live aus Kosten/Liter abgeleitet */}
+        {typ === "tanken" && parseFloat(kosten) > 0 && parseFloat(liter) > 0 && (
+          <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 8 }} data-e2e="preis-pro-liter">
+            ⛽ Preis: <strong>{(parseFloat(kosten) / parseFloat(liter)).toFixed(2)} CHF/l</strong>
+          </div>
+        )}
         <button onClick={handleAdd}>＋ Speichern</button>
       </div>
 
@@ -121,11 +129,12 @@ export function AutoView({ showToast }: AutoViewProps) {
                 </div>
                 <div style={{ fontSize: 12, opacity: 0.7 }}>
                   {fmtDate(e.datum)}
-                  {e.kmStand ? ` · ${e.kmStand.toLocaleString("de-DE")} km` : ""}
+                  {e.kmStand ? ` · ${e.kmStand.toLocaleString("de-CH")} km` : ""}
                   {e.liter ? ` · ${e.liter}L` : ""}
+                  {e.typ === "tanken" && e.kosten > 0 && e.liter > 0 ? ` · ${(e.kosten / e.liter).toFixed(2)} CHF/l` : ""}
                 </div>
               </div>
-              <div style={{ fontWeight: 700 }}>{e.kosten ? e.kosten.toFixed(2) + " €" : ""}</div>
+              <div style={{ fontWeight: 700 }}>{e.kosten ? formatCHF(e.kosten) : ""}</div>
               <button onClick={() => update(deleteAutoEintrag(e.id))}>✕</button>
             </div>
           ))}
@@ -133,6 +142,8 @@ export function AutoView({ showToast }: AutoViewProps) {
       )}
 
       {eintraege.length === 0 && <p>🚗 Noch keine Einträge.</p>}
+
+      <AutoServiceZeitachse />
 
       <AutoFahrten showToast={showToast} />
     </div>

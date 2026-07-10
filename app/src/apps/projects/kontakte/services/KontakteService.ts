@@ -53,3 +53,28 @@ export function groupKontakte(kts: Kontakt[]): Record<string, Kontakt[]> {
   }
   return groups;
 }
+
+/* ===== „Zuletzt gemeldet" (500er #338) ===== */
+
+export function setzeZuletztGemeldet(id: string, datum: string) {
+  return (db: DB) => {
+    const k = db.kontakte.find((x) => x.id === id);
+    if (k) k.zuletztGemeldet = datum;
+  };
+}
+
+/** Tage seit dem letzten Kontakt (null = nie erfasst). */
+export function tageSeitKontakt(k: Kontakt, heute = new Date()): number | null {
+  if (!k.zuletztGemeldet) return null;
+  const [y, m, t] = k.zuletztGemeldet.split("-").map(Number);
+  const dann = new Date(y || 1970, (m || 1) - 1, t || 1);
+  return Math.max(0, Math.round((heute.getTime() - dann.getTime()) / 86400000));
+}
+
+/** Kontakte, bei denen sich lange niemand gemeldet hat (> `tage`). */
+export function langeNichtGemeldet(kontakte: Kontakt[], tage = 60): Kontakt[] {
+  return kontakte.filter((k) => {
+    const t = tageSeitKontakt(k);
+    return t !== null && t > tage;
+  });
+}

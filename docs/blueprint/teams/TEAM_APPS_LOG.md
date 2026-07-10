@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 60 / 400
+## Zähler: 65 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -141,3 +141,13 @@ Bereich M damit abgearbeitet (#301/#302/#304/#305/#308/#310/#311/#313/#315/#316/
 | 330 | Gekauft-Verlauf → Schnell-Chips | Zähler je Artikel in localStorage (Kappe 30), Top-6-Chips „Oft gekauft" mit 1-Tipp-Add |
 | 331 | Rezept-Portionen-Rechner | `skaliereZutaten()` (führende Zahlen ×n, reine Anzeige) + ±-Stepper im Detail |
 | 332 | Rezept → nächster freier Tag | `naechsterFreierTag()` (14-Tage-Horizont) + „🍽 Planen"-Button an der Rezept-Karte |
+
+### TA-W12 — Alltag II: Auto, Kontakte, Dokumente (4 Posten + 1 kuratiert) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 333 | Tankstellen-Preis fürs Fahrtenbuch | CHF/l REIN abgeleitet (kosten/liter): live im Formular + je Tank-Eintrag im Verlauf — kein neues Feld nötig |
+| 334 | Auto Service-Historie als Zeitachse | `AutoServiceZeitachse.tsx`: chronologische Punkte-Achse, km-Differenz seit letztem Service, Kosten-Summe |
+| 338 | Kontakte „zuletzt gemeldet" | Schema additiv `Kontakt.zuletztGemeldet?`; 👋-Button, „vor X Tagen", >60-Tage-Hinweis + 1-Klick-Erinnerung |
+| 340 | Dokumente-Ablaufdaten (ID/Pass) | Schema additiv `DokumentMeta.ablaufDatum?`; ⏳-Editor je Dokument, 90-Tage-Warnbanner `ablaufWarnungen()` |
+| — | Kuratiert: Auto-Tracker €→CHF | Anzeige war fälschlich in € — jetzt formatCHF/de-CH (Nutzer lebt in CH) |

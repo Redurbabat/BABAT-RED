@@ -13,6 +13,8 @@ import {
   alleTags,
   formatSize,
   parseTags,
+  setzeAblaufDatum,
+  ablaufWarnungen,
 } from "../services/DokumenteService";
 
 export function DokumenteView({ showToast }: { showToast: (msg: string) => void }) {
@@ -26,6 +28,14 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
   const docs = db.dokumente || [];
   const tags = alleTags(docs);
   const gefiltert = filterDokumente(docs, suche, tagFilter).sort((a, b) => b.datum.localeCompare(a.datum));
+  // Ablauf-Wächter (500er #340): ID/Pass/Verträge — 90-Tage-Warnung
+  const ablaufend = ablaufWarnungen(docs);
+
+  function handleAblauf(id: string, name: string, aktuell?: string) {
+    const input = window.prompt(`Ablaufdatum für „${name}" (JJJJ-MM-TT, leer = entfernen):`, aktuell || "");
+    if (input === null) return;
+    update(setzeAblaufDatum(id, input.trim()));
+  }
 
   const hochladen = async (files: FileList | null) => {
     if (!files || !files.length) return;
@@ -121,6 +131,16 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
         </div>
       </div>
 
+      {ablaufend.length > 0 && (
+        <div className="panel" style={{ marginBottom: 12, borderLeft: "3px solid #e8b339" }} data-e2e="ablauf-warnung">
+          <strong style={{ fontSize: 13 }}>⏳ Läuft ab:</strong>{" "}
+          <span style={{ fontSize: 12.5 }}>
+            {ablaufend.slice(0, 4).map((d) => `${d.name} (${fmtDate(d.ablaufDatum!)})`).join(" · ")}
+            {" — rechtzeitig erneuern (ID/Pass brauchen oft Wochen)."}
+          </span>
+        </div>
+      )}
+
       {/* Suche + Tag-Filter */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 12 }}>
         <input placeholder="🔍 Suchen (Name, Tag, Notiz)…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
@@ -147,8 +167,10 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
                   {fmtDate(d.datum)} · {formatSize(d.size)}
                   {d.tags.length > 0 && <> · {d.tags.map((t) => `#${t}`).join(" ")}</>}
                   {d.notiz && <> · {d.notiz}</>}
+                  {d.ablaufDatum && <> · <span style={{ color: "#e8b339" }}>⏳ bis {fmtDate(d.ablaufDatum)}</span></>}
                 </div>
               </div>
+              <button onClick={() => handleAblauf(d.id, d.name, d.ablaufDatum)} title="Ablaufdatum setzen (z. B. ID/Pass) — Warnung 90 Tage vorher" aria-label="Ablaufdatum">⏳</button>
               <button onClick={() => oeffnen(d.id, d.name)}>Öffnen</button>
               <button onClick={() => herunterladen(d.id, d.name)} aria-label="Herunterladen">⬇</button>
               <button onClick={() => loeschen(d.id, d.name)} aria-label="Löschen">✕</button>

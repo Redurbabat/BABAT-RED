@@ -365,14 +365,14 @@
 330. ⚡ Einkaufsliste: „Gekauft"-Verlauf → häufigste als Schnell-Chips ✅teilweise ✅ TA-W11 (Schnell-Chips ergänzt)
 331. 🏗 Rezept-Portionen-Rechner (Zutaten ×n) ✅ TA-W11
 332. ⚡ Rezept → Mealplan-Tag ziehen (heute Auswahl) — 1-Klick „nächster freier Tag" ✅ TA-W11
-333. ⚡ Auto: Tankstellen-Preis-Feld fürs Fahrtenbuch (manuell)
-334. 🏗 Auto: Service-Historie als Zeitachse
+333. ⚡ Auto: Tankstellen-Preis-Feld fürs Fahrtenbuch (manuell) ✅ TA-W12 (Preis/l live abgeleitet)
+334. 🏗 Auto: Service-Historie als Zeitachse ✅ TA-W12
 335. ⚡ Reisen: Packliste-Vorlagen (Sommer/Winter/Baustelle) ✅ W17
 336. ⚡ Reisen: Countdown + Wetter-Ziel (open-meteo wenn 📡 an)
 337. 🏗 Projekte-Board: einfaches Kanban für private Projekte (Muster Notiz-Kanban)
-338. ⚡ Kontakte: „zuletzt gemeldet"-Feld + Erinnerung „mal wieder anrufen"
+338. ⚡ Kontakte: „zuletzt gemeldet"-Feld + Erinnerung „mal wieder anrufen" ✅ TA-W12
 339. ⚡ Kontakte: Geburtstags-Sync in Kalender ✅ (prüfen) + WhatsApp-Link (wa.me) ✅ W17 (WhatsApp-Link; Geburtstags-Sync existierte)
-340. 🏗 Dokumente: Ablaufdaten (ID/Pass) mit 90-Tage-Warnung
+340. 🏗 Dokumente: Ablaufdaten (ID/Pass) mit 90-Tage-Warnung ✅ TA-W12
 341. ⚡ Werkstatt/Baustelle: Stunden-Schnellerfassung Widget
 342. ⚡ Baustelle: Foto-Notiz per URL + Bautagebuch-Vorlage
 343. 🏗 Material-Liste je Baustelle (Menge/Einheit/erledigt)

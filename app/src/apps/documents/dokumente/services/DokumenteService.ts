@@ -110,3 +110,21 @@ export function parseTags(input: string): string[] {
     .filter(Boolean)
     .slice(0, 10);
 }
+
+/* ===== Ablaufdaten (500er #340): ID/Pass/Verträge ===== */
+
+export function setzeAblaufDatum(id: string, datum: string) {
+  return (db: DB) => {
+    const d = (db.dokumente || []).find((x) => x.id === id);
+    if (d) d.ablaufDatum = datum || undefined;
+  };
+}
+
+/** Dokumente, die in ≤ `tage` Tagen ablaufen oder schon abgelaufen sind. */
+export function ablaufWarnungen(docs: DokumentMeta[], tage = 90, heute = new Date()): DokumentMeta[] {
+  const limit = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + tage);
+  const limitIso = `${limit.getFullYear()}-${String(limit.getMonth() + 1).padStart(2, "0")}-${String(limit.getDate()).padStart(2, "0")}`;
+  return docs
+    .filter((d) => d.ablaufDatum && d.ablaufDatum <= limitIso)
+    .sort((a, b) => (a.ablaufDatum || "").localeCompare(b.ablaufDatum || ""));
+}

@@ -169,6 +169,9 @@ export interface Kontakt {
   geb: string;
   gruppe: string;
   notiz: string;
+  /** „Zuletzt gemeldet" (500er #338, additiv): ISO-Datum des letzten Kontakts —
+   * RED erinnert sanft, wenn es lange her ist. */
+  zuletztGemeldet?: string;
 }
 
 export interface NotfallKontakt {
@@ -1507,6 +1510,8 @@ export interface DokumentMeta {
   tags: string[];
   notiz: string;
   datum: string;
+  /** Ablaufdatum (500er #340, additiv) — z. B. ID/Pass; RED warnt 90 Tage vorher. */
+  ablaufDatum?: string;
 }
 
 /* ===== RED Atlas (Phase 1) — Orte & Favoriten ===== */

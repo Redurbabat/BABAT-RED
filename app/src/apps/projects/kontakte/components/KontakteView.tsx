@@ -2,8 +2,9 @@ import { useState } from "react";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
-import { addKontakt, deleteKontakt, filterKontakte, groupKontakte } from "../services/KontakteService";
-import { fmtDate } from "../../../../utils/date";
+import { addKontakt, deleteKontakt, filterKontakte, groupKontakte, setzeZuletztGemeldet, tageSeitKontakt, langeNichtGemeldet } from "../services/KontakteService";
+import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
+import { fmtDate, iso } from "../../../../utils/date";
 
 interface KontakteViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -43,6 +44,8 @@ export function KontakteView({ showToast }: KontakteViewProps) {
   const gefiltert = filterKontakte(db.kontakte, q);
   const gruppen = groupKontakte(gefiltert);
   const gruppenNamen = Object.keys(gruppen).sort((a, b) => a.localeCompare(b));
+  // „Mal wieder melden" (500er #338): > 60 Tage nichts gehört
+  const ueberfaellig = langeNichtGemeldet(db.kontakte);
 
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -81,6 +84,19 @@ export function KontakteView({ showToast }: KontakteViewProps) {
         <input placeholder="🔍 Suche..." value={q} onChange={(e) => setQ(e.target.value)} />
       )}
 
+      {ueberfaellig.length > 0 && (
+        <div style={{ border: "1px solid #e8b339", borderRadius: 12, padding: 10, fontSize: 12.5 }} data-e2e="melde-hinweis">
+          👋 Mal wieder melden? {ueberfaellig.slice(0, 4).map((k) => `${k.name} (vor ${tageSeitKontakt(k)} Tagen)`).join(" · ")}
+          <button
+            style={{ fontSize: 11, marginLeft: 8 }}
+            onClick={() => {
+              update(addErinnerung(`👋 Mal wieder anrufen: ${ueberfaellig[0].name}`, iso(new Date()), "18:00", "einmal"));
+              showToast("⏰ Erinnerung für heute 18:00 angelegt.");
+            }}
+          >→ Erinnerung</button>
+        </div>
+      )}
+
       {gruppenNamen.map((g) => (
         <div key={g} style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
           <h3 style={{ marginTop: 0 }}>{g}</h3>
@@ -109,7 +125,21 @@ export function KontakteView({ showToast }: KontakteViewProps) {
                 </div>
                 {k.geb && <div style={{ fontSize: 12 }}>🎂 {fmtDate(k.geb)}</div>}
                 {k.notiz && <div style={{ fontSize: 12, fontStyle: "italic" }}>{k.notiz}</div>}
+                {(() => {
+                  const t = tageSeitKontakt(k);
+                  if (t === null) return null;
+                  return (
+                    <div style={{ fontSize: 11, color: t > 60 ? "#e8b339" : "var(--muted-c)" }}>
+                      👋 zuletzt gemeldet {t === 0 ? "heute" : `vor ${t} Tag${t === 1 ? "" : "en"}`}
+                    </div>
+                  );
+                })()}
               </div>
+              <button
+                type="button"
+                title="Heute gemeldet (Anruf/Nachricht) — setzt das Zuletzt-gemeldet-Datum"
+                onClick={() => { update(setzeZuletztGemeldet(k.id, iso(new Date()))); showToast(`👋 ${k.name}: als heute gemeldet notiert.`); }}
+              >👋</button>
               {k.tel && <a href={`tel:${k.tel}`}><button type="button">📞</button></a>}
               <button onClick={() => handleDelete(k.id)}>✕</button>
             </div>
