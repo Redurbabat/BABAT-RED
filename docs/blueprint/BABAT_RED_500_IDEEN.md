@@ -250,12 +250,12 @@
 225. 🏗 Wochen-Review-Assistent führt durch 5 Fragen → Weekly-Note
 
 ## J · Universum & Welten (226–250)
-226. ⚡ Legende ein/aus im Universum (Farbtypen)
-227. ⚡ Fokus-Historie: zurück-Knopf nach Fokus-Flug
+226. ⚡ Legende ein/aus im Universum (Farbtypen) ✅ existiert (Filter-Chips unterm Graph = Legende mit Ein/Aus)
+227. ⚡ Fokus-Historie: zurück-Knopf nach Fokus-Flug ✅ W20
 228. 🏗 Zeitreise-Slider prominenter + Play-Knopf (existiert → UI-Politur)
 229. ⚡ lernknoten-Klick öffnet Graph-Detail direkt (Tab-Sprung mit Knoten-Fokus)
 230. 🏗 Welt „Neuronales Netz" (Knoten pulsierend nach Aktivität heute)
-231. ⚡ Screenshot-Knopf (Canvas → PNG-Download)
+231. ⚡ Screenshot-Knopf (Canvas → PNG-Download) ✅ W20
 232. ⚡ Knoten-Anzahl-Kappe einstellbar (Performance-Regler)
 233. 🏗 Cluster-Beschriftung (Hub-Namen im Raum schweben)
 234. ⚡ Realm: Minimap-Ecke
@@ -270,7 +270,7 @@
 243. ⚡ Reduced-Motion respektieren in ALLEN Welten (Audit)
 244. ⚡ FPS-Schutz: Auto-Downgrade bei <30 fps (redPerformance anbinden)
 245. 🏗 Universum: Kantenstärke = Beziehungsstärke (MemoryRank-Gewicht)
-246. ⚡ Doppelklick = Fokus + Öffnen in einem
+246. ⚡ Doppelklick = Fokus + Öffnen in einem ✅ W20
 247. ⚡ Suche im Universum: Treffer-Liste seitlich statt nur Flug
 248. 🏗 „Meine Woche"-Kamera-Tour (auto-Flug über 7-Tage-Knoten)
 249. 🔮 VR-Ansicht (WebXR) — Future, erst bei echtem Bedarf

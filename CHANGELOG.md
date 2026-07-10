@@ -5,6 +5,15 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 20 „Universum" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **↩ Fokus-Historie:** Nach Fokus-Flügen bringt dich der Zurück-Knopf Schritt
+  für Schritt zu den vorherigen Knoten (leerer Verlauf = zentrieren).
+- **📸 Screenshot:** die aktuelle 3D-Ansicht als PNG speichern.
+- **🖱 Doppelklick** auf einen Knoten öffnet den Bereich direkt (Fokus + Öffnen in einem).
+- Dabei gefixt: die HUD-Chip-Zeile konnte unter das Suchfeld geraten (Klicks
+  gingen ins Leere) — bricht jetzt um.
+
 ## 500er-Welle 19 „Schule" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🎯 Soll vs. Ist an der Fach-Kachel:** Wunschnote farbig neben dem Schnitt —

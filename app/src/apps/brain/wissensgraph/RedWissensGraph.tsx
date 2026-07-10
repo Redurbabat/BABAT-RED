@@ -37,7 +37,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const [pausiert, setPausiert] = useState(false);
   const pauseRef = useRef(false);
   pauseRef.current = pausiert;
-  const steuerRef = useRef<{ zentrieren: () => void; fliegeZu: (id: string) => void } | null>(null);
+  const steuerRef = useRef<{ zentrieren: () => void; fliegeZu: (id: string) => void; zurueck: () => void } | null>(null);
   // 🗺️ Graph-Stil (RED OS S8): Galaxy (Kräfte), Kugel, Scheibe, Baum
   const [stil, setStil] = useState<GraphStil>(() => {
     try {
@@ -840,7 +840,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 
     // 🎯 Fokus-Flug auf einen Knoten: Kamera gleitet hin (bandbewusst),
     // Netz leuchtet auf, Aktivierungswelle läuft über seine Kanten.
-    const fliegeAn = (k: UniKnoten) => {
+    // 500er #227: Fokus-Historie — merken=false beim Zurückfliegen.
+    const historie: string[] = [];
+    const fliegeAn = (k: UniKnoten, merken = true) => {
+      if (merken && fokus && fokus.id !== k.id) historie.push(fokus.id);
       fokus = k;
       const p = positionen.pos.get(k.id);
       if (p) {
@@ -870,6 +873,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       fliegeZu: (id: string) => {
         const k = knoten.find((x) => x.id === id);
         if (k) fliegeAn(k);
+      },
+      // 500er #227: einen Fokus-Flug zurück — leerer Verlauf = zentrieren
+      zurueck: () => {
+        const id = historie.pop();
+        const k = id ? knoten.find((x) => x.id === id) : undefined;
+        if (k) fliegeAn(k, false);
+        else steuerRef.current?.zentrieren();
       },
     };
 
@@ -963,6 +973,17 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     canvas.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("wheel", onWheel, { passive: false });
     canvas.addEventListener("click", onClick);
+    // 500er #246: Doppelklick = Fokus + Öffnen in einem
+    const onDbl = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      mausX = e.clientX - rect.left;
+      mausY = e.clientY - rect.top;
+      const k = findeHover();
+      if (!k) return;
+      if (k.typ === "ghost") { onNavigate("knowledge"); return; }
+      onNavigate(k.tab);
+    };
+    canvas.addEventListener("dblclick", onDbl);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -973,6 +994,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("click", onClick);
+      canvas.removeEventListener("dblclick", onDbl);
     };
   }, [knoten, kanten, positionen, stil, reduce, onNavigate, showToast]);
 
@@ -1021,13 +1043,35 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       <div ref={wrapRef} className="uni-scene" style={{ marginTop: 18, position: "relative" }}>
         <div className="uni-stars" aria-hidden="true" />
         {/* HUD wie in der Referenz: PAUSE · CENTER · Zoom-Hinweis */}
-        <div style={{ position: "absolute", top: 12, left: 14, zIndex: 3, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        {/* maxWidth 42 %: die Chip-Zeile bricht um, statt unter das rechte HUD (Suche) zu geraten */}
+        <div style={{ position: "absolute", top: 12, left: 14, zIndex: 4, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", maxWidth: "42%" }}>
           <button className="wow-chip" onClick={() => setPausiert((v) => !v)} aria-pressed={pausiert}>
             {pausiert ? "▶ Weiter" : "⏸ Pause"}
           </button>
           <button className="wow-chip" onClick={() => steuerRef.current?.zentrieren()}>◎ Zentrieren</button>
+          {/* 500er #227: einen Fokus-Flug zurück */}
+          {fokusInfo && (
+            <button className="wow-chip" data-e2e="uni-zurueck" title="Einen Fokus-Flug zurück"
+              onClick={() => steuerRef.current?.zurueck()}>↩ Zurück</button>
+          )}
+          {/* 500er #231: aktuelle Ansicht als PNG (toBlob + Objekt-URL — data:-URLs
+           * laden in manchen Browsern nicht zuverlässig herunter) */}
+          <button className="wow-chip" data-e2e="uni-screenshot" title="Ansicht als PNG speichern"
+            onClick={() => {
+              canvasRef.current?.toBlob((blob) => {
+                if (!blob) return;
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "red-universum.png";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+              }, "image/png");
+            }}>📸</button>
           <small style={{ color: "var(--wow-muted)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: "ui-monospace, monospace" }}>
-            Ziehen = drehen · Scrollen = zoomen
+            Ziehen = drehen · Scrollen = zoomen · Doppelklick öffnet
           </small>
         </div>
         {/* 🔍 Suche + ⭐ Favoriten + 📈 Stats + ⏳ Zeitreise (HUD rechts) */}
