@@ -571,6 +571,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   #64 EQ-Modus (10 Bänder+Peak-Hold), #88 Nacht-Absenkung (Opt-in, 21–7 Uhr 70 %,
   `nachtFaktor`). Schema additiv `music.nachtLeiser`. E2E 13/13 (echter Zyklus-Durchlauf
   mit Kurzzeiten über `__redSound.starteZyklus`); sw.js v127.
+  **W3** (5 weitere): #58 Klang-Farben (jede Klangwelt färbt Modul/Visualizer/MiniPlayer,
+  `farbe` am Katalog, `data-akzent`), #62 Puls-Ambient (rAF-Style-Mutation, reduced-motion ok),
+  #72 📼 Tape-Modus (Spulen drehen amplitudenabhängig, roundRect-Fallback), #83 Höranalyse +
+  #15 Verlauf (`baueHoerAnalyse`/`klangVerlauf`/`verbucheKlangStart`, additiv
+  `music.klangNutzung`/`klangVerlauf`). E2E 12/12; sw.js v128.
 
 - **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**
   Nutzer-Auftrag: nur RED Lexis bearbeiten, gegen Duolingo/Babbel/Anki/LingQ/

@@ -21,14 +21,15 @@ export interface Klangwelt {
   name: string;
   icon: string;
   hinweis: string;
+  farbe: string; // #58: jede Klangwelt färbt das Modul-UI (Cover-Farben folgen mit Spotify)
 }
 
 export const KLANGWELTEN: Klangwelt[] = [
-  { id: "regen", name: "Regen", icon: "🌧", hinweis: "Gleichmäßiger Regen mit Tropfen — der Klassiker fürs Lernen." },
-  { id: "cafe", name: "Café", icon: "☕", hinweis: "Warmes Grundrauschen wie ein Café-Murmeln." },
-  { id: "meer", name: "Meer", icon: "🌊", hinweis: "Langsame Wellen, an- und abschwellend." },
-  { id: "kamin", name: "Kamin", icon: "🔥", hinweis: "Tiefes Glühen mit Knistern." },
-  { id: "rauschen", name: "Rauschen", icon: "🌫", hinweis: "Braunes Rauschen — deckt Umgebungslärm zu." },
+  { id: "regen", name: "Regen", icon: "🌧", hinweis: "Gleichmäßiger Regen mit Tropfen — der Klassiker fürs Lernen.", farbe: "#60a5fa" },
+  { id: "cafe", name: "Café", icon: "☕", hinweis: "Warmes Grundrauschen wie ein Café-Murmeln.", farbe: "#d4a057" },
+  { id: "meer", name: "Meer", icon: "🌊", hinweis: "Langsame Wellen, an- und abschwellend.", farbe: "#2dd4bf" },
+  { id: "kamin", name: "Kamin", icon: "🔥", hinweis: "Tiefes Glühen mit Knistern.", farbe: "#fb923c" },
+  { id: "rauschen", name: "Rauschen", icon: "🌫", hinweis: "Braunes Rauschen — deckt Umgebungslärm zu.", farbe: "#a3a3a3" },
 ];
 
 export interface SoundStatus {

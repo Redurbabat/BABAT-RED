@@ -7,8 +7,9 @@ import {
   KLANGWELTEN, spiele, pausiere, weiter, stoppe, setzeSleep, setzeLautstaerke, starteZyklus,
   subscribe, type SoundStatus, type KlangId,
 } from "./services/SoundEngine";
-import { fokusMinutenHeute, musikStreak, fokusWoche } from "./services/FokusStatistik";
+import { fokusMinutenHeute, musikStreak, fokusWoche, verbucheKlangStart, baueHoerAnalyse, klangVerlauf } from "./services/FokusStatistik";
 import { SoundVisualizer } from "./components/SoundVisualizer";
+import { PulsAmbient } from "./components/PulsAmbient";
 import { QuellenKarten } from "./components/QuellenKarten";
 
 const AKZENT = "#1ed760"; // eigenes RED-Grün (nahe Spotify, aber eigenständig)
@@ -58,6 +59,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
       if (f < 1) { setzeLautstaerke(((typeof m.lautstaerke === "number" ? m.lautstaerke : 60) / 100) * f); showToast("🌙 Nacht: leiser gestartet"); }
     }
     update(setzeKlangDb(id));
+    update(verbucheKlangStart(id)); // #83/#15: Höranalyse + Verlauf
   };
 
   // #41 Lern-Modus: Klang + Timer zusammen; am Ende blendet die Musik aus (#47 = Signal).
@@ -69,6 +71,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
     if (mitPausen) {
       starteZyklus(id, lernMin, 5, 4);
       update(setzeKlangDb(id));
+      update(verbucheKlangStart(id));
       showToast(`📚 Lern-Zyklus: 4 × ${lernMin} Min ${KLANGWELTEN.find((k) => k.id === id)?.name ?? "Klang"} + 5 Min Stille`);
       return;
     }
@@ -82,10 +85,18 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
   const streak = musikStreak(db);
   const woche = fokusWoche(db);
   const wocheMax = Math.max(1, ...woche.map((w) => w.minuten));
+  // #58: die aktive Klangwelt färbt das Modul (Cover-Farben folgen mit Spotify)
+  const aktiveWelt = KLANGWELTEN.find((k) => k.id === s?.klang);
+  const akzent = aktiveWelt?.farbe ?? AKZENT;
+  const analyse = baueHoerAnalyse(db);
+  const verlauf = klangVerlauf(db);
+  const kName = (id: string) => KLANGWELTEN.find((k) => k.id === id)?.name ?? id;
+  const kIcon = (id: string) => KLANGWELTEN.find((k) => k.id === id)?.icon ?? "🎵";
 
   return (
-    <div style={{ position: "relative", minHeight: "60vh" }}>
-      <AuroraBackground accent={AKZENT} />
+    <div style={{ position: "relative", minHeight: "60vh" }} data-akzent={akzent}>
+      <AuroraBackground accent={akzent} />
+      {s?.klang && <PulsAmbient farbe={akzent} />}
       <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🎵 RED Musik</h1>
@@ -112,8 +123,8 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
                   onClick={() => (aktiv && s?.spielt ? pausiere() : aktiv ? weiter() : starteKlang(k.id))}
                   style={{
                     padding: "12px 8px", cursor: "pointer", textAlign: "center", color: "inherit", font: "inherit",
-                    border: aktiv ? `1px solid ${AKZENT}` : "1px solid rgba(255,255,255,.1)",
-                    background: aktiv ? "rgba(30,215,96,.12)" : undefined,
+                    border: aktiv ? `1px solid ${k.farbe}` : "1px solid rgba(255,255,255,.1)",
+                    background: aktiv ? `${k.farbe}1f` : undefined,
                   }}>
                   <div style={{ fontSize: 22 }}>{k.icon}</div>
                   <div style={{ fontSize: 12, fontWeight: 600 }}>{k.name}</div>
@@ -150,7 +161,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
         </div>
 
         {/* 🎇 Visualizer (#56/#57) — nur sinnvoll, wenn etwas spielt */}
-        {s?.klang && <div style={{ marginBottom: 12 }}><SoundVisualizer akzent={AKZENT} /></div>}
+        {s?.klang && <div style={{ marginBottom: 12 }}><SoundVisualizer akzent={akzent} /></div>}
 
         {/* 📚 Lern-Modus (#41/#42) — das Alleinstellungsmerkmal */}
         <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
@@ -195,11 +206,42 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
             <span style={{ display: "flex", gap: 3, alignItems: "flex-end", marginLeft: "auto", height: 26 }} aria-label="Letzte 7 Tage">
               {woche.map((w) => (
                 <span key={w.datum} title={`${w.datum}: ${w.minuten} Min`}
-                  style={{ width: 9, height: Math.max(3, (w.minuten / wocheMax) * 26), background: AKZENT, opacity: w.minuten ? 0.85 : 0.2, borderRadius: 2 }} />
+                  style={{ width: 9, height: Math.max(3, (w.minuten / wocheMax) * 26), background: akzent, opacity: w.minuten ? 0.85 : 0.2, borderRadius: 2 }} />
               ))}
             </span>
           </div>
         </div>
+
+        {/* 🎧 Höranalyse (#83) + „Gerade eben gespielt" (#15) — rein abgeleitet */}
+        {(analyse.startsGesamt > 0 || verlauf.length > 0) && (
+          <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="hoeranalyse">
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: verlauf.length ? 8 : 0 }}>
+              <b style={{ fontSize: 13 }}>🎧 Deine Höranalyse</b>
+              {analyse.lieblingsKlang && (
+                <span className="wow-chip" style={{ fontSize: 11 }} data-e2e="lieblings-klang">
+                  ❤️ Lieblings-Klang: {kIcon(analyse.lieblingsKlang)} {kName(analyse.lieblingsKlang)}
+                </span>
+              )}
+              <span className="wow-chip" style={{ fontSize: 11 }}>▶ {analyse.startsGesamt} Starts</span>
+              <span className="wow-chip" style={{ fontSize: 11 }}>⏱ {analyse.minutenGesamt} Min gesamt</span>
+              {analyse.besterTag && (
+                <span className="wow-chip" style={{ fontSize: 11 }} title={analyse.besterTag.datum}>
+                  🏆 Bester Tag: {analyse.besterTag.minuten} Min
+                </span>
+              )}
+            </div>
+            {verlauf.length > 0 && (
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                <span style={{ fontSize: 10.5, opacity: 0.55 }}>Gerade eben:</span>
+                {verlauf.slice(0, 5).map((v, i) => (
+                  <span key={i} className="wow-chip" style={{ fontSize: 10.5, opacity: 0.85 }}>
+                    {kIcon(v.klang)} {kName(v.klang)} · {new Date(v.zeit).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* 🔗 Externe Quellen (Block 1 — Login/Playback folgen in Block 2/3) */}
         <QuellenKarten db={db} update={update} showToast={showToast} akzent={AKZENT} />

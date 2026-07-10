@@ -62,6 +62,23 @@ Modul: **`apps/home/music/`** · Tab `music` (home-Domäne) · Akzent `#1ed760` 
 - Schema additiv: `music.nachtLeiser?`. E2E 13/13 (echter Zyklus-Durchlauf mit
   Kurzzeiten: Arbeit→Stille→Runde 2→Auto-Stopp; Overlay auf/zu; Persistenz).
 
+### ✅ Welle 3 aus Block 5 — 5 weitere keylose Ideen
+- **#58 Klang-Farben färben das UI** (ehrlich adaptiert — Cover-Farben folgen mit Spotify):
+  jede Klangwelt hat eine `farbe` (Regen blau · Café bernstein · Meer türkis · Kamin orange ·
+  Rauschen grau) → Aurora, Visualizer, aktive Karte, Wochen-Balken und Mini-Player-Rahmen
+  folgen dem aktiven Klang (`data-akzent`).
+- **#62 Puls-Ambient**: `PulsAmbient.tsx` — Radial-Glow hinter dem Modul pulsiert mit der
+  Amplitude (rAF + direktes Style-Mutieren, keine Re-Renders; reduced-motion = statisch).
+- **#72 Retro-Kassetten-Skin**: 4. Visualizer-Modus 📼 „Tape" — Gehäuse/Etikett „RED MIX · A",
+  Spulen drehen amplitudenabhängig (roundRect mit rect-Fallback).
+- **#83 Höranalyse** (`baueHoerAnalyse` — REIN abgeleitet): Lieblings-Klang, Starts gesamt,
+  Minuten gesamt, bester Tag. **#15 „Gerade eben gespielt"**: `klangVerlauf` (Kappe 10) als
+  Chip-Zeile. Beides unter `redOs.music` (Datenpaket-tabu), Start-Zählung via
+  `verbucheKlangStart` in starteKlang/Lern-Zyklus.
+- Schema additiv: `music.klangNutzung?`/`music.klangVerlauf?`. E2E 12/12 (Farb-Wechsel
+  Meer→türkis/Kamin→orange, Puls-Ambient nur bei Klang, Analyse+Verlauf persistiert,
+  Tape-Modus, Mini-Player-Farbe via getComputedStyle).
+
 ### ⏳ Block 2 — Spotify (offen)
 OAuth-PKCE-Login, Playlists laden, Web Playback SDK (Play/Pause/Skip/Cover/Fortschritt/Lautstärke),
 „kein Premium"→30-s-Vorschau-Fallback. Braucht `VITE_SPOTIFY_CLIENT_ID` + Redirect-URI beim Nutzer.
