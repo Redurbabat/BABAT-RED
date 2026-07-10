@@ -474,6 +474,18 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
             </button>
           ))}
           <span style={{ flex: 1 }} />
+          {/* neu #30: Uhrzeit-Anzeige (Tag/Nacht-Kontext) */}
+          {(() => {
+            const st = new Date().getHours();
+            const phase = zeitModus === "nacht" || skin === "nacht" ? "🌙 Nacht"
+              : zeitModus === "tag" ? "☀️ Tag"
+              : st >= 21 || st < 6 ? "🌙 Nacht" : st >= 18 || st < 8 ? "🌆 Dämmerung" : "☀️ Tag";
+            return (
+              <span className="wow-chip" data-e2e="realm-uhr" style={{ fontSize: 12, cursor: "default", opacity: 0.85 }}>
+                {phase} · {String(st).padStart(2, "0")}:{String(new Date().getMinutes()).padStart(2, "0")}
+              </span>
+            );
+          })()}
           <button className="wow-chip" aria-pressed={questsOffen}
             onClick={() => { setQuestsOffen((v) => !v); setOffen(null); setNpc(null); }}
             style={{ fontSize: 12, fontWeight: 600 }}>

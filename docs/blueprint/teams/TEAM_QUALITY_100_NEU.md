@@ -33,16 +33,16 @@
 20. ⚡ Graph: 🎲 Zufalls-Knoten-Sprung ✅ TQ-N-W3
 
 ## C · Universum & Welten [21–30]
-21. ⚡ Metro: Stations-Hover-Tooltip (Name + Aktivität)
-22. ⚡ Metro: Tastatur-Bedienung (Tab/Enter zwischen Stationen)
+21. ⚡ Metro: Stations-Hover-Tooltip (Name + Aktivität) ✅ TQ-N-W4
+22. ⚡ Metro: Tastatur-Bedienung (Tab/Enter zwischen Stationen) ✅ TQ-N-W4 (echte Buttons-Reihe)
 23. ⚡ Graph: aktueller Fokus-Knoten benannt im HUD ✅ TQ-N-W3
 24. ⚡ Welten: reduced-motion-Hinweis-Chip wenn aktiv
 25. ⚡ Graph: Knoten-Liste als CSV exportieren ✅ TQ-N-W3
 26. ⚡ Singularity: Kennzahlen mit CountUp
 27. ⚡ Graph: Doppelklick-Hinweis im Leerzustand ✅ TQ-N-W3 (+ HUD-Überlappungs-Bugfix: maxWidth)
 28. 🏗 Universum: Skeleton während Layout-Berechnung
-29. ⚡ Metro: Linien-Legende mit Aktivitäts-Summe
-30. ⚡ Realm: Uhrzeit-Anzeige (Tag/Nacht-Kontext)
+29. ⚡ Metro: Linien-Legende mit Aktivitäts-Summe ✅ TQ-N-W4
+30. ⚡ Realm: Uhrzeit-Anzeige (Tag/Nacht-Kontext) ✅ TQ-N-W4
 
 ## D · A11y — ARIA & Screenreader [31–40]
 31. 🏗 Modal-Dialoge: Focus-Trap + Fokus-Rückgabe

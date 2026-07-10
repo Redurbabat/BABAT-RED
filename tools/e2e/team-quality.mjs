@@ -483,6 +483,29 @@ async function main() {
   check(await pg.locator('[data-testid="metro-canvas"]').count() === 1, "W2 #243: Metro rendert mit reduced-motion");
   await pg.emulateMedia({ reducedMotion: "no-preference" });
 
+  /* ===== TQ-N-W4: Metro + Realm ===== */
+  await pg.goto(`${base}#/metro`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  // #22 Stations-Buttons (Tastatur/Screenreader)
+  check(await pg.locator('[data-e2e="metro-stationen"] button').count() >= 3, "N-W4 #22: Stationen als Tastatur-Buttons");
+  // #29 Legende mit Aktivitäts-Summe
+  check((await pg.locator("text=/· \\d+ aktiv/").count()) >= 1, "N-W4 #29: Aktivitäts-Summe in der Legende");
+  // #21 Hover-Tooltip: über die erste Station (Dashboard, links auf jeder Linie) fahren
+  const box = await pg.locator('[data-testid="metro-canvas"]').boundingBox();
+  let tooltipDa = false;
+  if (box) {
+    for (const yf of [0.26, 0.5, 0.74]) {
+      await pg.mouse.move(box.x + box.width * 0.1, box.y + box.height * yf);
+      await pg.waitForTimeout(250);
+      if (await pg.locator('[data-e2e="metro-tooltip"]').count() > 0) { tooltipDa = true; break; }
+    }
+  }
+  check(tooltipDa, "N-W4 #21: Hover-Tooltip erscheint über einer Station");
+  // #30 Realm-Uhrzeit
+  await pg.goto(`${base}#/dashboard/realm`, { waitUntil: "load" });
+  await pg.waitForTimeout(1800);
+  check(await pg.locator('[data-e2e="realm-uhr"]').count() === 1, "N-W4 #30: Realm-Uhrzeit-Anzeige");
+
   // W2 #241: Singularity-Erklär-Karte
   await pg.goto(`${base}#/dashboard/singularity`, { waitUntil: "load" });
   await pg.waitForTimeout(1500);
