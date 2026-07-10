@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { naheStationen, type LiveStation } from "../services/TransportApi";
+import { AtlasNaeheKarte } from "./AtlasNaeheKarte";
 
 /* ============================================================
  * RED Atlas — „In der Nähe" (wie die SBB-App):
@@ -65,6 +66,7 @@ export function AtlasNaehe({ onLiveStation, showToast }: { onLiveStation: (s: Li
       {status === "ok" && (
         <>
           {ort && <p className="red-muted" style={{ fontSize: 12 }}>Standort erkannt ({ort.lat.toFixed(3)}, {ort.lon.toFixed(3)}) · {stationen.length} Haltestellen</p>}
+          {ort && stationen.length > 0 && <AtlasNaeheKarte ort={ort} stationen={stationen} onLiveStation={onLiveStation} />}
           <ul className="atlas-naehe-liste">
             {stationen.map((s) => (
               <li key={s.id}>
