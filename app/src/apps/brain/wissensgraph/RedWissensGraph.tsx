@@ -181,6 +181,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     try { localStorage.setItem("redOs.graphUltra", v ? "0" : "1"); } catch { /* Session-only */ }
     return !v;
   });
+  // 🗺 #13 Mini-Map: kleine Draufsicht-Übersicht in der Ecke (gemerkt, live per Ref)
+  const [minimapAn, setMinimapAn] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.graphMinimap") === "1"; } catch { return false; }
+  });
+  const minimapRef = useRef(minimapAn);
+  minimapRef.current = minimapAn;
+  const minimapWechseln = () => setMinimapAn((v) => {
+    try { localStorage.setItem("redOs.graphMinimap", v ? "0" : "1"); } catch { /* Session-only */ }
+    return !v;
+  });
   // ℹ️ „Was ist was"-Panel (Typ-Beschreibungen) auf-/zugeklappt
   const [wasistwasOffen, setWasistwasOffen] = useState(false);
   // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
@@ -195,6 +205,14 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   favRef.current = nurFav;
   // 📈 Live-Statistik-Panel
   const [statsOffen, setStatsOffen] = useState(false);
+  // 🧭 #11 Kürzester Pfad zwischen zwei Knoten (BFS über die Kanten)
+  const [pfadOffen, setPfadOffen] = useState(false);
+  const [pfadVon, setPfadVon] = useState("");
+  const [pfadBis, setPfadBis] = useState("");
+  const [pfadInfo, setPfadInfo] = useState<{ titel: string[]; laenge: number } | { fehler: string } | null>(null);
+  const pfadIdsRef = useRef<Set<string>>(new Set());
+  const pfadKantenRef = useRef<Set<number>>(new Set());
+  const pfadAktivRef = useRef(false);
   // ⏳ Zeitreise: Notizen jünger als der Cutoff werden ausgeblendet —
   // man sieht das Netz wachsen (ehrlich: nur Notizen tragen Datum)
   const [zeitAktiv, setZeitAktiv] = useState(false);
@@ -578,11 +596,15 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       const n = parseInt(hex.slice(1), 16);
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${Math.max(0, Math.min(1, a))})`;
     };
+    // 🧩 #5 Cluster-Färbung: jede Space/Hub-Familie bekommt ihre Hub-Farbe →
+    // Themen-Inseln werden auf einen Blick sichtbar.
+    const hubFarbe = new Map(knoten.filter((k) => k.typ === "hub").map((h) => [h.id, h.farbe]));
     // 🌈 Palette: färbt Knoten/Kanten live um (Ref → kein Engine-Neustart)
     const farbeVon = (k: UniKnoten) => {
       const p = paletteRef.current;
       if (p === "matrix") return k.typ === "hub" || k.typ === "zentrum" ? "#4ade80" : "#86efac";
       if (p === "mono") return "#e2e8f0";
+      if (p === "cluster") return k.typ === "zentrum" ? k.farbe : (hubFarbe.get(k.hub) ?? k.farbe);
       return k.farbe;
     };
     const kantenFarbe = (art: UniKante["art"]) => {
@@ -992,27 +1014,35 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       const ks = kantenRef.current;
       ctx.setLineDash(ks.strich === "dash" ? [7, 5] : ks.strich === "dot" ? [1.5, 5] : []);
       const beam = ks.strich === "beam";
-      if (beam || ks.glow > 0) ctx.shadowBlur = beam ? Math.max(6, ks.glow) : ks.glow;
+      const baseBlur = beam ? Math.max(6, ks.glow) : ks.glow;
+      ctx.shadowBlur = baseBlur;
+      const pfadAn = pfadAktivRef.current;
       kanten.forEach((e, i) => {
         const a = projMap.get(e.von), b = projMap.get(e.zu);
         if (!a || !b) return;
         const aktiv = anker && (e.von === anker.id || e.zu === anker.id);
+        // 🧭 #11 Pfad: die Kanten des kürzesten Pfads leuchten golden, der Rest dimmt
+        const aufPfad = pfadAn && pfadKantenRef.current.has(i);
         const tiefe = (a.depth + b.depth) / 2;
-        const alpha = aktiv ? 0.8 : Math.max(0.035, 0.055 + tiefe * 0.1) * (anker ? 0.3 : 1);
-        const farbe = kantenFarbe(e.art);
+        const alpha = pfadAn
+          ? (aufPfad ? 0.98 : 0.03)
+          : aktiv ? 0.8 : Math.max(0.035, 0.055 + tiefe * 0.1) * (anker ? 0.3 : 1);
+        const farbe = aufPfad ? "#fbbf24" : kantenFarbe(e.art);
         const c = kurvenPunkt(a, b, i, 0.5);
         ctx.strokeStyle = hexA(farbe, alpha * (e.art === "struktur" ? 0.65 : 1));
-        if (beam || ks.glow > 0) ctx.shadowColor = farbe;
-        // 🧵 Stärke einstellbar; Beam etwas dicker; aktive Kante hervorgehoben
-        ctx.lineWidth = (aktiv ? 1.4 : 0.7) * ks.staerke * (beam ? 1.6 : 1);
+        if (beam || ks.glow > 0 || aufPfad) ctx.shadowColor = farbe;
+        if (aufPfad) ctx.shadowBlur = Math.max(baseBlur, 10);
+        // 🧵 Stärke einstellbar; Beam etwas dicker; aktive/Pfad-Kante hervorgehoben
+        ctx.lineWidth = (aufPfad ? 2.4 : aktiv ? 1.4 : 0.7) * ks.staerke * (beam ? 1.6 : 1);
         ctx.beginPath();
         ctx.moveTo(a.sx, a.sy);
         ctx.quadraticCurveTo(c.cx, c.cy, b.sx, b.sy);
         ctx.stroke();
+        if (aufPfad) ctx.shadowBlur = baseBlur;
         // Partikel-Faser (Referenz: Ströme aus Lichtpünktchen statt Volltonlinie)
         const d = Math.hypot(b.sx - a.sx, b.sy - a.sy);
         const n = Math.min(14, Math.floor(d / 22));
-        if (n > 1 && !flachRef.current && ks.fluss) {
+        if (n > 1 && !flachRef.current && ks.fluss && (!pfadAn || aufPfad)) {
           ctx.fillStyle = farbe;
           for (let sIdx = 1; sIdx < n; sIdx++) {
             const u = sIdx / n;
@@ -1034,9 +1064,11 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       }
 
       // Knoten (hinten → vorn)
+      const pfadNodeAn = pfadAktivRef.current;
       for (const pr of projekte) {
         const { k, sx, sy, depth, scale } = pr;
-        const dim0 = (anker && anker.id !== k.id && !nb!.has(k.id)) || !passt(k);
+        const dim0 = (anker && anker.id !== k.id && !nb!.has(k.id)) || !passt(k)
+          || (pfadNodeAn && k.typ !== "zentrum" && !pfadIdsRef.current.has(k.id));
         if (k.typ === "zentrum") {
           // Das Zentrum ist ein schwarzes Loch — außer Sonnensystem (Sonne) / Neuronal (Neuro-Kern)
           if (stil === "sonnensystem") zeichneSonne(sx, sy, 13 * scale, t, !!dim0);
@@ -1065,6 +1097,19 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           ctx.stroke();
           ctx.globalAlpha = 1;
         }
+        // 🧭 #11 Pfad: goldener Ring um die Knoten des kürzesten Pfads
+        if (pfadNodeAn && pfadIdsRef.current.has(k.id)) {
+          ctx.globalAlpha = 0.95;
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 2;
+          ctx.shadowColor = "#fbbf24";
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(sx, sy, r + 5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = 1;
+        }
         // Labels im Referenz-Stil: Monospace, Hubs mit echter Statistik
         if (k.typ === "hub") {
           const anzahl = knotenJeHub.get(k.id) || 0;
@@ -1088,6 +1133,41 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           ctx.fillText(tx, sx, sy - r - 7);
           ctx.globalAlpha = 1;
         }
+      }
+
+      // 🗺 #13 Mini-Map: kompakte Draufsicht (px/pz) unten rechts — Orientierung
+      // im großen Netz; Hubs größer, Pfad-Knoten golden. Auf schmalen Screens aus.
+      if (minimapRef.current && w > 560) {
+        const mw = 132, mh = 96, pad = 12;
+        const ox = w - mw - pad, oy = h - mh - pad;
+        ctx.save();
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = "rgba(8,12,24,0.72)";
+        ctx.strokeStyle = "rgba(148,163,184,0.35)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.rect(ox, oy, mw, mh);
+        ctx.fill();
+        ctx.stroke();
+        const RR = 1.5;
+        const mx = (px: number) => ox + mw / 2 + (px / RR) * (mw / 2 - 6);
+        const my = (pz: number) => oy + mh / 2 + (pz / RR) * (mh / 2 - 6);
+        for (const k of knoten) {
+          if (k.typ === "zentrum" || ausRef.current.has(k.typ)) continue;
+          const p = positionen.pos.get(k.id);
+          if (!p) continue;
+          const aufPfad = pfadAktivRef.current && pfadIdsRef.current.has(k.id);
+          ctx.fillStyle = aufPfad ? "#fbbf24" : k.typ === "hub" ? farbeVon(k) : hexA(farbeVon(k), 0.7);
+          ctx.beginPath();
+          ctx.arc(mx(p.x), my(p.z), aufPfad ? 2.6 : k.typ === "hub" ? 2.4 : 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "8px ui-monospace, SFMono-Regular, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText("MINI-MAP · DRAUFSICHT", ox + 6, oy + 11);
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
     };
@@ -1319,6 +1399,58 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     steuerRef.current?.fliegeZu(sucheTreffer[0].id);
   };
 
+  // 🧭 #11: besten Knoten zu einem Suchbegriff finden (Titel-Anfang vor Enthält)
+  const besterKnoten = (q: string): UniKnoten | null => {
+    const qq = q.trim().toLowerCase();
+    if (!qq) return null;
+    return knoten
+      .filter((k) => k.typ !== "zentrum" && k.titel.toLowerCase().includes(qq))
+      .sort((a, b) => (a.titel.toLowerCase().startsWith(qq) ? 0 : 1) - (b.titel.toLowerCase().startsWith(qq) ? 0 : 1) || b.grad - a.grad)[0] ?? null;
+  };
+  const pfadLoeschen = () => {
+    pfadAktivRef.current = false;
+    pfadIdsRef.current = new Set();
+    pfadKantenRef.current = new Set();
+    setPfadInfo(null);
+  };
+  const findePfad = () => {
+    const von = besterKnoten(pfadVon), bis = besterKnoten(pfadBis);
+    if (!von || !bis) { setPfadInfo({ fehler: "Knoten nicht gefunden — Titel genauer eingeben." }); pfadAktivRef.current = false; return; }
+    if (von.id === bis.id) { setPfadInfo({ fehler: "Bitte zwei verschiedene Knoten wählen." }); pfadAktivRef.current = false; return; }
+    // Kanten-Adjazenz (ungerichtet) → Breitensuche = kürzester Pfad
+    const adj = new Map<string, string[]>();
+    for (const e of kanten) {
+      (adj.get(e.von) ?? adj.set(e.von, []).get(e.von)!).push(e.zu);
+      (adj.get(e.zu) ?? adj.set(e.zu, []).get(e.zu)!).push(e.von);
+    }
+    const prev = new Map<string, string>();
+    const seen = new Set([von.id]);
+    const queue: string[] = [von.id];
+    while (queue.length) {
+      const cur = queue.shift()!;
+      if (cur === bis.id) break;
+      for (const nb of adj.get(cur) ?? []) if (!seen.has(nb)) { seen.add(nb); prev.set(nb, cur); queue.push(nb); }
+    }
+    if (!seen.has(bis.id)) {
+      pfadLoeschen();
+      setPfadInfo({ fehler: `Keine Verbindung zwischen „${von.titel}" und „${bis.titel}".` });
+      return;
+    }
+    const pfad: string[] = [];
+    for (let c: string | undefined = bis.id; c; c = prev.get(c)) pfad.unshift(c);
+    const kantenSet = new Set<number>();
+    for (let i = 0; i < pfad.length - 1; i++) {
+      const a = pfad[i], b = pfad[i + 1];
+      const idx = kanten.findIndex((e) => (e.von === a && e.zu === b) || (e.von === b && e.zu === a));
+      if (idx >= 0) kantenSet.add(idx);
+    }
+    pfadIdsRef.current = new Set(pfad);
+    pfadKantenRef.current = kantenSet;
+    pfadAktivRef.current = true;
+    setPfadInfo({ titel: pfad.map((id) => knoten.find((k) => k.id === id)?.titel ?? id), laenge: pfad.length - 1 });
+    steuerRef.current?.fliegeZu(von.id);
+  };
+
   return (
     <div className="wow-view">
       <AuroraBackground accent="#a78bfa" />
@@ -1366,6 +1498,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           }} aria-label="Knoten als CSV" title="Knoten-Liste als CSV herunterladen">⬇ CSV</button>
           <button className={`wow-chip${legendeAn ? " active" : ""}`} aria-pressed={legendeAn}
             onClick={legendeWechseln} title="Farb-Legende (Typ-Filter) ein-/ausblenden">🏷</button>
+          {/* 🗺 #13 Mini-Map an/aus */}
+          <button className={`wow-chip${minimapAn ? " active" : ""}`} aria-pressed={minimapAn}
+            data-e2e="minimap-toggle" onClick={minimapWechseln}
+            title="Mini-Karte (Draufsicht) in der Ecke ein-/ausblenden">🗺</button>
           {/* neu #23: aktueller Fokus-Knoten benannt im HUD */}
           {fokusInfo && (
             <span className="wow-chip" data-e2e="fokus-name" style={{ color: fokusInfo.farbe, cursor: "default" }}>🎯 {fokusInfo.titel.length > 22 ? fokusInfo.titel.slice(0, 21) + "…" : fokusInfo.titel}</span>
@@ -1549,7 +1685,43 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             onClick={() => setWasistwasOffen((v) => !v)}>
             ℹ️ Was ist was
           </button>
+          {/* 🧭 #11 Kürzester Pfad zwischen zwei Notizen */}
+          <button className={`wow-chip${pfadOffen ? " active" : ""}`} aria-pressed={pfadOffen}
+            aria-expanded={pfadOffen} data-e2e="pfad-panel"
+            title="Kürzesten Weg zwischen zwei Knoten finden und hervorheben"
+            onClick={() => setPfadOffen((v) => !v)}>
+            🧭 Pfad
+          </button>
         </div>
+
+        {/* 🧭 Kürzester-Pfad-Regler: zwei Titel → BFS → goldener Weg im Graph */}
+        {pfadOffen && (
+          <div className="wow-card" data-e2e="pfad-regler" style={{ marginTop: 10, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <input value={pfadVon} onChange={(e) => setPfadVon(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") findePfad(); }}
+                placeholder="Von … (Titel)" aria-label="Pfad von" data-e2e="pfad-von"
+                style={{ flex: "1 1 160px", minWidth: 120, padding: "6px 11px", borderRadius: 999, fontSize: 12, border: "1px solid rgba(148,163,184,0.35)", background: "rgba(8,12,24,0.6)", color: "#e6eaf5", outline: "none" }} />
+              <span aria-hidden="true" style={{ color: "var(--wow-muted)" }}>→</span>
+              <input value={pfadBis} onChange={(e) => setPfadBis(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") findePfad(); }}
+                placeholder="… nach (Titel)" aria-label="Pfad nach" data-e2e="pfad-bis"
+                style={{ flex: "1 1 160px", minWidth: 120, padding: "6px 11px", borderRadius: 999, fontSize: 12, border: "1px solid rgba(148,163,184,0.35)", background: "rgba(8,12,24,0.6)", color: "#e6eaf5", outline: "none" }} />
+              <button className="wow-chip" onClick={findePfad} data-e2e="pfad-finden">🧭 Weg finden</button>
+              {pfadInfo && "titel" in pfadInfo && (
+                <button className="wow-chip" onClick={pfadLoeschen} data-e2e="pfad-loeschen" title="Pfad-Hervorhebung entfernen">✕</button>
+              )}
+            </div>
+            {pfadInfo && (
+              "fehler" in pfadInfo
+                ? <div style={{ fontSize: 12, color: "#fbbf24" }} data-e2e="pfad-ergebnis">{pfadInfo.fehler}</div>
+                : <div style={{ fontSize: 12.5, color: "var(--wow-muted)", lineHeight: 1.5 }} data-e2e="pfad-ergebnis">
+                    <b style={{ color: "#fbbf24" }}>{pfadInfo.laenge} Schritt{pfadInfo.laenge === 1 ? "" : "e"}:</b>{" "}
+                    {pfadInfo.titel.join("  →  ")}
+                  </div>
+            )}
+          </div>
+        )}
 
         {/* 🧵 Linien-Regler (TEAM SYNAPSE): der Nutzer stellt die Kanten selbst ein */}
         {kantenOffen && (

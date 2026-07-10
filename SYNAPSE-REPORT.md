@@ -93,6 +93,19 @@ Audit ist unten dokumentiert; ergänzt wurde die fehlende **Buch-Vorlage**.
   (Doc-Regel „pro Session 3–5, ⭐ zuerst").
 - Kein Auto-Merge, kein Push auf `main` (Nutzer-Freigabe nötig).
 
+### ✅ Weitere Graph-⭐ (Batch): #5 Cluster · #11 Kürzester Pfad · #13 Mini-Map
+- **#5 Cluster-Färbung** (Palette „🧩 Cluster"): färbt jeden Knoten in der Farbe seines
+  Bereichs/Hubs → Themen-Inseln auf einen Blick. Live per Ref, gemerkt.
+- **#11 Kürzester Pfad** (Panel „🧭 Pfad"): zwei Titel eingeben → **BFS** über die Kanten
+  findet den kürzesten Weg, hebt Knoten + Kanten **golden** hervor, dimmt den Rest, zeigt
+  die Stationen als Text (z. B. *Obsidian → Brain → Fokus*). Fliegt zum Start. Klare
+  Fehlermeldung bei unbekanntem Knoten / keiner Verbindung.
+- **#13 Mini-Map** (Schalter „🗺"): kompakte Draufsicht (px/pz) unten rechts — Orientierung
+  im großen Netz, Hubs größer, Pfad-Knoten golden. Auf schmalen Screens automatisch aus.
+- **Test:** `tools/e2e/test-graph-pfad.mjs` — Pfad (Endpunkte + Schritte + Fehlerfall),
+  Cluster-Palette gemerkt, Mini-Map gemerkt, mobil 390px, keine Exceptions. → 🟢 grün.
+  Smoke 36 Tabs grün · `sw.js` v132 → **v133**.
+
 ### ✅ Nachgezogen: Block 3 #71⭐ — ECHO-Wochensynthese
 „Was hab ich diese Woche gelernt?" ist jetzt gebaut (`DenkpartnerService.baueWochensynthese`
 + Panel im ECHO-/Denken-Bereich der Wissen-Ansicht):

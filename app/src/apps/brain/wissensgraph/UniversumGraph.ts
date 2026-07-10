@@ -339,12 +339,14 @@ export const UNI_TYP_BESCHREIBUNG: Record<UniTyp, string> = {
 };
 
 /* 🎨 Farb-Paletten der Wissenswelt — wirken in JEDEM Modus. */
-export type GraphPalette = "standard" | "neon" | "matrix" | "mono";
+export type GraphPalette = "standard" | "neon" | "matrix" | "mono" | "cluster";
 export const GRAPH_PALETTEN: { id: GraphPalette; label: string; ico: string }[] = [
   { id: "standard", label: "Standard", ico: "🎨" },
   { id: "neon", label: "Neon", ico: "🌈" },
   { id: "matrix", label: "Matrix", ico: "🟩" },
   { id: "mono", label: "Mono", ico: "⬜" },
+  // #5 Cluster-Erkennung: Knoten nach Bereich (Space/Hub) einfärben → Themen-Inseln
+  { id: "cluster", label: "Cluster", ico: "🧩" },
 ];
 
 /* 🔗 „Verwandt aus anderen Bereichen" (Brain Stufe 3): Für eine Notiz
