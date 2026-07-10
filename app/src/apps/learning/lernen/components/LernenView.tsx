@@ -1,5 +1,5 @@
 import type React from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { Flashcard } from "../../../../database/schema";
 import { gradeColor } from "../../schule/services/SchuleService";
@@ -379,6 +379,8 @@ function Wiederholen({ onFertig, showToast }: { onFertig: () => void; showToast:
 
   return (
     <div style={{ maxWidth: 560, margin: "0 auto" }}>
+      {/* Tastatur: Space/Enter deckt auf, 1–4 bewertet (ohne Dep-Array → immer frischer Zustand) */}
+      <ReviewTasten offen={zeigeAntwort} aufdecken={() => setZeigeAntwort(true)} bewerte={bewerte} />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         <h2 style={{ margin: 0 }}>🔁 Wiederholen</h2>
         <span style={{ fontSize: 12, color: "var(--muted-c)" }}>{faellig.length} übrig · {fachName(karte.fachId)}</span>
@@ -406,10 +408,29 @@ function Wiederholen({ onFertig, showToast }: { onFertig: () => void; showToast:
         )}
       </div>
       <div style={{ textAlign: "center", marginTop: 16 }}>
+        <span style={{ fontSize: 11, opacity: 0.5, marginRight: 10 }}>⌨️ Leertaste = aufdecken · 1–4 = bewerten</span>
         <button onClick={onFertig} style={{ fontSize: 12, color: "var(--muted-c)", background: "transparent", border: "none" }}>Abbrechen</button>
       </div>
     </div>
   );
+}
+
+/** Tastatur-Kürzel für die Karten-Wiederholung — nur solange gemountet,
+ * Eingabefelder bleiben unberührt (Muster: LexisTraining/TastaturKuerzel). */
+function ReviewTasten({ offen, aufdecken, bewerte }: {
+  offen: boolean; aufdecken: () => void; bewerte: (b: SrsBewertung) => void;
+}) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (!offen && (e.key === " " || e.key === "Enter")) { e.preventDefault(); aufdecken(); return; }
+      if (offen && ["1", "2", "3", "4"].includes(e.key)) bewerte((Number(e.key) - 1) as SrsBewertung);
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  });
+  return null;
 }
 
 /* ===== Quiz-Modus ===== */

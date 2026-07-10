@@ -370,8 +370,9 @@ export function LexisUebungsStudio() {
         <button disabled={laedt} style={{ fontSize: 12.5 }} onClick={() => erstelle("ein kurzes Diktat (4 Sätze, erst kurdisch, dann Lösung mit Übersetzung)")}>🖊 Diktat</button>
       </div>
       {(laedt || inhalt) && (
-        <div style={{ marginTop: 10, fontSize: 13.5, whiteSpace: "pre-wrap", background: "var(--panel-2)", padding: 10, borderRadius: 10 }}>
-          {laedt ? "🦁 RED Lexis schreibt …" : inhalt}
+        <div aria-busy={laedt} aria-live="polite"
+          style={{ marginTop: 10, fontSize: 13.5, whiteSpace: "pre-wrap", background: "var(--panel-2)", padding: 10, borderRadius: 10, opacity: laedt ? 0.7 : 1, transition: "opacity .2s" }}>
+          {laedt ? "🦁 RED Lexis schreibt … (das dauert einen Moment)" : inhalt}
         </div>
       )}
     </div>

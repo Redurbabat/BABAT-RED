@@ -21,9 +21,12 @@ const shuffle = <T,>(arr: T[]): T[] => {
   return a;
 };
 
-/** Reicht das Wörterbuch für eine Prüfung im gewählten Niveau? (min. 8 Wörter) */
+/** Mindestzahl Wörter je Niveau für eine Prüfung. */
+export const MIN_PRUEFUNG_WOERTER = 8;
+
+/** Reicht das Wörterbuch für eine Prüfung im gewählten Niveau? */
 export function pruefungMoeglich(woerter: LexisWort[], niveau: LexisNiveau): boolean {
-  return woerter.filter((w) => w.niveau === niveau).length >= 8;
+  return woerter.filter((w) => w.niveau === niveau).length >= MIN_PRUEFUNG_WOERTER;
 }
 
 /** Erzeugt eine deterministisch aus dem Wörterbuch gezogene Prüfung:

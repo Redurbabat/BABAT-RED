@@ -4,7 +4,7 @@ import type { useToast } from "../../../../hooks/useToast";
 import type { LexisNiveau } from "../../../../database/schema";
 import { leseLexis } from "../services/LexisService";
 import {
-  antwortRichtig, generierePruefung, pruefungMoeglich, pruefungsVerlauf, speicherePruefungsErgebnis,
+  MIN_PRUEFUNG_WOERTER, antwortRichtig, generierePruefung, pruefungMoeglich, pruefungsVerlauf, speicherePruefungsErgebnis,
 } from "../services/PruefungService";
 import type { PruefungsFrage } from "../services/PruefungService";
 
@@ -89,7 +89,7 @@ export function LexisPruefung({ showToast, sprache }: Props) {
             ))}
           </div>
           <button disabled={!bereit} style={{ fontWeight: 600, justifySelf: "start" }} onClick={starten}>
-            {bereit ? `▶ Prüfung ${niveau} starten` : `Mindestens 8 Wörter auf ${niveau} nötig (${woerter.filter((w) => w.niveau === niveau).length} vorhanden)`}
+            {bereit ? `▶ Prüfung ${niveau} starten` : `Mindestens ${MIN_PRUEFUNG_WOERTER} Wörter auf ${niveau} nötig (${woerter.filter((w) => w.niveau === niveau).length} vorhanden)`}
           </button>
         </div>
 

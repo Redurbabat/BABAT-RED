@@ -141,7 +141,7 @@ function KarteBlock({ lektion, block }: { lektion: Lektion; block: Extract<Lekti
           </div>
         </>
       ) : (
-        <button onClick={() => setAuf(true)} style={{ marginTop: 10 }}>Antwort zeigen</button>
+        <button className="wow-btn" onClick={() => setAuf(true)} style={{ marginTop: 10 }}>Antwort zeigen</button>
       )}
     </div>
   );

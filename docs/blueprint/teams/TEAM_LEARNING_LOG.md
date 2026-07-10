@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 143
+## Zähler: 147
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -148,3 +148,7 @@
 141. TL-W24 · POLISH · LernEinstellungen: Tagesziel auf min. 1 geklemmt (0/leer war sinnlos)
 142. TL-W24 · MAGIC · AlphabetTrainer: „31" durch ALPHABET_KURMANCI.length ersetzt (bleibt korrekt, wenn sich das Alphabet ändert)
 143. TL-W24 · MAGIC · Exam: PASS_SCORE/MIN_MINUTES/MAX_MINUTES/MINUTES_PER_QUESTION/LENGTH_BONUS/MIN_ANSWER_LEN zentral im ExamService (3× hartes 70 vereinheitlicht)
+144. TL-W25 · POLISH · LernenView: Tastatur-Kürzel in der Karten-Wiederholung (Leertaste=aufdecken, 1–4=bewerten) + Hinweis, Muster ReviewTasten
+145. TL-W25 · POLISH · LexisSpiele: Übungs-Studio-Ladezustand mit aria-busy/aria-live + gedimmter Fläche statt nacktem Text
+146. TL-W25 · POLISH · Tutor: „Antwort zeigen"-Button erhält wow-btn-Klasse (konsistentes Aussehen)
+147. TL-W25 · MAGIC · LexisPrüfung: MIN_PRUEFUNG_WOERTER zentral im PruefungService (Schwelle 8 nicht mehr doppelt hartcodiert)
