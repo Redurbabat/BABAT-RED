@@ -4,9 +4,26 @@ import { iso } from "../../../../utils/date";
 
 const STREAK_MILESTONES = [7, 14, 30, 50, 100];
 
-export function addGewohnheit(name: string, ico: string) {
+export function addGewohnheit(name: string, ico: string, tage?: number[]) {
   return (db: DB) => {
-    db.gewohnheiten.push({ id: uid(), name, ico: ico || "🏅", checks: [] });
+    // tage nur speichern, wenn wirklich eingeschränkt (alle 7 = täglich = undefined)
+    const t = tage && tage.length > 0 && tage.length < 7 ? [...tage].sort((a, b) => a - b) : undefined;
+    db.gewohnheiten.push({ id: uid(), name, ico: ico || "🏅", checks: [], ...(t ? { tage: t } : {}) });
+  };
+}
+
+/** Ist die Gewohnheit am Datum d dran? Leeres tage = täglich (500er #352). */
+export function istAktivAm(g: Pick<Gewohnheit, "tage">, d: Date = new Date()): boolean {
+  return !g.tage?.length || g.tage.includes(d.getDay());
+}
+
+/** ↕ Reihenfolge ändern (500er #370). */
+export function verschiebeGewohnheit(id: string, delta: -1 | 1) {
+  return (db: DB) => {
+    const i = db.gewohnheiten.findIndex((g) => g.id === id);
+    const j = i + delta;
+    if (i < 0 || j < 0 || j >= db.gewohnheiten.length) return;
+    [db.gewohnheiten[i], db.gewohnheiten[j]] = [db.gewohnheiten[j], db.gewohnheiten[i]];
   };
 }
 
@@ -41,13 +58,17 @@ export function renameGewohnheit(id: string, name: string) {
 }
 
 /** Aktuelle Serie — tolerant: heute noch offen? Dann zählt die Serie ab gestern
- * weiter (EINE Semantik im ganzen OS; HealthOsService nutzt dieselbe Funktion). */
-export function calcStreak(g: Pick<Gewohnheit, "checks">): number {
+ * weiter (EINE Semantik im ganzen OS; HealthOsService nutzt dieselbe Funktion).
+ * Wochentag-Gewohnheiten (#352): inaktive Tage werden übersprungen, nicht gezählt. */
+export function calcStreak(g: Pick<Gewohnheit, "checks" | "tage">): number {
   const checks = new Set(g.checks || []);
   let s = 0;
   const d = new Date();
   if (!checks.has(iso(d))) d.setDate(d.getDate() - 1);
-  while (checks.has(iso(d))) {
+  let wache = 0; // Schutz: bei tage=[] wäre die Schleife sonst theoretisch endlos
+  while (wache++ < 3700) {
+    if (!istAktivAm(g, d)) { d.setDate(d.getDate() - 1); continue; }
+    if (!checks.has(iso(d))) break;
     s++;
     d.setDate(d.getDate() - 1);
   }
@@ -55,17 +76,19 @@ export function calcStreak(g: Pick<Gewohnheit, "checks">): number {
 }
 
 export function bestStreak(g: Gewohnheit): number {
-  const checks = [...(g.checks || [])].sort();
+  const checks = new Set(g.checks || []);
+  if (!checks.size) return 0;
+  // Tag für Tag vom ersten Check bis heute — inaktive Wochentage (#352) zählen nicht mit.
+  const d = new Date([...checks].sort()[0]);
+  const heute = iso(new Date());
   let best = 0;
   let cur = 0;
-  for (let i = 0; i < checks.length; i++) {
-    if (i === 0) {
-      cur = 1;
-    } else {
-      const diff = (new Date(checks[i]).getTime() - new Date(checks[i - 1]).getTime()) / 86400000;
-      cur = diff === 1 ? cur + 1 : 1;
+  while (iso(d) <= heute) {
+    if (istAktivAm(g, d)) {
+      if (checks.has(iso(d))) { cur++; if (cur > best) best = cur; }
+      else cur = 0;
     }
-    if (cur > best) best = cur;
+    d.setDate(d.getDate() + 1);
   }
   return best;
 }
@@ -94,7 +117,9 @@ export function weekStats(gwh: Gewohnheit[]): WeekStat[] {
     const d = new Date();
     d.setDate(d.getDate() - i);
     const ds = iso(d);
-    const pct = gwh.length ? Math.round((gwh.filter((g) => (g.checks || []).includes(ds)).length / gwh.length) * 100) : 0;
+    // Nur an dem Tag aktive Gewohnheiten zählen (#352) — sonst drücken Mo–Fr-Routinen das Wochenende.
+    const aktive = gwh.filter((g) => istAktivAm(g, d));
+    const pct = aktive.length ? Math.round((aktive.filter((g) => (g.checks || []).includes(ds)).length / aktive.length) * 100) : 0;
     days.push({ ds, pct, day: names[d.getDay()] });
   }
   return days;

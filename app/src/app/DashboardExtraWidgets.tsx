@@ -3,7 +3,7 @@ import { iso } from "../utils/date";
 import { TiltCard } from "../components/wow/TiltCard";
 import { useLiveWetter } from "../apps/home/atlas/hooks/useLiveWetter";
 import { wetterFuer } from "../apps/home/atlas/services/AtlasService";
-import { calcStreak, toggleGewohnheit } from "../apps/projects/gewohnheiten/services/GewohnheitenService";
+import { calcStreak, istAktivAm, toggleGewohnheit } from "../apps/projects/gewohnheiten/services/GewohnheitenService";
 import type { TabId } from "./redOsSpaces";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
 import { leseLexis } from "../apps/learning/lexis/services/LexisService";
@@ -50,7 +50,8 @@ export function WetterWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
 export function GewohnheitenWidget({ onNavigate, showToast }: { onNavigate: (t: TabId) => void; showToast?: (m: string) => void }) {
   const [db, update] = useDB();
   const heute = iso(new Date());
-  const liste = (db.gewohnheiten || []).slice(0, 5);
+  // Nur heute aktive Gewohnheiten (500er #352)
+  const liste = (db.gewohnheiten || []).filter((g) => istAktivAm(g)).slice(0, 5);
 
   return (
     <TiltCard intensity={6} glow={false}>

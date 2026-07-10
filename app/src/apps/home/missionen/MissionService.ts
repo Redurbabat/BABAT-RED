@@ -171,24 +171,24 @@ export function evolutionStufe(level: number): { ico: string; titel: string } {
 }
 
 /* ---- 🎖 Abzeichen ---- */
-export interface Badge { id: string; ico: string; titel: string; detail: string; erreicht: boolean; }
+export interface Badge {
+  id: string; ico: string; titel: string; detail: string; erreicht: boolean;
+  /** Ist/Ziel für „fast erreicht" (500er #360) — Einheit steckt im detail-Text. */
+  ist: number; ziel: number;
+}
 export function badges(db: DB): Badge[] {
   const g = leseGamification(db);
   const level = levelFuer(g.xp).level;
   const gesammelt = g.claims.length;
   const def: Omit<Badge, "erreicht">[] = [
-    { id: "erste", ico: "🥇", titel: "Erste Mission", detail: "Sammle deine erste Mission ein" },
-    { id: "streak3", ico: "🔥", titel: "3-Tage-Streak", detail: "3 Tage in Folge sammeln" },
-    { id: "streak7", ico: "🔥", titel: "Wochen-Streak", detail: "7 Tage in Folge" },
-    { id: "xp100", ico: "💯", titel: "100 XP", detail: "Sammle insgesamt 100 XP" },
-    { id: "level5", ico: "🌟", titel: "Level 5", detail: "Erreiche Level 5" },
-    { id: "missionen25", ico: "🏆", titel: "25 Missionen", detail: "Sammle 25 Missionen ein" },
+    { id: "erste", ico: "🥇", titel: "Erste Mission", detail: "Sammle deine erste Mission ein", ist: gesammelt, ziel: 1 },
+    { id: "streak3", ico: "🔥", titel: "3-Tage-Streak", detail: "3 Tage in Folge sammeln", ist: g.streak, ziel: 3 },
+    { id: "streak7", ico: "🔥", titel: "Wochen-Streak", detail: "7 Tage in Folge", ist: g.streak, ziel: 7 },
+    { id: "xp100", ico: "💯", titel: "100 XP", detail: "Sammle insgesamt 100 XP", ist: g.xp, ziel: 100 },
+    { id: "level5", ico: "🌟", titel: "Level 5", detail: "Erreiche Level 5", ist: level, ziel: 5 },
+    { id: "missionen25", ico: "🏆", titel: "25 Missionen", detail: "Sammle 25 Missionen ein", ist: gesammelt, ziel: 25 },
   ];
-  const cond: Record<string, boolean> = {
-    erste: gesammelt >= 1, streak3: g.streak >= 3, streak7: g.streak >= 7,
-    xp100: g.xp >= 100, level5: level >= 5, missionen25: gesammelt >= 25,
-  };
-  return def.map((b) => ({ ...b, erreicht: !!cond[b.id] }));
+  return def.map((b) => ({ ...b, erreicht: b.ist >= b.ziel }));
 }
 
 /* ---- 📅 Season (aktueller Monat) ---- */

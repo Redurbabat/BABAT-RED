@@ -60,6 +60,34 @@ export function RedErfolge({ onNavigate }: {
           </div>
         </div>
 
+        {/* 500er #360: fast erreichte Abzeichen — „noch X bis …" */}
+        {(() => {
+          const fast = alle
+            .filter((b) => !b.erreicht && b.ziel > 1 && b.ist > 0)
+            .sort((a, b) => b.ist / b.ziel - a.ist / a.ziel)
+            .slice(0, 3);
+          if (!fast.length) return null;
+          return (
+            <div className="wow-card" style={{ padding: 16, marginBottom: 14 }} data-e2e="fast-erreicht">
+              <div style={{ fontWeight: 700, marginBottom: 8 }}>⏳ Fast erreicht</div>
+              <div style={{ display: "grid", gap: 8 }}>
+                {fast.map((b) => (
+                  <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
+                    <span style={{ fontSize: 20 }}>{b.ico}</span>
+                    <span style={{ flex: 1 }}>
+                      <strong>Noch {b.ziel - b.ist}</strong> bis „{b.titel}"
+                      <span style={{ display: "block", height: 5, borderRadius: 999, background: "var(--panel-2)", marginTop: 4, overflow: "hidden" }}>
+                        <span style={{ display: "block", height: "100%", width: `${Math.min(99, Math.round((b.ist / b.ziel) * 100))}%`, background: AKZENT }} />
+                      </span>
+                    </span>
+                    <span style={{ opacity: 0.6, fontSize: 12 }}>{b.ist}/{b.ziel}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Badges */}
         <div className="wow-card" style={{ padding: 16 }}>
           <div style={{ fontWeight: 700, marginBottom: 10 }}>🎖 Abzeichen</div>

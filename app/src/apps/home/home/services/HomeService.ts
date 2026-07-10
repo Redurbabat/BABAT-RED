@@ -1,6 +1,7 @@
 import type { DB, KalenderEvent, HausaufgabeEintrag, PruefungEintrag } from "../../../../database/schema";
 import { iso } from "../../../../utils/date";
 import { expandEvents } from "../../../projects/kalender/services/KalenderService";
+import { istAktivAm } from "../../../projects/gewohnheiten/services/GewohnheitenService";
 
 export const ZITATE = [
   "Der beste Zeitpunkt anzufangen war gestern. Der zweitbeste ist jetzt.",
@@ -155,7 +156,8 @@ export function computeHome(db: DB): HomeData {
     .slice(0, 5);
 
   const offeneTodos = (db.todos || []).filter((t) => !t.done).length;
-  const gwh = db.gewohnheiten || [];
+  // Nur heute aktive Gewohnheiten zählen (500er #352 — Wochentag-Gewohnheiten)
+  const gwh = (db.gewohnheiten || []).filter((g) => istAktivAm(g));
   const habitsDone = gwh.filter((g) => (g.checks || []).includes(today)).length;
 
   let sw = 0, w = 0;

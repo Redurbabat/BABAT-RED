@@ -5,6 +5,17 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 12 „Gewohnheiten & Erfolge" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📅 Wochentag-Gewohnheiten:** Beim Anlegen wählst du die aktiven Tage (z. B.
+  nur Mo–Fr) — freie Tage brechen die Serie nicht und drücken keine Quote mehr
+  (Streak/Best-Serie/Wochenbalken/Heute-Zählung/Dashboard alles angepasst).
+- **↕ Gewohnheiten sortierbar** (Pfeile an jeder Karte).
+- **⏳ „Fast erreicht"** in RED Erfolge: die 3 nächsten Abzeichen mit
+  „noch X bis …"-Fortschritt.
+- **ℹ️ LifeScore-Erklärkarte** in der Statistik: wie sich der Score aus den
+  Bereichs-Gewichten zusammensetzt.
+
 ## 500er-Welle 11 „Health" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **💧 Wasser-Widget** auf dem Dashboard: Tagesstand + Fortschrittsbalken,

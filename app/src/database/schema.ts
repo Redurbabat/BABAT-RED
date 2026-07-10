@@ -104,6 +104,9 @@ export interface Gewohnheit {
   name: string;
   ico: string;
   checks: string[];
+  /* 📅 Aktive Wochentage (500er #352, additiv): getDay()-Werte 0=So…6=Sa.
+   * Leer/undefined = täglich. Inaktive Tage brechen die Streak NICHT. */
+  tage?: number[];
 }
 
 export interface Milestone {
