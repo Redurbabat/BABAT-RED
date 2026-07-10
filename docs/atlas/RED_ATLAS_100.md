@@ -62,7 +62,7 @@
 
 ## Wissen & Lernen (offen)
 - AT-031 ✅ W5 · Flaggen-Quiz-Modus (🚩 Nur Flaggen im Welt-Quiz).
-- AT-032 ▢ · Hauptstadt→Land- und Land→Hauptstadt-Richtungen wählbar.
+- AT-032 ✅ W17 · Quiz-Art wählbar: Gemischt · Hauptstädte · Länder · Flaggen · Kontinente.
 - AT-033 ▢ · Kontinent-Lernpfad (erst Europa meistern, dann …).
 - AT-034 ✅ W8 · Lernkarten ins Training übernehmen (db.flashcards, dedup-sicher → SM-2/FSRS).
 - AT-035 ▢ · Länder-Steckbrief als Notiz merken (Anbindung an Brain/Wissen).
