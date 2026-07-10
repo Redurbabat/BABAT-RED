@@ -459,6 +459,13 @@ export function seedVorlagen() {
         ...r.notizen,
       ];
     }
+    // TEAM SYNAPSE (#31): Buch-Vorlage nachgezogen — einzeln idempotent.
+    if (!r.notizen.some((n) => n.vorlage && n.titel === "Vorlage: Buch")) {
+      r.notizen = [
+        mk("Vorlage: Buch", "---\ntyp: book\nstatus: lese\n---\n\n#buch\n\n## Buch\nTitel: \nAutor: [[Autor]]\n\n## Kernaussagen\n- \n\n## Beste Zitate\n> \n\n## Meine Gedanken\n- \n\n## Umsetzen\n- [ ] \n"),
+        ...r.notizen,
+      ];
+    }
     if (r.notizen.some((n) => n.vorlage && n.titel !== "Vorlage: Arzt-Termin")) return;
     r.notizen = [
       mk("Vorlage: Daily", DAILY_TEMPLATE),

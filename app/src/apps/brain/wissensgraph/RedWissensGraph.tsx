@@ -129,6 +129,28 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       localStorage.setItem("redOs.graphPaletteJeStil", JSON.stringify(sauber));
     } catch { /* Session-only */ }
   };
+  // 🌊 Bewegungs-Intensität (TEAM SYNAPSE): ruhig ↔ lebendig — skaliert Drift,
+  // Pulse, Rotation und das neuronale Feuern. Gemerkt; live per Ref (kein Neustart).
+  const [bewegung, setBewegung] = useState<number>(() => {
+    try { const v = Number(localStorage.getItem("redOs.graphMotion")); return v === 0.4 || v === 1.8 ? v : 1; } catch { return 1; }
+  });
+  const bewegungRef = useRef(bewegung);
+  bewegungRef.current = bewegung;
+  const bewegungWechseln = (v: number) => {
+    setBewegung(v);
+    try { localStorage.setItem("redOs.graphMotion", String(v)); } catch { /* Session-only */ }
+  };
+  // 🍃 3D-Aus / Leistungs-Modus (TEAM SYNAPSE): flache (orthografische) Projektion,
+  // teure Effekte (Drift, Partikel-Fasern, Pulse, Auto-Rotation) aus — für schwache Geräte.
+  const [flach, setFlach] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.graph3d") === "0"; } catch { return false; }
+  });
+  const flachRef = useRef(flach);
+  flachRef.current = flach;
+  const flachWechseln = () => setFlach((v) => {
+    try { localStorage.setItem("redOs.graph3d", v ? "1" : "0"); } catch { /* Session-only */ }
+    return !v;
+  });
   // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
   const [weltOffen, setWeltOffen] = useState(false);
   // 🔍 Suche: Treffer leuchten, Rest dimmt; Enter = Fokus-Flug zum besten Treffer
@@ -175,6 +197,38 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       for (const k of datenAlle()) (m.get(k.hub) ?? m.set(k.hub, []).get(k.hub)!).push(k);
       return m;
     };
+
+    if (stil === "neuronal") {
+      // 🧠 Kortikales Netz (TEAM SYNAPSE): Hubs = Areale auf einer Kugelschale,
+      // Neuronen dicht darum, dann alle sanft auf eine gefaltete Schale gezogen —
+      // wirkt wie ein echtes, dreidimensionales Neuronen-Netz mit Tiefe.
+      pos.set("zentrum", { x: 0, y: 0, z: 0 });
+      const nH = Math.max(1, hubs.length);
+      hubs.forEach((h, i) => {
+        const theta = Math.acos(1 - (2 * (i + 0.5)) / nH);
+        const phi = gold0 * i;
+        pos.set(h.id, { x: Math.sin(theta) * Math.cos(phi) * 0.5, y: Math.cos(theta) * 0.5, z: Math.sin(theta) * Math.sin(phi) * 0.5 });
+      });
+      for (const [hubId, kinder] of jeHubMap()) {
+        const hp = pos.get(hubId) ?? { x: 0, y: 0, z: 0 };
+        kinder.forEach((k, i) => {
+          const theta = Math.acos(1 - (2 * ((i % 30) + 0.5)) / 30);
+          const phi = gold0 * i + hash(k.id) * 6.28;
+          const r = 0.2 + hash(k.id + "r") * 0.3;
+          let x = hp.x + Math.sin(theta) * Math.cos(phi) * r;
+          let y = hp.y + Math.cos(theta) * r;
+          let z = hp.z + Math.sin(theta) * Math.sin(phi) * r;
+          // auf gefaltete Kugelschale ziehen (Radius 0.78..1.12) → Kortex-Tiefe
+          const d = Math.max(0.001, Math.hypot(x, y, z));
+          const soll = 0.78 + hash(k.id + "s") * 0.34;
+          x += (x / d) * (soll - d) * 0.55;
+          y += (y / d) * (soll - d) * 0.55;
+          z += (z / d) * (soll - d) * 0.55;
+          pos.set(k.id, { x, y, z });
+        });
+      }
+      return { pos, band };
+    }
 
     if (stil === "gehirn") {
       // 🧠 Zwei Hemisphären: Hubs = Hirnareale links/rechts, Zentrum = Hirnstamm
@@ -522,9 +576,26 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     type Proj = { k: UniKnoten; sx: number; sy: number; depth: number; scale: number };
     let projekte: Proj[] = [];
 
+    // 🧠 Neuronales Feuern (TEAM SYNAPSE): Adjazenz je Knoten, Glüh-/Refraktär-
+    // Zeitstempel, geplante Folge-Feuerungen (Kaskade) und Datenknoten-Liste
+    // fürs spontane Feuern. Nur aktiv im Neuronal-Modus mit eingeschalteter Bewegung.
+    const adj = new Map<string, number[]>();
+    kanten.forEach((e, i) => {
+      (adj.get(e.von) ?? adj.set(e.von, []).get(e.von)!).push(i);
+      (adj.get(e.zu) ?? adj.set(e.zu, []).get(e.zu)!).push(i);
+    });
+    const glut = new Map<string, number>();
+    let geplant: { id: string; zeit: number; hop: number }[] = [];
+    let naechsteSpontan = 900;
+    const datenIds = knoten.filter((k) => k.typ !== "hub" && k.typ !== "zentrum").map((k) => k.id);
+
     const projiziere = (t: number) => {
       const R = Math.min(w, h) * 0.42 * zoom;
       const cx = w / 2, cy = h / 2, f = 2.7;
+      // 🌊 Bewegung an/aus + Intensität (0.4/1/1.8); 🍃 flach = orthografisch
+      const bewegt = !reduce && !flachRef.current;
+      const mo = bewegungRef.current;
+      const flachN = flachRef.current;
       const cY = Math.cos(yaw), sY = Math.sin(yaw);
       const cP = Math.cos(pitch), sP = Math.sin(pitch);
       projekte = [];
@@ -535,22 +606,24 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         // 🪐 Band-Rotation (Sonnensystem/Atom): Knoten kreisen um die Y-Achse,
         // innere Bänder schneller (Kepler) — friert mit ⏸/reduced-motion ein.
         const bd = positionen.band.get(k.id);
-        if (bd && !reduce) {
-          const th = (t * 0.00008) / Math.pow(bd, 1.5);
+        if (bd && bewegt) {
+          const th = (t * 0.00008 * mo) / Math.pow(bd, 1.5);
           const cB = Math.cos(th), sB = Math.sin(th);
           [x, z] = [x * cB - z * sB, x * sB + z * cB];
         }
         x -= blick.x; y -= blick.y; z -= blick.z;
-        // Sanfte Orbital-Drift: alles schwebt minimal ums Zentrum (nicht bei reduced-motion)
-        if (!reduce && k.typ !== "zentrum") {
+        // Sanfte Orbital-Drift: alles schwebt minimal ums Zentrum (Intensität skaliert,
+        // aus bei reduced-motion und im Leistungs-Modus)
+        if (bewegt && k.typ !== "zentrum") {
           const ph = hash(k.id) * Math.PI * 2;
-          x += Math.sin(t * 0.00023 + ph) * 0.016;
-          y += Math.cos(t * 0.00019 + ph * 1.7) * 0.012;
-          z += Math.sin(t * 0.00021 + ph * 0.6) * 0.016;
+          x += Math.sin(t * 0.00023 + ph) * 0.016 * mo;
+          y += Math.cos(t * 0.00019 + ph * 1.7) * 0.012 * mo;
+          z += Math.sin(t * 0.00021 + ph * 0.6) * 0.016 * mo;
         }
         [x, z] = [x * cY - z * sY, x * sY + z * cY];
         [y, z] = [y * cP - z * sP, y * sP + z * cP];
-        const scale = f / (f - z);
+        // 🍃 Leistungs-Modus: orthografisch (kein Perspektiv-Scaling) → flach & günstig
+        const scale = flachN ? 1 : f / (f - z);
         projekte.push({ k, sx: cx + x * R * scale, sy: cy + y * R * scale, depth: z, scale });
       }
       projekte.sort((a, b) => a.depth - b.depth);
@@ -659,6 +732,34 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       ctx.globalAlpha = 1;
     };
 
+    /* 🧠 Neuro-Kern (Neuronal-Welt): weich pulsierender violetter Kern statt
+     * schwarzem Loch — der „Hirnstamm", von dem das Netz ausgeht. */
+    const zeichneNeuroKern = (sx: number, sy: number, r: number, t: number, dimmen: boolean) => {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.globalAlpha = dimmen ? 0.3 : 1;
+      ctx.globalCompositeOperation = "lighter";
+      const puls = reduce || flachRef.current ? 1 : 1 + Math.sin(t * 0.0011) * 0.12 * bewegungRef.current;
+      const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 3 * puls);
+      halo.addColorStop(0, "rgba(233,213,255,0.85)");
+      halo.addColorStop(0.4, "rgba(167,139,250,0.32)");
+      halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 3 * puls, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+      const kern = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      kern.addColorStop(0, "#f5f3ff");
+      kern.addColorStop(1, "#a78bfa");
+      ctx.fillStyle = kern;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    };
+
     /* 🧵 Kanten als gebogene Fasern: deterministische Biegung je Kante,
      * quadratische Bézier-Auswertung für Linie, Partikel und Pulse. */
     const biegung = (i: number) => hash("kante" + i) - 0.5;
@@ -678,7 +779,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       const { k, sx, sy, depth, scale } = pr;
       const farbe = farbeVon(k);
       const istHub = k.typ === "hub";
-      const r = (istHub ? 7.5 : 3 + Math.min(6, k.grad * 0.8)) * scale * 0.9;
+      // 🔥 Feuer-Blitz (seit letztem Feuern) + 🫁 Atmen (Ruhe-Pulsieren, #2⭐)
+      const bewegtN = !reduce && !flachRef.current;
+      const feuerAlter = tSim - (glut.get(k.id) ?? -1e9);
+      const feuert = feuerAlter < 480;
+      const atem = bewegtN ? 1 + Math.sin(tSim * 0.0006 + hash(k.id) * 6.28) * 0.05 * bewegungRef.current : 1;
+      const r = (istHub ? 7.5 : 3 + Math.min(6, k.grad * 0.8)) * scale * 0.9 * atem
+        * (feuert ? 1 + (1 - feuerAlter / 480) * 0.7 : 1);
       const tiefenA = dim ? 0.14 : 0.5 + Math.max(0, depth) * 0.5;
       const ph = hash(k.id) * Math.PI * 2;
       ctx.save();
@@ -710,6 +817,18 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       ctx.beginPath();
       ctx.arc(sx, sy, r * 2.2, 0, Math.PI * 2);
       ctx.fill();
+      // 🔥 Feuer-Blitz: heller Lichthof, wenn dieses Neuron gerade gefeuert hat
+      if (feuert && !dim) {
+        const fa = 1 - feuerAlter / 480;
+        const fg = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 3.6);
+        fg.addColorStop(0, `rgba(255,255,255,${0.8 * fa})`);
+        fg.addColorStop(0.4, hexA(farbe, 0.55 * fa));
+        fg.addColorStop(1, hexA(farbe, 0));
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r * 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
       if (k.typ === "ghost") {
         ctx.globalAlpha = dim ? 0.15 : 0.7;
@@ -745,16 +864,38 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     type Puls = { kante: number; start: number; dauer: number };
     let pulse: Puls[] = [];
     const fuellePulse = (t: number) => {
-      const ziel = Math.min(24, Math.ceil(kanten.length / 3));
+      // Ambient-Fluss skaliert mit der Bewegungs-Intensität (TEAM SYNAPSE)
+      const ziel = Math.min(30, Math.ceil((kanten.length / 3) * bewegungRef.current));
       while (pulse.length < ziel) {
         pulse.push({ kante: Math.floor(pulsRnd() * kanten.length), start: t + pulsRnd() * 1200, dauer: 1300 + pulsRnd() * 1800 });
       }
       pulse = pulse.filter((p) => t < p.start + p.dauer);
     };
-    /* 💥 Klick-Impuls: Aktivierungswelle — beim Fokus-Klick laufen extra
-     * Licht-Pulse gestaffelt über alle Kanten des angeklickten Knotens. */
+    /* 🔥 Feuere einen Knoten (TEAM SYNAPSE): seine Synapsen leuchten (Licht-Pulse
+     * wandern die Kanten entlang), das Neuron glüht kurz auf, und Nachbarn werden
+     * verzögert mit-angeregt → Kaskade (Wahrscheinlichkeit sinkt je Hop + Intensität). */
+    const feuere = (id: string, t: number, hop: number) => {
+      if (reduce || flachRef.current) return;
+      if (t - (glut.get(id) ?? -1e9) < 300) return; // Refraktärzeit
+      glut.set(id, t);
+      const eIdx = adj.get(id);
+      if (!eIdx) return;
+      const mo = bewegungRef.current;
+      eIdx.forEach((i, n) => {
+        pulse.push({ kante: i, start: t + n * 24, dauer: 560 });
+        if (hop <= 1) return;
+        const e = kanten[i];
+        const nb = e.von === id ? e.zu : e.von;
+        if (pulsRnd() < 0.5 * mo * (hop / 3)) {
+          geplant.push({ id: nb, zeit: t + 210 + pulsRnd() * 190, hop: hop - 1 });
+        }
+      });
+    };
+    /* 💥 Klick-Impuls: Aktivierungswelle — beim Fokus-Klick feuert der Knoten.
+     * Im Neuronal-Modus als echte Kaskade, sonst schlichte Pulse über seine Kanten. */
     const impulsAuf = (id: string) => {
-      if (reduce) return;
+      if (reduce || flachRef.current) return;
+      if (stil === "neuronal") { feuere(id, simT, 3); return; }
       kanten.forEach((e, i) => {
         if (e.von === id || e.zu === id) pulse.push({ kante: i, start: simT + (i % 5) * 70, dauer: 750 });
       });
@@ -815,7 +956,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         // Partikel-Faser (Referenz: Ströme aus Lichtpünktchen statt Volltonlinie)
         const d = Math.hypot(b.sx - a.sx, b.sy - a.sy);
         const n = Math.min(14, Math.floor(d / 22));
-        if (n > 1) {
+        if (n > 1 && !flachRef.current) {
           ctx.fillStyle = farbe;
           for (let sIdx = 1; sIdx < n; sIdx++) {
             const u = sIdx / n;
@@ -828,8 +969,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         }
       });
 
-      // Licht-Pulse über den Kanten (nicht bei reduced-motion; ⏸ friert ein)
-      if (!reduce) {
+      // Licht-Pulse über den Kanten (aus bei reduced-motion + Leistungs-Modus; ⏸ friert ein)
+      if (!reduce && !flachRef.current) {
         if (!pauseRef.current) fuellePulse(t);
         zeichnePulse(t, projMap, !!anker);
       }
@@ -839,8 +980,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const { k, sx, sy, depth, scale } = pr;
         const dim0 = (anker && anker.id !== k.id && !nb!.has(k.id)) || !passt(k);
         if (k.typ === "zentrum") {
-          // Das Zentrum ist ein schwarzes Loch — außer im Sonnensystem: Sonne
+          // Das Zentrum ist ein schwarzes Loch — außer Sonnensystem (Sonne) / Neuronal (Neuro-Kern)
           if (stil === "sonnensystem") zeichneSonne(sx, sy, 13 * scale, t, !!dim0);
+          else if (stil === "neuronal") zeichneNeuroKern(sx, sy, 12 * scale, t, !!dim0);
           else zeichneSchwarzesLoch(sx, sy, 15 * scale, t, !!dim0);
           ctx.textAlign = "center";
           ctx.globalAlpha = dim0 ? 0.25 : 0.95;
@@ -956,10 +1098,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       if (!dragging) {
         yaw += yawVel; pitch += pitchVel;
         yawVel *= 0.95; pitchVel *= 0.95;
-        // Auto-Rotation, zeitbasiert (fps-unabhängig) — aus bei DNA/Zeitachse
-        // (dort ist die Seitenansicht die Lese-Perspektive)
-        if (!reduce && !pauseRef.current && Math.abs(yawVel) < 0.0004
-          && stil !== "dna" && stil !== "zeitachse") yaw += 0.00014 * dt;
+        // Auto-Rotation, zeitbasiert (fps-unabhängig), Intensität skaliert — aus bei
+        // DNA/Zeitachse (Seitenansicht = Lese-Perspektive), reduced-motion, Leistungs-Modus
+        if (!reduce && !flachRef.current && !pauseRef.current && Math.abs(yawVel) < 0.0004
+          && stil !== "dna" && stil !== "zeitachse") yaw += 0.00014 * dt * bewegungRef.current;
       }
       pitch = Math.max(-1.2, Math.min(1.2, pitch));
       // Kamera gleitet weich zu Fokus-Ziel und Zoom-Ziel — zeitbasiert,
@@ -969,6 +1111,21 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       blick.y += (blickZiel.y - blick.y) * glatt;
       blick.z += (blickZiel.z - blick.z) * glatt;
       zoom += (zoomZiel - zoom) * glatt;
+      // 🧠 Neuronale Kaskade: fällige Folge-Feuerungen auslösen; im Neuronal-Modus
+      // zusätzlich spontan feuern (Ruhe-Aktivität eines lebenden Netzes). Rate skaliert.
+      if (!pauseRef.current && !reduce && !flachRef.current) {
+        if (geplant.length) {
+          const faellig = geplant.filter((g) => g.zeit <= simT);
+          if (faellig.length) {
+            geplant = geplant.filter((g) => g.zeit > simT);
+            for (const g of faellig) feuere(g.id, simT, g.hop);
+          }
+        }
+        if (stil === "neuronal" && simT >= naechsteSpontan && datenIds.length) {
+          feuere(datenIds[Math.floor(pulsRnd() * datenIds.length)], simT, 3);
+          naechsteSpontan = simT + (850 + pulsRnd() * 1300) / bewegungRef.current;
+        }
+      }
       projiziere(simT);
       const hv = findeHover();
       if (hv?.id !== hoverRef.current?.id) {
@@ -1113,7 +1270,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           <h1>Alles ist verbunden</h1>
           <p>
             <CountUp value={datenKnoten.length} /> Einträge · <CountUp value={kanten.length} /> Verbindungen — dein ganzes Wissen als
-            Welt: Galaxie, Gehirn, DNA, Sonnensystem, Spinnennetz, Atom oder Zeitachse (🗺 unten).
+            Welt: 🧠 Neuronal (feuernde Synapsen), Galaxie, Hemisphären, DNA, Sonnensystem, Spinnennetz, Atom oder Zeitachse (🗺 unten).
             Ziehen dreht, Mausrad zoomt — Klick fliegt zum Knoten, zweiter Klick öffnet den Bereich.
             {gekappt.length > 0 && <> (Gezeigt: {gekappt.join(" · ")})</>}
           </p>
@@ -1288,6 +1445,22 @@ export function RedWissensGraph({ showToast, onNavigate }: {
               {label}
             </button>
           ))}
+          {/* 🌊 Bewegungs-Intensität (TEAM SYNAPSE): ruhig ↔ lebendig */}
+          {([[0.4, "🍃 ruhig"], [1, "🌊 normal"], [1.8, "⚡ lebendig"]] as const).map(([v, label]) => (
+            <button key={v} className={`wow-chip${bewegung === v ? " active" : ""}`}
+              aria-pressed={bewegung === v} data-e2e={`bewegung-${v}`}
+              title="Bewegungs-Intensität: Drift, Pulse, Rotation und neuronales Feuern"
+              onClick={() => bewegungWechseln(v)}>
+              {label}
+            </button>
+          ))}
+          {/* 🧊 3D-Aus / Leistungs-Modus für schwache Geräte */}
+          <button className={`wow-chip${flach ? " active" : ""}`} aria-pressed={flach}
+            data-e2e="flach-modus"
+            title="3D aus (Leistungs-Modus für schwache Geräte): flach, ohne teure Effekte"
+            onClick={flachWechseln}>
+            {flach ? "▭ 3D aus" : "🧊 3D an"}
+          </button>
         </div>
         {weltOffen && (
           <div style={{

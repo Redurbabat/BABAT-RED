@@ -283,13 +283,14 @@ export function baueUniversum(db: DB, kappenFaktor = 1): {
  * über derselben Engine (Kamera, Fokus-Flug, Hover, Pulse, Pause). */
 export type GraphStil =
   | "galaxy" | "kugel" | "scheibe" | "baum"
-  | "gehirn" | "dna" | "sonnensystem" | "spinnennetz" | "atom" | "zeitachse";
+  | "neuronal" | "gehirn" | "dna" | "sonnensystem" | "spinnennetz" | "atom" | "zeitachse";
 export const GRAPH_STILE: { id: GraphStil; label: string; ico: string; desc: string }[] = [
+  { id: "neuronal", label: "Neuronal", ico: "🧠", desc: "Lebendes Neuronen-Netz: Synapsen feuern, sanftes Pulsieren" },
   { id: "galaxy", label: "Galaxy", ico: "🌌", desc: "Kräfte-Layout ums schwarze Loch" },
   { id: "kugel", label: "Kugel", ico: "🪐", desc: "Alle Einträge auf einer Sphäre" },
   { id: "scheibe", label: "Scheibe", ico: "💿", desc: "Flache Akkretionsscheibe" },
   { id: "baum", label: "Baum", ico: "🌳", desc: "Hierarchie: Stamm → Äste → Blätter" },
-  { id: "gehirn", label: "Gehirn", ico: "🧠", desc: "Zwei Hemisphären, Hubs als Areale" },
+  { id: "gehirn", label: "Hemisphären", ico: "◑", desc: "Zwei Hemisphären, Hubs als Areale" },
   { id: "dna", label: "DNA", ico: "🧬", desc: "Doppelhelix, Wissen als Basenpaare" },
   { id: "sonnensystem", label: "Sonnensystem", ico: "☀️", desc: "Sonne, Planeten-Hubs, Monde kreisen" },
   { id: "spinnennetz", label: "Spinnennetz", ico: "🕸", desc: "Ringe + Speichen wie ein Netz" },
