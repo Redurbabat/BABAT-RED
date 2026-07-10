@@ -3,7 +3,7 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import { fmtDate } from "../../../../utils/date";
-import { addZiel, deleteZiel, markZielDone, toggleMilestone, updateZielPct } from "../services/ZieleService";
+import { addZiel, archiviereZiel, deleteZiel, markZielDone, reaktiviereZiel, toggleMilestone, updateZielPct } from "../services/ZieleService";
 
 interface ZieleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -18,9 +18,19 @@ export function ZieleView({ showToast }: ZieleViewProps) {
   const [milestonesText, setMilestonesText] = useState("");
   const [warum, setWarum] = useState(""); // 500er #357
 
+  const [zeigeArchiv, setZeigeArchiv] = useState(false);
   const ziele = db.ziele;
-  const aktiv = ziele.filter((z) => !z.done);
-  const done = ziele.filter((z) => z.done);
+  const aktiv = ziele.filter((z) => !z.done && !z.archiviert);
+  const done = ziele.filter((z) => z.done && !z.archiviert);
+  const archiv = ziele.filter((z) => z.archiviert);
+
+  // 500er #375: Archivieren mit Abschluss-Notiz (Learnings)
+  function handleArchiv(id: string, txt: string) {
+    const learnings = window.prompt(`"${txt}" archivieren — was nimmst du mit? (Learnings, optional)`, "");
+    if (learnings === null) return;
+    update(archiviereZiel(id, learnings));
+    showToast("📦 Ziel archiviert.");
+  }
 
   function handleAdd() {
     if (!txt) {
@@ -95,7 +105,22 @@ export function ZieleView({ showToast }: ZieleViewProps) {
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, opacity: 0.8 }}>
           <h3 style={{ marginTop: 0 }}>🏆 Erreicht ({done.length})</h3>
           {done.map((z) => (
-            <ZielCard key={z.id} z={z} update={update} onDelete={handleDelete} />
+            <ZielCard key={z.id} z={z} update={update} onDelete={handleDelete} onArchiv={handleArchiv} />
+          ))}
+        </div>
+      )}
+
+      {archiv.length > 0 && (
+        <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, opacity: 0.7 }}>
+          <button onClick={() => setZeigeArchiv(!zeigeArchiv)} style={{ fontSize: 13 }}>
+            {zeigeArchiv ? "▾" : "▸"} 📦 Archiv ({archiv.length})
+          </button>
+          {zeigeArchiv && archiv.map((z) => (
+            <div key={z.id} style={{ padding: "8px 0", borderBottom: "1px solid #e5e4e7", fontSize: 13 }}>
+              <strong>{z.txt}</strong>{z.kat ? ` · ${z.kat}` : ""}
+              {z.learnings && <div style={{ fontSize: 12, fontStyle: "italic", opacity: 0.8 }}>💡 {z.learnings}</div>}
+              <button style={{ fontSize: 11, marginTop: 4 }} onClick={() => update(reaktiviereZiel(z.id))}>↩ Zurückholen</button>
+            </div>
           ))}
         </div>
       )}
@@ -109,10 +134,12 @@ function ZielCard({
   z,
   update,
   onDelete,
+  onArchiv,
 }: {
   z: import("../../../../database/schema").Ziel;
   update: ReturnType<typeof useDB>[1];
   onDelete: (id: string) => void;
+  onArchiv?: (id: string, txt: string) => void;
 }) {
   const pctVal = Math.min(100, z.pct || 0);
   const daysLeft = z.frist ? Math.round((new Date(z.frist).getTime() - Date.now()) / 86400000) : null;
@@ -138,6 +165,10 @@ function ZielCard({
         <div style={{ display: "flex", gap: 5 }}>
           <button onClick={() => update(updateZielPct(z.id, Math.min(100, pctVal + 10)))}>+10%</button>
           {!z.done && <button onClick={() => update(markZielDone(z.id))}>✅</button>}
+          {/* 500er #375: erreichte Ziele mit Learnings wegräumen */}
+          {z.done && onArchiv && (
+            <button onClick={() => onArchiv(z.id, z.txt)} title="Mit Abschluss-Notiz archivieren">📦</button>
+          )}
           <button onClick={() => onDelete(z.id)}>✕</button>
         </div>
       </div>

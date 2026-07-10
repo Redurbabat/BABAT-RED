@@ -387,8 +387,8 @@
 ## O · Gewohnheiten, Ziele & Gamification (351–375)
 351. ⚡ Gewohnheit: beste Serie (Rekord) anzeigen ✅ existiert (🏆 Best-Zeile)
 352. ⚡ Wochentage-spezifische Gewohnheiten (nur Mo–Fr) ✅ W12
-353. 🏗 Gewohnheits-Stapeln: „nach X folgt Y"-Verknüpfung (Hinweis-Kette)
-354. ⚡ Skip-Grund festhalten (krank/Reise) — Streak-fair
+353. 🏗 Gewohnheits-Stapeln: „nach X folgt Y"-Verknüpfung (Hinweis-Kette) ✅ TA-W8
+354. ⚡ Skip-Grund festhalten (krank/Reise) — Streak-fair ✅ TA-W8
 355. ⚡ Ziele: Fortschritts-Update-Erinnerung monatlich opt-in
 356. 🏗 Ziel-Meilensteine mit Konfetti + Wochenfilm-Eintrag
 357. ⚡ Ziele: „Warum"-Feld (Motivation sichtbar bei Durchhängern) ✅ W5
@@ -401,15 +401,15 @@
 364. ⚡ Challenge: Team-Modus lokal (2 Namen, gemeinsamer Kalender)
 365. 🏗 Belohnungs-Regal: selbst definierte Belohnungen für XP einlösen
 366. ⚡ Streak-Gefahr-Hinweis abends (20 Uhr, opt-in): „Noch nichts gelernt"
-367. ⚡ Wochenfilm: Gewohnheiten-Kapitel (beste/gerissene Serien)
+367. ⚡ Wochenfilm: Gewohnheiten-Kapitel (beste/gerissene Serien) ✅ TA-W8
 368. 🏗 Jahres-Poster: 365-Punkte-Grafik aller Aktivitäten als Download
 369. ⚡ Ziel → Path-Verknüpfung sichtbar („zahlt ein auf Ziel X")
 370. ⚡ Gewohnheiten-Reihenfolge sortierbar ✅ W12
-371. 🏗 Habit-Insights: beste Uhrzeit/Tag-Erfolgsquote je Gewohnheit
+371. 🏗 Habit-Insights: beste Uhrzeit/Tag-Erfolgsquote je Gewohnheit ✅ TA-W8
 372. ⚡ Doppel-Abhak-Schutz (heute schon? Toast) ✅ W5 (Rückgängig-Hinweis)
 373. ⚡ Motivations-Zitat nach Abhaken (aus ZITATE, dezent) ✅ W5
 374. 🔮 Wearable-Import — bleibt abgelehnt, stattdessen manuelle Schnellfelder
-375. ⚡ Ziele archivieren mit Abschluss-Notiz (Learnings)
+375. ⚡ Ziele archivieren mit Abschluss-Notiz (Learnings) ✅ TA-W8
 
 ## P · KI & Agenten (376–400)
 376. ⚡ Kontext-Vorschau vor JEDEM KI-Call („das geht raus") einheitlich

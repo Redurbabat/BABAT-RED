@@ -9,12 +9,18 @@ import {
   bestStreak,
   calcStreak,
   deleteGewohnheit,
+  entferneSkipHeute,
   istAktivAm,
+  naechsteInKette,
   rate30,
   renameGewohnheit,
+  setzeNach,
+  skipGrundHeute,
+  skipHeute,
   toggleGewohnheit,
   verschiebeGewohnheit,
   weekStats,
+  wochentagQuoten,
 } from "../services/GewohnheitenService";
 
 const TAGE_KURZ = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
@@ -39,6 +45,19 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
   const pct = heuteAktive.length ? Math.round((done / heuteAktive.length) * 100) : 0;
   const topStreak = gwh.length ? Math.max(0, ...gwh.map((g) => calcStreak(g))) : 0;
   const stats = weekStats(gwh);
+  // Gewohnheits-Stapeln (500er #353): „nach X folgt Y"-Hinweise für heute
+  const kette = naechsteInKette(gwh);
+
+  // 500er #353: Nachfolger per nummerierter Auswahl setzen (kompakt, kein Extra-Dialog)
+  function handleKette(id: string) {
+    const andere = gwh.filter((x) => x.id !== id);
+    if (!andere.length) { showToast("Dafür braucht es mindestens zwei Gewohnheiten."); return; }
+    const liste = andere.map((x, i) => `${i + 1} = ${x.ico} ${x.name}`).join("\n");
+    const input = window.prompt(`Nach welcher Gewohnheit folgt diese? (0 = keine Kette)\n${liste}`, "0");
+    if (input === null) return;
+    const n = parseInt(input, 10);
+    update(setzeNach(id, n >= 1 && n <= andere.length ? andere[n - 1].id : null));
+  }
 
   function handleAdd() {
     if (!name) {
@@ -98,6 +117,11 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
         </div>
         {pct === 100 && gwh.length > 0 && (
           <div style={{ textAlign: "center", fontSize: 20, marginTop: 8 }}>🎉 Alle erledigt! Super gemacht!</div>
+        )}
+        {kette.length > 0 && (
+          <div style={{ marginTop: 8, fontSize: 12.5, color: "#34d399" }} data-e2e="ketten-hinweis">
+            🔗 Als Nächstes dran: {kette.map((k) => `${k.g.ico} ${k.g.name} (nach ${k.nach.name})`).join(" · ")}
+          </div>
         )}
       </div>
 
@@ -174,6 +198,9 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
             const streak = calcStreak(g);
             const lastCheck = [...g.checks].sort().slice(-1)[0];
             const heuteFrei = !istAktivAm(g);
+            const skipGrund = skipGrundHeute(g);
+            const quoten = wochentagQuoten(g);
+            const nach = g.nachId ? gwh.find((x) => x.id === g.nachId) : null;
             return (
               <div
                 key={g.id}
@@ -194,12 +221,22 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                     {heuteFrei && <span style={{ color: "#34d399" }}> · heute frei</span>}
                   </div>
                 )}
-                <div style={{ fontSize: 24 }}>{heuteFrei && !checked ? "💤" : checked ? "✅" : "⬜"}</div>
+                <div style={{ fontSize: 24 }}>{skipGrund && !checked ? "🤒" : heuteFrei && !checked ? "💤" : checked ? "✅" : "⬜"}</div>
+                {skipGrund && !checked && (
+                  <div style={{ fontSize: 10, color: "#e8b339" }} data-e2e="skip-label">⏭ heute pausiert ({skipGrund})</div>
+                )}
                 <div>🔥 {streak} Tage</div>
                 <div style={{ fontSize: 11 }}>
                   {rate30(g)}% (30T) · {g.checks.length}× ges.
                 </div>
                 <div style={{ fontSize: 10 }}>🏆 Best: {bestStreak(g)} Tage</div>
+                {/* Habit-Insights (500er #371): stärkster/schwächster Wochentag (8 Wochen) */}
+                {quoten.length >= 2 && quoten[0].pct !== quoten[quoten.length - 1].pct && (
+                  <div style={{ fontSize: 10, opacity: 0.75 }} data-e2e="insight-label">
+                    📊 Stark: {TAGE_KURZ[quoten[0].tag]} ({quoten[0].pct}%) · Schwach: {TAGE_KURZ[quoten[quoten.length - 1].tag]} ({quoten[quoten.length - 1].pct}%)
+                  </div>
+                )}
+                {nach && <div style={{ fontSize: 10, opacity: 0.7 }}>🔗 nach {nach.ico} {nach.name}</div>}
                 {lastCheck && <div style={{ fontSize: 9 }}>📅 {fmtDate(lastCheck)}</div>}
                 <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 6 }}>
                   {/* 500er #370: Reihenfolge (stabile Sortierung — wirkt innerhalb offen/erledigt) */}
@@ -207,6 +244,29 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                     onClick={(e) => { e.stopPropagation(); update(verschiebeGewohnheit(g.id, -1)); }}>↑</button>
                   <button aria-label="Nach hinten"
                     onClick={(e) => { e.stopPropagation(); update(verschiebeGewohnheit(g.id, 1)); }}>↓</button>
+                  {/* Skip-Grund (500er #354): Serie fair pausieren */}
+                  {!checked && !heuteFrei && (
+                    <button
+                      title={skipGrund ? "Pause für heute zurücknehmen" : "Heute aussetzen (krank/Reise) — Serie bleibt"}
+                      data-e2e="gwh-skip"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (skipGrund) { update(entferneSkipHeute(g.id)); return; }
+                        const grund = window.prompt("Grund fürs Aussetzen (z. B. krank, Reise):", "krank");
+                        if (grund === null) return;
+                        update(skipHeute(g.id, grund));
+                        showToast(`⏭ "${g.name}" heute pausiert — die Serie bleibt.`);
+                      }}
+                    >
+                      {skipGrund ? "↩" : "⏭"}
+                    </button>
+                  )}
+                  <button
+                    title="Kette: nach welcher Gewohnheit folgt diese?"
+                    onClick={(e) => { e.stopPropagation(); handleKette(g.id); }}
+                  >
+                    🔗
+                  </button>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();

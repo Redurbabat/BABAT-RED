@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 40 / 400
+## Zähler: 45 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -97,3 +97,13 @@ Hinweis: #291 (Intima-Zugriffs-Log) wird NICHT umgesetzt — Intima ist für die
 | 299 | Health-Daten im Datenpaket nur mit Haken | GEPRÜFT: `mitGesundheit`-Option in DatenpaketExport.ts vorhanden ✅ |
 
 Bereich L damit abgearbeitet: #282/#283/#276/#277/#279/#294/#297 existierten, #291 tabu (Intima), #298 bleibt 🔮 abgelehnt (Web-BT).
+
+### TA-W8 — Gewohnheiten & Ziele I (5 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 353 | Gewohnheits-Stapeln „nach X folgt Y" | Schema additiv `Gewohnheit.nachId?`; `setzeNach`/`naechsteInKette`, 🔗-Editor + Ketten-Hinweis („Als Nächstes dran") |
+| 354 | Skip-Grund (krank/Reise), Streak-fair | Schema additiv `Gewohnheit.skips?`; `skipHeute` — Skip-Tage wirken wie inaktive Tage in calcStreak/bestStreak (EINE Semantik, HealthOs erbt) |
+| 367 | Wochenfilm: Gewohnheiten-Kapitel | `gewohnheitenDetail()`: beste laufende Serie + gerissene Serien (best ≥3) im GEWOHNHEITEN-Slide |
+| 371 | Habit-Insights (Erfolgsquote je Tag) | `wochentagQuoten()` (8 Wochen, ≥3 Fälle); Karte zeigt Stark/Schwach-Tag. Annahme: keine „beste Uhrzeit" — checks sind Tages-Daten, ehrlich nur Tag-Quote |
+| 375 | Ziele archivieren mit Learnings | Schema additiv `Ziel.archiviert?/learnings?`; 📦-Button an erreichten Zielen, Archiv-Sektion mit ↩ Zurückholen |

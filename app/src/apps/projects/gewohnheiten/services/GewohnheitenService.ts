@@ -17,6 +17,50 @@ export function istAktivAm(g: Pick<Gewohnheit, "tage">, d: Date = new Date()): b
   return !g.tage?.length || g.tage.includes(d.getDay());
 }
 
+/* ===== Skip-Grund (500er #354): krank/Reise — Streak-fair ===== */
+
+export function skipHeute(id: string, grund: string) {
+  return (db: DB) => {
+    const g = db.gewohnheiten.find((x) => x.id === id);
+    if (!g) return;
+    if (!g.skips) g.skips = {};
+    g.skips[iso(new Date())] = grund.trim() || "pausiert";
+  };
+}
+
+export function entferneSkipHeute(id: string) {
+  return (db: DB) => {
+    const g = db.gewohnheiten.find((x) => x.id === id);
+    if (g?.skips) delete g.skips[iso(new Date())];
+  };
+}
+
+export function skipGrundHeute(g: Pick<Gewohnheit, "skips">): string | null {
+  return g.skips?.[iso(new Date())] ?? null;
+}
+
+/* ===== Gewohnheits-Stapeln (500er #353): „nach X folgt Y" ===== */
+
+export function setzeNach(id: string, nachId: string | null) {
+  return (db: DB) => {
+    const g = db.gewohnheiten.find((x) => x.id === id);
+    if (!g) return;
+    if (nachId && nachId !== id) g.nachId = nachId;
+    else delete g.nachId;
+  };
+}
+
+/** Hinweis-Kette: Vorgänger heute erledigt, selbst noch offen & aktiv → dran. */
+export function naechsteInKette(gwh: Gewohnheit[], heute = iso(new Date())): { g: Gewohnheit; nach: Gewohnheit }[] {
+  const out: { g: Gewohnheit; nach: Gewohnheit }[] = [];
+  for (const g of gwh) {
+    if (!g.nachId || (g.checks || []).includes(heute) || !istAktivAm(g)) continue;
+    const nach = gwh.find((x) => x.id === g.nachId);
+    if (nach && (nach.checks || []).includes(heute)) out.push({ g, nach });
+  }
+  return out;
+}
+
 /** ↕ Reihenfolge ändern (500er #370). */
 export function verschiebeGewohnheit(id: string, delta: -1 | 1) {
   return (db: DB) => {
@@ -60,14 +104,16 @@ export function renameGewohnheit(id: string, name: string) {
 /** Aktuelle Serie — tolerant: heute noch offen? Dann zählt die Serie ab gestern
  * weiter (EINE Semantik im ganzen OS; HealthOsService nutzt dieselbe Funktion).
  * Wochentag-Gewohnheiten (#352): inaktive Tage werden übersprungen, nicht gezählt. */
-export function calcStreak(g: Pick<Gewohnheit, "checks" | "tage">): number {
+export function calcStreak(g: Pick<Gewohnheit, "checks" | "tage" | "skips">): number {
   const checks = new Set(g.checks || []);
   let s = 0;
   const d = new Date();
   if (!checks.has(iso(d))) d.setDate(d.getDate() - 1);
   let wache = 0; // Schutz: bei tage=[] wäre die Schleife sonst theoretisch endlos
   while (wache++ < 3700) {
-    if (!istAktivAm(g, d)) { d.setDate(d.getDate() - 1); continue; }
+    // Übersprungene Tage (500er #354, krank/Reise) zählen wie inaktive Tage:
+    // sie brechen die Serie nicht, erhöhen sie aber auch nicht.
+    if (!istAktivAm(g, d) || g.skips?.[iso(d)]) { d.setDate(d.getDate() - 1); continue; }
     if (!checks.has(iso(d))) break;
     s++;
     d.setDate(d.getDate() - 1);
@@ -84,13 +130,39 @@ export function bestStreak(g: Gewohnheit): number {
   let best = 0;
   let cur = 0;
   while (iso(d) <= heute) {
-    if (istAktivAm(g, d)) {
+    if (istAktivAm(g, d) && !g.skips?.[iso(d)]) {
       if (checks.has(iso(d))) { cur++; if (cur > best) best = cur; }
       else cur = 0;
     }
     d.setDate(d.getDate() + 1);
   }
   return best;
+}
+
+/* ===== Habit-Insights (500er #371): Erfolgsquote je Wochentag =====
+ * Uhrzeiten werden nicht erfasst (checks sind Tages-Daten) — deshalb ehrlich
+ * NUR die Tag-Quote der letzten 8 Wochen, keine „beste Uhrzeit". */
+export interface TagQuote {
+  tag: number; // getDay()
+  pct: number;
+  faelle: number;
+}
+
+export function wochentagQuoten(g: Gewohnheit, wochen = 8, heute = new Date()): TagQuote[] {
+  const checks = new Set(g.checks || []);
+  const proTag = new Map<number, { aktiv: number; done: number }>();
+  for (let i = 1; i <= wochen * 7; i++) {
+    const d = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() - i);
+    if (!istAktivAm(g, d) || g.skips?.[iso(d)]) continue;
+    const e = proTag.get(d.getDay()) ?? { aktiv: 0, done: 0 };
+    e.aktiv++;
+    if (checks.has(iso(d))) e.done++;
+    proTag.set(d.getDay(), e);
+  }
+  return [...proTag.entries()]
+    .filter(([, e]) => e.aktiv >= 3)
+    .map(([tag, e]) => ({ tag, pct: Math.round((e.done / e.aktiv) * 100), faelle: e.aktiv }))
+    .sort((a, b) => b.pct - a.pct);
 }
 
 export function rate30(g: Gewohnheit): number {

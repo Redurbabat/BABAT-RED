@@ -66,3 +66,21 @@ export function toggleMilestone(zielId: string, idx: number) {
     z.pct = Math.round((z.milestones.filter((m) => m.done).length / z.milestones.length) * 100);
   };
 }
+
+/** Ziel archivieren mit Abschluss-Notiz/Learnings (500er #375) — nichts wird
+ * gelöscht, das Ziel wandert nur in den Archiv-Bereich. */
+export function archiviereZiel(id: string, learnings: string) {
+  return (db: DB) => {
+    const z = db.ziele.find((x) => x.id === id);
+    if (!z) return;
+    z.archiviert = true;
+    if (learnings.trim()) z.learnings = learnings.trim();
+  };
+}
+
+export function reaktiviereZiel(id: string) {
+  return (db: DB) => {
+    const z = db.ziele.find((x) => x.id === id);
+    if (z) z.archiviert = false;
+  };
+}

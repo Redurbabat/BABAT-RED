@@ -112,6 +112,12 @@ export interface Gewohnheit {
   /* 📅 Aktive Wochentage (500er #352, additiv): getDay()-Werte 0=So…6=Sa.
    * Leer/undefined = täglich. Inaktive Tage brechen die Streak NICHT. */
   tage?: number[];
+  /** Skip-Grund je Tag (500er #354, additiv): ISO-Datum → Grund (krank/Reise).
+   * Übersprungene Tage brechen die Serie NICHT und zählen nicht als erledigt. */
+  skips?: Record<string, string>;
+  /** Gewohnheits-Stapeln (500er #353, additiv): folgt auf die Gewohnheit mit
+   * dieser id („nach X folgt Y" — reiner Hinweis, kein Zwang). */
+  nachId?: string;
 }
 
 export interface Milestone {
@@ -130,6 +136,9 @@ export interface Ziel {
   date: string;
   /** 500er #357 — „Warum will ich das?" (Motivation bei Durchhängern, additiv). */
   warum?: string;
+  /** Archiv (500er #375, additiv): abgeschlossen + weggeräumt, mit Learnings. */
+  archiviert?: boolean;
+  learnings?: string;
 }
 
 export interface Buch {

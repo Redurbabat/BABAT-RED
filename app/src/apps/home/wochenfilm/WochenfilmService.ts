@@ -4,6 +4,7 @@ import { computeHome } from "../home/services/HomeService";
 import { lifeScoreVerlauf } from "../lifescore/services/LifeScoreService";
 import { leseGamification } from "../missionen/MissionService";
 import { leseRedOs } from "../../brain/wissen/services/WissenService";
+import { calcStreak, bestStreak } from "../../projects/gewohnheiten/services/GewohnheitenService";
 
 /* ============================================================
  * 📊 RED Wochenrückblick-Film — verdichtet die letzten 7 Tage zu
@@ -66,10 +67,24 @@ export function wochenFilm(db: DB, jetzt = new Date()): { zeitraum: string; slid
     { ico: "⭐", eyebrow: "MISSIONEN", titel: "Diese Woche gesammelt", wert: `${xpWoche} XP`, detail: `${missionenWoche} Mission${missionenWoche === 1 ? "" : "en"} erledigt`, farbe: "#f59f00" },
     { ico: "🔥", eyebrow: "STREAK", titel: "Deine Serie", wert: `${g.streak} Tage`, detail: g.streak > 0 ? "Nicht abreißen lassen!" : "Starte heute deine Serie", farbe: "#fb7185" },
     { ico: "🧠", eyebrow: "SECOND BRAIN", titel: "Am Wissen gearbeitet", wert: `${notizenWoche}`, detail: `${notizenWoche === 1 ? "Notiz" : "Notizen"} bearbeitet · ${notizen.length} im Brain`, farbe: "#a78bfa" },
-    { ico: "🏅", eyebrow: "GEWOHNHEITEN", titel: "Heute erledigt", wert: h.habitsTotal ? `${h.habitsDone}/${h.habitsTotal}` : "—", detail: h.habitsTotal ? "Kleine Schritte, große Wirkung" : "Leg dir eine Gewohnheit an", farbe: "#67e8f9" },
+    { ico: "🏅", eyebrow: "GEWOHNHEITEN", titel: "Heute erledigt", wert: h.habitsTotal ? `${h.habitsDone}/${h.habitsTotal}` : "—", detail: gewohnheitenDetail(db) ?? (h.habitsTotal ? "Kleine Schritte, große Wirkung" : "Leg dir eine Gewohnheit an"), farbe: "#67e8f9" },
     { ico: "❤️", eyebrow: "HEALTH", titel: "Dein Körper diese Woche", wert: healthWert, detail: healthDetail, farbe: "#fb923c" },
     { ico: "🚀", eyebrow: "AUSBLICK", titel: `Weiter so, ${name}`, wert: "", detail: "Nächste Woche wird stark. RED ist dabei.", farbe: "#f0abfc" },
   ];
 
   return { zeitraum, slides };
+}
+
+/** Gewohnheiten-Kapitel (500er #367): beste laufende Serie + gerissene Serien
+ * (Serie aktuell 0, Bestwert ≥ 3 — die tat mal weh). Rein abgeleitet. */
+function gewohnheitenDetail(db: DB): string | null {
+  const gwh = db.gewohnheiten || [];
+  if (!gwh.length) return null;
+  const mitStreak = gwh.map((g) => ({ g, streak: calcStreak(g), best: bestStreak(g) }));
+  const beste = mitStreak.reduce((m, x) => (x.streak > m.streak ? x : m), mitStreak[0]);
+  const gerissen = mitStreak.filter((x) => x.streak === 0 && x.best >= 3);
+  const teile: string[] = [];
+  if (beste.streak > 0) teile.push(`Beste Serie: ${beste.g.name} (${beste.streak} Tage)`);
+  if (gerissen.length) teile.push(`${gerissen.length} Serie${gerissen.length === 1 ? "" : "n"} gerissen — neu starten!`);
+  return teile.length ? teile.join(" · ") : null;
 }
