@@ -13,6 +13,21 @@ import {
 } from "../services/VaultService";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 
+/* 🧹 500er #439: Zwischenablage 10 s nach Passwort-Kopie leeren. Wenn der
+ * Browser das Gegenlesen erlaubt, wird NUR geleert, falls noch das Passwort
+ * drin liegt (nichts Neueres überschreiben); ohne Lese-Recht wird sicher-
+ * heitshalber immer geleert. */
+function autoclearZwischenablage(klartext: string) {
+  window.setTimeout(async () => {
+    try {
+      const jetzt = await navigator.clipboard.readText();
+      if (jetzt === klartext) await navigator.clipboard.writeText("");
+    } catch {
+      try { await navigator.clipboard.writeText(""); } catch { /* Tab im Hintergrund — egal */ }
+    }
+  }, 10_000);
+}
+
 export function PasswortView({ showToast }: { showToast: (msg: string) => void }) {
   const [db, update] = useDB();
   const [vaultKey, setVaultKey] = useState<CryptoKey | null>(null);
@@ -141,8 +156,13 @@ function VaultUnlocked({
   const [showPw, setShowPw] = useState(false);
   const [revealed, setRevealed] = useState<Record<string, string>>({});
   const [genOpen, setGenOpen] = useState(false);
+  const [suche, setSuche] = useState(""); // 🔍 500er #438
 
-  const eintraege = db.passwoerter || [];
+  const alle = db.passwoerter || [];
+  const filter = suche.trim().toLowerCase();
+  const eintraege = filter
+    ? alle.filter((p) => `${p.srv} ${p.usr || ""} ${p.note || ""}`.toLowerCase().includes(filter))
+    : alle;
 
   const speichern = async () => {
     if (!srv || !pw) { window.alert("Dienst und Passwort ausfüllen."); return; }
@@ -170,8 +190,10 @@ function VaultUnlocked({
 
   const copy = async (p: PasswortEintrag) => {
     try {
-      await navigator.clipboard.writeText(await vaultDecrypt(p.secret, vaultKey));
-      showToast("✅ Passwort kopiert");
+      const klartext = await vaultDecrypt(p.secret, vaultKey);
+      await navigator.clipboard.writeText(klartext);
+      showToast("✅ Passwort kopiert — Zwischenablage wird in 10 s geleert");
+      autoclearZwischenablage(klartext);
     } catch (e) {
       console.error("Kopieren fehlgeschlagen", e);
       showToast("❌ Kopieren fehlgeschlagen");
@@ -217,9 +239,21 @@ function VaultUnlocked({
       </div>
       <button onClick={speichern}>＋ Verschlüsselt speichern</button>
 
-      {eintraege.length > 0 ? (
+      {alle.length > 0 ? (
         <div style={{ marginTop: 16 }}>
-          <h3>Gespeicherte Zugänge ({eintraege.length})</h3>
+          <h3>Gespeicherte Zugänge ({filter ? `${eintraege.length}/${alle.length}` : alle.length})</h3>
+          {/* 🔍 500er #438: Suche über Dienst/Benutzer/Notiz */}
+          <input
+            type="search"
+            placeholder="🔍 Tresor durchsuchen (Dienst, Benutzer, Notiz)…"
+            aria-label="Tresor durchsuchen"
+            value={suche}
+            onChange={(e) => setSuche(e.target.value)}
+            style={{ marginBottom: 8, width: "100%", maxWidth: 380 }}
+          />
+          {eintraege.length === 0 && (
+            <div style={{ color: "var(--muted-c)", margin: "8px 0" }}>Kein Zugang passt zu „{suche}".</div>
+          )}
           <table>
             <thead>
               <tr><th>Dienst</th><th>Benutzer</th><th>Passwort</th><th></th></tr>
@@ -270,7 +304,7 @@ function PasswordGenerator({ showToast }: { showToast: (m: string) => void }) {
         />
         <span style={{ fontWeight: 700 }}>{len}</span>
       </div>
-      <button onClick={() => { navigator.clipboard.writeText(pw); showToast("✅ Passwort kopiert!"); }}>📋 Kopieren</button>{" "}
+      <button onClick={() => { navigator.clipboard.writeText(pw); showToast("✅ Passwort kopiert — Zwischenablage wird in 10 s geleert"); autoclearZwischenablage(pw); }}>📋 Kopieren</button>{" "}
       <button onClick={() => setPw(generatePassword(len))}>🔄 Neu</button>
     </div>
   );

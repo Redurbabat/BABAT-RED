@@ -12,9 +12,35 @@ import { listeSnapshots, stelleSnapshotWiederHer, type AutoSnapshot } from "../s
  * der Master-Key ist NIE in der DB) und merkt settings.lastBackup.
  * ============================================================ */
 
+/* 🧪 Restore-Probe (500er #427): liest eine Backup-Datei und fasst den
+ * Inhalt zusammen — OHNE etwas wiederherzustellen. */
+type Probe = { ok: boolean; text: string };
+
+function pruefeBackup(rohtext: string): Probe {
+  try {
+    const p = JSON.parse(rohtext);
+    const kern = p?.db ?? p; // schemaVersion-Umschlag ODER nackte DB
+    if (!kern || typeof kern !== "object" || !kern.settings || !kern.profil) {
+      return { ok: false, text: "❌ Keine gültige BABAT-RED-Sicherung (db/settings/profil fehlen)." };
+    }
+    const teile = [
+      `🧠 ${kern.redOs?.notizen?.length ?? 0} Notizen`,
+      `🃏 ${kern.flashcards?.length ?? 0} Karten`,
+      `💰 ${kern.finanzen?.eintraege?.length ?? 0} Buchungen`,
+      `📅 ${kern.kalender?.length ?? 0} Termine`,
+      `🔐 ${kern.passwoerter?.length ?? 0} Tresor-Einträge (chiffriert)`,
+    ];
+    const kopf = p?.schemaVersion ? `Schema v${p.schemaVersion}${p.exportiert ? `, exportiert ${String(p.exportiert).slice(0, 16).replace("T", " ")}` : ""}` : "älteres Format (ohne Schema-Umschlag)";
+    return { ok: true, text: `✅ Gültig — ${kopf} · ${teile.join(" · ")}` };
+  } catch {
+    return { ok: false, text: "❌ Datei ist kein lesbares JSON." };
+  }
+}
+
 export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
   const [db, update] = useDB();
   const [snaps, setSnaps] = useState<Omit<AutoSnapshot, "daten">[]>([]);
+  const [probe, setProbe] = useState<Probe | null>(null);
   useEffect(() => { void listeSnapshots().then(setSnaps); }, []);
   const letztes = db.settings.lastBackup;
   const tage = letztes ? Math.floor((Date.now() - Date.parse(letztes)) / 86_400_000) : null;
@@ -47,7 +73,31 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         <button className="wow-btn" onClick={backupJetzt}>⬇️ JSON-Backup jetzt</button>
         <button className="wow-btn" onClick={() => onNavigate("einstellungen")}>☁️ Cloud-Einstellungen</button>
+        {/* 🧪 500er #427: Backup-Datei testen — nur lesen, nichts wiederherstellen */}
+        <label className="wow-btn" style={{ cursor: "pointer" }}>
+          🧪 Backup testen
+          <input
+            type="file"
+            accept="application/json,.json"
+            style={{ display: "none" }}
+            aria-label="Backup-Datei zum Testen wählen"
+            onChange={(e) => {
+              const datei = e.target.files?.[0];
+              e.target.value = "";
+              if (!datei) return;
+              const leser = new FileReader();
+              leser.onload = () => setProbe(pruefeBackup(String(leser.result ?? "")));
+              leser.onerror = () => setProbe({ ok: false, text: "❌ Datei konnte nicht gelesen werden." });
+              leser.readAsText(datei);
+            }}
+          />
+        </label>
       </div>
+      {probe && (
+        <div data-e2e="backup-probe" style={{ fontSize: 11.5, marginTop: 6, color: probe.ok ? "#34d399" : "#fb7185" }}>
+          {probe.text}
+        </div>
+      )}
       {/* 500er #429: die letzten Exporte auf einen Blick */}
       {exportVerlauf.length > 0 && (
         <div style={{ fontSize: 10.5, opacity: 0.55, marginTop: 6 }} data-e2e="export-verlauf">

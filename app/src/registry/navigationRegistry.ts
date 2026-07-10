@@ -260,7 +260,11 @@ export const DOMAINS: NavDomain[] = [
   {
     id: "settings", label: "Settings", shortLabel: "Settings", icon: "⚙️", accent: "#94a3b8", tone: "System & Look",
     module: [
-      { tab: "settings", label: "Einstellungen", icon: "⚙️" },
+      // 💾 Badge (500er #426): 1 = Backup fehlt oder ist ≥7 Tage alt.
+      { tab: "settings", label: "Einstellungen", icon: "⚙️", badge: (db) => {
+        const l = db.settings?.lastBackup;
+        return !l || (Date.now() - Date.parse(l)) / 86_400_000 >= 7 ? 1 : 0;
+      } },
       { tab: "look", label: "Look", icon: "🎨" },
       { tab: "system", label: "System", icon: "🧰" },
       { tab: "schutz", label: "Daten & Schutz", icon: "🔐" },

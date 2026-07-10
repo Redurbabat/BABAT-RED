@@ -53,6 +53,15 @@ export function RedLeistung() {
 
   const warnung = dbBytes > 3_500_000; // localStorage-Limit ~5 MB
 
+  // 🚦 Füllstand-Ampel (500er #430): immer sichtbar, oben, mit Balken.
+  const LIMIT = 5_000_000;
+  const anteil = Math.min(100, (dbBytes / LIMIT) * 100);
+  const ampel = dbBytes > 3_500_000
+    ? { farbe: "#f87171", ico: "🔴", text: "Kritisch — Backup machen und große Bereiche entlasten." }
+    : dbBytes > 2_000_000
+      ? { farbe: "#fbbf24", ico: "🟡", text: "Wird voller — im Blick behalten." }
+      : { farbe: "#34d399", ico: "🟢", text: "Alles im grünen Bereich." };
+
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent="#94a3b8" />
@@ -60,6 +69,17 @@ export function RedLeistung() {
         <div style={{ marginBottom: 12 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>📉 Leistung &amp; Speicher</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Wo dein Speicher hingeht — rein lesend, alles lokal.</div>
+        </div>
+
+        <div className="wow-card" data-e2e="speicher-ampel" style={{ padding: 14, marginBottom: 12, borderLeft: `3px solid ${ampel.farbe}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+            <b style={{ fontSize: 14 }}>{ampel.ico} Datenbank: {kb(dbBytes)} von ~5 MB</b>
+            <span style={{ fontSize: 12, opacity: 0.7 }}>{anteil.toFixed(0)} %</span>
+          </div>
+          <div style={{ height: 10, borderRadius: 5, background: "rgba(255,255,255,0.09)", overflow: "hidden", marginTop: 8 }}>
+            <div style={{ height: "100%", width: `${anteil}%`, background: ampel.farbe, transition: "width .3s" }} />
+          </div>
+          <div style={{ fontSize: 12, opacity: 0.75, marginTop: 6 }}>{ampel.text}</div>
         </div>
 
         {warnung && (

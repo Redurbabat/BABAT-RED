@@ -37,3 +37,21 @@ Kuratiert: B-22 ✅ existiert (ErsteSchritte-Onboarding) · B-38 ✅ existiert (
 **Verifikation W2:** `tsc -b` ✅ · `oxlint` ✅ · Build ✅ · E2E-Smoke 32 Tabs/5 Flows ✅ · W2-Test 11/11 ✅.
 
 **Zähler: 11/400**
+
+## Welle 3 (TC-W3) — Daten, Backup & Tresor
+
+| # | Verbesserung | Listen-Posten |
+|---|--------------|---------------|
+| 12 | Backup-Erinnerung als Nav-Badge an „Einstellungen" (fehlt/≥7 Tage alt → Badge, navigationRegistry) | R-426 |
+| 13 | 🧪 Restore-Probe „Backup testen" im Backup-Widget: liest die Datei, zeigt Schema/Export-Zeit + Zähler je Bereich — stellt NICHTS wieder her | R-427 |
+| 14 | Speicher-Ampel 🟢/🟡/🔴 mit Füllstands-Balken (x von ~5 MB, %) prominent oben im Leistungs-Monitor | R-430 |
+| 15 | Tresor-Suchfeld über Dienst/Benutzer/Notiz mit Treffer-Zähler + Leerzustand | R-438 |
+| 16 | Zwischenablage-Autoclear 10 s nach Passwort-Kopie (leert nur, wenn noch das Passwort drin liegt; gilt auch für den Generator) + Hinweis im Toast | R-439 |
+
+Kuratiert: R-437 ✅ existiert (PasswordGenerator mit Länge im Tresor).
+
+**Verifikation W3:** `tsc -b` ✅ · `oxlint` ✅ · Build ✅ · E2E-Smoke ✅ · W3-Test 8/8 ✅
+(#439-Timer per Code-Review — läuft hinter dem Tresor-Login).
+⚠️ E2E-Merker: Settings-Routen heißen `#settings/<tab>`, NICHT `#einstellungen/<tab>`.
+
+**Zähler: 16/400**

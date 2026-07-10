@@ -466,20 +466,20 @@
 425. ⚡ Alle Sidecar-Panels: „Nicht verbunden"-Zustand mit 1-Klick zur Einrichtung
 
 ## R · Daten, Backup, Sync & Sicherheit (426–450)
-426. ⚡ Backup-Erinnerung: 7-Tage-Banner auch als Nav-Badge auf Settings
-427. ⚡ Restore-Probe: „Backup testen" liest Datei und zeigt Inhalt-Zusammenfassung
+426. ⚡ Backup-Erinnerung: 7-Tage-Banner auch als Nav-Badge auf Settings ✅ TC-W3
+427. ⚡ Restore-Probe: „Backup testen" liest Datei und zeigt Inhalt-Zusammenfassung ✅ TC-W3
 428. 🏗 Selektiver Restore (nur Bereich X aus Backup)
 429. ⚡ Export-Verlauf: wann wurde zuletzt exportiert (Liste 5) ✅ W9
-430. ⚡ localStorage-Füllstand-Ampel im Leistungs-Monitor prominenter
+430. ⚡ localStorage-Füllstand-Ampel im Leistungs-Monitor prominenter ✅ TC-W3
 431. 🏗 IDB-Migration Stufe 2: größte Bereiche (Notizen-Inhalte) optional in IDB (Opt-in, reversibel)
 432. ⚡ Schema-Version im Über-Dialog anzeigen ✅ W9 (Versions-Fuß)
 433. ⚡ Datenpaket: Bereichs-Checkliste mit Größen (KB je Datei)
 434. 🏗 Verschlüsselter Voll-Export (Passwort → AES-GCM, wie Tresor-Muster) als EINE .redbackup-Datei
 435. ⚡ Import .redbackup mit Vorschau + Merge/Ersetzen-Wahl
 436. ⚡ Tresor: Auto-Lock-Timer einstellbar ✅prüfen
-437. 🏗 Tresor: Passwort-Generator (Länge/Zeichen) lokal
-438. ⚡ Tresor: Suchfeld
-439. ⚡ Zwischenablage-Autoclear-Hinweis nach Passwort-Kopie (10 s)
+437. 🏗 Tresor: Passwort-Generator (Länge/Zeichen) lokal ✅ existiert (PasswordGenerator mit Länge im Tresor)
+438. ⚡ Tresor: Suchfeld ✅ TC-W3
+439. ⚡ Zwischenablage-Autoclear-Hinweis nach Passwort-Kopie (10 s) ✅ TC-W3
 440. 🏗 Duplikat-Wächter global: gleicher Titel in Bereich X → Hinweis (generischer Helfer)
 441. ⚡ Panik-Taste: Intima+Tagebuch sofort sperren (ein Klick)
 442. ⚡ Cloud-Sync-Status: letzter Push/Pull-Zeitstempel sichtbar ✅prüfen
