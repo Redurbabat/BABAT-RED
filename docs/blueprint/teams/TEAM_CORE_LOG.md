@@ -69,3 +69,17 @@ Kuratiert: R-437 ✅ existiert (PasswordGenerator mit Länge im Tresor).
 (#393-Fehlerpfad per Code-Review — ohne KI-Server antwortet der Vorlagen-Modus statt zu werfen).
 
 **Zähler: 20/400**
+
+## Welle 5 (TC-W5) — RED Code, Backup-Browser & Conductor
+
+| # | Verbesserung | Listen-Posten |
+|---|--------------|---------------|
+| 21 | RED Code: Projekt-Suchfilter überlebt Tab-Wechsel (`redCode.suche`, geräte-lokal) | Q-404 |
+| 22 | RED Code: 🕘 „Zuletzt geöffnet"-Chipleiste (max 6 Dateien, `redCode.zuletzt`, aktive Datei fett) | Q-405 |
+| 23 | Auto-Backup-Chips zeigen Größe je Snapshot (KB, aus `AutoSnapshot.bytes`) + Tooltip | Q-407 |
+| 24 | Conductor: „⏭ Nächster Tick" sichtbar — ehrlich formuliert (App-Start-getrieben, kein Daemon) | Q-418 |
+
+**Verifikation W5:** `tsc -b` ✅ · `oxlint` ✅ · Build ✅ · E2E-Smoke ✅ · W5-Test 5/5 ✅
+(RED-Code-UI braucht echten FS-Ordner → localStorage-Vertrag per E2E, Chips-Logik per Review).
+
+**Zähler: 24/400**

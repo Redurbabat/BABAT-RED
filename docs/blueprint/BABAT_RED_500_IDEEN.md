@@ -442,10 +442,10 @@
 401. ⚡ RED-MAX-Runs: Dauer je Schritt anzeigen (Transparenz)
 402. ⚡ Run-Vorlagen: letzte Ziele als Wieder-ausführen-Chips
 403. 🏗 Plan-Diff bei Wiederholung: was ändert sich vs letzter Lauf
-404. ⚡ RED Code: Datei-Baum Suchfilter merken
-405. ⚡ RED Code: „Zuletzt geöffnet"-Leiste
+404. ⚡ RED Code: Datei-Baum Suchfilter merken ✅ TC-W5
+405. ⚡ RED Code: „Zuletzt geöffnet"-Leiste ✅ TC-W5
 406. 🏗 Diff-Ansicht: Wort-Diff innerhalb Zeilen (heute Zeilen-Diff)
-407. ⚡ Backup-Browser: Größe je Snapshot anzeigen
+407. ⚡ Backup-Browser: Größe je Snapshot anzeigen ✅ TC-W5
 408. ⚡ Scan-Ergebnisse: Datei-Sprunglinks
 409. 🏗 Mehr-Dateien-Refactor-Plan (Liste der Edits vor Anwenden, je File Haken)
 410. ⚡ Sidecar-Status-Widget (grün/rot je konfiguriertem Dienst)
@@ -456,7 +456,7 @@
 415. ⚡ RED Git: Branch-Namens-Vorschlag aus Ziel-Text
 416. ⚡ RED Git: letzter PR-Link merken + Status-Check-Knopf
 417. 🏗 Ops: Kosten-Budget-Warnbanner bei 80 %
-418. ⚡ Conductor: nächster geplanter Tick sichtbar
+418. ⚡ Conductor: nächster geplanter Tick sichtbar ✅ TC-W5
 419. ⚡ Kernel-Events: Live-Ticker-Panel (Debug light)
 420. 🏗 RED-MAX-Skill „Lexikon-Pipeline aktualisieren" (führt Wiktionary-Lauf via Worker aus)
 421. ⚡ Sidecar-Setup: Copy-Paste-Docker-Befehle je Dienst ✅prüfen

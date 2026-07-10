@@ -111,11 +111,12 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
             {snaps.slice(0, 7).map((sn) => (
               <button key={sn.datum} className="wow-chip" style={{ fontSize: 10 }}
                 aria-label={`Wiederherstellen ${sn.datum}`}
+                title={`Stand ${sn.datum} · ${((sn.bytes ?? 0) / 1024).toFixed(0)} KB`} /* 500er #407 */
                 onClick={async () => {
                   if (!confirm(`Daten auf den Stand vom ${sn.datum} zurücksetzen? Der aktuelle Stand wird vorher gesichert. Die App lädt danach neu.`)) return;
                   const ok = await stelleSnapshotWiederHer(sn.datum);
                   if (ok) window.location.reload();
-                }}>{sn.datum.slice(5)}</button>
+                }}>{sn.datum.slice(5)} · {((sn.bytes ?? 0) / 1024).toFixed(0)} KB</button>
             ))}
           </div>
         </div>
