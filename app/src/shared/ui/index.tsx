@@ -1,5 +1,6 @@
 import type React from "react";
 import { RedButton, RedIconButton, RedPanel, RedBadge, RedSearchInput, RedTabs } from "../../components/red-os/RedOsUi";
+import { CountUp } from "../../components/CountUp";
 
 /* ============================================================
  * 🎨 shared/ui — die EINE Quelle für wiederverwendbare UI-Primitive.
@@ -63,8 +64,11 @@ export function StatCard({ label, wert, hinweis, akzent = "var(--wow-accent, #7d
   akzent?: string;
 }) {
   return (
-    <div className="wow-card" style={{ padding: 14, textAlign: "center" }}>
-      <div style={{ fontSize: 26, fontWeight: 800, color: akzent, lineHeight: 1.1 }}>{wert}</div>
+    <div className="wow-card count-up" style={{ padding: 14, textAlign: "center" }}>
+      {/* 500er #492: reine Zahlen zählen dezent hoch (reduced-motion-safe) */}
+      <div style={{ fontSize: 26, fontWeight: 800, color: akzent, lineHeight: 1.1 }}>
+        {typeof wert === "number" ? <CountUp value={wert} /> : wert}
+      </div>
       <div style={{ fontSize: 12, opacity: 0.8, fontWeight: 600, marginTop: 4 }}>{label}</div>
       {hinweis && <div style={{ fontSize: 11, opacity: 0.55, marginTop: 2 }}>{hinweis}</div>}
     </div>

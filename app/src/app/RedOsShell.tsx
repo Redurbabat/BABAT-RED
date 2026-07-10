@@ -46,6 +46,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     return () => { window.removeEventListener("red-module-flags", f); window.removeEventListener("red-immersion", f); window.removeEventListener("red-favoriten", f); };
   }, []);
   const [gridOpen, setGridOpen] = useState(false);
+  const [fokus, setFokus] = useState(false); // 500er #488: Fokus-Modus (nur Inhalt)
   const [db, update] = useDB();
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
@@ -74,6 +75,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         setMobileOpen(false);
         setProfileOpen(false);
         setGridOpen(false);
+        setFokus(false);
       }
     };
 
@@ -85,7 +87,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
 
   return (
-    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle}>
+    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined}>
       <RedBoot anAus={!reduceMotion && look.anim !== "off"} name={db.profil.name}
         teaser={(() => {
           // 500er #485: Tagesziel-Teaser — heute anstehende Termine + offene Aufgaben
@@ -198,6 +200,9 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             {t("shell.suche", "Search RED OS")}
             <kbd>Ctrl K</kbd>
           </button>
+          {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
+          <button className="red-fokus-knopf" onClick={() => setFokus(true)}
+            aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)">◱</button>
         </header>
 
         <div className="red-workspace">
@@ -260,6 +265,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </motion.main>
         </div>
       </section>
+      {/* 500er #488: Fokus-Modus verlassen */}
+      {fokus && (
+        <button className="red-fokus-verlassen" onClick={() => setFokus(false)}
+          aria-label="Fokus-Modus verlassen" title="Fokus-Modus verlassen (Esc)">◲ Fokus aus</button>
+      )}
       {look.nav === "grid" && (
         <>
           <button

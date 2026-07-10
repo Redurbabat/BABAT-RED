@@ -634,7 +634,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
 
       {bild && (
         <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8 }}>
-          <img src={bild} alt="Anhang" style={{ height: 56, borderRadius: 8, border: "1px solid var(--border-c)" }} />
+          <img src={bild} alt="Anhang" loading="lazy" style={{ height: 56, borderRadius: 8, border: "1px solid var(--border-c)" }} />
           <button onClick={() => setBild(null)} style={{ fontSize: 12 }} aria-label="Bild entfernen">✕ Bild entfernen</button>
           <span style={{ fontSize: 11.5, color: "var(--muted-c)" }}>wird mit deiner Frage analysiert (Vision-Modell nötig)</span>
         </div>

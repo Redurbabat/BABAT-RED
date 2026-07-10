@@ -136,6 +136,40 @@ async function main() {
   });
   check(korbOk, "W1 #220: gelöschte Notiz liegt im Papierkorb");
 
+  /* ===== TQ-W8: Design / A11y ===== */
+  // W8 #488: Fokus-Modus blendet Chrome aus
+  await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  await pg.locator('button[aria-label="Fokus-Modus"]').click();
+  await pg.waitForTimeout(300);
+  const chromeWeg = await pg.evaluate(() => {
+    const shell = document.querySelector('.red-os-shell[data-fokus="1"]');
+    const sidebar = document.querySelector(".red-sidebar");
+    return !!shell && (!sidebar || getComputedStyle(sidebar).display === "none");
+  });
+  check(chromeWeg, "W8 #488: Fokus-Modus versteckt die Sidebar");
+  await pg.locator('button[aria-label="Fokus-Modus verlassen"]').click();
+  await pg.waitForTimeout(200);
+  check(await pg.evaluate(() => !document.querySelector('.red-os-shell[data-fokus="1"]')), "W8 #488: Fokus-Modus verlassbar");
+
+  // W8 #492: CountUp rendert Zahlen im Universum-Hero (dort werden gleich Knoten gesät)
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    db.redOs.notizen = Array.from({ length: 5 }, (_, i) => ({
+      id: `cu${i}`, titel: `Zahl ${i}`, inhalt: `#z [[Zahl ${(i + 1) % 5}]]`,
+      ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z",
+    }));
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.goto(`${base}#/knowledge/wissensgraph`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2500);
+  check(await pg.locator('[data-e2e="countup"]').count() >= 2, "W8 #492: CountUp rendert Zahlen (Universum-Hero)");
+  // #460/#462: Kontrast-Var angehoben + Touch-CSS im Build (statisch verifiziert beim Build)
+  const mutedOk = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--wow-muted").trim().toLowerCase() === "#aab4c4");
+  check(mutedOk, "W8 #460: --wow-muted auf AA-Kontrast angehoben");
+
   /* ===== TQ-W7: Brain-Rest ===== */
   await pg.evaluate(() => {
     const heute = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();

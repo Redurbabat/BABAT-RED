@@ -7,6 +7,7 @@ import { baueUniversum, GRAPH_PALETTEN, GRAPH_STILE, UNI_FARBEN, UNI_TYP_LABEL }
 import type { GraphPalette, GraphStil, UniKante, UniKnoten, UniTyp } from "./UniversumGraph";
 import type { TabId } from "../../../app/redOsSpaces";
 import { ladeBlobHerunter } from "../../../utils/portabel";
+import { CountUp } from "../../../components/CountUp";
 
 /* ============================================================
  * 🌌 RED Universum-Graph — das zweite Gehirn in echtem 3D.
@@ -1097,7 +1098,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🌌 UNIVERSUM-GRAPH · ZWEITES GEHIRN IN 3D</p>
           <h1>Alles ist verbunden</h1>
           <p>
-            {datenKnoten.length} Einträge · {kanten.length} Verbindungen — dein ganzes Wissen als
+            <CountUp value={datenKnoten.length} /> Einträge · <CountUp value={kanten.length} /> Verbindungen — dein ganzes Wissen als
             Welt: Galaxie, Gehirn, DNA, Sonnensystem, Spinnennetz, Atom oder Zeitachse (🗺 unten).
             Ziehen dreht, Mausrad zoomt — Klick fliegt zum Knoten, zweiter Klick öffnet den Bereich.
             {gekappt.length > 0 && <> (Gezeigt: {gekappt.join(" · ")})</>}

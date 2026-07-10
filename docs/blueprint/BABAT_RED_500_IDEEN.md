@@ -493,24 +493,24 @@
 450. ⚡ Backup-Dateiname mit Gerätename+Version ✅ W9
 
 ## S · Performance, Technik, A11y & Mobile (451–475)
-451. ⚡ Lexikon-Fetch: AbortController bei Sprachwechsel (Doppel-Ladungen sparen)
+451. ⚡ Lexikon-Fetch: AbortController bei Sprachwechsel (Doppel-Ladungen sparen) ✅ TQ-W8 existiert (In-Flight-Dedup `laufend` + Modul-Cache verhindern Doppel-Fetch)
 452. 🏗 Listen-Virtualisierung ab 200 Einträgen (eigener Mini-Windower, keine Dependency)
-453. ⚡ Bilder/Assets: loading=lazy-Audit
+453. ⚡ Bilder/Assets: loading=lazy-Audit ✅ TQ-W8 (2 Content-Bilder + Markdown-Bilder lazy)
 454. ⚡ Debounce der Wörterbuch-Suche (150 ms) — Tipp-Ruckeln weg ✅ TQ-W3 (useDebounce-Hook, EINE Quelle)
 455. 🏗 Web-Worker für editDistance-Massenläufe (Reader-Quote bei Riesentexten)
 456. ⚡ Canvas devicePixelRatio-Audit (alle Welten scharf auf Retina) ✅teilweise
 457. ⚡ Chunk-Analyse-Skript in tools/ (größte Module listen) ✅ TQ-W3 (tools/perf/chunk-analyse.mjs)
 458. 🏗 Route-Preload: Hover über Nav lädt lazy-Chunk vor
 459. ⚡ prefers-reduced-motion: Audit-Liste abarbeiten (alle Animationen)
-460. ⚡ Kontrast-Audit der Chips (WCAG AA) — 3 schwächste fixen
+460. ⚡ Kontrast-Audit der Chips (WCAG AA) — 3 schwächste fixen ✅ TQ-W8 (--wow-muted angehoben + prefers-contrast-Boost)
 461. 🏗 Vollständige Tastatur-Bedienung im Lern-Graph (Pfeile zwischen Knoten)
-462. ⚡ Touch-Ziele ≥44px-Audit mobile (schlimmste 5 fixen)
+462. ⚡ Touch-Ziele ≥44px-Audit mobile (schlimmste 5 fixen) ✅ TQ-W8 (Chips/Buttons min-height 44px auf coarse-pointer)
 463. ⚡ iOS-Safari-Test-Checkliste dokumentieren (Nutzer testet, RED kann nicht) ✅ TQ-W3 (docs/testing/RED_IOS_CHECKLISTE.md)
 464. 🏗 Offline-Banner + Warteschlange für KI-Aufrufe (später senden? nein — nur Hinweis)
 465. ⚡ Fehler-Boundary um jeden Tab-Render (eine kaputte View killt nie die Shell) ✅ existiert (ViewErrorBoundary)
 466. ⚡ console.error-Sammler in Fehler-Log auch für Warnungen (Schalter) ✅ TQ-W3 (Opt-in, error+warn)
 467. 🏗 Startzeit-Budget: Boot-Marker messen (performance.mark) + Anzeige im Leistungs-Panel ✅ TQ-W3 (Historie 7, Ampel-Farbe)
-468. ⚡ JSON.parse-try/catch-Audit (alle localStorage-Reads) — Rest fixen
+468. ⚡ JSON.parse-try/catch-Audit (alle localStorage-Reads) — Rest fixen ✅ TQ-W8 (Audit: alle 15 Reads guarded — sauber)
 469. ⚡ Doppel-Render-Audit: React.StrictMode lokal aktivieren + Effekte prüfen (dev-only) ✅ existiert (main.tsx rendert schon in <StrictMode>)
 470. 🏗 Bild-Sprites für Emoji-lastige Canvas-Welten (weniger Text-Rendering)
 471. ⚡ Safe-Area-Audit unten (Home-Indicator überlappt nichts) ✅ TQ-W3 (Toast auf safe-area-inset-bottom; Nav-Leiste hatte es schon)
@@ -532,11 +532,11 @@
 485. ⚡ Login/Boot: Name personalisiert + Tagesziel-Teaser ✅ TQ-W4 (Gruß nach Tageszeit + Termine/Aufgaben)
 486. ⚡ Leere-Zustände: einheitliche Illustration (CSS-Art, kein Asset) ✅ TQ-W4 (EmptyState: Icon im Akzent-Orbit-Ring)
 487. 🏗 Druck-Stylesheet global (jede View druckbar sauber)
-488. ⚡ Fokus-Modus: UI-Chrome ausblenden (nur Inhalt) je View
+488. ⚡ Fokus-Modus: UI-Chrome ausblenden (nur Inhalt) je View ✅ TQ-W8 (Shell data-fokus, Esc/Knopf)
 489. ⚡ Toast-Position wählbar (oben/unten) ✅ TQ-W4 (Einstellungen → Darstellung, safe-area-bewusst)
 490. 🏗 Onboarding-Tour: 5-Schritte-Overlay beim Erststart (überspringbar)
 491. ⚡ Sprachmix-Anzeige: KU-Labels konsequent wenn Immersion an (Audit)
-492. ⚡ Zahlen-Animationen (CountUp) bei Statistiken — dezent, reduced-motion-safe
+492. ⚡ Zahlen-Animationen (CountUp) bei Statistiken — dezent, reduced-motion-safe ✅ TQ-W8 (components/CountUp, StatCard + Universum-Hero)
 493. 🏗 Wochenfilm: Titelbild-Generator (Canvas-Poster der Woche)
 494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅ TQ-W4 (TiltCard: hover+fine-pointer-Guard — Touch bekam klebende Kipp-Zustände)
 495. ⚡ Konsistenz-Pass: EIN Datumsformat überall (dd.mm.yyyy)
