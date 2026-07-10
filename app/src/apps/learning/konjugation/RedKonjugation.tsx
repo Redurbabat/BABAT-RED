@@ -13,9 +13,16 @@ import { lexisBonusXp } from "../lexis/services/LexisService";
 
 const AKZENT = "#f472b6";
 
-function mische<T>(a: T[]): T[] {
+/* Seed-abhängiger Fisher-Yates (deterministisch → test-stabil, aber die
+ * Position der richtigen Antwort rotiert mit dem Seed = Rundennummer). */
+function mische<T>(a: T[], seed = 1): T[] {
   const b = [...a];
-  for (let i = b.length - 1; i > 0; i--) { const j = (i * 13 + 7) % (i + 1); [b[i], b[j]] = [b[j], b[i]]; }
+  let s = (seed * 2654435761 + 1) >>> 0;
+  for (let i = b.length - 1; i > 0; i--) {
+    s = (s * 1103515245 + 12345) >>> 0;
+    const j = s % (i + 1);
+    [b[i], b[j]] = [b[j], b[i]];
+  }
   return b;
 }
 
@@ -34,10 +41,10 @@ export function RedKonjugation({ showToast, onNavigate }: {
     const richtig = tab?.praesens[person]?.form ?? "";
     // Distraktoren: andere Personen desselben Verbs + andere Verben
     const andere = (tab?.praesens.map((p) => p.form).filter((f) => f !== richtig) ?? []);
-    const fremde = mische(KONJUGATIONEN.filter((v) => v.inf !== verb.inf))
+    const fremde = mische(KONJUGATIONEN.filter((v) => v.inf !== verb.inf), n + 1)
       .slice(0, 3).map((v) => konjugiere(v.inf)?.praesens[person]?.form ?? "").filter(Boolean);
-    const pool = mische([...andere, ...fremde].filter((x, i, arr) => arr.indexOf(x) === i && x !== richtig)).slice(0, 3);
-    const optionen = mische([richtig, ...pool]);
+    const pool = mische([...andere, ...fremde].filter((x, i, arr) => arr.indexOf(x) === i && x !== richtig), n + 2).slice(0, 3);
+    const optionen = mische([richtig, ...pool], n + 3);
     return { verb, person, richtig, optionen };
   }, [n]);
 

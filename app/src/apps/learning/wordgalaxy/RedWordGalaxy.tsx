@@ -44,7 +44,10 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
   const [tip, setTip] = useState<{ x: number; y: number; wort: string; uebers: string } | null>(null);
 
   const lx = leseLexis(db);
-  const woerter = useMemo(() => lx.sprachen[lx.aktiv]?.woerter ?? [], [lx]);
+  // Dep [db] statt [lx]: leseLexis liefert das in-place mutierte redOs.lexis-
+  // Objekt, dessen Identität beim Hinzufügen von Wörtern gleich bleibt → sonst stale.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const woerter = useMemo(() => lx.sprachen[lx.aktiv]?.woerter ?? [], [db]);
   // LX-045: Wörter, die als Knoten im Lern-Graph hängen (violetter Ring)
   const imNetz = useMemo(() => new Set(getNodes(db).filter((n) => n.ref?.art === "wort").map((n) => n.ref!.refId)), [db]);
   const sterneRef = useRef<Stern[]>([]);

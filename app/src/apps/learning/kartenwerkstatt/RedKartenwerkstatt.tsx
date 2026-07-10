@@ -117,7 +117,10 @@ function PruefungsPanel({ db, showToast, onNavigate }: PanelProps) {
   const [niveau, setNiveau] = useState<QuizNiveau>(2); // startet mittel, passt sich an
   const [serie, setSerie] = useState(0);
 
-  const pool = useMemo(() => (db.flashcards || []).filter((k) => !fachId || k.fachId === fachId), [db.flashcards, fachId]);
+  // Dep [db] statt [db.flashcards]: der Store mutiert das flashcards-Array in
+  // place (push), die Referenz bleibt gleich → sonst stale Pool nach Karten-Anlage.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pool = useMemo(() => (db.flashcards || []).filter((k) => !fachId || k.fachId === fachId), [db, fachId]);
 
   const starten = () => {
     const erste = baueFrage(pool, 2);

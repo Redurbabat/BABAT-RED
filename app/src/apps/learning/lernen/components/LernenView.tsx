@@ -416,9 +416,13 @@ function Wiederholen({ onFertig, showToast }: { onFertig: () => void; showToast:
 function Quiz({ fachId, quelle, onFertig, showToast }: { fachId: string | null; quelle: "karten" | "notizen"; onFertig: () => void; showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const notizen = leseRedOs(db).notizen;
+  // Dep [db] statt [db.flashcards, notizen]: beide Arrays werden in place
+  // mutiert (Referenz stabil) → sonst stale Fragen-Set. baueQuiz mischt bewusst
+  // einmalig, deshalb bleibt der Frage-Satz während der Session eingefroren.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const fragen = useMemo(
     () => (quelle === "notizen" ? baueNotizQuiz(notizPaare(notizen)) : baueQuiz(db.flashcards || [], fachId)),
-    [db.flashcards, fachId, quelle, notizen]
+    [db, fachId, quelle]
   );
   const [index, setIndex] = useState(0);
   const [antwort, setAntwort] = useState<number | null>(null);

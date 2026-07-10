@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 113
+## Zähler: 118
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -118,3 +118,8 @@
 111. TL-W18 · kuratiert · Lexis-Statistik: bei 0 Wörtern EINE klare Aktion (CTA „In RED Lexis starten") statt leerer Diagramme (REGEL 36.3)
 112. TL-W18 · kuratiert · Challenges: aria-pressed an „Heute abhaken" + aria-labels an Titel-Input und Dauer-Select (A11y)
 113. TL-W18 · kuratiert · Puzzle: Gesundheits-Ring als role=img mit sprechendem aria-label (Screenreader)
+114. TL-W19 · BUG · Konjugation: richtige Antwort landete durch positions-deterministisches mische() immer auf festem Slot → seed-abhängiger Fisher-Yates (rotiert je Runde, test-stabil)
+115. TL-W19 · BUG · Sprachlabor: gleicher Shuffle-Bug im Hörquiz behoben (seed-abhängiges mische mit Rundennummer)
+116. TL-W19 · BUG · Word-Galaxy: stale useMemo([lx]) → [db] (leseLexis liefert in-place-mutiertes Objekt, Galaxie aktualisierte nicht bei neuen Wörtern)
+117. TL-W19 · BUG · Kartenwerkstatt: stale useMemo([db.flashcards]) → [db] (Pool blieb nach Karten-Anlage veraltet)
+118. TL-W19 · BUG · LernenView-Quiz: stale useMemo([db.flashcards, notizen]) → [db] (Fragen-Set aus in-place-mutierten Arrays)

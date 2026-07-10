@@ -17,9 +17,16 @@ import { regexEscape } from "../../../utils/text";
 const AKZENT = "#2dd4bf";
 type Modus = "hoeren" | "satz";
 
-function mische<T>(a: T[]): T[] {
+/* Seed-abhängiger Fisher-Yates (deterministisch → test-stabil, aber die
+ * Position der richtigen Antwort rotiert mit dem Seed = Rundennummer). */
+function mische<T>(a: T[], seed = 1): T[] {
   const b = [...a];
-  for (let i = b.length - 1; i > 0; i--) { const j = (i * 13 + 5) % (i + 1); [b[i], b[j]] = [b[j], b[i]]; }
+  let s = (seed * 2654435761 + 1) >>> 0;
+  for (let i = b.length - 1; i > 0; i--) {
+    s = (s * 1103515245 + 12345) >>> 0;
+    const j = s % (i + 1);
+    [b[i], b[j]] = [b[j], b[i]];
+  }
   return b;
 }
 
@@ -72,8 +79,8 @@ function Hoerquiz({ woerter, sprache, showToast }: { woerter: LexisWort[]; sprac
   const [n, setN] = useState(0);
   const runde = useMemo(() => {
     const ziel = woerter[Math.abs(n * 17 + 3) % woerter.length];
-    const falsche = mische(woerter.filter((w) => w.uebers !== ziel.uebers)).slice(0, 3).map((w) => w.uebers);
-    const optionen = mische([ziel.uebers, ...falsche]);
+    const falsche = mische(woerter.filter((w) => w.uebers !== ziel.uebers), n + 1).slice(0, 3).map((w) => w.uebers);
+    const optionen = mische([ziel.uebers, ...falsche], n + 3);
     return { ziel, optionen };
   }, [woerter, n]);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
