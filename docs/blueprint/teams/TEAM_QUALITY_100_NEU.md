@@ -106,14 +106,14 @@
 
 ## I · Robustheit & Bug-Härtung [81–90]
 81. 🏗 ErrorBoundary je Welt-Canvas
-82. ⚡ try/catch um Canvas getContext (Rest)
-83. ⚡ Division-Guards-Audit Universum/Graph
-84. ⚡ Date-Parsing-Guards (ungültige ISO)
+82. ⚡ try/catch um Canvas getContext (Rest) ✅ TQ-N-W8 existiert (alle 8 getContext-Aufrufe haben `if(!ctx)return`-Guard)
+83. ⚡ Division-Guards-Audit Universum/Graph ✅ TQ-N-W8 (Perspektiv-Nenner `(f-z)||0.001` in RedWissensGraph + Szene3D — verhindert Infinity/NaN bei Knoten auf der Kameraebene; node-verifiziert)
+84. ⚡ Date-Parsing-Guards (ungültige ISO) ✅ TQ-N-W8 existiert (Universum/Graph: Date.parse überall mit Number.isFinite-Filter; Daily-Sprung regex-guarded)
 85. ⚡ Array-nach-await-Race-Audit (Rest)
 86. ⚡ key={index}-Audit umsortierbare Listen
 87. ⚡ Doppel-ID-Schutz bei Seed/Import
 88. ⚡ setTimeout/Interval-Cleanup-Audit (Rest)
-89. ⚡ Empty-Array-reduce/max-Guards
+89. ⚡ Empty-Array-reduce/max-Guards ✅ TQ-N-W8 existiert (Audit: Math.min/max-Spreads in RedWissensGraph durch length-Guards abgesichert; Tag-Wolke nur bei tags.length>0)
 90. ⚡ localStorage-Read-Guards (Rest)
 
 ## J · E2E & Test-Infrastruktur [91–100]

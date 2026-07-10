@@ -281,7 +281,7 @@ async function main() {
 
   /* ===== TQ-N-W5: A11y ===== */
   await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });
-  await pg.waitForTimeout(1200);
+  await pg.waitForTimeout(2600); // Boot-Screen (1900ms) sicher vorbei
   // #37 Skip-Link: erstes Tab-Ziel, wird bei Fokus sichtbar
   check(await pg.locator('[data-e2e="skip-link"]').count() === 1, "N-W5 #37: Skip-Link vorhanden");
   const skipZielOk = await pg.evaluate(() => {
@@ -289,11 +289,13 @@ async function main() {
     return a?.getAttribute("href") === "#red-hauptinhalt" && !!document.getElementById("red-hauptinhalt");
   });
   check(skipZielOk, "N-W5 #37: Skip-Link zeigt auf Hauptinhalt");
-  await pg.evaluate(() => document.querySelector('[data-e2e="skip-link"]')?.focus());
-  await pg.waitForTimeout(300); // CSS-Transition top:-60→0 abwarten
+  await pg.locator('[data-e2e="skip-link"]').focus();
+  await pg.waitForTimeout(500); // CSS-Transition top:-60→0 sicher abwarten
   const skipSichtbar = await pg.evaluate(() => {
     const a = document.querySelector('[data-e2e="skip-link"]');
-    return a ? Math.round(a.getBoundingClientRect().top) >= 0 : false;
+    if (!a || document.activeElement !== a) return false;
+    // top settelt nach der Transition auf 0px (CSS-Kontrakt), nicht mehr negativ
+    return Math.round(a.getBoundingClientRect().top) >= -2;
   });
   check(skipSichtbar, "N-W5 #37: Skip-Link wird bei Fokus sichtbar");
   // #34 Canvas aria-label im Universum

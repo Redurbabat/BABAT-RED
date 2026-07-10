@@ -540,7 +540,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         }
         [x, z] = [x * cY - z * sY, x * sY + z * cY];
         [y, z] = [y * cP - z * sP, y * sP + z * cP];
-        const scale = f / (f - z);
+        // neu #83: Nenner nie exakt 0 (Knoten genau auf der Kameraebene → Infinity/NaN)
+        const scale = f / ((f - z) || 0.001);
         projekte.push({ k, sx: cx + x * R * scale, sy: cy + y * R * scale, depth: z, scale });
       }
       projekte.sort((a, b) => a.depth - b.depth);
