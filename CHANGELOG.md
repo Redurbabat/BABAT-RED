@@ -5,6 +5,16 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 23 „Dashboard" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📌 Fokus des Tages:** eine selbstgewählte Sache groß im Heute-Widget —
+  morgen ist die Karte automatisch wieder frei.
+- **🛡 Widget-Schutz:** ein abstürzendes Widget zeigt eine Fehlerkarte mit
+  „Nochmal"-Knopf, statt das Dashboard mitzureißen.
+- **🛰 Netzstatus-Chip** im Dashboard-Fuß (Online/Offline + Version).
+- **⌨️ Go-Shortcuts:** „g" + d/l/f/h/k/b/s springt in Dashboard/Lexis/Finance/
+  Health/Kalender/Brain/Einstellungen (nie in Eingabefeldern).
+
 ## 500er-Welle 22 „Finanzen" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🔍 Buchungs-Suche** über Text, Kategorie und Betrag direkt über der Liste.

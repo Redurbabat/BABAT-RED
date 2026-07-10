@@ -36,6 +36,30 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+
+  // 500er #24: Go-Shortcuts — „g" und dann d/l/f/h/k/b/s springt in den Bereich
+  // (nur außerhalb von Eingabefeldern, ohne Modifier).
+  useEffect(() => {
+    let gGedrueckt = 0;
+    const ZIELE: Record<string, TabId> = {
+      d: "dashboard", l: "lexis", f: "finance", h: "health",
+      k: "kalender", b: "knowledge", s: "settings",
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const jetzt = Date.now();
+      if (e.key === "g") { gGedrueckt = jetzt; return; }
+      if (gGedrueckt && jetzt - gGedrueckt < 1500) {
+        const ziel = ZIELE[e.key];
+        if (ziel) { e.preventDefault(); onNavigate(ziel); }
+        gGedrueckt = 0;
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onNavigate]);
   // 🎚 ARCH-007: Nav bei Modul-Flag-Änderung live aktualisieren.
   const [, setFlagStand] = useState(0);
   useEffect(() => {

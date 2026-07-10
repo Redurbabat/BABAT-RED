@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useDB } from "../hooks/useDB";
 import type { TabId } from "./redOsSpaces";
 import { baueRoute } from "../apps/home/lifegps/services/LifeGpsService";
@@ -49,6 +49,7 @@ export function HeuteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
   return (
     <div>
       <h3 className="wow-section-title" style={{ marginTop: 0 }}>👉 Heute wichtig</h3>
+      <FokusDesTages heute={heute} />
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {daten.top ? (
           <Zeile icon="🧭" text={`Was jetzt? ${daten.top.icon} ${daten.top.titel}`} detail={daten.top.naechsterSchritt} tab={daten.top.sprungTab} warn={daten.top.ampel === "rot"} />
@@ -61,6 +62,47 @@ export function HeuteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
         {daten.todos.length > 0 && <Zeile icon="✅" text={`${daten.todos.length} offene Aufgabe(n)`} detail={daten.todos[0].text.slice(0, 30)} tab="fokus" />}
         {daten.budgetWarnung && <Zeile icon="💸" warn text={`Budget „${daten.budgetWarnung.kat}" überschritten`} detail={`${daten.budgetWarnung.ist.toFixed(0)}/${daten.budgetWarnung.limit} CHF`} tab="budget" />}
       </div>
+    </div>
+  );
+}
+
+/* 📌 500er #4: „Fokus des Tages" — EINE selbstgewählte Sache, groß und oben.
+ * Nur localStorage (Tages-Key), kein Schema — morgen ist die Karte wieder frei. */
+function FokusDesTages({ heute }: { heute: string }) {
+  const KEY = "redOs.fokusHeute";
+  const [fokus, setFokus] = useState<string>(() => {
+    try {
+      const roh = JSON.parse(localStorage.getItem(KEY) ?? "null") as { datum: string; text: string } | null;
+      return roh && roh.datum === heute ? roh.text : "";
+    } catch { return ""; }
+  });
+  const [eingabe, setEingabe] = useState("");
+
+  const speichere = (text: string) => {
+    setFokus(text);
+    try {
+      if (text) localStorage.setItem(KEY, JSON.stringify({ datum: heute, text }));
+      else localStorage.removeItem(KEY);
+    } catch { /* egal */ }
+  };
+
+  if (fokus) {
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: 10, marginBottom: 8, background: "rgba(139,157,255,0.12)", border: "1px solid rgba(139,157,255,0.35)" }} data-e2e="fokus-tag">
+        <span aria-hidden="true">📌</span>
+        <strong style={{ flex: 1, fontSize: 14 }}>{fokus}</strong>
+        <button aria-label="Fokus erledigt/entfernen" style={{ fontSize: 12 }} onClick={() => speichere("")}>✓</button>
+      </div>
+    );
+  }
+  return (
+    <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
+      <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} data-e2e="fokus-eingabe"
+        placeholder="📌 Fokus des Tages …" aria-label="Fokus des Tages"
+        onKeyDown={(e) => { if (e.key === "Enter" && eingabe.trim()) { speichere(eingabe.trim()); setEingabe(""); } }}
+        style={{ flex: 1, fontSize: 12.5 }} />
+      <button style={{ fontSize: 12 }} disabled={!eingabe.trim()}
+        onClick={() => { speichere(eingabe.trim()); setEingabe(""); }}>Setzen</button>
     </div>
   );
 }
