@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { naheStationen, type LiveStation } from "../services/TransportApi";
+import { liveAbfahrten, naheStationen, type LiveStation } from "../services/TransportApi";
+import type { AtlasAbfahrt } from "../types/atlasTypes";
 import { AtlasNaeheKarte } from "./AtlasNaeheKarte";
 
 /* ============================================================
@@ -69,18 +70,60 @@ export function AtlasNaehe({ onLiveStation, showToast }: { onLiveStation: (s: Li
           {ort && stationen.length > 0 && <AtlasNaeheKarte ort={ort} stationen={stationen} onLiveStation={onLiveStation} />}
           <ul className="atlas-naehe-liste">
             {stationen.map((s) => (
-              <li key={s.id}>
-                <button className="atlas-naehe-zeile" onClick={() => onLiveStation(s)} data-e2e="atlas-naehe-station">
-                  <span className="atlas-naehe-pin" aria-hidden="true">🚏</span>
-                  <span className="atlas-naehe-name">{s.name}</span>
-                  <span className="atlas-naehe-dist">{distanzText(s.distanzM)}</span>
-                  <span className="atlas-naehe-pfeil">Abfahrten →</span>
-                </button>
-              </li>
+              <NaeheStation key={s.id} station={s} onVoll={() => onLiveStation(s)} />
             ))}
           </ul>
         </>
       )}
     </div>
+  );
+}
+
+/* Aufklappbare Haltestelle: tippen → nächste Live-Abfahrten inline (wie SBB-App). */
+function NaeheStation({ station, onVoll }: { station: LiveStation; onVoll: () => void }) {
+  const [offen, setOffen] = useState(false);
+  const [abf, setAbf] = useState<AtlasAbfahrt[] | null>(null);
+  const [status, setStatus] = useState<"" | "laedt" | "fehler" | "leer">("");
+
+  const umschalten = async () => {
+    const neu = !offen;
+    setOffen(neu);
+    if (neu && abf === null) {
+      setStatus("laedt");
+      try {
+        const res = await liveAbfahrten(station.name, 6);
+        setAbf(res);
+        setStatus(res.length ? "" : "leer");
+      } catch {
+        setStatus("fehler");
+      }
+    }
+  };
+
+  return (
+    <li className="atlas-naehe-item">
+      <button className="atlas-naehe-zeile" onClick={umschalten} aria-expanded={offen} data-e2e="atlas-naehe-station">
+        <span className="atlas-naehe-pin" aria-hidden="true">🚏</span>
+        <span className="atlas-naehe-name">{station.name}</span>
+        <span className="atlas-naehe-dist">{distanzText(station.distanzM)}</span>
+        <span className="atlas-naehe-pfeil">{offen ? "▲" : "▼ Abfahrten"}</span>
+      </button>
+      {offen && (
+        <div className="atlas-naehe-abf" data-e2e="atlas-naehe-abfahrten">
+          {status === "laedt" && <p className="red-muted">📡 Abfahrten laden …</p>}
+          {status === "fehler" && <p className="red-muted">⚠️ Abfahrten nicht erreichbar (offline?).</p>}
+          {status === "leer" && <p className="red-muted">Keine Abfahrten.</p>}
+          {abf?.map((a, i) => (
+            <div key={i} className="atlas-abf-zeile">
+              <span className="atlas-abf-linie" style={{ background: a.farbe }}>{a.linieName}</span>
+              <span className="atlas-abf-ziel">{a.ziel}</span>
+              {a.gleis && <span className="atlas-abf-gleis">Gl. {a.gleis}</span>}
+              <span className={`atlas-abf-min${a.status === "verspaetet" ? " spaet" : ""}`}>{a.inMin === 0 ? "jetzt" : `${a.inMin}′`}</span>
+            </div>
+          ))}
+          {abf && abf.length > 0 && <button className="atlas-chip" onClick={onVoll} style={{ marginTop: 6 }}>Volle Tafel →</button>}
+        </div>
+      )}
+    </li>
   );
 }

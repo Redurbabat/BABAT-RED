@@ -34,6 +34,8 @@
   (transport.opendata.ch, nur Stationsnamen gesendet); Abfahrtstafel; Routenplaner.
 - AT-019 ▢ · Stations-Namens-Labels direkt auf der Basel-Karte (DOM-Marker).
 - AT-020 ▢ · Umsteige-Punkte visuell hervorheben (Knoten mit ≥3 Linien).
+- AT-103 ✅ W11 · Inline-Abfahrten: Nähe-Haltestelle antippen → nächste Live-Abfahrten
+  direkt aufklappen (Linie/Ziel/Gleis/Minuten), „Volle Tafel →" für das ganze Brett.
 - AT-102 ✅ W10 · Nähe-Karte: Standort + Haltestellen-Pins auf eigener isolierter
   MapLibre-Karte (lokales CH-Geo, kein Tile-Server), Pins anklickbar → Abfahrten.
 - AT-101 ✅ W9 · 📍 In der Nähe: Standort-Erkennung (Geolocation) → nächste Bus-/Tram-/

@@ -2836,3 +2836,13 @@ html {
 .atlas-stop-pin:hover { border-color: var(--accent-c); background: rgba(0,0,0,0.75); }
 .atlas-stop-ico { font-size: 14px; }
 .atlas-stop-name { font-weight: 600; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+
+/* Atlas Nähe — Inline-Abfahrten (W11) */
+.atlas-naehe-item { list-style: none; }
+.atlas-naehe-abf { padding: 6px 10px 10px 40px; display: flex; flex-direction: column; gap: 4px; }
+.atlas-abf-zeile { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.atlas-abf-linie { min-width: 30px; text-align: center; padding: 1px 7px; border-radius: 6px; color: #fff; font-weight: 700; font-size: 12px; }
+.atlas-abf-ziel { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atlas-abf-gleis { color: var(--muted-c); font-size: 12px; }
+.atlas-abf-min { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 40px; text-align: right; }
+.atlas-abf-min.spaet { color: #f59f00; }
