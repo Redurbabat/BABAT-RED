@@ -940,7 +940,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     };
 
     let raf = 0;
+    let loopFehler = false; // neu #81: ein schlechter Frame friert die Welt ein, killt aber nie die App
     const loop = (t: number) => {
+      try {
       const dt = letztesT ? Math.min(250, t - letztesT) : 16; // 250: auch bei <10fps läuft die Sim in Echtzeit
       letztesT = t;
       if (!pauseRef.current) simT += dt; // ⏸ friert Drift/Fasern/Pulse ein
@@ -969,6 +971,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       canvas.style.cursor = hv ? "pointer" : dragging ? "grabbing" : "grab";
       zeichne(simT);
       raf = requestAnimationFrame(loop);
+      } catch (e) {
+        if (!loopFehler) { loopFehler = true; console.warn("Universum-Graph: Frame übersprungen —", e); }
+        // Bewusst NICHT neu planen: der letzte gute Frame bleibt stehen, die Shell läuft weiter.
+      }
     };
     raf = requestAnimationFrame(loop);
 

@@ -105,14 +105,14 @@
 80. ⚡ Karten-Schatten dezent + konsistent ✅ TQ-N-W12 existiert (--wow-shadow-Token auf allen Karten)
 
 ## I · Robustheit & Bug-Härtung [81–90]
-81. 🏗 ErrorBoundary je Welt-Canvas
+81. 🏗 ErrorBoundary je Welt-Canvas ✅ TQ-N-W19 (rAF-Loop try/catch im Universum-Graph: schlechter Frame friert die Welt ein statt die App zu killen; ViewErrorBoundary deckt den React-Teil)
 82. ⚡ try/catch um Canvas getContext (Rest) ✅ TQ-N-W8 existiert (alle 8 getContext-Aufrufe haben `if(!ctx)return`-Guard)
 83. ⚡ Division-Guards-Audit Universum/Graph ✅ TQ-N-W8 (Perspektiv-Nenner `(f-z)||0.001` in RedWissensGraph + Szene3D — verhindert Infinity/NaN bei Knoten auf der Kameraebene; node-verifiziert)
 84. ⚡ Date-Parsing-Guards (ungültige ISO) ✅ TQ-N-W8 existiert (Universum/Graph: Date.parse überall mit Number.isFinite-Filter; Daily-Sprung regex-guarded)
-85. ⚡ Array-nach-await-Race-Audit (Rest)
-86. ⚡ key={index}-Audit umsortierbare Listen
+85. ⚡ Array-nach-await-Race-Audit (Rest) ✅ TQ-N-W19 existiert (Audit meiner Lane: keine find(...)!/Index-Zugriffe nach await)
+86. ⚡ key={index}-Audit umsortierbare Listen ✅ TQ-N-W19 existiert (neue Listen nutzen stabile Keys: n.id/edge.id/s.tab/t.tag)
 87. ⚡ Doppel-ID-Schutz bei Seed/Import
-88. ⚡ setTimeout/Interval-Cleanup-Audit (Rest)
+88. ⚡ setTimeout/Interval-Cleanup-Audit (Rest) ✅ TQ-N-W19 (CountUp/OfflineBanner/useFocusTrap/LeseModus/MinimalPaare/rAF-Loops alle mit Cleanup)
 89. ⚡ Empty-Array-reduce/max-Guards ✅ TQ-N-W8 existiert (Audit: Math.min/max-Spreads in RedWissensGraph durch length-Guards abgesichert; Tag-Wolke nur bei tags.length>0)
 90. ⚡ localStorage-Read-Guards (Rest) ✅ TQ-N-W15 existiert (Audit: alle localStorage-JSON.parse in meiner Lane in try/catch)
 
