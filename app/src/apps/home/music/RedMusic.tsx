@@ -11,6 +11,7 @@ import { fokusMinutenHeute, musikStreak, fokusWoche, verbucheKlangStart, baueHoe
 import { SoundVisualizer } from "./components/SoundVisualizer";
 import { PulsAmbient } from "./components/PulsAmbient";
 import { QuellenKarten } from "./components/QuellenKarten";
+import { GestenPanel } from "./components/GestenPanel";
 
 const AKZENT = "#1ed760"; // eigenes RED-Grün (nahe Spotify, aber eigenständig)
 
@@ -214,6 +215,9 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
             🌙 Abends automatisch leiser starten (21–7 Uhr: 70 % der Lautstärke)
           </label>
         </div>}
+
+        {/* 🖐 Freihand-Steuerung (Teil B, Gesten-W1) */}
+        {!minimal && <GestenPanel showToast={showToast} />}
 
         {/* 📊 Fokus-Statistik (#51) + Streak (#55) */}
         {!minimal && <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>

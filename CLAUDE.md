@@ -580,6 +580,13 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   visualizerDraw — 7 Stile, EIN Loop), #69 Minimal-Modus (localStorage `redOs.musikMinimal`),
   #74 🎙 Mikrofon-Ambient (getUserMedia NUR in den Analyser — nie Ausgang/Aufnahme/Netz;
   mikrofonAus beim Unmount). E2E 14/14 (Fake-Mikro-Flags); sw.js v129.
+  **Teil B Gesten-W1** (dep-frei): 👏👏 Klatsch=Play/Pause · 🎵 Pfeifen=Musik an ·
+  📳 Schütteln=Zufalls-Klang — reine Detektor-Zustandsmaschinen (`GestenDetektoren.ts`,
+  13 Vitest-Tests) + `GestenService` (45-ms-Loop auf EIGENEM Mikro-only-Analyser;
+  Empfindlichkeit/Live-Feedback/Akku-Guard; localStorage `redOs.gesten`; Debug
+  `__redGesten`). ⚠️ Kamera-Handgesten (B1/B2) = MediaPipe-Dependency-Entscheid, offen.
+  E2E 12/12 (Fake-Mikro piept → echter Detektor feuert → im Test Erkennung aus,
+  Aktions-Pfad simuliert); sw.js v130.
 
 - **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**
   Nutzer-Auftrag: nur RED Lexis bearbeiten, gegen Duolingo/Babbel/Anki/LingQ/
