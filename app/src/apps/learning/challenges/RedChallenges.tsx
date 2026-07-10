@@ -99,7 +99,7 @@ export function RedChallenges({ showToast }: { showToast: (m: string) => void })
               <Karte key={s.c.id} s={s}
                 onCheck={() => update(hakeHeuteAb(s.c.id))}
                 onEnd={() => { update(beendeChallenge(s.c.id)); showToast("Challenge beendet"); }}
-                onDelete={() => { if (confirm(`„${s.c.titel}" löschen?`)) { update(loescheChallenge(s.c.id)); showToast("Gelöscht"); } }}
+                onDelete={() => { if (window.confirm(`„${s.c.titel}" löschen?`)) { update(loescheChallenge(s.c.id)); showToast("Gelöscht"); } }}
               />
             ))}
           </div>
@@ -113,7 +113,7 @@ export function RedChallenges({ showToast }: { showToast: (m: string) => void })
                 <div key={s.c.id} className="wow-card" style={{ padding: 10, fontSize: 12.5, opacity: 0.75, display: "flex", justifyContent: "space-between" }}>
                   <span>{s.c.icon} {s.c.titel} — {s.erledigt}/{s.c.tage} Tage ({s.pct} %)</span>
                   <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }}
-                    onClick={() => { if (confirm(`„${s.c.titel}" löschen?`)) update(loescheChallenge(s.c.id)); }}>🗑</button>
+                    onClick={() => { if (window.confirm(`„${s.c.titel}" löschen?`)) update(loescheChallenge(s.c.id)); }}>🗑</button>
                 </div>
               ))}
             </div>

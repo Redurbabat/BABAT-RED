@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 170
+## Zähler: 171
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -175,3 +175,4 @@
 168. TL-W31 · BUG · Wissenskarte: „fällig heute" verglich UTC-Datum gegen lokal gespeichertes srsFaellig (Off-by-day nachts) → iso() (lokale Tagesgrenze)
 169. TL-W31 · BUG · Lexis-Statistik-Panel: FSRS-fällig-Zähler nutzte UTC-Datum gegen lokal gespeichertes fsrsFaellig → iso()
 170. TL-W31 · BUG · Lexis-Statistik: tägliche Erinnerung mit UTC-Startdatum → iso() (kein Tagesversatz nahe Mitternacht)
+171. TL-W32 · POLISH · Challenges: bare confirm() → window.confirm() (Konsistenz, kein Global-Shadowing-Risiko)
