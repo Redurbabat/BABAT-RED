@@ -3,7 +3,7 @@ import { useDB } from "../../../../hooks/useDB";
 import type { useToast } from "../../../../hooks/useToast";
 import type { LexisWort } from "../../../../database/schema";
 import { leseLexis, lexisBonusXp } from "../services/LexisService";
-import { hatStimme, ladeStimmen, sprich, ttsVerfuegbar } from "../services/AudioService";
+import { hatStimme, ladeStimmen, sprich, stummSchalten, ttsVerfuegbar } from "../services/AudioService";
 
 interface Props {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -36,6 +36,8 @@ export function LexisAudio({ showToast, sprache }: Props) {
   const letzteIdRef = useRef<string | undefined>(undefined);
 
   useEffect(() => { void ladeStimmen().then(setStimmen); }, []);
+  // TQ-W5-Bugfix: laufende Ansage beim Verlassen stoppen (TTS sprach sonst weiter)
+  useEffect(() => () => stummSchalten(), []);
   useEffect(() => { naechstesWort(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [sprache]);
 
   const naechstesWort = () => {

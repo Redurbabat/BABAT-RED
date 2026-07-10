@@ -48,6 +48,24 @@ export function importEvents(events: KalenderEvent[]) {
   };
 }
 
+/** TQ-W5-Bugfix: Monats-Schritt ohne Drift — ein Termin am 31. rollte per
+ * setMonth(+1) ueber „Feb 31" auf den 3. Maerz und blieb dort fuer immer.
+ * Der Anker-Tag bleibt erhalten, kurze Monate klemmen auf ihren letzten Tag. */
+export function naechsterMonat(d: Date, ankerTag: number): Date {
+  const n = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  const tage = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate();
+  n.setDate(Math.min(ankerTag, tage));
+  return n;
+}
+
+/** TQ-W5-Bugfix: Jahres-Wiederholung am 29.02. verschwand in Nicht-Schaltjahren
+ * still (ungueltiger String) — jetzt faellt sie auf den 28.02. */
+export function jahresDatum(datum: string, jahr: number): string {
+  const ds = `${jahr}${datum.slice(4)}`;
+  if (ds.slice(5) === "02-29" && new Date(jahr, 1, 29).getDate() !== 29) return `${jahr}-02-28`;
+  return ds;
+}
+
 function addDays(d: Date, n: number): Date {
   const x = new Date(d);
   x.setDate(x.getDate() + n);
@@ -113,12 +131,13 @@ export function expandEvents(events: KalenderEvent[], from: string, to: string):
       const y1 = +from.slice(0, 4);
       const y2 = +to.slice(0, 4);
       for (let y = y1; y <= y2; y++) {
-        const ds = e.date.replace(/^\d{4}/, String(y));
+        const ds = jahresDatum(e.date, y);
         if (ds >= from && ds <= to) out.push({ ...e, date: ds });
       }
       return;
     }
     let cur = new Date(e.date);
+    const ankerTag = cur.getDate(); // TQ-W5: Monats-Anker (verhindert 31.→3. Drift)
     const limitTime = Math.min(new Date(to).getTime(), e.recurUntil ? new Date(e.recurUntil).getTime() : new Date(to).getTime());
     const limit = new Date(limitTime);
     let g = 0;
@@ -127,7 +146,7 @@ export function expandEvents(events: KalenderEvent[], from: string, to: string):
       if (ds >= from) out.push({ ...e, date: ds });
       if (r === "daily") cur = addDays(cur, 1);
       else if (r === "weekly") cur = addDays(cur, 7);
-      else if (r === "monthly") cur.setMonth(cur.getMonth() + 1);
+      else if (r === "monthly") cur = naechsterMonat(cur, ankerTag);
       else break;
       g++;
     }

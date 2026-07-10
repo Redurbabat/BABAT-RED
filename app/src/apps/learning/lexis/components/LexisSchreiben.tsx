@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
 import { editDistance, normAntwort, regexEscape } from "../../../../utils/text";
@@ -124,11 +124,19 @@ export function SatzTraining({ onFertig }: { onFertig: () => void }) {
   const [richtig, setRichtig] = useState(0);
   const [belohnt, setBelohnt] = useState(false);
 
+  // TQ-W5-Bugfix: XP-Vergabe im Effect, NICHT in der Render-Phase
+  // (Render-Write loeste Listener-Fanout waehrend des Renderns aus und
+  // vergab die XP unter StrictMode doppelt).
+  const fertig = fragen.length > 0 && idx >= fragen.length;
+  useEffect(() => {
+    if (fertig && !belohnt) { setBelohnt(true); update(lexisBonusXp(richtig)); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fertig]);
+
   if (fragen.length === 0) {
     return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Keine Beispielsätze gefunden — Wörter mit Beispielsatz (📦 Starter-Lexikon) machen dieses Training möglich.</p>;
   }
   if (idx >= fragen.length) {
-    if (!belohnt) { setBelohnt(true); update(lexisBonusXp(richtig)); }
     return (
       <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="satz-fertig">
         <h3 style={{ margin: 0 }}>📝 Satz-Training fertig!</h3>
@@ -179,11 +187,17 @@ export function SatzbauPuzzle({ onFertig }: { onFertig: () => void }) {
   const [richtig, setRichtig] = useState(0);
   const [belohnt, setBelohnt] = useState(false);
 
+  // TQ-W5-Bugfix: XP-Vergabe im Effect statt in der Render-Phase (wie SatzTraining).
+  const fertig = saetze.length > 0 && idx >= saetze.length;
+  useEffect(() => {
+    if (fertig && !belohnt) { setBelohnt(true); update(lexisBonusXp(richtig)); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fertig]);
+
   if (saetze.length === 0) {
     return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Keine passenden Beispielsätze (3–8 Wörter) — das 📦 Starter-Lexikon bringt welche mit.</p>;
   }
   if (idx >= saetze.length) {
-    if (!belohnt) { setBelohnt(true); update(lexisBonusXp(richtig)); }
     return (
       <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="puzzle-fertig">
         <h3 style={{ margin: 0 }}>🧩 Puzzle fertig: {richtig}/{saetze.length}</h3>
