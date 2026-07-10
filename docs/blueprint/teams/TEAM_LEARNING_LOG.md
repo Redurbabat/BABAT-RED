@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 74
+## Zähler: 79
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -79,3 +79,8 @@
 72. TL-W8 · #65 · Lexis: 👁 Import-Vorschau (erste 5 erkannte Wortpaare vor dem CSV/Listen-Import)
 73. TL-W8 · #67 · Lexis: Sprachwähler zeigt Fortschritt je Sprache (Wörter · gefestigt, `sprachFortschritt`)
 74. TL-W8 · #72 · Lexis: EN-only-Altbestände im Basis-Lexikon als „nur EN" gekennzeichnet
+75. TL-W9 · #53 · Lexis: 🗓 Wort-des-Tages-Banner im Reader-Bücherregal (Tag-des-Jahres, `wortDesTages`, mit Vorlesen)
+76. TL-W9 · #58 · Lexis: 🎨 Emoji-Vorschlag aus der Übersetzung auf der Wortseite (`emojiVorschlag`, kuratierte Keyword-Map)
+77. TL-W9 · #60 · Lexis: 📖 Beispielsatz „groß lesen" (Serif-Lese-Ansicht des Beispielsatzes auf der Wortseite)
+78. TL-W9 · #73 · Lexis: 🔍 Sammel-Duplikatsprüfer eigene Wörter vs Basis-Lexikon (ehrlicher Hinweis, nichts gelöscht)
+79. TL-W9 · #74 · Lexis: Thema-Emoji frei wählbar (im Dossier, gewinnt vor Lexikon-Fallback; Schema `themaEmojis` additiv)

@@ -10,7 +10,7 @@ import { LEXIKON_KURMANCI } from "../data/lexikonKurmanci";
 import {
   addEigenesWort, benenneThemaUm, heutePlan,
   leseLernConfig, leseLexis, lexisStats, migriereSprachenAltbestand,
-  setzeAktiveSprache, setzeFavoritFuerWoerter, setzeThemaFuerWoerter, sprachFortschritt, sucheWoerter,
+  setzeAktiveSprache, setzeFavoritFuerWoerter, setzeThemaEmoji, setzeThemaFuerWoerter, sprachFortschritt, sucheWoerter, themaEmoji,
 } from "../services/LexisService";
 import { LexisStarterKarten } from "./LexisStarterKarten";
 import { WortSeite } from "./WortSeite";
@@ -351,7 +351,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               Alle ({woerter.length})
             </button>
             {themen.map((t) => {
-              const ico = LEXIKON_KURMANCI.find((x) => x.thema === t)?.ico ?? "🏷";
+              // 500er #74: frei gewähltes Thema-Emoji gewinnt vor dem Lexikon-Fallback
+              const ico = themaEmoji(db, t) ?? LEXIKON_KURMANCI.find((x) => x.thema === t)?.ico ?? "🏷";
               // LX-022: Gefestigt-Anteil (srsWdh ≥ 3) direkt am Themen-Chip
               const imThema = woerter.filter((w) => w.thema === t);
               const fest = imThema.filter((w) => (w.srsWdh ?? 0) >= 3).length;
@@ -421,6 +422,10 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
                   setThema(neu); setThemaUmbenennen("");
                   showToast(mische ? `🔀 „${thema}" mit „${neu}" zusammengeführt` : `✏️ Thema in „${neu}" umbenannt`);
                 }}>✏️ Umbenennen</button>
+                {/* 500er #74: Thema-Emoji frei wählen */}
+                <input value={themaEmoji(db, thema) ?? ""} onChange={(e) => update(setzeThemaEmoji(thema, e.target.value))}
+                  placeholder="🏷" maxLength={4} aria-label="Thema-Emoji" data-e2e="thema-emoji"
+                  style={{ width: 52, textAlign: "center", fontSize: 16 }} />
                 <button className="wow-btn" style={{ fontSize: 11.5, marginLeft: "auto" }} onClick={() => startTraining(imThema.find((w) => !w.srsWdh)?.id ?? imThema[0]?.id)}>🎯 Thema üben</button>
               </div>
             );
@@ -649,6 +654,25 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               </label>
             </div>
           </div>
+
+          {/* 500er #73: Sammel-Duplikatsprüfer — eigene Wörter, die auch im Basis-Lexikon stehen */}
+          {(istKurmanci || istTuerkisch) && woerter.length > 0 && (() => {
+            const basis = basisLexikonSync(istTuerkisch ? "tr" : "ku");
+            if (!basis) return null;
+            const basisLemmata = new Set(basis.eintraege.map((e) => e.w.toLowerCase()));
+            const auchImBasis = woerter.filter((w) => w.quelle === "eigen" && basisLemmata.has(w.wort.toLowerCase()));
+            if (auchImBasis.length === 0) return null;
+            return (
+              <div style={{ marginTop: 10, paddingTop: 12, borderTop: "1px dashed rgba(148,163,184,0.35)" }} data-e2e="dup-pruefer">
+                <strong style={{ fontSize: 14 }}>🔍 {auchImBasis.length} eigene Wörter stehen auch im Basis-Lexikon</strong>
+                <p style={{ fontSize: 12, opacity: 0.7, margin: "4px 0 0" }}>
+                  Das ist kein Fehler — dein eigener Eintrag (mit deinem Lernstand) bleibt maßgeblich.
+                  Für diese Wörter gibt es im Basis-Lexikon aber oft zusätzliche Beispiele/Aussprache:
+                  {" "}{auchImBasis.slice(0, 8).map((w) => w.wort).join(", ")}{auchImBasis.length > 8 ? " …" : ""}
+                </p>
+              </div>
+            );
+          })()}
         </div>
       )}
     </div>

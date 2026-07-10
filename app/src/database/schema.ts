@@ -932,6 +932,8 @@ export interface LexisState {
   pruefungen?: LexisPruefungErgebnis[];
   /** ✍️ Schreiben: eigene freie Texte (additiv, gekappt auf 100). */
   texte?: LexisText[];
+  /** 500er #74: frei gewählte Emojis je Thema (Thema-Name → Emoji, additiv). */
+  themaEmojis?: Record<string, string>;
 }
 
 /* ===== 🏗 RED Creator Studio ===== */

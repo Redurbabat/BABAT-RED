@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
-import { leseLexis, setzeEmoji, setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
+import { emojiVorschlag, leseLexis, setzeEmoji, setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
 import { addNode, getPrerequisites, getUnlockedBy, refKnoten } from "../../lexisgraph/services/LexisGraphService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
 import { konjugiere } from "../data/konjugation";
@@ -33,6 +33,7 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
 }) {
   const [db, update] = useDB();
   const [notiz, setNotiz] = useState(wort.notiz);
+  const [leseAnsicht, setLeseAnsicht] = useState(false); // 500er #60
   const [etymGeladen, setEtymGeladen] = useState(false);
   useEffect(() => { ladeEtymologie().then(() => setEtymGeladen(true)); }, []);
   const etymologie = !wort.herkunft ? etymologieVon(wort.wort) : null;
@@ -114,6 +115,15 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
         <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
           <div style={{ fontStyle: "italic" }}>„{wort.bsp}“</div>
           <div style={{ fontSize: 13, opacity: 0.7, marginTop: 2 }}>{wort.bspUebers}</div>
+          {/* 500er #60: Beispielsatz in großer Lese-Ansicht */}
+          <button className="wow-chip" data-e2e="satz-lesen" style={{ marginTop: 8, fontSize: 12, cursor: "pointer" }}
+            onClick={() => setLeseAnsicht(!leseAnsicht)}>{leseAnsicht ? "✕ schließen" : "📖 groß lesen"}</button>
+        </div>
+      )}
+      {leseAnsicht && wort.bsp && (
+        <div className="wow-card" data-e2e="lese-ansicht" style={{ marginTop: 10, padding: "24px 20px", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 22, lineHeight: 1.7, textAlign: "center" }}>
+          „{wort.bsp}“
+          <div style={{ fontSize: 15, opacity: 0.6, marginTop: 10, fontStyle: "italic" }}>{wort.bspUebers}</div>
         </div>
       )}
 
@@ -240,6 +250,13 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
         <input value={wort.emoji ?? ""} data-e2e="wort-emoji" aria-label="Merk-Emoji"
           onChange={(e) => update(setzeEmoji(wort.id, e.target.value))}
           placeholder="z. B. 💧" maxLength={4} style={{ width: 70, textAlign: "center", fontSize: 16 }} />
+        {/* 500er #58: Emoji-Vorschlag aus der Übersetzung */}
+        {!wort.emoji && emojiVorschlag(wort.uebers) && (
+          <button className="wow-chip" data-e2e="emoji-vorschlag" style={{ cursor: "pointer", fontSize: 14 }}
+            title="Vorschlag übernehmen" onClick={() => update(setzeEmoji(wort.id, emojiVorschlag(wort.uebers)))}>
+            {emojiVorschlag(wort.uebers)} übernehmen?
+          </button>
+        )}
         {wort.emoji && <span style={{ opacity: 0.55 }}>erscheint im Training & in der Liste</span>}
       </div>
       <div style={{ marginTop: 8 }}>

@@ -8,6 +8,8 @@ import {
 } from "../services/LexisReaderService";
 import type { ReaderTreffer } from "../services/LexisReaderService";
 import { uebernehmeBasisWort } from "../services/LexikonService";
+import { wortDesTages } from "../services/LexisService";
+import { SpeakButton } from "../../../ai/voice/SpeakButton";
 
 const SEITE_ZEICHEN = 1600;
 
@@ -102,8 +104,21 @@ export function LexisReader({ showToast, sprache, istKurmanci }: Props) {
   };
 
   if (!offen) {
+    const wdt = wortDesTages(db, sprache); // 500er #53
     return (
       <div style={{ display: "grid", gap: 12 }}>
+        {/* 500er #53: Wort des Tages als ruhiger Reader-Banner (kein Push) */}
+        {wdt && (
+          <div className="wow-card" style={{ padding: "12px 14px", display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }} data-e2e="wort-des-tages">
+            <span style={{ fontSize: 22 }}>{wdt.emoji || "🗓"}</span>
+            <div style={{ flex: 1, minWidth: 160 }}>
+              <div style={{ fontSize: 11, opacity: 0.6, letterSpacing: "0.06em" }}>WORT DES TAGES</div>
+              <strong style={{ fontSize: 16 }}>{wdt.wort}</strong> <span style={{ opacity: 0.7 }}>— {wdt.uebers}</span>
+              {wdt.bsp && <div style={{ fontSize: 12.5, fontStyle: "italic", opacity: 0.7, marginTop: 2 }}>„{wdt.bsp}“</div>}
+            </div>
+            <SpeakButton text={`${wdt.wort}. ${wdt.uebers}.`} label="Anhören" className="wow-chip" />
+          </div>
+        )}
         <div className="wow-card" style={{ padding: 14, display: "grid", gap: 8 }}>
           <strong>📖 Bücherregal</strong>
           <p style={{ fontSize: 12.5, opacity: 0.75, margin: 0 }}>

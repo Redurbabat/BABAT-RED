@@ -459,6 +459,50 @@ export function benenneThemaUm(alt: string, neu: string, code?: string) {
   };
 }
 
+/** 500er #53: Wort des Tages — deterministisch nach Tag-des-Jahres aus dem
+ * eigenen Wörterbuch (kein Speicher, rein abgeleitet). */
+export function wortDesTages(db: DB, code?: string): LexisWort | null {
+  const ws = lexSprache(db, code).woerter;
+  if (ws.length === 0) return null;
+  const start = new Date(new Date().getFullYear(), 0, 0);
+  const tag = Math.floor((Date.now() - start.getTime()) / 86_400_000);
+  return ws[tag % ws.length];
+}
+
+/** 500er #58: einfacher Emoji-Vorschlag aus der (deutschen) Übersetzung —
+ * kuratierte Schlüsselwort→Emoji-Zuordnung, rein deterministisch. */
+const EMOJI_KEYS: [RegExp, string][] = [
+  [/wasser|trink|regen|meer|see|fluss/i, "💧"], [/brot|essen|nahrung|mahl/i, "🍞"],
+  [/apfel|frucht|obst/i, "🍎"], [/haus|wohn|heim|gebäude/i, "🏠"], [/auto|wagen|fahrzeug/i, "🚗"],
+  [/hund/i, "🐕"], [/katze/i, "🐈"], [/vogel/i, "🐦"], [/pferd/i, "🐎"], [/fisch/i, "🐟"],
+  [/sonne|licht|tag/i, "☀️"], [/mond|nacht/i, "🌙"], [/stern/i, "⭐"], [/feuer|brennen|heiss/i, "🔥"],
+  [/baum|wald|pflanze|blume/i, "🌳"], [/berg/i, "⛰️"], [/buch|lesen|lernen/i, "📖"],
+  [/geld|kaufen|preis|zahlen/i, "💰"], [/zeit|uhr|stunde/i, "🕐"], [/herz|liebe|lieben/i, "❤️"],
+  [/hand|arm|finger/i, "✋"], [/auge|sehen|schauen/i, "👁️"], [/gehen|laufen|weg|strasse|straße/i, "🚶"],
+  [/schlafen|bett|müde/i, "😴"], [/kind|baby/i, "👶"], [/frau|mutter/i, "👩"], [/mann|vater/i, "👨"],
+  [/arbeit|beruf/i, "🛠️"], [/schule|lehrer|schüler/i, "🏫"], [/musik|lied|singen/i, "🎵"],
+  [/kalt|schnee|winter/i, "❄️"], [/gross|groß/i, "🔷"], [/klein/i, "🔹"], [/gut|schön|toll/i, "👍"],
+  [/schlecht|böse|schlimm/i, "👎"], [/sprechen|reden|sagen|wort/i, "💬"],
+];
+export function emojiVorschlag(uebers: string): string {
+  for (const [re, emo] of EMOJI_KEYS) if (re.test(uebers)) return emo;
+  return "";
+}
+
+/** 500er #74: Emoji eines Themas setzen (leer = entfernen). */
+export function setzeThemaEmoji(thema: string, emoji: string) {
+  return (db: DB) => {
+    const l = lex(db);
+    if (!l.themaEmojis) l.themaEmojis = {};
+    const e = emoji.trim().slice(0, 4);
+    if (e) l.themaEmojis[thema] = e;
+    else delete l.themaEmojis[thema];
+  };
+}
+export function themaEmoji(db: DB, thema: string): string | undefined {
+  return leseLexis(db).themaEmojis?.[thema];
+}
+
 /** 500er #67: Fortschritt je Sprache (Wörter gesamt + gefestigt ≥ 2 Wdh.). */
 export function sprachFortschritt(db: DB): Record<string, { woerter: number; gefestigt: number }> {
   const out: Record<string, { woerter: number; gefestigt: number }> = {};
