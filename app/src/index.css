@@ -2719,6 +2719,13 @@ html {
 .atlas-vgl-kette-titel { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
 .atlas-vgl-kette-pfad { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .atlas-vgl-kette-pfeil { margin: 0 2px; color: var(--red-muted, #94a3b8); }
+.atlas-zeit-kopf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.atlas-zeit-uhr { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.atlas-zeit-uhr.knapp { color: #e03131; animation: atlas-puls 1s ease-in-out infinite; }
+@keyframes atlas-puls { 50% { opacity: .5; } }
+.atlas-zeit-bar { height: 6px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 12px; }
+.atlas-zeit-bar i { display: block; height: 100%; background: linear-gradient(90deg,#3fb950,#f59f00,#e03131); transition: width 1s linear; }
+@media (prefers-reduced-motion: reduce) { .atlas-zeit-uhr.knapp { animation: none; } }
 
 .atlas-land { display: flex; flex-direction: column; gap: 16px; }
 .atlas-land-kopf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

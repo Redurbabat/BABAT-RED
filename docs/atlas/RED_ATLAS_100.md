@@ -96,8 +96,10 @@
   aufaddiert, nie löschend; im neuen Statistik-Tab).
 - AT-071 ✅ W25 · Statistik-Panel (eigener „📊 Statistik"-Bereich: Gelernt/Besucht/Quiz-Quote/
   Favoriten/Wunsch/Abzeichen + stärkster/schwächster Kontinent, rein abgeleitet).
-- AT-062…069/072…080 ▢ · Lernen (Rest): Regionen-Missionen, Streak fürs Länderlernen,
-  Wochenziel, Fehler-Wiederholung, gemischtes Prüfungsformat, Zeitmodus, Duell/Familienquiz.
+- AT-069 ✅ W26 · Zeit-Modus-Quiz (60-Sekunden-Countdown, so viele Fragen wie möglich;
+  Auto-Vorlauf, Fortschrittsbalken, ⏹ Stopp; Fragen deterministisch, nur die Uhr in Echtzeit).
+- AT-062…068/072…080 ▢ · Lernen (Rest): Regionen-Missionen, Streak fürs Länderlernen,
+  Wochenziel, Fehler-Wiederholung, gemischtes Prüfungsformat, Duell/Familienquiz.
 - AT-081…100 ▢ · Daten/Verbindung: kuratierte Zusatzfakten (Sprache/Währung/Vorwahl/
   Zeitzone), Landesflaggen-Beschreibung, bekannte Wahrzeichen (Text), OS-Anbindung
   (Notiz/Universum-Knoten je Land), Atlas-Missionen im Missionskatalog, Länder im
