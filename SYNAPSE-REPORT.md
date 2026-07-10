@@ -179,3 +179,48 @@ verbundenen Ordner lesen**; Import lief nur über einen separaten Datei-Picker.
 mit Frontmatter + `[[Wikilinks]]`, inkl. Unterordner): verbinden → direkt lesen → 3 Notizen
 in RED → **erscheinen im Graph** → zweites Lesen dupliziert nicht. → 🟢 grün.
 Smoke 36 Tabs grün · `sw.js` v129 → **v130**.
+
+---
+
+# 📱 Überall dieselben Daten — Handy-Sync (Auto-Laden nach Entsperren)
+
+> Nutzer-Auftrag: „ich will das es auch über Handy alles hat, gleiche Daten."
+> Nutzer-Entscheid (AskUserQuestion): **Auto-Laden nach Entsperren** (empfohlen).
+
+**Ausgangslage:** RED hat bereits eine **vollständige E2E-verschlüsselte Cloud-Sync**
+(`apps/settings/cloud/`): gleiches Konto wie die Haupt-App, eigene Supabase-Tabelle mit
+NUR Chiffrat, Schlüssel nur im RAM. Sie hat aber bisher nur **hochgeladen** (Auto-Upload
+bei jeder Änderung) — das zweite Gerät musste den neueren Stand **manuell** „⬇️ laden".
+
+**Neu (der fehlende Schritt für „überall gleich"):**
+- **Applied-Marker** (`CloudService.ts`, `babatred_cloud_applied_v1`): merkt sich, welcher
+  Cloud-Stand zuletzt auf DIESEM Gerät gilt (per Upload ODER Restore). `uploadBackup`
+  gibt den `updated_at` zurück und markiert automatisch.
+- **Auto-Laden nach Entsperren** (`CloudSync.tsx`): meldest du dich am Handy an und gibst
+  dein Backup-Passwort ein, prüft RED, ob der **Cloud-Stand neuer** ist als der zuletzt
+  hier angewendete. Wenn ja → **Sicherheits-Schnappschuss** (reversibel, IndexedDB) →
+  automatisch laden → kurzer Hinweis → neu laden. So hast du auf dem Handy **dieselben
+  Daten** wie am Laptop.
+- **Nie stilles Überschreiben:** Ist die Cloud **nicht** neuer, passiert nichts
+  (Toast „dein Gerät ist auf dem neuesten Stand"). Bei jedem Overwrite (auto ODER
+  manuell „⬇️ Aus Cloud laden") wird **vorher** ein Schnappschuss angelegt
+  (`sichereSnapshotJetzt` in `settings/autoBackup.ts`, Schlüssel `vor-cloud-…`,
+  über die Backup-Liste wiederherstellbar).
+- **Sicherheit unverändert:** nur Chiffrat in der Cloud, Schlüssel/Backup-Passwort nur im
+  Arbeitsspeicher (nach Reload einmal neu entsperren — bewusst, kein Key in localStorage).
+
+**So nutzt du es am Handy:** Einstellungen → ☁️ Cloud-Backup → anmelden (gleiches Konto)
+→ Backup-Passwort → RED zieht automatisch den neuesten Stand. Am Laptop einfach den
+Auto-Sync anlassen — jede Änderung geht verschlüsselt in die Cloud.
+
+**Test:** `tools/e2e/test-cloud-sync.mjs` — Supabase per Route-Interception gemockt, ein
+**gültiges Chiffrat** wird in-page mit demselben Schema (PBKDF2 250k → AES-GCM, Prüf-Präfix)
+erzeugt. Phase A: Cloud neuer → **Snapshot angelegt + automatisch geladen** (LOKAL-ALT weg,
+CLOUD-NEU da, Marker gesetzt). Phase B: Cloud nicht neuer → **nichts überschrieben**. → 🟢 grün.
+Smoke 36 Tabs grün · `sw.js` v130 → **v131**.
+
+⚠️ Ehrlich: Die echte Supabase-Runde ist aus der Sandbox nicht testbar (externe HTTPS
+blockiert) — verifiziert ist die **Client-Logik** (neuer-als-Vergleich, Snapshot-vor-Overwrite,
+Marker, Entschlüsselung) gegen ein echtes, selbst erzeugtes Chiffrat. Einmalig muss die
+Tabelle `user_backup_e2e` in Supabase existieren (SQL liegt im Repo) — Supabase/Auth selbst
+wurde NICHT verändert.
