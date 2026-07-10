@@ -1,0 +1,133 @@
+# 🧪 TEAM QUALITY — 100 neue Verbesserungen (kuratiert, 2026-07-10)
+
+> Auftrag des Betreibers: NICHT weiter an der 500er-Liste, sondern **100 neue,
+> „tip top" Verbesserungen** ausschließlich in meinen Revieren:
+> Brain/Notizen · Universum/Welten · A11y · Performance · Mobile · Design-Feinschliff ·
+> Robustheit/Bug-Härtung · E2E-Infrastruktur.
+> TABU: neue Features in Learning/Finance/Health/Projects (dort nur Bugs). react/ nie committen.
+> Muster: Wellen à 5–10, je `tsc -b`+`oxlint` → `team-quality.mjs` → Commit `TQ-N-W<n>` → push.
+> Status-Suffix ✅ TQ-N-W<n> pflegen.
+
+## A · Notiz-Editor & Markdown (Brain) [1–10]
+1. ⚡ Markdown: nummerierte Listen `1. 2. 3.` rendern (`<ol>`) ✅ TQ-N-W1
+2. ⚡ Markdown: `~~durchgestrichen~~` ✅ TQ-N-W1
+3. ⚡ Markdown: verschachtelte Listen (Einrückungs-Ebenen) ✅ TQ-N-W1
+4. ⚡ Lesemodus: Task-Fortschritts-Balken (x/y Häkchen erledigt) ✅ TQ-N-W1
+5. ⚡ Editor: Tab in der Textarea fügt Einrückung ein statt Fokuswechsel ✅ TQ-N-W2
+6. 🏗 Markdown: `> [!info|warn|tip]`-Callout-Blöcke ✅ TQ-N-W1
+7. ⚡ Editor: Auto-Klammer-Paare (Backticks; `[[` bewusst NICHT — kollidiert mit Autocomplete) ✅ TQ-N-W2
+8. ⚡ Lesemodus: Scroll-Fortschrittsbalken oben ✅ TQ-N-W1
+9. ⚡ Editor: Live-Wortzähler auch im Bearbeiten-Modus ✅ TQ-N-W2
+10. ⚡ Markdown: `==markiert==` (Highlight) ✅ TQ-N-W1
+
+## B · Notiz-Organisation & Graph (Brain) [11–20]
+11. ⚡ Graph: Zoom +/- Buttons + Reset ✅ TQ-N-W3
+12. ⚡ Graph: Kanten-Hover zeigt Beziehung
+13. ⚡ Notiz-Liste: Sortierung wählbar (Titel/Datum/Backlinks) ✅ TQ-N-W2
+14. ⚡ Notiz-Liste: Tastatur ↑↓ + Enter öffnet
+15. ⚡ Ordner leer → EmptyState mit „Notiz anlegen" ✅ TQ-N-W6
+16. 🏗 Backlinks: unverlinkte Erwähnungen (Titel im Text ohne [[…]])
+17. ⚡ Daily-Note: „◀ Gestern / Morgen ▶"-Sprungpfeile ✅ TQ-N-W2
+18. ⚡ Tag-Wolke: Schriftgröße nach Häufigkeit ✅ TQ-N-W6
+19. ⚡ Graph: isolierte Knoten zählen im HUD ✅ TQ-N-W6 (Notiz-Graph-Legende)
+20. ⚡ Graph: 🎲 Zufalls-Knoten-Sprung ✅ TQ-N-W3
+
+## C · Universum & Welten [21–30]
+21. ⚡ Metro: Stations-Hover-Tooltip (Name + Aktivität) ✅ TQ-N-W4
+22. ⚡ Metro: Tastatur-Bedienung (Tab/Enter zwischen Stationen) ✅ TQ-N-W4 (echte Buttons-Reihe)
+23. ⚡ Graph: aktueller Fokus-Knoten benannt im HUD ✅ TQ-N-W3
+24. ⚡ Welten: reduced-motion-Hinweis-Chip wenn aktiv
+25. ⚡ Graph: Knoten-Liste als CSV exportieren ✅ TQ-N-W3
+26. ⚡ Singularity: Kennzahlen mit CountUp
+27. ⚡ Graph: Doppelklick-Hinweis im Leerzustand ✅ TQ-N-W3 (+ HUD-Überlappungs-Bugfix: maxWidth)
+28. 🏗 Universum: Skeleton während Layout-Berechnung
+29. ⚡ Metro: Linien-Legende mit Aktivitäts-Summe ✅ TQ-N-W4
+30. ⚡ Realm: Uhrzeit-Anzeige (Tag/Nacht-Kontext) ✅ TQ-N-W4
+
+## D · A11y — ARIA & Screenreader [31–40]
+31. 🏗 Modal-Dialoge: Focus-Trap + Fokus-Rückgabe ✅ TQ-N-W5 (NEU useFocusTrap, Lesemodus+Wochen-Review)
+32. ⚡ Icon-Buttons-Audit: fehlende aria-label fixen
+33. ⚡ Toast: aria-live="polite" ✅ TQ-N-W5
+34. ⚡ Charts/Canvas: aria-label + Text-Alternative ✅ TQ-N-W5 (Universum/Metro/Realm role=img)
+35. ⚡ Fortschrittsbalken: role="progressbar" + aria-valuenow
+36. ⚡ Chips: aria-pressed konsequent (Audit)
+37. ⚡ Skip-Link „Zum Inhalt springen" ✅ TQ-N-W5
+38. ⚡ Kurdische Textblöcke: lang="ku"
+39. ⚡ Formular-Label-Verknüpfung-Audit
+40. ⚡ Dekorative Emojis: aria-hidden / role=img mit Label
+
+## E · A11y — Tastatur & Fokus [41–50]
+41. ⚡ Fokusring: focus-visible-Audit global
+42. ⚡ Modal: Esc schließt konsequent (Audit)
+43. ⚡ Karten-Grids: Roving-Tabindex (weitere Grids)
+44. ⚡ Fokus nach Navigation auf Hauptinhalt
+45. ⚡ div-als-Button → echte `<button>` (Audit)
+46. ⚡ Command-Palette: Tastatur härten (↑↓/Enter/Esc)
+47. ⚡ Tastatur-Shortcut-Hilfe-Overlay (?)
+48. ⚡ Tab-Reihenfolge in der Shell prüfen
+49. ⚡ Hover-Aktionen auch per Tastatur (focus-within)
+50. ⚡ Auto-Fokus auf erstes Feld in Dialogen
+
+## F · Performance [51–60]
+51. ⚡ useMemo-Audit: teure Graph-/Welt-Berechnungen
+52. ⚡ Debounce Graph-/Notiz-Suche
+53. ⚡ Canvas nur zeichnen wenn sichtbar (IntersectionObserver)
+54. ⚡ Bilder width/height gegen Layout-Shift
+55. ⚡ Passive Listener für scroll/touch
+56. ⚡ Event-Listener-Cleanup-Audit (Rest)
+57. 🏗 requestIdleCallback für nicht-kritische Boot-Arbeit
+58. ⚡ localStorage-Writes drosseln
+59. ⚡ React.memo für schwere Listen-Items
+60. ⚡ Lazy weiterer schwerer Welten-Views
+
+## G · Mobile [61–70]
+61. ⚡ Safe-Area-Audit aller fixed-Elemente
+62. ⚡ Touch-Ziele ≥44px weitere Bereiche
+63. ⚡ Horizontales-Scroll-Audit @390px (alle Haupt-Tabs)
+64. ⚡ Markdown-Tabellen: overflow-x-Container (schon) + Audit
+65. ⚡ Lange Wörter: overflow-wrap überall
+66. ⚡ Mobile-Schriftgröße min 14px
+67. ⚡ user-scalable=yes (A11y-Zoom)
+68. ⚡ Mobile-Nav: aktiver Tab sichtbar (Auto-Scroll)
+69. 🏗 Detail-Panels als Bottom-Sheet mobil
+70. ⚡ Doppel-Tap-Zoom unterdrücken wo störend (touch-action)
+
+## H · Design-Feinschliff [71–80]
+71. ⚡ Übergänge vereinheitlichen via `--fx-dur`-Variable
+72. 🏗 Skeleton-Loader statt Spinner (ViewLoader)
+73. ⚡ EmptyState-Komponente konsequent nutzen
+74. ⚡ Toast: Icon je Typ (Erfolg/Warnung/Info)
+75. ⚡ Scrollbar-Styling dezent + konsistent ✅ TQ-N-W6 existiert (index.css: scrollbar-width thin + ::-webkit-scrollbar)
+76. ⚡ Radien global via `--radius`
+77. ⚡ Karten-Hover-States konsistent
+78. ⚡ Fokus-/Aktiv-Ring einheitliche Akzentfarbe ✅ TQ-N-W6 existiert (index.css: focus-visible-Block für alle interaktiven Elemente, var(--accent-c))
+79. ⚡ Spacing-Skala angleichen (4/8/12/16)
+80. ⚡ Karten-Schatten dezent + konsistent
+
+## I · Robustheit & Bug-Härtung [81–90]
+81. 🏗 ErrorBoundary je Welt-Canvas
+82. ⚡ try/catch um Canvas getContext (Rest)
+83. ⚡ Division-Guards-Audit Universum/Graph
+84. ⚡ Date-Parsing-Guards (ungültige ISO)
+85. ⚡ Array-nach-await-Race-Audit (Rest)
+86. ⚡ key={index}-Audit umsortierbare Listen
+87. ⚡ Doppel-ID-Schutz bei Seed/Import
+88. ⚡ setTimeout/Interval-Cleanup-Audit (Rest)
+89. ⚡ Empty-Array-reduce/max-Guards
+90. ⚡ localStorage-Read-Guards (Rest)
+
+## J · E2E & Test-Infrastruktur [91–100]
+91. ⚡ team-quality.mjs: Welten-Tabs (metro/realm/singularity) ergänzen
+92. ⚡ E2E: Tastatur-Navigation (Tab/Enter/Esc)
+93. ⚡ E2E: reduced-motion-Rendering der Welten
+94. ⚡ E2E: Markdown-Renderer-Features (Listen/durchgestrichen/Callout)
+95. ⚡ E2E: Papierkorb-Restore-Flow
+96. ⚡ E2E: Fokus-Modus + Druck (matchMedia print)
+97. ⚡ E2E: Offline-Banner-Flow (schon W9 — Audit/erweitern)
+98. ⚡ E2E: Graph-Zoom/Zufalls-Knoten
+99. ⚡ Test-Doku RED_E2E.md aktualisieren
+100. 🏗 Smoke: Konsolen-Warnungen optional als Fehler (strenger Modus)
+
+---
+**Arbeitsweise:** wie 500er — Wellen à 5–10, je E2E+Smoke grün, Zähler mitführen,
+Status ✅ TQ-N-W<n> pflegen. Ziel: alle 100 tip-top umgesetzt.

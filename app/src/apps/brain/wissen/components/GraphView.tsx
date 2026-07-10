@@ -82,13 +82,20 @@ export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen:
           );
         })}
       </svg>
-      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 11, color: "var(--muted-c)", padding: "8px 4px" }}>
+      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 11, color: "var(--muted-c)", padding: "8px 4px", alignItems: "center" }}>
         {Object.entries({ inbox: "Inbox", projects: "Projekte", areas: "Bereiche", resources: "Ressourcen", archive: "Archiv", ghost: "noch nicht angelegt" }).map(([k, name]) => (
           <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
             <span style={{ width: 9, height: 9, borderRadius: 99, background: ORDNER_FARBEN[k], opacity: k === "ghost" ? 0.4 : 0.9 }} />
             {name}
           </span>
         ))}
+        {/* neu #19: isolierte Knoten (ohne Verbindung) zählen */}
+        {(() => {
+          const isoliert = knoten.filter((k) => k.ordner !== "ghost" && k.grad === 0).length;
+          return isoliert > 0
+            ? <span data-e2e="graph-isoliert" style={{ marginLeft: "auto", color: "#fbbf24" }}>🏝️ {isoliert} isoliert</span>
+            : null;
+        })()}
       </div>
     </div>
   );

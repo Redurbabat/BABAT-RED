@@ -5,6 +5,7 @@ import type { WissenNotiz } from "../../../../database/schema";
 import { regexEscape } from "../../../../utils/text";
 import { fmtDate } from "../../../../utils/date";
 import { dailyStreakInfo } from "../services/WissenService";
+import { useFocusTrap } from "../../../../hooks/useFocusTrap";
 import { Markdown } from "./Markdown";
 
 /* ============================================================
@@ -21,22 +22,51 @@ export function LeseModus({ notiz, onClose, onWikilink }: {
   onClose: () => void;
   onWikilink: (titel: string) => void;
 }) {
+  const [scroll, setScroll] = useState(0); // neu #8: Scroll-Fortschritt
+  const trapRef = useFocusTrap<HTMLDivElement>(true); // neu #31: Focus-Trap
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [onClose]);
 
+  // neu #4: Task-Fortschritt (erledigte Häkchen)
+  const done = (notiz.inhalt.match(/^\s*[-*] \[[xX]\]/gm) ?? []).length;
+  const offen = (notiz.inhalt.match(/^\s*[-*] \[ \]/gm) ?? []).length;
+  const total = done + offen;
+
   return (
     <div
+      ref={trapRef}
       role="dialog" aria-modal="true" aria-label={`Lesemodus: ${notiz.titel}`} data-e2e="lesemodus"
+      onScroll={(e) => {
+        const el = e.currentTarget;
+        const max = el.scrollHeight - el.clientHeight;
+        setScroll(max > 0 ? Math.min(100, (el.scrollTop / max) * 100) : 0);
+      }}
       style={{ position: "fixed", inset: 0, zIndex: 220, background: "var(--bg-c, #0b0d12)", overflowY: "auto", padding: "clamp(16px, 5vw, 48px) 16px" }}
     >
+      {/* neu #8: Scroll-Fortschrittsbalken oben */}
+      <div aria-hidden="true" style={{ position: "fixed", top: 0, left: 0, right: 0, height: 3, background: "transparent", zIndex: 2 }}>
+        <div data-e2e="lese-fortschritt" style={{ height: "100%", width: `${scroll}%`, background: "var(--accent-c)", transition: "width .1s linear" }} />
+      </div>
       <div style={{ maxWidth: 700, margin: "0 auto", fontSize: 15.5, lineHeight: 1.75 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 18 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>{notiz.titel}</h1>
           <button onClick={onClose} aria-label="Lesemodus schließen" style={{ fontSize: 14 }}>✕</button>
         </div>
+        {/* neu #4: Aufgaben-Fortschritt der Notiz */}
+        {total > 0 && (
+          <div style={{ marginBottom: 16 }} data-e2e="task-fortschritt">
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+              <span>✅ Aufgaben</span><span>{done}/{total}{done === total ? " · fertig 🎉" : ""}</span>
+            </div>
+            <div role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}
+              style={{ height: 6, borderRadius: 3, background: "var(--panel-2, rgba(255,255,255,0.08))", overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${(done / total) * 100}%`, background: done === total ? "#34d399" : "var(--accent-c)", transition: "width .2s" }} />
+            </div>
+          </div>
+        )}
         <Markdown text={notiz.inhalt || "*Leer.*"} onWikilink={(t) => { onClose(); onWikilink(t); }} />
       </div>
     </div>
@@ -113,6 +143,15 @@ export function NotizTextarea({ value, onChange, titelVorschlaege, ...rest }: {
     requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = cursor; el.focus(); });
   };
 
+  // neu #5/#7: an Cursor-Position einfügen, Cursor um `cursorRel` verschieben
+  const anCursor = (el: HTMLTextAreaElement, einfuegen: string, cursorRel: number) => {
+    const s = el.selectionStart, e2 = el.selectionEnd;
+    const neu = value.slice(0, s) + einfuegen + value.slice(e2);
+    onChange(neu);
+    const cursor = s + cursorRel;
+    requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = cursor; el.focus(); });
+  };
+
   return (
     <div style={{ position: "relative" }}>
       <textarea
@@ -121,11 +160,26 @@ export function NotizTextarea({ value, onChange, titelVorschlaege, ...rest }: {
         onClick={(e) => pruefe(e.currentTarget)}
         onKeyUp={(e) => { if (!["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) pruefe(e.currentTarget); }}
         onKeyDown={(e) => {
-          if (!treffer.length) return;
-          if (e.key === "ArrowDown") { e.preventDefault(); setAktiv((a) => (a + 1) % treffer.length); }
-          else if (e.key === "ArrowUp") { e.preventDefault(); setAktiv((a) => (a - 1 + treffer.length) % treffer.length); }
-          else if (e.key === "Enter") { e.preventDefault(); einsetzen(treffer[aktiv]); }
-          else if (e.key === "Escape") setTreffer([]);
+          const el = e.currentTarget;
+          // Autocomplete-Navigation hat Vorrang, wenn die Liste offen ist
+          if (treffer.length) {
+            if (e.key === "ArrowDown") { e.preventDefault(); setAktiv((a) => (a + 1) % treffer.length); return; }
+            if (e.key === "ArrowUp") { e.preventDefault(); setAktiv((a) => (a - 1 + treffer.length) % treffer.length); return; }
+            if (e.key === "Enter") { e.preventDefault(); einsetzen(treffer[aktiv]); return; }
+            if (e.key === "Escape") { setTreffer([]); return; }
+          }
+          // neu #5: Tab rückt ein, statt den Fokus zu wechseln
+          if (e.key === "Tab" && el.selectionStart === el.selectionEnd) {
+            e.preventDefault();
+            anCursor(el, "  ", 2);
+            return;
+          }
+          // neu #7: Auto-Paar für `code` (nur bei leerer Auswahl). [[ wird NICHT
+          // gepaart — das würde mit der Wikilink-Autocomplete kollidieren, die
+          // ihrerseits „]]" ergänzt (sonst doppelte Klammern).
+          if (el.selectionStart === el.selectionEnd && e.key === "`") {
+            e.preventDefault(); anCursor(el, "``", 1); return;
+          }
         }}
         {...rest}
       />
@@ -225,6 +279,7 @@ export function WochenReview({ onFertig, onSchliessen }: {
 }) {
   const [i, setI] = useState(0);
   const [antworten, setAntworten] = useState<Record<string, string>>({});
+  const trapRef = useFocusTrap<HTMLDivElement>(true); // neu #31: Focus-Trap
   const frage = REVIEW_FRAGEN[i];
   const letzte = i === REVIEW_FRAGEN.length - 1;
 
@@ -237,7 +292,7 @@ export function WochenReview({ onFertig, onSchliessen }: {
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Wochen-Review"
+    <div ref={trapRef} role="dialog" aria-modal="true" aria-label="Wochen-Review"
       style={{ position: "fixed", inset: 0, zIndex: 220, background: "rgba(4,4,10,0.72)", display: "grid", placeItems: "center", padding: 16 }}
       data-e2e="wochen-review">
       <div className="wow-card" style={{ padding: 22, maxWidth: 480, width: "100%" }}>
