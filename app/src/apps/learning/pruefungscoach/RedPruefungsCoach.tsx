@@ -55,6 +55,12 @@ export function RedPruefungsCoach({ onNavigate }: { showToast: (m: string) => vo
                 <strong style={{ fontSize: 15 }}>{p.fachName}: {p.titel}</strong>
                 <p style={{ color: "var(--wow-muted)", fontSize: 12, margin: "2px 0 0" }}>
                   {fmtDate(p.date)} · {p.kartenGesamt} Karte(n) im Fach{p.gew ? ` · Gewicht ${p.gew}` : ""}
+                  {/* 500er #166: letzte Quiz-Quote ehrlich dazu */}
+                  {p.letzteQuote && (
+                    <span data-e2e="letzte-quote" style={{ color: p.letzteQuote.richtig / p.letzteQuote.gesamt >= 0.7 ? "#37b24d" : "#f59f00" }}>
+                      {" "}· letztes Quiz {p.letzteQuote.richtig}/{p.letzteQuote.gesamt} ({fmtDate(p.letzteQuote.datum)})
+                    </span>
+                  )}
                 </p>
               </div>
               <span style={{ fontWeight: 800, color: FARBE[p.dringlichkeit], whiteSpace: "nowrap" }}>

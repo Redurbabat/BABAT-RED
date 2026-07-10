@@ -152,7 +152,7 @@ export function Pruefungen({ showToast, today, onNavigate }: { showToast: Toast;
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <select value={fachId} onChange={(e) => setFachId(e.target.value)} aria-label="Fach">
             <option value="">Kein Fach</option>
-            {db.faecher.map((f) => (
+            {db.faecher.filter((f) => !f.archiviert).map((f) => (
               <option key={f.id} value={f.id}>
                 {f.name}
               </option>

@@ -177,20 +177,20 @@
 156. 🏗 Fach-Farben konsistent in Kalender/Karten/Prüfungen durchziehen ✅ TL-W4 (Schule-seitig: HA+Prüfungen; Kalender = andere Domäne)
 157. ⚡ Prüfung → direkt zugehörige Karten-Session starten (fachId-Filter) ✅ TL-W4
 158. ⚡ Notenrechner: „Was brauche ich für die 5?" (Zielnote-Rechner) ✅ TL-W4
-159. 🏗 Abwesenheits-Tracker (verpasste Lektionen je Fach)
+159. 🏗 Abwesenheits-Tracker (verpasste Lektionen je Fach) ✅ TL-W5
 160. ⚡ Semester-Archiv: alte Semester einklappen statt mischen ✅ TL-W4
 161. ⚡ Prüfungs-Ergebnis nachtragen erinnert automatisch (Erinnerung +1 Tag) ✅ TL-W4
-162. 🏗 Lernstoff-Kapitel als Graph-Knoten (tests-Kanten, Muster LX-014)
+162. 🏗 Lernstoff-Kapitel als Graph-Knoten (tests-Kanten, Muster LX-014) ✅ TL-W5
 163. ⚡ Karten je Fach zählen in Fach-Kachel ✅ TL-W4
 164. ⚡ ICS-Export der Prüfungen (ladeIcsHerunter existiert) ✅ TL-W4
 165. 🏗 Eltern/Lehrer-Report: Monats-PDF light (md-Export) ✅ TL-W4
-166. ⚡ Pruefungscoach: letzte Quote je Fach anzeigen
-167. ⚡ Fächer archivieren statt löschen
-168. 🏗 Formel-Sammlung je Fach (Markdown-Notizen verknüpft, Filter #formel)
+166. ⚡ Pruefungscoach: letzte Quote je Fach anzeigen ✅ TL-W5
+167. ⚡ Fächer archivieren statt löschen ✅ TL-W5
+168. 🏗 Formel-Sammlung je Fach (Markdown-Notizen verknüpft, Filter #formel) ✅ TL-W5
 169. ⚡ Klausur-Simulation: n Zufallskarten unter Zeit (exam existiert → verlinken) ✅ TL-W4
-170. ⚡ Fach-Icon-Auswahl
-171. 🔮 Berufsschul-NIN-Modul: offizielle Lernziele als Seed-Paket kuratieren
-172. ⚡ Hausaufgaben-Fällig-Badge in Nav (badge?-Muster)
+170. ⚡ Fach-Icon-Auswahl ✅ TL-W5
+171. 🔮 Berufsschul-NIN-Modul: offizielle Lernziele als Seed-Paket kuratieren 🔮 bleibt (offizielle NIN-Lernziele = Datenquellen-/Lizenz-Entscheid des Nutzers)
+172. ⚡ Hausaufgaben-Fällig-Badge in Nav (badge?-Muster) ✅ TL-W5
 173. 🏗 Wochen-Review Schule: was lief, was steht an (So-Karte) ✅ TL-W4
 174. ⚡ Prüfungen: Gewichtung sichtbar im Schnitt-Tooltip ✅ TL-W4
 175. ⚡ Noten-Import CSV (Zeugnis abtippen erspart) ✅ TL-W4

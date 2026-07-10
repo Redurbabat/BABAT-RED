@@ -8,6 +8,7 @@ import { addKartenAusVorschlaegen, type KartenVorschlag } from "../lernen/servic
 import {
   QUELLEN, type QuelleTyp, fasseZusammen, transkribiereFoto, macheKarten, alsNotiz, istVisionFaehig,
 } from "./services/LernstoffService";
+import { addNode, getNodes } from "../lexisgraph/services/LexisGraphService";
 
 const AKZENT = "#7dd3fc";
 
@@ -151,6 +152,20 @@ export function RedLernstoff({ showToast, onNavigate }: {
             <button className="wow-btn" disabled={busy !== null} onClick={kartenErzeugen}>
               {busy === "karten" ? "🎴 erzeuge…" : "🎴 Karten erzeugen"}
             </button>
+            {/* 500er #162: Lernstoff-Kapitel als Micro-Topic in den Lern-Graph */}
+            <button className="wow-btn" data-e2e="lernstoff-ins-netz" onClick={() => {
+              const t = (titel || "Lernstoff").trim();
+              if (getNodes(db).some((n) => n.type === "thema" && n.title === t)) {
+                showToast("🕸 Dieses Thema ist schon im Lern-Netz");
+                return;
+              }
+              dbStore.update(addNode({
+                type: "thema", title: t,
+                description: summary.replace(/^#+\s*/gm, "").replace(/\s+/g, " ").trim().slice(0, 160),
+                language: "schule", level: "—", tags: ["lernstoff"], mastery: 0,
+              }));
+              showToast(`🕸 „${t}“ als Thema ins Lern-Netz aufgenommen`);
+            }}>🕸 Ins Lern-Netz</button>
             <button className="wow-btn" onClick={() => onNavigate("wissen")}>Zu den Notizen →</button>
           </div>
         </TiltCard>

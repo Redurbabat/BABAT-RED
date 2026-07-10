@@ -1,5 +1,6 @@
 import type { DB } from "../../../database/schema";
 import { iso } from "../../../utils/date";
+import { leseRedOs } from "../../brain/wissen/services/WissenService";
 
 /* ============================================================
  * 🧑‍🏫 RED Prüfungs-Coach — Countdown + adaptiver Lernplan.
@@ -20,6 +21,8 @@ export interface CoachPruefung {
   proTag: number;
   plan: string[];
   dringlichkeit: "gruen" | "gelb" | "rot";
+  /** 500er #166: letzte Quiz-Quote in diesem Fach (aus redOs.quizVerlauf). */
+  letzteQuote?: { richtig: number; gesamt: number; datum: string };
 }
 
 export function coachPruefungen(db: DB, jetzt = new Date()): CoachPruefung[] {
@@ -49,6 +52,9 @@ export function coachPruefungen(db: DB, jetzt = new Date()): CoachPruefung[] {
       }
 
       const dringlichkeit: CoachPruefung["dringlichkeit"] = inTagen <= 2 ? "rot" : inTagen <= 6 ? "gelb" : "gruen";
-      return { id: p.id, titel: p.titel, fachName: fachName(p.fachId), date: p.date, inTagen, gew: p.gew, kartenGesamt, kartenFaellig, proTag, plan, dringlichkeit };
+      // 500er #166: jüngstes Quiz-Ergebnis dieses Fachs (quizVerlauf ist neueste-zuerst)
+      const q = leseRedOs(db).quizVerlauf.find((x) => x.fachId === p.fachId && x.gesamt > 0);
+      const letzteQuote = q ? { richtig: q.richtig, gesamt: q.gesamt, datum: q.datum } : undefined;
+      return { id: p.id, titel: p.titel, fachName: fachName(p.fachId), date: p.date, inTagen, gew: p.gew, kartenGesamt, kartenFaellig, proTag, plan, dringlichkeit, letzteQuote };
     });
 }

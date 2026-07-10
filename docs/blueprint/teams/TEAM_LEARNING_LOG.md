@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 42
+## Zähler: 49
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -47,3 +47,10 @@
 40. TL-W4 · #175 · Schule: 📥 Noten-Import als Liste (wert;gewichtung;titel;datum — Zeugnis abtippen erspart)
 41. TL-W4 · kuratiert · SchuleView (565 Z.) nach REGEL 33.3 in 3 Dateien aufgeteilt (Noten/Woche/Listen) — nichts entfernt
 42. TL-W4 · kuratiert · Schule: aria-labels + aria-pressed an allen Modus-/Lösch-/Checkbox-Elementen (A11y)
+43. TL-W5 · #159 · Schule: 🚪 Absenzen-Tracker je Fach (Datum + Grund, Schema-Feld additiv)
+44. TL-W5 · #162 · Lernstoff: 🕸 Kapitel als Thema in den Lern-Graph (duplikatsicher)
+45. TL-W5 · #166 · Prüfungs-Coach: letzte Quiz-Quote je Fach ehrlich angezeigt (aus redOs.quizVerlauf)
+46. TL-W5 · #167 · Schule: 📦 Fächer archivieren statt löschen (Noten bleiben, eingeklappte Archiv-Sektion, Selects gefiltert)
+47. TL-W5 · #170 · Schule: Fach-Emoji wählbar (beim Anlegen + nachträglich, Kachel zeigt es)
+48. TL-W5 · #168 · Schule: 🧮 Formel-Sammlung je Fach (#formel-Notizen aus RED Brain, rein lesend)
+49. TL-W5 · #172 · Nav: Hausaufgaben-Fällig-Badge an „Schule & Elektro" (badge?-Muster, additiv)

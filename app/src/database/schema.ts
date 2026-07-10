@@ -1306,6 +1306,12 @@ export interface Fach {
   wunschnote: string;
   zeugnisziel: string;
   zeugnisAnzahl: number;
+  /** 500er #167: archiviert statt gelöscht (additiv). */
+  archiviert?: boolean;
+  /** 500er #170: Fach-Emoji (additiv). */
+  icon?: string;
+  /** 500er #159: verpasste Lektionen (additiv). */
+  absenzen?: { id: string; datum: string; grund?: string }[];
 }
 
 export interface StundenplanEintrag {

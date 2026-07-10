@@ -146,7 +146,7 @@ export function Hausaufgaben({ showToast, today }: { showToast: Toast; today: st
           <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} aria-label="Titel" />
           <select value={fachId} onChange={(e) => setFachId(e.target.value)} aria-label="Fach">
             <option value="">Kein Fach</option>
-            {db.faecher.map((f) => (
+            {db.faecher.filter((f) => !f.archiviert).map((f) => (
               <option key={f.id} value={f.id}>
                 {f.name}
               </option>

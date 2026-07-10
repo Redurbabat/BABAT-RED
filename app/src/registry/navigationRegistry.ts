@@ -65,7 +65,11 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "learning", label: "Übersicht", icon: "🎓" },
       { tab: "lernheute", label: "Heute", icon: "🌅", badge: (db) => heutePlan(db).wdh.length },
-      { tab: "schuleelektro", label: "Schule & Elektro", icon: "🏫" },
+      /* 500er #172: fällige/überfällige Hausaufgaben als Live-Badge */
+      { tab: "schuleelektro", label: "Schule & Elektro", icon: "🏫", badge: (db) => {
+        const heute = new Date().toISOString().slice(0, 10);
+        return db.hausaufgaben.filter((h) => !h.done && h.faellig && h.faellig <= heute).length;
+      } },
       { tab: "sprachen", label: "Sprachen", icon: "🗣" },
       { tab: "lernwerkstatt", label: "Werkstatt & Statistik", icon: "🛠" },
       { tab: "lernen", label: "Lernen", icon: "📖", versteckt: true },

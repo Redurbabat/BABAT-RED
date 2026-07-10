@@ -14,7 +14,7 @@ export function deleteSemester(id: string) {
   };
 }
 
-export function addFach(name: string, color: string, semesterId: string) {
+export function addFach(name: string, color: string, semesterId: string, icon?: string) {
   return (db: DB) => {
     db.faecher.push({
       id: uid(),
@@ -26,6 +26,7 @@ export function addFach(name: string, color: string, semesterId: string) {
       wunschnote: "",
       zeugnisziel: "",
       zeugnisAnzahl: 3,
+      ...(icon ? { icon } : {}),
     });
   };
 }
@@ -73,6 +74,38 @@ export function deleteNote(fachId: string, noteId: string) {
     const f = db.faecher.find((x) => x.id === fachId);
     if (!f) return;
     f.noten = f.noten.filter((n) => n.id !== noteId);
+  };
+}
+
+/** 500er #167: Fach archivieren statt löschen — Noten bleiben erhalten. */
+export function toggleFachArchiv(id: string) {
+  return (db: DB) => {
+    const f = db.faecher.find((x) => x.id === id);
+    if (f) f.archiviert = !f.archiviert;
+  };
+}
+
+/** 500er #170: Fach-Emoji setzen. */
+export function setFachIcon(id: string, icon: string) {
+  return (db: DB) => {
+    const f = db.faecher.find((x) => x.id === id);
+    if (f) f.icon = icon || undefined;
+  };
+}
+
+/** 500er #159: Absenz (verpasste Lektion) erfassen/entfernen. */
+export function addAbsenz(fachId: string, datum: string, grund: string) {
+  return (db: DB) => {
+    const f = db.faecher.find((x) => x.id === fachId);
+    if (!f) return;
+    if (!Array.isArray(f.absenzen)) f.absenzen = [];
+    f.absenzen.push({ id: uid(), datum, grund: grund.trim() || undefined });
+  };
+}
+export function deleteAbsenz(fachId: string, absenzId: string) {
+  return (db: DB) => {
+    const f = db.faecher.find((x) => x.id === fachId);
+    if (f?.absenzen) f.absenzen = f.absenzen.filter((a) => a.id !== absenzId);
   };
 }
 

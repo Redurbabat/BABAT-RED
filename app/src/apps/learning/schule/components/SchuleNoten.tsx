@@ -4,9 +4,14 @@ import { useToast } from "../../../../hooks/useToast";
 import {
   addSemester, addFach, deleteFach, saveSummary, updateWunsch, updateZeugnis,
   addNote, deleteNote, fachSchnitt, wunschText, zeugnisText, gradeColor,
+  addAbsenz, deleteAbsenz, setFachIcon, toggleFachArchiv,
 } from "../services/SchuleService";
+import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { iso, fmtDate } from "../../../../utils/date";
 import type { Fach } from "../../../../database/schema";
+
+/** 500er #170: kuratierte Fach-Emojis (frei erweiterbar über „✏️"-Freitext). */
+const FACH_ICONS = ["📐", "🧮", "🇩🇪", "🇬🇧", "🇫🇷", "⚡", "🔬", "🏃", "🎨", "🎵", "💻", "🏗", "📜", "🌍"];
 
 /* 🏆 Noten-Bereich der Schule (aus SchuleView ausgelagert — REGEL 33.3:
  * keine Datei über 500 Zeilen). Fächer-Liste mit Semester-Gruppen + Fach-Detail. */
@@ -17,6 +22,7 @@ export function FaecherListe({ showToast, onOpen }: { showToast: Toast; onOpen: 
   const [db, update] = useDB();
   const [name, setName] = useState("");
   const [color, setColor] = useState("#4f5bd5");
+  const [icon, setIcon] = useState(""); // 500er #170
   const [semesterId, setSemesterId] = useState(db.semester[0]?.id || "");
   const [semName, setSemName] = useState("");
   const [semKlasse, setSemKlasse] = useState("");
@@ -26,8 +32,9 @@ export function FaecherListe({ showToast, onOpen }: { showToast: Toast; onOpen: 
       showToast("Bitte Fachname eingeben.");
       return;
     }
-    update(addFach(name.trim(), color, semesterId));
+    update(addFach(name.trim(), color, semesterId, icon));
     setName("");
+    setIcon("");
   }
 
   function handleAddSemester() {
@@ -52,7 +59,7 @@ export function FaecherListe({ showToast, onOpen }: { showToast: Toast; onOpen: 
         onClick={() => onOpen(fach.id)}
         style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", padding: 12, borderRadius: 10, background: "var(--panel-2)", borderLeft: `6px solid ${fach.color}`, cursor: "pointer" }}
       >
-        <strong>{fach.name}</strong>
+        <strong>{fach.icon ? fach.icon + " " : ""}{fach.name}</strong>
         <span style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           {karten > 0 && <span style={{ fontSize: 12, opacity: 0.65 }} title={`${karten} Lernkarten in diesem Fach`}>🃏 {karten}</span>}
           {ziel > 0 && avg > 0 && (
@@ -67,7 +74,9 @@ export function FaecherListe({ showToast, onOpen }: { showToast: Toast; onOpen: 
     );
   };
 
-  const ohneSemester = db.faecher.filter((f) => !f.semesterId || !db.semester.some((s) => s.id === f.semesterId));
+  const aktiveFaecher = db.faecher.filter((f) => !f.archiviert); // 500er #167
+  const archivierte = db.faecher.filter((f) => f.archiviert);
+  const ohneSemester = aktiveFaecher.filter((f) => !f.semesterId || !db.semester.some((s) => s.id === f.semesterId));
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -91,6 +100,11 @@ export function FaecherListe({ showToast, onOpen }: { showToast: Toast; onOpen: 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input placeholder="Fachname" value={name} onChange={(e) => setName(e.target.value)} />
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Fach-Farbe" />
+          {/* 500er #170: Fach-Emoji */}
+          <select value={icon} onChange={(e) => setIcon(e.target.value)} aria-label="Fach-Emoji" style={{ width: 70 }}>
+            <option value="">🏷</option>
+            {FACH_ICONS.map((i) => <option key={i} value={i}>{i}</option>)}
+          </select>
           <select value={semesterId} onChange={(e) => setSemesterId(e.target.value)} aria-label="Semester">
             <option value="">Kein Semester</option>
             {db.semester.map((s) => (
@@ -110,7 +124,7 @@ export function FaecherListe({ showToast, onOpen }: { showToast: Toast; onOpen: 
         {db.semester.length > 0
           ? <>
             {[...db.semester].reverse().map((s, i) => {
-              const imSemester = db.faecher.filter((f) => f.semesterId === s.id);
+              const imSemester = aktiveFaecher.filter((f) => f.semesterId === s.id);
               if (imSemester.length === 0) return null;
               return (
                 <details key={s.id} open={i === 0} data-e2e="semester-gruppe">
@@ -125,7 +139,18 @@ export function FaecherListe({ showToast, onOpen }: { showToast: Toast; onOpen: 
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>{ohneSemester.map(fachKachel)}</div>
             )}
           </>
-          : db.faecher.map(fachKachel)}
+          : aktiveFaecher.map(fachKachel)}
+        {/* 500er #167: archivierte Fächer — eingeklappt, mit 1 Klick zurückholbar */}
+        {archivierte.length > 0 && (
+          <details data-e2e="fach-archiv">
+            <summary style={{ cursor: "pointer", fontWeight: 600, padding: "6px 0", opacity: 0.7 }}>
+              📦 Archivierte Fächer ({archivierte.length})
+            </summary>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 6, opacity: 0.75 }}>
+              {archivierte.map(fachKachel)}
+            </div>
+          </details>
+        )}
       </div>
     </div>
   );
@@ -222,21 +247,95 @@ export function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast:
         {fach.zeugnisziel && <div>{zeugnisText(fach)}</div>}
       </div>
 
+      <Absenzen fach={fach} />
+      <FormelSammlung fach={fach} />
+
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h4 style={{ marginTop: 0 }}>Zusammenfassung</h4>
         <textarea value={summary} onChange={(e) => { setSummary(e.target.value); update(saveSummary(fach.id, e.target.value)); }} rows={3} style={{ width: "100%" }} aria-label="Zusammenfassung" />
       </div>
 
-      <button
-        onClick={() => {
-          if (window.confirm(`Fach "${fach.name}" wirklich löschen?`)) {
-            update(deleteFach(fach.id));
-            onBack();
-          }
-        }}
-      >
-        Fach löschen
-      </button>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        {/* 500er #170: Emoji nachträglich ändern */}
+        <select value={fach.icon ?? ""} onChange={(e) => update(setFachIcon(fach.id, e.target.value))} aria-label="Fach-Emoji ändern" style={{ width: 70 }}>
+          <option value="">🏷</option>
+          {FACH_ICONS.map((i) => <option key={i} value={i}>{i}</option>)}
+        </select>
+        {/* 500er #167: archivieren statt löschen — Noten bleiben erhalten */}
+        <button data-e2e="fach-archivieren" onClick={() => {
+          update(toggleFachArchiv(fach.id));
+          showToast(fach.archiviert ? `📖 „${fach.name}“ wieder aktiv` : `📦 „${fach.name}“ archiviert — Noten bleiben erhalten`);
+          if (!fach.archiviert) onBack();
+        }}>
+          {fach.archiviert ? "📖 Wieder aktivieren" : "📦 Archivieren"}
+        </button>
+        <button
+          style={{ opacity: 0.7 }}
+          onClick={() => {
+            if (window.confirm(`Fach "${fach.name}" wirklich löschen? Tipp: 📦 Archivieren behält alle Noten.`)) {
+              update(deleteFach(fach.id));
+              onBack();
+            }
+          }}
+        >
+          Fach löschen
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** 500er #159: Absenzen-Tracker — verpasste Lektionen je Fach (Datum + Grund). */
+function Absenzen({ fach }: { fach: Fach }) {
+  const [, update] = useDB();
+  const [datum, setDatum] = useState(iso(new Date()));
+  const [grund, setGrund] = useState("");
+  const absenzen = fach.absenzen ?? [];
+  return (
+    <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }} data-e2e="absenzen">
+      <h4 style={{ marginTop: 0 }}>🚪 Absenzen {absenzen.length > 0 && <span style={{ opacity: 0.6, fontWeight: 400 }}>({absenzen.length} verpasst)</span>}</h4>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Absenz-Datum" />
+        <input placeholder="Grund (optional)" value={grund} onChange={(e) => setGrund(e.target.value)} aria-label="Grund" />
+        <button data-e2e="absenz-add" onClick={() => { update(addAbsenz(fach.id, datum, grund)); setGrund(""); }}>＋ Erfassen</button>
+      </div>
+      {absenzen.length > 0 && (
+        <div style={{ marginTop: 8, display: "grid", gap: 4 }}>
+          {[...absenzen].sort((a, b) => b.datum.localeCompare(a.datum)).map((a) => (
+            <div key={a.id} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, padding: "6px 8px", borderRadius: 8, background: "var(--panel-2)" }}>
+              <span>{fmtDate(a.datum)}</span>
+              <span style={{ flex: 1, opacity: 0.7 }}>{a.grund ?? "—"}</span>
+              <button onClick={() => update(deleteAbsenz(fach.id, a.id))} aria-label="Absenz entfernen" style={{ opacity: 0.6 }}>✕</button>
+            </div>
+          ))}
+          <p style={{ fontSize: 11.5, opacity: 0.55, margin: "4px 0 0" }}>Verpassten Stoff nachholen — Tipp: Lernkarten des Fachs wiederholen.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 500er #168: Formel-Sammlung je Fach — Notizen mit #formel, die das Fach
+ * erwähnen (rein lesend aus RED Brain, EINE Quelle der Wahrheit). */
+function FormelSammlung({ fach }: { fach: Fach }) {
+  const [db] = useDB();
+  const fachName = fach.name.toLowerCase();
+  const formeln = (leseRedOs(db).notizen ?? [])
+    .filter((n) => (n.inhalt ?? "").includes("#formel")
+      && ((n.titel ?? "").toLowerCase().includes(fachName) || (n.inhalt ?? "").toLowerCase().includes(fachName)))
+    .slice(0, 8);
+  if (formeln.length === 0) return null;
+  return (
+    <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }} data-e2e="formeln">
+      <h4 style={{ marginTop: 0 }}>🧮 Formel-Sammlung <span style={{ opacity: 0.6, fontWeight: 400 }}>(Notizen mit #formel · {fach.name})</span></h4>
+      <div style={{ display: "grid", gap: 6 }}>
+        {formeln.map((n) => (
+          <div key={n.id} style={{ padding: "8px 10px", borderRadius: 8, background: "var(--panel-2)", fontSize: 13 }}>
+            <b>{n.titel || "Ohne Titel"}</b>
+            <div style={{ fontSize: 12, opacity: 0.65, marginTop: 2 }}>{(n.inhalt ?? "").replace(/#formel/g, "").trim().slice(0, 120)}</div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
