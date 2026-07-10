@@ -228,6 +228,53 @@ async function main() {
   const mutedOk = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--wow-muted").trim().toLowerCase() === "#aab4c4");
   check(mutedOk, "W8 #460: --wow-muted auf AA-Kontrast angehoben");
 
+  /* ===== TQ-N-W1: Markdown-Erweiterungen ===== */
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    const inhalt = [
+      "## Test",
+      "1. Erste",
+      "2. Zweite",
+      "   - Verschachtelt",
+      "- [x] erledigt",
+      "- [ ] offen",
+      "~~weg~~ und ==wichtig==",
+      "> [!warn] Achtung-Titel",
+      "> Zeile im Callout",
+    ].join("\n");
+    db.redOs.notizen = [{ id: "md1", titel: "MD-Test", inhalt, ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" }];
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2000);
+  await pg.locator("text=MD-Test").first().click();
+  await pg.waitForTimeout(400);
+  const md = await pg.evaluate(() => {
+    const root = document.querySelector(".markdown");
+    return {
+      ol: !!root?.querySelector("ol"),
+      nested: !!root?.querySelector("ol ul, ol ol, ul ul"),
+      del: !!root?.querySelector("del"),
+      mark: !!root?.querySelector("mark.md-mark"),
+      callout: !!root?.querySelector(".md-callout"),
+      check: !!root?.querySelector("li.md-check input[type=checkbox]"),
+    };
+  });
+  check(md.ol, "N-W1 #1: nummerierte Liste (<ol>)");
+  check(md.nested, "N-W1 #3: verschachtelte Liste");
+  check(md.del, "N-W1 #2: ~~durchgestrichen~~");
+  check(md.mark, "N-W1 #10: ==Highlight==");
+  check(md.callout, "N-W1 #6: Callout-Block");
+  // #4: Lesemodus zeigt Task-Fortschritt
+  await pg.locator('button[aria-label="Lesemodus"]').click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator('[data-e2e="task-fortschritt"]').count() === 1, "N-W1 #4: Task-Fortschritts-Balken im Lesemodus");
+  check(await pg.locator('[data-e2e="lese-fortschritt"]').count() === 1, "N-W1 #8: Scroll-Fortschrittsbalken");
+  await pg.keyboard.press("Escape");
+
   /* ===== TQ-W7: Brain-Rest ===== */
   await pg.evaluate(() => {
     const heute = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();

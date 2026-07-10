@@ -1734,6 +1734,15 @@
   list-style: none;
   margin-left: -18px;
 }
+/* neu #10: ==Highlight== · #2 ~~durchgestrichen~~ · nummerierte Listen */
+.markdown .md-mark {
+  background: rgba(251, 191, 36, 0.28);
+  color: inherit; border-radius: 3px; padding: 0 2px;
+}
+.markdown del { opacity: 0.6; }
+.markdown ol { margin: 6px 0 6px 4px; padding-left: 20px; }
+.markdown ol ol, .markdown ul ul, .markdown ol ul, .markdown ul ol { margin: 2px 0; }
+.markdown .md-callout div { line-height: 1.55; }
 
 @media (max-width: 900px) {
   .wissen-grid {

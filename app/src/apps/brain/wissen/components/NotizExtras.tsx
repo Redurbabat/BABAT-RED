@@ -21,22 +21,49 @@ export function LeseModus({ notiz, onClose, onWikilink }: {
   onClose: () => void;
   onWikilink: (titel: string) => void;
 }) {
+  const [scroll, setScroll] = useState(0); // neu #8: Scroll-Fortschritt
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [onClose]);
 
+  // neu #4: Task-Fortschritt (erledigte Häkchen)
+  const done = (notiz.inhalt.match(/^\s*[-*] \[[xX]\]/gm) ?? []).length;
+  const offen = (notiz.inhalt.match(/^\s*[-*] \[ \]/gm) ?? []).length;
+  const total = done + offen;
+
   return (
     <div
       role="dialog" aria-modal="true" aria-label={`Lesemodus: ${notiz.titel}`} data-e2e="lesemodus"
+      onScroll={(e) => {
+        const el = e.currentTarget;
+        const max = el.scrollHeight - el.clientHeight;
+        setScroll(max > 0 ? Math.min(100, (el.scrollTop / max) * 100) : 0);
+      }}
       style={{ position: "fixed", inset: 0, zIndex: 220, background: "var(--bg-c, #0b0d12)", overflowY: "auto", padding: "clamp(16px, 5vw, 48px) 16px" }}
     >
+      {/* neu #8: Scroll-Fortschrittsbalken oben */}
+      <div aria-hidden="true" style={{ position: "fixed", top: 0, left: 0, right: 0, height: 3, background: "transparent", zIndex: 2 }}>
+        <div data-e2e="lese-fortschritt" style={{ height: "100%", width: `${scroll}%`, background: "var(--accent-c)", transition: "width .1s linear" }} />
+      </div>
       <div style={{ maxWidth: 700, margin: "0 auto", fontSize: 15.5, lineHeight: 1.75 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 18 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>{notiz.titel}</h1>
           <button onClick={onClose} aria-label="Lesemodus schließen" style={{ fontSize: 14 }}>✕</button>
         </div>
+        {/* neu #4: Aufgaben-Fortschritt der Notiz */}
+        {total > 0 && (
+          <div style={{ marginBottom: 16 }} data-e2e="task-fortschritt">
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+              <span>✅ Aufgaben</span><span>{done}/{total}{done === total ? " · fertig 🎉" : ""}</span>
+            </div>
+            <div role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}
+              style={{ height: 6, borderRadius: 3, background: "var(--panel-2, rgba(255,255,255,0.08))", overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${(done / total) * 100}%`, background: done === total ? "#34d399" : "var(--accent-c)", transition: "width .2s" }} />
+            </div>
+          </div>
+        )}
         <Markdown text={notiz.inhalt || "*Leer.*"} onWikilink={(t) => { onClose(); onWikilink(t); }} />
       </div>
     </div>
