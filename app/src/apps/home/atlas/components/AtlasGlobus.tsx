@@ -39,6 +39,7 @@ export function AtlasGlobus({
   const [sel, setSel] = useState<WeltLand | null>(null);
   const [suche, setSuche] = useState("");
   const [modus, setModus] = useState<FaerbeModus>("politisch");
+  const [cbSafe, setCbSafe] = useState(false);
   const [spin, setSpin] = useState(false);
   const [reduziert] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const [nacht, setNacht] = useState(false);
@@ -165,12 +166,12 @@ export function AtlasGlobus({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zielIso3, bereit]);
 
-  /* Einfärbungs-Modus (Politisch/Kontinent/Einkommen) */
+  /* Einfärbungs-Modus (Politisch/Kontinent/Einkommen) + Farbenblind-Palette */
   useEffect(() => {
     if (bereit && karte.current?.getLayer("laender-fill")) {
-      karte.current.setPaintProperty("laender-fill", "fill-color", faerbeExpr(modus) as never);
+      karte.current.setPaintProperty("laender-fill", "fill-color", faerbeExpr(modus, cbSafe) as never);
     }
-  }, [modus, bereit]);
+  }, [modus, cbSafe, bereit]);
 
   /* Tag/Nacht-Terminator (AT-024) — Schattenpolygon + Sonnen-Marker, minütlich aktualisiert */
   useEffect(() => {
@@ -242,6 +243,10 @@ export function AtlasGlobus({
     // Hauptstadt-Marker setzen
     if (land.hauptstadtLon != null && land.hauptstadtLat != null) setCapMarker(map, land);
     else capMarker.current?.remove();
+  }
+
+  function flyKontinent(zentrum: [number, number]) {
+    karte.current?.flyTo({ center: zentrum, zoom: 2.4, duration: 1200, essential: true });
   }
 
   function screenshot() {
@@ -337,6 +342,14 @@ export function AtlasGlobus({
           {([["politisch", "🗂️ Lernstand"], ["kontinent", "🌍 Kontinent"], ["einkommen", "💰 Einkommen"]] as [FaerbeModus, string][]).map(([m, label]) => (
             <button key={m} className={`atlas-chip${modus === m ? " active" : ""}`} onClick={() => setModus(m)} data-e2e={`atlas-modus-${m}`}>{label}</button>
           ))}
+          {modus !== "politisch" && (
+            <button className={`atlas-chip${cbSafe ? " active" : ""}`} aria-pressed={cbSafe} onClick={() => setCbSafe((c) => !c)} title="Farbenblind-sichere Palette (Okabe-Ito)" data-e2e="atlas-cbsafe">👁️ Kontrast</button>
+          )}
+        </div>
+        <div className="atlas-globus-kontinente" role="group" aria-label="Zu Kontinent fliegen">
+          {KONTINENT_ZOOM.map(([name, lon, lat]) => (
+            <button key={name as string} className="atlas-chip" onClick={() => flyKontinent([lon as number, lat as number])} data-e2e={`atlas-zoom-${name}`}>{name}</button>
+          ))}
         </div>
       </div>
 
@@ -344,14 +357,14 @@ export function AtlasGlobus({
       {modus === "kontinent" && (
         <div className="atlas-globus-legende">
           {Object.keys(KONT_INDEX).map((k) => (
-            <span key={k}><i style={{ background: KONT_FARBE[KONT_INDEX[k]] }} />{k}</span>
+            <span key={k}><i style={{ background: (cbSafe ? KONT_FARBE_CB : KONT_FARBE)[KONT_INDEX[k]] }} />{k}</span>
           ))}
         </div>
       )}
       {modus === "einkommen" && (
         <div className="atlas-globus-legende">
           {[["Hoch (OECD)", 1], ["Hoch", 2], ["Oberes Mittel", 3], ["Unteres Mittel", 4], ["Niedrig", 5]].map(([label, i]) => (
-            <span key={label as string}><i style={{ background: INC_FARBE[i as number] }} />{label}</span>
+            <span key={label as string}><i style={{ background: (cbSafe ? INC_FARBE_CB : INC_FARBE)[i as number] }} />{label}</span>
           ))}
         </div>
       )}
@@ -390,6 +403,18 @@ export type FaerbeModus = "politisch" | "kontinent" | "einkommen";
 const KONT_INDEX: Record<string, number> = { Afrika: 0, Asien: 1, Europa: 2, Nordamerika: 3, Südamerika: 4, Ozeanien: 5, Antarktis: 6 };
 const KONT_FARBE = ["#f59f00", "#e8590c", "#4263eb", "#37b24d", "#ae3ec9", "#0ca678", "#868e96"];
 const INC_FARBE: Record<number, string> = { 1: "#2f9e44", 2: "#66a80f", 3: "#f59f00", 4: "#e8590c", 5: "#e03131" };
+// Farbenblind-sichere Paletten (Okabe-Ito, AT-046)
+const KONT_FARBE_CB = ["#E69F00", "#D55E00", "#0072B2", "#009E73", "#CC79A7", "#56B4E9", "#999999"];
+const INC_FARBE_CB: Record<number, string> = { 1: "#009E73", 2: "#56B4E9", 3: "#E69F00", 4: "#D55E00", 5: "#CC79A7" };
+// Kontinent-Zoom-Presets (AT-045): [Label, lon, lat]
+const KONTINENT_ZOOM: [string, number, number][] = [
+  ["🇪🇺 Europa", 15, 54],
+  ["🌍 Afrika", 20, 3],
+  ["🌏 Asien", 90, 45],
+  ["🌎 N-Amerika", -100, 45],
+  ["🌎 S-Amerika", -60, -15],
+  ["🌏 Ozeanien", 140, -25],
+];
 
 /** Feature-State kidx (Kontinent 0–6) + iidx (Einkommen 1–5) für alle Länder setzen. */
 function setThemenStates(map: MlMap) {
@@ -402,7 +427,7 @@ function setThemenStates(map: MlMap) {
 }
 
 /** fill-color-Ausdruck je Modus (Auswahl/Hover bleiben immer sichtbar). */
-function faerbeExpr(modus: FaerbeModus): unknown {
+function faerbeExpr(modus: FaerbeModus, cb = false): unknown {
   const overlay = (rest: unknown): unknown => [
     "case",
     ["boolean", ["feature-state", "sel"], false], "#38bdf8",
@@ -411,14 +436,16 @@ function faerbeExpr(modus: FaerbeModus): unknown {
     rest,
   ];
   if (modus === "kontinent") {
+    const palette = cb ? KONT_FARBE_CB : KONT_FARBE;
     const match: unknown[] = ["match", ["to-number", ["feature-state", "kidx"], 6]];
-    KONT_FARBE.forEach((f, i) => match.push(i, f));
+    palette.forEach((f, i) => match.push(i, f));
     match.push("#152238");
     return overlay(match);
   }
   if (modus === "einkommen") {
+    const palette = cb ? INC_FARBE_CB : INC_FARBE;
     const match: unknown[] = ["match", ["to-number", ["feature-state", "iidx"], 3]];
-    for (const [k, v] of Object.entries(INC_FARBE)) match.push(Number(k), v);
+    for (const [k, v] of Object.entries(palette)) match.push(Number(k), v);
     match.push("#495057");
     return overlay(match);
   }

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
-import { findeLand, flaggeEmoji, formatEinwohner, kontinentLernpfad, landDesTages, leseWelt, rangliste, toggleWunsch, type RangFeld } from "../services/WeltService";
+import { findeLand, flaggeEmoji, formatEinwohner, kontinentLernpfad, landDesTages, leseWelt, rangliste, toggleWeltFavorit, toggleWunsch, type RangFeld } from "../services/WeltService";
 
 /* ============================================================
  * RED Atlas — Entdecken: Ranglisten (rein abgeleitet) +
@@ -19,6 +19,7 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
   const liste = useMemo(() => rangliste(feld, 10), [feld]);
   const aktiv = RANG.find((r) => r.feld === feld)!;
   const wunschLaender = welt.wunsch.map((iso3) => findeLand(iso3)).filter(Boolean);
+  const favLaender = welt.favoriten.map((iso3) => findeLand(iso3)).filter(Boolean);
   const heute = useMemo(() => landDesTages(), []);
   const pfad = useMemo(() => kontinentLernpfad(welt.gelernt), [welt.gelernt]);
   const verlaufLaender = welt.verlauf.map((iso3) => findeLand(iso3)).filter(Boolean);
@@ -94,6 +95,21 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
           ))}
         </ol>
       </section>
+
+      {/* Favoriten-Panel (AT-047) */}
+      {favLaender.length > 0 && (
+        <section className="atlas-land-block" data-e2e="atlas-favpanel">
+          <h3>★ Favoriten-Länder <span className="red-muted" style={{ fontSize: 13 }}>({welt.favoriten.length})</span></h3>
+          <div className="atlas-land-nachbarn">
+            {favLaender.map((l) => l && (
+              <span key={l.iso3} className="atlas-wunsch-chip">
+                <button className="atlas-chip" onClick={() => onLand(l.iso3)}>{flaggeEmoji(l.iso2)} {l.name}</button>
+                <button className="atlas-wunsch-x" onClick={() => { update(toggleWeltFavorit(l.iso3)); showToast(`${l.name} aus Favoriten entfernt`); }} aria-label="Aus Favoriten entfernen">✕</button>
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="atlas-land-block">
         <h3>✈️ Reise-Wunschliste {welt.wunsch.length > 0 && <span className="red-muted" style={{ fontSize: 13 }}>({welt.wunsch.length})</span>}</h3>

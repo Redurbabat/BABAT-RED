@@ -83,8 +83,12 @@
 - AT-042 ✅ W22 · Globus-Screenshot (Canvas→PNG-Download, preserveDrawingBuffer).
 - AT-043 ✅ W22 · reduced-motion-Pfad (prefers-reduced-motion → Auto-Rotation deaktiviert).
 - AT-044 ✅ W22 · Tastatur: Suche-Enter → erstes Ergebnis fokussieren (Kamera-Flug).
-- AT-045…060 ▢ · Globus-Feinschliff (Rest): Zoom-Presets je Kontinent, Mini-Globus-Widget im
-  Dashboard, Länder-Heatmap (Lernstand), Farbenblind-Paletten, Favoriten-Panel.
+- AT-045 ✅ W23 · Zoom-Presets je Kontinent (6 Knöpfe → Kamera-Flug zum Kontinent-Zentrum).
+- AT-046 ✅ W23 · Farbenblind-sichere Paletten (Okabe-Ito, „👁️ Kontrast"-Umschalter in
+  Kontinent-/Einkommen-Modus, inkl. Legende).
+- AT-047 ✅ W23 · Favoriten-Panel im Entdecken-Tab (★-Länder mit Sprung + Entfernen).
+- AT-048…060 ▢ · Globus-Feinschliff (Rest): Mini-Globus-Widget im Dashboard,
+  Länder-Heatmap (Lernstand als Farbverlauf).
 - AT-061…080 ▢ · Lernen: Regionen-Missionen, Streak fürs Länderlernen, Wochenziel,
   Diplome je Kontinent, Fehler-Wiederholung, gemischtes Prüfungsformat, Zeitmodus,
   Duell/Familienquiz, Import/Export des Lernstands, Statistik-Panel.
