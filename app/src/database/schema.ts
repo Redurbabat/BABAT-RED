@@ -1324,6 +1324,9 @@ export interface Gesundheit {
   symptome?: SymptomEintrag[];
   /** Optional/additiv (500er #286). */
   arztTermine?: ArztTermin[];
+  /** Kur/Reha-Modus (500er #300): Zeitraum mit reduzierten Zielen —
+   * optional/additiv, null/fehlend = aus. */
+  reha?: { von: string; bis: string } | null;
 }
 
 export interface Semester {

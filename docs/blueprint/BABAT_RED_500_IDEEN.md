@@ -313,14 +313,14 @@
 282. ⚡ Health-Home: heute-Ringe (Wasser/Schlaf/Bewegung) ✅ existiert (health-ring-row im Health-Home)
 283. ⚡ Trainings-Log light (Übung+Sätze×Wdh, kein Fremd-Tracker) ✅ existiert (RED Gym)
 284. 🏗 Dehnpausen-Timer für Baustelle (alle 2 h Erinnerung opt-in)
-285. ⚡ Wohl-Check-in: 3-Fragen-Karte morgens (Stimmung existiert → Ritual)
+285. ⚡ Wohl-Check-in: 3-Fragen-Karte morgens (Stimmung existiert → Ritual) ✅ TA-W6
 286. ⚡ Zyklus aus Health raushalten-Hinweis? (n/a) → stattdessen: Impf-/Arzttermine-Liste ✅ TA-W5
 287. 🏗 Notfall-Karte: ICE-Infos als Vollbild-QR (lokal generiert, kein Dienst)
 288. ⚡ Survival: Checklisten abhakbar (heute statisch?)
-289. ⚡ Wochenbericht Health in den Wochenfilm einspeisen
-290. 🏗 Energie-Korrelation: Schlaf vs LifeScore-Tageswert (Scatter light)
+289. ⚡ Wochenbericht Health in den Wochenfilm einspeisen ✅ TA-W6
+290. 🏗 Energie-Korrelation: Schlaf vs LifeScore-Tageswert (Scatter light) ✅ TA-W6
 291. ⚡ Intima: Zugriffs-Log nur lokal anzeigen (wann geöffnet)
-292. ⚡ Gesundheitsziele mit Zielen-Modul verknüpfen (ein Klick erstellt Ziel)
+292. ⚡ Gesundheitsziele mit Zielen-Modul verknüpfen (ein Klick erstellt Ziel) ✅ TA-W6
 293. 🏗 Ernährungs-Notiz an Mealplan-Tag (kcal grob, manuell)
 294. ⚡ Arzt-Fragen-Merkzettel (Notiz-Vorlage #arzt) ✅ W11
 295. ⚡ Hydration-Erinnerung opt-in (bestehende Erinnerungen) ✅ TA-W5
@@ -328,7 +328,7 @@
 297. ⚡ Schrittzähler-Feld manuell (Handy ablesen, Trend reicht) ✅ W11
 298. 🔮 Bluetooth-Waage/HR — abgelehnt bleibt abgelehnt (Web-BT instabil), dokumentieren
 299. ⚡ Health-Daten im Datenpaket nur mit Haken (existiert ✅ — prüfen sichtbar)
-300. 🏗 Kur/Reha-Modus: reduzierte Ziele temporär (Zeitraum-Schalter)
+300. 🏗 Kur/Reha-Modus: reduzierte Ziele temporär (Zeitraum-Schalter) ✅ TA-W6
 
 ## M · Kalender & Zeit (301–325)
 301. ⚡ Heute-Linie in der Wochenansicht ✅ existiert (isToday-Zelle)

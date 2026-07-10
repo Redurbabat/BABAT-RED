@@ -41,6 +41,25 @@ export function wochenFilm(db: DB, jetzt = new Date()): { zeitraum: string; slid
   const notizen = leseRedOs(db).notizen.filter((n) => !n.vorlage);
   const notizenWoche = notizen.filter((n) => (n.geaendert || "").slice(0, 10) >= vor7).length;
 
+  // Health-Kapitel (500er #289): Wasser/Schlaf/Schritte der Woche, rein abgeleitet
+  const ge = db.gesundheit;
+  const wasserWoche = ge.wasser.filter((w) => w.date >= vor7).reduce((s, w) => s + w.ml, 0);
+  const schlafWoche = ge.schlaf.filter((s) => s.date >= vor7);
+  const schlafAvg = schlafWoche.length
+    ? Math.round((schlafWoche.reduce((s, e) => {
+        let min = e.aufH * 60 + e.aufM - (e.einH * 60 + e.einM);
+        if (min < 0) min += 1440;
+        return s + min / 60;
+      }, 0) / schlafWoche.length) * 10) / 10
+    : null;
+  const schritteWoche = (ge.schritte || []).filter((s) => s.date >= vor7).reduce((s, e) => s + e.n, 0);
+  const healthWert = wasserWoche ? `${(wasserWoche / 1000).toFixed(1)} l` : schlafAvg !== null ? `${schlafAvg} h` : "—";
+  const healthDetail = [
+    wasserWoche ? `${(wasserWoche / 1000).toFixed(1)} l getrunken` : "",
+    schlafAvg !== null ? `Ø ${schlafAvg} h Schlaf` : "",
+    schritteWoche ? `${schritteWoche.toLocaleString("de-CH")} Schritte` : "",
+  ].filter(Boolean).join(" · ") || "Erfasse Wasser/Schlaf, dann füllt sich dein Health-Kapitel";
+
   const slides: FilmSlide[] = [
     { ico: "🎬", eyebrow: "RED WOCHENRÜCKBLICK", titel: "Deine Woche", wert: zeitraum, detail: "Los geht dein Film …", farbe: "#7dd3fc" },
     { ico: "🏆", eyebrow: "LIFE SCORE", titel: "Dein Wochenschnitt", wert: lsAvg !== null ? `${lsAvg}/100` : "—", detail: best ? `Bester Tag: ${best.score} am ${fmtDate(best.datum)}` : "Erfasse Daten, dann füllt sich der Score", farbe: "#37b24d" },
@@ -48,6 +67,7 @@ export function wochenFilm(db: DB, jetzt = new Date()): { zeitraum: string; slid
     { ico: "🔥", eyebrow: "STREAK", titel: "Deine Serie", wert: `${g.streak} Tage`, detail: g.streak > 0 ? "Nicht abreißen lassen!" : "Starte heute deine Serie", farbe: "#fb7185" },
     { ico: "🧠", eyebrow: "SECOND BRAIN", titel: "Am Wissen gearbeitet", wert: `${notizenWoche}`, detail: `${notizenWoche === 1 ? "Notiz" : "Notizen"} bearbeitet · ${notizen.length} im Brain`, farbe: "#a78bfa" },
     { ico: "🏅", eyebrow: "GEWOHNHEITEN", titel: "Heute erledigt", wert: h.habitsTotal ? `${h.habitsDone}/${h.habitsTotal}` : "—", detail: h.habitsTotal ? "Kleine Schritte, große Wirkung" : "Leg dir eine Gewohnheit an", farbe: "#67e8f9" },
+    { ico: "❤️", eyebrow: "HEALTH", titel: "Dein Körper diese Woche", wert: healthWert, detail: healthDetail, farbe: "#fb923c" },
     { ico: "🚀", eyebrow: "AUSBLICK", titel: `Weiter so, ${name}`, wert: "", detail: "Nächste Woche wird stark. RED ist dabei.", farbe: "#f0abfc" },
   ];
 

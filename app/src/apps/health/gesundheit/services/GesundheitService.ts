@@ -117,3 +117,27 @@ export function blutdruckKategorie(sys: number, dia: number): BlutdruckKategorie
   if (sys >= 120 || dia >= 80) return { label: "Normal", ampel: "🟢", farbe: "#3fb950" };
   return { label: "Optimal", ampel: "🟢", farbe: "#3fb950" };
 }
+
+/* ===== Kur/Reha-Modus (500er #300): Zeitraum mit reduzierten Zielen ===== */
+
+export function setzeRehaModus(von: string, bis: string) {
+  return (db: DB) => {
+    db.gesundheit.reha = von && bis ? { von, bis } : null;
+  };
+}
+
+export function beendeRehaModus() {
+  return (db: DB) => {
+    db.gesundheit.reha = null;
+  };
+}
+
+export function istRehaAktiv(db: DB, heute = iso(new Date())): boolean {
+  const r = db.gesundheit.reha;
+  return !!r && r.von <= heute && heute <= r.bis;
+}
+
+/** Faktor für reduzierte Ziele im Kur/Reha-Modus (75 % vom Normalziel). */
+export function zielFaktor(db: DB, heute = iso(new Date())): number {
+  return istRehaAktiv(db, heute) ? 0.75 : 1;
+}

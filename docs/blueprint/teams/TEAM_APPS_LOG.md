@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 29 / 400
+## Zähler: 34 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -74,3 +74,13 @@ Bereich K damit komplett: #273 (CSV-Regeln teilen) bleibt 🔮 Future (Entscheid
 | 295 | Hydration-Erinnerung opt-in | Button in der Wasser-Karte → bestehendes Erinnerungen-Modul (täglich 10:00) |
 
 Hinweis: #291 (Intima-Zugriffs-Log) wird NICHT umgesetzt — Intima ist für dieses Team tabu.
+
+### TA-W6 — Health-Verbindungen (5 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 285 | Wohl-Check-in-Ritual | Neue HealthOs-Karte „🌿 Wohl-Check-in" (erledigt/offen via eintragHeute, Link → Wohl) |
+| 289 | Health-Kapitel im Wochenfilm | Additiver FilmSlide „❤️ HEALTH" (Wasser/Ø-Schlaf/Schritte der Woche) |
+| 290 | Schlaf×LifeScore-Korrelation | `SchlafScoreKorrelation.tsx` (Recharts-Scatter, Join über Datum, ab 5 Punkten) |
+| 292 | Gesundheitsziel → Ziele-Modul | „→ Als Ziel anlegen"-Button am Zielgewicht (addZiel, kat Gesundheit) |
+| 300 | Kur/Reha-Modus | Schema additiv `gesundheit.reha?`; Ziele ×0.75 (View + HealthOs), Recovery-Hinweis, Toggle im Hero |

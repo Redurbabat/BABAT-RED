@@ -1,7 +1,8 @@
 import type { DB } from "../../../../database/schema";
 import type { TabId } from "../../../../app/redOsSpaces";
 import { iso, fmtDate } from "../../../../utils/date";
-import { calcBMI } from "./GesundheitService";
+import { calcBMI, istRehaAktiv, zielFaktor } from "./GesundheitService";
+import { eintragHeute } from "../../wohl/services/WohlService";
 import { calcStreak } from "../../../projects/gewohnheiten/services/GewohnheitenService";
 
 /* ============================================================
@@ -49,12 +50,15 @@ export function berechneHealthOs(db: DB): HealthOsStand {
   const heute = iso(new Date());
   const g = db.gesundheit;
   const habits = db.gewohnheiten || [];
+  // Kur/Reha-Modus (500er #300): Ziele temporär reduziert (75 %)
+  const reha = istRehaAktiv(db, heute);
+  const wasserZiel = Math.round(WASSER_ZIEL * zielFaktor(db, heute));
 
   // --- Wasser ---
   const waterToday = g.wasser.find((e) => e.date === heute)?.ml ?? 0;
   const letzte7 = [...g.wasser].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7);
   const wasserSchnitt = letzte7.length ? Math.round(letzte7.reduce((s, e) => s + e.ml, 0) / letzte7.length) : 0;
-  const waterScore = clamp((waterToday / WASSER_ZIEL) * 100);
+  const waterScore = clamp((waterToday / wasserZiel) * 100);
 
   // --- Schlaf ---
   const lastSleep = [...g.schlaf].sort((a, b) => b.date.localeCompare(a.date))[0];
@@ -68,7 +72,9 @@ export function berechneHealthOs(db: DB): HealthOsStand {
 
   // --- Today Score & Recovery (transparent gemittelt) ---
   const todayScore = Math.round((waterScore + habitScore + sleepScore) / 3);
-  const recoveryMode = todayScore >= 82 ? "Normal bis intensiv" : todayScore >= 62 ? "Leicht bis normal" : "Pause oder leicht";
+  const recoveryMode = reha
+    ? "Pause oder leicht (Kur/Reha)"
+    : todayScore >= 82 ? "Normal bis intensiv" : todayScore >= 62 ? "Leicht bis normal" : "Pause oder leicht";
 
   // --- Gewicht / BMI ---
   const lastWeight = [...g.gewicht].sort((a, b) => b.date.localeCompare(a.date))[0];
@@ -82,8 +88,12 @@ export function berechneHealthOs(db: DB): HealthOsStand {
   // --- Ziele (Health-relevant = alle offenen) ---
   const offeneZiele = (db.ziele || []).filter((z) => !z.done);
 
+  // Wohl-Check-in-Ritual (500er #285): 3-Fragen-Karte am Morgen
+  const checkin = eintragHeute(db);
+
   const briefing = [
-    `Wasser: ${waterToday} ml von ${WASSER_ZIEL} ml${wasserSchnitt ? ` (Ø ${wasserSchnitt} ml)` : ""}.`,
+    ...(reha ? ["🌿 Kur/Reha-Modus aktiv — Ziele auf 75 % reduziert."] : []),
+    `Wasser: ${waterToday} ml von ${wasserZiel} ml${wasserSchnitt ? ` (Ø ${wasserSchnitt} ml)` : ""}.`,
     lastSleep ? `Schlaf: ${sleepDur} h, Qualität ${lastSleep.qual}/5.` : "Schlaf: noch nicht erfasst.",
     `Gewohnheiten: ${habitsDone}/${habits.length || 0} heute${besteStreak ? `, beste Serie ${besteStreak} Tage` : ""}.`,
     `Empfehlung: ${recoveryMode}. Health-Daten bleiben privat.`,
@@ -91,8 +101,17 @@ export function berechneHealthOs(db: DB): HealthOsStand {
 
   const karten: HealthKarte[] = [
     {
+      id: "checkin", icon: "🌿", title: "Wohl-Check-in", subtitle: "3 Fragen am Morgen", status: "Live",
+      wert: checkin ? "✓ erledigt" : "Offen",
+      detail: checkin
+        ? `Heute: Stimmung ${checkin.stimmung}/5 · Energie ${checkin.energie}/5`
+        : "Stimmung, Energie, ein Satz — 30 Sekunden Morgen-Ritual.",
+      bullets: [checkin ? "Heute schon eingecheckt" : "Wie ist die Stimmung?", checkin ? "Abends gern aktualisieren" : "Wie viel Energie?", "Bleibt privat (nie an KI)"],
+      tab: "wohl",
+    },
+    {
       id: "hydration", icon: "💧", title: "Hydration", subtitle: "Wasser & Tagesziel", status: "Live",
-      wert: `${waterToday} ml`, detail: `Ziel ${WASSER_ZIEL} ml${wasserSchnitt ? ` · Ø ${wasserSchnitt} ml (7 Tage)` : ""}`,
+      wert: `${waterToday} ml`, detail: `Ziel ${wasserZiel} ml${reha ? " (Reha)" : ""}${wasserSchnitt ? ` · Ø ${wasserSchnitt} ml (7 Tage)` : ""}`,
       bullets: [`Heute ${waterScore}% vom Ziel`, wasserSchnitt ? `Schnitt ${wasserSchnitt} ml` : "Noch keine Historie", "Im Gesundheit-Modul erfassen"],
       tab: "gesundheit",
     },
