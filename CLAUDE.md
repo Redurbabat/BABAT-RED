@@ -838,6 +838,33 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Wellen nach Bereichen (Reader/Recall/Brain/Finanzen/Health/Universum/
   KI/Settings/Design), Status-Pflege in der 500er-Liste je Welle.
 
+- **Session 2026-07-10 „Team VOLT: Schalt-Sim + Volt Arena" (Branch
+  `claude/team-volt-electrical-5ckxnl`):** Grosser Elektro-Ausbau, Doku
+  **`docs/reports/VOLT-REPORT.md`**. Neu: 🔌 **RED Schalt-Sim**
+  (`apps/learning/schaltsim/`, Tab `schaltsim`) — generische Simulations-
+  Engine (`SchaltSimEngine.ts`: Potenzial-Ausbreitung, Lasten-Pfade,
+  Kurzschluss/Erdschluss→FI/Überlast→LS, Relais-Flanken, Timer-Physik,
+  Trafo-Fixpunkt, Drehfeld-Richtung aus Phasenlage), SVG-Schaltbilder mit
+  animiertem Stromfluss, **20 Schaltungen** (Schema 1/2/3/3-6-3, Stromstoss,
+  Treppenhaus, PIR, FI, Sonnerie, Boiler, Nachlauf, Dimmer, Schaltuhr,
+  Dämmerung, Mehrstellen, Steckdosenkreis, Storen, Motorschutz,
+  Stern-Dreieck mit ECHTER Selbsthaltung, Wende mit Verriegelung) je mit
+  Tutor-Lektion + Prüfungs-Infobox, **Editor** (Palette→Raster→Pin-
+  Verdrahtung→Live-Sim, eigene Schaltungen in `redOs.schaltsim`, Cap 30),
+  **10 Fehlersuch-Aufgaben** (`zustand.defekt` — leitet nicht, sieht normal
+  aus), Schaltzeichen-Quiz + Aderfarben-Trainer. 🕹 **Volt Arena** (Tab
+  `voltarena`): Volt Runner (Canvas-Pseudo-3D-Runner mit Quiz-Toren) +
+  Boss-Rush (14 Themen als Bosse) — XP ins BESTEHENDE `db.elektriker.xp`,
+  bewusst KEIN three.js/R3F (Dependency-Regel; Muster Realm/Arena). Schema
+  additiv `SchaltSimState`. E2E `tools/e2e/test-schaltsim.mjs` (30 Checks
+  auf 390px-Viewport!) + Smoke 34 Tabs grün; sw v92. ⚠️ Muster-Lehren:
+  (1) Sim-Intervall und Bedienung müssen EIN `ergRef` teilen — sonst wirft
+  der nächste Tick mit veraltetem Ergebnis Schütz-Selbsthaltungen ab;
+  (2) `bedienSchritt()` verarbeitet Relais-Flanken synchron (schneller
+  Tasterklick < Sim-Takt); (3) E2E: gleicher Hash remountet die View nicht
+  — Navigation über Zurück-Buttons testen; auf 390px liegt Inhalt unterm
+  Fold → `locator.click({position})` statt `mouse.click`.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

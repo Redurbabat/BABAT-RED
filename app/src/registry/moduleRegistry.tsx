@@ -199,7 +199,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   learning: (c) => <LearningOsOverview onNavigate={c.navigate} />,
   lernen: (c) => <LernenView showToast={c.showToast} />,
   schule: (c) => <SchuleView showToast={c.showToast} />,
-  elektriker: (c) => <ElektrikerView showToast={c.showToast} />,
+  elektriker: (c) => <ElektrikerView showToast={c.showToast} onNavigate={c.navigate} />,
   flashcards: (c) => <FlashcardsView showToast={c.showToast} />,
   recall: (c) => <RedRecall showToast={c.showToast} onNavigate={c.navigate} />,
   exam: (c) => <RedExam showToast={c.showToast} onNavigate={c.navigate} />,
