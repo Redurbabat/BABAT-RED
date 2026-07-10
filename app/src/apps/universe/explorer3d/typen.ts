@@ -1,4 +1,5 @@
 import type { TabId } from "../../../app/redOsSpaces";
+import type { SzeneForm } from "./formGeometrie";
 
 /* ============================================================
  * 🧩 RED Explorer-Engine — gemeinsames Szenen-Datenmodell.
@@ -34,8 +35,10 @@ export interface SzeneTeil {
   pos: { x: number; y: number; z: number };
   farbe: string;
   schichtId: string;
-  /** relative Knotengröße (Default 1). */
+  /** relative Knotengröße (Default 1) — Fallback-Punktgröße ohne Form. */
   groesse?: number;
+  /** Echter 3D-Körper (Box/Zylinder/Kugel) statt schwebendem Punkt. */
+  form?: SzeneForm;
   inhalt?: SzeneInhalt;
 }
 

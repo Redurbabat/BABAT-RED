@@ -5,6 +5,16 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { glaettung } from "../../../utils/canvas";
 import { baueQuiz, type QuizFrage } from "../../learning/lernen/services/LernenService";
 import type { SzeneModell, SzeneTeil } from "./typen";
+import { lokaleForm } from "./formGeometrie";
+import type { Netz, V3 } from "./formGeometrie";
+
+/* #rrggbb → {r,g,b} (Fallback Grau) für die Flächen-Schattierung. */
+function hexRgb(hex: string): { r: number; g: number; b: number } {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return { r: 150, g: 150, b: 160 };
+  const n = parseInt(m[1], 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
 
 /* ============================================================
  * 🧩 Szene3D — wiederverwendbare Pseudo-3D-Explorer-Engine (Canvas 2D).
@@ -36,6 +46,20 @@ export function Szene3D({ modell, onNavigate }: {
   const reduceRef = useRef(reduce); reduceRef.current = reduce;
   const projRef = useRef<ProjPunkt[]>([]);
   const pickRef = useRef<string | null>(null); pickRef.current = pickId;
+  // Welt-Netz-Cache je Teil (lokale Form → an die Teil-Position verschoben).
+  // Kamera-unabhängig, darum nur einmal berechnen.
+  const netzCache = useRef<Map<string, Netz>>(new Map());
+  const weltNetz = (teil: SzeneTeil): Netz => {
+    const c = netzCache.current.get(teil.id);
+    if (c) return c;
+    const lok = lokaleForm(teil.form!);
+    const netz: Netz = {
+      verts: lok.verts.map((v) => ({ x: v.x + teil.pos.x, y: v.y + teil.pos.y, z: v.z + teil.pos.z })),
+      faces: lok.faces,
+    };
+    netzCache.current.set(teil.id, netz);
+    return netz;
+  };
 
   const sichtbar = useMemo(() => modell.teile.filter((t) => !aus.has(t.schichtId)), [modell, aus]);
   const sichtbarRef = useRef(sichtbar); sichtbarRef.current = sichtbar;
@@ -97,31 +121,80 @@ export function Szene3D({ modell, onNavigate }: {
       ctx.fillRect(0, 0, w, h);
 
       const zsel = zoom.current;
-      const proj: ProjPunkt[] = [];
-      for (const teil of sichtbarRef.current) {
-        const pr = projiziere(teil.pos);
-        const sx = cx + pr.x * R * pr.scale * zsel;
-        const sy = cy + pr.y * R * pr.scale * zsel;
-        const r = Math.max(4, 10 * (teil.groesse ?? 1) * pr.scale * zsel);
-        proj.push({ teil, sx, sy, scale: pr.scale, depth: pr.z, r });
-      }
-      proj.sort((a, b) => a.depth - b.depth);
-      projRef.current = proj;
+      const proj: ProjPunkt[] = [];              // Pick-Zentren (alle Teile)
+      const zeichnungen: { depth: number; draw: () => void }[] = [];
+      const lichtL: V3 = { x: -0.35, y: -0.55, z: 0.76 }; // Kamera-Raum-Lichtrichtung
 
+      const projPkt = (p: V3) => {
+        const pr = projiziere(p);
+        return { sx: cx + pr.x * R * pr.scale * zsel, sy: cy + pr.y * R * pr.scale * zsel, z: pr.z, scale: pr.scale };
+      };
+
+      for (const teil of sichtbarRef.current) {
+        const c = projiziere(teil.pos);
+        const sx = cx + c.x * R * c.scale * zsel, sy = cy + c.y * R * c.scale * zsel;
+        proj.push({ teil, sx, sy, scale: c.scale, depth: c.z, r: Math.max(8, 16 * (teil.groesse ?? 1) * c.scale * zsel) });
+        const gepickt = pickRef.current === teil.id;
+
+        if (teil.form && teil.form.art !== "punkt") {
+          // 🧊 Echter 3D-Körper: Flächen projizieren, backface-cullen, schattieren.
+          const netz = weltNetz(teil);
+          const rgb = hexRgb(teil.farbe);
+          const pv = netz.verts.map(projPkt);
+          for (const f of netz.faces) {
+            const nCam = projiziere(f.n);          // rotierte Normale (Länge bleibt 1)
+            if (nCam.z <= 0.03) continue;          // Rückseite → weglassen
+            let ds = 0; for (const i of f.idx) ds += pv[i].z;
+            const depth = ds / f.idx.length;
+            const nl = Math.max(0, nCam.x * lichtL.x + nCam.y * lichtL.y + nCam.z * lichtL.z);
+            const shade = 0.4 + 0.6 * nl;
+            const pts = f.idx.map((i) => pv[i]);
+            const fill = `rgb(${Math.round(rgb.r * shade)},${Math.round(rgb.g * shade)},${Math.round(rgb.b * shade)})`;
+            zeichnungen.push({
+              depth,
+              draw: () => {
+                ctx.globalAlpha = 1;
+                ctx.beginPath();
+                ctx.moveTo(pts[0].sx, pts[0].sy);
+                for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].sx, pts[k].sy);
+                ctx.closePath();
+                ctx.fillStyle = fill; ctx.fill();
+                ctx.strokeStyle = gepickt ? "#ffffff" : "rgba(0,0,0,0.30)";
+                ctx.lineWidth = gepickt ? 2 : 0.7;
+                ctx.stroke();
+              },
+            });
+          }
+        } else {
+          // Fallback: schwebender Punkt (Welten ohne Form).
+          const r = Math.max(4, 10 * (teil.groesse ?? 1) * c.scale * zsel);
+          const nah = (c.z + 1) / 2;
+          const alpha = 0.35 + 0.6 * nah;
+          zeichnungen.push({
+            depth: c.z,
+            draw: () => {
+              ctx.globalAlpha = alpha;
+              ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7);
+              ctx.fillStyle = teil.farbe; ctx.fill();
+              if (gepickt) { ctx.globalAlpha = 1; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.stroke(); }
+            },
+          });
+        }
+      }
+      projRef.current = proj;
+      zeichnungen.sort((a, b) => a.depth - b.depth);
+      for (const zg of zeichnungen) zg.draw();
+
+      // Labels zuoberst — nur nahe/gepickte Teile, nicht überladen.
+      ctx.globalAlpha = 1;
       for (const p of proj) {
-        const nah = (p.depth + 1) / 2; // 0..1 Tiefe → Alpha
-        const alpha = 0.35 + 0.6 * nah;
+        const nah = (p.depth + 1) / 2;
         const gepickt = pickRef.current === p.teil.id;
-        ctx.globalAlpha = alpha;
-        ctx.beginPath(); ctx.arc(p.sx, p.sy, p.r, 0, 7);
-        ctx.fillStyle = p.teil.farbe; ctx.fill();
-        if (gepickt) { ctx.globalAlpha = 1; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.stroke(); }
-        // Label für nahe/gepickte Teile
-        if (nah > 0.55 || gepickt) {
-          ctx.globalAlpha = Math.min(1, alpha + 0.2);
-          ctx.fillStyle = "rgba(255,255,255,0.9)";
-          ctx.font = `${Math.round(11 * Math.min(1.4, p.scale * zsel))}px system-ui, sans-serif`;
-          ctx.fillText(p.teil.label, p.sx + p.r + 4, p.sy + 4);
+        if (nah > 0.5 || gepickt) {
+          ctx.globalAlpha = Math.min(1, 0.5 + 0.5 * nah);
+          ctx.fillStyle = "rgba(255,255,255,0.94)";
+          ctx.font = `${Math.round(11 * Math.min(1.5, p.scale * zsel))}px system-ui, sans-serif`;
+          ctx.fillText(p.teil.label, p.sx + 6, p.sy - 8);
         }
       }
       ctx.globalAlpha = 1;
