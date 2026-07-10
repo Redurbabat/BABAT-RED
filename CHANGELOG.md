@@ -5,6 +5,15 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 24 „Lern-Graph" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🧾 Kanten-Legende:** die 8 Relationen aufklappbar erklärt.
+- **📊 Statistik-Karte:** Knoten, Gemeistert-% je Sprache + Kanten-Zahl.
+- **🔍 Suche** findet jetzt auch Treffer in der Knoten-Beschreibung.
+- **🏝 „hängend"-Filter:** Knoten ohne jede Verbindung zum Aufräumen.
+- **🔁 Zyklus-Abweisung sichtbar:** eine Kreis-Voraussetzung wird mit Toast
+  abgelehnt statt still ignoriert.
+
 ## 500er-Welle 23 „Dashboard" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **📌 Fokus des Tages:** eine selbstgewählte Sache groß im Heute-Widget —
