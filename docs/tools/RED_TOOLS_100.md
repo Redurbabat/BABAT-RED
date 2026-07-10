@@ -19,13 +19,13 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 11. ⚡🖼 Schichten „Alle an/aus"-Schnellschalter ✅ W1
 12. ⚡🖼 Bauteil-Suche (Filter → Hotspot hervorheben) ✅ W5
 13. ⚡🖼 Tastatur: Pfeile blättern Teile, Esc schliesst ✅ W6
-14. ⚡🖼 Panel merkt zuletzt geöffnetes Teil je Szene
+14. ⚡🖼 Panel merkt zuletzt geöffnetes Teil je Szene (↩-Chip) ✅ W10
 15. ⚡🖼 Fade-in der Szene beim Laden ✅ W6
 16. ⚡🖼 Deep-Link zu Bauteil (Hash `#teil=`)
 17. ⚡🖼 Mini-Legende Schichten mit Teile-Anzahl
 18. ⚡🖼 Klick-Ton beim Öffnen (opt-in, redSound-Regel)
 19. ⚡🖼 Kontrast/A11y: aria-live für Panel-Titel
-20. ⚡🖼 „Zurück zum Überblick" schliesst Panel + entfokussiert
+20. ⚡🖼 Fortschritt-Zurücksetzen je Szene (🔄, mit Bestätigung) ✅ W10
 
 ## B. Bewegung / Leben in den Szenen
 21. ⚡🖼 Drohne: Rotoren drehen ✅ W2
@@ -67,8 +67,8 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 61–80. Statusanzeigen, „nicht verbunden"-Hilfen, kleine UX-Fixes, Export.
 
 ## F. Politur / A11y / Performance
-81–100. focus-visible, prefers-reduced-motion-Audit, Touch-Ziele, Ladezustände,
-Fehlermeldungen, Konsistenz der Kopf-/Umschalter, Doku.
+81. ♿ focus-visible-Fokusring an Hotspots + Szene (Tastatur) ✅ W10
+82–100. prefers-reduced-motion-Audit, Touch-Ziele, Ladezustände, Fehlermeldungen, Konsistenz, Doku (offen).
 
 ---
 ### Wellen-Chronik

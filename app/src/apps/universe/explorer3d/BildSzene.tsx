@@ -32,6 +32,8 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
   const [entdeckt, setEntdeckt] = useState<Set<string>>(() => {
     try { return new Set(JSON.parse(localStorage.getItem(szeneKey) ?? "[]")); } catch { return new Set(); }
   });
+  // 🔖 Zuletzt geöffnetes Bauteil je Szene merken (Welle 10 #14).
+  const [zuletzt, setZuletzt] = useState<string | null>(() => localStorage.getItem(`${szeneKey}.last`));
 
   const hotspots = useMemo(() => modell.teile.filter((t) => t.bild && !aus.has(t.schichtId)), [modell, aus]);
   const alleMitBild = useMemo(() => modell.teile.filter((t) => t.bild), [modell]);
@@ -48,6 +50,7 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
 
   const oeffne = (id: string | null) => {
     setPickId(id);
+    if (id) { setZuletzt(id); try { localStorage.setItem(`${szeneKey}.last`, id); } catch { /* egal */ } }
     if (id && !entdeckt.has(id)) {
       const n = new Set(entdeckt); n.add(id);
       setEntdeckt(n);
@@ -72,6 +75,12 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
     oeffne(next.id);
   };
   const ueberrasch = () => { if (hotspots.length) oeffne(hotspots[Math.floor(entdeckt.size * 7 + hotspots.length / 2) % hotspots.length].id); };
+  const zuruecksetzen = () => {
+    if (!window.confirm(`Entdeckt-Fortschritt von ${modell.titel} zurücksetzen?`)) return;
+    setEntdeckt(new Set());
+    try { localStorage.removeItem(szeneKey); localStorage.removeItem(`${szeneKey}.xp`); } catch { /* egal */ }
+    setPickId(null);
+  };
 
   const vollbild = () => {
     const el = rahmenRef.current;
@@ -138,6 +147,13 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
         {heuteTeil && (
           <button className="wow-chip" style={{ fontSize: 11.5 }} data-e2e="szene-heute" onClick={() => oeffne(heuteTeil.id)}
             title="Bauteil des Tages">🗓 Heute: {heuteTeil.label.replace(/^[^\s]+\s/, "")}</button>
+        )}
+        {zuletzt && !pick && alleMitBild.some((t) => t.id === zuletzt) && (
+          <button className="wow-chip" style={{ fontSize: 11.5 }} data-e2e="szene-zuletzt" onClick={() => oeffne(zuletzt)}
+            title="Zuletzt geöffnet">↩ Zuletzt: {(alleMitBild.find((t) => t.id === zuletzt)?.label ?? "").replace(/^[^\s]+\s/, "")}</button>
+        )}
+        {entdeckt.size > 0 && (
+          <button className="wow-chip" style={{ fontSize: 11.5 }} data-e2e="szene-reset" onClick={zuruecksetzen} title="Fortschritt zurücksetzen">🔄</button>
         )}
         <button className="wow-chip" style={{ fontSize: 11.5, marginLeft: "auto" }} onClick={() => blaettern(-1)} data-e2e="szene-prev" aria-label="Voriges Teil">‹</button>
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => blaettern(1)} data-e2e="szene-next" aria-label="Nächstes Teil">Nächstes ›</button>
