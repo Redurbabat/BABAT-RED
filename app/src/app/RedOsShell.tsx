@@ -22,6 +22,7 @@ import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { gargantuaAn, signaturAn, useRedLook } from "../settings/redLook";
 import { spieleWechsel } from "../settings/redSound";
 import { useSpaceMedien } from "../settings/spaceMedia";
+import { MiniPlayer } from "../apps/home/music/components/MiniPlayer";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -353,6 +354,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </motion.main>
         </div>
       </section>
+      {/* 🎧 Globaler Mini-Player (Team Musik #1) — nur sichtbar, wenn ein Klang läuft */}
+      <MiniPlayer />
       {/* 500er #488: Fokus-Modus verlassen */}
       {fokus && (
         <button className="red-fokus-verlassen" onClick={() => setFokus(false)}

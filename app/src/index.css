@@ -2911,3 +2911,24 @@ html {
 @media (prefers-reduced-motion: reduce) {
   [data-e2e="bild-hotspot"] { animation: none !important; }
 }
+
+/* 🎧 Globaler Mini-Player (Team Musik #1) — schwebt über allem, mobil über
+ * der Bottom-Leiste. Klang läuft in der Sound Engine weiter (Modul-Wechsel). */
+.red-mini-player {
+  position: fixed;
+  right: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(10, 12, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+@media (max-width: 760px) {
+  .red-mini-player { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+}

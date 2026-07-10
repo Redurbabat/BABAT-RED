@@ -54,10 +54,9 @@ Musik-App im Personal OS — verbindet sich mit **Spotify & YouTube**, erkennt d
 **Block 5 — 100 Verbesserungen/Features (Backlog fürs Musik-Modul)**
 Nach Block 1–4 pro Session 3–5 umsetzen. Reihenfolge nach ⭐.
 
-- **Wiedergabe & Steuerung (1–20):** 1⭐ Globaler Mini-Player mit Cover · 2⭐ Fortschrittsbalken
-  zum Springen · 3 Lautstärke-Regler · 4 Shuffle · 5 Repeat (Track/Playlist) · 6 Warteschlange
-  sichtbar & sortierbar · 7 „Als Nächstes"-Button · 8 Crossfade-Anzeige · 9 Sleep-Timer (stoppt
-  nach X Min) · 10 Tastatur-Shortcuts (Space=Play) · 11 Medien-Tasten des Handys · 12 Doppeltipp =
+- **Wiedergabe & Steuerung (1–20):** 1⭐ Globaler Mini-Player ✅ W1 (Cover folgt mit Spotify) · 2⭐ Fortschrittsbalken
+  zum Springen · 3 Lautstärke-Regler ✅ W1 · 4 Shuffle · 5 Repeat (Track/Playlist) · 6 Warteschlange
+  sichtbar & sortierbar · 7 „Als Nächstes"-Button · 8 Crossfade-Anzeige · 9 Sleep-Timer (stoppt nach X Min) ✅ W1 · 10 Tastatur-Shortcuts (Space=Play) ✅ W1 · 11 Medien-Tasten des Handys · 12 Doppeltipp =
   Skip · 13 Wisch-Gesten am Cover (links/rechts=Skip) · 14 Letzte 10 Songs (History) · 15 „Gerade
   eben gespielt"-Liste · 16 Lautstärke-Fade beim Pausieren · 17 Auto-Play nächste Playlist ·
   18 Mono/Stereo-Toggle · 19 Wiedergabe-Geschwindigkeit (Podcasts) · 20 Mini/Maxi-Player umschalten.
@@ -68,16 +67,13 @@ Nach Block 1–4 pro Session 3–5 umsetzen. Reihenfolge nach ⭐.
   Cover-Galerie · 31 Song in mehrere Playlists · 32 Duplikate finden · 33 Playlist als Text
   exportieren · 34 Smart-Playlist-Regeln (lokal) · 35 „Ähnliche Songs"-Vorschlag · 36 Playlist
   teilen (Link) · 37 Offline-Merkliste · 38 Genre-Wolke · 39 Jahres-Rückblick · 40 Playlist-Ordner.
-- **Lernen & Fokus-Bezug (41–55) — Alleinstellungsmerkmal:** 41⭐ „Lern-Modus": Fokus-Playlist +
-  Pomodoro-Timer zusammen · 42⭐ **Musik pausiert automatisch bei der Karteikarten-Frage** ·
-  43 Konzentrations-Sounds (Regen, Café — lizenzfreie Quelle) · 44 Gym-Playlist startet mit
+- **Lernen & Fokus-Bezug (41–55) — Alleinstellungsmerkmal:** 41⭐ Lern-Modus ✅ W1 (Klang + Timer zusammen) · 42⭐ **Musik pausiert automatisch bei der Karteikarten-Frage** ✅ W1 (Recall) ·
+  43 Konzentrations-Sounds ✅ W1 (5 Klangwelten, lokal synthetisiert = lizenzfrei) · 44 Gym-Playlist startet mit
   Trainings-Log · 45 „Deep Work"-Timer mit Musik · 46 Stille-Phasen zwischen Lernblöcken ·
-  47 Musik-Lautstärke sinkt bei Timer-Ende (Signal) · 48 Lieblingssong als Belohnung nach Lernziel ·
-  49 BPM-Match zum Lerntempo · 50 Kein-Text-Musik-Filter · 51 Fokus-Statistik: wie lange mit Musik
-  gelernt · 52 „Baustellen-Radio" (Dauer-Playlist für die Arbeit) · 53 Wecker mit Lieblingssong ·
-  54 Cooldown-Playlist nach Gym · 55 Musik-Streak (X Tage Lern-Musik).
-- **Design & 3D-Visualisierung (56–75):** 56⭐ Audio-Visualizer (Balken, Web Audio API) · 57⭐
-  3D-Visualizer: pulsierende Kugel zum Beat · 58 Cover-Farben färben das UI · 59 Vinyl-Platte dreht
+  47 Musik-Lautstärke sinkt bei Timer-Ende (Signal) ✅ W1 · 48 Lieblingssong als Belohnung nach Lernziel ·
+  49 BPM-Match zum Lerntempo · 50 Kein-Text-Musik-Filter · 51 Fokus-Statistik ✅ W1 (Min/Tag + 7-Tage-Balken) · 52 „Baustellen-Radio" (Dauer-Playlist für die Arbeit) · 53 Wecker mit Lieblingssong ·
+  54 Cooldown-Playlist nach Gym · 55 Musik-Streak ✅ W1.
+- **Design & 3D-Visualisierung (56–75):** 56⭐ Audio-Visualizer ✅ W1 (Balken, Web Audio) · 57⭐ pulsierende Kugel ✅ W1 (Canvas-2D-3D-Look, kein three.js) · 58 Cover-Farben färben das UI · 59 Vinyl-Platte dreht
   sich · 60 Wellenform · 61 Partikel-Feld reagiert auf Bass · 62 Ambient-Hintergrund pulsiert im
   Takt · 63 Fullscreen-Visualizer · 64 Equalizer-Anzeige · 65 3D-Tunnel-Visualizer · 66 Cover als
   3D-Karte mit Tilt · 67 Beat-synchrone Glow-Effekte im ganzen OS · 68 Nacht-/Tag-Visualizer-Themes ·
@@ -90,8 +86,7 @@ Nach Block 1–4 pro Session 3–5 umsetzen. Reihenfolge nach ⭐.
   84 Wochenreport Musik im Wochenfilm · 85 Smart-Vorschlag beim App-Start · 86 Gym-Erkennung →
   Gym-Playlist · 87 Konzentrations-Score mit/ohne Musik · 88 Auto-Lautstärke je Tageszeit ·
   89 „Entdeckung der Woche" · 90 Playlist-Cleanup-Vorschlag.
-- **Komfort & PWA (91–100):** 91 Offline-Player-UI · 92 Sperrbildschirm-Steuerung (Media Session
-  API) · 93 Auto-Reconnect · 94 Datensparmodus · 95 Mehrere Geräte (welches spielt gerade) ·
+- **Komfort & PWA (91–100):** 91 Offline-Player-UI · 92 Sperrbildschirm-Steuerung (Media Session API) ✅ W1 · 93 Auto-Reconnect · 94 Datensparmodus · 95 Mehrere Geräte (welches spielt gerade) ·
   96 Wiedergabe-Übergabe Handy↔Laptop · 97 Barrierefrei · 98 Einhand-Modus · 99 Home-Dashboard-Widget ·
   100 Quick-Action „Musik an" vom OS-Homescreen.
 

@@ -48,3 +48,23 @@ export function aktiverProvider(db: DB): MusicProvider {
   if (aktiv) return PROVIDERS[aktiv];
   return PROVIDER_LISTE.find((p) => p.istVerbunden(db)) ?? spotifyProvider;
 }
+
+/* ===== Welle 1 (100er-Liste) — Einstellungen persistieren ===== */
+/** #3 Lautstärke merken (0..100). Die Engine bekommt den Wert separat. */
+export function setzeLautstaerkeDb(v: number) {
+  return (db: DB) => {
+    musicState(db).lautstaerke = Math.min(100, Math.max(0, Math.round(v)));
+  };
+}
+/** Zuletzt gewählte Klangwelt merken. */
+export function setzeKlangDb(id: string) {
+  return (db: DB) => {
+    musicState(db).klang = id;
+  };
+}
+/** #42 Auto-Pause bei Karteikarten-Frage an/aus (Standard AN). */
+export function setzeAutoPauseKarten(an: boolean) {
+  return (db: DB) => {
+    musicState(db).autoPauseKarten = an;
+  };
+}

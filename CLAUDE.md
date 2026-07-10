@@ -547,6 +547,25 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Kopf. E2E gegen gemockte KI (unterscheidet ATLAS/VAULT/ORION am System-Prompt, ein „rot", Gate hält
   bei Auto-Weiter): 13/13 grün; tsc/oxlint/build/Struktur grün, Vanilla unberührt.
 
+- **Session 2026-07-10 „Team Musik" (PRs #377 + W1):** Nutzer-Auftrag (PDF „TEAM MUSIK +
+  500 NEUE IDEEN", `docs/blueprint/TEAM_MUSIK_500_IDEEN.md`, Fortschritt `MUSIK_REPORT.md`):
+  Musik-Modul mit Spotify/YouTube über die OFFIZIELLEN APIs. Neuer Bereich 🎵 **RED Musik**
+  (`apps/home/music/`, Tab `music`, home-Domäne — Regel 10: keine neuen Top-Level-Ordner).
+  **Block 1** (#377): `MusicProvider`-Interface (EINE Abstraktion für alle Quellen) +
+  SpotifyProvider/YouTubeProvider (Status/Einrichtung ehrlich, Login wirft „folgt in Block 2/3"),
+  Schema `redOs.music` (Tokens Datenpaket-tabu; API-Keys NUR Vercel-Env-Vars
+  `VITE_SPOTIFY_CLIENT_ID`/`VITE_YOUTUBE_API_KEY`). **Welle 1 der 100er-Liste** — die 13 heute
+  ehrlich baubaren ⭐-Ideen: `SoundEngine.ts` (Web-Audio-Singleton außerhalb React — 5 Klangwelten
+  SYNTHETISIERT statt gesampelt = lizenzfrei/offline; #43), globaler **MiniPlayer** in der
+  RedOsShell (#1, Klang überlebt Modul-Wechsel; CSS `.red-mini-player`), Visualizer Balken+
+  pulsierende Kugel (#56/#57, Canvas-2D-3D-Look), Lautstärke persistiert (#3), Sleep-Timer mit
+  Ausblende-Signal (#9/#47), Space=Play (#10), **Lern-Modus** Klang+Timer (#41), **Auto-Pause
+  bei Karteikarten-Frage** (#42 — Hook in RedRecall: Frage→Stille, Aufdecken→weiter, Schalter
+  `autoPauseKarten`), Fokus-Minuten/Tag + Musik-Streak (#51/#55, `FokusStatistik.ts`, Kappe 180 T),
+  Media Session (#92). Debug `window.__redSound`. ⚠️ Spotify-Vollwiedergabe = Premium (API-Vorgabe),
+  kein Download/Rip (YT-AGB); Block 2 (OAuth-PKCE+Web Playback SDK) braucht die Nutzer-Keys.
+  E2E 7/7 (Block 1) + 13/13 (W1, echter Recall-Auto-Pause-Flow); sw.js v121.
+
 - **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**
   Nutzer-Auftrag: nur RED Lexis bearbeiten, gegen Duolingo/Babbel/Anki/LingQ/
   Language Reactor messen, 4 fehlende Bereiche additiv nachziehen (alle als
