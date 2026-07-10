@@ -71,7 +71,7 @@
 ## F · Performance [51–60]
 51. ⚡ useMemo-Audit: teure Graph-/Welt-Berechnungen
 52. ⚡ Debounce Graph-/Notiz-Suche ✅ TQ-N-W7 (Notiz-Suche via useDebounce; Graph-Suche filtert on-Enter)
-53. ⚡ Canvas nur zeichnen wenn sichtbar (IntersectionObserver)
+53. ⚡ Canvas nur zeichnen wenn sichtbar (IntersectionObserver) ✅ TQ-N-W21 (Universum-Graph: rAF-Schleife pausiert off-screen, startet nahtlos beim Zurückscrollen)
 54. ⚡ Bilder width/height gegen Layout-Shift
 55. ⚡ Passive Listener für scroll/touch ✅ TQ-N-W7 existiert (Audit: kein nicht-passiver scroll/touch/wheel-Listener; Universum-wheel bewusst passive:false für preventDefault)
 56. ⚡ Event-Listener-Cleanup-Audit (Rest) ✅ TQ-N-W18 (Audit meiner neuen Komponenten: CountUp/OfflineBanner/useFocusTrap/LeseModus/MinimalPaare alle mit Cleanup)
@@ -94,7 +94,7 @@
 
 ## H · Design-Feinschliff [71–80]
 71. ⚡ Übergänge vereinheitlichen via `--fx-dur`-Variable ✅ TQ-N-W12 (--fx-dur/--fx-ease-Token, auf Chip+Card)
-72. 🏗 Skeleton-Loader statt Spinner (ViewLoader)
+72. 🏗 Skeleton-Loader statt Spinner (ViewLoader) ✅ TQ-N-W21 (seitenförmiges Skeleton: Hero-Kopf + 6-Karten-Raster, .red-skeleton, role=status/aria-busy)
 73. ⚡ EmptyState-Komponente konsequent nutzen
 74. ⚡ Toast: Icon je Typ (Erfolg/Warnung/Info)
 75. ⚡ Scrollbar-Styling dezent + konsistent ✅ TQ-N-W6 existiert (index.css: scrollbar-width thin + ::-webkit-scrollbar)

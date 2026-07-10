@@ -33,16 +33,21 @@ export function ViewLoader() {
     );
   }
 
+  // neu #72: seitenförmiges Skeleton statt Spinner — die künftige Struktur
+  // (Hero-Kopf + Karten-Raster) deutet sich an, wirkt schneller & ruhiger.
   return (
-    <div className="red-view-loader" role="status" aria-live="polite" aria-busy="true">
-      <span className="red-view-loader-ring" aria-hidden="true" />
-      {/* Skeleton-Zeilen: die Seite „deutet sich an", statt nur zu drehen */}
-      <div aria-hidden="true" style={{ display: "grid", gap: 8, width: "min(420px, 80vw)", marginTop: 14 }}>
-        {[80, 100, 60].map((b, i) => (
-          <span key={i} className="red-skeleton" style={{ width: `${b}%`, height: i === 0 ? 22 : 12 }} />
+    <div role="status" aria-live="polite" aria-busy="true" aria-label="Bereich lädt"
+      style={{ width: "min(960px, 94vw)", margin: "0 auto", padding: "8px 2px" }} data-e2e="view-skeleton">
+      {/* Hero-Kopf */}
+      <span className="red-skeleton" style={{ display: "block", width: "42%", height: 30, marginBottom: 10 }} />
+      <span className="red-skeleton" style={{ display: "block", width: "66%", height: 14, marginBottom: 24 }} />
+      {/* Karten-Raster */}
+      <div aria-hidden="true" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12 }}>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <span key={i} className="red-skeleton" style={{ height: 108, borderRadius: 14 }} />
         ))}
       </div>
-      <span className="red-view-loader-text">Lädt…</span>
+      <span className="red-view-loader-text" style={{ display: "block", textAlign: "center", marginTop: 18, opacity: 0.6 }}>Lädt…</span>
     </div>
   );
 }

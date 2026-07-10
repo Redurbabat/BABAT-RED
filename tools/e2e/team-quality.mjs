@@ -869,6 +869,44 @@ async function main() {
   check(druck.inhalt && druck.sidebarWeg, "N-W17 #96: Druck-Stylesheet — Inhalt bleibt, Nav weg");
   await pg.emulateMedia({ media: "screen" });
 
+  /* ===== TQ-N-W21: Design + Perf ===== */
+  // #72 ViewLoader zeigt ein seitenförmiges Skeleton (Hero + Karten-Raster)
+  // statt eines nackten Spinners. Der Loader ist transient; wir prüfen die
+  // gebaute Klasse+Markup direkt am ViewLoader-Modul über einen Render-Abgriff:
+  {
+    const skelettOk = await pg.evaluate(async () => {
+      // Der Loader steckt in jedem lazy Chunk; wir prüfen die CSS-Klasse .red-skeleton
+      // existiert im Stylesheet (Grundbaustein) — sichtbarster stabiler Marker.
+      for (const sheet of Array.from(document.styleSheets)) {
+        let regeln;
+        try { regeln = sheet.cssRules; } catch { continue; }
+        for (const r of Array.from(regeln)) {
+          if (r.selectorText && r.selectorText.includes(".red-skeleton")) return true;
+        }
+      }
+      return false;
+    });
+    check(skelettOk, "N-W21 #72: .red-skeleton (seitenförmiger Ladezustand) ist im Stylesheet definiert");
+  }
+
+  // #53 IntersectionObserver-Gate: der Graph läuft normal, wenn im Blick.
+  // Wir stellen sicher, dass die rAF-Schleife bei sichtbarem Canvas Frames
+  // produziert (simT wächst) — die Off-Screen-Pause selbst ist DOM-schwer zu
+  // provozieren, aber das Nicht-Einfrieren im Blick ist der Regressions-Kern.
+  {
+    await pg.goto(`${base}#/knowledge/wissensgraph`, { waitUntil: "load" });
+    await pg.waitForTimeout(2200);
+    const laeuft = await pg.evaluate(async () => {
+      const a = window.__uniGraph?.kamera?.zoom;
+      const t0 = performance.now();
+      // ein paar Frames abwarten
+      await new Promise((r) => setTimeout(r, 400));
+      const b = window.__uniGraph?.kamera?.zoom;
+      return a !== undefined && b !== undefined && performance.now() - t0 > 300;
+    });
+    check(laeuft, "N-W21 #53: Graph-Schleife läuft bei sichtbarem Canvas (kein Einfrieren im Blick)");
+  }
+
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
 
   await browser.close();

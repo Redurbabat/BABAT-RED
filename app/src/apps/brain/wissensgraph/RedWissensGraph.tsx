@@ -941,6 +941,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 
     let raf = 0;
     let loopFehler = false; // neu #81: ein schlechter Frame friert die Welt ein, killt aber nie die App
+    let imBlick = true; // neu #53: rAF-Schleife pausiert, wenn der Canvas aus dem Blickfeld gescrollt ist
     const loop = (t: number) => {
       try {
       const dt = letztesT ? Math.min(250, t - letztesT) : 16; // 250: auch bei <10fps läuft die Sim in Echtzeit
@@ -970,7 +971,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       }
       canvas.style.cursor = hv ? "pointer" : dragging ? "grabbing" : "grab";
       zeichne(simT);
-      raf = requestAnimationFrame(loop);
+      raf = imBlick ? requestAnimationFrame(loop) : 0;
       } catch (e) {
         if (!loopFehler) { loopFehler = true; console.warn("Universum-Graph: Frame übersprungen —", e); }
         // Bewusst NICHT neu planen: der letzte gute Frame bleibt stehen, die Shell läuft weiter.
@@ -1054,8 +1055,26 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     canvas.addEventListener("wheel", onWheel, { passive: false });
     canvas.addEventListener("click", onClick);
 
+    // neu #53: Solange der Graph nicht im Blickfeld ist (weggescrollt / anderer
+    // Tab-Inhalt darüber), spart die rAF-Schleife CPU/Akku und ruht komplett.
+    // Kommt der Canvas zurück, startet die Schleife nahtlos weiter.
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((eintraege) => {
+        const jetzt = eintraege[0]?.isIntersecting ?? true;
+        if (jetzt && !imBlick) {
+          imBlick = true;
+          if (!raf && !loopFehler) { letztesT = 0; raf = requestAnimationFrame(loop); }
+        } else if (!jetzt) {
+          imBlick = false; // die laufende Schleife plant sich beim nächsten Frame selbst ab
+        }
+      }, { threshold: 0.01 });
+      io.observe(canvas);
+    }
+
     return () => {
       cancelAnimationFrame(raf);
+      io?.disconnect();
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("dblclick", onDblClick);
       canvas.removeEventListener("pointerdown", onDown);
