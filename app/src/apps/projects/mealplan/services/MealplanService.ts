@@ -97,3 +97,42 @@ export function naechsterFreierTag(db: DB, horizont = 14, heute = new Date()): s
   }
   return null;
 }
+
+/* ===== Standard-Woche (500er #344): Vorlage speichern & anwenden =====
+ * Annahme: „Wochenplan-Vorlage" meint den MEALPLAN — der Lern-Wochenplan
+ * (projects/wochenplan) ist REIN abgeleitet und braucht keine Vorlage. */
+
+export function speichereStandardWoche(heute = new Date()) {
+  return (db: DB) => {
+    const plan = lesePlan(db);
+    const r = ros(db);
+    const std: Record<number, string> = {};
+    for (const t of wochenTage(heute)) {
+      const rezeptId = plan[t.datum];
+      if (rezeptId) {
+        const [y, m, d] = t.datum.split("-").map(Number);
+        std[new Date(y, m - 1, d).getDay()] = rezeptId;
+      }
+    }
+    r.mealplanStandard = std;
+  };
+}
+
+export function leseStandardWoche(db: DB): Record<number, string> {
+  const r = leseRedOs(db);
+  return r.mealplanStandard && typeof r.mealplanStandard === "object" ? r.mealplanStandard : {};
+}
+
+/** Standard-Woche auf die aktuelle Woche anwenden — füllt NUR leere Tage. */
+export function wendeStandardWocheAn(heute = new Date()) {
+  return (db: DB) => {
+    const std = leseStandardWoche(db);
+    const plan = planInPlace(db);
+    for (const t of wochenTage(heute)) {
+      if (plan[t.datum]) continue;
+      const [y, m, d] = t.datum.split("-").map(Number);
+      const rezeptId = std[new Date(y, m - 1, d).getDay()];
+      if (rezeptId) plan[t.datum] = rezeptId;
+    }
+  };
+}

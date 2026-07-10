@@ -368,21 +368,21 @@
 333. ⚡ Auto: Tankstellen-Preis-Feld fürs Fahrtenbuch (manuell) ✅ TA-W12 (Preis/l live abgeleitet)
 334. 🏗 Auto: Service-Historie als Zeitachse ✅ TA-W12
 335. ⚡ Reisen: Packliste-Vorlagen (Sommer/Winter/Baustelle) ✅ W17
-336. ⚡ Reisen: Countdown + Wetter-Ziel (open-meteo wenn 📡 an)
-337. 🏗 Projekte-Board: einfaches Kanban für private Projekte (Muster Notiz-Kanban)
+336. ⚡ Reisen: Countdown + Wetter-Ziel (open-meteo wenn 📡 an) ✅ TA-W14 (Countdown existierte; Ziel-Wetter via open-meteo wenn 📡 an)
+337. 🏗 Projekte-Board: einfaches Kanban für private Projekte (Muster Notiz-Kanban) ✅ TA-W14 (neues Modul projects/board)
 338. ⚡ Kontakte: „zuletzt gemeldet"-Feld + Erinnerung „mal wieder anrufen" ✅ TA-W12
 339. ⚡ Kontakte: Geburtstags-Sync in Kalender ✅ (prüfen) + WhatsApp-Link (wa.me) ✅ W17 (WhatsApp-Link; Geburtstags-Sync existierte)
 340. 🏗 Dokumente: Ablaufdaten (ID/Pass) mit 90-Tage-Warnung ✅ TA-W12
 341. ⚡ Werkstatt/Baustelle: Stunden-Schnellerfassung Widget ✅ TA-W13 (Dashboard-Widget mit Stempel-Uhr)
 342. ⚡ Baustelle: Foto-Notiz per URL + Bautagebuch-Vorlage ✅ TA-W13
 343. 🏗 Material-Liste je Baustelle (Menge/Einheit/erledigt) ✅ TA-W13
-344. ⚡ Wochenplan: Vorlage „Standard-Woche" kopieren
+344. ⚡ Wochenplan: Vorlage „Standard-Woche" kopieren ✅ TA-W14 (Mealplan-Standard-Woche — Lern-Wochenplan ist rein abgeleitet)
 345. ⚡ Mealplan: Restessen-Tag-Marker ✅ W17
 346. 🏗 Business/CRM: Follow-up-Fälligkeiten als Badge ✅ TA-W13
 347. ⚡ Content-Plan: Plattform-Chips (YT/IG/TikTok) filterbar ✅ TA-W13
 348. ⚡ Fokus: Pomodoro-Zähler heute im Widget ✅ TA-W13 (Pomodoro-Timer im Fokus + Widget)
-349. 🔮 Barcode-Scan für Inventar (BarcodeDetector API, Chromium-only — Entscheid)
-350. ⚡ Alltag-Home: „Was steht an"-Sammelkarte über alle Alltagsmodule
+349. 🔮 Barcode-Scan für Inventar (BarcodeDetector API, Chromium-only — Entscheid) 🔮 Entscheid offen (BarcodeDetector Chromium-only) — dokumentiert TA-W14
+350. ⚡ Alltag-Home: „Was steht an"-Sammelkarte über alle Alltagsmodule ✅ TA-W14
 
 ## O · Gewohnheiten, Ziele & Gamification (351–375)
 351. ⚡ Gewohnheit: beste Serie (Rekord) anzeigen ✅ existiert (🏆 Best-Zeile)

@@ -232,6 +232,7 @@ export type TabId =
   | "module"
   | "reisen"
   | "business"
+  | "board"
   | "wordgalaxy"
   | "mealplan"
   | "contentplan"
@@ -433,6 +434,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   module: "settings",
   reisen: "atlas",
   business: "projects",
+  board: "projects",
   wordgalaxy: "learning",
   mealplan: "alltag",
   contentplan: "projects",

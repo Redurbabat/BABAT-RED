@@ -248,6 +248,7 @@ const VALID_TABS: TabId[] = [
   "module",
   "reisen",
   "business",
+  "board",
   "wordgalaxy",
   "mealplan",
   "contentplan",

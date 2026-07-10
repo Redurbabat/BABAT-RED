@@ -6,6 +6,8 @@ import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { TiltCard } from "../components/wow/TiltCard";
 import { WowOverview } from "../components/wow/WowOverview";
 import { berechneHealthOs } from "../apps/health/gesundheit/services/HealthOsService";
+import { leseReisen } from "../apps/home/reisen/services/ReisenService";
+import { langeNichtGemeldet } from "../apps/projects/kontakte/services/KontakteService";
 import type { TabId } from "./redOsSpaces";
 
 type SpaceDashboardProps = {
@@ -194,6 +196,22 @@ export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   const [db] = useDB();
   const offeneEinkaeufe = db.einkaufsliste.filter((item) => !item.done).length;
   const anstehend = db.erinnerungen.filter((erinnerung) => !erinnerung.erledigt).length;
+
+  // „Was steht an"-Sammelkarte (500er #350): über alle Alltagsmodule, rein abgeleitet
+  const jetzt = Date.now();
+  const erinnerungenFaellig = db.erinnerungen.filter((e) => !e.erledigt && e.zeit <= jetzt).length;
+  const materialOffen = (db.baustellenMaterial || []).filter((m) => !m.erledigt).length;
+  const naechsteReise = leseReisen(db)
+    .filter((r) => r.von && r.von >= iso(new Date()))
+    .sort((a, b) => a.von.localeCompare(b.von))[0];
+  const meldeKontakte = langeNichtGemeldet(db.kontakte).length;
+  const stehtAn: { ico: string; text: string; tab: TabId }[] = [
+    ...(offeneEinkaeufe > 0 ? [{ ico: "🛒", text: `${offeneEinkaeufe} Artikel auf der Einkaufsliste`, tab: "einkaufsliste" as TabId }] : []),
+    ...(erinnerungenFaellig > 0 ? [{ ico: "🔔", text: `${erinnerungenFaellig} Erinnerung${erinnerungenFaellig === 1 ? "" : "en"} fällig`, tab: "erinnerungen" as TabId }] : []),
+    ...(materialOffen > 0 ? [{ ico: "🧱", text: `${materialOffen} Material-Posten für die Baustelle offen`, tab: "baustelle" as TabId }] : []),
+    ...(naechsteReise ? [{ ico: "✈️", text: `${naechsteReise.titel} in ${Math.max(0, Math.round((Date.parse(naechsteReise.von) - jetzt) / 86400000))} Tagen`, tab: "reisen" as TabId }] : []),
+    ...(meldeKontakte > 0 ? [{ ico: "👋", text: `${meldeKontakte} Kontakt${meldeKontakte === 1 ? "" : "e"} lange nichts gehört`, tab: "kontakte" as TabId }] : []),
+  ];
   const module = [
     { tab: "einkaufsliste" as TabId, label: "Einkaufsliste", detail: `${offeneEinkaeufe} offen` },
     { tab: "erinnerungen" as TabId, label: "Erinnerungen", detail: `${anstehend} offen` },
@@ -220,6 +238,22 @@ export function AlltagSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
         { label: "Kontakte", value: `${db.kontakte.length}`, detail: "gespeichert", accent: "#7dd3fc", ico: "👥", tab: "kontakte" },
       ]}
     >
+      {stehtAn.length > 0 && (
+        <>
+          <h3 className="wow-section-title" style={{ marginTop: 24 }}>📌 Was steht an</h3>
+          <TiltCard intensity={6} glow={false}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }} data-e2e="steht-an">
+              {stehtAn.map((p) => (
+                <button key={p.text} onClick={() => onNavigate(p.tab)}
+                  style={{ display: "flex", gap: 8, alignItems: "center", background: "none", border: "none", cursor: "pointer", textAlign: "left", color: "inherit", fontSize: 13, padding: "4px 0" }}>
+                  <span>{p.ico}</span><span>{p.text}</span><span style={{ marginLeft: "auto", opacity: 0.5 }}>›</span>
+                </button>
+              ))}
+            </div>
+          </TiltCard>
+        </>
+      )}
+
       <h3 className="wow-section-title" style={{ marginTop: 24 }}>🧩 Alle Module</h3>
       <div className="wow-grid cols-3 wow-scene">
         {module.map((item) => (

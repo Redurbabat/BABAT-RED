@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 71 / 400
+## Zähler: 75 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -165,3 +165,15 @@ Bereich M damit abgearbeitet (#301/#302/#304/#305/#308/#310/#311/#313/#315/#316/
 | — | Kuratiert: Baustelle €→CHF | Spesen-Anzeigen auf formatCHF umgestellt |
 
 Neue Widgets NUR additiv in STANDARD registriert (an:false — Nutzer schaltet zu; Selbstheilung ergänzt sie in bestehenden Configs).
+
+### TA-W14 — Alltag IV: Board, Reisen, Standard-Woche, Sammelkarte (4 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 336 | Reisen: Countdown + Ziel-Wetter | Countdown existierte (tageBis); NEU `ReiseWetter.tsx`: open-meteo Geocoding+Forecast fürs Reiseziel, NUR bei 📡-Live-Schalter (Muster WetterWidget), ehrliche Fallbacks |
+| 337 | Projekte-Board (Kanban) | NEUES Modul `projects/board` (RedBoard + BoardService, redOs.projektBoard additiv, Spalten Idee/Laufend/Wartet/Fertig); volle 6-Punkt-Verdrahtung (TabId, Router, moduleRegistry+Vorhaben-Gruppe, Nav, E2E-Route) |
+| 344 | Standard-Woche kopieren | Annahme: gemeint ist der MEALPLAN (Lern-Wochenplan ist rein abgeleitet). `speichereStandardWoche`/`wendeStandardWocheAn` (füllt nur leere Tage), redOs.mealplanStandard additiv |
+| 350 | Alltag-Home „Was steht an" | Sammelkarte im AlltagSpaceDashboard: Einkäufe, fällige Erinnerungen, Baustellen-Material, nächste Reise, Melde-Kontakte — je 1 Klick zum Modul |
+
+#349 (Barcode-Scan) bleibt 🔮 Entscheid: BarcodeDetector ist Chromium-only — braucht Nutzer-Freigabe.
+Bereich N damit abgearbeitet. E2E-Suite läuft jetzt mit 33 Tabs (Route projects/board ergänzt).

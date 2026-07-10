@@ -609,6 +609,12 @@ export interface RedOs {
   /** 💼 RED Business (Blueprint SPC-013) — CRM light: Kunden, Angebote,
    * Pipeline. Additiv/optional; selbstheilend im BusinessService. */
   kunden?: Kunde[];
+  /** 🗂 Projekte-Board (500er #337, additiv): einfaches Kanban für private
+   * Vorhaben — Muster Notiz-/Content-Kanban. */
+  projektBoard?: BoardKarte[];
+  /** 🍽 Standard-Woche fürs Mealplan (500er #344, additiv): Wochentag
+   * (getDay 0–6) → Rezept-ID. */
+  mealplanStandard?: Record<number, string>;
   /** 🍽 RED Wochenplan (Blueprint SPC-011) — Mahlzeitenplan: ISO-Datum →
    * Rezept-ID. Additiv/optional; selbstheilend im WochenplanService. */
   mealplan?: Record<string, string>;
@@ -697,6 +703,14 @@ export interface ContentIdee {
   status: "idee" | "geplant" | "produziert" | "veroeffentlicht";
   datum: string;       // geplantes ISO-Datum oder ""
   notiz: string;
+}
+
+/** 🗂 Karte auf dem Projekte-Board (500er #337). */
+export interface BoardKarte {
+  id: string;
+  titel: string;
+  spalte: "idee" | "laufend" | "wartet" | "fertig";
+  notiz?: string;
 }
 
 /** 💼 Ein Kunde/Lead im CRM (Blueprint SPC-013, ohne KI). */

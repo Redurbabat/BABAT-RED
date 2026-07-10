@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { wochenTage, lesePlan, setzeMahlzeit, zutatenAufListe, zutatenZeilen, leseTagesNotizen, setzeTagesNotiz } from "./services/MealplanService";
+import { wochenTage, lesePlan, setzeMahlzeit, zutatenAufListe, zutatenZeilen, leseTagesNotizen, setzeTagesNotiz, speichereStandardWoche, leseStandardWoche, wendeStandardWocheAn } from "./services/MealplanService";
 
 const AKZENT = "#4ade80";
 
@@ -22,7 +22,16 @@ export function RedMealplan({ showToast, onNavigate }: { showToast: (m: string) 
             <h1 style={{ margin: 0, fontSize: 24 }}>🍽 RED Mealplan</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>Wochenplan aus deinen Rezepten — Zutaten mit 1 Klick auf die Einkaufsliste.</div>
           </div>
-          <button className="wow-btn" onClick={() => onNavigate("rezepte")}>🍳 Zu den Rezepten</button>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {/* Standard-Woche (500er #344) */}
+            <button className="wow-chip" title="Aktuelle Woche als Standard-Vorlage merken"
+              onClick={() => { update(speichereStandardWoche()); showToast("💾 Woche als Standard gespeichert."); }}>💾 Als Standard</button>
+            {Object.keys(leseStandardWoche(db)).length > 0 && (
+              <button className="wow-chip" title="Standard-Woche in leere Tage dieser Woche kopieren"
+                onClick={() => { update(wendeStandardWocheAn()); showToast("📋 Standard-Woche übernommen (nur leere Tage)."); }}>📋 Standard übernehmen</button>
+            )}
+            <button className="wow-btn" onClick={() => onNavigate("rezepte")}>🍳 Zu den Rezepten</button>
+          </div>
         </div>
 
         {rezepte.length === 0 ? (

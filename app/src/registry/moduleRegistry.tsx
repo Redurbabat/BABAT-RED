@@ -153,6 +153,7 @@ const RedReisen = lazy(() => import("../apps/home/reisen/RedReisen").then((m) =>
 const RedBusiness = lazy(() => import("../apps/projects/business/RedBusiness").then((m) => ({ default: m.RedBusiness })));
 const RedWordGalaxy = lazy(() => import("../apps/learning/wordgalaxy/RedWordGalaxy").then((m) => ({ default: m.RedWordGalaxy })));
 const RedMealplan = lazy(() => import("../apps/projects/mealplan/RedMealplan").then((m) => ({ default: m.RedMealplan })));
+const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
 const RedCreator = lazy(() => import("../apps/projects/creator/RedCreator").then((m) => ({ default: m.RedCreator })));
 const RedLeistung = lazy(() => import("../apps/settings/leistung/RedLeistung").then((m) => ({ default: m.RedLeistung })));
 const RedTradingJournal = lazy(() => import("../apps/finance/journal/RedTradingJournal").then((m) => ({ default: m.RedTradingJournal })));
@@ -285,6 +286,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   business: (c) => <RedBusiness showToast={c.showToast} />,
   wordgalaxy: (c) => <RedWordGalaxy onNavigate={c.navigate} />,
   mealplan: (c) => <RedMealplan showToast={c.showToast} onNavigate={c.navigate} />,
+  board: (c) => <RedBoard showToast={c.showToast} />,
   contentplan: (c) => <RedCreator showToast={c.showToast} />,
   leistung: () => <RedLeistung />,
   tradingjournal: (c) => <RedTradingJournal showToast={c.showToast} />,
@@ -484,6 +486,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   vorhaben: (c) => (
     <LernGruppe titel="Vorhaben" icon="🏗" ctx={c} merkKey="vorhaben" tabs={[
       { tab: "baustelle", label: "Baustelle", icon: "🏗" },
+      { tab: "board", label: "Projekte-Board", icon: "🗂" },
       { tab: "business", label: "Business", icon: "💼" },
       { tab: "contentplan", label: "Content", icon: "🎥" },
       { tab: "inventar", label: "Inventar", icon: "📦" },

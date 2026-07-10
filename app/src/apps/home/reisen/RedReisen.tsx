@@ -5,14 +5,16 @@ import {
   alleReiseStatus, neueReise, toggleCheck, fuegeCheckHinzu, fuegePackVorlageHinzu,
   fuegeAusgabeHinzu, fuegeJournalHinzu, loescheReise, PACKLISTEN_VORLAGEN, type ReiseStatus,
 } from "./services/ReisenService";
+import { ReiseWetter } from "./ReiseWetter";
 
 const AKZENT = "#22d3ee";
 const LEER = { titel: "", ziel: "", von: "", bis: "", budget: 0 };
 
-function ReiseKarte({ s, update, showToast }: {
+function ReiseKarte({ s, update, showToast, live }: {
   s: ReiseStatus;
   update: (m: (db: import("../../../database/schema").DB) => void) => void;
   showToast: (m: string) => void;
+  live: boolean;
 }) {
   const { r } = s;
   const [tab, setTab] = useState<"pack" | "budget" | "journal">("pack");
@@ -28,6 +30,7 @@ function ReiseKarte({ s, update, showToast }: {
           <div style={{ fontSize: 11.5, opacity: 0.65 }}>
             {r.ziel}{r.von ? ` · ${r.von}${r.bis ? " – " + r.bis : ""}` : ""}{label ? ` · ${label}` : ""} · 🎒 {s.packQuote}
             {r.budget > 0 ? ` · 💰 ${s.ausgegeben.toLocaleString("de-CH")}/${r.budget.toLocaleString("de-CH")} CHF (${s.budgetPct} %)` : ""}
+            {" "}{!s.vorbei && <ReiseWetter reise={r} live={live} />}
           </div>
         </div>
         <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }}
@@ -147,7 +150,7 @@ export function RedReisen({ showToast }: { showToast: (m: string) => void }) {
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {status.map((s) => <ReiseKarte key={s.r.id} s={s} update={update} showToast={showToast} />)}
+            {status.map((s) => <ReiseKarte key={s.r.id} s={s} update={update} showToast={showToast} live={!!db.atlas?.liveDaten} />)}
           </div>
         )}
       </div>
