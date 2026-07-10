@@ -3121,3 +3121,11 @@ html {
   transition: top 0.15s ease;
 }
 .red-skip-link:focus { top: 0; outline: 2px solid #fff; }
+
+/* 🖼 Explorer Bild-Modus — Leben in der Szene (RED_TOOLS_100 Welle 1). */
+@media (prefers-reduced-motion: no-preference) {
+  .red-bild-illu { animation: redBildFloat 6.5s ease-in-out infinite; }
+  [data-e2e="bild-szene"] .bu-horizon { animation: redBuPulse 5s ease-in-out infinite; transform-origin: 200px 150px; }
+}
+@keyframes redBildFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes redBuPulse { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
