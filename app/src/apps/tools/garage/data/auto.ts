@@ -138,8 +138,9 @@ ${[116, 300].map((cx) => `
 <circle cx="330" cy="150" r="4" fill="none" stroke="#7c1414" stroke-width="1" opacity="0.6"/>
 <!-- Antenne (Haifisch) -->
 <path d="M258,92 q6,-2 10,4 q-6,1 -10,-1 Z" fill="#8f1a1a"/>
-<!-- Auspuff-Endrohr -->
+<!-- Auspuff-Endrohr + Abgas-Puff -->
 <ellipse cx="360" cy="180" rx="4" ry="3" fill="#3a3a40" stroke="#c9ced6" stroke-width="1.2"/>
+<g fill="#9aa4b1"><circle class="red-puff" cx="368" cy="180" r="3"/><circle class="red-puff2" cx="368" cy="179" r="4"/></g>
 <!-- Lack-Reflex-Streifen -->
 <path d="M70,142 L300,138" stroke="url(#sheen)" stroke-width="3" opacity="0.7"/>
 <!-- gg Vordergrund-Kleinkram (vor dem Auto) -->

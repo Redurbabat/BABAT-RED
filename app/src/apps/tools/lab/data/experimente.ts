@@ -76,7 +76,7 @@ const LAB_SVG = `
   <circle cx="66" cy="118" r="3.5" fill="#ffffff" opacity="0.3"/><circle cx="78" cy="112" r="4.5" fill="#ffffff" opacity="0.28"/><circle cx="72" cy="104" r="3" fill="#ffffff" opacity="0.22"/>
   <g stroke="#2f6b40" stroke-width="0.9" opacity="0.55"><line x1="83" y1="185" x2="89" y2="185"/><line x1="82" y1="189" x2="89" y2="189"/><line x1="83" y1="193" x2="89" y2="193"/></g>
   <path d="M63,168 L61,192" stroke="url(#lglas)" stroke-width="3" fill="none" opacity="0.75"/>
-  <g fill="url(#lblase)"><circle cx="66" cy="191" r="2.4"/><circle cx="74" cy="186" r="1.8"/><circle cx="82" cy="192" r="2"/><circle cx="70" cy="183" r="1.4"/><circle cx="78" cy="189" r="1.5"/></g>
+  <g fill="url(#lblase)" style="transform-box:view-box"><g class="red-bubble"><circle cx="66" cy="191" r="2.4"/><circle cx="82" cy="192" r="2"/></g><g class="red-bubble2"><circle cx="74" cy="186" r="1.8"/><circle cx="70" cy="183" r="1.4"/></g><g class="red-bubble3"><circle cx="78" cy="189" r="1.5"/></g></g>
   <!-- Kristall: Facetten + Glanz -->
   <g stroke="#d1fae5" stroke-width="0.7" opacity="0.7"><line x1="120" y1="168" x2="116" y2="188"/><line x1="120" y1="168" x2="125" y2="186"/><line x1="115" y1="178" x2="126" y2="178"/><line x1="134" y1="176" x2="131" y2="190"/></g>
   <polygon points="120,168 123,176 120,180 117,176" fill="#ecfdf5" opacity="0.55"/>

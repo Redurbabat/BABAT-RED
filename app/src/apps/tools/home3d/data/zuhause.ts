@@ -38,8 +38,8 @@ const HOME_SVG = `
 <g stroke="#fcd34d" stroke-width="2" stroke-linecap="round" opacity="0.6">${Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return `<line x1="${(52 + Math.cos(a) * 21).toFixed(1)}" y1="${(48 + Math.sin(a) * 21).toFixed(1)}" x2="${(52 + Math.cos(a) * 28).toFixed(1)}" y2="${(48 + Math.sin(a) * 28).toFixed(1)}"/>`; }).join("")}</g>
 <circle cx="52" cy="48" r="13" fill="url(#hhSun)"/>
 <!-- Wolken -->
-<g fill="#ffffff" opacity="0.9"><ellipse cx="120" cy="50" rx="20" ry="11"/><ellipse cx="136" cy="46" rx="14" ry="11"/><ellipse cx="104" cy="54" rx="13" ry="9"/></g>
-<g fill="#ffffff" opacity="0.82"><ellipse cx="342" cy="42" rx="22" ry="11"/><ellipse cx="358" cy="38" rx="13" ry="10"/><ellipse cx="326" cy="46" rx="12" ry="8"/></g>
+<g class="red-drift" fill="#ffffff" opacity="0.9"><ellipse cx="120" cy="50" rx="20" ry="11"/><ellipse cx="136" cy="46" rx="14" ry="11"/><ellipse cx="104" cy="54" rx="13" ry="9"/></g>
+<g class="red-drift" fill="#ffffff" opacity="0.82"><ellipse cx="342" cy="42" rx="22" ry="11"/><ellipse cx="358" cy="38" rx="13" ry="10"/><ellipse cx="326" cy="46" rx="12" ry="8"/></g>
 <g fill="#ffffff" opacity="0.68"><ellipse cx="372" cy="104" rx="15" ry="8"/><ellipse cx="383" cy="100" rx="10" ry="7"/></g>
 <!-- Voegel -->
 <g stroke="#475569" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.7"><path d="M150 74 q5 -5 10 0 q5 -5 10 0"/><path d="M178 90 q4 -4 8 0 q4 -4 8 0"/><path d="M120 96 q4 -4 8 0 q4 -4 8 0"/></g>
@@ -70,7 +70,7 @@ const HOME_SVG = `
   <!-- Schornstein + Rauch -->
   <rect x="252" y="76" width="16" height="40" fill="#7a4a34" stroke="#3f2a1a" stroke-width="1.5"/>
   <rect x="248" y="72" width="24" height="8" rx="1" fill="#5e3a22"/>
-  <g fill="#cbd5e1"><circle cx="260" cy="64" r="4" opacity="0.5"/><circle cx="266" cy="55" r="5" opacity="0.4"/><circle cx="273" cy="45" r="6" opacity="0.28"/></g>
+  <g fill="#cbd5e1"><circle class="red-smoke" cx="260" cy="64" r="4"/><circle class="red-smoke2" cx="266" cy="55" r="5"/><circle class="red-smoke3" cx="273" cy="45" r="6"/></g>
   <rect x="80" y="142" width="240" height="110" fill="url(#wand2)" stroke="#c9a58c" stroke-width="2"/>
   <!-- Raum-Innenlicht -->
   <rect x="84" y="146" width="112" height="50" fill="url(#raum)" opacity="0.75"/><rect x="204" y="146" width="112" height="50" fill="url(#raum)" opacity="0.75"/>

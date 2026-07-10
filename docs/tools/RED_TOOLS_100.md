@@ -30,14 +30,14 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 ## B. Bewegung / Leben in den Szenen
 21. ⚡🖼 Drohne: Rotoren drehen ✅ W2
 22. ⚡🖼 Engineer: Zahnräder drehen (gegenläufig) ✅ W2
-23. ⚡🖼 Engineer: Turbine dreht
+23. ⚡🖼 Engineer: Turbine dreht ✅ W4 (untere Zahnrad-Grafik)
 24. ⚡🖼 Electric: LED blinkt sanft ✅ W2
-25. ⚡🖼 Lab: Blasen steigen auf
-26. ⚡🖼 Home: Schornstein-Rauch zieht
-27. ⚡🖼 Garage: Auspuff-Abgas-Puff
+25. ⚡🖼 Lab: Blasen steigen auf ✅ W4
+26. ⚡🖼 Home: Schornstein-Rauch zieht ✅ W4
+27. ⚡🖼 Garage: Auspuff-Abgas-Puff ✅ W4
 28. ⚡🖼 Robotics: Augen-Glow atmet
 29. ⚡🖼 Builder: Kran-Last schaukelt
-30. ⚡🖼 Drohne/Home: Wolken driften
+30. ⚡🖼 Home: Wolken driften ✅ W4
 
 ## C. Lern-Integration
 31. 🎓 Selbst-Check je Bauteil aus dessen Fakten (Werte verdeckt, antippen deckt auf) ✅ W3

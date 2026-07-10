@@ -3136,8 +3136,23 @@ html {
   [data-e2e="bild-szene"] .red-spin-r { animation: redSpin 5s linear infinite reverse; }
   [data-e2e="bild-szene"] .red-spin-fast { animation: redSpin 1.4s linear infinite; }
   [data-e2e="bild-szene"] .red-blink { animation: redBlink 1.8s ease-in-out infinite; }
-  [data-e2e="bild-szene"] .red-drift { animation: redDrift 9s ease-in-out infinite alternate; }
+  [data-e2e="bild-szene"] .red-drift { transform-box: view-box; animation: redDrift 9s ease-in-out infinite alternate; }
 }
 @keyframes redSpin { to { transform: rotate(360deg); } }
 @keyframes redBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 @keyframes redDrift { from { transform: translateX(-6px); } to { transform: translateX(10px); } }
+
+/* 🌫 Explorer Bild-Modus — weitere Bewegung (RED_TOOLS_100 Welle 4). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-e2e="bild-szene"] .red-bubble { transform-box: view-box; animation: redBubble 3.2s ease-in infinite; }
+  [data-e2e="bild-szene"] .red-bubble2 { transform-box: view-box; animation: redBubble 3.2s ease-in 1.1s infinite; }
+  [data-e2e="bild-szene"] .red-bubble3 { transform-box: view-box; animation: redBubble 3.2s ease-in 2.1s infinite; }
+  [data-e2e="bild-szene"] .red-smoke { transform-box: view-box; animation: redSmoke 4.5s ease-out infinite; }
+  [data-e2e="bild-szene"] .red-smoke2 { transform-box: view-box; animation: redSmoke 4.5s ease-out 1.5s infinite; }
+  [data-e2e="bild-szene"] .red-smoke3 { transform-box: view-box; animation: redSmoke 4.5s ease-out 3s infinite; }
+  [data-e2e="bild-szene"] .red-puff { transform-box: view-box; animation: redPuff 2.6s ease-out infinite; }
+  [data-e2e="bild-szene"] .red-puff2 { transform-box: view-box; animation: redPuff 2.6s ease-out 1.3s infinite; }
+}
+@keyframes redBubble { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.85; } 100% { transform: translateY(-26px); opacity: 0; } }
+@keyframes redSmoke { 0% { transform: translateY(0) scale(0.7); opacity: 0; } 25% { opacity: 0.55; } 100% { transform: translateY(-26px) scale(1.3); opacity: 0; } }
+@keyframes redPuff { 0% { transform: translateX(0) scale(0.6); opacity: 0; } 30% { opacity: 0.5; } 100% { transform: translateX(-22px) scale(1.2); opacity: 0; } }
