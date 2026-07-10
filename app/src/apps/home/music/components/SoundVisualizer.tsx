@@ -24,6 +24,7 @@ export function SoundVisualizer({ akzent }: { akzent: string }) {
           {chip("kugel", "🔮 Kugel")}
           {chip("balken", "📊 Balken")}
           {chip("eq", "🎚 EQ")}
+          {chip("kassette", "📼 Tape")}
           <button className="wow-chip" style={{ fontSize: 10.5 }} title="Vollbild" data-e2e="vis-vollbild" onClick={() => setOverlay("vollbild")}>⛶</button>
           <button className="wow-chip" style={{ fontSize: 10.5 }} title="Screensaver (mit Uhr)" data-e2e="vis-screensaver" onClick={() => setOverlay("screensaver")}>🌙</button>
         </span>

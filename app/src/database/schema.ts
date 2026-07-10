@@ -460,6 +460,9 @@ export interface MusicState {
   fokusMinuten?: Record<string, number>; // #51: ISO-Datum → Minuten mit Lern-Klang (Kappe ~180 Tage)
   /* 🎵 Welle 2 (additiv): */
   nachtLeiser?: boolean; // #88: abends (21–7 Uhr) leiser starten — Opt-in, Standard AUS
+  /* 🎵 Welle 3 (additiv): */
+  klangNutzung?: Record<string, number>; // #83: Klang-Id → Anzahl Starts (Höranalyse)
+  klangVerlauf?: { klang: string; zeit: string }[]; // #15: „Gerade eben gespielt" (Kappe 10)
 }
 
 export interface RedOs {
