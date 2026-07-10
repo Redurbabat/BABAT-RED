@@ -242,6 +242,7 @@ export type TabId =
   | "audionotiz"
   | "schaltsim"
   | "voltarena"
+  | "music"
   | "einstellungen";
 
 export type SpaceNavItem = {
@@ -444,6 +445,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   tradingjournal: "finance",
   papierkorb: "settings",
   reader: "learning",
+  music: "dashboard",
   audionotiz: "workshop",
   entscheidung: "council",
   ops: "council",

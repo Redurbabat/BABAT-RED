@@ -176,6 +176,7 @@ const RedMemoryCompression = lazy(() => import("../apps/brain/essenz/RedMemoryCo
 const RedTwin = lazy(() => import("../apps/brain/twin/RedTwin").then((m) => ({ default: m.RedTwin })));
 const RedZeitmaschine = lazy(() => import("../apps/home/zeitmaschine/RedZeitmaschine").then((m) => ({ default: m.RedZeitmaschine })));
 const RedEnergy = lazy(() => import("../apps/home/energie/RedEnergy").then((m) => ({ default: m.RedEnergy })));
+const RedMusic = lazy(() => import("../apps/home/music/RedMusic").then((m) => ({ default: m.RedMusic })));
 const RedOps = lazy(() => import("../apps/ai/ops/RedOps").then((m) => ({ default: m.RedOps })));
 const RedMax = lazy(() => import("../apps/ai/redmax/RedMax").then((m) => ({ default: m.RedMax })));
 const RedTrust = lazy(() => import("../apps/ai/trust/RedTrust").then((m) => ({ default: m.RedTrust })));
@@ -316,6 +317,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   zwilling: (c) => <RedTwin showToast={c.showToast} onNavigate={c.navigate} />,
   zeitmaschine: (c) => <RedZeitmaschine showToast={c.showToast} onNavigate={c.navigate} />,
   energie: (c) => <RedEnergy showToast={c.showToast} onNavigate={c.navigate} />,
+  music: (c) => <RedMusic showToast={c.showToast} onNavigate={c.navigate} />,
 
   documents: (c) => <DocumentsSpaceDashboard onNavigate={c.navigate} />,
   dokumente: (c) => <DokumenteView showToast={c.showToast} />,
