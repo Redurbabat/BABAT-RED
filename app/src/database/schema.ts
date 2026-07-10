@@ -483,7 +483,7 @@ export interface RedOs {
   /* 🎨 Agenten-Personalisierung (RED OS Control Center S9): Overrides je
    * Agent-ID — leere Felder = Registry-Standard bleibt. Die Registry
    * (data/agents.ts) bleibt die Quelle für Ziele/Regeln/Arbeitsweise. */
-  agentenConfig?: Record<string, { name?: string; farbe?: string; rolle?: string; stil?: string }>;
+  agentenConfig?: Record<string, { name?: string; farbe?: string; rolle?: string; stil?: string; emoji?: string }>;
   /* 🏆 RED Life Score (RED Universe Stufe 1): ein Tages-Snapshot pro Datum,
    * berechnet NUR aus lokalen App-Daten (LifeScoreService). Additiv/optional —
    * alte Backups bleiben gültig. */
@@ -722,6 +722,8 @@ export interface PromptVorlage {
   text: string;
   tags: string[];
   favorit: boolean;
+  /** 500er #379: wie oft kopiert/genutzt (additiv). */
+  nutzungen?: number;
 }
 
 /** 📦 Ein Gegenstand im Haushaltsinventar (Blueprint SPC-009). */

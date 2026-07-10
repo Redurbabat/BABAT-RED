@@ -415,13 +415,13 @@
 376. ⚡ Kontext-Vorschau vor JEDEM KI-Call („das geht raus") einheitlich
 377. ⚡ Agenten-Antworten: Kopieren+In-Notiz-Knopf überall ✅ W15
 378. 🏗 RAG: BM25 (existiert) + Universum-Nachbarn kombinieren (Hybrid-Retrieval)
-379. ⚡ Prompt-Bibliothek: Nutzungszähler + Favoriten
+379. ⚡ Prompt-Bibliothek: Nutzungszähler + Favoriten ✅ W36 (Favoriten existierten; Zähler + Sortierung neu)
 380. ⚡ KI-Ausfall-Fallback einheitlich (Vorlagen-Modus-Hinweis überall gleich)
 381. 🏗 Agenten-Gedächtnis-Editor: Fakten einsehen/löschen (Transparenz) ✅teilweise → UI
 382. ⚡ Token/Kosten-Badge live neben Senden-Knopf (Ops-Schätzung)
 383. ⚡ Chat-Export als Markdown ✅ W15
 384. 🏗 Auto-Titel für Chats (erste Frage kürzen)
-385. ⚡ Reber: „Erkläre langsamer"-Schnellchips im Chat
+385. ⚡ Reber: „Erkläre langsamer"-Schnellchips im Chat ✅ W36
 386. 🏗 Wissens-Q&A: Antwort MIT Quellen-Notiz-Links (RAG zeigt Fundstellen)
 387. ⚡ Modell-Wechsler im Chat-Kopf (kiConfig existiert → sichtbar) ✅ W15
 388. ⚡ System-Prompt-Vorschau je Agent (was weiß er über mich?) ✅ W15
@@ -435,7 +435,7 @@
 396. 🔮 Lokales Embedding-Modell (transformers.js) — Dependency-Entscheid
 397. ⚡ „Privates gesendet?"-Selbsttest-Knopf (Datenpaket-Simulation)
 398. 🏗 Wochen-KI-Report opt-in: 1 Absatz aus Wochenfilm-Daten
-399. ⚡ Agenten-Avatare (Emoji-Wahl) im Chat konsistent
+399. ⚡ Agenten-Avatare (Emoji-Wahl) im Chat konsistent ✅ W36
 400. ⚡ KI-Einstellungen: Verbindungstest mit Latenz-Anzeige ✅prüfen
 
 ## Q · RED MAX, Code & Sidecars (401–425)

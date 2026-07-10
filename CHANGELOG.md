@@ -5,6 +5,15 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 36 „KI-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📚 Prompt-Bibliothek:** Nutzungszähler beim Kopieren — meistgenutzte
+  Prompts steigen automatisch nach oben (nach Favoriten).
+- **🦁 RED-Lexis-Schnellchips** nach jeder Antwort: „Erkläre langsamer",
+  „Gib mir ein Beispiel", „Frag mich das ab".
+- **🎭 Agenten-Avatare:** eigenes Emoji je Agent im Anpassen-Panel —
+  wirkt konsistent überall, wo der Agent auftaucht.
+
 ## 500er-Welle 35 „Gewohnheiten & Ziele" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **⏭ Skip-Grund:** eine Gewohnheit heute bewusst überspringen (🤒 krank /

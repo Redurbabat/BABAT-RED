@@ -5,7 +5,7 @@ import { PortabelLeiste } from "../../../components/standard/ModulStandard";
 import { ladeJsonHerunter } from "../../../utils/portabel";
 import {
   lesePrompts, suchePrompts, fuegePromptHinzu, importiereStarter,
-  aktualisierePrompt, loeschePrompt,
+  aktualisierePrompt, loeschePrompt, zaehlePromptNutzung,
   importierePromptsJson,
 } from "./services/PromptService";
 
@@ -73,9 +73,14 @@ export function RedPrompts({ showToast }: { showToast: (m: string) => void }) {
             {liste.map((p) => (
               <div key={p.id} className="wow-card" style={{ padding: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <b style={{ fontSize: 13.5 }}>{p.favorit ? "⭐ " : ""}{p.titel}</b>
+                  <b style={{ fontSize: 13.5 }}>
+                    {p.favorit ? "⭐ " : ""}{p.titel}
+                    {/* 500er #379: Nutzungszähler */}
+                    {(p.nutzungen ?? 0) > 0 && <span style={{ fontSize: 11, fontWeight: 400, opacity: 0.55, marginLeft: 6 }} data-e2e="prompt-nutzungen">{p.nutzungen}× genutzt</span>}
+                  </b>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <button className="wow-btn" onClick={() => kopieren(p.text)}>📋 Kopieren</button>
+                    <button className="wow-btn" data-e2e="prompt-kopieren"
+                      onClick={() => { update(zaehlePromptNutzung(p.id)); void kopieren(p.text); }}>📋 Kopieren</button>
                     <button className="wow-btn" onClick={() => update(aktualisierePrompt(p.id, { favorit: !p.favorit }))}>{p.favorit ? "☆" : "⭐"}</button>
                     <button className="wow-btn" onClick={() => { setEditId(p.id); setForm({ titel: p.titel, text: p.text, tagsRoh: p.tags.join(", ") }); }}>✏️</button>
                     <button className="wow-btn" onClick={() => { if (confirm(`„${p.titel}" löschen?`)) { update(loeschePrompt(p.id)); showToast("Gelöscht"); } }}>🗑</button>
