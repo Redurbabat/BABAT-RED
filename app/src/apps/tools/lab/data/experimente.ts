@@ -11,25 +11,31 @@ const T = (
 
 const RAD = Math.PI / 2;
 
-/* 🖼 Selbst gezeichnete Labor-Illustration (Labortisch, kein Foto). */
+/* 🖼 Selbst gezeichnete Labor-Illustration (Labortisch, realistisch: Glasgefässe
+ * mit Reflexen, Flüssigkeits-Glanz, Schatten, kein Foto). */
 const LAB_SVG = `
-<defs><linearGradient id="ltisch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59667a"/><stop offset="1" stop-color="#3a4456"/></linearGradient></defs>
-<ellipse cx="200" cy="238" rx="150" ry="12" fill="#000" opacity="0.22"/>
-<rect x="20" y="196" width="360" height="22" rx="4" fill="url(#ltisch)"/>
-<!-- Erlenmeyer (Vulkan) -->
-<path d="M52,196 L64,150 L60,142 L84,142 L80,150 L92,196 Z" fill="#bfe6c8" opacity="0.85" stroke="#4ade80" stroke-width="2"/><path d="M56,182 L88,182 L92,196 L52,196 Z" fill="#4ade80" opacity="0.7"/><circle cx="68" cy="146" r="4" fill="#a3e635"/><circle cx="76" cy="140" r="3" fill="#a3e635"/>
-<!-- Kristall -->
-<g fill="#22c55e" stroke="#166534" stroke-width="1"><polygon points="120,196 112,168 128,168"/><polygon points="132,196 126,176 140,176"/></g>
-<!-- pH-Reagenzglas -->
-<rect x="158" y="150" width="14" height="46" rx="7" fill="#16a34a" opacity="0.85" stroke="#4ade80" stroke-width="1.5"/><rect x="158" y="150" width="14" height="16" rx="7" fill="#8b5cf6" opacity="0.6"/>
-<!-- Pendel-Stativ -->
-<rect x="196" y="120" width="6" height="76" fill="#64748b"/><rect x="196" y="120" width="40" height="6" fill="#64748b"/><line x1="232" y1="126" x2="232" y2="164" stroke="#94a3b8" stroke-width="2"/><circle cx="232" cy="172" r="9" fill="#60a5fa"/>
-<!-- Prisma -->
-<polygon points="262,190 282,154 302,190" fill="#3b82f6" opacity="0.6" stroke="#60a5fa" stroke-width="1.5"/><g stroke-width="2"><line x1="302" y1="176" x2="330" y2="170" stroke="#ef4444"/><line x1="302" y1="180" x2="330" y2="180" stroke="#facc15"/><line x1="302" y1="184" x2="330" y2="190" stroke="#22c55e"/></g>
-<!-- Magnet -->
-<path d="M330,150 h16 v30 a14,14 0 0 1 -28,0 v-30 h16" fill="none" stroke="#94a3b8" stroke-width="0"/><path d="M330,150 h-10 v34 a24,24 0 0 0 48,0 v-34 h-10 v34 a14,14 0 0 1 -28,0 z" fill="#ef4444"/><rect x="320" y="150" width="10" height="12" fill="#2563eb"/><rect x="358" y="150" width="10" height="12" fill="#2563eb"/>
-<!-- Zelle (Mikroskop-Blick) -->
-<circle cx="120" cy="176" r="0" /><circle cx="140" cy="150" r="0"/>
+<defs>
+  <linearGradient id="ltisch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67748a"/><stop offset="1" stop-color="#333c4b"/></linearGradient>
+  <linearGradient id="fluessig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
+  <linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="0.5" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+  <filter id="lsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity="0.35"/></filter>
+</defs>
+<ellipse cx="200" cy="238" rx="152" ry="11" fill="#000" opacity="0.24" filter="url(#lsh)"/>
+<rect x="20" y="196" width="360" height="22" rx="4" fill="url(#ltisch)"/><rect x="20" y="196" width="360" height="5" rx="2" fill="#8b98ad" opacity="0.6"/>
+<g filter="url(#lsh)">
+  <!-- Erlenmeyer (Vulkan) -->
+  <path d="M52,196 L64,150 L60,142 L84,142 L80,150 L92,196 Z" fill="#dff3e4" opacity="0.55" stroke="#9fdfb2" stroke-width="1.5"/><path d="M55,180 L89,180 L92,196 L52,196 Z" fill="url(#fluessig)"/><path d="M62,178 q10,-4 20,0" fill="none" stroke="#fff" stroke-width="1" opacity="0.5"/><circle cx="68" cy="146" r="4" fill="#a3e635"/><circle cx="77" cy="139" r="3" fill="#bef264"/><path d="M66,150 l2,-8 l3,6 l3,-9" fill="none" stroke="#a3e635" stroke-width="1.4"/>
+  <!-- Kristall -->
+  <g fill="#34d399" stroke="#166534" stroke-width="1"><polygon points="120,196 111,166 129,166"/><polygon points="133,196 127,174 141,174"/></g><polygon points="120,196 115,172 120,166" fill="#a7f3d0" opacity="0.6"/>
+  <!-- pH-Reagenzglas -->
+  <rect x="157" y="150" width="15" height="46" rx="7.5" fill="url(#ph)" stroke="#9fdfb2" stroke-width="1.2"/><rect x="160" y="154" width="3" height="38" rx="1.5" fill="#fff" opacity="0.4"/>
+  <!-- Pendel-Stativ -->
+  <rect x="196" y="120" width="6" height="76" fill="#5b6675"/><rect x="196" y="120" width="42" height="6" rx="2" fill="#5b6675"/><line x1="233" y1="126" x2="233" y2="163" stroke="#94a3b8" stroke-width="2"/><circle cx="233" cy="172" r="10" fill="#3b82f6"/><circle cx="229" cy="168" r="3" fill="#bfdbfe"/>
+  <!-- Prisma -->
+  <polygon points="262,190 282,152 302,190" fill="#60a5fa" opacity="0.5" stroke="#93c5fd" stroke-width="1.5"/><polygon points="282,152 288,166 276,166" fill="#fff" opacity="0.3"/><g stroke-width="2.2"><line x1="302" y1="174" x2="332" y2="167" stroke="#ef4444"/><line x1="302" y1="179" x2="332" y2="179" stroke="#facc15"/><line x1="302" y1="184" x2="332" y2="191" stroke="#22c55e"/></g>
+  <!-- Magnet -->
+  <path d="M330,150 h-10 v34 a24,24 0 0 0 48,0 v-34 h-10 v34 a14,14 0 0 1 -28,0 z" fill="#dc2626"/><rect x="320" y="150" width="10" height="13" fill="#2563eb"/><rect x="358" y="150" width="10" height="13" fill="#2563eb"/><path d="M322,152 v30 a20,20 0 0 0 4,12" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.35"/>
+</g>
 `;
 const LAB_POS: Record<string, { x: number; y: number }> = {
   tisch: { x: 50, y: 79 }, vulkan: { x: 18, y: 66 }, kristall: { x: 31, y: 70 }, indikator: { x: 41, y: 68 },

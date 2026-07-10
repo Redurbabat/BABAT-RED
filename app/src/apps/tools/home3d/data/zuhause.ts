@@ -11,26 +11,36 @@ const T = (
 
 const RAD = Math.PI / 2;
 
-/* 🖼 Selbst gezeichnete Haus-Illustration (Querschnitt, kein Foto). */
+/* 🖼 Selbst gezeichnete Haus-Illustration (Querschnitt, realistisch: Dachziegel,
+ * warmes Innenlicht, Glas-Solarpanel, Schatten, kein Foto). */
 const HOME_SVG = `
 <defs>
-  <linearGradient id="wand2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e6da"/><stop offset="1" stop-color="#e8cdbb"/></linearGradient>
-  <linearGradient id="dach2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c14a4a"/><stop offset="1" stop-color="#8f2f2f"/></linearGradient>
+  <linearGradient id="wand2" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#fbeee3"/><stop offset="1" stop-color="#e4c6b0"/></linearGradient>
+  <linearGradient id="dach2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d15959"/><stop offset="1" stop-color="#822929"/></linearGradient>
+  <linearGradient id="raum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4dc"/><stop offset="1" stop-color="#f3ddb8"/></linearGradient>
+  <linearGradient id="solar2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5b8c"/><stop offset="0.5" stop-color="#1e2f4a"/><stop offset="1" stop-color="#4b74a8"/></linearGradient>
+  <filter id="hsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity="0.3"/></filter>
 </defs>
-<ellipse cx="200" cy="284" rx="140" ry="14" fill="#000" opacity="0.26"/>
-<rect x="70" y="252" width="260" height="20" rx="3" fill="#6b7280"/>
-<polygon points="200,60 340,140 60,140" fill="url(#dach2)" stroke="#7c2626" stroke-width="2"/>
-<rect x="150" y="96" width="70" height="30" rx="2" fill="#1e293b" stroke="#facc15" stroke-width="2" transform="rotate(-28 185 111)"/>
-<rect x="80" y="140" width="240" height="112" fill="url(#wand2)" stroke="#c9a58c" stroke-width="2"/>
-<line x1="200" y1="140" x2="200" y2="252" stroke="#c9a58c" stroke-width="3"/>
-<line x1="80" y1="196" x2="320" y2="196" stroke="#c9a58c" stroke-width="3"/>
-<g font-size="24" text-anchor="middle">
-  <text x="140" y="178">🛋</text><text x="260" y="178">🍳</text><text x="140" y="234">🛏</text><text x="260" y="234">🚿</text>
+<ellipse cx="200" cy="284" rx="145" ry="13" fill="#000" opacity="0.28" filter="url(#hsh)"/>
+<rect x="70" y="252" width="260" height="20" rx="3" fill="#5b616b"/><rect x="70" y="252" width="260" height="5" rx="2" fill="#7b828d"/>
+<g filter="url(#hsh)">
+  <polygon points="200,58 342,142 58,142" fill="url(#dach2)" stroke="#6f2222" stroke-width="2"/>
+  <g stroke="#7c2626" stroke-width="1" opacity="0.5">${Array.from({ length: 5 }, (_, i) => `<line x1="${200 - (i + 1) * 26}" y1="${142 - (i + 1) * 0}" x2="200" y2="58" opacity="0"/>`).join("")}<line x1="129" y1="100" x2="271" y2="100"/><line x1="94" y1="121" x2="306" y2="121"/></g>
+  <polygon points="200,58 210,64 68,142 58,142" fill="#fff" opacity="0.12"/>
+  <rect x="146" y="92" width="76" height="34" rx="2" fill="url(#solar2)" stroke="#93c5fd" stroke-width="1.5" transform="rotate(-30 184 109)"/>
+  <g stroke="#93c5fd" stroke-width="0.8" opacity="0.5" transform="rotate(-30 184 109)"><line x1="165" y1="92" x2="165" y2="126"/><line x1="184" y1="92" x2="184" y2="126"/><line x1="203" y1="92" x2="203" y2="126"/></g>
+  <rect x="80" y="142" width="240" height="110" fill="url(#wand2)" stroke="#c9a58c" stroke-width="2"/>
+  <!-- Raum-Innenlicht -->
+  <rect x="84" y="146" width="112" height="50" fill="url(#raum)" opacity="0.75"/><rect x="204" y="146" width="112" height="50" fill="url(#raum)" opacity="0.75"/>
+  <rect x="84" y="200" width="112" height="48" fill="url(#raum)" opacity="0.55"/><rect x="204" y="200" width="112" height="48" fill="url(#raum)" opacity="0.55"/>
+  <line x1="200" y1="142" x2="200" y2="252" stroke="#c9a58c" stroke-width="3"/>
+  <line x1="80" y1="198" x2="320" y2="198" stroke="#c9a58c" stroke-width="3"/>
+  <g font-size="26" text-anchor="middle"><text x="140" y="180">🛋</text><text x="260" y="180">🍳</text><text x="140" y="236">🛏</text><text x="260" y="236">🚿</text></g>
 </g>
-<circle cx="140" cy="152" r="5" fill="#38bdf8"/>
-<rect x="196" y="205" width="10" height="14" rx="2" fill="#0ea5e9"/>
-<circle cx="300" cy="150" r="5" fill="#7dd3fc"/>
-<rect x="88" y="214" width="16" height="26" rx="3" fill="#84cc16"/>
+<circle cx="140" cy="152" r="6" fill="#fde68a"/><circle cx="140" cy="152" r="11" fill="#fde68a" opacity="0.35"/>
+<rect x="194" y="206" width="12" height="16" rx="2" fill="#e2e8f0" stroke="#0ea5e9" stroke-width="1.5"/><rect x="197" y="214" width="6" height="4" fill="#0ea5e9"/>
+<circle cx="302" cy="150" r="5" fill="#7dd3fc"/>
+<rect x="86" y="214" width="18" height="28" rx="3" fill="#84cc16" stroke="#4d7c0f" stroke-width="1"/><rect x="88" y="216" width="14" height="4" fill="#bef264"/>
 `;
 
 const HOME_POS: Record<string, { x: number; y: number }> = {

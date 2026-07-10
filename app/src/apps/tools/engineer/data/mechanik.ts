@@ -11,25 +11,31 @@ const T = (
 
 const RAD = Math.PI / 2;
 
-/* 🖼 Selbst gezeichnete Mechanik-Illustration (Zahnräder & Getriebe, kein Foto). */
-const zahnrad = (cx: number, cy: number, r: number, farbe: string, zaehne = 12) => {
+/* 🖼 Selbst gezeichnete Mechanik-Illustration (Zahnräder & Getriebe, realistisch:
+ * metallische Verläufe, Zahnschatten, Glanzlichter, kein Foto). */
+const zahnrad = (cx: number, cy: number, r: number, grad: string, zaehne = 12) => {
   const t = Array.from({ length: zaehne }, (_, i) => {
     const a = (2 * Math.PI * i) / zaehne;
-    return `<rect x="${(cx + Math.cos(a) * r - 4).toFixed(1)}" y="${(cy + Math.sin(a) * r - 4).toFixed(1)}" width="8" height="8" fill="${farbe}" transform="rotate(${(a * 180 / Math.PI).toFixed(1)} ${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)})"/>`;
+    return `<rect x="${(cx + Math.cos(a) * r - 4.5).toFixed(1)}" y="${(cy + Math.sin(a) * r - 4.5).toFixed(1)}" width="9" height="9" rx="1.5" fill="url(#${grad})" transform="rotate(${(a * 180 / Math.PI).toFixed(1)} ${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)})"/>`;
   }).join("");
-  return `${t}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${farbe}"/><circle cx="${cx}" cy="${cy}" r="${r * 0.35}" fill="#0b0f1a"/>`;
+  return `<g filter="url(#gsh)">${t}<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${grad})" stroke="#0b1a22" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.6).toFixed(1)}" fill="none" stroke="#0b1a22" stroke-width="1" opacity="0.4"/><circle cx="${(cx - r * 0.3).toFixed(1)}" cy="${(cy - r * 0.3).toFixed(1)}" r="${(r * 0.22).toFixed(1)}" fill="#fff" opacity="0.28"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.32).toFixed(1)}" fill="#0b0f1a"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.32).toFixed(1)}" fill="none" stroke="#5a6b78" stroke-width="1.5"/></g>`;
 };
 const ENG_SVG = `
-<ellipse cx="200" cy="280" rx="150" ry="14" fill="#000" opacity="0.24"/>
-${zahnrad(118, 118, 48, "#22d3ee", 14)}
-${zahnrad(196, 104, 26, "#0891b2", 10)}
-<rect x="250" y="112" width="110" height="9" rx="4" fill="#f59e0b" transform="rotate(-12 305 116)"/>
-<polygon points="300,150 288,128 312,128" fill="#b45309"/>
-<circle cx="330" cy="196" r="24" fill="none" stroke="#eab308" stroke-width="8"/><circle cx="330" cy="196" r="6" fill="#fbbf24"/>
-<line x1="330" y1="172" x2="330" y2="150" stroke="#9aa4b1" stroke-width="3"/>
-<rect x="70" y="212" width="70" height="20" rx="6" fill="#a78bfa"/><rect x="132" y="216" width="34" height="12" rx="4" fill="#7c3aed"/>
-<rect x="196" y="214" width="60" height="20" rx="6" fill="#c4b5fd"/><rect x="250" y="218" width="30" height="12" rx="4" fill="#8b5cf6"/>
-${zahnrad(320, 250, 30, "#8b5cf6", 10)}
+<defs>
+  <radialGradient id="gcyan" cx="0.38" cy="0.34" r="0.72"><stop offset="0" stop-color="#a5f3fc"/><stop offset="0.55" stop-color="#22d3ee"/><stop offset="1" stop-color="#0b6b7d"/></radialGradient>
+  <radialGradient id="gteal" cx="0.38" cy="0.34" r="0.72"><stop offset="0" stop-color="#5eead4"/><stop offset="0.55" stop-color="#0891b2"/><stop offset="1" stop-color="#064e5c"/></radialGradient>
+  <radialGradient id="gviol" cx="0.38" cy="0.34" r="0.72"><stop offset="0" stop-color="#c4b5fd"/><stop offset="0.55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c2a95"/></radialGradient>
+  <linearGradient id="gmet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7ecf2"/><stop offset="1" stop-color="#7c8794"/></linearGradient>
+  <filter id="gsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity="0.4"/></filter>
+</defs>
+<ellipse cx="200" cy="282" rx="150" ry="13" fill="#000" opacity="0.24" filter="url(#gsh)"/>
+${zahnrad(118, 118, 48, "gcyan", 14)}
+${zahnrad(196, 104, 26, "gteal", 10)}
+<g filter="url(#gsh)"><rect x="250" y="111" width="110" height="10" rx="5" fill="url(#gmet)" transform="rotate(-12 305 116)"/><polygon points="300,150 287,127 313,127" fill="#8a5a2b"/></g>
+<g filter="url(#gsh)"><circle cx="330" cy="196" r="24" fill="none" stroke="url(#gmet)" stroke-width="9"/><circle cx="330" cy="196" r="6" fill="#fbbf24"/><line x1="330" y1="172" x2="330" y2="150" stroke="#9aa4b1" stroke-width="3"/></g>
+<g filter="url(#gsh)"><rect x="70" y="211" width="72" height="22" rx="7" fill="url(#gviol)"/><rect x="74" y="214" width="60" height="5" rx="2" fill="#fff" opacity="0.3"/><rect x="134" y="215" width="34" height="14" rx="4" fill="#6d28d9"/></g>
+<g filter="url(#gsh)"><rect x="196" y="213" width="60" height="22" rx="7" fill="#c4b5fd"/><rect x="250" y="217" width="32" height="14" rx="4" fill="#8b5cf6"/></g>
+${zahnrad(320, 250, 30, "gviol", 10)}
 `;
 const ENG_POS: Record<string, { x: number; y: number }> = {
   zahnrad: { x: 30, y: 39 }, zahnrad2: { x: 49, y: 35 }, getriebe: { x: 40, y: 42 }, kette: { x: 22, y: 66 },
