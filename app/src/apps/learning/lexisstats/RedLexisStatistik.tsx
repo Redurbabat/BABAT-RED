@@ -135,7 +135,7 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
             const alle = lx.sprachen[lx.aktiv]?.woerter ?? [];
             const zeile = (w: { wort: string; uebers: string; emoji?: string }) => `- ${w.emoji ? w.emoji + " " : ""}${w.wort} — ${w.uebers}`;
             const md = [
-              `# Lexis-Lernstand (${s.sprache}, ${new Date().toISOString().slice(0, 10)})`,
+              `# Lexis-Lernstand (${s.sprache}, ${iso(new Date())})`,
               "",
               `Gesamt ${s.gesamt} · gefestigt ${s.gefestigt} · in Arbeit ${s.inArbeit} · neu ${s.neu} · Streak ${s.streak}`,
               "",

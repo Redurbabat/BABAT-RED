@@ -5,6 +5,7 @@ import type { LexisGraphNode, LexisGraphNodeTyp, LexisGraphRelation } from "../.
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { ModulKopf, PortabelLeiste } from "../../../components/standard/ModulStandard";
 import { ladeHerunter, ladeJsonHerunter } from "../../../utils/portabel";
+import { iso } from "../../../utils/date";
 import {
   MEISTER_SCHWELLE, addEdge, addNode, fehlendeSchulPruefungen, getEdges, getLearningPath, getNextRecommendedNodes,
   deleteNode, getNodes, getPrerequisites, getUnlockedBy, graphStatistik, importiereGraphJson, knotenAusSchulPruefungen, masteryVon, pfadMinuten, removeEdge, seedPaket, updateEdge, updateNode, wuerdeZyklusErzeugen,
@@ -173,7 +174,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             onExport={() => {
               // 500er #123 (Vorstufe): Export mit Namensfeld + Datum — teilbares Seed-Paket
               ladeJsonHerunter("red-lern-graph.json", {
-                name: "RED Lern-Graph", exportiertAm: new Date().toISOString().slice(0, 10),
+                name: "RED Lern-Graph", exportiertAm: iso(new Date()),
                 nodes: getNodes(db), edges: getEdges(db),
               });
               showToast(`${nodes.length} Knoten exportiert`);

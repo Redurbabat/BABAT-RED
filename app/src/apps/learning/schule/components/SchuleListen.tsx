@@ -125,7 +125,7 @@ export function Pruefungen({ showToast, today, onNavigate }: { showToast: Toast;
     // 500er #161: RED erinnert am Tag danach automatisch ans Nachtragen des Ergebnisses
     const tagDanach = new Date(date + "T00:00:00");
     tagDanach.setDate(tagDanach.getDate() + 1);
-    update(addErinnerung(`📝 Ergebnis nachtragen: ${titel.trim() || "Prüfung"} (${fachName(fachId)})`, tagDanach.toISOString().slice(0, 10), "17:00", "einmal"));
+    update(addErinnerung(`📝 Ergebnis nachtragen: ${titel.trim() || "Prüfung"} (${fachName(fachId)})`, iso(tagDanach), "17:00", "einmal"));
     showToast("✅ Prüfung angelegt — Erinnerung fürs Ergebnis steht am Tag danach (17:00)");
     setTitel("");
   }

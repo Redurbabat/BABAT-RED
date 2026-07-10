@@ -5,7 +5,7 @@ import {
   addStundenplanEintrag, deleteStundenplanEintrag,
   addHausaufgabe, toggleHausaufgabe, deleteHausaufgabe,
 } from "../services/SchuleService";
-import { fmtDate } from "../../../../utils/date";
+import { fmtDate, iso } from "../../../../utils/date";
 
 /* 🕐 Wochen-Bereich der Schule (aus SchuleView ausgelagert — REGEL 33.3):
  * Stundenplan + Hausaufgaben. */
@@ -123,7 +123,7 @@ export function Hausaufgaben({ showToast, today }: { showToast: Toast; today: st
   function ausVorlage(v: { titel: string; fachId: string }) {
     const inEinerWoche = new Date();
     inEinerWoche.setDate(inEinerWoche.getDate() + 7);
-    update(addHausaufgabe(v.titel, v.fachId, inEinerWoche.toISOString().slice(0, 10)));
+    update(addHausaufgabe(v.titel, v.fachId, iso(inEinerWoche)));
     showToast(`✅ „${v.titel}“ angelegt (fällig in 7 Tagen)`);
   }
 

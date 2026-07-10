@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 193
+## Zähler: 197
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -198,3 +198,7 @@
 191. TL-W36 · BUG · RedRecall: recallStatistik-Memo mit Dep [db.flashcards] (in-place mutiert) → Mastery-%/„heute fällig"/Ø-Recall wurden stale; jetzt [db]
 192. TL-W36 · BUG · RedRecall: fachChips-Memo mit Dep [db.flashcards] → Fach-Filter-Zähler aktualisierten nicht bei In-Place-Änderung; jetzt [db]
 193. TL-W36 · BUG · RedReader: treffer-Memo ohne lexikonBereit → Klick vor Lexikon-Ladeschluss blieb auf „Lexikon lädt noch …" hängen; jetzt lexikonBereit als Dep
+194. TL-W37 · BUG · SchuleListen: Prüfungs-„Tag danach"-Erinnerung baute das Datum per UTC (toISOString) aus einem lokalen Date → Erinnerung feuerte in CH am Prüfungstag statt am Folgetag; jetzt iso()
+195. TL-W37 · BUG · SchuleWoche: Hausaufgabe-aus-Vorlage-Fälligkeit (heute+7) per UTC → nachts 6 Tage statt 7 (off-by-one); jetzt iso()
+196. TL-W37 · BUG · RedLexisStatistik: Lernstand-Markdown-Kopf stempelte das Datum per UTC → Export zeigte nachts das Vortagesdatum; jetzt iso()
+197. TL-W37 · BUG · RedLexisGraph: Graph-JSON-Export „exportiertAm" per UTC → falscher Tag off-hours; jetzt iso()
