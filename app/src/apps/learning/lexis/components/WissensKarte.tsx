@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { glaettung, hash } from "../../../../utils/canvas";
+import { iso } from "../../../../utils/date";
 import { useReducedMotion } from "motion/react";
 import type { LexisWort } from "../../../../database/schema";
 import { basisLexikonSync, ladeBasisLexikon } from "../services/LexikonService";
@@ -102,7 +103,8 @@ export function WissensKarte({ woerter, onWort, onBasisWort, mitBasis = true }: 
     if (!ctx) return;
 
     /* ---------- Daten → Inseln + Sterne (deterministisch) ---------- */
-    const heuteIso = new Date().toISOString().slice(0, 10);
+    // iso() = LOKALE Tagesgrenze, konsistent mit srsFaellig-Speicherung.
+    const heuteIso = iso(new Date());
     const statusVon = (w: LexisWort): KarteStern["status"] => {
       if (w.srsWdh === undefined) return "neu";
       return (!w.srsFaellig || w.srsFaellig <= heuteIso) ? "faellig" : "gelernt";

@@ -1,5 +1,6 @@
 import { useDB } from "../../../../hooks/useDB";
 import { GlowRing } from "../../../../components/wow/WowBits";
+import { iso } from "../../../../utils/date";
 import { leseLexis, lexisCoach, lexisStats, setzeTagesziel } from "../services/LexisService";
 import { gelesenDieseWoche } from "../../reader/services/LeseStatService";
 
@@ -35,7 +36,8 @@ export function LexisStatsPanel() {
   const maxThema = Math.max(1, ...themenSortiert.map((t) => t.anzahl));
 
   // 500er #94: FSRS-Kennzahlen (parallel zu SM-2, rein lesend aus den Wort-Feldern)
-  const heuteIso = new Date().toISOString().slice(0, 10);
+  // iso() = LOKALE Tagesgrenze — konsistent mit der Speicherung von fsrsFaellig.
+  const heuteIso = iso(new Date());
   const alleW = sprache?.woerter ?? [];
   const fsrsGeuebt = alleW.filter((w) => (w.fsrsWdh ?? 0) > 0).length;
   const fsrsFaelligHeute = alleW.filter((w) => w.fsrsFaellig && w.fsrsFaellig <= heuteIso).length;

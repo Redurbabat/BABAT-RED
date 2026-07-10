@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 167
+## Zähler: 170
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -172,3 +172,6 @@
 165. TL-W29 · POLISH · ReberChat: Nachrichten-Key von Index auf Zeitstempel+Index (stabile Reconciliation)
 166. TL-W29 · POLISH · LexisNeuesWort: Import-Delta deterministisch aus den Daten statt aus In-place-Mutation (kein falsches „0 neu")
 167. TL-W30 · POLISH · Elektro-Berechnungen: alle Eingaben auf kontrollierten React-State umgestellt (vorher fragil per document.getElementById), + label htmlFor + Ergebnis role=status/aria-live
+168. TL-W31 · BUG · Wissenskarte: „fällig heute" verglich UTC-Datum gegen lokal gespeichertes srsFaellig (Off-by-day nachts) → iso() (lokale Tagesgrenze)
+169. TL-W31 · BUG · Lexis-Statistik-Panel: FSRS-fällig-Zähler nutzte UTC-Datum gegen lokal gespeichertes fsrsFaellig → iso()
+170. TL-W31 · BUG · Lexis-Statistik: tägliche Erinnerung mit UTC-Startdatum → iso() (kein Tagesversatz nahe Mitternacht)

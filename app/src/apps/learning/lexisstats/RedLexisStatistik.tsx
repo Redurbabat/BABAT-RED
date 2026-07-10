@@ -9,6 +9,7 @@ import { leseLernConfig, setzeLernConfig } from "../lexis/services/LexisService"
 import { addErinnerung } from "../../projects/erinnerungen/services/ErinnerungenService";
 import { leseChallenges, starteChallenge } from "../challenges/services/ChallengeService";
 import { ladeHerunter } from "../../../utils/portabel";
+import { iso } from "../../../utils/date";
 import { leseLexis } from "../lexis/services/LexisService";
 
 const AKZENT = "#f0a675";
@@ -53,7 +54,7 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
             {/* LX-040: tägliche Lern-Erinnerung über das bestehende Erinnerungs-System */}
             <button className="wow-btn" data-e2e="lern-erinnerung" onClick={() => {
               if ((db.erinnerungen ?? []).some((e) => !e.erledigt && e.text.includes("Lexis"))) { showToast("⏰ Lexis-Erinnerung existiert schon"); return; }
-              update(addErinnerung("🗣 Lexis: heutige Wörter lernen", new Date().toISOString().slice(0, 10), "18:00", "taeglich"));
+              update(addErinnerung("🗣 Lexis: heutige Wörter lernen", iso(new Date()), "18:00", "taeglich"));
               showToast("⏰ Tägliche Erinnerung um 18:00 angelegt");
             }}>⏰ Erinnerung</button>
             {/* LX-044: 1-Klick-Challenge — Systeme greifen ineinander */}
