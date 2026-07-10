@@ -4,6 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { sammleFokus, fokusStats, toggleTodo, neuesTodo, type FokusPunkt } from "./services/FokusService";
+import { pomodorosHeute } from "./services/PomodoroService";
 
 /* ============================================================
  * ✅ RED Fokus — alle offenen Dinge an einem Ort.
@@ -31,6 +32,8 @@ export function RedFokus({ showToast, onNavigate }: {
             <h1 style={{ margin: 0, fontSize: 24 }}>✅ RED Fokus</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>
               {stats.gesamt} offene Punkte{stats.ueberfaellig > 0 ? ` · ${stats.ueberfaellig} überfällig` : ""} — aus To-Dos, Notizen, Schule & Zielen.
+              {/* 500er #348: heutige Pomodoro-Sessions (Timer im Ecosystem-Space) */}
+              {pomodorosHeute() > 0 && <span data-e2e="pomodoro-heute"> · 🍅 {pomodorosHeute()} Pomodoro{pomodorosHeute() === 1 ? "" : "s"} heute</span>}
             </div>
           </div>
         </div>

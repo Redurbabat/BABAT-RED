@@ -414,6 +414,8 @@ export function lexisBonusXp(n: number, code?: string) {
 export function addEigenesWort(eintrag: {
   wort: string; uebers: string; art: LexisWort["art"]; niveau: LexisNiveau;
   thema: string; bsp?: string; bspUebers?: string;
+  /** 500er #59: optionale Lautschrift/Aussprache direkt bei der Anlage. */
+  aussprache?: string;
 }, code?: string) {
   return (db: DB) => {
     const s = lexSprache(db, code);
@@ -425,6 +427,7 @@ export function addEigenesWort(eintrag: {
       niveau: eintrag.niveau, thema: eintrag.thema.trim() || "Eigene Wörter",
       bsp: eintrag.bsp?.trim() ?? "", bspUebers: eintrag.bspUebers?.trim() ?? "",
       favorit: false, notiz: "", quelle: "eigen",
+      ...(eintrag.aussprache?.trim() ? { aussprache: eintrag.aussprache.trim() } : {}),
     });
   };
 }
@@ -433,6 +436,24 @@ export function toggleFavorit(wortId: string, code?: string) {
   return (db: DB) => {
     const w = lexSprache(db, code).woerter.find((x) => x.id === wortId);
     if (w) w.favorit = !w.favorit;
+  };
+}
+
+/** 500er #56: Bulk — alle übergebenen Wörter als Favorit markieren. */
+export function setzeFavoritBulk(ids: string[], favorit: boolean, code?: string) {
+  return (db: DB) => {
+    const set = new Set(ids);
+    for (const w of lexSprache(db, code).woerter) if (set.has(w.id)) w.favorit = favorit;
+  };
+}
+
+/** 500er #56: Bulk — allen übergebenen Wörtern ein Thema setzen. */
+export function setzeThemaBulk(ids: string[], thema: string, code?: string) {
+  return (db: DB) => {
+    const t = thema.trim();
+    if (!t) return;
+    const set = new Set(ids);
+    for (const w of lexSprache(db, code).woerter) if (set.has(w.id)) w.thema = t;
   };
 }
 

@@ -116,6 +116,33 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 7. **PR #8**: Formulare (`autocomplete`), `<meta name=description>`, `autocomplete=off`
    an sensiblen Feldern.
 
+- **Session 2026-07-10 „Qualitäts-Gehirn + DEPENDENCIES-AUFTRAG" (beide Repos):**
+  (1) **`docs/RED_QUALITAETS_GEHIRN.md`** (Standing Instructions, Nutzer-Upload) liegt in
+  BEIDEN Repos und ist verlinkt aus AGENTS.md (Punkt 0), AI_START_HERE.md (§0a) und
+  RED_CONSTITUTION.md (nur Link-Zeile im Kopf — expliziter Nutzer-Auftrag; Regeln selbst
+  unangetastet). (2) **DEPS-Auftrag** abgearbeitet, Reports: `docs/DEPS-REPORT.md` (hier)
+  + `Red-Max/DEPS-REPORT.md`. Kern hier: **`ts-fsrs` ersetzt den Eigenbau-FSRS-Kern in
+  `FsrsService.ts`** (enable_short_term:false für die Tages-Queue, enable_fuzz:false;
+  API+Feldnamen unverändert, `zuFsrsKarte()` = verlustfreie Migration, „Nochmal" bleibt
+  in der Heute-Queue) — **`sm2()` weiterhin UNANGETASTET** (Chronik-Entscheid).
+  **vitest** eingeführt (`app/vitest.config.ts` + localStorage-Shim `vitest.setup.ts`,
+  `npm run test:unit`, 12 Tests: FSRS-Migration 10 Karten, fsrsBewerte, regexEscape/
+  editDistance, iso()-Lokalgrenze, calcStreak-Skip-Fairness). Übersprungen mit Grund:
+  zustand/dexie/lucide-react (ungenutzt bzw. „nur wo gearbeitet wird"), d3 war da,
+  `motion` = framer-motion-Nachfolger. `npm audit` = 0. **gitleaks als npx existiert
+  NICHT** (Go-Binary) → Empfehlung Actions+gitleaks-action. `npx gitnexus analyze` in
+  beiden Repos (Artefakte ~460 MB → `.gitnexus/` in .gitignore); GitNexus injizierte
+  MUST-Blöcke in CLAUDE.md/AGENTS.md → Qualifier-Hinweis davor. `npx skills add
+  leonxlnx/taste-skill` → 13 Design-Skills in `.agents/skills/`; anthropics/skills/
+  frontend-design vom skills-CLI nicht ladbar. Referenz-Dokus: `Red-Max/docs/
+  simulator-konzept.md` (clean-room MNA, KEIN GPL-Code) + `docs/research/
+  RED_LAB_orion_research.md`. Red-Max zusätzlich: recharts/three+fiber@8(React-18-Pin)/
+  framer-motion/lucide (Dock+Launcher auf Lucide via `os/appIcon.tsx`), eigener SM-2 →
+  ts-fsrs (Card additiv: stability/difficulty/fsrsState/lastReview), `lib/electro.ts`
+  extrahiert, OllamaProvider (3s-Probe, ☁️-Fallback), 12 Vitest-Tests, 6 Commits auf
+  den Default-Branch gepusht. ⚠️ Red-Max-Majors (React 19, Vite 8, Tailwind 4, zustand 5)
+  warten als dokumentierte Vorschläge auf Betreiber-Freigabe.
+
 ## 7. Offen / bewusst NICHT gemacht
 
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
@@ -865,3 +892,51 @@ Command routing:
 - Documentation sync: `/docs-review`
 
 Default stance: review first, then implement only after the requested scope is clear. Never delete user data, never break the live Vanilla app, and never auto-deploy.
+
+<!-- gitnexus:start -->
+# GitNexus — Code Intelligence
+
+> Hinweis (Betreiber-Workflow): Die MUST-Regeln unten gelten NUR, wenn die GitNexus-MCP-Tools
+> in der Session verfügbar sind. Ohne den MCP-Server: normale Sorgfalt + bestehende E2E/Validator-Kadenz.
+
+This project is indexed by GitNexus as **BABAT-RED** (20468 symbols, 49061 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+
+> Index stale? Run `node .gitnexus/run.cjs analyze` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? `npx gitnexus analyze` (npm 11 crash → `npm i -g gitnexus`; #1939).
+
+## Always Do
+
+- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `impact({target: "symbolName", direction: "upstream"})` and report the blast radius (direct callers, affected processes, risk level) to the user.
+- **MUST run `detect_changes()` before committing** to verify your changes only affect expected symbols and execution flows. For regression review, compare against the default branch: `detect_changes({scope: "compare", base_ref: "main"})`.
+- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
+- When exploring unfamiliar code, use `query({search_query: "concept"})` to find execution flows instead of grepping. It returns process-grouped results ranked by relevance.
+- When you need full context on a specific symbol — callers, callees, which execution flows it participates in — use `context({name: "symbolName"})`.
+- For security review, `explain({target: "fileOrSymbol"})` lists taint findings (source→sink flows; needs `analyze --pdg`).
+
+## Never Do
+
+- NEVER edit a function, class, or method without first running `impact` on it.
+- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
+- NEVER rename symbols with find-and-replace — use `rename` which understands the call graph.
+- NEVER commit changes without running `detect_changes()` to check affected scope.
+
+## Resources
+
+| Resource | Use for |
+|----------|---------|
+| `gitnexus://repo/BABAT-RED/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/BABAT-RED/clusters` | All functional areas |
+| `gitnexus://repo/BABAT-RED/processes` | All execution flows |
+| `gitnexus://repo/BABAT-RED/process/{name}` | Step-by-step execution trace |
+
+## CLI
+
+| Task | Read this skill file |
+|------|---------------------|
+| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md` |
+| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
+| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md` |
+| Rename / extract / split / refactor | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md` |
+| Tools, resources, schema reference | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md` |
+| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
+
+<!-- gitnexus:end -->

@@ -60,14 +60,36 @@ export function renameGewohnheit(id: string, name: string) {
 /** Aktuelle Serie — tolerant: heute noch offen? Dann zählt die Serie ab gestern
  * weiter (EINE Semantik im ganzen OS; HealthOsService nutzt dieselbe Funktion).
  * Wochentag-Gewohnheiten (#352): inaktive Tage werden übersprungen, nicht gezählt. */
-export function calcStreak(g: Pick<Gewohnheit, "checks" | "tage">): number {
+/* ⏭ 500er #354: bewusste Skips (krank/Reise …) — zählen weder als Erfolg noch als Riss. */
+export function istGeskippt(g: Pick<Gewohnheit, "skips">, isoTag: string): boolean {
+  return (g.skips ?? []).some((s) => s.datum === isoTag);
+}
+
+export function setzeSkip(id: string, datum: string, grund: string) {
+  return (db: DB) => {
+    const g = db.gewohnheiten.find((x) => x.id === id);
+    if (!g) return;
+    if (!Array.isArray(g.skips)) g.skips = [];
+    if (!g.skips.some((s) => s.datum === datum)) g.skips.push({ datum, grund });
+  };
+}
+
+export function entferneSkip(id: string, datum: string) {
+  return (db: DB) => {
+    const g = db.gewohnheiten.find((x) => x.id === id);
+    if (g?.skips) g.skips = g.skips.filter((s) => s.datum !== datum);
+  };
+}
+
+export function calcStreak(g: Pick<Gewohnheit, "checks" | "tage" | "skips">): number {
   const checks = new Set(g.checks || []);
   let s = 0;
   const d = new Date();
   if (!checks.has(iso(d))) d.setDate(d.getDate() - 1);
   let wache = 0; // Schutz: bei tage=[] wäre die Schleife sonst theoretisch endlos
   while (wache++ < 3700) {
-    if (!istAktivAm(g, d)) { d.setDate(d.getDate() - 1); continue; }
+    // Inaktive Wochentage (#352) und bewusste Skips (#354) überspringen die Zählung
+    if (!istAktivAm(g, d) || istGeskippt(g, iso(d))) { d.setDate(d.getDate() - 1); continue; }
     if (!checks.has(iso(d))) break;
     s++;
     d.setDate(d.getDate() - 1);
@@ -78,13 +100,13 @@ export function calcStreak(g: Pick<Gewohnheit, "checks" | "tage">): number {
 export function bestStreak(g: Gewohnheit): number {
   const checks = new Set(g.checks || []);
   if (!checks.size) return 0;
-  // Tag für Tag vom ersten Check bis heute — inaktive Wochentage (#352) zählen nicht mit.
+  // Tag für Tag vom ersten Check bis heute — inaktive Wochentage (#352) und Skips (#354) zählen nicht mit.
   const d = new Date([...checks].sort()[0]);
   const heute = iso(new Date());
   let best = 0;
   let cur = 0;
   while (iso(d) <= heute) {
-    if (istAktivAm(g, d)) {
+    if (istAktivAm(g, d) && !istGeskippt(g, iso(d))) {
       if (checks.has(iso(d))) { cur++; if (cur > best) best = cur; }
       else cur = 0;
     }

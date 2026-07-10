@@ -12,7 +12,7 @@ import type { RedAgent } from "../data/agents";
  * stabilen Agent-ID und bleiben bei Umbenennung erhalten.
  * ============================================================ */
 
-export type AgentAnpassung = { name?: string; farbe?: string; rolle?: string; stil?: string };
+export type AgentAnpassung = { name?: string; farbe?: string; rolle?: string; stil?: string; emoji?: string };
 
 const FARBE_OK = /^#[0-9a-f]{6}$/i;
 
@@ -26,6 +26,8 @@ export function mitAnpassung(db: DB, agent: RedAgent): RedAgent {
     farbe: a.farbe && FARBE_OK.test(a.farbe) ? a.farbe : agent.farbe,
     rolle: a.rolle?.trim() ? a.rolle.trim() : agent.rolle,
     stil: a.stil?.trim() ? a.stil.trim() : agent.stil,
+    // 500er #399: eigenes Avatar-Emoji (max 4 Zeichen), sonst Registry-Emoji
+    emoji: a.emoji?.trim() ? a.emoji.trim().slice(0, 4) : agent.emoji,
   };
 }
 
@@ -47,7 +49,7 @@ export function setzeAgentAnpassung(agentId: string, patch: AgentAnpassung) {
     const alle = db.redOs.agentenConfig ?? {};
     const bisher = alle[agentId] ?? {};
     const neu: AgentAnpassung = { ...bisher };
-    for (const k of ["name", "farbe", "rolle", "stil"] as const) {
+    for (const k of ["name", "farbe", "rolle", "stil", "emoji"] as const) {
       if (patch[k] === undefined) continue;
       const wert = (patch[k] ?? "").trim();
       if (wert === "") delete neu[k];

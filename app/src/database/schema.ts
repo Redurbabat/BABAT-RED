@@ -107,6 +107,9 @@ export interface Gewohnheit {
   /* 📅 Aktive Wochentage (500er #352, additiv): getDay()-Werte 0=So…6=Sa.
    * Leer/undefined = täglich. Inaktive Tage brechen die Streak NICHT. */
   tage?: number[];
+  /* ⏭ 500er #354: bewusst übersprungene Tage (krank/Reise …) — Streak-fair,
+   * zählen weder als Erfolg noch als Riss. */
+  skips?: { datum: string; grund: string }[];
 }
 
 export interface Milestone {
@@ -125,6 +128,9 @@ export interface Ziel {
   date: string;
   /** 500er #357 — „Warum will ich das?" (Motivation bei Durchhängern, additiv). */
   warum?: string;
+  /* 🗄 500er #375: archiviert mit Abschluss-Notiz (Learnings) — statt löschen. */
+  archiviert?: boolean;
+  abschlussNotiz?: string;
 }
 
 export interface Buch {
@@ -155,6 +161,8 @@ export interface Kontakt {
   geb: string;
   gruppe: string;
   notiz: string;
+  /** 500er #338: wann zuletzt gemeldet (ISO-Datum, additiv). */
+  zuletztGemeldet?: string;
 }
 
 export interface NotfallKontakt {
@@ -199,6 +207,9 @@ export interface Flashcard {
   fsrsD?: number; // Difficulty 1..10
   fsrsFaellig?: string; // ISO-Datum der nächsten FSRS-Wiederholung
   fsrsWdh?: number; // Anzahl FSRS-Reviews
+  /* 500er #177/#193 — optional, additiv */
+  emoji?: string; // Bild-Emoji als Gedächtnisanker (Muster LX-037)
+  tags?: string[]; // freie Tags quer zu Fächern
 }
 
 /* ===== RED OS: Wissen (Knowledge Space) ===== */
@@ -472,7 +483,7 @@ export interface RedOs {
   /* 🎨 Agenten-Personalisierung (RED OS Control Center S9): Overrides je
    * Agent-ID — leere Felder = Registry-Standard bleibt. Die Registry
    * (data/agents.ts) bleibt die Quelle für Ziele/Regeln/Arbeitsweise. */
-  agentenConfig?: Record<string, { name?: string; farbe?: string; rolle?: string; stil?: string }>;
+  agentenConfig?: Record<string, { name?: string; farbe?: string; rolle?: string; stil?: string; emoji?: string }>;
   /* 🏆 RED Life Score (RED Universe Stufe 1): ein Tages-Snapshot pro Datum,
    * berechnet NUR aus lokalen App-Daten (LifeScoreService). Additiv/optional —
    * alte Backups bleiben gültig. */
@@ -711,6 +722,8 @@ export interface PromptVorlage {
   text: string;
   tags: string[];
   favorit: boolean;
+  /** 500er #379: wie oft kopiert/genutzt (additiv). */
+  nutzungen?: number;
 }
 
 /** 📦 Ein Gegenstand im Haushaltsinventar (Blueprint SPC-009). */
@@ -724,6 +737,8 @@ export interface InventarItem {
   garantieBis: string;    // ISO-Datum oder ""
   seriennummer: string;
   notiz: string;
+  /** 500er #326: Foto als reiner Link (kein Upload — Datenschutz/Speicher). */
+  fotoUrl?: string;
 }
 
 /** 🏁 Eine 30/60/100-Tage-Challenge (Blueprint LEX-007, ohne KI). */
@@ -1266,12 +1281,22 @@ export interface WasserEintrag {
   ml: number;
 }
 
+/** 💊 500er #280: Medikament mit Vorrat (Stück) und Tagesbedarf. */
+export interface Medikament {
+  id: string;
+  name: string;
+  dosis: string;   // z. B. "1-0-1" oder "400 mg"
+  vorrat: number;  // Stück auf Lager
+  proTag: number;  // Verbrauch pro Tag (für „reicht bis")
+}
+
 export interface Gesundheit {
   gewicht: GewichtEintrag[];
   schlaf: SchlafEintrag[];
   blutdruck: BlutdruckEintrag[];
   wasser: WasserEintrag[];
-  medikamente?: unknown[];
+  /* 💊 500er #280: typisiert (war unknown[]) — Vorrat-Zähler + „reicht bis". */
+  medikamente?: Medikament[];
   gewichtZiel?: number | null;
   groesse?: number;
   /* 🚶 Manuell erfasste Schritte je Tag (500er #297, additiv) — Trend
@@ -1298,6 +1323,8 @@ export interface Fach {
   id: string;
   name: string;
   color: string;
+  /** 500er #170: optionales Emoji-Icon fürs Fach (additiv). */
+  icon?: string;
   semesterId: string;
   noten: NoteEintrag[];
   summary: string;

@@ -117,6 +117,11 @@ export function removeEdge(id: string) {
 
 /** Würde die neue prerequisite_of-Kante from→to einen Zyklus erzeugen?
  * (to darf nicht bereits — transitiv — Voraussetzung von from sein.) */
+/** 500er #124: UI-Vorabprüfung — würde diese Voraussetzungs-Kante einen Kreis schließen? */
+export function wuerdeZyklusErzeugen(db: DB, from: string, to: string): boolean {
+  return erzeugtZyklus(getEdges(db), from, to);
+}
+
 function erzeugtZyklus(edges: LexisGraphEdge[], from: string, to: string): boolean {
   const stack = [from];
   const gesehen = new Set<string>();

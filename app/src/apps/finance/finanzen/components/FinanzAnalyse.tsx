@@ -30,11 +30,26 @@ export function FinanzAnalyse() {
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           📊 Monatsbericht & Kategorien-Analyse
         </div>
-        <select value={monat} onChange={(e) => setMonat(e.target.value)} style={{ width: "auto" }}>
-          {(monate.length ? monate : [aktuellerMonat]).map((m) => (
-            <option key={m} value={m}>{monatLabel(m)}</option>
-          ))}
-        </select>
+        {/* 500er #251: ← → blättert durch die verfügbaren Monate */}
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          {(() => {
+            const liste = monate.length ? monate : [aktuellerMonat];
+            const i = liste.indexOf(monat);
+            const geh = (delta: number) => { const z = liste[i + delta]; if (z) setMonat(z); };
+            // verfuegbareMonate ist absteigend sortiert → „älter" = Index+1, „neuer" = Index−1
+            return (
+              <>
+                <button onClick={() => geh(1)} disabled={i < 0 || i >= liste.length - 1} aria-label="Vormonat" data-e2e="monat-zurueck">←</button>
+                <select value={monat} onChange={(e) => setMonat(e.target.value)} style={{ width: "auto" }}>
+                  {liste.map((m) => (
+                    <option key={m} value={m}>{monatLabel(m)}</option>
+                  ))}
+                </select>
+                <button onClick={() => geh(-1)} disabled={i <= 0} aria-label="Folgemonat" data-e2e="monat-vor">→</button>
+              </>
+            );
+          })()}
+        </div>
       </div>
 
       {/* Kennzahlen des Monats */}

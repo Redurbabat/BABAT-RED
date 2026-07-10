@@ -3,7 +3,8 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import { addKontakt, deleteKontakt, filterKontakte, groupKontakte } from "../services/KontakteService";
-import { fmtDate } from "../../../../utils/date";
+import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
+import { fmtDate, iso } from "../../../../utils/date";
 
 interface KontakteViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -109,8 +110,28 @@ export function KontakteView({ showToast }: KontakteViewProps) {
                 </div>
                 {k.geb && <div style={{ fontSize: 12 }}>🎂 {fmtDate(k.geb)}</div>}
                 {k.notiz && <div style={{ fontSize: 12, fontStyle: "italic" }}>{k.notiz}</div>}
+                {/* 500er #338: zuletzt gemeldet — Kontaktpflege sichtbar machen */}
+                {k.zuletztGemeldet && (
+                  <div style={{ fontSize: 12, opacity: 0.7 }} data-e2e="zuletzt-gemeldet">
+                    🗨 zuletzt gemeldet: {fmtDate(k.zuletztGemeldet)}
+                  </div>
+                )}
               </div>
               {k.tel && <a href={`tel:${k.tel}`}><button type="button">📞</button></a>}
+              {/* 500er #338: heute gemeldet + „mal wieder melden"-Erinnerung in 30 Tagen */}
+              <button type="button" data-e2e="gemeldet-heute" title="Heute gemeldet — Datum merken"
+                onClick={() => { update((d) => { const kk = d.kontakte.find((x) => x.id === k.id); if (kk) kk.zuletztGemeldet = iso(new Date()); }); }}>
+                🗨
+              </button>
+              <button type="button" data-e2e="melde-erinnerung" title="In 30 Tagen erinnern, sich mal wieder zu melden"
+                onClick={() => {
+                  if (db.erinnerungen.some((e) => !e.erledigt && e.text.includes(`melden: ${k.name}`))) { showToast("🔔 Erinnerung existiert schon."); return; }
+                  const in30 = new Date(); in30.setDate(in30.getDate() + 30);
+                  update(addErinnerung(`🗨 Mal wieder melden: ${k.name}`, iso(in30), "18:00", "einmal"));
+                  showToast(`🔔 Erinnerung in 30 Tagen für ${k.name} gesetzt.`);
+                }}>
+                🔔
+              </button>
               <button onClick={() => handleDelete(k.id)}>✕</button>
             </div>
           ))}

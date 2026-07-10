@@ -26,7 +26,10 @@ import {
   deleteTodo,
   addPruefung,
   deletePruefung,
+  setzeFachIcon,
 } from "../services/SchuleService";
+import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
+import { ladeIcsHerunter } from "../../../../utils/portabel";
 import { iso, fmtDate } from "../../../../utils/date";
 import type { Fach } from "../../../../database/schema";
 
@@ -38,6 +41,8 @@ type Mode = "faecher" | "stundenplan" | "hausaufgaben" | "todos" | "bericht" | "
 
 const TAGE = ["Mo", "Di", "Mi", "Do", "Fr"];
 const STUNDEN = [1, 2, 3, 4, 5, 6, 7, 8];
+/* 500er #170: kuratierte Fach-Icons (Emoji, optional). */
+const FACH_ICONS = ["📐", "📖", "🧪", "🌍", "⚡", "💻", "🏃", "🎨", "🎵", "🛠"];
 
 export function SchuleView({ showToast }: SchuleViewProps) {
   const [db] = useDB();
@@ -87,6 +92,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
   const [db, update] = useDB();
   const [name, setName] = useState("");
   const [color, setColor] = useState("#4f5bd5");
+  const [icon, setIcon] = useState("");
   const [semesterId, setSemesterId] = useState(db.semester[0]?.id || "");
   const [semName, setSemName] = useState("");
   const [semKlasse, setSemKlasse] = useState("");
@@ -96,7 +102,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
       showToast("Bitte Fachname eingeben.");
       return;
     }
-    update(addFach(name.trim(), color, semesterId));
+    update(addFach(name.trim(), color, semesterId, icon));
     setName("");
   }
 
@@ -132,6 +138,14 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input placeholder="Fachname" value={name} onChange={(e) => setName(e.target.value)} />
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
+          <select value={icon} onChange={(e) => setIcon(e.target.value)} aria-label="Fach-Icon" data-e2e="fach-icon-wahl">
+            <option value="">Ohne Icon</option>
+            {FACH_ICONS.map((ic) => (
+              <option key={ic} value={ic}>
+                {ic}
+              </option>
+            ))}
+          </select>
           <select value={semesterId} onChange={(e) => setSemesterId(e.target.value)}>
             <option value="">Kein Semester</option>
             {db.semester.map((s) => (
@@ -146,19 +160,56 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {db.faecher.length === 0 && <p>Noch keine Fächer.</p>}
-        {db.faecher.map((fach) => {
-          const avg = fachSchnitt(fach);
+        {(() => {
+          const fachKachel = (fach: Fach) => {
+            const avg = fachSchnitt(fach);
+            // 500er #152: Soll (Wunschnote) vs Ist farbig; #163: Karten je Fach
+            const ziel = parseFloat(fach.wunschnote) || null;
+            const karten = db.flashcards.filter((c) => c.fachId === fach.id).length;
+            return (
+              <div
+                key={fach.id}
+                onClick={() => onOpen(fach.id)}
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", padding: 12, borderRadius: 10, background: "var(--panel-2)", borderLeft: `6px solid ${fach.color}`, cursor: "pointer" }}
+              >
+                <strong>{fach.icon ? `${fach.icon} ` : ""}{fach.name}</strong>
+                <span style={{ fontSize: 13 }}>
+                  {fach.noten.length > 0 ? `Ø ${avg.toFixed(2)} (${fach.noten.length} Noten)` : "Keine Noten"}
+                  {ziel !== null && fach.noten.length > 0 && (
+                    <span style={{ color: avg >= ziel ? "#3fb950" : "#f87171", fontWeight: 700 }} data-e2e="fach-ziel">
+                      {" "}· Ziel {ziel} {avg >= ziel ? "✓" : `(−${(ziel - avg).toFixed(2)})`}
+                    </span>
+                  )}
+                  {karten > 0 && <span style={{ opacity: 0.6 }} data-e2e="fach-karten"> · 🃏 {karten}</span>}
+                </span>
+              </div>
+            );
+          };
+          // 500er #160: nur bei MEHREREN Semestern gruppieren — das neueste offen,
+          // ältere eingeklappt im Archiv (statt alles zu mischen).
+          if (db.semester.length <= 1) return db.faecher.map(fachKachel);
+          const aktuell = db.semester[db.semester.length - 1];
+          const alte = db.semester.slice(0, -1);
+          const ohneSemester = db.faecher.filter((f) => !db.semester.some((s) => s.id === f.semesterId));
           return (
-            <div
-              key={fach.id}
-              onClick={() => onOpen(fach.id)}
-              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 10, background: "var(--panel-2)", borderLeft: `6px solid ${fach.color}`, cursor: "pointer" }}
-            >
-              <strong>{fach.name}</strong>
-              <span>{fach.noten.length > 0 ? `Ø ${avg.toFixed(2)} (${fach.noten.length} Noten)` : "Keine Noten"}</span>
-            </div>
+            <>
+              <h4 style={{ margin: "4px 0 0" }}>{aktuell.name} {aktuell.klasse}</h4>
+              {db.faecher.filter((f) => f.semesterId === aktuell.id).map(fachKachel)}
+              {ohneSemester.map(fachKachel)}
+              {alte.map((s) => {
+                const drin = db.faecher.filter((f) => f.semesterId === s.id);
+                return (
+                  <details key={s.id} data-e2e="semester-archiv" style={{ border: "1px solid #e5e4e7", borderRadius: 12, padding: "8px 12px" }}>
+                    <summary style={{ cursor: "pointer", fontWeight: 700 }}>📦 {s.name} {s.klasse} ({drin.length} {drin.length === 1 ? "Fach" : "Fächer"})</summary>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
+                      {drin.length === 0 ? <p style={{ opacity: 0.6, fontSize: 13 }}>Keine Fächer in diesem Semester.</p> : drin.map(fachKachel)}
+                    </div>
+                  </details>
+                );
+              })}
+            </>
           );
-        })}
+        })()}
       </div>
     </div>
   );
@@ -193,9 +244,24 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <button onClick={onBack}>← Zurück</button>
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0, color: fach.color }}>{fach.name}</h3>
+        <h3 style={{ marginTop: 0, color: fach.color }}>{fach.icon ? `${fach.icon} ` : ""}{fach.name}</h3>
         <div>Ø gewichtet: {avg ? avg.toFixed(2) : "—"}</div>
         <div>Noten: {fach.noten.length}</div>
+        {/* 500er #170: Icon jederzeit änderbar */}
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 10 }} data-e2e="fach-icons">
+          {FACH_ICONS.map((ic) => (
+            <button
+              key={ic}
+              onClick={() => update(setzeFachIcon(fach.id, ic))}
+              aria-pressed={fach.icon === ic}
+              aria-label={`Icon ${ic} wählen`}
+              style={{ fontWeight: fach.icon === ic ? 800 : 400, opacity: fach.icon === ic ? 1 : 0.6 }}
+            >
+              {ic}
+            </button>
+          ))}
+          {fach.icon && <button onClick={() => update(setzeFachIcon(fach.id, ""))}>ohne Icon</button>}
+        </div>
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
@@ -306,9 +372,18 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
 
       {TAGE.map((t, ti) => {
         const einträge = db.stundenplan.filter((s) => s.tag === ti).sort((a, b) => a.stunde - b.stunde);
+        // 500er #155: aktuellen Tag hervorheben + „jetzt"-Marker an der laufenden
+        // Stunde (grobe Annahme: Stunde n beginnt ca. 7+n Uhr — deshalb ≈).
+        const jetzt = new Date();
+        const istHeute = (jetzt.getDay() + 6) % 7 === ti;
+        const stundeJetzt = jetzt.getHours() - 7;
         return (
-          <div key={t} style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-            <h4 style={{ marginTop: 0 }}>{t}</h4>
+          <div
+            key={t}
+            data-e2e={istHeute ? "stundenplan-heute" : undefined}
+            style={{ border: istHeute ? "2px solid var(--accent-c, #4f5bd5)" : "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}
+          >
+            <h4 style={{ marginTop: 0 }}>{t}{istHeute && <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 800, color: "var(--accent-c, #4f5bd5)" }}>· heute</span>}</h4>
             {einträge.length === 0 && <p style={{ opacity: 0.6, fontSize: 13 }}>Keine Einträge.</p>}
             {einträge.map((s) => (
               <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6, borderLeft: `6px solid ${s.color}` }}>
@@ -316,6 +391,7 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
                 <strong>{s.name}</strong>
                 <span style={{ opacity: 0.7 }}>{s.raum}</span>
                 <span style={{ opacity: 0.7 }}>{s.lehrer}</span>
+                {istHeute && s.stunde === stundeJetzt && <span data-e2e="jetzt-marker" style={{ color: "var(--accent-c, #4f5bd5)", fontWeight: 800, fontSize: 12 }}>◀ jetzt ≈</span>}
                 <button onClick={() => update(deleteStundenplanEintrag(s.tag, s.stunde))}>✕</button>
               </div>
             ))}
@@ -493,6 +569,15 @@ function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToas
       return;
     }
     update(addPruefung(fachId, titel.trim(), date, parseFloat(gew) || 1));
+    // 500er #161: automatisch ans Ergebnis-Nachtragen erinnern (Folgetag 18:00).
+    if (date >= today) {
+      const plus1 = new Date(`${date}T12:00`);
+      plus1.setDate(plus1.getDate() + 1);
+      update(addErinnerung(`🎓 Prüfungs-Ergebnis nachtragen: ${titel.trim() || fachName(fachId)}`, iso(plus1), "18:00", "einmal"));
+      showToast("Prüfung angelegt — Erinnerung fürs Ergebnis am Folgetag gesetzt.");
+    } else {
+      showToast("Prüfung angelegt.");
+    }
     setTitel("");
   }
 
@@ -524,7 +609,18 @@ function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToas
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h4 style={{ marginTop: 0 }}>Anstehend</h4>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <h4 style={{ margin: 0 }}>Anstehend</h4>
+          {/* 500er #164: Prüfungen als .ics in den Handy-/PC-Kalender */}
+          {up.length > 0 && (
+            <button
+              data-e2e="pruefung-ics"
+              onClick={() => ladeIcsHerunter("pruefungen.ics", up.map((p) => ({ title: `🎓 ${p.titel || "Prüfung"} · ${fachName(p.fachId)}`, date: p.date })))}
+            >
+              ⬇️ .ics
+            </button>
+          )}
+        </div>
         {up.length === 0 && <p>Keine anstehenden Prüfungen.</p>}
         {up.map((p) => (
           <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>

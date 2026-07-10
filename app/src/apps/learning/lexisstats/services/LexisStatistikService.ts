@@ -13,6 +13,8 @@ export interface LexisStatistik {
   eigene: number;
   favoriten: number;
   faelligHeute: number;
+  /** 500er #94: FSRS-fällig (Parallel-Scheduler) — Vergleich zu SM-2 sichtbar. */
+  fsrsFaelligHeute: number;
   gefestigt: number;        // srsWdh >= 3
   inArbeit: number;         // 1..2 Wiederholungen
   neu: number;              // noch nie trainiert
@@ -48,7 +50,7 @@ export function baueLexisStatistik(db: DB, heute = new Date()): LexisStatistik {
   const woerter = sp?.woerter ?? [];
   const heuteS = iso(heute);
 
-  let eigene = 0, favoriten = 0, faelligHeute = 0, gefestigt = 0, inArbeit = 0, neu = 0;
+  let eigene = 0, favoriten = 0, faelligHeute = 0, fsrsFaelligHeute = 0, gefestigt = 0, inArbeit = 0, neu = 0;
   const themenMap = new Map<string, { anzahl: number; gefestigt: number }>();
   for (const w of woerter) {
     if (w.quelle === "eigen") eigene += 1;
@@ -58,6 +60,7 @@ export function baueLexisStatistik(db: DB, heute = new Date()): LexisStatistik {
     else if (wdh >= 1) inArbeit += 1;
     else neu += 1;
     if (w.srsFaellig && w.srsFaellig <= heuteS) faelligHeute += 1;
+    if (w.fsrsFaellig && w.fsrsFaellig <= heuteS) fsrsFaelligHeute += 1;
     const t = themenMap.get(w.thema || "Sonstiges") ?? { anzahl: 0, gefestigt: 0 };
     t.anzahl += 1;
     if (wdh >= 3) t.gefestigt += 1;
@@ -128,7 +131,7 @@ export function baueLexisStatistik(db: DB, heute = new Date()): LexisStatistik {
   return {
     sprache: lx.aktiv,
     gesamt: woerter.length,
-    eigene, favoriten, faelligHeute, gefestigt, inArbeit, neu,
+    eigene, favoriten, faelligHeute, fsrsFaelligHeute, gefestigt, inArbeit, neu,
     streak: sp?.streak ?? 0,
     xp: sp?.xp ?? 0,
     verlauf,

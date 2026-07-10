@@ -68,8 +68,9 @@ export function importiereCsv(text: string): { mutator: (db: DB) => void; anzahl
  * optionalen `#…`-Kopfzeilen. .apkg (SQLite) BEWUSST nicht: bräuchte die
  * Dependency sql.js (~1 MB) — der TXT-Weg deckt den Nutzen ohne Paket. */
 
-/** Anki-Feld säubern: HTML, [sound:…]-Marker, Cloze-Klammern, Entities. */
-function ankiFeld(s: string): string {
+/** Anki-Feld säubern: HTML, [sound:…]-Marker, Cloze-Klammern, Entities.
+ * Exportiert (500er #189): auch der Flashcards-Import nutzt DIESE eine Quelle. */
+export function ankiFeld(s: string): string {
   return s
     .replace(/\[sound:[^\]]*\]/gi, " ")
     .replace(/\{\{c\d+::([^}:]*)(?:::[^}]*)?\}\}/g, "$1")

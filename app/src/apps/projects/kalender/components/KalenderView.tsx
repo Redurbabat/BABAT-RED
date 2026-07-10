@@ -68,6 +68,8 @@ export function KalenderView({ showToast }: KalenderViewProps) {
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [query, setQuery] = useState("");
+  // 500er #322: Wochenstart-Wechsel in der Toolbar → Grid neu rendern
+  const [, setWochenstartTick] = useState(0);
   const [aktiveCatIds, setAktiveCatIds] = useState<Set<string> | null>(null);
   const [zeigeVerbunden, setZeigeVerbunden] = useState(false);
 
@@ -285,6 +287,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         onViewChange={setView}
         headerLabel={headerLabel}
         onNavigate={navigate}
+        onWochenstart={() => setWochenstartTick((t) => t + 1)}
         onToday={() => setAnchor(today)}
         onNew={() => openNew()}
         onExportIcs={handleExportIcs}

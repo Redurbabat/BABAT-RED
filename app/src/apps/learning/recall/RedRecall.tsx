@@ -26,6 +26,13 @@ import {
  * Additiv: schreibt nur in die FSRS-Felder, lässt SM-2 unberührt.
  * ============================================================ */
 
+/* Kleiner, stabiler Hash für die Session-Zufallsreihenfolge (500er #195). */
+function hashId(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return h;
+}
+
 const BEWERTUNGEN: { b: RecallBewertung; label: string; farbe: string }[] = [
   { b: 0, label: "✖ Nochmal", farbe: "#e5534b" },
   { b: 1, label: "😅 Schwer", farbe: "#e8b339" },
@@ -58,6 +65,14 @@ export function RedRecall({ showToast, onNavigate }: {
   const faecher = db.faecher || [];
   const fachName = (id: string) => faecher.find((f) => f.id === id)?.name || "Ohne Fach";
 
+  // 500er #157: von einer Prüfung aus gestartet? → Fach-Filter vorbelegen.
+  useEffect(() => {
+    try {
+      const f = sessionStorage.getItem("redOs.recallFach");
+      if (f) { setFachFilter(f); sessionStorage.removeItem("redOs.recallFach"); }
+    } catch { /* egal */ }
+  }, []);
+
   // 🔧 Debug-Handle (Muster wie __uniGraph) — nur für E2E/FSRS-Sanity.
   useEffect(() => {
     (window as unknown as { __redRecall?: unknown }).__redRecall = {
@@ -77,8 +92,14 @@ export function RedRecall({ showToast, onNavigate }: {
 
   const gefiltert = fachFilter ? alleKarten.filter((k) => k.fachId === fachFilter) : alleKarten;
   const faelligRoh = fsrsFaellige(gefiltert);
+  // 500er #195: Zufalls-Reihenfolge (Session-fest über einen simplen id-Hash)
+  const [zufall, setZufall] = useState(false);
+  const [zufallSeed] = useState(() => Math.floor(Math.random() * 1e9));
+  const misch = (arr: Flashcard[]) => zufall
+    ? [...arr].sort((a, b) => hashId(a.id + zufallSeed) - hashId(b.id + zufallSeed))
+    : arr;
   // 500er #198: „später"-Karten ans Session-Ende schieben; #184: Session-Limit.
-  const sortiert = [...faelligRoh.filter((k) => !spaeter.includes(k.id)), ...faelligRoh.filter((k) => spaeter.includes(k.id))];
+  const sortiert = [...misch(faelligRoh.filter((k) => !spaeter.includes(k.id))), ...faelligRoh.filter((k) => spaeter.includes(k.id))];
   const faellig = limit > 0 ? sortiert.slice(0, limit) : sortiert;
   const karte: Flashcard | undefined = faellig[0];
 
@@ -175,6 +196,12 @@ export function RedRecall({ showToast, onNavigate }: {
                   {l}
                 </button>
               ))}
+              {/* 500er #195: Reihenfolge mischen */}
+              <button className="wow-chip" aria-pressed={zufall} data-e2e="zufall-toggle"
+                onClick={() => { setZufall((v) => !v); setZeigeAntwort(false); }}
+                style={{ cursor: "pointer", ...(zufall ? { outline: "2px solid #a78bfa", fontWeight: 700 } : {}) }}>
+                🔀 Zufall
+              </button>
             </div>
 
             {!karte ? (
@@ -190,7 +217,8 @@ export function RedRecall({ showToast, onNavigate }: {
                 )}
               </div>
             ) : (
-              <div className="wow-card" style={{ padding: 20 }}>
+              /* 500er #178: Fach-Farbe als linke Leiste an der Karte */
+              <div className="wow-card" style={{ padding: 20, borderLeft: `4px solid ${faecher.find((f) => f.id === karte.fachId)?.color || "rgba(148,163,184,0.35)"}` }} data-e2e="recall-karte">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
                   <span className="wow-chip" style={{ fontSize: 11.5 }}>{fachName(karte.fachId)}</span>
                   <span style={{ fontSize: 12, opacity: 0.6 }}>
@@ -198,9 +226,14 @@ export function RedRecall({ showToast, onNavigate }: {
                   </span>
                 </div>
 
-                {/* „Warum jetzt?" */}
+                {/* „Warum jetzt?" + 500er #186: ehrliche FSRS-Parameter */}
                 <div style={{ fontSize: 11.5, opacity: 0.7, marginBottom: 10 }} data-testid="warum-jetzt">
                   🔎 {warumJetzt(karte)}
+                  {(karte.fsrsWdh ?? 0) > 0 && (
+                    <span style={{ marginLeft: 8, opacity: 0.75 }} data-e2e="fsrs-detail">
+                      · S ≈ {(karte.fsrsS ?? 0).toFixed(1)} T · D {(karte.fsrsD ?? 0).toFixed(1)}
+                    </span>
+                  )}
                 </div>
 
                 <div style={{

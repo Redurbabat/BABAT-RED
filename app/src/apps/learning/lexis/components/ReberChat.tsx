@@ -176,6 +176,15 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
         </div>
       )}
 
+      {/* 500er #385: Schnellchips nach einer Antwort — Tempo/Tiefe nachsteuern */}
+      {nachrichten.length > 0 && !laedt && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} data-e2e="reber-chips">
+          {["🐢 Erkläre das langsamer und einfacher", "🧩 Gib mir ein Beispiel dazu", "🔁 Frag mich das ab"].map((c) => (
+            <button key={c} onClick={() => senden(c.slice(c.indexOf(" ") + 1))} style={{ fontSize: 12 }}>{c}</button>
+          ))}
+        </div>
+      )}
+
       <div style={{ display: "flex", gap: 8 }}>
         <input value={frage} onChange={(e) => setFrage(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") senden(); }}
