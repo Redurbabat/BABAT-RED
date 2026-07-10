@@ -115,30 +115,30 @@
 100. 🏗 Wochen-Rückblick-Karte So-Abend: beste/schwerste Wörter der Woche
 
 ## E · Lern-Graph (101–125)
-101. ⚡ Knoten-Detail: Sprung zur Wortseite/GrammatikStudio bei ref (heute nur Anzeige)
-102. ⚡ Kanten-Legende einblendbar (8 Relationen erklärt)
+101. ⚡ Knoten-Detail: Sprung zur Wortseite/GrammatikStudio bei ref (heute nur Anzeige) ✅ TL-W1
+102. ⚡ Kanten-Legende einblendbar (8 Relationen erklärt) ✅ TL-W1
 103. ⚡ Mini-Karte: Zoom/Pan bei >60 Knoten
 104. 🏗 Auto-Layout-Verbesserung: Kanten-Kreuzungen minimieren (Barycenter-Pass)
 105. ⚡ Mehrfach-Auswahl: 2 Knoten anklicken → Kante ziehen
-106. ⚡ Knoten-Farbe nach Sprache (KU/DE/TR) statt nur Mastery (Toggle)
+106. ⚡ Knoten-Farbe nach Sprache (KU/DE/TR) statt nur Mastery (Toggle) ✅ TL-W1
 107. 🏗 Pfad-Export als Markdown-Checkliste (Lernplan zum Ausdrucken)
-108. ⚡ „Warum empfohlen?"-Tooltip an Empfehlungs-Chips (erfüllte Prereqs zeigen)
-109. ⚡ Graph-Statistik-Karte: Knoten/Kanten/gemeistert-% je Sprache
+108. ⚡ „Warum empfohlen?"-Tooltip an Empfehlungs-Chips (erfüllte Prereqs zeigen) ✅ TL-W1
+109. ⚡ Graph-Statistik-Karte: Knoten/Kanten/gemeistert-% je Sprache ✅ TL-W1
 110. 🏗 Türkisch-A1-Seed (Muster seedDeutsch, Top-Frequenz-Wörter als Refs)
-111. ⚡ Prüfungs-Knoten: Countdown-Badge (Tage bis date)
-112. ⚡ Kanten-Filter: nur prerequisite anzeigen (Fokus-Modus)
+111. ⚡ Prüfungs-Knoten: Countdown-Badge (Tage bis date) ✅ TL-W1
+112. ⚡ Kanten-Filter: nur prerequisite anzeigen (Fokus-Modus) ✅ TL-W1
 113. 🏗 Lern-Sprint: „Diese Woche: Knoten X" → erzeugt Challenge verknüpft
 114. ⚡ Seed-Pakete-Übersicht: was ist geladen, was verfügbar (Karte)
 115. ⚡ deleteEdge auch im Freischalt-Panel (heute nur bei Voraussetzungen)
 116. 🏗 Import: Konflikt-Ansicht (gleiche id, anderer Inhalt → wählen)
-117. ⚡ Knoten-Suche: auch Beschreibung durchsuchen
+117. ⚡ Knoten-Suche: auch Beschreibung durchsuchen ✅ TL-W1
 118. ⚡ Graph-Quiz: falsche Antworten verlinken den richtigen Knoten
 119. 🏗 Mastery-Verlauf je Knoten (Mini-Sparkline, letzte 5 Änderungen)
-120. ⚡ „Hängende Knoten"-Filter (ohne jede Kante) zum Aufräumen
+120. ⚡ „Hängende Knoten"-Filter (ohne jede Kante) zum Aufräumen ✅ TL-W1
 121. 🏗 GRAMM-Netz: Übungs-Ergebnis (Studio-Quote) hebt Knoten-Mastery automatisch
-122. ⚡ Als-gelernt mit Datum protokollieren (updatedAt reicht — anzeigen)
+122. ⚡ Als-gelernt mit Datum protokollieren (updatedAt reicht — anzeigen) ✅ TL-W1
 123. 🔮 Community-Seed-Pakete teilen (Export mit Namensfeld) — Marketplace-Vorstufe
-124. ⚡ Zyklus-Abweisung sichtbar machen (Toast statt stilles Ignorieren)
+124. ⚡ Zyklus-Abweisung sichtbar machen (Toast statt stilles Ignorieren) ✅ TL-W1
 125. 🏗 Auto-Knoten aus Prüfungs-Themen (Schule-Fach → thema-Knoten je Prüfung)
 
 ## F · Reader & Inhalte (126–150)

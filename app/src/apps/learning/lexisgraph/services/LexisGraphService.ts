@@ -115,6 +115,32 @@ export function removeEdge(id: string) {
   };
 }
 
+/** 500er #124: Zyklus-Vorabprüfung für die UI — addEdge weist still ab,
+ * hier kann die Oberfläche VORHER prüfen und einen Toast zeigen. */
+export function wuerdeZyklusErzeugen(db: DB, from: string, to: string): boolean {
+  if (from === to) return true;
+  return erzeugtZyklus(getEdges(db), from, to);
+}
+
+/** 500er #109: Graph-Statistik je Sprache (Knoten/Kanten/gemeistert-%) — rein lesend. */
+export function graphStatistik(db: DB): { sprache: string; knoten: number; kanten: number; gemeistert: number }[] {
+  const nodes = getNodes(db);
+  const edges = getEdges(db);
+  const knotenSprache = new Map(nodes.map((n) => [n.id, n.language]));
+  const out: { sprache: string; knoten: number; kanten: number; gemeistert: number }[] = [];
+  for (const sprache of [...new Set(nodes.map((n) => n.language))].sort()) {
+    const inSprache = nodes.filter((n) => n.language === sprache);
+    const fertig = inSprache.filter((n) => masteryVon(db, n) >= MEISTER_SCHWELLE).length;
+    out.push({
+      sprache,
+      knoten: inSprache.length,
+      kanten: edges.filter((e) => knotenSprache.get(e.from) === sprache || knotenSprache.get(e.to) === sprache).length,
+      gemeistert: inSprache.length ? Math.round((fertig / inSprache.length) * 100) : 0,
+    });
+  }
+  return out;
+}
+
 /** Würde die neue prerequisite_of-Kante from→to einen Zyklus erzeugen?
  * (to darf nicht bereits — transitiv — Voraussetzung von from sein.) */
 function erzeugtZyklus(edges: LexisGraphEdge[], from: string, to: string): boolean {

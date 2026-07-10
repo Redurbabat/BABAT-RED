@@ -7,8 +7,9 @@ import { ModulKopf, PortabelLeiste } from "../../../components/standard/ModulSta
 import { ladeJsonHerunter } from "../../../utils/portabel";
 import {
   MEISTER_SCHWELLE, addEdge, addNode, getEdges, getLearningPath, getNextRecommendedNodes,
-  deleteNode, getNodes, getPrerequisites, getUnlockedBy, importiereGraphJson, masteryVon, pfadMinuten, removeEdge, seedPaket, updateEdge, updateNode,
+  deleteNode, getNodes, getPrerequisites, getUnlockedBy, graphStatistik, importiereGraphJson, masteryVon, pfadMinuten, removeEdge, seedPaket, updateEdge, updateNode, wuerdeZyklusErzeugen,
 } from "./services/LexisGraphService";
+import { hash } from "../../../utils/canvas";
 import { GraphMiniKarte } from "./components/GraphMiniKarte";
 import { GraphQuiz } from "./components/GraphQuiz";
 import { hatVerfallKandidaten, letzterGraphSnapshot, sichereGraphSnapshot, stelleGraphSnapshotWieder, wendeVerfallAn } from "./services/LexisGraphService";
@@ -28,6 +29,20 @@ const RELATION_LABEL: Record<LexisGraphRelation, string> = {
   prerequisite_of: "ist Voraussetzung für", related_to: "verwandt mit", part_of: "ist Teil von",
   example_of: "ist Beispiel für", tests: "prüft", improves: "verbessert", blocks: "blockiert", unlocks: "schaltet frei",
 };
+/** 500er #102: Kanten-Legende — kurze Erklärung je Relation. */
+const RELATION_ERKL: Record<LexisGraphRelation, string> = {
+  prerequisite_of: "Erst A meistern, dann B lernen (Pflicht = hart, hilfreich = weich).",
+  related_to: "Inhaltlich verwandt — beim Lernen zusammen anschauen lohnt sich.",
+  part_of: "Baustein eines größeren Themas.",
+  example_of: "Konkretes Beispiel für ein Konzept.",
+  tests: "Eine Prüfung fragt dieses Thema ab.",
+  improves: "Übt/festigt das Ziel mit (z. B. Lesen festigt Wortschatz).",
+  blocks: "Solange offen, hält es das Ziel auf.",
+  unlocks: "Meistern schaltet das Ziel frei.",
+};
+/** 500er #106: deterministische Sprach-Farbe (gleiche Sprache = gleiche Farbe). */
+const SPRACH_PALETTE = ["#7dd3fc", "#f472b6", "#34d399", "#fbbf24", "#a78bfa", "#fb923c", "#f87171", "#22d3ee"];
+const sprachFarbe = (sprache: string) => SPRACH_PALETTE[hash(sprache) % SPRACH_PALETTE.length];
 
 function MasteryBalken({ wert }: { wert: number }) {
   const farbe = wert >= MEISTER_SCHWELLE ? "#34d399" : wert >= 50 ? "#fbbf24" : "#f87171";
@@ -61,6 +76,11 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
   const [editKante, setEditKante] = useState<string | null>(null); // LX-056
   const [quizOffen, setQuizOffen] = useState(false);   // LX-048
   const [importRueckgaengig, setImportRueckgaengig] = useState(false); // LX-077
+  const [legendeOffen, setLegendeOffen] = useState(false); // 500er #102
+  const [statsOffen, setStatsOffen] = useState(false);     // 500er #109
+  const [farbeSprache, setFarbeSprache] = useState(false); // 500er #106
+  const [nurPrereq, setNurPrereq] = useState(false);       // 500er #112
+  const [ohneKanten, setOhneKanten] = useState(false);     // 500er #120
 
   // LX-059: sanfter Mastery-Verfall — höchstens 1×/30 Tage je Knoten, nur wenn nötig
   useEffect(() => {
@@ -76,10 +96,19 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const levels = useMemo(() => [...new Set(nodes.map((n) => n.level))].sort(), [db]);
   const s = suche.trim().toLowerCase();
+  // 500er #120: Knoten ohne jede Kante (zum Aufräumen)
+  const verkantet = useMemo(() => {
+    const ids = new Set<string>();
+    for (const e of getEdges(db)) { ids.add(e.from); ids.add(e.to); }
+    return ids;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [db]);
   const gefiltert = nodes.filter((n) =>
     (!fSprache || n.language === fSprache) && (!fLevel || n.level === fLevel) && (!fTyp || n.type === fTyp) &&
     (!archiv || masteryVon(db, n) < MEISTER_SCHWELLE) &&
-    (!s || n.title.toLowerCase().includes(s) || n.tags.some((t) => t.toLowerCase().includes(s))));
+    (!ohneKanten || !verkantet.has(n.id)) &&
+    // 500er #117: Suche findet auch die Beschreibung
+    (!s || n.title.toLowerCase().includes(s) || n.description.toLowerCase().includes(s) || n.tags.some((t) => t.toLowerCase().includes(s))));
   const aktiv = nodes.find((n) => n.id === aktivId) ?? null;
   const empfohlen = useMemo(() => getNextRecommendedNodes(db, 4), [db]);
   const pfad = pfadVon ? getLearningPath(db, pfadVon) : null;
@@ -159,11 +188,19 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           <div className="wow-card" style={{ padding: 12, marginBottom: 12 }}>
             <b style={{ fontSize: 12.5 }}>🧭 Als Nächstes empfohlen</b> <span style={{ fontSize: 11, opacity: 0.55 }}>(alle harten Voraussetzungen gemeistert)</span>
             <div style={{ marginTop: 8, display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {empfohlen.map((e) => (
-                <button key={e.node.id} className="wow-chip" data-e2e="empfehlung" onClick={() => setAktivId(e.node.id)} style={{ cursor: "pointer" }}>
-                  {TYP_ICON[e.node.type]} {e.node.title} · {e.mastery}%
-                </button>
-              ))}
+              {empfohlen.map((e) => {
+                // 500er #108: „Warum empfohlen?" — erfüllte Voraussetzungen im Tooltip
+                const prereqs = getPrerequisites(db, e.node.id);
+                const warum = prereqs.length
+                  ? "Voraussetzungen erfüllt: " + prereqs.map((p) => `${p.node.title} (${masteryVon(db, p.node)} %)`).join(" · ")
+                  : "Keine Voraussetzungen — sofort lernbar";
+                return (
+                  <button key={e.node.id} className="wow-chip" data-e2e="empfehlung" title={warum}
+                    onClick={() => setAktivId(e.node.id)} style={{ cursor: "pointer" }}>
+                    {TYP_ICON[e.node.type]} {e.node.title} · {e.mastery}%
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -193,14 +230,57 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           {/* LX-048: Quiz über die gefilterten Bausteine */}
           <button className="wow-chip" data-e2e="quiz-toggle" aria-pressed={quizOffen} onClick={() => setQuizOffen(!quizOffen)}
             style={{ cursor: "pointer", ...(quizOffen ? { outline: `1px solid ${AKZENT}` } : {}) }}>🎓 Quiz</button>
+          {/* 500er #102: Kanten-Legende */}
+          <button className="wow-chip" data-e2e="legende-toggle" aria-pressed={legendeOffen} onClick={() => setLegendeOffen(!legendeOffen)}
+            style={{ cursor: "pointer", ...(legendeOffen ? { outline: `1px solid ${AKZENT}` } : {}) }}>ℹ️ Legende</button>
+          {/* 500er #109: Graph-Statistik je Sprache */}
+          <button className="wow-chip" data-e2e="stats-toggle" aria-pressed={statsOffen} onClick={() => setStatsOffen(!statsOffen)}
+            style={{ cursor: "pointer", ...(statsOffen ? { outline: `1px solid ${AKZENT}` } : {}) }}>📈 Statistik</button>
+          {/* 500er #106: Knoten nach Sprache färben */}
+          <button className="wow-chip" data-e2e="farbe-toggle" aria-pressed={farbeSprache} onClick={() => setFarbeSprache(!farbeSprache)}
+            style={{ cursor: "pointer", ...(farbeSprache ? { outline: `1px solid ${AKZENT}` } : {}) }}>🎨 Sprache</button>
+          {/* 500er #112: Fokus — nur Voraussetzungs-Kanten (wirkt auf die Karte) */}
+          <button className="wow-chip" data-e2e="fokus-toggle" aria-pressed={nurPrereq} onClick={() => setNurPrereq(!nurPrereq)}
+            title="Karte zeigt nur prerequisite-Kanten"
+            style={{ cursor: "pointer", ...(nurPrereq ? { outline: `1px solid ${AKZENT}` } : {}) }}>🎯 Fokus</button>
+          {/* 500er #120: hängende Knoten (ohne jede Kante) */}
+          <button className="wow-chip" data-e2e="ohnekanten-toggle" aria-pressed={ohneKanten} onClick={() => setOhneKanten(!ohneKanten)}
+            title="Nur Knoten ohne jede Kante — zum Aufräumen"
+            style={{ cursor: "pointer", ...(ohneKanten ? { outline: `1px solid ${AKZENT}` } : {}) }}>🧩 lose</button>
           <span style={{ fontSize: 11.5, opacity: 0.55, alignSelf: "center" }}>{gefiltert.length} Knoten</span>
         </div>
+
+        {legendeOffen && (
+          <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="legende">
+            <b style={{ fontSize: 12.5 }}>ℹ️ Die 8 Kanten-Arten</b>
+            <div style={{ marginTop: 6, display: "grid", gap: 4, gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", fontSize: 12 }}>
+              {(Object.keys(RELATION_LABEL) as LexisGraphRelation[]).map((r) => (
+                <div key={r}><b>{RELATION_LABEL[r]}</b> <span style={{ opacity: 0.65 }}>— {RELATION_ERKL[r]}</span></div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {statsOffen && (
+          <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="graph-stats">
+            <b style={{ fontSize: 12.5 }}>📈 Netz-Statistik</b>
+            <div style={{ marginTop: 6, display: "flex", gap: 10, flexWrap: "wrap", fontSize: 12.5 }}>
+              {graphStatistik(db).map((st) => (
+                <span key={st.sprache} className="wow-chip">
+                  <span style={{ color: sprachFarbe(st.sprache), fontWeight: 600 }}>{st.sprache}</span>
+                  {" "}· {st.knoten} Knoten · {st.kanten} Kanten · ✅ {st.gemeistert} %
+                </span>
+              ))}
+              {graphStatistik(db).length === 0 && <span style={{ opacity: 0.6 }}>Noch keine Knoten.</span>}
+            </div>
+          </div>
+        )}
 
         {quizOffen && <GraphQuiz key={fSprache + fLevel + fTyp} nodes={gefiltert} onSchliessen={() => setQuizOffen(false)} />}
 
         {karteOffen && (
           <div className="wow-card" style={{ padding: 10, marginBottom: 12 }}>
-            <GraphMiniKarte db={db} sichtbar={new Set(gefiltert.map((n) => n.id))} onOeffne={setAktivId} />
+            <GraphMiniKarte db={db} sichtbar={new Set(gefiltert.map((n) => n.id))} onOeffne={setAktivId} nurPrereq={nurPrereq} />
             <div style={{ fontSize: 10.5, opacity: 0.5, marginTop: 4 }}>Ebenen = Voraussetzungs-Tiefe · 🟢 gemeistert · 🟡 in Arbeit · 🔴 schwach · Klick öffnet</div>
           </div>
         )}
@@ -255,6 +335,8 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             <div style={{ fontSize: 12.5, opacity: 0.8, margin: "6px 0" }}>{aktiv.description || "—"}</div>
             <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 8 }}>
               {aktiv.language} · {aktiv.level} · {aktiv.type}{aktiv.tags.length ? " · " + aktiv.tags.map((t) => "#" + t).join(" ") : ""}
+              {/* 500er #122: wann zuletzt gelernt/geändert (updatedAt ehrlich anzeigen) */}
+              {" · "}<span data-e2e="zuletzt" title="Zuletzt geändert (auch „als gelernt“ stempelt dieses Datum)">🕰 {new Date(aktiv.updatedAt).toLocaleDateString("de-CH")}</span>
             </div>
             {/* LX-084: Ziel-Datum an Lernziel-Knoten */}
             {aktiv.type === "lernziel" && (
@@ -269,6 +351,13 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "10px 0" }}>
               <button className="wow-btn" data-e2e="gelernt" onClick={() => alsGelernt(aktiv)}>✅ Als gelernt markieren</button>
               <button className="wow-btn" data-e2e="pfad-zeigen" onClick={() => setPfadVon(aktiv.id)}>🧭 Lernpfad anzeigen</button>
+              {/* 500er #101: bei Wort-/Grammatik-Referenz direkt zur Quelle springen */}
+              {aktiv.ref && aktiv.ref.art !== "pruefung" && (
+                <button className="wow-btn" data-e2e="ref-sprung" onClick={() => {
+                  try { localStorage.setItem("redOs.lexisSprung", JSON.stringify(aktiv.ref)); } catch { /* voll — Sprung geht trotzdem zu Lexis */ }
+                  onNavigate("lexis");
+                }}>{aktiv.ref.art === "wort" ? "🗣 Zur Wortseite" : "📐 Zum Grammatik-Studio"}</button>
+              )}
               {/* LX-055: löschen = Papierkorb (30 Tage wiederherstellbar) */}
               <button className="wow-btn" data-e2e="knoten-loeschen" style={{ opacity: 0.75 }} onClick={() => {
                 if (!window.confirm(`„${aktiv.title}“ löschen? (30 Tage im Papierkorb wiederherstellbar)`)) return;
@@ -286,8 +375,13 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
               </select>
               <button className="wow-btn" data-e2e="prereq-hinzu" onClick={() => {
                 if (!prereqWahl) return;
+                // 500er #124: Zyklus VOR dem Anlegen prüfen — sichtbare Abweisung statt stillem Ignorieren
+                if (wuerdeZyklusErzeugen(db, prereqWahl, aktiv.id)) {
+                  showToast("⚠️ Abgewiesen: Diese Kante würde einen Kreis erzeugen (A braucht B braucht A)");
+                  return;
+                }
                 update(addEdge({ from: prereqWahl, to: aktiv.id, relation: "prerequisite_of", strength: "hard", explanation: "Manuell verknüpft" }));
-                setPrereqWahl(""); showToast("Voraussetzung verknüpft (Zyklen werden abgewiesen)");
+                setPrereqWahl(""); showToast("✅ Voraussetzung verknüpft");
               }}>Hinzufügen</button>
             </div>
             {getPrerequisites(db, aktiv.id).length > 0 && (
@@ -335,11 +429,24 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 8 }}>
           {gefiltert.map((n) => {
             const m = masteryVon(db, n);
+            // 500er #111: Countdown an Prüfungs-Knoten (Datum aus der echten Prüfung)
+            const pruefung = n.ref?.art === "pruefung" ? (db.pruefungen ?? []).find((p) => p.id === n.ref!.refId) : undefined;
+            const tage = pruefung ? Math.ceil((new Date(pruefung.date).getTime() - Date.now()) / 86_400_000) : null;
             return (
               <button key={n.id} className="wow-card" data-e2e="knoten" onClick={() => setAktivId(n.id)}
-                style={{ padding: 12, textAlign: "left", cursor: "pointer", color: "inherit", border: aktivId === n.id ? `1px solid ${AKZENT}` : undefined }}>
-                <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{TYP_ICON[n.type]} {n.title}</div>
-                <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 6 }}>{n.level} · {n.type}</div>
+                style={{ padding: 12, textAlign: "left", cursor: "pointer", color: "inherit",
+                  border: aktivId === n.id ? `1px solid ${AKZENT}` : undefined,
+                  // 500er #106: Sprach-Farbe als linker Rand (Toggle 🎨)
+                  borderLeft: farbeSprache ? `3px solid ${sprachFarbe(n.language)}` : undefined }}>
+                <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
+                  {TYP_ICON[n.type]} {n.title}
+                  {tage !== null && tage >= 0 && (
+                    <span data-e2e="countdown" style={{ fontSize: 10.5, marginLeft: 6, color: tage <= 3 ? "#f87171" : "#fbbf24", fontWeight: 600 }}>
+                      ⏳ {tage === 0 ? "heute" : `in ${tage} T`}
+                    </span>
+                  )}
+                </div>
+                <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 6 }}>{n.level} · {n.type}{farbeSprache ? ` · ${n.language}` : ""}</div>
                 <MasteryBalken wert={m} />
               </button>
             );

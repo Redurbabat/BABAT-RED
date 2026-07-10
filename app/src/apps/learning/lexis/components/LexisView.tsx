@@ -90,6 +90,21 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   useEffect(() => {
     update(migriereSprachenAltbestand());
     ladeBasis();
+    // 500er #101: Deep-Link aus dem Lern-Graph (Wortseite/Grammatik-Studio öffnen)
+    try {
+      const roh = localStorage.getItem("redOs.lexisSprung");
+      if (roh) {
+        localStorage.removeItem("redOs.lexisSprung");
+        const ziel = JSON.parse(roh) as { art?: string; refId?: string };
+        if (ziel.art === "grammatik") setTab("grammatik");
+        else if (ziel.art === "wort" && ziel.refId) {
+          for (const sp of Object.values(leseLexis(db).sprachen)) {
+            const w = sp?.woerter.find((x) => x.id === ziel.refId);
+            if (w) { setGewaehlt(w); setTab("woerterbuch"); break; }
+          }
+        }
+      }
+    } catch { /* kaputter Sprung-Eintrag — normal starten */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const basisKu = basisLexikonSync("ku")?.meta.anzahl ?? 0;

@@ -7,10 +7,12 @@ import { hash } from "../../../../utils/canvas";
  * topologische Tiefe (prerequisite_of), Farbe = Mastery. Klick öffnet
  * den Knoten. Respektiert den aktiven Filter (bekommt gefilterte IDs). */
 
-export function GraphMiniKarte({ db, sichtbar, onOeffne }: {
+export function GraphMiniKarte({ db, sichtbar, onOeffne, nurPrereq }: {
   db: DB;
   sichtbar: Set<string>;
   onOeffne: (id: string) => void;
+  /** 500er #112: Fokus-Modus — nur prerequisite_of-Kanten zeichnen. */
+  nurPrereq?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const posRef = useRef<Map<string, { x: number; y: number }>>(new Map());
@@ -19,7 +21,8 @@ export function GraphMiniKarte({ db, sichtbar, onOeffne }: {
     const canvas = ref.current;
     if (!canvas) return;
     const nodes = getNodes(db).filter((n) => sichtbar.has(n.id));
-    const edges = getEdges(db).filter((e) => sichtbar.has(e.from) && sichtbar.has(e.to));
+    const edges = getEdges(db).filter((e) => sichtbar.has(e.from) && sichtbar.has(e.to)
+      && (!nurPrereq || e.relation === "prerequisite_of"));
     // Topologische Tiefe: längster prerequisite-Pfad von den Wurzeln
     const tiefe = new Map<string, number>();
     const tiefeVon = (id: string, gesehen: Set<string>): number => {
@@ -79,7 +82,7 @@ export function GraphMiniKarte({ db, sichtbar, onOeffne }: {
       ctx.textAlign = "center";
       ctx.fillText(n.title.length > 18 ? n.title.slice(0, 17) + "…" : n.title, p.x, p.y + 19);
     }
-  }, [db, sichtbar]);
+  }, [db, sichtbar, nurPrereq]);
 
   return (
     <canvas ref={ref} data-e2e="minikarte" role="img" aria-label="Lern-Graph-Übersichtskarte"
