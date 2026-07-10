@@ -110,11 +110,25 @@ export function baueTagesplan(db: DB, heute = iso(new Date())): PathSchritt[] {
 export interface PathStatus {
   schritte: number;
   faelligGesamt: number; // Karten + LEXIS zusammen, grober „heute"-Umfang
+  minuten: number;       // kuratiert: grobe Zeit-Schätzung der ganzen Session
+}
+
+/** Kuratiert: grobe Minuten je Schritt (ehrliche Schätzwerte). */
+export function schrittMinuten(s: PathSchritt): number {
+  switch (s.typ) {
+    case "recall": return Math.min(30, Math.ceil((s.anzahl ?? 0) * 0.25) + 1); // ~15 s/Karte
+    case "lexis": return Math.min(25, Math.ceil((s.anzahl ?? 0) * 0.3) + 1);
+    case "pruefung": return 15;
+    case "fach": return 20;
+    case "graph": return 10;
+    default: return 5;
+  }
 }
 
 export function pathStatus(plan: PathSchritt[]): PathStatus {
   return {
     schritte: plan.length,
     faelligGesamt: plan.reduce((s, x) => s + (x.anzahl ?? 0), 0),
+    minuten: plan.reduce((s, x) => s + schrittMinuten(x), 0),
   };
 }

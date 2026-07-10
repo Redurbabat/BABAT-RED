@@ -303,8 +303,13 @@ export function RedArena({ showToast, onNavigate }: {
       keysRef.current.add(key);
     };
     const up = (e: KeyboardEvent) => keysRef.current.delete(e.key.toLowerCase());
+    // Audit-Fix: beim Fokusverlust/Tab-Wechsel alle Tasten leeren — sonst
+    // „klebt" WASD/Space und der Spieler läuft/feuert nach der Rückkehr weiter.
+    const clearKeys = () => keysRef.current.clear();
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
+    window.addEventListener("blur", clearKeys);
+    document.addEventListener("visibilitychange", clearKeys);
 
     const pointer = (e: PointerEvent) => {
       const g = gRef.current; if (!g) return;
@@ -323,6 +328,8 @@ export function RedArena({ showToast, onNavigate }: {
       window.removeEventListener("resize", resize);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", clearKeys);
+      document.removeEventListener("visibilitychange", clearKeys);
       cv.removeEventListener("pointermove", pointer);
       cv.removeEventListener("pointerdown", pdown);
       window.clearInterval(hudInt);
@@ -346,7 +353,8 @@ export function RedArena({ showToast, onNavigate }: {
               Wissens-Roguelike · Highscore {stand.highscore} · beste Welle {stand.besteWelle} · {stand.gespielt}× gespielt
             </div>
           </div>
-          <div style={{ marginLeft: "auto", display: "flex", gap: 8, fontSize: 13, flexWrap: "wrap" }}>
+          <div style={{ marginLeft: "auto", display: "flex", gap: 8, fontSize: 13, flexWrap: "wrap" }}
+            role="status" aria-live="polite" aria-label={`Leben ${Math.max(0, hp)}, Punkte ${g?.score ?? 0}, Welle ${g?.welle ?? 0}, ${g?.leben ?? 0} Extraleben`}>
             <span className="wow-chip">❤️ {Math.max(0, hp)}</span>
             <span className="wow-chip">⭐ {g?.score ?? 0}</span>
             <span className="wow-chip">🌊 Welle {g?.welle ?? 0}</span>
@@ -369,6 +377,7 @@ export function RedArena({ showToast, onNavigate }: {
               <div style={{ display: "flex", gap: 8, margin: "8px 0", flexWrap: "wrap", justifyContent: "center" }}>
                 {(["leicht", "normal", "hart"] as Schwierigkeit[]).map((s) => (
                   <button key={s} className={schwer === s ? "wow-btn" : "wow-chip"} onClick={() => setSchwer(s)}
+                    aria-pressed={schwer === s} aria-label={`Schwierigkeit ${s}`}
                     style={schwer === s ? { fontWeight: 700 } : undefined}>{s}</button>
                 ))}
               </div>

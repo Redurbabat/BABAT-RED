@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 100
+## Zähler: 107
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -105,3 +105,10 @@
 98. TL-W14 · Block 3 · Elektro: SM-2-Einbindung verifiziert (Theorie + ThemenQuiz übernehmen Karten duplikatsicher)
 99. TL-W14 · Block 3 · Elektro: 🃏 „Alle Elektro-Karten ins SM-2" (Bulk über alle 14 Themen) + 🔁 Fällig-Anzeige im Dashboard
 100. TL-W14 · Block 3 · Nav: Learning-Navigation verifiziert — 4 sichtbare Gruppen (Heute/Schule&Elektro/Sprachen/Werkstatt), Alt-Tabs versteckt (nichts gelöscht)
+101. TL-W15 · kuratiert · Path: echter Fortschritt — Schritte abhaken (Ring zeigt erledigt/gesamt statt „mehr Arbeit = höher")
+102. TL-W15 · kuratiert · Path: ⏱ Zeit-Schätzung je Schritt + gesamt (schrittMinuten), ≈Aufgaben-Zahl im Kopf
+103. TL-W15 · kuratiert · Path: Anzahl-Badge je Schritt, aria-pressed/aria-label, role=status, Locale-Konstante
+104. TL-W16 · kuratiert · Arena: Stuck-Keys-Bug behoben (blur/visibilitychange leeren die Tastenmenge)
+105. TL-W16 · kuratiert · Arena: echter Fisher-Yates-Shuffle (richtige Antwort nicht mehr auf festem Platz)
+106. TL-W16 · kuratiert · Arena: benannte Konstanten ARENA_POOL/ARENA_MIN statt Magic Numbers
+107. TL-W16 · kuratiert · Arena: aria-pressed an Schwierigkeits-Buttons + aria-live HUD (Leben/Punkte/Welle)

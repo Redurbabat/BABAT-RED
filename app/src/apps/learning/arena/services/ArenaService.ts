@@ -47,35 +47,39 @@ const DEMO: ArenaFrage[] = [
   { frage: "„Spas“ heißt auf Kurmancî?", optionen: ["Hallo", "Danke", "Tschüss", "Ja"], richtig: 1 },
 ];
 
+/** Audit-Fix: echter Fisher-Yates-Shuffle — die frühere Index-Rotation legte
+ * die richtige Antwort immer auf denselben Platz (vorhersehbar). */
 function mische<T>(a: T[]): T[] {
   const b = [...a];
   for (let i = b.length - 1; i > 0; i--) {
-    // deterministisch genug für ein Spiel; kein Math.random-Verbot hier nötig,
-    // aber wir nutzen eine simple index-basierte Rotation für Stabilität.
-    const j = (i * 7 + 3) % (i + 1);
+    const j = Math.floor(Math.random() * (i + 1));
     [b[i], b[j]] = [b[j], b[i]];
   }
   return b;
 }
+
+/** Audit: benannte Konstanten statt Magic Numbers. */
+export const ARENA_POOL = 20;   // max. Fragen im Pool
+export const ARENA_MIN = 4;     // Mindestzahl für ein echtes Wissens-Tor
 
 /**
  * Fragen-Pool fürs „Wissens-Tor". Bevorzugt echte Lernkarten (baueQuiz),
  * dann LEXIS-Wörter, sonst Demo-Fragen. Immer ≥ 4 Fragen zurück.
  */
 export function spielKarten(db: DB): ArenaFrage[] {
-  const ausKarten = baueQuiz(db.flashcards || [], null, 20).map((q) => ({
+  const ausKarten = baueQuiz(db.flashcards || [], null, ARENA_POOL).map((q) => ({
     frage: q.frage,
     optionen: q.optionen,
     richtig: q.richtig,
   }));
-  if (ausKarten.length >= 4) return ausKarten;
+  if (ausKarten.length >= ARENA_MIN) return mische(ausKarten);
 
   // LEXIS-Wörter → Übersetzungs-Quiz
   const l = leseLexis(db);
   const woerter = (l.sprachen[l.aktiv]?.woerter ?? []).filter((w) => w.wort && w.uebers);
   const ausLexis: ArenaFrage[] = [];
-  if (woerter.length >= 4) {
-    for (const w of mische(woerter).slice(0, 20)) {
+  if (woerter.length >= ARENA_MIN) {
+    for (const w of mische(woerter).slice(0, ARENA_POOL)) {
       const falsche = mische(woerter.filter((x) => x.uebers !== w.uebers)).slice(0, 3).map((x) => x.uebers);
       if (falsche.length < 3) continue;
       const optionen = mische([w.uebers, ...falsche]);
@@ -84,7 +88,7 @@ export function spielKarten(db: DB): ArenaFrage[] {
   }
 
   const zusammen = [...ausKarten, ...ausLexis];
-  return zusammen.length >= 4 ? zusammen : DEMO;
+  return zusammen.length >= ARENA_MIN ? zusammen : mische(DEMO);
 }
 
 /**
