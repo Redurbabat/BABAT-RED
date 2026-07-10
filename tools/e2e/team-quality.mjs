@@ -358,6 +358,16 @@ async function main() {
   });
   check(skipSichtbar, "N-W5 #37: Skip-Link wird bei Fokus sichtbar");
 
+  /* ===== TQ-N-W15: #44 Fokus nach Navigation ===== */
+  // Nach einem Tab-Wechsel liegt der Fokus auf dem Hauptinhalt (A11y)
+  await pg.evaluate(() => document.body.focus());
+  await pg.goto(`${base}#/settings/leistung`, { waitUntil: "load" });
+  await pg.waitForTimeout(1000);
+  // Navigation innerhalb der SPA über einen Nav-Klick auslösen
+  await pg.locator('.red-section-item').first().click();
+  await pg.waitForTimeout(600);
+  check(await pg.evaluate(() => document.activeElement?.id === "red-hauptinhalt"), "N-W15 #44: Fokus liegt nach Navigation auf dem Hauptinhalt");
+
   /* ===== TQ-N-W11: A11y-Tastatur ===== */
   // #47 Shortcut-Hilfe öffnet mit "?" · #50 Focus-Trap fängt den Fokus
   await pg.keyboard.press("?");

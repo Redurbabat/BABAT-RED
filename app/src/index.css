@@ -2750,3 +2750,7 @@ html {
 button, .wow-chip, .wow-btn, .red-section-item, a[role="button"], [data-e2e] {
   touch-action: manipulation;
 }
+
+/* neu #44: der programmatische Fokus-Ziel (Hauptinhalt) zeigt keinen Ring —
+ * er ist tabIndex=-1 (nur per Skript fokussiert, nicht per Tab erreichbar). */
+#red-hauptinhalt:focus { outline: none; }

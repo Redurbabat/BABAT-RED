@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";
@@ -8,7 +8,7 @@ import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
 import { preloadTab } from "../registry/moduleRegistry";
-import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
+import { immersionsTabLabel, immersionsDomainLabel, immersionStufe } from "../settings/immersion";
 import { leseFavoriten } from "../settings/favoriten";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
@@ -49,6 +49,15 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [gridOpen, setGridOpen] = useState(false);
   const [fokus, setFokus] = useState(false); // 500er #488: Fokus-Modus (nur Inhalt)
   const [db, update] = useDB();
+
+  // neu #44: nach einem Tab-Wechsel den Fokus auf den Hauptinhalt setzen —
+  // Tastatur-/Screenreader-Nutzer landen im neuen Inhalt (nicht am Seitenanfang).
+  // Erst nach dem ersten Mount, damit der Fokus beim Laden nicht gestohlen wird.
+  const ersterRender = useRef(true);
+  useEffect(() => {
+    if (ersterRender.current) { ersterRender.current = false; return; }
+    document.getElementById("red-hauptinhalt")?.focus({ preventScroll: true });
+  }, [activeTab]);
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
   const space = getSpace(activeSpace); // Visuals: Akzent/Signatur/Hintergrund
@@ -209,7 +218,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </header>
 
         <div className="red-workspace">
-          <nav className="red-section-sidebar" aria-label={`${domain.label} Navigation`}>
+          {/* neu #38: bei voller Immersion trägt die Nav kurdische Labels → lang="ku" */}
+          <nav className="red-section-sidebar" aria-label={`${domain.label} Navigation`} lang={immersionStufe() >= 3 ? "ku" : undefined}>
             <div className="red-section-title">
               <span>{domain.icon}</span>
               <strong>{domain.shortLabel}</strong>

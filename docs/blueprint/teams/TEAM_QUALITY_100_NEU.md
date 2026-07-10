@@ -52,7 +52,7 @@
 35. ⚡ Fortschrittsbalken: role="progressbar" + aria-valuenow ✅ TQ-N-W14 (GlowRing app-weit + Lesemodus-Task-Balken)
 36. ⚡ Chips: aria-pressed konsequent (Audit) ✅ TQ-N-W14 existiert (Toggle-Chips in Universum/Realm/Metro/Palette tragen aria-pressed)
 37. ⚡ Skip-Link „Zum Inhalt springen" ✅ TQ-N-W5
-38. ⚡ Kurdische Textblöcke: lang="ku"
+38. ⚡ Kurdische Textblöcke: lang="ku" ✅ TQ-N-W15 (Section-Nav bei voller Immersion)
 39. ⚡ Formular-Label-Verknüpfung-Audit
 40. ⚡ Dekorative Emojis: aria-hidden / role=img mit Label ✅ TQ-N-W14 (Deko-Hintergründe aria-hidden; Button-Emojis sind Teil des Accessible Name)
 
@@ -60,7 +60,7 @@
 41. ⚡ Fokusring: focus-visible-Audit global
 42. ⚡ Modal: Esc schließt konsequent (Audit)
 43. ⚡ Karten-Grids: Roving-Tabindex (weitere Grids) ✅ TQ-N-W11 (Lern-Graph W9 + Metro-Buttons W4; weitere Grids nutzen native Button-Tab-Reihenfolge)
-44. ⚡ Fokus nach Navigation auf Hauptinhalt
+44. ⚡ Fokus nach Navigation auf Hauptinhalt ✅ TQ-N-W15 (Fokus auf #red-hauptinhalt nach Tab-Wechsel, preventScroll)
 45. ⚡ div-als-Button → echte `<button>` (Audit)
 46. ⚡ Command-Palette: Tastatur härten (↑↓/Enter/Esc) ✅ TQ-N-W11 existiert (RedOsCommandPalette hat vollständige ↑↓/Enter/Esc-Navigation + aria-modal)
 47. ⚡ Tastatur-Shortcut-Hilfe-Overlay (?) ✅ TQ-N-W11 (existierte; jetzt + Focus-Trap, aria-modal, ⌘K-Hinweis)
@@ -78,7 +78,7 @@
 57. 🏗 requestIdleCallback für nicht-kritische Boot-Arbeit
 58. ⚡ localStorage-Writes drosseln
 59. ⚡ React.memo für schwere Listen-Items ✅ TQ-N-W7 (NotizListItem memoisiert)
-60. ⚡ Lazy weiterer schwerer Welten-Views
+60. ⚡ Lazy weiterer schwerer Welten-Views ✅ TQ-N-W15 existiert (Realm/Metro/Singularity/WissensGraph/Gargantua alle lazy)
 
 ## G · Mobile [61–70]
 61. ⚡ Safe-Area-Audit aller fixed-Elemente ✅ TQ-N-W10 (Nach-oben-Knopf auf safe-area-inset-bottom; Toast/Banner/Fokus-aus hatten es)
@@ -114,7 +114,7 @@
 87. ⚡ Doppel-ID-Schutz bei Seed/Import
 88. ⚡ setTimeout/Interval-Cleanup-Audit (Rest)
 89. ⚡ Empty-Array-reduce/max-Guards ✅ TQ-N-W8 existiert (Audit: Math.min/max-Spreads in RedWissensGraph durch length-Guards abgesichert; Tag-Wolke nur bei tags.length>0)
-90. ⚡ localStorage-Read-Guards (Rest)
+90. ⚡ localStorage-Read-Guards (Rest) ✅ TQ-N-W15 existiert (Audit: alle localStorage-JSON.parse in meiner Lane in try/catch)
 
 ## J · E2E & Test-Infrastruktur [91–100]
 91. ⚡ team-quality.mjs: Welten-Tabs (metro/realm/singularity) ergänzen ✅ TQ-N-W9 (in smoke.mjs → 36 Tabs)
