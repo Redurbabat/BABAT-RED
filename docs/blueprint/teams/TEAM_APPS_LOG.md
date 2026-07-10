@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 98 / 400
+## Zähler: 99 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -223,3 +223,9 @@ Neue Datei `MissionenExtras.tsx` hält RedMissionen unter der 500-Zeilen-Grenze.
 | 4 | ⚡ Enter-Submit Finanz-Formular | Betrag/Notiz-Feld buchen jetzt per Enter (mobil: „Enter" der Tastatur) |
 | 5 | ⚡ Schnell-Ausgabe im Finance-Modul | 3-Tap-Erfassung war nur auf dem Dashboard — jetzt auch oben im Buchungen-Bereich |
 | 6 | 📊 HealthOs-Score ehrlicher | Folge von #1: Wasser-Score misst am selben Ziel wie die Erfassungs-Ansicht |
+
+### TA-W19 — Kuratiert: Gym Progressive Overload (1 Verbesserung) — 2026-07-10
+
+| # | Verbesserung | Detail |
+|---|---|---|
+| 1 | 📈 Gym-Progressions-Vorschlag | `progressionsVorschlag()` aus dem letzten Log je Übung (ab 10 Wdh +2.5 kg/zurück auf 8, sonst +1 Wdh) + „übernehmen"-Chip im Log-Formular. Richtwert, ehrlich gelabelt |

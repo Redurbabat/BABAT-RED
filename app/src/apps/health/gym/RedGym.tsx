@@ -3,7 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { fmtDate } from "../../../utils/date";
 import { GYM_UEBUNGEN, epley1RM, type GymUebung } from "./data/uebungen";
-import { addGymLog, bestwert, leseGymLogs, loescheGymLog, verlaufFuer } from "./services/GymService";
+import { addGymLog, bestwert, leseGymLogs, loescheGymLog, verlaufFuer, progressionsVorschlag } from "./services/GymService";
 import { GymVerlaufChart } from "./components/GymVerlaufChart";
 import { loadSession } from "../../settings/cloud/services/CloudService";
 import { holeCloudSchluessel } from "../../settings/cloud/services/cloudSchluessel";
@@ -158,6 +158,19 @@ function TrainingsLog({ showToast }: { showToast: (m: string) => void }) {
           <input inputMode="numeric" placeholder="Sätze" value={saetze} onChange={(e) => setSaetze(e.target.value)} aria-label="Sätze" style={{ width: 70 }} />
           <button className="wow-btn primary" onClick={speichern} data-e2e="gym-log-speichern">💾 Loggen</button>
         </div>
+        {/* 📈 Progressive Overload (kuratiert): sanfter Vorschlag aus dem letzten Log */}
+        {(() => {
+          const v = progressionsVorschlag(db, uebungId);
+          if (!v) return null;
+          return (
+            <div style={{ fontSize: 12, opacity: 0.75 }} data-e2e="gym-progression">
+              Zuletzt: {v.letzter.gewicht > 0 ? `${v.letzter.gewicht} kg × ` : ""}{v.letzter.wdh} Wdh ({fmtDate(v.letzter.datum)}) —
+              Vorschlag: <strong>{v.gewicht > 0 ? `${v.gewicht} kg × ` : ""}{v.wdh} Wdh</strong>{" "}
+              <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => { setGewicht(v.gewicht > 0 ? String(v.gewicht) : ""); setWdh(String(v.wdh)); }}>übernehmen</button>
+              <span style={{ opacity: 0.6 }}> · Richtwert, auf den Körper hören</span>
+            </div>
+          );
+        })()}
       </div>
       {logs.length === 0 ? (
         <div className="wow-card" style={{ padding: 20, textAlign: "center", display: "grid", gap: 8, justifyItems: "center" }}>

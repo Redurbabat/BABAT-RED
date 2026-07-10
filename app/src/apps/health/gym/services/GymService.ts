@@ -54,3 +54,15 @@ export function bestwert(db: DB, uebungId: string): GymLog | null {
     l.gewicht * (1 + l.wdh / 30) > best.gewicht * (1 + best.wdh / 30) ? l : best,
   );
 }
+
+/** 📈 Progressions-Vorschlag (Progressive Overload, kuratiert TA-W19):
+ * letzter Log der Übung → sanfte Steigerung. Richtwert, kein Trainingsplan:
+ * ab 10 Wdh +2.5 kg (und zurück auf 8 Wdh), sonst +1 Wdh beim selben Gewicht. */
+export function progressionsVorschlag(db: DB, uebungId: string): { letzter: GymLog; gewicht: number; wdh: number } | null {
+  const letzter = verlaufFuer(db, uebungId)[0];
+  if (!letzter) return null;
+  if (letzter.gewicht > 0 && letzter.wdh >= 10) {
+    return { letzter, gewicht: Math.round((letzter.gewicht + 2.5) * 10) / 10, wdh: 8 };
+  }
+  return { letzter, gewicht: letzter.gewicht, wdh: letzter.wdh + 1 };
+}
