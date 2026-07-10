@@ -107,6 +107,9 @@ export interface Gewohnheit {
   /* 📅 Aktive Wochentage (500er #352, additiv): getDay()-Werte 0=So…6=Sa.
    * Leer/undefined = täglich. Inaktive Tage brechen die Streak NICHT. */
   tage?: number[];
+  /* ⏭ 500er #354: bewusst übersprungene Tage (krank/Reise …) — Streak-fair,
+   * zählen weder als Erfolg noch als Riss. */
+  skips?: { datum: string; grund: string }[];
 }
 
 export interface Milestone {
@@ -125,6 +128,9 @@ export interface Ziel {
   date: string;
   /** 500er #357 — „Warum will ich das?" (Motivation bei Durchhängern, additiv). */
   warum?: string;
+  /* 🗄 500er #375: archiviert mit Abschluss-Notiz (Learnings) — statt löschen. */
+  archiviert?: boolean;
+  abschlussNotiz?: string;
 }
 
 export interface Buch {

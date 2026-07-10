@@ -3,7 +3,7 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import { fmtDate } from "../../../../utils/date";
-import { addZiel, deleteZiel, markZielDone, toggleMilestone, updateZielPct } from "../services/ZieleService";
+import { addZiel, archiviereZiel, deleteZiel, markZielDone, toggleMilestone, updateZielPct } from "../services/ZieleService";
 
 interface ZieleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -19,8 +19,10 @@ export function ZieleView({ showToast }: ZieleViewProps) {
   const [warum, setWarum] = useState(""); // 500er #357
 
   const ziele = db.ziele;
-  const aktiv = ziele.filter((z) => !z.done);
-  const done = ziele.filter((z) => z.done);
+  // 500er #375: archivierte Ziele aus den Alltagslisten raus
+  const aktiv = ziele.filter((z) => !z.done && !z.archiviert);
+  const done = ziele.filter((z) => z.done && !z.archiviert);
+  const archiv = ziele.filter((z) => z.archiviert);
 
   function handleAdd() {
     if (!txt) {
@@ -100,6 +102,21 @@ export function ZieleView({ showToast }: ZieleViewProps) {
         </div>
       )}
 
+      {/* 🗄 500er #375: Archiv mit Learnings */}
+      {archiv.length > 0 && (
+        <details style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: "12px 16px" }} data-e2e="ziel-archiv">
+          <summary style={{ cursor: "pointer", fontWeight: 700 }}>🗄 Archiv ({archiv.length})</summary>
+          <div style={{ marginTop: 8 }}>
+            {archiv.map((z) => (
+              <div key={z.id} style={{ padding: 10, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6, opacity: 0.8 }}>
+                <div style={{ fontWeight: 600 }}>{z.done ? "🏆 " : ""}{z.txt}</div>
+                {z.abschlussNotiz && <div style={{ fontSize: 12, fontStyle: "italic", marginTop: 2 }} data-e2e="abschluss-notiz">📝 {z.abschlussNotiz}</div>}
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
       {ziele.length === 0 && <p>Noch keine Jahresziele. Setze dir Ziele für dieses Jahr.</p>}
     </div>
   );
@@ -138,6 +155,13 @@ function ZielCard({
         <div style={{ display: "flex", gap: 5 }}>
           <button onClick={() => update(updateZielPct(z.id, Math.min(100, pctVal + 10)))}>+10%</button>
           {!z.done && <button onClick={() => update(markZielDone(z.id))}>✅</button>}
+          {/* 500er #375: archivieren mit Abschluss-Notiz statt löschen */}
+          <button data-e2e="ziel-archivieren" title="Archivieren mit Abschluss-Notiz (Learnings)"
+            onClick={() => {
+              const n = window.prompt("Abschluss-Notiz / Learnings (optional):", z.abschlussNotiz ?? "");
+              if (n === null) return;
+              update(archiviereZiel(z.id, n));
+            }}>🗄</button>
           <button onClick={() => onDelete(z.id)}>✕</button>
         </div>
       </div>

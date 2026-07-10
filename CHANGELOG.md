@@ -5,6 +5,16 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 35 „Gewohnheiten & Ziele" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **⏭ Skip-Grund:** eine Gewohnheit heute bewusst überspringen (🤒 krank /
+  ✈️ Reise / 🌴 frei) — die Streak bleibt fair erhalten (aktuelle UND
+  Best-Streak überspringen solche Tage).
+- **⏰ 20-Uhr-Streak-Check** als Opt-in: tägliche Abend-Erinnerung
+  „noch Gewohnheiten offen?".
+- **🗄 Ziele archivieren** mit Abschluss-Notiz (Learnings) statt löschen —
+  eigenes aufklappbares Archiv.
+
 ## 500er-Welle 34 „Alltag-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **📦 Inventar:** Foto-URL-Feld (nur Link, no-referrer-Vorschau) und
