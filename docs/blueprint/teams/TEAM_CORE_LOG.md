@@ -8,6 +8,27 @@
 > (Build passiert beim finalen Merge). Merge-Reihenfolge: Core → Quality →
 > Learning → Apps.
 
+## ⏸ MERGE-STATUS (2026-07-10, Nutzer-Entscheid „Option C")
+
+**Team Core ist GEPARKT** — kein Merge auf `main`, bis alle 4 Teams so weit
+sind; dann koordiniert in der Reihenfolge Core → Quality → Learning → Apps.
+
+**Divergenz-Warnung für den späteren Merge** (Stand `origin/main` = `033df2e0`):
+- Eine Parallel-Linie („night-shift / TEAM FORGE", PRs #368–#371) hat direkt
+  auf `main` gearbeitet: Wellen w22–w36 + **Dependency-Umstellung `ts-fsrs`
+  ersetzt Eigenbau-FSRS + `vitest`** + `react/` bereits mitcommittet.
+- `team/core` ist **kein Fast-Forward** mehr → NIEMALS `--force` auf main.
+- **7 Posten sind auf main schon doppelt gebaut:** #4, #10, #18, #24
+  (TC-W1/W2) und #379, #385, #399 (TC-W4/W8). Beim Merge diese Duplikate
+  entschärfen (main-Version behalten, meine Dublette droppen).
+- **Semantische Duplikate ohne git-Marker** (Achtung!): `DashboardHeute.tsx`
+  (Fokus des Tages), `RedOsShell.tsx` (Go-Shortcuts), `WowDashboard.tsx`
+  (Netz-Chip #18, ErrorBoundary #10: mein `FehlerRahmen` vs. main `WidgetSchutz`).
+  → Beim Merge auf EINE Implementierung reduzieren, sonst Doppel-Render/-Handler.
+- Empfohlener Merge-Weg: `team/core` von `origin/main` neu basen, die 7
+  Duplikate weglassen, gegen `ts-fsrs` kompilieren, `react/` neu bauen +
+  `sw.js` bumpen, voll verifizieren, dann PR → merge.
+
 ## Welle 1 (TC-W1) — Dashboard-Grundausbau
 
 | # | Verbesserung | Listen-Posten |
