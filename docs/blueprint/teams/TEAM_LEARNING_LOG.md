@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 49
+## Zähler: 58
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -54,3 +54,12 @@
 47. TL-W5 · #170 · Schule: Fach-Emoji wählbar (beim Anlegen + nachträglich, Kachel zeigt es)
 48. TL-W5 · #168 · Schule: 🧮 Formel-Sammlung je Fach (#formel-Notizen aus RED Brain, rein lesend)
 49. TL-W5 · #172 · Nav: Hausaufgaben-Fällig-Badge an „Schule & Elektro" (badge?-Muster, additiv)
+50. TL-W6 · #179 · Karten: Cloze-Lücken `{{Wort}}` — verdeckt in der Frage, farbig beim Aufdecken (KartenText.tsx, EIN Renderer)
+51. TL-W6 · #196 · Karten: Rückseite rendert Markdown light (**fett**, - Listen; erst HTML-escaped, kein XSS)
+52. TL-W6 · #182 · Recall: 🔥 Lern-Heatmap eingebettet (LernHeatmap wiederverwendet, EINE Aktivitäts-Quelle)
+53. TL-W6 · #185 · Recall: Ton-Feedback richtig/falsch über redSound (folgt globalem Stil, Standard AUS)
+54. TL-W6 · #186 · Recall: ehrliche FSRS-Parameter je Karte (S/D/Wdh im Karten-Fuß)
+55. TL-W6 · #191 · Recall: 🗣 Lernpartner-Modus — RED liest Frage/Antwort vor, mündlich antworten, selbst bewerten
+56. TL-W6 · #194 · Recall: 📊 Retention-Statistik je Fach (gefestigt-% · Ø Recall · geübt, ehrlich aus FSRS)
+57. TL-W6 · #195 · Recall: 🔀 Zufalls-Reihenfolge-Toggle (deterministisch je Tag über hash — kein Test-Flakern)
+58. TL-W6 · #200 · Recall: 🔥 „Am dringendsten"-Zeile (Fach mit meisten fälligen, 1-Klick-Filter)

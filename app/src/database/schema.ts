@@ -188,6 +188,10 @@ export interface Flashcard {
   fachId: string;
   front: string;
   back: string;
+  /** 500er #177: Bild-Emoji als Gedächtnisanker (additiv). */
+  emoji?: string;
+  /** 500er #193: Tags quer zu Fächern (additiv). */
+  tags?: string[];
   /* SM-2 Spaced Repetition (RED OS Lernen) — optional, additiv */
   srsFaellig?: string; // ISO-Datum der nächsten Wiederholung
   srsIntervall?: number; // Tage

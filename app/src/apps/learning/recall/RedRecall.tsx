@@ -16,6 +16,11 @@ import {
   warumJetzt,
   type RecallBewertung,
 } from "./services/FsrsService";
+import { KartenText, hatCloze } from "../flashcards/components/KartenText";
+import { LernHeatmap } from "../lernen/components/LernHeatmap";
+import { getSoundStil, spieleErfolg, spieleWechsel } from "../../../settings/redSound";
+import { sprich, ttsVerfuegbar } from "../lexis/services/AudioService";
+import { hash } from "../../../utils/canvas";
 
 /* ============================================================
  * RED Recall — der Review-Kern des Learning Space.
@@ -53,6 +58,9 @@ export function RedRecall({ showToast, onNavigate }: {
   const [gelernt, setGelernt] = useState(0);
   const [limit, setLimit] = useState(0); // 500er #184: 0 = alle
   const [spaeter, setSpaeter] = useState<string[]>([]); // 500er #198
+  const [zufall, setZufall] = useState(false); // 500er #195: deterministisch je Tag gemischt
+  const [partner, setPartner] = useState(false); // 500er #191: Karte wird vorgelesen
+  const [fachStats, setFachStats] = useState(false); // 500er #194
 
   const alleKarten: Flashcard[] = db.flashcards || [];
   const faecher = db.faecher || [];
@@ -77,10 +85,20 @@ export function RedRecall({ showToast, onNavigate }: {
 
   const gefiltert = fachFilter ? alleKarten.filter((k) => k.fachId === fachFilter) : alleKarten;
   const faelligRoh = fsrsFaellige(gefiltert);
+  const heuteIso = iso(new Date());
+  // 500er #195: Zufalls-Reihenfolge — deterministisch je Tag (hash), kein Flakern
+  const basis = zufall ? [...faelligRoh].sort((a, b) => hash(a.id + heuteIso) - hash(b.id + heuteIso)) : faelligRoh;
   // 500er #198: „später"-Karten ans Session-Ende schieben; #184: Session-Limit.
-  const sortiert = [...faelligRoh.filter((k) => !spaeter.includes(k.id)), ...faelligRoh.filter((k) => spaeter.includes(k.id))];
+  const sortiert = [...basis.filter((k) => !spaeter.includes(k.id)), ...basis.filter((k) => spaeter.includes(k.id))];
   const faellig = limit > 0 ? sortiert.slice(0, limit) : sortiert;
   const karte: Flashcard | undefined = faellig[0];
+
+  // 500er #191: Lernpartner-Modus — RED liest vor, du antwortest mündlich
+  useEffect(() => {
+    if (!partner || !karte) return;
+    sprich(zeigeAntwort ? karte.back : karte.front, "de");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [partner, karte?.id, zeigeAntwort]);
 
   // 500er #181: „Heute geschafft" aus der Lern-Aktivität (Phase 4).
   const heuteGeschafft = leseRedOs(db).lernAktivitaet?.[iso(new Date())] ?? 0;
@@ -100,6 +118,8 @@ export function RedRecall({ showToast, onNavigate }: {
       d.flashcards = (d.flashcards || []).map((k) => (k.id === karte.id ? { ...k, ...patch } : k));
       zaehleKartenLernung(d);
     });
+    // 500er #185: Ton-Feedback über den globalen Sound-Stil (Standard AUS)
+    if (getSoundStil() !== "aus") (b >= 2 ? spieleErfolg : spieleWechsel)();
     setZeigeAntwort(false);
     setGelernt((g) => g + 1);
     if (faellig.length === 1) showToast("🎉 Alle fälligen Karten wiederholt!");
@@ -175,7 +195,64 @@ export function RedRecall({ showToast, onNavigate }: {
                   {l}
                 </button>
               ))}
+              {/* 500er #195: Zufalls-Reihenfolge (deterministisch je Tag) */}
+              <button className="wow-chip" aria-pressed={zufall} data-e2e="zufall-toggle"
+                onClick={() => { setZufall(!zufall); setZeigeAntwort(false); }}
+                style={{ cursor: "pointer", ...(zufall ? { outline: "2px solid #a78bfa", fontWeight: 700 } : {}) }}>
+                🔀 Zufall
+              </button>
+              {/* 500er #191: Lernpartner — RED liest vor, du antwortest mündlich */}
+              {ttsVerfuegbar() && (
+                <button className="wow-chip" aria-pressed={partner} data-e2e="partner-toggle"
+                  title="RED liest die Karte vor — antworte laut und bewerte dich selbst"
+                  onClick={() => setPartner(!partner)}
+                  style={{ cursor: "pointer", ...(partner ? { outline: "2px solid #a78bfa", fontWeight: 700 } : {}) }}>
+                  🗣 Lernpartner
+                </button>
+              )}
+              {/* 500er #194: ehrliche Statistik je Fach */}
+              <button className="wow-chip" aria-pressed={fachStats} data-e2e="fachstats-toggle"
+                onClick={() => setFachStats(!fachStats)}
+                style={{ cursor: "pointer", ...(fachStats ? { outline: "2px solid #a78bfa", fontWeight: 700 } : {}) }}>
+                📊 je Fach
+              </button>
             </div>
+
+            {/* 500er #200: wo brennt es am meisten? */}
+            {!fachFilter && fachChips.length > 1 && (() => {
+              const mitFaellig = fachChips
+                .map(({ id }) => ({ id, f: fsrsFaellige(alleKarten.filter((k) => k.fachId === id)).length }))
+                .filter((x) => x.f > 0)
+                .sort((a, b) => b.f - a.f);
+              if (!mitFaellig.length) return null;
+              return (
+                <div style={{ fontSize: 12.5, opacity: 0.75, marginBottom: 12 }} data-e2e="naechstes-fach">
+                  🔥 Am dringendsten: <button style={{ background: "none", border: "none", color: "#a78bfa", cursor: "pointer", padding: 0, font: "inherit", fontWeight: 700 }}
+                    onClick={() => setFachFilter(mitFaellig[0].id)}>{fachName(mitFaellig[0].id)}</button> ({mitFaellig[0].f} fällig)
+                </div>
+              );
+            })()}
+
+            {/* 500er #194: Retention-Statistik je Fach — ehrlich aus den FSRS-Daten */}
+            {fachStats && (
+              <div className="wow-card" style={{ padding: 14, marginBottom: 14 }} data-e2e="fach-statistik">
+                <strong style={{ fontSize: 13.5 }}>📊 Karten-Statistik je Fach</strong>
+                <div style={{ display: "grid", gap: 5, fontSize: 12.5, marginTop: 8 }}>
+                  {fachChips.map(({ id, n }) => {
+                    const st = recallStatistik(alleKarten.filter((k) => k.fachId === id));
+                    return (
+                      <div key={id} style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
+                        <span style={{ flex: 1, minWidth: 120 }}>{fachName(id)}</span>
+                        <span style={{ opacity: 0.7 }}>{n} Karten</span>
+                        <span style={{ color: "#3fb950" }}>✅ {st.masteryProzent} % gefestigt</span>
+                        <span style={{ color: "#a78bfa" }}>Ø Recall {st.oRecall} %</span>
+                        <span style={{ opacity: 0.6 }}>{st.geuebt} geübt</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {!karte ? (
               <div className="wow-card" style={{ padding: 28, textAlign: "center" }}>
@@ -208,10 +285,11 @@ export function RedRecall({ showToast, onNavigate }: {
                   textAlign: "center", fontSize: 19, padding: 24, borderRadius: 14, background: "var(--panel-2, rgba(255,255,255,.04))",
                 }}>
                   <div>
-                    <div>{karte.front}</div>
+                    {/* 500er #177 Emoji-Anker · #179 Cloze-Lücken · #196 Markdown light */}
+                    <div>{karte.emoji ? karte.emoji + " " : ""}<KartenText text={karte.front} clozeVerdeckt={!zeigeAntwort} /></div>
                     {zeigeAntwort && (
                       <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--border-c)", color: "var(--accent-c, #38bdf8)", fontWeight: 600 }}>
-                        {karte.back}
+                        {hatCloze(karte.front) && !karte.back ? null : <KartenText text={karte.back} />}
                       </div>
                     )}
                   </div>
@@ -239,8 +317,12 @@ export function RedRecall({ showToast, onNavigate }: {
                   )}
                 </div>
 
-                <div style={{ fontSize: 10.5, opacity: 0.45, textAlign: "center", marginTop: 14 }}>
+                <div style={{ fontSize: 10.5, opacity: 0.45, textAlign: "center", marginTop: 14 }} data-e2e="fsrs-detail">
                   Aktueller Recall ≈ {Math.round(recallWahrscheinlichkeit(karte) * 100)} % · FSRS plant die nächste Fälligkeit automatisch.
+                  {/* 500er #186: ehrliche FSRS-Parameter je Karte */}
+                  {(karte.fsrsWdh ?? 0) > 0 && (
+                    <> · S {(karte.fsrsS ?? 0).toFixed(1)} T · D {(karte.fsrsD ?? 0).toFixed(1)} · {karte.fsrsWdh} Wdh.</>
+                  )}
                 </div>
               </div>
             )}
@@ -261,6 +343,14 @@ export function RedRecall({ showToast, onNavigate }: {
                 </div>
               </div>
             )}
+
+            {/* 500er #182: Lern-Heatmap auch im Recall (EINE Quelle: lernAktivitaet) */}
+            <div className="wow-card" style={{ padding: 14, marginTop: 16 }} data-e2e="recall-heatmap">
+              <strong style={{ fontSize: 14 }}>🔥 Deine Lern-Aktivität</strong>
+              <div style={{ marginTop: 8 }}>
+                <LernHeatmap db={db} />
+              </div>
+            </div>
           </>
         )}
       </div>
