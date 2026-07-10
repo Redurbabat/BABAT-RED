@@ -61,5 +61,14 @@ fortsetzbar, ist die von der Infra-Phase geforderte Wissensgrundlage). Datei:
   dispatch→startup_failure), Tag-Push per Proxy 403 → Workflows werden vorbereitet, nicht
   „live geschaltet". Das Operating Manual ist die Wissensgrundlage (RED Knowledge Base)
   und wurde bewusst zuerst gebaut.
-- **Nächster Schritt (auf Betreiber-Freigabe / eigene Wellen):** Phase 1 umsetzen
-  (Agenten-Verfassung + Registry-Konsolidierung, additiv).
+### Aufgabe 2 · Phase 1 — Agenten-Verfassung (✅ umgesetzt)
+- `docs/architecture/RED_AGENTEN_VERFASSUNG.md`: 20-Agenten-Roster mit stabiler id +
+  Kern-Grenze je Rolle, RED CEO Rat (ATLAS/VAULT/ORION, Ampel-Regel, rein beratend),
+  Übergabe-Wege (Nutzer→CEO→Fach→VOX; Plan→Rat→FORGE→Trust→Report), Kontext-/Leak-Regeln
+  (Tresor/Tagebuch/Intima/Keys tabu für alle), „neuen Agenten hinzufügen"-Verfahren,
+  Ruflo-Übernahme/Ablehnung-Tabelle (Server-Runtime/Cloud-State abgelehnt = Boden).
+  Beschreibend (Ist-Stand aus brain/agents/*.md + agents.ts + RedCeoService), bricht
+  keinen Agenten, reine Doku.
+- **Nächster Schritt (eigene Wellen):** Phase 2 (Knowledge-Base-Index `docs/RED_KNOWLEDGE_BASE.md`
+  + graphify-Wiki-Pflege), dann Phase 3 (CI/gitleaks-Workflows schreiben), Phase 4 (MCP
+  prüfen/erweitern + RAG-Ausbau).

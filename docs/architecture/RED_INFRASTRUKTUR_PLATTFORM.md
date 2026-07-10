@@ -75,6 +75,14 @@ Dauerprozess. Nicht nötig — RED betreibt Agenten kooperativ-nebenläufig im B
 **Empfehlung Phase 1:** Verfassung + Mapping + Registry-Konsolidierung. Reine Doku +
 additive Verdrahtung, sofort baubar, kein Risiko.
 
+**✅ Status Phase 1 (umgesetzt):** `docs/architecture/RED_AGENTEN_VERFASSUNG.md` — führt
+das 20-Agenten-Roster, die Kern-Grenze je Rolle, den RED CEO Rat (ATLAS/VAULT/ORION mit
+Ampel-Regel), die Übergabe-Wege, die Kontext-/Leak-Regeln, das „neuen Agenten
+hinzufügen"-Verfahren und die Ruflo-Übernahme/Ablehnung-Tabelle an EINER Stelle zusammen.
+Beschreibend (Ist-Stand), bricht keinen Agenten. Die id-Stabilität + `handbuch`-Verweis
+machen `brain/agents/*.md` + `agents.ts` bereits zur einen Quelle — die Verfassung ist ihr
+Spiegel. (Weitere Konsolidierung im Code bleibt additiv/optional, kein Zwang.)
+
 ---
 
 ## Phase 2 — CodeWiki + RED Knowledge Base
