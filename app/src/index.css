@@ -2815,3 +2815,15 @@ html {
 .atlas-tagesland-label { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-c); }
 .atlas-tagesland-name { margin: 0; font-size: 20px; font-weight: 700; }
 .atlas-tagesland-pfeil { margin-left: auto; font-size: 22px; color: var(--muted-c); }
+
+/* Atlas In der Nähe (ÖV Geolocation) */
+.atlas-naehe { display: flex; flex-direction: column; gap: 12px; }
+.atlas-hinweis { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-c); background: color-mix(in srgb, #f59f00 12%, transparent); font-size: 14px; }
+.atlas-naehe-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.atlas-naehe-zeile { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 14px; border-radius: 10px;
+  border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 60%, transparent); color: var(--text-c); cursor: pointer; }
+.atlas-naehe-zeile:hover { border-color: var(--accent-c); }
+.atlas-naehe-pin { font-size: 18px; }
+.atlas-naehe-name { flex: 1; font-weight: 600; }
+.atlas-naehe-dist { color: var(--muted-c); font-size: 13px; font-variant-numeric: tabular-nums; }
+.atlas-naehe-pfeil { color: var(--accent-c); font-size: 13px; font-weight: 600; }

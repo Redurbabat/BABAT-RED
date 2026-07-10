@@ -83,12 +83,35 @@ export interface LiveStation {
   name: string;
   lon: number;
   lat: number;
+  distanzM?: number; // Luftlinie in Metern (nur bei Nähe-Suche)
 }
 
 interface ApiLocation {
   id?: string;
   name?: string;
+  distance?: number | null; // Meter (bei x/y-Suche)
   coordinate?: { x?: number | null; y?: number | null }; // x=lat, y=lon
+}
+
+/** Haltestellen in der Nähe eines Standorts (wie „in der Nähe" der SBB-App).
+ * Sendet die (ungefähren) Koordinaten an transport.opendata.ch, um die
+ * nächsten Stationen zu finden — sonst nichts. Sortiert nach Distanz. */
+export async function naheStationen(lat: number, lon: number, limit = 12): Promise<LiveStation[]> {
+  // API-Konvention: x = Breitengrad (lat), y = Längengrad (lon).
+  const data = (await hole(`/locations?x=${lat}&y=${lon}&type=station`)) as { stations?: ApiLocation[] };
+  const roh = data.stations;
+  if (!Array.isArray(roh)) throw new Error("ÖV-API: Nähe-Suche fehlgeschlagen");
+  return roh
+    .filter((s) => s.name)
+    .map((s) => ({
+      id: s.id || s.name!,
+      name: s.name!,
+      lat: s.coordinate?.x ?? 0,
+      lon: s.coordinate?.y ?? 0,
+      distanzM: s.distance ?? undefined,
+    }))
+    .sort((a, b) => (a.distanzM ?? 9e9) - (b.distanzM ?? 9e9))
+    .slice(0, limit);
 }
 
 export async function sucheStationen(query: string): Promise<LiveStation[]> {
