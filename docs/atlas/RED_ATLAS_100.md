@@ -37,10 +37,10 @@
 - AT-021 🔮 · Echte GTFS-Fahrzeiten (opentransportdata.swiss) statt Mock-Takt — Sidecar/Betreiber.
 
 ## Globus-Erlebnis (offen, Wellen 4+)
-- AT-022 ▢ · Länder-Labels (Name) ab Zoomstufe einblenden.
-- AT-023 ▢ · Kontinent-Einfärbung als Umschalter (Politisch/Kontinent/Einkommen).
+- AT-022 ✅ W4 · Länder-Name als Hover-Label auf dem Globus.
+- AT-023 ✅ W4 · Einfärbung umschaltbar: Lernstand · Kontinent · Einkommen (+ Legende).
 - AT-024 ▢ · Tag/Nacht-Terminator auf dem Globus (Sonnenstand).
-- AT-025 ▢ · Sterne-Hintergrund + Atmosphären-Glühen verfeinern (setSky).
+- AT-025 ✅ W4 · Atmosphären-Sky + 🔄 Auto-Rotation (Google-Earth-Gefühl).
 - AT-026 ▢ · Nachbarländer beim Auswählen mitmarkieren.
 - AT-027 ▢ · Doppel-Land-Vergleich (zwei Länder nebeneinander: Fläche/Einwohner).
 - AT-028 ▢ · „Reise"-Modus: Linie zwischen zwei Ländern + Distanz (Großkreis).
