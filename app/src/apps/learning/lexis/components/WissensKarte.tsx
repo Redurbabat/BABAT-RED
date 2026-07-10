@@ -339,6 +339,7 @@ export function WissensKarte({ woerter, onWort, onBasisWort, mitBasis = true }: 
         </span>
       </div>
       <canvas ref={canvasRef} data-wissenskarte="1"
+        role="img" aria-label="Wissenskarte: Themen als Inseln, Wörter als Sterne — die Wortliste findest du im Wörterbuch"
         style={{ width: "100%", display: "block", cursor: "pointer", borderRadius: 14, background: "radial-gradient(ellipse at 50% 40%, rgba(14,22,44,0.9), rgba(5,8,18,0.95))" }} />
       <p style={{ fontSize: 11, opacity: 0.5, margin: 0 }}>
         Inseln = Themen (Größe = Wortzahl, grüner Ring = Lernfortschritt) ·

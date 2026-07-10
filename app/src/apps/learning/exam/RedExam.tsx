@@ -38,11 +38,13 @@ export function RedExam({
   const timeUp = remaining === 0;
 
   // Live-Countdown im Prüfungsmodus (#25): tickt jede Sekunde, stoppt bei 0 / Ende.
+  // Bei 0 wird das Intervall abgebaut (kein sinnloses Weiterticken).
+  const hatZeit = remaining !== null;
   useEffect(() => {
-    if (!started || remaining === null || isComplete) return;
+    if (!started || !hatZeit || isComplete || timeUp) return;
     const t = setInterval(() => setRemaining((r) => (r === null || r <= 0 ? r : r - 1)), 1000);
     return () => clearInterval(t);
-  }, [started, isComplete, remaining === null]);
+  }, [started, isComplete, hatZeit, timeUp]);
 
   const fmtZeit = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -106,7 +108,7 @@ export function RedExam({
           </p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
             {faecher.length > 0 && (
-              <select value={blueprint.fachId} onChange={(event) => { setFachId(event.target.value); reset(); }} style={{ width: "auto" }}>
+              <select value={blueprint.fachId} onChange={(event) => { setFachId(event.target.value); reset(); }} style={{ width: "auto" }} aria-label="Fach wählen">
                 {faecher.map((fach) => <option key={fach.id} value={fach.id}>{fach.name}</option>)}
               </select>
             )}
@@ -155,7 +157,9 @@ export function RedExam({
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 10, alignItems: "center" }}>
             <span className="wow-chip">{blueprint.fachName}</span>
             {remaining !== null && (
-              <span className="wow-chip" style={{ fontVariantNumeric: "tabular-nums", fontWeight: 700, color: timeUp ? "#fca5a5" : remaining < 60 ? "#f59f00" : "inherit" }}>
+              <span className="wow-chip" role="timer" aria-live="polite"
+                aria-label={timeUp ? "Zeit abgelaufen" : `Verbleibende Zeit ${fmtZeit(remaining)}`}
+                style={{ fontVariantNumeric: "tabular-nums", fontWeight: 700, color: timeUp ? "#fca5a5" : remaining < 60 ? "#f59f00" : "inherit" }}>
                 {timeUp ? "⏰ Zeit abgelaufen" : `⏳ ${fmtZeit(remaining)}`}
               </span>
             )}

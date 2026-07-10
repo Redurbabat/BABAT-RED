@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 132
+## Zähler: 138
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -137,3 +137,9 @@
 130. TL-W22 · EMPTY · LernHeatmap: bei 0 Antworten optionale „Erste Karte wiederholen →"-Aktion (Recall wired) + role=img/aria-label
 131. TL-W22 · EMPTY · LexisAudio: Leerzustand mit „📖 Zum Wörterbuch"-Aktion statt nacktem Text (LexisView reicht setTab)
 132. TL-W22 · EMPTY · Sprachlabor: SatzTrainer ohne Beispielsätze zeigt „Zu RED Lexis →"-Aktion
+133. TL-W23 · A11Y · Exam: Fach-Select aria-label + Countdown role=timer/aria-live/aria-label (Screenreader hört „Zeit abgelaufen")
+134. TL-W23 · POLISH · Exam: Countdown-Intervall stoppt bei 0 (timeUp-Guard) statt sinnlos weiterzuticken
+135. TL-W23 · A11Y · LernenView: aria-labels an Quiz-Fach-, Notiz-, Zielfach-, Wochentag-Select + „＋"-Icon-Button
+136. TL-W23 · A11Y · Word-Galaxy: Canvas role=img mit sprechendem aria-label (Wortliste-Hinweis fürs Wörterbuch)
+137. TL-W23 · A11Y · WissensKarte + WortUniversum: Canvas role=img + aria-label (Fallback-Hinweis auf Buttons/Wörterbuch)
+138. TL-W23 · A11Y · Tutor: Lektions-Kachel mit aria-label inkl. „{prozent}% abgeschlossen" (Fortschritt nicht mehr nur visuell)

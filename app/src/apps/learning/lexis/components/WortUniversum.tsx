@@ -134,7 +134,8 @@ export function WortUniversum({ zentrum, orbit, onWaehle }: {
         <span style={{ color: "#f59e0b" }}>Thema</span> ·{" "}
         <span style={{ color: "#94a3b8" }}>Wortart</span> — Klick fliegt zum Wort
       </div>
-      <canvas ref={canvasRef} style={{ width: "100%", display: "block", cursor: "pointer", borderRadius: 12, background: "rgba(8,12,24,0.45)" }} />
+      <canvas ref={canvasRef} role="img" aria-label={`Wortuniversum um „${zentrum.wort}" — verwandte Wörter kreisen; sie stehen auch als Buttons unter „Verwandte Wörter"`}
+        style={{ width: "100%", display: "block", cursor: "pointer", borderRadius: 12, background: "rgba(8,12,24,0.45)" }} />
     </div>
   );
 }

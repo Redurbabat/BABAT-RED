@@ -62,8 +62,9 @@ function LektionListe({ onOeffne }: { onOeffne: (id: string) => void; onNavigate
         const fp = lektionFortschritt(db, l);
         return (
           <button key={l.id} onClick={() => onOeffne(l.id)} className="wow-card"
+            aria-label={`${l.titel} — ${fp.fertig ? "abgeschlossen" : `${fp.prozent}% abgeschlossen`}, ${fp.gesamt} Übungen`}
             style={{ padding: 16, textAlign: "left", display: "flex", alignItems: "center", gap: 14, cursor: "pointer", border: "1px solid var(--panel-2)" }}>
-            <div style={{ fontSize: 26 }}>{l.icon}</div>
+            <div style={{ fontSize: 26 }} aria-hidden="true">{l.icon}</div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: 700, fontSize: 15 }}>{l.titel}</div>
               <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>{l.thema} · ca. {l.dauer} Min · {fp.gesamt} Übungen</div>
