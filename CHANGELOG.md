@@ -5,6 +5,16 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## Tag-Session Phase 1+2 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **Constitution (A7):** „RED REDUR"-Bypass aufgehoben (Sicherheits-/Review-Regeln
+  gelten IMMER); Tech-Standards = REGEL 35, Struktur-Gesetze = REGEL 36.
+- **A2-Bibliotheken installiert** (recharts/d3/three/R3F/drei; `motion` = Framer
+  Motion war schon da) — Bundle unverändert, Nutzung folgt je Modul.
+- **App-Shell (Phase 2):** generische `ModulGruppe`; Home 17→5, Brain 24→5,
+  Health 8→4, AI 16→5 sichtbare Nav-Einträge — alle alten Ansichten bleiben als
+  Unteransichten + Direkt-Links erhalten. Finance war bereits konform.
+
 ## Nachtschicht night-shift-1 — 2026-07-09/10 (Branch, Review ausstehend)
 
 - **Ehrlicher Life Score:** leere Kategorien zählen als 0 (vorher Fake-100);

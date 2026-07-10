@@ -186,6 +186,21 @@ export type TabId =
   | "schuleelektro"
   | "lernwerkstatt"
   | "gym"
+  | "koerper"
+  | "wohlprivat"
+  | "sicherheit"
+  | "aichat"
+  | "aimax"
+  | "aiauto"
+  | "aiwerkzeuge"
+  | "notizen"
+  | "denknetz"
+  | "brainanalyse"
+  | "braincoach"
+  | "rueckblick"
+  | "kompass"
+  | "unterwegs"
+  | "homemehr"
   | "wochenfilm"
   | "ecosystem"
   | "sidecars"
@@ -289,6 +304,21 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   schuleelektro: "learning",
   lernwerkstatt: "learning",
   gym: "health",
+  koerper: "health",
+  wohlprivat: "health",
+  sicherheit: "health",
+  aichat: "council",
+  aimax: "council",
+  aiauto: "council",
+  aiwerkzeuge: "council",
+  notizen: "knowledge",
+  denknetz: "knowledge",
+  brainanalyse: "knowledge",
+  braincoach: "knowledge",
+  rueckblick: "dashboard",
+  kompass: "dashboard",
+  unterwegs: "dashboard",
+  homemehr: "dashboard",
   wochenfilm: "story",
   ecosystem: "dashboard",
   zeitkapsel: "knowledge",
