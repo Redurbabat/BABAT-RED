@@ -228,6 +228,31 @@ async function main() {
   const mutedOk = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--wow-muted").trim().toLowerCase() === "#aab4c4");
   check(mutedOk, "W8 #460: --wow-muted auf AA-Kontrast angehoben");
 
+  /* ===== TQ-N-W9: E2E-Infrastruktur ===== */
+  // #95 Papierkorb-Restore-Flow: gelöschtes Inventar-Item wiederherstellen
+  await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });
+  await pg.waitForTimeout(500);
+  await pg.evaluate(() => {
+    localStorage.setItem("redOs.papierkorb", JSON.stringify([
+      { typ: "inventar", zeit: new Date().toISOString(), titel: "Restore-Test", objekt: { id: "rst1", name: "Restore-Test" } },
+    ]));
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {}; db.redOs.inventar = [];
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.goto(`${base}#/settings/papierkorb`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  check(await pg.locator('[data-e2e="korb-restore"]').count() === 1, "N-W9 #95: Papierkorb zeigt gelöschten Eintrag");
+  await pg.locator('[data-e2e="korb-restore"]').click();
+  await pg.waitForTimeout(500);
+  const restored = await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    const korb = JSON.parse(localStorage.getItem("redOs.papierkorb") ?? "[]");
+    return (db.redOs.inventar ?? []).some((x) => x.id === "rst1") && korb.length === 0;
+  });
+  check(restored, "N-W9 #95: Wiederherstellen → Objekt zurück, aus Korb entfernt");
+
   /* ===== TQ-N-W6: Brain + Design ===== */
   await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
   await pg.waitForTimeout(1500);

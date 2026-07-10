@@ -37,7 +37,7 @@ export function RedPapierkorb({ showToast }: { showToast: (m: string) => void })
                   <div style={{ fontSize: 11, opacity: 0.55 }}>gelöscht {e.zeit.slice(0, 16).replace("T", " ")}</div>
                 </div>
                 <div style={{ display: "flex", gap: 6 }}>
-                  <button className="wow-btn" onClick={() => {
+                  <button className="wow-btn" data-e2e="korb-restore" onClick={() => {
                     update(stelleWiederHer(e));
                     entferneAusKorb(i);
                     setStand((s) => s + 1);

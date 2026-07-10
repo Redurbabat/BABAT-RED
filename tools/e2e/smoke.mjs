@@ -66,6 +66,8 @@ const TABS = [
   "workshop/audionotiz", "health/gesundheit", "projects/kalender", "learning/lexis",
   "finance/finanzen", "finance/budget",
   "learning/lernheute", "learning/schuleelektro", "learning/sprachen", "learning/lernwerkstatt", "health/gym",
+  // TQ-N-W9 #91: Welten-Tabs (Universum-Bereiche) — rendern ohne Exception
+  "metro", "dashboard/realm", "dashboard/singularity", "knowledge/wissensgraph",
 ];
 
 async function main() {
