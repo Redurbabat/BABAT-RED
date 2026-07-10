@@ -136,6 +136,7 @@ const LAB_POS: Record<string, { x: number; y: number }> = {
   tisch: { x: 50, y: 79 }, vulkan: { x: 18, y: 66 }, kristall: { x: 31, y: 70 }, indikator: { x: 41, y: 68 },
   pendel: { x: 58, y: 68 }, prisma: { x: 70, y: 70 }, magnet: { x: 86, y: 66 }, dichte: { x: 46, y: 60 },
   zelle: { x: 24, y: 58 }, keimung: { x: 34, y: 58 },
+  mikroskop: { x: 8.75, y: 70 }, brenner: { x: 63, y: 68 }, petrischale: { x: 25, y: 77 },
 };
 
 export function baueExperimente(): SzeneModell {
@@ -192,6 +193,19 @@ export function baueExperimente(): SzeneModell {
         { art: "zylinder", masse: { r: 0.05, h: 0.12 } },
         "Eine Bohne keimt mit Wasser, Wärme und Licht — Beobachtung über Tage zeigt Wachstum.",
         [{ label: "Braucht", wert: "Wasser+Licht" }], 0.9),
+      // — Geräte auf dem Tisch (Hintergrund-Objekte) —
+      T("mikroskop", "🔬 Mikroskop", -0.62, 0.18, 0.1, "#f472b6", "biologie",
+        { art: "zylinder", masse: { r: 0.05, h: 0.15 } },
+        "Ein Mikroskop vergrössert winzige Strukturen mit Linsen — so werden einzelne Zellen sichtbar.",
+        [{ label: "Vergrössert", wert: "mit Linsen" }], 0.9),
+      T("brenner", "🔥 Bunsenbrenner", 0.15, 0.16, -0.1, "#4ade80", "chemie",
+        { art: "zylinder", masse: { r: 0.05, h: 0.12 } },
+        "Der Bunsenbrenner erzeugt eine heisse Flamme — die blaue Zone verbrennt vollständig und ist am heissesten.",
+        [{ label: "Heisseste Zone", wert: "blau" }], 0.85),
+      T("petrischale", "🧫 Petrischale", -0.28, 0.16, 0.14, "#ec4899", "biologie",
+        { art: "zylinder", masse: { r: 0.07, h: 0.05 } },
+        "In der Petrischale wachsen Mikroorganismen auf Nährboden — ideal, um Bakterienkulturen zu beobachten.",
+        [{ label: "Für", wert: "Kulturen" }], 0.85),
     ].map((t) => ({ ...t, bild: LAB_POS[t.id] })),
     bildSvg: LAB_SVG,
     bildViewBox: "0 0 400 250",

@@ -95,6 +95,7 @@ const WERK_POS: Record<string, { x: number; y: number }> = {
   schraubendreher: { x: 27, y: 30 }, zange: { x: 40, y: 33 }, saege: { x: 61, y: 24 },
   bohrmaschine: { x: 83, y: 22 }, bohrer: { x: 93, y: 22 }, schleifer: { x: 90, y: 40 },
   akkuschrauber: { x: 66, y: 62 }, multimeter: { x: 20, y: 63 }, massband: { x: 42, y: 63 },
+  schutzbrille: { x: 50, y: 42 }, wasserwaage: { x: 45, y: 57 }, schraubstock: { x: 83, y: 78 },
 };
 
 export function baueWerkstatt(): SzeneModell {
@@ -160,6 +161,19 @@ export function baueWerkstatt(): SzeneModell {
         { art: "box", masse: { x: 0.06, y: 0.04, z: 0.06 } },
         "Misst Längen präzise — Grundlage für sauberes Arbeiten (erst messen, dann schneiden).",
         [{ label: "Regel", wert: "2× messen" }], 0.8),
+      // — Ergänzte Hintergrund-Objekte —
+      T("schutzbrille", "🥽 Schutzbrille", -0.5, 0.2, 0.3, "#38bdf8", "hand",
+        { art: "box", masse: { x: 0.1, y: 0.03, z: 0.05 } },
+        "Schützt die Augen vor Spänen, Staub und Funken — beim Bohren, Sägen und Schleifen unverzichtbar.",
+        [{ label: "Regel", wert: "Immer tragen" }, { label: "Schützt", wert: "Augen" }], 0.6),
+      T("wasserwaage", "📐 Wasserwaage", 0, 0.3, -0.3, "#a3e635", "mess",
+        { art: "box", masse: { x: 0.32, y: 0.02, z: 0.03 } },
+        "Prüft, ob eine Fläche waagerecht oder senkrecht ist — die Luftblase steht mittig, wenn es stimmt.",
+        [{ label: "Anzeige", wert: "Luftblase" }, { label: "Prüft", wert: "Waage/Lot" }], 0.9),
+      T("schraubstock", "🗜 Schraubstock", 0.35, 0.4, -0.25, "#92400e", "werkbank",
+        { art: "box", masse: { x: 0.08, y: 0.06, z: 0.06 } },
+        "Spannt Werkstücke fest ein — beide Hände bleiben frei zum sicheren Bearbeiten.",
+        [{ label: "Nutzen", wert: "Feste Einspannung" }], 0.9),
     ].map((t) => ({ ...t, bild: WERK_POS[t.id] })),
     bildSvg: WERK_SVG,
     bildViewBox: "0 0 400 220",

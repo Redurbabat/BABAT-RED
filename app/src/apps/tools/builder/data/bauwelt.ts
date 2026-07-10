@@ -178,6 +178,7 @@ const BAU_POS: Record<string, { x: number; y: number }> = {
   beton: { x: 16, y: 62 }, stahl: { x: 18, y: 47 }, holz: { x: 18, y: 45 }, daemmung: { x: 31, y: 70 },
   fundament: { x: 54, y: 76 }, wand: { x: 54, y: 63 }, dach: { x: 54, y: 47 },
   erz: { x: 80, y: 58 }, motor: { x: 86, y: 57 }, auto: { x: 91, y: 58 },
+  mischer: { x: 73, y: 75 }, bagger: { x: 37, y: 79 }, helm: { x: 25, y: 80 },
 };
 
 export function baueBauwelt(): SzeneModell {
@@ -233,6 +234,19 @@ export function baueBauwelt(): SzeneModell {
         { art: "box", masse: { x: 0.14, y: 0.05, z: 0.08 } },
         "Endstufe: Aus vielen Teilen entsteht am Fliessband ein Auto. KI optimiert den Durchsatz.",
         [{ label: "Schritt", wert: "3 · Produkt" }], 0.9),
+      // — Baumaschinen & Sicherheit (Hintergrund-Objekte) —
+      T("mischer", "🚚 Betonmischer", 0.7, -0.02, 0.14, "#2563eb", "bau",
+        { art: "zylinder", masse: { r: 0.06, h: 0.1 }, dreh: { z: RAD * 0.4 } },
+        "Die Trommel dreht sich staendig, damit der Frischbeton nicht vorzeitig abbindet.",
+        [{ label: "Aufgabe", wert: "Beton mischen" }], 0.85),
+      T("bagger", "🚜 Bagger", -0.28, -0.02, 0.14, "#f59e0b", "bau",
+        { art: "box", masse: { x: 0.12, y: 0.07, z: 0.09 } },
+        "Hebt Aushub und Erde mit dem Loeffel — im Schwenkbereich darf niemand stehen.",
+        [{ label: "Regel", wert: "Abstand halten" }], 0.9),
+      T("helm", "👷 Schutzhelm", -0.62, -0.04, 0.12, "#f97316", "bau",
+        { art: "kugel", masse: { r: 0.055 } },
+        "Persoenliche Schutzausruestung: Der Helm schuetzt vor herabfallenden Teilen und ist auf der Baustelle Pflicht.",
+        [{ label: "Schuetzt", wert: "Kopf" }], 0.8),
     ].map((t) => ({ ...t, bild: BAU_POS[t.id] })),
     bildSvg: BAU_SVG,
     bildViewBox: "0 0 400 240",

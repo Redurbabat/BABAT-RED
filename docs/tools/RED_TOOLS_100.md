@@ -52,8 +52,11 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 40. 🎓 Szene-übergreifende Suche über alle Bauteile
 
 ## D. Neue/erweiterte Inhalte je Welt
-41–60. Mehr Bauteile + Fakten je Welt (Garage/Workshop/Home/Robotics/Drone/
-Engineer/Electric/Lab/Builder), 2. Ansicht/Detail, Kontext-Tipps.
+41. 🎓 Garage: 3 neue Lernpunkte (Werkzeugwagen/Reifenstapel/Ölfass) ✅ W8
+42. 🎓 Workshop: 3 neue Lernpunkte (Schutzbrille/Wasserwaage/Schraubstock) ✅ W8
+43. 🎓 Labor: 3 neue Lernpunkte (Mikroskop/Bunsenbrenner/Petrischale) ✅ W8
+44. 🎓 Builder: 3 neue Lernpunkte (Betonmischer/Bagger/Schutzhelm) ✅ W8
+45–60. Weitere Bauteile/Fakten je Welt (Home/Robotics/Drone/Engineer/Electric folgen).
 
 ## E. Tools-Domäne allgemein (Sidecars/RedCode/Research/Docs/WebAgent/Audio)
 61–80. Statusanzeigen, „nicht verbunden"-Hilfen, kleine UX-Fixes, Export.

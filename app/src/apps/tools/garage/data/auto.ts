@@ -164,6 +164,7 @@ const AUTO_POS: Record<string, { x: number; y: number }> = {
   batterie: { x: 24, y: 58 }, licht: { x: 13, y: 65 },
   "rad-vl": { x: 29, y: 76 }, "rad-vr": { x: 29, y: 84 }, "rad-hl": { x: 73, y: 76 }, "rad-hr": { x: 73, y: 84 },
   bremsen: { x: 29, y: 70 }, federung: { x: 70, y: 72 },
+  werkzeugwagen: { x: 5, y: 73 }, reifenstapel: { x: 15, y: 79 }, oelfass: { x: 95, y: 74 },
 };
 
 export function baueAutoModell(): SzeneModell {
@@ -242,6 +243,19 @@ export function baueAutoModell(): SzeneModell {
         { art: "kugel", masse: { r: 0.06 } },
         "Scheinwerfer, Blinker und Rücklichter — Sicherheit und Kommunikation im Verkehr.",
         [{ label: "Trend", wert: "LED" }], 0.8),
+      // — Werkstatt-Umgebung (Lernpunkte auf Hintergrund-Objekten) —
+      T("werkzeugwagen", "🧰 Werkzeugwagen", -0.92, 0.24, 0.5, "#94a3b8", "fahrwerk",
+        { art: "box", masse: { x: 0.09, y: 0.13, z: 0.08 } },
+        "Rollbarer Werkstattwagen mit mehreren Schubladen — hält das Werkzeug sortiert und griffbereit.",
+        [{ label: "Nutzen", wert: "Ordnung + Mobilität" }], 0.8),
+      T("reifenstapel", "🛞 Reifenstapel", -0.74, 0.28, 0.56, "#334155", "fahrwerk",
+        { art: "zylinder", masse: { r: 0.12, h: 0.14 }, dreh: { x: RAD } },
+        "Eingelagerte Ersatz- oder Saisonreifen — liegend gestapelt, damit sie sich nicht verformen.",
+        [{ label: "Lagerung", wert: "kühl + trocken" }], 0.8),
+      T("oelfass", "🛢 Ölfass", 0.9, 0.2, 0.5, "#f97316", "antrieb",
+        { art: "zylinder", masse: { r: 0.1, h: 0.15 } },
+        "Vorrat an Motor- oder Getriebeöl — Altöl gehört zur fachgerechten Entsorgung getrennt gesammelt.",
+        [{ label: "Fassungsvermögen", wert: "meist 60–208 l" }], 0.9),
     ].map((t) => ({ ...t, bild: AUTO_POS[t.id] })),
     bildSvg: AUTO_SVG,
     bildViewBox: "0 0 400 240",
