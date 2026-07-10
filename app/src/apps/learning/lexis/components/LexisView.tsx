@@ -77,6 +77,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const [neuThema, setNeuThema] = useState("");
   const [neuBsp, setNeuBsp] = useState("");
   const [neuBspUe, setNeuBspUe] = useState("");
+  const [neuAussprache, setNeuAussprache] = useState(""); // 500er #59
 
   // 📚 Basis-Lexikon-Ladezustand — PROMINENT sichtbar (Nutzer-Feedback:
   // „ich sehe keine 10'000 Wörter"). Dazu einmalige Übernahme der eigenen
@@ -154,9 +155,10 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
     update(addEigenesWort({
       wort: neuWort, uebers: neuUebers, art: neuArt, niveau: neuNiveau,
       thema: neuThema || "Eigene Wörter", bsp: neuBsp, bspUebers: neuBspUe,
+      aussprache: neuAussprache,
     }));
     showToast(`✅ „${neuWort.trim()}" ins Wörterbuch aufgenommen.`);
-    setNeuWort(""); setNeuUebers(""); setNeuBsp(""); setNeuBspUe(""); setNeuThema("");
+    setNeuWort(""); setNeuUebers(""); setNeuBsp(""); setNeuBspUe(""); setNeuThema(""); setNeuAussprache("");
   };
 
   return (
@@ -186,7 +188,11 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       {/* Sprachen (Registry): eine bereit, weitere ehrlich als „vorbereitet" */}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {LEXIS_SPRACHEN.map((s) => {
-          const waehlbar = s.status === "bereit" || (lexis.sprachen[s.code]?.woerter?.length ?? 0) > 0;
+          const sp = lexis.sprachen[s.code];
+          const waehlbar = s.status === "bereit" || (sp?.woerter?.length ?? 0) > 0;
+          // 500er #67: Fortschritt je Sprache direkt am Wähler (x Wörter · y sitzen)
+          const anzahl = sp?.woerter?.length ?? 0;
+          const gefestigt = sp?.woerter?.filter((w) => (w.srsWdh ?? 0) >= 2).length ?? 0;
           return (
           <button key={s.code}
             disabled={!waehlbar}
@@ -201,6 +207,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               outline: lexis.aktiv === s.code ? "2px solid #f59e0b" : "none",
             }}>
             {s.ico} {s.eigenname}{waehlbar ? "" : " · bald"}
+            {anzahl > 0 && <span style={{ fontSize: 10.5, opacity: 0.65 }} data-e2e="sprache-stand"> · {anzahl} W · {gefestigt} sitzen</span>}
           </button>
           );
         })}
@@ -247,6 +254,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
 
       {tab === "woerterbuch" && basisGewaehlt && !gewaehlt && (
         <BasisWortSeite eintrag={basisGewaehlt} richtung={basisRichtung}
+          onWaehle={(e) => setBasisGewaehlt(e)}
           onZurueck={() => setBasisGewaehlt(null)}
           onGelernt={(kuLemma) => {
             const w = (lexis.sprachen[lexis.aktiv]?.woerter ?? woerter).find((x) => x.wort.toLowerCase() === kuLemma.toLowerCase());
@@ -533,6 +541,9 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
             </select>
             <input value={neuThema} onChange={(e) => setNeuThema(e.target.value)} placeholder="Thema (optional)" style={{ flex: 1, minWidth: 140 }} aria-label="Thema" />
           </div>
+          {/* 500er #59: Aussprache auch für eigene Wörter */}
+          <input value={neuAussprache} onChange={(e) => setNeuAussprache(e.target.value)}
+            placeholder="Aussprache (optional, z. B. [naːn])" aria-label="Aussprache" data-e2e="neu-aussprache" />
           <input value={neuBsp} onChange={(e) => setNeuBsp(e.target.value)} placeholder="Beispielsatz (optional)" aria-label="Beispielsatz" />
           <input value={neuBspUe} onChange={(e) => setNeuBspUe(e.target.value)} placeholder="Beispiel-Übersetzung (optional)" aria-label="Beispiel-Übersetzung" />
           <button onClick={wortHinzufuegen} style={{ fontWeight: 600, justifySelf: "start" }}>Speichern</button>

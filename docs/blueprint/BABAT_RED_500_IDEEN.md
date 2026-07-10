@@ -64,12 +64,12 @@
 51. ⚡ Lexikon-Duplikate bereinigt (Groß/Klein + Leerzeichen) + Pipeline-Dedupe ✅ diese Runde
 52. ⚡ Niveau-Filter im BASIS-Lexikon (A1–C2-Chips auf die 10'372 klassifizierten) ✅ W3
 53. ⚡ „Wort des Tages" auch als Push-freier Reader-Banner
-54. ⚡ Basis-Wortseite: „ähnliche Wörter" (Levenshtein ≤ 2 im Basis)
+54. ⚡ Basis-Wortseite: „ähnliche Wörter" (Levenshtein ≤ 2 im Basis) ✅ W21
 55. 🏗 Eigene Themen umbenennen/zusammenführen (Wörter behalten)
 56. ⚡ Bulk-Aktion: alle gefilterten Wörter → Favorit/Thema setzen
 57. ⚡ Zufalls-Wort-Knopf („Überrasch mich") im Wörterbuch ✅ W3
 58. 🏗 Bild-Assoziation: Emoji-Vorschlag automatisch aus Übersetzung (Wortliste→Emoji-Map)
-59. ⚡ Aussprache-Feld auch für eigene Wörter im ➕-Formular
+59. ⚡ Aussprache-Feld auch für eigene Wörter im ➕-Formular ✅ W21
 60. ⚡ Wortseite: „im Reader zeigen" (Beispielsatz in Lese-Ansicht)
 61. 🏗 Plural/Female-Formen als eigenes Feld (mê/nêr-Marker aus Wiktionary ziehen)
 62. ⚡ Kopieren-Knopf am Wort (Wort+Übersetzung in Zwischenablage) ✅ W3 (Wortseite + Basis)
@@ -77,7 +77,7 @@
 64. ⚡ „Verwandte im Netz"-Chip auf Wortseite (Graph-Nachbarn)
 65. ⚡ Import-Vorschau vor CSV/Anki-Import (erste 5 Zeilen zeigen)
 66. 🏗 Türkisch: Themen-Zuordnung der Top-1000 kuratieren
-67. ⚡ Sprachwähler: Fortschritt je Sprache (x Wörter · y gefestigt) im Dropdown
+67. ⚡ Sprachwähler: Fortschritt je Sprache (x Wörter · y gefestigt) im Dropdown ✅ W21
 68. 🏗 Familien-Wortlisten: Paket „Baustelle-Deutsch" für Arbeit kuratieren
 69. ⚡ Wörterbuch-Sortierung wählbar (alphabetisch/neueste/fälligste) ✅ W3
 70. ⚡ Anki-Export (umgekehrt): eigene Wörter als Anki-TXT raus ✅ W3
@@ -103,7 +103,7 @@
 88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken
 89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout"
 90. ⚡ Lernrichtungs-Chip direkt im Training (ku→de/de→ku Wechsel) ✅ W4
-91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix
+91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix ✅ W21
 92. 🏗 Eingabe-Trainer für Zahlen (hört Zahl, tippt Ziffern)
 93. ⚡ Pausen-Hinweis nach 20 min („Kurz strecken 🧘") ✅ W4
 94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar)

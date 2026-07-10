@@ -5,6 +5,14 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 21 „Lexis" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🔎 Ähnliche Wörter** auf der Basis-Wortseite (Tippfehler-Nachbarn,
+  Levenshtein ≤ 2) — anklickbar zum Weiterspringen.
+- **🗣 Aussprache-Feld** beim Anlegen eigener Wörter.
+- **📊 Sprachwähler mit Fortschritt:** „x Wörter · y sitzen" je Sprache.
+- **⚠️ „Fehler melden"** auf Basis-Wortseiten → #lexis-fix-Notiz im Brain.
+
 ## 500er-Welle 20 „Universum" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **↩ Fokus-Historie:** Nach Fokus-Flügen bringt dich der Zurück-Knopf Schritt

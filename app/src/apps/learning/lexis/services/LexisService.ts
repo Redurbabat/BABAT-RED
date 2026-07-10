@@ -414,6 +414,8 @@ export function lexisBonusXp(n: number, code?: string) {
 export function addEigenesWort(eintrag: {
   wort: string; uebers: string; art: LexisWort["art"]; niveau: LexisNiveau;
   thema: string; bsp?: string; bspUebers?: string;
+  /** 500er #59: optionale Lautschrift/Aussprache direkt bei der Anlage. */
+  aussprache?: string;
 }, code?: string) {
   return (db: DB) => {
     const s = lexSprache(db, code);
@@ -425,6 +427,7 @@ export function addEigenesWort(eintrag: {
       niveau: eintrag.niveau, thema: eintrag.thema.trim() || "Eigene Wörter",
       bsp: eintrag.bsp?.trim() ?? "", bspUebers: eintrag.bspUebers?.trim() ?? "",
       favorit: false, notiz: "", quelle: "eigen",
+      ...(eintrag.aussprache?.trim() ? { aussprache: eintrag.aussprache.trim() } : {}),
     });
   };
 }

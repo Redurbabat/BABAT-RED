@@ -22,6 +22,7 @@ export function LexisNeuesWort({ showToast, eigenname, woerter }: Props) {
   const [neuThema, setNeuThema] = useState("");
   const [neuBsp, setNeuBsp] = useState("");
   const [neuBspUe, setNeuBspUe] = useState("");
+  const [neuAussprache, setNeuAussprache] = useState(""); // 500er #59
   const [importText, setImportText] = useState("");
 
   const wortHinzufuegen = () => {
@@ -36,9 +37,10 @@ export function LexisNeuesWort({ showToast, eigenname, woerter }: Props) {
     update(addEigenesWort({
       wort: neuWort, uebers: neuUebers, art: neuArt, niveau: neuNiveau,
       thema: neuThema || "Eigene Wörter", bsp: neuBsp, bspUebers: neuBspUe,
+      aussprache: neuAussprache,
     }));
     showToast(`✅ „${neuWort.trim()}" ins Wörterbuch aufgenommen.`);
-    setNeuWort(""); setNeuUebers(""); setNeuBsp(""); setNeuBspUe(""); setNeuThema("");
+    setNeuWort(""); setNeuUebers(""); setNeuBsp(""); setNeuBspUe(""); setNeuThema(""); setNeuAussprache("");
   };
 
   return (
@@ -56,6 +58,9 @@ export function LexisNeuesWort({ showToast, eigenname, woerter }: Props) {
         </select>
         <input value={neuThema} onChange={(e) => setNeuThema(e.target.value)} placeholder="Thema (optional)" style={{ flex: 1, minWidth: 140 }} aria-label="Thema" />
       </div>
+      {/* 500er #59: Aussprache auch für eigene Wörter */}
+      <input value={neuAussprache} onChange={(e) => setNeuAussprache(e.target.value)}
+        placeholder="Aussprache (optional, z. B. [ˈnaːn])" aria-label="Aussprache" data-e2e="neu-aussprache" />
       <input value={neuBsp} onChange={(e) => setNeuBsp(e.target.value)} placeholder="Beispielsatz (optional)" aria-label="Beispielsatz" />
       <input value={neuBspUe} onChange={(e) => setNeuBspUe(e.target.value)} placeholder="Beispiel-Übersetzung (optional)" aria-label="Beispiel-Übersetzung" />
       <button onClick={wortHinzufuegen} style={{ fontWeight: 600, justifySelf: "start" }}>Speichern</button>
