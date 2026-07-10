@@ -34,10 +34,21 @@ export function suchePrompts(db: DB, query: string): PromptVorlage[] {
   const gefiltert = q
     ? alle.filter((p) => p.titel.toLowerCase().includes(q) || p.text.toLowerCase().includes(q) || p.tags.some((t) => t.includes(q)))
     : alle;
-  return [...gefiltert].sort((a, b) => Number(b.favorit) - Number(a.favorit) || a.titel.localeCompare(b.titel));
+  // 500er #379: Favoriten zuerst, dann die meistgenutzten.
+  return [...gefiltert].sort((a, b) =>
+    Number(b.favorit) - Number(a.favorit) || (b.nutzungen ?? 0) - (a.nutzungen ?? 0) || a.titel.localeCompare(b.titel)
+  );
 }
 
 /* — Mutatoren — */
+
+/** 500er #379: Nutzung zählen (beim Kopieren). */
+export function zaehlePromptNutzung(id: string) {
+  return (db: DB) => {
+    const p = promptsInPlace(db).find((x) => x.id === id);
+    if (p) p.nutzungen = (p.nutzungen ?? 0) + 1;
+  };
+}
 
 export function fuegePromptHinzu(p: Omit<PromptVorlage, "id">) {
   return (db: DB) => {

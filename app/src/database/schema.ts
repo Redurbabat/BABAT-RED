@@ -711,6 +711,8 @@ export interface PromptVorlage {
   text: string;
   tags: string[];
   favorit: boolean;
+  /** 500er #379: wie oft kopiert/genutzt (additiv, fehlt bei Altbestand). */
+  nutzungen?: number;
 }
 
 /** 📦 Ein Gegenstand im Haushaltsinventar (Blueprint SPC-009). */

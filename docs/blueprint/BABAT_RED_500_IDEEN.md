@@ -415,13 +415,13 @@
 376. ⚡ Kontext-Vorschau vor JEDEM KI-Call („das geht raus") einheitlich
 377. ⚡ Agenten-Antworten: Kopieren+In-Notiz-Knopf überall ✅ W15
 378. 🏗 RAG: BM25 (existiert) + Universum-Nachbarn kombinieren (Hybrid-Retrieval)
-379. ⚡ Prompt-Bibliothek: Nutzungszähler + Favoriten
+379. ⚡ Prompt-Bibliothek: Nutzungszähler + Favoriten ✅ TC-W4
 380. ⚡ KI-Ausfall-Fallback einheitlich (Vorlagen-Modus-Hinweis überall gleich)
 381. 🏗 Agenten-Gedächtnis-Editor: Fakten einsehen/löschen (Transparenz) ✅teilweise → UI
 382. ⚡ Token/Kosten-Badge live neben Senden-Knopf (Ops-Schätzung)
 383. ⚡ Chat-Export als Markdown ✅ W15
-384. 🏗 Auto-Titel für Chats (erste Frage kürzen)
-385. ⚡ Reber: „Erkläre langsamer"-Schnellchips im Chat
+384. 🏗 Auto-Titel für Chats (erste Frage kürzen) ✅ TC-W4
+385. ⚡ Reber: „Erkläre langsamer"-Schnellchips im Chat ✅ TC-W4
 386. 🏗 Wissens-Q&A: Antwort MIT Quellen-Notiz-Links (RAG zeigt Fundstellen)
 387. ⚡ Modell-Wechsler im Chat-Kopf (kiConfig existiert → sichtbar) ✅ W15
 388. ⚡ System-Prompt-Vorschau je Agent (was weiß er über mich?) ✅ W15
@@ -429,7 +429,7 @@
 390. ⚡ KI-Antworten als „Entwurf" markiert bis Nutzer übernimmt (Notiz-Flows)
 391. 🏗 Batch-Karten-Generator: Notiz → 10 Karten-VORSCHLÄGE mit Einzel-Übernahme
 392. ⚡ Stopp-Knopf beim Streaming prominent
-393. ⚡ Fehler-Antworten (API down) mit Retry-Knopf
+393. ⚡ Fehler-Antworten (API down) mit Retry-Knopf ✅ TC-W4
 394. 🏗 Lexis-KI: Satz-Korrektur-Modus mit Diff-Anzeige (rot/grün)
 395. ⚡ Trust-Ledger: letzte 10 Läufe als Mini-Log im Panel ✅prüfen
 396. 🔮 Lokales Embedding-Modell (transformers.js) — Dependency-Entscheid

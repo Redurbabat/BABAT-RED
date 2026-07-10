@@ -55,3 +55,17 @@ Kuratiert: R-437 ✅ existiert (PasswordGenerator mit Länge im Tresor).
 ⚠️ E2E-Merker: Settings-Routen heißen `#settings/<tab>`, NICHT `#einstellungen/<tab>`.
 
 **Zähler: 16/400**
+
+## Welle 4 (TC-W4) — KI & Agenten
+
+| # | Verbesserung | Listen-Posten |
+|---|--------------|---------------|
+| 17 | Prompt-Bibliothek: Nutzungszähler beim Kopieren (`nutzungen?` additiv am Schema) + meistgenutzte rücken nach oben (nach Favoriten) | P-379 |
+| 18 | Auto-Titel am Agenten-Kärtchen: erste Nutzer-Frage des Chats, rein abgeleitet (kein Schema-Feld) | P-384 |
+| 19 | Reber/RED-Lexis-Schnellchips im Chat: 🐢 langsamer · 🧒 einfacher · 🔁 Beispiel · ❓ Frag mich ab (senden direkt) | P-385 |
+| 20 | Chat-Fehlerkarte mit „🔁 Nochmal senden": Frage+Bild bleiben bei Fehlern erhalten (vorher verschluckt); dabei `onClick={senden}`-Event-Leck auf `() => senden()` gefixt | P-393 |
+
+**Verifikation W4:** `tsc -b` ✅ · `oxlint` ✅ · Build ✅ · E2E-Smoke ✅ · W4-Test 6/6 ✅
+(#393-Fehlerpfad per Code-Review — ohne KI-Server antwortet der Vorlagen-Modus statt zu werfen).
+
+**Zähler: 20/400**
