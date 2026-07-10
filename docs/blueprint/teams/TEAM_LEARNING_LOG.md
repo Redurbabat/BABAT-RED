@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 148
+## Zähler: 153
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -153,3 +153,8 @@
 146. TL-W25 · POLISH · Tutor: „Antwort zeigen"-Button erhält wow-btn-Klasse (konsistentes Aussehen)
 147. TL-W25 · MAGIC · LexisPrüfung: MIN_PRUEFUNG_WOERTER zentral im PruefungService (Schwelle 8 nicht mehr doppelt hartcodiert)
 148. TL-W26 · EMPTY · Sprachreport: bei 0 Wörtern EINE klare Aktion („In RED Lexis starten") statt Nuller-Kacheln (REGEL 36.3)
+149. TL-W27 · BUG · Reader: Buch galt nach ~1/6 als „abgeschlossen" (Zeichen-Offset vs. Wortzahl) → gegen woerterGesamt×ZEICHEN_PRO_WORT gemessen; Konstante geteilt mit der Fortschrittsanzeige
+150. TL-W27 · BUG · Elektro-Prüfung: „Weiter"-setTimeout wurde bei Abbruch nicht abgeräumt → Ref + Cleanup (kein setState nach Unmount)
+151. TL-W27 · BUG · Elektro-Prüfung: antworten(-1) lief IM setRestSek-Updater (Side-Effect, StrictMode-Doppelantwort) → Updater pur, Zeit-Aus in eigenem Effekt
+152. TL-W27 · BUG · ElektrikerService: calcOhm/calcLeistung Division durch 0 (R=0/I=0/U=0 → Infinity) → klare „darf nicht 0 sein"-Meldung
+153. TL-W27 · BUG · Graph-Quiz: Key-Kollision + Doppel-Grün bei gleichem Knotentitel → eindeutige Distraktoren + Composite-Key

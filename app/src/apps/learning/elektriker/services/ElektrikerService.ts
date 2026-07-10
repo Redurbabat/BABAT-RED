@@ -182,18 +182,18 @@ export function pruefungAbschliessen(typ: string, richtig: number, total: number
 /* ===== BERECHNUNGEN (reine Funktionen) ===== */
 export function calcOhm(U: number, I: number, R: number): string {
   if (!isNaN(I) && !isNaN(R)) return `⚡ U = R × I = ${R} × ${I} = ${(R * I).toFixed(3)} V`;
-  if (!isNaN(U) && !isNaN(R)) return `⚡ I = U / R = ${U} / ${R} = ${(U / R).toFixed(3)} A`;
-  if (!isNaN(U) && !isNaN(I)) return `⚡ R = U / I = ${U} / ${I} = ${(U / I).toFixed(3)} Ω`;
+  if (!isNaN(U) && !isNaN(R)) return R === 0 ? "⚠️ R darf nicht 0 sein (Division durch null)." : `⚡ I = U / R = ${U} / ${R} = ${(U / R).toFixed(3)} A`;
+  if (!isNaN(U) && !isNaN(I)) return I === 0 ? "⚠️ I darf nicht 0 sein (Division durch null)." : `⚡ R = U / I = ${U} / ${I} = ${(U / I).toFixed(3)} Ω`;
   return "Bitte genau 2 Werte eingeben.";
 }
 
 export function calcLeistung(U: number, I: number, P: number, R: number): string {
   let res = "";
   if (!isNaN(U) && !isNaN(I)) res += `P = U × I = ${(U * I).toFixed(1)} W\n`;
-  if (!isNaN(U) && !isNaN(R)) res += `P = U² / R = ${(U * U / R).toFixed(1)} W\n`;
+  if (!isNaN(U) && !isNaN(R)) res += R === 0 ? "P = U² / R: R darf nicht 0 sein\n" : `P = U² / R = ${(U * U / R).toFixed(1)} W\n`;
   if (!isNaN(I) && !isNaN(R)) res += `P = I² × R = ${(I * I * R).toFixed(1)} W\n`;
-  if (!isNaN(P) && !isNaN(U)) res += `I = P / U = ${(P / U).toFixed(3)} A\n`;
-  if (!isNaN(P) && !isNaN(I)) res += `U = P / I = ${(P / I).toFixed(2)} V\n`;
+  if (!isNaN(P) && !isNaN(U)) res += U === 0 ? "I = P / U: U darf nicht 0 sein\n" : `I = P / U = ${(P / U).toFixed(3)} A\n`;
+  if (!isNaN(P) && !isNaN(I)) res += I === 0 ? "U = P / I: I darf nicht 0 sein\n" : `U = P / I = ${(P / I).toFixed(2)} V\n`;
   return res || "Bitte mindestens 2 Werte eingeben.";
 }
 

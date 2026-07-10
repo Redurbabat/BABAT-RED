@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../../../hooks/useDB";
 import { EL_THEMEN } from "../../data/elektrikerData";
 import { elDB, fragenPool, buildPruefung, buildSchwachstellenPruefung, schwachThemen, merkeFehler, pruefungAbschliessen, type ElPruefungFrage } from "../../services/ElektrikerService";
@@ -65,6 +65,8 @@ export function PruefungAktiv({ fragen, typ, sekProFrage, onFertig, onAbbruch }:
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   const [fertig, setFertig] = useState(false);
   const [restSek, setRestSek] = useState(sekProFrage ?? 0);
+  const weiterTimer = useRef<number>(0);
+  useEffect(() => () => clearTimeout(weiterTimer.current), []);
 
   const f = fragen[current];
 
@@ -75,7 +77,7 @@ export function PruefungAktiv({ fragen, typ, sekProFrage, onFertig, onAbbruch }:
     const neuRichtig = korrekt ? richtig + 1 : richtig;
     if (korrekt) setRichtig(neuRichtig);
     else update(merkeFehler(f.thema, f.frage)); // speist das Schwachstellen-Training
-    setTimeout(() => {
+    weiterTimer.current = window.setTimeout(() => {
       if (current + 1 >= fragen.length) {
         update(pruefungAbschliessen(typ, neuRichtig, fragen.length));
         setFertig(true);
@@ -86,23 +88,20 @@ export function PruefungAktiv({ fragen, typ, sekProFrage, onFertig, onAbbruch }:
     }, 1200);
   };
 
+  // Countdown je Frage — die Updater-Funktion bleibt PUR (nur runterzählen).
   useEffect(() => {
     if (!sekProFrage || fertig || gewaehlt !== null) return;
     setRestSek(sekProFrage);
-    const timer = setInterval(() => {
-      setRestSek((s) => {
-        if (s <= 1) {
-          clearInterval(timer);
-          antworten(-1);
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
+    const timer = setInterval(() => setRestSek((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(timer);
-    // Neustart nur pro Frage / nach Antwort — antworten() ist stabil genug dafür.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, gewaehlt, fertig, sekProFrage]);
+
+  // Zeit abgelaufen → als „keine Antwort" werten (außerhalb des Updaters,
+  // damit StrictMode-Doppelläufe nicht doppelt antworten).
+  useEffect(() => {
+    if (sekProFrage && restSek === 0 && gewaehlt === null && !fertig) antworten(-1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restSek, gewaehlt, fertig, sekProFrage]);
 
   if (fertig) {
     const pct = Math.round((richtig / fragen.length) * 100);

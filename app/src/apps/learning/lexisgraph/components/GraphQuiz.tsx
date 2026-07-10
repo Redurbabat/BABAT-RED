@@ -13,9 +13,14 @@ function baueFragen(nodes: LexisGraphNode[], max = 5): Frage[] {
   if (pool.length < 4) return [];
   const sortiert = [...pool].sort((a, b) => hash(a.id) - hash(b.id));
   return sortiert.slice(0, max).map((richtig) => {
-    const falsch = sortiert.filter((x) => x.id !== richtig.id)
-      .sort((a, b) => hash(a.id + richtig.id) - hash(b.id + richtig.id))
-      .slice(0, 3).map((x) => x.title);
+    // Distraktor-Titel EINDEUTIG (verschieden vom richtigen und untereinander),
+    // sonst kollidieren gleiche Titel als React-key und beide werden grün markiert.
+    const falsch: string[] = [];
+    for (const x of sortiert.filter((n) => n.id !== richtig.id)
+      .sort((a, b) => hash(a.id + richtig.id) - hash(b.id + richtig.id))) {
+      if (x.title !== richtig.title && !falsch.includes(x.title)) falsch.push(x.title);
+      if (falsch.length === 3) break;
+    }
     const optionen = [richtig.title, ...falsch].sort((a, b) => hash(a + richtig.id) - hash(b + richtig.id));
     return { richtig, optionen };
   });
@@ -56,12 +61,12 @@ export function GraphQuiz({ nodes, onSchliessen, onOeffne }: {
       <div style={{ fontSize: 11.5, opacity: 0.6, marginBottom: 6 }}>🎓 Frage {idx + 1}/{fragen.length} · Welcher Baustein passt?</div>
       <div style={{ fontSize: 14, fontStyle: "italic", marginBottom: 10 }}>„{f.richtig.description}“</div>
       <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
-        {f.optionen.map((o) => {
+        {f.optionen.map((o, oi) => {
           const stil = gewaehlt === null ? {}
             : o === f.richtig.title ? { borderColor: "#34d399", color: "#34d399" }
               : o === gewaehlt ? { borderColor: "#f87171", color: "#f87171" } : { opacity: 0.5 };
           return (
-            <button key={o} disabled={gewaehlt !== null} data-e2e="graphquiz-option" style={{ padding: "10px 8px", fontWeight: 600, ...stil }}
+            <button key={`${idx}-${oi}-${o}`} disabled={gewaehlt !== null} data-e2e="graphquiz-option" style={{ padding: "10px 8px", fontWeight: 600, ...stil }}
               onClick={() => { setGewaehlt(o); if (o === f.richtig.title) setRichtig((r) => r + 1); }}>
               {o}
             </button>

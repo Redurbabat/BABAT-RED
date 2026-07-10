@@ -3,6 +3,7 @@ import { useDB } from "../../../../hooks/useDB";
 import type { useToast } from "../../../../hooks/useToast";
 import type { LexisBuch } from "../../../../database/schema";
 import {
+  ZEICHEN_PRO_WORT,
   importiereBuch, leseBuecher, leseBuchText, loescheBuch,
   schlageWortNach, setzeLesePosition,
 } from "../services/LexisReaderService";
@@ -144,7 +145,7 @@ export function LexisReader({ showToast, sprache, istKurmanci }: Props) {
         ) : (
           <div style={{ display: "grid", gap: 8 }}>
             {buecher.map((b) => {
-              const prozent = b.woerterGesamt ? Math.min(100, Math.round((b.position / Math.max(1, b.woerterGesamt * 6)) * 100)) : 0;
+              const prozent = b.woerterGesamt ? Math.min(100, Math.round((b.position / Math.max(1, b.woerterGesamt * ZEICHEN_PRO_WORT)) * 100)) : 0;
               return (
                 <div key={b.id} className="wow-card" style={{ padding: "10px 14px", display: "flex", gap: 10, alignItems: "center" }}>
                   <button style={{ flex: 1, textAlign: "left", background: "none", border: "none", cursor: "pointer" }}

@@ -15,6 +15,10 @@ import { epubZuText } from "./epubZip";
 const IDB_NAME = "babatred-lexis-reader";
 const IDB_STORE = "texte";
 
+/** grobe Zeichen-je-Wort-Annahme — position ist ein ZEICHEN-Offset,
+ * woerterGesamt eine WORT-Zahl. Für Fortschritt/Abschluss umrechnen. */
+export const ZEICHEN_PRO_WORT = 6;
+
 function openIdb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(IDB_NAME, 1);
@@ -104,7 +108,9 @@ export function setzeLesePosition(buchId: string, position: number) {
     if (!b) return;
     b.position = position;
     b.zuletztGelesen = new Date().toISOString();
-    if (b.woerterGesamt > 0 && position >= b.woerterGesamt - 1) b.abgeschlossen = true;
+    // position ist ein ZEICHEN-Offset → gegen die geschätzte Zeichen-Gesamtzahl
+    // messen (nicht gegen die Wortzahl), sonst gilt das Buch nach ~1/6 als fertig.
+    if (b.woerterGesamt > 0 && position >= b.woerterGesamt * ZEICHEN_PRO_WORT * 0.97) b.abgeschlossen = true;
   };
 }
 
