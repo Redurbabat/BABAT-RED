@@ -138,8 +138,8 @@ export function LexisPruefung({ showToast, sprache }: Props) {
           <>
             <strong style={{ fontSize: 18 }}>{frage.wort.wort}</strong>
             <div style={{ display: "grid", gap: 8 }}>
-              {frage.optionen.map((o) => (
-                <button key={o} onClick={() => antworten(o)} style={{ padding: "10px 14px", textAlign: "left" }}>{o}</button>
+              {frage.optionen.map((o, oi) => (
+                <button key={`${idx}-${oi}-${o}`} onClick={() => antworten(o)} style={{ padding: "10px 14px", textAlign: "left" }}>{o}</button>
               ))}
             </div>
           </>

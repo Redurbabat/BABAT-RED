@@ -54,9 +54,16 @@ export function KampagnenPanel({ showToast }: { showToast: ReturnType<typeof use
   // Mini-Check: je Schlüsselwort (max 3) eine Frage; Distraktoren = andere
   // Wörter derselben Etappe, Reihenfolge deterministisch über hash().
   const fragen = etappe.woerter.slice(0, 3).map((w, i) => {
-    const andere = etappe.woerter.filter((x) => x.w !== w.w).map((x) => x.ue);
-    const optionen = [w.ue, andere[i % andere.length], andere[(i + 1) % andere.length]];
-    const rot = Math.floor(hash(offen.id + etappe.titel + w.w) * 3);
+    // Distraktoren EINDEUTIG (verschieden voneinander und von der richtigen
+    // Antwort) — verhindert i%0=NaN bei Ein-Wort-Etappen und Doppel-Optionen.
+    const distinct = [...new Set(etappe.woerter.filter((x) => x.w !== w.w).map((x) => x.ue).filter((u) => u !== w.ue))];
+    const distraktoren: string[] = [];
+    for (let k = 0; distraktoren.length < 2 && k < distinct.length; k++) {
+      const cand = distinct[(i + k) % distinct.length];
+      if (!distraktoren.includes(cand)) distraktoren.push(cand);
+    }
+    const optionen = [w.ue, ...distraktoren];
+    const rot = optionen.length ? Math.floor(hash(offen.id + etappe.titel + w.w) * optionen.length) : 0;
     const sortiert = [...optionen.slice(rot), ...optionen.slice(0, rot)];
     return { frage: w.w, optionen: sortiert, richtig: sortiert.indexOf(w.ue) };
   });

@@ -57,18 +57,10 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
     if (!cv) return;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
-    const resize = () => {
-      cv.width = cv.clientWidth;
-      cv.height = Math.max(420, Math.min(640, window.innerHeight - 260));
-      sterneRef.current = baueSterne(woerter, cv.width, cv.height, imNetz);
-    };
-    resize();
-    window.addEventListener("resize", resize);
     const reduziert = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, t = 0, laufend = true;
-    const zeichne = () => {
-      if (!laufend) return;
-      t += 0.02;
+    // Ein Frame zeichnen (ohne Zeit-Fortschritt) — auch aus dem Resize aufrufbar.
+    const paint = () => {
       ctx.clearRect(0, 0, cv.width, cv.height);
       for (const s of sterneRef.current) {
         const glanz = reduziert ? 1 : 0.75 + 0.25 * Math.sin(t + s.puls * Math.PI * 2);
@@ -86,6 +78,21 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
         }
       }
       ctx.globalAlpha = 1;
+    };
+    const resize = () => {
+      cv.width = cv.clientWidth;
+      cv.height = Math.max(420, Math.min(640, window.innerHeight - 260));
+      sterneRef.current = baueSterne(woerter, cv.width, cv.height, imNetz);
+      // Bei reduzierter Bewegung läuft keine raf-Schleife → nach dem (leerenden)
+      // Resize sofort selbst neu zeichnen, sonst bleibt die Galaxie leer.
+      if (reduziert) paint();
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    const zeichne = () => {
+      if (!laufend) return;
+      t += 0.02;
+      paint();
       if (!reduziert) raf = requestAnimationFrame(zeichne);
     };
     zeichne();
