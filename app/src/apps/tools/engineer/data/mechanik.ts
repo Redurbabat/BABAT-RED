@@ -11,6 +11,32 @@ const T = (
 
 const RAD = Math.PI / 2;
 
+/* 🖼 Selbst gezeichnete Mechanik-Illustration (Zahnräder & Getriebe, kein Foto). */
+const zahnrad = (cx: number, cy: number, r: number, farbe: string, zaehne = 12) => {
+  const t = Array.from({ length: zaehne }, (_, i) => {
+    const a = (2 * Math.PI * i) / zaehne;
+    return `<rect x="${(cx + Math.cos(a) * r - 4).toFixed(1)}" y="${(cy + Math.sin(a) * r - 4).toFixed(1)}" width="8" height="8" fill="${farbe}" transform="rotate(${(a * 180 / Math.PI).toFixed(1)} ${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)})"/>`;
+  }).join("");
+  return `${t}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${farbe}"/><circle cx="${cx}" cy="${cy}" r="${r * 0.35}" fill="#0b0f1a"/>`;
+};
+const ENG_SVG = `
+<ellipse cx="200" cy="280" rx="150" ry="14" fill="#000" opacity="0.24"/>
+${zahnrad(118, 118, 48, "#22d3ee", 14)}
+${zahnrad(196, 104, 26, "#0891b2", 10)}
+<rect x="250" y="112" width="110" height="9" rx="4" fill="#f59e0b" transform="rotate(-12 305 116)"/>
+<polygon points="300,150 288,128 312,128" fill="#b45309"/>
+<circle cx="330" cy="196" r="24" fill="none" stroke="#eab308" stroke-width="8"/><circle cx="330" cy="196" r="6" fill="#fbbf24"/>
+<line x1="330" y1="172" x2="330" y2="150" stroke="#9aa4b1" stroke-width="3"/>
+<rect x="70" y="212" width="70" height="20" rx="6" fill="#a78bfa"/><rect x="132" y="216" width="34" height="12" rx="4" fill="#7c3aed"/>
+<rect x="196" y="214" width="60" height="20" rx="6" fill="#c4b5fd"/><rect x="250" y="218" width="30" height="12" rx="4" fill="#8b5cf6"/>
+${zahnrad(320, 250, 30, "#8b5cf6", 10)}
+`;
+const ENG_POS: Record<string, { x: number; y: number }> = {
+  zahnrad: { x: 30, y: 39 }, zahnrad2: { x: 49, y: 35 }, getriebe: { x: 40, y: 42 }, kette: { x: 22, y: 66 },
+  hebel: { x: 76, y: 39 }, rolle: { x: 82, y: 65 }, lager: { x: 50, y: 55 },
+  hydraulik: { x: 27, y: 74 }, pneumatik: { x: 57, y: 74 }, turbine: { x: 80, y: 83 },
+};
+
 export function baueMechanik(): SzeneModell {
   return {
     titel: "RED Engineer",
@@ -61,7 +87,9 @@ export function baueMechanik(): SzeneModell {
         { art: "zylinder", masse: { r: 0.13, h: 0.06 }, dreh: { z: RAD } },
         "Wandelt Strömung (Dampf, Wasser, Gas) in Drehbewegung — Basis vieler Kraftwerke.",
         [{ label: "Wandelt", wert: "Strömung→Dreh" }], 1),
-    ],
+    ].map((t) => ({ ...t, bild: ENG_POS[t.id] })),
+    bildSvg: ENG_SVG,
+    bildViewBox: "0 0 400 300",
     hinweis: "RED Engineer ist ein schematischer Lern-Explorer.",
   };
 }

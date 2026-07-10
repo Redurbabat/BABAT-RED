@@ -11,6 +11,35 @@ const T = (
 
 const RAD = Math.PI / 2;
 
+/* 🖼 Selbst gezeichnete Bau-Illustration (Materialstapel + Rohbau + Fabrik, kein Foto). */
+const BAU_SVG = `
+<defs><linearGradient id="bhimmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
+<rect x="16" y="20" width="368" height="200" rx="8" fill="url(#bhimmel)"/>
+<rect x="16" y="196" width="368" height="24" fill="#3f4a38"/>
+<!-- Materialstapel links -->
+<rect x="40" y="150" width="46" height="20" rx="2" fill="#9ca3af" stroke="#6b7280"/><rect x="46" y="130" width="46" height="20" rx="2" fill="#b6bcc6" stroke="#6b7280"/>
+<rect x="34" y="170" width="70" height="8" rx="2" fill="#cbd5e1"/>
+<rect x="40" y="106" width="60" height="8" rx="2" fill="#a16207"/><rect x="44" y="116" width="60" height="8" rx="2" fill="#b45309"/>
+<rect x="112" y="150" width="26" height="46" fill="#e2e8f0" opacity="0.7"/>
+<!-- Rohbau Mitte -->
+<rect x="170" y="182" width="90" height="14" fill="#64748b"/>
+<rect x="176" y="130" width="78" height="52" fill="none" stroke="#9ca3af" stroke-width="5"/>
+<line x1="215" y1="130" x2="215" y2="182" stroke="#9ca3af" stroke-width="4"/>
+<polygon points="215,98 262,130 168,130" fill="#78716c" stroke="#57534e" stroke-width="2"/>
+<!-- Kran -->
+<line x1="290" y1="60" x2="290" y2="182" stroke="#f59e0b" stroke-width="4"/><line x1="230" y1="60" x2="330" y2="60" stroke="#f59e0b" stroke-width="4"/><line x1="248" y1="60" x2="248" y2="86" stroke="#94a3b8" stroke-width="1.5"/><rect x="242" y="86" width="12" height="10" fill="#a3e635"/>
+<!-- Fabrik-Kette rechts -->
+<rect x="312" y="150" width="60" height="8" rx="4" fill="#334155"/><circle cx="318" cy="154" r="7" fill="#475569"/><circle cx="366" cy="154" r="7" fill="#475569"/>
+<circle cx="320" cy="140" r="8" fill="#a3e635"/>
+<rect x="338" y="134" width="16" height="14" rx="3" fill="#84cc16"/>
+<rect x="356" y="132" width="18" height="14" rx="3" fill="#65a30d"/><circle cx="360" cy="148" r="3" fill="#1f2937"/><circle cx="370" cy="148" r="3" fill="#1f2937"/>
+`;
+const BAU_POS: Record<string, { x: number; y: number }> = {
+  beton: { x: 16, y: 62 }, stahl: { x: 18, y: 47 }, holz: { x: 18, y: 45 }, daemmung: { x: 31, y: 70 },
+  fundament: { x: 54, y: 76 }, wand: { x: 54, y: 63 }, dach: { x: 54, y: 47 },
+  erz: { x: 80, y: 58 }, motor: { x: 86, y: 57 }, auto: { x: 91, y: 58 },
+};
+
 export function baueBauwelt(): SzeneModell {
   return {
     titel: "RED Builder",
@@ -64,7 +93,9 @@ export function baueBauwelt(): SzeneModell {
         { art: "box", masse: { x: 0.14, y: 0.05, z: 0.08 } },
         "Endstufe: Aus vielen Teilen entsteht am Fliessband ein Auto. KI optimiert den Durchsatz.",
         [{ label: "Schritt", wert: "3 · Produkt" }], 0.9),
-    ],
+    ].map((t) => ({ ...t, bild: BAU_POS[t.id] })),
+    bildSvg: BAU_SVG,
+    bildViewBox: "0 0 400 240",
     hinweis: "RED Builder ist ein schematischer Lern-Explorer.",
   };
 }

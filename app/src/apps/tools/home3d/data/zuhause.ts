@@ -11,6 +11,35 @@ const T = (
 
 const RAD = Math.PI / 2;
 
+/* 🖼 Selbst gezeichnete Haus-Illustration (Querschnitt, kein Foto). */
+const HOME_SVG = `
+<defs>
+  <linearGradient id="wand2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e6da"/><stop offset="1" stop-color="#e8cdbb"/></linearGradient>
+  <linearGradient id="dach2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c14a4a"/><stop offset="1" stop-color="#8f2f2f"/></linearGradient>
+</defs>
+<ellipse cx="200" cy="284" rx="140" ry="14" fill="#000" opacity="0.26"/>
+<rect x="70" y="252" width="260" height="20" rx="3" fill="#6b7280"/>
+<polygon points="200,60 340,140 60,140" fill="url(#dach2)" stroke="#7c2626" stroke-width="2"/>
+<rect x="150" y="96" width="70" height="30" rx="2" fill="#1e293b" stroke="#facc15" stroke-width="2" transform="rotate(-28 185 111)"/>
+<rect x="80" y="140" width="240" height="112" fill="url(#wand2)" stroke="#c9a58c" stroke-width="2"/>
+<line x1="200" y1="140" x2="200" y2="252" stroke="#c9a58c" stroke-width="3"/>
+<line x1="80" y1="196" x2="320" y2="196" stroke="#c9a58c" stroke-width="3"/>
+<g font-size="24" text-anchor="middle">
+  <text x="140" y="178">🛋</text><text x="260" y="178">🍳</text><text x="140" y="234">🛏</text><text x="260" y="234">🚿</text>
+</g>
+<circle cx="140" cy="152" r="5" fill="#38bdf8"/>
+<rect x="196" y="205" width="10" height="14" rx="2" fill="#0ea5e9"/>
+<circle cx="300" cy="150" r="5" fill="#7dd3fc"/>
+<rect x="88" y="214" width="16" height="26" rx="3" fill="#84cc16"/>
+`;
+
+const HOME_POS: Record<string, { x: number; y: number }> = {
+  boden: { x: 50, y: 87 }, dach: { x: 50, y: 33 },
+  wohnzimmer: { x: 35, y: 57 }, kueche: { x: 65, y: 57 }, schlaf: { x: 35, y: 76 }, bad: { x: 65, y: 76 },
+  licht: { x: 35, y: 51 }, thermostat: { x: 50, y: 71 }, sicherheit: { x: 75, y: 50 },
+  solar: { x: 46, y: 37 }, speicher: { x: 24, y: 76 },
+};
+
 export function baueZuhause(): SzeneModell {
   return {
     titel: "RED Home",
@@ -70,7 +99,9 @@ export function baueZuhause(): SzeneModell {
         { art: "box", masse: { x: 0.06, y: 0.1, z: 0.06 } },
         "Speichert Solarstrom für abends — macht unabhängiger vom Netz.",
         [{ label: "Nutzen", wert: "Eigenverbrauch" }], 0.9),
-    ],
+    ].map((t) => ({ ...t, bild: HOME_POS[t.id] })),
+    bildSvg: HOME_SVG,
+    bildViewBox: "0 0 400 300",
     hinweis: "RED Home ist ein schematischer Lern-Explorer.",
   };
 }
