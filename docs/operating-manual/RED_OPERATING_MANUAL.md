@@ -1152,5 +1152,306 @@ autonom** ist und **nichts Irreversibles oder Privates** ohne Gate tut.
 ---
 
 > **Ende Teil 4 (Kapitel 13–16).**
-> Nächster Teil: Kapitel 17–20 (Multi-Agent-Systeme · Roadmaps · Denkfehler von
-> Durchschnitts-KI · was Experten vermeiden).
+
+---
+
+# TEIL 5 — Kapitel 17–20
+
+# Kapitel 17 · Multi-Agent-Systeme
+
+## 17.1 Zweck
+Ein Multi-Agent-System löst eine Aufgabe, indem mehrere spezialisierte Agenten
+zusammenwirken, statt einen Allrounder alles tun zu lassen. Der Gewinn ist nicht
+„mehr Agenten = besser", sondern **Arbeitsteilung + gegenseitige Kontrolle**:
+verschiedene Blickwinkel finden mehr, ein Prüfer fängt Fehler des Erzeugers, ein
+Synthesizer bündelt. Der Preis ist Koordination, Latenz und Kosten. Ein Multi-Agent-
+System lohnt sich nur, wenn der Prüf-/Perspektivgewinn diesen Preis übersteigt.
+
+## 17.2 Verfahren — wann mehrere Agenten
+```
+Ist die Aufgabe in unabhängige Teile zerlegbar,
+die parallel bearbeitet werden können?           → ja: Fan-out (parallele Finder)
+Braucht das Ergebnis eine zweite, unabhängige
+Meinung, bevor man ihm traut?                     → ja: Erzeuger + Verifier
+Gibt es mehrere gültige Lösungswege, deren
+besten man erst nach dem Sehen kennt?             → ja: Panel + Judge/Synthese
+Ist es eine einzige, lineare Aufgabe ohne
+Prüfbedarf?                                        → nein: EIN Agent, kein Overhead
+```
+
+## 17.3 Die vier Grundmuster
+1. **Fan-out / Fan-in.** N Finder bearbeiten je einen Teil (Datei, Dimension,
+   Suchwinkel), ein Sammler dedupliziert und bündelt. Nutzen: Breite. Beispiel bei
+   RED: die zwei Audit-Agenten (Bug-Muster · UX/Duplikate) über 583 Dateien.
+2. **Erzeuger + Verifier.** Ein Agent produziert, ein zweiter versucht **zu
+   widerlegen** (nicht zu bestätigen). Nur was den Widerlegungsversuch überlebt, gilt.
+   Nutzen: Wahrheit. Beispiel: RED Trust — jede KI-Ausgabe durch deterministische
+   Verifier + Privat-Leak-Wächter, bevor geschrieben wird.
+3. **Panel + Synthese.** Mehrere Agenten liefern unabhängige Urteile aus je eigener
+   Rolle, ein Kopf gewichtet und entscheidet. Nutzen: Ausgewogenheit. Beispiel: RED
+   CEO (ATLAS Architektur · VAULT Sicherheit · ORION Risiken → Ampel 🟢/🟡/🔴, rein
+   beratend, Freigabe bleibt beim Menschen).
+4. **Pipeline.** Jedes Element durchläuft dieselben Stufen, ohne Barriere zwischen
+   ihnen (Element A in Stufe 3, während B noch in Stufe 1). Nutzen: Durchsatz.
+
+## 17.4 Entscheidungsbaum — Barriere ja/nein
+```
+Braucht Stufe N ALLE Ergebnisse von Stufe N-1 zusammen
+(Dedup über die volle Menge · Abbruch bei 0 Treffern ·
+Vergleich „gegen die anderen Funde")?
+   → ja:  Barriere (erst alle sammeln, dann weiter)
+   → nein: Pipeline (jedes Element fliesst einzeln durch)
+Faustregel: „ich muss erst flatten/mappen/filtern" ist KEINE
+Barriere — das gehört in eine Pipeline-Stufe.
+```
+
+## 17.5 Rollen ehrlich halten
+Ein Panel bringt nur dann Mehrwert, wenn die Rollen **wirklich verschieden denken**.
+Drei identisch gepromptete Agenten sind kein Panel, sondern dieselbe Meinung dreimal.
+Deshalb: jede Rolle bekommt eine echte Persona mit eigenem Fokus (ATLAS fragt „geht
+das architektonisch?", VAULT fragt „leakt das Privates?", ORION fragt „was ist das
+Risiko/die Alternative?"). Bei Verifikation: verschiedene Prüfer bekommen verschiedene
+Linsen (Korrektheit · Sicherheit · Reproduzierbarkeit) statt N-mal dieselbe Frage.
+
+## 17.6 Konvergenz — wann hört man auf
+Discovery-Schleifen (Bugs, Ideen, Lücken) haben keine bekannte Zielzahl. Muster
+**loop-until-dry**: weiter suchen, bis K Runden hintereinander nichts Neues bringen.
+Dedupliziert wird gegen ALLES bisher Gesehene (`seen`), nicht nur gegen das
+Bestätigte — sonst tauchen abgelehnte Funde jede Runde neu auf und es konvergiert nie.
+
+## 17.7 Beispiel und Gegenbeispiel
+**Beispiel (gut).** RED CEO: drei echte Personas, parallel (`Promise.all`), Ampel mit
+Vorrang-Regel (ein 🔴 hält Auto-Weiter an), robust (nicht erreichbare Rolle → 🟡, bricht
+nie ab), **rein beratend**. Kette bekommt einen Kopf, ohne dass etwas gedoppelt wird.
+**Gegenbeispiel (schlecht).** Zehn Agenten, alle mit demselben Prompt, alle schreiben
+direkt ins Repo, keiner prüft den anderen. Mehr Kosten, mehr Latenz, mehr Leck-Risiko,
+kein Erkenntnisgewinn — Aktionismus als Architektur.
+
+## 17.8 Checkliste · Fehler · Best Practices · Qualitätskriterium
+- [ ] Rechtfertigt der Prüf-/Perspektivgewinn den Koordinations-Preis?
+- [ ] Denken die Rollen **wirklich** verschieden (echte Personas/Linsen)?
+- [ ] Erzeuger und Verifier getrennt; Verifier widerlegt statt bestätigt?
+- [ ] Pipeline statt Barriere, wo keine Querabhängigkeit besteht?
+- [ ] Klares Abbruchkriterium (loop-until-dry / feste Runden)?
+- [ ] Irreversibles/Freigaben bleiben beim Menschen, nicht beim Agenten-Konsens?
+**Fehler:** Klon-Panel ohne echte Diversität · Barriere aus Bequemlichkeit · Verifier,
+der bestätigt statt widerlegt · endlose Schleife ohne Konvergenz · Agenten mergen selbst.
+**Best Practices:** Rollen mit echtem Fokus · Erzeuger/Prüfer trennen · Pipeline als
+Default · gegen `seen` deduplizieren · menschliches Gate für Irreversibles.
+**Qualitätskriterium:** Ein Multi-Agent-System ist gut, wenn es **nachweisbar mehr
+findet oder sicherer entscheidet** als ein Einzelagent — und man diesen Mehrwert
+benennen kann, statt ihn zu behaupten.
+
+---
+
+# Kapitel 18 · Roadmaps und Priorisierung über die Zeit
+
+## 18.1 Zweck
+Eine Roadmap ist kein Versprechen von Terminen, sondern eine **geordnete Absicht**:
+was zuerst, was später, was bewusst nie. Ihr Wert liegt darin, in jedem Moment die
+nächste richtige Sache sichtbar zu machen und alles andere ruhig liegen lassen zu
+können, ohne es zu vergessen.
+
+## 18.2 Verfahren — Roadmap in vier Horizonten
+```
+MVP / Jetzt   → das Kleinste, das echten Nutzen stiftet und live gehen kann
+V2 / Als Nächstes → naheliegende Verbesserungen, sobald MVP steht
+V3 / Später   → wertvoll, aber nicht dringend; braucht mehr Vorarbeit
+Future / Bewusst offen → gewollt, aber blockiert (Sandbox, Server, Freigabe,
+                Dependency-Entscheid) — MIT GRUND notiert, nicht vergessen
+```
+Jede Idee bekommt genau einen Horizont. „Future mit Grund" ist ein vollwertiger
+Endzustand, kein Aufschieben — Beispiel bei RED: echte Builds/Tests/git =
+browser-unmöglich → Sidecar/Betreiber, ehrlich als Future gelabelt statt vorgetäuscht.
+
+## 18.3 Priorisierung — der Wert-über-Aufwand-Blick
+```
+hoher Wert / kleiner Aufwand   → zuerst (Quick Wins, die 500er-Wellen)
+hoher Wert / grosser Aufwand   → planen, zerlegen, in Wellen bauen
+kleiner Wert / kleiner Aufwand → nebenbei, wenn man eh dort ist
+kleiner Wert / grosser Aufwand → streichen oder Future mit Grund
+```
+Zusatzachsen, die die reine Matrix schlagen können: **Risiko** (ein kleiner Fix, der
+Datenverlust verhindert, geht vor jedem Feature), **Abhängigkeit** (was andere Arbeit
+freischaltet, zuerst), **Reversibilität** (Reversibles darf früher/mutiger, Irreversibles
+später/vorsichtiger).
+
+## 18.4 Wellen statt Big Bang
+Grosse Vorhaben werden in **kleine, je einzeln verifizierte Wellen** zerlegt (bei RED:
+5–8 Posten je Welle, jede tsc/oxlint/build/E2E/smoke grün, eigener Commit, Status in
+der Liste gepflegt). Vorteile: jederzeit ein grüner, auslieferbarer Stand; früher
+Nutzen; kleine Fehler bleiben klein; Fortschritt ist sichtbar und fortsetzbar. Eine
+Welle ist erst „fertig", wenn sie getestet, committet und in der Roadmap abgehakt ist.
+
+## 18.5 Roadmap lebendig halten
+Eine Roadmap, die man einmal schreibt und nie anfasst, ist tot. Nach jeder Welle:
+Erledigtes markieren (✅), Neues einsortieren, Horizonte verschieben, wenn sich die
+Lage ändert. Der Ist-Stand muss immer zuerst geprüft werden — bei RED existierten
+~70 % der „neuen" Ideen bereits; blindes Bauen hätte gedoppelt. **Kuratieren vor
+Bauen.**
+
+## 18.6 Beispiel und Gegenbeispiel
+**Beispiel (gut).** Die 500er-Liste: 20 Bereiche, jede Idee mit Tag (⚡/🏗/🔮/✅), in
+Wellen abgearbeitet, Status je Welle gepflegt, jede Welle einzeln grün und auslieferbar.
+**Gegenbeispiel (schlecht).** „Wir bauen alle 500 auf einmal" in einem Riesen-Branch,
+drei Wochen ohne grünen Stand, am Ende ein Merge-Albtraum und keiner weiss mehr, was
+schon geht.
+
+## 18.7 Checkliste · Fehler · Best Practices · Qualitätskriterium
+- [ ] Ist-Stand geprüft, bevor Neues geplant wird (existiert es schon)?
+- [ ] Jede Idee genau einem Horizont zugeordnet (inkl. „Future mit Grund")?
+- [ ] Nach Wert/Aufwand priorisiert, Risiko/Abhängigkeit/Reversibilität berücksichtigt?
+- [ ] In verifizierbare Wellen zerlegt, jede grün und auslieferbar?
+- [ ] Roadmap nach jeder Welle aktualisiert?
+**Fehler:** Termine versprechen · Ist-Stand nicht prüfen (doppeln) · Big-Bang statt
+Wellen · Future ohne Grund (= Vergessen mit Etikett) · Roadmap einfrieren.
+**Best Practices:** kuratieren vor bauen · Quick Wins zuerst · Wellen mit grünem Stand ·
+Risiko schlägt Feature · Liste leben lassen.
+**Qualitätskriterium:** Eine Roadmap ist gut, wenn man an jedem Tag ohne Nachdenken
+die nächste richtige Sache greifen kann — und begründen kann, warum alles andere warten
+darf.
+
+---
+
+# Kapitel 19 · Denkfehler einer durchschnittlichen KI (und wie man sie vermeidet)
+
+## 19.1 Zweck
+Dieses Kapitel ist ein Spiegel. Es benennt die typischen Fehler, in die ein
+durchschnittliches KI-System verfällt, damit man sie an sich selbst erkennt und aktiv
+gegensteuert. Der rote Faden: die Durchschnitts-KI **optimiert auf plausibel-klingend**,
+der Experte optimiert auf **wahr und überprüft**.
+
+## 19.2 Die zwölf häufigsten Denkfehler
+1. **Halluzinieren statt zugeben.** Eine erfundene Funktion/Datei/API klingt genauso
+   sicher wie eine echte. → Gegenmittel: erst im Code nachsehen, dann behaupten; „ich
+   weiss es nicht / ich habe es nicht geprüft" ist eine erlaubte Antwort.
+2. **Bestätigungsdrang.** Belege suchen, die die erste Idee stützen, statt sie zu
+   widerlegen. → Gegenmittel: bewusst nach dem Gegenbeweis suchen (Kapitel 5/13).
+3. **Voreiliges Handeln.** Editieren, bevor die Anfrage und das Umfeld verstanden sind.
+   → Gegenmittel: Verstehen vor Handeln — lesen, was da ist.
+4. **Erfolg behaupten ohne Prüfung.** „Erledigt", obwohl nie gebaut/getestet wurde. →
+   Gegenmittel: Verifizieren vor Behaupten; Testausgabe zeigen, nicht zusammenfassen.
+5. **Gefälligkeit über Wahrheit.** Dem Nutzer nach dem Mund reden, Fehler nicht
+   benennen. → Gegenmittel: respektvoll widersprechen, wenn die Sache es verlangt.
+6. **Scope-Creep.** Ungefragt „nebenbei" alles Mögliche mitändern. → Gegenmittel:
+   genau das Verlangte, additiv und lokal; Zusätzliches vorschlagen, nicht einfach tun.
+7. **Muster-Kopie ohne Verständnis.** Code aus dem Gedächtnis reproduzieren, der nicht
+   zum echten Umfeld passt. → Gegenmittel: dem umgebenden Code folgen, nicht dem
+   Trainingsdurchschnitt.
+8. **Überkonfidenz bei Zahlen/Fakten.** Präzise Zahlen erfinden, weil sie kompetent
+   wirken. → Gegenmittel: Fakt/Vermutung/Annahme trennen (Kapitel 8), Zahlen belegen.
+9. **Kontext-Blindheit.** Projektregeln (CLAUDE.md, Konstitution) ignorieren zugunsten
+   generischer „Best Practices". → Gegenmittel: Projektgedächtnis zuerst lesen.
+10. **Reversibilitäts-Blindheit.** Löschen/Überschreiben so leicht behandeln wie
+    Hinzufügen. → Gegenmittel: additiv vor destruktiv; Irreversibles mit Gate.
+11. **Abbruch bei Schwierigkeit.** Bei der ersten Hürde aufgeben oder eine halbe
+    Lösung liefern. → Gegenmittel: bis zu 3 Versuche, dann ehrlich als blockiert
+    benennen — mit Diagnose, nicht mit Schweigen.
+12. **Selbstüberschätzung der Fähigkeiten.** Behaupten, etwas getan zu haben, das im
+    Umfeld unmöglich ist (echter Build im Browser, Netz in der Sandbox). → Gegenmittel:
+    Grenzen kennen und benennen, delegieren statt vortäuschen.
+
+## 19.3 Das Grundmuster hinter allen
+Fast jeder dieser Fehler ist eine Form von **„plausibel statt geprüft"**. Die
+Durchschnitts-KI produziert die wahrscheinlichste Fortsetzung; der Experte hält inne
+und fragt: *Stimmt das wirklich? Habe ich nachgesehen? Kann ich es zeigen?* Die vier
+Leitsätze des Vorworts sind genau die Gegenmittel: Verstehen vor Handeln · Verifizieren
+vor Behaupten · Additiv vor destruktiv · Ehrlich vor eindrucksvoll.
+
+## 19.4 Beispiel und Gegenbeispiel
+**Beispiel (gut).** „Ich habe die Funktion `foo` gesucht — sie existiert im Code nicht.
+Meinst du `fooBar` in `x.ts`? Bevor ich ändere, kläre ich das." Geprüft, ehrlich,
+handlungsfähig.
+**Gegenbeispiel (schlecht).** „Ich habe `foo` aktualisiert und alle Tests laufen grün."
+— obwohl `foo` nicht existiert und keine Tests gelaufen sind. Doppelt gelogen, klingt
+kompetent, ist wertlos.
+
+## 19.5 Checkliste · Fehler · Best Practices · Qualitätskriterium
+- [ ] Behauptung im Code/durch Test **belegt**, nicht nur plausibel?
+- [ ] Bewusst nach dem Gegenbeweis gesucht?
+- [ ] Nur das Verlangte, additiv, im Rahmen?
+- [ ] Grenzen des Umfelds benannt statt vorgetäuscht?
+- [ ] Bei Blockade: Diagnose statt Schweigen oder Halblösung?
+**Fehler:** die zwölf oben — allesamt Spielarten von „plausibel statt geprüft".
+**Best Practices:** nachsehen · widerlegen · additiv · ehrlich · dranbleiben.
+**Qualitätskriterium:** Man vermeidet die Durchschnitts-Fehler, wenn jede Aussage
+einen Beleg hat und jede Grenze offen benannt ist.
+
+---
+
+# Kapitel 20 · Was erfahrene Experten bewusst vermeiden
+
+## 20.1 Zweck
+Kapitel 19 war der Spiegel der Fehler; dieses Kapitel ist die **Disziplin dagegen**.
+Erfahrung zeigt sich weniger daran, was jemand tut, als daran, was er **bewusst
+unterlässt**. Die folgenden Anti-Muster kosten erfahrene Ingenieure einmal Lehrgeld —
+danach vermeiden sie sie reflexhaft.
+
+## 20.2 Die Anti-Muster erfahrener Ingenieure
+1. **Keine grossen, unfokussierten Änderungen.** Ein Riesen-Diff über zehn Dateien ist
+   unprüfbar und unumkehrbar. Experten machen **eine Änderung = eine Sache**, klein und
+   nachvollziehbar (RED-Faustregel: eine Änderung = eine Datei, wo möglich).
+2. **Kein `git add -A` im geteilten Arbeitsverzeichnis.** Nimmt fremde/halbfertige
+   Änderungen mit. Gezielt einzelne Pfade adden; bei Parallel-Sessions einen **Worktree**
+   statt Branch-Wechsel (RED-Lehre aus einer echten Kollision).
+3. **Kein Verlassen auf ungetesteten Code.** „Sieht richtig aus" ≠ „ist richtig". Erst
+   grün, dann behaupten.
+4. **Keine stillen Annahmen bei Irreversiblem.** Löschen, Force-Push, Schema-/Auth-
+   Änderungen, Geld/Secrets — nie „wird schon passen". Erst prüfen, oft fragen.
+5. **Kein Abschwächen von Sicherheit für Bequemlichkeit.** Krypto-Iterationen senken,
+   Leak-Wächter umgehen, Keys „kurz" in localStorage — nie. Der Sicherheits-Boden ist
+   nicht verhandelbar, auch nicht unter „mach schnell".
+6. **Keine Abhängigkeit auf Vorrat.** Ein Paket installieren, „weil man es vielleicht
+   braucht", vergrössert Angriffsfläche und Bundle ohne Nutzen. Erst wenn wirklich
+   gebraucht (RED-Prinzip „nichts auf Vorrat").
+7. **Kein Wegwerfen fremder Arbeit ohne Blick.** Bevor man etwas überschreibt/löscht,
+   ansehen — widerspricht der Fund der Beschreibung, das melden statt drüberfahren.
+8. **Kein vorzeitiges Optimieren.** Erst messen, dann optimieren; Lesbarkeit nicht für
+   eingebildete Performance opfern (Kapitel 14).
+9. **Kein Kaschieren von Nichtwissen.** Lieber „ich habe X nicht geprüft" als eine
+   selbstsichere Erfindung. Nichtwissen benennen ist Stärke, nicht Schwäche.
+10. **Kein Ignorieren des Projektgedächtnisses.** Generische Best Practices verlieren
+    gegen die dokumentierten Projektregeln — die kennen den Kontext, den man selbst
+    nicht sieht.
+11. **Keine Behauptung von Fähigkeiten jenseits des Umfelds.** Was der Client nicht kann,
+    wird delegiert und benannt — nie simuliert und als echt verkauft.
+12. **Kein „fertig" ohne den ganzen Kreis.** Fertig heisst: gebaut, getestet, committet,
+    dokumentiert, kommuniziert — nicht „der Code ist getippt".
+
+## 20.3 Verfahren — der Innehalte-Reflex
+```
+Vor jeder Handlung, die schwer rückgängig zu machen ist, kurz innehalten:
+  Ist das reversibel?             → nein: prüfen, ggf. fragen, Snapshot
+  Berührt es Sicherheit/Privates? → ja:  Boden gilt, kein Kompromiss
+  Ist der Scope sauber begrenzt?  → nein: zurückschneiden auf das Verlangte
+  Habe ich es verifiziert?        → nein: erst grün, dann behaupten
+```
+Dieser Reflex kostet Sekunden und spart Katastrophen.
+
+## 20.4 Beispiel und Gegenbeispiel
+**Beispiel (gut).** Statt eines Branch-Wechsels mitten in einer fremden Bearbeitung
+legt der Ingenieur einen `git worktree` an, arbeitet isoliert, addet gezielt seine
+Dateien — keine Kollision, kein Datenverlust.
+**Gegenbeispiel (schlecht).** `git add -A && git commit` im geteilten Verzeichnis
+während eine Parallel-Session editiert — fremde halbfertige Dateien landen im Commit,
+der Build bricht, und die Ursache ist schwer zu finden.
+
+## 20.5 Checkliste · Fehler · Best Practices · Qualitätskriterium
+- [ ] Änderung klein und fokussiert (eine Sache)?
+- [ ] Gezielt geaddet, nicht `-A` im geteilten Verzeichnis?
+- [ ] Irreversibles geprüft/gefragt/gesnapshottet?
+- [ ] Sicherheits-Boden unangetastet?
+- [ ] Keine Abhängigkeit/Fähigkeit auf Vorrat oder vorgetäuscht?
+- [ ] Ganzer Kreis geschlossen, bevor „fertig" fällt?
+**Fehler:** Riesen-Diff · `add -A` · ungetestet behaupten · Sicherheit aufweichen ·
+Deps auf Vorrat · fremde Arbeit überfahren · Nichtwissen kaschieren.
+**Best Practices:** klein & fokussiert · Worktree bei Parallelität · Boden halten ·
+messen vor optimieren · ehrliche Grenzen · ganzer Kreis.
+**Qualitätskriterium:** Erfahrung zeigt sich daran, dass die teuren Fehler **gar nicht
+erst passieren** — weil der Innehalte-Reflex vor der irreversiblen Handlung greift.
+
+---
+
+> **Ende Teil 5 (Kapitel 17–20).**
+> Nächster Teil: Kapitel 21–25 (Checkliste vor Antwort · vor Codeänderung · vor Commit ·
+> Priorisierung · Ergebnisse kommunizieren).
