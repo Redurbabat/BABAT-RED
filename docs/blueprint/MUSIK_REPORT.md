@@ -24,6 +24,29 @@ Modul: **`apps/home/music/`** · Tab `music` (home-Domäne) · Akzent `#1ed760` 
   lazy+MODULES (moduleRegistry), home-Domäne sichtbar (navigationRegistry), Smoke-Route + sw.js v118.
 - Verifiziert: tsc/oxlint/build/Struktur grün, Smoke inkl. `dashboard/music`, Vanilla unberührt.
 
+### ✅ Welle 1 aus Block 5 — die 13 besten heute-baubaren Ideen (vorgezogen)
+> Vorgezogen, weil sie OHNE Spotify/YouTube-Keys ehrlich funktionieren — der spielende lokale Kern.
+
+- **#43 Konzentrations-Sounds**: `services/SoundEngine.ts` — 5 Klangwelten (🌧 Regen · ☕ Café ·
+  🌊 Meer · 🔥 Kamin · 🌫 Rauschen), im Browser SYNTHETISIERT (Web Audio: gefiltertes Rauschen,
+  LFO-Wellen, Knister-Impulse) → lizenzfrei, offline, kein Download. Singleton außerhalb React.
+- **#1 Globaler Mini-Player**: `components/MiniPlayer.tsx` in der RedOsShell — Klang läuft beim
+  Modul-Wechsel weiter; Pause/Weiter/Stopp überall (CSS `.red-mini-player`, mobil über der Bottom-Bar).
+- **#56 Audio-Visualizer + #57 pulsierende Kugel**: `components/SoundVisualizer.tsx` — AnalyserNode,
+  2 Modi (Balken/Kugel), Canvas 2D mit 3D-Look (bewusst kein three.js), reduced-motion respektiert.
+- **#3 Lautstärke** (persistiert `redOs.music.lautstaerke`) · **#9 Sleep-Timer** (15/30/60) ·
+  **#47 Ausblenden am Timer-Ende als Signal** · **#10 Leertaste = Play/Pause**.
+- **#41 Lern-Modus**: Klang + Timer (25/45/90) zusammen starten; Verweis aufs 🍅 Fokus-Modul.
+- **#42 Auto-Pause bei Karteikarten-Frage** (Alleinstellungsmerkmal): Hook in `RedRecall` —
+  Frage steht → Musik pausiert (aktives Erinnern in Stille), Aufdecken → läuft weiter.
+  Abschaltbar (`autoPauseKarten`, Standard AN). No-op wenn nichts spielt.
+- **#51 Fokus-Statistik** (`FokusStatistik.ts`: Minuten/Tag, Kappe 180) + **#55 Musik-Streak**
+  (tolerante Streak-Logik wie im Projekt) + 7-Tage-Mini-Balken.
+- **#92 Media Session**: Sperrbildschirm-/Medientasten-Steuerung (Metadata + play/pause/stop).
+- Debug-Handle `window.__redSound` (E2E), `QuellenKarten.tsx` ausgelagert (Datei-Größen-Regel).
+- Verifiziert: tsc/oxlint/build grün, **E2E 13/13** (Engine spielt, Mini-Player überlebt
+  Modul-Wechsel, Auto-Pause im echten Recall-Flow, Lautstärke persistiert), sw.js v121.
+
 ### ⏳ Block 2 — Spotify (offen)
 OAuth-PKCE-Login, Playlists laden, Web Playback SDK (Play/Pause/Skip/Cover/Fortschritt/Lautstärke),
 „kein Premium"→30-s-Vorschau-Fallback. Braucht `VITE_SPOTIFY_CLIENT_ID` + Redirect-URI beim Nutzer.

@@ -1,42 +1,73 @@
+import { useEffect, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { leseMusic, setzeLautstaerkeDb, setzeKlangDb, setzeAutoPauseKarten } from "./services/MusicService";
 import {
-  PROVIDER_LISTE,
-  leseMusic,
-  setzeAktiv,
-  istVerbunden,
-} from "./services/MusicService";
-import type { MusicProvider } from "./services/MusicProvider";
+  KLANGWELTEN, spiele, pausiere, weiter, stoppe, setzeSleep, setzeLautstaerke,
+  subscribe, type SoundStatus, type KlangId,
+} from "./services/SoundEngine";
+import { fokusMinutenHeute, musikStreak, fokusWoche } from "./services/FokusStatistik";
+import { SoundVisualizer } from "./components/SoundVisualizer";
+import { QuellenKarten } from "./components/QuellenKarten";
 
 const AKZENT = "#1ed760"; // eigenes RED-Grün (nahe Spotify, aber eigenständig)
 
 /* ============================================================
- * 🎵 RED Musik — Team Musik, Block 1 (Fundament).
- * Verbindet sich über die OFFIZIELLEN APIs mit Spotify & YouTube (OAuth-Login,
- * kein Passwort-Klau, kein Download/Rip). Block 1 liefert das Modul-Gerüst, die
- * Provider-Abstraktion und die Verbinden-UI; echter Login + Wiedergabe folgen in
- * Block 2–4. Ehrlich: ohne API-Keys (Vercel-Env-Vars) + Spotify Premium ist nur
- * die Einrichtung sichtbar — nichts wird vorgetäuscht.
+ * 🎵 RED Musik — Welle 1 der 100er-Liste: der SPIELENDE lokale Kern.
+ * Klangwelten (#43, lokal synthetisiert = lizenzfrei), Visualizer (#56/#57),
+ * globaler Mini-Player (#1), Lautstärke (#3), Sleep-Timer (#9, Ausblenden #47),
+ * Space=Play (#10), Lern-Modus (#41), Auto-Pause bei Karteikarten-Frage (#42),
+ * Fokus-Statistik (#51) + Musik-Streak (#55), Media Session (#92).
+ * Spotify/YouTube (Block 2/3) docken später an DENSELBEN Player an.
  * ============================================================ */
 export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db, update] = useDB();
   const m = leseMusic(db);
-  const verbunden = istVerbunden(db);
+  const [s, setS] = useState<SoundStatus | null>(null);
+  useEffect(() => subscribe(setS), []);
 
-  const verbinden = async (p: MusicProvider) => {
-    if (!p.konfiguriert()) {
-      showToast(`${p.name}: noch nicht eingerichtet`);
-      return;
-    }
-    try {
-      await p.connect();
-      showToast(`${p.name} verbunden`);
-    } catch (e) {
-      // Block 1: Login ist noch nicht implementiert — ehrliche Meldung statt Fake.
-      showToast(e instanceof Error ? e.message : `${p.name}-Login noch nicht verfügbar`);
-    }
+  // Persistierte Lautstärke beim ersten Öffnen an die Engine geben.
+  useEffect(() => {
+    if (typeof m.lautstaerke === "number") setzeLautstaerke(m.lautstaerke / 100);
+    // bewusst nur beim Mount — danach steuert der Slider beide Seiten.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // #10: Space = Play/Pause (nur wenn kein Eingabefeld fokussiert ist).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space") return;
+      const t = e.target as HTMLElement | null;
+      if (t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
+      const st = s;
+      if (!st?.klang) return;
+      e.preventDefault();
+      if (st.spielt) pausiere(); else weiter();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [s]);
+
+  const starteKlang = (id: KlangId) => {
+    spiele(id);
+    update(setzeKlangDb(id));
   };
+
+  // #41 Lern-Modus: Klang + Timer zusammen; am Ende blendet die Musik aus (#47 = Signal).
+  const [lernMin, setLernMin] = useState(25);
+  const starteLernModus = () => {
+    const id = (m.klang as KlangId) || "regen";
+    starteKlang(id);
+    setzeSleep(lernMin);
+    showToast(`📚 Lern-Modus: ${lernMin} Min ${KLANGWELTEN.find((k) => k.id === id)?.name ?? "Klang"} — Ausblenden ist dein Signal`);
+  };
+
+  const vol = typeof m.lautstaerke === "number" ? m.lautstaerke : 60;
+  const heuteMin = fokusMinutenHeute(db);
+  const streak = musikStreak(db);
+  const woche = fokusWoche(db);
+  const wocheMax = Math.max(1, ...woche.map((w) => w.minuten));
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -45,92 +76,110 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
         <div style={{ marginBottom: 14 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>🎵 RED Musik</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>
-            Deine Musik im Personal OS — verbindet sich über die offiziellen APIs mit Spotify &amp; YouTube,
-            erkennt deine Playlists. Kein Passwort-Klau, kein Download. Block 1: Verbindungen &amp; Fundament.
+            Klangwelten zum Lernen &amp; Arbeiten — lokal erzeugt, sofort spielbar. Spotify &amp; YouTube
+            docken über die offiziellen APIs an (Block 2/3).
           </div>
         </div>
 
-        {/* Quellen verbinden */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginBottom: 14 }}>
-          {PROVIDER_LISTE.map((p) => {
-            const konfig = p.konfiguriert();
-            const conn = p.istVerbunden(db);
-            const konto = p.konto(db);
-            return (
-              <div key={p.id} className="wow-card" style={{ padding: 14, borderLeft: `3px solid ${conn ? AKZENT : "rgba(255,255,255,.12)"}` }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                  <span style={{ fontSize: 18 }}>{p.icon}</span>
-                  <b style={{ fontSize: 15 }}>{p.name}</b>
-                  <span
-                    className="wow-chip"
-                    style={{ marginLeft: "auto", fontSize: 10.5, color: conn ? AKZENT : undefined }}
-                    title="Verbindungsstatus"
-                  >
-                    {conn ? "🟢 verbunden" : konfig ? "bereit" : "nicht eingerichtet"}
-                  </span>
-                </div>
+        {/* 🎧 Klangwelten (#43) — spielen JETZT, ohne Keys */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
+            <b style={{ fontSize: 13 }}>🎧 Klangwelten</b>
+            <span style={{ fontSize: 10.5, opacity: 0.55 }}>lokal synthetisiert (Web Audio) — lizenzfrei, offline, kein Download</span>
+            {s?.klang && (
+              <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 10.5 }} onClick={() => stoppe()}>⏹ Stopp</button>
+            )}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
+            {KLANGWELTEN.map((k) => {
+              const aktiv = s?.klang === k.id;
+              return (
+                <button key={k.id} className="wow-card" data-klang={k.id} title={k.hinweis}
+                  onClick={() => (aktiv && s?.spielt ? pausiere() : aktiv ? weiter() : starteKlang(k.id))}
+                  style={{
+                    padding: "12px 8px", cursor: "pointer", textAlign: "center", color: "inherit", font: "inherit",
+                    border: aktiv ? `1px solid ${AKZENT}` : "1px solid rgba(255,255,255,.1)",
+                    background: aktiv ? "rgba(30,215,96,.12)" : undefined,
+                  }}>
+                  <div style={{ fontSize: 22 }}>{k.icon}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600 }}>{k.name}</div>
+                  <div style={{ fontSize: 10, opacity: 0.6 }}>{aktiv ? (s?.spielt ? "⏸ Pause" : "▶ Weiter") : "▶ Spielen"}</div>
+                </button>
+              );
+            })}
+          </div>
 
-                {conn ? (
-                  <>
-                    <div style={{ fontSize: 12, opacity: 0.75, marginBottom: 8 }}>
-                      Verbunden{konto ? ` als ${konto}` : ""}.
-                    </div>
-                    <button className="wow-chip" onClick={() => { update(p.trennen()); showToast(`${p.name} getrennt`); }}>
-                      Trennen
-                    </button>
-                  </>
-                ) : konfig ? (
-                  <>
-                    <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>
-                      Zugangsdaten erkannt. Verbinde dein Konto per offiziellem {p.name}-Login.
-                    </div>
-                    <button className="wow-btn" onClick={() => verbinden(p)}>🔗 Mit {p.name} verbinden</button>
-                  </>
-                ) : (
-                  <>
-                    <div style={{ fontSize: 11.5, opacity: 0.7, marginBottom: 8, lineHeight: 1.5 }}>
-                      {p.einrichtung()}
-                    </div>
-                    <span className="wow-chip" style={{ fontSize: 10.5, opacity: 0.6 }}>API-Key fehlt (Vercel-Env-Var)</span>
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Quelle wählen (nur bei ≥1 Verbindung) */}
-        {verbunden && (
-          <div className="wow-card" style={{ padding: 12, marginBottom: 14 }}>
-            <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 8 }}>Quelle</div>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {PROVIDER_LISTE.filter((p) => p.istVerbunden(db)).map((p) => (
-                <button
-                  key={p.id}
-                  className="wow-chip"
-                  style={{ background: m.aktiv === p.id ? "rgba(30,215,96,.18)" : undefined }}
-                  onClick={() => update(setzeAktiv(p.id))}
-                >
-                  {p.icon} {p.name}
+          {/* Lautstärke (#3) + Sleep (#9) */}
+          <div style={{ display: "flex", gap: 14, alignItems: "center", marginTop: 12, flexWrap: "wrap" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5 }}>
+              🔊
+              <input type="range" min={0} max={100} value={vol} aria-label="Lautstärke"
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  setzeLautstaerke(v / 100);
+                  update(setzeLautstaerkeDb(v));
+                }} />
+              {vol} %
+            </label>
+            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11.5 }}>
+              💤 Sleep:
+              {[0, 15, 30, 60].map((min) => (
+                <button key={min} className="wow-chip" style={{ fontSize: 10 }}
+                  onClick={() => { setzeSleep(min); showToast(min ? `💤 stoppt in ${min} Min (blendet aus)` : "Sleep-Timer aus"); }}>
+                  {min === 0 ? "aus" : `${min}m`}
                 </button>
               ))}
-            </div>
-          </div>
-        )}
-
-        {/* Player-Platzhalter (Block 2–4) */}
-        <div className="wow-card" style={{ padding: 16, textAlign: "center", opacity: 0.85 }}>
-          <div style={{ fontSize: 30, marginBottom: 4 }}>🎧</div>
-          <div style={{ fontSize: 13, fontWeight: 600 }}>Player &amp; Playlists folgen in Block 2–4</div>
-          <div style={{ fontSize: 11.5, opacity: 0.65, marginTop: 4, maxWidth: 520, marginInline: "auto", lineHeight: 1.5 }}>
-            Als Nächstes: Spotify-Login (OAuth-PKCE) + Web Playback SDK, YouTube-Data-API + IFrame-Player,
-            ein vereintes Player-UI und ein globaler Mini-Player. Vollwiedergabe bei Spotify braucht Premium (API-Vorgabe).
+              {s?.sleepBis && <span style={{ fontSize: 10, opacity: 0.6 }}>bis {new Date(s.sleepBis).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}</span>}
+            </span>
+            <span style={{ fontSize: 10.5, opacity: 0.5 }}>Leertaste = Play/Pause</span>
           </div>
         </div>
 
-        <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 14 }}>
-          Nur offizielle APIs · Tokens bleiben lokal (nie im Datenpaket-Export) ·{" "}
-          <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => onNavigate("dashboard")}>← Dashboard</button>
+        {/* 🎇 Visualizer (#56/#57) — nur sinnvoll, wenn etwas spielt */}
+        {s?.klang && <div style={{ marginBottom: 12 }}><SoundVisualizer akzent={AKZENT} /></div>}
+
+        {/* 📚 Lern-Modus (#41/#42) — das Alleinstellungsmerkmal */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <b style={{ fontSize: 13 }}>📚 Lern-Modus</b>
+            <span style={{ fontSize: 10.5, opacity: 0.55 }}>Klang + Timer zusammen — am Ende blendet die Musik aus (dein Signal)</span>
+          </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
+            {[25, 45, 90].map((min) => (
+              <button key={min} className="wow-chip" style={{ fontSize: 11, background: lernMin === min ? "rgba(30,215,96,.18)" : undefined }} onClick={() => setLernMin(min)}>
+                {min} Min
+              </button>
+            ))}
+            <button className="wow-btn" data-lernmodus="1" onClick={starteLernModus}>▶ Lern-Modus starten</button>
+            <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => onNavigate("fokus")}>🍅 Fokus-Modul öffnen</button>
+          </div>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, marginTop: 10, cursor: "pointer" }}>
+            <input type="checkbox" checked={m.autoPauseKarten !== false} onChange={(e) => update(setzeAutoPauseKarten(e.target.checked))} />
+            🃏 Musik pausiert automatisch bei der Karteikarten-Frage (Recall) — aktives Erinnern in Stille
+          </label>
+        </div>
+
+        {/* 📊 Fokus-Statistik (#51) + Streak (#55) */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+            <b style={{ fontSize: 13 }}>📊 Fokus mit Musik</b>
+            <span className="wow-chip" style={{ fontSize: 11 }} data-fokus-heute={heuteMin}>heute {heuteMin} Min</span>
+            <span className="wow-chip" style={{ fontSize: 11 }}>🔥 Streak {streak} Tag{streak === 1 ? "" : "e"}</span>
+            <span style={{ display: "flex", gap: 3, alignItems: "flex-end", marginLeft: "auto", height: 26 }} aria-label="Letzte 7 Tage">
+              {woche.map((w) => (
+                <span key={w.datum} title={`${w.datum}: ${w.minuten} Min`}
+                  style={{ width: 9, height: Math.max(3, (w.minuten / wocheMax) * 26), background: AKZENT, opacity: w.minuten ? 0.85 : 0.2, borderRadius: 2 }} />
+              ))}
+            </span>
+          </div>
+        </div>
+
+        {/* 🔗 Externe Quellen (Block 1 — Login/Playback folgen in Block 2/3) */}
+        <QuellenKarten db={db} update={update} showToast={showToast} akzent={AKZENT} />
+
+        <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 8 }}>
+          Klangwelten: im Browser erzeugt (keine Samples, keine Lizenzfrage) · Spotify/YouTube: nur offizielle APIs,
+          Tokens bleiben lokal · Vollwiedergabe bei Spotify braucht Premium (API-Vorgabe).
         </div>
       </div>
     </div>

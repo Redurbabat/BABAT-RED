@@ -454,6 +454,10 @@ export interface MusicState {
   spotify?: MusicConn;
   youtube?: MusicConn;
   lautstaerke?: number; // 0..100
+  /* 🎵 Welle 1 (100er-Liste, additiv): lokale Klangwelten + Lern-Bezug. */
+  klang?: string; // zuletzt gewählte Klangwelt (SoundEngine)
+  autoPauseKarten?: boolean; // #42: Musik pausiert bei Karteikarten-Frage (Standard AN)
+  fokusMinuten?: Record<string, number>; // #51: ISO-Datum → Minuten mit Lern-Klang (Kappe ~180 Tage)
 }
 
 export interface RedOs {
