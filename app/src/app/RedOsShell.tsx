@@ -7,6 +7,7 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
+import { preloadTab } from "../registry/moduleRegistry";
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
 import { leseFavoriten, ordneFavorit } from "../settings/favoriten";
 import { wurdeBesucht } from "./zuletztTabs";
@@ -85,6 +86,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [sektionZu, setSektionZu] = useState<Record<string, boolean>>(() => leseSektionZu());
   // ⭐ Favoriten-Drag (500er #37).
   const [dragFav, setDragFav] = useState<TabId | null>(null);
+  const [fokus, setFokus] = useState(false); // 500er #488: Fokus-Modus (nur Inhalt)
   const [db, update] = useDB();
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
@@ -113,6 +115,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         setMobileOpen(false);
         setProfileOpen(false);
         setGridOpen(false);
+        setFokus(false);
       }
       // ⏪ Tab-Verlauf (500er #36): der Hash-Router schreibt History-Einträge —
       // Alt+←/→ läuft deshalb einfach über die Browser-History.
@@ -132,8 +135,20 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
 
   return (
-    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle}>
-      <RedBoot anAus={!reduceMotion && look.anim !== "off"} />
+    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined}>
+      <RedBoot anAus={!reduceMotion && look.anim !== "off"} name={db.profil.name}
+        teaser={(() => {
+          // 500er #485: Tagesziel-Teaser — heute anstehende Termine + offene Aufgaben
+          const h = new Date();
+          const isoHeute = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`;
+          const termine = (db.kalender ?? []).filter((t) => t.date === isoHeute).length;
+          const offen = (db.todos ?? []).filter((t) => !t.done).length;
+          const teile = [
+            termine > 0 ? `${termine} Termin${termine === 1 ? "" : "e"}` : "",
+            offen > 0 ? `${offen} offene Aufgabe${offen === 1 ? "" : "n"}` : "",
+          ].filter(Boolean);
+          return teile.length ? `Heute: ${teile.join(" · ")}` : "";
+        })()} />
       <ParallaxTiefe />
       {medium ? (
         <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
@@ -233,6 +248,9 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             {t("shell.suche", "Search RED OS")}
             <kbd>Ctrl K</kbd>
           </button>
+          {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
+          <button className="red-fokus-knopf" onClick={() => setFokus(true)}
+            aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)">◱</button>
         </header>
 
         <div className="red-workspace">
@@ -283,6 +301,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                   className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
                   aria-current={item.tab === activeTab ? "page" : undefined}
                   onClick={() => onNavigate(item.tab)}
+                  onMouseEnter={() => preloadTab(item.tab)}
+                  onFocus={() => preloadTab(item.tab)}
                   title={anz > 0 ? `${item.label} — ${anz} fällig` : neuHier ? `${item.label} — noch nie geöffnet` : item.label}
                 >
                   <span>{item.icon}</span>
@@ -318,6 +338,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </motion.main>
         </div>
       </section>
+      {/* 500er #488: Fokus-Modus verlassen */}
+      {fokus && (
+        <button className="red-fokus-verlassen" onClick={() => setFokus(false)}
+          aria-label="Fokus-Modus verlassen" title="Fokus-Modus verlassen (Esc)">◲ Fokus aus</button>
+      )}
       {look.nav === "grid" && (
         <>
           <button
@@ -411,7 +436,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
  * „Animation aus" oder reduced-motion erscheint er gar nicht.
  * Merker in sessionStorage → nur einmal pro Sitzung, nie beim
  * Navigieren. Reines CSS (red-boot-* in index.css). */
-function RedBoot({ anAus }: { anAus: boolean }) {
+function RedBoot({ anAus, name, teaser }: { anAus: boolean; name?: string; teaser?: string }) {
   const [sichtbar, setSichtbar] = useState(
     () => anAus && sessionStorage.getItem("redOs.booted") !== "1",
   );
@@ -431,7 +456,15 @@ function RedBoot({ anAus }: { anAus: boolean }) {
         <span className="red-boot-logo">R</span>
       </div>
       <strong>RED OS</strong>
-      <small>Dein persönliches Betriebssystem wird gestartet …</small>
+      {/* 500er #485: persönlicher Boot — Begrüßung nach Tageszeit + Tagesziel-Teaser */}
+      <small data-e2e="boot-gruss">
+        {(() => {
+          const h = new Date().getHours();
+          const gruss = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 18 ? "Hallo" : "Guten Abend";
+          return name && name !== "Ich" ? `${gruss}, ${name}!` : `${gruss}!`;
+        })()}
+        {teaser ? <><br />{teaser}</> : <><br />Dein persönliches Betriebssystem startet …</>}
+      </small>
     </div>
   );
 }

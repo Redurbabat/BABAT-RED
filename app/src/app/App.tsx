@@ -3,6 +3,7 @@ import { wendeAktivesThemeAn } from "../apps/ai/creator/CreatorService";
 import { dbStore } from "../database/store";
 import { useToast } from "../hooks/useToast";
 import { Toast } from "../components/Toast";
+import { OfflineBanner } from "../components/OfflineBanner";
 import { MotionPage } from "../components/motion/MotionShell";
 import { RedOsShell } from "./RedOsShell";
 import { RedBoot } from "./RedBoot";
@@ -162,6 +163,7 @@ function App() {
         </ViewErrorBoundary>
       </MotionPage>
       <Toast message={message} />
+      <OfflineBanner />
       <GlobalShortcuts onNavigate={navigate} />
     </RedOsShell>
     </>

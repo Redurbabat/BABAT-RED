@@ -61,11 +61,10 @@ function escapeIcsText(s: string): string {
 }
 
 function unescapeIcsText(s: string): string {
-  return (s || "")
-    .replace(/\\n/gi, "\n")
-    .replace(/\\,/g, ",")
-    .replace(/\\;/g, ";")
-    .replace(/\\\\/g, "\\");
+  // TQ-W5-Bugfix: Single-Pass-Decoder. Vorher wurde \n VOR \\ aufgeloest —
+  // dadurch wurde „C:\\neu" (escaptes „C:\neu") beim Import zu „C:" + Zeilenumbruch + „eu".
+  return (s || "").replace(/\\(\\|n|N|,|;)/g, (_, z: string) =>
+    z === "n" || z === "N" ? "\n" : z);
 }
 
 /** Faltet eine Content-Line nach RFC5545 (Zeilen <=75 Zeichen, Folgezeilen mit einem Leerzeichen). */

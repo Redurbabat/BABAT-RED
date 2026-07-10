@@ -53,6 +53,27 @@ gefährden — dokumentiert in der 500er-Liste:
   in sich konsistent (schreiben+lesen dieselbe Grenze) und daher ungefährlich;
   Umstellung nur bereichsweise mit Test.
 
+## 3b) Nach-Audit 2026-07-10 (TEAM QUALITY, TQ-W5) — 12 Muster über die 92 seit dem Audit NEUEN Dateien
+
+3 parallele Prüfläufe (Finanzen/Gym/Lernen · Kalender/Cloud/Utils · Lexis/Dashboard).
+Finanzen/Gym/Lernen: **sauber** (Code bereits gegen die Musterklasse gehärtet).
+
+| # | Schwere | Fund | Fix |
+|---|---------|------|-----|
+| 1 | MITTEL-HOCH | IcsService `unescapeIcsText`: `\\n` wurde VOR `\\\\` aufgelöst → „C:\\neu" wird beim ICS-Re-Import zu „C:"+Zeilenumbruch+„eu" (stille Datenkorruption) | ✅ Single-Pass-Decoder (eine Regex, Roundtrip-verifiziert) |
+| 2 | MITTEL | Monats-Wiederholung ab Tag 29–31: `setMonth(+1)` rollte über „Feb 31" auf den 3. März und blieb dort (KalenderService `expandEvents` + RecurrencePreviewService) | ✅ `naechsterMonat(d, ankerTag)` — Anker-Tag bleibt, kurze Monate klemmen (31.01. → 28.02. → 31.03. …) |
+| 3 | NIEDRIG | Jahres-Wiederholung am 29.02. verschwand in Nicht-Schaltjahren still (ungültiger Datumsstring) | ✅ `jahresDatum()` → 28.02. als Ausweichtag (beide Services) |
+| 4 | MITTEL | `spaceLiveStatus`: „heute bearbeitet" verglich lokales Heute mit UTC-`geaendert` → abends (22–24 Uhr CH) falsche Kachel-Zahl | ✅ `iso(new Date(geaendert))` = lokale Tagesgrenze |
+| 5 | MITTEL | LexisStatsPanel-Heatmap: Achse UTC, `lernVerlauf`-Keys lokal → nach Mitternacht alles um 1 Tag verschoben | ✅ Achse auf `iso()` (lokal) |
+| 6 | MITTEL | LexisSchreiben SatzTraining+SatzbauPuzzle: `update(lexisBonusXp())` in der RENDER-Phase → Listener-Fanout beim Rendern + doppelte XP unter StrictMode | ✅ in `useEffect` verschoben (beide) |
+| 7 | NIEDRIG | LexisAudio: kein `speechSynthesis.cancel()` beim Unmount → TTS sprach nach Tab-Wechsel weiter | ✅ Cleanup-Effect mit `stummSchalten()` |
+| 8 | NIEDRIG | MinimalPaare: 900-ms-`setTimeout` ohne Cleanup → setState nach Unmount | ✅ Timer-Ref + Cleanup |
+| 9 | NIEDRIG | KreditTracker: `bezahlteMonate / laufzeitMonate` ohne 0-Guard (nur via manipuliertem Restore erreichbar) | ✅ `Math.max(1, …)` |
+
+Timezone-Caveat (dokumentiert, KEIN Fix): Kalender nutzt durchgängig `new Date("YYYY-MM-DD")`
+(UTC-Mitternacht) + `iso()` lokal — für die CH-Zielzeitzone immer korrekt, nur bei Geräten in
+negativen UTC-Offsets um −1 Tag; in sich konsistent, daher belassen (500er #321 Zeitzonen-Audit).
+
 ## 4) Verifikation dieser Runde
 
 `tsc -b` 0 · `oxlint` 0 neue Warnungen in geänderten Dateien · `vite build` ok ·

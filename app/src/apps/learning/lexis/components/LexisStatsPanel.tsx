@@ -1,6 +1,7 @@
 import { useDB } from "../../../../hooks/useDB";
 import { GlowRing } from "../../../../components/wow/WowBits";
 import { leseLexis, lexisCoach, lexisStats, setzeTagesziel } from "../services/LexisService";
+import { iso as isoLokal } from "../../../../utils/date";
 
 const NIVEAU_FARBE: Record<string, string> = {
   A1: "#34d399", A2: "#4ade80", B1: "#f59e0b", B2: "#fb923c", C1: "#f87171", C2: "#c084fc",
@@ -20,7 +21,9 @@ export function LexisStatsPanel() {
   const tage: { iso: string; label: string; n: number }[] = [];
   for (let i = 29; i >= 0; i--) {
     const d = new Date(Date.now() - i * 86400000);
-    const iso = d.toISOString().slice(0, 10);
+    // TQ-W5-Bugfix: lernVerlauf wird mit LOKALEM Tages-Key geschrieben (isoHeute) —
+    // die UTC-Achse verschob nach lokal Mitternacht alles um einen Tag.
+    const iso = isoLokal(d);
     tage.push({ iso, label: d.toLocaleDateString("de-CH", { day: "2-digit", month: "2-digit" }), n: sprache?.lernVerlauf?.[iso] ?? 0 });
   }
   const maxTag = Math.max(1, ...tage.map((t) => t.n));

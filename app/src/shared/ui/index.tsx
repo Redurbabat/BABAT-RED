@@ -1,5 +1,6 @@
 import type React from "react";
 import { RedButton, RedIconButton, RedPanel, RedBadge, RedSearchInput, RedTabs } from "../../components/red-os/RedOsUi";
+import { CountUp } from "../../components/CountUp";
 
 /* ============================================================
  * 🎨 shared/ui — die EINE Quelle für wiederverwendbare UI-Primitive.
@@ -37,8 +38,14 @@ export function EmptyState({ icon = "✨", titel, text, aktion }: {
 }) {
   return (
     <div className="wow-card" style={{ padding: 28, textAlign: "center" }}>
-      <div style={{ fontSize: 40 }}>{icon}</div>
-      <h2 style={{ marginTop: 8, fontSize: 18 }}>{titel}</h2>
+      {/* 500er #486: einheitliche CSS-Illustration (kein Asset) — Icon im Orbit-Ring */}
+      <div aria-hidden="true" style={{
+        width: 84, height: 84, margin: "0 auto", borderRadius: "50%",
+        display: "grid", placeItems: "center", fontSize: 36,
+        background: "radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--wow-accent, #7dd3fc) 22%, transparent), transparent 72%)",
+        border: "1.5px dashed color-mix(in srgb, var(--wow-accent, #7dd3fc) 45%, transparent)",
+      }}>{icon}</div>
+      <h2 style={{ marginTop: 12, fontSize: 18 }}>{titel}</h2>
       {text && <p style={{ opacity: 0.7, fontSize: 14, maxWidth: 420, margin: "6px auto 0" }}>{text}</p>}
       {aktion && (
         <button className="wow-btn" style={{ fontWeight: 600, marginTop: 12 }} onClick={aktion.onClick}>
@@ -57,8 +64,11 @@ export function StatCard({ label, wert, hinweis, akzent = "var(--wow-accent, #7d
   akzent?: string;
 }) {
   return (
-    <div className="wow-card" style={{ padding: 14, textAlign: "center" }}>
-      <div style={{ fontSize: 26, fontWeight: 800, color: akzent, lineHeight: 1.1 }}>{wert}</div>
+    <div className="wow-card count-up" style={{ padding: 14, textAlign: "center" }}>
+      {/* 500er #492: reine Zahlen zählen dezent hoch (reduced-motion-safe) */}
+      <div style={{ fontSize: 26, fontWeight: 800, color: akzent, lineHeight: 1.1 }}>
+        {typeof wert === "number" ? <CountUp value={wert} /> : wert}
+      </div>
       <div style={{ fontSize: 12, opacity: 0.8, fontWeight: 600, marginTop: 4 }}>{label}</div>
       {hinweis && <div style={{ fontSize: 11, opacity: 0.55, marginTop: 2 }}>{hinweis}</div>}
     </div>

@@ -14,7 +14,8 @@
   --wow-glass-strong: rgba(255, 255, 255, 0.09);
   --wow-stroke: rgba(255, 255, 255, 0.12);
   --wow-ink: #f4f6fb;
-  --wow-muted: #9aa3b2;
+  /* 500er #460: von #9aa3b2 angehoben — erreicht auf dunklem Grund WCAG AA (≈6:1) */
+  --wow-muted: #aab4c4;
   --wow-radius: 22px;
   --wow-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9), 0 2px 0 rgba(255, 255, 255, 0.05) inset;
 }
@@ -279,6 +280,17 @@
   background: rgba(255, 255, 255, 0.05); transition: all 0.15s ease;
 }
 .wow-chip.active { background: linear-gradient(120deg, var(--wow-accent), var(--wow-accent-2)); color: #08101c; border-color: transparent; }
+
+/* 500er #460: bei „mehr Kontrast"-Wunsch Chip-Text und Muted-Grau aufhellen */
+@media (prefers-contrast: more) {
+  :root { --wow-muted: #c4cdda; --wow-stroke: rgba(255, 255, 255, 0.28); }
+  .wow-chip { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+}
+
+/* 500er #462: Touch-Ziele ≥44px auf Mobile — Chips/Buttons genug Tap-Fläche */
+@media (max-width: 640px) and (pointer: coarse) {
+  .wow-chip, .wow-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+}
 
 .wow-field { display: flex; flex-direction: column; gap: 6px; }
 .wow-field > span { font-size: 12px; font-weight: 600; color: var(--wow-muted); }

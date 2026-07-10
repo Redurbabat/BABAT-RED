@@ -7,10 +7,11 @@
 
 const KEY = "redOs.fehlerLog";
 const CAP = 50;
+const WARN_KEY = "redOs.fehlerLogKonsole";
 
 export interface FehlerEintrag {
   zeit: string;      // ISO
-  art: "error" | "promise";
+  art: "error" | "promise" | "konsole";
   text: string;
   quelle?: string;   // Datei:Zeile
 }
@@ -59,4 +60,41 @@ export function installiereFehlerFang() {
       text: String(r instanceof Error ? r.message : r).slice(0, 400),
     });
   });
+  installiereKonsolenFang();
+}
+
+/* ===== 500er #466: console.error/warn-Sammler (Opt-in-Schalter) ===== */
+
+export function konsolenFangAn(): boolean {
+  try { return localStorage.getItem(WARN_KEY) === "1"; } catch { return false; }
+}
+
+/** Schalter im Fehler-Log-Panel — wirkt sofort (idempotenter Wrap). */
+export function setzeKonsolenFang(an: boolean) {
+  try { localStorage.setItem(WARN_KEY, an ? "1" : "0"); } catch { /* egal */ }
+  if (an) installiereKonsolenFang();
+}
+
+let konsoleGewrappt = false;
+
+function installiereKonsolenFang() {
+  if (konsoleGewrappt || typeof window === "undefined" || !konsolenFangAn()) return;
+  konsoleGewrappt = true;
+  for (const stufe of ["error", "warn"] as const) {
+    const original = console[stufe].bind(console);
+    console[stufe] = (...args: unknown[]) => {
+      original(...args);
+      // Schalter wird zur Laufzeit geprüft — Aus-Schalten wirkt ohne Reload.
+      if (!konsolenFangAn()) return;
+      schreibe({
+        zeit: new Date().toISOString(),
+        art: "konsole",
+        text: `[${stufe}] ${args.map((a) => {
+          if (a instanceof Error) return a.message;
+          if (typeof a === "string") return a;
+          try { return JSON.stringify(a); } catch { return String(a); } // zirkulär → String
+        }).join(" ").slice(0, 400)}`,
+      });
+    };
+  }
 }

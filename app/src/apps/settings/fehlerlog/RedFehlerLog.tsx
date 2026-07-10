@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { leseFehlerLog, leereFehlerLog } from "./services/FehlerLogService";
+import { leseFehlerLog, leereFehlerLog, konsolenFangAn, setzeKonsolenFang } from "./services/FehlerLogService";
 import { ladeJsonHerunter } from "../../../utils/portabel";
 import { RED_VERSION } from "../../../app/version";
 import { iso } from "../../../utils/date";
@@ -33,6 +33,14 @@ export function RedFehlerLog({ showToast }: { showToast: (m: string) => void }) 
           )}
         </div>
 
+        {/* 500er #466: console.error/warn zusätzlich sammeln (Opt-in) */}
+        <label className="wow-card" style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", marginBottom: 10, fontSize: 12.5, cursor: "pointer" }}>
+          <input type="checkbox" checked={konsolenFangAn()}
+            onChange={(e) => { setzeKonsolenFang(e.target.checked); setStand((s) => s + 1); }}
+            data-e2e="konsole-schalter" />
+          Auch <code>console.error</code>/<code>console.warn</code> aufzeichnen (für die Fehlersuche — Standard aus)
+        </label>
+
         {eintraege.length === 0 ? (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
             🟢 Keine Fehler aufgezeichnet — alles läuft rund.
@@ -42,7 +50,7 @@ export function RedFehlerLog({ showToast }: { showToast: (m: string) => void }) 
             {eintraege.map((e, i) => (
               <div key={i} className="wow-card" style={{ padding: 10, fontSize: 12, fontFamily: "ui-monospace, monospace" }}>
                 <div style={{ opacity: 0.55, fontSize: 10.5, marginBottom: 3 }}>
-                  {e.zeit.replace("T", " ").slice(0, 19)} · {e.art === "promise" ? "Promise" : "Fehler"}{e.quelle ? ` · ${e.quelle}` : ""}
+                  {e.zeit.replace("T", " ").slice(0, 19)} · {e.art === "promise" ? "Promise" : e.art === "konsole" ? "Konsole" : "Fehler"}{e.quelle ? ` · ${e.quelle}` : ""}
                 </div>
                 <div style={{ wordBreak: "break-word" }}>{e.text}</div>
               </div>

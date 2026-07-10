@@ -81,6 +81,23 @@ export function RedLeistung() {
           </div>
           <div style={{ fontSize: 12, opacity: 0.75, marginTop: 6 }}>{ampel.text}</div>
         </div>
+        {/* 500er #467: Startzeit-Budget — gemessen bei jedem App-Boot (main.tsx) */}
+        {(() => {
+          let zeiten: { ms: number; zeit: string }[] = [];
+          try { const raw = JSON.parse(localStorage.getItem("redOs.bootZeiten") ?? "[]"); if (Array.isArray(raw)) zeiten = raw; } catch { /* egal */ }
+          if (!zeiten.length) return null;
+          const letzte = zeiten[0];
+          const schnitt = Math.round(zeiten.reduce((a, z) => a + z.ms, 0) / zeiten.length);
+          return (
+            <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="boot-zeit">
+              <b style={{ fontSize: 12.5 }}>🚀 App-Startzeit (bis zum ersten Bild)</b>
+              <div style={{ marginTop: 8, fontSize: 12.5 }}>
+                Letzter Start: <b style={{ color: letzte.ms > 3000 ? "#f87171" : letzte.ms > 1500 ? "#fbbf24" : "#34d399" }}>{letzte.ms} ms</b>
+                <span style={{ opacity: 0.6 }}> · Ø der letzten {zeiten.length}: {schnitt} ms</span>
+              </div>
+            </div>
+          );
+        })()}
 
         {warnung && (
           <div className="wow-card" style={{ padding: 12, marginBottom: 12, borderLeft: "3px solid #f87171" }}>

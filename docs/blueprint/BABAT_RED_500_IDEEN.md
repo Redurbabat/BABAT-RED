@@ -223,58 +223,58 @@
 200. ⚡ Recall-Widget: nächstes Fach mit meisten fälligen zeigen ✅ W26
 
 ## I · Brain & Notizen (201–225)
-201. ⚡ Notiz-Vorlagen-Galerie sichtbarer (heute versteckt) ✅ W29
+201. ⚡ Notiz-Vorlagen-Galerie sichtbarer (heute versteckt) ✅ TQ-W1 · W29
 202. ⚡ Zuletzt bearbeitete Notizen im Knowledge-Home ✅ W13
-203. 🏗 Notiz-Verknüpfungs-Vorschläge beim Tippen ([[…-Autocomplete rank nach MemoryRank)
+203. 🏗 Notiz-Verknüpfungs-Vorschläge beim Tippen ([[…-Autocomplete rank nach MemoryRank) ✅ TQ-W7 (Backlink-Rang als Proxy)
 204. ⚡ Wortanzahl+Lesezeit in der Notiz-Fußzeile ✅ W8
 205. ⚡ Checkbox-Fortschritt (3/7) am Notiz-Listeneintrag ✅ W13
-206. 🏗 Notiz-Zusammenführen (2 Notizen → eine, Versionen sichern)
+206. 🏗 Notiz-Zusammenführen (2 Notizen → eine, Versionen sichern) ✅ TQ-W7 (Quelle→Archiv, Version gesichert)
 207. ⚡ #tag-Klick in Notiz filtert Liste sofort ✅ W8
 208. ⚡ Pin/Anheften wichtiger Notizen oben ✅ W13
-209. 🏗 Tabellen-Editor light (| Pipes | einfügen-Helfer)
-210. ⚡ Bild per URL einbetten (kein Upload — nur Link, Datenschutz-Hinweis) ✅ W29
+209. 🏗 Tabellen-Editor light (| Pipes | einfügen-Helfer) ✅ TQ-W1 (Renderer + Einfügen-Knopf)
+210. ⚡ Bild per URL einbetten (kein Upload — nur Link, Datenschutz-Hinweis) ✅ TQ-W1 · W29
 211. ⚡ Code-Block-Copy-Button ✅ W8
-212. 🏗 Daily-Note-Streak + Kalender-Mini (welche Tage haben Notizen)
+212. 🏗 Daily-Note-Streak + Kalender-Mini (welche Tage haben Notizen) ✅ TQ-W7 (35-Tage-Grid + Serie)
 213. ⚡ Backlinks-Zähler am Titel ✅ W8
 214. ⚡ Notiz → Aufgabe extrahieren (– [ ] Zeilen als Todos übernehmen) ✅ W13
-215. 🏗 Vorlagen mit Variablen ({{datum}}, {{woche}})
+215. 🏗 Vorlagen mit Variablen ({{datum}}, {{woche}}) ✅ TQ-W1 (+{{zeit}}/{{datumLang}})
 216. ⚡ Lange Notizen: Inhaltsverzeichnis aus ## automatisch ✅ W13
-217. ⚡ Suchen&Ersetzen in einer Notiz ✅ W29
-218. 🏗 Graph-Ansicht nur für Notizen (Backlink-Netz separat vom Universum)
-219. ⚡ Export einzelne Notiz als .md mit Frontmatter ✅ W29 (war unverkabelt — jetzt mit Frontmatter + ⬇️-Knopf am Editor)
-220. ⚡ Zuletzt gelöschte Notizen (Papierkorb-Anbindung auch für Notizen) ✅ W29
-221. 🏗 Lesemodus (Editor aus, sauber gesetzt)
+217. ⚡ Suchen&Ersetzen in einer Notiz ✅ TQ-W1 · W29
+218. 🏗 Graph-Ansicht nur für Notizen (Backlink-Netz separat vom Universum) ✅ existiert (WissenView 🕸️ Graph = GraphView, nur Notizen)
+219. ⚡ Export einzelne Notiz als .md mit Frontmatter ✅ TQ-W1 (Funktion existierte, jetzt am Editor verdrahtet) · W29 (war unverkabelt — jetzt mit Frontmatter + ⬇️-Knopf am Editor)
+220. ⚡ Zuletzt gelöschte Notizen (Papierkorb-Anbindung auch für Notizen) ✅ TQ-W1 · W29
+221. 🏗 Lesemodus (Editor aus, sauber gesetzt) ✅ TQ-W1
 222. ⚡ Notiz-Duplikat-Warnung bei gleichem Titel ✅ W8
 223. 🔮 Handschrift-Import (Foto → OCR-Sidecar → Notiz)
-224. ⚡ MOC-Vorlage-Knopf im Ordner (Auto-MOC existiert → sichtbarer) ✅ W29
-225. 🏗 Wochen-Review-Assistent führt durch 5 Fragen → Weekly-Note
+224. ⚡ MOC-Vorlage-Knopf im Ordner (Auto-MOC existiert → sichtbarer) ✅ TQ-W7 (Badge mit Kandidaten-Anzahl am Werkzeuge-Knopf) · W29
+225. 🏗 Wochen-Review-Assistent führt durch 5 Fragen → Weekly-Note ✅ TQ-W7
 
 ## J · Universum & Welten (226–250)
-226. ⚡ Legende ein/aus im Universum (Farbtypen) ✅ existiert (Filter-Chips unterm Graph = Legende mit Ein/Aus)
-227. ⚡ Fokus-Historie: zurück-Knopf nach Fokus-Flug ✅ W20
+226. ⚡ Legende ein/aus im Universum (Farbtypen) ✅ TQ-W2 · existiert (Filter-Chips unterm Graph = Legende mit Ein/Aus)
+227. ⚡ Fokus-Historie: zurück-Knopf nach Fokus-Flug ✅ TQ-W2 · W20
 228. 🏗 Zeitreise-Slider prominenter + Play-Knopf (existiert → UI-Politur)
 229. ⚡ lernknoten-Klick öffnet Graph-Detail direkt (Tab-Sprung mit Knoten-Fokus)
 230. 🏗 Welt „Neuronales Netz" (Knoten pulsierend nach Aktivität heute)
-231. ⚡ Screenshot-Knopf (Canvas → PNG-Download) ✅ W20
-232. ⚡ Knoten-Anzahl-Kappe einstellbar (Performance-Regler)
-233. 🏗 Cluster-Beschriftung (Hub-Namen im Raum schweben)
+231. ⚡ Screenshot-Knopf (Canvas → PNG-Download) ✅ TQ-W2 (+ ladeBlobHerunter in utils/portabel) · W20
+232. ⚡ Knoten-Anzahl-Kappe einstellbar (Performance-Regler) ✅ TQ-W6 (Dichte wenig/normal/dicht, gemerkt)
+233. 🏗 Cluster-Beschriftung (Hub-Namen im Raum schweben) ✅ existiert (Hub-Labels + KNOTEN/AKTIVITÄT werden gezeichnet)
 234. ⚡ Realm: Minimap-Ecke
-235. ⚡ Realm: Tag/Nacht manuell übersteuern
+235. ⚡ Realm: Tag/Nacht manuell übersteuern ✅ TQ-W6 (🕐/☀️/🌙-Chips, gemerkt)
 236. 🏗 Realm: NPC-Sprechblasen aus echten Daten (nächste Prüfung als „Aushang")
-237. ⚡ Metro: Linien nach Domänen-Farben
+237. ⚡ Metro: Linien nach Domänen-Farben ✅ TQ-W2 (Akzent aus spaceRegistry, EINE Farbquelle)
 238. 🏗 Earth/Ocean/City: Datenpunkte verlinken (Orte aus Atlas echt anfliegen)
 239. ⚡ Galerie: Bilder = Notiz-Cover? (nur URL-basiert)
 240. 🔮 Anatomy: Körpersysteme mit Health-Daten verknüpfen (Puls → Herz pulsiert)
-241. ⚡ Singularity: Warnhinweis was es ist (Erklär-Karte)
+241. ⚡ Singularity: Warnhinweis was es ist (Erklär-Karte) ✅ TQ-W2
 242. 🏗 Welten-Hub-Karte: alle Welten mit Vorschau-Kachel + „Was zeigt mir das?"
-243. ⚡ Reduced-Motion respektieren in ALLEN Welten (Audit)
+243. ⚡ Reduced-Motion respektieren in ALLEN Welten (Audit) ✅ TQ-W2 (Metro war die Lücke — jetzt statisch bei reduced-motion)
 244. ⚡ FPS-Schutz: Auto-Downgrade bei <30 fps (redPerformance anbinden)
 245. 🏗 Universum: Kantenstärke = Beziehungsstärke (MemoryRank-Gewicht)
-246. ⚡ Doppelklick = Fokus + Öffnen in einem ✅ W20
-247. ⚡ Suche im Universum: Treffer-Liste seitlich statt nur Flug
+246. ⚡ Doppelklick = Fokus + Öffnen in einem ✅ TQ-W2 · W20
+247. ⚡ Suche im Universum: Treffer-Liste seitlich statt nur Flug ✅ TQ-W2
 248. 🏗 „Meine Woche"-Kamera-Tour (auto-Flug über 7-Tage-Knoten)
 249. 🔮 VR-Ansicht (WebXR) — Future, erst bei echtem Bedarf
-250. ⚡ Welten merken letzten Stil/Palette pro Welt (heute global)
+250. ⚡ Welten merken letzten Stil/Palette pro Welt (heute global) ✅ TQ-W6 (Palette je Welt in redOs.graphPaletteJeStil)
 
 ## K · Finanzen (251–275)
 251. ⚡ Monats-Pfeil ←→ in der Analyse (heute nur aktueller Monat?) ✅ W31
@@ -493,34 +493,34 @@
 450. ⚡ Backup-Dateiname mit Gerätename+Version ✅ W9
 
 ## S · Performance, Technik, A11y & Mobile (451–475)
-451. ⚡ Lexikon-Fetch: AbortController bei Sprachwechsel (Doppel-Ladungen sparen)
+451. ⚡ Lexikon-Fetch: AbortController bei Sprachwechsel (Doppel-Ladungen sparen) ✅ TQ-W8 existiert (In-Flight-Dedup `laufend` + Modul-Cache verhindern Doppel-Fetch)
 452. 🏗 Listen-Virtualisierung ab 200 Einträgen (eigener Mini-Windower, keine Dependency)
-453. ⚡ Bilder/Assets: loading=lazy-Audit
-454. ⚡ Debounce der Wörterbuch-Suche (150 ms) — Tipp-Ruckeln weg
+453. ⚡ Bilder/Assets: loading=lazy-Audit ✅ TQ-W8 (2 Content-Bilder + Markdown-Bilder lazy)
+454. ⚡ Debounce der Wörterbuch-Suche (150 ms) — Tipp-Ruckeln weg ✅ TQ-W3 (useDebounce-Hook, EINE Quelle)
 455. 🏗 Web-Worker für editDistance-Massenläufe (Reader-Quote bei Riesentexten)
 456. ⚡ Canvas devicePixelRatio-Audit (alle Welten scharf auf Retina) ✅teilweise
-457. ⚡ Chunk-Analyse-Skript in tools/ (größte Module listen)
-458. 🏗 Route-Preload: Hover über Nav lädt lazy-Chunk vor
+457. ⚡ Chunk-Analyse-Skript in tools/ (größte Module listen) ✅ TQ-W3 (tools/perf/chunk-analyse.mjs)
+458. 🏗 Route-Preload: Hover über Nav lädt lazy-Chunk vor ✅ TQ-W10 (preloadTab für die schwersten Chunks Lexis/Flashcards/Kalender/Atlas, onMouseEnter/onFocus)
 459. ⚡ prefers-reduced-motion: Audit-Liste abarbeiten (alle Animationen)
-460. ⚡ Kontrast-Audit der Chips (WCAG AA) — 3 schwächste fixen
-461. 🏗 Vollständige Tastatur-Bedienung im Lern-Graph (Pfeile zwischen Knoten)
-462. ⚡ Touch-Ziele ≥44px-Audit mobile (schlimmste 5 fixen)
-463. ⚡ iOS-Safari-Test-Checkliste dokumentieren (Nutzer testet, RED kann nicht)
-464. 🏗 Offline-Banner + Warteschlange für KI-Aufrufe (später senden? nein — nur Hinweis)
+460. ⚡ Kontrast-Audit der Chips (WCAG AA) — 3 schwächste fixen ✅ TQ-W8 (--wow-muted angehoben + prefers-contrast-Boost)
+461. 🏗 Vollständige Tastatur-Bedienung im Lern-Graph (Pfeile zwischen Knoten) ✅ TQ-W9 (Pfeiltasten-Roving im Knoten-Raster)
+462. ⚡ Touch-Ziele ≥44px-Audit mobile (schlimmste 5 fixen) ✅ TQ-W8 (Chips/Buttons min-height 44px auf coarse-pointer)
+463. ⚡ iOS-Safari-Test-Checkliste dokumentieren (Nutzer testet, RED kann nicht) ✅ TQ-W3 (docs/testing/RED_IOS_CHECKLISTE.md)
+464. 🏗 Offline-Banner + Warteschlange für KI-Aufrufe (später senden? nein — nur Hinweis) ✅ TQ-W9 (nur Hinweis, wie vorgesehen)
 465. ⚡ Fehler-Boundary um jeden Tab-Render (eine kaputte View killt nie die Shell) ✅ existiert (ViewErrorBoundary)
-466. ⚡ console.error-Sammler in Fehler-Log auch für Warnungen (Schalter)
-467. 🏗 Startzeit-Budget: Boot-Marker messen (performance.mark) + Anzeige im Leistungs-Panel
-468. ⚡ JSON.parse-try/catch-Audit (alle localStorage-Reads) — Rest fixen
-469. ⚡ Doppel-Render-Audit: React.StrictMode lokal aktivieren + Effekte prüfen (dev-only)
+466. ⚡ console.error-Sammler in Fehler-Log auch für Warnungen (Schalter) ✅ TQ-W3 (Opt-in, error+warn)
+467. 🏗 Startzeit-Budget: Boot-Marker messen (performance.mark) + Anzeige im Leistungs-Panel ✅ TQ-W3 (Historie 7, Ampel-Farbe)
+468. ⚡ JSON.parse-try/catch-Audit (alle localStorage-Reads) — Rest fixen ✅ TQ-W8 (Audit: alle 15 Reads guarded — sauber)
+469. ⚡ Doppel-Render-Audit: React.StrictMode lokal aktivieren + Effekte prüfen (dev-only) ✅ existiert (main.tsx rendert schon in <StrictMode>)
 470. 🏗 Bild-Sprites für Emoji-lastige Canvas-Welten (weniger Text-Rendering)
-471. ⚡ Safe-Area-Audit unten (Home-Indicator überlappt nichts)
+471. ⚡ Safe-Area-Audit unten (Home-Indicator überlappt nichts) ✅ TQ-W3 (Toast auf safe-area-inset-bottom; Nav-Leiste hatte es schon)
 472. ⚡ Formular-Enter-Verhalten konsistent (submit vs Zeile)
-473. 🏗 E2E: Mobile-Viewport-Durchlauf (390px) für Top-10-Tabs
+473. 🏗 E2E: Mobile-Viewport-Durchlauf (390px) für Top-10-Tabs ✅ TQ-W3 (in tools/e2e/team-quality.mjs, prüft Überlauf)
 474. ⚡ Lighthouse-Lauf dokumentieren + 3 schnellste Gewinne umsetzen
 475. ⚡ Version+Build-Datum im Fußbereich der Einstellungen ✅prüfen/ausbauen
 
 ## T · Design, Wow & Personalisierung (476–500)
-476. ⚡ Themen-Vorschau live beim Hover über Presets
+476. ⚡ Themen-Vorschau live beim Hover über Presets ✅ TQ-W4 (Palette: Hover/Fokus = Vorschau, Klick speichert)
 477. ⚡ Eigene Akzentfarbe per Farbwähler (eine Variable) ✅ W18
 478. 🏗 Saisonale Presets (Newroz-Theme im März, dezent)
 479. ⚡ Karten-Ecken/Radius global einstellbar ✅ (ecken existiert — Feinstufen)
@@ -529,17 +529,17 @@
 482. ⚡ Reduzierter Glas-Effekt-Schalter (Performance+Lesbarkeit) ✅ W18
 483. ⚡ Icon-Stil-Wahl: Emoji vs. monochrom (CSS-Filter)
 484. 🏗 Sound-Themes (2 Sets, weiter Standard AUS)
-485. ⚡ Login/Boot: Name personalisiert + Tagesziel-Teaser
-486. ⚡ Leere-Zustände: einheitliche Illustration (CSS-Art, kein Asset)
-487. 🏗 Druck-Stylesheet global (jede View druckbar sauber)
-488. ⚡ Fokus-Modus: UI-Chrome ausblenden (nur Inhalt) je View
-489. ⚡ Toast-Position wählbar (oben/unten)
+485. ⚡ Login/Boot: Name personalisiert + Tagesziel-Teaser ✅ TQ-W4 (Gruß nach Tageszeit + Termine/Aufgaben)
+486. ⚡ Leere-Zustände: einheitliche Illustration (CSS-Art, kein Asset) ✅ TQ-W4 (EmptyState: Icon im Akzent-Orbit-Ring)
+487. 🏗 Druck-Stylesheet global (jede View druckbar sauber) ✅ TQ-W9 (@media print: Chrome/Deko weg, schwarz auf weiß)
+488. ⚡ Fokus-Modus: UI-Chrome ausblenden (nur Inhalt) je View ✅ TQ-W8 (Shell data-fokus, Esc/Knopf)
+489. ⚡ Toast-Position wählbar (oben/unten) ✅ TQ-W4 (Einstellungen → Darstellung, safe-area-bewusst)
 490. 🏗 Onboarding-Tour: 5-Schritte-Overlay beim Erststart (überspringbar)
 491. ⚡ Sprachmix-Anzeige: KU-Labels konsequent wenn Immersion an (Audit)
-492. ⚡ Zahlen-Animationen (CountUp) bei Statistiken — dezent, reduced-motion-safe
+492. ⚡ Zahlen-Animationen (CountUp) bei Statistiken — dezent, reduced-motion-safe ✅ TQ-W8 (components/CountUp, StatCard + Universum-Hero)
 493. 🏗 Wochenfilm: Titelbild-Generator (Canvas-Poster der Woche)
-494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅prüfen
-495. ⚡ Konsistenz-Pass: EIN Datumsformat überall (dd.mm.yyyy)
+494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅ TQ-W4 (TiltCard: hover+fine-pointer-Guard — Touch bekam klebende Kipp-Zustände)
+495. ⚡ Konsistenz-Pass: EIN Datumsformat überall (dd.mm.yyyy) ✅ TQ-W10 (de-DE-Ausreißer in Erinnerungen auf de-CH; Rest nutzt bereits fmtDate/de-CH)
 496. 🏗 Bereichs-Cover: jedes Modul optional mit Farbverlauf-Header
 497. ⚡ Dark/Light-Sync mit System optional (heute manuell?)
 498. ⚡ App-Icon-Varianten (PWA: 3 Icons zur Wahl, manifest-Alternativen)

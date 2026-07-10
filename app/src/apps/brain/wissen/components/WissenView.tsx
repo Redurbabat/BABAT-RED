@@ -21,7 +21,11 @@ import {
   seedVorlagen,
   findeNotiz,
   isolierteNotizen,
+  fuelleVorlagenVariablen,
+  verschmelzeNotizen,
 } from "../services/WissenService";
+import { ladeBlobHerunter } from "../../../../utils/portabel";
+import { LeseModus, SuchenErsetzen, VorlagenGalerie, NotizTextarea, NotizMerge, DailyStreakKalender, WochenReview } from "./NotizExtras";
 import { Markdown, toggleCheckboxInText } from "./Markdown";
 import { VerwandtPanel } from "./VerwandtPanel";
 import type { TabId } from "../../../../app/redOsSpaces";
@@ -105,6 +109,29 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
     setAktivId(id); setBearbeiten(false); setAnsicht("liste");
   };
 
+  // 500er #225: Wochen-Review-Assistent → Antworten hängen an die Weekly-Note
+  const [reviewOffen, setReviewOffen] = useState(false);
+  const reviewFertig = (markdown: string) => {
+    const { id, mutator } = holeOderErstelleWeekly(db);
+    if (mutator) update(mutator);
+    // aktuellen Inhalt der Weekly holen (frisch aus dem Store) und Abschnitt anhängen
+    const weekly = leseRedOs(db).notizen.find((n) => n.id === id);
+    const basis = weekly?.inhalt ?? "";
+    update(updateNotiz(id, { inhalt: basis.replace(/\s*$/, "") + "\n" + markdown }));
+    setReviewOffen(false);
+    setAktivId(id); setBearbeiten(false); setAnsicht("liste");
+    showToast("🔄 Wochen-Review in die Weekly-Note übernommen.");
+  };
+
+  // 500er #203: Verlinkungs-Vorschläge nach Vernetzungsgrad (Backlinks als MemoryRank-Proxy)
+  const titelNachRang = useMemo(() => {
+    const echte = alle.filter((n) => !n.vorlage);
+    return [...echte]
+      .map((n) => ({ titel: n.titel, rang: backlinks(echte, n.titel).length }))
+      .sort((a, b) => b.rang - a.rang)
+      .map((x) => x.titel);
+  }, [alle]);
+
   const railBtn: React.CSSProperties = { display: "flex", alignItems: "center", gap: 7, width: "100%", textAlign: "left", background: "transparent", border: "none", padding: "5px 8px", borderRadius: 7, fontSize: 13 };
 
   return (
@@ -115,6 +142,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
         <div style={{ display: "flex", gap: 8 }}>
           <button onClick={oeffneDaily}>📅 Heute</button>
           <button onClick={oeffneWeekly}>🗓️ Woche</button>
+          <button onClick={() => setReviewOffen(true)} title="Wochen-Review: 5 Fragen → Weekly-Note">🔄 Review</button>
           <button
             onClick={() => setAnsicht(ansicht === "denken" ? "liste" : "denken")}
             style={ansicht === "denken" ? { background: "var(--accent-c)", color: "#fff" } : undefined}
@@ -135,12 +163,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               const echte = alle.filter((n) => !n.vorlage).length;
               if (!echte) { showToast("Noch keine Notizen zum Exportieren."); return; }
               const { blob, anzahl } = exportiereVault(alle);
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = "RED-OS-Vault.zip";
-              a.click();
-              URL.revokeObjectURL(url);
+              ladeBlobHerunter("RED-OS-Vault.zip", blob);
               showToast(`⬇️ Obsidian-Vault exportiert (${anzahl} Dateien).`);
             }}
             title="Alle Notizen als Obsidian-kompatiblen .md-Vault (.zip) herunterladen"
@@ -220,6 +243,8 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 
           {/* Notizliste */}
           <div className="panel" style={{ padding: 10, maxHeight: 560, overflowY: "auto" }}>
+            {/* 500er #212: Daily-Serie + Mini-Kalender */}
+            <DailyStreakKalender notizen={alle} onTag={(t) => { const d = findeNotiz(alle, `Daily ${t}`); if (d) { setAktivId(d.id); setBearbeiten(false); } }} />
             <input placeholder="🔍 Suchen…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 8 }} />
             {/* 500er #224: Auto-MOC direkt am aktiven Tag-Filter (statt nur in 🧰 Werkzeuge) */}
             {tagFilter && (mocKandidaten(alle).some((k) => k.tag === tagFilter)) && (
@@ -288,7 +313,8 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                 }}
                 onOpen={(id) => { setAktivId(id); setBearbeiten(false); }}
                 onAusVorlage={() => {
-                  const { notiz, mutator } = neueNotiz("Neue Notiz", "inbox", aktiv.inhalt);
+                  // 500er #215: {{datum}}/{{woche}}/{{zeit}} beim Erstellen füllen
+                  const { notiz, mutator } = neueNotiz("Neue Notiz", "inbox", fuelleVorlagenVariablen(aktiv.inhalt));
                   update(mutator);
                   setAktivId(notiz.id);
                   setBearbeiten(true);
@@ -296,34 +322,28 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                 }}
                 showToast={showToast}
                 onTag={(t) => { setTagFilter(t); setAktivId(null); }}
+                titelVorschlaege={titelNachRang}
+                onMerge={(quelleId) => {
+                  const quelle = alle.find((n) => n.id === quelleId);
+                  update(verschmelzeNotizen(aktiv.id, quelleId));
+                  showToast(`🔗 „${quelle?.titel ?? "Notiz"}" zusammengeführt (Quelle im Archiv).`);
+                }}
               />
             ) : (
               <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 24, textAlign: "center" }}>
                 Wähle eine Notiz — oder starte mit <b>📅 Heute</b> (Daily Note).<br />
                 Verlinke Wissen mit <code>[[Titel]]</code>, markiere mit <code>#tags</code>.
-                {/* 500er #201: Vorlagen-Galerie sichtbar im Leerzustand — 1 Klick = Notiz aus Vorlage */}
-                {(() => {
-                  const vorlagen = alle.filter((n) => n.vorlage).slice(0, 8);
-                  return vorlagen.length > 0 ? (
-                    <div style={{ marginTop: 16 }} data-e2e="vorlagen-galerie">
-                      <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>📐 Aus Vorlage starten</div>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
-                        {vorlagen.map((v) => (
-                          <button key={v.id} style={{ fontSize: 12 }}
-                            onClick={() => {
-                              const { notiz, mutator } = neueNotiz(v.titel.replace(/^Vorlage:\s*/i, ""), "inbox", v.inhalt);
-                              update(mutator);
-                              setAktivId(notiz.id);
-                              setBearbeiten(true);
-                              showToast("📐 Neue Notiz aus Vorlage erstellt.");
-                            }}>
-                            {v.titel.replace(/^Vorlage:\s*/i, "📐 ")}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null;
-                })()}
+                {/* 500er #201: Vorlagen-Galerie sichtbar statt versteckt im Sidebar-Filter */}
+                <VorlagenGalerie
+                  vorlagen={alle.filter((n) => n.vorlage)}
+                  onWaehle={(v) => {
+                    const { notiz, mutator } = neueNotiz(v.titel.replace(/^Vorlage:\s*/i, ""), "inbox", fuelleVorlagenVariablen(v.inhalt));
+                    update(mutator);
+                    setAktivId(notiz.id);
+                    setBearbeiten(true);
+                    showToast(`📐 Neue Notiz aus „${v.titel}" erstellt.`);
+                  }}
+                />
                 {/* 500er #202: zuletzt bearbeitete Notizen als Schnelleinstieg */}
                 {(() => {
                   const zuletzt = alle.filter((n) => !n.vorlage)
@@ -346,12 +366,14 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           </div>
         </div>
       )}
+
+      {reviewOffen && <WochenReview onFertig={reviewFertig} onSchliessen={() => setReviewOffen(false)} />}
     </div>
   );
 }
 
 function NotizEditor({ onNavigate,
-  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, showToast, onTag,
+  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, showToast, onTag, titelVorschlaege, onMerge,
 }: {
   notiz: WissenNotiz;
   alle: WissenNotiz[];
@@ -365,9 +387,13 @@ function NotizEditor({ onNavigate,
   showToast: (m: string) => void;
   onNavigate?: (tab: TabId) => void;
   onTag?: (tag: string) => void;
+  titelVorschlaege: string[];
+  onMerge: (quelleId: string) => void;
 }) {
   const rueckLinks = backlinks(alle, notiz.titel).filter((n) => n.id !== notiz.id);
   const [, updateDb] = useDB();
+  // 500er #221: Vollbild-Lesemodus
+  const [lesemodus, setLesemodus] = useState(false);
 
   // 500er #214: offene "- [ ]"-Zeilen als Aufgaben in den Fokus übernehmen
   const offeneAufgaben = (notiz.inhalt.match(/^\s*[-*] \[ \]\s*(.+)$/gm) ?? [])
@@ -427,6 +453,12 @@ function NotizEditor({ onNavigate,
             📐 Neue Notiz aus Vorlage
           </button>
         )}
+        {!bearbeiten && (
+          <button onClick={() => setLesemodus(true)} aria-label="Lesemodus" title="Lesemodus: nur der Inhalt, sauber gesetzt (Esc schließt)">📖</button>
+        )}
+        {/* 500er #219: einzelne Notiz als .md herunterladen */}
+        <button onClick={() => { exportiereNotizMd(notiz); showToast("⬇️ Notiz als .md exportiert."); }}
+          aria-label="Als Markdown exportieren" title="Diese Notiz als .md-Datei herunterladen">⬇️ .md</button>
         <button onClick={() => setBearbeiten(!bearbeiten)} style={bearbeiten ? { background: "var(--accent-c)", color: "#fff" } : undefined}>
           {bearbeiten ? "✓ Fertig" : "✏️ Bearbeiten"}
         </button>
@@ -438,6 +470,8 @@ function NotizEditor({ onNavigate,
         <button onClick={onArchiv} aria-label="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
       </div>
 
+      {lesemodus && <LeseModus notiz={notiz} onClose={() => setLesemodus(false)} onWikilink={onWikilink} />}
+
       {/* 500er #222: Duplikat-Warnung bei gleichem Titel */}
       {bearbeiten && alle.some((n) => n.id !== notiz.id && !n.vorlage && n.titel.trim().toLowerCase() === notiz.titel.trim().toLowerCase()) && (
         <div style={{ fontSize: 12, color: "#fbbf24", marginBottom: 6 }} data-e2e="titel-duplikat">
@@ -447,15 +481,26 @@ function NotizEditor({ onNavigate,
       {bearbeiten ? (
         <>
           <EditorToolbar notiz={notiz} alle={alle} onUpdate={onUpdate} showToast={showToast} />
+          {/* 500er #217: Suchen & Ersetzen in dieser Notiz */}
+          <SuchenErsetzen inhalt={notiz.inhalt} onErsetze={(neu) => onUpdate({ inhalt: neu })} showToast={showToast} />
+          {/* 500er #206: Notiz-Zusammenführen */}
+          <NotizMerge aktuell={notiz} alle={alle} onMerge={onMerge} />
+          {notiz.vorlage && (
+            <div style={{ fontSize: 11, color: "var(--muted-c)", marginBottom: 6 }}>
+              💡 Variablen: <code>{"{{datum}}"}</code> <code>{"{{datumLang}}"}</code> <code>{"{{woche}}"}</code> <code>{"{{zeit}}"}</code> — werden beim Erstellen aus der Vorlage gefüllt.
+            </div>
+          )}
           <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 6 }}>
             <MicButton
               titel="Diktieren"
               onFertig={(t) => { if (t) onUpdate({ inhalt: (notiz.inhalt ? notiz.inhalt.replace(/\s*$/, "") + "\n" : "") + t }); }}
             />
           </div>
-          <textarea
+          {/* 500er #203: Textarea mit [[Wikilink]]-Autocomplete (nach Vernetzungsrang) */}
+          <NotizTextarea
             value={notiz.inhalt}
-            onChange={(e) => onUpdate({ inhalt: e.target.value })}
+            onChange={(v) => onUpdate({ inhalt: v })}
+            titelVorschlaege={titelVorschlaege.filter((t) => t !== notiz.titel)}
             placeholder={"Markdown… \n[[Wikilink]] verbindet Notizen, #tag markiert Themen, - [ ] ist eine Aufgabe."}
             style={{ width: "100%", minHeight: 340, resize: "vertical", fontFamily: "ui-monospace, monospace", fontSize: 13, lineHeight: 1.6 }}
           />
@@ -544,7 +589,7 @@ function EditorToolbar({ notiz, alle, onUpdate, showToast }: {
     if (cursorHinweis) showToast(cursorHinweis);
   };
 
-  const befehle: { label: string; snippet: string }[] = [
+  const befehle: { label: string; snippet: string; hinweis?: string }[] = [
     { label: "H2", snippet: "## Überschrift" },
     { label: "Liste", snippet: "- " },
     { label: "Aufgabe", snippet: "- [ ] " },
@@ -555,8 +600,9 @@ function EditorToolbar({ notiz, alle, onUpdate, showToast }: {
     { label: "Trennlinie", snippet: "---" },
     { label: "Datum", snippet: heute },
     { label: "Begriff:", snippet: "- Begriff: Erklärung" },
-    // 500er #210: Bild per URL (kein Upload — nur Link; Renderer lädt mit no-referrer)
-    { label: "🖼 Bild-URL", snippet: "![Bild](https://)" },
+    // 500er #209/#210: Tabellen light + Bild per URL
+    { label: "Tabelle", snippet: "| Spalte 1 | Spalte 2 |\n| --- | --- |\n| Wert | Wert |" },
+    { label: "Bild-URL", snippet: "![Beschreibung](https://…)", hinweis: "🖼️ Nur der Link wird gespeichert — das Bild lädt beim Lesen vom fremden Server." },
   ];
 
   // 500er #217: Suchen & Ersetzen innerhalb dieser Notiz (wörtlich, ohne Regex)
@@ -592,7 +638,7 @@ function EditorToolbar({ notiz, alle, onUpdate, showToast }: {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
         <span style={{ fontSize: 11, opacity: 0.55 }}>Einfügen:</span>
         {befehle.map((b) => (
-          <button key={b.label} type="button" onClick={() => anhaengen(b.snippet)}
+          <button key={b.label} type="button" onClick={() => anhaengen(b.snippet, b.hinweis)}
             style={{ fontSize: 11.5, padding: "3px 8px", borderRadius: 8 }}>{b.label}</button>
         ))}
       </div>
