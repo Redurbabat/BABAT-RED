@@ -14,10 +14,16 @@ import {
   schlafStunden,
   addBlutdruck,
   deleteBlutdruck,
+  blutdruckKategorie,
   calcBMI,
   setSchritte,
   schritteHeute,
 } from "../services/GesundheitService";
+import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
+import { MedikamenteKarte } from "./MedikamenteKarte";
+import { SymptomTagebuch } from "./SymptomTagebuch";
+import { ArztTermineKarte } from "./ArztTermineKarte";
+import { BlutdruckVerlauf } from "./BlutdruckVerlauf";
 import { iso, fmtDate } from "../../../../utils/date";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 
@@ -125,6 +131,15 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
             🔥 {streak} Tag{streak === 1 ? "" : "e"} Streak
           </div>
         )}
+        {/* Hydration-Erinnerung opt-in (500er #295) — nutzt die bestehenden Erinnerungen. */}
+        <button
+          style={{ marginTop: 8, fontSize: 12 }}
+          title="Tägliche Trink-Erinnerung um 10:00 anlegen (Erinnerungen-Modul)"
+          onClick={() => {
+            update(addErinnerung("💧 Wasser trinken — Tagesziel im Blick behalten!", today, "10:00", "taeglich"));
+            showToast("⏰ Tägliche Trink-Erinnerung um 10:00 angelegt.");
+          }}
+        >⏰ Tägliche Erinnerung</button>
       </div>
 
       {/* 500er #297: Schritte manuell (Handy ablesen — der Trend reicht, bewusst kein Sensor) */}
@@ -233,22 +248,31 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         </div>
         {letzterBP.length === 0 && <p>Noch keine Einträge.</p>}
         {letzterBP.slice(0, 5).map((b) => {
-          const high = b.sys >= 140 || b.dia >= 90;
-          const warn = !high && (b.sys >= 130 || b.dia >= 85);
-          const kat = high ? "🔴 Hoch" : warn ? "🟡 Grenzwertig" : "🟢 Normal";
+          // WHO/ESC-Einstufung (500er #278) — EINE Quelle: blutdruckKategorie()
+          const kat = blutdruckKategorie(b.sys, b.dia);
           return (
             <div key={b.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
               <strong>
                 {b.sys}/{b.dia} mmHg
               </strong>
               {b.puls ? <span>{b.puls} bpm</span> : <span />}
-              <span>{kat}</span>
+              <span style={{ color: kat.farbe }}>{kat.ampel} {kat.label}</span>
               <span style={{ opacity: 0.7 }}>{fmtDate(b.date)}</span>
               <button onClick={() => update(deleteBlutdruck(b.id))}>✕</button>
             </div>
           );
         })}
+        {letzterBP.length > 0 && (
+          <div style={{ fontSize: 11, color: "var(--muted-c)" }}>
+            Einstufung nach WHO/ESC-Richtwerten (Erwachsene, Ruhe) — keine Diagnose.
+          </div>
+        )}
+        <BlutdruckVerlauf db={db} />
       </div>
+
+      <MedikamenteKarte showToast={showToast} />
+      <SymptomTagebuch />
+      <ArztTermineKarte showToast={showToast} />
 
       <GesundheitWoche db={db} />
     </div>

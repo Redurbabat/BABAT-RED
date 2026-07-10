@@ -100,3 +100,20 @@ export function calcBMI(groesseCm: number, gewichtKg: number): { bmi: number; ka
   const kategorie = bmi < 18.5 ? "Untergewicht" : bmi < 25 ? "Normalgewicht" : bmi < 30 ? "Übergewicht" : "Adipositas";
   return { bmi: +bmi.toFixed(1), kategorie };
 }
+
+export interface BlutdruckKategorie {
+  label: string;
+  ampel: "🟢" | "🟡" | "🔴";
+  farbe: string;
+}
+
+/** Blutdruck-Einordnung nach WHO/ESC-Stufen (500er #278) — Richtwerte für
+ * Erwachsene in Ruhe, KEINE Diagnose (bei hohen Werten: Arzt/Ärztin). */
+export function blutdruckKategorie(sys: number, dia: number): BlutdruckKategorie {
+  if (sys >= 180 || dia >= 110) return { label: "Hypertonie Grad 3", ampel: "🔴", farbe: "#e5534b" };
+  if (sys >= 160 || dia >= 100) return { label: "Hypertonie Grad 2", ampel: "🔴", farbe: "#e5534b" };
+  if (sys >= 140 || dia >= 90) return { label: "Hypertonie Grad 1", ampel: "🔴", farbe: "#f97316" };
+  if (sys >= 130 || dia >= 85) return { label: "Hochnormal", ampel: "🟡", farbe: "#e8b339" };
+  if (sys >= 120 || dia >= 80) return { label: "Normal", ampel: "🟢", farbe: "#3fb950" };
+  return { label: "Optimal", ampel: "🟢", farbe: "#3fb950" };
+}

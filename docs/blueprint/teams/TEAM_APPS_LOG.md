@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 24 / 400
+## Zähler: 29 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -62,3 +62,15 @@
 | 275 | Was-wäre-wenn-Slider | SparzielTracker: ±50-CHF-Slider → Zieldaten live (nur Rechnung) |
 
 Bereich K damit komplett: #273 (CSV-Regeln teilen) bleibt 🔮 Future (Entscheid).
+
+### TA-W5 — Health-Kern: Blutdruck, Medikamente, Symptome, Vorsorge (5 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 278 | Blutdruck-Verlauf + WHO-Ampel | `blutdruckKategorie()` (WHO/ESC-Stufen, EINE Quelle) + `BlutdruckVerlauf.tsx` (Recharts, 140/90-Referenz) |
+| 280 | Medikamente Vorrat + „reicht bis" | Schema `Medikament` typisiert (war unbenutztes unknown[]), `MedikamenteService` + Karte (✓ genommen / 📦 Vorrat / ⚠️ ≤7 Tage) |
+| 281 | Symptom-Tagebuch | Schema additiv `symptome?`, `SymptomService` (Chips, 28-Tage-Muster) + Karte |
+| 286 | Impf-/Arzttermine-Liste | Schema additiv `arztTermine?`, `ArztTermineService` + Karte (überfällig-Warnung) |
+| 295 | Hydration-Erinnerung opt-in | Button in der Wasser-Karte → bestehendes Erinnerungen-Modul (täglich 10:00) |
+
+Hinweis: #291 (Intima-Zugriffs-Log) wird NICHT umgesetzt — Intima ist für dieses Team tabu.

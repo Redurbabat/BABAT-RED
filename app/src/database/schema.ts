@@ -1282,17 +1282,48 @@ export interface WasserEintrag {
   ml: number;
 }
 
+/** Medikament mit Vorrat-Zähler (500er #280) — „reicht bis" wird REIN aus
+ * vorrat/proTag abgeleitet. Keine medizinische Beratung, nur Erinnerungshilfe. */
+export interface Medikament {
+  id: string;
+  name: string;
+  dosis?: string; // z. B. "400 mg"
+  proTag: number; // Einheiten pro Tag
+  vorrat: number; // verbleibende Einheiten
+}
+
+/** Symptom-Tagebuch (500er #281): Chips pro Tag — für Wochen-Muster. */
+export interface SymptomEintrag {
+  date: string;
+  tags: string[];
+}
+
+/** Impf-/Arzttermine-Liste (500er #286) — einfache Vorsorge-Liste. */
+export interface ArztTermin {
+  id: string;
+  datum: string;
+  art: string; // z. B. "Zahnarzt", "Impfung Tetanus"
+  notiz?: string;
+  erledigt?: boolean;
+}
+
 export interface Gesundheit {
   gewicht: GewichtEintrag[];
   schlaf: SchlafEintrag[];
   blutdruck: BlutdruckEintrag[];
   wasser: WasserEintrag[];
-  medikamente?: unknown[];
+  /** War als unbenutztes `unknown[]` deklariert — jetzt typisiert (500er #280);
+   * es existierten nie Altdaten in diesem Feld. */
+  medikamente?: Medikament[];
   gewichtZiel?: number | null;
   groesse?: number;
   /* 🚶 Manuell erfasste Schritte je Tag (500er #297, additiv) — Trend
    * reicht, kein Sensor/Bluetooth (bewusst abgelehnt, Web-BT instabil). */
   schritte?: { date: string; n: number }[];
+  /** Optional/additiv (500er #281). */
+  symptome?: SymptomEintrag[];
+  /** Optional/additiv (500er #286). */
+  arztTermine?: ArztTermin[];
 }
 
 export interface Semester {
