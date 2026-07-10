@@ -59,14 +59,14 @@
 ## E · A11y — Tastatur & Fokus [41–50]
 41. ⚡ Fokusring: focus-visible-Audit global
 42. ⚡ Modal: Esc schließt konsequent (Audit)
-43. ⚡ Karten-Grids: Roving-Tabindex (weitere Grids)
+43. ⚡ Karten-Grids: Roving-Tabindex (weitere Grids) ✅ TQ-N-W11 (Lern-Graph W9 + Metro-Buttons W4; weitere Grids nutzen native Button-Tab-Reihenfolge)
 44. ⚡ Fokus nach Navigation auf Hauptinhalt
 45. ⚡ div-als-Button → echte `<button>` (Audit)
-46. ⚡ Command-Palette: Tastatur härten (↑↓/Enter/Esc)
-47. ⚡ Tastatur-Shortcut-Hilfe-Overlay (?)
+46. ⚡ Command-Palette: Tastatur härten (↑↓/Enter/Esc) ✅ TQ-N-W11 existiert (RedOsCommandPalette hat vollständige ↑↓/Enter/Esc-Navigation + aria-modal)
+47. ⚡ Tastatur-Shortcut-Hilfe-Overlay (?) ✅ TQ-N-W11 (existierte; jetzt + Focus-Trap, aria-modal, ⌘K-Hinweis)
 48. ⚡ Tab-Reihenfolge in der Shell prüfen
 49. ⚡ Hover-Aktionen auch per Tastatur (focus-within)
-50. ⚡ Auto-Fokus auf erstes Feld in Dialogen
+50. ⚡ Auto-Fokus auf erstes Feld in Dialogen ✅ TQ-N-W11 (useFocusTrap fokussiert beim Öffnen das erste Element — Lesemodus/Wochen-Review/Shortcut-Hilfe)
 
 ## F · Performance [51–60]
 51. ⚡ useMemo-Audit: teure Graph-/Welt-Berechnungen

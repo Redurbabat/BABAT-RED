@@ -323,6 +323,17 @@ async function main() {
     return Math.round(a.getBoundingClientRect().top) >= -2;
   });
   check(skipSichtbar, "N-W5 #37: Skip-Link wird bei Fokus sichtbar");
+
+  /* ===== TQ-N-W11: A11y-Tastatur ===== */
+  // #47 Shortcut-Hilfe öffnet mit "?" · #50 Focus-Trap fängt den Fokus
+  await pg.keyboard.press("?");
+  await pg.waitForTimeout(400);
+  check(await pg.locator('[data-e2e="shortcut-hilfe"]').count() === 1, "N-W11 #47: Shortcut-Hilfe öffnet mit ?");
+  check(await pg.evaluate(() => !!document.querySelector('[data-e2e="shortcut-hilfe"]')?.contains(document.activeElement)), "N-W11 #50: Shortcut-Hilfe fängt den Fokus");
+  check(await pg.evaluate(() => (document.querySelector('[data-e2e="shortcut-hilfe"]')?.textContent ?? "").includes("Ctrl K")), "N-W11 #47: Hilfe nennt ⌘K/Ctrl K");
+  await pg.keyboard.press("Escape");
+  await pg.waitForTimeout(200);
+  check(await pg.locator('[data-e2e="shortcut-hilfe"]').count() === 0, "N-W11 #47: Esc schließt Shortcut-Hilfe");
   // #34 Canvas aria-label im Universum
   await pg.evaluate(() => {
     const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");

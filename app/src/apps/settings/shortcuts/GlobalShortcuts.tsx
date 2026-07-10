@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { TabId } from "../../../app/redOsSpaces";
+import { useFocusTrap } from "../../../hooks/useFocusTrap";
 
 /* ============================================================
  * ⌨️ RED Shortcuts — globale Tastatur-Navigation.
@@ -23,6 +24,7 @@ const MAP: { taste: string; tab: TabId; label: string }[] = [
 
 export function GlobalShortcuts({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
   const [hilfe, setHilfe] = useState(false);
+  const trapRef = useFocusTrap<HTMLDivElement>(hilfe); // neu #50: Focus-Trap im Hilfe-Overlay
   const gAktiv = useRef(false);
   const navRef = useRef(onNavigate);
   navRef.current = onNavigate;
@@ -55,7 +57,7 @@ export function GlobalShortcuts({ onNavigate }: { onNavigate: (tab: TabId) => vo
 
   if (!hilfe) return null;
   return (
-    <div onClick={() => setHilfe(false)} role="dialog" aria-label="Tastatur-Kürzel"
+    <div ref={trapRef} onClick={() => setHilfe(false)} role="dialog" aria-modal="true" aria-label="Tastatur-Kürzel" data-e2e="shortcut-hilfe"
       style={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center",
         background: "rgba(6,6,12,0.7)", backdropFilter: "blur(4px)" }}>
       <div className="wow-card" onClick={(e) => e.stopPropagation()} style={{ padding: 22, maxWidth: 420, width: "90%" }}>
@@ -73,7 +75,10 @@ export function GlobalShortcuts({ onNavigate }: { onNavigate: (tab: TabId) => vo
             </div>
           ))}
         </div>
-        <div style={{ fontSize: 12, opacity: 0.55, marginTop: 12 }}><kbd style={{ background: "var(--panel-2)", borderRadius: 6, padding: "2px 7px" }}>?</kbd> öffnet/schließt diese Hilfe.</div>
+        <div style={{ fontSize: 12, opacity: 0.55, marginTop: 12 }}>
+          <kbd style={{ background: "var(--panel-2)", borderRadius: 6, padding: "2px 7px" }}>?</kbd> öffnet diese Hilfe ·{" "}
+          <kbd style={{ background: "var(--panel-2)", borderRadius: 6, padding: "2px 7px" }}>Ctrl K</kbd> öffnet die Befehls-Suche.
+        </div>
       </div>
     </div>
   );
