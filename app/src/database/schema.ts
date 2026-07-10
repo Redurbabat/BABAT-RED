@@ -1491,6 +1491,7 @@ export interface AtlasState {
   weltWunsch?: string[]; // ISO3 der Reise-Wunschliste („will ich besuchen")
   weltVerlauf?: string[]; // ISO3 der zuletzt geöffneten Länder (neueste zuerst, Kappe 12)
   weltAktivTage?: string[]; // lokale ISO-Tage mit Lernaktivität (Streak/Wochenziel, Kappe 400)
+  weltFehler?: string[]; // ISO3 falsch beantworteter Länder (Fehler-Wiederholung, Kappe 60)
 }
 
 export interface DB {

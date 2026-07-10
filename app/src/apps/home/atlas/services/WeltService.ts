@@ -152,6 +152,7 @@ function ensure(db: DB) {
   a.weltWunsch ??= [];
   a.weltVerlauf ??= [];
   a.weltAktivTage ??= [];
+  a.weltFehler ??= [];
   return a;
 }
 /** Heutigen (lokalen) Tag als Lernaktivität stempeln (idempotent, Kappe 400). AT-062. */
@@ -167,6 +168,7 @@ export interface WeltStand {
   badges: string[];
   wunsch: string[];
   verlauf: string[];
+  fehler: string[];
 }
 export function leseWelt(db: DB): WeltStand {
   const a = db.atlas;
@@ -178,7 +180,29 @@ export function leseWelt(db: DB): WeltStand {
     badges: a?.weltBadges ?? [],
     wunsch: a?.weltWunsch ?? [],
     verlauf: a?.weltVerlauf ?? [],
+    fehler: a?.weltFehler ?? [],
   };
+}
+/** Falsch beantwortetes Land merken (dedup, Kappe 60). AT-072. */
+export function merkeFehler(iso3: string) {
+  return (db: DB) => {
+    if (!iso3) return;
+    const a = ensure(db);
+    a.weltFehler = [iso3, ...a.weltFehler!.filter((x) => x !== iso3)].slice(0, 60);
+  };
+}
+/** Land aus der Fehlerliste nehmen (richtig beantwortet). */
+export function loescheFehler(iso3: string) {
+  return (db: DB) => {
+    const a = ensure(db);
+    a.weltFehler = a.weltFehler!.filter((x) => x !== iso3);
+  };
+}
+/** Übungsquiz nur über die falsch beantworteten Länder (deterministisch). */
+export function baueFehlerQuiz(fehler: string[], seed = 1): QuizFrage[] {
+  const laender = fehler.map((iso3) => findeLand(iso3)).filter((l): l is WeltLand => !!l);
+  if (laender.length === 0) return [];
+  return baueLaenderQuiz(Math.min(laender.length, 15), laender, seed);
 }
 export function toggleWunsch(iso3: string) {
   return (db: DB) => {

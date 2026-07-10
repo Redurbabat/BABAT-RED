@@ -9,7 +9,7 @@ import type { QuizFrage } from "../services/WeltService";
 
 const DAUER = 60;
 
-export function AtlasZeitQuiz({ quiz, onFertig }: { quiz: QuizFrage[]; onFertig?: (richtig: number, beantwortet: number) => void }) {
+export function AtlasZeitQuiz({ quiz, onFertig, onAntwort }: { quiz: QuizFrage[]; onFertig?: (richtig: number, beantwortet: number) => void; onAntwort?: (iso3: string, korrekt: boolean) => void }) {
   const [idx, setIdx] = useState(0);
   const [richtig, setRichtig] = useState(0);
   const [beantwortet, setBeantwortet] = useState(0);
@@ -54,7 +54,9 @@ export function AtlasZeitQuiz({ quiz, onFertig }: { quiz: QuizFrage[]; onFertig?
     setPick(i);
     beantwortetRef.current += 1;
     setBeantwortet((b) => b + 1);
-    if (i === f.richtig) { richtigRef.current += 1; setRichtig((r) => r + 1); }
+    const korrekt = i === f.richtig;
+    if (korrekt) { richtigRef.current += 1; setRichtig((r) => r + 1); }
+    if (f.iso3) onAntwort?.(f.iso3, korrekt);
     window.setTimeout(() => {
       if (idx + 1 >= quiz.length) { beenden(); return; }
       setIdx((x) => x + 1);

@@ -21,6 +21,9 @@ import {
   importLernstand,
   lernStreak,
   wochenAktiv,
+  merkeFehler,
+  loescheFehler,
+  baueFehlerQuiz,
   rangliste,
   speichereQuizErgebnis,
   toggleGelernt,
@@ -324,6 +327,31 @@ describe("WeltService — Statistik & Lernstand-Export (AT-070/071)", () => {
     const isoLokal = (d: Date) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     db.atlas = { weltAktivTage: [isoLokal(g)] } as never;
     expect(lernStreak(db)).toBe(1); // heute noch nichts, aber gestern → Streak hält
+  });
+});
+
+describe("WeltService — Fehler-Wiederholung (AT-072)", () => {
+  it("merkeFehler dedupliziert und stellt neueste nach vorn", () => {
+    const db = leereDB();
+    merkeFehler("CHE")(db);
+    merkeFehler("DEU")(db);
+    merkeFehler("CHE")(db);
+    expect(leseWelt(db).fehler).toEqual(["CHE", "DEU"]);
+  });
+
+  it("loescheFehler nimmt richtig beantwortete Länder raus", () => {
+    const db = leereDB();
+    merkeFehler("JPN")(db);
+    merkeFehler("BRA")(db);
+    loescheFehler("JPN")(db);
+    expect(leseWelt(db).fehler).toEqual(["BRA"]);
+  });
+
+  it("baueFehlerQuiz fragt nur über die Fehler-Länder", () => {
+    const q = baueFehlerQuiz(["CHE", "JPN"], 3);
+    expect(q.length).toBeGreaterThan(0);
+    expect(q.every((f) => f.iso3 === "CHE" || f.iso3 === "JPN")).toBe(true);
+    expect(baueFehlerQuiz([], 3)).toEqual([]);
   });
 });
 

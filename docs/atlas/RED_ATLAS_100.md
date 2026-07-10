@@ -101,8 +101,11 @@
 - AT-062 ✅ W27 · Lern-Streak fürs Länderlernen (weltAktivTage, tolerant: gestern zählt;
   🔥-Anzeige im Statistik-Panel; gestempelt bei Gelernt/Quiz).
 - AT-063 ✅ W27 · Wochen-Aktivität (aktive Tage der letzten 7 Tage, 📅 X/7 + Punkte-Reihe).
-- AT-064…068/072…080 ▢ · Lernen (Rest): Regionen-Missionen, Wochenziel-Vorgabe,
-  Fehler-Wiederholung, gemischtes Prüfungsformat, Duell/Familienquiz.
+- AT-072 ✅ W28 · Fehler-Wiederholung: falsch beantwortete Länder werden gemerkt
+  (weltFehler), „❌ Fehler üben"-Modus im Welt-Quiz baut ein Quiz nur daraus; richtig
+  beantwortet → aus der Liste raus (onAntwort am Quiz-Runner, Snapshot je Lauf).
+- AT-064…068/073…080 ▢ · Lernen (Rest): Regionen-Missionen, Wochenziel-Vorgabe,
+  gemischtes Prüfungsformat, Duell/Familienquiz.
 - AT-081…100 ▢ · Daten/Verbindung: kuratierte Zusatzfakten (Sprache/Währung/Vorwahl/
   Zeitzone), Landesflaggen-Beschreibung, bekannte Wahrzeichen (Text), OS-Anbindung
   (Notiz/Universum-Knoten je Land), Atlas-Missionen im Missionskatalog, Länder im
