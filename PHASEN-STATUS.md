@@ -54,4 +54,10 @@
 | Elektro-Rechner (volt-und-eisen.jsx) | ✅ | 2026-07-10 | existierte schon: Berechnungen.tsx (Ohm/Leistung/Spannungsfall/Kabelquerschnitt/Sicherung/Reihe-Parallel); volt-und-eisen.jsx ist nicht im Repo — Funktionsumfang ist abgedeckt |
 
 ## Phase 6 — Home & Feinschliff
-Noch nicht begonnen (App-Kacheln mit Live-Status + Wochenfilm mit echten Daten).
+| Schritt | Status | Datum | Notiz |
+|---|---|---|---|
+| App-Kacheln mit Live-Status | ✅ | 2026-07-10 | spaceLiveStatus.ts: echte Zahlen (Karten fällig/Monatsbilanz/Notizen/Chats/Gewohnheiten/Orte) auf den „Deine Bereiche"-Kacheln; Fallback = bisherige Beschreibung |
+| Wochenfilm mit echten Daten | ✅ | 2026-07-10 | existierte schon (home/wochenfilm — Life Score/XP/Streak/Notizen/Gewohnheiten, rein deterministisch) |
+
+**🏁 Alle 6 Phasen des RED-ARBEITSAUFTRAGs sind abgeschlossen (2026-07-10).**
+Offen bleiben nur die zwei ⛔-Betreiber-Entscheide in Phase 3 (Supabase-Log, 3D-Gym).

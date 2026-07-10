@@ -13,6 +13,7 @@ import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
 import { computeHome, greeting, timeline } from "../apps/home/home/services/HomeService";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
+import { spaceLiveStatusAlle } from "./spaceLiveStatus";
 import { HeuteWidget } from "./DashboardHeute";
 import { SchnellWidget } from "./DashboardSchnell";
 import { BackupWidget } from "./DashboardBackup";
@@ -48,6 +49,8 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
 
   const favIds: SpaceId[] = ["learning", "finance", "knowledge", "council", "health", "atlas"];
   const favSpaces = SPACES.filter((s) => favIds.includes(s.id));
+  // 📡 Live-Status je Kachel (Phase 6) — echte Zahlen statt statischer Texte.
+  const liveStatus = spaceLiveStatusAlle(db);
 
   return (
     <div className="wow-view">
@@ -246,7 +249,7 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
                 >
                   <span className="wow-space-ico" style={{ ["--wow-card-accent" as string]: s.accent } as React.CSSProperties}>{s.icon}</span>
                   <strong>{s.label}</strong>
-                  <small>{s.summary}</small>
+                  <small data-e2e="space-live">{liveStatus[s.id] ?? s.summary}</small>
                 </TiltCard>
               ))}
             </div>

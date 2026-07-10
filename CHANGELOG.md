@@ -5,6 +5,14 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## Tag-Session Phase 6 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📡 App-Kacheln mit Live-Status:** Die „Deine Bereiche"-Kacheln auf dem
+  Dashboard zeigen jetzt echte Zahlen statt statischer Texte — fällige Karten,
+  Monatsbilanz, Notizen, Chats, Gewohnheiten heute, gespeicherte Orte.
+- Wochenfilm mit echten Daten existierte bereits (home/wochenfilm) — kuratiert.
+- **Damit sind alle 6 Phasen des RED-ARBEITSAUFTRAGs abgeschlossen.**
+
 ## Tag-Session Phase 5 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **⚡ Ausgabe in 3 Taps:** Finance-Übersicht hat eine Schnell-Ausgabe-Karte —
