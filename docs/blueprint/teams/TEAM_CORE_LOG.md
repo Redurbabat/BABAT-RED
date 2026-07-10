@@ -96,3 +96,16 @@ Kuratiert: R-437 ✅ existiert (PasswordGenerator mit Länge im Tresor).
 (Abend-Zustand im Test per Date-Override auf 19 Uhr — Datum bleibt echt, Tages-Keys stimmen).
 
 **Zähler: 27/400**
+
+## Welle 7 (TC-W7) — Modul-Manager, Datenpaket & Backup
+
+| # | Verbesserung | Listen-Posten |
+|---|--------------|---------------|
+| 28 | Modul-Manager: Öffnungen je Tab diese Woche als „n×/Wo"-Badge (Ausblende-Hilfe; `redOs.tabNutzung`, nur laufende Woche) | B-40 |
+| 29 | Datenpaket-Export: aufklappbare Bereichs-Checkliste — jede Datei mit KB, Gesamtgröße, reagiert live auf die Sensibel-Haken | R-433 |
+| 30 | Gerätename frei benennbar im Backup-Widget (fließt in Backup-Dateinamen; `redOs.geraetName` hatte bisher keine UI) | R-444 |
+| 31 | Externe-Links-Audit: alle `target="_blank"` im Bestand haben `rel="noopener"` — geprüft, kein Fund | B-45 |
+
+**Verifikation W7:** `tsc -b` ✅ · `oxlint` ✅ · Build ✅ · E2E-Smoke ✅ · W7-Test 8/8 ✅.
+
+**Zähler: 31/400**

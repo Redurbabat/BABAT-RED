@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { fsUnterstuetzt, type FSDirHandle } from "../../../brain/wissen/services/VaultSync";
 import {
+  baueDatenpaket,
   exportiereDatenpaket,
   ladeDatenpaketHerunter,
   ladeExportOrdner,
@@ -19,6 +20,13 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
   const [mitFinanzen, setMitFinanzen] = useState(false);
   const [mitGesundheit, setMitGesundheit] = useState(false);
   const unterstuetzt = fsUnterstuetzt();
+
+  // 📋 500er #433: Vorschau — WAS ginge raus, mit Größe je Datei.
+  const vorschau = useMemo(() => {
+    const dateien = baueDatenpaket(db, { mitFinanzen, mitGesundheit });
+    const gesamt = dateien.reduce((s, d) => s + d.inhalt.length, 0);
+    return { dateien, gesamtKb: gesamt / 1024 };
+  }, [db, mitFinanzen, mitGesundheit]);
 
   useEffect(() => {
     if (!unterstuetzt) return;
@@ -68,6 +76,20 @@ export function DatenpaketExport({ showToast }: { showToast: (msg: string) => vo
           Gesundheit mitnehmen (sensibel)
         </label>
       </div>
+      {/* 📋 500er #433: Bereichs-Checkliste mit KB je Datei */}
+      <details data-e2e="datenpaket-vorschau" style={{ marginBottom: 8, fontSize: 12 }}>
+        <summary style={{ cursor: "pointer" }}>
+          📋 {vorschau.dateien.length} Dateien · {vorschau.gesamtKb.toFixed(0)} KB gesamt — was genau geht raus?
+        </summary>
+        <div style={{ marginTop: 6, display: "flex", flexDirection: "column", gap: 3, maxWidth: 420 }}>
+          {vorschau.dateien.map((d) => (
+            <div key={d.pfad} style={{ display: "flex", justifyContent: "space-between", fontFamily: "ui-monospace, monospace", fontSize: 11.5 }}>
+              <span style={{ opacity: 0.8 }}>{d.pfad}</span>
+              <span style={{ opacity: 0.55 }}>{(d.inhalt.length / 1024).toFixed(1)} KB</span>
+            </div>
+          ))}
+        </div>
+      </details>
       {unterstuetzt ? (
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           {handle ? (

@@ -48,12 +48,12 @@
 37. ⚡ Favoriten-Reihe: Drag-Sortierung (heute Stern-Reihenfolge fix) ✅ TC-W2
 38. ⚡ Icon-only-Sidebar-Modus (schmal) für kleine Laptops ✅ existiert (is-collapsed blendet Labels aus)
 39. ⚡ aria-current an aktiver Nav (Screenreader) ✅ W2
-40. 🏗 Modul-Manager: Nutzung-Statistik je Tab (öffnungen/Woche) als Ausblende-Hilfe
+40. 🏗 Modul-Manager: Nutzung-Statistik je Tab (öffnungen/Woche) als Ausblende-Hilfe ✅ TC-W7
 41. ⚡ 404-Tab-Fallback: freundliche „Gibt's nicht mehr"-Karte + Home-Link ✅ W2
 42. ⚡ Fenstertitel je Tab („RED · Lexis") ✅ W2
 43. ⚡ Escape schließt oberstes Panel/Detail konsistent überall
 44. 🏗 Kontext-Sidebar rechts: „Verwandt hier" (Universum-Quellen) je aktivem Tab
-45. ⚡ Externe Links: einheitliches ↗-Icon + rel=noopener-Audit
+45. ⚡ Externe Links: einheitliches ↗-Icon + rel=noopener-Audit ✅ Audit TC-W7 (alle target=_blank haben rel=noopener)
 46. ⚡ Lange Listen: „Nach oben"-Knopf ab 2 Bildschirmen ✅ W2
 47. 🏗 Globale Undo-Snackbar für die 7 Papierkorb-Typen („Rückgängig" 5 s)
 48. ⚡ Domänen-Home: Kacheln zeigen Live-Zahl (7 Notizen heute …) ✅ existiert (Phase 6: spaceLiveStatus + Overview-Stats)
@@ -473,7 +473,7 @@
 430. ⚡ localStorage-Füllstand-Ampel im Leistungs-Monitor prominenter ✅ TC-W3
 431. 🏗 IDB-Migration Stufe 2: größte Bereiche (Notizen-Inhalte) optional in IDB (Opt-in, reversibel)
 432. ⚡ Schema-Version im Über-Dialog anzeigen ✅ W9 (Versions-Fuß)
-433. ⚡ Datenpaket: Bereichs-Checkliste mit Größen (KB je Datei)
+433. ⚡ Datenpaket: Bereichs-Checkliste mit Größen (KB je Datei) ✅ TC-W7
 434. 🏗 Verschlüsselter Voll-Export (Passwort → AES-GCM, wie Tresor-Muster) als EINE .redbackup-Datei
 435. ⚡ Import .redbackup mit Vorschau + Merge/Ersetzen-Wahl
 436. ⚡ Tresor: Auto-Lock-Timer einstellbar ✅prüfen
@@ -484,7 +484,7 @@
 441. ⚡ Panik-Taste: Intima+Tagebuch sofort sperren (ein Klick)
 442. ⚡ Cloud-Sync-Status: letzter Push/Pull-Zeitstempel sichtbar ✅prüfen
 443. 🏗 Konflikt-Strategie-Anzeige beim Cloud-Sync (wer gewann)
-444. ⚡ Gerät-Name für Sync-Logs (frei benennbar)
+444. ⚡ Gerät-Name für Sync-Logs (frei benennbar) ✅ TC-W7
 445. ⚡ Datenschutz-Seite: „Was verlässt das Gerät wann" tabellarisch ✅ausbauen
 446. 🏗 Session-Export für Umzug: QR-Serie? → nein (Größe); stattdessen Datei+Anleitung
 447. ⚡ Fehler-Log: Export-Knopf (für Bug-Reports an sich selbst) ✅ W9

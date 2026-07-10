@@ -41,6 +41,8 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
   const [db, update] = useDB();
   const [snaps, setSnaps] = useState<Omit<AutoSnapshot, "daten">[]>([]);
   const [probe, setProbe] = useState<Probe | null>(null);
+  // 🏷 500er #444: frei benennbarer Gerätename (fließt in Backup-Dateinamen).
+  const [geraet, setGeraet] = useState(() => localStorage.getItem("redOs.geraetName") ?? "");
   useEffect(() => { void listeSnapshots().then(setSnaps); }, []);
   const letztes = db.settings.lastBackup;
   const tage = letztes ? Math.floor((Date.now() - Date.parse(letztes)) / 86_400_000) : null;
@@ -121,6 +123,21 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
           </div>
         </div>
       )}
+      {/* 🏷 500er #444: Gerätename für Backup-Dateinamen */}
+      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, fontSize: 11 }}>
+        <span style={{ opacity: 0.55 }}>🏷 Gerätename:</span>
+        <input
+          value={geraet}
+          aria-label="Gerätename für Backups"
+          placeholder="z. B. laptop, handy"
+          onChange={(e) => {
+            setGeraet(e.target.value);
+            try { localStorage.setItem("redOs.geraetName", e.target.value); } catch { /* egal */ }
+          }}
+          style={{ fontSize: 11, padding: "2px 8px", width: 140 }}
+        />
+        <span style={{ opacity: 0.4 }}>→ steht im Backup-Dateinamen</span>
+      </div>
       <div style={{ fontSize: 10.5, opacity: 0.45, marginTop: 6 }}>
         Tresor-Einträge bleiben im Backup verschlüsselt; der Master-Schlüssel ist nie enthalten.
       </div>

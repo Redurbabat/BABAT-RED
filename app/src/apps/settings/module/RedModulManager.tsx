@@ -3,6 +3,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { DOMAINS } from "../../../registry/navigationRegistry";
 import { modulSichtbar, setzeModulSichtbar, istGeschuetzt, alleFlagsZuruecksetzen, anzahlAusgeblendet } from "./services/ModulFlagService";
 import { istFavorit, toggleFavorit } from "../../../settings/favoriten";
+import { tabNutzungDieseWoche } from "../../../app/zuletztTabs";
 
 const AKZENT = "#94a3b8";
 
@@ -10,6 +11,7 @@ export function RedModulManager({ showToast }: { showToast: (m: string) => void 
   const [stand, setStand] = useState(0); // Re-Read nach Toggle
   void stand;
   const ausgeblendet = anzahlAusgeblendet();
+  const nutzung = tabNutzungDieseWoche(); // 📊 500er #40: Ausblende-Hilfe
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -41,6 +43,10 @@ export function RedModulManager({ showToast }: { showToast: (m: string) => void 
                       <input type="checkbox" checked={an} disabled={fix}
                         onChange={() => { setzeModulSichtbar(m.tab, !an); setStand((s) => s + 1); }} />
                       <span style={{ flex: 1 }}>{m.icon} {m.label}</span>
+                      {/* 📊 500er #40: Öffnungen diese Woche als Ausblende-Hilfe */}
+                      <span data-e2e="tab-nutzung" style={{ fontSize: 10, opacity: (nutzung[m.tab] ?? 0) > 0 ? 0.7 : 0.35, whiteSpace: "nowrap" }}>
+                        {nutzung[m.tab] ?? 0}×/Wo
+                      </span>
                       {fix && <span style={{ fontSize: 10, opacity: 0.7 }}>(Kern)</span>}
                       <button aria-label={`Favorit ${m.label}`} onClick={(e) => { e.preventDefault(); if (!toggleFavorit(m.tab)) showToast("Maximal 8 Favoriten"); setStand((s) => s + 1); }}
                         style={{ background: "none", border: "none", cursor: "pointer", fontSize: 13, opacity: istFavorit(m.tab) ? 1 : 0.3 }}>⭐</button>
