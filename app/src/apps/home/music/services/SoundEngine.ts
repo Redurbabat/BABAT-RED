@@ -37,6 +37,8 @@ export interface SoundStatus {
   autoPausiert: boolean; // #42: durch eine Karteikarten-Frage pausiert
   sleepBis: number | null; // #9: ms-Epoch, wann der Sleep-Timer stoppt
   lautstaerke: number; // 0..1
+  /** #46: Lern-Zyklus (Arbeit mit Klang → Pause in Stille), null = kein Zyklus. */
+  zyklus: { phase: "arbeit" | "pause"; runde: number; runden: number; bis: number } | null;
 }
 
 type Listener = (s: SoundStatus) => void;
@@ -45,10 +47,11 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let analyserNode: AnalyserNode | null = null;
 let aktiveNodes: { stop: () => void } | null = null;
-let status: SoundStatus = { klang: null, spielt: false, autoPausiert: false, sleepBis: null, lautstaerke: 0.6 };
+let status: SoundStatus = { klang: null, spielt: false, autoPausiert: false, sleepBis: null, lautstaerke: 0.6, zyklus: null };
 const listeners = new Set<Listener>();
 let sleepTimer: ReturnType<typeof setTimeout> | null = null;
 let minutenTimer: ReturnType<typeof setInterval> | null = null;
+let zyklusTimer: ReturnType<typeof setTimeout> | null = null;
 
 function melde() {
   const snap = { ...status };
@@ -238,10 +241,48 @@ export function stoppe() {
   aktiveNodes?.stop();
   aktiveNodes = null;
   if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
+  if (zyklusTimer) { clearTimeout(zyklusTimer); zyklusTimer = null; }
   stoppeMinutenzaehler();
-  status = { ...status, klang: null, spielt: false, autoPausiert: false, sleepBis: null };
+  status = { ...status, klang: null, spielt: false, autoPausiert: false, sleepBis: null, zyklus: null };
   setzeMediaSession(null);
   melde();
+}
+
+/* ===== #46 Lern-Zyklus: Arbeit mit Klang → Pause in STILLE → nächste Runde.
+ * Die Stille ist bewusst Teil des Lernens (Konsolidierung); am Ende der letzten
+ * Runde blendet die Musik aus (#47 — das Signal, dass die Session vorbei ist). */
+export function starteZyklus(id: KlangId, arbeitMin: number, pauseMin: number, runden: number) {
+  if (zyklusTimer) { clearTimeout(zyklusTimer); zyklusTimer = null; }
+  setzeSleep(0); // Zyklus ersetzt den einfachen Sleep-Timer
+  spiele(id);
+  const arbeitMs = Math.max(5_000, arbeitMin * 60_000);
+  const pauseMs = Math.max(3_000, pauseMin * 60_000);
+  let runde = 1;
+
+  const arbeitsPhase = () => {
+    status = { ...status, zyklus: { phase: "arbeit", runde, runden, bis: Date.now() + arbeitMs } };
+    if (!status.spielt && status.klang) weiter();
+    melde();
+    zyklusTimer = setTimeout(() => {
+      if (runde >= runden) {
+        rampe(0.0001, 5); // Abschluss-Signal: ausblenden
+        zyklusTimer = setTimeout(() => stoppe(), 5200);
+        return;
+      }
+      pausenPhase();
+    }, arbeitMs);
+  };
+  const pausenPhase = () => {
+    status = { ...status, zyklus: { phase: "pause", runde, runden, bis: Date.now() + pauseMs } };
+    if (status.spielt) pausiere();
+    status = { ...status, zyklus: { phase: "pause", runde, runden, bis: Date.now() + pauseMs } };
+    melde();
+    zyklusTimer = setTimeout(() => {
+      runde++;
+      arbeitsPhase();
+    }, pauseMs);
+  };
+  arbeitsPhase();
 }
 
 /** Lautstärke 0..1 (#3) — wirkt sofort, wird vom Aufrufer in redOs persistiert. */
@@ -285,8 +326,8 @@ function stoppeMinutenzaehler() {
 
 /* Debug-Handle für E2E (Projekt-Muster __uniGraph/__redRealm). */
 declare global {
-  interface Window { __redSound?: { status: () => SoundStatus; spiele: (id: KlangId) => void; stoppe: () => void; setzeFrageAktiv: (a: boolean) => void } }
+  interface Window { __redSound?: { status: () => SoundStatus; spiele: (id: KlangId) => void; stoppe: () => void; setzeFrageAktiv: (a: boolean) => void; starteZyklus: (id: KlangId, a: number, p: number, r: number) => void } }
 }
 if (typeof window !== "undefined") {
-  window.__redSound = { status: soundStatus, spiele, stoppe, setzeFrageAktiv };
+  window.__redSound = { status: soundStatus, spiele, stoppe, setzeFrageAktiv, starteZyklus };
 }

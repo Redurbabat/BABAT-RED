@@ -69,22 +69,22 @@ Nach Block 1–4 pro Session 3–5 umsetzen. Reihenfolge nach ⭐.
   teilen (Link) · 37 Offline-Merkliste · 38 Genre-Wolke · 39 Jahres-Rückblick · 40 Playlist-Ordner.
 - **Lernen & Fokus-Bezug (41–55) — Alleinstellungsmerkmal:** 41⭐ Lern-Modus ✅ W1 (Klang + Timer zusammen) · 42⭐ **Musik pausiert automatisch bei der Karteikarten-Frage** ✅ W1 (Recall) ·
   43 Konzentrations-Sounds ✅ W1 (5 Klangwelten, lokal synthetisiert = lizenzfrei) · 44 Gym-Playlist startet mit
-  Trainings-Log · 45 „Deep Work"-Timer mit Musik · 46 Stille-Phasen zwischen Lernblöcken ·
+  Trainings-Log · 45 „Deep Work"-Timer mit Musik · 46 Stille-Phasen zwischen Lernblöcken ✅ W2 (Lern-Zyklus 4×Arbeit+Stille) ·
   47 Musik-Lautstärke sinkt bei Timer-Ende (Signal) ✅ W1 · 48 Lieblingssong als Belohnung nach Lernziel ·
   49 BPM-Match zum Lerntempo · 50 Kein-Text-Musik-Filter · 51 Fokus-Statistik ✅ W1 (Min/Tag + 7-Tage-Balken) · 52 „Baustellen-Radio" (Dauer-Playlist für die Arbeit) · 53 Wecker mit Lieblingssong ·
   54 Cooldown-Playlist nach Gym · 55 Musik-Streak ✅ W1.
 - **Design & 3D-Visualisierung (56–75):** 56⭐ Audio-Visualizer ✅ W1 (Balken, Web Audio) · 57⭐ pulsierende Kugel ✅ W1 (Canvas-2D-3D-Look, kein three.js) · 58 Cover-Farben färben das UI · 59 Vinyl-Platte dreht
   sich · 60 Wellenform · 61 Partikel-Feld reagiert auf Bass · 62 Ambient-Hintergrund pulsiert im
-  Takt · 63 Fullscreen-Visualizer · 64 Equalizer-Anzeige · 65 3D-Tunnel-Visualizer · 66 Cover als
+  Takt · 63 Fullscreen-Visualizer ✅ W2 · 64 Equalizer-Anzeige ✅ W2 (10 Bänder+Peak-Hold) · 65 3D-Tunnel-Visualizer · 66 Cover als
   3D-Karte mit Tilt · 67 Beat-synchrone Glow-Effekte im ganzen OS · 68 Nacht-/Tag-Visualizer-Themes ·
   69 Minimal-Modus · 70 Lyrics-Ansicht (nur offizielle API-Lyrics; kein manuelles Kopieren) ·
   71 Album-Wand · 72 Retro-Kassetten-Skin · 73 Spektrum-Analyzer 3D · 74 Visualizer reagiert auf
-  Mikrofon (Ambient) · 75 Screensaver-Modus.
+  Mikrofon (Ambient) · 75 Screensaver-Modus ✅ W2 (mit Uhr).
 - **Automation & AI (76–90):** 76 Tageszeit-Playlist · 77 Wetter-Playlist · 78 Auto-Play zur
   Morgenroutine · 79 AI-Stimmungs-DJ · 80 Playlist aus Text-Prompt (Spotify-Recommendations) ·
   81 Auto-Pause bei Anruf/Benachrichtigung · 82 „Weitermachen wo aufgehört" · 83 Höranalyse ·
   84 Wochenreport Musik im Wochenfilm · 85 Smart-Vorschlag beim App-Start · 86 Gym-Erkennung →
-  Gym-Playlist · 87 Konzentrations-Score mit/ohne Musik · 88 Auto-Lautstärke je Tageszeit ·
+  Gym-Playlist · 87 Konzentrations-Score mit/ohne Musik · 88 Auto-Lautstärke je Tageszeit ✅ W2 (Opt-in, 21–7 Uhr) ·
   89 „Entdeckung der Woche" · 90 Playlist-Cleanup-Vorschlag.
 - **Komfort & PWA (91–100):** 91 Offline-Player-UI · 92 Sperrbildschirm-Steuerung (Media Session API) ✅ W1 · 93 Auto-Reconnect · 94 Datensparmodus · 95 Mehrere Geräte (welches spielt gerade) ·
   96 Wiedergabe-Übergabe Handy↔Laptop · 97 Barrierefrei · 98 Einhand-Modus · 99 Home-Dashboard-Widget ·

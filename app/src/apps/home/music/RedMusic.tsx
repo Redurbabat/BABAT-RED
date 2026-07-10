@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { leseMusic, setzeLautstaerkeDb, setzeKlangDb, setzeAutoPauseKarten } from "./services/MusicService";
+import { leseMusic, setzeLautstaerkeDb, setzeKlangDb, setzeAutoPauseKarten, setzeNachtLeiser, nachtFaktor } from "./services/MusicService";
 import {
-  KLANGWELTEN, spiele, pausiere, weiter, stoppe, setzeSleep, setzeLautstaerke,
+  KLANGWELTEN, spiele, pausiere, weiter, stoppe, setzeSleep, setzeLautstaerke, starteZyklus,
   subscribe, type SoundStatus, type KlangId,
 } from "./services/SoundEngine";
 import { fokusMinutenHeute, musikStreak, fokusWoche } from "./services/FokusStatistik";
@@ -51,13 +51,27 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
 
   const starteKlang = (id: KlangId) => {
     spiele(id);
+    // #88: abends leiser starten (Opt-in) — wirkt nur auf die Engine, der
+    // gemerkte Slider-Wert bleibt unverändert.
+    if (m.nachtLeiser) {
+      const f = nachtFaktor(new Date().getHours());
+      if (f < 1) { setzeLautstaerke(((typeof m.lautstaerke === "number" ? m.lautstaerke : 60) / 100) * f); showToast("🌙 Nacht: leiser gestartet"); }
+    }
     update(setzeKlangDb(id));
   };
 
   // #41 Lern-Modus: Klang + Timer zusammen; am Ende blendet die Musik aus (#47 = Signal).
+  // #46: optional mit Stille-Pausen (Arbeit mit Klang → Pause in Stille → nächste Runde).
   const [lernMin, setLernMin] = useState(25);
+  const [mitPausen, setMitPausen] = useState(false);
   const starteLernModus = () => {
     const id = (m.klang as KlangId) || "regen";
+    if (mitPausen) {
+      starteZyklus(id, lernMin, 5, 4);
+      update(setzeKlangDb(id));
+      showToast(`📚 Lern-Zyklus: 4 × ${lernMin} Min ${KLANGWELTEN.find((k) => k.id === id)?.name ?? "Klang"} + 5 Min Stille`);
+      return;
+    }
     starteKlang(id);
     setzeSleep(lernMin);
     showToast(`📚 Lern-Modus: ${lernMin} Min ${KLANGWELTEN.find((k) => k.id === id)?.name ?? "Klang"} — Ausblenden ist dein Signal`);
@@ -153,9 +167,22 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
             <button className="wow-btn" data-lernmodus="1" onClick={starteLernModus}>▶ Lern-Modus starten</button>
             <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => onNavigate("fokus")}>🍅 Fokus-Modul öffnen</button>
           </div>
+          {s?.zyklus && (
+            <div className="wow-chip" data-e2e="zyklus-anzeige" style={{ marginTop: 8, fontSize: 11 }}>
+              {s.zyklus.phase === "arbeit" ? "🔊 Arbeit" : "🤫 Stille-Pause"} · Runde {s.zyklus.runde}/{s.zyklus.runden} · bis {new Date(s.zyklus.bis).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}
+            </div>
+          )}
           <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, marginTop: 10, cursor: "pointer" }}>
+            <input type="checkbox" data-e2e="mit-pausen" checked={mitPausen} onChange={(e) => setMitPausen(e.target.checked)} />
+            🤫 Mit Stille-Pausen (4 Runden à {lernMin} Min Klang + 5 Min Stille) — Pausen festigen das Gelernte
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, marginTop: 6, cursor: "pointer" }}>
             <input type="checkbox" checked={m.autoPauseKarten !== false} onChange={(e) => update(setzeAutoPauseKarten(e.target.checked))} />
             🃏 Musik pausiert automatisch bei der Karteikarten-Frage (Recall) — aktives Erinnern in Stille
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, marginTop: 6, cursor: "pointer" }}>
+            <input type="checkbox" data-e2e="nacht-leiser" checked={!!m.nachtLeiser} onChange={(e) => update(setzeNachtLeiser(e.target.checked))} />
+            🌙 Abends automatisch leiser starten (21–7 Uhr: 70 % der Lautstärke)
           </label>
         </div>
 

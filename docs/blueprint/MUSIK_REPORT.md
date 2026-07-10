@@ -47,6 +47,21 @@ Modul: **`apps/home/music/`** · Tab `music` (home-Domäne) · Akzent `#1ed760` 
 - Verifiziert: tsc/oxlint/build grün, **E2E 13/13** (Engine spielt, Mini-Player überlebt
   Modul-Wechsel, Auto-Pause im echten Recall-Flow, Lautstärke persistiert), sw.js v121.
 
+### ✅ Welle 2 aus Block 5 — 5 weitere keylose Ideen
+- **#46 Stille-Phasen zwischen Lernblöcken**: `starteZyklus()` in der SoundEngine —
+  echte Lern-Zyklen (Arbeit MIT Klang → Pause in STILLE → nächste Runde, 4 Runden,
+  am Ende Ausblende-Signal #47). UI: „Mit Stille-Pausen"-Schalter im Lern-Modus,
+  Phasen-Anzeige (🔊 Arbeit / 🤫 Pause · Runde x/4) in Lern-Karte UND Mini-Player.
+- **#63 Fullscreen-Visualizer + #75 Screensaver** (mit grosser Uhr): EIN Overlay
+  (`VollbildVisualizer` in SoundVisualizer.tsx), Fullscreen-API mit Fallback,
+  Esc/Klick schliesst. Zeichen-Logik EINMAL in `visualizerDraw.ts` (Hook
+  `useVisualizerCanvas` — Panel/Vollbild/Screensaver teilen denselben Loop).
+- **#64 Equalizer-Anzeige**: 3. Visualizer-Modus — 10 Bänder mit Peak-Hold-Linien.
+- **#88 Auto-Lautstärke je Tageszeit**: Opt-in-Schalter (Standard AUS) — 21–7 Uhr
+  startet der Klang mit 70 % (`nachtFaktor()`, Slider-Wert bleibt unangetastet).
+- Schema additiv: `music.nachtLeiser?`. E2E 13/13 (echter Zyklus-Durchlauf mit
+  Kurzzeiten: Arbeit→Stille→Runde 2→Auto-Stopp; Overlay auf/zu; Persistenz).
+
 ### ⏳ Block 2 — Spotify (offen)
 OAuth-PKCE-Login, Playlists laden, Web Playback SDK (Play/Pause/Skip/Cover/Fortschritt/Lautstärke),
 „kein Premium"→30-s-Vorschau-Fallback. Braucht `VITE_SPOTIFY_CLIENT_ID` + Redirect-URI beim Nutzer.

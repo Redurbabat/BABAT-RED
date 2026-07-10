@@ -458,6 +458,8 @@ export interface MusicState {
   klang?: string; // zuletzt gewählte Klangwelt (SoundEngine)
   autoPauseKarten?: boolean; // #42: Musik pausiert bei Karteikarten-Frage (Standard AN)
   fokusMinuten?: Record<string, number>; // #51: ISO-Datum → Minuten mit Lern-Klang (Kappe ~180 Tage)
+  /* 🎵 Welle 2 (additiv): */
+  nachtLeiser?: boolean; // #88: abends (21–7 Uhr) leiser starten — Opt-in, Standard AUS
 }
 
 export interface RedOs {
