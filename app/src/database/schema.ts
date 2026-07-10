@@ -199,6 +199,9 @@ export interface Flashcard {
   fsrsD?: number; // Difficulty 1..10
   fsrsFaellig?: string; // ISO-Datum der nächsten FSRS-Wiederholung
   fsrsWdh?: number; // Anzahl FSRS-Reviews
+  /* 500er #177/#193 — optional, additiv */
+  emoji?: string; // Bild-Emoji als Gedächtnisanker (Muster LX-037)
+  tags?: string[]; // freie Tags quer zu Fächern
 }
 
 /* ===== RED OS: Wissen (Knowledge Space) ===== */

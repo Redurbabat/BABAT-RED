@@ -5,6 +5,17 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 28 „Karten-Ausbau" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🃏 Anki-Import** für Lernkarten: Anki-TXT-Export einlesen (HTML/[sound:]/
+  Cloze gesäubert, Duplikate übersprungen — gleiche Engine wie der Lexis-Import).
+- **🏆 Gemeistert-Archiv:** Karten mit Stabilität/Intervall ≥ 60 Tagen wandern
+  automatisch aus der aktiven Liste in ein aufklappbares Archiv.
+- **🏷 Tags an Karten** (quer zu Fächern) + Tag-Filter-Chips, nachträglich editierbar.
+- **💡 Bild-Emoji** als Gedächtnisanker je Karte (Formular + nachträglich), groß
+  auf der Kartenvorderseite.
+- **📝 Markdown light** auf der Rückseite: **fett** und „- "-Listen werden gerendert.
+
 ## 500er-Welle 27 „Schule-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🕐 Stundenplan:** der heutige Tag ist hervorgehoben („· heute") und die

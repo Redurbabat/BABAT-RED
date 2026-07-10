@@ -197,7 +197,7 @@
 
 ## H · Recall & Karten (176–200)
 176. ⚡ Karten-Editor: Vorder/Rückseite tauschen-Knopf ✅ W10
-177. ⚡ Bild-Emoji auch an Flashcards (Muster LX-037)
+177. ⚡ Bild-Emoji auch an Flashcards (Muster LX-037) ✅ W28
 178. ⚡ Deck-Ansicht: Fach-Farbleiste an jeder Karte ✅ W26
 179. 🏗 Cloze-Karten (Lücken in der Front) — Renderer klein halten
 180. ⚡ Karten-Duplikatsprüfung beim Anlegen (front-Gleichheit) ✅ W10
@@ -209,14 +209,14 @@
 186. ⚡ FSRS-Parameter-Anzeige „ehrlich" (S/D je Karte im Detail) ✅ W26
 187. ⚡ Schwerste-Karten-Liste (niedrigste Stabilität) ✅ W10
 188. 🏗 Karten-Bibliothek v2: 200 neue NIN/ABU-Karten kuratieren
-189. ⚡ Import Anki-TXT auch für Flashcards (Weiche existiert für Lexis)
+189. ⚡ Import Anki-TXT auch für Flashcards (Weiche existiert für Lexis) ✅ W28
 190. ⚡ Karten drucken (md/Print-CSS zweispaltig)
 191. 🏗 Lernpartner-Modus: Karte vorlesen lassen, mündlich antworten, selbst bewerten
-192. ⚡ Archiv für gemeisterte Karten (ausblenden ab Stabilität X)
-193. ⚡ Tags an Karten (quer zu Fächern)
+192. ⚡ Archiv für gemeisterte Karten (ausblenden ab Stabilität X) ✅ W28
+193. ⚡ Tags an Karten (quer zu Fächern) ✅ W28
 194. 🏗 Karten-Statistik je Fach (Retention-% ehrlich)
 195. ⚡ Zufalls-Reihenfolge-Toggle (heute fix) ✅ W26
-196. ⚡ Rückseite: Markdown light (fett/Listen) rendern
+196. ⚡ Rückseite: Markdown light (fett/Listen) rendern ✅ W28
 197. 🏗 Karten-Sets exportier-/importierbar (JSON, Dedupe)
 198. ⚡ „Karte später"-Knopf (ans Session-Ende schieben) ✅ W10
 199. 🔮 Sprach-Antwort-Modus (STT-Vergleich, Sidecar)

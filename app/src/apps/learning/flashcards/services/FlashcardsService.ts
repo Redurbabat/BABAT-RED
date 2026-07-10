@@ -1,10 +1,15 @@
-import type { DB } from "../../../../database/schema";
+import type { DB, Flashcard } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import type { KartenPaket } from "../data/kartenBibliothek";
+import { ankiFeld, istAnkiTxt } from "../../lexisstats/services/LexisCsvService";
 
-export function addFlashcard(front: string, back: string) {
+export function addFlashcard(front: string, back: string, emoji = "", tags: string[] = []) {
   return (db: DB) => {
-    db.flashcards.push({ id: uid(), fachId: "", front, back });
+    db.flashcards.push({
+      id: uid(), fachId: "", front, back,
+      ...(emoji ? { emoji } : {}),
+      ...(tags.length ? { tags: tags.map((t) => t.trim().toLowerCase()).filter(Boolean) } : {}),
+    });
   };
 }
 
@@ -23,6 +28,50 @@ export function tauscheFlashcard(id: string) {
     k.front = k.back;
     k.back = front;
   };
+}
+
+/** 500er #177: Bild-Emoji als Gedächtnisanker setzen/entfernen. */
+export function setzeKartenEmoji(id: string, emoji: string) {
+  return (db: DB) => {
+    const k = db.flashcards.find((c) => c.id === id);
+    if (k) k.emoji = emoji;
+  };
+}
+
+/** 500er #193: freie Tags (quer zu Fächern) setzen — dedupliziert, kleingeschrieben. */
+export function setzeKartenTags(id: string, tags: string[]) {
+  return (db: DB) => {
+    const k = db.flashcards.find((c) => c.id === id);
+    if (k) k.tags = [...new Set(tags.map((t) => t.trim().toLowerCase()).filter(Boolean))];
+  };
+}
+
+/** 500er #192: gemeistert = FSRS-Stabilität ODER SM-2-Intervall ≥ 60 Tage. */
+export const GEMEISTERT_TAGE = 60;
+export function istGemeistert(k: Flashcard): boolean {
+  return (k.fsrsS ?? 0) >= GEMEISTERT_TAGE || (k.srsIntervall ?? 0) >= GEMEISTERT_TAGE;
+}
+
+/* ---------- 🃏 Anki-TXT-Import (500er #189) ----------
+ * Gleicher Weg wie der Lexis-Import (LX-075): Anki → Exportieren →
+ * „Notizen im Klartext (.txt)". Duplikatsicher über die Vorderseite. */
+export { istAnkiTxt };
+export function importiereAnkiKarten(text: string, fachId: string): { mutator: (db: DB) => void; gelesen: number } {
+  const zeilen = text.split(/\r?\n/)
+    .filter((z) => z.trim() && !z.startsWith("#"))
+    .map((z) => z.split("\t").map(ankiFeld))
+    .filter((f) => f[0] && f[1])
+    .slice(0, 500);
+  if (!zeilen.length) throw new Error("Keine Anki-Zeilen gefunden (erwartet: Tab-getrennt, Feld 1 = Frage, Feld 2 = Antwort)");
+  const mutator = (db: DB) => {
+    const fronts = new Set(db.flashcards.map((c) => c.front.trim().toLowerCase()));
+    for (const f of zeilen) {
+      if (fronts.has(f[0].trim().toLowerCase())) continue;
+      db.flashcards.push({ id: uid(), fachId, front: f[0], back: f[1] });
+      fronts.add(f[0].trim().toLowerCase());
+    }
+  };
+  return { mutator, gelesen: zeilen.length };
 }
 
 /** Duplikat-Check für die Anlage (500er #180): gleiche Vorderseite (normalisiert). */
