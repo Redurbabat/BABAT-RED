@@ -196,6 +196,10 @@ export interface Flashcard {
   fachId: string;
   front: string;
   back: string;
+  /** 500er #177: Bild-Emoji als Gedächtnisanker (additiv). */
+  emoji?: string;
+  /** 500er #193: Tags quer zu Fächern (additiv). */
+  tags?: string[];
   /* SM-2 Spaced Repetition (RED OS Lernen) — optional, additiv */
   srsFaellig?: string; // ISO-Datum der nächsten Wiederholung
   srsIntervall?: number; // Tage
@@ -207,9 +211,6 @@ export interface Flashcard {
   fsrsD?: number; // Difficulty 1..10
   fsrsFaellig?: string; // ISO-Datum der nächsten FSRS-Wiederholung
   fsrsWdh?: number; // Anzahl FSRS-Reviews
-  /* 500er #177/#193 — optional, additiv */
-  emoji?: string; // Bild-Emoji als Gedächtnisanker (Muster LX-037)
-  tags?: string[]; // freie Tags quer zu Fächern
 }
 
 /* ===== RED OS: Wissen (Knowledge Space) ===== */
@@ -645,6 +646,8 @@ export interface LexisGraphNode {
   ref?: { art: "wort" | "grammatik" | "pruefung"; refId: string };
   /** Ziel-Datum für Lernziel-Knoten (ISO, LX-084, additiv). */
   zielDatum?: string;
+  /** Mastery-Verlauf: letzte 5 Änderungen (500er #119, additiv). */
+  verlauf?: { t: string; m: number }[];
   createdAt: string;
   updatedAt: string;
 }
@@ -816,6 +819,8 @@ export interface LexisWort {
   herkunft?: string;
   /** Merk-Emoji (LX-037, additiv — visuelles Gedächtnis, max 2 Zeichen). */
   emoji?: string;
+  /** 500er #99: manuell als Härtefall markiert (Extra-Drill, additiv). */
+  drill?: boolean;
   /** 🔬 Sprachlabor (Vision 2.0): kuratierte Relationen — nur wo gesichert. */
   synonyme?: string[];
   antonyme?: string[];
@@ -942,6 +947,8 @@ export interface LexisState {
   pruefungen?: LexisPruefungErgebnis[];
   /** ✍️ Schreiben: eigene freie Texte (additiv, gekappt auf 100). */
   texte?: LexisText[];
+  /** 500er #74: frei gewählte Emojis je Thema (Thema-Name → Emoji, additiv). */
+  themaEmojis?: Record<string, string>;
 }
 
 /* ===== 🏗 RED Creator Studio ===== */
@@ -1332,6 +1339,10 @@ export interface Fach {
   wunschnote: string;
   zeugnisziel: string;
   zeugnisAnzahl: number;
+  /** 500er #167: archiviert statt gelöscht (additiv). */
+  archiviert?: boolean;
+  /** 500er #159: verpasste Lektionen (additiv). */
+  absenzen?: { id: string; datum: string; grund?: string }[];
 }
 
 export interface StundenplanEintrag {

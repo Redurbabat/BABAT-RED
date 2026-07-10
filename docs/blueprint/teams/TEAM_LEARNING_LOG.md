@@ -1,0 +1,117 @@
+# TEAM LEARNING — Zähl-Log (Ziel ≥ 400)
+
+> 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
+> Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
+
+## Zähler: 110
+
+1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
+2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
+3. TL-W1 · #106 · Lern-Graph: 🎨 Knoten-Farbe nach Sprache (Toggle, deterministische Sprach-Palette)
+4. TL-W1 · #108 · Lern-Graph: „Warum empfohlen?"-Tooltip an Empfehlungs-Chips (erfüllte Voraussetzungen)
+5. TL-W1 · #109 · Lern-Graph: 📈 Statistik-Karte je Sprache (Knoten/Kanten/gemeistert-%, `graphStatistik`)
+6. TL-W1 · #111 · Lern-Graph: ⏳ Countdown-Badge an Prüfungs-Knoten (Tage bis zur echten Prüfung)
+7. TL-W1 · #112 · Lern-Graph: 🎯 Fokus-Modus — Mini-Karte zeigt nur prerequisite-Kanten
+8. TL-W1 · #117 · Lern-Graph: Suche findet jetzt auch die Knoten-Beschreibung
+9. TL-W1 · #120 · Lern-Graph: 🧩 „lose"-Filter (Knoten ohne jede Kante, zum Aufräumen)
+10. TL-W1 · #122 · Lern-Graph: 🕰 Zuletzt-geändert-Datum im Knoten-Detail (Als-gelernt protokolliert)
+11. TL-W1 · #124 · Lern-Graph: Zyklus-Abweisung sichtbar (Toast statt stillem Ignorieren, `wuerdeZyklusErzeugen`)
+12. TL-W2 · #103 · Mini-Karte: Zoom (Rad/＋/－) + Pan (Ziehen) ab >60 Knoten, ⟲ Reset
+13. TL-W2 · #104 · Mini-Karte: Barycenter-Layout-Pass — deutlich weniger Kanten-Kreuzungen
+14. TL-W2 · #105 · Lern-Graph: 🔗 Kante per 2-Klick ziehen (Verbinde-Modus mit Relations-Wahl + Zyklus-Schutz)
+15. TL-W2 · #107 · Lern-Graph: 📄 Lernpfad-Export als Markdown-Checkliste (abgehakte Bausteine = [x])
+16. TL-W2 · #115 · Lern-Graph: Kante auch im „Schaltet frei"-Panel lösbar (🗑 je Kante)
+17. TL-W2 · #118 · Graph-Quiz: falsche Antwort verlinkt den richtigen Baustein (📌 ansehen)
+18. TL-W3 · #110 · Lern-Graph: 🌱 Türkisch-A1-Seed (12 Knoten, Vokalharmonie/Suffixe zuerst, `seedTuerkisch.ts`)
+19. TL-W3 · #113 · Lern-Graph: 🏁 Wochen-Sprint am Knoten startet echte 7-Tage-Challenge (ChallengeService wiederverwendet)
+20. TL-W3 · #114 · Lern-Graph: 🌱 Seed-Pakete-Übersicht (geladen ✅ / verfügbar ⬜ je Paket, in der Statistik-Karte)
+21. TL-W3 · #116 · Lern-Graph: ⚖️ Import-Konflikt-Ansicht (gleiche Id, anderer Inhalt → je Knoten wählen)
+22. TL-W3 · #119 · Lern-Graph: 📈 Mastery-Verlauf je Knoten (letzte 5 Änderungen, Schema-Feld `verlauf` additiv)
+23. TL-W3 · #121 · Grammatik-Studio: Übungs-Quote hebt die Knoten-Mastery im Lern-Netz (`hebeMastery`, nur anheben)
+24. TL-W3 · #125 · Lern-Graph: 🧪 Schul-Prüfungen einlesen (je Fach ein Thema-Knoten + tests-Kanten, idempotent)
+25. TL-W3 · #123 · Lern-Graph: Community-Seed-Vorstufe — Export trägt Name + Datum (Rest bleibt Future/Entscheid)
+26. TL-W4 · #152 · Schule: 🎯 Noten-Ziel je Fach farbig in der Kachel (Soll vs Ist, grün/gelb/rot)
+27. TL-W4 · #154 · Schule: 🔁 Hausaufgaben-Vorlagen (📌 merken, 1-Klick wieder anlegen +7 Tage, lokal Cap 8)
+28. TL-W4 · #155 · Schule: Stundenplan hebt den heutigen Tag hervor („heute"-Badge + Akzent-Rahmen)
+29. TL-W4 · #156 · Schule: Fach-Farben konsistent an Hausaufgaben- und Prüfungs-Zeilen (Kalender = fremde Domäne, dort offen)
+30. TL-W4 · #157 · Schule: 🃏 „Karten üben" an jeder Prüfung — springt mit Fach-Filter in die Lernkarten (Handoff)
+31. TL-W4 · #158 · Schule: Zielnoten-Schnellchips („Was brauche ich für die 5?" in 1 Klick)
+32. TL-W4 · #160 · Schule: Semester-Archiv — alte Semester eingeklappt, neuestes offen
+33. TL-W4 · #161 · Schule: Prüfung anlegen erzeugt automatisch Erinnerung „Ergebnis nachtragen" (+1 Tag, 17:00)
+34. TL-W4 · #163 · Schule: 🃏 Karten-Anzahl je Fach in der Fach-Kachel
+35. TL-W4 · #164 · Schule: 📅 ICS-Export der anstehenden Prüfungen (ladeIcsHerunter wiederverwendet)
+36. TL-W4 · #165 · Schule: 📄 Eltern/Lehrer-Report als Markdown-Download (Gesamt + je Fach alle Noten)
+37. TL-W4 · #169 · Schule: 🎓 Klausur-Simulation (RED Exam) direkt aus den Prüfungen verlinkt
+38. TL-W4 · #173 · Schule: 🗓 Wochen-Review-Karte am Wochenende (neue Noten, fällige HA, Prüfungen nächste Woche)
+39. TL-W4 · #174 · Schule: Schnitt-Tooltip zeigt die Gewichtungs-Rechnung (Summe ÷ Gewichte, Dispens-Hinweis)
+40. TL-W4 · #175 · Schule: 📥 Noten-Import als Liste (wert;gewichtung;titel;datum — Zeugnis abtippen erspart)
+41. TL-W4 · kuratiert · SchuleView (565 Z.) nach REGEL 33.3 in 3 Dateien aufgeteilt (Noten/Woche/Listen) — nichts entfernt
+42. TL-W4 · kuratiert · Schule: aria-labels + aria-pressed an allen Modus-/Lösch-/Checkbox-Elementen (A11y)
+43. TL-W5 · #159 · Schule: 🚪 Absenzen-Tracker je Fach (Datum + Grund, Schema-Feld additiv)
+44. TL-W5 · #162 · Lernstoff: 🕸 Kapitel als Thema in den Lern-Graph (duplikatsicher)
+45. TL-W5 · #166 · Prüfungs-Coach: letzte Quiz-Quote je Fach ehrlich angezeigt (aus redOs.quizVerlauf)
+46. TL-W5 · #167 · Schule: 📦 Fächer archivieren statt löschen (Noten bleiben, eingeklappte Archiv-Sektion, Selects gefiltert)
+47. TL-W5 · #170 · Schule: Fach-Emoji wählbar (beim Anlegen + nachträglich, Kachel zeigt es)
+48. TL-W5 · #168 · Schule: 🧮 Formel-Sammlung je Fach (#formel-Notizen aus RED Brain, rein lesend)
+49. TL-W5 · #172 · Nav: Hausaufgaben-Fällig-Badge an „Schule & Elektro" (badge?-Muster, additiv)
+50. TL-W6 · #179 · Karten: Cloze-Lücken `{{Wort}}` — verdeckt in der Frage, farbig beim Aufdecken (KartenText.tsx, EIN Renderer)
+51. TL-W6 · #196 · Karten: Rückseite rendert Markdown light (**fett**, - Listen; erst HTML-escaped, kein XSS)
+52. TL-W6 · #182 · Recall: 🔥 Lern-Heatmap eingebettet (LernHeatmap wiederverwendet, EINE Aktivitäts-Quelle)
+53. TL-W6 · #185 · Recall: Ton-Feedback richtig/falsch über redSound (folgt globalem Stil, Standard AUS)
+54. TL-W6 · #186 · Recall: ehrliche FSRS-Parameter je Karte (S/D/Wdh im Karten-Fuß)
+55. TL-W6 · #191 · Recall: 🗣 Lernpartner-Modus — RED liest Frage/Antwort vor, mündlich antworten, selbst bewerten
+56. TL-W6 · #194 · Recall: 📊 Retention-Statistik je Fach (gefestigt-% · Ø Recall · geübt, ehrlich aus FSRS)
+57. TL-W6 · #195 · Recall: 🔀 Zufalls-Reihenfolge-Toggle (deterministisch je Tag über hash — kein Test-Flakern)
+58. TL-W6 · #200 · Recall: 🔥 „Am dringendsten"-Zeile (Fach mit meisten fälligen, 1-Klick-Filter)
+59. TL-W7 · #177 · Karten: 🖼 Emoji-Anker an Flashcards (Anlage-Feld, Deck + Recall zeigen ihn)
+60. TL-W7 · #178 · Karten: Fach-Farbleiste an jeder Karte im Deck (EINE Farbquelle: fach.color)
+61. TL-W7 · #189 · Karten: Anki-TXT-Import (Tab-getrennt, HTML/[sound:]-Strip, Anki-Cloze → RED-Cloze, duplikatsicher)
+62. TL-W7 · #190 · Karten: 🖨 Druckliste als zweispaltige Markdown-Tabelle
+63. TL-W7 · #192 · Karten: 📦 „gefestigte ausblenden" (FSRS-Stabilität ≥ 21 T) — Fokus auf das Unsichere
+64. TL-W7 · #193 · Karten: Tags quer zu Fächern (Anlage + Filter-Chips + Anzeige, Schema additiv)
+65. TL-W7 · #197 · Karten: Set-Export/-Import als JSON (Name+Datum, duplikatsicher über Vorderseite)
+66. TL-W7 · #188 · Karten: Karten-Bibliothek v2 — 213 neue kuratierte NIN/Elektro/ABU/Sicherheit/Berufskunde-Karten (kartenBibliothekV2.ts, additiv in bestehende Fächer)
+67. TL-W8 · #54 · Lexis: 🔡 „ähnlich geschriebene Wörter" auf der Basis-Wortseite (Levenshtein ≤ 2, vorgefiltert, `aehnlicheBasis`)
+68. TL-W8 · #55 · Lexis: Thema umbenennen/zusammenführen im Dossier (`benenneThemaUm`, Wörter bleiben)
+69. TL-W8 · #56 · Lexis: ⚙️ Bulk-Aktion auf alle gefilterten Wörter (Favorit setzen/entfernen, Thema zuweisen)
+70. TL-W8 · #59 · Lexis: 🗣 Aussprache-Feld auch im ➕-Formular für eigene Wörter (addEigenesWort erweitert)
+71. TL-W8 · #64 · Lexis: 🕸 „Im Lern-Netz verbunden"-Chips auf der Wortseite (Graph-Nachbarn des Ref-Knotens)
+72. TL-W8 · #65 · Lexis: 👁 Import-Vorschau (erste 5 erkannte Wortpaare vor dem CSV/Listen-Import)
+73. TL-W8 · #67 · Lexis: Sprachwähler zeigt Fortschritt je Sprache (Wörter · gefestigt, `sprachFortschritt`)
+74. TL-W8 · #72 · Lexis: EN-only-Altbestände im Basis-Lexikon als „nur EN" gekennzeichnet
+75. TL-W9 · #53 · Lexis: 🗓 Wort-des-Tages-Banner im Reader-Bücherregal (Tag-des-Jahres, `wortDesTages`, mit Vorlesen)
+76. TL-W9 · #58 · Lexis: 🎨 Emoji-Vorschlag aus der Übersetzung auf der Wortseite (`emojiVorschlag`, kuratierte Keyword-Map)
+77. TL-W9 · #60 · Lexis: 📖 Beispielsatz „groß lesen" (Serif-Lese-Ansicht des Beispielsatzes auf der Wortseite)
+78. TL-W9 · #73 · Lexis: 🔍 Sammel-Duplikatsprüfer eigene Wörter vs Basis-Lexikon (ehrlicher Hinweis, nichts gelöscht)
+79. TL-W9 · #74 · Lexis: Thema-Emoji frei wählbar (im Dossier, gewinnt vor Lexikon-Fallback; Schema `themaEmojis` additiv)
+80. TL-W10 · #76 · Training: Streak-Ring (heute/Tagesziel + 🔥 Serie) auf dem Session-Vorwahl-Bildschirm
+81. TL-W10 · #80 · Training: 🔊 Audio-first-Toggle — Karte spricht beim Aufdecken automatisch (geräte-lokal)
+82. TL-W10 · #81 · Diktat: Groß/Klein-Abweichung nur als Hinweis, zählt als richtig
+83. TL-W10 · #84 · Hör-Quiz: Wiedergabe-Tempo-Chip (0.75× / 1×) je Frage
+84. TL-W10 · #91 · Training: 🚩 „Fehler melden" → Notiz mit #lexis-fix (neueNotiz wiederverwendet)
+85. TL-W10 · #94 · Lexis-Statistik: FSRS-fällig-Zähler + „mit FSRS geübt" neben SM-2 (Vergleich sichtbar)
+86. TL-W11 · #82 · Satzbau-Puzzle: optionaler Timer-Modus (Gesamtzeit der Runde)
+87. TL-W11 · #85 · Memory: Bestenliste je Thema (Züge + Zeit, lokal) + „Nochmal"-Knopf
+88. TL-W11 · #96 · Training: Verlauf der letzten 10 Sessions (Datum · Quote) auf dem Vorwahl-Bildschirm
+89. TL-W11 · #99 · Lexis: 🔥 Härtefall-Stapel — Wörter manuell markieren (Wortseite) + Status-Filter (Schema `drill` additiv)
+90. TL-W12 · #129 · Reader: 🎯 „üben"-Knopf im Treffer-Panel — Wort übernehmen und direkt ins Lexis-Training
+91. TL-W12 · #130 · Reader: 📥 unbekannte Wörter der Sitzung sammeln → Bulk-Übernahme (Basis-Treffer oder Platzhalter)
+92. TL-W12 · #138 · Reader: 🧩 Lückentext-Modus (jedes 7. bekannte Wort verdeckt, Klick zeigt Lösung)
+93. TL-W12 · #145 · Reader: 📝 „Notiz zum Text" mit [[Wikilink]] auf den Lesetext (Brain-Inbox)
+94. TL-W12 · #146 · Reader: 👀 Vokabel-Vorschau — bis 12 unbekannte Wörter vor dem Lesen anschauen
+95. TL-W13 · #132 · Reader: 4 selbst verfasste B2-Lesetexte (Arbeit & Recht, Gesellschaft, Geschichte, Technik) + B2-Niveaufilter
+96. TL-W13 · #137 · Reader/Statistik: 📖 gelesene Wörter/Woche (LeseStatService, localStorage) in der Lexis-Statistik
+97. TL-W14 · Block 3 · Elektro: 140 MC-Fragen (14 Themen × 10) fachlich geprüft — vollständig & korrekt (CH/NIN, 230/400 V, 50 Hz)
+98. TL-W14 · Block 3 · Elektro: SM-2-Einbindung verifiziert (Theorie + ThemenQuiz übernehmen Karten duplikatsicher)
+99. TL-W14 · Block 3 · Elektro: 🃏 „Alle Elektro-Karten ins SM-2" (Bulk über alle 14 Themen) + 🔁 Fällig-Anzeige im Dashboard
+100. TL-W14 · Block 3 · Nav: Learning-Navigation verifiziert — 4 sichtbare Gruppen (Heute/Schule&Elektro/Sprachen/Werkstatt), Alt-Tabs versteckt (nichts gelöscht)
+101. TL-W15 · kuratiert · Path: echter Fortschritt — Schritte abhaken (Ring zeigt erledigt/gesamt statt „mehr Arbeit = höher")
+102. TL-W15 · kuratiert · Path: ⏱ Zeit-Schätzung je Schritt + gesamt (schrittMinuten), ≈Aufgaben-Zahl im Kopf
+103. TL-W15 · kuratiert · Path: Anzahl-Badge je Schritt, aria-pressed/aria-label, role=status, Locale-Konstante
+104. TL-W16 · kuratiert · Arena: Stuck-Keys-Bug behoben (blur/visibilitychange leeren die Tastenmenge)
+105. TL-W16 · kuratiert · Arena: echter Fisher-Yates-Shuffle (richtige Antwort nicht mehr auf festem Platz)
+106. TL-W16 · kuratiert · Arena: benannte Konstanten ARENA_POOL/ARENA_MIN statt Magic Numbers
+107. TL-W16 · kuratiert · Arena: aria-pressed an Schwierigkeits-Buttons + aria-live HUD (Leben/Punkte/Welle)
+108. TL-W17 · kuratiert · Auto-Karten: Ziel-Fach wählbar — behebt „verwaiste Karten" (leerer fachId) in RED Puzzle
+109. TL-W17 · kuratiert · Auto-Karten: offen-State selbstheilend (kein Verweis auf verschwundene Gruppe), aria-expanded, Leerzustand-CTA, AKZENT-Konstante
+110. TL-W17 · kuratiert · Lernstoff: Ziel-Fach für erzeugte Karten (kein Orphan mehr) + aria-labels an Textarea/Titel

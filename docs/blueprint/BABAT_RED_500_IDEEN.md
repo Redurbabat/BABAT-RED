@@ -63,164 +63,164 @@
 ## C · Lexis Wortschatz (51–75)
 51. ⚡ Lexikon-Duplikate bereinigt (Groß/Klein + Leerzeichen) + Pipeline-Dedupe ✅ diese Runde
 52. ⚡ Niveau-Filter im BASIS-Lexikon (A1–C2-Chips auf die 10'372 klassifizierten) ✅ W3
-53. ⚡ „Wort des Tages" auch als Push-freier Reader-Banner
-54. ⚡ Basis-Wortseite: „ähnliche Wörter" (Levenshtein ≤ 2 im Basis) ✅ W21
-55. 🏗 Eigene Themen umbenennen/zusammenführen (Wörter behalten)
-56. ⚡ Bulk-Aktion: alle gefilterten Wörter → Favorit/Thema setzen ✅ W30
+53. ⚡ „Wort des Tages" auch als Push-freier Reader-Banner ✅ TL-W9
+54. ⚡ Basis-Wortseite: „ähnliche Wörter" (Levenshtein ≤ 2 im Basis) ✅ TL-W8 · W21
+55. 🏗 Eigene Themen umbenennen/zusammenführen (Wörter behalten) ✅ TL-W8
+56. ⚡ Bulk-Aktion: alle gefilterten Wörter → Favorit/Thema setzen ✅ TL-W8 · W30
 57. ⚡ Zufalls-Wort-Knopf („Überrasch mich") im Wörterbuch ✅ W3
-58. 🏗 Bild-Assoziation: Emoji-Vorschlag automatisch aus Übersetzung (Wortliste→Emoji-Map)
-59. ⚡ Aussprache-Feld auch für eigene Wörter im ➕-Formular ✅ W21
-60. ⚡ Wortseite: „im Reader zeigen" (Beispielsatz in Lese-Ansicht)
+58. 🏗 Bild-Assoziation: Emoji-Vorschlag automatisch aus Übersetzung (Wortliste→Emoji-Map) ✅ TL-W9
+59. ⚡ Aussprache-Feld auch für eigene Wörter im ➕-Formular ✅ TL-W8 · W21
+60. ⚡ Wortseite: „im Reader zeigen" (Beispielsatz in Lese-Ansicht) ✅ TL-W9
 61. 🏗 Plural/Female-Formen als eigenes Feld (mê/nêr-Marker aus Wiktionary ziehen)
 62. ⚡ Kopieren-Knopf am Wort (Wort+Übersetzung in Zwischenablage) ✅ W3 (Wortseite + Basis)
 63. 🏗 Wiktionary-Beispielsätze ({{mk|ku}}) in die Pipeline (nächster Dump-Lauf)
-64. ⚡ „Verwandte im Netz"-Chip auf Wortseite (Graph-Nachbarn) ✅ W30
-65. ⚡ Import-Vorschau vor CSV/Anki-Import (erste 5 Zeilen zeigen) ✅ W30
+64. ⚡ „Verwandte im Netz"-Chip auf Wortseite (Graph-Nachbarn) ✅ TL-W8 · W30
+65. ⚡ Import-Vorschau vor CSV/Anki-Import (erste 5 Zeilen zeigen) ✅ TL-W8 · W30
 66. 🏗 Türkisch: Themen-Zuordnung der Top-1000 kuratieren
-67. ⚡ Sprachwähler: Fortschritt je Sprache (x Wörter · y gefestigt) im Dropdown ✅ W21
+67. ⚡ Sprachwähler: Fortschritt je Sprache (x Wörter · y gefestigt) im Dropdown ✅ TL-W8 · W21
 68. 🏗 Familien-Wortlisten: Paket „Baustelle-Deutsch" für Arbeit kuratieren
 69. ⚡ Wörterbuch-Sortierung wählbar (alphabetisch/neueste/fälligste) ✅ W3
 70. ⚡ Anki-Export (umgekehrt): eigene Wörter als Anki-TXT raus ✅ W3
 71. 🔮 Wiktionary-Audio (LL-Dateien) als optionale Aussprache-Links (Commons-URLs)
-72. ⚡ Leere Übersetzungs-Altbestände (834 EN-only) im UI als „nur EN" kennzeichnen ✅ W30
-73. 🏗 Sammel-Duplikatsprüfer: eigene Wörter vs Basis (Merge-Vorschlag)
-74. ⚡ Thema-Emoji frei wählbar (heute LEXIKON-Icon-Fallback)
+72. ⚡ Leere Übersetzungs-Altbestände (834 EN-only) im UI als „nur EN" kennzeichnen ✅ TL-W8 · W30
+73. 🏗 Sammel-Duplikatsprüfer: eigene Wörter vs Basis (Merge-Vorschlag) ✅ TL-W9
+74. ⚡ Thema-Emoji frei wählbar (heute LEXIKON-Icon-Fallback) ✅ TL-W9
 75. 🔮 Zazakî als 4. Sprache (FreeDict prüfen — Datenlage-Entscheid)
 
 ## D · Lexis Training & Spiele (76–100)
-76. ⚡ Trainings-Streak-Ring um den Start-Button (heutiges Soll)
+76. ⚡ Trainings-Streak-Ring um den Start-Button (heutiges Soll) ✅ TL-W10
 77. ⚡ Session-Länge wählbar (5/10/20 Wörter) statt fix Tagesplan ✅ W4
 78. ⚡ Nur-Fällige-Modus-Knopf (ohne neue) ✅ W4
 79. ⚡ Falsche Wörter der Session am Ende nochmal (Fehler-Schleife) ✅ W4
-80. 🏗 Audio-first-Modus: Karte spricht automatisch beim Aufdecken (Toggle)
-81. ⚡ Diktat: Groß/Klein-Fehler nur als Hinweis, nicht als Fehler werten ✅ W25
-82. ⚡ Satz-Puzzle: Timer-Modus optional (Gamification)
+80. 🏗 Audio-first-Modus: Karte spricht automatisch beim Aufdecken (Toggle) ✅ TL-W10
+81. ⚡ Diktat: Groß/Klein-Fehler nur als Hinweis, nicht als Fehler werten ✅ TL-W10 · W25
+82. ⚡ Satz-Puzzle: Timer-Modus optional (Gamification) ✅ TL-W11
 83. 🏗 Schwierigkeits-Mix: 70 % fällig, 20 % schwach, 10 % Zufall (konfigurierbar)
-84. ⚡ Hör-Quiz: Wiedergabe-Tempo-Chip (0.75×/1×) je Frage ✅ W25
-85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema
+84. ⚡ Hör-Quiz: Wiedergabe-Tempo-Chip (0.75×/1×) je Frage ✅ TL-W10 · W25
+85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema ✅ TL-W11
 86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein)
 87. ⚡ Quiz: Erklär-Zeile nach Antwort (Beispielsatz des Worts) ✅ existiert (Beispiel beim Aufdecken)
-88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken
-89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout"
+88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken 🔮 bleibt (Netz-Empfehlung am Ende = braucht Navigate-Prop im Training)
+89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout" 🔮 bleibt (Kombi-Tages-Workout = groessere Orchestrierung)
 90. ⚡ Lernrichtungs-Chip direkt im Training (ku→de/de→ku Wechsel) ✅ W4
-91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix ✅ W21
+91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix ✅ TL-W10 · W21
 92. 🏗 Eingabe-Trainer für Zahlen (hört Zahl, tippt Ziffern)
 93. ⚡ Pausen-Hinweis nach 20 min („Kurz strecken 🧘") ✅ W4
-94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar) ✅ W25
+94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar) ✅ TL-W10 · W25
 95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in)
-96. ⚡ Trainings-Verlauf: letzte 10 Sessions als Mini-Liste (Quote je Session)
+96. ⚡ Trainings-Verlauf: letzte 10 Sessions als Mini-Liste (Quote je Session) ✅ TL-W11
 97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar)
 98. 🔮 Live-Transkription beim Sprechtrainer vergleichen (Whisper-Sidecar)
-99. ⚡ „Härtefall-Stapel": manuell Wörter für Extra-Drill markieren
+99. ⚡ „Härtefall-Stapel": manuell Wörter für Extra-Drill markieren ✅ TL-W11
 100. 🏗 Wochen-Rückblick-Karte So-Abend: beste/schwerste Wörter der Woche
 
 ## E · Lern-Graph (101–125)
-101. ⚡ Knoten-Detail: Sprung zur Wortseite/GrammatikStudio bei ref (heute nur Anzeige)
-102. ⚡ Kanten-Legende einblendbar (8 Relationen erklärt) ✅ W24
-103. ⚡ Mini-Karte: Zoom/Pan bei >60 Knoten
-104. 🏗 Auto-Layout-Verbesserung: Kanten-Kreuzungen minimieren (Barycenter-Pass)
-105. ⚡ Mehrfach-Auswahl: 2 Knoten anklicken → Kante ziehen
-106. ⚡ Knoten-Farbe nach Sprache (KU/DE/TR) statt nur Mastery (Toggle)
-107. 🏗 Pfad-Export als Markdown-Checkliste (Lernplan zum Ausdrucken)
-108. ⚡ „Warum empfohlen?"-Tooltip an Empfehlungs-Chips (erfüllte Prereqs zeigen)
-109. ⚡ Graph-Statistik-Karte: Knoten/Kanten/gemeistert-% je Sprache ✅ W24
-110. 🏗 Türkisch-A1-Seed (Muster seedDeutsch, Top-Frequenz-Wörter als Refs)
-111. ⚡ Prüfungs-Knoten: Countdown-Badge (Tage bis date)
-112. ⚡ Kanten-Filter: nur prerequisite anzeigen (Fokus-Modus)
-113. 🏗 Lern-Sprint: „Diese Woche: Knoten X" → erzeugt Challenge verknüpft
-114. ⚡ Seed-Pakete-Übersicht: was ist geladen, was verfügbar (Karte)
-115. ⚡ deleteEdge auch im Freischalt-Panel (heute nur bei Voraussetzungen)
-116. 🏗 Import: Konflikt-Ansicht (gleiche id, anderer Inhalt → wählen)
-117. ⚡ Knoten-Suche: auch Beschreibung durchsuchen ✅ W24
-118. ⚡ Graph-Quiz: falsche Antworten verlinken den richtigen Knoten
-119. 🏗 Mastery-Verlauf je Knoten (Mini-Sparkline, letzte 5 Änderungen)
-120. ⚡ „Hängende Knoten"-Filter (ohne jede Kante) zum Aufräumen ✅ W24
-121. 🏗 GRAMM-Netz: Übungs-Ergebnis (Studio-Quote) hebt Knoten-Mastery automatisch
-122. ⚡ Als-gelernt mit Datum protokollieren (updatedAt reicht — anzeigen)
-123. 🔮 Community-Seed-Pakete teilen (Export mit Namensfeld) — Marketplace-Vorstufe
-124. ⚡ Zyklus-Abweisung sichtbar machen (Toast statt stilles Ignorieren) ✅ W24
-125. 🏗 Auto-Knoten aus Prüfungs-Themen (Schule-Fach → thema-Knoten je Prüfung)
+101. ⚡ Knoten-Detail: Sprung zur Wortseite/GrammatikStudio bei ref (heute nur Anzeige) ✅ TL-W1
+102. ⚡ Kanten-Legende einblendbar (8 Relationen erklärt) ✅ TL-W1 · W24
+103. ⚡ Mini-Karte: Zoom/Pan bei >60 Knoten ✅ TL-W2
+104. 🏗 Auto-Layout-Verbesserung: Kanten-Kreuzungen minimieren (Barycenter-Pass) ✅ TL-W2
+105. ⚡ Mehrfach-Auswahl: 2 Knoten anklicken → Kante ziehen ✅ TL-W2
+106. ⚡ Knoten-Farbe nach Sprache (KU/DE/TR) statt nur Mastery (Toggle) ✅ TL-W1
+107. 🏗 Pfad-Export als Markdown-Checkliste (Lernplan zum Ausdrucken) ✅ TL-W2
+108. ⚡ „Warum empfohlen?"-Tooltip an Empfehlungs-Chips (erfüllte Prereqs zeigen) ✅ TL-W1
+109. ⚡ Graph-Statistik-Karte: Knoten/Kanten/gemeistert-% je Sprache ✅ TL-W1 · W24
+110. 🏗 Türkisch-A1-Seed (Muster seedDeutsch, Top-Frequenz-Wörter als Refs) ✅ TL-W3
+111. ⚡ Prüfungs-Knoten: Countdown-Badge (Tage bis date) ✅ TL-W1
+112. ⚡ Kanten-Filter: nur prerequisite anzeigen (Fokus-Modus) ✅ TL-W1
+113. 🏗 Lern-Sprint: „Diese Woche: Knoten X" → erzeugt Challenge verknüpft ✅ TL-W3
+114. ⚡ Seed-Pakete-Übersicht: was ist geladen, was verfügbar (Karte) ✅ TL-W3
+115. ⚡ deleteEdge auch im Freischalt-Panel (heute nur bei Voraussetzungen) ✅ TL-W2
+116. 🏗 Import: Konflikt-Ansicht (gleiche id, anderer Inhalt → wählen) ✅ TL-W3
+117. ⚡ Knoten-Suche: auch Beschreibung durchsuchen ✅ TL-W1 · W24
+118. ⚡ Graph-Quiz: falsche Antworten verlinken den richtigen Knoten ✅ TL-W2
+119. 🏗 Mastery-Verlauf je Knoten (Mini-Sparkline, letzte 5 Änderungen) ✅ TL-W3
+120. ⚡ „Hängende Knoten"-Filter (ohne jede Kante) zum Aufräumen ✅ TL-W1 · W24
+121. 🏗 GRAMM-Netz: Übungs-Ergebnis (Studio-Quote) hebt Knoten-Mastery automatisch ✅ TL-W3
+122. ⚡ Als-gelernt mit Datum protokollieren (updatedAt reicht — anzeigen) ✅ TL-W1
+123. 🔮 Community-Seed-Pakete teilen (Export mit Namensfeld) — Marketplace-Vorstufe — Vorstufe (Export mit Name+Datum) ✅ TL-W3
+124. ⚡ Zyklus-Abweisung sichtbar machen (Toast statt stilles Ignorieren) ✅ TL-W1 · W24
+125. 🏗 Auto-Knoten aus Prüfungs-Themen (Schule-Fach → thema-Knoten je Prüfung) ✅ TL-W3
 
 ## F · Reader & Inhalte (126–150)
 126. ⚡ Lesezeichen: Scroll-Position je gespeichertem Text merken ✅ existiert (setzeLesePosition)
 127. ⚡ Schriftgröße/Zeilenhöhe-Regler im Reader ✅ W7
 128. ⚡ Serifen-Font-Option für lange Texte ✅ W7
-129. ⚡ Klick-Wort: „ins Training"-Direktknopf neben „＋ Lexis"
-130. 🏗 Unbekannte Wörter der Sitzung als Liste sammeln → Bulk-Übernahme
+129. ⚡ Klick-Wort: „ins Training"-Direktknopf neben „＋ Lexis" ✅ TL-W12
+130. 🏗 Unbekannte Wörter der Sitzung als Liste sammeln → Bulk-Übernahme ✅ TL-W12
 131. ⚡ Gelesen-Fortschritt % je Bibliothekstext (persistiert) ✅ existiert (%-Anzeige)
-132. 🏗 B2-Texte schreiben (4 Stück: Arbeit, Politik light, Geschichte, Technik)
+132. 🏗 B2-Texte schreiben (4 Stück: Arbeit, Politik light, Geschichte, Technik) ✅ TL-W13
 133. ⚡ Vorlese-Modus: Text absatzweise vorlesen (bestehendes TTS) ✅ W14
 134. ⚡ Wortdichte-Anzeige: neue Wörter im Text farblich hinterlegen (Toggle) ✅ W14
-135. 🏗 Paralleltext-Ansicht: KU-Text + eigene Übersetzungszeile erfassbar
-136. ⚡ EPUB: Kapitel-Auswahl statt Ganztext bei >5 Kapiteln
-137. ⚡ Reader-Statistik: gelesene Wörter/Woche in Lexis-Statistik einblenden
-138. 🏗 Lesetext → Lückentext-Generator (jedes 7. bekannte Wort)
+135. 🏗 Paralleltext-Ansicht: KU-Text + eigene Übersetzungszeile erfassbar 🔮 bleibt (Paralleltext-Erfassung = groesseres UI)
+136. ⚡ EPUB: Kapitel-Auswahl statt Ganztext bei >5 Kapiteln 🔮 bleibt (EPUB-Kapitel = Kapitel-Parser noetig, minimaler ZIP-Reader liefert nur Volltext)
+137. ⚡ Reader-Statistik: gelesene Wörter/Woche in Lexis-Statistik einblenden ✅ TL-W13
+138. 🏗 Lesetext → Lückentext-Generator (jedes 7. bekannte Wort) ✅ TL-W12
 139. ⚡ Text teilen als .md-Download ✅ W14
 140. ⚡ Zuletzt-gelesen-Chip oben (1-Klick zurück in den Text) ✅ W7
-141. 🏗 Karaoke-Lesen: TTS liest, Wort-Highlight läuft mit
+141. 🏗 Karaoke-Lesen: TTS liest, Wort-Highlight läuft mit 🔮 bleibt (Karaoke-Lesen = TTS-Wort-Sync, komplex)
 142. ⚡ Bibliothek: Niveau-Filter-Chips (A1/A2/B1) ✅ W14
 143. ⚡ „Text zu schwer?"-Hinweis mit Link auf leichteren (Quote <40 %) ✅ W14
-144. 🔮 RSS-Import kurdischer Nachrichten via Crawl4AI-Sidecar
-145. ⚡ Reader-Notiz am Text (verknüpft die #lesetext-Notiz)
-146. 🏗 Vokabel-Vorschau vor dem Lesen: 10 seltenste Wörter des Texts vorab lernen
+144. 🔮 RSS-Import kurdischer Nachrichten via Crawl4AI-Sidecar 🔮 bleibt (RSS-Import = Crawl4AI-Sidecar)
+145. ⚡ Reader-Notiz am Text (verknüpft die #lesetext-Notiz) ✅ TL-W12
+146. 🏗 Vokabel-Vorschau vor dem Lesen: 10 seltenste Wörter des Texts vorab lernen ✅ TL-W12
 147. ⚡ Dyslexie-freundliche Option (Buchstabenabstand+) ✅ W7
 148. ⚡ Reader im Vollbild (F-Taste) ✅ W7 (⛶-Knopf)
-149. 🏗 Eigene Texte kategorisieren (Ordner-Chips: Lieder/Artikel/Briefe)
-150. 🔮 PDF-Text-Import via Stirling-Sidecar (OCR-Route existiert)
+149. 🏗 Eigene Texte kategorisieren (Ordner-Chips: Lieder/Artikel/Briefe) 🔮 bleibt (Text-Kategorien = Ordner-Konzept, spaeter)
+150. 🔮 PDF-Text-Import via Stirling-Sidecar (OCR-Route existiert) 🔮 bleibt (PDF-Import = Stirling-Sidecar)
 
 ## G · Schule & Prüfungen (151–175)
-151. ⚡ Prüfungs-Countdown auch als Dashboard-Widget ✅ existiert (⏳ Countdown-Widget zeigt die nächste Prüfung)
-152. ⚡ Noten-Ziel je Fach (Soll vs Ist-Schnitt farbig) ✅ W19
-153. 🏗 Lernplan-Generator: Tage bis Prüfung × Kartenzahl → Tagespensum
-154. ⚡ Hausaufgaben: wiederkehrende (jede Woche Mathe) als Vorlage
-155. ⚡ Stundenplan: aktueller Tag hervorgehoben + „Jetzt"-Linie ✅ W27
-156. 🏗 Fach-Farben konsistent in Kalender/Karten/Prüfungen durchziehen
-157. ⚡ Prüfung → direkt zugehörige Karten-Session starten (fachId-Filter) ✅ W19
-158. ⚡ Notenrechner: „Was brauche ich für die 5?" (Zielnote-Rechner) ✅ existiert (Wunschnoten-Rechner im Fach-Detail)
-159. 🏗 Abwesenheits-Tracker (verpasste Lektionen je Fach)
-160. ⚡ Semester-Archiv: alte Semester einklappen statt mischen ✅ W27
-161. ⚡ Prüfungs-Ergebnis nachtragen erinnert automatisch (Erinnerung +1 Tag) ✅ W27
-162. 🏗 Lernstoff-Kapitel als Graph-Knoten (tests-Kanten, Muster LX-014)
-163. ⚡ Karten je Fach zählen in Fach-Kachel ✅ W19
-164. ⚡ ICS-Export der Prüfungen (ladeIcsHerunter existiert) ✅ W27
-165. 🏗 Eltern/Lehrer-Report: Monats-PDF light (md-Export)
-166. ⚡ Pruefungscoach: letzte Quote je Fach anzeigen
-167. ⚡ Fächer archivieren statt löschen
-168. 🏗 Formel-Sammlung je Fach (Markdown-Notizen verknüpft, Filter #formel)
-169. ⚡ Klausur-Simulation: n Zufallskarten unter Zeit (exam existiert → verlinken)
-170. ⚡ Fach-Icon-Auswahl ✅ W27
+151. ⚡ Prüfungs-Countdown auch als Dashboard-Widget ✅ existiert (Countdown-Widget aus W1, Bereich A #7) · existiert (⏳ Countdown-Widget zeigt die nächste Prüfung)
+152. ⚡ Noten-Ziel je Fach (Soll vs Ist-Schnitt farbig) ✅ TL-W4 · W19
+153. 🏗 Lernplan-Generator: Tage bis Prüfung × Kartenzahl → Tagespensum ✅ existiert (Prüfungs-Coach rechnet Karten/Tag)
+154. ⚡ Hausaufgaben: wiederkehrende (jede Woche Mathe) als Vorlage ✅ TL-W4
+155. ⚡ Stundenplan: aktueller Tag hervorgehoben + „Jetzt"-Linie ✅ TL-W4 · W27
+156. 🏗 Fach-Farben konsistent in Kalender/Karten/Prüfungen durchziehen ✅ TL-W4 (Schule-seitig: HA+Prüfungen; Kalender = andere Domäne)
+157. ⚡ Prüfung → direkt zugehörige Karten-Session starten (fachId-Filter) ✅ TL-W4 · W19
+158. ⚡ Notenrechner: „Was brauche ich für die 5?" (Zielnote-Rechner) ✅ TL-W4 · existiert (Wunschnoten-Rechner im Fach-Detail)
+159. 🏗 Abwesenheits-Tracker (verpasste Lektionen je Fach) ✅ TL-W5
+160. ⚡ Semester-Archiv: alte Semester einklappen statt mischen ✅ TL-W4 · W27
+161. ⚡ Prüfungs-Ergebnis nachtragen erinnert automatisch (Erinnerung +1 Tag) ✅ TL-W4 · W27
+162. 🏗 Lernstoff-Kapitel als Graph-Knoten (tests-Kanten, Muster LX-014) ✅ TL-W5
+163. ⚡ Karten je Fach zählen in Fach-Kachel ✅ TL-W4 · W19
+164. ⚡ ICS-Export der Prüfungen (ladeIcsHerunter existiert) ✅ TL-W4 · W27
+165. 🏗 Eltern/Lehrer-Report: Monats-PDF light (md-Export) ✅ TL-W4
+166. ⚡ Pruefungscoach: letzte Quote je Fach anzeigen ✅ TL-W5
+167. ⚡ Fächer archivieren statt löschen ✅ TL-W5
+168. 🏗 Formel-Sammlung je Fach (Markdown-Notizen verknüpft, Filter #formel) ✅ TL-W5
+169. ⚡ Klausur-Simulation: n Zufallskarten unter Zeit (exam existiert → verlinken) ✅ TL-W4
+170. ⚡ Fach-Icon-Auswahl ✅ TL-W5 · W27
 171. 🔮 Berufsschul-NIN-Modul: offizielle Lernziele als Seed-Paket kuratieren
-172. ⚡ Hausaufgaben-Fällig-Badge in Nav (badge?-Muster) ✅ W19
-173. 🏗 Wochen-Review Schule: was lief, was steht an (So-Karte)
-174. ⚡ Prüfungen: Gewichtung sichtbar im Schnitt-Tooltip
-175. ⚡ Noten-Import CSV (Zeugnis abtippen erspart)
+172. ⚡ Hausaufgaben-Fällig-Badge in Nav (badge?-Muster) ✅ TL-W5 · W19
+173. 🏗 Wochen-Review Schule: was lief, was steht an (So-Karte) ✅ TL-W4
+174. ⚡ Prüfungen: Gewichtung sichtbar im Schnitt-Tooltip ✅ TL-W4
+175. ⚡ Noten-Import CSV (Zeugnis abtippen erspart) ✅ TL-W4
 
 ## H · Recall & Karten (176–200)
 176. ⚡ Karten-Editor: Vorder/Rückseite tauschen-Knopf ✅ W10
-177. ⚡ Bild-Emoji auch an Flashcards (Muster LX-037) ✅ W28
-178. ⚡ Deck-Ansicht: Fach-Farbleiste an jeder Karte ✅ W26
-179. 🏗 Cloze-Karten (Lücken in der Front) — Renderer klein halten
+177. ⚡ Bild-Emoji auch an Flashcards (Muster LX-037) ✅ TL-W7 · W28
+178. ⚡ Deck-Ansicht: Fach-Farbleiste an jeder Karte ✅ TL-W7 · W26
+179. 🏗 Cloze-Karten (Lücken in der Front) — Renderer klein halten ✅ TL-W6
 180. ⚡ Karten-Duplikatsprüfung beim Anlegen (front-Gleichheit) ✅ W10
 181. ⚡ „Heute geschafft"-Ring im Recall-Kopf ✅ W10
-182. 🏗 Lern-Heatmap auch für Recall (Muster LX-053)
-183. ⚡ Karten aus Notiz-Auswahl: markierten Text → Karte (Kontextmenü)
+182. 🏗 Lern-Heatmap auch für Recall (Muster LX-053) ✅ TL-W6
+183. ⚡ Karten aus Notiz-Auswahl: markierten Text → Karte (Kontextmenü) offen — Notiz-Editor/Kontextmenü liegt im Brain-Revier (Team Brain)
 184. ⚡ Session-Limit-Chip (20/50/alle) ✅ W10
-185. 🏗 Ton-Feedback optional (richtig/falsch, redSound existiert)
-186. ⚡ FSRS-Parameter-Anzeige „ehrlich" (S/D je Karte im Detail) ✅ W26
+185. 🏗 Ton-Feedback optional (richtig/falsch, redSound existiert) ✅ TL-W6 (globaler redSound-Stil, Standard AUS)
+186. ⚡ FSRS-Parameter-Anzeige „ehrlich" (S/D je Karte im Detail) ✅ TL-W6 · W26
 187. ⚡ Schwerste-Karten-Liste (niedrigste Stabilität) ✅ W10
-188. 🏗 Karten-Bibliothek v2: 200 neue NIN/ABU-Karten kuratieren
-189. ⚡ Import Anki-TXT auch für Flashcards (Weiche existiert für Lexis) ✅ W28
-190. ⚡ Karten drucken (md/Print-CSS zweispaltig)
-191. 🏗 Lernpartner-Modus: Karte vorlesen lassen, mündlich antworten, selbst bewerten
-192. ⚡ Archiv für gemeisterte Karten (ausblenden ab Stabilität X) ✅ W28
-193. ⚡ Tags an Karten (quer zu Fächern) ✅ W28
-194. 🏗 Karten-Statistik je Fach (Retention-% ehrlich)
-195. ⚡ Zufalls-Reihenfolge-Toggle (heute fix) ✅ W26
-196. ⚡ Rückseite: Markdown light (fett/Listen) rendern ✅ W28
-197. 🏗 Karten-Sets exportier-/importierbar (JSON, Dedupe)
+188. 🏗 Karten-Bibliothek v2: 200 neue NIN/ABU-Karten kuratieren ✅ TL-W7 (kartenBibliothekV2.ts, ~213 neue NIN/ABU/Sicherheit/Berufskunde-Karten)
+189. ⚡ Import Anki-TXT auch für Flashcards (Weiche existiert für Lexis) ✅ TL-W7 · W28
+190. ⚡ Karten drucken (md/Print-CSS zweispaltig) ✅ TL-W7 (md-Tabelle zweispaltig)
+191. 🏗 Lernpartner-Modus: Karte vorlesen lassen, mündlich antworten, selbst bewerten ✅ TL-W6
+192. ⚡ Archiv für gemeisterte Karten (ausblenden ab Stabilität X) ✅ TL-W7 · W28
+193. ⚡ Tags an Karten (quer zu Fächern) ✅ TL-W7 · W28
+194. 🏗 Karten-Statistik je Fach (Retention-% ehrlich) ✅ TL-W6
+195. ⚡ Zufalls-Reihenfolge-Toggle (heute fix) ✅ TL-W6 · W26
+196. ⚡ Rückseite: Markdown light (fett/Listen) rendern ✅ TL-W6 · W28
+197. 🏗 Karten-Sets exportier-/importierbar (JSON, Dedupe) ✅ TL-W7
 198. ⚡ „Karte später"-Knopf (ans Session-Ende schieben) ✅ W10
 199. 🔮 Sprach-Antwort-Modus (STT-Vergleich, Sidecar)
-200. ⚡ Recall-Widget: nächstes Fach mit meisten fälligen zeigen ✅ W26
+200. ⚡ Recall-Widget: nächstes Fach mit meisten fälligen zeigen ✅ TL-W6 (im Recall-Kopf; Dashboard-Widget-Datei gehoert dem Home-Team) · W26
 
 ## I · Brain & Notizen (201–225)
 201. ⚡ Notiz-Vorlagen-Galerie sichtbarer (heute versteckt) ✅ TQ-W1 · W29
