@@ -1,6 +1,7 @@
 import type { TabId } from "../app/redOsSpaces";
 import type { DB } from "../database/schema";
 import { heutePlan } from "../apps/learning/lexis/services/LexisService";
+import { ueberzogeneBudgets } from "../apps/finance/budget/services/BudgetService";
 
 /* ============================================================
  * 🧭 Navigations-Registry — die 11 Haupt-Domänen der obersten Ebene.
@@ -161,7 +162,8 @@ export const DOMAINS: NavDomain[] = [
       { tab: "finanzen", label: "Finanzen", icon: "💵" },
       { tab: "investai", label: "Invest AI", icon: "📈" },
       { tab: "tradingjournal", label: "Trading-Journal", icon: "📓" },
-      { tab: "budget", label: "Budget", icon: "🧧" },
+      // Budget-Ampel (500er #266): Zähler = überzogene Monats-Budgets (≥100 %)
+      { tab: "budget", label: "Budget", icon: "🧧", badge: (db) => ueberzogeneBudgets(db) },
     ],
   },
   {

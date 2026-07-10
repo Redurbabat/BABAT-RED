@@ -90,6 +90,39 @@ export function wochenUebersicht(db: DB, woche = aktuelleWoche()): BudgetZeile[]
   }).sort((a, b2) => b2.ausgegeben - a.ausgegeben);
 }
 
+export interface Vorlage503020 {
+  einkommen: number; // Ø-Monatseinnahmen der letzten 3 Monate
+  beduerfnisse: number; // 50 %
+  wuensche: number; // 30 %
+  sparen: number; // 20 %
+}
+
+/** Budget-Vorlage 50/30/20 (500er #253): Richtwerte aus den Ø-Einnahmen der
+ * letzten 3 Monate — rein abgeleitet, übernommen wird nur per Klick. */
+export function budgetVorlage503020(db: DB, heute = new Date()): Vorlage503020 | null {
+  const eintraege: FinanzEintrag[] = db.finanzen?.eintraege || [];
+  let summe = 0, monateMitEinnahmen = 0;
+  for (let i = 0; i < 3; i++) {
+    const d = new Date(heute.getFullYear(), heute.getMonth() - i, 1);
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const { einnahmen } = computeTotals(eintraege.filter((e) => ymOf(e.date) === ym));
+    if (einnahmen > 0) { summe += einnahmen; monateMitEinnahmen++; }
+  }
+  if (!monateMitEinnahmen) return null;
+  const einkommen = Math.round(summe / monateMitEinnahmen);
+  return {
+    einkommen,
+    beduerfnisse: Math.round(einkommen * 0.5),
+    wuensche: Math.round(einkommen * 0.3),
+    sparen: Math.round(einkommen * 0.2),
+  };
+}
+
+/** Anzahl überzogener Monats-Budgets (≥100 %) — für den Nav-Badge (500er #266). */
+export function ueberzogeneBudgets(db: DB): number {
+  return budgetUebersicht(db).filter((z) => z.budget > 0 && z.prozent >= 100).length;
+}
+
 export interface Abo { bezeichnung: string; betrag: number; monate: number; letzteDatum?: string }
 
 /** Wiederkehrende Ausgaben erkennen: gleiche Notiz/Kat + ähnlicher Betrag in

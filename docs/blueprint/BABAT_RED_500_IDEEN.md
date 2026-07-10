@@ -279,20 +279,20 @@
 ## K · Finanzen (251–275)
 251. ⚡ Monats-Pfeil ←→ in der Analyse (heute nur aktueller Monat?) ✅ TA-W1
 252. ⚡ Kategorie-Icons im Formular-Dropdown ✅ TA-W1
-253. 🏗 Budget-Vorlagen („50/30/20") 1-Klick
-254. ⚡ Wiederkehrend: „übersprungen diesen Monat"-Option
+253. 🏗 Budget-Vorlagen („50/30/20") 1-Klick ✅ TA-W2
+254. ⚡ Wiederkehrend: „übersprungen diesen Monat"-Option ✅ TA-W2
 255. ⚡ Beträge: CHF-Formatierung überall konsistent (de-CH) ✅ TA-W1
-256. 🏗 Sparziel: Foto/Emoji + Zieldatum-Prognose („bei 200/Mt: Mai 27")
+256. 🏗 Sparziel: Foto/Emoji + Zieldatum-Prognose („bei 200/Mt: Mai 27") ✅ TA-W2
 257. ⚡ Konto-Umbuchung als eigener Typ (heute 2 Buchungen?)
 258. ⚡ Suche in Buchungen (Text/Betrag) ✅ TA-W1
 259. 🏗 Monats-Abschluss-Ritual: Karte „Monat abschließen" mit Zusammenfassung → Notiz
 260. ⚡ Beleg-Notiz-Feld je Buchung (kein Upload, nur Text) ✅ TA-W1
-261. ⚡ Heatmap: Klick auf Tag zeigt Buchungen des Tages
+261. ⚡ Heatmap: Klick auf Tag zeigt Buchungen des Tages ✅ TA-W2
 262. 🏗 Abo-Radar: Kündigungsfristen-Feld + Erinnerung 30 Tage vorher
-263. ⚡ Netto-Verlauf: 12 Monate statt 6 (Toggle)
+263. ⚡ Netto-Verlauf: 12 Monate statt 6 (Toggle) ✅ TA-W2
 264. ⚡ Kredit: Sondertilgung eintragen (Plan neu rechnen)
 265. 🏗 Steuer-Export: Jahres-CSV nach Kategorien gruppiert
-266. ⚡ Budget-Ampel im Nav-Badge (rot bei >100 %)
+266. ⚡ Budget-Ampel im Nav-Badge (rot bei >100 %) ✅ TA-W2
 267. ⚡ Einnahmen vs Ausgaben-Balken pro Monat (Jahresansicht)
 268. 🏗 Bargeld-Zählhilfe (Münzen/Noten-Rechner → Konto-Abgleich)
 269. ⚡ Duplikat-Warnung manueller Buchungen (gleicher Tag+Betrag+Text) ✅ TA-W1

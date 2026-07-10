@@ -4,7 +4,7 @@ import type { useToast } from "../../../../hooks/useToast";
 import { formatCHF } from "../../../../utils/format";
 import {
   wiederkehrende, addWiederkehrend, toggleWiederkehrend, deleteWiederkehrend,
-  faelligeWiederkehrende, bucheWiederkehrend, wiederkehrendMonatssumme,
+  faelligeWiederkehrende, bucheWiederkehrend, ueberspringeWiederkehrend, wiederkehrendMonatssumme,
 } from "../services/WiederkehrendService";
 import { konten, KONTO_ICONS } from "../services/KontenService";
 
@@ -86,6 +86,12 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
                   {faellig && <strong style={{ color: "#e8b339", marginLeft: 6, fontSize: 12 }}>⏰ fällig</strong>}
                 </div>
                 {faellig && <button onClick={() => handleBuchen(w.id, w.name)} style={{ fontWeight: 700 }}>Jetzt buchen</button>}
+                {faellig && (
+                  <button
+                    onClick={() => { update(ueberspringeWiederkehrend(w.id)); showToast(`⏭ "${w.name}" diesen Monat übersprungen.`); }}
+                    title="Diesen Monat nicht buchen — Posten erscheint erst nächsten Monat wieder"
+                  >⏭</button>
+                )}
                 <button onClick={() => update(toggleWiederkehrend(w.id))} title={w.aktiv ? "Pausieren" : "Aktivieren"}>{w.aktiv ? "⏸" : "▶"}</button>
                 <button onClick={() => { if (window.confirm(`"${w.name}" löschen? Bereits verbuchte Einträge bleiben.`)) update(deleteWiederkehrend(w.id)); }}>✕</button>
               </div>

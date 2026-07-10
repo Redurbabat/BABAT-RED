@@ -4,8 +4,10 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   budgetUebersicht, setzeBudget, erkenneAbos, aboMonatssumme, bilanzVerlauf, aktuellesYm,
-  wochenUebersicht, setzeWochenBudget, aktuelleWoche,
+  wochenUebersicht, setzeWochenBudget, aktuelleWoche, budgetVorlage503020,
 } from "./services/BudgetService";
+import { setBudget as setzeMonatsGesamtbudget } from "../finanzen/services/FinanzenService";
+import { formatCHF } from "../../../utils/format";
 
 /* ============================================================
  * 💰 RED Budget — Umschlag-Budgets, Abo-Tracker, Bilanz-Verlauf.
@@ -28,6 +30,7 @@ export function RedBudget({ showToast, onNavigate }: {
   const verlauf = useMemo(() => bilanzVerlauf(db), [db]);
   const [neuKat, setNeuKat] = useState("");
   const [neuBetrag, setNeuBetrag] = useState("");
+  const vorlage = useMemo(() => budgetVorlage503020(db), [db]);
 
   const maxBil = Math.max(1, ...verlauf.flatMap((m) => [m.ein, m.aus]));
 
@@ -87,6 +90,27 @@ export function RedBudget({ showToast, onNavigate }: {
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {/* Budget-Vorlage 50/30/20 (500er #253): Richtwerte aus Ø-Einnahmen, 1-Klick fürs Gesamtbudget. */}
+            {vorlage && zeitraum === "monat" && (
+              <div style={{ marginTop: 16, padding: "10px 12px", borderRadius: 12, background: "var(--panel-2)", fontSize: 12.5 }}>
+                <div style={{ fontWeight: 700, marginBottom: 4 }}>✨ Vorlage 50/30/20</div>
+                <div style={{ opacity: 0.8 }}>
+                  Ø-Einnahmen {formatCHF(vorlage.einkommen)}/Monat → Bedürfnisse <b>{formatCHF(vorlage.beduerfnisse)}</b> ·
+                  Wünsche <b>{formatCHF(vorlage.wuensche)}</b> · Sparen <b>{formatCHF(vorlage.sparen)}</b>
+                </div>
+                <button
+                  className="wow-chip"
+                  style={{ marginTop: 6 }}
+                  onClick={() => {
+                    update(setzeMonatsGesamtbudget(vorlage.beduerfnisse + vorlage.wuensche));
+                    showToast(`Monats-Gesamtbudget auf ${formatCHF(vorlage.beduerfnisse + vorlage.wuensche)} gesetzt (80 % — 20 % bleiben zum Sparen)`);
+                  }}
+                >
+                  Als Monats-Gesamtbudget übernehmen
+                </button>
               </div>
             )}
           </div>

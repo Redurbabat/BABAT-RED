@@ -14,6 +14,9 @@ export function FinanzStatistik() {
   const eintraege = db.finanzen.eintraege;
   const jahre = verfuegbareJahre(eintraege);
   const [jahr, setJahr] = useState(jahre[0] ?? new Date().getFullYear());
+  // Heatmap-Klick (500er #261): gewählter Tag → Buchungsliste darunter
+  const [tag, setTag] = useState<string | null>(null);
+  const tagesBuchungen = tag ? eintraege.filter((e) => e.date === tag && e.typ === "aus") : [];
 
   const heatmap = ausgabenHeatmap(eintraege, 12);
   const maxTag = Math.max(1, ...heatmap.flat().map((z) => z.betrag));
@@ -49,8 +52,12 @@ export function FinanzStatistik() {
                 {zeile.map((z) => (
                   <td
                     key={z.date}
-                    title={`${fmtDate(z.date)}: ${z.betrag ? formatCHF(z.betrag) : "keine Ausgaben"}`}
-                    style={{ width: 14, height: 14, borderRadius: 3, background: farbe(z.betrag) }}
+                    title={`${fmtDate(z.date)}: ${z.betrag ? formatCHF(z.betrag) : "keine Ausgaben"} — klicken für Details`}
+                    onClick={() => setTag(tag === z.date ? null : z.date)}
+                    style={{
+                      width: 14, height: 14, borderRadius: 3, background: farbe(z.betrag), cursor: "pointer",
+                      outline: tag === z.date ? "2px solid var(--accent-c)" : "none",
+                    }}
                   />
                 ))}
               </tr>
@@ -58,6 +65,25 @@ export function FinanzStatistik() {
           </tbody>
         </table>
       </div>
+
+      {tag && (
+        <div style={{ marginBottom: 16, padding: "8px 10px", borderRadius: 10, background: "var(--panel-2)", fontSize: 12.5 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+            <strong>{fmtDate(tag)}</strong>
+            <button onClick={() => setTag(null)} aria-label="Tages-Details schließen">✕</button>
+          </div>
+          {tagesBuchungen.length === 0 ? (
+            <div style={{ color: "var(--muted-c)" }}>Keine Ausgaben an diesem Tag.</div>
+          ) : (
+            tagesBuchungen.map((e) => (
+              <div key={e.id} style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                <span>{e.kat}{e.note ? ` · ${e.note}` : ""}</span>
+                <span style={{ color: "#e5534b", flexShrink: 0 }}>−{formatCHF(e.betrag)}</span>
+              </div>
+            ))
+          )}
+        </div>
+      )}
 
       {/* Jahresvergleich */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, flexWrap: "wrap", gap: 8 }}>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import { formatCHF } from "../../../../utils/format";
-import { addSparziel, addToSparziel, deleteSparziel, setzeSparplan, sparplanFaellig, monateBisZiel } from "../services/SparzielService";
+import { addSparziel, addToSparziel, deleteSparziel, setzeSparplan, sparplanFaellig, monateBisZiel, prognoseLabel } from "../services/SparzielService";
 
 interface SparzielTrackerProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -13,6 +13,7 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
   const [name, setName] = useState("");
   const [ziel, setZiel] = useState("");
   const [monatlich, setMonatlich] = useState("");
+  const [emoji, setEmoji] = useState("");
 
   const sparZiele = db.finanzenExtra.sparZiele || [];
 
@@ -22,10 +23,11 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
       showToast("Bitte Name und Ziel eingeben.");
       return;
     }
-    update(addSparziel(name, z, parseFloat(monatlich) || undefined));
+    update(addSparziel(name, z, parseFloat(monatlich) || undefined, emoji));
     setName("");
     setZiel("");
     setMonatlich("");
+    setEmoji("");
   }
 
   function handleAddBetrag(id: string, current: number, vorschlag: number) {
@@ -63,7 +65,7 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
         return (
           <div key={z.id} style={{ marginBottom: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 4 }}>
-              <strong>{z.name}</strong>
+              <strong>{z.emoji ? `${z.emoji} ` : ""}{z.name}</strong>
               <span>
                 {formatCHF(z.aktuell)} / {formatCHF(z.ziel)}
                 {geschafft && <span style={{ marginLeft: 6, color: "#22c55e" }}>🎉 Ziel erreicht</span>}
@@ -72,7 +74,7 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
             {z.monatlich && !geschafft && (
               <div style={{ fontSize: 12, color: "var(--muted-c)", margin: "2px 0 4px" }}>
                 Sparplan {formatCHF(z.monatlich)}/Monat
-                {restMonate !== null && <> · noch ~{restMonate} Monat{restMonate === 1 ? "" : "e"}</>}
+                {restMonate !== null && <> · noch ~{restMonate} Monat{restMonate === 1 ? "" : "e"} (fertig ≈ {prognoseLabel(z)})</>}
                 {faellig && <strong style={{ color: "#e8b339", marginLeft: 6 }}>⏰ Rate für diesen Monat offen</strong>}
               </div>
             )}
@@ -110,6 +112,15 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
         );
       })}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <input
+          placeholder="🏝"
+          value={emoji}
+          onChange={(e) => setEmoji(e.target.value)}
+          maxLength={4}
+          title="Emoji fürs Ziel (optional)"
+          aria-label="Emoji fürs Sparziel"
+          style={{ width: 52 }}
+        />
         <input
           placeholder="z.B. Urlaub, iPhone…"
           value={name}

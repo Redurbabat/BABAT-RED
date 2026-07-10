@@ -2,10 +2,10 @@ import type { DB, SparZiel } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
 
-export function addSparziel(name: string, ziel: number, monatlich?: number) {
+export function addSparziel(name: string, ziel: number, monatlich?: number, emoji?: string) {
   return (db: DB) => {
     if (!db.finanzenExtra.sparZiele) db.finanzenExtra.sparZiele = [];
-    db.finanzenExtra.sparZiele.push({ id: uid(), name, ziel, aktuell: 0, monatlich: monatlich || undefined });
+    db.finanzenExtra.sparZiele.push({ id: uid(), name, ziel, aktuell: 0, monatlich: monatlich || undefined, emoji: emoji?.trim() || undefined });
   };
 }
 
@@ -36,6 +36,17 @@ export function sparplanFaellig(z: SparZiel, ym = iso(new Date()).slice(0, 7)): 
 export function monateBisZiel(z: SparZiel): number | null {
   if (!z.monatlich || z.monatlich <= 0 || z.aktuell >= z.ziel) return null;
   return Math.ceil((z.ziel - z.aktuell) / z.monatlich);
+}
+
+const MONATE_KURZ = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+
+/** Zieldatum-Prognose (500er #256): „bei 200/Mt: Mai 27" — rein abgeleitet aus
+ * monateBisZiel, kein gespeichertes Datum. */
+export function prognoseLabel(z: SparZiel, heute = new Date()): string | null {
+  const rest = monateBisZiel(z);
+  if (rest === null) return null;
+  const d = new Date(heute.getFullYear(), heute.getMonth() + rest, 1);
+  return `${MONATE_KURZ[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
 }
 
 export function deleteSparziel(id: string) {

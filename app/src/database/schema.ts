@@ -1191,6 +1191,8 @@ export interface SparZiel {
   monatlich?: number;
   /** "YYYY-MM" der letzten Einzahlung — Anker für den Fällig-Hinweis. */
   letzteEinzahlungYm?: string;
+  /** Emoji/Symbol fürs Ziel (500er #256) — optional/additiv. */
+  emoji?: string;
 }
 
 export interface InvestKonto {

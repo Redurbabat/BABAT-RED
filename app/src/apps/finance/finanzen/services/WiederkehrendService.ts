@@ -80,6 +80,16 @@ export function bucheWiederkehrend(id: string, heute = new Date()) {
   };
 }
 
+/** "Diesen Monat überspringen" (500er #254): stempelt den Monat OHNE zu buchen —
+ * der Posten gilt als erledigt und taucht erst nächsten Monat wieder auf. */
+export function ueberspringeWiederkehrend(id: string, heute = new Date()) {
+  return (db: DB) => {
+    const w = wiederkehrende(db).find((x) => x.id === id);
+    if (!w) return;
+    w.letzteBuchungYm = iso(heute).slice(0, 7);
+  };
+}
+
 /** Monatssumme der aktiven geplanten Posten (Ausgaben minus Einnahmen). */
 export function wiederkehrendMonatssumme(db: DB): { ein: number; aus: number } {
   let ein = 0, aus = 0;

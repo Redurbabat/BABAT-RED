@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 7 / 400
+## Zähler: 13 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -28,3 +28,14 @@
 | 260 | Beleg-Notiz-Feld je Buchung | Schema additiv `FinanzEintrag.beleg?`, Formular-Feld + 📎-Anzeige |
 | 269 | Duplikat-Warnung manueller Buchungen | `istManuellesDuplikat()` (Tag+Betrag+Notiz) → Bestätigungs-Dialog |
 | 274 | Große-Ausgabe-Wächter | Schema additiv `finanzen.grossAusgabeLimit?`, Einstellung + Confirm vor Buchung |
+
+### TA-W2 — Finanzen: Planung & Statistik (6 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 253 | Budget-Vorlage 50/30/20 1-Klick | `budgetVorlage503020()` (Ø-Einnahmen 3 Monate) + Karte in RedBudget, 1-Klick setzt Gesamtbudget 80 % |
+| 254 | Wiederkehrend „übersprungen diesen Monat" | `ueberspringeWiederkehrend()` stempelt Ym ohne Buchung, ⏭-Knopf |
+| 256 | Sparziel Emoji + Zieldatum-Prognose | Schema additiv `SparZiel.emoji?`, `prognoseLabel()` „fertig ≈ Mai 27" |
+| 261 | Heatmap-Klick zeigt Tages-Buchungen | FinanzStatistik: Zelle klickbar → Tagesliste mit Ausgaben |
+| 263 | Netto-Verlauf 12 Monate (Toggle) | VermoegenPanel: 6/12-Monats-Umschalter |
+| 266 | Budget-Ampel im Nav-Badge | `ueberzogeneBudgets()` + `badge` am Budget-Nav-Eintrag (additiv) |
