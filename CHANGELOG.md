@@ -5,6 +5,14 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 10 „Recall & Karten" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **RED Recall:** „Heute geschafft"-Ring (aus der neuen Lern-Aktivität), Session-Limit
+  (20/50/alle), „⏭ Später"-Knopf (Karte ans Session-Ende), „Schwerste Karten"-Liste
+  (niedrigste FSRS-Stabilität).
+- **Lernkarten:** ⇄ Vorder-/Rückseite tauschen je Karte; Duplikat-Warnung beim
+  Anlegen (gleiche Vorderseite → 2. Klick bestätigt).
+
 ## Tag-Session Phase 6 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **📡 App-Kacheln mit Live-Status:** Die „Deine Bereiche"-Kacheln auf dem

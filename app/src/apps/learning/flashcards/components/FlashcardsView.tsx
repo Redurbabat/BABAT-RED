@@ -3,7 +3,7 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import {
-  addFlashcard, deleteFlashcard, importiereKartenPaket, zaehlePaketStatus,
+  addFlashcard, deleteFlashcard, importiereKartenPaket, istKartenDuplikat, tauscheFlashcard, zaehlePaketStatus,
 } from "../services/FlashcardsService";
 import { KARTEN_PAKETE, bibliothekGesamt } from "../data/kartenBibliothek";
 
@@ -19,6 +19,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
   const [flipped, setFlipped] = useState(false);
   const [fachFilter, setFachFilter] = useState<string>("alle");
   const [bibOffen, setBibOffen] = useState(false);
+  const [dupOk, setDupOk] = useState(false); // 500er #180: Duplikat 1× bestätigen
 
   // Bewusst ohne useMemo: der DB-Store mutiert Arrays in place,
   // Referenz-Abhängigkeiten würden veraltete Werte liefern.
@@ -31,9 +32,16 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
       showToast("Vorder- und Rückseite ausfüllen.");
       return;
     }
+    // 500er #180: gleiche Vorderseite existiert schon → erst warnen, 2. Klick legt trotzdem an.
+    if (!dupOk && istKartenDuplikat(db, front)) {
+      setDupOk(true);
+      showToast("⚠️ Eine Karte mit dieser Vorderseite existiert schon — nochmal klicken, um sie trotzdem anzulegen.");
+      return;
+    }
     update(addFlashcard(front, back));
     setFront("");
     setBack("");
+    setDupOk(false);
   }
 
   function handleDelete(id: string) {
@@ -128,7 +136,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Neue Karte</h3>
-        <input placeholder="Vorderseite (Frage)" value={front} onChange={(e) => setFront(e.target.value)} style={{ width: "100%", marginBottom: 8 }} />
+        <input placeholder="Vorderseite (Frage)" value={front} onChange={(e) => { setFront(e.target.value); setDupOk(false); }} style={{ width: "100%", marginBottom: 8 }} />
         <textarea placeholder="Rückseite (Antwort)" value={back} onChange={(e) => setBack(e.target.value)} style={{ minHeight: 60, width: "100%", marginBottom: 8 }} />
         <button onClick={handleAdd}>＋ Karte hinzufügen</button>
       </div>
@@ -175,7 +183,9 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
                 <div style={{ fontWeight: 600 }}>{c.front}</div>
                 <div style={{ fontSize: 12, opacity: 0.7 }}>{c.back.slice(0, 60)}{c.back.length > 60 ? "..." : ""}</div>
               </div>
-              <button onClick={() => handleDelete(c.id)}>✕</button>
+              <button onClick={() => { update(tauscheFlashcard(c.id)); setFlipped(false); }}
+                aria-label="Vorder- und Rückseite tauschen" title="Vorder- und Rückseite tauschen" data-e2e="karte-tauschen">⇄</button>
+              <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen">✕</button>
             </div>
           ))}
         </div>

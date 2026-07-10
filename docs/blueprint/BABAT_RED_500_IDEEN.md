@@ -196,18 +196,18 @@
 175. ⚡ Noten-Import CSV (Zeugnis abtippen erspart)
 
 ## H · Recall & Karten (176–200)
-176. ⚡ Karten-Editor: Vorder/Rückseite tauschen-Knopf
+176. ⚡ Karten-Editor: Vorder/Rückseite tauschen-Knopf ✅ W10
 177. ⚡ Bild-Emoji auch an Flashcards (Muster LX-037)
 178. ⚡ Deck-Ansicht: Fach-Farbleiste an jeder Karte
 179. 🏗 Cloze-Karten (Lücken in der Front) — Renderer klein halten
-180. ⚡ Karten-Duplikatsprüfung beim Anlegen (front-Gleichheit)
-181. ⚡ „Heute geschafft"-Ring im Recall-Kopf
+180. ⚡ Karten-Duplikatsprüfung beim Anlegen (front-Gleichheit) ✅ W10
+181. ⚡ „Heute geschafft"-Ring im Recall-Kopf ✅ W10
 182. 🏗 Lern-Heatmap auch für Recall (Muster LX-053)
 183. ⚡ Karten aus Notiz-Auswahl: markierten Text → Karte (Kontextmenü)
-184. ⚡ Session-Limit-Chip (20/50/alle)
+184. ⚡ Session-Limit-Chip (20/50/alle) ✅ W10
 185. 🏗 Ton-Feedback optional (richtig/falsch, redSound existiert)
 186. ⚡ FSRS-Parameter-Anzeige „ehrlich" (S/D je Karte im Detail)
-187. ⚡ Schwerste-Karten-Liste (niedrigste Stabilität)
+187. ⚡ Schwerste-Karten-Liste (niedrigste Stabilität) ✅ W10
 188. 🏗 Karten-Bibliothek v2: 200 neue NIN/ABU-Karten kuratieren
 189. ⚡ Import Anki-TXT auch für Flashcards (Weiche existiert für Lexis)
 190. ⚡ Karten drucken (md/Print-CSS zweispaltig)
@@ -218,7 +218,7 @@
 195. ⚡ Zufalls-Reihenfolge-Toggle (heute fix)
 196. ⚡ Rückseite: Markdown light (fett/Listen) rendern
 197. 🏗 Karten-Sets exportier-/importierbar (JSON, Dedupe)
-198. ⚡ „Karte später"-Knopf (ans Session-Ende schieben)
+198. ⚡ „Karte später"-Knopf (ans Session-Ende schieben) ✅ W10
 199. 🔮 Sprach-Antwort-Modus (STT-Vergleich, Sidecar)
 200. ⚡ Recall-Widget: nächstes Fach mit meisten fälligen zeigen
 

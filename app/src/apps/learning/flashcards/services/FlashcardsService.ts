@@ -14,6 +14,23 @@ export function deleteFlashcard(id: string) {
   };
 }
 
+/** ⇄ Vorder- und Rückseite tauschen (500er #176) — SRS-Felder bleiben. */
+export function tauscheFlashcard(id: string) {
+  return (db: DB) => {
+    const k = db.flashcards.find((c) => c.id === id);
+    if (!k) return;
+    const front = k.front;
+    k.front = k.back;
+    k.back = front;
+  };
+}
+
+/** Duplikat-Check für die Anlage (500er #180): gleiche Vorderseite (normalisiert). */
+export function istKartenDuplikat(db: DB, front: string): boolean {
+  const norm = front.trim().toLowerCase();
+  return !!norm && db.flashcards.some((c) => c.front.trim().toLowerCase() === norm);
+}
+
 /* ---------- 📚 Karten-Bibliothek importieren ----------
  * Additiv & duplikatsicher: legt (falls nötig) das Fach an und fügt
  * nur Karten hinzu, deren Vorderseite im Fach noch nicht existiert.
