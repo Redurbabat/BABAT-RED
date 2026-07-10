@@ -5,6 +5,16 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 13 „Brain & Notizen" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **⭐ Angeheftet:** Favoriten-Notizen stehen jetzt immer oben in der Liste.
+- **☑ Checkbox-Fortschritt** (z. B. „1/3") direkt am Listeneintrag.
+- **🕘 Zuletzt bearbeitet:** Schnelleinstieg mit den letzten 3 Notizen, wenn
+  keine Notiz geöffnet ist.
+- **✅ Aufgaben übernehmen:** offene `- [ ]`-Zeilen einer Notiz mit einem Klick
+  als Aufgaben in den Fokus kopieren (Notiz bleibt unverändert).
+- **📑 Inhaltsverzeichnis** ab 3 Überschriften — Klick springt zur Stelle.
+
 ## 500er-Welle 12 „Gewohnheiten & Erfolge" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **📅 Wochentag-Gewohnheiten:** Beim Anlegen wählst du die aktiven Tage (z. B.

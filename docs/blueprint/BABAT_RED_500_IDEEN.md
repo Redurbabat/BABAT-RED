@@ -224,21 +224,21 @@
 
 ## I · Brain & Notizen (201–225)
 201. ⚡ Notiz-Vorlagen-Galerie sichtbarer (heute versteckt)
-202. ⚡ Zuletzt bearbeitete Notizen im Knowledge-Home
+202. ⚡ Zuletzt bearbeitete Notizen im Knowledge-Home ✅ W13
 203. 🏗 Notiz-Verknüpfungs-Vorschläge beim Tippen ([[…-Autocomplete rank nach MemoryRank)
 204. ⚡ Wortanzahl+Lesezeit in der Notiz-Fußzeile ✅ W8
-205. ⚡ Checkbox-Fortschritt (3/7) am Notiz-Listeneintrag
+205. ⚡ Checkbox-Fortschritt (3/7) am Notiz-Listeneintrag ✅ W13
 206. 🏗 Notiz-Zusammenführen (2 Notizen → eine, Versionen sichern)
 207. ⚡ #tag-Klick in Notiz filtert Liste sofort ✅ W8
-208. ⚡ Pin/Anheften wichtiger Notizen oben
+208. ⚡ Pin/Anheften wichtiger Notizen oben ✅ W13
 209. 🏗 Tabellen-Editor light (| Pipes | einfügen-Helfer)
 210. ⚡ Bild per URL einbetten (kein Upload — nur Link, Datenschutz-Hinweis)
 211. ⚡ Code-Block-Copy-Button ✅ W8
 212. 🏗 Daily-Note-Streak + Kalender-Mini (welche Tage haben Notizen)
 213. ⚡ Backlinks-Zähler am Titel ✅ W8
-214. ⚡ Notiz → Aufgabe extrahieren (– [ ] Zeilen als Todos übernehmen)
+214. ⚡ Notiz → Aufgabe extrahieren (– [ ] Zeilen als Todos übernehmen) ✅ W13
 215. 🏗 Vorlagen mit Variablen ({{datum}}, {{woche}})
-216. ⚡ Lange Notizen: Inhaltsverzeichnis aus ## automatisch
+216. ⚡ Lange Notizen: Inhaltsverzeichnis aus ## automatisch ✅ W13
 217. ⚡ Suchen&Ersetzen in einer Notiz
 218. 🏗 Graph-Ansicht nur für Notizen (Backlink-Netz separat vom Universum)
 219. ⚡ Export einzelne Notiz als .md mit Frontmatter ✅ (prüfen/verlinken)

@@ -30,6 +30,7 @@ import { Denkpartner } from "./Denkpartner";
 import { paraVorschlag } from "../services/DenkpartnerService";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { exportiereVault } from "../services/VaultExport";
+import { addTodo } from "../../../learning/schule/services/SchuleService";
 import { VaultOrdnerSync } from "./VaultOrdnerSync";
 import { WissenWerkzeuge } from "./WissenWerkzeuge";
 import { WissenTabelle, WissenKanban } from "./WissenAnsichten";
@@ -64,7 +65,10 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
     else liste = liste.filter((n) => !n.vorlage);
     if (tagFilter) liste = liste.filter((n) => parseTags(n.inhalt).includes(tagFilter));
     liste = sucheNotizen(liste, suche);
-    return [...liste].sort((a, b) => (b.geaendert || b.erstellt || "").localeCompare(a.geaendert || a.erstellt || ""));
+    // 500er #208: ⭐ angeheftete (Favoriten) immer oben, darunter nach Änderungsdatum
+    return [...liste].sort((a, b) =>
+      (b.favorit ? 1 : 0) - (a.favorit ? 1 : 0) ||
+      (b.geaendert || b.erstellt || "").localeCompare(a.geaendert || a.erstellt || ""));
   }, [alle, ordnerFilter, tagFilter, suche]);
 
   const aktiv = alle.find((n) => n.id === aktivId) || null;
@@ -229,7 +233,16 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.titel}</span>
                   {(() => { const t = notizTyp(n); return t ? <span title={`Notiz-Typ: ${t}`} style={{ marginLeft: "auto", fontSize: 10, opacity: 0.7, whiteSpace: "nowrap" }}>{TYP_LABEL[t]}</span> : null; })()}
                 </div>
-                <div style={{ fontSize: 11, color: "var(--muted-c)" }}>{fmtDate(n.geaendert.slice(0, 10))}</div>
+                <div style={{ fontSize: 11, color: "var(--muted-c)" }}>
+                  {fmtDate(n.geaendert.slice(0, 10))}
+                  {/* 500er #205: Checkbox-Fortschritt am Listeneintrag */}
+                  {(() => {
+                    const done = (n.inhalt.match(/^\s*[-*] \[x\]/gim) ?? []).length;
+                    const offen = (n.inhalt.match(/^\s*[-*] \[ \]/gm) ?? []).length;
+                    const total = done + offen;
+                    return total > 0 ? <span style={{ marginLeft: 6, color: done === total ? "#34d399" : "inherit" }} data-e2e="checkbox-stand">☑ {done}/{total}</span> : null;
+                  })()}
+                </div>
               </div>
             )) : (
               <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 12 }}>Keine Notizen hier.</div>
@@ -273,6 +286,23 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 24, textAlign: "center" }}>
                 Wähle eine Notiz — oder starte mit <b>📅 Heute</b> (Daily Note).<br />
                 Verlinke Wissen mit <code>[[Titel]]</code>, markiere mit <code>#tags</code>.
+                {/* 500er #202: zuletzt bearbeitete Notizen als Schnelleinstieg */}
+                {(() => {
+                  const zuletzt = alle.filter((n) => !n.vorlage)
+                    .sort((a, b) => (b.geaendert || "").localeCompare(a.geaendert || "")).slice(0, 3);
+                  return zuletzt.length > 0 ? (
+                    <div style={{ marginTop: 16 }} data-e2e="zuletzt-notizen">
+                      <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>🕘 Zuletzt bearbeitet</div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
+                        {zuletzt.map((n) => (
+                          <button key={n.id} onClick={() => { setAktivId(n.id); setBearbeiten(false); }} style={{ fontSize: 12 }}>
+                            {n.titel}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null;
+                })()}
               </div>
             )}
           </div>
@@ -299,6 +329,25 @@ function NotizEditor({ onNavigate,
   onTag?: (tag: string) => void;
 }) {
   const rueckLinks = backlinks(alle, notiz.titel).filter((n) => n.id !== notiz.id);
+  const [, updateDb] = useDB();
+
+  // 500er #214: offene "- [ ]"-Zeilen als Aufgaben in den Fokus übernehmen
+  const offeneAufgaben = (notiz.inhalt.match(/^\s*[-*] \[ \]\s*(.+)$/gm) ?? [])
+    .map((z) => z.replace(/^\s*[-*] \[ \]\s*/, "").trim()).filter(Boolean);
+  const extrahiereAufgaben = () => {
+    if (!offeneAufgaben.length) return;
+    updateDb((d) => { for (const t of offeneAufgaben) addTodo(t.slice(0, 200), "mittel")(d); });
+    showToast(`✅ ${offeneAufgaben.length} Aufgabe${offeneAufgaben.length === 1 ? "" : "n"} übernommen (Notiz bleibt unverändert).`);
+  };
+
+  // 500er #216: Inhaltsverzeichnis aus ##/### — Klick scrollt zur Überschrift
+  const ueberschriften = (notiz.inhalt.match(/^#{2,4}\s+(.+)$/gm) ?? [])
+    .map((z) => ({ tiefe: (z.match(/^#+/) ?? ["##"])[0].length, text: z.replace(/^#+\s+/, "").trim() }));
+  const springeZu = (text: string) => {
+    for (const el of document.querySelectorAll("h2, h3, h4")) {
+      if (el.textContent?.trim() === text) { el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    }
+  };
 
   const einordnen = () => {
     const v = paraVorschlag(alle, notiz.id);
@@ -369,11 +418,33 @@ function NotizEditor({ onNavigate,
           />
         </>
       ) : (
-        <Markdown
-          text={notiz.inhalt || "*Leer — klicke ✏️ Bearbeiten.*"}
-          onWikilink={onWikilink}
-          onToggleCheckbox={(zeile, neu) => onUpdate({ inhalt: toggleCheckboxInText(notiz.inhalt, zeile, neu) })}
-        />
+        <>
+          {/* 500er #216: Inhaltsverzeichnis ab 3 Überschriften */}
+          {ueberschriften.length >= 3 && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 10, fontSize: 12 }} data-e2e="notiz-toc">
+              <span style={{ opacity: 0.55 }}>Inhalt:</span>
+              {ueberschriften.map((u, i) => (
+                <button key={i} onClick={() => springeZu(u.text)}
+                  style={{ background: "var(--panel-2)", border: "none", borderRadius: 99, padding: "2px 9px", fontSize: 11.5, cursor: "pointer", opacity: u.tiefe > 2 ? 0.7 : 1 }}>
+                  {u.text}
+                </button>
+              ))}
+            </div>
+          )}
+          {/* 500er #214: Aufgaben aus der Notiz in den Fokus übernehmen */}
+          {!notiz.vorlage && offeneAufgaben.length > 0 && (
+            <div style={{ marginBottom: 10 }}>
+              <button onClick={extrahiereAufgaben} data-e2e="aufgaben-extrahieren" style={{ fontSize: 12.5 }}>
+                ✅ {offeneAufgaben.length} offene Aufgabe{offeneAufgaben.length === 1 ? "" : "n"} → Fokus übernehmen
+              </button>
+            </div>
+          )}
+          <Markdown
+            text={notiz.inhalt || "*Leer — klicke ✏️ Bearbeiten.*"}
+            onWikilink={onWikilink}
+            onToggleCheckbox={(zeile, neu) => onUpdate({ inhalt: toggleCheckboxInText(notiz.inhalt, zeile, neu) })}
+          />
+        </>
       )}
 
       <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 12 }}>
