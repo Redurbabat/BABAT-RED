@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 118
+## Zähler: 124
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -123,3 +123,9 @@
 116. TL-W19 · BUG · Word-Galaxy: stale useMemo([lx]) → [db] (leseLexis liefert in-place-mutiertes Objekt, Galaxie aktualisierte nicht bei neuen Wörtern)
 117. TL-W19 · BUG · Kartenwerkstatt: stale useMemo([db.flashcards]) → [db] (Pool blieb nach Karten-Anlage veraltet)
 118. TL-W19 · BUG · LernenView-Quiz: stale useMemo([db.flashcards, notizen]) → [db] (Fragen-Set aus in-place-mutierten Arrays)
+119. TL-W20 · BUG · LexisSpiele: Render-Phase-Side-Effects (XP-Belohnung/setState/localStorage) in Quiz, Memory, Duell, Hörquiz → in useEffect verschoben (kein React-Anti-Pattern mehr)
+120. TL-W20 · BUG · LexisSpiele: Key-Kollision bei gleicher Übersetzung behoben — Distraktoren jetzt eindeutig (baueLexisQuiz) + Composite-Keys `${idx}-${oi}-${opt}`
+121. TL-W20 · BUG · LexisSpiele: Memory „fertig" bei leerem Deck (0===0) verhindert (Guard karten.length>=4)
+122. TL-W20 · POLISH · LexisSpiele: setTimeout-Cleanup per Ref in allen 4 Spielen (kein setState nach Unmount)
+123. TL-W20 · POLISH · LexisSpiele: leseBest() nur noch bei Themen-/Abschluss-Wechsel (useMemo) statt jeden Render
+124. TL-W20 · MAGIC · LexisSpiele: benannte Konstanten REVEAL_DELAY_MS / MEMORY_MISMATCH_MS / XP_PER_CORRECT / XP_MEMORY_WIN (vorher 900/800/1000/1100 verstreut)

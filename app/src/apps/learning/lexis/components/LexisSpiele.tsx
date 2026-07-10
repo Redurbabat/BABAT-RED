@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { dbStore } from "../../../../database/store";
 import { useDB } from "../../../../hooks/useDB";
@@ -9,6 +9,12 @@ import { sprich, sprachAusgabeVerfuegbar } from "../../../ai/voice/VoiceService"
 
 /* 🎮 LEXIS-Spiele: ❓ Multiple-Choice-Quiz und 🃏 Memory —
  * beide arbeiten mit DEINEM Wörterbuch (keine Fremddaten). */
+
+// Benannte Konstanten (vorher als Magic Numbers über die Spiele verstreut)
+const REVEAL_DELAY_MS = 1000;   // Antwort kurz einfärben, dann zur nächsten Frage
+const MEMORY_MISMATCH_MS = 800; // falsches Memory-Paar wieder verdecken
+const XP_PER_CORRECT = 2;       // XP je richtiger Quiz-/Hörquiz-Antwort
+const XP_MEMORY_WIN = 10;       // XP für ein gelöstes Memory
 
 function mischen<T>(liste: T[]): T[] {
   const a = [...liste];
@@ -26,7 +32,13 @@ type QuizFrage = { wort: LexisWort; optionen: string[]; richtig: string };
 function baueLexisQuiz(woerter: LexisWort[], anzahl = 8): QuizFrage[] {
   if (woerter.length < 4) return [];
   return mischen(woerter).slice(0, anzahl).map((w) => {
-    const falsch = mischen(woerter.filter((x) => x.id !== w.id)).slice(0, 3).map((x) => x.uebers);
+    // Distraktoren EINDEUTIG (verschieden voneinander und von der richtigen
+    // Antwort) — sonst kollidieren gleiche Übersetzungen als React-key.
+    const falsch: string[] = [];
+    for (const x of mischen(woerter.filter((y) => y.id !== w.id))) {
+      if (x.uebers !== w.uebers && !falsch.includes(x.uebers)) falsch.push(x.uebers);
+      if (falsch.length === 3) break;
+    }
     return { wort: w, optionen: mischen([w.uebers, ...falsch]), richtig: w.uebers };
   });
 }
@@ -42,6 +54,13 @@ export function LexisQuiz({ onFertig }: { onFertig: () => void }) {
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   const [richtig, setRichtig] = useState(0);
   const [belohnt, setBelohnt] = useState(false);
+  const timer = useRef<number>(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const fertig = idx >= fragen.length;
+  // Belohnung als Nebeneffekt (nicht während des Renderns) — sonst React-Warnung.
+  useEffect(() => {
+    if (fertig && fragen.length > 0 && !belohnt) { setBelohnt(true); update(lexisBonusXp(richtig * XP_PER_CORRECT)); }
+  }, [fertig, fragen.length, belohnt, richtig, update]);
   const starteNiveau = (n: string) => {
     setNiveau(n);
     setFragen(baueLexisQuiz(n === "alle" ? woerter : woerter.filter((w) => w.niveau === n)));
@@ -65,15 +84,11 @@ export function LexisQuiz({ onFertig }: { onFertig: () => void }) {
     );
   }
 
-  if (idx >= fragen.length) {
-    if (!belohnt) {
-      setBelohnt(true);
-      update(lexisBonusXp(richtig * 2));
-    }
+  if (fertig) {
     return (
       <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="quiz-fertig">
         <h3 style={{ margin: 0 }}>❓ {niveau === "alle" ? "Quiz" : `Level-Test ${niveau}`} fertig: {richtig}/{fragen.length}</h3>
-        <p style={{ margin: "8px 0 0" }}>+{richtig * 2} XP fürs Wörterbuch-Wissen.</p>
+        <p style={{ margin: "8px 0 0" }}>+{richtig * XP_PER_CORRECT} XP fürs Wörterbuch-Wissen.</p>
         <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
       </div>
     );
@@ -84,7 +99,7 @@ export function LexisQuiz({ onFertig }: { onFertig: () => void }) {
     if (gewaehlt) return;
     setGewaehlt(opt);
     if (opt === f.richtig) setRichtig((r) => r + 1);
-    setTimeout(() => { setGewaehlt(null); setIdx((i) => i + 1); }, 900);
+    timer.current = window.setTimeout(() => { setGewaehlt(null); setIdx((i) => i + 1); }, REVEAL_DELAY_MS);
   };
 
   return (
@@ -97,12 +112,12 @@ export function LexisQuiz({ onFertig }: { onFertig: () => void }) {
         {f.wort.aussprache && <div style={{ fontSize: 12, opacity: 0.55, marginTop: 4 }}>🗣 {f.wort.aussprache}</div>}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
-        {f.optionen.map((opt) => {
+        {f.optionen.map((opt, oi) => {
           const zustand = gewaehlt
             ? opt === f.richtig ? "#34d399" : opt === gewaehlt ? "#f87171" : undefined
             : undefined;
           return (
-            <button key={opt} onClick={() => antworten(opt)}
+            <button key={`${idx}-${oi}-${opt}`} onClick={() => antworten(opt)}
               style={{ padding: "12px 10px", fontWeight: 600, borderColor: zustand, color: zustand }}>
               {opt}
             </button>
@@ -124,13 +139,14 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
   const woerter = l.sprachen[l.aktiv]?.woerter ?? [];
   const themen = [...new Set(woerter.map((w) => w.thema || "Sonstiges"))]; // LX-049
   const [thema, setThema] = useState("alle");
-  const [runde, setRunde] = useState(0); // neue Karten bei Themen-Wechsel
   const [karten, setKarten] = useState<MemoryKarte[]>([]);
   const [offen, setOffen] = useState<string[]>([]);
   const [gefunden, setGefunden] = useState<Set<string>>(new Set());
   const [zuege, setZuege] = useState(0);
   const [belohnt, setBelohnt] = useState(false);
   const [mstart, setMstart] = useState(() => Date.now()); // 500er #85: Zeit
+  const timer = useRef<number>(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   // Karten je Runde/Thema neu bauen (LX-049)
   const starteRunde = (t: string) => {
@@ -141,9 +157,35 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
       { key: w.id + ":de", paarId: w.id, text: w.uebers },
     ])));
     setOffen([]); setGefunden(new Set()); setZuege(0); setBelohnt(false); setMstart(Date.now());
-    setThema(t); setRunde((r) => r + 1);
+    setThema(t);
   };
-  if (karten.length === 0 && woerter.length >= 2 && runde === 0) starteRunde("alle");
+  // Erste Runde als Nebeneffekt (nicht im Render) — einmalig beim Mounten.
+  useEffect(() => {
+    if (woerter.length >= 2) starteRunde("alle");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const fertig = karten.length >= 4 && gefunden.size === karten.length / 2;
+  // 500er #85: Bestenliste je Thema (Züge, dann Zeit) lokal
+  const bestKey = "redOs.memoryBest";
+  const leseBest = (): Record<string, { z: number; s: number }> => { try { return JSON.parse(localStorage.getItem(bestKey) ?? "{}"); } catch { return {}; } };
+  // Belohnung + Bestwert als Nebeneffekt (nicht während des Renderns).
+  useEffect(() => {
+    if (!fertig || belohnt) return;
+    setBelohnt(true);
+    update(lexisBonusXp(XP_MEMORY_WIN));
+    const sek = Math.round((Date.now() - mstart) / 1000);
+    const best = leseBest();
+    const alt = best[thema];
+    if (!alt || zuege < alt.z || (zuege === alt.z && sek < alt.s)) {
+      best[thema] = { z: zuege, s: sek };
+      try { localStorage.setItem(bestKey, JSON.stringify(best)); } catch { /* voll */ }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fertig, belohnt]);
+  // Bestwert nur bei Themen-/Abschluss-Wechsel neu aus localStorage lesen.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const bestHier = useMemo(() => leseBest()[thema], [thema, belohnt]);
 
   if (woerter.length < 2) {
     return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Mindestens 2 Wörter nötig — importiere das Starter-Lexikon.</p>;
@@ -157,23 +199,6 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
     );
   }
 
-  const fertig = gefunden.size === karten.length / 2;
-  // 500er #85: Bestenliste je Thema (Züge, dann Zeit) lokal
-  const bestKey = "redOs.memoryBest";
-  const leseBest = (): Record<string, { z: number; s: number }> => { try { return JSON.parse(localStorage.getItem(bestKey) ?? "{}"); } catch { return {}; } };
-  if (fertig && !belohnt) {
-    setBelohnt(true);
-    update(lexisBonusXp(10));
-    const sek = Math.round((Date.now() - mstart) / 1000);
-    const best = leseBest();
-    const alt = best[thema];
-    if (!alt || zuege < alt.z || (zuege === alt.z && sek < alt.s)) {
-      best[thema] = { z: zuege, s: sek };
-      try { localStorage.setItem(bestKey, JSON.stringify(best)); } catch { /* voll */ }
-    }
-  }
-  const bestHier = leseBest()[thema];
-
   const klick = (k: MemoryKarte) => {
     if (offen.includes(k.key) || gefunden.has(k.paarId) || offen.length === 2) return;
     const neu = [...offen, k.key];
@@ -185,7 +210,7 @@ export function LexisMemory({ onFertig }: { onFertig: () => void }) {
         setGefunden((g) => new Set([...g, a.paarId]));
         setOffen([]);
       } else {
-        setTimeout(() => setOffen([]), 800);
+        timer.current = window.setTimeout(() => setOffen([]), MEMORY_MISMATCH_MS);
       }
     }
   };
@@ -253,6 +278,8 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
   const [idx, setIdx] = useState(0);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
   const [punkte, setPunkte] = useState<[number, number]>([0, 0]);
+  const timer = useRef<number>(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   if (fragen.length < 2) {
     return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Mindestens 4 Wörter nötig — importiere das Starter-Lexikon.</p>;
@@ -280,14 +307,14 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
         <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4 }}>{f.wort.wort}</div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
-        {f.optionen.map((opt) => {
+        {f.optionen.map((opt, oi) => {
           const zustand = gewaehlt ? (opt === f.richtig ? "#34d399" : opt === gewaehlt ? "#f87171" : undefined) : undefined;
           return (
-            <button key={opt} disabled={gewaehlt !== null} data-e2e="duell-option"
+            <button key={`${idx}-${oi}-${opt}`} disabled={gewaehlt !== null} data-e2e="duell-option"
               onClick={() => {
                 setGewaehlt(opt);
                 if (opt === f.richtig) setPunkte((p) => (spieler === 0 ? [p[0] + 1, p[1]] : [p[0], p[1] + 1]));
-                setTimeout(() => { setGewaehlt(null); setIdx((i) => i + 1); }, 1000);
+                timer.current = window.setTimeout(() => { setGewaehlt(null); setIdx((i) => i + 1); }, REVEAL_DELAY_MS);
               }}
               style={{ padding: "12px 10px", fontWeight: 600, borderColor: zustand, color: zustand }}>
               {opt}
@@ -364,16 +391,21 @@ export function HoerQuiz({ onFertig }: { onFertig: () => void }) {
   const [richtig, setRichtig] = useState(0);
   const [belohnt, setBelohnt] = useState(false);
   const [tempo, setTempo] = useState(1); // 500er #84: Wiedergabe-Tempo
+  const timer = useRef<number>(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const fertig = idx >= fragen.length;
+  useEffect(() => {
+    if (fertig && fragen.length > 0 && !belohnt) { setBelohnt(true); update(lexisBonusXp(richtig * XP_PER_CORRECT)); }
+  }, [fertig, fragen.length, belohnt, richtig, update]);
 
   if (fragen.length === 0) {
     return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Mindestens 4 Wörter nötig — importiere das Starter-Lexikon.</p>;
   }
-  if (idx >= fragen.length) {
-    if (!belohnt) { setBelohnt(true); update(lexisBonusXp(richtig * 2)); }
+  if (fertig) {
     return (
       <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="hoer-fertig">
         <h3 style={{ margin: 0 }}>🔊 Hör-Quiz fertig: {richtig}/{fragen.length}</h3>
-        <p style={{ margin: "8px 0 0" }}>+{richtig * 2} XP fürs Hörverstehen.</p>
+        <p style={{ margin: "8px 0 0" }}>+{richtig * XP_PER_CORRECT} XP fürs Hörverstehen.</p>
         <button onClick={onFertig} style={{ marginTop: 12, fontWeight: 600 }}>Zurück</button>
       </div>
     );
@@ -384,7 +416,7 @@ export function HoerQuiz({ onFertig }: { onFertig: () => void }) {
     if (gewaehlt) return;
     setGewaehlt(opt);
     if (opt === f.richtig) setRichtig((r) => r + 1);
-    setTimeout(() => { setGewaehlt(null); setAufgedeckt(false); setIdx((i) => i + 1); }, 1100);
+    timer.current = window.setTimeout(() => { setGewaehlt(null); setAufgedeckt(false); setIdx((i) => i + 1); }, REVEAL_DELAY_MS);
   };
 
   return (
@@ -411,12 +443,12 @@ export function HoerQuiz({ onFertig }: { onFertig: () => void }) {
         </div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
-        {f.optionen.map((opt) => {
+        {f.optionen.map((opt, oi) => {
           const zustand = gewaehlt
             ? opt === f.richtig ? "#34d399" : opt === gewaehlt ? "#f87171" : undefined
             : undefined;
           return (
-            <button key={opt} onClick={() => antworten(opt)} data-e2e="hoer-option"
+            <button key={`${idx}-${oi}-${opt}`} onClick={() => antworten(opt)} data-e2e="hoer-option"
               style={{ padding: "12px 10px", fontWeight: 600, borderColor: zustand, color: zustand }}>
               {opt}
             </button>
