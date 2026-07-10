@@ -26,6 +26,72 @@ const ROBO_SVG = `
   <radialGradient id="rlamp" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></radialGradient>
   <filter id="rsh" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity="0.4"/></filter>
 </defs>
+<!-- === Labor-/Werkstatt-Umfeld (HINTER dem Roboter, dezent) === -->
+<defs>
+  <linearGradient id="rbwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2430"/><stop offset="1" stop-color="#2b3745"/></linearGradient>
+  <linearGradient id="rbfloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4656"/><stop offset="1" stop-color="#232c37"/></linearGradient>
+  <linearGradient id="rbscreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2233"/><stop offset="1" stop-color="#0a1622"/></linearGradient>
+  <linearGradient id="rbdock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#293240"/></linearGradient>
+  <linearGradient id="rbcrate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a43"/><stop offset="1" stop-color="#7c5228"/></linearGradient>
+  <radialGradient id="rbgear" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#9aa6b3"/><stop offset="1" stop-color="#4a5461"/></radialGradient>
+</defs>
+<g opacity="0.96">
+  <!-- Wand & Boden -->
+  <rect x="0" y="0" width="400" height="300" fill="url(#rbwall)"/>
+  <rect x="0" y="206" width="400" height="94" fill="url(#rbfloor)"/>
+  <line x1="0" y1="206" x2="400" y2="206" stroke="#5b6675" stroke-width="1.5" opacity="0.5"/>
+  <g stroke="#5b6675" stroke-width="1" opacity="0.2">${[20, 120, 280, 380].map((fx) => `<line x1="${fx}" y1="300" x2="200" y2="206"/>`).join("")}</g>
+  <g stroke="#5b6675" stroke-width="1" opacity="0.16">${[232, 258, 286].map((fy) => `<line x1="0" y1="${fy}" x2="400" y2="${fy}"/>`).join("")}</g>
+  <g stroke="#3d4a5a" stroke-width="1" opacity="0.45">${[70, 130, 270, 330].map((wx) => `<line x1="${wx}" y1="0" x2="${wx}" y2="206"/>`).join("")}<line x1="0" y1="72" x2="400" y2="72"/><line x1="0" y1="142" x2="400" y2="142"/></g>
+  <!-- Wandbildschirm mit Linien-Diagramm (links) -->
+  <rect x="24" y="30" width="112" height="76" rx="6" fill="#0a1622" stroke="#3d4a5a" stroke-width="2"/>
+  <rect x="30" y="36" width="100" height="64" rx="3" fill="url(#rbscreen)"/>
+  <g stroke="#1e3a52" stroke-width="0.8" opacity="0.6"><line x1="30" y1="68" x2="130" y2="68"/><line x1="30" y1="84" x2="130" y2="84"/></g>
+  <rect x="34" y="40" width="30" height="5" rx="2" fill="#1e4a6b"/>
+  <polyline points="34,92 48,80 62,86 76,66 90,72 104,52 124,58" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.9"/>
+  <circle cx="124" cy="58" r="2.5" fill="#7ff0ff"/>
+  <!-- Zweiter Wandschirm mit Balken (rechts) -->
+  <rect x="264" y="34" width="80" height="60" rx="6" fill="#0a1622" stroke="#3d4a5a" stroke-width="2"/>
+  <rect x="269" y="39" width="70" height="50" rx="3" fill="url(#rbscreen)"/>
+  <g fill="#34d399" opacity="0.85">${[0, 1, 2, 3, 4].map((b) => `<rect x="${275 + b * 12}" y="${82 - (8 + b * 6)}" width="7" height="${8 + b * 6}" rx="1"/>`).join("")}</g>
+  <!-- Hängende Werkzeuge (Ecke oben rechts) -->
+  <g stroke="#5b6675" stroke-width="1" opacity="0.6"><line x1="356" y1="0" x2="356" y2="12"/><line x1="374" y1="0" x2="374" y2="12"/></g>
+  <circle cx="356" cy="14" r="3.5" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+  <g stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"><line x1="356" y1="17" x2="351" y2="42"/><line x1="356" y1="17" x2="361" y2="42"/></g>
+  <rect x="370" y="14" width="8" height="28" rx="2" fill="#8593a3"/><rect x="367" y="12" width="14" height="7" rx="2" fill="#6b7682"/>
+  <!-- Wand-Ladestation / Dockingstation mit Kabel -->
+  <rect x="302" y="120" width="66" height="54" rx="5" fill="url(#rbdock)" stroke="#1f2733" stroke-width="1.5"/>
+  <rect x="308" y="126" width="54" height="20" rx="3" fill="#0f1622"/>
+  <g fill="#22d3ee" opacity="0.85">${[0, 1, 2].map((k) => `<rect x="${312 + k * 16}" y="130" width="12" height="12" rx="2"/>`).join("")}</g>
+  <circle cx="312" cy="164" r="4" fill="url(#rlamp)"/>
+  <rect x="326" y="160" width="34" height="6" rx="3" fill="#334155"/>
+  <path d="M335 174 C 330 190, 320 205, 300 216" fill="none" stroke="#1e293b" stroke-width="4" opacity="0.8"/>
+  <!-- Bodenmarkierung unter dem Roboter -->
+  <ellipse cx="200" cy="262" rx="150" ry="30" fill="#f59e0b" opacity="0.05"/>
+  <ellipse cx="200" cy="262" rx="150" ry="30" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="10 8" opacity="0.32"/>
+  <!-- Kabel/Schläuche am Boden (links) -->
+  <path d="M20 278 C 70 268, 120 288, 172 276" fill="none" stroke="#334155" stroke-width="5" opacity="0.8"/>
+  <path d="M18 285 C 80 279, 132 294, 184 285" fill="none" stroke="#475569" stroke-width="3" opacity="0.7"/>
+  <!-- Ersatzteil-Kiste mit Zahnrädern (links) -->
+  <rect x="18" y="242" width="74" height="46" rx="4" fill="url(#rbcrate)" stroke="#5a3a18" stroke-width="2"/>
+  <rect x="18" y="242" width="74" height="10" rx="4" fill="#c98f52"/>
+  <line x1="18" y1="266" x2="92" y2="266" stroke="#5a3a18" stroke-width="1.5" opacity="0.6"/>
+  <line x1="55" y1="252" x2="55" y2="288" stroke="#5a3a18" stroke-width="1.5" opacity="0.5"/>
+  <circle cx="40" cy="238" r="10" fill="url(#rbgear)"/>
+  <g stroke="#4a5461" stroke-width="3">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<line x1="${40 + 10 * Math.cos(a * Math.PI / 180)}" y1="${238 + 10 * Math.sin(a * Math.PI / 180)}" x2="${40 + 14 * Math.cos(a * Math.PI / 180)}" y2="${238 + 14 * Math.sin(a * Math.PI / 180)}"/>`).join("")}</g>
+  <circle cx="40" cy="238" r="4" fill="#232c37"/>
+  <circle cx="68" cy="244" r="7" fill="url(#rbgear)"/>
+  <g stroke="#4a5461" stroke-width="2.5">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<line x1="${68 + 7 * Math.cos(a * Math.PI / 180)}" y1="${244 + 7 * Math.sin(a * Math.PI / 180)}" x2="${68 + 10 * Math.cos(a * Math.PI / 180)}" y2="${244 + 10 * Math.sin(a * Math.PI / 180)}"/>`).join("")}</g>
+  <circle cx="68" cy="244" r="2.5" fill="#232c37"/>
+  <!-- Steuer-Tablet auf Tischchen (rechts vorne) -->
+  <rect x="312" y="262" width="60" height="8" rx="2" fill="#5b6675"/>
+  <rect x="318" y="270" width="6" height="20" fill="#3d4a5a"/><rect x="360" y="270" width="6" height="20" fill="#3d4a5a"/>
+  <g transform="rotate(-8 342 258)">
+    <rect x="322" y="246" width="40" height="26" rx="3" fill="#0f1622" stroke="#475569" stroke-width="1.5"/>
+    <rect x="325" y="249" width="34" height="20" rx="2" fill="url(#rbscreen)"/>
+    <polyline points="327,264 335,258 343,261 351,252 357,255" fill="none" stroke="#34d399" stroke-width="1.5"/>
+  </g>
+</g>
 <ellipse cx="200" cy="280" rx="112" ry="14" fill="#000" opacity="0.3" filter="url(#rsh)"/>
 <g filter="url(#rsh)">
   <line x1="200" y1="44" x2="200" y2="24" stroke="#8090a0" stroke-width="4"/><line x1="199" y1="43" x2="199" y2="26" stroke="#dfe6ee" stroke-width="1" opacity="0.7"/><circle cx="200" cy="20" r="18" fill="url(#augGlow)"/><circle cx="200" cy="20" r="8" fill="#38bdf8"/><circle cx="200" cy="20" r="8" fill="url(#rgloss)" opacity="0.7"/><circle cx="197" cy="17" r="2" fill="#fff"/>
@@ -80,6 +146,14 @@ const ROBO_SVG = `
   <circle cx="236" cy="248" r="11" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
   <g fill="#7c2d12">${[0, 90, 180, 270].map((a) => `<circle cx="${236 + 7 * Math.cos(a * Math.PI / 180)}" cy="${248 + 7 * Math.sin(a * Math.PI / 180)}" r="1.6"/>`).join("")}</g>
   <circle cx="231" cy="243" r="3" fill="#fff" opacity="0.5"/>
+</g>
+<!-- === Vordergrund-Kleinkram (Roboter nicht überdecken) === -->
+<g opacity="0.92">
+  <ellipse cx="60" cy="294" rx="11" ry="3" fill="#000" opacity="0.25"/>
+  <circle cx="60" cy="290" r="5.5" fill="url(#rbgear)"/><circle cx="60" cy="290" r="2.2" fill="#232c37"/>
+  <ellipse cx="306" cy="295" rx="12" ry="3" fill="#000" opacity="0.22"/>
+  <rect x="298" y="289" width="17" height="6" rx="3" fill="#64748b"/><rect x="302" y="285" width="8" height="4" rx="1" fill="#94a3b8"/>
+  <path d="M96 293 q 8 -6 16 0 q 8 6 16 0" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
 </g>
 `;
 
