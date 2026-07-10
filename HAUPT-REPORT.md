@@ -83,4 +83,13 @@ fortsetzbar, ist die von der Infra-Phase geforderte Wissensgrundlage). Datei:
   CI (braucht Build+Chromium; lokal Pflicht je Welle) — ehrlich als nächster Schritt.
 - **Ehrlich:** Actions laufen im Repo nicht (0 Runs) → Workflows greifen erst nach
   Betreiber-Klick. Nichts als „CI grün" behauptet, bevor CI läuft.
-- **Nächster Schritt:** Phase 4 (MCP prüfen/erweitern + RAG-Ausbau + AI-Infra-Landkarte).
+### Aufgabe 2 · Phase 4 — MCP + AI-Infra (✅ umgesetzt)
+- `docs/ai/RED_AI_INFRA.md`: Landkarte des echten KI-Flusses (UI→baueKontext→kiChat-
+  Choke-Point→Trust-Gate→Ledger), Bausteintabelle, RAG-Erklärung, MCP, Sicherheits-Boden.
+- Verifiziert: MCP-Reader-Test grün (9 Checks inkl. Tabu-Block/Traversal). RAG-Befund
+  ehrlich: BM25 (textRelevanz/sucheRelevant) ist bereits in baueKontext (Fakten) +
+  sucheNotizen verdrahtet; Recency-Teile sind absichtlich recency (kein Umbau — würde
+  regredieren). Offene additive Schritte mit Grund benannt.
+- **✅ Alle 4 Infrastruktur-Phasen als Kern umgesetzt** (Agenten-Verfassung · Knowledge
+  Base · CI/gitleaks · AI-Infra), reine Doku/Workflow-Dateien, null Code-Risiko, alle
+  Belege geprüft. Betreiber-Schritte (Actions aktivieren, MCP lokal eintragen) klar benannt.

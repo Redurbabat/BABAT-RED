@@ -192,6 +192,18 @@ der lokalen Konfig eintragen — ein Betreiber-Schritt. Cloud-KI-Keys bleiben lo
 **Empfehlung Phase 4:** MCP-Server prüfen/erweitern + AI-Infra-Landkarte + RAG-Ausbau.
 Aktivierung (MCP in Claude eintragen) ist Betreiber-Schritt.
 
+**✅ Status Phase 4 (umgesetzt):** `docs/ai/RED_AI_INFRA.md` — Landkarte des echten
+KI-Flusses (UI → `baueKontext` → `kiChat`-Choke-Point mit Retry/Ops/Leak/Provider-
+Fallback → Trust-Gate → Ledger), Bausteintabelle, RAG-Erklärung, MCP, Sicherheits-Boden.
+**Verifiziert:** MCP-Reader-Test grün (`node tools/mcp/redVaultReader.test.mjs`, 9 Checks
+inkl. Tabu-Block + Traversal). **RAG-Befund (ehrlich):** BM25 (`utils/textRelevanz.ts`/
+`sucheRelevant`) ist bereits in `baueKontext` (Fakten) + `WissenService.sucheNotizen`
+verdrahtet; die Recency-Teile (jüngste Ereignisse/Woche) sind **absichtlich** recency,
+kein zu behebender Dump — der AI-Phasenplan-Punkt „RAG statt Recency-Dump" ist damit für
+Fakten/Notizen erfüllt, ein erzwungener Umbau der Recency-Teile würde regredieren. Offene
+additive Schritte (Personalisierung, Tool-Calling, MCP-Tools) mit Grund benannt, nicht auf
+Vorrat gebaut.
+
 ---
 
 ## Gesamt-Empfehlung & Reihenfolge
