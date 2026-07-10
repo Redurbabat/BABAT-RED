@@ -275,6 +275,17 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
               </span>
             ))}
           </div>
+          {/* 🕘 500er #402: letzte Run-Ziele als Wieder-ausführen-Chips */}
+          {rm.runs.length > 0 && (
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 6 }} data-e2e="letzte-ziele">
+              <span style={{ fontSize: 11, opacity: 0.55 }}>🕘 Zuletzt:</span>
+              {[...new Set(rm.runs.map((r) => r.ziel))].slice(0, 3).map((z) => (
+                <button key={z} className="wow-chip" style={{ fontSize: 11 }} title={z} onClick={() => setZiel(z)}>
+                  {z.slice(0, 44)}{z.length > 44 ? "…" : ""}
+                </button>
+              ))}
+            </div>
+          )}
           <textarea
             value={ziel}
             onChange={(e) => setZiel(e.target.value)}

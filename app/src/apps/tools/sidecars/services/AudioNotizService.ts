@@ -10,14 +10,16 @@ import { dbStore } from "../../../../database/store";
  * nie Cloud-KI. Muster: CrawlService (sidecarFetch + Audit-Log).
  * ============================================================ */
 
-export async function transkribiere(db: DB, audio: Blob, dateiname = "aufnahme.webm"): Promise<string> {
+export async function transkribiere(db: DB, audio: Blob, dateiname = "aufnahme.webm", sprache = ""): Promise<string> {
   const cfg = sidecarConfig(db, "whisper");
   const start = Date.now();
   let ok = true;
+  // 🌍 500er #413: Sprachwahl — leer/"auto" = Whisper erkennt selbst.
+  const langParam = sprache && sprache !== "auto" ? `&language=${encodeURIComponent(sprache)}` : "";
   try {
     const form = new FormData();
     form.append("audio_file", audio, dateiname);
-    const res = await sidecarFetch(cfg, "/asr?output=json&task=transcribe", {
+    const res = await sidecarFetch(cfg, `/asr?output=json&task=transcribe${langParam}`, {
       method: "POST",
       body: form,
       timeoutMs: 120_000, // Transkription kann bei langen Aufnahmen dauern

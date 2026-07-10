@@ -26,11 +26,13 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
   const recRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const verbunden = !!sidecarConfig(db, "whisper").url;
+  // 🌍 500er #413: Sprachwahl (auto/ku/de/tr), geräte-lokal gemerkt.
+  const [sprache, setSprache] = useState(() => localStorage.getItem("redOs.whisperSprache") ?? "auto");
 
   const verarbeite = async (blob: Blob, name: string) => {
     setBeschaeftigt(true);
     try {
-      const text = await transkribiere(db, blob, name);
+      const text = await transkribiere(db, blob, name, sprache);
       setTranskript(text);
       setQuelle(name);
       showToast("Transkription fertig 🎙");
@@ -100,6 +102,21 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
                     e.target.value = "";
                     if (f) void verarbeite(f, f.name);
                   }} />
+              </label>
+              {/* 🌍 500er #413: Sprachwahl fürs Transkribieren */}
+              <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12 }}>
+                🌍
+                <select value={sprache} aria-label="Transkriptions-Sprache"
+                  onChange={(e) => {
+                    setSprache(e.target.value);
+                    try { localStorage.setItem("redOs.whisperSprache", e.target.value); } catch { /* egal */ }
+                  }}
+                  style={{ width: "auto", fontSize: 12 }}>
+                  <option value="auto">Auto-Erkennung</option>
+                  <option value="ku">Kurdî (ku)</option>
+                  <option value="de">Deutsch (de)</option>
+                  <option value="tr">Türkçe (tr)</option>
+                </select>
               </label>
               {beschaeftigt && <span style={{ fontSize: 12.5, opacity: 0.7 }}>⏳ Whisper transkribiert …</span>}
               {laeuft && <span style={{ fontSize: 12.5, color: "#f87171" }}>● Aufnahme läuft …</span>}

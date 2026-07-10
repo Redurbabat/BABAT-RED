@@ -692,6 +692,11 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
         <button onClick={() => senden()} disabled={laedt || (!frage.trim() && !bild)} style={{ background: "var(--accent-c)", color: "#fff" }}>
           Senden
         </button>
+        {/* 🎫 500er #382: grobe Token-Schätzung (Ops-Formel: Zeichen/4) */}
+        <span data-e2e="token-badge" title="Grobe Schätzung: (Verlauf + Frage) ÷ 4 Zeichen je Token — gleiche Formel wie RED Ops"
+          style={{ fontSize: 10.5, opacity: 0.5, alignSelf: "center", whiteSpace: "nowrap" }}>
+          ~{Math.ceil((nachrichten.reduce((s, n) => s + n.text.length, 0) + frage.length) / 4)} Tok
+        </span>
       </div>
       {/* ❌→🔁 500er #393: sichtbarer Fehler + 1-Klick-Retry */}
       {sendeFehler && (

@@ -418,7 +418,7 @@
 379. ⚡ Prompt-Bibliothek: Nutzungszähler + Favoriten ✅ TC-W4
 380. ⚡ KI-Ausfall-Fallback einheitlich (Vorlagen-Modus-Hinweis überall gleich)
 381. 🏗 Agenten-Gedächtnis-Editor: Fakten einsehen/löschen (Transparenz) ✅teilweise → UI
-382. ⚡ Token/Kosten-Badge live neben Senden-Knopf (Ops-Schätzung)
+382. ⚡ Token/Kosten-Badge live neben Senden-Knopf (Ops-Schätzung) ✅ TC-W8
 383. ⚡ Chat-Export als Markdown ✅ W15
 384. 🏗 Auto-Titel für Chats (erste Frage kürzen) ✅ TC-W4
 385. ⚡ Reber: „Erkläre langsamer"-Schnellchips im Chat ✅ TC-W4
@@ -435,12 +435,12 @@
 396. 🔮 Lokales Embedding-Modell (transformers.js) — Dependency-Entscheid
 397. ⚡ „Privates gesendet?"-Selbsttest-Knopf (Datenpaket-Simulation)
 398. 🏗 Wochen-KI-Report opt-in: 1 Absatz aus Wochenfilm-Daten
-399. ⚡ Agenten-Avatare (Emoji-Wahl) im Chat konsistent
+399. ⚡ Agenten-Avatare (Emoji-Wahl) im Chat konsistent ✅ TC-W8
 400. ⚡ KI-Einstellungen: Verbindungstest mit Latenz-Anzeige ✅prüfen
 
 ## Q · RED MAX, Code & Sidecars (401–425)
 401. ⚡ RED-MAX-Runs: Dauer je Schritt anzeigen (Transparenz)
-402. ⚡ Run-Vorlagen: letzte Ziele als Wieder-ausführen-Chips
+402. ⚡ Run-Vorlagen: letzte Ziele als Wieder-ausführen-Chips ✅ TC-W8
 403. 🏗 Plan-Diff bei Wiederholung: was ändert sich vs letzter Lauf
 404. ⚡ RED Code: Datei-Baum Suchfilter merken ✅ TC-W5
 405. ⚡ RED Code: „Zuletzt geöffnet"-Leiste ✅ TC-W5
@@ -449,9 +449,9 @@
 408. ⚡ Scan-Ergebnisse: Datei-Sprunglinks
 409. 🏗 Mehr-Dateien-Refactor-Plan (Liste der Edits vor Anwenden, je File Haken)
 410. ⚡ Sidecar-Status-Widget (grün/rot je konfiguriertem Dienst)
-411. ⚡ Sidecar-Logs: Filter nach Dienst
+411. ⚡ Sidecar-Logs: Filter nach Dienst ✅ TC-W8
 412. 🏗 Crawl→Reader-Brücke: gecrawlten Artikel direkt als Lesetext speichern
-413. ⚡ Whisper: Sprachwahl-Feld (ku/de/tr) im Audio-Panel
+413. ⚡ Whisper: Sprachwahl-Feld (ku/de/tr) im Audio-Panel ✅ TC-W8
 414. 🏗 OpenHands-Worker: Test-Ergebnis-Parser (rot/grün je Test hübsch)
 415. ⚡ RED Git: Branch-Namens-Vorschlag aus Ziel-Text
 416. ⚡ RED Git: letzter PR-Link merken + Status-Check-Knopf

@@ -109,3 +109,19 @@ Kuratiert: R-437 ✅ existiert (PasswordGenerator mit Länge im Tresor).
 **Verifikation W7:** `tsc -b` ✅ · `oxlint` ✅ · Build ✅ · E2E-Smoke ✅ · W7-Test 8/8 ✅.
 
 **Zähler: 31/400**
+
+## Welle 8 (TC-W8) — KI-Feinschliff & Sidecars
+
+| # | Verbesserung | Listen-Posten |
+|---|--------------|---------------|
+| 32 | Token-Schätzungs-Badge neben dem Senden-Knopf (Ops-Formel Zeichen÷4, wächst live beim Tippen) | P-382 |
+| 33 | Agenten-Emoji frei wählbar (`agentenConfig.emoji` additiv, wirkt in Council/Chat/Karten; leer = Standard) | P-399 |
+| 34 | RED MAX: letzte Run-Ziele als 🕘-Wieder-ausführen-Chips über dem Ziel-Feld | Q-402 |
+| 35 | Sidecar-Audit-Log nach Dienst filterbar (Select erscheint ab 2 Diensten) | Q-411 |
+| 36 | Whisper-Sprachwahl Auto/ku/de/tr (`&language=` an /asr, geräte-lokal gemerkt) | Q-413 |
+
+**Verifikation W8:** `tsc -b` ✅ · `oxlint` ✅ · Build ✅ · E2E-Smoke ✅ · W8-Test 11/11 ✅.
+⚠️ E2E-Merker: Tools-Tabs liegen im Space `workshop` (`#workshop/sidecars`); nach
+localStorage-Fakes IMMER `page.reload()` (Hash-goto lädt nicht neu).
+
+**Zähler: 36/400**
