@@ -199,28 +199,28 @@
 176. ⚡ Karten-Editor: Vorder/Rückseite tauschen-Knopf ✅ W10
 177. ⚡ Bild-Emoji auch an Flashcards (Muster LX-037)
 178. ⚡ Deck-Ansicht: Fach-Farbleiste an jeder Karte
-179. 🏗 Cloze-Karten (Lücken in der Front) — Renderer klein halten
+179. 🏗 Cloze-Karten (Lücken in der Front) — Renderer klein halten ✅ TL-W6
 180. ⚡ Karten-Duplikatsprüfung beim Anlegen (front-Gleichheit) ✅ W10
 181. ⚡ „Heute geschafft"-Ring im Recall-Kopf ✅ W10
-182. 🏗 Lern-Heatmap auch für Recall (Muster LX-053)
+182. 🏗 Lern-Heatmap auch für Recall (Muster LX-053) ✅ TL-W6
 183. ⚡ Karten aus Notiz-Auswahl: markierten Text → Karte (Kontextmenü)
 184. ⚡ Session-Limit-Chip (20/50/alle) ✅ W10
-185. 🏗 Ton-Feedback optional (richtig/falsch, redSound existiert)
-186. ⚡ FSRS-Parameter-Anzeige „ehrlich" (S/D je Karte im Detail)
+185. 🏗 Ton-Feedback optional (richtig/falsch, redSound existiert) ✅ TL-W6 (globaler redSound-Stil, Standard AUS)
+186. ⚡ FSRS-Parameter-Anzeige „ehrlich" (S/D je Karte im Detail) ✅ TL-W6
 187. ⚡ Schwerste-Karten-Liste (niedrigste Stabilität) ✅ W10
 188. 🏗 Karten-Bibliothek v2: 200 neue NIN/ABU-Karten kuratieren
 189. ⚡ Import Anki-TXT auch für Flashcards (Weiche existiert für Lexis)
 190. ⚡ Karten drucken (md/Print-CSS zweispaltig)
-191. 🏗 Lernpartner-Modus: Karte vorlesen lassen, mündlich antworten, selbst bewerten
+191. 🏗 Lernpartner-Modus: Karte vorlesen lassen, mündlich antworten, selbst bewerten ✅ TL-W6
 192. ⚡ Archiv für gemeisterte Karten (ausblenden ab Stabilität X)
 193. ⚡ Tags an Karten (quer zu Fächern)
-194. 🏗 Karten-Statistik je Fach (Retention-% ehrlich)
-195. ⚡ Zufalls-Reihenfolge-Toggle (heute fix)
-196. ⚡ Rückseite: Markdown light (fett/Listen) rendern
+194. 🏗 Karten-Statistik je Fach (Retention-% ehrlich) ✅ TL-W6
+195. ⚡ Zufalls-Reihenfolge-Toggle (heute fix) ✅ TL-W6
+196. ⚡ Rückseite: Markdown light (fett/Listen) rendern ✅ TL-W6
 197. 🏗 Karten-Sets exportier-/importierbar (JSON, Dedupe)
 198. ⚡ „Karte später"-Knopf (ans Session-Ende schieben) ✅ W10
 199. 🔮 Sprach-Antwort-Modus (STT-Vergleich, Sidecar)
-200. ⚡ Recall-Widget: nächstes Fach mit meisten fälligen zeigen
+200. ⚡ Recall-Widget: nächstes Fach mit meisten fälligen zeigen ✅ TL-W6 (im Recall-Kopf; Dashboard-Widget-Datei gehoert dem Home-Team)
 
 ## I · Brain & Notizen (201–225)
 201. ⚡ Notiz-Vorlagen-Galerie sichtbarer (heute versteckt)
