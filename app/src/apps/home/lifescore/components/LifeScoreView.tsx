@@ -52,6 +52,11 @@ export function LifeScorePanel() {
             </text>
           </svg>
           <div style={{ fontWeight: 700, color: s.farbe }}>{s.ico} {s.label}</div>
+          {/* Ehrlichkeit: wie viel Datenbasis steckt hinter dem Score? */}
+          <div style={{ fontSize: 12, opacity: 0.65 }} data-e2e="lifescore-aktiv">
+            {ergebnis.aktiv}/{ergebnis.gesamt} Bereiche aktiv
+            {ergebnis.aktiv < ergebnis.gesamt && " — leere Bereiche zählen als 0"}
+          </div>
         </div>
 
         {/* Bereichs-Balken */}
@@ -81,6 +86,16 @@ export function LifeScorePanel() {
           <p className="red-muted" style={{ fontSize: 11, marginTop: 2 }}>
             Bereiche ohne erfasste Daten (—) zählen nicht mit — keine Strafe fürs Nicht-Tracken. Alles wird lokal berechnet.
           </p>
+          {/* 500er #363: Erklär-Karte — so setzt sich der Score zusammen */}
+          <details style={{ fontSize: 12, marginTop: 4 }} data-e2e="lifescore-erklaerung">
+            <summary style={{ cursor: "pointer", opacity: 0.8 }}>ℹ️ So setzt sich der Score zusammen</summary>
+            <div style={{ marginTop: 6, opacity: 0.8, lineHeight: 1.6 }}>
+              Jeder Bereich liefert 0–100 Punkte und geht mit seinem Gewicht in den Schnitt ein:{" "}
+              {ergebnis.teile.map((t) => `${t.label} ${t.gewicht}%`).join(" · ")}.
+              Bereiche ohne Daten werden aus der Rechnung genommen (das Gewicht verteilt sich auf die aktiven).
+              Der Score ist eine lokale Momentaufnahme — kein Urteil.
+            </div>
+          </details>
         </div>
 
         {/* 14-Tage-Verlauf */}

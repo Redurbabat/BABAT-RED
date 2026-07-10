@@ -104,6 +104,9 @@ export interface Gewohnheit {
   name: string;
   ico: string;
   checks: string[];
+  /* 📅 Aktive Wochentage (500er #352, additiv): getDay()-Werte 0=So…6=Sa.
+   * Leer/undefined = täglich. Inaktive Tage brechen die Streak NICHT. */
+  tage?: number[];
 }
 
 export interface Milestone {
@@ -410,12 +413,26 @@ export interface RedMaxState {
   queue?: RedMaxAufgabe[];
 }
 
+/** 🏋️ RED Gym: EIN geloggter Trainingssatz-Block (Übung × Gewicht × Wdh × Sätze). */
+export interface GymLog {
+  id: string;
+  datum: string;      // ISO-Tag (lokal)
+  uebungId: string;   // Referenz auf den Code-Katalog (data/uebungen.ts)
+  gewicht: number;    // kg (0 = Körpergewicht)
+  wdh: number;
+  saetze: number;
+}
+
 export interface RedOs {
   notizen: WissenNotiz[];
   chats: AgentChat[];
   memory: RedMemory;
   lernplan: LernplanEintrag[];
   quizVerlauf: QuizErgebnis[];
+  /* 🔥 Karten-Wiederholungen je Tag (ISO-Datum → Anzahl, Kappe 400 Tage).
+   * Additiv (Phase 4) — Quelle für die Lern-Heatmap; Quiz/LEXIS werden
+   * beim Lesen dazugerechnet (lernAktivitaetProTag), nie doppelt gespeichert. */
+  lernAktivitaet?: Record<string, number>;
   automatikLog: AutomationEintrag[];
   /* ⚙️ Wenn→Dann-Regeln der Automation Engine (Kernel 1c). Additiv. */
   automationRegeln?: AutomationRegel[];
@@ -517,6 +534,10 @@ export interface RedOs {
     skin: "city" | "cyberpunk" | "minimal" | "nacht";
     besucht: string[];
   };
+  /** 🏋️ RED Gym (Nachtschicht Block 5) — lokales Trainings-Log. Additiv/
+   * optional; selbstheilend im GymService. Übungs-KATALOG ist Code (data/),
+   * hier liegen nur die eigenen Trainings-Einträge. */
+  gym?: { logs: GymLog[] };
   /** 🎛 RED Studio: Nav-Konfiguration (additiv, Verbesserungsplan Teil 2b). */
   studio?: RedStudioConfig;
   /** ❤️ RED Intima — privater 18+-Bildungsbereich (Aufklärung/Beziehungen/
@@ -1253,6 +1274,9 @@ export interface Gesundheit {
   medikamente?: unknown[];
   gewichtZiel?: number | null;
   groesse?: number;
+  /* 🚶 Manuell erfasste Schritte je Tag (500er #297, additiv) — Trend
+   * reicht, kein Sensor/Bluetooth (bewusst abgelehnt, Web-BT instabil). */
+  schritte?: { date: string; n: number }[];
 }
 
 export interface Semester {

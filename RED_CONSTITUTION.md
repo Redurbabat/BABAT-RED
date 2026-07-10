@@ -237,24 +237,39 @@ aber UNTER den harten Sicherheitsregeln des Projekts. Konkret:
 5. **Verifikation ist Teil der Qualität (Regel 1/14):** TypeScript, Lint,
    Build und E2E-Tests müssen vor jedem Merge grün sein.
 
-## REGEL 32 — Freigabe-Codewort „RED REDUR" (Nutzer-Auftrag 2026-07-06)
+## REGEL 32 — AUFGEHOBEN (Nutzer-Auftrag 2026-07-10, RED-ARBEITSAUFTRAG A7)
 
-Schreibt der Nutzer das Codewort **`RED REDUR`** in eine Nachricht (typisch am
-Anfang, aber überall gültig), gilt für die dazugehörige Anweisung:
+Das frühere Freigabe-Codewort „RED REDUR" (eingeführt 2026-07-06) ist
+**ersatzlos gestrichen**: Es hebelte die Schutz- und Review-Regeln aus.
+**Sicherheits- und Review-Regeln gelten IMMER** — es gibt keinen Bypass mehr.
+Für zügiges Arbeiten ohne Rückfragen gilt stattdessen die Durcharbeiten-Regel
+aus `RED-ARBEITSAUFTRAG.md` A4 (planen → durchziehen; Stopp-Ausnahmen A4.5).
 
-- Die KI führt das danach Gesagte **sofort und vollständig aus** — **ohne
-  Rückfragen**, ohne die „≥2-Alternativen + Empfehlung + Zustimmung"-Zeremonie,
-  ohne separates „live/deploy?"-Nachfragen (Deploy ist vorab autorisiert).
-- Die **Prozess-/Engineering-Regeln** dieses Projekts (fragen-zuerst,
-  Alternativen vorlegen, PR/Deploy-Gate, „eine Änderung = eine Datei",
-  Review-first) sind für diese eine Anweisung **außer Kraft**.
-- Ohne das Codewort gelten **alle** Regeln unverändert — für jede KI am Repo.
+## REGEL 35 — Tech-Standards (RED-ARBEITSAUFTRAG A2, verbindlich)
 
-**Grenze (bewusst, weil sie den Nutzer schützt):** Auch mit `RED REDUR` bleiben
-die harten **Sicherheitsregeln** unten in Kraft — Tresor-/Tagebuch-Privatheit,
-Krypto (PBKDF2/AES-GCM) nie abschwächen, API-Keys/Geheimnisse nie nach außen
-geben. Das folgt aus der Kollisions-Klausel: Sicherheit gewinnt und die Kollision
-wird gemeldet. Alles andere: einfach tun, was der Nutzer geschrieben hat.
+| Zweck | Bibliothek | Regel |
+|---|---|---|
+| Diagramme & Statistiken | **Recharts** | Standard für ALLE Charts; einheitlicher Stil über eine gemeinsame Theme-Datei. |
+| Komplexe Visualisierung | **D3.js** | NUR wenn Recharts nicht reicht (Lern-Graph, Word-Galaxy). |
+| 3D | **Three.js via React Three Fiber (+drei)** | 3D-Übungen, Word-Galaxy-Sterne. |
+| UI-Animationen | **Framer Motion** (im Repo als `motion`/`motion/react`) | Übergänge 150–300 ms, dezent. |
+| Einfache Effekte | **CSS-Animationen** | Hover/Glow ohne JS. |
+| 2D-Spiele | **Canvas API** | Phaser nur bei echtem Spiel-Modul. |
+
+Verbote: keine Chart-Eigenbauten mit divs für NEUE Charts · keine zweite
+Chart-Bibliothek · `prefers-reduced-motion` immer respektieren. Bestehende
+Canvas-/SVG-Visualisierungen bleiben, bis sie regulär überarbeitet werden.
+
+## REGEL 36 — Struktur-Gesetze (RED-ARBEITSAUFTRAG A3, verbindlich)
+
+1. **Max. 4 Unterseiten pro Bereichs-App** (plus App-Home „Übersicht") — mehr
+   Ansichten werden als Unteransichten gruppiert (Muster `LernGruppe`), nie gelöscht.
+2. Jedes App-Home zeigt oben 2–3 Schnell-Aktionen, darunter Wochen-Überblick,
+   darunter letzte Einträge.
+3. **Leerzustände sind Pflicht-Design:** jede leere Ansicht zeigt EINE klare
+   Aktion — nie nur „0" oder ein Spinner.
+4. **Lade-Zustände:** Skeleton-Loader; nach 8 s Timeout → Fehlermeldung + Retry.
+5. **Kein Merge ohne Fehler- und Ladezustand** in neuen Daten-Ansichten.
 
 ────────────────────────────────────────
 

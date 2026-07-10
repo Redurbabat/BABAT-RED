@@ -9,11 +9,15 @@ import {
   bestStreak,
   calcStreak,
   deleteGewohnheit,
+  istAktivAm,
   rate30,
   renameGewohnheit,
   toggleGewohnheit,
+  verschiebeGewohnheit,
   weekStats,
 } from "../services/GewohnheitenService";
+
+const TAGE_KURZ = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 
 interface GewohnheitenViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -23,13 +27,16 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
   const [db, update] = useDB();
   const [name, setName] = useState("");
   const [ico, setIco] = useState("");
+  const [tage, setTage] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]); // 500er #352
 
   // Altdaten-Schutz: fehlt checks, mit leerem Array anzeigen (Mutationen laufen
   // ohnehin per id über den Service, der die echte DB heilt).
   const gwh = (db.gewohnheiten || []).map((g) => (g.checks ? g : { ...g, checks: [] }));
   const today = iso(new Date());
-  const done = gwh.filter((g) => g.checks.includes(today)).length;
-  const pct = gwh.length ? Math.round((done / gwh.length) * 100) : 0;
+  // Heute-Zählung nur über heute aktive Gewohnheiten (#352)
+  const heuteAktive = gwh.filter((g) => istAktivAm(g));
+  const done = heuteAktive.filter((g) => g.checks.includes(today)).length;
+  const pct = heuteAktive.length ? Math.round((done / heuteAktive.length) * 100) : 0;
   const topStreak = gwh.length ? Math.max(0, ...gwh.map((g) => calcStreak(g))) : 0;
   const stats = weekStats(gwh);
 
@@ -38,9 +45,14 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
       showToast("Bitte Namen eingeben.");
       return;
     }
-    update(addGewohnheit(name, ico));
+    if (tage.length === 0) {
+      showToast("Mindestens einen Wochentag wählen.");
+      return;
+    }
+    update(addGewohnheit(name, ico, tage));
     setName("");
     setIco("");
+    setTage([0, 1, 2, 3, 4, 5, 6]);
   }
 
   function handleToggle(id: string) {
@@ -134,6 +146,18 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
           <input placeholder="🏃" maxLength={4} value={ico} onChange={(e) => setIco(e.target.value)} style={{ maxWidth: 60 }} />
           <button onClick={handleAdd}>＋ Hinzufügen</button>
         </div>
+        {/* 500er #352: aktive Wochentage — alle an = tägliche Gewohnheit */}
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10, alignItems: "center" }}>
+          <span style={{ fontSize: 12, opacity: 0.65 }}>An diesen Tagen:</span>
+          {[1, 2, 3, 4, 5, 6, 0].map((t) => (
+            <button key={t} className="wow-chip" aria-pressed={tage.includes(t)} data-e2e={`tag-${t}`}
+              onClick={() => setTage((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]))}
+              style={{ cursor: "pointer", fontSize: 12, ...(tage.includes(t) ? { outline: "2px solid #34d399", fontWeight: 700 } : { opacity: 0.55 }) }}>
+              {TAGE_KURZ[t]}
+            </button>
+          ))}
+          {tage.length < 7 && <span style={{ fontSize: 11, opacity: 0.55 }}>freie Tage brechen die Serie nicht</span>}
+        </div>
       </div>
 
       {gwh.length === 0 && <p>Noch keine Gewohnheiten. Starte mit einer kleinen Gewohnheit.</p>}
@@ -149,6 +173,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
             const checked = g.checks.includes(today);
             const streak = calcStreak(g);
             const lastCheck = [...g.checks].sort().slice(-1)[0];
+            const heuteFrei = !istAktivAm(g);
             return (
               <div
                 key={g.id}
@@ -163,7 +188,13 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
               >
                 <div style={{ fontSize: 24 }}>{g.ico}</div>
                 <div style={{ fontWeight: 700, margin: "6px 0" }}>{g.name}</div>
-                <div style={{ fontSize: 24 }}>{checked ? "✅" : "⬜"}</div>
+                {(g.tage?.length ?? 0) > 0 && (
+                  <div style={{ fontSize: 10, opacity: 0.7 }} data-e2e="tage-label">
+                    📅 {[1, 2, 3, 4, 5, 6, 0].filter((t) => g.tage?.includes(t)).map((t) => TAGE_KURZ[t]).join(" ")}
+                    {heuteFrei && <span style={{ color: "#34d399" }}> · heute frei</span>}
+                  </div>
+                )}
+                <div style={{ fontSize: 24 }}>{heuteFrei && !checked ? "💤" : checked ? "✅" : "⬜"}</div>
                 <div>🔥 {streak} Tage</div>
                 <div style={{ fontSize: 11 }}>
                   {rate30(g)}% (30T) · {g.checks.length}× ges.
@@ -171,6 +202,11 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                 <div style={{ fontSize: 10 }}>🏆 Best: {bestStreak(g)} Tage</div>
                 {lastCheck && <div style={{ fontSize: 9 }}>📅 {fmtDate(lastCheck)}</div>}
                 <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 6 }}>
+                  {/* 500er #370: Reihenfolge (stabile Sortierung — wirkt innerhalb offen/erledigt) */}
+                  <button aria-label="Nach vorn" data-e2e="gwh-hoch"
+                    onClick={(e) => { e.stopPropagation(); update(verschiebeGewohnheit(g.id, -1)); }}>↑</button>
+                  <button aria-label="Nach hinten"
+                    onClick={(e) => { e.stopPropagation(); update(verschiebeGewohnheit(g.id, 1)); }}>↓</button>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();

@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
-  alleReiseStatus, neueReise, toggleCheck, fuegeCheckHinzu,
-  fuegeAusgabeHinzu, fuegeJournalHinzu, loescheReise, type ReiseStatus,
+  alleReiseStatus, neueReise, toggleCheck, fuegeCheckHinzu, fuegePackVorlageHinzu,
+  fuegeAusgabeHinzu, fuegeJournalHinzu, loescheReise, PACKLISTEN_VORLAGEN, type ReiseStatus,
 } from "./services/ReisenService";
 
 const AKZENT = "#22d3ee";
@@ -57,6 +57,16 @@ function ReiseKarte({ s, update, showToast }: {
           <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
             <input placeholder="Neuer Punkt …" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} />
             <button className="wow-btn" onClick={() => { if (neu.trim()) { update(fuegeCheckHinzu(r.id, neu)); setNeu(""); } }}>＋</button>
+          </div>
+          {/* 500er #335: Packlisten-Vorlagen (duplikatsicher) */}
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6, alignItems: "center", fontSize: 11.5 }}>
+            <span style={{ opacity: 0.55 }}>Vorlage:</span>
+            {(Object.keys(PACKLISTEN_VORLAGEN) as (keyof typeof PACKLISTEN_VORLAGEN)[]).map((v) => (
+              <button key={v} className="wow-chip" style={{ cursor: "pointer", fontSize: 11.5 }} data-e2e={`packvorlage-${v}`}
+                onClick={() => { update(fuegePackVorlageHinzu(r.id, v)); showToast(`${PACKLISTEN_VORLAGEN[v].label}-Punkte ergänzt (ohne Doppelte)`); }}>
+                {PACKLISTEN_VORLAGEN[v].label}
+              </button>
+            ))}
           </div>
         </div>
       )}

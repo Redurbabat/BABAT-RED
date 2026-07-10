@@ -166,6 +166,41 @@ export function RedLookPanel() {
         onChange={(v) => setLook({ nav: v as NavStil })}
       />
 
+      {/* 🎨 Feinschliff (500er #477/#480/#482): Akzentfarbe · Größe · Glas */}
+      <section className="wow-section">
+        <h3 className="wow-section-title">Feinschliff</h3>
+        <div className="wow-section-body" style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+            🎨 Akzentfarbe
+            <input type="color" value={look.akzent || "#5e6ad2"} data-e2e="akzent-farbe"
+              onChange={(e) => setLook({ akzent: e.target.value })} aria-label="Eigene Akzentfarbe" />
+          </label>
+          {look.akzent && (
+            <button className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} data-e2e="akzent-reset"
+              onClick={() => setLook({ akzent: undefined })}>↺ Standard</button>
+          )}
+          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+            🔠 Größe
+            {([90, 100, 110] as const).map((s) => (
+              <button key={s} className="wow-chip" aria-pressed={(look.schrift ?? 100) === s} data-e2e={`schrift-${s}`}
+                onClick={() => setLook({ schrift: s === 100 ? undefined : s })}
+                style={{ cursor: "pointer", fontSize: 12, ...((look.schrift ?? 100) === s ? { outline: "2px solid var(--wow-accent)", fontWeight: 700 } : { opacity: 0.55 }) }}>
+                {s} %
+              </button>
+            ))}
+          </span>
+          <button className="wow-chip" aria-pressed={!!look.glasReduziert} data-e2e="glas-toggle"
+            onClick={() => setLook({ glasReduziert: !look.glasReduziert })}
+            style={{ cursor: "pointer", fontSize: 12, ...(look.glasReduziert ? { outline: "2px solid var(--wow-accent)" } : { opacity: 0.55 }) }}>
+            🧊 Glas reduziert {look.glasReduziert ? "· an" : "· aus"}
+          </button>
+        </div>
+        <p style={{ fontSize: 12, opacity: 0.55, margin: "8px 0 0" }}>
+          Akzentfarbe überschreibt die Theme-Farbe systemweit · Größe skaliert die ganze Oberfläche ·
+          „Glas reduziert" schaltet den Weichzeichner ab (schneller, besser lesbar).
+        </p>
+      </section>
+
       {/* 🚀 Start im Universum: App öffnet nach dem Boot in der Wissenswelt */}
       <section className="wow-section">
         <h3 className="wow-section-title">Start</h3>

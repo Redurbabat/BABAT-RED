@@ -8,6 +8,10 @@ import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
 import { computeHome, greeting, timeline } from "../apps/home/home/services/HomeService";
 import { statistik as elektrikerStatistik, elDB } from "../apps/learning/elektriker/services/ElektrikerService";
+import { fsrsFaellige } from "../apps/learning/recall/services/FsrsService";
+import { LernHeatmap } from "../apps/learning/lernen/components/LernHeatmap";
+import { SchnellAusgabe } from "../apps/finance/finanzen/components/SchnellAusgabe";
+import { FinanzMonatsChart } from "../apps/finance/finanzen/components/FinanzMonatsChart";
 import { MotionCard } from "../components/motion/MotionShell";
 import { RedButton, RedPanel } from "../components/red-os/RedOsUi";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
@@ -334,6 +338,9 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
   const [db] = useDB();
   const electric = elektrikerStatistik(elDB(db));
   const avg = computeHome(db).avgNote;
+  // 🃏 „Karten in 2 Taps" (Phase 4): Tap 1 = Learning, Tap 2 = Jetzt üben →
+  // RED Recall zeigt die erste fällige Karte sofort (kein Start-Bildschirm).
+  const faellig = fsrsFaellige(db.flashcards || []).length;
   return (
     <WowOverview
       eyebrow="LEARNING SPACE"
@@ -342,9 +349,9 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
       accent="#f59f00"
       onNavigate={(t) => onNavigate(t as TabId)}
       actions={[
-        { label: "Fächer öffnen", tab: "schule", primary: true },
+        { label: faellig > 0 ? `🃏 Jetzt üben (${faellig} fällig)` : "🃏 Jetzt üben", tab: "recall", primary: true },
+        { label: "Fächer öffnen", tab: "schule" },
         { label: "⚡ Elektrotechnik", tab: "elektriker" },
-        { label: "Lernplan", tab: "lernen" },
         { label: "KI-Lehrer", tab: "redai" },
       ]}
       stats={[
@@ -352,7 +359,9 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
         { label: "Elektrotechnik", value: `${electric.themenGelernt}/${electric.themenGesamt}`, detail: "Themen gelernt", accent: "#3fb950", ico: "⚡", tab: "elektriker" },
         { label: "XP / Streak", value: `${db.elektriker?.xp ?? 0} XP`, detail: `${db.elektriker?.streak ?? 0} Tage Streak 🔥`, accent: "#67e8f9", ico: "🏆", tab: "lernen" },
       ]}
-    />
+    >
+      <LernHeatmap db={db} />
+    </WowOverview>
   );
 }
 
@@ -397,6 +406,8 @@ export function FinanceOsOverview({ onNavigate }: { onNavigate: (tab: TabId) => 
           </TiltCard>
         ))}
       </div>
+      <SchnellAusgabe />
+      <FinanzMonatsChart db={db} />
     </div>
   );
 }
@@ -442,9 +453,14 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
         </TiltCard>
       )}
 
-      <h3 className="wow-section-title" style={{ marginTop: 24 }}>🛰 Dein Team · {AGENTS.length} Agenten</h3>
+      <h3 className="wow-section-title" style={{ marginTop: 24 }}>
+        🛰 Dein Team · {AGENTS.length} Agenten
+        {dringend.length > 0 && <small style={{ fontWeight: 500, opacity: 0.6 }}> · {dringend.length} oben unter „Aufmerksamkeit"</small>}
+      </h3>
       <div className="wow-grid cols-3 wow-scene">
-        {leseAgenten(db).map((agent) => {
+        {/* Nachtschicht Block 1: dringliche Agenten stehen schon im Block darüber —
+            hier nur der Rest, sonst erscheint dasselbe Team doppelt. */}
+        {leseAgenten(db).filter((a) => !befunde[a.id]?.dringlich).map((agent) => {
           const b = befunde[agent.id];
           return (
             <TiltCard

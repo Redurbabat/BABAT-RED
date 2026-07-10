@@ -388,11 +388,18 @@ export function layoutGraph(
 export function seedVorlagen() {
   return (db: DB) => {
     const r = ros(db);
-    if (r.notizen.some((n) => n.vorlage)) return;
     const mk = (titel: string, inhalt: string): WissenNotiz => ({
       id: uid(), titel, inhalt, ordner: "resources", favorit: false, vorlage: true,
       erstellt: jetzt(), geaendert: jetzt(),
     });
+    // Nachzügler-Vorlagen: einzeln idempotent, kommen auch bei Bestandsnutzern an (500er #294).
+    if (!r.notizen.some((n) => n.vorlage && n.titel === "Vorlage: Arzt-Termin")) {
+      r.notizen = [
+        mk("Vorlage: Arzt-Termin", "---\ntyp: meeting\nstatus: offen\n---\n\n#arzt\n\n## Termin\nWann: \nWo: \n\n## Meine Fragen\n- \n- \n\n## Symptome / seit wann\n- \n\n## Aktuelle Medikamente\n- \n\n## Antworten & nächste Schritte\n- [ ] \n"),
+        ...r.notizen,
+      ];
+    }
+    if (r.notizen.some((n) => n.vorlage && n.titel !== "Vorlage: Arzt-Termin")) return;
     r.notizen = [
       mk("Vorlage: Daily", DAILY_TEMPLATE),
       mk("Vorlage: Weekly", WEEKLY_TEMPLATE),

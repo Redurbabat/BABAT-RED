@@ -20,3 +20,6 @@ node_modules/
 # RED MCP-Server (opt-in, SDK nicht vendored)
 tools/mcp/node_modules/
 tools/mcp/package-lock.json
+
+# Versehentliche Vite-Builds im Repo-Root (echter Build liegt in react/) — nie in Git.
+dist/

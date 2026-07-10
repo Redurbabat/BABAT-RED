@@ -207,7 +207,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                 })}
               </div>
             )}
-            {domain.module.filter((item) => modulSichtbar(item.tab)).map((item) => {
+            {domain.module.filter((item) => modulSichtbar(item.tab) && !item.versteckt).map((item) => {
               const anz = item.badge?.(db) ?? 0; // LX-016: Fällig-Zähler
               return (
                 <button

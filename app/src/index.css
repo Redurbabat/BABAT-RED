@@ -490,6 +490,20 @@
 @media (prefers-reduced-motion: reduce) {
   .red-view-loader-ring { animation-duration: 1.6s; }
 }
+/* 💀 Skeleton-Zeile (Nachtschicht Block 1/4): sanft schimmernder Platzhalter */
+.red-skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(140, 150, 180, 0.10) 25%, rgba(140, 150, 180, 0.22) 50%, rgba(140, 150, 180, 0.10) 75%);
+  background-size: 200% 100%;
+  animation: red-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes red-skeleton-shimmer {
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red-skeleton { animation: none; background: rgba(140, 150, 180, 0.14); }
+}
 
 .red-os-shell.is-collapsed .red-brand-copy,
 .red-os-shell.is-collapsed .red-space-label,

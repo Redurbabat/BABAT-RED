@@ -146,7 +146,7 @@ export function morgenBriefing(db: DB): Briefing {
         ? ` — stärkster Hebel: ${hebel.ico} ${hebel.label}.`
         : ` — stärkster Hebel: ${hebel.ico} ${hebel.label} (${hebel.detail}).`)
       : ".";
-    zeilen.push(`🏆 Life Score: ${ls.score}/100 (${ls.stufe.label})${hebelText}`);
+    zeilen.push(`🏆 Life Score: ${ls.score}/100 (${ls.stufe.label}, ${ls.aktiv}/${ls.gesamt} Bereiche aktiv)${hebelText}`);
   }
 
   if (zeilen.length <= 1) zeilen.push("Ruhiger Tag — perfekt, um im Wissens-Space etwas Neues zu verknüpfen oder Karten vorzuarbeiten.");

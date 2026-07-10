@@ -5,6 +5,179 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 18 „Look & Personalisierung" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🎨 Eigene Akzentfarbe** per Farbwähler (Look-Panel → Feinschliff) — gilt
+  systemweit, „↺ Standard" stellt das Theme zurück.
+- **🔠 Größen-Stufe 90/100/110 %** — skaliert die ganze Oberfläche.
+- **🧊 „Glas reduziert"** — schaltet den Weichzeichner ab (schneller, lesbarer).
+- **🆕 „Was ist neu?"-Karte** auf dem Dashboard: zeigt nach einem Update den
+  jüngsten CHANGELOG-Abschnitt genau einmal, „✓ Gesehen" blendet sie aus.
+
+## 500er-Welle 17 „Alltag" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🛒 Mengen-Stepper** in der Einkaufsliste: ± zählt die führende Zahl hoch/runter
+  („2 l" → „3 l"), Einheit bleibt stehen.
+- **🎒 Packlisten-Vorlagen** bei Reisen: ☀️ Sommer / ❄️ Winter / 👷 Baustelle mit
+  einem Klick ergänzen — duplikatsicher.
+- **💬 WhatsApp-Link** an Kontakten mit Telefonnummer (CH-Annahme: führende 0 → +41).
+- **♻️ Restessen-Marker** im Mealplan — Tag als Reste-Tag markieren, ohne Rezept.
+- Kuratiert als schon vorhanden: Kalender-Kategorie-Filter, ICS-Import,
+  „Jetzt frei?"-Anzeige, Inventar-Gesamtwert.
+
+## 500er-Welle 16 „⌘K-Kommandozentrale" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🕘 Zuletzt besucht zuerst:** Die Command-Palette (Ctrl/⌘+K) zeigt deine 4
+  zuletzt besuchten Bereiche ganz oben.
+- **＋ Echte Aktionen:** „Neue Notiz anlegen" (legt an und öffnet das Brain) und
+  „Backup jetzt herunterladen" (komplette Daten als JSON) direkt aus ⌘K.
+- **🔁 Letzte Suchen:** die letzten 5 Suchbegriffe als antippbare Chips.
+
+## 500er-Welle 15 „KI & Agenten" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📋 / 🧠→ an jeder Agent-Antwort:** Antwort kopieren oder mit einem Klick als
+  Notiz ins Brain (Inbox, #ki-Tag).
+- **⬇️ Chat-Export:** ganzer Verlauf als Markdown-Datei.
+- **⚙️ Modell-Wechsler im Chat-Kopf** — wechselt das Modell des aktiven Anbieters,
+  ohne in die Einstellungen zu müssen.
+- **👁 System-Prompt-Vorschau:** aufklappbar sehen, was der Agent über dich weiß
+  und mit jeder Frage mitgeschickt wird (Transparenz).
+
+## ☁️ Supabase-Auto-Sync app-weit — 2026-07-10 (Betreiber-Freigabe, Branch night-shift-1)
+
+- **Daten gehen ab jetzt automatisch auf Supabase** — Ende-zu-Ende verschlüsselt:
+  Der Cloud-Auto-Sync läuft jetzt in der **ganzen App** (vorher nur, solange die
+  Einstellungen-Seite offen war). Jede Änderung — Gym-Einheit, Notiz, Buchung —
+  wird gebündelt (3 s) als AES-GCM-Chiffrat in `user_backup_e2e` gesichert.
+- Der Schlüssel bleibt **nur im Arbeitsspeicher** (Constitution): nach einem
+  Seiten-Neuladen einmal das Backup-Passwort in Einstellungen → Cloud entsperren.
+- RED Gym zeigt im Trainings-Log ehrlich an, ob der Cloud-Sync gerade aktiv ist.
+- Verifiziert gegen gemockte Cloud: Upload enthält NUR Chiffrat — „Kniebeuge/60 kg"
+  ist im Netzwerk-Body nicht auffindbar.
+
+## 500er-Welle 14 „Reader" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🔊 Vorlesen:** Text absatzweise per Browser-Stimme vorlesen (Stopp-Knopf;
+  ehrlicher Hinweis: für Kurmancî ist meist keine System-Stimme installiert).
+- **🖍 Neue Wörter markieren:** Toggle hinterlegt unbekannte Wörter dezent —
+  du siehst sofort, wo dein Wortschatz endet.
+- **📉 Zu schwer?** Bei unter 40 % bekannter Wörter bietet RED per 1 Klick
+  einen leichteren A1-Bibliothekstext an.
+- **A1/A2/B1-Filter** für die Lese-Bibliothek und **⬇️ .md-Download** des Texts.
+
+## 500er-Welle 13 „Brain & Notizen" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **⭐ Angeheftet:** Favoriten-Notizen stehen jetzt immer oben in der Liste.
+- **☑ Checkbox-Fortschritt** (z. B. „1/3") direkt am Listeneintrag.
+- **🕘 Zuletzt bearbeitet:** Schnelleinstieg mit den letzten 3 Notizen, wenn
+  keine Notiz geöffnet ist.
+- **✅ Aufgaben übernehmen:** offene `- [ ]`-Zeilen einer Notiz mit einem Klick
+  als Aufgaben in den Fokus kopieren (Notiz bleibt unverändert).
+- **📑 Inhaltsverzeichnis** ab 3 Überschriften — Klick springt zur Stelle.
+
+## 500er-Welle 12 „Gewohnheiten & Erfolge" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📅 Wochentag-Gewohnheiten:** Beim Anlegen wählst du die aktiven Tage (z. B.
+  nur Mo–Fr) — freie Tage brechen die Serie nicht und drücken keine Quote mehr
+  (Streak/Best-Serie/Wochenbalken/Heute-Zählung/Dashboard alles angepasst).
+- **↕ Gewohnheiten sortierbar** (Pfeile an jeder Karte).
+- **⏳ „Fast erreicht"** in RED Erfolge: die 3 nächsten Abzeichen mit
+  „noch X bis …"-Fortschritt.
+- **ℹ️ LifeScore-Erklärkarte** in der Statistik: wie sich der Score aus den
+  Bereichs-Gewichten zusammensetzt.
+
+## 500er-Welle 11 „Health" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **💧 Wasser-Widget** auf dem Dashboard: Tagesstand + Fortschrittsbalken,
+  +250/+500 ml direkt antippbar (gleiche Datenquelle wie die Gesundheit-Ansicht).
+- **⚖️ Gewichts-Verlauf mit Ziellinie** in der 14-Tage-Analyse (Recharts +
+  Chart-Theme; Ziellinie erweitert die Skala, statt still zu verschwinden).
+- **🚶 Schrittzähler-Feld** (manuell, 1 Wert/Tag, 7-Tage-Rückblick) — bewusst
+  ohne Sensor/Bluetooth.
+- **🩺 „Arzt-Termin"-Notizvorlage** (#arzt) — wird auch bei Bestandsnutzern
+  nachgesät (Vorlagen-Seed jetzt je Vorlage idempotent).
+- Kuratiert als schon vorhanden: Schlaf mit Ein-/Aufstehzeit, Heute-Ringe im
+  Health-Home, Trainings-Log (RED Gym).
+
+## 500er-Welle 10 „Recall & Karten" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **RED Recall:** „Heute geschafft"-Ring (aus der neuen Lern-Aktivität), Session-Limit
+  (20/50/alle), „⏭ Später"-Knopf (Karte ans Session-Ende), „Schwerste Karten"-Liste
+  (niedrigste FSRS-Stabilität).
+- **Lernkarten:** ⇄ Vorder-/Rückseite tauschen je Karte; Duplikat-Warnung beim
+  Anlegen (gleiche Vorderseite → 2. Klick bestätigt).
+
+## Tag-Session Phase 6 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📡 App-Kacheln mit Live-Status:** Die „Deine Bereiche"-Kacheln auf dem
+  Dashboard zeigen jetzt echte Zahlen statt statischer Texte — fällige Karten,
+  Monatsbilanz, Notizen, Chats, Gewohnheiten heute, gespeicherte Orte.
+- Wochenfilm mit echten Daten existierte bereits (home/wochenfilm) — kuratiert.
+- **Damit sind alle 6 Phasen des RED-ARBEITSAUFTRAGs abgeschlossen.**
+
+## Tag-Session Phase 5 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **⚡ Ausgabe in 3 Taps:** Finance-Übersicht hat eine Schnell-Ausgabe-Karte —
+  Betrag antippen, Kategorie antippen, gebucht (deine 5 meistgenutzten Kategorien
+  als Chips, die Kategorie-Engine lernt mit).
+- **📊 Monats-Chart:** Einnahmen vs. Ausgaben der letzten 6 Monate als
+  Recharts-Balkendiagramm auf der Finance-Übersicht (gemeinsames Chart-Theme).
+- Sparziele und Elektro-Rechner existierten bereits (SparzielTracker,
+  Elektriker-Berechnungen) — als ✅ kuratiert statt doppelt gebaut.
+
+## Tag-Session Phase 4 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🃏 Karten in 2 Taps:** Learning-Übersicht hat jetzt einen „Jetzt üben"-Hero-Button
+  mit Fällig-Zahl — er springt direkt in RED Recall, wo die erste fällige Karte sofort
+  liegt (kein Start-Bildschirm dazwischen).
+- **🔥 Lern-Heatmap** auf der Learning-Übersicht: 12 Wochen Tages-Aktivität aus
+  Karten-Antworten (SM-2 + FSRS zählen jetzt mit, `redOs.lernAktivitaet` additiv),
+  Quiz-Ergebnissen und dem LEXIS-Lernverlauf — nichts doppelt gespeichert.
+
+## Tag-Session Phase 3 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🏋️ RED Gym: 14 → 30 Übungen** (Dips, Latzug, Face Pulls, Schrägbank, Goblet
+  Squat, Beinpresse, Bulgarian Split Squat, Kettlebell Swing u. a.) — je Technik,
+  typische Fehler, Profi-Tipp.
+- **📈 Progressions-Chart** in der Übungs-Detailseite: geschätzter 1RM (Epley) über
+  die Zeit, ab 2 geloggten Einheiten; Körpergewichts-Übungen zeigen Wiederholungen.
+  Erster Recharts-Chart nach REGEL 35 — gemeinsames Theme in
+  `components/standard/chartTheme.ts` (alle künftigen Charts nutzen diese Quelle).
+- Supabase-Trainings-Log und 3D-Übungsansicht bewusst NICHT gebaut (A4.5 —
+  Betreiber-Entscheid nötig; keine 3D-Modelle im Repo).
+
+## Tag-Session Phase 1+2 — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **Constitution (A7):** „RED REDUR"-Bypass aufgehoben (Sicherheits-/Review-Regeln
+  gelten IMMER); Tech-Standards = REGEL 35, Struktur-Gesetze = REGEL 36.
+- **A2-Bibliotheken installiert** (recharts/d3/three/R3F/drei; `motion` = Framer
+  Motion war schon da) — Bundle unverändert, Nutzung folgt je Modul.
+- **App-Shell (Phase 2):** generische `ModulGruppe`; Home 17→5, Brain 24→5,
+  Health 8→4, AI 16→5 sichtbare Nav-Einträge — alle alten Ansichten bleiben als
+  Unteransichten + Direkt-Links erhalten. Finance war bereits konform.
+
+## Nachtschicht night-shift-1 — 2026-07-09/10 (Branch, Review ausstehend)
+
+- **Ehrlicher Life Score:** leere Kategorien zählen als 0 (vorher Fake-100);
+  überall „X/7 Bereiche aktiv" (Dashboard, Widget, Detailseite, CEO-Briefing).
+- **Kein hängender Spinner mehr:** globaler Lade-Timeout (8 s) → Fehlertext +
+  „Neu laden"; Skeleton-Zeilen statt nur Ring.
+- **⚡ Elektro:** 140 echte Prüfungsfragen (14 Themen × 10, CH/NIN-Niveau) +
+  Themen-Quiz (≥7/10 = Thema absolviert) — „X/14" ist real erspielbar; Fragen
+  fließen in Prüfungs-Pool und SM-2-Karten.
+- **Learning aufgeräumt:** Nav zeigt Übersicht + 4 Gruppen (Heute · Schule & Elektro ·
+  Sprachen · Werkstatt & Statistik); alle alten Ansichten bleiben als Unteransichten
+  und Direkt-Links erhalten.
+- **AI-Übersicht:** doppelte Agenten-Team-Liste entfernt.
+- **Design:** Leerzustände mit klarer Aktion (Galaxy/Elektro/LifeScore),
+  Seitenwechsel 420 → 240 ms.
+- **Health:** 🏋️ RED Gym — 14 Übungen mit Technik/Fehler/Tipp, 1RM-Rechner (Epley),
+  Pausen-Timer, lokales Trainings-Log.
+- **Repo:** echte README statt „ka"; PR #3 (veralteter Vercel-Bot-Draft) geschlossen;
+  PR #338/#366 zur Review vorgelegt (NIGHT-REPORT.md).
+
+---
+
 ## RED 1.0 — 2026-07-06
 
 Erste offiziell getaggte Version. BABAT RED ist ein deutschsprachiges,

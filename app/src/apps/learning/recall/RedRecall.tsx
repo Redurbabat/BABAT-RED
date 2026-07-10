@@ -5,6 +5,9 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { berechneGami } from "../lernen/services/GamificationService";
+import { zaehleKartenLernung } from "../lernen/services/LernAktivitaetService";
+import { leseRedOs } from "../../brain/wissen/services/WissenService";
+import { iso } from "../../../utils/date";
 import {
   fsrsBewerte,
   fsrsFaellige,
@@ -48,6 +51,8 @@ export function RedRecall({ showToast, onNavigate }: {
   const [fachFilter, setFachFilter] = useState<string>("");
   const [zeigeAntwort, setZeigeAntwort] = useState(false);
   const [gelernt, setGelernt] = useState(0);
+  const [limit, setLimit] = useState(0); // 500er #184: 0 = alle
+  const [spaeter, setSpaeter] = useState<string[]>([]); // 500er #198
 
   const alleKarten: Flashcard[] = db.flashcards || [];
   const faecher = db.faecher || [];
@@ -71,14 +76,29 @@ export function RedRecall({ showToast, onNavigate }: {
   }, [db.flashcards]);
 
   const gefiltert = fachFilter ? alleKarten.filter((k) => k.fachId === fachFilter) : alleKarten;
-  const faellig = fsrsFaellige(gefiltert);
+  const faelligRoh = fsrsFaellige(gefiltert);
+  // 500er #198: „später"-Karten ans Session-Ende schieben; #184: Session-Limit.
+  const sortiert = [...faelligRoh.filter((k) => !spaeter.includes(k.id)), ...faelligRoh.filter((k) => spaeter.includes(k.id))];
+  const faellig = limit > 0 ? sortiert.slice(0, limit) : sortiert;
   const karte: Flashcard | undefined = faellig[0];
+
+  // 500er #181: „Heute geschafft" aus der Lern-Aktivität (Phase 4).
+  const heuteGeschafft = leseRedOs(db).lernAktivitaet?.[iso(new Date())] ?? 0;
+  const ringProzent = heuteGeschafft + faelligRoh.length > 0
+    ? Math.round((heuteGeschafft / (heuteGeschafft + faelligRoh.length)) * 100) : 100;
+
+  // 500er #187: schwerste geübte Karten (niedrigste FSRS-Stabilität).
+  const schwerste = alleKarten
+    .filter((k) => (k.fsrsWdh ?? 0) > 0)
+    .sort((a, b) => (a.fsrsS ?? 99) - (b.fsrsS ?? 99))
+    .slice(0, 5);
 
   const bewerte = (b: RecallBewertung) => {
     if (!karte) return;
     const patch = fsrsBewerte(karte, b);
     update((d) => {
       d.flashcards = (d.flashcards || []).map((k) => (k.id === karte.id ? { ...k, ...patch } : k));
+      zaehleKartenLernung(d);
     });
     setZeigeAntwort(false);
     setGelernt((g) => g + 1);
@@ -103,6 +123,13 @@ export function RedRecall({ showToast, onNavigate }: {
 
         {/* Progress-Core */}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: "14px 0 18px" }}>
+          <div className="wow-card" style={{ padding: 14, minWidth: 120, flex: 1, display: "flex", alignItems: "center", gap: 10 }} data-e2e="heute-ring">
+            <GlowRing value={ringProzent} size={44} color="#3fb950" />
+            <div>
+              <div style={{ fontSize: 26, fontWeight: 800, color: "#3fb950", lineHeight: 1 }}>{heuteGeschafft}</div>
+              <div style={{ fontSize: 12, opacity: 0.75, marginTop: 4 }}>heute geschafft</div>
+            </div>
+          </div>
           <Kennzahl wert={String(stat.faellig)} label="heute fällig" sub={`von ${stat.gesamt} Karten`} farbe="#38bdf8" />
           <Kennzahl wert={`${stat.masteryProzent} %`} label="gefestigt" sub="Stabilität ≥ 21 Tage" farbe="#3fb950" />
           <Kennzahl wert={`${stat.oRecall} %`} label="Ø Recall-Stärke" sub={`${stat.geuebt} geübt`} farbe="#a78bfa" />
@@ -137,6 +164,18 @@ export function RedRecall({ showToast, onNavigate }: {
                 ))}
               </div>
             )}
+
+            {/* 500er #184: Session-Limit */}
+            <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 14, fontSize: 12.5 }}>
+              <span style={{ opacity: 0.6 }}>Session:</span>
+              {[[20, "20 Karten"], [50, "50 Karten"], [0, "Alle"]].map(([n, l]) => (
+                <button key={n} className="wow-chip" aria-pressed={limit === n} data-e2e={`limit-${n}`}
+                  onClick={() => setLimit(n as number)}
+                  style={{ cursor: "pointer", ...(limit === n ? { outline: "2px solid #a78bfa", fontWeight: 700 } : {}) }}>
+                  {l}
+                </button>
+              ))}
+            </div>
 
             {!karte ? (
               <div className="wow-card" style={{ padding: 28, textAlign: "center" }}>
@@ -180,9 +219,17 @@ export function RedRecall({ showToast, onNavigate }: {
 
                 <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 16, flexWrap: "wrap" }}>
                   {!zeigeAntwort ? (
-                    <button onClick={() => setZeigeAntwort(true)} style={{ fontWeight: 600, padding: "10px 26px" }}>
-                      Antwort zeigen
-                    </button>
+                    <>
+                      <button onClick={() => setZeigeAntwort(true)} style={{ fontWeight: 600, padding: "10px 26px" }}>
+                        Antwort zeigen
+                      </button>
+                      {faellig.length > 1 && !spaeter.includes(karte.id) && (
+                        <button onClick={() => { setSpaeter((s) => [...s, karte.id]); setZeigeAntwort(false); }}
+                          title="Diese Karte ans Ende der Session schieben" data-e2e="karte-spaeter" style={{ opacity: 0.8 }}>
+                          ⏭ Später
+                        </button>
+                      )}
+                    </>
                   ) : (
                     BEWERTUNGEN.map(({ b, label, farbe }) => (
                       <button key={b} onClick={() => bewerte(b)} style={{ borderColor: farbe, color: farbe }}>
@@ -194,6 +241,23 @@ export function RedRecall({ showToast, onNavigate }: {
 
                 <div style={{ fontSize: 10.5, opacity: 0.45, textAlign: "center", marginTop: 14 }}>
                   Aktueller Recall ≈ {Math.round(recallWahrscheinlichkeit(karte) * 100)} % · FSRS plant die nächste Fälligkeit automatisch.
+                </div>
+              </div>
+            )}
+
+            {/* 500er #187: schwerste Karten (niedrigste Stabilität) */}
+            {schwerste.length > 0 && (
+              <div className="wow-card" style={{ padding: 14, marginTop: 16 }} data-e2e="schwerste-karten">
+                <strong style={{ fontSize: 14 }}>🪨 Deine schwersten Karten</strong>
+                <div style={{ fontSize: 11.5, opacity: 0.6, margin: "2px 0 10px" }}>Niedrigste FSRS-Stabilität — die vergisst du am schnellsten.</div>
+                <div style={{ display: "grid", gap: 5, fontSize: 12.5 }}>
+                  {schwerste.map((k) => (
+                    <div key={k.id} style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
+                      <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{k.front}</span>
+                      <span className="wow-chip" style={{ fontSize: 10.5 }}>{fachName(k.fachId)}</span>
+                      <span style={{ opacity: 0.55, whiteSpace: "nowrap" }}>S ≈ {(k.fsrsS ?? 0).toFixed(1)} T</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}

@@ -30,7 +30,7 @@ export function Theorie({ onZurueck, onOpen }: { onZurueck: () => void; onOpen: 
 }
 
 /* ===== THEMA DETAIL ===== */
-export function ThemaDetail({ themaId, showToast, onZurueck }: { themaId: string; showToast: (m: string) => void; onZurueck: () => void }) {
+export function ThemaDetail({ themaId, showToast, onZurueck, onQuiz }: { themaId: string; showToast: (m: string) => void; onZurueck: () => void; onQuiz?: () => void }) {
   const [db, update] = useDB();
   const d = elDB(db);
   const t = EL_THEMEN.find((x) => x.id === themaId);
@@ -91,6 +91,12 @@ export function ThemaDetail({ themaId, showToast, onZurueck }: { themaId: string
       )}
 
       <div style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {/* 🎓 Nachtschicht Block 3: 10-Fragen-Quiz macht das Thema real absolvierbar */}
+        {onQuiz && (
+          <button onClick={onQuiz} data-e2e="themenquiz-start" style={{ fontWeight: 600, borderColor: "#f59e0b", color: "#f59e0b" }}>
+            🎓 Themen-Quiz (10 Fragen)
+          </button>
+        )}
         <button
           onClick={() => {
             update(themaDone(t.id));

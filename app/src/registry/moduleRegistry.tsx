@@ -27,6 +27,10 @@ const ProjectsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").
 const RedStudio = lazy(() => import("../app/RedStudio").then((m) => ({ default: m.RedStudio })));
 
 // — Feature-Views —
+// 🗂 ModulGruppe (Phase 2, REGEL 36): DIE App-Shell-Gruppe — Domänen zeigen
+// App-Home + max. 4 Gruppen, alle alten Ansichten rendern darin weiter.
+const LernGruppe = lazy(() => import("../components/standard/ModulGruppe").then((m) => ({ default: m.ModulGruppe })));
+const RedGym = lazy(() => import("../apps/health/gym/RedGym").then((m) => ({ default: m.RedGym })));
 const HomeView = lazy(() => import("../apps/home/home/components/HomeView").then((m) => ({ default: m.HomeView })));
 const FinanzenView = lazy(() => import("../apps/finance/finanzen/components/FinanzenView").then((m) => ({ default: m.FinanzenView })));
 const GewohnheitenView = lazy(() => import("../apps/projects/gewohnheiten/components/GewohnheitenView").then((m) => ({ default: m.GewohnheitenView })));
@@ -335,8 +339,292 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   auto: (c) => <AutoView showToast={c.showToast} />,
   erinnerungen: (c) => <ErinnerungenView showToast={c.showToast} />,
 
-  // Alt-Links: der frühere Bereich "Sprachen" lebt jetzt in RED Lexis
-  sprachen: (c) => <LexisView showToast={c.showToast} onNavigate={c.navigate} />,
+  // 🏋️ RED Gym (Nachtschicht Block 5)
+  gym: (c) => <RedGym showToast={c.showToast} />,
+
+  // ❤️ Health-Gruppen (Phase 2): Übersicht + 3 Gruppen
+  koerper: (c) => (
+    <LernGruppe titel="Körper" icon="🩺" ctx={c} merkKey="koerper" tabs={[
+      { tab: "gesundheit", label: "Gesundheit", icon: "🩺" },
+      { tab: "gym", label: "Gym", icon: "🏋️" },
+      { tab: "anatomy", label: "Anatomie", icon: "🧬" },
+    ]} />
+  ),
+  wohlprivat: (c) => (
+    <LernGruppe titel="Wohl & Privat" icon="🌿" ctx={c} merkKey="wohlprivat" tabs={[
+      { tab: "wohl", label: "Wohl", icon: "🌿" },
+      { tab: "intima", label: "Intima", icon: "❤️‍🔥" },
+    ]} />
+  ),
+  sicherheit: (c) => (
+    <LernGruppe titel="Notfall & Survival" icon="🚨" ctx={c} merkKey="sicherheit" tabs={[
+      { tab: "notfall", label: "Notfall", icon: "🚨" },
+      { tab: "survival", label: "Survival", icon: "🧭" },
+    ]} />
+  ),
+
+  // 🤖 AI-Gruppen (Phase 2): Übersicht (council) + 4 Gruppen
+  aichat: (c) => (
+    <LernGruppe titel="Chat & Rat" icon="💬" ctx={c} merkKey="aichat" tabs={[
+      { tab: "redai", label: "RED AI", icon: "💬" },
+      { tab: "rat", label: "Rat", icon: "⚖️" },
+      { tab: "persona", label: "Persona", icon: "🎭" },
+      { tab: "prompts", label: "Prompts", icon: "📚" },
+    ]} />
+  ),
+  aimax: (c) => (
+    <LernGruppe titel="RED MAX" icon="🟥" ctx={c} merkKey="aimax" tabs={[
+      { tab: "redmax", label: "RED MAX", icon: "🟥" },
+      { tab: "skills", label: "Skills", icon: "🧩" },
+      { tab: "redos", label: "RED OS", icon: "🖥" },
+    ]} />
+  ),
+  aiauto: (c) => (
+    <LernGruppe titel="Autonomie" icon="⚙️" ctx={c} merkKey="aiauto" tabs={[
+      { tab: "autopilot", label: "Autopilot", icon: "🛸" },
+      { tab: "automationen", label: "Automationen", icon: "⚙️" },
+      { tab: "conductor", label: "Conductor", icon: "🔁" },
+      { tab: "trust", label: "Trust", icon: "🛡" },
+      { tab: "ops", label: "Ops", icon: "📊" },
+    ]} />
+  ),
+  aiwerkzeuge: (c) => (
+    <LernGruppe titel="Denk-Werkzeuge" icon="🎲" ctx={c} merkKey="aiwerkzeuge" tabs={[
+      { tab: "entscheidung", label: "Decision Sim", icon: "🎲" },
+      { tab: "simulator", label: "Simulator", icon: "🔮" },
+      { tab: "creator", label: "Creator", icon: "🎨" },
+    ]} />
+  ),
+
+  // 🧠 Brain-Gruppen (Phase 2): Twin (Home) + 4 Gruppen
+  notizen: (c) => (
+    <LernGruppe titel="Notizen" icon="📝" ctx={c} merkKey="notizen" tabs={[
+      { tab: "wissen", label: "Notizen", icon: "📝" },
+      { tab: "suche", label: "Suche", icon: "🔍" },
+      { tab: "versionen", label: "Versionen", icon: "🕰" },
+      { tab: "explorer", label: "Explorer", icon: "🗂" },
+    ]} />
+  ),
+  denknetz: (c) => (
+    <LernGruppe titel="Denk-Netz" icon="🕸" ctx={c} merkKey="denknetz" tabs={[
+      { tab: "wissensgraph", label: "Universum", icon: "🌌" },
+      { tab: "verbindungen", label: "Verbindungen", icon: "🔗" },
+      { tab: "gedankenkette", label: "Gedankenketten", icon: "🧩" },
+      { tab: "puzzle", label: "Puzzle", icon: "🧩" },
+      { tab: "gargantua", label: "Gargantua", icon: "🕳" },
+    ]} />
+  ),
+  brainanalyse: (c) => (
+    <LernGruppe titel="Analyse" icon="🧬" ctx={c} merkKey="brainanalyse" tabs={[
+      { tab: "memoryrank", label: "MemoryRank", icon: "🏅" },
+      { tab: "dna", label: "Knowledge DNA", icon: "🧬" },
+      { tab: "muster", label: "Schatten", icon: "🕶" },
+      { tab: "widerspruch", label: "Widersprüche", icon: "⚖️" },
+      { tab: "luecken", label: "Lücken", icon: "🧭" },
+      { tab: "zins", label: "Zinseszins", icon: "📈" },
+      { tab: "chancen", label: "Chancen", icon: "💡" },
+      { tab: "essenz", label: "Essenz", icon: "💎" },
+    ]} />
+  ),
+  braincoach: (c) => (
+    <LernGruppe titel="Wissen & Coach" icon="📚" ctx={c} merkKey="braincoach" tabs={[
+      { tab: "wiki", label: "Wikipedia", icon: "📖" },
+      { tab: "handbuch", label: "Handbuch", icon: "📘" },
+      { tab: "mentor", label: "Mentor", icon: "🧑‍🏫" },
+      { tab: "lesestoff", label: "Bücher-Netz", icon: "📚" },
+      { tab: "reasoning", label: "Reasoning", icon: "🔁" },
+      { tab: "memory", label: "Memory", icon: "🧠" },
+    ]} />
+  ),
+
+  // 🏠 Home-Gruppen (Phase 2): Dashboard (Homescreen) + 4 Gruppen
+  rueckblick: (c) => (
+    <LernGruppe titel="Rückblick" icon="🏆" ctx={c} merkKey="rueckblick" tabs={[
+      { tab: "statistik", label: "Statistik", icon: "📊" },
+      { tab: "erfolge", label: "Erfolge", icon: "🏆" },
+      { tab: "wochenfilm", label: "Wochenfilm", icon: "🎬" },
+      { tab: "zeitmaschine", label: "Zeitmaschine", icon: "⏳" },
+      { tab: "wrapped", label: "Wrapped", icon: "🎁" },
+      { tab: "zeitkapsel", label: "Zeitkapsel", icon: "🕰" },
+    ]} />
+  ),
+  kompass: (c) => (
+    <LernGruppe titel="Kompass" icon="🧭" ctx={c} merkKey="kompass" tabs={[
+      { tab: "lifegps", label: "Life GPS", icon: "🧭" },
+      { tab: "missionen", label: "Missionen", icon: "🎯" },
+      { tab: "energie", label: "Energy", icon: "⚡" },
+      { tab: "zukunft", label: "Zukunft", icon: "🔮" },
+      { tab: "discover", label: "Entdecken", icon: "✨" },
+    ]} />
+  ),
+  unterwegs: (c) => (
+    <LernGruppe titel="Unterwegs" icon="🗺" ctx={c} merkKey="unterwegs" tabs={[
+      { tab: "reisen", label: "Reisen", icon: "✈️" },
+      { tab: "atlas", label: "Atlas", icon: "🗺" },
+    ]} />
+  ),
+  homemehr: (c) => (
+    <LernGruppe titel="Mehr" icon="📌" ctx={c} merkKey="homemehr" tabs={[
+      { tab: "home", label: "Home klassisch", icon: "🏡" },
+      { tab: "pings", label: "Erinnerungen", icon: "🔔" },
+      { tab: "neu", label: "Neu", icon: "🆕" },
+    ]} />
+  ),
+
+  // 📌 Projects-Gruppen (Phase 2): Übersicht + 4 Gruppen
+  planung: (c) => (
+    <LernGruppe titel="Planung" icon="📅" ctx={c} merkKey="planung" tabs={[
+      { tab: "kalender", label: "Kalender", icon: "📅" },
+      { tab: "ziele", label: "Ziele", icon: "🎯" },
+      { tab: "wochenplan", label: "Wochenplan", icon: "🗓" },
+      { tab: "fokus", label: "Fokus", icon: "🍅" },
+      { tab: "erinnerungen", label: "Erinnerungen", icon: "🔔" },
+    ]} />
+  ),
+  vorhaben: (c) => (
+    <LernGruppe titel="Vorhaben" icon="🏗" ctx={c} merkKey="vorhaben" tabs={[
+      { tab: "baustelle", label: "Baustelle", icon: "🏗" },
+      { tab: "business", label: "Business", icon: "💼" },
+      { tab: "contentplan", label: "Content", icon: "🎥" },
+      { tab: "inventar", label: "Inventar", icon: "📦" },
+      { tab: "auto", label: "Auto", icon: "🚗" },
+    ]} />
+  ),
+  haushalt: (c) => (
+    <LernGruppe titel="Haushalt" icon="🍽" ctx={c} merkKey="haushalt" tabs={[
+      { tab: "einkaufsliste", label: "Einkauf", icon: "🛒" },
+      { tab: "rezepte", label: "Rezepte", icon: "🍽" },
+      { tab: "mealplan", label: "Mealplan", icon: "📆" },
+      { tab: "buecher", label: "Bücher", icon: "📚" },
+      { tab: "kontakte", label: "Kontakte", icon: "👥" },
+      { tab: "alltaghelfer", label: "Alltagshelfer", icon: "🧰" },
+    ]} />
+  ),
+  routinen: (c) => (
+    <LernGruppe titel="Routinen & Tagebuch" icon="✅" ctx={c} merkKey="routinen" tabs={[
+      { tab: "gewohnheiten", label: "Gewohnheiten", icon: "🏅" },
+      { tab: "tagebuch", label: "Tagebuch", icon: "📔" },
+    ]} />
+  ),
+
+  // 🔧 Tools-Gruppen (Phase 2)
+  werkstaetten: (c) => (
+    <LernGruppe titel="Werkstätten" icon="🔧" ctx={c} merkKey="werkstaetten" tabs={[
+      { tab: "workshop", label: "Workshop", icon: "🔧" },
+      { tab: "garage", label: "Garage", icon: "🚗" },
+      { tab: "engineer", label: "Engineer", icon: "⚙️" },
+      { tab: "electric", label: "Electric", icon: "⚡" },
+      { tab: "labor", label: "Labor", icon: "🧪" },
+    ]} />
+  ),
+  techlabs: (c) => (
+    <LernGruppe titel="Tech-Labs" icon="🤖" ctx={c} merkKey="techlabs" tabs={[
+      { tab: "robotics", label: "Robotics", icon: "🤖" },
+      { tab: "drone", label: "Drone", icon: "🛸" },
+      { tab: "builder", label: "Builder", icon: "🏗" },
+      { tab: "home3d", label: "Home 3D", icon: "🏠" },
+    ]} />
+  ),
+  vernetzt: (c) => (
+    <LernGruppe titel="Vernetzt" icon="🔌" ctx={c} merkKey="vernetzt" tabs={[
+      { tab: "sidecars", label: "Sidecars", icon: "🔌" },
+      { tab: "audionotiz", label: "Audio-Notiz", icon: "🎙" },
+      { tab: "crawl", label: "Web→Notiz", icon: "🕸" },
+      { tab: "webagent", label: "Web-Agent", icon: "🌐" },
+    ]} />
+  ),
+
+  // 🌌 Universe-Gruppen (Phase 2)
+  universum: (c) => (
+    <LernGruppe titel="Universum" icon="🌌" ctx={c} merkKey="universum" tabs={[
+      { tab: "universe", label: "Universe", icon: "🌌" },
+      { tab: "verbunden", label: "Verbunden", icon: "🔗" },
+      { tab: "digitaltwin", label: "Digital Twin", icon: "🪞" },
+      { tab: "singularity", label: "Singularity", icon: "🧠" },
+    ]} />
+  ),
+  welten: (c) => (
+    <LernGruppe titel="Welten" icon="🏙" ctx={c} merkKey="welten" tabs={[
+      { tab: "realm", label: "Realm", icon: "🏙" },
+      { tab: "city", label: "City", icon: "🌆" },
+      { tab: "metro", label: "Metro", icon: "Ⓜ️" },
+      { tab: "museum", label: "Museum", icon: "🏛" },
+      { tab: "galerie", label: "Galerie", icon: "🖼" },
+    ]} />
+  ),
+  naturwelten: (c) => (
+    <LernGruppe titel="Natur" icon="🌍" ctx={c} merkKey="naturwelten" tabs={[
+      { tab: "space", label: "Space", icon: "🚀" },
+      { tab: "earth", label: "Earth", icon: "🌍" },
+      { tab: "ocean", label: "Ocean", icon: "🌊" },
+    ]} />
+  ),
+
+  // ⚙️ Settings-Gruppen (Phase 2)
+  look: (c) => (
+    <LernGruppe titel="Look" icon="🎨" ctx={c} merkKey="look" tabs={[
+      { tab: "palette", label: "Palette", icon: "🎨" },
+      { tab: "studio", label: "Studio", icon: "🎛" },
+    ]} />
+  ),
+  system: (c) => (
+    <LernGruppe titel="System" icon="🧰" ctx={c} merkKey="system" tabs={[
+      { tab: "module", label: "Module", icon: "🎚" },
+      { tab: "leistung", label: "Leistung", icon: "📉" },
+      { tab: "fehlerlog", label: "Fehler-Log", icon: "🩺" },
+      { tab: "papierkorb", label: "Papierkorb", icon: "🗑" },
+    ]} />
+  ),
+  schutz: (c) => (
+    <LernGruppe titel="Daten & Schutz" icon="🔐" ctx={c} merkKey="schutz" tabs={[
+      { tab: "passwort", label: "Tresor", icon: "🔐" },
+      { tab: "ecosystem", label: "Ecosystem", icon: "🌐" },
+    ]} />
+  ),
+
+  // 🗂 Learning-Gruppen (Block 3): 4 Sammel-Tabs — NICHTS gelöscht, alle
+  // alten Tabs bleiben darunter (und als Direkt-Links) erreichbar.
+  lernheute: (c) => (
+    <LernGruppe titel="Heute" icon="🌅" ctx={c} merkKey="lernheute" tabs={[
+      { tab: "path", label: "Pfad", icon: "🧭" },
+      { tab: "recall", label: "Recall", icon: "🔁" },
+      { tab: "flashcards", label: "Karten", icon: "🃏" },
+      { tab: "pruefungscoach", label: "Coach", icon: "🎯" },
+      { tab: "challenges", label: "Challenges", icon: "🏁" },
+    ]} />
+  ),
+  schuleelektro: (c) => (
+    <LernGruppe titel="Schule & Elektro" icon="🏫" ctx={c} merkKey="schuleelektro" tabs={[
+      { tab: "schule", label: "Schule", icon: "🏫" },
+      { tab: "elektriker", label: "Elektro", icon: "⚡" },
+      { tab: "exam", label: "Prüfung", icon: "📝" },
+      { tab: "tutor", label: "Tutor", icon: "👨‍🏫" },
+      { tab: "lernen", label: "Lernen", icon: "📖" },
+      { tab: "lernstoff", label: "Lernstoff", icon: "📥" },
+    ]} />
+  ),
+  lernwerkstatt: (c) => (
+    <LernGruppe titel="Werkstatt & Statistik" icon="🛠" ctx={c} merkKey="lernwerkstatt" tabs={[
+      { tab: "werkstatt", label: "Kartenwerkstatt", icon: "🛠" },
+      { tab: "autokarten", label: "Auto-Karten", icon: "⚙️" },
+      { tab: "lernlabor", label: "Lernlabor", icon: "🔬" },
+      { tab: "arena", label: "Arena", icon: "🎮" },
+      { tab: "sprachreport", label: "Sprachreport", icon: "📈" },
+    ]} />
+  ),
+
+  // Alt-Link "sprachen" = jetzt die Sprachen-GRUPPE (Lexis & Co. als Unteransichten)
+  sprachen: (c) => (
+    <LernGruppe titel="Sprachen" icon="🗣" ctx={c} merkKey="sprachen" tabs={[
+      { tab: "lexis", label: "Lexis", icon: "🗣" },
+      { tab: "lexisgraph", label: "Lern-Graph", icon: "🕸" },
+      { tab: "reader", label: "Reader", icon: "📖" },
+      { tab: "wordgalaxy", label: "Word-Galaxy", icon: "🌌" },
+      { tab: "sprachlabor", label: "Sprachlabor", icon: "🧪" },
+      { tab: "lexisstats", label: "Statistik", icon: "📊" },
+      { tab: "konjugation", label: "Konjugation", icon: "🔤" },
+    ]} />
+  ),
   lexis: (c) => <LexisView showToast={c.showToast} onNavigate={c.navigate} />,
   realm: (c) => <RedRealm showToast={c.showToast} onNavigate={c.navigate} />,
   studio: (c) => <RedStudio showToast={c.showToast} />,

@@ -41,6 +41,12 @@ export type RedLook = {
   /** 🚀 Start im Universum: App öffnet nach dem Boot im Wissens-Graph
    * statt auf dem Dashboard (gespeicherte Route/letzter Tab gewinnen weiter). */
   startInWelt?: boolean;
+  /** 🎨 Eigene Akzentfarbe (Hex #rrggbb, undefined = Theme-Standard) — 500er #477. */
+  akzent?: string;
+  /** 🔠 Globale Größen-Stufe in % (Zoom; Chromium/Safari/FF126+) — 500er #480. */
+  schrift?: 90 | 100 | 110;
+  /** 🧊 Glas-Effekte reduzieren: kein Backdrop-Blur (Performance + Lesbarkeit) — 500er #482. */
+  glasReduziert?: boolean;
 };
 
 export const EFFEKT_META: { id: keyof RedEffekte; label: string; ico: string }[] = [
@@ -126,6 +132,9 @@ function readStorage(): RedLook {
       ecken: p.ecken && ECKEN.has(p.ecken) ? p.ecken : DEFAULT_LOOK.ecken,
       nav: p.nav && NAVS.has(p.nav) ? p.nav : DEFAULT_LOOK.nav,
       startInWelt: p.startInWelt === true,
+      akzent: typeof p.akzent === "string" && /^#[0-9a-fA-F]{6}$/.test(p.akzent) ? p.akzent : undefined,
+      schrift: p.schrift === 90 || p.schrift === 110 ? p.schrift : undefined,
+      glasReduziert: p.glasReduziert === true,
       effekte: {
         hover: fx.hover !== false,
         glow: fx.glow !== false,
@@ -154,6 +163,13 @@ export function applyLook(look: RedLook = current) {
   el.dataset.fxHover = look.effekte.hover ? "1" : "0";
   el.dataset.fxGlow = look.effekte.glow ? "1" : "0";
   el.dataset.fxUebergang = look.effekte.uebergang ? "1" : "0";
+  // 500er #477: eigene Akzentfarbe als CSS-Variable (leer = Theme-Standard)
+  if (look.akzent) el.style.setProperty("--accent-c", look.akzent);
+  else el.style.removeProperty("--accent-c");
+  // 500er #480: globale Größen-Stufe (zoom skaliert auch px-Layouts)
+  el.style.setProperty("zoom", look.schrift && look.schrift !== 100 ? String(look.schrift / 100) : "");
+  // 500er #482: Glas-Reduktion (CSS in redLook.css)
+  el.dataset.glas = look.glasReduziert ? "reduziert" : "voll";
 }
 
 export function getLook(): RedLook {

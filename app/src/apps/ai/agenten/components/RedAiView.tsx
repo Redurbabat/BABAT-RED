@@ -4,9 +4,10 @@ import { useDB } from "../../../../hooks/useDB";
 import { dbStore } from "../../../../database/store";
 import { AGENTS, findAgent, type RedAgent } from "../data/agents";
 import { leseAgenten, mitAnpassung } from "../services/AgentConfigService";
-import { chatMitAgent, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
+import { baueSystemPrompt, chatMitAgent, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
 import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
-import { leseRedOs, ros, offeneAufgaben } from "../../../brain/wissen/services/WissenService";
+import { leseRedOs, neueNotiz, ros, offeneAufgaben } from "../../../brain/wissen/services/WissenService";
+import { ladeHerunter } from "../../../../utils/portabel";
 import { uebernimmAufgabe } from "../services/AutomationService";
 import { Markdown } from "../../../brain/wissen/components/Markdown";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
@@ -409,6 +410,37 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
   const chat = leseRedOs(db).chats.find((c) => c.agentId === agent.id);
   const nachrichten = chat?.nachrichten || [];
 
+  // 500er #387: Modell-Wechsler im Chat-Kopf (schreibt in die bestehende kiConfig)
+  const r = leseRedOs(db);
+  const provider = r.kiProvider ?? "ollama";
+  const aktivesModell = provider === "anthropic" ? (r.anthropicModel || "claude-opus-4-8")
+    : provider === "openai" ? (r.openaiModel || "") : (r.ollamaModel || "");
+  const [modelle, setModelle] = useState<string[]>([]);
+  useEffect(() => {
+    let weg = false;
+    kiModelle(dbStore.getSnapshot()).then((m) => { if (!weg) setModelle(m); }).catch(() => {});
+    return () => { weg = true; };
+  }, [provider]);
+  const setzeModell = (m: string) => update((d: DB) => {
+    const rr = ros(d);
+    if (provider === "anthropic") rr.anthropicModel = m;
+    else if (provider === "openai") rr.openaiModel = m;
+    else rr.ollamaModel = m;
+  });
+
+  // 500er #388: System-Prompt-Vorschau — erst beim Aufklappen bauen (spart Rechenzeit)
+  const [promptOffen, setPromptOffen] = useState(false);
+
+  // 500er #383: Chat als Markdown exportieren
+  const exportiereChat = () => {
+    const md = [
+      `# Chat mit ${agent.emoji} ${agent.name}`, "",
+      ...nachrichten.map((n) => `**${n.rolle === "user" ? "Du" : agent.name}**${n.zeit ? ` · ${new Date(n.zeit).toLocaleString("de-CH")}` : ""}\n\n${n.text}\n`),
+    ].join("\n");
+    ladeHerunter(`chat-${agent.id}.md`, md, "text/markdown");
+    showToast("⬇️ Chat als Markdown exportiert.");
+  };
+
   useEffect(() => {
     endeRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [nachrichten.length, laedt, laufend]);
@@ -524,8 +556,29 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
             ))}
           </select>
         )}
+        {/* 500er #387: Modell-Wechsler direkt im Chat-Kopf */}
+        <select value={aktivesModell} data-e2e="modell-wechsler" aria-label="KI-Modell"
+          onChange={(e) => { if (e.target.value) { setzeModell(e.target.value); showToast(`⚙️ Modell: ${e.target.value}`); } }}
+          style={{ width: "auto", fontSize: 12, maxWidth: 150 }}>
+          {aktivesModell && !modelle.includes(aktivesModell) && <option value={aktivesModell}>{aktivesModell}</option>}
+          {modelle.map((m) => <option key={m} value={m}>{m}</option>)}
+        </select>
+        {nachrichten.length > 0 && (
+          <button onClick={exportiereChat} data-e2e="chat-export" title="Chat als Markdown herunterladen" style={{ fontSize: 12 }}>⬇️ .md</button>
+        )}
         {nachrichten.length > 0 && <button onClick={leeren} disabled={laedt} style={{ fontSize: 12 }}>🧹 Leeren</button>}
       </div>
+
+      {/* 500er #388: transparente System-Prompt-Vorschau — was geht mit jeder Frage raus? */}
+      <details style={{ marginBottom: 10, fontSize: 12 }} data-e2e="prompt-vorschau"
+        onToggle={(e) => setPromptOffen((e.target as HTMLDetailsElement).open)}>
+        <summary style={{ cursor: "pointer", opacity: 0.7 }}>👁 Was weiß {agent.name} über dich? (System-Prompt)</summary>
+        {promptOffen && (
+          <pre style={{ whiteSpace: "pre-wrap", fontSize: 11, maxHeight: 220, overflowY: "auto", background: "var(--panel-2)", borderRadius: 8, padding: 10, marginTop: 6 }}>
+            {baueSystemPrompt(agent, db)}
+          </pre>
+        )}
+      </details>
 
       <div style={{ ...panel, minHeight: 320, maxHeight: 480, overflowY: "auto", display: "flex", flexDirection: "column", gap: 12 }}>
         {nachrichten.length === 0 && (
@@ -547,6 +600,21 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
             >
               {n.rolle === "agent" ? <Markdown text={n.text} /> : n.text}
             </div>
+            {/* 500er #377: Antwort kopieren / als Notiz sichern */}
+            {n.rolle === "agent" && (
+              <div style={{ display: "flex", gap: 4, marginTop: 3 }}>
+                <button aria-label="Antwort kopieren" data-e2e="antwort-kopieren" title="Antwort kopieren"
+                  style={{ fontSize: 11, padding: "2px 7px", opacity: 0.65 }}
+                  onClick={() => { void navigator.clipboard?.writeText(n.text).then(() => showToast("📋 Kopiert.")); }}>📋</button>
+                <button aria-label="Als Notiz speichern" data-e2e="antwort-notiz" title="Als Notiz ins Brain"
+                  style={{ fontSize: 11, padding: "2px 7px", opacity: 0.65 }}
+                  onClick={() => {
+                    const titel = `${agent.name}: ${(n.text.split("\n")[0] || "Antwort").replace(/[#*`]/g, "").slice(0, 40)}`;
+                    update(neueNotiz(titel, "inbox", `${n.text}\n\n#ki`).mutator);
+                    showToast("🧠 Als Notiz gespeichert (Inbox).");
+                  }}>🧠→</button>
+              </div>
+            )}
           </div>
         ))}
         {laedt && (

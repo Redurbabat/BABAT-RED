@@ -2,6 +2,7 @@ import type { DB, Elektriker } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
 import { EL_EXTRA_UEBUNGEN, EL_SIM_COMPS, EL_THEMEN } from "../data/elektrikerData";
+import { ELEKTRO_QUIZ } from "../data/elektroQuiz";
 
 export function elDB(db: DB): Elektriker {
   if (!db.elektriker) {
@@ -75,8 +76,10 @@ export interface ElPruefungFrage {
 
 /** Gesamter Fragenpool: Basis-Übung + Zusatzfragen (R3) je Thema. */
 export function fragenPool(): ElPruefungFrage[] {
+  // Nachtschicht Block 3: ELEKTRO_QUIZ (14 Themen × 10 Fragen) fließt in den
+  // Pool — Prüfungen/Blitz/Schwachstellen ziehen automatisch aus allen Quellen.
   return EL_THEMEN.flatMap((t) =>
-    [t.uebung, ...(EL_EXTRA_UEBUNGEN[t.id] || [])].map((u) => ({ ...u, thema: t.titel, ico: t.ico }))
+    [t.uebung, ...(EL_EXTRA_UEBUNGEN[t.id] || []), ...(ELEKTRO_QUIZ[t.id] || [])].map((u) => ({ ...u, thema: t.titel, ico: t.ico }))
   );
 }
 
@@ -121,7 +124,7 @@ export interface ThemaKarte {
 export function themaKarten(themaId: string): ThemaKarte[] {
   const t = EL_THEMEN.find((x) => x.id === themaId);
   if (!t) return [];
-  const fragen = [t.uebung, ...(EL_EXTRA_UEBUNGEN[t.id] || [])].map((u) => ({
+  const fragen = [t.uebung, ...(EL_EXTRA_UEBUNGEN[t.id] || []), ...(ELEKTRO_QUIZ[t.id] || [])].map((u) => ({
     front: `⚡ ${u.frage}`,
     back: `${u.antworten[u.richtig]} — ${u.erkl}`,
   }));

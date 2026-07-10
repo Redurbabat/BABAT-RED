@@ -16,6 +16,7 @@ import {
   restoreDb,
   setCloudAuto,
 } from "../services/CloudService";
+import { holeCloudSchluessel, loescheCloudSchluessel, setzeCloudSchluessel } from "../services/cloudSchluessel";
 
 const hint: React.CSSProperties = { fontSize: 12, color: "var(--muted-c)" };
 
@@ -29,11 +30,12 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
 
-  // E2E-Schlüssel — NUR im Arbeitsspeicher
+  // E2E-Schlüssel — NUR im Arbeitsspeicher; lebt im Modul-Halter (cloudSchluessel),
+  // damit der Auto-Sync auch NACH Verlassen dieser Ansicht weiterläuft.
   const [backupPw, setBackupPw] = useState("");
-  const [key, setKey] = useState<CryptoKey | null>(null);
-  const [salt, setSalt] = useState<string | null>(null);
-  const pwRef = useRef(""); // fürs Neu-Ableiten, falls ein anderes Gerät den Salt erneuert hat
+  const [key, setKey] = useState<CryptoKey | null>(() => holeCloudSchluessel()?.key ?? null);
+  const [salt, setSalt] = useState<string | null>(() => holeCloudSchluessel()?.salt ?? null);
+  const pwRef = useRef(holeCloudSchluessel()?.passwort ?? ""); // fürs Neu-Ableiten, falls ein anderes Gerät den Salt erneuert hat
 
   const [busy, setBusy] = useState(false);
   const [lastSync, setLastSync] = useState<string | null>(null);
@@ -63,6 +65,7 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
 
   const abmelden = () => {
     clearSession();
+    loescheCloudSchluessel();
     setSession(null); setCloudRow(null); setCloudGeprueft(false);
     setKey(null); setSalt(null); setBackupPw(""); pwRef.current = "";
   };
@@ -74,9 +77,11 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
       if (cloudRow) {
         const r = await decryptBackup(cloudRow.payload, backupPw);
         setKey(r.key); setSalt(r.saltB64);
+        setzeCloudSchluessel(r.key, r.saltB64, backupPw);
       } else {
         const r = await neuerBackupSchluessel(backupPw);
         setKey(r.key); setSalt(r.saltB64);
+        setzeCloudSchluessel(r.key, r.saltB64, backupPw);
       }
       pwRef.current = backupPw;
       setBackupPw("");
@@ -181,9 +186,14 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
                 <button onClick={herunterladen} disabled={busy || !cloudRow}>⬇️ Aus Cloud laden</button>
               </div>
               <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, fontSize: 13 }}>
-                <input type="checkbox" checked={auto} onChange={(e) => update(setCloudAuto(e.target.checked))} />
+                <input type="checkbox" checked={auto} onChange={(e) => update(setCloudAuto(e.target.checked))} data-e2e="cloud-auto" />
                 Automatisch sichern (bei jeder Änderung, verschlüsselt)
               </label>
+              <div style={{ ...hint, marginBottom: 6 }}>
+                Der Auto-Sync läuft in der <b>ganzen App</b> (auch im Gym-Log), solange das Backup
+                in dieser Sitzung entsperrt ist. Nach einem Neuladen der Seite einmal neu entsperren —
+                der Schlüssel bleibt bewusst nur im Arbeitsspeicher.
+              </div>
               <div style={hint}>
                 {lastSync ? `Zuletzt gesichert: ${lastSync} Uhr · ` : ""}
                 {cloudRow ? `Cloud-Stand: ${new Date(cloudRow.updated_at).toLocaleString("de-DE")}` : "Noch nichts hochgeladen."}

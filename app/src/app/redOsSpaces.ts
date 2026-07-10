@@ -182,6 +182,38 @@ export type TabId =
   | "autokarten"
   | "zeitkapsel"
   | "pruefungscoach"
+  | "lernheute"
+  | "schuleelektro"
+  | "lernwerkstatt"
+  | "gym"
+  | "koerper"
+  | "wohlprivat"
+  | "sicherheit"
+  | "aichat"
+  | "aimax"
+  | "aiauto"
+  | "aiwerkzeuge"
+  | "notizen"
+  | "denknetz"
+  | "brainanalyse"
+  | "braincoach"
+  | "rueckblick"
+  | "kompass"
+  | "unterwegs"
+  | "homemehr"
+  | "planung"
+  | "vorhaben"
+  | "haushalt"
+  | "routinen"
+  | "werkstaetten"
+  | "techlabs"
+  | "vernetzt"
+  | "universum"
+  | "welten"
+  | "naturwelten"
+  | "look"
+  | "system"
+  | "schutz"
   | "wochenfilm"
   | "ecosystem"
   | "sidecars"
@@ -281,6 +313,38 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   gargantua: "knowledge",
   autokarten: "learning",
   pruefungscoach: "learning",
+  lernheute: "learning",
+  schuleelektro: "learning",
+  lernwerkstatt: "learning",
+  gym: "health",
+  koerper: "health",
+  wohlprivat: "health",
+  sicherheit: "health",
+  aichat: "council",
+  aimax: "council",
+  aiauto: "council",
+  aiwerkzeuge: "council",
+  notizen: "knowledge",
+  denknetz: "knowledge",
+  brainanalyse: "knowledge",
+  braincoach: "knowledge",
+  rueckblick: "dashboard",
+  kompass: "dashboard",
+  unterwegs: "dashboard",
+  homemehr: "dashboard",
+  planung: "projects",
+  vorhaben: "projects",
+  haushalt: "projects",
+  routinen: "projects",
+  werkstaetten: "workshop",
+  techlabs: "workshop",
+  vernetzt: "workshop",
+  universum: "dashboard",
+  welten: "dashboard",
+  naturwelten: "space",
+  look: "settings",
+  system: "settings",
+  schutz: "settings",
   wochenfilm: "story",
   ecosystem: "dashboard",
   zeitkapsel: "knowledge",

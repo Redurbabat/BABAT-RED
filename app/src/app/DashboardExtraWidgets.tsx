@@ -3,7 +3,7 @@ import { iso } from "../utils/date";
 import { TiltCard } from "../components/wow/TiltCard";
 import { useLiveWetter } from "../apps/home/atlas/hooks/useLiveWetter";
 import { wetterFuer } from "../apps/home/atlas/services/AtlasService";
-import { calcStreak, toggleGewohnheit } from "../apps/projects/gewohnheiten/services/GewohnheitenService";
+import { calcStreak, istAktivAm, toggleGewohnheit } from "../apps/projects/gewohnheiten/services/GewohnheitenService";
 import type { TabId } from "./redOsSpaces";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
 import { leseLexis } from "../apps/learning/lexis/services/LexisService";
@@ -11,6 +11,7 @@ import { berechneVermoegen, sparquote } from "../apps/finance/finanzen/services/
 import { computeTotals } from "../apps/finance/finanzen/services/FinanzenService";
 import { faelligeWiederkehrende } from "../apps/finance/finanzen/services/WiederkehrendService";
 import { sparplanFaellig } from "../apps/finance/finanzen/services/SparzielService";
+import { addWasser } from "../apps/health/gesundheit/services/GesundheitService";
 import { formatCHF } from "../utils/format";
 
 /* ============================================================
@@ -49,7 +50,8 @@ export function WetterWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
 export function GewohnheitenWidget({ onNavigate, showToast }: { onNavigate: (t: TabId) => void; showToast?: (m: string) => void }) {
   const [db, update] = useDB();
   const heute = iso(new Date());
-  const liste = (db.gewohnheiten || []).slice(0, 5);
+  // Nur heute aktive Gewohnheiten (500er #352)
+  const liste = (db.gewohnheiten || []).filter((g) => istAktivAm(g)).slice(0, 5);
 
   return (
     <TiltCard intensity={6} glow={false}>
@@ -161,6 +163,7 @@ export function LifeScoreWidget({ onNavigate }: { onNavigate: (t: TabId) => void
           <h3 className="wow-section-title" style={{ margin: 0 }}>LifeScore</h3>
           <div style={{ fontSize: 26, fontWeight: 800 }}>{life.score ?? "—"}<small style={{ fontSize: 13, fontWeight: 500, opacity: 0.7 }}>{life.score != null ? "/100" : ""}</small></div>
           <small style={{ color: life.stufe.farbe }}>{life.stufe.label}</small>
+          <small style={{ display: "block", opacity: 0.55 }}>{life.aktiv}/{life.gesamt} Bereiche aktiv</small>
         </div>
         <button className="wow-chip" onClick={(e) => { e.stopPropagation(); onNavigate("erfolge"); }}>Erfolge ›</button>
       </div>
@@ -231,6 +234,39 @@ export function WortDesTagesWidget({ onNavigate }: { onNavigate: (t: TabId) => v
       ) : (
         <small style={{ opacity: 0.65 }}>Noch keine Wörter — starte in RED Lexis.</small>
       )}
+    </TiltCard>
+  );
+}
+
+/* 💧 Wasser heute (500er #276): Schnellknöpfe direkt auf dem Dashboard —
+ * gleiche Datenquelle wie die Gesundheit-Ansicht (db.gesundheit.wasser). */
+export function WasserWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
+  const [db, update] = useDB();
+  const heute = iso(new Date());
+  const ml = db.gesundheit.wasser.filter((w) => w.date === heute).reduce((s, w) => s + w.ml, 0);
+  const pct = Math.min(100, Math.round((ml / 2000) * 100));
+
+  return (
+    <TiltCard intensity={6} glow={false}>
+      <h3 className="wow-section-title" style={{ margin: "0 0 10px" }}>💧 Wasser heute</h3>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+        <strong data-e2e="wasser-ml">{ml} ml</strong>
+        <span style={{ color: "var(--wow-muted)" }}>Ziel 2000 ml · {pct} %</span>
+      </div>
+      <div style={{ height: 8, borderRadius: 6, background: "rgba(148,163,184,0.2)" }} aria-hidden="true">
+        <div style={{ height: "100%", width: `${pct}%`, borderRadius: 6, background: pct >= 100 ? "#22c55e" : "#38bdf8" }} />
+      </div>
+      <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+        {[250, 500].map((n) => (
+          <button key={n} className="wow-chip" style={{ cursor: "pointer" }} data-e2e={`wasser-${n}`}
+            onClick={() => update(addWasser(n))}>
+            +{n} ml
+          </button>
+        ))}
+        <button className="wow-chip" style={{ cursor: "pointer", opacity: 0.7 }} onClick={() => onNavigate("gesundheit")}>
+          Mehr ›
+        </button>
+      </div>
     </TiltCard>
   );
 }

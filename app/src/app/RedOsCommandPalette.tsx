@@ -6,6 +6,25 @@ import { useDB } from "../hooks/useDB";
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SPACES } from "./redOsSpaces";
 import { sucheInhalte } from "../core/module";
+import { leseZuletztTabs } from "./zuletztTabs";
+import { alleTabsMitMeta } from "../registry/navigationRegistry";
+import { neueNotiz } from "../apps/brain/wissen/services/WissenService";
+import { ladeJsonHerunter } from "../utils/portabel";
+import { iso } from "../utils/date";
+
+/* 500er #34: die letzten 5 Suchbegriffe als Chips (nur localStorage). */
+const SUCHEN_KEY = "redOs.paletteSuchen";
+function leseLetzteSuchen(): string[] {
+  try { return JSON.parse(localStorage.getItem(SUCHEN_KEY) ?? "[]"); } catch { return []; }
+}
+function merkeSuche(q: string): void {
+  const s = q.trim();
+  if (s.length < 2) return;
+  try {
+    const liste = [s, ...leseLetzteSuchen().filter((x) => x !== s)].slice(0, 5);
+    localStorage.setItem(SUCHEN_KEY, JSON.stringify(liste));
+  } catch { /* voll — egal */ }
+}
 
 /* Globale Inhaltssuche (Search Engine 2.0): läuft über die Kernel-
    Modul-Registry (core/module.ts) — jedes Modul bringt seinen eigenen
@@ -29,13 +48,27 @@ type CommandPaletteProps = {
 };
 
 export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }: CommandPaletteProps) {
-  const [db] = useDB();
+  const [db, update] = useDB();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const reduceMotion = useReducedMotion();
 
   const commands = useMemo<Command[]>(() => {
+    // 500er #27: zuletzt besuchte Tabs zuerst
+    const meta = alleTabsMitMeta();
+    const zuletztCommands: Command[] = leseZuletztTabs().slice(0, 4).flatMap((tab) => {
+      const m = meta[tab];
+      return m ? [{
+        id: `zuletzt:${tab}`,
+        label: m.label,
+        detail: "Zuletzt besucht",
+        icon: m.icon || "🕘",
+        keywords: `zuletzt ${m.label}`,
+        run: () => onNavigate(tab),
+      }] : [];
+    });
+
     const spaceCommands = SPACES.map((space) => ({
       id: `space:${space.id}`,
       label: space.label,
@@ -81,6 +114,24 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
       { id: "action:discover", label: "Entdeckungen (RED Discover)", detail: "Was heute wichtig ist", icon: "✨", keywords: "discover entdecken heute insights", run: () => onNavigate("discover") },
       { id: "action:persona", label: "Arbeitsmodus wechseln (RED Persona)", detail: "Rolle & Look", icon: "🎭", keywords: "persona modus rolle look student profi fokus", run: () => onNavigate("persona") },
       { id: "action:datenschutz", label: "Datenschutz & Einwilligungen", detail: "Consent, Privatsphäre, FADP", icon: "🔐", keywords: "datenschutz privacy consent einwilligung fadp gdpr privat", run: () => onNavigate("datenschutz") },
+      // 500er #28: echte Aktionen — tun etwas, statt nur zu navigieren
+      {
+        id: "action:neue-notiz", label: "Neue Notiz anlegen", detail: "Aktion · legt an und öffnet das Brain", icon: "＋",
+        keywords: "neue notiz anlegen schreiben aktion erstellen",
+        run: () => {
+          update(neueNotiz("Neue Notiz", "inbox").mutator);
+          onNavigate("wissen");
+        },
+      },
+      {
+        id: "action:backup-jetzt", label: "Backup jetzt herunterladen", detail: "Aktion · komplette Daten als JSON", icon: "💾",
+        keywords: "backup sichern export herunterladen aktion json",
+        run: () => {
+          const geraet = (localStorage.getItem("redOs.geraetName") || "browser").replace(/[^\wäöüÄÖÜ-]+/gu, "-");
+          ladeJsonHerunter(`babat-red-backup-${geraet}-v4-${iso(new Date())}.json`, { schemaVersion: 4, exportiert: new Date().toISOString(), db });
+          update((d) => { d.settings.lastBackup = new Date().toISOString(); });
+        },
+      },
     ];
 
     const inhaltCommands: Command[] = sucheInhalte(db).map((h, i) => ({
@@ -92,8 +143,9 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
       run: () => onNavigate(h.tab),
     }));
 
-    return [...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
-  }, [db, onNavigate, onSpaceChange]);
+    // 500er #27: Zuletzt-Besuchtes ganz nach vorn
+    return [...zuletztCommands, ...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
+  }, [db, update, onNavigate, onSpaceChange]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -118,6 +170,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
   if (!open) return null;
 
   const runCommand = (command: Command) => {
+    merkeSuche(query); // 500er #34: erfolgreiche Suchen merken
     command.run();
     onClose();
   };
@@ -169,6 +222,17 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
             />
             <RedBadge>Ctrl K</RedBadge>
           </div>
+          {/* 500er #34: letzte Suchen als Chips (nur ohne aktiven Suchbegriff) */}
+          {!query.trim() && leseLetzteSuchen().length > 0 && (
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", padding: "6px 14px 0" }} data-e2e="letzte-suchen">
+              {leseLetzteSuchen().map((s) => (
+                <button key={s} className="wow-chip" style={{ cursor: "pointer", fontSize: 11.5 }}
+                  onClick={() => { setQuery(s); setActiveIndex(0); inputRef.current?.focus(); }}>
+                  🕘 {s}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="red-command-results">
             {filtered.length ? (
               filtered.map((command, index) => (

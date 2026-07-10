@@ -6,13 +6,15 @@ import {
   verschiebeWidget, widgetsZuruecksetzen,
 } from "./dashboardWidgets";
 import type { WidgetId } from "./dashboardWidgets";
-import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget, WortDesTagesWidget, FinanzenWidget } from "./DashboardExtraWidgets";
+import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget, WortDesTagesWidget, FinanzenWidget, WasserWidget } from "./DashboardExtraWidgets";
 import { PathWidget, ZuletztWidget, CountdownWidget, ZitatWidget, EntscheidungenWidget } from "./DashboardNeueWidgets";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
 import { computeHome, greeting, timeline } from "../apps/home/home/services/HomeService";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
+import { spaceLiveStatusAlle } from "./spaceLiveStatus";
+import { WasNeuKarte } from "./WasNeuKarte";
 import { HeuteWidget } from "./DashboardHeute";
 import { SchnellWidget } from "./DashboardSchnell";
 import { BackupWidget } from "./DashboardBackup";
@@ -48,6 +50,8 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
 
   const favIds: SpaceId[] = ["learning", "finance", "knowledge", "council", "health", "atlas"];
   const favSpaces = SPACES.filter((s) => favIds.includes(s.id));
+  // 📡 Live-Status je Kachel (Phase 6) — echte Zahlen statt statischer Texte.
+  const liveStatus = spaceLiveStatusAlle(db);
 
   return (
     <div className="wow-view">
@@ -88,7 +92,7 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
                 color={life.stufe.farbe}
                 size={140}
                 label={life.score !== null ? String(life.score) : "—"}
-                sub={life.score !== null ? life.stufe.label : "Life Score"}
+                sub={life.score !== null ? `${life.stufe.label} · ${life.aktiv}/${life.gesamt} aktiv` : "Leg los — Daten füllen den Score"}
               />
             </div>
           </TiltCard>
@@ -97,6 +101,9 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
 
       {/* 🚀 Onboarding 2.0 — nur für neue Nutzer, blendet sich selbst aus */}
       <ErsteSchritte onNavigate={onNavigate} />
+
+      {/* 🆕 Was ist neu (500er #500) — 1× je CHANGELOG-Abschnitt */}
+      <WasNeuKarte />
 
       {/* 🧩 Widget-Editor-Leiste */}
       <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
@@ -232,6 +239,8 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         return <ZuletztWidget onNavigate={onNavigate} />;
       case "entscheidungen":
         return <EntscheidungenWidget onNavigate={onNavigate} />;
+      case "wasser":
+        return <WasserWidget onNavigate={onNavigate} />;
       case "spaces":
         return (
           <>
@@ -246,7 +255,7 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
                 >
                   <span className="wow-space-ico" style={{ ["--wow-card-accent" as string]: s.accent } as React.CSSProperties}>{s.icon}</span>
                   <strong>{s.label}</strong>
-                  <small>{s.summary}</small>
+                  <small data-e2e="space-live">{liveStatus[s.id] ?? s.summary}</small>
                 </TiltCard>
               ))}
             </div>
