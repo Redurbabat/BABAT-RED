@@ -54,10 +54,10 @@
 - AT-023 ✅ W4 · Einfärbung umschaltbar: Lernstand · Kontinent · Einkommen (+ Legende).
 - AT-024 ▢ · Tag/Nacht-Terminator auf dem Globus (Sonnenstand).
 - AT-025 ✅ W4 · Atmosphären-Sky + 🔄 Auto-Rotation (Google-Earth-Gefühl).
-- AT-026 ▢ · Nachbarländer beim Auswählen mitmarkieren.
+- AT-026 ✅ W16 · Nachbarländer (gleiche Subregion) beim Auswählen auf dem Globus mitmarkiert.
 - AT-027 ✅ W6 · Länder-Vergleich (zwei Länder nebeneinander, Sieger-Markierung).
 - AT-028 ✅ W6 · Reise-Distanz (Großkreis/Haversine zwischen Hauptstädten + Flugzeit).
-- AT-029 ▢ · Zeitzonen-Anzeige beim Land.
+- AT-029 ✅ W16 · Zeitzonen-Anzeige (ca., aus Längengrad) in der Land-Detailseite.
 - AT-030 ✅ W7 · Länder-Umriss-Rätsel (Canvas-Umriss aus Geometrie, im Welt-Quiz).
 
 ## Wissen & Lernen (offen)

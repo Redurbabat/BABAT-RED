@@ -16,6 +16,7 @@ import {
   toggleGelernt,
   toggleWeltFavorit,
   toggleWunsch,
+  zeitzoneUngefaehr,
 } from "../WeltService";
 import type { DB } from "../../../../../database/schema";
 
@@ -144,6 +145,12 @@ describe("WeltService — Ranglisten & Flaggen-Quiz", () => {
     expect(a.hauptstadt).toBeTruthy();
     // anderer Tag → i.d.R. anderes Land (zumindest kein Fehler)
     expect(landDesTages(new Date(2026, 6, 11)).iso3).toBeTruthy();
+  });
+
+  it("zeitzoneUngefaehr aus Längengrad (15° = 1 h)", () => {
+    expect(zeitzoneUngefaehr(7.4)).toBe("UTC");   // Bern ~7.4° → UTC (gerundet)
+    expect(zeitzoneUngefaehr(139)).toBe("UTC+9");  // Tokio
+    expect(zeitzoneUngefaehr(-74)).toBe("UTC−5");  // New York
   });
 
   it("distanzKm Schweiz↔Japan ist plausibel (~9700 km) und symmetrisch", () => {

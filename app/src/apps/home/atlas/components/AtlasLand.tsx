@@ -14,6 +14,7 @@ import {
   toggleGelernt,
   toggleWeltFavorit,
   toggleWunsch,
+  zeitzoneUngefaehr,
 } from "../services/WeltService";
 
 /* ============================================================
@@ -75,6 +76,7 @@ export function AtlasLand({
         <Fakt ico="👥" label="Einwohner" wert={formatEinwohner(land.einwohner)} />
         {land.bipMioUsd > 0 && <Fakt ico="💰" label="BIP" wert={`${formatEinwohner(land.bipMioUsd)} Mio. $`} />}
         {land.einkommen && <Fakt ico="📊" label="Einkommen" wert={land.einkommen.replace(/^\d\.\s*/, "")} />}
+        <Fakt ico="🕐" label="Zeitzone (ca.)" wert={zeitzoneUngefaehr(land.hauptstadtLon ?? land.lon)} />
       </div>
       <div className="atlas-land-nachbarn">
         <button className="red-btn" onClick={() => onGlobus(iso3)}>🌍 Auf dem Globus zeigen</button>

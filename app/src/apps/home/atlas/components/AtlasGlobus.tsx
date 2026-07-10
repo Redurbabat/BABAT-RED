@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Map as MlMap, Marker as MlMarker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { alleLaender, findeLand, flaggeEmoji, formatEinwohner, sucheLaender, type WeltLand } from "../services/WeltService";
+import { alleLaender, findeLand, flaggeEmoji, formatEinwohner, nachbarn, sucheLaender, type WeltLand } from "../services/WeltService";
 
 /* ============================================================
  * RED Atlas — 3D-Welt-Globus (MapLibre Globe-Projektion).
@@ -33,6 +33,7 @@ export function AtlasGlobus({
   const karte = useRef<MlMap | null>(null);
   const capMarker = useRef<MlMarker | null>(null);
   const hoverId = useRef<string | null>(null);
+  const nachbarIds = useRef<string[]>([]);
   const [bereit, setBereit] = useState(false);
   const [sel, setSel] = useState<WeltLand | null>(null);
   const [suche, setSuche] = useState("");
@@ -182,9 +183,13 @@ export function AtlasGlobus({
   function waehle(map: MlMap, iso3: string) {
     const land = findeLand(iso3);
     if (!land) return;
-    // vorherige Auswahl zurücksetzen
+    // vorherige Auswahl + Nachbarn zurücksetzen
     if (selRef.current) map.setFeatureState({ source: "welt", id: selRef.current.iso3 }, { sel: false });
+    for (const nid of nachbarIds.current) map.setFeatureState({ source: "welt", id: nid }, { nachbar: false });
     map.setFeatureState({ source: "welt", id: iso3 }, { sel: true });
+    // Nachbarländer (gleiche Subregion) mitmarkieren
+    nachbarIds.current = nachbarn(land, 12).map((n) => n.iso3);
+    for (const nid of nachbarIds.current) map.setFeatureState({ source: "welt", id: nid }, { nachbar: true });
     setSel(land);
     // Kamera-Flug zur Hauptstadt (oder zum Länder-Mittelpunkt)
     const ziel: [number, number] = [land.hauptstadtLon ?? land.lon, land.hauptstadtLat ?? land.lat];
@@ -202,6 +207,8 @@ export function AtlasGlobus({
   function reset() {
     if (!karte.current) return;
     if (selRef.current) karte.current.setFeatureState({ source: "welt", id: selRef.current.iso3 }, { sel: false });
+    for (const nid of nachbarIds.current) karte.current.setFeatureState({ source: "welt", id: nid }, { nachbar: false });
+    nachbarIds.current = [];
     setSel(null);
     capMarker.current?.remove();
     karte.current.flyTo({ center: [8, 30], zoom: 1.4, duration: 1200, essential: true });
@@ -289,7 +296,7 @@ export function AtlasGlobus({
               <p className="atlas-globus-land">{sel.name}</p>
               {sel.hauptstadt && <p className="red-muted" style={{ margin: 0, fontSize: 13 }}>🏛️ Hauptstadt: <strong>{sel.hauptstadt}</strong></p>}
             </div>
-            <button className="atlas-globus-x" onClick={() => { setSel(null); if (karte.current) karte.current.setFeatureState({ source: "welt", id: sel.iso3 }, { sel: false }); capMarker.current?.remove(); }} aria-label="Schließen">✕</button>
+            <button className="atlas-globus-x" onClick={() => { setSel(null); if (karte.current) { karte.current.setFeatureState({ source: "welt", id: sel.iso3 }, { sel: false }); for (const nid of nachbarIds.current) karte.current.setFeatureState({ source: "welt", id: nid }, { nachbar: false }); nachbarIds.current = []; } capMarker.current?.remove(); }} aria-label="Schließen">✕</button>
           </div>
           <div className="atlas-globus-fakten">
             <span>🌍 {sel.kontinent}</span>
@@ -332,6 +339,7 @@ function faerbeExpr(modus: FaerbeModus): unknown {
     "case",
     ["boolean", ["feature-state", "sel"], false], "#38bdf8",
     ["boolean", ["feature-state", "hover"], false], "#7db8ff",
+    ["boolean", ["feature-state", "nachbar"], false], "#2a5a8c",
     rest,
   ];
   if (modus === "kontinent") {
@@ -353,6 +361,7 @@ function faerbeExpr(modus: FaerbeModus): unknown {
     ["boolean", ["feature-state", "favorit"], false], "#e8b339",
     ["boolean", ["feature-state", "gelernt"], false], "#3fb950",
     ["boolean", ["feature-state", "besucht"], false], "#5e6ad2",
+    ["boolean", ["feature-state", "nachbar"], false], "#2a5a8c",
     ["boolean", ["feature-state", "hover"], false], "#24406b",
     "#152238",
   ];

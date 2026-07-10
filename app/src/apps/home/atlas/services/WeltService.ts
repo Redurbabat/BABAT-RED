@@ -53,6 +53,14 @@ export function nachbarn(land: WeltLand, max = 8): WeltLand[] {
   return WELT_LAENDER.filter((l) => l.iso3 !== land.iso3 && l.subregion === land.subregion).slice(0, max);
 }
 
+/** Ungefähre Zeitzone rein aus dem Längengrad (15° = 1 h). Bewusst als
+ * Näherung gekennzeichnet — echte Zeitzonen folgen politischen Grenzen. */
+export function zeitzoneUngefaehr(lon: number): string {
+  const off = Math.round(lon / 15);
+  if (off === 0) return "UTC";
+  return `UTC${off > 0 ? "+" : "−"}${Math.abs(off)}`;
+}
+
 export function formatEinwohner(n: number): string {
   if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(2).replace(".", ",") + " Mrd.";
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(".", ",") + " Mio.";
