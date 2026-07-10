@@ -107,4 +107,33 @@ export const FEHLERSUCHE_AUFGABEN: FehlersucheAufgabe[] = [
     hinweis: "Hebel oben heisst nicht Kontakt gut. Was sitzt VOR dem LS und schaltet allpolig?",
     erklaerung: "Der FI war innerlich defekt (Kontaktsatz), obwohl der Hebel oben stand. Messung: Spannung VOR dem FI da, NACH dem FI 0 V → FI ersetzen. Wichtig: defekte FI sind ein Sicherheitsrisiko — nie überbrücken!",
   },
+  // 📐 Fachzeichnen-Aufgaben (Nutzer-Auftrag 2026-07-10): Fehlersuche an den
+  // Schaltungen aus dem Berufsfach — mit Schema-Wissen ans Ziel.
+  {
+    id: "f11",
+    schaltungId: "wechsel",
+    defektId: "s3b",
+    titel: "Schlafzimmer: nur ein Schalter geht",
+    symptom: "«Vom Türschalter aus lässt sich das Licht schalten, vom Schalter am Bett aus passiert gar nichts.»",
+    hinweis: "Denk ans Schema 3: Zwischen den beiden Wechselschaltern laufen die Korrespondierenden. Welches der beiden Geräte kann kaputt sein, wenn EINE Schaltstelle noch funktioniert?",
+    erklaerung: "Der zweite Wechselschalter war defekt (Kontakt blieb auf einer Korrespondierenden hängen). Merkbild aus dem Fachzeichnen: Im Schema 3 sitzt der Fehler fast immer an einem der zwei Wechselschalter oder an einer unterbrochenen Korrespondierenden — beide Adern am Schalter durchmessen.",
+  },
+  {
+    id: "f12",
+    schaltungId: "stromstoss",
+    defektId: "k1",
+    titel: "Korridor: Taster klicken, nichts brennt",
+    symptom: "«An allen drei Taststellen hört man beim Drücken ein leises Klicken in der Verteilung, aber das Licht bleibt dunkel.»",
+    hinweis: "Das Klicken verrät: Die Taster und der Steuerkreis funktionieren. Welches Gerät empfängt die Impulse und schaltet den Lampenstromkreis?",
+    erklaerung: "Das Stromstossrelais (Schrittschalter) war defekt — die Spule zieht an (Klicken), aber der Lastkontakt schliesst nicht mehr. Schema-Wissen: Taster liegen im Steuerkreis (Kennbuchstabe S), das Relais K schaltet den Lampendraht — klickt K ohne Licht, ist der Kontaktsatz von K dran.",
+  },
+  {
+    id: "f13",
+    schaltungId: "treppenhaus",
+    defektId: "k1",
+    titel: "Treppenhaus: Licht bleibt für immer aus",
+    symptom: "«In keinem Stockwerk lässt sich das Treppenlicht einschalten — alle Taster sind schon ersetzt worden, gebracht hat es nichts.»",
+    hinweis: "Drei Taster gleichzeitig defekt wäre ein grosser Zufall. Welches EINE Gerät bedienen alle Taster gemeinsam?",
+    erklaerung: "Der Treppenlicht-Automat (Minuterie) war defekt. Fachzeichnen-Logik: Alle Taster wirken parallel auf DASSELBE Gerät — fällt die ganze Anlage aus, sucht man zuerst beim gemeinsamen Betriebsmittel (Minuterie, Speisung), nicht bei den Tastern.",
+  },
 ];

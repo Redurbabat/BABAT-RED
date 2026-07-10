@@ -24,3 +24,4 @@ tools/mcp/package-lock.json
 # Versehentliche Vite-Builds im Repo-Root (echter Build liegt in react/) — nie in Git.
 dist/
 .gitnexus/
+app/src/apps/learning/*.pdf
