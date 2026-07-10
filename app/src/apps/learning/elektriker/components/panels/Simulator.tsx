@@ -3,6 +3,9 @@ import { useDB } from "../../../../../hooks/useDB";
 import { EL_SIM_COMPS } from "../../data/elektrikerData";
 import { simValidate, SIM_EXAMPLE, bumpSchaltung } from "../../services/ElektrikerService";
 
+const GRID_SPALTEN = 8;
+const GRID_ZELLEN = 48;
+
 export function Simulator({ onZurueck }: { onZurueck: () => void }) {
   const [, update] = useDB();
   const [cells, setCells] = useState<Record<number, string>>({});
@@ -29,7 +32,7 @@ export function Simulator({ onZurueck }: { onZurueck: () => void }) {
       <h2>🔌 Schaltungssimulator</h2>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
         {Object.entries(EL_SIM_COMPS).map(([k, v]) => (
-          <button key={k} onClick={() => setSelected((s) => (s === k ? null : k))} style={{ fontWeight: selected === k ? 800 : 400 }}>
+          <button key={k} aria-pressed={selected === k} onClick={() => setSelected((s) => (s === k ? null : k))} style={{ fontWeight: selected === k ? 800 : 400 }}>
             {v.ico} {v.lbl}
           </button>
         ))}
@@ -38,22 +41,23 @@ export function Simulator({ onZurueck }: { onZurueck: () => void }) {
       <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 6 }}>
         Bauteil wählen, dann auf Zelle tippen (gleiche Zelle = entfernen).
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: 2, maxWidth: 360, marginBottom: 12 }}>
-        {Array.from({ length: 48 }, (_, i) => {
+      <div role="grid" aria-label="Schaltungsraster" style={{ display: "grid", gridTemplateColumns: `repeat(${GRID_SPALTEN}, 1fr)`, gap: 2, maxWidth: 360, marginBottom: 12 }}>
+        {Array.from({ length: GRID_ZELLEN }, (_, i) => {
           const comp = cells[i];
           const c = comp ? EL_SIM_COMPS[comp] : null;
           return (
-            <div
+            <button
               key={i}
               onClick={() => place(i)}
+              aria-label={`Zelle ${i + 1}${c ? `, ${c.lbl}` : ", leer"}`}
               style={{
-                aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center",
+                aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center", padding: 0,
                 border: `1px solid ${c ? c.color : "var(--border-c)"}`, background: c ? c.color + "33" : undefined,
                 borderRadius: 4, cursor: "pointer", fontSize: 14,
               }}
             >
               {c ? c.ico : ""}
-            </div>
+            </button>
           );
         })}
       </div>

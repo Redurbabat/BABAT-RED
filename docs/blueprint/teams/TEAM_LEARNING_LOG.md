@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 153
+## Zähler: 159
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -158,3 +158,9 @@
 151. TL-W27 · BUG · Elektro-Prüfung: antworten(-1) lief IM setRestSek-Updater (Side-Effect, StrictMode-Doppelantwort) → Updater pur, Zeit-Aus in eigenem Effekt
 152. TL-W27 · BUG · ElektrikerService: calcOhm/calcLeistung Division durch 0 (R=0/I=0/U=0 → Infinity) → klare „darf nicht 0 sein"-Meldung
 153. TL-W27 · BUG · Graph-Quiz: Key-Kollision + Doppel-Grün bei gleichem Knotentitel → eindeutige Distraktoren + Composite-Key
+154. TL-W28 · A11Y · Elektro-Theorie: Themen-Kacheln von klickbaren Divs zu Buttons (Tastatur + aria-label)
+155. TL-W28 · A11Y · Elektro-Simulator: 48 Schaltungs-Zellen als Buttons mit aria-label + role=grid, Bauteil-Chips aria-pressed, GRID-Konstanten
+156. TL-W28 · A11Y · Elektro-Berechnungen: aria-pressed an Modus-/Reihe-Parallel-Buttons, label htmlFor + aria-label an allen Feldern
+157. TL-W28 · A11Y · Elektro-Vorschriften: Such-Feld aria-label; Formeltrainer-Feedback role=status/aria-live
+158. TL-W28 · EMPTY · Elektro-Statistiken: neue Nutzer sehen „🚀 Erstes Thema starten" statt reiner Nuller-Liste (REGEL 36.3)
+159. TL-W28 · A11Y · Lern-Graph GraphPanels-Select aria-label + LexisKiHilfe aria-live/aria-busy (KI-Antwort wird angesagt)

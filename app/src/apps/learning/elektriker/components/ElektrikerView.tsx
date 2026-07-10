@@ -40,7 +40,7 @@ export function ElektrikerView({ showToast }: { showToast: (msg: string) => void
       {mode === "werkzeuge" && <Werkzeuge onZurueck={() => setMode("dashboard")} />}
       {mode === "vorschriften" && <Vorschriften onZurueck={() => setMode("dashboard")} />}
       {mode === "pruefungen" && <Pruefungen onZurueck={() => setMode("dashboard")} />}
-      {mode === "statistiken" && <Statistiken onZurueck={() => setMode("dashboard")} />}
+      {mode === "statistiken" && <Statistiken onZurueck={() => setMode("dashboard")} onThema={() => setMode("theorie")} />}
     </div>
   );
 }

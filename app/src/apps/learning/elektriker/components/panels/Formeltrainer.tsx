@@ -52,7 +52,7 @@ export function Formeltrainer({ onZurueck }: { onZurueck: () => void }) {
             : <button onClick={naechste}>Nächste Aufgabe →</button>}
         </div>
         {ergebnis !== null && (
-          <div style={{ marginTop: 10, color: ergebnis === "richtig" ? "#16a34a" : "#dc2626" }}>
+          <div role="status" aria-live="polite" style={{ marginTop: 10, color: ergebnis === "richtig" ? "#16a34a" : "#dc2626" }}>
             {ergebnis === "richtig" ? "✅ Richtig!" : `❌ Nicht ganz — richtig wäre ${Number(aufgabe.loesung.toFixed(3))} ${aufgabe.einheit}.`}
             <div style={{ color: "var(--muted-c)", marginTop: 4 }}>Lösungsweg: {aufgabe.weg}</div>
           </div>

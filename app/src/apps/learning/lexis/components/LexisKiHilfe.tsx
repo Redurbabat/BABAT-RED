@@ -54,7 +54,7 @@ export function LexisKiHilfe({ wort, uebers }: { wort: string; uebers: string })
         </button>
       </div>
       {(laedt || antwort) && (
-        <div style={{ marginTop: 10, fontSize: 13.5, whiteSpace: "pre-wrap", background: "var(--panel-2)", padding: 10, borderRadius: 10 }}>
+        <div aria-live="polite" aria-busy={laedt} style={{ marginTop: 10, fontSize: 13.5, whiteSpace: "pre-wrap", background: "var(--panel-2)", padding: 10, borderRadius: 10 }}>
           {laedt ? "🦁 RED Lexis denkt nach …" : antwort}
         </div>
       )}

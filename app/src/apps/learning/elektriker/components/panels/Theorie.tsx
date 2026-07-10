@@ -14,14 +14,15 @@ export function Theorie({ onZurueck, onOpen }: { onZurueck: () => void; onOpen: 
         {EL_THEMEN.map((t) => {
           const done = !!d.fortschritt[t.id];
           return (
-            <div
+            <button
               key={t.id}
               onClick={() => onOpen(t.id)}
-              style={{ cursor: "pointer", padding: 10, border: `1px solid ${done ? "#22c55e" : "var(--border-c)"}`, borderRadius: 8 }}
+              aria-label={`${t.titel}${done ? " (gelernt)" : ""}`}
+              style={{ cursor: "pointer", padding: 10, textAlign: "left", background: "none", color: "inherit", border: `1px solid ${done ? "#22c55e" : "var(--border-c)"}`, borderRadius: 8 }}
             >
               <strong>{t.ico} {t.titel}</strong> {done ? "✅" : "→"}
               <div style={{ fontSize: 12, color: "var(--muted-c)" }}>{t.erkl.slice(0, 70)}…</div>
-            </div>
+            </button>
           );
         })}
       </div>
