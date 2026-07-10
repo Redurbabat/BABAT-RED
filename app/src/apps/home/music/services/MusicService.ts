@@ -68,3 +68,13 @@ export function setzeAutoPauseKarten(an: boolean) {
     musicState(db).autoPauseKarten = an;
   };
 }
+/** #88 Nacht-Absenkung an/aus (Opt-in, Standard AUS). */
+export function setzeNachtLeiser(an: boolean) {
+  return (db: DB) => {
+    musicState(db).nachtLeiser = an;
+  };
+}
+/** #88: Faktor für die Start-Lautstärke je Tageszeit (21–7 Uhr → 70 %). */
+export function nachtFaktor(stunde: number): number {
+  return stunde >= 21 || stunde < 7 ? 0.7 : 1;
+}

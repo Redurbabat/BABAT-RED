@@ -565,6 +565,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Media Session (#92). Debug `window.__redSound`. ⚠️ Spotify-Vollwiedergabe = Premium (API-Vorgabe),
   kein Download/Rip (YT-AGB); Block 2 (OAuth-PKCE+Web Playback SDK) braucht die Nutzer-Keys.
   E2E 7/7 (Block 1) + 13/13 (W1, echter Recall-Auto-Pause-Flow); sw.js v121.
+  **W2** (5 weitere keylose Ideen): #46 Lern-Zyklen (`starteZyklus` — Arbeit MIT Klang →
+  Pause in STILLE → 4 Runden, Phasen-Anzeige in Lern-Karte+MiniPlayer), #63/#75 Vollbild-
+  und Screensaver-Overlay mit Uhr (EIN Loop in `visualizerDraw.ts`/`useVisualizerCanvas`),
+  #64 EQ-Modus (10 Bänder+Peak-Hold), #88 Nacht-Absenkung (Opt-in, 21–7 Uhr 70 %,
+  `nachtFaktor`). Schema additiv `music.nachtLeiser`. E2E 13/13 (echter Zyklus-Durchlauf
+  mit Kurzzeiten über `__redSound.starteZyklus`); sw.js v127.
 
 - **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**
   Nutzer-Auftrag: nur RED Lexis bearbeiten, gegen Duolingo/Babbel/Anki/LingQ/

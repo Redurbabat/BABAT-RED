@@ -20,6 +20,11 @@ export function MiniPlayer() {
       </span>
       {s.autoPausiert && <span style={{ fontSize: 9.5, opacity: 0.65 }} title="pausiert für die Karteikarten-Frage">🃏</span>}
       {s.sleepBis && <span style={{ fontSize: 9.5, opacity: 0.65 }} title="Sleep-Timer aktiv">💤</span>}
+      {s.zyklus && (
+        <span style={{ fontSize: 9.5, opacity: 0.75 }} title={`Lern-Zyklus Runde ${s.zyklus.runde}/${s.zyklus.runden}`}>
+          {s.zyklus.phase === "arbeit" ? "🔊" : "🤫"} {s.zyklus.runde}/{s.zyklus.runden}
+        </span>
+      )}
       <button onClick={() => (s.spielt ? pausiere() : weiter())} aria-label={s.spielt ? "Pause" : "Weiter"}
         style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 15, padding: "0 2px" }}>
         {s.spielt ? "⏸" : "▶"}
