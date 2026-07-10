@@ -2855,3 +2855,8 @@ html {
 .atlas-naehe-stern { border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 60%, transparent); border-radius: 10px; cursor: pointer; font-size: 16px; padding: 0 10px; color: var(--muted-c); }
 .atlas-naehe-stern.active { color: #e8b339; border-color: #e8b339; }
 .atlas-naehe-kopf .atlas-naehe-zeile { flex: 1; }
+
+/* Atlas Dashboard — Favoriten-Abfahrten (W14) */
+.atlas-fav-abf { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 55%, transparent); }
+.atlas-fav-abf-titel { background: none; border: none; color: var(--text-c); font-weight: 700; cursor: pointer; padding: 0; font-size: 14px; }
+.atlas-fav-abf-titel:hover { color: var(--accent-c); }

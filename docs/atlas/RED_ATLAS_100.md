@@ -34,6 +34,8 @@
   (transport.opendata.ch, nur Stationsnamen gesendet); Abfahrtstafel; Routenplaner.
 - AT-019 ▢ · Stations-Namens-Labels direkt auf der Basel-Karte (DOM-Marker).
 - AT-020 ▢ · Umsteige-Punkte visuell hervorheben (Knoten mit ≥3 Linien).
+- AT-106 ✅ W14 · Favoriten-Abfahrten im Atlas-Dashboard: nächste Live-Abfahrten der
+  ⭐-Haltestellen (useLiveAbfahrten, 60-s-Auto-Refresh) — wie ein SBB-Abfahrts-Widget.
 - AT-105 ✅ W13 · Favoriten-Haltestellen (⭐, wie gespeicherte Stationen der SBB-App):
   Ein-Tipp-Zugriff-Reihe oben in „In der Nähe" (Schema atlas.favStations, additiv).
 - AT-104 ✅ W12 · „Route von hier": pro Nähe-Haltestelle → Routenplaner mit
