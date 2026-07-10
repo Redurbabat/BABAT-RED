@@ -65,7 +65,7 @@
 - AT-032 ✅ W17 · Quiz-Art wählbar: Gemischt · Hauptstädte · Länder · Flaggen · Kontinente.
 - AT-033 ▢ · Kontinent-Lernpfad (erst Europa meistern, dann …).
 - AT-034 ✅ W8 · Lernkarten ins Training übernehmen (db.flashcards, dedup-sicher → SM-2/FSRS).
-- AT-035 ▢ · Länder-Steckbrief als Notiz merken (Anbindung an Brain/Wissen).
+- AT-035 ✅ W18 · Länder-Steckbrief als Notiz merken (📝-Button → Markdown-Notiz in Brain/Wissen, dedup-sicher).
 - AT-036 ▢ · Nachbarländer-Kette lernen (Landgrenzen-Graph).
 - AT-037 ✅ W5 · Ranglisten-Panel (Top 10 Bevölkerung/BIP) im Entdecken-Tab.
 - AT-038 ▢ · Sprachen/Währung je Land (zusätzliche kuratierte Fakten).

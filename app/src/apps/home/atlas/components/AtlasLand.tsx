@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { addFlashcard } from "../../../learning/flashcards/services/FlashcardsService";
+import { leseRedOs, neueNotiz } from "../../../brain/wissen/services/WissenService";
 import { AtlasQuizRunner } from "./AtlasQuizRunner";
 import {
   baueLandKarten,
@@ -66,6 +67,24 @@ export function AtlasLand({
         <button className={`atlas-chip${istFav ? " active" : ""}`} onClick={() => update(toggleWeltFavorit(iso3))} aria-pressed={istFav} title="Favorit">{istFav ? "★" : "☆"}</button>
         <button className={`atlas-chip${istGelernt ? " active" : ""}`} onClick={() => { update(toggleGelernt(iso3)); showToast(istGelernt ? "Als ungelernt markiert." : `✓ ${land.name} gelernt!`); }} aria-pressed={istGelernt} title="Gelernt">{istGelernt ? "✓ Gelernt" : "Als gelernt"}</button>
         <button className={`atlas-chip${istWunsch ? " active" : ""}`} onClick={() => { update(toggleWunsch(iso3)); showToast(istWunsch ? "Von Wunschliste entfernt" : `✈️ ${land.name} zur Wunschliste`); }} aria-pressed={istWunsch} title="Reise-Wunschliste">{istWunsch ? "✈️ Auf Wunschliste" : "✈️ Will ich besuchen"}</button>
+        <button className="atlas-chip" data-e2e="atlas-land-notiz" title="Steckbrief als Notiz merken" onClick={() => {
+          const titel = `🌍 ${land.name}`;
+          if (leseRedOs(db).notizen.some((n) => n.titel === titel)) { showToast("Steckbrief existiert schon in den Notizen."); return; }
+          const inhalt = [
+            `# ${flaggeEmoji(land.iso2)} ${land.name}`,
+            "",
+            land.hauptstadt ? `- **Hauptstadt:** ${land.hauptstadt}` : "",
+            `- **Kontinent:** ${land.kontinent}`,
+            `- **Region:** ${land.subregion}`,
+            `- **Einwohner:** ${formatEinwohner(land.einwohner)}`,
+            `- **Zeitzone (ca.):** ${zeitzoneUngefaehr(land.hauptstadtLon ?? land.lon)}`,
+            `- **ISO:** ${land.iso2} / ${land.iso3}`,
+            "",
+            "#atlas #geografie",
+          ].filter((z) => z !== "").join("\n");
+          update(neueNotiz(titel, "inbox", inhalt).mutator);
+          showToast(`📝 Steckbrief „${land.name}" als Notiz gespeichert`);
+        }}>📝 Als Notiz</button>
       </div>
 
       {/* Fakten */}
