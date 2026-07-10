@@ -23,6 +23,7 @@ export function RedLernstoff({ showToast, onNavigate }: {
   const [summary, setSummary] = useState("");
   const [karten, setKarten] = useState<KartenVorschlag[]>([]);
   const [busy, setBusy] = useState<null | "ocr" | "summary" | "karten">(null);
+  const [zielFach, setZielFach] = useState<string>(""); // Audit-Fix: Ziel-Fach für Karten
 
   const info = QUELLEN.find((q) => q.id === quelle)!;
   const vision = istVisionFaehig(db);
@@ -83,7 +84,8 @@ export function RedLernstoff({ showToast, onNavigate }: {
 
   const kartenUebernehmen = () => {
     if (!karten.length) return;
-    dbStore.update(addKartenAusVorschlaegen("", karten));
+    // Audit-Fix: gewähltes Ziel-Fach statt leerem fachId (sonst „verwaiste Karten")
+    dbStore.update(addKartenAusVorschlaegen(zielFach, karten));
     showToast(`🎴 ${karten.length} Karten ins Lernsystem übernommen.`);
     setKarten([]);
   };
@@ -130,6 +132,7 @@ export function RedLernstoff({ showToast, onNavigate }: {
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
+          aria-label="Lernstoff-Text"
           placeholder={quelle === "foto" ? "Erkannter Text erscheint hier — oder direkt einfügen…" : "Lernstoff hier einfügen…"}
           rows={8}
           style={{ width: "100%", marginTop: quelle === "foto" ? 10 : 0, resize: "vertical", fontSize: 13.5 }}
@@ -144,7 +147,7 @@ export function RedLernstoff({ showToast, onNavigate }: {
 
       {summary && (
         <TiltCard intensity={3} glow style={{ ["--wow-card-accent" as string]: AKZENT, marginTop: 14 }}>
-          <input value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="Titel der Notiz"
+          <input value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="Titel der Notiz" aria-label="Titel der Notiz"
             style={{ width: "100%", fontSize: 15, fontWeight: 600, marginBottom: 8 }} />
           <pre style={{ whiteSpace: "pre-wrap", fontSize: 13.5, lineHeight: 1.5, margin: 0, fontFamily: "inherit" }}>{summary}</pre>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
@@ -182,7 +185,12 @@ export function RedLernstoff({ showToast, onNavigate }: {
               </div>
             ))}
           </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+          <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", alignItems: "center" }}>
+            {/* Audit-Fix: Ziel-Fach wählen */}
+            <select value={zielFach} onChange={(e) => setZielFach(e.target.value)} aria-label="Ziel-Fach der Karten" style={{ fontSize: 13 }}>
+              <option value="">Kein Fach</option>
+              {db.faecher.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+            </select>
             <button className="wow-btn primary" onClick={kartenUebernehmen}>🎴 Alle {karten.length} übernehmen</button>
             <button className="wow-btn" onClick={() => onNavigate("lernen")}>Zum Lernen →</button>
           </div>

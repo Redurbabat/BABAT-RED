@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 107
+## Zähler: 110
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -112,3 +112,6 @@
 105. TL-W16 · kuratiert · Arena: echter Fisher-Yates-Shuffle (richtige Antwort nicht mehr auf festem Platz)
 106. TL-W16 · kuratiert · Arena: benannte Konstanten ARENA_POOL/ARENA_MIN statt Magic Numbers
 107. TL-W16 · kuratiert · Arena: aria-pressed an Schwierigkeits-Buttons + aria-live HUD (Leben/Punkte/Welle)
+108. TL-W17 · kuratiert · Auto-Karten: Ziel-Fach wählbar — behebt „verwaiste Karten" (leerer fachId) in RED Puzzle
+109. TL-W17 · kuratiert · Auto-Karten: offen-State selbstheilend (kein Verweis auf verschwundene Gruppe), aria-expanded, Leerzustand-CTA, AKZENT-Konstante
+110. TL-W17 · kuratiert · Lernstoff: Ziel-Fach für erzeugte Karten (kein Orphan mehr) + aria-labels an Textarea/Titel
