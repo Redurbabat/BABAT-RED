@@ -16,26 +16,98 @@ const RAD = Math.PI / 2;
 const zahnrad = (cx: number, cy: number, r: number, grad: string, zaehne = 12) => {
   const t = Array.from({ length: zaehne }, (_, i) => {
     const a = (2 * Math.PI * i) / zaehne;
-    return `<rect x="${(cx + Math.cos(a) * r - 4.5).toFixed(1)}" y="${(cy + Math.sin(a) * r - 4.5).toFixed(1)}" width="9" height="9" rx="1.5" fill="url(#${grad})" transform="rotate(${(a * 180 / Math.PI).toFixed(1)} ${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)})"/>`;
+    const tx = (cx + Math.cos(a) * r).toFixed(1);
+    const ty = (cy + Math.sin(a) * r).toFixed(1);
+    const deg = (a * 180 / Math.PI).toFixed(1);
+    return `<rect x="${(cx + Math.cos(a) * r - 4.5).toFixed(1)}" y="${(cy + Math.sin(a) * r - 4.5).toFixed(1)}" width="9" height="9" rx="1.5" fill="url(#${grad})" stroke="#0b1a22" stroke-width="0.5" transform="rotate(${deg} ${tx} ${ty})"/><rect x="${(cx + Math.cos(a) * r - 4.5).toFixed(1)}" y="${(cy + Math.sin(a) * r - 4.5).toFixed(1)}" width="9" height="2.4" rx="1.2" fill="#fff" opacity="0.32" transform="rotate(${deg} ${tx} ${ty})"/>`;
   }).join("");
-  return `<g filter="url(#gsh)">${t}<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${grad})" stroke="#0b1a22" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.6).toFixed(1)}" fill="none" stroke="#0b1a22" stroke-width="1" opacity="0.4"/><circle cx="${(cx - r * 0.3).toFixed(1)}" cy="${(cy - r * 0.3).toFixed(1)}" r="${(r * 0.22).toFixed(1)}" fill="#fff" opacity="0.28"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.32).toFixed(1)}" fill="#0b0f1a"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.32).toFixed(1)}" fill="none" stroke="#5a6b78" stroke-width="1.5"/></g>`;
+  // Speichen-Aussparungen (Lightening-Holes) + Nabenschrauben
+  const rHole = (r * 0.44).toFixed(1);
+  const nHoles = zaehne >= 12 ? 6 : 5;
+  const speichen = Array.from({ length: nHoles }, (_, i) => {
+    const a = (2 * Math.PI * i) / nHoles + 0.3;
+    const hx = (cx + Math.cos(a) * r * 0.44).toFixed(1);
+    const hy = (cy + Math.sin(a) * r * 0.44).toFixed(1);
+    return `<circle cx="${hx}" cy="${hy}" r="${(r * 0.13).toFixed(1)}" fill="#0b0f1a" opacity="0.72"/><circle cx="${hx}" cy="${hy}" r="${(r * 0.13).toFixed(1)}" fill="none" stroke="#5a6b78" stroke-width="0.7"/>`;
+  }).join("");
+  const bolts = Array.from({ length: 6 }, (_, i) => {
+    const a = (2 * Math.PI * i) / 6;
+    return `<circle cx="${(cx + Math.cos(a) * r * 0.2).toFixed(1)}" cy="${(cy + Math.sin(a) * r * 0.2).toFixed(1)}" r="1.5" fill="#c8d2dc" stroke="#0b1a22" stroke-width="0.5"/>`;
+  }).join("");
+  return `<g filter="url(#gsh)">${t}<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${grad})" stroke="#0b1a22" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gring)" opacity="0.5"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.6).toFixed(1)}" fill="none" stroke="#0b1a22" stroke-width="1" opacity="0.4"/><circle cx="${cx}" cy="${cy}" r="${rHole}" fill="none" stroke="#0b1a22" stroke-width="0.6" opacity="0.3"/>${speichen}<circle cx="${(cx - r * 0.3).toFixed(1)}" cy="${(cy - r * 0.3).toFixed(1)}" r="${(r * 0.22).toFixed(1)}" fill="#fff" opacity="0.28"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.32).toFixed(1)}" fill="#0b0f1a"/><circle cx="${cx}" cy="${cy}" r="${(r * 0.32).toFixed(1)}" fill="none" stroke="#5a6b78" stroke-width="1.5"/>${bolts}<circle cx="${cx}" cy="${cy}" r="${(r * 0.12).toFixed(1)}" fill="#5a6b78"/><circle cx="${(cx - r * 0.05).toFixed(1)}" cy="${(cy - r * 0.05).toFixed(1)}" r="${(r * 0.05).toFixed(1)}" fill="#e7ecf2" opacity="0.6"/></g>`;
 };
 const ENG_SVG = `
 <defs>
   <radialGradient id="gcyan" cx="0.38" cy="0.34" r="0.72"><stop offset="0" stop-color="#a5f3fc"/><stop offset="0.55" stop-color="#22d3ee"/><stop offset="1" stop-color="#0b6b7d"/></radialGradient>
   <radialGradient id="gteal" cx="0.38" cy="0.34" r="0.72"><stop offset="0" stop-color="#5eead4"/><stop offset="0.55" stop-color="#0891b2"/><stop offset="1" stop-color="#064e5c"/></radialGradient>
   <radialGradient id="gviol" cx="0.38" cy="0.34" r="0.72"><stop offset="0" stop-color="#c4b5fd"/><stop offset="0.55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c2a95"/></radialGradient>
-  <linearGradient id="gmet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7ecf2"/><stop offset="1" stop-color="#7c8794"/></linearGradient>
+  <linearGradient id="gmet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7ecf2"/><stop offset="0.5" stop-color="#aeb8c4"/><stop offset="1" stop-color="#7c8794"/></linearGradient>
+  <linearGradient id="grod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset="0.3" stop-color="#c0cad6"/><stop offset="0.5" stop-color="#eef2f7"/><stop offset="0.7" stop-color="#95a1af"/><stop offset="1" stop-color="#6b7684"/></linearGradient>
+  <linearGradient id="gwood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a86a34"/><stop offset="0.5" stop-color="#8a5a2b"/><stop offset="1" stop-color="#5f3d1c"/></linearGradient>
+  <radialGradient id="gring" cx="0.5" cy="0.5" r="0.5"><stop offset="0.55" stop-color="#fff" stop-opacity="0"/><stop offset="0.82" stop-color="#fff" stop-opacity="0.22"/><stop offset="1" stop-color="#000" stop-opacity="0.25"/></radialGradient>
+  <radialGradient id="gglass" cx="0.4" cy="0.32" r="0.75"><stop offset="0" stop-color="#f8fafc"/><stop offset="0.6" stop-color="#dbe3ec"/><stop offset="1" stop-color="#9aa4b1"/></radialGradient>
+  <linearGradient id="goil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <filter id="gsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity="0.4"/></filter>
 </defs>
 <ellipse cx="200" cy="282" rx="150" ry="13" fill="#000" opacity="0.24" filter="url(#gsh)"/>
 ${zahnrad(118, 118, 48, "gcyan", 14)}
 ${zahnrad(196, 104, 26, "gteal", 10)}
-<g filter="url(#gsh)"><rect x="250" y="111" width="110" height="10" rx="5" fill="url(#gmet)" transform="rotate(-12 305 116)"/><polygon points="300,150 287,127 313,127" fill="#8a5a2b"/></g>
-<g filter="url(#gsh)"><circle cx="330" cy="196" r="24" fill="none" stroke="url(#gmet)" stroke-width="9"/><circle cx="330" cy="196" r="6" fill="#fbbf24"/><line x1="330" y1="172" x2="330" y2="150" stroke="#9aa4b1" stroke-width="3"/></g>
-<g filter="url(#gsh)"><rect x="70" y="211" width="72" height="22" rx="7" fill="url(#gviol)"/><rect x="74" y="214" width="60" height="5" rx="2" fill="#fff" opacity="0.3"/><rect x="134" y="215" width="34" height="14" rx="4" fill="#6d28d9"/></g>
-<g filter="url(#gsh)"><rect x="196" y="213" width="60" height="22" rx="7" fill="#c4b5fd"/><rect x="250" y="217" width="32" height="14" rx="4" fill="#8b5cf6"/></g>
+<g filter="url(#gsh)">
+  <line x1="300" y1="139" x2="358" y2="127" stroke="#5a3a1a" stroke-width="2" opacity="0.5"/>
+  <rect x="250" y="111" width="110" height="10" rx="5" fill="url(#gwood)" transform="rotate(-12 305 116)"/>
+  <rect x="253" y="112" width="104" height="2.6" rx="1.3" fill="#fff" opacity="0.28" transform="rotate(-12 305 116)"/>
+  <circle cx="352" cy="106" r="2" fill="#3a2510"/>
+  <polygon points="300,150 287,127 313,127" fill="url(#gmet)"/>
+  <circle cx="300" cy="134" r="3.5" fill="#5a6b78" stroke="#0b1a22" stroke-width="0.8"/>
+  <circle cx="300" cy="134" r="1.3" fill="#c8d2dc"/>
+</g>
+<g filter="url(#gsh)">
+  <circle cx="330" cy="196" r="24" fill="none" stroke="url(#gmet)" stroke-width="9"/>
+  <circle cx="330" cy="196" r="19" fill="none" stroke="#0b1a22" stroke-width="0.8" opacity="0.4"/>
+  <path d="M330 172 A24 24 0 0 1 350 208" fill="none" stroke="#fff" stroke-width="2.5" opacity="0.4"/>
+  <line x1="330" y1="172" x2="330" y2="150" stroke="url(#grod)" stroke-width="4"/>
+  <path d="M322 150 Q330 128 338 150" fill="none" stroke="#c8a15a" stroke-width="2.5"/>
+  <circle cx="330" cy="196" r="6" fill="#fbbf24" stroke="#0b1a22" stroke-width="0.8"/>
+  <circle cx="328" cy="194" r="1.8" fill="#fff" opacity="0.6"/>
+</g>
+<g filter="url(#gsh)">
+  <rect x="70" y="211" width="72" height="22" rx="7" fill="url(#gviol)"/>
+  <rect x="74" y="214" width="60" height="5" rx="2" fill="#fff" opacity="0.3"/>
+  <rect x="70" y="211" width="72" height="22" rx="7" fill="url(#goil)" opacity="0.5"/>
+  <line x1="88" y1="211" x2="88" y2="233" stroke="#3d1f7a" stroke-width="1" opacity="0.5"/>
+  <circle cx="78" cy="216" r="1.4" fill="#3d1f7a"/>
+  <circle cx="78" cy="228" r="1.4" fill="#3d1f7a"/>
+  <rect x="134" y="215" width="34" height="14" rx="4" fill="url(#grod)"/>
+  <rect x="134" y="217" width="34" height="2" rx="1" fill="#fff" opacity="0.6"/>
+  <rect x="166" y="216" width="5" height="12" rx="1.5" fill="#6d28d9"/>
+</g>
+<g filter="url(#gsh)">
+  <rect x="196" y="213" width="60" height="22" rx="7" fill="#c4b5fd"/>
+  <rect x="196" y="213" width="60" height="22" rx="7" fill="url(#goil)" opacity="0.45"/>
+  <circle cx="204" cy="218" r="1.4" fill="#7c5bd0"/>
+  <circle cx="204" cy="230" r="1.4" fill="#7c5bd0"/>
+  <rect x="250" y="217" width="32" height="14" rx="4" fill="url(#grod)"/>
+  <rect x="250" y="219" width="32" height="2" rx="1" fill="#fff" opacity="0.6"/>
+  <rect x="280" y="218" width="5" height="12" rx="1.5" fill="#8b5cf6"/>
+</g>
+<g filter="url(#gsh)">
+  <circle cx="238" cy="180" r="17" fill="url(#gglass)" stroke="#5a6b78" stroke-width="2.5"/>
+  <circle cx="238" cy="180" r="17" fill="url(#gring)" opacity="0.7"/>
+  ${Array.from({ length: 9 }, (_, i) => {
+    const a = Math.PI * 0.75 + (Math.PI * 1.5 * i) / 8;
+    const x1 = (238 + Math.cos(a) * 13).toFixed(1), y1 = (180 + Math.sin(a) * 13).toFixed(1);
+    const x2 = (238 + Math.cos(a) * 15.5).toFixed(1), y2 = (180 + Math.sin(a) * 15.5).toFixed(1);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3a4653" stroke-width="1"/>`;
+  }).join("")}
+  <path d="M226 168 A17 17 0 0 1 236 165" fill="none" stroke="#fff" stroke-width="2" opacity="0.7"/>
+  <line x1="238" y1="180" x2="247" y2="172" stroke="#dc2626" stroke-width="1.8"/>
+  <circle cx="238" cy="180" r="2.4" fill="#0b1a22"/>
+</g>
 ${zahnrad(320, 250, 30, "gviol", 10)}
+<g filter="url(#gsh)">
+  <path d="M320 220 Q346 208 360 196" fill="none" stroke="#6b5a3a" stroke-width="3.5"/>
+  <path d="M320 220 Q346 208 360 196" fill="none" stroke="#c8a15a" stroke-width="1.4" opacity="0.6" stroke-dasharray="3 3"/>
+</g>
 `;
 const ENG_POS: Record<string, { x: number; y: number }> = {
   zahnrad: { x: 30, y: 39 }, zahnrad2: { x: 49, y: 35 }, getriebe: { x: 40, y: 42 }, kette: { x: 22, y: 66 },

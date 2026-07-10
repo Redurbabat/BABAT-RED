@@ -64,13 +64,26 @@ const AUTO_SVG = `
 ${[116, 300].map((cx) => `
   <g>
     <circle cx="${cx}" cy="184" r="37" fill="url(#reifen)"/>
-    <circle cx="${cx}" cy="184" r="37" fill="none" stroke="#000" stroke-width="2" opacity="0.5"/>
+    ${Array.from({ length: 28 }, (_, i) => { const a = (Math.PI * 2 * i) / 28; return `<line x1="${(cx + Math.cos(a) * 34).toFixed(1)}" y1="${(184 + Math.sin(a) * 34).toFixed(1)}" x2="${(cx + Math.cos(a) * 37).toFixed(1)}" y2="${(184 + Math.sin(a) * 37).toFixed(1)}" stroke="#000" stroke-width="1.4" opacity="0.55"/>`; }).join("")}
+    <circle cx="${cx}" cy="184" r="37" fill="none" stroke="#050507" stroke-width="2"/>
+    <circle cx="${cx}" cy="184" r="28" fill="#0d0d11"/>
     <circle cx="${cx}" cy="184" r="26" fill="url(#disc)"/>
     <circle cx="${cx}" cy="184" r="22" fill="url(#alu)"/>
-    ${Array.from({ length: 6 }, (_, i) => { const a = (Math.PI * 2 * i) / 6; return `<path d="M${cx},184 L${(cx + Math.cos(a) * 21).toFixed(1)},${(184 + Math.sin(a) * 21).toFixed(1)} L${(cx + Math.cos(a + 0.28) * 20).toFixed(1)},${(184 + Math.sin(a + 0.28) * 20).toFixed(1)} Z" fill="#e7ecf2" stroke="#8a95a3" stroke-width="0.6"/>`; }).join("")}
+    ${Array.from({ length: 6 }, (_, i) => { const a = (Math.PI * 2 * i) / 6; return `<path d="M${cx},184 L${(cx + Math.cos(a) * 21).toFixed(1)},${(184 + Math.sin(a) * 21).toFixed(1)} L${(cx + Math.cos(a + 0.28) * 20).toFixed(1)},${(184 + Math.sin(a + 0.28) * 20).toFixed(1)} Z" fill="#eef2f7" stroke="#8a95a3" stroke-width="0.6"/>`; }).join("")}
+    ${Array.from({ length: 5 }, (_, i) => { const a = (Math.PI * 2 * i) / 5 - 0.4; return `<circle cx="${(cx + Math.cos(a) * 10).toFixed(1)}" cy="${(184 + Math.sin(a) * 10).toFixed(1)}" r="1.6" fill="#8a95a3"/>`; }).join("")}
     <circle cx="${cx}" cy="184" r="6.5" fill="#5c6473" stroke="#cdd4dc" stroke-width="1.4"/>
+    <circle cx="${(cx - 2).toFixed(0)}" cy="181" r="2" fill="#fff" opacity="0.6"/>
     <circle cx="${(cx - 9).toFixed(0)}" cy="176" r="8" fill="#fff" opacity="0.12"/>
   </g>`).join("")}
+<!-- Kühlergrill + Frontstossstange -->
+<g><rect x="40" y="160" width="15" height="15" rx="3" fill="#1c1c22"/>${Array.from({ length: 4 }, (_, i) => `<line x1="41" y1="${163 + i * 3}" x2="54" y2="${163 + i * 3}" stroke="#4a4a54" stroke-width="1"/>`).join("")}</g>
+<rect x="40" y="176" width="24" height="6" rx="3" fill="#2a2a30"/>
+<!-- Tankdeckel -->
+<circle cx="330" cy="150" r="4" fill="none" stroke="#7c1414" stroke-width="1" opacity="0.6"/>
+<!-- Antenne (Haifisch) -->
+<path d="M258,92 q6,-2 10,4 q-6,1 -10,-1 Z" fill="#8f1a1a"/>
+<!-- Auspuff-Endrohr -->
+<ellipse cx="360" cy="180" rx="4" ry="3" fill="#3a3a40" stroke="#c9ced6" stroke-width="1.2"/>
 <!-- Lack-Reflex-Streifen -->
 <path d="M70,142 L300,138" stroke="url(#sheen)" stroke-width="3" opacity="0.7"/>
 `;
