@@ -92,3 +92,62 @@ Audit ist unten dokumentiert; ergänzt wurde die fehlende **Buch-Vorlage**.
 - KI-Wochensynthese, „Frage an mein Wissen"-Ausbau, weitere Block-3-⭐ jenseits von
   Bewegung/Feuern: nächste Sessions (Doc-Regel „pro Session 3–5, ⭐ zuerst").
 - Kein Auto-Merge, kein Push auf `main` (Nutzer-Freigabe nötig).
+
+---
+
+# 🌌 Fortsetzung: 3D-Ausbau — 40 Verbesserungen
+
+> Nutzer-Auftrag: „20–30 Welt-Varianten, Linien selbst einstellen, mehr Ansichten,
+> alles miteinander verbunden, Daten korrekt beschreiben, Ultra-3D-Look — 40 Verbesserungen."
+> Umgesetzt im Wissensgraph (`RedWissensGraph.tsx` + neues `graphLayouts.ts`).
+
+**Jetzt 25 Welten** (vorher 11). Die 14 neuen Layouts leben in einer eigenen Datei
+(`graphLayouts.ts`, Regel 10) und werden additiv über einen frühen Return eingehängt —
+die 11 bewährten Welten bleiben unangetastet (kein Regressionsrisiko).
+
+### 🌍 14 neue 3D-Welten (1–14)
+1. **🍩 Torus** — Donut, Einträge auf der Torus-Oberfläche, dreht sich
+2. **❤️ Herz** — parametrische Herzform mit Tiefe
+3. **💎 Kristall** — Diamant/Bipyramide, oben & unten zugespitzt
+4. **🌪 Wirbel** — Tornado-Spirale, innen dreht schneller (Kepler-Band)
+5. **🧊 Gitter** — 3D-Würfelraster
+6. **🪐 Ringe** — Saturn-Ringe, je Bereich ein rotierender Ring
+7. **🌊 Welle** — Sinus-Höhenfeld-Landschaft
+8. **🔺 Pyramide** — Stufen bis zur Spitze
+9. **⏳ Sanduhr** — zwei Kegel Spitze an Spitze
+10. **🌸 Mandala** — konzentrische Blüten-Ringe
+11. **💥 Urknall** — radiale Explosion aus dem Zentrum
+12. **🧅 Zwiebel** — verschachtelte Kugelschalen je Bereich
+13. **🌀 Spirale** — hohe Einzel-Helix
+14. **💧 Fluss** — Bereichs-Säulen, Einträge strömen herab
+
+### 🧵 Einstellbare Linien (15–23)
+15. Linienstärke-Regler (0,4×–3×) · 16. Kurven-Regler (gerade ↔ stark gebogen) ·
+17. Glow-Regler (0–20) · 18. Strichart **Linie** · 19. **Gestrichelt** ·
+20. **Punkte** · 21. **Strahl** (dicker + leuchtend) · 22. Fluss-Partikel an/aus ·
+23. „↺ Standard"-Reset. Alles gemerkt (`redOs.graphKanten`), live per Ref.
+
+### ℹ️ Daten korrekt beschrieben (24–27)
+24. `UNI_TYP_BESCHREIBUNG` für alle 17 Knoten-Typen (was er ist / wofür zuständig) ·
+25. „ℹ️ Was ist was"-Panel (Legende mit Erklärung je Typ) ·
+26. Hover-/Fokus-Karte zeigt jetzt die Typ-Beschreibung ·
+27. Knotengröße = Anzahl Verbindungen (Grad) — wichtige Knoten sind größer.
+
+### 🌌 Ultra-3D & Verbindungen (28–35)
+28. **Ultra-3D-Schalter** (stärkere Perspektive, mehr Tiefen-Sog) · 29. verwaiste Notizen
+markiert (hohler „verbinde-mich"-Ring) · 30. 🎲 Zufalls-Welt · 31. Welt-Wechsler-Grid für
+alle 25 Welten mit Beschreibung · 32. „Gehirn" → „Hemisphären" umbenannt, 🧠 gehört jetzt
+eindeutig der Neuronal-Welt · 33. Torus rotiert · 34. Ringe rotieren je Bereich ·
+35. Wirbel: inneres Band dreht schneller. Querkanten (Wikilinks/#Tags/Themen) verbinden
+weiterhin zusammengehörige Einträge über alle Bereiche.
+
+### 💾 Persistenz & Verträglichkeit (36–40)
+36. Linien-Einstellungen gemerkt · 37. Ultra-3D gemerkt · 38. Welt-Wahl gemerkt ·
+39. alle Regler wirken **live ohne Engine-Neustart** (Refs) · 40. alles respektiert
+`prefers-reduced-motion` und den **3D-Aus/Leistungs-Modus** (teure Effekte automatisch aus).
+
+### 🧪 Test (3D-Ausbau)
+- **`tools/e2e/test-synapse-3d.mjs`**: alle **25 Welten** rendern mit Positionen & ohne
+  JS-Exception · Linien-Regler (Strahl/Fluss-aus/Reset) persistieren · Ultra-3D gemerkt ·
+  Was-ist-was-Panel · **mobil 390px** · Screenshots (Herz/Torus/Kristall/Wirbel). → 🟢 grün.
+- `tsc`/`oxlint`/`build` sauber · Smoke 36 Tabs grün · `sw.js` v128 → **v129**.

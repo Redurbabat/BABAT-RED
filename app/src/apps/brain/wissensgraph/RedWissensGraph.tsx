@@ -3,8 +3,9 @@ import { glaettung, hash } from "../../../utils/canvas";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { baueUniversum, GRAPH_PALETTEN, GRAPH_STILE, UNI_FARBEN, UNI_TYP_LABEL } from "./UniversumGraph";
+import { baueUniversum, GRAPH_PALETTEN, GRAPH_STILE, UNI_FARBEN, UNI_TYP_BESCHREIBUNG, UNI_TYP_LABEL } from "./UniversumGraph";
 import type { GraphPalette, GraphStil, UniKante, UniKnoten, UniTyp } from "./UniversumGraph";
+import { layoutNeueWelt } from "./graphLayouts";
 import type { TabId } from "../../../app/redOsSpaces";
 import { ladeBlobHerunter, ladeCsvHerunter } from "../../../utils/portabel";
 import { CountUp } from "../../../components/CountUp";
@@ -24,6 +25,11 @@ import { CountUp } from "../../../components/CountUp";
  * ============================================================ */
 
 type P3 = { x: number; y: number; z: number };
+
+/* 🧵 Einstellbare Linien (TEAM SYNAPSE 3D-Ausbau): der Nutzer regelt Stärke,
+ * Kurvenform, Fluss-Partikel, Glow und Strichart selbst — live über einen Ref. */
+type KantenStil = { staerke: number; kurve: number; fluss: boolean; glow: number; strich: "solid" | "dash" | "dot" | "beam" };
+const KANTEN_STD: KantenStil = { staerke: 1, kurve: 1, fluss: true, glow: 0, strich: "solid" };
 
 /* 500er #229: Ein lernknoten führt in den Lern-Graph — dabei den konkreten
  * Knoten mitgeben, damit der Lern-Graph direkt darauf fokussiert (Handoff über
@@ -151,6 +157,32 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     try { localStorage.setItem("redOs.graph3d", v ? "1" : "0"); } catch { /* Session-only */ }
     return !v;
   });
+  // 🧵 Einstellbare Linien: Stärke/Kurve/Fluss/Glow/Strichart (gemerkt, live per Ref)
+  const [kantenStil, setKantenStil] = useState<KantenStil>(() => {
+    try { const v = JSON.parse(localStorage.getItem("redOs.graphKanten") ?? "null"); return v && typeof v === "object" ? { ...KANTEN_STD, ...v } : KANTEN_STD; } catch { return KANTEN_STD; }
+  });
+  const kantenRef = useRef(kantenStil);
+  kantenRef.current = kantenStil;
+  const setzeKante = <K extends keyof KantenStil>(key: K, wert: KantenStil[K]) => {
+    setKantenStil((s) => {
+      const n = { ...s, [key]: wert };
+      try { localStorage.setItem("redOs.graphKanten", JSON.stringify(n)); } catch { /* Session-only */ }
+      return n;
+    });
+  };
+  const [kantenOffen, setKantenOffen] = useState(false);
+  // 🌌 Ultra-3D: dramatischere Perspektive (mehr Tiefe/Sog) — gemerkt, live per Ref
+  const [ultra, setUltra] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.graphUltra") === "1"; } catch { return false; }
+  });
+  const ultraRef = useRef(ultra);
+  ultraRef.current = ultra;
+  const ultraWechseln = () => setUltra((v) => {
+    try { localStorage.setItem("redOs.graphUltra", v ? "0" : "1"); } catch { /* Session-only */ }
+    return !v;
+  });
+  // ℹ️ „Was ist was"-Panel (Typ-Beschreibungen) auf-/zugeklappt
+  const [wasistwasOffen, setWasistwasOffen] = useState(false);
   // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
   const [weltOffen, setWeltOffen] = useState(false);
   // 🔍 Suche: Treffer leuchten, Rest dimmt; Enter = Fokus-Flug zum besten Treffer
@@ -197,6 +229,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       for (const k of datenAlle()) (m.get(k.hub) ?? m.set(k.hub, []).get(k.hub)!).push(k);
       return m;
     };
+
+    // TEAM SYNAPSE 3D-Ausbau: 14 neue Welten liefert graphLayouts.ts (früher Return)
+    const neu = layoutNeueWelt(stil, knoten);
+    if (neu) return neu;
 
     if (stil === "neuronal") {
       // 🧠 Kortikales Netz (TEAM SYNAPSE): Hubs = Areale auf einer Kugelschale,
@@ -591,7 +627,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 
     const projiziere = (t: number) => {
       const R = Math.min(w, h) * 0.42 * zoom;
-      const cx = w / 2, cy = h / 2, f = 2.7;
+      // 🌌 Ultra-3D: kleineres f = stärkere Perspektive (dramatischer Tiefen-Sog)
+      const cx = w / 2, cy = h / 2, f = ultraRef.current ? 2.05 : 2.7;
       // 🌊 Bewegung an/aus + Intensität (0.4/1/1.8); 🍃 flach = orthografisch
       const bewegt = !reduce && !flachRef.current;
       const mo = bewegungRef.current;
@@ -766,7 +803,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     const kurvenPunkt = (a: Proj, b: Proj, i: number, u: number) => {
       const dx = b.sx - a.sx, dy = b.sy - a.sy;
       const d = Math.max(1, Math.hypot(dx, dy));
-      const o = biegung(i) * Math.min(70, d * 0.35);
+      const o = biegung(i) * Math.min(70, d * 0.35) * kantenRef.current.kurve;
       const cx2 = (a.sx + b.sx) / 2 + (-dy / d) * o;
       const cy2 = (a.sy + b.sy) / 2 + (dx / d) * o;
       const v = 1 - u;
@@ -854,6 +891,18 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
       }
+      // 🔎 Verwaiste Notiz (kaum vernetzt): dünner hohler Ring als „verbinde mich"-Hinweis
+      if (k.typ === "notiz" && k.grad <= 1 && !k.favorit) {
+        ctx.globalAlpha = dim ? 0.12 : 0.45;
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.arc(sx, sy, r + 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+      }
       return r;
     };
 
@@ -938,7 +987,12 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         (!q || k.typ === "zentrum" || k.titel.toLowerCase().includes(q))
         && (!nurF || k.favorit || k.typ === "hub" || k.typ === "zentrum");
 
-      // Kanten: gebogene Fasern + schimmernde Partikel-Strömе entlang der Kurve
+      // Kanten: gebogene Fasern + schimmernde Partikel-Strömе entlang der Kurve.
+      // 🧵 Nutzer-Einstellungen (Stärke/Strichart/Glow/Fluss) live aus dem Ref.
+      const ks = kantenRef.current;
+      ctx.setLineDash(ks.strich === "dash" ? [7, 5] : ks.strich === "dot" ? [1.5, 5] : []);
+      const beam = ks.strich === "beam";
+      if (beam || ks.glow > 0) ctx.shadowBlur = beam ? Math.max(6, ks.glow) : ks.glow;
       kanten.forEach((e, i) => {
         const a = projMap.get(e.von), b = projMap.get(e.zu);
         if (!a || !b) return;
@@ -948,7 +1002,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const farbe = kantenFarbe(e.art);
         const c = kurvenPunkt(a, b, i, 0.5);
         ctx.strokeStyle = hexA(farbe, alpha * (e.art === "struktur" ? 0.65 : 1));
-        ctx.lineWidth = aktiv ? 1.4 : 0.7;
+        if (beam || ks.glow > 0) ctx.shadowColor = farbe;
+        // 🧵 Stärke einstellbar; Beam etwas dicker; aktive Kante hervorgehoben
+        ctx.lineWidth = (aktiv ? 1.4 : 0.7) * ks.staerke * (beam ? 1.6 : 1);
         ctx.beginPath();
         ctx.moveTo(a.sx, a.sy);
         ctx.quadraticCurveTo(c.cx, c.cy, b.sx, b.sy);
@@ -956,7 +1012,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         // Partikel-Faser (Referenz: Ströme aus Lichtpünktchen statt Volltonlinie)
         const d = Math.hypot(b.sx - a.sx, b.sy - a.sy);
         const n = Math.min(14, Math.floor(d / 22));
-        if (n > 1 && !flachRef.current) {
+        if (n > 1 && !flachRef.current && ks.fluss) {
           ctx.fillStyle = farbe;
           for (let sIdx = 1; sIdx < n; sIdx++) {
             const u = sIdx / n;
@@ -968,6 +1024,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           ctx.globalAlpha = 1;
         }
       });
+      ctx.setLineDash([]);
+      ctx.shadowBlur = 0;
 
       // Licht-Pulse über den Kanten (aus bei reduced-motion + Leistungs-Modus; ⏸ friert ein)
       if (!reduce && !flachRef.current) {
@@ -1415,6 +1473,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
                 {" · "}{info.grad} Verbindung{info.grad === 1 ? "" : "en"}
                 {" · "}{istFokus ? "nochmal klicken → öffnen · ins Leere klicken → zurück" : "Klick fliegt hin"}
               </div>
+              {/* ℹ️ Daten korrekt beschrieben: was ist dieser Knoten / wofür zuständig */}
+              <div style={{ fontSize: 11.5, color: "var(--wow-muted)", marginTop: 4, opacity: 0.85 }}>{UNI_TYP_BESCHREIBUNG[info.typ]}</div>
             </div>
           );
         })()}
@@ -1428,6 +1488,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             onClick={() => setWeltOffen((v) => !v)}>
             🗺 Welt wechseln · {GRAPH_STILE.find((s) => s.id === stil)?.ico} {GRAPH_STILE.find((s) => s.id === stil)?.label}
           </button>
+          {/* 🎲 Zufalls-Welt: überrasch mich mit einer der 25 Welten */}
+          <button className="wow-chip" data-e2e="zufalls-welt"
+            title="Zufällige Welt (eine der 25)"
+            onClick={() => {
+              const andere = GRAPH_STILE.filter((s) => s.id !== stil);
+              stilWechseln(andere[Math.floor(Math.random() * andere.length)].id);
+            }}>🎲 Welt</button>
           {GRAPH_PALETTEN.map((p) => (
             <button key={p.id} className={`wow-chip${palette === p.id ? " active" : ""}`}
               aria-pressed={palette === p.id}
@@ -1461,7 +1528,89 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             onClick={flachWechseln}>
             {flach ? "▭ 3D aus" : "🧊 3D an"}
           </button>
+          {/* 🌌 Ultra-3D: dramatischere Perspektive */}
+          <button className={`wow-chip${ultra ? " active" : ""}`} aria-pressed={ultra}
+            data-e2e="ultra-3d" disabled={flach}
+            title="Ultra-3D: stärkere Perspektive mit mehr Tiefen-Sog (bei 3D-aus ohne Wirkung)"
+            onClick={ultraWechseln}>
+            🌌 Ultra-3D
+          </button>
+          {/* 🧵 Linien selbst einstellen */}
+          <button className={`wow-chip${kantenOffen ? " active" : ""}`} aria-pressed={kantenOffen}
+            aria-expanded={kantenOffen} data-e2e="linien-panel"
+            title="Linien (Kanten) selbst einstellen: Stärke, Kurve, Fluss, Glow, Strichart"
+            onClick={() => setKantenOffen((v) => !v)}>
+            🧵 Linien
+          </button>
+          {/* ℹ️ Was ist was — Daten-Typen erklärt */}
+          <button className={`wow-chip${wasistwasOffen ? " active" : ""}`} aria-pressed={wasistwasOffen}
+            aria-expanded={wasistwasOffen} data-e2e="wasistwas"
+            title="Was bedeutet jeder Knoten-Typ — wofür ist er zuständig?"
+            onClick={() => setWasistwasOffen((v) => !v)}>
+            ℹ️ Was ist was
+          </button>
         </div>
+
+        {/* 🧵 Linien-Regler (TEAM SYNAPSE): der Nutzer stellt die Kanten selbst ein */}
+        {kantenOffen && (
+          <div className="wow-card" data-e2e="linien-regler" style={{ marginTop: 10, padding: "12px 14px", display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+            <label style={{ fontSize: 12 }}>
+              Linienstärke · {kantenStil.staerke.toFixed(1)}×
+              <input type="range" min={0.4} max={3} step={0.1} value={kantenStil.staerke}
+                aria-label="Linienstärke" onChange={(e) => setzeKante("staerke", Number(e.target.value))}
+                style={{ width: "100%", accentColor: "#a78bfa" }} />
+            </label>
+            <label style={{ fontSize: 12 }}>
+              Kurve · {kantenStil.kurve === 0 ? "gerade" : `${kantenStil.kurve.toFixed(1)}×`}
+              <input type="range" min={0} max={2.5} step={0.1} value={kantenStil.kurve}
+                aria-label="Kurvenstärke" onChange={(e) => setzeKante("kurve", Number(e.target.value))}
+                style={{ width: "100%", accentColor: "#a78bfa" }} />
+            </label>
+            <label style={{ fontSize: 12 }}>
+              Glow · {kantenStil.glow === 0 ? "aus" : kantenStil.glow}
+              <input type="range" min={0} max={20} step={1} value={kantenStil.glow}
+                aria-label="Kanten-Glow" onChange={(e) => setzeKante("glow", Number(e.target.value))}
+                style={{ width: "100%", accentColor: "#a78bfa" }} />
+            </label>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <span style={{ fontSize: 12, color: "var(--wow-muted)" }}>Strichart</span>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {([["solid", "─ Linie"], ["dash", "╌ Gestrichelt"], ["dot", "· Punkte"], ["beam", "▬ Strahl"]] as const).map(([id, label]) => (
+                  <button key={id} className={`wow-chip${kantenStil.strich === id ? " active" : ""}`}
+                    aria-pressed={kantenStil.strich === id} data-e2e={`strich-${id}`}
+                    onClick={() => setzeKante("strich", id)}>{label}</button>
+                ))}
+              </div>
+              <button className={`wow-chip${kantenStil.fluss ? " active" : ""}`} aria-pressed={kantenStil.fluss}
+                data-e2e="fluss-toggle" style={{ alignSelf: "flex-start" }}
+                title="Fließende Licht-Partikel entlang der Kanten"
+                onClick={() => setzeKante("fluss", !kantenStil.fluss)}>
+                {kantenStil.fluss ? "✨ Fluss an" : "✨ Fluss aus"}
+              </button>
+              <button className="wow-chip" data-e2e="linien-reset" style={{ alignSelf: "flex-start" }}
+                title="Linien auf Standard zurücksetzen"
+                onClick={() => {
+                  setKantenStil(KANTEN_STD);
+                  try { localStorage.setItem("redOs.graphKanten", JSON.stringify(KANTEN_STD)); } catch { /* Session-only */ }
+                }}>↺ Standard</button>
+            </div>
+          </div>
+        )}
+
+        {/* ℹ️ Was ist was: jeder Daten-Typ erklärt (was macht er, wofür zuständig) */}
+        {wasistwasOffen && (
+          <div className="wow-card" data-e2e="wasistwas-panel" style={{ marginTop: 10, padding: "12px 14px", display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))" }}>
+            {typenImGraph.map((t) => (
+              <div key={t} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+                <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 5, background: UNI_FARBEN[t], marginTop: 4, flexShrink: 0 }} />
+                <div>
+                  <strong style={{ fontSize: 12.5, color: UNI_FARBEN[t] }}>{UNI_TYP_LABEL[t] ?? t}</strong>
+                  <div style={{ fontSize: 11.5, color: "var(--wow-muted)", lineHeight: 1.45 }}>{UNI_TYP_BESCHREIBUNG[t]}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         {weltOffen && (
           <div style={{
             marginTop: 10, display: "grid", gap: 10,
