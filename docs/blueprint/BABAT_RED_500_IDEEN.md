@@ -277,139 +277,139 @@
 250. ⚡ Welten merken letzten Stil/Palette pro Welt (heute global) ✅ TQ-W6 (Palette je Welt in redOs.graphPaletteJeStil)
 
 ## K · Finanzen (251–275)
-251. ⚡ Monats-Pfeil ←→ in der Analyse (heute nur aktueller Monat?) ✅ W31
-252. ⚡ Kategorie-Icons im Formular-Dropdown ✅ W31
-253. 🏗 Budget-Vorlagen („50/30/20") 1-Klick
-254. ⚡ Wiederkehrend: „übersprungen diesen Monat"-Option
-255. ⚡ Beträge: CHF-Formatierung überall konsistent (de-CH)
-256. 🏗 Sparziel: Foto/Emoji + Zieldatum-Prognose („bei 200/Mt: Mai 27")
-257. ⚡ Konto-Umbuchung als eigener Typ (heute 2 Buchungen?)
-258. ⚡ Suche in Buchungen (Text/Betrag) ✅ W22
-259. 🏗 Monats-Abschluss-Ritual: Karte „Monat abschließen" mit Zusammenfassung → Notiz
-260. ⚡ Beleg-Notiz-Feld je Buchung (kein Upload, nur Text) ✅ existiert (Notiz-Feld im Buchungsformular)
-261. ⚡ Heatmap: Klick auf Tag zeigt Buchungen des Tages ✅ W31
-262. 🏗 Abo-Radar: Kündigungsfristen-Feld + Erinnerung 30 Tage vorher
-263. ⚡ Netto-Verlauf: 12 Monate statt 6 (Toggle) ✅ W22
-264. ⚡ Kredit: Sondertilgung eintragen (Plan neu rechnen)
-265. 🏗 Steuer-Export: Jahres-CSV nach Kategorien gruppiert
-266. ⚡ Budget-Ampel im Nav-Badge (rot bei >100 %) ✅ W31 (Badge = Anzahl überzogener Budgets)
-267. ⚡ Einnahmen vs Ausgaben-Balken pro Monat (Jahresansicht)
-268. 🏗 Bargeld-Zählhilfe (Münzen/Noten-Rechner → Konto-Abgleich)
-269. ⚡ Duplikat-Warnung manueller Buchungen (gleicher Tag+Betrag+Text) ✅ W22
-270. 🏗 Familien-Split: Buchung markieren „geteilt /2" (nur Rechnung, kein Multi-User)
-271. ⚡ MINT-Analyse: Kontext-Chip zeigt, welche Daten mitgegeben wurden (Transparenz)
-272. ⚡ Investitionen: Einstandswert vs aktuell manuell nachführen (kein Live-Kurs nötig)
+251. ⚡ Monats-Pfeil ←→ in der Analyse (heute nur aktueller Monat?) ✅ TA-W1 · W31
+252. ⚡ Kategorie-Icons im Formular-Dropdown ✅ TA-W1 · W31
+253. 🏗 Budget-Vorlagen („50/30/20") 1-Klick ✅ TA-W2
+254. ⚡ Wiederkehrend: „übersprungen diesen Monat"-Option ✅ TA-W2
+255. ⚡ Beträge: CHF-Formatierung überall konsistent (de-CH) ✅ TA-W1
+256. 🏗 Sparziel: Foto/Emoji + Zieldatum-Prognose („bei 200/Mt: Mai 27") ✅ TA-W2
+257. ⚡ Konto-Umbuchung als eigener Typ (heute 2 Buchungen?) ✅ TA-W3
+258. ⚡ Suche in Buchungen (Text/Betrag) ✅ TA-W1 · W22
+259. 🏗 Monats-Abschluss-Ritual: Karte „Monat abschließen" mit Zusammenfassung → Notiz ✅ TA-W4
+260. ⚡ Beleg-Notiz-Feld je Buchung (kein Upload, nur Text) ✅ TA-W1 · existiert (Notiz-Feld im Buchungsformular)
+261. ⚡ Heatmap: Klick auf Tag zeigt Buchungen des Tages ✅ TA-W2 · W31
+262. 🏗 Abo-Radar: Kündigungsfristen-Feld + Erinnerung 30 Tage vorher ✅ TA-W4
+263. ⚡ Netto-Verlauf: 12 Monate statt 6 (Toggle) ✅ TA-W2 · W22
+264. ⚡ Kredit: Sondertilgung eintragen (Plan neu rechnen) ✅ TA-W4
+265. 🏗 Steuer-Export: Jahres-CSV nach Kategorien gruppiert ✅ TA-W3
+266. ⚡ Budget-Ampel im Nav-Badge (rot bei >100 %) ✅ TA-W2 · W31 (Badge = Anzahl überzogener Budgets)
+267. ⚡ Einnahmen vs Ausgaben-Balken pro Monat (Jahresansicht) ✅ TA-W3
+268. 🏗 Bargeld-Zählhilfe (Münzen/Noten-Rechner → Konto-Abgleich) ✅ TA-W3
+269. ⚡ Duplikat-Warnung manueller Buchungen (gleicher Tag+Betrag+Text) ✅ TA-W1 · W22
+270. 🏗 Familien-Split: Buchung markieren „geteilt /2" (nur Rechnung, kein Multi-User) ✅ TA-W3
+271. ⚡ MINT-Analyse: Kontext-Chip zeigt, welche Daten mitgegeben wurden (Transparenz) ✅ TA-W4
+272. ⚡ Investitionen: Einstandswert vs aktuell manuell nachführen (kein Live-Kurs nötig) ✅ TA-W4
 273. 🔮 CSV-Regeln teilen (Export der Kategorie-Regeln)
-274. ⚡ Große-Ausgabe-Wächter: >X CHF → Bestätigungs-Hinweis ✅ W22
-275. 🏗 „Was-wäre-wenn"-Slider: Sparrate ±50 → Zieldaten live
+274. ⚡ Große-Ausgabe-Wächter: >X CHF → Bestätigungs-Hinweis ✅ TA-W1 · W22
+275. 🏗 „Was-wäre-wenn"-Slider: Sparrate ±50 → Zieldaten live ✅ TA-W4
 
 ## L · Health (276–300)
 276. ⚡ Wasser-Schnellknöpfe (+250/+500 ml) im Widget ✅ W11
 277. ⚡ Schlaf: Bett/Aufsteh-Zeit statt nur Stunden (Dauer gerechnet) ✅ existiert (Schlaf mit Ein-/Aufstehzeit)
-278. 🏗 Blutdruck-Verlauf (Felder existieren? sonst additiv) + Ampel nach WHO
+278. 🏗 Blutdruck-Verlauf (Felder existieren? sonst additiv) + Ampel nach WHO ✅ TA-W5
 279. ⚡ Gewichts-Ziellinie im Chart ✅ W11
-280. ⚡ Medikamente: Vorrat-Zähler + „reicht bis"-Datum ✅ W32
-281. 🏗 Symptom-Tagebuch (Chips: Kopfweh/Müde …) → Wochen-Muster
+280. ⚡ Medikamente: Vorrat-Zähler + „reicht bis"-Datum ✅ TA-W5 · W32
+281. 🏗 Symptom-Tagebuch (Chips: Kopfweh/Müde …) → Wochen-Muster ✅ TA-W5
 282. ⚡ Health-Home: heute-Ringe (Wasser/Schlaf/Bewegung) ✅ existiert (health-ring-row im Health-Home)
 283. ⚡ Trainings-Log light (Übung+Sätze×Wdh, kein Fremd-Tracker) ✅ existiert (RED Gym)
-284. 🏗 Dehnpausen-Timer für Baustelle (alle 2 h Erinnerung opt-in)
-285. ⚡ Wohl-Check-in: 3-Fragen-Karte morgens (Stimmung existiert → Ritual) ✅ existiert (RED Wohl: Stimmung + Energie + Notiz täglich)
-286. ⚡ Zyklus aus Health raushalten-Hinweis? (n/a) → stattdessen: Impf-/Arzttermine-Liste
-287. 🏗 Notfall-Karte: ICE-Infos als Vollbild-QR (lokal generiert, kein Dienst)
-288. ⚡ Survival: Checklisten abhakbar (heute statisch?)
-289. ⚡ Wochenbericht Health in den Wochenfilm einspeisen
-290. 🏗 Energie-Korrelation: Schlaf vs LifeScore-Tageswert (Scatter light)
+284. 🏗 Dehnpausen-Timer für Baustelle (alle 2 h Erinnerung opt-in) ✅ TA-W7
+285. ⚡ Wohl-Check-in: 3-Fragen-Karte morgens (Stimmung existiert → Ritual) ✅ TA-W6 · existiert (RED Wohl: Stimmung + Energie + Notiz täglich)
+286. ⚡ Zyklus aus Health raushalten-Hinweis? (n/a) → stattdessen: Impf-/Arzttermine-Liste ✅ TA-W5
+287. 🏗 Notfall-Karte: ICE-Infos als Vollbild-QR (lokal generiert, kein Dienst) ✅ TA-W7 (Vollbild-Karte statt QR, begründet)
+288. ⚡ Survival: Checklisten abhakbar (heute statisch?) ✅ TA-W7
+289. ⚡ Wochenbericht Health in den Wochenfilm einspeisen ✅ TA-W6
+290. 🏗 Energie-Korrelation: Schlaf vs LifeScore-Tageswert (Scatter light) ✅ TA-W6
 291. ⚡ Intima: Zugriffs-Log nur lokal anzeigen (wann geöffnet)
-292. ⚡ Gesundheitsziele mit Zielen-Modul verknüpfen (ein Klick erstellt Ziel) ✅ W32
-293. 🏗 Ernährungs-Notiz an Mealplan-Tag (kcal grob, manuell)
+292. ⚡ Gesundheitsziele mit Zielen-Modul verknüpfen (ein Klick erstellt Ziel) ✅ TA-W6 · W32
+293. 🏗 Ernährungs-Notiz an Mealplan-Tag (kcal grob, manuell) ✅ TA-W7
 294. ⚡ Arzt-Fragen-Merkzettel (Notiz-Vorlage #arzt) ✅ W11
-295. ⚡ Hydration-Erinnerung opt-in (bestehende Erinnerungen) ✅ W32
-296. 🏗 Anatomy ↔ Gesundheit: Klick auf Organ zeigt eigene Messwerte daneben
+295. ⚡ Hydration-Erinnerung opt-in (bestehende Erinnerungen) ✅ TA-W5 · W32
+296. 🏗 Anatomy ↔ Gesundheit: Klick auf Organ zeigt eigene Messwerte daneben ✅ TA-W7
 297. ⚡ Schrittzähler-Feld manuell (Handy ablesen, Trend reicht) ✅ W11
 298. 🔮 Bluetooth-Waage/HR — abgelehnt bleibt abgelehnt (Web-BT instabil), dokumentieren
-299. ⚡ Health-Daten im Datenpaket nur mit Haken (existiert ✅ — prüfen sichtbar)
-300. 🏗 Kur/Reha-Modus: reduzierte Ziele temporär (Zeitraum-Schalter)
+299. ⚡ Health-Daten im Datenpaket nur mit Haken (existiert ✅ — prüfen sichtbar) ✅ geprüft TA-W7 (mitGesundheit-Haken existiert)
+300. 🏗 Kur/Reha-Modus: reduzierte Ziele temporär (Zeitraum-Schalter) ✅ TA-W6
 
 ## M · Kalender & Zeit (301–325)
 301. ⚡ Heute-Linie in der Wochenansicht ✅ existiert (isToday-Zelle)
 302. ⚡ Termin-Duplikat („nächste Woche gleicher Termin"-Knopf) ✅ existiert (Duplizieren im Formular)
-303. 🏗 Monats-Mini-Heatmap: Termine-Dichte
+303. 🏗 Monats-Mini-Heatmap: Termine-Dichte ✅ TA-W9 (Dichte-Schattierung in der Monatsansicht)
 304. ⚡ Konflikt-Warnung bei Überlappung ✅ existiert (findConflicts)
 305. ⚡ Geburtstage: Alter anzeigen („wird 30") ✅ W6
-306. 🏗 Zeitblöcke: Fokus-Slots planen (Fokus-Modul verknüpft)
-307. ⚡ Drag zum Verschieben (Grid existiert → DnD nachrüsten)
+306. 🏗 Zeitblöcke: Fokus-Slots planen (Fokus-Modul verknüpft) ✅ TA-W10
+307. ⚡ Drag zum Verschieben (Grid existiert → DnD nachrüsten) ✅ TA-W10 (Monatsansicht, Desktop)
 308. ⚡ Kategorie-Filter-Chips überm Kalender ✅ existiert (CategoryFilterBar in der Toolbar)
-309. 🏗 Wochen-Rückblick: geplante vs wahrgenommene Termine
+309. 🏗 Wochen-Rückblick: geplante vs wahrgenommene Termine ✅ TA-W10
 310. ⚡ „+1h"-Schnellverschieben am Termin ✅ W6 (im Formular)
 311. ⚡ ICS-IMPORT (Gegenstück zum Export, Datei-Parser klein) ✅ existiert (parseIcs + Import-Weg in der Export-Station)
-312. 🏗 Reise-Verknüpfung: Reisetage blocken den Kalender sichtbar
+312. 🏗 Reise-Verknüpfung: Reisetage blocken den Kalender sichtbar ✅ TA-W9
 313. ⚡ Feiertage CH/Basel als lokales Datenpaket (statisch, kein API) ✅ existiert (holidaysInRange)
-314. ⚡ Erinnerung X min vorher je Termin wählbar ✅ W33
-315. 🏗 Tagesansicht mit Stundenraster (mobile-first)
+314. ⚡ Erinnerung X min vorher je Termin wählbar ✅ TA-W9 · W33
+315. 🏗 Tagesansicht mit Stundenraster (mobile-first) ✅ existiert (DayView mit 24-Stunden-Raster)
 316. ⚡ Termine-Suche ✅ existiert (Agenda-Suche)
-317. ⚡ Farbe pro Kategorie konsistent mit Domänen-Akzenten
-318. 🏗 Serientermine (wöchentlich n-mal) additiv im Schema
+317. ⚡ Farbe pro Kategorie konsistent mit Domänen-Akzenten ✅ TA-W9
+318. 🏗 Serientermine (wöchentlich n-mal) additiv im Schema ✅ existiert (recur/recurUntil + expandEvents)
 319. ⚡ „Jetzt frei?"-Anzeige (nächste Lücke heute) ✅ existiert (longestFreeSlot in der Tagesansicht)
 320. ⚡ Vergangene Termine automatisch abgeblendet ✅ existiert (Agenda opacity)
-321. 🏗 Zeitzonen-sicher: alles konsequent lokal (Audit der ISO-Slices)
-322. ⚡ Wochenstart Mo/So einstellbar ✅ W33
-323. ⚡ Termin → Notiz verknüpfen (Vorbereitung/Protokoll) ✅ W33
+321. 🏗 Zeitzonen-sicher: alles konsequent lokal (Audit der ISO-Slices) ✅ TA-W10 (parseIso lokal, Kalender-Modul umgestellt)
+322. ⚡ Wochenstart Mo/So einstellbar ✅ TA-W9 · W33
+323. ⚡ Termin → Notiz verknüpfen (Vorbereitung/Protokoll) ✅ TA-W9 · W33
 324. 🔮 CalDAV-Sidecar (bereits als V3 dokumentiert)
 325. ⚡ Countdown-Chips für 3 nächste Highlights ✅ existiert (CountdownWidget)
 
 ## N · Projekte & Alltag (326–350)
-326. ⚡ Inventar: Foto-URL-Feld (nur Link) + Filter „mit Garantie" ✅ W34
+326. ⚡ Inventar: Foto-URL-Feld (nur Link) + Filter „mit Garantie" ✅ TA-W11 · W34
 327. ⚡ Inventar: Gesamtwert-Summe oben ✅ existiert (Gesamtwert im Inventar-Kopf)
-328. 🏗 Umzugs-Modus: Kisten-Nummern je Item
+328. 🏗 Umzugs-Modus: Kisten-Nummern je Item ✅ TA-W11
 329. ⚡ Einkaufsliste: Mengen-Stepper (+/−) ✅ W17
-330. ⚡ Einkaufsliste: „Gekauft"-Verlauf → häufigste als Schnell-Chips ✅teilweise
-331. 🏗 Rezept-Portionen-Rechner (Zutaten ×n)
-332. ⚡ Rezept → Mealplan-Tag ziehen (heute Auswahl) — 1-Klick „nächster freier Tag"
-333. ⚡ Auto: Tankstellen-Preis-Feld fürs Fahrtenbuch (manuell)
-334. 🏗 Auto: Service-Historie als Zeitachse
+330. ⚡ Einkaufsliste: „Gekauft"-Verlauf → häufigste als Schnell-Chips ✅teilweise ✅ TA-W11 (Schnell-Chips ergänzt)
+331. 🏗 Rezept-Portionen-Rechner (Zutaten ×n) ✅ TA-W11
+332. ⚡ Rezept → Mealplan-Tag ziehen (heute Auswahl) — 1-Klick „nächster freier Tag" ✅ TA-W11
+333. ⚡ Auto: Tankstellen-Preis-Feld fürs Fahrtenbuch (manuell) ✅ TA-W12 (Preis/l live abgeleitet)
+334. 🏗 Auto: Service-Historie als Zeitachse ✅ TA-W12
 335. ⚡ Reisen: Packliste-Vorlagen (Sommer/Winter/Baustelle) ✅ W17
-336. ⚡ Reisen: Countdown + Wetter-Ziel (open-meteo wenn 📡 an)
-337. 🏗 Projekte-Board: einfaches Kanban für private Projekte (Muster Notiz-Kanban)
-338. ⚡ Kontakte: „zuletzt gemeldet"-Feld + Erinnerung „mal wieder anrufen" ✅ W34
+336. ⚡ Reisen: Countdown + Wetter-Ziel (open-meteo wenn 📡 an) ✅ TA-W14 (Countdown existierte; Ziel-Wetter via open-meteo wenn 📡 an)
+337. 🏗 Projekte-Board: einfaches Kanban für private Projekte (Muster Notiz-Kanban) ✅ TA-W14 (neues Modul projects/board)
+338. ⚡ Kontakte: „zuletzt gemeldet"-Feld + Erinnerung „mal wieder anrufen" ✅ TA-W12 · W34
 339. ⚡ Kontakte: Geburtstags-Sync in Kalender ✅ (prüfen) + WhatsApp-Link (wa.me) ✅ W17 (WhatsApp-Link; Geburtstags-Sync existierte)
-340. 🏗 Dokumente: Ablaufdaten (ID/Pass) mit 90-Tage-Warnung
-341. ⚡ Werkstatt/Baustelle: Stunden-Schnellerfassung Widget
-342. ⚡ Baustelle: Foto-Notiz per URL + Bautagebuch-Vorlage
-343. 🏗 Material-Liste je Baustelle (Menge/Einheit/erledigt)
-344. ⚡ Wochenplan: Vorlage „Standard-Woche" kopieren
+340. 🏗 Dokumente: Ablaufdaten (ID/Pass) mit 90-Tage-Warnung ✅ TA-W12
+341. ⚡ Werkstatt/Baustelle: Stunden-Schnellerfassung Widget ✅ TA-W13 (Dashboard-Widget mit Stempel-Uhr)
+342. ⚡ Baustelle: Foto-Notiz per URL + Bautagebuch-Vorlage ✅ TA-W13
+343. 🏗 Material-Liste je Baustelle (Menge/Einheit/erledigt) ✅ TA-W13
+344. ⚡ Wochenplan: Vorlage „Standard-Woche" kopieren ✅ TA-W14 (Mealplan-Standard-Woche — Lern-Wochenplan ist rein abgeleitet)
 345. ⚡ Mealplan: Restessen-Tag-Marker ✅ W17
-346. 🏗 Business/CRM: Follow-up-Fälligkeiten als Badge
-347. ⚡ Content-Plan: Plattform-Chips (YT/IG/TikTok) filterbar ✅ W34
-348. ⚡ Fokus: Pomodoro-Zähler heute im Widget ✅ W34
+346. 🏗 Business/CRM: Follow-up-Fälligkeiten als Badge ✅ TA-W13
+347. ⚡ Content-Plan: Plattform-Chips (YT/IG/TikTok) filterbar ✅ TA-W13 · W34
+348. ⚡ Fokus: Pomodoro-Zähler heute im Widget ✅ TA-W13 (Pomodoro-Timer im Fokus + Widget) · W34
 349. 🔮 Barcode-Scan für Inventar (BarcodeDetector API, Chromium-only — Entscheid)
-350. ⚡ Alltag-Home: „Was steht an"-Sammelkarte über alle Alltagsmodule
+350. ⚡ Alltag-Home: „Was steht an"-Sammelkarte über alle Alltagsmodule ✅ TA-W14
 
 ## O · Gewohnheiten, Ziele & Gamification (351–375)
 351. ⚡ Gewohnheit: beste Serie (Rekord) anzeigen ✅ existiert (🏆 Best-Zeile)
 352. ⚡ Wochentage-spezifische Gewohnheiten (nur Mo–Fr) ✅ W12
-353. 🏗 Gewohnheits-Stapeln: „nach X folgt Y"-Verknüpfung (Hinweis-Kette)
-354. ⚡ Skip-Grund festhalten (krank/Reise) — Streak-fair ✅ W35
-355. ⚡ Ziele: Fortschritts-Update-Erinnerung monatlich opt-in
-356. 🏗 Ziel-Meilensteine mit Konfetti + Wochenfilm-Eintrag
+353. 🏗 Gewohnheits-Stapeln: „nach X folgt Y"-Verknüpfung (Hinweis-Kette) ✅ TA-W8
+354. ⚡ Skip-Grund festhalten (krank/Reise) — Streak-fair ✅ TA-W8 · W35
+355. ⚡ Ziele: Fortschritts-Update-Erinnerung monatlich opt-in ✅ TA-W15 (30-Tage-Einmal-Erinnerung — Erinnerungen kennen kein monatlich)
+356. 🏗 Ziel-Meilensteine mit Konfetti + Wochenfilm-Eintrag ✅ TA-W15 (Meilenstein-Stempel + Wochenfilm-Slide + 🎉-Feedback)
 357. ⚡ Ziele: „Warum"-Feld (Motivation sichtbar bei Durchhängern) ✅ W5
-358. ⚡ XP-Übersicht: woher kamen die Punkte (Aufschlüsselung)
-359. 🏗 Season-System: Quartals-„Season" mit Abschlussbericht
+358. ⚡ XP-Übersicht: woher kamen die Punkte (Aufschlüsselung) ✅ TA-W16 (Anzahl je Quelle — Einzel-XP nicht historisiert)
+359. 🏗 Season-System: Quartals-„Season" mit Abschlussbericht ✅ TA-W16 (Quartals-Season + Bericht als Notiz)
 360. ⚡ Erfolge: fast-erreicht-Sektion („noch 2 bis …") ✅ W12
-361. ⚡ Missionen: tägliche Auswahl 3 aus 6 (Wahlfreiheit)
+361. ⚡ Missionen: tägliche Auswahl 3 aus 6 (Wahlfreiheit) ✅ TA-W16 (⭐ Tagesfokus 3 aus 6 — Einsammeln bleibt frei)
 362. 🏗 Arena: neue Minispiele (Zahlen-Blitz, Wort-Sprint) — 2 kleine
 363. ⚡ LifeScore: Erklär-Karte „so setzt er sich zusammen" ✅ W12
 364. ⚡ Challenge: Team-Modus lokal (2 Namen, gemeinsamer Kalender)
-365. 🏗 Belohnungs-Regal: selbst definierte Belohnungen für XP einlösen
-366. ⚡ Streak-Gefahr-Hinweis abends (20 Uhr, opt-in): „Noch nichts gelernt" ✅ W35
-367. ⚡ Wochenfilm: Gewohnheiten-Kapitel (beste/gerissene Serien)
-368. 🏗 Jahres-Poster: 365-Punkte-Grafik aller Aktivitäten als Download
-369. ⚡ Ziel → Path-Verknüpfung sichtbar („zahlt ein auf Ziel X")
+365. 🏗 Belohnungs-Regal: selbst definierte Belohnungen für XP einlösen ✅ TA-W16 (XP-Guthaben, Level bleibt)
+366. ⚡ Streak-Gefahr-Hinweis abends (20 Uhr, opt-in): „Noch nichts gelernt" ✅ TA-W15 · W35
+367. ⚡ Wochenfilm: Gewohnheiten-Kapitel (beste/gerissene Serien) ✅ TA-W8
+368. 🏗 Jahres-Poster: 365-Punkte-Grafik aller Aktivitäten als Download ✅ TA-W16 (Canvas-PNG, 365 Punkte)
+369. ⚡ Ziel → Path-Verknüpfung sichtbar („zahlt ein auf Ziel X") ✅ TA-W15 (Life-GPS-Top-Etappe am Ziel sichtbar)
 370. ⚡ Gewohnheiten-Reihenfolge sortierbar ✅ W12
-371. 🏗 Habit-Insights: beste Uhrzeit/Tag-Erfolgsquote je Gewohnheit
+371. 🏗 Habit-Insights: beste Uhrzeit/Tag-Erfolgsquote je Gewohnheit ✅ TA-W8
 372. ⚡ Doppel-Abhak-Schutz (heute schon? Toast) ✅ W5 (Rückgängig-Hinweis)
 373. ⚡ Motivations-Zitat nach Abhaken (aus ZITATE, dezent) ✅ W5
 374. 🔮 Wearable-Import — bleibt abgelehnt, stattdessen manuelle Schnellfelder
-375. ⚡ Ziele archivieren mit Abschluss-Notiz (Learnings) ✅ W35
+375. ⚡ Ziele archivieren mit Abschluss-Notiz (Learnings) ✅ TA-W8 · W35
 
 ## P · KI & Agenten (376–400)
 376. ⚡ Kontext-Vorschau vor JEDEM KI-Call („das geht raus") einheitlich
