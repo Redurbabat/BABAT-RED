@@ -149,17 +149,17 @@
 130. 🏗 Unbekannte Wörter der Sitzung als Liste sammeln → Bulk-Übernahme
 131. ⚡ Gelesen-Fortschritt % je Bibliothekstext (persistiert) ✅ existiert (%-Anzeige)
 132. 🏗 B2-Texte schreiben (4 Stück: Arbeit, Politik light, Geschichte, Technik)
-133. ⚡ Vorlese-Modus: Text absatzweise vorlesen (bestehendes TTS)
-134. ⚡ Wortdichte-Anzeige: neue Wörter im Text farblich hinterlegen (Toggle)
+133. ⚡ Vorlese-Modus: Text absatzweise vorlesen (bestehendes TTS) ✅ W14
+134. ⚡ Wortdichte-Anzeige: neue Wörter im Text farblich hinterlegen (Toggle) ✅ W14
 135. 🏗 Paralleltext-Ansicht: KU-Text + eigene Übersetzungszeile erfassbar
 136. ⚡ EPUB: Kapitel-Auswahl statt Ganztext bei >5 Kapiteln
 137. ⚡ Reader-Statistik: gelesene Wörter/Woche in Lexis-Statistik einblenden
 138. 🏗 Lesetext → Lückentext-Generator (jedes 7. bekannte Wort)
-139. ⚡ Text teilen als .md-Download
+139. ⚡ Text teilen als .md-Download ✅ W14
 140. ⚡ Zuletzt-gelesen-Chip oben (1-Klick zurück in den Text) ✅ W7
 141. 🏗 Karaoke-Lesen: TTS liest, Wort-Highlight läuft mit
-142. ⚡ Bibliothek: Niveau-Filter-Chips (A1/A2/B1)
-143. ⚡ „Text zu schwer?"-Hinweis mit Link auf leichteren (Quote <40 %)
+142. ⚡ Bibliothek: Niveau-Filter-Chips (A1/A2/B1) ✅ W14
+143. ⚡ „Text zu schwer?"-Hinweis mit Link auf leichteren (Quote <40 %) ✅ W14
 144. 🔮 RSS-Import kurdischer Nachrichten via Crawl4AI-Sidecar
 145. ⚡ Reader-Notiz am Text (verknüpft die #lesetext-Notiz)
 146. 🏗 Vokabel-Vorschau vor dem Lesen: 10 seltenste Wörter des Texts vorab lernen

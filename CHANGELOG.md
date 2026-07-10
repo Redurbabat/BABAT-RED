@@ -5,6 +5,16 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 14 „Reader" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🔊 Vorlesen:** Text absatzweise per Browser-Stimme vorlesen (Stopp-Knopf;
+  ehrlicher Hinweis: für Kurmancî ist meist keine System-Stimme installiert).
+- **🖍 Neue Wörter markieren:** Toggle hinterlegt unbekannte Wörter dezent —
+  du siehst sofort, wo dein Wortschatz endet.
+- **📉 Zu schwer?** Bei unter 40 % bekannter Wörter bietet RED per 1 Klick
+  einen leichteren A1-Bibliothekstext an.
+- **A1/A2/B1-Filter** für die Lese-Bibliothek und **⬇️ .md-Download** des Texts.
+
 ## 500er-Welle 13 „Brain & Notizen" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **⭐ Angeheftet:** Favoriten-Notizen stehen jetzt immer oben in der Liste.

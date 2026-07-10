@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { ModulKopf } from "../../../components/standard/ModulStandard";
-import { liesDateiAlsArrayBuffer, liesDateiAlsText } from "../../../utils/portabel";
+import { ladeHerunter, liesDateiAlsArrayBuffer, liesDateiAlsText } from "../../../utils/portabel";
 import { epubZuText } from "../../../utils/epub";
 import { LESE_BIBLIOTHEK } from "./data/leseBibliothek";
+import { sprichAbsaetze, stummSchalten, ttsVerfuegbar } from "../lexis/services/AudioService";
 import {
   basisLexikonSync, ladeBasisLexikon, sucheBasis, uebernehmeBasisWort, type LexikonRichtung,
 } from "../lexis/services/LexikonService";
@@ -28,6 +29,11 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
   const [richtung, setRichtung] = useState<LexikonRichtung>("ku");
   const [lexikonBereit, setLexikonBereit] = useState(false);
   const [aktivWort, setAktivWort] = useState<string | null>(null);
+  const [markiereNeue, setMarkiereNeue] = useState(false); // 500er #134
+  const [liest, setLiest] = useState(false); // 500er #133
+  const [niveauFilter, setNiveauFilter] = useState<"" | "A1" | "A2" | "B1">(""); // 500er #142
+
+  useEffect(() => () => stummSchalten(), []); // Vorlesen beim Verlassen stoppen
 
   useEffect(() => {
     ladeBasisLexikon(richtung).then((d) => setLexikonBereit(!!d));
@@ -54,20 +60,35 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
     [db],
   );
 
-  // 📊 LX-034: Bekannt-Quote — einzigartige Wörter gegen Basis-Lemmata + eigene Wörter
+  // Bekannt-Wortschatz (Basis-Lemmata + eigene Wörter) — EINE Quelle für Quote (#LX-034)
+  // und die Neue-Wörter-Markierung (500er #134).
+  const bekanntSet = useMemo(() => {
+    const bekannt = new Set<string>();
+    for (const e of basisLexikonSync(richtung)?.eintraege ?? []) bekannt.add(e.w.toLowerCase());
+    const lx = leseLexis(db);
+    for (const sp of Object.values(lx.sprachen)) for (const w of sp?.woerter ?? []) bekannt.add(w.wort.toLowerCase());
+    return bekannt;
+  }, [richtung, lexikonBereit, db]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 📊 LX-034: Bekannt-Quote — einzigartige Wörter gegen den Bekannt-Wortschatz
   const quote = useMemo(() => {
     if (!text) return null;
     const tokens = [...new Set(
       text.slice(0, 40_000).toLowerCase().match(/\p{L}[\p{L}\p{M}'’-]*/gu) ?? [],
     )].filter((w) => w.length > 1);
     if (tokens.length === 0) return null;
-    const bekannt = new Set<string>();
-    for (const e of basisLexikonSync(richtung)?.eintraege ?? []) bekannt.add(e.w.toLowerCase());
-    const lx = leseLexis(db);
-    for (const sp of Object.values(lx.sprachen)) for (const w of sp?.woerter ?? []) bekannt.add(w.wort.toLowerCase());
-    const drin = tokens.filter((t) => bekannt.has(t)).length;
+    const drin = tokens.filter((t) => bekanntSet.has(t)).length;
     return { gesamt: tokens.length, drin, prozent: Math.round((drin / tokens.length) * 100) };
-  }, [text, richtung, lexikonBereit, db]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [text, bekanntSet]);
+
+  // 500er #133: absatzweise vorlesen (Browser-TTS, Sprache folgt der Richtung)
+  const vorlesen = () => {
+    if (liest) { stummSchalten(); setLiest(false); return; }
+    if (!ttsVerfuegbar()) { showToast("Vorlesen wird von diesem Browser nicht unterstützt."); return; }
+    const absaetze = text.slice(0, 40_000).split(/\n{2,}|\n(?=\S)/).map((a) => a.trim()).filter(Boolean).slice(0, 80);
+    setLiest(true);
+    sprichAbsaetze(absaetze, richtung === "ku" ? "kurmanci" : "de", () => setLiest(false));
+  };
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -101,7 +122,14 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
                 }
               }} />
           </label>
-          {/* 📚 LX-073: kuratierte Lese-Bibliothek (A1–A2) */}
+          {/* 📚 LX-073: kuratierte Lese-Bibliothek (A1–B1) + Niveau-Filter (500er #142) */}
+          {(["A1", "A2", "B1"] as const).map((n) => (
+            <button key={n} className="wow-chip" aria-pressed={niveauFilter === n} data-e2e={`niveau-${n}`}
+              onClick={() => setNiveauFilter(niveauFilter === n ? "" : n)}
+              style={{ cursor: "pointer", fontSize: 11.5, ...(niveauFilter === n ? { outline: "2px solid #f0a675", fontWeight: 700 } : { opacity: 0.6 }) }}>
+              {n}
+            </button>
+          ))}
           <select aria-label="Lese-Bibliothek" data-e2e="bibliothek" defaultValue=""
             onChange={(e) => {
               const t = LESE_BIBLIOTHEK.find((x) => x.id === e.target.value);
@@ -109,7 +137,8 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
               e.target.value = "";
             }}>
             <option value="">📚 Bibliothek …</option>
-            {LESE_BIBLIOTHEK.map((t) => <option key={t.id} value={t.id}>{t.titel} ({t.niveau})</option>)}
+            {LESE_BIBLIOTHEK.filter((t) => !niveauFilter || t.niveau === niveauFilter)
+              .map((t) => <option key={t.id} value={t.id}>{t.titel} ({t.niveau})</option>)}
           </select>
           {lesetexte.length > 0 && (
             <select aria-label="Gespeicherte Lesetexte" data-e2e="lesetext-wahl" defaultValue=""
@@ -138,13 +167,46 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
                 showToast("🕸 Als gelesene Lektion im Lern-Netz verbucht");
               }}>🕸 Gelesen</button>
           )}
-          {text && <button className="wow-btn" onClick={() => { speichereText(""); setAktivWort(null); }}>✖ Text leeren</button>}
+          {/* 500er #133: absatzweise vorlesen (Sprache folgt der Richtung) */}
+          {text && (
+            <button className="wow-btn" data-e2e="vorlesen" onClick={vorlesen}
+              title={richtung === "ku" ? "Achtung: für Kurmancî ist oft keine System-Stimme installiert" : undefined}>
+              {liest ? "⏹ Stopp" : "🔊 Vorlesen"}
+            </button>
+          )}
+          {/* 500er #134: neue (unbekannte) Wörter farblich markieren */}
+          {text && (
+            <button className="wow-btn" aria-pressed={markiereNeue} data-e2e="markiere-neue"
+              onClick={() => setMarkiereNeue((v) => !v)}
+              style={markiereNeue ? { outline: "2px solid #f0a675" } : undefined}>
+              🖍 Neue Wörter
+            </button>
+          )}
+          {/* 500er #139: Text als .md herunterladen */}
+          {text && (
+            <button className="wow-btn" data-e2e="md-download" onClick={() => {
+              const titel = (text.trim().split("\n")[0] ?? "lesetext").slice(0, 40).replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "lesetext";
+              ladeHerunter(`${titel}.md`, text, "text/markdown");
+              showToast("⬇️ Text als .md heruntergeladen");
+            }}>⬇️ .md</button>
+          )}
+          {text && <button className="wow-btn" onClick={() => { speichereText(""); setAktivWort(null); stummSchalten(); setLiest(false); }}>✖ Text leeren</button>}
         </ModulKopf>
 
         {quote && (
           <div className="wow-card" style={{ padding: "8px 14px", marginBottom: 10, fontSize: 12.5, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} data-e2e="bekannt-quote">
             <span>📊 <b>{quote.prozent} %</b> bekannt ({quote.drin} von {quote.gesamt} Wörtern{lexikonBereit ? "" : " — Lexikon lädt noch, Quote steigt gleich"})</span>
             <span style={{ opacity: 0.6 }}>{quote.prozent >= 90 ? "sehr leicht" : quote.prozent >= 70 ? "gut lesbar" : quote.prozent >= 40 ? "fordernd" : "schwer — kürzeren Text wählen?"}</span>
+            {/* 500er #143: zu schwer? → 1-Klick auf einen leichten Bibliothekstext */}
+            {lexikonBereit && quote.prozent < 40 && (() => {
+              const leichter = LESE_BIBLIOTHEK.find((t) => t.niveau === "A1" && t.text !== text);
+              return leichter ? (
+                <button className="wow-chip" style={{ cursor: "pointer" }} data-e2e="leichter-text"
+                  onClick={() => { speichereText(leichter.text); showToast(`📉 Leichter: „${leichter.titel}" (A1)`); }}>
+                  📉 Leichteren Text laden (A1)
+                </button>
+              ) : null;
+            })()}
           </div>
         )}
 
@@ -155,15 +217,19 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(220px, 1fr)", gap: 12 }}>
             <div className="wow-card" style={{ padding: 16, fontSize: 15, lineHeight: 1.8, maxHeight: "62vh", overflowY: "auto" }}>
-              {woerter.map((tok, i) =>
-                /\p{L}/u.test(tok) ? (
-                  <span key={i} onClick={() => setAktivWort(tok)}
+              {woerter.map((tok, i) => {
+                if (!/\p{L}/u.test(tok)) return <span key={i}>{tok}</span>;
+                // 500er #134: unbekannte Wörter dezent hinterlegen (Toggle)
+                const neu = markiereNeue && tok.length > 1 && !bekanntSet.has(tok.toLowerCase());
+                return (
+                  <span key={i} onClick={() => setAktivWort(tok)} data-neu={neu || undefined}
                     style={{ cursor: "pointer", borderRadius: 3, padding: "0 1px",
-                      background: aktivWort === tok ? "rgba(240,166,117,0.28)" : "transparent" }}>
+                      background: aktivWort === tok ? "rgba(240,166,117,0.28)" : neu ? "rgba(240,166,117,0.14)" : "transparent",
+                      borderBottom: neu ? "1px dotted rgba(240,166,117,0.7)" : "none" }}>
                     {tok}
                   </span>
-                ) : <span key={i}>{tok}</span>,
-              )}
+                );
+              })}
               {text.length > 40_000 && <div style={{ fontSize: 11, opacity: 0.5, marginTop: 8 }}>… (Anzeige auf 40k Zeichen gekappt)</div>}
             </div>
             <div className="wow-card" style={{ padding: 12, alignSelf: "start", position: "sticky", top: 8 }}>

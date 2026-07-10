@@ -56,3 +56,16 @@ export function sprich(text: string, sprache: string, tempo = 1): void {
 export function stummSchalten(): void {
   if (ttsVerfuegbar()) window.speechSynthesis.cancel();
 }
+
+/** 📖 Absatzweise vorlesen (500er #133): EIN cancel, danach Warteschlange —
+ * sprich() würde mit seinem cancel jede Folge-Ansage abbrechen. */
+export function sprichAbsaetze(absaetze: string[], sprache: string, onEnde?: () => void): void {
+  if (!ttsVerfuegbar() || !absaetze.length) { onEnde?.(); return; }
+  window.speechSynthesis.cancel();
+  absaetze.forEach((a, i) => {
+    const u = new SpeechSynthesisUtterance(a);
+    u.lang = SPRACH_CODE[sprache] ?? sprache;
+    if (i === absaetze.length - 1 && onEnde) u.onend = onEnde;
+    window.speechSynthesis.speak(u);
+  });
+}
