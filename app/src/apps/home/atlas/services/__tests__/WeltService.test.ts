@@ -16,6 +16,9 @@ import {
   leseWelt,
   markiereBesucht,
   merkeVerlauf,
+  weltStatistik,
+  exportLernstand,
+  importLernstand,
   rangliste,
   speichereQuizErgebnis,
   toggleGelernt,
@@ -256,6 +259,46 @@ describe("WeltService — Landgrenzen-Graph (AT-036)", () => {
 
   it("grenzKette über Wasser (CHE→JPN) liefert null", () => {
     expect(grenzKette("CHE", "JPN")).toBeNull();
+  });
+});
+
+describe("WeltService — Statistik & Lernstand-Export (AT-070/071)", () => {
+  it("weltStatistik aggregiert Gelernt/Quiz/Quote", () => {
+    const db = leereDB();
+    toggleGelernt("CHE")(db);
+    toggleGelernt("DEU")(db);
+    speichereQuizErgebnis("CHE", 3, 4)(db);
+    const s = weltStatistik(db);
+    expect(s.gelernt).toBe(2);
+    expect(s.quizRichtig).toBe(3);
+    expect(s.quizGesamt).toBe(4);
+    expect(s.quizQuote).toBe(75);
+    expect(s.laenderGesamt).toBeGreaterThan(150);
+    expect(s.starkerKontinent).toBe("Europa");
+  });
+
+  it("Export → Import ist additiv und addiert Quiz-Zahlen", () => {
+    const a = leereDB();
+    toggleGelernt("FRA")(a);
+    speichereQuizErgebnis("FRA", 2, 3)(a);
+    const paket = exportLernstand(a);
+    expect(paket.typ).toBe("red-atlas-lernstand");
+
+    const b = leereDB();
+    toggleGelernt("FRA")(b); // schon vorhanden → kein Duplikat
+    speichereQuizErgebnis("FRA", 1, 2)(b);
+    importLernstand(paket)(b);
+    const s = leseWelt(b);
+    expect(s.gelernt).toEqual(["FRA"]); // dedup
+    expect(s.quiz["FRA"]).toEqual({ richtig: 3, gesamt: 5 }); // 1/2 + 2/3
+  });
+
+  it("importLernstand ignoriert Fremd-Dateien", () => {
+    const db = leereDB();
+    toggleGelernt("CHE")(db);
+    // @ts-expect-error absichtlich falscher Typ
+    importLernstand({ typ: "irgendwas" })(db);
+    expect(leseWelt(db).gelernt).toEqual(["CHE"]);
   });
 });
 

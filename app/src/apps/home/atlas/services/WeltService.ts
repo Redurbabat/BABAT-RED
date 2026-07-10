@@ -243,6 +243,80 @@ export function speichereQuizErgebnis(iso3: string, richtig: number, gesamt: num
   };
 }
 
+/* ---- Statistik (rein abgeleitet, AT-071) ---- */
+export interface WeltStatistik {
+  laenderGesamt: number;
+  gelernt: number;
+  besucht: number;
+  favoriten: number;
+  wunsch: number;
+  prozentGelernt: number;
+  quizRichtig: number;
+  quizGesamt: number;
+  quizQuote: number; // 0–100
+  badges: number;
+  starkerKontinent: string | null;
+  schwacherKontinent: string | null;
+}
+export function weltStatistik(db: DB): WeltStatistik {
+  const s = leseWelt(db);
+  const gesamt = WELT_LAENDER.filter((l) => l.hauptstadt).length;
+  const quizRichtig = Object.values(s.quiz).reduce((n, q) => n + q.richtig, 0);
+  const quizGesamt = Object.values(s.quiz).reduce((n, q) => n + q.gesamt, 0);
+  const { kontinente } = kontinentLernpfad(s.gelernt);
+  const mitFortschritt = kontinente.filter((k) => k.gesamt > 0);
+  const stark = mitFortschritt.length ? mitFortschritt[0] : null;
+  const schwach = mitFortschritt.length ? mitFortschritt[mitFortschritt.length - 1] : null;
+  return {
+    laenderGesamt: gesamt,
+    gelernt: s.gelernt.length,
+    besucht: s.besucht.length,
+    favoriten: s.favoriten.length,
+    wunsch: s.wunsch.length,
+    prozentGelernt: gesamt ? Math.round((s.gelernt.length / gesamt) * 100) : 0,
+    quizRichtig,
+    quizGesamt,
+    quizQuote: quizGesamt ? Math.round((quizRichtig / quizGesamt) * 100) : 0,
+    badges: s.badges.length,
+    starkerKontinent: stark && stark.prozent > 0 ? stark.kontinent : null,
+    schwacherKontinent: schwach && schwach !== stark ? schwach.kontinent : null,
+  };
+}
+
+/* ---- Lernstand Export/Import (AT-070) ---- */
+export interface LernstandExport {
+  typ: "red-atlas-lernstand";
+  version: 1;
+  besucht: string[];
+  gelernt: string[];
+  favoriten: string[];
+  wunsch: string[];
+  quiz: Record<string, { richtig: number; gesamt: number }>;
+}
+export function exportLernstand(db: DB): LernstandExport {
+  const s = leseWelt(db);
+  return { typ: "red-atlas-lernstand", version: 1, besucht: s.besucht, gelernt: s.gelernt, favoriten: s.favoriten, wunsch: s.wunsch, quiz: s.quiz };
+}
+/** Additiv zusammenführen (nie löschen); Quiz-Zahlen werden aufaddiert. */
+export function importLernstand(data: LernstandExport) {
+  return (db: DB) => {
+    if (!data || data.typ !== "red-atlas-lernstand") return;
+    const a = ensure(db);
+    const merge = (alt: string[], neu: string[] = []) => [...new Set([...alt, ...neu])];
+    a.weltBesucht = merge(a.weltBesucht!, data.besucht);
+    a.weltGelernt = merge(a.weltGelernt!, data.gelernt);
+    a.weltFavoriten = merge(a.weltFavoriten!, data.favoriten);
+    a.weltWunsch = merge(a.weltWunsch!, data.wunsch);
+    const q = { ...a.weltQuiz! };
+    for (const [iso3, v] of Object.entries(data.quiz ?? {})) {
+      const alt = q[iso3] ?? { richtig: 0, gesamt: 0 };
+      q[iso3] = { richtig: alt.richtig + v.richtig, gesamt: alt.gesamt + v.gesamt };
+    }
+    a.weltQuiz = q;
+    pruefeBadges(a);
+  };
+}
+
 /* ---- Abzeichen (rein abgeleitet aus dem Fortschritt) ---- */
 export const WELT_BADGES: { id: string; name: string; ico: string; test: (s: WeltStand) => boolean }[] = [
   { id: "erster", name: "Erster Kontakt", ico: "🌍", test: (s) => s.besucht.length >= 1 },

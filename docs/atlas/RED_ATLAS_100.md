@@ -92,9 +92,12 @@
 - AT-049…060 ▢ · Globus-Feinschliff (Rest): Mini-Globus-Widget im Dashboard.
 - AT-061 ✅ W24 · Diplome je Kontinent (🥉 25 % · 🥈 50 % · 🥇 100 % gelernt; Medaille +
   Tooltip je Kontinent-Zeile im Lernpfad).
-- AT-062…080 ▢ · Lernen: Regionen-Missionen, Streak fürs Länderlernen, Wochenziel,
-  Fehler-Wiederholung, gemischtes Prüfungsformat, Zeitmodus, Duell/Familienquiz,
-  Import/Export des Lernstands, Statistik-Panel.
+- AT-070 ✅ W25 · Import/Export des Lernstands (JSON, additiv zusammenführend — Quiz-Zahlen
+  aufaddiert, nie löschend; im neuen Statistik-Tab).
+- AT-071 ✅ W25 · Statistik-Panel (eigener „📊 Statistik"-Bereich: Gelernt/Besucht/Quiz-Quote/
+  Favoriten/Wunsch/Abzeichen + stärkster/schwächster Kontinent, rein abgeleitet).
+- AT-062…069/072…080 ▢ · Lernen (Rest): Regionen-Missionen, Streak fürs Länderlernen,
+  Wochenziel, Fehler-Wiederholung, gemischtes Prüfungsformat, Zeitmodus, Duell/Familienquiz.
 - AT-081…100 ▢ · Daten/Verbindung: kuratierte Zusatzfakten (Sprache/Währung/Vorwahl/
   Zeitzone), Landesflaggen-Beschreibung, bekannte Wahrzeichen (Text), OS-Anbindung
   (Notiz/Universum-Knoten je Land), Atlas-Missionen im Missionskatalog, Länder im
