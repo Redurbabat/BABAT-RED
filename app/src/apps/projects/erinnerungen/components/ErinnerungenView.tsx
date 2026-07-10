@@ -79,7 +79,8 @@ export function ErinnerungenView({ showToast }: ErinnerungenViewProps) {
                   <div style={{ fontWeight: 700 }}>{e.text}</div>
                   <div style={{ fontSize: 12, opacity: 0.7 }}>
                     {ueberfaellig ? "⚠️ Überfällig! " : ""}
-                    {dt.toLocaleDateString("de-DE")} um {dt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}
+                    {/* 500er #495: einheitlich de-CH (dd.mm.yyyy) wie im Rest der App */}
+                    {dt.toLocaleDateString("de-CH")} um {dt.toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}
                     {e.repeat !== "einmal" ? ` · ${e.repeat}` : ""}
                   </div>
                 </div>

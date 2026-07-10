@@ -136,6 +136,26 @@ async function main() {
   });
   check(korbOk, "W1 #220: gelöschte Notiz liegt im Papierkorb");
 
+  /* ===== TQ-W10: Route-Preload ===== */
+  // W10 #458: Hover über die Lexis-Nav lädt den Lexis-Chunk vor (vor dem Klick).
+  // In der Learning-Domäne (aber nicht auf Lexis) zeigt die Section-Nav alle Module.
+  await pg.setViewportSize({ width: 1280, height: 900 });
+  await pg.goto(`${base}#/learning/recall`, { waitUntil: "load" });
+  await pg.waitForTimeout(1600);
+  const lexisRequests = [];
+  const onReq = (r) => { if (/LexisView/.test(r.url())) lexisRequests.push(r.url()); };
+  pg.on("request", onReq);
+  const lexisNav = pg.locator('.red-section-item', { hasText: "Sprachen" }).first();
+  const navDa = await lexisNav.count();
+  if (navDa) {
+    await lexisNav.hover();
+    await pg.waitForTimeout(900);
+    check(lexisRequests.length > 0, "W10 #458: Nav-Hover (Sprachen) lädt Lexis-Chunk vor (vor Klick)");
+  } else {
+    check(false, `W10 #458: Sprachen-Nav-Eintrag nicht gefunden (section-items: ${await pg.locator('.red-section-item').count()})`);
+  }
+  pg.off("request", onReq);
+
   /* ===== TQ-W9: Perf / Design ===== */
   // W9 #464: Offline-Banner erscheint bei offline, verschwindet bei online
   await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });

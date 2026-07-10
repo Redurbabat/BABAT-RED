@@ -7,6 +7,7 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
+import { preloadTab } from "../registry/moduleRegistry";
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
 import { leseFavoriten } from "../settings/favoriten";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
@@ -232,6 +233,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                   className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
                   aria-current={item.tab === activeTab ? "page" : undefined}
                   onClick={() => onNavigate(item.tab)}
+                  onMouseEnter={() => preloadTab(item.tab)}
+                  onFocus={() => preloadTab(item.tab)}
                   title={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
                 >
                   <span>{item.icon}</span>

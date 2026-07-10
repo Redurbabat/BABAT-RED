@@ -500,7 +500,7 @@
 455. 🏗 Web-Worker für editDistance-Massenläufe (Reader-Quote bei Riesentexten)
 456. ⚡ Canvas devicePixelRatio-Audit (alle Welten scharf auf Retina) ✅teilweise
 457. ⚡ Chunk-Analyse-Skript in tools/ (größte Module listen) ✅ TQ-W3 (tools/perf/chunk-analyse.mjs)
-458. 🏗 Route-Preload: Hover über Nav lädt lazy-Chunk vor
+458. 🏗 Route-Preload: Hover über Nav lädt lazy-Chunk vor ✅ TQ-W10 (preloadTab für die schwersten Chunks Lexis/Flashcards/Kalender/Atlas, onMouseEnter/onFocus)
 459. ⚡ prefers-reduced-motion: Audit-Liste abarbeiten (alle Animationen)
 460. ⚡ Kontrast-Audit der Chips (WCAG AA) — 3 schwächste fixen ✅ TQ-W8 (--wow-muted angehoben + prefers-contrast-Boost)
 461. 🏗 Vollständige Tastatur-Bedienung im Lern-Graph (Pfeile zwischen Knoten) ✅ TQ-W9 (Pfeiltasten-Roving im Knoten-Raster)
@@ -539,7 +539,7 @@
 492. ⚡ Zahlen-Animationen (CountUp) bei Statistiken — dezent, reduced-motion-safe ✅ TQ-W8 (components/CountUp, StatCard + Universum-Hero)
 493. 🏗 Wochenfilm: Titelbild-Generator (Canvas-Poster der Woche)
 494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅ TQ-W4 (TiltCard: hover+fine-pointer-Guard — Touch bekam klebende Kipp-Zustände)
-495. ⚡ Konsistenz-Pass: EIN Datumsformat überall (dd.mm.yyyy)
+495. ⚡ Konsistenz-Pass: EIN Datumsformat überall (dd.mm.yyyy) ✅ TQ-W10 (de-DE-Ausreißer in Erinnerungen auf de-CH; Rest nutzt bereits fmtDate/de-CH)
 496. 🏗 Bereichs-Cover: jedes Modul optional mit Farbverlauf-Header
 497. ⚡ Dark/Light-Sync mit System optional (heute manuell?)
 498. ⚡ App-Icon-Varianten (PWA: 3 Icons zur Wahl, manifest-Alternativen)
