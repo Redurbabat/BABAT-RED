@@ -27,7 +27,8 @@ export function RedPuzzle({ onNavigate }: {
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
       <div style={{ position: "relative", maxWidth: 760, margin: "0 auto", padding: "4px 2px 24px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 4 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 4 }} role="img"
+          aria-label={`System-Gesundheit ${diag.gesundheit} Prozent, ${diag.geprueft} Objekte geprüft`}>
           <GlowRing value={diag.gesundheit} size={58} color={AKZENT} />
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🧩 RED Puzzle</h1>

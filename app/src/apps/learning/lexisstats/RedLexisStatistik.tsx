@@ -66,6 +66,19 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
           </div>
         </div>
 
+        {/* kuratiert (REGEL 36.3): bei 0 Wörtern EINE klare Aktion statt leerer Diagramme */}
+        {s.gesamt === 0 ? (
+          <div className="wow-card" style={{ padding: 28, textAlign: "center", marginTop: 8 }} data-e2e="stats-leer">
+            <div style={{ fontSize: 40 }}>📊</div>
+            <h2 style={{ marginTop: 8 }}>Noch keine Statistik</h2>
+            <p style={{ opacity: 0.7, fontSize: 14 }}>
+              Sobald du in RED Lexis Wörter lernst, wächst hier dein Fortschritt —
+              Streak, Karteikasten, Lern-Jahr und mehr.
+            </p>
+            <button onClick={() => onNavigate("lexis")} style={{ fontWeight: 600 }}>🗣 In RED Lexis starten</button>
+          </div>
+        ) : (
+        <>
         {/* LX-041: Wochenziel — geübte Wörter diese Woche vs. selbst gesetztes Ziel */}
         <div className="wow-card" style={{ padding: 12, marginBottom: 12, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} data-e2e="wochenziel">
           <b style={{ fontSize: 12.5 }}>🎯 Wochenziel</b>
@@ -203,10 +216,7 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
           </div>
         )}
 
-        {s.gesamt === 0 && (
-          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
-            Noch keine Wörter in dieser Sprache — starte in RED Lexis, dann wächst hier deine Statistik.
-          </div>
+        </>
         )}
       </div>
     </div>

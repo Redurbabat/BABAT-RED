@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 110
+## Zähler: 113
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -115,3 +115,6 @@
 108. TL-W17 · kuratiert · Auto-Karten: Ziel-Fach wählbar — behebt „verwaiste Karten" (leerer fachId) in RED Puzzle
 109. TL-W17 · kuratiert · Auto-Karten: offen-State selbstheilend (kein Verweis auf verschwundene Gruppe), aria-expanded, Leerzustand-CTA, AKZENT-Konstante
 110. TL-W17 · kuratiert · Lernstoff: Ziel-Fach für erzeugte Karten (kein Orphan mehr) + aria-labels an Textarea/Titel
+111. TL-W18 · kuratiert · Lexis-Statistik: bei 0 Wörtern EINE klare Aktion (CTA „In RED Lexis starten") statt leerer Diagramme (REGEL 36.3)
+112. TL-W18 · kuratiert · Challenges: aria-pressed an „Heute abhaken" + aria-labels an Titel-Input und Dauer-Select (A11y)
+113. TL-W18 · kuratiert · Puzzle: Gesundheits-Ring als role=img mit sprechendem aria-label (Screenreader)

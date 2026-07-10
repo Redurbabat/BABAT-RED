@@ -30,7 +30,8 @@ function Karte({ s, onCheck, onEnd, onDelete }: {
           </div>
         </div>
         {!s.vorbei && (
-          <button className="wow-btn" onClick={onCheck} style={s.heuteAbgehakt ? { opacity: 0.75 } : { borderColor: AKZENT }}>
+          <button className="wow-btn" onClick={onCheck} aria-pressed={s.heuteAbgehakt}
+            style={s.heuteAbgehakt ? { opacity: 0.75 } : { borderColor: AKZENT }}>
             {s.heuteAbgehakt ? "✅ Heute erledigt" : "⬜ Heute abhaken"}
           </button>
         )}
@@ -77,8 +78,9 @@ export function RedChallenges({ showToast }: { showToast: (m: string) => void })
             ))}
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <input placeholder="Eigene Challenge …" value={titel} onChange={(e) => setTitel(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
-            <select value={tage} onChange={(e) => setTage(Number(e.target.value))}>
+            <input placeholder="Eigene Challenge …" value={titel} onChange={(e) => setTitel(e.target.value)}
+              aria-label="Titel der eigenen Challenge" style={{ flex: 1, minWidth: 160 }} />
+            <select value={tage} onChange={(e) => setTage(Number(e.target.value))} aria-label="Dauer in Tagen">
               {[30, 60, 100].map((n) => <option key={n} value={n}>{n} Tage</option>)}
             </select>
             <button className="wow-btn" onClick={() => titel.trim() ? starten(titel, "🏁", tage) : showToast("Titel fehlt")}>▶ Starten</button>
