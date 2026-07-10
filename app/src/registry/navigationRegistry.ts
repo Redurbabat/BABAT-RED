@@ -1,6 +1,7 @@
 import type { TabId } from "../app/redOsSpaces";
 import type { DB } from "../database/schema";
 import { heutePlan } from "../apps/learning/lexis/services/LexisService";
+import { iso } from "../utils/date";
 
 /* ============================================================
  * 🧭 Navigations-Registry — die 11 Haupt-Domänen der obersten Ebene.
@@ -65,7 +66,9 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "learning", label: "Übersicht", icon: "🎓" },
       { tab: "lernheute", label: "Heute", icon: "🌅", badge: (db) => heutePlan(db).wdh.length },
-      { tab: "schuleelektro", label: "Schule & Elektro", icon: "🏫" },
+      { tab: "schuleelektro", label: "Schule & Elektro", icon: "🏫",
+        /* 500er #172: fällige, offene Hausaufgaben als Badge (lokale Tagesgrenze) */
+        badge: (db) => (db.hausaufgaben || []).filter((h) => !h.done && h.faellig && h.faellig <= iso(new Date())).length },
       { tab: "sprachen", label: "Sprachen", icon: "🗣" },
       { tab: "lernwerkstatt", label: "Werkstatt & Statistik", icon: "🛠" },
       { tab: "lernen", label: "Lernen", icon: "📖", versteckt: true },

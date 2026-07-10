@@ -170,18 +170,18 @@
 
 ## G · Schule & Prüfungen (151–175)
 151. ⚡ Prüfungs-Countdown auch als Dashboard-Widget
-152. ⚡ Noten-Ziel je Fach (Soll vs Ist-Schnitt farbig)
+152. ⚡ Noten-Ziel je Fach (Soll vs Ist-Schnitt farbig) ✅ W19
 153. 🏗 Lernplan-Generator: Tage bis Prüfung × Kartenzahl → Tagespensum
 154. ⚡ Hausaufgaben: wiederkehrende (jede Woche Mathe) als Vorlage
 155. ⚡ Stundenplan: aktueller Tag hervorgehoben + „Jetzt"-Linie
 156. 🏗 Fach-Farben konsistent in Kalender/Karten/Prüfungen durchziehen
-157. ⚡ Prüfung → direkt zugehörige Karten-Session starten (fachId-Filter)
-158. ⚡ Notenrechner: „Was brauche ich für die 5?" (Zielnote-Rechner)
+157. ⚡ Prüfung → direkt zugehörige Karten-Session starten (fachId-Filter) ✅ W19
+158. ⚡ Notenrechner: „Was brauche ich für die 5?" (Zielnote-Rechner) ✅ existiert (Wunschnoten-Rechner im Fach-Detail)
 159. 🏗 Abwesenheits-Tracker (verpasste Lektionen je Fach)
 160. ⚡ Semester-Archiv: alte Semester einklappen statt mischen
 161. ⚡ Prüfungs-Ergebnis nachtragen erinnert automatisch (Erinnerung +1 Tag)
 162. 🏗 Lernstoff-Kapitel als Graph-Knoten (tests-Kanten, Muster LX-014)
-163. ⚡ Karten je Fach zählen in Fach-Kachel
+163. ⚡ Karten je Fach zählen in Fach-Kachel ✅ W19
 164. ⚡ ICS-Export der Prüfungen (ladeIcsHerunter existiert)
 165. 🏗 Eltern/Lehrer-Report: Monats-PDF light (md-Export)
 166. ⚡ Pruefungscoach: letzte Quote je Fach anzeigen
@@ -190,7 +190,7 @@
 169. ⚡ Klausur-Simulation: n Zufallskarten unter Zeit (exam existiert → verlinken)
 170. ⚡ Fach-Icon-Auswahl
 171. 🔮 Berufsschul-NIN-Modul: offizielle Lernziele als Seed-Paket kuratieren
-172. ⚡ Hausaufgaben-Fällig-Badge in Nav (badge?-Muster)
+172. ⚡ Hausaufgaben-Fällig-Badge in Nav (badge?-Muster) ✅ W19
 173. 🏗 Wochen-Review Schule: was lief, was steht an (So-Karte)
 174. ⚡ Prüfungen: Gewichtung sichtbar im Schnitt-Tooltip
 175. ⚡ Noten-Import CSV (Zeugnis abtippen erspart)

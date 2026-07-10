@@ -5,6 +5,14 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 19 „Schule" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🎯 Soll vs. Ist an der Fach-Kachel:** Wunschnote farbig neben dem Schnitt —
+  grün wenn erreicht, rot mit Abstand („Ziel 5 (−0.50)").
+- **🃏 Karten-Zähler je Fach** direkt in der Kachel.
+- **✏️ Prüfung → „Jetzt üben":** startet RED Recall mit vorgewähltem Fach-Filter.
+- **📓 Hausaufgaben-Badge** an „Schule & Elektro" in der Navigation (fällige, offene).
+
 ## 500er-Welle 18 „Look & Personalisierung" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🎨 Eigene Akzentfarbe** per Farbwähler (Look-Panel → Feinschliff) — gilt

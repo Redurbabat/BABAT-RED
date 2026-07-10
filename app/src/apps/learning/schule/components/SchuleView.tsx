@@ -148,14 +148,25 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
         {db.faecher.length === 0 && <p>Noch keine Fächer.</p>}
         {db.faecher.map((fach) => {
           const avg = fachSchnitt(fach);
+          // 500er #152: Soll (Wunschnote) vs Ist farbig; #163: Karten je Fach
+          const ziel = parseFloat(fach.wunschnote) || null;
+          const karten = db.flashcards.filter((c) => c.fachId === fach.id).length;
           return (
             <div
               key={fach.id}
               onClick={() => onOpen(fach.id)}
-              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 12, borderRadius: 10, background: "var(--panel-2)", borderLeft: `6px solid ${fach.color}`, cursor: "pointer" }}
+              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", padding: 12, borderRadius: 10, background: "var(--panel-2)", borderLeft: `6px solid ${fach.color}`, cursor: "pointer" }}
             >
               <strong>{fach.name}</strong>
-              <span>{fach.noten.length > 0 ? `Ø ${avg.toFixed(2)} (${fach.noten.length} Noten)` : "Keine Noten"}</span>
+              <span style={{ fontSize: 13 }}>
+                {fach.noten.length > 0 ? `Ø ${avg.toFixed(2)} (${fach.noten.length} Noten)` : "Keine Noten"}
+                {ziel !== null && fach.noten.length > 0 && (
+                  <span style={{ color: avg >= ziel ? "#3fb950" : "#f87171", fontWeight: 700 }} data-e2e="fach-ziel">
+                    {" "}· Ziel {ziel} {avg >= ziel ? "✓" : `(−${(ziel - avg).toFixed(2)})`}
+                  </span>
+                )}
+                {karten > 0 && <span style={{ opacity: 0.6 }} data-e2e="fach-karten"> · 🃏 {karten}</span>}
+              </span>
             </div>
           );
         })}

@@ -58,6 +58,14 @@ export function RedRecall({ showToast, onNavigate }: {
   const faecher = db.faecher || [];
   const fachName = (id: string) => faecher.find((f) => f.id === id)?.name || "Ohne Fach";
 
+  // 500er #157: von einer Prüfung aus gestartet? → Fach-Filter vorbelegen.
+  useEffect(() => {
+    try {
+      const f = sessionStorage.getItem("redOs.recallFach");
+      if (f) { setFachFilter(f); sessionStorage.removeItem("redOs.recallFach"); }
+    } catch { /* egal */ }
+  }, []);
+
   // 🔧 Debug-Handle (Muster wie __uniGraph) — nur für E2E/FSRS-Sanity.
   useEffect(() => {
     (window as unknown as { __redRecall?: unknown }).__redRecall = {

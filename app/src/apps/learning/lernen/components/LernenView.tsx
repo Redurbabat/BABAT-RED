@@ -35,7 +35,7 @@ const panelTitle: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: 
 
 type Modus = "dashboard" | "wiederholen" | "quiz";
 
-export function LernenView({ showToast }: { showToast: (msg: string) => void }) {
+export function LernenView({ showToast, onNavigate }: { showToast: (msg: string) => void; onNavigate?: (tab: string) => void }) {
   const [db, update] = useDB();
   const [modus, setModus] = useState<Modus>("dashboard");
   const [quizFach, setQuizFach] = useState<string>("");
@@ -134,8 +134,18 @@ export function LernenView({ showToast }: { showToast: (msg: string) => void }) 
                   {p.inTagen === 0 ? "Heute!" : p.inTagen === 1 ? "Morgen" : `in ${p.inTagen} Tagen`}
                 </b>
               </div>
-              <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 2, display: "flex", gap: 8, alignItems: "center" }}>
                 {p.kartenImFach ? `${p.faelligImFach}/${p.kartenImFach} Karten fällig` : "⚠️ Noch keine Karten in diesem Fach"}
+                {/* 500er #157: direkt die passende Karten-Session starten (Recall mit Fach-Filter) */}
+                {p.kartenImFach > 0 && onNavigate && (
+                  <button data-e2e="pruefung-ueben" style={{ fontSize: 11, padding: "1px 8px" }}
+                    onClick={() => {
+                      try { sessionStorage.setItem("redOs.recallFach", p.fachId); } catch { /* egal */ }
+                      onNavigate("recall");
+                    }}>
+                    🃏 Jetzt üben
+                  </button>
+                )}
               </div>
             </div>
           )) : (
