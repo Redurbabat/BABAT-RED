@@ -1169,6 +1169,9 @@ export interface FinWiederkehrend {
   aktiv: boolean;
   /** "YYYY-MM" der letzten Verbuchung — verhindert Doppel-Buchung im Monat. */
   letzteBuchungYm?: string;
+  /** Abo-Radar (500er #262): Datum, bis zu dem gekündigt werden kann —
+   * optional/additiv; RED warnt 30 Tage vorher. */
+  kuendigungBis?: string;
 }
 
 /** Echtes Darlehen mit Zins/Tilgungsplan (im Unterschied zu Schuld = private
@@ -1182,6 +1185,9 @@ export interface Kredit {
   laufzeitMonate: number;
   startDatum: string;
   archiviert?: boolean;
+  /** Sondertilgungen (500er #264) — optional/additiv; fließen in den
+   * Tilgungsplan ein (Restschuld sinkt ab dem Tilgungs-Monat). */
+  sondertilgungen?: { datum: string; betrag: number }[];
 }
 
 export interface SparZiel {

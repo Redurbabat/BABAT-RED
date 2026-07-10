@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 18 / 400
+## Zähler: 24 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -49,3 +49,16 @@
 | 267 | Einnahmen-vs-Ausgaben-Balken (Jahresansicht) | `jahresEinAus()` + Umschalter im Jahresvergleich |
 | 268 | Bargeld-Zählhilfe | Neue Komponente `BargeldZaehler.tsx` (CHF-Noten/Münzen), Abgleich mit Bar-Konto-Saldo |
 | 270 | Familien-Split „geteilt /2" | Schema additiv `FinanzEintrag.geteilt?`; Checkbox + ½-Anteil-Anzeige. Annahme: reine Anzeige, Aggregation bleibt voller Betrag |
+
+### TA-W4 — Finanzen: Kredite, Abos, Ritual & KI-Transparenz (6 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 259 | Monats-Abschluss-Ritual → Notiz | Button in FinanzAnalyse schreibt Monats-Zusammenfassung als Brain-Notiz (#finanzen #monatsabschluss) |
+| 262 | Abo-Radar Kündigungsfristen | Schema additiv `FinWiederkehrend.kuendigungBis?`; ✂️-Editor, 30-Tage-Warnung `kuendigungenBald()`, 1-Klick-Erinnerung (addErinnerung) |
+| 264 | Kredit-Sondertilgung | Schema additiv `Kredit.sondertilgungen?`; Plan rechnet Sondertilgung ein (endet früher), `gesamtzinsen` jetzt planbasiert |
+| 271 | MINT-Kontext-Chips | Chip-Reihe „📤 Das geht raus" aus baueFinanzKontext-Zeilen + 🔒-nie-Chip |
+| 272 | Investitionen nachführen | Neuer `InvestitionenService` + `InvestitionenPanel` (Einstand vs. aktuell, Kurs manuell — bewusst ohne Live-Kurse) |
+| 275 | Was-wäre-wenn-Slider | SparzielTracker: ±50-CHF-Slider → Zieldaten live (nur Rechnung) |
+
+Bereich K damit komplett: #273 (CSV-Regeln teilen) bleibt 🔮 Future (Entscheid).

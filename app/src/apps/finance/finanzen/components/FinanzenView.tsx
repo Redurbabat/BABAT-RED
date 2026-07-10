@@ -9,6 +9,7 @@ import { FinanzStatistik } from "./FinanzStatistik";
 import { FinanzAiAnalyse } from "./FinanzAiAnalyse";
 import { KontenManager } from "./KontenManager";
 import { BargeldZaehler } from "./BargeldZaehler";
+import { InvestitionenPanel } from "./InvestitionenPanel";
 import { CsvImport } from "./CsvImport";
 import { FinanzExport } from "./FinanzExport";
 import { WiederkehrendManager } from "./WiederkehrendManager";
@@ -90,6 +91,7 @@ export function FinanzenView() {
         <>
           <VermoegenPanel />
           <KontenManager showToast={showToast} />
+          <InvestitionenPanel />
           <BargeldZaehler />
         </>
       )}

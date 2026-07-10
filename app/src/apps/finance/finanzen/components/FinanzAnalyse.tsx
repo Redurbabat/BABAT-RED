@@ -3,6 +3,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { formatCHF } from "../../../../utils/format";
 import { fmtDate, iso } from "../../../../utils/date";
 import { kategorienAnalyse, monatsBericht, monatsTrend, verfuegbareMonate, toggleKategorieFix, fixVariabelSplit } from "../services/FinanzenService";
+import { neueNotiz } from "../../../brain/wissen/services/WissenService";
 
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 
@@ -23,6 +24,23 @@ export function FinanzAnalyse() {
   const budget = db.finanzen.budget || 0;
   const fixKats = db.finanzen.kategorienFix || {};
   const { fix, variabel } = fixVariabelSplit(eintraege, fixKats, monat);
+  const [abschlussStatus, setAbschlussStatus] = useState("");
+
+  /** Monats-Abschluss-Ritual (500er #259): Zusammenfassung als Notiz sichern. */
+  function monatAbschliessen() {
+    const zeilen = [
+      `Einnahmen: +${formatCHF(bericht.einnahmen)} · Ausgaben: −${formatCHF(bericht.ausgaben)} · Bilanz: ${bericht.bilanz >= 0 ? "+" : ""}${formatCHF(bericht.bilanz)} (${bericht.anzahl} Buchungen)`,
+      fix + variabel > 0 ? `Fixkosten ${formatCHF(fix)} · Variabel ${formatCHF(variabel)}` : "",
+      analyse.length ? `Top-Kategorien: ${analyse.slice(0, 5).map((k) => `${k.kat} ${formatCHF(k.summe)} (${k.anteil}%)`).join(" · ")}` : "",
+      bericht.groessteAusgabe ? `Größte Ausgabe: ${formatCHF(bericht.groessteAusgabe.betrag)} (${bericht.groessteAusgabe.kat}${bericht.groessteAusgabe.note ? ` · ${bericht.groessteAusgabe.note}` : ""})` : "",
+      "",
+      "Meine Notizen zum Monat:",
+      "- ",
+    ].filter((z) => z !== "");
+    const { mutator } = neueNotiz(`💰 Monatsabschluss ${monatLabel(monat)}`, "inbox", `#finanzen #monatsabschluss\n\n${zeilen.join("\n")}`);
+    update(mutator);
+    setAbschlussStatus(`✅ Notiz "Monatsabschluss ${monatLabel(monat)}" erstellt (Brain → Inbox).`);
+  }
 
   return (
     <div className="panel">
@@ -134,6 +152,16 @@ export function FinanzAnalyse() {
         </div>
       ) : (
         <div style={{ color: "var(--muted-c)", fontSize: 13 }}>Keine Ausgaben in diesem Monat.</div>
+      )}
+
+      {/* Monats-Abschluss-Ritual (500er #259) */}
+      {bericht.anzahl > 0 && (
+        <div style={{ marginTop: 14, borderTop: "1px solid var(--border-c)", paddingTop: 10, fontSize: 12.5 }}>
+          <button onClick={monatAbschliessen} title="Zusammenfassung dieses Monats als Notiz ins Brain schreiben">
+            🗓 Monat abschließen → Notiz
+          </button>
+          {abschlussStatus && <span style={{ color: "#3fb950", marginLeft: 8 }}>{abschlussStatus}</span>}
+        </div>
       )}
 
       <MonatsVerlauf />

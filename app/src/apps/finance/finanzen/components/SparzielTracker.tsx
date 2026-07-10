@@ -14,8 +14,11 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
   const [ziel, setZiel] = useState("");
   const [monatlich, setMonatlich] = useState("");
   const [emoji, setEmoji] = useState("");
+  // Was-wäre-wenn (500er #275): Sparrate ±50 → Zieldaten live
+  const [delta, setDelta] = useState(0);
 
   const sparZiele = db.finanzenExtra.sparZiele || [];
+  const mitPlan = sparZiele.filter((z) => z.monatlich && z.aktuell < z.ziel);
 
   function handleAdd() {
     const z = parseFloat(ziel);
@@ -111,6 +114,37 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
           </div>
         );
       })}
+      {mitPlan.length > 0 && (
+        <div style={{ margin: "4px 0 12px", padding: "8px 10px", borderRadius: 10, background: "var(--panel-2)", fontSize: 12.5 }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span>🔮 Was wäre wenn: Sparrate {delta >= 0 ? "+" : ""}{delta} CHF/Monat</span>
+            <input
+              type="range"
+              min="-50"
+              max="50"
+              step="10"
+              value={delta}
+              onChange={(e) => setDelta(parseInt(e.target.value, 10))}
+              style={{ flex: 1, minWidth: 120 }}
+              aria-label="Sparrate anpassen (Was-wäre-wenn)"
+            />
+          </label>
+          {delta !== 0 && (
+            <div style={{ marginTop: 4, color: "var(--muted-c)" }}>
+              {mitPlan.map((z) => {
+                const neu = Math.max(1, (z.monatlich || 0) + delta);
+                const label = prognoseLabel({ ...z, monatlich: neu });
+                return (
+                  <div key={z.id}>
+                    {z.emoji ? `${z.emoji} ` : ""}{z.name}: bei {formatCHF(neu)}/Mt fertig ≈ <strong style={{ color: "var(--text-c)" }}>{label ?? "—"}</strong>
+                  </div>
+                );
+              })}
+              <div style={{ fontSize: 11, marginTop: 2 }}>Nur Rechnung — der Sparplan bleibt unverändert.</div>
+            </div>
+          )}
+        </div>
+      )}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input
           placeholder="🏝"

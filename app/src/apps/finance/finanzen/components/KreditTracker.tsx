@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { useToast } from "../../../../hooks/useToast";
 import { formatCHF } from "../../../../utils/format";
+import { iso } from "../../../../utils/date";
 import {
   kredite, addKredit, deleteKredit, toggleArchiviert,
   monatsrate, restschuldAktuell, verstricheneMonate, gesamtzinsen, tilgungsplan,
+  addSondertilgung, sondertilgungSumme,
 } from "../services/KreditService";
 
 interface KreditTrackerProps {
@@ -39,6 +41,15 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
   function handleDelete(id: string) {
     if (!window.confirm("Kredit endgültig löschen?")) return;
     update(deleteKredit(id));
+  }
+
+  // Sondertilgung (500er #264): Betrag erfragen, Plan rechnet automatisch neu.
+  function handleSondertilgung(id: string, kName: string) {
+    const input = window.prompt(`Sondertilgung für "${kName}" in CHF (heute, ${iso(new Date())}):`, "1000");
+    const b = parseFloat(input || "0");
+    if (!(b > 0)) return;
+    update(addSondertilgung(id, b, iso(new Date())));
+    showToast(`✅ Sondertilgung ${formatCHF(b)} erfasst — Tilgungsplan neu gerechnet.`);
   }
 
   return (
@@ -81,6 +92,7 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
                     Restschuld <strong style={{ color: "var(--text-c)" }}>{formatCHF(rest)}</strong> von {formatCHF(k.betrag)}
                     {" · "}Rate {formatCHF(rate)}/Monat{" · "}{k.zinssatzProzent}% Zins
                     {" · "}Zinskosten gesamt {formatCHF(gesamtzinsen(k))}
+                    {sondertilgungSumme(k) > 0 && <> · 💪 Sondertilgungen {formatCHF(sondertilgungSumme(k))}</>}
                   </div>
                   <div style={{ background: "#e5e4e7", borderRadius: 99, height: 8, marginBottom: 6 }}>
                     <div style={{ background: pct >= 100 ? "#22c55e" : "#962fbf", width: `${pct}%`, height: 8, borderRadius: 99 }} />
@@ -90,6 +102,9 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
                   </div>
                   <button onClick={() => setPlanOffen(zeigePlan ? null : k.id)} style={{ fontSize: 12, marginTop: 6 }}>
                     {zeigePlan ? "▾" : "▸"} Tilgungsplan
+                  </button>{" "}
+                  <button onClick={() => handleSondertilgung(k.id, k.name)} style={{ fontSize: 12, marginTop: 6 }} title="Außerplanmäßig tilgen — verkürzt die Laufzeit">
+                    💪 Sondertilgung
                   </button>
                   {zeigePlan && (
                     <div style={{ maxHeight: 220, overflowY: "auto", border: "1px solid var(--border-c)", borderRadius: 8, marginTop: 6 }}>

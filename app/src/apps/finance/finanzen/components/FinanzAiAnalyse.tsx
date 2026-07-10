@@ -57,6 +57,22 @@ export function FinanzAiAnalyse({ showToast }: FinanzAiAnalyseProps) {
             </button>
           </div>
 
+          {/* Transparenz-Chips (500er #271): welche Daten-Blöcke gehen an die KI? */}
+          <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 10 }}>
+            <span style={{ fontSize: 11, color: "var(--muted-c)", alignSelf: "center" }}>📤 Das geht raus:</span>
+            {baueFinanzKontext(db).split("\n").map((zeile) => {
+              const label = zeile.split(":")[0].replace(/ \d{4}-\d{2}$/, "").slice(0, 28);
+              return label ? (
+                <span key={label} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 99, background: "var(--panel-2)", color: "var(--muted-c)" }}>
+                  {label}
+                </span>
+              ) : null;
+            })}
+            <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 99, background: "var(--panel-2)", color: "#3fb950" }}>
+              🔒 nie: Tresor · Tagebuch · Namen
+            </span>
+          </div>
+
           {zeigeKontext && (
             <pre style={{ fontSize: 11, color: "var(--muted-c)", whiteSpace: "pre-wrap", background: "var(--panel-2)", padding: 10, borderRadius: 8, marginBottom: 10 }}>
               {baueFinanzKontext(db)}

@@ -90,6 +90,23 @@ export function ueberspringeWiederkehrend(id: string, heute = new Date()) {
   };
 }
 
+/** Abo-Radar (500er #262): Kündigungsfrist-Datum setzen/entfernen. */
+export function setzeKuendigung(id: string, datum: string) {
+  return (db: DB) => {
+    const w = wiederkehrende(db).find((x) => x.id === id);
+    if (w) w.kuendigungBis = datum || undefined;
+  };
+}
+
+/** Posten, deren Kündigungsfrist in ≤ `tage` Tagen abläuft (und noch nicht vorbei ist). */
+export function kuendigungenBald(db: DB, tage = 30, heute = new Date()): FinWiederkehrend[] {
+  const heuteIso = iso(heute);
+  const limit = iso(new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + tage));
+  return wiederkehrende(db).filter(
+    (w) => w.aktiv && w.kuendigungBis && w.kuendigungBis >= heuteIso && w.kuendigungBis <= limit
+  );
+}
+
 /** Monatssumme der aktiven geplanten Posten (Ausgaben minus Einnahmen). */
 export function wiederkehrendMonatssumme(db: DB): { ein: number; aus: number } {
   let ein = 0, aus = 0;

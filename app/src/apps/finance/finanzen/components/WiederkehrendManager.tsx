@@ -2,10 +2,13 @@ import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { useToast } from "../../../../hooks/useToast";
 import { formatCHF } from "../../../../utils/format";
+import { fmtDate, iso } from "../../../../utils/date";
 import {
   wiederkehrende, addWiederkehrend, toggleWiederkehrend, deleteWiederkehrend,
   faelligeWiederkehrende, bucheWiederkehrend, ueberspringeWiederkehrend, wiederkehrendMonatssumme,
+  setzeKuendigung, kuendigungenBald,
 } from "../services/WiederkehrendService";
+import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
 import { konten, KONTO_ICONS } from "../services/KontenService";
 
 interface WiederkehrendManagerProps {
@@ -27,6 +30,8 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
   const alle = wiederkehrende(db);
   const faellige = faelligeWiederkehrende(db);
   const faelligIds = new Set(faellige.map((f) => f.id));
+  // Abo-Radar (500er #262): Kündigungsfristen, die in ≤30 Tagen ablaufen
+  const kuendigungIds = new Set(kuendigungenBald(db).map((k) => k.id));
   const summe = wiederkehrendMonatssumme(db);
   const aktiveKonten = konten(db).filter((k) => !k.archiviert);
 
@@ -82,8 +87,22 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
                   <span style={{ fontSize: 12, color: "var(--muted-c)", marginLeft: 6 }}>
                     {w.kat} · am {w.tagImMonat}.
                     {w.kontoId && <> · {aktiveKonten.find((k) => k.id === w.kontoId)?.name ?? ""}</>}
+                    {w.kuendigungBis && <> · kündbar bis {fmtDate(w.kuendigungBis)}</>}
                   </span>
                   {faellig && <strong style={{ color: "#e8b339", marginLeft: 6, fontSize: 12 }}>⏰ fällig</strong>}
+                  {kuendigungIds.has(w.id) && (
+                    <strong style={{ color: "#e5534b", marginLeft: 6, fontSize: 12 }}>
+                      ✂️ Kündigungsfrist läuft ab{" "}
+                      <button
+                        style={{ fontSize: 11 }}
+                        title="Erinnerung 'kündigen?' am Fristtag anlegen"
+                        onClick={() => {
+                          update(addErinnerung(`✂️ "${w.name}" kündigen? Frist läuft heute ab.`, w.kuendigungBis!, "09:00", "einmal"));
+                          showToast("⏰ Erinnerung zum Fristtag angelegt.");
+                        }}
+                      >→ Erinnerung</button>
+                    </strong>
+                  )}
                 </div>
                 {faellig && <button onClick={() => handleBuchen(w.id, w.name)} style={{ fontWeight: 700 }}>Jetzt buchen</button>}
                 {faellig && (
@@ -92,6 +111,17 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
                     title="Diesen Monat nicht buchen — Posten erscheint erst nächsten Monat wieder"
                   >⏭</button>
                 )}
+                <button
+                  onClick={() => {
+                    const input = window.prompt(
+                      `Kündigungsfrist für "${w.name}" (JJJJ-MM-TT, leer = entfernen):`,
+                      w.kuendigungBis || iso(new Date()),
+                    );
+                    if (input === null) return;
+                    update(setzeKuendigung(w.id, input.trim()));
+                  }}
+                  title="Kündigungsfrist setzen — RED warnt 30 Tage vorher"
+                >✂️</button>
                 <button onClick={() => update(toggleWiederkehrend(w.id))} title={w.aktiv ? "Pausieren" : "Aktivieren"}>{w.aktiv ? "⏸" : "▶"}</button>
                 <button onClick={() => { if (window.confirm(`"${w.name}" löschen? Bereits verbuchte Einträge bleiben.`)) update(deleteWiederkehrend(w.id)); }}>✕</button>
               </div>

@@ -42,20 +42,53 @@ export interface TilgungsZeile {
   restschuld: number;
 }
 
-/** Voller Tilgungsplan über die Laufzeit (Annuitätendarlehen). */
+/** Monats-Nr. (1-basiert) eines Datums relativ zum Kreditstart — für die
+ * Zuordnung von Sondertilgungen im Plan. */
+function monatsNr(kredit: Kredit, datum: string): number {
+  const [sy, sm] = (kredit.startDatum || "").split("-").map(Number);
+  const [y, m] = (datum || "").split("-").map(Number);
+  if (!sy || !sm || !y || !m) return 1;
+  return Math.max(1, (y - sy) * 12 + (m - sm) + 1);
+}
+
+/** Voller Tilgungsplan über die Laufzeit (Annuitätendarlehen). Sondertilgungen
+ * (500er #264) werden im jeweiligen Monat zusätzlich getilgt — die Rate bleibt
+ * gleich, der Kredit ist dafür früher fertig (Plan endet bei Restschuld 0). */
 export function tilgungsplan(kredit: Kredit): TilgungsZeile[] {
   const rate = monatsrate(kredit);
   const r = kredit.zinssatzProzent / 100 / 12;
+  const sonderProMonat = new Map<number, number>();
+  for (const s of kredit.sondertilgungen || []) {
+    if (!(s.betrag > 0)) continue;
+    const nr = monatsNr(kredit, s.datum);
+    sonderProMonat.set(nr, (sonderProMonat.get(nr) || 0) + s.betrag);
+  }
   let rest = kredit.betrag;
   const out: TilgungsZeile[] = [];
-  for (let m = 1; m <= kredit.laufzeitMonate; m++) {
+  for (let m = 1; m <= kredit.laufzeitMonate && rest > 0; m++) {
     const zins = rest * r;
     let tilgung = rate - zins;
     if (m === kredit.laufzeitMonate || tilgung > rest) tilgung = rest; // letzte Rate rundet die Restschuld auf 0
-    rest = Math.max(0, rest - tilgung);
-    out.push({ monat: m, zins: Math.round(zins * 100) / 100, tilgung: Math.round(tilgung * 100) / 100, rate: Math.round((zins + tilgung) * 100) / 100, restschuld: Math.round(rest * 100) / 100 });
+    const sonder = Math.min(sonderProMonat.get(m) || 0, rest - tilgung);
+    rest = Math.max(0, rest - tilgung - sonder);
+    out.push({ monat: m, zins: Math.round(zins * 100) / 100, tilgung: Math.round((tilgung + sonder) * 100) / 100, rate: Math.round((zins + tilgung) * 100) / 100, restschuld: Math.round(rest * 100) / 100 });
   }
   return out;
+}
+
+/** Sondertilgung erfassen (500er #264) — der Tilgungsplan rechnet sie ab dem
+ * betreffenden Monat automatisch ein. */
+export function addSondertilgung(id: string, betrag: number, datum: string) {
+  return (db: DB) => {
+    const k = kredite(db).find((x) => x.id === id);
+    if (!k || !(betrag > 0) || !datum) return;
+    if (!k.sondertilgungen) k.sondertilgungen = [];
+    k.sondertilgungen.push({ datum, betrag });
+  };
+}
+
+export function sondertilgungSumme(kredit: Kredit): number {
+  return (kredit.sondertilgungen || []).reduce((s, x) => s + (x.betrag > 0 ? x.betrag : 0), 0);
 }
 
 /** Verstrichene volle Monate seit Kreditstart, gekappt auf die Laufzeit. */
@@ -78,9 +111,10 @@ export function gesamtRestschuld(alle: Kredit[], heute = new Date()): number {
   return alle.filter((k) => !k.archiviert).reduce((s, k) => s + restschuldAktuell(k, heute), 0);
 }
 
-/** Gesamtzinskosten über die volle Laufzeit — Transparenz-Kennzahl. */
+/** Gesamtzinskosten über die Laufzeit — aus dem Tilgungsplan summiert, damit
+ * Sondertilgungen die Zinskosten korrekt senken. */
 export function gesamtzinsen(kredit: Kredit): number {
-  return Math.round((monatsrate(kredit) * kredit.laufzeitMonate - kredit.betrag) * 100) / 100;
+  return Math.round(tilgungsplan(kredit).reduce((s, z) => s + z.zins, 0) * 100) / 100;
 }
 
 /** "YYYY-MM-DD" um `months` Monate verschieben, Tag-des-Monats geklemmt auf
