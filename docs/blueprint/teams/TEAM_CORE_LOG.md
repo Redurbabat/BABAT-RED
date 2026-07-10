@@ -83,3 +83,16 @@ Kuratiert: R-437 ✅ existiert (PasswordGenerator mit Länge im Tresor).
 (RED-Code-UI braucht echten FS-Ordner → localStorage-Vertrag per E2E, Chips-Logik per Review).
 
 **Zähler: 24/400**
+
+## Welle 6 (TC-W6) — Dashboard: Termin-Parser & Abend-Modus
+
+| # | Verbesserung | Listen-Posten |
+|---|--------------|---------------|
+| 25 | 📅 Termin-Schnellerfassung mit deutschem Datum-Parser (`utils/terminParser.ts`: heute/morgen/übermorgen, Wochentage, 15.7., Uhrzeit nur mit „:"/„Uhr"; konservativ — Unverständliches → Beispiel-Hinweis statt Falsch-Anlage) | A-13 |
+| 26 | 🌙 Morgen-Vorschau ab 18 Uhr im Termine-Widget: „So sieht morgen aus" mit Morgen-Terminen + bis morgen fälligen Karten | A-8 |
+| 27 | 🌙 „Heute geschafft"-Zeile ab 18 Uhr im Heute-Widget (Lexis-Antworten + abgehakte Gewohnheiten, rein abgeleitet) | A-19 |
+
+**Verifikation W6:** `tsc -b` ✅ · `oxlint` ✅ · Build ✅ · E2E-Smoke ✅ · W6-Test 7/7 ✅
+(Abend-Zustand im Test per Date-Override auf 19 Uhr — Datum bleibt echt, Tages-Keys stimmen).
+
+**Zähler: 27/400**

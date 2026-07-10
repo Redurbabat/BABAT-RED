@@ -15,6 +15,7 @@ import { useDB } from "../hooks/useDB";
 import { fmtDate, fmtDateKu, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
 import { computeHome, greeting, timeline } from "../apps/home/home/services/HomeService";
+import { fsrsFaellige } from "../apps/learning/recall/services/FsrsService";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
 import { spaceLiveStatusAlle } from "./spaceLiveStatus";
 import { WasNeuKarte } from "./WasNeuKarte";
@@ -259,10 +260,31 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
             ) : <p style={{ color: "var(--wow-muted)" }}>Keine offenen Hausaufgaben. Sauber. ✨</p>}
           </TiltCard>
         );
-      case "termine":
+      case "termine": {
+        // 🌙 500er #8: abends (ab 18 Uhr) zeigt das Widget, wie MORGEN aussieht.
+        const morgenDatum = new Date();
+        morgenDatum.setDate(morgenDatum.getDate() + 1);
+        const morgen = iso(morgenDatum);
+        const abend = new Date().getHours() >= 18;
+        const morgenTermine = abend ? db.kalender.filter((k) => k.date === morgen) : [];
+        const faelligBisMorgen = abend ? fsrsFaellige(db.flashcards || [], morgen).length : 0;
         return (
           <TiltCard intensity={6} glow={false}>
             <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>📅 Nächste Tage</h3>
+            {abend && (
+              <div data-e2e="morgen-vorschau" style={{ marginBottom: 12, padding: "10px 12px", borderRadius: 12, border: "1px solid rgba(103,232,249,0.3)", background: "rgba(103,232,249,0.07)" }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700 }}>🌙 So sieht morgen aus</div>
+                <div style={{ fontSize: 12, opacity: 0.8, marginTop: 3 }}>
+                  {morgenTermine.length} Termin(e) · {faelligBisMorgen} Karte(n) fällig
+                </div>
+                {morgenTermine.slice(0, 3).map((t) => (
+                  <button key={t.id} className="wow-row tappable" onClick={() => onNavigate("kalender")} style={{ borderRadius: 10, padding: "7px 10px", marginTop: 4 }}>
+                    <span className="wow-row-ico">📅</span>
+                    <span className="wow-row-text"><strong>{t.time ? `${t.time} · ` : ""}{t.title}</strong></span>
+                  </button>
+                ))}
+              </div>
+            )}
             {days.length ? days.map((d) => (
               <div key={d.date} style={{ marginBottom: 10 }}>
                 <small style={{ color: "var(--wow-muted)", fontWeight: 700 }}>{fmtDate(d.date)}</small>
@@ -276,6 +298,7 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
             )) : <p style={{ color: "var(--wow-muted)" }}>Keine Termine in den nächsten Tagen.</p>}
           </TiltCard>
         );
+      }
       case "ceo":
         return <RedCeoConnectHints onOpen={() => onNavigate("ecosystem")} />;
       case "heute":
