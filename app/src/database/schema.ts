@@ -633,6 +633,8 @@ export interface LexisGraphNode {
   ref?: { art: "wort" | "grammatik" | "pruefung"; refId: string };
   /** Ziel-Datum für Lernziel-Knoten (ISO, LX-084, additiv). */
   zielDatum?: string;
+  /** Mastery-Verlauf: letzte 5 Änderungen (500er #119, additiv). */
+  verlauf?: { t: string; m: number }[];
   createdAt: string;
   updatedAt: string;
 }

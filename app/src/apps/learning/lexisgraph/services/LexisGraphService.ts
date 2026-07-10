@@ -68,10 +68,32 @@ export function addNode(n: Omit<LexisGraphNode, "id" | "createdAt" | "updatedAt"
   };
 }
 
+/** 500er #119: Mastery-Änderung im Knoten-Verlauf festhalten (letzte 5). */
+function protokolliereMastery(n: LexisGraphNode, neu: number) {
+  if (neu === n.mastery) return;
+  n.verlauf = [...(Array.isArray(n.verlauf) ? n.verlauf : []), { t: jetzt(), m: neu }].slice(-5);
+}
+
 export function updateNode(id: string, patch: Partial<Omit<LexisGraphNode, "id" | "createdAt">>) {
   return (db: DB) => {
     const n = graphInPlace(db).nodes.find((x) => x.id === id);
-    if (n) Object.assign(n, patch, { updatedAt: jetzt() });
+    if (!n) return;
+    if (patch.mastery !== undefined) protokolliereMastery(n, patch.mastery);
+    Object.assign(n, patch, { updatedAt: jetzt() });
+  };
+}
+
+/** 500er #121: Mastery nur ANHEBEN (Übungs-Quote aus dem Grammatik-Studio
+ * o. ä.) — schlechte Tage senken den Stand nie. */
+export function hebeMastery(id: string, wert: number) {
+  return (db: DB) => {
+    const n = graphInPlace(db).nodes.find((x) => x.id === id);
+    if (!n || n.ref?.art === "wort") return; // Wort-Mastery kommt aus dem SRS
+    const neu = Math.min(100, Math.max(n.mastery ?? 0, Math.round(wert)));
+    if (neu === n.mastery) return;
+    protokolliereMastery(n, neu);
+    n.mastery = neu;
+    n.updatedAt = jetzt();
   };
 }
 
@@ -162,8 +184,14 @@ export function refKnoten(db: DB, refId: string): LexisGraphNode | undefined {
 }
 
 /** LX-013: JSON-Import {nodes, edges} — dedupliziert per id, validiert Grundfelder,
- * verwaiste/zyklische Kanten werden übersprungen. */
-export function importiereGraphJson(text: string): { mutator: (db: DB) => void; anzahl: number } {
+ * verwaiste/zyklische Kanten werden übersprungen.
+ * 500er #116: `konflikte(db)` meldet gleiche id mit anderem Inhalt — die UI
+ * lässt dann je Knoten wählen (behalten oder Import übernehmen). */
+export function importiereGraphJson(text: string): {
+  mutator: (db: DB) => void;
+  anzahl: number;
+  konflikte: (db: DB) => { id: string; eigen: LexisGraphNode; import: LexisGraphNode }[];
+} {
   const roh = JSON.parse(text) as { nodes?: LexisGraphNode[]; edges?: LexisGraphEdge[] };
   const nodes = (Array.isArray(roh.nodes) ? roh.nodes : [])
     .filter((n) => n && typeof n.id === "string" && typeof n.title === "string" && typeof n.type === "string")
@@ -173,6 +201,14 @@ export function importiereGraphJson(text: string): { mutator: (db: DB) => void; 
     .slice(0, 1000);
   return {
     anzahl: nodes.length,
+    konflikte: (db: DB) => {
+      const out: { id: string; eigen: LexisGraphNode; import: LexisGraphNode }[] = [];
+      for (const n of nodes) {
+        const eigen = getNodes(db).find((x) => x.id === n.id);
+        if (eigen && (eigen.title !== n.title || eigen.description !== n.description)) out.push({ id: n.id, eigen, import: n });
+      }
+      return out;
+    },
     mutator: (db: DB) => {
       const g = graphInPlace(db);
       const nIds = new Set(g.nodes.map((n) => n.id));
@@ -203,6 +239,34 @@ export function verknuepfePruefung(p: { id: string; titel: string; date: string 
     }
     if (!g.edges.some((e) => e.from === k!.id && e.to === zielId && e.relation === "tests")) {
       g.edges.push({ id: gid("lge"), from: k.id, to: zielId, relation: "tests", strength: "soft", explanation: `Prüfung „${p.titel}“ prüft dieses Thema` });
+    }
+  };
+}
+
+/** 500er #125: kommende Schul-Prüfungen als Knoten einlesen — je Fach ein
+ * thema-Knoten (deterministische Id `lgn_fach_<fachId>`), je Prüfung ein
+ * pruefung-Knoten mit tests-Kante (find-or-create, idempotent). */
+export function fehlendeSchulPruefungen(db: DB): number {
+  const heute = new Date().toISOString().slice(0, 10);
+  const vorhandene = new Set(getNodes(db).filter((n) => n.ref?.art === "pruefung").map((n) => n.ref!.refId));
+  return (db.pruefungen ?? []).filter((p) => p.date.slice(0, 10) >= heute && !vorhandene.has(p.id)).length;
+}
+export function knotenAusSchulPruefungen() {
+  return (db: DB) => {
+    const g = graphInPlace(db);
+    const heute = new Date().toISOString().slice(0, 10);
+    for (const p of (db.pruefungen ?? []).filter((x) => x.date.slice(0, 10) >= heute)) {
+      const fach = (db.faecher ?? []).find((f) => f.id === p.fachId);
+      const fachKnotenId = "lgn_fach_" + p.fachId;
+      if (!g.nodes.some((n) => n.id === fachKnotenId)) {
+        g.nodes.push({
+          id: fachKnotenId, type: "thema", title: fach?.name ?? "Schulfach",
+          description: "Schulfach aus dem Bereich Schule — Prüfungen hängen hier dran.",
+          language: "schule", level: "—", tags: ["schule"], mastery: 0,
+          createdAt: jetzt(), updatedAt: jetzt(),
+        });
+      }
+      verknuepfePruefung({ id: p.id, titel: p.titel, date: p.date }, fachKnotenId)(db);
     }
   };
 }
@@ -282,6 +346,7 @@ export function wendeVerfallAn(stichtag = Date.now()) {
     for (const n of g.nodes) {
       if (n.ref || !(n.mastery > 0)) continue;
       if (stichtag - new Date(n.updatedAt).getTime() > 30 * 86_400_000) {
+        protokolliereMastery(n, Math.max(0, n.mastery - 10)); // 500er #119
         n.mastery = Math.max(0, n.mastery - 10);
         n.updatedAt = new Date(stichtag).toISOString();
       }

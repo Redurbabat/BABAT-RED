@@ -4,7 +4,7 @@ import type { useToast } from "../../../../hooks/useToast";
 import { GRAMM } from "../data/grammatik";
 import type { GrammThema } from "../data/grammatik";
 import { lexisBonusXp } from "../services/LexisService";
-import { addNode, refKnoten } from "../../lexisgraph/services/LexisGraphService";
+import { addNode, hebeMastery, refKnoten } from "../../lexisgraph/services/LexisGraphService";
 
 /* 📐 Grammatik-Studio (Migration aus dem alten Bereich „Sprachen").
  * WIEDERVERWENDET die kuratierten GRAMM-Daten (eine Quelle!) und bringt
@@ -30,7 +30,10 @@ export function GrammatikStudio({ showToast }: { showToast: ReturnType<typeof us
     if (Object.keys(neu).length === thema.übung.length) {
       const punkte = thema.übung.filter((u, i) => neu[i] === u.r).length;
       update(lexisBonusXp(punkte, "de"));
-      showToast(`📐 ${punkte}/${thema.übung.length} richtig — +${punkte} XP`);
+      // 500er #121: Übungs-Quote hebt die Mastery des Lern-Graph-Knotens (nur anheben)
+      const knoten = refKnoten(db, thema.id);
+      if (knoten) update(hebeMastery(knoten.id, Math.round((punkte / thema.übung.length) * 100)));
+      showToast(`📐 ${punkte}/${thema.übung.length} richtig — +${punkte} XP${knoten ? " · 🕸 Netz aktualisiert" : ""}`);
     } else if (!richtig) {
       showToast(`Richtig wäre: ${thema.übung[frageIdx].a[thema.übung[frageIdx].r]}`);
     }

@@ -6,9 +6,10 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { ModulKopf, PortabelLeiste } from "../../../components/standard/ModulStandard";
 import { ladeHerunter, ladeJsonHerunter } from "../../../utils/portabel";
 import {
-  MEISTER_SCHWELLE, addEdge, addNode, getEdges, getLearningPath, getNextRecommendedNodes,
-  deleteNode, getNodes, getPrerequisites, getUnlockedBy, graphStatistik, importiereGraphJson, masteryVon, pfadMinuten, removeEdge, seedPaket, updateEdge, updateNode, wuerdeZyklusErzeugen,
+  MEISTER_SCHWELLE, addEdge, addNode, fehlendeSchulPruefungen, getEdges, getLearningPath, getNextRecommendedNodes,
+  deleteNode, getNodes, getPrerequisites, getUnlockedBy, graphStatistik, importiereGraphJson, knotenAusSchulPruefungen, masteryVon, pfadMinuten, removeEdge, seedPaket, updateEdge, updateNode, wuerdeZyklusErzeugen,
 } from "./services/LexisGraphService";
+import { starteChallenge } from "../challenges/services/ChallengeService";
 import { hash } from "../../../utils/canvas";
 import { GraphMiniKarte } from "./components/GraphMiniKarte";
 import { GraphQuiz } from "./components/GraphQuiz";
@@ -16,6 +17,7 @@ import { hatVerfallKandidaten, letzterGraphSnapshot, sichereGraphSnapshot, stell
 import { SEED_EDGES, SEED_NODES } from "./data/seedKurmanci";
 import { SEED_DE_EDGES, SEED_DE_NODES } from "./data/seedDeutsch";
 import { SEED_A2_EDGES, SEED_A2_NODES } from "./data/seedKurmanciA2";
+import { SEED_TR_EDGES, SEED_TR_NODES } from "./data/seedTuerkisch";
 import { baueGrammatikSeed } from "./data/seedGrammatik";
 import { leseLexis } from "../lexis/services/LexisService";
 import { PruefungPanel, SchwaechePanel, VorschlaegePanel } from "./components/GraphPanels";
@@ -83,6 +85,8 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
   const [ohneKanten, setOhneKanten] = useState(false);     // 500er #120
   const [verbindeVon, setVerbindeVon] = useState<string | null>(null); // 500er #105
   const [verbindeArt, setVerbindeArt] = useState<LexisGraphRelation>("related_to");
+  // 500er #116: Import-Konflikte (gleiche Id, anderer Inhalt) — Nutzer wählt
+  const [konflikte, setKonflikte] = useState<{ id: string; eigen: LexisGraphNode; import: LexisGraphNode }[]>([]);
 
   // LX-059: sanfter Mastery-Verfall — höchstens 1×/30 Tage je Knoten, nur wenn nötig
   useEffect(() => {
@@ -160,12 +164,24 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           {nodes.some((n) => n.id === "lgn_seed_gespraech") && !nodes.some((n) => n.id.startsWith("lgn_seed_a2_")) && (
             <button className="wow-btn" data-e2e="seed-a2" onClick={() => { update(seedPaket(SEED_A2_NODES, SEED_A2_EDGES)); showToast("🌱 Kurmancî-A2-Netz angebaut (hängt an den A1-Meilensteinen)"); }}>🌱 Kurmancî A2</button>
           )}
+          {/* 500er #110: Türkisch-A1-Startnetz (Muster seedDeutsch) */}
+          {!nodes.some((n) => n.id.startsWith("lgn_seed_tr_")) && (
+            <button className="wow-btn" data-e2e="seed-tr" onClick={() => { update(seedPaket(SEED_TR_NODES, SEED_TR_EDGES)); showToast("🌱 Türkisch-A1-Startnetz eingespielt (Vokalharmonie zuerst!)"); }}>🌱 Türkçe A1</button>
+          )}
           <button className="wow-btn" onClick={() => setNeuOffen(!neuOffen)}>＋ Knoten</button>
           <PortabelLeiste showToast={showToast}
-            onExport={() => { ladeJsonHerunter("red-lern-graph.json", { nodes: getNodes(db), edges: getEdges(db) }); showToast(`${nodes.length} Knoten exportiert`); }}
+            onExport={() => {
+              // 500er #123 (Vorstufe): Export mit Namensfeld + Datum — teilbares Seed-Paket
+              ladeJsonHerunter("red-lern-graph.json", {
+                name: "RED Lern-Graph", exportiertAm: new Date().toISOString().slice(0, 10),
+                nodes: getNodes(db), edges: getEdges(db),
+              });
+              showToast(`${nodes.length} Knoten exportiert`);
+            }}
             onImport={(text) => {
-              const { mutator, anzahl } = importiereGraphJson(text);
+              const { mutator, anzahl, konflikte: findeKonflikte } = importiereGraphJson(text);
               sichereGraphSnapshot(db, "vor Import"); // LX-077
+              setKonflikte(findeKonflikte(db));       // 500er #116: VOR dem Merge ermitteln
               update(mutator);
               setImportRueckgaengig(true);
               return `${anzahl} Knoten importiert (Duplikate/Zyklen übersprungen)`;
@@ -291,6 +307,51 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
               ))}
               {graphStatistik(db).length === 0 && <span style={{ opacity: 0.6 }}>Noch keine Knoten.</span>}
             </div>
+            {/* 500er #114: Seed-Pakete — was ist geladen, was verfügbar */}
+            <div style={{ marginTop: 10, fontSize: 12 }} data-e2e="seed-uebersicht">
+              <b style={{ fontSize: 12 }}>🌱 Seed-Pakete</b>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+                {([
+                  ["Kurmancî A1", (n: LexisGraphNode) => n.id.startsWith("lgn_seed_") && !n.id.startsWith("lgn_seed_de_") && !n.id.startsWith("lgn_seed_a2_") && !n.id.startsWith("lgn_seed_gr_") && !n.id.startsWith("lgn_seed_tr_")],
+                  ["Kurmancî A2", (n: LexisGraphNode) => n.id.startsWith("lgn_seed_a2_")],
+                  ["Deutsch A1", (n: LexisGraphNode) => n.id.startsWith("lgn_seed_de_")],
+                  ["Grammatik de", (n: LexisGraphNode) => n.id.startsWith("lgn_seed_gr_")],
+                  ["Türkçe A1", (n: LexisGraphNode) => n.id.startsWith("lgn_seed_tr_")],
+                ] as [string, (n: LexisGraphNode) => boolean][]).map(([name, passt]) => {
+                  const anz = nodes.filter(passt).length;
+                  return <span key={name} className="wow-chip" style={{ opacity: anz ? 1 : 0.5 }}>{anz ? "✅" : "⬜"} {name}{anz ? ` (${anz})` : " — verfügbar (Knopf oben)"}</span>;
+                })}
+              </div>
+            </div>
+            {/* 500er #125: kommende Schul-Prüfungen als Knoten einlesen */}
+            {fehlendeSchulPruefungen(db) > 0 && (
+              <button className="wow-btn" data-e2e="schule-einlesen" style={{ marginTop: 10 }} onClick={() => {
+                const anz = fehlendeSchulPruefungen(db);
+                update(knotenAusSchulPruefungen());
+                showToast(`🧪 ${anz} Schul-Prüfung${anz === 1 ? "" : "en"} als Knoten eingelesen (je Fach ein Thema)`);
+              }}>🧪 {fehlendeSchulPruefungen(db)} Schul-Prüfungen einlesen</button>
+            )}
+          </div>
+        )}
+
+        {/* 500er #116: Import-Konflikte — Nutzer entscheidet je Knoten */}
+        {konflikte.length > 0 && (
+          <div className="wow-card" style={{ padding: 12, marginBottom: 12, border: "1px solid rgba(251,191,36,0.5)" }} data-e2e="konflikte">
+            <b style={{ fontSize: 12.5 }}>⚖️ {konflikte.length} Import-Konflikt{konflikte.length === 1 ? "" : "e"}</b>
+            <span style={{ fontSize: 11, opacity: 0.6 }}> — gleiche Id, anderer Inhalt. Dein Stand bleibt, bis du übernimmst.</span>
+            {konflikte.map((k) => (
+              <div key={k.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 8, fontSize: 12.5 }}>
+                <span style={{ flex: 1, minWidth: 200 }}>
+                  <b>{k.eigen.title}</b> <span style={{ opacity: 0.55 }}>(deins)</span> ↔ „{k.import.title}“ <span style={{ opacity: 0.55 }}>(Import)</span>
+                </span>
+                <button className="wow-chip" style={{ cursor: "pointer" }} data-e2e="konflikt-uebernehmen" onClick={() => {
+                  update(updateNode(k.id, { title: k.import.title, description: k.import.description, tags: Array.isArray(k.import.tags) ? [...k.import.tags] : [] }));
+                  setKonflikte((alt) => alt.filter((x) => x.id !== k.id));
+                  showToast("⬇️ Import-Fassung übernommen");
+                }}>⬇️ Import übernehmen</button>
+                <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setKonflikte((alt) => alt.filter((x) => x.id !== k.id))}>✓ meins behalten</button>
+              </div>
+            ))}
           </div>
         )}
 
@@ -394,11 +455,26 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
               </div>
             )}
             <MasteryBalken wert={masteryVon(db, aktiv)} />
+            {/* 500er #119: Mastery-Verlauf (letzte 5 Änderungen) */}
+            {(aktiv.verlauf?.length ?? 0) > 1 && (
+              <div style={{ fontSize: 11.5, opacity: 0.65, marginTop: 6 }} data-e2e="mastery-verlauf">
+                📈 Verlauf: {aktiv.verlauf!.map((v, i) => (
+                  <span key={i} title={new Date(v.t).toLocaleDateString("de-CH")}>
+                    {i > 0 ? " → " : ""}{v.m}%
+                  </span>
+                ))}
+              </div>
+            )}
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "10px 0" }}>
               <button className="wow-btn" data-e2e="gelernt" onClick={() => alsGelernt(aktiv)}>✅ Als gelernt markieren</button>
               <button className="wow-btn" data-e2e="pfad-zeigen" onClick={() => setPfadVon(aktiv.id)}>🧭 Lernpfad anzeigen</button>
               {/* 500er #105: Kante per 2-Klick ziehen */}
               <button className="wow-btn" data-e2e="kante-ziehen" onClick={() => { setVerbindeVon(aktiv.id); setAktivId(null); }}>🔗 Kante ziehen</button>
+              {/* 500er #113: Wochen-Sprint als echte Challenge (7 Tage) */}
+              <button className="wow-btn" data-e2e="sprint-starten" onClick={() => {
+                update(starteChallenge(`Sprint: ${aktiv.title}`, "🏁", 7));
+                showToast(`🏁 7-Tage-Sprint gestartet — täglich in den 🏁 Challenges abhaken`);
+              }}>🏁 Wochen-Sprint</button>
               {/* 500er #101: bei Wort-/Grammatik-Referenz direkt zur Quelle springen */}
               {aktiv.ref && aktiv.ref.art !== "pruefung" && (
                 <button className="wow-btn" data-e2e="ref-sprung" onClick={() => {
