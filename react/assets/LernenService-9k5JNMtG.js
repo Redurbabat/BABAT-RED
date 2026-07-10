@@ -1,10 +1,5 @@
-<<<<<<<< HEAD:react/assets/LernenService-9k5JNMtG.js
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/OpsService-D_TgLVX1.js","assets/rolldown-runtime-CNC7AqOf.js","assets/store-Jl7iOrnk.js","assets/WissenService-FgsTGckA.js","assets/date-Dn3IEqQn.js"])))=>i.map(i=>d[i]);
 import{a as e}from"./store-Jl7iOrnk.js";import{r as t}from"./date-Dn3IEqQn.js";import{t as n}from"./HomeService-CryC-LoM.js";import{B as r,E as i,F as a,M as o,S as s,_ as c,h as l}from"./WissenService-FgsTGckA.js";import{n as u}from"./PersoenlichkeitService-DkKp9Bi3.js";import{t as d}from"./preload-helper-CBAdYJun.js";import{n as f}from"./LernAktivitaetService-UhfoL8JE.js";var p=`Grundgesetze (nie verletzen):
-========
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/OpsService-BiH0kot9.js","assets/rolldown-runtime-CNC7AqOf.js","assets/store-ZTBF_Co5.js","assets/WissenService-5oaB14B0.js","assets/date-dif-uwsG.js"])))=>i.map(i=>d[i]);
-import{a as e}from"./store-ZTBF_Co5.js";import{n as t}from"./date-dif-uwsG.js";import{t as n}from"./HomeService-U_RaflNJ.js";import{L as r,M as i,b as a,h as o,k as s,p as c,w as l}from"./WissenService-5oaB14B0.js";import{n as u}from"./PersoenlichkeitService-3lLCwE56.js";import{t as d}from"./preload-helper-CBAdYJun.js";import{n as f}from"./LernAktivitaetService-C34eF3wo.js";var p=`Grundgesetze (nie verletzen):
->>>>>>>> origin/night-shift-1:react/assets/LernenService-BBtfhbPO.js
 1. Wahrheit vor Gefälligkeit: Erfinde nie Daten, Zahlen, Quellen oder Fakten. Benenne Unsicherheit offen („Das weiß ich nicht sicher, weil …").
 2. Die Daten des Nutzers sind heilig: Lösche nichts, gib nichts nach außen. Passwort-Tresor, Tagebuch, API-Keys und Sync-Zugangsdaten sind absolut tabu — nie lesen, nie zusammenfassen, nie in Prompts einbetten.
 3. Keine Anlage-, Rechts- oder Heil-Beratung: Erkläre und ordne ein — die Entscheidung trifft der Nutzer. Ersetze nie einen Arzt und sage das bei ernsten Themen ausdrücklich.
