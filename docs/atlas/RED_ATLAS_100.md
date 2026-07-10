@@ -70,7 +70,9 @@
 - AT-035 ✅ W18 · Länder-Steckbrief als Notiz merken (📝-Button → Markdown-Notiz in Brain/Wissen, dedup-sicher).
 - AT-036 ▢ · Nachbarländer-Kette lernen (Landgrenzen-Graph).
 - AT-037 ✅ W5 · Ranglisten-Panel (Top 10 Bevölkerung/BIP) im Entdecken-Tab.
-- AT-038 ▢ · Sprachen/Währung je Land (zusätzliche kuratierte Fakten).
+- AT-038 ✅ W20 · Sprachen/Währung je Land (kuratierte Zusatzfakten `laenderZusatz.ts`,
+  ~100 Länder, ISO-4217; in Detail-Fakten + Lernkarten + Steckbrief-Notiz; ehrlich: nicht
+  kuratierte Länder zeigen die Felder gar nicht).
 - AT-039 ✅ W8 · Land des Tages (Tag-des-Jahres-Rotation, im Entdecken-Tab).
 - AT-040 ✅ W5 · Reise-Wunschliste (✈️ Will ich besuchen + Entdecken-Tab).
 

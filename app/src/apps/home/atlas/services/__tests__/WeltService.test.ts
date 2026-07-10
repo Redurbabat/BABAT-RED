@@ -9,6 +9,7 @@ import {
   flaggeEmoji,
   formatEinwohner,
   kontinentLernpfad,
+  landZusatz,
   landDesTages,
   leseWelt,
   markiereBesucht,
@@ -182,6 +183,27 @@ describe("WeltService — Kontinent-Lernpfad (AT-033)", () => {
     expect(empfehlung!.gelernt).toBeGreaterThanOrEqual(1);
     expect(empfehlung!.naechstes).not.toBeNull();
     expect(empfehlung!.naechstes!.iso3).not.toBe("CHE");
+  });
+});
+
+describe("WeltService — Zusatzfakten Sprache/Währung (AT-038)", () => {
+  it("liefert Währung + Sprachen für kuratierte Länder", () => {
+    const ch = landZusatz("CHE");
+    expect(ch).not.toBeNull();
+    expect(ch!.code).toBe("CHF");
+    expect(ch!.sprachen).toContain("Deutsch");
+    expect(landZusatz("JPN")!.code).toBe("JPY");
+    expect(landZusatz("USA")!.code).toBe("USD");
+  });
+
+  it("nicht kuratierte Länder liefern null (kein Raten)", () => {
+    expect(landZusatz("XYZ")).toBeNull();
+  });
+
+  it("baueLandKarten ergänzt Währungs- + Sprachkarte, wenn Zusatz da", () => {
+    const k = baueLandKarten("CHE");
+    expect(k.some((x) => x.front.includes("Währung") && x.back.includes("CHF"))).toBe(true);
+    expect(k.some((x) => x.front.includes("Amtssprache"))).toBe(true);
   });
 });
 

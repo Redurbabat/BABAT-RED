@@ -9,6 +9,7 @@ import {
   findeLand,
   flaggeEmoji,
   formatEinwohner,
+  landZusatz,
   leseWelt,
   nachbarn,
   speichereQuizErgebnis,
@@ -45,6 +46,7 @@ export function AtlasLand({
   const karten = useMemo(() => baueLandKarten(iso3), [iso3]);
   const quiz = useMemo(() => baueLandQuiz(iso3), [iso3]);
   const nachbarLaender = useMemo(() => (land ? nachbarn(land) : []), [land]);
+  const zusatz = landZusatz(iso3);
 
   if (!land) return (
     <div className="atlas-panel"><button className="red-btn" onClick={onZurueck}>← Zurück</button><p className="red-muted" style={{ marginTop: 12 }}>Land nicht gefunden.</p></div>
@@ -78,6 +80,8 @@ export function AtlasLand({
             `- **Region:** ${land.subregion}`,
             `- **Einwohner:** ${formatEinwohner(land.einwohner)}`,
             `- **Zeitzone (ca.):** ${zeitzoneUngefaehr(land.hauptstadtLon ?? land.lon)}`,
+            zusatz ? `- **Amtssprache(n):** ${zusatz.sprachen.join(", ")}` : "",
+            zusatz ? `- **Währung:** ${zusatz.waehrung} (${zusatz.code})` : "",
             `- **ISO:** ${land.iso2} / ${land.iso3}`,
             "",
             "#atlas #geografie",
@@ -96,6 +100,8 @@ export function AtlasLand({
         {land.bipMioUsd > 0 && <Fakt ico="💰" label="BIP" wert={`${formatEinwohner(land.bipMioUsd)} Mio. $`} />}
         {land.einkommen && <Fakt ico="📊" label="Einkommen" wert={land.einkommen.replace(/^\d\.\s*/, "")} />}
         <Fakt ico="🕐" label="Zeitzone (ca.)" wert={zeitzoneUngefaehr(land.hauptstadtLon ?? land.lon)} />
+        {zusatz && <Fakt ico="🗣️" label="Amtssprache(n)" wert={zusatz.sprachen.join(", ")} />}
+        {zusatz && <Fakt ico="💱" label="Währung" wert={`${zusatz.waehrung} (${zusatz.code})`} />}
       </div>
       <div className="atlas-land-nachbarn">
         <button className="red-btn" onClick={() => onGlobus(iso3)}>🌍 Auf dem Globus zeigen</button>

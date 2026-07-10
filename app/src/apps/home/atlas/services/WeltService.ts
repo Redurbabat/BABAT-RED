@@ -1,6 +1,10 @@
 import type { DB } from "../../../../database/schema";
 import { atlasDB } from "./AtlasService";
 import { WELT_LAENDER, type WeltLand } from "../data/weltLaenderData";
+import { landZusatz, type LandZusatz } from "../data/laenderZusatz";
+
+export { landZusatz };
+export type { LandZusatz };
 
 /* ============================================================
  * RED Atlas — Welt-Service (3D-Globus).
@@ -305,5 +309,10 @@ export function baueLandKarten(iso3: string): LandKarte[] {
   karten.push({ front: `Flagge von ${l.name}?`, back: `${flaggeEmoji(l.iso2)} (${l.iso2})` });
   karten.push({ front: `Einwohner von ${l.name}? (ungefähr)`, back: formatEinwohner(l.einwohner) });
   karten.push({ front: `Region von ${l.name}?`, back: l.subregion });
+  const z = landZusatz(iso3);
+  if (z) {
+    karten.push({ front: `Währung von ${l.name}?`, back: `${z.waehrung} (${z.code})` });
+    karten.push({ front: `Amtssprache(n) von ${l.name}?`, back: z.sprachen.join(", ") });
+  }
   return karten;
 }
