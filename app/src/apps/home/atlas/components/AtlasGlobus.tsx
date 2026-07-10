@@ -1,0 +1,359 @@
+import { useEffect, useRef, useState } from "react";
+import type { Map as MlMap, Marker as MlMarker } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { alleLaender, findeLand, flaggeEmoji, formatEinwohner, sucheLaender, type WeltLand } from "../services/WeltService";
+
+/* ============================================================
+ * RED Atlas — 3D-Welt-Globus (MapLibre Globe-Projektion).
+ * Ganze Welt als Kugel; Klick auf ein Land zeigt die Hauptstadt
+ * (Marker + Info-Karte). Von dort „Alles über das Land" → Detail.
+ * Geodaten lokal (Natural Earth 110m, Public Domain) — KEIN
+ * externer Tile-Server, offline-fähig, kein API-Key.
+ * feature-state (promoteId "id"=ISO3) färbt gelernt/Favorit/Auswahl.
+ * ============================================================ */
+
+export function AtlasGlobus({
+  gelernt,
+  favoriten,
+  besucht,
+  zielIso3,
+  onSelect,
+  onDetail,
+  onFehler,
+}: {
+  gelernt: string[];
+  favoriten: string[];
+  besucht: string[];
+  zielIso3?: string | null;
+  onSelect: (iso3: string) => void;
+  onDetail: (iso3: string) => void;
+  onFehler?: () => void;
+}) {
+  const behaelter = useRef<HTMLDivElement>(null);
+  const karte = useRef<MlMap | null>(null);
+  const capMarker = useRef<MlMarker | null>(null);
+  const hoverId = useRef<string | null>(null);
+  const [bereit, setBereit] = useState(false);
+  const [sel, setSel] = useState<WeltLand | null>(null);
+  const [suche, setSuche] = useState("");
+  const [modus, setModus] = useState<FaerbeModus>("politisch");
+  const [spin, setSpin] = useState(false);
+  const [hoverName, setHoverName] = useState<string | null>(null);
+  const treffer = suche.trim().length >= 2 ? sucheLaender(suche).slice(0, 8) : [];
+  const gesamt = alleLaender().length;
+  // Props in Refs, damit Klick-Handler (einmal gebunden) den aktuellen Stand sieht.
+  const selRef = useRef<WeltLand | null>(null);
+  selRef.current = sel;
+
+  /* Karte einmalig aufbauen */
+  useEffect(() => {
+    let beendet = false;
+    (async () => {
+      try {
+        const [ml, welt] = await Promise.all([import("maplibre-gl"), import("../data/geo/welt-laender.json")]);
+        if (beendet || !behaelter.current) return;
+        const map = new ml.Map({
+          container: behaelter.current,
+          style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#05070d" } }] },
+          center: [8, 30],
+          zoom: 1.4,
+          attributionControl: false,
+          canvasContextAttributes: { preserveDrawingBuffer: true },
+        });
+        karte.current = map;
+        map.addControl(new ml.NavigationControl({ showCompass: true }), "top-right");
+        map.on("error", () => { /* fehlende Tiles nie fatal */ });
+
+        map.on("style.load", () => {
+          try { map.setProjection({ type: "globe" }); } catch { /* ältere maplibre: bleibt flach */ }
+          try { map.setSky?.({ "sky-color": "#0a1024", "horizon-color": "#1b2b52", "fog-color": "#05070d", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.2 }); } catch { /* optional */ }
+        });
+
+        map.on("load", () => {
+          if (beendet) return;
+          map.addSource("welt", { type: "geojson", data: welt.default as never, promoteId: "id" });
+          // Ozean-Kugel
+          map.addLayer({ id: "ozean", type: "background", paint: { "background-color": "#0a1226" } });
+          map.addLayer({
+            id: "laender-fill",
+            type: "fill",
+            source: "welt",
+            paint: {
+              "fill-color": [
+                "case",
+                ["boolean", ["feature-state", "sel"], false], "#38bdf8",
+                ["boolean", ["feature-state", "favorit"], false], "#e8b339",
+                ["boolean", ["feature-state", "gelernt"], false], "#3fb950",
+                ["boolean", ["feature-state", "besucht"], false], "#5e6ad2",
+                ["boolean", ["feature-state", "hover"], false], "#24406b",
+                "#152238",
+              ],
+              "fill-opacity": 0.9,
+            },
+          });
+          map.addLayer({ id: "laender-grenze", type: "line", source: "welt", paint: { "line-color": "rgba(148,197,232,0.35)", "line-width": 0.5 } });
+
+          setFeatureStates(map, "gelernt", gelerntRef.current);
+          setFeatureStates(map, "favorit", favRef.current);
+          setFeatureStates(map, "besucht", besuchtRef.current);
+          setThemenStates(map);
+          setBereit(true);
+
+          map.on("mousemove", "laender-fill", (e) => {
+            map.getCanvas().style.cursor = "pointer";
+            const id = e.features?.[0]?.id as string | undefined;
+            const name = (e.features?.[0]?.properties?.name as string | undefined) ?? null;
+            setHoverName(name);
+            if (id && id !== hoverId.current) {
+              if (hoverId.current) map.setFeatureState({ source: "welt", id: hoverId.current }, { hover: false });
+              hoverId.current = id;
+              map.setFeatureState({ source: "welt", id }, { hover: true });
+            }
+          });
+          map.on("mouseleave", "laender-fill", () => {
+            map.getCanvas().style.cursor = "";
+            setHoverName(null);
+            if (hoverId.current) map.setFeatureState({ source: "welt", id: hoverId.current }, { hover: false });
+            hoverId.current = null;
+          });
+          map.on("click", "laender-fill", (e) => {
+            const iso3 = e.features?.[0]?.id as string | undefined;
+            if (!iso3) return;
+            const zweitklick = selRef.current?.iso3 === iso3;
+            if (zweitklick) { onDetail(iso3); return; }
+            waehle(map, iso3);
+            onSelect(iso3);
+          });
+        });
+      } catch {
+        onFehler?.();
+      }
+    })();
+    return () => {
+      beendet = true;
+      capMarker.current?.remove();
+      karte.current?.remove();
+      karte.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Refs für die Feature-State-Listen (Klick-Handler bindet nur einmal)
+  const gelerntRef = useRef(gelernt); gelerntRef.current = gelernt;
+  const favRef = useRef(favoriten); favRef.current = favoriten;
+  const besuchtRef = useRef(besucht); besuchtRef.current = besucht;
+
+  /* Feature-States aktualisieren, wenn sich Listen ändern */
+  useEffect(() => { if (bereit && karte.current) setFeatureStates(karte.current, "gelernt", gelernt); }, [gelernt, bereit]);
+  useEffect(() => { if (bereit && karte.current) setFeatureStates(karte.current, "favorit", favoriten); }, [favoriten, bereit]);
+  useEffect(() => { if (bereit && karte.current) setFeatureStates(karte.current, "besucht", besucht); }, [besucht, bereit]);
+
+  /* Ziel von aussen (Suche/Favoritenklick) */
+  useEffect(() => {
+    if (bereit && karte.current && zielIso3) waehle(karte.current, zielIso3);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zielIso3, bereit]);
+
+  /* Einfärbungs-Modus (Politisch/Kontinent/Einkommen) */
+  useEffect(() => {
+    if (bereit && karte.current?.getLayer("laender-fill")) {
+      karte.current.setPaintProperty("laender-fill", "fill-color", faerbeExpr(modus) as never);
+    }
+  }, [modus, bereit]);
+
+  /* Auto-Rotation (Google-Earth-Gefühl) — nur wenn eingeschaltet und kein Land fokussiert */
+  useEffect(() => {
+    if (!bereit || !spin) return;
+    let raf = 0;
+    let aktiv = true;
+    const dreh = () => {
+      if (!aktiv) return;
+      const map = karte.current;
+      if (map && !selRef.current && !map.isMoving()) {
+        const c = map.getCenter();
+        map.setCenter([c.lng + 0.12, c.lat]);
+      }
+      raf = requestAnimationFrame(dreh);
+    };
+    raf = requestAnimationFrame(dreh);
+    return () => { aktiv = false; cancelAnimationFrame(raf); };
+  }, [spin, bereit]);
+
+  function waehle(map: MlMap, iso3: string) {
+    const land = findeLand(iso3);
+    if (!land) return;
+    // vorherige Auswahl zurücksetzen
+    if (selRef.current) map.setFeatureState({ source: "welt", id: selRef.current.iso3 }, { sel: false });
+    map.setFeatureState({ source: "welt", id: iso3 }, { sel: true });
+    setSel(land);
+    // Kamera-Flug zur Hauptstadt (oder zum Länder-Mittelpunkt)
+    const ziel: [number, number] = [land.hauptstadtLon ?? land.lon, land.hauptstadtLat ?? land.lat];
+    map.flyTo({ center: ziel, zoom: 3.2, duration: 1200, essential: true });
+    // Hauptstadt-Marker setzen
+    if (land.hauptstadtLon != null && land.hauptstadtLat != null) setCapMarker(map, land);
+    else capMarker.current?.remove();
+  }
+
+  function zufall() {
+    const alle = alleLaender();
+    const l = alle[Math.floor(Math.random() * alle.length)];
+    if (karte.current && l) { waehle(karte.current, l.iso3); onSelect(l.iso3); }
+  }
+  function reset() {
+    if (!karte.current) return;
+    if (selRef.current) karte.current.setFeatureState({ source: "welt", id: selRef.current.iso3 }, { sel: false });
+    setSel(null);
+    capMarker.current?.remove();
+    karte.current.flyTo({ center: [8, 30], zoom: 1.4, duration: 1200, essential: true });
+  }
+
+  function setCapMarker(map: MlMap, land: WeltLand) {
+    import("maplibre-gl").then((ml) => {
+      capMarker.current?.remove();
+      const el = document.createElement("div");
+      el.className = "atlas-cap-marker";
+      el.innerHTML = `<span class="atlas-cap-dot"></span><span class="atlas-cap-label">${flaggeEmoji(land.iso2)} ${land.hauptstadt ?? ""}</span>`;
+      capMarker.current = new ml.Marker({ element: el, anchor: "left" }).setLngLat([land.hauptstadtLon!, land.hauptstadtLat!]).addTo(map);
+    }).catch(() => { /* Marker optional */ });
+  }
+
+  return (
+    <div className="atlas-globus-wrap">
+      <div ref={behaelter} className="atlas-globus-canvas" aria-label="3D-Weltkarte" data-e2e="atlas-globus" />
+      {!bereit && <div className="atlas-globus-lade">🌍 Globus wird geladen …</div>}
+
+      {/* Suche + Fortschritt (oben links) */}
+      <div className="atlas-globus-suche">
+        <input
+          className="atlas-globus-suchfeld"
+          type="search"
+          placeholder="🔎 Land oder Hauptstadt …"
+          value={suche}
+          onChange={(e) => setSuche(e.target.value)}
+          aria-label="Land suchen"
+          data-e2e="atlas-suche"
+        />
+        {treffer.length > 0 && (
+          <ul className="atlas-globus-treffer" role="listbox">
+            {treffer.map((l) => (
+              <li key={l.iso3}>
+                <button
+                  role="option"
+                  aria-selected={false}
+                  onClick={() => { if (karte.current) waehle(karte.current, l.iso3); onSelect(l.iso3); setSuche(""); }}
+                >
+                  {flaggeEmoji(l.iso2)} {l.name} {l.hauptstadt && <span className="red-muted">· {l.hauptstadt}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="atlas-globus-fortschritt" title="Besuchte / gelernte Länder">
+          <span>🧭 {besucht.length}/{gesamt}</span>
+          <span>🎓 {gelernt.length}</span>
+          {favoriten.length > 0 && <span>★ {favoriten.length}</span>}
+        </div>
+        <div className="atlas-globus-aktionen">
+          <button className="atlas-chip" data-e2e="atlas-zufall" onClick={zufall} title="Zufälliges Land entdecken">🎲 Zufall</button>
+          <button className="atlas-chip" onClick={reset} title="Zurück zur ganzen Welt">🌐 Welt</button>
+          <button className={`atlas-chip${spin ? " active" : ""}`} aria-pressed={spin} onClick={() => setSpin((s) => !s)} title="Globus drehen">🔄 Drehen</button>
+        </div>
+        <div className="atlas-globus-modi" role="group" aria-label="Einfärbung">
+          {([["politisch", "🗂️ Lernstand"], ["kontinent", "🌍 Kontinent"], ["einkommen", "💰 Einkommen"]] as [FaerbeModus, string][]).map(([m, label]) => (
+            <button key={m} className={`atlas-chip${modus === m ? " active" : ""}`} onClick={() => setModus(m)} data-e2e={`atlas-modus-${m}`}>{label}</button>
+          ))}
+        </div>
+      </div>
+
+      {hoverName && !sel && <div className="atlas-globus-hover" aria-hidden="true">{hoverName}</div>}
+      {modus === "kontinent" && (
+        <div className="atlas-globus-legende">
+          {Object.keys(KONT_INDEX).map((k) => (
+            <span key={k}><i style={{ background: KONT_FARBE[KONT_INDEX[k]] }} />{k}</span>
+          ))}
+        </div>
+      )}
+      {modus === "einkommen" && (
+        <div className="atlas-globus-legende">
+          {[["Hoch (OECD)", 1], ["Hoch", 2], ["Oberes Mittel", 3], ["Unteres Mittel", 4], ["Niedrig", 5]].map(([label, i]) => (
+            <span key={label as string}><i style={{ background: INC_FARBE[i as number] }} />{label}</span>
+          ))}
+        </div>
+      )}
+
+      {sel && (
+        <div className="atlas-globus-karte" role="dialog" aria-label={`Land ${sel.name}`}>
+          <div className="atlas-globus-karte-kopf">
+            <span className="atlas-globus-flagge">{flaggeEmoji(sel.iso2)}</span>
+            <div>
+              <p className="atlas-globus-land">{sel.name}</p>
+              {sel.hauptstadt && <p className="red-muted" style={{ margin: 0, fontSize: 13 }}>🏛️ Hauptstadt: <strong>{sel.hauptstadt}</strong></p>}
+            </div>
+            <button className="atlas-globus-x" onClick={() => { setSel(null); if (karte.current) karte.current.setFeatureState({ source: "welt", id: sel.iso3 }, { sel: false }); capMarker.current?.remove(); }} aria-label="Schließen">✕</button>
+          </div>
+          <div className="atlas-globus-fakten">
+            <span>🌍 {sel.kontinent}</span>
+            <span>👥 {formatEinwohner(sel.einwohner)}</span>
+            <span>🗺️ {sel.subregion}</span>
+          </div>
+          <button className="atlas-globus-mehr" data-e2e="atlas-land-mehr" onClick={() => onDetail(sel.iso3)}>📖 Alles über {sel.name}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function setFeatureStates(map: MlMap, key: string, ids: string[]) {
+  if (!map.getSource("welt")) return;
+  for (const iso3 of ids) {
+    try { map.setFeatureState({ source: "welt", id: iso3 }, { [key]: true }); } catch { /* Land evtl. nicht in 110m */ }
+  }
+}
+
+/* ---- 3D-Ansichts-Modi: Einfärbung nach Politik/Kontinent/Einkommen ---- */
+export type FaerbeModus = "politisch" | "kontinent" | "einkommen";
+const KONT_INDEX: Record<string, number> = { Afrika: 0, Asien: 1, Europa: 2, Nordamerika: 3, Südamerika: 4, Ozeanien: 5, Antarktis: 6 };
+const KONT_FARBE = ["#f59f00", "#e8590c", "#4263eb", "#37b24d", "#ae3ec9", "#0ca678", "#868e96"];
+const INC_FARBE: Record<number, string> = { 1: "#2f9e44", 2: "#66a80f", 3: "#f59f00", 4: "#e8590c", 5: "#e03131" };
+
+/** Feature-State kidx (Kontinent 0–6) + iidx (Einkommen 1–5) für alle Länder setzen. */
+function setThemenStates(map: MlMap) {
+  if (!map.getSource("welt")) return;
+  for (const l of alleLaender()) {
+    const kidx = KONT_INDEX[l.kontinent] ?? 6;
+    const iidx = Number((l.einkommen || "").match(/^(\d)/)?.[1] ?? 3);
+    try { map.setFeatureState({ source: "welt", id: l.iso3 }, { kidx, iidx }); } catch { /* fehlt evtl. */ }
+  }
+}
+
+/** fill-color-Ausdruck je Modus (Auswahl/Hover bleiben immer sichtbar). */
+function faerbeExpr(modus: FaerbeModus): unknown {
+  const overlay = (rest: unknown): unknown => [
+    "case",
+    ["boolean", ["feature-state", "sel"], false], "#38bdf8",
+    ["boolean", ["feature-state", "hover"], false], "#7db8ff",
+    rest,
+  ];
+  if (modus === "kontinent") {
+    const match: unknown[] = ["match", ["to-number", ["feature-state", "kidx"], 6]];
+    KONT_FARBE.forEach((f, i) => match.push(i, f));
+    match.push("#152238");
+    return overlay(match);
+  }
+  if (modus === "einkommen") {
+    const match: unknown[] = ["match", ["to-number", ["feature-state", "iidx"], 3]];
+    for (const [k, v] of Object.entries(INC_FARBE)) match.push(Number(k), v);
+    match.push("#495057");
+    return overlay(match);
+  }
+  // politisch (Standard): Lernstand-Färbung
+  return [
+    "case",
+    ["boolean", ["feature-state", "sel"], false], "#38bdf8",
+    ["boolean", ["feature-state", "favorit"], false], "#e8b339",
+    ["boolean", ["feature-state", "gelernt"], false], "#3fb950",
+    ["boolean", ["feature-state", "besucht"], false], "#5e6ad2",
+    ["boolean", ["feature-state", "hover"], false], "#24406b",
+    "#152238",
+  ];
+}
