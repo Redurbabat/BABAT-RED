@@ -21,7 +21,12 @@ function baueFragen(nodes: LexisGraphNode[], max = 5): Frage[] {
   });
 }
 
-export function GraphQuiz({ nodes, onSchliessen }: { nodes: LexisGraphNode[]; onSchliessen: () => void }) {
+export function GraphQuiz({ nodes, onSchliessen, onOeffne }: {
+  nodes: LexisGraphNode[];
+  onSchliessen: () => void;
+  /** 500er #118: falsche Antwort → richtigen Knoten öffnen können. */
+  onOeffne?: (id: string) => void;
+}) {
   const [fragen] = useState(() => baueFragen(nodes));
   const [idx, setIdx] = useState(0);
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
@@ -64,8 +69,17 @@ export function GraphQuiz({ nodes, onSchliessen }: { nodes: LexisGraphNode[]; on
         })}
       </div>
       {gewaehlt !== null && (
-        <button className="wow-btn" data-e2e="graphquiz-weiter" style={{ marginTop: 8 }}
-          onClick={() => { setGewaehlt(null); setIdx((i) => i + 1); }}>Weiter →</button>
+        <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+          <button className="wow-btn" data-e2e="graphquiz-weiter"
+            onClick={() => { setGewaehlt(null); setIdx((i) => i + 1); }}>Weiter →</button>
+          {/* 500er #118: bei falscher Antwort direkt zum richtigen Baustein springen */}
+          {gewaehlt !== f.richtig.title && onOeffne && (
+            <button className="wow-chip" data-e2e="graphquiz-richtig-oeffnen" style={{ cursor: "pointer" }}
+              onClick={() => onOeffne(f.richtig.id)}>
+              📌 Baustein „{f.richtig.title}“ ansehen
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

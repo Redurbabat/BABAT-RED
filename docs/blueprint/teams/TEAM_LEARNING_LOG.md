@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 11
+## Zähler: 17
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -16,3 +16,9 @@
 9. TL-W1 · #120 · Lern-Graph: 🧩 „lose"-Filter (Knoten ohne jede Kante, zum Aufräumen)
 10. TL-W1 · #122 · Lern-Graph: 🕰 Zuletzt-geändert-Datum im Knoten-Detail (Als-gelernt protokolliert)
 11. TL-W1 · #124 · Lern-Graph: Zyklus-Abweisung sichtbar (Toast statt stillem Ignorieren, `wuerdeZyklusErzeugen`)
+12. TL-W2 · #103 · Mini-Karte: Zoom (Rad/＋/－) + Pan (Ziehen) ab >60 Knoten, ⟲ Reset
+13. TL-W2 · #104 · Mini-Karte: Barycenter-Layout-Pass — deutlich weniger Kanten-Kreuzungen
+14. TL-W2 · #105 · Lern-Graph: 🔗 Kante per 2-Klick ziehen (Verbinde-Modus mit Relations-Wahl + Zyklus-Schutz)
+15. TL-W2 · #107 · Lern-Graph: 📄 Lernpfad-Export als Markdown-Checkliste (abgehakte Bausteine = [x])
+16. TL-W2 · #115 · Lern-Graph: Kante auch im „Schaltet frei"-Panel lösbar (🗑 je Kante)
+17. TL-W2 · #118 · Graph-Quiz: falsche Antwort verlinkt den richtigen Baustein (📌 ansehen)

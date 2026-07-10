@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import type { LexisGraphNode, LexisGraphNodeTyp, LexisGraphRelation } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { ModulKopf, PortabelLeiste } from "../../../components/standard/ModulStandard";
-import { ladeJsonHerunter } from "../../../utils/portabel";
+import { ladeHerunter, ladeJsonHerunter } from "../../../utils/portabel";
 import {
   MEISTER_SCHWELLE, addEdge, addNode, getEdges, getLearningPath, getNextRecommendedNodes,
   deleteNode, getNodes, getPrerequisites, getUnlockedBy, graphStatistik, importiereGraphJson, masteryVon, pfadMinuten, removeEdge, seedPaket, updateEdge, updateNode, wuerdeZyklusErzeugen,
@@ -81,6 +81,8 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
   const [farbeSprache, setFarbeSprache] = useState(false); // 500er #106
   const [nurPrereq, setNurPrereq] = useState(false);       // 500er #112
   const [ohneKanten, setOhneKanten] = useState(false);     // 500er #120
+  const [verbindeVon, setVerbindeVon] = useState<string | null>(null); // 500er #105
+  const [verbindeArt, setVerbindeArt] = useState<LexisGraphRelation>("related_to");
 
   // LX-059: sanfter Mastery-Verfall — höchstens 1×/30 Tage je Knoten, nur wenn nötig
   useEffect(() => {
@@ -117,6 +119,22 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
     if (n.ref?.art === "wort") { showToast("Wort-Knoten lernen sich über das Lexis-Training (SRS)"); return; }
     update(updateNode(n.id, { mastery: 100 }));
     showToast(`✅ ${n.title} als gelernt markiert`);
+  };
+
+  // 500er #105: Verbinde-Modus — 1. Knoten „Kante ziehen“, 2. Knoten anklicken
+  const klickKnoten = (n: LexisGraphNode) => {
+    if (verbindeVon && verbindeVon !== n.id) {
+      if (verbindeArt === "prerequisite_of" && wuerdeZyklusErzeugen(db, verbindeVon, n.id)) {
+        showToast("⚠️ Abgewiesen: Diese Kante würde einen Kreis erzeugen");
+        return;
+      }
+      update(addEdge({ from: verbindeVon, to: n.id, relation: verbindeArt,
+        strength: verbindeArt === "prerequisite_of" ? "hard" : "soft", explanation: "Per Klick verbunden" }));
+      showToast(`🔗 Kante gezogen: „${RELATION_LABEL[verbindeArt]}“ → ${n.title}`);
+      setVerbindeVon(null);
+      return;
+    }
+    setAktivId(n.id);
   };
 
   return (
@@ -276,7 +294,22 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           </div>
         )}
 
-        {quizOffen && <GraphQuiz key={fSprache + fLevel + fTyp} nodes={gefiltert} onSchliessen={() => setQuizOffen(false)} />}
+        {quizOffen && <GraphQuiz key={fSprache + fLevel + fTyp} nodes={gefiltert} onSchliessen={() => setQuizOffen(false)}
+          onOeffne={(id) => { setQuizOffen(false); setAktivId(id); }} />}
+
+        {/* 500er #105: aktiver Verbinde-Modus */}
+        {verbindeVon && (
+          <div className="wow-card" style={{ padding: 10, marginBottom: 12, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", border: `1px solid ${AKZENT}` }} data-e2e="verbinde-banner">
+            <span style={{ fontSize: 12.5 }}>
+              🔗 <b>{nodes.find((n) => n.id === verbindeVon)?.title}</b> — Ziel-Knoten anklicken
+            </span>
+            <select value={verbindeArt} onChange={(e) => setVerbindeArt(e.target.value as LexisGraphRelation)} aria-label="Kanten-Art"
+              style={{ padding: "4px 8px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12 }}>
+              {(Object.keys(RELATION_LABEL) as LexisGraphRelation[]).map((r) => <option key={r} value={r}>{RELATION_LABEL[r]}</option>)}
+            </select>
+            <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setVerbindeVon(null)}>✕ abbrechen</button>
+          </div>
+        )}
 
         {karteOffen && (
           <div className="wow-card" style={{ padding: 10, marginBottom: 12 }}>
@@ -300,6 +333,19 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
                   return ` · 🎯 ${offen} Bausteine in ${tage} Tag${tage === 1 ? "" : "en"} (~${Math.ceil((offen / tage) * 7)}/Woche)`;
                 })()}
               </span>
+              {/* 500er #107: Lernplan als Markdown-Checkliste zum Ausdrucken/Teilen */}
+              <button className="wow-chip" data-e2e="pfad-export" style={{ cursor: "pointer" }} onClick={() => {
+                const ziel = nodes.find((n) => n.id === pfadVon);
+                const md = [
+                  `# 🧭 Lernpfad: ${ziel?.title ?? "Ziel"}`,
+                  ``,
+                  `> Erstellt am ${new Date().toLocaleDateString("de-CH")} · ~${pfadMinuten(db, pfad)} min Restaufwand`,
+                  ``,
+                  ...pfad.map((n) => `- [${masteryVon(db, n) >= MEISTER_SCHWELLE ? "x" : " "}] ${TYP_ICON[n.type]} ${n.title}${n.description ? ` — ${n.description}` : ""}`),
+                ].join("\n");
+                ladeHerunter(`lernpfad-${(ziel?.title ?? "ziel").toLowerCase().replace(/[^a-z0-9äöüê î û ş ç]+/gi, "-")}.md`, md);
+                showToast("📄 Lernpfad als Markdown-Checkliste exportiert");
+              }}>📄 Export</button>
               <button className="wow-chip" onClick={() => setPfadVon(null)} style={{ cursor: "pointer" }}>✕ schließen</button>
             </div>
             <ol style={{ margin: "8px 0 0", paddingLeft: 20, fontSize: 12.5, lineHeight: 1.9 }}>
@@ -351,6 +397,8 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "10px 0" }}>
               <button className="wow-btn" data-e2e="gelernt" onClick={() => alsGelernt(aktiv)}>✅ Als gelernt markieren</button>
               <button className="wow-btn" data-e2e="pfad-zeigen" onClick={() => setPfadVon(aktiv.id)}>🧭 Lernpfad anzeigen</button>
+              {/* 500er #105: Kante per 2-Klick ziehen */}
+              <button className="wow-btn" data-e2e="kante-ziehen" onClick={() => { setVerbindeVon(aktiv.id); setAktivId(null); }}>🔗 Kante ziehen</button>
               {/* 500er #101: bei Wort-/Grammatik-Referenz direkt zur Quelle springen */}
               {aktiv.ref && aktiv.ref.art !== "pruefung" && (
                 <button className="wow-btn" data-e2e="ref-sprung" onClick={() => {
@@ -418,7 +466,13 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
                 <b>Schaltet frei ({RELATION_LABEL.prerequisite_of}):</b>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
                   {getUnlockedBy(db, aktiv.id).map(({ node, edge }) => (
-                    <button key={edge.id} className="wow-chip" onClick={() => setAktivId(node.id)} style={{ cursor: "pointer" }}>🔓 {node.title}</button>
+                    <span key={edge.id} style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
+                      <button className="wow-chip" onClick={() => setAktivId(node.id)} style={{ cursor: "pointer" }}>🔓 {node.title}</button>
+                      {/* 500er #115: Kante auch hier lösbar (nicht nur bei den Voraussetzungen) */}
+                      <button aria-label={`Kante zu ${node.title} lösen`} data-e2e="unlock-loesen" title="Kante lösen"
+                        onClick={() => update(removeEdge(edge.id))}
+                        style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer", padding: 2 }}>🗑</button>
+                    </span>
                   ))}
                 </div>
               </div>
@@ -433,7 +487,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             const pruefung = n.ref?.art === "pruefung" ? (db.pruefungen ?? []).find((p) => p.id === n.ref!.refId) : undefined;
             const tage = pruefung ? Math.ceil((new Date(pruefung.date).getTime() - Date.now()) / 86_400_000) : null;
             return (
-              <button key={n.id} className="wow-card" data-e2e="knoten" onClick={() => setAktivId(n.id)}
+              <button key={n.id} className="wow-card" data-e2e="knoten" onClick={() => klickKnoten(n)}
                 style={{ padding: 12, textAlign: "left", cursor: "pointer", color: "inherit",
                   border: aktivId === n.id ? `1px solid ${AKZENT}` : undefined,
                   // 500er #106: Sprach-Farbe als linker Rand (Toggle 🎨)
