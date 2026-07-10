@@ -2847,3 +2847,11 @@ html {
 .atlas-abf-min { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 40px; text-align: right; }
 .atlas-abf-min.spaet { color: #f59f00; }
 .atlas-naehe-aktionen { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+
+/* Atlas Nähe — Favoriten-Haltestellen (W13) */
+.atlas-fav-reihe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
+.atlas-fav-titel { font-size: 12px; font-weight: 700; color: var(--muted-c); text-transform: uppercase; letter-spacing: 0.05em; }
+.atlas-naehe-kopf { display: flex; align-items: stretch; gap: 6px; }
+.atlas-naehe-stern { border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 60%, transparent); border-radius: 10px; cursor: pointer; font-size: 16px; padding: 0 10px; color: var(--muted-c); }
+.atlas-naehe-stern.active { color: #e8b339; border-color: #e8b339; }
+.atlas-naehe-kopf .atlas-naehe-zeile { flex: 1; }

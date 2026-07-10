@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useDB } from "../../../../hooks/useDB";
+import { leseFavStations, toggleFavStation } from "../services/AtlasService";
 import { liveAbfahrten, naheStationen, type LiveStation } from "../services/TransportApi";
 import type { AtlasAbfahrt } from "../types/atlasTypes";
 import { AtlasNaeheKarte } from "./AtlasNaeheKarte";
@@ -20,9 +22,12 @@ function distanzText(m?: number): string {
 }
 
 export function AtlasNaehe({ onLiveStation, onRoute, showToast }: { onLiveStation: (s: LiveStation) => void; onRoute?: (stationName: string) => void; showToast: (msg: string) => void }) {
+  const [db, update] = useDB();
+  const favs = leseFavStations(db);
   const [status, setStatus] = useState<Status>("idle");
   const [stationen, setStationen] = useState<LiveStation[]>([]);
   const [ort, setOrt] = useState<{ lat: number; lon: number } | null>(null);
+  const oeffneName = (name: string) => onLiveStation({ id: name, name, lon: 0, lat: 0 });
 
   const suchen = () => {
     if (!("geolocation" in navigator)) { setStatus("kein_geo"); return; }
@@ -60,6 +65,18 @@ export function AtlasNaehe({ onLiveStation, onRoute, showToast }: { onLiveStatio
         Standort wird nur an die ÖV-Datenquelle gesendet, um nahe Stationen zu finden.
       </p>
 
+      {favs.length > 0 && (
+        <div className="atlas-fav-reihe" aria-label="Favoriten-Haltestellen">
+          <span className="atlas-fav-titel">⭐ Favoriten</span>
+          {favs.map((n) => (
+            <span key={n} className="atlas-wunsch-chip">
+              <button className="atlas-chip" onClick={() => oeffneName(n)} data-e2e="atlas-fav-station">🚉 {n}</button>
+              <button className="atlas-wunsch-x" onClick={() => update(toggleFavStation(n))} aria-label={`${n} aus Favoriten entfernen`}>✕</button>
+            </span>
+          ))}
+        </div>
+      )}
+
       {status === "kein_geo" && <p className="atlas-hinweis">⚠️ Dieses Gerät/Browser unterstützt keine Standortbestimmung.</p>}
       {status === "verweigert" && <p className="atlas-hinweis">🔒 Standortzugriff wurde abgelehnt. Erlaube ihn in den Browser-Einstellungen und versuche es erneut.</p>}
       {status === "fehler" && <p className="atlas-hinweis">⚠️ Standort oder ÖV-Daten aktuell nicht verfügbar (offline?). Nutze die Stations-Suche im ÖV-Bereich.</p>}
@@ -70,7 +87,8 @@ export function AtlasNaehe({ onLiveStation, onRoute, showToast }: { onLiveStatio
           {ort && stationen.length > 0 && <AtlasNaeheKarte ort={ort} stationen={stationen} onLiveStation={onLiveStation} />}
           <ul className="atlas-naehe-liste">
             {stationen.map((s) => (
-              <NaeheStation key={s.id} station={s} onVoll={() => onLiveStation(s)} onRoute={onRoute ? () => onRoute(s.name) : undefined} />
+              <NaeheStation key={s.id} station={s} onVoll={() => onLiveStation(s)} onRoute={onRoute ? () => onRoute(s.name) : undefined}
+                istFav={favs.includes(s.name)} onFav={() => { update(toggleFavStation(s.name)); showToast(favs.includes(s.name) ? "Favorit entfernt" : `⭐ ${s.name} gespeichert`); }} />
             ))}
           </ul>
         </>
@@ -80,7 +98,7 @@ export function AtlasNaehe({ onLiveStation, onRoute, showToast }: { onLiveStatio
 }
 
 /* Aufklappbare Haltestelle: tippen → nächste Live-Abfahrten inline (wie SBB-App). */
-function NaeheStation({ station, onVoll, onRoute }: { station: LiveStation; onVoll: () => void; onRoute?: () => void }) {
+function NaeheStation({ station, onVoll, onRoute, istFav, onFav }: { station: LiveStation; onVoll: () => void; onRoute?: () => void; istFav?: boolean; onFav?: () => void }) {
   const [offen, setOffen] = useState(false);
   const [abf, setAbf] = useState<AtlasAbfahrt[] | null>(null);
   const [status, setStatus] = useState<"" | "laedt" | "fehler" | "leer">("");
@@ -102,12 +120,17 @@ function NaeheStation({ station, onVoll, onRoute }: { station: LiveStation; onVo
 
   return (
     <li className="atlas-naehe-item">
-      <button className="atlas-naehe-zeile" onClick={umschalten} aria-expanded={offen} data-e2e="atlas-naehe-station">
-        <span className="atlas-naehe-pin" aria-hidden="true">🚏</span>
-        <span className="atlas-naehe-name">{station.name}</span>
-        <span className="atlas-naehe-dist">{distanzText(station.distanzM)}</span>
-        <span className="atlas-naehe-pfeil">{offen ? "▲" : "▼ Abfahrten"}</span>
-      </button>
+      <div className="atlas-naehe-kopf">
+        {onFav && (
+          <button className={`atlas-naehe-stern${istFav ? " active" : ""}`} onClick={onFav} aria-pressed={!!istFav} aria-label={istFav ? "Favorit entfernen" : "Als Favorit speichern"} data-e2e="atlas-naehe-fav">{istFav ? "⭐" : "☆"}</button>
+        )}
+        <button className="atlas-naehe-zeile" onClick={umschalten} aria-expanded={offen} data-e2e="atlas-naehe-station">
+          <span className="atlas-naehe-pin" aria-hidden="true">🚏</span>
+          <span className="atlas-naehe-name">{station.name}</span>
+          <span className="atlas-naehe-dist">{distanzText(station.distanzM)}</span>
+          <span className="atlas-naehe-pfeil">{offen ? "▲" : "▼ Abfahrten"}</span>
+        </button>
+      </div>
       {offen && (
         <div className="atlas-naehe-abf" data-e2e="atlas-naehe-abfahrten">
           {status === "laedt" && <p className="red-muted">📡 Abfahrten laden …</p>}

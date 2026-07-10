@@ -65,6 +65,18 @@ export function toggleFavorit(id: string) {
   };
 }
 
+/** Lieblings-Haltestellen (Stationsnamen) für „In der Nähe". */
+export function leseFavStations(db: DB): string[] {
+  return db.atlas?.favStations ?? [];
+}
+export function toggleFavStation(name: string) {
+  return (db: DB) => {
+    const a = atlasDB(db);
+    a.favStations ??= [];
+    a.favStations = a.favStations.includes(name) ? a.favStations.filter((n) => n !== name) : [...a.favStations, name];
+  };
+}
+
 export function addOrt(name: string, adresse: string, ico: string, typ: OrtTyp = "eigener") {
   return (db: DB) => {
     const a = atlasDB(db);
