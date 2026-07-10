@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 94
+## Zähler: 96
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -99,3 +99,5 @@
 92. TL-W12 · #138 · Reader: 🧩 Lückentext-Modus (jedes 7. bekannte Wort verdeckt, Klick zeigt Lösung)
 93. TL-W12 · #145 · Reader: 📝 „Notiz zum Text" mit [[Wikilink]] auf den Lesetext (Brain-Inbox)
 94. TL-W12 · #146 · Reader: 👀 Vokabel-Vorschau — bis 12 unbekannte Wörter vor dem Lesen anschauen
+95. TL-W13 · #132 · Reader: 4 selbst verfasste B2-Lesetexte (Arbeit & Recht, Gesellschaft, Geschichte, Technik) + B2-Niveaufilter
+96. TL-W13 · #137 · Reader/Statistik: 📖 gelesene Wörter/Woche (LeseStatService, localStorage) in der Lexis-Statistik

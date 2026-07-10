@@ -1,6 +1,7 @@
 import { useDB } from "../../../../hooks/useDB";
 import { GlowRing } from "../../../../components/wow/WowBits";
 import { leseLexis, lexisCoach, lexisStats, setzeTagesziel } from "../services/LexisService";
+import { gelesenDieseWoche } from "../../reader/services/LeseStatService";
 
 const NIVEAU_FARBE: Record<string, string> = {
   A1: "#34d399", A2: "#4ade80", B1: "#f59e0b", B2: "#fb923c", C1: "#f87171", C2: "#c084fc",
@@ -38,6 +39,7 @@ export function LexisStatsPanel() {
   const alleW = sprache?.woerter ?? [];
   const fsrsGeuebt = alleW.filter((w) => (w.fsrsWdh ?? 0) > 0).length;
   const fsrsFaelligHeute = alleW.filter((w) => w.fsrsFaellig && w.fsrsFaellig <= heuteIso).length;
+  const gelesenWoche = gelesenDieseWoche(); // 500er #137
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -57,6 +59,10 @@ export function LexisStatsPanel() {
             <div className="wow-stat-detail">{fsrsGeuebt} mit FSRS geübt</div>
           </div>
           <div className="wow-stat"><div className="wow-stat-label">Aktiv (30 Tage)</div><div className="wow-stat-value">{aktiveTage30}/30</div><div className="wow-stat-detail">Lerntage</div></div>
+          {/* 500er #137: gelesene Wörter dieser Woche (aus dem Reader) */}
+          {gelesenWoche > 0 && (
+            <div className="wow-stat" data-e2e="gelesen-woche"><div className="wow-stat-label">📖 Gelesen</div><div className="wow-stat-value">{gelesenWoche}</div><div className="wow-stat-detail">Wörter/Woche</div></div>
+          )}
         </div>
       </div>
 

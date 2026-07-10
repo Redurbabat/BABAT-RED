@@ -148,12 +148,12 @@
 129. ⚡ Klick-Wort: „ins Training"-Direktknopf neben „＋ Lexis" ✅ TL-W12
 130. 🏗 Unbekannte Wörter der Sitzung als Liste sammeln → Bulk-Übernahme ✅ TL-W12
 131. ⚡ Gelesen-Fortschritt % je Bibliothekstext (persistiert) ✅ existiert (%-Anzeige)
-132. 🏗 B2-Texte schreiben (4 Stück: Arbeit, Politik light, Geschichte, Technik) 🔮 Content-Wave folgt (B2-Texte selbst verfassen)
+132. 🏗 B2-Texte schreiben (4 Stück: Arbeit, Politik light, Geschichte, Technik) ✅ TL-W13
 133. ⚡ Vorlese-Modus: Text absatzweise vorlesen (bestehendes TTS) ✅ W14
 134. ⚡ Wortdichte-Anzeige: neue Wörter im Text farblich hinterlegen (Toggle) ✅ W14
 135. 🏗 Paralleltext-Ansicht: KU-Text + eigene Übersetzungszeile erfassbar 🔮 bleibt (Paralleltext-Erfassung = groesseres UI)
 136. ⚡ EPUB: Kapitel-Auswahl statt Ganztext bei >5 Kapiteln 🔮 bleibt (EPUB-Kapitel = Kapitel-Parser noetig, minimaler ZIP-Reader liefert nur Volltext)
-137. ⚡ Reader-Statistik: gelesene Wörter/Woche in Lexis-Statistik einblenden 🔮 bleibt (Lese-Statistik = Wort-Zaehler-Logging, spaeter)
+137. ⚡ Reader-Statistik: gelesene Wörter/Woche in Lexis-Statistik einblenden ✅ TL-W13
 138. 🏗 Lesetext → Lückentext-Generator (jedes 7. bekannte Wort) ✅ TL-W12
 139. ⚡ Text teilen als .md-Download ✅ W14
 140. ⚡ Zuletzt-gelesen-Chip oben (1-Klick zurück in den Text) ✅ W7

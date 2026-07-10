@@ -12,6 +12,7 @@ import {
 import { leseRedOs, neueNotiz } from "../../brain/wissen/services/WissenService";
 import { addEigenesWort, leseLexis } from "../lexis/services/LexisService";
 import { verbucheLesung } from "../lexisgraph/services/LexisGraphService";
+import { verbucheGelesen } from "./services/LeseStatService";
 import type { TabId } from "../../../app/redOsSpaces";
 
 /* ============================================================
@@ -32,7 +33,7 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
   const [aktivWort, setAktivWort] = useState<string | null>(null);
   const [markiereNeue, setMarkiereNeue] = useState(false); // 500er #134
   const [liest, setLiest] = useState(false); // 500er #133
-  const [niveauFilter, setNiveauFilter] = useState<"" | "A1" | "A2" | "B1">(""); // 500er #142
+  const [niveauFilter, setNiveauFilter] = useState<"" | "A1" | "A2" | "B1" | "B2">(""); // 500er #142/#132
   const [gesammelt, setGesammelt] = useState<string[]>([]); // 500er #130: unbekannte Wörter der Sitzung
   const [luecken, setLuecken] = useState(false); // 500er #138: Lückentext-Modus
   const [vorschau, setVorschau] = useState(false); // 500er #146: Vokabel-Vorschau
@@ -126,8 +127,8 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
                 }
               }} />
           </label>
-          {/* 📚 LX-073: kuratierte Lese-Bibliothek (A1–B1) + Niveau-Filter (500er #142) */}
-          {(["A1", "A2", "B1"] as const).map((n) => (
+          {/* 📚 LX-073: kuratierte Lese-Bibliothek (A1–B2) + Niveau-Filter (500er #142/#132) */}
+          {(["A1", "A2", "B1", "B2"] as const).map((n) => (
             <button key={n} className="wow-chip" aria-pressed={niveauFilter === n} data-e2e={`niveau-${n}`}
               onClick={() => setNiveauFilter(niveauFilter === n ? "" : n)}
               style={{ cursor: "pointer", fontSize: 11.5, ...(niveauFilter === n ? { outline: "2px solid #f0a675", fontWeight: 700 } : { opacity: 0.6 }) }}>
@@ -168,6 +169,7 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
               onClick={() => {
                 const titel = "Lesetext: " + (text.trim().split("\n")[0] ?? "").slice(0, 40);
                 update(verbucheLesung(titel, richtung === "ku" ? "kurmanci" : "de"));
+                verbucheGelesen(text); // 500er #137: gelesene Wörter der Woche zählen
                 showToast("🕸 Als gelesene Lektion im Lern-Netz verbucht");
               }}>🕸 Gelesen</button>
           )}

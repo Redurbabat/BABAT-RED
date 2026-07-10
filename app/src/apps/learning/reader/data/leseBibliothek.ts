@@ -6,7 +6,7 @@
 export interface LeseText {
   id: string;
   titel: string;
-  niveau: "A1" | "A2" | "B1";
+  niveau: "A1" | "A2" | "B1" | "B2";
   text: string;
   hinweis?: string;
 }
@@ -162,5 +162,55 @@ Her peyvek çîrokek e: „av", „agir", „mal" — ev peyv bi hezaran sal in 
 Girîng ew e ku em her roj piçekê pêş ve biçin.
 Dilo, zimanê te xezîneya te ye — wê biparêze!`,
     hinweis: "Sprache & Identität: Relativsätze mit ku, Imperativ (biparêze).",
+  },
+  /* 500er #132: 4 B2-Texte (selbst verfasst) — Arbeit, Gesellschaft, Geschichte, Technik. */
+  {
+    id: "kar-u-mafên-karkeran", titel: "Kar û mafên karkeran", niveau: "B2",
+    text: `Karkirin beşek girîng a jiyana mirovan e, lê divê mirov mafên xwe jî baş bizanibe.
+Li gelek welatan qanûn diyar dikin ka karker çend saetan dikare bixebite,
+û çi heqê wî yê betlaneyê û sîgorteyê heye.
+Dema ku karvan û karker li hev nekin, sendîka dikevin navberê û bi navê karkeran diaxivin.
+Peymaneke nivîskî ya kar divê şert û mercan zelal bike:
+meaş, dema xebatê, û divê çi bê kirin heke pirsgirêkek derkeve.
+Karkerekî ku mafên xwe nas dike, dikare bi rûmet bixebite —
+ne ji tirsê, lê ji ber ku dizane ligel wî qanûn heye.`,
+    hinweis: "Arbeit & Recht: Passivkonstruktionen (bê kirin), Bedingungssätze mit heke.",
+  },
+  {
+    id: "civak-u-guherîn", titel: "Civak û guherîn", niveau: "B2",
+    text: `Her civak bi demê re diguhere. Tiştên ku berî sed salî ne mumkin bûn, îro asayî ne.
+Berê gundî li gund diman û piraniya wan cotkar bûn;
+îro gelek kes koçî bajaran dikin û li kargeh an nivîsxaneyan dixebitin.
+Ev guherîn tenê aborî nîne — ew awayê ramana mirovan jî diguhere.
+Nifşê nû azadtir difikire, lê carinan girêdana bi kevneşopiyê re jî lawaz dibe.
+Pirsa girîng ev e: em ê çawa tiştên nû hembêz bikin
+bêyî ku em nirxên xwe yên baş ji bîr bikin?
+Ku em bikaribin herduyan bi hev re bimeşînin, wê civak hem geş hem jî bi rêz be.`,
+    hinweis: "Gesellschaft: abstrakte Nomen, Gegenüberstellung berê/îro, Fragesätze.",
+  },
+  {
+    id: "dîroka-kurdî-kurt", titel: "Xebernameyek ji dîrokê", niveau: "B2",
+    text: `Dîrok ne tenê navnîşana bûyerên borî ye — ew ders e ji bo îro û sibehê.
+Gelê kurd bi hezaran salan li herêmeke çiyayî ya di navbera gelek dewletan de jiyaye.
+Ji ber vê rewşê, ziman û çanda wan carinan di bin zextê de maye,
+lê tu carî bi temamî winda nebûye.
+Helbestvan û dengbêjan dîrok bi devkî ji nifşekê derbasî nifşê din kiriye;
+bi vî awayî çîrok û stran gihîştine roja me.
+Îro nifşê nû hewl dide ku vê mîrateyê bi nivîs, bi dibistan û bi teknolojiyê biparêze.
+Kesê ku dîroka xwe nizanibe, wek dareke bê rehê ye.`,
+    hinweis: "Geschichte: Perfektformen (jiyaye, maye), Passiv, Sprichwort am Ende.",
+  },
+  {
+    id: "teknolojî-u-jiyan", titel: "Teknolojî û jiyana rojane", niveau: "B2",
+    text: `Teknolojî di van bîst salên dawî de jiyana me bi temamî guhertiye.
+Berê ji bo peyamekê rojek diçû; îro di çirkeyekê de peyam digihîje aliyê din ê cîhanê.
+Telefonên jîr ne tenê amûrên axaftinê ne — ew nexşe, ferheng, bank û dibistan in.
+Lê her tişt ne baş e: gelek kes îro pir wextê xwe li ber ekranê winda dikin
+û têkiliyên rûbirû lawaz dibin.
+Aqilê çêkirî (AI) dikare gelek karan hêsantir bike,
+lê divê em jê bikar bînin, ne ku em bibin koleyên wê.
+Teknolojî amûrek e: bi destê mirovekî aqilmend dibe alîkar,
+bi destê yekî bêhay dibe ziyan.`,
+    hinweis: "Technik: Vergleiche berê/îro, Warnung mit divê, Metapher (amûrek).",
   },
 ];
