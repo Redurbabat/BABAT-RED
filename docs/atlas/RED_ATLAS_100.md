@@ -1,0 +1,91 @@
+# RED Atlas — 100 Verbesserungen (Wellen-Roadmap)
+
+> Nutzer-Auftrag: „echte 3D-Google-Earth-Welt; Klick auf Land → Hauptstadt; mehr Klick
+> → alles über das Land + Quiz + Lernkarten für ALLE Länder; ganzen Atlas verbessern;
+> 100 Verbesserungen, die RED Atlas 100 Level höher bringen; ÖV-Karte / Basel-Strecke
+> verbessern; perfekt machen."
+>
+> Kuratiert wie die Lexis-100-Liste. Status je Posten: **✅ Wn** (in Welle n gebaut) ·
+> **✅ existiert** (war schon da) · **▢** offen · **🔮** später/Datenquelle. Additiv,
+> je Welle tsc/oxlint/build/vitest/E2E/smoke + sw.js-Bump. Modul: `apps/home/atlas`.
+
+## Fundament (Welle 1–2, ✅ gebaut)
+- AT-001 ✅ W1 · Echter 3D-Globus (MapLibre Globe-Projektion), ganze Welt als Kugel.
+- AT-002 ✅ W1 · Klick auf Land → Hauptstadt (Marker + Info-Karte).
+- AT-003 ✅ W1 · „Alles über das Land" — Detailseite (Fakten/Nachbarn).
+- AT-004 ✅ W1 · Lernkarten je Land (Flip).
+- AT-005 ✅ W1 · Quiz je Land (deterministisch, seed-PRNG).
+- AT-006 ✅ W1 · Alle 176 Länder (169 mit Hauptstadt), Natural Earth (Public Domain).
+- AT-007 ✅ W1 · Flaggen deterministisch aus ISO2 (Emoji), keine Bilddaten.
+- AT-008 ✅ W1 · Länder färben sich nach gelernt/Favorit/besucht/Auswahl (feature-state).
+- AT-009 ✅ W1 · Fortschritt/Abzeichen (besucht/gelernt/Quiz → Badges).
+- AT-010 ✅ W2 · Länder-Suche (Name/Hauptstadt) → Kamera-Flug (kleine Länder findbar).
+- AT-011 ✅ W2 · Welt-Quiz über ALLE Länder, Kontinent-Filter + Länge.
+- AT-012 ✅ W2 · Gemeinsamer Quiz-Runner (eine Quelle) für Land- + Welt-Quiz.
+- AT-013 ✅ W3 · 🎲 Zufallsland-Entdeckung.
+- AT-014 ✅ W3 · 🌐 „Ganze Welt"-Reset (zurück zur Kugel).
+- AT-015 ✅ W3 · Schweiz-Detail → 🚊 Basel-ÖV-Netz (Cross-Link Welt↔ÖV).
+
+## ÖV / Basel (Ist-Stand geprüft)
+- AT-016 ✅ existiert · 14 Basel-Linien (Tram/Bus) + IC + S-Bahn, 63 Stations-Koordinaten.
+- AT-017 ✅ existiert · Alle 42 Linien-Stationen HABEN Koordinaten → Strecken rendern voll
+  (geprüft: kein Geometrie-Bug). Basel SBB/Barfüsserplatz-Koords = reale Lage.
+- AT-018 ✅ existiert · Licht-Fluss-Animation auf den Linien; Linienfarben; Live-Suche
+  (transport.opendata.ch, nur Stationsnamen gesendet); Abfahrtstafel; Routenplaner.
+- AT-019 ▢ · Stations-Namens-Labels direkt auf der Basel-Karte (DOM-Marker).
+- AT-020 ▢ · Umsteige-Punkte visuell hervorheben (Knoten mit ≥3 Linien).
+- AT-105 ✅ W13 · Favoriten-Haltestellen (⭐, wie gespeicherte Stationen der SBB-App):
+  Ein-Tipp-Zugriff-Reihe oben in „In der Nähe" (Schema atlas.favStations, additiv).
+- AT-104 ✅ W12 · „Route von hier": pro Nähe-Haltestelle → Routenplaner mit
+  vorgefülltem Start (nutzt die vorhandenen Live-Verbindungen).
+- AT-103 ✅ W11 · Inline-Abfahrten: Nähe-Haltestelle antippen → nächste Live-Abfahrten
+  direkt aufklappen (Linie/Ziel/Gleis/Minuten), „Volle Tafel →" für das ganze Brett.
+- AT-102 ✅ W10 · Nähe-Karte: Standort + Haltestellen-Pins auf eigener isolierter
+  MapLibre-Karte (lokales CH-Geo, kein Tile-Server), Pins anklickbar → Abfahrten.
+- AT-101 ✅ W9 · 📍 In der Nähe: Standort-Erkennung (Geolocation) → nächste Bus-/Tram-/
+  Bahnhaltestellen der GANZEN Schweiz (transport.opendata.ch /locations x/y), nach
+  Distanz sortiert, Klick → Live-Abfahrten. Wie die SBB-App-Funktion.
+- AT-021 🔮 · Echte GTFS-Fahrzeiten (opentransportdata.swiss) statt Mock-Takt — Sidecar/Betreiber.
+
+## Globus-Erlebnis (offen, Wellen 4+)
+- AT-022 ✅ W4 · Länder-Name als Hover-Label auf dem Globus.
+- AT-023 ✅ W4 · Einfärbung umschaltbar: Lernstand · Kontinent · Einkommen (+ Legende).
+- AT-024 ▢ · Tag/Nacht-Terminator auf dem Globus (Sonnenstand).
+- AT-025 ✅ W4 · Atmosphären-Sky + 🔄 Auto-Rotation (Google-Earth-Gefühl).
+- AT-026 ▢ · Nachbarländer beim Auswählen mitmarkieren.
+- AT-027 ✅ W6 · Länder-Vergleich (zwei Länder nebeneinander, Sieger-Markierung).
+- AT-028 ✅ W6 · Reise-Distanz (Großkreis/Haversine zwischen Hauptstädten + Flugzeit).
+- AT-029 ▢ · Zeitzonen-Anzeige beim Land.
+- AT-030 ✅ W7 · Länder-Umriss-Rätsel (Canvas-Umriss aus Geometrie, im Welt-Quiz).
+
+## Wissen & Lernen (offen)
+- AT-031 ✅ W5 · Flaggen-Quiz-Modus (🚩 Nur Flaggen im Welt-Quiz).
+- AT-032 ▢ · Hauptstadt→Land- und Land→Hauptstadt-Richtungen wählbar.
+- AT-033 ▢ · Kontinent-Lernpfad (erst Europa meistern, dann …).
+- AT-034 ✅ W8 · Lernkarten ins Training übernehmen (db.flashcards, dedup-sicher → SM-2/FSRS).
+- AT-035 ▢ · Länder-Steckbrief als Notiz merken (Anbindung an Brain/Wissen).
+- AT-036 ▢ · Nachbarländer-Kette lernen (Landgrenzen-Graph).
+- AT-037 ✅ W5 · Ranglisten-Panel (Top 10 Bevölkerung/BIP) im Entdecken-Tab.
+- AT-038 ▢ · Sprachen/Währung je Land (zusätzliche kuratierte Fakten).
+- AT-039 ✅ W8 · Land des Tages (Tag-des-Jahres-Rotation, im Entdecken-Tab).
+- AT-040 ✅ W5 · Reise-Wunschliste (✈️ Will ich besuchen + Entdecken-Tab).
+
+## Weitere 60 (Kurzfassung, Wellen 5+)
+- AT-041…060 ▢ · Globus-Feinschliff: Zoom-Presets je Kontinent, Mini-Globus-Widget im
+  Dashboard, Länder-Heatmap (Lernstand), Screenshot/Teilen, Farbenblind-Paletten,
+  reduced-motion-Pfad, Tastatur-Navigation, Länder-Autozoom bei Suche-Enter, Verlauf
+  zuletzt-besucht, Favoriten-Panel.
+- AT-061…080 ▢ · Lernen: Regionen-Missionen, Streak fürs Länderlernen, Wochenziel,
+  Diplome je Kontinent, Fehler-Wiederholung, gemischtes Prüfungsformat, Zeitmodus,
+  Duell/Familienquiz, Import/Export des Lernstands, Statistik-Panel.
+- AT-081…100 ▢ · Daten/Verbindung: kuratierte Zusatzfakten (Sprache/Währung/Vorwahl/
+  Zeitzone), Landesflaggen-Beschreibung, bekannte Wahrzeichen (Text), OS-Anbindung
+  (Notiz/Universum-Knoten je Land), Atlas-Missionen im Missionskatalog, Länder im
+  Volltext-Memory, Reise-Kalendereinträge, Wetter je Hauptstadt (open-meteo, wenn 📡),
+  Zeitzonen-Uhr, Sprachlern-Brücke (Lexis: Land→Sprache).
+
+## Boden (gilt immer)
+- Kein externer Tile-Server / kein API-Key — Geodaten lokal (Natural Earth PD, ÖV lokal).
+- Deterministisch, wo möglich (Quiz/Karten seed-PRNG); kein Math.random in Services.
+- Additiv, Vanilla unberührt, `redOs`/`atlas`-Zustand export-tabu wie gehabt.
+- Große Daten als Lazy-Asset (welt-laender.json), nicht im Haupt-Bundle.

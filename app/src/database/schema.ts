@@ -1547,6 +1547,17 @@ export interface AtlasState {
   /* Phase 3: echte ÖV-Daten via transport.opendata.ch (nur Stationsnamen
    * werden gesendet). true = Live-Modus mit Mock-Fallback. */
   liveDaten?: boolean;
+  /* Gespeicherte Lieblings-Haltestellen (Stationsnamen, wie „Favoriten" der
+   * SBB-App) — für Ein-Tipp-Abfahrten in „In der Nähe". Additiv. */
+  favStations?: string[];
+  /* Welt-Atlas (3D-Globus, additiv): gelernte/besuchte Länder (ISO3),
+   * Welt-Favoriten und Quiz-Statistik je Land — selbstheilend via weltDB(). */
+  weltBesucht?: string[]; // ISO3 der angeklickten Länder
+  weltGelernt?: string[]; // ISO3 der als "gelernt" markierten Länder
+  weltFavoriten?: string[]; // ISO3 der Favoriten-Länder
+  weltQuiz?: Record<string, { richtig: number; gesamt: number }>; // ISO3 → Quiz-Statistik
+  weltBadges?: string[]; // freigeschaltete Abzeichen-IDs
+  weltWunsch?: string[]; // ISO3 der Reise-Wunschliste („will ich besuchen")
 }
 
 export interface DB {

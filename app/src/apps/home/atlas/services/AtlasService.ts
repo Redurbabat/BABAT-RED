@@ -45,8 +45,9 @@ export function atlasDB(db: DB): AtlasState {
   return db.atlas;
 }
 
-/** Lesen ohne DB-Mutation (für Komponenten ausserhalb von update()). */
-export function leseAtlas(db: DB): Required<AtlasState> {
+/** Lesen ohne DB-Mutation (für Komponenten ausserhalb von update()).
+ * Nur die ÖV-Basisfelder; die Welt-Atlas-Felder liest WeltService.leseWelt(). */
+export function leseAtlas(db: DB): Pick<AtlasState, "orte" | "favoriten"> & { liveDaten: boolean } {
   if (!db.atlas) return { orte: STANDARD_ORTE.map((o) => ({ ...o })), favoriten: ["bs_bahnhofsbb", "tram8"], liveDaten: true };
   return { orte: db.atlas.orte ?? [], favoriten: db.atlas.favoriten ?? [], liveDaten: db.atlas.liveDaten ?? true };
 }
@@ -61,6 +62,18 @@ export function toggleFavorit(id: string) {
   return (db: DB) => {
     const a = atlasDB(db);
     a.favoriten = a.favoriten.includes(id) ? a.favoriten.filter((f) => f !== id) : [...a.favoriten, id];
+  };
+}
+
+/** Lieblings-Haltestellen (Stationsnamen) für „In der Nähe". */
+export function leseFavStations(db: DB): string[] {
+  return db.atlas?.favStations ?? [];
+}
+export function toggleFavStation(name: string) {
+  return (db: DB) => {
+    const a = atlasDB(db);
+    a.favStations ??= [];
+    a.favStations = a.favStations.includes(name) ? a.favStations.filter((n) => n !== name) : [...a.favStations, name];
   };
 }
 
