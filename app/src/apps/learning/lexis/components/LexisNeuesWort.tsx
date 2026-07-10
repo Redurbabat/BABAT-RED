@@ -75,9 +75,14 @@ export function LexisNeuesWort({ showToast, eigenname, woerter }: Props) {
           <button style={{ fontWeight: 600 }} onClick={() => {
             const liste = parseEigeneListe(importText);
             if (!liste.length) { showToast("Nichts erkannt — Format: wort;übersetzung je Zeile."); return; }
-            const vorher = woerter.length;
+            // Delta deterministisch aus den Daten berechnen (nicht auf In-place-
+            // Mutation der woerter-Referenz verlassen — sonst „0 neu", falls der
+            // Service je ein neues Array zurückgibt).
+            const vorhanden = new Set(woerter.map((w) => w.wort.trim().toLowerCase()));
+            const eindeutigNeu = new Set<string>();
+            for (const x of liste) { const k = x.wort.trim().toLowerCase(); if (k && !vorhanden.has(k)) eindeutigNeu.add(k); }
+            const neu = eindeutigNeu.size;
             update(importiereEigeneListe(liste));
-            const neu = woerter.length - vorher; // "woerter" ist dieselbe Array-Referenz wie in der DB (Store mutiert in place)
             showToast(`✅ ${neu} neue Wörter importiert (${liste.length - neu} Duplikate übersprungen).`);
             setImportText("");
           }}>⬆️ Importieren</button>

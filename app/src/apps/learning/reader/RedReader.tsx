@@ -24,6 +24,8 @@ import type { TabId } from "../../../app/redOsSpaces";
  * ============================================================ */
 
 const TEXT_KEY = "redOs.readerText";
+const ANZEIGE_KAPPE = 40_000; // max. angezeigte Zeichen (Performance)
+const SCHMAL_PX = 640;        // ab hier Lese-Layout einspaltig (Mobile)
 
 export function RedReader({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate?: (t: TabId) => void }) {
   const [db, update] = useDB();
@@ -37,6 +39,13 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
   const [gesammelt, setGesammelt] = useState<string[]>([]); // 500er #130: unbekannte Wörter der Sitzung
   const [luecken, setLuecken] = useState(false); // 500er #138: Lückentext-Modus
   const [vorschau, setVorschau] = useState(false); // 500er #146: Vokabel-Vorschau
+  // Audit MOBILE: unter SCHMAL_PX das Lese-Layout einspaltig (Text + Lookup untereinander)
+  const [schmal, setSchmal] = useState(() => typeof window !== "undefined" && window.innerWidth < SCHMAL_PX);
+  useEffect(() => {
+    const onResize = () => setSchmal(window.innerWidth < SCHMAL_PX);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => () => stummSchalten(), []); // Vorlesen beim Verlassen stoppen
 
@@ -56,7 +65,7 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
 
   const woerter = useMemo(() => {
     // Text in klickbare Tokens zerlegen (Wörter vs. Rest), Kappe fürs Rendering
-    return text.slice(0, 40_000).split(/(\p{L}[\p{L}\p{M}'’-]*)/u);
+    return text.slice(0, ANZEIGE_KAPPE).split(/(\p{L}[\p{L}\p{M}'’-]*)/u);
   }, [text]);
 
   // 💾 LX-033: gespeicherte Lesetexte = Notizen mit #lesetext (EINE Quelle: Brain)
@@ -79,7 +88,7 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
   const quote = useMemo(() => {
     if (!text) return null;
     const tokens = [...new Set(
-      text.slice(0, 40_000).toLowerCase().match(/\p{L}[\p{L}\p{M}'’-]*/gu) ?? [],
+      text.slice(0, ANZEIGE_KAPPE).toLowerCase().match(/\p{L}[\p{L}\p{M}'’-]*/gu) ?? [],
     )].filter((w) => w.length > 1);
     if (tokens.length === 0) return null;
     const drin = tokens.filter((t) => bekanntSet.has(t)).length;
@@ -90,7 +99,7 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
   const vorlesen = () => {
     if (liest) { stummSchalten(); setLiest(false); return; }
     if (!ttsVerfuegbar()) { showToast("Vorlesen wird von diesem Browser nicht unterstützt."); return; }
-    const absaetze = text.slice(0, 40_000).split(/\n{2,}|\n(?=\S)/).map((a) => a.trim()).filter(Boolean).slice(0, 80);
+    const absaetze = text.slice(0, ANZEIGE_KAPPE).split(/\n{2,}|\n(?=\S)/).map((a) => a.trim()).filter(Boolean).slice(0, 80);
     setLiest(true);
     sprichAbsaetze(absaetze, richtung === "ku" ? "kurmanci" : "de", () => setLiest(false));
   };
@@ -242,7 +251,7 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
 
         {/* 500er #146: Vokabel-Vorschau — die unbekannten Wörter vor dem Lesen */}
         {text && vorschau && (() => {
-          const unbek = [...new Set(text.slice(0, 40_000).toLowerCase().match(/\p{L}[\p{L}\p{M}'’-]*/gu) ?? [])]
+          const unbek = [...new Set(text.slice(0, ANZEIGE_KAPPE).toLowerCase().match(/\p{L}[\p{L}\p{M}'’-]*/gu) ?? [])]
             .filter((w) => w.length > 2 && !bekanntSet.has(w)).slice(0, 12);
           return (
             <div className="wow-card" style={{ padding: 12, marginBottom: 10 }} data-e2e="vorschau-panel">
@@ -284,7 +293,7 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
             style={{ width: "100%" }}
             onChange={(e) => speichereText(e.target.value)} />
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(220px, 1fr)", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: schmal ? "1fr" : "minmax(0, 2fr) minmax(220px, 1fr)", gap: 12 }}>
             <div className="wow-card" style={{ padding: 16, fontSize: 15, lineHeight: 1.8, maxHeight: "62vh", overflowY: "auto" }}>
               {(() => { let wortNr = 0; return woerter.map((tok, i) => {
                 if (!/\p{L}/u.test(tok)) return <span key={i}>{tok}</span>;
@@ -316,7 +325,7 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
                   </span>
                 );
               }); })()}
-              {text.length > 40_000 && <div style={{ fontSize: 11, opacity: 0.5, marginTop: 8 }}>… (Anzeige auf 40k Zeichen gekappt)</div>}
+              {text.length > ANZEIGE_KAPPE && <div style={{ fontSize: 11, opacity: 0.5, marginTop: 8 }}>… (Anzeige auf 40k Zeichen gekappt)</div>}
             </div>
             <div className="wow-card" style={{ padding: 12, alignSelf: "start", position: "sticky", top: 8 }}>
               {!aktivWort ? (

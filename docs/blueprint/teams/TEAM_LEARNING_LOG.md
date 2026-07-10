@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 159
+## Zähler: 166
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -164,3 +164,10 @@
 157. TL-W28 · A11Y · Elektro-Vorschriften: Such-Feld aria-label; Formeltrainer-Feedback role=status/aria-live
 158. TL-W28 · EMPTY · Elektro-Statistiken: neue Nutzer sehen „🚀 Erstes Thema starten" statt reiner Nuller-Liste (REGEL 36.3)
 159. TL-W28 · A11Y · Lern-Graph GraphPanels-Select aria-label + LexisKiHilfe aria-live/aria-busy (KI-Antwort wird angesagt)
+160. TL-W29 · MOBILE · Reader: Lese-Layout unter 640px einspaltig (Text + Lookup untereinander statt 120px-Textspalte)
+161. TL-W29 · MAGIC · Reader: ANZEIGE_KAPPE/SCHMAL_PX benannt (40_000 5× dupliziert → eine Konstante)
+162. TL-W29 · MAGIC · LexisView: „303" → LEXIKON_KURMANCI_ANZAHL, Listen-Kappe 120 → LISTE_KAPPE (2×)
+163. TL-W29 · BUG · LexisView: Dossier-„fällig" nutzte UTC-Datum (Off-by-day nahe Mitternacht) → lokales heuteIso
+164. TL-W29 · MAGIC · Elektro-Dashboard: „6 Rechner" + veralteter „154 Karten"-Kommentar entfernt (Zahlen driften nicht mehr)
+165. TL-W29 · POLISH · ReberChat: Nachrichten-Key von Index auf Zeitstempel+Index (stabile Reconciliation)
+166. TL-W29 · POLISH · LexisNeuesWort: Import-Delta deterministisch aus den Daten statt aus In-place-Mutation (kein falsches „0 neu")

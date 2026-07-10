@@ -151,7 +151,7 @@ export function ReberChat({ showToast }: { showToast: (m: string) => void }) {
           </p>
         )}
         {nachrichten.map((n, i) => (
-          <div key={i} style={{
+          <div key={`${n.zeit}-${i}`} style={{
             justifySelf: n.rolle === "user" ? "end" : "start",
             maxWidth: "85%", padding: "8px 12px", borderRadius: 14, fontSize: 14,
             background: n.rolle === "user" ? "rgba(245,158,11,0.16)" : "var(--panel-2)",

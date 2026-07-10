@@ -15,7 +15,7 @@ export function Dashboard({ onGo }: { onGo: (m: Mode) => void }) {
 
   const cards: { lbl: string; sub: string; view: Mode }[] = [
     { lbl: "📚 Theorie", sub: `${EL_THEMEN.length} Themen`, view: "theorie" },
-    { lbl: "🧮 Berechnungen", sub: "6 Rechner", view: "berechnungen" },
+    { lbl: "🧮 Berechnungen", sub: "Ohm · Leistung · mehr", view: "berechnungen" },
     { lbl: "🏋️ Formeltrainer", sub: "Übungsaufgaben", view: "formeltrainer" },
     { lbl: "🔌 Schaltungssim.", sub: "Interaktiv", view: "simulator" },
     { lbl: "🔧 Werkzeuge", sub: `${EL_WERKZEUGE.length} Werkzeuge`, view: "werkzeuge" },
@@ -37,7 +37,7 @@ export function Dashboard({ onGo }: { onGo: (m: Mode) => void }) {
           🚀 Erstes Thema starten — jedes Thema hat jetzt ein 10-Fragen-Quiz
         </button>
       )}
-      {/* Block 3 / kuratiert: alle 154 Elektro-Karten (140 Quiz + 14 Formeln) in 1 Klick ins SM-2 */}
+      {/* Block 3 / kuratiert: alle fehlenden Elektro-Karten (Quiz + Formeln, Anzahl dynamisch) in 1 Klick ins SM-2 */}
       {(neuGesamt > 0 || faellig > 0) && (
         <div style={{ marginBottom: 14, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           {neuGesamt > 0 && (

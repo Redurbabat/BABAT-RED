@@ -6,7 +6,7 @@ import type { useToast } from "../../../../hooks/useToast";
 import type { LexisNiveau, LexisWort, LexisWortart } from "../../../../database/schema";
 import { iso } from "../../../../utils/date";
 import { LEXIS_SPRACHEN, lexisSprachMeta } from "../data/lexisSprachen";
-import { LEXIKON_KURMANCI } from "../data/lexikonKurmanci";
+import { LEXIKON_KURMANCI, LEXIKON_KURMANCI_ANZAHL } from "../data/lexikonKurmanci";
 import {
   addEigenesWort, benenneThemaUm, heutePlan,
   leseLernConfig, leseLexis, lexisStats, migriereSprachenAltbestand,
@@ -45,6 +45,9 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
 
 type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "neu";
 type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell" | "puzzle";
+
+/** max. gerenderte Wörterbuch-Einträge (Rest per Suche verfeinern). */
+const LISTE_KAPPE = 120;
 
 interface LexisViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -407,7 +410,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           {thema !== "alle" && woerter.length > 0 && (() => {
             const imThema = woerter.filter((w) => w.thema === thema);
             const fest = imThema.filter((w) => (w.srsWdh ?? 0) >= 3).length;
-            const faellig = imThema.filter((w) => w.srsFaellig && w.srsFaellig <= new Date().toISOString().slice(0, 10)).length;
+            const faellig = imThema.filter((w) => w.srsFaellig && w.srsFaellig <= heuteIso).length;
             const mitBsp = imThema.filter((w) => w.bsp).length;
             return (
               <div className="wow-card" style={{ padding: 12, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }} data-e2e="dossier">
@@ -462,7 +465,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
             <div className="wow-card" style={{ padding: 20, display: "grid", gap: 10 }} data-e2e="onboarding">
               <b style={{ fontSize: 15 }}>🧭 In 3 Schritten loslegen</b>
               <div style={{ fontSize: 13, lineHeight: 1.7 }}>
-                <b>1.</b> 📦 Starter-Lexikon importieren (Knopf oben) — {istKurmanci ? "303 Kurmancî-Wörter" : "kuratierte Wörter"} mit Beispielen.<br />
+                <b>1.</b> 📦 Starter-Lexikon importieren (Knopf oben) — {istKurmanci ? `${LEXIKON_KURMANCI_ANZAHL} Kurmancî-Wörter` : "kuratierte Wörter"} mit Beispielen.<br />
                 <b>2.</b> 🎛 Im 🎯 Training das Tagesziel prüfen (Standard passt für den Anfang).<br />
                 <b>3.</b> 🕸 Im Lern-Graph das Startnetz laden — dann weiß RED, was worauf aufbaut.
               </div>
@@ -473,7 +476,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
             </div>
           ) : (
             <div style={{ display: "grid", gap: 6 }}>
-              {gefiltert.slice(0, 120).map((w) => (
+              {gefiltert.slice(0, LISTE_KAPPE).map((w) => (
                 <button key={w.id} className="wow-card"
                   onClick={() => setGewaehlt(w)}
                   style={{ padding: "10px 14px", textAlign: "left", cursor: "pointer", display: "flex", gap: 10, alignItems: "center" }}>
@@ -488,7 +491,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
                   {w.srsWdh !== undefined && <span style={{ fontSize: 11, color: "#34d399" }}>✓</span>}
                 </button>
               ))}
-              {gefiltert.length > 120 && (
+              {gefiltert.length > LISTE_KAPPE && (
                 <p style={{ fontSize: 12, opacity: 0.6, textAlign: "center" }}>
                   {gefiltert.length - 120} weitere — Suche verfeinern.
                 </p>
