@@ -107,6 +107,23 @@ Ein Player-UI für beide Quellen, globaler Mini-Player (läuft weiter beim Modul
 Nach Block 1–4, ⭐ zuerst (Mini-Player, Fortschritt-Springen, Lern-Modus + Auto-Pause bei Karteikarte).
 
 ## Teil B — 500 Ideen
+
+### ✅ Gesten-Welle 1 (B15/17/18/24/26/28/39/40) — dependency-frei
+- 🖐 **Freihand-Steuerung** im Musik-Modul (`GestenPanel.tsx`): 👏👏 Doppel-Klatschen =
+  Play/Pause · 🎵 Pfeifen (anhaltend, 900–3200 Hz) = Musik an · 📳 Schütteln (mobil,
+  DeviceMotion + iOS-Permission) = Zufalls-Klang.
+- Architektur: **reine Detektor-Zustandsmaschinen** (`GestenDetektoren.ts` — Klatsch/
+  Pfeif/Schüttel, unit-testbar, **13 Vitest-Tests**) + `GestenService.ts` (Singleton:
+  45-ms-Analyse-Loop auf einem EIGENEN Mikro-only-Analyser der SoundEngine — Musik-
+  Amplitude wird nicht mitgemessen). Debug `window.__redGesten`.
+- B24 Live-Feedback (zuletzt-erkannt-Chip) · B26 Empfindlichkeit streng/normal/locker
+  (localStorage `redOs.gesten`) · B28 Cheatsheet · B39 ehrlicher Mikro-Hinweis (nur
+  lokal, nie Aufnahme/Netz; Mikro aus beim Modul-Verlassen) · B40 Akku-Guard (<15 % aus).
+- ⚠️ **B1/B2 Kamera-HANDgesten (Wischen/Zeigen) = MediaPipe-Dependency-Entscheid**
+  (~6–10 MB WASM+Modell) — wartet auf Nutzer-Freigabe, steht auch so im Panel.
+- E2E 12/12 (Fake-Mikro; Erkennung darauf bewusst deaktiviert, da das Fake-Gerät piept
+  und der ECHTE Detektor darauf feuert — Aktions-Pfad via `__redGesten.simuliere`).
+
 Backlog steht in `TEAM_MUSIK_500_IDEEN.md`. Start nach Team Musik: ⭐ Gesten (1–40), 3D (41–95),
 Mobile (96–150).
 

@@ -101,11 +101,11 @@ richtig, runter = falsch · 5 Wisch-Geste blättert Karteikarten · 6 Zwei Finge
 7 Winken = Benachrichtigung weg · 8 Handzeichen als Schnellzugriff (V=Vault) · 9 Gesten-Kalibrierung ·
 10 Nur-Gesten-Modus (freihändig, Baustelle mit Handschuhen) · 11 Kopfnicken = ja/weiter (Face-Landmarks) ·
 12 Augen-Blinzeln als Bestätigung · 13 Näherungs-Sensor: Hand nah → Bildschirm wacht auf · 14
-Neige-Steuerung (Handy kippen) · 15 Schüttel-Geste = Zufalls-Aktion · 16 Sprachbefehle (Web Speech API) ·
-17 Pfeif-Erkennung startet Musik · 18 Klatsch-Erkennung als Trigger · 19 Gesten-Makros · 20 Barrierefreie
+Neige-Steuerung (Handy kippen) · 15 Schüttel-Geste = Zufalls-Aktion ✅ GW1 (Zufalls-Klang, DeviceMotion) · 16 Sprachbefehle (Web Speech API) ·
+17 Pfeif-Erkennung startet Musik ✅ GW1 · 18 Klatsch-Erkennung als Trigger ✅ GW1 (👏👏 = Play/Pause) · 19 Gesten-Makros · 20 Barrierefreie
 Steuerung · 21 Luft-Schreiben (Finger → Text) · 22 Handrichtung steuert 3D-Kamera · 23 Pinch = greifen ·
-24 Gesten-Tutorial mit Live-Feedback · 25 Datenschutz: Kamera-Verarbeitung 100 % lokal · 26
-Gesten-Empfindlichkeit einstellbar · 27 Handschuh-Modus · 28 Gesten-Cheatsheet · 29 Notfall-Geste ·
+24 Gesten-Tutorial mit Live-Feedback ✅ GW1 (zuletzt-erkannt-Chip) · 25 Datenschutz: Kamera-Verarbeitung 100 % lokal · 26
+Gesten-Empfindlichkeit einstellbar · 27 Handschuh-Modus · 28 Gesten-Cheatsheet ✅ GW1 · 29 Notfall-Geste ·
 30 Distanz-Steuerung (aus 1 m) · 31 Doppel-Klatsch = Theme wechseln · 32 Kopfneigung = Menü · 33
 Gesten-Statistik · 34 Multi-Hand · 35 Gesten im 3D-Nexus (durch die Galaxie „greifen") · 36 Zeige-Geste =
 Element auswählen · 37 Wisch nach oben = scrollen · 38 Gesten-Fallback wenn Kamera aus · 39

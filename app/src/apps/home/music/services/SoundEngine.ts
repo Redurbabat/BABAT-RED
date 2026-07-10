@@ -322,6 +322,13 @@ export function setzeFrageAktiv(aktiv: boolean) {
  * Verbindung zum Lautsprecher-Ausgang = keine Rückkopplung). */
 let mikroStream: MediaStream | null = null;
 let mikroQuelle: MediaStreamAudioSourceNode | null = null;
+let mikroAnalyserNode: AnalyserNode | null = null;
+
+/** Eigener Analyser NUR fürs Mikrofon (Gesten-Erkennung, Teil B) — getrennt vom
+ * Haupt-Analyser, damit Klatschen/Pfeifen nicht die Musik-Amplitude mitmisst. */
+export function mikroAnalyser(): AnalyserNode | null {
+  return mikroAnalyserNode;
+}
 
 export async function mikrofonAn(): Promise<boolean> {
   if (status.mikro) return true;
@@ -330,7 +337,10 @@ export async function mikrofonAn(): Promise<boolean> {
     if (c.state === "suspended") void c.resume();
     mikroStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     mikroQuelle = c.createMediaStreamSource(mikroStream);
-    mikroQuelle.connect(analyserNode!); // nur Analyse — NICHT an c.destination!
+    mikroQuelle.connect(analyserNode!); // #74 Visualizer — NICHT an c.destination!
+    mikroAnalyserNode = c.createAnalyser();
+    mikroAnalyserNode.fftSize = 1024;
+    mikroQuelle.connect(mikroAnalyserNode); // Gesten: Mikro-only-Analyse
     status = { ...status, mikro: true };
     melde();
     return true;
@@ -344,6 +354,7 @@ export function mikrofonAus() {
   mikroStream?.getTracks().forEach((t) => t.stop());
   mikroStream = null;
   mikroQuelle = null;
+  mikroAnalyserNode = null;
   if (status.mikro) { status = { ...status, mikro: false }; melde(); }
 }
 
