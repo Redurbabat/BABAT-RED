@@ -3,7 +3,9 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import type { Rezept } from "../../../../database/schema";
-import { addRezept, deleteRezept } from "../services/RezepteService";
+import { addRezept, deleteRezept, skaliereZutaten } from "../services/RezepteService";
+import { naechsterFreierTag, setzeMahlzeit } from "../../mealplan/services/MealplanService";
+import { fmtDate } from "../../../../utils/date";
 
 interface RezepteViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -18,6 +20,16 @@ export function RezepteView({ showToast }: RezepteViewProps) {
   const [zutaten, setZutaten] = useState("");
   const [anleitung, setAnleitung] = useState("");
   const [detail, setDetail] = useState<Rezept | null>(null);
+  // Portionen-Rechner (500er #331): Faktor nur für die Anzeige
+  const [faktor, setFaktor] = useState(1);
+
+  // Rezept → nächster freier Mealplan-Tag (500er #332)
+  function handlePlanen(r: Rezept) {
+    const tag = naechsterFreierTag(db);
+    if (!tag) { showToast("Die nächsten 14 Tage sind schon verplant."); return; }
+    update(setzeMahlzeit(tag, r.id));
+    showToast(`🍽 „${r.name}" für ${fmtDate(tag)} eingeplant (Mealplan).`);
+  }
 
   function handleAdd() {
     if (!name) {
@@ -75,13 +87,14 @@ export function RezepteView({ showToast }: RezepteViewProps) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
         {db.rezepte.map((r) => (
-          <div key={r.id} style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, cursor: "pointer" }} onClick={() => setDetail(r)}>
+          <div key={r.id} style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, cursor: "pointer" }} onClick={() => { setDetail(r); setFaktor(1); }}>
             <h3 style={{ marginTop: 0 }}>🍳 {r.name}</h3>
             <div style={{ fontSize: 12, opacity: 0.7 }}>
               {r.kat && <span>{r.kat} </span>}
               {r.port && <span>{r.port} Port. </span>}
               {r.zeit && <span>⏱️ {r.zeit}min</span>}
             </div>
+            <button onClick={(e) => { e.stopPropagation(); handlePlanen(r); }} title="Auf den nächsten freien Mealplan-Tag legen">🍽 Planen</button>{" "}
             <button onClick={(e) => { e.stopPropagation(); handleDelete(r.id); }}>🗑️</button>
           </div>
         ))}
@@ -106,8 +119,19 @@ export function RezepteView({ showToast }: RezepteViewProps) {
             </div>
             {detail.zutaten && (
               <>
-                <h3 style={{ margin: "12px 0 6px" }}>🧾 Zutaten</h3>
-                <div style={{ whiteSpace: "pre-line", background: "var(--panel-2)", padding: 10, borderRadius: 10, fontSize: 14 }}>{detail.zutaten}</div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "12px 0 6px", gap: 8 }}>
+                  <h3 style={{ margin: 0 }}>🧾 Zutaten</h3>
+                  {/* Portionen-Rechner (500er #331): ×n skaliert nur die Anzeige */}
+                  <span style={{ display: "inline-flex", gap: 4, alignItems: "center", fontSize: 12 }}>
+                    <button onClick={() => setFaktor(Math.max(0.5, faktor - 0.5))} aria-label="Portionen verringern">−</button>
+                    ×{faktor % 1 === 0 ? faktor : faktor.toFixed(1)}
+                    <button onClick={() => setFaktor(faktor + 0.5)} aria-label="Portionen erhöhen">＋</button>
+                    {detail.port && <span style={{ opacity: 0.6 }}>≈ {Math.round((parseFloat(detail.port) || 0) * faktor * 10) / 10 || "?"} Port.</span>}
+                  </span>
+                </div>
+                <div style={{ whiteSpace: "pre-line", background: "var(--panel-2)", padding: 10, borderRadius: 10, fontSize: 14 }}>
+                  {skaliereZutaten(detail.zutaten, faktor)}
+                </div>
               </>
             )}
             {detail.anleitung && (

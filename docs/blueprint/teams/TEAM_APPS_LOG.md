@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 55 / 400
+## Zähler: 60 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -131,3 +131,13 @@ Bereich L damit abgearbeitet: #282/#283/#276/#277/#279/#294/#297 existierten, #2
 | 321 | Zeitzonen-Audit | NEU `parseIso()` in utils/date (lokale Mitternacht, Gegenstück zu iso()); Kalender-Modul komplett umgestellt (GridService, expandEvents, RecurrencePreview, Ics, anchor) — `new Date("YYYY-MM-DD")` parst UTC und verrutscht westlich von UTC |
 
 Bereich M damit abgearbeitet (#301/#302/#304/#305/#308/#310/#311/#313/#315/#316/#318/#319/#320/#325 existierten, #324 bleibt 🔮 CalDAV-Sidecar/V3).
+
+### TA-W11 — Alltag I: Inventar, Einkauf, Rezepte (5 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 326 | Inventar Foto-URL + Garantie-Filter | Schema additiv `fotoUrl?`; Formularfeld + 🖼-Link, „🛡 mit Garantie"-Filter-Chip |
+| 328 | Umzugs-Modus Kisten-Nummern | Schema additiv `kiste?`; Feld + 📦-Anzeige, Suche findet Kisten |
+| 330 | Gekauft-Verlauf → Schnell-Chips | Zähler je Artikel in localStorage (Kappe 30), Top-6-Chips „Oft gekauft" mit 1-Tipp-Add |
+| 331 | Rezept-Portionen-Rechner | `skaliereZutaten()` (führende Zahlen ×n, reine Anzeige) + ±-Stepper im Detail |
+| 332 | Rezept → nächster freier Tag | `naechsterFreierTag()` (14-Tage-Horizont) + „🍽 Planen"-Button an der Rezept-Karte |

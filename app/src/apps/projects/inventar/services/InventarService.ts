@@ -74,7 +74,7 @@ export function sucheInventar(db: DB, query: string): InventarItem[] {
   const items = leseInventar(db);
   if (!q) return items;
   return items.filter((it) =>
-    [it.name, it.kategorie, it.ort, it.seriennummer, it.notiz]
+    [it.name, it.kategorie, it.ort, it.seriennummer, it.notiz, it.kiste || ""]
       .some((f) => f.toLowerCase().includes(q)),
   );
 }

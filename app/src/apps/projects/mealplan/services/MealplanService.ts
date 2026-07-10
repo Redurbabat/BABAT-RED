@@ -85,3 +85,15 @@ export function setzeTagesNotiz(datum: string, text: string) {
     else delete r.mealplanNotizen[datum];
   };
 }
+
+/** Nächster freier Mealplan-Tag (500er #332): erster Tag ab heute (14 Tage
+ * Horizont) ohne geplantes Gericht — für den 1-Klick aus den Rezepten. */
+export function naechsterFreierTag(db: DB, horizont = 14, heute = new Date()): string | null {
+  const plan = lesePlan(db);
+  for (let i = 0; i < horizont; i++) {
+    const d = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + i);
+    const isoTag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    if (!plan[isoTag]) return isoTag;
+  }
+  return null;
+}

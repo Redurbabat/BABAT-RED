@@ -358,13 +358,13 @@
 325. ⚡ Countdown-Chips für 3 nächste Highlights ✅ existiert (CountdownWidget)
 
 ## N · Projekte & Alltag (326–350)
-326. ⚡ Inventar: Foto-URL-Feld (nur Link) + Filter „mit Garantie"
+326. ⚡ Inventar: Foto-URL-Feld (nur Link) + Filter „mit Garantie" ✅ TA-W11
 327. ⚡ Inventar: Gesamtwert-Summe oben ✅ existiert (Gesamtwert im Inventar-Kopf)
-328. 🏗 Umzugs-Modus: Kisten-Nummern je Item
+328. 🏗 Umzugs-Modus: Kisten-Nummern je Item ✅ TA-W11
 329. ⚡ Einkaufsliste: Mengen-Stepper (+/−) ✅ W17
-330. ⚡ Einkaufsliste: „Gekauft"-Verlauf → häufigste als Schnell-Chips ✅teilweise
-331. 🏗 Rezept-Portionen-Rechner (Zutaten ×n)
-332. ⚡ Rezept → Mealplan-Tag ziehen (heute Auswahl) — 1-Klick „nächster freier Tag"
+330. ⚡ Einkaufsliste: „Gekauft"-Verlauf → häufigste als Schnell-Chips ✅teilweise ✅ TA-W11 (Schnell-Chips ergänzt)
+331. 🏗 Rezept-Portionen-Rechner (Zutaten ×n) ✅ TA-W11
+332. ⚡ Rezept → Mealplan-Tag ziehen (heute Auswahl) — 1-Klick „nächster freier Tag" ✅ TA-W11
 333. ⚡ Auto: Tankstellen-Preis-Feld fürs Fahrtenbuch (manuell)
 334. 🏗 Auto: Service-Historie als Zeitachse
 335. ⚡ Reisen: Packliste-Vorlagen (Sommer/Winter/Baustelle) ✅ W17

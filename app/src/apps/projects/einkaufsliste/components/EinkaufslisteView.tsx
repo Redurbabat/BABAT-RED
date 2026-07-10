@@ -9,11 +9,28 @@ interface EinkaufslisteViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
 }
 
+/* Gekauft-Verlauf (500er #330): Zähler je Artikelname in localStorage
+ * (Geräte-Komfort, keine Lebens-Daten) — speist die Schnell-Chips. */
+const CHIPS_KEY = "redOs.einkaufChips";
+function ladeZaehler(): Record<string, number> {
+  try { return JSON.parse(localStorage.getItem(CHIPS_KEY) || "{}"); } catch { return {}; }
+}
+function zaehleGekauft(name: string) {
+  try {
+    const z = ladeZaehler();
+    z[name] = (z[name] || 0) + 1;
+    // Kappe: nur die 30 häufigsten behalten
+    const top = Object.fromEntries(Object.entries(z).sort((a, b) => b[1] - a[1]).slice(0, 30));
+    localStorage.setItem(CHIPS_KEY, JSON.stringify(top));
+  } catch { /* Anzeige-Komfort */ }
+}
+
 export function EinkaufslisteView({ showToast }: EinkaufslisteViewProps) {
   const [db, update] = useDB();
   const [name, setName] = useState("");
   const [menge, setMenge] = useState("");
   const [kat, setKat] = useState("");
+  const [zaehler, setZaehler] = useState<Record<string, number>>(ladeZaehler);
 
   const liste = db.einkaufsliste;
   const offen = liste.filter((i) => !i.done);
@@ -37,7 +54,10 @@ export function EinkaufslisteView({ showToast }: EinkaufslisteViewProps) {
         key={i.id}
         style={{ display: "flex", gap: 10, alignItems: "center", padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 7, opacity: i.done ? 0.5 : 1 }}
       >
-        <input type="checkbox" checked={i.done} onChange={() => update(toggleEinkauf(i.id))} />
+        <input type="checkbox" checked={i.done} onChange={() => {
+          if (!i.done) { zaehleGekauft(i.name.trim()); setZaehler(ladeZaehler()); }
+          update(toggleEinkauf(i.id));
+        }} />
         <div style={{ flex: 1 }}>
           <strong style={{ textDecoration: i.done ? "line-through" : "none" }}>{i.name}</strong>
           {i.menge && <span> ({i.menge})</span>}
@@ -79,6 +99,22 @@ export function EinkaufslisteView({ showToast }: EinkaufslisteViewProps) {
           <input placeholder="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 130 }} />
           <button onClick={handleAdd}>＋</button>
         </div>
+        {/* Schnell-Chips (500er #330): häufigste gekaufte Artikel, 1 Tipp = drauf */}
+        {Object.keys(zaehler).length > 0 && (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }} data-e2e="einkauf-chips">
+            <span style={{ fontSize: 11, opacity: 0.6, alignSelf: "center" }}>Oft gekauft:</span>
+            {Object.entries(zaehler)
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 6)
+              .filter(([n]) => !offen.some((i) => i.name.trim().toLowerCase() === n.toLowerCase()))
+              .map(([n]) => (
+                <button key={n} className="wow-chip" style={{ fontSize: 12 }}
+                  onClick={() => { update(addEinkauf(n, "", "")); showToast(`🛒 ${n} auf der Liste.`); }}>
+                  ＋ {n}
+                </button>
+              ))}
+          </div>
+        )}
       </div>
 
       {kats.map((k) => {

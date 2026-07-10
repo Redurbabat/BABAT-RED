@@ -741,6 +741,10 @@ export interface InventarItem {
   garantieBis: string;    // ISO-Datum oder ""
   seriennummer: string;
   notiz: string;
+  /** Foto als URL/Link (500er #326, additiv) — bewusst kein Upload. */
+  fotoUrl?: string;
+  /** Umzugs-Modus (500er #328, additiv): Kisten-Nummer/-Name. */
+  kiste?: string;
 }
 
 /** 🏁 Eine 30/60/100-Tage-Challenge (Blueprint LEX-007, ohne KI). */

@@ -16,16 +16,19 @@ const STATUS_LABEL: Record<GarantieStatus, string> = {
   abgelaufen: "🔴 Garantie abgelaufen", ohne: "—",
 };
 
-const LEER = { name: "", kategorie: "Elektronik", ort: "", wert: 0, gekauft: "", garantieBis: "", seriennummer: "", notiz: "" };
+const LEER = { name: "", kategorie: "Elektronik", ort: "", wert: 0, gekauft: "", garantieBis: "", seriennummer: "", notiz: "", fotoUrl: "", kiste: "" };
 
 export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const [query, setQuery] = useState("");
   const [form, setForm] = useState<typeof LEER | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
+  // Filter „mit Garantie" (500er #326)
+  const [nurGarantie, setNurGarantie] = useState(false);
 
   const uebersicht = useMemo(() => baueUebersicht(db), [db]);
-  const items = useMemo(() => sucheInventar(db, query), [db, query]);
+  const alleItems = useMemo(() => sucheInventar(db, query), [db, query]);
+  const items = nurGarantie ? alleItems.filter((it) => !!it.garantieBis) : alleItems;
 
   const speichern = () => {
     if (!form || !form.name.trim()) { showToast("Name fehlt"); return; }
@@ -34,7 +37,7 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
     showToast(editId ? "Aktualisiert ✓" : "Hinzugefügt ✓");
     setForm(null); setEditId(null);
   };
-  const bearbeiten = (it: InventarItem) => { setEditId(it.id); setForm({ ...it }); };
+  const bearbeiten = (it: InventarItem) => { setEditId(it.id); setForm({ ...LEER, ...it }); };
   const inp = (k: keyof typeof LEER) => ({
     value: String(form?.[k] ?? ""),
     onChange: (e: { target: { value: string } }) =>
@@ -77,6 +80,8 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
             <input type="date" title="Garantie bis" {...inp("garantieBis")} />
             <input placeholder="Seriennummer" {...inp("seriennummer")} />
             <input placeholder="Notiz" {...inp("notiz")} />
+            <input placeholder="🖼 Foto-URL (nur Link)" {...inp("fotoUrl")} title="Link zu einem Foto (z. B. Cloud) — bewusst kein Upload" />
+            <input placeholder="📦 Kiste (Umzug, z. B. K12)" {...inp("kiste")} title="Umzugs-Modus: Kisten-Nummer — über die Suche findbar" />
             <div style={{ display: "flex", gap: 8 }}>
               <button className="wow-btn" onClick={speichern}>💾 Speichern</button>
               <button className="wow-btn" onClick={() => { setForm(null); setEditId(null); }}>Abbrechen</button>
@@ -84,7 +89,16 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
           </div>
         )}
 
-        <input placeholder="🔎 Suchen (Name, Ort, Seriennummer …)" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: "100%", marginBottom: 10 }} />
+        <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center", flexWrap: "wrap" }}>
+          <input placeholder="🔎 Suchen (Name, Ort, Seriennummer, Kiste …)" value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+          <button
+            className="wow-chip"
+            aria-pressed={nurGarantie}
+            onClick={() => setNurGarantie(!nurGarantie)}
+            style={nurGarantie ? { outline: `2px solid ${AKZENT}`, fontWeight: 700 } : undefined}
+            data-e2e="filter-garantie"
+          >🛡 mit Garantie</button>
+        </div>
 
         {items.length === 0 ? (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
@@ -101,6 +115,8 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
                     <div style={{ fontSize: 11.5, opacity: 0.65 }}>
                       {it.kategorie}{it.ort ? ` · 📍 ${it.ort}` : ""}{it.wert ? ` · ${it.wert.toLocaleString("de-CH")} CHF` : ""}
                       {it.seriennummer ? ` · SN ${it.seriennummer}` : ""}
+                      {it.kiste ? ` · 📦 Kiste ${it.kiste}` : ""}
+                      {it.fotoUrl ? <> · <a href={it.fotoUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>🖼 Foto</a></> : ""}
                     </div>
                     {st !== "ohne" && <div style={{ fontSize: 11.5, marginTop: 2 }}>{STATUS_LABEL[st]}{it.garantieBis ? ` (bis ${it.garantieBis})` : ""}</div>}
                   </div>
