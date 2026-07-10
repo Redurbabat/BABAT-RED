@@ -10,8 +10,9 @@ import {
   basisLexikonSync, ladeBasisLexikon, sucheBasis, uebernehmeBasisWort, type LexikonRichtung,
 } from "../lexis/services/LexikonService";
 import { leseRedOs, neueNotiz } from "../../brain/wissen/services/WissenService";
-import { leseLexis } from "../lexis/services/LexisService";
+import { addEigenesWort, leseLexis } from "../lexis/services/LexisService";
 import { verbucheLesung } from "../lexisgraph/services/LexisGraphService";
+import type { TabId } from "../../../app/redOsSpaces";
 
 /* ============================================================
  * 📖 RED Reader light (Blueprint LEX-009) — eigenen Text lesen,
@@ -23,7 +24,7 @@ import { verbucheLesung } from "../lexisgraph/services/LexisGraphService";
 
 const TEXT_KEY = "redOs.readerText";
 
-export function RedReader({ showToast }: { showToast: (m: string) => void }) {
+export function RedReader({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate?: (t: TabId) => void }) {
   const [db, update] = useDB();
   const [text, setText] = useState(() => { try { return localStorage.getItem(TEXT_KEY) ?? ""; } catch { return ""; } });
   const [richtung, setRichtung] = useState<LexikonRichtung>("ku");
@@ -32,6 +33,9 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
   const [markiereNeue, setMarkiereNeue] = useState(false); // 500er #134
   const [liest, setLiest] = useState(false); // 500er #133
   const [niveauFilter, setNiveauFilter] = useState<"" | "A1" | "A2" | "B1">(""); // 500er #142
+  const [gesammelt, setGesammelt] = useState<string[]>([]); // 500er #130: unbekannte Wörter der Sitzung
+  const [luecken, setLuecken] = useState(false); // 500er #138: Lückentext-Modus
+  const [vorschau, setVorschau] = useState(false); // 500er #146: Vokabel-Vorschau
 
   useEffect(() => () => stummSchalten(), []); // Vorlesen beim Verlassen stoppen
 
@@ -182,6 +186,20 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
               🖍 Neue Wörter
             </button>
           )}
+          {/* 500er #146: Vokabel-Vorschau (seltenste/unbekannte Wörter vorab) */}
+          {text && (
+            <button className="wow-btn" aria-pressed={vorschau} data-e2e="vorschau"
+              onClick={() => setVorschau((v) => !v)} style={vorschau ? { outline: "2px solid #f0a675" } : undefined}>
+              👀 Vorschau
+            </button>
+          )}
+          {/* 500er #138: Lückentext-Modus (jedes 7. bekannte Wort verdeckt) */}
+          {text && (
+            <button className="wow-btn" aria-pressed={luecken} data-e2e="luecken"
+              onClick={() => setLuecken((v) => !v)} style={luecken ? { outline: "2px solid #f0a675" } : undefined}>
+              🧩 Lückentext
+            </button>
+          )}
           {/* 500er #139: Text als .md herunterladen */}
           {text && (
             <button className="wow-btn" data-e2e="md-download" onClick={() => {
@@ -190,7 +208,17 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
               showToast("⬇️ Text als .md heruntergeladen");
             }}>⬇️ .md</button>
           )}
-          {text && <button className="wow-btn" onClick={() => { speichereText(""); setAktivWort(null); stummSchalten(); setLiest(false); }}>✖ Text leeren</button>}
+          {/* 500er #145: Notiz zum Text (verknüpft mit dem #lesetext) */}
+          {text && (
+            <button className="wow-btn" data-e2e="reader-notiz" onClick={() => {
+              const titel = "Lesetext: " + (text.trim().split("\n")[0] ?? "").slice(0, 40);
+              const notizTitel = "Notiz zu — " + (text.trim().split("\n")[0] ?? "Text").slice(0, 40);
+              update(neueNotiz(notizTitel, "inbox", `Gedanken/Vokabeln zum Lesetext [[${titel}]]:\n\n- \n\n#lesetext-notiz`).mutator);
+              showToast("📝 Notiz zum Text angelegt (Brain → Inbox)");
+              if (onNavigate) onNavigate("wissen");
+            }}>📝 Notiz</button>
+          )}
+          {text && <button className="wow-btn" onClick={() => { speichereText(""); setAktivWort(null); stummSchalten(); setLiest(false); setGesammelt([]); }}>✖ Text leeren</button>}
         </ModulKopf>
 
         {quote && (
@@ -210,6 +238,45 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
           </div>
         )}
 
+        {/* 500er #146: Vokabel-Vorschau — die unbekannten Wörter vor dem Lesen */}
+        {text && vorschau && (() => {
+          const unbek = [...new Set(text.slice(0, 40_000).toLowerCase().match(/\p{L}[\p{L}\p{M}'’-]*/gu) ?? [])]
+            .filter((w) => w.length > 2 && !bekanntSet.has(w)).slice(0, 12);
+          return (
+            <div className="wow-card" style={{ padding: 12, marginBottom: 10 }} data-e2e="vorschau-panel">
+              <b style={{ fontSize: 12.5 }}>👀 {unbek.length} unbekannte Wörter vorab</b>
+              <span style={{ fontSize: 11, opacity: 0.6 }}> — schau sie an, bevor du liest</span>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+                {unbek.map((w) => (
+                  <button key={w} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} onClick={() => setAktivWort(w)}>{w}</button>
+                ))}
+                {unbek.length === 0 && <span style={{ fontSize: 12, opacity: 0.6 }}>Alle Wörter schon bekannt — leichter Text 🎉</span>}
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* 500er #130: gesammelte unbekannte Wörter der Sitzung → Bulk-Übernahme */}
+        {gesammelt.length > 0 && (
+          <div className="wow-card" style={{ padding: 12, marginBottom: 10, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }} data-e2e="gesammelt">
+            <b style={{ fontSize: 12.5 }}>📥 {gesammelt.length} Wörter gesammelt</b>
+            <span style={{ fontSize: 12, opacity: 0.7, flex: 1, minWidth: 120 }}>{gesammelt.slice(0, 10).join(", ")}{gesammelt.length > 10 ? " …" : ""}</span>
+            <button className="wow-btn" style={{ fontSize: 12 }} data-e2e="bulk-uebernehmen" onClick={() => {
+              let neu = 0;
+              update((d) => {
+                for (const w of gesammelt) {
+                  const hit = sucheBasis(richtung, w, 1)[0];
+                  if (hit) { uebernehmeBasisWort(hit, richtung)(d); neu++; }
+                  else { addEigenesWort({ wort: w, uebers: "(noch zu ergänzen)", art: "substantiv", niveau: "A1", thema: "Reader" }, richtung === "ku" ? "kurmanci" : "de")(d); neu++; }
+                }
+              });
+              showToast(`✅ ${neu} Wörter ins Wörterbuch übernommen`);
+              setGesammelt([]);
+            }}>⬆️ Alle übernehmen</button>
+            <button className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} onClick={() => setGesammelt([])}>✕ leeren</button>
+          </div>
+        )}
+
         {!text ? (
           <textarea rows={10} placeholder="Text hier einfügen (Artikel, Liedtext, Kapitel …) — oder oben eine .txt/.md-Datei laden."
             style={{ width: "100%" }}
@@ -217,19 +284,36 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(220px, 1fr)", gap: 12 }}>
             <div className="wow-card" style={{ padding: 16, fontSize: 15, lineHeight: 1.8, maxHeight: "62vh", overflowY: "auto" }}>
-              {woerter.map((tok, i) => {
+              {(() => { let wortNr = 0; return woerter.map((tok, i) => {
                 if (!/\p{L}/u.test(tok)) return <span key={i}>{tok}</span>;
+                wortNr += 1;
+                const bekannt = bekanntSet.has(tok.toLowerCase());
                 // 500er #134: unbekannte Wörter dezent hinterlegen (Toggle)
-                const neu = markiereNeue && tok.length > 1 && !bekanntSet.has(tok.toLowerCase());
+                const neu = markiereNeue && tok.length > 1 && !bekannt;
+                // 500er #138: im Lückentext jedes 7. BEKANNTE Wort verdecken
+                const luecke = luecken && bekannt && tok.length > 1 && wortNr % 7 === 0;
+                if (luecke) {
+                  return (
+                    <span key={i} onClick={() => showToast(`Lücke: „${tok}"`)} data-e2e="luecke"
+                      style={{ cursor: "pointer", borderBottom: "2px solid rgba(240,166,117,0.7)", padding: "0 10px", opacity: 0.6 }}>
+                      {" ".repeat(Math.max(3, tok.length))}
+                    </span>
+                  );
+                }
                 return (
-                  <span key={i} onClick={() => setAktivWort(tok)} data-neu={neu || undefined}
+                  <span key={i} data-neu={neu || undefined}
+                    onClick={() => {
+                      setAktivWort(tok);
+                      // 500er #130: unbekanntes Wort in die Sitzungs-Sammlung aufnehmen
+                      if (!bekannt && tok.length > 1) setGesammelt((g) => (g.includes(tok.toLowerCase()) ? g : [...g, tok.toLowerCase()]));
+                    }}
                     style={{ cursor: "pointer", borderRadius: 3, padding: "0 1px",
                       background: aktivWort === tok ? "rgba(240,166,117,0.28)" : neu ? "rgba(240,166,117,0.14)" : "transparent",
                       borderBottom: neu ? "1px dotted rgba(240,166,117,0.7)" : "none" }}>
                     {tok}
                   </span>
                 );
-              })}
+              }); })()}
               {text.length > 40_000 && <div style={{ fontSize: 11, opacity: 0.5, marginTop: 8 }}>… (Anzeige auf 40k Zeichen gekappt)</div>}
             </div>
             <div className="wow-card" style={{ padding: 12, alignSelf: "start", position: "sticky", top: 8 }}>
@@ -249,6 +333,13 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
                             onClick={() => { update(uebernehmeBasisWort(e, richtung)); showToast(`„${e.w}" in RED Lexis übernommen 🗣`); }}>
                             ＋ Lexis
                           </button>
+                          {/* 500er #129: übernehmen und direkt trainieren */}
+                          {onNavigate && (
+                            <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px", marginLeft: 4 }} data-e2e="ins-training"
+                              onClick={() => { update(uebernehmeBasisWort(e, richtung)); showToast(`„${e.w}" übernommen — Training öffnet`); onNavigate("lexis"); }}>
+                              🎯 üben
+                            </button>
+                          )}
                         </div>
                       ))}
                     </div>

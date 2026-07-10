@@ -145,28 +145,28 @@
 126. ⚡ Lesezeichen: Scroll-Position je gespeichertem Text merken ✅ existiert (setzeLesePosition)
 127. ⚡ Schriftgröße/Zeilenhöhe-Regler im Reader ✅ W7
 128. ⚡ Serifen-Font-Option für lange Texte ✅ W7
-129. ⚡ Klick-Wort: „ins Training"-Direktknopf neben „＋ Lexis"
-130. 🏗 Unbekannte Wörter der Sitzung als Liste sammeln → Bulk-Übernahme
+129. ⚡ Klick-Wort: „ins Training"-Direktknopf neben „＋ Lexis" ✅ TL-W12
+130. 🏗 Unbekannte Wörter der Sitzung als Liste sammeln → Bulk-Übernahme ✅ TL-W12
 131. ⚡ Gelesen-Fortschritt % je Bibliothekstext (persistiert) ✅ existiert (%-Anzeige)
-132. 🏗 B2-Texte schreiben (4 Stück: Arbeit, Politik light, Geschichte, Technik)
+132. 🏗 B2-Texte schreiben (4 Stück: Arbeit, Politik light, Geschichte, Technik) 🔮 Content-Wave folgt (B2-Texte selbst verfassen)
 133. ⚡ Vorlese-Modus: Text absatzweise vorlesen (bestehendes TTS) ✅ W14
 134. ⚡ Wortdichte-Anzeige: neue Wörter im Text farblich hinterlegen (Toggle) ✅ W14
-135. 🏗 Paralleltext-Ansicht: KU-Text + eigene Übersetzungszeile erfassbar
-136. ⚡ EPUB: Kapitel-Auswahl statt Ganztext bei >5 Kapiteln
-137. ⚡ Reader-Statistik: gelesene Wörter/Woche in Lexis-Statistik einblenden
-138. 🏗 Lesetext → Lückentext-Generator (jedes 7. bekannte Wort)
+135. 🏗 Paralleltext-Ansicht: KU-Text + eigene Übersetzungszeile erfassbar 🔮 bleibt (Paralleltext-Erfassung = groesseres UI)
+136. ⚡ EPUB: Kapitel-Auswahl statt Ganztext bei >5 Kapiteln 🔮 bleibt (EPUB-Kapitel = Kapitel-Parser noetig, minimaler ZIP-Reader liefert nur Volltext)
+137. ⚡ Reader-Statistik: gelesene Wörter/Woche in Lexis-Statistik einblenden 🔮 bleibt (Lese-Statistik = Wort-Zaehler-Logging, spaeter)
+138. 🏗 Lesetext → Lückentext-Generator (jedes 7. bekannte Wort) ✅ TL-W12
 139. ⚡ Text teilen als .md-Download ✅ W14
 140. ⚡ Zuletzt-gelesen-Chip oben (1-Klick zurück in den Text) ✅ W7
-141. 🏗 Karaoke-Lesen: TTS liest, Wort-Highlight läuft mit
+141. 🏗 Karaoke-Lesen: TTS liest, Wort-Highlight läuft mit 🔮 bleibt (Karaoke-Lesen = TTS-Wort-Sync, komplex)
 142. ⚡ Bibliothek: Niveau-Filter-Chips (A1/A2/B1) ✅ W14
 143. ⚡ „Text zu schwer?"-Hinweis mit Link auf leichteren (Quote <40 %) ✅ W14
-144. 🔮 RSS-Import kurdischer Nachrichten via Crawl4AI-Sidecar
-145. ⚡ Reader-Notiz am Text (verknüpft die #lesetext-Notiz)
-146. 🏗 Vokabel-Vorschau vor dem Lesen: 10 seltenste Wörter des Texts vorab lernen
+144. 🔮 RSS-Import kurdischer Nachrichten via Crawl4AI-Sidecar 🔮 bleibt (RSS-Import = Crawl4AI-Sidecar)
+145. ⚡ Reader-Notiz am Text (verknüpft die #lesetext-Notiz) ✅ TL-W12
+146. 🏗 Vokabel-Vorschau vor dem Lesen: 10 seltenste Wörter des Texts vorab lernen ✅ TL-W12
 147. ⚡ Dyslexie-freundliche Option (Buchstabenabstand+) ✅ W7
 148. ⚡ Reader im Vollbild (F-Taste) ✅ W7 (⛶-Knopf)
-149. 🏗 Eigene Texte kategorisieren (Ordner-Chips: Lieder/Artikel/Briefe)
-150. 🔮 PDF-Text-Import via Stirling-Sidecar (OCR-Route existiert)
+149. 🏗 Eigene Texte kategorisieren (Ordner-Chips: Lieder/Artikel/Briefe) 🔮 bleibt (Text-Kategorien = Ordner-Konzept, spaeter)
+150. 🔮 PDF-Text-Import via Stirling-Sidecar (OCR-Route existiert) 🔮 bleibt (PDF-Import = Stirling-Sidecar)
 
 ## G · Schule & Prüfungen (151–175)
 151. ⚡ Prüfungs-Countdown auch als Dashboard-Widget ✅ existiert (Countdown-Widget aus W1, Bereich A #7)

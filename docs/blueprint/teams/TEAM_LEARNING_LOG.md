@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 89
+## Zähler: 94
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -94,3 +94,8 @@
 87. TL-W11 · #85 · Memory: Bestenliste je Thema (Züge + Zeit, lokal) + „Nochmal"-Knopf
 88. TL-W11 · #96 · Training: Verlauf der letzten 10 Sessions (Datum · Quote) auf dem Vorwahl-Bildschirm
 89. TL-W11 · #99 · Lexis: 🔥 Härtefall-Stapel — Wörter manuell markieren (Wortseite) + Status-Filter (Schema `drill` additiv)
+90. TL-W12 · #129 · Reader: 🎯 „üben"-Knopf im Treffer-Panel — Wort übernehmen und direkt ins Lexis-Training
+91. TL-W12 · #130 · Reader: 📥 unbekannte Wörter der Sitzung sammeln → Bulk-Übernahme (Basis-Treffer oder Platzhalter)
+92. TL-W12 · #138 · Reader: 🧩 Lückentext-Modus (jedes 7. bekannte Wort verdeckt, Klick zeigt Lösung)
+93. TL-W12 · #145 · Reader: 📝 „Notiz zum Text" mit [[Wikilink]] auf den Lesetext (Brain-Inbox)
+94. TL-W12 · #146 · Reader: 👀 Vokabel-Vorschau — bis 12 unbekannte Wörter vor dem Lesen anschauen

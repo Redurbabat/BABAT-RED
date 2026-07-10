@@ -289,7 +289,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   leistung: () => <RedLeistung />,
   tradingjournal: (c) => <RedTradingJournal showToast={c.showToast} />,
   papierkorb: (c) => <RedPapierkorb showToast={c.showToast} />,
-  reader: (c) => <RedReader showToast={c.showToast} />,
+  reader: (c) => <RedReader showToast={c.showToast} onNavigate={c.navigate} />,
   audionotiz: (c) => <RedAudioNotiz showToast={c.showToast} onNavigate={c.navigate} />,
   mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
   muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,
