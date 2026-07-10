@@ -9,6 +9,11 @@ import type { SzeneTeil } from "./typen";
  * Von Szene3D (3D-Modus) und BildSzene (Bild-Modus) gemeinsam genutzt.
  * ============================================================ */
 
+const MERK_KEY = "redOs.tools.merken";
+function leseMerk(): Set<string> {
+  try { return new Set(JSON.parse(localStorage.getItem(MERK_KEY) ?? "[]")); } catch { return new Set(); }
+}
+
 export function TeilPanel({ teil, akzent, db, onClose, onNavigate }: {
   teil: SzeneTeil;
   akzent: string;
@@ -17,21 +22,52 @@ export function TeilPanel({ teil, akzent, db, onClose, onNavigate }: {
   onNavigate?: (tab: TabId) => void;
 }) {
   const inhalt = teil.inhalt;
+  const [gemerkt, setGemerkt] = useState(() => leseMerk().has(teil.id));
+  const [check, setCheck] = useState(false);       // 🧠 Selbst-Check: Werte verdeckt
+  const [auf, setAuf] = useState<Set<number>>(new Set()); // aufgedeckte Fakten
+  const [kopiert, setKopiert] = useState(false);
+
+  const merken = () => {
+    const s = leseMerk();
+    if (s.has(teil.id)) s.delete(teil.id); else s.add(teil.id);
+    try { localStorage.setItem(MERK_KEY, JSON.stringify([...s])); } catch { /* egal */ }
+    setGemerkt(s.has(teil.id));
+  };
+  const kopieren = () => {
+    const txt = `${teil.label}\n${inhalt?.text ?? ""}\n${(inhalt?.fakten ?? []).map((f) => `• ${f.label}: ${f.wert}`).join("\n")}`.trim();
+    void navigator.clipboard?.writeText(txt).then(() => { setKopiert(true); setTimeout(() => setKopiert(false), 1500); }).catch(() => {});
+  };
+
   return (
     <div className="wow-card" style={{ padding: 16, marginTop: 12, borderLeft: `3px solid ${teil.farbe}` }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
         <span style={{ width: 12, height: 12, borderRadius: 999, background: teil.farbe, display: "inline-block" }} />
         <h2 style={{ margin: 0, fontSize: 18 }}>{teil.label}</h2>
-        <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 12 }} onClick={onClose}>schliessen</button>
+        <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 13 }} onClick={merken} title="Merken" data-e2e="teil-merken" aria-pressed={gemerkt}>{gemerkt ? "⭐" : "☆"}</button>
+        <button className="wow-chip" style={{ fontSize: 12 }} onClick={onClose}>schliessen</button>
       </div>
       {inhalt?.text && <p style={{ fontSize: 14, opacity: 0.85, whiteSpace: "pre-wrap" }}>{inhalt.text}</p>}
       {inhalt?.fakten && inhalt.fakten.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "8px 0" }}>
-          {inhalt.fakten.map((f, i) => (
-            <span key={i} className="wow-chip" style={{ fontSize: 12 }}>{f.label}: <b>{f.wert}</b></span>
-          ))}
+          {inhalt.fakten.map((f, i) => {
+            const zeige = !check || auf.has(i);
+            return (
+              <button key={i} className="wow-chip" data-e2e="teil-fakt" style={{ fontSize: 12, cursor: check ? "pointer" : "default" }}
+                onClick={() => check && setAuf((p) => { const n = new Set(p); n.add(i); return n; })}>
+                {f.label}: <b>{zeige ? f.wert : "···"}</b>
+              </button>
+            );
+          })}
         </div>
       )}
+      {/* Lern-Werkzeuge (RED_TOOLS_100 Welle 3) */}
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+        {inhalt?.fakten && inhalt.fakten.length > 0 && (
+          <button className="wow-chip" style={{ fontSize: 11.5 }} data-e2e="teil-check"
+            onClick={() => { setCheck((c) => !c); setAuf(new Set()); }}>{check ? "👁 Werte zeigen" : "🧠 Selbst-Check"}</button>
+        )}
+        <button className="wow-chip" style={{ fontSize: 11.5 }} data-e2e="teil-kopieren" onClick={kopieren}>{kopiert ? "✓ Kopiert" : "📋 Kopieren"}</button>
+      </div>
       {inhalt?.quizFachId !== undefined && <MiniQuiz db={db} fachId={inhalt.quizFachId} akzent={akzent} />}
       {inhalt?.sprung && onNavigate && (
         <button className="wow-btn" style={{ fontWeight: 600, marginTop: 8 }} onClick={() => onNavigate(inhalt.sprung!)}>Öffnen →</button>

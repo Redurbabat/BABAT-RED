@@ -40,15 +40,15 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 30. ⚡🖼 Drohne/Home: Wolken driften
 
 ## C. Lern-Integration
-31. 🎓 Quiz je Bauteil aus dessen Fakten
+31. 🎓 Selbst-Check je Bauteil aus dessen Fakten (Werte verdeckt, antippen deckt auf) ✅ W3
 32. 🎓 Bauteil → passende Lernkarten-Sprung
 33. 🎓 Entdeckt-Fortschritt gibt XP
 34. 🎓 Bauteil-Fakten als Lernkarte übernehmen
-35. 🎓 „Merken"-Stern je Bauteil
+35. 🎓 „Merken"-Stern je Bauteil ✅ W3
 36. 🎓 Bauteil des Tages je Szene
 37. 🎓 Tools-Übersichts-Widget im Dashboard
 38. 🎓 „Alles gelernt"-Abzeichen je Welt
-39. 🎓 Fakten-Kopieren-Knopf
+39. 🎓 Fakten-Kopieren-Knopf ✅ W3
 40. 🎓 Szene-übergreifende Suche über alle Bauteile
 
 ## D. Neue/erweiterte Inhalte je Welt
