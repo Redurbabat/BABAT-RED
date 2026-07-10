@@ -1,6 +1,7 @@
 import type { TabId } from "../app/redOsSpaces";
 import type { DB } from "../database/schema";
 import { heutePlan } from "../apps/learning/lexis/services/LexisService";
+import { budgetUebersicht } from "../apps/finance/budget/services/BudgetService";
 import { iso } from "../utils/date";
 
 /* ============================================================
@@ -164,7 +165,9 @@ export const DOMAINS: NavDomain[] = [
       { tab: "finanzen", label: "Finanzen", icon: "💵" },
       { tab: "investai", label: "Invest AI", icon: "📈" },
       { tab: "tradingjournal", label: "Trading-Journal", icon: "📓" },
-      { tab: "budget", label: "Budget", icon: "🧧" },
+      { tab: "budget", label: "Budget", icon: "🧧",
+        /* 500er #266: Ampel — Anzahl Kategorien über 100 % des Monats-Budgets */
+        badge: (db) => budgetUebersicht(db).filter((z) => z.budget > 0 && z.prozent >= 100).length },
     ],
   },
   {

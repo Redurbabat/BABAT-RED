@@ -14,6 +14,7 @@ import {
   type NeuerFinanzEintrag,
 } from "../services/FinanzenService";
 import { konten, KONTO_ICONS } from "../services/KontenService";
+import { katIcon } from "../services/KategorieEngine";
 import { leseBudgets, budgetUebersicht } from "../../budget/services/BudgetService";
 
 interface FinanzUebersichtProps {
@@ -163,11 +164,12 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             <option value="aus">💸 Ausgabe</option>
             <option value="ein">💰 Einnahme</option>
           </select>
-          <select value={kat} onChange={(e) => setKat(e.target.value)}>
+          {/* 500er #252: Icon je Kategorie im Dropdown */}
+          <select value={kat} onChange={(e) => setKat(e.target.value)} data-e2e="kat-select">
             {katListe.map((k) => (
-              <option key={k}>{k}</option>
+              <option key={k} value={k}>{katIcon(k)} {k}</option>
             ))}
-            {!katListe.includes(kat) && <option value={kat}>{kat}</option>}
+            {!katListe.includes(kat) && <option value={kat}>{katIcon(kat)} {kat}</option>}
           </select>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           <input

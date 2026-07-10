@@ -5,6 +5,17 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 31 „Finanzen-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **←→ Monats-Pfeile** im Monatsbericht — durch die Monate blättern statt
+  nur Dropdown.
+- **🛒 Kategorie-Icons** im Buchungs-Dropdown (Schlüsselwort-Zuordnung,
+  eine Quelle `katIcon`).
+- **📅 Heatmap-Klick:** ein Tag in der Ausgaben-Heatmap zeigt die
+  Buchungen dieses Tages (Notiz · Kategorie · Betrag).
+- **🚨 Budget-Ampel:** der Budget-Nav-Eintrag trägt ein Badge mit der
+  Anzahl überzogener Kategorien (≥ 100 % des Monats-Budgets).
+
 ## 500er-Welle 30 „Lexis-Wortschatz" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🏷 Bulk-Aktion:** bei aktivem Filter alle Treffer auf einen Klick als

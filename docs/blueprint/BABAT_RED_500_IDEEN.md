@@ -277,8 +277,8 @@
 250. ⚡ Welten merken letzten Stil/Palette pro Welt (heute global)
 
 ## K · Finanzen (251–275)
-251. ⚡ Monats-Pfeil ←→ in der Analyse (heute nur aktueller Monat?)
-252. ⚡ Kategorie-Icons im Formular-Dropdown
+251. ⚡ Monats-Pfeil ←→ in der Analyse (heute nur aktueller Monat?) ✅ W31
+252. ⚡ Kategorie-Icons im Formular-Dropdown ✅ W31
 253. 🏗 Budget-Vorlagen („50/30/20") 1-Klick
 254. ⚡ Wiederkehrend: „übersprungen diesen Monat"-Option
 255. ⚡ Beträge: CHF-Formatierung überall konsistent (de-CH)
@@ -286,13 +286,13 @@
 257. ⚡ Konto-Umbuchung als eigener Typ (heute 2 Buchungen?)
 258. ⚡ Suche in Buchungen (Text/Betrag) ✅ W22
 259. 🏗 Monats-Abschluss-Ritual: Karte „Monat abschließen" mit Zusammenfassung → Notiz
-260. ⚡ Beleg-Notiz-Feld je Buchung (kein Upload, nur Text)
-261. ⚡ Heatmap: Klick auf Tag zeigt Buchungen des Tages
+260. ⚡ Beleg-Notiz-Feld je Buchung (kein Upload, nur Text) ✅ existiert (Notiz-Feld im Buchungsformular)
+261. ⚡ Heatmap: Klick auf Tag zeigt Buchungen des Tages ✅ W31
 262. 🏗 Abo-Radar: Kündigungsfristen-Feld + Erinnerung 30 Tage vorher
 263. ⚡ Netto-Verlauf: 12 Monate statt 6 (Toggle) ✅ W22
 264. ⚡ Kredit: Sondertilgung eintragen (Plan neu rechnen)
 265. 🏗 Steuer-Export: Jahres-CSV nach Kategorien gruppiert
-266. ⚡ Budget-Ampel im Nav-Badge (rot bei >100 %)
+266. ⚡ Budget-Ampel im Nav-Badge (rot bei >100 %) ✅ W31 (Badge = Anzahl überzogener Budgets)
 267. ⚡ Einnahmen vs Ausgaben-Balken pro Monat (Jahresansicht)
 268. 🏗 Bargeld-Zählhilfe (Münzen/Noten-Rechner → Konto-Abgleich)
 269. ⚡ Duplikat-Warnung manueller Buchungen (gleicher Tag+Betrag+Text) ✅ W22
