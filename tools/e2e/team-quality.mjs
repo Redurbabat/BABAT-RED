@@ -440,6 +440,16 @@ async function main() {
   // W2 #231: Screenshot-Knopf vorhanden
   check(await pg.locator('button[aria-label="Screenshot als PNG"]').count() === 1, "W2 #231: 📸 Screenshot-Knopf im HUD");
 
+  /* ===== TQ-N-W3: Universum-Graph-Politur ===== */
+  // #11 Zoom-Buttons, #20 Zufalls-Knoten, #25 CSV, #23 Fokus-Name
+  check(await pg.locator('button[aria-label="Vergrößern"]').count() === 1, "N-W3 #11: Zoom-➕-Button");
+  check(await pg.locator('button[aria-label="Verkleinern"]').count() === 1, "N-W3 #11: Zoom-➖-Button");
+  check(await pg.locator('[data-e2e="graph-csv"]').count() === 1, "N-W3 #25: CSV-Export-Button");
+  await pg.locator('[data-e2e="zufalls-knoten"]').click();
+  await pg.waitForTimeout(700);
+  check(await pg.evaluate(() => !!window.__uniGraph?.kamera?.fokusId), "N-W3 #20: Zufalls-Knoten setzt Fokus");
+  check(await pg.locator('[data-e2e="fokus-name"]').count() === 1, "N-W3 #23: Fokus-Knoten benannt im HUD");
+
   /* ===== TQ-W6: Universum-Rest ===== */
   // W6 #232: Dichte-Regler setzt Kappe + wird gemerkt
   await pg.locator('button:has-text("🗺 Welt wechseln")').click();

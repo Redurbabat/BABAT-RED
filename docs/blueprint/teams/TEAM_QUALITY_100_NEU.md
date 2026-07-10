@@ -21,7 +21,7 @@
 10. ⚡ Markdown: `==markiert==` (Highlight) ✅ TQ-N-W1
 
 ## B · Notiz-Organisation & Graph (Brain) [11–20]
-11. ⚡ Graph: Zoom +/- Buttons + Reset
+11. ⚡ Graph: Zoom +/- Buttons + Reset ✅ TQ-N-W3
 12. ⚡ Graph: Kanten-Hover zeigt Beziehung
 13. ⚡ Notiz-Liste: Sortierung wählbar (Titel/Datum/Backlinks) ✅ TQ-N-W2
 14. ⚡ Notiz-Liste: Tastatur ↑↓ + Enter öffnet
@@ -30,16 +30,16 @@
 17. ⚡ Daily-Note: „◀ Gestern / Morgen ▶"-Sprungpfeile ✅ TQ-N-W2
 18. ⚡ Tag-Wolke: Schriftgröße nach Häufigkeit
 19. ⚡ Graph: isolierte Knoten zählen im HUD
-20. ⚡ Graph: 🎲 Zufalls-Knoten-Sprung
+20. ⚡ Graph: 🎲 Zufalls-Knoten-Sprung ✅ TQ-N-W3
 
 ## C · Universum & Welten [21–30]
 21. ⚡ Metro: Stations-Hover-Tooltip (Name + Aktivität)
 22. ⚡ Metro: Tastatur-Bedienung (Tab/Enter zwischen Stationen)
-23. ⚡ Graph: aktueller Fokus-Knoten benannt im HUD
+23. ⚡ Graph: aktueller Fokus-Knoten benannt im HUD ✅ TQ-N-W3
 24. ⚡ Welten: reduced-motion-Hinweis-Chip wenn aktiv
-25. ⚡ Graph: Knoten-Liste als CSV exportieren
+25. ⚡ Graph: Knoten-Liste als CSV exportieren ✅ TQ-N-W3
 26. ⚡ Singularity: Kennzahlen mit CountUp
-27. ⚡ Graph: Doppelklick-Hinweis im Leerzustand
+27. ⚡ Graph: Doppelklick-Hinweis im Leerzustand ✅ TQ-N-W3 (+ HUD-Überlappungs-Bugfix: maxWidth)
 28. 🏗 Universum: Skeleton während Layout-Berechnung
 29. ⚡ Metro: Linien-Legende mit Aktivitäts-Summe
 30. ⚡ Realm: Uhrzeit-Anzeige (Tag/Nacht-Kontext)

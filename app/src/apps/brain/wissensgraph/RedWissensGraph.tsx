@@ -6,7 +6,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueUniversum, GRAPH_PALETTEN, GRAPH_STILE, UNI_FARBEN, UNI_TYP_LABEL } from "./UniversumGraph";
 import type { GraphPalette, GraphStil, UniKante, UniKnoten, UniTyp } from "./UniversumGraph";
 import type { TabId } from "../../../app/redOsSpaces";
-import { ladeBlobHerunter } from "../../../utils/portabel";
+import { ladeBlobHerunter, ladeCsvHerunter } from "../../../utils/portabel";
 import { CountUp } from "../../../components/CountUp";
 
 /* ============================================================
@@ -47,7 +47,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const [pausiert, setPausiert] = useState(false);
   const pauseRef = useRef(false);
   pauseRef.current = pausiert;
-  const steuerRef = useRef<{ zentrieren: () => void; fliegeZu: (id: string) => void } | null>(null);
+  const steuerRef = useRef<{ zentrieren: () => void; fliegeZu: (id: string) => void; zoomen: (faktor: number) => void } | null>(null);
   // 500er #227: Fokus-Historie — "" = Übersicht (kein Fokus), sonst Knoten-Id
   const historieRef = useRef<string[]>([]);
   const zurueckFlugRef = useRef(false);
@@ -934,6 +934,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const k = knoten.find((x) => x.id === id);
         if (k) fliegeAn(k);
       },
+      // neu #11: Zoom-Buttons — gleiche Grenzen wie das Mausrad
+      zoomen: (faktor: number) => { zoomZiel = Math.max(0.55, Math.min(2.6, zoomZiel * faktor)); },
     };
 
     let raf = 0;
@@ -1108,8 +1110,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 
       <div ref={wrapRef} className="uni-scene" style={{ marginTop: 18, position: "relative" }}>
         <div className="uni-stars" aria-hidden="true" />
-        {/* HUD wie in der Referenz: PAUSE · CENTER · Zoom-Hinweis */}
-        <div style={{ position: "absolute", top: 12, left: 14, zIndex: 3, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        {/* HUD wie in der Referenz: PAUSE · CENTER · Zoom-Hinweis
+            (maxWidth: bricht nach unten um statt in die rechte Suchleiste zu laufen) */}
+        <div style={{ position: "absolute", top: 12, left: 14, zIndex: 3, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", maxWidth: "42%" }}>
           <button className="wow-chip" onClick={() => setPausiert((v) => !v)} aria-pressed={pausiert}>
             {pausiert ? "▶ Weiter" : "⏸ Pause"}
           </button>
@@ -1118,8 +1121,28 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             <button className="wow-chip" onClick={fokusZurueck} title="Zum vorherigen Fokus zurückfliegen" data-e2e="fokus-zurueck">↩ Zurück</button>
           )}
           <button className="wow-chip" onClick={screenshot} aria-label="Screenshot als PNG" title="Aktuelle Ansicht als PNG speichern">📸</button>
+          {/* neu #11: Zoom-Buttons */}
+          <button className="wow-chip" onClick={() => steuerRef.current?.zoomen(1.2)} aria-label="Vergrößern" title="Vergrößern">➕</button>
+          <button className="wow-chip" onClick={() => steuerRef.current?.zoomen(1 / 1.2)} aria-label="Verkleinern" title="Verkleinern">➖</button>
+          {/* neu #20: Zufalls-Knoten */}
+          <button className="wow-chip" data-e2e="zufalls-knoten" onClick={() => {
+            if (!datenKnoten.length) return;
+            const k = datenKnoten[Math.floor(Math.random() * datenKnoten.length)];
+            steuerRef.current?.fliegeZu(k.id);
+          }} aria-label="Zufälliger Knoten" title="Überrasch mich — flieg zu einem zufälligen Knoten">🎲</button>
+          {/* neu #25: Knoten-Liste als CSV */}
+          <button className="wow-chip" data-e2e="graph-csv" onClick={() => {
+            const kopf = ["Titel", "Typ", "Verbindungen", "Bereich"];
+            const zeilen = datenKnoten.map((k) => [k.titel, UNI_TYP_LABEL[k.typ] ?? k.typ, String(k.grad), k.tab]);
+            ladeCsvHerunter(`red-universum-${new Date().toISOString().slice(0, 10)}.csv`, kopf, zeilen);
+            showToast(`⬇️ ${datenKnoten.length} Knoten als CSV exportiert.`);
+          }} aria-label="Knoten als CSV" title="Knoten-Liste als CSV herunterladen">⬇ CSV</button>
           <button className={`wow-chip${legendeAn ? " active" : ""}`} aria-pressed={legendeAn}
             onClick={legendeWechseln} title="Farb-Legende (Typ-Filter) ein-/ausblenden">🏷</button>
+          {/* neu #23: aktueller Fokus-Knoten benannt im HUD */}
+          {fokusInfo && (
+            <span className="wow-chip" data-e2e="fokus-name" style={{ color: fokusInfo.farbe, cursor: "default" }}>🎯 {fokusInfo.titel.length > 22 ? fokusInfo.titel.slice(0, 21) + "…" : fokusInfo.titel}</span>
+          )}
           <small style={{ color: "var(--wow-muted)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: "ui-monospace, monospace" }}>
             Ziehen = drehen · Scrollen = zoomen
           </small>
@@ -1201,6 +1224,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           <p style={{ color: "var(--wow-muted)", zIndex: 2, position: "relative", padding: 40, textAlign: "center" }}>
             Noch fast leer — schreib Notizen mit [[Wikilinks]] und #tags, leg Ziele, Gewohnheiten
             und Bücher an: jede Eingabe wird ein Stern in deiner Galaxie.
+            {/* neu #27: Bedienungs-Hinweis auch im Leerzustand */}
+            <br /><br /><span style={{ fontSize: 12, opacity: 0.7 }}>💡 Später: Ziehen dreht · Mausrad/➕➖ zoomt · Klick fokussiert · <b>Doppelklick öffnet</b> den Bereich.</span>
           </p>
         ) : (
           <canvas ref={canvasRef} style={{ width: "100%", display: "block", position: "relative", zIndex: 1, touchAction: "none" }} />
