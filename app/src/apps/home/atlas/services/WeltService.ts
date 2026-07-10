@@ -2,6 +2,7 @@ import type { DB } from "../../../../database/schema";
 import { atlasDB } from "./AtlasService";
 import { WELT_LAENDER, type WeltLand } from "../data/weltLaenderData";
 import { landZusatz, type LandZusatz } from "../data/laenderZusatz";
+import { landGrenzen } from "../data/landGrenzen";
 
 export { landZusatz };
 export type { LandZusatz };
@@ -55,6 +56,34 @@ export function laenderNachKontinent(): Record<string, WeltLand[]> {
 /** Länder derselben Subregion (für „Nachbarn / verwandt"). */
 export function nachbarn(land: WeltLand, max = 8): WeltLand[] {
   return WELT_LAENDER.filter((l) => l.iso3 !== land.iso3 && l.subregion === land.subregion).slice(0, max);
+}
+
+/**
+ * Echte Landgrenzen-Nachbarn (AT-036), gefiltert auf im Datensatz vorhandene
+ * Länder. Leeres Ergebnis (Insel/Kleinstaat/nicht kuratiert) → Aufrufer kann
+ * auf nachbarn() (Subregion) zurückfallen.
+ */
+export function grenzNachbarn(iso3: string): WeltLand[] {
+  return landGrenzen(iso3).map((n) => findeLand(n)).filter((l): l is WeltLand => !!l);
+}
+
+/** Kürzeste Landgrenzen-Kette (BFS über den Grenz-Graph) zwischen zwei Ländern. */
+export function grenzKette(vonIso3: string, zuIso3: string): WeltLand[] | null {
+  if (vonIso3 === zuIso3) { const l = findeLand(vonIso3); return l ? [l] : null; }
+  const queue: string[][] = [[vonIso3]];
+  const gesehen = new Set([vonIso3]);
+  while (queue.length) {
+    const pfad = queue.shift()!;
+    const kopf = pfad[pfad.length - 1];
+    for (const n of landGrenzen(kopf)) {
+      if (gesehen.has(n) || !findeLand(n)) continue;
+      const neu = [...pfad, n];
+      if (n === zuIso3) return neu.map((i) => findeLand(i)!).filter(Boolean);
+      gesehen.add(n);
+      queue.push(neu);
+    }
+  }
+  return null; // kein Landweg (z. B. andere Landmasse / Insel)
 }
 
 export interface KontinentFortschritt {

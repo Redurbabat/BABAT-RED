@@ -9,6 +9,7 @@ import {
   findeLand,
   flaggeEmoji,
   formatEinwohner,
+  grenzNachbarn,
   landZusatz,
   leseWelt,
   nachbarn,
@@ -46,6 +47,7 @@ export function AtlasLand({
   const karten = useMemo(() => baueLandKarten(iso3), [iso3]);
   const quiz = useMemo(() => baueLandQuiz(iso3), [iso3]);
   const nachbarLaender = useMemo(() => (land ? nachbarn(land) : []), [land]);
+  const grenzen = useMemo(() => grenzNachbarn(iso3), [iso3]);
   const zusatz = landZusatz(iso3);
 
   if (!land) return (
@@ -109,6 +111,18 @@ export function AtlasLand({
           <button className="red-btn" onClick={onNahverkehr}>🚊 Basel ÖV-Netz öffnen</button>
         )}
       </div>
+
+      {/* Echte Landgrenzen (AT-036) */}
+      {grenzen.length > 0 && (
+        <section className="atlas-land-block" data-e2e="atlas-grenzen">
+          <h3>🗺️ Landgrenzen ({grenzen.length})</h3>
+          <div className="atlas-land-nachbarn">
+            {grenzen.map((n) => (
+              <button key={n.iso3} className="atlas-chip" onClick={() => onLand(n.iso3)}>{flaggeEmoji(n.iso2)} {n.name}</button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Nachbarn / verwandte Länder */}
       {nachbarLaender.length > 0 && (

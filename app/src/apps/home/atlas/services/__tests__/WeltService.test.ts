@@ -8,6 +8,8 @@ import {
   findeLand,
   flaggeEmoji,
   formatEinwohner,
+  grenzKette,
+  grenzNachbarn,
   kontinentLernpfad,
   landZusatz,
   landDesTages,
@@ -204,6 +206,44 @@ describe("WeltService — Zusatzfakten Sprache/Währung (AT-038)", () => {
     const k = baueLandKarten("CHE");
     expect(k.some((x) => x.front.includes("Währung") && x.back.includes("CHF"))).toBe(true);
     expect(k.some((x) => x.front.includes("Amtssprache"))).toBe(true);
+  });
+});
+
+describe("WeltService — Landgrenzen-Graph (AT-036)", () => {
+  it("grenzNachbarn Schweiz = DEU/FRA/ITA/AUT (LIE nicht im 110m-Datensatz)", () => {
+    const iso = grenzNachbarn("CHE").map((l) => l.iso3).sort();
+    expect(iso).toContain("DEU");
+    expect(iso).toContain("FRA");
+    expect(iso).toContain("ITA");
+    expect(iso).toContain("AUT");
+    // nur im Datensatz vorhandene Länder
+    expect(grenzNachbarn("CHE").every((l) => !!l.name)).toBe(true);
+  });
+
+  it("Inseln ohne kuratierte Grenzen liefern leere Liste", () => {
+    expect(grenzNachbarn("JPN")).toEqual([]);
+  });
+
+  it("grenzKette findet kürzesten Landweg (CHE→ITA = direkte Grenze)", () => {
+    const k = grenzKette("CHE", "ITA");
+    expect(k).not.toBeNull();
+    expect(k!.length).toBe(2);
+    expect(k![0].iso3).toBe("CHE");
+    expect(k![k!.length - 1].iso3).toBe("ITA");
+  });
+
+  it("grenzKette CHE→CHN existiert und ist zusammenhängend über Grenzen", () => {
+    const k = grenzKette("CHE", "CHN");
+    expect(k).not.toBeNull();
+    expect(k!.length).toBeGreaterThan(2);
+    // jedes Paar teilt eine kuratierte Grenze
+    for (let i = 1; i < k!.length; i++) {
+      expect(grenzNachbarn(k![i - 1].iso3).some((n) => n.iso3 === k![i].iso3)).toBe(true);
+    }
+  });
+
+  it("grenzKette über Wasser (CHE→JPN) liefert null", () => {
+    expect(grenzKette("CHE", "JPN")).toBeNull();
   });
 });
 

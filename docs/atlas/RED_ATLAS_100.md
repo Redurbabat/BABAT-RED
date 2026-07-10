@@ -68,7 +68,9 @@
   meistern" mit Sprung zum nächsten ungelernten Land; rein abgeleitet, Entdecken-Tab).
 - AT-034 ✅ W8 · Lernkarten ins Training übernehmen (db.flashcards, dedup-sicher → SM-2/FSRS).
 - AT-035 ✅ W18 · Länder-Steckbrief als Notiz merken (📝-Button → Markdown-Notiz in Brain/Wissen, dedup-sicher).
-- AT-036 ▢ · Nachbarländer-Kette lernen (Landgrenzen-Graph).
+- AT-036 ✅ W21 · Nachbarländer-Kette lernen (echter Landgrenzen-Graph `landGrenzen.ts`):
+  Land-Detail zeigt „🗺️ Landgrenzen", Vergleich-Tab zeigt den kürzesten Landweg (BFS,
+  `grenzKette`) zwischen zwei Ländern — inkl. ehrlichem „kein Landweg" über Wasser.
 - AT-037 ✅ W5 · Ranglisten-Panel (Top 10 Bevölkerung/BIP) im Entdecken-Tab.
 - AT-038 ✅ W20 · Sprachen/Währung je Land (kuratierte Zusatzfakten `laenderZusatz.ts`,
   ~100 Länder, ISO-4217; in Detail-Fakten + Lernkarten + Steckbrief-Notiz; ehrlich: nicht
