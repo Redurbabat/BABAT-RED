@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:react/assets/RedElectric-Qo4--7fZ.js
 import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-BWxAWNtd.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+========
+import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-C4ZEuxks.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+>>>>>>>> origin/main:react/assets/RedElectric-fxpDZRmw.js
 <defs>
   <radialGradient id="ledg" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#fca5a5"/><stop offset="1" stop-color="#b91c1c"/></radialGradient>
   <radialGradient id="ledGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fca5a5" stop-opacity="0.8"/><stop offset="1" stop-color="#fca5a5" stop-opacity="0"/></radialGradient>

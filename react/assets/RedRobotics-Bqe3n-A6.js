@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:react/assets/RedRobotics-Bqe3n-A6.js
 import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-BWxAWNtd.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+========
+import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-C4ZEuxks.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+>>>>>>>> origin/main:react/assets/RedRobotics-LAuJ43Y7.js
 <defs>
   <linearGradient id="rmet" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#f4f8fc"/><stop offset="0.5" stop-color="#c8d1dc"/><stop offset="1" stop-color="#7c8794"/></linearGradient>
   <linearGradient id="rtor" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#d3dbe4"/><stop offset="0.55" stop-color="#a3aeba"/><stop offset="1" stop-color="#6b7682"/></linearGradient>

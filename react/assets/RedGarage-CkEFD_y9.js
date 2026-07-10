@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:react/assets/RedGarage-CkEFD_y9.js
 import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-BWxAWNtd.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+========
+import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-C4ZEuxks.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+>>>>>>>> origin/main:react/assets/RedGarage-C6688XVZ.js
 <defs>
   <linearGradient id="karo" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#ff9a9a"/><stop offset="0.16" stop-color="#f36b6b"/><stop offset="0.5" stop-color="#df3535"/><stop offset="0.82" stop-color="#b21f1f"/><stop offset="1" stop-color="#7d1414"/>
