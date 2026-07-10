@@ -5,6 +5,16 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 15 „KI & Agenten" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📋 / 🧠→ an jeder Agent-Antwort:** Antwort kopieren oder mit einem Klick als
+  Notiz ins Brain (Inbox, #ki-Tag).
+- **⬇️ Chat-Export:** ganzer Verlauf als Markdown-Datei.
+- **⚙️ Modell-Wechsler im Chat-Kopf** — wechselt das Modell des aktiven Anbieters,
+  ohne in die Einstellungen zu müssen.
+- **👁 System-Prompt-Vorschau:** aufklappbar sehen, was der Agent über dich weiß
+  und mit jeder Frage mitgeschickt wird (Transparenz).
+
 ## ☁️ Supabase-Auto-Sync app-weit — 2026-07-10 (Betreiber-Freigabe, Branch night-shift-1)
 
 - **Daten gehen ab jetzt automatisch auf Supabase** — Ende-zu-Ende verschlüsselt:
