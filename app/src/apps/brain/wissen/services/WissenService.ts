@@ -274,6 +274,46 @@ export function findeDuplikate(notizen: WissenNotiz[]): [WissenNotiz, WissenNoti
   return out;
 }
 
+/** 500er #206: Zwei Notizen verschmelzen — Quelle wird an die Ziel-Notiz
+ * angehängt (mit Trennlinie + Herkunft-Überschrift), die alte Ziel-Fassung als
+ * Version gesichert, die Quelle ins Archiv geschoben (nie hart gelöscht). */
+export function verschmelzeNotizen(zielId: string, quelleId: string) {
+  return (db: DB) => {
+    const r = ros(db);
+    const ziel = r.notizen.find((n) => n.id === zielId);
+    const quelle = r.notizen.find((n) => n.id === quelleId);
+    if (!ziel || !quelle || ziel.id === quelle.id) return;
+    sichereNotizVersion(ziel.id, ziel.titel, ziel.inhalt);
+    const neu = `${ziel.inhalt.replace(/\s*$/, "")}\n\n---\n## Aus „${quelle.titel}"\n\n${quelle.inhalt}`;
+    r.notizen = r.notizen.map((n) =>
+      n.id === zielId ? { ...n, inhalt: neu, geaendert: jetzt() }
+        : n.id === quelleId ? { ...n, ordner: "archive" as WissenOrdner, geaendert: jetzt() }
+        : n);
+  };
+}
+
+/** 500er #212: Daily-Note-Streak + Kalender — welche der letzten `tage` Tage
+ * haben eine Daily Note, plus die aktuelle Serie (heute optional offen). */
+export function dailyStreakInfo(notizen: WissenNotiz[], tage = 35): { tage: { iso: string; hat: boolean }[]; streak: number } {
+  const vorhanden = new Set(
+    notizen.filter((n) => !n.vorlage && /^Daily \d{4}-\d{2}-\d{2}$/.test(n.titel))
+      .map((n) => n.titel.slice(6)));
+  const liste: { iso: string; hat: boolean }[] = [];
+  for (let i = tage - 1; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    const key = iso(d);
+    liste.push({ iso: key, hat: vorhanden.has(key) });
+  }
+  // Streak: von heute (oder gestern, falls heute noch offen) rückwärts zählen
+  let streak = 0;
+  let start = vorhanden.has(iso(new Date())) ? 0 : 1;
+  for (let i = start; ; i++) {
+    if (vorhanden.has(iso(new Date(Date.now() - i * 86400000)))) streak++;
+    else break;
+  }
+  return { tage: liste, streak };
+}
+
 export function findeVeraltete(notizen: WissenNotiz[], tage = 90): WissenNotiz[] {
   const grenze = Date.now() - tage * 86400000;
   return notizen.filter(

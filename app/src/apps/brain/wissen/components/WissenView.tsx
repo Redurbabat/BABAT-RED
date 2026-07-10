@@ -22,11 +22,12 @@ import {
   findeNotiz,
   isolierteNotizen,
   fuelleVorlagenVariablen,
+  verschmelzeNotizen,
 } from "../services/WissenService";
 import { exportiereNotizMd } from "../services/WissenExportService";
 import { ladeBlobHerunter } from "../../../../utils/portabel";
 import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
-import { LeseModus, SuchenErsetzen, VorlagenGalerie } from "./NotizExtras";
+import { LeseModus, SuchenErsetzen, VorlagenGalerie, NotizTextarea, NotizMerge, DailyStreakKalender, WochenReview } from "./NotizExtras";
 import { Markdown, toggleCheckboxInText } from "./Markdown";
 import { VerwandtPanel } from "./VerwandtPanel";
 import type { TabId } from "../../../../app/redOsSpaces";
@@ -108,6 +109,29 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
     setAktivId(id); setBearbeiten(false); setAnsicht("liste");
   };
 
+  // 500er #225: Wochen-Review-Assistent → Antworten hängen an die Weekly-Note
+  const [reviewOffen, setReviewOffen] = useState(false);
+  const reviewFertig = (markdown: string) => {
+    const { id, mutator } = holeOderErstelleWeekly(db);
+    if (mutator) update(mutator);
+    // aktuellen Inhalt der Weekly holen (frisch aus dem Store) und Abschnitt anhängen
+    const weekly = leseRedOs(db).notizen.find((n) => n.id === id);
+    const basis = weekly?.inhalt ?? "";
+    update(updateNotiz(id, { inhalt: basis.replace(/\s*$/, "") + "\n" + markdown }));
+    setReviewOffen(false);
+    setAktivId(id); setBearbeiten(false); setAnsicht("liste");
+    showToast("🔄 Wochen-Review in die Weekly-Note übernommen.");
+  };
+
+  // 500er #203: Verlinkungs-Vorschläge nach Vernetzungsgrad (Backlinks als MemoryRank-Proxy)
+  const titelNachRang = useMemo(() => {
+    const echte = alle.filter((n) => !n.vorlage);
+    return [...echte]
+      .map((n) => ({ titel: n.titel, rang: backlinks(echte, n.titel).length }))
+      .sort((a, b) => b.rang - a.rang)
+      .map((x) => x.titel);
+  }, [alle]);
+
   const railBtn: React.CSSProperties = { display: "flex", alignItems: "center", gap: 7, width: "100%", textAlign: "left", background: "transparent", border: "none", padding: "5px 8px", borderRadius: 7, fontSize: 13 };
 
   return (
@@ -118,6 +142,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
         <div style={{ display: "flex", gap: 8 }}>
           <button onClick={oeffneDaily}>📅 Heute</button>
           <button onClick={oeffneWeekly}>🗓️ Woche</button>
+          <button onClick={() => setReviewOffen(true)} title="Wochen-Review: 5 Fragen → Weekly-Note">🔄 Review</button>
           <button
             onClick={() => setAnsicht(ansicht === "denken" ? "liste" : "denken")}
             style={ansicht === "denken" ? { background: "var(--accent-c)", color: "#fff" } : undefined}
@@ -218,6 +243,8 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 
           {/* Notizliste */}
           <div className="panel" style={{ padding: 10, maxHeight: 560, overflowY: "auto" }}>
+            {/* 500er #212: Daily-Serie + Mini-Kalender */}
+            <DailyStreakKalender notizen={alle} onTag={(t) => { const d = findeNotiz(alle, `Daily ${t}`); if (d) { setAktivId(d.id); setBearbeiten(false); } }} />
             <input placeholder="🔍 Suchen…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 8 }} />
             {notizen.length ? notizen.map((n) => (
               <div
@@ -284,6 +311,12 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                 }}
                 showToast={showToast}
                 onTag={(t) => { setTagFilter(t); setAktivId(null); }}
+                titelVorschlaege={titelNachRang}
+                onMerge={(quelleId) => {
+                  const quelle = alle.find((n) => n.id === quelleId);
+                  update(verschmelzeNotizen(aktiv.id, quelleId));
+                  showToast(`🔗 „${quelle?.titel ?? "Notiz"}" zusammengeführt (Quelle im Archiv).`);
+                }}
               />
             ) : (
               <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 24, textAlign: "center" }}>
@@ -322,12 +355,14 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           </div>
         </div>
       )}
+
+      {reviewOffen && <WochenReview onFertig={reviewFertig} onSchliessen={() => setReviewOffen(false)} />}
     </div>
   );
 }
 
 function NotizEditor({ onNavigate,
-  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, showToast, onTag,
+  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, showToast, onTag, titelVorschlaege, onMerge,
 }: {
   notiz: WissenNotiz;
   alle: WissenNotiz[];
@@ -341,6 +376,8 @@ function NotizEditor({ onNavigate,
   showToast: (m: string) => void;
   onNavigate?: (tab: TabId) => void;
   onTag?: (tag: string) => void;
+  titelVorschlaege: string[];
+  onMerge: (quelleId: string) => void;
 }) {
   const rueckLinks = backlinks(alle, notiz.titel).filter((n) => n.id !== notiz.id);
   const [, updateDb] = useDB();
@@ -430,6 +467,8 @@ function NotizEditor({ onNavigate,
           <EditorToolbar notiz={notiz} alle={alle} onUpdate={onUpdate} showToast={showToast} />
           {/* 500er #217: Suchen & Ersetzen in dieser Notiz */}
           <SuchenErsetzen inhalt={notiz.inhalt} onErsetze={(neu) => onUpdate({ inhalt: neu })} showToast={showToast} />
+          {/* 500er #206: Notiz-Zusammenführen */}
+          <NotizMerge aktuell={notiz} alle={alle} onMerge={onMerge} />
           {notiz.vorlage && (
             <div style={{ fontSize: 11, color: "var(--muted-c)", marginBottom: 6 }}>
               💡 Variablen: <code>{"{{datum}}"}</code> <code>{"{{datumLang}}"}</code> <code>{"{{woche}}"}</code> <code>{"{{zeit}}"}</code> — werden beim Erstellen aus der Vorlage gefüllt.
@@ -441,9 +480,11 @@ function NotizEditor({ onNavigate,
               onFertig={(t) => { if (t) onUpdate({ inhalt: (notiz.inhalt ? notiz.inhalt.replace(/\s*$/, "") + "\n" : "") + t }); }}
             />
           </div>
-          <textarea
+          {/* 500er #203: Textarea mit [[Wikilink]]-Autocomplete (nach Vernetzungsrang) */}
+          <NotizTextarea
             value={notiz.inhalt}
-            onChange={(e) => onUpdate({ inhalt: e.target.value })}
+            onChange={(v) => onUpdate({ inhalt: v })}
+            titelVorschlaege={titelVorschlaege.filter((t) => t !== notiz.titel)}
             placeholder={"Markdown… \n[[Wikilink]] verbindet Notizen, #tag markiert Themen, - [ ] ist eine Aufgabe."}
             style={{ width: "100%", minHeight: 340, resize: "vertical", fontFamily: "ui-monospace, monospace", fontSize: 13, lineHeight: 1.6 }}
           />

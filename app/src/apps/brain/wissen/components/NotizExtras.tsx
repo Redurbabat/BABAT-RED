@@ -1,6 +1,10 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
+import type React from "react";
+import { useEffect } from "react";
 import type { WissenNotiz } from "../../../../database/schema";
 import { regexEscape } from "../../../../utils/text";
+import { fmtDate } from "../../../../utils/date";
+import { dailyStreakInfo } from "../services/WissenService";
 import { Markdown } from "./Markdown";
 
 /* ============================================================
@@ -65,6 +69,197 @@ export function SuchenErsetzen({ inhalt, onErsetze, showToast }: {
       <button onClick={los} disabled={!treffer} style={{ fontSize: 12 }}>
         🔁 Ersetzen{suchen ? ` (${treffer})` : ""}
       </button>
+    </div>
+  );
+}
+
+/** 500er #203: Textarea mit [[Wikilink]]-Autocomplete. Tippt man `[[teil`,
+ * erscheinen passende Notiz-Titel (nach Häufigkeit/MemoryRank vorsortiert vom
+ * Aufrufer); Klick/Enter vervollständigt. Sonst normale Textarea. */
+export function NotizTextarea({ value, onChange, titelVorschlaege, ...rest }: {
+  value: string;
+  onChange: (v: string) => void;
+  titelVorschlaege: string[];
+} & Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onChange">) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const [treffer, setTreffer] = useState<string[]>([]);
+  const [aktiv, setAktiv] = useState(0);
+
+  const pruefe = (el: HTMLTextAreaElement) => {
+    const bisCursor = el.value.slice(0, el.selectionStart);
+    const m = bisCursor.match(/\[\[([^\]\n[]*)$/); // offenes [[ ohne schließendes ]]
+    if (!m) { setTreffer([]); return; }
+    const q = m[1].toLowerCase();
+    const gefunden = titelVorschlaege
+      .filter((t) => t.toLowerCase().includes(q) && t.toLowerCase() !== q)
+      .slice(0, 6);
+    setTreffer(gefunden);
+    setAktiv(0);
+  };
+
+  const einsetzen = (titel: string) => {
+    const el = ref.current;
+    if (!el) return;
+    const pos = el.selectionStart;
+    const vor = value.slice(0, pos);
+    const m = vor.match(/\[\[([^\]\n[]*)$/);
+    if (!m) return;
+    const start = pos - m[1].length;
+    const neu = value.slice(0, start) + titel + "]]" + value.slice(pos);
+    onChange(neu);
+    setTreffer([]);
+    // Cursor hinter ]] setzen (nach dem Re-Render)
+    const cursor = start + titel.length + 2;
+    requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = cursor; el.focus(); });
+  };
+
+  return (
+    <div style={{ position: "relative" }}>
+      <textarea
+        ref={ref} value={value}
+        onChange={(e) => { onChange(e.target.value); pruefe(e.target); }}
+        onClick={(e) => pruefe(e.currentTarget)}
+        onKeyUp={(e) => { if (!["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) pruefe(e.currentTarget); }}
+        onKeyDown={(e) => {
+          if (!treffer.length) return;
+          if (e.key === "ArrowDown") { e.preventDefault(); setAktiv((a) => (a + 1) % treffer.length); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setAktiv((a) => (a - 1 + treffer.length) % treffer.length); }
+          else if (e.key === "Enter") { e.preventDefault(); einsetzen(treffer[aktiv]); }
+          else if (e.key === "Escape") setTreffer([]);
+        }}
+        {...rest}
+      />
+      {treffer.length > 0 && (
+        <div className="wow-card" data-e2e="wikilink-autocomplete" style={{
+          position: "absolute", zIndex: 30, left: 8, bottom: 8, padding: 4,
+          maxWidth: 240, boxShadow: "0 6px 24px rgba(0,0,0,0.4)",
+        }}>
+          {treffer.map((t, i) => (
+            <button key={t} onMouseDown={(e) => { e.preventDefault(); einsetzen(t); }}
+              style={{
+                display: "block", width: "100%", textAlign: "left", border: "none",
+                background: i === aktiv ? "var(--accent-c)" : "transparent",
+                color: i === aktiv ? "#fff" : "inherit", padding: "4px 8px", borderRadius: 6, fontSize: 12.5, cursor: "pointer",
+              }}>
+              [[{t}]]
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 500er #206: Notiz-Zusammenführen — eine andere Notiz in die aktuelle mergen. */
+export function NotizMerge({ aktuell, alle, onMerge }: {
+  aktuell: WissenNotiz;
+  alle: WissenNotiz[];
+  onMerge: (quelleId: string) => void;
+}) {
+  const [offen, setOffen] = useState(false);
+  const [wahl, setWahl] = useState("");
+  const kandidaten = alle.filter((n) => n.id !== aktuell.id && !n.vorlage && n.ordner !== "archive");
+  if (!kandidaten.length) return null;
+
+  return (
+    <div style={{ marginBottom: 6 }} data-e2e="notiz-merge">
+      <button onClick={() => setOffen((v) => !v)} style={{ fontSize: 12 }}>🔗 Zusammenführen {offen ? "▴" : "▾"}</button>
+      {offen && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 6 }}>
+          <select value={wahl} onChange={(e) => setWahl(e.target.value)} aria-label="Notiz zum Zusammenführen wählen" style={{ fontSize: 12, maxWidth: 220 }}>
+            <option value="">Notiz wählen…</option>
+            {kandidaten.map((n) => <option key={n.id} value={n.id}>{n.titel}</option>)}
+          </select>
+          <button disabled={!wahl} style={{ fontSize: 12 }}
+            onClick={() => { if (wahl) { onMerge(wahl); setWahl(""); setOffen(false); } }}>
+            → in diese Notiz übernehmen
+          </button>
+          <span style={{ fontSize: 11, opacity: 0.55 }}>Die Quelle wandert ins Archiv, die alte Fassung ist als Version gesichert.</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 500er #212: Daily-Note-Streak + Mini-Kalender (welche Tage haben Daily Notes). */
+export function DailyStreakKalender({ notizen, onTag }: {
+  notizen: WissenNotiz[];
+  onTag?: (iso: string) => void;
+}) {
+  const { tage, streak } = dailyStreakInfo(notizen);
+  return (
+    <div className="panel" style={{ padding: 10, marginBottom: 10 }} data-e2e="daily-streak">
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+        <strong style={{ fontSize: 12.5 }}>📅 Daily-Serie</strong>
+        <span style={{ fontSize: 12, color: streak > 0 ? "#f59e0b" : "var(--muted-c)" }}>
+          {streak > 0 ? `🔥 ${streak} Tag${streak === 1 ? "" : "e"} in Folge` : "noch keine Serie"}
+        </span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3 }}>
+        {tage.map((t) => (
+          <button key={t.iso} title={`${fmtDate(t.iso)}${t.hat ? " · Daily vorhanden" : ""}`}
+            onClick={() => onTag?.(t.iso)}
+            style={{
+              aspectRatio: "1", border: "none", borderRadius: 4, cursor: onTag ? "pointer" : "default",
+              background: t.hat ? "var(--accent-c)" : "var(--panel-2)",
+              opacity: t.hat ? 1 : 0.4, fontSize: 8,
+            }} aria-label={`${fmtDate(t.iso)}${t.hat ? " Daily vorhanden" : " keine Daily"}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const REVIEW_FRAGEN = [
+  { key: "erfolg", q: "🏆 Was war dein größter Erfolg diese Woche?" },
+  { key: "huerde", q: "🧗 Was war die größte Hürde?" },
+  { key: "gelernt", q: "💡 Was hast du gelernt?" },
+  { key: "dankbar", q: "🙏 Wofür bist du dankbar?" },
+  { key: "fokus", q: "🎯 Was ist dein Fokus für nächste Woche?" },
+];
+
+/** 500er #225: Wochen-Review-Assistent — 5 Fragen → Weekly-Note-Abschnitt. */
+export function WochenReview({ onFertig, onSchliessen }: {
+  onFertig: (markdown: string) => void;
+  onSchliessen: () => void;
+}) {
+  const [i, setI] = useState(0);
+  const [antworten, setAntworten] = useState<Record<string, string>>({});
+  const frage = REVIEW_FRAGEN[i];
+  const letzte = i === REVIEW_FRAGEN.length - 1;
+
+  const weiter = () => {
+    if (letzte) {
+      const md = "\n## 🔄 Wochen-Review\n\n" + REVIEW_FRAGEN
+        .map((f) => `**${f.q}**\n${(antworten[f.key] ?? "").trim() || "—"}`).join("\n\n") + "\n";
+      onFertig(md);
+    } else setI((v) => v + 1);
+  };
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Wochen-Review"
+      style={{ position: "fixed", inset: 0, zIndex: 220, background: "rgba(4,4,10,0.72)", display: "grid", placeItems: "center", padding: 16 }}
+      data-e2e="wochen-review">
+      <div className="wow-card" style={{ padding: 22, maxWidth: 480, width: "100%" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <strong>Wochen-Review · {i + 1}/{REVIEW_FRAGEN.length}</strong>
+          <button onClick={onSchliessen} aria-label="Schließen" style={{ fontSize: 13 }}>✕</button>
+        </div>
+        <div style={{ height: 4, borderRadius: 2, background: "var(--panel-2)", marginBottom: 14 }}>
+          <div style={{ height: "100%", width: `${((i + 1) / REVIEW_FRAGEN.length) * 100}%`, background: "var(--accent-c)", borderRadius: 2, transition: "width .2s" }} />
+        </div>
+        <label style={{ fontSize: 14, fontWeight: 600, display: "block", marginBottom: 8 }}>{frage.q}</label>
+        <textarea autoFocus value={antworten[frage.key] ?? ""}
+          onChange={(e) => setAntworten((a) => ({ ...a, [frage.key]: e.target.value }))}
+          placeholder="Deine Antwort… (darf leer bleiben)"
+          style={{ width: "100%", minHeight: 90, resize: "vertical", fontSize: 13 }} />
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12 }}>
+          <button onClick={() => setI((v) => Math.max(0, v - 1))} disabled={i === 0} style={{ fontSize: 13 }}>← Zurück</button>
+          <button onClick={weiter} style={{ background: "var(--accent-c)", color: "#fff", fontWeight: 600 }} data-e2e="review-weiter">
+            {letzte ? "✓ In Weekly-Note übernehmen" : "Weiter →"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -136,6 +136,73 @@ async function main() {
   });
   check(korbOk, "W1 #220: gelöschte Notiz liegt im Papierkorb");
 
+  /* ===== TQ-W7: Brain-Rest ===== */
+  await pg.evaluate(() => {
+    const heute = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    db.redOs.notizen = [
+      { id: "w7a", titel: "Projekt Alpha", inhalt: "Inhalt A #thema", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+      { id: "w7b", titel: "Projekt Beta", inhalt: "Inhalt B", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+      { id: "w7d", titel: `Daily ${heute}`, inhalt: "#daily heute", ordner: "inbox", favorit: false, vorlage: false, erstellt: `${heute}T10:00:00Z`, geaendert: `${heute}T10:00:00Z` },
+    ];
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2500);
+
+  // W7 #212: Daily-Streak-Kalender mit Serie
+  check(await pg.locator('[data-e2e="daily-streak"]').count() === 1, "W7 #212: Daily-Streak-Kalender sichtbar");
+
+  // W7 #206: Notiz zusammenführen (Beta → Alpha, Beta ins Archiv)
+  await pg.locator("text=Projekt Alpha").first().click();
+  await pg.waitForTimeout(300);
+  await pg.locator('button:has-text("Bearbeiten")').first().click();
+  await pg.waitForTimeout(200);
+
+  // W7 #203: Wikilink-Autocomplete erscheint bei [[
+  await pg.locator('[data-e2e="wikilink-autocomplete"]').waitFor({ state: "detached", timeout: 500 }).catch(() => {});
+  const ta = pg.locator('textarea').first();
+  await ta.click();
+  await ta.press("End");
+  await ta.type("\n[[Proj");
+  await pg.waitForTimeout(400);
+  check(await pg.locator('[data-e2e="wikilink-autocomplete"]').count() === 1, "W7 #203: [[Wikilink-Autocomplete erscheint");
+  await ta.press("Enter"); // besten Treffer einsetzen
+  await pg.waitForTimeout(300);
+  const linkGesetzt = await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    return (db.redOs.notizen.find((n) => n.id === "w7a")?.inhalt ?? "").includes("[[Projekt");
+  });
+  check(linkGesetzt, "W7 #203: Autocomplete vervollständigt [[Titel]]");
+  await pg.locator('[data-e2e="notiz-merge"] button').first().click();
+  await pg.selectOption('select[aria-label="Notiz zum Zusammenführen wählen"]', "w7b");
+  await pg.locator('[data-e2e="notiz-merge"] button:has-text("übernehmen")').click();
+  await pg.waitForTimeout(500);
+  const mergeOk = await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    const alpha = db.redOs.notizen.find((n) => n.id === "w7a");
+    const beta = db.redOs.notizen.find((n) => n.id === "w7b");
+    return alpha.inhalt.includes("Inhalt B") && beta.ordner === "archive";
+  });
+  check(mergeOk, "W7 #206: Notiz-Merge (Quelle→Ziel, Quelle archiviert)");
+
+  // W7 #225: Wochen-Review-Assistent → Weekly-Note
+  await pg.locator('button:has-text("🔄 Review")').click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator('[data-e2e="wochen-review"]').count() === 1, "W7 #225: Wochen-Review-Dialog öffnet");
+  for (let i = 0; i < 5; i++) {
+    await pg.locator('[data-e2e="wochen-review"] textarea').fill(`Antwort ${i}`);
+    await pg.locator('[data-e2e="review-weiter"]').click();
+    await pg.waitForTimeout(200);
+  }
+  const reviewOk = await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    return db.redOs.notizen.some((n) => /^Weekly /.test(n.titel) && n.inhalt.includes("Wochen-Review") && n.inhalt.includes("Antwort 0"));
+  });
+  check(reviewOk, "W7 #225: Review-Antworten in Weekly-Note");
+
   /* ===== TQ-W2: Universum & Welten ===== */
   // Genug Knoten für den Graph säen (Notizen mit Wikilinks + Tags)
   await pg.evaluate(() => {
