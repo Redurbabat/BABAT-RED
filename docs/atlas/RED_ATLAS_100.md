@@ -52,7 +52,8 @@
 ## Globus-Erlebnis (offen, Wellen 4+)
 - AT-022 ✅ W4 · Länder-Name als Hover-Label auf dem Globus.
 - AT-023 ✅ W4 · Einfärbung umschaltbar: Lernstand · Kontinent · Einkommen (+ Legende).
-- AT-024 ▢ · Tag/Nacht-Terminator auf dem Globus (Sonnenstand).
+- AT-024 ✅ W19 · Tag/Nacht-Terminator auf dem Globus (Sonnenstand jetzt, Schattenpolygon +
+  ☀️-Marker am subsolaren Punkt, minütlich aktualisiert; Astronomie deterministisch, `Sonne.ts`).
 - AT-025 ✅ W4 · Atmosphären-Sky + 🔄 Auto-Rotation (Google-Earth-Gefühl).
 - AT-026 ✅ W16 · Nachbarländer (gleiche Subregion) beim Auswählen auf dem Globus mitmarkiert.
 - AT-027 ✅ W6 · Länder-Vergleich (zwei Länder nebeneinander, Sieger-Markierung).
@@ -63,7 +64,8 @@
 ## Wissen & Lernen (offen)
 - AT-031 ✅ W5 · Flaggen-Quiz-Modus (🚩 Nur Flaggen im Welt-Quiz).
 - AT-032 ✅ W17 · Quiz-Art wählbar: Gemischt · Hauptstädte · Länder · Flaggen · Kontinente.
-- AT-033 ▢ · Kontinent-Lernpfad (erst Europa meistern, dann …).
+- AT-033 ✅ W19 · Kontinent-Lernpfad (Fortschritt je Kontinent + Empfehlung „als Nächstes
+  meistern" mit Sprung zum nächsten ungelernten Land; rein abgeleitet, Entdecken-Tab).
 - AT-034 ✅ W8 · Lernkarten ins Training übernehmen (db.flashcards, dedup-sicher → SM-2/FSRS).
 - AT-035 ✅ W18 · Länder-Steckbrief als Notiz merken (📝-Button → Markdown-Notiz in Brain/Wissen, dedup-sicher).
 - AT-036 ▢ · Nachbarländer-Kette lernen (Landgrenzen-Graph).

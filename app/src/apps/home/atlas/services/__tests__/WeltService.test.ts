@@ -8,6 +8,7 @@ import {
   findeLand,
   flaggeEmoji,
   formatEinwohner,
+  kontinentLernpfad,
   landDesTages,
   leseWelt,
   markiereBesucht,
@@ -18,6 +19,7 @@ import {
   toggleWunsch,
   zeitzoneUngefaehr,
 } from "../WeltService";
+import { subsolarPunkt, sonnenAequator, terminatorPolygon } from "../Sonne";
 import type { DB } from "../../../../../database/schema";
 
 function leereDB(): DB {
@@ -161,5 +163,53 @@ describe("WeltService — Ranglisten & Flaggen-Quiz", () => {
     expect(d).toBeLessThan(10500);
     expect(distanzKm(jp, ch)).toBe(d);
     expect(distanzKm(ch, ch)).toBe(0);
+  });
+});
+
+describe("WeltService — Kontinent-Lernpfad (AT-033)", () => {
+  it("liefert alle Kontinente ausser Antarktis, absteigend nach Prozent", () => {
+    const { kontinente } = kontinentLernpfad([]);
+    expect(kontinente.length).toBeGreaterThanOrEqual(5);
+    expect(kontinente.some((k) => k.kontinent === "Antarktis")).toBe(false);
+    for (let i = 1; i < kontinente.length; i++) expect(kontinente[i - 1].prozent).toBeGreaterThanOrEqual(kontinente[i].prozent);
+  });
+
+  it("Empfehlung ist der am weitesten fortgeschrittene, nicht fertige Kontinent", () => {
+    // Ein europäisches Land gelernt → Europa führt (aber nicht fertig)
+    const { empfehlung } = kontinentLernpfad(["CHE"]);
+    expect(empfehlung).not.toBeNull();
+    expect(empfehlung!.kontinent).toBe("Europa");
+    expect(empfehlung!.gelernt).toBeGreaterThanOrEqual(1);
+    expect(empfehlung!.naechstes).not.toBeNull();
+    expect(empfehlung!.naechstes!.iso3).not.toBe("CHE");
+  });
+});
+
+describe("Sonne — Tag/Nacht-Terminator (AT-024)", () => {
+  it("Sommer-Sonnenwende: Deklination ~+23.4°, Winter ~−23.4°", () => {
+    const sommer = sonnenAequator(new Date(Date.UTC(2025, 5, 21, 12, 0, 0)));
+    expect(sommer.delta).toBeGreaterThan(23);
+    expect(sommer.delta).toBeLessThan(23.6);
+    const winter = sonnenAequator(new Date(Date.UTC(2025, 11, 21, 12, 0, 0)));
+    expect(winter.delta).toBeLessThan(-23);
+    expect(winter.delta).toBeGreaterThan(-23.6);
+  });
+
+  it("subsolarer Punkt liegt mittags nahe dem Nullmeridian", () => {
+    const [lon, lat] = subsolarPunkt(new Date(Date.UTC(2025, 2, 20, 12, 0, 0)));
+    expect(Math.abs(lon)).toBeLessThan(10);
+    expect(Math.abs(lat)).toBeLessThan(3); // Äquinoktium → Sonne ~über dem Äquator
+  });
+
+  it("Terminator-Polygon ist ein geschlossener Ring im gültigen Bereich", () => {
+    const ring = terminatorPolygon(new Date(Date.UTC(2025, 5, 21, 12, 0, 0)));
+    expect(ring.length).toBeGreaterThan(100);
+    expect(ring[0]).toEqual(ring[ring.length - 1]); // geschlossen
+    for (const [lon, lat] of ring) {
+      expect(lon).toBeGreaterThanOrEqual(-180);
+      expect(lon).toBeLessThanOrEqual(180);
+      expect(lat).toBeGreaterThanOrEqual(-90);
+      expect(lat).toBeLessThanOrEqual(90);
+    }
   });
 });

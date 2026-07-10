@@ -53,6 +53,45 @@ export function nachbarn(land: WeltLand, max = 8): WeltLand[] {
   return WELT_LAENDER.filter((l) => l.iso3 !== land.iso3 && l.subregion === land.subregion).slice(0, max);
 }
 
+export interface KontinentFortschritt {
+  kontinent: string;
+  gesamt: number;
+  gelernt: number;
+  prozent: number;
+  fertig: boolean;
+  naechstes: WeltLand | null; // nächstes ungelerntes Land (grösstes zuerst)
+}
+
+/**
+ * Kontinent-Lernpfad (AT-033): Fortschritt je Kontinent + Empfehlung, welchen
+ * Kontinent man als Nächstes „meistern" sollte (der am weitesten fortgeschrittene,
+ * noch nicht fertige — „erst Europa fertig, dann …"). Rein abgeleitet, kein Speicher.
+ */
+export function kontinentLernpfad(gelernt: string[]): { kontinente: KontinentFortschritt[]; empfehlung: KontinentFortschritt | null } {
+  const gel = new Set(gelernt);
+  const gruppen = laenderNachKontinent();
+  const kontinente: KontinentFortschritt[] = Object.entries(gruppen)
+    .filter(([k]) => k !== "Antarktis")
+    .map(([kontinent, laender]) => {
+      const mitHs = laender.filter((l) => l.hauptstadt);
+      const anzahlGelernt = mitHs.filter((l) => gel.has(l.iso3)).length;
+      const offen = mitHs.filter((l) => !gel.has(l.iso3)).sort((a, b) => b.einwohner - a.einwohner);
+      const gesamt = mitHs.length;
+      return {
+        kontinent,
+        gesamt,
+        gelernt: anzahlGelernt,
+        prozent: gesamt ? Math.round((anzahlGelernt / gesamt) * 100) : 0,
+        fertig: gesamt > 0 && anzahlGelernt === gesamt,
+        naechstes: offen[0] ?? null,
+      };
+    })
+    .sort((a, b) => b.prozent - a.prozent || b.gesamt - a.gesamt);
+  // Empfehlung: der am weitesten fortgeschrittene, aber noch nicht fertige Kontinent.
+  const empfehlung = kontinente.find((k) => !k.fertig && k.naechstes) ?? null;
+  return { kontinente, empfehlung };
+}
+
 /** Ungefähre Zeitzone rein aus dem Längengrad (15° = 1 h). Bewusst als
  * Näherung gekennzeichnet — echte Zeitzonen folgen politischen Grenzen. */
 export function zeitzoneUngefaehr(lon: number): string {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as MlMap, Marker as MlMarker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { alleLaender, findeLand, flaggeEmoji, formatEinwohner, nachbarn, sucheLaender, type WeltLand } from "../services/WeltService";
+import { subsolarPunkt, terminatorPolygon } from "../services/Sonne";
 
 /* ============================================================
  * RED Atlas — 3D-Welt-Globus (MapLibre Globe-Projektion).
@@ -39,6 +40,9 @@ export function AtlasGlobus({
   const [suche, setSuche] = useState("");
   const [modus, setModus] = useState<FaerbeModus>("politisch");
   const [spin, setSpin] = useState(false);
+  const [nacht, setNacht] = useState(false);
+  const nachtRef = useRef(false); nachtRef.current = nacht;
+  const sonnenMarker = useRef<MlMarker | null>(null);
   const [hoverName, setHoverName] = useState<string | null>(null);
   const treffer = suche.trim().length >= 2 ? sucheLaender(suche).slice(0, 8) : [];
   const gesamt = alleLaender().length;
@@ -94,6 +98,10 @@ export function AtlasGlobus({
           });
           map.addLayer({ id: "laender-grenze", type: "line", source: "welt", paint: { "line-color": "rgba(148,197,232,0.35)", "line-width": 0.5 } });
 
+          // Tag/Nacht-Schatten (AT-024) — leere Quelle, wird bei Bedarf gefüllt
+          map.addSource("nacht", { type: "geojson", data: { type: "Feature", geometry: { type: "Polygon", coordinates: [[]] }, properties: {} } as never });
+          map.addLayer({ id: "nacht-fill", type: "fill", source: "nacht", paint: { "fill-color": "#050914", "fill-opacity": 0.42 }, layout: { visibility: "none" } });
+
           setFeatureStates(map, "gelernt", gelerntRef.current);
           setFeatureStates(map, "favorit", favRef.current);
           setFeatureStates(map, "besucht", besuchtRef.current);
@@ -133,6 +141,7 @@ export function AtlasGlobus({
     return () => {
       beendet = true;
       capMarker.current?.remove();
+      sonnenMarker.current?.remove();
       karte.current?.remove();
       karte.current = null;
     };
@@ -161,6 +170,41 @@ export function AtlasGlobus({
       karte.current.setPaintProperty("laender-fill", "fill-color", faerbeExpr(modus) as never);
     }
   }, [modus, bereit]);
+
+  /* Tag/Nacht-Terminator (AT-024) — Schattenpolygon + Sonnen-Marker, minütlich aktualisiert */
+  useEffect(() => {
+    if (!bereit || !karte.current) return;
+    const map = karte.current;
+    const nachtLayer = map.getLayer("nacht-fill");
+    if (!nachtLayer) return;
+    if (!nacht) {
+      map.setLayoutProperty("nacht-fill", "visibility", "none");
+      sonnenMarker.current?.remove();
+      sonnenMarker.current = null;
+      return;
+    }
+    let aktiv = true;
+    const zeichne = () => {
+      if (!aktiv || !karte.current) return;
+      const jetzt = new Date();
+      const ring = terminatorPolygon(jetzt);
+      const src = map.getSource("nacht") as { setData?: (d: unknown) => void } | undefined;
+      src?.setData?.({ type: "Feature", geometry: { type: "Polygon", coordinates: [ring] }, properties: {} });
+      map.setLayoutProperty("nacht-fill", "visibility", "visible");
+      const [slon, slat] = subsolarPunkt(jetzt);
+      import("maplibre-gl").then((ml) => {
+        if (!aktiv || !karte.current) return;
+        sonnenMarker.current?.remove();
+        const el = document.createElement("div");
+        el.className = "atlas-sonne-marker";
+        el.textContent = "☀️";
+        sonnenMarker.current = new ml.Marker({ element: el }).setLngLat([slon, slat]).addTo(map);
+      }).catch(() => { /* Marker optional */ });
+    };
+    zeichne();
+    const t = window.setInterval(zeichne, 60000);
+    return () => { aktiv = false; window.clearInterval(t); };
+  }, [nacht, bereit]);
 
   /* Auto-Rotation (Google-Earth-Gefühl) — nur wenn eingeschaltet und kein Land fokussiert */
   useEffect(() => {
@@ -264,6 +308,7 @@ export function AtlasGlobus({
           <button className="atlas-chip" data-e2e="atlas-zufall" onClick={zufall} title="Zufälliges Land entdecken">🎲 Zufall</button>
           <button className="atlas-chip" onClick={reset} title="Zurück zur ganzen Welt">🌐 Welt</button>
           <button className={`atlas-chip${spin ? " active" : ""}`} aria-pressed={spin} onClick={() => setSpin((s) => !s)} title="Globus drehen">🔄 Drehen</button>
+          <button className={`atlas-chip${nacht ? " active" : ""}`} aria-pressed={nacht} onClick={() => setNacht((n) => !n)} title="Tag/Nacht-Schatten (Sonnenstand jetzt)" data-e2e="atlas-nacht">{nacht ? "🌙 Nacht" : "☀️ Tag/Nacht"}</button>
         </div>
         <div className="atlas-globus-modi" role="group" aria-label="Einfärbung">
           {([["politisch", "🗂️ Lernstand"], ["kontinent", "🌍 Kontinent"], ["einkommen", "💰 Einkommen"]] as [FaerbeModus, string][]).map(([m, label]) => (

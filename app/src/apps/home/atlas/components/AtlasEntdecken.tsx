@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
-import { findeLand, flaggeEmoji, formatEinwohner, landDesTages, leseWelt, rangliste, toggleWunsch, type RangFeld } from "../services/WeltService";
+import { findeLand, flaggeEmoji, formatEinwohner, kontinentLernpfad, landDesTages, leseWelt, rangliste, toggleWunsch, type RangFeld } from "../services/WeltService";
 
 /* ============================================================
  * RED Atlas — Entdecken: Ranglisten (rein abgeleitet) +
@@ -20,6 +20,7 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
   const aktiv = RANG.find((r) => r.feld === feld)!;
   const wunschLaender = welt.wunsch.map((iso3) => findeLand(iso3)).filter(Boolean);
   const heute = useMemo(() => landDesTages(), []);
+  const pfad = useMemo(() => kontinentLernpfad(welt.gelernt), [welt.gelernt]);
 
   return (
     <div className="atlas-entdecken">
@@ -34,6 +35,31 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
         </div>
         <span className="atlas-tagesland-pfeil">→</span>
       </button>
+
+      {/* Kontinent-Lernpfad (AT-033) */}
+      <section className="atlas-land-block" data-e2e="atlas-lernpfad">
+        <h3>🧭 Kontinent-Lernpfad</h3>
+        {pfad.empfehlung && pfad.empfehlung.naechstes && (
+          <button className="atlas-tagesland" style={{ marginBottom: 10 }} onClick={() => onLand(pfad.empfehlung!.naechstes!.iso3)} data-e2e="atlas-lernpfad-empf">
+            <span className="atlas-tagesland-flagge">{flaggeEmoji(pfad.empfehlung.naechstes.iso2)}</span>
+            <div>
+              <p className="atlas-tagesland-label">Als Nächstes meistern: {pfad.empfehlung.kontinent} ({pfad.empfehlung.prozent}%)</p>
+              <p className="atlas-tagesland-name">{pfad.empfehlung.naechstes.name}</p>
+              <p className="red-muted" style={{ margin: 0, fontSize: 13 }}>Noch {pfad.empfehlung.gesamt - pfad.empfehlung.gelernt} Länder in {pfad.empfehlung.kontinent}</p>
+            </div>
+            <span className="atlas-tagesland-pfeil">→</span>
+          </button>
+        )}
+        <div className="atlas-lernpfad-liste">
+          {pfad.kontinente.map((k) => (
+            <div key={k.kontinent} className="atlas-lernpfad-zeile">
+              <span className="atlas-lernpfad-name">{k.fertig ? "✅" : "🌍"} {k.kontinent}</span>
+              <span className="atlas-lernpfad-bar"><i style={{ width: `${k.prozent}%` }} /></span>
+              <span className="atlas-lernpfad-wert">{k.gelernt}/{k.gesamt}</span>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="atlas-land-block">
         <h3>Top 10 — {aktiv.label}</h3>
