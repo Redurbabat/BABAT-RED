@@ -40,6 +40,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "rueckblick", label: "Rückblick", icon: "🏆" },
       { tab: "kompass", label: "Kompass", icon: "🧭" },
       { tab: "unterwegs", label: "Unterwegs", icon: "🗺" },
+      { tab: "music", label: "Musik", icon: "🎵" },
       { tab: "homemehr", label: "Mehr", icon: "📌" },
       { tab: "home", label: "Home", icon: "🏡" , versteckt: true },
       { tab: "discover", label: "Entdecken", icon: "✨" , versteckt: true },

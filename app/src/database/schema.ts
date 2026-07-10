@@ -436,6 +436,26 @@ export interface GymLog {
   saetze: number;
 }
 
+/* ============================================================
+ * 🎵 Team Musik — Spotify/YouTube-Anbindung über die offiziellen APIs.
+ * Tokens liegen unter `redOs` → automatisch Datenpaket-tabu (kein Export).
+ * API-Keys/Client-IDs kommen aus Vercel-Env-Vars, NIE in die DB.
+ * ============================================================ */
+export type MusicProviderId = "spotify" | "youtube";
+export interface MusicConn {
+  verbunden: boolean;
+  token?: string; // Access-Token (nur lokal, Datenpaket-tabu)
+  refresh?: string; // Refresh-Token (Spotify)
+  ablauf?: number; // Ablauf des Access-Tokens (ms seit Epoch)
+  nutzer?: string; // Anzeigename des verbundenen Kontos
+}
+export interface MusicState {
+  aktiv?: MusicProviderId; // aktuell gewählte Quelle
+  spotify?: MusicConn;
+  youtube?: MusicConn;
+  lautstaerke?: number; // 0..100
+}
+
 export interface RedOs {
   notizen: WissenNotiz[];
   chats: AgentChat[];
@@ -469,6 +489,9 @@ export interface RedOs {
   // URL/Token nur lokal (Datenpaket-tabu). RED betreibt nichts, dockt nur an.
   sidecars?: Record<string, { url?: string; token?: string; enabled?: boolean }>;
   sidecarLog?: { zeit: string; id: string; ms: number; ok: boolean; note?: string }[];
+  /** 🎵 Team Musik — Verbindungsstatus + Tokens (Spotify/YouTube). Additiv/optional,
+   * Datenpaket-tabu (liegt unter redOs). API-Keys kommen aus Vercel-Env-Vars. */
+  music?: MusicState;
   /* Consent-Matrix fürs RED-CEO-Briefing (Master-Plan R1): finanzen =
    * Monatsbilanz-Aggregat (Standard AN = bisheriges Verhalten, abschaltbar),
    * gesundheit = Wasser/Schlaf/Gewicht-Aggregat (Standard AUS, Opt-in).

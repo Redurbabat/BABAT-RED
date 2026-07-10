@@ -1,0 +1,50 @@
+import type { DB, MusicState, MusicProviderId } from "../../../../database/schema";
+import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
+import type { MusicProvider } from "./MusicProvider";
+import { spotifyProvider } from "./SpotifyProvider";
+import { youtubeProvider } from "./YouTubeProvider";
+
+/* ============================================================
+ * 🎵 MusicService — State (redOs.music, selbstheilend) + Provider-Registry.
+ * Muster wie die übrigen redOs-Slices: ros() zum Schreiben (in-place),
+ * leseRedOs() nur zum Lesen. Tokens liegen unter redOs → Datenpaket-tabu.
+ * ============================================================ */
+
+/** Schreibzugriff (in-place, selbstheilend). */
+export function musicState(db: DB): MusicState {
+  const r = ros(db);
+  if (!r.music) r.music = {};
+  return r.music;
+}
+/** Nur lesen (Kopie). */
+export function leseMusic(db: DB): MusicState {
+  return leseRedOs(db).music ?? {};
+}
+
+export const PROVIDER_LISTE: MusicProvider[] = [spotifyProvider, youtubeProvider];
+const PROVIDERS: Record<MusicProviderId, MusicProvider> = {
+  spotify: spotifyProvider,
+  youtube: youtubeProvider,
+};
+export function providerFor(id: MusicProviderId): MusicProvider {
+  return PROVIDERS[id];
+}
+
+/** Aktive Quelle wählen (Mutator). */
+export function setzeAktiv(id: MusicProviderId) {
+  return (db: DB) => {
+    musicState(db).aktiv = id;
+  };
+}
+
+/** Ist irgendeine Quelle verbunden? */
+export function istVerbunden(db: DB): boolean {
+  return PROVIDER_LISTE.some((p) => p.istVerbunden(db));
+}
+
+/** Der aktuell aktive Provider (oder der erste verbundene, sonst Spotify). */
+export function aktiverProvider(db: DB): MusicProvider {
+  const aktiv = leseMusic(db).aktiv;
+  if (aktiv) return PROVIDERS[aktiv];
+  return PROVIDER_LISTE.find((p) => p.istVerbunden(db)) ?? spotifyProvider;
+}
