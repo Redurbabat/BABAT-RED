@@ -119,12 +119,12 @@
 ## J · E2E & Test-Infrastruktur [91–100]
 91. ⚡ team-quality.mjs: Welten-Tabs (metro/realm/singularity) ergänzen ✅ TQ-N-W9 (in smoke.mjs → 36 Tabs)
 92. ⚡ E2E: Tastatur-Navigation (Tab/Enter/Esc)
-93. ⚡ E2E: reduced-motion-Rendering der Welten
+93. ⚡ E2E: reduced-motion-Rendering der Welten ✅ TQ-N-W17 (metro/realm/singularity/wissensgraph)
 94. ⚡ E2E: Markdown-Renderer-Features (Listen/durchgestrichen/Callout) ✅ TQ-N-W9 existiert (in N-W1-Block abgedeckt)
 95. ⚡ E2E: Papierkorb-Restore-Flow ✅ TQ-N-W9
-96. ⚡ E2E: Fokus-Modus + Druck (matchMedia print)
+96. ⚡ E2E: Fokus-Modus + Druck (matchMedia print) ✅ TQ-N-W17 (emulateMedia print: Inhalt bleibt, Nav weg) + Fokus-Modus W8
 97. ⚡ E2E: Offline-Banner-Flow (schon W9 — Audit/erweitern)
-98. ⚡ E2E: Graph-Zoom/Zufalls-Knoten
+98. ⚡ E2E: Graph-Zoom/Zufalls-Knoten ✅ TQ-N-W17 (Zoom-Button → __uniGraph.kamera.zoom steigt; Zufall W3)
 99. ⚡ Test-Doku RED_E2E.md aktualisieren ✅ TQ-N-W9 (team-quality.mjs dokumentiert + Flake-Regeln)
 100. 🏗 Smoke: Konsolen-Warnungen optional als Fehler (strenger Modus)
 
