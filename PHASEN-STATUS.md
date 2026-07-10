@@ -9,8 +9,8 @@
 | Life Score ehrlich (leere Kategorien = 0, „X/7 aktiv") | ✅ | 2026-07-10 | Block 1 — Service + 4 Anzeigen |
 | Word-Galaxy: Timeout + Retry + Fallback | ✅ | 2026-07-10 | Block 1 — global im ViewLoader (8 s) + Leerzustand-CTA |
 | Ansichten-Sweep (hängende Loader/tote Buttons) | ✅ | 2026-07-10 | 43 Tabs @390px, 0 Funde |
-| Bibliotheken (A2) installieren | ⛔ | 2026-07-09 | Annahme: motion/react = Framer Motion (schon da); recharts/d3/three/R3F erst bei konkretem Bedarf in Tag-Session (Bundle-Entscheid) |
-| Constitution-Update (A7) | ⛔ | 2026-07-09 | Laut Nacht-Regel 1 NUR in Tag-Session mit Betreiber |
+| Bibliotheken (A2) installieren | ✅ | 2026-07-10 | Tag-Session: recharts/d3/three/R3F/drei installiert (ungenutzt = nicht im Bundle); framer-motion = `motion` (schon da) |
+| Constitution-Update (A7) | ✅ | 2026-07-10 | RED REDUR aufgehoben (REGEL 32 + CLAUDE.md 9 + AGENTS.md); Tech-Standards = REGEL 35, Struktur-Gesetze = REGEL 36; sonst nichts geändert |
 
 ## Phase 2 — App-Shell
 | Schritt | Status | Datum | Notiz |
