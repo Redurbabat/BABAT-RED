@@ -87,11 +87,14 @@
 - AT-046 ✅ W23 · Farbenblind-sichere Paletten (Okabe-Ito, „👁️ Kontrast"-Umschalter in
   Kontinent-/Einkommen-Modus, inkl. Legende).
 - AT-047 ✅ W23 · Favoriten-Panel im Entdecken-Tab (★-Länder mit Sprung + Entfernen).
-- AT-048…060 ▢ · Globus-Feinschliff (Rest): Mini-Globus-Widget im Dashboard,
-  Länder-Heatmap (Lernstand als Farbverlauf).
-- AT-061…080 ▢ · Lernen: Regionen-Missionen, Streak fürs Länderlernen, Wochenziel,
-  Diplome je Kontinent, Fehler-Wiederholung, gemischtes Prüfungsformat, Zeitmodus,
-  Duell/Familienquiz, Import/Export des Lernstands, Statistik-Panel.
+- AT-048 ✅ W24 · Länder-Heatmap „🔥 Quiz-Stärke" (Farbverlauf rot→gelb→grün nach
+  Quiz-Trefferquote je Land, feature-state qratio + Interpolation; eigener Färbe-Modus).
+- AT-049…060 ▢ · Globus-Feinschliff (Rest): Mini-Globus-Widget im Dashboard.
+- AT-061 ✅ W24 · Diplome je Kontinent (🥉 25 % · 🥈 50 % · 🥇 100 % gelernt; Medaille +
+  Tooltip je Kontinent-Zeile im Lernpfad).
+- AT-062…080 ▢ · Lernen: Regionen-Missionen, Streak fürs Länderlernen, Wochenziel,
+  Fehler-Wiederholung, gemischtes Prüfungsformat, Zeitmodus, Duell/Familienquiz,
+  Import/Export des Lernstands, Statistik-Panel.
 - AT-081…100 ▢ · Daten/Verbindung: kuratierte Zusatzfakten (Sprache/Währung/Vorwahl/
   Zeitzone), Landesflaggen-Beschreibung, bekannte Wahrzeichen (Text), OS-Anbindung
   (Notiz/Universum-Knoten je Land), Atlas-Missionen im Missionskatalog, Länder im

@@ -128,6 +128,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
             gelernt={welt.gelernt}
             favoriten={welt.favoriten}
             besucht={welt.besucht}
+            quiz={welt.quiz}
             zielIso3={globusZiel}
             onSelect={(iso3) => update(markiereBesucht(iso3))}
             onDetail={openLand}

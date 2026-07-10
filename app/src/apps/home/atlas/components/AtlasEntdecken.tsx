@@ -12,6 +12,20 @@ const RANG: { feld: RangFeld; label: string; einheit: (l: number) => string }[] 
   { feld: "bipMioUsd", label: "💰 Wirtschaft (BIP)", einheit: (n) => formatEinwohner(n) + " Mio. $" },
 ];
 
+/* Kontinent-Diplom (AT-061): Bronze 25 % · Silber 50 % · Gold 100 % gelernt. */
+function diplomMedaille(prozent: number): string {
+  if (prozent >= 100) return "🥇";
+  if (prozent >= 50) return "🥈";
+  if (prozent >= 25) return "🥉";
+  return "🌍";
+}
+function diplomTitel(prozent: number): string {
+  if (prozent >= 100) return "Gold-Diplom (100 % gemeistert)";
+  if (prozent >= 50) return "Silber-Diplom (ab 50 %)";
+  if (prozent >= 25) return "Bronze-Diplom (ab 25 %)";
+  return "Noch kein Diplom — ab 25 % gelernt";
+}
+
 export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) => void; showToast: (msg: string) => void }) {
   const [db, update] = useDB();
   const welt = leseWelt(db);
@@ -64,10 +78,10 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
             <span className="atlas-tagesland-pfeil">→</span>
           </button>
         )}
-        <div className="atlas-lernpfad-liste">
+        <div className="atlas-lernpfad-liste" data-e2e="atlas-diplome">
           {pfad.kontinente.map((k) => (
             <div key={k.kontinent} className="atlas-lernpfad-zeile">
-              <span className="atlas-lernpfad-name">{k.fertig ? "✅" : "🌍"} {k.kontinent}</span>
+              <span className="atlas-lernpfad-name" title={diplomTitel(k.prozent)}>{diplomMedaille(k.prozent)} {k.kontinent}</span>
               <span className="atlas-lernpfad-bar"><i style={{ width: `${k.prozent}%` }} /></span>
               <span className="atlas-lernpfad-wert">{k.gelernt}/{k.gesamt}</span>
             </div>

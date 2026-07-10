@@ -17,6 +17,7 @@ export function AtlasGlobus({
   gelernt,
   favoriten,
   besucht,
+  quiz,
   zielIso3,
   onSelect,
   onDetail,
@@ -25,6 +26,7 @@ export function AtlasGlobus({
   gelernt: string[];
   favoriten: string[];
   besucht: string[];
+  quiz: Record<string, { richtig: number; gesamt: number }>;
   zielIso3?: string | null;
   onSelect: (iso3: string) => void;
   onDetail: (iso3: string) => void;
@@ -154,6 +156,7 @@ export function AtlasGlobus({
   const gelerntRef = useRef(gelernt); gelerntRef.current = gelernt;
   const favRef = useRef(favoriten); favRef.current = favoriten;
   const besuchtRef = useRef(besucht); besuchtRef.current = besucht;
+  const quizRef = useRef(quiz); quizRef.current = quiz;
 
   /* Feature-States aktualisieren, wenn sich Listen ändern */
   useEffect(() => { if (bereit && karte.current) setFeatureStates(karte.current, "gelernt", gelernt); }, [gelernt, bereit]);
@@ -166,12 +169,13 @@ export function AtlasGlobus({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zielIso3, bereit]);
 
-  /* Einfärbungs-Modus (Politisch/Kontinent/Einkommen) + Farbenblind-Palette */
+  /* Einfärbungs-Modus (Politisch/Kontinent/Einkommen/Heat) + Farbenblind-Palette */
   useEffect(() => {
     if (bereit && karte.current?.getLayer("laender-fill")) {
+      if (modus === "heat") setQratioStates(karte.current, quizRef.current);
       karte.current.setPaintProperty("laender-fill", "fill-color", faerbeExpr(modus, cbSafe) as never);
     }
-  }, [modus, cbSafe, bereit]);
+  }, [modus, cbSafe, bereit, quiz]);
 
   /* Tag/Nacht-Terminator (AT-024) — Schattenpolygon + Sonnen-Marker, minütlich aktualisiert */
   useEffect(() => {
@@ -339,7 +343,7 @@ export function AtlasGlobus({
           <button className="atlas-chip" onClick={screenshot} title="Globus als Bild speichern" data-e2e="atlas-screenshot">📸 Bild</button>
         </div>
         <div className="atlas-globus-modi" role="group" aria-label="Einfärbung">
-          {([["politisch", "🗂️ Lernstand"], ["kontinent", "🌍 Kontinent"], ["einkommen", "💰 Einkommen"]] as [FaerbeModus, string][]).map(([m, label]) => (
+          {([["politisch", "🗂️ Lernstand"], ["kontinent", "🌍 Kontinent"], ["einkommen", "💰 Einkommen"], ["heat", "🔥 Quiz-Stärke"]] as [FaerbeModus, string][]).map(([m, label]) => (
             <button key={m} className={`atlas-chip${modus === m ? " active" : ""}`} onClick={() => setModus(m)} data-e2e={`atlas-modus-${m}`}>{label}</button>
           ))}
           {modus !== "politisch" && (
@@ -366,6 +370,14 @@ export function AtlasGlobus({
           {[["Hoch (OECD)", 1], ["Hoch", 2], ["Oberes Mittel", 3], ["Unteres Mittel", 4], ["Niedrig", 5]].map(([label, i]) => (
             <span key={label as string}><i style={{ background: (cbSafe ? INC_FARBE_CB : INC_FARBE)[i as number] }} />{label}</span>
           ))}
+        </div>
+      )}
+      {modus === "heat" && (
+        <div className="atlas-globus-legende">
+          <span><i style={{ background: "#152238" }} />kein Quiz</span>
+          <span><i style={{ background: "#e03131" }} />schwach</span>
+          <span><i style={{ background: "#f59f00" }} />mittel</span>
+          <span><i style={{ background: "#3fb950" }} />stark</span>
         </div>
       )}
 
@@ -399,7 +411,7 @@ function setFeatureStates(map: MlMap, key: string, ids: string[]) {
 }
 
 /* ---- 3D-Ansichts-Modi: Einfärbung nach Politik/Kontinent/Einkommen ---- */
-export type FaerbeModus = "politisch" | "kontinent" | "einkommen";
+export type FaerbeModus = "politisch" | "kontinent" | "einkommen" | "heat";
 const KONT_INDEX: Record<string, number> = { Afrika: 0, Asien: 1, Europa: 2, Nordamerika: 3, Südamerika: 4, Ozeanien: 5, Antarktis: 6 };
 const KONT_FARBE = ["#f59f00", "#e8590c", "#4263eb", "#37b24d", "#ae3ec9", "#0ca678", "#868e96"];
 const INC_FARBE: Record<number, string> = { 1: "#2f9e44", 2: "#66a80f", 3: "#f59f00", 4: "#e8590c", 5: "#e03131" };
@@ -426,6 +438,15 @@ function setThemenStates(map: MlMap) {
   }
 }
 
+/** Quiz-Stärke je Land als feature-state „qratio" (0–1) für den Heat-Modus. */
+function setQratioStates(map: MlMap, quiz: Record<string, { richtig: number; gesamt: number }>) {
+  if (!map.getSource("welt")) return;
+  for (const [iso3, q] of Object.entries(quiz)) {
+    if (!q || q.gesamt <= 0) continue;
+    try { map.setFeatureState({ source: "welt", id: iso3 }, { qratio: q.richtig / q.gesamt }); } catch { /* fehlt evtl. */ }
+  }
+}
+
 /** fill-color-Ausdruck je Modus (Auswahl/Hover bleiben immer sichtbar). */
 function faerbeExpr(modus: FaerbeModus, cb = false): unknown {
   const overlay = (rest: unknown): unknown => [
@@ -448,6 +469,14 @@ function faerbeExpr(modus: FaerbeModus, cb = false): unknown {
     for (const [k, v] of Object.entries(palette)) match.push(Number(k), v);
     match.push("#495057");
     return overlay(match);
+  }
+  if (modus === "heat") {
+    // Quiz-Stärke: qratio -1 (kein Quiz) → dunkel; 0→rot, 0.5→gelb, 1→grün.
+    return overlay([
+      "case",
+      ["<", ["to-number", ["feature-state", "qratio"], -1], 0], "#152238",
+      ["interpolate", ["linear"], ["to-number", ["feature-state", "qratio"], 0], 0, "#e03131", 0.5, "#f59f00", 1, "#3fb950"],
+    ]);
   }
   // politisch (Standard): Lernstand-Färbung
   return [
