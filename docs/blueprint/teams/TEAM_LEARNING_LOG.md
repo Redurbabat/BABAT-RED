@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 66
+## Zähler: 74
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -71,3 +71,11 @@
 64. TL-W7 · #193 · Karten: Tags quer zu Fächern (Anlage + Filter-Chips + Anzeige, Schema additiv)
 65. TL-W7 · #197 · Karten: Set-Export/-Import als JSON (Name+Datum, duplikatsicher über Vorderseite)
 66. TL-W7 · #188 · Karten: Karten-Bibliothek v2 — 213 neue kuratierte NIN/Elektro/ABU/Sicherheit/Berufskunde-Karten (kartenBibliothekV2.ts, additiv in bestehende Fächer)
+67. TL-W8 · #54 · Lexis: 🔡 „ähnlich geschriebene Wörter" auf der Basis-Wortseite (Levenshtein ≤ 2, vorgefiltert, `aehnlicheBasis`)
+68. TL-W8 · #55 · Lexis: Thema umbenennen/zusammenführen im Dossier (`benenneThemaUm`, Wörter bleiben)
+69. TL-W8 · #56 · Lexis: ⚙️ Bulk-Aktion auf alle gefilterten Wörter (Favorit setzen/entfernen, Thema zuweisen)
+70. TL-W8 · #59 · Lexis: 🗣 Aussprache-Feld auch im ➕-Formular für eigene Wörter (addEigenesWort erweitert)
+71. TL-W8 · #64 · Lexis: 🕸 „Im Lern-Netz verbunden"-Chips auf der Wortseite (Graph-Nachbarn des Ref-Knotens)
+72. TL-W8 · #65 · Lexis: 👁 Import-Vorschau (erste 5 erkannte Wortpaare vor dem CSV/Listen-Import)
+73. TL-W8 · #67 · Lexis: Sprachwähler zeigt Fortschritt je Sprache (Wörter · gefestigt, `sprachFortschritt`)
+74. TL-W8 · #72 · Lexis: EN-only-Altbestände im Basis-Lexikon als „nur EN" gekennzeichnet

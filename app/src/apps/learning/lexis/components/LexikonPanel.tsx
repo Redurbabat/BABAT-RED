@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import {
-  basisBeispiel, basisLexikonSync, ladeBasisLexikon, ladeBeispiele, sucheBasis, uebernehmeBasisWort,
+  aehnlicheBasis, basisBeispiel, basisLexikonSync, ladeBasisLexikon, ladeBeispiele, sucheBasis, uebernehmeBasisWort,
 } from "../services/LexikonService";
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
@@ -89,6 +89,11 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
               Top {e.rang <= 500 ? 500 : e.rang <= 1500 ? 1500 : 3000}
             </span>
           )}
+          {/* 500er #72: EN-only-Altbestände ehrlich kennzeichnen */}
+          {e.ue.length === 0 && (e.en?.length ?? 0) > 0 && (
+            <span title="Für diesen Eintrag liegt (noch) keine deutsche Übersetzung vor — nur Englisch"
+              style={{ fontSize: 10, fontWeight: 700, color: "#f59e0b", opacity: 0.85 }}>nur EN</span>
+          )}
           {e.niveau && <span style={{ fontSize: 10.5, opacity: 0.6 }}>{e.niveau}</span>}
           {e.q?.includes("starter") && <span title="kuratierter Eintrag">⭐</span>}
         </button>
@@ -103,12 +108,14 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
   );
 }
 
-export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
+export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt, onWaehleBasis }: {
   eintrag: LexikonEintrag;
   richtung: LexikonRichtung;
   onZurueck: () => void;
   /** Nach Übernahme: Wort-Lemma fürs Weiterspringen (z. B. Training). */
   onGelernt: (kuLemma: string) => void;
+  /** 500er #54: ähnliches Basis-Wort öffnen. */
+  onWaehleBasis?: (e: LexikonEintrag) => void;
 }) {
   const [db, update] = useDB();
   const [, tickBsp] = useState(0);
@@ -194,6 +201,24 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
           </>
         )}
       </div>
+      {/* 500er #54: ähnliche Wörter im Basis-Lexikon (Levenshtein ≤ 2) */}
+      {onWaehleBasis && (() => {
+        const aehnlich = aehnlicheBasis(richtung, eintrag.w, 6);
+        if (aehnlich.length === 0) return null;
+        return (
+          <div style={{ marginTop: 14 }} data-e2e="aehnliche-woerter">
+            <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 6 }}>🔡 Ähnlich geschriebene Wörter</div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {aehnlich.map((a) => (
+                <button key={a.w + (a.ue[0] ?? "")} onClick={() => onWaehleBasis(a)} style={{ fontSize: 12.5 }}>
+                  {a.w} <span style={{ opacity: 0.55 }}>· {a.ue[0] ?? a.en?.[0] ?? ""}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* 🦁 KI-Hilfe auch für Basis-Einträge — gerade hier wertvoll, weil die
           meisten keinen Beispielsatz mitbringen. Der Assistent ist auf Kurdisch
           spezialisiert — für Türkisch-Einträge ausgeblendet statt vorgetäuscht. */}

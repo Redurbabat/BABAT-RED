@@ -8,9 +8,9 @@ import { iso } from "../../../../utils/date";
 import { LEXIS_SPRACHEN, lexisSprachMeta } from "../data/lexisSprachen";
 import { LEXIKON_KURMANCI } from "../data/lexikonKurmanci";
 import {
-  addEigenesWort, heutePlan,
+  addEigenesWort, benenneThemaUm, heutePlan,
   leseLernConfig, leseLexis, lexisStats, migriereSprachenAltbestand,
-  setzeAktiveSprache, sucheWoerter,
+  setzeAktiveSprache, setzeFavoritFuerWoerter, setzeThemaFuerWoerter, sprachFortschritt, sucheWoerter,
 } from "../services/LexisService";
 import { LexisStarterKarten } from "./LexisStarterKarten";
 import { WortSeite } from "./WortSeite";
@@ -77,6 +77,10 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const [neuThema, setNeuThema] = useState("");
   const [neuBsp, setNeuBsp] = useState("");
   const [neuBspUe, setNeuBspUe] = useState("");
+  const [neuAussprache, setNeuAussprache] = useState(""); // 500er #59
+  const [bulkModus, setBulkModus] = useState(false); // 500er #56
+  const [bulkThema, setBulkThema] = useState("");
+  const [themaUmbenennen, setThemaUmbenennen] = useState(""); // 500er #55
 
   // 📚 Basis-Lexikon-Ladezustand — PROMINENT sichtbar (Nutzer-Feedback:
   // „ich sehe keine 10'000 Wörter"). Dazu einmalige Übernahme der eigenen
@@ -124,6 +128,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const basisRichtung: LexikonRichtung = istTuerkisch ? "tr" : richtung;
   const plan = heutePlan(db);
   const themen = [...new Set(woerter.map((w) => w.thema))];
+  const fortschritt = sprachFortschritt(db); // 500er #67
 
   const heuteIso = iso(new Date());
   const statusPasst = (w: LexisWort): boolean => {
@@ -169,9 +174,10 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
     update(addEigenesWort({
       wort: neuWort, uebers: neuUebers, art: neuArt, niveau: neuNiveau,
       thema: neuThema || "Eigene Wörter", bsp: neuBsp, bspUebers: neuBspUe,
+      aussprache: neuAussprache, // 500er #59
     }));
     showToast(`✅ „${neuWort.trim()}" ins Wörterbuch aufgenommen.`);
-    setNeuWort(""); setNeuUebers(""); setNeuBsp(""); setNeuBspUe(""); setNeuThema("");
+    setNeuWort(""); setNeuUebers(""); setNeuBsp(""); setNeuBspUe(""); setNeuThema(""); setNeuAussprache("");
   };
 
   return (
@@ -202,11 +208,13 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {LEXIS_SPRACHEN.map((s) => {
           const waehlbar = s.status === "bereit" || (lexis.sprachen[s.code]?.woerter?.length ?? 0) > 0;
+          // 500er #67: Fortschritt je Sprache (Wörter · gefestigt)
+          const fs = fortschritt[s.code];
           return (
           <button key={s.code}
             disabled={!waehlbar}
             aria-pressed={lexis.aktiv === s.code}
-            title={waehlbar ? s.name : `${s.name} — Inhalte folgen`}
+            title={waehlbar ? (fs && fs.woerter ? `${s.name} · ${fs.woerter} Wörter, ${fs.gefestigt} gefestigt` : s.name) : `${s.name} — Inhalte folgen`}
             onClick={() => {
               update(setzeAktiveSprache(s.code));
               setTab("woerterbuch"); setGewaehlt(null); setBasisGewaehlt(null); setThema("alle");
@@ -216,6 +224,9 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               outline: lexis.aktiv === s.code ? "2px solid #f59e0b" : "none",
             }}>
             {s.ico} {s.eigenname}{waehlbar ? "" : " · bald"}
+            {waehlbar && fs && fs.woerter > 0 && (
+              <span style={{ fontSize: 10.5, opacity: 0.6, marginLeft: 4 }}>· {fs.woerter}<span style={{ color: "#34d399" }}> ✓{fs.gefestigt}</span></span>
+            )}
           </button>
           );
         })}
@@ -263,6 +274,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       {tab === "woerterbuch" && basisGewaehlt && !gewaehlt && (
         <BasisWortSeite eintrag={basisGewaehlt} richtung={basisRichtung}
           onZurueck={() => setBasisGewaehlt(null)}
+          onWaehleBasis={(e) => setBasisGewaehlt(e)}
           onGelernt={(kuLemma) => {
             const w = (lexis.sprachen[lexis.aktiv]?.woerter ?? woerter).find((x) => x.wort.toLowerCase() === kuLemma.toLowerCase());
             showToast(`✅ „${kuLemma}" übernommen — Training startet.`);
@@ -398,10 +410,46 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               <div className="wow-card" style={{ padding: 12, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }} data-e2e="dossier">
                 <b style={{ fontSize: 13 }}>📚 Dossier „{thema}“</b>
                 <span style={{ fontSize: 12, opacity: 0.7 }}>{imThema.length} Wörter · ✅ {fest} gefestigt · 🔁 {faellig} fällig · 📝 {mitBsp} mit Beispielsatz</span>
+                {/* 500er #55: Thema umbenennen / zusammenführen */}
+                <input value={themaUmbenennen} onChange={(e) => setThemaUmbenennen(e.target.value)} placeholder="umbenennen in …"
+                  aria-label="Thema umbenennen" data-e2e="thema-umbenennen-input" style={{ fontSize: 12, width: 140 }} />
+                <button className="wow-btn" style={{ fontSize: 11.5 }} data-e2e="thema-umbenennen" onClick={() => {
+                  const neu = themaUmbenennen.trim();
+                  if (!neu || neu === thema) { showToast("Neuen Themen-Namen eingeben."); return; }
+                  const mische = themen.includes(neu);
+                  update(benenneThemaUm(thema, neu));
+                  setThema(neu); setThemaUmbenennen("");
+                  showToast(mische ? `🔀 „${thema}" mit „${neu}" zusammengeführt` : `✏️ Thema in „${neu}" umbenannt`);
+                }}>✏️ Umbenennen</button>
                 <button className="wow-btn" style={{ fontSize: 11.5, marginLeft: "auto" }} onClick={() => startTraining(imThema.find((w) => !w.srsWdh)?.id ?? imThema[0]?.id)}>🎯 Thema üben</button>
               </div>
             );
           })()}
+          {/* 500er #56: Bulk-Aktion auf alle gefilterten Wörter */}
+          {gefiltert.length > 1 && (
+            <div className="wow-card" style={{ padding: 10, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} data-e2e="bulk">
+              <button className="wow-chip" aria-pressed={bulkModus} onClick={() => setBulkModus(!bulkModus)}
+                style={{ cursor: "pointer", fontSize: 12 }}>⚙️ Bulk ({gefiltert.length})</button>
+              {bulkModus && <>
+                <button className="wow-btn" style={{ fontSize: 11.5 }} data-e2e="bulk-favorit" onClick={() => {
+                  update(setzeFavoritFuerWoerter(gefiltert.map((w) => w.id), true));
+                  showToast(`⭐ ${gefiltert.length} Wörter favorisiert`);
+                }}>⭐ Alle favorisieren</button>
+                <button className="wow-btn" style={{ fontSize: 11.5 }} data-e2e="bulk-unfavorit" onClick={() => {
+                  update(setzeFavoritFuerWoerter(gefiltert.map((w) => w.id), false));
+                  showToast(`☆ Favorit bei ${gefiltert.length} Wörtern entfernt`);
+                }}>☆ Entfernen</button>
+                <input value={bulkThema} onChange={(e) => setBulkThema(e.target.value)} placeholder="Thema setzen …"
+                  aria-label="Bulk-Thema" style={{ fontSize: 12, width: 140 }} />
+                <button className="wow-btn" style={{ fontSize: 11.5 }} data-e2e="bulk-thema" onClick={() => {
+                  if (!bulkThema.trim()) { showToast("Thema-Namen eingeben."); return; }
+                  update(setzeThemaFuerWoerter(gefiltert.map((w) => w.id), bulkThema));
+                  showToast(`🏷 ${gefiltert.length} Wörter → Thema „${bulkThema.trim()}"`);
+                  setBulkThema("");
+                }}>🏷 Thema zuweisen</button>
+              </>}
+            </div>
+          )}
           {woerter.length === 0 ? (
             /* 🧭 LX-083: geführter 3-Schritte-Start statt leerem Hinweis */
             <div className="wow-card" style={{ padding: 20, display: "grid", gap: 10 }} data-e2e="onboarding">
@@ -550,6 +598,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           </div>
           <input value={neuBsp} onChange={(e) => setNeuBsp(e.target.value)} placeholder="Beispielsatz (optional)" aria-label="Beispielsatz" />
           <input value={neuBspUe} onChange={(e) => setNeuBspUe(e.target.value)} placeholder="Beispiel-Übersetzung (optional)" aria-label="Beispiel-Übersetzung" />
+          {/* 500er #59: Aussprache-Feld auch für eigene Wörter */}
+          <input value={neuAussprache} onChange={(e) => setNeuAussprache(e.target.value)} placeholder="🗣 Aussprache (optional)" aria-label="Aussprache" />
           <button onClick={wortHinzufuegen} style={{ fontWeight: 600, justifySelf: "start" }}>Speichern</button>
 
           {/* 📥 Datei-/Listen-Import: eigene Quellen in Masse (additiv, duplikatsicher) */}
@@ -563,6 +613,18 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               aria-label="Import-Liste"
               placeholder={"av;Wasser;Essen\nnan;Brot;Essen"}
               style={{ width: "100%", fontFamily: "ui-monospace, monospace", fontSize: 12.5 }} />
+            {/* 500er #65: Import-Vorschau — erste 5 erkannte Zeilen vor dem Import */}
+            {importText.trim() && (() => {
+              const vorschau = parseEigeneListe(importText);
+              if (vorschau.length === 0) return <p style={{ fontSize: 11.5, color: "#f87171", margin: "4px 0 0" }} data-e2e="import-vorschau">⚠️ Kein gültiges Wortpaar erkannt (Format: wort;übersetzung).</p>;
+              return (
+                <div style={{ fontSize: 11.5, opacity: 0.8, margin: "6px 0 0" }} data-e2e="import-vorschau">
+                  👁 Vorschau ({vorschau.length} erkannt): {vorschau.slice(0, 5).map((v, i) => (
+                    <span key={i}>{i > 0 ? " · " : ""}<b>{v.wort}</b>→{v.uebers}{v.thema ? ` (${v.thema})` : ""}</span>
+                  ))}{vorschau.length > 5 ? " …" : ""}
+                </div>
+              );
+            })()}
             <div style={{ display: "flex", gap: 8, marginTop: 6, alignItems: "center", flexWrap: "wrap" }}>
               <button style={{ fontWeight: 600 }} onClick={() => {
                 const liste = parseEigeneListe(importText);

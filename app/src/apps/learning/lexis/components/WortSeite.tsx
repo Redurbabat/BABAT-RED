@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
 import { leseLexis, setzeEmoji, setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
-import { addNode, refKnoten } from "../../lexisgraph/services/LexisGraphService";
+import { addNode, getPrerequisites, getUnlockedBy, refKnoten } from "../../lexisgraph/services/LexisGraphService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
 import { konjugiere } from "../data/konjugation";
 import { WortUniversum } from "./WortUniversum";
@@ -37,7 +37,13 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
   useEffect(() => { ladeEtymologie().then(() => setEtymGeladen(true)); }, []);
   const etymologie = !wort.herkunft ? etymologieVon(wort.wort) : null;
   void etymGeladen; // Re-Render-Trigger nach Laden — Wert selbst ungenutzt
-  const imNetz = !!refKnoten(db, wort.id); // LX-010: schon als Graph-Knoten verknüpft?
+  const netzKnoten = refKnoten(db, wort.id); // LX-010: schon als Graph-Knoten verknüpft?
+  const imNetz = !!netzKnoten;
+  // 500er #64: Graph-Nachbarn (Voraussetzungen + freigeschaltete Knoten)
+  const netzNachbarn = netzKnoten
+    ? [...getPrerequisites(db, netzKnoten.id).map((p) => p.node), ...getUnlockedBy(db, netzKnoten.id).map((u) => u.node)]
+        .filter((n, i, arr) => arr.findIndex((x) => x.id === n.id) === i).slice(0, 6)
+    : [];
   const verwandte = verwandteWoerter(alleWoerter, wort);
   const geuebt = wort.srsWdh !== undefined;
   const labor = wortLabor(wort);
@@ -246,6 +252,20 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
             placeholder="z. B.: klingt wie …" />
         </label>
       </div>
+
+      {/* 500er #64: Verwandte im Lern-Netz (Graph-Nachbarn) */}
+      {netzNachbarn.length > 0 && (
+        <div style={{ marginTop: 14 }} data-e2e="netz-nachbarn">
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 6 }}>🕸 Im Lern-Netz verbunden</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {netzNachbarn.map((n) => (
+              <span key={n.id} className="wow-chip" style={{ fontSize: 12.5 }} title={n.description || n.title}>
+                {n.title}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Verwandte Wörter */}
       {verwandte.length > 0 && (

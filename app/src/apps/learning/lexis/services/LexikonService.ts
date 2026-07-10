@@ -12,6 +12,7 @@
 import type { DB, LexisNiveau, LexisWort, LexisWortart } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { lexSprache } from "./LexisService";
+import { editDistance } from "../../../../utils/text";
 
 export type LexikonRichtung = "ku" | "de" | "tr";
 
@@ -96,6 +97,25 @@ export function sucheBasis(richtung: LexikonRichtung, q: string, max = 60): Lexi
     if (praefix.length >= max) break;
   }
   return [...praefix, ...enthaelt].slice(0, max);
+}
+
+/** 500er #54: ähnliche Lemmata im Basis-Lexikon (Levenshtein ≤ 2) — vorgefiltert
+ * über gleichen Anfangsbuchstaben und Längenfenster, damit es auch über 17k
+ * Einträge schnell bleibt. Rein lesend. */
+export function aehnlicheBasis(richtung: LexikonRichtung, wort: string, max = 6): LexikonEintrag[] {
+  const d = cache[richtung];
+  if (!d) return [];
+  const ziel = norm(wort.trim());
+  if (ziel.length < 2) return [];
+  const c0 = ziel[0];
+  const out: { e: LexikonEintrag; d: number }[] = [];
+  for (const e of d.eintraege) {
+    const lw = norm(e.w);
+    if (lw === ziel || lw[0] !== c0 || Math.abs(lw.length - ziel.length) > 2) continue;
+    const dist = editDistance(lw, ziel);
+    if (dist > 0 && dist <= 2) out.push({ e, d: dist });
+  }
+  return out.sort((a, b) => a.d - b.d).slice(0, max).map((x) => x.e);
 }
 
 const GUELTIGE_ARTEN = new Set<LexisWortart>([

@@ -413,7 +413,7 @@ export function lexisBonusXp(n: number, code?: string) {
 
 export function addEigenesWort(eintrag: {
   wort: string; uebers: string; art: LexisWort["art"]; niveau: LexisNiveau;
-  thema: string; bsp?: string; bspUebers?: string;
+  thema: string; bsp?: string; bspUebers?: string; aussprache?: string;
 }, code?: string) {
   return (db: DB) => {
     const s = lexSprache(db, code);
@@ -424,9 +424,50 @@ export function addEigenesWort(eintrag: {
       id: uid(), wort, uebers: eintrag.uebers.trim(), art: eintrag.art,
       niveau: eintrag.niveau, thema: eintrag.thema.trim() || "Eigene Wörter",
       bsp: eintrag.bsp?.trim() ?? "", bspUebers: eintrag.bspUebers?.trim() ?? "",
+      // 500er #59: Aussprache auch für eigene Wörter
+      ...(eintrag.aussprache?.trim() ? { aussprache: eintrag.aussprache.trim() } : {}),
       favorit: false, notiz: "", quelle: "eigen",
     });
   };
+}
+
+/** 500er #56: Bulk-Aktion — alle übergebenen Wörter auf Favorit setzen/entfernen. */
+export function setzeFavoritFuerWoerter(ids: string[], favorit: boolean, code?: string) {
+  const menge = new Set(ids);
+  return (db: DB) => {
+    for (const w of lexSprache(db, code).woerter) if (menge.has(w.id)) w.favorit = favorit;
+  };
+}
+
+/** 500er #56: Bulk-Aktion — allen übergebenen Wörtern ein Thema zuweisen. */
+export function setzeThemaFuerWoerter(ids: string[], thema: string, code?: string) {
+  const menge = new Set(ids);
+  const t = thema.trim();
+  return (db: DB) => {
+    if (!t) return;
+    for (const w of lexSprache(db, code).woerter) if (menge.has(w.id)) w.thema = t;
+  };
+}
+
+/** 500er #55: Thema umbenennen / in ein anderes zusammenführen — alle Wörter
+ * des alten Themas erhalten das neue (die Wörter bleiben erhalten). */
+export function benenneThemaUm(alt: string, neu: string, code?: string) {
+  const n = neu.trim();
+  return (db: DB) => {
+    if (!n || alt === n) return;
+    for (const w of lexSprache(db, code).woerter) if (w.thema === alt) w.thema = n;
+  };
+}
+
+/** 500er #67: Fortschritt je Sprache (Wörter gesamt + gefestigt ≥ 2 Wdh.). */
+export function sprachFortschritt(db: DB): Record<string, { woerter: number; gefestigt: number }> {
+  const out: Record<string, { woerter: number; gefestigt: number }> = {};
+  const sprachen = leseLexis(db).sprachen;
+  for (const [code, sp] of Object.entries(sprachen)) {
+    const ws = sp?.woerter ?? [];
+    out[code] = { woerter: ws.length, gefestigt: ws.filter((w) => (w.srsWdh ?? 0) >= 2).length };
+  }
+  return out;
 }
 
 export function toggleFavorit(wortId: string, code?: string) {

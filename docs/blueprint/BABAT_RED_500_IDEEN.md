@@ -64,25 +64,25 @@
 51. ⚡ Lexikon-Duplikate bereinigt (Groß/Klein + Leerzeichen) + Pipeline-Dedupe ✅ diese Runde
 52. ⚡ Niveau-Filter im BASIS-Lexikon (A1–C2-Chips auf die 10'372 klassifizierten) ✅ W3
 53. ⚡ „Wort des Tages" auch als Push-freier Reader-Banner
-54. ⚡ Basis-Wortseite: „ähnliche Wörter" (Levenshtein ≤ 2 im Basis)
-55. 🏗 Eigene Themen umbenennen/zusammenführen (Wörter behalten)
-56. ⚡ Bulk-Aktion: alle gefilterten Wörter → Favorit/Thema setzen
+54. ⚡ Basis-Wortseite: „ähnliche Wörter" (Levenshtein ≤ 2 im Basis) ✅ TL-W8
+55. 🏗 Eigene Themen umbenennen/zusammenführen (Wörter behalten) ✅ TL-W8
+56. ⚡ Bulk-Aktion: alle gefilterten Wörter → Favorit/Thema setzen ✅ TL-W8
 57. ⚡ Zufalls-Wort-Knopf („Überrasch mich") im Wörterbuch ✅ W3
 58. 🏗 Bild-Assoziation: Emoji-Vorschlag automatisch aus Übersetzung (Wortliste→Emoji-Map)
-59. ⚡ Aussprache-Feld auch für eigene Wörter im ➕-Formular
+59. ⚡ Aussprache-Feld auch für eigene Wörter im ➕-Formular ✅ TL-W8
 60. ⚡ Wortseite: „im Reader zeigen" (Beispielsatz in Lese-Ansicht)
 61. 🏗 Plural/Female-Formen als eigenes Feld (mê/nêr-Marker aus Wiktionary ziehen)
 62. ⚡ Kopieren-Knopf am Wort (Wort+Übersetzung in Zwischenablage) ✅ W3 (Wortseite + Basis)
 63. 🏗 Wiktionary-Beispielsätze ({{mk|ku}}) in die Pipeline (nächster Dump-Lauf)
-64. ⚡ „Verwandte im Netz"-Chip auf Wortseite (Graph-Nachbarn)
-65. ⚡ Import-Vorschau vor CSV/Anki-Import (erste 5 Zeilen zeigen)
+64. ⚡ „Verwandte im Netz"-Chip auf Wortseite (Graph-Nachbarn) ✅ TL-W8
+65. ⚡ Import-Vorschau vor CSV/Anki-Import (erste 5 Zeilen zeigen) ✅ TL-W8
 66. 🏗 Türkisch: Themen-Zuordnung der Top-1000 kuratieren
-67. ⚡ Sprachwähler: Fortschritt je Sprache (x Wörter · y gefestigt) im Dropdown
+67. ⚡ Sprachwähler: Fortschritt je Sprache (x Wörter · y gefestigt) im Dropdown ✅ TL-W8
 68. 🏗 Familien-Wortlisten: Paket „Baustelle-Deutsch" für Arbeit kuratieren
 69. ⚡ Wörterbuch-Sortierung wählbar (alphabetisch/neueste/fälligste) ✅ W3
 70. ⚡ Anki-Export (umgekehrt): eigene Wörter als Anki-TXT raus ✅ W3
 71. 🔮 Wiktionary-Audio (LL-Dateien) als optionale Aussprache-Links (Commons-URLs)
-72. ⚡ Leere Übersetzungs-Altbestände (834 EN-only) im UI als „nur EN" kennzeichnen
+72. ⚡ Leere Übersetzungs-Altbestände (834 EN-only) im UI als „nur EN" kennzeichnen ✅ TL-W8
 73. 🏗 Sammel-Duplikatsprüfer: eigene Wörter vs Basis (Merge-Vorschlag)
 74. ⚡ Thema-Emoji frei wählbar (heute LEXIKON-Icon-Fallback)
 75. 🔮 Zazakî als 4. Sprache (FreeDict prüfen — Datenlage-Entscheid)
