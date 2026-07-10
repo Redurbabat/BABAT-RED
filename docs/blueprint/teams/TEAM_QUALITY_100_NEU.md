@@ -74,7 +74,7 @@
 53. ⚡ Canvas nur zeichnen wenn sichtbar (IntersectionObserver)
 54. ⚡ Bilder width/height gegen Layout-Shift
 55. ⚡ Passive Listener für scroll/touch ✅ TQ-N-W7 existiert (Audit: kein nicht-passiver scroll/touch/wheel-Listener; Universum-wheel bewusst passive:false für preventDefault)
-56. ⚡ Event-Listener-Cleanup-Audit (Rest)
+56. ⚡ Event-Listener-Cleanup-Audit (Rest) ✅ TQ-N-W18 (Audit meiner neuen Komponenten: CountUp/OfflineBanner/useFocusTrap/LeseModus/MinimalPaare alle mit Cleanup)
 57. 🏗 requestIdleCallback für nicht-kritische Boot-Arbeit
 58. ⚡ localStorage-Writes drosseln
 59. ⚡ React.memo für schwere Listen-Items ✅ TQ-N-W7 (NotizListItem memoisiert)
@@ -118,15 +118,15 @@
 
 ## J · E2E & Test-Infrastruktur [91–100]
 91. ⚡ team-quality.mjs: Welten-Tabs (metro/realm/singularity) ergänzen ✅ TQ-N-W9 (in smoke.mjs → 36 Tabs)
-92. ⚡ E2E: Tastatur-Navigation (Tab/Enter/Esc)
+92. ⚡ E2E: Tastatur-Navigation (Tab/Enter/Esc) ✅ TQ-N-W18 existiert (Skip-Link/Focus-Trap/Notiz-Roving/Lexisgraph-Roving/Shortcut-Hilfe je getestet)
 93. ⚡ E2E: reduced-motion-Rendering der Welten ✅ TQ-N-W17 (metro/realm/singularity/wissensgraph)
 94. ⚡ E2E: Markdown-Renderer-Features (Listen/durchgestrichen/Callout) ✅ TQ-N-W9 existiert (in N-W1-Block abgedeckt)
 95. ⚡ E2E: Papierkorb-Restore-Flow ✅ TQ-N-W9
 96. ⚡ E2E: Fokus-Modus + Druck (matchMedia print) ✅ TQ-N-W17 (emulateMedia print: Inhalt bleibt, Nav weg) + Fokus-Modus W8
-97. ⚡ E2E: Offline-Banner-Flow (schon W9 — Audit/erweitern)
+97. ⚡ E2E: Offline-Banner-Flow (schon W9 — Audit/erweitern) ✅ TQ-N-W18 (W9-Flow: setOffline→Banner→online→weg)
 98. ⚡ E2E: Graph-Zoom/Zufalls-Knoten ✅ TQ-N-W17 (Zoom-Button → __uniGraph.kamera.zoom steigt; Zufall W3)
 99. ⚡ Test-Doku RED_E2E.md aktualisieren ✅ TQ-N-W9 (team-quality.mjs dokumentiert + Flake-Regeln)
-100. 🏗 Smoke: Konsolen-Warnungen optional als Fehler (strenger Modus)
+100. 🏗 Smoke: Konsolen-Warnungen optional als Fehler (strenger Modus) ✅ TQ-N-W18 (RED_STRICT=1 → console.error zählt; Lauf produziert 0 console.error)
 
 ---
 **Arbeitsweise:** wie 500er — Wellen à 5–10, je E2E+Smoke grün, Zähler mitführen,

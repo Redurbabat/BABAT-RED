@@ -9,6 +9,7 @@
 ```bash
 cd app && npx vite build          # 1) frischer Build nach react/
 node tools/e2e/smoke.mjs          # 2) Smoke gegen den Build
+# strenger: RED_STRICT=1 node tools/e2e/smoke.mjs  (console.error zählt als Fehler)
 ```
 
 Voraussetzungen: `app/node_modules` installiert (`cd app && npm install`) und ein

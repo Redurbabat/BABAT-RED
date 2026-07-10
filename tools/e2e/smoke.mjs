@@ -90,6 +90,11 @@ async function main() {
   const pg = await browser.newPage();
   const fehler = [];
   pg.on("pageerror", (e) => fehler.push(e.message.slice(0, 120)));
+  // TQ-N-W18 #100: strenger Modus (RED_STRICT=1) — auch console.error zählt als Fehler.
+  // Standard aus, damit erwartete Netz-/Demo-Warnungen den Lauf nicht rot färben.
+  const streng = process.env.RED_STRICT === "1";
+  const konsolenFehler = [];
+  if (streng) pg.on("console", (m) => { if (m.type() === "error") konsolenFehler.push(m.text().slice(0, 120)); });
 
   let fails = 0;
   const check = (ok, text) => { console.log(`${ok ? "✅" : "❌"} ${text}`); if (!ok) fails++; };
@@ -160,6 +165,7 @@ async function main() {
   check(buchungDa, "Finanz-Buchung → gespeichert + Kategorie gelernt");
 
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
+  if (streng) check(konsolenFehler.length === 0, konsolenFehler.length ? `console.error (strict): ${[...new Set(konsolenFehler)].join(" | ")}` : "keine console.error (strict)");
 
   await browser.close();
   srv.close();
