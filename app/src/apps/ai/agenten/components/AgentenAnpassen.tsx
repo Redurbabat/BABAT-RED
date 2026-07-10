@@ -54,6 +54,13 @@ export function AgentenAnpassen({ showToast }: { showToast: (m: string) => void 
                     onBlur={(e) => update(setzeAgentAnpassung(roh.id, { name: e.target.value === roh.name ? "" : e.target.value }))}
                     style={{ flex: 1 }} />
                 </label>
+                {/* 500er #399: eigenes Avatar-Emoji — im Chat und den Agent-Karten konsistent */}
+                <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
+                  <span style={{ width: 110 }}>Avatar-Emoji</span>
+                  <input defaultValue={a.emoji} placeholder={roh.emoji} maxLength={4} data-e2e="agent-emoji"
+                    onBlur={(e) => update(setzeAgentAnpassung(roh.id, { emoji: e.target.value === roh.emoji ? "" : e.target.value }))}
+                    style={{ width: 70 }} />
+                </label>
                 <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
                   <span style={{ width: 110 }}>Farbe</span>
                   <input type="color" defaultValue={a.farbe}

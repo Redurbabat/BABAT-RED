@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
 import { leseLexis, setzeEmoji, setzeNotiz, toggleFavorit, verwandteWoerter, wortLabor } from "../services/LexisService";
-import { addNode, refKnoten } from "../../lexisgraph/services/LexisGraphService";
+import { addNode, getEdges, getNodes, refKnoten } from "../../lexisgraph/services/LexisGraphService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
 import { konjugiere } from "../data/konjugation";
 import { WortUniversum } from "./WortUniversum";
@@ -38,6 +38,18 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
   const etymologie = !wort.herkunft ? etymologieVon(wort.wort) : null;
   void etymGeladen; // Re-Render-Trigger nach Laden — Wert selbst ungenutzt
   const imNetz = !!refKnoten(db, wort.id); // LX-010: schon als Graph-Knoten verknüpft?
+  // 500er #64: direkte Graph-Nachbarn dieses Wortes („Verwandte im Netz")
+  const netzNachbarn = (() => {
+    const k = refKnoten(db, wort.id);
+    if (!k) return [];
+    const nodes = getNodes(db);
+    return getEdges(db)
+      .filter((e) => e.from === k.id || e.to === k.id)
+      .map((e) => nodes.find((n) => n.id === (e.from === k.id ? e.to : e.from)))
+      .filter((n): n is NonNullable<typeof n> => !!n)
+      .filter((n, i, arr) => arr.findIndex((x) => x.id === n.id) === i)
+      .slice(0, 6);
+  })();
   const verwandte = verwandteWoerter(alleWoerter, wort);
   const geuebt = wort.srsWdh !== undefined;
   const labor = wortLabor(wort);
@@ -117,6 +129,21 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
           {wort.dialekt.sorani ? ` Soranî: ${wort.dialekt.sorani}` : ""}
           {wort.dialekt.zazaki ? ` · Zazakî: ${wort.dialekt.zazaki}` : ""}
         </p>
+      )}
+
+      {/* 500er #64: Nachbarn im Lern-Graph — Wort-Refs sind ansteuerbar */}
+      {netzNachbarn.length > 0 && (
+        <div style={{ marginTop: 10, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }} data-e2e="netz-verwandte">
+          <span style={{ fontSize: 12, opacity: 0.65 }}>🕸 Verwandt im Netz:</span>
+          {netzNachbarn.map((n) => {
+            const zielWort = n.ref?.art === "wort" ? alleWoerter.find((w) => w.id === n.ref?.refId) : undefined;
+            return zielWort ? (
+              <button key={n.id} className="wow-chip" style={{ fontSize: 12 }} onClick={() => onWaehle(zielWort)}>{n.title}</button>
+            ) : (
+              <span key={n.id} className="wow-chip" style={{ fontSize: 12, opacity: 0.75 }}>{n.title}</span>
+            );
+          })}
+        </div>
       )}
 
       {wort.herkunft && (

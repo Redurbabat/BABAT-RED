@@ -1,10 +1,9 @@
 import type { DB, KalenderEvent } from "../../../../../database/schema";
-import { weekDays } from "../../services/KalenderGridService";
+import { weekDays, wochentagLabels } from "../../services/KalenderGridService";
 import type { Feiertag } from "../../services/KalenderService";
 import { EventChip } from "../EventChip";
 import { fmtDate } from "../../../../../utils/date";
 
-const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
 interface WeekViewProps {
   db: DB;
@@ -17,6 +16,8 @@ interface WeekViewProps {
 
 export function WeekView({ db, dateIso, events, holidays, onDayClick, onEventClick }: WeekViewProps) {
   const days = weekDays(dateIso, events, holidays);
+  // 500er #322: Spalten folgen der Wochenstart-Einstellung (im Render lesen, nicht beim Import)
+  const WOCHENTAGE = wochentagLabels();
 
   function catColor(id: string) {
     return db.kategorien.find((k) => k.id === id)?.color || "var(--muted-c)";

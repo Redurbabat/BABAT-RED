@@ -5,6 +5,178 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 36 „KI-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📚 Prompt-Bibliothek:** Nutzungszähler beim Kopieren — meistgenutzte
+  Prompts steigen automatisch nach oben (nach Favoriten).
+- **🦁 RED-Lexis-Schnellchips** nach jeder Antwort: „Erkläre langsamer",
+  „Gib mir ein Beispiel", „Frag mich das ab".
+- **🎭 Agenten-Avatare:** eigenes Emoji je Agent im Anpassen-Panel —
+  wirkt konsistent überall, wo der Agent auftaucht.
+
+## 500er-Welle 35 „Gewohnheiten & Ziele" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **⏭ Skip-Grund:** eine Gewohnheit heute bewusst überspringen (🤒 krank /
+  ✈️ Reise / 🌴 frei) — die Streak bleibt fair erhalten (aktuelle UND
+  Best-Streak überspringen solche Tage).
+- **⏰ 20-Uhr-Streak-Check** als Opt-in: tägliche Abend-Erinnerung
+  „noch Gewohnheiten offen?".
+- **🗄 Ziele archivieren** mit Abschluss-Notiz (Learnings) statt löschen —
+  eigenes aufklappbares Archiv.
+
+## 500er-Welle 34 „Alltag-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📦 Inventar:** Foto-URL-Feld (nur Link, no-referrer-Vorschau) und
+  🛡-Filter „mit Garantie".
+- **👥 Kontakte:** „zuletzt gemeldet"-Stempel (🗨-Knopf) + 🔔 „in 30 Tagen
+  ans Melden erinnern" übers Erinnerungs-System.
+- **🎥 Content-Plan:** Plattform-Chips (YouTube/Instagram/…) filtern das Board.
+- **🍅 Pomodoro-Zähler:** RED Fokus zeigt die heutigen Fokus-Sessions des
+  Pomodoro-Timers (eigener kleiner Tageszähler, geräte-lokal).
+
+## 500er-Welle 33 „Kalender-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **⏰ Termin-Erinnerung:** beim Speichern wählbar 15/30/60 min oder 1 Tag
+  vorher — läuft übers bestehende Erinnerungs-System.
+- **🗓 Wochenstart Mo/So** umschaltbar (Toolbar-Knopf, geräte-lokal) —
+  Monats- und Wochenraster inkl. Kopfzeile folgen sofort.
+- **🧠 Termin → Notiz:** ein Klick legt die Vorbereitungs-/Protokoll-Notiz
+  (#termin) im Wissen-Bereich an, duplikatsicher.
+
+## 500er-Welle 32 „Health-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **💊 Medikamente:** Vorrat-Zähler mit „reicht bis"-Datum (⚠️ ab ≤ 7 Tagen),
+  −1-Einnahme- und +30-Nachfüll-Knöpfe (Schema typisiert, selbstheilend).
+- **🎯 Zielgewicht → Ziel:** ein Klick legt das Gesundheitsziel im
+  Ziele-Modul an (duplikatsicher).
+- **⏰ Wasser-Erinnerung:** tägliche Hydration-Erinnerung per Opt-in übers
+  bestehende Erinnerungs-System.
+
+## 500er-Welle 31 „Finanzen-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **←→ Monats-Pfeile** im Monatsbericht — durch die Monate blättern statt
+  nur Dropdown.
+- **🛒 Kategorie-Icons** im Buchungs-Dropdown (Schlüsselwort-Zuordnung,
+  eine Quelle `katIcon`).
+- **📅 Heatmap-Klick:** ein Tag in der Ausgaben-Heatmap zeigt die
+  Buchungen dieses Tages (Notiz · Kategorie · Betrag).
+- **🚨 Budget-Ampel:** der Budget-Nav-Eintrag trägt ein Badge mit der
+  Anzahl überzogener Kategorien (≥ 100 % des Monats-Budgets).
+
+## 500er-Welle 30 „Lexis-Wortschatz" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🏷 Bulk-Aktion:** bei aktivem Filter alle Treffer auf einen Klick als
+  ⭐ Favorit markieren oder gesammelt einem Thema zuordnen.
+- **🕸 „Verwandt im Netz":** die Wortseite zeigt die direkten Lern-Graph-
+  Nachbarn als Chips — Wort-Knoten sind ansteuerbar.
+- **👀 Import-Vorschau:** CSV/Anki-Import zeigt erst die ersten 5 Zeilen,
+  importiert wird erst nach Bestätigung.
+- **🇬🇧 „nur EN"-Kennzeichnung:** Basis-Einträge ohne deutsche Übersetzung
+  sind jetzt ehrlich markiert (Liste + Wortseite).
+
+## 500er-Welle 29 „Brain-Notizen" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📐 Vorlagen-Galerie** im Leerzustand des Editors — 1 Klick startet eine
+  Notiz aus jeder Vorlage (vorher hinter dem Vorlagen-Filter versteckt).
+- **🖼 Bild per URL:** `![Alt](https://…)` rendert als Bild (kein Upload,
+  no-referrer — die Ziel-Seite sieht keine Herkunft) + Toolbar-Knopf.
+- **↔ Suchen & Ersetzen** in einer Notiz (wörtlich, mit Live-Trefferzahl).
+- **⬇️ Einzel-Export als .md** mit Frontmatter (titel/ordner/tags/daten) —
+  der Service existierte, war aber nirgends verkabelt.
+- **🗑 Notiz-Papierkorb:** endgültig gelöschte Notizen sind 30 Tage im
+  Papierkorb (Einstellungen) wiederherstellbar.
+- **🗺 MOC-Knopf** direkt am aktiven Tag-Filter (ab 3 Notizen zum Tag).
+
+## 500er-Welle 28 „Karten-Ausbau" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🃏 Anki-Import** für Lernkarten: Anki-TXT-Export einlesen (HTML/[sound:]/
+  Cloze gesäubert, Duplikate übersprungen — gleiche Engine wie der Lexis-Import).
+- **🏆 Gemeistert-Archiv:** Karten mit Stabilität/Intervall ≥ 60 Tagen wandern
+  automatisch aus der aktiven Liste in ein aufklappbares Archiv.
+- **🏷 Tags an Karten** (quer zu Fächern) + Tag-Filter-Chips, nachträglich editierbar.
+- **💡 Bild-Emoji** als Gedächtnisanker je Karte (Formular + nachträglich), groß
+  auf der Kartenvorderseite.
+- **📝 Markdown light** auf der Rückseite: **fett** und „- "-Listen werden gerendert.
+
+## 500er-Welle 27 „Schule-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🕐 Stundenplan:** der heutige Tag ist hervorgehoben („· heute") und die
+  ungefähr laufende Stunde trägt einen „◀ jetzt ≈"-Marker.
+- **📦 Semester-Archiv:** bei mehreren Semestern werden ältere eingeklappt
+  gruppiert statt alle Fächer zu mischen — das aktuelle bleibt offen.
+- **⏰ Auto-Erinnerung:** neue Prüfung → Erinnerung „Ergebnis nachtragen"
+  am Folgetag 18:00 wird automatisch gesetzt.
+- **📅 ICS-Export** der anstehenden Prüfungen (1 Klick in den Handy-Kalender).
+- **🎨 Fach-Icons:** wählbares Emoji je Fach (beim Anlegen + im Fach-Detail),
+  sichtbar in der Fächer-Liste.
+
+## 500er-Welle 26 „Recall-Feinschliff" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🎨 Fach-Farbleiste** an der Recall-Karte — auf einen Blick, welches Fach dran ist.
+- **📐 FSRS-Werte sichtbar:** Stabilität (S) und Schwierigkeit (D) je geübter Karte.
+- **🔀 Zufalls-Reihenfolge** als Toggle (Session-fest gemischt).
+- **🧠 Recall-Widget** nennt das Fach mit den meisten fälligen Karten.
+
+## 500er-Welle 25 „Lexis-Training" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **✍️ Diktat milder:** Groß/Klein-Fehler zählen als richtig — mit ehrlichem
+  Schreibweise-Hinweis („Nan", nicht „nan").
+- **🐢 Tempo-Chips** im Hör-Quiz: 0.75× fürs genaue Hinhören, 1× normal.
+- **📊 FSRS-Zähler** in der Lexis-Statistik neben dem SM-2-Fällig-Wert —
+  beide Scheduler ehrlich im Vergleich.
+
+## 500er-Welle 24 „Lern-Graph" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🧾 Kanten-Legende:** die 8 Relationen aufklappbar erklärt.
+- **📊 Statistik-Karte:** Knoten, Gemeistert-% je Sprache + Kanten-Zahl.
+- **🔍 Suche** findet jetzt auch Treffer in der Knoten-Beschreibung.
+- **🏝 „hängend"-Filter:** Knoten ohne jede Verbindung zum Aufräumen.
+- **🔁 Zyklus-Abweisung sichtbar:** eine Kreis-Voraussetzung wird mit Toast
+  abgelehnt statt still ignoriert.
+
+## 500er-Welle 23 „Dashboard" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **📌 Fokus des Tages:** eine selbstgewählte Sache groß im Heute-Widget —
+  morgen ist die Karte automatisch wieder frei.
+- **🛡 Widget-Schutz:** ein abstürzendes Widget zeigt eine Fehlerkarte mit
+  „Nochmal"-Knopf, statt das Dashboard mitzureißen.
+- **🛰 Netzstatus-Chip** im Dashboard-Fuß (Online/Offline + Version).
+- **⌨️ Go-Shortcuts:** „g" + d/l/f/h/k/b/s springt in Dashboard/Lexis/Finance/
+  Health/Kalender/Brain/Einstellungen (nie in Eingabefeldern).
+
+## 500er-Welle 22 „Finanzen" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🔍 Buchungs-Suche** über Text, Kategorie und Betrag direkt über der Liste.
+- **⚠️ Duplikat-Warnung:** gleiche Buchung (Tag + Betrag + Text) → erster Klick
+  warnt, zweiter bucht bewusst trotzdem.
+- **💸 Große-Ausgabe-Wächter:** Ausgaben ab 500 CHF wollen einen zweiten Klick.
+- **📈 Netto-Verlauf:** umschaltbar 6 ↔ 12 Monate.
+
+## 500er-Welle 21 „Lexis" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🔎 Ähnliche Wörter** auf der Basis-Wortseite (Tippfehler-Nachbarn,
+  Levenshtein ≤ 2) — anklickbar zum Weiterspringen.
+- **🗣 Aussprache-Feld** beim Anlegen eigener Wörter.
+- **📊 Sprachwähler mit Fortschritt:** „x Wörter · y sitzen" je Sprache.
+- **⚠️ „Fehler melden"** auf Basis-Wortseiten → #lexis-fix-Notiz im Brain.
+
+## 500er-Welle 20 „Universum" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **↩ Fokus-Historie:** Nach Fokus-Flügen bringt dich der Zurück-Knopf Schritt
+  für Schritt zu den vorherigen Knoten (leerer Verlauf = zentrieren).
+- **📸 Screenshot:** die aktuelle 3D-Ansicht als PNG speichern.
+- **🖱 Doppelklick** auf einen Knoten öffnet den Bereich direkt (Fokus + Öffnen in einem).
+- Dabei gefixt: die HUD-Chip-Zeile konnte unter das Suchfeld geraten (Klicks
+  gingen ins Leere) — bricht jetzt um.
+
+## 500er-Welle 19 „Schule" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🎯 Soll vs. Ist an der Fach-Kachel:** Wunschnote farbig neben dem Schnitt —
+  grün wenn erreicht, rot mit Abstand („Ziel 5 (−0.50)").
+- **🃏 Karten-Zähler je Fach** direkt in der Kachel.
+- **✏️ Prüfung → „Jetzt üben":** startet RED Recall mit vorgewähltem Fach-Filter.
+- **📓 Hausaufgaben-Badge** an „Schule & Elektro" in der Navigation (fällige, offene).
+
 ## 500er-Welle 18 „Look & Personalisierung" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🎨 Eigene Akzentfarbe** per Farbwähler (Look-Panel → Feinschliff) — gilt

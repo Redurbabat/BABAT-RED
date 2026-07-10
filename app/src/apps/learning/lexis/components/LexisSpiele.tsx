@@ -5,6 +5,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
 import { leseLexis, lexisBonusXp, lexisStats } from "../services/LexisService";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
+import { sprich } from "../services/AudioService";
 
 /* 🎮 LEXIS-Spiele: ❓ Multiple-Choice-Quiz und 🃏 Memory —
  * beide arbeiten mit DEINEM Wörterbuch (keine Fremddaten). */
@@ -373,6 +374,13 @@ export function HoerQuiz({ onFertig }: { onFertig: () => void }) {
       <div style={{ fontSize: 12, opacity: 0.65 }}>Frage {idx + 1} / {fragen.length} · {richtig} richtig · erst hören, dann wählen</div>
       <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
         <SpeakButton text={f.wort.wort} label="🔊 Wort anhören" className="wow-btn" />
+        {/* 500er #84: Wiedergabe-Tempo je Frage (0.75× fürs genaue Hinhören) */}
+        <div style={{ marginTop: 6, display: "flex", gap: 6, justifyContent: "center" }}>
+          <button className="wow-chip" style={{ fontSize: 11, cursor: "pointer" }} data-e2e="hoer-langsam"
+            onClick={() => sprich(f.wort.wort, l.aktiv, 0.75)}>🐢 0.75×</button>
+          <button className="wow-chip" style={{ fontSize: 11, cursor: "pointer" }}
+            onClick={() => sprich(f.wort.wort, l.aktiv, 1)}>▶ 1×</button>
+        </div>
         <div style={{ marginTop: 8 }}>
           {aufgedeckt || gewaehlt
             ? <span style={{ fontSize: 20, fontWeight: 700 }}>{f.wort.wort}</span>

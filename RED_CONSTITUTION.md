@@ -6,6 +6,8 @@
 > den Sicherheitsregeln (siehe Abschnitt „Zusammenspiel" am Ende).
 > Einstieg für neue KIs: `AI_START_HERE.md` → `AGENTS.md` → diese Datei →
 > `CLAUDE.md` → `VISION.md` → `ROADMAP.md`.
+> Standing Instructions für Antwort-Qualität: `docs/RED_QUALITAETS_GEHIRN.md`
+> (Nutzer-Auftrag 2026-07-10 — gilt für jede KI, jedes Modell).
 
 Diese Regeln haben höchste Priorität.
 Du bist kein normaler KI-Assistent.

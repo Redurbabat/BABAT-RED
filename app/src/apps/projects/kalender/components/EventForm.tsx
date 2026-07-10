@@ -1,7 +1,11 @@
+import { useState } from "react";
 import type { DB, KalenderEvent } from "../../../../database/schema";
 import type { NeuesEvent } from "../services/KalenderService";
 import { previewNextOccurrences } from "../services/RecurrencePreviewService";
-import { fmtDate } from "../../../../utils/date";
+import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
+import { neueNotiz, findeNotiz, leseRedOs } from "../../../brain/wissen/services/WissenService";
+import { useDB } from "../../../../hooks/useDB";
+import { fmtDate, iso } from "../../../../utils/date";
 
 const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
   none: "Keine",
@@ -22,6 +26,31 @@ interface EventFormProps {
 }
 
 export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDuplicate }: EventFormProps) {
+  const [, update] = useDB();
+  // 500er #314: Erinnerung X Minuten vor dem Termin (0 = keine)
+  const [erinnerungMin, setErinnerungMin] = useState(0);
+
+  const speichern = () => {
+    if (erinnerungMin > 0 && form.title.trim() && form.date) {
+      const start = new Date(`${form.date}T${form.time || "09:00"}`);
+      start.setMinutes(start.getMinutes() - erinnerungMin);
+      const zeit = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")}`;
+      update(addErinnerung(`📅 ${form.title.trim()}${form.time ? ` um ${form.time}` : ""}`, iso(start), zeit, "einmal"));
+    }
+    setErinnerungMin(0);
+    onSave();
+  };
+
+  // 500er #323: Termin ↔ Notiz (Vorbereitung/Protokoll) — duplikatsicher über den Titel
+  const notizTitel = `Termin: ${form.title.trim()}${form.date ? ` (${fmtDate(form.date)})` : ""}`;
+  const notizDa = !!findeNotiz(leseRedOs(db).notizen, notizTitel);
+  const notizErstellen = () => {
+    if (!form.title.trim() || notizDa) return;
+    const { mutator } = neueNotiz(notizTitel, "projects",
+      `#termin\n\n## Vorbereitung\n- [ ] \n\n## Protokoll\n\n${form.ort ? `Ort: ${form.ort}\n` : ""}`);
+    update(mutator);
+  };
+
   return (
     <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
       <h3 style={{ marginTop: 0 }}>{editId ? "✏️ Eintrag bearbeiten" : "＋ Neuer Eintrag"}</h3>
@@ -85,8 +114,23 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
         onChange={(e) => onChange({ ...form, note: e.target.value })}
         style={{ width: "100%", marginBottom: 8 }}
       />
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button onClick={onSave}>💾 Speichern</button>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        {/* 500er #314: Erinnerung vor dem Termin (nutzt das Erinnerungs-System) */}
+        <select value={erinnerungMin} onChange={(e) => setErinnerungMin(parseInt(e.target.value, 10))} aria-label="Erinnerung vor dem Termin" data-e2e="erinnerung-vorher">
+          <option value={0}>⏰ keine Erinnerung</option>
+          <option value={15}>⏰ 15 min vorher</option>
+          <option value={30}>⏰ 30 min vorher</option>
+          <option value={60}>⏰ 1 h vorher</option>
+          <option value={1440}>⏰ 1 Tag vorher</option>
+        </select>
+        <button onClick={speichern}>💾 Speichern</button>
+        {/* 500er #323: Vorbereitungs-/Protokoll-Notiz zum Termin */}
+        {form.title.trim() && (
+          <button type="button" onClick={notizErstellen} disabled={notizDa} data-e2e="termin-notiz"
+            title={notizDa ? "Notiz zu diesem Termin existiert schon (Wissen-Bereich)" : "Vorbereitungs-/Protokoll-Notiz im Wissen-Bereich anlegen"}>
+            🧠 {notizDa ? "Notiz vorhanden" : "Notiz anlegen"}
+          </button>
+        )}
         {editId && onDuplicate && <button onClick={onDuplicate}>⧉ Duplizieren</button>}
         {editId && <button onClick={onCancel}>Abbrechen</button>}
       </div>

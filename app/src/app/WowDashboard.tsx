@@ -1,12 +1,11 @@
 import type React from "react";
-import { useEffect, useState } from "react";
+import { Component, useEffect, useState, type ReactNode } from "react";
 import { AGENTS } from "../apps/ai/agenten/data/agents";
 import {
   WIDGET_META, leseWidgets, ordneWidget, setzeWidgetAn, setzeWidgetGroesse,
   verschiebeWidget, widgetsZuruecksetzen,
 } from "./dashboardWidgets";
 import type { WidgetId } from "./dashboardWidgets";
-import { FehlerRahmen } from "../components/FehlerRahmen";
 import { sprache } from "../settings/i18n";
 import { RED_VERSION } from "./version";
 import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget, WortDesTagesWidget, FinanzenWidget, WasserWidget } from "./DashboardExtraWidgets";
@@ -49,18 +48,7 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
   });
   // ☰ Drag&Drop-Reihenfolge im Bearbeiten-Modus (500er #3).
   const [dragId, setDragId] = useState<WidgetId | null>(null);
-  // 🔌 Netzstatus (500er #18).
-  const [online, setOnline] = useState(navigator.onLine);
-  useEffect(() => {
-    const an = () => setOnline(true);
-    const aus = () => setOnline(false);
-    window.addEventListener("online", an);
-    window.addEventListener("offline", aus);
-    return () => {
-      window.removeEventListener("online", an);
-      window.removeEventListener("offline", aus);
-    };
-  }, []);
+  // 🔌 Netzstatus #18 rendert die eigene NetzChip-Komponente im Footer.
   const widgets = leseWidgets(db);
   const home = computeHome(db);
   const today = iso(new Date());
@@ -102,9 +90,6 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
               {datumKu ? fmtDateKu(today) : fmtDate(today)}
             </button>
             {" "}· {tageszeit().ico} {tageszeit().label}
-            <span className={`wow-netz-chip${online ? "" : " ist-offline"}`} title={`Netzstatus · App-Version ${RED_VERSION}`}>
-              {online ? "🟢 online" : "🔴 offline — Daten bleiben lokal"} · {RED_VERSION}
-            </span>
           </p>
           <h1>{greeting()}, {db.profil.name || "Redur"}</h1>
           <p>Dein persönliches Betriebssystem — heute im Blick, in 3D. Tippe eine Kachel, um in den Bereich zu springen.</p>
@@ -210,20 +195,25 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
                   </span>
                 </div>
               )}
+              {/* 500er #10: kaputtes Widget reißt nie das Dashboard mit */}
               {w.an && (
-                <FehlerRahmen label={meta.label}>
+                <WidgetSchutz label={meta.label}>
                   <WidgetInhalt id={w.id} />
-                </FehlerRahmen>
+                </WidgetSchutz>
               )}
             </section>
           );
         })}
       </div>
+
+      {/* 500er #18: Netzstatus + Version im Fuß */}
+      <NetzChip />
     </div>
   );
 
   /* ---------- Inhalt der einzelnen Widgets ---------- */
   function WidgetInhalt({ id }: { id: WidgetId }) {
+    // (Widgets werfen selten — aber WENN, fängt WidgetSchutz (#10) den Fehler je Kachel.)
     switch (id) {
       case "stats":
         return (
@@ -357,4 +347,39 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         );
     }
   }
+}
+
+/* 🛡 500er #10: Fehlerrahmen je Widget — ein Crash in einer Kachel zeigt eine
+ * Fehlerkarte, der Rest des Dashboards läuft weiter. */
+class WidgetSchutz extends Component<{ label: string; children: ReactNode }, { fehler: boolean }> {
+  state = { fehler: false };
+  static getDerivedStateFromError() { return { fehler: true }; }
+  render() {
+    if (this.state.fehler) {
+      return (
+        <div className="wow-card" style={{ padding: 14, fontSize: 12.5, opacity: 0.8 }} data-e2e="widget-fehler">
+          ⚠️ Widget „{this.props.label}" konnte nicht laden — der Rest läuft weiter.
+          <button style={{ marginLeft: 8, fontSize: 11 }} onClick={() => this.setState({ fehler: false })}>🔄 Nochmal</button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+/* 🛰 500er #18: Netzstatus + App-Version — ehrlich sichtbar, dass lokal alles weiterläuft. */
+function NetzChip() {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const an = () => setOnline(true);
+    const aus = () => setOnline(false);
+    window.addEventListener("online", an);
+    window.addEventListener("offline", aus);
+    return () => { window.removeEventListener("online", an); window.removeEventListener("offline", aus); };
+  }, []);
+  return (
+    <div style={{ textAlign: "center", fontSize: 10.5, opacity: 0.5, marginTop: 18 }} data-e2e="netz-chip">
+      {online ? "🟢 Online" : "🔴 Offline — lokal läuft alles weiter"} · {RED_VERSION}
+    </div>
+  );
 }

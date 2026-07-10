@@ -31,6 +31,29 @@ export const FIN_HAENDLER: Record<string, string[]> = {
   Einkommen: ["lohn", "gehalt", "salary", "zahlung", "lohnzahlung", "arbeitgeber", "bonus", "honorar", "dividende", "rente", "av ", "gutschrift lohn", "geldeingang", "auszahlung", "gutschrift von"],
 };
 
+/* 500er #252: Icon je Kategorie (Schlüsselwort-Match, Fallback 📦) —
+ * EINE Quelle für Formular-Dropdowns/Listen, keine Datenänderung. */
+const KAT_ICONS: [RegExp, string][] = [
+  [/lebensmittel|essen|einkauf/i, "🛒"],
+  [/restaurant|imbiss|ausgang/i, "🍽"],
+  [/transport|auto|benzin|öv|sbb/i, "🚗"],
+  [/wohn|miete|haushalt|möbel/i, "🏠"],
+  [/gesundheit|arzt|apotheke|versicherung/i, "🩺"],
+  [/fitness|sport/i, "🏋️"],
+  [/streaming|abo|telekom|handy|internet/i, "📺"],
+  [/elektronik|technik|computer/i, "💻"],
+  [/kleidung|mode/i, "👕"],
+  [/bildung|schule|kurs|buch/i, "📚"],
+  [/freizeit|kino|hobby|ferien|reise/i, "🎉"],
+  [/einkommen|lohn|gehalt|bonus/i, "💰"],
+  [/online|shopping/i, "📦"],
+  [/spar|invest/i, "📈"],
+];
+export function katIcon(kat: string): string {
+  for (const [re, ico] of KAT_ICONS) if (re.test(kat)) return ico;
+  return "📦";
+}
+
 function regelListe(extra: FinanzenExtra): FinRegel[] {
   return ((extra.regeln as FinRegel[] | undefined) || []).filter(
     (r): r is FinRegel => !!r && typeof r === "object" && typeof r.wert === "string"

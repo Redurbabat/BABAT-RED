@@ -5,6 +5,14 @@ Wenn du eine andere KI nutzt, gib ihr zuerst:
 
 > Lies `AI_START_HERE.md`, `RED_CONSTITUTION.md`, `AGENTS.md`, `CLAUDE.md`, `docs/vision/VISION.md` und `docs/roadmap/ROADMAP.md`. Arbeite danach nach der RED Engineering Constitution: nur additiv, teste alles und loesche nichts ohne Freigabe.
 
+## 0a. RED Qualitäts-Gehirn (Standing Instructions, zuerst!)
+
+`docs/RED_QUALITAETS_GEHIRN.md` — 10 Denkregeln + finales Gate für JEDE Abgabe
+(Absicht lesen · zerlegen · verifizieren · Sicher/Wahrscheinlich/Annahme markieren ·
+Selbst-Angriff · Vollständigkeit). Gilt modellunabhängig für jeden Agenten.
+
+Installierte Design-Skills: `.agents/skills/` (taste-skill-Sammlung, via `npx skills add leonxlnx/taste-skill`).
+
 ## 0. RED Engineering Constitution (zuerst lesen!)
 
 `RED_CONSTITUTION.md` (Repo-Root) enthaelt die 31 bindenden Arbeitsregeln

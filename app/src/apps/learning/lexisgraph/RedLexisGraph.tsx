@@ -6,7 +6,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { ModulKopf, PortabelLeiste } from "../../../components/standard/ModulStandard";
 import { ladeJsonHerunter } from "../../../utils/portabel";
 import {
-  MEISTER_SCHWELLE, addEdge, addNode, getEdges, getLearningPath, getNextRecommendedNodes,
+  MEISTER_SCHWELLE, addEdge, addNode, getEdges, getLearningPath, getNextRecommendedNodes, wuerdeZyklusErzeugen,
   deleteNode, getNodes, getPrerequisites, getUnlockedBy, importiereGraphJson, masteryVon, pfadMinuten, removeEdge, seedPaket, updateEdge, updateNode,
 } from "./services/LexisGraphService";
 import { GraphMiniKarte } from "./components/GraphMiniKarte";
@@ -76,10 +76,20 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const levels = useMemo(() => [...new Set(nodes.map((n) => n.level))].sort(), [db]);
   const s = suche.trim().toLowerCase();
+  // 500er #120: „hängende" Knoten (ohne jede Kante) zum Aufräumen filtern
+  const [nurHaengend, setNurHaengend] = useState(false);
+  const verkabelt = useMemo(() => {
+    const drin = new Set<string>();
+    for (const e of getEdges(db)) { drin.add(e.from); drin.add(e.to); }
+    return drin;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [db]);
   const gefiltert = nodes.filter((n) =>
     (!fSprache || n.language === fSprache) && (!fLevel || n.level === fLevel) && (!fTyp || n.type === fTyp) &&
     (!archiv || masteryVon(db, n) < MEISTER_SCHWELLE) &&
-    (!s || n.title.toLowerCase().includes(s) || n.tags.some((t) => t.toLowerCase().includes(s))));
+    (!nurHaengend || !verkabelt.has(n.id)) &&
+    // 500er #117: Suche auch über die Beschreibung
+    (!s || n.title.toLowerCase().includes(s) || (n.description ?? "").toLowerCase().includes(s) || n.tags.some((t) => t.toLowerCase().includes(s))));
   const aktiv = nodes.find((n) => n.id === aktivId) ?? null;
   const empfohlen = useMemo(() => getNextRecommendedNodes(db, 4), [db]);
   const pfad = pfadVon ? getLearningPath(db, pfadVon) : null;
@@ -168,6 +178,33 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           </div>
         )}
 
+        {/* 500er #102: Kanten-Legende — was bedeuten die 8 Relationen? */}
+        <details style={{ fontSize: 12, marginBottom: 10 }} data-e2e="kanten-legende">
+          <summary style={{ cursor: "pointer", opacity: 0.7 }}>🧾 Kanten-Legende (8 Relationen)</summary>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 4, marginTop: 6, opacity: 0.85 }}>
+            {Object.entries(RELATION_LABEL).map(([k, v]) => (
+              <div key={k}><code style={{ fontSize: 11 }}>{k}</code> — {v}</div>
+            ))}
+          </div>
+        </details>
+
+        {/* 500er #109: Graph-Statistik je Sprache */}
+        {nodes.length > 0 && (
+          <div className="wow-card" style={{ padding: "8px 14px", marginBottom: 10, display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12 }} data-e2e="graph-statistik">
+            <span style={{ opacity: 0.6 }}>📊</span>
+            {sprachen.map((sp) => {
+              const inSprache = nodes.filter((n) => n.language === sp);
+              const gemeistert = inSprache.filter((n) => masteryVon(db, n) >= MEISTER_SCHWELLE).length;
+              return (
+                <span key={sp || "neutral"}>
+                  <b>{sp || "neutral"}</b>: {inSprache.length} Knoten · {inSprache.length ? Math.round((gemeistert / inSprache.length) * 100) : 0} % gemeistert
+                </span>
+              );
+            })}
+            <span style={{ opacity: 0.6 }}>· {getEdges(db).length} Kanten</span>
+          </div>
+        )}
+
         <SchwaechePanel db={db} onOeffne={setAktivId} onUeben={() => onNavigate("lexis")} />
         {nodes.length > 1 && <VorschlaegePanel db={db} update={update} showToast={showToast} />}
 
@@ -186,6 +223,12 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           <button className="wow-chip" data-e2e="archiv-toggle" aria-pressed={archiv} onClick={() => setArchiv(!archiv)}
             style={{ cursor: "pointer", ...(archiv ? { outline: `1px solid ${AKZENT}` } : {}) }}>
             {archiv ? "✅ ausgeblendet" : "✅ ausblenden"}
+          </button>
+          {/* 500er #120: nur Knoten ohne jede Kante (Aufräum-Helfer) */}
+          <button className="wow-chip" data-e2e="haengend-toggle" aria-pressed={nurHaengend}
+            onClick={() => setNurHaengend((v) => !v)} title="Nur Knoten ohne Verbindungen zeigen"
+            style={{ cursor: "pointer", ...(nurHaengend ? { outline: `1px solid ${AKZENT}` } : {}) }}>
+            🏝 hängend
           </button>
           {/* LX-027: Mini-Karte umschalten */}
           <button className="wow-chip" data-e2e="karte-toggle" aria-pressed={karteOffen} onClick={() => setKarteOffen(!karteOffen)}
@@ -286,8 +329,13 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
               </select>
               <button className="wow-btn" data-e2e="prereq-hinzu" onClick={() => {
                 if (!prereqWahl) return;
+                // 500er #124: Zyklus VOR dem Mutator prüfen — sichtbar abweisen statt still ignorieren
+                if (wuerdeZyklusErzeugen(db, prereqWahl, aktiv.id)) {
+                  showToast("🔁 Abgewiesen: das würde einen Kreis erzeugen (A braucht B braucht A).");
+                  return;
+                }
                 update(addEdge({ from: prereqWahl, to: aktiv.id, relation: "prerequisite_of", strength: "hard", explanation: "Manuell verknüpft" }));
-                setPrereqWahl(""); showToast("Voraussetzung verknüpft (Zyklen werden abgewiesen)");
+                setPrereqWahl(""); showToast("Voraussetzung verknüpft");
               }}>Hinzufügen</button>
             </div>
             {getPrerequisites(db, aktiv.id).length > 0 && (

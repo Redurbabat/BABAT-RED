@@ -13,30 +13,9 @@ import { iso } from "../utils/date";
  * (Life GPS, Prüfungen, FSRS, Todos, Termine, Budgets). Kein Speicher.
  * ============================================================ */
 
-/* 📌 „Fokus des Tages" (500er #4): EINE manuell gepinnte Aufgabe, pro Tag,
- * lokal (gleiches Muster wie redOs.tagesZiele — kein DB-Schema nötig). */
-const FOKUS_KEY = "redOs.fokusTag";
-
-function leseFokus(datum: string): string {
-  try {
-    const p = JSON.parse(localStorage.getItem(FOKUS_KEY) || "null");
-    if (p && p.datum === datum && typeof p.text === "string") return p.text;
-  } catch { /* defekter Eintrag → leer */ }
-  return "";
-}
-
 export function HeuteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
   const [db] = useDB();
   const heute = iso(new Date());
-  const [fokus, setFokus] = useState(() => leseFokus(heute));
-  const [entwurf, setEntwurf] = useState("");
-
-  const pinneFokus = (text: string) => {
-    const sauber = text.trim();
-    setFokus(sauber);
-    setEntwurf("");
-    localStorage.setItem(FOKUS_KEY, JSON.stringify({ datum: heute, text: sauber }));
-  };
 
   const daten = useMemo(() => {
     const route = baueRoute(db);
@@ -76,32 +55,8 @@ export function HeuteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
   return (
     <div>
       <h3 className="wow-section-title" style={{ marginTop: 0 }}>👉 Heute wichtig</h3>
+      <FokusDesTages heute={heute} />
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        {fokus ? (
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: 10, background: "rgba(251,191,36,0.10)", border: "1px solid rgba(251,191,36,0.35)" }}>
-            <span>📌</span>
-            <strong style={{ flex: 1, fontSize: 14 }}>{fokus}</strong>
-            <button
-              aria-label={`Fokus des Tages entfernen: ${fokus}`}
-              style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", opacity: 0.6 }}
-              onClick={() => pinneFokus("")}
-            >
-              ×
-            </button>
-          </div>
-        ) : (
-          <div style={{ display: "flex", gap: 6 }}>
-            <input
-              value={entwurf}
-              onChange={(e) => setEntwurf(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && entwurf.trim() && pinneFokus(entwurf)}
-              placeholder="📌 Fokus des Tages pinnen…"
-              aria-label="Fokus des Tages"
-              style={{ flex: 1, fontSize: 13 }}
-            />
-            <button className="wow-chip" onClick={() => entwurf.trim() && pinneFokus(entwurf)}>📌</button>
-          </div>
-        )}
         {daten.top ? (
           <Zeile icon="🧭" text={`Was jetzt? ${daten.top.icon} ${daten.top.titel}`} detail={daten.top.naechsterSchritt} tab={daten.top.sprungTab} warn={daten.top.ampel === "rot"} />
         ) : (
@@ -120,6 +75,47 @@ export function HeuteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/* 📌 500er #4: „Fokus des Tages" — EINE selbstgewählte Sache, groß und oben.
+ * Nur localStorage (Tages-Key), kein Schema — morgen ist die Karte wieder frei. */
+function FokusDesTages({ heute }: { heute: string }) {
+  const KEY = "redOs.fokusHeute";
+  const [fokus, setFokus] = useState<string>(() => {
+    try {
+      const roh = JSON.parse(localStorage.getItem(KEY) ?? "null") as { datum: string; text: string } | null;
+      return roh && roh.datum === heute ? roh.text : "";
+    } catch { return ""; }
+  });
+  const [eingabe, setEingabe] = useState("");
+
+  const speichere = (text: string) => {
+    setFokus(text);
+    try {
+      if (text) localStorage.setItem(KEY, JSON.stringify({ datum: heute, text }));
+      else localStorage.removeItem(KEY);
+    } catch { /* egal */ }
+  };
+
+  if (fokus) {
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: 10, marginBottom: 8, background: "rgba(139,157,255,0.12)", border: "1px solid rgba(139,157,255,0.35)" }} data-e2e="fokus-tag">
+        <span aria-hidden="true">📌</span>
+        <strong style={{ flex: 1, fontSize: 14 }}>{fokus}</strong>
+        <button aria-label="Fokus erledigt/entfernen" style={{ fontSize: 12 }} onClick={() => speichere("")}>✓</button>
+      </div>
+    );
+  }
+  return (
+    <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
+      <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} data-e2e="fokus-eingabe"
+        placeholder="📌 Fokus des Tages …" aria-label="Fokus des Tages"
+        onKeyDown={(e) => { if (e.key === "Enter" && eingabe.trim()) { speichere(eingabe.trim()); setEingabe(""); } }}
+        style={{ flex: 1, fontSize: 12.5 }} />
+      <button style={{ fontSize: 12 }} disabled={!eingabe.trim()}
+        onClick={() => { speichere(eingabe.trim()); setEingabe(""); }}>Setzen</button>
     </div>
   );
 }

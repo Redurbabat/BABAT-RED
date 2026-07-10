@@ -26,7 +26,7 @@ export function mitAnpassung(db: DB, agent: RedAgent): RedAgent {
     farbe: a.farbe && FARBE_OK.test(a.farbe) ? a.farbe : agent.farbe,
     rolle: a.rolle?.trim() ? a.rolle.trim() : agent.rolle,
     stil: a.stil?.trim() ? a.stil.trim() : agent.stil,
-    // 🙂 500er #399: eigenes Emoji (max 4 Zeichen, leer = Standard)
+    // 500er #399: eigenes Avatar-Emoji (max 4 Zeichen), sonst Registry-Emoji
     emoji: a.emoji?.trim() ? a.emoji.trim().slice(0, 4) : agent.emoji,
   };
 }

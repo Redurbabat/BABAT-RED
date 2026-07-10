@@ -3,9 +3,15 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import {
-  addFlashcard, deleteFlashcard, importiereKartenPaket, istKartenDuplikat, tauscheFlashcard, zaehlePaketStatus,
+  addFlashcard, deleteFlashcard, importiereAnkiKarten, importiereKartenPaket, istAnkiTxt,
+  istGemeistert, istKartenDuplikat, setzeKartenEmoji, setzeKartenTags, tauscheFlashcard, zaehlePaketStatus,
+  GEMEISTERT_TAGE,
 } from "../services/FlashcardsService";
 import { KARTEN_PAKETE, bibliothekGesamt } from "../data/kartenBibliothek";
+import { liesDateiAlsText } from "../../../../utils/portabel";
+
+/* 500er #177: kuratierte Bild-Emojis als Gedächtnisanker (Muster LX-037). */
+const KARTEN_EMOJIS = ["💡", "📐", "🧪", "⚡", "🌍", "🏛", "🔧", "❤️", "🧠", "🔥"];
 
 interface FlashcardsViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -20,12 +26,21 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
   const [fachFilter, setFachFilter] = useState<string>("alle");
   const [bibOffen, setBibOffen] = useState(false);
   const [dupOk, setDupOk] = useState(false); // 500er #180: Duplikat 1× bestätigen
+  const [emoji, setEmoji] = useState(""); // 500er #177
+  const [tagsText, setTagsText] = useState(""); // 500er #193
+  const [tagFilter, setTagFilter] = useState(""); // 500er #193
+  const [editTags, setEditTags] = useState<{ id: string; text: string } | null>(null);
 
   // Bewusst ohne useMemo: der DB-Store mutiert Arrays in place,
   // Referenz-Abhängigkeiten würden veraltete Werte liefern.
-  const cards = fachFilter === "alle" ? db.flashcards : db.flashcards.filter((c) => c.fachId === fachFilter);
+  const imFach = fachFilter === "alle" ? db.flashcards : db.flashcards.filter((c) => c.fachId === fachFilter);
+  const gefiltert = tagFilter ? imFach.filter((c) => c.tags?.includes(tagFilter)) : imFach;
+  // 500er #192: gemeisterte Karten (Stabilität/Intervall ≥ 60 Tage) wandern ins Archiv.
+  const cards = gefiltert.filter((c) => !istGemeistert(c));
+  const gemeistert = gefiltert.filter(istGemeistert);
   const current = cards[Math.min(idx, Math.max(0, cards.length - 1))];
   const faecherMitKarten = db.faecher.filter((f) => db.flashcards.some((c) => c.fachId === f.id));
+  const alleTags = [...new Set(db.flashcards.flatMap((c) => c.tags ?? []))].sort();
 
   function handleAdd() {
     if (!front || !back) {
@@ -38,10 +53,30 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
       showToast("⚠️ Eine Karte mit dieser Vorderseite existiert schon — nochmal klicken, um sie trotzdem anzulegen.");
       return;
     }
-    update(addFlashcard(front, back));
+    update(addFlashcard(front, back, emoji, tagsText.split(",")));
     setFront("");
     setBack("");
+    setEmoji("");
+    setTagsText("");
     setDupOk(false);
+  }
+
+  // 500er #189: Anki-TXT-Datei → Karten (duplikatsicher, gleicher Weg wie Lexis LX-075).
+  async function handleAnkiDatei(file: File) {
+    try {
+      const text = await liesDateiAlsText(file);
+      if (!istAnkiTxt(text)) {
+        showToast("Das sieht nicht nach einem Anki-TXT-Export aus (Tab-getrennt erwartet).");
+        return;
+      }
+      const { mutator, gelesen } = importiereAnkiKarten(text, fachFilter !== "alle" ? fachFilter : "");
+      const vorher = db.flashcards.length;
+      update(mutator);
+      const neu = db.flashcards.length - vorher;
+      showToast(`✅ ${neu} neue Karten importiert (${gelesen} gelesen${gelesen - neu ? `, ${gelesen - neu} Duplikate übersprungen` : ""})`);
+    } catch (e) {
+      showToast(`Import fehlgeschlagen: ${e instanceof Error ? e.message : String(e)}`);
+    }
   }
 
   function handleDelete(id: string) {
@@ -117,6 +152,22 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         )}
       </div>
 
+      {/* 🃏 Anki-Import (500er #189) — Anki: Exportieren → „Notizen im Klartext (.txt)" */}
+      <details style={{ border: "1px solid var(--wow-stroke, #e5e4e7)", borderRadius: 16, padding: "12px 16px" }}>
+        <summary style={{ cursor: "pointer", fontWeight: 700 }}>🃏 Anki-Import (.txt)</summary>
+        <p style={{ fontSize: 13, opacity: 0.75, margin: "10px 0" }}>
+          In Anki: Exportieren → „Notizen im Klartext (.txt)". Feld 1 wird Frage, Feld 2 Antwort —
+          Duplikate (gleiche Vorderseite) werden übersprungen.
+          {fachFilter !== "alle" && " Import landet im aktuell gefilterten Fach."}
+        </p>
+        <input
+          type="file"
+          accept=".txt,text/plain"
+          data-e2e="anki-import"
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleAnkiDatei(f); e.target.value = ""; }}
+        />
+      </details>
+
       {/* Fach-Filter */}
       {faecherMitKarten.length > 0 && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
@@ -134,10 +185,30 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         </div>
       )}
 
+      {/* 🏷 Tag-Filter (500er #193) — Tags laufen quer zu Fächern */}
+      {alleTags.length > 0 && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} data-e2e="tag-filter">
+          <span style={{ fontSize: 12, opacity: 0.7 }}>🏷</span>
+          {alleTags.map((t) => (
+            <button key={t} className={`wow-chip${tagFilter === t ? " active" : ""}`}
+              onClick={() => { setTagFilter(tagFilter === t ? "" : t); setIdx(0); setFlipped(false); }}>
+              #{t}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Neue Karte</h3>
         <input placeholder="Vorderseite (Frage)" value={front} onChange={(e) => { setFront(e.target.value); setDupOk(false); }} style={{ width: "100%", marginBottom: 8 }} />
         <textarea placeholder="Rückseite (Antwort)" value={back} onChange={(e) => setBack(e.target.value)} style={{ minHeight: 60, width: "100%", marginBottom: 8 }} />
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+          <select value={emoji} onChange={(e) => setEmoji(e.target.value)} aria-label="Bild-Emoji" data-e2e="karte-emoji-wahl">
+            <option value="">Ohne Emoji</option>
+            {KARTEN_EMOJIS.map((em) => <option key={em} value={em}>{em}</option>)}
+          </select>
+          <input placeholder="Tags (Komma-getrennt)" value={tagsText} onChange={(e) => setTagsText(e.target.value)} data-e2e="karte-tags-input" />
+        </div>
         <button onClick={handleAdd}>＋ Karte hinzufügen</button>
       </div>
 
@@ -162,7 +233,8 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
           >
             <div>
               <div style={{ fontSize: 11, marginBottom: 10, opacity: 0.7 }}>{flipped ? "ANTWORT" : "FRAGE — Tippen zum Umdrehen"}</div>
-              {flipped ? current.back : current.front}
+              {current.emoji && !flipped && <div style={{ fontSize: 34, marginBottom: 6 }} data-e2e="karte-emoji">{current.emoji}</div>}
+              {flipped ? <MdLight text={current.back} /> : current.front}
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "center", marginTop: 10 }}>
@@ -178,20 +250,77 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
           <h3 style={{ marginTop: 0 }}>Alle Karten ({cards.length})</h3>
           {cards.map((c) => (
-            <div key={c.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 7 }}>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 600 }}>{c.front}</div>
-                <div style={{ fontSize: 12, opacity: 0.7 }}>{c.back.slice(0, 60)}{c.back.length > 60 ? "..." : ""}</div>
+            <div key={c.id} style={{ padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 7 }}>
+              <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 600 }}>{c.emoji ? `${c.emoji} ` : ""}{c.front}</div>
+                  <div style={{ fontSize: 12, opacity: 0.7 }}>
+                    {c.back.slice(0, 60)}{c.back.length > 60 ? "..." : ""}
+                    {c.tags?.length ? <span style={{ opacity: 0.8 }} data-e2e="karte-tags"> · {c.tags.map((t) => `#${t}`).join(" ")}</span> : null}
+                  </div>
+                </div>
+                <select value={c.emoji ?? ""} onChange={(e) => update(setzeKartenEmoji(c.id, e.target.value))} aria-label="Bild-Emoji ändern" data-e2e="karte-emoji-edit">
+                  <option value="">—</option>
+                  {KARTEN_EMOJIS.map((em) => <option key={em} value={em}>{em}</option>)}
+                </select>
+                <button onClick={() => setEditTags(editTags?.id === c.id ? null : { id: c.id, text: (c.tags ?? []).join(", ") })}
+                  aria-label="Tags bearbeiten" title="Tags bearbeiten" data-e2e="karte-tags-edit">🏷</button>
+                <button onClick={() => { update(tauscheFlashcard(c.id)); setFlipped(false); }}
+                  aria-label="Vorder- und Rückseite tauschen" title="Vorder- und Rückseite tauschen" data-e2e="karte-tauschen">⇄</button>
+                <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen">✕</button>
               </div>
-              <button onClick={() => { update(tauscheFlashcard(c.id)); setFlipped(false); }}
-                aria-label="Vorder- und Rückseite tauschen" title="Vorder- und Rückseite tauschen" data-e2e="karte-tauschen">⇄</button>
-              <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen">✕</button>
+              {editTags?.id === c.id && (
+                <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                  <input value={editTags.text} onChange={(e) => setEditTags({ id: c.id, text: e.target.value })}
+                    placeholder="Tags (Komma-getrennt)" style={{ flex: 1 }} data-e2e="karte-tags-eingabe" />
+                  <button onClick={() => { update(setzeKartenTags(c.id, editTags.text.split(","))); setEditTags(null); }} data-e2e="karte-tags-speichern">✓</button>
+                </div>
+              )}
             </div>
           ))}
         </div>
       )}
 
+      {/* 🏆 Gemeistert-Archiv (500er #192): Stabilität/Intervall ≥ 60 Tage → aus dem Alltag raus */}
+      {gemeistert.length > 0 && (
+        <details style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: "12px 16px" }} data-e2e="gemeistert-archiv">
+          <summary style={{ cursor: "pointer", fontWeight: 700 }}>🏆 Gemeistert ({gemeistert.length}) — ab {GEMEISTERT_TAGE} Tagen Stabilität automatisch archiviert</summary>
+          <div style={{ marginTop: 8 }}>
+            {gemeistert.map((c) => (
+              <div key={c.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6, opacity: 0.75 }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 600 }}>{c.emoji ? `${c.emoji} ` : ""}{c.front}</div>
+                  <div style={{ fontSize: 12, opacity: 0.7 }}>S {Math.round(c.fsrsS ?? c.srsIntervall ?? 0)} Tage</div>
+                </div>
+                <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen">✕</button>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
       {cards.length === 0 && <p>🃏 Noch keine Lernkarten. Erstelle deine erste Karte oben!</p>}
     </div>
+  );
+}
+
+/* 500er #196: Markdown light auf der Rückseite — fett (**…**) und "- "-Listen,
+ * bewusst OHNE Markdown-Dependency (reicht für Antworten, eine Aufgabe). */
+function MdLight({ text }: { text: string }) {
+  const fett = (s: string, key: string) =>
+    s.split("**").map((teil, i) => (i % 2 === 1 ? <strong key={`${key}-${i}`}>{teil}</strong> : teil));
+  const zeilen = text.split("\n");
+  const punkte = zeilen.filter((z) => z.trimStart().startsWith("- "));
+  if (punkte.length === 0) return <span data-e2e="md-light">{fett(text, "t")}</span>;
+  return (
+    <span data-e2e="md-light" style={{ display: "block", textAlign: "left" }}>
+      {zeilen.map((z, i) =>
+        z.trimStart().startsWith("- ") ? (
+          <span key={i} style={{ display: "block", paddingLeft: 14 }}>• {fett(z.trimStart().slice(2), `z${i}`)}</span>
+        ) : (
+          z.trim() && <span key={i} style={{ display: "block" }}>{fett(z, `z${i}`)}</span>
+        ),
+      )}
+    </span>
   );
 }

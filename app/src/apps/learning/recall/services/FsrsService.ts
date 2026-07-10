@@ -1,38 +1,27 @@
+import { Rating, State, createEmptyCard, fsrs, generatorParameters, type Card as TsFsrsCard, type Grade } from "ts-fsrs";
 import type { Flashcard } from "../../../../database/schema";
 import { iso } from "../../../../utils/date";
 
 /* ============================================================
- * RED Recall — FSRS-4.5-light Scheduler.
+ * RED Recall — FSRS-Scheduler auf Basis von `ts-fsrs`.
  *
- * Ein moderner, gedächtnismodell-basierter Wiederholungs-Planer,
- * PARALLEL zur bestehenden SM-2-Engine (`sm2()` in LernenService).
- * SM-2 bleibt komplett unangetastet — RED Recall schreibt in eigene,
- * additive Felder am Flashcard (fsrsS/fsrsD/fsrsFaellig/fsrsWdh).
+ * DEPENDENCIES-AUFTRAG 2026-07-10: Die frühere eigene FSRS-4.5-light-
+ * Implementierung ist durch die offizielle Bibliothek `ts-fsrs` ersetzt
+ * (wissenschaftlich optimierter Algorithmus, gepflegte Gewichte).
+ * Öffentliche API und Feld-Namen sind UNVERÄNDERT — Migration ist
+ * verlustfrei, weil fsrsS/fsrsD semantisch exakt stability/difficulty
+ * sind (`zuFsrsKarte` unten; Vitest deckt 10 Beispielkarten ab).
  *
- * FSRS (Free Spaced Repetition Scheduler) modelliert je Karte:
- *  • Stabilität S   — Tage, bis die Erinnerungs-Wahrscheinlichkeit auf
- *                     die Ziel-Retention (90 %) fällt.
- *  • Difficulty D   — 1..10, wie zäh die Karte ist.
- * Aus S + verstrichener Zeit t ergibt sich die Retrievability
- * R(t) = (1 + FACTOR·t/S)^DECAY — die Wahrscheinlichkeit, die Karte
- * jetzt noch zu erinnern. Fällig ist eine Karte, wenn R ≈ 90 %.
- *
- * Gewichte w[0..18] = FSRS-4.5-Standard. Deterministisch, ohne Zufall,
- * ohne externe Abhängigkeit — testbar und offline.
+ * Weiter gilt: PARALLEL zur bestehenden SM-2-Engine (`sm2()` in
+ * LernenService) — SM-2 bleibt komplett unangetastet, RED Recall
+ * schreibt nur in die additiven Felder fsrsS/fsrsD/fsrsFaellig/fsrsWdh.
  * ============================================================ */
 
 /** Bewertung wie im restlichen RED OS: 0 Nochmal · 1 Schwer · 2 Gut · 3 Einfach. */
 export type RecallBewertung = 0 | 1 | 2 | 3;
 
-/** FSRS-4.5 Standard-Gewichte (19). */
-const W = [
-  0.4072, 1.1829, 3.1262, 15.4722, 7.2102, 0.5316, 1.0651, 0.0234, 1.616, 0.1544,
-  1.0824, 1.9813, 0.0953, 0.2975, 2.2042, 0.2407, 2.9466, 0.5034, 0.6567,
-];
-
 const DECAY = -0.5;
 const FACTOR = 19 / 81; // = 0.9^(1/DECAY) − 1  → Intervall ≈ S bei 90 % Retention
-const ZIEL_RETENTION = 0.9;
 const S_MIN = 0.1;
 const S_MAX = 3650; // 10 Jahre Deckel
 const MASTERY_TAGE = 21; // ab dieser Stabilität gilt eine Karte als „gefestigt"
@@ -41,37 +30,40 @@ const clampD = (d: number) => Math.max(1, Math.min(10, d));
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const round2 = (x: number) => Math.round(x * 100) / 100;
 
-/** Retrievability: Wahrscheinlichkeit, die Karte nach t Tagen noch zu erinnern. */
+/* Ohne Kurzzeit-Lernschritte (Tages-Queue statt Minuten) und ohne Fuzz —
+ * RED Recall plant in ISO-Tagen und muss deterministisch/testbar bleiben. */
+const ENGINE = fsrs(generatorParameters({ enable_fuzz: false, enable_short_term: false }));
+
+const RATING: Record<RecallBewertung, Grade> = {
+  0: Rating.Again, 1: Rating.Hard, 2: Rating.Good, 3: Rating.Easy,
+};
+
+/** Retrievability-Anzeige: Wahrscheinlichkeit, die Karte nach t Tagen noch zu
+ * erinnern (FSRS-4.5-Kurve — als Anzeige-Helfer bewusst stabil gehalten). */
 export function retrievability(elapsedTage: number, S: number): number {
   return Math.pow(1 + FACTOR * Math.max(0, elapsedTage) / Math.max(S_MIN, S), DECAY);
 }
 
-/** Nächstes Intervall (Tage) für die Ziel-Retention — ≈ round(S) bei 90 %. */
-export function intervall(S: number, retention = ZIEL_RETENTION): number {
-  return Math.max(1, Math.round((S / FACTOR) * (Math.pow(retention, 1 / DECAY) - 1)));
-}
-
-/* ---- FSRS-Kernformeln ---- */
-function anfangsStabilitaet(g: number): number {
-  return Math.max(S_MIN, W[g - 1]); // g = 1..4
-}
-function anfangsDifficulty(g: number): number {
-  return clampD(W[4] - Math.exp(W[5] * (g - 1)) + 1);
-}
-function naechstesDifficulty(D: number, g: number): number {
-  const linear = D - W[6] * (g - 3);
-  const d0easy = clampD(W[4] - Math.exp(W[5] * 3) + 1); // Mean-Reversion Richtung „Einfach"
-  return clampD(W[7] * d0easy + (1 - W[7]) * linear);
-}
-function stabilitaetErfolg(S: number, D: number, R: number, g: number): number {
-  const hard = g === 2 ? W[15] : 1;
-  const easy = g === 4 ? W[16] : 1;
-  const zuwachs = Math.exp(W[8]) * (11 - D) * Math.pow(S, -W[9]) * (Math.exp(W[10] * (1 - R)) - 1) * hard * easy;
-  return S * (1 + zuwachs);
-}
-function stabilitaetVergessen(S: number, D: number, R: number): number {
-  const sf = W[11] * Math.pow(D, -W[12]) * (Math.pow(S + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R));
-  return Math.min(sf, S); // Post-Lapse-Stabilität nie über der vorherigen
+/** Migration (verlustfrei): gespeicherte Karte → ts-fsrs-Karte.
+ * fsrsS/fsrsD SIND stability/difficulty; das letzte Review-Datum wird wie
+ * bisher aus Fälligkeit − Stabilität hergeleitet (Intervall ≈ S bei 90 %). */
+export function zuFsrsKarte(karte: Flashcard, heute = new Date()): TsFsrsCard {
+  const leer = createEmptyCard(heute);
+  if (karte.fsrsS === undefined || !karte.fsrsWdh) return leer;
+  const due = karte.fsrsFaellig ? new Date(karte.fsrsFaellig) : heute;
+  const last = new Date(due);
+  last.setDate(last.getDate() - Math.max(1, Math.round(karte.fsrsS)));
+  return {
+    ...leer,
+    due,
+    stability: Math.max(S_MIN, karte.fsrsS),
+    difficulty: clampD(karte.fsrsD ?? 5),
+    reps: karte.fsrsWdh,
+    lapses: 0,
+    state: State.Review,
+    last_review: last,
+    scheduled_days: Math.max(1, Math.round(karte.fsrsS)),
+  };
 }
 
 /** Verstrichene Tage seit dem letzten FSRS-Review — aus Stabilität + Fälligkeit
@@ -89,33 +81,23 @@ export function effektiveStabilitaet(karte: Flashcard): number {
   return 0;
 }
 
-/** Bewertet eine Karte und liefert die aktualisierten FSRS-Felder (Patch). */
+/** Bewertet eine Karte und liefert die aktualisierten FSRS-Felder (Patch).
+ * Rechenkern ist jetzt ts-fsrs; das Produkt-Verhalten „Nochmal → bleibt in
+ * der Heute-Queue" ist bewusst beibehalten (Fälligkeit heute statt +1 Tag). */
 export function fsrsBewerte(
   karte: Flashcard,
   bewertung: RecallBewertung,
   heute = new Date(),
 ): Pick<Flashcard, "fsrsS" | "fsrsD" | "fsrsFaellig" | "fsrsWdh"> {
-  const g = bewertung + 1; // 0..3 → FSRS 1..4 (Again/Hard/Good/Easy)
-  const erstesFsrs = karte.fsrsS === undefined || !karte.fsrsWdh;
-
-  let S: number;
-  let D: number;
-  if (erstesFsrs) {
-    S = anfangsStabilitaet(g);
-    D = anfangsDifficulty(g);
-  } else {
-    const R = retrievability(elapsedFsrs(karte, heute), karte.fsrsS as number);
-    D = naechstesDifficulty(karte.fsrsD ?? 5, g);
-    S = g === 1
-      ? stabilitaetVergessen(karte.fsrsS as number, D, R)
-      : stabilitaetErfolg(karte.fsrsS as number, D, R, g);
-  }
-  S = Math.max(S_MIN, Math.min(S, S_MAX));
-
-  const tage = g === 1 ? 0 : intervall(S); // „Nochmal" → heute erneut
-  const f = new Date(heute);
-  f.setDate(f.getDate() + tage);
-  return { fsrsS: round2(S), fsrsD: round2(D), fsrsFaellig: iso(f), fsrsWdh: (karte.fsrsWdh ?? 0) + 1 };
+  const { card } = ENGINE.next(zuFsrsKarte(karte, heute), heute, RATING[bewertung]);
+  const S = Math.max(S_MIN, Math.min(round2(card.stability), S_MAX));
+  const faellig = bewertung === 0 ? heute : card.due; // „Nochmal" → heute erneut
+  return {
+    fsrsS: S,
+    fsrsD: round2(clampD(card.difficulty)),
+    fsrsFaellig: iso(new Date(faellig)),
+    fsrsWdh: (karte.fsrsWdh ?? 0) + 1,
+  };
 }
 
 /** Aktuelle Erinnerungs-Wahrscheinlichkeit (0..1). FSRS zuerst, sonst

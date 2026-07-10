@@ -30,6 +30,8 @@ import { Denkpartner } from "./Denkpartner";
 import { paraVorschlag } from "../services/DenkpartnerService";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { exportiereVault } from "../services/VaultExport";
+import { exportiereNotizMd, mocKandidaten, baueMoc } from "../services/WissenExportService";
+import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
 import { addTodo } from "../../../learning/schule/services/SchuleService";
 import { VaultOrdnerSync } from "./VaultOrdnerSync";
 import { WissenWerkzeuge } from "./WissenWerkzeuge";
@@ -219,6 +221,17 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           {/* Notizliste */}
           <div className="panel" style={{ padding: 10, maxHeight: 560, overflowY: "auto" }}>
             <input placeholder="🔍 Suchen…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 8 }} />
+            {/* 500er #224: Auto-MOC direkt am aktiven Tag-Filter (statt nur in 🧰 Werkzeuge) */}
+            {tagFilter && (mocKandidaten(alle).some((k) => k.tag === tagFilter)) && (
+              <button data-e2e="moc-knopf" style={{ width: "100%", marginBottom: 8, fontSize: 12 }}
+                onClick={() => {
+                  const { mutator } = baueMoc(alle, tagFilter);
+                  update(mutator);
+                  showToast(`🗺 MOC zu #${tagFilter} erstellt.`);
+                }}>
+                🗺 MOC zu #{tagFilter} erstellen
+              </button>
+            )}
             {notizen.length ? notizen.map((n) => (
               <div
                 key={n.id}
@@ -263,9 +276,11 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                 onArchiv={() => {
                   if (aktiv.ordner === "archive") {
                     if (!window.confirm(`„${aktiv.titel}" ENDGÜLTIG löschen?`)) return;
+                    // 500er #220: vor dem Entfernen 30 Tage in den Papierkorb
+                    inPapierkorb("notiz", aktiv.titel, aktiv);
                     update(loescheNotizEndgueltig(aktiv.id));
                     setAktivId(null);
-                    showToast("🗑️ Endgültig gelöscht.");
+                    showToast("🗑️ Gelöscht — 30 Tage im Papierkorb (Einstellungen) wiederherstellbar.");
                   } else {
                     update(archiviereNotiz(aktiv.id));
                     showToast("🗄️ Ins Archiv verschoben.");
@@ -286,6 +301,29 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 24, textAlign: "center" }}>
                 Wähle eine Notiz — oder starte mit <b>📅 Heute</b> (Daily Note).<br />
                 Verlinke Wissen mit <code>[[Titel]]</code>, markiere mit <code>#tags</code>.
+                {/* 500er #201: Vorlagen-Galerie sichtbar im Leerzustand — 1 Klick = Notiz aus Vorlage */}
+                {(() => {
+                  const vorlagen = alle.filter((n) => n.vorlage).slice(0, 8);
+                  return vorlagen.length > 0 ? (
+                    <div style={{ marginTop: 16 }} data-e2e="vorlagen-galerie">
+                      <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>📐 Aus Vorlage starten</div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
+                        {vorlagen.map((v) => (
+                          <button key={v.id} style={{ fontSize: 12 }}
+                            onClick={() => {
+                              const { notiz, mutator } = neueNotiz(v.titel.replace(/^Vorlage:\s*/i, ""), "inbox", v.inhalt);
+                              update(mutator);
+                              setAktivId(notiz.id);
+                              setBearbeiten(true);
+                              showToast("📐 Neue Notiz aus Vorlage erstellt.");
+                            }}>
+                            {v.titel.replace(/^Vorlage:\s*/i, "📐 ")}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null;
+                })()}
                 {/* 500er #202: zuletzt bearbeitete Notizen als Schnelleinstieg */}
                 {(() => {
                   const zuletzt = alle.filter((n) => !n.vorlage)
@@ -392,6 +430,11 @@ function NotizEditor({ onNavigate,
         <button onClick={() => setBearbeiten(!bearbeiten)} style={bearbeiten ? { background: "var(--accent-c)", color: "#fff" } : undefined}>
           {bearbeiten ? "✓ Fertig" : "✏️ Bearbeiten"}
         </button>
+        {/* 500er #219: einzelne Notiz als .md mit Frontmatter */}
+        {!notiz.vorlage && (
+          <button onClick={() => { exportiereNotizMd(notiz); showToast("⬇️ Notiz als .md exportiert."); }}
+            aria-label="Als Markdown exportieren" title="Als .md mit Frontmatter exportieren" data-e2e="notiz-md-export">⬇️</button>
+        )}
         <button onClick={onArchiv} aria-label="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
       </div>
 
@@ -512,7 +555,21 @@ function EditorToolbar({ notiz, alle, onUpdate, showToast }: {
     { label: "Trennlinie", snippet: "---" },
     { label: "Datum", snippet: heute },
     { label: "Begriff:", snippet: "- Begriff: Erklärung" },
+    // 500er #210: Bild per URL (kein Upload — nur Link; Renderer lädt mit no-referrer)
+    { label: "🖼 Bild-URL", snippet: "![Bild](https://)" },
   ];
+
+  // 500er #217: Suchen & Ersetzen innerhalb dieser Notiz (wörtlich, ohne Regex)
+  const [seSuchen, setSeSuchen] = useState("");
+  const [seErsetzen, setSeErsetzen] = useState("");
+  const seTreffer = seSuchen ? notiz.inhalt.split(seSuchen).length - 1 : 0;
+  const ersetzeAlle = () => {
+    if (!seSuchen || !seTreffer) return;
+    onUpdate({ inhalt: notiz.inhalt.split(seSuchen).join(seErsetzen) });
+    showToast(`↔ ${seTreffer}× „${seSuchen}" ersetzt.`);
+    setSeSuchen("");
+    setSeErsetzen("");
+  };
 
   // Verlinkungsvorschläge: andere Notiz-Titel, die im Text vorkommen, aber
   // noch nicht als [[…]] verlinkt sind.
@@ -547,6 +604,18 @@ function EditorToolbar({ notiz, alle, onUpdate, showToast }: {
           ))}
         </div>
       )}
+      {/* 500er #217: Suchen & Ersetzen in dieser Notiz */}
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 6 }} data-e2e="suchen-ersetzen">
+        <span style={{ fontSize: 11, opacity: 0.55 }}>↔</span>
+        <input placeholder="Suchen…" value={seSuchen} onChange={(e) => setSeSuchen(e.target.value)}
+          style={{ fontSize: 12, width: 130 }} data-e2e="se-suchen" />
+        <input placeholder="Ersetzen durch…" value={seErsetzen} onChange={(e) => setSeErsetzen(e.target.value)}
+          style={{ fontSize: 12, width: 130 }} data-e2e="se-ersetzen" />
+        <button type="button" onClick={ersetzeAlle} disabled={!seTreffer}
+          style={{ fontSize: 11.5, padding: "3px 8px" }} data-e2e="se-los">
+          Ersetzen{seSuchen ? ` (${seTreffer})` : ""}
+        </button>
+      </div>
     </div>
   );
 }

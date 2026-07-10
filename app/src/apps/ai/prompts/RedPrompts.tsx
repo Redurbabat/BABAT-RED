@@ -20,10 +20,9 @@ export function RedPrompts({ showToast }: { showToast: (m: string) => void }) {
   const alle = lesePrompts(db);
   const liste = useMemo(() => suchePrompts(db, query), [db, query]);
 
-  const kopieren = async (id: string, text: string) => {
+  const kopieren = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      update(zaehlePromptNutzung(id)); // 500er #379
       showToast("In die Zwischenablage kopiert 📋");
     } catch { showToast("Kopieren nicht möglich"); }
   };
@@ -78,10 +77,12 @@ export function RedPrompts({ showToast }: { showToast: (m: string) => void }) {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <b style={{ fontSize: 13.5 }}>
                     {p.favorit ? "⭐ " : ""}{p.titel}
-                    {(p.nutzungen ?? 0) > 0 && <span style={{ fontSize: 10.5, opacity: 0.55, fontWeight: 500 }}> · {p.nutzungen}× genutzt</span>}
+                    {/* 500er #379: Nutzungszähler */}
+                    {(p.nutzungen ?? 0) > 0 && <span style={{ fontSize: 11, fontWeight: 400, opacity: 0.55, marginLeft: 6 }} data-e2e="prompt-nutzungen">{p.nutzungen}× genutzt</span>}
                   </b>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <button className="wow-btn" onClick={() => kopieren(p.id, p.text)}>📋 Kopieren</button>
+                    <button className="wow-btn" data-e2e="prompt-kopieren"
+                      onClick={() => { update(zaehlePromptNutzung(p.id)); void kopieren(p.text); }}>📋 Kopieren</button>
                     <button className="wow-btn" onClick={() => update(aktualisierePrompt(p.id, { favorit: !p.favorit }))}>{p.favorit ? "☆" : "⭐"}</button>
                     <button className="wow-btn" onClick={() => { setEditId(p.id); setForm({ titel: p.titel, text: p.text, tagsRoh: p.tags.join(", ") }); }}>✏️</button>
                     <button className="wow-btn" onClick={() => { if (confirm(`„${p.titel}" löschen?`)) { update(loeschePrompt(p.id)); showToast("Gelöscht"); } }}>🗑</button>

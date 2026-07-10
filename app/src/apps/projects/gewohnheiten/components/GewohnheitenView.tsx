@@ -9,13 +9,17 @@ import {
   bestStreak,
   calcStreak,
   deleteGewohnheit,
+  entferneSkip,
   istAktivAm,
+  istGeskippt,
   rate30,
   renameGewohnheit,
+  setzeSkip,
   toggleGewohnheit,
   verschiebeGewohnheit,
   weekStats,
 } from "../services/GewohnheitenService";
+import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
 
 const TAGE_KURZ = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 
@@ -126,11 +130,23 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
       )}
 
       {gwh.length > 0 && (
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <strong>{gwh.length} Gewohnheiten</strong>
           <span>
             · {done} heute erledigt · 🔥 Top-Streak: {topStreak} Tage
           </span>
+          {/* 500er #366: Streak-Gefahr-Hinweis abends — opt-in übers Erinnerungs-System */}
+          <button data-e2e="streak-erinnerung" style={{ fontSize: 12 }}
+            onClick={() => {
+              if (db.erinnerungen.some((e) => !e.erledigt && e.text.includes("Gewohnheiten offen"))) {
+                showToast("⏰ Abend-Erinnerung existiert schon.");
+                return;
+              }
+              update(addErinnerung("🔥 Streak-Check: noch Gewohnheiten offen?", today, "20:00", "taeglich"));
+              showToast("⏰ Täglicher Streak-Check um 20:00 angelegt.");
+            }}>
+            ⏰ 20-Uhr-Streak-Check
+          </button>
         </div>
       )}
 
@@ -194,7 +210,31 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                     {heuteFrei && <span style={{ color: "#34d399" }}> · heute frei</span>}
                   </div>
                 )}
-                <div style={{ fontSize: 24 }}>{heuteFrei && !checked ? "💤" : checked ? "✅" : "⬜"}</div>
+                <div style={{ fontSize: 24 }}>{istGeskippt(g, today) ? "⏭" : heuteFrei && !checked ? "💤" : checked ? "✅" : "⬜"}</div>
+                {/* 500er #354: heute bewusst überspringen — Streak bleibt fair */}
+                {!checked && !heuteFrei && !istGeskippt(g, today) && (
+                  <select defaultValue="" data-e2e="skip-grund" aria-label="Heute überspringen"
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) => {
+                      e.stopPropagation();
+                      if (!e.target.value) return;
+                      update(setzeSkip(g.id, today, e.target.value));
+                      showToast(`⏭ „${g.name}" heute übersprungen (${e.target.value}) — Streak bleibt.`);
+                    }}
+                    style={{ fontSize: 10, marginBottom: 4 }}>
+                    <option value="">⏭ heute überspringen…</option>
+                    <option value="krank">🤒 krank</option>
+                    <option value="reise">✈️ Reise</option>
+                    <option value="frei">🌴 bewusst frei</option>
+                  </select>
+                )}
+                {istGeskippt(g, today) && (
+                  <div style={{ fontSize: 10, opacity: 0.75 }} data-e2e="skip-label">
+                    übersprungen ({g.skips?.find((s) => s.datum === today)?.grund})
+                    <button style={{ fontSize: 9, marginLeft: 4 }} aria-label="Skip zurücknehmen"
+                      onClick={(e) => { e.stopPropagation(); update(entferneSkip(g.id, today)); }}>↩</button>
+                  </div>
+                )}
                 <div>🔥 {streak} Tage</div>
                 <div style={{ fontSize: 11 }}>
                   {rate30(g)}% (30T) · {g.checks.length}× ges.

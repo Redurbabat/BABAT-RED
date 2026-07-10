@@ -12,8 +12,16 @@ export function RedCreator({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();
   const [titel, setTitel] = useState("");
   const [plattform, setPlattform] = useState(PLATTFORMEN[0]);
-  const board = useMemo(() => proStatus(db), [db]);
-  const gesamt = CONTENT_STATUS.reduce((a, s) => a + board[s].length, 0);
+  const [pfFilter, setPfFilter] = useState(""); // 500er #347
+  const rohBoard = useMemo(() => proStatus(db), [db]);
+  // 500er #347: Plattform-Chips filtern das Board
+  const board = useMemo(() => {
+    if (!pfFilter) return rohBoard;
+    const b = {} as typeof rohBoard;
+    for (const s of CONTENT_STATUS) b[s] = rohBoard[s].filter((i) => i.plattform === pfFilter);
+    return b;
+  }, [rohBoard, pfFilter]);
+  const gesamt = CONTENT_STATUS.reduce((a, s) => a + rohBoard[s].length, 0);
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -34,6 +42,19 @@ export function RedCreator({ showToast }: { showToast: (m: string) => void }) {
             update(fuegeIdeeHinzu(titel, plattform)); setTitel(""); showToast("Idee gespeichert 💡");
           }}>＋ Idee</button>
         </div>
+
+        {/* 500er #347: Plattform-Filter-Chips */}
+        {gesamt > 0 && (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }} data-e2e="plattform-chips">
+            <button className={`wow-chip${pfFilter === "" ? " active" : ""}`} onClick={() => setPfFilter("")}>Alle</button>
+            {PLATTFORMEN.map((pf) => (
+              <button key={pf} className={`wow-chip${pfFilter === pf ? " active" : ""}`} aria-pressed={pfFilter === pf}
+                onClick={() => setPfFilter(pfFilter === pf ? "" : pf)}>
+                {pf}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 10 }}>
           {CONTENT_STATUS.map((st) => (

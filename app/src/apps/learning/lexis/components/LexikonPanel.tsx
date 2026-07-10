@@ -6,6 +6,8 @@ import {
 import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService";
 import { LexisKiHilfe } from "./LexisKiHilfe";
 import { etymologieVon, ladeEtymologie } from "../services/EtymologieService";
+import { editDistance } from "../../../../utils/text";
+import { neueNotiz } from "../../../brain/wissen/services/WissenService";
 
 /* 📚 Basis-Lexikon-UI (Zwei-Schichten-Architektur):
  * 11.000+ KU- / 10.000+ DE-Einträge aus dem statischen Asset — durchsuchbar,
@@ -89,6 +91,12 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
               Top {e.rang <= 500 ? 500 : e.rang <= 1500 ? 1500 : 3000}
             </span>
           )}
+          {/* 500er #72: Altbestand ohne DE-Übersetzung ehrlich kennzeichnen */}
+          {e.ue.length === 0 && (e.en?.length ?? 0) > 0 && (
+            <span title="Für diesen Eintrag gibt es bisher nur eine englische Glosse — deutsche Übersetzung fehlt noch."
+              style={{ fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 99, background: "rgba(96,165,250,.16)", color: "#60a5fa" }}
+              data-e2e="nur-en">nur EN</span>
+          )}
           {e.niveau && <span style={{ fontSize: 10.5, opacity: 0.6 }}>{e.niveau}</span>}
           {e.q?.includes("starter") && <span title="kuratierter Eintrag">⭐</span>}
         </button>
@@ -103,12 +111,14 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
   );
 }
 
-export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
+export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt, onWaehle }: {
   eintrag: LexikonEintrag;
   richtung: LexikonRichtung;
   onZurueck: () => void;
   /** Nach Übernahme: Wort-Lemma fürs Weiterspringen (z. B. Training). */
   onGelernt: (kuLemma: string) => void;
+  /** 500er #54: ähnliches Wort anklicken → dessen Seite öffnen (optional). */
+  onWaehle?: (e: LexikonEintrag) => void;
 }) {
   const [db, update] = useDB();
   const [, tickBsp] = useState(0);
@@ -155,6 +165,12 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
             {eintrag.en?.length ? (
               <div style={{ fontSize: 13, opacity: 0.6 }}>en: {eintrag.en.join(", ")}</div>
             ) : null}
+            {/* 500er #72: ehrlicher Hinweis, wenn nur die englische Glosse existiert */}
+            {eintrag.ue.length === 0 && (eintrag.en?.length ?? 0) > 0 && (
+              <div style={{ fontSize: 12, color: "#60a5fa" }} data-e2e="nur-en-hinweis">
+                🇬🇧 Für dieses Wort gibt es bisher nur die englische Glosse — die deutsche Übersetzung fehlt im Quell-Wörterbuch.
+              </div>
+            )}
           </div>
         </div>
         {/* 500er #62: Wort + Übersetzung kopieren */}
@@ -194,6 +210,42 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt }: {
           </>
         )}
       </div>
+      {/* 500er #54: ähnliche Wörter (Tippfehler-Nachbarn, Levenshtein ≤ 2) */}
+      {(() => {
+        const alle = basisLexikonSync(richtung)?.eintraege ?? [];
+        const w = eintrag.w.toLowerCase();
+        const aehnlich = w.length < 3 ? [] : alle.filter((e) =>
+          e.w !== eintrag.w &&
+          Math.abs(e.w.length - w.length) <= 2 &&
+          editDistance(e.w.toLowerCase(), w) <= 2,
+        ).slice(0, 6);
+        return aehnlich.length > 0 ? (
+          <div style={{ marginTop: 12, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", fontSize: 12.5 }} data-e2e="aehnliche">
+            <span style={{ opacity: 0.55 }}>Ähnlich:</span>
+            {aehnlich.map((e) => (
+              <button key={e.w} className="wow-chip" style={{ cursor: onWaehle ? "pointer" : "default", fontSize: 12 }}
+                onClick={() => onWaehle?.(e)} title={e.ue.join(", ")}>
+                {e.w}
+              </button>
+            ))}
+          </div>
+        ) : null;
+      })()}
+
+      {/* 500er #91: Fehler im Eintrag melden → #lexis-fix-Notiz im Brain */}
+      <div style={{ marginTop: 10 }}>
+        <button style={{ fontSize: 11.5, opacity: 0.7 }} data-e2e="fehler-melden"
+          onClick={() => {
+            update(neueNotiz(
+              `Lexis-Fix: ${eintrag.w}`,
+              "inbox",
+              `Eintrag prüfen: **${eintrag.w}** → ${eintrag.ue.join(", ") || eintrag.en?.join(", ") || "?"}\n\nWas stimmt nicht?\n- [ ] \n\n#lexis-fix`,
+            ).mutator);
+          }}>
+          ⚠️ Fehler in diesem Eintrag melden
+        </button>
+      </div>
+
       {/* 🦁 KI-Hilfe auch für Basis-Einträge — gerade hier wertvoll, weil die
           meisten keinen Beispielsatz mitbringen. Der Assistent ist auf Kurdisch
           spezialisiert — für Türkisch-Einträge ausgeblendet statt vorgetäuscht. */}

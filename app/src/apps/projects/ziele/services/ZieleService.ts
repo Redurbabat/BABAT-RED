@@ -32,6 +32,17 @@ export function addZiel(input: NeuesZiel) {
   };
 }
 
+/** 🗄 500er #375: archivieren statt löschen — mit Abschluss-Notiz (Learnings). */
+export function archiviereZiel(id: string, abschlussNotiz: string) {
+  return (db: DB) => {
+    const z = db.ziele.find((x) => x.id === id);
+    if (z) {
+      z.archiviert = true;
+      if (abschlussNotiz.trim()) z.abschlussNotiz = abschlussNotiz.trim();
+    }
+  };
+}
+
 export function deleteZiel(id: string) {
   return (db: DB) => {
     db.ziele = db.ziele.filter((x) => x.id !== id);

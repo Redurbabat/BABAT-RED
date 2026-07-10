@@ -90,7 +90,18 @@ export function SchreibDiktat({ onFertig }: { onFertig: () => void }) {
         <button onClick={pruefe} data-e2e="diktat-pruefen" style={{ fontWeight: 600 }} disabled={!eingabe.trim()}>Prüfen</button>
       ) : (
         <div className="wow-card" style={{ padding: 12, textAlign: "center" }} data-e2e="diktat-ergebnis">
-          {ergebnis === "richtig" && <div style={{ color: "#34d399", fontWeight: 600 }}>✅ Richtig!</div>}
+          {ergebnis === "richtig" && (
+            <div style={{ color: "#34d399", fontWeight: 600 }}>
+              ✅ Richtig!
+              {/* 500er #81: Groß/Klein zählt nicht als Fehler — aber ehrlicher Hinweis */}
+              {eingabe.trim() !== aktuelles.wort.trim() &&
+                eingabe.trim().toLowerCase() === aktuelles.wort.trim().toLowerCase() && (
+                <span style={{ display: "block", fontSize: 11.5, color: "#fbbf24", fontWeight: 400 }} data-e2e="gross-klein-hinweis">
+                  ✏️ Schreibweise: „{aktuelles.wort}“ (Groß/Klein)
+                </span>
+              )}
+            </div>
+          )}
           {ergebnis === "fast" && <div style={{ color: "#fbbf24", fontWeight: 600 }}>🟡 Fast — richtig ist: {aktuelles.wort}</div>}
           {ergebnis === "falsch" && <div style={{ color: "#f87171", fontWeight: 600 }}>❌ Richtig wäre: {aktuelles.wort}</div>}
           <button onClick={weiter} data-e2e="diktat-weiter" style={{ marginTop: 8, fontWeight: 600 }}>Weiter →</button>

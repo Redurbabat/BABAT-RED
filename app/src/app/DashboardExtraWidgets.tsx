@@ -115,10 +115,19 @@ export function ZieleWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
 
 export function RecallWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
   const [db] = useDB();
-  const faellig = (db.flashcards || []).filter((k) => {
+  const faelligKarten = (db.flashcards || []).filter((k) => {
     const f = k.fsrsFaellig || k.srsFaellig;
     return (k.fsrsWdh || k.srsWdh) && f && f <= iso(new Date());
-  }).length;
+  });
+  const faellig = faelligKarten.length;
+  // 500er #200: welches Fach hat die meisten fälligen Karten?
+  const topFach = (() => {
+    if (!faellig) return null;
+    const zaehler = new Map<string, number>();
+    for (const k of faelligKarten) zaehler.set(k.fachId, (zaehler.get(k.fachId) ?? 0) + 1);
+    const [fachId, n] = [...zaehler.entries()].sort((a, b) => b[1] - a[1])[0];
+    return { name: db.faecher.find((f) => f.id === fachId)?.name ?? "Ohne Fach", n };
+  })();
   return (
     <TiltCard intensity={6} glow={false} onClick={() => onNavigate("recall")}>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -126,7 +135,9 @@ export function RecallWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
         <div style={{ flex: 1 }}>
           <h3 className="wow-section-title" style={{ margin: 0 }}>Recall fällig</h3>
           <div style={{ fontSize: 26, fontWeight: 800 }}>{faellig}<small style={{ fontSize: 13, fontWeight: 500, opacity: 0.7 }}> Karten</small></div>
-          <small style={{ color: "var(--wow-muted)" }}>{faellig ? "Jetzt wiederholen lohnt sich" : "Alles gefestigt — stark!"}</small>
+          <small style={{ color: "var(--wow-muted)" }} data-e2e="recall-topfach">
+            {topFach ? `Meiste in „${topFach.name}" (${topFach.n})` : faellig ? "Jetzt wiederholen lohnt sich" : "Alles gefestigt — stark!"}
+          </small>
         </div>
         <button className="wow-chip" onClick={(e) => { e.stopPropagation(); onNavigate("recall"); }}>Üben ›</button>
       </div>
