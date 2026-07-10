@@ -1,0 +1,33 @@
+# 🔴 RED Secret-Scan (DEPS-Auftrag Empfehlung): jeder PR und jeder Push auf main
+# wird auf versehentlich committete Secrets/Keys geprüft.
+#
+# ⚠️ WICHTIG (im DEPS-REPORT.md belegt): gitleaks gibt es NICHT als npm-Paket
+# (`npx gitleaks` schlägt fehl — es ist ein Go-Binary). Der einzige saubere Weg
+# in CI ist die offizielle Action `gitleaks/gitleaks-action`. Dieser Workflow ist
+# vorbereitet und greift automatisch, sobald der Betreiber GitHub Actions im Repo
+# aktiviert (Settings → Actions). Bis dahin bleibt der lokale/manuelle Scan die
+# Wahrheit (siehe docs/testing/RED_CI_QUALITAET.md).
+name: Secret-Scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          # GITLEAKS_LICENSE ist nur für Organisations-Repos nötig, nicht für
+          # persönliche/öffentliche. Für RED (persönliches Repo) genügt der Token.
+          GITHUB_TOKEN: ${{ github.token }}

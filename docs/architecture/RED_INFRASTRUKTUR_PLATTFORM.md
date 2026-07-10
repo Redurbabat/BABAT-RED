@@ -154,6 +154,14 @@ lokale Kadenz die Wahrheit.
 Aktivierung klar als Betreiber-Schritt benennen. **Nicht** behaupten, CI „laufe" — sie
 läuft erst nach dem Klick (Operating Manual Kap. 20/25).
 
+**✅ Status Phase 3 (umgesetzt):** `ci.yml` **additiv erweitert** (bestand schon: tsc/
+oxlint/build/Vanilla-Syntax) um **vitest-Unit-Tests** + **Struktur-Validator-Job**;
+`gitleaks.yml` **neu** (offizielle Action, npx-Weg existiert nicht); alle drei Workflows
+**YAML-validiert**. Doku `docs/testing/RED_CI_QUALITAET.md`: was lokal läuft (heute die
+Wahrheit) vs. Actions, plus 1-Klick-Aktivierung (Settings → Actions + Branch-Protection).
+E2E bewusst noch nicht in CI (braucht Build + Chromium; lokal Pflicht je Welle) — als
+sauberer nächster Schritt benannt, nicht vorgetäuscht.
+
 ---
 
 ## Phase 4 — MCP + AI-Infrastruktur

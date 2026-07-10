@@ -74,6 +74,13 @@ fortsetzbar, ist die von der Infra-Phase geforderte Wissensgrundlage). Datei:
   Operating Manual als Herzstück, Architektur, Bereichs-Wissen, Blaupausen/Roadmap,
   generierter Code-Wiki (graphify + GitNexus, EIN Wiki), 10k-Wissensbasis-Assets,
   Testing. Alle ~30 Links gegen den echten Baum geprüft (kein Dead-Link). Verlinkt nur.
-- **Nächster Schritt (eigene Wellen):** Phase 3 (CI/gitleaks-Workflow-Dateien schreiben,
-  lokale Kadenz dokumentieren — Aktivierung = Betreiber-Klick), Phase 4 (MCP prüfen/
-  erweitern + RAG-Ausbau).
+### Aufgabe 2 · Phase 3 — CI & Qualitätssicherung (✅ umgesetzt)
+- `.github/workflows/ci.yml` additiv erweitert (bestand: tsc/oxlint/build/Vanilla-Syntax)
+  um vitest-Unit-Tests + Struktur-Validator-Job. `gitleaks.yml` neu (offizielle Action —
+  npx-Weg existiert nicht). Alle 3 Workflows YAML-validiert.
+- `docs/testing/RED_CI_QUALITAET.md`: was lokal läuft (heute die Wahrheit) vs. Actions,
+  1-Klick-Aktivierung (Settings→Actions + Branch-Protection). E2E bewusst noch nicht in
+  CI (braucht Build+Chromium; lokal Pflicht je Welle) — ehrlich als nächster Schritt.
+- **Ehrlich:** Actions laufen im Repo nicht (0 Runs) → Workflows greifen erst nach
+  Betreiber-Klick. Nichts als „CI grün" behauptet, bevor CI läuft.
+- **Nächster Schritt:** Phase 4 (MCP prüfen/erweitern + RAG-Ausbau + AI-Infra-Landkarte).
