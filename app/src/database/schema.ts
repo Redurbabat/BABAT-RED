@@ -621,6 +621,34 @@ export interface RedOs {
    * docs/architecture/OS_TAXONOMY_LEXIS.md): typisierte Lern-Knoten +
    * Voraussetzungs-DAG. Additiv/optional; selbstheilend im LexisGraphService. */
   lexisGraph?: { nodes: LexisGraphNode[]; edges: LexisGraphEdge[] };
+  /** ⚡ RED Schalt-Sim (Team VOLT) — Elektro-Schaltungssimulator: erkundete
+   * Schaltungen, eigene Editor-Schaltungen, Fehlersuche-Fortschritt und
+   * Spiel-Bestwerte. Additiv/optional; selbstheilend im SchaltSimService. */
+  schaltsim?: SchaltSimState;
+}
+
+/* ===== ⚡ RED Schalt-Sim ===== */
+/** Eigene Schaltung aus dem Editor. bauteile/draehte sind strukturell
+ * BauteilDef[]/DrahtDef[] der SchaltSimEngine — hier bewusst lose typisiert,
+ * damit schema.ts keine App-Module importiert. */
+export interface SchaltSimEigene {
+  id: string;
+  name: string;
+  datum: string;
+  bauteile: Record<string, unknown>[];
+  draehte: Record<string, unknown>[];
+}
+
+export interface SchaltSimState {
+  eigene: SchaltSimEigene[];
+  /** Schaltungs-ID → ISO-Datum der ersten erfolgreichen Erkundung. */
+  erkundet: Record<string, string>;
+  /** Fehlersuche: IDs gelöster Aufgaben. */
+  fehlerGeloest: string[];
+  zeichenBest?: number;
+  farbenBest?: number;
+  runnerBest?: number;
+  bossBest?: number;
 }
 
 /* ===== 🕸 RED Lexis Lern-Graph ===== */

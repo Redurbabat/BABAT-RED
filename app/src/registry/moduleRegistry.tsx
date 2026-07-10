@@ -151,6 +151,8 @@ const RedChallenges = lazy(() => import("../apps/learning/challenges/RedChalleng
 const RedLifeGps = lazy(() => import("../apps/home/lifegps/RedLifeGps").then((m) => ({ default: m.RedLifeGps })));
 const RedLexisStatistik = lazy(() => import("../apps/learning/lexisstats/RedLexisStatistik").then((m) => ({ default: m.RedLexisStatistik })));
 const RedLexisGraph = lazy(() => import("../apps/learning/lexisgraph/RedLexisGraph").then((m) => ({ default: m.RedLexisGraph })));
+const SchaltSimView = lazy(() => import("../apps/learning/schaltsim/SchaltSimView").then((m) => ({ default: m.SchaltSimView })));
+const VoltArena = lazy(() => import("../apps/learning/voltarena/VoltArena").then((m) => ({ default: m.VoltArena })));
 const RedFehlerLog = lazy(() => import("../apps/settings/fehlerlog/RedFehlerLog").then((m) => ({ default: m.RedFehlerLog })));
 const RedPrompts = lazy(() => import("../apps/ai/prompts/RedPrompts").then((m) => ({ default: m.RedPrompts })));
 const RedNotizVersionen = lazy(() => import("../apps/brain/versionen/RedNotizVersionen").then((m) => ({ default: m.RedNotizVersionen })));
@@ -203,7 +205,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   learning: (c) => <LearningOsOverview onNavigate={c.navigate} />,
   lernen: (c) => <LernenView showToast={c.showToast} onNavigate={(t) => c.navigate(t as TabId)} />,
   schule: (c) => <SchuleView showToast={c.showToast} />,
-  elektriker: (c) => <ElektrikerView showToast={c.showToast} />,
+  elektriker: (c) => <ElektrikerView showToast={c.showToast} onNavigate={c.navigate} />,
   flashcards: (c) => <FlashcardsView showToast={c.showToast} />,
   recall: (c) => <RedRecall showToast={c.showToast} onNavigate={c.navigate} />,
   exam: (c) => <RedExam showToast={c.showToast} onNavigate={c.navigate} />,
@@ -283,6 +285,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   lifegps: (c) => <RedLifeGps onNavigate={c.navigate} />,
   lexisstats: (c) => <RedLexisStatistik onNavigate={c.navigate} showToast={c.showToast} />,
   lexisgraph: (c) => <RedLexisGraph onNavigate={c.navigate} showToast={c.showToast} />,
+  schaltsim: (c) => <SchaltSimView showToast={c.showToast} />,
+  voltarena: (c) => <VoltArena showToast={c.showToast} />,
   fehlerlog: (c) => <RedFehlerLog showToast={c.showToast} />,
   prompts: (c) => <RedPrompts showToast={c.showToast} />,
   versionen: (c) => <RedNotizVersionen showToast={c.showToast} />,
@@ -603,6 +607,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
     <LernGruppe titel="Schule & Elektro" icon="🏫" ctx={c} merkKey="schuleelektro" tabs={[
       { tab: "schule", label: "Schule", icon: "🏫" },
       { tab: "elektriker", label: "Elektro", icon: "⚡" },
+      { tab: "schaltsim", label: "Schalt-Sim", icon: "🔌" },
+      { tab: "voltarena", label: "Volt Arena", icon: "🕹" },
       { tab: "exam", label: "Prüfung", icon: "📝" },
       { tab: "tutor", label: "Tutor", icon: "👨‍🏫" },
       { tab: "lernen", label: "Lernen", icon: "📖" },

@@ -95,6 +95,8 @@ export const DOMAINS: NavDomain[] = [
       { tab: "sprachreport", label: "Sprachreport", icon: "📈", versteckt: true },
       { tab: "schule", label: "Schule", icon: "🏫", versteckt: true },
       { tab: "elektriker", label: "Elektriker", icon: "⚡", versteckt: true },
+      { tab: "schaltsim", label: "Schalt-Sim", icon: "🔌", versteckt: true },
+      { tab: "voltarena", label: "Volt Arena", icon: "🕹", versteckt: true },
     ],
   },
   {

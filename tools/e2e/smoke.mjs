@@ -66,6 +66,7 @@ const TABS = [
   "workshop/audionotiz", "health/gesundheit", "projects/kalender", "learning/lexis",
   "finance/finanzen", "finance/budget",
   "learning/lernheute", "learning/schuleelektro", "learning/sprachen", "learning/lernwerkstatt", "health/gym",
+  "learning/schaltsim", "learning/voltarena",
 ];
 
 async function main() {

@@ -242,6 +242,8 @@ const VALID_TABS: TabId[] = [
   "lifegps",
   "lexisstats",
   "lexisgraph",
+  "schaltsim",
+  "voltarena",
   "fehlerlog",
   "prompts",
   "versionen",
