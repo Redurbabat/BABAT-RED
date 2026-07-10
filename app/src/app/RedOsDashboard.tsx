@@ -1,7 +1,8 @@
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
-import { AGENTS } from "../apps/ai/agenten/data/agents";
+import { AGENTS, gruppiereAgenten } from "../apps/ai/agenten/data/agents";
 import { leseAgenten } from "../apps/ai/agenten/services/AgentConfigService";
+import { KlappGruppe } from "../components/standard/KlappGruppe";
 import { AgentenAnpassen } from "../apps/ai/agenten/components/AgentenAnpassen";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, iso } from "../utils/date";
@@ -457,26 +458,37 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
         🛰 Dein Team · {AGENTS.length} Agenten
         {dringend.length > 0 && <small style={{ fontWeight: 500, opacity: 0.6 }}> · {dringend.length} oben unter „Aufmerksamkeit"</small>}
       </h3>
-      <div className="wow-grid cols-3 wow-scene">
-        {/* Nachtschicht Block 1: dringliche Agenten stehen schon im Block darüber —
-            hier nur der Rest, sonst erscheint dasselbe Team doppelt. */}
-        {leseAgenten(db).filter((a) => !befunde[a.id]?.dringlich).map((agent) => {
-          const b = befunde[agent.id];
-          return (
-            <TiltCard
-              key={agent.id}
-              className="wow-stat"
-              style={{ ["--wow-card-accent" as string]: b?.dringlich ? "#fb7185" : agent.farbe } as React.CSSProperties}
-              onClick={() => onNavigate("redai")}
-            >
-              <span className="wow-stat-spark" aria-hidden="true">{agent.emoji}</span>
-              <span className="wow-stat-label" style={{ color: b?.dringlich ? "#fb7185" : agent.farbe }}>
-                {b?.dringlich ? "⚠️ " : ""}{agent.name}
-              </span>
-              <span className="wow-stat-detail" style={{ marginTop: 6 }}>{b ? b.text : agent.rolle.split(".")[0] + "."}</span>
-            </TiltCard>
-          );
-        })}
+      {/* Gruppiert (Apple/Notion-Prinzip): Kern offen, Fachgruppen 2–3 + „Weitere…".
+          Nachtschicht Block 1: dringliche Agenten stehen schon im Block darüber —
+          hier nur der Rest, sonst erscheint dasselbe Team doppelt. */}
+      <div className="wow-scene">
+        {gruppiereAgenten(leseAgenten(db).filter((a) => !befunde[a.id]?.dringlich)).map(({ gruppe, mitglieder }) => (
+          <KlappGruppe
+            key={gruppe.id}
+            id={`council.${gruppe.id}`}
+            titel={gruppe.titel}
+            sichtbar={gruppe.sichtbar}
+            weitereLabel="Agenten"
+            rasterKlasse="wow-grid cols-3"
+            kinder={mitglieder.map((agent) => {
+              const b = befunde[agent.id];
+              return (
+                <TiltCard
+                  key={agent.id}
+                  className="wow-stat"
+                  style={{ ["--wow-card-accent" as string]: b?.dringlich ? "#fb7185" : agent.farbe } as React.CSSProperties}
+                  onClick={() => onNavigate("redai")}
+                >
+                  <span className="wow-stat-spark" aria-hidden="true">{agent.emoji}</span>
+                  <span className="wow-stat-label" style={{ color: b?.dringlich ? "#fb7185" : agent.farbe }}>
+                    {b?.dringlich ? "⚠️ " : ""}{agent.name}
+                  </span>
+                  <span className="wow-stat-detail" style={{ marginTop: 6 }}>{b ? b.text : agent.rolle.split(".")[0] + "."}</span>
+                </TiltCard>
+              );
+            })}
+          />
+        ))}
       </div>
 
       {/* 🎨 RED OS S9: Agenten-Personalisierung */}

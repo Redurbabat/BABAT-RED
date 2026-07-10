@@ -154,6 +154,26 @@ export const EL_THEMEN: ElThema[] =
     fakten:["Gültig für alle Installationen bis 1000 V AC","Ausgabe alle 4 Jahre aktualisiert","Aktuell: NIN 2020","NIV: Niederspannungs-Installationsverordnung (Gesetz)","Alle Installationsarbeiten: durch konzessionierte Betriebe","Abnahmeprüfung: Pflicht nach NIN!"],
     uebung:{frage:"Was ist die NIN?", antworten:["Nationale Installationsvorschrift","Niederspannungsinstallationsnorm","Netzinstallationsnorm","Niederspannungs-Inspektion Netz"], richtig:1, erkl:"NIN = Niederspannungsinstallationsnorm, die Schweizer Norm für Elektroinstallationen nach IEC 60364."}
   },
+  {
+    // 📐 Fachzeichnen (Nutzer-Auftrag 2026-07-10): eigenformulierte Fach-Fakten
+    // zum Berufsfach Fachzeichnen MOE EFZ — Schemas, Kennbuchstaben, Symbole.
+    id:"fachzeichnen", ico:"📐", titel:"Fachzeichnen & Schema", farbe:"#f472b6",
+    erkl:"Fachzeichnen ist die Sprache des Elektrikers: Werkstattzeichnungen (Ansichten, Bemassung), Schemas (Prinzip-, Stromlauf-, Wirkschaltschema) und Installationspläne. Wer Schemas lesen und zeichnen kann, versteht jede Anlage — und besteht die Praxisprüfung.",
+    formeln:["Blattformate: A0 = 1 m², Seitenverhältnis 1:√2, A4 = 297×210 mm","Kennbuchstaben (IEC 81346-2): K=Relais/Schütz · E=Lampe · F=Schutz · S=Taster · Q=Leistungsschalter · M=Motor · B=Sensor · T=Trafo · X=Klemme · P=Anzeige","Kontakt-Endziffern: 1-2 = Öffner · 3-4 = Schliesser · Spule = A1/A2"],
+    bsp:"Im Stromlaufschema liest du die FUNKTION einer Steuerung ab (Strompfade senkrecht zwischen L und N); fürs VERDRAHTEN nimmst du das Wirkschaltschema, wo jedes Gerät zusammenhängend gezeichnet ist.",
+    fakten:[
+      "Betriebsmittel werden im Schema IMMER spannungslos und unbetätigt gezeichnet",
+      "Geschaltet wird der Aussenleiter — N nur zusammen mit L (NIN)",
+      "CH-Schalter-Schemas: 0 = Aus · 1 = Serie · 2 = Gruppe (0-A-0-B) · 3 = Wechsel · 6 = Kreuz",
+      "Kontrolllampe = parallel zum Verbraucher · Orientierungslampe (Glimmlampe) = parallel zum Schalter",
+      "Wechselschaltung: die Drähte zwischen den 2 Schaltern heissen Korrespondierende",
+      "Kreuzschaltung ab 3 Schaltstellen: aussen 2 Wechselschalter, dazwischen Kreuzschalter",
+      "Hauptkontakte: ungerade Ziffern (1/3/5) zum Netz, gerade (2/4/6) zum Verbraucher",
+      "Installationsplan: Grundriss meist im Massstab 1:50, Symbole nach Electrosuisse",
+      "Prinzipschema (einpolig) geht vor Baubeginn an den Verteilnetzbetreiber",
+    ],
+    uebung:{frage:"Mit welchem Schema führst du die Verdrahtung einer Steuerung aus?", antworten:["Prinzipschema","Stromlaufschema","Wirkschaltschema","Flussdiagramm"], richtig:2, erkl:"Das Wirkschaltschema zeigt jedes Betriebsmittel zusammenhängend mit allen Verbindungen — ideal fürs Verdrahten. Die Funktion liest man dagegen im Stromlaufschema."}
+  },
 ];
 
 export const EL_WERKZEUGE: ElWerkzeug[] =

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { fragenPool, type ElPruefungFrage } from "../elektriker/services/ElektrikerService";
 import { elektroXp, merkeBestwert } from "../schaltsim/services/SchaltSimService";
+import { holeTagesBonus, merkeArenaLauf } from "./services/ArenaVerlauf";
 
 /* ============================================================
  * ⚡ VOLT RUNNER — Endless-Runner auf der Stromtrasse (Canvas,
@@ -28,6 +29,8 @@ interface RunnerState {
   torCd: number;
   blitz: number;        // Treffer-Feedback (Sekunden)
   gruen: number;        // Richtig-Feedback
+  richtigAnz: number;   // 📜 Arena-Verlauf: richtige Quiz-Tore
+  falschAnz: number;    // 📜 Arena-Verlauf: falsche Quiz-Tore
 }
 
 const W = 480, H = 420, HORIZONT = 130;
@@ -35,7 +38,7 @@ const W = 480, H = 420, HORIZONT = 130;
 function neuerLauf(): RunnerState {
   return {
     lane: 1, laneX: 1, z: 0, tempo: 0.55, score: 0, leben: 3, invuln: 0,
-    hindernisse: [], tore: [], spawnCd: 1.4, torCd: 5, blitz: 0, gruen: 0,
+    hindernisse: [], tore: [], spawnCd: 1.4, torCd: 5, blitz: 0, gruen: 0, richtigAnz: 0, falschAnz: 0,
   };
 }
 
@@ -142,8 +145,8 @@ export function VoltRunner({ onZurueck, showToast }: { onZurueck: () => void; sh
         if (!t.gewertet && t.z <= 0.06) {
           t.gewertet = true;
           setFrage(null);
-          if (g.lane === t.richtigLane) { g.score += 150; g.gruen = 0.6; }
-          else { g.leben -= 1; g.blitz = 0.5; }
+          if (g.lane === t.richtigLane) { g.score += 150; g.gruen = 0.6; g.richtigAnz += 1; }
+          else { g.leben -= 1; g.blitz = 0.5; g.falschAnz += 1; }
         }
       }
       g.hindernisse = g.hindernisse.filter((h) => h.z > -0.05);
@@ -235,10 +238,12 @@ export function VoltRunner({ onZurueck, showToast }: { onZurueck: () => void; sh
       // Ende?
       if (g.leben <= 0) {
         const score = Math.floor(g.score);
-        const xp = Math.max(5, Math.floor(score / 20));
+        const bonus = holeTagesBonus(); // 🏁 erster Arena-Lauf des Tages
+        const xp = Math.max(5, Math.floor(score / 20)) + bonus;
         update(elektroXp(xp, 3));
         update(merkeBestwert("runnerBest", score));
-        showToast(`⚡ Volt Runner: ${score} Punkte — +${xp} XP`);
+        merkeArenaLauf({ modus: "runner", punkte: score, richtig: g.richtigAnz, falsch: g.falschAnz });
+        showToast(`⚡ Volt Runner: ${score} Punkte — +${xp} XP${bonus ? ` (+${bonus} 🏁)` : ""}`);
         setPhase("aus");
         return;
       }

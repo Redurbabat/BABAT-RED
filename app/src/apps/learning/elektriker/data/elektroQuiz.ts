@@ -181,6 +181,22 @@ export const ELEKTRO_QUIZ: Record<string, ElUebung[]> = {
     { frage: "Was gehört zur Persönlichen Schutzausrüstung (PSA) bei Elektroarbeiten?", antworten: ["Flipflops und Sonnenbrille", "Je nach Arbeit: isolierendes Werkzeug, Schutzbrille, ggf. isolierende Handschuhe/Matte", "Nur ein Helm", "PSA braucht es nie"], richtig: 1, erkl: "Die PSA richtet sich nach Gefährdungsbeurteilung — isoliertes Werkzeug (1000 V) ist die Basis." },
     { frage: "Vor Arbeitsbeginn an einer Anlage steht IMMER …", antworten: ["das Anwenden der 5 Sicherheitsregeln", "das Entfernen des PE", "ein Foto für Social Media", "das Überbrücken des FI"], richtig: 0, erkl: "Keine Arbeit unter Spannung (Ausnahmen streng geregelt) — die 5 Regeln sind der Standard-Einstieg in jede Arbeit." },
   ],
+  // 📐 Fachzeichnen MOE EFZ (Nutzer-Auftrag 2026-07-10) — eigenformulierte
+  // Fragen zu Normen-/Berufswissen (Schemas, Kennbuchstaben, Symbole).
+  fachzeichnen: [
+    { frage: "In welchem Zustand zeichnet man Betriebsmittel in ein Schema?", antworten: ["Im eingeschalteten Betriebszustand", "Spannungslos und unbetätigt", "In beliebigem Zustand", "Immer halb betätigt"], richtig: 1, erkl: "Grundregel Schemazeichnen: alles spannungslos und unbetätigt darstellen — nur so ist das Schema eindeutig lesbar." },
+    { frage: "Welcher Kennbuchstabe steht nach IEC 81346-2 für ein Relais oder Schütz?", antworten: ["Q", "S", "K", "M"], richtig: 2, erkl: "K = Signalverarbeitung (Relais, Hilfsschütz, Zeitrelais). Q = Leistungsschalten, S = Taster/Steuerschalter, M = Motor." },
+    { frage: "Welcher Kennbuchstabe steht für eine Leuchte?", antworten: ["E", "L", "P", "B"], richtig: 0, erkl: "E = Licht/Wärme (Lampe, Leuchte, Heizkörper). P wäre ein Anzeigegerät (Signallampe, Messinstrument), B ein Sensor." },
+    { frage: "Welche Endziffern kennzeichnen einen Schliesser (NO)?", antworten: ["1-2", "3-4", "5-6", "A1-A2"], richtig: 1, erkl: "Schliesser enden auf 3-4, Öffner auf 1-2; A1/A2 sind die Spulenanschlüsse." },
+    { frage: "Welches CH-Schalter-Schema ist die Wechselschaltung?", antworten: ["Schema 1", "Schema 2", "Schema 3", "Schema 6"], richtig: 2, erkl: "Schema 3 = Wechselschaltung (2 Schaltstellen). Schema 6 = Kreuzschaltung, Schema 1 = Serie, Schema 2 = Gruppe." },
+    { frage: "Ab wie vielen Schaltstellen brauchst du eine Kreuzschaltung (Schema 6)?", antworten: ["Ab 2", "Ab 3", "Ab 4", "Ab 5"], richtig: 1, erkl: "Ab 3 Schaltstellen: aussen 2 Wechselschalter, jede weitere Stelle dazwischen ist ein Kreuzschalter." },
+    { frage: "Wo wird eine Kontrolllampe angeschlossen?", antworten: ["Parallel zum Schalter", "In Serie zur Sicherung", "Parallel zum Verbraucher", "Zwischen N und PE"], richtig: 2, erkl: "Kontrolllampe = parallel zum Verbraucher (brennt, wenn er läuft). Die Orientierungslampe sitzt parallel zum Schalter und brennt bei AUS." },
+    { frage: "Wie heissen die Verbindungsdrähte zwischen zwei Wechselschaltern?", antworten: ["Steuerdrähte", "Korrespondierende", "Tasterdrähte", "Nullleiter"], richtig: 1, erkl: "Die zwei Adern zwischen den Wechselschaltern heissen Korrespondierende (Kürzel K in Drahtzahl-Angaben)." },
+    { frage: "Mit welchem Schema liest du die FUNKTION einer Steuerung am besten?", antworten: ["Stromlaufschema", "Wirkschaltschema", "Anschlussschema", "Installationsplan"], richtig: 0, erkl: "Das Stromlaufschema (aufgelöste Darstellung, Strompfade senkrecht) ist fürs Funktionslesen gemacht; verdrahtet wird nach dem Wirkschaltschema." },
+    { frage: "Was macht ein Stromstossschalter (Schrittschalter) bei jedem Tasterimpuls?", antworten: ["Er dimmt die Lampe", "Er wechselt den Zustand EIN↔AUS", "Er schaltet nur ein", "Er löst die Sicherung aus"], richtig: 1, erkl: "Jeder Impuls kippt den Zustand — ideal, wenn viele Taststellen dieselbe Beleuchtung schalten sollen." },
+    { frage: "Wie verhält sich ein rückfallverzögertes Zeitrelais?", antworten: ["Zieht verzögert an, fällt sofort ab", "Zieht sofort an, fällt verzögert ab", "Schaltet nie ab", "Blinkt im Takt"], richtig: 1, erkl: "Rückfall-/abfallverzögert: Kontakte schalten beim Einschalten sofort und fallen nach dem Abschalten erst nach der eingestellten Zeit zurück (z. B. WC-Nachlüftung)." },
+    { frage: "In welchem Massstab sind Installationspläne im Wohnungsbau üblich?", antworten: ["1:10", "1:50", "1:200", "2:1"], richtig: 1, erkl: "Installationspläne werden in den Gebäudegrundriss eingetragen — üblich ist der Massstab 1:50 mit Symbolen nach Electrosuisse." },
+  ],
 };
 
 /** Anzahl aller Quiz-Fragen (Selbstkontrolle: 14 Themen × 10 = 140). */

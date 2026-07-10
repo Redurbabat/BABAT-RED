@@ -4,6 +4,7 @@ import { EL_THEMEN } from "../elektriker/data/elektrikerData";
 import { ELEKTRO_QUIZ } from "../elektriker/data/elektroQuiz";
 import type { ElUebung } from "../elektriker/data/elektrikerData";
 import { elektroXp, merkeBestwert } from "../schaltsim/services/SchaltSimService";
+import { holeTagesBonus, merkeArenaLauf } from "./services/ArenaVerlauf";
 
 /* ============================================================
  * 👾 BOSS-RUSH — die 14 Elektro-Themen als Gegner (Block 5).
@@ -23,6 +24,9 @@ interface Kampf {
   fragen: ElUebung[];
   frageIndex: number;
   besiegte: number;
+  /** 📜 Für Verlauf/Genauigkeit (Arena-Ausbau). */
+  richtigAnz: number;
+  falschAnz: number;
 }
 
 function mischen<T>(arr: T[]): T[] {
@@ -34,7 +38,7 @@ function mischen<T>(arr: T[]): T[] {
   return a;
 }
 
-function neuerKampf(bossIndex: number, besiegte: number, spielerHp: number): Kampf {
+function neuerKampf(bossIndex: number, besiegte: number, spielerHp: number, richtigAnz = 0, falschAnz = 0): Kampf {
   const thema = EL_THEMEN[bossIndex];
   return {
     bossIndex,
@@ -43,6 +47,8 @@ function neuerKampf(bossIndex: number, besiegte: number, spielerHp: number): Kam
     fragen: mischen(ELEKTRO_QUIZ[thema.id] || [thema.uebung]),
     frageIndex: 0,
     besiegte,
+    richtigAnz,
+    falschAnz,
   };
 }
 
@@ -89,9 +95,9 @@ export function BossRush({ onZurueck, showToast }: { onZurueck: () => void; show
     return () => cancelAnimationFrame(raf);
   }, [phase, boss]);
 
-  const starte = () => {
+  const starte = (startIndex = 0) => {
     beendetRef.current = false;
-    setKampf(neuerKampf(0, 0, SPIELER_HP));
+    setKampf(neuerKampf(startIndex, startIndex, SPIELER_HP));
     setGewaehlt(null);
     setPhase("kampf");
   };
@@ -99,10 +105,12 @@ export function BossRush({ onZurueck, showToast }: { onZurueck: () => void; show
   const beende = (k: Kampf, sieg: boolean) => {
     if (beendetRef.current) return;
     beendetRef.current = true;
-    const xp = k.besiegte * 8 + (sieg ? 20 : 0);
+    const bonus = holeTagesBonus(); // 🏁 erster Arena-Lauf des Tages
+    const xp = k.besiegte * 8 + (sieg ? 20 : 0) + bonus;
     if (xp > 0) update(elektroXp(xp, k.besiegte * 2));
     update(merkeBestwert("bossBest", k.besiegte));
-    showToast(sieg ? `🏆 Alle 14 Bosse besiegt — +${xp} XP!` : `👾 ${k.besiegte} Bosse besiegt — +${xp} XP`);
+    merkeArenaLauf({ modus: "boss", punkte: k.besiegte, richtig: k.richtigAnz, falsch: k.falschAnz });
+    showToast(sieg ? `🏆 Alle ${EL_THEMEN.length} Bosse besiegt — +${xp} XP!` : `👾 ${k.besiegte} Bosse besiegt — +${xp} XP${bonus ? ` (+${bonus} 🏁)` : ""}`);
     setPhase(sieg ? "sieg" : "aus");
   };
 
@@ -118,13 +126,20 @@ export function BossRush({ onZurueck, showToast }: { onZurueck: () => void; show
         if (!k) return k;
         const neu = { ...k };
         if (richtig) {
+          neu.richtigAnz += 1;
           neu.bossHp -= 1;
           if (neu.bossHp <= 0) {
             neu.besiegte += 1;
+            // 💚 Ausdauer-Bonus: alle 5 besiegten Bosse ein Herz zurück (max 3).
+            if (neu.besiegte % 5 === 0 && neu.spielerHp < SPIELER_HP) {
+              neu.spielerHp += 1;
+              showToast("💚 5 Bosse in Folge — ein Herz zurück!");
+            }
             if (neu.bossIndex + 1 >= EL_THEMEN.length) { beende(neu, true); return neu; }
-            return neuerKampf(neu.bossIndex + 1, neu.besiegte, neu.spielerHp);
+            return neuerKampf(neu.bossIndex + 1, neu.besiegte, neu.spielerHp, neu.richtigAnz, neu.falschAnz);
           }
         } else {
+          neu.falschAnz += 1;
           neu.spielerHp -= 1;
           if (neu.spielerHp <= 0) { beende(neu, false); return neu; }
         }
@@ -134,6 +149,19 @@ export function BossRush({ onZurueck, showToast }: { onZurueck: () => void; show
     }, richtig ? 700 : 2400);
   };
 
+  // ⌨️ Antworten per Taste 1–4 (Arena-Ausbau) — nicht beim Tippen in Feldern.
+  useEffect(() => {
+    if (phase !== "kampf") return;
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      const nr = Number(e.key);
+      if (nr >= 1 && nr <= 4) antworte(nr - 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   if (phase === "bereit" || phase === "sieg" || phase === "aus") {
     return (
       <div>
@@ -141,26 +169,30 @@ export function BossRush({ onZurueck, showToast }: { onZurueck: () => void; show
         <h2 style={{ margin: "10px 0 8px" }}>👾 Boss-Rush</h2>
         {phase === "sieg" && (
           <div style={{ padding: 14, borderRadius: 10, background: "rgba(63,185,80,.18)", marginBottom: 10 }} data-e2e="boss-sieg">
-            🏆 <strong>ALLE 14 THEMEN-BOSSE BESIEGT!</strong> Du bist bereit für die Prüfung.
+            🏆 <strong>ALLE {EL_THEMEN.length} THEMEN-BOSSE BESIEGT!</strong> Du bist bereit für die Prüfung.
           </div>
         )}
         {phase === "aus" && kampf && (
           <div style={{ padding: 14, borderRadius: 10, background: "rgba(245,158,11,.16)", marginBottom: 10 }}>
-            💀 Bei Boss {kampf.besiegte + 1} ({EL_THEMEN[kampf.bossIndex].titel}) erwischt — {kampf.besiegte}/14 besiegt.
+            💀 Bei Boss {kampf.besiegte + 1} ({EL_THEMEN[kampf.bossIndex].titel}) erwischt — {kampf.besiegte}/{EL_THEMEN.length} besiegt.
           </div>
         )}
         <div style={{ marginBottom: 10, fontSize: 14, color: "var(--muted-c)" }}>
-          14 Bosse — einer je Elektrotechnik-Thema. Jede richtige Antwort ist ein Treffer (3 nötig),
+          {EL_THEMEN.length} Bosse — einer je Thema (inkl. 📐 Fachzeichnen). Jede richtige Antwort ist ein Treffer (3 nötig),
           jede falsche kostet dich ein Herz (3 für den ganzen Lauf!).
         </div>
-        <button onClick={starte} style={{ fontWeight: 700, fontSize: 16 }} data-e2e="boss-start">
+        <button onClick={() => starte(0)} style={{ fontWeight: 700, fontSize: 16 }} data-e2e="boss-start">
           {phase === "bereit" ? "▶ Kampf beginnen" : "🔄 Neuer Versuch"}
         </button>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 12 }}>
+        <div style={{ marginTop: 12, fontSize: 12, color: "var(--muted-c)" }}>
+          👾 Boss-Training: tippe einen Boss an, um direkt bei ihm zu starten.
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }} data-e2e="boss-auswahl">
           {EL_THEMEN.map((t, i) => (
-            <span key={t.id} style={{ fontSize: 12, padding: "3px 8px", borderRadius: 999, border: "1px solid var(--border-c)", opacity: phase !== "bereit" && kampf && i < kampf.besiegte ? 1 : 0.55 }}>
+            <button key={t.id} onClick={() => starte(i)} title={`Direkt bei ${t.titel} starten`}
+              style={{ fontSize: 12, padding: "3px 8px", borderRadius: 999, border: "1px solid var(--border-c)", opacity: phase !== "bereit" && kampf && i < kampf.besiegte ? 1 : 0.7, cursor: "pointer" }}>
               {phase !== "bereit" && kampf && i < kampf.besiegte ? "✅" : t.ico} {t.titel}
-            </span>
+            </button>
           ))}
         </div>
       </div>
@@ -181,7 +213,7 @@ export function BossRush({ onZurueck, showToast }: { onZurueck: () => void; show
         }
       `}</style>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "10px 0 4px", fontSize: 14 }}>
-        <span>Boss {kampf.besiegte + 1}/14</span>
+        <span>Boss {kampf.besiegte + 1}/{EL_THEMEN.length}</span>
         <span>Du: {"❤️".repeat(kampf.spielerHp)}{"🖤".repeat(SPIELER_HP - kampf.spielerHp)}</span>
       </div>
 
@@ -209,7 +241,7 @@ export function BossRush({ onZurueck, showToast }: { onZurueck: () => void; show
           if (zeige && i === gewaehlt && i !== frage.richtig) stil.borderColor = "#ef4444";
           return (
             <button key={i} disabled={zeige} style={stil} onClick={() => antworte(i)}>
-              {a}
+              <span style={{ opacity: 0.5, marginRight: 6 }}>{i + 1}</span>{a}
             </button>
           );
         })}

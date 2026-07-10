@@ -91,7 +91,7 @@ export function markiereFehlerGeloest(aufgabeId: string) {
 }
 
 /** Quiz-/Spiel-Bestwerte (nur verbessern, nie verschlechtern). */
-export function merkeBestwert(feld: "zeichenBest" | "farbenBest" | "runnerBest" | "bossBest", wert: number) {
+export function merkeBestwert(feld: "zeichenBest" | "farbenBest" | "runnerBest" | "bossBest" | "blitzBest", wert: number) {
   return (db: DB) => {
     const s = simInPlace(db);
     if ((s[feld] ?? 0) >= wert) return;

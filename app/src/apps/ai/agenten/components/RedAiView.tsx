@@ -2,8 +2,9 @@ import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { dbStore } from "../../../../database/store";
-import { AGENTS, findAgent, type RedAgent } from "../data/agents";
+import { AGENTS, findAgent, gruppiereAgenten, type RedAgent } from "../data/agents";
 import { leseAgenten, mitAnpassung } from "../services/AgentConfigService";
+import { KlappGruppe } from "../../../../components/standard/KlappGruppe";
 import { baueSystemPrompt, chatMitAgent, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
 import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
 import { leseRedOs, neueNotiz, ros, offeneAufgaben } from "../../../brain/wissen/services/WissenService";
@@ -68,30 +69,41 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
         </div>
       </section>
 
-      {/* Agenten-Raster */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 10, marginBottom: 16 }}>
-        {leseAgenten(db).map((a) => {
-          // 🏷 Auto-Titel (500er #384): erste Nutzer-Frage des Chats, gekürzt —
-          // rein abgeleitet, kein neues Schema-Feld.
-          const erste = r.chats.find((c) => c.agentId === a.id)?.nachrichten.find((n) => n.rolle === "user")?.text;
-          return (
-            <div
-              key={a.id}
-              className="glass"
-              onClick={() => setAgentId(a.id)}
-              style={{ ...panel, cursor: "pointer", borderTop: `2px solid ${a.farbe}` }}
-            >
-              <div style={{ fontSize: 22 }}>{a.emoji}</div>
-              <div style={{ fontWeight: 650, margin: "4px 0 2px" }}>{a.name}</div>
-              <div style={{ fontSize: 12, color: "var(--muted-c)", lineHeight: 1.45 }}>{a.rolle.split(".")[0]}.</div>
-              {erste && (
-                <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 4, opacity: 0.85, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  💬 „{erste.slice(0, 42)}{erste.length > 42 ? "…" : ""}"
+      {/* Agenten-Raster — gruppiert (Apple/Notion-Prinzip): Kern immer offen,
+          Fachgruppen zeigen 2–3, Rest hinter „Weitere…". Skaliert auf 50+. */}
+      <div style={{ marginBottom: 16 }}>
+        {gruppiereAgenten(leseAgenten(db)).map(({ gruppe, mitglieder }) => (
+          <KlappGruppe
+            key={gruppe.id}
+            id={`agenten.${gruppe.id}`}
+            titel={gruppe.titel}
+            sichtbar={gruppe.sichtbar}
+            weitereLabel={`Weitere ${gruppe.titel.replace(/^\S+\s/, "")}-Agenten`}
+            rasterKlasse="klapp-raster-agenten"
+            kinder={mitglieder.map((a) => {
+              // 🏷 Auto-Titel (500er #384): erste Nutzer-Frage des Chats, gekürzt —
+              // rein abgeleitet, kein neues Schema-Feld.
+              const erste = r.chats.find((c) => c.agentId === a.id)?.nachrichten.find((n) => n.rolle === "user")?.text;
+              return (
+                <div
+                  key={a.id}
+                  className="glass"
+                  onClick={() => setAgentId(a.id)}
+                  style={{ ...panel, cursor: "pointer", borderTop: `2px solid ${a.farbe}` }}
+                >
+                  <div style={{ fontSize: 22 }}>{a.emoji}</div>
+                  <div style={{ fontWeight: 650, margin: "4px 0 2px" }}>{a.name}</div>
+                  <div style={{ fontSize: 12, color: "var(--muted-c)", lineHeight: 1.45 }}>{a.rolle.split(".")[0]}.</div>
+                  {erste && (
+                    <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 4, opacity: 0.85, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      💬 „{erste.slice(0, 42)}{erste.length > 42 ? "…" : ""}"
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          );
-        })}
+              );
+            })}
+          />
+        ))}
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14 }}>

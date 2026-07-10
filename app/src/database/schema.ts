@@ -649,6 +649,8 @@ export interface SchaltSimState {
   farbenBest?: number;
   runnerBest?: number;
   bossBest?: number;
+  /** ⚡ VOLT-Arena Blitz-Modus (60-s-Quiz) — Bestwert, additiv. */
+  blitzBest?: number;
 }
 
 /* ===== 🕸 RED Lexis Lern-Graph ===== */

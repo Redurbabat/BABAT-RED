@@ -25,18 +25,25 @@ const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "dashboard", label: "Übersicht", ico: "🧭" },
   { id: "karte", label: "Karte", ico: "🗺️" },
   { id: "transit", label: "ÖV & Linien", ico: "🚊" },
-  { id: "station", label: "Basel SBB", ico: "🚉" },
   { id: "route", label: "Route planen", ico: "🧭" },
   { id: "routen", label: "Health Routes", ico: "❤️" },
+  { id: "station", label: "Basel SBB", ico: "🚉" },
   { id: "orte", label: "Orte", ico: "📍" },
   { id: "laeden", label: "Läden", ico: "🛒" },
   { id: "schweiz", label: "Schweiz", ico: "🇨🇭" },
 ];
 
+/* 📁 Apple/Notion-Prinzip (Nutzer-Entscheid): die 5 wichtigsten Karten offen,
+ * der Rest hinter „▼ Weitere Karten (n)" — Zustand wird gemerkt. */
+const SICHTBARE_KARTEN = 5;
+
 export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
   const [db, update] = useDB();
   const liveDaten = leseAtlas(db).liveDaten;
   const [bereich, setBereich] = useState<AtlasBereich>("dashboard");
+  const [mehrKarten, setMehrKarten] = useState(() => {
+    try { return localStorage.getItem("redOs.klapp.atlas.mehr") === "1"; } catch { return false; }
+  });
   const [stationId, setStationId] = useState("bs_bahnhofsbb");
   const [liveStationName, setLiveStationName] = useState<string | null>(null);
   const [linieNr, setLinieNr] = useState<string>("8");
@@ -67,7 +74,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
     <div className="atlas-shell">
       <aside className="atlas-sidebar" aria-label="RED Atlas Bereiche">
         <p className="atlas-sidebar-titel">🗺️ RED Atlas</p>
-        {BEREICHE.map((b) => (
+        {BEREICHE.slice(0, SICHTBARE_KARTEN).map((b) => (
           <button
             key={b.id}
             className={`atlas-nav-btn${bereich === b.id ? " active" : ""}`}
@@ -76,6 +83,26 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
             <span aria-hidden="true">{b.ico}</span> {b.label}
           </button>
         ))}
+        {(mehrKarten || BEREICHE.slice(SICHTBARE_KARTEN).some((b) => b.id === bereich)) &&
+          BEREICHE.slice(SICHTBARE_KARTEN).map((b) => (
+            <button
+              key={b.id}
+              className={`atlas-nav-btn${bereich === b.id ? " active" : ""}`}
+              onClick={() => setBereich(b.id)}
+            >
+              <span aria-hidden="true">{b.ico}</span> {b.label}
+            </button>
+          ))}
+        <button
+          className="klapp-weitere"
+          aria-expanded={mehrKarten}
+          onClick={() => {
+            setMehrKarten(!mehrKarten);
+            try { localStorage.setItem("redOs.klapp.atlas.mehr", mehrKarten ? "0" : "1"); } catch { /* egal */ }
+          }}
+        >
+          {mehrKarten ? "▲ Weniger anzeigen" : `▼ Weitere Karten (${BEREICHE.length - SICHTBARE_KARTEN})`}
+        </button>
         <button
           className={`atlas-layer-chip${liveDaten ? " active" : ""}`}
           style={{ marginTop: 8 }}

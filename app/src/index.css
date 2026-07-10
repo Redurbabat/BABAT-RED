@@ -2573,6 +2573,59 @@ html[data-ecken="eckig"] .red-space-item { border-radius: 6px; }
 .dash-widgets.ist-dicht .wow-stat,
 .dash-widgets.ist-dicht .wow-card { padding: 12px; }
 
+/* 📁 KlappGruppe — aufgeräumte Gruppen (Apple/Notion-Prinzip) */
+.klapp-gruppe { margin-bottom: 18px; }
+.klapp-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 2px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+.klapp-kopf:hover .klapp-titel { opacity: 1; }
+.klapp-pfeil { opacity: 0.55; font-size: 11px; width: 12px; }
+.klapp-titel { opacity: 0.8; }
+.klapp-anzahl {
+  margin-left: auto;
+  font-size: 10.5;
+  font-weight: 600;
+  opacity: 0.45;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+.klapp-liste { display: flex; flex-direction: column; gap: 6px; }
+.klapp-raster-agenten {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+.klapp-weitere {
+  display: block;
+  margin-top: 8px;
+  padding: 6px 12px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+  color: inherit;
+  font-size: 12px;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.klapp-weitere:hover { opacity: 1; background: rgba(255, 255, 255, 0.06); }
+
 /* 🔌 Netzstatus-Chip im Dashboard-Kopf (500er #18) */
 .wow-netz-chip {
   margin-left: 10px;
