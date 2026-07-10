@@ -2860,3 +2860,7 @@ html {
 .atlas-fav-abf { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 55%, transparent); }
 .atlas-fav-abf-titel { background: none; border: none; color: var(--text-c); font-weight: 700; cursor: pointer; padding: 0; font-size: 14px; }
 .atlas-fav-abf-titel:hover { color: var(--accent-c); }
+
+/* Atlas Basel-Karte — Umsteige-Knoten-Namen (W15) */
+.atlas-gl-station-name { font-size: 10px; font-weight: 700; color: #fff; white-space: nowrap; pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.9); }
