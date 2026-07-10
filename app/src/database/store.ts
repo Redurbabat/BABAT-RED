@@ -30,6 +30,12 @@ export function uid(): string {
 
 type Listener = () => void;
 
+/* Scout S-034: Zwei offene Tabs teilen sich denselben localStorage und
+ * überschrieben sich bisher stumm gegenseitig (Last-Write-Wins). Der Kanal
+ * meldet jede Speicherung an die anderen Tabs, die daraufhin frisch laden.
+ * Der Sender empfängt seine eigene Nachricht nicht — keine Schleife. */
+const tabKanal = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("babat-red-db") : null;
+
 class DBStore {
   private state: DB;
   private listeners = new Set<Listener>();
@@ -37,6 +43,23 @@ class DBStore {
   constructor() {
     this.state = createDefaultDB();
     this.load();
+    tabKanal?.addEventListener("message", (e) => {
+      if (e.data === "changed") this.ladeVonAnderemTab();
+    });
+  }
+
+  /** Anderer Tab hat gespeichert → Zustand frisch aus localStorage aufbauen. */
+  private ladeVonAnderemTab() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      const frisch = deepMerge(createDefaultDB(), JSON.parse(raw));
+      heileListen(frisch);
+      this.state = frisch;
+      this.listeners.forEach((l) => l());
+    } catch (e) {
+      console.error("Tab-Sync: Daten beschädigt:", e);
+    }
   }
 
   private load() {
@@ -60,6 +83,7 @@ class DBStore {
   save() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      tabKanal?.postMessage("changed");
     } catch (e) {
       console.error("Speicher voll:", e);
     }

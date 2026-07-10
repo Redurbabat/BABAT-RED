@@ -5,6 +5,7 @@ import { GRAMM } from "../data/grammatik";
 import type { GrammThema } from "../data/grammatik";
 import { lexisBonusXp } from "../services/LexisService";
 import { addNode, refKnoten } from "../../lexisgraph/services/LexisGraphService";
+import { sanitizeHtml } from "../../../../utils/sanitize";
 
 /* 📐 Grammatik-Studio (Migration aus dem alten Bereich „Sprachen").
  * WIEDERVERWENDET die kuratierten GRAMM-Daten (eine Quelle!) und bringt
@@ -62,10 +63,10 @@ export function GrammatikStudio({ showToast }: { showToast: ReturnType<typeof us
         </div>
         {/* Erklärung/Beispiele sind kuratierte statische Daten (kein Nutzer-Input) */}
         <div style={{ padding: 12, borderRadius: 12, background: "var(--panel-2)", lineHeight: 1.6 }}
-          dangerouslySetInnerHTML={{ __html: thema.erkl }} />
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(thema.erkl) }} />
         <div style={{ display: "grid", gap: 4 }}>
           {thema.bsp.map((b, i) => (
-            <div key={i} style={{ fontSize: 14, fontStyle: "italic" }} dangerouslySetInnerHTML={{ __html: "„" + b + "“" }} />
+            <div key={i} style={{ fontSize: 14, fontStyle: "italic" }} dangerouslySetInnerHTML={{ __html: sanitizeHtml("„" + b + "“") }} />
           ))}
         </div>
         <div style={{ display: "grid", gap: 10 }}>

@@ -18,6 +18,9 @@ starteAdaptiveUi()
 if (immersionStufe() >= 3) setzeImmersionStufe(immersionStufe())
 void sichereHeuteAutomatisch()
 starteCloudAutoSync() // ☁️ E2E-Auto-Sync app-weit (Betreiber-Freigabe 2026-07-10)
+// Scout S-032: bittet den Browser, unsere Daten (localStorage+IndexedDB) von der
+// automatischen Speicher-Räumung auszunehmen — für eine Local-First-App essenziell.
+try { void navigator.storage?.persist?.().catch(() => {}) } catch { /* alte Browser */ }
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueKnowledgeDna, type Trend } from "./services/KnowledgeDnaService";
+import { sanitizeHtml } from "../../../utils/sanitize";
 
 /* ============================================================
  * 🧬 RED Knowledge DNA — dein abgeleitetes Denk-Profil.
@@ -36,7 +37,7 @@ export function RedKnowledgeDna({ showToast, onNavigate }: {
         {/* So denkst du */}
         <div className="wow-card" style={{ padding: 16, marginBottom: 14, borderLeft: `3px solid ${AKZENT}` }}>
           <div style={{ fontSize: 11, letterSpacing: 1, opacity: 0.6, marginBottom: 4 }}>SO DENKST DU</div>
-          <div style={{ fontSize: 15, lineHeight: 1.5 }} dangerouslySetInnerHTML={{ __html: fett(dna.zusammenfassung) }} />
+          <div style={{ fontSize: 15, lineHeight: 1.5 }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(fett(dna.zusammenfassung)) }} />
           <div style={{ display: "flex", gap: 14, marginTop: 10, flexWrap: "wrap", fontSize: 12, opacity: 0.7 }}>
             <span>🧠 {dna.gesamt} Notizen</span>
             <span>🔗 {dna.verbindungen} Verbindungen</span>
