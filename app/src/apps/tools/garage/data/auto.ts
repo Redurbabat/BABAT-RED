@@ -14,6 +14,60 @@ const T = (
 
 const RAD = Math.PI / 2;
 
+/* 🖼 Selbst gezeichnete Auto-Illustration (Seitenansicht, kein Foto/Fremdbild). */
+const AUTO_SVG = `
+<defs>
+  <linearGradient id="karo" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f97070"/><stop offset="0.5" stop-color="#e23b3b"/><stop offset="1" stop-color="#a11d1d"/>
+  </linearGradient>
+  <linearGradient id="glas" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#dcefff"/><stop offset="1" stop-color="#7fb0d8"/>
+  </linearGradient>
+  <radialGradient id="reifen" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0.45" stop-color="#2b2b30"/><stop offset="0.75" stop-color="#141417"/><stop offset="1" stop-color="#0a0a0c"/>
+  </radialGradient>
+  <radialGradient id="felge" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#e7ecf2"/><stop offset="1" stop-color="#8a95a3"/>
+  </radialGradient>
+</defs>
+<ellipse cx="200" cy="200" rx="165" ry="16" fill="#000" opacity="0.32"/>
+<path d="M40,158 Q40,140 66,136 L104,132 Q118,102 152,96 L236,95 Q270,100 286,132 L338,140 Q362,146 362,166 L362,180 Q362,188 352,188 L52,188 Q40,188 40,178 Z" fill="url(#karo)" stroke="#7c1414" stroke-width="1.5"/>
+<path d="M126,130 Q150,104 176,103 L226,103 Q252,106 262,130 Z" fill="url(#glas)" stroke="#5b8bb0" stroke-width="1.2"/>
+<line x1="192" y1="104" x2="192" y2="130" stroke="#5b8bb0" stroke-width="2"/>
+<path d="M52,170 L338,170" stroke="#7c1414" stroke-width="1" opacity="0.5"/>
+<rect x="200" y="140" width="2.5" height="44" rx="1" fill="#7c1414" opacity="0.6"/>
+<rect x="176" y="150" width="16" height="4" rx="2" fill="#2b0d0d" opacity="0.7"/>
+<ellipse cx="52" cy="156" rx="9" ry="7" fill="#fff2b0" stroke="#d9b93a" stroke-width="1.2"/>
+<ellipse cx="352" cy="156" rx="7" ry="6" fill="#ff7676" stroke="#b02525" stroke-width="1"/>
+<g>
+  <circle cx="116" cy="188" r="36" fill="url(#reifen)"/>
+  <circle cx="116" cy="188" r="19" fill="url(#felge)"/>
+  <circle cx="116" cy="188" r="5" fill="#5c6473"/>
+  <g stroke="#7c8695" stroke-width="3">
+    <line x1="116" y1="171" x2="116" y2="205"/><line x1="99" y1="188" x2="133" y2="188"/>
+    <line x1="104" y1="176" x2="128" y2="200"/><line x1="128" y1="176" x2="104" y2="200"/>
+  </g>
+</g>
+<g>
+  <circle cx="292" cy="188" r="36" fill="url(#reifen)"/>
+  <circle cx="292" cy="188" r="19" fill="url(#felge)"/>
+  <circle cx="292" cy="188" r="5" fill="#5c6473"/>
+  <g stroke="#7c8695" stroke-width="3">
+    <line x1="292" y1="171" x2="292" y2="205"/><line x1="275" y1="188" x2="309" y2="188"/>
+    <line x1="280" y1="176" x2="304" y2="200"/><line x1="304" y1="176" x2="280" y2="200"/>
+  </g>
+</g>
+<path d="M158,188 Q116,120 74,164" fill="none" stroke="#7c1414" stroke-width="2" opacity="0.35"/>
+`;
+
+const AUTO_POS: Record<string, { x: number; y: number }> = {
+  chassis: { x: 50, y: 68 }, kabine: { x: 48, y: 46 }, motorhaube: { x: 27, y: 55 },
+  motor: { x: 22, y: 62 }, getriebe: { x: 37, y: 70 }, auspuff: { x: 84, y: 76 }, oel: { x: 30, y: 74 },
+  batterie: { x: 24, y: 58 }, licht: { x: 13, y: 65 },
+  "rad-vl": { x: 29, y: 76 }, "rad-vr": { x: 29, y: 84 }, "rad-hl": { x: 73, y: 76 }, "rad-hr": { x: 73, y: 84 },
+  bremsen: { x: 29, y: 70 }, federung: { x: 70, y: 72 },
+};
+
 export function baueAutoModell(): SzeneModell {
   return {
     titel: "RED Garage",
@@ -90,7 +144,9 @@ export function baueAutoModell(): SzeneModell {
         { art: "kugel", masse: { r: 0.06 } },
         "Scheinwerfer, Blinker und Rücklichter — Sicherheit und Kommunikation im Verkehr.",
         [{ label: "Trend", wert: "LED" }], 0.8),
-    ],
+    ].map((t) => ({ ...t, bild: AUTO_POS[t.id] })),
+    bildSvg: AUTO_SVG,
+    bildViewBox: "0 0 400 240",
     hinweis: "RED Garage ist ein schematischer Lern-Explorer — keine Reparaturanleitung.",
   };
 }

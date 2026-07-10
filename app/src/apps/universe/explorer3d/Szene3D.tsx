@@ -3,8 +3,8 @@ import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { glaettung } from "../../../utils/canvas";
-import { baueQuiz, type QuizFrage } from "../../learning/lernen/services/LernenService";
 import type { SzeneModell, SzeneTeil } from "./typen";
+import { TeilPanel } from "./TeilPanel";
 import { lokaleForm } from "./formGeometrie";
 import type { Netz, V3 } from "./formGeometrie";
 
@@ -25,10 +25,11 @@ function hexRgb(hex: string): { r: number; g: number; b: number } {
 
 interface ProjPunkt { teil: SzeneTeil; sx: number; sy: number; scale: number; depth: number; r: number }
 
-export function Szene3D({ modell, onNavigate }: {
+export function Szene3D({ modell, onNavigate, onModus }: {
   modell: SzeneModell;
   showToast?: (m: string) => void;
   onNavigate?: (tab: TabId) => void;
+  onModus?: () => void;
 }) {
   const [db] = useDB();
   const reduce = useReducedMotion();
@@ -244,10 +245,10 @@ export function Szene3D({ modell, onNavigate }: {
 
   return (
     <div>
-      {/* Schichten-Umschalter */}
-      {modell.schichten.length > 1 && (
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-          <span style={{ fontSize: 11, opacity: 0.55, alignSelf: "center" }}>Schichten:</span>
+      {/* Schichten- + Modus-Umschalter */}
+      {(modell.schichten.length > 1 || onModus) && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
+          {modell.schichten.length > 1 && <span style={{ fontSize: 11, opacity: 0.55, alignSelf: "center" }}>Schichten:</span>}
           {modell.schichten.map((s) => {
             const an = !aus.has(s.id);
             return (
@@ -257,6 +258,11 @@ export function Szene3D({ modell, onNavigate }: {
               </button>
             );
           })}
+          {onModus && (
+            <button className="wow-chip" style={{ fontSize: 11.5, marginLeft: "auto" }} onClick={onModus} data-e2e="szene-modus">
+              🖼 Bild-Ansicht
+            </button>
+          )}
         </div>
       )}
 
@@ -268,63 +274,6 @@ export function Szene3D({ modell, onNavigate }: {
 
       {pick && <TeilPanel teil={pick} akzent={akzent} db={db} onClose={() => setPickId(null)} onNavigate={onNavigate} />}
       {modell.hinweis && <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 10 }}>{modell.hinweis}</div>}
-    </div>
-  );
-}
-
-function TeilPanel({ teil, akzent, db, onClose, onNavigate }: {
-  teil: SzeneTeil;
-  akzent: string;
-  db: ReturnType<typeof useDB>[0];
-  onClose: () => void;
-  onNavigate?: (tab: TabId) => void;
-}) {
-  const inhalt = teil.inhalt;
-  return (
-    <div className="wow-card" style={{ padding: 16, marginTop: 12, borderLeft: `3px solid ${teil.farbe}` }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <span style={{ width: 12, height: 12, borderRadius: 999, background: teil.farbe, display: "inline-block" }} />
-        <h2 style={{ margin: 0, fontSize: 18 }}>{teil.label}</h2>
-        <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 12 }} onClick={onClose}>schließen</button>
-      </div>
-      {inhalt?.text && <p style={{ fontSize: 14, opacity: 0.85, whiteSpace: "pre-wrap" }}>{inhalt.text}</p>}
-      {inhalt?.fakten && inhalt.fakten.length > 0 && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "8px 0" }}>
-          {inhalt.fakten.map((f, i) => (
-            <span key={i} className="wow-chip" style={{ fontSize: 12 }}>{f.label}: <b>{f.wert}</b></span>
-          ))}
-        </div>
-      )}
-      {inhalt?.quizFachId !== undefined && <MiniQuiz db={db} fachId={inhalt.quizFachId} akzent={akzent} />}
-      {inhalt?.sprung && onNavigate && (
-        <button className="wow-btn" style={{ fontWeight: 600, marginTop: 8 }} onClick={() => onNavigate(inhalt.sprung!)}>Öffnen →</button>
-      )}
-    </div>
-  );
-}
-
-function MiniQuiz({ db, fachId, akzent }: { db: ReturnType<typeof useDB>[0]; fachId: string | null; akzent: string }) {
-  const quiz = useMemo<QuizFrage[]>(() => baueQuiz(db.flashcards || [], fachId, 1), [db, fachId]);
-  const [gewaehlt, setGewaehlt] = useState<number | null>(null);
-  if (!quiz.length) return null;
-  const f = quiz[0];
-  return (
-    <div style={{ marginTop: 10, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
-      <div style={{ fontSize: 11, opacity: 0.6, marginBottom: 6 }}>🧠 Kurzes Quiz</div>
-      <div style={{ fontWeight: 600, marginBottom: 8 }}>{f.frage}</div>
-      <div style={{ display: "grid", gap: 6 }}>
-        {f.optionen.map((o, i) => {
-          const richtig = gewaehlt !== null && i === f.richtig;
-          const falsch = gewaehlt === i && i !== f.richtig;
-          return (
-            <button key={i} onClick={() => gewaehlt === null && setGewaehlt(i)} disabled={gewaehlt !== null}
-              style={{ textAlign: "left", padding: "8px 10px", fontSize: 13, borderColor: richtig ? "#4ade80" : falsch ? "#f87171" : akzent + "55",
-                background: richtig ? "#4ade8022" : falsch ? "#f8717122" : "transparent" }}>
-              {richtig ? "✓ " : falsch ? "✗ " : ""}{o}
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }

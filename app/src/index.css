@@ -2902,3 +2902,12 @@ html {
 @media (prefers-reduced-motion: reduce) {
   #red-sw-update { animation: none; }
 }
+
+/* 🖼 Explorer Bild-Modus — Hotspot-Puls (500er/Nutzer-Auftrag echte Bilder). */
+@keyframes bildpuls {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255,255,255,0.10), 0 2px 8px rgba(0,0,0,0.5); }
+  50% { box-shadow: 0 0 0 7px rgba(255,255,255,0.04), 0 2px 10px rgba(0,0,0,0.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-e2e="bild-hotspot"] { animation: none !important; }
+}
