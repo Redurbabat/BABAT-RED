@@ -167,6 +167,18 @@ async function main() {
   await pg.waitForTimeout(400);
   check(await pg.locator('[data-e2e="offline-banner"]').count() === 0, "W9 #464: Offline-Banner verschwindet online");
 
+  /* ===== TQ-N-W12: Design-Feinschliff ===== */
+  const fxTok = await pg.evaluate(() => {
+    const card = document.querySelector(".wow-card");
+    const chip = document.querySelector(".wow-chip");
+    return {
+      card: card ? getComputedStyle(card).transitionDuration : "",
+      chip: chip ? getComputedStyle(chip).transitionDuration : "",
+    };
+  });
+  check(/0\.2s|200ms/.test(fxTok.chip), "N-W12 #71: --fx-dur-Token wirkt auf Chip-Übergang (0.2s)");
+  check(/0\.2s|200ms/.test(fxTok.card), "N-W12 #77: wow-card hat konsistenten Übergang");
+
   // W9 #461: Pfeiltasten bewegen Fokus im Lern-Graph-Raster
   await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });
   await pg.waitForTimeout(500);

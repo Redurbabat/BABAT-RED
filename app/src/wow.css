@@ -18,6 +18,18 @@
   --wow-muted: #aab4c4;
   --wow-radius: 22px;
   --wow-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9), 0 2px 0 rgba(255, 255, 255, 0.05) inset;
+  /* neu #71: EIN Übergangs-Token für konsistente UI-Übergänge (150–250 ms). */
+  --fx-dur: 200ms;
+  --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* neu #71/#77: konsistente Karten-/Chip-Übergänge + dezenter Karten-Hover.
+ * prefers-reduced-motion schaltet sie global aus. */
+@media (prefers-reduced-motion: no-preference) {
+  .wow-card { transition: transform var(--fx-dur) var(--fx-ease), box-shadow var(--fx-dur) var(--fx-ease), border-color var(--fx-dur) var(--fx-ease); }
+  button.wow-card:hover, a.wow-card:hover, .wow-card[role="button"]:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--wow-accent) 40%, var(--wow-stroke));
+  }
 }
 
 /* ---------- Aurora-Hintergrund ---------- */
@@ -277,7 +289,7 @@
 .wow-chip {
   border: 1px solid var(--wow-stroke); border-radius: 999px; padding: 7px 14px;
   font-size: 13px; font-weight: 600; cursor: pointer; color: var(--wow-ink);
-  background: rgba(255, 255, 255, 0.05); transition: all 0.15s ease;
+  background: rgba(255, 255, 255, 0.05); transition: all var(--fx-dur, 200ms) var(--fx-ease, ease);
 }
 .wow-chip.active { background: linear-gradient(120deg, var(--wow-accent), var(--wow-accent-2)); color: #08101c; border-color: transparent; }
 

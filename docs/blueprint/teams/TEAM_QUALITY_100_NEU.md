@@ -93,16 +93,16 @@
 70. ⚡ Doppel-Tap-Zoom unterdrücken wo störend (touch-action) ✅ TQ-N-W10 (touch-action: manipulation auf Bedien-Elementen; Pinch-Zoom bleibt)
 
 ## H · Design-Feinschliff [71–80]
-71. ⚡ Übergänge vereinheitlichen via `--fx-dur`-Variable
+71. ⚡ Übergänge vereinheitlichen via `--fx-dur`-Variable ✅ TQ-N-W12 (--fx-dur/--fx-ease-Token, auf Chip+Card)
 72. 🏗 Skeleton-Loader statt Spinner (ViewLoader)
 73. ⚡ EmptyState-Komponente konsequent nutzen
 74. ⚡ Toast: Icon je Typ (Erfolg/Warnung/Info)
 75. ⚡ Scrollbar-Styling dezent + konsistent ✅ TQ-N-W6 existiert (index.css: scrollbar-width thin + ::-webkit-scrollbar)
-76. ⚡ Radien global via `--radius`
-77. ⚡ Karten-Hover-States konsistent
+76. ⚡ Radien global via `--radius` ✅ TQ-N-W12 existiert (--wow-radius auf allen Karten)
+77. ⚡ Karten-Hover-States konsistent ✅ TQ-N-W12 (dezenter translateY+Akzent-Rand auf klickbaren Karten, reduced-motion-safe)
 78. ⚡ Fokus-/Aktiv-Ring einheitliche Akzentfarbe ✅ TQ-N-W6 existiert (index.css: focus-visible-Block für alle interaktiven Elemente, var(--accent-c))
 79. ⚡ Spacing-Skala angleichen (4/8/12/16)
-80. ⚡ Karten-Schatten dezent + konsistent
+80. ⚡ Karten-Schatten dezent + konsistent ✅ TQ-N-W12 existiert (--wow-shadow-Token auf allen Karten)
 
 ## I · Robustheit & Bug-Härtung [81–90]
 81. 🏗 ErrorBoundary je Welt-Canvas
