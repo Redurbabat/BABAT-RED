@@ -46,6 +46,15 @@ export function RedSprachreport({ onNavigate }: {
           </div>
         </div>
 
+        {stats.gesamt === 0 ? (
+          <div className="wow-card" style={{ padding: 24, textAlign: "center", display: "grid", gap: 10, justifyItems: "center" }} data-e2e="report-leer">
+            <span style={{ fontSize: 34 }} aria-hidden="true">📊</span>
+            <strong>Noch kein Sprach-Fortschritt</strong>
+            <p style={{ opacity: 0.7, fontSize: 13, margin: 0 }}>Lerne in RED Lexis erste Wörter — dann füllt sich hier dein Wochenreport (Streak, Themen, Ziele).</p>
+            <button className="wow-btn" onClick={() => onNavigate("lexis")}>🗣 In RED Lexis starten</button>
+          </div>
+        ) : (
+        <>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10, marginBottom: 16 }}>
           {kachel("📚", stats.gelernt, "gelernt", "#67e8f9")}
           {kachel("💪", stats.aktiv, "sitzt gut", "#4ade80")}
@@ -88,6 +97,8 @@ export function RedSprachreport({ onNavigate }: {
             </div>
           )}
         </div>
+        </>
+        )}
       </div>
     </div>
   );
