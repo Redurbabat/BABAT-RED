@@ -51,12 +51,12 @@
 - AT-031 ✅ W5 · Flaggen-Quiz-Modus (🚩 Nur Flaggen im Welt-Quiz).
 - AT-032 ▢ · Hauptstadt→Land- und Land→Hauptstadt-Richtungen wählbar.
 - AT-033 ▢ · Kontinent-Lernpfad (erst Europa meistern, dann …).
-- AT-034 ▢ · Lernkarten ins SRS übernehmen (FSRS/sm2) — Anbindung an Recall.
+- AT-034 ✅ W8 · Lernkarten ins Training übernehmen (db.flashcards, dedup-sicher → SM-2/FSRS).
 - AT-035 ▢ · Länder-Steckbrief als Notiz merken (Anbindung an Brain/Wissen).
 - AT-036 ▢ · Nachbarländer-Kette lernen (Landgrenzen-Graph).
 - AT-037 ✅ W5 · Ranglisten-Panel (Top 10 Bevölkerung/BIP) im Entdecken-Tab.
 - AT-038 ▢ · Sprachen/Währung je Land (zusätzliche kuratierte Fakten).
-- AT-039 ▢ · Tages-Land (Land des Tages, Tag-des-Jahres-Rotation).
+- AT-039 ✅ W8 · Land des Tages (Tag-des-Jahres-Rotation, im Entdecken-Tab).
 - AT-040 ✅ W5 · Reise-Wunschliste (✈️ Will ich besuchen + Entdecken-Tab).
 
 ## Weitere 60 (Kurzfassung, Wellen 5+)

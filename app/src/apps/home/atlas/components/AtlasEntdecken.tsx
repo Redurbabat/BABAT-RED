@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
-import { findeLand, flaggeEmoji, formatEinwohner, leseWelt, rangliste, toggleWunsch, type RangFeld } from "../services/WeltService";
+import { findeLand, flaggeEmoji, formatEinwohner, landDesTages, leseWelt, rangliste, toggleWunsch, type RangFeld } from "../services/WeltService";
 
 /* ============================================================
  * RED Atlas — Entdecken: Ranglisten (rein abgeleitet) +
@@ -19,10 +19,21 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
   const liste = useMemo(() => rangliste(feld, 10), [feld]);
   const aktiv = RANG.find((r) => r.feld === feld)!;
   const wunschLaender = welt.wunsch.map((iso3) => findeLand(iso3)).filter(Boolean);
+  const heute = useMemo(() => landDesTages(), []);
 
   return (
     <div className="atlas-entdecken">
       <h2 className="atlas-land-name">🏆 Entdecken</h2>
+
+      <button className="atlas-tagesland" onClick={() => onLand(heute.iso3)} data-e2e="atlas-tagesland">
+        <span className="atlas-tagesland-flagge">{flaggeEmoji(heute.iso2)}</span>
+        <div>
+          <p className="atlas-tagesland-label">🗓️ Land des Tages</p>
+          <p className="atlas-tagesland-name">{heute.name}</p>
+          <p className="red-muted" style={{ margin: 0, fontSize: 13 }}>{heute.hauptstadt} · {heute.kontinent} · {formatEinwohner(heute.einwohner)}</p>
+        </div>
+        <span className="atlas-tagesland-pfeil">→</span>
+      </button>
 
       <section className="atlas-land-block">
         <h3>Top 10 — {aktiv.label}</h3>

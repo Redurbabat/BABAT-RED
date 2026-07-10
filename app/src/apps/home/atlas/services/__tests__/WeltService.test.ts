@@ -8,6 +8,7 @@ import {
   findeLand,
   flaggeEmoji,
   formatEinwohner,
+  landDesTages,
   leseWelt,
   markiereBesucht,
   rangliste,
@@ -133,6 +134,16 @@ describe("WeltService — Ranglisten & Flaggen-Quiz", () => {
     const q = baueLaenderQuiz(6, undefined, 5, "flagge");
     expect(q.length).toBe(6);
     expect(q.every((f) => f.art === "flagge")).toBe(true);
+  });
+
+  it("landDesTages ist deterministisch pro Tag und hat eine Hauptstadt", () => {
+    const d = new Date(2026, 6, 10);
+    const a = landDesTages(d);
+    const b = landDesTages(new Date(2026, 6, 10));
+    expect(a.iso3).toBe(b.iso3);
+    expect(a.hauptstadt).toBeTruthy();
+    // anderer Tag → i.d.R. anderes Land (zumindest kein Fehler)
+    expect(landDesTages(new Date(2026, 6, 11)).iso3).toBeTruthy();
   });
 
   it("distanzKm Schweiz↔Japan ist plausibel (~9700 km) und symmetrisch", () => {

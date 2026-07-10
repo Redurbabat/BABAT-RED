@@ -97,6 +97,14 @@ export function toggleWunsch(iso3: string) {
   };
 }
 
+/* ---- Land des Tages (deterministisch, Tag-des-Jahres) ---- */
+export function landDesTages(datum = new Date()): WeltLand {
+  const mitHs = WELT_LAENDER.filter((l) => l.hauptstadt);
+  const tag = Math.floor((datum.getTime() - new Date(datum.getFullYear(), 0, 0).getTime()) / 86400000);
+  const idx = (datum.getFullYear() * 7 + tag * 13) % mitHs.length;
+  return mitHs[idx];
+}
+
 /* ---- Distanz (Großkreis / Haversine, km) ---- */
 export function distanzKm(a: WeltLand, b: WeltLand): number {
   const la1 = (a.hauptstadtLat ?? a.lat) * Math.PI / 180;

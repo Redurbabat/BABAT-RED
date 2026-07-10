@@ -2805,3 +2805,13 @@ html {
 .atlas-umriss-kopf { display: flex; justify-content: space-between; align-items: baseline; }
 .atlas-umriss-kopf h3 { margin: 0; font-size: 15px; }
 .atlas-umriss-canvas { width: 100%; max-width: 340px; align-self: center; background: color-mix(in srgb, var(--panel) 70%, #05070d); border: 1px solid var(--border-c); border-radius: 12px; }
+
+/* Atlas Land des Tages (W8) */
+.atlas-tagesland { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px; cursor: pointer;
+  border: 1px solid var(--border-c); border-radius: 16px; color: var(--text-c);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-c) 18%, var(--panel)), color-mix(in srgb, var(--panel) 80%, transparent)); }
+.atlas-tagesland:hover { border-color: var(--accent-c); }
+.atlas-tagesland-flagge { font-size: 42px; line-height: 1; }
+.atlas-tagesland-label { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-c); }
+.atlas-tagesland-name { margin: 0; font-size: 20px; font-weight: 700; }
+.atlas-tagesland-pfeil { margin-left: auto; font-size: 22px; color: var(--muted-c); }

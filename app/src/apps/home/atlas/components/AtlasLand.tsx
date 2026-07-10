@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
+import { addFlashcard } from "../../../learning/flashcards/services/FlashcardsService";
 import { AtlasQuizRunner } from "./AtlasQuizRunner";
 import {
   baueLandKarten,
@@ -96,7 +97,15 @@ export function AtlasLand({
 
       {/* Lernkarten */}
       <section className="atlas-land-block">
-        <h3>🃏 Lernkarten</h3>
+        <div className="atlas-umriss-kopf">
+          <h3>🃏 Lernkarten</h3>
+          <button className="atlas-chip" data-e2e="atlas-karten-srs" onClick={() => {
+            const neu = karten.filter((k) => !db.flashcards.some((c) => c.front === k.front && c.back === k.back));
+            if (neu.length === 0) { showToast("Alle Karten sind schon im Training."); return; }
+            update((d) => { for (const k of neu) addFlashcard(k.front, k.back, flaggeEmoji(land.iso2), ["geografie", land.iso2.toLowerCase()])(d); });
+            showToast(`🧠 ${neu.length} Karten ins Training übernommen`);
+          }}>🧠 Ins Training</button>
+        </div>
         <div className="atlas-land-karten">
           {karten.map((k, i) => <FlipKarte key={i} front={k.front} back={k.back} />)}
         </div>
