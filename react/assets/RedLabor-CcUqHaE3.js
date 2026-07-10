@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:react/assets/RedLabor-CcUqHaE3.js
 import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-BTV6bV-k.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+========
+import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{t as r}from"./WeltView-C-IGIBDF.js";var i=e(n(),1),a=(e,t,n,r,i,a,o,s,c,l=[],u=1)=>({id:e,label:t,pos:{x:n,y:r,z:i},farbe:a,schichtId:o,groesse:u,form:s,inhalt:{text:c,fakten:l,quizFachId:null}}),o=Math.PI/2,s=`
+>>>>>>>> origin/main:react/assets/RedLabor-CAHmppA3.js
 <defs>
   <linearGradient id="ltisch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67748a"/><stop offset="1" stop-color="#333c4b"/></linearGradient>
   <linearGradient id="fluessig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset="1" stop-color="#16a34a"/></linearGradient>

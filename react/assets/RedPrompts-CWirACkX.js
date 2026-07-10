@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:react/assets/RedPrompts-CWirACkX.js
 import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{D as r,v as i}from"./WissenService-BzscBi3u.js";import{H as a,J as o,wt as s}from"./index-CLBtqK1u.js";import{r as c}from"./PapierkorbService-B_YHmJ1A.js";import{n as l}from"./ModulStandard-CbM-fymC.js";var u=e(n(),1),d=[{titel:`Zusammenfassen`,text:`Fasse den folgenden Text in 5 Kernpunkten zusammen. Deutsch, präzise, keine Floskeln:
+========
+import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{D as r,v as i}from"./WissenService-BzscBi3u.js";import{B as a,K as o,St as s}from"./index-ISSsS_EN.js";import{r as c}from"./PapierkorbService-B_YHmJ1A.js";import{n as l}from"./ModulStandard-BjC_HAo9.js";var u=e(n(),1),d=[{titel:`Zusammenfassen`,text:`Fasse den folgenden Text in 5 Kernpunkten zusammen. Deutsch, präzise, keine Floskeln:
+>>>>>>>> origin/main:react/assets/RedPrompts-B9UTW1D0.js
 
 `,tags:[`schreiben`],favorit:!1},{titel:`Erklär es einfach`,text:`Erkläre das folgende Thema so, dass es ein Lehrling versteht. Nutze ein Alltagsbeispiel:
 

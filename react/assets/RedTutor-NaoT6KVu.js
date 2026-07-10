@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:react/assets/RedTutor-NaoT6KVu.js
 import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{a as r}from"./store-Jl7iOrnk.js";import{D as i,v as a}from"./WissenService-BzscBi3u.js";import{n as o}from"./FsrsService-Gd1DmUSj.js";import{H as s,wt as c}from"./index-CLBtqK1u.js";import{t as l}from"./WowBits-DuUXUlck.js";import{t as u}from"./Markdown-jp26o3Sm.js";var d=e(n(),1),f=[{id:`lernen-grundlagen`,titel:`Besser lernen: Wiederholung & Recall`,icon:`🧠`,thema:`Lernmethodik`,dauer:8,bloecke:[{typ:`text`,id:`t1`,md:`## Warum Wiederholung wirkt
+========
+import{a as e}from"./rolldown-runtime-CNC7AqOf.js";import{c as t,d as n}from"./vendor-Bw7bXZwa.js";import{a as r}from"./store-Jl7iOrnk.js";import{D as i,v as a}from"./WissenService-BzscBi3u.js";import{n as o}from"./FsrsService-Gd1DmUSj.js";import{B as s,St as c}from"./index-ISSsS_EN.js";import{t as l}from"./WowBits-DuUXUlck.js";import{t as u}from"./Markdown-jp26o3Sm.js";var d=e(n(),1),f=[{id:`lernen-grundlagen`,titel:`Besser lernen: Wiederholung & Recall`,icon:`🧠`,thema:`Lernmethodik`,dauer:8,bloecke:[{typ:`text`,id:`t1`,md:`## Warum Wiederholung wirkt
+>>>>>>>> origin/main:react/assets/RedTutor-DGcXui96.js
 
 Dein Gehirn behält, was du **aktiv abrufst** — nicht, was du nur noch einmal liest. Zwei Techniken schlagen alles andere:
 
