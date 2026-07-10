@@ -1,4 +1,5 @@
 import type { DB } from "../../../../database/schema";
+import { iso } from "../../../../utils/date";
 import { atlasDB } from "./AtlasService";
 import { WELT_LAENDER, type WeltLand } from "../data/weltLaenderData";
 import { landZusatz, type LandZusatz } from "../data/laenderZusatz";
@@ -150,7 +151,13 @@ function ensure(db: DB) {
   a.weltBadges ??= [];
   a.weltWunsch ??= [];
   a.weltVerlauf ??= [];
+  a.weltAktivTage ??= [];
   return a;
+}
+/** Heutigen (lokalen) Tag als Lernaktivität stempeln (idempotent, Kappe 400). AT-062. */
+function stempleAktiv(a: ReturnType<typeof atlasDB>) {
+  const heute = iso(new Date());
+  if (!a.weltAktivTage!.includes(heute)) a.weltAktivTage = [...a.weltAktivTage!, heute].slice(-400);
 }
 export interface WeltStand {
   besucht: string[];
@@ -223,6 +230,7 @@ export function toggleGelernt(iso3: string) {
     a.weltGelernt = a.weltGelernt!.includes(iso3)
       ? a.weltGelernt!.filter((x) => x !== iso3)
       : [...a.weltGelernt!, iso3];
+    stempleAktiv(a);
     pruefeBadges(a);
   };
 }
@@ -239,8 +247,29 @@ export function speichereQuizErgebnis(iso3: string, richtig: number, gesamt: num
     const a = ensure(db);
     const alt = a.weltQuiz![iso3] ?? { richtig: 0, gesamt: 0 };
     a.weltQuiz = { ...a.weltQuiz!, [iso3]: { richtig: alt.richtig + richtig, gesamt: alt.gesamt + gesamt } };
+    stempleAktiv(a);
     pruefeBadges(a);
   };
+}
+
+/* ---- Lern-Streak & Wochen-Aktivität (rein abgeleitet, AT-062/063) ---- */
+export function lernStreak(db: DB, heute = new Date()): number {
+  const tage = new Set(db.atlas?.weltAktivTage ?? []);
+  if (tage.size === 0) return 0;
+  // Streak zählt ab heute; ist heute noch nichts getan, ab gestern (tolerant, Muster calcStreak).
+  const d = new Date(heute);
+  if (!tage.has(iso(d))) d.setDate(d.getDate() - 1);
+  let streak = 0;
+  while (tage.has(iso(d))) { streak++; d.setDate(d.getDate() - 1); }
+  return streak;
+}
+/** Anzahl aktiver Tage in den letzten 7 Tagen (inkl. heute). */
+export function wochenAktiv(db: DB, heute = new Date()): number {
+  const tage = new Set(db.atlas?.weltAktivTage ?? []);
+  let n = 0;
+  const d = new Date(heute);
+  for (let i = 0; i < 7; i++) { if (tage.has(iso(d))) n++; d.setDate(d.getDate() - 1); }
+  return n;
 }
 
 /* ---- Statistik (rein abgeleitet, AT-071) ---- */

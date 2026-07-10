@@ -19,6 +19,8 @@ import {
   weltStatistik,
   exportLernstand,
   importLernstand,
+  lernStreak,
+  wochenAktiv,
   rangliste,
   speichereQuizErgebnis,
   toggleGelernt,
@@ -299,6 +301,29 @@ describe("WeltService — Statistik & Lernstand-Export (AT-070/071)", () => {
     // @ts-expect-error absichtlich falscher Typ
     importLernstand({ typ: "irgendwas" })(db);
     expect(leseWelt(db).gelernt).toEqual(["CHE"]);
+  });
+
+  it("lernStreak stempelt heute bei Lernaktivität und zählt zusammenhängende Tage (AT-062)", () => {
+    const db = leereDB();
+    toggleGelernt("CHE")(db); // stempelt heute
+    expect(lernStreak(db)).toBe(1);
+    expect(wochenAktiv(db)).toBe(1);
+    // manuell gestern + vorgestern ergänzen → Streak 3
+    const g = new Date(); g.setDate(g.getDate() - 1);
+    const vg = new Date(); vg.setDate(vg.getDate() - 2);
+    const isoLokal = (d: Date) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    db.atlas!.weltAktivTage = [isoLokal(vg), isoLokal(g), ...db.atlas!.weltAktivTage!];
+    expect(lernStreak(db)).toBe(3);
+    expect(wochenAktiv(db)).toBe(3);
+  });
+
+  it("lernStreak ist 0 ohne Aktivität und bleibt tolerant (gestern zählt)", () => {
+    expect(lernStreak(leereDB())).toBe(0);
+    const db = leereDB();
+    const g = new Date(); g.setDate(g.getDate() - 1);
+    const isoLokal = (d: Date) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    db.atlas = { weltAktivTage: [isoLokal(g)] } as never;
+    expect(lernStreak(db)).toBe(1); // heute noch nichts, aber gestern → Streak hält
   });
 });
 

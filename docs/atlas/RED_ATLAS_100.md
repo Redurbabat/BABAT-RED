@@ -98,8 +98,11 @@
   Favoriten/Wunsch/Abzeichen + stärkster/schwächster Kontinent, rein abgeleitet).
 - AT-069 ✅ W26 · Zeit-Modus-Quiz (60-Sekunden-Countdown, so viele Fragen wie möglich;
   Auto-Vorlauf, Fortschrittsbalken, ⏹ Stopp; Fragen deterministisch, nur die Uhr in Echtzeit).
-- AT-062…068/072…080 ▢ · Lernen (Rest): Regionen-Missionen, Streak fürs Länderlernen,
-  Wochenziel, Fehler-Wiederholung, gemischtes Prüfungsformat, Duell/Familienquiz.
+- AT-062 ✅ W27 · Lern-Streak fürs Länderlernen (weltAktivTage, tolerant: gestern zählt;
+  🔥-Anzeige im Statistik-Panel; gestempelt bei Gelernt/Quiz).
+- AT-063 ✅ W27 · Wochen-Aktivität (aktive Tage der letzten 7 Tage, 📅 X/7 + Punkte-Reihe).
+- AT-064…068/072…080 ▢ · Lernen (Rest): Regionen-Missionen, Wochenziel-Vorgabe,
+  Fehler-Wiederholung, gemischtes Prüfungsformat, Duell/Familienquiz.
 - AT-081…100 ▢ · Daten/Verbindung: kuratierte Zusatzfakten (Sprache/Währung/Vorwahl/
   Zeitzone), Landesflaggen-Beschreibung, bekannte Wahrzeichen (Text), OS-Anbindung
   (Notiz/Universum-Knoten je Land), Atlas-Missionen im Missionskatalog, Länder im

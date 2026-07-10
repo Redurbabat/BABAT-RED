@@ -2726,6 +2726,12 @@ html {
 .atlas-zeit-bar { height: 6px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 12px; }
 .atlas-zeit-bar i { display: block; height: 100%; background: linear-gradient(90deg,#3fb950,#f59f00,#e03131); transition: width 1s linear; }
 @media (prefers-reduced-motion: reduce) { .atlas-zeit-uhr.knapp { animation: none; } }
+.atlas-streak-reihe { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.atlas-streak-box { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.04); }
+.atlas-streak-zahl { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.atlas-woche-punkte { display: flex; gap: 4px; margin-top: 6px; }
+.atlas-woche-punkte i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.12); }
+.atlas-woche-punkte i.an { background: #3fb950; }
 
 .atlas-land { display: flex; flex-direction: column; gap: 16px; }
 .atlas-land-kopf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { ladeJsonHerunter, liesDateiAlsText } from "../../../../utils/portabel";
-import { exportLernstand, importLernstand, weltStatistik, type LernstandExport } from "../services/WeltService";
+import { exportLernstand, importLernstand, lernStreak, weltStatistik, wochenAktiv, type LernstandExport } from "../services/WeltService";
 
 /* ============================================================
  * RED Atlas — Lernstand-Statistik (AT-071) + Export/Import (AT-070).
@@ -12,6 +12,8 @@ import { exportLernstand, importLernstand, weltStatistik, type LernstandExport }
 export function AtlasStatistik({ showToast }: { showToast: (msg: string) => void }) {
   const [db, update] = useDB();
   const stat = weltStatistik(db);
+  const streak = lernStreak(db);
+  const woche = wochenAktiv(db);
   const dateiRef = useRef<HTMLInputElement>(null);
 
   async function importieren(file: File | undefined) {
@@ -36,6 +38,19 @@ export function AtlasStatistik({ showToast }: { showToast: (msg: string) => void
   return (
     <div className="atlas-statistik">
       <h2 className="atlas-land-name">📊 Lernstand-Statistik</h2>
+
+      {/* Streak & Wochenziel (AT-062/063) */}
+      <div className="atlas-streak-reihe" data-e2e="atlas-streak">
+        <div className="atlas-streak-box">
+          <span className="atlas-streak-zahl">🔥 {streak}</span>
+          <span className="red-muted">Tage-Streak</span>
+        </div>
+        <div className="atlas-streak-box">
+          <span className="atlas-streak-zahl">📅 {woche}/7</span>
+          <span className="red-muted">diese Woche aktiv</span>
+          <span className="atlas-woche-punkte" aria-hidden="true">{Array.from({ length: 7 }, (_, i) => <i key={i} className={i < woche ? "an" : ""} />)}</span>
+        </div>
+      </div>
 
       <div className="atlas-land-fakten" data-e2e="atlas-stat-karten">
         {KARTEN.map((k) => (
