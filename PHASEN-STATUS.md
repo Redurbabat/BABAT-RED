@@ -22,7 +22,11 @@
 | Health 8 → Übersicht + 3 Gruppen (Körper/Wohl & Privat/Notfall & Survival) | ✅ | 2026-07-10 | |
 | AI 16 → Übersicht + 4 Gruppen (Chat & Rat/RED MAX/Autonomie/Denk-Werkzeuge) | ✅ | 2026-07-10 | |
 | Finance | ✅ | 2026-07-10 | war bereits Übersicht + 4 |
-| Projects (19) / Tools (14) / Universe (12) / Settings (9) konsolidieren | ⏳ | — | nächster Schritt (gleiches Muster) |
+| Projects 19 → Übersicht + 4 (Planung/Vorhaben/Haushalt/Routinen & Tagebuch) | ✅ | 2026-07-10 | |
+| Tools 14 → Werkstätten/Tech-Labs/RED Code/Vernetzt | ✅ | 2026-07-10 | Werkstätten = Domänen-Home |
+| Universe 12 → Universum/Welten/Natur | ✅ | 2026-07-10 | |
+| Settings 9 → Übersicht + Look/System/Daten & Schutz | ✅ | 2026-07-10 | |
+| Documents (4) | ✅ | 2026-07-10 | war bereits konform |
 | Leerzustände mit Aktion überall | ✅ | 2026-07-10 | Galaxy/Elektro/LifeScore + Sweep ohne Funde |
 
 ## Phase 3 — Health/RED Gym

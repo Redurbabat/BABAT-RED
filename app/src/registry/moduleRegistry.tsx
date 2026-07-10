@@ -471,6 +471,117 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
     ]} />
   ),
 
+  // 📌 Projects-Gruppen (Phase 2): Übersicht + 4 Gruppen
+  planung: (c) => (
+    <LernGruppe titel="Planung" icon="📅" ctx={c} merkKey="planung" tabs={[
+      { tab: "kalender", label: "Kalender", icon: "📅" },
+      { tab: "ziele", label: "Ziele", icon: "🎯" },
+      { tab: "wochenplan", label: "Wochenplan", icon: "🗓" },
+      { tab: "fokus", label: "Fokus", icon: "🍅" },
+      { tab: "erinnerungen", label: "Erinnerungen", icon: "🔔" },
+    ]} />
+  ),
+  vorhaben: (c) => (
+    <LernGruppe titel="Vorhaben" icon="🏗" ctx={c} merkKey="vorhaben" tabs={[
+      { tab: "baustelle", label: "Baustelle", icon: "🏗" },
+      { tab: "business", label: "Business", icon: "💼" },
+      { tab: "contentplan", label: "Content", icon: "🎥" },
+      { tab: "inventar", label: "Inventar", icon: "📦" },
+      { tab: "auto", label: "Auto", icon: "🚗" },
+    ]} />
+  ),
+  haushalt: (c) => (
+    <LernGruppe titel="Haushalt" icon="🍽" ctx={c} merkKey="haushalt" tabs={[
+      { tab: "einkaufsliste", label: "Einkauf", icon: "🛒" },
+      { tab: "rezepte", label: "Rezepte", icon: "🍽" },
+      { tab: "mealplan", label: "Mealplan", icon: "📆" },
+      { tab: "buecher", label: "Bücher", icon: "📚" },
+      { tab: "kontakte", label: "Kontakte", icon: "👥" },
+      { tab: "alltaghelfer", label: "Alltagshelfer", icon: "🧰" },
+    ]} />
+  ),
+  routinen: (c) => (
+    <LernGruppe titel="Routinen & Tagebuch" icon="✅" ctx={c} merkKey="routinen" tabs={[
+      { tab: "gewohnheiten", label: "Gewohnheiten", icon: "🏅" },
+      { tab: "tagebuch", label: "Tagebuch", icon: "📔" },
+    ]} />
+  ),
+
+  // 🔧 Tools-Gruppen (Phase 2)
+  werkstaetten: (c) => (
+    <LernGruppe titel="Werkstätten" icon="🔧" ctx={c} merkKey="werkstaetten" tabs={[
+      { tab: "workshop", label: "Workshop", icon: "🔧" },
+      { tab: "garage", label: "Garage", icon: "🚗" },
+      { tab: "engineer", label: "Engineer", icon: "⚙️" },
+      { tab: "electric", label: "Electric", icon: "⚡" },
+      { tab: "labor", label: "Labor", icon: "🧪" },
+    ]} />
+  ),
+  techlabs: (c) => (
+    <LernGruppe titel="Tech-Labs" icon="🤖" ctx={c} merkKey="techlabs" tabs={[
+      { tab: "robotics", label: "Robotics", icon: "🤖" },
+      { tab: "drone", label: "Drone", icon: "🛸" },
+      { tab: "builder", label: "Builder", icon: "🏗" },
+      { tab: "home3d", label: "Home 3D", icon: "🏠" },
+    ]} />
+  ),
+  vernetzt: (c) => (
+    <LernGruppe titel="Vernetzt" icon="🔌" ctx={c} merkKey="vernetzt" tabs={[
+      { tab: "sidecars", label: "Sidecars", icon: "🔌" },
+      { tab: "audionotiz", label: "Audio-Notiz", icon: "🎙" },
+      { tab: "crawl", label: "Web→Notiz", icon: "🕸" },
+      { tab: "webagent", label: "Web-Agent", icon: "🌐" },
+    ]} />
+  ),
+
+  // 🌌 Universe-Gruppen (Phase 2)
+  universum: (c) => (
+    <LernGruppe titel="Universum" icon="🌌" ctx={c} merkKey="universum" tabs={[
+      { tab: "universe", label: "Universe", icon: "🌌" },
+      { tab: "verbunden", label: "Verbunden", icon: "🔗" },
+      { tab: "digitaltwin", label: "Digital Twin", icon: "🪞" },
+      { tab: "singularity", label: "Singularity", icon: "🧠" },
+    ]} />
+  ),
+  welten: (c) => (
+    <LernGruppe titel="Welten" icon="🏙" ctx={c} merkKey="welten" tabs={[
+      { tab: "realm", label: "Realm", icon: "🏙" },
+      { tab: "city", label: "City", icon: "🌆" },
+      { tab: "metro", label: "Metro", icon: "Ⓜ️" },
+      { tab: "museum", label: "Museum", icon: "🏛" },
+      { tab: "galerie", label: "Galerie", icon: "🖼" },
+    ]} />
+  ),
+  naturwelten: (c) => (
+    <LernGruppe titel="Natur" icon="🌍" ctx={c} merkKey="naturwelten" tabs={[
+      { tab: "space", label: "Space", icon: "🚀" },
+      { tab: "earth", label: "Earth", icon: "🌍" },
+      { tab: "ocean", label: "Ocean", icon: "🌊" },
+    ]} />
+  ),
+
+  // ⚙️ Settings-Gruppen (Phase 2)
+  look: (c) => (
+    <LernGruppe titel="Look" icon="🎨" ctx={c} merkKey="look" tabs={[
+      { tab: "palette", label: "Palette", icon: "🎨" },
+      { tab: "studio", label: "Studio", icon: "🎛" },
+    ]} />
+  ),
+  system: (c) => (
+    <LernGruppe titel="System" icon="🧰" ctx={c} merkKey="system" tabs={[
+      { tab: "module", label: "Module", icon: "🎚" },
+      { tab: "leistung", label: "Leistung", icon: "📉" },
+      { tab: "fehlerlog", label: "Fehler-Log", icon: "🩺" },
+      { tab: "papierkorb", label: "Papierkorb", icon: "🗑" },
+    ]} />
+  ),
+  schutz: (c) => (
+    <LernGruppe titel="Daten & Schutz" icon="🔐" ctx={c} merkKey="schutz" tabs={[
+      { tab: "passwort", label: "Tresor", icon: "🔐" },
+      { tab: "ecosystem", label: "Ecosystem", icon: "🌐" },
+    ]} />
+  ),
+
   // 🗂 Learning-Gruppen (Block 3): 4 Sammel-Tabs — NICHTS gelöscht, alle
   // alten Tabs bleiben darunter (und als Direkt-Links) erreichbar.
   lernheute: (c) => (

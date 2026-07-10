@@ -201,6 +201,19 @@ export type TabId =
   | "kompass"
   | "unterwegs"
   | "homemehr"
+  | "planung"
+  | "vorhaben"
+  | "haushalt"
+  | "routinen"
+  | "werkstaetten"
+  | "techlabs"
+  | "vernetzt"
+  | "universum"
+  | "welten"
+  | "naturwelten"
+  | "look"
+  | "system"
+  | "schutz"
   | "wochenfilm"
   | "ecosystem"
   | "sidecars"
@@ -319,6 +332,19 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   kompass: "dashboard",
   unterwegs: "dashboard",
   homemehr: "dashboard",
+  planung: "projects",
+  vorhaben: "projects",
+  haushalt: "projects",
+  routinen: "projects",
+  werkstaetten: "workshop",
+  techlabs: "workshop",
+  vernetzt: "workshop",
+  universum: "dashboard",
+  welten: "dashboard",
+  naturwelten: "space",
+  look: "settings",
+  system: "settings",
+  schutz: "settings",
   wochenfilm: "story",
   ecosystem: "dashboard",
   zeitkapsel: "knowledge",
