@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { formatCHF } from "../../../../utils/format";
 import { iso } from "../../../../utils/date";
@@ -8,8 +9,9 @@ import { berechneVermoegen, vermoegensVerlauf, sparquote } from "../services/Ver
  * zusammenzieht — plus Cashflow-basierter 6-Monats-Verlauf und Sparquote. */
 export function VermoegenPanel() {
   const [db] = useDB();
+  const [monate, setMonate] = useState<6 | 12>(6); // 500er #263
   const v = berechneVermoegen(db);
-  const verlauf = vermoegensVerlauf(db, 6);
+  const verlauf = vermoegensVerlauf(db, monate);
   const quote = sparquote(db, iso(new Date()).slice(0, 7));
 
   const min = Math.min(...verlauf.map((p) => p.netto));
@@ -59,8 +61,13 @@ export function VermoegenPanel() {
 
       {verlauf.some((p) => p.netto !== verlauf[0].netto) && (
         <div>
-          <div style={{ fontSize: 11, color: "var(--muted-c)", marginBottom: 6 }}>
-            Verlauf (6 Monate, Cashflow-basiert — Kursschwankungen nicht enthalten)
+          <div style={{ fontSize: 11, color: "var(--muted-c)", marginBottom: 6, display: "flex", gap: 8, alignItems: "center" }}>
+            Verlauf ({monate} Monate, Cashflow-basiert — Kursschwankungen nicht enthalten)
+            {/* 500er #263: 6 ↔ 12 Monate */}
+            <button data-e2e="netto-monate" style={{ fontSize: 10.5, padding: "1px 8px" }}
+              onClick={() => setMonate((m) => (m === 6 ? 12 : 6))}>
+              {monate === 6 ? "12 Monate" : "6 Monate"}
+            </button>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "flex-end", height: 70 }}>
             {verlauf.map((p) => (

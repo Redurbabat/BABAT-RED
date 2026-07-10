@@ -284,23 +284,23 @@
 255. ⚡ Beträge: CHF-Formatierung überall konsistent (de-CH)
 256. 🏗 Sparziel: Foto/Emoji + Zieldatum-Prognose („bei 200/Mt: Mai 27")
 257. ⚡ Konto-Umbuchung als eigener Typ (heute 2 Buchungen?)
-258. ⚡ Suche in Buchungen (Text/Betrag)
+258. ⚡ Suche in Buchungen (Text/Betrag) ✅ W22
 259. 🏗 Monats-Abschluss-Ritual: Karte „Monat abschließen" mit Zusammenfassung → Notiz
 260. ⚡ Beleg-Notiz-Feld je Buchung (kein Upload, nur Text)
 261. ⚡ Heatmap: Klick auf Tag zeigt Buchungen des Tages
 262. 🏗 Abo-Radar: Kündigungsfristen-Feld + Erinnerung 30 Tage vorher
-263. ⚡ Netto-Verlauf: 12 Monate statt 6 (Toggle)
+263. ⚡ Netto-Verlauf: 12 Monate statt 6 (Toggle) ✅ W22
 264. ⚡ Kredit: Sondertilgung eintragen (Plan neu rechnen)
 265. 🏗 Steuer-Export: Jahres-CSV nach Kategorien gruppiert
 266. ⚡ Budget-Ampel im Nav-Badge (rot bei >100 %)
 267. ⚡ Einnahmen vs Ausgaben-Balken pro Monat (Jahresansicht)
 268. 🏗 Bargeld-Zählhilfe (Münzen/Noten-Rechner → Konto-Abgleich)
-269. ⚡ Duplikat-Warnung manueller Buchungen (gleicher Tag+Betrag+Text)
+269. ⚡ Duplikat-Warnung manueller Buchungen (gleicher Tag+Betrag+Text) ✅ W22
 270. 🏗 Familien-Split: Buchung markieren „geteilt /2" (nur Rechnung, kein Multi-User)
 271. ⚡ MINT-Analyse: Kontext-Chip zeigt, welche Daten mitgegeben wurden (Transparenz)
 272. ⚡ Investitionen: Einstandswert vs aktuell manuell nachführen (kein Live-Kurs nötig)
 273. 🔮 CSV-Regeln teilen (Export der Kategorie-Regeln)
-274. ⚡ Große-Ausgabe-Wächter: >X CHF → Bestätigungs-Hinweis
+274. ⚡ Große-Ausgabe-Wächter: >X CHF → Bestätigungs-Hinweis ✅ W22
 275. 🏗 „Was-wäre-wenn"-Slider: Sparrate ±50 → Zieldaten live
 
 ## L · Health (276–300)

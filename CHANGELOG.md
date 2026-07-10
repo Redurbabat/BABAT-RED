@@ -5,6 +5,14 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 22 „Finanzen" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🔍 Buchungs-Suche** über Text, Kategorie und Betrag direkt über der Liste.
+- **⚠️ Duplikat-Warnung:** gleiche Buchung (Tag + Betrag + Text) → erster Klick
+  warnt, zweiter bucht bewusst trotzdem.
+- **💸 Große-Ausgabe-Wächter:** Ausgaben ab 500 CHF wollen einen zweiten Klick.
+- **📈 Netto-Verlauf:** umschaltbar 6 ↔ 12 Monate.
+
 ## 500er-Welle 21 „Lexis" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🔎 Ähnliche Wörter** auf der Basis-Wortseite (Tippfehler-Nachbarn,

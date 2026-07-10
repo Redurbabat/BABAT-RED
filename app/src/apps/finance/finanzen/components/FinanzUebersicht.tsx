@@ -27,6 +27,8 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
   const [kat, setKat] = useState(db.finanzen.kategorien[0] ?? "Sonstiges");
   const [date, setDate] = useState(iso(new Date()));
   const [note, setNote] = useState("");
+  const [bestaetigt, setBestaetigt] = useState(false); // 500er #269/#274
+  const [suche, setSuche] = useState(""); // 500er #258
   const [kontoId, setKontoId] = useState("");
   const [editId, setEditId] = useState<string | null>(null);
   const [kontoFilter, setKontoFilter] = useState("");
@@ -38,6 +40,15 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
   const gefiltert = kontoFilter
     ? eintraege.filter((e) => (kontoFilter === "__ohne" ? !e.kontoId : e.kontoId === kontoFilter))
     : eintraege;
+  // 500er #258: Freitext-Suche über Notiz, Kategorie und Betrag
+  const nadel = suche.trim().toLowerCase();
+  const sichtbar = nadel
+    ? gefiltert.filter((e) =>
+        e.note.toLowerCase().includes(nadel) ||
+        e.kat.toLowerCase().includes(nadel) ||
+        String(e.betrag).includes(nadel))
+    : gefiltert;
+  const GROSS_SCHWELLE = 500; // 500er #274
   // Getrennte Kategorien-Listen: Einnahmen (Gehalt/Dividenden …) vs. Ausgaben
   const katListe = typ === "ein" ? einnahmenKategorien(db) : db.finanzen.kategorien;
   // Live-Kategorie-Vorschlag aus der Notiz (nur Ausgaben — die Händler-Erkennung ist Ausgaben-orientiert)
@@ -53,6 +64,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
     setBetragInput("");
     setNote("");
     setEditId(null);
+    setBestaetigt(false);
   }
 
   function handleAdd() {
@@ -60,6 +72,20 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
     if (!b || b <= 0) {
       showToast("Bitte Betrag eingeben.");
       return;
+    }
+    // 500er #269/#274: Duplikat- und Große-Ausgabe-Wächter — 1. Klick warnt, 2. bucht.
+    if (!editId && !bestaetigt) {
+      const duplikat = eintraege.some((e) =>
+        e.date === date && e.betrag === b && e.typ === typ &&
+        e.note.trim().toLowerCase() === note.trim().toLowerCase());
+      const gross = typ === "aus" && b >= GROSS_SCHWELLE;
+      if (duplikat || gross) {
+        setBestaetigt(true);
+        showToast(duplikat
+          ? "⚠️ Gleiche Buchung (Tag + Betrag + Text) existiert schon — nochmal klicken bucht trotzdem."
+          : `💸 Große Ausgabe (≥ ${GROSS_SCHWELLE} CHF) — nochmal klicken bestätigt.`);
+        return;
+      }
     }
     const eintrag: NeuerFinanzEintrag = { betrag: b, typ, kat, date, note, kontoId: kontoId || undefined };
     if (editId) {
@@ -191,7 +217,10 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-          <h2 style={{ margin: 0 }}>Einträge ({gefiltert.length}{kontoFilter ? ` von ${eintraege.length}` : ""})</h2>
+          <h2 style={{ margin: 0 }}>Einträge ({sichtbar.length}{sichtbar.length !== eintraege.length ? ` von ${eintraege.length}` : ""})</h2>
+          {/* 500er #258: Suche in Buchungen (Text, Kategorie oder Betrag) */}
+          <input value={suche} onChange={(e) => setSuche(e.target.value)} data-e2e="buchung-suche"
+            placeholder="🔍 Text, Kategorie oder Betrag" aria-label="Buchungen durchsuchen" style={{ width: 200 }} />
           {aktiveKonten.length > 0 && (
             <select value={kontoFilter} onChange={(e) => setKontoFilter(e.target.value)} style={{ width: "auto" }}>
               <option value="">Alle Konten</option>
@@ -202,10 +231,10 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             </select>
           )}
         </div>
-        {gefiltert.length === 0 && <p>📭 Keine Einträge.</p>}
+        {sichtbar.length === 0 && <p>📭 Keine Einträge{suche.trim() ? ` für „${suche}"` : ""}.</p>}
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <tbody>
-            {[...gefiltert]
+            {[...sichtbar]
               .sort((a, b) => b.date.localeCompare(a.date))
               .map((e) => (
                 <tr key={e.id}>
