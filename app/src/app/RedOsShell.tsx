@@ -57,6 +57,10 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   useEffect(() => {
     if (ersterRender.current) { ersterRender.current = false; return; }
     document.getElementById("red-hauptinhalt")?.focus({ preventScroll: true });
+    // neu #68: aktiven Sektions-Nav-Eintrag in den sichtbaren Bereich holen
+    // (falls die Sektions-Nav auf schmalen Schirmen scrollt).
+    document.querySelector<HTMLElement>(".red-section-item.active")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [activeTab]);
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);

@@ -1,4 +1,5 @@
 import { useDB } from "../../../hooks/useDB";
+import { CountUp } from "../../../components/CountUp";
 import { morgenBriefing } from "../../brain/nexus/services/NexusService";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
@@ -29,12 +30,12 @@ export function RedSingularity({ onNavigate }: { onNavigate: (tab: TabId) => voi
           <p className="wow-hero-eyebrow">🧠 RED SINGULARITY CORE</p>
           <h1>Deine Lage in einem Blick</h1>
           <p>
-            Ein Gehirn, das Life Score, alle Bereiche und deine {lage.status.length} Agenten verbindet —
+            Ein Gehirn, das Life Score, alle Bereiche und deine <CountUp value={lage.status.length} /> Agenten verbindet —
             und dir sagt, wo dein grösster Hebel liegt.
           </p>
           {lage.wochenSchnitt !== null && (
             <p style={{ marginTop: 8, fontSize: 13 }}>
-              Wochenschnitt <strong>{lage.wochenSchnitt}/100</strong>{" "}
+              Wochenschnitt <strong><CountUp value={lage.wochenSchnitt} />/100</strong>{" "}
               {lage.trend && <span style={{ color: trendFarbe, fontWeight: 700 }}>{trendIco} {lage.trend}</span>}
               {lage.dringend > 0 && <span style={{ color: "#fb7185", marginLeft: 10 }}>· {lage.dringend} Baustelle{lage.dringend === 1 ? "" : "n"}</span>}
             </p>

@@ -38,7 +38,7 @@
 23. ⚡ Graph: aktueller Fokus-Knoten benannt im HUD ✅ TQ-N-W3
 24. ⚡ Welten: reduced-motion-Hinweis-Chip wenn aktiv ✅ TQ-N-W13 (🐢 Ruhe-Modus im Universum-HUD)
 25. ⚡ Graph: Knoten-Liste als CSV exportieren ✅ TQ-N-W3
-26. ⚡ Singularity: Kennzahlen mit CountUp
+26. ⚡ Singularity: Kennzahlen mit CountUp ✅ TQ-N-W16 (Agentenzahl + Wochenschnitt zählen hoch)
 27. ⚡ Graph: Doppelklick-Hinweis im Leerzustand ✅ TQ-N-W3 (+ HUD-Überlappungs-Bugfix: maxWidth)
 28. 🏗 Universum: Skeleton während Layout-Berechnung
 29. ⚡ Metro: Linien-Legende mit Aktivitäts-Summe ✅ TQ-N-W4
@@ -88,7 +88,7 @@
 65. ⚡ Lange Wörter: overflow-wrap überall ✅ TQ-N-W10 (globale Regel auf Content-Container)
 66. ⚡ Mobile-Schriftgröße min 14px
 67. ⚡ user-scalable=yes (A11y-Zoom) ✅ TQ-N-W10 existiert (Viewport ohne user-scalable=no → Zoom erlaubt; per E2E abgesichert)
-68. ⚡ Mobile-Nav: aktiver Tab sichtbar (Auto-Scroll)
+68. ⚡ Mobile-Nav: aktiver Tab sichtbar (Auto-Scroll) ✅ TQ-N-W16 (aktiver Sektions-Nav-Eintrag scrollIntoView bei Tab-Wechsel; Bottom-Nav ist feste 6er-Reihe)
 69. 🏗 Detail-Panels als Bottom-Sheet mobil
 70. ⚡ Doppel-Tap-Zoom unterdrücken wo störend (touch-action) ✅ TQ-N-W10 (touch-action: manipulation auf Bedien-Elementen; Pinch-Zoom bleibt)
 
