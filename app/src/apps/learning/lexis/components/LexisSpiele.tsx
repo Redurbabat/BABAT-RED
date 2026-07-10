@@ -5,6 +5,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
 import { leseLexis, lexisBonusXp, lexisStats } from "../services/LexisService";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
+import { sprich, sprachAusgabeVerfuegbar } from "../../../ai/voice/VoiceService";
 
 /* 🎮 LEXIS-Spiele: ❓ Multiple-Choice-Quiz und 🃏 Memory —
  * beide arbeiten mit DEINEM Wörterbuch (keine Fremddaten). */
@@ -345,6 +346,7 @@ export function HoerQuiz({ onFertig }: { onFertig: () => void }) {
   const [aufgedeckt, setAufgedeckt] = useState(false);
   const [richtig, setRichtig] = useState(0);
   const [belohnt, setBelohnt] = useState(false);
+  const [tempo, setTempo] = useState(1); // 500er #84: Wiedergabe-Tempo
 
   if (fragen.length === 0) {
     return <p style={{ opacity: 0.7, textAlign: "center", padding: 20 }}>Mindestens 4 Wörter nötig — importiere das Starter-Lexikon.</p>;
@@ -373,6 +375,18 @@ export function HoerQuiz({ onFertig }: { onFertig: () => void }) {
       <div style={{ fontSize: 12, opacity: 0.65 }}>Frage {idx + 1} / {fragen.length} · {richtig} richtig · erst hören, dann wählen</div>
       <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
         <SpeakButton text={f.wort.wort} label="🔊 Wort anhören" className="wow-btn" />
+        {/* 500er #84: Tempo-Chip (0.75× / 1×) — spricht direkt mit gewählter Rate */}
+        {sprachAusgabeVerfuegbar() && (
+          <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 8 }}>
+            {[[0.75, "🐢 0.75×"], [1, "▶ 1×"]].map(([r, lbl]) => (
+              <button key={r} className="wow-chip" aria-pressed={tempo === r} data-e2e="tempo-chip"
+                style={{ fontSize: 11.5, cursor: "pointer", ...(tempo === r ? { outline: "1px solid #f59e0b" } : {}) }}
+                onClick={() => { setTempo(r as number); sprich(f.wort.wort, { rate: r as number }); }}>
+                {lbl}
+              </button>
+            ))}
+          </div>
+        )}
         <div style={{ marginTop: 8 }}>
           {aufgedeckt || gewaehlt
             ? <span style={{ fontSize: 20, fontWeight: 700 }}>{f.wort.wort}</span>

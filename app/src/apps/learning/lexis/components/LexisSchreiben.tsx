@@ -45,6 +45,7 @@ export function SchreibDiktat({ onFertig }: { onFertig: () => void }) {
   const [idx, setIdx] = useState(0);
   const [eingabe, setEingabe] = useState("");
   const [ergebnis, setErgebnis] = useState<"richtig" | "fast" | "falsch" | null>(null);
+  const [nurGross, setNurGross] = useState(false); // 500er #81: nur Groß/Klein abweichend
   const [punkte, setPunkte] = useState(0);
 
   const aktuelles = woerter.find((w) => w.id === reihe[idx]);
@@ -65,12 +66,14 @@ export function SchreibDiktat({ onFertig }: { onFertig: () => void }) {
     if (ergebnis) return;
     const dist = editDistance(normAntwort(eingabe), normAntwort(aktuelles.wort));
     const r = dist === 0 ? "richtig" : dist === 1 ? "fast" : "falsch";
+    // 500er #81: Groß/Kleinschreibung nur als Hinweis werten — richtig, aber Merker
+    setNurGross(dist === 0 && eingabe.trim() !== aktuelles.wort);
     setErgebnis(r);
     // LX-021: exakt = Gut · 1 Tippfehler = Schwer (zählt, aber kürzeres Intervall) · falsch = Nochmal
     update(wortAntwort(aktuelles.id, r === "richtig" ? 2 : r === "fast" ? 1 : 0));
     if (r !== "falsch") setPunkte((p) => p + (r === "richtig" ? 1 : 0));
   };
-  const weiter = () => { setErgebnis(null); setEingabe(""); setIdx((i) => i + 1); };
+  const weiter = () => { setErgebnis(null); setEingabe(""); setNurGross(false); setIdx((i) => i + 1); };
 
   return (
     <div style={{ display: "grid", gap: 10 }} data-e2e="diktat">
@@ -90,7 +93,7 @@ export function SchreibDiktat({ onFertig }: { onFertig: () => void }) {
         <button onClick={pruefe} data-e2e="diktat-pruefen" style={{ fontWeight: 600 }} disabled={!eingabe.trim()}>Prüfen</button>
       ) : (
         <div className="wow-card" style={{ padding: 12, textAlign: "center" }} data-e2e="diktat-ergebnis">
-          {ergebnis === "richtig" && <div style={{ color: "#34d399", fontWeight: 600 }}>✅ Richtig!</div>}
+          {ergebnis === "richtig" && <div style={{ color: "#34d399", fontWeight: 600 }}>✅ Richtig!{nurGross && <span style={{ color: "#fbbf24", fontWeight: 400, display: "block", fontSize: 12.5 }} data-e2e="gross-hinweis">💡 Achte auf Groß-/Kleinschreibung: „{aktuelles.wort}"</span>}</div>}
           {ergebnis === "fast" && <div style={{ color: "#fbbf24", fontWeight: 600 }}>🟡 Fast — richtig ist: {aktuelles.wort}</div>}
           {ergebnis === "falsch" && <div style={{ color: "#f87171", fontWeight: 600 }}>❌ Richtig wäre: {aktuelles.wort}</div>}
           <button onClick={weiter} data-e2e="diktat-weiter" style={{ marginTop: 8, fontWeight: 600 }}>Weiter →</button>

@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 79
+## Zähler: 85
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -84,3 +84,9 @@
 77. TL-W9 · #60 · Lexis: 📖 Beispielsatz „groß lesen" (Serif-Lese-Ansicht des Beispielsatzes auf der Wortseite)
 78. TL-W9 · #73 · Lexis: 🔍 Sammel-Duplikatsprüfer eigene Wörter vs Basis-Lexikon (ehrlicher Hinweis, nichts gelöscht)
 79. TL-W9 · #74 · Lexis: Thema-Emoji frei wählbar (im Dossier, gewinnt vor Lexikon-Fallback; Schema `themaEmojis` additiv)
+80. TL-W10 · #76 · Training: Streak-Ring (heute/Tagesziel + 🔥 Serie) auf dem Session-Vorwahl-Bildschirm
+81. TL-W10 · #80 · Training: 🔊 Audio-first-Toggle — Karte spricht beim Aufdecken automatisch (geräte-lokal)
+82. TL-W10 · #81 · Diktat: Groß/Klein-Abweichung nur als Hinweis, zählt als richtig
+83. TL-W10 · #84 · Hör-Quiz: Wiedergabe-Tempo-Chip (0.75× / 1×) je Frage
+84. TL-W10 · #91 · Training: 🚩 „Fehler melden" → Notiz mit #lexis-fix (neueNotiz wiederverwendet)
+85. TL-W10 · #94 · Lexis-Statistik: FSRS-fällig-Zähler + „mit FSRS geübt" neben SM-2 (Vergleich sichtbar)

@@ -4,7 +4,13 @@ import { useDB } from "../../../../hooks/useDB";
 import type { SrsBewertung } from "../../lernen/services/LernenService";
 import { heutePlan, leseLernConfig, wortAntwort } from "../services/LexisService";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
+import { sprich } from "../../../ai/voice/VoiceService";
+import { neueNotiz } from "../../../brain/wissen/services/WissenService";
+import { GlowRing } from "../../../../components/wow/WowBits";
 import { iso } from "../../../../utils/date";
+
+// 500er #80: Audio-first-Modus (Karte spricht beim Aufdecken) — geräte-lokal
+const AUDIO_KEY = "redOs.lexisAudioFirst";
 
 /* 🎯 SM-2-Training: erst fällige Wiederholungen, dann neue Wörter bis zum
  * Tagesziel. Richtung wechselt deterministisch (Kurmancî→Deutsch und
@@ -38,6 +44,8 @@ export function LexisTraining({ startWortId, onFertig }: {
   const [richtig, setRichtig] = useState(0);
   const [falsche, setFalsche] = useState<string[]>([]); // 500er #79: Fehler-Schleife
   const [richtungOverride, setRichtungOverride] = useState<"cfg" | "ku-de" | "de-ku">("cfg"); // 500er #90
+  const [audioFirst, setAudioFirst] = useState(() => { try { return localStorage.getItem(AUDIO_KEY) === "1"; } catch { return false; } }); // 500er #80
+  const [gemeldet, setGemeldet] = useState<string[]>([]); // 500er #91
   const [start, setStart] = useState(() => Date.now()); // LX-079: Sitzungs-Timer
   const dauerMin = () => Math.max(1, Math.round((Date.now() - start) / 60_000));
 
@@ -56,10 +64,20 @@ export function LexisTraining({ startWortId, onFertig }: {
         </div>
       );
     }
+    // 500er #76: Streak-Ring — heutiges Soll (Tagesziel) vs. verbleibende neue Wörter
+    const ziel = l?.tagesziel ?? 10;
+    const heuteGemacht = Math.max(0, ziel - gesamtPlan.neu.length);
+    const streak = l?.sprachen[l.aktiv]?.streak ?? 0;
     return (
       <div className="wow-card" style={{ padding: 20, textAlign: "center" }} data-e2e="session-wahl">
-        <h3 style={{ margin: "0 0 4px" }}>🎯 Wie viel heute?</h3>
-        <p style={{ margin: "0 0 12px", fontSize: 12.5, opacity: 0.7 }}>{gesamt} im Tagesplan · davon {faellig} Wiederholungen</p>
+        <div style={{ display: "flex", gap: 14, alignItems: "center", justifyContent: "center", marginBottom: 10 }}>
+          <GlowRing value={heuteGemacht} max={Math.max(1, ziel)} size={64} color="#f59e0b" label={`${heuteGemacht}/${ziel}`} sub="heute" />
+          <div style={{ textAlign: "left" }}>
+            <h3 style={{ margin: "0 0 4px" }}>🎯 Wie viel heute?</h3>
+            <p style={{ margin: 0, fontSize: 12.5, opacity: 0.7 }}>{gesamt} im Tagesplan · {faellig} Wiederholungen</p>
+            {streak > 0 && <p style={{ margin: "2px 0 0", fontSize: 12.5, color: "#fbbf24" }}>🔥 {streak} Tage Serie</p>}
+          </div>
+        </div>
         <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
           {[5, 10, 20].map((n) => (
             <button key={n} className="wow-btn" onClick={() => { setReihe(planeReihe(n, false)); setStart(Date.now()); }}>{n} Wörter</button>
@@ -129,11 +147,18 @@ export function LexisTraining({ startWortId, onFertig }: {
     setIdx((i) => i + 1);
   };
 
+  // 500er #80: beim Aufdecken automatisch das Zielwort sprechen (wenn aktiv)
+  const aufdecken = () => {
+    const neu = !offen;
+    setOffen(neu);
+    if (neu && audioFirst) sprich(aktuelles.wort);
+  };
+
   return (
     <div style={{ display: "grid", gap: 12 }}>
       {/* LX-019: Tastatur — Space/Enter deckt auf, 1–4 bewertet (bewusst ohne
        * Dep-Array: Handler sieht so immer den frischen Karten-Zustand). */}
-      <TastaturKuerzel offen={offen} aufdecken={() => setOffen((v) => !v)} antworten={antworten} />
+      <TastaturKuerzel offen={offen} aufdecken={aufdecken} antworten={antworten} />
       <div style={{ fontSize: 12, opacity: 0.65, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <span>Karte {idx + 1} / {reihe.length} · {vorwaerts ? "Kurmancî → Deutsch" : "Deutsch → Kurmancî"}</span>
         {/* 500er #90: Richtung direkt in der Session wechseln */}
@@ -143,11 +168,17 @@ export function LexisTraining({ startWortId, onFertig }: {
           🔄 {richtungOverride === "cfg" ? "wie eingestellt" : richtungOverride === "de-ku" ? "DE→KU" : "KU→DE"}
         </button>
         <span style={{ opacity: 0.7 }}>⌨️ Space = aufdecken · 1–4 = bewerten</span>
+        {/* 500er #80: Audio-first-Toggle */}
+        <button className="wow-chip" data-e2e="audio-first" aria-pressed={audioFirst} style={{ fontSize: 11, cursor: "pointer" }}
+          title="Beim Aufdecken automatisch vorlesen"
+          onClick={() => { const n = !audioFirst; setAudioFirst(n); try { localStorage.setItem(AUDIO_KEY, n ? "1" : "0"); } catch { /* voll */ } }}>
+          {audioFirst ? "🔊 Audio-first AN" : "🔇 Audio-first"}
+        </button>
         {/* 500er #93: sanfter Pausen-Hinweis nach 20 min */}
         {Date.now() - start > 20 * 60_000 && <span style={{ color: "#fbbf24" }}>🧘 20 min — kurz strecken?</span>}
       </div>
       <button className="wow-card"
-        onClick={() => setOffen((v) => !v)}
+        onClick={aufdecken}
         style={{ padding: 28, textAlign: "center", cursor: "pointer", minHeight: 150 }}>
         <div style={{ fontSize: 26, fontWeight: 700 }}>{aktuelles.emoji ? aktuelles.emoji + " " : ""}{front}</div>
         {offen ? (
@@ -176,8 +207,20 @@ export function LexisTraining({ startWortId, onFertig }: {
           ))}
         </div>
       )}
-      <div style={{ display: "flex", gap: 8, justifyContent: "center", alignItems: "center" }}>
+      <div style={{ display: "flex", gap: 8, justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}>
         <SpeakButton text={aktuelles.wort + (offen && aktuelles.bsp ? ". " + aktuelles.bsp : "")} label="Anhören" className="wow-chip" />
+        {/* 500er #91: Fehler im Eintrag melden → Notiz mit #lexis-fix */}
+        <button className="wow-chip" data-e2e="karte-melden" style={{ fontSize: 11.5, cursor: "pointer" }}
+          disabled={gemeldet.includes(aktuelles.id)}
+          title="Fehler in diesem Eintrag als Notiz festhalten (#lexis-fix)"
+          onClick={() => {
+            const { mutator } = neueNotiz(`Lexis-Korrektur: ${aktuelles.wort}`, "inbox",
+              `Möglicher Fehler im Wörterbuch-Eintrag:\n\n- Wort: ${aktuelles.wort}\n- Übersetzung: ${aktuelles.uebers}\n${aktuelles.bsp ? `- Beispiel: ${aktuelles.bsp}\n` : ""}\n#lexis-fix`);
+            update(mutator);
+            setGemeldet((g) => [...g, aktuelles.id]);
+          }}>
+          {gemeldet.includes(aktuelles.id) ? "✓ gemeldet" : "🚩 Fehler melden"}
+        </button>
         <button onClick={onFertig} style={{ fontSize: 12, opacity: 0.6 }}>
           Session beenden
         </button>

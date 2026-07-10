@@ -33,6 +33,12 @@ export function LexisStatsPanel() {
   const themenSortiert = [...stats.jeThema].sort((a, b) => b.anzahl - a.anzahl).slice(0, 10);
   const maxThema = Math.max(1, ...themenSortiert.map((t) => t.anzahl));
 
+  // 500er #94: FSRS-Kennzahlen (parallel zu SM-2, rein lesend aus den Wort-Feldern)
+  const heuteIso = new Date().toISOString().slice(0, 10);
+  const alleW = sprache?.woerter ?? [];
+  const fsrsGeuebt = alleW.filter((w) => (w.fsrsWdh ?? 0) > 0).length;
+  const fsrsFaelligHeute = alleW.filter((w) => w.fsrsFaellig && w.fsrsFaellig <= heuteIso).length;
+
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
@@ -43,7 +49,13 @@ export function LexisStatsPanel() {
           <div className="wow-stat"><div className="wow-stat-label">Aktiver Wortschatz</div><div className="wow-stat-value">{stats.aktiv}</div><div className="wow-stat-detail">sitzt (≥2 Wdh.)</div></div>
           <div className="wow-stat"><div className="wow-stat-label">🔥 Serie</div><div className="wow-stat-value">{stats.streak}</div><div className="wow-stat-detail">Tage</div></div>
           <div className="wow-stat"><div className="wow-stat-label">⭐ XP</div><div className="wow-stat-value">{stats.xp}</div></div>
-          <div className="wow-stat"><div className="wow-stat-label">Fällig heute</div><div className="wow-stat-value">{stats.faellig}</div></div>
+          <div className="wow-stat"><div className="wow-stat-label">Fällig heute</div><div className="wow-stat-value">{stats.faellig}</div><div className="wow-stat-detail">SM-2</div></div>
+          {/* 500er #94: FSRS-fällig-Zähler neben SM-2 (Vergleich sichtbar) */}
+          <div className="wow-stat" data-e2e="fsrs-faellig">
+            <div className="wow-stat-label">FSRS fällig</div>
+            <div className="wow-stat-value">{fsrsFaelligHeute}</div>
+            <div className="wow-stat-detail">{fsrsGeuebt} mit FSRS geübt</div>
+          </div>
           <div className="wow-stat"><div className="wow-stat-label">Aktiv (30 Tage)</div><div className="wow-stat-value">{aktiveTage30}/30</div><div className="wow-stat-detail">Lerntage</div></div>
         </div>
       </div>
