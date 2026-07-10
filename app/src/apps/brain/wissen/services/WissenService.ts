@@ -243,13 +243,20 @@ export function fuelleVorlagenVariablen(text: string, d = new Date()): string {
   return text.replace(/\{\{\s*(datum|datumlang|woche|zeit)\s*\}\}/gi, (_, k: string) => werte[k.toLowerCase()] ?? "");
 }
 
-/** Holt die heutige Daily Note oder legt sie an (idempotent). */
-export function holeOderErstelleDaily(db: DB): { id: string; mutator?: (db: DB) => void } {
-  const vorhandene = findeNotiz(leseRedOs(db).notizen, dailyTitel());
+/** Holt die Daily Note eines bestimmten Tages oder legt sie an (idempotent).
+ * neu #17: Basis für die „◀ Gestern / Morgen ▶"-Sprungpfeile. */
+export function holeOderErstelleDailyFuer(db: DB, d: Date): { id: string; mutator?: (db: DB) => void } {
+  const titel = dailyTitel(d);
+  const vorhandene = findeNotiz(leseRedOs(db).notizen, titel);
   if (vorhandene) return { id: vorhandene.id };
   const vorlage = leseRedOs(db).notizen.find((n) => n.vorlage && normTitel(n.titel) === "vorlage: daily");
-  const { notiz, mutator } = neueNotiz(dailyTitel(), "inbox", fuelleVorlagenVariablen(vorlage?.inhalt ?? DAILY_TEMPLATE));
+  const { notiz, mutator } = neueNotiz(titel, "inbox", fuelleVorlagenVariablen(vorlage?.inhalt ?? DAILY_TEMPLATE, d));
   return { id: notiz.id, mutator };
+}
+
+/** Holt die heutige Daily Note oder legt sie an (idempotent). */
+export function holeOderErstelleDaily(db: DB): { id: string; mutator?: (db: DB) => void } {
+  return holeOderErstelleDailyFuer(db, new Date());
 }
 
 export function holeOderErstelleWeekly(db: DB): { id: string; mutator?: (db: DB) => void } {

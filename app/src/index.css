@@ -1734,6 +1734,15 @@
   list-style: none;
   margin-left: -18px;
 }
+/* neu #10: ==Highlight== · #2 ~~durchgestrichen~~ · nummerierte Listen */
+.markdown .md-mark {
+  background: rgba(251, 191, 36, 0.28);
+  color: inherit; border-radius: 3px; padding: 0 2px;
+}
+.markdown del { opacity: 0.6; }
+.markdown ol { margin: 6px 0 6px 4px; padding-left: 20px; }
+.markdown ol ol, .markdown ul ul, .markdown ol ul, .markdown ul ol { margin: 2px 0; }
+.markdown .md-callout div { line-height: 1.55; }
 
 @media (max-width: 900px) {
   .wissen-grid {
@@ -2932,7 +2941,6 @@ html {
 @media (max-width: 760px) {
   .red-mini-player { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
 }
-=======
 /* ============================================================
  * RED Atlas — 3D-Welt-Globus + Land-Detail (Welt-Ausbau)
  * ============================================================ */
@@ -3105,3 +3113,11 @@ html {
 .atlas-naehe-stern { border: 1px solid var(--border-c); background: color-mix(in srgb, var(--panel) 60%, transparent); border-radius: 10px; cursor: pointer; font-size: 16px; padding: 0 10px; color: var(--muted-c); }
 .atlas-naehe-stern.active { color: #e8b339; border-color: #e8b339; }
 .atlas-naehe-kopf .atlas-naehe-zeile { flex: 1; }
+/* neu #37: Skip-Link — nur bei Tastatur-Fokus sichtbar, sonst versteckt. */
+.red-skip-link {
+  position: fixed; top: -60px; left: 12px; z-index: 400;
+  background: var(--accent-c, #d62976); color: #fff; padding: 8px 16px;
+  border-radius: 0 0 8px 8px; font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: top 0.15s ease;
+}
+.red-skip-link:focus { top: 0; outline: 2px solid #fff; }

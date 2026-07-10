@@ -453,7 +453,8 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
       </section>
 
       <div ref={wrapRef} style={{ position: "relative", borderRadius: 16, overflow: "hidden" }}>
-        <canvas ref={canvasRef} data-realm="1" style={{ width: "100%", display: "block", touchAction: "none" }} />
+        <canvas ref={canvasRef} data-realm="1" role="img" aria-label="RED Realm — begehbare Welt deines Betriebssystems. Bewegung mit WASD oder Pfeiltasten."
+          style={{ width: "100%", display: "block", touchAction: "none" }} />
 
         {/* HUD oben: Skins + Quests */}
         <div style={{ position: "absolute", top: 10, left: 12, right: 12, zIndex: 3, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
@@ -474,6 +475,18 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
             </button>
           ))}
           <span style={{ flex: 1 }} />
+          {/* neu #30: Uhrzeit-Anzeige (Tag/Nacht-Kontext) */}
+          {(() => {
+            const st = new Date().getHours();
+            const phase = zeitModus === "nacht" || skin === "nacht" ? "🌙 Nacht"
+              : zeitModus === "tag" ? "☀️ Tag"
+              : st >= 21 || st < 6 ? "🌙 Nacht" : st >= 18 || st < 8 ? "🌆 Dämmerung" : "☀️ Tag";
+            return (
+              <span className="wow-chip" data-e2e="realm-uhr" style={{ fontSize: 12, cursor: "default", opacity: 0.85 }}>
+                {phase} · {String(st).padStart(2, "0")}:{String(new Date().getMinutes()).padStart(2, "0")}
+              </span>
+            );
+          })()}
           <button className="wow-chip" aria-pressed={questsOffen}
             onClick={() => { setQuestsOffen((v) => !v); setOffen(null); setNpc(null); }}
             style={{ fontSize: 12, fontWeight: 600 }}>

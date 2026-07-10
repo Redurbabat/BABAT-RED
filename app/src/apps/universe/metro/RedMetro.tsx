@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
@@ -125,6 +125,16 @@ export function RedMetro({ onNavigate }: {
     if (treffer) onNavigate(treffer.tab);
   };
 
+  // neu #21: Hover-Tooltip an Stationen
+  const [tooltip, setTooltip] = useState<{ x: number; y: number; label: string; akt: number } | null>(null);
+  const bewegung = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    const h = hitsRef.current.find((t) => Math.hypot(t.x - x, t.y - y) <= t.r);
+    const st = h ? LINIEN.flatMap((l) => l.stationen).find((s) => s.tab === h.tab) : null;
+    setTooltip(h && st ? { x, y, label: st.label, akt: aktivitaet[h.tab] ?? 0 } : null);
+  };
+
   return (
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
       <div style={{ marginBottom: 10 }}>
@@ -133,17 +143,46 @@ export function RedMetro({ onNavigate }: {
           Deine Apps als U-Bahn-Netz — Stationsgröße = Datenmenge, Punkte = fließende Daten. Tippe eine Station an.
         </div>
       </div>
+      {/* neu #29: Legende mit Aktivitäts-Summe je Linie */}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", margin: "0 0 10px" }}>
-        {LINIEN.map((l) => (
-          <span key={l.id} style={{ fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <span style={{ width: 14, height: 4, borderRadius: 2, background: l.farbe, display: "inline-block" }} /> {l.name}
-          </span>
-        ))}
+        {LINIEN.map((l) => {
+          const summe = l.stationen.reduce((a, s) => a + (aktivitaet[s.tab] ?? 0), 0);
+          return (
+            <span key={l.id} style={{ fontSize: 12, display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <span style={{ width: 14, height: 4, borderRadius: 2, background: l.farbe, display: "inline-block" }} /> {l.name}
+              <span style={{ opacity: 0.55 }}>· {summe} aktiv</span>
+            </span>
+          );
+        })}
       </div>
-      <div className="wow-card" style={{ padding: 6 }}>
-        <canvas ref={canvasRef} onClick={klick}
+      <div className="wow-card" style={{ padding: 6, position: "relative" }}>
+        <canvas ref={canvasRef} onClick={klick} onMouseMove={bewegung} onMouseLeave={() => setTooltip(null)}
+          role="img" aria-label="RED-Metro-Liniennetz. Stationen sind darunter als Tastatur-Buttons erreichbar."
           style={{ width: "100%", height: "min(64vh, 560px)", display: "block", cursor: "pointer", borderRadius: 12 }}
           data-testid="metro-canvas" />
+        {tooltip && (
+          <div data-e2e="metro-tooltip" style={{
+            position: "absolute", left: Math.min(tooltip.x + 12, 700), top: tooltip.y + 12, pointerEvents: "none",
+            background: "rgba(8,12,24,0.92)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8,
+            padding: "5px 10px", fontSize: 12, zIndex: 4, whiteSpace: "nowrap",
+          }}>
+            <b>{tooltip.label}</b> · {tooltip.akt} Einträge
+          </div>
+        )}
+      </div>
+      {/* neu #22: Tastatur-/Screenreader-Zugang — Stationen als echte Buttons */}
+      <div style={{ marginTop: 12 }}>
+        <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.05em" }}>Stationen (Tastatur)</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }} data-e2e="metro-stationen">
+          {LINIEN.flatMap((l) => l.stationen.filter((s, i, arr) => arr.findIndex((x) => x.tab === s.tab) === i).map((s) => ({ s, farbe: l.farbe })))
+            .filter((v, i, arr) => arr.findIndex((x) => x.s.tab === v.s.tab) === i)
+            .map(({ s, farbe }) => (
+              <button key={s.tab} className="wow-chip" onClick={() => onNavigate(s.tab)}
+                style={{ borderColor: farbe, fontSize: 12 }} title={`${s.label} öffnen (${aktivitaet[s.tab] ?? 0} Einträge)`}>
+                {s.label}
+              </button>
+            ))}
+        </div>
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ export function Toast({ message }: ToastProps) {
   const oben = toastPosition() === "oben";
   return (
     <div
-      role="status"
+      role="status" aria-live="polite" aria-atomic="true"
       style={{
         position: "fixed",
         // 500er #471: Safe-Area — Toast nie hinter Home-Indicator/Notch

@@ -228,6 +228,179 @@ async function main() {
   const mutedOk = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--wow-muted").trim().toLowerCase() === "#aab4c4");
   check(mutedOk, "W8 #460: --wow-muted auf AA-Kontrast angehoben");
 
+  /* ===== TQ-N-W6: Brain + Design ===== */
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    db.redOs.notizen = [
+      { id: "w6a", titel: "W6 A", inhalt: "#alpha #alpha #beta Text", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+      { id: "w6b", titel: "W6 B", inhalt: "#alpha isoliert", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+    ];
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2000);
+  // #18 Tag-Wolke (Größe nach Häufigkeit)
+  check(await pg.locator('[data-e2e="tag-wolke"]').count() === 1, "N-W6 #18: Tag-Wolke vorhanden");
+  const groessen = await pg.evaluate(() => {
+    const btns = Array.from(document.querySelectorAll('[data-e2e="tag-wolke"] button'));
+    const alpha = btns.find((b) => b.textContent.includes("alpha"));
+    const beta = btns.find((b) => b.textContent.includes("beta"));
+    return alpha && beta ? parseFloat(getComputedStyle(alpha).fontSize) > parseFloat(getComputedStyle(beta).fontSize) : false;
+  });
+  check(groessen, "N-W6 #18: häufigerer Tag ist größer");
+  // #15 leerer Ordner → EmptyState mit Aktion
+  await pg.fill('input[placeholder="🔍 Suchen…"]', "zzz-kein-treffer-xyz");
+  await pg.waitForTimeout(300);
+  check(await pg.locator('[data-e2e="ordner-leer"] button').count() === 1, "N-W6 #15: leerer Ordner → Notiz-anlegen-Aktion");
+  await pg.fill('input[placeholder="🔍 Suchen…"]', "");
+  // #19 isolierte Knoten im Notiz-Graph
+  await pg.locator('button:has-text("🕸️ Graph")').first().click();
+  await pg.waitForTimeout(700);
+  check(await pg.locator('[data-e2e="graph-isoliert"]').count() === 1, "N-W6 #19: Isolierte-Knoten-Zähler im Notiz-Graph");
+
+  /* ===== TQ-N-W5: A11y ===== */
+  await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+  // #37 Skip-Link: erstes Tab-Ziel, wird bei Fokus sichtbar
+  check(await pg.locator('[data-e2e="skip-link"]').count() === 1, "N-W5 #37: Skip-Link vorhanden");
+  const skipZielOk = await pg.evaluate(() => {
+    const a = document.querySelector('[data-e2e="skip-link"]');
+    return a?.getAttribute("href") === "#red-hauptinhalt" && !!document.getElementById("red-hauptinhalt");
+  });
+  check(skipZielOk, "N-W5 #37: Skip-Link zeigt auf Hauptinhalt");
+  await pg.evaluate(() => document.querySelector('[data-e2e="skip-link"]')?.focus());
+  await pg.waitForTimeout(300); // CSS-Transition top:-60→0 abwarten
+  const skipSichtbar = await pg.evaluate(() => {
+    const a = document.querySelector('[data-e2e="skip-link"]');
+    return a ? Math.round(a.getBoundingClientRect().top) >= 0 : false;
+  });
+  check(skipSichtbar, "N-W5 #37: Skip-Link wird bei Fokus sichtbar");
+  // #34 Canvas aria-label im Universum
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    db.redOs.notizen = Array.from({ length: 4 }, (_, i) => ({ id: `a${i}`, titel: `A ${i}`, inhalt: `#x [[A ${(i + 1) % 4}]]`, ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" }));
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.goto(`${base}#/knowledge/wissensgraph`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2500);
+  check(await pg.locator('canvas[role="img"][aria-label*="Universum-Graph"]').count() === 1, "N-W5 #34: Universum-Canvas hat aria-label");
+  // #33 Toast: role=status + aria-live — „↺ Standard" zeigt „Zurückgesetzt"
+  // (Reset statt Preset-Klick, damit der spätere W4-Hover-Test neutral startet)
+  await pg.goto(`${base}#/settings/palette`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+  await pg.locator('button:has-text("↺ Standard")').click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator('div[role="status"][aria-live="polite"]').count() >= 1, "N-W5 #33: Toast mit aria-live=polite");
+
+  /* ===== TQ-N-W1: Markdown-Erweiterungen ===== */
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    const inhalt = [
+      "## Test",
+      "1. Erste",
+      "2. Zweite",
+      "   - Verschachtelt",
+      "- [x] erledigt",
+      "- [ ] offen",
+      "~~weg~~ und ==wichtig==",
+      "> [!warn] Achtung-Titel",
+      "> Zeile im Callout",
+    ].join("\n");
+    db.redOs.notizen = [{ id: "md1", titel: "MD-Test", inhalt, ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" }];
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2000);
+  await pg.locator("text=MD-Test").first().click();
+  await pg.waitForTimeout(400);
+  const md = await pg.evaluate(() => {
+    const root = document.querySelector(".markdown");
+    return {
+      ol: !!root?.querySelector("ol"),
+      nested: !!root?.querySelector("ol ul, ol ol, ul ul"),
+      del: !!root?.querySelector("del"),
+      mark: !!root?.querySelector("mark.md-mark"),
+      callout: !!root?.querySelector(".md-callout"),
+      check: !!root?.querySelector("li.md-check input[type=checkbox]"),
+    };
+  });
+  check(md.ol, "N-W1 #1: nummerierte Liste (<ol>)");
+  check(md.nested, "N-W1 #3: verschachtelte Liste");
+  check(md.del, "N-W1 #2: ~~durchgestrichen~~");
+  check(md.mark, "N-W1 #10: ==Highlight==");
+  check(md.callout, "N-W1 #6: Callout-Block");
+  // #4: Lesemodus zeigt Task-Fortschritt
+  await pg.locator('button[aria-label="Lesemodus"]').click();
+  await pg.waitForTimeout(400);
+  // N-W5 #31: Focus-Trap — Fokus liegt im Dialog
+  check(await pg.evaluate(() => !!document.querySelector('[data-e2e="lesemodus"]')?.contains(document.activeElement)), "N-W5 #31: Lesemodus fängt den Fokus (Focus-Trap)");
+  check(await pg.locator('[data-e2e="task-fortschritt"]').count() === 1, "N-W1 #4: Task-Fortschritts-Balken im Lesemodus");
+  check(await pg.locator('[data-e2e="lese-fortschritt"]').count() === 1, "N-W1 #8: Scroll-Fortschrittsbalken");
+  await pg.keyboard.press("Escape");
+
+  /* ===== TQ-N-W2: Editor-Feinschliff ===== */
+  // #9 Live-Wortzähler + #5 Tab-Einrückung + #7 Auto-Klammern im Edit-Modus
+  await pg.locator('button:has-text("Bearbeiten")').first().click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator('[data-e2e="live-zaehler"]').count() === 1, "N-W2 #9: Live-Wortzähler im Edit-Modus");
+  const ta2 = pg.locator("textarea").first();
+  await ta2.click();
+  await ta2.press("Control+a");
+  await ta2.press("Delete");
+  await ta2.type("`");                  // Backtick → Auto-Paar "``"
+  await pg.waitForTimeout(200);
+  const autoPaar = await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    return (db.redOs.notizen.find((n) => n.id === "md1")?.inhalt ?? "") === "``";
+  });
+  check(autoPaar, "N-W2 #7: Auto-Klammer-Paar für Code (``)");
+  await ta2.press("Control+a");
+  await ta2.press("Delete");
+  await ta2.press("Tab");
+  await pg.waitForTimeout(200);
+  const tabEin = await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    return (db.redOs.notizen.find((n) => n.id === "md1")?.inhalt ?? "").startsWith("  ");
+  });
+  check(tabEin, "N-W2 #5: Tab rückt ein (2 Leerzeichen)");
+  await pg.locator('button:has-text("Fertig")').first().click();
+
+  // #13 Sortierung wählbar
+  check(await pg.locator('[data-e2e="sort-modus"]').count() === 1, "N-W2 #13: Notiz-Sortierung wählbar");
+  await pg.selectOption('[data-e2e="sort-modus"]', "titel");
+  await pg.waitForTimeout(200);
+
+  // #17 Daily-Sprungpfeile
+  await pg.evaluate(() => {
+    const heute = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    db.redOs.notizen.push({ id: "dly", titel: `Daily ${heute}`, inhalt: "#daily", ordner: "inbox", favorit: false, vorlage: false, erstellt: `${heute}T10:00:00Z`, geaendert: `${heute}T10:00:00Z` });
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2000);
+  await pg.locator('.panel >> text=/^Daily /').first().click();
+  await pg.waitForTimeout(400);
+  check(await pg.locator('[data-e2e="daily-sprung"]').count() === 1, "N-W2 #17: Daily-Sprungpfeile sichtbar");
+  await pg.locator('[data-e2e="daily-sprung"] button[aria-label="Vorheriger Tag"]').click();
+  await pg.waitForTimeout(400);
+  const gestern = await pg.evaluate(() => {
+    const d = new Date(); d.setDate(d.getDate() - 1);
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4"));
+    return db.redOs.notizen.some((n) => n.titel === `Daily ${iso}`);
+  });
+  check(gestern, "N-W2 #17: ◀ Gestern legt/öffnet Vortags-Daily");
+
   /* ===== TQ-W7: Brain-Rest ===== */
   await pg.evaluate(() => {
     const heute = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
@@ -338,6 +511,16 @@ async function main() {
   // W2 #231: Screenshot-Knopf vorhanden
   check(await pg.locator('button[aria-label="Screenshot als PNG"]').count() === 1, "W2 #231: 📸 Screenshot-Knopf im HUD");
 
+  /* ===== TQ-N-W3: Universum-Graph-Politur ===== */
+  // #11 Zoom-Buttons, #20 Zufalls-Knoten, #25 CSV, #23 Fokus-Name
+  check(await pg.locator('button[aria-label="Vergrößern"]').count() === 1, "N-W3 #11: Zoom-➕-Button");
+  check(await pg.locator('button[aria-label="Verkleinern"]').count() === 1, "N-W3 #11: Zoom-➖-Button");
+  check(await pg.locator('[data-e2e="graph-csv"]').count() === 1, "N-W3 #25: CSV-Export-Button");
+  await pg.locator('[data-e2e="zufalls-knoten"]').click();
+  await pg.waitForTimeout(700);
+  check(await pg.evaluate(() => !!window.__uniGraph?.kamera?.fokusId), "N-W3 #20: Zufalls-Knoten setzt Fokus");
+  check(await pg.locator('[data-e2e="fokus-name"]').count() === 1, "N-W3 #23: Fokus-Knoten benannt im HUD");
+
   /* ===== TQ-W6: Universum-Rest ===== */
   // W6 #232: Dichte-Regler setzt Kappe + wird gemerkt
   await pg.locator('button:has-text("🗺 Welt wechseln")').click();
@@ -370,6 +553,29 @@ async function main() {
   await pg.waitForTimeout(1500);
   check(await pg.locator('[data-testid="metro-canvas"]').count() === 1, "W2 #243: Metro rendert mit reduced-motion");
   await pg.emulateMedia({ reducedMotion: "no-preference" });
+
+  /* ===== TQ-N-W4: Metro + Realm ===== */
+  await pg.goto(`${base}#/metro`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  // #22 Stations-Buttons (Tastatur/Screenreader)
+  check(await pg.locator('[data-e2e="metro-stationen"] button').count() >= 3, "N-W4 #22: Stationen als Tastatur-Buttons");
+  // #29 Legende mit Aktivitäts-Summe
+  check((await pg.locator("text=/· \\d+ aktiv/").count()) >= 1, "N-W4 #29: Aktivitäts-Summe in der Legende");
+  // #21 Hover-Tooltip: über die erste Station (Dashboard, links auf jeder Linie) fahren
+  const box = await pg.locator('[data-testid="metro-canvas"]').boundingBox();
+  let tooltipDa = false;
+  if (box) {
+    for (const yf of [0.26, 0.5, 0.74]) {
+      await pg.mouse.move(box.x + box.width * 0.1, box.y + box.height * yf);
+      await pg.waitForTimeout(250);
+      if (await pg.locator('[data-e2e="metro-tooltip"]').count() > 0) { tooltipDa = true; break; }
+    }
+  }
+  check(tooltipDa, "N-W4 #21: Hover-Tooltip erscheint über einer Station");
+  // #30 Realm-Uhrzeit
+  await pg.goto(`${base}#/dashboard/realm`, { waitUntil: "load" });
+  await pg.waitForTimeout(1800);
+  check(await pg.locator('[data-e2e="realm-uhr"]').count() === 1, "N-W4 #30: Realm-Uhrzeit-Anzeige");
 
   // W2 #241: Singularity-Erklär-Karte
   await pg.goto(`${base}#/dashboard/singularity`, { waitUntil: "load" });
