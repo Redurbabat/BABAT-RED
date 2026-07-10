@@ -901,5 +901,256 @@ komplett lesen statt gezielt · `git add -A` im geteilten Verzeichnis.
 
 ---
 
-> **Ende Teil 3 (Kapitel 9–12).**
-> Nächster Teil: Kapitel 13–16 (versteckte Bugs · Performance · Sicherheit · KI-Agenten).
+# KAPITEL 13 — Wie findest du versteckte Bugs?
+
+## 13.1 Versteckte Bugs leben in den Rändern
+
+Sichtbare Bugs findet der Nutzer. Versteckte Bugs leben in Zuständen, die im Alltag
+selten auftreten: leer, sehr voll, offline, alter Datensatz, zweiter Klick, Mitternacht,
+Sonderzeichen. Wer nur den Happy Path prüft, verschiebt diese Bugs zum Nutzer.
+
+## 13.2 Verfahren: Die systematische Rand-Suche
+
+Für jede Funktion die Ränder durchgehen:
+- **Leer:** leere Liste, leerer String, kein Datensatz. (Rendert der Leerzustand?)
+- **Eins/Grenze:** genau ein Element, Grenzdatum, exakt am Budget-Limit.
+- **Viel:** tausend Einträge. (Performance, Kappung, Paging?)
+- **Alt:** Datensatz ohne das neue Feld. (`?? default` überall?)
+- **Doppelt:** zweimal importieren, zweimal abhaken, Doppelklick. (Idempotenz?)
+- **Zeit:** 00:30 Uhr, Monatswechsel, Zeitzone. (`iso()` lokal?)
+- **Fremd:** Sonderzeichen, `(`/`*` in RegExp-Eingaben, HTML in Text. (Escaping?)
+- **Netz aus:** kein Internet. (Offline-Fallback, kein Hänger?)
+
+## 13.3 Die typischen versteckten Bug-Klassen (aus BABAT-RED-Audits)
+
+| Klasse | Symptom | Prüfung |
+|---|---|---|
+| Stale Memo | UI aktualisiert nicht nach Mutation | Deps auf `[db]`, nie auf in-place-mutierte Arrays |
+| Store-Write im Render | Endlos-Update / Flackern | Seed/Write in `useEffect`, nie in der Render-Phase |
+| `find(...)!` nach await | TypeError, Datenverlust | Guard statt `!`; Zustand nach await neu lesen |
+| Un-escaped RegExp | Crash bei `(` im Wort | `regexEscape()` (eine Quelle) |
+| UTC/Lokal-Mix | Eintrag „verschwindet" abends | Speichern und Lesen mit derselben `iso()` |
+| Fehlender Leerzustand | leere weiße Fläche | jeden Zustand gestalten |
+| Listener ohne Cleanup | Speicherleck/Doppelbindung | `removeEventListener` symmetrisch im Cleanup |
+| Kappung fehlt | Speicher wächst unbegrenzt | bewusste Kappung + Log |
+
+## 13.4 Entscheidungsbaum „Bug lokalisieren"
+
+```
+Ein Symptom tritt auf.
+├─ Reproduzierbar? → kleinstes reproduzierendes Beispiel bauen (halbiert die Suche).
+├─ Seit wann? → letzte Änderungen am betroffenen Pfad ansehen (Blast-Radius rückwärts).
+├─ Daten- oder Render-Bug? → State im Speicher prüfen (stimmt die Wahrheit?) vs. UI
+│  (zeigt sie die Wahrheit falsch an?).
+└─ Ursache benennbar? → erst DANN fixen. Kein Fix ohne verstandene Ursache
+   (sonst kuriert man Symptome und bricht anderes).
+```
+
+## 13.5 Adversariale Bug-Jagd
+
+Der stärkste Fund kommt vom **Widerlegen der eigenen Annahme, es sei fehlerfrei.**
+Frage nicht „läuft es?", sondern „unter welcher Eingabe bricht es garantiert?". Wer
+so fragt, findet den Rand-Bug, bevor er live geht.
+
+## 13.6 Beispiel und Gegenbeispiel
+**Beispiel (gut).** Sprachlabor-Crash: Wörter mit `(` brachen `new RegExp(wort)`. Der
+Rand „Fremdzeichen" plus ein `regexEscape()`-Helfer (eine Quelle) behob es und
+verhinderte die ganze Klasse.
+**Gegenbeispiel (schlecht).** Nur mit „nan" testen (sauberes Wort), „läuft", live
+gehen — der Nutzer tippt „gel (Volk)" und die App stürzt ab. Der Rand wurde nie geprüft.
+
+## 13.7 Checkliste · Fehler · Best Practices · Qualitätskriterium
+- [ ] Alle Ränder (leer/eins/viel/alt/doppelt/zeit/fremd/offline) geprüft?
+- [ ] Ursache **benannt**, bevor gefixt?
+- [ ] Fix als Test fixiert (verhindert Rückfall)?
+**Fehler:** nur Happy Path · Symptom statt Ursache fixen · Rand-Zustände ignorieren.
+**Best Practices:** Rand-Suche als Routine · kleinstes reproduzierendes Beispiel ·
+Fix + Test.
+**Qualitätskriterium:** Ein Bug ist erst erledigt, wenn **Ursache verstanden, Fix
+verifiziert und ein Test den Rückfall verhindert** ist.
+
+---
+
+# KAPITEL 14 — Wie führst du Performance-Optimierungen durch?
+
+## 14.1 Erst messen, dann optimieren
+
+Die eiserne Regel: **nie optimieren, was man nicht gemessen hat.** Intuition über
+„das ist langsam" liegt oft falsch — die echte Kostenstelle ist meist woanders (unnötiges
+Re-Rendern statt „langsame Berechnung"). Ohne Messung optimiert man Vermutungen.
+
+## 14.2 Verfahren: Der Optimierungs-Zyklus
+
+1. **Messen** (welcher Schritt kostet wie viel? — Profiler, Zeitstempel, Bundle-Report).
+2. **Größten Posten identifizieren** (Amdahl: der 80-%-Posten lohnt, der 2-%-Posten nie).
+3. **Eine gezielte Änderung** an genau diesem Posten.
+4. **Erneut messen** (hat es *diesen* Posten wirklich verbessert? kein neuer Posten?).
+5. **Stoppen, wenn gut genug.** „Schnell genug auf dem Zielgerät" ist das Ziel, nicht
+   „theoretisch maximal".
+
+## 14.3 Die häufigsten Kostenstellen (Web/React, local-first)
+
+| Kostenstelle | Ursache | Gegenmittel |
+|---|---|---|
+| Unnötiges Re-Render | Objekt/Array in jedem Render neu gebaut | Memo/stabile Referenzen; Berechnung aus Render ziehen |
+| Große Datenmenge im Render | ganze Liste gerendert | Kappung/Virtualisierung; nur Sichtbares rendern |
+| Riesiges Bundle | alles synchron importiert | Code-Splitting (lazy), Vendor-Chunk trennen |
+| Daten im Code | großer Seed im JS | als Asset (fetch + Cache), nicht ins Bundle |
+| Arbeit pro Frame | Layout/Reflow in Schleife | einmal berechnen, dann anwenden |
+| Speicher wächst | keine Kappung | rollierende Kappung + Log |
+
+## 14.4 Entscheidungsbaum „lohnt die Optimierung?"
+
+```
+Etwas fühlt sich langsam an.
+├─ Gemessen? Nein → zuerst messen. (Kein Fix auf Verdacht.)
+├─ Ist es im heißen Pfad (jeder Frame / jede Navigation)? → lohnt sich.
+├─ Ist es selten (einmal beim Start)? → meist NICHT optimieren (Komplexität > Nutzen).
+└─ Verschlechtert die Optimierung Lesbarkeit stark? → nur bei echtem, gemessenem
+   Engpass; sonst lassen (Wartbarkeit schlägt Mikro-Gewinn).
+```
+
+## 14.5 Beispiel und Gegenbeispiel
+**Beispiel (gut).** Ein 481-kB-JS-Chunk (Ecosystem-Daten im Code) → als `public/`-Asset
+lazy geladen → Chunk auf 46 kB. Gemessen, gezielt, Bundle real kleiner.
+**Gegenbeispiel (schlecht).** `translateZ(0)` auf hunderte Elemente streuen gegen
+„Ruckeln", ohne zu messen. Die Ursache war unnötiges Re-Rendern; die GPU-Ebenen machten
+es teils schlimmer (Speicher). Optimierung ohne Messung = Risiko ohne Gewinn.
+
+## 14.6 Checkliste · Fehler · Best Practices · Qualitätskriterium
+- [ ] **Gemessen** vor der Optimierung?
+- [ ] Am **größten** Posten angesetzt?
+- [ ] **Nachgemessen** (echte Verbesserung, kein neuer Engpass)?
+- [ ] Auf dem **Zielgerät** (Handy) geprüft, nicht nur Desktop?
+**Fehler:** auf Verdacht optimieren · Mikro-Posten jagen · Lesbarkeit für 2 % opfern.
+**Best Practices:** messen → gezielt → nachmessen → stoppen · Zielgerät-Metrik.
+**Qualitätskriterium:** Eine Optimierung zählt, wenn die **Messung vorher/nachher**
+den Gewinn belegt — nicht das Gefühl.
+
+---
+
+# KAPITEL 15 — Wie führst du Sicherheitsanalysen durch?
+
+## 15.1 Sicherheit ist der Boden, nicht die Kür
+
+In BABAT RED gewinnen Sicherheitsregeln **immer** — auch gegen „ohne Stopp", auch gegen
+Bequemlichkeit. Der Schutz gilt: Tresor-Krypto (PBKDF2 250 000 Iter., AES-GCM) nie
+abschwächen; Master-/Backup-Schlüssel nur im Speicher, nie in localStorage; Tagebuch/
+Tresor/Intima/Keys nie an KI/Export/Cloud im Klartext; Secrets nie in den Code/ins Repo.
+
+## 15.2 Verfahren: Die Angriffsflächen kartieren
+
+Gehe jede Stelle durch, an der Daten *eintreten* oder *austreten*:
+- **Eingabe → Ausführung:** Nutzertext in RegExp/HTML/`eval`/SQL? → escapen/parametrisieren.
+- **Geheimnis → Persistenz:** landet ein Schlüssel/Token in localStorage/Backup/Log/Export?
+- **Privates → KI/Cloud:** geht Tagebuch/Tresor/Intima an ein Modell oder ins Datenpaket?
+- **Krypto:** wird der Prüfwert/Iterationszahl/AES-Modus irgendwo geschwächt?
+- **Löschung/Überschreibung:** wird etwas hart gelöscht, das nach `/legacy/` sollte?
+
+## 15.3 Entscheidungsbaum „ist diese Änderung sicher?"
+
+```
+Änderung berührt Daten/Krypto/Löschung.
+├─ Fasst sie Krypto/Iteration/AES/Prüfwert an? → NICHT abschwächen. Im Zweifel: lassen.
+├─ Schreibt sie ein Secret irgendwo hin außer flüchtigem Speicher? → verboten.
+├─ Gibt sie Privates (Tagebuch/Tresor/Intima) an KI/Export/Cloud? → verboten.
+├─ Löscht sie hart? → nach /legacy/ verschieben statt löschen; bei DB/Tabellen: STOP,
+│  Betreiber fragen.
+└─ Berührt sie Supabase-Schema/RLS/Auth? → STOP, nicht anfassen (Betreiber-Domäne).
+```
+
+## 15.4 Der Privat-Leak-Wächter
+
+Vor jeder KI-/Export-/Cloud-Operation ein deterministischer Check: enthält die
+Nutzlast Passwort/Key/Tresor-/Tagebuch-Marker? Wenn ja → abbrechen. Dieser Wächter
+läuft **automatisch am Choke-Point**, nicht als Gedächtnisstütze — Sicherheit gehört
+in den Code, nicht in die guten Vorsätze.
+
+## 15.5 Beispiel und Gegenbeispiel
+**Beispiel (gut).** Der app-weite Cloud-Auto-Sync verschlüsselt E2E; der Schlüssel lebt
+in einem RAM-Modul-Halter (nie localStorage); der Netzwerk-Body enthält nur Chiffrat —
+per E2E bewiesen („Kniebeuge"/„60" nicht im Klartext im Request).
+**Gegenbeispiel (schlecht).** Einen Backup-Schlüssel „kurz" in localStorage
+zwischenspeichern, um Reloads zu überstehen. Verletzt „Schlüssel nur im Speicher" —
+ein XSS oder ein geteiltes Gerät liest ihn aus. Nie.
+
+## 15.6 Checkliste · Fehler · Best Practices · Qualitätskriterium
+- [ ] Keine Krypto abgeschwächt?
+- [ ] Kein Secret außerhalb flüchtigen Speichers?
+- [ ] Kein Privates an KI/Export/Cloud?
+- [ ] Nichts hart gelöscht (→ /legacy/), Supabase/RLS/Auth unangetastet?
+- [ ] Nutzereingabe escaped, wo sie in RegExp/HTML fließt?
+**Fehler:** Bequemlichkeit über Sicherheit · Secret „nur kurz" persistieren · Privates
+ins Datenpaket · Krypto „vereinfachen".
+**Best Practices:** Sicherheit am Choke-Point automatisieren · im Zweifel lassen ·
+Löschen = verschieben.
+**Qualitätskriterium:** Eine Änderung ist sicher, wenn **kein Geheimnis und nichts
+Privates** sie verlässt und **keine Schutzschicht** durch sie schwächer wird.
+
+---
+
+# KAPITEL 16 — Wie entwickelst du KI-Agenten?
+
+## 16.1 Ein Agent ist eine Rolle mit Grenzen, kein Chatbot
+
+Ein guter KI-Agent hat vier Dinge klar definiert: **Aufgabe** (wofür er da ist),
+**Verantwortung** (was er entscheiden darf), **Grenzen** (was er nie tut) und
+**Kommunikationswege** (wie er Ein-/Ausgaben austauscht). Ohne Grenzen wird ein
+mächtiger Agent gefährlich; ohne klare Aufgabe wird er nutzlos.
+
+## 16.2 Verfahren: Einen Agenten definieren
+
+1. **Persona + Auftrag** in einem System-Prompt (wer bin ich, wofür, in welchem Ton).
+2. **Kontext einspeisen** — aber nur den *relevanten und erlaubten* (nie Tagebuch/Tresor).
+   Kontext-Auswahl schlägt Kontext-Menge (relevanteste Fakten, nicht die neuesten).
+3. **Werkzeuge typisieren** — jedes Tool hat eine klare Signatur; der Agent ruft
+   strukturiert auf, nicht per Freitext.
+4. **Ausgabe erzwingen** — bei maschinell weiterverarbeiteten Antworten ein Schema;
+   Validierungsfehler als Reparatur-Prompt zurückspiegeln (der Agent sieht seinen
+   eigenen Fehler und korrigiert).
+5. **Gate davor/dahinter** — jede Agenten-Ausgabe durch einen deterministischen
+   Verifier (leer/ungültig + Privat-Leak-Wächter), bevor sie wirkt.
+6. **Retry/Fallback** — transiente Fehler mit Backoff wiederholen; kein Anbieter → auf
+   Vorlagen/Offline-Modus zurückfallen, ehrlich gelabelt.
+
+## 16.3 Entscheidungsbaum „darf der Agent das ausführen?"
+
+```
+Agent will Aktion A ausführen.
+├─ Schreibt A Dateien/Daten? → nur nach Verifier + (bei destruktiv) Snapshot/Bestätigung.
+├─ Sendet A etwas nach außen (KI/Cloud/Git)? → Privat-Leak-Wächter + sichtbare Freigabe.
+├─ Ist A irreversibel (Löschen, Push, öffentliche API)? → Gate + menschliche Freigabe.
+└─ Ist A rein lesend/ableitend? → erlaubt, protokollieren.
+```
+
+## 16.4 Determinismus & Ehrlichkeit
+
+Wo möglich, **deterministisch statt KI**: Ableitungen (Fällig-Listen, Statistiken,
+Empfehlungen) reine Funktionen — testbar, offline, ohne Kosten. KI nur, wo echtes
+Sprachverständnis nötig ist. Und: was der Client/Agent nicht kann (echte Builds, OS-
+Zugriff), wird delegiert und benannt, nicht simuliert.
+
+## 16.5 Beispiel und Gegenbeispiel
+**Beispiel (gut).** Der Choke-Point `kiChat`: EIN Punkt, an dem Retry/Backoff,
+Ops-Kostentrace, Privat-Leak-Wächter und Provider-Fallback (Cloud/Ollama/Stub)
+greifen. Jeder Agent geht hier durch → Sicherheit und Kosten sind zentral kontrolliert.
+**Gegenbeispiel (schlecht).** Jeder Agent ruft die KI direkt und roh auf. Kein
+zentraler Wächter → irgendwo leakt Privates, irgendwo fehlt Retry, Kosten sind blind.
+
+## 16.6 Checkliste · Fehler · Best Practices · Qualitätskriterium
+- [ ] Aufgabe/Verantwortung/Grenzen/Kommunikation je Agent definiert?
+- [ ] Kontext relevant **und erlaubt** (kein Privates)?
+- [ ] Ausgabe durch **Verifier + Leak-Wächter**?
+- [ ] Destruktives nur mit Snapshot/Freigabe; Irreversibles mit menschlichem Gate?
+- [ ] Deterministisch, wo KI nicht nötig ist?
+**Fehler:** grenzenloser Agent · KI direkt ohne Choke-Point · Privates im Kontext ·
+Können vortäuschen statt delegieren.
+**Best Practices:** ein Choke-Point · Gates · Determinismus zuerst · ehrliche Grenzen.
+**Qualitätskriterium:** Ein Agent ist gut gebaut, wenn er **innerhalb klarer Grenzen
+autonom** ist und **nichts Irreversibles oder Privates** ohne Gate tut.
+
+---
+
+> **Ende Teil 4 (Kapitel 13–16).**
+> Nächster Teil: Kapitel 17–20 (Multi-Agent-Systeme · Roadmaps · Denkfehler von
+> Durchschnitts-KI · was Experten vermeiden).
