@@ -12,10 +12,10 @@ import type { RoutenVorschlag } from "../types/atlasTypes";
  * transport.opendata.ch; Phase 5: Ticketkosten fliessen auf Wunsch
  * direkt in RED Finance (FinanzenService.addEintrag, Kategorie
  * "Mobilität" — eine Wahrheit, kein Duplikat). */
-export function AtlasRoutePlanner({ showToast }: { showToast: (m: string) => void }) {
+export function AtlasRoutePlanner({ showToast, initialVon }: { showToast: (m: string) => void; initialVon?: string }) {
   const [db, update] = useDB();
   const { orte, liveDaten, favoriten } = leseAtlas(db);
-  const [von, setVon] = useState("Zuhause");
+  const [von, setVon] = useState(initialVon ?? "Zuhause");
   const [nach, setNach] = useState("Basel SBB");
   const [routen, setRouten] = useState<RoutenVorschlag[] | null>(null);
   const [liveVerb, setLiveVerb] = useState<LiveVerbindung[] | null>(null);

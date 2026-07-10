@@ -55,7 +55,13 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
   const [healthRouteId, setHealthRouteId] = useState<string | null>(null);
   const [landIso, setLandIso] = useState<string | null>(null);
   const [globusZiel, setGlobusZiel] = useState<string | null>(null);
+  const [routeVon, setRouteVon] = useState<string | null>(null);
   const welt = leseWelt(db);
+
+  const openRouteVon = (name: string) => {
+    setRouteVon(name);
+    setBereich("route");
+  };
 
   const openLand = (iso3: string) => {
     setLandIso(iso3);
@@ -133,12 +139,12 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
         {bereich === "weltquiz" && <AtlasWeltQuiz showToast={showToast} />}
         {bereich === "entdecken" && <AtlasEntdecken onLand={openLand} showToast={showToast} />}
         {bereich === "vergleich" && <AtlasVergleich onLand={openLand} />}
-        {bereich === "naehe" && <AtlasNaehe onLiveStation={openLiveStation} showToast={showToast} />}
+        {bereich === "naehe" && <AtlasNaehe onLiveStation={openLiveStation} onRoute={openRouteVon} showToast={showToast} />}
         {bereich === "karte" && <AtlasMap onStation={openStation} healthRouteId={healthRouteId} />}
         {bereich === "transit" && <AtlasTransit onStation={openStation} onLiveStation={openLiveStation} onLinie={openLinie} />}
         {bereich === "station" && <AtlasStations stationId={stationId} liveName={liveStationName} onZurueck={() => setBereich("transit")} onStation={openStation} />}
         {bereich === "linie" && <AtlasLinie nr={linieNr} onZurueck={() => setBereich("transit")} onStation={openStation} onKarte={() => setBereich("karte")} />}
-        {bereich === "route" && <AtlasRoutePlanner showToast={showToast} />}
+        {bereich === "route" && <AtlasRoutePlanner key={routeVon ?? "route"} initialVon={routeVon ?? undefined} showToast={showToast} />}
         {bereich === "routen" && <AtlasRouten onKarte={zeigeRouteAufKarte} />}
         {bereich === "orte" && <AtlasPlaces showToast={showToast} onRoute={() => setBereich("route")} />}
         {bereich === "laeden" && <AtlasShops onStation={openStation} />}

@@ -19,7 +19,7 @@ function distanzText(m?: number): string {
   return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`;
 }
 
-export function AtlasNaehe({ onLiveStation, showToast }: { onLiveStation: (s: LiveStation) => void; showToast: (msg: string) => void }) {
+export function AtlasNaehe({ onLiveStation, onRoute, showToast }: { onLiveStation: (s: LiveStation) => void; onRoute?: (stationName: string) => void; showToast: (msg: string) => void }) {
   const [status, setStatus] = useState<Status>("idle");
   const [stationen, setStationen] = useState<LiveStation[]>([]);
   const [ort, setOrt] = useState<{ lat: number; lon: number } | null>(null);
@@ -70,7 +70,7 @@ export function AtlasNaehe({ onLiveStation, showToast }: { onLiveStation: (s: Li
           {ort && stationen.length > 0 && <AtlasNaeheKarte ort={ort} stationen={stationen} onLiveStation={onLiveStation} />}
           <ul className="atlas-naehe-liste">
             {stationen.map((s) => (
-              <NaeheStation key={s.id} station={s} onVoll={() => onLiveStation(s)} />
+              <NaeheStation key={s.id} station={s} onVoll={() => onLiveStation(s)} onRoute={onRoute ? () => onRoute(s.name) : undefined} />
             ))}
           </ul>
         </>
@@ -80,7 +80,7 @@ export function AtlasNaehe({ onLiveStation, showToast }: { onLiveStation: (s: Li
 }
 
 /* Aufklappbare Haltestelle: tippen → nächste Live-Abfahrten inline (wie SBB-App). */
-function NaeheStation({ station, onVoll }: { station: LiveStation; onVoll: () => void }) {
+function NaeheStation({ station, onVoll, onRoute }: { station: LiveStation; onVoll: () => void; onRoute?: () => void }) {
   const [offen, setOffen] = useState(false);
   const [abf, setAbf] = useState<AtlasAbfahrt[] | null>(null);
   const [status, setStatus] = useState<"" | "laedt" | "fehler" | "leer">("");
@@ -121,7 +121,10 @@ function NaeheStation({ station, onVoll }: { station: LiveStation; onVoll: () =>
               <span className={`atlas-abf-min${a.status === "verspaetet" ? " spaet" : ""}`}>{a.inMin === 0 ? "jetzt" : `${a.inMin}′`}</span>
             </div>
           ))}
-          {abf && abf.length > 0 && <button className="atlas-chip" onClick={onVoll} style={{ marginTop: 6 }}>Volle Tafel →</button>}
+          <div className="atlas-naehe-aktionen">
+            {abf && abf.length > 0 && <button className="atlas-chip" onClick={onVoll}>Volle Tafel →</button>}
+            {onRoute && <button className="atlas-chip" data-e2e="atlas-naehe-route" onClick={onRoute}>🧭 Route von hier</button>}
+          </div>
         </div>
       )}
     </li>

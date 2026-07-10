@@ -2846,3 +2846,4 @@ html {
 .atlas-abf-gleis { color: var(--muted-c); font-size: 12px; }
 .atlas-abf-min { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 40px; text-align: right; }
 .atlas-abf-min.spaet { color: #f59f00; }
+.atlas-naehe-aktionen { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
