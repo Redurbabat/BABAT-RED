@@ -5,6 +5,17 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 17 „Alltag" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🛒 Mengen-Stepper** in der Einkaufsliste: ± zählt die führende Zahl hoch/runter
+  („2 l" → „3 l"), Einheit bleibt stehen.
+- **🎒 Packlisten-Vorlagen** bei Reisen: ☀️ Sommer / ❄️ Winter / 👷 Baustelle mit
+  einem Klick ergänzen — duplikatsicher.
+- **💬 WhatsApp-Link** an Kontakten mit Telefonnummer (CH-Annahme: führende 0 → +41).
+- **♻️ Restessen-Marker** im Mealplan — Tag als Reste-Tag markieren, ohne Rezept.
+- Kuratiert als schon vorhanden: Kalender-Kategorie-Filter, ICS-Import,
+  „Jetzt frei?"-Anzeige, Inventar-Gesamtwert.
+
 ## 500er-Welle 16 „⌘K-Kommandozentrale" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **🕘 Zuletzt besucht zuerst:** Die Command-Palette (Ctrl/⌘+K) zeigt deine 4

@@ -94,6 +94,16 @@ export function KontakteView({ showToast }: KontakteViewProps) {
                 <div style={{ fontWeight: 700 }}>{k.name}</div>
                 <div style={{ fontSize: 12 }}>
                   {k.tel && <a href={`tel:${k.tel}`}>{k.tel}</a>}
+                  {/* 500er #339: WhatsApp-Direktlink (CH-Annahme: führende 0 → +41) */}
+                  {(() => {
+                    const z = (k.tel || "").replace(/\D/g, "");
+                    if (z.length < 8) return null;
+                    const intl = z.startsWith("00") ? z.slice(2) : z.startsWith("0") ? "41" + z.slice(1) : z;
+                    return (
+                      <a href={`https://wa.me/${intl}`} target="_blank" rel="noopener noreferrer" data-e2e="wa-link"
+                        title={`WhatsApp öffnen (+${intl})`} aria-label={`WhatsApp an ${k.name}`} style={{ marginLeft: 6 }}>💬</a>
+                    );
+                  })()}
                   {k.tel && k.email && " · "}
                   {k.email && <a href={`mailto:${k.email}`}>{k.email}</a>}
                 </div>

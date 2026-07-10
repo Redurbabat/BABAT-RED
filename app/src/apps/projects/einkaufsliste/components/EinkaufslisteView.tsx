@@ -3,7 +3,7 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import type { EinkaufItem } from "../../../../database/schema";
-import { addEinkauf, clearEinkauf, deleteEinkauf, toggleEinkauf } from "../services/EinkaufslisteService";
+import { addEinkauf, clearEinkauf, deleteEinkauf, stepMenge, toggleEinkauf } from "../services/EinkaufslisteService";
 
 interface EinkaufslisteViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -42,7 +42,16 @@ export function EinkaufslisteView({ showToast }: EinkaufslisteViewProps) {
           <strong style={{ textDecoration: i.done ? "line-through" : "none" }}>{i.name}</strong>
           {i.menge && <span> ({i.menge})</span>}
         </div>
-        <button onClick={() => update(deleteEinkauf(i.id))}>✕</button>
+        {/* 500er #329: Mengen-Stepper */}
+        {!i.done && (
+          <>
+            <button aria-label="Menge verringern" data-e2e="menge-minus" style={{ fontSize: 12, padding: "2px 8px" }}
+              onClick={() => update(stepMenge(i.id, -1))}>−</button>
+            <button aria-label="Menge erhöhen" data-e2e="menge-plus" style={{ fontSize: 12, padding: "2px 8px" }}
+              onClick={() => update(stepMenge(i.id, 1))}>＋</button>
+          </>
+        )}
+        <button onClick={() => update(deleteEinkauf(i.id))} aria-label="Eintrag löschen">✕</button>
       </div>
     );
   }

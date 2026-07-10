@@ -338,10 +338,10 @@
 305. ⚡ Geburtstage: Alter anzeigen („wird 30") ✅ W6
 306. 🏗 Zeitblöcke: Fokus-Slots planen (Fokus-Modul verknüpft)
 307. ⚡ Drag zum Verschieben (Grid existiert → DnD nachrüsten)
-308. ⚡ Kategorie-Filter-Chips überm Kalender
+308. ⚡ Kategorie-Filter-Chips überm Kalender ✅ existiert (CategoryFilterBar in der Toolbar)
 309. 🏗 Wochen-Rückblick: geplante vs wahrgenommene Termine
 310. ⚡ „+1h"-Schnellverschieben am Termin ✅ W6 (im Formular)
-311. ⚡ ICS-IMPORT (Gegenstück zum Export, Datei-Parser klein)
+311. ⚡ ICS-IMPORT (Gegenstück zum Export, Datei-Parser klein) ✅ existiert (parseIcs + Import-Weg in der Export-Station)
 312. 🏗 Reise-Verknüpfung: Reisetage blocken den Kalender sichtbar
 313. ⚡ Feiertage CH/Basel als lokales Datenpaket (statisch, kein API) ✅ existiert (holidaysInRange)
 314. ⚡ Erinnerung X min vorher je Termin wählbar
@@ -349,7 +349,7 @@
 316. ⚡ Termine-Suche ✅ existiert (Agenda-Suche)
 317. ⚡ Farbe pro Kategorie konsistent mit Domänen-Akzenten
 318. 🏗 Serientermine (wöchentlich n-mal) additiv im Schema
-319. ⚡ „Jetzt frei?"-Anzeige (nächste Lücke heute)
+319. ⚡ „Jetzt frei?"-Anzeige (nächste Lücke heute) ✅ existiert (longestFreeSlot in der Tagesansicht)
 320. ⚡ Vergangene Termine automatisch abgeblendet ✅ existiert (Agenda opacity)
 321. 🏗 Zeitzonen-sicher: alles konsequent lokal (Audit der ISO-Slices)
 322. ⚡ Wochenstart Mo/So einstellbar
@@ -359,25 +359,25 @@
 
 ## N · Projekte & Alltag (326–350)
 326. ⚡ Inventar: Foto-URL-Feld (nur Link) + Filter „mit Garantie"
-327. ⚡ Inventar: Gesamtwert-Summe oben
+327. ⚡ Inventar: Gesamtwert-Summe oben ✅ existiert (Gesamtwert im Inventar-Kopf)
 328. 🏗 Umzugs-Modus: Kisten-Nummern je Item
-329. ⚡ Einkaufsliste: Mengen-Stepper (+/−)
+329. ⚡ Einkaufsliste: Mengen-Stepper (+/−) ✅ W17
 330. ⚡ Einkaufsliste: „Gekauft"-Verlauf → häufigste als Schnell-Chips ✅teilweise
 331. 🏗 Rezept-Portionen-Rechner (Zutaten ×n)
 332. ⚡ Rezept → Mealplan-Tag ziehen (heute Auswahl) — 1-Klick „nächster freier Tag"
 333. ⚡ Auto: Tankstellen-Preis-Feld fürs Fahrtenbuch (manuell)
 334. 🏗 Auto: Service-Historie als Zeitachse
-335. ⚡ Reisen: Packliste-Vorlagen (Sommer/Winter/Baustelle)
+335. ⚡ Reisen: Packliste-Vorlagen (Sommer/Winter/Baustelle) ✅ W17
 336. ⚡ Reisen: Countdown + Wetter-Ziel (open-meteo wenn 📡 an)
 337. 🏗 Projekte-Board: einfaches Kanban für private Projekte (Muster Notiz-Kanban)
 338. ⚡ Kontakte: „zuletzt gemeldet"-Feld + Erinnerung „mal wieder anrufen"
-339. ⚡ Kontakte: Geburtstags-Sync in Kalender ✅ (prüfen) + WhatsApp-Link (wa.me)
+339. ⚡ Kontakte: Geburtstags-Sync in Kalender ✅ (prüfen) + WhatsApp-Link (wa.me) ✅ W17 (WhatsApp-Link; Geburtstags-Sync existierte)
 340. 🏗 Dokumente: Ablaufdaten (ID/Pass) mit 90-Tage-Warnung
 341. ⚡ Werkstatt/Baustelle: Stunden-Schnellerfassung Widget
 342. ⚡ Baustelle: Foto-Notiz per URL + Bautagebuch-Vorlage
 343. 🏗 Material-Liste je Baustelle (Menge/Einheit/erledigt)
 344. ⚡ Wochenplan: Vorlage „Standard-Woche" kopieren
-345. ⚡ Mealplan: Restessen-Tag-Marker
+345. ⚡ Mealplan: Restessen-Tag-Marker ✅ W17
 346. 🏗 Business/CRM: Follow-up-Fälligkeiten als Badge
 347. ⚡ Content-Plan: Plattform-Chips (YT/IG/TikTok) filterbar
 348. ⚡ Fokus: Pomodoro-Zähler heute im Widget

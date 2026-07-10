@@ -39,8 +39,15 @@ export function RedMealplan({ showToast, onNavigate }: { showToast: (m: string) 
                   <select value={rezeptId} style={{ width: "100%", marginTop: 8 }}
                     onChange={(e) => update(setzeMahlzeit(t.datum, e.target.value || null))}>
                     <option value="">— kein Gericht —</option>
+                    {/* 500er #345: Restessen als Marker (Sentinel im selben Feld, kein Schema-Umbau) */}
+                    <option value="__reste__">♻️ Restessen</option>
                     {rezepte.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                   </select>
+                  {rezeptId === "__reste__" && (
+                    <div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 6 }} data-e2e="restessen">
+                      ♻️ Reste verwerten — nichts einkaufen, der Kühlschrank leert sich.
+                    </div>
+                  )}
                   {rezept && (
                     <>
                       <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 6 }}>

@@ -93,6 +93,25 @@ export function fuegeCheckHinzu(id: string, txt: string) {
   return (db: DB) => { find(db, id)?.checkliste.push({ txt: txt.trim(), done: false }); };
 }
 
+/** 🎒 Packlisten-Vorlagen (500er #335) — 1-Klick-Ergänzung, duplikatsicher. */
+export const PACKLISTEN_VORLAGEN = {
+  sommer: { label: "☀️ Sommer", punkte: ["Sonnencreme", "Sonnenbrille", "Badehose/Badeanzug", "Flip-Flops", "Kappe/Hut", "Strandtuch", "Mückenspray"] },
+  winter: { label: "❄️ Winter", punkte: ["Mütze & Handschuhe", "Schal", "Thermounterwäsche", "Winterjacke", "Warme Socken", "Lippenpflege", "Handcreme"] },
+  baustelle: { label: "👷 Baustelle", punkte: ["Arbeitsschuhe S3", "Helm", "Arbeitshandschuhe", "Schutzbrille", "Gehörschutz", "Arbeitskleidung", "Messwerkzeug", "Znüni-Box"] },
+} as const;
+
+export function fuegePackVorlageHinzu(id: string, vorlage: keyof typeof PACKLISTEN_VORLAGEN) {
+  return (db: DB) => {
+    const r = find(db, id);
+    if (!r) return;
+    const drin = new Set(r.checkliste.map((c) => c.txt.trim().toLowerCase()));
+    for (const txt of PACKLISTEN_VORLAGEN[vorlage].punkte) {
+      const k = txt.toLowerCase();
+      if (!drin.has(k)) { r.checkliste.push({ txt, done: false }); drin.add(k); }
+    }
+  };
+}
+
 export function fuegeAusgabeHinzu(id: string, label: string, betrag: number) {
   return (db: DB) => {
     find(db, id)?.ausgaben.push({ id: "ag_" + Math.random().toString(36).slice(2, 8), label: label.trim(), betrag: betrag || 0 });
