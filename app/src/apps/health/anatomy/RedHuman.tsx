@@ -4,7 +4,8 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { Szene3D } from "../../universe/explorer3d/Szene3D";
 import { baueKoerperModell } from "./data/koerper";
-import { calcBMI } from "../gesundheit/services/GesundheitService";
+import { calcBMI, schlafStunden } from "../gesundheit/services/GesundheitService";
+import { iso } from "../../../utils/date";
 
 /* ============================================================
  * 🧬 RED Human — digitaler Anatomie-Explorer (Pseudo-3D, Canvas).
@@ -31,6 +32,23 @@ export function RedHuman({ showToast, onNavigate }: {
       if (letzterBd) extra.push({ label: "Dein Blutdruck", wert: `${letzterBd.sys}/${letzterBd.dia}` });
       if (bmi) extra.push({ label: "Dein BMI", wert: `${bmi.bmi} (${bmi.kategorie})` });
       herz.inhalt.fakten = extra;
+    }
+    // 500er #296: eigene Messwerte an weiteren Organen (Muster Herz)
+    const gehirn = m.teile.find((t) => t.id === "gehirn");
+    const letzterSchlaf = g?.schlaf?.length ? [...g.schlaf].sort((a, b) => b.date.localeCompare(a.date))[0] : null;
+    if (gehirn?.inhalt && letzterSchlaf) {
+      gehirn.inhalt.fakten = [
+        ...(gehirn.inhalt.fakten ?? []),
+        { label: "Dein Schlaf (letzter Eintrag)", wert: `${schlafStunden(letzterSchlaf).toFixed(1)} h · Qualität ${letzterSchlaf.qual}/5` },
+      ];
+    }
+    const nieren = m.teile.find((t) => t.id === "nieren");
+    const wasserHeute = g?.wasser?.filter((w) => w.date === iso(new Date())).reduce((s, w) => s + w.ml, 0) ?? 0;
+    if (nieren?.inhalt && wasserHeute > 0) {
+      nieren.inhalt.fakten = [
+        ...(nieren.inhalt.fakten ?? []),
+        { label: "Dein Wasser heute", wert: `${wasserHeute} ml` },
+      ];
     }
     return m;
   }, [db]);

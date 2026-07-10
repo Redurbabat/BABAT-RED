@@ -26,6 +26,7 @@ import {
 import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
 import { addZiel } from "../../../projects/ziele/services/ZieleService";
 import { SchlafScoreKorrelation } from "./SchlafScoreKorrelation";
+import { DehnpausenTimer } from "./DehnpausenTimer";
 import { MedikamenteKarte } from "./MedikamenteKarte";
 import { SymptomTagebuch } from "./SymptomTagebuch";
 import { ArztTermineKarte } from "./ArztTermineKarte";
@@ -318,6 +319,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       <MedikamenteKarte showToast={showToast} />
       <SymptomTagebuch />
       <ArztTermineKarte showToast={showToast} />
+      <DehnpausenTimer />
 
       <GesundheitWoche db={db} />
       <SchlafScoreKorrelation db={db} />

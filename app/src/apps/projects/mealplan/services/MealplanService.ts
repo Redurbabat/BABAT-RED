@@ -68,3 +68,20 @@ export function zutatenAufListe(rezeptId: string) {
     }
   };
 }
+
+/* ===== Ernährungs-Notiz je Tag (500er #293): grobe kcal / Freitext ===== */
+
+export function leseTagesNotizen(db: DB): Record<string, string> {
+  const r = leseRedOs(db);
+  return r.mealplanNotizen && typeof r.mealplanNotizen === "object" ? r.mealplanNotizen : {};
+}
+
+export function setzeTagesNotiz(datum: string, text: string) {
+  return (db: DB) => {
+    const r = ros(db);
+    if (!r.mealplanNotizen || typeof r.mealplanNotizen !== "object") r.mealplanNotizen = {};
+    const t = text.trim();
+    if (t) r.mealplanNotizen[datum] = t.slice(0, 120);
+    else delete r.mealplanNotizen[datum];
+  };
+}

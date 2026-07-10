@@ -5,7 +5,7 @@
 > (Health-Muskeln) + kuratierte eigene Verbesserungen, Ziel ≥400.
 > Je Welle: `tsc -b` + `oxlint` + E2E grün, Commit `TA-W<N>: …`.
 
-## Zähler: 34 / 400
+## Zähler: 40 / 400
 
 ## Vorab-Befund (Kuratierung, 2026-07-10)
 
@@ -84,3 +84,16 @@ Hinweis: #291 (Intima-Zugriffs-Log) wird NICHT umgesetzt — Intima ist für die
 | 290 | Schlaf×LifeScore-Korrelation | `SchlafScoreKorrelation.tsx` (Recharts-Scatter, Join über Datum, ab 5 Punkten) |
 | 292 | Gesundheitsziel → Ziele-Modul | „→ Als Ziel anlegen"-Button am Zielgewicht (addZiel, kat Gesundheit) |
 | 300 | Kur/Reha-Modus | Schema additiv `gesundheit.reha?`; Ziele ×0.75 (View + HealthOs), Recovery-Hinweis, Toggle im Hero |
+
+### TA-W7 — Health-Rest (6 Posten) — 2026-07-10
+
+| # | Posten | Umsetzung |
+|---|---|---|
+| 284 | Dehnpausen-Timer Baustelle | `DehnpausenTimer.tsx`: 2-h-Countdown (App offen) → 3 Dehnübungen; ehrlich: kein Hintergrund-Wecker im Browser |
+| 287 | ICE-Notfallkarte Vollbild | Schema additiv `notfallInfo?`; `IceKarte.tsx` (Blutgruppe/Allergien/Hinweise + Kontakte, kontraststark). **Annahme: Vollbild-Karte statt QR** — QR bräuchte Fremdpaket/Eigenbau, Karte erfüllt den Zweck offline |
+| 288 | Survival-Checklisten abhakbar | `SurvivalChecklisten.tsx` (Notgepäck/Hausapotheke/Auto-Winter, Haken in localStorage) |
+| 293 | Ernährungs-Notiz an Mealplan-Tag | Schema additiv `redOs.mealplanNotizen?`, Service-Fns + Feld je Tag (kcal grob) |
+| 296 | Anatomy ↔ Gesundheit | RedHuman: Gehirn ← letzter Schlaf, Nieren ← Wasser heute (Muster Herz/Blutdruck existierte) |
+| 299 | Health-Daten im Datenpaket nur mit Haken | GEPRÜFT: `mitGesundheit`-Option in DatenpaketExport.ts vorhanden ✅ |
+
+Bereich L damit abgearbeitet: #282/#283/#276/#277/#279/#294/#297 existierten, #291 tabu (Intima), #298 bleibt 🔮 abgelehnt (Web-BT).

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { wochenTage, lesePlan, setzeMahlzeit, zutatenAufListe, zutatenZeilen } from "./services/MealplanService";
+import { wochenTage, lesePlan, setzeMahlzeit, zutatenAufListe, zutatenZeilen, leseTagesNotizen, setzeTagesNotiz } from "./services/MealplanService";
 
 const AKZENT = "#4ade80";
 
@@ -10,6 +10,7 @@ export function RedMealplan({ showToast, onNavigate }: { showToast: (m: string) 
   const [db, update] = useDB();
   const tage = useMemo(() => wochenTage(), []);
   const plan = lesePlan(db);
+  const notizen = leseTagesNotizen(db);
   const rezepte = db.rezepte;
 
   return (
@@ -59,6 +60,17 @@ export function RedMealplan({ showToast, onNavigate }: { showToast: (m: string) 
                       </button>
                     </>
                   )}
+                  {/* Ernährungs-Notiz je Tag (500er #293): grobe kcal, manuell */}
+                  <input
+                    key={`notiz-${t.datum}`}
+                    defaultValue={notizen[t.datum] ?? ""}
+                    placeholder="📝 Notiz (z. B. ~650 kcal)"
+                    onBlur={(e) => {
+                      if ((notizen[t.datum] ?? "") !== e.target.value.trim()) update(setzeTagesNotiz(t.datum, e.target.value));
+                    }}
+                    aria-label={`Ernährungs-Notiz für ${t.label}`}
+                    style={{ width: "100%", marginTop: 8, fontSize: 11.5 }}
+                  />
                 </div>
               );
             })}

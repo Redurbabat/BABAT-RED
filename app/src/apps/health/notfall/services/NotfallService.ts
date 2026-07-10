@@ -12,3 +12,10 @@ export function deleteNotfall(id: string) {
     db.notfallKontakte = db.notfallKontakte.filter((x) => x.id !== id);
   };
 }
+
+/** ICE-Infos für die Vollbild-Notfallkarte setzen (500er #287). */
+export function setzeNotfallInfo(patch: { blutgruppe?: string; allergien?: string; hinweise?: string }) {
+  return (db: DB) => {
+    db.notfallInfo = { ...(db.notfallInfo || {}), ...patch };
+  };
+}

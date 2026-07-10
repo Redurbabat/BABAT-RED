@@ -3,6 +3,7 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import { addNotfall, deleteNotfall } from "../services/NotfallService";
+import { IceKarte } from "./IceKarte";
 
 interface NotfallViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -41,6 +42,8 @@ export function NotfallView({ showToast }: NotfallViewProps) {
           <h1 style={{ margin: 0 }}>🚨 Notfall-Kontakte</h1>
         </div>
       </section>
+
+      <IceKarte />
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Kontakt hinzufügen</h3>

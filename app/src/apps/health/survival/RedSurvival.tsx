@@ -2,8 +2,15 @@ import { useMemo } from "react";
 import type { TabId } from "../../../app/redOsSpaces";
 import { WeltView } from "../../universe/explorer3d/WeltView";
 import { baueSzenarien } from "./data/szenarien";
+import { SurvivalChecklisten } from "./SurvivalChecklisten";
 
 export function RedSurvival({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const modell = useMemo(() => baueSzenarien(), []);
-  return <WeltView titel="🧭 RED Survival" sub="Szenarien — Erste Hilfe, Orientierung, Wasser & Feuer. Antippen und Grundwissen lernen." modell={modell} showToast={showToast} onNavigate={onNavigate} />;
+  return (
+    <>
+      <WeltView titel="🧭 RED Survival" sub="Szenarien — Erste Hilfe, Orientierung, Wasser & Feuer. Antippen und Grundwissen lernen." modell={modell} showToast={showToast} onNavigate={onNavigate} />
+      {/* 500er #288: abhakbare Vorsorge-Checklisten unter dem Explorer */}
+      <SurvivalChecklisten />
+    </>
+  );
 }

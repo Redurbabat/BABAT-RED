@@ -312,22 +312,22 @@
 281. 🏗 Symptom-Tagebuch (Chips: Kopfweh/Müde …) → Wochen-Muster ✅ TA-W5
 282. ⚡ Health-Home: heute-Ringe (Wasser/Schlaf/Bewegung) ✅ existiert (health-ring-row im Health-Home)
 283. ⚡ Trainings-Log light (Übung+Sätze×Wdh, kein Fremd-Tracker) ✅ existiert (RED Gym)
-284. 🏗 Dehnpausen-Timer für Baustelle (alle 2 h Erinnerung opt-in)
+284. 🏗 Dehnpausen-Timer für Baustelle (alle 2 h Erinnerung opt-in) ✅ TA-W7
 285. ⚡ Wohl-Check-in: 3-Fragen-Karte morgens (Stimmung existiert → Ritual) ✅ TA-W6
 286. ⚡ Zyklus aus Health raushalten-Hinweis? (n/a) → stattdessen: Impf-/Arzttermine-Liste ✅ TA-W5
-287. 🏗 Notfall-Karte: ICE-Infos als Vollbild-QR (lokal generiert, kein Dienst)
-288. ⚡ Survival: Checklisten abhakbar (heute statisch?)
+287. 🏗 Notfall-Karte: ICE-Infos als Vollbild-QR (lokal generiert, kein Dienst) ✅ TA-W7 (Vollbild-Karte statt QR, begründet)
+288. ⚡ Survival: Checklisten abhakbar (heute statisch?) ✅ TA-W7
 289. ⚡ Wochenbericht Health in den Wochenfilm einspeisen ✅ TA-W6
 290. 🏗 Energie-Korrelation: Schlaf vs LifeScore-Tageswert (Scatter light) ✅ TA-W6
 291. ⚡ Intima: Zugriffs-Log nur lokal anzeigen (wann geöffnet)
 292. ⚡ Gesundheitsziele mit Zielen-Modul verknüpfen (ein Klick erstellt Ziel) ✅ TA-W6
-293. 🏗 Ernährungs-Notiz an Mealplan-Tag (kcal grob, manuell)
+293. 🏗 Ernährungs-Notiz an Mealplan-Tag (kcal grob, manuell) ✅ TA-W7
 294. ⚡ Arzt-Fragen-Merkzettel (Notiz-Vorlage #arzt) ✅ W11
 295. ⚡ Hydration-Erinnerung opt-in (bestehende Erinnerungen) ✅ TA-W5
-296. 🏗 Anatomy ↔ Gesundheit: Klick auf Organ zeigt eigene Messwerte daneben
+296. 🏗 Anatomy ↔ Gesundheit: Klick auf Organ zeigt eigene Messwerte daneben ✅ TA-W7
 297. ⚡ Schrittzähler-Feld manuell (Handy ablesen, Trend reicht) ✅ W11
 298. 🔮 Bluetooth-Waage/HR — abgelehnt bleibt abgelehnt (Web-BT instabil), dokumentieren
-299. ⚡ Health-Daten im Datenpaket nur mit Haken (existiert ✅ — prüfen sichtbar)
+299. ⚡ Health-Daten im Datenpaket nur mit Haken (existiert ✅ — prüfen sichtbar) ✅ geprüft TA-W7 (mitGesundheit-Haken existiert)
 300. 🏗 Kur/Reha-Modus: reduzierte Ziele temporär (Zeitraum-Schalter) ✅ TA-W6
 
 ## M · Kalender & Zeit (301–325)

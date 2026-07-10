@@ -600,6 +600,9 @@ export interface RedOs {
   /** 🍽 RED Wochenplan (Blueprint SPC-011) — Mahlzeitenplan: ISO-Datum →
    * Rezept-ID. Additiv/optional; selbstheilend im WochenplanService. */
   mealplan?: Record<string, string>;
+  /** 🍽 Ernährungs-Notiz je Mealplan-Tag (500er #293): ISO-Datum → Freitext
+   * (z. B. grobe kcal). Additiv/optional; selbstheilend im MealplanService. */
+  mealplanNotizen?: Record<string, string>;
   /** 🎥 RED Creator (Blueprint SPC-014) — Content-Ideen + Plan.
    * Additiv/optional; selbstheilend im CreatorService. */
   contentIdeen?: ContentIdee[];
@@ -1520,6 +1523,9 @@ export interface DB {
   baustellen: { id: string; name: string }[];
   baustelle: BaustelleEintrag[];
   notfallKontakte: NotfallKontakt[];
+  /** ICE-Notfall-Infos (500er #287) — optional/additiv; für die
+   * Vollbild-Notfallkarte (lokal, kein Dienst, bewusst ohne QR-Fremdpaket). */
+  notfallInfo?: { blutgruppe?: string; allergien?: string; hinweise?: string };
   passwoerter: PasswortEintrag[];
   tagebuch: TagebuchEintrag[];
   finanzen: FinanzenState;
