@@ -5,6 +5,14 @@ Versionen ab RED 1.0 werden zusätzlich als GitHub-Release getaggt (`RED1.0`, `R
 
 ---
 
+## 500er-Welle 16 „⌘K-Kommandozentrale" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
+
+- **🕘 Zuletzt besucht zuerst:** Die Command-Palette (Ctrl/⌘+K) zeigt deine 4
+  zuletzt besuchten Bereiche ganz oben.
+- **＋ Echte Aktionen:** „Neue Notiz anlegen" (legt an und öffnet das Brain) und
+  „Backup jetzt herunterladen" (komplette Daten als JSON) direkt aus ⌘K.
+- **🔁 Letzte Suchen:** die letzten 5 Suchbegriffe als antippbare Chips.
+
 ## 500er-Welle 15 „KI & Agenten" — 2026-07-10 (Branch night-shift-1, Review ausstehend)
 
 - **📋 / 🧠→ an jeder Agent-Antwort:** Antwort kopieren oder mit einem Klick als

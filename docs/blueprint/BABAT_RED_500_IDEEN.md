@@ -35,15 +35,15 @@
 
 ## B · Navigation & Shell (26–50)
 26. ⚡ Anatomy-Doppel im Menü bereinigt (Health behält, Universe-Duplikat raus) ✅ diese Runde
-27. ⚡ Zuletzt-Tabs im ⌘K zuerst (Frecency)
-28. ⚡ ⌘K: Aktionen („Neue Notiz", „Backup jetzt") zusätzlich zu Tabs
+27. ⚡ Zuletzt-Tabs im ⌘K zuerst (Frecency) ✅ W16
+28. ⚡ ⌘K: Aktionen („Neue Notiz", „Backup jetzt") zusätzlich zu Tabs ✅ W16
 29. ⚡ Breadcrumb Domäne › Modul im Kopf ✅ W2
 30. ⚡ Sidebar-Sektionen einklappbar, Zustand gemerkt
 31. ⚡ Mobile: Wisch-Geste zwischen Domänen-Home und Modul zurück
 32. 🏗 Nav-Badges generisch: auch Recall-fällig, Erinnerungen-heute (badge?-Feld existiert) ✅ Muster
 33. ⚡ „Neu hier?"-Punkt an Modulen, die der Nutzer noch nie öffnete
-34. ⚡ Suchfeld merkt letzte 5 Suchen (Chips)
-35. ⚡ Doppelklick aufs Domänen-Icon = Domänen-Home
+34. ⚡ Suchfeld merkt letzte 5 Suchen (Chips) ✅ W16
+35. ⚡ Doppelklick aufs Domänen-Icon = Domänen-Home ✅ existiert (1 Klick aufs Icon öffnet schon das Domänen-Home)
 36. 🏗 Tab-Verlauf: Alt+←/→ durch besuchte Tabs
 37. ⚡ Favoriten-Reihe: Drag-Sortierung (heute Stern-Reihenfolge fix)
 38. ⚡ Icon-only-Sidebar-Modus (schmal) für kleine Laptops
@@ -56,7 +56,7 @@
 45. ⚡ Externe Links: einheitliches ↗-Icon + rel=noopener-Audit
 46. ⚡ Lange Listen: „Nach oben"-Knopf ab 2 Bildschirmen ✅ W2
 47. 🏗 Globale Undo-Snackbar für die 7 Papierkorb-Typen („Rückgängig" 5 s)
-48. ⚡ Domänen-Home: Kacheln zeigen Live-Zahl (7 Notizen heute …)
+48. ⚡ Domänen-Home: Kacheln zeigen Live-Zahl (7 Notizen heute …) ✅ existiert (Phase 6: spaceLiveStatus + Overview-Stats)
 49. 🔮 Befehls-Makros: eigene ⌘K-Ketten („Morgenroutine öffnet 3 Tabs")
 50. ⚡ Shell-Fokusring-Audit (alle interaktiven Elemente erreichbar)
 
