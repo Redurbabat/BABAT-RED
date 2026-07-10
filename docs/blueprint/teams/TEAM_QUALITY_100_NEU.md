@@ -25,11 +25,11 @@
 12. ⚡ Graph: Kanten-Hover zeigt Beziehung
 13. ⚡ Notiz-Liste: Sortierung wählbar (Titel/Datum/Backlinks) ✅ TQ-N-W2
 14. ⚡ Notiz-Liste: Tastatur ↑↓ + Enter öffnet
-15. ⚡ Ordner leer → EmptyState mit „Notiz anlegen"
+15. ⚡ Ordner leer → EmptyState mit „Notiz anlegen" ✅ TQ-N-W6
 16. 🏗 Backlinks: unverlinkte Erwähnungen (Titel im Text ohne [[…]])
 17. ⚡ Daily-Note: „◀ Gestern / Morgen ▶"-Sprungpfeile ✅ TQ-N-W2
-18. ⚡ Tag-Wolke: Schriftgröße nach Häufigkeit
-19. ⚡ Graph: isolierte Knoten zählen im HUD
+18. ⚡ Tag-Wolke: Schriftgröße nach Häufigkeit ✅ TQ-N-W6
+19. ⚡ Graph: isolierte Knoten zählen im HUD ✅ TQ-N-W6 (Notiz-Graph-Legende)
 20. ⚡ Graph: 🎲 Zufalls-Knoten-Sprung ✅ TQ-N-W3
 
 ## C · Universum & Welten [21–30]
@@ -97,10 +97,10 @@
 72. 🏗 Skeleton-Loader statt Spinner (ViewLoader)
 73. ⚡ EmptyState-Komponente konsequent nutzen
 74. ⚡ Toast: Icon je Typ (Erfolg/Warnung/Info)
-75. ⚡ Scrollbar-Styling dezent + konsistent
+75. ⚡ Scrollbar-Styling dezent + konsistent ✅ TQ-N-W6 existiert (index.css: scrollbar-width thin + ::-webkit-scrollbar)
 76. ⚡ Radien global via `--radius`
 77. ⚡ Karten-Hover-States konsistent
-78. ⚡ Fokus-/Aktiv-Ring einheitliche Akzentfarbe
+78. ⚡ Fokus-/Aktiv-Ring einheitliche Akzentfarbe ✅ TQ-N-W6 existiert (index.css: focus-visible-Block für alle interaktiven Elemente, var(--accent-c))
 79. ⚡ Spacing-Skala angleichen (4/8/12/16)
 80. ⚡ Karten-Schatten dezent + konsistent
 

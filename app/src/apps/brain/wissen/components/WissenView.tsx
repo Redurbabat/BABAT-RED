@@ -237,16 +237,18 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
             <button style={{ ...railBtn, fontWeight: ordnerFilter === "favoriten" ? 650 : 400 }} onClick={() => setOrdnerFilter("favoriten")}>⭐ Favoriten</button>
             <button style={{ ...railBtn, fontWeight: ordnerFilter === "vorlagen" ? 650 : 400 }} onClick={() => setOrdnerFilter("vorlagen")}>📐 Vorlagen</button>
             {tags.length > 0 && (
-              <div style={{ borderTop: "1px solid var(--border-c)", marginTop: 8, paddingTop: 8, display: "flex", flexWrap: "wrap", gap: 5 }}>
-                {tags.map((t) => (
+              <div style={{ borderTop: "1px solid var(--border-c)", marginTop: 8, paddingTop: 8, display: "flex", flexWrap: "wrap", gap: 5, alignItems: "baseline" }} data-e2e="tag-wolke">
+                {(() => { const maxA = Math.max(...tags.map((t) => t.anzahl)); return tags.map((t) => (
                   <button
                     key={t.tag}
                     onClick={() => setTagFilter(tagFilter === t.tag ? null : t.tag)}
-                    style={{ fontSize: 11, padding: "2px 7px", borderRadius: 99, background: tagFilter === t.tag ? "var(--accent-c)" : "var(--panel-2)", color: tagFilter === t.tag ? "#fff" : "var(--muted-c)", border: "none" }}
+                    title={`${t.anzahl} Notiz${t.anzahl === 1 ? "" : "en"}`}
+                    // neu #18: Schriftgröße nach Häufigkeit (10–15px)
+                    style={{ fontSize: 10 + Math.round((t.anzahl / maxA) * 5), padding: "2px 7px", borderRadius: 99, background: tagFilter === t.tag ? "var(--accent-c)" : "var(--panel-2)", color: tagFilter === t.tag ? "#fff" : "var(--muted-c)", border: "none" }}
                   >
                     #{t.tag}
                   </button>
-                ))}
+                )); })()}
               </div>
             )}
           </div>
@@ -290,7 +292,14 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                 </div>
               </div>
             )) : (
-              <div style={{ color: "var(--muted-c)", fontSize: 13, padding: 12 }}>Keine Notizen hier.</div>
+              // neu #15: leerer Ordner → klare Aktion statt bloßem „0"
+              <div style={{ textAlign: "center", padding: "20px 12px" }} data-e2e="ordner-leer">
+                <div style={{ fontSize: 28, opacity: 0.5 }}>🗒️</div>
+                <div style={{ color: "var(--muted-c)", fontSize: 12.5, margin: "6px 0 10px" }}>
+                  {suche ? `Kein Treffer für „${suche}"` : "Hier ist noch nichts."}
+                </div>
+                <button onClick={neu} style={{ fontSize: 12.5, background: "var(--accent-c)", color: "#fff" }}>＋ Notiz anlegen</button>
+              </div>
             )}
           </div>
 

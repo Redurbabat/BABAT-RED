@@ -228,6 +228,39 @@ async function main() {
   const mutedOk = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--wow-muted").trim().toLowerCase() === "#aab4c4");
   check(mutedOk, "W8 #460: --wow-muted auf AA-Kontrast angehoben");
 
+  /* ===== TQ-N-W6: Brain + Design ===== */
+  await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    db.redOs.notizen = [
+      { id: "w6a", titel: "W6 A", inhalt: "#alpha #alpha #beta Text", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+      { id: "w6b", titel: "W6 B", inhalt: "#alpha isoliert", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+    ];
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2000);
+  // #18 Tag-Wolke (Größe nach Häufigkeit)
+  check(await pg.locator('[data-e2e="tag-wolke"]').count() === 1, "N-W6 #18: Tag-Wolke vorhanden");
+  const groessen = await pg.evaluate(() => {
+    const btns = Array.from(document.querySelectorAll('[data-e2e="tag-wolke"] button'));
+    const alpha = btns.find((b) => b.textContent.includes("alpha"));
+    const beta = btns.find((b) => b.textContent.includes("beta"));
+    return alpha && beta ? parseFloat(getComputedStyle(alpha).fontSize) > parseFloat(getComputedStyle(beta).fontSize) : false;
+  });
+  check(groessen, "N-W6 #18: häufigerer Tag ist größer");
+  // #15 leerer Ordner → EmptyState mit Aktion
+  await pg.fill('input[placeholder="🔍 Suchen…"]', "zzz-kein-treffer-xyz");
+  await pg.waitForTimeout(300);
+  check(await pg.locator('[data-e2e="ordner-leer"] button').count() === 1, "N-W6 #15: leerer Ordner → Notiz-anlegen-Aktion");
+  await pg.fill('input[placeholder="🔍 Suchen…"]', "");
+  // #19 isolierte Knoten im Notiz-Graph
+  await pg.locator('button:has-text("🕸️ Graph")').first().click();
+  await pg.waitForTimeout(700);
+  check(await pg.locator('[data-e2e="graph-isoliert"]').count() === 1, "N-W6 #19: Isolierte-Knoten-Zähler im Notiz-Graph");
+
   /* ===== TQ-N-W5: A11y ===== */
   await pg.goto(`${base}#/dashboard`, { waitUntil: "load" });
   await pg.waitForTimeout(1200);
