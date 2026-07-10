@@ -58,7 +58,7 @@ Nach Block 1–4 pro Session 3–5 umsetzen. Reihenfolge nach ⭐.
   zum Springen · 3 Lautstärke-Regler ✅ W1 · 4 Shuffle · 5 Repeat (Track/Playlist) · 6 Warteschlange
   sichtbar & sortierbar · 7 „Als Nächstes"-Button · 8 Crossfade-Anzeige · 9 Sleep-Timer (stoppt nach X Min) ✅ W1 · 10 Tastatur-Shortcuts (Space=Play) ✅ W1 · 11 Medien-Tasten des Handys · 12 Doppeltipp =
   Skip · 13 Wisch-Gesten am Cover (links/rechts=Skip) · 14 Letzte 10 Songs (History) · 15 ✅ W3 „Gerade
-  eben gespielt"-Liste · 16 Lautstärke-Fade beim Pausieren · 17 Auto-Play nächste Playlist ·
+  eben gespielt"-Liste · 16 Lautstärke-Fade beim Pausieren ✅ existiert (W1-Rampe) · 17 Auto-Play nächste Playlist ·
   18 Mono/Stereo-Toggle · 19 Wiedergabe-Geschwindigkeit (Podcasts) · 20 Mini/Maxi-Player umschalten.
 - **Playlists & Bibliothek (21–40):** 21⭐ Alle Playlists beider Quellen an einem Ort · 22 durchsuchen ·
   23 Nach Stimmung filtern (Audio-Features API) · 24 Nach BPM sortieren (Gym!) · 25 „Gym-Mix"
@@ -73,12 +73,10 @@ Nach Block 1–4 pro Session 3–5 umsetzen. Reihenfolge nach ⭐.
   47 Musik-Lautstärke sinkt bei Timer-Ende (Signal) ✅ W1 · 48 Lieblingssong als Belohnung nach Lernziel ·
   49 BPM-Match zum Lerntempo · 50 Kein-Text-Musik-Filter · 51 Fokus-Statistik ✅ W1 (Min/Tag + 7-Tage-Balken) · 52 „Baustellen-Radio" (Dauer-Playlist für die Arbeit) · 53 Wecker mit Lieblingssong ·
   54 Cooldown-Playlist nach Gym · 55 Musik-Streak ✅ W1.
-- **Design & 3D-Visualisierung (56–75):** 56⭐ Audio-Visualizer ✅ W1 (Balken, Web Audio) · 57⭐ pulsierende Kugel ✅ W1 (Canvas-2D-3D-Look, kein three.js) · 58 Cover-Farben färben das UI ✅ W3 (heute: Klangwelt-Farben; Cover folgen mit Spotify) · 59 Vinyl-Platte dreht
-  sich · 60 Wellenform · 61 Partikel-Feld reagiert auf Bass · 62 Ambient-Hintergrund pulsiert im Takt ✅ W3 · 63 Fullscreen-Visualizer ✅ W2 · 64 Equalizer-Anzeige ✅ W2 (10 Bänder+Peak-Hold) · 65 3D-Tunnel-Visualizer · 66 Cover als
+- **Design & 3D-Visualisierung (56–75):** 56⭐ Audio-Visualizer ✅ W1 (Balken, Web Audio) · 57⭐ pulsierende Kugel ✅ W1 (Canvas-2D-3D-Look, kein three.js) · 58 Cover-Farben färben das UI ✅ W3 (heute: Klangwelt-Farben; Cover folgen mit Spotify) · 59 Vinyl-Platte dreht sich ✅ W4 (💿-Modus) · 60 Wellenform ✅ W4 (〰-Modus + Spiegelung) · 61 Partikel-Feld reagiert auf Bass ✅ W4 (✨-Modus) · 62 Ambient-Hintergrund pulsiert im Takt ✅ W3 · 63 Fullscreen-Visualizer ✅ W2 · 64 Equalizer-Anzeige ✅ W2 (10 Bänder+Peak-Hold) · 65 3D-Tunnel-Visualizer · 66 Cover als
   3D-Karte mit Tilt · 67 Beat-synchrone Glow-Effekte im ganzen OS · 68 Nacht-/Tag-Visualizer-Themes ·
-  69 Minimal-Modus · 70 Lyrics-Ansicht (nur offizielle API-Lyrics; kein manuelles Kopieren) ·
-  71 Album-Wand · 72 Retro-Kassetten-Skin ✅ W3 (📼 Tape-Modus) · 73 Spektrum-Analyzer 3D · 74 Visualizer reagiert auf
-  Mikrofon (Ambient) · 75 Screensaver-Modus ✅ W2 (mit Uhr).
+  69 Minimal-Modus ✅ W4 (nur Klangwelten+Visualizer) · 70 Lyrics-Ansicht (nur offizielle API-Lyrics; kein manuelles Kopieren) ·
+  71 Album-Wand · 72 Retro-Kassetten-Skin ✅ W3 (📼 Tape-Modus) · 73 Spektrum-Analyzer 3D · 74 Mikrofon-Ambient ✅ W4 (nur lokal, keine Aufnahme) · 75 Screensaver-Modus ✅ W2 (mit Uhr).
 - **Automation & AI (76–90):** 76 Tageszeit-Playlist · 77 Wetter-Playlist · 78 Auto-Play zur
   Morgenroutine · 79 AI-Stimmungs-DJ · 80 Playlist aus Text-Prompt (Spotify-Recommendations) ·
   81 Auto-Pause bei Anruf/Benachrichtigung · 82 „Weitermachen wo aufgehört" · 83 Höranalyse ✅ W3 (Lieblings-Klang/Starts/Minuten/bester Tag) ·

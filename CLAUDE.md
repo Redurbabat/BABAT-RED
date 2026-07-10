@@ -576,6 +576,10 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   #72 📼 Tape-Modus (Spulen drehen amplitudenabhängig, roundRect-Fallback), #83 Höranalyse +
   #15 Verlauf (`baueHoerAnalyse`/`klangVerlauf`/`verbucheKlangStart`, additiv
   `music.klangNutzung`/`klangVerlauf`). E2E 12/12; sw.js v128.
+  **W4** (5 weitere): #59 💿 Vinyl / #60 〰 Wellenform / #61 ✨ Bass-Partikel (3 neue Modi in
+  visualizerDraw — 7 Stile, EIN Loop), #69 Minimal-Modus (localStorage `redOs.musikMinimal`),
+  #74 🎙 Mikrofon-Ambient (getUserMedia NUR in den Analyser — nie Ausgang/Aufnahme/Netz;
+  mikrofonAus beim Unmount). E2E 14/14 (Fake-Mikro-Flags); sw.js v129.
 
 - **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**
   Nutzer-Auftrag: nur RED Lexis bearbeiten, gegen Duolingo/Babbel/Anki/LingQ/
