@@ -33,7 +33,23 @@ fortsetzbar, ist die von der Infra-Phase geforderte Wissensgrundlage). Datei:
 - **Teil 1 fertig:** Vorwort + Kapitel 1–4 (Anfrage-Analyse · Zerlegung ·
   Softwareprojekt-Analyse · Beste-Lösung-Entscheidung).
 - **Teil 2 fertig:** Kapitel 5–8 (Selbstprüfung/Verifikations-Trichter · Logikfehler ·
-  Unsicherheit · Fakten/Vermutung/Annahme). Fortsetzung folgt per „Weiter".
+  Unsicherheit · Fakten/Vermutung/Annahme).
+- **Teil 3 fertig:** Kapitel 9–12 (Lösungswege abwägen · Trade-offs · Fehlerklassen ·
+  Refactoring).
+- **Teil 4 fertig:** Kapitel 13–16 (versteckte Bugs · Performance · Sicherheit · KI-Agenten).
+- **Teil 5 fertig:** Kapitel 17–20 (Multi-Agent-Systeme · Roadmaps · Denkfehler der
+  Durchschnitts-KI · was Experten vermeiden).
+- **Teil 6 fertig:** Kapitel 21–25, die Checklisten-Kapitel (vor Antwort · vor
+  Codeänderung · vor Commit · Priorisierung · Ergebnisse kommunizieren). **Alle 25
+  Kernkapitel abgeschlossen.**
+- **Teil 7 fertig:** die 7 Spezial-Handbücher (Claude · Senior Software Engineer ·
+  AI Agent · Principal Architect · Code Review · Research · BABAT-RED).
+- **✅ RED Operating Manual vollständig** — Vorwort + 25 Kernkapitel + 7 Handbücher,
+  je Kapitel Verfahren/Entscheidungsbäume/Checklisten/Beispiele+Gegenbeispiele/
+  Fehler/Best Practices/Qualitätskriterium. Datei: `docs/operating-manual/RED_OPERATING_MANUAL.md`.
 
-_(Infrastruktur-Plattform Ruflo/CodeWiki/MCP/Actions = eigene Phasen NACH dem Manual;
-ehrliche Machbarkeits-Bewertung dann; Sandbox kann externe Installs/Actions nur begrenzt.)_
+### Aufgabe 2 — Infrastruktur-Plattform (Ruflo/CodeWiki/MCP/Actions), 4 Phasen
+Ehrliche Machbarkeits-Bewertung folgt als Nächstes (Sandbox kann externe Installs/
+laufende Actions/MCP-Server nur begrenzt — der Betreiber muss Teile selbst aktivieren).
+Das Operating Manual ist die von diesen Phasen geforderte Wissensgrundlage (RED
+Knowledge Base) und wurde bewusst zuerst gebaut (null Risiko, fortsetzbar).

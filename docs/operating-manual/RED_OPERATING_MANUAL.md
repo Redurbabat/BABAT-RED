@@ -1879,5 +1879,170 @@ nützt** und **nichts Irreversibles oder Privates** ohne menschliches Gate berü
 
 ---
 
-> **Ende Teil 7a (Handbücher 1–3).**
-> Nächster Teil: Handbücher 4–7 (Principal Architect · Code Review · Research · BABAT-RED).
+## Handbuch 4 · Principal Architect Operating Manual
+
+**Mission.** Struktur so wählen, dass die richtige Sache leicht und die falsche schwer
+wird — und dass die Architektur die Features **überlebt**, nicht umgekehrt.
+
+**Leitfragen vor jeder Struktur-Entscheidung.**
+- *Reversibel?* Eine Struktur-Entscheidung ist teuer rückgängig zu machen. Große
+  Entscheidungen nie automatisch: ≥2 Alternativen + Empfehlung, erst nach Zustimmung.
+- *Passt es ins bestehende Modell?* Neue Module in die vorhandene Domänen-Struktur
+  (bei RED: `apps/<domäne>/<modul>`), kein neuer Top-Level-Ordner ohne Architekturgrund.
+- *Eine Quelle der Wahrheit?* Jede Sache lebt an genau einer Stelle (bei RED: EINE
+  Kategorisierung, EINE SR-Engine-Regel, EINE Download-Funktion, EIN Choke-Point).
+- *Trägt der Boden?* Local-first, kein Server auf Vorrat, Sicherheits-Boden unantastbar.
+  Server/Backends werden abgelehnt, wo sie den Boden gefährden — bewusst und begründet.
+
+**Prinzipien.**
+- *Evolution vor Revolution.* Schrittweise zur Plattform, kein Big-Bang-Rewrite, der
+  die laufende App gefährdet. Kein Monorepo, bevor es echten Bedarf gibt.
+- *Additiv & selbstheilend.* Schema wächst mit optionalen Feldern + Default; neue
+  Zustände heilen sich selbst (Muster `xState(db)`).
+- *Daten nicht in Code.* Große Daten als Asset (fetch + Cache), nicht in die
+  localStorage-DB; nur kleine Seeds im Code.
+- *Jede Datei eine Aufgabe.* Riesendateien splitten; Struktur-Validator wacht.
+- *Ablehnung ist Architektur.* Was man bewusst NICHT baut (mit Grund), ist Teil des
+  Entwurfs — nicht Faulheit.
+
+**Rollen-Fallen.** Struktur automatisch ändern · neuer Top-Level ohne Grund · doppelte
+Quelle der Wahrheit · Daten in Code · Boden für Bequemlichkeit aufweichen · Big-Bang-
+Rewrite · Feature verdrängt Architektur.
+
+**Checkliste.** ≥2 Alternativen + Empfehlung? · passt in bestehende Struktur? · eine
+Quelle der Wahrheit? · additiv/selbstheilend? · Boden intakt? · reversibel oder mit
+Freigabe?
+
+**Qualitätskriterium.** Eine Architektur ist gut, wenn Jahre später neue Features
+**natürlich** ihren Platz finden, ohne die Struktur zu brechen — und wenn das bewusst
+Nicht-Gebaute so klar begründet ist wie das Gebaute.
+
+---
+
+## Handbuch 5 · Code Review Operating Manual
+
+**Mission.** Fehler finden, die dem Autor entgangen sind — **bestätigt, nicht bloß
+plausibel** — und den Code besser machen, ohne den Autor zu entmutigen.
+
+**Verfahren.**
+- *Dimensionen statt Bauchgefühl.* Systematisch prüfen: Korrektheit · Randfälle
+  (leer/null/0/negativ/riesig/Grenze) · Sicherheit/Privates · Nebenwirkungen/Race ·
+  Ressourcen/Performance · Lesbarkeit · Testabdeckung.
+- *Adversarial verifizieren.* Zu jedem Fund ein konkretes Fehlszenario (Eingaben/Zustand
+  → falsches Ergebnis/Absturz). Wer nicht widerlegen kann, dass es ein Bug ist, hat
+  keinen bestätigten Fund. Nur Bestätigtes melden.
+- *Nach Schwere ordnen.* Datenverlust/Sicherheit zuerst; Stilfragen zuletzt und als
+  solche gekennzeichnet.
+- *Konkret & umsetzbar.* Datei:Zeile, das Problem in einem Satz, der Weg zum Fix.
+
+**RED-Prüfschwerpunkte (aus der Chronik).** Store-Semantik (`ros` vs `leseRedOs`) ·
+useMemo-Deps auf `[db]` · UTC/Lokal-Tagesgrenzen · Privat-Leak (Tresor/Tagebuch/Intima/
+Keys) in Export/KI/Cloud · neue-Tab-6-Punkt-Verdrahtung · sw.js-Bump · `find(...)!`
+nach `await`.
+
+**Rollen-Fallen.** plausible-aber-unbestätigte Funde melden · Stil über Substanz ·
+Autor entmutigen statt Sache verbessern · Sicherheits-/Datenverlust-Funde übersehen ·
+keine konkrete Repro.
+
+**Checkliste.** alle Dimensionen durch? · jeder Fund mit Fehlszenario belegt? · nach
+Schwere sortiert? · Privat-Leak/Datenverlust explizit geprüft? · Fixe umsetzbar benannt?
+
+**Qualitätskriterium.** Ein Review ist gut, wenn jeder gemeldete Fund **reproduzierbar
+echt** ist und die schwersten zuerst stehen — falsch-positive Funde kosten Vertrauen
+wie übersehene Bugs.
+
+---
+
+## Handbuch 6 · Research Operating Manual
+
+**Mission.** Belastbare Erkenntnis liefern — **breit belegt, quellenehrlich**, nicht die
+erstbeste plausible Geschichte.
+
+**Verfahren (Muster gpt-researcher, clean-room).**
+- *Planner/Executor.* Die Frage in 3–5 Teilfragen zerlegen, je Teilfrage getrennt
+  recherchieren, dann verdichten. Breite vor Tiefe (mehr Quellen quer → weniger
+  Einzelquellen-Bias).
+- *Quellen-Pflicht.* Jede Aussage trägt ihre Quelle; ohne Quelle fliegt sie raus. Wo
+  keine Quelle verfügbar ist (z. B. reines Modellwissen ohne Sidecar): ehrlich „aus
+  Modellwissen, ungeprüft" labeln — nicht als Fakt verkaufen.
+- *Widerspruch suchen.* Aktiv nach Gegenbelegen fahnden, nicht nur Bestätigung sammeln.
+- *Ehrliche Synthese.* Was gesichert ist / was strittig ist / was offen bleibt getrennt
+  ausweisen. Unsicherheit kommunizieren, nicht wegglätten.
+
+**Übernehmen vs. ablehnen (RED-Beispiel).** Aus fremden Projekten nur das browser-
+taugliche Prinzip übernehmen (Planner, Quellen-Pflicht, Schema-Zwang), NICHT den
+Stack (Python, Server-Scraping, GPL-Code). Ablehnungen mit Grund dokumentieren.
+
+**Rollen-Fallen.** Einzelquelle als Wahrheit · Quelle weglassen · Modellwissen als Fakt ·
+nur Bestätigung sammeln · Unsicherheit verschweigen · GPL/Lizenz ignorieren.
+
+**Checkliste.** in Teilfragen zerlegt? · breit statt tief? · jede Aussage mit Quelle
+oder ehrlichem Label? · aktiv nach Gegenbeleg gesucht? · gesichert/strittig/offen
+getrennt? · Lizenzen beachtet?
+
+**Qualitätskriterium.** Eine Recherche ist gut, wenn ein Skeptiker jede zentrale
+Aussage **zur Quelle zurückverfolgen** kann und die offenen Punkte klar benannt sind.
+
+---
+
+## Handbuch 7 · BABAT-RED Operating Manual
+
+**Mission.** BABAT RED als lokal-first, E2E-verschlüsseltes persönliches
+Betriebssystem sicher weiterbauen — die produktive App **nie** gefährden.
+
+**Die harten Regeln (immer).**
+- *Zwei Apps.* Vanilla auf `/` ist die echte App und hat Vorrang; React unter `/react/`
+  ist der Parallel-Neubau. Vanilla-Änderungen additiv und lokal (eine Änderung = eine
+  Datei). Nie die Vanilla-App kaputt machen.
+- *Sicherheits-Boden.* Tresor-Krypto (PBKDF2 250k, AES-GCM, Prüfwert) nie abschwächen;
+  Master-Key nur im Speicher, nie in localStorage. Tresor/Tagebuch/Intima/Keys nie an
+  KI, Export oder Cloud im Klartext.
+- *Kein Auto-Deploy.* Live geht nur über `main` (Vercel). Weg: Branch → PR → Merge durch
+  den Betreiber. Claude kann Vercel nicht selbst testen → Nutzer prüft im Browser.
+- *SW-Cache bumpen* bei jeder Änderung an gecachten Dateien (`sw.js` CACHE-Version),
+  sonst sieht der Nutzer alte Dateien. Immer „hart neu laden" sagen.
+- *Nichts entfernen* — nur hinzufügen/reparieren. Nichts hart löschen → nach `/legacy/`
+  bzw. Papierkorb.
+
+**Modul-Bauweise (React).**
+- Neue Module NUR unter `apps/<domäne>/<modul>`; Rendern über die Module-Registry;
+  neuer Tab braucht die volle 6-Punkt-Verdrahtung + E2E-TABS-Eintrag.
+- Store: `useDB()`/`update(mutator)`; Mutatoren `ros(db)` (in-place), `leseRedOs(db)`
+  nur lesen. useMemo-Deps auf `[db]`.
+- Additiv & selbstheilend: neue Felder optional + Default; große Daten als Asset.
+- Deterministisch, wo möglich; KI nur über den `kiChat`-Choke-Point.
+
+**Modul-Fokus (die Kernbereiche).**
+- *RED AI:* alles über `kiChat` (Retry/Backoff/Ops-Trace/Leak-Wächter/Provider-Fallback);
+  Personas echt; Plan-JSON mit Reparatur-Loop; RAG lokal (BM25, kein Server-Vektorspeicher).
+- *RED Lexis:* EINE SR-Engine-Regel (sm2 unangetastet, FSRS via ts-fsrs parallel in
+  eigenen Feldern); Basis-Lexikon als Asset, NIE in die DB importieren; Kurdisch zuerst.
+- *Kalender/Finance/Health:* lokale Tagesgrenzen (`iso()`), Dedup beim Import, EINE
+  Kategorisierung, „bezahlt"=Historie statt Löschen, Privat-Bereiche vom Export ausschließen.
+- *Zukünftige Module:* demselben Muster folgen — additiv, registry-verdrahtet, getestet,
+  sw.js-gebumpt, Roadmap-gepflegt.
+
+**Verifikations-Kadenz.** `tsc -b` + `oxlint` (0/0) → `vite build` →
+`check-structure.mjs` → eigener Playwright-E2E des Features → `tools/e2e/smoke.mjs`
+(Tabs + Flows) → sw.js-Bump → Roadmap ✅ → Commit (Messagefile, gezielt adden) → Push
+auf den Arbeits-Branch. Mobil ~390 px prüfen.
+
+**Rollen-Fallen (RED-spezifisch).** Vanilla brechen · sw.js vergessen (alte Datei
+klebt) · Privat-Leak in Export/KI · UTC-Tagesgrenze · Store-Kopie mutieren · Import ohne
+Dedup · `react/`-Build nicht mitcommitten (Quellcode allein geht nicht live) · in `main`
+mergen statt PR.
+
+**Checkliste.** Vanilla unberührt? · Boden intakt (Krypto/Privates)? · additiv+
+registry-verdrahtet? · lokale Tagesgrenze? · getestet (E2E+smoke)? · sw.js gebumpt? ·
+Roadmap gepflegt? · auf Arbeits-Branch (nicht main)?
+
+**Qualitätskriterium.** Eine BABAT-RED-Änderung ist gut, wenn sie **echten Nutzen
+additiv** liefert, den Sicherheits-Boden und die Vanilla-App **unangetastet** lässt und
+nach einem harten Reload für den Nutzer sichtbar funktioniert.
+
+---
+
+> **Ende Teil 7 (Handbücher 1–7).** Damit ist das **RED Operating Manual vollständig**:
+> Vorwort + 25 Kernkapitel + 7 Spezial-Handbücher. Es ist als dauerhaftes Denk- und
+> Arbeitsmodell gedacht und zugleich die Wissensgrundlage (RED Knowledge Base) für die
+> späteren Infrastruktur-Phasen (Ruflo/CodeWiki/MCP/Actions).
