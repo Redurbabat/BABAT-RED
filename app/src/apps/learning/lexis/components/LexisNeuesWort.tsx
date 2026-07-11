@@ -44,8 +44,8 @@ export function LexisNeuesWort({ showToast, eigenname, woerter }: Props) {
   return (
     <div className="wow-card" style={{ padding: 16, display: "grid", gap: 10, maxWidth: 560 }}>
       <strong>➕ Eigenes Wort ins Wörterbuch</strong>
-      <input value={neuWort} onChange={(e) => setNeuWort(e.target.value)} placeholder={`Wort (${eigenname})`} aria-label="Neues Wort" />
-      <input value={neuUebers} onChange={(e) => setNeuUebers(e.target.value)} placeholder="Deutsche Übersetzung" aria-label="Übersetzung" />
+      <input value={neuWort} onChange={(e) => setNeuWort(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") wortHinzufuegen(); }} placeholder={`Wort (${eigenname})`} aria-label="Neues Wort" />
+      <input value={neuUebers} onChange={(e) => setNeuUebers(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") wortHinzufuegen(); }} placeholder="Deutsche Übersetzung" aria-label="Übersetzung" />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <select value={neuArt} onChange={(e) => setNeuArt(e.target.value as LexisWortart)} aria-label="Wortart">
           {(["substantiv", "verb", "adjektiv", "adverb", "phrase", "zahl", "pronomen", "partikel"] as LexisWortart[])

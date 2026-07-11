@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 210
+## Zähler: 213
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -215,3 +215,6 @@
 208. TL-W40 · BUG · ElektrikerService: verzerrte Prüfungs-Mischung via .sort(()=>Math.random()-0.5) (nicht gleichverteilt, in manchen Engines instabiler Vergleich) an 3 Stellen → eine gleichverteilte Fisher-Yates-mischen()-Hilfe
 209. TL-W41 · BUG · LexisStatsPanel: 30-Tage-Aktivitätschart keyte lernVerlauf per UTC (lokale Variable `iso` überschattete sogar die importierte iso()-Funktion) → nachts 0-Balken/Label off-by-one; jetzt iso(d), Shadowing aufgelöst
 210. TL-W41 · BUG · LernEinstellungen: 7-Tage-Lern-Coach-Balken keyten lernVerlauf per UTC → „heute"-Balken nachts leer/verschoben; jetzt iso() (lokal)
+211. TL-W42 · UX · LexisNeuesWort: Enter in Wort- oder Übersetzungsfeld speichert jetzt (schnelle Vokabeleingabe per Tastatur) — vorher nur per Maus auf „Speichern"
+212. TL-W42 · UX · FlashcardsView: Enter im Vorderseite-Feld legt die Karte an (preventDefault, Textarea bleibt für Zeilenumbruch)
+213. TL-W42 · UX · SchuleNoten: Enter in Note/Gewichtung/Titel trägt die Note ein — schnellere Noteneingabe per Tastatur

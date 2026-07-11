@@ -194,7 +194,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Neue Karte</h3>
-        <input aria-label="Vorderseite (Frage)" placeholder="Vorderseite (Frage) — {{Wort}} wird zur Lücke (Cloze)" value={front} onChange={(e) => { setFront(e.target.value); setDupOk(false); }} style={{ width: "100%", marginBottom: 8 }} />
+        <input aria-label="Vorderseite (Frage)" placeholder="Vorderseite (Frage) — {{Wort}} wird zur Lücke (Cloze)" value={front} onChange={(e) => { setFront(e.target.value); setDupOk(false); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAdd(); } }} style={{ width: "100%", marginBottom: 8 }} />
         <textarea aria-label="Rückseite (Antwort)" placeholder="Rückseite (Antwort) — **fett** und - Listen werden gerendert" value={back} onChange={(e) => setBack(e.target.value)} style={{ minHeight: 60, width: "100%", marginBottom: 8 }} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           {/* 500er #177: Emoji-Anker · #193: Tags quer zu Fächern */}

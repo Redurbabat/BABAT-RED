@@ -199,9 +199,9 @@ export function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast:
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h4 style={{ marginTop: 0 }}>Note eintragen</h4>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input type="number" step="0.1" placeholder="Note" value={wert} onChange={(e) => setWert(e.target.value)} style={{ width: 80 }} aria-label="Note" />
-          <input type="number" step="0.1" placeholder="Gewichtung" value={gewichtung} onChange={(e) => setGewichtung(e.target.value)} style={{ width: 100 }} aria-label="Gewichtung" />
-          <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} aria-label="Titel" />
+          <input type="number" step="0.1" placeholder="Note" value={wert} onChange={(e) => setWert(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") handleAddNote(); }} style={{ width: 80 }} aria-label="Note" />
+          <input type="number" step="0.1" placeholder="Gewichtung" value={gewichtung} onChange={(e) => setGewichtung(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") handleAddNote(); }} style={{ width: 100 }} aria-label="Gewichtung" />
+          <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") handleAddNote(); }} aria-label="Titel" />
           <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Datum" />
           <button onClick={handleAddNote}>＋ Eintragen</button>
         </div>
