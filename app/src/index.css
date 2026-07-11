@@ -3219,12 +3219,17 @@ html {
 .gym-plan-card .wow-btn { margin-top: auto; }
 .gym-exercise-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--gym-accent) 14%, transparent); font-size: 22px; flex: 0 0 auto; }
 .gym-exercise-meta { display: block; margin-top: 3px; font-size: 11px; line-height: 1.35; color: var(--muted-c); }
-.gym-scene { position: relative; height: 210px; overflow: hidden; margin: -2px -2px 15px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gym-accent) 35%, var(--border-c)); background: radial-gradient(circle at 50% 40%, rgba(255,92,122,.16), transparent 42%), linear-gradient(145deg, #121923, #080b11); perspective: 760px; isolation: isolate; }
-.gym-scene-canvas { position: absolute; inset: 0; }
-.gym-scene-loading { display: grid; place-items: center; margin: 0 0 15px; color: var(--muted-c); font-size: 12px; }
-.gym-scene-canvas canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
-.gym-scene-muscles { position: absolute; right: 10px; bottom: 9px; display: flex; max-width: 58%; flex-wrap: wrap; justify-content: flex-end; gap: 4px; pointer-events: none; }
-.gym-scene-muscles span { padding: 3px 6px; border: 1px solid rgba(158,231,237,.26); border-radius: 999px; background: rgba(9,14,20,.72); color: rgba(232,253,255,.78); font-size: 10px; }
+.gym-motion-atlas { position: relative; min-height: 252px; overflow: hidden; margin: -2px -2px 15px; border: 1px solid color-mix(in srgb, var(--gym-accent) 38%, var(--border-c)); border-radius: 14px; background: #0b0e13; isolation: isolate; }
+.gym-motion-frames, .gym-motion-frames img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gym-motion-frames img { object-fit: cover; object-position: center; will-change: opacity, transform; }
+.gym-motion-start { animation: gymMotionStart 3.8s ease-in-out infinite; }
+.gym-motion-end { animation: gymMotionEnd 3.8s ease-in-out infinite; }
+.gym-motion-overlay { position: absolute; top: 11px; left: 11px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.13); border-radius: 8px; background: rgba(7,10,14,.72); color: rgba(255,255,255,.78); font-size: 10px; backdrop-filter: blur(8px); }
+.gym-motion-overlay strong { color: #fff; }
+.gym-motion-overlay i { width: 24px; height: 1px; background: rgba(255,255,255,.42); }
+.gym-motion-muscles { position: absolute; right: 10px; bottom: 35px; display: flex; max-width: 65%; flex-wrap: wrap; justify-content: flex-end; gap: 4px; pointer-events: none; }
+.gym-motion-muscles span { padding: 4px 7px; border: 1px solid rgba(255,196,207,.36); border-radius: 999px; background: rgba(9,14,20,.78); color: #fff0f4; font-size: 10px; }
+.gym-motion-atlas > p { position: absolute; right: 11px; bottom: 7px; left: 11px; margin: 0; overflow: hidden; color: rgba(255,255,255,.78); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .gym-dashboard { display: grid; gap: 12px; }
 .gym-dashboard-hero { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 20px; background: linear-gradient(125deg, rgba(255,92,122,.14), rgba(25,34,47,.7) 46%, rgba(125,211,252,.1)); }
 .gym-dashboard-hero h2, .gym-dashboard-hero p { margin: 0; }
@@ -3269,29 +3274,7 @@ html {
 .gym-workout-queue strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .gym-workout-queue small { color: var(--muted-c); font-size: 10px; }
 .gym-live-note { margin: 0; font-size: 12px; }
-.gym-scene-grid { position: absolute; inset: 42% -10% -45%; transform: rotateX(64deg); background-image: linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px); background-size: 24px 24px; opacity: .48; }
-.gym-figure { position: absolute; left: 50%; top: 43%; width: 92px; height: 130px; transform: translate(-50%, -50%) rotateY(-14deg); transform-style: preserve-3d; filter: drop-shadow(0 12px 10px rgba(0,0,0,.5)); animation: gymFigureIdle 4s ease-in-out infinite; }
-.gym-figure span { position: absolute; display: block; transform-origin: 50% 5px; border-radius: 999px; background: linear-gradient(90deg, #9ee7ed, #d8fbff 47%, #4bb8c4); box-shadow: inset -4px 0 7px rgba(0,0,0,.24), 0 0 10px rgba(124,231,239,.26); }
-.gym-figure-head { left: 39px; top: 0; width: 19px; height: 19px; border-radius: 50% !important; }
-.gym-figure-torso { left: 34px; top: 22px; width: 29px; height: 53px; border-radius: 14px 14px 10px 10px !important; transform: rotateX(-3deg) translateZ(2px); }
-.gym-figure-arm { top: 27px; width: 10px; height: 49px; }
-.gym-figure-arm-left { left: 24px; transform: rotate(18deg); }
-.gym-figure-arm-right { left: 63px; transform: rotate(-18deg); }
-.gym-figure-leg { top: 68px; width: 12px; height: 62px; }
-.gym-figure-leg-left { left: 34px; transform: rotate(5deg); }
-.gym-figure-leg-right { left: 52px; transform: rotate(-5deg); }
-.gym-figure-bar { left: 5px; top: 34px; width: 82px; height: 4px; background: linear-gradient(90deg, transparent, #ffd37a 12%, #fff1bd 50%, #ffd37a 88%, transparent) !important; box-shadow: 0 0 10px rgba(255,211,122,.65) !important; }
-.gym-scene-caption { position: absolute; left: 12px; bottom: 10px; display: inline-flex; align-items: center; gap: 7px; color: rgba(255,255,255,.72); font-size: 11px; }
-@keyframes gymFigureIdle { 0%, 100% { transform: translate(-50%, -50%) rotateY(-14deg) translateY(0); } 50% { transform: translate(-50%, -50%) rotateY(-8deg) translateY(-3px); } }
-@keyframes gymPush { 0%, 100% { transform: translate(-50%, -50%) rotateY(-14deg) scaleY(1); } 50% { transform: translate(-50%, -50%) rotateY(-8deg) translateY(-5px) scaleY(.96); } }
-@keyframes gymSquat { 0%, 100% { transform: translate(-50%, -50%) rotateY(-14deg) translateY(0) scaleY(1); } 50% { transform: translate(-50%, -50%) rotateY(-9deg) translateY(12px) scaleY(.84); } }
-@keyframes gymHinge { 0%, 100% { transform: translate(-50%, -50%) rotateY(-14deg) rotateX(0); } 50% { transform: translate(-50%, -50%) rotateY(-8deg) rotateX(20deg) translateY(6px); } }
-.gym-scene-push .gym-figure { animation: gymPush 1.8s ease-in-out infinite; }
-.gym-scene-squat .gym-figure { animation: gymSquat 2.2s ease-in-out infinite; }
-.gym-scene-hinge .gym-figure { animation: gymHinge 2.4s ease-in-out infinite; }
-.gym-scene-curl .gym-figure-arm-left, .gym-scene-curl .gym-figure-arm-right { animation: gymCurl 1.5s ease-in-out infinite; }
-.gym-scene-raise .gym-figure-arm-left, .gym-scene-raise .gym-figure-arm-right { animation: gymRaise 1.7s ease-in-out infinite; }
-@keyframes gymCurl { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-28deg) translateY(-7px); } }
-@keyframes gymRaise { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(68deg); } }
-@media (prefers-reduced-motion: reduce) { .gym-figure, .gym-figure-arm-left, .gym-figure-arm-right { animation: none !important; } }
+@keyframes gymMotionStart { 0%, 46% { opacity: 1; transform: scale(1); } 54%, 96% { opacity: 0; transform: scale(1.018); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes gymMotionEnd { 0%, 46% { opacity: 0; transform: scale(1.018); } 54%, 96% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.018); } }
+@media (prefers-reduced-motion: reduce) { .gym-motion-frames img { animation: none !important; } .gym-motion-end { display: none; } }
 @media (max-width: 680px) { .gym-app-header, .gym-dashboard-hero, .gym-live-header { align-items: flex-start; flex-direction: column; } .gym-exercise-grid, .gym-plan-grid, .gym-dashboard-plan-list, .gym-dashboard-grid, .gym-live-layout, .gym-live-log { grid-template-columns: 1fr; } .gym-exercise-card { min-height: 54px; } .gym-stat-row { grid-template-columns: 1fr; } .gym-dashboard-actions { width: 100%; } .gym-dashboard-actions .wow-btn { flex: 1; } .gym-workout-queue { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gym-workout-queue > p { grid-column: 1 / -1; } }

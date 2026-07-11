@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { fmtDate } from "../../../utils/date";
@@ -6,6 +6,7 @@ import { GYM_UEBUNGEN, epley1RM, type GymUebung } from "./data/uebungen";
 import { TRAININGSPLAENE, type Trainingsplan } from "./data/trainingsplaene";
 import { addGymLog, bestwert, gymWochenStatistik, leseGymLogs, loescheGymLog, verlaufFuer } from "./services/GymService";
 import { GymVerlaufChart } from "./components/GymVerlaufChart";
+import { GymExerciseScene } from "./components/GymExerciseScene";
 import { GymActiveTraining } from "./components/GymActiveTraining";
 import { GymDashboard } from "./components/GymDashboard";
 import { loadSession } from "../../settings/cloud/services/CloudService";
@@ -20,7 +21,6 @@ import { holeCloudSchluessel } from "../../settings/cloud/services/cloudSchluess
  * ============================================================ */
 
 const AKZENT = "#FF5C7A";
-const GymExerciseScene = lazy(() => import("./components/GymExerciseScene").then((module) => ({ default: module.GymExerciseScene })));
 type GymTab = "dashboard" | "uebungen" | "plaene" | "training" | "log" | "rechner";
 const MUSKEL_FILTER = ["Alle", "Brust", "Rücken", "Schultern", "Bizeps", "Trizeps", "Beine", "Gesäß", "Core"] as const;
 
@@ -53,7 +53,7 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
             <p className="red-kicker">RED HEALTH OS · TRAINING</p>
             <h1 style={{ margin: 0, fontSize: 30 }}>🏋️ RED Gym</h1>
           </div>
-          <div className="gym-app-status"><span /> Lokal gespeichert · 3D aktiv</div>
+          <div className="gym-app-status"><span /> Lokal gespeichert · RED Motion aktiv</div>
         </div>
         <div style={{ fontSize: 12.5, opacity: 0.65, marginBottom: 12 }}>
           {GYM_UEBUNGEN.length} Übungen · Training loggen · alles bleibt lokal auf deinem Gerät.
@@ -166,7 +166,7 @@ function UebungDetail({ u, onZurueck }: { u: GymUebung; onZurueck: () => void })
   const verlauf = verlaufFuer(db, u.id).slice(0, 5);
   return (
     <div className="wow-card" style={{ padding: 18 }}>
-      <Suspense fallback={<div className="gym-scene gym-scene-loading">3D-Modell wird geladen …</div>}><GymExerciseScene exercise={u} /></Suspense>
+      <GymExerciseScene exercise={u} />
       <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 8 }}>
         <span style={{ fontSize: 30 }}>{u.emoji}</span>
         <div style={{ flex: 1 }}>

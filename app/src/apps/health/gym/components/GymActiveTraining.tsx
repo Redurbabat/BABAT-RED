@@ -1,9 +1,9 @@
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { GYM_UEBUNGEN } from "../data/uebungen";
 import type { Trainingsplan } from "../data/trainingsplaene";
 import { addGymLog } from "../services/GymService";
-const GymExerciseScene = lazy(() => import("./GymExerciseScene").then((module) => ({ default: module.GymExerciseScene })));
+import { GymExerciseScene } from "./GymExerciseScene";
 
 export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainingsplan; onFinish: () => void; showToast: (message: string) => void }) {
   const [, update] = useDB();
@@ -42,7 +42,7 @@ export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainin
 
       <div className="gym-live-layout">
         <div className="gym-live-main wow-card">
-          <Suspense fallback={<div className="gym-scene gym-scene-loading">3D-Modell wird geladen …</div>}><GymExerciseScene exercise={exercise} /></Suspense>
+          <GymExerciseScene exercise={exercise} />
           <div className="gym-live-exercise-title"><span>{exercise.emoji}</span><div><h3>{exercise.name}</h3><p>{exercise.muskeln.join(" · ")}</p></div></div>
           <div className="gym-set-progress" aria-label={`Sätze: ${setsDone} von ${targetSets}`}>
             {[0, 1, 2].map((set) => <span key={set} className={set < setsDone ? "done" : ""}>{set + 1}</span>)}
