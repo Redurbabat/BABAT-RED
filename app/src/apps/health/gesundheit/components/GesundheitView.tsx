@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { GesundheitWoche } from "./GesundheitWoche";
+import { SymptomTagebuch } from "./SymptomTagebuch";
+import { ArztTermineKarte } from "./ArztTermineKarte";
+import { DehnpausenTimer } from "./DehnpausenTimer";
+import { SchlafScoreKorrelation } from "./SchlafScoreKorrelation";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import {
@@ -338,6 +342,15 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
           );
         })}
       </div>
+
+      {/* Team-Apps-Integration (500er #281/#286/#284): additive Vorsorge-Panels */}
+      <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
+        <SymptomTagebuch />
+        <ArztTermineKarte showToast={showToast} />
+        <DehnpausenTimer />
+      </div>
+
+      <SchlafScoreKorrelation db={db} />
 
       <GesundheitWoche db={db} />
     </div>

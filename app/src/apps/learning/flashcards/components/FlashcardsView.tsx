@@ -7,8 +7,15 @@ import {
   istGemeistert, istKartenDuplikat, setzeKartenEmoji, setzeKartenTags, tauscheFlashcard, zaehlePaketStatus,
   GEMEISTERT_TAGE,
 } from "../services/FlashcardsService";
-import { KARTEN_PAKETE, bibliothekGesamt } from "../data/kartenBibliothek";
+import { KARTEN_PAKETE as KARTEN_PAKETE_V1 } from "../data/kartenBibliothek";
+import { KARTEN_PAKETE_V2 } from "../data/kartenBibliothekV2";
+import { KartenText } from "./KartenText";
 import { liesDateiAlsText } from "../../../../utils/portabel";
+
+/* Team-Learning-Integration (500er #188): v1 + v2 zusammengeführt — gleiche
+ * Fach-Namen landen duplikatsicher im bestehenden Fach. */
+const KARTEN_PAKETE = [...KARTEN_PAKETE_V1, ...KARTEN_PAKETE_V2];
+const bibliothekGesamt = () => KARTEN_PAKETE.reduce((s, p) => s + p.karten.length, 0);
 
 /* 500er #177: kuratierte Bild-Emojis als Gedächtnisanker (Muster LX-037). */
 const KARTEN_EMOJIS = ["💡", "📐", "🧪", "⚡", "🌍", "🏛", "🔧", "❤️", "🧠", "🔥"];
@@ -234,7 +241,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
             <div>
               <div style={{ fontSize: 11, marginBottom: 10, opacity: 0.7 }}>{flipped ? "ANTWORT" : "FRAGE — Tippen zum Umdrehen"}</div>
               {current.emoji && !flipped && <div style={{ fontSize: 34, marginBottom: 6 }} data-e2e="karte-emoji">{current.emoji}</div>}
-              {flipped ? <MdLight text={current.back} /> : current.front}
+              {flipped ? <KartenText text={current.back} /> : <KartenText text={current.front} clozeVerdeckt />}
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "center", marginTop: 10 }}>
@@ -304,23 +311,3 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
   );
 }
 
-/* 500er #196: Markdown light auf der Rückseite — fett (**…**) und "- "-Listen,
- * bewusst OHNE Markdown-Dependency (reicht für Antworten, eine Aufgabe). */
-function MdLight({ text }: { text: string }) {
-  const fett = (s: string, key: string) =>
-    s.split("**").map((teil, i) => (i % 2 === 1 ? <strong key={`${key}-${i}`}>{teil}</strong> : teil));
-  const zeilen = text.split("\n");
-  const punkte = zeilen.filter((z) => z.trimStart().startsWith("- "));
-  if (punkte.length === 0) return <span data-e2e="md-light">{fett(text, "t")}</span>;
-  return (
-    <span data-e2e="md-light" style={{ display: "block", textAlign: "left" }}>
-      {zeilen.map((z, i) =>
-        z.trimStart().startsWith("- ") ? (
-          <span key={i} style={{ display: "block", paddingLeft: 14 }}>• {fett(z.trimStart().slice(2), `z${i}`)}</span>
-        ) : (
-          z.trim() && <span key={i} style={{ display: "block" }}>{fett(z, `z${i}`)}</span>
-        ),
-      )}
-    </span>
-  );
-}
