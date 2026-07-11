@@ -33,6 +33,11 @@ import { LexisReader } from "./LexisReader";
 import { LexisStatsPanel } from "./LexisStatsPanel";
 import { LexisPruefung } from "./LexisPruefung";
 import { LexisAudio } from "./LexisAudio";
+import { LexisSprechen } from "./LexisSprechen";
+import { LexisSammlungen } from "./LexisSammlungen";
+import { LexisLernpfad } from "./LexisLernpfad";
+import { LexisZiele } from "./LexisZiele";
+import { LexisKollokationen } from "./LexisKollokationen";
 import { WissensKarte } from "./WissensKarte";
 /* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
 const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
@@ -44,7 +49,7 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "neu";
+type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "sprechen" | "sammlungen" | "lernpfad" | "ziele" | "kollokationen" | "neu";
 type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell" | "puzzle";
 
 interface LexisViewProps {
@@ -244,6 +249,11 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           ["statistik", "📊 Statistik"],
           ["pruefung", "🎓 Prüfung"],
           ["audio", "🎧 Audio"],
+          ["sprechen", "🎙 Sprechen"],
+          ["sammlungen", "🗂 Sammlungen"],
+          ["lernpfad", "🪜 Lernpfad"],
+          ["ziele", "🎯 Ziele"],
+          ["kollokationen", "🔗 Kollokationen"],
           ...(istKurmanci ? [["reber", "🦁 RED Lexis"], ["kultur", "🎭 Kultur"]] : []),
           ["neu", "➕ Eigenes Wort"],
         ] as [LexisTab, string][]).map(([t, label]) => (
@@ -488,6 +498,13 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       {tab === "statistik" && <LexisStatsPanel />}
       {tab === "pruefung" && <LexisPruefung showToast={showToast} sprache={lexis.aktiv} />}
       {tab === "audio" && <LexisAudio showToast={showToast} sprache={lexis.aktiv} />}
+      {tab === "sprechen" && <LexisSprechen showToast={showToast} sprache={lexis.aktiv} />}
+      {tab === "sammlungen" && <LexisSammlungen showToast={showToast} sprache={lexis.aktiv} />}
+      {tab === "lernpfad" && (
+        <LexisLernpfad sprache={lexis.aktiv} onNiveauWaehlen={(n) => { setFNiveau(n); setTab("woerterbuch"); }} />
+      )}
+      {tab === "ziele" && <LexisZiele showToast={showToast} sprache={lexis.aktiv} />}
+      {tab === "kollokationen" && <LexisKollokationen sprache={lexis.aktiv} />}
 
       {tab === "training" && (
         <div style={{ display: "grid", gap: 12 }}>

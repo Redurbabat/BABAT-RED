@@ -892,6 +892,8 @@ export interface LexisWort {
   herkunft?: string;
   /** Merk-Emoji (LX-037, additiv — visuelles Gedächtnis, max 2 Zeichen). */
   emoji?: string;
+  /** 🗂 Sammlungen (team/lexis-batch2, additiv): freie Tag-Namen wie „Prüfung". */
+  sammlungen?: string[];
   /** 500er #99: manuell als Härtefall markiert (Extra-Drill, additiv). */
   drill?: boolean;
   /** 🔬 Sprachlabor (Vision 2.0): kuratierte Relationen — nur wo gesichert. */
@@ -1022,6 +1024,30 @@ export interface LexisState {
   texte?: LexisText[];
   /** 500er #74: frei gewählte Emojis je Thema (Thema-Name → Emoji, additiv). */
   themaEmojis?: Record<string, string>;
+  /** 🎙 Sprechtrainer (batch2): Aufnahme-Metadaten (Blobs separat in IndexedDB). */
+  aufnahmen?: LexisAufnahme[];
+  /** 🎯 Mehrfach-Ziele (batch2, Woche/Monat/Jahr, unabhängig vom Tagesziel). */
+  ziele?: LexisZiel[];
+}
+
+/** 🎙 Sprechtrainer (batch2): Metadaten zu einer eigenen Aussprache-Aufnahme. */
+export interface LexisAufnahme {
+  id: string;
+  bezug: string; // Wort oder Freitext, zu dem die Aufnahme gehört
+  erstellt: string; // ISO-Datum
+}
+
+/** 🎯 Mehrfach-Ziele (batch2): Fortschritt wird IMMER aus lexisStats neu
+ * berechnet (startGelernt ist nur die Basislinie, kein gespeicherter Endwert). */
+export interface LexisZiel {
+  id: string;
+  typ: "woche" | "monat" | "jahr";
+  zielWoerter: number;
+  startGelernt: number;
+  startDatum: string; // ISO-Datum
+  zielDatum: string; // ISO-Datum
+  sprache: string;
+  erreicht?: boolean;
 }
 
 /* ===== 🏗 RED Creator Studio ===== */
