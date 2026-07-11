@@ -2732,6 +2732,9 @@ html {
 .atlas-woche-punkte { display: flex; gap: 4px; margin-top: 6px; }
 .atlas-woche-punkte i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.12); }
 .atlas-woche-punkte i.an { background: #3fb950; }
+.atlas-wetter-karte { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,0.04); }
+.atlas-wetter-ico { font-size: 34px; }
+.atlas-wetter-temp { margin: 0; font-size: 18px; font-weight: 700; }
 
 .atlas-land { display: flex; flex-direction: column; gap: 16px; }
 .atlas-land-kopf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

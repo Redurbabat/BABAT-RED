@@ -79,4 +79,42 @@ export async function liveWetter(): Promise<AtlasWetter[]> {
 /** Nur für Tests/Reset. */
 export function wetterCacheLeeren(): void {
   cache = null;
+  punktCache.clear();
+}
+
+/* ---- Wetter für einen beliebigen Punkt (Hauptstadt, AT-098) ---- */
+export interface PunktWetter { tempC: number; zustand: string; ico: string; windKmh: number; regenProzent: number; }
+const punktCache = new Map<string, { zeit: number; daten: PunktWetter }>();
+
+/** Aktuelles Wetter für EINE Koordinate (z. B. eine Hauptstadt). Wirft bei Fehlern.
+ * Gesendet werden nur die übergebenen Koordinaten; 30-min-Cache je Ort. */
+export async function punktWetter(lat: number, lon: number): Promise<PunktWetter> {
+  const key = `${lat.toFixed(2)},${lon.toFixed(2)}`;
+  const c = punktCache.get(key);
+  if (c && Date.now() - c.zeit < CACHE_MS) return c.daten;
+
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    `&current=temperature_2m,weather_code,wind_speed_10m` +
+    `&daily=precipitation_probability_max&forecast_days=1&timezone=auto`;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`Wetter-API: HTTP ${res.status}`);
+    const o = (await res.json()) as OpenMeteoOrt;
+    if (!o?.current) throw new Error("Wetter-API: leere Antwort");
+    const { zustand, ico } = zustandAus(o.current.weather_code ?? 3);
+    const daten: PunktWetter = {
+      tempC: Math.round(o.current.temperature_2m ?? 15),
+      zustand, ico,
+      windKmh: Math.round(o.current.wind_speed_10m ?? 10),
+      regenProzent: o.daily?.precipitation_probability_max?.[0] ?? 0,
+    };
+    punktCache.set(key, { zeit: Date.now(), daten });
+    return daten;
+  } finally {
+    clearTimeout(timer);
+  }
 }

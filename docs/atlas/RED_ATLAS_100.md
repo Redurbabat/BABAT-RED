@@ -109,9 +109,12 @@
 - AT-097 ✅ W29 · Atlas-Mission im OS-Missionskatalog: „🌍 Im RED Atlas ein Land lernen"
   erscheint in RED Missionen, sobald der Atlas genutzt wird (gelernt/besucht/Fehler);
   erfüllt bei heutiger Lernaktivität (weltAktivTage), speist XP/Streak/Realm-Quests.
-- AT-081…096/098…100 ▢ · Daten/Verbindung (Rest): Zusatzfakten (Vorwahl), Wahrzeichen
+- AT-098 ✅ W30 · Wetter je Hauptstadt (open-meteo, nur wenn 📡 Live-Daten an): Wetterkarte
+  in der Land-Detailseite (Temp/Zustand/Wind/Regen, 30-min-Cache je Ort, `punktWetter` +
+  `useHauptstadtWetter`); ehrlicher Fallback „Live-Daten einschalten" / „nicht erreichbar".
+- AT-081…096/099…100 ▢ · Daten/Verbindung (Rest): Zusatzfakten (Vorwahl), Wahrzeichen
   (Text), Universum-Knoten je Land, Länder im Volltext-Memory, Reise-Kalendereinträge,
-  Wetter je Hauptstadt (open-meteo, wenn 📡), Zeitzonen-Uhr, Lexis-Brücke (Land→Sprache).
+  Zeitzonen-Uhr, Lexis-Brücke (Land→Sprache).
 
 ## Boden (gilt immer)
 - Kein externer Tile-Server / kein API-Key — Geodaten lokal (Natural Earth PD, ÖV lokal).

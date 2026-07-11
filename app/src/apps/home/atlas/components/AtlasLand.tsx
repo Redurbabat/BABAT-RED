@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { addFlashcard } from "../../../learning/flashcards/services/FlashcardsService";
 import { leseRedOs, neueNotiz } from "../../../brain/wissen/services/WissenService";
+import { useHauptstadtWetter } from "../hooks/useHauptstadtWetter";
 import { AtlasQuizRunner } from "./AtlasQuizRunner";
 import {
   baueLandKarten,
@@ -28,6 +29,7 @@ import {
 
 export function AtlasLand({
   iso3,
+  liveDaten = false,
   onZurueck,
   onLand,
   onGlobus,
@@ -35,6 +37,7 @@ export function AtlasLand({
   showToast,
 }: {
   iso3: string;
+  liveDaten?: boolean;
   onZurueck: () => void;
   onLand: (iso3: string) => void;
   onGlobus: (iso3: string) => void;
@@ -44,6 +47,7 @@ export function AtlasLand({
   const [db, update] = useDB();
   const welt = leseWelt(db);
   const land = findeLand(iso3);
+  const wetter = useHauptstadtWetter(land?.hauptstadtLat ?? null, land?.hauptstadtLon ?? null, liveDaten && !!land?.hauptstadt);
   const karten = useMemo(() => baueLandKarten(iso3), [iso3]);
   const quiz = useMemo(() => baueLandQuiz(iso3), [iso3]);
   const nachbarLaender = useMemo(() => (land ? nachbarn(land) : []), [land]);
@@ -111,6 +115,28 @@ export function AtlasLand({
           <button className="red-btn" onClick={onNahverkehr}>🚊 Basel ÖV-Netz öffnen</button>
         )}
       </div>
+
+      {/* Wetter in der Hauptstadt (AT-098, nur mit 📡 Live-Daten) */}
+      {land.hauptstadt && (
+        <section className="atlas-land-block" data-e2e="atlas-land-wetter">
+          <h3>🌦️ Wetter in {land.hauptstadt}</h3>
+          {!liveDaten ? (
+            <p className="red-muted">📡 Schalte in der Seitenleiste „Live-Daten" ein, um das aktuelle Wetter zu laden.</p>
+          ) : wetter.status === "laedt" ? (
+            <p className="red-muted">⏳ Wetter wird geladen …</p>
+          ) : wetter.daten ? (
+            <div className="atlas-wetter-karte" data-e2e="atlas-wetter-live">
+              <span className="atlas-wetter-ico" aria-hidden="true">{wetter.daten.ico}</span>
+              <div>
+                <p className="atlas-wetter-temp">{wetter.daten.tempC}°C · {wetter.daten.zustand}</p>
+                <p className="red-muted" style={{ margin: 0, fontSize: 13 }}>💨 {wetter.daten.windKmh} km/h · 🌧️ {wetter.daten.regenProzent}%</p>
+              </div>
+            </div>
+          ) : (
+            <p className="red-muted">🌐 Wetter aktuell nicht erreichbar (open-meteo).</p>
+          )}
+        </section>
+      )}
 
       {/* Echte Landgrenzen (AT-036) */}
       {grenzen.length > 0 && (
