@@ -204,6 +204,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [vollbild]);
+  // 🌙 #22 Nacht-/Traum-Modus: der Graph driftet langsam, alles wird ruhiger + dunkler
+  const [traum, setTraum] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.graphTraum") === "1"; } catch { return false; }
+  });
+  const traumRef = useRef(traum);
+  traumRef.current = traum;
+  const traumWechseln = () => setTraum((v) => {
+    try { localStorage.setItem("redOs.graphTraum", v ? "0" : "1"); } catch { /* Session-only */ }
+    return !v;
+  });
   // 🔥 #21 Heatmap: oft geöffnete Notizen glühen (Besuchszähler aus localStorage)
   const [heatAn, setHeatAn] = useState<boolean>(() => {
     try { return localStorage.getItem("redOs.graphHeatmap") === "1"; } catch { return false; }
@@ -718,9 +728,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       const R = Math.min(w, h) * 0.42 * zoom;
       // 🌌 Ultra-3D: kleineres f = stärkere Perspektive (dramatischer Tiefen-Sog)
       const cx = w / 2, cy = h / 2, f = ultraRef.current ? 2.05 : 2.7;
-      // 🌊 Bewegung an/aus + Intensität (0.4/1/1.8); 🍃 flach = orthografisch
+      // 🌊 Bewegung an/aus + Intensität (0.4/1/1.8); 🍃 flach = orthografisch;
+      // 🌙 Traum-Modus dämpft alles auf ein langsames Driften
       const bewegt = !reduce && !flachRef.current;
-      const mo = bewegungRef.current;
+      const mo = bewegungRef.current * (traumRef.current ? 0.3 : 1);
       const flachN = flachRef.current;
       const cY = Math.cos(yaw), sY = Math.sin(yaw);
       const cP = Math.cos(pitch), sP = Math.sin(pitch);
@@ -1020,8 +1031,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     type Puls = { kante: number; start: number; dauer: number };
     let pulse: Puls[] = [];
     const fuellePulse = (t: number) => {
-      // Ambient-Fluss skaliert mit der Bewegungs-Intensität (TEAM SYNAPSE)
-      const ziel = Math.min(30, Math.ceil((kanten.length / 3) * bewegungRef.current));
+      // Ambient-Fluss skaliert mit der Bewegungs-Intensität (🌙 Traum: seltener)
+      const ziel = Math.min(30, Math.ceil((kanten.length / 3) * bewegungRef.current * (traumRef.current ? 0.4 : 1)));
       while (pulse.length < ziel) {
         pulse.push({ kante: Math.floor(pulsRnd() * kanten.length), start: t + pulsRnd() * 1200, dauer: 1300 + pulsRnd() * 1800 });
       }
@@ -1236,6 +1247,17 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         }
       }
 
+      // 🌙 #22 Traum-Vignette: dunkler Rand + kühler Schleier — der Graph träumt
+      if (traumRef.current) {
+        const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.32, w / 2, h / 2, Math.max(w, h) * 0.72);
+        vg.addColorStop(0, "rgba(4,6,18,0)");
+        vg.addColorStop(1, "rgba(2,3,12,0.55)");
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(30,41,99,0.06)"; // hauchdünner Nacht-Blauton
+        ctx.fillRect(0, 0, w, h);
+      }
+
       // 🗺 #13 Mini-Map: kompakte Draufsicht (px/pz) unten rechts — Orientierung
       // im großen Netz; Hubs größer, Pfad-Knoten golden. Auf schmalen Screens aus.
       if (minimapRef.current && w > 560) {
@@ -1340,7 +1362,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         // Auto-Rotation, zeitbasiert (fps-unabhängig), Intensität skaliert — aus bei
         // DNA/Zeitachse (Seitenansicht = Lese-Perspektive), reduced-motion, Leistungs-Modus
         if (!reduce && !flachRef.current && !pauseRef.current && Math.abs(yawVel) < 0.0004
-          && stil !== "dna" && stil !== "zeitachse") yaw += 0.00014 * dt * bewegungRef.current;
+          && stil !== "dna" && stil !== "zeitachse") yaw += 0.00014 * dt * bewegungRef.current * (traumRef.current ? 0.45 : 1);
       }
       pitch = Math.max(-1.2, Math.min(1.2, pitch));
       // Kamera gleitet weich zu Fokus-Ziel und Zoom-Ziel — zeitbasiert,
@@ -1775,6 +1797,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
               {label}
             </button>
           ))}
+          {/* 🌙 #22 Nacht-/Traum-Modus: langsames Driften + Vignette */}
+          <button className={`wow-chip${traum ? " active" : ""}`} aria-pressed={traum}
+            data-e2e="traum-modus"
+            title="Traum-Modus: der Graph driftet langsam und dunkelt sanft ab"
+            onClick={traumWechseln}>
+            🌙 Traum
+          </button>
           {/* 🧊 3D-Aus / Leistungs-Modus für schwache Geräte */}
           <button className={`wow-chip${flach ? " active" : ""}`} aria-pressed={flach}
             data-e2e="flach-modus"

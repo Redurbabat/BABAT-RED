@@ -59,6 +59,16 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
   const [aktivId, setAktivId] = useState<string | null>(null);
   const [bearbeiten, setBearbeiten] = useState(false);
 
+  // SYNAPSE #56: gespeicherte Suchen (Lieblings-Filter, localStorage, max 8)
+  type GespeicherteSuche = { label: string; suche: string; tag: string; ordner: string };
+  const [gespeicherte, setGespeicherte] = useState<GespeicherteSuche[]>(() => {
+    try { const v = JSON.parse(localStorage.getItem("redOs.wissenSuchen") ?? "[]"); return Array.isArray(v) ? v.slice(0, 8) : []; } catch { return []; }
+  });
+  const speichereSuchen = (liste: GespeicherteSuche[]) => {
+    setGespeicherte(liste.slice(0, 8));
+    try { localStorage.setItem("redOs.wissenSuchen", JSON.stringify(liste.slice(0, 8))); } catch { /* Session-only */ }
+  };
+
   // 🔥 #21 Heatmap: jeden geöffneten Notiz-Besuch lokal zählen (localStorage, nie DB).
   // 🧵 #9: Sprünge Notiz→Notiz als PAAR zählen — der Graph zeichnet die Kante dicker.
   const vorherRef = useRef<string | null>(null);
@@ -279,6 +289,30 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
             {/* 500er #212: Daily-Serie + Mini-Kalender */}
             <DailyStreakKalender notizen={alle} onTag={(t) => { const d = findeNotiz(alle, `Daily ${t}`); if (d) { setAktivId(d.id); setBearbeiten(false); } }} />
             <input placeholder="🔍 Suchen…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 6 }} />
+            {/* SYNAPSE #56: gespeicherte Suchen — Lieblings-Filter als Chips (localStorage) */}
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 6 }} data-e2e="gespeicherte-suchen">
+              {gespeicherte.map((s, i) => (
+                <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
+                  <button data-e2e="suche-anwenden" style={{ fontSize: 11, padding: "2px 7px" }}
+                    title={`Suche anwenden: ${s.label}`}
+                    onClick={() => { setSuche(s.suche); setTagFilter(s.tag || null); setOrdnerFilter((s.ordner as typeof ordnerFilter) || "alle"); }}>
+                    🔖 {s.label}
+                  </button>
+                  <button aria-label={`Gespeicherte Suche ${s.label} löschen`} style={{ fontSize: 10, padding: "2px 5px", opacity: 0.6 }}
+                    onClick={() => speichereSuchen(gespeicherte.filter((_, j) => j !== i))}>✕</button>
+                </span>
+              ))}
+              {(suche.trim() || tagFilter) && gespeicherte.length < 8 && (
+                <button data-e2e="suche-speichern" style={{ fontSize: 11, padding: "2px 7px", opacity: 0.8 }}
+                  title="Aktuelle Suche/Filter als Chip merken"
+                  onClick={() => {
+                    const label = [suche.trim(), tagFilter ? `#${tagFilter}` : ""].filter(Boolean).join(" ").slice(0, 24) || "Suche";
+                    if (gespeicherte.some((s) => s.label === label)) return;
+                    speichereSuchen([...gespeicherte, { label, suche: suche.trim(), tag: tagFilter || "", ordner: ordnerFilter }]);
+                    showToast(`🔖 Suche „${label}" gemerkt.`);
+                  }}>💾 merken</button>
+              )}
+            </div>
             {/* neu #13: Sortierung wählbar */}
             <select value={sortModus} onChange={(e) => setSortModus(e.target.value as typeof sortModus)}
               aria-label="Notizen sortieren" data-e2e="sort-modus"

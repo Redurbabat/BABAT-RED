@@ -5,6 +5,7 @@ import type { TabId } from "../../../../app/redOsSpaces";
 import type { WissenNotiz } from "../../../../database/schema";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { leseRedOs, parseTags } from "../services/WissenService";
+import { spieleErfolg } from "../../../../settings/redSound";
 import {
   aktivitaetJeTag,
   badgeCacheLeeren,
@@ -50,6 +51,7 @@ export function RedGraphPflege({ showToast, onNavigate }: {
   const annehmen = (v: PflegeVorschlag) => {
     const { mutator, neueNotizId } = vorschlagAnnehmen(v);
     if (mutator) update(mutator);
+    spieleErfolg(); // #25: dezenter Ton beim Verknüpfen — schweigt ohne Sound-Opt-in
     if (v.art === "link") showToast(`🔗 „${v.notizTitel}" → [[${v.ziel}]] verbunden.`);
     else if (v.art === "cluster") showToast(`📝 Übersichtsnotiz „${v.tag}" angelegt.`);
     void neueNotizId;

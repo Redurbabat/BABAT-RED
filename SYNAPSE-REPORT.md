@@ -8,6 +8,14 @@
 
 ## Kurzfassung
 
+> **Batch (nur Branch): #56 gespeicherte Suchen · #22 Traum-Modus · #25 Sound beim Verknüpfen.**
+> 🔖 **#56:** aktuelle Suche/Filter als Chip merken (localStorage, max 8) — Tap wendet sie
+> wieder an, ✕ löscht. 🌙 **#22:** Traum-Modus im Graph — alles driftet langsam (Bewegung
+> ×0,3, Rotation ×0,45, Pulse seltener) + dunkle Nacht-Vignette; gemerkt. 🔔 **#25:**
+> dezenter Erfolgston beim Verknüpfen in der Graph-Pflege — über `spieleErfolg()` aus dem
+> bestehenden Sound-System (Standard AUS; E2E prüft: ohne Opt-in entsteht KEIN AudioContext).
+> **Test:** `tools/e2e/test-batch12.mjs` 🟢 · Smoke 38 Tabs grün · `sw.js` → **v153**.
+
 > **Batch (nur Branch): #48 Emoji-Reaktionen · #12 Zufalls-Notiz · #64 Aktivität je Tag.**
 > 😊 **#48 Reaktionen:** EIN Emoji-Stempel je Notiz (👍 ❤️ 💡 🔥 🤔) — Schema additiv
 > (`WissenNotiz.reaktion?`), Tap toggelt, erscheint auch in der Notiz-Liste.
