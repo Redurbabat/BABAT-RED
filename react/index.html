@@ -31,5 +31,11 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- 📊 Vercel Speed Insights — gleiche Domain, Script kommt von Vercel
+         unter /_vercel/…; lokal lädt es schlicht nicht (defer + 404 = harmlos). -->
+    <script>
+      window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/speed-insights/script.js"></script>
   </body>
 </html>

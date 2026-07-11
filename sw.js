@@ -1,4 +1,4 @@
-const CACHE="babat-red-v156";
+const CACHE="babat-red-v157";
 const ASSETS=["index.html","manifest.json","style.css",
   "js/db.js","js/lang.js","js/auth.js","js/utils.js","js/components/ui.js","js/components/charts.js","js/finanzen/financeService.js","js/finanzen/financeValidator.js","js/widgets/birthdayWidget.js",
   "js/kalender.js","js/schule.js","js/baustelle.js","js/einstellungen.js",
@@ -21,6 +21,8 @@ self.addEventListener("fetch",e=>{
   // /react/ NIE cachen: die React-App hat gehashte Dateinamen und muss
   // nach jedem Deploy sofort frisch geladen werden (sonst klebt die alte App im Cache)
   if(url.pathname.startsWith("/react"))return;
+  // Vercel-interne Endpoints (Speed Insights u. a.) IMMER frisch ans Netz durchreichen
+  if(url.pathname.startsWith("/_vercel/"))return;
   // Externe APIs nie aus Cache laden (Wetter, Supabase, Fonts)
   if(!url.origin.includes(self.location.hostname)&&!ASSETS.includes(url.pathname))return;
   e.respondWith(
