@@ -39,6 +39,10 @@ export function SoundVisualizer({ akzent, showToast }: { akzent: string; showToa
           {chip("vinyl", "💿", "Vinyl")}
           {chip("welle", "〰", "Wellenform")}
           {chip("partikel", "✨", "Bass-Partikel")}
+          {chip("linien3d", "🌊", "3D-Linien (tanzen zum Rhythmus)")}
+          {chip("landschaft", "🏔", "3D-Frequenz-Landschaft")}
+          {chip("tunnel", "🕳", "3D-Wellenform-Tunnel")}
+          {chip("sterne", "🌟", "Sternenfeld (pulsiert)")}
           <button className="wow-chip" data-e2e="vis-mikro" onClick={mikroToggle}
             title="Mikrofon-Ambient: Visualizer reagiert auf den Raum — nur lokal, keine Aufnahme"
             style={{ fontSize: 10.5, background: mikro ? "rgba(239,68,68,.22)" : undefined }}>🎙{mikro ? " an" : ""}</button>

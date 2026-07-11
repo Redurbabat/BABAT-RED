@@ -211,8 +211,8 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
           </div>
         </div>
 
-        {/* 🎇 Visualizer (#56/#57) — nur sinnvoll, wenn etwas spielt */}
-        {s?.klang && <div style={{ marginBottom: 12 }}><SoundVisualizer akzent={akzent} showToast={showToast} /></div>}
+        {/* 🎇 Visualizer (#56/#57) — mit Musik live, ohne Musik Demo-Modus (#150) */}
+        <div style={{ marginBottom: 12 }}><SoundVisualizer akzent={akzent} showToast={showToast} /></div>
 
         {/* 📚 Lern-Modus (#41/#42) — das Alleinstellungsmerkmal */}
         {!minimal && <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
