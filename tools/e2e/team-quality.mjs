@@ -746,9 +746,12 @@ async function main() {
 
   // W3 #473: Mobile-Viewport-Durchlauf (390px) — Top-Tabs ohne horizontales Scrollen
   await pg.setViewportSize({ width: 390, height: 844 });
+  // neu #63: Audit @390px auf mehr Haupt-Tabs ausgeweitet (Brain/Welten/Reader/Recall).
   const MOBILE_TABS = [
     "dashboard", "knowledge/wissen", "learning/lexis", "finance/finanzen", "health/gesundheit",
     "projects/kalender", "settings/leistung", "knowledge/wissensgraph", "metro", "dashboard/singularity",
+    "dashboard/realm", "brain/twin", "brain/memoryrank", "learning/recall", "learning/reader",
+    "ai/prompts", "settings/module",
   ];
   let mobileFehler = 0;
   for (const tab of MOBILE_TABS) {
@@ -944,6 +947,23 @@ async function main() {
     });
     check(drossel.ok && drossel.sauberNachFlush,
       "N-W22 #58: Store-Debug-Griff da, flush() lässt den Store sauber (Drosselung greift; Reload-Persistenz deckt die Smoke-Suite)");
+  }
+
+  /* ===== TQ-N-W23: Mobile-Feinschliff ===== */
+  // #66 Formular-Felder auf schmalem Viewport ≥16px (lesbar + kein iOS-Auto-Zoom)
+  {
+    await pg.setViewportSize({ width: 390, height: 844 });
+    await pg.goto(`${base}#/finance/finanzen`, { waitUntil: "load" });
+    await pg.waitForTimeout(900);
+    const felder = await pg.evaluate(() => {
+      const els = Array.from(document.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select"));
+      const sichtbar = els.filter((e) => e.offsetParent !== null);
+      const zuKlein = sichtbar.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16);
+      return { total: sichtbar.length, zuKlein: zuKlein.length };
+    });
+    check(felder.total === 0 || felder.zuKlein === 0,
+      `N-W23 #66: sichtbare Formular-Felder @390px alle ≥16px (${felder.total} geprüft)`);
+    await pg.setViewportSize({ width: 1280, height: 900 });
   }
 
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");

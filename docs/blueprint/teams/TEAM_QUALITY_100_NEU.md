@@ -82,11 +82,11 @@
 
 ## G · Mobile [61–70]
 61. ⚡ Safe-Area-Audit aller fixed-Elemente ✅ TQ-N-W10 (Nach-oben-Knopf auf safe-area-inset-bottom; Toast/Banner/Fokus-aus hatten es)
-62. ⚡ Touch-Ziele ≥44px weitere Bereiche
-63. ⚡ Horizontales-Scroll-Audit @390px (alle Haupt-Tabs)
+62. ⚡ Touch-Ziele ≥44px weitere Bereiche ✅ TQ-N-W23 existiert (wow.css: .wow-chip/.wow-btn min-height 44px @≤640px pointer:coarse; Mobile-Nav-Buttons 44px)
+63. ⚡ Horizontales-Scroll-Audit @390px (alle Haupt-Tabs) ✅ TQ-N-W23 (E2E-Audit von 10 auf 17 Haupt-Tabs erweitert — Brain/Welten/Reader/Recall, 0 Überlauf)
 64. ⚡ Markdown-Tabellen: overflow-x-Container (schon) + Audit
 65. ⚡ Lange Wörter: overflow-wrap überall ✅ TQ-N-W10 (globale Regel auf Content-Container)
-66. ⚡ Mobile-Schriftgröße min 14px
+66. ⚡ Mobile-Schriftgröße min 14px ✅ TQ-N-W23 (Formular-Felder @≤640px auf 16px — lesbar + unterbindet iOS-Auto-Zoom; Fließtext bleibt design-bestimmt)
 67. ⚡ user-scalable=yes (A11y-Zoom) ✅ TQ-N-W10 existiert (Viewport ohne user-scalable=no → Zoom erlaubt; per E2E abgesichert)
 68. ⚡ Mobile-Nav: aktiver Tab sichtbar (Auto-Scroll) ✅ TQ-N-W16 (aktiver Sektions-Nav-Eintrag scrollIntoView bei Tab-Wechsel; Bottom-Nav ist feste 6er-Reihe)
 69. 🏗 Detail-Panels als Bottom-Sheet mobil

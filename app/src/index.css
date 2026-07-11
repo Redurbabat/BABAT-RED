@@ -2751,6 +2751,17 @@ button, .wow-chip, .wow-btn, .red-section-item, a[role="button"], [data-e2e] {
   touch-action: manipulation;
 }
 
+/* neu #66: Auf schmalen Touch-Geräten Formular-Felder ≥16px. Das erfüllt die
+ * „min. lesbare Größe"-Regel UND unterbindet iOS' störendes Auto-Zoom, das bei
+ * <16px-Feldern beim Fokussieren die ganze Seite heranzoomt (Pinch-Zoom bleibt
+ * per Viewport erlaubt). Nur Eingaben — Fließtext bleibt vom Design bestimmt. */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea, select {
+    font-size: 16px;
+  }
+}
+
 /* neu #44: der programmatische Fokus-Ziel (Hauptinhalt) zeigt keinen Ring —
  * er ist tabIndex=-1 (nur per Skript fokussiert, nicht per Tab erreichbar). */
 #red-hauptinhalt:focus { outline: none; }
