@@ -21,7 +21,7 @@ import { ladeJsonHerunter, liesDateiAlsText } from "../../../utils/portabel";
 import { toastPosition, setzeToastPosition } from "../../../settings/toastPosition";
 import {
   alleProfile, speichereAktuelles, loescheProfil, wendeProfilAn, profilAktiv,
-  baueBundle, importiereBundle,
+  baueBundle, importiereBundle, parseBundle, type SettingsBundle,
 } from "./services/SettingsProfilService";
 import { protokolliere, leseSettingsLog, leereSettingsLog } from "./services/SettingsLogService";
 import { empfehlung } from "./services/GeraetEmpfehlung";
@@ -69,6 +69,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
   const log = (text: string) => { protokolliere(text); refresh(); };
   const [logOffen, setLogOffen] = useState(false);
   const [empfOffen, setEmpfOffen] = useState(true);
+  const [importVorschau, setImportVorschau] = useState<{ text: string; bundle: SettingsBundle } | null>(null); // #27
   const [favs, setFavs] = useState<string[]>(() => leseFavs());   // #10
   const [katOrder, setKatOrder] = useState<string[] | null>(() => leseKatOrder()); // #28
   const [anordnen, setAnordnen] = useState(false);
@@ -357,9 +358,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
       if (!f) return;
       try {
         const text = await liesDateiAlsText(f);
-        update(importiereBundle(text));
-        log("Einstellungen aus Datei importiert");
-        showToast("✅ Einstellungen übernommen");
+        setImportVorschau({ text, bundle: parseBundle(text) }); // #27: erst Vorschau, dann übernehmen
       } catch (e) {
         showToast("⚠️ " + (e instanceof Error ? e.message : "Import fehlgeschlagen"));
       }
@@ -441,6 +440,27 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
             onClick={() => { setLook(empf.look); log(`Geräte-Empfehlung „${empf.titel}" übernommen`); showToast(`✅ „${empf.titel}" übernommen`); }}>
             Übernehmen
           </button>
+        </div>
+      )}
+
+      {/* #27 Import-Vorschau */}
+      {importVorschau && (
+        <div className="wow-card" data-e2e="import-vorschau" style={{ padding: 14, marginBottom: 12, borderLeft: "3px solid #22c55e" }}>
+          <b style={{ fontSize: 13 }}>📥 Import-Vorschau — das wird übernommen</b>
+          <div style={{ marginTop: 8, fontSize: 12.5, opacity: 0.85, display: "flex", flexDirection: "column", gap: 3 }}>
+            <div>🎭 Theme-Akzent: <b>{importVorschau.bundle.theme.accent}</b> · Modus: <b>{importVorschau.bundle.mode}</b></div>
+            <div>🌀 Look: <b>{importVorschau.bundle.look.mode}</b> · Animation <b>{importVorschau.bundle.look.anim}</b> · 3D <b>{importVorschau.bundle.look.three}</b></div>
+            <div>🔤 Schriftgröße: <b>{importVorschau.bundle.settings.fontSize ?? "—"}</b> · Sprache: <b>{importVorschau.bundle.settings.lang ?? "—"}</b></div>
+            <div>🎚 Enthaltene Profile: <b>{importVorschau.bundle.profile?.length ?? 0}</b> · exportiert {new Date(importVorschau.bundle.exportiert).toLocaleString("de-CH")}</div>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+            <button className="wow-btn primary" data-e2e="import-uebernehmen" onClick={() => {
+              try { update(importiereBundle(importVorschau.text)); log("Einstellungen aus Datei importiert"); showToast("✅ Einstellungen übernommen"); }
+              catch (e) { showToast("⚠️ " + (e instanceof Error ? e.message : "Import fehlgeschlagen")); }
+              setImportVorschau(null); refresh();
+            }}>✓ Übernehmen</button>
+            <button className="wow-chip" data-e2e="import-abbrechen" onClick={() => { setImportVorschau(null); showToast("Import abgebrochen"); }}>Abbrechen</button>
+          </div>
         </div>
       )}
 

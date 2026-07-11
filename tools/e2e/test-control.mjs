@@ -187,6 +187,30 @@ async function main() {
   await pg.waitForTimeout(300);
   check(await pg.locator('[data-e2e="dev-bereich"]').count() > 0, "A: Entwickler-Bereich per 5× Tippen freigeschaltet");
 
+  // Welle 11: Import-Vorschau (#27) — Datei wählen → Vorschau → Übernehmen
+  await pg.fill('[data-e2e="settings-suche"]', "importieren");
+  await pg.waitForTimeout(400);
+  const bundle = { typ: "red-settings", version: 1, exportiert: new Date().toISOString(),
+    theme: { grad1: "#111", grad2: "#222", grad3: "#333", grad4: "#444", accent: "#abcdef", bg: "#fff", mode: "dunkel" }, mode: "dunkel",
+    look: { mode: "cyber", anim: "high", three: "selectedSpaces", ecken: "eckig", nav: "sidebar", effekte: { hover: true, glow: true, parallax: true, partikel: true, uebergang: true } },
+    settings: { fontSize: "gross", lang: "de" }, profile: [] };
+  const [chooser] = await Promise.all([
+    pg.waitForEvent("filechooser"),
+    pg.locator('button:has-text("⬆ Import")').first().click(),
+  ]);
+  await chooser.setFiles({ name: "s.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(bundle)) });
+  await pg.waitForTimeout(500);
+  const vorschauDa = await pg.locator('[data-e2e="import-vorschau"]').count() > 0;
+  check(vorschauDa, "A: Import-Vorschau erscheint VOR der Übernahme");
+  if (vorschauDa) {
+    await pg.locator('[data-e2e="import-uebernehmen"]').click();
+    await pg.waitForTimeout(400);
+    const mode = await ls(() => JSON.parse(localStorage.getItem("redOs.redLook") || "{}").mode);
+    check(mode === "cyber", `A: Import übernommen (Look=${mode})`);
+  }
+  await pg.fill('[data-e2e="settings-suche"]', "");
+  await pg.waitForTimeout(200);
+
   /* ============ Seite B — RED System ============ */
   await oeffne("settings/diagnose");
   await pg.waitForTimeout(1200); // FPS braucht ≥1 s zum Messen
@@ -260,6 +284,10 @@ async function main() {
   const ergDa = await pg.locator('[data-e2e="check-ergebnis"]').count() > 0;
   const ergText = await pg.locator('[data-e2e="check-ergebnis"]').first().textContent().catch(() => "");
   check(ergDa && /grün/.test(ergText ?? ""), `B: Systemcheck liefert Bericht (${(ergText ?? "").slice(0, 40).trim()}…)`);
+
+  // Welle 11: System-Ereignis-Log (#73) — Check hinterlässt ein Ereignis
+  const evText = await pg.locator('[data-e2e="ereignisse"]').first().textContent().catch(() => "");
+  check(/Systemcheck/.test(evText ?? ""), "B: System-Ereignis nach Check protokolliert");
 
   // Health-Score (#55) + Historie (#97)
   check(await pg.locator('[data-e2e="health-score"]').count() > 0, "B: Health-Score-Anzeige vorhanden");

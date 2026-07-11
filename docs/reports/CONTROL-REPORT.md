@@ -5,8 +5,8 @@
 > Revier: `app/src/apps/settings/`. Additiv, Vanilla unangetastet, keine
 > Fremdlogik umgebaut (andere Module werden nur gelesen/verlinkt).
 
-Branch: `claude/team-control-setup-sgxn76` · sw.js **v155** · Build grün ·
-`tsc -b` + `oxlint` sauber · E2E: `test-control.mjs` 47/47 + Smoke 38 Tabs grün.
+Branch: `claude/team-control-setup-sgxn76` · sw.js **v156** · Build grün ·
+`tsc -b` + `oxlint` sauber · E2E: `test-control.mjs` 50/50 + Smoke 38 Tabs grün.
 
 > **Live-Verdrahtung (main):** Team Control ist auf `main` als Tabs **`kontrolle`**
 > (Seite A) und **`diagnose`** (Seite B) im `settings`-Space integriert (die Tabs
@@ -148,6 +148,12 @@ in `main.tsx` VOR dem Render, pagehide/visibility = sauberes Ende); nach unerwar
 RED System einen ruhigen Hinweis „deine Daten sind sicher (local-first)" mit Quittieren · #52
 **Speicher-Leak-Frühwarnung** — markiert im Datenwachstum-Chart, wenn die letzten 3 Tagesproben
 stetig steigen.
+
+**Welle 11** (branch-only): #27 **Import-Vorschau** — eine importierte Einstellungs-JSON wird
+erst als Übersicht gezeigt (Theme/Look/Schrift/Profile) und erst nach „Übernehmen" angewendet
+(neue `parseBundle`-Funktion ohne Seiteneffekte) · #73 **System-Ereignis-Log** — nennenswerte
+Aktionen (Systemcheck, Auto-Reparatur, Cache geleert, unerwartetes Ende) landen mit Zeit in
+einem eigenen „🗒 System-Ereignisse"-Panel (`systemEreignisse.ts`, getrennt vom JS-Fehler-Log).
 
 Zusätzlich ohne ⭐ schon erledigt: 3 (sofort-wirksam), 4 (Reset/Kategorie), 8 (Tooltips),
 35 (Ladezeiten), 36 (Ruckler-Erkennung), 37 (Netzwerk-Monitor), 38 (Akku-Wächter),

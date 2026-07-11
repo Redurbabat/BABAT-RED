@@ -10,6 +10,7 @@ import {
 import { leseZuletztTabs, tabNutzungDieseWoche } from "../../../app/zuletztTabs";
 import { leseTabPerf } from "../../../app/tabPerf";
 import { warAbsturz, quittiereAbsturz } from "../../../app/crashWacht";
+import { logEreignis, leseEreignisse, leereEreignisse, type SystemEreignis } from "./services/systemEreignisse";
 import { alleTabsMitMeta, DOMAINS } from "../../../registry/navigationRegistry";
 import { soundStatus, subscribe as subscribeSound, type SoundStatus } from "../../home/music/services/SoundEngine";
 import { fpsOverlayAn, setzeFpsOverlay } from "./services/fpsOverlay";
@@ -84,6 +85,8 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
   const [hilfeOffen, setHilfeOffen] = useState(() => { try { return localStorage.getItem("redOs.systemHilfe") !== "0"; } catch { return true; } });
   const [wartungWeg, setWartungWeg] = useState(() => { try { return sessionStorage.getItem("redOs.wartungWeg") === "1"; } catch { return false; } });
   const [absturz, setAbsturz] = useState<string | null>(() => warAbsturz()); // #53
+  const [ereignisse, setEreignisse] = useState<SystemEreignis[]>(() => leseEreignisse()); // #73
+  const merkeEreignis = (t: string) => { logEreignis(t); setEreignisse(leseEreignisse()); };
 
   const geraet = useMemo(() => leseGeraet(), []);
   const ladezeit = useMemo(() => leseLadeZeiten(), []);
@@ -115,6 +118,13 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
     leseAkku().then((a) => aktiv && setAkku(a));
     leseCaches().then((c) => aktiv && setCaches(c));
     setWachstum(probeSpeicher()); // #63: heutige DB-Größe als Tagesprobe festhalten
+    // #73: unerwartetes Ende einmalig als Ereignis vermerken (Session-Guard)
+    try {
+      if (warAbsturz() && sessionStorage.getItem("redOs.crashLogged") !== "1") {
+        sessionStorage.setItem("redOs.crashLogged", "1");
+        merkeEreignis("🛟 Unerwartetes Ende der vorigen Sitzung erkannt");
+      }
+    } catch { /* egal */ }
     const onNetz = () => setNetz(leseNetz());
     window.addEventListener("online", onNetz);
     window.addEventListener("offline", onNetz);
@@ -133,7 +143,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
     setBericht(b);
     setVerlauf(merkeCheck(b));
     setPruefe(false);
-    if (!still) showToast(`✅ Systemcheck: ${b.kurz}`);
+    if (!still) { merkeEreignis(`Systemcheck: ${b.kurz} (Score ${b.score})`); showToast(`✅ Systemcheck: ${b.kurz}`); }
   }
 
   // #55: beim Öffnen einmal still prüfen, damit der Health-Score sofort steht.
@@ -167,6 +177,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
   async function cacheLeeren() {
     const n = await leereCaches();
     setCaches(await leseCaches());
+    merkeEreignis(`Cache geleert (${n})`);
     showToast(n ? `🧹 ${n} Cache(s) geleert — Seite neu laden` : "Kein Cache zu leeren");
   }
 
@@ -561,7 +572,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
               <button className="wow-chip" data-e2e="integritaet-reparieren"
                 style={repArm ? { borderColor: "#fbbf24", color: "#fbbf24" } : undefined}
                 onClick={() => {
-                  if (repArm) { update(repariereIntegritaet()); setRepArm(false); showToast("🔧 Reparatur angewendet — Doppel-IDs entfernt, verwaiste Buchungen konto-los"); }
+                  if (repArm) { update(repariereIntegritaet()); setRepArm(false); merkeEreignis("Auto-Reparatur angewendet"); showToast("🔧 Reparatur angewendet — Doppel-IDs entfernt, verwaiste Buchungen konto-los"); }
                   else { setRepArm(true); setTimeout(() => setRepArm(false), 4000); }
                 }}>
                 {repArm ? "Wirklich reparieren? Nochmal tippen" : "🔧 Auto-Reparatur anwenden"}
@@ -627,6 +638,23 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
               <div style={{ fontSize: 11, opacity: 0.5, marginTop: 2 }}>Test = Browser-Erreichbarkeit (unterscheidet CORS nicht von Fehler).</div>
             </div>
           )}
+        </div>
+
+        {/* #73 System-Meldungen-Verlauf */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="ereignisse">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <b style={{ fontSize: 13 }}>🗒 System-Ereignisse <span style={{ opacity: 0.55, fontWeight: 400 }}>({ereignisse.length})</span></b>
+            {ereignisse.length > 0 && <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => { leereEreignisse(); setEreignisse([]); }}>🧹 Leeren</button>}
+          </div>
+          <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 3, maxHeight: 180, overflowY: "auto" }}>
+            {ereignisse.length === 0 && <div style={{ fontSize: 12, opacity: 0.55 }}>Noch keine Ereignisse — führe z. B. einen Systemcheck aus.</div>}
+            {ereignisse.map((e, i) => (
+              <div key={i} style={{ fontSize: 12, display: "flex", justifyContent: "space-between", gap: 8 }}>
+                <span style={{ opacity: 0.85 }}>{e.text}</span>
+                <span style={{ opacity: 0.5, whiteSpace: "nowrap" }}>{new Date(e.zeit).toLocaleString("de-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>

@@ -168,13 +168,20 @@ export function baueBundle(db: DB): SettingsBundle {
   };
 }
 
-/** Import: prüft die Struktur, wendet Look sofort an und liefert den DB-Mutator.
- * Wirft bei ungültigem Bundle (der Aufrufer fängt und zeigt einen Toast). */
-export function importiereBundle(text: string): (db: DB) => void {
+/** Nur validieren + parsen, OHNE etwas anzuwenden (für die Import-Vorschau #27).
+ * Wirft bei ungültigem Bundle. */
+export function parseBundle(text: string): SettingsBundle {
   const b = JSON.parse(text) as Partial<SettingsBundle>;
   if (!b || b.typ !== "red-settings" || !b.theme || !b.look) {
     throw new Error("Kein gültiges RED-Einstellungen-Paket.");
   }
+  return b as SettingsBundle;
+}
+
+/** Import: prüft die Struktur, wendet Look sofort an und liefert den DB-Mutator.
+ * Wirft bei ungültigem Bundle (der Aufrufer fängt und zeigt einen Toast). */
+export function importiereBundle(text: string): (db: DB) => void {
+  const b = parseBundle(text);
   setLook(b.look);
   applyLook(b.look);
   if (b.settings?.fontSize) applyFontSize(b.settings.fontSize);
