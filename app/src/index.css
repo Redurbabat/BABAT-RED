@@ -3266,6 +3266,105 @@ html {
 .gym-rest-panel strong { color: #ffe5aa; font-size: 14px; }
 .gym-rest-panel span { flex: 1; color: var(--muted-c); font-size: 11px; }
 .gym-rest-panel button { border: 0; background: transparent; color: #ffe5aa; cursor: pointer; font-size: 11px; }
+
+/* Brain Graph cockpit */
+.brain-cockpit {
+  position: relative;
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(167, 139, 250, 0.07), transparent 38%),
+    rgba(7, 10, 20, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.035), 0 16px 48px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+.brain-cockpit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(148,163,184,.026) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.026) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, black, transparent 80%);
+}
+.brain-cockpit-head,
+.brain-cockpit-body,
+.brain-cluster-strip,
+.brain-metric-grid { position: relative; z-index: 1; }
+.brain-cockpit-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brain-cockpit-head h2 { margin: 4px 0 0; font-size: 20px; font-weight: 620; letter-spacing: 0; color: #f4f1ff; }
+.brain-kicker,
+.brain-control-label { display: block; color: #a99afa; font: 700 10px/1.2 ui-monospace, SFMono-Regular, monospace; letter-spacing: .12em; text-transform: uppercase; }
+.brain-health { display: flex; align-items: center; gap: 10px; min-width: 166px; }
+.brain-health-ring { --score: 0deg; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: conic-gradient(#9b8cff var(--score), rgba(148,163,184,.12) 0); position: relative; }
+.brain-health-ring::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #090d18; }
+.brain-health-ring strong { position: relative; z-index: 1; color: #f8f7ff; font-size: 16px; }
+.brain-health > span:last-child { display: grid; gap: 2px; color: #e9e4ff; font-size: 12px; font-weight: 650; }
+.brain-health small { color: #7f899d; font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
+.brain-health-excellent .brain-health-ring { background: conic-gradient(#53d9a4 var(--score), rgba(148,163,184,.12) 0); }
+.brain-health-fragile .brain-health-ring { background: conic-gradient(#f5b85c var(--score), rgba(148,163,184,.12) 0); }
+.brain-metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1px; margin: 16px 0; border: 1px solid rgba(148,163,184,.14); background: rgba(148,163,184,.12); }
+.brain-metric { display: grid; min-height: 92px; padding: 14px; background: rgba(6,9,18,.9); align-content: center; }
+.brain-metric strong { color: #f5f2ff; font-size: 24px; line-height: 1; font-weight: 580; font-variant-numeric: tabular-nums; }
+.brain-metric span { margin-top: 8px; color: #c7cddd; font-size: 11px; }
+.brain-metric small { margin-top: 3px; color: #727d91; font-size: 9px; }
+.brain-metric.warning strong { color: #f4c775; }
+.brain-cockpit-body { display: grid; grid-template-columns: 1.05fr .8fr 1.25fr 1.1fr; gap: 20px; align-items: start; }
+.brain-control-block { display: grid; gap: 9px; }
+.brain-segments { display: flex; flex-wrap: wrap; gap: 4px; }
+.brain-segments button { display: inline-flex; align-items: center; gap: 6px; min-height: 29px; padding: 5px 8px; border: 1px solid rgba(148,163,184,.16); border-radius: 6px; background: rgba(13,18,31,.72); color: #788398; font-size: 10px; cursor: pointer; transition: border-color .18s ease, color .18s ease, background .18s ease, transform .18s ease; }
+.brain-segments button:hover { transform: translateY(-1px); border-color: rgba(167,139,250,.45); color: #ddd7ff; }
+.brain-segments button.active { color: #ece8ff; background: rgba(139,124,246,.13); border-color: rgba(167,139,250,.48); }
+.brain-segments button small { color: #747f92; font-size: 9px; }
+.brain-segments i { width: 5px; height: 5px; border-radius: 50%; background: #8792a6; box-shadow: 0 0 7px currentColor; }
+.brain-segments i[data-relation="link"] { background: #b8a8ff; }
+.brain-segments i[data-relation="tag"] { background: #e9a5ec; }
+.brain-insight-list,
+.brain-topology-list { display: grid; gap: 6px; }
+.brain-insight-list p { display: grid; grid-template-columns: 22px 1fr; gap: 7px; margin: 0; color: #9ca6b8; font-size: 10px; line-height: 1.4; }
+.brain-insight-list p b { color: #7568c9; font: 700 9px ui-monospace, monospace; }
+.brain-text-action { justify-self: start; margin-top: 3px; padding: 0; border: 0; background: transparent; color: #b8acff; font-size: 10px; cursor: pointer; }
+.brain-topology-list button { display: grid; grid-template-columns: 20px 6px minmax(0,1fr) 24px; gap: 7px; align-items: center; width: 100%; padding: 4px 0; border: 0; background: transparent; color: #929caf; text-align: left; cursor: pointer; }
+.brain-topology-list button:hover b { color: #f1efff; }
+.brain-topology-list span { color: #555f72; font: 700 9px ui-monospace, monospace; }
+.brain-topology-list i { width: 5px; height: 5px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+.brain-topology-list b { overflow: hidden; color: #bcc4d2; font-size: 10px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; transition: color .18s ease; }
+.brain-topology-list small { color: #6c7688; font: 10px ui-monospace, monospace; text-align: right; }
+.brain-cluster-strip { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px; margin-top: 17px; padding-top: 13px; border-top: 1px solid rgba(148,163,184,.1); }
+.brain-cluster-strip > div { display: grid; gap: 6px; min-width: 0; }
+.brain-cluster-strip span { display: grid; gap: 2px; min-width: 0; }
+.brain-cluster-strip b { overflow: hidden; color: #b7bfce; font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.brain-cluster-strip small { color: #596476; font-size: 8px; }
+.brain-cluster-strip i { display: block; height: 2px; background: rgba(148,163,184,.1); overflow: hidden; }
+.brain-cluster-strip em { display: block; width: var(--hub-share); height: 100%; background: var(--hub-color); box-shadow: 0 0 8px var(--hub-color); }
+.brain-orbit { position: absolute; z-index: 0; left: 50%; top: 50%; border: 1px solid rgba(167,139,250,.09); border-radius: 50%; pointer-events: none; transform: translate(-50%,-50%) rotate(-14deg); }
+.brain-orbit-a { width: 58%; height: 24%; animation: brainOrbit 22s linear infinite; }
+.brain-orbit-b { width: 76%; height: 38%; border-color: rgba(91,200,255,.055); animation: brainOrbitReverse 34s linear infinite; }
+@keyframes brainOrbit { to { transform: translate(-50%,-50%) rotate(346deg); } }
+@keyframes brainOrbitReverse { to { transform: translate(-50%,-50%) rotate(-374deg); } }
+
+@media (max-width: 1050px) {
+  .brain-cockpit-body { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .brain-cluster-strip { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .brain-cockpit { padding: 13px; }
+  .brain-cockpit-head { align-items: flex-start; }
+  .brain-cockpit-head h2 { font-size: 17px; }
+  .brain-health { min-width: 0; }
+  .brain-health > span:last-child { display: none; }
+  .brain-health-ring { width: 46px; height: 46px; }
+  .brain-metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .brain-metric { min-height: 82px; padding: 11px; }
+  .brain-metric strong { font-size: 20px; }
+  .brain-cockpit-body { grid-template-columns: 1fr; }
+  .brain-cluster-strip { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brain-orbit, .brain-segments button { animation: none !important; transition: none !important; }
+}
 .gym-live-log { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
 .gym-live-log label { display: grid; gap: 5px; color: var(--muted-c); font-size: 11px; }
 .gym-live-log input { min-width: 0; padding: 9px 10px; border: 1px solid var(--border-c); border-radius: 8px; background: rgba(255,255,255,.04); color: var(--text-c); }

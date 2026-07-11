@@ -90,6 +90,7 @@ export function baueUniversum(db: DB, kappenFaktor = 1): {
 } {
   const knoten = new Map<string, UniKnoten>();
   const kanten: UniKante[] = [];
+  const kantenSchluessel = new Set<string>();
   const gekappt: string[] = [];
 
   const add = (k: Omit<UniKnoten, "grad">) => {
@@ -97,6 +98,10 @@ export function baueUniversum(db: DB, kappenFaktor = 1): {
   };
   const verbinde = (von: string, zu: string, art: UniKante["art"]) => {
     if (von === zu || !knoten.has(von) || !knoten.has(zu)) return;
+    const [a, b] = von < zu ? [von, zu] : [zu, von];
+    const schluessel = `${a}|${b}|${art}`;
+    if (kantenSchluessel.has(schluessel)) return;
+    kantenSchluessel.add(schluessel);
     kanten.push({ von, zu, art });
     knoten.get(von)!.grad++;
     knoten.get(zu)!.grad++;
