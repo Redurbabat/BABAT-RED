@@ -155,6 +155,11 @@ export const comfyUiEngine: MediaEngine = {
     return data.subfolder ? `${data.subfolder}/${data.name}` : data.name;
   },
 
+  async gibSpeicherFrei(db) {
+    // Offizieller /free-Endpunkt: Modelle entladen + VRAM freigeben.
+    await api(db, "/free", { method: "POST", json: { unload_models: true, free_memory: true } });
+  },
+
   beobachte(db, jobId, onFortschritt) {
     // Live-Fortschritt über die offizielle WS-API — best effort: wenn der
     // Socket nicht zustande kommt, bleibt das Polling die Wahrheit.

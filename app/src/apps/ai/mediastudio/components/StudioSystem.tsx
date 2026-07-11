@@ -54,9 +54,14 @@ export function StudioSystem() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <div className="wow-card" style={{ padding: 14 }} data-system="1">
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <b>🖥 Engine-Status</b>
           <button className="wow-chip" style={{ marginLeft: "auto" }} onClick={laden}>🔄 Aktualisieren</button>
+          <button className="wow-chip" data-free="1" onClick={() => {
+            const e = aktiveEngine();
+            if (!e.gibSpeicherFrei) return;
+            e.gibSpeicherFrei(dbStore.getSnapshot()).then(() => { setFehler(""); setTimeout(laden, 400); }).catch((err) => setFehler(err instanceof Error ? err.message : "Fehler"));
+          }}>🧹 VRAM freigeben</button>
         </div>
         {fehler && <div style={{ fontSize: 12.5, color: "#f7a8cf", marginTop: 8 }}>⚠️ {fehler}</div>}
         {sys && (

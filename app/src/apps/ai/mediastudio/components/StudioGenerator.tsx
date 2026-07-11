@@ -42,7 +42,7 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
   const [denoise, setDenoise] = useState(0.6);
   const [batch, setBatch] = useState(1);
   const [variationen, setVariationen] = useState(1);
-  const [quellDatei, setQuellDatei] = useState<File | null>(null);
+  const [quellDateien, setQuellDateien] = useState<File[]>([]);
   const dateiRef = useRef<HTMLInputElement>(null);
 
   const [ziel, setZiel] = useState("");
@@ -134,30 +134,40 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
     if (!prompt.trim() && !istUpscale) { setHinweis("⚠️ Prompt fehlt."); return; }
     setBusy(true); setHinweis("");
     try {
-      let quellBild: string | undefined;
-      if (brauchtBild) {
-        if (!quellDatei) throw new Error("Dieser Workflow braucht ein Quellbild.");
-        quellBild = await aktiveEngine().ladeBildHoch(dbStore.getSnapshot(), quellDatei);
-      }
-      const benutzterSeed = seedFest ? seed : zufallsSeed();
-      setSeed(benutzterSeed);
+      if (brauchtBild && !quellDateien.length) throw new Error("Dieser Workflow braucht (mindestens) ein Quellbild.");
       if (istControlnet && !controlnet) throw new Error("ControlNet braucht ein ControlNet-Modell (in ComfyUI models/controlnet ablegen).");
-      const auftrag = {
+      const meta = { preset: preset || undefined };
+      const basis = {
         workflow, prompt: prompt.trim(), negativ: negativ.trim() || undefined,
-        seed: benutzterSeed, steps, cfg, breite, hoehe,
+        steps, cfg, breite, hoehe,
         modell: istUpscale ? (modelle?.upscaler[0] ?? modell) : modell,
         lora: lora || undefined, loraStaerke: lora ? 0.8 : undefined,
         controlnet: istControlnet ? controlnet : undefined, controlnetStaerke: istControlnet ? 0.8 : undefined,
         sampler: samplerName, denoise: brauchtBild && !istControlnet ? denoise : undefined,
-        quellBild, batch,
+        batch,
       };
-      const meta = { preset: preset || undefined };
-      if (variationen > 1) {
-        await starteVariationen(auftrag, variationen, meta);
-        showToast(`🎬 ${variationen} Variationen eingereiht`);
+
+      if (brauchtBild && quellDateien.length > 1) {
+        // 📦 Batch: jedes Quellbild = eigener Job (hochladen → einreihen).
+        let ok = 0;
+        for (const datei of quellDateien) {
+          const quellBild = await aktiveEngine().ladeBildHoch(dbStore.getSnapshot(), datei);
+          await starteGenerierung({ ...basis, seed: zufallsSeed(), quellBild }, meta);
+          ok++;
+        }
+        showToast(`📦 ${ok} Bilder eingereiht`);
       } else {
-        await starteGenerierung(auftrag, meta);
-        showToast("🎬 Job eingereiht");
+        const quellBild = brauchtBild ? await aktiveEngine().ladeBildHoch(dbStore.getSnapshot(), quellDateien[0]) : undefined;
+        const benutzterSeed = seedFest ? seed : zufallsSeed();
+        setSeed(benutzterSeed);
+        const auftrag = { ...basis, seed: benutzterSeed, quellBild };
+        if (variationen > 1) {
+          await starteVariationen(auftrag, variationen, meta);
+          showToast(`🎬 ${variationen} Variationen eingereiht`);
+        } else {
+          await starteGenerierung(auftrag, meta);
+          showToast("🎬 Job eingereiht");
+        }
       }
       update(setzeStudioDefaults({ modell, steps, cfg, breite, hoehe, sampler: samplerName, negativ }));
       zurQueue();
@@ -212,7 +222,8 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
         )}
         {brauchtBild && (
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 12 }}>
-            <input ref={dateiRef} type="file" accept="image/*" data-quellbild="1" onChange={(e) => setQuellDatei(e.target.files?.[0] ?? null)} />
+            <input ref={dateiRef} type="file" accept="image/*" multiple data-quellbild="1" onChange={(e) => setQuellDateien(Array.from(e.target.files ?? []))} />
+            {quellDateien.length > 1 && <span style={{ fontSize: 11.5, opacity: 0.75 }}>📦 Batch: {quellDateien.length} Bilder → {quellDateien.length} Jobs</span>}
             {!istUpscale && !istControlnet && (
               <label>Denoise {denoise.toFixed(2)} <input type="range" min={0.1} max={1} step={0.05} value={denoise} onChange={(e) => setDenoise(Number(e.target.value))} /></label>
             )}

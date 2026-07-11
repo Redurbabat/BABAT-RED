@@ -37,7 +37,7 @@ function starteStatic() {
 /* ---------- Mock-ComfyUI (nur offizielle API-Formen) ---------- */
 // 1×1-PNG (rot)
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
-const empfangen = { prompts: [] };
+const empfangen = { prompts: [], uploads: 0, free: 0 };
 let historyAbrufe = 0;
 
 function nodeInfo(node, feld, werte) {
@@ -83,7 +83,8 @@ function starteMockComfy() {
         return json({ [id]: { status: { completed: true, status_str: "success" }, outputs: { 9: { images: [{ filename: "red-mock.png", subfolder: "", type: "output" }] } } } });
       }
       if (url === "/view") { resp.setHeader("Content-Type", "image/png"); return resp.end(PNG); }
-      if (url === "/upload/image" && req.method === "POST") { let b = ""; req.on("data", (c) => b += c); req.on("end", () => json({ name: "quelle.png", subfolder: "" })); return; }
+      if (url === "/upload/image" && req.method === "POST") { let b = ""; req.on("data", (c) => b += c); req.on("end", () => { empfangen.uploads++; json({ name: `quelle-${empfangen.uploads}.png`, subfolder: "" }); }); return; }
+      if (url === "/free" && req.method === "POST") { empfangen.free++; return json({}); }
       if (url === "/interrupt" && req.method === "POST") return json({});
       resp.statusCode = 404; resp.end("nf");
     });
@@ -202,6 +203,21 @@ async function main() {
   const cnTypes = Object.values(cnGraph).map((n) => n.class_type);
   check(cnTypes.includes("Canny") && cnTypes.includes("ControlNetApplyAdvanced"), "ControlNet-Graph hat Canny + Apply");
 
+  // 4d1) Multi-Bild-Batch (Welle 5): 3 Quellbilder → 3 img2img-Jobs
+  await pg.locator("button", { hasText: "🎨 Generator" }).click();
+  await pg.waitForTimeout(400);
+  await pg.locator("button", { hasText: "🖼 Bild → Bild" }).first().click();
+  await pg.waitForTimeout(200);
+  const einPng = { mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") };
+  await pg.locator('[data-quellbild="1"]').setInputFiles([{ name: "a.png", ...einPng }, { name: "b.png", ...einPng }, { name: "c.png", ...einPng }]);
+  await pg.locator("textarea").first().fill("make it a painting");
+  const vorBatch = empfangen.prompts.length;
+  const vorUp = empfangen.uploads;
+  await pg.locator('[data-start="1"]').click();
+  await pg.waitForTimeout(1400);
+  check(empfangen.prompts.length === vorBatch + 3, `Multi-Batch reihte 3 Jobs ein (${empfangen.prompts.length - vorBatch})`);
+  check(empfangen.uploads === vorUp + 3, "3 Quellbilder hochgeladen");
+
   // 4d) Retry: fehlgeschlagenen Job seeden → Wiederholen reiht neu ein
   await pg.evaluate(() => {
     const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
@@ -234,6 +250,10 @@ async function main() {
   await pg.waitForTimeout(1200);
   check(await pg.locator("text=Mock RTX").isVisible(), "GPU-Monitor zeigt Gerät");
   check(await pg.locator("text=0.3.99-mock").isVisible(), "Engine-Version sichtbar");
+  const vorFree = empfangen.free;
+  await pg.locator('[data-free="1"]').click();
+  await pg.waitForTimeout(500);
+  check(empfangen.free === vorFree + 1, "VRAM freigeben ruft /free");
 
   // 6) Prompts & Workflows: speichern + Import-Validierung
   await pg.locator("button", { hasText: "📚 Prompts & Workflows" }).click();

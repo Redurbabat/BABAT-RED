@@ -96,6 +96,8 @@ export interface MediaEngine {
   /** Optional: Live-Fortschritt (z. B. WebSocket). Rückgabe = Aufräum-Funktion.
    * Best effort — das Polling in StudioService bleibt die Wahrheit. */
   beobachte?(db: DB, jobId: string, onFortschritt: (pct: number) => void): (() => void) | undefined;
+  /** Optional: VRAM/Modelle freigeben (GPU-Manager). */
+  gibSpeicherFrei?(db: DB): Promise<void>;
 }
 
 /* Registry — heute nur ComfyUI; weitere Engines hier ergänzen,

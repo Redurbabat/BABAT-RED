@@ -980,6 +980,9 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (`verbesserePrompt` über kiChat baut groben/deutschen Prompt zu dichtem
   englischen SD-Prompt aus). E2E 34/34 (Storyboard 3 Zeilen→3 Jobs voll
   getestet; KI-Enhancer per Verdrahtung, externe KI = Regel 5); sw v161.
+  **Welle 5** (Batch + GPU): 📦 **Multi-Bild-Batch** (Datei-Input `multiple` →
+  je Quellbild ein img2img/upscale/ControlNet-Job) + 🧹 **VRAM freigeben**
+  (`/free`, optionale Engine-Methode `gibSpeicherFrei`). E2E 38/38; sw v162.
 
 ## graphify
 
