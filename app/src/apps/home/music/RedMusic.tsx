@@ -12,6 +12,14 @@ import { SoundVisualizer } from "./components/SoundVisualizer";
 import { PulsAmbient } from "./components/PulsAmbient";
 import { QuellenKarten } from "./components/QuellenKarten";
 import { GestenPanel } from "./components/GestenPanel";
+import { LokalPanel } from "./components/LokalPanel";
+
+/** MEGA-500: Bereichs-Tabs im Musik-Modul (view-intern, kein Router-Tab). */
+type MusikBereich = "klang" | "player";
+const BEREICHE: { id: MusikBereich; label: string }[] = [
+  { id: "klang", label: "🎧 Klangwelten" },
+  { id: "player", label: "📚 Player & Bibliothek" },
+];
 
 const AKZENT = "#1ed760"; // eigenes RED-Grün (nahe Spotify, aber eigenständig)
 
@@ -27,6 +35,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
   const [db, update] = useDB();
   const m = leseMusic(db);
   const [s, setS] = useState<SoundStatus | null>(null);
+  const [bereich, setBereich] = useState<MusikBereich>("klang");
   useEffect(() => subscribe(setS), []);
 
   // Persistierte Lautstärke beim ersten Öffnen an die Engine geben.
@@ -125,6 +134,20 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
           </button>
         </div>
 
+        {/* MEGA-500: Bereichs-Tabs */}
+        <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
+          {BEREICHE.map((b) => (
+            <button key={b.id} className="wow-chip" data-bereich={b.id}
+              style={{ fontSize: 11, background: bereich === b.id ? `${akzent}2e` : undefined }}
+              onClick={() => setBereich(b.id)}>
+              {b.label}
+            </button>
+          ))}
+        </div>
+
+        {bereich === "player" && <LokalPanel akzent={akzent} showToast={showToast} />}
+
+        {bereich === "klang" && <>
         {/* 🎧 Klangwelten (#43) — spielen JETZT, ohne Keys */}
         <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
@@ -267,6 +290,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
 
         {/* 🔗 Externe Quellen (Block 1 — Login/Playback folgen in Block 2/3) */}
         {!minimal && <QuellenKarten db={db} update={update} showToast={showToast} akzent={AKZENT} />}
+        </>}
 
         <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 8 }}>
           Klangwelten: im Browser erzeugt (keine Samples, keine Lizenzfrage) · Spotify/YouTube: nur offizielle APIs,

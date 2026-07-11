@@ -463,6 +463,12 @@ export interface MusicState {
   /* 🎵 Welle 3 (additiv): */
   klangNutzung?: Record<string, number>; // #83: Klang-Id → Anzahl Starts (Höranalyse)
   klangVerlauf?: { klang: string; zeit: string }[]; // #15: „Gerade eben gespielt" (Kappe 10)
+  /* 🎵 MEGA-500 (additiv): */
+  hoerVerlauf?: { titel: string; quelle: "lokal" | "youtube"; zeit: string }[]; // K1 #15: letzte Titel (Kappe 20)
+  /** Block D — Telegram-Bot: Token/Chat NUR lokal (redOs = Datenpaket-tabu, nie ins Repo). */
+  telegram?: { token?: string; chatId?: string; whitelist?: string; aktiv?: boolean };
+  /** Block E — Vogel-/Klang-Funde („Lebensliste", Kappe 100). Rein lokal erhoben. */
+  vogelFunde?: { zeit: string; typ: string; tipp?: string; konfidenz: number; notiz?: string }[];
 }
 
 /** 🗂 500er #337 (team/apps): Kanban-Karte für das RED Projekte-Board. */
