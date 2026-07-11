@@ -5,6 +5,8 @@ import {
   type PlayerStatus,
 } from "../services/PlayerEngine";
 import { GymModus } from "./GymModus";
+import { useDB } from "../../../../hooks/useDB";
+import { setzeDaumen, daumenFuer } from "../services/DjService";
 
 /* ============================================================
  * ▶️ Player-Leiste (MEGA-500 K1) — springbarer Fortschritt (#2), ⏮⏯⏭ (#1),
@@ -22,10 +24,12 @@ export function PlayerSteuerung({ akzent }: { akzent: string }) {
   const [s, setS] = useState<PlayerStatus | null>(null);
   const [mehr, setMehr] = useState(false);
   const [gym, setGym] = useState(false); // K10 #238
+  const [db, update] = useDB();
   useEffect(() => playerSubscribe(setS), []);
   if (!s || s.index < 0 || !s.queue.length) return null;
   const track = s.queue[s.index];
   const anteil = s.dauerS > 0 ? s.positionS / s.dauerS : 0;
+  const daumen = track ? daumenFuer(db, track.id) : 0; // K11 #266
 
   return (
     <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="player-leiste">
@@ -33,6 +37,16 @@ export function PlayerSteuerung({ akzent }: { akzent: string }) {
         <b style={{ fontSize: 13, flex: 1, minWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} data-e2e="player-titel">
           🎵 {track?.titel ?? "—"}
         </b>
+        {track && (
+          <span style={{ display: "flex", gap: 2 }}>
+            <button className="wow-chip" style={{ fontSize: 10, background: daumen === 1 ? `${akzent}2e` : undefined }}
+              data-e2e="daumen-hoch" title="Gefällt mir — der DJ spielt es öfter"
+              onClick={() => update(setzeDaumen(track.id, 1))}>👍</button>
+            <button className="wow-chip" style={{ fontSize: 10, background: daumen === -1 ? "rgba(239,68,68,.25)" : undefined }}
+              title="Nicht mein Ding — fliegt aus dem DJ-Mix"
+              onClick={() => update(setzeDaumen(track.id, -1))}>👎</button>
+          </span>
+        )}
         <span style={{ fontSize: 10.5, opacity: 0.6 }}>{s.index + 1}/{s.queue.length}</span>
         {s.abLoop && <span className="wow-chip" style={{ fontSize: 9.5 }} title="A-B-Loop aktiv">🔁 A–B</span>}
         {s.stoppNachSong && <span className="wow-chip" style={{ fontSize: 9.5 }} title="stoppt nach diesem Song">⏹ danach</span>}

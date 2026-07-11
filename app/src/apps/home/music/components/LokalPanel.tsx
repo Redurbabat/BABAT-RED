@@ -5,6 +5,7 @@ import { importiereAudio, listeTitel, loescheTitel, belegung, type LokalTitel } 
 import { spieleQueue, inQueue, playerSubscribe, spieleIndex, entferneAusQueue, sortiereQueue, type PlayerStatus } from "../services/PlayerEngine";
 import { PlayerSteuerung } from "./PlayerSteuerung";
 import { PlaylistPanel } from "./PlaylistPanel";
+import { DjPanel } from "./DjPanel";
 
 type Sortierung = "neu" | "name" | "groesse";
 
@@ -129,6 +130,9 @@ export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (
         )}
         {bytes > 0 && <div style={{ fontSize: 10, opacity: 0.5, marginTop: 6 }}>💾 Belegt: {mb(bytes)} MB (IndexedDB, nur dieses Gerät)</div>}
       </div>
+
+      {/* K11: Lokaler DJ (erklärbarer Mix aus Daumen + Verlauf) */}
+      <DjPanel akzent={akzent} showToast={showToast} />
 
       {/* K7: Playlists (lokal + YouTube vereint) */}
       <PlaylistPanel akzent={akzent} showToast={showToast} />

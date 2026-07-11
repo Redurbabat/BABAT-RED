@@ -473,6 +473,10 @@ export interface MusicState {
   playlists?: MusikPlaylistEintrag[];
   /** K13 #319 — Hörziel in Minuten/Tag (0/undefined = kein Ziel). */
   hoerZiel?: number;
+  /** K11 #266 — Daumen je lokalem Titel (Ref → 1 = 👍, -1 = 👎). */
+  daumen?: Record<string, 1 | -1>;
+  /** K15 #361 — Nachtruhe: ab 23 Uhr startet der Klang mit Sleep-Timer (Opt-in). */
+  nachtRuhe?: boolean;
 }
 
 export interface MusikPlaylistEintrag {

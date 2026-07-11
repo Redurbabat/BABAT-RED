@@ -4,6 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseMusic, setzeLautstaerkeDb, setzeKlangDb, setzeAutoPauseKarten, setzeNachtLeiser, nachtFaktor, quellenSplit } from "./services/MusicService";
 import { playerStatus, playerPause, playerWeiter } from "./services/PlayerEngine";
+import { tageszeitVorschlag } from "./services/DjService";
 import {
   KLANGWELTEN, spiele, pausiere, weiter, stoppe, setzeSleep, setzeLautstaerke, starteZyklus,
   subscribe, type SoundStatus, type KlangId,
@@ -181,6 +182,21 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
               <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 10.5 }} onClick={() => stoppe()}>⏹ Stopp</button>
             )}
           </div>
+          {/* K11 #252/#265: Tageszeit-Vorschlag (erklärbar) + K19 #463 Erster-Klang-Ritual */}
+          {!s?.klang && (() => {
+            const v = tageszeitVorschlag(new Date().getHours());
+            const kw = KLANGWELTEN.find((k) => k.id === v.klang);
+            const ersterHeute = verlauf.find((x) => x.zeit.slice(0, 10) === new Date().toISOString().slice(0, 10));
+            return (
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+                <button className="wow-chip" data-e2e="tageszeit-tipp" style={{ fontSize: 11, border: `1px solid ${kw?.farbe ?? akzent}55` }}
+                  onClick={() => starteKlang(v.klang)} title={v.grund}>
+                  🤖 Jetzt passt: {kw?.icon} {kw?.name} — {v.grund}
+                </button>
+                {!ersterHeute && <span className="wow-chip" style={{ fontSize: 10.5, opacity: 0.7 }}>🌅 Noch kein Klang heute — starte dein Tages-Ritual</span>}
+              </div>
+            );
+          })()}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
             {KLANGWELTEN.map((k) => {
               const aktiv = s?.klang === k.id;
