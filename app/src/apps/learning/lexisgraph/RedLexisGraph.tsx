@@ -589,6 +589,18 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             Noch kein Wissensnetz — lade oben das 🌱 Kurmancî-A1-Startnetz (15 Micro-Topics mit Voraussetzungs-Kanten) oder lege eigene Knoten an.
           </div>
         )}
+        {/* 500er/REGEL 36.3: gefiltert leer, aber Knoten vorhanden → klare Rücksetz-Aktion statt blank */}
+        {nodes.length > 0 && gefiltert.length === 0 && (
+          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.82, marginTop: 4 }}>
+            Keine Treffer für die aktuelle Suche/Filter.
+            <div>
+              <button className="wow-btn" style={{ marginTop: 10 }}
+                onClick={() => { setSuche(""); setFSprache(""); setFLevel(""); setFTyp(""); }}>
+                Filter zurücksetzen
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

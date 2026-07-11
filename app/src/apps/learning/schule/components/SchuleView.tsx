@@ -60,7 +60,7 @@ export function SchuleView({ showToast, onNavigate }: SchuleViewProps) {
       {mode === "stundenplan" && <Stundenplan showToast={showToast} />}
       {mode === "hausaufgaben" && <Hausaufgaben showToast={showToast} today={today} />}
       {mode === "todos" && <Todos showToast={showToast} />}
-      {mode === "bericht" && <Bericht />}
+      {mode === "bericht" && <Bericht onNoten={() => { setMode("faecher"); setOpenFach(null); }} />}
       {mode === "pruefungen" && <Pruefungen showToast={showToast} today={today} onNavigate={onNavigate} />}
     </div>
   );

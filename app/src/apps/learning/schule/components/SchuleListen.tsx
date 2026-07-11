@@ -62,7 +62,7 @@ export function Todos({ showToast }: { showToast: Toast }) {
   );
 }
 
-export function Bericht() {
+export function Bericht({ onNoten }: { onNoten?: () => void } = {}) {
   const [db] = useDB();
   const withAvg = db.faecher.map((f) => ({ f, avg: fachSchnitt(f) })).filter((x) => x.f.noten.length > 0);
   const gesamt = withAvg.length ? withAvg.reduce((s, x) => s + x.avg, 0) / withAvg.length : 0;
@@ -96,7 +96,12 @@ export function Bericht() {
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Fächer</h3>
-        {withAvg.length === 0 && <p>Noch keine Noten erfasst.</p>}
+        {withAvg.length === 0 && (
+          <div style={{ opacity: 0.85 }}>
+            <p style={{ margin: "0 0 8px" }}>Noch keine Noten erfasst.</p>
+            {onNoten && <button className="wow-btn" onClick={onNoten}>🏆 Zu den Noten</button>}
+          </div>
+        )}
         {withAvg.map(({ f, avg }) => (
           <div key={f.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6, borderLeft: `6px solid ${f.color}` }}>
             <strong>{f.name}</strong>
