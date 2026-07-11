@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { bauGraph, bauTxt2Img, bauUpscale, bauControlNet, expandiereWildcards } from "../data/comfyWorkflows";
-import { istApiWorkflow, jobZuAuftrag, toggleFavorit, istFavorit, loescheJob, studioState } from "./StudioService";
+import { istApiWorkflow, jobZuAuftrag, toggleFavorit, istFavorit, loescheJob, studioState, baueConfigExport, importiereConfig } from "./StudioService";
 import { presetPrompt, STIL_PRESETS, stilPreset } from "../data/stilPresets";
 import type { MedienAuftrag } from "./MediaEngine";
 import type { DB, StudioJob } from "../../../../database/schema";
@@ -129,6 +129,29 @@ describe("Favoriten schützen Blobs vor Eviction", () => {
     loescheJob("job-1")(db);
     expect(studioState(db).jobs.length).toBe(0);
     expect(istFavorit(db, "job-1/0")).toBe(true); // Favorit überlebt Job-Löschung
+  });
+});
+
+describe("Config Export/Import", () => {
+  it("Export → Import mergt duplikatsicher", () => {
+    const quelle = mkDb({
+      prompts: [{ id: "p1", name: "A", prompt: "castle at night" }],
+      eigeneWorkflows: [{ id: "w1", name: "WF", json: '{"3":{"class_type":"KSampler","inputs":{}}}' }],
+    });
+    const exp = baueConfigExport(quelle);
+    expect(exp.typ).toBe("red-media-studio");
+
+    // Ziel hat den Prompt schon → nur der Workflow ist neu
+    const ziel = mkDb({ prompts: [{ id: "x", name: "A", prompt: "castle at night" }] });
+    const { mutator, neuPrompts, neuWorkflows } = importiereConfig(ziel, JSON.stringify(exp));
+    expect(neuPrompts).toBe(0);
+    expect(neuWorkflows).toBe(1);
+    mutator(ziel);
+    expect(studioState(ziel).eigeneWorkflows?.length).toBe(1);
+  });
+  it("weist Fremd-JSON ab", () => {
+    expect(() => importiereConfig(mkDb(), '{"typ":"something-else"}')).toThrow();
+    expect(() => importiereConfig(mkDb(), "nope")).toThrow();
   });
 });
 

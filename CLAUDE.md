@@ -983,6 +983,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   **Welle 5** (Batch + GPU): 📦 **Multi-Bild-Batch** (Datei-Input `multiple` →
   je Quellbild ein img2img/upscale/ControlNet-Job) + 🧹 **VRAM freigeben**
   (`/free`, optionale Engine-Methode `gibSpeicherFrei`). E2E 38/38; sw v162.
+  **Welle 6** (Automation + Portabilität): 📁 **Ordner-Watch**
+  `tools/comfyui/watch-folder.mjs` (Node-Helfer — Browser kann keine Ordner
+  überwachen: neues Bild → hochladen → in LoadImage-Nodes setzen → Job →
+  `verarbeitet/`; `--selftest` prüft die reine Logik) + Config-**Export/Import**
+  (Prompts + eigene Workflows als JSON, duplikatsicherer Merge; `importiereConfig`
+  zählt eager gegen den Stand). 18 Vitest + E2E 40/40; sw v163.
 
 ## graphify
 

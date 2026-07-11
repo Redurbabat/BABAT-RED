@@ -288,3 +288,46 @@ export function setzeVerfolgungFort(db: DB) {
 export function zufallsSeed(): number {
   return Math.floor(Math.random() * 2 ** 48);
 }
+
+/* ---------- Config-Portabilität (Prompts + eigene Workflows) ---------- */
+
+export interface StudioConfigExport {
+  typ: "red-media-studio";
+  version: 1;
+  prompts: StudioPrompt[];
+  eigeneWorkflows: NonNullable<MediaStudioState["eigeneWorkflows"]>;
+}
+
+export function baueConfigExport(db: DB): StudioConfigExport {
+  const s = leseStudio(db);
+  return { typ: "red-media-studio", version: 1, prompts: s.prompts, eigeneWorkflows: s.eigeneWorkflows ?? [] };
+}
+
+/** Import: Prompts + Workflows MERGEN (duplikatsicher über Name+Inhalt).
+ * Gibt die Zahl neu übernommener Einträge zurück. Wirft bei falschem Format. */
+export function importiereConfig(db: DB, roh: string): { mutator: (db: DB) => void; neuPrompts: number; neuWorkflows: number } {
+  let data: StudioConfigExport;
+  try {
+    data = JSON.parse(roh) as StudioConfigExport;
+  } catch {
+    throw new Error("Kein gültiges JSON.");
+  }
+  if (data?.typ !== "red-media-studio" || !Array.isArray(data.prompts)) {
+    throw new Error("Keine RED-Media-Studio-Konfiguration.");
+  }
+  const jetzt = leseStudio(db);
+  const promptKeys = new Set(jetzt.prompts.map((p) => `${p.name} ${p.prompt}`));
+  const wfKeys = new Set((jetzt.eigeneWorkflows ?? []).map((w) => w.json));
+  const neuePrompts = data.prompts.filter((p) => p.prompt && !promptKeys.has(`${p.name} ${p.prompt}`));
+  const neueWorkflows = (Array.isArray(data.eigeneWorkflows) ? data.eigeneWorkflows : [])
+    .filter((w) => w.json && !wfKeys.has(w.json) && istApiWorkflow(w.json));
+
+  const mutator = (dbi: DB) => {
+    const s = studioState(dbi);
+    if (!s.eigeneWorkflows) s.eigeneWorkflows = [];
+    neuePrompts.forEach((p, i) => s.prompts.unshift({ ...p, id: `sp_imp_${Date.now().toString(36)}_${i}` }));
+    neueWorkflows.forEach((w, i) => s.eigeneWorkflows!.unshift({ id: `wf_imp_${Date.now().toString(36)}_${i}`, name: (w.name || "Workflow").slice(0, 60), json: w.json }));
+    if (s.eigeneWorkflows.length > WORKFLOW_CAP) s.eigeneWorkflows.length = WORKFLOW_CAP;
+  };
+  return { mutator, neuPrompts: neuePrompts.length, neuWorkflows: neueWorkflows.length };
+}

@@ -51,7 +51,8 @@ Warum so — und nicht anders:
 | Suche | ✅ Prompt-Bibliothek durchsuchbar; Verlauf zeigt alle Metadaten. |
 | Prompt-Bibliothek (speichern, Favoriten, Tags) | ✅ `redOs.mediaStudio.prompts`. |
 | AI Director (Workflow/Modell/Auflösung/CFG/Steps automatisch) | ✅ `StudioDirector.ts` über den EINEN `kiChat`-Choke-Point (Ops-Trace greift), JSON mit Reparatur-Runde; rein beratend — Start bleibt beim Nutzer. **✨ Prompt-Verbesserer** (`verbesserePrompt`) baut einen groben/deutschen Prompt zu einem dichten englischen SD-Prompt aus. |
-| Automation (Ordner überwachen, Zeitpläne, Webhooks, API) | 🔮 Zukunft: RED hat `AutomationService`/Conductor als Andockpunkte; Ordner-Watch ist browser-unmöglich (→ Supervisor-Erweiterung). |
+| Automation (Ordner überwachen, Zeitpläne, Webhooks, API) | ✅ **Ordner-Watch** als ehrliches Node-Helferskript `tools/comfyui/watch-folder.mjs` (Browser kann keine Ordner überwachen): neues Bild im Eingang → hochladen → in alle LoadImage-Nodes eines API-Workflows setzen → Job starten → nach `verarbeitet/` verschieben. `--selftest` prüft die Kernlogik. Zeitpläne/Webhooks = Zukunft. |
+| Dateiverwaltung / Portabilität | ✅ Config-**Export/Import** (Prompts + eigene Workflows als JSON, duplikatsicherer Merge) im Prompts-Tab. |
 | Creator Studio / Movie Studio | ✅ Bild-Seite: 🎬 **Storyboard/Serien-Batch** (eine Szene pro Zeile → je ein Job, gemeinsamer Stil/Preset/Zusatz — für Storyboards, Film-Frames, Produktserien, Social-Batches) + Format-Presets (Thumbnail/Instagram/Poster/Storyboard). Video-Pipeline = Zukunft (siehe Video). RED hat zusätzlich `ai/creator` für Content-Planung. |
 | REST API / WebSocket / Streaming | Nicht nötig als Eigenbau: die ComfyUI-API **ist** die API; RED konsumiert sie inkl. WS-Live-Progress. RED selbst betreibt keine Server (Local-First-Boden). |
 | Sicherheit (Sandbox, Keys, Rate Limits, Logs) | ✅ Sidecar-Gateway: Kill-Switch, optionales Token, Audit-Log (Cap 50), nur 127.0.0.1 gebunden; CORS auf Wunsch per `--origin` auf die RED-URL beschränkt. `redOs` = Datenpaket-tabu. |
@@ -91,7 +92,7 @@ Studio-Tab „Modelle & GPU" → 🔄 Aktualisieren.
 - `app/src/apps/ai/mediastudio/` — Modul (UI + `services/` MediaEngine·ComfyUiEngine·StudioService·StudioDirector·studioMedia + `data/` comfyWorkflows·stilPresets)
 - `app/src/database/schema.ts` — `MediaStudioState` (additiv, `redOs.mediaStudio`)
 - `app/src/apps/tools/sidecars/services/SidecarService.ts` — Katalog-Eintrag `comfyui`
-- `tools/comfyui/` — install.sh · install.ps1 · supervisor.mjs
+- `tools/comfyui/` — install.sh · install.ps1 · supervisor.mjs · watch-folder.mjs (Ordner-Automation, `--selftest`)
 - `tools/e2e/test-mediastudio.mjs` — E2E gegen Mock-Engine
 - Verdrahtung: TabId `mediastudio` (redOsSpaces), moduleRegistry (+ Gruppe „Denk-Werkzeuge"), navigationRegistry (ai-Domäne), redOsRouter, smoke-TABS
 

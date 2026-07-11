@@ -270,6 +270,15 @@ async function main() {
   await pg.waitForTimeout(300);
   check(await pg.locator("button", { hasText: "▶ Starten" }).first().isVisible(), "Eigener Workflow importiert");
 
+  // 6b) Config-Export/Import (Welle 6)
+  check(await pg.locator('[data-cfgexport="1"]').isVisible(), "Config-Export-Button verdrahtet");
+  await pg.locator('[data-cfgimport="1"]').setInputFiles({
+    name: "cfg.json", mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ typ: "red-media-studio", version: 1, prompts: [{ id: "imp1", name: "Importiert", prompt: "neon cyberpunk alley at night" }], eigeneWorkflows: [] })),
+  });
+  await pg.waitForTimeout(400);
+  check(await pg.locator("text=neon cyberpunk alley at night").isVisible(), "Config-Import übernimmt Prompt");
+
   // 7) Persistenz: Reload → Job-Verlauf bleibt (Metadaten in redOs.mediaStudio)
   await pg.reload({ waitUntil: "load" });
   await pg.waitForTimeout(1800);

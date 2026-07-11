@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
-import { leseStudio, addStudioPrompt, updateStudioPrompt, loescheStudioPrompt, addEigenerWorkflow, loescheEigenenWorkflow, istApiWorkflow, starteGenerierung, zufallsSeed } from "../services/StudioService";
+import { leseStudio, addStudioPrompt, updateStudioPrompt, loescheStudioPrompt, addEigenerWorkflow, loescheEigenenWorkflow, istApiWorkflow, starteGenerierung, zufallsSeed, baueConfigExport, importiereConfig } from "../services/StudioService";
+import { dbStore } from "../../../../database/store";
+import { ladeJsonHerunter, liesDateiAlsText } from "../../../../utils/portabel";
 
 /* 📚 Prompt-Bibliothek + eigene Workflows. Prompts: speichern/favorisieren/
  * suchen. Eigene ComfyUI-Workflows (API-Format-JSON, in ComfyUI via
@@ -53,10 +55,28 @@ export function StudioPrompts({ showToast }: { showToast: (m: string) => void })
     }
   };
 
+  const konfigImport = async (datei: File | undefined) => {
+    if (!datei) return;
+    try {
+      const text = await liesDateiAlsText(datei);
+      const { mutator, neuPrompts, neuWorkflows } = importiereConfig(dbStore.getSnapshot(), text);
+      update(mutator);
+      showToast(`📥 ${neuPrompts} Prompts + ${neuWorkflows} Workflows übernommen`);
+    } catch (e) {
+      setHinweis(`⚠️ ${e instanceof Error ? e.message : "Import fehlgeschlagen"}`);
+    }
+  };
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <div className="wow-card" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
-        <b style={{ fontSize: 13 }}>📚 Prompt-Bibliothek ({s.prompts.length})</b>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <b style={{ fontSize: 13 }}>📚 Prompt-Bibliothek ({s.prompts.length})</b>
+          <button className="wow-chip" style={{ fontSize: 11, marginLeft: "auto" }} data-cfgexport="1" onClick={() => ladeJsonHerunter("red-media-studio-config.json", baueConfigExport(dbStore.getSnapshot()))}>⬇ Export</button>
+          <label className="wow-chip" style={{ fontSize: 11, cursor: "pointer" }}>⬆ Import
+            <input type="file" accept="application/json,.json" style={{ display: "none" }} data-cfgimport="1" onChange={(e) => { void konfigImport(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+        </div>
         <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔍 Suchen (Name, Prompt, Tag)…" />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 6 }}>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" />
