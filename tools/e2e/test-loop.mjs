@@ -181,6 +181,14 @@ async function main() {
   s = await state();
   const beide = s.aufgaben.filter((a) => /Monat|Quartal/.test(a.ziel));
   check(beide.length === 2 && beide.every((a) => a.status === "warte_gate"), "Beide Queue-Aufgaben liefen nacheinander bis ans Gate");
+
+  /* ===== 5b2) Heute-Widget zeigt offene Gates (Welle 6) ===== */
+  await pg.goto(`http://localhost:${PORT}/react/#/dashboard/dashboard`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  check(((await pg.textContent("#root")) || "").includes("Loop-Freigabe"), "Heute-Widget: offene Gates erscheinen unter Heute-wichtig");
+  await pg.goto(`http://localhost:${PORT}/react/#/council/loop`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+
   for (const g of s.gate.filter((x) => x.status === "offen")) await pg.evaluate((id) => window.__redLoop.gate(id, false), g.id);
   await pg.waitForTimeout(300);
 
@@ -218,6 +226,14 @@ async function main() {
   await pg.click('[data-e2e="notaus-frei"]');
   await pg.waitForTimeout(300);
   check((await state()).notAus !== true, "Not-Aus wieder gelöst");
+
+  /* ===== 5d) RED Ops: Kosten-Verlauf-Chart (Welle 6, Recharts) ===== */
+  await pg.goto(`http://localhost:${PORT}/react/#/council/ops`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  check(await pg.isVisible('[data-e2e="ops-verlauf"]'), "RED Ops zeigt den Kosten-Verlauf (14 Tage)");
+  check((await pg.locator('[data-e2e="ops-verlauf"] svg').count()) > 0, "Verlaufs-Chart gerendert (Recharts, heutige Loop-Kosten drin)");
+  await pg.goto(`http://localhost:${PORT}/react/#/council/loop`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
 
   /* ===== 6a) Governance-Statistik (Welle 5, reine Ableitung) ===== */
   check(await pg.isVisible('[data-e2e="loop-statistik"]'), "Governance zeigt die Statistik je Aufgabentyp");

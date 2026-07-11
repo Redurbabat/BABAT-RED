@@ -1,9 +1,11 @@
 import { useMemo } from "react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import type { BudgetTier } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { werteOpsAus, leseOps, setzeTier, BUDGET_TIERS } from "./services/OpsService";
+import { CHART_AKZENTE, chartAchse, chartGitter, chartTooltip } from "../../../components/standard/chartTheme";
+import { werteOpsAus, leseOps, setzeTier, kostenProTag, BUDGET_TIERS } from "./services/OpsService";
 
 /* ============================================================
  * ⚙️ RED Ops — Traces & Kosten (RED-Max-Report „ops/costs"). Zeigt jeden
@@ -21,6 +23,8 @@ export function RedOps({ showToast, onNavigate }: {
   const [db, update] = useDB();
   const ops = leseOps(db);
   const a = useMemo(() => werteOpsAus(db), [db]);
+  const verlauf = useMemo(() => kostenProTag(ops.log).map((t) => ({ ...t, label: t.tag.slice(8) + "." + t.tag.slice(5, 7) })), [ops.log]);
+  const verlaufHatDaten = verlauf.some((t) => t.kosten > 0);
   const tier = BUDGET_TIERS[ops.tier];
   const monatPct = Math.min(100, tier.monat ? (a.monatKosten / tier.monat) * 100 : 0);
 
@@ -61,6 +65,29 @@ export function RedOps({ showToast, onNavigate }: {
               ))}
             </div>
           </div>
+        </div>
+
+        {/* 📈 Kosten-Verlauf (TEAM LOOP Welle 6) — Recharts, REGEL 35 */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="ops-verlauf">
+          <div style={{ fontWeight: 700, marginBottom: 2 }}>📈 Kosten-Verlauf (14 Tage)</div>
+          <div style={{ fontSize: 11, opacity: 0.5, marginBottom: 8 }}>
+            Aus dem Trace-Log abgeleitet (Cap 100 Aufrufe — ältere Tage können unvollständig sein).
+          </div>
+          {verlaufHatDaten ? (
+            <div style={{ width: "100%", height: 160 }}>
+              <ResponsiveContainer>
+                <BarChart data={verlauf} margin={{ top: 4, right: 6, left: -18, bottom: 0 }}>
+                  <CartesianGrid {...chartGitter} />
+                  <XAxis dataKey="label" {...chartAchse} interval={1} />
+                  <YAxis {...chartAchse} tickFormatter={(v: number) => `$${v.toFixed(2)}`} />
+                  <Tooltip {...chartTooltip} formatter={(v) => [`$${Number(v ?? 0).toFixed(4)}`, "Kosten"]} />
+                  <Bar dataKey="kosten" fill={CHART_AKZENTE.ai} radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div style={{ fontSize: 12.5, opacity: 0.6 }}>Noch keine Kosten in den letzten 14 Tagen — der Chart füllt sich mit deinen KI-Aufrufen.</div>
+          )}
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12, marginBottom: 12 }}>

@@ -76,6 +76,25 @@ export interface OpsAuswertung {
   fehler: number;
 }
 
+/** 📈 Kosten je Tag (letzte `tage` Tage) für den Verlaufs-Chart — pure über
+ * das Log (Cap 100 Einträge: weiter zurückliegende Tage können unvollständig
+ * sein, das Panel sagt es ehrlich dazu). */
+export function kostenProTag(log: OpsEintrag[], tage = 14, heute: Date = new Date()): { tag: string; kosten: number }[] {
+  const summen = new Map<string, number>();
+  for (const e of log) {
+    const tag = (e.zeit || "").slice(0, 10);
+    if (tag) summen.set(tag, (summen.get(tag) ?? 0) + e.kosten);
+  }
+  const out: { tag: string; kosten: number }[] = [];
+  for (let i = tage - 1; i >= 0; i--) {
+    const d = new Date(heute);
+    d.setDate(d.getDate() - i);
+    const tag = d.toISOString().slice(0, 10);
+    out.push({ tag, kosten: summen.get(tag) ?? 0 });
+  }
+  return out;
+}
+
 export function werteOpsAus(db: DB, heute: Date = new Date()): OpsAuswertung {
   const o = leseOps(db);
   const heuteStr = iso(heute);

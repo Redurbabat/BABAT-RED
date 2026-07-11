@@ -3,6 +3,8 @@ import { ziehSchritte, istKritisch, aufgabenTyp, validiereSchritt, ziehAktionen,
 import type { LoopAufgabe } from "../../../../../database/schema";
 import { istSchwereAufgabe } from "../LoopRouterService";
 import { darfWerkzeug } from "../LoopAgentsService";
+import { kostenProTag } from "../../../ops/services/OpsService";
+import type { OpsEintrag } from "../../../../../database/schema";
 
 /* 🔄 RED Loop OS — Unit-Tests der reinen Engine-Funktionen (Welle 2).
  * Async-Engine + Gate laufen im E2E (tools/e2e/test-loop.mjs); hier die
@@ -122,6 +124,24 @@ describe("loopStatistik (reine Ableitung fürs Governance-Panel)", () => {
     ]);
     expect(stats.map((s) => s.typ)).toEqual(["zusammenfassen", "planen"]);
     expect(stats[0].mittelDauerMin).toBeNull();
+  });
+});
+
+describe("kostenProTag (Ops-Verlauf, pure)", () => {
+  const e = (zeit: string, kosten: number): OpsEintrag => ({ id: "x", zeit, provider: "ollama", model: "m", tokensIn: 1, tokensOut: 1, kosten, ms: 1, ok: true });
+  it("summiert je Tag und füllt fehlende Tage mit 0", () => {
+    const heute = new Date("2026-07-11T12:00:00Z");
+    const tage = kostenProTag([e("2026-07-11T08:00:00Z", 0.01), e("2026-07-11T09:00:00Z", 0.02), e("2026-07-09T09:00:00Z", 0.5)], 3, heute);
+    expect(tage).toEqual([
+      { tag: "2026-07-09", kosten: 0.5 },
+      { tag: "2026-07-10", kosten: 0 },
+      { tag: "2026-07-11", kosten: expect.closeTo(0.03) },
+    ]);
+  });
+  it("leeres Log → nur Null-Tage in korrekter Länge", () => {
+    const tage = kostenProTag([], 14);
+    expect(tage).toHaveLength(14);
+    expect(tage.every((t) => t.kosten === 0)).toBe(true);
   });
 });
 

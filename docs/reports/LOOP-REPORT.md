@@ -126,6 +126,19 @@ Smoke-Suite 38 Tabs + 4 Flows ✅ (inkl. neuem Tab `council/loop`).
   E2E auf **47 Checks** erweitert (Kalender-Eintrag mit Datum+Loop-Notiz,
   Statistik-Sektion); Smoke 38 Tabs grün; sw.js v154.
 
+## Welle 6 (gleiche Session) — OS-Integration
+
+- 👉 **Heute-Widget**: offene Human-Gate-Freigaben erscheinen als Warn-Zeile
+  („✋ N Loop-Freigaben warten auf dich") direkt unter „Was jetzt?" — Gates sind
+  Nutzer-Entscheidungen und gehören in die EINE Tages-Antwort. 1 Klick → Loop OS.
+  (RED Path bewusst NICHT angefasst — das ist die reine Lern-Session.)
+- 📈 **Kosten-Verlauf in RED Ops**: `kostenProTag()` (pure, unit-getestet) +
+  Recharts-BarChart (REGEL 35, chartTheme) über 14 Tage; ehrlich gelabelt, dass
+  das Trace-Log (Cap 100) ältere Tage unvollständig zeigen kann; Leerzustand
+  mit Erklärung.
+- Vitest 99/99 (2 neue kostenProTag-Tests); E2E **50 Checks** (Heute-Widget-Zeile
+  bei offenem Gate, Chart-SVG in Ops); Smoke 38 Tabs grün; sw.js v155.
+
 ## Ehrlich offen / bewusst nicht gebaut
 
 - Kein Wall-Clock-Daemon (browser-unmöglich, tab-gebunden — gleiches Muster wie Conductor/RED MAX). Wiederkehrende Aufgaben laufen deshalb über den Conductor-Tick (App-Start 1×/Tag bzw. „Jetzt ticken") und werden dort nur ANGELEGT.
