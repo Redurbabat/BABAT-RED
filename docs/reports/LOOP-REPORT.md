@@ -222,6 +222,27 @@ alle gefixt) + der in W7 offen gelassene @Datum-Parser:
 Vitest 102/102 · E2E **54 Checks** (Kosten-Check auf „lokal = 0" umgestellt) ·
 Smoke 38 Tabs · alle Loop-Dateien < 500 Zeilen · sw.js v157.
 
+## Welle 9 (gleiche Session) — Router-Sicherheitstests
+
+Der **Model Router** trägt die sicherheitskritischste Logik des Systems, hatte
+aber bisher keine direkten Tests (nur die Hilfsfunktion `istSchwereAufgabe`).
+Neu: `LoopRouter.test.ts` — 13 Tests, die die Routing-Invarianten festnageln
+(erste `vi.mock`-Nutzung im Projekt: die Netz-Probe `kiErreichbar` wird gemockt,
+`kiConfig` bleibt echt):
+
+- **„PRIVAT geht NIE in die Cloud"** in drei Szenarien: privat + lokal erreichbar
+  → lokal (auch wenn Cloud konfiguriert); privat + lokal NICHT erreichbar → Stopp
+  (kein Cloud-Ausweichen); manuell Cloud gewählt + privat → verweigert.
+- **Budget-Stopp**: Monatsbudget erschöpft → BUDGET-Stopp geworfen.
+- **Hand-Übersteuerung**: lokal/cloud erzwingen, inkl. Fehlerpfade (nicht
+  erreichbar, kein Cloud-Anbieter).
+- **Automatik**: schwer → Cloud, leicht → lokal, lokal-down → sichtbarer
+  Cloud-Fallback, gar keine KI → Fehler.
+- **Erreichbarkeits-Cache**: negatives Ergebnis wird nur kurz gecacht.
+
+Reine Testdatei — keine Quelltext-Änderung, kein `react/`-Rebuild, kein SW-Bump.
+Vitest **115/115** (12 Dateien) · tsc/oxlint sauber.
+
 ## Ehrlich offen / bewusst nicht gebaut
 
 - Kein Wall-Clock-Daemon (browser-unmöglich, tab-gebunden — gleiches Muster wie Conductor/RED MAX). Wiederkehrende Aufgaben laufen deshalb über den Conductor-Tick (App-Start 1×/Tag bzw. „Jetzt ticken") und werden dort nur ANGELEGT.

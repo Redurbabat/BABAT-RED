@@ -641,6 +641,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `findeDatumInZeile` in utils/date, Loop + Future Memory driftfrei). Option A
   (runId durch kiChat-Choke-Point) als zu invasiv verworfen. Vitest 102/102,
   E2E 54 Checks; sw.js v157.
+  **Welle 9 (Router-Sicherheitstests):** `LoopRouter.test.ts` (13 Tests, erste
+  `vi.mock`-Nutzung im Projekt — `kiErreichbar` gemockt, `kiConfig` echt) nagelt
+  die Routing-Invarianten fest: „privat geht NIE in die Cloud" (3 Szenarien),
+  Budget-Stopp, Hand-Übersteuerung, schwer→Cloud/leicht→lokal/Fallback/kein-KI,
+  Cache-TTL. Reine Testdatei (kein Rebuild/SW-Bump). Vitest 115/115.
   ⚠️ Muster-Lehre:
   Plan steht in jedem Handeln-Prompt — E2E-KI-Mocks auf die Schritt-Zeile
   (`Text: <schritt>`) matchen, nicht auf Schritt-Titel irgendwo im Prompt.
