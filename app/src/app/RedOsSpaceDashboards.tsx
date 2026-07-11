@@ -6,10 +6,12 @@ import { AuroraBackground } from "../components/wow/AuroraBackground";
 import { TiltCard } from "../components/wow/TiltCard";
 import { WowOverview } from "../components/wow/WowOverview";
 import { berechneHealthOs } from "../apps/health/gesundheit/services/HealthOsService";
+import { RedGym } from "../apps/health/gym/RedGym";
 import type { TabId } from "./redOsSpaces";
 
 type SpaceDashboardProps = {
   onNavigate: (tab: TabId) => void;
+  showToast?: (message: string) => void;
 };
 
 /* Kleine Wow-Liste als Karten-Kind (ersetzt die alten RedPanel-Listen). */
@@ -94,17 +96,41 @@ export function ProjectsSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
   );
 }
 
-export function HealthSpaceDashboard({ onNavigate }: SpaceDashboardProps) {
+export function HealthSpaceDashboard({ onNavigate, showToast }: SpaceDashboardProps) {
   const [db] = useDB();
   const stand = berechneHealthOs(db);
   const { todayScore, waterScore, habitScore, sleepScore, recoveryMode, waterToday, briefing, karten } = stand;
   const [selectedId, setSelectedId] = useState(karten[0]?.id ?? "hydration");
+  const [healthView, setHealthView] = useState<"dashboard" | "gym">("dashboard");
   const selected = karten.find((k) => k.id === selectedId) ?? karten[0];
   const offeneHabits = (db.gewohnheiten || []).filter((habit) => !(habit.checks || []).includes(iso(new Date())));
+
+  if (healthView === "gym") {
+    return (
+      <div className="wow-view health-os-space">
+        <AuroraBackground accent="#ff5c7a" />
+        <div className="health-space-subnav">
+          <button onClick={() => setHealthView("dashboard")}>← Health Dashboard</button>
+          <strong>RED Health OS</strong>
+          <span>Gym · Training</span>
+        </div>
+        <RedGym showToast={showToast ?? (() => undefined)} />
+      </div>
+    );
+  }
 
   return (
     <div className="wow-view health-os-space">
       <AuroraBackground accent="#34d399" />
+      <nav className="health-space-subnav" aria-label="Health OS Bereiche">
+        <strong>RED Health OS</strong>
+        <button className="active" onClick={() => setHealthView("dashboard")}>Dashboard</button>
+        <button onClick={() => setHealthView("gym")}>🏋️ Gym</button>
+        <button onClick={() => onNavigate("gesundheit")}>❤️ Körper</button>
+        <button onClick={() => onNavigate("gewohnheiten")}>🎯 Ziele</button>
+        <button onClick={() => onNavigate("tagebuch")}>🧠 Recovery</button>
+        <button onClick={() => onNavigate("redai")}>🤖 AI Coach</button>
+      </nav>
       <section className="health-os-hero">
         <div>
           <p className="red-kicker">RED Health OS</p>

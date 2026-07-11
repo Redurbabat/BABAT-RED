@@ -334,7 +334,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   kalender: (c) => <KalenderView showToast={c.showToast} />,
   baustelle: (c) => <BaustelleView showToast={c.showToast} />,
 
-  health: (c) => <HealthSpaceDashboard onNavigate={c.navigate} />,
+  health: (c) => <HealthSpaceDashboard onNavigate={c.navigate} showToast={c.showToast} />,
   gesundheit: (c) => <GesundheitView showToast={c.showToast} />,
   gewohnheiten: (c) => <GewohnheitenView showToast={c.showToast} />,
   tagebuch: (c) => <TagebuchView showToast={c.showToast} />,
