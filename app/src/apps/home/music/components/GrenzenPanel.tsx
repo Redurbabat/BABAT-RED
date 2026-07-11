@@ -1,6 +1,9 @@
 import { useDB } from "../../../../hooks/useDB";
 import { leseMusic, loescheHoerdaten } from "../services/MusicService";
-import { setzeTelegram } from "../services/TelegramService";
+import { setzeTelegram, stoppePolling } from "../services/TelegramService";
+import { stoppe, mikrofonAus } from "../services/SoundEngine";
+import { playerStopp } from "../services/PlayerEngine";
+import { metronomStopp } from "../services/Metronom";
 
 /* ============================================================
  * ℹ️ Bekannte Grenzen & Datenschutz (MEGA-500 #489, K18 #433/#441/#444/#446)
@@ -15,6 +18,15 @@ export function GrenzenPanel({ showToast }: { showToast: (m: string) => void }) 
 
   return (
     <>
+      {/* K15 #375: Not-Aus — stoppt ALLES auf einen Schlag */}
+      <div className="wow-card" style={{ ...kartenStil, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <button className="wow-btn" style={{ fontSize: 12, background: "rgba(239,68,68,.25)" }} data-e2e="not-aus"
+          onClick={() => { stoppe(); playerStopp(); metronomStopp(); stoppePolling(); mikrofonAus(); showToast("🛑 Alles gestoppt — Klang, Player, Metronom, Fernsteuerung, Mikrofon"); }}>
+          🛑 Not-Aus
+        </button>
+        <span style={{ fontSize: 11, opacity: 0.65 }}>stoppt Klangwelt, Titel-Player, Metronom, Telegram-Fernsteuerung und Mikrofon sofort.</span>
+      </div>
+
       <div className="wow-card" style={kartenStil} data-e2e="grenzen-panel">
         <b style={{ fontSize: 13 }}>ℹ️ Bekannte Grenzen — ehrlich</b>
         <ul style={{ fontSize: 11.5, opacity: 0.85, margin: "8px 0 0", paddingLeft: 18, lineHeight: 1.7 }}>

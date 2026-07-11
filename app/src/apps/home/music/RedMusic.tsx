@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { leseMusic, setzeLautstaerkeDb, setzeKlangDb, setzeAutoPauseKarten, setzeNachtLeiser, nachtFaktor, quellenSplit } from "./services/MusicService";
+import { leseMusic, setzeLautstaerkeDb, setzeKlangDb, setzeAutoPauseKarten, setzeNachtLeiser, nachtFaktor, quellenSplit, setzeNachtRuhe, istNachtRuheZeit } from "./services/MusicService";
 import { playerStatus, playerPause, playerWeiter } from "./services/PlayerEngine";
 import { tageszeitVorschlag } from "./services/DjService";
 import {
@@ -50,6 +50,13 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
   const [bereich, setBereich] = useState<MusikBereich>("klang");
   useEffect(() => subscribe(setS), []);
 
+  // K9 #216: Ablenkungs-Warnung (Engine zählt, die View spricht)
+  useEffect(() => {
+    const warne = () => showToast("🌀 5 Skips in 10 Minuten — vielleicht lieber einen ruhigen Klang statt Suchen?");
+    window.addEventListener("red-musik-ablenkung", warne);
+    return () => window.removeEventListener("red-musik-ablenkung", warne);
+  }, [showToast]);
+
   // Persistierte Lautstärke beim ersten Öffnen an die Engine geben.
   useEffect(() => {
     if (typeof m.lautstaerke === "number") setzeLautstaerke(m.lautstaerke / 100);
@@ -90,6 +97,11 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
     }
     update(setzeKlangDb(id));
     update(verbucheKlangStart(id)); // #83/#15: Höranalyse + Verlauf
+    // K15 #361: Nachtruhe — spät gestartet = automatisch mit 30-Min-Sleep
+    if (m.nachtRuhe && istNachtRuheZeit(new Date().getHours())) {
+      setzeSleep(30);
+      showToast("🌙 Nachtruhe: stoppt in 30 Min (blendet aus)");
+    }
   };
 
   // #41 Lern-Modus: Klang + Timer zusammen; am Ende blendet die Musik aus (#47 = Signal).
@@ -276,6 +288,10 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
           <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, marginTop: 6, cursor: "pointer" }}>
             <input type="checkbox" data-e2e="nacht-leiser" checked={!!m.nachtLeiser} onChange={(e) => update(setzeNachtLeiser(e.target.checked))} />
             🌙 Abends automatisch leiser starten (21–7 Uhr: 70 % der Lautstärke)
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, marginTop: 6, cursor: "pointer" }}>
+            <input type="checkbox" data-e2e="nacht-ruhe" checked={!!m.nachtRuhe} onChange={(e) => update(setzeNachtRuhe(e.target.checked))} />
+            😴 Nachtruhe: zwischen 23 und 5 Uhr startet der Klang automatisch mit 30-Min-Sleep-Timer
           </label>
         </div>}
 

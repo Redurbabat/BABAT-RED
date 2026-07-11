@@ -8,14 +8,19 @@ import { mikrofonAn, mikrofonAus, subscribe } from "../services/SoundEngine";
  * die Zeichen-Logik lebt EINMAL in visualizerDraw.ts. Esc/Klick schließt.
  * ============================================================ */
 export function SoundVisualizer({ akzent, showToast }: { akzent: string; showToast?: (m: string) => void }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [modus, setModus] = useState<VisModus>("kugel");
   const [overlay, setOverlay] = useState<"aus" | "vollbild" | "screensaver">("aus");
   const [mikro, setMikro] = useState(false);
-  useVisualizerCanvas(canvasRef, modus, akzent);
+  const [sparmodus, setSparmodus] = useState(false); // K15 #357
+  const [sparTrotzdem, setSparTrotzdem] = useState(false);
   useEffect(() => subscribe((s) => setMikro(s.mikro)), []);
   // Mikrofon beim Verlassen des Moduls sicher freigeben.
   useEffect(() => () => mikrofonAus(), []);
+  // K15 #357: Akku < 20 % (nicht am Laden) → Visualizer schonen (Muster Akku-Guard Gesten)
+  useEffect(() => {
+    const nav = navigator as Navigator & { getBattery?: () => Promise<{ level: number; charging: boolean }> };
+    nav.getBattery?.().then((b) => { if (b.level < 0.2 && !b.charging) setSparmodus(true); }).catch(() => undefined);
+  }, []);
 
   const chip = (m: VisModus, label: string, titel?: string) => (
     <button className="wow-chip" title={titel} style={{ fontSize: 10.5, background: modus === m ? "rgba(30,215,96,.18)" : undefined }} onClick={() => setModus(m)}>{label}</button>
@@ -50,11 +55,26 @@ export function SoundVisualizer({ akzent, showToast }: { akzent: string; showToa
           <button className="wow-chip" style={{ fontSize: 10.5 }} title="Screensaver (mit Uhr)" data-e2e="vis-screensaver" onClick={() => setOverlay("screensaver")}>🌙</button>
         </span>
       </div>
-      <canvas ref={canvasRef} width={640} height={180} data-visualizer="1" style={{ width: "100%", height: 150, display: "block", borderRadius: 8 }} />
+      {sparmodus && !sparTrotzdem ? (
+        <div style={{ padding: "24px 12px", textAlign: "center", fontSize: 11.5, opacity: 0.7 }} data-e2e="vis-sparmodus">
+          🔋 Akku unter 20 % — Visualizer pausiert (spart Strom).{" "}
+          <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setSparTrotzdem(true)}>Trotzdem zeigen</button>
+        </div>
+      ) : (
+        <PanelCanvas modus={modus} akzent={akzent} />
+      )}
       {mikro && <div style={{ fontSize: 10, opacity: 0.55, marginTop: 4 }}>🎙 Mikrofon-Ambient aktiv — der Stream geht nur in den lokalen Analyser, wird nie aufgenommen oder gesendet.</div>}
       {overlay !== "aus" && <VollbildVisualizer modus={modus} akzent={akzent} uhr={overlay === "screensaver"} onClose={() => setOverlay("aus")} />}
     </div>
   );
+}
+
+/** Panel-Canvas als eigene Komponente: der Zeichen-Hook startet beim Mount —
+ * so funktioniert auch „Trotzdem zeigen" nach dem Akku-Sparmodus (#357). */
+function PanelCanvas({ modus, akzent }: { modus: VisModus; akzent: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useVisualizerCanvas(ref, modus, akzent);
+  return <canvas ref={ref} width={640} height={180} data-visualizer="1" style={{ width: "100%", height: 150, display: "block", borderRadius: 8 }} />;
 }
 
 /** #63/#75: bildschirmfüllendes Overlay (Fullscreen-API, mit Fallback auf

@@ -106,6 +106,17 @@ export function loescheHoerdaten() {
   };
 }
 
+/** K15 #361: Nachtruhe — ab 23 Uhr startet der Klang mit Sleep-Timer (Opt-in). */
+export function setzeNachtRuhe(an: boolean) {
+  return (db: DB) => {
+    musicState(db).nachtRuhe = an;
+  };
+}
+/** #361: gilt die Nachtruhe für diese Stunde? (23–5 Uhr) */
+export function istNachtRuheZeit(stunde: number): boolean {
+  return stunde >= 23 || stunde < 5;
+}
+
 /** K13 #319: Hörziel in Minuten/Tag (0 = kein Ziel). */
 export function setzeHoerZiel(minuten: number) {
   return (db: DB) => {

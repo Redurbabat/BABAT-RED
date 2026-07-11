@@ -286,9 +286,23 @@ export function springeZu(anteil: number) {
   if (!audio || !isFinite(audio.duration)) return;
   audio.currentTime = Math.max(0, Math.min(1, anteil)) * audio.duration;
 }
+/* K9 #216: Ablenkungs-Warnung — ≥5 manuelle Skips in 10 Min → Event
+ * (die View zeigt den Toast; danach zählt der Zähler neu). */
+let skipZeiten: number[] = [];
+function verbucheSkip() {
+  const jetzt = Date.now();
+  skipZeiten = skipZeiten.filter((t) => jetzt - t < 10 * 60_000);
+  skipZeiten.push(jetzt);
+  if (skipZeiten.length >= 5) {
+    skipZeiten = [];
+    try { window.dispatchEvent(new CustomEvent("red-musik-ablenkung")); } catch { /* SSR/Test */ }
+  }
+}
+
 export async function weiterSchalten(auto = false) {
   const n = status.queue.length;
   if (!n) return;
+  if (!auto) verbucheSkip();
   let next: number;
   if (status.shuffle && n > 1) {
     do { next = Math.floor(Math.random() * n); } while (next === status.index);
