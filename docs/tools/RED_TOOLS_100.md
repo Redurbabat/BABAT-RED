@@ -49,7 +49,7 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 37. 🎓 Tools-Übersicht: Entdeckt-Fortschritt je Welt im Werkstätten-/Tech-Labs-Hub ✅ W11
 38. 🎓 „Alles gelernt"-Abzeichen je Welt (🏅 in der Leiste) ✅ W7
 39. 🎓 Fakten-Kopieren-Knopf ✅ W3
-40. 🎓 Szene-übergreifende Suche über alle Bauteile
+40. 🎓 Gesamt-Fortschritt über alle Tools-Welten (📊-Chip in jeder Szene) ✅ W13
 
 ## D. Neue/erweiterte Inhalte je Welt
 41. 🎓 Garage: 3 neue Lernpunkte (Werkzeugwagen/Reifenstapel/Ölfass) ✅ W8
@@ -61,7 +61,9 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 47. 🎓 Drone: 3 neue Lernpunkte (GPS-Satellit/Fernsteuerung/Landeplatz) ✅ W9
 48. 🎓 Engineer: 3 neue Lernpunkte (Blaupause/Ölkanne/Ventil) ✅ W9
 49. 🎓 Electric: 3 neue Lernpunkte (Quarz/Transistor/Display) ✅ W9
-50–60. Weitere Fakten/Detailtiefe je Welt (offen).
+50. 🎓 Panel zeigt Schicht-Kontext des Bauteils ✅ W13
+51. 🖼 Bauteil des Tages im Bild markiert (goldener Ring) ✅ W13
+52–60. Weitere Fakten/Detailtiefe je Welt (offen).
 
 ## E. Tools-Domäne allgemein (Sidecars/RedCode/Research/Docs/WebAgent/Audio)
 61–80. Statusanzeigen, „nicht verbunden"-Hilfen, kleine UX-Fixes, Export.

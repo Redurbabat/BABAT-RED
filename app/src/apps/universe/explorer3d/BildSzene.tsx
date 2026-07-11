@@ -51,6 +51,25 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
     try { localStorage.setItem(`${szeneKey}.total`, String(alleMitBild.length)); } catch { /* egal */ }
   }, [szeneKey, alleMitBild.length]);
   const fertig = alleMitBild.length > 0 && alleMitBild.every((t) => entdeckt.has(t.id));
+  // 📊 Gesamt-Fortschritt über ALLE Tools-Welten (Welle 13 #40-nah), aus localStorage.
+  const gesamt = useMemo(() => {
+    let n = 0, m = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("redOs.tools.entdeckt.") && k.endsWith(".total")) {
+          const base = k.slice(0, -".total".length);
+          if (base === szeneKey) continue; // aktuelle Szene unten live zählen
+          const total = Number(localStorage.getItem(k) || 0);
+          const disc = (JSON.parse(localStorage.getItem(base) || "[]") as unknown[]).length;
+          n += Math.min(disc, total); m += total;
+        }
+      }
+    } catch { /* egal */ }
+    n += entdeckt.size; m += alleMitBild.length; // aktuelle Szene live
+    return { n, m };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entdeckt, alleMitBild.length, szeneKey]);
 
   const oeffne = (id: string | null) => {
     setPickId(id);
@@ -159,6 +178,9 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
         {entdeckt.size > 0 && (
           <button className="wow-chip" style={{ fontSize: 11.5 }} data-e2e="szene-reset" onClick={zuruecksetzen} title="Fortschritt zurücksetzen">🔄</button>
         )}
+        {gesamt.m > 0 && (
+          <span data-e2e="szene-gesamt" style={{ fontSize: 11, opacity: 0.6 }} title="Über alle Tools-Welten">📊 Gesamt: {gesamt.n}/{gesamt.m}</span>
+        )}
         <button className="wow-chip" style={{ fontSize: 11.5, marginLeft: "auto" }} onClick={() => blaettern(-1)} data-e2e="szene-prev" aria-label="Voriges Teil">‹</button>
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => blaettern(1)} data-e2e="szene-next" aria-label="Nächstes Teil">Nächstes ›</button>
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={ueberrasch} data-e2e="szene-random">🎲 Überrasch mich</button>
@@ -191,6 +213,7 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
             const s = suche.trim().toLowerCase();
             const treffer = s.length > 0 && t.label.toLowerCase().includes(s);
             const daneben = s.length > 0 && !treffer;
+            const istHeute = heuteTeil?.id === t.id;
             return (
               <button key={t.id} data-e2e="bild-hotspot" aria-label={t.label} title={t.label}
                 className={treffer ? "red-treffer" : (!gepickt && !raus ? "red-hotspot-puls" : undefined)}
@@ -198,8 +221,8 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
                 style={{
                   position: "absolute", left: `${t.bild!.x}%`, top: `${t.bild!.y}%`, transform: `translate(-50%,-50%) scale(${treffer ? 1.25 : 1})`, zIndex: treffer ? 3 : 2,
                   width: gepickt ? 26 : 20, height: gepickt ? 26 : 20, borderRadius: 999, padding: 0,
-                  background: t.farbe, border: `2px solid ${gepickt ? "#fff" : "rgba(255,255,255,0.85)"}`,
-                  boxShadow: `0 0 0 4px ${t.farbe}44, 0 2px 8px rgba(0,0,0,0.5)`, cursor: "pointer", opacity: daneben ? 0.3 : 1,
+                  background: t.farbe, border: `2px solid ${gepickt ? "#fff" : istHeute ? "#fde047" : "rgba(255,255,255,0.85)"}`,
+                  boxShadow: istHeute && !gepickt ? "0 0 0 4px rgba(253,224,71,0.45), 0 2px 8px rgba(0,0,0,0.5)" : `0 0 0 4px ${t.farbe}44, 0 2px 8px rgba(0,0,0,0.5)`, cursor: "pointer", opacity: daneben ? 0.3 : 1,
                   display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#0b0f1a", fontWeight: 800,
                 }}>
                 {raus && !gepickt ? "✓" : "+"}
@@ -214,7 +237,8 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
 
       {pick && (
         <div>
-          <TeilPanel teil={pick} akzent={akzent} db={db} onClose={() => setPickId(null)} onNavigate={onNavigate} />
+          <TeilPanel teil={pick} akzent={akzent} db={db} onClose={() => setPickId(null)} onNavigate={onNavigate}
+            schichtLabel={modell.schichten.find((s) => s.id === pick.schichtId)?.label} />
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button className="wow-chip" style={{ fontSize: 12 }} onClick={() => blaettern(-1)}>‹ Voriges</button>
             {onNavigate && !pick.inhalt?.sprung && (

@@ -14,12 +14,13 @@ function leseMerk(): Set<string> {
   try { return new Set(JSON.parse(localStorage.getItem(MERK_KEY) ?? "[]")); } catch { return new Set(); }
 }
 
-export function TeilPanel({ teil, akzent, db, onClose, onNavigate }: {
+export function TeilPanel({ teil, akzent, db, onClose, onNavigate, schichtLabel }: {
   teil: SzeneTeil;
   akzent: string;
   db: ReturnType<typeof useDB>[0];
   onClose: () => void;
   onNavigate?: (tab: TabId) => void;
+  schichtLabel?: string;
 }) {
   const inhalt = teil.inhalt;
   const [gemerkt, setGemerkt] = useState(() => leseMerk().has(teil.id));
@@ -43,6 +44,7 @@ export function TeilPanel({ teil, akzent, db, onClose, onNavigate }: {
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
         <span style={{ width: 12, height: 12, borderRadius: 999, background: teil.farbe, display: "inline-block" }} />
         <h2 style={{ margin: 0, fontSize: 18 }}>{teil.label}</h2>
+        {schichtLabel && <span className="wow-chip" style={{ fontSize: 10.5, opacity: 0.8, padding: "2px 7px" }}>{schichtLabel}</span>}
         <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 13 }} onClick={merken} title="Merken" data-e2e="teil-merken" aria-pressed={gemerkt}>{gemerkt ? "⭐" : "☆"}</button>
         <button className="wow-chip" style={{ fontSize: 12 }} onClick={onClose}>schliessen</button>
       </div>
