@@ -452,6 +452,9 @@ export interface LoopGateAnfrage {
   grund: string; // warum das Gate greift (kritisch / Tier watch/queue)
   vorschlag: string; // was der Loop tun/übernehmen möchte
   status: "offen" | "ja" | "nein";
+  /** 🧠 RED-CEO-Rat zum Vorschlag (ATLAS/VAULT/ORION) — rein beratend,
+   * die Entscheidung bleibt beim Nutzer. */
+  rat?: RedMaxRatUrteil[];
 }
 export interface LoopAufgabe {
   id: string;

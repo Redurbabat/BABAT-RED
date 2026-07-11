@@ -9,7 +9,7 @@ import type { WidgetId } from "./dashboardWidgets";
 import { sprache } from "../settings/i18n";
 import { RED_VERSION } from "./version";
 import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget, WortDesTagesWidget, FinanzenWidget, WasserWidget } from "./DashboardExtraWidgets";
-import { PathWidget, ZuletztWidget, CountdownWidget, ZitatWidget, EntscheidungenWidget } from "./DashboardNeueWidgets";
+import { PathWidget, ZuletztWidget, CountdownWidget, ZitatWidget, EntscheidungenWidget, LoopWidget } from "./DashboardNeueWidgets";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, fmtDateKu, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
@@ -325,6 +325,8 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         return <EntscheidungenWidget onNavigate={onNavigate} />;
       case "wasser":
         return <WasserWidget onNavigate={onNavigate} />;
+      case "loop":
+        return <LoopWidget onNavigate={onNavigate} />;
       case "spaces":
         return (
           <>

@@ -96,6 +96,21 @@ Smoke-Suite 38 Tabs + 4 Flows ✅ (inkl. neuem Tab `council/loop`).
   E2E auf **37 Checks** erweitert (Erinnerungs-Übernahme, Conductor-Tick legt 1×
   offen an, 2. Tick kein Duplikat); Smoke 38 Tabs grün; sw.js v152.
 
+## Welle 4 (gleiche Session)
+
+- 🧠 **RED-CEO-Rat am Human Gate**: neuer Button „RED CEO: Rat einholen" an jeder
+  offenen Gate-Anfrage — `holeRatFuerText()` (NEU in RedCeoService, additiv;
+  wiederverwendet CEO_RAT/frageRolle/ampelAus 1:1) prüft Ziel+Vorschlag aus drei
+  Blickwinkeln: 🏗️ ATLAS (Machbarkeit) · 🛡️ VAULT (Privates) · 🔭 ORION (Risiken).
+  Urteile mit 🟢/🟡/🔴 am Gate (`LoopGateAnfrage.rat?`, additiv). **Rein beratend** —
+  Ja/Nein bleibt beim Nutzer; nicht erreichbare Rolle → 🟡, bricht nie ab.
+- 📊 **Dashboard-Widget „Loop OS"** (`WidgetId loop`, STANDARD an/halb,
+  `LoopWidget` in DashboardNeueWidgets): zeigt offene Gates zuerst („N Freigaben
+  warten auf dich"), sonst neueste Aufgabe + Queue-Zähler, Not-Aus-Banner;
+  Leerzustand mit klarer Aktion („Ersten Loop starten"). Reine Ableitung, 1 Klick → Loop OS.
+- E2E auf **42 Checks** erweitert (Rat: 3 Urteile, VAULT-STOP → 🔴, Gate bleibt
+  beim Nutzer; Widget auf `#dashboard/dashboard`); Smoke 38 Tabs grün; sw.js v153.
+
 ## Ehrlich offen / bewusst nicht gebaut
 
 - Kein Wall-Clock-Daemon (browser-unmöglich, tab-gebunden — gleiches Muster wie Conductor/RED MAX). Wiederkehrende Aufgaben laufen deshalb über den Conductor-Tick (App-Start 1×/Tag bzw. „Jetzt ticken") und werden dort nur ANGELEGT.

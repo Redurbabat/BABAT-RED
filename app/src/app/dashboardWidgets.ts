@@ -9,7 +9,7 @@ import type { DB } from "../database/schema";
  * App-Update kann das Dashboard des Nutzers nie kaputt machen.
  * ============================================================ */
 
-export type WidgetId = "heute" | "schnell" | "backup" | "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele" | "recall" | "arena" | "lifescore" | "wortdestages" | "finanzen" | "path" | "countdown" | "zitat" | "zuletzt" | "entscheidungen" | "wasser";
+export type WidgetId = "heute" | "schnell" | "backup" | "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele" | "recall" | "arena" | "lifescore" | "wortdestages" | "finanzen" | "path" | "countdown" | "zitat" | "zuletzt" | "entscheidungen" | "wasser" | "loop";
 export type WidgetGroesse = "halb" | "voll";
 export type WidgetConfig = { id: WidgetId; an: boolean; groesse: WidgetGroesse };
 
@@ -37,6 +37,7 @@ export const WIDGET_META: Record<WidgetId, { label: string; ico: string }> = {
   zuletzt: { label: "Zuletzt besucht", ico: "🕘" },
   entscheidungen: { label: "Offene Entscheidungen", ico: "⚖️" },
   wasser: { label: "Wasser heute", ico: "💧" },
+  loop: { label: "Loop OS", ico: "🔄" },
 };
 
 const STANDARD: WidgetConfig[] = [
@@ -61,6 +62,7 @@ const STANDARD: WidgetConfig[] = [
   { id: "zuletzt", an: false, groesse: "halb" },
   { id: "entscheidungen", an: false, groesse: "halb" },
   { id: "wasser", an: true, groesse: "halb" },
+  { id: "loop", an: true, groesse: "halb" },
   { id: "ceo", an: true, groesse: "voll" },
   { id: "spaces", an: true, groesse: "voll" },
 ];

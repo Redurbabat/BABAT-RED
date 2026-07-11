@@ -1,4 +1,4 @@
-import type { DB, LoopState, LoopAufgabe, LoopRegeln, LoopPhase, LoopGateAnfrage, LoopModellWahl, LoopWiederkehrend } from "../../../../database/schema";
+import type { DB, LoopState, LoopAufgabe, LoopRegeln, LoopPhase, LoopGateAnfrage, LoopModellWahl, LoopWiederkehrend, RedMaxRatUrteil } from "../../../../database/schema";
 import { ros, leseRedOs, neueNotiz, sucheNotizen } from "../../../brain/wissen/services/WissenService";
 import { uid } from "../../../../database/store";
 import { verifiziere, verbucheAktion, berechneTier, mitVerifizierung, type TrustTier } from "../../trust/services/TrustService";
@@ -213,6 +213,15 @@ function erstelleGate(id: string, grund: string, vorschlag: string) {
     a.status = "warte_gate";
     l.gate = [{ id: uid(), aufgabeId: id, zeit: iso(), grund, vorschlag: vorschlag.slice(0, 2000), status: "offen" } as LoopGateAnfrage, ...l.gate].slice(0, GATE_CAP);
     schreibeTrace(l, { aufgabeId: id, zyklus: a.zyklen, phase: "gate", text: `Human Gate: ${grund}`, ok: undefined });
+  };
+}
+
+/** 🧠 RED-CEO-Rat an eine Gate-Anfrage hängen (rein beratend — die
+ * Entscheidung bleibt beim Nutzer; eingeholt wird er in der UI on-demand). */
+export function setzeGateRat(gateId: string, rat: RedMaxRatUrteil[]) {
+  return (db: DB) => {
+    const g = loopState(db).gate.find((x) => x.id === gateId);
+    if (g) g.rat = rat;
   };
 }
 

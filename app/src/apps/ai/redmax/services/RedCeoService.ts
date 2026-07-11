@@ -123,6 +123,12 @@ export async function holeRat(db: DB, plan: RedMaxPlan): Promise<RedMaxRatUrteil
   return Promise.all(CEO_RAT.map((r) => frageRolle(db, r, planText)));
 }
 
+/** Generischer Rat über einen freien Text (z. B. ein RED-Loop-Ergebnis am
+ * Human Gate). Gleiche Rollen, gleiches Protokoll — rein beratend. */
+export function holeRatFuerText(db: DB, text: string): Promise<RedMaxRatUrteil[]> {
+  return Promise.all(CEO_RAT.map((r) => frageRolle(db, r, (text || "").slice(0, 1600))));
+}
+
 /** Hat der Rat einen echten Blocker (mind. ein „rot")? → Auto-Weiter hält an. */
 export function ratHatBlocker(urteile: RedMaxRatUrteil[] | undefined): boolean {
   return !!urteile?.some((u) => u.ampel === "rot");

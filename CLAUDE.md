@@ -612,7 +612,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   @Datum-Zeilen sind KEINE To-Dos — ziehAktionen überspringt sie) · 🔁
   Conductor-Workflow `loopqueue` (`legeFaelligeAufgabenAn`: `loop.wiederkehrend`
   fällig → Aufgabe NUR als „offen" angelegt, NIE gestartet — kein heimlicher
-  KI-Aufruf; dedupliziert + Tages-Stempel). Vitest 95/95, E2E 37 Checks; sw.js v152.
+  KI-Aufruf; dedupliziert + Tages-Stempel). **Welle 4:** 🧠 CEO-Rat am Gate
+  (`holeRatFuerText` NEU in RedCeoService — generisch über freien Text, sonst
+  1:1 CEO_RAT/ampelAus; `LoopGateAnfrage.rat?` additiv; rein beratend) · 📊
+  Dashboard-Widget `loop` (WidgetId+STANDARD+Case, Gates zuerst, Leerzustand
+  mit Aktion). Vitest 95/95, E2E 42 Checks; sw.js v153.
   ⚠️ Muster-Lehre:
   Plan steht in jedem Handeln-Prompt — E2E-KI-Mocks auf die Schritt-Zeile
   (`Text: <schritt>`) matchen, nicht auf Schritt-Titel irgendwo im Prompt.

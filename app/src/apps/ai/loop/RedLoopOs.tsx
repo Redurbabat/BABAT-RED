@@ -7,8 +7,9 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   leseLoop, addAufgabe, beantworteGate, setzeNotAus, findeAufgabe,
   fuehreAufgabeAus, aufgabenTier, starteAufgabe, naechsteOffene,
-  ziehAktionen, uebernehmeAktionen, ziehTermine, uebernehmeErinnerungen,
+  ziehAktionen, uebernehmeAktionen, ziehTermine, uebernehmeErinnerungen, setzeGateRat,
 } from "./services/LoopEngineService";
+import { holeRatFuerText } from "../redmax/services/RedCeoService";
 import { loopAgenten, darfWerkzeug } from "./services/LoopAgentsService";
 import { LOOP_VORLAGEN } from "./data/loopVorlagen";
 import { TIER_LABEL } from "../trust/services/TrustService";
@@ -37,6 +38,7 @@ export function RedLoopOs({ showToast, onNavigate }: {
   const [ziel, setZiel] = useState("");
   const [agentWahl, setAgentWahl] = useState("pm");
   const [modellWahl, setModellWahl] = useState<LoopModellWahl>("auto");
+  const [ratLaeuft, setRatLaeuft] = useState<string | null>(null);
   const laufendeRef = useRef<Set<string>>(new Set());
 
   const l = leseLoop(db);
@@ -90,6 +92,21 @@ export function RedLoopOs({ showToast, onNavigate }: {
       if (a?.status === "laufend") void runner(a.id); // Schritt freigegeben → weiterlaufen
     }
   }, [update, runner]);
+
+  /* 🧠 RED-CEO-Rat zum Gate-Vorschlag einholen — rein beratend (Muster RED MAX). */
+  const holeRat = useCallback(async (gateId: string) => {
+    const snap = dbStore.getSnapshot();
+    const g = leseLoop(snap).gate.find((x) => x.id === gateId);
+    if (!g || ratLaeuft) return;
+    const a = findeAufgabe(snap, g.aufgabeId);
+    setRatLaeuft(gateId);
+    try {
+      const rat = await holeRatFuerText(snap, `Ziel: ${a?.ziel || "?"}\n\nVorschlag/Ergebnis des Loops:\n${g.vorschlag}`);
+      update(setzeGateRat(gateId, rat));
+    } finally {
+      setRatLaeuft(null);
+    }
+  }, [update, ratLaeuft]);
 
   /* Debug-Handle für E2E (Muster __redRecall/__uniGraph). */
   useEffect(() => {
@@ -178,9 +195,25 @@ export function RedLoopOs({ showToast, onNavigate }: {
                   <div style={{ fontSize: 12.5, fontWeight: 600 }}>{a?.ziel || g.aufgabeId}</div>
                   <div style={{ fontSize: 12, opacity: 0.7, margin: "2px 0 6px" }}>{g.grund}</div>
                   {g.vorschlag && <details style={{ fontSize: 12, opacity: 0.8, marginBottom: 6 }}><summary style={{ cursor: "pointer" }}>Vorschlag ansehen</summary><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: "6px 0 0" }}>{g.vorschlag}</pre></details>}
-                  <div style={{ display: "flex", gap: 8 }}>
+                  {g.rat && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 6 }} data-e2e="gate-rat">
+                      {g.rat.map((u) => (
+                        <div key={u.agent} style={{ display: "flex", gap: 8, alignItems: "baseline", fontSize: 12, padding: "4px 8px", borderRadius: 8, background: "rgba(255,255,255,0.04)" }}>
+                          <span style={{ flexShrink: 0 }}>{u.ampel === "rot" ? "🔴" : u.ampel === "gelb" ? "🟡" : "🟢"} {u.icon} <b>{u.label}</b></span>
+                          <span style={{ opacity: 0.75, overflowWrap: "anywhere" }}>{u.urteil}</span>
+                        </div>
+                      ))}
+                      <div style={{ fontSize: 10.5, opacity: 0.5 }}>Rein beratend — du entscheidest.</div>
+                    </div>
+                  )}
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button className="wow-btn primary" data-e2e="gate-ja" style={{ fontSize: 12.5 }} onClick={() => antworteGate(g.id, true)}>✅ Ja, freigeben</button>
                     <button className="wow-btn" data-e2e="gate-nein" style={{ fontSize: 12.5 }} onClick={() => antworteGate(g.id, false)}>❌ Nein</button>
+                    {!g.rat && (
+                      <button className="wow-btn" data-e2e="gate-rat-holen" style={{ fontSize: 12.5 }} disabled={ratLaeuft === g.id} onClick={() => void holeRat(g.id)}>
+                        {ratLaeuft === g.id ? "🧠 Rat berät…" : "🧠 RED CEO: Rat einholen"}
+                      </button>
+                    )}
                   </div>
                 </div>
               );

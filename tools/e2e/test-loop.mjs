@@ -54,7 +54,9 @@ async function main() {
     const body = route.request().postDataJSON() ?? {};
     const user = (body.messages || []).map((m) => m.content).join("\n");
     let content = "";
-    if (/leak-test/i.test(user)) {
+    if (/RAT-MITGLIED/.test(user)) {
+      content = /VAULT/.test(user) ? "STOP — im Ergebnis könnte etwas Privates stehen, bitte prüfen." : "OK — unbedenklich und sauber.";
+    } else if (/leak-test/i.test(user)) {
       content = /Zerlege dieses Ziel/.test(user) ? '["Geheimnis notieren"]' : "Hier das passwort: 12345 und der api_key dazu.";
     } else if (/aufräum/i.test(user)) {
       content = /Zerlege dieses Ziel/.test(user) ? '["Alte Notizen löschen"]' : "Sollte nie ausgeführt werden.";
@@ -88,6 +90,16 @@ async function main() {
   check(s.trace.some((t) => t.model?.includes("ollama")), "Model Router: lokal (ollama) gewählt + im Trace sichtbar");
   const gate = s.gate.find((g) => g.status === "offen");
   check(!!gate && /watch/i.test(gate.grund), `Watch-Modus: Ergebnis wartet am Human Gate (${gate?.grund})`);
+
+  /* ===== 1b) RED-CEO-Rat am Gate (Welle 4, rein beratend) ===== */
+  await pg.click('[data-e2e="gate-rat-holen"]');
+  await pg.waitForSelector('[data-e2e="gate-rat"]', { timeout: 15000 });
+  s = await state();
+  const rat = s.gate.find((g) => g.status === "offen")?.rat || [];
+  check(rat.length === 3, `CEO-Rat: 3 Urteile (${rat.map((u) => u.label).join(", ")})`);
+  check(rat.filter((u) => u.ampel === "gruen").length === 2 && rat.some((u) => u.label === "VAULT" && u.ampel === "rot"),
+    "Ampeln stimmen: ATLAS/ORION grün, VAULT rot (STOP erkannt)");
+  check(await pg.isVisible('[data-e2e="gate-ja"]'), "Rat ist REIN beratend — Ja/Nein bleibt beim Nutzer");
 
   /* ===== 2) Gate „Ja" → Ergebnis wird als Notiz übernommen + Trust-Ledger ===== */
   await pg.click('[data-e2e="gate-ja"]');
@@ -197,6 +209,15 @@ async function main() {
   await pg.click('[data-e2e="notaus-frei"]');
   await pg.waitForTimeout(300);
   check((await state()).notAus !== true, "Not-Aus wieder gelöst");
+
+  /* ===== 6b) Dashboard-Widget (Welle 4) ===== */
+  await pg.goto(`http://localhost:${PORT}/react/#/dashboard/dashboard`, { waitUntil: "load" });
+  await pg.waitForTimeout(1500);
+  const dashText = (await pg.textContent("#root")) || "";
+  check(dashText.includes("Loop OS"), "Dashboard zeigt das 🔄 Loop-OS-Widget");
+  check(dashText.includes("Fasse den Sprint zusammen"), "Widget zeigt die neueste Loop-Aufgabe");
+  await pg.goto(`http://localhost:${PORT}/react/#/council/loop`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
 
   /* ===== 7) Mobil 390px ===== */
   await pg.setViewportSize({ width: 390, height: 780 });
