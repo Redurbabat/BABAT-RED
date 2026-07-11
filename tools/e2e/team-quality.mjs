@@ -1147,6 +1147,60 @@ async function main() {
       : "N-W29: korruptes Datum rendert nirgends NaN/Invalid Date (iso/weekday/monateDiff gehärtet)");
   }
 
+  /* ===== TQ-N-W30: Alt-DB-Selbstheilung (Bestandsnutzer) ===== */
+  // Die gesamte App verlässt sich darauf, dass ein alter localStorage-Stand OHNE
+  // die additiv hinzugekommenen redOs-Unterfelder (lexis/intima/ops/kunden/
+  // inventar/…) beim Laden selbstheilt (deepMerge + xState-Accessoren + heileListen).
+  // Zwei manuelle Audits haben das bestätigt; dieser Test sichert die Invariante
+  // dauerhaft: ein bewusst minimaler Alt-Stand darf beim Durchklicken ALLER
+  // Domänen KEINE JS-Exception werfen.
+  {
+    await pg.setViewportSize({ width: 1280, height: 900 });
+    const fehlerVorAlt = fehler.length;
+    await pg.evaluate(() => {
+      // Vor dem Seed den Store leeren, damit kein pagehide-Flush den Alt-Stand
+      // überschreibt (Persistenz ist microtask-coalesced → hier ohnehin ruhig).
+      window.__redStore?.flush?.();
+      // Bewusst minimaler „Bestandsnutzer" (v4): Kern-Felder da, aber faecher/
+      // gewohnheiten ohne noten[]/checks[], finanzenExtra ohne investitionen,
+      // redOs NUR mit notizen — alle anderen redOs-Subfelder FEHLEN.
+      const alt = {
+        version: 4,
+        profil: { name: "Bestand", emoji: "🙂", email: "" },
+        faecher: [{ id: "f1", name: "Mathe" }],
+        gewohnheiten: [{ id: "h1", name: "Wasser" }],
+        finanzen: [],
+        finanzenExtra: {},
+        redOs: {
+          notizen: [{ id: "alt1", titel: "Alte Notiz", inhalt: "#alt [[Alte Notiz]]", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" }],
+        },
+      };
+      localStorage.setItem("meinOrganizer_v4", JSON.stringify(alt));
+      sessionStorage.setItem("redOs.booted", "1"); // Boot-Screen überspringen
+    });
+    // Repräsentative Tabs aus JEDER Domäne, priorisiert auf die Services, die
+    // die Audits als guard-abhängig markiert haben (Health/Vermögen/Business/
+    // Inventar/Lexis/Intima/Ops/Trust/Conductor/RedMax/Memory).
+    const ALT_TABS = [
+      "dashboard/dashboard", "health/gesundheit", "finance/finanzen", "learning/lexis",
+      "learning/lexisstats", "projects/inventar", "projects/business", "council/redmax",
+      "council/ops", "council/trust", "council/conductor", "knowledge/memoryrank",
+      "intima/intima", "documents/dokumente", "knowledge/wissen", "knowledge/wissensgraph",
+    ];
+    let leerTab = "";
+    for (const tab of ALT_TABS) {
+      await pg.goto(`${base}#/${tab}`, { waitUntil: "load" });
+      await pg.waitForTimeout(700);
+      const len = await pg.evaluate(() => (document.getElementById("root")?.textContent ?? "").length);
+      if (len < 30) { leerTab = tab; break; }
+    }
+    const neueFehler = fehler.slice(fehlerVorAlt);
+    check(neueFehler.length === 0 && !leerTab,
+      neueFehler.length ? `N-W30: Alt-DB wirft Exception — ${[...new Set(neueFehler)].join(" | ")}`
+        : leerTab ? `N-W30: Alt-DB — Tab ${leerTab} rendert leer`
+          : `N-W30: Alt-DB (fehlende redOs-Subfelder) heilt selbst — ${ALT_TABS.length} Domänen-Tabs ohne Exception`);
+  }
+
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
 
   await browser.close();
