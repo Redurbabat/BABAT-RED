@@ -191,6 +191,7 @@ const VALID_TABS: TabId[] = [
   "ops",
   "trust",
   "conductor",
+  "loop",
   "redos",
   "redmax",
   "skills",

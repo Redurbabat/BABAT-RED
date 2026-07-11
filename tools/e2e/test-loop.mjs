@@ -1,0 +1,162 @@
+#!/usr/bin/env node
+/* ============================================================
+ * 🔄 TEAM LOOP — RED Loop OS (E2E).
+ * Gegen gemockte Ollama-KI (page.route): die Beispiel-Aufgabe
+ * „Fasse meine Woche zusammen" läuft im Watch-Modus durch
+ * Plan → Handeln → Validieren → Human Gate, stoppt sauber, der
+ * Trace ist vollständig. Dazu: kritischer Schritt hält am Gate,
+ * Privat-Leak-Wächter blockiert, Stopp-Bedingung (max. Zyklen)
+ * greift, Not-Aus hält alles an. Mobil 390px + keine Exceptions.
+ *   1) cd app && npx vite build
+ *   2) node tools/e2e/test-loop.mjs
+ * ============================================================ */
+import { createServer } from "node:http";
+import { readFileSync, existsSync, globSync } from "node:fs";
+import { extname, join, resolve, dirname } from "node:path";
+import { pathToFileURL, fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const PORT = 8942;
+
+function findeChromium() {
+  return [process.env.CHROME_PATH, ...globSync("/opt/pw-browsers/chromium-*/chrome-linux/chrome"), "/usr/bin/chromium", "/usr/bin/chromium-browser"].filter(Boolean).find((p) => existsSync(p));
+}
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+function starteServer() {
+  return new Promise((res) => {
+    const srv = createServer((req, resp) => {
+      let p = decodeURIComponent((req.url ?? "/").split("?")[0].split("#")[0]);
+      if (p.endsWith("/")) p += "index.html";
+      try { const c = readFileSync(join(ROOT, p)); resp.setHeader("Content-Type", MIME[extname(join(ROOT, p))] ?? "application/octet-stream"); resp.end(c); }
+      catch { resp.statusCode = 404; resp.end("nf"); }
+    });
+    srv.listen(PORT, () => res(srv));
+  });
+}
+
+async function main() {
+  if (!existsSync(join(ROOT, "react", "index.html"))) { console.error("❌ react/ fehlt — erst bauen (cd app && npx vite build)"); process.exit(2); }
+  const chrome = findeChromium();
+  if (!chrome) { console.error("❌ Kein Chromium"); process.exit(2); }
+  const pwPfad = join(ROOT, "app", "node_modules", "playwright-core", "index.mjs");
+  const { chromium } = existsSync(pwPfad) ? await import(pathToFileURL(pwPfad).href) : await import("playwright-core");
+  const srv = await starteServer();
+  const browser = await chromium.launch({ executablePath: chrome, args: ["--no-sandbox"] });
+  const pg = await browser.newPage({ viewport: { width: 1100, height: 860 } });
+  const fehler = [];
+  pg.on("pageerror", (e) => fehler.push(e.message.slice(0, 140)));
+  let fails = 0;
+  const check = (ok, text) => { console.log(`${ok ? "✅" : "❌"} ${text}`); if (!ok) fails++; };
+
+  /* ===== Gemockte Ollama-KI ===== */
+  await pg.route("**/api/tags", (route) => route.fulfill({ json: { models: [{ name: "llama3.2" }] } }));
+  await pg.route("**/api/chat", (route) => {
+    const body = route.request().postDataJSON() ?? {};
+    const user = (body.messages || []).map((m) => m.content).join("\n");
+    let content = "";
+    if (/leak-test/i.test(user)) {
+      content = /Zerlege dieses Ziel/.test(user) ? '["Geheimnis notieren"]' : "Hier das passwort: 12345 und der api_key dazu.";
+    } else if (/aufräum/i.test(user)) {
+      content = /Zerlege dieses Ziel/.test(user) ? '["Alte Notizen löschen"]' : "Sollte nie ausgeführt werden.";
+    } else if (/Zerlege dieses Ziel/.test(user)) {
+      content = 'Klar: ["Notizen der Woche sichten", "Zusammenfassung schreiben"]';
+    } else if (/Text: Notizen der Woche sichten/.test(user)) {
+      content = "Gesichtet: 3 Notizen zu Lernen und Projekt Synapse aus dieser Woche.";
+    } else {
+      content = "Wochen-Zusammenfassung: Lernen lief gut, Projekt Synapse ist vorangekommen, nächste Woche Prüfung vorbereiten.";
+    }
+    route.fulfill({ json: { message: { role: "assistant", content }, prompt_eval_count: 100, eval_count: 40 } });
+  });
+
+  await pg.goto(`http://localhost:${PORT}/react/#/council/loop`, { waitUntil: "load" });
+  await pg.waitForTimeout(2200);
+  check((await pg.textContent("#root"))?.includes("RED Loop OS"), "View rendert (🔄 RED Loop OS)");
+
+  const state = () => pg.evaluate(() => window.__redLoop.state());
+
+  /* ===== 1) Beispiel-Aufgabe im Watch-Modus (Block 6 des Auftrags) ===== */
+  await pg.fill('[data-e2e="loop-ziel"]', "Fasse meine Woche zusammen");
+  await pg.click('[data-e2e="loop-start"]');
+  await pg.waitForFunction(() => window.__redLoop.state().aufgaben[0]?.status === "warte_gate", null, { timeout: 15000 });
+  let s = await state();
+  let a = s.aufgaben[0];
+  check(a.plan?.length === 2, `Plan-Phase: 2 Schritte geplant (${(a.plan || []).join(" → ")})`);
+  check(a.zyklen >= 3 && a.zyklen <= 10, `Kontrollierte Zyklen (${a.zyklen}) innerhalb der Stopp-Grenzen`);
+  check(a.kosten > 0, `Kosten-Tracking pro Lauf ($${a.kosten.toFixed(5)})`);
+  const phasen = new Set(s.trace.filter((t) => t.aufgabeId === a.id).map((t) => t.phase));
+  check(["plan", "handeln", "validieren", "gate"].every((p) => phasen.has(p)), `Trace vollständig (${[...phasen].join(", ")})`);
+  check(s.trace.some((t) => t.model?.includes("ollama")), "Model Router: lokal (ollama) gewählt + im Trace sichtbar");
+  const gate = s.gate.find((g) => g.status === "offen");
+  check(!!gate && /watch/i.test(gate.grund), `Watch-Modus: Ergebnis wartet am Human Gate (${gate?.grund})`);
+
+  /* ===== 2) Gate „Ja" → Ergebnis wird als Notiz übernommen + Trust-Ledger ===== */
+  await pg.click('[data-e2e="gate-ja"]');
+  await pg.waitForTimeout(600);
+  s = await state();
+  check(s.aufgaben[0].status === "fertig", "Nach Freigabe: Aufgabe sauber fertig");
+  const db1 = await pg.evaluate(() => JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}"));
+  check((db1.redOs?.notizen || []).some((n) => n.titel.startsWith("Loop: Fasse meine Woche")), "Ergebnis als Notiz übernommen (durch das Verify-Gate)");
+  const ledger = db1.redOs?.trust?.aktionen?.["loop:zusammenfassen"];
+  check(ledger?.laeufe === 1 && ledger?.ok === 1 && ledger?.tier === "watch", `Trust-Ledger verbucht (loop:zusammenfassen, Tier ${ledger?.tier})`);
+  check((db1.redOs?.memory?.langzeit || []).some((f) => f.text.startsWith("RED Loop:")), "Memory: Lauf-Fakt im Langzeit-Gedächtnis");
+
+  /* ===== 3) Kritischer Schritt („löschen") hält IMMER am Gate ===== */
+  await pg.evaluate(() => window.__redLoop.starte("Notizen aufräumen"));
+  await pg.waitForFunction(() => window.__redLoop.state().aufgaben[0]?.status === "warte_gate", null, { timeout: 15000 });
+  s = await state();
+  const kritGate = s.gate.find((g) => g.status === "offen");
+  check(/kritisch/i.test(kritGate?.grund || ""), `Kritischer Schritt hält am Gate (${kritGate?.grund})`);
+  await pg.click('[data-e2e="gate-nein"]');
+  await pg.waitForTimeout(500);
+  s = await state();
+  check(s.aufgaben[0].status === "gestoppt", "Gate-Nein → Aufgabe gestoppt, nichts ausgeführt");
+
+  /* ===== 4) Privat-Leak-Wächter blockiert + Stopp nach 3 Fehlern in Folge ===== */
+  await pg.evaluate(() => window.__redLoop.starte("leak-test bitte"));
+  await pg.waitForFunction(() => ["fehler", "gestoppt"].includes(window.__redLoop.state().aufgaben[0]?.status), null, { timeout: 15000 });
+  s = await state();
+  a = s.aufgaben[0];
+  check(a.status === "fehler" && /Fehler in Folge/.test(a.stoppGrund || ""), `Leak blockiert → ⛔ Stopp (${a.stoppGrund})`);
+  check(s.trace.some((t) => t.aufgabeId === a.id && /Privat-Leak/.test(t.text)), "Trace nennt den Privat-Leak-Wächter");
+  const db2 = await pg.evaluate(() => JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}"));
+  check(!(db2.redOs?.notizen || []).some((n) => /passwort/i.test(n.inhalt || "")), "Leak-Inhalt wurde NIE als Notiz übernommen");
+
+  /* ===== 5) Stopp-Bedingung: Max. Zyklen (einstellbar) greift ===== */
+  await pg.fill('[data-e2e="regel-zyklen"]', "1");
+  await pg.evaluate(() => window.__redLoop.starte("Fasse meine Woche zusammen"));
+  await pg.waitForFunction(() => window.__redLoop.state().aufgaben[0]?.status === "gestoppt", null, { timeout: 15000 });
+  s = await state();
+  check(/Max\. Iterationen/.test(s.aufgaben[0].stoppGrund || ""), `Stopp-Bedingung greift (${s.aufgaben[0].stoppGrund})`);
+  await pg.fill('[data-e2e="regel-zyklen"]', "10");
+
+  /* ===== 6) Not-Aus hält ALLES an ===== */
+  await pg.click('[data-e2e="notaus"]');
+  await pg.waitForTimeout(400);
+  s = await state();
+  check(s.notAus === true, "Not-Aus aktiv");
+  check(await pg.isVisible('[data-e2e="notaus-banner"]'), "Not-Aus-Banner sichtbar");
+  const vorher = s.aufgaben.length;
+  await pg.fill('[data-e2e="loop-ziel"]', "Noch eine Aufgabe");
+  await pg.click('[data-e2e="loop-start"]');
+  await pg.waitForTimeout(400);
+  s = await state();
+  check(s.aufgaben.length === vorher, "Bei Not-Aus startet NICHTS Neues");
+  await pg.click('[data-e2e="notaus-frei"]');
+  await pg.waitForTimeout(300);
+  check((await state()).notAus !== true, "Not-Aus wieder gelöst");
+
+  /* ===== 7) Mobil 390px ===== */
+  await pg.setViewportSize({ width: 390, height: 780 });
+  await pg.waitForTimeout(600);
+  check(await pg.isVisible('[data-e2e="loop-queue"]'), "Mobil (390px): Queue sichtbar");
+  check(await pg.isVisible('[data-e2e="loop-start"]'), "Mobil (390px): Start-Knopf sichtbar");
+
+  check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${fehler.join(" | ")}` : "Keine JS-Exceptions");
+
+  await browser.close();
+  srv.close();
+  console.log(fails ? `\n❌ ${fails} Checks fehlgeschlagen` : "\n🔄 RED Loop OS: alle Checks grün");
+  process.exit(fails ? 1 : 0);
+}
+
+main().catch((e) => { console.error("❌", e); process.exit(2); });

@@ -426,6 +426,66 @@ export interface RedMaxState {
   queue?: RedMaxAufgabe[];
 }
 
+/* 🔄 RED Loop OS — Orchestrierungs-Zentrale (TEAM LOOP): kontrollierte
+ * Agenten-Schleifen (Plan→Handeln→Validieren→Human Gate) mit HARTEN
+ * Stopp-Bedingungen (Iterationen/Zeit/Kosten/Fehlerfolge) und Not-Aus.
+ * Orchestriert NUR Bestehendes (Trust/Ops/Agenten/Memory), doppelt nichts.
+ * Rein lokal unter redOs (Datenpaket-tabu). Additiv/selbstheilend (loopState). */
+export type LoopAufgabeStatus = "offen" | "laufend" | "warte_gate" | "fertig" | "gestoppt" | "fehler";
+export type LoopPhase = "plan" | "handeln" | "validieren" | "gate" | "stopp";
+export type LoopModellWahl = "auto" | "lokal" | "cloud";
+export interface LoopTraceEintrag {
+  id: string;
+  zeit: string;
+  aufgabeId: string;
+  zyklus: number; // Iterations-Nr. innerhalb der Aufgabe
+  phase: LoopPhase;
+  agent?: string; // Agent-Id (Registry)
+  model?: string; // z. B. "ollama/llama3.2" oder "☁️ openai/…"
+  text: string; // was + warum + Ergebnis (Kurzform)
+  ok?: boolean;
+}
+export interface LoopGateAnfrage {
+  id: string;
+  aufgabeId: string;
+  zeit: string;
+  grund: string; // warum das Gate greift (kritisch / Tier watch/queue)
+  vorschlag: string; // was der Loop tun/übernehmen möchte
+  status: "offen" | "ja" | "nein";
+}
+export interface LoopAufgabe {
+  id: string;
+  ziel: string;
+  typ: string; // Aufgabentyp = Trust-Aktions-Id ("loop:<typ>")
+  agent: string; // Agent-Id aus der bestehenden Registry
+  modellWahl?: LoopModellWahl; // manuelle Router-Übersteuerung
+  status: LoopAufgabeStatus;
+  zyklen: number; // gelaufene Iterationen
+  fehlerFolge: number; // Fehler in Folge (Stopp bei 3)
+  plan?: string[]; // Schritt-Titel aus der Plan-Phase
+  schrittIndex?: number; // nächster offener Schritt
+  gateOkIndex?: number; // dieser Schritt wurde am Human Gate freigegeben
+  ergebnis?: string; // Endergebnis (Text-Vorschlag)
+  kosten: number; // geschätzte Kosten dieses Laufs (USD)
+  gestartet?: string; // ISO-Zeit (für das Laufzeit-Limit)
+  beendet?: string;
+  stoppGrund?: string; // warum der Loop endete (Transparenz)
+  zeit: string; // angelegt
+}
+export interface LoopRegeln {
+  maxZyklen: number; // Default 10
+  maxMinuten: number; // Default 15
+  maxKostenUsd: number; // Kosten-Budget pro Lauf (Default 0.5)
+  maxFehlerFolge: number; // Default 3
+}
+export interface LoopState {
+  aufgaben: LoopAufgabe[];
+  trace: LoopTraceEintrag[]; // Cap 200
+  gate: LoopGateAnfrage[]; // Human-Gate-Postfach (Cap 50)
+  regeln?: Partial<LoopRegeln>;
+  notAus?: boolean; // roter Not-Aus: hält ALLE Loops sofort an
+}
+
 /** 🏋️ RED Gym: EIN geloggter Trainingssatz-Block (Übung × Gewicht × Wdh × Sätze). */
 export interface GymLog {
   id: string;
@@ -552,6 +612,10 @@ export interface RedOs {
   /** 🟥 RED MAX (Autonomous AI Development OS): Planner→Build→Verify→Report-Runs.
    * Rein lokal, gate-getrieben. Additiv/selbstheilend (RedMaxService). Datenpaket-tabu. */
   redmax?: RedMaxState;
+  /** 🔄 RED Loop OS (TEAM LOOP): kontrollierte Agenten-Schleifen mit Stopp-
+   * Bedingungen, Human Gate und Not-Aus. Additiv/selbstheilend (LoopEngineService).
+   * Datenpaket-tabu. */
+  loop?: LoopState;
   /** 🔀 RED Git — GitHub-Token/Owner/Repo für echtes Branch→Commit→PR aus dem Browser.
    * Token nur lokal, Datenpaket-tabu (liegt unter redOs). */
   git?: RedGitConfig;

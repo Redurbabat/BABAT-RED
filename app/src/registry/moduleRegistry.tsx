@@ -185,6 +185,7 @@ const RedOps = lazy(() => import("../apps/ai/ops/RedOps").then((m) => ({ default
 const RedMax = lazy(() => import("../apps/ai/redmax/RedMax").then((m) => ({ default: m.RedMax })));
 const RedTrust = lazy(() => import("../apps/ai/trust/RedTrust").then((m) => ({ default: m.RedTrust })));
 const RedConductor = lazy(() => import("../apps/ai/conductor/RedConductor").then((m) => ({ default: m.RedConductor })));
+const RedLoopOs = lazy(() => import("../apps/ai/loop/RedLoopOs").then((m) => ({ default: m.RedLoopOs })));
 const RedOsCockpit = lazy(() => import("../apps/ai/cockpit/RedOsCockpit").then((m) => ({ default: m.RedOsCockpit })));
 const RedSkills = lazy(() => import("../apps/ai/skills/RedSkills").then((m) => ({ default: m.RedSkills })));
 
@@ -316,6 +317,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   redmax: (c) => <RedMax showToast={c.showToast} onNavigate={c.navigate} />,
   trust: (c) => <RedTrust showToast={c.showToast} onNavigate={c.navigate} />,
   conductor: (c) => <RedConductor showToast={c.showToast} onNavigate={c.navigate} />,
+  loop: (c) => <RedLoopOs showToast={c.showToast} onNavigate={c.navigate} />,
   redos: (c) => <RedOsCockpit showToast={c.showToast} onNavigate={c.navigate} />,
   skills: (c) => <RedSkills showToast={c.showToast} onNavigate={c.navigate} />,
   essenz: (c) => <RedMemoryCompression showToast={c.showToast} onNavigate={c.navigate} />,
@@ -400,6 +402,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
   aiauto: (c) => (
     <LernGruppe titel="Autonomie" icon="⚙️" ctx={c} merkKey="aiauto" tabs={[
+      { tab: "loop", label: "Loop OS", icon: "🔄" },
       { tab: "autopilot", label: "Autopilot", icon: "🛸" },
       { tab: "automationen", label: "Automationen", icon: "⚙️" },
       { tab: "conductor", label: "Conductor", icon: "🔁" },

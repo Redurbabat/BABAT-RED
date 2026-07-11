@@ -175,6 +175,7 @@ export type TabId =
   | "ops"
   | "trust"
   | "conductor"
+  | "loop"
   | "redos"
   | "redmax"
   | "skills"

@@ -1,0 +1,66 @@
+# 🔄 LOOP-REPORT — TEAM LOOP / RED Loop OS
+
+> Auftrag: TEAM-LOOP-OS.md (Orchestrierungs-Zentrale). Branch `claude/red-loop-os-endfxg`.
+> Revier laut Auftrag war `src/loop/` + `src/apps/loop-os/` — in DIESEM Repo gilt die
+> OS-Struktur (CLAUDE.md Regel 10): umgesetzt als **`app/src/apps/ai/loop/`** (ai-Domäne),
+> Tab `loop` (AI Council → Autonomie → 🔄 Loop OS). Report liegt in `docs/reports/`
+> (keine neuen Root-Dokus, Regel 10).
+
+## ⚠️ WICHTIGER HINWEIS (aus dem Auftrag, bindend)
+
+Dies ist ein Orchestrierungs-Layer für die App — er steuert Agenten **INNERHALB von
+BABAT RED**. Er ersetzt nicht Claude Code als Entwicklungswerkzeug und bekommt **KEINE
+unbeaufsichtigte Autonomie über das Repo oder echte Nutzerdaten**. Start immer
+beobachtend (watch), Ausbau nur mit bewährter Zuverlässigkeit.
+
+## Komponenten-Status (alle 6 aus dem Diagramm)
+
+| # | Komponente | Status | Umsetzung |
+|---|------------|--------|-----------|
+| 1 | **Loop-Engine** | ✅ | `services/LoopEngineService.ts` — Plan → Handeln → Validieren → Human Gate → nächster Schritt. Harte Stopps: max. Zyklen (10, einstellbar), max. Laufzeit (15 Min), Kosten-Budget/Lauf ($0.50), Stopp nach 3 Fehlern in Folge, Queue leer = sauber fertig (erfindet NIE Aufgaben). Jeder Zyklus im Trace (Cap 200). |
+| 2 | **Model Router** | ✅ | `services/LoopRouterService.ts` — regelbasiert: privat/leicht → lokal (Ollama), schwer → Cloud; manuell übersteuerbar. Lokal nicht erreichbar → sichtbarer ☁️-Fallback. Monats-Budget (RED-Ops-Tier) erschöpft → STOPP statt heimlich zahlen. **Private Aufgaben gehen NIE in die Cloud** (härter als der Fallback). Kein neuer KI-Pfad: nur eine db-Sicht mit umgeschaltetem Provider — der Aufruf läuft weiter über den EINEN Choke-Point `kiChat` (Retry + Ops-Trace gratis). |
+| 3 | **Agent Registry** | ✅ | `services/LoopAgentsService.ts` — KEINE neue Registry: nutzt die bestehenden Agenten (`data/agents.ts` + Nutzer-Anpassungen). Neu ist nur die Berechtigungs-Matrix (lesen/zusammenfassen/planen/notiz): VAULT prüft nur, FORGE baut hier nicht, MINT bucht nie. Agent ohne Notiz-Recht kann kein Ergebnis persistieren. |
+| 4 | **Memory** | ✅ | Kurzzeit = Lauf-Kontext im Prompt (bisherige Ergebnisse); Langzeit = bestehender `MemoryService` (`baueKontext` fließt über `baueSystemPrompt` in jeden Aufruf, `addFakt` nach Übernahme — nur Metadaten). Wissensquelle: BM25-Suche über `redOs.notizen` (Tagebuch/Tresor/Intima liegen dort NICHT). **Annahme dokumentiert:** die im Auftrag genannte „VEGA Knowledge Base (docs/knowledge-base/INDEX.json)" existiert in diesem Repo nicht (stammt aus RED Max) — angebunden ist stattdessen das echte Notiz-Wissen. |
+| 5 | **Validators** | ✅ | Deterministisch VOR jeder Übernahme: leer-Check, Plausibilität (< 20 Zeichen), Duplikat-Erkennung („Schritt brachte nichts Neues"), und IMMER der bestehende **Privat-Leak-Wächter** (RED Trust `verifiziere`). Übernahme läuft komplett durch `mitVerifizierung` (Verify-Gate + Ledger). Fehlschlag → zurück in die Schleife, nach 3× → ⛔. |
+| 6 | **Human Gate** | ✅ | Gate-Postfach mit Ja/Nein. Kritisches (löschen/geld/merge/schema/auth/secrets — `KRITISCH_MUSTER`) hält IMMER: kritische Schritte VOR der Ausführung, kritische Ziele bei der Übernahme. Trust-Stufen = bestehendes `berechneTier` (watch→queue→auto) je Aufgabentyp (`loop:<typ>`); neue Typen starten bei watch, nur `auto` übernimmt selbstständig, Ablehnung senkt die Quote (Tier fällt). |
+
+**UI** (`RedLoopOs.tsx` + `components/LoopPanels.tsx`): Aufgabe eingeben → Live-Zyklen,
+Queue-Ansicht, Live-Trace (Phase/Agent/Modell/Kosten), Human-Gate-Postfach,
+🛑 **Not-Aus** (hält ALLE Loops sofort an, blockiert Neustarts, sichtbares Banner),
+Governance-Panel (Trust-Stufen je Typ, Kosten heute/Monat aus RED Ops, Erfolgsquote,
+Stopp-Regeln einstellbar). Mobile-first geprüft (390 px).
+
+## Getestete Beispiel-Aufgabe (Block 6)
+
+„**Fasse meine Woche zusammen**" im watch-Modus, gegen gemockte Ollama-KI:
+Plan (2 Schritte) → 2× Handeln+Validieren → Ergebnis wartet am Human Gate →
+Freigabe → Notiz „Loop: Fasse meine Woche zusammen" (durch das Verify-Gate) +
+Trust-Ledger `loop:zusammenfassen` (1/1 ok, Tier watch) + Memory-Fakt.
+Loop stoppt sauber, Trace vollständig (plan/handeln/validieren/gate).
+
+## Sicherheits-Checks bestätigt (E2E `tools/e2e/test-loop.mjs`, 24/24 grün)
+
+- ✅ Kein Loop ohne Stopp-Bedingung: max. Zyklen auf 1 gestellt → „Max. Iterationen erreicht (1)".
+- ✅ Human Gate vor Kritischem: Plan-Schritt „Alte Notizen löschen" hält VOR der Ausführung; Nein → gestoppt, nichts ausgeführt.
+- ✅ Privat-Leak-Wächter blockiert IMMER: Antwort mit `passwort:`/`api_key` → 3× abgelehnt → ⛔; Inhalt landet NIE in einer Notiz.
+- ✅ Neue Aufgaben starten bei watch (Gate-Grund nennt die Stufe).
+- ✅ Alles geloggt: Trace enthält Phase, Agent, Modell (💻/☁️), Kosten je Lauf.
+- ✅ Not-Aus: hält an, blockiert neue Starts, lässt sich lösen.
+- ✅ Nichts hart gelöscht, keine Secrets berührt, kein bestehendes Modul verändert (rein additiv; 6-Punkt-Verdrahtung + `sw.js` v150).
+
+Zusätzlich: `tsc -b` ✅ · `oxlint` 0 Funde im Modul ✅ · `vite build` ✅ ·
+Smoke-Suite 38 Tabs + 4 Flows ✅ (inkl. neuem Tab `council/loop`).
+
+## 🧪 Testpunkte für dich (am Handy)
+
+1. AI Council → Autonomie → 🔄 **Loop OS** öffnen (nach Deploy: Seite hart neu laden!).
+2. Aufgabe „Fasse meine Woche zusammen" starten (lokale KI/Ollama oder Cloud-Key nötig) — Zyklen im Live-Trace ansehen.
+3. Im ✋ Gate-Postfach den Vorschlag ansehen → „Ja, freigeben" → Notiz erscheint in Brain → Wissen (Inbox).
+4. 🛑 NOT-AUS drücken → Banner erscheint, nichts startet mehr → wieder lösen.
+5. Governance: Kosten/Trust-Stufen prüfen; Max. Zyklen testweise auf 1 stellen und eine Aufgabe starten → sauberer Stopp.
+
+## Ehrlich offen / bewusst nicht gebaut
+
+- Kein Wall-Clock-Daemon (browser-unmöglich, tab-gebunden — gleiches Muster wie Conductor/RED MAX).
+- Der Loop wendet heute genau EIN Werkzeug an (Notiz schreiben durch das Verify-Gate). Weitere Werkzeuge (z. B. Termine, Aufgaben) sind über die Berechtigungs-Matrix vorbereitet, aber erst mit eigenem Gate-Pfad zu bauen.
+- Trust-Stufe `auto` greift erst nach ≥10 Läufen mit ≥90 % Quote (bestehende RED-Trust-Formel) — vorher entscheidet immer der Nutzer.

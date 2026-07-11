@@ -588,6 +588,24 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   E2E 12/12 (Fake-Mikro piept → echter Detektor feuert → im Test Erkennung aus,
   Aktions-Pfad simuliert); sw.js v130.
 
+- **Session 2026-07-11 „TEAM LOOP — RED Loop OS" (Branch `claude/red-loop-os-endfxg`):**
+  Orchestrierungs-Zentrale nach TEAM-LOOP-OS.md, Doku **`docs/reports/LOOP-REPORT.md`**.
+  Neuer Bereich 🔄 **RED Loop OS** (`apps/ai/loop/`, Tab `loop`, AI Council → Autonomie):
+  `LoopEngineService` (Plan→Handeln→Validieren→Human Gate; HARTE Stopps: maxZyklen 10/
+  maxMinuten 15/Kosten-Budget je Lauf/3 Fehler in Folge/Not-Aus; Trace Cap 200; erfindet
+  NIE eigene Aufgaben) + `LoopRouterService` (Cloud/Lokal regelbasiert; Budget erschöpft →
+  Stopp; **privat geht NIE in die Cloud**; kein neuer KI-Pfad — nur db-Sicht mit
+  umgeschaltetem `kiProvider`, Aufruf bleibt am Choke-Point `kiChat`) + `LoopAgentsService`
+  (bestehende AGENTS + Werkzeug-Berechtigungen; VAULT liest nur). Validierung/Ledger/Tiers =
+  BESTEHENDES RED Trust (`verifiziere`/`mitVerifizierung`/`berechneTier`, Trust-Id
+  `loop:<typ>`); Kosten = RED Ops; Memory = `baueKontext`/`addFakt` + Notizen-BM25 (VEGA-KB
+  aus dem Auftrag existiert hier nicht — Annahme dokumentiert). Kritisches (löschen/geld/
+  merge/auth/secrets) hält IMMER am Gate; einziges Werkzeug ist Notiz-schreiben durchs
+  Verify-Gate. Schema additiv `LoopState` (`redOs.loop`). E2E `tools/e2e/test-loop.mjs`
+  24/24 gegen gemockte Ollama-KI (Beispiel „Fasse meine Woche zusammen" im watch-Modus,
+  Leak-Block, Zyklen-Stopp, Not-Aus); Smoke 38 Tabs grün; sw.js v150. ⚠️ Muster-Lehre:
+  Plan steht in jedem Handeln-Prompt — E2E-KI-Mocks auf die Schritt-Zeile
+  (`Text: <schritt>`) matchen, nicht auf Schritt-Titel irgendwo im Prompt.
 - **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**
   Nutzer-Auftrag: nur RED Lexis bearbeiten, gegen Duolingo/Babbel/Anki/LingQ/
   Language Reactor messen, 4 fehlende Bereiche additiv nachziehen (alle als

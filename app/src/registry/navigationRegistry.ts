@@ -241,6 +241,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "prompts", label: "Prompts", icon: "📚" , versteckt: true },
       { tab: "trust", label: "RED Trust", icon: "🛡" , versteckt: true },
       { tab: "conductor", label: "RED Conductor", icon: "🔁" , versteckt: true },
+      { tab: "loop", label: "RED Loop OS", icon: "🔄" , versteckt: true },
       { tab: "skills", label: "RED Skills", icon: "🧩" , versteckt: true },
     ],
   },

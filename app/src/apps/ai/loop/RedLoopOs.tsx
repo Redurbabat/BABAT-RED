@@ -1,0 +1,219 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useDB } from "../../../hooks/useDB";
+import { dbStore } from "../../../database/store";
+import type { TabId } from "../../../app/redOsSpaces";
+import type { LoopAufgabe, LoopModellWahl } from "../../../database/schema";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import {
+  leseLoop, addAufgabe, beantworteGate, setzeNotAus, findeAufgabe,
+  fuehreAufgabeAus, aufgabenTier, starteAufgabe,
+} from "./services/LoopEngineService";
+import { loopAgenten } from "./services/LoopAgentsService";
+import { TIER_LABEL } from "../trust/services/TrustService";
+import { LoopTracePanel, LoopGovernancePanel } from "./components/LoopPanels";
+
+/* ============================================================
+ * 🔄 RED Loop OS — die Orchestrierungs-Zentrale (TEAM LOOP).
+ * Aufgabe eingeben → kontrollierter Loop (Plan → Handeln → Validieren →
+ * Human Gate) mit harten Stopp-Bedingungen, Live-Trace, Gate-Postfach,
+ * Not-Aus und Governance (Trust-Stufen + Kosten). Steuert Agenten NUR
+ * innerhalb von BABAT RED — keine unbeaufsichtigte Autonomie.
+ * ============================================================ */
+
+const AKZENT = "#8b5cf6";
+
+const STATUS_LABEL: Record<LoopAufgabe["status"], string> = {
+  offen: "🕓 offen", laufend: "🔄 läuft", warte_gate: "✋ wartet auf dich",
+  fertig: "✅ fertig", gestoppt: "⛔ gestoppt", fehler: "💥 Fehler",
+};
+
+export function RedLoopOs({ showToast, onNavigate }: {
+  showToast: (msg: string) => void;
+  onNavigate: (tab: TabId) => void;
+}) {
+  const [db, update] = useDB();
+  const [ziel, setZiel] = useState("");
+  const [agentWahl, setAgentWahl] = useState("pm");
+  const [modellWahl, setModellWahl] = useState<LoopModellWahl>("auto");
+  const laufendeRef = useRef<Set<string>>(new Set());
+
+  const l = leseLoop(db);
+  const agenten = loopAgenten(db);
+  const offeneGates = l.gate.filter((g) => g.status === "offen");
+
+  /* Der Runner: treibt EINE Aufgabe durch die Engine (mit allen Stopps).
+   * Doppelstart-Schutz über laufendeRef; DB-Zugriff immer off-snapshot. */
+  const runner = useCallback(async (id: string) => {
+    if (laufendeRef.current.has(id)) return;
+    laufendeRef.current.add(id);
+    try {
+      await fuehreAufgabeAus({ holeDb: () => dbStore.getSnapshot(), update }, id);
+    } finally {
+      laufendeRef.current.delete(id);
+    }
+  }, [update]);
+
+  const starte = useCallback((z: string, agent = "pm", wahl: LoopModellWahl = "auto"): string => {
+    const { id, mutator } = addAufgabe(z, agent, wahl);
+    update(mutator);
+    void runner(id);
+    return id;
+  }, [update, runner]);
+
+  const starteAusFeld = () => {
+    if (!ziel.trim()) return;
+    if (leseLoop(dbStore.getSnapshot()).notAus) { showToast("⛔ Not-Aus aktiv — erst freigeben."); return; }
+    starte(ziel.trim(), agentWahl, modellWahl);
+    setZiel("");
+    showToast("🔄 Loop gestartet.");
+  };
+
+  const antworteGate = useCallback((gateId: string, ja: boolean) => {
+    const g = leseLoop(dbStore.getSnapshot()).gate.find((x) => x.id === gateId);
+    update(beantworteGate(gateId, ja));
+    if (ja && g) {
+      const a = findeAufgabe(dbStore.getSnapshot(), g.aufgabeId);
+      if (a?.status === "laufend") void runner(a.id); // Schritt freigegeben → weiterlaufen
+    }
+  }, [update, runner]);
+
+  /* Debug-Handle für E2E (Muster __redRecall/__uniGraph). */
+  useEffect(() => {
+    const w = window as unknown as { __redLoop?: unknown };
+    w.__redLoop = {
+      starte,
+      state: () => leseLoop(dbStore.getSnapshot()),
+      gate: antworteGate,
+      notAus: (an: boolean) => update(setzeNotAus(an)),
+    };
+    return () => { delete w.__redLoop; };
+  }, [starte, antworteGate, update]);
+
+  return (
+    <div style={{ position: "relative", minHeight: "60vh" }}>
+      <AuroraBackground accent={AKZENT} />
+      <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: 24 }}>🔄 RED Loop OS</h1>
+            <div style={{ fontSize: 12.5, opacity: 0.65 }}>
+              Kontrollierte Agenten-Loops: Plan → Handeln → Validieren → Human Gate. Harte Stopp-Bedingungen, alles im Trace.
+            </div>
+          </div>
+          {l.notAus ? (
+            <button className="wow-btn" data-e2e="notaus-frei" style={{ fontWeight: 700 }} onClick={() => { update(setzeNotAus(false)); showToast("Loops wieder freigegeben."); }}>
+              ✅ Not-Aus lösen
+            </button>
+          ) : (
+            <button className="wow-btn" data-e2e="notaus" style={{ fontWeight: 800, background: "rgba(239,68,68,0.25)", border: "1px solid rgba(239,68,68,0.6)" }}
+              onClick={() => { update(setzeNotAus(true)); showToast("⛔ Not-Aus — alle Loops angehalten."); }}>
+              🛑 NOT-AUS
+            </button>
+          )}
+        </div>
+
+        {l.notAus && (
+          <div className="wow-card" style={{ padding: 12, marginBottom: 12, border: "1px solid rgba(239,68,68,0.5)", fontSize: 13 }} data-e2e="notaus-banner">
+            ⛔ <b>Not-Aus aktiv.</b> Alle Loops sind angehalten; neue starten nicht, bis du sie wieder freigibst.
+          </div>
+        )}
+
+        {/* Aufgabe eingeben → Loop startet */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ fontWeight: 700, marginBottom: 8 }}>Neue Aufgabe</div>
+          <input value={ziel} onChange={(e) => setZiel(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") starteAusFeld(); }}
+            placeholder="z. B. Fasse meine Woche zusammen" data-e2e="loop-ziel" autoComplete="off"
+            style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 10, color: "inherit", padding: "10px 12px", fontSize: 14 }} />
+          <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <select value={agentWahl} onChange={(e) => setAgentWahl(e.target.value)} aria-label="Agent"
+              style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "inherit", padding: "6px 8px", fontSize: 12.5 }}>
+              {agenten.map((e) => <option key={e.agent.id} value={e.agent.id}>{e.agent.emoji} {e.agent.name} — {e.werkzeuge.join("/")}</option>)}
+            </select>
+            <select value={modellWahl} onChange={(e) => setModellWahl(e.target.value as LoopModellWahl)} aria-label="Modell-Routing"
+              style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "inherit", padding: "6px 8px", fontSize: 12.5 }}>
+              <option value="auto">🧭 Router: automatisch</option>
+              <option value="lokal">💻 nur lokal (Ollama)</option>
+              <option value="cloud">☁️ Cloud</option>
+            </select>
+            <button className="wow-btn primary" data-e2e="loop-start" style={{ fontWeight: 700 }} onClick={starteAusFeld}>▶ Loop starten</button>
+          </div>
+          <div style={{ fontSize: 11, opacity: 0.5, marginTop: 6 }}>
+            Neue Aufgabentypen starten bei 👀 Watch — Übernahme nur nach deiner Freigabe. Kritisches (Löschen/Geld/Merge/Auth) hält IMMER am Gate.
+          </div>
+        </div>
+
+        {/* Human-Gate-Postfach */}
+        {offeneGates.length > 0 && (
+          <div className="wow-card" style={{ padding: 14, marginBottom: 12, border: `1px solid ${AKZENT}66` }} data-e2e="gate-postfach">
+            <div style={{ fontWeight: 700, marginBottom: 8 }}>✋ Human Gate — du entscheidest ({offeneGates.length})</div>
+            {offeneGates.map((g) => {
+              const a = l.aufgaben.find((x) => x.id === g.aufgabeId);
+              return (
+                <div key={g.id} style={{ padding: "8px 10px", borderRadius: 10, background: "rgba(255,255,255,0.04)", marginBottom: 6 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600 }}>{a?.ziel || g.aufgabeId}</div>
+                  <div style={{ fontSize: 12, opacity: 0.7, margin: "2px 0 6px" }}>{g.grund}</div>
+                  {g.vorschlag && <details style={{ fontSize: 12, opacity: 0.8, marginBottom: 6 }}><summary style={{ cursor: "pointer" }}>Vorschlag ansehen</summary><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: "6px 0 0" }}>{g.vorschlag}</pre></details>}
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button className="wow-btn primary" data-e2e="gate-ja" style={{ fontSize: 12.5 }} onClick={() => antworteGate(g.id, true)}>✅ Ja, freigeben</button>
+                    <button className="wow-btn" data-e2e="gate-nein" style={{ fontSize: 12.5 }} onClick={() => antworteGate(g.id, false)}>❌ Nein</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Queue */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="loop-queue">
+          <div style={{ fontWeight: 700, marginBottom: 8 }}>Queue</div>
+          {l.aufgaben.length === 0 && (
+            <div style={{ fontSize: 12.5, opacity: 0.55 }}>Leer — gib oben eine Aufgabe ein. Der Loop erfindet nie eigene Aufgaben.</div>
+          )}
+          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+            {l.aufgaben.slice(0, 14).map((a) => (
+              <div key={a.id} style={{ padding: "7px 10px", borderRadius: 10, background: "rgba(255,255,255,0.04)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, overflowWrap: "anywhere" }}>{a.ziel}</span>
+                  <span style={{ display: "flex", gap: 6, alignItems: "center", flexShrink: 0 }}>
+                    <span className="wow-chip" style={{ fontSize: 11 }}>{a.agent}</span>
+                    <span className="wow-chip" style={{ fontSize: 11 }}>{TIER_LABEL[aufgabenTier(db, a.typ)].split(" ")[0]} {a.typ}</span>
+                    <span style={{ fontSize: 12 }}>{STATUS_LABEL[a.status]}</span>
+                    {a.status === "offen" && !l.notAus && (
+                      <button className="wow-chip" style={{ fontSize: 11.5, cursor: "pointer" }} onClick={() => { update(starteAufgabe(a.id)); void runner(a.id); }}>▶ Start</button>
+                    )}
+                  </span>
+                </div>
+                <div style={{ fontSize: 11, opacity: 0.55, marginTop: 2 }}>
+                  {a.zyklen} Zyklen · ${a.kosten.toFixed(4)}{a.stoppGrund ? ` · ${a.stoppGrund}` : ""}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Live-Trace */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ fontWeight: 700, marginBottom: 8 }}>Live-Trace</div>
+          <LoopTracePanel trace={l.trace} />
+        </div>
+
+        {/* Governance */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 8 }}>
+            <div style={{ fontWeight: 700 }}>Governance</div>
+            <span style={{ display: "flex", gap: 8 }}>
+              <button className="wow-chip" style={{ fontSize: 12 }} onClick={() => onNavigate("trust")}>🛡 Trust-Ledger →</button>
+              <button className="wow-chip" style={{ fontSize: 12 }} onClick={() => onNavigate("ops")}>⚙️ Ops →</button>
+            </span>
+          </div>
+          <LoopGovernancePanel db={db} update={update} />
+        </div>
+
+        <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 14 }}>
+          RED Loop OS orchestriert Agenten INNERHALB von BABAT RED — keine unbeaufsichtigte Kontrolle über Repo oder echte Daten.
+          Start immer beobachtend (Watch), autonomer nur mit bewährter Zuverlässigkeit.
+        </div>
+      </div>
+    </div>
+  );
+}
