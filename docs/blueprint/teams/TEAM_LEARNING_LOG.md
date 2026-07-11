@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 223
+## Zähler: 224
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -228,3 +228,4 @@
 221. TL-W48 · A11Y · AlphabetTrainer: Hawar-Buchstabe + Kurmancî-Beispielwort mit lang="ku" (Kurmancî-only-Bereich) → korrekte Screenreader-Aussprache
 222. TL-W48 · A11Y · MinimalPaare: Kurmancî-Wort-Optionsbuttons mit lang="ku" → Hörpaare werden korrekt vorgelesen
 223. TL-W49 · A11Y · RedReader: kompletter Lesetext-Container + Vorschau-Wort-Chips mit lang={richtung} (ku/de) → Screenreader/Vorlese-Funktion sprechen den Lesetext in der richtigen Sprache
+224. TL-W50 · ROBUSTHEIT · SchuleNoten: Noteneingabe akzeptierte jeden Zahlenwert → Fehleingabe („55" statt „5.5") verfälschte dauerhaft den Fach-Schnitt; jetzt Bereichsprüfung 1–6 (Toast) + min/max am Feld
