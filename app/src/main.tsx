@@ -10,6 +10,7 @@ import { immersionStufe, setzeImmersionStufe } from './settings/immersion'
 import { sichereHeuteAutomatisch } from './settings/autoBackup'
 import { starteCloudAutoSync } from './apps/settings/cloud/services/autoSync'
 import { ueberwacheSwUpdate } from './settings/swUpdate'
+import { starteWebVitals } from './settings/webVitals'
 import App from './app/App.tsx'
 
 applyLook() // gespeicherten RED-Look sofort am <html> setzen (vor erstem Paint)
@@ -19,6 +20,7 @@ starteAdaptiveUi()
 if (immersionStufe() >= 3) setzeImmersionStufe(immersionStufe())
 void sichereHeuteAutomatisch()
 starteCloudAutoSync() // ☁️ E2E-Auto-Sync app-weit (Betreiber-Freigabe 2026-07-10)
+starteWebVitals() // Scout S-009: LCP/INP/CLS lokal messen (keine Telemetrie)
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

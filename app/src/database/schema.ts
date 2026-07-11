@@ -255,6 +255,9 @@ export interface MemoryFakt {
   id: string;
   text: string;
   zeit: string;
+  /** Herkunft/Art (welle38, additiv): "redmax" = von RED-MAX-Runs geschrieben. Ersetzt das
+   * brüchige Filtern über text.startsWith("RED MAX") — Alt-Fakten ohne Feld bleiben gültig. */
+  art?: "redmax" | "nutzer";
 }
 
 export interface RedMemory {
@@ -398,6 +401,7 @@ export interface RedMaxRatUrteil {
   icon: string;
   ampel: "gruen" | "gelb" | "rot";
   urteil: string; // Kurz-Einschätzung des Agenten
+  revidiert?: boolean; // welle38: 2. Beratungsrunde — Rat sah einen 🔴-Einwand und nahm erneut Stellung
 }
 export interface RedMaxRun {
   id: string;

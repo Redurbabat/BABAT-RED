@@ -23,8 +23,21 @@ export function lesePersoenlichkeit(db: DB): KiPersoenlichkeit {
   return { ...STANDARD_PERSOENLICHKEIT, ...(db.redOs?.persoenlichkeit || {}) };
 }
 
+/* Längen-Kappe: die Freitexte fließen in JEDEN System-Prompt (persoenlichkeitPrompt) —
+ * ohne Kappe bläht ein versehentlich eingefügter langer Text jede KI-Anfrage auf. */
+const MAX_FREITEXT = 300;
+
 export function speicherePersoenlichkeit(p: KiPersoenlichkeit) {
-  return (db: DB) => { ros(db).persoenlichkeit = p; };
+  return (db: DB) => {
+    ros(db).persoenlichkeit = {
+      ...p,
+      anrede: p.anrede.trim().slice(0, 60),
+      begruessung: p.begruessung.trim().slice(0, MAX_FREITEXT),
+      denkweise: p.denkweise.trim().slice(0, MAX_FREITEXT),
+      werte: p.werte.trim().slice(0, MAX_FREITEXT),
+      humor: Math.max(0, Math.min(100, Math.round(p.humor))),
+    };
+  };
 }
 
 const TON_TEXT: Record<KiPersoenlichkeit["ton"], string> = {

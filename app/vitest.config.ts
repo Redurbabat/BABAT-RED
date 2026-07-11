@@ -1,10 +1,12 @@
 import { defineConfig } from "vitest/config";
 
-/* Unit-Tests (DEPENDENCIES-AUFTRAG): reine Logik in node — der localStorage-
- * Shim in vitest.setup.ts deckt Module ab, die den DBStore transitiv importieren. */
+/* Scout-Umsetzung S-197/S-199: Unit-Test-Ebene für die deterministischen
+ * Services. happy-dom liefert localStorage & Co., damit Module importierbar
+ * sind, die den dbStore in der Import-Kette haben. Läuft mit `npm test`. */
 export default defineConfig({
   test: {
-    environment: "node",
-    setupFiles: ["./vitest.setup.ts"],
+    environment: "happy-dom",
+    /* Beide Konventionen: scout legt Tests in __tests__/, welle38 neben den Service. */
+    include: ["src/**/__tests__/**/*.test.ts", "src/**/*.test.ts"],
   },
 });

@@ -18,11 +18,15 @@ export function merkeEreignis(text: string, quelle: string) {
   };
 }
 
-export function addFakt(text: string) {
+/* Kappe wie kurzzeit (200) / mittelfristig (26): ohne sie wächst langzeit unbegrenzt —
+ * allein jeder RED-MAX-Run schreibt einen Fakt. Älteste fliegen zuerst raus. */
+const LANGZEIT_MAX = 300;
+
+export function addFakt(text: string, art?: MemoryFakt["art"]) {
   return (db: DB) => {
     const m = ros(db).memory;
-    const fakt: MemoryFakt = { id: uid(), text: text.trim(), zeit: new Date().toISOString() };
-    m.langzeit = [...m.langzeit, fakt];
+    const fakt: MemoryFakt = { id: uid(), text: text.trim(), zeit: new Date().toISOString(), ...(art ? { art } : {}) };
+    m.langzeit = [...m.langzeit, fakt].slice(-LANGZEIT_MAX);
   };
 }
 
@@ -41,15 +45,16 @@ export function baueWochenZusammenfassung(db: DB): string {
   const ein = eintraege.filter((e) => e.typ === "ein").reduce((s, e) => s + e.betrag, 0);
   const aus = eintraege.filter((e) => e.typ === "aus").reduce((s, e) => s + e.betrag, 0);
   const gwh = db.gewohnheiten || [];
-  const gwhQuote = gwh.length
-    ? Math.round((gwh.filter((g) => (g.checks || []).includes(heute)).length / gwh.length) * 100)
-    : 0;
+  // "keine Gewohnheiten angelegt" ≠ "0 % erledigt" — der Text soll das unterscheiden.
+  const gwhText = gwh.length
+    ? `${Math.round((gwh.filter((g) => (g.checks || []).includes(heute)).length / gwh.length) * 100)}%`
+    : "keine angelegt";
   const karten = (db.flashcards || []).filter((k) => (k.srsWdh ?? 0) > 0).length;
   const notizen = leseRedOs(db).notizen.filter((n) => !n.vorlage).length;
   const offeneHa = (db.hausaufgaben || []).filter((h) => !h.done).length;
   return (
     `Monatsbilanz bisher: ${Math.round(ein - aus)} CHF. ` +
-    `Gewohnheiten heute: ${gwhQuote}%. Karten im Training: ${karten}. ` +
+    `Gewohnheiten heute: ${gwhText}. Karten im Training: ${karten}. ` +
     `Wissens-Notizen: ${notizen}. Offene Hausaufgaben: ${offeneHa}.`
   );
 }

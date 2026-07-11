@@ -52,11 +52,18 @@ export function leseTrust(db: DB): TrustState {
   return leseRedOs(db).trust ?? { aktionen: {}, ereignisse: [] };
 }
 
+/* Benannte Schwellen statt nackter Literale — die Werte steuern, ab wann eine Aktion
+ * automatisch übernehmen darf, und sollen beim Tuning auffindbar/nachvollziehbar sein. */
+export const AUTO_TIER_MIN_LAEUFE = 10;
+export const AUTO_TIER_MIN_RATE = 0.9;
+export const QUEUE_TIER_MIN_LAEUFE = 3;
+export const QUEUE_TIER_MIN_RATE = 0.7;
+
 /** Report-Lifecycle: watch → queue → auto (steigt mit Trefferquote, fällt bei Drift). */
 export function berechneTier(laeufe: number, ok: number): TrustTier {
   const rate = laeufe ? ok / laeufe : 0;
-  if (laeufe >= 10 && rate >= 0.9) return "auto";
-  if (laeufe >= 3 && rate >= 0.7) return "queue";
+  if (laeufe >= AUTO_TIER_MIN_LAEUFE && rate >= AUTO_TIER_MIN_RATE) return "auto";
+  if (laeufe >= QUEUE_TIER_MIN_LAEUFE && rate >= QUEUE_TIER_MIN_RATE) return "queue";
   return "watch";
 }
 

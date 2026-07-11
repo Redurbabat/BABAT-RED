@@ -26,10 +26,16 @@ export const AKTIONEN: { id: KiAktion; label: string; icon: string; erzeugtCode:
   { id: "tests", label: "Tests entwerfen", icon: "🧪", erzeugtCode: true },
 ];
 
-/** Ersten Codeblock aus einer Antwort ziehen (```lang … ```). */
+/** GRÖSSTEN Codeblock aus einer Antwort ziehen (```lang … ```).
+ * Nicht den ersten: die Prompts verlangen „Stichpunkte, DANN die komplette Datei" —
+ * enthält ein Stichpunkt ein kleines Inline-Beispiel, wäre der erste Block das
+ * Beispiel und die eigentliche Datei würde still verworfen. Der größte Block ist
+ * praktisch immer die komplette Datei. */
 export function extrahiereCode(antwort: string): string | null {
-  const m = antwort.match(/```[a-zA-Z0-9_+-]*\n([\s\S]*?)```/);
-  return m ? m[1].replace(/\n+$/, "\n") : null;
+  const bloecke = [...antwort.matchAll(/```[a-zA-Z0-9_+-]*\n([\s\S]*?)```/g)].map((m) => m[1]);
+  if (!bloecke.length) return null;
+  const groesster = bloecke.reduce((a, b) => (b.length > a.length ? b : a));
+  return groesster.replace(/\n+$/, "\n");
 }
 
 const ANWEISUNG: Record<KiAktion, (pfad: string) => string> = {
@@ -45,6 +51,11 @@ const ANWEISUNG: Record<KiAktion, (pfad: string) => string> = {
     "Entwirf sinnvolle Unit-Tests für diesen Code. Gib eine kurze Erklärung, DANN eine komplette Testdatei in EINEM Codeblock (Framework passend zur Sprache).",
 };
 
+/* Grober Kontext-Schutz: ~4 Zeichen/Token ⇒ 240k Zeichen ≈ 60k Tokens — mehr sprengt
+ * bei den meisten Modellen das Fenster, und eine ABGESCHNITTENE Datei zu „verbessern"
+ * würde eine kaputte, unvollständige Datei zurückliefern. Lieber ehrlich ablehnen. */
+const MAX_CODE_ZEICHEN = 240_000;
+
 export async function entwicklerAktion(
   db: DB,
   aktion: KiAktion,
@@ -52,6 +63,9 @@ export async function entwicklerAktion(
   code: string,
   onToken?: (bisher: string) => void,
 ): Promise<KiErgebnis> {
+  if (code.length > MAX_CODE_ZEICHEN) {
+    throw new Error(`Datei zu groß für die Developer-KI (${Math.round(code.length / 1000)}k Zeichen, Limit ${MAX_CODE_ZEICHEN / 1000}k) — bitte Datei splitten (REGEL 10: jede Datei eine Aufgabe).`);
+  }
   const system =
     "Du bist RED Code, ein erfahrener Software-Entwickler und Mitentwickler in BABAT RED. Antworte praezise auf Deutsch. Wenn du Code lieferst, IMMER die KOMPLETTE Datei in EINEM Codeblock, niemals mit Auslassungen (kein ...).";
   const user = `${ANWEISUNG[aktion](pfad)}\n\nDatei: ${pfad}\n\n\`\`\`\n${code}\n\`\`\``;

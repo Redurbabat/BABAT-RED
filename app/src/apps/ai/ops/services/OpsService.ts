@@ -12,13 +12,16 @@ export type { OpsState, OpsEintrag, BudgetTier };
  * Liegt unter redOs → automatisch Datenpaket-tabu (Keys/Traces verlassen nie das Gerät).
  * ============================================================ */
 
-/** Report-Budget-Tiers (Monatsbudget in USD). */
+/** Report-Budget-Tiers (Monatsbudget in USD). Die drei Beträge sind KEINE RED-Rechnung,
+ * sondern 1:1 aus dem Kostenmodell des Nutzer-Reports „RED Max Research Report"
+ * übernommen (docs/reports/; Übersetzung in docs/architecture/RED_MAX_ARCHITECTURE.md). */
 export const BUDGET_TIERS: Record<BudgetTier, { label: string; monat: number }> = {
   hobby: { label: "Hobby", monat: 91 },
   startup: { label: "Startup", monat: 281 },
   production: { label: "Production", monat: 960 },
 };
 
+/** Max. Einträge im Ops-Log — ältere fliegen raus (localStorage-Budget). */
 const CAP = 100;
 
 /** Grobe, provider-neutrale Token-Schätzung (~4 Zeichen/Token). */
@@ -70,6 +73,9 @@ export interface OpsAuswertung {
   gesamt: number;
   heuteKosten: number;
   monatKosten: number;
+  /** Rollierende letzte 30 Tage — der Kalendermonat allein täuscht am Monatsanfang
+   * („am 1. sieht alles nach 0 aus"), das Rolling-Fenster zeigt die echte Rate. */
+  tage30Kosten: number;
   monatTokens: number;
   proProvider: { name: string; kosten: number; anzahl: number }[];
   proAgent: { name: string; kosten: number; anzahl: number }[];
@@ -80,19 +86,21 @@ export function werteOpsAus(db: DB, heute: Date = new Date()): OpsAuswertung {
   const o = leseOps(db);
   const heuteStr = iso(heute);
   const monatStr = heuteStr.slice(0, 7);
-  let heuteKosten = 0, monatKosten = 0, monatTokens = 0, fehler = 0;
+  const vor30 = iso(new Date(heute.getTime() - 30 * 24 * 60 * 60 * 1000));
+  let heuteKosten = 0, monatKosten = 0, tage30Kosten = 0, monatTokens = 0, fehler = 0;
   const prov = new Map<string, { kosten: number; anzahl: number }>();
   const ag = new Map<string, { kosten: number; anzahl: number }>();
   for (const e of o.log) {
     const tag = (e.zeit || "").slice(0, 10);
     if (tag === heuteStr) heuteKosten += e.kosten;
     if (tag.slice(0, 7) === monatStr) { monatKosten += e.kosten; monatTokens += e.tokensIn + e.tokensOut; }
+    if (tag >= vor30) tage30Kosten += e.kosten;
     if (!e.ok) fehler += 1;
     const p = prov.get(e.provider) || { kosten: 0, anzahl: 0 }; p.kosten += e.kosten; p.anzahl += 1; prov.set(e.provider, p);
     const aName = e.agent || "—"; const a = ag.get(aName) || { kosten: 0, anzahl: 0 }; a.kosten += e.kosten; a.anzahl += 1; ag.set(aName, a);
   }
   return {
-    gesamt: o.log.length, heuteKosten, monatKosten, monatTokens, fehler,
+    gesamt: o.log.length, heuteKosten, monatKosten, tage30Kosten, monatTokens, fehler,
     proProvider: [...prov.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.kosten - a.kosten),
     proAgent: [...ag.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.kosten - a.kosten),
   };

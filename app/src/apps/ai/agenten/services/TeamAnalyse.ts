@@ -44,6 +44,10 @@ export function teamBefund(db: DB): Record<string, AgentBefund> {
       text: "Bereit für Texte, Nachrichten & Sprachen",
       dringlich: false, bereich: "lexis",
     },
+    reber: {
+      text: "Sprachbegleiter für Kurmancî — Wörter, Training & Kultur",
+      dringlich: false, bereich: "lexis",
+    },
     research: {
       text: `${s.wissen.notizen} Notizen als Wissensquelle`,
       dringlich: false, bereich: "knowledge",

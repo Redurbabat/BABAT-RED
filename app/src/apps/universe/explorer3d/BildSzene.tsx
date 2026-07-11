@@ -198,6 +198,9 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
           else if (e.key === "Escape") setPickId(null);
         }}
         style={{ position: "relative", width: "100%", borderRadius: 16, overflow: "hidden", border: `1px solid ${akzent}44`, background: "#070a12", outline: "none" }}>
+        {/* ⚠️ Bewusst OHNE sanitizeHtml: buehne/bildSvg sind SELBST GEZEICHNETE,
+         * statische SVG-Strings aus dem eigenen Quellcode (kein Nutzer-/KI-Input);
+         * die enge Sanitizer-Allowlist (nur Inline-Tags) würde die SVGs zerstören. */}
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}
           dangerouslySetInnerHTML={{ __html: buehne }} />
