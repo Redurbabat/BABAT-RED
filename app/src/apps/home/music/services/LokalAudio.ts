@@ -56,6 +56,16 @@ export async function importiereAudio(file: File): Promise<LokalTitel> {
   return { id, name: wert.name, groesse: wert.groesse, zeit: wert.zeit };
 }
 
+/** Block E #105: eigene AUFNAHME als Titel speichern (landet in der Bibliothek
+ * und ist damit sofort im Player/Fokus-Mixer nutzbar). */
+export async function speichereBlob(name: string, blob: Blob): Promise<LokalTitel> {
+  if (blob.size > MAX_AUDIO_BYTES) throw new Error("Aufnahme zu groß.");
+  const id = `la_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  const wert: Gespeichert = { name, blob, groesse: blob.size, zeit: new Date().toISOString() };
+  await tx("readwrite", (s) => s.put(wert, id));
+  return { id, name, groesse: blob.size, zeit: wert.zeit };
+}
+
 /** Alle Titel (ohne Blobs — nur Metadaten, neueste zuerst). */
 export async function listeTitel(): Promise<LokalTitel[]> {
   const [keys, werte] = await Promise.all([

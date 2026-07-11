@@ -78,3 +78,19 @@ export function setzeNachtLeiser(an: boolean) {
 export function nachtFaktor(stunde: number): number {
   return stunde >= 21 || stunde < 7 ? 0.7 : 1;
 }
+
+/* ===== MEGA-500 Block E — Vogel-Fundliste (#110, Kappe 100) ===== */
+export function addVogelFund(typ: string, konfidenz: number, tipp?: string, notiz?: string) {
+  return (db: DB) => {
+    const m = musicState(db);
+    if (!m.vogelFunde) m.vogelFunde = [];
+    m.vogelFunde.unshift({ zeit: new Date().toISOString(), typ, konfidenz: Math.round(konfidenz * 100) / 100, tipp, notiz });
+    if (m.vogelFunde.length > 100) m.vogelFunde.length = 100;
+  };
+}
+export function loescheVogelFund(zeit: string) {
+  return (db: DB) => {
+    const m = musicState(db);
+    m.vogelFunde = (m.vogelFunde ?? []).filter((f) => f.zeit !== zeit);
+  };
+}

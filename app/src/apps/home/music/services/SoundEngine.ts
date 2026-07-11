@@ -330,6 +330,17 @@ export function mikroAnalyser(): AnalyserNode | null {
   return mikroAnalyserNode;
 }
 
+/** MEGA-500 Block E: der rohe Mikro-Stream für die AUFNAHME (MediaRecorder).
+ * Nur nach explizitem mikrofonAn() vorhanden; Aufnahme immer sichtbar im UI. */
+export function mikroMediaStream(): MediaStream | null {
+  return mikroStream;
+}
+
+/** Block E: Sample-Rate des Audio-Kontexts (für Hz-genaue Spektral-Merkmale). */
+export function kontextSampleRate(): number {
+  return ctx?.sampleRate ?? 48000;
+}
+
 export async function mikrofonAn(): Promise<boolean> {
   if (status.mikro) return true;
   try {
