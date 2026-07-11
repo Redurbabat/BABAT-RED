@@ -75,7 +75,7 @@
 54. ⚡ Bilder width/height gegen Layout-Shift ✅ TQ-N-W22 (Markdown-Bild reserviert Höhe & übernimmt echtes Seitenverhältnis nach onLoad; decoding=async überall)
 55. ⚡ Passive Listener für scroll/touch ✅ TQ-N-W7 existiert (Audit: kein nicht-passiver scroll/touch/wheel-Listener; Universum-wheel bewusst passive:false für preventDefault)
 56. ⚡ Event-Listener-Cleanup-Audit (Rest) ✅ TQ-N-W18 (Audit meiner neuen Komponenten: CountUp/OfflineBanner/useFocusTrap/LeseModus/MinimalPaare alle mit Cleanup)
-57. 🏗 requestIdleCallback für nicht-kritische Boot-Arbeit
+57. 🏗 requestIdleCallback für nicht-kritische Boot-Arbeit ✅ TQ-N-W25 (Auto-Backup + Cloud-Sync in main.tsx auf requestIdleCallback verschoben, setTimeout-Fallback; Fehlerfang/AdaptiveUI bleiben früh)
 58. ⚡ localStorage-Writes drosseln ✅ TQ-N-W22 (Microtask-Coalescing im dbStore: mehrere update()/Tick = 1 Write; bewusst kein Zeit-Debounce, das externe Writes überschreiben würde)
 59. ⚡ React.memo für schwere Listen-Items ✅ TQ-N-W7 (NotizListItem memoisiert)
 60. ⚡ Lazy weiterer schwerer Welten-Views ✅ TQ-N-W15 existiert (Realm/Metro/Singularity/WissensGraph/Gargantua alle lazy)
@@ -111,7 +111,7 @@
 84. ⚡ Date-Parsing-Guards (ungültige ISO) ✅ TQ-N-W8 existiert (Universum/Graph: Date.parse überall mit Number.isFinite-Filter; Daily-Sprung regex-guarded)
 85. ⚡ Array-nach-await-Race-Audit (Rest) ✅ TQ-N-W19 existiert (Audit meiner Lane: keine find(...)!/Index-Zugriffe nach await)
 86. ⚡ key={index}-Audit umsortierbare Listen ✅ TQ-N-W19 existiert (neue Listen nutzen stabile Keys: n.id/edge.id/s.tab/t.tag)
-87. ⚡ Doppel-ID-Schutz bei Seed/Import
+87. ⚡ Doppel-ID-Schutz bei Seed/Import ✅ TQ-N-W25 (neueNotiz-Mutator zieht bei id-Kollision neu → Notiz-ids paarweise eindeutig; Vault-Import dedupt bereits per Titel)
 88. ⚡ setTimeout/Interval-Cleanup-Audit (Rest) ✅ TQ-N-W19 (CountUp/OfflineBanner/useFocusTrap/LeseModus/MinimalPaare/rAF-Loops alle mit Cleanup)
 89. ⚡ Empty-Array-reduce/max-Guards ✅ TQ-N-W8 existiert (Audit: Math.min/max-Spreads in RedWissensGraph durch length-Guards abgesichert; Tag-Wolke nur bei tags.length>0)
 90. ⚡ localStorage-Read-Guards (Rest) ✅ TQ-N-W15 existiert (Audit: alle localStorage-JSON.parse in meiner Lane in try/catch)

@@ -189,7 +189,21 @@ export function neueNotiz(titel: string, ordner: WissenOrdner = "inbox", inhalt 
     erstellt: jetzt(),
     geaendert: jetzt(),
   };
-  return { notiz, mutator: (db: DB) => { ros(db).notizen = [notiz, ...ros(db).notizen]; emit("notiz.neu", notiz.titel); } };
+  return {
+    notiz,
+    mutator: (db: DB) => {
+      const liste = ros(db).notizen;
+      // neu #87: Doppel-ID-Schutz — bei einer (seltenen) uid()-Kollision oder
+      // beim Anlegen mehrerer Notizen im selben Millisekunden-Fenster eine neue
+      // ID ziehen, damit zwei Notizen NIE dieselbe id teilen (bricht sonst
+      // Edit/Löschen, das über die id matcht).
+      if (liste.some((n) => n.id === notiz.id)) {
+        do { notiz.id = uid(); } while (liste.some((n) => n.id === notiz.id));
+      }
+      ros(db).notizen = [notiz, ...liste];
+      emit("notiz.neu", notiz.titel);
+    },
+  };
 }
 
 export function updateNotiz(id: string, patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit" | "vorlage">>) {

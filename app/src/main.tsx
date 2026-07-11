@@ -13,11 +13,24 @@ import App from './app/App.tsx'
 
 applyLook() // gespeicherten RED-Look sofort am <html> setzen (vor erstem Paint)
 
-installiereFehlerFang()
-starteAdaptiveUi()
+installiereFehlerFang() // muss früh laufen — fängt Boot-Fehler ab
+starteAdaptiveUi() // setzt data-tageszeit vor Paint (kein Farb-Flash)
 if (immersionStufe() >= 3) setzeImmersionStufe(immersionStufe())
-void sichereHeuteAutomatisch()
-starteCloudAutoSync() // ☁️ E2E-Auto-Sync app-weit (Betreiber-Freigabe 2026-07-10)
+
+// neu #57: nicht-kritische Boot-Arbeit auf den Leerlauf verschieben, damit sie
+// nicht mit dem ersten Paint / der Interaktivität konkurriert. Das tägliche
+// Backup und der Cloud-Sync sind nicht sichtbar und dürfen ein paar hundert ms
+// später starten. Fallback auf setTimeout, wo requestIdleCallback fehlt (Safari).
+const imLeerlauf = (fn: () => void) => {
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback
+  if (ric) ric(fn, { timeout: 3000 })
+  else setTimeout(fn, 600)
+}
+imLeerlauf(() => {
+  void sichereHeuteAutomatisch()
+  starteCloudAutoSync() // ☁️ E2E-Auto-Sync app-weit (Betreiber-Freigabe 2026-07-10)
+})
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
