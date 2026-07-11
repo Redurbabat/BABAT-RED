@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { fmtDate } from "../../../utils/date";
@@ -6,7 +6,8 @@ import { GYM_UEBUNGEN, epley1RM, type GymUebung } from "./data/uebungen";
 import { TRAININGSPLAENE, type Trainingsplan } from "./data/trainingsplaene";
 import { addGymLog, bestwert, gymWochenStatistik, leseGymLogs, loescheGymLog, verlaufFuer } from "./services/GymService";
 import { GymVerlaufChart } from "./components/GymVerlaufChart";
-import { GymExerciseScene } from "./components/GymExerciseScene";
+import { GymActiveTraining } from "./components/GymActiveTraining";
+import { GymDashboard } from "./components/GymDashboard";
 import { loadSession } from "../../settings/cloud/services/CloudService";
 import { holeCloudSchluessel } from "../../settings/cloud/services/cloudSchluessel";
 
@@ -19,22 +20,29 @@ import { holeCloudSchluessel } from "../../settings/cloud/services/cloudSchluess
  * ============================================================ */
 
 const AKZENT = "#FF5C7A";
-type GymTab = "uebungen" | "plaene" | "log" | "rechner";
+const GymExerciseScene = lazy(() => import("./components/GymExerciseScene").then((module) => ({ default: module.GymExerciseScene })));
+type GymTab = "dashboard" | "uebungen" | "plaene" | "training" | "log" | "rechner";
 const MUSKEL_FILTER = ["Alle", "Brust", "Rücken", "Schultern", "Bizeps", "Trizeps", "Beine", "Gesäß", "Core"] as const;
 
 export function RedGym({ showToast }: { showToast: (m: string) => void }) {
   const [db] = useDB();
-  const [tab, setTab] = useState<GymTab>("uebungen");
+  const [tab, setTab] = useState<GymTab>("dashboard");
   const [offen, setOffen] = useState<GymUebung | null>(null);
   const [filter, setFilter] = useState<(typeof MUSKEL_FILTER)[number]>("Alle");
   const [suche, setSuche] = useState("");
-  const [logUebungId, setLogUebungId] = useState(GYM_UEBUNGEN[0].id);
+  const [activePlan, setActivePlan] = useState<Trainingsplan | null>(null);
   const wochenStats = gymWochenStatistik(db);
   const sichtbareUebungen = GYM_UEBUNGEN.filter((u) => {
     const passtMuskel = filter === "Alle" || u.muskeln.some((m) => m.toLowerCase().includes(filter.toLowerCase()));
     const passtSuche = !suche.trim() || `${u.name} ${u.muskeln.join(" ")}`.toLowerCase().includes(suche.toLowerCase());
     return passtMuskel && passtSuche;
   });
+  const startPlan = (plan: Trainingsplan) => {
+    setActivePlan(plan);
+    setTab("training");
+    setOffen(null);
+    showToast(`${plan.name} gestartet. Deine erste Übung ist bereit.`);
+  };
 
   return (
     <div className="red-gym-app" style={{ position: "relative", minHeight: "60vh" }}>
@@ -56,6 +64,11 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
           <div><strong>{wochenStats.volumen.toLocaleString("de-CH")} kg</strong><span>Trainingsvolumen</span></div>
         </div>
         <div style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
+          <button className="wow-chip" aria-pressed={tab === "dashboard"}
+            onClick={() => { setTab("dashboard"); setOffen(null); }}
+            style={{ cursor: "pointer", ...(tab === "dashboard" ? { outline: `2px solid ${AKZENT}`, fontWeight: 700 } : {}) }}>
+            Übersicht
+          </button>
           {([["uebungen", "📖 Übungen"], ["log", "📓 Trainings-Log"], ["rechner", "🧮 1RM & Timer"]] as [GymTab, string][]).map(([t, l]) => (
             <button key={t} className="wow-chip" aria-pressed={tab === t}
               onClick={() => { setTab(t); setOffen(null); }}
@@ -69,6 +82,8 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
             Trainingspläne
           </button>
         </div>
+
+        {tab === "dashboard" && <GymDashboard plans={TRAININGSPLAENE} stats={wochenStats} onStartPlan={startPlan} onOpenPlans={() => setTab("plaene")} />}
 
         {tab === "uebungen" && (offen
           ? <UebungDetail u={offen} onZurueck={() => setOffen(null)} />
@@ -101,11 +116,7 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
 
         {tab === "plaene" && (
           <Trainingsplaene
-            onStart={(plan) => {
-              setLogUebungId(plan.uebungIds[0]);
-              setTab("log");
-              showToast(`${plan.name} gestartet. Erste Übung ist vorbereitet.`);
-            }}
+            onStart={startPlan}
             onOpenExercise={(id) => {
               const uebung = GYM_UEBUNGEN.find((item) => item.id === id);
               if (uebung) { setOffen(uebung); setTab("uebungen"); }
@@ -113,7 +124,9 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
           />
         )}
 
-        {tab === "log" && <TrainingsLog showToast={showToast} initialExerciseId={logUebungId} />}
+        {tab === "training" && activePlan && <GymActiveTraining plan={activePlan} showToast={showToast} onFinish={() => { setActivePlan(null); setTab("dashboard"); showToast("Training beendet. Deine Sätze sind lokal gespeichert."); }} />}
+
+        {tab === "log" && <TrainingsLog showToast={showToast} initialExerciseId={GYM_UEBUNGEN[0].id} />}
 
         {tab === "rechner" && (
           <div style={{ display: "grid", gap: 12 }}>
@@ -153,7 +166,7 @@ function UebungDetail({ u, onZurueck }: { u: GymUebung; onZurueck: () => void })
   const verlauf = verlaufFuer(db, u.id).slice(0, 5);
   return (
     <div className="wow-card" style={{ padding: 18 }}>
-      <GymExerciseScene exercise={u} />
+      <Suspense fallback={<div className="gym-scene gym-scene-loading">3D-Modell wird geladen …</div>}><GymExerciseScene exercise={u} /></Suspense>
       <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 8 }}>
         <span style={{ fontSize: 30 }}>{u.emoji}</span>
         <div style={{ flex: 1 }}>
