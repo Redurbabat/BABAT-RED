@@ -57,8 +57,8 @@ Nach Block 1–4 pro Session 3–5 umsetzen. Reihenfolge nach ⭐.
 - **Wiedergabe & Steuerung (1–20):** 1⭐ Globaler Mini-Player ✅ W1 (Cover folgt mit Spotify) · 2⭐ Fortschrittsbalken
   zum Springen · 3 Lautstärke-Regler ✅ W1 · 4 Shuffle · 5 Repeat (Track/Playlist) · 6 Warteschlange
   sichtbar & sortierbar · 7 „Als Nächstes"-Button · 8 Crossfade-Anzeige · 9 Sleep-Timer (stoppt nach X Min) ✅ W1 · 10 Tastatur-Shortcuts (Space=Play) ✅ W1 · 11 Medien-Tasten des Handys · 12 Doppeltipp =
-  Skip · 13 Wisch-Gesten am Cover (links/rechts=Skip) · 14 Letzte 10 Songs (History) · 15 „Gerade
-  eben gespielt"-Liste · 16 Lautstärke-Fade beim Pausieren · 17 Auto-Play nächste Playlist ·
+  Skip · 13 Wisch-Gesten am Cover (links/rechts=Skip) · 14 Letzte 10 Songs (History) · 15 ✅ W3 „Gerade
+  eben gespielt"-Liste · 16 Lautstärke-Fade beim Pausieren ✅ existiert (W1-Rampe) · 17 Auto-Play nächste Playlist ·
   18 Mono/Stereo-Toggle · 19 Wiedergabe-Geschwindigkeit (Podcasts) · 20 Mini/Maxi-Player umschalten.
 - **Playlists & Bibliothek (21–40):** 21⭐ Alle Playlists beider Quellen an einem Ort · 22 durchsuchen ·
   23 Nach Stimmung filtern (Audio-Features API) · 24 Nach BPM sortieren (Gym!) · 25 „Gym-Mix"
@@ -73,16 +73,13 @@ Nach Block 1–4 pro Session 3–5 umsetzen. Reihenfolge nach ⭐.
   47 Musik-Lautstärke sinkt bei Timer-Ende (Signal) ✅ W1 · 48 Lieblingssong als Belohnung nach Lernziel ·
   49 BPM-Match zum Lerntempo · 50 Kein-Text-Musik-Filter · 51 Fokus-Statistik ✅ W1 (Min/Tag + 7-Tage-Balken) · 52 „Baustellen-Radio" (Dauer-Playlist für die Arbeit) · 53 Wecker mit Lieblingssong ·
   54 Cooldown-Playlist nach Gym · 55 Musik-Streak ✅ W1.
-- **Design & 3D-Visualisierung (56–75):** 56⭐ Audio-Visualizer ✅ W1 (Balken, Web Audio) · 57⭐ pulsierende Kugel ✅ W1 (Canvas-2D-3D-Look, kein three.js) · 58 Cover-Farben färben das UI · 59 Vinyl-Platte dreht
-  sich · 60 Wellenform · 61 Partikel-Feld reagiert auf Bass · 62 Ambient-Hintergrund pulsiert im
-  Takt · 63 Fullscreen-Visualizer ✅ W2 · 64 Equalizer-Anzeige ✅ W2 (10 Bänder+Peak-Hold) · 65 3D-Tunnel-Visualizer · 66 Cover als
+- **Design & 3D-Visualisierung (56–75):** 56⭐ Audio-Visualizer ✅ W1 (Balken, Web Audio) · 57⭐ pulsierende Kugel ✅ W1 (Canvas-2D-3D-Look, kein three.js) · 58 Cover-Farben färben das UI ✅ W3 (heute: Klangwelt-Farben; Cover folgen mit Spotify) · 59 Vinyl-Platte dreht sich ✅ W4 (💿-Modus) · 60 Wellenform ✅ W4 (〰-Modus + Spiegelung) · 61 Partikel-Feld reagiert auf Bass ✅ W4 (✨-Modus) · 62 Ambient-Hintergrund pulsiert im Takt ✅ W3 · 63 Fullscreen-Visualizer ✅ W2 · 64 Equalizer-Anzeige ✅ W2 (10 Bänder+Peak-Hold) · 65 3D-Tunnel-Visualizer · 66 Cover als
   3D-Karte mit Tilt · 67 Beat-synchrone Glow-Effekte im ganzen OS · 68 Nacht-/Tag-Visualizer-Themes ·
-  69 Minimal-Modus · 70 Lyrics-Ansicht (nur offizielle API-Lyrics; kein manuelles Kopieren) ·
-  71 Album-Wand · 72 Retro-Kassetten-Skin · 73 Spektrum-Analyzer 3D · 74 Visualizer reagiert auf
-  Mikrofon (Ambient) · 75 Screensaver-Modus ✅ W2 (mit Uhr).
+  69 Minimal-Modus ✅ W4 (nur Klangwelten+Visualizer) · 70 Lyrics-Ansicht (nur offizielle API-Lyrics; kein manuelles Kopieren) ·
+  71 Album-Wand · 72 Retro-Kassetten-Skin ✅ W3 (📼 Tape-Modus) · 73 Spektrum-Analyzer 3D · 74 Mikrofon-Ambient ✅ W4 (nur lokal, keine Aufnahme) · 75 Screensaver-Modus ✅ W2 (mit Uhr).
 - **Automation & AI (76–90):** 76 Tageszeit-Playlist · 77 Wetter-Playlist · 78 Auto-Play zur
   Morgenroutine · 79 AI-Stimmungs-DJ · 80 Playlist aus Text-Prompt (Spotify-Recommendations) ·
-  81 Auto-Pause bei Anruf/Benachrichtigung · 82 „Weitermachen wo aufgehört" · 83 Höranalyse ·
+  81 Auto-Pause bei Anruf/Benachrichtigung · 82 „Weitermachen wo aufgehört" · 83 Höranalyse ✅ W3 (Lieblings-Klang/Starts/Minuten/bester Tag) ·
   84 Wochenreport Musik im Wochenfilm · 85 Smart-Vorschlag beim App-Start · 86 Gym-Erkennung →
   Gym-Playlist · 87 Konzentrations-Score mit/ohne Musik · 88 Auto-Lautstärke je Tageszeit ✅ W2 (Opt-in, 21–7 Uhr) ·
   89 „Entdeckung der Woche" · 90 Playlist-Cleanup-Vorschlag.
@@ -104,11 +101,11 @@ richtig, runter = falsch · 5 Wisch-Geste blättert Karteikarten · 6 Zwei Finge
 7 Winken = Benachrichtigung weg · 8 Handzeichen als Schnellzugriff (V=Vault) · 9 Gesten-Kalibrierung ·
 10 Nur-Gesten-Modus (freihändig, Baustelle mit Handschuhen) · 11 Kopfnicken = ja/weiter (Face-Landmarks) ·
 12 Augen-Blinzeln als Bestätigung · 13 Näherungs-Sensor: Hand nah → Bildschirm wacht auf · 14
-Neige-Steuerung (Handy kippen) · 15 Schüttel-Geste = Zufalls-Aktion · 16 Sprachbefehle (Web Speech API) ·
-17 Pfeif-Erkennung startet Musik · 18 Klatsch-Erkennung als Trigger · 19 Gesten-Makros · 20 Barrierefreie
+Neige-Steuerung (Handy kippen) · 15 Schüttel-Geste = Zufalls-Aktion ✅ GW1 (Zufalls-Klang, DeviceMotion) · 16 Sprachbefehle (Web Speech API) ·
+17 Pfeif-Erkennung startet Musik ✅ GW1 · 18 Klatsch-Erkennung als Trigger ✅ GW1 (👏👏 = Play/Pause) · 19 Gesten-Makros · 20 Barrierefreie
 Steuerung · 21 Luft-Schreiben (Finger → Text) · 22 Handrichtung steuert 3D-Kamera · 23 Pinch = greifen ·
-24 Gesten-Tutorial mit Live-Feedback · 25 Datenschutz: Kamera-Verarbeitung 100 % lokal · 26
-Gesten-Empfindlichkeit einstellbar · 27 Handschuh-Modus · 28 Gesten-Cheatsheet · 29 Notfall-Geste ·
+24 Gesten-Tutorial mit Live-Feedback ✅ GW1 (zuletzt-erkannt-Chip) · 25 Datenschutz: Kamera-Verarbeitung 100 % lokal · 26
+Gesten-Empfindlichkeit einstellbar · 27 Handschuh-Modus · 28 Gesten-Cheatsheet ✅ GW1 · 29 Notfall-Geste ·
 30 Distanz-Steuerung (aus 1 m) · 31 Doppel-Klatsch = Theme wechseln · 32 Kopfneigung = Menü · 33
 Gesten-Statistik · 34 Multi-Hand · 35 Gesten im 3D-Nexus (durch die Galaxie „greifen") · 36 Zeige-Geste =
 Element auswählen · 37 Wisch nach oben = scrollen · 38 Gesten-Fallback wenn Kamera aus · 39

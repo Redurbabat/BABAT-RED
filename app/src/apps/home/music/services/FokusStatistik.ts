@@ -45,6 +45,52 @@ export function musikStreak(db: DB): number {
   return streak;
 }
 
+/* ===== Welle 3: Höranalyse (#83) + Verlauf (#15) ===== */
+
+/** Mutator: einen Klang-Start verbuchen (Nutzung + Verlauf, Kappe 10). */
+export function verbucheKlangStart(klang: string) {
+  return (db: DB) => {
+    const r = ros(db);
+    if (!r.music) r.music = {};
+    if (!r.music.klangNutzung) r.music.klangNutzung = {};
+    r.music.klangNutzung[klang] = (r.music.klangNutzung[klang] ?? 0) + 1;
+    r.music.klangVerlauf = [{ klang, zeit: new Date().toISOString() }, ...(r.music.klangVerlauf ?? [])].slice(0, 10);
+  };
+}
+
+export interface HoerAnalyse {
+  lieblingsKlang: string | null; // Klang-Id mit den meisten Starts
+  startsGesamt: number;
+  minutenGesamt: number; // Summe aller Fokus-Minuten (Kappe 180 Tage)
+  besterTag: { datum: string; minuten: number } | null;
+}
+
+/** #83: Höranalyse REIN abgeleitet aus klangNutzung + fokusMinuten. */
+export function baueHoerAnalyse(db: DB): HoerAnalyse {
+  const m = leseRedOs(db).music;
+  const nutzung = m?.klangNutzung ?? {};
+  const minuten = m?.fokusMinuten ?? {};
+  let lieblingsKlang: string | null = null;
+  let max = 0;
+  let startsGesamt = 0;
+  for (const [k, n] of Object.entries(nutzung)) {
+    startsGesamt += n;
+    if (n > max) { max = n; lieblingsKlang = k; }
+  }
+  let besterTag: { datum: string; minuten: number } | null = null;
+  let minutenGesamt = 0;
+  for (const [datum, min] of Object.entries(minuten)) {
+    minutenGesamt += min;
+    if (!besterTag || min > besterTag.minuten) besterTag = { datum, minuten: min };
+  }
+  return { lieblingsKlang, startsGesamt, minutenGesamt, besterTag };
+}
+
+/** #15: die letzten gespielten Klänge (neu → alt). */
+export function klangVerlauf(db: DB): { klang: string; zeit: string }[] {
+  return leseRedOs(db).music?.klangVerlauf ?? [];
+}
+
 /** Letzte 7 Tage (für eine Mini-Anzeige): [{datum, minuten}] alt→neu. */
 export function fokusWoche(db: DB): { datum: string; minuten: number }[] {
   const min = leseRedOs(db).music?.fokusMinuten ?? {};

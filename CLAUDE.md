@@ -571,6 +571,22 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   #64 EQ-Modus (10 Bänder+Peak-Hold), #88 Nacht-Absenkung (Opt-in, 21–7 Uhr 70 %,
   `nachtFaktor`). Schema additiv `music.nachtLeiser`. E2E 13/13 (echter Zyklus-Durchlauf
   mit Kurzzeiten über `__redSound.starteZyklus`); sw.js v127.
+  **W3** (5 weitere): #58 Klang-Farben (jede Klangwelt färbt Modul/Visualizer/MiniPlayer,
+  `farbe` am Katalog, `data-akzent`), #62 Puls-Ambient (rAF-Style-Mutation, reduced-motion ok),
+  #72 📼 Tape-Modus (Spulen drehen amplitudenabhängig, roundRect-Fallback), #83 Höranalyse +
+  #15 Verlauf (`baueHoerAnalyse`/`klangVerlauf`/`verbucheKlangStart`, additiv
+  `music.klangNutzung`/`klangVerlauf`). E2E 12/12; sw.js v128.
+  **W4** (5 weitere): #59 💿 Vinyl / #60 〰 Wellenform / #61 ✨ Bass-Partikel (3 neue Modi in
+  visualizerDraw — 7 Stile, EIN Loop), #69 Minimal-Modus (localStorage `redOs.musikMinimal`),
+  #74 🎙 Mikrofon-Ambient (getUserMedia NUR in den Analyser — nie Ausgang/Aufnahme/Netz;
+  mikrofonAus beim Unmount). E2E 14/14 (Fake-Mikro-Flags); sw.js v129.
+  **Teil B Gesten-W1** (dep-frei): 👏👏 Klatsch=Play/Pause · 🎵 Pfeifen=Musik an ·
+  📳 Schütteln=Zufalls-Klang — reine Detektor-Zustandsmaschinen (`GestenDetektoren.ts`,
+  13 Vitest-Tests) + `GestenService` (45-ms-Loop auf EIGENEM Mikro-only-Analyser;
+  Empfindlichkeit/Live-Feedback/Akku-Guard; localStorage `redOs.gesten`; Debug
+  `__redGesten`). ⚠️ Kamera-Handgesten (B1/B2) = MediaPipe-Dependency-Entscheid, offen.
+  E2E 12/12 (Fake-Mikro piept → echter Detektor feuert → im Test Erkennung aus,
+  Aktions-Pfad simuliert); sw.js v130.
 
 - **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**
   Nutzer-Auftrag: nur RED Lexis bearbeiten, gegen Duolingo/Babbel/Anki/LingQ/

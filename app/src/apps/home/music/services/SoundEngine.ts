@@ -21,14 +21,15 @@ export interface Klangwelt {
   name: string;
   icon: string;
   hinweis: string;
+  farbe: string; // #58: jede Klangwelt färbt das Modul-UI (Cover-Farben folgen mit Spotify)
 }
 
 export const KLANGWELTEN: Klangwelt[] = [
-  { id: "regen", name: "Regen", icon: "🌧", hinweis: "Gleichmäßiger Regen mit Tropfen — der Klassiker fürs Lernen." },
-  { id: "cafe", name: "Café", icon: "☕", hinweis: "Warmes Grundrauschen wie ein Café-Murmeln." },
-  { id: "meer", name: "Meer", icon: "🌊", hinweis: "Langsame Wellen, an- und abschwellend." },
-  { id: "kamin", name: "Kamin", icon: "🔥", hinweis: "Tiefes Glühen mit Knistern." },
-  { id: "rauschen", name: "Rauschen", icon: "🌫", hinweis: "Braunes Rauschen — deckt Umgebungslärm zu." },
+  { id: "regen", name: "Regen", icon: "🌧", hinweis: "Gleichmäßiger Regen mit Tropfen — der Klassiker fürs Lernen.", farbe: "#60a5fa" },
+  { id: "cafe", name: "Café", icon: "☕", hinweis: "Warmes Grundrauschen wie ein Café-Murmeln.", farbe: "#d4a057" },
+  { id: "meer", name: "Meer", icon: "🌊", hinweis: "Langsame Wellen, an- und abschwellend.", farbe: "#2dd4bf" },
+  { id: "kamin", name: "Kamin", icon: "🔥", hinweis: "Tiefes Glühen mit Knistern.", farbe: "#fb923c" },
+  { id: "rauschen", name: "Rauschen", icon: "🌫", hinweis: "Braunes Rauschen — deckt Umgebungslärm zu.", farbe: "#a3a3a3" },
 ];
 
 export interface SoundStatus {
@@ -39,6 +40,8 @@ export interface SoundStatus {
   lautstaerke: number; // 0..1
   /** #46: Lern-Zyklus (Arbeit mit Klang → Pause in Stille), null = kein Zyklus. */
   zyklus: { phase: "arbeit" | "pause"; runde: number; runden: number; bis: number } | null;
+  /** #74: Mikrofon-Ambient an? (nur lokal an den Analyser — nie aufgenommen/gesendet) */
+  mikro: boolean;
 }
 
 type Listener = (s: SoundStatus) => void;
@@ -47,7 +50,7 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let analyserNode: AnalyserNode | null = null;
 let aktiveNodes: { stop: () => void } | null = null;
-let status: SoundStatus = { klang: null, spielt: false, autoPausiert: false, sleepBis: null, lautstaerke: 0.6, zyklus: null };
+let status: SoundStatus = { klang: null, spielt: false, autoPausiert: false, sleepBis: null, lautstaerke: 0.6, zyklus: null, mikro: false };
 const listeners = new Set<Listener>();
 let sleepTimer: ReturnType<typeof setTimeout> | null = null;
 let minutenTimer: ReturnType<typeof setInterval> | null = null;
@@ -311,6 +314,48 @@ export function setzeSleep(minuten: number) {
 export function setzeFrageAktiv(aktiv: boolean) {
   if (aktiv && status.spielt) pausiere(true);
   else if (!aktiv && status.autoPausiert) weiter();
+}
+
+/* ===== #74 Mikrofon-Ambient: der Visualizer reagiert auf den Raum. =====
+ * Der Mikrofon-Stream geht NUR in den lokalen AnalyserNode — er wird nie
+ * aufgenommen, nie gespeichert, nie gesendet und ist NICHT hörbar (keine
+ * Verbindung zum Lautsprecher-Ausgang = keine Rückkopplung). */
+let mikroStream: MediaStream | null = null;
+let mikroQuelle: MediaStreamAudioSourceNode | null = null;
+let mikroAnalyserNode: AnalyserNode | null = null;
+
+/** Eigener Analyser NUR fürs Mikrofon (Gesten-Erkennung, Teil B) — getrennt vom
+ * Haupt-Analyser, damit Klatschen/Pfeifen nicht die Musik-Amplitude mitmisst. */
+export function mikroAnalyser(): AnalyserNode | null {
+  return mikroAnalyserNode;
+}
+
+export async function mikrofonAn(): Promise<boolean> {
+  if (status.mikro) return true;
+  try {
+    const c = stelleContextSicher();
+    if (c.state === "suspended") void c.resume();
+    mikroStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mikroQuelle = c.createMediaStreamSource(mikroStream);
+    mikroQuelle.connect(analyserNode!); // #74 Visualizer — NICHT an c.destination!
+    mikroAnalyserNode = c.createAnalyser();
+    mikroAnalyserNode.fftSize = 1024;
+    mikroQuelle.connect(mikroAnalyserNode); // Gesten: Mikro-only-Analyse
+    status = { ...status, mikro: true };
+    melde();
+    return true;
+  } catch {
+    return false; // Berechtigung verweigert / kein Mikrofon
+  }
+}
+
+export function mikrofonAus() {
+  try { mikroQuelle?.disconnect(); } catch { /* egal */ }
+  mikroStream?.getTracks().forEach((t) => t.stop());
+  mikroStream = null;
+  mikroQuelle = null;
+  mikroAnalyserNode = null;
+  if (status.mikro) { status = { ...status, mikro: false }; melde(); }
 }
 
 /* #51: Fokus-Minuten zählen, solange ein Klang spielt (1 Tick/Minute). */

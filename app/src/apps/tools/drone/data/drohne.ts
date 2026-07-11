@@ -22,14 +22,42 @@ const DROHNE_SVG = `
   <radialGradient id="dscrew" cx="0.35" cy="0.3" r="0.85"><stop offset="0" stop-color="#eef2f7"/><stop offset="0.55" stop-color="#94a3b8"/><stop offset="1" stop-color="#334155"/></radialGradient>
   <pattern id="dcarbon" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="none"/><line x1="0" y1="0" x2="0" y2="9" stroke="#0b0f14" stroke-width="1.2" opacity="0.22"/><line x1="4.5" y1="0" x2="4.5" y2="9" stroke="#c7d2de" stroke-width="0.6" opacity="0.07"/></pattern>
   <filter id="dsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.35"/></filter>
+  <radialGradient id="ddsun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fffbe6"/><stop offset="0.4" stop-color="#fde68a"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ddsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbeafe" stop-opacity="0"/><stop offset="1" stop-color="#bfdbfe" stop-opacity="0.14"/></linearGradient>
 </defs>
+<!-- Umgebung: Himmel & Aussenwelt (dezent, hinter der Drohne) -->
+<rect x="0" y="0" width="400" height="300" fill="url(#ddsky)"/>
+<circle cx="52" cy="42" r="34" fill="url(#ddsun)"/>
+<circle cx="52" cy="42" r="14" fill="#fde68a" opacity="0.55"/>
+${Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; const x1 = (52 + Math.cos(a) * 20).toFixed(1); const y1 = (42 + Math.sin(a) * 20).toFixed(1); const x2 = (52 + Math.cos(a) * 30).toFixed(1); const y2 = (42 + Math.sin(a) * 30).toFixed(1); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" opacity="0.5"/>`; }).join("")}
+${[[152, 46, 1], [300, 30, 0.8], [72, 256, 0.95], [330, 260, 0.75]].map(([cx, cy, s]) => `<g opacity="0.5" transform="translate(${cx} ${cy}) scale(${s})"><ellipse cx="0" cy="0" rx="26" ry="11" fill="#f8fafc"/><circle cx="-14" cy="1" r="10" fill="#f8fafc"/><circle cx="12" cy="1" r="12" fill="#f8fafc"/><circle cx="0" cy="-6" r="12" fill="#eef2f7"/></g>`).join("")}
+${[[176, 54], [194, 47], [212, 55], [162, 62]].map(([x, y]) => `<path d="M${x} ${y} q4 -4 8 0 q4 -4 8 0" fill="none" stroke="#334155" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>`).join("")}
+<g opacity="0.9">
+  <rect x="192" y="16" width="16" height="12" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+  <rect x="176" y="18" width="14" height="8" rx="1" fill="#38bdf8" opacity="0.85"/>
+  <rect x="210" y="18" width="14" height="8" rx="1" fill="#38bdf8" opacity="0.85"/>
+  <line x1="200" y1="28" x2="200" y2="34" stroke="#475569" stroke-width="1.5"/>
+  ${[9, 15, 21].map((r) => `<path d="M${200 - r} 40 A ${r} ${r} 0 0 0 ${200 + r} 40" fill="none" stroke="#7dd3fc" stroke-width="1.4" opacity="0.5"/>`).join("")}
+</g>
+<g opacity="0.32">
+  <rect x="104" y="238" width="52" height="46" rx="8" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+  <path d="M118 248 V274 M142 248 V274 M118 261 H142" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g opacity="0.85">
+  <rect x="238" y="272" width="64" height="26" rx="6" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="246" y="277" width="18" height="12" rx="2" fill="#0f172a"/>
+  <circle cx="284" cy="283" r="5" fill="#0f172a"/><circle cx="284" cy="283" r="2" fill="#64748b"/>
+  <circle cx="252" cy="294" r="2" fill="#22d3ee"/>
+  <line x1="248" y1="272" x2="242" y2="252" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/><circle cx="242" cy="251" r="2" fill="#94a3b8"/>
+  <line x1="292" y1="272" x2="298" y2="252" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/><circle cx="298" cy="251" r="2" fill="#94a3b8"/>
+</g>
 <ellipse cx="200" cy="175" rx="130" ry="22" fill="#000" opacity="0.26" filter="url(#dsh)"/>
 <g stroke="url(#darm)" stroke-width="16" stroke-linecap="round"><line x1="200" y1="150" x2="96" y2="70"/><line x1="200" y1="150" x2="304" y2="70"/><line x1="200" y1="150" x2="96" y2="230"/><line x1="200" y1="150" x2="304" y2="230"/></g>
 <g stroke="#7dd3fc" stroke-width="2.5" opacity="0.55"><line x1="200" y1="150" x2="96" y2="70"/><line x1="200" y1="150" x2="304" y2="70"/></g>
 ${[[96, 70], [304, 70], [96, 230], [304, 230]].map(([x, y]) => `
   <circle cx="${x}" cy="${y}" r="46" fill="url(#rot)"/>
   <circle cx="${x}" cy="${y}" r="46" fill="none" stroke="#22d3ee" stroke-width="1.5" opacity="0.45"/>
-  ${Array.from({ length: 5 }, (_, k) => { const a = (Math.PI * k) / 5; return `<ellipse cx="${x}" cy="${y}" rx="44" ry="5" fill="#d6f7fd" opacity="0.16" transform="rotate(${(a * 180 / Math.PI).toFixed(0)} ${x} ${y})"/>`; }).join("")}
+  <g class="red-spin-fast" style="transform-box:view-box;transform-origin:${x}px ${y}px">${Array.from({ length: 5 }, (_, k) => { const a = (Math.PI * k) / 5; return `<ellipse cx="${x}" cy="${y}" rx="44" ry="5" fill="#d6f7fd" opacity="0.16" transform="rotate(${(a * 180 / Math.PI).toFixed(0)} ${x} ${y})"/>`; }).join("")}<line x1="${x - 42}" y1="${y}" x2="${x + 42}" y2="${y}" stroke="#eaffff" stroke-width="2" opacity="0.22"/></g>
   <circle cx="${x}" cy="${y}" r="11" fill="url(#dmot)" stroke="#0e7490" stroke-width="2"/><circle cx="${x - 3}" cy="${y - 3}" r="3" fill="#7dd3fc" opacity="0.6"/>
   ${Array.from({ length: 4 }, (_, s) => { const a = Math.PI / 4 + (s * Math.PI) / 2; return `<circle cx="${(x + Math.cos(a) * 7).toFixed(1)}" cy="${(y + Math.sin(a) * 7).toFixed(1)}" r="1.5" fill="url(#dscrew)"/>`; }).join("")}`).join("")}
 ${[[96, 70], [304, 70], [96, 230], [304, 230]].map(([x, y]) => {
@@ -59,12 +87,18 @@ ${[[167, 121], [233, 121], [167, 179], [233, 179]].map(([x, y]) => `<circle cx="
 <path d="M233 123 L252 100" stroke="#0b1220" stroke-width="2.4" stroke-linecap="round"/><path d="M233 123 L252 100" stroke="#38bdf8" stroke-width="0.8" opacity="0.5"/><circle cx="253" cy="98" r="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
 <path d="M170 176 Q200 188 230 176" fill="none" stroke="#fff" stroke-width="2" opacity="0.1"/>
 <path d="M200 111 Q216 112 224 118" fill="none" stroke="#e2f3ff" stroke-width="1.4" opacity="0.35"/>
+<!-- Vordergrund-Kleinkram: HUD-Rahmen & Lichtpunkte -->
+<g stroke="#22d3ee" stroke-width="1.6" opacity="0.4" fill="none" stroke-linecap="round">
+  <path d="M14 30 V14 H30"/><path d="M370 14 H386 V30"/><path d="M14 270 V286 H30"/><path d="M370 286 H386 V270"/>
+</g>
+${[[22, 150], [378, 150], [200, 292]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#e2f3ff" opacity="0.6"/>`).join("")}
 `;
 
 const DROHNE_POS: Record<string, { x: number; y: number }> = {
   body: { x: 50, y: 50 }, "arm-vl": { x: 37, y: 37 }, "arm-vr": { x: 63, y: 37 },
   rotor_vl: { x: 24, y: 23 }, rotor_vr: { x: 76, y: 23 }, rotor_hl: { x: 24, y: 77 }, rotor_hr: { x: 76, y: 77 },
   motor: { x: 76, y: 23 }, flugregler: { x: 50, y: 45 }, gps: { x: 50, y: 56 }, akku: { x: 50, y: 40 }, kamera: { x: 50, y: 65 },
+  sat_gps: { x: 50, y: 8 }, fernsteuerung: { x: 67, y: 95 }, landeplatz: { x: 32, y: 87 },
 };
 
 export function baueDrohne(): SzeneModell {
@@ -130,6 +164,19 @@ export function baueDrohne(): SzeneModell {
         { art: "box", masse: { x: 0.05, y: 0.04, z: 0.05 } },
         "Filmt aus der Luft — ein Gimbal hält das Bild trotz Bewegung ruhig.",
         [{ label: "Hilfe", wert: "Gimbal" }], 1),
+      // — Umgebung (Hotspots auf gezeichneten Hintergrund-Objekten) —
+      T("sat_gps", "🛰️ GPS-Satellit", -0.06, 0.7, 0.5, "#c4b5fd", "steuerung",
+        { art: "box", masse: { x: 0.08, y: 0.05, z: 0.05 } },
+        "Rund 30 GPS-Satelliten umkreisen die Erde; die Drohne braucht Empfang von mindestens vier, um ihre Position zu bestimmen.",
+        [{ label: "Nötig", wert: "min. 4 Satelliten" }], 0.9),
+      T("fernsteuerung", "🎮 Fernsteuerung", 0.55, -0.4, -0.55, "#94a3b8", "steuerung",
+        { art: "box", masse: { x: 0.12, y: 0.05, z: 0.06 } },
+        "Die Fernsteuerung funkt meist auf 2,4 GHz zur Drohne und überträgt die Steuerbefehle nahezu in Echtzeit.",
+        [{ label: "Funk", wert: "2,4 GHz" }], 0.9),
+      T("landeplatz", "🅷 Landeplatz", -0.55, -0.4, -0.5, "#64748b", "rahmen",
+        { art: "box", masse: { x: 0.1, y: 0.01, z: 0.1 } },
+        "Das H markiert einen sicheren Start- und Landeplatz; per GPS kann die Drohne automatisch dorthin zurückkehren.",
+        [{ label: "Kürzel", wert: "H = Home" }], 0.9),
     ].map((t) => ({ ...t, bild: DROHNE_POS[t.id] })),
     bildSvg: DROHNE_SVG,
     bildViewBox: "0 0 400 300",

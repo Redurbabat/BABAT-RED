@@ -62,6 +62,35 @@ Modul: **`apps/home/music/`** · Tab `music` (home-Domäne) · Akzent `#1ed760` 
 - Schema additiv: `music.nachtLeiser?`. E2E 13/13 (echter Zyklus-Durchlauf mit
   Kurzzeiten: Arbeit→Stille→Runde 2→Auto-Stopp; Overlay auf/zu; Persistenz).
 
+### ✅ Welle 3 aus Block 5 — 5 weitere keylose Ideen
+- **#58 Klang-Farben färben das UI** (ehrlich adaptiert — Cover-Farben folgen mit Spotify):
+  jede Klangwelt hat eine `farbe` (Regen blau · Café bernstein · Meer türkis · Kamin orange ·
+  Rauschen grau) → Aurora, Visualizer, aktive Karte, Wochen-Balken und Mini-Player-Rahmen
+  folgen dem aktiven Klang (`data-akzent`).
+- **#62 Puls-Ambient**: `PulsAmbient.tsx` — Radial-Glow hinter dem Modul pulsiert mit der
+  Amplitude (rAF + direktes Style-Mutieren, keine Re-Renders; reduced-motion = statisch).
+- **#72 Retro-Kassetten-Skin**: 4. Visualizer-Modus 📼 „Tape" — Gehäuse/Etikett „RED MIX · A",
+  Spulen drehen amplitudenabhängig (roundRect mit rect-Fallback).
+- **#83 Höranalyse** (`baueHoerAnalyse` — REIN abgeleitet): Lieblings-Klang, Starts gesamt,
+  Minuten gesamt, bester Tag. **#15 „Gerade eben gespielt"**: `klangVerlauf` (Kappe 10) als
+  Chip-Zeile. Beides unter `redOs.music` (Datenpaket-tabu), Start-Zählung via
+  `verbucheKlangStart` in starteKlang/Lern-Zyklus.
+- Schema additiv: `music.klangNutzung?`/`music.klangVerlauf?`. E2E 12/12 (Farb-Wechsel
+  Meer→türkis/Kamin→orange, Puls-Ambient nur bei Klang, Analyse+Verlauf persistiert,
+  Tape-Modus, Mini-Player-Farbe via getComputedStyle).
+
+### ✅ Welle 4 aus Block 5 — 5 weitere keylose Ideen
+- **#59 💿 Vinyl** · **#60 〰 Wellenform** (Time-Domain + Spiegelung) · **#61 ✨ Bass-Partikel**
+  (untere Frequenz-Bins → Partikel-Spawn/Speed): 3 neue Modi in `visualizerDraw.ts` — jetzt
+  7 Visualizer-Stile, alle teilen denselben Loop (auch Vollbild/Screensaver).
+- **#69 Minimal-Modus**: ⬜-Toggle im Kopf — nur Klangwelten + Visualizer, Rest ausgeblendet;
+  gemerkt in `localStorage redOs.musikMinimal` (geräte-lokal, Muster graphStil).
+- **#74 Mikrofon-Ambient**: 🎙-Schalter am Visualizer — `getUserMedia` → NUR in den lokalen
+  AnalyserNode (nie an den Ausgang = keine Rückkopplung; nie aufgenommen/gespeichert/gesendet,
+  Hinweis im UI). `mikrofonAus()` beim Modul-Verlassen; Status `mikro` im SoundStatus.
+- **#16** als ✅ existiert kuratiert (Pause-Fade seit W1). E2E 14/14 (3 neue Modi rendern,
+  Fake-Mikro an/aus, Minimal blendet aus + überlebt Reload).
+
 ### ⏳ Block 2 — Spotify (offen)
 OAuth-PKCE-Login, Playlists laden, Web Playback SDK (Play/Pause/Skip/Cover/Fortschritt/Lautstärke),
 „kein Premium"→30-s-Vorschau-Fallback. Braucht `VITE_SPOTIFY_CLIENT_ID` + Redirect-URI beim Nutzer.
@@ -78,6 +107,23 @@ Ein Player-UI für beide Quellen, globaler Mini-Player (läuft weiter beim Modul
 Nach Block 1–4, ⭐ zuerst (Mini-Player, Fortschritt-Springen, Lern-Modus + Auto-Pause bei Karteikarte).
 
 ## Teil B — 500 Ideen
+
+### ✅ Gesten-Welle 1 (B15/17/18/24/26/28/39/40) — dependency-frei
+- 🖐 **Freihand-Steuerung** im Musik-Modul (`GestenPanel.tsx`): 👏👏 Doppel-Klatschen =
+  Play/Pause · 🎵 Pfeifen (anhaltend, 900–3200 Hz) = Musik an · 📳 Schütteln (mobil,
+  DeviceMotion + iOS-Permission) = Zufalls-Klang.
+- Architektur: **reine Detektor-Zustandsmaschinen** (`GestenDetektoren.ts` — Klatsch/
+  Pfeif/Schüttel, unit-testbar, **13 Vitest-Tests**) + `GestenService.ts` (Singleton:
+  45-ms-Analyse-Loop auf einem EIGENEN Mikro-only-Analyser der SoundEngine — Musik-
+  Amplitude wird nicht mitgemessen). Debug `window.__redGesten`.
+- B24 Live-Feedback (zuletzt-erkannt-Chip) · B26 Empfindlichkeit streng/normal/locker
+  (localStorage `redOs.gesten`) · B28 Cheatsheet · B39 ehrlicher Mikro-Hinweis (nur
+  lokal, nie Aufnahme/Netz; Mikro aus beim Modul-Verlassen) · B40 Akku-Guard (<15 % aus).
+- ⚠️ **B1/B2 Kamera-HANDgesten (Wischen/Zeigen) = MediaPipe-Dependency-Entscheid**
+  (~6–10 MB WASM+Modell) — wartet auf Nutzer-Freigabe, steht auch so im Panel.
+- E2E 12/12 (Fake-Mikro; Erkennung darauf bewusst deaktiviert, da das Fake-Gerät piept
+  und der ECHTE Detektor darauf feuert — Aktions-Pfad via `__redGesten.simuliere`).
+
 Backlog steht in `TEAM_MUSIK_500_IDEEN.md`. Start nach Team Musik: ⭐ Gesten (1–40), 3D (41–95),
 Mobile (96–150).
 

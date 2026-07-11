@@ -26,6 +26,16 @@ const BAU_SVG = `
   <filter id="bsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="1" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity="0.4"/></filter>
 </defs>
 <rect x="16" y="20" width="368" height="200" rx="8" fill="url(#bhimmel)"/>
+<!-- bb Himmel-Deko: Sonne + Wolken (hinter den Zonen) -->
+<defs>
+  <radialGradient id="bbsonne" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff4c2"/><stop offset="0.6" stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b00"/></radialGradient>
+  <linearGradient id="bbtrommel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+</defs>
+<circle cx="354" cy="42" r="20" fill="url(#bbsonne)"/><circle cx="354" cy="42" r="9" fill="#fde68a" opacity="0.9"/>
+<g fill="#3b4a63" opacity="0.5">
+  <ellipse cx="120" cy="40" rx="18" ry="7"/><ellipse cx="134" cy="36" rx="12" ry="8"/><ellipse cx="106" cy="38" rx="10" ry="6"/>
+  <ellipse cx="250" cy="32" rx="16" ry="6"/><ellipse cx="262" cy="29" rx="11" ry="7"/>
+</g>
 <rect x="16" y="196" width="368" height="24" fill="#3a4632"/><rect x="16" y="196" width="368" height="4" fill="#4d5b40" opacity="0.7"/>
 <!-- Boden-Schatten unter den Zonen -->
 <ellipse cx="70" cy="196" rx="52" ry="7" fill="#000" opacity="0.28"/><ellipse cx="212" cy="197" rx="60" ry="7" fill="#000" opacity="0.3"/><ellipse cx="342" cy="196" rx="40" ry="6" fill="#000" opacity="0.26"/>
@@ -69,9 +79,11 @@ const BAU_SVG = `
   <line x1="228" y1="55" x2="332" y2="55" stroke="url(#bkran)" stroke-width="2.5"/><line x1="228" y1="61" x2="332" y2="61" stroke="url(#bkran)" stroke-width="2.5"/>
   ${Array.from({ length: 8 }, (_, i) => `<line x1="${232 + i * 12}" y1="55" x2="${238 + i * 12}" y2="61" stroke="#d97706" stroke-width="0.9"/><line x1="${238 + i * 12}" y1="55" x2="${232 + i * 12}" y2="61" stroke="#d97706" stroke-width="0.9"/>`).join("")}
   <polygon points="290,44 300,58 280,58" fill="#d97706"/><rect x="284" y="44" width="12" height="6" rx="1" fill="#fbbf24"/>
-  <line x1="248" y1="61" x2="248" y2="104" stroke="#94a3b8" stroke-width="1"/>
-  <path d="M248 104 q-3 4 0 7 q3 3 0 6" stroke="#e2e8f0" stroke-width="1.6" fill="none"/>
-  <rect x="238" y="118" width="20" height="12" rx="1" fill="url(#beton)" stroke="#6b7280"/><line x1="238" y1="124" x2="258" y2="124" stroke="#7b8695" stroke-width="0.6"/>
+  <g class="red-swing" style="transform-origin:248px 61px">
+    <line x1="248" y1="61" x2="248" y2="104" stroke="#94a3b8" stroke-width="1"/>
+    <path d="M248 104 q-3 4 0 7 q3 3 0 6" stroke="#e2e8f0" stroke-width="1.6" fill="none"/>
+    <rect x="238" y="118" width="20" height="12" rx="1" fill="url(#beton)" stroke="#6b7280"/><line x1="238" y1="124" x2="258" y2="124" stroke="#7b8695" stroke-width="0.6"/>
+  </g>
   <line x1="318" y1="61" x2="318" y2="150" stroke="#64748b" stroke-width="1"/><circle cx="290" cy="61" r="3.5" fill="#334155"/>
 </g>
 <!-- Fabrik-Kette rechts: Förderband, Rollen, Zahnräder, Funken -->
@@ -94,11 +106,79 @@ const BAU_SVG = `
   ${Array.from({ length: 4 }, (_, i) => `<rect x="${152 + i * 38}" y="200" width="3" height="14" fill="#b91c1c"/><rect x="${152 + i * 38}" y="200" width="3" height="4" fill="#fca5a5"/>`).join("")}
   <rect x="30" y="188" width="46" height="4" rx="1" fill="url(#bwarn)" opacity="0.85"/>
 </g>
+<!-- bb Bauschild (Himmel-Ecke links) -->
+<g filter="url(#bsh)">
+  <rect x="36" y="30" width="52" height="30" rx="2" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+  <rect x="36" y="30" width="52" height="8" fill="#1f2937"/>
+  <line x1="42" y1="46" x2="82" y2="46" stroke="#78350f" stroke-width="1.4"/><line x1="42" y1="51" x2="74" y2="51" stroke="#78350f" stroke-width="1.2"/><line x1="42" y1="56" x2="78" y2="56" stroke="#78350f" stroke-width="1.2"/>
+  <polygon points="34,60 40,60 40,54" fill="#1f2937"/>
+</g>
+<!-- bb Gerüst (Gasse links vom Rohbau) -->
+<g stroke="#cbd5e1" stroke-width="1.6" opacity="0.9">
+  <line x1="156" y1="132" x2="156" y2="196"/><line x1="170" y1="132" x2="170" y2="196"/>
+  <line x1="156" y1="146" x2="170" y2="146"/><line x1="156" y1="162" x2="170" y2="162"/><line x1="156" y1="178" x2="170" y2="178"/>
+  <line x1="156" y1="146" x2="170" y2="162"/><line x1="156" y1="178" x2="170" y2="162"/>
+</g>
+<rect x="154" y="145" width="18" height="3" fill="#a16207"/><rect x="154" y="177" width="18" height="3" fill="#a16207"/>
+<!-- bb kleiner Bagger (Gasse links) -->
+<g filter="url(#bsh)">
+  <rect x="138" y="185" width="18" height="9" rx="2" fill="#f59e0b"/>
+  <rect x="141" y="179" width="10" height="7" rx="1" fill="#fbbf24"/><rect x="142" y="180" width="5" height="4" fill="#93c5fd"/>
+  <path d="M155 182 q11 -6 15 5" stroke="#b45309" stroke-width="2.5" fill="none"/>
+  <path d="M170 188 l5 6 -7 1 z" fill="#78716c"/>
+  <rect x="136" y="193" width="22" height="5" rx="2.5" fill="#1f2937"/>
+  <circle cx="141" cy="195.5" r="1.6" fill="#6b7280"/><circle cx="153" cy="195.5" r="1.6" fill="#6b7280"/>
+</g>
+<!-- bb Betonmischer (Gasse rechts) -->
+<g filter="url(#bsh)">
+  <rect x="266" y="182" width="20" height="12" rx="2" fill="#2563eb"/>
+  <rect x="268" y="184" width="8" height="7" rx="1" fill="#93c5fd"/>
+  <ellipse cx="292" cy="179" rx="12" ry="9" fill="url(#bbtrommel)" stroke="#7c2d12" stroke-width="1"/>
+  <path d="M284 173 l8 12 M291 171 l6 14 M298 174 l3 11" stroke="#7c2d12" stroke-width="1" fill="none" opacity="0.7"/>
+  <circle cx="272" cy="196" r="4" fill="#1f2937" stroke="#374151"/><circle cx="288" cy="196" r="4" fill="#1f2937" stroke="#374151"/><circle cx="299" cy="196" r="4" fill="#1f2937" stroke="#374151"/>
+  <circle cx="272" cy="196" r="1.4" fill="#6b7280"/><circle cx="288" cy="196" r="1.4" fill="#6b7280"/><circle cx="299" cy="196" r="1.4" fill="#6b7280"/>
+</g>
+<!-- bb Bauplan-Tafel (Staffelei, Vordergrund links) -->
+<g filter="url(#bsh)">
+  <rect x="40" y="196" width="30" height="20" rx="1.5" fill="#1d4ed8" stroke="#1e3a8a"/>
+  <g stroke="#93c5fd" stroke-width="0.7" opacity="0.85" fill="none">
+    <rect x="44" y="200" width="10" height="8"/><line x1="44" y1="212" x2="66" y2="212"/><line x1="58" y1="200" x2="66" y2="200"/><circle cx="62" cy="204" r="2.4"/>
+  </g>
+  <line x1="42" y1="216" x2="38" y2="220" stroke="#78716c" stroke-width="2"/><line x1="68" y1="216" x2="72" y2="220" stroke="#78716c" stroke-width="2"/>
+</g>
+<!-- bb Bauarbeiter mit Helm (Vordergrund links) -->
+<g filter="url(#bsh)">
+  <ellipse cx="100" cy="216" rx="7" ry="2" fill="#000" opacity="0.25"/>
+  <rect x="97" y="206" width="3" height="9" fill="#1f2937"/><rect x="101" y="206" width="3" height="9" fill="#1f2937"/>
+  <rect x="95.5" y="196" width="9" height="12" rx="2" fill="#f97316"/>
+  <rect x="95.5" y="199" width="9" height="2.5" fill="#fde68a"/>
+  <line x1="104.5" y1="199" x2="110" y2="205" stroke="#f97316" stroke-width="3"/>
+  <circle cx="100" cy="192" r="4" fill="#f2c9a0"/>
+  <path d="M95.5 191.5 a4.5 4.5 0 0 1 9 0 z" fill="#facc15"/><rect x="94.5" y="190.5" width="11" height="2" rx="1" fill="#eab308"/>
+</g>
+<!-- bb Schubkarre (Vordergrund) -->
+<g filter="url(#bsh)">
+  <path d="M118 201 l20 0 -4 8 -12 0 z" fill="#dc2626" stroke="#991b1b"/>
+  <path d="M120 203 q4 3 12 3 q4 0 4 -2" fill="#b45309" opacity="0.9"/>
+  <line x1="138" y1="201" x2="147" y2="207" stroke="#78716c" stroke-width="2"/>
+  <line x1="122" y1="209" x2="126" y2="215" stroke="#374151" stroke-width="2"/>
+  <circle cx="120" cy="213" r="4" fill="#1f2937" stroke="#4b5563"/><circle cx="120" cy="213" r="1.4" fill="#6b7280"/>
+</g>
+<!-- bb Ziegelpalette (Vordergrund rechts) -->
+<g filter="url(#bsh)">
+  <rect x="306" y="212" width="30" height="5" fill="#8a5a25"/><rect x="308" y="216" width="4" height="3" fill="#5c3813"/><rect x="330" y="216" width="4" height="3" fill="#5c3813"/>
+  ${Array.from({ length: 8 }, (_, i) => `<rect x="${308 + (i % 4) * 7}" y="${203 + Math.floor(i / 4) * 4.5}" width="6" height="4" rx="0.5" fill="url(#bziegel)" stroke="#57342a" stroke-width="0.4"/>`).join("")}
+</g>
+<!-- bb Verkehrskegel (Vordergrund) -->
+<g filter="url(#bsh)">
+  ${Array.from([82, 300, 332], (cx) => `<polygon points="${cx},203 ${cx - 5},216 ${cx + 5},216" fill="#f97316"/><rect x="${cx - 6}" y="215" width="12" height="3" rx="1" fill="#ea580c"/><rect x="${cx - 3.4}" y="207" width="6.8" height="2.4" fill="#fff" opacity="0.85"/>`).join("")}
+</g>
 `;
 const BAU_POS: Record<string, { x: number; y: number }> = {
   beton: { x: 16, y: 62 }, stahl: { x: 18, y: 47 }, holz: { x: 18, y: 45 }, daemmung: { x: 31, y: 70 },
   fundament: { x: 54, y: 76 }, wand: { x: 54, y: 63 }, dach: { x: 54, y: 47 },
   erz: { x: 80, y: 58 }, motor: { x: 86, y: 57 }, auto: { x: 91, y: 58 },
+  mischer: { x: 73, y: 75 }, bagger: { x: 37, y: 79 }, helm: { x: 25, y: 80 },
 };
 
 export function baueBauwelt(): SzeneModell {
@@ -154,6 +234,19 @@ export function baueBauwelt(): SzeneModell {
         { art: "box", masse: { x: 0.14, y: 0.05, z: 0.08 } },
         "Endstufe: Aus vielen Teilen entsteht am Fliessband ein Auto. KI optimiert den Durchsatz.",
         [{ label: "Schritt", wert: "3 · Produkt" }], 0.9),
+      // — Baumaschinen & Sicherheit (Hintergrund-Objekte) —
+      T("mischer", "🚚 Betonmischer", 0.7, -0.02, 0.14, "#2563eb", "bau",
+        { art: "zylinder", masse: { r: 0.06, h: 0.1 }, dreh: { z: RAD * 0.4 } },
+        "Die Trommel dreht sich staendig, damit der Frischbeton nicht vorzeitig abbindet.",
+        [{ label: "Aufgabe", wert: "Beton mischen" }], 0.85),
+      T("bagger", "🚜 Bagger", -0.28, -0.02, 0.14, "#f59e0b", "bau",
+        { art: "box", masse: { x: 0.12, y: 0.07, z: 0.09 } },
+        "Hebt Aushub und Erde mit dem Loeffel — im Schwenkbereich darf niemand stehen.",
+        [{ label: "Regel", wert: "Abstand halten" }], 0.9),
+      T("helm", "👷 Schutzhelm", -0.62, -0.04, 0.12, "#f97316", "bau",
+        { art: "kugel", masse: { r: 0.055 } },
+        "Persoenliche Schutzausruestung: Der Helm schuetzt vor herabfallenden Teilen und ist auf der Baustelle Pflicht.",
+        [{ label: "Schuetzt", wert: "Kopf" }], 0.8),
     ].map((t) => ({ ...t, bild: BAU_POS[t.id] })),
     bildSvg: BAU_SVG,
     bildViewBox: "0 0 400 240",

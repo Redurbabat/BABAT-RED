@@ -25,6 +25,9 @@ const ELEC_SVG = `
   <linearGradient id="ledBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fecaca" stop-opacity="0.55"/><stop offset="1" stop-color="#fecaca" stop-opacity="0"/></linearGradient>
   <filter id="esh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="2.5" stdDeviation="2" flood-color="#000" flood-opacity="0.4"/></filter>
   <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="ecElko" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#0b1220"/></linearGradient>
+  <radialGradient id="ecCan" cx="0.4" cy="0.3" r="0.85"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.5" stop-color="#94a3b8"/><stop offset="1" stop-color="#475569"/></radialGradient>
+  <linearGradient id="ecDisp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2545"/><stop offset="1" stop-color="#041225"/></linearGradient>
 </defs>
 <ellipse cx="200" cy="236" rx="152" ry="11" fill="#000" opacity="0.24" filter="url(#esh)"/>
 <rect x="30" y="40" width="340" height="170" rx="10" fill="url(#pcb)" stroke="#0a3a20" stroke-width="2"/>
@@ -48,13 +51,27 @@ const ELEC_SVG = `
   <rect x="150" y="92" width="11" height="6" rx="1" fill="#2a2f36"/><rect x="150" y="92" width="11" height="2" fill="#0b0e11"/><rect x="200" y="102" width="6" height="9" rx="1" fill="#8a6a2a"/><rect x="200" y="102" width="6" height="2.4" fill="#c79a3e"/><rect x="308" y="100" width="10" height="5" rx="1" fill="#7f1d1d"/>
 </g>
 <path d="M255,66 L330,40 L330,92 Z" fill="url(#ledBeam)" opacity="0.65"/>
-<circle cx="255" cy="66" r="24" fill="url(#ledGlow)" filter="url(#glow)"/><circle cx="255" cy="66" r="18" fill="url(#ledGlow)"/><circle cx="255" cy="66" r="12" fill="url(#ledg)"/><circle cx="251" cy="62" r="3" fill="#fff"/><circle cx="258" cy="70" r="1.4" fill="#fff" opacity="0.7"/>
-<g fill="#e8f0d8" opacity="0.85" font-size="7" font-family="monospace" text-anchor="middle"><text x="167" y="82">R1</text><text x="129" y="176">C1</text><text x="255" y="90">D1</text><text x="82" y="184">SW1</text><text x="82" y="118">BAT</text><text x="334" y="102">S1</text></g>
+<g class="red-blink"><circle cx="255" cy="66" r="24" fill="url(#ledGlow)" filter="url(#glow)"/><circle cx="255" cy="66" r="18" fill="url(#ledGlow)"/></g><circle cx="255" cy="66" r="12" fill="url(#ledg)"/><circle cx="251" cy="62" r="3" fill="#fff"/><circle cx="258" cy="70" r="1.4" fill="#fff" opacity="0.7"/>
+<g stroke="#b89a3e" stroke-width="1.3" fill="none" opacity="0.7" stroke-linecap="round"><path d="M46,136 V158 H70"/><path d="M215,88 V80 H238"/><path d="M328,119 H322"/><path d="M108,132 V145"/><path d="M345,136 V148"/></g>
+<g fill="#e6cf72">${Array.from({ length: 4 }, () => 0).map((_, i) => `<circle cx="${212 + i * 34}" cy="205" r="2.6"/><circle cx="${211 + i * 34}" cy="204" r="0.9" fill="#fffbe6"/>`).join("")}</g>
+<g filter="url(#esh)">
+  <rect x="198" y="52" width="40" height="20" rx="3" fill="url(#ic)"/><rect x="201" y="55" width="34" height="6" rx="1.5" fill="#0a1622"/><circle cx="203" cy="55" r="1.4" fill="#334155"/><text x="218" y="65" font-size="6" fill="#5b8db5" text-anchor="middle" font-family="monospace">U2</text><g fill="url(#pin)">${Array.from({ length: 4 }, () => 0).map((_, i) => `<rect x="${202 + i * 8.6}" y="72" width="3" height="6" rx="1"/><rect x="${202 + i * 8.6}" y="46" width="3" height="6" rx="1"/>`).join("")}</g>
+  <rect x="200" y="88" width="30" height="15" rx="6" fill="url(#ecCan)"/><rect x="203" y="90" width="24" height="4" rx="2" fill="#f1f5f9" opacity="0.6"/><text x="215" y="99.5" font-size="5.5" fill="#1e293b" text-anchor="middle" font-family="monospace">16MHz</text><g fill="url(#pin)"><rect x="203" y="103" width="3" height="6" rx="1"/><rect x="224" y="103" width="3" height="6" rx="1"/></g>
+  <circle cx="46" cy="128" r="8" fill="url(#ecElko)" stroke="#0b1220" stroke-width="1"/><path d="M46,120.5 A7.5,7.5 0 0 1 53.5,128" fill="none" stroke="#cbd5e1" stroke-width="2.6"/><path d="M42,128 h4 M44,126 v4" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M100,124 v-4 a8,8 0 0 1 16,0 v4 z" fill="#1e293b"/><path d="M100,120 a8,8 0 0 1 16,0" fill="none" stroke="#475569" stroke-width="1"/><g fill="url(#pin)"><rect x="102" y="123" width="2.4" height="6" rx="1"/><rect x="107" y="123" width="2.4" height="6" rx="1"/><rect x="112" y="123" width="2.4" height="6" rx="1"/></g>
+  <rect x="330" y="150" width="30" height="12" rx="2" fill="#111827"/><g fill="#e6cf72">${Array.from({ length: 4 }, () => 0).map((_, i) => `<circle cx="${337 + i * 7}" cy="156" r="2"/>`).join("")}</g><rect x="335" y="151" width="9" height="10" rx="2" fill="#dc2626"/><rect x="337" y="153" width="5" height="3" rx="1" fill="#fca5a5" opacity="0.6"/>
+  <rect x="328" y="102" width="38" height="34" rx="3" fill="#0f172a" stroke="#1e293b" stroke-width="1"/><rect x="332" y="106" width="30" height="22" rx="1.5" fill="url(#ecDisp)"/><g stroke="#38bdf8" stroke-width="1" opacity="0.5">${Array.from({ length: 3 }, () => 0).map((_, i) => `<path d="M335,${111 + i * 5} h24"/>`).join("")}</g><g fill="url(#pin)">${Array.from({ length: 4 }, () => 0).map((_, i) => `<rect x="${333 + i * 8}" y="131" width="3" height="5" rx="1"/>`).join("")}</g>
+  <g>${Array.from({ length: 5 }, () => 0).map((_, i) => `<rect x="${124 + i * 13}" y="188" width="9" height="5" rx="1" fill="#1e293b"/><rect x="${124 + i * 13}" y="188" width="9" height="1.6" fill="#64748b"/>`).join("")}</g>
+  <g>${Array.from({ length: 4 }, () => 0).map((_, i) => `<rect x="${132 + i * 15}" y="176" width="7" height="9" rx="1" fill="#c79a3e"/><rect x="${132 + i * 15}" y="176" width="7" height="2.4" fill="#e0be6a"/>`).join("")}</g>
+</g>
+<g fill="none" stroke-linecap="round" opacity="0.9"><path d="M337,150 C346,132 300,120 264,118" stroke="#ef4444" stroke-width="2"/><path d="M344,150 C362,142 352,110 348,102" stroke="#3b82f6" stroke-width="2"/><path d="M228,95 C240,102 246,110 250,120" stroke="#22c55e" stroke-width="1.8"/></g>
+<g fill="#e8f0d8" opacity="0.85" font-size="7" font-family="monospace" text-anchor="middle"><text x="167" y="82">R1</text><text x="129" y="176">C1</text><text x="255" y="90">D1</text><text x="82" y="184">SW1</text><text x="82" y="118">BAT</text><text x="334" y="102">S1</text><text x="218" y="49">U2</text><text x="46" y="146">C2</text><text x="108" y="140">Q1</text><text x="345" y="171">J1</text></g>
 `;
 const ELEC_POS: Record<string, { x: number; y: number }> = {
   board: { x: 50, y: 30 }, batterie: { x: 20, y: 40 }, netzteil: { x: 20, y: 68 },
   widerstand: { x: 42, y: 26 }, led: { x: 64, y: 26 }, kondensator: { x: 33, y: 58 },
   schalter: { x: 21, y: 63 }, arduino: { x: 71, y: 55 }, sensor: { x: 84, y: 31 },
+  quarz: { x: 54, y: 38 }, transistor: { x: 27, y: 47 }, display: { x: 87, y: 48 },
 };
 
 export function baueSchaltung(): SzeneModell {
@@ -108,6 +125,18 @@ export function baueSchaltung(): SzeneModell {
         { art: "box", masse: { x: 0.05, y: 0.03, z: 0.04 } },
         "Misst Umwelt (Licht, Temperatur, Abstand) und liefert Signale an die Steuerung.",
         [{ label: "Beispiel", wert: "Temperatur" }], 0.85),
+      T("quarz", "🔶 Quarz-Oszillator", 0.15, 0.16, -0.1, "#94a3b8", "bauteile",
+        { art: "zylinder", masse: { r: 0.03, h: 0.08 }, dreh: { z: RAD } },
+        "Ein Schwingquarz gibt dem Mikrocontroller einen sehr genauen Takt — hier 16 MHz, also 16 Millionen Schwingungen pro Sekunde.",
+        [{ label: "Takt", wert: "16 MHz" }], 0.85),
+      T("transistor", "🎚 Transistor", -0.15, 0.18, -0.05, "#334155", "bauteile",
+        { art: "box", masse: { x: 0.05, y: 0.05, z: 0.04 } },
+        "Schaltet oder verstärkt Strom — ein kleines Signal am Basis-Anschluss steuert einen viel grösseren Strom.",
+        [{ label: "Aufgabe", wert: "Schalten / Verstärken" }], 0.85),
+      T("display", "🖥 Display", 0.55, 0.2, 0.18, "#0ea5e9", "steuerung",
+        { art: "box", masse: { x: 0.09, y: 0.02, z: 0.07 } },
+        "Zeigt Messwerte und Texte an — der Mikrocontroller sendet die Daten über wenige Steuerleitungen an das Modul.",
+        [{ label: "Ansteuerung", wert: "digitale Signale" }], 0.9),
     ].map((t) => ({ ...t, bild: ELEC_POS[t.id] })),
     bildSvg: ELEC_SVG,
     bildViewBox: "0 0 400 250",

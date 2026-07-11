@@ -13,7 +13,8 @@ export function MiniPlayer() {
   if (!s || !s.klang) return null;
   const k = KLANGWELTEN.find((x) => x.id === s.klang);
   return (
-    <div className="red-mini-player" data-mini-player="1" role="region" aria-label="Mini-Player">
+    <div className="red-mini-player" data-mini-player="1" role="region" aria-label="Mini-Player"
+      style={k ? { borderColor: `${k.farbe}66`, boxShadow: `0 6px 24px rgba(0,0,0,.35), 0 0 12px ${k.farbe}22` } : undefined}>
       <span style={{ fontSize: 15 }}>{k?.icon ?? "🎵"}</span>
       <span style={{ fontSize: 11.5, fontWeight: 600, maxWidth: 90, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {k?.name ?? "Klang"}

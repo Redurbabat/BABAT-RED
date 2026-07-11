@@ -3121,3 +3121,66 @@ html {
   transition: top 0.15s ease;
 }
 .red-skip-link:focus { top: 0; outline: 2px solid #fff; }
+
+/* 🖼 Explorer Bild-Modus — Leben in der Szene (RED_TOOLS_100 Welle 1). */
+@media (prefers-reduced-motion: no-preference) {
+  .red-bild-illu { animation: redBildFloat 6.5s ease-in-out infinite; }
+  [data-e2e="bild-szene"] .bu-horizon { animation: redBuPulse 5s ease-in-out infinite; transform-origin: 200px 150px; }
+}
+@keyframes redBildFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes redBuPulse { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
+
+/* 🌀 Explorer Bild-Modus — Bewegung in den Szenen (RED_TOOLS_100 Welle 2). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-e2e="bild-szene"] .red-spin { animation: redSpin 6s linear infinite; }
+  [data-e2e="bild-szene"] .red-spin-r { animation: redSpin 5s linear infinite reverse; }
+  [data-e2e="bild-szene"] .red-spin-fast { animation: redSpin 1.4s linear infinite; }
+  [data-e2e="bild-szene"] .red-blink { animation: redBlink 1.8s ease-in-out infinite; }
+  [data-e2e="bild-szene"] .red-drift { transform-box: view-box; animation: redDrift 9s ease-in-out infinite alternate; }
+}
+@keyframes redSpin { to { transform: rotate(360deg); } }
+@keyframes redBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes redDrift { from { transform: translateX(-6px); } to { transform: translateX(10px); } }
+
+/* 🌫 Explorer Bild-Modus — weitere Bewegung (RED_TOOLS_100 Welle 4). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-e2e="bild-szene"] .red-bubble { transform-box: view-box; animation: redBubble 3.2s ease-in infinite; }
+  [data-e2e="bild-szene"] .red-bubble2 { transform-box: view-box; animation: redBubble 3.2s ease-in 1.1s infinite; }
+  [data-e2e="bild-szene"] .red-bubble3 { transform-box: view-box; animation: redBubble 3.2s ease-in 2.1s infinite; }
+  [data-e2e="bild-szene"] .red-smoke { transform-box: view-box; animation: redSmoke 4.5s ease-out infinite; }
+  [data-e2e="bild-szene"] .red-smoke2 { transform-box: view-box; animation: redSmoke 4.5s ease-out 1.5s infinite; }
+  [data-e2e="bild-szene"] .red-smoke3 { transform-box: view-box; animation: redSmoke 4.5s ease-out 3s infinite; }
+  [data-e2e="bild-szene"] .red-puff { transform-box: view-box; animation: redPuff 2.6s ease-out infinite; }
+  [data-e2e="bild-szene"] .red-puff2 { transform-box: view-box; animation: redPuff 2.6s ease-out 1.3s infinite; }
+}
+@keyframes redBubble { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.85; } 100% { transform: translateY(-26px); opacity: 0; } }
+@keyframes redSmoke { 0% { transform: translateY(0) scale(0.7); opacity: 0; } 25% { opacity: 0.55; } 100% { transform: translateY(-26px) scale(1.3); opacity: 0; } }
+@keyframes redPuff { 0% { transform: translateX(0) scale(0.6); opacity: 0; } 30% { opacity: 0.5; } 100% { transform: translateX(-22px) scale(1.2); opacity: 0; } }
+
+/* 🏗 Explorer Bild-Modus — Schaukeln & Puls (RED_TOOLS_100 Welle 5). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-e2e="bild-szene"] .red-swing { transform-box: view-box; animation: redSwing 3.6s ease-in-out infinite; }
+  [data-e2e="bild-szene"] .red-breathe { animation: redBreathe 3s ease-in-out infinite; }
+  [data-e2e="bild-szene"] .red-treffer { animation: redTreffer 1s ease-in-out infinite; }
+}
+@keyframes redSwing { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes redBreathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes redTreffer { 0%, 100% { box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0,0,0,0.5); } 50% { box-shadow: 0 0 0 8px rgba(255,255,255,0.5), 0 2px 8px rgba(0,0,0,0.5); } }
+
+/* 🖼 Explorer Bild-Modus — Szene-Fade-in beim Laden (RED_TOOLS_100 Welle 6). */
+@media (prefers-reduced-motion: no-preference) {
+  .red-bild-fadein { animation: redBildFadein 0.5s ease-out; }
+}
+@keyframes redBildFadein { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ♿ Explorer Bild-Modus — Tastatur-Fokusring an Hotspots (RED_TOOLS_100 Welle 10). */
+[data-e2e="bild-hotspot"]:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+[data-e2e="bild-szene"]:focus-visible { outline: 2px solid var(--accent-c, #6ea8fe); outline-offset: 2px; }
+
+/* ♿ Explorer Bild-Modus — Hotspot-Puls reduced-motion-sicher + Touch-Ziele (Welle 12). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-e2e="bild-hotspot"].red-hotspot-puls { animation: bildpuls 2.4s ease-in-out infinite; }
+}
+@media (pointer: coarse) {
+  [data-e2e="bild-hotspot"] { min-width: 28px; min-height: 28px; }
+}

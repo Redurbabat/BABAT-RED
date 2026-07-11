@@ -25,6 +25,10 @@ const WERK_SVG = `
   <filter id="tsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.2" flood-color="#000" flood-opacity="0.45"/></filter>
   <linearGradient id="glas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfffe8" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#fff" stop-opacity="0.18"/></linearGradient>
   <radialGradient id="bodenschatten" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="wwSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.5" stop-color="#94a3b8"/><stop offset="1" stop-color="#475569"/></linearGradient>
+  <linearGradient id="wwYellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#ca8a04"/></linearGradient>
+  <radialGradient id="wwCanRed" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#991b1b"/></radialGradient>
+  <radialGradient id="wwCanBlue" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#1e3a8a"/></radialGradient>
 </defs>
 <rect x="16" y="14" width="368" height="168" rx="8" fill="url(#wand)"/>
 <g fill="#141b26">${Array.from({ length: 9 }, (_, r) => Array.from({ length: 20 }, (_, c) => `<circle cx="${34 + c * 17}" cy="${30 + r * 17}" r="1.7"/>`).join("")).join("")}</g>
@@ -35,6 +39,25 @@ const WERK_SVG = `
 <g stroke="#6b451c" stroke-width="0.6" opacity="0.28" fill="none">${Array.from({ length: 5 }, (_, i) => `<path d="M12,${197 + i * 3.4} q140,${i % 2 ? -2 : 2} 200,0 q120,2 176,0"/>`).join("")}</g>
 <g fill="#5c3a17" opacity="0.4">${Array.from({ length: 6 }, (_, i) => `<circle cx="${24 + i * 68}" cy="191.5" r="1.4"/>`).join("")}</g>
 <ellipse cx="79" cy="186" rx="24" ry="4" fill="url(#bodenschatten)"/><ellipse cx="165" cy="186" rx="20" ry="4" fill="url(#bodenschatten)"/><ellipse cx="264" cy="186" rx="18" ry="4" fill="url(#bodenschatten)"/>
+<!-- ww Hintergrund-Objekte (hinter den Werkzeugen) -->
+<g opacity="0.95">
+  <!-- Werkstatt-Schild -->
+  <g><rect x="22" y="18" width="72" height="20" rx="3" fill="#0f766e" stroke="#0b3d38" stroke-width="1"/><rect x="24" y="20" width="68" height="3.5" rx="1.5" fill="#2dd4bf" opacity="0.5"/><text x="58" y="32" font-size="8" fill="#ccfbf1" text-anchor="middle" font-family="monospace" font-weight="bold">WERKSTATT</text></g>
+  <!-- Kalender -->
+  <g><rect x="310" y="18" width="46" height="26" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/><rect x="310" y="18" width="46" height="8" rx="2" fill="#dc2626"/><text x="333" y="24.5" font-size="5.5" fill="#fff" text-anchor="middle" font-family="monospace">2026</text><g fill="#cbd5e1">${Array.from({ length: 18 }, (_, i) => `<rect x="${314 + (i % 6) * 7}" y="${29 + Math.floor(i / 6) * 5}" width="4" height="3.2" rx="0.6"/>`).join("")}</g></g>
+  <!-- Wasserwaage -->
+  <g><rect x="120" y="120" width="122" height="11" rx="2.5" fill="url(#wwYellow)" stroke="#a16207" stroke-width="0.8"/><rect x="122" y="121.5" width="118" height="2.3" rx="1" fill="#fef9c3" opacity="0.6"/><rect x="172" y="122.5" width="18" height="6" rx="3" fill="#065f46" opacity="0.9"/><circle cx="181" cy="125.5" r="2" fill="#a7f3d0"/><circle cx="128" cy="117.5" r="1.4" fill="#334155"/><circle cx="234" cy="117.5" r="1.4" fill="#334155"/></g>
+  <!-- Schutzbrille -->
+  <g><path d="M182,92 q16,-6 32,0 v6 q-16,5 -32,0 Z" fill="#bae6fd" opacity="0.6" stroke="#0284c7" stroke-width="1"/><ellipse cx="191" cy="95" rx="6" ry="4" fill="url(#glas)" stroke="#0369a1" stroke-width="0.8"/><ellipse cx="205" cy="95" rx="6" ry="4" fill="url(#glas)" stroke="#0369a1" stroke-width="0.8"/><path d="M215,91 q6,4 4,12" fill="none" stroke="#334155" stroke-width="1.5"/><path d="M182,90 q16,-5 32,0" fill="none" stroke="#334155" stroke-width="2"/><circle cx="198" cy="87.5" r="1.3" fill="#334155"/></g>
+  <!-- Gehörschutz -->
+  <g><path d="M304,124 q16,-24 32,0" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/><rect x="300" y="122" width="12" height="16" rx="4" fill="#dc2626"/><rect x="301.5" y="124" width="4" height="12" rx="2" fill="#fecaca" opacity="0.5"/><rect x="328" y="122" width="12" height="16" rx="4" fill="#dc2626"/><rect x="329.5" y="124" width="4" height="12" rx="2" fill="#fecaca" opacity="0.5"/><circle cx="320" cy="103.5" r="1.4" fill="#334155"/></g>
+  <!-- aufgehängte Kabelrolle -->
+  <g><circle cx="364" cy="122" r="15" fill="#1e293b" stroke="#0f172a" stroke-width="1"/><circle cx="364" cy="122" r="15" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="3 4" opacity="0.85"/><circle cx="364" cy="122" r="6" fill="#334155" stroke="#0f172a" stroke-width="1"/><path d="M364,107 q4,-6 -2,-9" fill="none" stroke="#334155" stroke-width="1.5"/><circle cx="360" cy="98" r="1.4" fill="#334155"/></g>
+  <!-- Zollstock -->
+  <g><polyline points="42,138 58,128 74,138 90,128 106,138 114,132" fill="none" stroke="#eab308" stroke-width="3" stroke-linejoin="round" opacity="0.95"/><g>${Array.from({ length: 5 }, (_, i) => `<circle cx="${58 + i * 16}" cy="${i % 2 ? 138 : 128}" r="1.2" fill="#78350f"/>`).join("")}</g></g>
+  <!-- Schraubenglas-Sortiment -->
+  <g><rect x="184" y="176" width="68" height="4" rx="1" fill="#5c3a17"/>${Array.from({ length: 3 }, (_, i) => `<rect x="${190 + i * 21}" y="160" width="14" height="16" rx="2" fill="url(#glas)" stroke="#94a3b8" stroke-width="0.6"/><rect x="${190 + i * 21}" y="158" width="14" height="4" rx="1.5" fill="#64748b"/>`).join("")}</g>
+</g>
 <g filter="url(#tsh)">
   <!-- Hammer -->
   <g><rect x="51" y="50" width="9" height="62" rx="4" fill="url(#holz)"/><rect x="52" y="50" width="3" height="62" fill="#e2b072" opacity="0.5"/><path d="M38,42 h30 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-30 Z" fill="#4a5361"/><rect x="66" y="42" width="12" height="18" rx="2" fill="#2b313c"/><rect x="40" y="44" width="26" height="4" rx="2" fill="#6b7481" opacity="0.7"/><circle cx="72" cy="51" r="1.8" fill="#9aa4b1"/><circle cx="71.4" cy="50.4" r="0.6" fill="#e8edf3"/><rect x="41" y="55" width="24" height="1.5" fill="#20252e" opacity="0.5"/><rect x="53.5" y="100" width="1.2" height="10" fill="#3a2510" opacity="0.4"/></g>
@@ -53,6 +76,17 @@ const WERK_SVG = `
   <g><rect x="148" y="148" width="34" height="32" rx="7" fill="#a3d030"/><rect x="150" y="150" width="30" height="4" fill="#c7e85a" opacity="0.7"/><rect x="176" y="156" width="24" height="9" rx="1" fill="#f5d642"/><rect x="176" y="156" width="24" height="2" fill="#fff" opacity="0.4"/><g stroke="#7a5c08" stroke-width="0.6">${Array.from({ length: 11 }, (_, i) => `<line x1="${178 + i * 2}" y1="165" x2="${178 + i * 2}" y2="${i % 5 === 0 ? 159 : 162}"/>`).join("")}</g><circle cx="165" cy="166" r="7" fill="#eab308" opacity="0.5"/><circle cx="165" cy="166" r="3" fill="#a8760a" opacity="0.6"/><circle cx="165" cy="166" r="1" fill="#3a2a04"/><circle cx="153" cy="153" r="1.1" fill="#6f8f1f"/><circle cx="177" cy="153" r="1.1" fill="#6f8f1f"/></g>
   <g><rect x="248" y="144" width="28" height="36" rx="5" fill="url(#griffblau)"/><rect x="250" y="147" width="24" height="4" fill="#fff" opacity="0.3"/><rect x="251" y="151" width="2.5" height="26" fill="#fff" opacity="0.25"/><circle cx="252" cy="176" r="1.2" fill="#0f4462"/><circle cx="272" cy="176" r="1.2" fill="#0f4462"/><rect x="254" y="180" width="16" height="16" rx="2" fill="#0e7490"/><rect x="256" y="182" width="12" height="1.2" fill="#3aa9c9" opacity="0.6"/><rect x="257" y="192" width="10" height="2" rx="1" fill="#0a5266"/><rect x="270" y="148" width="16" height="9" rx="3" fill="url(#chrom)"/><rect x="271" y="149.5" width="14" height="1.3" fill="#fff" opacity="0.55"/></g>
 </g>
+<!-- ww Vordergrund-Kleinkram -->
+<g filter="url(#tsh)">
+  <!-- Farbdose -->
+  <g><rect x="22" y="164" width="26" height="22" rx="2" fill="url(#wwCanRed)" stroke="#7f1d1d" stroke-width="0.8"/><rect x="20" y="161.5" width="30" height="4" rx="2" fill="#94a3b8"/><path d="M22,162 q13,-9 26,0" fill="none" stroke="#64748b" stroke-width="1.5"/><rect x="26" y="170" width="18" height="9" rx="1" fill="#fee2e2" opacity="0.85"/></g>
+  <!-- Spraydosen -->
+  <g><rect x="110" y="158" width="13" height="28" rx="3" fill="url(#wwCanBlue)" stroke="#1e3a8a" stroke-width="0.6"/><rect x="111.5" y="152" width="10" height="7" rx="2" fill="#334155"/><rect x="114.5" y="149" width="4" height="4" rx="1" fill="#64748b"/></g>
+  <g><rect x="128" y="162" width="13" height="24" rx="3" fill="url(#wwCanRed)" stroke="#7f1d1d" stroke-width="0.6"/><rect x="129.5" y="156" width="10" height="7" rx="2" fill="#334155"/><rect x="132.5" y="153" width="4" height="4" rx="1" fill="#64748b"/></g>
+  <!-- Schraubstock -->
+  <g><rect x="316" y="182" width="10" height="12" rx="1" fill="#475569"/><path d="M308,168 h30 v6 q-15,5 -30,0 Z" fill="url(#wwSteel)" stroke="#334155" stroke-width="0.8"/><rect x="308" y="162" width="8" height="8" rx="1" fill="#64748b" stroke="#334155" stroke-width="0.6"/><rect x="330" y="162" width="8" height="8" rx="1" fill="#94a3b8" stroke="#334155" stroke-width="0.6"/><rect x="334" y="171" width="20" height="3.5" rx="1.5" fill="url(#chrom)"/><circle cx="356" cy="172.5" r="4" fill="#475569"/></g>
+</g>
+<g fill="#c98a48" opacity="0.5">${Array.from({ length: 16 }, (_, i) => `<ellipse cx="${20 + i * 23}" cy="${186 + (i % 3)}" rx="${1.5 + (i % 2)}" ry="0.8" transform="rotate(${i * 24} ${20 + i * 23} 186)"/>`).join("")}</g>
 `;
 
 const WERK_POS: Record<string, { x: number; y: number }> = {
@@ -61,6 +95,7 @@ const WERK_POS: Record<string, { x: number; y: number }> = {
   schraubendreher: { x: 27, y: 30 }, zange: { x: 40, y: 33 }, saege: { x: 61, y: 24 },
   bohrmaschine: { x: 83, y: 22 }, bohrer: { x: 93, y: 22 }, schleifer: { x: 90, y: 40 },
   akkuschrauber: { x: 66, y: 62 }, multimeter: { x: 20, y: 63 }, massband: { x: 42, y: 63 },
+  schutzbrille: { x: 50, y: 42 }, wasserwaage: { x: 45, y: 57 }, schraubstock: { x: 83, y: 78 },
 };
 
 export function baueWerkstatt(): SzeneModell {
@@ -126,6 +161,19 @@ export function baueWerkstatt(): SzeneModell {
         { art: "box", masse: { x: 0.06, y: 0.04, z: 0.06 } },
         "Misst Längen präzise — Grundlage für sauberes Arbeiten (erst messen, dann schneiden).",
         [{ label: "Regel", wert: "2× messen" }], 0.8),
+      // — Ergänzte Hintergrund-Objekte —
+      T("schutzbrille", "🥽 Schutzbrille", -0.5, 0.2, 0.3, "#38bdf8", "hand",
+        { art: "box", masse: { x: 0.1, y: 0.03, z: 0.05 } },
+        "Schützt die Augen vor Spänen, Staub und Funken — beim Bohren, Sägen und Schleifen unverzichtbar.",
+        [{ label: "Regel", wert: "Immer tragen" }, { label: "Schützt", wert: "Augen" }], 0.6),
+      T("wasserwaage", "📐 Wasserwaage", 0, 0.3, -0.3, "#a3e635", "mess",
+        { art: "box", masse: { x: 0.32, y: 0.02, z: 0.03 } },
+        "Prüft, ob eine Fläche waagerecht oder senkrecht ist — die Luftblase steht mittig, wenn es stimmt.",
+        [{ label: "Anzeige", wert: "Luftblase" }, { label: "Prüft", wert: "Waage/Lot" }], 0.9),
+      T("schraubstock", "🗜 Schraubstock", 0.35, 0.4, -0.25, "#92400e", "werkbank",
+        { art: "box", masse: { x: 0.08, y: 0.06, z: 0.06 } },
+        "Spannt Werkstücke fest ein — beide Hände bleiben frei zum sicheren Bearbeiten.",
+        [{ label: "Nutzen", wert: "Feste Einspannung" }], 0.9),
     ].map((t) => ({ ...t, bild: WERK_POS[t.id] })),
     bildSvg: WERK_SVG,
     bildViewBox: "0 0 400 220",

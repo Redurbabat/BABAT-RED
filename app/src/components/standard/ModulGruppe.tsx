@@ -19,6 +19,24 @@ export interface GruppenTab {
   icon: string;
 }
 
+/* 🔧 Tools-Explorer-Fortschritt für den Werkstätten-/Tech-Labs-Hub (Welle 11 #37):
+ * zeigt „entdeckt/gesamt" auf der Chip, sofern die Szene schon einmal offen war.
+ * Nur für die bekannten Explorer-Welten; andere Domänen bleiben unberührt. */
+const TOOLS_TITEL: Record<string, string> = {
+  garage: "RED Garage", workshop: "RED Workshop", engineer: "RED Engineer", electric: "RED Electric",
+  labor: "RED Labor", robotics: "RED Robotics", drone: "RED Drone", builder: "RED Builder", home3d: "RED Home",
+};
+function toolsFortschritt(tab: string): { n: number; m: number } | null {
+  const titel = TOOLS_TITEL[tab];
+  if (!titel) return null;
+  try {
+    const m = Number(localStorage.getItem(`redOs.tools.entdeckt.${titel}.total`) || 0);
+    if (!m) return null;
+    const n = (JSON.parse(localStorage.getItem(`redOs.tools.entdeckt.${titel}`) || "[]") as unknown[]).length;
+    return { n, m };
+  } catch { return null; }
+}
+
 export function ModulGruppe({ titel, icon, tabs, ctx, merkKey }: {
   titel: string;
   icon: string;
@@ -52,13 +70,18 @@ export function ModulGruppe({ titel, icon, tabs, ctx, merkKey }: {
         <span style={{ fontSize: 11.5, opacity: 0.55 }}>{tabs.length} Bereiche</span>
       </div>
       <div ref={leisteRef} style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 10, scrollbarWidth: "thin" }}>
-        {tabs.map((t) => (
-          <button key={t.tab} className="wow-chip" aria-pressed={aktiv === t.tab}
-            onClick={() => wechsle(t.tab)}
-            style={{ cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, ...(aktiv === t.tab ? { outline: "2px solid var(--active-accent, #f59e0b)", fontWeight: 700 } : {}) }}>
-            {t.icon} {t.label}
-          </button>
-        ))}
+        {tabs.map((t) => {
+          const fs = toolsFortschritt(t.tab);
+          const komplett = fs && fs.n >= fs.m;
+          return (
+            <button key={t.tab} className="wow-chip" aria-pressed={aktiv === t.tab}
+              onClick={() => wechsle(t.tab)}
+              style={{ cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, ...(aktiv === t.tab ? { outline: "2px solid var(--active-accent, #f59e0b)", fontWeight: 700 } : {}) }}>
+              {t.icon} {t.label}
+              {fs && <span style={{ marginLeft: 6, fontSize: 10.5, opacity: 0.85, color: komplett ? "#4ade80" : "inherit" }}>{komplett ? "🏅" : `${fs.n}/${fs.m}`}</span>}
+            </button>
+          );
+        })}
       </div>
       <Suspense fallback={<ViewLoader />}>
         {renderModule(aktiv, ctx)}

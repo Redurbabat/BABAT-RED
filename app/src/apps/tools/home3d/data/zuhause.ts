@@ -23,7 +23,36 @@ const HOME_SVG = `
   <linearGradient id="tuer2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a3b"/><stop offset="1" stop-color="#5e3a22"/></linearGradient>
   <linearGradient id="gras2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fae2a"/><stop offset="1" stop-color="#3f6b12"/></linearGradient>
   <filter id="hsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity="0.3"/></filter>
+  <linearGradient id="hhSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aee1f9"/><stop offset="0.55" stop-color="#d5eef9"/><stop offset="1" stop-color="#eef7ec"/></linearGradient>
+  <radialGradient id="hhSun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fffbe6"/><stop offset="0.6" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
+  <linearGradient id="hhLeaf" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#86c34a"/><stop offset="1" stop-color="#3f6b1f"/></linearGradient>
+  <linearGradient id="hhCar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></linearGradient>
 </defs>
+<!-- 🌤 Aussenumgebung / Garten (Hintergrund, hinter dem Haus) -->
+<rect x="0" y="0" width="400" height="300" fill="url(#hhSky)"/>
+<ellipse cx="86" cy="274" rx="140" ry="40" fill="#a7d08c" opacity="0.45"/>
+<ellipse cx="330" cy="276" rx="130" ry="34" fill="#8fbf6e" opacity="0.4"/>
+<!-- Sonne mit Glow + Strahlen -->
+<circle cx="52" cy="48" r="28" fill="#fde68a" opacity="0.25"/>
+<circle cx="52" cy="48" r="19" fill="#fef08a" opacity="0.5"/>
+<g stroke="#fcd34d" stroke-width="2" stroke-linecap="round" opacity="0.6">${Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return `<line x1="${(52 + Math.cos(a) * 21).toFixed(1)}" y1="${(48 + Math.sin(a) * 21).toFixed(1)}" x2="${(52 + Math.cos(a) * 28).toFixed(1)}" y2="${(48 + Math.sin(a) * 28).toFixed(1)}"/>`; }).join("")}</g>
+<circle cx="52" cy="48" r="13" fill="url(#hhSun)"/>
+<!-- Wolken -->
+<g class="red-drift" fill="#ffffff" opacity="0.9"><ellipse cx="120" cy="50" rx="20" ry="11"/><ellipse cx="136" cy="46" rx="14" ry="11"/><ellipse cx="104" cy="54" rx="13" ry="9"/></g>
+<g class="red-drift" fill="#ffffff" opacity="0.82"><ellipse cx="342" cy="42" rx="22" ry="11"/><ellipse cx="358" cy="38" rx="13" ry="10"/><ellipse cx="326" cy="46" rx="12" ry="8"/></g>
+<g fill="#ffffff" opacity="0.68"><ellipse cx="372" cy="104" rx="15" ry="8"/><ellipse cx="383" cy="100" rx="10" ry="7"/></g>
+<!-- Voegel -->
+<g stroke="#475569" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.7"><path d="M150 74 q5 -5 10 0 q5 -5 10 0"/><path d="M178 90 q4 -4 8 0 q4 -4 8 0"/><path d="M120 96 q4 -4 8 0 q4 -4 8 0"/></g>
+<!-- Baum links (hinter dem Haus) -->
+<rect x="29" y="176" width="11" height="98" rx="3" fill="#6b4423"/>
+<path d="M35 208 l-13 -11 M36 226 l14 -9" stroke="#6b4423" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="34" cy="158" r="30" fill="url(#hhLeaf)"/><circle cx="14" cy="172" r="19" fill="url(#hhLeaf)"/><circle cx="53" cy="172" r="19" fill="url(#hhLeaf)"/><circle cx="34" cy="184" r="21" fill="url(#hhLeaf)"/>
+<g fill="#a7e05a" opacity="0.5">${Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * Math.PI * 2; return `<circle cx="${(34 + Math.cos(a) * 18).toFixed(1)}" cy="${(166 + Math.sin(a) * 16).toFixed(1)}" r="3"/>`; }).join("")}</g>
+<!-- Buesche rechts -->
+<g><circle cx="348" cy="260" r="17" fill="url(#hhLeaf)"/><circle cx="366" cy="264" r="13" fill="url(#hhLeaf)"/><circle cx="356" cy="251" r="12" fill="url(#hhLeaf)"/></g>
+<!-- Gartenzaun links + rechts -->
+<g fill="#efe0c4" stroke="#b99a6b" stroke-width="1">${Array.from({ length: 5 }, (_, i) => `<rect x="${4 + i * 12}" y="248" width="6" height="23" rx="1"/>`).join("")}<rect x="2" y="253" width="60" height="4"/><rect x="2" y="262" width="60" height="4"/></g>
+<g fill="#efe0c4" stroke="#b99a6b" stroke-width="1">${Array.from({ length: 5 }, (_, i) => `<rect x="${338 + i * 12}" y="248" width="6" height="23" rx="1"/>`).join("")}<rect x="336" y="253" width="62" height="4"/><rect x="336" y="262" width="62" height="4"/></g>
 <ellipse cx="200" cy="284" rx="145" ry="13" fill="#000" opacity="0.28" filter="url(#hsh)"/>
 <!-- Gras-/Bodenlinie -->
 <rect x="34" y="272" width="332" height="10" rx="3" fill="url(#gras2)" opacity="0.9"/>
@@ -41,7 +70,7 @@ const HOME_SVG = `
   <!-- Schornstein + Rauch -->
   <rect x="252" y="76" width="16" height="40" fill="#7a4a34" stroke="#3f2a1a" stroke-width="1.5"/>
   <rect x="248" y="72" width="24" height="8" rx="1" fill="#5e3a22"/>
-  <g fill="#cbd5e1"><circle cx="260" cy="64" r="4" opacity="0.5"/><circle cx="266" cy="55" r="5" opacity="0.4"/><circle cx="273" cy="45" r="6" opacity="0.28"/></g>
+  <g fill="#cbd5e1"><circle class="red-smoke" cx="260" cy="64" r="4"/><circle class="red-smoke2" cx="266" cy="55" r="5"/><circle class="red-smoke3" cx="273" cy="45" r="6"/></g>
   <rect x="80" y="142" width="240" height="110" fill="url(#wand2)" stroke="#c9a58c" stroke-width="2"/>
   <!-- Raum-Innenlicht -->
   <rect x="84" y="146" width="112" height="50" fill="url(#raum)" opacity="0.75"/><rect x="204" y="146" width="112" height="50" fill="url(#raum)" opacity="0.75"/>
@@ -70,6 +99,21 @@ const HOME_SVG = `
 <rect x="194" y="206" width="12" height="16" rx="2" fill="#e2e8f0" stroke="#0ea5e9" stroke-width="1.5"/><rect x="197" y="214" width="6" height="4" fill="#0ea5e9"/>
 <circle cx="302" cy="150" r="5" fill="#7dd3fc"/>
 <rect x="86" y="214" width="18" height="28" rx="3" fill="#84cc16" stroke="#4d7c0f" stroke-width="1"/><rect x="88" y="216" width="14" height="4" fill="#bef264"/>
+<!-- 🚗 Auto in der Einfahrt (Vordergrund, links) -->
+<path d="M0 273 l80 0 l-11 -16 l-58 0 z" fill="#9ca3af" opacity="0.45"/>
+<g>
+  <ellipse cx="40" cy="272" rx="36" ry="6" fill="#000" opacity="0.18"/>
+  <path d="M8 259 q1 -13 13 -14 l30 0 q11 1 15 8 l6 6 0 0 z" fill="url(#hhCar)" stroke="#7f1d1d" stroke-width="1"/>
+  <rect x="6" y="258" width="66" height="7" rx="3" fill="url(#hhCar)"/>
+  <path d="M22 246 l25 0 q7 0 11 6 l-47 0 q3 -6 11 -6 z" fill="#cfe6fb" stroke="#7f1d1d" stroke-width="0.8"/>
+  <line x1="37" y1="245" x2="37" y2="252" stroke="#7f1d1d" stroke-width="1.5"/>
+  <circle cx="23" cy="266" r="7" fill="#1f2937"/><circle cx="23" cy="266" r="3" fill="#9ca3af"/>
+  <circle cx="57" cy="266" r="7" fill="#1f2937"/><circle cx="57" cy="266" r="3" fill="#9ca3af"/>
+  <circle cx="68" cy="257" r="2" fill="#fef3c7"/>
+</g>
+<!-- 🌷 Blumen + Grasbueschel (Vordergrund) -->
+<g>${[112, 176, 250, 348].map((x, i) => { const c = ["#f472b6", "#f59e0b", "#e879f9", "#fb7185"][i]; return `<g><line x1="${x}" y1="279" x2="${x}" y2="271" stroke="#4d7c0f" stroke-width="1.5"/><circle cx="${x}" cy="269" r="3.6" fill="${c}"/><circle cx="${x}" cy="269" r="1.5" fill="#fffbe6"/></g>`; }).join("")}</g>
+<g stroke="#4d7c0f" stroke-width="1.5" stroke-linecap="round" opacity="0.85" fill="none">${Array.from({ length: 9 }, (_, i) => { const x = 44 + i * 36; return `<path d="M${x} 280 q-3 -6 -1 -10 M${x} 280 q3 -6 1 -10 M${x} 280 l0 -8"/>`; }).join("")}</g>
 `;
 
 const HOME_POS: Record<string, { x: number; y: number }> = {
@@ -77,6 +121,7 @@ const HOME_POS: Record<string, { x: number; y: number }> = {
   wohnzimmer: { x: 35, y: 57 }, kueche: { x: 65, y: 57 }, schlaf: { x: 35, y: 76 }, bad: { x: 65, y: 76 },
   licht: { x: 35, y: 51 }, thermostat: { x: 50, y: 71 }, sicherheit: { x: 75, y: 50 },
   solar: { x: 46, y: 37 }, speicher: { x: 24, y: 76 },
+  baum: { x: 8.5, y: 53 }, auto: { x: 10, y: 86 }, sonne: { x: 13, y: 16 },
 };
 
 export function baueZuhause(): SzeneModell {
@@ -138,6 +183,19 @@ export function baueZuhause(): SzeneModell {
         { art: "box", masse: { x: 0.06, y: 0.1, z: 0.06 } },
         "Speichert Solarstrom für abends — macht unabhängiger vom Netz.",
         [{ label: "Nutzen", wert: "Eigenverbrauch" }], 0.9),
+      // — Garten / Umwelt (Hintergrund-Objekte) —
+      T("baum", "🌳 Baum", -0.78, 0.02, -0.3, "#3f6b1f", "energie",
+        { art: "zylinder", masse: { r: 0.06, h: 0.12 } },
+        "Ein Baum spendet Schatten, kühlt im Sommer die Luft und filtert Staub.",
+        [{ label: "Nutzen", wert: "Schatten + O2" }], 1),
+      T("auto", "🚗 Auto", -0.72, 0.34, 0.34, "#9ca3af", "haus",
+        { art: "box", masse: { x: 0.12, y: 0.06, z: 0.07 } },
+        "In der Einfahrt parkt das Auto — ein E-Auto kann direkt am Hausstrom laden.",
+        [{ label: "Laden", wert: "am Hausstrom" }], 0.9),
+      T("sonne", "☀️ Sonne", -0.62, -0.6, -0.4, "#f59e0b", "energie",
+        { art: "kugel", masse: { r: 0.1 } },
+        "Die Sonne liefert Licht und Wärme — die Grundlage für Solarstrom und Tageslicht.",
+        [{ label: "Liefert", wert: "Licht + Wärme" }], 1),
     ].map((t) => ({ ...t, bild: HOME_POS[t.id] })),
     bildSvg: HOME_SVG,
     bildViewBox: "0 0 400 300",
