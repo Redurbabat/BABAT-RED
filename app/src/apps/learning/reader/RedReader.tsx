@@ -262,7 +262,7 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
               <span style={{ fontSize: 11, opacity: 0.6 }}> — schau sie an, bevor du liest</span>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
                 {unbek.map((w) => (
-                  <button key={w} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} onClick={() => setAktivWort(w)}>{w}</button>
+                  <button key={w} lang={richtung} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} onClick={() => setAktivWort(w)}>{w}</button>
                 ))}
                 {unbek.length === 0 && <span style={{ fontSize: 12, opacity: 0.6 }}>Alle Wörter schon bekannt — leichter Text 🎉</span>}
               </div>
@@ -297,7 +297,7 @@ export function RedReader({ showToast, onNavigate }: { showToast: (m: string) =>
             onChange={(e) => speichereText(e.target.value)} />
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: schmal ? "1fr" : "minmax(0, 2fr) minmax(220px, 1fr)", gap: 12 }}>
-            <div className="wow-card" style={{ padding: 16, fontSize: 15, lineHeight: 1.8, maxHeight: "62vh", overflowY: "auto" }}>
+            <div className="wow-card" lang={richtung} style={{ padding: 16, fontSize: 15, lineHeight: 1.8, maxHeight: "62vh", overflowY: "auto" }}>
               {(() => { let wortNr = 0; return woerter.map((tok, i) => {
                 if (!/\p{L}/u.test(tok)) return <span key={i}>{tok}</span>;
                 wortNr += 1;
