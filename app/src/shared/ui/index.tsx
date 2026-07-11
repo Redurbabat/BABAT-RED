@@ -37,7 +37,7 @@ export function EmptyState({ icon = "✨", titel, text, aktion }: {
   aktion?: { label: string; onClick: () => void };
 }) {
   return (
-    <div className="wow-card" style={{ padding: 28, textAlign: "center" }}>
+    <div className="wow-card" style={{ padding: "var(--sp-6, 28px)", textAlign: "center" }}>
       {/* 500er #486: einheitliche CSS-Illustration (kein Asset) — Icon im Orbit-Ring */}
       <div aria-hidden="true" style={{
         width: 84, height: 84, margin: "0 auto", borderRadius: "50%",

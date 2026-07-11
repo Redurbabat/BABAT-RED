@@ -280,6 +280,12 @@ export function WochenReview({ onFertig, onSchliessen }: {
   const [i, setI] = useState(0);
   const [antworten, setAntworten] = useState<Record<string, string>>({});
   const trapRef = useFocusTrap<HTMLDivElement>(true); // neu #31: Focus-Trap
+  // neu #42: Escape schließt den Dialog konsequent (wie LeseModus).
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onSchliessen(); };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [onSchliessen]);
   const frage = REVIEW_FRAGEN[i];
   const letzte = i === REVIEW_FRAGEN.length - 1;
 

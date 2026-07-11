@@ -1040,6 +1040,34 @@ async function main() {
     check(inhalt, "N-W25 #57: App startet trotz in den Leerlauf verschobener Boot-Arbeit sauber");
   }
 
+  /* ===== TQ-N-W26: Esc schließt Modals + Spacing-Skala ===== */
+  // #42 Wochen-Review-Dialog schließt per Escape
+  {
+    await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+    await pg.waitForTimeout(900);
+    const reviewBtn = pg.locator('button[title^="Wochen-Review"]');
+    if (await reviewBtn.count()) {
+      await reviewBtn.click();
+      await pg.waitForTimeout(300);
+      const offen = await pg.locator('[data-e2e="wochen-review"]').count();
+      await pg.keyboard.press("Escape");
+      await pg.waitForTimeout(300);
+      const zu = await pg.locator('[data-e2e="wochen-review"]').count();
+      check(offen === 1 && zu === 0, "N-W26 #42: Wochen-Review-Dialog schließt per Escape");
+    } else {
+      check(false, "N-W26 #42: Review-Knopf nicht gefunden");
+    }
+  }
+
+  // #79 Spacing-Skala-Tokens sind definiert
+  {
+    const tokens = await pg.evaluate(() => {
+      const cs = getComputedStyle(document.documentElement);
+      return ["--sp-1", "--sp-2", "--sp-3", "--sp-4"].map((t) => cs.getPropertyValue(t).trim());
+    });
+    check(tokens.join(",") === "4px,8px,12px,16px", "N-W26 #79: Spacing-Skala-Tokens --sp-1..4 definiert (4/8/12/16)");
+  }
+
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
 
   await browser.close();

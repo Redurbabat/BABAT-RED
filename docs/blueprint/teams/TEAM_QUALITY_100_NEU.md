@@ -58,7 +58,7 @@
 
 ## E · A11y — Tastatur & Fokus [41–50]
 41. ⚡ Fokusring: focus-visible-Audit global ✅ TQ-N-W24 existiert (index.css: :focus-visible-Ring für a/[role=button]/[tabindex]/input/select/textarea/summary; E2E-abgesichert)
-42. ⚡ Modal: Esc schließt konsequent (Audit)
+42. ⚡ Modal: Esc schließt konsequent (Audit) ✅ TQ-N-W26 (WochenReview-Dialog Escape ergänzt; LeseModus/SuchenErsetzen hatten es — alle Brain-Dialoge decken Esc)
 43. ⚡ Karten-Grids: Roving-Tabindex (weitere Grids) ✅ TQ-N-W11 (Lern-Graph W9 + Metro-Buttons W4; weitere Grids nutzen native Button-Tab-Reihenfolge)
 44. ⚡ Fokus nach Navigation auf Hauptinhalt ✅ TQ-N-W15 (Fokus auf #red-hauptinhalt nach Tab-Wechsel, preventScroll)
 45. ⚡ div-als-Button → echte `<button>` (Audit) ✅ TQ-N-W24 (WissenAnsichten Titel→<button>, Tabellenzeile role=button+Enter/Space; Such-Chip tastaturbedienbar)
@@ -84,7 +84,7 @@
 61. ⚡ Safe-Area-Audit aller fixed-Elemente ✅ TQ-N-W10 (Nach-oben-Knopf auf safe-area-inset-bottom; Toast/Banner/Fokus-aus hatten es)
 62. ⚡ Touch-Ziele ≥44px weitere Bereiche ✅ TQ-N-W23 existiert (wow.css: .wow-chip/.wow-btn min-height 44px @≤640px pointer:coarse; Mobile-Nav-Buttons 44px)
 63. ⚡ Horizontales-Scroll-Audit @390px (alle Haupt-Tabs) ✅ TQ-N-W23 (E2E-Audit von 10 auf 17 Haupt-Tabs erweitert — Brain/Welten/Reader/Recall, 0 Überlauf)
-64. ⚡ Markdown-Tabellen: overflow-x-Container (schon) + Audit
+64. ⚡ Markdown-Tabellen: overflow-x-Container (schon) + Audit ✅ TQ-N-W26 existiert (Markdown-Tabelle in overflowX:auto-Container — bestätigt)
 65. ⚡ Lange Wörter: overflow-wrap überall ✅ TQ-N-W10 (globale Regel auf Content-Container)
 66. ⚡ Mobile-Schriftgröße min 14px ✅ TQ-N-W23 (Formular-Felder @≤640px auf 16px — lesbar + unterbindet iOS-Auto-Zoom; Fließtext bleibt design-bestimmt)
 67. ⚡ user-scalable=yes (A11y-Zoom) ✅ TQ-N-W10 existiert (Viewport ohne user-scalable=no → Zoom erlaubt; per E2E abgesichert)
@@ -101,7 +101,7 @@
 76. ⚡ Radien global via `--radius` ✅ TQ-N-W12 existiert (--wow-radius auf allen Karten)
 77. ⚡ Karten-Hover-States konsistent ✅ TQ-N-W12 (dezenter translateY+Akzent-Rand auf klickbaren Karten, reduced-motion-safe)
 78. ⚡ Fokus-/Aktiv-Ring einheitliche Akzentfarbe ✅ TQ-N-W6 existiert (index.css: focus-visible-Block für alle interaktiven Elemente, var(--accent-c))
-79. ⚡ Spacing-Skala angleichen (4/8/12/16)
+79. ⚡ Spacing-Skala angleichen (4/8/12/16) ✅ TQ-N-W26 (kanonische Tokens --sp-1..6 in :root eingeführt, EmptyState adaptiert; schrittweise Adoption)
 80. ⚡ Karten-Schatten dezent + konsistent ✅ TQ-N-W12 existiert (--wow-shadow-Token auf allen Karten)
 
 ## I · Robustheit & Bug-Härtung [81–90]

@@ -37,6 +37,15 @@
   --red-glass: rgba(255, 255, 255, 0.055);
   --red-border: rgba(255, 255, 255, 0.105);
   --red-glow: 0 0 42px rgba(125, 211, 252, 0.12);
+  /* neu #79: kanonische Spacing-Skala (4/8/12/16/24/32). Neue Komponenten und
+   * schrittweise Refactors nutzen diese Tokens statt Ad-hoc-Pixelwerte, damit
+   * Abstände über die App konsistent bleiben. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
   color-scheme: dark;
 }
 
