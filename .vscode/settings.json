@@ -1,3 +1,5 @@
 {
-    "abacus.viewKind": "window"
+    "abacus.viewKind": "window",
+    "files.autoSave": "onWindowChange",
+    "editor.formatOnSave": true
 }

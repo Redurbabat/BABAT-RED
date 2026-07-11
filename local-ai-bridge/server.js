@@ -23,17 +23,24 @@ const express = require("express");
 (() => {
   const envPath = path.join(__dirname, ".env");
   if (!fs.existsSync(envPath)) return;
-  for (const line of fs.readFileSync(envPath, "utf8").split("\n")) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/i);
-    if (m && process.env[m[1]] === undefined) {
-      process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const m = trimmed.match(/^([A-Z0-9_]+)=(.*)$/i);
+    if (m) {
+      const key = m[1].toUpperCase();
+      const value = m[2].trim().replace(/^['\"]|['\"]$/g, "");
+      if (process.env[key] === undefined) {
+        process.env[key] = value;
+      }
     }
   }
 })();
 
 const PORT = parseInt(process.env.PORT || "8787", 10);
 const OLLAMA_URL = (process.env.OLLAMA_URL || "http://localhost:11434").replace(/\/$/, "");
-const SECRET = process.env.RED_BRIDGE_SECRET || "";
+const SECRET = (process.env.RED_BRIDGE_SECRET || "redbridge123").trim();
+if (SECRET) process.env.RED_BRIDGE_SECRET = SECRET;
 const ALLOWED = (process.env.ALLOWED_ORIGIN || "https://babat-red.vercel.app,http://localhost:5173")
   .split(",")
   .map((s) => s.trim())
@@ -41,6 +48,12 @@ const ALLOWED = (process.env.ALLOWED_ORIGIN || "https://babat-red.vercel.app,htt
 
 const app = express();
 app.use(express.json({ limit: "4mb" }));
+app.use((err, _req, res, next) => {
+  if (err && err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({ error: "Ungültiges JSON-Body." });
+  }
+  next(err);
+});
 
 /* --- CORS: nur erlaubte Webseiten dürfen die Bridge nutzen --- */
 app.use((req, res, next) => {
@@ -132,9 +145,7 @@ const SIDECAR_CMDS = {
   crawl4ai: {
     container: "crawl4ai",
     port: 11235,
-    // Robuster Start: Playwright-Chromium vor dem Entrypoint installieren.
-    run: ["run", "-d", "--name", "crawl4ai", "-p", "11235:11235", "unclecode/crawl4ai:latest",
-      "/bin/bash", "-c", "chmod +x /app/entrypoint.sh && python -m playwright install chromium && /app/entrypoint.sh"],
+    run: ["run", "-d", "--name", "crawl4ai", "-p", "11235:11235", "unclecode/crawl4ai:latest"],
   },
   stirling: {
     container: "stirling-pdf",
@@ -149,7 +160,7 @@ const SIDECAR_CMDS = {
   langflow: {
     container: "langflow",
     port: 7860,
-    run: ["run", "-d", "--name", "langflow", "-p", "7860:7860", "langflowai/langflow:latest"],
+    run: ["run", "-d", "--name", "langflow", "-p", "7860:7860", "-e", "LANGFLOW_SUPERUSER_USERNAME=langflow", "-e", "LANGFLOW_SUPERUSER_PASSWORD=redlangflow123", "-e", "LANGFLOW_HOST=0.0.0.0", "langflowai/langflow:latest"],
   },
 };
 
@@ -227,11 +238,19 @@ app.get("/admin/sidecars/status", adminGuard, async (_req, res) => {
   const dienste = {};
   for (const [id, c] of Object.entries(SIDECAR_CMDS)) {
     // State + Health je Container (leer = nicht vorhanden)
-    const r = await docker(["ps", "-a", "--filter", `name=^/${c.container}$`, "--format", "{{.State}}|{{.Status}}"], 8000);
+    const r = await docker(["ps", "-a", "--filter", `name=^/${c.container}$`, "--format", "{{.State}}|{{.Status}}|{{.Ports}}"], 8000);
     const line = r.stdout.trim();
     if (!line) { dienste[id] = { vorhanden: false, laeuft: false }; continue; }
-    const [state, statusText] = line.split("|");
-    dienste[id] = { vorhanden: true, laeuft: state === "running", state, statusText: (statusText || "").trim(), port: c.port };
+    const [state, statusText, ports] = line.split("|");
+    const running = state === "running";
+    dienste[id] = {
+      vorhanden: true,
+      laeuft: running,
+      state,
+      statusText: (statusText || "").trim(),
+      ports: (ports || "").trim(),
+      port: c.port,
+    };
   }
   for (const id of MANUAL_SIDECARS) dienste[id] = { manuell: true };
   res.json({ dockerFehlt: false, dienste });

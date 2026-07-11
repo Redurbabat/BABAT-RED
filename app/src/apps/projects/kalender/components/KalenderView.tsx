@@ -162,7 +162,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     handleDelete,
     handleDuplicate,
     handleQuickAdd,
-    handleVoiceErgebnis,
+    handleVoiceErgebnis: handleVoiceErgebnisIntern,
     handleAddMeilenstein,
   } = useKalenderEventCrud({
     db,
@@ -222,6 +222,10 @@ export function KalenderView({ showToast }: KalenderViewProps) {
     return db.kategorien.find((k) => k.id === catId)?.name || "–";
   }
 
+  function handleVoiceErgebnis(ergebnis: { titel: string; datum: string | null }) {
+    handleVoiceErgebnisIntern(ergebnis, today);
+  }
+
   function handleQueryChange(raw: string) {
     setQuery(raw);
     if (raw.trim().length >= 3) {
@@ -275,7 +279,7 @@ export function KalenderView({ showToast }: KalenderViewProps) {
         <div style={{ flex: 1 }}>
           <QuickAddBar today={today} onAdd={handleQuickAdd} />
         </div>
-        <VoiceQuickAddButton onErgebnis={(ergebnis) => handleVoiceErgebnis(ergebnis, today)} onError={showToast} />
+        <VoiceQuickAddButton onErgebnis={handleVoiceErgebnis} onError={showToast} />
       </div>
 
       <KalenderToolbar
