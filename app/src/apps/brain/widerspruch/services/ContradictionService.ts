@@ -68,7 +68,9 @@ export function findeWidersprueche(db: DB, limit = 30): Widerspruch[] {
 function monateDiff(a: string, b: string): number {
   const [ja, ma] = a.split("-").map(Number);
   const [jb, mb] = b.split("-").map(Number);
-  if (!ja || !jb) return 0;
+  // Auch den Monatsteil prüfen: fehlt er (nur „YYYY"), wäre ma/mb NaN und das
+  // Ergebnis „NaN Monate" landete ungeprüft in der Widerspruchs-Karte.
+  if (!ja || !jb || Number.isNaN(ma) || Number.isNaN(mb)) return 0;
   return (ja * 12 + ma) - (jb * 12 + mb);
 }
 
