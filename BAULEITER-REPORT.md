@@ -160,17 +160,25 @@ verglichen (nicht Commit-Ahead, sondern echter Datei-Inhalt).
   eigene Verdrahtung (Investitionen-Service / externe Wetter-API + `live`-Flag /
   Widget-Registry).
 
-### ⏳ Noch offen (auf Wunsch, je eigene Welle)
+### ✅ Nachgezogen nach dem ersten Live-Gang
+- **team/apps Welle 6**: 📈 Investitionen-Panel · 🧱 Baustelle-Material
+  (Typ MaterialPosten + `db.baustellenMaterial`) · 🆘 ICE-Notfallkarte
+  (`db.notfallInfo` + setzeNotfallInfo).
+- **`claude/lexis-wire-batch2` Welle 7 — alle 9 Dateien integriert**:
+  🔗 Kollokationen · 🪜 Lernpfad (`lexisNiveauLeiter`) · 🗂 Sammlungen
+  (`LexisWort.sammlungen`) · 🎙 Sprechen (RecordingService + IndexedDB,
+  `LexisAufnahme`) · 🎯 Ziele (`LexisZiel`) — als 5 neue Tabs in LexisView.
+
+### ⏳ Noch offen (bewusst, braucht eigene dedizierte Welle)
 - **`night-shift-1` — 8 Atlas-Dateien** (Länder-Statistik, Zeit-Quiz, Ländergrenzen,
-  Hauptstadt-Wetter, Sonnenstand): hängen an `WeltService`-Funktionen — erst
-  Kompatibilität mit `main`s Atlas prüfen.
-- **`claude/lexis-wire-batch2` — 9 Lexis-Dateien** (Kollokationen, Lernpfad,
-  Sammlungen, Sprech-Übung, Ziele): brauchen Schema + Kompatibilität mit `main`s
-  Lexis-Service.
+  Hauptstadt-Wetter, Sonnenstand): brauchen **5 divergierte `WeltService`-Funktionen**
+  (exportLernstand/lernStreak/weltStatistik/wochenAktiv + `punktWetter`), die es in
+  `main` nicht gibt, plus Verdrahtung in den divergierten `AtlasLand` → echtes
+  Regressionsrisiko, darum NICHT im Schnelldurchlauf. Bei Bedarf als eigene Welle.
 - **`redai/welle38`**: Vitest-Testdateien → braucht die vitest-Dependency
   (eigener Entscheid).
-- Rest team/apps (Baustelle-Material, ICE-Karte, Investitionen, Reise-Wetter,
-  Alltag-Widgets).
+- team/apps Reste (Reise-Wetter = externe API + `live`-Flag; Alltag-Widgets =
+  Widget-Registry; MissionenExtras = divergierter MissionService).
 
 ---
 
