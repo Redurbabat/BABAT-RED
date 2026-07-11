@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 216
+## Zähler: 217
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -221,3 +221,4 @@
 214. TL-W43 · DATENSICHERHEIT · SchuleNoten: Note löschen war ein Hart-Delete ohne Papierkorb/Rückfrage → Fehlklick verlor unwiederbringlich eine Note; jetzt window.confirm mit Note+Titel (Todos/Hausaufgaben bewusst OHNE Rückfrage — transient/Schnell-Löschen)
 215. TL-W43 · DATENSICHERHEIT · SchuleNoten: Absenz löschen (Hart-Delete echter Anwesenheitsdaten) jetzt mit window.confirm inkl. Datum
 216. TL-W44 · UX · RedLexisGraph: Knoten-Anlegen-Logik aus dem Button extrahiert (knotenAnlegen) → Enter im Titelfeld legt den Knoten an (Duplikat-Warnung bleibt); schnelleres Graph-Befüllen
+217. TL-W45 · DATENSICHERHEIT · LexisReader: Buch löschen entfernte Buch + importierten Text aus IndexedDB ohne Rückfrage (kein Papierkorb, unwiederbringlich) → window.confirm mit Buchtitel
