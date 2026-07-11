@@ -57,8 +57,13 @@ export function RedSuche({ onNavigate }: {
 
         {gespeichert.length > 0 && (
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+            {/* neu #45/#49: klickbarer Chip ist tastaturbedienbar (Enter/Space);
+                der innere Löschen-Button verbietet ein echtes <button> außen. */}
             {gespeichert.map((s) => (
-              <span key={s} className="wow-chip" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }} onClick={() => setQ(s)}>
+              <span key={s} className="wow-chip" role="button" tabIndex={0}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}
+                onClick={() => setQ(s)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setQ(s); } }}>
                 🔖 {s}
                 <button onClick={(e) => { e.stopPropagation(); update(loescheSuche(s)); }} aria-label={`Suche ${s} löschen`}
                   style={{ background: "none", border: "none", cursor: "pointer", opacity: 0.6, padding: 0 }}>×</button>

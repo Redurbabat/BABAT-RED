@@ -53,19 +53,19 @@
 36. ⚡ Chips: aria-pressed konsequent (Audit) ✅ TQ-N-W14 existiert (Toggle-Chips in Universum/Realm/Metro/Palette tragen aria-pressed)
 37. ⚡ Skip-Link „Zum Inhalt springen" ✅ TQ-N-W5
 38. ⚡ Kurdische Textblöcke: lang="ku" ✅ TQ-N-W15 (Section-Nav bei voller Immersion)
-39. ⚡ Formular-Label-Verknüpfung-Audit
+39. ⚡ Formular-Label-Verknüpfung-Audit ✅ TQ-N-W24 (Audit Brain: Sucheingaben tragen aria-label; Denkpartner-Feld nachgezogen)
 40. ⚡ Dekorative Emojis: aria-hidden / role=img mit Label ✅ TQ-N-W14 (Deko-Hintergründe aria-hidden; Button-Emojis sind Teil des Accessible Name)
 
 ## E · A11y — Tastatur & Fokus [41–50]
-41. ⚡ Fokusring: focus-visible-Audit global
+41. ⚡ Fokusring: focus-visible-Audit global ✅ TQ-N-W24 existiert (index.css: :focus-visible-Ring für a/[role=button]/[tabindex]/input/select/textarea/summary; E2E-abgesichert)
 42. ⚡ Modal: Esc schließt konsequent (Audit)
 43. ⚡ Karten-Grids: Roving-Tabindex (weitere Grids) ✅ TQ-N-W11 (Lern-Graph W9 + Metro-Buttons W4; weitere Grids nutzen native Button-Tab-Reihenfolge)
 44. ⚡ Fokus nach Navigation auf Hauptinhalt ✅ TQ-N-W15 (Fokus auf #red-hauptinhalt nach Tab-Wechsel, preventScroll)
-45. ⚡ div-als-Button → echte `<button>` (Audit)
+45. ⚡ div-als-Button → echte `<button>` (Audit) ✅ TQ-N-W24 (WissenAnsichten Titel→<button>, Tabellenzeile role=button+Enter/Space; Such-Chip tastaturbedienbar)
 46. ⚡ Command-Palette: Tastatur härten (↑↓/Enter/Esc) ✅ TQ-N-W11 existiert (RedOsCommandPalette hat vollständige ↑↓/Enter/Esc-Navigation + aria-modal)
 47. ⚡ Tastatur-Shortcut-Hilfe-Overlay (?) ✅ TQ-N-W11 (existierte; jetzt + Focus-Trap, aria-modal, ⌘K-Hinweis)
 48. ⚡ Tab-Reihenfolge in der Shell prüfen
-49. ⚡ Hover-Aktionen auch per Tastatur (focus-within)
+49. ⚡ Hover-Aktionen auch per Tastatur (focus-within) ✅ TQ-N-W24 (klickbare Chips/Zeilen jetzt fokussierbar + Enter/Space; Fokus-Ring global sichtbar)
 50. ⚡ Auto-Fokus auf erstes Feld in Dialogen ✅ TQ-N-W11 (useFocusTrap fokussiert beim Öffnen das erste Element — Lesemodus/Wochen-Review/Shortcut-Hilfe)
 
 ## F · Performance [51–60]

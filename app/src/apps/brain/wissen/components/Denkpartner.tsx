@@ -85,6 +85,7 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
       <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
         <input
           placeholder="Denk laut mit ECHO…"
+          aria-label="Gedanke an ECHO"
           value={frage}
           onChange={(e) => setFrage(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && senden(frage)}

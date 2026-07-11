@@ -45,6 +45,8 @@ export function WissenTabelle({ notizen, onOpen }: {
         <tbody>
           {zeilen.map(({ n, props, typ }) => (
             <tr key={n.id} onClick={() => onOpen(n.id)}
+              tabIndex={0} role="button" aria-label={`Notiz ${n.titel} öffnen`}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(n.id); } }}
               style={{ cursor: "pointer", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
               <td style={{ padding: "6px 8px" }}>{n.favorit ? "⭐ " : ""}{n.titel}</td>
               <td style={{ padding: "6px 8px", opacity: 0.7 }}>{typ ? TYP_LABEL[typ] : "—"}</td>
@@ -82,7 +84,11 @@ export function WissenKanban({ notizen, update, onOpen, showToast }: {
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {karten.filter((k) => k.status === sp).map(({ n }) => (
                 <div key={n.id} style={{ border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: 8, fontSize: 12 }}>
-                  <div onClick={() => onOpen(n.id)} style={{ cursor: "pointer", fontWeight: 600 }}>{n.titel}</div>
+                  {/* neu #45: Notiz-Titel als echter Button — tastatur- & screenreader-fähig */}
+                  <button onClick={() => onOpen(n.id)}
+                    style={{ cursor: "pointer", fontWeight: 600, background: "none", border: "none", padding: 0, textAlign: "left", color: "inherit", font: "inherit", width: "100%" }}>
+                    {n.titel}
+                  </button>
                   <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
                     {KANBAN_SPALTEN.filter((z) => z !== sp).map((ziel) => (
                       <button key={ziel} style={{ fontSize: 10 }} aria-label={`Nach ${ziel}`}

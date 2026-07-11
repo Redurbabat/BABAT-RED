@@ -966,6 +966,43 @@ async function main() {
     await pg.setViewportSize({ width: 1280, height: 900 });
   }
 
+  /* ===== TQ-N-W24: A11y-Tastatur-Audit ===== */
+  // #45/#49 gespeicherte-Suche-Chip ist tastaturbedienbar (role=button + tabindex + Enter)
+  {
+    await pg.goto(`${base}#/suche/suche`, { waitUntil: "load" });
+    await pg.waitForTimeout(900);
+    const eingabe = pg.locator('input[aria-label="Suche"]');
+    if (await eingabe.count()) {
+      await eingabe.fill("Testsuche W24");
+      await pg.locator('button[title="Suche speichern"]').click();
+      await pg.waitForTimeout(300);
+      const chip = await pg.evaluate(() => {
+        const c = Array.from(document.querySelectorAll(".wow-chip[role='button']"))
+          .find((e) => e.textContent?.includes("Testsuche W24"));
+        return c ? { role: c.getAttribute("role"), tab: c.getAttribute("tabindex") } : null;
+      });
+      check(!!chip && chip.role === "button" && chip.tab === "0",
+        "N-W24 #45/#49: gespeicherte-Suche-Chip ist tastaturbedienbar (role=button, tabindex=0)");
+    } else {
+      check(false, "N-W24 #45: Sucheingabe nicht gefunden");
+    }
+  }
+
+  // #41 globaler Fokus-Ring greift für [role=button]/[tabindex] (nicht nur <button>)
+  {
+    const ringOk = await pg.evaluate(() => {
+      for (const sheet of Array.from(document.styleSheets)) {
+        let regeln; try { regeln = sheet.cssRules; } catch { continue; }
+        for (const r of Array.from(regeln)) {
+          const s = r.selectorText || "";
+          if (s.includes('[role="button"]:focus-visible') && s.includes('[tabindex]:focus-visible')) return true;
+        }
+      }
+      return false;
+    });
+    check(ringOk, "N-W24 #41: Fokus-Ring gilt global für [role=button]/[tabindex]");
+  }
+
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
 
   await browser.close();
