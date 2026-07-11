@@ -1,5 +1,29 @@
 # 🎵 TEAM MUSIK — MEGA-AUFTRAG (500er-Liste, ohne Stopp)
 > Für Claude Code. Revier: `src/apps/music/`. Durcharbeiten-Regel gilt VOLL: Block für Block, ohne Rückfragen, 3 Fix-Versuche dann ⛔ und weiter, bis die Liste durch ist. Nach jedem Block: Build grün + Commit. Protokoll in MUSIK-REPORT.md.
+
+> **STATUS 2026-07-11 (Branch `claude/team-musik-mega-500-ztrarx`)** — Details in
+> `docs/blueprint/MUSIK_REPORT.md` (Teil C). Kurzfassung:
+> - **Block A Kern ✅** (PlayerEngine: Queue sichtbar/sortierbar/als-Nächstes, Shuffle/Repeat,
+>   Mini-Player global für BEIDE Engines) · **Block B Hintergrund ✅** (eigene Bibliothek in
+>   IndexedDB, HTMLAudioElement = läuft bei Bildschirm-aus, Media Session inkl. Sperrbildschirm-
+>   Fortschritt/Seek, Weiter-wo-aufgehört) · **Block C YouTube ✅ (keyloser Teil)** — Link→IFrame-
+>   Player regelkonform, Queue, Nur-Audio-ANSICHT, Suche/Playlist-Import fertig verdrahtet
+>   (braucht `VITE_YOUTUBE_API_KEY`); ⛔ OAuth (braucht Betreiber-Client-ID) ·
+>   **Block D Telegram ✅** (Now-Playing/Tages-/Wochen-Report, Fernsteuerung /play /pause /next
+>   /queue /status /report via getUpdates-Polling — ehrlich: nur solange App offen; Whitelist) ·
+>   **Block E Audio-KI ✅ (heuristisch)** — Live-Klassifikation Vogel/Musik/Sprache/Lärm mit
+>   Konfidenz + Schwelle, Arten-TIPP (8 Arten, ehrlich als Vermutung), Spektrogramm, Aufnahme→
+>   Bibliothek, Fundliste, BPM, dB-Richtwert; ⛔ echtes Arten-ML = Dependency-Entscheid
+>   (TensorFlow.js, mehrere MB) · **Block F 3D ✅** (4 pseudo-3D-Modi Canvas 2D: Linien/
+>   Landschaft/Tunnel+Beat-Pulse/Sternenfeld, Demo-Modus ohne Musik; bewusst kein three.js).
+> - **500er-Liste, erledigt in dieser Runde:** K1 1–8/10/11/14–17/21/23/~25 · K2 26–30/36–38/
+>   41/46–48 · K3 54/55/58/64–66/71–75 (Suche/Import = Key nötig) · K4 76–82/85/88–90 ·
+>   K5 101–107/110/111/115/119/121/125 · K6 126–128/130/135/136/139/141/149/150 · K13 301/310 ·
+>   K14 335/337 (aus Bestand) · K18 426–435/438–444/446/450 · K20 489. Viele weitere Nummern
+>   stammen aus den früheren Musik-Wellen 1–4 + Gesten-W1 (MUSIK_REPORT Teil A/B). Rest = nächste Wellen.
+> - **⛔-Liste (ehrlich):** YouTube-OAuth + Spotify-Login (Betreiber-Keys nötig), Arten-ML-Modell
+>   (Dependency-Entscheid), YouTube-Hintergrund mobil (von YouTube gesperrt — wird NICHT umgangen),
+>   Telegram-Empfang bei geschlossener App (kein Server, kein Webhook).
 > Worktree: `git worktree add ../babat-musik -b team/musik`
 
 ## EHRLICHER TECHNIK- & RECHTSRAHMEN (zuerst lesen, gilt immer)

@@ -127,6 +127,83 @@ Nach Block 1–4, ⭐ zuerst (Mini-Player, Fortschritt-Springen, Lern-Modus + Au
 Backlog steht in `TEAM_MUSIK_500_IDEEN.md`. Start nach Team Musik: ⭐ Gesten (1–40), 3D (41–95),
 Mobile (96–150).
 
+## Teil C — MEGA-500 (Auftrag `TEAM_MUSIK_MEGA_500.md`, 2026-07-11)
+
+> Branch `claude/team-musik-mega-500-ztrarx`, 6 Fundament-Blöcke + Quick-Win-Wellen.
+> Das Modul hat jetzt **6 Bereichs-Tabs**: 🎧 Klangwelten · 📚 Player & Bibliothek ·
+> ▶ YouTube · 🐦 Audio-KI · 🤖 Telegram · ℹ️ Grenzen.
+
+### ✅ Block A+B — Lokal-Player mit ECHTER Hintergrund-Wiedergabe
+- `services/LokalAudio.ts`: eigene Audio-Bibliothek als Blobs in IndexedDB
+  (`redOsMusikLokal`, 60-MB-Grenze mit ehrlicher Fehlermeldung, `speichereBlob`
+  für Aufnahmen). Eigene Audios = die ehrliche Hintergrund-Lösung.
+- `services/PlayerEngine.ts` (Singleton, Muster SoundEngine): HTMLAudioElement →
+  läuft bei Modul-Wechsel, App-Minimieren und Bildschirm-aus. Warteschlange
+  (sichtbar/sortierbar/„als Nächstes"), Shuffle, Repeat Track/Liste, Tempo 0.5–2×,
+  ±10 s, springbarer Fortschritt, A-B-Loop, Stopp-nach-Song, Zufalls-Song,
+  Balance/Mono (lazy WebAudio-Kette mit eigenem Analyser), Hörverlauf
+  (`music.hoerVerlauf`, Kappe 20), Weiter-wo-aufgehört (localStorage
+  `redOs.musikPlayer`, OHNE Autoplay), Media Session KOMPLETT (Titel, Play/Pause/
+  Prev/Next/Seek±10/SeekTo + setPositionState = Sperrbildschirm-Fortschritt).
+  Fokus-Minuten zählen weiter über die EINE FokusStatistik. Debug `__redPlayer`.
+- UI: `PlayerSteuerung.tsx` + `LokalPanel.tsx`; `MiniPlayer` zeigt jetzt
+  Klangwelt UND Titel (beide Engines, eine Fernbedienung).
+
+### ✅ Block C — YouTube, regelkonform (keyloser Teil komplett)
+- `services/YouTubeLink.ts`: Link-Parser (watch/youtu.be/shorts/embed/live/music,
+  Zeitstempel `t=1h2m3s`, Playlist) — **17 Vitest-Tests**.
+- `YouTubePanel.tsx`: Link einfügen → offizieller IFrame-Player
+  (youtube-nocookie, enablejsapi) · Video-Ende → nächstes aus der YouTube-
+  Warteschlange (offizielle postMessage-Events, kein API-Script nötig) ·
+  Nur-Audio-ANSICHT (Video klein, spielt regelkonform weiter) · ehrlicher
+  Hintergrund-Hinweis (#35). `services/YouTubeData.ts`: Suche + Playlist-Import
+  NUR mit `VITE_YOUTUBE_API_KEY` (Quota-403 sauber gemeldet). ⛔ OAuth = Betreiber-Key.
+  **KEIN Download/Rippen — wird nicht gebaut.**
+
+### ✅ Block D — Telegram-Bot (offizielle Bot API, browser-direkt)
+- `services/TelegramService.ts`: Token/Chat-ID NUR lokal (`redOs.music.telegram`,
+  Datenpaket-tabu). getMe-Test, Now-Playing (#77), Tages-/Wochen-Report (#81/#82).
+- **Fernsteuerung (#85):** getUpdates-Polling mit **Chat-Whitelist** (#438/#439),
+  Befehle /play /pause /next /queue /status /report, Antwort an den Chat,
+  Backoff bei Fehlern (#90). EHRLICH: läuft nur, solange die App offen ist
+  (kein Server/Webhook) — genau so steuert das Handy den offenen Laptop-Tab.
+- `TelegramPanel.tsx`: BotFather-Anleitung, Konfiguration, Ereignis-Log.
+
+### ✅ Block E — Audio-KI, 100 % lokal (ehrlich heuristisch)
+- `services/KlangKlassifikator.ts`: Typ-Erkennung Stille/Vogel/Musik/Sprache/Lärm
+  aus Spektral-Merkmalen (Zentroid/Hochanteil/Bass/Tonigkeit/Fluss/Schwankung),
+  Konfidenz aus Score-Margin; Arten-TIPP aus EIGENER 8-Arten-Tabelle (Amsel …
+  Ringeltaube), klar als Vermutung gelabelt. `services/BpmSchaetzer.ts`:
+  Autokorrelation über die Bass-Hüllkurve. **12 Vitest-Tests.**
+- `AudioKiPanel.tsx`: Lauschen mit Consent + rotem Indikator, Live-Typ +
+  Konfidenz-Schwelle (#111), Spektrogramm (#107), dB-Richtwert (#121),
+  Aufnahme (MediaRecorder) → eigene Bibliothek (#105, spielbar im Player),
+  Vogel-Fundliste (`music.vogelFunde`, Kappe 100, #110), BPM-Messung (#119).
+- ⛔ Echtes Arten-Modell (TensorFlow.js/YAMNet-Klasse, mehrere MB) =
+  dokumentierter Dependency-Entscheid — NICHT vorgetäuscht. Kein Audio-Upload, nie.
+
+### ✅ Block F — 3D-Visualizer (Canvas 2D, bewusst kein three.js)
+- `components/visualizerDraw3d.ts`: eigene Perspektiv-Projektion, 4 neue Modi —
+  🌊 3D-Linien (#126) · 🏔 Frequenz-Landschaft mit Historie (#127) ·
+  🕳 Wellenform-Tunnel mit Beat-Pulse (#128/#130) · 🌟 pulsierendes Sternenfeld (#149).
+  Jetzt 11 Visualizer-Stile, alle im EINEN Loop (Panel/Vollbild/Screensaver).
+- Quelle = Klangwelt ODER Titel-Player; ganz ohne Musik → **Demo-Modus (#150)**.
+
+### ✅ Quick-Wins + Grenzen-Seite
+- `GrenzenPanel.tsx` (#489): ehrliche Grenzen, Berechtigungs-Übersicht (#446),
+  Lizenzen + AGB-Links (#441/#444), Gehörschutz (#450), Hörverlauf-Anzeige +
+  Löschen (#435), Telegram-Zugang entfernen (#428).
+- Quellen-Split in der Höranalyse (#310), Space steuert auch den Titel-Player (#17),
+  PWA-Shortcut „🎵 Musik" (#42), `hoerVerlauf` (#15/#61 YouTube-Verlauf inklusive).
+
+### Verifiziert
+- `tsc -b` + `oxlint` grün · **Vitest 98/98** (12 Dateien, +29 neue Musik-Tests) ·
+  **E2E `tools/e2e/test-musik-mega.mjs` 28/28** (echter WAV-Import über den
+  File-Chooser → IndexedDB → Wiedergabe → Queue → Mini-Player global → Reload-
+  Persistenz ohne Autoplay; YouTube-Embed mit Zeitstempel; Telegram gegen
+  gemockte Bot API inkl. getUpdates; Audio-KI mit Fake-Mikro; 4 3D-Modi;
+  Grenzen/Löschen) · **Smoke 38 Tabs + 5 Flows grün** · sw.js v152.
+
 ## ⚠️ Für den Nutzer — was RED zum Live-Betrieb braucht
 1. **Spotify:** App im [Spotify Developer Dashboard] anlegen → Client-ID als `VITE_SPOTIFY_CLIENT_ID`
    in den Vercel-Env-Vars → Redirect-URI `https://babat-red.vercel.app/react/` eintragen.

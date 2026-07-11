@@ -17,6 +17,7 @@
     { "src": "/react/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
   ],
   "shortcuts": [
+    { "name": "🎵 Musik", "url": "/react/#dashboard/music", "description": "Player, Klangwelten & Audio-KI" },
     { "name": "🧠 Brain", "url": "/react/#/wissen", "description": "Notizen & Wissen" },
     { "name": "🎓 Learning", "url": "/react/#/learning", "description": "Lernen & Karten" },
     { "name": "📅 Kalender", "url": "/react/#/kalender", "description": "Termine" },
