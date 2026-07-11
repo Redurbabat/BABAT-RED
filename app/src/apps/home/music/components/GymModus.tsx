@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   playerSubscribe, playerPause, playerWeiter, weiterSchalten, setzeBoost, boostAktiv, type PlayerStatus,
 } from "../services/PlayerEngine";
@@ -25,7 +26,9 @@ export function GymModus({ akzent, onClose }: { akzent: string; onClose: () => v
     color: "inherit", cursor: "pointer", padding: "26px 0", width: "100%",
   } as const;
 
-  return (
+  // Portal: raus aus dem wow-card-Stacking-Context, sonst liegt das
+  // fixed-Overlay unter späteren Karten.
+  return createPortal(
     <div role="dialog" aria-label="Gym-Modus" data-e2e="gym-overlay"
       style={{ position: "fixed", inset: 0, zIndex: 5000, background: "#05070d", display: "flex", flexDirection: "column", padding: "18px 16px", gap: 14 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -50,6 +53,7 @@ export function GymModus({ akzent, onClose }: { akzent: string; onClose: () => v
       <div style={{ fontSize: 11, opacity: 0.5, textAlign: "center" }}>
         Boost = +35 % — Gehör schützen, Pausen machen. Esc oder ✕ zum Schließen.
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

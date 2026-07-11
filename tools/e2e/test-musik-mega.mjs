@@ -93,7 +93,7 @@ async function main() {
   /* 1 — Modul rendert mit allen 6 Bereichs-Tabs */
   await oeffneMusik();
   const tabs = await pg.locator("[data-bereich]").count();
-  check(tabs === 6, `Musik-Modul: ${tabs}/6 Bereichs-Tabs`);
+  check(tabs === 7, `Musik-Modul: ${tabs}/7 Bereichs-Tabs`);
 
   /* 2 — Block F: Visualizer im Demo-Modus (ohne Musik) + 3D-Modi wechseln */
   check(await pg.locator("[data-visualizer]").count() === 1, "Visualizer sichtbar ohne Musik (Demo-Modus #150)");
@@ -126,6 +126,32 @@ async function main() {
   await pg.waitForTimeout(600);
   ps = await pg.evaluate(() => window.__redPlayer.status());
   check(ps.index === 1, "Queue: ⏭ springt auf Index 1");
+  /* 4b — K7: Schnell-Playlist aus der Warteschlange + Abspielen */
+  await pg.locator('[data-e2e="pl-aus-queue"]').click();
+  await pg.waitForTimeout(500);
+  check(await pg.locator('[data-e2e="pl-play"]').count() === 1, "Playlist: aus Warteschlange angelegt (#171)");
+  await pg.locator('[data-e2e="pl-play"]').click();
+  await pg.waitForTimeout(800);
+  ps = await pg.evaluate(() => window.__redPlayer.status());
+  // Queue enthielt denselben Titel 2× → Playlist dedupliziert auf 1 (#162)
+  check(ps.queue.length === 1 && ps.spielt === true, "Playlist: ▶ lädt dedupliziert in den Player (#151/#162)");
+
+  /* 4c — K10: Gym-Modus-Overlay mit Riesen-Buttons + Boost */
+  await pg.locator('[data-e2e="gym-auf"]').click();
+  await pg.waitForTimeout(400);
+  check(await pg.locator('[data-e2e="gym-overlay"]').count() === 1, "Gym-Modus öffnet (#238)");
+  await pg.locator('[data-e2e="gym-playpause"]').click();
+  await pg.waitForTimeout(400);
+  ps = await pg.evaluate(() => window.__redPlayer.status());
+  check(ps.spielt === false, "Gym: Riesen-Button pausiert");
+  await pg.locator('[data-e2e="gym-boost"]').click();
+  await pg.waitForTimeout(200);
+  check((await pg.locator('[data-e2e="gym-boost"]').innerText()).includes("BOOST AN"), "Gym: Lautstärke-Boost an (#236)");
+  await pg.locator('[data-e2e="gym-zu"]').click();
+  await pg.waitForTimeout(300);
+  await pg.evaluate(() => window.__redPlayer.weiter());
+  await pg.waitForTimeout(400);
+
   await pg.goto(`http://localhost:${PORT}/react/#dashboard/dashboard`, { waitUntil: "load" });
   await pg.waitForTimeout(1200);
   check(await pg.locator('[data-e2e="mini-track"]').count() === 1, "Mini-Player zeigt den Titel auch im Dashboard (global)");
@@ -134,7 +160,7 @@ async function main() {
   await pg.reload({ waitUntil: "load" });
   await pg.waitForTimeout(1500);
   ps = await pg.evaluate(() => window.__redPlayer?.status());
-  check(!!ps && ps.queue.length === 2 && ps.index === 1, "Persistenz: Queue+Index überleben den Reload (#16/#47)");
+  check(!!ps && ps.queue.length === 1 && ps.index === 0, "Persistenz: Queue+Index überleben den Reload (#16/#47)");
   check(!!ps && ps.spielt === false, "Persistenz: kein Autoplay nach Reload");
 
   /* 6 — Block C: YouTube-Link → IFrame-Player, Nur-Audio-Ansicht */
@@ -180,6 +206,24 @@ async function main() {
   check(/%/.test(typText), `Audio-KI: Konfidenz angezeigt („${typText.replace(/\n/g, " ")}")`);
   check(await pg.locator('[data-e2e="audioki-spektro"]').count() === 1, "Audio-KI: Spektrogramm-Canvas da (#107)");
   await pg.locator('[data-e2e="audioki-mikro"]').click(); // Lauschen aus
+
+  /* 9b — K12/K19: Metronom + Beat-Tap (im Audio-KI-Tab) */
+  check(await pg.locator('[data-e2e="rhythmus-panel"]').count() === 1, "Rhythmus-Panel da (#283)");
+  await pg.locator('[data-e2e="metronom-start"]').click();
+  await pg.waitForTimeout(900);
+  check((await pg.locator('[data-e2e="metronom-bpm"]').innerText()).includes("BPM"), "Metronom läuft (BPM-Anzeige)");
+  await pg.locator('[data-e2e="beat-tap"]').click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator('[data-e2e="beat-wertung"]').count() === 1, "Beat-Tap wertet die Genauigkeit (#453)");
+  await pg.locator('[data-e2e="metronom-start"]').click(); // Stopp
+
+  /* 9c — K13: Statistik-Tab + Hörziel */
+  await tab("statistik");
+  check(await pg.locator('[data-e2e="stat-panel"]').count() === 1, "Statistik-Tab rendert (#301/#310)");
+  check(await pg.locator('[data-e2e="wrapped-karte"]').count() === 1, "Monats-Wrapped-Karte da (#314)");
+  await pg.locator('[data-e2e="ziel-30"]').click();
+  await pg.waitForTimeout(400);
+  check(await pg.locator('[data-e2e="ziel-fortschritt"]').count() === 1, "Hörziel gesetzt → Fortschrittsbalken (#319)");
 
   /* 10 — Grenzen-Seite (#489) + Hörverlauf löschen (#435) */
   await tab("grenzen");

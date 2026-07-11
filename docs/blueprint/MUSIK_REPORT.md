@@ -196,13 +196,32 @@ Mobile (96–150).
 - Quellen-Split in der Höranalyse (#310), Space steuert auch den Titel-Player (#17),
   PWA-Shortcut „🎵 Musik" (#42), `hoerVerlauf` (#15/#61 YouTube-Verlauf inklusive).
 
+### ✅ MEGA-Welle 2 — K7/K8 + K13 + K10/K12/K19
+- **📜 Playlists (K7):** `music.playlists` additiv — EINE Liste über beide Quellen
+  (#151); Schnell-Playlist aus Player-/YT-Warteschlange (#171), Favoriten (#157),
+  duplikatsicheres Anhängen (#162), Export als Text (#163), Umbenennen/Löschen
+  (#173). ▶ spielt lokale Titel direkt, YouTube-Einträge → YT-Queue (ehrlich).
+- **📚 Bibliothek (K8):** Suche (#176), Sortierung Neueste/A–Z/Größe (#185),
+  zuletzt/meistgespielt aus dem Hörverlauf (#179/#180), 🎁 Überraschungs-Mix
+  (#275), Titel-Klick = „ab hier spielen".
+- **📊 Statistik-Tab (K13, 7. Bereich):** heute/Streak/7-Tage (#301/#302/#309),
+  Quellen-Split (#310), **Monats-Wrapped** (#314) mit Vormonats-Vergleich (#317)
+  und **teilbarem PNG** (#316, Canvas→Download, kein Upload), **Hörziel** mit
+  Fortschrittsbalken (#319, `music.hoerZiel`). `WrappedService` rein abgeleitet.
+- **🏋️ Gym-Modus (K10 #238/#239):** Portal-Overlay mit Riesen-Buttons
+  (Play/Pause/Skip), Lautstärke-Boost +35 % via WebAudio-Gain (#236) mit
+  Gehörschutz-Hinweis. **🥁 Metronom (K12 #283):** synthetisierte Klicks,
+  Lookahead-Scheduler, Akzent, Tap-Tempo. **🎯 Beat-Tap-Spiel (K19 #453):**
+  Genauigkeit in ms gegen den Beat, Ø über 8 Taps.
+
 ### Verifiziert
-- `tsc -b` + `oxlint` grün · **Vitest 98/98** (12 Dateien, +29 neue Musik-Tests) ·
-  **E2E `tools/e2e/test-musik-mega.mjs` 28/28** (echter WAV-Import über den
-  File-Chooser → IndexedDB → Wiedergabe → Queue → Mini-Player global → Reload-
-  Persistenz ohne Autoplay; YouTube-Embed mit Zeitstempel; Telegram gegen
-  gemockte Bot API inkl. getUpdates; Audio-KI mit Fake-Mikro; 4 3D-Modi;
-  Grenzen/Löschen) · **Smoke 38 Tabs + 5 Flows grün** · sw.js v152.
+- `tsc -b` + `oxlint` grün · **Vitest 110/110** (15 Dateien, +41 neue Musik-Tests) ·
+  **E2E `tools/e2e/test-musik-mega.mjs` 39/39** (echter WAV-Import über den
+  File-Chooser → IndexedDB → Wiedergabe → Queue → Playlist inkl. Dedupe →
+  Gym-Overlay → Mini-Player global → Reload-Persistenz ohne Autoplay;
+  YouTube-Embed mit Zeitstempel; Telegram gegen gemockte Bot API inkl.
+  getUpdates; Audio-KI mit Fake-Mikro; Metronom+Beat-Tap; Statistik+Hörziel;
+  4 3D-Modi; Grenzen/Löschen) · **Smoke 38 Tabs + 5 Flows grün** · sw.js v153.
 
 ## ⚠️ Für den Nutzer — was RED zum Live-Betrieb braucht
 1. **Spotify:** App im [Spotify Developer Dashboard] anlegen → Client-ID als `VITE_SPOTIFY_CLIENT_ID`

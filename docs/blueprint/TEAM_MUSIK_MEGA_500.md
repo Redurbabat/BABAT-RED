@@ -21,6 +21,10 @@
 >   K5 101–107/110/111/115/119/121/125 · K6 126–128/130/135/136/139/141/149/150 · K13 301/310 ·
 >   K14 335/337 (aus Bestand) · K18 426–435/438–444/446/450 · K20 489. Viele weitere Nummern
 >   stammen aus den früheren Musik-Wellen 1–4 + Gesten-W1 (MUSIK_REPORT Teil A/B). Rest = nächste Wellen.
+> - **MEGA-Welle 2 ✅:** K7 151/157/162/163/171/173 (Playlists über beide Quellen) · K8 176/
+>   179/180/185 (Suche/Sortierung/zuletzt/meist) · K11 275 (Überraschungs-Mix) · K13 302/309/
+>   314/316/317/319 (Statistik-Tab, Monats-Wrapped + PNG, Hörziel) · K10 236/238/239 (Gym-
+>   Modus mit Riesen-Buttons + Boost) · K12 283 (Metronom, Tap-Tempo) · K19 453/454 (Beat-Tap).
 > - **⛔-Liste (ehrlich):** YouTube-OAuth + Spotify-Login (Betreiber-Keys nötig), Arten-ML-Modell
 >   (Dependency-Entscheid), YouTube-Hintergrund mobil (von YouTube gesperrt — wird NICHT umgangen),
 >   Telegram-Empfang bei geschlossener App (kein Server, kein Webhook).
