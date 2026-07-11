@@ -111,6 +111,21 @@ Smoke-Suite 38 Tabs + 4 Flows ✅ (inkl. neuem Tab `council/loop`).
 - E2E auf **42 Checks** erweitert (Rat: 3 Urteile, VAULT-STOP → 🔴, Gate bleibt
   beim Nutzer; Widget auf `#dashboard/dashboard`); Smoke 38 Tabs grün; sw.js v153.
 
+## Welle 5 (gleiche Session)
+
+- 📅 **Werkzeug „Kalender-Termin"** (das vierte): dieselben `@YYYY-MM-DD`-Zeilen
+  können jetzt WAHLWEISE als echter Kalender-Eintrag übernommen werden
+  (bestehendes `addEvent`, 09:00–10:00, Kategorie Standard, Notiz nennt den
+  Loop-Auftrag) — eigener Button NEBEN dem Erinnerungs-Werkzeug, der Nutzer
+  wählt, was passt (beides möglich, je 1× pro Lauf). Gleiche Governance:
+  Verifier je Zeile, Berechtigung `termin`, EINE Ledger-Buchung.
+- 📈 **Loop-Statistik im Governance-Panel**: `loopStatistik()` (pure, unit-getestet)
+  gruppiert beendete Läufe je Aufgabentyp — Läufe, %-fertig, Ø Zyklen, Ø Kosten,
+  Ø Dauer (aus gestartet/beendet abgeleitet, kein neuer Speicher).
+- 2 neue Vitest-Blöcke (Statistik-Gruppierung/Sortierung/Leerfall), Suite 97/97;
+  E2E auf **47 Checks** erweitert (Kalender-Eintrag mit Datum+Loop-Notiz,
+  Statistik-Sektion); Smoke 38 Tabs grün; sw.js v154.
+
 ## Ehrlich offen / bewusst nicht gebaut
 
 - Kein Wall-Clock-Daemon (browser-unmöglich, tab-gebunden — gleiches Muster wie Conductor/RED MAX). Wiederkehrende Aufgaben laufen deshalb über den Conductor-Tick (App-Start 1×/Tag bzw. „Jetzt ticken") und werden dort nur ANGELEGT.

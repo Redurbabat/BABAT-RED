@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { DB, LoopTraceEintrag, LoopPhase } from "../../../../database/schema";
 import { leseTrust, TIER_LABEL } from "../../trust/services/TrustService";
 import { werteOpsAus, leseOps, BUDGET_TIERS } from "../../ops/services/OpsService";
-import { leseRegeln, setzeRegeln, leseWiederkehrend, addWiederkehrend, delWiederkehrend } from "../services/LoopEngineService";
+import { leseRegeln, setzeRegeln, leseWiederkehrend, addWiederkehrend, delWiederkehrend, leseLoop, loopStatistik } from "../services/LoopEngineService";
 import { loopAgenten } from "../services/LoopAgentsService";
 
 /* ============================================================
@@ -108,6 +108,25 @@ export function LoopGovernancePanel({ db, update }: { db: DB; update: (m: (db: D
           </div>
         ))}
       </div>
+      {(() => {
+        const stats = loopStatistik(leseLoop(db).aufgaben);
+        if (!stats.length) return null;
+        return (
+          <div data-e2e="loop-statistik">
+            <div style={{ fontWeight: 600, fontSize: 12.5, margin: "12px 0 6px" }}>📈 Statistik je Aufgabentyp (beendete Läufe)</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              {stats.map((s) => (
+                <div key={s.typ} style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", fontSize: 12, padding: "5px 10px", borderRadius: 8, background: "rgba(255,255,255,0.03)" }}>
+                  <span style={{ fontWeight: 600 }}>{s.typ} <span style={{ opacity: 0.5, fontWeight: 400 }}>({s.laeufe} Läufe, {Math.round(s.quote * 100)}% fertig)</span></span>
+                  <span style={{ opacity: 0.7 }}>
+                    Ø {s.mittelZyklen.toFixed(1)} Zyklen · Ø ${s.mittelKostenUsd.toFixed(4)}{s.mittelDauerMin !== null ? ` · Ø ${s.mittelDauerMin < 1 ? "<1" : Math.round(s.mittelDauerMin)} Min` : ""}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
       <div style={{ fontWeight: 600, fontSize: 12.5, margin: "12px 0 6px" }}>Stopp-Bedingungen (Pflicht — kein Loop ohne)</div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", fontSize: 12.5, alignItems: "center" }}>
         <label style={{ display: "flex", gap: 6, alignItems: "center" }}>

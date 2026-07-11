@@ -7,6 +7,7 @@ import { ollamaEinzelAnfrage, baueSystemPrompt } from "../../agenten/services/Ol
 import { addFakt } from "../../agenten/services/MemoryService";
 import { neuesTodo } from "../../../projects/fokus/services/FokusService";
 import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
+import { addEvent } from "../../../projects/kalender/services/KalenderService";
 import { loopAgent, darfWerkzeug } from "./LoopAgentsService";
 import { routeFuerAufgabe, BUDGET_STOPP } from "./LoopRouterService";
 
@@ -342,6 +343,75 @@ export function uebernehmeErinnerungen(aufgabeId: string) {
     verbucheAktion(db, `loop:${a.typ}`, `Loop ${a.typ}`, ok > 0, [`${ok}/${termine.length} Erinnerungen übernommen`]);
     schreibeTrace(l, { aufgabeId, zyklus: a.zyklen, phase: "gate", agent: a.agent, text: `→ ${ok}/${termine.length} Termine als Erinnerungen übernommen (09:00)`, ok: ok > 0 });
   };
+}
+
+/** Übernimmt @Datum-Zeilen eines FERTIGEN Laufs als echte Kalender-Termine
+ * (09:00–10:00, einmalig, Kategorie Standard, Notiz nennt den Loop-Auftrag).
+ * Eigenes Werkzeug NEBEN den Erinnerungen — der Nutzer wählt, was passt.
+ * Gleiche Governance: Verifier je Zeile, Berechtigung `termin`,
+ * EINE Ledger-Buchung, nur 1× je Lauf. */
+export function uebernehmeTermine(aufgabeId: string) {
+  return (db: DB) => {
+    const l = loopState(db);
+    const a = l.aufgaben.find((x) => x.id === aufgabeId);
+    if (!a || a.status !== "fertig" || !a.ergebnis || a.termineUebernommen) return;
+    if (!darfWerkzeug(a.agent, "termin")) {
+      schreibeTrace(l, { aufgabeId, zyklus: a.zyklen, phase: "gate", agent: a.agent, text: `Agent „${a.agent}" hat keine Termin-Berechtigung — nichts übernommen`, ok: false });
+      return;
+    }
+    const termine = ziehTermine(a.ergebnis);
+    if (!termine.length) return;
+    let ok = 0;
+    for (const t of termine) {
+      if (verifiziere("text", { text: t.text }).ok) {
+        addEvent({ title: t.text, date: t.datum, endDate: t.datum, time: "09:00", endTime: "10:00", ort: "", catId: "k1", recur: "none", recurUntil: "", note: `RED Loop: ${a.ziel.slice(0, 80)}` })(db);
+        ok += 1;
+      }
+    }
+    a.termineUebernommen = true;
+    verbucheAktion(db, `loop:${a.typ}`, `Loop ${a.typ}`, ok > 0, [`${ok}/${termine.length} Kalender-Termine übernommen`]);
+    schreibeTrace(l, { aufgabeId, zyklus: a.zyklen, phase: "gate", agent: a.agent, text: `→ ${ok}/${termine.length} Kalender-Termine angelegt (09:00)`, ok: ok > 0 });
+  };
+}
+
+/* ===== 📈 Loop-Statistik (Welle 5): reine Ableitung für das Governance-Panel ===== */
+
+export interface LoopTypStatistik {
+  typ: string;
+  laeufe: number; // beendete Läufe (fertig/gestoppt/fehler)
+  fertig: number;
+  quote: number; // fertig / laeufe
+  mittelZyklen: number;
+  mittelKostenUsd: number;
+  mittelDauerMin: number | null; // null = keine Dauer messbar
+}
+
+/** Statistik je Aufgabentyp aus den beendeten Läufen — reine Ableitung,
+ * kein neuer Speicher (pure Funktion, unit-testbar). */
+export function loopStatistik(aufgaben: LoopAufgabe[]): LoopTypStatistik[] {
+  const gruppen = new Map<string, LoopAufgabe[]>();
+  for (const a of aufgaben) {
+    if (a.status !== "fertig" && a.status !== "gestoppt" && a.status !== "fehler") continue;
+    gruppen.set(a.typ, [...(gruppen.get(a.typ) ?? []), a]);
+  }
+  const out: LoopTypStatistik[] = [];
+  for (const [typ, liste] of gruppen) {
+    const dauern = liste
+      .filter((a) => a.gestartet && a.beendet)
+      .map((a) => (new Date(a.beendet!).getTime() - new Date(a.gestartet!).getTime()) / 60_000)
+      .filter((m) => m >= 0);
+    const fertig = liste.filter((a) => a.status === "fertig").length;
+    out.push({
+      typ,
+      laeufe: liste.length,
+      fertig,
+      quote: liste.length ? fertig / liste.length : 0,
+      mittelZyklen: liste.reduce((s, a) => s + a.zyklen, 0) / liste.length,
+      mittelKostenUsd: liste.reduce((s, a) => s + a.kosten, 0) / liste.length,
+      mittelDauerMin: dauern.length ? dauern.reduce((s, m) => s + m, 0) / dauern.length : null,
+    });
+  }
+  return out.sort((a, b) => b.laeufe - a.laeufe);
 }
 
 /* ===== 🔁 Wiederkehrend (Welle 3): Conductor legt fällige Aufgaben in die Queue ===== */

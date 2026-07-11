@@ -7,7 +7,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   leseLoop, addAufgabe, beantworteGate, setzeNotAus, findeAufgabe,
   fuehreAufgabeAus, aufgabenTier, starteAufgabe, naechsteOffene,
-  ziehAktionen, uebernehmeAktionen, ziehTermine, uebernehmeErinnerungen, setzeGateRat,
+  ziehAktionen, uebernehmeAktionen, ziehTermine, uebernehmeErinnerungen, uebernehmeTermine, setzeGateRat,
 } from "./services/LoopEngineService";
 import { holeRatFuerText } from "../redmax/services/RedCeoService";
 import { loopAgenten, darfWerkzeug } from "./services/LoopAgentsService";
@@ -261,6 +261,12 @@ export function RedLoopOs({ showToast, onNavigate }: {
                   <button className="wow-chip" data-e2e="erinnerungen-uebernehmen" style={{ fontSize: 11.5, cursor: "pointer", marginTop: 4, marginLeft: 6 }}
                     onClick={() => { update(uebernehmeErinnerungen(a.id)); showToast("⏰ Termine als Erinnerungen übernommen."); }}>
                     ⏰ {ziehTermine(a.ergebnis || "").length} Termine als Erinnerungen übernehmen
+                  </button>
+                )}
+                {a.status === "fertig" && !a.termineUebernommen && darfWerkzeug(a.agent, "termin") && ziehTermine(a.ergebnis || "").length > 0 && (
+                  <button className="wow-chip" data-e2e="termine-uebernehmen" style={{ fontSize: 11.5, cursor: "pointer", marginTop: 4, marginLeft: 6 }}
+                    onClick={() => { update(uebernehmeTermine(a.id)); showToast("📅 In den Kalender eingetragen."); }}>
+                    📅 {ziehTermine(a.ergebnis || "").length} in den Kalender eintragen
                   </button>
                 )}
               </div>

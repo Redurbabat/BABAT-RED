@@ -131,6 +131,15 @@ async function main() {
   check((db1c.erinnerungen || []).some((e) => e.text === "Prüfung anmelden"), "Termin als Erinnerung übernommen (Projects → Erinnerungen)");
   check(!(await pg.isVisible('[data-e2e="erinnerungen-uebernehmen"]')), "Erinnerungs-Knopf verschwindet (nur 1×)");
 
+  /* ===== 2d) Werkzeug „Kalender-Termin" (Welle 5) ===== */
+  check(await pg.isVisible('[data-e2e="termine-uebernehmen"]'), "Kalender-Knopf sichtbar (eigenes Werkzeug neben Erinnerungen)");
+  await pg.click('[data-e2e="termine-uebernehmen"]');
+  await pg.waitForTimeout(500);
+  const db1d = await pg.evaluate(() => JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}"));
+  const kalEintrag = (db1d.kalender || []).find((e) => e.title === "Prüfung anmelden");
+  check(!!kalEintrag && kalEintrag.date === "2026-07-20" && /RED Loop/.test(kalEintrag.note || ""), "Echter Kalender-Termin am 2026-07-20 angelegt (Notiz nennt den Loop)");
+  check(!(await pg.isVisible('[data-e2e="termine-uebernehmen"]')), "Kalender-Knopf verschwindet (nur 1×)");
+
   /* ===== 3) Kritischer Schritt („löschen") hält IMMER am Gate ===== */
   await pg.evaluate(() => window.__redLoop.starte("Notizen aufräumen"));
   await pg.waitForFunction(() => window.__redLoop.state().aufgaben[0]?.status === "warte_gate", null, { timeout: 15000 });
@@ -209,6 +218,11 @@ async function main() {
   await pg.click('[data-e2e="notaus-frei"]');
   await pg.waitForTimeout(300);
   check((await state()).notAus !== true, "Not-Aus wieder gelöst");
+
+  /* ===== 6a) Governance-Statistik (Welle 5, reine Ableitung) ===== */
+  check(await pg.isVisible('[data-e2e="loop-statistik"]'), "Governance zeigt die Statistik je Aufgabentyp");
+  const statText = (await pg.textContent('[data-e2e="loop-statistik"]')) || "";
+  check(/zusammenfassen/.test(statText) && /Ø/.test(statText) && /% fertig/.test(statText), `Statistik nennt Typ + Ø-Werte (${statText.replace(/\s+/g, " ").slice(0, 90)}…)`);
 
   /* ===== 6b) Dashboard-Widget (Welle 4) ===== */
   await pg.goto(`http://localhost:${PORT}/react/#/dashboard/dashboard`, { waitUntil: "load" });

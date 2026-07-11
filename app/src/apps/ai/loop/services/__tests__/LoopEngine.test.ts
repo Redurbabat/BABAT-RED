@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { ziehSchritte, istKritisch, aufgabenTyp, validiereSchritt, ziehAktionen, ziehTermine, REGELN_DEFAULT } from "../LoopEngineService";
+import { ziehSchritte, istKritisch, aufgabenTyp, validiereSchritt, ziehAktionen, ziehTermine, loopStatistik, REGELN_DEFAULT } from "../LoopEngineService";
+import type { LoopAufgabe } from "../../../../../database/schema";
 import { istSchwereAufgabe } from "../LoopRouterService";
 import { darfWerkzeug } from "../LoopAgentsService";
 
@@ -96,6 +97,31 @@ describe("ziehTermine (Werkzeug Erinnerungen, @Datum-Marker)", () => {
   it("Nicht-Listen-Zeilen und leere Texte fallen raus", () => {
     expect(ziehTermine("Am @2026-07-20 passiert etwas.")).toEqual([]);
     expect(ziehTermine("- @2026-07-20")).toEqual([]);
+  });
+});
+
+describe("loopStatistik (reine Ableitung fürs Governance-Panel)", () => {
+  const basis = { id: "x", ziel: "z", agent: "pm", fehlerFolge: 0, zeit: "2026-07-11T08:00:00Z" };
+  const auf = (p: Partial<LoopAufgabe>): LoopAufgabe => ({ ...basis, typ: "zusammenfassen", status: "fertig", zyklen: 3, kosten: 0.02, ...p } as LoopAufgabe);
+  it("gruppiert beendete Läufe je Typ mit Quote/Ø-Werten", () => {
+    const stats = loopStatistik([
+      auf({ id: "a", zyklen: 2, kosten: 0.01, gestartet: "2026-07-11T08:00:00Z", beendet: "2026-07-11T08:02:00Z" }),
+      auf({ id: "b", status: "fehler", zyklen: 4, kosten: 0.03 }),
+      auf({ id: "c", typ: "planen", status: "laufend" }), // läuft noch → zählt nicht
+    ]);
+    expect(stats).toHaveLength(1);
+    expect(stats[0]).toMatchObject({ typ: "zusammenfassen", laeufe: 2, fertig: 1, quote: 0.5, mittelZyklen: 3 });
+    expect(stats[0].mittelKostenUsd).toBeCloseTo(0.02);
+    expect(stats[0].mittelDauerMin).toBeCloseTo(2); // nur der Lauf mit Zeitstempeln
+  });
+  it("ohne beendete Läufe → leer; sortiert nach Läufen absteigend", () => {
+    expect(loopStatistik([auf({ status: "offen" })])).toEqual([]);
+    const stats = loopStatistik([
+      auf({ id: "1", typ: "planen" }),
+      auf({ id: "2" }), auf({ id: "3" }),
+    ]);
+    expect(stats.map((s) => s.typ)).toEqual(["zusammenfassen", "planen"]);
+    expect(stats[0].mittelDauerMin).toBeNull();
   });
 });
 

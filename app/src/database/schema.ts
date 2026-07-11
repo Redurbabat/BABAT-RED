@@ -471,6 +471,7 @@ export interface LoopAufgabe {
   ergebnis?: string; // Endergebnis (Text-Vorschlag)
   aktionenUebernommen?: boolean; // Aktions-Zeilen wurden bereits als Aufgaben übernommen
   erinnerungenUebernommen?: boolean; // @Datum-Zeilen wurden bereits als Erinnerungen übernommen
+  termineUebernommen?: boolean; // @Datum-Zeilen wurden bereits als Kalender-Termine übernommen
   kosten: number; // geschätzte Kosten dieses Laufs (USD)
   gestartet?: string; // ISO-Zeit (für das Laufzeit-Limit)
   beendet?: string;

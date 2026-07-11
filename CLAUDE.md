@@ -616,7 +616,10 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   (`holeRatFuerText` NEU in RedCeoService — generisch über freien Text, sonst
   1:1 CEO_RAT/ampelAus; `LoopGateAnfrage.rat?` additiv; rein beratend) · 📊
   Dashboard-Widget `loop` (WidgetId+STANDARD+Case, Gates zuerst, Leerzustand
-  mit Aktion). Vitest 95/95, E2E 42 Checks; sw.js v153.
+  mit Aktion). **Welle 5:** 📅 Werkzeug „Kalender-Termin" (gleiche @Datum-Zeilen
+  → `addEvent` k1 09:00–10:00, WAHLWEISE neben Erinnerung, Berechtigung `termin`) ·
+  📈 `loopStatistik()` pure im Governance-Panel (Ø Zyklen/Kosten/Dauer je Typ).
+  Vitest 97/97, E2E 47 Checks; sw.js v154.
   ⚠️ Muster-Lehre:
   Plan steht in jedem Handeln-Prompt — E2E-KI-Mocks auf die Schritt-Zeile
   (`Text: <schritt>`) matchen, nicht auf Schritt-Titel irgendwo im Prompt.

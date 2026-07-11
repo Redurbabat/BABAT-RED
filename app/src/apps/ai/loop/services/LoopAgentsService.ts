@@ -11,15 +11,15 @@ import { mitAnpassung, leseAgenten } from "../../agenten/services/AgentConfigSer
  * die Matrix ist ehrlich klein und wächst mit echten Werkzeugen mit.
  * ============================================================ */
 
-export type LoopWerkzeug = "lesen" | "zusammenfassen" | "planen" | "notiz" | "aufgabe" | "erinnerung";
+export type LoopWerkzeug = "lesen" | "zusammenfassen" | "planen" | "notiz" | "aufgabe" | "erinnerung" | "termin";
 
 /** Berechtigungen je Agent-Id (fehlend = Standard: lesen + zusammenfassen).
  * VAULT prüft nur (schreibt nie selbst), Finanz-Agenten bleiben lesend. */
 const WERKZEUGE: Record<string, LoopWerkzeug[]> = {
-  pm: ["lesen", "zusammenfassen", "planen", "notiz", "aufgabe", "erinnerung"], // NOVA — Standard-Orchestrator
-  cto: ["lesen", "planen", "notiz", "aufgabe", "erinnerung"], // ATLAS
-  research: ["lesen", "zusammenfassen", "notiz", "aufgabe", "erinnerung"], // ORION
-  teacher: ["lesen", "zusammenfassen", "notiz", "aufgabe", "erinnerung"], // VOLT
+  pm: ["lesen", "zusammenfassen", "planen", "notiz", "aufgabe", "erinnerung", "termin"], // NOVA — Standard-Orchestrator
+  cto: ["lesen", "planen", "notiz", "aufgabe", "erinnerung", "termin"], // ATLAS
+  research: ["lesen", "zusammenfassen", "notiz", "aufgabe", "erinnerung", "termin"], // ORION
+  teacher: ["lesen", "zusammenfassen", "notiz", "aufgabe", "erinnerung", "termin"], // VOLT
   writer: ["lesen", "zusammenfassen", "notiz"],
   developer: ["lesen", "planen"], // FORGE — Code läuft über RED MAX/RED Code, nicht hier
   vault: ["lesen"], // VAULT — Wächter, schreibt nie
