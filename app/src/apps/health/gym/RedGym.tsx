@@ -3,7 +3,8 @@ import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { fmtDate } from "../../../utils/date";
 import { GYM_UEBUNGEN, epley1RM, type GymUebung } from "./data/uebungen";
-import { addGymLog, bestwert, leseGymLogs, loescheGymLog, verlaufFuer } from "./services/GymService";
+import { TRAININGSPLAENE, type Trainingsplan } from "./data/trainingsplaene";
+import { addGymLog, bestwert, gymWochenStatistik, leseGymLogs, loescheGymLog, verlaufFuer } from "./services/GymService";
 import { GymVerlaufChart } from "./components/GymVerlaufChart";
 import { GymExerciseScene } from "./components/GymExerciseScene";
 import { loadSession } from "../../settings/cloud/services/CloudService";
@@ -18,7 +19,7 @@ import { holeCloudSchluessel } from "../../settings/cloud/services/cloudSchluess
  * ============================================================ */
 
 const AKZENT = "#FF5C7A";
-type GymTab = "uebungen" | "log" | "rechner";
+type GymTab = "uebungen" | "plaene" | "log" | "rechner";
 const MUSKEL_FILTER = ["Alle", "Brust", "Rücken", "Schultern", "Bizeps", "Trizeps", "Beine", "Gesäß", "Core"] as const;
 
 export function RedGym({ showToast }: { showToast: (m: string) => void }) {
@@ -27,6 +28,8 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
   const [offen, setOffen] = useState<GymUebung | null>(null);
   const [filter, setFilter] = useState<(typeof MUSKEL_FILTER)[number]>("Alle");
   const [suche, setSuche] = useState("");
+  const [logUebungId, setLogUebungId] = useState(GYM_UEBUNGEN[0].id);
+  const wochenStats = gymWochenStatistik(db);
   const sichtbareUebungen = GYM_UEBUNGEN.filter((u) => {
     const passtMuskel = filter === "Alle" || u.muskeln.some((m) => m.toLowerCase().includes(filter.toLowerCase()));
     const passtSuche = !suche.trim() || `${u.name} ${u.muskeln.join(" ")}`.toLowerCase().includes(suche.toLowerCase());
@@ -47,6 +50,11 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
         <div style={{ fontSize: 12.5, opacity: 0.65, marginBottom: 12 }}>
           {GYM_UEBUNGEN.length} Übungen · Training loggen · alles bleibt lokal auf deinem Gerät.
         </div>
+        <div className="gym-stat-row" aria-label="Trainingsstatistik dieser Woche">
+          <div><strong>{wochenStats.einheiten}</strong><span>Einheiten diese Woche</span></div>
+          <div><strong>{wochenStats.saetze}</strong><span>geloggte Sätze</span></div>
+          <div><strong>{wochenStats.volumen.toLocaleString("de-CH")} kg</strong><span>Trainingsvolumen</span></div>
+        </div>
         <div style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
           {([["uebungen", "📖 Übungen"], ["log", "📓 Trainings-Log"], ["rechner", "🧮 1RM & Timer"]] as [GymTab, string][]).map(([t, l]) => (
             <button key={t} className="wow-chip" aria-pressed={tab === t}
@@ -55,6 +63,11 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
               {l}
             </button>
           ))}
+          <button className="wow-chip" aria-pressed={tab === "plaene"}
+            onClick={() => { setTab("plaene"); setOffen(null); }}
+            style={{ cursor: "pointer", ...(tab === "plaene" ? { outline: `2px solid ${AKZENT}`, fontWeight: 700 } : {}) }}>
+            Trainingspläne
+          </button>
         </div>
 
         {tab === "uebungen" && (offen
@@ -86,7 +99,21 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
             </div>
           ))}
 
-        {tab === "log" && <TrainingsLog showToast={showToast} />}
+        {tab === "plaene" && (
+          <Trainingsplaene
+            onStart={(plan) => {
+              setLogUebungId(plan.uebungIds[0]);
+              setTab("log");
+              showToast(`${plan.name} gestartet. Erste Übung ist vorbereitet.`);
+            }}
+            onOpenExercise={(id) => {
+              const uebung = GYM_UEBUNGEN.find((item) => item.id === id);
+              if (uebung) { setOffen(uebung); setTab("uebungen"); }
+            }}
+          />
+        )}
+
+        {tab === "log" && <TrainingsLog showToast={showToast} initialExerciseId={logUebungId} />}
 
         {tab === "rechner" && (
           <div style={{ display: "grid", gap: 12 }}>
@@ -96,6 +123,28 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
         )}
       </div>
     </div>
+  );
+}
+
+function Trainingsplaene({ onStart, onOpenExercise }: { onStart: (plan: Trainingsplan) => void; onOpenExercise: (id: string) => void }) {
+  return (
+    <section className="gym-plan-grid" aria-label="Trainingspläne">
+      {TRAININGSPLAENE.map((plan) => (
+        <article key={plan.id} className="wow-card gym-plan-card">
+          <p className="red-kicker">{plan.dauer}</p>
+          <h2>{plan.name}</h2>
+          <strong>{plan.fokus}</strong>
+          <p>{plan.beschreibung}</p>
+          <div className="gym-plan-exercises">
+            {plan.uebungIds.map((id, index) => {
+              const exercise = GYM_UEBUNGEN.find((item) => item.id === id);
+              return exercise ? <button key={id} onClick={() => onOpenExercise(id)}>{String(index + 1).padStart(2, "0")} {exercise.name}</button> : null;
+            })}
+          </div>
+          <button className="wow-btn primary" onClick={() => onStart(plan)}>Training starten</button>
+        </article>
+      ))}
+    </section>
   );
 }
 
@@ -141,7 +190,7 @@ function UebungDetail({ u, onZurueck }: { u: GymUebung; onZurueck: () => void })
   );
 }
 
-function TrainingsLog({ showToast }: { showToast: (m: string) => void }) {
+function TrainingsLog({ showToast, initialExerciseId }: { showToast: (m: string) => void; initialExerciseId: string }) {
   const [db, update] = useDB();
   const [uebungId, setUebungId] = useState(GYM_UEBUNGEN[0].id);
   const [gewicht, setGewicht] = useState("");
@@ -149,6 +198,8 @@ function TrainingsLog({ showToast }: { showToast: (m: string) => void }) {
   const [saetze, setSaetze] = useState("3");
   const logs = leseGymLogs(db).slice().sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 30);
   const name = (id: string) => GYM_UEBUNGEN.find((u) => u.id === id)?.name ?? id;
+
+  useEffect(() => setUebungId(initialExerciseId), [initialExerciseId]);
 
   const speichern = () => {
     const g = parseFloat(gewicht.replace(",", ".")) || 0;
