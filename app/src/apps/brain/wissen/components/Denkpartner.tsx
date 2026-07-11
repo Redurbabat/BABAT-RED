@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dbStore } from "../../../../database/store";
 import { findAgent } from "../../../ai/agenten/data/agents";
-import { baueWochensynthese, denken, wochensyntheseKI } from "../services/DenkpartnerService";
+import { baueWochensynthese, denken, frageAnWissen, relevanteWissensNotizen, wochensyntheseKI } from "../services/DenkpartnerService";
 import type { ChatMessage } from "../../../ai/agenten/services/OllamaService";
 import { Markdown } from "./Markdown";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
@@ -40,6 +40,31 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
       showToast(`❌ ${e instanceof Error ? e.message : "KI nicht verbunden"} — die Zusammenfassung oben ist bereits vollständig (offline).`);
     } finally {
       setKiLaedt(false);
+    }
+  };
+
+  // ❓ Frage an mein Wissen (Block 3 #75): Quellen deterministisch, Antwort per KI optional
+  const [wissenAuf, setWissenAuf] = useState(false);
+  const [frageWissen, setFrageWissen] = useState("");
+  const [quellen, setQuellen] = useState<{ titel: string; snippet: string }[] | null>(null);
+  const [antwort, setAntwort] = useState("");
+  const [antwortLaedt, setAntwortLaedt] = useState(false);
+  const fragen = async () => {
+    const q = frageWissen.trim();
+    if (!q || antwortLaedt) return;
+    const db = dbStore.getSnapshot();
+    const treffer = relevanteWissensNotizen(db, q, 6);
+    setQuellen(treffer.map((n) => ({ titel: n.titel, snippet: n.inhalt.replace(/\s+/g, " ").replace(/[[\]#]/g, "").slice(0, 120) })));
+    setAntwort("");
+    if (!treffer.length) return;
+    setAntwortLaedt(true);
+    try {
+      const t = await frageAnWissen(db, q, (bisher) => setAntwort(bisher));
+      setAntwort(t);
+    } catch (e) {
+      showToast(`❌ ${e instanceof Error ? e.message : "KI nicht verbunden"} — die passenden Notizen stehen unten (Quellen).`);
+    } finally {
+      setAntwortLaedt(false);
     }
   };
 
@@ -105,6 +130,55 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
                 <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 4 }}>{echo?.emoji || "🧠"} {echo?.name || "ECHO"} vertieft:</div>
                 <Markdown text={kiText || "…"} />
                 {kiLaedt && <span style={{ color: "var(--accent-c)" }}>▍</span>}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ❓ Frage an mein Wissen (#75): Antwort NUR aus deinen Notizen, mit Quellen */}
+      <div className="wow-card" style={{ marginBottom: 16, padding: "12px 14px" }}>
+        <button
+          onClick={() => setWissenAuf((v) => !v)}
+          aria-expanded={wissenAuf}
+          data-e2e="frage-wissen-toggle"
+          style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "transparent", border: "none", color: "inherit", cursor: "pointer", fontSize: 15, fontWeight: 600, padding: 0 }}
+        >
+          ❓ Frage an mein Wissen
+          <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--muted-c)" }}>{wissenAuf ? "▲" : "▼"}</span>
+        </button>
+        {wissenAuf && (
+          <div style={{ marginTop: 10 }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input
+                placeholder="Frag deine Notizen … (z. B. Was weiß ich über X?)"
+                value={frageWissen}
+                onChange={(e) => setFrageWissen(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && fragen()}
+                data-e2e="frage-wissen-input"
+                style={{ flex: "1 1 220px", minWidth: 160 }}
+              />
+              <button className="wow-btn primary" onClick={fragen} disabled={antwortLaedt || !frageWissen.trim()} data-e2e="frage-wissen-senden">
+                {antwortLaedt ? "🧠 …" : "Fragen"}
+              </button>
+            </div>
+            {antwort && (
+              <div className="wow-card" style={{ marginTop: 10, padding: "10px 12px", background: "var(--panel-2)" }}>
+                <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 4 }}>{echo?.emoji || "🧠"} Antwort aus deinem Wissen:</div>
+                <Markdown text={antwort} />
+                {antwortLaedt && <span style={{ color: "var(--accent-c)" }}>▍</span>}
+              </div>
+            )}
+            {quellen && (
+              <div style={{ marginTop: 10 }} data-e2e="wissen-quellen">
+                <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 4 }}>
+                  {quellen.length ? `📎 ${quellen.length} passende Notiz${quellen.length === 1 ? "" : "en"} (Quellen):` : "Keine passende Notiz gefunden — schreib dazu eine Notiz, dann kann ECHO sie nutzen."}
+                </div>
+                {quellen.map((q, i) => (
+                  <div key={i} style={{ fontSize: 12.5, lineHeight: 1.5, marginBottom: 4 }}>
+                    <b>[[{q.titel}]]</b> <span style={{ color: "var(--muted-c)" }}>— {q.snippet}…</span>
+                  </div>
+                ))}
               </div>
             )}
           </div>

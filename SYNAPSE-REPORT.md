@@ -93,6 +93,21 @@ Audit ist unten dokumentiert; ergänzt wurde die fehlende **Buch-Vorlage**.
   (Doc-Regel „pro Session 3–5, ⭐ zuerst").
 - Kein Auto-Merge, kein Push auf `main` (Nutzer-Freigabe nötig).
 
+### ✅ Batch: #75 Frage an mein Wissen · #7 Zeitreise abspielen · #24 Vollbild
+- **#75 Frage an mein Wissen** (Panel im ECHO-/Denken-Bereich): stell eine Frage, RED holt
+  per **BM25-Retrieval** die relevantesten Notizen (Quellen werden IMMER gezeigt, offline)
+  und ECHO **beantwortet sie ausschließlich aus deinen Notizen** (zitiert [[Titel]], sagt
+  ehrlich, wenn etwas fehlt). `relevanteWissensNotizen` + `frageAnWissen` (nutzt vorhandenes
+  `sucheNotizen`/BM25 + `kiChat` — nichts gedoppelt). Unterschied zum sokratischen
+  Denkpartner: hier wird geantwortet, nicht (nur) gefragt.
+- **#7 Zeitreise abspielen**: neben dem Cutoff-Slider ein „▶ Abspielen" — animiert das
+  Wachstum deines Netzes von früh nach heute (aus bei `prefers-reduced-motion`).
+- **#24 Vollbild-Graph**: „⛶ Vollbild" macht den Graph bildschirmfüllend (CSS-fixed, auch
+  am Handy), ESC/„✕" schließt.
+- **Test:** `tools/e2e/test-batch7.mjs` — Q&A findet die richtige Quell-Notiz, Zeitreise-
+  Cutoff wächst beim Abspielen, Vollbild an/aus, mobil 390px, keine Exceptions. → 🟢 grün.
+  Smoke 36 Tabs grün · `sw.js` v133 → **v134**.
+
 ### ✅ Weitere Graph-⭐ (Batch): #5 Cluster · #11 Kürzester Pfad · #13 Mini-Map
 - **#5 Cluster-Färbung** (Palette „🧩 Cluster"): färbt jeden Knoten in der Farbe seines
   Bereichs/Hubs → Themen-Inseln auf einen Blick. Live per Ref, gemerkt.

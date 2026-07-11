@@ -1,5 +1,5 @@
 import type { DB, WissenNotiz } from "../../../../database/schema";
-import { backlinks, leseRedOs, offeneAufgaben, ORDNER, parseTags, parseWikilinks } from "./WissenService";
+import { backlinks, leseRedOs, offeneAufgaben, ORDNER, parseTags, parseWikilinks, sucheNotizen } from "./WissenService";
 import { findAgent } from "../../../ai/agenten/data/agents";
 import { kiChat, type ChatMessage } from "../../../ai/agenten/services/OllamaService";
 
@@ -144,6 +144,40 @@ export function wochensyntheseKI(db: DB, onToken?: (bisher: string) => void): Pr
       ].join("\n"),
     },
     { role: "user", content: `Meine Wissens-Notizen dieser Woche:\n\n${woche || "(keine)"}\n\nWas habe ich diese Woche gelernt?` },
+  ];
+  return kiChat(db, messages, onToken);
+}
+
+/* ============================================================
+ * ❓ Frage an mein Wissen (Block 3 #75): Chat/Q&A ÜBER die eigenen
+ * Notizen — anders als der sokratische Denkpartner beantwortet ECHO
+ * hier die Frage, geerdet auf die relevantesten Notizen (BM25-Retrieval,
+ * lokal). Die Quellen zeigt RED immer (auch ohne KI-Anbieter, #85).
+ * ============================================================ */
+/** Die zur Frage relevantesten Wissen-Notizen (BM25 über Titel+Inhalt). */
+export function relevanteWissensNotizen(db: DB, frage: string, max = 6): WissenNotiz[] {
+  const notizen = leseRedOs(db).notizen.filter((n) => !n.vorlage && n.ordner !== "archive");
+  return sucheNotizen(notizen, frage).slice(0, max);
+}
+
+/** Beantwortet eine Frage NUR aus den eigenen Notizen (geerdet, zitiert [[Titel]]). */
+export function frageAnWissen(db: DB, frage: string, onToken?: (bisher: string) => void): Promise<string> {
+  const echo = findAgent("echo");
+  const quellen = relevanteWissensNotizen(db, frage, 6)
+    .map((n) => `## ${n.titel}\n${n.inhalt.replace(/\s+/g, " ").slice(0, 400)}`)
+    .join("\n\n");
+  const messages: ChatMessage[] = [
+    {
+      role: "system",
+      content: [
+        `Du bist ${echo?.name || "ECHO"} ${echo?.emoji || "🧠"}, das Gedächtnis im Wissens-Space von BABAT RED.`,
+        `Beantworte die Frage AUSSCHLIESSLICH aus den folgenden Notizen des Nutzers.`,
+        `Steht die Antwort nicht drin, sag das ehrlich und schlag vor, welche Notiz noch fehlt.`,
+        `Zitiere die genutzten Notizen als [[Titel]]. Kurz, konkret, Deutsch.`,
+        `\n--- DEINE NOTIZEN (Wissensbasis) ---\n${quellen || "(keine passenden Notizen gefunden)"}`,
+      ].join("\n"),
+    },
+    { role: "user", content: frage },
   ];
   return kiChat(db, messages, onToken);
 }

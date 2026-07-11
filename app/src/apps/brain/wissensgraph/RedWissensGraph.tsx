@@ -191,6 +191,17 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     try { localStorage.setItem("redOs.graphMinimap", v ? "0" : "1"); } catch { /* Session-only */ }
     return !v;
   });
+  // ⛶ #24 Vollbild-Graph-Modus (CSS-fixed, überall inkl. Handy) + ESC zum Schließen
+  const [vollbild, setVollbild] = useState(false);
+  const vollbildRef = useRef(vollbild);
+  vollbildRef.current = vollbild;
+  const vollbildWechseln = () => { setVollbild((v) => !v); setTimeout(() => window.dispatchEvent(new Event("resize")), 30); };
+  useEffect(() => {
+    if (!vollbild) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setVollbild(false); setTimeout(() => window.dispatchEvent(new Event("resize")), 30); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [vollbild]);
   // ℹ️ „Was ist was"-Panel (Typ-Beschreibungen) auf-/zugeklappt
   const [wasistwasOffen, setWasistwasOffen] = useState(false);
   // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
@@ -217,6 +228,20 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   // man sieht das Netz wachsen (ehrlich: nur Notizen tragen Datum)
   const [zeitAktiv, setZeitAktiv] = useState(false);
   const [zeitWert, setZeitWert] = useState(100);
+  // #7 Zeitreise abspielen: zeitWert 0→100 animieren (das Netz wächst vor deinen Augen)
+  const [zeitSpielt, setZeitSpielt] = useState(false);
+  useEffect(() => {
+    if (!zeitSpielt || reduce) return;
+    const id = setInterval(() => {
+      setZeitWert((w) => { if (w >= 100) { setZeitSpielt(false); return 100; } return Math.min(100, w + 2); });
+    }, 90);
+    return () => clearInterval(id);
+  }, [zeitSpielt, reduce]);
+  const zeitAbspielen = () => {
+    if (zeitSpielt) { setZeitSpielt(false); return; }
+    if (zeitWert >= 100) setZeitWert(0);
+    setZeitSpielt(true);
+  };
   const zeitSpanne = useMemo(() => {
     const ts = knoten.map((k) => (k.zeit ? Date.parse(k.zeit) : NaN)).filter((n) => Number.isFinite(n));
     if (ts.length < 2) return null;
@@ -572,7 +597,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     let w = 0, h = 0;
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = wrap.clientWidth; h = Math.max(420, Math.min(640, window.innerHeight - 320));
+      w = wrap.clientWidth; h = vollbildRef.current ? Math.max(420, window.innerHeight - 96) : Math.max(420, Math.min(640, window.innerHeight - 320));
       canvas.style.height = `${h}px`;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -1467,7 +1492,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         </div>
       </section>
 
-      <div ref={wrapRef} className="uni-scene" style={{ marginTop: 18, position: "relative" }}>
+      <div ref={wrapRef} className="uni-scene" data-vollbild={vollbild ? "1" : undefined}
+        style={vollbild
+          ? { position: "fixed", inset: 0, zIndex: 60, margin: 0, padding: 8, background: "#05070f" }
+          : { marginTop: 18, position: "relative" }}>
         <div className="uni-stars" aria-hidden="true" />
         {/* HUD wie in der Referenz: PAUSE · CENTER · Zoom-Hinweis */}
         {/* maxWidth 42 %: die Chip-Zeile bricht um, statt unter das rechte HUD (Suche) zu geraten */}
@@ -1502,6 +1530,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           <button className={`wow-chip${minimapAn ? " active" : ""}`} aria-pressed={minimapAn}
             data-e2e="minimap-toggle" onClick={minimapWechseln}
             title="Mini-Karte (Draufsicht) in der Ecke ein-/ausblenden">🗺</button>
+          {/* ⛶ #24 Vollbild-Graph */}
+          <button className={`wow-chip${vollbild ? " active" : ""}`} aria-pressed={vollbild}
+            data-e2e="vollbild-toggle" onClick={vollbildWechseln}
+            title="Graph im Vollbild (ESC schließt)">{vollbild ? "✕ Schließen" : "⛶ Vollbild"}</button>
           {/* neu #23: aktueller Fokus-Knoten benannt im HUD */}
           {fokusInfo && (
             <span className="wow-chip" data-e2e="fokus-name" style={{ color: fokusInfo.farbe, cursor: "default" }}>🎯 {fokusInfo.titel.length > 22 ? fokusInfo.titel.slice(0, 21) + "…" : fokusInfo.titel}</span>
@@ -1578,9 +1610,14 @@ export function RedWissensGraph({ showToast, onNavigate }: {
               ⏳ Zeitreise (Notizen) · bis {new Date(zeitCutoff).toLocaleDateString("de-CH")}
               <input type="range" min={0} max={100} value={zeitWert}
                 aria-label="Zeitreise-Cutoff"
-                onChange={(e) => setZeitWert(Number(e.target.value))}
+                onChange={(e) => { setZeitWert(Number(e.target.value)); setZeitSpielt(false); }}
                 style={{ width: "100%", marginTop: 6, accentColor: "#a78bfa" }} />
             </label>
+            {/* #7: Wachstum abspielen */}
+            <button className="wow-chip" onClick={zeitAbspielen} data-e2e="zeit-abspielen" style={{ marginTop: 6 }}
+              title="Das Wachsen deines Netzes von früh nach heute abspielen">
+              {zeitSpielt ? "⏸ Pause" : "▶ Abspielen"}
+            </button>
           </div>
         )}
         {datenKnoten.length < 2 ? (
