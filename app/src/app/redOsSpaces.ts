@@ -238,6 +238,8 @@ export type TabId =
   | "leistung"
   | "tradingjournal"
   | "papierkorb"
+  | "kontrolle"
+  | "diagnose"
   | "reader"
   | "audionotiz"
   | "schaltsim"
@@ -444,6 +446,8 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   leistung: "settings",
   tradingjournal: "finance",
   papierkorb: "settings",
+  kontrolle: "settings",
+  diagnose: "settings",
   reader: "learning",
   music: "dashboard",
   audionotiz: "workshop",

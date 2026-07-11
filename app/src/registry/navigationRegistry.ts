@@ -276,6 +276,7 @@ export const DOMAINS: NavDomain[] = [
       } },
       { tab: "look", label: "Look", icon: "🎨" },
       { tab: "system", label: "System", icon: "🧰" },
+      { tab: "kontrolle", label: "Kontrolle", icon: "🎛" },
       { tab: "schutz", label: "Daten & Schutz", icon: "🔐" },
       { tab: "fehlerlog", label: "Fehler-Log", icon: "🩺" , versteckt: true },
       { tab: "module", label: "Module", icon: "🎚" , versteckt: true },

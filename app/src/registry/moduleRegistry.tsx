@@ -63,6 +63,9 @@ const ladeAtlas = () => import("../apps/home/atlas/components/AtlasPage");
 const AtlasPage = lazy(() => ladeAtlas().then((m) => ({ default: m.AtlasPage })));
 const InvestAiView = lazy(() => import("../apps/finance/investai/components/InvestAiView").then((m) => ({ default: m.InvestAiView })));
 const WowEinstellungen = lazy(() => import("../apps/settings/einstellungen/components/WowEinstellungen").then((m) => ({ default: m.WowEinstellungen })));
+// Team Control (integriert 2026-07-11): RED Settings + RED System Live-Diagnose
+const RedSettings = lazy(() => import("../apps/settings/control/RedSettings").then((m) => ({ default: m.RedSettings })));
+const RedSystemDiag = lazy(() => import("../apps/settings/system/RedSystem").then((m) => ({ default: m.RedSystem })));
 const RedUniverse = lazy(() => import("../apps/universe/universe/RedUniverse").then((m) => ({ default: m.RedUniverse })));
 const RedSingularity = lazy(() => import("../apps/universe/singularity/RedSingularity").then((m) => ({ default: m.RedSingularity })));
 const RedSimulator = lazy(() => import("../apps/ai/simulator/RedSimulator").then((m) => ({ default: m.RedSimulator })));
@@ -341,6 +344,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
 
   settings: (c) => <WowEinstellungen showToast={c.showToast} />,
   einstellungen: (c) => <WowEinstellungen showToast={c.showToast} />,
+  kontrolle: (c) => <RedSettings showToast={c.showToast} navigate={c.navigate} />,
+  diagnose: (c) => <RedSystemDiag showToast={c.showToast} navigate={c.navigate} />,
   passwort: (c) => <PasswortView showToast={c.showToast} />,
 
   buecher: (c) => <BuecherView showToast={c.showToast} />,
@@ -581,6 +586,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
   system: (c) => (
     <LernGruppe titel="System" icon="🧰" ctx={c} merkKey="system" tabs={[
+      { tab: "diagnose", label: "Diagnose", icon: "🩺" },
       { tab: "module", label: "Module", icon: "🎚" },
       { tab: "leistung", label: "Leistung", icon: "📉" },
       { tab: "fehlerlog", label: "Fehler-Log", icon: "🩺" },

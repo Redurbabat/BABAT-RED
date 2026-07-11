@@ -256,6 +256,8 @@ const VALID_TABS: TabId[] = [
   "leistung",
   "tradingjournal",
   "papierkorb",
+  "kontrolle",
+  "diagnose",
   "reader",
   "audionotiz",
   "music",
