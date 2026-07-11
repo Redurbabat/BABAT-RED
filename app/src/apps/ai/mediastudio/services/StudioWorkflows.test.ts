@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { bauGraph, bauTxt2Img, bauUpscale } from "../data/comfyWorkflows";
-import { istApiWorkflow } from "./StudioService";
+import { istApiWorkflow, jobZuAuftrag, toggleFavorit, istFavorit, loescheJob, studioState } from "./StudioService";
 import { presetPrompt, STIL_PRESETS, stilPreset } from "../data/stilPresets";
 import type { MedienAuftrag } from "./MediaEngine";
+import type { DB, StudioJob } from "../../../../database/schema";
 
 /* 🎬 Team Comfy — deterministische Kerne: Graph-Builder (API-Format),
  * Workflow-Import-Prüfung, Preset-Platzhalter. */
@@ -59,6 +60,50 @@ describe("istApiWorkflow", () => {
     expect(istApiWorkflow('{"nodes":[],"links":[]}')).toBe(false); // UI-Format, nicht API
     expect(istApiWorkflow("kein json")).toBe(false);
     expect(istApiWorkflow("{}")).toBe(false);
+  });
+});
+
+function mkJob(over: Partial<StudioJob> = {}): StudioJob {
+  return { id: "job-1", zeit: "2026-07-11T10:00:00Z", status: "fertig", engine: "comfyui", workflow: "txt2img", prompt: "a cat", seed: 7, steps: 20, cfg: 6, breite: 512, hoehe: 512, modell: "m.safetensors", bilder: ["job-1/0"], ...over };
+}
+function mkDb(state: Partial<import("../../../../database/schema").MediaStudioState> = {}): DB {
+  return { redOs: { mediaStudio: { jobs: [], prompts: [], ...state } } } as unknown as DB;
+}
+
+describe("jobZuAuftrag", () => {
+  it("rekonstruiert Standard-Job", () => {
+    const { auftrag, meta } = jobZuAuftrag(mkDb(), mkJob({ preset: "portrait" }));
+    expect(auftrag.workflow).toBe("txt2img");
+    expect(auftrag.prompt).toBe("a cat");
+    expect(auftrag.seed).toBe(7);
+    expect(meta.preset).toBe("portrait");
+    expect(meta.eigeneId).toBeUndefined();
+  });
+  it("löst eigenen Workflow aus der Bibliothek auf", () => {
+    const db = mkDb({ eigeneWorkflows: [{ id: "w1", name: "X", json: '{"3":{"class_type":"KSampler","inputs":{}}}' }] });
+    const { auftrag, meta } = jobZuAuftrag(db, mkJob({ workflow: "eigene:w1" }));
+    expect(meta.eigeneId).toBe("w1");
+    expect(auftrag.eigenesJson).toContain("KSampler");
+  });
+  it("wirft, wenn der eigene Workflow fehlt", () => {
+    expect(() => jobZuAuftrag(mkDb(), mkJob({ workflow: "eigene:weg" }))).toThrow();
+  });
+});
+
+describe("Favoriten schützen Blobs vor Eviction", () => {
+  it("toggle setzt/entfernt und istFavorit stimmt", () => {
+    const db = mkDb();
+    toggleFavorit("job-1/0", { prompt: "a cat", seed: 7, zeit: "z", job: "job-1" })(db);
+    expect(istFavorit(db, "job-1/0")).toBe(true);
+    toggleFavorit("job-1/0", { prompt: "a cat", seed: 7, zeit: "z", job: "job-1" })(db);
+    expect(istFavorit(db, "job-1/0")).toBe(false);
+  });
+  it("loescheJob behält Blob-Key in favoriten (kein Verlust)", () => {
+    const db = mkDb({ jobs: [mkJob()] });
+    toggleFavorit("job-1/0", { prompt: "a cat", seed: 7, zeit: "z", job: "job-1" })(db);
+    loescheJob("job-1")(db);
+    expect(studioState(db).jobs.length).toBe(0);
+    expect(istFavorit(db, "job-1/0")).toBe(true); // Favorit überlebt Job-Löschung
   });
 });
 

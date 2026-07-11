@@ -1,4 +1,4 @@
-import type { DB, MediaStudioState, StudioJob, StudioPrompt } from "../../../../database/schema";
+import type { DB, MediaStudioState, StudioJob, StudioPrompt, StudioFavorit } from "../../../../database/schema";
 import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { dbStore } from "../../../../database/store";
 import { aktiveEngine, type MedienAuftrag } from "./MediaEngine";
@@ -26,7 +26,7 @@ export function studioState(db: DB): MediaStudioState {
 }
 export function leseStudio(db: DB): MediaStudioState {
   const r = leseRedOs(db);
-  return { jobs: r.mediaStudio?.jobs ?? [], prompts: r.mediaStudio?.prompts ?? [], eigeneWorkflows: r.mediaStudio?.eigeneWorkflows, defaults: r.mediaStudio?.defaults };
+  return { jobs: r.mediaStudio?.jobs ?? [], prompts: r.mediaStudio?.prompts ?? [], eigeneWorkflows: r.mediaStudio?.eigeneWorkflows, favoriten: r.mediaStudio?.favoriten, defaults: r.mediaStudio?.defaults };
 }
 
 /* ---------- Mutatoren ---------- */
@@ -82,13 +82,19 @@ export function istApiWorkflow(json: string): boolean {
   }
 }
 
+/** Bild-Keys, die von der Löschung verschont bleiben, weil sie favorisiert sind. */
+function geschuetzt(s: MediaStudioState): Set<string> {
+  return new Set((s.favoriten ?? []).map((f) => f.key));
+}
+
 function addJob(job: StudioJob) {
   return (db: DB) => {
     const s = studioState(db);
     s.jobs.unshift(job);
     if (s.jobs.length > JOB_CAP) {
       const raus = s.jobs.splice(JOB_CAP);
-      const keys = raus.flatMap((j) => j.bilder ?? []);
+      const schutz = geschuetzt(s);
+      const keys = raus.flatMap((j) => j.bilder ?? []).filter((k) => !schutz.has(k));
       if (keys.length) void loescheStudioBilder(keys);
     }
   };
@@ -103,8 +109,38 @@ export function loescheJob(id: string) {
   return (db: DB) => {
     const s = studioState(db);
     const j = s.jobs.find((x) => x.id === id);
-    if (j?.bilder?.length) void loescheStudioBilder(j.bilder);
+    const schutz = geschuetzt(s);
+    const keys = (j?.bilder ?? []).filter((k) => !schutz.has(k));
+    if (keys.length) void loescheStudioBilder(keys);
     s.jobs = s.jobs.filter((x) => x.id !== id);
+  };
+}
+
+/* ---------- ⭐ Bild-Favoriten ---------- */
+
+export function istFavorit(db: DB, key: string): boolean {
+  return (leseStudio(db).favoriten ?? []).some((f) => f.key === key);
+}
+
+/** Favorit umschalten. Beim Setzen werden Metadaten aus dem Job kopiert,
+ * damit die Galerie den Favoriten auch nach Job-Löschung zeigen kann. */
+export function toggleFavorit(key: string, info: Omit<StudioFavorit, "key">) {
+  return (db: DB) => {
+    const s = studioState(db);
+    if (!s.favoriten) s.favoriten = [];
+    const idx = s.favoriten.findIndex((f) => f.key === key);
+    if (idx >= 0) s.favoriten.splice(idx, 1);
+    else s.favoriten.unshift({ key, ...info });
+  };
+}
+
+/** Favorit endgültig entfernen (inkl. Blob, wenn kein Job ihn mehr hält). */
+export function loescheFavorit(key: string) {
+  return (db: DB) => {
+    const s = studioState(db);
+    s.favoriten = (s.favoriten ?? []).filter((f) => f.key !== key);
+    const nochGenutzt = s.jobs.some((j) => (j.bilder ?? []).includes(key));
+    if (!nochGenutzt) void loescheStudioBilder([key]);
   };
 }
 
@@ -190,6 +226,45 @@ export async function starteGenerierung(auftrag: MedienAuftrag, meta?: { preset?
   }));
   verfolgeJob(jobId);
   return jobId;
+}
+
+/** Job-Metadaten → Auftrag rekonstruieren (für Retry/Variation). Eigene
+ * Workflows ziehen ihr JSON aus der Bibliothek; fehlt es, wirft die Funktion. */
+export function jobZuAuftrag(db: DB, job: StudioJob): { auftrag: MedienAuftrag; meta: { preset?: string; eigeneId?: string } } {
+  const eigeneId = job.workflow.startsWith("eigene:") ? job.workflow.slice("eigene:".length) : undefined;
+  let eigenesJson: string | undefined;
+  if (eigeneId) {
+    const wf = (leseStudio(db).eigeneWorkflows ?? []).find((w) => w.id === eigeneId);
+    if (!wf) throw new Error("Der eigene Workflow dieses Jobs existiert nicht mehr.");
+    eigenesJson = wf.json;
+  }
+  return {
+    auftrag: {
+      workflow: eigeneId ? "txt2img" : job.workflow,
+      prompt: job.prompt, negativ: job.negativ, seed: job.seed,
+      steps: job.steps, cfg: job.cfg, breite: job.breite, hoehe: job.hoehe,
+      modell: job.modell, lora: job.lora, loraStaerke: job.loraStaerke,
+      sampler: job.sampler, scheduler: job.scheduler, denoise: job.denoise,
+      eigenesJson,
+    },
+    meta: { preset: job.preset, eigeneId },
+  };
+}
+
+/** Fehlgeschlagenen/abgebrochenen Job neu einreihen (frischer Seed). */
+export async function wiederholeJob(db: DB, job: StudioJob): Promise<string> {
+  const { auftrag, meta } = jobZuAuftrag(db, job);
+  return starteGenerierung({ ...auftrag, seed: zufallsSeed() }, meta);
+}
+
+/** N Variationen desselben Auftrags mit unterschiedlichen Seeds einreihen. */
+export async function starteVariationen(auftrag: MedienAuftrag, anzahl: number, meta?: { preset?: string; eigeneId?: string }): Promise<string[]> {
+  const ids: string[] = [];
+  const n = Math.min(8, Math.max(1, anzahl));
+  for (let i = 0; i < n; i++) {
+    ids.push(await starteGenerierung({ ...auftrag, seed: zufallsSeed() }, meta));
+  }
+  return ids;
 }
 
 /** Job abbrechen (Queue-Delete + Interrupt) und als abgebrochen markieren. */

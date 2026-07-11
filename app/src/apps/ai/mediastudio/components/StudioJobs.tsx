@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { StudioJob } from "../../../../database/schema";
-import { leseStudio, brichJobAb, loescheJob } from "../services/StudioService";
+import { leseStudio, brichJobAb, loescheJob, wiederholeJob, toggleFavorit, istFavorit } from "../services/StudioService";
+import { dbStore } from "../../../../database/store";
 import { studioBildUrl, studioBildBlob } from "../services/studioMedia";
 import { workflowInfo } from "../data/comfyWorkflows";
 
@@ -12,15 +13,22 @@ const STATUS_LABEL: Record<StudioJob["status"], string> = {
   wartet: "⏳ wartet", laeuft: "⚙️ läuft", fertig: "✅ fertig", fehler: "❌ Fehler", abgebrochen: "🛑 abgebrochen",
 };
 
-function JobBild({ bildKey, alt }: { bildKey: string; alt: string }) {
+function JobBild({ bildKey, alt, favorit, onToggle }: { bildKey: string; alt: string; favorit: boolean; onToggle: () => void }) {
   const [url, setUrl] = useState<string | undefined>();
   useEffect(() => {
     let weg = false;
     void studioBildUrl(bildKey).then((u) => { if (!weg) setUrl(u); });
     return () => { weg = true; };
   }, [bildKey]);
-  if (!url) return <div style={{ width: 96, height: 96, borderRadius: 8, background: "rgba(255,255,255,.06)" }} />;
-  return <img src={url} alt={alt} style={{ width: 96, height: 96, objectFit: "cover", borderRadius: 8, cursor: "pointer" }} onClick={() => window.open(url, "_blank", "noopener")} />;
+  return (
+    <div style={{ position: "relative", width: 96, height: 96 }}>
+      {url
+        ? <img src={url} alt={alt} style={{ width: 96, height: 96, objectFit: "cover", borderRadius: 8, cursor: "pointer" }} onClick={() => window.open(url, "_blank", "noopener")} />
+        : <div style={{ width: 96, height: 96, borderRadius: 8, background: "rgba(255,255,255,.06)" }} />}
+      <button className="wow-chip" title={favorit ? "Favorit entfernen" : "Als Favorit merken"} onClick={onToggle}
+        style={{ position: "absolute", top: 4, right: 4, padding: "1px 5px", fontSize: 12 }}>{favorit ? "⭐" : "☆"}</button>
+    </div>
+  );
 }
 
 async function ladeHerunter(bildKey: string, name: string) {
@@ -58,7 +66,10 @@ export function StudioJobs({ showToast, onErneut }: { showToast: (m: string) => 
               {(j.status === "wartet" || j.status === "laeuft") && (
                 <button className="wow-chip" onClick={() => { void brichJobAb(j.id); showToast("🛑 Abbruch angefordert"); }}>🛑 Abbrechen</button>
               )}
-              <button className="wow-chip" onClick={() => onErneut(j)}>🔁 Erneut</button>
+              {(j.status === "fehler" || j.status === "abgebrochen") && (
+                <button className="wow-chip" data-retry="1" onClick={() => { void wiederholeJob(dbStore.getSnapshot(), j).then(() => showToast("🔁 Neu eingereiht")).catch((e) => showToast(e instanceof Error ? e.message : "Fehler")); }}>🔁 Wiederholen</button>
+              )}
+              <button className="wow-chip" onClick={() => onErneut(j)}>✏️ Bearbeiten</button>
               <button className="wow-chip" onClick={() => update(loescheJob(j.id))}>🗑</button>
             </span>
           </div>
@@ -78,7 +89,8 @@ export function StudioJobs({ showToast, onErneut }: { showToast: (m: string) => 
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
               {j.bilder.map((k, i) => (
                 <div key={k} style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "center" }}>
-                  <JobBild bildKey={k} alt={`${j.prompt.slice(0, 40)} (${i + 1})`} />
+                  <JobBild bildKey={k} alt={`${j.prompt.slice(0, 40)} (${i + 1})`} favorit={istFavorit(db, k)}
+                    onToggle={() => { const war = istFavorit(db, k); update(toggleFavorit(k, { prompt: j.prompt, seed: j.seed, zeit: j.zeit, job: j.id })); showToast(war ? "☆ entfernt" : "⭐ gemerkt"); }} />
                   <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => void ladeHerunter(k, `red-${j.id.slice(0, 8)}-${i + 1}.png`)}>⬇ PNG</button>
                 </div>
               ))}

@@ -7,6 +7,7 @@ import { setzeVerfolgungFort } from "./services/StudioService";
 import type { StudioJob } from "../../../database/schema";
 import { StudioGenerator } from "./components/StudioGenerator";
 import { StudioJobs } from "./components/StudioJobs";
+import { StudioGalerie } from "./components/StudioGalerie";
 import { StudioSystem } from "./components/StudioSystem";
 import { StudioPrompts } from "./components/StudioPrompts";
 
@@ -18,7 +19,7 @@ import { StudioPrompts } from "./components/StudioPrompts";
  * ============================================================ */
 
 const AKZENT = "#e879f9";
-type StudioTab = "generator" | "jobs" | "system" | "prompts";
+type StudioTab = "generator" | "jobs" | "galerie" | "system" | "prompts";
 
 export function RedMediaStudio({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db] = useDB();
@@ -41,6 +42,7 @@ export function RedMediaStudio({ showToast, onNavigate }: { showToast: (m: strin
   const TABS: { id: StudioTab; label: string }[] = [
     { id: "generator", label: "🎨 Generator" },
     { id: "jobs", label: "📋 Warteschlange & Verlauf" },
+    { id: "galerie", label: "🖼 Galerie" },
     { id: "system", label: "🖥 Modelle & GPU" },
     { id: "prompts", label: "📚 Prompts & Workflows" },
   ];
@@ -78,6 +80,7 @@ export function RedMediaStudio({ showToast, onNavigate }: { showToast: (m: strin
             </div>
             {tab === "generator" && <StudioGenerator showToast={showToast} vorlage={vorlage} vorlageVerbraucht={() => setVorlage(null)} zurQueue={() => setTab("jobs")} />}
             {tab === "jobs" && <StudioJobs showToast={showToast} onErneut={erneut} />}
+            {tab === "galerie" && <StudioGalerie showToast={showToast} />}
             {tab === "system" && <StudioSystem />}
             {tab === "prompts" && <StudioPrompts showToast={showToast} />}
           </>

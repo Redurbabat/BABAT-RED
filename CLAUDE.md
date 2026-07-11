@@ -960,6 +960,14 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Durchlauf bis zum blob:-Bild) + Smoke 39 Tabs grün; sw v158. ⚠️ Muster:
   Mock-Sidecar-Server im E2E braucht CORS-Header + OPTIONS-Preflight, sonst
   scheitert `sidecarFetch` still.
+  **Welle 2** (Job-Reife + Galerie): 🖼 Galerie-Tab (`StudioGalerie.tsx`, Raster
+  über alle fertigen Bilder), ⭐ **Bild-Favoriten** (`redOs.mediaStudio.favoriten`,
+  additiv — VERSCHONT die Blobs von der Cap-Eviction und Job-Löschung, damit
+  Gutes nicht verloren geht), 🔁 **Wiederholen** fehlgeschlagener Jobs
+  (`wiederholeJob`/`jobZuAuftrag` rekonstruiert den Auftrag, auch für eigene
+  Workflows), **Seed-Variationen** 1–8 (`starteVariationen` reiht N Jobs mit
+  eigenen Seeds ein). 12 Vitest (Favoriten-Eviction-Schutz + jobZuAuftrag) +
+  E2E 25/25; sw v159.
 
 ## graphify
 

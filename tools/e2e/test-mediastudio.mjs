@@ -145,6 +145,45 @@ async function main() {
   const bildSrc = await pg.locator('[data-jobs] img').first().getAttribute("src").catch(() => null);
   check(!!bildSrc && bildSrc.startsWith("blob:"), "Bild aus IndexedDB (blob:) angezeigt");
 
+  // 4b) Galerie + Favorit (Welle 2)
+  await pg.locator("button", { hasText: "🖼 Galerie" }).click();
+  await pg.waitForTimeout(600);
+  check(await pg.locator("[data-galerie] img").first().isVisible(), "Galerie zeigt erzeugtes Bild");
+  await pg.locator('[data-galerie] button[title*="Favorit"]').first().click();
+  await pg.waitForTimeout(300);
+  await pg.locator('[data-favfilter="1"]').click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator("[data-galerie] img").count() >= 1, "Favoriten-Filter zeigt gemerktes Bild");
+
+  // 4c) Variationen (Welle 2): 2 Seeds → 2 zusätzliche /prompt
+  await pg.locator("button", { hasText: "🎨 Generator" }).click();
+  await pg.waitForTimeout(400);
+  await pg.locator("button", { hasText: "👤 Portrait" }).first().click(); // Generator remountet leer → Prompt neu füllen
+  await pg.locator('input[placeholder*="Oldtimer"]').fill("a wizard");
+  const vorher = empfangen.prompts.length;
+  await pg.locator('[data-variationen="1"]').fill("2");
+  await pg.locator('[data-start="1"]').click();
+  await pg.waitForTimeout(800);
+  check(empfangen.prompts.length === vorher + 2, `Variationen reihten 2 Jobs ein (${empfangen.prompts.length - vorher})`);
+  const seeds = empfangen.prompts.slice(vorher).map((p) => Object.values(p.prompt).find((n) => typeof n.inputs?.seed === "number")?.inputs?.seed);
+  check(seeds[0] !== seeds[1], "Variationen nutzen unterschiedliche Seeds");
+
+  // 4d) Retik: fehlgeschlagenen Job seeden → Wiederholen reiht neu ein
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs.mediaStudio.jobs.unshift({ id: "fail-1", zeit: new Date().toISOString(), status: "fehler", engine: "comfyui", workflow: "txt2img", prompt: "broken job", seed: 5, steps: 20, cfg: 6, breite: 512, hoehe: 512, modell: "mock-sd15.safetensors", fehler: "Testfehler" });
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(1800);
+  await pg.locator("button", { hasText: "📋 Warteschlange & Verlauf" }).click();
+  await pg.waitForTimeout(400);
+  const vorRetry = empfangen.prompts.length;
+  check(await pg.locator('[data-retry="1"]').first().isVisible(), "Wiederholen-Button bei Fehler-Job");
+  await pg.locator('[data-retry="1"]').first().click();
+  await pg.waitForTimeout(800);
+  check(empfangen.prompts.length === vorRetry + 1, "Wiederholen reiht den Job neu ein");
+
   // 5) System-Tab: GPU/Version aus /system_stats
   await pg.locator("button", { hasText: "🖥 Modelle & GPU" }).click();
   await pg.waitForTimeout(1200);

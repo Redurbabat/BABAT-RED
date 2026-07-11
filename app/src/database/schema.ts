@@ -753,6 +753,10 @@ export interface MediaStudioState {
   jobs: StudioJob[];                       // rollierend, Cap im Service
   prompts: StudioPrompt[];
   eigeneWorkflows?: StudioEigenerWorkflow[];
+  /** ⭐ Favorisierte Einzelbilder (IndexedDB-Key + Metadaten). Bleiben von der
+   * Job-Cap-Eviction VERSCHONT — der Blob wird nicht gelöscht, auch wenn der
+   * ursprüngliche Job aus dem Verlauf fällt. */
+  favoriten?: StudioFavorit[];
   defaults?: {
     modell?: string;
     steps?: number;
@@ -763,6 +767,14 @@ export interface MediaStudioState {
     scheduler?: string;
     negativ?: string;
   };
+}
+
+export interface StudioFavorit {
+  key: string;            // Schlüssel in redOsStudioMedia
+  prompt: string;
+  seed: number;
+  zeit: string;           // ISO
+  job: string;            // Job-Id (Herkunft)
 }
 
 /* ===== ⚡ RED Schalt-Sim ===== */

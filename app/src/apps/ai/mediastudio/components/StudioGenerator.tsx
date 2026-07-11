@@ -3,7 +3,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { dbStore } from "../../../../database/store";
 import type { StudioJob } from "../../../../database/schema";
 import { aktiveEngine, type EngineModelle } from "../services/MediaEngine";
-import { starteGenerierung, zufallsSeed, leseStudio, setzeStudioDefaults, addStudioPrompt } from "../services/StudioService";
+import { starteGenerierung, starteVariationen, zufallsSeed, leseStudio, setzeStudioDefaults, addStudioPrompt } from "../services/StudioService";
 import { direktorVorschlag } from "../services/StudioDirector";
 import { WORKFLOWS, workflowInfo } from "../data/comfyWorkflows";
 import { STIL_PRESETS, stilPreset, presetPrompt } from "../data/stilPresets";
@@ -40,6 +40,7 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
   const [seedFest, setSeedFest] = useState(false);
   const [denoise, setDenoise] = useState(0.6);
   const [batch, setBatch] = useState(1);
+  const [variationen, setVariationen] = useState(1);
   const [quellDatei, setQuellDatei] = useState<File | null>(null);
   const dateiRef = useRef<HTMLInputElement>(null);
 
@@ -118,16 +119,23 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
       }
       const benutzterSeed = seedFest ? seed : zufallsSeed();
       setSeed(benutzterSeed);
-      await starteGenerierung({
+      const auftrag = {
         workflow, prompt: prompt.trim(), negativ: negativ.trim() || undefined,
         seed: benutzterSeed, steps, cfg, breite, hoehe,
         modell: istUpscale ? (modelle?.upscaler[0] ?? modell) : modell,
         lora: lora || undefined, loraStaerke: lora ? 0.8 : undefined,
         sampler: samplerName, denoise: brauchtBild ? denoise : undefined,
         quellBild, batch,
-      }, { preset: preset || undefined });
+      };
+      const meta = { preset: preset || undefined };
+      if (variationen > 1) {
+        await starteVariationen(auftrag, variationen, meta);
+        showToast(`🎬 ${variationen} Variationen eingereiht`);
+      } else {
+        await starteGenerierung(auftrag, meta);
+        showToast("🎬 Job eingereiht");
+      }
       update(setzeStudioDefaults({ modell, steps, cfg, breite, hoehe, sampler: samplerName, negativ }));
-      showToast("🎬 Job eingereiht");
       zurQueue();
     } catch (e) {
       setHinweis(`⚠️ ${e instanceof Error ? e.message : "Start fehlgeschlagen"}`);
@@ -217,7 +225,8 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
               <label style={FELD}>CFG <input type="number" min={1} max={15} step={0.5} value={cfg} onChange={(e) => setCfg(Number(e.target.value) || 6)} /></label>
               <label style={FELD}>Breite <input type="number" min={256} max={2048} step={64} value={breite} onChange={(e) => setBreite(Number(e.target.value) || 1024)} /></label>
               <label style={FELD}>Höhe <input type="number" min={256} max={2048} step={64} value={hoehe} onChange={(e) => setHoehe(Number(e.target.value) || 1024)} /></label>
-              <label style={FELD}>Batch <input type="number" min={1} max={8} value={batch} onChange={(e) => setBatch(Math.min(8, Math.max(1, Number(e.target.value) || 1)))} /></label>
+              <label style={FELD}>Batch (1 Job) <input type="number" min={1} max={8} value={batch} onChange={(e) => setBatch(Math.min(8, Math.max(1, Number(e.target.value) || 1)))} /></label>
+              <label style={FELD}>Variationen (Seeds) <input type="number" min={1} max={8} value={variationen} data-variationen="1" onChange={(e) => setVariationen(Math.min(8, Math.max(1, Number(e.target.value) || 1)))} /></label>
               <label style={FELD}>Seed
                 <span style={{ display: "flex", gap: 4 }}>
                   <input type="number" value={seed} onChange={(e) => { setSeed(Number(e.target.value) || 0); setSeedFest(true); }} style={{ width: "100%" }} />
