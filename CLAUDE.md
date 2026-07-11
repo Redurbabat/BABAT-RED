@@ -607,7 +607,13 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   „Aufgaben" (`ziehAktionen` deterministisch → `neuesTodo`/RED Fokus, jede Zeile durch
   den Verifier, EINE Ledger-Buchung je Übernahme, 1× je Lauf) · ▶ Queue-Abarbeitung
   sequenziell · 5 Loop-Vorlagen (`data/loopVorlagen.ts`) · 18 Vitest-Unit-Tests
-  (`loop/services/__tests__/`); E2E 30 Checks; sw.js v151. ⚠️ Muster-Lehre:
+  (`loop/services/__tests__/`). **Welle 3:** ⏰ Werkzeug „Erinnerungen"
+  (`ziehTermine` @YYYY-MM-DD-Marker wie Future Memory → `addErinnerung` 09:00;
+  @Datum-Zeilen sind KEINE To-Dos — ziehAktionen überspringt sie) · 🔁
+  Conductor-Workflow `loopqueue` (`legeFaelligeAufgabenAn`: `loop.wiederkehrend`
+  fällig → Aufgabe NUR als „offen" angelegt, NIE gestartet — kein heimlicher
+  KI-Aufruf; dedupliziert + Tages-Stempel). Vitest 95/95, E2E 37 Checks; sw.js v152.
+  ⚠️ Muster-Lehre:
   Plan steht in jedem Handeln-Prompt — E2E-KI-Mocks auf die Schritt-Zeile
   (`Text: <schritt>`) matchen, nicht auf Schritt-Titel irgendwo im Prompt.
 - **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**

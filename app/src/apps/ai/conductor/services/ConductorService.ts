@@ -5,6 +5,7 @@ import { baueMorningBrief, schreibeMorningBrief, vaultDiagnose } from "../../../
 import { baueEntdeckungen } from "../../../home/discover/services/DiscoverService";
 import { fsrsFaellige } from "../../../learning/recall/services/FsrsService";
 import { autopilotBefunde } from "../../autopilot/AutopilotService";
+import { legeFaelligeAufgabenAn } from "../../loop/services/LoopEngineService";
 import { mitVerifizierung, verbucheAktion } from "../../trust/services/TrustService";
 
 export type { ConductorState, ConductorAufgabe };
@@ -80,6 +81,14 @@ export const WORKFLOWS: ConductorWorkflow[] = [
       const bef = autopilotBefunde(db).length;
       verbucheAktion(db, "conductor:autopilot", "🧹 Autopilot", true, [`${bef} Befunde`]);
       return { name: "🧹 Autopilot", ok: true, detail: `${bef} Aufräum-Befunde` };
+    },
+  },
+  {
+    id: "loopqueue", name: "🔄 Loop-Queue", beschreibung: "Legt fällige wiederkehrende Loop-Aufgaben in die Queue (nur anlegen — gestartet wird sichtbar im Loop OS).",
+    lauf: (db) => {
+      const n = legeFaelligeAufgabenAn(db);
+      verbucheAktion(db, "conductor:loopqueue", "🔄 Loop-Queue", true, [`${n} Aufgabe(n) angelegt`]);
+      return { name: "🔄 Loop-Queue", ok: true, detail: n ? `${n} Aufgabe(n) in die Queue gelegt` : "nichts fällig" };
     },
   },
 ];

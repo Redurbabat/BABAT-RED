@@ -1,4 +1,4 @@
-import type { DB, LoopState, LoopAufgabe, LoopRegeln, LoopPhase, LoopGateAnfrage, LoopModellWahl } from "../../../../database/schema";
+import type { DB, LoopState, LoopAufgabe, LoopRegeln, LoopPhase, LoopGateAnfrage, LoopModellWahl, LoopWiederkehrend } from "../../../../database/schema";
 import { ros, leseRedOs, neueNotiz, sucheNotizen } from "../../../brain/wissen/services/WissenService";
 import { uid } from "../../../../database/store";
 import { verifiziere, verbucheAktion, berechneTier, mitVerifizierung, type TrustTier } from "../../trust/services/TrustService";
@@ -6,6 +6,7 @@ import { leseOps, schaetzeTokens, kostenFuer } from "../../ops/services/OpsServi
 import { ollamaEinzelAnfrage, baueSystemPrompt } from "../../agenten/services/OllamaService";
 import { addFakt } from "../../agenten/services/MemoryService";
 import { neuesTodo } from "../../../projects/fokus/services/FokusService";
+import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
 import { loopAgent, darfWerkzeug } from "./LoopAgentsService";
 import { routeFuerAufgabe, BUDGET_STOPP } from "./LoopRouterService";
 
@@ -279,16 +280,102 @@ function schliesseLauf(id: string) {
 
 /* ===== Werkzeug „Aufgaben" (Welle 2): Aktions-Zeilen → To-Dos, durchs Gate ===== */
 
+const DATUM_MARKER = /@(\d{4}-\d{2}-\d{2})/;
+
 /** Deterministisch: Aktions-Zeilen aus einem Lauf-Ergebnis ziehen
- * („- …", „1. …", „TODO: …"), Kappe 8 — keine KI, kein Ratespiel. */
+ * („- …", „1. …", „TODO: …"), Kappe 8 — keine KI, kein Ratespiel.
+ * Zeilen mit @Datum-Marker sind Termine (ziehTermine), keine To-Dos. */
 export function ziehAktionen(ergebnis: string): string[] {
   const out: string[] = [];
   for (const roh of (ergebnis || "").split("\n")) {
     const m = roh.trim().match(/^(?:[-*•]|\d+[.)]|todo:?)\s+(.{3,140})$/i);
-    if (m) out.push(m[1].trim());
+    if (m && !DATUM_MARKER.test(m[1])) out.push(m[1].trim());
     if (out.length >= 8) break;
   }
   return out;
+}
+
+/** Deterministisch: Aktions-Zeilen MIT @YYYY-MM-DD-Marker (OS-Muster aus
+ * Future Memory) → Termin-Kandidaten für Erinnerungen. Kappe 8. */
+export function ziehTermine(ergebnis: string): { text: string; datum: string }[] {
+  const out: { text: string; datum: string }[] = [];
+  for (const roh of (ergebnis || "").split("\n")) {
+    const m = roh.trim().match(/^(?:[-*•]|\d+[.)]|todo:?)\s+(.+)$/i);
+    if (!m) continue;
+    const d = m[1].match(DATUM_MARKER);
+    if (!d) continue;
+    const text = m[1].replace(DATUM_MARKER, "").replace(/\s{2,}/g, " ").trim();
+    if (text.length >= 3) out.push({ text: text.slice(0, 140), datum: d[1] });
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+/** Übernimmt @Datum-Zeilen eines FERTIGEN Laufs als Erinnerungen (09:00, einmalig).
+ * Gleiche Governance wie beim Aufgaben-Werkzeug: Verifier je Zeile,
+ * Berechtigung `erinnerung`, EINE Ledger-Buchung, nur 1× je Lauf. */
+export function uebernehmeErinnerungen(aufgabeId: string) {
+  return (db: DB) => {
+    const l = loopState(db);
+    const a = l.aufgaben.find((x) => x.id === aufgabeId);
+    if (!a || a.status !== "fertig" || !a.ergebnis || a.erinnerungenUebernommen) return;
+    if (!darfWerkzeug(a.agent, "erinnerung")) {
+      schreibeTrace(l, { aufgabeId, zyklus: a.zyklen, phase: "gate", agent: a.agent, text: `Agent „${a.agent}" hat keine Erinnerungs-Berechtigung — nichts übernommen`, ok: false });
+      return;
+    }
+    const termine = ziehTermine(a.ergebnis);
+    if (!termine.length) return;
+    let ok = 0;
+    for (const t of termine) {
+      if (verifiziere("text", { text: t.text }).ok) { addErinnerung(t.text, t.datum, "09:00", "einmal")(db); ok += 1; }
+    }
+    a.erinnerungenUebernommen = true;
+    verbucheAktion(db, `loop:${a.typ}`, `Loop ${a.typ}`, ok > 0, [`${ok}/${termine.length} Erinnerungen übernommen`]);
+    schreibeTrace(l, { aufgabeId, zyklus: a.zyklen, phase: "gate", agent: a.agent, text: `→ ${ok}/${termine.length} Termine als Erinnerungen übernommen (09:00)`, ok: ok > 0 });
+  };
+}
+
+/* ===== 🔁 Wiederkehrend (Welle 3): Conductor legt fällige Aufgaben in die Queue ===== */
+
+export function leseWiederkehrend(db: DB): LoopWiederkehrend[] {
+  return leseLoop(db).wiederkehrend ?? [];
+}
+
+export function addWiederkehrend(ziel: string, agent = "pm", tage = 7) {
+  return (db: DB) => {
+    if (!ziel.trim()) return;
+    const l = loopState(db);
+    l.wiederkehrend = [...(l.wiederkehrend ?? []), { id: uid(), ziel: ziel.trim(), agent, tage: Math.max(1, Math.round(tage)) }].slice(0, 12);
+  };
+}
+
+export function delWiederkehrend(id: string) {
+  return (db: DB) => {
+    const l = loopState(db);
+    l.wiederkehrend = (l.wiederkehrend ?? []).filter((w) => w.id !== id);
+  };
+}
+
+/** Legt fällige wiederkehrende Aufgaben als „offen" in die Queue — NUR anlegen,
+ * NIE starten (kein heimlicher KI-Aufruf/keine Kosten ohne den Nutzer).
+ * Wird vom Conductor-Tick gerufen; respektiert Not-Aus und dedupliziert. */
+export function legeFaelligeAufgabenAn(db: DB): number {
+  const l = loopState(db);
+  if (l.notAus) return 0;
+  const heute = new Date().toISOString().slice(0, 10);
+  let n = 0;
+  for (const w of l.wiederkehrend ?? []) {
+    if (w.letzter === heute) continue;
+    const faellig = !w.letzter || (Date.now() - new Date(w.letzter).getTime()) / 86_400_000 >= w.tage;
+    if (!faellig) continue;
+    const offenSchon = l.aufgaben.some((a) => a.ziel === w.ziel && (a.status === "offen" || a.status === "laufend" || a.status === "warte_gate"));
+    if (offenSchon) { w.letzter = heute; continue; }
+    addAufgabe(w.ziel, w.agent).mutator(db);
+    w.letzter = heute;
+    n += 1;
+  }
+  if (n) schreibeTrace(l, { aufgabeId: "-", zyklus: 0, phase: "plan", text: `🔁 Conductor: ${n} wiederkehrende Aufgabe(n) in die Queue gelegt (offen — Start im Loop OS)`, ok: true });
+  return n;
 }
 
 /** Übernimmt die Aktions-Zeilen eines FERTIGEN Laufs als To-Dos (RED Fokus).

@@ -76,8 +76,28 @@ Smoke-Suite 38 Tabs + 4 Flows ✅ (inkl. neuem Tab `council/loop`).
   Router-Heuristik, Berechtigungen, Stopp-Defaults. Suite gesamt 92/92 grün.
 - E2E erweitert auf **30 Checks** (Aktions-Übernahme, Alle-starten); Smoke 38 Tabs grün; sw.js v151.
 
+## Welle 3 (gleiche Session)
+
+- ⏰ **Werkzeug „Erinnerungen"**: `ziehTermine()` zieht Aktions-Zeilen MIT
+  `@YYYY-MM-DD`-Marker (dasselbe OS-Muster wie Future Memory) aus fertigen Läufen;
+  `uebernehmeErinnerungen()` legt sie als einmalige Erinnerungen 09:00 an
+  (bestehendes `addErinnerung`/Projects). Gleiche Governance wie beim
+  Aufgaben-Werkzeug: Verifier je Zeile, Berechtigung `erinnerung`, EINE
+  Ledger-Buchung, 1× je Lauf. **Saubere Trennung:** @Datum-Zeilen sind Termine
+  und tauchen NICHT zusätzlich als To-Dos auf (`ziehAktionen` überspringt sie).
+- 🔁 **Conductor-Anbindung**: `LoopWiederkehrend` (`loop.wiederkehrend`, Cap 12,
+  UI-Panel im Loop OS) + `legeFaelligeAufgabenAn()` — der NEUE Conductor-Workflow
+  `loopqueue` legt fällige wiederkehrende Aufgaben beim Tick als **„offen"** in
+  die Queue. ⚠️ Bewusst NUR anlegen, NIE starten: kein heimlicher KI-Aufruf,
+  keine Kosten ohne den Nutzer — gestartet wird sichtbar im Loop OS
+  (▶ Start / Alle offenen starten). Dedupliziert (gleiches Ziel offen/laufend/
+  am Gate → nur Stempel), respektiert Not-Aus, Tages-Stempel gegen Doppel-Ticks.
+- 3 neue Vitest-Tests (ziehTermine + Trennung To-Do/Termin), Suite 95/95;
+  E2E auf **37 Checks** erweitert (Erinnerungs-Übernahme, Conductor-Tick legt 1×
+  offen an, 2. Tick kein Duplikat); Smoke 38 Tabs grün; sw.js v152.
+
 ## Ehrlich offen / bewusst nicht gebaut
 
-- Kein Wall-Clock-Daemon (browser-unmöglich, tab-gebunden — gleiches Muster wie Conductor/RED MAX).
-- Werkzeuge heute: Notiz schreiben + Aufgaben übernehmen (beide durchs Verify-Gate). Termine/Erinnerungen als nächste Kandidaten über die Berechtigungs-Matrix.
+- Kein Wall-Clock-Daemon (browser-unmöglich, tab-gebunden — gleiches Muster wie Conductor/RED MAX). Wiederkehrende Aufgaben laufen deshalb über den Conductor-Tick (App-Start 1×/Tag bzw. „Jetzt ticken") und werden dort nur ANGELEGT.
+- Werkzeuge heute: Notiz · Aufgaben · Erinnerungen (alle durchs Verify-Gate + Berechtigungs-Matrix).
 - Trust-Stufe `auto` greift erst nach ≥10 Läufen mit ≥90 % Quote (bestehende RED-Trust-Formel) — vorher entscheidet immer der Nutzer.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ziehSchritte, istKritisch, aufgabenTyp, validiereSchritt, ziehAktionen, REGELN_DEFAULT } from "../LoopEngineService";
+import { ziehSchritte, istKritisch, aufgabenTyp, validiereSchritt, ziehAktionen, ziehTermine, REGELN_DEFAULT } from "../LoopEngineService";
 import { istSchwereAufgabe } from "../LoopRouterService";
 import { darfWerkzeug } from "../LoopAgentsService";
 
@@ -77,6 +77,25 @@ describe("ziehAktionen (Werkzeug Aufgaben, deterministisch)", () => {
   });
   it("leeres Ergebnis → keine Aktionen", () => {
     expect(ziehAktionen("")).toEqual([]);
+  });
+});
+
+describe("ziehTermine (Werkzeug Erinnerungen, @Datum-Marker)", () => {
+  it("zieht nur Zeilen mit @YYYY-MM-DD und trennt Datum vom Text", () => {
+    const text = "- Prüfung anmelden @2026-07-20\n- Ordner aufräumen\n1. Zahnarzt @2026-08-01 anrufen";
+    expect(ziehTermine(text)).toEqual([
+      { text: "Prüfung anmelden", datum: "2026-07-20" },
+      { text: "Zahnarzt anrufen", datum: "2026-08-01" },
+    ]);
+  });
+  it("saubere Trennung: @Datum-Zeilen sind KEINE To-Dos (und umgekehrt)", () => {
+    const text = "- Prüfung anmelden @2026-07-20\n- Ordner aufräumen";
+    expect(ziehAktionen(text)).toEqual(["Ordner aufräumen"]);
+    expect(ziehTermine(text)).toHaveLength(1);
+  });
+  it("Nicht-Listen-Zeilen und leere Texte fallen raus", () => {
+    expect(ziehTermine("Am @2026-07-20 passiert etwas.")).toEqual([]);
+    expect(ziehTermine("- @2026-07-20")).toEqual([]);
   });
 });
 

@@ -7,12 +7,12 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   leseLoop, addAufgabe, beantworteGate, setzeNotAus, findeAufgabe,
   fuehreAufgabeAus, aufgabenTier, starteAufgabe, naechsteOffene,
-  ziehAktionen, uebernehmeAktionen,
+  ziehAktionen, uebernehmeAktionen, ziehTermine, uebernehmeErinnerungen,
 } from "./services/LoopEngineService";
 import { loopAgenten, darfWerkzeug } from "./services/LoopAgentsService";
 import { LOOP_VORLAGEN } from "./data/loopVorlagen";
 import { TIER_LABEL } from "../trust/services/TrustService";
-import { LoopTracePanel, LoopGovernancePanel } from "./components/LoopPanels";
+import { LoopTracePanel, LoopGovernancePanel, LoopWiederkehrendPanel } from "./components/LoopPanels";
 
 /* ============================================================
  * 🔄 RED Loop OS — die Orchestrierungs-Zentrale (TEAM LOOP).
@@ -224,6 +224,12 @@ export function RedLoopOs({ showToast, onNavigate }: {
                     📋 {ziehAktionen(a.ergebnis || "").length} Aktionen als Aufgaben übernehmen
                   </button>
                 )}
+                {a.status === "fertig" && !a.erinnerungenUebernommen && darfWerkzeug(a.agent, "erinnerung") && ziehTermine(a.ergebnis || "").length > 0 && (
+                  <button className="wow-chip" data-e2e="erinnerungen-uebernehmen" style={{ fontSize: 11.5, cursor: "pointer", marginTop: 4, marginLeft: 6 }}
+                    onClick={() => { update(uebernehmeErinnerungen(a.id)); showToast("⏰ Termine als Erinnerungen übernommen."); }}>
+                    ⏰ {ziehTermine(a.ergebnis || "").length} Termine als Erinnerungen übernehmen
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -233,6 +239,15 @@ export function RedLoopOs({ showToast, onNavigate }: {
         <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
           <div style={{ fontWeight: 700, marginBottom: 8 }}>Live-Trace</div>
           <LoopTracePanel trace={l.trace} />
+        </div>
+
+        {/* Wiederkehrend (Conductor legt Fälliges in die Queue) */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 8 }}>
+            <div style={{ fontWeight: 700 }}>🔁 Wiederkehrend</div>
+            <button className="wow-chip" style={{ fontSize: 12 }} onClick={() => onNavigate("conductor")}>🔁 Conductor →</button>
+          </div>
+          <LoopWiederkehrendPanel db={db} update={update} />
         </div>
 
         {/* Governance */}

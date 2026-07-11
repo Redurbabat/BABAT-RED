@@ -63,7 +63,7 @@ async function main() {
     } else if (/Text: Notizen der Woche sichten/.test(user)) {
       content = "Gesichtet: 3 Notizen zu Lernen und Projekt Synapse aus dieser Woche.";
     } else {
-      content = "Wochen-Zusammenfassung: Lernen lief gut, Projekt Synapse ist vorangekommen.\n- Prüfung vorbereiten\n- Ordner aufräumen";
+      content = "Wochen-Zusammenfassung: Lernen lief gut, Projekt Synapse ist vorangekommen.\n- Prüfung vorbereiten\n- Ordner aufräumen\n- Prüfung anmelden @2026-07-20";
     }
     route.fulfill({ json: { message: { role: "assistant", content }, prompt_eval_count: 100, eval_count: 40 } });
   });
@@ -109,6 +109,15 @@ async function main() {
   check(!(await pg.isVisible('[data-e2e="aktionen-uebernehmen"]')), "Übernehmen-Knopf verschwindet (nur 1×)");
   s = await state();
   check(s.trace.some((t) => /Aktionen als Aufgaben übernommen/.test(t.text)), "Trace protokolliert die Aufgaben-Übernahme");
+  check(!(db1b.todos || []).some((t) => /anmelden/.test(t.text)), "@Datum-Zeile wurde NICHT als To-Do doppelt erfasst");
+
+  /* ===== 2c) Werkzeug „Erinnerungen": @Datum-Zeilen → Erinnerungen (Welle 3) ===== */
+  check(await pg.isVisible('[data-e2e="erinnerungen-uebernehmen"]'), "Termin-Zeile erkannt → Erinnerungs-Knopf sichtbar");
+  await pg.click('[data-e2e="erinnerungen-uebernehmen"]');
+  await pg.waitForTimeout(500);
+  const db1c = await pg.evaluate(() => JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}"));
+  check((db1c.erinnerungen || []).some((e) => e.text === "Prüfung anmelden"), "Termin als Erinnerung übernommen (Projects → Erinnerungen)");
+  check(!(await pg.isVisible('[data-e2e="erinnerungen-uebernehmen"]')), "Erinnerungs-Knopf verschwindet (nur 1×)");
 
   /* ===== 3) Kritischer Schritt („löschen") hält IMMER am Gate ===== */
   await pg.evaluate(() => window.__redLoop.starte("Notizen aufräumen"));
@@ -153,6 +162,25 @@ async function main() {
   check(beide.length === 2 && beide.every((a) => a.status === "warte_gate"), "Beide Queue-Aufgaben liefen nacheinander bis ans Gate");
   for (const g of s.gate.filter((x) => x.status === "offen")) await pg.evaluate((id) => window.__redLoop.gate(id, false), g.id);
   await pg.waitForTimeout(300);
+
+  /* ===== 5c) Wiederkehrend: Conductor-Tick legt Fälliges in die Queue (Welle 3) ===== */
+  await pg.fill('[data-e2e="wdk-ziel"]', "Fasse den Sprint zusammen");
+  await pg.click('[data-e2e="wdk-add"]');
+  await pg.waitForTimeout(300);
+  check((await state()).wiederkehrend?.length === 1, "Wiederkehrende Aufgabe angelegt (alle 7 Tage)");
+  await pg.goto(`http://localhost:${PORT}/react/#/council/conductor`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+  await pg.locator('button:has-text("Jetzt ticken")').click();
+  await pg.waitForTimeout(600);
+  await pg.locator('button:has-text("Jetzt ticken")').click(); // 2. Tick am selben Tag → kein Duplikat
+  await pg.waitForTimeout(600);
+  const dbTick = await pg.evaluate(() => JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}"));
+  const sprintAufgaben = (dbTick.redOs?.loop?.aufgaben || []).filter((a) => a.ziel === "Fasse den Sprint zusammen");
+  check(sprintAufgaben.length === 1 && sprintAufgaben[0].status === "offen", "Conductor-Tick legte die fällige Aufgabe 1× als OFFEN an (kein Auto-Start, kein Duplikat)");
+  check((dbTick.redOs?.loop?.wiederkehrend || [])[0]?.letzter === new Date().toISOString().slice(0, 10), "Wiederkehrend-Eintrag mit heutigem Datum gestempelt");
+  check((dbTick.redOs?.conductor?.ticks?.[0]?.aufgaben || []).some((a) => a.name.includes("Loop-Queue")), "Conductor-Tick enthält den Loop-Queue-Workflow");
+  await pg.goto(`http://localhost:${PORT}/react/#/council/loop`, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
 
   /* ===== 6) Not-Aus hält ALLES an ===== */
   await pg.click('[data-e2e="notaus"]');

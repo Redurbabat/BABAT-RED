@@ -467,6 +467,7 @@ export interface LoopAufgabe {
   gateOkIndex?: number; // dieser Schritt wurde am Human Gate freigegeben
   ergebnis?: string; // Endergebnis (Text-Vorschlag)
   aktionenUebernommen?: boolean; // Aktions-Zeilen wurden bereits als Aufgaben übernommen
+  erinnerungenUebernommen?: boolean; // @Datum-Zeilen wurden bereits als Erinnerungen übernommen
   kosten: number; // geschätzte Kosten dieses Laufs (USD)
   gestartet?: string; // ISO-Zeit (für das Laufzeit-Limit)
   beendet?: string;
@@ -479,11 +480,21 @@ export interface LoopRegeln {
   maxKostenUsd: number; // Kosten-Budget pro Lauf (Default 0.5)
   maxFehlerFolge: number; // Default 3
 }
+/** 🔁 Wiederkehrende Loop-Aufgabe: der Conductor-Tick legt sie fällig als
+ * „offen" in die Queue — gestartet (= KI/Kosten) wird NUR sichtbar im Loop OS. */
+export interface LoopWiederkehrend {
+  id: string;
+  ziel: string;
+  agent: string;
+  tage: number; // Rhythmus in Tagen (min. 1)
+  letzter?: string; // ISO-Datum der letzten Anlage
+}
 export interface LoopState {
   aufgaben: LoopAufgabe[];
   trace: LoopTraceEintrag[]; // Cap 200
   gate: LoopGateAnfrage[]; // Human-Gate-Postfach (Cap 50)
   regeln?: Partial<LoopRegeln>;
+  wiederkehrend?: LoopWiederkehrend[]; // Cap 12
   notAus?: boolean; // roter Not-Aus: hält ALLE Loops sofort an
 }
 
