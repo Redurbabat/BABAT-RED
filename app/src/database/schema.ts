@@ -1360,6 +1360,21 @@ export interface Medikament {
   proTag: number;  // Verbrauch pro Tag (für „reicht bis")
 }
 
+/** 🤒 500er #281: Symptom-Tagebuch — Chips pro Tag (1 Eintrag/Tag). */
+export interface SymptomEintrag {
+  date: string;
+  tags: string[];
+}
+
+/** 🩺 500er #286: Impf-/Arzttermine-Liste — einfache Vorsorge-Liste. */
+export interface ArztTermin {
+  id: string;
+  datum: string;
+  art: string; // z. B. "Zahnarzt", "Impfung Tetanus"
+  notiz?: string;
+  erledigt?: boolean;
+}
+
 export interface Gesundheit {
   gewicht: GewichtEintrag[];
   schlaf: SchlafEintrag[];
@@ -1372,6 +1387,9 @@ export interface Gesundheit {
   /* 🚶 Manuell erfasste Schritte je Tag (500er #297, additiv) — Trend
    * reicht, kein Sensor/Bluetooth (bewusst abgelehnt, Web-BT instabil). */
   schritte?: { date: string; n: number }[];
+  /* 🤒/🩺 Team-Apps-Integration (500er #281/#286, additiv, selbstheilend). */
+  symptome?: SymptomEintrag[];
+  arztTermine?: ArztTermin[];
 }
 
 export interface Semester {
