@@ -83,11 +83,16 @@ async function main() {
   await pg.fill('[data-e2e="settings-suche"]', "");
   await pg.waitForTimeout(400);
 
-  // Welle 7: Theme-Vorschau (#13) — antippen zeigt Leiste, Übernehmen bestätigt
+  // Welle 7: Theme-Vorschau (#13) + Welle 8: A/B-Vergleich (#14)
   if (await pg.locator('[data-e2e="theme-vorschau"] button').count() > 0) {
     await pg.locator('[data-e2e="theme-vorschau"] button').nth(1).click();
-    await pg.waitForTimeout(300);
+    await pg.waitForTimeout(200);
     const leisteDa = await pg.locator('[data-e2e="vorschau-leiste"]').count() > 0;
+    await pg.locator('[data-e2e="theme-vorschau"] button').nth(2).click(); // zweites Theme → A/B möglich
+    await pg.waitForTimeout(200);
+    const abDa = await pg.locator('[data-e2e="vorschau-ab"]').count() > 0;
+    if (abDa) { await pg.locator('[data-e2e="vorschau-ab"]').click(); await pg.waitForTimeout(200); }
+    check(abDa, "A: A/B-Theme-Vergleich (⟷) erscheint & schaltet um");
     await pg.locator('[data-e2e="vorschau-uebernehmen"]').click();
     await pg.waitForTimeout(300);
     const leisteWeg2 = await pg.locator('[data-e2e="vorschau-leiste"]').count() === 0;
@@ -191,6 +196,9 @@ async function main() {
   check(ampelN >= 6, `B: Modul-Ampel mit ${ampelN} Bereichen`);
   check(await pg.locator('[data-e2e="fehler-log"]').count() > 0, "B: Fehler-Log-Panel vorhanden");
   check(await pg.locator('[data-e2e="aktivitaet"]').count() > 0, "B: Aktivitaets-Panel (Was laeuft gerade) vorhanden");
+  // Welle 8: Sitzungsdauer (#64) im Aktivitäts-Panel
+  const aktText = await pg.locator('[data-e2e="aktivitaet"]').first().textContent().catch(() => "");
+  check(/Sitzungsdauer/.test(aktText ?? ""), "B: Sitzungsdauer angezeigt");
   check(await pg.locator('[data-e2e="integritaet"]').count() > 0, "B: Integritäts-Panel vorhanden");
 
   // Ein-Klick-Systemcheck → Ergebnis mit „grün"

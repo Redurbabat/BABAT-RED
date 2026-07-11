@@ -5,8 +5,8 @@
 > Revier: `app/src/apps/settings/`. Additiv, Vanilla unangetastet, keine
 > Fremdlogik umgebaut (andere Module werden nur gelesen/verlinkt).
 
-Branch: `claude/team-control-setup-sgxn76` · sw.js **v152** · Build grün ·
-`tsc -b` + `oxlint` sauber · E2E: `test-control.mjs` 40/40 + Smoke 39 Tabs grün.
+Branch: `claude/team-control-setup-sgxn76` · sw.js **v153** · Build grün ·
+`tsc -b` + `oxlint` sauber · E2E: `test-control.mjs` 42/42 + Smoke 39 Tabs grün.
 
 > **Live-Verdrahtung (main):** Team Control ist auf `main` als Tabs **`kontrolle`**
 > (Seite A) und **`diagnose`** (Seite B) im `settings`-Space integriert (die Tabs
@@ -132,6 +132,11 @@ Version → Build-/Geräte-Infos + Links).
 Theme sofort, schwebende Leiste „✓ Übernehmen / ↩ Zurück" stellt das vorherige wieder her) ·
 #49 **„Langsamste Seite"-Callout** über der Umschaltzeit-Liste · **Querlink-Angleichung** an die
 Live-Wiring (`kontrolle`/`diagnose`), damit „Beheben →"/„Sichern →"/„System-Diagnose" korrekt landen.
+
+**Welle 8** (branch-only, komponenten-intern): #14 **A/B-Theme-Vergleich** (⟷-Knopf in der
+Vorschau-Leiste schaltet zwischen den letzten zwei Themes) · #64 **Sitzungsdauer** (seit
+Seitenaufruf, via `performance.now()`) · #82 **Fehler-Häufigkeit-Trend** (7-Tage-Balken aus
+dem Fehler-Log). Plus FPS-Overlay-Status im Aktivitäts-Panel.
 
 Zusätzlich ohne ⭐ schon erledigt: 3 (sofort-wirksam), 4 (Reset/Kategorie), 8 (Tooltips),
 35 (Ladezeiten), 36 (Ruckler-Erkennung), 37 (Netzwerk-Monitor), 38 (Akku-Wächter),

@@ -598,14 +598,20 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
 function ThemeVorschau({ db, update, log }: { db: DB; update: (m: (d: DB) => void) => void; log: (t: string) => void }) {
   const [vorher, setVorher] = useState<Theme | null>(null);
   const [aktiv, setAktiv] = useState<string | null>(null);
+  const [zuletzt, setZuletzt] = useState<string | null>(null); // #14: vorher gezeigtes Theme (für A/B)
 
   const zeige = (k: string) => {
     if (!vorher) setVorher({ ...db.theme });   // Original nur beim ersten Antippen sichern
+    if (aktiv && aktiv !== k) setZuletzt(aktiv); // das bisher gezeigte wird zum Vergleichspartner
     setAktiv(k);
     update(applyPresetTheme(k));
   };
-  const uebernehmen = () => { if (aktiv) log(`Theme „${THEME_LABELS[aktiv] ?? aktiv}" übernommen`); setVorher(null); setAktiv(null); };
-  const zurueck = () => { if (vorher) { const v = vorher; update((d) => { Object.assign(d.theme, v); }); } setVorher(null); setAktiv(null); };
+  const tausche = () => { // #14: zwischen den letzten zwei Themes hin- und herschalten
+    if (!zuletzt || !aktiv) return;
+    const neu = zuletzt; setZuletzt(aktiv); setAktiv(neu); update(applyPresetTheme(neu));
+  };
+  const uebernehmen = () => { if (aktiv) log(`Theme „${THEME_LABELS[aktiv] ?? aktiv}" übernommen`); setVorher(null); setAktiv(null); setZuletzt(null); };
+  const zurueck = () => { if (vorher) { const v = vorher; update((d) => { Object.assign(d.theme, v); }); } setVorher(null); setAktiv(null); setZuletzt(null); };
 
   return (
     <span className="wow-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }} data-e2e="theme-vorschau">
@@ -616,10 +622,15 @@ function ThemeVorschau({ db, update, log }: { db: DB; update: (m: (d: DB) => voi
       {vorher && (
         <span data-e2e="vorschau-leiste" style={{
           position: "fixed", left: "50%", bottom: "calc(env(safe-area-inset-bottom, 0px) + 16px)", transform: "translateX(-50%)",
-          zIndex: 9998, display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 14,
+          zIndex: 9998, display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 14, flexWrap: "wrap", justifyContent: "center", maxWidth: "94vw",
           background: "rgba(15,18,26,0.92)", border: "1px solid var(--wow-stroke)", backdropFilter: "blur(6px)", boxShadow: "0 8px 30px rgba(0,0,0,0.4)",
         }}>
-          <span style={{ fontSize: 12.5 }}>🔍 Vorschau: <b>{aktiv ? THEME_LABELS[aktiv] ?? aktiv : ""}</b></span>
+          <span style={{ fontSize: 12.5 }}>🔍 <b>{aktiv ? THEME_LABELS[aktiv] ?? aktiv : ""}</b></span>
+          {zuletzt && zuletzt !== aktiv && (
+            <button className="wow-chip" data-e2e="vorschau-ab" onClick={tausche} title={`Vergleich mit ${THEME_LABELS[zuletzt] ?? zuletzt}`}>
+              ⟷ {THEME_LABELS[zuletzt] ?? zuletzt}
+            </button>
+          )}
           <button className="wow-btn primary" style={{ padding: "6px 12px" }} data-e2e="vorschau-uebernehmen" onClick={uebernehmen}>✓ Übernehmen</button>
           <button className="wow-chip" data-e2e="vorschau-zurueck" onClick={zurueck}>↩ Zurück</button>
         </span>

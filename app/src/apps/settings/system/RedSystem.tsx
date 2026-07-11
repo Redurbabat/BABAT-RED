@@ -183,6 +183,25 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
     .sort((a, b) => b[1] - a[1]).slice(0, 5)
     .map(([tab, n]) => ({ tab, n, label: meta[tab as TabId]?.label ?? tab, ico: meta[tab as TabId]?.icon ?? "•" }));
   const scoreFarbe = (v: number) => (v >= 80 ? "#34d399" : v >= 55 ? "#fbbf24" : "#f87171");
+  // #64 Sitzungsdauer seit Seitenaufruf (performance.now = ms seit Load) — via 5-s-Refresh live
+  const sitzungMin = Math.floor(performance.now() / 60000);
+  const sitzungStr = sitzungMin >= 60 ? `${Math.floor(sitzungMin / 60)} h ${sitzungMin % 60} min` : `${sitzungMin} min`;
+  // #82 Fehler-Häufigkeit der letzten 7 Tage (lokale Tagesgrenze) aus dem Fehler-Log
+  const fehlerTrend = (() => {
+    const tage: { tag: string; n: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86_400_000);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      tage.push({ tag: key, n: 0 });
+    }
+    const idx = new Map(tage.map((t, i) => [t.tag, i] as const));
+    for (const f of fehler) {
+      const d = new Date(f.zeit);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const i = idx.get(key); if (i !== undefined) tage[i].n++;
+    }
+    return tage;
+  })();
   // #79/#80 Tages-/Wochen-Report
   const report = reportUebersicht(verlauf);
   const gewachsen = wachstumKB(wachstum);
@@ -427,6 +446,8 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
             <Zeile label="🤖 KI-Aufrufe (Ops)" wert={ops?.log?.length ? `${ops.log.length} protokolliert` : "keine"} />
             <Zeile label="🔁 Conductor" wert={letzterTick ? `letzter Lauf: ${new Date(letzterTick.zeit).toLocaleString("de-CH")}` : "noch kein Lauf"} />
             {letzterTick && <Zeile label="   ↳ Aufgaben" wert={`${letzterTick.aufgaben.filter((a) => a.ok).length}/${letzterTick.aufgaben.length} ok`} />}
+            <Zeile label="🕐 Sitzungsdauer" wert={sitzungStr} />
+            <Zeile label="📟 FPS-Overlay" wert={overlay ? "an" : "aus"} />
             <div style={{ marginTop: 4, opacity: 0.75 }}>
               <small>Zuletzt geöffnet: {letzteTabs.length ? letzteTabs.join(" · ") : "–"}</small>
             </div>
@@ -474,6 +495,19 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
             <input type="checkbox" checked={konsole} onChange={(e) => { setzeKonsolenFang(e.target.checked); setKonsole(e.target.checked); }} />
             Konsolen-Warnungen (console.error/warn) mitschneiden
           </label>
+          {fehler.length > 0 && (
+            <div data-e2e="fehler-trend" style={{ marginTop: 10, display: "flex", alignItems: "flex-end", gap: 4, height: 34 }}>
+              {fehlerTrend.map((t) => {
+                const max = Math.max(1, ...fehlerTrend.map((x) => x.n));
+                return (
+                  <div key={t.tag} title={`${t.tag}: ${t.n}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+                    <span style={{ width: "100%", height: `${(t.n / max) * 26}px`, minHeight: t.n ? 2 : 0, background: t.n ? "#f87171" : "transparent", borderRadius: 2 }} />
+                    <span style={{ fontSize: 9, opacity: 0.4 }}>{t.tag.slice(8)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 5, maxHeight: 220, overflowY: "auto" }}>
             {fehler.length === 0 && <div style={{ fontSize: 12.5, opacity: 0.6 }}>🟢 Keine Fehler protokolliert — sauber.</div>}
             {fehler.slice(0, 12).map((f, i) => (
