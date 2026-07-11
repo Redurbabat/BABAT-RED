@@ -259,6 +259,7 @@ export function RedSidecars({ showToast }: { showToast: (m: string) => void; onN
     try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}").platformsOffen !== false; } catch { return true; }
   });
   const searchRef = useRef<HTMLInputElement | null>(null);
+  const sichtbareRef = useRef<SidecarInfo[]>([]);
   const [preset, setPreset] = useState<SchnellPreset>(() => {
     if (typeof window === "undefined") return "all";
     try { return (JSON.parse(localStorage.getItem(LS_KEY) || "{}").preset as SchnellPreset) || "all"; } catch { return "all"; }
@@ -308,6 +309,32 @@ export function RedSidecars({ showToast }: { showToast: (m: string) => void; onN
     return () => window.clearTimeout(id);
   }, [suche]);
 
+  const healthAlleSichtbar = useCallback(async () => {
+    const list = sichtbareRef.current;
+    if (list.length === 0) {
+      showToast("Keine sichtbaren Dienste für Health-Test");
+      return;
+    }
+    setBusyHealthAll(true);
+    setHealthFortschritt({ done: 0, total: list.length });
+    let ok = 0;
+    let done = 0;
+    for (const s of list) {
+      try {
+        const gesund = await sidecarHealth(dbStore.getSnapshot(), s.id);
+        if (gesund) ok += 1;
+      } catch {
+        // ignore and continue
+      }
+      done += 1;
+      setHealthFortschritt({ done, total: list.length });
+    }
+    setBusyHealthAll(false);
+    setHealthFortschritt(null);
+    showToast(`Health sichtbar: ${ok}/${list.length} ok`);
+    laden();
+  }, [showToast, laden]);
+
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
@@ -334,7 +361,7 @@ export function RedSidecars({ showToast }: { showToast: (m: string) => void; onN
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [suche, laden]);
+  }, [suche, laden, healthAlleSichtbar]);
 
   useEffect(() => {
     if (!autoRefresh) return;
@@ -411,6 +438,7 @@ export function RedSidecars({ showToast }: { showToast: (m: string) => void; onN
   const sichtPlatforms = sortiere(platforms.filter((s) => passtAlles(s) && passtPreset(s)));
   const sichtGesamt = sichtEngines.length + sichtPlatforms.length;
   const sichtbareDienste = [...sichtEngines, ...sichtPlatforms];
+  sichtbareRef.current = sichtbareDienste;
   const attentionCount = SIDECARS.filter((s) => istAuffaellig(s)).length;
   const autoCount = SIDECARS.filter((s) => SIDECAR_INSTALL[s.id]?.auto).length;
   const autoRunning = SIDECARS.filter((s) => SIDECAR_INSTALL[s.id]?.auto && statusMap[s.id]?.laeuft).length;
@@ -460,32 +488,6 @@ export function RedSidecars({ showToast }: { showToast: (m: string) => void; onN
     a.click();
     URL.revokeObjectURL(a.href);
     showToast("📤 Diagnose exportiert (ohne Secrets)");
-  };
-
-  const healthAlleSichtbar = async () => {
-    const list = sichtbareDienste;
-    if (list.length === 0) {
-      showToast("Keine sichtbaren Dienste für Health-Test");
-      return;
-    }
-    setBusyHealthAll(true);
-    setHealthFortschritt({ done: 0, total: list.length });
-    let ok = 0;
-    let done = 0;
-    for (const s of list) {
-      try {
-        const gesund = await sidecarHealth(dbStore.getSnapshot(), s.id);
-        if (gesund) ok += 1;
-      } catch {
-        // ignore and continue
-      }
-      done += 1;
-      setHealthFortschritt({ done, total: list.length });
-    }
-    setBusyHealthAll(false);
-    setHealthFortschritt(null);
-    showToast(`Health sichtbar: ${ok}/${list.length} ok`);
-    laden();
   };
 
   const mobileAction = (id: string, fn: () => void) => {

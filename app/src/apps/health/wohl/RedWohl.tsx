@@ -18,10 +18,20 @@ export function RedWohl({ showToast }: {
 }) {
   const [db, update] = useDB();
   const heute = eintragHeute(db);
+  const hatHeute = !!heute;
+  const heuteStimmung = heute?.stimmung ?? 0;
+  const heuteEnergie = heute?.energie ?? 0;
+  const heuteNotiz = heute?.notiz ?? "";
+  const heuteDatum = heute?.datum ?? "";
   const [stimmung, setStimmung] = useState(heute?.stimmung || 0);
   const [energie, setEnergie] = useState(heute?.energie || 0);
   const [notiz, setNotiz] = useState(heute?.notiz || "");
-  useEffect(() => { if (heute) { setStimmung(heute.stimmung); setEnergie(heute.energie); setNotiz(heute.notiz); } }, [heute?.datum]);
+  useEffect(() => {
+    if (!hatHeute) return;
+    setStimmung(heuteStimmung);
+    setEnergie(heuteEnergie);
+    setNotiz(heuteNotiz);
+  }, [hatHeute, heuteDatum, heuteStimmung, heuteEnergie, heuteNotiz]);
 
   const trend = useMemo(() => verlauf(db), [db]);
   const stat = useMemo(() => statistik(db), [db]);

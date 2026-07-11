@@ -20,10 +20,19 @@ const PORT = 8917;
 
 /* ---------- Chromium finden ---------- */
 function findeChromium() {
+  const localAppData = process.env.LOCALAPPDATA;
   const kandidaten = [
     process.env.CHROME_PATH,
+    // Windows: Playwright browser cache + System-Chrome Pfade
+    ...(localAppData ? globSync(join(localAppData, "ms-playwright", "chromium-*", "chrome-win", "chrome.exe")) : []),
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    // Linux
     ...globSync("/opt/pw-browsers/chromium-*/chrome-linux/chrome"),
     "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome",
+    // macOS
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   ].filter(Boolean);
   return kandidaten.find((p) => existsSync(p));

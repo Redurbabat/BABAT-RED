@@ -4,14 +4,13 @@ import { useDB } from "../../../../hooks/useDB";
 import { editDistance, normAntwort } from "../../../../utils/text";
 import { leseLexis, lexisBonusXp, wortAntwort } from "../services/LexisService";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
+import { HAWAR_ZEICHEN } from "./HawarZeichen";
 
 /* ✍️ Schreiben & Sätze (LX-020/021/030/032):
  * SchreibDiktat — Übersetzung sehen (+ anhören), Zielwort TIPPEN;
  * Tippfehler-Toleranz: Editierdistanz ≤ 1 zählt als „fast richtig".
  * SatzTraining — Lückensätze aus den eigenen Beispielsätzen.
  * HawarLeiste — Sonderzeichen-Tasten für Mobile (auch im ➕-Tab nutzbar). */
-
-export const HAWAR_ZEICHEN = ["ê", "î", "û", "ş", "ç"];
 
 export function HawarLeiste({ onZeichen }: { onZeichen: (z: string) => void }) {
   return (
@@ -82,7 +81,11 @@ export function SchreibDiktat({ onFertig }: { onFertig: () => void }) {
         </div>
       </div>
       <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} data-e2e="diktat-eingabe"
-        onKeyDown={(e) => { if (e.key === "Enter") (ergebnis ? weiter() : pruefe()); }}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          if (ergebnis) weiter();
+          else pruefe();
+        }}
         placeholder="Hier tippen …" aria-label="Antwort eingeben" autoComplete="off"
         style={{ padding: "12px 14px", borderRadius: 12, fontSize: 16 }} />
       <HawarLeiste onZeichen={(z) => setEingabe((v) => v + z)} />
