@@ -469,6 +469,17 @@ export interface MusicState {
   telegram?: { token?: string; chatId?: string; whitelist?: string; aktiv?: boolean };
   /** Block E — Vogel-/Klang-Funde („Lebensliste", Kappe 100). Rein lokal erhoben. */
   vogelFunde?: { zeit: string; typ: string; tipp?: string; konfidenz: number; notiz?: string }[];
+  /** K7 #151–#175 — Playlists über beide Quellen (lokal-Refs + YouTube-IDs). */
+  playlists?: MusikPlaylistEintrag[];
+  /** K13 #319 — Hörziel in Minuten/Tag (0/undefined = kein Ziel). */
+  hoerZiel?: number;
+}
+
+export interface MusikPlaylistEintrag {
+  id: string;
+  name: string;
+  favorit?: boolean;
+  items: { typ: "lokal" | "youtube"; ref: string; titel: string }[];
 }
 
 /** 🗂 500er #337 (team/apps): Kanban-Karte für das RED Projekte-Board. */

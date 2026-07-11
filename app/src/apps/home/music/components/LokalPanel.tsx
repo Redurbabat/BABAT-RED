@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { useDB } from "../../../../hooks/useDB";
+import { leseMusic } from "../services/MusicService";
 import { importiereAudio, listeTitel, loescheTitel, belegung, type LokalTitel } from "../services/LokalAudio";
 import { spieleQueue, inQueue, playerSubscribe, spieleIndex, entferneAusQueue, sortiereQueue, type PlayerStatus } from "../services/PlayerEngine";
 import { PlayerSteuerung } from "./PlayerSteuerung";
+import { PlaylistPanel } from "./PlaylistPanel";
+
+type Sortierung = "neu" | "name" | "groesse";
 
 /* ============================================================
  * 📚 Eigene Bibliothek + Warteschlange (MEGA-500 Block B, #37/#38 · K1 #6–#8).
@@ -10,10 +15,13 @@ import { PlayerSteuerung } from "./PlayerSteuerung";
  * Dateien bleiben als Blob in IndexedDB — nur auf diesem Gerät.
  * ============================================================ */
 export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (m: string) => void }) {
+  const [db] = useDB();
   const [titel, setTitel] = useState<LokalTitel[]>([]);
   const [bytes, setBytes] = useState(0);
   const [s, setS] = useState<PlayerStatus | null>(null);
   const [zeigeQueue, setZeigeQueue] = useState(false);
+  const [suche, setSuche] = useState(""); // K8 #176
+  const [sortierung, setSortierung] = useState<Sortierung>("neu"); // K8 #185
   const fileRef = useRef<HTMLInputElement>(null);
 
   const lade = () => {
@@ -37,7 +45,32 @@ export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (
     spieleQueue(titel.map((t) => ({ id: t.id, titel: t.name })), ab);
   };
 
+  /** K11 #275: Überraschungs-Mix — ganze Bibliothek gemischt in die Queue. */
+  const ueberraschung = () => {
+    const mix = [...titel].sort(() => Math.random() - 0.5);
+    spieleQueue(mix.map((t) => ({ id: t.id, titel: t.name })));
+    showToast(`🎁 Überraschungs-Mix: ${mix.length} Titel gemischt`);
+  };
+
   const mb = (b: number) => (b / 1024 / 1024).toFixed(1);
+
+  // K8 #176/#185: Suche + Sortierung (rein clientseitig)
+  const gefiltert = titel
+    .filter((t) => !suche.trim() || t.name.toLowerCase().includes(suche.trim().toLowerCase()))
+    .sort((a, b) => sortierung === "name" ? a.name.localeCompare(b.name, "de")
+      : sortierung === "groesse" ? b.groesse - a.groesse
+      : b.zeit.localeCompare(a.zeit));
+
+  // K8 #179/#180: zuletzt/meistgespielt — REIN abgeleitet aus dem Hörverlauf
+  const verlauf = leseMusic(db).hoerVerlauf ?? [];
+  const lokalVerlauf = verlauf.filter((v) => v.quelle === "lokal");
+  const zuletzt = lokalVerlauf[0]?.titel;
+  const meist = (() => {
+    const z = new Map<string, number>();
+    lokalVerlauf.forEach((v) => z.set(v.titel, (z.get(v.titel) ?? 0) + 1));
+    const top = [...z.entries()].sort((a, b) => b[1] - a[1])[0];
+    return top && top[1] > 1 ? top : null;
+  })();
 
   return (
     <>
@@ -47,14 +80,32 @@ export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <b style={{ fontSize: 13 }}>📚 Eigene Bibliothek</b>
           <span style={{ fontSize: 10.5, opacity: 0.55 }}>MP3/OGG/WAV — nur auf diesem Gerät (IndexedDB), läuft auch bei Bildschirm aus</span>
-          <span style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
+          <span style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>
             {titel.length > 0 && <button className="wow-chip" style={{ fontSize: 10.5 }} data-e2e="lokal-alle" onClick={() => alleSpielen(0)}>▶ Alle spielen</button>}
+            {titel.length > 1 && <button className="wow-chip" style={{ fontSize: 10.5 }} data-e2e="lokal-mix" onClick={ueberraschung} title="Ganze Bibliothek gemischt">🎁 Mix</button>}
             <button className="wow-btn" style={{ fontSize: 11 }} onClick={() => fileRef.current?.click()}>📥 Importieren</button>
           </span>
           <input ref={fileRef} type="file" accept="audio/*,.mp3,.ogg,.wav,.m4a,.flac,.opus" multiple hidden
             data-e2e="lokal-datei" onChange={(e) => void importiere(e.target.files)} />
         </div>
 
+        {titel.length > 3 && (
+          <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔍 Suchen…" data-e2e="lokal-suche"
+              style={{ flex: 1, minWidth: 120, fontSize: 11.5, padding: "5px 9px", borderRadius: 8, border: "1px solid rgba(255,255,255,.12)", background: "rgba(0,0,0,.25)", color: "inherit" }} />
+            <select value={sortierung} onChange={(e) => setSortierung(e.target.value as Sortierung)} aria-label="Sortierung" style={{ fontSize: 11 }}>
+              <option value="neu">Neueste</option>
+              <option value="name">A–Z</option>
+              <option value="groesse">Größe</option>
+            </select>
+          </div>
+        )}
+        {(zuletzt || meist) && (
+          <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+            {zuletzt && <span className="wow-chip" style={{ fontSize: 10 }} title="Zuletzt gespielt">🕘 {zuletzt}</span>}
+            {meist && <span className="wow-chip" style={{ fontSize: 10 }} title="Meistgespielt">🏆 {meist[0]} ({meist[1]}×)</span>}
+          </div>
+        )}
         {titel.length === 0 ? (
           <div style={{ fontSize: 11.5, opacity: 0.6, padding: "10px 0" }}>
             Noch keine eigenen Audios. Importiere MP3s (eigene Aufnahmen, gekaufte/lizenzfreie Musik) —
@@ -62,10 +113,10 @@ export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 260, overflowY: "auto" }}>
-            {titel.map((t, i) => (
+            {gefiltert.map((t, i) => (
               <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 6px", borderRadius: 8, background: "rgba(255,255,255,.04)" }}>
-                <button className="wow-chip" style={{ fontSize: 10.5 }} data-e2e={`lokal-play-${i}`} title="Nur diesen Titel spielen"
-                  onClick={() => spieleQueue([{ id: t.id, titel: t.name }])}>▶</button>
+                <button className="wow-chip" style={{ fontSize: 10.5 }} data-e2e={`lokal-play-${i}`} title="Ab diesem Titel spielen (Liste = Warteschlange)"
+                  onClick={() => spieleQueue(gefiltert.map((x) => ({ id: x.id, titel: x.name })), i)}>▶</button>
                 <span style={{ flex: 1, fontSize: 11.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.name}</span>
                 <span style={{ fontSize: 9.5, opacity: 0.5 }}>{mb(t.groesse)} MB</span>
                 <button className="wow-chip" style={{ fontSize: 9.5 }} title="Als Nächstes" onClick={() => { inQueue({ id: t.id, titel: t.name }, true); showToast("⏭ als Nächstes eingereiht"); }}>⏭</button>
@@ -78,6 +129,9 @@ export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (
         )}
         {bytes > 0 && <div style={{ fontSize: 10, opacity: 0.5, marginTop: 6 }}>💾 Belegt: {mb(bytes)} MB (IndexedDB, nur dieses Gerät)</div>}
       </div>
+
+      {/* K7: Playlists (lokal + YouTube vereint) */}
+      <PlaylistPanel akzent={akzent} showToast={showToast} />
 
       {/* K1 #6/#7: Warteschlange sichtbar + sortierbar */}
       {s && s.queue.length > 0 && (
