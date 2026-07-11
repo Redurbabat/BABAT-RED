@@ -22,6 +22,14 @@ import { holeCloudSchluessel } from "../../settings/cloud/services/cloudSchluess
 
 const AKZENT = "#FF5C7A";
 type GymTab = "dashboard" | "uebungen" | "plaene" | "training" | "log" | "rechner";
+const GERAET_FILTER = ["Alle", "Langhantel", "Kurzhantel", "Maschine/Kabel", "Körpergewicht"] as const;
+const LEVEL_FILTER = ["Alle", "Anfänger", "Mittel", "Fortgeschritten"] as const;
+
+function schwierigkeitsstufe(uebung: GymUebung): (typeof LEVEL_FILTER)[number] {
+  if (["kniebeuge", "kreuzheben", "schulterdruecken", "klimmzug", "dips", "ab_rollout"].includes(uebung.id)) return "Fortgeschritten";
+  if (["bankdruecken", "rudern_lh", "rdl", "ausfallschritt", "beinpresse", "kabelrudern"].includes(uebung.id)) return "Mittel";
+  return "Anfänger";
+}
 const MUSKEL_FILTER = ["Alle", "Brust", "Rücken", "Schultern", "Bizeps", "Trizeps", "Beine", "Gesäß", "Core"] as const;
 
 export function RedGym({ showToast }: { showToast: (m: string) => void }) {
@@ -29,13 +37,17 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
   const [tab, setTab] = useState<GymTab>("dashboard");
   const [offen, setOffen] = useState<GymUebung | null>(null);
   const [filter, setFilter] = useState<(typeof MUSKEL_FILTER)[number]>("Alle");
+  const [geraetFilter, setGeraetFilter] = useState<(typeof GERAET_FILTER)[number]>("Alle");
+  const [levelFilter, setLevelFilter] = useState<(typeof LEVEL_FILTER)[number]>("Alle");
   const [suche, setSuche] = useState("");
   const [activePlan, setActivePlan] = useState<Trainingsplan | null>(null);
   const wochenStats = gymWochenStatistik(db);
   const sichtbareUebungen = GYM_UEBUNGEN.filter((u) => {
     const passtMuskel = filter === "Alle" || u.muskeln.some((m) => m.toLowerCase().includes(filter.toLowerCase()));
-    const passtSuche = !suche.trim() || `${u.name} ${u.muskeln.join(" ")}`.toLowerCase().includes(suche.toLowerCase());
-    return passtMuskel && passtSuche;
+    const passtGeraet = geraetFilter === "Alle" || u.equipment === geraetFilter;
+    const passtLevel = levelFilter === "Alle" || schwierigkeitsstufe(u) === levelFilter;
+    const passtSuche = !suche.trim() || `${u.name} ${u.muskeln.join(" ")} ${u.equipment}`.toLowerCase().includes(suche.toLowerCase());
+    return passtMuskel && passtGeraet && passtLevel && passtSuche;
   });
   const startPlan = (plan: Trainingsplan) => {
     setActivePlan(plan);
@@ -93,6 +105,12 @@ export function RedGym({ showToast }: { showToast: (m: string) => void }) {
                 <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Übungen oder Muskel suchen …" aria-label="Übungssuche" />
                 <div className="gym-filter-row" role="group" aria-label="Muskelgruppe">
                   {MUSKEL_FILTER.map((m) => <button key={m} className={`gym-filter ${filter === m ? "active" : ""}`} onClick={() => setFilter(m)} aria-pressed={filter === m}>{m}</button>)}
+                </div>
+                <div className="gym-filter-row" role="group" aria-label="Equipment">
+                  {GERAET_FILTER.map((g) => <button key={g} className={`gym-filter ${geraetFilter === g ? "active" : ""}`} onClick={() => setGeraetFilter(g)} aria-pressed={geraetFilter === g}>{g}</button>)}
+                </div>
+                <div className="gym-filter-row" role="group" aria-label="Schwierigkeit">
+                  {LEVEL_FILTER.map((level) => <button key={level} className={`gym-filter ${levelFilter === level ? "active" : ""}`} onClick={() => setLevelFilter(level)} aria-pressed={levelFilter === level}>{level}</button>)}
                 </div>
               </div>
               <div className="gym-exercise-grid">

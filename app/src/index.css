@@ -3262,6 +3262,10 @@ html {
 .gym-set-progress { display: flex; gap: 7px; margin: 14px 0; }
 .gym-set-progress span { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--border-c); border-radius: 50%; color: var(--muted-c); font-size: 12px; }
 .gym-set-progress span.done { border-color: #4ade80; background: rgba(74,222,128,.18); color: #d5ffe5; }
+.gym-rest-panel { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; padding: 9px 10px; border: 1px solid rgba(255,211,122,.34); border-radius: 9px; background: rgba(255,211,122,.08); }
+.gym-rest-panel strong { color: #ffe5aa; font-size: 14px; }
+.gym-rest-panel span { flex: 1; color: var(--muted-c); font-size: 11px; }
+.gym-rest-panel button { border: 0; background: transparent; color: #ffe5aa; cursor: pointer; font-size: 11px; }
 .gym-live-log { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
 .gym-live-log label { display: grid; gap: 5px; color: var(--muted-c); font-size: 11px; }
 .gym-live-log input { min-width: 0; padding: 9px 10px; border: 1px solid var(--border-c); border-radius: 8px; background: rgba(255,255,255,.04); color: var(--text-c); }

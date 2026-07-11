@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { GYM_UEBUNGEN } from "../data/uebungen";
 import type { Trainingsplan } from "../data/trainingsplaene";
@@ -11,9 +11,16 @@ export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainin
   const [setsDone, setSetsDone] = useState(0);
   const [weight, setWeight] = useState("");
   const [reps, setReps] = useState("8");
+  const [rest, setRest] = useState(0);
   const exercises = plan.uebungIds.map((id) => GYM_UEBUNGEN.find((exercise) => exercise.id === id)).filter((exercise) => exercise !== undefined);
   const exercise = exercises[exerciseIndex];
   const targetSets = 3;
+
+  useEffect(() => {
+    if (rest <= 0) return;
+    const timer = window.setInterval(() => setRest((current) => Math.max(0, current - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [rest]);
 
   if (!exercise) return null;
 
@@ -23,6 +30,7 @@ export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainin
     if (parsedReps < 1) { showToast("Bitte Wiederholungen eingeben."); return; }
     update(addGymLog(exercise.id, parsedWeight, parsedReps, 1));
     setSetsDone((current) => current + 1);
+    setRest(90);
     showToast(`Satz ${setsDone + 1} für ${exercise.name} gespeichert.`);
   };
 
@@ -31,6 +39,7 @@ export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainin
     setExerciseIndex((current) => current + 1);
     setSetsDone(0);
     setWeight("");
+    setRest(0);
   };
 
   return (
@@ -47,6 +56,7 @@ export function GymActiveTraining({ plan, onFinish, showToast }: { plan: Trainin
           <div className="gym-set-progress" aria-label={`Sätze: ${setsDone} von ${targetSets}`}>
             {[0, 1, 2].map((set) => <span key={set} className={set < setsDone ? "done" : ""}>{set + 1}</span>)}
           </div>
+          {rest > 0 && <div className="gym-rest-panel" role="timer"><strong>Pause {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, "0")}</strong><span>Regeneration zwischen den Sätzen</span><button onClick={() => setRest(0)}>Pause überspringen</button></div>}
           {setsDone < targetSets ? (
             <div className="gym-live-log">
               <label>Gewicht<input value={weight} inputMode="decimal" onChange={(event) => setWeight(event.target.value)} placeholder="kg" /></label>
