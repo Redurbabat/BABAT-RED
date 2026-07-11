@@ -18,7 +18,7 @@ import {
 } from "./services/SicherheitService";
 import {
   leseSpeicher, leseLadeZeiten, leseNetz, leseAkku, leseGeraet, leseCaches, leereCaches,
-  modulAmpeln, pruefeIntegritaet, systemCheck, baueReport,
+  modulAmpeln, pruefeIntegritaet, repariereIntegritaet, systemCheck, baueReport,
   merkeCheck, leseCheckVerlauf, probeSpeicher, wachstumKB, reportUebersicht,
   type SpeicherInfo, type AkkuInfo, type NetzInfo, type Ampel, type SystemBericht,
   type CheckVerlaufEintrag, type SpeicherProbe,
@@ -62,8 +62,9 @@ function useFps() {
 }
 
 export function RedSystem({ showToast, navigate }: { showToast: (m: string) => void; navigate?: (t: TabId) => void }) {
-  const [db] = useDB();
+  const [db, update] = useDB();
   const { fps, history, jank } = useFps();
+  const [repArm, setRepArm] = useState(false); // #54: 2-Klick-Bestätigung für Reparatur
 
   const [speicher, setSpeicher] = useState<SpeicherInfo | null>(null);
   const [akku, setAkku] = useState<AkkuInfo | null>(null);
@@ -311,6 +312,12 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
                 </div>
               ))}
             </div>
+            {/* #96/#95: beruhigender „Alles ok"-Zustand — nur Lob, keine Alarm-Flut */}
+            {bericht.rot === 0 && bericht.gelb === 0 && (
+              <div data-e2e="alles-ok" style={{ marginTop: 10, padding: "8px 10px", borderRadius: 10, background: "rgba(52,211,153,0.10)", fontSize: 12.5, textAlign: "center" }}>
+                ✨ Alles im grünen Bereich — dein System läuft rund. Nichts zu tun.
+              </div>
+            )}
           </div>
         )}
 
@@ -526,9 +533,25 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
             {integritaet.length === 0
               ? <span style={{ opacity: 0.75 }}>🟢 Keine Duplikate oder verwaisten Einträge gefunden.</span>
               : <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  {integritaet.map((f, i) => <div key={i}>🟡 {f.text}: <b>{f.anzahl}</b></div>)}
+                  {integritaet.map((f, i) => (
+                    <div key={i}>{f.reparierbar ? "🟡" : "🔵"} {f.text}: <b>{f.anzahl}</b>{!f.reparierbar && <span style={{ opacity: 0.5 }}> (manuell prüfen)</span>}</div>
+                  ))}
                 </div>}
           </div>
+          {/* #54 Auto-Reparatur: nur für sicher reparierbare Funde (Doppel-IDs / verwaiste Konto-Refs) */}
+          {integritaet.some((f) => f.reparierbar) && (
+            <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <button className="wow-chip" data-e2e="integritaet-reparieren"
+                style={repArm ? { borderColor: "#fbbf24", color: "#fbbf24" } : undefined}
+                onClick={() => {
+                  if (repArm) { update(repariereIntegritaet()); setRepArm(false); showToast("🔧 Reparatur angewendet — Doppel-IDs entfernt, verwaiste Buchungen konto-los"); }
+                  else { setRepArm(true); setTimeout(() => setRepArm(false), 4000); }
+                }}>
+                {repArm ? "Wirklich reparieren? Nochmal tippen" : "🔧 Auto-Reparatur anwenden"}
+              </button>
+              <span style={{ fontSize: 11, opacity: 0.55 }}>Löscht nur echte Duplikate (behält den ersten); Buchungen bleiben erhalten.</span>
+            </div>
+          )}
         </div>
 
         {/* #85 Sicherheits-Check */}

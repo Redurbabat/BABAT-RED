@@ -201,6 +201,34 @@ async function main() {
   check(/Sitzungsdauer/.test(aktText ?? ""), "B: Sitzungsdauer angezeigt");
   check(await pg.locator('[data-e2e="integritaet"]').count() > 0, "B: Integritäts-Panel vorhanden");
 
+  // Welle 9: Auto-Reparatur (#54) — Doppel-ID + verwaiste Konto-Ref injizieren, reparieren
+  await pg.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.finanzen = db.finanzen || {};
+    db.finanzen.konten = db.finanzen.konten || [];
+    db.finanzen.eintraege = [
+      { id: "dup1", betrag: 1, typ: "aus", kat: "x", date: "2026-01-01", note: "", quelle: "" },
+      { id: "dup1", betrag: 2, typ: "aus", kat: "x", date: "2026-01-01", note: "", quelle: "" },
+      { id: "ok2", betrag: 3, typ: "aus", kat: "x", date: "2026-01-01", note: "", quelle: "", kontoId: "ghost" },
+    ];
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  });
+  await pg.reload({ waitUntil: "load" }); // echtes Reload — Store lädt die injizierten Daten
+  await pg.waitForTimeout(1200);
+  const repDa = await pg.locator('[data-e2e="integritaet-reparieren"]').count() > 0;
+  check(repDa, "B: Auto-Reparatur-Vorschlag erscheint bei Doppel-ID/verwaist");
+  if (repDa) {
+    await pg.locator('[data-e2e="integritaet-reparieren"]').click(); // scharf
+    await pg.waitForTimeout(150);
+    await pg.locator('[data-e2e="integritaet-reparieren"]').click(); // ausführen
+    await pg.waitForTimeout(500);
+    const nach = await ls(() => {
+      const f = JSON.parse(localStorage.getItem("meinOrganizer_v4")).finanzen.eintraege;
+      return { dupN: f.filter((e) => e.id === "dup1").length, ghost: f.some((e) => e.kontoId === "ghost"), len: f.length };
+    });
+    check(nach.dupN === 1 && !nach.ghost, `B: Auto-Reparatur entfernt Doppel-ID + löst verwaiste Ref (${nach.len} Buchungen)`);
+  }
+
   // Ein-Klick-Systemcheck → Ergebnis mit „grün"
   await pg.locator('[data-e2e="system-check"]').click();
   await pg.waitForTimeout(900);

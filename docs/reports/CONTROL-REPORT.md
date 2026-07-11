@@ -5,8 +5,8 @@
 > Revier: `app/src/apps/settings/`. Additiv, Vanilla unangetastet, keine
 > Fremdlogik umgebaut (andere Module werden nur gelesen/verlinkt).
 
-Branch: `claude/team-control-setup-sgxn76` · sw.js **v153** · Build grün ·
-`tsc -b` + `oxlint` sauber · E2E: `test-control.mjs` 42/42 + Smoke 39 Tabs grün.
+Branch: `claude/team-control-setup-sgxn76` · sw.js **v154** · Build grün ·
+`tsc -b` + `oxlint` sauber · E2E: `test-control.mjs` 44/44 + Smoke 39 Tabs grün.
 
 > **Live-Verdrahtung (main):** Team Control ist auf `main` als Tabs **`kontrolle`**
 > (Seite A) und **`diagnose`** (Seite B) im `settings`-Space integriert (die Tabs
@@ -137,6 +137,11 @@ Live-Wiring (`kontrolle`/`diagnose`), damit „Beheben →"/„Sichern →"/„S
 Vorschau-Leiste schaltet zwischen den letzten zwei Themes) · #64 **Sitzungsdauer** (seit
 Seitenaufruf, via `performance.now()`) · #82 **Fehler-Häufigkeit-Trend** (7-Tage-Balken aus
 dem Fehler-Log). Plus FPS-Overlay-Status im Aktivitäts-Panel.
+
+**Welle 9** (branch-only, komponenten-intern): #54 **Auto-Reparatur** der Integritätsprüfung
+(entfernt echte Doppel-IDs — behält den ersten — und macht verwaiste Buchungen konto-los;
+Flashcard-Duplikate bleiben Hinweis-only, 2-Klick-Bestätigung) · #96/#95 **beruhigender
+„Alles-ok"-Zustand** (wenn alles grün: nur Lob statt Alarm-Flut).
 
 Zusätzlich ohne ⭐ schon erledigt: 3 (sofort-wirksam), 4 (Reset/Kategorie), 8 (Tooltips),
 35 (Ladezeiten), 36 (Ruckler-Erkennung), 37 (Netzwerk-Monitor), 38 (Akku-Wächter),
