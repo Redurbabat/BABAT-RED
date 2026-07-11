@@ -104,17 +104,21 @@
 - AT-072 ✅ W28 · Fehler-Wiederholung: falsch beantwortete Länder werden gemerkt
   (weltFehler), „❌ Fehler üben"-Modus im Welt-Quiz baut ein Quiz nur daraus; richtig
   beantwortet → aus der Liste raus (onAntwort am Quiz-Runner, Snapshot je Lauf).
-- AT-064…068/073…080 ▢ · Lernen (Rest): Regionen-Missionen, Wochenziel-Vorgabe,
-  gemischtes Prüfungsformat, Duell/Familienquiz.
+- AT-064 ✅ W31 · Regionen-Fortschritt in der Land-Detailseite (X/Y der Subregion gelernt +
+  Balken + „✅ Region gemeistert" bei 100 %; rein abgeleitet).
+- AT-065…068/073…080 ▢ · Lernen (Rest): Wochenziel-Vorgabe, gemischtes Prüfungsformat,
+  Duell/Familienquiz.
 - AT-097 ✅ W29 · Atlas-Mission im OS-Missionskatalog: „🌍 Im RED Atlas ein Land lernen"
   erscheint in RED Missionen, sobald der Atlas genutzt wird (gelernt/besucht/Fehler);
   erfüllt bei heutiger Lernaktivität (weltAktivTage), speist XP/Streak/Realm-Quests.
 - AT-098 ✅ W30 · Wetter je Hauptstadt (open-meteo, nur wenn 📡 Live-Daten an): Wetterkarte
   in der Land-Detailseite (Temp/Zustand/Wind/Regen, 30-min-Cache je Ort, `punktWetter` +
   `useHauptstadtWetter`); ehrlicher Fallback „Live-Daten einschalten" / „nicht erreichbar".
-- AT-081…096/099…100 ▢ · Daten/Verbindung (Rest): Zusatzfakten (Vorwahl), Wahrzeichen
-  (Text), Universum-Knoten je Land, Länder im Volltext-Memory, Reise-Kalendereinträge,
-  Zeitzonen-Uhr, Lexis-Brücke (Land→Sprache).
+- AT-099 ✅ W31 · Zeitzonen-Uhr: live tickende Ortszeit (HH:MM, ~15 s) an der Hauptstadt-
+  Länge in den Land-Fakten (`ortsZeit`/`zeitzoneOffset`, Näherung aus dem Längengrad).
+- AT-081…096/100 ▢ · Daten/Verbindung (Rest): Zusatzfakten (Vorwahl), Wahrzeichen (Text),
+  Universum-Knoten je Land, Länder im Volltext-Memory, Reise-Kalendereinträge,
+  Lexis-Brücke (Land→Sprache).
 
 ## Boden (gilt immer)
 - Kein externer Tile-Server / kein API-Key — Geodaten lokal (Natural Earth PD, ÖV lokal).

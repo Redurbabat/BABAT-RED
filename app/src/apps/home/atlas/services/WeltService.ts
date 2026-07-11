@@ -133,6 +133,24 @@ export function zeitzoneUngefaehr(lon: number): string {
   if (off === 0) return "UTC";
   return `UTC${off > 0 ? "+" : "−"}${Math.abs(off)}`;
 }
+/** Ganzzahliger Stunden-Offset zur UTC aus dem Längengrad (Näherung). AT-099. */
+export function zeitzoneOffset(lon: number): number {
+  return Math.round(lon / 15);
+}
+/** Ortszeit (HH:MM) an der gegebenen Länge für einen UTC-Zeitpunkt (Näherung). */
+export function ortsZeit(lon: number, jetzt = new Date()): string {
+  const utcMs = jetzt.getTime() + jetzt.getTimezoneOffset() * 60000;
+  const ort = new Date(utcMs + zeitzoneOffset(lon) * 3600000);
+  return `${String(ort.getHours()).padStart(2, "0")}:${String(ort.getMinutes()).padStart(2, "0")}`;
+}
+/** Fortschritt in der Subregion eines Landes (Regionen-Mission, AT-064). */
+export function subregionFortschritt(land: WeltLand, gelernt: string[]): { gelernt: number; gesamt: number; prozent: number } {
+  const gel = new Set(gelernt);
+  const inRegion = WELT_LAENDER.filter((l) => l.subregion === land.subregion && l.hauptstadt);
+  const g = inRegion.filter((l) => gel.has(l.iso3)).length;
+  const gesamt = inRegion.length;
+  return { gelernt: g, gesamt, prozent: gesamt ? Math.round((g / gesamt) * 100) : 0 };
+}
 
 export function formatEinwohner(n: number): string {
   if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(2).replace(".", ",") + " Mrd.";

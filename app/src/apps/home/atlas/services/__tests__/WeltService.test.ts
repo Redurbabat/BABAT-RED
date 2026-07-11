@@ -30,6 +30,9 @@ import {
   toggleWeltFavorit,
   toggleWunsch,
   zeitzoneUngefaehr,
+  zeitzoneOffset,
+  ortsZeit,
+  subregionFortschritt,
 } from "../WeltService";
 import { subsolarPunkt, sonnenAequator, terminatorPolygon } from "../Sonne";
 import type { DB } from "../../../../../database/schema";
@@ -176,6 +179,26 @@ describe("WeltService — Ranglisten & Flaggen-Quiz", () => {
     expect(zeitzoneUngefaehr(7.4)).toBe("UTC");   // Bern ~7.4° → UTC (gerundet)
     expect(zeitzoneUngefaehr(139)).toBe("UTC+9");  // Tokio
     expect(zeitzoneUngefaehr(-74)).toBe("UTC−5");  // New York
+  });
+
+  it("zeitzoneOffset + ortsZeit (AT-099): Offset ganzzahlig, Zeit HH:MM", () => {
+    expect(zeitzoneOffset(139)).toBe(9);
+    expect(zeitzoneOffset(-74)).toBe(-5);
+    // ortsZeit an der Länge 0 = UTC-Wandzeit für einen festen Moment
+    const t = ortsZeit(0, new Date(Date.UTC(2025, 0, 1, 8, 30, 0)));
+    expect(t).toBe("08:30");
+    // +9h (Tokio-Länge) → 17:30
+    expect(ortsZeit(139, new Date(Date.UTC(2025, 0, 1, 8, 30, 0)))).toBe("17:30");
+  });
+
+  it("subregionFortschritt (AT-064) zählt gelernte Länder der Subregion", () => {
+    const ch = findeLand("CHE")!;
+    const leer = subregionFortschritt(ch, []);
+    expect(leer.gesamt).toBeGreaterThan(1);
+    expect(leer.gelernt).toBe(0);
+    const eins = subregionFortschritt(ch, ["CHE"]);
+    expect(eins.gelernt).toBe(1);
+    expect(eins.prozent).toBeGreaterThan(0);
   });
 
   it("distanzKm Schweiz↔Japan ist plausibel (~9700 km) und symmetrisch", () => {
