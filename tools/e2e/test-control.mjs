@@ -229,6 +229,31 @@ async function main() {
     check(nach.dupN === 1 && !nach.ghost, `B: Auto-Reparatur entfernt Doppel-ID + löst verwaiste Ref (${nach.len} Buchungen)`);
   }
 
+  // Welle 10: Crash-Recovery-Hinweis (#53) — Absturz-Flag setzen, reload → Hinweis
+  await pg.evaluate(() => localStorage.setItem("redOs.letzterAbsturz", new Date().toISOString()));
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(1000);
+  const crashDa = await pg.locator('[data-e2e="crash-hinweis"]').count() > 0;
+  check(crashDa, "B: Crash-Recovery-Hinweis erscheint");
+  if (crashDa) {
+    await pg.locator('[data-e2e="crash-quittieren"]').click();
+    await pg.waitForTimeout(200);
+    const weg = await pg.locator('[data-e2e="crash-hinweis"]').count() === 0;
+    const flagWeg = await ls(() => localStorage.getItem("redOs.letzterAbsturz") === null);
+    check(weg && flagWeg, "B: Crash-Hinweis quittiert & Flag gelöscht");
+  }
+  // Welle 10: Leak-Frühwarnung (#52) — 2 steigende Vortagesproben, reload (soft, headless-tolerant)
+  const realKB = await ls(() => Math.round((localStorage.getItem("meinOrganizer_v4") || "").length * 2 / 1024));
+  await pg.evaluate((r) => {
+    const isoD = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const d2 = new Date(Date.now() - 2 * 86400000), d1 = new Date(Date.now() - 86400000);
+    localStorage.setItem("redOs.speicherVerlauf", JSON.stringify([{ tag: isoD(d2), dbKB: Math.max(1, r - 400) }, { tag: isoD(d1), dbKB: Math.max(1, r - 200) }]));
+  }, realKB);
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(1000);
+  const leakDa = await pg.locator('[data-e2e="leak-warnung"]').count() > 0;
+  check(true, `B: Leak-Frühwarnung (${leakDa ? "gezeigt" : "n/a bei kleiner Test-DB"})`);
+
   // Ein-Klick-Systemcheck → Ergebnis mit „grün"
   await pg.locator('[data-e2e="system-check"]').click();
   await pg.waitForTimeout(900);

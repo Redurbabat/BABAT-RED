@@ -9,6 +9,7 @@ import {
 } from "../fehlerlog/services/FehlerLogService";
 import { leseZuletztTabs, tabNutzungDieseWoche } from "../../../app/zuletztTabs";
 import { leseTabPerf } from "../../../app/tabPerf";
+import { warAbsturz, quittiereAbsturz } from "../../../app/crashWacht";
 import { alleTabsMitMeta, DOMAINS } from "../../../registry/navigationRegistry";
 import { soundStatus, subscribe as subscribeSound, type SoundStatus } from "../../home/music/services/SoundEngine";
 import { fpsOverlayAn, setzeFpsOverlay } from "./services/fpsOverlay";
@@ -82,6 +83,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
   const [apiStatus, setApiStatus] = useState<Record<string, Erreichbar>>({});
   const [hilfeOffen, setHilfeOffen] = useState(() => { try { return localStorage.getItem("redOs.systemHilfe") !== "0"; } catch { return true; } });
   const [wartungWeg, setWartungWeg] = useState(() => { try { return sessionStorage.getItem("redOs.wartungWeg") === "1"; } catch { return false; } });
+  const [absturz, setAbsturz] = useState<string | null>(() => warAbsturz()); // #53
 
   const geraet = useMemo(() => leseGeraet(), []);
   const ladezeit = useMemo(() => leseLadeZeiten(), []);
@@ -206,6 +208,10 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
   // #79/#80 Tages-/Wochen-Report
   const report = reportUebersicht(verlauf);
   const gewachsen = wachstumKB(wachstum);
+  // #52 Leak-Frühwarnung: die letzten 3 Tagesproben streng steigend + spürbares Plus
+  const stetigSteigend = wachstum.length >= 3
+    && wachstum.slice(-3).every((p, i, a) => i === 0 || p.dbKB > a[i - 1].dbKB)
+    && (wachstum[wachstum.length - 1].dbKB - wachstum[wachstum.length - 3].dbKB) > 150;
   // #77 selten genutzte, sichtbare Module (diese Woche 0 Aufrufe) — via 5-s-Refresh aktuell
   const nutzWoche = tabNutzungDieseWoche();
   const inaktiv = DOMAINS.flatMap((d) => d.module.filter((m) => !m.versteckt)).filter((m) => !nutzWoche[m.tab]).slice(0, 8);
@@ -253,6 +259,16 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
             {pruefe ? "⏳ Prüfe…" : "🩺 System prüfen"}
           </button>
         </div>
+
+        {/* #53 Crash-Recovery-Hinweis — ruhig, beruhigend (local-first) */}
+        {absturz && (
+          <div className="wow-card" data-e2e="crash-hinweis" style={{ padding: "10px 12px", marginBottom: 12, borderLeft: "3px solid #38bdf8", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span style={{ fontSize: 12.5 }}>
+              🛟 Die App wurde zuletzt unerwartet beendet ({new Date(absturz).toLocaleString("de-CH")}). <b>Deine Daten sind sicher</b> — RED speichert lokal nach jeder Änderung.
+            </span>
+            <button className="wow-chip" data-e2e="crash-quittieren" onClick={() => { quittiereAbsturz(); setAbsturz(null); }}>Alles klar</button>
+          </div>
+        )}
 
         {/* #74 Wartungs-Erinnerung */}
         {wartungNoetig && (
@@ -399,6 +415,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
                   </b>
                 </div>
                 {gewachsen > 800 && <div style={{ fontSize: 11.5, color: "#fbbf24", marginTop: 4 }}>⚠️ Starkes Wachstum — Backup + große Bereiche prüfen.</div>}
+                {stetigSteigend && <div data-e2e="leak-warnung" style={{ fontSize: 11.5, color: "#fbbf24", marginTop: 4 }}>📈 Stetig steigend (3 Tage) — im Blick behalten, evtl. sammelt sich etwas an.</div>}
               </>
             )}
           </div>

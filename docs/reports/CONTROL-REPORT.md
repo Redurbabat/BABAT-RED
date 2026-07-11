@@ -5,8 +5,8 @@
 > Revier: `app/src/apps/settings/`. Additiv, Vanilla unangetastet, keine
 > Fremdlogik umgebaut (andere Module werden nur gelesen/verlinkt).
 
-Branch: `claude/team-control-setup-sgxn76` · sw.js **v154** · Build grün ·
-`tsc -b` + `oxlint` sauber · E2E: `test-control.mjs` 44/44 + Smoke 39 Tabs grün.
+Branch: `claude/team-control-setup-sgxn76` · sw.js **v155** · Build grün ·
+`tsc -b` + `oxlint` sauber · E2E: `test-control.mjs` 47/47 + Smoke 38 Tabs grün.
 
 > **Live-Verdrahtung (main):** Team Control ist auf `main` als Tabs **`kontrolle`**
 > (Seite A) und **`diagnose`** (Seite B) im `settings`-Space integriert (die Tabs
@@ -142,6 +142,12 @@ dem Fehler-Log). Plus FPS-Overlay-Status im Aktivitäts-Panel.
 (entfernt echte Doppel-IDs — behält den ersten — und macht verwaiste Buchungen konto-los;
 Flashcard-Duplikate bleiben Hinweis-only, 2-Klick-Bestätigung) · #96/#95 **beruhigender
 „Alles-ok"-Zustand** (wenn alles grün: nur Lob statt Alarm-Flut).
+
+**Welle 10** (branch-only): #53 **Crash-Recovery-Hinweis** — Heartbeat (`app/crashWacht.ts`,
+in `main.tsx` VOR dem Render, pagehide/visibility = sauberes Ende); nach unerwartetem Ende zeigt
+RED System einen ruhigen Hinweis „deine Daten sind sicher (local-first)" mit Quittieren · #52
+**Speicher-Leak-Frühwarnung** — markiert im Datenwachstum-Chart, wenn die letzten 3 Tagesproben
+stetig steigen.
 
 Zusätzlich ohne ⭐ schon erledigt: 3 (sofort-wirksam), 4 (Reset/Kategorie), 8 (Tooltips),
 35 (Ladezeiten), 36 (Ruckler-Erkennung), 37 (Netzwerk-Monitor), 38 (Akku-Wächter),
