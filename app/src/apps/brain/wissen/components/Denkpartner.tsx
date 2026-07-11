@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dbStore } from "../../../../database/store";
 import { findAgent } from "../../../ai/agenten/data/agents";
-import { baueWochensynthese, denken, frageAnWissen, relevanteWissensNotizen, wochensyntheseKI } from "../services/DenkpartnerService";
+import { baueWochensynthese, denken, frageAnWissen, relevanteWissensNotizen, rueckblickNotizen, wochensyntheseKI } from "../services/DenkpartnerService";
 import type { ChatMessage } from "../../../ai/agenten/services/OllamaService";
 import { Markdown } from "./Markdown";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
@@ -26,6 +26,8 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
 
   // 🪞 Wochenrückblick (Block 3 #71⭐): deterministisch sofort, KI optional
   const synthese = useMemo(() => baueWochensynthese(dbStore.getSnapshot()), []);
+  // 🕰 #98 „Vor einem Jahr"-Rückblick (nur zeigen, wenn es Treffer gibt)
+  const rueckblick = useMemo(() => rueckblickNotizen(dbStore.getSnapshot()), []);
   const [rueckblickAuf, setRueckblickAuf] = useState(false);
   const [kiText, setKiText] = useState("");
   const [kiLaedt, setKiLaedt] = useState(false);
@@ -135,6 +137,18 @@ export function Denkpartner({ showToast }: { showToast: (m: string) => void }) {
           </div>
         )}
       </div>
+
+      {/* 🕰 #98 Rückblick: was du vor einem (halben/zwei) Jahr geschrieben hast */}
+      {rueckblick.length > 0 && (
+        <div className="wow-card" style={{ marginBottom: 16, padding: "12px 14px" }} data-e2e="rueckblick">
+          <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 8 }}>🕰 Damals notiert</div>
+          {rueckblick.map((r) => (
+            <div key={r.notiz.id} style={{ fontSize: 13, lineHeight: 1.5, marginBottom: 3 }}>
+              <span style={{ color: "var(--muted-c)" }}>{r.label}:</span> <b>[[{r.notiz.titel}]]</b>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* ❓ Frage an mein Wissen (#75): Antwort NUR aus deinen Notizen, mit Quellen */}
       <div className="wow-card" style={{ marginBottom: 16, padding: "12px 14px" }}>

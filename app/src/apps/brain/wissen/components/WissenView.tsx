@@ -33,6 +33,7 @@ import type { TabId } from "../../../../app/redOsSpaces";
 import { GraphView } from "./GraphView";
 import { Denkpartner } from "./Denkpartner";
 import { paraVorschlag } from "../services/DenkpartnerService";
+import { merkeBesuch } from "../services/NotizBesuche";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { exportiereVault } from "../services/VaultExport";
 import { exportiereNotizMd, mocKandidaten, baueMoc } from "../services/WissenExportService";
@@ -57,6 +58,9 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [aktivId, setAktivId] = useState<string | null>(null);
   const [bearbeiten, setBearbeiten] = useState(false);
+
+  // 🔥 #21 Heatmap: jeden geöffneten Notiz-Besuch lokal zählen (localStorage, nie DB).
+  useEffect(() => { if (aktivId) merkeBesuch(aktivId); }, [aktivId]);
 
   // Vorlagen einmalig säen — im Effect, nie in der Render-Phase schreiben.
   // seedVorlagen ist je Vorlage idempotent — sät Nachzügler (z. B. Arzt-Termin) auch bei Bestandsnutzern.

@@ -182,6 +182,22 @@ export function frageAnWissen(db: DB, frage: string, onToken?: (bisher: string) 
   return kiChat(db, messages, onToken);
 }
 
+/* 🕰 #98 „Vor einem Jahr geschrieben"-Rückblick: Notizen, deren Erstelldatum
+ * rund ein halbes/ein/zwei Jahre zurückliegt — rein abgeleitet, kein Speicher. */
+export interface RueckblickTreffer { notiz: WissenNotiz; label: string }
+export function rueckblickNotizen(db: DB, heute = new Date()): RueckblickTreffer[] {
+  const notizen = leseRedOs(db).notizen.filter((n) => !n.vorlage);
+  const out: RueckblickTreffer[] = [];
+  for (const n of notizen) {
+    const d = Math.round((heute.getTime() - Date.parse(n.erstellt)) / 86400000);
+    if (!Number.isFinite(d)) continue;
+    if (Math.abs(d - 365) <= 10) out.push({ notiz: n, label: "vor einem Jahr" });
+    else if (Math.abs(d - 730) <= 12) out.push({ notiz: n, label: "vor zwei Jahren" });
+    else if (Math.abs(d - 182) <= 8) out.push({ notiz: n, label: "vor einem halben Jahr" });
+  }
+  return out.sort((a, b) => Date.parse(a.notiz.erstellt) - Date.parse(b.notiz.erstellt)).slice(0, 8);
+}
+
 /* ===== Inbox-Verarbeitung: PARA-Vorschlag ohne KI (deterministisch) ===== */
 export type ParaZiel = "projects" | "areas" | "resources";
 

@@ -9,6 +9,7 @@ import { layoutNeueWelt } from "./graphLayouts";
 import type { TabId } from "../../../app/redOsSpaces";
 import { ladeBlobHerunter, ladeCsvHerunter } from "../../../utils/portabel";
 import { CountUp } from "../../../components/CountUp";
+import { leseBesuche, maxBesuch, type Besuche } from "../wissen/services/NotizBesuche";
 
 /* ============================================================
  * 🌌 RED Universum-Graph — das zweite Gehirn in echtem 3D.
@@ -202,6 +203,24 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [vollbild]);
+  // 🔥 #21 Heatmap: oft geöffnete Notizen glühen (Besuchszähler aus localStorage)
+  const [heatAn, setHeatAn] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.graphHeatmap") === "1"; } catch { return false; }
+  });
+  const heatRef = useRef(heatAn);
+  heatRef.current = heatAn;
+  const besucheRef = useRef<{ b: Besuche; max: number }>({ b: {}, max: 1 });
+  useEffect(() => {
+    if (heatAn) { const b = leseBesuche(); besucheRef.current = { b, max: Math.max(1, maxBesuch(b)) }; }
+  }, [heatAn]);
+  const heatWechseln = () => setHeatAn((v) => {
+    try { localStorage.setItem("redOs.graphHeatmap", v ? "0" : "1"); } catch { /* Session-only */ }
+    return !v;
+  });
+  // 🧩 #67 Bereich fokussieren: nur einen Space/Hub + seine Kinder zeigen
+  const [nurBereich, setNurBereich] = useState("");
+  const nurBereichRef = useRef(nurBereich);
+  nurBereichRef.current = nurBereich;
   // ℹ️ „Was ist was"-Panel (Typ-Beschreibungen) auf-/zugeklappt
   const [wasistwasOffen, setWasistwasOffen] = useState(false);
   // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
@@ -652,6 +671,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     const zeitMs = new Map(knoten.filter((k) => k.zeit).map((k) => [k.id, Date.parse(k.zeit!)]));
     const sichtbar = () => knoten.filter((k) => {
       if (ausRef.current.has(k.typ)) return false;
+      // 🧩 #67 Bereich-Fokus: nur der gewählte Hub + seine Kinder (Zentrum bleibt)
+      if (nurBereichRef.current && k.typ !== "zentrum" && k.hub !== nurBereichRef.current) return false;
       const zms = zeitMs.get(k.id);
       return !(zms !== undefined && Number.isFinite(zms) && zms > zeitRef.current);
     });
@@ -937,6 +958,24 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         ctx.stroke();
         ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
+      }
+      // 🔥 #21 Heatmap: oft geöffnete Notizen glühen warm (Intensität ∝ Besuchszahl)
+      if (heatRef.current) {
+        const c = besucheRef.current.b[k.id] ?? 0;
+        if (c > 0 && !dim) {
+          const hot = Math.min(1, c / besucheRef.current.max);
+          const rad = r * (2.6 + hot * 3.2);
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
+          hg.addColorStop(0, `rgba(255,${Math.round(190 - hot * 130)},50,${0.18 + 0.5 * hot})`);
+          hg.addColorStop(1, "rgba(255,70,0,0)");
+          ctx.fillStyle = hg;
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       }
       // 🔎 Verwaiste Notiz (kaum vernetzt): dünner hohler Ring als „verbinde mich"-Hinweis
       if (k.typ === "notiz" && k.grad <= 1 && !k.favorit) {
@@ -1729,6 +1768,23 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             onClick={() => setPfadOffen((v) => !v)}>
             🧭 Pfad
           </button>
+          {/* 🔥 #21 Heatmap: oft geöffnete Notizen glühen */}
+          <button className={`wow-chip${heatAn ? " active" : ""}`} aria-pressed={heatAn}
+            data-e2e="heatmap-toggle"
+            title="Heatmap: oft geöffnete Notizen glühen warm"
+            onClick={heatWechseln}>
+            🔥 Heatmap
+          </button>
+          {/* 🧩 #67 Bereich fokussieren: nur einen Space zeigen */}
+          <select value={nurBereich} onChange={(e) => setNurBereich(e.target.value)}
+            data-e2e="bereich-fokus" aria-label="Nur einen Bereich zeigen"
+            title="Nur einen Bereich (Space) zeigen — Cluster isolieren"
+            className="wow-chip" style={{ cursor: "pointer" }}>
+            <option value="">🧩 Alle Bereiche</option>
+            {knoten.filter((k) => k.typ === "hub").map((h) => (
+              <option key={h.id} value={h.id}>🧩 nur {h.titel}</option>
+            ))}
+          </select>
         </div>
 
         {/* 🧭 Kürzester-Pfad-Regler: zwei Titel → BFS → goldener Weg im Graph */}

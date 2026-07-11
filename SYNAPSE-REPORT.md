@@ -93,6 +93,20 @@ Audit ist unten dokumentiert; ergänzt wurde die fehlende **Buch-Vorlage**.
   (Doc-Regel „pro Session 3–5, ⭐ zuerst").
 - Kein Auto-Merge, kein Push auf `main` (Nutzer-Freigabe nötig).
 
+### ✅ Batch: #21 Heatmap · #67 Bereich fokussieren · #98 Rückblick
+- **#21 Heatmap** (Graph, „🔥 Heatmap"): oft geöffnete Notizen glühen warm. Jeder
+  Notiz-Aufruf wird lokal gezählt (`NotizBesuche.ts`, localStorage — nie DB/Cloud,
+  selbst-kappend), das Overlay normiert nach der höchsten Besuchszahl.
+- **#67 Bereich fokussieren** (Graph, Dropdown „🧩 Alle Bereiche"): isoliert einen
+  Space/Hub — nur dieser Bereich + seine Einträge bleiben sichtbar (Zentrum bleibt).
+- **#98 Rückblick** (ECHO-/Denken-Bereich, „🕰 Damals notiert"): zeigt Notizen, die
+  rund ein halbes / ein / zwei Jahre zurückliegen — rein aus dem Erstelldatum abgeleitet,
+  erscheint nur, wenn es Treffer gibt.
+- **Test:** `tools/e2e/test-batch8.mjs` — Notiz-Öffnen zählt Besuch, Heatmap-Schalter
+  gemerkt, Bereich-Fokus zeigt nur den gewählten Space (6 → 13 beim Aufheben), Rückblick
+  zeigt „vor einem Jahr", mobil 390px, keine Exceptions. → 🟢 grün.
+  Smoke 36 Tabs grün · `sw.js` v134 → **v135**.
+
 ### ✅ Batch: #75 Frage an mein Wissen · #7 Zeitreise abspielen · #24 Vollbild
 - **#75 Frage an mein Wissen** (Panel im ECHO-/Denken-Bereich): stell eine Frage, RED holt
   per **BM25-Retrieval** die relevantesten Notizen (Quellen werden IMMER gezeigt, offline)
