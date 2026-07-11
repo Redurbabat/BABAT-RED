@@ -63,7 +63,7 @@ async function main() {
     } else if (/Text: Notizen der Woche sichten/.test(user)) {
       content = "Gesichtet: 3 Notizen zu Lernen und Projekt Synapse aus dieser Woche.";
     } else {
-      content = "Wochen-Zusammenfassung: Lernen lief gut, Projekt Synapse ist vorangekommen, nächste Woche Prüfung vorbereiten.";
+      content = "Wochen-Zusammenfassung: Lernen lief gut, Projekt Synapse ist vorangekommen.\n- Prüfung vorbereiten\n- Ordner aufräumen";
     }
     route.fulfill({ json: { message: { role: "assistant", content }, prompt_eval_count: 100, eval_count: 40 } });
   });
@@ -100,6 +100,16 @@ async function main() {
   check(ledger?.laeufe === 1 && ledger?.ok === 1 && ledger?.tier === "watch", `Trust-Ledger verbucht (loop:zusammenfassen, Tier ${ledger?.tier})`);
   check((db1.redOs?.memory?.langzeit || []).some((f) => f.text.startsWith("RED Loop:")), "Memory: Lauf-Fakt im Langzeit-Gedächtnis");
 
+  /* ===== 2b) Werkzeug „Aufgaben": Aktions-Zeilen → To-Dos (Welle 2) ===== */
+  check(await pg.isVisible('[data-e2e="aktionen-uebernehmen"]'), "Aktions-Zeilen erkannt → Übernehmen-Knopf sichtbar");
+  await pg.click('[data-e2e="aktionen-uebernehmen"]');
+  await pg.waitForTimeout(500);
+  const db1b = await pg.evaluate(() => JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}"));
+  check((db1b.todos || []).some((t) => t.text === "Prüfung vorbereiten") && (db1b.todos || []).some((t) => t.text === "Ordner aufräumen"), "2 Aktionen als To-Dos übernommen (RED Fokus)");
+  check(!(await pg.isVisible('[data-e2e="aktionen-uebernehmen"]')), "Übernehmen-Knopf verschwindet (nur 1×)");
+  s = await state();
+  check(s.trace.some((t) => /Aktionen als Aufgaben übernommen/.test(t.text)), "Trace protokolliert die Aufgaben-Übernahme");
+
   /* ===== 3) Kritischer Schritt („löschen") hält IMMER am Gate ===== */
   await pg.evaluate(() => window.__redLoop.starte("Notizen aufräumen"));
   await pg.waitForFunction(() => window.__redLoop.state().aufgaben[0]?.status === "warte_gate", null, { timeout: 15000 });
@@ -128,6 +138,21 @@ async function main() {
   s = await state();
   check(/Max\. Iterationen/.test(s.aufgaben[0].stoppGrund || ""), `Stopp-Bedingung greift (${s.aufgaben[0].stoppGrund})`);
   await pg.fill('[data-e2e="regel-zyklen"]', "10");
+
+  /* ===== 5b) Queue-Abarbeitung: Alle offenen nacheinander (Welle 2) ===== */
+  await pg.evaluate(() => { window.__redLoop.lege("Fasse den Monat zusammen"); window.__redLoop.lege("Fasse das Quartal zusammen"); });
+  await pg.waitForTimeout(300);
+  check(await pg.isVisible('[data-e2e="alle-starten"]'), "Queue zeigt den Alle-offenen-starten-Knopf");
+  await pg.click('[data-e2e="alle-starten"]');
+  await pg.waitForFunction(() => {
+    const st = window.__redLoop.state();
+    return !st.aufgaben.some((a) => a.status === "offen" || a.status === "laufend");
+  }, null, { timeout: 25000 });
+  s = await state();
+  const beide = s.aufgaben.filter((a) => /Monat|Quartal/.test(a.ziel));
+  check(beide.length === 2 && beide.every((a) => a.status === "warte_gate"), "Beide Queue-Aufgaben liefen nacheinander bis ans Gate");
+  for (const g of s.gate.filter((x) => x.status === "offen")) await pg.evaluate((id) => window.__redLoop.gate(id, false), g.id);
+  await pg.waitForTimeout(300);
 
   /* ===== 6) Not-Aus hält ALLES an ===== */
   await pg.click('[data-e2e="notaus"]');

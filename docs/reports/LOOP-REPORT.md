@@ -59,8 +59,25 @@ Smoke-Suite 38 Tabs + 4 Flows ✅ (inkl. neuem Tab `council/loop`).
 4. 🛑 NOT-AUS drücken → Banner erscheint, nichts startet mehr → wieder lösen.
 5. Governance: Kosten/Trust-Stufen prüfen; Max. Zyklen testweise auf 1 stellen und eine Aufgabe starten → sauberer Stopp.
 
+## Welle 2 (gleiche Session, nach dem ersten Push)
+
+- 📋 **Werkzeug „Aufgaben"**: `ziehAktionen()` zieht deterministisch Aktions-Zeilen
+  („- …", „1. …", „TODO: …", Kappe 8) aus einem FERTIGEN Lauf-Ergebnis;
+  `uebernehmeAktionen()` schreibt sie als To-Dos (bestehendes `neuesTodo`/RED Fokus) —
+  jede Zeile durch den Verifier (Leak-Wächter), Berechtigung `aufgabe` nötig,
+  **EINE** Ledger-Buchung für die ganze Übernahme (8 Zeilen dürfen die Trust-Stufe
+  nicht aufblähen), nur 1× je Lauf (`aktionenUebernommen`).
+- ▶ **Queue-Abarbeitung**: „Alle offenen starten" — sequenziell (ein Loop zur Zeit),
+  Gate-Halte bleiben stehen, Not-Aus bricht die Kette ab.
+- 🧩 **5 Loop-Vorlagen** (`data/loopVorlagen.ts`, Muster RedMax): harmlose 1-Klick-Ziele,
+  füllen nur das Feld — gestartet wird sichtbar vom Nutzer.
+- 🧪 **Vitest-Unit-Tests** (`services/__tests__/LoopEngine.test.ts`, 18 Tests):
+  Plan-Parsing, Kritisch-Erkennung, Validator (inkl. Leak+Duplikat), Aktions-Extraktion,
+  Router-Heuristik, Berechtigungen, Stopp-Defaults. Suite gesamt 92/92 grün.
+- E2E erweitert auf **30 Checks** (Aktions-Übernahme, Alle-starten); Smoke 38 Tabs grün; sw.js v151.
+
 ## Ehrlich offen / bewusst nicht gebaut
 
 - Kein Wall-Clock-Daemon (browser-unmöglich, tab-gebunden — gleiches Muster wie Conductor/RED MAX).
-- Der Loop wendet heute genau EIN Werkzeug an (Notiz schreiben durch das Verify-Gate). Weitere Werkzeuge (z. B. Termine, Aufgaben) sind über die Berechtigungs-Matrix vorbereitet, aber erst mit eigenem Gate-Pfad zu bauen.
+- Werkzeuge heute: Notiz schreiben + Aufgaben übernehmen (beide durchs Verify-Gate). Termine/Erinnerungen als nächste Kandidaten über die Berechtigungs-Matrix.
 - Trust-Stufe `auto` greift erst nach ≥10 Läufen mit ≥90 % Quote (bestehende RED-Trust-Formel) — vorher entscheidet immer der Nutzer.

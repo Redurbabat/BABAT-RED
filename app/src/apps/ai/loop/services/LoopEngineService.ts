@@ -5,6 +5,7 @@ import { verifiziere, verbucheAktion, berechneTier, mitVerifizierung, type Trust
 import { leseOps, schaetzeTokens, kostenFuer } from "../../ops/services/OpsService";
 import { ollamaEinzelAnfrage, baueSystemPrompt } from "../../agenten/services/OllamaService";
 import { addFakt } from "../../agenten/services/MemoryService";
+import { neuesTodo } from "../../../projects/fokus/services/FokusService";
 import { loopAgent, darfWerkzeug } from "./LoopAgentsService";
 import { routeFuerAufgabe, BUDGET_STOPP } from "./LoopRouterService";
 
@@ -273,6 +274,44 @@ function schliesseLauf(id: string) {
         : `Ergebnis-Freigabe nötig (Trust-Stufe ${tier})`;
       erstelleGate(id, grund, a.ergebnis || "")(db);
     }
+  };
+}
+
+/* ===== Werkzeug „Aufgaben" (Welle 2): Aktions-Zeilen → To-Dos, durchs Gate ===== */
+
+/** Deterministisch: Aktions-Zeilen aus einem Lauf-Ergebnis ziehen
+ * („- …", „1. …", „TODO: …"), Kappe 8 — keine KI, kein Ratespiel. */
+export function ziehAktionen(ergebnis: string): string[] {
+  const out: string[] = [];
+  for (const roh of (ergebnis || "").split("\n")) {
+    const m = roh.trim().match(/^(?:[-*•]|\d+[.)]|todo:?)\s+(.{3,140})$/i);
+    if (m) out.push(m[1].trim());
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+/** Übernimmt die Aktions-Zeilen eines FERTIGEN Laufs als To-Dos (RED Fokus).
+ * Jede Zeile läuft durch den Verifier (Leak-Wächter); EINE Ledger-Buchung
+ * für die ganze Übernahme (sonst würden 8 Zeilen die Trust-Stufe aufblähen). */
+export function uebernehmeAktionen(aufgabeId: string) {
+  return (db: DB) => {
+    const l = loopState(db);
+    const a = l.aufgaben.find((x) => x.id === aufgabeId);
+    if (!a || a.status !== "fertig" || !a.ergebnis || a.aktionenUebernommen) return;
+    if (!darfWerkzeug(a.agent, "aufgabe")) {
+      schreibeTrace(l, { aufgabeId, zyklus: a.zyklen, phase: "gate", agent: a.agent, text: `Agent „${a.agent}" hat keine Aufgaben-Berechtigung — nichts übernommen`, ok: false });
+      return;
+    }
+    const aktionen = ziehAktionen(a.ergebnis);
+    if (!aktionen.length) return;
+    let ok = 0;
+    for (const text of aktionen) {
+      if (verifiziere("text", { text }).ok) { neuesTodo(text)(db); ok += 1; }
+    }
+    a.aktionenUebernommen = true;
+    verbucheAktion(db, `loop:${a.typ}`, `Loop ${a.typ}`, ok > 0, [`${ok}/${aktionen.length} Aktionen als Aufgaben übernommen`]);
+    schreibeTrace(l, { aufgabeId, zyklus: a.zyklen, phase: "gate", agent: a.agent, text: `→ ${ok}/${aktionen.length} Aktionen als Aufgaben übernommen (RED Fokus)`, ok: ok > 0 });
   };
 }
 

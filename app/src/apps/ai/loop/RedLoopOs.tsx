@@ -6,9 +6,11 @@ import type { LoopAufgabe, LoopModellWahl } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   leseLoop, addAufgabe, beantworteGate, setzeNotAus, findeAufgabe,
-  fuehreAufgabeAus, aufgabenTier, starteAufgabe,
+  fuehreAufgabeAus, aufgabenTier, starteAufgabe, naechsteOffene,
+  ziehAktionen, uebernehmeAktionen,
 } from "./services/LoopEngineService";
-import { loopAgenten } from "./services/LoopAgentsService";
+import { loopAgenten, darfWerkzeug } from "./services/LoopAgentsService";
+import { LOOP_VORLAGEN } from "./data/loopVorlagen";
 import { TIER_LABEL } from "../trust/services/TrustService";
 import { LoopTracePanel, LoopGovernancePanel } from "./components/LoopPanels";
 
@@ -68,6 +70,18 @@ export function RedLoopOs({ showToast, onNavigate }: {
     showToast("🔄 Loop gestartet.");
   };
 
+  /* Queue-Abarbeitung: alle offenen Aufgaben NACHEINANDER (ein Loop zur Zeit).
+   * Aufgaben, die am Gate halten, bleiben dort stehen — es geht mit der nächsten weiter. */
+  const starteAlle = useCallback(async () => {
+    for (;;) {
+      const snap = dbStore.getSnapshot();
+      if (leseLoop(snap).notAus) return;
+      const next = naechsteOffene(snap);
+      if (!next) return;
+      await runner(next.id);
+    }
+  }, [runner]);
+
   const antworteGate = useCallback((gateId: string, ja: boolean) => {
     const g = leseLoop(dbStore.getSnapshot()).gate.find((x) => x.id === gateId);
     update(beantworteGate(gateId, ja));
@@ -82,12 +96,15 @@ export function RedLoopOs({ showToast, onNavigate }: {
     const w = window as unknown as { __redLoop?: unknown };
     w.__redLoop = {
       starte,
+      lege: (z: string, agent = "pm") => { const { id, mutator } = addAufgabe(z, agent); update(mutator); return id; },
+      starteAlle,
+      uebernehmeAktionen: (id: string) => update(uebernehmeAktionen(id)),
       state: () => leseLoop(dbStore.getSnapshot()),
       gate: antworteGate,
       notAus: (an: boolean) => update(setzeNotAus(an)),
     };
     return () => { delete w.__redLoop; };
-  }, [starte, antworteGate, update]);
+  }, [starte, starteAlle, antworteGate, update]);
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -121,6 +138,14 @@ export function RedLoopOs({ showToast, onNavigate }: {
         {/* Aufgabe eingeben → Loop startet */}
         <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
           <div style={{ fontWeight: 700, marginBottom: 8 }}>Neue Aufgabe</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+            {LOOP_VORLAGEN.map((v) => (
+              <button key={v.id} className="wow-chip" style={{ fontSize: 11.5, cursor: "pointer" }} title={v.ziel}
+                onClick={() => { setZiel(v.ziel); setAgentWahl(v.agent); }}>
+                {v.icon} {v.name}
+              </button>
+            ))}
+          </div>
           <input value={ziel} onChange={(e) => setZiel(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") starteAusFeld(); }}
             placeholder="z. B. Fasse meine Woche zusammen" data-e2e="loop-ziel" autoComplete="off"
             style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 10, color: "inherit", padding: "10px 12px", fontSize: 14 }} />
@@ -165,7 +190,14 @@ export function RedLoopOs({ showToast, onNavigate }: {
 
         {/* Queue */}
         <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="loop-queue">
-          <div style={{ fontWeight: 700, marginBottom: 8 }}>Queue</div>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", marginBottom: 8, flexWrap: "wrap" }}>
+            <div style={{ fontWeight: 700 }}>Queue</div>
+            {l.aufgaben.filter((a) => a.status === "offen").length > 0 && !l.notAus && (
+              <button className="wow-chip" data-e2e="alle-starten" style={{ fontSize: 12, cursor: "pointer" }} onClick={() => void starteAlle()}>
+                ▶ Alle offenen starten ({l.aufgaben.filter((a) => a.status === "offen").length})
+              </button>
+            )}
+          </div>
           {l.aufgaben.length === 0 && (
             <div style={{ fontSize: 12.5, opacity: 0.55 }}>Leer — gib oben eine Aufgabe ein. Der Loop erfindet nie eigene Aufgaben.</div>
           )}
@@ -186,6 +218,12 @@ export function RedLoopOs({ showToast, onNavigate }: {
                 <div style={{ fontSize: 11, opacity: 0.55, marginTop: 2 }}>
                   {a.zyklen} Zyklen · ${a.kosten.toFixed(4)}{a.stoppGrund ? ` · ${a.stoppGrund}` : ""}
                 </div>
+                {a.status === "fertig" && !a.aktionenUebernommen && darfWerkzeug(a.agent, "aufgabe") && ziehAktionen(a.ergebnis || "").length > 0 && (
+                  <button className="wow-chip" data-e2e="aktionen-uebernehmen" style={{ fontSize: 11.5, cursor: "pointer", marginTop: 4 }}
+                    onClick={() => { update(uebernehmeAktionen(a.id)); showToast("📋 Aktionen als Aufgaben übernommen."); }}>
+                    📋 {ziehAktionen(a.ergebnis || "").length} Aktionen als Aufgaben übernehmen
+                  </button>
+                )}
               </div>
             ))}
           </div>

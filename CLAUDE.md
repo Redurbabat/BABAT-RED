@@ -603,7 +603,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   merge/auth/secrets) hält IMMER am Gate; einziges Werkzeug ist Notiz-schreiben durchs
   Verify-Gate. Schema additiv `LoopState` (`redOs.loop`). E2E `tools/e2e/test-loop.mjs`
   24/24 gegen gemockte Ollama-KI (Beispiel „Fasse meine Woche zusammen" im watch-Modus,
-  Leak-Block, Zyklen-Stopp, Not-Aus); Smoke 38 Tabs grün; sw.js v150. ⚠️ Muster-Lehre:
+  Leak-Block, Zyklen-Stopp, Not-Aus); Smoke 38 Tabs grün. **Welle 2:** 📋 Werkzeug
+  „Aufgaben" (`ziehAktionen` deterministisch → `neuesTodo`/RED Fokus, jede Zeile durch
+  den Verifier, EINE Ledger-Buchung je Übernahme, 1× je Lauf) · ▶ Queue-Abarbeitung
+  sequenziell · 5 Loop-Vorlagen (`data/loopVorlagen.ts`) · 18 Vitest-Unit-Tests
+  (`loop/services/__tests__/`); E2E 30 Checks; sw.js v151. ⚠️ Muster-Lehre:
   Plan steht in jedem Handeln-Prompt — E2E-KI-Mocks auf die Schritt-Zeile
   (`Text: <schritt>`) matchen, nicht auf Schritt-Titel irgendwo im Prompt.
 - **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**

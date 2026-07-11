@@ -466,6 +466,7 @@ export interface LoopAufgabe {
   schrittIndex?: number; // nächster offener Schritt
   gateOkIndex?: number; // dieser Schritt wurde am Human Gate freigegeben
   ergebnis?: string; // Endergebnis (Text-Vorschlag)
+  aktionenUebernommen?: boolean; // Aktions-Zeilen wurden bereits als Aufgaben übernommen
   kosten: number; // geschätzte Kosten dieses Laufs (USD)
   gestartet?: string; // ISO-Zeit (für das Laufzeit-Limit)
   beendet?: string;
