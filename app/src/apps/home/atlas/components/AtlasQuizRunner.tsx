@@ -7,7 +7,7 @@ import type { QuizFrage } from "../services/WeltService";
  * genutzt. Deterministische Fragen kommen von WeltService.
  * ============================================================ */
 
-export function AtlasQuizRunner({ quiz, onFertig }: { quiz: QuizFrage[]; onFertig?: (richtig: number, gesamt: number) => void }) {
+export function AtlasQuizRunner({ quiz, onFertig, onAntwort }: { quiz: QuizFrage[]; onFertig?: (richtig: number, gesamt: number) => void; onAntwort?: (iso3: string, korrekt: boolean) => void }) {
   const [idx, setIdx] = useState(0);
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   const [richtig, setRichtig] = useState(0);
@@ -28,7 +28,9 @@ export function AtlasQuizRunner({ quiz, onFertig }: { quiz: QuizFrage[]; onFerti
   const antworten = (i: number) => {
     if (gewaehlt !== null) return;
     setGewaehlt(i);
-    if (i === f.richtig) setRichtig((r) => r + 1);
+    const korrekt = i === f.richtig;
+    if (korrekt) setRichtig((r) => r + 1);
+    if (f.iso3) onAntwort?.(f.iso3, korrekt);
   };
   const weiter = () => {
     if (idx + 1 >= quiz.length) { onFertig?.(richtig, quiz.length); setFertig(true); }

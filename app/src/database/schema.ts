@@ -1652,6 +1652,10 @@ export interface AtlasState {
   weltQuiz?: Record<string, { richtig: number; gesamt: number }>; // ISO3 → Quiz-Statistik
   weltBadges?: string[]; // freigeschaltete Abzeichen-IDs
   weltWunsch?: string[]; // ISO3 der Reise-Wunschliste („will ich besuchen")
+  weltVerlauf?: string[]; // ISO3 der zuletzt geöffneten Länder (neueste zuerst, Kappe 12)
+  weltAktivTage?: string[]; // lokale ISO-Tage mit Lernaktivität (Streak/Wochenziel, Kappe 400)
+  weltFehler?: string[]; // ISO3 falsch beantworteter Länder (Fehler-Wiederholung, Kappe 60)
+  weltWochenziel?: number; // Ziel aktiver Lern-Tage pro Woche (1–7, Standard 5)
 }
 
 export interface DB {

@@ -1,6 +1,6 @@
 import { useDB } from "../../../../hooks/useDB";
 import { RedPanel } from "../../../../components/red-os/RedOsUi";
-import { abfahrten, findeLinie, findeStation, leseAtlas, netzStatus, wetterHeute } from "../services/AtlasService";
+import { abfahrten, findeLinie, findeStation, leseAtlas, leseFavStations, netzStatus, wetterHeute } from "../services/AtlasService";
 import { useLiveAbfahrten } from "../hooks/useLiveAbfahrten";
 import { useLiveWetter } from "../hooks/useLiveWetter";
 import { AtlasAbfahrtstafel } from "./AtlasAbfahrtstafel";
@@ -16,6 +16,7 @@ export function AtlasDashboard({ onBereich, onStation }: {
 }) {
   const [db] = useDB();
   const { favoriten, liveDaten } = leseAtlas(db);
+  const favStations = leseFavStations(db);
   const { daten: wetterLive, status: wetterStatus } = useLiveWetter(liveDaten);
   const wetter = wetterLive ?? wetterHeute();
   const { daten: liveSbb, status: liveStatus } = useLiveAbfahrten("Basel SBB", liveDaten, 8);
@@ -99,12 +100,40 @@ export function AtlasDashboard({ onBereich, onStation }: {
         </RedPanel>
       </div>
 
+      {favStations.length > 0 && (
+        <RedPanel eyebrow="⭐ Favoriten-Haltestellen" title="Nächste Abfahrten">
+          <div className="atlas-stack" style={{ gap: 12 }}>
+            {favStations.map((name) => <FavAbfahrten key={name} name={name} aktiv={liveDaten} onOeffnen={() => onBereich("naehe")} />)}
+          </div>
+        </RedPanel>
+      )}
+
       <RedPanel eyebrow={liveStatus === "live" ? "Nächste Abfahrten · 📡 LIVE" : "Nächste Abfahrten"} title="Basel SBB">
         <AtlasAbfahrtstafel liste={sbbAbfahrten} />
         <button className="red-list-row" style={{ marginTop: 8 }} onClick={() => onStation("bs_bahnhofsbb")}>
           <span>🚉</span><strong>Basel SBB im Detail</strong>
         </button>
       </RedPanel>
+    </div>
+  );
+}
+
+/* Favoriten-Haltestelle mit Live-Abfahrten (60-s-Auto-Refresh, wie SBB-Widget). */
+function FavAbfahrten({ name, aktiv, onOeffnen }: { name: string; aktiv: boolean; onOeffnen: () => void }) {
+  const { daten, status } = useLiveAbfahrten(name, aktiv, 3);
+  return (
+    <div className="atlas-fav-abf" data-e2e="atlas-dash-fav">
+      <button className="atlas-fav-abf-titel" onClick={onOeffnen}>🚉 {name}{status === "live" ? " · 📡" : ""}</button>
+      {status === "laedt" && <p className="red-muted" style={{ margin: "4px 0 0" }}>lädt …</p>}
+      {status === "fallback" && <p className="red-muted" style={{ margin: "4px 0 0" }}>offline</p>}
+      {status === "aus" && <p className="red-muted" style={{ margin: "4px 0 0" }}>Live-Daten aus</p>}
+      {daten && daten.slice(0, 3).map((a, i) => (
+        <div key={i} className="atlas-abf-zeile" style={{ marginTop: 4 }}>
+          <span className="atlas-abf-linie" style={{ background: a.farbe }}>{a.linieName}</span>
+          <span className="atlas-abf-ziel">{a.ziel}</span>
+          <span className={`atlas-abf-min${a.status === "verspaetet" ? " spaet" : ""}`}>{a.inMin === 0 ? "jetzt" : `${a.inMin}′`}</span>
+        </div>
+      ))}
     </div>
   );
 }

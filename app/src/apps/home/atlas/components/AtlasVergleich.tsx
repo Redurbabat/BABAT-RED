@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { distanzKm, findeLand, flaggeEmoji, formatEinwohner, sucheLaender, type WeltLand } from "../services/WeltService";
+import { distanzKm, findeLand, flaggeEmoji, formatEinwohner, grenzKette, sucheLaender, type WeltLand } from "../services/WeltService";
 
 /* ============================================================
  * RED Atlas — Länder-Vergleich (AT-027) + Reise-Distanz (AT-028).
@@ -13,6 +13,7 @@ export function AtlasVergleich({ onLand }: { onLand: (iso3: string) => void }) {
   const a = findeLand(aIso);
   const b = findeLand(bIso);
   const distanz = useMemo(() => (a && b ? distanzKm(a, b) : 0), [a, b]);
+  const kette = useMemo(() => grenzKette(aIso, bIso), [aIso, bIso]);
 
   return (
     <div className="atlas-vergleich">
@@ -41,6 +42,27 @@ export function AtlasVergleich({ onLand }: { onLand: (iso3: string) => void }) {
           <div className="atlas-vgl-distanz" data-e2e="atlas-distanz">
             ✈️ Entfernung {a.hauptstadt ?? a.name} ↔ {b.hauptstadt ?? b.name}: <strong>{distanz.toLocaleString("de-CH")} km</strong>
             <span className="red-muted"> · ca. {Math.round(distanz / 800)} h Flug</span>
+          </div>
+
+          {/* Grenzkette (AT-036): kürzester Landweg über Landgrenzen */}
+          <div className="atlas-vgl-kette" data-e2e="atlas-grenzkette">
+            {aIso === bIso ? (
+              <span className="red-muted">Gleiches Land gewählt.</span>
+            ) : kette ? (
+              <>
+                <p className="atlas-vgl-kette-titel">🗺️ Landweg ({kette.length - 1} {kette.length - 1 === 1 ? "Grenze" : "Grenzen"}):</p>
+                <div className="atlas-vgl-kette-pfad">
+                  {kette.map((l, i) => (
+                    <span key={l.iso3}>
+                      <button className="atlas-chip" onClick={() => onLand(l.iso3)}>{flaggeEmoji(l.iso2)} {l.name}</button>
+                      {i < kette.length - 1 && <span className="atlas-vgl-kette-pfeil">→</span>}
+                    </span>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <span className="red-muted">🌊 Kein Landweg — die beiden Länder sind über Grenzen nicht verbunden (andere Landmasse/Insel).</span>
+            )}
           </div>
         </>
       )}
