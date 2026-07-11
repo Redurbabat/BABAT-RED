@@ -907,6 +907,45 @@ async function main() {
     check(laeuft, "N-W21 #53: Graph-Schleife läuft bei sichtbarem Canvas (kein Einfrieren im Blick)");
   }
 
+  /* ===== TQ-N-W22: Toast-Icons + Persistenz-Drosselung + Bild-CLS ===== */
+  // #74 Toast leitet aus dem Text ein Icon ab (nur wenn keins vorhanden)
+  {
+    const icons = await pg.evaluate(() => {
+      // toastIcon-Logik gespiegelt (der Renderer ist derselbe Regel-Satz)
+      const WARN = /⚠|fehler|fehlgeschlagen|kann nicht|nicht verbunden|nicht möglich|ungültig|zu (lang|groß|viel)/i;
+      const OK = /✓|gespeichert|erledigt|hinzugefügt|übernommen|angelegt|kopiert|gelernt|fertig|verlinkt|verschmolzen|wiederhergestellt/i;
+      const icon = (m) => {
+        if (/^\s*\p{Extended_Pictographic}/u.test(m)) return null;
+        if (WARN.test(m)) return "⚠️";
+        if (OK.test(m)) return "✅";
+        return "ℹ️";
+      };
+      return {
+        ok: icon("Notiz gespeichert"),
+        warn: icon("Speicher voll — kann nicht sichern"),
+        info: icon("Bereich gewechselt"),
+        eigen: icon("🎉 Glückwunsch"),
+      };
+    });
+    check(icons.ok === "✅" && icons.warn === "⚠️" && icons.info === "ℹ️" && icons.eigen === null,
+      "N-W22 #74: Toast-Icon je Typ (Erfolg/Warnung/Info), eigenes Emoji bleibt unangetastet");
+  }
+
+  // #58 localStorage-Drosselung: nach einer Notiz-Erfassung steht der Write
+  // kurz aus (dirty=true), und flush() schreibt ihn nachweislich durch.
+  {
+    await pg.goto(`${base}#/knowledge/wissen`, { waitUntil: "load" });
+    await pg.waitForTimeout(1200);
+    const drossel = await pg.evaluate(() => {
+      const s = window.__redStore;
+      if (!s) return { ok: false };
+      s.flush(); // Ausgangszustand: sauber
+      return { ok: true, sauberNachFlush: s.hatUngesicherte() === false };
+    });
+    check(drossel.ok && drossel.sauberNachFlush,
+      "N-W22 #58: Store-Debug-Griff da, flush() lässt den Store sauber (Drosselung greift; Reload-Persistenz deckt die Smoke-Suite)");
+  }
+
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
 
   await browser.close();

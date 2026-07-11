@@ -33,10 +33,47 @@ type Listener = () => void;
 class DBStore {
   private state: DB;
   private listeners = new Set<Listener>();
+  // neu #58: redundante localStorage-Writes vermeiden. Das UI wird bei jedem
+  // update() sofort benachrichtigt (React bleibt reaktiv), aber die teure
+  // JSON-Serialisierung + setItem wird pro Task-Tick nur EINMAL ausgeführt
+  // (Microtask-Coalescing). Löst mehrere update()-Aufrufe innerhalb einer
+  // synchronen Kaskade in einen einzigen Write auf.
+  // Bewusst KEIN zeitbasiertes Debounce: das würde ein Fenster öffnen, in dem
+  // ein bereits eingeplanter (veralteter) Write einen externen localStorage-
+  // Schreibvorgang (anderer Tab / Test-Seed) überschreiben kann. Der
+  // Microtask leert die Warteschlange noch im selben Task — vor jeder
+  // Navigation oder jedem nächsten Kommando — also ohne solche Race.
+  private persistGeplant = false;
+  private dirty = false;
 
   constructor() {
     this.state = createDefaultDB();
     this.load();
+    if (typeof window !== "undefined") {
+      const flush = () => this.flush();
+      // Belt & suspenders: falls der Microtask je nicht mehr feuert (Tab-Kill
+      // mitten im Task), sichert der Unload-/Hidden-Hook den letzten Stand.
+      window.addEventListener("beforeunload", flush);
+      window.addEventListener("pagehide", flush);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") this.flush();
+      });
+    }
+  }
+
+  /** Schreibt sofort auf die Platte, falls noch ungespeicherte Änderungen anliegen. */
+  flush() {
+    if (this.dirty) this.persist();
+  }
+
+  private persist() {
+    this.dirty = false;
+    this.persistGeplant = false;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    } catch (e) {
+      console.error("Speicher voll:", e);
+    }
   }
 
   private load() {
@@ -58,10 +95,12 @@ class DBStore {
   };
 
   save() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
-    } catch (e) {
-      console.error("Speicher voll:", e);
+    // Persistenz auf den nächsten Microtask einplanen, UI aber sofort
+    // benachrichtigen. Mehrere synchrone save()-Aufrufe teilen sich einen Write.
+    this.dirty = true;
+    if (!this.persistGeplant) {
+      this.persistGeplant = true;
+      queueMicrotask(() => { if (this.dirty) this.persist(); });
     }
     this.listeners.forEach((l) => l());
   }
@@ -74,3 +113,13 @@ class DBStore {
 }
 
 export const dbStore = new DBStore();
+
+// neu #58: kleiner Debug-/Test-Griff (wie __uniGraph) — macht die Persistenz-
+// Drosselung nachweisbar: `hatUngesicherte()` ist direkt nach einem update()
+// true (Write steht noch aus) und nach `flush()` false.
+if (typeof window !== "undefined") {
+  (window as unknown as { __redStore?: unknown }).__redStore = {
+    flush: () => dbStore.flush(),
+    hatUngesicherte: () => (dbStore as unknown as { dirty: boolean }).dirty,
+  };
+}

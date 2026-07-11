@@ -72,11 +72,11 @@
 51. ⚡ useMemo-Audit: teure Graph-/Welt-Berechnungen
 52. ⚡ Debounce Graph-/Notiz-Suche ✅ TQ-N-W7 (Notiz-Suche via useDebounce; Graph-Suche filtert on-Enter)
 53. ⚡ Canvas nur zeichnen wenn sichtbar (IntersectionObserver) ✅ TQ-N-W21 (Universum-Graph: rAF-Schleife pausiert off-screen, startet nahtlos beim Zurückscrollen)
-54. ⚡ Bilder width/height gegen Layout-Shift
+54. ⚡ Bilder width/height gegen Layout-Shift ✅ TQ-N-W22 (Markdown-Bild reserviert Höhe & übernimmt echtes Seitenverhältnis nach onLoad; decoding=async überall)
 55. ⚡ Passive Listener für scroll/touch ✅ TQ-N-W7 existiert (Audit: kein nicht-passiver scroll/touch/wheel-Listener; Universum-wheel bewusst passive:false für preventDefault)
 56. ⚡ Event-Listener-Cleanup-Audit (Rest) ✅ TQ-N-W18 (Audit meiner neuen Komponenten: CountUp/OfflineBanner/useFocusTrap/LeseModus/MinimalPaare alle mit Cleanup)
 57. 🏗 requestIdleCallback für nicht-kritische Boot-Arbeit
-58. ⚡ localStorage-Writes drosseln
+58. ⚡ localStorage-Writes drosseln ✅ TQ-N-W22 (Microtask-Coalescing im dbStore: mehrere update()/Tick = 1 Write; bewusst kein Zeit-Debounce, das externe Writes überschreiben würde)
 59. ⚡ React.memo für schwere Listen-Items ✅ TQ-N-W7 (NotizListItem memoisiert)
 60. ⚡ Lazy weiterer schwerer Welten-Views ✅ TQ-N-W15 existiert (Realm/Metro/Singularity/WissensGraph/Gargantua alle lazy)
 
@@ -96,7 +96,7 @@
 71. ⚡ Übergänge vereinheitlichen via `--fx-dur`-Variable ✅ TQ-N-W12 (--fx-dur/--fx-ease-Token, auf Chip+Card)
 72. 🏗 Skeleton-Loader statt Spinner (ViewLoader) ✅ TQ-N-W21 (seitenförmiges Skeleton: Hero-Kopf + 6-Karten-Raster, .red-skeleton, role=status/aria-busy)
 73. ⚡ EmptyState-Komponente konsequent nutzen
-74. ⚡ Toast: Icon je Typ (Erfolg/Warnung/Info)
+74. ⚡ Toast: Icon je Typ (Erfolg/Warnung/Info) ✅ TQ-N-W22 (Typ konservativ aus Text abgeleitet: ✅/⚠️/ℹ️; eigenes Emoji bleibt unangetastet)
 75. ⚡ Scrollbar-Styling dezent + konsistent ✅ TQ-N-W6 existiert (index.css: scrollbar-width thin + ::-webkit-scrollbar)
 76. ⚡ Radien global via `--radius` ✅ TQ-N-W12 existiert (--wow-radius auf allen Karten)
 77. ⚡ Karten-Hover-States konsistent ✅ TQ-N-W12 (dezenter translateY+Akzent-Rand auf klickbaren Karten, reduced-motion-safe)

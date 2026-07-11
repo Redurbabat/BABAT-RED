@@ -8,6 +8,29 @@ import { Fragment, useState } from "react";
  * [[Wikilinks]], --- Trennlinie, #tags (dezent hervorgehoben).
  * ============================================================ */
 
+// neu #54: Bild gegen Layout-Shift. Die Maße sind vorab unbekannt (nur die URL
+// ist gespeichert), darum reserviert ein Platzhalter erst eine ruhige Mindesthöhe
+// und übernimmt nach dem Laden das echte Seitenverhältnis — der Text darunter
+// springt beim Nachladen nicht mehr.
+function MarkdownBild({ src, alt }: { src: string; alt: string }) {
+  const [ratio, setRatio] = useState<number | null>(null);
+  return (
+    <img
+      src={src} alt={alt} loading="lazy" decoding="async"
+      onLoad={(e) => {
+        const el = e.currentTarget;
+        if (el.naturalWidth && el.naturalHeight) setRatio(el.naturalWidth / el.naturalHeight);
+      }}
+      style={{
+        maxWidth: "100%", borderRadius: 8, display: "block", margin: "6px 0",
+        ...(ratio
+          ? { aspectRatio: String(ratio), width: "100%", height: "auto" }
+          : { minHeight: 80, background: "var(--panel-2, rgba(255,255,255,0.04))" }),
+      }}
+    />
+  );
+}
+
 interface Props {
   text: string;
   onWikilink?: (titel: string) => void;
@@ -46,10 +69,7 @@ function inline(text: string, onWikilink?: (t: string) => void): React.ReactNode
       out.push(<mark key={key++} className="md-mark">{inline(m[7], onWikilink)}</mark>);
     } else if (m[9] !== undefined) {
       // 500er #210: Bild per URL — nur der Link ist gespeichert, geladen wird beim Lesen.
-      out.push(
-        <img key={key++} src={m[9]} alt={m[8] || "Bild"} loading="lazy"
-          style={{ maxWidth: "100%", borderRadius: 8, display: "block", margin: "6px 0" }} />
-      );
+      out.push(<MarkdownBild key={key++} src={m[9]} alt={m[8] || "Bild"} />);
     } else if (m[10] !== undefined) {
       out.push(
         <a key={key++} href={m[11]} target="_blank" rel="noopener noreferrer">{m[10]}</a>

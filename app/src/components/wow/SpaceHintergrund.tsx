@@ -12,7 +12,7 @@ export function SpaceHintergrund({ medium, bewegt }: { medium: SpaceMedium; bewe
   return (
     <div className="wow-medienbg" aria-hidden="true">
       {medium.typ === "bild" ? (
-        <img src={medium.url} alt="" draggable={false} />
+        <img src={medium.url} alt="" draggable={false} loading="lazy" decoding="async" />
       ) : (
         <video
           key={`${medium.url}-${bewegt ? "an" : "aus"}`}

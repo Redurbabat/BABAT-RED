@@ -63,7 +63,7 @@ export function MedienHintergruende({ showToast }: { showToast: (msg: string) =>
               {m && (
                 <span className="medienbg-vorschau">
                   {m.typ === "bild"
-                    ? <img src={m.url} alt="" loading="lazy" />
+                    ? <img src={m.url} alt="" loading="lazy" decoding="async" />
                     : <video src={m.url} muted preload="metadata" />}
                 </span>
               )}
