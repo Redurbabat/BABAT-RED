@@ -1,5 +1,6 @@
 import type { DB } from "../../../../database/schema";
 import { deepMerge } from "../../../../database/store";
+import { pruefeDbStruktur } from "../../../../database/validate";
 import { RED_VERSION } from "../../../../app/version";
 
 /* ============================================================
@@ -66,6 +67,10 @@ export function pruefeImport(text: string): ImportBefund {
   // Minimale Plausibilität: irgendein bekanntes Feld muss vorhanden sein.
   const bekannt = ["profil", "flashcards", "redOs", "ziele", "settings", "theme"].some((k) => k in daten);
   if (!bekannt) return { ok: false, fehler: "Unbekanntes Format — keine RED-Felder erkannt." };
+  // Scout TOP 5 #5: Grundtypen der Top-Level-Felder prüfen (zod) — präzise
+  // Fehlermeldung JETZT statt View-Crash SPÄTER.
+  const strukturFehler = pruefeDbStruktur(daten);
+  if (strukturFehler) return { ok: false, fehler: strukturFehler };
 
   const bereiche = ZAEHL_FELDER
     .map((f) => ({ name: f.name, anzahl: Array.isArray(daten[f.key]) ? (daten[f.key] as unknown[]).length : 0 }))

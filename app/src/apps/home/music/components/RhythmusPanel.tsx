@@ -1,0 +1,78 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  metronomSubscribe, metronomStart, metronomStopp, metronomBpm, tapTempo, tapGenauigkeit, letzteBeatZeiten,
+  type MetronomStatus,
+} from "../services/Metronom";
+
+/* ============================================================
+ * 🥁 Rhythmus-Werkzeuge (MEGA-500 K12 #283 · K19 #453/#454):
+ * Metronom (synthetisierte Klicks, Tap-Tempo) + Beat-Tap-Spiel
+ * (Genauigkeit in ms gegen den laufenden Beat — 8 Taps, Ø-Wertung).
+ * ============================================================ */
+export function RhythmusPanel({ akzent }: { akzent: string }) {
+  const [m, setM] = useState<MetronomStatus | null>(null);
+  const [offsets, setOffsets] = useState<number[]>([]);
+  const tapsRef = useRef<number[]>([]);
+  useEffect(() => metronomSubscribe(setM), []);
+  useEffect(() => () => metronomStopp(), []); // Modul verlassen = Stille
+
+  const tap = () => {
+    // Tap-Tempo (BPM aus den letzten Taps ableiten)
+    tapsRef.current.push(performance.now());
+    if (tapsRef.current.length > 8) tapsRef.current.shift();
+    const bpm = tapTempo(tapsRef.current);
+    if (bpm && !m?.laeuft) metronomBpm(bpm);
+  };
+
+  /** #453: Tap gegen den Beat — Abweichung in ms sammeln (Ø über 8). */
+  const beatTap = () => {
+    const off = tapGenauigkeit(performance.now(), letzteBeatZeiten());
+    if (off === null) return;
+    setOffsets((alt) => [...alt.slice(-7), off]);
+  };
+  const mittel = offsets.length ? Math.round(offsets.reduce((s, o) => s + o, 0) / offsets.length) : null;
+  const wertung = mittel === null ? null : mittel < 60 ? "🎯 Beat-Maschine!" : mittel < 120 ? "👍 solide" : "🐌 üben, üben";
+
+  return (
+    <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="rhythmus-panel">
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+        <b style={{ fontSize: 13 }}>🥁 Metronom & Beat-Tap</b>
+        <span style={{ fontSize: 10.5, opacity: 0.55 }}>Klicks synthetisiert — lizenzfrei, offline</span>
+      </div>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <button className="wow-btn" style={{ fontSize: 11.5 }} data-e2e="metronom-start"
+          onClick={() => (m?.laeuft ? metronomStopp() : metronomStart())}>
+          {m?.laeuft ? "⏹ Stopp" : "▶ Start"}
+        </button>
+        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5 }}>
+          <input type="range" min={40} max={220} value={m?.bpm ?? 100} style={{ width: 110 }} aria-label="BPM"
+            onChange={(e) => metronomBpm(Number(e.target.value))} />
+          <b data-e2e="metronom-bpm">{m?.bpm ?? 100} BPM</b>
+        </label>
+        <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={tap} title="Tempo klopfen (min. 3×)">👆 Tap-Tempo</button>
+        {m?.laeuft && (
+          <span style={{ display: "flex", gap: 4 }} aria-label="Taktanzeige">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} style={{
+                width: 10, height: 10, borderRadius: "50%",
+                background: m.schlag === i ? akzent : "rgba(255,255,255,.15)",
+              }} />
+            ))}
+          </span>
+        )}
+      </div>
+      {m?.laeuft && (
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 10 }}>
+          <button className="wow-chip" style={{ fontSize: 12, padding: "10px 18px" }} data-e2e="beat-tap" onClick={beatTap}>
+            🎯 Auf den Beat tippen!
+          </button>
+          {mittel !== null && (
+            <span className="wow-chip" style={{ fontSize: 11 }} data-e2e="beat-wertung">
+              Ø {mittel} ms daneben ({offsets.length}/8) {wertung}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

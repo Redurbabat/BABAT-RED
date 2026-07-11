@@ -3,6 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueTwin } from "./services/CognitiveTwinService";
+import { sanitizeHtml } from "../../../utils/sanitize";
 
 /* ============================================================
  * 🪞 RED Twin — dein kognitiver Digital-Zwilling. Das Flaggschiff-Cockpit, das
@@ -35,7 +36,7 @@ export function RedTwin({ showToast, onNavigate }: {
         {/* Hero: So denkst du + Philosophie */}
         <div className="wow-card" style={{ padding: 18, marginBottom: 12, borderLeft: `3px solid ${AKZENT}` }}>
           <div style={{ fontSize: 11, letterSpacing: 1, opacity: 0.6, marginBottom: 4 }}>DEIN DENK-PROFIL</div>
-          <div style={{ fontSize: 15.5, lineHeight: 1.5 }} dangerouslySetInnerHTML={{ __html: fett(t.profil.zusammenfassung) }} />
+          <div style={{ fontSize: 15.5, lineHeight: 1.5 }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(fett(t.profil.zusammenfassung)) }} />
           <div style={{ fontSize: 13, opacity: 0.8, marginTop: 8, fontStyle: "italic" }}>„{t.philosophie}"</div>
           <div style={{ display: "flex", gap: 14, marginTop: 10, flexWrap: "wrap", fontSize: 12, opacity: 0.7 }}>
             <button className="wow-chip" style={{ fontSize: 12 }} onClick={() => onNavigate("dna")}>🧬 Knowledge DNA →</button>

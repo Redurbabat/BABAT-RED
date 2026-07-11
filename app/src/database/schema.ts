@@ -255,6 +255,9 @@ export interface MemoryFakt {
   id: string;
   text: string;
   zeit: string;
+  /** Herkunft/Art (welle38, additiv): "redmax" = von RED-MAX-Runs geschrieben. Ersetzt das
+   * brüchige Filtern über text.startsWith("RED MAX") — Alt-Fakten ohne Feld bleiben gültig. */
+  art?: "redmax" | "nutzer";
 }
 
 export interface RedMemory {
@@ -398,6 +401,7 @@ export interface RedMaxRatUrteil {
   icon: string;
   ampel: "gruen" | "gelb" | "rot";
   urteil: string; // Kurz-Einschätzung des Agenten
+  revidiert?: boolean; // welle38: 2. Beratungsrunde — Rat sah einen 🔴-Einwand und nahm erneut Stellung
 }
 export interface RedMaxRun {
   id: string;
@@ -463,6 +467,27 @@ export interface MusicState {
   /* 🎵 Welle 3 (additiv): */
   klangNutzung?: Record<string, number>; // #83: Klang-Id → Anzahl Starts (Höranalyse)
   klangVerlauf?: { klang: string; zeit: string }[]; // #15: „Gerade eben gespielt" (Kappe 10)
+  /* 🎵 MEGA-500 (team/musik, additiv): */
+  hoerVerlauf?: { titel: string; quelle: "lokal" | "youtube"; zeit: string }[]; // K1 #15: letzte Titel (Kappe 20)
+  /** Block D — Telegram-Bot: Token/Chat NUR lokal (redOs = Datenpaket-tabu, nie ins Repo). */
+  telegram?: { token?: string; chatId?: string; whitelist?: string; aktiv?: boolean };
+  /** Block E — Vogel-/Klang-Funde („Lebensliste", Kappe 100). Rein lokal erhoben. */
+  vogelFunde?: { zeit: string; typ: string; tipp?: string; konfidenz: number; notiz?: string }[];
+  /** K7 #151–#175 — Playlists über beide Quellen (lokal-Refs + YouTube-IDs). */
+  playlists?: MusikPlaylistEintrag[];
+  /** K13 #319 — Hörziel in Minuten/Tag (0/undefined = kein Ziel). */
+  hoerZiel?: number;
+  /** K11 #266 — Daumen je lokalem Titel (Ref → 1 = 👍, -1 = 👎). */
+  daumen?: Record<string, 1 | -1>;
+  /** K15 #361 — Nachtruhe: ab 23 Uhr startet der Klang mit Sleep-Timer (Opt-in). */
+  nachtRuhe?: boolean;
+}
+
+export interface MusikPlaylistEintrag {
+  id: string;
+  name: string;
+  favorit?: boolean;
+  items: { typ: "lokal" | "youtube"; ref: string; titel: string }[];
 }
 
 /** 🗂 500er #337 (team/apps): Kanban-Karte für das RED Projekte-Board. */
@@ -892,6 +917,8 @@ export interface LexisWort {
   herkunft?: string;
   /** Merk-Emoji (LX-037, additiv — visuelles Gedächtnis, max 2 Zeichen). */
   emoji?: string;
+  /** 🗂 Sammlungen (team/lexis-batch2, additiv): freie Tag-Namen wie „Prüfung". */
+  sammlungen?: string[];
   /** 500er #99: manuell als Härtefall markiert (Extra-Drill, additiv). */
   drill?: boolean;
   /** 🔬 Sprachlabor (Vision 2.0): kuratierte Relationen — nur wo gesichert. */
@@ -1022,6 +1049,30 @@ export interface LexisState {
   texte?: LexisText[];
   /** 500er #74: frei gewählte Emojis je Thema (Thema-Name → Emoji, additiv). */
   themaEmojis?: Record<string, string>;
+  /** 🎙 Sprechtrainer (batch2): Aufnahme-Metadaten (Blobs separat in IndexedDB). */
+  aufnahmen?: LexisAufnahme[];
+  /** 🎯 Mehrfach-Ziele (batch2, Woche/Monat/Jahr, unabhängig vom Tagesziel). */
+  ziele?: LexisZiel[];
+}
+
+/** 🎙 Sprechtrainer (batch2): Metadaten zu einer eigenen Aussprache-Aufnahme. */
+export interface LexisAufnahme {
+  id: string;
+  bezug: string; // Wort oder Freitext, zu dem die Aufnahme gehört
+  erstellt: string; // ISO-Datum
+}
+
+/** 🎯 Mehrfach-Ziele (batch2): Fortschritt wird IMMER aus lexisStats neu
+ * berechnet (startGelernt ist nur die Basislinie, kein gespeicherter Endwert). */
+export interface LexisZiel {
+  id: string;
+  typ: "woche" | "monat" | "jahr";
+  zielWoerter: number;
+  startGelernt: number;
+  startDatum: string; // ISO-Datum
+  zielDatum: string; // ISO-Datum
+  sprache: string;
+  erreicht?: boolean;
 }
 
 /* ===== 🏗 RED Creator Studio ===== */
@@ -1213,6 +1264,15 @@ export interface BaustelleEintrag {
   spesen: number;
   wetter: string;
   taetigkeit: string;
+}
+
+/** 🧱 500er #343 (team/apps): Material-Posten je Baustelle. */
+export interface MaterialPosten {
+  id: string;
+  baustelleId: string;
+  name: string;
+  menge: string; // frei, z. B. "25 m" oder "3 Stk"
+  erledigt: boolean;
 }
 
 export interface FinanzenState {
@@ -1592,6 +1652,10 @@ export interface AtlasState {
   weltQuiz?: Record<string, { richtig: number; gesamt: number }>; // ISO3 → Quiz-Statistik
   weltBadges?: string[]; // freigeschaltete Abzeichen-IDs
   weltWunsch?: string[]; // ISO3 der Reise-Wunschliste („will ich besuchen")
+  weltVerlauf?: string[]; // ISO3 der zuletzt geöffneten Länder (neueste zuerst, Kappe 12)
+  weltAktivTage?: string[]; // lokale ISO-Tage mit Lernaktivität (Streak/Wochenziel, Kappe 400)
+  weltFehler?: string[]; // ISO3 falsch beantworteter Länder (Fehler-Wiederholung, Kappe 60)
+  weltWochenziel?: number; // Ziel aktiver Lern-Tage pro Woche (1–7, Standard 5)
 }
 
 export interface DB {
@@ -1610,7 +1674,11 @@ export interface DB {
   todos: TodoEintrag[];
   baustellen: { id: string; name: string }[];
   baustelle: BaustelleEintrag[];
+  /* 🧱 500er #343 (team/apps): Material-Liste je Baustelle, selbstheilend. */
+  baustellenMaterial?: MaterialPosten[];
   notfallKontakte: NotfallKontakt[];
+  /* 🆘 500er #287 (team/apps): ICE-Notfallinfo, selbstheilend/optional. */
+  notfallInfo?: { blutgruppe?: string; allergien?: string; hinweise?: string };
   passwoerter: PasswortEintrag[];
   tagebuch: TagebuchEintrag[];
   finanzen: FinanzenState;

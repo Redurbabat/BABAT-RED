@@ -20,6 +20,9 @@ export interface RatStimme {
   emoji: string;
   farbe: string;
   text: string;
+  /** true = die KI-Anfrage dieses Agenten schlug fehl und der Text ist der Vorlagen-
+   * Fallback — die UI kann so „Agent geantwortet" von „Agent nicht erreichbar" trennen. */
+  fehler?: boolean;
 }
 export interface RatErgebnis {
   frage: string;
@@ -33,8 +36,14 @@ export function ratsfaehigeAgenten(): RedAgent[] {
   return AGENTS.filter((a) => a.id !== "ceo");
 }
 
-/** Sinnvolle Standard-Runde: breite, unterschiedliche Perspektiven. */
-export const STANDARD_RAT = ["cto", "finance", "teacher", "qa", "research", "designer"];
+/** Sinnvolle Standard-Runde: breite, unterschiedliche Perspektiven.
+ * Wird gegen die Registry validiert — ein umbenannter/entfernter Agent fällt sonst
+ * kommentarlos aus der Runde, ohne dass es je auffällt. */
+export const STANDARD_RAT = ["cto", "finance", "teacher", "qa", "research", "designer"].filter((id) => {
+  const ok = AGENTS.some((a) => a.id === id);
+  if (!ok) console.warn(`[RED Rat] STANDARD_RAT enthält unbekannte Agent-id "${id}" — bitte Liste pflegen.`);
+  return ok;
+});
 
 export function ratVerfuegbar(db: DB): Promise<boolean> {
   return kiErreichbar(db);
@@ -51,17 +60,19 @@ export async function frageRat(db: DB, frage: string, agentIds: string[]): Promi
   const stimmen: RatStimme[] = await Promise.all(
     agenten.map(async (a) => {
       let text: string;
+      let fehler = false;
       try {
         text = echteKi
           ? await kiChat(db, [
-              { role: "system", content: baueSystemPrompt(a, db) },
+              { role: "system", content: baueSystemPrompt(a, db, frage) },
               { role: "user", content: KURZ(frage) },
             ])
           : vorlagenAntwort(a, frage);
       } catch {
         text = vorlagenAntwort(a, frage);
+        fehler = true;
       }
-      return { agentId: a.id, name: a.name, emoji: a.emoji, farbe: a.farbe, text: text.trim() };
+      return { agentId: a.id, name: a.name, emoji: a.emoji, farbe: a.farbe, text: text.trim(), fehler };
     })
   );
 

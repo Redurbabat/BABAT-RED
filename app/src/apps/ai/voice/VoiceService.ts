@@ -28,15 +28,34 @@ export function leseTtsConfig(): { stimme?: string; rate: number } {
   try { return { rate: 1, ...(JSON.parse(localStorage.getItem(TTS_KEY) ?? "{}") as object) }; } catch { return { rate: 1 }; }
 }
 export function setzeTtsConfig(patch: Partial<{ stimme?: string; rate: number }>) {
-  try { localStorage.setItem(TTS_KEY, JSON.stringify({ ...leseTtsConfig(), ...patch })); } catch { /* voll */ }
+  try { localStorage.setItem(TTS_KEY, JSON.stringify({ ...leseTtsConfig(), ...patch })); }
+  catch (e) {
+    // Meist QuotaExceeded — Einstellung geht dann beim Reload verloren; wenigstens diagnostizierbar machen.
+    console.warn("[RED Voice] TTS-Einstellung konnte nicht gespeichert werden:", e instanceof Error ? e.message : e);
+  }
 }
 export function verfuegbareStimmen(): SpeechSynthesisVoice[] {
   return sprachAusgabeVerfuegbar() ? window.speechSynthesis.getVoices() : [];
 }
 
-export function sprich(text: string, opts?: { onEnde?: () => void; rate?: number }) {
+/** Browser-Eigenheit: getVoices() ist beim ersten Aufruf oft noch LEER, die Stimmen
+ * kommen asynchron per `voiceschanged` nach. UI-Komponenten (StimmenWahl) rufen das
+ * hier auf und bekommen die Liste nachgereicht, statt dauerhaft leer anzuzeigen.
+ * Rückgabe: Abmelde-Funktion. */
+export function beiStimmenBereit(cb: (stimmen: SpeechSynthesisVoice[]) => void): () => void {
+  if (!sprachAusgabeVerfuegbar()) return () => {};
+  const sofort = window.speechSynthesis.getVoices();
+  if (sofort.length) { cb(sofort); return () => {}; }
+  const handler = () => cb(window.speechSynthesis.getVoices());
+  window.speechSynthesis.addEventListener("voiceschanged", handler);
+  return () => window.speechSynthesis.removeEventListener("voiceschanged", handler);
+}
+
+/** `unterbrechen: false` reiht die Ausgabe hinter laufende ein, statt sie abzuschneiden —
+ * Standard bleibt unterbrechen (bisheriges Verhalten aller Aufrufer). */
+export function sprich(text: string, opts?: { onEnde?: () => void; rate?: number; unterbrechen?: boolean }) {
   if (!sprachAusgabeVerfuegbar()) return;
-  window.speechSynthesis.cancel();
+  if (opts?.unterbrechen !== false) window.speechSynthesis.cancel();
   const cfg = leseTtsConfig();
   const u = new SpeechSynthesisUtterance(fuerSprache(text));
   u.lang = "de-DE";
