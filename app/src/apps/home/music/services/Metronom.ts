@@ -1,0 +1,119 @@
+/* ============================================================
+ * 🥁 Metronom (MEGA-500 K12 #283) — synthetisierte Klicks (Web Audio,
+ * lizenzfrei), Lookahead-Scheduler für stabiles Timing, Akzent auf der 1.
+ * Beat-Zeitstempel (performance.now) werden fürs Beat-Tap-Spiel (#453)
+ * mitgeführt. Singleton außerhalb React (Muster SoundEngine).
+ * ============================================================ */
+
+export interface MetronomStatus {
+  laeuft: boolean;
+  bpm: number;
+  schlag: number; // 0..3 (für die UI-Anzeige)
+}
+
+type Listener = (s: MetronomStatus) => void;
+
+let ctx: AudioContext | null = null;
+let timer: ReturnType<typeof setInterval> | null = null;
+let naechsterSchlagZeit = 0; // AudioContext-Zeit
+let schlagNr = 0;
+let status: MetronomStatus = { laeuft: false, bpm: 100, schlag: 0 };
+const listeners = new Set<Listener>();
+/** Beat-Zeitstempel (performance.now, letzte 16) — fürs Tap-Spiel. */
+const beatZeiten: number[] = [];
+
+function melde() {
+  const snap = { ...status };
+  listeners.forEach((l) => l(snap));
+}
+export function metronomSubscribe(l: Listener): () => void {
+  listeners.add(l);
+  l({ ...status });
+  return () => listeners.delete(l);
+}
+export function metronomStatus(): MetronomStatus {
+  return { ...status };
+}
+export function letzteBeatZeiten(): number[] {
+  return [...beatZeiten];
+}
+
+function klick(zeit: number, akzent: boolean) {
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.frequency.value = akzent ? 1600 : 1000;
+  gain.gain.setValueAtTime(akzent ? 0.5 : 0.3, zeit);
+  gain.gain.exponentialRampToValueAtTime(0.001, zeit + 0.05);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(zeit);
+  osc.stop(zeit + 0.06);
+}
+
+/** Lookahead-Scheduler (klassisches Web-Audio-Muster): plant 0,2 s voraus. */
+function plane() {
+  if (!ctx) return;
+  const proSchlag = 60 / status.bpm;
+  while (naechsterSchlagZeit < ctx.currentTime + 0.2) {
+    const akzent = schlagNr % 4 === 0;
+    klick(naechsterSchlagZeit, akzent);
+    // performance.now-Zeitstempel des Schlags (fürs Tap-Spiel)
+    const deltaMs = (naechsterSchlagZeit - ctx.currentTime) * 1000;
+    beatZeiten.push(performance.now() + deltaMs);
+    if (beatZeiten.length > 16) beatZeiten.shift();
+    const nr = schlagNr % 4;
+    const anzeige = setTimeout(() => { status = { ...status, schlag: nr }; melde(); }, Math.max(0, deltaMs));
+    void anzeige;
+    schlagNr++;
+    naechsterSchlagZeit += proSchlag;
+  }
+}
+
+export function metronomStart(bpm?: number) {
+  if (bpm) status = { ...status, bpm: klemmBpm(bpm) };
+  if (!ctx) ctx = new AudioContext();
+  if (ctx.state === "suspended") void ctx.resume();
+  if (timer) clearInterval(timer);
+  schlagNr = 0;
+  beatZeiten.length = 0;
+  naechsterSchlagZeit = ctx.currentTime + 0.1;
+  timer = setInterval(plane, 100);
+  status = { ...status, laeuft: true };
+  melde();
+}
+
+export function metronomStopp() {
+  if (timer) { clearInterval(timer); timer = null; }
+  status = { ...status, laeuft: false, schlag: 0 };
+  melde();
+}
+
+export function metronomBpm(bpm: number) {
+  status = { ...status, bpm: klemmBpm(bpm) };
+  melde();
+}
+
+function klemmBpm(bpm: number): number {
+  return Math.max(40, Math.min(220, Math.round(bpm)));
+}
+
+/** Tap-Tempo (reine Funktion, testbar): Zeitstempel (ms) → BPM oder null. */
+export function tapTempo(taps: number[]): number | null {
+  if (taps.length < 3) return null;
+  const letzte = taps.slice(-6); // die letzten Taps zählen
+  const abstaende: number[] = [];
+  for (let i = 1; i < letzte.length; i++) abstaende.push(letzte[i] - letzte[i - 1]);
+  const gueltig = abstaende.filter((a) => a > 240 && a < 2000); // 30–250 BPM plausibel
+  if (gueltig.length < 2) return null;
+  const mittel = gueltig.reduce((s, a) => s + a, 0) / gueltig.length;
+  return klemmBpm(60000 / mittel);
+}
+
+/** Beat-Tap-Spiel (#453, reine Funktion): Tap-Offsets zu den Beats → Wertung. */
+export function tapGenauigkeit(tapZeit: number, beats: number[]): number | null {
+  if (!beats.length) return null;
+  let best = Infinity;
+  for (const b of beats) best = Math.min(best, Math.abs(tapZeit - b));
+  return best === Infinity ? null : Math.round(best);
+}

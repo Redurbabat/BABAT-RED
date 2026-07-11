@@ -4,6 +4,7 @@ import {
   setzeRepeat, setzeShuffle, setzeStoppNachSong, setzeTempo, toggleAbLoop, setzeBalance, setzeMono, zufallsSong,
   type PlayerStatus,
 } from "../services/PlayerEngine";
+import { GymModus } from "./GymModus";
 
 /* ============================================================
  * ▶️ Player-Leiste (MEGA-500 K1) — springbarer Fortschritt (#2), ⏮⏯⏭ (#1),
@@ -20,6 +21,7 @@ function fmt(s: number): string {
 export function PlayerSteuerung({ akzent }: { akzent: string }) {
   const [s, setS] = useState<PlayerStatus | null>(null);
   const [mehr, setMehr] = useState(false);
+  const [gym, setGym] = useState(false); // K10 #238
   useEffect(() => playerSubscribe(setS), []);
   if (!s || s.index < 0 || !s.queue.length) return null;
   const track = s.queue[s.index];
@@ -70,8 +72,11 @@ export function PlayerSteuerung({ akzent }: { akzent: string }) {
           onClick={() => setzeStoppNachSong(!s.stoppNachSong)} title="Nach diesem Song stoppen">⏹ nach Song</button>
         <button className="wow-chip" style={{ fontSize: 10.5, background: s.abLoop ? `${akzent}2e` : undefined }}
           onClick={() => toggleAbLoop()} title="A-B-Loop: 1. Klick = A jetzt, 2. Klick = B jetzt, 3. Klick = aus (Übungsstelle wiederholen)">🔁 A-B</button>
+        <button className="wow-chip" style={{ fontSize: 10.5 }} data-e2e="gym-auf" onClick={() => setGym(true)}
+          title="Gym-Modus: riesige Buttons + Lautstärke-Boost">🏋️</button>
         <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setMehr((v) => !v)} title="Tempo, Balance, Mono">⚙ {mehr ? "▴" : "▾"}</button>
       </div>
+      {gym && <GymModus akzent={akzent} onClose={() => setGym(false)} />}
 
       {mehr && (
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, flexWrap: "wrap", fontSize: 11 }}>

@@ -43,10 +43,13 @@ let status: PlayerStatus = {
 const listeners = new Set<Listener>();
 let minutenTimer: ReturnType<typeof setInterval> | null = null;
 
-/* WebAudio-Kette (lazy, nur für Balance/Mono/Visualizer): Element → Panner → Analyser → Ausgang. */
+/* WebAudio-Kette (lazy, nur für Balance/Mono/Boost/Visualizer):
+ * Element → Panner → Gain → Analyser → Ausgang. */
 let pCtx: AudioContext | null = null;
 let panner: StereoPannerNode | null = null;
+let pGain: GainNode | null = null;
 let pAnalyser: AnalyserNode | null = null;
+let boostAn = false;
 
 function melde() {
   const snap = { ...status, queue: [...status.queue] };
@@ -124,12 +127,15 @@ function stelleGraphSicher() {
     pCtx = new AudioContext();
     const src = pCtx.createMediaElementSource(audio);
     panner = pCtx.createStereoPanner();
+    pGain = pCtx.createGain();
     pAnalyser = pCtx.createAnalyser();
     pAnalyser.fftSize = 256;
     src.connect(panner);
-    panner.connect(pAnalyser);
+    panner.connect(pGain);
+    pGain.connect(pAnalyser);
     pAnalyser.connect(pCtx.destination);
     panner.pan.value = status.balance;
+    pGain.gain.value = boostAn ? 1.35 : 1;
   } catch { pCtx = null; }
 }
 
@@ -333,6 +339,15 @@ export function setzeBalance(v: number) {
   if (panner) panner.pan.value = status.mono ? 0 : status.balance;
   speichereZustand();
   melde();
+}
+/** K10 #236: Gym-Lautstärke-Boost (+35 % via WebAudio-Gain — Vorsicht Gehör!). */
+export function setzeBoost(an: boolean) {
+  boostAn = an;
+  stelleGraphSicher();
+  if (pGain) pGain.gain.value = an ? 1.35 : 1;
+}
+export function boostAktiv(): boolean {
+  return boostAn;
 }
 export function setzeMono(an: boolean) {
   status = { ...status, mono: an };

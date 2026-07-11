@@ -7,6 +7,7 @@ import { playerAnalyser } from "../services/PlayerEngine";
 import { merkmaleAusSpektrum, klassifiziere, artenTipp, TYP_LABEL, type KlangMerkmale, type KlangTyp } from "../services/KlangKlassifikator";
 import { schaetzeBpm } from "../services/BpmSchaetzer";
 import { speichereBlob } from "../services/LokalAudio";
+import { RhythmusPanel } from "./RhythmusPanel";
 
 /* ============================================================
  * 🐦 Audio-KI (MEGA-500 Block E, K5 #101–#125) — 100 % LOKAL:
@@ -203,6 +204,9 @@ export function AudioKiPanel({ akzent, showToast }: { akzent: string; showToast:
           (TensorFlow.js, mehrere MB) ist ein offener Dependency-Entscheid — wird nicht vorgetäuscht.
         </div>
       </div>
+
+      {/* 🥁 Metronom + Beat-Tap (K12 #283 · K19 #453) */}
+      <RhythmusPanel akzent={akzent} />
 
       {/* 📗 Fundliste (#110) */}
       {funde.length > 0 && (
