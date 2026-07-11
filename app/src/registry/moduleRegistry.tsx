@@ -24,6 +24,7 @@ const AlltagSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").th
 const DocumentsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.DocumentsSpaceDashboard })));
 const HealthSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.HealthSpaceDashboard })));
 const ProjectsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.ProjectsSpaceDashboard })));
+const BrainOsOverview = lazy(() => import("../apps/brain/overview/BrainOsOverview").then((m) => ({ default: m.BrainOsOverview })));
 const RedStudio = lazy(() => import("../app/RedStudio").then((m) => ({ default: m.RedStudio })));
 
 // — Feature-Views —
@@ -269,7 +270,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   finanzen: () => <FinanzenView />,
   investai: (c) => <InvestAiView showToast={c.showToast} />,
 
-  knowledge: (c) => <WissenView showToast={c.showToast} onNavigate={c.navigate} />,
+  knowledge: (c) => <BrainOsOverview showToast={c.showToast} onNavigate={c.navigate} />,
   wissen: (c) => <WissenView showToast={c.showToast} onNavigate={c.navigate} />,
   reasoning: (c) => <RedReasoning showToast={c.showToast} onNavigate={c.navigate} />,
   memoryrank: (c) => <RedMemoryRank showToast={c.showToast} onNavigate={c.navigate} />,

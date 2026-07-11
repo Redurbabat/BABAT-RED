@@ -95,7 +95,8 @@ export const SPACES: SpaceDefinition[] = [
     summary: "Notizen, Daily Notes, Graph, Tags und Templates.",
     tab: "knowledge",
     nav: [
-      { id: "notes", label: "Notizen", icon: "□", tab: "knowledge" },
+      { id: "overview", label: "Übersicht", icon: "⌂", tab: "knowledge" },
+      { id: "notes", label: "Notizen", icon: "□", tab: "wissen" },
       { id: "graph3d", label: "Graph 3D", icon: "🕸", tab: "wissensgraph" },
       { id: "gargantua", label: "Gargantua", icon: "🕳", tab: "gargantua", description: "Kino-Ansicht: deine Daten kreisen um das schwarze Loch" },
       { id: "zeitkapsel", label: "Zeitkapsel", icon: "🕰", tab: "zeitkapsel" },
