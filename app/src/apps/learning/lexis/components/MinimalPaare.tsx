@@ -50,7 +50,7 @@ export function MinimalPaare() {
               const wort = w === 0 ? p.a : p.b;
               const stil = gewaehlt === null ? {} : w === ziel[idx] ? { borderColor: "#34d399", color: "#34d399" } : w === gewaehlt ? { borderColor: "#f87171", color: "#f87171" } : {};
               return (
-                <button key={w} disabled={gewaehlt !== null} data-e2e="paar-option"
+                <button key={w} lang="ku" disabled={gewaehlt !== null} data-e2e="paar-option"
                   onClick={() => { setGewaehlt(w); if (w === ziel[idx]) setRichtig((r) => r + 1); timer.current = window.setTimeout(() => { setGewaehlt(null); setIdx((i) => i + 1); }, 900); }}
                   style={{ fontSize: 18, fontWeight: 700, minWidth: 100, padding: "10px 0", ...stil }}>
                   {wort}

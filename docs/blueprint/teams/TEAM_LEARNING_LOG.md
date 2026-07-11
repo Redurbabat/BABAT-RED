@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 220
+## Zähler: 222
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -225,3 +225,5 @@
 218. TL-W46 · A11Y · WortSeite: fremdsprachiges Wort + Beispielsätze bekommen ein lang-Attribut (aktive Lernsprache über neuen langCode()-Helfer aus AudioService, gleiche Quelle wie TTS) → Screenreader sprechen Kurmancî/Türkisch korrekt statt mit deutscher Stimme; deutsche Übersetzung explizit lang="de"
 219. TL-W47 · A11Y · LexikonPanel: Basis-Lexikon-Treffer + Basis-Wortseite zeichnen das fremdsprachige Wort mit lang={richtung} aus (ku/tr/de) → korrekte Screenreader-Aussprache über tausende Einträge
 220. TL-W47 · A11Y · LexisView: Wörter der Wortliste mit lang={aktivLang} (langCode der aktiven Lernsprache) ausgezeichnet
+221. TL-W48 · A11Y · AlphabetTrainer: Hawar-Buchstabe + Kurmancî-Beispielwort mit lang="ku" (Kurmancî-only-Bereich) → korrekte Screenreader-Aussprache
+222. TL-W48 · A11Y · MinimalPaare: Kurmancî-Wort-Optionsbuttons mit lang="ku" → Hörpaare werden korrekt vorgelesen

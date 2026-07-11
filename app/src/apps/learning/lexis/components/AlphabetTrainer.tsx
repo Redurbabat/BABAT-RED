@@ -35,11 +35,11 @@ export function AlphabetTrainer() {
       </div>
       <div className="wow-card" style={{ padding: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 44, fontWeight: 800 }}>{gewaehlt.gross} {gewaehlt.zeichen}</span>
+          <span lang="ku" style={{ fontSize: 44, fontWeight: 800 }}>{gewaehlt.gross} {gewaehlt.zeichen}</span>
           <div style={{ flex: 1, minWidth: 200 }}>
             <div>🗣 {gewaehlt.laut}</div>
             <div style={{ fontSize: 13, opacity: 0.75, marginTop: 4 }}>
-              Beispiel: <strong>{gewaehlt.beispiel}</strong> = {gewaehlt.beispielUebers}
+              Beispiel: <strong lang="ku">{gewaehlt.beispiel}</strong> = {gewaehlt.beispielUebers}
             </div>
           </div>
           <button onClick={() => update(buchstabeGelernt(gewaehlt.zeichen))}
