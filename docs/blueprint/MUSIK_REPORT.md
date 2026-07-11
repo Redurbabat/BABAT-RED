@@ -214,14 +214,31 @@ Mobile (96–150).
   Lookahead-Scheduler, Akzent, Tap-Tempo. **🎯 Beat-Tap-Spiel (K19 #453):**
   Genauigkeit in ms gegen den Beat, Ø über 8 Taps.
 
+### ✅ MEGA-Welle 3 — K11 + K9/K15 + K19
+- **🤖 Lokaler DJ (K11):** `music.daumen` additiv, 👍/👎 am laufenden Titel (#266);
+  `DjService.baueDjMix` = ERKLÄRBARE Regeln (#265): 👍 zuerst, vergessene
+  Favoriten nach vorn (#262), 👎 raus, Rest gemischt — Begründung als Text im
+  DJ-Panel; Offline-Regeln sind der Standard (#270). Tageszeit-Vorschlag-Chip
+  im Klang-Tab (#252) + „Erster Klang heute"-Ritual (#463).
+- **⚙️ Automation & Schutz (K9/K15):** Ablenkungs-Warnung — 5 manuelle Skips
+  in 10 Min → Toast (#216, Engine zählt, View spricht); Nachtruhe-Opt-in —
+  Klang-Start 23–5 Uhr setzt den 30-Min-Sleep automatisch (#361,
+  `music.nachtRuhe`); Akku < 20 % pausiert den Visualizer mit „Trotzdem
+  zeigen" (#357, Battery API); 🛑 Not-Aus in der Grenzen-Seite stoppt
+  Klang+Player+Metronom+Telegram-Polling+Mikro (#375).
+- **🎮 Spiele-Tab (K19, 8. Bereich):** Intro-Quiz — 3-s-Ausschnitt aus der
+  EIGENEN Bibliothek raten, 5 Runden (#452, kein Rippen); Vogel-Quiz aus der
+  eigenen Arten-Tabelle (#461, ehrlich Text statt fremder Samples).
+
 ### Verifiziert
-- `tsc -b` + `oxlint` grün · **Vitest 110/110** (15 Dateien, +41 neue Musik-Tests) ·
-  **E2E `tools/e2e/test-musik-mega.mjs` 39/39** (echter WAV-Import über den
+- `tsc -b` + `oxlint` grün · **Vitest 116/116** (16 Dateien, +47 neue Musik-Tests) ·
+  **E2E `tools/e2e/test-musik-mega.mjs` 47/47** (2-WAV-Import über den
   File-Chooser → IndexedDB → Wiedergabe → Queue → Playlist inkl. Dedupe →
-  Gym-Overlay → Mini-Player global → Reload-Persistenz ohne Autoplay;
-  YouTube-Embed mit Zeitstempel; Telegram gegen gemockte Bot API inkl.
-  getUpdates; Audio-KI mit Fake-Mikro; Metronom+Beat-Tap; Statistik+Hörziel;
-  4 3D-Modi; Grenzen/Löschen) · **Smoke 38 Tabs + 5 Flows grün** · sw.js v153.
+  👍+DJ-Mix mit Begründung → Gym-Overlay → Mini-Player global → Reload-
+  Persistenz ohne Autoplay; YouTube-Embed mit Zeitstempel; Telegram gegen
+  gemockte Bot API inkl. getUpdates; Audio-KI mit Fake-Mikro; Metronom+
+  Beat-Tap; Statistik+Hörziel; Spiele; Not-Aus; 4 3D-Modi; Grenzen/Löschen) ·
+  **Smoke 38 Tabs + 5 Flows grün** · sw.js v154.
 
 ## ⚠️ Für den Nutzer — was RED zum Live-Betrieb braucht
 1. **Spotify:** App im [Spotify Developer Dashboard] anlegen → Client-ID als `VITE_SPOTIFY_CLIENT_ID`

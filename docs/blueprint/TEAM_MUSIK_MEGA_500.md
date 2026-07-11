@@ -25,6 +25,10 @@
 >   179/180/185 (Suche/Sortierung/zuletzt/meist) · K11 275 (Überraschungs-Mix) · K13 302/309/
 >   314/316/317/319 (Statistik-Tab, Monats-Wrapped + PNG, Hörziel) · K10 236/238/239 (Gym-
 >   Modus mit Riesen-Buttons + Boost) · K12 283 (Metronom, Tap-Tempo) · K19 453/454 (Beat-Tap).
+> - **MEGA-Welle 3 ✅:** K11 252/256/257/262/265/266/270 (lokaler DJ: Daumen, erklärbarer
+>   Mix, Tageszeit-Vorschlag) · K9 216 (Ablenkungs-Warnung) · K15 357/361/375 (Akku-Sparmodus,
+>   Nachtruhe, Not-Aus) · K19 452/461/463 (Intro-Quiz aus eigener Bibliothek, Vogel-Quiz,
+>   Erster-Klang-Ritual).
 > - **⛔-Liste (ehrlich):** YouTube-OAuth + Spotify-Login (Betreiber-Keys nötig), Arten-ML-Modell
 >   (Dependency-Entscheid), YouTube-Hintergrund mobil (von YouTube gesperrt — wird NICHT umgangen),
 >   Telegram-Empfang bei geschlossener App (kein Server, kein Webhook).
