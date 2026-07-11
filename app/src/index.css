@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* ============================================================
+/* =====================================================
    BABAT RED — Design-Tokens (ruhig & minimal, siehe VISION.md)
    Dunkel, gedeckte Farben, viel Weißraum, wenige Animationen.
    Inspiration: Linear / Notion.
@@ -1734,6 +1734,15 @@
   list-style: none;
   margin-left: -18px;
 }
+/* neu #10: ==Highlight== · #2 ~~durchgestrichen~~ · nummerierte Listen */
+.markdown .md-mark {
+  background: rgba(251, 191, 36, 0.28);
+  color: inherit; border-radius: 3px; padding: 0 2px;
+}
+.markdown del { opacity: 0.6; }
+.markdown ol { margin: 6px 0 6px 4px; padding-left: 20px; }
+.markdown ol ol, .markdown ul ul, .markdown ol ul, .markdown ul ol { margin: 2px 0; }
+.markdown .md-callout div { line-height: 1.55; }
 
 @media (max-width: 900px) {
   .wissen-grid {
@@ -2560,6 +2569,138 @@ html[data-ecken="eckig"] .red-space-item { border-radius: 6px; }
   .dash-widget.ist-halb { flex-basis: 100%; }
 }
 
+/* ☰ Drag&Drop-Sortierung im Bearbeiten-Modus (500er #3) */
+.dash-widget.wird-gezogen {
+  opacity: 0.5;
+  outline: 2px dashed rgba(148, 163, 184, 0.6);
+  outline-offset: 4px;
+}
+
+/* ◱ Dichte-Modus „kompakt" (500er #5) */
+.dash-widgets.ist-dicht { gap: 10px; }
+.dash-widgets.ist-dicht .dash-widget { font-size: 0.94em; }
+.dash-widgets.ist-dicht .wow-stat,
+.dash-widgets.ist-dicht .wow-card { padding: 12px; }
+
+/* 📁 KlappGruppe — aufgeräumte Gruppen (Apple/Notion-Prinzip) */
+.klapp-gruppe { margin-bottom: 18px; }
+.klapp-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 2px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+.klapp-kopf:hover .klapp-titel { opacity: 1; }
+.klapp-pfeil { opacity: 0.55; font-size: 11px; width: 12px; }
+.klapp-titel { opacity: 0.8; }
+.klapp-anzahl {
+  margin-left: auto;
+  font-size: 10.5;
+  font-weight: 600;
+  opacity: 0.45;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+.klapp-liste { display: flex; flex-direction: column; gap: 6px; }
+.klapp-raster-agenten {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+.klapp-weitere {
+  display: block;
+  margin-top: 8px;
+  padding: 6px 12px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+  color: inherit;
+  font-size: 12px;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.klapp-weitere:hover { opacity: 1; background: rgba(255, 255, 255, 0.06); }
+
+/* 🔌 Netzstatus-Chip im Dashboard-Kopf (500er #18) */
+.wow-netz-chip {
+  margin-left: 10px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+.wow-netz-chip.ist-offline {
+  border-color: rgba(248, 113, 113, 0.6);
+  background: rgba(248, 113, 113, 0.12);
+}
+
+/* 🗓 Datum-Umschalter Deutsch/Kurmancî (500er #2) */
+.wow-datum-toggle {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted rgba(148, 163, 184, 0.6);
+  text-underline-offset: 3px;
+}
+
+/* 📁 Einklappbare Modul-Sektion (500er #30) — Titel als Button im alten Look */
+.red-section-toggle {
+  width: 100%;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.red-section-chevron {
+  margin-left: auto;
+  opacity: 0.55;
+  font-size: 11px;
+}
+
+/* 🔵 „Neu hier?"-Punkt (500er #33) */
+.red-neu-punkt {
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #67e8f9;
+  box-shadow: 0 0 6px rgba(103, 232, 249, 0.8);
+  flex: none;
+}
+
+/* 🧯 Widget-Fehlerkarte (500er #10) */
+.widget-fehlerkarte {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  background: rgba(248, 113, 113, 0.08);
+}
+.widget-fehlerkarte strong { font-size: 13px; }
+.widget-fehlerkarte p { margin: 6px 0 10px; font-size: 12px; opacity: 0.7; }
+
 /* ---------- ⊞ App-Grid-Navigation (RED OS S6) ---------- */
 .red-grid-knopf {
   position: fixed;
@@ -2683,6 +2824,123 @@ html {
   .red-section-item { min-height: 36px; }
 }
 
+/* 500er #488: Fokus-Modus — nur der Inhalt, Chrome ausgeblendet. */
+.red-fokus-knopf {
+  background: transparent; border: 1px solid var(--border-c, rgba(255,255,255,.14));
+  border-radius: 8px; padding: 4px 9px; cursor: pointer; font-size: 15px; line-height: 1;
+  color: inherit; margin-left: 8px;
+}
+.red-os-shell[data-fokus="1"] .red-sidebar,
+.red-os-shell[data-fokus="1"] .red-topbar,
+.red-os-shell[data-fokus="1"] .red-section-sidebar { display: none; }
+.red-os-shell[data-fokus="1"] .red-main-frame { margin: 0; }
+.red-os-shell[data-fokus="1"] .red-workspace { grid-template-columns: minmax(0, 1fr); }
+.red-os-shell[data-fokus="1"] .red-main-content { max-width: 900px; margin: 0 auto; padding-top: 20px; }
+.red-fokus-verlassen {
+  position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 300;
+  background: var(--panel-2, rgba(20,24,34,.9)); color: inherit;
+  border: 1px solid var(--border-c, rgba(255,255,255,.16)); border-radius: 999px;
+  padding: 7px 14px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+  box-shadow: 0 6px 24px rgba(0,0,0,.4);
+}
+
+/* 500er #487: Globales Druck-Stylesheet — jede View druckt sauber:
+ * Navigation/Chrome/Deko weg, nur der Inhalt, schwarz auf weiß. */
+@media print {
+  .red-sidebar, .red-topbar, .red-section-sidebar, .red-mobile-nav,
+  .red-grid-knopf, .red-fokus-knopf, .red-fokus-verlassen, .red-dock,
+  .aurora-bg, .wow-blob, .red-background, .uni-stars, canvas,
+  .red-command-search, .red-collapse, .red-mobile-trigger,
+  [role="status"], .red-nachoben {
+    display: none !important;
+  }
+  .red-os-shell, .red-main-frame, .red-workspace, .red-main-content {
+    display: block !important; margin: 0 !important; padding: 0 !important;
+    background: #fff !important; color: #000 !important; box-shadow: none !important;
+  }
+  .wow-card, .panel { border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; break-inside: avoid; }
+  a { color: #000 !important; text-decoration: underline; }
+  body { background: #fff !important; }
+}
+
+/* 🔄 SW-Update-Banner (500er #448): dezent unten, sichtbar aber nicht aufdringlich. */
+#red-sw-update {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 4000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px 10px 16px;
+  border-radius: 14px;
+  background: rgba(24, 26, 34, 0.94);
+  color: #f4f5fa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  font-size: 14px;
+  animation: red-sw-auf 0.28s ease;
+}
+@keyframes red-sw-auf {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+#red-sw-update .red-sw-laden {
+  background: var(--accent-c, #6ea8fe);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#red-sw-update .red-sw-x {
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 4px 6px;
+}
+#red-sw-update .red-sw-x:hover { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  #red-sw-update { animation: none; }
+}
+
+/* 🖼 Explorer Bild-Modus — Hotspot-Puls (500er/Nutzer-Auftrag echte Bilder). */
+@keyframes bildpuls {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255,255,255,0.10), 0 2px 8px rgba(0,0,0,0.5); }
+  50% { box-shadow: 0 0 0 7px rgba(255,255,255,0.04), 0 2px 10px rgba(0,0,0,0.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-e2e="bild-hotspot"] { animation: none !important; }
+}
+
+/* 🎧 Globaler Mini-Player (Team Musik #1) — schwebt über allem, mobil über
+ * der Bottom-Leiste. Klang läuft in der Sound Engine weiter (Modul-Wechsel). */
+.red-mini-player {
+  position: fixed;
+  right: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(10, 12, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+@media (max-width: 760px) {
+  .red-mini-player { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+}
 /* ============================================================
  * RED Atlas — 3D-Welt-Globus + Land-Detail (Welt-Ausbau)
  * ============================================================ */
@@ -2893,3 +3151,74 @@ html {
 /* Atlas Basel-Karte — Umsteige-Knoten-Namen (W15) */
 .atlas-gl-station-name { font-size: 10px; font-weight: 700; color: #fff; white-space: nowrap; pointer-events: none;
   text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.9); }
+/* neu #37: Skip-Link — nur bei Tastatur-Fokus sichtbar, sonst versteckt. */
+.red-skip-link {
+  position: fixed; top: -60px; left: 12px; z-index: 400;
+  background: var(--accent-c, #d62976); color: #fff; padding: 8px 16px;
+  border-radius: 0 0 8px 8px; font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: top 0.15s ease;
+}
+.red-skip-link:focus { top: 0; outline: 2px solid #fff; }
+
+/* 🖼 Explorer Bild-Modus — Leben in der Szene (RED_TOOLS_100 Welle 1). */
+@media (prefers-reduced-motion: no-preference) {
+  .red-bild-illu { animation: redBildFloat 6.5s ease-in-out infinite; }
+  [data-e2e="bild-szene"] .bu-horizon { animation: redBuPulse 5s ease-in-out infinite; transform-origin: 200px 150px; }
+}
+@keyframes redBildFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes redBuPulse { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
+
+/* 🌀 Explorer Bild-Modus — Bewegung in den Szenen (RED_TOOLS_100 Welle 2). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-e2e="bild-szene"] .red-spin { animation: redSpin 6s linear infinite; }
+  [data-e2e="bild-szene"] .red-spin-r { animation: redSpin 5s linear infinite reverse; }
+  [data-e2e="bild-szene"] .red-spin-fast { animation: redSpin 1.4s linear infinite; }
+  [data-e2e="bild-szene"] .red-blink { animation: redBlink 1.8s ease-in-out infinite; }
+  [data-e2e="bild-szene"] .red-drift { transform-box: view-box; animation: redDrift 9s ease-in-out infinite alternate; }
+}
+@keyframes redSpin { to { transform: rotate(360deg); } }
+@keyframes redBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes redDrift { from { transform: translateX(-6px); } to { transform: translateX(10px); } }
+
+/* 🌫 Explorer Bild-Modus — weitere Bewegung (RED_TOOLS_100 Welle 4). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-e2e="bild-szene"] .red-bubble { transform-box: view-box; animation: redBubble 3.2s ease-in infinite; }
+  [data-e2e="bild-szene"] .red-bubble2 { transform-box: view-box; animation: redBubble 3.2s ease-in 1.1s infinite; }
+  [data-e2e="bild-szene"] .red-bubble3 { transform-box: view-box; animation: redBubble 3.2s ease-in 2.1s infinite; }
+  [data-e2e="bild-szene"] .red-smoke { transform-box: view-box; animation: redSmoke 4.5s ease-out infinite; }
+  [data-e2e="bild-szene"] .red-smoke2 { transform-box: view-box; animation: redSmoke 4.5s ease-out 1.5s infinite; }
+  [data-e2e="bild-szene"] .red-smoke3 { transform-box: view-box; animation: redSmoke 4.5s ease-out 3s infinite; }
+  [data-e2e="bild-szene"] .red-puff { transform-box: view-box; animation: redPuff 2.6s ease-out infinite; }
+  [data-e2e="bild-szene"] .red-puff2 { transform-box: view-box; animation: redPuff 2.6s ease-out 1.3s infinite; }
+}
+@keyframes redBubble { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.85; } 100% { transform: translateY(-26px); opacity: 0; } }
+@keyframes redSmoke { 0% { transform: translateY(0) scale(0.7); opacity: 0; } 25% { opacity: 0.55; } 100% { transform: translateY(-26px) scale(1.3); opacity: 0; } }
+@keyframes redPuff { 0% { transform: translateX(0) scale(0.6); opacity: 0; } 30% { opacity: 0.5; } 100% { transform: translateX(-22px) scale(1.2); opacity: 0; } }
+
+/* 🏗 Explorer Bild-Modus — Schaukeln & Puls (RED_TOOLS_100 Welle 5). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-e2e="bild-szene"] .red-swing { transform-box: view-box; animation: redSwing 3.6s ease-in-out infinite; }
+  [data-e2e="bild-szene"] .red-breathe { animation: redBreathe 3s ease-in-out infinite; }
+  [data-e2e="bild-szene"] .red-treffer { animation: redTreffer 1s ease-in-out infinite; }
+}
+@keyframes redSwing { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes redBreathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes redTreffer { 0%, 100% { box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0,0,0,0.5); } 50% { box-shadow: 0 0 0 8px rgba(255,255,255,0.5), 0 2px 8px rgba(0,0,0,0.5); } }
+
+/* 🖼 Explorer Bild-Modus — Szene-Fade-in beim Laden (RED_TOOLS_100 Welle 6). */
+@media (prefers-reduced-motion: no-preference) {
+  .red-bild-fadein { animation: redBildFadein 0.5s ease-out; }
+}
+@keyframes redBildFadein { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ♿ Explorer Bild-Modus — Tastatur-Fokusring an Hotspots (RED_TOOLS_100 Welle 10). */
+[data-e2e="bild-hotspot"]:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+[data-e2e="bild-szene"]:focus-visible { outline: 2px solid var(--accent-c, #6ea8fe); outline-offset: 2px; }
+
+/* ♿ Explorer Bild-Modus — Hotspot-Puls reduced-motion-sicher + Touch-Ziele (Welle 12). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-e2e="bild-hotspot"].red-hotspot-puls { animation: bildpuls 2.4s ease-in-out infinite; }
+}
+@media (pointer: coarse) {
+  [data-e2e="bild-hotspot"] { min-width: 28px; min-height: 28px; }
+}

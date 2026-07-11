@@ -7,8 +7,10 @@ import type { SpaceId, TabId } from "./redOsSpaces";
 import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
+import { preloadTab } from "../registry/moduleRegistry";
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
-import { leseFavoriten } from "../settings/favoriten";
+import { leseFavoriten, ordneFavorit } from "../settings/favoriten";
+import { wurdeBesucht } from "./zuletztTabs";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
@@ -20,6 +22,7 @@ import { SpaceHintergrund } from "../components/wow/SpaceHintergrund";
 import { gargantuaAn, signaturAn, useRedLook } from "../settings/redLook";
 import { spieleWechsel } from "../settings/redSound";
 import { useSpaceMedien } from "../settings/spaceMedia";
+import { MiniPlayer } from "../apps/home/music/components/MiniPlayer";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -30,6 +33,16 @@ type RedOsShellProps = {
 };
 
 const COLLAPSE_KEY = "redOs.sidebarCollapsed";
+const SEKTION_KEY = "redOs.sektionZu";
+
+function leseSektionZu(): Record<string, boolean> {
+  try {
+    const roh = JSON.parse(localStorage.getItem(SEKTION_KEY) ?? "{}");
+    return roh && typeof roh === "object" ? roh : {};
+  } catch {
+    return {};
+  }
+}
 
 export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, children }: RedOsShellProps) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === "1");
@@ -70,7 +83,27 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     return () => { window.removeEventListener("red-module-flags", f); window.removeEventListener("red-immersion", f); window.removeEventListener("red-favoriten", f); };
   }, []);
   const [gridOpen, setGridOpen] = useState(false);
+  // 📁 Einklappbare Modul-Sektion je Domäne (500er #30), Zustand gemerkt.
+  const [sektionZu, setSektionZu] = useState<Record<string, boolean>>(() => leseSektionZu());
+  // ⭐ Favoriten-Drag (500er #37).
+  const [dragFav, setDragFav] = useState<TabId | null>(null);
+  const [fokus, setFokus] = useState(false); // 500er #488: Fokus-Modus (nur Inhalt)
   const [db, update] = useDB();
+
+  // Scout S-193: Fällig-Summe aufs installierte PWA-Icon (Badging API).
+  // Feature-Detection — Browser ohne Unterstützung ignorieren das still.
+  useEffect(() => {
+    const summe = Object.values(alleTabsMitMeta()).reduce((s, m) => s + (m?.badge?.(db) ?? 0), 0);
+    const nav = navigator as Navigator & {
+      setAppBadge?: (n?: number) => Promise<void>;
+      clearAppBadge?: () => Promise<void>;
+    };
+    try {
+      if (summe > 0) void nav.setAppBadge?.(summe).catch(() => {});
+      else void nav.clearAppBadge?.().catch(() => {});
+    } catch { /* nicht unterstützt */ }
+  }, [db]);
+
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
   const space = getSpace(activeSpace); // Visuals: Akzent/Signatur/Hintergrund
@@ -98,6 +131,15 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         setMobileOpen(false);
         setProfileOpen(false);
         setGridOpen(false);
+        setFokus(false);
+      }
+      // ⏪ Tab-Verlauf (500er #36): der Hash-Router schreibt History-Einträge —
+      // Alt+←/→ läuft deshalb einfach über die Browser-History.
+      if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        event.preventDefault();
+        if (event.key === "ArrowLeft") history.back();
+        else history.forward();
+        return;
       }
     };
 
@@ -109,8 +151,22 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
 
   return (
-    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle}>
-      <RedBoot anAus={!reduceMotion && look.anim !== "off"} />
+    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined}>
+      {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
+      <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
+      <RedBoot anAus={!reduceMotion && look.anim !== "off"} name={db.profil.name}
+        teaser={(() => {
+          // 500er #485: Tagesziel-Teaser — heute anstehende Termine + offene Aufgaben
+          const h = new Date();
+          const isoHeute = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`;
+          const termine = (db.kalender ?? []).filter((t) => t.date === isoHeute).length;
+          const offen = (db.todos ?? []).filter((t) => !t.done).length;
+          const teile = [
+            termine > 0 ? `${termine} Termin${termine === 1 ? "" : "e"}` : "",
+            offen > 0 ? `${offen} offene Aufgabe${offen === 1 ? "" : "n"}` : "",
+          ].filter(Boolean);
+          return teile.length ? `Heute: ${teile.join(" · ")}` : "";
+        })()} />
       <ParallaxTiefe />
       {medium ? (
         <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
@@ -210,48 +266,77 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             {t("shell.suche", "Search RED OS")}
             <kbd>Ctrl K</kbd>
           </button>
+          {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
+          <button className="red-fokus-knopf" onClick={() => setFokus(true)}
+            aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)">◱</button>
         </header>
 
         <div className="red-workspace">
           <nav className="red-section-sidebar" aria-label={`${domain.label} Navigation`}>
-            <div className="red-section-title">
+            <button
+              type="button"
+              className="red-section-title red-section-toggle"
+              aria-expanded={!sektionZu[domain.id]}
+              title={sektionZu[domain.id] ? "Sektion ausklappen" : "Sektion einklappen"}
+              onClick={() => {
+                const neu = { ...sektionZu, [domain.id]: !sektionZu[domain.id] };
+                setSektionZu(neu);
+                try { localStorage.setItem(SEKTION_KEY, JSON.stringify(neu)); } catch { /* egal */ }
+              }}
+            >
               <span>{domain.icon}</span>
               <strong>{domain.shortLabel}</strong>
-            </div>
+              <span className="red-section-chevron" aria-hidden="true">{sektionZu[domain.id] ? "▸" : "▾"}</span>
+            </button>
             {leseFavoriten().length > 0 && (
               <div style={{ display: "flex", gap: 4, flexWrap: "wrap", padding: "2px 4px 8px" }} aria-label="Favoriten">
                 {leseFavoriten().map((tab) => {
                   const meta = alleTabsMitMeta()[tab];
                   return meta ? (
-                    <button key={tab} title={meta.label} aria-label={meta.label} onClick={() => onNavigate(tab)}
-                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "3px 7px", cursor: "pointer", fontSize: 13, color: "inherit" }}>
+                    <button key={tab} title={`${meta.label} — zum Sortieren ziehen`} aria-label={meta.label} onClick={() => onNavigate(tab)}
+                      draggable
+                      onDragStart={() => setDragFav(tab)}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragFav && dragFav !== tab) ordneFavorit(dragFav, tab);
+                        setDragFav(null);
+                      }}
+                      onDragEnd={() => setDragFav(null)}
+                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "3px 7px", cursor: "pointer", fontSize: 13, color: "inherit", opacity: dragFav === tab ? 0.4 : 1 }}>
                       {meta.icon}
                     </button>
                   ) : null;
                 })}
               </div>
             )}
-            {domain.module.filter((item) => modulSichtbar(item.tab) && !item.versteckt).map((item) => {
+            {!sektionZu[domain.id] && domain.module.filter((item) => modulSichtbar(item.tab) && !item.versteckt).map((item) => {
               const anz = item.badge?.(db) ?? 0; // LX-016: Fällig-Zähler
+              const neuHier = item.tab !== activeTab && !wurdeBesucht(item.tab); // 500er #33
               return (
                 <button
                   key={item.tab}
                   className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
                   aria-current={item.tab === activeTab ? "page" : undefined}
                   onClick={() => onNavigate(item.tab)}
-                  title={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
+                  onMouseEnter={() => preloadTab(item.tab)}
+                  onFocus={() => preloadTab(item.tab)}
+                  title={anz > 0 ? `${item.label} — ${anz} fällig` : neuHier ? `${item.label} — noch nie geöffnet` : item.label}
                 >
                   <span>{item.icon}</span>
                   <strong>{immersionsTabLabel(item.tab, item.label)}</strong>
-                  {anz > 0 && (
+                  {anz > 0 ? (
                     <span data-e2e="nav-badge" style={{ marginLeft: "auto", fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "rgba(244,114,182,0.25)", color: "#f9a8d4" }}>{anz}</span>
-                  )}
+                  ) : neuHier ? (
+                    <span className="red-neu-punkt" data-e2e="neu-punkt" aria-hidden="true" />
+                  ) : null}
                 </button>
               );
             })}
           </nav>
 
           <motion.main
+            id="red-hauptinhalt" tabIndex={-1}
             className="red-main-content"
             key={`${activeSpace}-${activeTab}`}
             initial={reduceMotion || look.anim === "off" || !look.effekte.uebergang ? false : { opacity: 0, y: 10 }}
@@ -272,6 +357,13 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </motion.main>
         </div>
       </section>
+      {/* 🎧 Globaler Mini-Player (Team Musik #1) — nur sichtbar, wenn ein Klang läuft */}
+      <MiniPlayer />
+      {/* 500er #488: Fokus-Modus verlassen */}
+      {fokus && (
+        <button className="red-fokus-verlassen" onClick={() => setFokus(false)}
+          aria-label="Fokus-Modus verlassen" title="Fokus-Modus verlassen (Esc)">◲ Fokus aus</button>
+      )}
       {look.nav === "grid" && (
         <>
           <button
@@ -365,7 +457,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
  * „Animation aus" oder reduced-motion erscheint er gar nicht.
  * Merker in sessionStorage → nur einmal pro Sitzung, nie beim
  * Navigieren. Reines CSS (red-boot-* in index.css). */
-function RedBoot({ anAus }: { anAus: boolean }) {
+function RedBoot({ anAus, name, teaser }: { anAus: boolean; name?: string; teaser?: string }) {
   const [sichtbar, setSichtbar] = useState(
     () => anAus && sessionStorage.getItem("redOs.booted") !== "1",
   );
@@ -385,7 +477,15 @@ function RedBoot({ anAus }: { anAus: boolean }) {
         <span className="red-boot-logo">R</span>
       </div>
       <strong>RED OS</strong>
-      <small>Dein persönliches Betriebssystem wird gestartet …</small>
+      {/* 500er #485: persönlicher Boot — Begrüßung nach Tageszeit + Tagesziel-Teaser */}
+      <small data-e2e="boot-gruss">
+        {(() => {
+          const h = new Date().getHours();
+          const gruss = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 18 ? "Hallo" : "Guten Abend";
+          return name && name !== "Ich" ? `${gruss}, ${name}!` : `${gruss}!`;
+        })()}
+        {teaser ? <><br />{teaser}</> : <><br />Dein persönliches Betriebssystem startet …</>}
+      </small>
     </div>
   );
 }

@@ -12,9 +12,37 @@ import { listeSnapshots, stelleSnapshotWiederHer, type AutoSnapshot } from "../s
  * der Master-Key ist NIE in der DB) und merkt settings.lastBackup.
  * ============================================================ */
 
+/* 🧪 Restore-Probe (500er #427): liest eine Backup-Datei und fasst den
+ * Inhalt zusammen — OHNE etwas wiederherzustellen. */
+type Probe = { ok: boolean; text: string };
+
+function pruefeBackup(rohtext: string): Probe {
+  try {
+    const p = JSON.parse(rohtext);
+    const kern = p?.db ?? p; // schemaVersion-Umschlag ODER nackte DB
+    if (!kern || typeof kern !== "object" || !kern.settings || !kern.profil) {
+      return { ok: false, text: "❌ Keine gültige BABAT-RED-Sicherung (db/settings/profil fehlen)." };
+    }
+    const teile = [
+      `🧠 ${kern.redOs?.notizen?.length ?? 0} Notizen`,
+      `🃏 ${kern.flashcards?.length ?? 0} Karten`,
+      `💰 ${kern.finanzen?.eintraege?.length ?? 0} Buchungen`,
+      `📅 ${kern.kalender?.length ?? 0} Termine`,
+      `🔐 ${kern.passwoerter?.length ?? 0} Tresor-Einträge (chiffriert)`,
+    ];
+    const kopf = p?.schemaVersion ? `Schema v${p.schemaVersion}${p.exportiert ? `, exportiert ${String(p.exportiert).slice(0, 16).replace("T", " ")}` : ""}` : "älteres Format (ohne Schema-Umschlag)";
+    return { ok: true, text: `✅ Gültig — ${kopf} · ${teile.join(" · ")}` };
+  } catch {
+    return { ok: false, text: "❌ Datei ist kein lesbares JSON." };
+  }
+}
+
 export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) {
   const [db, update] = useDB();
   const [snaps, setSnaps] = useState<Omit<AutoSnapshot, "daten">[]>([]);
+  const [probe, setProbe] = useState<Probe | null>(null);
+  // 🏷 500er #444: frei benennbarer Gerätename (fließt in Backup-Dateinamen).
+  const [geraet, setGeraet] = useState(() => localStorage.getItem("redOs.geraetName") ?? "");
   useEffect(() => { void listeSnapshots().then(setSnaps); }, []);
   const letztes = db.settings.lastBackup;
   const tage = letztes ? Math.floor((Date.now() - Date.parse(letztes)) / 86_400_000) : null;
@@ -47,7 +75,31 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         <button className="wow-btn" onClick={backupJetzt}>⬇️ JSON-Backup jetzt</button>
         <button className="wow-btn" onClick={() => onNavigate("einstellungen")}>☁️ Cloud-Einstellungen</button>
+        {/* 🧪 500er #427: Backup-Datei testen — nur lesen, nichts wiederherstellen */}
+        <label className="wow-btn" style={{ cursor: "pointer" }}>
+          🧪 Backup testen
+          <input
+            type="file"
+            accept="application/json,.json"
+            style={{ display: "none" }}
+            aria-label="Backup-Datei zum Testen wählen"
+            onChange={(e) => {
+              const datei = e.target.files?.[0];
+              e.target.value = "";
+              if (!datei) return;
+              const leser = new FileReader();
+              leser.onload = () => setProbe(pruefeBackup(String(leser.result ?? "")));
+              leser.onerror = () => setProbe({ ok: false, text: "❌ Datei konnte nicht gelesen werden." });
+              leser.readAsText(datei);
+            }}
+          />
+        </label>
       </div>
+      {probe && (
+        <div data-e2e="backup-probe" style={{ fontSize: 11.5, marginTop: 6, color: probe.ok ? "#34d399" : "#fb7185" }}>
+          {probe.text}
+        </div>
+      )}
       {/* 500er #429: die letzten Exporte auf einen Blick */}
       {exportVerlauf.length > 0 && (
         <div style={{ fontSize: 10.5, opacity: 0.55, marginTop: 6 }} data-e2e="export-verlauf">
@@ -61,15 +113,31 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
             {snaps.slice(0, 7).map((sn) => (
               <button key={sn.datum} className="wow-chip" style={{ fontSize: 10 }}
                 aria-label={`Wiederherstellen ${sn.datum}`}
+                title={`Stand ${sn.datum} · ${((sn.bytes ?? 0) / 1024).toFixed(0)} KB`} /* 500er #407 */
                 onClick={async () => {
                   if (!confirm(`Daten auf den Stand vom ${sn.datum} zurücksetzen? Der aktuelle Stand wird vorher gesichert. Die App lädt danach neu.`)) return;
                   const ok = await stelleSnapshotWiederHer(sn.datum);
                   if (ok) window.location.reload();
-                }}>{sn.datum.slice(5)}</button>
+                }}>{sn.datum.slice(5)} · {((sn.bytes ?? 0) / 1024).toFixed(0)} KB</button>
             ))}
           </div>
         </div>
       )}
+      {/* 🏷 500er #444: Gerätename für Backup-Dateinamen */}
+      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, fontSize: 11 }}>
+        <span style={{ opacity: 0.55 }}>🏷 Gerätename:</span>
+        <input
+          value={geraet}
+          aria-label="Gerätename für Backups"
+          placeholder="z. B. laptop, handy"
+          onChange={(e) => {
+            setGeraet(e.target.value);
+            try { localStorage.setItem("redOs.geraetName", e.target.value); } catch { /* egal */ }
+          }}
+          style={{ fontSize: 11, padding: "2px 8px", width: 140 }}
+        />
+        <span style={{ opacity: 0.4 }}>→ steht im Backup-Dateinamen</span>
+      </div>
       <div style={{ fontSize: 10.5, opacity: 0.45, marginTop: 6 }}>
         Tresor-Einträge bleiben im Backup verschlüsselt; der Master-Schlüssel ist nie enthalten.
       </div>

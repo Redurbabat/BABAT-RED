@@ -1,0 +1,278 @@
+import { useEffect, useState } from "react";
+import { useDB } from "../../../hooks/useDB";
+import type { TabId } from "../../../app/redOsSpaces";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { leseMusic, setzeLautstaerkeDb, setzeKlangDb, setzeAutoPauseKarten, setzeNachtLeiser, nachtFaktor } from "./services/MusicService";
+import {
+  KLANGWELTEN, spiele, pausiere, weiter, stoppe, setzeSleep, setzeLautstaerke, starteZyklus,
+  subscribe, type SoundStatus, type KlangId,
+} from "./services/SoundEngine";
+import { fokusMinutenHeute, musikStreak, fokusWoche, verbucheKlangStart, baueHoerAnalyse, klangVerlauf } from "./services/FokusStatistik";
+import { SoundVisualizer } from "./components/SoundVisualizer";
+import { PulsAmbient } from "./components/PulsAmbient";
+import { QuellenKarten } from "./components/QuellenKarten";
+import { GestenPanel } from "./components/GestenPanel";
+
+const AKZENT = "#1ed760"; // eigenes RED-Grün (nahe Spotify, aber eigenständig)
+
+/* ============================================================
+ * 🎵 RED Musik — Welle 1 der 100er-Liste: der SPIELENDE lokale Kern.
+ * Klangwelten (#43, lokal synthetisiert = lizenzfrei), Visualizer (#56/#57),
+ * globaler Mini-Player (#1), Lautstärke (#3), Sleep-Timer (#9, Ausblenden #47),
+ * Space=Play (#10), Lern-Modus (#41), Auto-Pause bei Karteikarten-Frage (#42),
+ * Fokus-Statistik (#51) + Musik-Streak (#55), Media Session (#92).
+ * Spotify/YouTube (Block 2/3) docken später an DENSELBEN Player an.
+ * ============================================================ */
+export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
+  const [db, update] = useDB();
+  const m = leseMusic(db);
+  const [s, setS] = useState<SoundStatus | null>(null);
+  useEffect(() => subscribe(setS), []);
+
+  // Persistierte Lautstärke beim ersten Öffnen an die Engine geben.
+  useEffect(() => {
+    if (typeof m.lautstaerke === "number") setzeLautstaerke(m.lautstaerke / 100);
+    // bewusst nur beim Mount — danach steuert der Slider beide Seiten.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // #10: Space = Play/Pause (nur wenn kein Eingabefeld fokussiert ist).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space") return;
+      const t = e.target as HTMLElement | null;
+      if (t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
+      const st = s;
+      if (!st?.klang) return;
+      e.preventDefault();
+      if (st.spielt) pausiere(); else weiter();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [s]);
+
+  const starteKlang = (id: KlangId) => {
+    spiele(id);
+    // #88: abends leiser starten (Opt-in) — wirkt nur auf die Engine, der
+    // gemerkte Slider-Wert bleibt unverändert.
+    if (m.nachtLeiser) {
+      const f = nachtFaktor(new Date().getHours());
+      if (f < 1) { setzeLautstaerke(((typeof m.lautstaerke === "number" ? m.lautstaerke : 60) / 100) * f); showToast("🌙 Nacht: leiser gestartet"); }
+    }
+    update(setzeKlangDb(id));
+    update(verbucheKlangStart(id)); // #83/#15: Höranalyse + Verlauf
+  };
+
+  // #41 Lern-Modus: Klang + Timer zusammen; am Ende blendet die Musik aus (#47 = Signal).
+  // #46: optional mit Stille-Pausen (Arbeit mit Klang → Pause in Stille → nächste Runde).
+  const [lernMin, setLernMin] = useState(25);
+  const [mitPausen, setMitPausen] = useState(false);
+  // #69 Minimal-Modus: nur Klangwelten + Visualizer (gemerkt, geräte-lokal)
+  const [minimal, setMinimal] = useState(() => localStorage.getItem("redOs.musikMinimal") === "1");
+  const toggleMinimal = () => {
+    setMinimal((v) => {
+      localStorage.setItem("redOs.musikMinimal", v ? "0" : "1");
+      return !v;
+    });
+  };
+  const starteLernModus = () => {
+    const id = (m.klang as KlangId) || "regen";
+    if (mitPausen) {
+      starteZyklus(id, lernMin, 5, 4);
+      update(setzeKlangDb(id));
+      update(verbucheKlangStart(id));
+      showToast(`📚 Lern-Zyklus: 4 × ${lernMin} Min ${KLANGWELTEN.find((k) => k.id === id)?.name ?? "Klang"} + 5 Min Stille`);
+      return;
+    }
+    starteKlang(id);
+    setzeSleep(lernMin);
+    showToast(`📚 Lern-Modus: ${lernMin} Min ${KLANGWELTEN.find((k) => k.id === id)?.name ?? "Klang"} — Ausblenden ist dein Signal`);
+  };
+
+  const vol = typeof m.lautstaerke === "number" ? m.lautstaerke : 60;
+  const heuteMin = fokusMinutenHeute(db);
+  const streak = musikStreak(db);
+  const woche = fokusWoche(db);
+  const wocheMax = Math.max(1, ...woche.map((w) => w.minuten));
+  // #58: die aktive Klangwelt färbt das Modul (Cover-Farben folgen mit Spotify)
+  const aktiveWelt = KLANGWELTEN.find((k) => k.id === s?.klang);
+  const akzent = aktiveWelt?.farbe ?? AKZENT;
+  const analyse = baueHoerAnalyse(db);
+  const verlauf = klangVerlauf(db);
+  const kName = (id: string) => KLANGWELTEN.find((k) => k.id === id)?.name ?? id;
+  const kIcon = (id: string) => KLANGWELTEN.find((k) => k.id === id)?.icon ?? "🎵";
+
+  return (
+    <div style={{ position: "relative", minHeight: "60vh" }} data-akzent={akzent}>
+      <AuroraBackground accent={akzent} />
+      {s?.klang && <PulsAmbient farbe={akzent} />}
+      <div style={{ position: "relative", maxWidth: 900, margin: "0 auto", padding: "4px 2px 24px" }}>
+        <div style={{ marginBottom: 14, display: "flex", alignItems: "flex-start", gap: 8 }}>
+          <div style={{ flex: 1 }}>
+            <h1 style={{ margin: 0, fontSize: 24 }}>🎵 RED Musik</h1>
+            {!minimal && (
+              <div style={{ fontSize: 12.5, opacity: 0.65 }}>
+                Klangwelten zum Lernen &amp; Arbeiten — lokal erzeugt, sofort spielbar. Spotify &amp; YouTube
+                docken über die offiziellen APIs an (Block 2/3).
+              </div>
+            )}
+          </div>
+          {/* #69 Minimal-Modus: nur Klangwelten + Visualizer */}
+          <button className="wow-chip" data-e2e="minimal-toggle" onClick={toggleMinimal}
+            title="Minimal-Modus: nur Klangwelten + Visualizer"
+            style={{ fontSize: 10.5, background: minimal ? "rgba(30,215,96,.18)" : undefined }}>
+            {minimal ? "⬛ Voll" : "⬜ Minimal"}
+          </button>
+        </div>
+
+        {/* 🎧 Klangwelten (#43) — spielen JETZT, ohne Keys */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
+            <b style={{ fontSize: 13 }}>🎧 Klangwelten</b>
+            <span style={{ fontSize: 10.5, opacity: 0.55 }}>lokal synthetisiert (Web Audio) — lizenzfrei, offline, kein Download</span>
+            {s?.klang && (
+              <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 10.5 }} onClick={() => stoppe()}>⏹ Stopp</button>
+            )}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
+            {KLANGWELTEN.map((k) => {
+              const aktiv = s?.klang === k.id;
+              return (
+                <button key={k.id} className="wow-card" data-klang={k.id} title={k.hinweis}
+                  onClick={() => (aktiv && s?.spielt ? pausiere() : aktiv ? weiter() : starteKlang(k.id))}
+                  style={{
+                    padding: "12px 8px", cursor: "pointer", textAlign: "center", color: "inherit", font: "inherit",
+                    border: aktiv ? `1px solid ${k.farbe}` : "1px solid rgba(255,255,255,.1)",
+                    background: aktiv ? `${k.farbe}1f` : undefined,
+                  }}>
+                  <div style={{ fontSize: 22 }}>{k.icon}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600 }}>{k.name}</div>
+                  <div style={{ fontSize: 10, opacity: 0.6 }}>{aktiv ? (s?.spielt ? "⏸ Pause" : "▶ Weiter") : "▶ Spielen"}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Lautstärke (#3) + Sleep (#9) */}
+          <div style={{ display: "flex", gap: 14, alignItems: "center", marginTop: 12, flexWrap: "wrap" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5 }}>
+              🔊
+              <input type="range" min={0} max={100} value={vol} aria-label="Lautstärke"
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  setzeLautstaerke(v / 100);
+                  update(setzeLautstaerkeDb(v));
+                }} />
+              {vol} %
+            </label>
+            <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11.5 }}>
+              💤 Sleep:
+              {[0, 15, 30, 60].map((min) => (
+                <button key={min} className="wow-chip" style={{ fontSize: 10 }}
+                  onClick={() => { setzeSleep(min); showToast(min ? `💤 stoppt in ${min} Min (blendet aus)` : "Sleep-Timer aus"); }}>
+                  {min === 0 ? "aus" : `${min}m`}
+                </button>
+              ))}
+              {s?.sleepBis && <span style={{ fontSize: 10, opacity: 0.6 }}>bis {new Date(s.sleepBis).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}</span>}
+            </span>
+            <span style={{ fontSize: 10.5, opacity: 0.5 }}>Leertaste = Play/Pause</span>
+          </div>
+        </div>
+
+        {/* 🎇 Visualizer (#56/#57) — nur sinnvoll, wenn etwas spielt */}
+        {s?.klang && <div style={{ marginBottom: 12 }}><SoundVisualizer akzent={akzent} showToast={showToast} /></div>}
+
+        {/* 📚 Lern-Modus (#41/#42) — das Alleinstellungsmerkmal */}
+        {!minimal && <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <b style={{ fontSize: 13 }}>📚 Lern-Modus</b>
+            <span style={{ fontSize: 10.5, opacity: 0.55 }}>Klang + Timer zusammen — am Ende blendet die Musik aus (dein Signal)</span>
+          </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
+            {[25, 45, 90].map((min) => (
+              <button key={min} className="wow-chip" style={{ fontSize: 11, background: lernMin === min ? "rgba(30,215,96,.18)" : undefined }} onClick={() => setLernMin(min)}>
+                {min} Min
+              </button>
+            ))}
+            <button className="wow-btn" data-lernmodus="1" onClick={starteLernModus}>▶ Lern-Modus starten</button>
+            <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => onNavigate("fokus")}>🍅 Fokus-Modul öffnen</button>
+          </div>
+          {s?.zyklus && (
+            <div className="wow-chip" data-e2e="zyklus-anzeige" style={{ marginTop: 8, fontSize: 11 }}>
+              {s.zyklus.phase === "arbeit" ? "🔊 Arbeit" : "🤫 Stille-Pause"} · Runde {s.zyklus.runde}/{s.zyklus.runden} · bis {new Date(s.zyklus.bis).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}
+            </div>
+          )}
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, marginTop: 10, cursor: "pointer" }}>
+            <input type="checkbox" data-e2e="mit-pausen" checked={mitPausen} onChange={(e) => setMitPausen(e.target.checked)} />
+            🤫 Mit Stille-Pausen (4 Runden à {lernMin} Min Klang + 5 Min Stille) — Pausen festigen das Gelernte
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, marginTop: 6, cursor: "pointer" }}>
+            <input type="checkbox" checked={m.autoPauseKarten !== false} onChange={(e) => update(setzeAutoPauseKarten(e.target.checked))} />
+            🃏 Musik pausiert automatisch bei der Karteikarten-Frage (Recall) — aktives Erinnern in Stille
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, marginTop: 6, cursor: "pointer" }}>
+            <input type="checkbox" data-e2e="nacht-leiser" checked={!!m.nachtLeiser} onChange={(e) => update(setzeNachtLeiser(e.target.checked))} />
+            🌙 Abends automatisch leiser starten (21–7 Uhr: 70 % der Lautstärke)
+          </label>
+        </div>}
+
+        {/* 🖐 Freihand-Steuerung (Teil B, Gesten-W1) */}
+        {!minimal && <GestenPanel showToast={showToast} />}
+
+        {/* 📊 Fokus-Statistik (#51) + Streak (#55) */}
+        {!minimal && <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+            <b style={{ fontSize: 13 }}>📊 Fokus mit Musik</b>
+            <span className="wow-chip" style={{ fontSize: 11 }} data-fokus-heute={heuteMin}>heute {heuteMin} Min</span>
+            <span className="wow-chip" style={{ fontSize: 11 }}>🔥 Streak {streak} Tag{streak === 1 ? "" : "e"}</span>
+            <span style={{ display: "flex", gap: 3, alignItems: "flex-end", marginLeft: "auto", height: 26 }} aria-label="Letzte 7 Tage">
+              {woche.map((w) => (
+                <span key={w.datum} title={`${w.datum}: ${w.minuten} Min`}
+                  style={{ width: 9, height: Math.max(3, (w.minuten / wocheMax) * 26), background: akzent, opacity: w.minuten ? 0.85 : 0.2, borderRadius: 2 }} />
+              ))}
+            </span>
+          </div>
+        </div>}
+
+        {/* 🎧 Höranalyse (#83) + „Gerade eben gespielt" (#15) — rein abgeleitet */}
+        {!minimal && (analyse.startsGesamt > 0 || verlauf.length > 0) && (
+          <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="hoeranalyse">
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: verlauf.length ? 8 : 0 }}>
+              <b style={{ fontSize: 13 }}>🎧 Deine Höranalyse</b>
+              {analyse.lieblingsKlang && (
+                <span className="wow-chip" style={{ fontSize: 11 }} data-e2e="lieblings-klang">
+                  ❤️ Lieblings-Klang: {kIcon(analyse.lieblingsKlang)} {kName(analyse.lieblingsKlang)}
+                </span>
+              )}
+              <span className="wow-chip" style={{ fontSize: 11 }}>▶ {analyse.startsGesamt} Starts</span>
+              <span className="wow-chip" style={{ fontSize: 11 }}>⏱ {analyse.minutenGesamt} Min gesamt</span>
+              {analyse.besterTag && (
+                <span className="wow-chip" style={{ fontSize: 11 }} title={analyse.besterTag.datum}>
+                  🏆 Bester Tag: {analyse.besterTag.minuten} Min
+                </span>
+              )}
+            </div>
+            {verlauf.length > 0 && (
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                <span style={{ fontSize: 10.5, opacity: 0.55 }}>Gerade eben:</span>
+                {verlauf.slice(0, 5).map((v, i) => (
+                  <span key={i} className="wow-chip" style={{ fontSize: 10.5, opacity: 0.85 }}>
+                    {kIcon(v.klang)} {kName(v.klang)} · {new Date(v.zeit).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 🔗 Externe Quellen (Block 1 — Login/Playback folgen in Block 2/3) */}
+        {!minimal && <QuellenKarten db={db} update={update} showToast={showToast} akzent={AKZENT} />}
+
+        <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 8 }}>
+          Klangwelten: im Browser erzeugt (keine Samples, keine Lizenzfrage) · Spotify/YouTube: nur offizielle APIs,
+          Tokens bleiben lokal · Vollwiedergabe bei Spotify braucht Premium (API-Vorgabe).
+        </div>
+      </div>
+    </div>
+  );
+}

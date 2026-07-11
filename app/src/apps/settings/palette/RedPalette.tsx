@@ -37,11 +37,17 @@ export function RedPalette({ showToast, onNavigate }: {
 
         <div className="wow-card" style={{ padding: 16, marginBottom: 14 }}>
           <div style={{ fontWeight: 700, marginBottom: 10 }}>Fertige Paletten</div>
+          <div style={{ fontSize: 11.5, opacity: 0.55, marginBottom: 8 }}>👆 Drüberfahren zeigt die Farben live — erst Klick speichert.</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
             {PALETTEN.map((pal) => {
               const aktiv = aktuell && aktuell.accent === pal.p.accent && aktuell.accent2 === pal.p.accent2;
               return (
                 <button key={pal.id} onClick={() => waehle(pal.p)}
+                  // 500er #476: Live-Vorschau beim Hover/Fokus — beim Verlassen zurück zum gespeicherten Stand
+                  onMouseEnter={() => wendePaletteAn(pal.p)}
+                  onMouseLeave={() => wendePaletteAn(aktuell ?? null)}
+                  onFocus={() => wendePaletteAn(pal.p)}
+                  onBlur={() => wendePaletteAn(aktuell ?? null)}
                   style={{ padding: 12, borderRadius: 12, cursor: "pointer", textAlign: "left",
                     border: aktiv ? `2px solid ${pal.p.accent}` : "1px solid var(--panel-2)", background: "transparent" }}>
                   <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>

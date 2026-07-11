@@ -41,11 +41,15 @@ const KontakteView = lazy(() => import("../apps/projects/kontakte/components/Kon
 const NotfallView = lazy(() => import("../apps/health/notfall/components/NotfallView").then((m) => ({ default: m.NotfallView })));
 const TagebuchView = lazy(() => import("../apps/projects/tagebuch/components/TagebuchView").then((m) => ({ default: m.TagebuchView })));
 const DokumenteView = lazy(() => import("../apps/documents/dokumente/components/DokumenteView").then((m) => ({ default: m.DokumenteView })));
-const FlashcardsView = lazy(() => import("../apps/learning/flashcards/components/FlashcardsView").then((m) => ({ default: m.FlashcardsView })));
+// 500er #458: Import-Faktoren der schwersten Chunks separat — für Route-Preload
+// (Hover über die Nav lädt den Chunk vor). import() ist idempotent/gecacht.
+const ladeFlashcards = () => import("../apps/learning/flashcards/components/FlashcardsView");
+const FlashcardsView = lazy(() => ladeFlashcards().then((m) => ({ default: m.FlashcardsView })));
 const RezepteView = lazy(() => import("../apps/projects/rezepte/components/RezepteView").then((m) => ({ default: m.RezepteView })));
 const AutoView = lazy(() => import("../apps/projects/auto/components/AutoView").then((m) => ({ default: m.AutoView })));
 const ErinnerungenView = lazy(() => import("../apps/projects/erinnerungen/components/ErinnerungenView").then((m) => ({ default: m.ErinnerungenView })));
-const KalenderView = lazy(() => import("../apps/projects/kalender/components/KalenderView").then((m) => ({ default: m.KalenderView })));
+const ladeKalender = () => import("../apps/projects/kalender/components/KalenderView");
+const KalenderView = lazy(() => ladeKalender().then((m) => ({ default: m.KalenderView })));
 const BaustelleView = lazy(() => import("../apps/projects/baustelle/components/BaustelleView").then((m) => ({ default: m.BaustelleView })));
 const GesundheitView = lazy(() => import("../apps/health/gesundheit/components/GesundheitView").then((m) => ({ default: m.GesundheitView })));
 const SchuleView = lazy(() => import("../apps/learning/schule/components/SchuleView").then((m) => ({ default: m.SchuleView })));
@@ -55,7 +59,8 @@ const StatistikView = lazy(() => import("../apps/home/statistik/components/Stati
 const WissenView = lazy(() => import("../apps/brain/wissen/components/WissenView").then((m) => ({ default: m.WissenView })));
 const LernenView = lazy(() => import("../apps/learning/lernen/components/LernenView").then((m) => ({ default: m.LernenView })));
 const RedAiView = lazy(() => import("../apps/ai/agenten/components/RedAiView").then((m) => ({ default: m.RedAiView })));
-const AtlasPage = lazy(() => import("../apps/home/atlas/components/AtlasPage").then((m) => ({ default: m.AtlasPage })));
+const ladeAtlas = () => import("../apps/home/atlas/components/AtlasPage");
+const AtlasPage = lazy(() => ladeAtlas().then((m) => ({ default: m.AtlasPage })));
 const InvestAiView = lazy(() => import("../apps/finance/investai/components/InvestAiView").then((m) => ({ default: m.InvestAiView })));
 const WowEinstellungen = lazy(() => import("../apps/settings/einstellungen/components/WowEinstellungen").then((m) => ({ default: m.WowEinstellungen })));
 const RedUniverse = lazy(() => import("../apps/universe/universe/RedUniverse").then((m) => ({ default: m.RedUniverse })));
@@ -72,7 +77,8 @@ const RedZeitkapsel = lazy(() => import("../apps/home/zeitkapsel/RedZeitkapsel")
 const RedPruefungsCoach = lazy(() => import("../apps/learning/pruefungscoach/RedPruefungsCoach").then((m) => ({ default: m.RedPruefungsCoach })));
 const RedWochenfilm = lazy(() => import("../apps/home/wochenfilm/RedWochenfilm").then((m) => ({ default: m.RedWochenfilm })));
 const RedEcosystem = lazy(() => import("../apps/settings/ecosystem/components/RedEcosystem").then((m) => ({ default: m.RedEcosystem })));
-const LexisView = lazy(() => import("../apps/learning/lexis/components/LexisView").then((m) => ({ default: m.LexisView })));
+const ladeLexis = () => import("../apps/learning/lexis/components/LexisView");
+const LexisView = lazy(() => ladeLexis().then((m) => ({ default: m.LexisView })));
 const RedRecall = lazy(() => import("../apps/learning/recall/RedRecall").then((m) => ({ default: m.RedRecall })));
 const RedExam = lazy(() => import("../apps/learning/exam/RedExam").then((m) => ({ default: m.RedExam })));
 const RedPath = lazy(() => import("../apps/learning/path/RedPath").then((m) => ({ default: m.RedPath })));
@@ -145,6 +151,8 @@ const RedChallenges = lazy(() => import("../apps/learning/challenges/RedChalleng
 const RedLifeGps = lazy(() => import("../apps/home/lifegps/RedLifeGps").then((m) => ({ default: m.RedLifeGps })));
 const RedLexisStatistik = lazy(() => import("../apps/learning/lexisstats/RedLexisStatistik").then((m) => ({ default: m.RedLexisStatistik })));
 const RedLexisGraph = lazy(() => import("../apps/learning/lexisgraph/RedLexisGraph").then((m) => ({ default: m.RedLexisGraph })));
+const SchaltSimView = lazy(() => import("../apps/learning/schaltsim/SchaltSimView").then((m) => ({ default: m.SchaltSimView })));
+const VoltArena = lazy(() => import("../apps/learning/voltarena/VoltArena").then((m) => ({ default: m.VoltArena })));
 const RedFehlerLog = lazy(() => import("../apps/settings/fehlerlog/RedFehlerLog").then((m) => ({ default: m.RedFehlerLog })));
 const RedPrompts = lazy(() => import("../apps/ai/prompts/RedPrompts").then((m) => ({ default: m.RedPrompts })));
 const RedNotizVersionen = lazy(() => import("../apps/brain/versionen/RedNotizVersionen").then((m) => ({ default: m.RedNotizVersionen })));
@@ -168,6 +176,7 @@ const RedMemoryCompression = lazy(() => import("../apps/brain/essenz/RedMemoryCo
 const RedTwin = lazy(() => import("../apps/brain/twin/RedTwin").then((m) => ({ default: m.RedTwin })));
 const RedZeitmaschine = lazy(() => import("../apps/home/zeitmaschine/RedZeitmaschine").then((m) => ({ default: m.RedZeitmaschine })));
 const RedEnergy = lazy(() => import("../apps/home/energie/RedEnergy").then((m) => ({ default: m.RedEnergy })));
+const RedMusic = lazy(() => import("../apps/home/music/RedMusic").then((m) => ({ default: m.RedMusic })));
 const RedOps = lazy(() => import("../apps/ai/ops/RedOps").then((m) => ({ default: m.RedOps })));
 const RedMax = lazy(() => import("../apps/ai/redmax/RedMax").then((m) => ({ default: m.RedMax })));
 const RedTrust = lazy(() => import("../apps/ai/trust/RedTrust").then((m) => ({ default: m.RedTrust })));
@@ -197,7 +206,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   learning: (c) => <LearningOsOverview onNavigate={c.navigate} />,
   lernen: (c) => <LernenView showToast={c.showToast} onNavigate={(t) => c.navigate(t as TabId)} />,
   schule: (c) => <SchuleView showToast={c.showToast} />,
-  elektriker: (c) => <ElektrikerView showToast={c.showToast} />,
+  elektriker: (c) => <ElektrikerView showToast={c.showToast} onNavigate={c.navigate} />,
   flashcards: (c) => <FlashcardsView showToast={c.showToast} />,
   recall: (c) => <RedRecall showToast={c.showToast} onNavigate={c.navigate} />,
   exam: (c) => <RedExam showToast={c.showToast} onNavigate={c.navigate} />,
@@ -277,6 +286,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   lifegps: (c) => <RedLifeGps onNavigate={c.navigate} />,
   lexisstats: (c) => <RedLexisStatistik onNavigate={c.navigate} showToast={c.showToast} />,
   lexisgraph: (c) => <RedLexisGraph onNavigate={c.navigate} showToast={c.showToast} />,
+  schaltsim: (c) => <SchaltSimView showToast={c.showToast} />,
+  voltarena: (c) => <VoltArena showToast={c.showToast} />,
   fehlerlog: (c) => <RedFehlerLog showToast={c.showToast} />,
   prompts: (c) => <RedPrompts showToast={c.showToast} />,
   versionen: (c) => <RedNotizVersionen showToast={c.showToast} />,
@@ -306,6 +317,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   zwilling: (c) => <RedTwin showToast={c.showToast} onNavigate={c.navigate} />,
   zeitmaschine: (c) => <RedZeitmaschine showToast={c.showToast} onNavigate={c.navigate} />,
   energie: (c) => <RedEnergy showToast={c.showToast} onNavigate={c.navigate} />,
+  music: (c) => <RedMusic showToast={c.showToast} onNavigate={c.navigate} />,
 
   documents: (c) => <DocumentsSpaceDashboard onNavigate={c.navigate} />,
   dokumente: (c) => <DokumenteView showToast={c.showToast} />,
@@ -597,6 +609,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
     <LernGruppe titel="Schule & Elektro" icon="🏫" ctx={c} merkKey="schuleelektro" tabs={[
       { tab: "schule", label: "Schule", icon: "🏫" },
       { tab: "elektriker", label: "Elektro", icon: "⚡" },
+      { tab: "schaltsim", label: "Schalt-Sim", icon: "🔌" },
+      { tab: "voltarena", label: "Volt Arena", icon: "🕹" },
       { tab: "exam", label: "Prüfung", icon: "📝" },
       { tab: "tutor", label: "Tutor", icon: "👨‍🏫" },
       { tab: "lernen", label: "Lernen", icon: "📖" },
@@ -634,4 +648,28 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
 /** Rendert das Modul für einen Tab (oder null, wenn unbekannt). */
 export function renderModule(tab: TabId, ctx: ModuleCtx): ReactNode {
   return MODULES[tab]?.(ctx) ?? null;
+}
+
+/* 500er #458: Route-Preload — die schwersten Chunks bei Nav-Hover vorladen.
+ * Nur die großen (Lexis 142 kB, Flashcards 55 kB, Kalender/Atlas ~45 kB);
+ * import() ist gecacht, also gefahrlos mehrfach aufrufbar. */
+const PRELOAD: Partial<Record<TabId, () => Promise<unknown>>> = {
+  // Direkte Tabs …
+  lexis: ladeLexis,
+  flashcards: ladeFlashcards,
+  kalender: ladeKalender,
+  atlas: ladeAtlas,
+  // … und die konsolidierten Nav-Gruppen (Lexis/Flashcards/Kalender sind dort
+  // der Standard-Untertab, also lohnt das Vorladen beim Hover über die Gruppe).
+  sprachen: ladeLexis,
+  schuleelektro: ladeFlashcards,
+  planung: ladeKalender,
+};
+const vorgeladen = new Set<TabId>();
+export function preloadTab(tab: TabId): void {
+  if (vorgeladen.has(tab)) return;
+  const lader = PRELOAD[tab];
+  if (!lader) return;
+  vorgeladen.add(tab);
+  void lader().catch(() => vorgeladen.delete(tab)); // bei Fehler erneut versuchbar
 }

@@ -65,7 +65,7 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
               const rate = monatsrate(k);
               const rest = restschuldAktuell(k, new Date());
               const bezahlteMonate = verstricheneMonate(k, new Date());
-              const pct = Math.min(100, Math.round((bezahlteMonate / k.laufzeitMonate) * 100));
+              const pct = Math.min(100, Math.round((bezahlteMonate / Math.max(1, k.laufzeitMonate)) * 100)); // TQ-W5: NaN-Guard (manipulierter Restore)
               const plan = tilgungsplan(k);
               const zeigePlan = planOffen === k.id;
               return (

@@ -1,4 +1,5 @@
 import type { TabId } from "../../../app/redOsSpaces";
+import type { SzeneForm } from "./formGeometrie";
 
 /* ============================================================
  * 🧩 RED Explorer-Engine — gemeinsames Szenen-Datenmodell.
@@ -34,8 +35,12 @@ export interface SzeneTeil {
   pos: { x: number; y: number; z: number };
   farbe: string;
   schichtId: string;
-  /** relative Knotengröße (Default 1). */
+  /** relative Knotengröße (Default 1) — Fallback-Punktgröße ohne Form. */
   groesse?: number;
+  /** Echter 3D-Körper (Box/Zylinder/Kugel) statt schwebendem Punkt. */
+  form?: SzeneForm;
+  /** Hotspot-Position (0..100 %) auf der Bild-Illustration (Bild-Modus). */
+  bild?: { x: number; y: number };
   inhalt?: SzeneInhalt;
 }
 
@@ -46,4 +51,9 @@ export interface SzeneModell {
   teile: SzeneTeil[];
   /** Optionaler Hinweistext unter dem Canvas. */
   hinweis?: string;
+  /** Selbst gezeichnete SVG-Illustration (Bild-Modus). Inhalt OHNE <svg>-Rahmen:
+   *  nur die Innen-Elemente; das viewBox liefert bildViewBox (Default 0 0 400 300).
+   *  Wenn gesetzt, zeigt der Explorer standardmässig das Bild + antippbare Hotspots. */
+  bildSvg?: string;
+  bildViewBox?: string;
 }

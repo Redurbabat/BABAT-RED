@@ -53,6 +53,15 @@ export function RedLeistung() {
 
   const warnung = dbBytes > 3_500_000; // localStorage-Limit ~5 MB
 
+  // 🚦 Füllstand-Ampel (500er #430): immer sichtbar, oben, mit Balken.
+  const LIMIT = 5_000_000;
+  const anteil = Math.min(100, (dbBytes / LIMIT) * 100);
+  const ampel = dbBytes > 3_500_000
+    ? { farbe: "#f87171", ico: "🔴", text: "Kritisch — Backup machen und große Bereiche entlasten." }
+    : dbBytes > 2_000_000
+      ? { farbe: "#fbbf24", ico: "🟡", text: "Wird voller — im Blick behalten." }
+      : { farbe: "#34d399", ico: "🟢", text: "Alles im grünen Bereich." };
+
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent="#94a3b8" />
@@ -61,6 +70,34 @@ export function RedLeistung() {
           <h1 style={{ margin: 0, fontSize: 24 }}>📉 Leistung &amp; Speicher</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>Wo dein Speicher hingeht — rein lesend, alles lokal.</div>
         </div>
+
+        <div className="wow-card" data-e2e="speicher-ampel" style={{ padding: 14, marginBottom: 12, borderLeft: `3px solid ${ampel.farbe}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+            <b style={{ fontSize: 14 }}>{ampel.ico} Datenbank: {kb(dbBytes)} von ~5 MB</b>
+            <span style={{ fontSize: 12, opacity: 0.7 }}>{anteil.toFixed(0)} %</span>
+          </div>
+          <div style={{ height: 10, borderRadius: 5, background: "rgba(255,255,255,0.09)", overflow: "hidden", marginTop: 8 }}>
+            <div style={{ height: "100%", width: `${anteil}%`, background: ampel.farbe, transition: "width .3s" }} />
+          </div>
+          <div style={{ fontSize: 12, opacity: 0.75, marginTop: 6 }}>{ampel.text}</div>
+        </div>
+        {/* 500er #467: Startzeit-Budget — gemessen bei jedem App-Boot (main.tsx) */}
+        {(() => {
+          let zeiten: { ms: number; zeit: string }[] = [];
+          try { const raw = JSON.parse(localStorage.getItem("redOs.bootZeiten") ?? "[]"); if (Array.isArray(raw)) zeiten = raw; } catch { /* egal */ }
+          if (!zeiten.length) return null;
+          const letzte = zeiten[0];
+          const schnitt = Math.round(zeiten.reduce((a, z) => a + z.ms, 0) / zeiten.length);
+          return (
+            <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="boot-zeit">
+              <b style={{ fontSize: 12.5 }}>🚀 App-Startzeit (bis zum ersten Bild)</b>
+              <div style={{ marginTop: 8, fontSize: 12.5 }}>
+                Letzter Start: <b style={{ color: letzte.ms > 3000 ? "#f87171" : letzte.ms > 1500 ? "#fbbf24" : "#34d399" }}>{letzte.ms} ms</b>
+                <span style={{ opacity: 0.6 }}> · Ø der letzten {zeiten.length}: {schnitt} ms</span>
+              </div>
+            </div>
+          );
+        })()}
 
         {warnung && (
           <div className="wow-card" style={{ padding: 12, marginBottom: 12, borderLeft: "3px solid #f87171" }}>

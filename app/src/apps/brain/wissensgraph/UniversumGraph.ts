@@ -79,7 +79,9 @@ const HUBS: Hub[] = [
   { id: "hub:atlas", titel: "Atlas", farbe: "#4ade80", tab: "atlas" },
 ];
 
-export function baueUniversum(db: DB): {
+/** 500er #232: Knoten-Kappe einstellbar — Faktor auf alle Bereichs-Limits
+ * (0.5 = ruhig/schnell · 1 = Standard · 2 = dicht). */
+export function baueUniversum(db: DB, kappenFaktor = 1): {
   knoten: UniKnoten[];
   kanten: UniKante[];
   gekappt: string[];
@@ -97,7 +99,8 @@ export function baueUniversum(db: DB): {
     knoten.get(von)!.grad++;
     knoten.get(zu)!.grad++;
   };
-  const kappe = <T,>(liste: T[], max: number, name: string): T[] => {
+  const kappe = <T,>(liste: T[], basisMax: number, name: string): T[] => {
+    const max = Math.max(4, Math.round(basisMax * kappenFaktor)); // #232
     if (liste.length > max) gekappt.push(`${name}: ${max} von ${liste.length}`);
     return liste.slice(0, max);
   };

@@ -3,8 +3,18 @@ import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { glaettung } from "../../../utils/canvas";
-import { baueQuiz, type QuizFrage } from "../../learning/lernen/services/LernenService";
 import type { SzeneModell, SzeneTeil } from "./typen";
+import { TeilPanel } from "./TeilPanel";
+import { lokaleForm } from "./formGeometrie";
+import type { Netz, V3 } from "./formGeometrie";
+
+/* #rrggbb → {r,g,b} (Fallback Grau) für die Flächen-Schattierung. */
+function hexRgb(hex: string): { r: number; g: number; b: number } {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return { r: 150, g: 150, b: 160 };
+  const n = parseInt(m[1], 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
 
 /* ============================================================
  * 🧩 Szene3D — wiederverwendbare Pseudo-3D-Explorer-Engine (Canvas 2D).
@@ -15,10 +25,11 @@ import type { SzeneModell, SzeneTeil } from "./typen";
 
 interface ProjPunkt { teil: SzeneTeil; sx: number; sy: number; scale: number; depth: number; r: number }
 
-export function Szene3D({ modell, onNavigate }: {
+export function Szene3D({ modell, onNavigate, onModus }: {
   modell: SzeneModell;
   showToast?: (m: string) => void;
   onNavigate?: (tab: TabId) => void;
+  onModus?: () => void;
 }) {
   const [db] = useDB();
   const reduce = useReducedMotion();
@@ -36,6 +47,20 @@ export function Szene3D({ modell, onNavigate }: {
   const reduceRef = useRef(reduce); reduceRef.current = reduce;
   const projRef = useRef<ProjPunkt[]>([]);
   const pickRef = useRef<string | null>(null); pickRef.current = pickId;
+  // Welt-Netz-Cache je Teil (lokale Form → an die Teil-Position verschoben).
+  // Kamera-unabhängig, darum nur einmal berechnen.
+  const netzCache = useRef<Map<string, Netz>>(new Map());
+  const weltNetz = (teil: SzeneTeil): Netz => {
+    const c = netzCache.current.get(teil.id);
+    if (c) return c;
+    const lok = lokaleForm(teil.form!);
+    const netz: Netz = {
+      verts: lok.verts.map((v) => ({ x: v.x + teil.pos.x, y: v.y + teil.pos.y, z: v.z + teil.pos.z })),
+      faces: lok.faces,
+    };
+    netzCache.current.set(teil.id, netz);
+    return netz;
+  };
 
   const sichtbar = useMemo(() => modell.teile.filter((t) => !aus.has(t.schichtId)), [modell, aus]);
   const sichtbarRef = useRef(sichtbar); sichtbarRef.current = sichtbar;
@@ -97,31 +122,80 @@ export function Szene3D({ modell, onNavigate }: {
       ctx.fillRect(0, 0, w, h);
 
       const zsel = zoom.current;
-      const proj: ProjPunkt[] = [];
-      for (const teil of sichtbarRef.current) {
-        const pr = projiziere(teil.pos);
-        const sx = cx + pr.x * R * pr.scale * zsel;
-        const sy = cy + pr.y * R * pr.scale * zsel;
-        const r = Math.max(4, 10 * (teil.groesse ?? 1) * pr.scale * zsel);
-        proj.push({ teil, sx, sy, scale: pr.scale, depth: pr.z, r });
-      }
-      proj.sort((a, b) => a.depth - b.depth);
-      projRef.current = proj;
+      const proj: ProjPunkt[] = [];              // Pick-Zentren (alle Teile)
+      const zeichnungen: { depth: number; draw: () => void }[] = [];
+      const lichtL: V3 = { x: -0.35, y: -0.55, z: 0.76 }; // Kamera-Raum-Lichtrichtung
 
+      const projPkt = (p: V3) => {
+        const pr = projiziere(p);
+        return { sx: cx + pr.x * R * pr.scale * zsel, sy: cy + pr.y * R * pr.scale * zsel, z: pr.z, scale: pr.scale };
+      };
+
+      for (const teil of sichtbarRef.current) {
+        const c = projiziere(teil.pos);
+        const sx = cx + c.x * R * c.scale * zsel, sy = cy + c.y * R * c.scale * zsel;
+        proj.push({ teil, sx, sy, scale: c.scale, depth: c.z, r: Math.max(8, 16 * (teil.groesse ?? 1) * c.scale * zsel) });
+        const gepickt = pickRef.current === teil.id;
+
+        if (teil.form && teil.form.art !== "punkt") {
+          // 🧊 Echter 3D-Körper: Flächen projizieren, backface-cullen, schattieren.
+          const netz = weltNetz(teil);
+          const rgb = hexRgb(teil.farbe);
+          const pv = netz.verts.map(projPkt);
+          for (const f of netz.faces) {
+            const nCam = projiziere(f.n);          // rotierte Normale (Länge bleibt 1)
+            if (nCam.z <= 0.03) continue;          // Rückseite → weglassen
+            let ds = 0; for (const i of f.idx) ds += pv[i].z;
+            const depth = ds / f.idx.length;
+            const nl = Math.max(0, nCam.x * lichtL.x + nCam.y * lichtL.y + nCam.z * lichtL.z);
+            const shade = 0.4 + 0.6 * nl;
+            const pts = f.idx.map((i) => pv[i]);
+            const fill = `rgb(${Math.round(rgb.r * shade)},${Math.round(rgb.g * shade)},${Math.round(rgb.b * shade)})`;
+            zeichnungen.push({
+              depth,
+              draw: () => {
+                ctx.globalAlpha = 1;
+                ctx.beginPath();
+                ctx.moveTo(pts[0].sx, pts[0].sy);
+                for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].sx, pts[k].sy);
+                ctx.closePath();
+                ctx.fillStyle = fill; ctx.fill();
+                ctx.strokeStyle = gepickt ? "#ffffff" : "rgba(0,0,0,0.30)";
+                ctx.lineWidth = gepickt ? 2 : 0.7;
+                ctx.stroke();
+              },
+            });
+          }
+        } else {
+          // Fallback: schwebender Punkt (Welten ohne Form).
+          const r = Math.max(4, 10 * (teil.groesse ?? 1) * c.scale * zsel);
+          const nah = (c.z + 1) / 2;
+          const alpha = 0.35 + 0.6 * nah;
+          zeichnungen.push({
+            depth: c.z,
+            draw: () => {
+              ctx.globalAlpha = alpha;
+              ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7);
+              ctx.fillStyle = teil.farbe; ctx.fill();
+              if (gepickt) { ctx.globalAlpha = 1; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.stroke(); }
+            },
+          });
+        }
+      }
+      projRef.current = proj;
+      zeichnungen.sort((a, b) => a.depth - b.depth);
+      for (const zg of zeichnungen) zg.draw();
+
+      // Labels zuoberst — nur nahe/gepickte Teile, nicht überladen.
+      ctx.globalAlpha = 1;
       for (const p of proj) {
-        const nah = (p.depth + 1) / 2; // 0..1 Tiefe → Alpha
-        const alpha = 0.35 + 0.6 * nah;
+        const nah = (p.depth + 1) / 2;
         const gepickt = pickRef.current === p.teil.id;
-        ctx.globalAlpha = alpha;
-        ctx.beginPath(); ctx.arc(p.sx, p.sy, p.r, 0, 7);
-        ctx.fillStyle = p.teil.farbe; ctx.fill();
-        if (gepickt) { ctx.globalAlpha = 1; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.stroke(); }
-        // Label für nahe/gepickte Teile
-        if (nah > 0.55 || gepickt) {
-          ctx.globalAlpha = Math.min(1, alpha + 0.2);
-          ctx.fillStyle = "rgba(255,255,255,0.9)";
-          ctx.font = `${Math.round(11 * Math.min(1.4, p.scale * zsel))}px system-ui, sans-serif`;
-          ctx.fillText(p.teil.label, p.sx + p.r + 4, p.sy + 4);
+        if (nah > 0.5 || gepickt) {
+          ctx.globalAlpha = Math.min(1, 0.5 + 0.5 * nah);
+          ctx.fillStyle = "rgba(255,255,255,0.94)";
+          ctx.font = `${Math.round(11 * Math.min(1.5, p.scale * zsel))}px system-ui, sans-serif`;
+          ctx.fillText(p.teil.label, p.sx + 6, p.sy - 8);
         }
       }
       ctx.globalAlpha = 1;
@@ -171,10 +245,10 @@ export function Szene3D({ modell, onNavigate }: {
 
   return (
     <div>
-      {/* Schichten-Umschalter */}
-      {modell.schichten.length > 1 && (
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-          <span style={{ fontSize: 11, opacity: 0.55, alignSelf: "center" }}>Schichten:</span>
+      {/* Schichten- + Modus-Umschalter */}
+      {(modell.schichten.length > 1 || onModus) && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
+          {modell.schichten.length > 1 && <span style={{ fontSize: 11, opacity: 0.55, alignSelf: "center" }}>Schichten:</span>}
           {modell.schichten.map((s) => {
             const an = !aus.has(s.id);
             return (
@@ -184,6 +258,11 @@ export function Szene3D({ modell, onNavigate }: {
               </button>
             );
           })}
+          {onModus && (
+            <button className="wow-chip" style={{ fontSize: 11.5, marginLeft: "auto" }} onClick={onModus} data-e2e="szene-modus">
+              🖼 Bild-Ansicht
+            </button>
+          )}
         </div>
       )}
 
@@ -195,63 +274,6 @@ export function Szene3D({ modell, onNavigate }: {
 
       {pick && <TeilPanel teil={pick} akzent={akzent} db={db} onClose={() => setPickId(null)} onNavigate={onNavigate} />}
       {modell.hinweis && <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 10 }}>{modell.hinweis}</div>}
-    </div>
-  );
-}
-
-function TeilPanel({ teil, akzent, db, onClose, onNavigate }: {
-  teil: SzeneTeil;
-  akzent: string;
-  db: ReturnType<typeof useDB>[0];
-  onClose: () => void;
-  onNavigate?: (tab: TabId) => void;
-}) {
-  const inhalt = teil.inhalt;
-  return (
-    <div className="wow-card" style={{ padding: 16, marginTop: 12, borderLeft: `3px solid ${teil.farbe}` }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <span style={{ width: 12, height: 12, borderRadius: 999, background: teil.farbe, display: "inline-block" }} />
-        <h2 style={{ margin: 0, fontSize: 18 }}>{teil.label}</h2>
-        <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 12 }} onClick={onClose}>schließen</button>
-      </div>
-      {inhalt?.text && <p style={{ fontSize: 14, opacity: 0.85, whiteSpace: "pre-wrap" }}>{inhalt.text}</p>}
-      {inhalt?.fakten && inhalt.fakten.length > 0 && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "8px 0" }}>
-          {inhalt.fakten.map((f, i) => (
-            <span key={i} className="wow-chip" style={{ fontSize: 12 }}>{f.label}: <b>{f.wert}</b></span>
-          ))}
-        </div>
-      )}
-      {inhalt?.quizFachId !== undefined && <MiniQuiz db={db} fachId={inhalt.quizFachId} akzent={akzent} />}
-      {inhalt?.sprung && onNavigate && (
-        <button className="wow-btn" style={{ fontWeight: 600, marginTop: 8 }} onClick={() => onNavigate(inhalt.sprung!)}>Öffnen →</button>
-      )}
-    </div>
-  );
-}
-
-function MiniQuiz({ db, fachId, akzent }: { db: ReturnType<typeof useDB>[0]; fachId: string | null; akzent: string }) {
-  const quiz = useMemo<QuizFrage[]>(() => baueQuiz(db.flashcards || [], fachId, 1), [db, fachId]);
-  const [gewaehlt, setGewaehlt] = useState<number | null>(null);
-  if (!quiz.length) return null;
-  const f = quiz[0];
-  return (
-    <div style={{ marginTop: 10, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
-      <div style={{ fontSize: 11, opacity: 0.6, marginBottom: 6 }}>🧠 Kurzes Quiz</div>
-      <div style={{ fontWeight: 600, marginBottom: 8 }}>{f.frage}</div>
-      <div style={{ display: "grid", gap: 6 }}>
-        {f.optionen.map((o, i) => {
-          const richtig = gewaehlt !== null && i === f.richtig;
-          const falsch = gewaehlt === i && i !== f.richtig;
-          return (
-            <button key={i} onClick={() => gewaehlt === null && setGewaehlt(i)} disabled={gewaehlt !== null}
-              style={{ textAlign: "left", padding: "8px 10px", fontSize: 13, borderColor: richtig ? "#4ade80" : falsch ? "#f87171" : akzent + "55",
-                background: richtig ? "#4ade8022" : falsch ? "#f8717122" : "transparent" }}>
-              {richtig ? "✓ " : falsch ? "✗ " : ""}{o}
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }

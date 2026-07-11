@@ -6,6 +6,8 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueUniversum, GRAPH_PALETTEN, GRAPH_STILE, UNI_FARBEN, UNI_TYP_LABEL } from "./UniversumGraph";
 import type { GraphPalette, GraphStil, UniKante, UniKnoten, UniTyp } from "./UniversumGraph";
 import type { TabId } from "../../../app/redOsSpaces";
+import { ladeBlobHerunter, ladeCsvHerunter } from "../../../utils/portabel";
+import { CountUp } from "../../../components/CountUp";
 
 /* ============================================================
  * 🌌 RED Universum-Graph — das zweite Gehirn in echtem 3D.
@@ -23,13 +25,31 @@ import type { TabId } from "../../../app/redOsSpaces";
 
 type P3 = { x: number; y: number; z: number };
 
+/* 500er #229: Ein lernknoten führt in den Lern-Graph — dabei den konkreten
+ * Knoten mitgeben, damit der Lern-Graph direkt darauf fokussiert (Handoff über
+ * sessionStorage, vom Lern-Graph beim Mount gelesen und geleert). */
+export const LEXISGRAPH_FOKUS_KEY = "redOs.lexisgraph.fokus";
+function merkeGraphFokus(k: UniKnoten): void {
+  if (k.typ === "lernknoten" && k.id.startsWith("lernknoten:")) {
+    try { sessionStorage.setItem(LEXISGRAPH_FOKUS_KEY, k.id.slice("lernknoten:".length)); } catch { /* egal */ }
+  }
+}
+
 
 export function RedWissensGraph({ showToast, onNavigate }: {
   showToast: (m: string) => void; onNavigate: (t: TabId) => void;
 }) {
   const [db] = useDB();
   const reduce = useReducedMotion();
-  const { knoten, kanten, gekappt } = useMemo(() => baueUniversum(db), [db]);
+  // 500er #232: Knoten-Kappe (Performance-Regler) — wenig/normal/dicht, gemerkt
+  const [kappeFaktor, setKappeFaktor] = useState(() => {
+    try { const v = Number(localStorage.getItem("redOs.graphKappe")); return v === 0.5 || v === 2 ? v : 1; } catch { return 1; }
+  });
+  const kappeWechseln = (v: number) => {
+    setKappeFaktor(v);
+    try { localStorage.setItem("redOs.graphKappe", String(v)); } catch { /* Session-only */ }
+  };
+  const { knoten, kanten, gekappt } = useMemo(() => baueUniversum(db, kappeFaktor), [db, kappeFaktor]);
   const [aus, setAus] = useState<Set<UniTyp>>(new Set());
   const [hoverInfo, setHoverInfo] = useState<UniKnoten | null>(null);
   const [fokusInfo, setFokusInfo] = useState<UniKnoten | null>(null);
@@ -37,7 +57,37 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const [pausiert, setPausiert] = useState(false);
   const pauseRef = useRef(false);
   pauseRef.current = pausiert;
-  const steuerRef = useRef<{ zentrieren: () => void; fliegeZu: (id: string) => void; zurueck: () => void } | null>(null);
+  const steuerRef = useRef<{ zentrieren: () => void; fliegeZu: (id: string) => void; zoomen: (faktor: number) => void } | null>(null);
+  // 500er #227: Fokus-Historie — "" = Übersicht (kein Fokus), sonst Knoten-Id
+  const historieRef = useRef<string[]>([]);
+  const zurueckFlugRef = useRef(false);
+  const [histLen, setHistLen] = useState(0);
+  const fokusZurueck = () => {
+    const ziel = historieRef.current.pop();
+    setHistLen(historieRef.current.length);
+    if (ziel === undefined) return;
+    if (ziel === "") { steuerRef.current?.zentrieren(); return; }
+    zurueckFlugRef.current = true;
+    steuerRef.current?.fliegeZu(ziel);
+  };
+  // 500er #226: Legende (Typ-Chips) ein-/ausblendbar, gemerkt
+  const [legendeAn, setLegendeAn] = useState(() => {
+    try { return localStorage.getItem("redOs.graphLegende") !== "0"; } catch { return true; }
+  });
+  const legendeWechseln = () => {
+    setLegendeAn((v) => {
+      try { localStorage.setItem("redOs.graphLegende", v ? "0" : "1"); } catch { /* Session-only */ }
+      return !v;
+    });
+  };
+  // 500er #231: Canvas → PNG-Screenshot
+  const screenshot = () => {
+    canvasRef.current?.toBlob((b) => {
+      if (!b) { showToast("Screenshot fehlgeschlagen."); return; }
+      ladeBlobHerunter(`red-universum-${new Date().toISOString().slice(0, 10)}.png`, b);
+      showToast("📸 Universum als PNG gespeichert.");
+    });
+  };
   // 🗺️ Graph-Stil (RED OS S8): Galaxy (Kräfte), Kugel, Scheibe, Baum
   const [stil, setStil] = useState<GraphStil>(() => {
     try {
@@ -47,7 +97,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   });
   const stilWechseln = (v: GraphStil) => {
     setStil(v);
-    try { localStorage.setItem("redOs.graphStil", v); } catch { /* Session-only */ }
+    try {
+      localStorage.setItem("redOs.graphStil", v);
+      // 500er #250: jede Welt merkt sich ihre letzte Palette
+      const map = JSON.parse(localStorage.getItem("redOs.graphPaletteJeStil") ?? "{}");
+      const gemerkt = map?.[v];
+      if (gemerkt && GRAPH_PALETTEN.some((p) => p.id === gemerkt)) {
+        setPalette(gemerkt as GraphPalette);
+        localStorage.setItem("redOs.graphPalette", gemerkt);
+      }
+    } catch { /* Session-only */ }
   };
   // 🌈 Farb-Palette (Wissenswelt): Standard / Neon / Matrix / Mono — färbt
   // Kanten & Knoten live um (per Ref, ohne die Engine neu zu starten)
@@ -61,7 +120,14 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   paletteRef.current = palette;
   const paletteWechseln = (v: GraphPalette) => {
     setPalette(v);
-    try { localStorage.setItem("redOs.graphPalette", v); } catch { /* Session-only */ }
+    try {
+      localStorage.setItem("redOs.graphPalette", v);
+      // 500er #250: Palette unter der aktuellen Welt merken
+      const map = JSON.parse(localStorage.getItem("redOs.graphPaletteJeStil") ?? "{}");
+      const sauber = map && typeof map === "object" ? map : {};
+      sauber[stil] = v;
+      localStorage.setItem("redOs.graphPaletteJeStil", JSON.stringify(sauber));
+    } catch { /* Session-only */ }
   };
   // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
   const [weltOffen, setWeltOffen] = useState(false);
@@ -840,10 +906,14 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 
     // 🎯 Fokus-Flug auf einen Knoten: Kamera gleitet hin (bandbewusst),
     // Netz leuchtet auf, Aktivierungswelle läuft über seine Kanten.
-    // 500er #227: Fokus-Historie — merken=false beim Zurückfliegen.
-    const historie: string[] = [];
-    const fliegeAn = (k: UniKnoten, merken = true) => {
-      if (merken && fokus && fokus.id !== k.id) historie.push(fokus.id);
+    const fliegeAn = (k: UniKnoten) => {
+      // 500er #227: Ausgangspunkt merken ("" = Übersicht) — außer beim Zurück-Flug selbst
+      if (!zurueckFlugRef.current && fokus?.id !== k.id) {
+        historieRef.current.push(fokus ? fokus.id : "");
+        if (historieRef.current.length > 20) historieRef.current.shift();
+        setHistLen(historieRef.current.length);
+      }
+      zurueckFlugRef.current = false;
       fokus = k;
       const p = positionen.pos.get(k.id);
       if (p) {
@@ -874,13 +944,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const k = knoten.find((x) => x.id === id);
         if (k) fliegeAn(k);
       },
-      // 500er #227: einen Fokus-Flug zurück — leerer Verlauf = zentrieren
-      zurueck: () => {
-        const id = historie.pop();
-        const k = id ? knoten.find((x) => x.id === id) : undefined;
-        if (k) fliegeAn(k, false);
-        else steuerRef.current?.zentrieren();
-      },
+      // neu #11: Zoom-Buttons — gleiche Grenzen wie das Mausrad
+      zoomen: (faktor: number) => { zoomZiel = Math.max(0.55, Math.min(2.6, zoomZiel * faktor)); },
     };
 
     let raf = 0;
@@ -960,41 +1025,50 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           onNavigate("knowledge");
           return;
         }
+        merkeGraphFokus(k);
         onNavigate(k.tab);
         return;
       }
       // Erster Klick → Fokus-Flug: Kamera gleitet hin, Netz leuchtet auf,
       // 💥 Aktivierungswelle läuft über die Kanten des Knotens
+      letzterKlick = k;
       fliegeAn(k);
     };
+    // 500er #246: Doppelklick = Fokus + Öffnen in einem. Fällt der zweite
+    // Klick wegen des Kamera-Flugs ins Leere, zählt der zuletzt getroffene Knoten.
+    let letzterKlick: UniKnoten | null = null;
+    const onDblClick = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      mausX = e.clientX - rect.left;
+      mausY = e.clientY - rect.top;
+      const k = findeHover() ?? letzterKlick;
+      if (!k || k.typ === "zentrum") return;
+      if (k.typ === "ghost") {
+        showToast(`„${k.titel}" existiert noch nicht — leg die Notiz im Wissen an.`);
+        onNavigate("knowledge");
+        return;
+      }
+      merkeGraphFokus(k);
+      onNavigate(k.tab);
+    };
+    canvas.addEventListener("dblclick", onDblClick);
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("wheel", onWheel, { passive: false });
     canvas.addEventListener("click", onClick);
-    // 500er #246: Doppelklick = Fokus + Öffnen in einem
-    const onDbl = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mausX = e.clientX - rect.left;
-      mausY = e.clientY - rect.top;
-      const k = findeHover();
-      if (!k) return;
-      if (k.typ === "ghost") { onNavigate("knowledge"); return; }
-      onNavigate(k.tab);
-    };
-    canvas.addEventListener("dblclick", onDbl);
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      canvas.removeEventListener("dblclick", onDblClick);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("click", onClick);
-      canvas.removeEventListener("dblclick", onDbl);
     };
   }, [knoten, kanten, positionen, stil, reduce, onNavigate, showToast]);
 
@@ -1012,16 +1086,22 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     return { jeTyp: [...jeTyp.entries()], top, verwaist };
   }, [knoten]);
 
-  // 🔍 Enter: bester Treffer (Titel-Anfang vor Enthält, dann höchster Grad) → Fokus-Flug
-  const sucheAbschicken = () => {
+  // 🔍 Treffer-Liste (500er #247): sortiert Titel-Anfang vor Enthält, dann Grad —
+  // seitlich anklickbar; Enter fliegt weiter zum besten Treffer.
+  const sucheTreffer = useMemo(() => {
     const q = suche.trim().toLowerCase();
-    if (!q) return;
-    const treffer = knoten.filter((k) => k.typ !== "zentrum" && k.titel.toLowerCase().includes(q));
-    if (!treffer.length) { showToast(`Kein Treffer für „${suche.trim()}"`); return; }
-    treffer.sort((a, b) =>
-      (a.titel.toLowerCase().startsWith(q) ? 0 : 1) - (b.titel.toLowerCase().startsWith(q) ? 0 : 1)
-      || b.grad - a.grad);
-    steuerRef.current?.fliegeZu(treffer[0].id);
+    if (!q) return [];
+    return knoten
+      .filter((k) => k.typ !== "zentrum" && k.titel.toLowerCase().includes(q))
+      .sort((a, b) =>
+        (a.titel.toLowerCase().startsWith(q) ? 0 : 1) - (b.titel.toLowerCase().startsWith(q) ? 0 : 1)
+        || b.grad - a.grad)
+      .slice(0, 8);
+  }, [knoten, suche]);
+  const sucheAbschicken = () => {
+    if (!suche.trim()) return;
+    if (!sucheTreffer.length) { showToast(`Kein Treffer für „${suche.trim()}"`); return; }
+    steuerRef.current?.fliegeZu(sucheTreffer[0].id);
   };
 
   return (
@@ -1032,7 +1112,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🌌 UNIVERSUM-GRAPH · ZWEITES GEHIRN IN 3D</p>
           <h1>Alles ist verbunden</h1>
           <p>
-            {datenKnoten.length} Einträge · {kanten.length} Verbindungen — dein ganzes Wissen als
+            <CountUp value={datenKnoten.length} /> Einträge · <CountUp value={kanten.length} /> Verbindungen — dein ganzes Wissen als
             Welt: Galaxie, Gehirn, DNA, Sonnensystem, Spinnennetz, Atom oder Zeitachse (🗺 unten).
             Ziehen dreht, Mausrad zoomt — Klick fliegt zum Knoten, zweiter Klick öffnet den Bereich.
             {gekappt.length > 0 && <> (Gezeigt: {gekappt.join(" · ")})</>}
@@ -1049,27 +1129,32 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             {pausiert ? "▶ Weiter" : "⏸ Pause"}
           </button>
           <button className="wow-chip" onClick={() => steuerRef.current?.zentrieren()}>◎ Zentrieren</button>
-          {/* 500er #227: einen Fokus-Flug zurück */}
-          {fokusInfo && (
-            <button className="wow-chip" data-e2e="uni-zurueck" title="Einen Fokus-Flug zurück"
-              onClick={() => steuerRef.current?.zurueck()}>↩ Zurück</button>
+          {histLen > 0 && (
+            <button className="wow-chip" onClick={fokusZurueck} title="Zum vorherigen Fokus zurückfliegen" data-e2e="fokus-zurueck">↩ Zurück</button>
           )}
-          {/* 500er #231: aktuelle Ansicht als PNG (toBlob + Objekt-URL — data:-URLs
-           * laden in manchen Browsern nicht zuverlässig herunter) */}
-          <button className="wow-chip" data-e2e="uni-screenshot" title="Ansicht als PNG speichern"
-            onClick={() => {
-              canvasRef.current?.toBlob((blob) => {
-                if (!blob) return;
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "red-universum.png";
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 4000);
-              }, "image/png");
-            }}>📸</button>
+          <button className="wow-chip" onClick={screenshot} aria-label="Screenshot als PNG" title="Aktuelle Ansicht als PNG speichern">📸</button>
+          {/* neu #11: Zoom-Buttons */}
+          <button className="wow-chip" onClick={() => steuerRef.current?.zoomen(1.2)} aria-label="Vergrößern" title="Vergrößern">➕</button>
+          <button className="wow-chip" onClick={() => steuerRef.current?.zoomen(1 / 1.2)} aria-label="Verkleinern" title="Verkleinern">➖</button>
+          {/* neu #20: Zufalls-Knoten */}
+          <button className="wow-chip" data-e2e="zufalls-knoten" onClick={() => {
+            if (!datenKnoten.length) return;
+            const k = datenKnoten[Math.floor(Math.random() * datenKnoten.length)];
+            steuerRef.current?.fliegeZu(k.id);
+          }} aria-label="Zufälliger Knoten" title="Überrasch mich — flieg zu einem zufälligen Knoten">🎲</button>
+          {/* neu #25: Knoten-Liste als CSV */}
+          <button className="wow-chip" data-e2e="graph-csv" onClick={() => {
+            const kopf = ["Titel", "Typ", "Verbindungen", "Bereich"];
+            const zeilen = datenKnoten.map((k) => [k.titel, UNI_TYP_LABEL[k.typ] ?? k.typ, String(k.grad), k.tab]);
+            ladeCsvHerunter(`red-universum-${new Date().toISOString().slice(0, 10)}.csv`, kopf, zeilen);
+            showToast(`⬇️ ${datenKnoten.length} Knoten als CSV exportiert.`);
+          }} aria-label="Knoten als CSV" title="Knoten-Liste als CSV herunterladen">⬇ CSV</button>
+          <button className={`wow-chip${legendeAn ? " active" : ""}`} aria-pressed={legendeAn}
+            onClick={legendeWechseln} title="Farb-Legende (Typ-Filter) ein-/ausblenden">🏷</button>
+          {/* neu #23: aktueller Fokus-Knoten benannt im HUD */}
+          {fokusInfo && (
+            <span className="wow-chip" data-e2e="fokus-name" style={{ color: fokusInfo.farbe, cursor: "default" }}>🎯 {fokusInfo.titel.length > 22 ? fokusInfo.titel.slice(0, 21) + "…" : fokusInfo.titel}</span>
+          )}
           <small style={{ color: "var(--wow-muted)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: "ui-monospace, monospace" }}>
             Ziehen = drehen · Scrollen = zoomen · Doppelklick öffnet
           </small>
@@ -1097,6 +1182,26 @@ export function RedWissensGraph({ showToast, onNavigate }: {
               title="Zeitreise: das Netz wachsen sehen" onClick={() => setZeitAktiv((v) => !v)}>⏳</button>
           )}
         </div>
+        {/* 500er #247: Treffer-Liste seitlich — Klick fliegt hin */}
+        {sucheTreffer.length > 0 && (
+          <div className="wow-card" data-e2e="such-treffer" style={{
+            position: "absolute", top: 52, right: 14, zIndex: 4, padding: "6px 8px",
+            width: 225, maxHeight: 240, overflowY: "auto",
+          }}>
+            {sucheTreffer.map((k) => (
+              <button key={k.id} onClick={() => steuerRef.current?.fliegeZu(k.id)}
+                style={{
+                  display: "flex", alignItems: "center", gap: 7, width: "100%", textAlign: "left",
+                  background: "transparent", border: "none", padding: "4px 6px", borderRadius: 7,
+                  fontSize: 12, color: "inherit", cursor: "pointer",
+                }}>
+                <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 4, background: k.farbe, flexShrink: 0 }} />
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{k.titel}</span>
+                <span style={{ marginLeft: "auto", fontSize: 10, color: "var(--wow-muted)" }}>{k.grad}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {statsOffen && (
           <div className="wow-card" style={{
             position: "absolute", top: 52, right: 14, zIndex: 3, padding: "10px 14px",
@@ -1131,9 +1236,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           <p style={{ color: "var(--wow-muted)", zIndex: 2, position: "relative", padding: 40, textAlign: "center" }}>
             Noch fast leer — schreib Notizen mit [[Wikilinks]] und #tags, leg Ziele, Gewohnheiten
             und Bücher an: jede Eingabe wird ein Stern in deiner Galaxie.
+            {/* neu #27: Bedienungs-Hinweis auch im Leerzustand */}
+            <br /><br /><span style={{ fontSize: 12, opacity: 0.7 }}>💡 Später: Ziehen dreht · Mausrad/➕➖ zoomt · Klick fokussiert · <b>Doppelklick öffnet</b> den Bereich.</span>
           </p>
         ) : (
-          <canvas ref={canvasRef} style={{ width: "100%", display: "block", position: "relative", zIndex: 1, touchAction: "none" }} />
+          <canvas ref={canvasRef} role="img"
+            aria-label={`Universum-Graph mit ${datenKnoten.length} Einträgen und ${kanten.length} Verbindungen. Bedienung per Tastatur über die Suche und Filter-Chips.`}
+            style={{ width: "100%", display: "block", position: "relative", zIndex: 1, touchAction: "none" }} />
         )}
         {(hoverInfo ?? fokusInfo) && (() => {
           const info = (hoverInfo ?? fokusInfo)!;
@@ -1170,6 +1279,15 @@ export function RedWissensGraph({ showToast, onNavigate }: {
               {p.ico} {p.label}
             </button>
           ))}
+          {/* 500er #232: Dichte-Regler (Knoten-Kappe) */}
+          {([[0.5, "· wenig"], [1, "·· normal"], [2, "··· dicht"]] as const).map(([f, label]) => (
+            <button key={f} className={`wow-chip${kappeFaktor === f ? " active" : ""}`}
+              aria-pressed={kappeFaktor === f} data-e2e={`kappe-${f}`}
+              title="Wie viele Knoten je Bereich gezeigt werden (Performance-Regler)"
+              onClick={() => kappeWechseln(f)}>
+              {label}
+            </button>
+          ))}
         </div>
         {weltOffen && (
           <div style={{
@@ -1200,8 +1318,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         )}
       </div>
 
-      {/* Filter-Chips: Kategorien ein-/ausblenden */}
-      <div className="atlas-layerbar" style={{ marginTop: 12, justifyContent: "center", flexWrap: "wrap" }}>
+      {/* Filter-Chips = Farb-Legende (500er #226: per 🏷 ein-/ausblendbar) */}
+      {legendeAn && <div className="atlas-layerbar" style={{ marginTop: 12, justifyContent: "center", flexWrap: "wrap" }}>
         {typenImGraph.map((t) => (
           <button key={t} className={`wow-chip${aus.has(t) ? "" : " active"}`}
             style={{ borderColor: UNI_FARBEN[t] }}
@@ -1214,7 +1332,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             {UNI_TYP_LABEL[t] ?? "Geplant"}
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

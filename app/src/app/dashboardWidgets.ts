@@ -111,6 +111,21 @@ export function verschiebeWidget(id: WidgetId, delta: -1 | 1) {
   };
 }
 
+/** Widget per Drag&Drop VOR ein Ziel-Widget einsortieren (500er #3). */
+export function ordneWidget(id: WidgetId, zielId: WidgetId) {
+  return (db: DB) => {
+    if (id === zielId) return;
+    const liste = leseWidgets(db);
+    const von = liste.findIndex((w) => w.id === id);
+    if (von < 0) return;
+    const [element] = liste.splice(von, 1);
+    const ziel = liste.findIndex((w) => w.id === zielId);
+    if (ziel < 0) return;
+    liste.splice(ziel, 0, element);
+    schreibe(db, liste);
+  };
+}
+
 /** Alles auf Standard zurücksetzen. */
 export function widgetsZuruecksetzen() {
   return (db: DB) => {

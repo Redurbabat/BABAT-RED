@@ -1,0 +1,80 @@
+import type { DB, MusicState, MusicProviderId } from "../../../../database/schema";
+import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
+import type { MusicProvider } from "./MusicProvider";
+import { spotifyProvider } from "./SpotifyProvider";
+import { youtubeProvider } from "./YouTubeProvider";
+
+/* ============================================================
+ * 🎵 MusicService — State (redOs.music, selbstheilend) + Provider-Registry.
+ * Muster wie die übrigen redOs-Slices: ros() zum Schreiben (in-place),
+ * leseRedOs() nur zum Lesen. Tokens liegen unter redOs → Datenpaket-tabu.
+ * ============================================================ */
+
+/** Schreibzugriff (in-place, selbstheilend). */
+export function musicState(db: DB): MusicState {
+  const r = ros(db);
+  if (!r.music) r.music = {};
+  return r.music;
+}
+/** Nur lesen (Kopie). */
+export function leseMusic(db: DB): MusicState {
+  return leseRedOs(db).music ?? {};
+}
+
+export const PROVIDER_LISTE: MusicProvider[] = [spotifyProvider, youtubeProvider];
+const PROVIDERS: Record<MusicProviderId, MusicProvider> = {
+  spotify: spotifyProvider,
+  youtube: youtubeProvider,
+};
+export function providerFor(id: MusicProviderId): MusicProvider {
+  return PROVIDERS[id];
+}
+
+/** Aktive Quelle wählen (Mutator). */
+export function setzeAktiv(id: MusicProviderId) {
+  return (db: DB) => {
+    musicState(db).aktiv = id;
+  };
+}
+
+/** Ist irgendeine Quelle verbunden? */
+export function istVerbunden(db: DB): boolean {
+  return PROVIDER_LISTE.some((p) => p.istVerbunden(db));
+}
+
+/** Der aktuell aktive Provider (oder der erste verbundene, sonst Spotify). */
+export function aktiverProvider(db: DB): MusicProvider {
+  const aktiv = leseMusic(db).aktiv;
+  if (aktiv) return PROVIDERS[aktiv];
+  return PROVIDER_LISTE.find((p) => p.istVerbunden(db)) ?? spotifyProvider;
+}
+
+/* ===== Welle 1 (100er-Liste) — Einstellungen persistieren ===== */
+/** #3 Lautstärke merken (0..100). Die Engine bekommt den Wert separat. */
+export function setzeLautstaerkeDb(v: number) {
+  return (db: DB) => {
+    musicState(db).lautstaerke = Math.min(100, Math.max(0, Math.round(v)));
+  };
+}
+/** Zuletzt gewählte Klangwelt merken. */
+export function setzeKlangDb(id: string) {
+  return (db: DB) => {
+    musicState(db).klang = id;
+  };
+}
+/** #42 Auto-Pause bei Karteikarten-Frage an/aus (Standard AN). */
+export function setzeAutoPauseKarten(an: boolean) {
+  return (db: DB) => {
+    musicState(db).autoPauseKarten = an;
+  };
+}
+/** #88 Nacht-Absenkung an/aus (Opt-in, Standard AUS). */
+export function setzeNachtLeiser(an: boolean) {
+  return (db: DB) => {
+    musicState(db).nachtLeiser = an;
+  };
+}
+/** #88: Faktor für die Start-Lautstärke je Tageszeit (21–7 Uhr → 70 %). */
+export function nachtFaktor(stunde: number): number {
+  return stunde >= 21 || stunde < 7 ? 0.7 : 1;
+}

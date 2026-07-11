@@ -34,8 +34,14 @@ export function HeuteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
     const budgetWarnung = Object.entries(budgets)
       .map(([kat, limit]) => ({ kat, limit, ist: ausgaben.get(kat) ?? 0 }))
       .filter((b) => b.limit > 0 && b.ist > b.limit)[0] ?? null;
-    return { top, todos, termine, faellig, pruefung, budgetWarnung };
+    // 🌙 500er #19: „Heute gelernt/geschafft" — rein abgeleitet, nur abends gezeigt.
+    const lexisHeute = Object.values(leseRedOs(db).lexis?.sprachen ?? {})
+      .reduce((summe, sp) => summe + (sp?.lernVerlauf?.[heute] ?? 0), 0);
+    const gewohnheitenHeute = (db.gewohnheiten || []).filter((g) => (g.checks || []).includes(heute)).length;
+    return { top, todos, termine, faellig, pruefung, budgetWarnung, lexisHeute, gewohnheitenHeute };
   }, [db, heute]);
+
+  const abend = new Date().getHours() >= 18;
 
   const Zeile = ({ icon, text, detail, tab, warn }: { icon: string; text: string; detail?: string; tab: TabId; warn?: boolean }) => (
     <button onClick={() => onNavigate(tab)} className="wow-row" aria-label={text}
@@ -61,6 +67,13 @@ export function HeuteWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
         {daten.termine.length > 0 && <Zeile icon="📅" text={`${daten.termine.length} Termin(e) heute`} detail={daten.termine[0].title?.slice(0, 30)} tab="kalender" />}
         {daten.todos.length > 0 && <Zeile icon="✅" text={`${daten.todos.length} offene Aufgabe(n)`} detail={daten.todos[0].text.slice(0, 30)} tab="fokus" />}
         {daten.budgetWarnung && <Zeile icon="💸" warn text={`Budget „${daten.budgetWarnung.kat}" überschritten`} detail={`${daten.budgetWarnung.ist.toFixed(0)}/${daten.budgetWarnung.limit} CHF`} tab="budget" />}
+        {abend && (daten.lexisHeute > 0 || daten.gewohnheitenHeute > 0) && (
+          <div data-e2e="heute-gelernt" style={{ padding: "8px 10px", borderRadius: 10, background: "rgba(52,211,153,0.08)", border: "1px solid rgba(52,211,153,0.3)", fontSize: 12.5 }}>
+            🌙 Heute geschafft: {daten.lexisHeute > 0 ? `${daten.lexisHeute} Lexis-Antwort(en)` : ""}
+            {daten.lexisHeute > 0 && daten.gewohnheitenHeute > 0 ? " · " : ""}
+            {daten.gewohnheitenHeute > 0 ? `${daten.gewohnheitenHeute} Gewohnheit(en) ✅` : ""}
+          </div>
+        )}
       </div>
     </div>
   );

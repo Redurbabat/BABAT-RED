@@ -1,5 +1,5 @@
 import type { ReactNode, CSSProperties } from "react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "motion/react";
 import { tiltErlaubt, useRedLook } from "../../settings/redLook";
 
@@ -21,7 +21,12 @@ export function TiltCard({
 }) {
   const reducedMotion = useReducedMotion();
   const look = useRedLook();
-  const reduce = reducedMotion || !tiltErlaubt(look);
+  // 500er #494: 3D-Tilt nur auf Geräten mit echtem Hover (Desktop-Maus) —
+  // auf Touch klebte der Kipp-Zustand nach dem Tippen fest.
+  const [kannHover] = useState(() => {
+    try { return window.matchMedia("(hover: hover) and (pointer: fine)").matches; } catch { return true; }
+  });
+  const reduce = reducedMotion || !tiltErlaubt(look) || !kannHover;
   const ref = useRef<HTMLDivElement>(null);
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);

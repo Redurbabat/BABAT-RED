@@ -1,18 +1,20 @@
 import type React from "react";
 import { Component, useEffect, useState, type ReactNode } from "react";
-import { RED_VERSION } from "./version";
 import { AGENTS } from "../apps/ai/agenten/data/agents";
 import {
-  WIDGET_META, leseWidgets, setzeWidgetAn, setzeWidgetGroesse,
+  WIDGET_META, leseWidgets, ordneWidget, setzeWidgetAn, setzeWidgetGroesse,
   verschiebeWidget, widgetsZuruecksetzen,
 } from "./dashboardWidgets";
 import type { WidgetId } from "./dashboardWidgets";
+import { sprache } from "../settings/i18n";
+import { RED_VERSION } from "./version";
 import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget, WortDesTagesWidget, FinanzenWidget, WasserWidget } from "./DashboardExtraWidgets";
 import { PathWidget, ZuletztWidget, CountdownWidget, ZitatWidget, EntscheidungenWidget } from "./DashboardNeueWidgets";
 import { useDB } from "../hooks/useDB";
-import { fmtDate, iso } from "../utils/date";
+import { fmtDate, fmtDateKu, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
 import { computeHome, greeting, timeline } from "../apps/home/home/services/HomeService";
+import { fsrsFaellige } from "../apps/learning/recall/services/FsrsService";
 import { berechneLifeScore } from "../apps/home/lifescore/services/LifeScoreService";
 import { spaceLiveStatusAlle } from "./spaceLiveStatus";
 import { WasNeuKarte } from "./WasNeuKarte";
@@ -35,6 +37,18 @@ import { ErsteSchritte } from "../apps/settings/onboarding/ErsteSchritte";
 export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void; onSpace: (s: SpaceId) => void }) {
   const [db, update] = useDB();
   const [bearbeiten, setBearbeiten] = useState(false);
+  // ◱ Dichte-Modus (500er #5): kompakt = engere Abstände, lokal gemerkt.
+  const [dichte, setDichte] = useState<"komfort" | "kompakt">(
+    () => (localStorage.getItem("redOs.dashDichte") === "kompakt" ? "kompakt" : "komfort")
+  );
+  // 🗓 Datum umschaltbar Deutsch/Kurmancî (500er #2); Standard folgt der i18n-Sprache.
+  const [datumKu, setDatumKu] = useState(() => {
+    const gespeichert = localStorage.getItem("redOs.datumKu");
+    return gespeichert === null ? sprache() === "ku" : gespeichert === "1";
+  });
+  // ☰ Drag&Drop-Reihenfolge im Bearbeiten-Modus (500er #3).
+  const [dragId, setDragId] = useState<WidgetId | null>(null);
+  // 🔌 Netzstatus #18 rendert die eigene NetzChip-Komponente im Footer.
   const widgets = leseWidgets(db);
   const home = computeHome(db);
   const today = iso(new Date());
@@ -61,7 +75,22 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
       {/* Hero */}
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow">RED OS · {fmtDate(today)} · {tageszeit().ico} {tageszeit().label}</p>
+          <p className="wow-hero-eyebrow">
+            RED OS ·{" "}
+            <button
+              type="button"
+              className="wow-datum-toggle"
+              title="Datum Deutsch/Kurmancî umschalten"
+              onClick={() => {
+                const neu = !datumKu;
+                setDatumKu(neu);
+                localStorage.setItem("redOs.datumKu", neu ? "1" : "0");
+              }}
+            >
+              {datumKu ? fmtDateKu(today) : fmtDate(today)}
+            </button>
+            {" "}· {tageszeit().ico} {tageszeit().label}
+          </p>
           <h1>{greeting()}, {db.profil.name || "Redur"}</h1>
           <p>Dein persönliches Betriebssystem — heute im Blick, in 3D. Tippe eine Kachel, um in den Bereich zu springen.</p>
           <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
@@ -111,6 +140,17 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         {bearbeiten && (
           <button className="wow-chip" onClick={() => update(widgetsZuruecksetzen())}>↺ Standard</button>
         )}
+        <button
+          className="wow-chip"
+          title="Dichte-Modus: kompakte oder komfortable Abstände"
+          onClick={() => {
+            const neu = dichte === "kompakt" ? "komfort" : "kompakt";
+            setDichte(neu);
+            localStorage.setItem("redOs.dashDichte", neu);
+          }}
+        >
+          {dichte === "kompakt" ? "◳ Komfortabel" : "◱ Kompakt"}
+        </button>
         <button className="wow-chip" onClick={() => setBearbeiten((v) => !v)}>
           {bearbeiten ? "✓ Fertig" : "🧩 Anpassen"}
         </button>
@@ -118,15 +158,27 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
 
       {/* Widgets in Nutzer-Reihenfolge; im Bearbeiten-Modus sind auch
           ausgeblendete sichtbar (gedimmt), damit man sie zurückholen kann. */}
-      <div className="dash-widgets wow-scene">
+      <div className={`dash-widgets wow-scene${dichte === "kompakt" ? " ist-dicht" : ""}`}>
         {widgets.map((w, i) => {
           if (!w.an && !bearbeiten) return null;
           const meta = WIDGET_META[w.id];
           return (
-            <section key={w.id} className={`dash-widget${w.groesse === "halb" ? " ist-halb" : ""}${w.an ? "" : " ist-aus"}`}>
+            <section
+              key={w.id}
+              className={`dash-widget${w.groesse === "halb" ? " ist-halb" : ""}${w.an ? "" : " ist-aus"}${dragId === w.id ? " wird-gezogen" : ""}`}
+              draggable={bearbeiten}
+              onDragStart={bearbeiten ? () => setDragId(w.id) : undefined}
+              onDragOver={bearbeiten ? (e) => e.preventDefault() : undefined}
+              onDrop={bearbeiten ? (e) => {
+                e.preventDefault();
+                if (dragId && dragId !== w.id) update(ordneWidget(dragId, w.id));
+                setDragId(null);
+              } : undefined}
+              onDragEnd={bearbeiten ? () => setDragId(null) : undefined}
+            >
               {bearbeiten && (
                 <div className="dash-widget-bar">
-                  <span>{meta.ico} {meta.label}</span>
+                  <span title="Zum Sortieren ziehen">☰ {meta.ico} {meta.label}</span>
                   <span style={{ display: "flex", gap: 6 }}>
                     <button aria-label={`${meta.label} nach oben`} disabled={i === 0}
                       onClick={() => update(verschiebeWidget(w.id, -1))}>↑</button>
@@ -198,10 +250,31 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
             ) : <p style={{ color: "var(--wow-muted)" }}>Keine offenen Hausaufgaben. Sauber. ✨</p>}
           </TiltCard>
         );
-      case "termine":
+      case "termine": {
+        // 🌙 500er #8: abends (ab 18 Uhr) zeigt das Widget, wie MORGEN aussieht.
+        const morgenDatum = new Date();
+        morgenDatum.setDate(morgenDatum.getDate() + 1);
+        const morgen = iso(morgenDatum);
+        const abend = new Date().getHours() >= 18;
+        const morgenTermine = abend ? db.kalender.filter((k) => k.date === morgen) : [];
+        const faelligBisMorgen = abend ? fsrsFaellige(db.flashcards || [], morgen).length : 0;
         return (
           <TiltCard intensity={6} glow={false}>
             <h3 className="wow-section-title" style={{ margin: "0 0 12px" }}>📅 Nächste Tage</h3>
+            {abend && (
+              <div data-e2e="morgen-vorschau" style={{ marginBottom: 12, padding: "10px 12px", borderRadius: 12, border: "1px solid rgba(103,232,249,0.3)", background: "rgba(103,232,249,0.07)" }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700 }}>🌙 So sieht morgen aus</div>
+                <div style={{ fontSize: 12, opacity: 0.8, marginTop: 3 }}>
+                  {morgenTermine.length} Termin(e) · {faelligBisMorgen} Karte(n) fällig
+                </div>
+                {morgenTermine.slice(0, 3).map((t) => (
+                  <button key={t.id} className="wow-row tappable" onClick={() => onNavigate("kalender")} style={{ borderRadius: 10, padding: "7px 10px", marginTop: 4 }}>
+                    <span className="wow-row-ico">📅</span>
+                    <span className="wow-row-text"><strong>{t.time ? `${t.time} · ` : ""}{t.title}</strong></span>
+                  </button>
+                ))}
+              </div>
+            )}
             {days.length ? days.map((d) => (
               <div key={d.date} style={{ marginBottom: 10 }}>
                 <small style={{ color: "var(--wow-muted)", fontWeight: 700 }}>{fmtDate(d.date)}</small>
@@ -215,6 +288,7 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
             )) : <p style={{ color: "var(--wow-muted)" }}>Keine Termine in den nächsten Tagen.</p>}
           </TiltCard>
         );
+      }
       case "ceo":
         return <RedCeoConnectHints onOpen={() => onNavigate("ecosystem")} />;
       case "heute":

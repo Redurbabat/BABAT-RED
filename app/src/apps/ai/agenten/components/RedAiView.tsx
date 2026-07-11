@@ -2,8 +2,9 @@ import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { dbStore } from "../../../../database/store";
-import { AGENTS, findAgent, type RedAgent } from "../data/agents";
+import { AGENTS, findAgent, gruppiereAgenten, type RedAgent } from "../data/agents";
 import { leseAgenten, mitAnpassung } from "../services/AgentConfigService";
+import { KlappGruppe } from "../../../../components/standard/KlappGruppe";
 import { baueSystemPrompt, chatMitAgent, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
 import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
 import { leseRedOs, neueNotiz, ros, offeneAufgaben } from "../../../brain/wissen/services/WissenService";
@@ -68,19 +69,40 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
         </div>
       </section>
 
-      {/* Agenten-Raster */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 10, marginBottom: 16 }}>
-        {leseAgenten(db).map((a) => (
-          <div
-            key={a.id}
-            className="glass"
-            onClick={() => setAgentId(a.id)}
-            style={{ ...panel, cursor: "pointer", borderTop: `2px solid ${a.farbe}` }}
-          >
-            <div style={{ fontSize: 22 }}>{a.emoji}</div>
-            <div style={{ fontWeight: 650, margin: "4px 0 2px" }}>{a.name}</div>
-            <div style={{ fontSize: 12, color: "var(--muted-c)", lineHeight: 1.45 }}>{a.rolle.split(".")[0]}.</div>
-          </div>
+      {/* Agenten-Raster — gruppiert (Apple/Notion-Prinzip): Kern immer offen,
+          Fachgruppen zeigen 2–3, Rest hinter „Weitere…". Skaliert auf 50+. */}
+      <div style={{ marginBottom: 16 }}>
+        {gruppiereAgenten(leseAgenten(db)).map(({ gruppe, mitglieder }) => (
+          <KlappGruppe
+            key={gruppe.id}
+            id={`agenten.${gruppe.id}`}
+            titel={gruppe.titel}
+            sichtbar={gruppe.sichtbar}
+            weitereLabel={`Weitere ${gruppe.titel.replace(/^\S+\s/, "")}-Agenten`}
+            rasterKlasse="klapp-raster-agenten"
+            kinder={mitglieder.map((a) => {
+              // 🏷 Auto-Titel (500er #384): erste Nutzer-Frage des Chats, gekürzt —
+              // rein abgeleitet, kein neues Schema-Feld.
+              const erste = r.chats.find((c) => c.agentId === a.id)?.nachrichten.find((n) => n.rolle === "user")?.text;
+              return (
+                <div
+                  key={a.id}
+                  className="glass"
+                  onClick={() => setAgentId(a.id)}
+                  style={{ ...panel, cursor: "pointer", borderTop: `2px solid ${a.farbe}` }}
+                >
+                  <div style={{ fontSize: 22 }}>{a.emoji}</div>
+                  <div style={{ fontWeight: 650, margin: "4px 0 2px" }}>{a.name}</div>
+                  <div style={{ fontSize: 12, color: "var(--muted-c)", lineHeight: 1.45 }}>{a.rolle.split(".")[0]}.</div>
+                  {erste && (
+                    <div style={{ fontSize: 11, color: "var(--muted-c)", marginTop: 4, opacity: 0.85, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      💬 „{erste.slice(0, 42)}{erste.length > 42 ? "…" : ""}"
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          />
         ))}
       </div>
 
@@ -403,6 +425,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
   const [laufend, setLaufend] = useState(""); // Streaming: bisher empfangener Text
   const [bild, setBild] = useState<string | null>(null); // data:-URL des angehängten Fotos
   const [hoert, setHoert] = useState(false); // Spracheingabe aktiv
+  const [sendeFehler, setSendeFehler] = useState<string | null>(null); // 500er #393
   const endeRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const erkennungRef = useRef<SpeechRec | null>(null);
@@ -474,12 +497,12 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
     rec.start();
   };
 
-  const senden = async () => {
-    const text = frage.trim();
+  const senden = async (direkt?: string) => {
+    const text = (direkt ?? frage).trim();
     if ((!text && !bild) || laedt) return;
     const gesendetesBild = bild;
     const anzeige = text || (gesendetesBild ? "📷 Bild zur Analyse" : "");
-    setFrage(""); setBild(null);
+    setFrage(""); setBild(null); setSendeFehler(null);
     setLaedt(true);
     update((d: DB) => {
       const r = ros(d);
@@ -498,6 +521,12 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
         c.nachrichten = [...c.nachrichten, { rolle: "agent", text: antwort, zeit: new Date().toISOString() }];
         merkeEreignis(`Chat mit ${agent.name}${echteKi ? "" : " (Vorlagen-Modus)"}: ${text.slice(0, 60)}`, "agenten")(d);
       });
+    } catch (e) {
+      // ❌→🔁 500er #393: Fehler sichtbar machen + 1-Klick-Retry (Frage bleibt erhalten)
+      console.error("KI-Antwort fehlgeschlagen", e);
+      setFrage(text);
+      setBild(gesendetesBild);
+      setSendeFehler(e instanceof Error ? e.message : String(e));
     } finally {
       setLaedt(false);
       setLaufend("");
@@ -634,7 +663,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
 
       {bild && (
         <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8 }}>
-          <img src={bild} alt="Anhang" style={{ height: 56, borderRadius: 8, border: "1px solid var(--border-c)" }} />
+          <img src={bild} alt="Anhang" loading="lazy" style={{ height: 56, borderRadius: 8, border: "1px solid var(--border-c)" }} />
           <button onClick={() => setBild(null)} style={{ fontSize: 12 }} aria-label="Bild entfernen">✕ Bild entfernen</button>
           <span style={{ fontSize: 11.5, color: "var(--muted-c)" }}>wird mit deiner Frage analysiert (Vision-Modell nötig)</span>
         </div>
@@ -672,10 +701,37 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           style={{ flex: 1 }}
           autoFocus
         />
-        <button onClick={senden} disabled={laedt || (!frage.trim() && !bild)} style={{ background: "var(--accent-c)", color: "#fff" }}>
+        <button onClick={() => senden()} disabled={laedt || (!frage.trim() && !bild)} style={{ background: "var(--accent-c)", color: "#fff" }}>
           Senden
         </button>
+        {/* 🎫 500er #382: grobe Token-Schätzung (Ops-Formel: Zeichen/4) */}
+        <span data-e2e="token-badge" title="Grobe Schätzung: (Verlauf + Frage) ÷ 4 Zeichen je Token — gleiche Formel wie RED Ops"
+          style={{ fontSize: 10.5, opacity: 0.5, alignSelf: "center", whiteSpace: "nowrap" }}>
+          ~{Math.ceil((nachrichten.reduce((s, n) => s + n.text.length, 0) + frage.length) / 4)} Tok
+        </span>
       </div>
+      {/* ❌→🔁 500er #393: sichtbarer Fehler + 1-Klick-Retry */}
+      {sendeFehler && (
+        <div data-e2e="sende-fehler" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(248,113,113,0.45)", background: "rgba(248,113,113,0.08)", fontSize: 12.5 }}>
+          <span style={{ flex: 1 }}>❌ Antwort fehlgeschlagen: {sendeFehler.slice(0, 120)}</span>
+          <button onClick={() => senden()} disabled={laedt} style={{ whiteSpace: "nowrap" }}>🔁 Nochmal senden</button>
+        </div>
+      )}
+      {/* 🐢 500er #385: Reber-Schnellchips — Lern-Nachfragen mit einem Tipp */}
+      {agent.id === "reber" && nachrichten.length > 0 && !laedt && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+          {[
+            ["🐢 Erkläre langsamer", "Erkläre das bitte nochmal langsamer und in kleinen Schritten."],
+            ["🧒 Einfacher bitte", "Erkläre es einfacher, mit einem Alltagsbeispiel."],
+            ["🔁 Noch ein Beispiel", "Gib mir bitte noch ein Beispiel dazu — mit kurdischem Satz und deutscher Übersetzung."],
+            ["❓ Frag mich ab", "Stell mir jetzt 3 kurze Fragen, um zu prüfen, ob ich es verstanden habe."],
+          ].map(([label, text]) => (
+            <button key={label} className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => senden(text)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

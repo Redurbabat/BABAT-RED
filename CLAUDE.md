@@ -547,6 +547,47 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Kopf. E2E gegen gemockte KI (unterscheidet ATLAS/VAULT/ORION am System-Prompt, ein „rot", Gate hält
   bei Auto-Weiter): 13/13 grün; tsc/oxlint/build/Struktur grün, Vanilla unberührt.
 
+- **Session 2026-07-10 „Team Musik" (PRs #377 + W1):** Nutzer-Auftrag (PDF „TEAM MUSIK +
+  500 NEUE IDEEN", `docs/blueprint/TEAM_MUSIK_500_IDEEN.md`, Fortschritt `MUSIK_REPORT.md`):
+  Musik-Modul mit Spotify/YouTube über die OFFIZIELLEN APIs. Neuer Bereich 🎵 **RED Musik**
+  (`apps/home/music/`, Tab `music`, home-Domäne — Regel 10: keine neuen Top-Level-Ordner).
+  **Block 1** (#377): `MusicProvider`-Interface (EINE Abstraktion für alle Quellen) +
+  SpotifyProvider/YouTubeProvider (Status/Einrichtung ehrlich, Login wirft „folgt in Block 2/3"),
+  Schema `redOs.music` (Tokens Datenpaket-tabu; API-Keys NUR Vercel-Env-Vars
+  `VITE_SPOTIFY_CLIENT_ID`/`VITE_YOUTUBE_API_KEY`). **Welle 1 der 100er-Liste** — die 13 heute
+  ehrlich baubaren ⭐-Ideen: `SoundEngine.ts` (Web-Audio-Singleton außerhalb React — 5 Klangwelten
+  SYNTHETISIERT statt gesampelt = lizenzfrei/offline; #43), globaler **MiniPlayer** in der
+  RedOsShell (#1, Klang überlebt Modul-Wechsel; CSS `.red-mini-player`), Visualizer Balken+
+  pulsierende Kugel (#56/#57, Canvas-2D-3D-Look), Lautstärke persistiert (#3), Sleep-Timer mit
+  Ausblende-Signal (#9/#47), Space=Play (#10), **Lern-Modus** Klang+Timer (#41), **Auto-Pause
+  bei Karteikarten-Frage** (#42 — Hook in RedRecall: Frage→Stille, Aufdecken→weiter, Schalter
+  `autoPauseKarten`), Fokus-Minuten/Tag + Musik-Streak (#51/#55, `FokusStatistik.ts`, Kappe 180 T),
+  Media Session (#92). Debug `window.__redSound`. ⚠️ Spotify-Vollwiedergabe = Premium (API-Vorgabe),
+  kein Download/Rip (YT-AGB); Block 2 (OAuth-PKCE+Web Playback SDK) braucht die Nutzer-Keys.
+  E2E 7/7 (Block 1) + 13/13 (W1, echter Recall-Auto-Pause-Flow); sw.js v121.
+  **W2** (5 weitere keylose Ideen): #46 Lern-Zyklen (`starteZyklus` — Arbeit MIT Klang →
+  Pause in STILLE → 4 Runden, Phasen-Anzeige in Lern-Karte+MiniPlayer), #63/#75 Vollbild-
+  und Screensaver-Overlay mit Uhr (EIN Loop in `visualizerDraw.ts`/`useVisualizerCanvas`),
+  #64 EQ-Modus (10 Bänder+Peak-Hold), #88 Nacht-Absenkung (Opt-in, 21–7 Uhr 70 %,
+  `nachtFaktor`). Schema additiv `music.nachtLeiser`. E2E 13/13 (echter Zyklus-Durchlauf
+  mit Kurzzeiten über `__redSound.starteZyklus`); sw.js v127.
+  **W3** (5 weitere): #58 Klang-Farben (jede Klangwelt färbt Modul/Visualizer/MiniPlayer,
+  `farbe` am Katalog, `data-akzent`), #62 Puls-Ambient (rAF-Style-Mutation, reduced-motion ok),
+  #72 📼 Tape-Modus (Spulen drehen amplitudenabhängig, roundRect-Fallback), #83 Höranalyse +
+  #15 Verlauf (`baueHoerAnalyse`/`klangVerlauf`/`verbucheKlangStart`, additiv
+  `music.klangNutzung`/`klangVerlauf`). E2E 12/12; sw.js v128.
+  **W4** (5 weitere): #59 💿 Vinyl / #60 〰 Wellenform / #61 ✨ Bass-Partikel (3 neue Modi in
+  visualizerDraw — 7 Stile, EIN Loop), #69 Minimal-Modus (localStorage `redOs.musikMinimal`),
+  #74 🎙 Mikrofon-Ambient (getUserMedia NUR in den Analyser — nie Ausgang/Aufnahme/Netz;
+  mikrofonAus beim Unmount). E2E 14/14 (Fake-Mikro-Flags); sw.js v129.
+  **Teil B Gesten-W1** (dep-frei): 👏👏 Klatsch=Play/Pause · 🎵 Pfeifen=Musik an ·
+  📳 Schütteln=Zufalls-Klang — reine Detektor-Zustandsmaschinen (`GestenDetektoren.ts`,
+  13 Vitest-Tests) + `GestenService` (45-ms-Loop auf EIGENEM Mikro-only-Analyser;
+  Empfindlichkeit/Live-Feedback/Akku-Guard; localStorage `redOs.gesten`; Debug
+  `__redGesten`). ⚠️ Kamera-Handgesten (B1/B2) = MediaPipe-Dependency-Entscheid, offen.
+  E2E 12/12 (Fake-Mikro piept → echter Detektor feuert → im Test Erkennung aus,
+  Aktions-Pfad simuliert); sw.js v130.
+
 - **Session 2026-07-09 „RED Lexis — beste Sprachlernplattform" (RED REDUR):**
   Nutzer-Auftrag: nur RED Lexis bearbeiten, gegen Duolingo/Babbel/Anki/LingQ/
   Language Reactor messen, 4 fehlende Bereiche additiv nachziehen (alle als
@@ -864,6 +905,33 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Haken „verbundene Termine"; sw.js je Welle bumpen (aktuell v74). Weiter:
   Wellen nach Bereichen (Reader/Recall/Brain/Finanzen/Health/Universum/
   KI/Settings/Design), Status-Pflege in der 500er-Liste je Welle.
+
+- **Session 2026-07-10 „Team VOLT: Schalt-Sim + Volt Arena" (Branch
+  `claude/team-volt-electrical-5ckxnl`):** Grosser Elektro-Ausbau, Doku
+  **`docs/reports/VOLT-REPORT.md`**. Neu: 🔌 **RED Schalt-Sim**
+  (`apps/learning/schaltsim/`, Tab `schaltsim`) — generische Simulations-
+  Engine (`SchaltSimEngine.ts`: Potenzial-Ausbreitung, Lasten-Pfade,
+  Kurzschluss/Erdschluss→FI/Überlast→LS, Relais-Flanken, Timer-Physik,
+  Trafo-Fixpunkt, Drehfeld-Richtung aus Phasenlage), SVG-Schaltbilder mit
+  animiertem Stromfluss, **20 Schaltungen** (Schema 1/2/3/3-6-3, Stromstoss,
+  Treppenhaus, PIR, FI, Sonnerie, Boiler, Nachlauf, Dimmer, Schaltuhr,
+  Dämmerung, Mehrstellen, Steckdosenkreis, Storen, Motorschutz,
+  Stern-Dreieck mit ECHTER Selbsthaltung, Wende mit Verriegelung) je mit
+  Tutor-Lektion + Prüfungs-Infobox, **Editor** (Palette→Raster→Pin-
+  Verdrahtung→Live-Sim, eigene Schaltungen in `redOs.schaltsim`, Cap 30),
+  **10 Fehlersuch-Aufgaben** (`zustand.defekt` — leitet nicht, sieht normal
+  aus), Schaltzeichen-Quiz + Aderfarben-Trainer. 🕹 **Volt Arena** (Tab
+  `voltarena`): Volt Runner (Canvas-Pseudo-3D-Runner mit Quiz-Toren) +
+  Boss-Rush (14 Themen als Bosse) — XP ins BESTEHENDE `db.elektriker.xp`,
+  bewusst KEIN three.js/R3F (Dependency-Regel; Muster Realm/Arena). Schema
+  additiv `SchaltSimState`. E2E `tools/e2e/test-schaltsim.mjs` (30 Checks
+  auf 390px-Viewport!) + Smoke 34 Tabs grün; sw v92. ⚠️ Muster-Lehren:
+  (1) Sim-Intervall und Bedienung müssen EIN `ergRef` teilen — sonst wirft
+  der nächste Tick mit veraltetem Ergebnis Schütz-Selbsthaltungen ab;
+  (2) `bedienSchritt()` verarbeitet Relais-Flanken synchron (schneller
+  Tasterklick < Sim-Takt); (3) E2E: gleicher Hash remountet die View nicht
+  — Navigation über Zurück-Buttons testen; auf 390px liegt Inhalt unterm
+  Fold → `locator.click({position})` statt `mouse.click`.
 
 ## graphify
 

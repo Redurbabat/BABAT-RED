@@ -163,7 +163,7 @@ export function genehmigePlan(id: string) {
 }
 
 /** Ergebnis eines ausgeführten Schritts festhalten + ins Trust-Ledger verbuchen (Teil 3). */
-export function setzeSchrittErgebnis(runId: string, index: number, erg: { status: "ok" | "fehler" | "uebersprungen"; detail: string; versionId?: string }) {
+export function setzeSchrittErgebnis(runId: string, index: number, erg: { status: "ok" | "fehler" | "uebersprungen"; detail: string; versionId?: string; dauerMs?: number }) {
   return (db: DB) => {
     const run = findeRun(redmaxState(db), runId);
     if (!run || !run.schritte[index]) return;
@@ -171,6 +171,7 @@ export function setzeSchrittErgebnis(runId: string, index: number, erg: { status
     s.status = erg.status;
     s.detail = erg.detail;
     if (erg.versionId) s.versionId = erg.versionId;
+    if (erg.dauerMs !== undefined) s.dauerMs = erg.dauerMs; // ⏱ 500er #401
     // Trust-Ledger: jeder Bau-Schritt wird verbucht (watch→queue→auto).
     verbucheAktion(db, `redmax:${s.werkzeug || "schritt"}`, `🔨 ${s.titel}`, erg.status !== "fehler", [erg.detail]);
     protokoll(run, `Schritt „${s.titel}": ${erg.status} — ${erg.detail}`);

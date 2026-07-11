@@ -45,6 +45,16 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
   const [skin, setSkinState] = useState<RealmSkin>(zustand.skin);
   const skinRef = useRef(skin);
   skinRef.current = skin;
+  // 500er #235: Tag/Nacht manuell übersteuern (auto = nach Uhrzeit), gemerkt
+  const [zeitModus, setZeitModus] = useState<"auto" | "tag" | "nacht">(() => {
+    try { const v = localStorage.getItem("redOs.realmZeit"); return v === "tag" || v === "nacht" ? v : "auto"; } catch { return "auto"; }
+  });
+  const zeitRef = useRef(zeitModus);
+  zeitRef.current = zeitModus;
+  const zeitWechseln = (v: "auto" | "tag" | "nacht") => {
+    setZeitModus(v);
+    try { localStorage.setItem("redOs.realmZeit", v); } catch { /* Session-only */ }
+  };
   const [nahe, setNahe] = useState<RealmGebaeude | null>(null);
   const [offen, setOffen] = useState<RealmGebaeude | null>(null);
   const [npc, setNpc] = useState<RealmBewohner | null>(null);
@@ -186,7 +196,10 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
     const zeichne = (t: number) => {
       const pal = PALETTEN[skinRef.current];
       const stunde = new Date().getHours();
+      // #235: manueller Modus gewinnt vor Uhrzeit; Skin „nacht" bleibt immer Nacht
       const nachtAnteil = skinRef.current === "nacht" ? 1
+        : zeitRef.current === "nacht" ? 1
+        : zeitRef.current === "tag" ? 0
         : stunde >= 21 || stunde < 6 ? 1 : stunde >= 18 || stunde < 8 ? 0.5 : 0;
       // Boden
       ctx.fillStyle = pal.boden;
@@ -440,7 +453,8 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
       </section>
 
       <div ref={wrapRef} style={{ position: "relative", borderRadius: 16, overflow: "hidden" }}>
-        <canvas ref={canvasRef} data-realm="1" style={{ width: "100%", display: "block", touchAction: "none" }} />
+        <canvas ref={canvasRef} data-realm="1" role="img" aria-label="RED Realm — begehbare Welt deines Betriebssystems. Bewegung mit WASD oder Pfeiltasten."
+          style={{ width: "100%", display: "block", touchAction: "none" }} />
 
         {/* HUD oben: Skins + Quests */}
         <div style={{ position: "absolute", top: 10, left: 12, right: 12, zIndex: 3, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
@@ -451,7 +465,28 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
               {s.ico} {s.label}
             </button>
           ))}
+          {/* 500er #235: Tag/Nacht-Umschalter */}
+          {([["auto", "🕐"], ["tag", "☀️"], ["nacht", "🌙"]] as const).map(([m, ico]) => (
+            <button key={m} className="wow-chip" aria-pressed={zeitModus === m} data-e2e={`realm-zeit-${m}`}
+              title={m === "auto" ? "Tag/Nacht folgt der Uhrzeit" : `Immer ${m === "tag" ? "Tag" : "Nacht"}`}
+              onClick={() => zeitWechseln(m)}
+              style={{ fontSize: 12, ...(zeitModus === m ? { outline: "2px solid #e8b339" } : {}) }}>
+              {ico}
+            </button>
+          ))}
           <span style={{ flex: 1 }} />
+          {/* neu #30: Uhrzeit-Anzeige (Tag/Nacht-Kontext) */}
+          {(() => {
+            const st = new Date().getHours();
+            const phase = zeitModus === "nacht" || skin === "nacht" ? "🌙 Nacht"
+              : zeitModus === "tag" ? "☀️ Tag"
+              : st >= 21 || st < 6 ? "🌙 Nacht" : st >= 18 || st < 8 ? "🌆 Dämmerung" : "☀️ Tag";
+            return (
+              <span className="wow-chip" data-e2e="realm-uhr" style={{ fontSize: 12, cursor: "default", opacity: 0.85 }}>
+                {phase} · {String(st).padStart(2, "0")}:{String(new Date().getMinutes()).padStart(2, "0")}
+              </span>
+            );
+          })()}
           <button className="wow-chip" aria-pressed={questsOffen}
             onClick={() => { setQuestsOffen((v) => !v); setOffen(null); setNpc(null); }}
             style={{ fontSize: 12, fontWeight: 600 }}>

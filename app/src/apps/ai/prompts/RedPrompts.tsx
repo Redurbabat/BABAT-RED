@@ -21,8 +21,10 @@ export function RedPrompts({ showToast }: { showToast: (m: string) => void }) {
   const liste = useMemo(() => suchePrompts(db, query), [db, query]);
 
   const kopieren = async (text: string) => {
-    try { await navigator.clipboard.writeText(text); showToast("In die Zwischenablage kopiert 📋"); }
-    catch { showToast("Kopieren nicht möglich"); }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("In die Zwischenablage kopiert 📋");
+    } catch { showToast("Kopieren nicht möglich"); }
   };
   const speichern = () => {
     if (!form || !form.titel.trim() || !form.text.trim()) { showToast("Titel und Text nötig"); return; }

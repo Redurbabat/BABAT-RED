@@ -230,20 +230,40 @@ export const WEEKLY_TEMPLATE = `#weekly
 - [ ]
 `;
 
-/** Holt die heutige Daily Note oder legt sie an (idempotent). */
-export function holeOderErstelleDaily(db: DB): { id: string; mutator?: (db: DB) => void } {
-  const vorhandene = findeNotiz(leseRedOs(db).notizen, dailyTitel());
+/** 500er #215: {{variablen}} in Vorlagen-Inhalten füllen — beim ERSTELLEN einer
+ * Notiz aus einer Vorlage (die Vorlage selbst bleibt unangetastet).
+ * Unterstützt: {{datum}} {{datumLang}} {{woche}} {{zeit}} (Groß/Klein egal). */
+export function fuelleVorlagenVariablen(text: string, d = new Date()): string {
+  const werte: Record<string, string> = {
+    datum: iso(d),
+    datumlang: d.toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+    woche: kalenderwoche(d),
+    zeit: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
+  };
+  return text.replace(/\{\{\s*(datum|datumlang|woche|zeit)\s*\}\}/gi, (_, k: string) => werte[k.toLowerCase()] ?? "");
+}
+
+/** Holt die Daily Note eines bestimmten Tages oder legt sie an (idempotent).
+ * neu #17: Basis für die „◀ Gestern / Morgen ▶"-Sprungpfeile. */
+export function holeOderErstelleDailyFuer(db: DB, d: Date): { id: string; mutator?: (db: DB) => void } {
+  const titel = dailyTitel(d);
+  const vorhandene = findeNotiz(leseRedOs(db).notizen, titel);
   if (vorhandene) return { id: vorhandene.id };
   const vorlage = leseRedOs(db).notizen.find((n) => n.vorlage && normTitel(n.titel) === "vorlage: daily");
-  const { notiz, mutator } = neueNotiz(dailyTitel(), "inbox", vorlage?.inhalt ?? DAILY_TEMPLATE);
+  const { notiz, mutator } = neueNotiz(titel, "inbox", fuelleVorlagenVariablen(vorlage?.inhalt ?? DAILY_TEMPLATE, d));
   return { id: notiz.id, mutator };
+}
+
+/** Holt die heutige Daily Note oder legt sie an (idempotent). */
+export function holeOderErstelleDaily(db: DB): { id: string; mutator?: (db: DB) => void } {
+  return holeOderErstelleDailyFuer(db, new Date());
 }
 
 export function holeOderErstelleWeekly(db: DB): { id: string; mutator?: (db: DB) => void } {
   const vorhandene = findeNotiz(leseRedOs(db).notizen, weeklyTitel());
   if (vorhandene) return { id: vorhandene.id };
   const vorlage = leseRedOs(db).notizen.find((n) => n.vorlage && normTitel(n.titel) === "vorlage: weekly");
-  const { notiz, mutator } = neueNotiz(weeklyTitel(), "inbox", vorlage?.inhalt ?? WEEKLY_TEMPLATE);
+  const { notiz, mutator } = neueNotiz(weeklyTitel(), "inbox", fuelleVorlagenVariablen(vorlage?.inhalt ?? WEEKLY_TEMPLATE));
   return { id: notiz.id, mutator };
 }
 
@@ -259,6 +279,46 @@ export function findeDuplikate(notizen: WissenNotiz[]): [WissenNotiz, WissenNoti
     else map.set(key, n);
   }
   return out;
+}
+
+/** 500er #206: Zwei Notizen verschmelzen — Quelle wird an die Ziel-Notiz
+ * angehängt (mit Trennlinie + Herkunft-Überschrift), die alte Ziel-Fassung als
+ * Version gesichert, die Quelle ins Archiv geschoben (nie hart gelöscht). */
+export function verschmelzeNotizen(zielId: string, quelleId: string) {
+  return (db: DB) => {
+    const r = ros(db);
+    const ziel = r.notizen.find((n) => n.id === zielId);
+    const quelle = r.notizen.find((n) => n.id === quelleId);
+    if (!ziel || !quelle || ziel.id === quelle.id) return;
+    sichereNotizVersion(ziel.id, ziel.titel, ziel.inhalt);
+    const neu = `${ziel.inhalt.replace(/\s*$/, "")}\n\n---\n## Aus „${quelle.titel}"\n\n${quelle.inhalt}`;
+    r.notizen = r.notizen.map((n) =>
+      n.id === zielId ? { ...n, inhalt: neu, geaendert: jetzt() }
+        : n.id === quelleId ? { ...n, ordner: "archive" as WissenOrdner, geaendert: jetzt() }
+        : n);
+  };
+}
+
+/** 500er #212: Daily-Note-Streak + Kalender — welche der letzten `tage` Tage
+ * haben eine Daily Note, plus die aktuelle Serie (heute optional offen). */
+export function dailyStreakInfo(notizen: WissenNotiz[], tage = 35): { tage: { iso: string; hat: boolean }[]; streak: number } {
+  const vorhanden = new Set(
+    notizen.filter((n) => !n.vorlage && /^Daily \d{4}-\d{2}-\d{2}$/.test(n.titel))
+      .map((n) => n.titel.slice(6)));
+  const liste: { iso: string; hat: boolean }[] = [];
+  for (let i = tage - 1; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    const key = iso(d);
+    liste.push({ iso: key, hat: vorhanden.has(key) });
+  }
+  // Streak: von heute (oder gestern, falls heute noch offen) rückwärts zählen
+  let streak = 0;
+  let start = vorhanden.has(iso(new Date())) ? 0 : 1;
+  for (let i = start; ; i++) {
+    if (vorhanden.has(iso(new Date(Date.now() - i * 86400000)))) streak++;
+    else break;
+  }
+  return { tage: liste, streak };
 }
 
 export function findeVeraltete(notizen: WissenNotiz[], tage = 90): WissenNotiz[] {

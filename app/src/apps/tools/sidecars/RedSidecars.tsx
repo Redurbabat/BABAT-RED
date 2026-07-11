@@ -187,7 +187,11 @@ function DienstKarte({ info, showToast, container, bridgeOk, dockerOk, onChanged
 
 export function RedSidecars({ showToast }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db] = useDB();
-  const log = leseSidecars(db).log.slice(0, 8);
+  // 🔍 500er #411: Audit-Log nach Dienst filtern
+  const [logFilter, setLogFilter] = useState<string>("alle");
+  const logAlle = leseSidecars(db).log;
+  const logDienste = [...new Set(logAlle.map((l) => l.id))];
+  const log = (logFilter === "alle" ? logAlle : logAlle.filter((l) => l.id === logFilter)).slice(0, 8);
   const engines = SIDECARS.filter((s) => s.kind === "engine");
   const platforms = SIDECARS.filter((s) => s.kind === "platform");
 
@@ -305,10 +309,19 @@ npm start`}</pre>
           {platforms.map((s) => <DienstKarte key={s.id} info={s} showToast={showToast} container={statusMap[s.id]} bridgeOk={!!bridgeOk} dockerOk={dockerOk} onChanged={laden} />)}
         </div>
 
-        {log.length > 0 && (
+        {logAlle.length > 0 && (
           <div style={{ marginTop: 18 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.65, marginBottom: 6 }}>📜 Audit-Log (letzte Zugriffe)</div>
-            <div className="wow-card" style={{ padding: 10, fontSize: 11.5, opacity: 0.8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, opacity: 0.65 }}>📜 Audit-Log (letzte Zugriffe)</span>
+              {logDienste.length > 1 && (
+                <select value={logFilter} onChange={(e) => setLogFilter(e.target.value)}
+                  aria-label="Audit-Log nach Dienst filtern" style={{ width: "auto", fontSize: 11.5 }}>
+                  <option value="alle">alle Dienste</option>
+                  {logDienste.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
+              )}
+            </div>
+            <div className="wow-card" data-e2e="sidecar-log" style={{ padding: 10, fontSize: 11.5, opacity: 0.8 }}>
               {log.map((l, i) => (
                 <div key={i}>{l.ok ? "🟢" : "🔴"} {l.id}{l.note ? ` · ${l.note}` : ""} · {l.ms} ms · {new Date(l.zeit).toLocaleTimeString("de-CH")}</div>
               ))}

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../../components/wow/WowBits";
 import { useDB } from "../../../../hooks/useDB";
+import { useDebounce } from "../../../../hooks/useDebounce";
 import type { useToast } from "../../../../hooks/useToast";
 import type { LexisNiveau, LexisWort, LexisWortart } from "../../../../database/schema";
 import { iso } from "../../../../utils/date";
@@ -56,6 +57,8 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const [db, update] = useDB();
   const [tab, setTab] = useState<LexisTab>("woerterbuch");
   const [suche, setSuche] = useState("");
+  // 500er #454: Tippen bleibt fluessig — gefiltert wird mit dem verzoegerten Wert
+  const sucheAktiv = useDebounce(suche);
   const [thema, setThema] = useState<string>("alle");
   const [gewaehlt, setGewaehlt] = useState<LexisWort | null>(null);
   const [trainStart, setTrainStart] = useState<string | null>(null);
@@ -129,7 +132,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       .filter((w) => (fNiveau === "alle" || w.niveau === fNiveau)
         && (fArt === "alle" || w.art === fArt)
         && statusPasst(w)),
-    suche,
+    sucheAktiv,
   );
   // 500er #69: Sortierung wählbar (Standard = Anlage-Reihenfolge)
   const gefiltert = sortier === "alpha" ? [...vorsortiert].sort((a, b) => a.wort.localeCompare(b.wort, "de"))
@@ -461,7 +464,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
             </div>
           )}
           {/* 📚 Basis-Lexikon: read-only, DB-schonend (Kurmancî + Türkisch) */}
-          {(istKurmanci || istTuerkisch) && <BasisTreffer suche={suche} richtung={basisRichtung} onWaehle={setBasisGewaehlt} />}
+          {(istKurmanci || istTuerkisch) && <BasisTreffer suche={sucheAktiv} richtung={basisRichtung} onWaehle={setBasisGewaehlt} />}
         </div>
       ))}
 

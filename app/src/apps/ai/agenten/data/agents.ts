@@ -201,3 +201,41 @@ export const AGENTS: RedAgent[] = [
 export function findAgent(id: string): RedAgent | undefined {
   return AGENTS.find((a) => a.id === id);
 }
+
+/* 📁 Agenten-Gruppen (Nutzer-Entscheid 2026-07-10, Apple/Notion-Prinzip):
+ * Kern immer komplett sichtbar, Fachgruppen zeigen 2–3, Rest hinter
+ * „Weitere…". So skaliert die Übersicht auf 50+ Agenten. Neue Agenten,
+ * die hier (noch) nicht zugeordnet sind, landen automatisch in der
+ * letzten Gruppe — die Startseite bleibt immer vollständig. */
+export interface AgentGruppe {
+  id: string;
+  titel: string;
+  /** Wie viele Kacheln offen sind (Rest → „Weitere…"). */
+  sichtbar: number;
+  agenten: string[];
+}
+
+export const AGENT_GRUPPEN: AgentGruppe[] = [
+  { id: "kern", titel: "👑 Kern-Team", sichtbar: 5, agenten: ["ceo", "pm", "cto", "developer", "research"] },
+  { id: "wissen", titel: "🧠 Wissen & Lernen", sichtbar: 3, agenten: ["teacher", "echo", "reber", "dokumente"] },
+  { id: "business", titel: "💰 Business & Finanzen", sichtbar: 2, agenten: ["finance", "investment", "crypto"] },
+  { id: "kreativ", titel: "🎨 Kreativ & Kommunikation", sichtbar: 3, agenten: ["designer", "lyra", "youtube", "marketing", "voice"] },
+  { id: "system", titel: "⚙️ System & Alltag", sichtbar: 3, agenten: ["automation", "vault", "qa", "navigator"] },
+];
+
+/** Agenten in Gruppen-Reihenfolge aufteilen — unzugeordnete selbstheilend
+ * in die letzte Gruppe (kein Agent verschwindet je aus der Übersicht). */
+export function gruppiereAgenten<T extends { id: string }>(agenten: T[]): { gruppe: AgentGruppe; mitglieder: T[] }[] {
+  const nachId = new Map(agenten.map((a) => [a.id, a]));
+  const zugeordnet = new Set<string>();
+  const out = AGENT_GRUPPEN.map((gruppe) => {
+    const mitglieder = gruppe.agenten
+      .map((id) => nachId.get(id))
+      .filter((a): a is T => !!a);
+    mitglieder.forEach((a) => zugeordnet.add(a.id));
+    return { gruppe, mitglieder };
+  });
+  const rest = agenten.filter((a) => !zugeordnet.has(a.id));
+  if (rest.length) out[out.length - 1].mitglieder.push(...rest);
+  return out.filter((g) => g.mitglieder.length > 0);
+}

@@ -23,6 +23,20 @@ export function istFavorit(tab: TabId): boolean {
   return leseFavoriten().includes(tab);
 }
 
+/** Favorit per Drag&Drop VOR einen Ziel-Favoriten einsortieren (500er #37). */
+export function ordneFavorit(tab: TabId, zielTab: TabId): void {
+  if (tab === zielTab) return;
+  const arr = leseFavoriten();
+  const von = arr.indexOf(tab);
+  if (von < 0) return;
+  arr.splice(von, 1);
+  const ziel = arr.indexOf(zielTab);
+  if (ziel < 0) arr.push(tab);
+  else arr.splice(ziel, 0, tab);
+  try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch { /* egal */ }
+  window.dispatchEvent(new Event("red-favoriten"));
+}
+
 /** Toggle; gibt false zurück, wenn das Limit (8) erreicht ist. */
 export function toggleFavorit(tab: TabId): boolean {
   const arr = leseFavoriten();

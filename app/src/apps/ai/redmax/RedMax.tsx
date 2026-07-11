@@ -162,13 +162,14 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
       for (let i = 0; i < schritte.length; i++) {
         if (schritte[i].status !== "offen") continue;
         let erg: SchrittErgebnis;
+        const schrittStart = Date.now(); // ⏱ 500er #401
         try {
           erg = await fuehreSchritt(handle, dbStore.getSnapshot(), schritte[i]);
         } catch (e) {
           erg = { status: "fehler", detail: e instanceof Error ? e.message : "Fehler" };
         }
         if (erg.status === "fehler") fehler++;
-        update(setzeSchrittErgebnis(runId, i, erg));
+        update(setzeSchrittErgebnis(runId, i, { ...erg, dauerMs: Date.now() - schrittStart }));
       }
       const sig = await verifySignale(handle).catch(() => null);
       setScan(sig);
@@ -275,6 +276,17 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
               </span>
             ))}
           </div>
+          {/* 🕘 500er #402: letzte Run-Ziele als Wieder-ausführen-Chips */}
+          {rm.runs.length > 0 && (
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 6 }} data-e2e="letzte-ziele">
+              <span style={{ fontSize: 11, opacity: 0.55 }}>🕘 Zuletzt:</span>
+              {[...new Set(rm.runs.map((r) => r.ziel))].slice(0, 3).map((z) => (
+                <button key={z} className="wow-chip" style={{ fontSize: 11 }} title={z} onClick={() => setZiel(z)}>
+                  {z.slice(0, 44)}{z.length > 44 ? "…" : ""}
+                </button>
+              ))}
+            </div>
+          )}
           <textarea
             value={ziel}
             onChange={(e) => setZiel(e.target.value)}
@@ -613,6 +625,8 @@ function SchritteListe({ schritte }: { schritte: RedMaxSchritt[] }) {
           <span style={{ fontSize: 12 }}>{ico(s.status)}</span>
           <span style={{ fontSize: 12.5, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.titel}</span>
           {s.pfad && <code style={{ fontSize: 10.5, opacity: 0.6 }}>{s.pfad.split("/").pop()}</code>}
+          {/* ⏱ 500er #401: Dauer je Schritt */}
+          {s.dauerMs !== undefined && <span data-e2e="schritt-dauer" style={{ fontSize: 10.5, opacity: 0.5, whiteSpace: "nowrap" }}>{(s.dauerMs / 1000).toFixed(1)} s</span>}
           {s.detail && <span style={{ fontSize: 10.5, opacity: 0.55, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.detail}</span>}
         </div>
       ))}

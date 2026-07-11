@@ -1,6 +1,7 @@
 import type { DB } from "../../../../database/schema";
 import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import type { TabId } from "../../../../app/redOsSpaces";
+import { SPACES } from "../../../../registry/spaceRegistry";
 
 /* ============================================================
  * Ⓜ RED Metro — deine Apps als U-Bahn-Netz.
@@ -13,9 +14,14 @@ import type { TabId } from "../../../../app/redOsSpaces";
 export interface MetroStation { tab: TabId; label: string; }
 export interface MetroLinie { id: string; name: string; farbe: string; stationen: MetroStation[]; }
 
+/** 500er #237: Linienfarbe = Akzent der Leit-Domäne aus der Space-Registry
+ * (EINE Farbquelle statt eigener Hex-Kopien — ändert sich der Space, folgt Metro). */
+const spaceAkzent = (id: string, fallback: string) =>
+  SPACES.find((s) => s.id === id)?.accent ?? fallback;
+
 export const LINIEN: MetroLinie[] = [
   {
-    id: "lernen", name: "Lern-Linie", farbe: "#67e8f9",
+    id: "lernen", name: "Lern-Linie", farbe: spaceAkzent("learning", "#67e8f9"),
     stationen: [
       { tab: "dashboard", label: "Dashboard" },
       { tab: "learning", label: "Learning" },
@@ -26,7 +32,7 @@ export const LINIEN: MetroLinie[] = [
     ],
   },
   {
-    id: "leben", name: "Lebens-Linie", farbe: "#34d399",
+    id: "leben", name: "Lebens-Linie", farbe: spaceAkzent("health", "#34d399"),
     stationen: [
       { tab: "dashboard", label: "Dashboard" },
       { tab: "health", label: "Health" },
@@ -37,7 +43,7 @@ export const LINIEN: MetroLinie[] = [
     ],
   },
   {
-    id: "wissen", name: "Wissens-Linie", farbe: "#a78bfa",
+    id: "wissen", name: "Wissens-Linie", farbe: spaceAkzent("knowledge", "#a78bfa"),
     stationen: [
       { tab: "dashboard", label: "Dashboard" },
       { tab: "knowledge", label: "Brain" },

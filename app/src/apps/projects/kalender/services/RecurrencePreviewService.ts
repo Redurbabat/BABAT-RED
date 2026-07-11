@@ -1,5 +1,6 @@
 import type { KalenderEvent } from "../../../../database/schema";
 import { iso } from "../../../../utils/date";
+import { jahresDatum, naechsterMonat } from "./KalenderService";
 
 function addDays(d: Date, n: number): Date {
   const x = new Date(d);
@@ -28,7 +29,7 @@ export function previewNextOccurrences(
     const y0 = +event.date.slice(0, 4);
     let g = 0;
     for (let i = 0; out.length < count && g < 2000; i++, g++) {
-      const ds = event.date.replace(/^\d{4}/, String(y0 + i));
+      const ds = jahresDatum(event.date, y0 + i);
       if (untilTime !== null && new Date(ds).getTime() > untilTime) break;
       out.push(ds);
     }
@@ -36,13 +37,14 @@ export function previewNextOccurrences(
   }
 
   let cur = new Date(event.date);
+  const ankerTag = cur.getDate(); // TQ-W5: Monats-Anker (verhindert 31.→3. Drift)
   let g = 0;
   while (out.length < count && g < 2000) {
     if (untilTime !== null && cur.getTime() > untilTime) break;
     out.push(iso(cur));
     if (r === "daily") cur = addDays(cur, 1);
     else if (r === "weekly") cur = addDays(cur, 7);
-    else if (r === "monthly") cur.setMonth(cur.getMonth() + 1);
+    else if (r === "monthly") cur = naechsterMonat(cur, ankerTag);
     else break;
     g++;
   }

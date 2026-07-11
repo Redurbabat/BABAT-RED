@@ -18,7 +18,11 @@ import { ThemenQuiz } from "./panels/ThemenQuiz";
  * (Architektur Phase 6: aus einer 769-Zeilen-Datei aufgeteilt).
  * ============================================================ */
 
-export function ElektrikerView({ showToast }: { showToast: (msg: string) => void }) {
+export function ElektrikerView({ showToast, onNavigate }: {
+  showToast: (msg: string) => void;
+  /** Optional (Team VOLT): Sprung zu Schalt-Sim / Volt Arena. */
+  onNavigate?: (tab: "schaltsim" | "voltarena") => void;
+}) {
   const [mode, setMode] = useState<Mode>("dashboard");
   const [themaId, setThemaId] = useState<string | null>(null);
 
@@ -30,7 +34,21 @@ export function ElektrikerView({ showToast }: { showToast: (msg: string) => void
   return (
     <div className="wow-view">
       <AuroraBackground accent="#67e8f9" />
-      {mode === "dashboard" && <Dashboard onGo={setMode} />}
+      {mode === "dashboard" && (
+        <>
+          <Dashboard onGo={setMode} />
+          {onNavigate && (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+              <button onClick={() => onNavigate("schaltsim")} style={{ borderColor: "#fbbf24" }}>
+                🔌 RED Schalt-Sim — 20 interaktive Schaltungen, Editor & Fehlersuche
+              </button>
+              <button onClick={() => onNavigate("voltarena")}>
+                🕹 Volt Arena — Volt Runner & Boss-Rush
+              </button>
+            </div>
+          )}
+        </>
+      )}
       {mode === "theorie" && <Theorie onZurueck={() => setMode("dashboard")} onOpen={openThema} />}
       {mode === "thema" && themaId && <ThemaDetail themaId={themaId} showToast={showToast} onZurueck={() => setMode("theorie")} onQuiz={() => setMode("themenquiz")} />}
       {mode === "themenquiz" && themaId && <ThemenQuiz themaId={themaId} showToast={showToast} onZurueck={() => setMode("thema")} />}

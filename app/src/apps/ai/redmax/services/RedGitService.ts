@@ -73,6 +73,19 @@ export async function gitErreichbar(db: DB): Promise<boolean> {
 
 export interface PrErgebnis { prUrl: string; branch: string; dateien: number }
 
+/** 🔀 500er #415: sprechender Branch-Name aus dem Ziel-Text („red-max/lexis-statistik-r1a2"). */
+export function branchVorschlag(run: Pick<RedMaxRun, "id" | "ziel">): string {
+  const slug = run.ziel
+    .toLowerCase()
+    .replace(/[äöüß]/g, (c) => ({ ä: "ae", ö: "oe", ü: "ue", ß: "ss" }[c] ?? c))
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 32)
+    .replace(/-+$/g, "");
+  const kurzId = run.id.replace(/[^a-zA-Z0-9]/g, "").slice(-4);
+  return `red-max/${slug || "run"}-${kurzId}`.slice(0, 60);
+}
+
 /** Öffnet einen PR mit den von RED MAX geänderten Dateien (Git-Data-API). */
 export async function eroeffnePR(db: DB, root: FsDirHandle, run: RedMaxRun): Promise<PrErgebnis> {
   const cfg = gitConfig(db);
@@ -91,8 +104,8 @@ export async function eroeffnePR(db: DB, root: FsDirHandle, run: RedMaxRun): Pro
   const baseCommit = (await gh(cfg, `/repos/${o}/${r}/git/commits/${baseCommitSha}`)) as { tree: { sha: string } };
   const baseTreeSha = baseCommit.tree.sha;
 
-  // 2) neuen Branch anlegen
-  const branch = `red-max-${run.id}`.slice(0, 60).replace(/[^a-zA-Z0-9._/-]/g, "-");
+  // 2) neuen Branch anlegen — 500er #415: sprechender Name aus dem Ziel-Text
+  const branch = branchVorschlag(run);
   await gh(cfg, `/repos/${o}/${r}/git/refs`, { method: "POST", body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: baseCommitSha }) });
 
   // 3) Blobs je Datei (Inhalt aus dem freigegebenen Ordner)

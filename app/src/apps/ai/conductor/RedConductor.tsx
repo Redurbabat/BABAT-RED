@@ -42,6 +42,14 @@ export function RedConductor({ showToast, onNavigate }: {
             <div style={{ fontSize: 12.5, opacity: 0.7 }}>
               {letzter ? new Date(letzter.zeit).toLocaleString("de-DE") : "noch nie — starte den ersten Tick"}
             </div>
+            {/* ⏭ 500er #418: nächster geplanter Tick — ehrlich: RED läuft nur bei offener App */}
+            <div style={{ fontSize: 11.5, opacity: 0.55, marginTop: 2 }} data-e2e="naechster-tick">
+              ⏭ Nächster Tick: {!autoStart
+                ? "Auto-Start ist aus — nur manuell (⚡ Jetzt ticken)"
+                : letzter && new Date(letzter.zeit).toDateString() === new Date().toDateString()
+                  ? "morgen beim ersten App-Start (1×/Tag)"
+                  : "beim nächsten App-Start"}
+            </div>
           </div>
           <button className="wow-btn" style={{ fontWeight: 600 }} onClick={jetztTicken}>⚡ Jetzt ticken →</button>
         </div>

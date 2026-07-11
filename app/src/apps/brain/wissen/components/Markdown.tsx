@@ -16,8 +16,9 @@ interface Props {
 
 function inline(text: string, onWikilink?: (t: string) => void): React.ReactNode[] {
   const out: React.ReactNode[] = [];
-  // Reihenfolge: Wikilink | Code | Bold | Italic | Link | Tag
-  const re = /\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\((https?:[^)]+)\)|(^|[\s(])#([\p{L}\p{N}_/-]+)/gu;
+  // Reihenfolge: Wikilink | Code | Bold | Italic | ~~Strike~~ | ==Highlight== | Bild | Link | Tag
+  // (Bild VOR Link, sonst frisst die Link-Regex das ![alt](url) ab dem `[`.)
+  const re = /\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*|~~([^~]+)~~|==([^=]+)==|!\[([^\]]*)\]\((https?:[^)]+)\)|\[([^\]]+)\]\((https?:[^)]+)\)|(^|[\s(])#([\p{L}\p{N}_/-]+)/gu;
   let last = 0;
   let m: RegExpExecArray | null;
   let key = 0;
@@ -38,18 +39,93 @@ function inline(text: string, onWikilink?: (t: string) => void): React.ReactNode
     } else if (m[5] !== undefined) {
       out.push(<em key={key++}>{inline(m[5], onWikilink)}</em>);
     } else if (m[6] !== undefined) {
-      out.push(
-        <a key={key++} href={m[7]} target="_blank" rel="noopener noreferrer">{m[6]}</a>
-      );
+      // neu #2: ~~durchgestrichen~~
+      out.push(<del key={key++}>{inline(m[6], onWikilink)}</del>);
+    } else if (m[7] !== undefined) {
+      // neu #10: ==markiert== (Highlight)
+      out.push(<mark key={key++} className="md-mark">{inline(m[7], onWikilink)}</mark>);
     } else if (m[9] !== undefined) {
-      out.push(m[8]);
-      out.push(<span key={key++} className="md-tag">#{m[9]}</span>);
+      // 500er #210: Bild per URL — nur der Link ist gespeichert, geladen wird beim Lesen.
+      out.push(
+        <img key={key++} src={m[9]} alt={m[8] || "Bild"} loading="lazy"
+          style={{ maxWidth: "100%", borderRadius: 8, display: "block", margin: "6px 0" }} />
+      );
+    } else if (m[10] !== undefined) {
+      out.push(
+        <a key={key++} href={m[11]} target="_blank" rel="noopener noreferrer">{m[10]}</a>
+      );
+    } else if (m[13] !== undefined) {
+      out.push(m[12]);
+      out.push(<span key={key++} className="md-tag">#{m[13]}</span>);
     }
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));
   return out;
 }
+
+/* neu #1/#3: Listen-Parser — Bullet (-/*), nummeriert (1.) und Checkboxen,
+ * mit Verschachtelung nach Einrückung (2 Leerzeichen = eine Ebene). */
+interface ListItem { indent: number; ordered: boolean; check: null | boolean; text: string; zeile: number; }
+const LIST_RE = /^(\s*)([-*]|\d+[.)]) (?:\[([ xX])\] )?(.*)$/;
+
+function sammleListe(zeilen: string[], start: number): { items: ListItem[]; next: number } {
+  const items: ListItem[] = [];
+  let i = start;
+  while (i < zeilen.length) {
+    const m = zeilen[i].match(LIST_RE);
+    if (!m) break;
+    items.push({
+      indent: m[1].replace(/\t/g, "  ").length,
+      ordered: /\d/.test(m[2]),
+      check: m[3] === undefined ? null : m[3].toLowerCase() === "x",
+      text: m[4],
+      zeile: i,
+    });
+    i++;
+  }
+  return { items, next: i };
+}
+
+function ListenEbene({ items, pos, baseIndent, onWikilink, onToggleCheckbox }: {
+  items: ListItem[]; pos: number; baseIndent: number;
+  onWikilink?: (t: string) => void; onToggleCheckbox?: (z: number, neu: boolean) => void;
+}): { node: React.ReactNode; next: number } {
+  const kinder: React.ReactNode[] = [];
+  let ordered = false;
+  let p = pos;
+  let k = 0;
+  while (p < items.length && items[p].indent >= baseIndent) {
+    if (items[p].indent > baseIndent) break; // gehört zur tieferen Ebene (vom Elternteil eingesammelt)
+    const it = items[p];
+    if (kinder.length === 0) ordered = it.ordered;
+    p++;
+    let child: React.ReactNode = null;
+    if (p < items.length && items[p].indent > it.indent) {
+      const sub = ListenEbene({ items, pos: p, baseIndent: items[p].indent, onWikilink, onToggleCheckbox });
+      child = sub.node; p = sub.next;
+    }
+    const inhalt = it.check !== null ? (
+      <label style={{ display: "flex", gap: 8, alignItems: "baseline", cursor: onToggleCheckbox ? "pointer" : "default" }}>
+        <input type="checkbox" checked={it.check} readOnly={!onToggleCheckbox}
+          onChange={() => onToggleCheckbox?.(it.zeile, !it.check)} />
+        <span style={it.check ? { textDecoration: "line-through", color: "var(--muted-c)" } : undefined}>{inline(it.text, onWikilink)}</span>
+      </label>
+    ) : inline(it.text, onWikilink);
+    kinder.push(<li key={k++} className={it.check !== null ? "md-check" : undefined}>{inhalt}{child}</li>);
+  }
+  const Tag = ordered ? "ol" : "ul";
+  return { node: <Tag style={{ margin: "6px 0 6px 4px", paddingLeft: 20 }}>{kinder}</Tag>, next: p };
+}
+
+const CALLOUT: Record<string, { ico: string; farbe: string; label: string }> = {
+  info: { ico: "ℹ️", farbe: "#38bdf8", label: "Info" },
+  note: { ico: "📝", farbe: "#a78bfa", label: "Notiz" },
+  tip: { ico: "💡", farbe: "#34d399", label: "Tipp" },
+  warn: { ico: "⚠️", farbe: "#fbbf24", label: "Achtung" },
+  warning: { ico: "⚠️", farbe: "#fbbf24", label: "Achtung" },
+  danger: { ico: "🛑", farbe: "#f87171", label: "Gefahr" },
+};
 
 export function Markdown({ text, onWikilink, onToggleCheckbox }: Props) {
   const zeilen = text.split("\n");
@@ -97,45 +173,63 @@ export function Markdown({ text, onWikilink, onToggleCheckbox }: Props) {
       continue;
     }
 
-    if (z.startsWith("> ")) {
-      bloecke.push(<blockquote key={key++}>{inline(z.slice(2), onWikilink)}</blockquote>);
+    // neu #6: Callout-Blöcke `> [!info] Titel` + Folgezeilen `> …`
+    const co = z.match(/^>\s*\[!(\w+)\]\s*(.*)$/);
+    if (co) {
+      const art = CALLOUT[co[1].toLowerCase()] ?? CALLOUT.note;
+      const rumpf: string[] = [];
       i++;
+      while (i < zeilen.length && /^>\s?/.test(zeilen[i])) { rumpf.push(zeilen[i].replace(/^>\s?/, "")); i++; }
+      bloecke.push(
+        <div key={key++} className="md-callout" style={{ borderLeft: `3px solid ${art.farbe}`, background: "var(--panel-2, rgba(255,255,255,0.04))", borderRadius: 8, padding: "8px 12px", margin: "8px 0" }}>
+          <div style={{ fontWeight: 700, fontSize: 12.5, color: art.farbe, marginBottom: rumpf.length ? 4 : 0 }}>{art.ico} {co[2].trim() || art.label}</div>
+          {rumpf.map((r, ri) => <div key={ri} style={{ fontSize: 13 }}>{inline(r, onWikilink)}</div>)}
+        </div>
+      );
       continue;
     }
 
-    // Checkbox / Liste (Block sammeln)
-    const cb = z.match(/^\s*[-*] \[([ x])\] (.*)$/);
-    const li = !cb && z.match(/^\s*[-*] (.+)$/);
-    if (cb || li) {
-      const items: React.ReactNode[] = [];
-      while (i < zeilen.length) {
-        const zi = zeilen[i];
-        const cbi = zi.match(/^\s*[-*] \[([ x])\] (.*)$/);
-        const lii = !cbi && zi.match(/^\s*[-*] (.+)$/);
-        if (cbi) {
-          const zeilenIndex = i;
-          const checked = cbi[1] === "x";
-          items.push(
-            <li key={key++} className="md-check">
-              <label style={{ display: "flex", gap: 8, alignItems: "baseline", cursor: onToggleCheckbox ? "pointer" : "default" }}>
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  readOnly={!onToggleCheckbox}
-                  onChange={() => onToggleCheckbox?.(zeilenIndex, !checked)}
-                />
-                <span style={checked ? { textDecoration: "line-through", color: "var(--muted-c)" } : undefined}>
-                  {inline(cbi[2], onWikilink)}
-                </span>
-              </label>
-            </li>
-          );
-        } else if (lii) {
-          items.push(<li key={key++}>{inline(lii[1], onWikilink)}</li>);
-        } else break;
-        i++;
-      }
-      bloecke.push(<ul key={key++} style={{ margin: "6px 0 6px 4px", paddingLeft: 18 }}>{items}</ul>);
+    if (z.startsWith("> ")) {
+      const zitat: string[] = [];
+      while (i < zeilen.length && zeilen[i].startsWith("> ")) { zitat.push(zeilen[i].slice(2)); i++; }
+      bloecke.push(<blockquote key={key++}>{zitat.map((zz, zi) => <div key={zi}>{inline(zz, onWikilink)}</div>)}</blockquote>);
+      continue;
+    }
+
+    // 500er #209: Pipe-Tabellen light — | A | B | Zeilen, optionale |---|-Trennzeile.
+    if (/^\s*\|.+\|\s*$/.test(z)) {
+      const rohZeilen: string[] = [];
+      while (i < zeilen.length && /^\s*\|.+\|\s*$/.test(zeilen[i])) rohZeilen.push(zeilen[i++]);
+      const zellen = (r: string) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const istTrenner = (r: string) => zellen(r).every((c) => /^:?-{2,}:?$/.test(c));
+      const kopf = rohZeilen.length > 1 && istTrenner(rohZeilen[1]) ? zellen(rohZeilen[0]) : null;
+      const koerper = (kopf ? rohZeilen.slice(2) : rohZeilen).filter((r) => !istTrenner(r)).map(zellen);
+      bloecke.push(
+        <div key={key++} style={{ overflowX: "auto", margin: "8px 0" }}>
+          <table className="md-tabelle" style={{ borderCollapse: "collapse", fontSize: 13 }}>
+            {kopf && (
+              <thead>
+                <tr>{kopf.map((c, ci) => <th key={ci} style={{ border: "1px solid var(--border-c)", padding: "4px 10px", textAlign: "left" }}>{inline(c, onWikilink)}</th>)}</tr>
+              </thead>
+            )}
+            <tbody>
+              {koerper.map((r, ri) => (
+                <tr key={ri}>{r.map((c, ci) => <td key={ci} style={{ border: "1px solid var(--border-c)", padding: "4px 10px" }}>{inline(c, onWikilink)}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      continue;
+    }
+
+    // neu #1/#3: Listen (Bullet/nummeriert/Checkbox) mit Verschachtelung
+    if (LIST_RE.test(z)) {
+      const { items, next } = sammleListe(zeilen, i);
+      const basis = Math.min(...items.map((it) => it.indent));
+      const { node } = ListenEbene({ items, pos: 0, baseIndent: basis, onWikilink, onToggleCheckbox });
+      bloecke.push(<Fragment key={key++}>{node}</Fragment>);
+      i = next;
       continue;
     }
 
@@ -156,7 +250,7 @@ export function Markdown({ text, onWikilink, onToggleCheckbox }: Props) {
 export function toggleCheckboxInText(text: string, zeilenIndex: number, neu: boolean): string {
   const zeilen = text.split("\n");
   if (zeilenIndex < 0 || zeilenIndex >= zeilen.length) return text;
-  zeilen[zeilenIndex] = zeilen[zeilenIndex].replace(/\[([ x])\]/, neu ? "[x]" : "[ ]");
+  zeilen[zeilenIndex] = zeilen[zeilenIndex].replace(/\[([ xX])\]/, neu ? "[x]" : "[ ]");
   return zeilen.join("\n");
 }
 

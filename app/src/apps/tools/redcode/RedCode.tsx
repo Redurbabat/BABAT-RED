@@ -56,8 +56,16 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
   const [inhaltBinaer, setInhaltBinaer] = useState(false);
   const [modus, setModus] = useState<Modus>("ansicht");
 
-  const [suche, setSuche] = useState("");
+  // 🔎 500er #404: Suchfilter überlebt Tab-Wechsel (geräte-lokal).
+  const [suche, setSuche] = useState(() => localStorage.getItem("redCode.suche") ?? "");
   const [treffer, setTreffer] = useState<Treffer[] | null>(null);
+  // 🕘 500er #405: zuletzt geöffnete Dateien (max 6, geräte-lokal).
+  const [zuletzt, setZuletzt] = useState<string[]>(() => {
+    try {
+      const a = JSON.parse(localStorage.getItem("redCode.zuletzt") ?? "[]");
+      return Array.isArray(a) ? a.filter((x): x is string => typeof x === "string").slice(0, 6) : [];
+    } catch { return []; }
+  });
   const [suchBusy, setSuchBusy] = useState(false);
 
   const [verList, setVerList] = useState<VersionMeta[] | null>(null);
@@ -191,6 +199,12 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
     if (!handle) return;
     if (dirty && !confirmVerwerfen()) return;
     setAktivPfad(pfad);
+    // 🕘 500er #405: in „Zuletzt geöffnet" einreihen
+    setZuletzt((alt) => {
+      const neu = [pfad, ...alt.filter((p) => p !== pfad)].slice(0, 6);
+      try { localStorage.setItem("redCode.zuletzt", JSON.stringify(neu)); } catch { /* egal */ }
+      return neu;
+    });
     setTreffer(null);
     setVerList(null);
     setPapier(null);
@@ -400,10 +414,31 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
             ) : (
             <>
             <div className="wow-card" style={{ padding: "10px 14px", display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
-              <input value={suche} onChange={(e) => setSuche(e.target.value)} onKeyDown={(e) => e.key === "Enter" && suchen()} placeholder="🔎 Im ganzen Projekt suchen…" style={{ flex: 1 }} />
+              <input
+                value={suche}
+                onChange={(e) => {
+                  setSuche(e.target.value);
+                  try { localStorage.setItem("redCode.suche", e.target.value); } catch { /* egal */ } // 500er #404
+                }}
+                onKeyDown={(e) => e.key === "Enter" && suchen()}
+                placeholder="🔎 Im ganzen Projekt suchen…"
+                style={{ flex: 1 }}
+              />
               <button className="wow-btn" onClick={suchen} disabled={suchBusy || !suche.trim()}>{suchBusy ? "Sucht…" : "Suchen"}</button>
               {treffer && <button className="wow-chip" onClick={() => setTreffer(null)}>✕</button>}
             </div>
+            {/* 🕘 500er #405: Zuletzt-geöffnet-Leiste */}
+            {zuletzt.length > 0 && (
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }} aria-label="Zuletzt geöffnete Dateien">
+                <span style={{ fontSize: 11, opacity: 0.5, alignSelf: "center" }}>🕘 Zuletzt:</span>
+                {zuletzt.map((p) => (
+                  <button key={p} className="wow-chip" style={{ fontSize: 11, fontWeight: aktivPfad === p ? 700 : 400 }}
+                    title={p} onClick={() => oeffneDatei(p)}>
+                    {p.split("/").pop()}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 320px) minmax(0, 1fr)", gap: 10, alignItems: "start" }}>
               {/* Baum / Treffer / Papierkorb */}

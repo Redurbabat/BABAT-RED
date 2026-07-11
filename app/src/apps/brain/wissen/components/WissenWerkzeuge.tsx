@@ -16,6 +16,13 @@ export function WissenWerkzeuge({ notizen, update, showToast }: {
     <div style={{ marginTop: 8 }}>
       <button onClick={() => setOffen(!offen)} style={{ fontSize: 12 }} aria-label="Werkzeuge">
         🧰 Werkzeuge {offen ? "▴" : "▾"}
+        {/* 500er #224: Auto-MOC-Kandidaten als Badge sichtbar machen */}
+        {kandidaten.length > 0 && (
+          <span data-e2e="moc-badge" title={`${kandidaten.length} Thema/Themen bereit für eine Map of Content`}
+            style={{ marginLeft: 6, fontSize: 10, background: "var(--accent-c)", color: "#fff", borderRadius: 99, padding: "1px 6px" }}>
+            🗺 {kandidaten.length}
+          </span>
+        )}
       </button>
       {offen && (
         <div style={{ marginTop: 6, display: "flex", flexDirection: "column", gap: 6, fontSize: 12 }}>

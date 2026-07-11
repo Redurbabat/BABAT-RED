@@ -14,6 +14,7 @@ import {
   toggleDark, applyPresetTheme, resetTheme, saveSettings, setLang,
 } from "../services/EinstellungenService";
 import { FREIGABEN, hatFreigabe, setzeFreigabe } from "../../../../core/kernel";
+import { setzeToastPosition, toastPosition } from "../../../../settings/toastPosition";
 
 /* ⚙️ Einstellungen im Instagram-Stil (Pilot): großer Profil-Hero mit
  * Gradient-Ring, dann gruppierte Sektionen mit Icon-Zeilen, iOS-Toggles
@@ -29,6 +30,7 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
   const [editProfil, setEditProfil] = useState(false);
 
   const fontSize = s.fontSize || "mittel";
+  const [toastPos, setToastPos] = useState(toastPosition()); // 500er #489
   const notizen = db.redOs?.notizen?.length ?? 0;
   const ziele = (db.ziele || []).length;
   const streak = db.elektriker?.streak ?? 0;
@@ -95,6 +97,20 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
                 onClick={() => update(applyPresetTheme(k))}>{THEME_LABELS[k]}</button>
             ))}
             <button className="wow-chip" onClick={() => update(resetTheme())}>↺</button>
+          </span>
+        </div>
+        {/* 500er #489: Toast-Position wählbar */}
+        <div className="wow-row">
+          <span className="wow-row-ico">💬</span>
+          <span className="wow-row-text"><strong>Hinweis-Position</strong><small>Wo kurze Bestätigungen erscheinen</small></span>
+          <span className="wow-row-right">
+            {(["unten", "oben"] as const).map((p) => (
+              <button key={p} className={`wow-chip${toastPos === p ? " active" : ""}`}
+                data-e2e={`toast-pos-${p}`}
+                onClick={() => { setzeToastPosition(p); setToastPos(p); showToast(p === "oben" ? "Hinweise erscheinen jetzt oben" : "Hinweise erscheinen jetzt unten"); }}>
+                {p === "oben" ? "⬆ oben" : "⬇ unten"}
+              </button>
+            ))}
           </span>
         </div>
       </WowSection>

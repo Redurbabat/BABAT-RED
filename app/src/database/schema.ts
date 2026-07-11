@@ -196,6 +196,10 @@ export interface Flashcard {
   fachId: string;
   front: string;
   back: string;
+  /** 500er #177: Bild-Emoji als Gedächtnisanker (additiv). */
+  emoji?: string;
+  /** 500er #193: Tags quer zu Fächern (additiv). */
+  tags?: string[];
   /* SM-2 Spaced Repetition (RED OS Lernen) — optional, additiv */
   srsFaellig?: string; // ISO-Datum der nächsten Wiederholung
   srsIntervall?: number; // Tage
@@ -207,9 +211,6 @@ export interface Flashcard {
   fsrsD?: number; // Difficulty 1..10
   fsrsFaellig?: string; // ISO-Datum der nächsten FSRS-Wiederholung
   fsrsWdh?: number; // Anzahl FSRS-Reviews
-  /* 500er #177/#193 — optional, additiv */
-  emoji?: string; // Bild-Emoji als Gedächtnisanker (Muster LX-037)
-  tags?: string[]; // freie Tags quer zu Fächern
 }
 
 /* ===== RED OS: Wissen (Knowledge Space) ===== */
@@ -386,6 +387,7 @@ export interface RedMaxSchritt {
   status: "offen" | "ok" | "fehler" | "uebersprungen";
   detail?: string;
   versionId?: string; // Backup-Snapshot für Rollback (Teil 3)
+  dauerMs?: number; // ⏱ 500er #401: Dauer des Schritts (Transparenz)
 }
 export interface RedMaxQuelle { quelle: string; text: string }
 /** 🧠 RED CEO — Urteil eines Rats-Agenten zum Plan (Multi-Agent-Supervisor, Teil 11).
@@ -434,6 +436,35 @@ export interface GymLog {
   saetze: number;
 }
 
+/* ============================================================
+ * 🎵 Team Musik — Spotify/YouTube-Anbindung über die offiziellen APIs.
+ * Tokens liegen unter `redOs` → automatisch Datenpaket-tabu (kein Export).
+ * API-Keys/Client-IDs kommen aus Vercel-Env-Vars, NIE in die DB.
+ * ============================================================ */
+export type MusicProviderId = "spotify" | "youtube";
+export interface MusicConn {
+  verbunden: boolean;
+  token?: string; // Access-Token (nur lokal, Datenpaket-tabu)
+  refresh?: string; // Refresh-Token (Spotify)
+  ablauf?: number; // Ablauf des Access-Tokens (ms seit Epoch)
+  nutzer?: string; // Anzeigename des verbundenen Kontos
+}
+export interface MusicState {
+  aktiv?: MusicProviderId; // aktuell gewählte Quelle
+  spotify?: MusicConn;
+  youtube?: MusicConn;
+  lautstaerke?: number; // 0..100
+  /* 🎵 Welle 1 (100er-Liste, additiv): lokale Klangwelten + Lern-Bezug. */
+  klang?: string; // zuletzt gewählte Klangwelt (SoundEngine)
+  autoPauseKarten?: boolean; // #42: Musik pausiert bei Karteikarten-Frage (Standard AN)
+  fokusMinuten?: Record<string, number>; // #51: ISO-Datum → Minuten mit Lern-Klang (Kappe ~180 Tage)
+  /* 🎵 Welle 2 (additiv): */
+  nachtLeiser?: boolean; // #88: abends (21–7 Uhr) leiser starten — Opt-in, Standard AUS
+  /* 🎵 Welle 3 (additiv): */
+  klangNutzung?: Record<string, number>; // #83: Klang-Id → Anzahl Starts (Höranalyse)
+  klangVerlauf?: { klang: string; zeit: string }[]; // #15: „Gerade eben gespielt" (Kappe 10)
+}
+
 export interface RedOs {
   notizen: WissenNotiz[];
   chats: AgentChat[];
@@ -467,6 +498,9 @@ export interface RedOs {
   // URL/Token nur lokal (Datenpaket-tabu). RED betreibt nichts, dockt nur an.
   sidecars?: Record<string, { url?: string; token?: string; enabled?: boolean }>;
   sidecarLog?: { zeit: string; id: string; ms: number; ok: boolean; note?: string }[];
+  /** 🎵 Team Musik — Verbindungsstatus + Tokens (Spotify/YouTube). Additiv/optional,
+   * Datenpaket-tabu (liegt unter redOs). API-Keys kommen aus Vercel-Env-Vars. */
+  music?: MusicState;
   /* Consent-Matrix fürs RED-CEO-Briefing (Master-Plan R1): finanzen =
    * Monatsbilanz-Aggregat (Standard AN = bisheriges Verhalten, abschaltbar),
    * gesundheit = Wasser/Schlaf/Gewicht-Aggregat (Standard AUS, Opt-in).
@@ -619,6 +653,36 @@ export interface RedOs {
    * docs/architecture/OS_TAXONOMY_LEXIS.md): typisierte Lern-Knoten +
    * Voraussetzungs-DAG. Additiv/optional; selbstheilend im LexisGraphService. */
   lexisGraph?: { nodes: LexisGraphNode[]; edges: LexisGraphEdge[] };
+  /** ⚡ RED Schalt-Sim (Team VOLT) — Elektro-Schaltungssimulator: erkundete
+   * Schaltungen, eigene Editor-Schaltungen, Fehlersuche-Fortschritt und
+   * Spiel-Bestwerte. Additiv/optional; selbstheilend im SchaltSimService. */
+  schaltsim?: SchaltSimState;
+}
+
+/* ===== ⚡ RED Schalt-Sim ===== */
+/** Eigene Schaltung aus dem Editor. bauteile/draehte sind strukturell
+ * BauteilDef[]/DrahtDef[] der SchaltSimEngine — hier bewusst lose typisiert,
+ * damit schema.ts keine App-Module importiert. */
+export interface SchaltSimEigene {
+  id: string;
+  name: string;
+  datum: string;
+  bauteile: Record<string, unknown>[];
+  draehte: Record<string, unknown>[];
+}
+
+export interface SchaltSimState {
+  eigene: SchaltSimEigene[];
+  /** Schaltungs-ID → ISO-Datum der ersten erfolgreichen Erkundung. */
+  erkundet: Record<string, string>;
+  /** Fehlersuche: IDs gelöster Aufgaben. */
+  fehlerGeloest: string[];
+  zeichenBest?: number;
+  farbenBest?: number;
+  runnerBest?: number;
+  bossBest?: number;
+  /** ⚡ VOLT-Arena Blitz-Modus (60-s-Quiz) — Bestwert, additiv. */
+  blitzBest?: number;
 }
 
 /* ===== 🕸 RED Lexis Lern-Graph ===== */
@@ -644,6 +708,8 @@ export interface LexisGraphNode {
   ref?: { art: "wort" | "grammatik" | "pruefung"; refId: string };
   /** Ziel-Datum für Lernziel-Knoten (ISO, LX-084, additiv). */
   zielDatum?: string;
+  /** Mastery-Verlauf: letzte 5 Änderungen (500er #119, additiv). */
+  verlauf?: { t: string; m: number }[];
   createdAt: string;
   updatedAt: string;
 }
@@ -722,7 +788,7 @@ export interface PromptVorlage {
   text: string;
   tags: string[];
   favorit: boolean;
-  /** 500er #379: wie oft kopiert/genutzt (additiv). */
+  /** 500er #379: wie oft kopiert/genutzt (additiv, fehlt bei Altbestand). */
   nutzungen?: number;
 }
 
@@ -815,6 +881,8 @@ export interface LexisWort {
   herkunft?: string;
   /** Merk-Emoji (LX-037, additiv — visuelles Gedächtnis, max 2 Zeichen). */
   emoji?: string;
+  /** 500er #99: manuell als Härtefall markiert (Extra-Drill, additiv). */
+  drill?: boolean;
   /** 🔬 Sprachlabor (Vision 2.0): kuratierte Relationen — nur wo gesichert. */
   synonyme?: string[];
   antonyme?: string[];
@@ -941,6 +1009,8 @@ export interface LexisState {
   pruefungen?: LexisPruefungErgebnis[];
   /** ✍️ Schreiben: eigene freie Texte (additiv, gekappt auf 100). */
   texte?: LexisText[];
+  /** 500er #74: frei gewählte Emojis je Thema (Thema-Name → Emoji, additiv). */
+  themaEmojis?: Record<string, string>;
 }
 
 /* ===== 🏗 RED Creator Studio ===== */
@@ -1331,6 +1401,10 @@ export interface Fach {
   wunschnote: string;
   zeugnisziel: string;
   zeugnisAnzahl: number;
+  /** 500er #167: archiviert statt gelöscht (additiv). */
+  archiviert?: boolean;
+  /** 500er #159: verpasste Lektionen (additiv). */
+  absenzen?: { id: string; datum: string; grund?: string }[];
 }
 
 export interface StundenplanEintrag {

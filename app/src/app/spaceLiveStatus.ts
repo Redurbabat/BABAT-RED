@@ -20,7 +20,9 @@ export function spaceLiveStatusAlle(db: DB): Partial<Record<SpaceId, string>> {
   status.finance = `${home.monat.bilanz >= 0 ? "＋" : "−"}${Math.abs(home.monat.bilanz).toFixed(0)} CHF Monatsbilanz`;
 
   const notizen = (db.redOs?.notizen || []).filter((n) => !n.vorlage);
-  const heuteBearbeitet = notizen.filter((n) => (n.geaendert || "").slice(0, 10) === heute).length;
+  // TQ-W5-Bugfix: geaendert ist ein UTC-Zeitstempel — erst in die LOKALE
+  // Tagesgrenze umrechnen, sonst zaehlt die Kachel abends (22-24 Uhr CH) falsch.
+  const heuteBearbeitet = notizen.filter((n) => n.geaendert && iso(new Date(n.geaendert)) === heute).length;
   status.knowledge = heuteBearbeitet > 0
     ? `🧠 ${heuteBearbeitet} Notiz${heuteBearbeitet === 1 ? "" : "en"} heute bearbeitet`
     : `🧠 ${notizen.length} Notizen im Brain`;

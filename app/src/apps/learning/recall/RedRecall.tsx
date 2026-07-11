@@ -8,6 +8,7 @@ import { berechneGami } from "../lernen/services/GamificationService";
 import { zaehleKartenLernung } from "../lernen/services/LernAktivitaetService";
 import { leseRedOs } from "../../brain/wissen/services/WissenService";
 import { iso } from "../../../utils/date";
+import { setzeFrageAktiv } from "../../home/music/services/SoundEngine";
 import {
   fsrsBewerte,
   fsrsFaellige,
@@ -102,6 +103,15 @@ export function RedRecall({ showToast, onNavigate }: {
   const sortiert = [...misch(faelligRoh.filter((k) => !spaeter.includes(k.id))), ...faelligRoh.filter((k) => spaeter.includes(k.id))];
   const faellig = limit > 0 ? sortiert.slice(0, limit) : sortiert;
   const karte: Flashcard | undefined = faellig[0];
+
+  // 🎵 Team Musik #42: Während die FRAGE steht, pausiert die Musik automatisch
+  // (aktives Erinnern in Stille); beim Aufdecken läuft sie weiter. Abschaltbar
+  // in RED Musik (autoPauseKarten). No-op, wenn gerade nichts spielt.
+  const autoPauseAn = leseRedOs(db).music?.autoPauseKarten !== false;
+  useEffect(() => {
+    setzeFrageAktiv(!!karte && !zeigeAntwort && autoPauseAn);
+    return () => setzeFrageAktiv(false);
+  }, [karte?.id, zeigeAntwort, autoPauseAn]);
 
   // 500er #181: „Heute geschafft" aus der Lern-Aktivität (Phase 4).
   const heuteGeschafft = leseRedOs(db).lernAktivitaet?.[iso(new Date())] ?? 0;
