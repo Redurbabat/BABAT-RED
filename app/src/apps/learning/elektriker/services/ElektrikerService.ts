@@ -83,9 +83,20 @@ export function fragenPool(): ElPruefungFrage[] {
   );
 }
 
+/* Fisher-Yates: gleichverteilt — anders als .sort(()=>Math.random()-0.5),
+ * das verzerrt mischt und in manchen Engines instabil vergleicht. */
+function mischen<T>(liste: T[]): T[] {
+  const a = [...liste];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 export function buildPruefung(count: number): ElPruefungFrage[] {
   const alle = fragenPool();
-  return alle.sort(() => Math.random() - 0.5).slice(0, Math.min(count, alle.length));
+  return mischen(alle).slice(0, Math.min(count, alle.length));
 }
 
 /* ===== SCHWACHSTELLEN-TRAINING (R3 Stufe 2) ===== */
@@ -109,8 +120,8 @@ export function schwachThemen(d: Elektriker): [string, number][] {
 export function buildSchwachstellenPruefung(d: Elektriker, count: number): ElPruefungFrage[] {
   const schwach = new Set(schwachThemen(d).map(([titel]) => titel));
   const pool = fragenPool();
-  const prio = pool.filter((f) => schwach.has(f.thema)).sort(() => Math.random() - 0.5);
-  const rest = pool.filter((f) => !schwach.has(f.thema)).sort(() => Math.random() - 0.5);
+  const prio = mischen(pool.filter((f) => schwach.has(f.thema)));
+  const rest = mischen(pool.filter((f) => !schwach.has(f.thema)));
   return [...prio, ...rest].slice(0, Math.min(count, pool.length));
 }
 

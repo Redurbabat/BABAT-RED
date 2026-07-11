@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 207
+## Zähler: 208
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -212,3 +212,4 @@
 205. TL-W38 · A11Y · SchuleNoten: Fachname-Input nur mit placeholder → aria-label
 206. TL-W39 · EMPTY-STATE (REGEL 36.3) · RedLexisGraph: Filter/Suche ohne Treffer bei vorhandenen Knoten rendert blank → „Keine Treffer"-Karte mit „Filter zurücksetzen"-Button
 207. TL-W39 · EMPTY-STATE (REGEL 36.3) · SchuleListen/Bericht: „Noch keine Noten erfasst." ohne Aktion → „🏆 Zu den Noten"-Button (springt in den Noten-Tab, via onNoten aus SchuleView)
+208. TL-W40 · BUG · ElektrikerService: verzerrte Prüfungs-Mischung via .sort(()=>Math.random()-0.5) (nicht gleichverteilt, in manchen Engines instabiler Vergleich) an 3 Stellen → eine gleichverteilte Fisher-Yates-mischen()-Hilfe
