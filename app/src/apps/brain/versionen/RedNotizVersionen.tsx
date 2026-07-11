@@ -4,6 +4,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, updateNotiz } from "../wissen/services/WissenService";
 import { zeilenDiff } from "../../tools/redcode/services/diff";
 import { notizenMitVersionen, leseNotizVersionen, loescheNotizVersionen } from "./services/NotizVersionenService";
+import { EmptyState } from "../../../shared/ui";
 
 const AKZENT = "#38bdf8";
 
@@ -44,9 +45,9 @@ export function RedNotizVersionen({ showToast }: { showToast: (m: string) => voi
         </div>
 
         {liste.length === 0 ? (
-          <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
-            Noch keine Versionen — bearbeite eine Notiz im Wissens-Bereich, dann erscheint hier ihre Historie.
-          </div>
+          // neu #73: einheitlicher EmptyState.
+          <EmptyState icon="🕰" titel="Noch keine Versionen"
+            text="Bearbeite eine Notiz im Wissens-Bereich — sobald sich ihr Inhalt ändert, erscheint hier ihre Historie." />
         ) : !aktiv ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {liste.map((e) => {

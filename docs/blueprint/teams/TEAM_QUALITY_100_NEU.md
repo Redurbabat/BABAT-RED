@@ -40,7 +40,7 @@
 25. ⚡ Graph: Knoten-Liste als CSV exportieren ✅ TQ-N-W3
 26. ⚡ Singularity: Kennzahlen mit CountUp ✅ TQ-N-W16 (Agentenzahl + Wochenschnitt zählen hoch)
 27. ⚡ Graph: Doppelklick-Hinweis im Leerzustand ✅ TQ-N-W3 (+ HUD-Überlappungs-Bugfix: maxWidth)
-28. 🏗 Universum: Skeleton während Layout-Berechnung
+28. 🏗 Universum: Skeleton während Layout-Berechnung ✅ TQ-N-W27 existiert (ViewLoader-Seiten-Skeleton #72 deckt die Lazy-Load-/Bauphase des Graphen ab)
 29. ⚡ Metro: Linien-Legende mit Aktivitäts-Summe ✅ TQ-N-W4
 30. ⚡ Realm: Uhrzeit-Anzeige (Tag/Nacht-Kontext) ✅ TQ-N-W4
 
@@ -64,12 +64,12 @@
 45. ⚡ div-als-Button → echte `<button>` (Audit) ✅ TQ-N-W24 (WissenAnsichten Titel→<button>, Tabellenzeile role=button+Enter/Space; Such-Chip tastaturbedienbar)
 46. ⚡ Command-Palette: Tastatur härten (↑↓/Enter/Esc) ✅ TQ-N-W11 existiert (RedOsCommandPalette hat vollständige ↑↓/Enter/Esc-Navigation + aria-modal)
 47. ⚡ Tastatur-Shortcut-Hilfe-Overlay (?) ✅ TQ-N-W11 (existierte; jetzt + Focus-Trap, aria-modal, ⌘K-Hinweis)
-48. ⚡ Tab-Reihenfolge in der Shell prüfen
+48. ⚡ Tab-Reihenfolge in der Shell prüfen ✅ TQ-N-W27 (Audit: DOM-Reihenfolge Skip-Link→Spaces→Topbar→Sektions-Nav→Hauptinhalt = logische Tab-Folge; Skip-Link zuerst)
 49. ⚡ Hover-Aktionen auch per Tastatur (focus-within) ✅ TQ-N-W24 (klickbare Chips/Zeilen jetzt fokussierbar + Enter/Space; Fokus-Ring global sichtbar)
 50. ⚡ Auto-Fokus auf erstes Feld in Dialogen ✅ TQ-N-W11 (useFocusTrap fokussiert beim Öffnen das erste Element — Lesemodus/Wochen-Review/Shortcut-Hilfe)
 
 ## F · Performance [51–60]
-51. ⚡ useMemo-Audit: teure Graph-/Welt-Berechnungen
+51. ⚡ useMemo-Audit: teure Graph-/Welt-Berechnungen ✅ TQ-N-W27 (Audit: baueUniversum/positionen/sucheTreffer korrekt auf [db,kappeFaktor]/[knoten,kanten,stil] gekeyt — db ist je update() neue Ref → richtige Invalidierung, kein Neu-Rechnen pro Render)
 52. ⚡ Debounce Graph-/Notiz-Suche ✅ TQ-N-W7 (Notiz-Suche via useDebounce; Graph-Suche filtert on-Enter)
 53. ⚡ Canvas nur zeichnen wenn sichtbar (IntersectionObserver) ✅ TQ-N-W21 (Universum-Graph: rAF-Schleife pausiert off-screen, startet nahtlos beim Zurückscrollen)
 54. ⚡ Bilder width/height gegen Layout-Shift ✅ TQ-N-W22 (Markdown-Bild reserviert Höhe & übernimmt echtes Seitenverhältnis nach onLoad; decoding=async überall)
@@ -95,7 +95,7 @@
 ## H · Design-Feinschliff [71–80]
 71. ⚡ Übergänge vereinheitlichen via `--fx-dur`-Variable ✅ TQ-N-W12 (--fx-dur/--fx-ease-Token, auf Chip+Card)
 72. 🏗 Skeleton-Loader statt Spinner (ViewLoader) ✅ TQ-N-W21 (seitenförmiges Skeleton: Hero-Kopf + 6-Karten-Raster, .red-skeleton, role=status/aria-busy)
-73. ⚡ EmptyState-Komponente konsequent nutzen
+73. ⚡ EmptyState-Komponente konsequent nutzen ✅ TQ-N-W27 (GraphView + Notiz-Versionen auf die geteilte EmptyState migriert; Komponente in shared/ui vorhanden)
 74. ⚡ Toast: Icon je Typ (Erfolg/Warnung/Info) ✅ TQ-N-W22 (Typ konservativ aus Text abgeleitet: ✅/⚠️/ℹ️; eigenes Emoji bleibt unangetastet)
 75. ⚡ Scrollbar-Styling dezent + konsistent ✅ TQ-N-W6 existiert (index.css: scrollbar-width thin + ::-webkit-scrollbar)
 76. ⚡ Radien global via `--radius` ✅ TQ-N-W12 existiert (--wow-radius auf allen Karten)

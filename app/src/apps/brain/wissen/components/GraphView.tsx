@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { WissenNotiz } from "../../../../database/schema";
 import { graphDaten, layoutGraph } from "../services/WissenService";
+import { EmptyState } from "../../../../shared/ui";
 
 const ORDNER_FARBEN: Record<string, string> = {
   inbox: "#e8b339",
@@ -21,7 +22,9 @@ export function GraphView({ notizen, onOpen }: { notizen: WissenNotiz[]; onOpen:
   }, [notizen]);
 
   if (!knoten.length) {
-    return <div style={{ color: "var(--muted-c)", padding: 32, textAlign: "center" }}>Noch keine Notizen — der Graph wächst mit deinem Wissen.</div>;
+    // neu #73: einheitlicher EmptyState statt Ad-hoc-Text.
+    return <EmptyState icon="🕸" titel="Der Graph wächst mit deinem Wissen"
+      text="Noch keine Notizen. Schreib welche und verknüpfe sie mit [[Wikilinks]] — hier entsteht dann dein Netz." />;
   }
 
   const W = 900, H = 560;
