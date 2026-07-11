@@ -73,19 +73,61 @@ Betreiber-Vorgabe „nicht auf main jetzt" hat Vorrang. Ergebnis liegt auf
 
 ---
 
-## ⛔ Betreiber-Entscheidungen (bitte du)
+## Schritt 6 — „ordne es ein und sollten dabei sein" (learning/quality/control/musik)
 
-1. **Veraltete Team-Branches** (learning/quality/control/musik): Wholesale-Merge
-   ist ausgeschlossen (würde Live-Inhalt löschen). Optionen:
-   - **A)** Als „überholt" markieren/schließen — ihr Kern ist über frühere
-     Merges bereits in `main` (wahrscheinlich für die meisten Wellen).
-   - **B)** Gezielt einzelne, nachweislich fehlende Wellen **cherry-picken**
-     (aufwändig, jede prüfen — sag welche Themen dir wichtig sind, z. B.
-     „Team Control Settings/System" oder „Musik").
-   - Empfehlung: erst prüfen, ob ein Thema in `main` fehlt, bevor irgendwas
-     vom alten Branch geholt wird.
-2. **Live-Gang:** Soll der aktuelle Stand (deine Branch) auf `main`/Vercel?
-   Dann gib „auf main / live" frei.
+Betreiber-Auftrag: die 4 Team-Branches **nicht abwimmeln, sondern einordnen** —
+was echt neu ist, additiv holen; was schon in `main` steckt oder nur ein
+divergierter Umbau ist, ehrlich als solches benennen. Kein Wholesale-Merge
+(würde Live-Inhalt löschen, CLAUDE.md-Regel 2). Ergebnis:
+
+### 🎛 Team Control — INTEGRIERT ✅
+Als **neue Tabs** additiv geholt (kein Ersatz bestehender Settings):
+- `kontrolle` → **RED Settings** (Geräte-Empfehlung, Profil, Logs, Prefs)
+- `diagnose` → **RED System-Diagnose** (Sicherheit, System-Diagnose, FPS-Overlay)
+6-Punkt-Verdrahtung (moduleRegistry, navigationRegistry, redOsSpaces,
+redOsRouter, System-Hub). Beide rendern sauber, tsc/build/E2E grün.
+
+### 🎓 Team Learning — SELEKTIV INTEGRIERT ✅
+Genuin neue, self-contained Dateien additiv übernommen + verdrahtet:
+- **kartenBibliothekV2.ts** (+200 Karten, 5 Fächer) → in FlashcardsView
+  gemergt (`[...V1, ...V2]`). Bibliothek jetzt **864 Karten / 21 Fächer**
+  (vorher 664). Gleiche Fach-Namen ⇒ duplikatsicherer Import ins bestehende Fach.
+- **seedTuerkisch.ts** (Türkisch-A1-Startnetz, 12 Knoten) → neuer Seed-Button
+  „🌱 Türkisch A1" im Lern-Graph (Muster Deutsch/Kurmancî-Seed).
+- **KartenText.tsx** (Cloze-Lücken `{{Wort}}` + Markdown-light) → ersetzt das
+  einfachere `MdLight` in der Karten-Ansicht → **Lückentext-Karten** funktionieren.
+- **LeseStatService.ts** (Wörter/Woche, geräte-lokal) → an den „🕸 Gelesen"-Knopf
+  im Reader gehängt (zeigt „📊 N Wörter diese Woche").
+
+**NICHT übernommen** (ehrlich, mit Grund): `SchuleListen/Noten/Woche.tsx` sind
+ein **divergierter SchuleView-Umbau** — sie brauchen SchuleService-Funktionen
+(`setFachIcon`, `toggleFachArchiv`, `addAbsenz`), die es im aktuellen `main`
+NICHT gibt. Sie würden gegen `main` nicht kompilieren und nur mit dem alten,
+divergierten SchuleService + SchuleView-Umbau laufen → Regressionsrisiko. Der
+Schule-Kern steht in `main` bereits funktionsfähig.
+
+### 🎚 Team Quality — TEIL-INTEGRIERT ✅ (Rest überholt)
+- **`.github/workflows/ci.yml`** (einzige genuin neue Quell-Datei) additiv
+  geholt: tsc + oxlint + build (app/) und `node --check` (js/) bei PR/Push —
+  genau die Checks aus RED_CONSTITUTION.md. (Läuft erst, wenn Actions im Repo
+  aktiviert sind — heute inert, aber korrekt dokumentiert.)
+- Der übrige Quality-Diff sind **Build-Artefakte in `react/`** + Änderungen an
+  inzwischen divergierten Dateien (A11y/Perf/Mobile-Wellen). Ihr Kern ist über
+  frühere Merges bereits in `main`; ein Wholesale-Merge würde Live-Code löschen.
+
+### 🎵 Team Musik — BEREITS IN `main` ✅
+`apps/home/music/` (RedMusic + MiniPlayer/Visualizer/Gesten/Fokus-Statistik)
+und der `music`-Tab sind über die Parallel-Session-Merges (#377/#384/#387/#389)
+schon vollständig live. Nichts zu tun.
+
+---
+
+## ⛔ Betreiber-Entscheidung (bitte du)
+
+**Live-Gang:** Der Integrationsstand liegt auf `claude/babat-worktree-setup-ra5u4v`
+(NICHT auf `main`, laut deiner Vorgabe). Wenn du „auf main / live" freigibst,
+bringe ich Control + Learning-Auswahl + CI-Workflow nach `main` (Vercel deployt
+dann automatisch).
 
 ## 🧪 5 Testpunkte (nach evtl. Live-Gang)
 1. Learning → Lernkarten: Fachzeichnen importieren (105 Karten, keine Dopplung).

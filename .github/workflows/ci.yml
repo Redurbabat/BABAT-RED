@@ -1,0 +1,46 @@
+# 🔴 RED CI (Verbesserungsplan Teil 2d): jeder PR und jeder Push auf main
+# muss TypeScript, Lint und Build bestehen — dieselben drei Checks, die
+# laut RED_CONSTITUTION.md vor jedem Merge lokal laufen.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  react-app:
+    name: tsc + oxlint + build (app/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Abhängigkeiten installieren
+        working-directory: app
+        run: npm ci
+      - name: TypeScript
+        working-directory: app
+        run: npx tsc -b
+      - name: Lint (oxlint)
+        working-directory: app
+        run: npx oxlint .
+      - name: Build (Vite)
+        working-directory: app
+        run: npm run build
+
+  vanilla-syntax:
+    name: node --check (js/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-Check aller Vanilla-Dateien
+        run: |
+          set -e
+          for f in $(find js -name '*.js') sw.js; do node --check "$f"; done

@@ -15,6 +15,7 @@ import { hatVerfallKandidaten, letzterGraphSnapshot, sichereGraphSnapshot, stell
 import { SEED_EDGES, SEED_NODES } from "./data/seedKurmanci";
 import { SEED_DE_EDGES, SEED_DE_NODES } from "./data/seedDeutsch";
 import { SEED_A2_EDGES, SEED_A2_NODES } from "./data/seedKurmanciA2";
+import { SEED_TR_EDGES, SEED_TR_NODES } from "./data/seedTuerkisch";
 import { baueGrammatikSeed } from "./data/seedGrammatik";
 import { leseLexis } from "../lexis/services/LexisService";
 import { PruefungPanel, SchwaechePanel, VorschlaegePanel } from "./components/GraphPanels";
@@ -120,6 +121,9 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           )}
           {!nodes.some((n) => n.id.startsWith("lgn_seed_de_")) && (
             <button className="wow-btn" data-e2e="seed-de" onClick={() => { update(seedPaket(SEED_DE_NODES, SEED_DE_EDGES)); showToast("🌱 Deutsch-A1-Startnetz eingespielt"); }}>🌱 Deutsch A1</button>
+          )}
+          {!nodes.some((n) => n.id.startsWith("lgn_seed_tr_")) && (
+            <button className="wow-btn" data-e2e="seed-tr" onClick={() => { update(seedPaket(SEED_TR_NODES, SEED_TR_EDGES)); showToast("🌱 Türkisch-A1-Startnetz eingespielt"); }}>🌱 Türkisch A1</button>
           )}
           {/* LX-070: komplette GRAMM-Progression (A1→B1) als generiertes Paket */}
           {!nodes.some((n) => n.id.startsWith("lgn_seed_gr_")) && (
