@@ -71,6 +71,7 @@ const RedMissionen = lazy(() => import("../apps/home/missionen/RedMissionen").th
 const RedRat = lazy(() => import("../apps/ai/rat/RedRat").then((m) => ({ default: m.RedRat })));
 const RedAutopilot = lazy(() => import("../apps/ai/autopilot/RedAutopilot").then((m) => ({ default: m.RedAutopilot })));
 const RedWissensGraph = lazy(() => import("../apps/brain/wissensgraph/RedWissensGraph").then((m) => ({ default: m.RedWissensGraph })));
+const RedGraphPflege = lazy(() => import("../apps/brain/wissen/components/RedGraphPflege").then((m) => ({ default: m.RedGraphPflege })));
 const RedGargantua = lazy(() => import("../apps/brain/wissensgraph/RedGargantua").then((m) => ({ default: m.RedGargantua })));
 const RedAutoKarten = lazy(() => import("../apps/learning/autokarten/RedAutoKarten").then((m) => ({ default: m.RedAutoKarten })));
 const RedZeitkapsel = lazy(() => import("../apps/home/zeitkapsel/RedZeitkapsel").then((m) => ({ default: m.RedZeitkapsel })));
@@ -195,6 +196,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   rat: (c) => <RedRat showToast={c.showToast} />,
   autopilot: (c) => <RedAutopilot showToast={c.showToast} onNavigate={c.navigate} />,
   wissensgraph: (c) => <RedWissensGraph showToast={c.showToast} onNavigate={c.navigate} />,
+  pflege: (c) => <RedGraphPflege showToast={c.showToast} onNavigate={c.navigate} />,
   gargantua: (c) => <RedGargantua showToast={c.showToast} onNavigate={c.navigate} />,
   autokarten: (c) => <RedAutoKarten showToast={c.showToast} onNavigate={c.navigate} />,
   zeitkapsel: (c) => <RedZeitkapsel showToast={c.showToast} />,
@@ -420,6 +422,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   denknetz: (c) => (
     <LernGruppe titel="Denk-Netz" icon="🕸" ctx={c} merkKey="denknetz" tabs={[
       { tab: "wissensgraph", label: "Universum", icon: "🌌" },
+      { tab: "pflege", label: "Graph-Pflege", icon: "🩺" },
       { tab: "verbindungen", label: "Verbindungen", icon: "🔗" },
       { tab: "gedankenkette", label: "Gedankenketten", icon: "🧩" },
       { tab: "puzzle", label: "Puzzle", icon: "🧩" },

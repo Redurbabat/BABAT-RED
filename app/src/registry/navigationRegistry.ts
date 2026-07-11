@@ -126,6 +126,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "gedankenkette", label: "Gedankenketten", icon: "🧩" , versteckt: true },
       { tab: "essenz", label: "Essenz", icon: "🔺" , versteckt: true },
       { tab: "wissensgraph", label: "Graph", icon: "🕸" , versteckt: true },
+      { tab: "pflege", label: "Graph-Pflege", icon: "🩺" , versteckt: true },
       { tab: "gargantua", label: "Gargantua", icon: "🌌" , versteckt: true },
       { tab: "memory", label: "Memory", icon: "💾" , versteckt: true },
       { tab: "suche", label: "Suche", icon: "🔍" , versteckt: true },
