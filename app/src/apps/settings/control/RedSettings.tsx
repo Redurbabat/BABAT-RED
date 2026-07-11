@@ -4,6 +4,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { Toggle } from "../../../components/wow/WowBits";
 import { RED_VERSION } from "../../../app/version";
 import type { TabId } from "../../../app/redOsSpaces";
+import type { DB, Theme } from "../../../database/schema";
 import {
   useRedLook, setLook, DEFAULT_LOOK,
   ANIM_LEVELS, THREE_LEVELS, ECKEN_STILE, NAV_STILE, EFFEKT_META, DESIGN_MODES,
@@ -123,10 +124,8 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
               </span> },
           ] },
           { titel: "Farben & Kanten", rows: [
-            { ico: "🎭", label: "Farb-Theme", sub: "Gradient & Akzent der App", kw: "farbe theme akzent gradient palette ozean natur nacht",
-              node: <span className="wow-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
-                {Object.keys(THEMES).map((k) => chip(false, THEME_LABELS[k] ?? k, () => update(applyPresetTheme(k)), k, { borderColor: THEMES[k].accent }))}
-              </span> },
+            { ico: "🎭", label: "Farb-Theme", sub: "Antippen = Vorschau, dann übernehmen oder zurück", kw: "farbe theme akzent gradient palette ozean natur nacht vorschau",
+              node: <ThemeVorschau db={db} update={update} log={log} /> },
             { ico: "🟦", label: "Ecken-Stil", sub: "Rundung von Karten & Chips", kw: "ecken rund eckig modern radius kanten",
               node: <span className="wow-row-right">
                 {ECKEN_STILE.map((e) => chip(look.ecken === e.id, e.label, () => setLook({ ecken: e.id as EckenStil }), e.id))}
@@ -334,7 +333,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
             { ico: "🔴", label: "Version", sub: `${RED_VERSION} · Daten-Schema v4`, kw: "version über changelog release",
               node: <span className="wow-row-right" style={{ opacity: 0.7, fontSize: 12.5 }}>{RED_VERSION}</span> },
             { ico: "🧰", label: "System-Diagnose", sub: "FPS, Modul-Ampel, Fehler-Log", kw: "system diagnose fps speicher fehler ampel monitor",
-              node: <button className="wow-chip" onClick={() => navigate?.("system")}>Öffnen →</button> },
+              node: <button className="wow-chip" onClick={() => navigate?.("diagnose")}>Öffnen →</button> },
             { ico: "🛠", label: "Klassische Einstellungen", sub: "Die alte, ausführliche Ansicht", kw: "klassisch alt einstellungen developer erweitert",
               node: <button className="wow-chip" onClick={() => navigate?.("einstellungen")}>Öffnen →</button> },
           ] },
@@ -576,7 +575,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
             <div>Kerne: {navigator.hardwareConcurrency ?? "?"} · localStorage-Keys: {(() => { try { return localStorage.length; } catch { return "?"; } })()}</div>
           </div>
           <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
-            <button className="wow-chip" onClick={() => navigate?.("system")}>🧰 System-Diagnose</button>
+            <button className="wow-chip" onClick={() => navigate?.("diagnose")}>🧰 System-Diagnose</button>
             <button className="wow-chip" onClick={() => navigate?.("einstellungen")}>🛠 Klassisches Developer-Panel</button>
             <button className="wow-chip" onClick={() => { setDevAn(false); setDevTaps(0); }}>Schließen</button>
           </div>
@@ -591,6 +590,41 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
         BABAT RED · <strong>{RED_VERSION}</strong> · Team Control ⚙️
       </button>
     </div>
+  );
+}
+
+/** #13 Theme-Vorschau: antippen zeigt das Theme sofort, eine schwebende Leiste
+ * bietet „Übernehmen" oder „Zurück" (stellt das vorherige Theme wieder her). */
+function ThemeVorschau({ db, update, log }: { db: DB; update: (m: (d: DB) => void) => void; log: (t: string) => void }) {
+  const [vorher, setVorher] = useState<Theme | null>(null);
+  const [aktiv, setAktiv] = useState<string | null>(null);
+
+  const zeige = (k: string) => {
+    if (!vorher) setVorher({ ...db.theme });   // Original nur beim ersten Antippen sichern
+    setAktiv(k);
+    update(applyPresetTheme(k));
+  };
+  const uebernehmen = () => { if (aktiv) log(`Theme „${THEME_LABELS[aktiv] ?? aktiv}" übernommen`); setVorher(null); setAktiv(null); };
+  const zurueck = () => { if (vorher) { const v = vorher; update((d) => { Object.assign(d.theme, v); }); } setVorher(null); setAktiv(null); };
+
+  return (
+    <span className="wow-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }} data-e2e="theme-vorschau">
+      {Object.keys(THEMES).map((k) => (
+        <button key={k} className={`wow-chip${aktiv === k ? " active" : ""}`} style={{ borderColor: THEMES[k].accent }}
+          onClick={() => zeige(k)}>{THEME_LABELS[k] ?? k}</button>
+      ))}
+      {vorher && (
+        <span data-e2e="vorschau-leiste" style={{
+          position: "fixed", left: "50%", bottom: "calc(env(safe-area-inset-bottom, 0px) + 16px)", transform: "translateX(-50%)",
+          zIndex: 9998, display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 14,
+          background: "rgba(15,18,26,0.92)", border: "1px solid var(--wow-stroke)", backdropFilter: "blur(6px)", boxShadow: "0 8px 30px rgba(0,0,0,0.4)",
+        }}>
+          <span style={{ fontSize: 12.5 }}>🔍 Vorschau: <b>{aktiv ? THEME_LABELS[aktiv] ?? aktiv : ""}</b></span>
+          <button className="wow-btn primary" style={{ padding: "6px 12px" }} data-e2e="vorschau-uebernehmen" onClick={uebernehmen}>✓ Übernehmen</button>
+          <button className="wow-chip" data-e2e="vorschau-zurueck" onClick={zurueck}>↩ Zurück</button>
+        </span>
+      )}
+    </span>
   );
 }
 

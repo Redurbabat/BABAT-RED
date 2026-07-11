@@ -241,7 +241,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
               🛟 <b>Wartung fällig:</b> {dbKritisch ? "Datenbank fast voll." : !Number.isFinite(lbAlter) ? "Noch nie gesichert." : `Letztes Backup vor ${Math.round(lbAlter)} Tagen.`} Jetzt ein Backup machen.
             </span>
             <span style={{ display: "flex", gap: 6 }}>
-              <button className="wow-chip" onClick={() => { try { sessionStorage.setItem("redSettings.jumpKat", "daten"); } catch { /* egal */ } navigate?.("settings"); }}>💾 Sichern →</button>
+              <button className="wow-chip" onClick={() => { try { sessionStorage.setItem("redSettings.jumpKat", "daten"); } catch { /* egal */ } navigate?.("kontrolle"); }}>💾 Sichern →</button>
               <button className="wow-chip" onClick={() => { try { sessionStorage.setItem("redOs.wartungWeg", "1"); } catch { /* egal */ } setWartungWeg(true); }}>Später</button>
             </span>
           </div>
@@ -396,6 +396,11 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
         {langsam.length > 0 && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="umschaltzeit">
             <b style={{ fontSize: 13 }}>⏱ Umschaltzeit je Bereich <span style={{ opacity: 0.5, fontWeight: 400 }}>(Ø, langsamste zuerst)</span></b>
+            {langsam[0] && langsam[0].ms > 180 && (
+              <div data-e2e="langsamste-seite" style={{ marginTop: 6, fontSize: 12.5, color: langsam[0].ms > 400 ? "#f87171" : "#fbbf24" }}>
+                🐌 Langsamste Seite: <b>{langsam[0].ico} {langsam[0].label}</b> ({Math.round(langsam[0].ms)} ms Ø)
+              </div>
+            )}
             <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 4 }}>
               {langsam.map((m) => {
                 const farbe = m.ms > 400 ? "#f87171" : m.ms > 180 ? "#fbbf24" : "#34d399";
@@ -567,7 +572,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
             <button className="wow-chip" onClick={() => navigate?.("leistung")}>📉 Leistung &amp; Speicher</button>
             <button className="wow-chip" onClick={() => navigate?.("module")}>🎚 Module</button>
             <button className="wow-chip" onClick={() => navigate?.("papierkorb")}>🗑 Papierkorb</button>
-            <button className="wow-chip" onClick={() => navigate?.("settings")}>⚙️ Einstellungen</button>
+            <button className="wow-chip" onClick={() => navigate?.("kontrolle")}>⚙️ Einstellungen</button>
           </div>
         </div>
 
