@@ -80,6 +80,19 @@ export async function sichereHeuteAutomatisch(): Promise<void> {
   } catch { /* Auto-Backup darf den Boot nie stören */ }
 }
 
+/** Erzwingt SOFORT einen Snapshot des aktuellen Stands unter eigenem Schlüssel
+ * (z. B. als Sicherheitsnetz direkt vor einem Cloud-Restore — anders als der
+ * Tages-Snapshot überschreibt das nie einen fremden Tag). Wirft nie. */
+export async function sichereSnapshotJetzt(schluessel: string): Promise<void> {
+  try {
+    const roh = localStorage.getItem(STORAGE_KEY);
+    if (!roh || roh.length < 10) return;
+    const db = await oeffne();
+    await tx(db, "readwrite", (s) => s.put({ datum: schluessel, zeit: new Date().toISOString(), bytes: roh.length * 2, daten: roh }));
+    db.close();
+  } catch { /* Sicherheitsnetz darf den Ablauf nie stören */ }
+}
+
 /** Stellt einen Snapshot in localStorage wieder her (Neuladen nötig).
  * VORHER wird der aktuelle Stand als heutiger Snapshot gesichert. */
 export async function stelleSnapshotWiederHer(datum: string): Promise<boolean> {

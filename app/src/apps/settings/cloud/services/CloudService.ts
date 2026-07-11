@@ -152,12 +152,30 @@ export async function fetchBackup(session: CloudSession): Promise<CloudBackupRow
   return rows[0] || null;
 }
 
-export async function uploadBackup(session: CloudSession, payload: CloudPayload): Promise<void> {
+/** Lädt das Chiffrat hoch und gibt den gesetzten `updated_at`-Zeitstempel zurück
+ * (damit der Aufrufer denselben Stand als „hier angewendet" markieren kann). */
+export async function uploadBackup(session: CloudSession, payload: CloudPayload): Promise<string> {
+  const updated_at = new Date().toISOString();
   await restFetch(session, TABLE, {
     method: "POST",
     headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify([{ user_id: session.user_id, payload, updated_at: new Date().toISOString() }]),
+    body: JSON.stringify([{ user_id: session.user_id, payload, updated_at }]),
   });
+  markiereAngewendet(updated_at);
+  return updated_at;
+}
+
+/* ===== „Zuletzt hier angewendeter" Cloud-Stand (für den Geräte-Abgleich) =====
+ * Merkt sich, welcher Cloud-Stand (updated_at) zuletzt auf DIESEM Gerät gilt —
+ * per Upload ODER per Restore. Beim Entsperren auf einem anderen Gerät kann RED
+ * so erkennen, ob die Cloud NEUER ist (dann automatisch laden). Kein Chiffrat,
+ * nur ein Zeitstempel. */
+const APPLIED_KEY = "babatred_cloud_applied_v1";
+export function markiereAngewendet(updatedAtIso: string): void {
+  try { localStorage.setItem(APPLIED_KEY, updatedAtIso); } catch { /* egal — nur Optimierung */ }
+}
+export function angewendetMs(): number {
+  try { const v = localStorage.getItem(APPLIED_KEY); return v ? Date.parse(v) : 0; } catch { return 0; }
 }
 
 /* ===== E2E-Krypto (Tresor-Bausteine wiederverwendet) ===== */

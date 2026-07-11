@@ -25,3 +25,6 @@ tools/mcp/package-lock.json
 dist/
 .gitnexus/
 app/src/apps/learning/*.pdf
+
+# TEAM SYNAPSE E2E-Screenshots (Artefakte)
+tools/e2e/out/

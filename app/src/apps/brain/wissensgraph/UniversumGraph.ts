@@ -283,27 +283,70 @@ export function baueUniversum(db: DB, kappenFaktor = 1): {
  * über derselben Engine (Kamera, Fokus-Flug, Hover, Pulse, Pause). */
 export type GraphStil =
   | "galaxy" | "kugel" | "scheibe" | "baum"
-  | "gehirn" | "dna" | "sonnensystem" | "spinnennetz" | "atom" | "zeitachse";
+  | "neuronal" | "gehirn" | "dna" | "sonnensystem" | "spinnennetz" | "atom" | "zeitachse"
+  // TEAM SYNAPSE 3D-Ausbau: 14 weitere Welten (Layouts in graphLayouts.ts)
+  | "torus" | "herz" | "kristall" | "wirbel" | "gitter" | "ringe" | "welle"
+  | "pyramide" | "sanduhr" | "mandala" | "urknall" | "zwiebel" | "spirale" | "fluss";
 export const GRAPH_STILE: { id: GraphStil; label: string; ico: string; desc: string }[] = [
+  { id: "neuronal", label: "Neuronal", ico: "🧠", desc: "Lebendes Neuronen-Netz: Synapsen feuern, sanftes Pulsieren" },
   { id: "galaxy", label: "Galaxy", ico: "🌌", desc: "Kräfte-Layout ums schwarze Loch" },
   { id: "kugel", label: "Kugel", ico: "🪐", desc: "Alle Einträge auf einer Sphäre" },
   { id: "scheibe", label: "Scheibe", ico: "💿", desc: "Flache Akkretionsscheibe" },
   { id: "baum", label: "Baum", ico: "🌳", desc: "Hierarchie: Stamm → Äste → Blätter" },
-  { id: "gehirn", label: "Gehirn", ico: "🧠", desc: "Zwei Hemisphären, Hubs als Areale" },
+  { id: "gehirn", label: "Hemisphären", ico: "◑", desc: "Zwei Hemisphären, Hubs als Areale" },
   { id: "dna", label: "DNA", ico: "🧬", desc: "Doppelhelix, Wissen als Basenpaare" },
   { id: "sonnensystem", label: "Sonnensystem", ico: "☀️", desc: "Sonne, Planeten-Hubs, Monde kreisen" },
   { id: "spinnennetz", label: "Spinnennetz", ico: "🕸", desc: "Ringe + Speichen wie ein Netz" },
   { id: "atom", label: "Atom", ico: "⚛️", desc: "Kern + Elektronen auf Schalen" },
   { id: "zeitachse", label: "Zeitachse", ico: "⏳", desc: "Chronologisch: links alt, rechts neu" },
+  // 14 neue 3D-Welten
+  { id: "torus", label: "Torus", ico: "🍩", desc: "Donut-Ring: Einträge auf der Torus-Oberfläche, dreht sich" },
+  { id: "herz", label: "Herz", ico: "❤️", desc: "Herzform aus deinem Wissen, mit Tiefe" },
+  { id: "kristall", label: "Kristall", ico: "💎", desc: "Diamant: gestapelte Ringe, oben & unten zugespitzt" },
+  { id: "wirbel", label: "Wirbel", ico: "🌪", desc: "Tornado-Spirale, innen dreht sich schneller" },
+  { id: "gitter", label: "Gitter", ico: "🧊", desc: "3D-Würfelgitter — Knoten im Raster" },
+  { id: "ringe", label: "Ringe", ico: "🪐", desc: "Saturn-Ringe: je Bereich ein rotierender Ring" },
+  { id: "welle", label: "Welle", ico: "🌊", desc: "Wellen-Landschaft: Knoten auf einem Sinus-Feld" },
+  { id: "pyramide", label: "Pyramide", ico: "🔺", desc: "Stufen bis zur Spitze" },
+  { id: "sanduhr", label: "Sanduhr", ico: "⏳", desc: "Zwei Kegel Spitze an Spitze" },
+  { id: "mandala", label: "Mandala", ico: "🌸", desc: "Konzentrische Blüten-Ringe in einer Ebene" },
+  { id: "urknall", label: "Urknall", ico: "💥", desc: "Radiale Explosion aus dem Zentrum" },
+  { id: "zwiebel", label: "Zwiebel", ico: "🧅", desc: "Verschachtelte Kugelschalen je Bereich" },
+  { id: "spirale", label: "Spirale", ico: "🌀", desc: "Hohe Einzel-Helix, Säule aus Knoten" },
+  { id: "fluss", label: "Fluss", ico: "💧", desc: "Bereichs-Säulen, Einträge strömen herab" },
 ];
 
+/* ℹ️ Was ist was: Kurzbeschreibung je Knoten-Typ — wofür er steht/was er tut.
+ * Speist Hover-Infos, das Fokus-Panel und die „Was ist was"-Legende. */
+export const UNI_TYP_BESCHREIBUNG: Record<UniTyp, string> = {
+  zentrum: "Das Zentrum deines RED OS — von hier gehen alle Bereiche aus.",
+  hub: "Ein Bereich (Space) — bündelt alle Einträge eines Themas.",
+  notiz: "Deine Markdown-Notiz im Wissen — per [[Wikilinks]] mit anderem verbunden.",
+  ghost: "Erwähntes, das es noch nicht als Notiz gibt — ein Link ins Leere (Wissenslücke).",
+  tag: "Ein #Schlagwort — verbindet Notizen und Einträge quer über die Bereiche.",
+  ziel: "Ein Ziel oder Projekt, das du verfolgst (Bereich Ziele & Projekte).",
+  buch: "Ein Buch aus deiner Leseliste.",
+  fach: "Ein Schulfach mit Noten und Karteikarten (Bereich Learning).",
+  karten: "Ein Bündel Karteikarten eines Fachs — Lernen per Spaced Repetition.",
+  gewohnheit: "Eine Gewohnheit, die du täglich trackst (Bereich Health).",
+  kontakt: "Eine Person aus deinen Kontakten.",
+  rezept: "Ein Rezept aus deiner Sammlung.",
+  ort: "Ein Ort auf deiner Atlas-Karte.",
+  wort: "Ein gelerntes Vokabel aus RED Lexis.",
+  dokument: "Eine Datei in deiner Dokumenten-Ablage (gehört zum Wissen).",
+  pruefung: "Eine anstehende Prüfung mit Countdown (Bereich Learning).",
+  lernknoten: "Ein Micro-Thema aus dem Lern-Graph — mit Voraussetzungen & Lernpfad.",
+};
+
 /* 🎨 Farb-Paletten der Wissenswelt — wirken in JEDEM Modus. */
-export type GraphPalette = "standard" | "neon" | "matrix" | "mono";
+export type GraphPalette = "standard" | "neon" | "matrix" | "mono" | "cluster";
 export const GRAPH_PALETTEN: { id: GraphPalette; label: string; ico: string }[] = [
   { id: "standard", label: "Standard", ico: "🎨" },
   { id: "neon", label: "Neon", ico: "🌈" },
   { id: "matrix", label: "Matrix", ico: "🟩" },
   { id: "mono", label: "Mono", ico: "⬜" },
+  // #5 Cluster-Erkennung: Knoten nach Bereich (Space/Hub) einfärben → Themen-Inseln
+  { id: "cluster", label: "Cluster", ico: "🧩" },
 ];
 
 /* 🔗 „Verwandt aus anderen Bereichen" (Brain Stufe 3): Für eine Notiz
