@@ -3,7 +3,7 @@ import { glaettung, hash } from "../../../utils/canvas";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { baueUniversum, GRAPH_PALETTEN, GRAPH_STILE, UNI_FARBEN, UNI_TYP_BESCHREIBUNG, UNI_TYP_LABEL } from "./UniversumGraph";
+import { baueUniversum, GRAPH_PALETTEN, GRAPH_STILE, UNI_FARBEN, UNI_TYP_BESCHREIBUNG, UNI_TYP_ICON, UNI_TYP_LABEL } from "./UniversumGraph";
 import type { GraphPalette, GraphStil, UniKante, UniKnoten, UniTyp } from "./UniversumGraph";
 import { layoutNeueWelt } from "./graphLayouts";
 import type { TabId } from "../../../app/redOsSpaces";
@@ -204,6 +204,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [vollbild]);
+  // 🔤 #17 Knoten-Icons: kleines Typ-Emoji an jedem Knoten (zuschaltbar, gemerkt)
+  const [iconsAn, setIconsAn] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.graphIcons") === "1"; } catch { return false; }
+  });
+  const iconsRef = useRef(iconsAn);
+  iconsRef.current = iconsAn;
+  const iconsWechseln = () => setIconsAn((v) => {
+    try { localStorage.setItem("redOs.graphIcons", v ? "0" : "1"); } catch { /* Session-only */ }
+    return !v;
+  });
   // 🌙 #22 Nacht-/Traum-Modus: der Graph driftet langsam, alles wird ruhiger + dunkler
   const [traum, setTraum] = useState<boolean>(() => {
     try { return localStorage.getItem("redOs.graphTraum") === "1"; } catch { return false; }
@@ -1186,6 +1196,14 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         }
         const dim = dim0 as boolean;
         const r = zeichneNeuron(pr, !!dim, t);
+        // 🔤 #17: kleines Typ-Emoji am Knoten (nur vordere Knoten, damit es ruhig bleibt)
+        if (iconsRef.current && !dim && k.typ !== "hub" && depth > 0.05) {
+          ctx.globalAlpha = 0.85;
+          ctx.font = `${Math.max(8, 9 * scale)}px system-ui, sans-serif`;
+          ctx.textAlign = "left";
+          ctx.fillText(UNI_TYP_ICON[k.typ] ?? "•", sx + r + 3, sy - r - 2);
+          ctx.globalAlpha = 1;
+        }
         // 🔍 Suchtreffer: Cyan-Ring um passende Knoten (Zentrum ist oben schon raus)
         if (q && k.titel.toLowerCase().includes(q)) {
           ctx.globalAlpha = 0.9;
@@ -1797,6 +1815,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
               {label}
             </button>
           ))}
+          {/* 🔤 #17 Knoten-Icons je Kategorie */}
+          <button className={`wow-chip${iconsAn ? " active" : ""}`} aria-pressed={iconsAn}
+            data-e2e="icons-toggle"
+            title="Kleines Typ-Emoji an jedem Knoten (Notiz, Ziel, Buch, …)"
+            onClick={iconsWechseln}>
+            🔤 Icons
+          </button>
           {/* 🌙 #22 Nacht-/Traum-Modus: langsames Driften + Vignette */}
           <button className={`wow-chip${traum ? " active" : ""}`} aria-pressed={traum}
             data-e2e="traum-modus"

@@ -316,6 +316,14 @@ export const GRAPH_STILE: { id: GraphStil; label: string; ico: string; desc: str
   { id: "fluss", label: "Fluss", ico: "💧", desc: "Bereichs-Säulen, Einträge strömen herab" },
 ];
 
+/* 🔤 #17 Knoten-Icons: kleines Emoji je Typ — zuschaltbares Overlay im Graph. */
+export const UNI_TYP_ICON: Record<UniTyp, string> = {
+  zentrum: "🔴", hub: "🗂", notiz: "📝", ghost: "👻", tag: "#️⃣",
+  ziel: "🎯", buch: "📖", fach: "🎓", karten: "🎴", gewohnheit: "✅",
+  kontakt: "👤", rezept: "🍲", ort: "📍", wort: "🗣", dokument: "📄",
+  pruefung: "📝", lernknoten: "🕸",
+};
+
 /* ℹ️ Was ist was: Kurzbeschreibung je Knoten-Typ — wofür er steht/was er tut.
  * Speist Hover-Infos, das Fokus-Panel und die „Was ist was"-Legende. */
 export const UNI_TYP_BESCHREIBUNG: Record<UniTyp, string> = {

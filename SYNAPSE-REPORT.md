@@ -8,6 +8,16 @@
 
 ## Kurzfassung
 
+> **Batch (nur Branch): #63 Sprung-Historie · #17 Knoten-Icons.**
+> 🧭 **#63:** ◀/▶ im Wissen-Kopf — vor/zurück durch die zuletzt geöffneten Notizen
+> (Session-intern, max 20; erscheint erst, wenn es Historie gibt). 🔤 **#17:** Schalter
+> „Icons" im Graph — kleines Typ-Emoji an jedem Knoten (`UNI_TYP_ICON`, nur vordere
+> Knoten, gemerkt). **Ehrlich kuratiert (existierte schon):** #6 Fokus-Modus =
+> Klick-Fokus dimmt Nachbarn, #15 Partikel-Strömung = Partikel-Fasern, #16 Tiefen-Nebel
+> = Tiefen-Alpha, #10 verwaiste Knoten = „verbinde-mich"-Ring (Batch 8).
+> **Test:** `tools/e2e/test-batch13.mjs` (Eins→Zwei→Drei, ◀◀▶ trifft die richtigen
+> Notizen; Icons gemerkt + rendert; mobil 390px) 🟢 · Smoke 38 Tabs grün · `sw.js` → **v154**.
+
 > **Batch (nur Branch): #56 gespeicherte Suchen · #22 Traum-Modus · #25 Sound beim Verknüpfen.**
 > 🔖 **#56:** aktuelle Suche/Filter als Chip merken (localStorage, max 8) — Tap wendet sie
 > wieder an, ✕ löscht. 🌙 **#22:** Traum-Modus im Graph — alles driftet langsam (Bewegung

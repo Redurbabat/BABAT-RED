@@ -71,13 +71,43 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 
   // 🔥 #21 Heatmap: jeden geöffneten Notiz-Besuch lokal zählen (localStorage, nie DB).
   // 🧵 #9: Sprünge Notiz→Notiz als PAAR zählen — der Graph zeichnet die Kante dicker.
+  // 🧭 #63 Sprung-Historie: vor/zurück durch die geöffneten Notizen (Session-intern).
   const vorherRef = useRef<string | null>(null);
+  const [histZurueck, setHistZurueck] = useState<string[]>([]);
+  const [histVor, setHistVor] = useState<string[]>([]);
+  const navInternRef = useRef(false); // true = Wechsel kam von den ◀▶-Knöpfen
   useEffect(() => {
     if (!aktivId) return;
     merkeBesuch(aktivId);
-    if (vorherRef.current && vorherRef.current !== aktivId) merkePaar(vorherRef.current, aktivId);
+    if (vorherRef.current && vorherRef.current !== aktivId) {
+      merkePaar(vorherRef.current, aktivId);
+      if (!navInternRef.current) {
+        const v = vorherRef.current;
+        setHistZurueck((h) => [...h.slice(-19), v]);
+        setHistVor([]);
+      }
+    }
+    navInternRef.current = false;
     vorherRef.current = aktivId;
   }, [aktivId]);
+  const sprungZurueck = () => {
+    const h = [...histZurueck];
+    const ziel = h.pop();
+    if (!ziel) return;
+    setHistZurueck(h);
+    if (aktivId) setHistVor((v) => [...v, aktivId]);
+    navInternRef.current = true;
+    setAktivId(ziel); setBearbeiten(false); setAnsicht("liste");
+  };
+  const sprungVor = () => {
+    const v = [...histVor];
+    const ziel = v.pop();
+    if (!ziel) return;
+    setHistVor(v);
+    if (aktivId) setHistZurueck((h) => [...h, aktivId]);
+    navInternRef.current = true;
+    setAktivId(ziel); setBearbeiten(false); setAnsicht("liste");
+  };
 
   // Vorlagen einmalig säen — im Effect, nie in der Render-Phase schreiben.
   // seedVorlagen ist je Vorlage idempotent — sät Nachzügler (z. B. Arzt-Termin) auch bei Bestandsnutzern.
@@ -189,6 +219,15 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           <button onClick={() => setAnsicht(ansicht === "kanban" ? "liste" : "kanban")}>
             {ansicht === "kanban" ? "📄 Liste" : "🧮 Kanban"}
           </button>
+          {/* SYNAPSE #63: Sprung-Historie — vor/zurück durch geöffnete Notizen */}
+          {(histZurueck.length > 0 || histVor.length > 0) && (
+            <>
+              <button data-e2e="sprung-zurueck" aria-label="Vorherige Notiz" title="Zur vorher geöffneten Notiz"
+                disabled={!histZurueck.length} onClick={sprungZurueck}>◀</button>
+              <button data-e2e="sprung-vor" aria-label="Nächste Notiz" title="Wieder vorwärts"
+                disabled={!histVor.length} onClick={sprungVor}>▶</button>
+            </>
+          )}
           {/* SYNAPSE #12: Wiederentdecken — zufällige (nicht archivierte) Notiz öffnen */}
           <button data-e2e="zufalls-notiz" aria-label="Zufällige Notiz"
             title="Wiederentdecken: eine zufällige Notiz öffnen"
