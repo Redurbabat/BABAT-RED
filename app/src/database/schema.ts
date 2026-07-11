@@ -1215,6 +1215,15 @@ export interface BaustelleEintrag {
   taetigkeit: string;
 }
 
+/** 🧱 500er #343 (team/apps): Material-Posten je Baustelle. */
+export interface MaterialPosten {
+  id: string;
+  baustelleId: string;
+  name: string;
+  menge: string; // frei, z. B. "25 m" oder "3 Stk"
+  erledigt: boolean;
+}
+
 export interface FinanzenState {
   eintraege: FinanzEintrag[];
   budget: number;
@@ -1610,7 +1619,11 @@ export interface DB {
   todos: TodoEintrag[];
   baustellen: { id: string; name: string }[];
   baustelle: BaustelleEintrag[];
+  /* 🧱 500er #343 (team/apps): Material-Liste je Baustelle, selbstheilend. */
+  baustellenMaterial?: MaterialPosten[];
   notfallKontakte: NotfallKontakt[];
+  /* 🆘 500er #287 (team/apps): ICE-Notfallinfo, selbstheilend/optional. */
+  notfallInfo?: { blutgruppe?: string; allergien?: string; hinweise?: string };
   passwoerter: PasswortEintrag[];
   tagebuch: TagebuchEintrag[];
   finanzen: FinanzenState;
