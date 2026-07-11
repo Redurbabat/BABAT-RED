@@ -62,6 +62,8 @@ export function RedRecall({ showToast, onNavigate }: {
   const [partner, setPartner] = useState(false); // 500er #191: Karte wird vorgelesen
   const [fachStats, setFachStats] = useState(false); // 500er #194
   const [fokus, setFokus] = useState(false); // TL-Feature: ablenkungsfreier Vollbild-Fokusmodus
+  const [sessionBew, setSessionBew] = useState<{ b: RecallBewertung; fachId: string }[]>([]); // Fokus-Sitzungsprotokoll
+  const [fokusStartZeit, setFokusStartZeit] = useState(0);
 
   const alleKarten: Flashcard[] = db.flashcards || [];
   const faecher = db.faecher || [];
@@ -123,6 +125,8 @@ export function RedRecall({ showToast, onNavigate }: {
     });
     // 500er #185: Ton-Feedback über den globalen Sound-Stil (Standard AUS)
     if (getSoundStil() !== "aus") (b >= 2 ? spieleErfolg : spieleWechsel)();
+    // TL-Feature: im Fokusmodus die Bewertung fürs Sitzungs-Fazit mitschreiben
+    if (fokus) setSessionBew((s) => [...s, { b, fachId: karte.fachId }]);
     setZeigeAntwort(false);
     setGelernt((g) => g + 1);
     if (faellig.length === 1) showToast("🎉 Alle fälligen Karten wiederholt!");
@@ -151,6 +155,15 @@ export function RedRecall({ showToast, onNavigate }: {
   // Fokus automatisch beenden, wenn die Warteschlange leer ist und alles erledigt.
   const fokusFertig = fokus && !karte;
 
+  // TL-Feature: Sitzungs-Fazit aus dem mitgeschriebenen Protokoll ableiten.
+  const sessionDauerMin = fokusStartZeit ? Math.max(1, Math.round((Date.now() - fokusStartZeit) / 60000)) : 0;
+  const bewCount = [0, 1, 2, 3].map((b) => sessionBew.filter((x) => x.b === b).length);
+  const fachFazit = (() => {
+    const m = new Map<string, number>();
+    for (const x of sessionBew) m.set(x.fachId, (m.get(x.fachId) ?? 0) + 1);
+    return [...m.entries()].map(([id, n]) => ({ name: fachName(id), n })).sort((a, b) => b.n - a.n).slice(0, 4);
+  })();
+
   if (fokus) {
     return (
       <div data-e2e="fokus-overlay" role="dialog" aria-label="Fokus-Wiederholung"
@@ -170,11 +183,36 @@ export function RedRecall({ showToast, onNavigate }: {
         </div>
 
         {fokusFertig ? (
-          <div style={{ textAlign: "center", maxWidth: 480 }}>
+          <div style={{ textAlign: "center", maxWidth: 520 }} data-e2e="fokus-fazit">
             <div style={{ fontSize: 54 }}>🎉</div>
             <h2 style={{ margin: "8px 0" }}>Fokus-Session fertig</h2>
-            <p style={{ opacity: 0.7 }}>{gelernt} {gelernt === 1 ? "Karte" : "Karten"} wiederholt. Stark durchgezogen.</p>
-            <button onClick={() => setFokus(false)} style={{ fontWeight: 600, marginTop: 8 }} data-e2e="fokus-fertig-exit">Zurück zur Übersicht</button>
+            <p style={{ opacity: 0.7, margin: "0 0 4px" }}>
+              <b>{gelernt}</b> {gelernt === 1 ? "Karte" : "Karten"} wiederholt{sessionDauerMin > 0 ? ` · ${sessionDauerMin} Min` : ""}. Stark durchgezogen.
+            </p>
+            {/* Bewertungs-Verteilung dieser Sitzung */}
+            {gelernt > 0 && (
+              <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", margin: "14px 0" }} data-e2e="fokus-fazit-bew">
+                {BEWERTUNGEN.map((x, i) => (
+                  <div key={x.b} style={{ minWidth: 66, padding: "8px 10px", borderRadius: 10, border: `1px solid ${x.farbe}55` }}>
+                    <div style={{ fontSize: 20, fontWeight: 800, color: x.farbe, lineHeight: 1 }}>{bewCount[i]}</div>
+                    <div style={{ fontSize: 10.5, opacity: 0.7, marginTop: 3 }}>{x.label}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {/* Fächer-Aufschlüsselung */}
+            {fachFazit.length > 0 && (
+              <div style={{ fontSize: 12.5, opacity: 0.75, marginBottom: 10 }}>
+                {fachFazit.map((f) => `${f.name} (${f.n})`).join(" · ")}
+              </div>
+            )}
+            {/* Ausblick: was noch fällig ist */}
+            <p style={{ fontSize: 12.5, opacity: 0.65, marginBottom: 12 }}>
+              {faelligRoh.length > 0
+                ? `Noch ${faelligRoh.length} ${faelligRoh.length === 1 ? "Karte" : "Karten"} fällig — nochmal Fokus?`
+                : "Alles Fällige ist durch. 🌙"}
+            </p>
+            <button onClick={() => setFokus(false)} style={{ fontWeight: 600 }} data-e2e="fokus-fertig-exit">Zurück zur Übersicht</button>
           </div>
         ) : karte ? (
           <>
@@ -358,7 +396,7 @@ export function RedRecall({ showToast, onNavigate }: {
                   <span className="wow-chip" style={{ fontSize: 11.5 }}>{fachName(karte.fachId)}</span>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     {/* TL-Feature: ablenkungsfreier Vollbild-Fokusmodus über dieselbe Fällig-Queue */}
-                    <button className="wow-chip" data-e2e="fokus-start" onClick={() => { setZeigeAntwort(false); setFokus(true); }}
+                    <button className="wow-chip" data-e2e="fokus-start" onClick={() => { setZeigeAntwort(false); setSessionBew([]); setFokusStartZeit(Date.now()); setFokus(true); }}
                       title="Ablenkungsfrei im Vollbild — Leertaste aufdecken, 1–4 bewerten, Esc verlassen"
                       style={{ fontSize: 11.5, cursor: "pointer", borderColor: "#a78bfa", color: "#a78bfa" }}>🎯 Fokus</button>
                     <span style={{ fontSize: 12, opacity: 0.6 }}>

@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 228
+## Zähler: 229
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -233,3 +233,4 @@
 226. TL-W52 · ROBUSTHEIT · Elektro-Berechnungen: geteiltes Feld-Eingabeelement (Spannung/Strom/Widerstand/Länge/Querschnitt) bekam min="0" → keine physikalisch unsinnigen Negativwerte mehr in den Rechnern
 227. TL-W53 · FEATURE · LexisView: echte Mehrfachauswahl im Wörterbuch — pro Wort ein Häkchen (Bulk-Modus), Auswahl-Zähler, „☑ Alle"/„☐ Keine", und ⭐Favorit/🏷Thema wirken jetzt auf GENAU die angehakten Wörter (leer = alle gefilterten, rückwärtskompatibel). Nutzt die vorhandenen Bulk-Services (setzeFavoritFuerWoerter/setzeThemaFuerWoerter, die schon beliebige id-Listen nahmen) — nichts gedoppelt. E2E: 303 Wörter importiert → 1 angehakt → Favorit trifft genau 1 (nicht alle), verifiziert.
 228. TL-W54 · FEATURE · RedRecall: ablenkungsfreier Vollbild-Fokusmodus (🎯 Fokus) — nutzt DIESELBE Fällig-Queue + bewerte()/FSRS-Engine, kein Parallel-Scheduler. Tastatur: Leertaste deckt auf, 1–4 bewerten, Esc verlässt; Fortschrittsbalken (erledigt/übrig), „fertig"-Zustand. Kein neues Modul/Routing (additiv in RedRecall, mein Revier). E2E: starten→aufdecken→bewerten(fsrsWdh gesetzt)→Fortschritt→Esc, keine Exceptions.
+229. TL-W55 · FEATURE · RedRecall-Fokus: Sitzungs-Fazit — während der Fokus-Sitzung werden Bewertungen mitgeschrieben; am Ende zeigt der „fertig"-Zustand Karten-Zahl + Dauer, Bewertungs-Verteilung (✖/😅/👍/⚡), Fächer-Aufschlüsselung und einen Ausblick (noch fällig / alles durch). Rein aus dem Sitzungsprotokoll abgeleitet, kein neuer Speicher. E2E: 3 Karten durchbewertet → Fazit korrekt (Verteilung summiert, Ausblick), keine Exceptions.
