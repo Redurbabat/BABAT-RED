@@ -23,8 +23,12 @@ function MarkdownBild({ src, alt }: { src: string; alt: string }) {
       }}
       style={{
         maxWidth: "100%", borderRadius: 8, display: "block", margin: "6px 0",
+        // Vor dem Laden: ruhige Mindesthöhe reservieren (gegen Layout-Shift).
+        // Nach dem Laden: aspectRatio hält das Verhältnis, ABER width:"100%"
+        // würde kleine Bilder auf Container-Breite hochskalieren (unscharf) —
+        // darum height:auto ohne erzwungene Breite, maxWidth:100% deckelt.
         ...(ratio
-          ? { aspectRatio: String(ratio), width: "100%", height: "auto" }
+          ? { aspectRatio: String(ratio), height: "auto" }
           : { minHeight: 80, background: "var(--panel-2, rgba(255,255,255,0.04))" }),
       }}
     />
