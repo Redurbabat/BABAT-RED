@@ -61,6 +61,7 @@ export function RedRecall({ showToast, onNavigate }: {
   const [zufall, setZufall] = useState(false); // 500er #195: deterministisch je Tag gemischt
   const [partner, setPartner] = useState(false); // 500er #191: Karte wird vorgelesen
   const [fachStats, setFachStats] = useState(false); // 500er #194
+  const [fokus, setFokus] = useState(false); // TL-Feature: ablenkungsfreier Vollbild-Fokusmodus
 
   const alleKarten: Flashcard[] = db.flashcards || [];
   const faecher = db.faecher || [];
@@ -128,6 +129,89 @@ export function RedRecall({ showToast, onNavigate }: {
   };
 
   const leer = alleKarten.length === 0;
+
+  // TL-Feature: Tastatursteuerung NUR im Fokusmodus — Leertaste deckt auf,
+  // 1–4 bewerten, Esc verlässt. Reuse von bewerte()/zeigeAntwort/karte.
+  useEffect(() => {
+    if (!fokus) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setFokus(false); return; }
+      if (!karte) return;
+      if (!zeigeAntwort) {
+        if (e.key === " " || e.key === "Enter") { e.preventDefault(); setZeigeAntwort(true); }
+        return;
+      }
+      if (["1", "2", "3", "4"].includes(e.key)) { e.preventDefault(); bewerte((Number(e.key) - 1) as RecallBewertung); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fokus, zeigeAntwort, karte?.id]);
+
+  // Fokus automatisch beenden, wenn die Warteschlange leer ist und alles erledigt.
+  const fokusFertig = fokus && !karte;
+
+  if (fokus) {
+    return (
+      <div data-e2e="fokus-overlay" role="dialog" aria-label="Fokus-Wiederholung"
+        style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#0b0d12",
+          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "24px 16px" }}>
+        <button onClick={() => setFokus(false)} aria-label="Fokus verlassen (Esc)" data-e2e="fokus-exit"
+          style={{ position: "absolute", top: 16, right: 16, background: "none", border: "1px solid rgba(255,255,255,0.2)", color: "inherit", borderRadius: 10, padding: "6px 12px", cursor: "pointer", fontSize: 13 }}>
+          ✕ Esc
+        </button>
+        {/* Fortschritt: erledigt / verbleibend */}
+        <div style={{ position: "absolute", top: 20, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 14, fontSize: 12.5, opacity: 0.7 }}>
+          <span data-e2e="fokus-fortschritt">✅ {gelernt} erledigt</span>
+          <span>· {faellig.length} übrig</span>
+        </div>
+        <div style={{ height: 4, width: "min(560px, 90vw)", background: "rgba(255,255,255,0.1)", borderRadius: 2, position: "absolute", top: 48, overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${gelernt + faellig.length > 0 ? Math.round((gelernt / (gelernt + faellig.length)) * 100) : 100}%`, background: "#a78bfa", transition: "width .3s" }} />
+        </div>
+
+        {fokusFertig ? (
+          <div style={{ textAlign: "center", maxWidth: 480 }}>
+            <div style={{ fontSize: 54 }}>🎉</div>
+            <h2 style={{ margin: "8px 0" }}>Fokus-Session fertig</h2>
+            <p style={{ opacity: 0.7 }}>{gelernt} {gelernt === 1 ? "Karte" : "Karten"} wiederholt. Stark durchgezogen.</p>
+            <button onClick={() => setFokus(false)} style={{ fontWeight: 600, marginTop: 8 }} data-e2e="fokus-fertig-exit">Zurück zur Übersicht</button>
+          </div>
+        ) : karte ? (
+          <>
+            <div className="wow-card" onClick={() => !zeigeAntwort && setZeigeAntwort(true)}
+              style={{ width: "min(640px, 92vw)", minHeight: 240, padding: "32px 28px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", cursor: zeigeAntwort ? "default" : "pointer" }}>
+              <div style={{ fontSize: 12, opacity: 0.5, marginBottom: 14 }}>{fachName(karte.fachId)}</div>
+              <div style={{ fontSize: 22, lineHeight: 1.5 }}>
+                <KartenText text={karte.front} clozeVerdeckt={!zeigeAntwort} />
+              </div>
+              {zeigeAntwort && (
+                <div style={{ fontSize: 20, lineHeight: 1.5, marginTop: 20, paddingTop: 18, borderTop: "1px solid rgba(255,255,255,0.12)", opacity: 0.92 }}>
+                  {hatCloze(karte.front) && !karte.back ? null : <KartenText text={karte.back} />}
+                </div>
+              )}
+            </div>
+            <div style={{ marginTop: 22, width: "min(640px, 92vw)" }}>
+              {!zeigeAntwort ? (
+                <button onClick={() => setZeigeAntwort(true)} data-e2e="fokus-aufdecken"
+                  style={{ width: "100%", padding: "14px 0", fontWeight: 700, fontSize: 15 }}>
+                  Aufdecken <span style={{ opacity: 0.55, fontWeight: 400, fontSize: 12.5 }}>(Leertaste)</span>
+                </button>
+              ) : (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+                  {BEWERTUNGEN.map((x, i) => (
+                    <button key={x.b} onClick={() => bewerte(x.b)} data-e2e="fokus-bewerte"
+                      style={{ padding: "14px 4px", fontWeight: 600, fontSize: 13, borderColor: x.farbe, color: x.farbe }}>
+                      <span style={{ opacity: 0.5, fontSize: 11 }}>{i + 1}</span><br />{x.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -272,9 +356,15 @@ export function RedRecall({ showToast, onNavigate }: {
               <div className="wow-card" style={{ padding: 20 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
                   <span className="wow-chip" style={{ fontSize: 11.5 }}>{fachName(karte.fachId)}</span>
-                  <span style={{ fontSize: 12, opacity: 0.6 }}>
-                    Karte {gelernt + 1} · {faellig.length} fällig
-                  </span>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    {/* TL-Feature: ablenkungsfreier Vollbild-Fokusmodus über dieselbe Fällig-Queue */}
+                    <button className="wow-chip" data-e2e="fokus-start" onClick={() => { setZeigeAntwort(false); setFokus(true); }}
+                      title="Ablenkungsfrei im Vollbild — Leertaste aufdecken, 1–4 bewerten, Esc verlassen"
+                      style={{ fontSize: 11.5, cursor: "pointer", borderColor: "#a78bfa", color: "#a78bfa" }}>🎯 Fokus</button>
+                    <span style={{ fontSize: 12, opacity: 0.6 }}>
+                      Karte {gelernt + 1} · {faellig.length} fällig
+                    </span>
+                  </div>
                 </div>
 
                 {/* „Warum jetzt?" */}
