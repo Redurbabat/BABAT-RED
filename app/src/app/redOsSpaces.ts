@@ -156,6 +156,7 @@ export type TabId =
   | "memoryrank"
   | "dna"
   | "verbindungen"
+  | "pflege"
   | "luecken"
   | "widerspruch"
   | "chancen"
@@ -416,6 +417,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   memoryrank: "knowledge",
   dna: "knowledge",
   verbindungen: "knowledge",
+  pflege: "knowledge",
   luecken: "knowledge",
   widerspruch: "knowledge",
   chancen: "knowledge",

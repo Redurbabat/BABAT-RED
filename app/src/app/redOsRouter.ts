@@ -172,6 +172,7 @@ const VALID_TABS: TabId[] = [
   "memoryrank",
   "dna",
   "verbindungen",
+  "pflege",
   "luecken",
   "widerspruch",
   "chancen",
