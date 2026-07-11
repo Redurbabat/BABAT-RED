@@ -23,6 +23,7 @@ import { gargantuaAn, signaturAn, useRedLook } from "../settings/redLook";
 import { spieleWechsel } from "../settings/redSound";
 import { useSpaceMedien } from "../settings/spaceMedia";
 import { MiniPlayer } from "../apps/home/music/components/MiniPlayer";
+import { FpsOverlay } from "../apps/settings/system/FpsOverlay";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -359,6 +360,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       </section>
       {/* 🎧 Globaler Mini-Player (Team Musik #1) — nur sichtbar, wenn ein Klang läuft */}
       <MiniPlayer />
+      {/* 📟 FPS-Overlay (Team Control #92) — nur sichtbar, wenn im System-Panel aktiviert */}
+      <FpsOverlay />
       {/* 500er #488: Fokus-Modus verlassen */}
       {fokus && (
         <button className="red-fokus-verlassen" onClick={() => setFokus(false)}
