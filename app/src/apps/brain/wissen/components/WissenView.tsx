@@ -179,6 +179,16 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           <button onClick={() => setAnsicht(ansicht === "kanban" ? "liste" : "kanban")}>
             {ansicht === "kanban" ? "📄 Liste" : "🧮 Kanban"}
           </button>
+          {/* SYNAPSE #12: Wiederentdecken — zufällige (nicht archivierte) Notiz öffnen */}
+          <button data-e2e="zufalls-notiz" aria-label="Zufällige Notiz"
+            title="Wiederentdecken: eine zufällige Notiz öffnen"
+            onClick={() => {
+              const kandidaten = alle.filter((n) => !n.vorlage && n.ordner !== "archive");
+              if (!kandidaten.length) { showToast("Noch keine Notizen zum Wiederentdecken."); return; }
+              const n = kandidaten[Math.floor(Math.random() * kandidaten.length)];
+              setAktivId(n.id); setBearbeiten(false); setAnsicht("liste");
+              showToast(`🎲 Wiederentdeckt: „${n.titel}"`);
+            }}>🎲</button>
           <button
             onClick={() => {
               const echte = alle.filter((n) => !n.vorlage).length;
@@ -299,6 +309,8 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               >
                 <div style={{ fontSize: 13, fontWeight: 550, display: "flex", gap: 6, alignItems: "center" }}>
                   {n.favorit && <span style={{ fontSize: 11 }}>⭐</span>}
+                  {/* SYNAPSE #48: Emoji-Reaktion in der Liste */}
+                  {n.reaktion && <span style={{ fontSize: 12 }} data-e2e="reaktion-liste">{n.reaktion}</span>}
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.titel}</span>
                   {(() => { const t = notizTyp(n); return t ? <span title={`Notiz-Typ: ${t}`} style={{ marginLeft: "auto", fontSize: 10, opacity: 0.7, whiteSpace: "nowrap" }}>{TYP_LABEL[t]}</span> : null; })()}
                 </div>
@@ -423,7 +435,7 @@ function NotizEditor({ onNavigate,
   bearbeiten: boolean;
   setBearbeiten: (b: boolean) => void;
   onWikilink: (titel: string) => void;
-  onUpdate: (patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit">>) => void;
+  onUpdate: (patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit" | "reaktion">>) => void;
   onArchiv: () => void;
   onOpen: (id: string) => void;
   onAusVorlage: () => void;
@@ -497,6 +509,19 @@ function NotizEditor({ onNavigate,
           </h2>
         )}
         <button onClick={() => onUpdate({ favorit: !notiz.favorit })} aria-label="Favorit">{notiz.favorit ? "⭐" : "☆"}</button>
+        {/* SYNAPSE #48: Emoji-Reaktion — EIN Stimmungs-Stempel, Tap toggelt */}
+        {!notiz.vorlage && (
+          <span data-e2e="reaktions-leiste" style={{ display: "inline-flex", gap: 2, alignItems: "center" }}>
+            {["👍", "❤️", "💡", "🔥", "🤔"].map((e) => (
+              <button key={e} aria-label={`Reaktion ${e}`} aria-pressed={notiz.reaktion === e}
+                data-e2e={`reaktion-${e}`}
+                title={notiz.reaktion === e ? "Reaktion entfernen" : `Mit ${e} reagieren`}
+                onClick={() => onUpdate({ reaktion: notiz.reaktion === e ? undefined : e })}
+                style={{ padding: "2px 7px", fontSize: 13, opacity: notiz.reaktion === e ? 1 : 0.4,
+                  outline: notiz.reaktion === e ? "1.5px solid var(--accent-c)" : "none" }}>{e}</button>
+            ))}
+          </span>
+        )}
         <select value={notiz.ordner} onChange={(e) => onUpdate({ ordner: e.target.value as WissenOrdner })} style={{ width: "auto" }}>
           {ORDNER.map((o) => <option key={o.id} value={o.id}>{o.ico} {o.name}</option>)}
         </select>
@@ -657,7 +682,7 @@ function NotizEditor({ onNavigate,
 function EditorToolbar({ notiz, alle, onUpdate, showToast }: {
   notiz: WissenNotiz;
   alle: WissenNotiz[];
-  onUpdate: (patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit">>) => void;
+  onUpdate: (patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit" | "reaktion">>) => void;
   showToast: (m: string) => void;
 }) {
   const heute = new Date().toISOString().slice(0, 10);

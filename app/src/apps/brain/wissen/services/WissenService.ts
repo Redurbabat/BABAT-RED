@@ -164,7 +164,7 @@ export function neueNotiz(titel: string, ordner: WissenOrdner = "inbox", inhalt 
   return { notiz, mutator: (db: DB) => { ros(db).notizen = [notiz, ...ros(db).notizen]; emit("notiz.neu", notiz.titel); } };
 }
 
-export function updateNotiz(id: string, patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit" | "vorlage">>) {
+export function updateNotiz(id: string, patch: Partial<Pick<WissenNotiz, "titel" | "inhalt" | "ordner" | "favorit" | "vorlage" | "reaktion">>) {
   return (db: DB) => {
     // 🕰 BRN-005: vor einer Inhalts-Änderung die alte Fassung sichern (lokal, Cap 10).
     if (patch.inhalt !== undefined) {

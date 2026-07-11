@@ -6,6 +6,7 @@ import type { WissenNotiz } from "../../../../database/schema";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { leseRedOs, parseTags } from "../services/WissenService";
 import {
+  aktivitaetJeTag,
   badgeCacheLeeren,
   baueVorschlaege, dashboardZahlen, dieseWoche, lehneVorschlagAb, luecken,
   markiereImGraph, meistverlinkt, ungelinkteErwaehnungen, vorschlagAnnehmen,
@@ -34,6 +35,7 @@ export function RedGraphPflege({ showToast, onNavigate }: {
   const clusterN = wachsendeCluster(db).map((c) => ({ tag: c.tag, info: `+${c.neu} neu / ${c.gesamt}` }));
   const lueckenN = luecken(db).map((l) => ({ tag: l.tag, info: `${l.notizen} Notizen · ${l.links} Links` }));
   const erwaehnungenN = ungelinkteErwaehnungen(db, 12);
+  const aktivitaet = aktivitaetJeTag(db, 30); // #64: Notiz-Aktivität je Tag
 
   const imGraphZeigen = (ids: string[], label: string) => {
     if (!ids.length) { showToast("Nichts zu zeigen."); return; }
@@ -105,6 +107,37 @@ export function RedGraphPflege({ showToast, onNavigate }: {
             ))}
           </div>
         )}
+      </div>
+
+      {/* ===== 📊 #64: Notiz-Aktivität je Tag (30 Tage, reine Ableitung) ===== */}
+      <div className="wow-card" style={{ marginBottom: 16, padding: "12px 14px" }} data-e2e="aktivitaet">
+        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>
+          📊 Deine Notiz-Aktivität · 30 Tage
+          <span style={{ fontSize: 11.5, color: "var(--muted-c)", fontWeight: 400, marginLeft: 8 }}>
+            {aktivitaet.reduce((s, t) => s + t.neu, 0)} neu · {aktivitaet.reduce((s, t) => s + t.geaendert, 0)} überarbeitet
+          </span>
+        </div>
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 2, height: 52 }} aria-hidden="true">
+          {(() => {
+            const max = Math.max(1, ...aktivitaet.map((t) => t.neu + t.geaendert));
+            return aktivitaet.map((t) => {
+              const gesamt = t.neu + t.geaendert;
+              return (
+                <div key={t.iso} title={`${t.iso}: ${t.neu} neu, ${t.geaendert} überarbeitet`}
+                  style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", height: "100%" }}>
+                  <div style={{
+                    height: gesamt ? `${Math.max(8, (gesamt / max) * 100)}%` : 2,
+                    borderRadius: 2, background: gesamt ? "var(--accent-c)" : "rgba(148,163,184,0.25)",
+                    opacity: t.neu > 0 ? 1 : 0.55,
+                  }} />
+                </div>
+              );
+            });
+          })()}
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "var(--muted-c)", marginTop: 4 }}>
+          <span>vor 30 Tagen</span><span>heute</span>
+        </div>
       </div>
 
       {/* ===== Fragen an deinen Graph (Dataview) ===== */}

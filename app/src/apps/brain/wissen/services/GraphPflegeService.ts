@@ -126,6 +126,25 @@ export function ungelinkteErwaehnungen(db: DB, max = 40): UngelinkteErwaehnung[]
   return out;
 }
 
+/** #64 Aktivität je Tag: wie viele Notizen pro Tag erstellt/überarbeitet wurden
+ * (letzte `tage` Tage, LOKALE Tagesgrenze) — rein abgeleitet, kein Speicher. */
+export function aktivitaetJeTag(db: DB, tage = 30): { iso: string; neu: number; geaendert: number }[] {
+  const lokalIso = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const map = new Map<string, { neu: number; geaendert: number }>();
+  for (let i = tage - 1; i >= 0; i--) map.set(lokalIso(new Date(Date.now() - i * TAG_MS)), { neu: 0, geaendert: 0 });
+  for (const n of echte(db)) {
+    const e = map.get(lokalIso(new Date(n.erstellt)));
+    if (e) e.neu++;
+    const gTag = lokalIso(new Date(n.geaendert));
+    if (gTag !== lokalIso(new Date(n.erstellt))) {
+      const g = map.get(gTag);
+      if (g) g.geaendert++;
+    }
+  }
+  return [...map.entries()].map(([iso, v]) => ({ iso, ...v }));
+}
+
 /** Live-Zähler fürs Dashboard: „5 Waisen · 3 wachsende Cluster · 12 neue Notizen". */
 export function dashboardZahlen(db: DB) {
   return {

@@ -8,6 +8,16 @@
 
 ## Kurzfassung
 
+> **Batch (nur Branch): #48 Emoji-Reaktionen · #12 Zufalls-Notiz · #64 Aktivität je Tag.**
+> 😊 **#48 Reaktionen:** EIN Emoji-Stempel je Notiz (👍 ❤️ 💡 🔥 🤔) — Schema additiv
+> (`WissenNotiz.reaktion?`), Tap toggelt, erscheint auch in der Notiz-Liste.
+> 🎲 **#12 Wiederentdecken:** Button im Wissen-Kopf öffnet eine zufällige (nicht
+> archivierte) Notiz. 📊 **#64 Aktivität:** Karte in der Graph-Pflege — Notizen je Tag
+> (30 Tage, neu + überarbeitet, lokale Tagesgrenze, reine Ableitung).
+> **Test:** `tools/e2e/test-batch11.mjs` (Reaktion gespeichert + Liste + Toggle,
+> Zufalls-Notiz öffnet, Aktivität zählt korrekt, mobil 390px) 🟢 · Smoke 38 Tabs grün ·
+> `sw.js` → **v152**.
+
 > **Batch (nur Branch, kein main — Nutzer-Regel): 🔔 Pflege-Badge · #9 Kantendicke · #96 Teilen.**
 > 🔔 **Pflege-Badge:** der Denk-Netz-Nav-Eintrag zeigt jetzt live die Anzahl offener
 > Graph-Pflege-Vorschläge (`offeneVorschlaegeGecacht`, 30-s-Cache — Badges laufen bei

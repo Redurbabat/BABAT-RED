@@ -225,6 +225,8 @@ export interface WissenNotiz {
   vorlage: boolean; // Template
   erstellt: string; // ISO-Datum+Zeit
   geaendert: string;
+  /** SYNAPSE #48: EIN Emoji als Stimmungs-Stempel (additiv, optional). */
+  reaktion?: string;
 }
 
 /* ===== RED OS: Agenten & Memory ===== */
