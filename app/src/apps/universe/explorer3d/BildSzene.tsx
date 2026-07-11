@@ -193,7 +193,7 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
             const daneben = s.length > 0 && !treffer;
             return (
               <button key={t.id} data-e2e="bild-hotspot" aria-label={t.label} title={t.label}
-                className={treffer ? "red-treffer" : undefined}
+                className={treffer ? "red-treffer" : (!gepickt && !raus ? "red-hotspot-puls" : undefined)}
                 onClick={() => oeffne(gepickt ? null : t.id)}
                 style={{
                   position: "absolute", left: `${t.bild!.x}%`, top: `${t.bild!.y}%`, transform: `translate(-50%,-50%) scale(${treffer ? 1.25 : 1})`, zIndex: treffer ? 3 : 2,
@@ -201,7 +201,6 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
                   background: t.farbe, border: `2px solid ${gepickt ? "#fff" : "rgba(255,255,255,0.85)"}`,
                   boxShadow: `0 0 0 4px ${t.farbe}44, 0 2px 8px rgba(0,0,0,0.5)`, cursor: "pointer", opacity: daneben ? 0.3 : 1,
                   display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: "#0b0f1a", fontWeight: 800,
-                  animation: treffer || gepickt || raus ? undefined : "bildpuls 2.4s ease-in-out infinite",
                 }}>
                 {raus && !gepickt ? "✓" : "+"}
               </button>

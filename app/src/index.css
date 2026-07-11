@@ -3176,3 +3176,11 @@ html {
 /* ♿ Explorer Bild-Modus — Tastatur-Fokusring an Hotspots (RED_TOOLS_100 Welle 10). */
 [data-e2e="bild-hotspot"]:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 [data-e2e="bild-szene"]:focus-visible { outline: 2px solid var(--accent-c, #6ea8fe); outline-offset: 2px; }
+
+/* ♿ Explorer Bild-Modus — Hotspot-Puls reduced-motion-sicher + Touch-Ziele (Welle 12). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-e2e="bild-hotspot"].red-hotspot-puls { animation: bildpuls 2.4s ease-in-out infinite; }
+}
+@media (pointer: coarse) {
+  [data-e2e="bild-hotspot"] { min-width: 28px; min-height: 28px; }
+}

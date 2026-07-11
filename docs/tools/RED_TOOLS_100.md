@@ -68,7 +68,9 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 
 ## F. Politur / A11y / Performance
 81. ♿ focus-visible-Fokusring an Hotspots + Szene (Tastatur) ✅ W10
-82–100. prefers-reduced-motion-Audit, Touch-Ziele, Ladezustände, Fehlermeldungen, Konsistenz, Doku (offen).
+82. ♿ Hotspot-Puls respektiert prefers-reduced-motion ✅ W12
+83. ♿ Größere Touch-Ziele (28px) auf Coarse-Pointer/Mobil ✅ W12
+84–100. Ladezustände, Fehlermeldungen, Konsistenz, Sidecar-/RedCode-UX, Doku (offen).
 
 ---
 ### Wellen-Chronik
