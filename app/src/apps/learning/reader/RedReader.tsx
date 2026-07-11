@@ -12,6 +12,7 @@ import {
 import { leseRedOs, neueNotiz } from "../../brain/wissen/services/WissenService";
 import { leseLexis } from "../lexis/services/LexisService";
 import { verbucheLesung } from "../lexisgraph/services/LexisGraphService";
+import { verbucheGelesen, gelesenDieseWoche } from "./services/LeseStatService";
 
 /* ============================================================
  * 📖 RED Reader light (Blueprint LEX-009) — eigenen Text lesen,
@@ -164,7 +165,8 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
               onClick={() => {
                 const titel = "Lesetext: " + (text.trim().split("\n")[0] ?? "").slice(0, 40);
                 update(verbucheLesung(titel, richtung === "ku" ? "kurmanci" : "de"));
-                showToast("🕸 Als gelesene Lektion im Lern-Netz verbucht");
+                verbucheGelesen(text); // 500er #137: Wörter dieser Woche mitzählen (geräte-lokal)
+                showToast(`🕸 Verbucht · 📊 ${gelesenDieseWoche()} Wörter diese Woche`);
               }}>🕸 Gelesen</button>
           )}
           {/* 500er #133: absatzweise vorlesen (Sprache folgt der Richtung) */}

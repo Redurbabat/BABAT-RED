@@ -465,6 +465,14 @@ export interface MusicState {
   klangVerlauf?: { klang: string; zeit: string }[]; // #15: „Gerade eben gespielt" (Kappe 10)
 }
 
+/** 🗂 500er #337 (team/apps): Kanban-Karte für das RED Projekte-Board. */
+export interface BoardKarte {
+  id: string;
+  titel: string;
+  spalte: "idee" | "laufend" | "wartet" | "fertig";
+  notiz?: string;
+}
+
 export interface RedOs {
   notizen: WissenNotiz[];
   chats: AgentChat[];
@@ -643,6 +651,9 @@ export interface RedOs {
   /** 🎥 RED Creator (Blueprint SPC-014) — Content-Ideen + Plan.
    * Additiv/optional; selbstheilend im CreatorService. */
   contentIdeen?: ContentIdee[];
+  /** 🗂 RED Board (500er #337, team/apps) — Kanban für private Vorhaben.
+   * Additiv/optional; selbstheilend im BoardService. */
+  projektBoard?: BoardKarte[];
   /** 📓 RED Trading-Journal (Blueprint SPC-012) — Trades mit Lektion.
    * Additiv/optional; selbstheilend im TradingJournalService. */
   trades?: TradeEintrag[];
@@ -1360,6 +1371,21 @@ export interface Medikament {
   proTag: number;  // Verbrauch pro Tag (für „reicht bis")
 }
 
+/** 🤒 500er #281: Symptom-Tagebuch — Chips pro Tag (1 Eintrag/Tag). */
+export interface SymptomEintrag {
+  date: string;
+  tags: string[];
+}
+
+/** 🩺 500er #286: Impf-/Arzttermine-Liste — einfache Vorsorge-Liste. */
+export interface ArztTermin {
+  id: string;
+  datum: string;
+  art: string; // z. B. "Zahnarzt", "Impfung Tetanus"
+  notiz?: string;
+  erledigt?: boolean;
+}
+
 export interface Gesundheit {
   gewicht: GewichtEintrag[];
   schlaf: SchlafEintrag[];
@@ -1372,6 +1398,9 @@ export interface Gesundheit {
   /* 🚶 Manuell erfasste Schritte je Tag (500er #297, additiv) — Trend
    * reicht, kein Sensor/Bluetooth (bewusst abgelehnt, Web-BT instabil). */
   schritte?: { date: string; n: number }[];
+  /* 🤒/🩺 Team-Apps-Integration (500er #281/#286, additiv, selbstheilend). */
+  symptome?: SymptomEintrag[];
+  arztTermine?: ArztTermin[];
 }
 
 export interface Semester {
