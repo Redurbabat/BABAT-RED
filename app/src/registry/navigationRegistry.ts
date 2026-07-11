@@ -2,6 +2,7 @@ import type { TabId } from "../app/redOsSpaces";
 import type { DB } from "../database/schema";
 import { heutePlan } from "../apps/learning/lexis/services/LexisService";
 import { budgetUebersicht } from "../apps/finance/budget/services/BudgetService";
+import { offeneVorschlaegeGecacht } from "../apps/brain/wissen/services/GraphPflegeService";
 import { iso } from "../utils/date";
 
 /* ============================================================
@@ -105,7 +106,7 @@ export const DOMAINS: NavDomain[] = [
     module: [
       { tab: "zwilling", label: "RED Twin", icon: "🪞" },
       { tab: "notizen", label: "Notizen", icon: "📝" },
-      { tab: "denknetz", label: "Denk-Netz", icon: "🕸" },
+      { tab: "denknetz", label: "Denk-Netz", icon: "🕸", badge: (db) => offeneVorschlaegeGecacht(db) },
       { tab: "brainanalyse", label: "Analyse", icon: "🧬" },
       { tab: "braincoach", label: "Wissen & Coach", icon: "📚" },
       { tab: "wissen", label: "Notizen", icon: "🧠" , versteckt: true },

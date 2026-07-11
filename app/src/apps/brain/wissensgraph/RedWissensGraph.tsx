@@ -9,7 +9,7 @@ import { layoutNeueWelt } from "./graphLayouts";
 import type { TabId } from "../../../app/redOsSpaces";
 import { ladeBlobHerunter, ladeCsvHerunter } from "../../../utils/portabel";
 import { CountUp } from "../../../components/CountUp";
-import { leseBesuche, maxBesuch, type Besuche } from "../wissen/services/NotizBesuche";
+import { leseBesuche, lesePaare, maxBesuch, paarSchluessel, type Besuche } from "../wissen/services/NotizBesuche";
 import { GRAPH_MARKIERE_KEY } from "../wissen/services/GraphPflegeService";
 
 /* ============================================================
@@ -658,6 +658,12 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     // 🧩 #5 Cluster-Färbung: jede Space/Hub-Familie bekommt ihre Hub-Farbe →
     // Themen-Inseln werden auf einen Blick sichtbar.
     const hubFarbe = new Map(knoten.filter((k) => k.typ === "hub").map((h) => [h.id, h.farbe]));
+    // 🧵 #9: oft ZUSAMMEN geöffnete Notizen → dickere Kante (Paar-Zähler, einmal geladen)
+    const paare = lesePaare();
+    const paarDicke = (von: string, zu: string) => {
+      const n = paare[paarSchluessel(von, zu)] ?? 0;
+      return n > 0 ? 1 + Math.min(1.6, n * 0.35) : 1;
+    };
     // 🌈 Palette: färbt Knoten/Kanten live um (Ref → kein Engine-Neustart)
     const farbeVon = (k: UniKnoten) => {
       const p = paletteRef.current;
@@ -1111,8 +1117,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         ctx.strokeStyle = hexA(farbe, alpha * (e.art === "struktur" ? 0.65 : 1));
         if (beam || ks.glow > 0 || aufPfad) ctx.shadowColor = farbe;
         if (aufPfad) ctx.shadowBlur = Math.max(baseBlur, 10);
-        // 🧵 Stärke einstellbar; Beam etwas dicker; aktive/Pfad-Kante hervorgehoben
-        ctx.lineWidth = (aufPfad ? 2.4 : aktiv ? 1.4 : 0.7) * ks.staerke * (beam ? 1.6 : 1);
+        // 🧵 Stärke einstellbar; Beam etwas dicker; aktive/Pfad-Kante hervorgehoben;
+        // #9: oft zusammen geöffnete Notizen → dickere Faser
+        ctx.lineWidth = (aufPfad ? 2.4 : aktiv ? 1.4 : 0.7) * ks.staerke * (beam ? 1.6 : 1)
+          * (e.art === "link" ? paarDicke(e.von, e.zu) : 1);
         ctx.beginPath();
         ctx.moveTo(a.sx, a.sy);
         ctx.quadraticCurveTo(c.cx, c.cy, b.sx, b.sy);

@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { WissenNotiz, WissenOrdner } from "../../../../database/schema";
 import { fmtDate } from "../../../../utils/date";
@@ -33,7 +33,7 @@ import type { TabId } from "../../../../app/redOsSpaces";
 import { GraphView } from "./GraphView";
 import { Denkpartner } from "./Denkpartner";
 import { paraVorschlag } from "../services/DenkpartnerService";
-import { merkeBesuch } from "../services/NotizBesuche";
+import { merkeBesuch, merkePaar } from "../services/NotizBesuche";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { exportiereVault } from "../services/VaultExport";
 import { exportiereNotizMd, mocKandidaten, baueMoc } from "../services/WissenExportService";
@@ -60,7 +60,14 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
   const [bearbeiten, setBearbeiten] = useState(false);
 
   // 🔥 #21 Heatmap: jeden geöffneten Notiz-Besuch lokal zählen (localStorage, nie DB).
-  useEffect(() => { if (aktivId) merkeBesuch(aktivId); }, [aktivId]);
+  // 🧵 #9: Sprünge Notiz→Notiz als PAAR zählen — der Graph zeichnet die Kante dicker.
+  const vorherRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!aktivId) return;
+    merkeBesuch(aktivId);
+    if (vorherRef.current && vorherRef.current !== aktivId) merkePaar(vorherRef.current, aktivId);
+    vorherRef.current = aktivId;
+  }, [aktivId]);
 
   // Vorlagen einmalig säen — im Effect, nie in der Render-Phase schreiben.
   // seedVorlagen ist je Vorlage idempotent — sät Nachzügler (z. B. Arzt-Termin) auch bei Bestandsnutzern.
@@ -514,6 +521,19 @@ function NotizEditor({ onNavigate,
         {!notiz.vorlage && (
           <button onClick={() => { exportiereNotizMd(notiz); showToast("⬇️ Notiz als .md exportiert."); }}
             aria-label="Als Markdown exportieren" title="Als .md mit Frontmatter exportieren" data-e2e="notiz-md-export">⬇️</button>
+        )}
+        {/* SYNAPSE #96: Notiz teilen — Web-Share (Handy: WhatsApp/Mail/…), sonst .md-Download */}
+        {!notiz.vorlage && (
+          <button data-e2e="notiz-teilen" aria-label="Notiz teilen" title="Notiz teilen (am Handy übers System-Menü, sonst als .md)"
+            onClick={async () => {
+              const nav = navigator as Navigator & { share?: (d: { title: string; text: string }) => Promise<void> };
+              if (nav.share) {
+                try { await nav.share({ title: notiz.titel, text: `${notiz.titel}\n\n${notiz.inhalt}` }); return; }
+                catch { return; /* Nutzer hat das Teilen-Menü geschlossen */ }
+              }
+              exportiereNotizMd(notiz);
+              showToast("⬇️ Teilen nicht verfügbar — Notiz als .md exportiert.");
+            }}>📤</button>
         )}
         <button onClick={onArchiv} aria-label="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
       </div>

@@ -194,6 +194,19 @@ export function baueVorschlaege(db: DB, max = 6): PflegeVorschlag[] {
   return out.slice(0, max);
 }
 
+/* 🔔 Nav-Badge: Anzahl offener Vorschläge — Badges laufen bei JEDEM Render,
+ * darum zeitbasiert gecacht (30 s) statt jedes Mal den Voll-Scan zu rechnen. */
+let badgeCache: { wert: number; bis: number } | null = null;
+export function offeneVorschlaegeGecacht(db: DB): number {
+  const jetzt = Date.now();
+  if (badgeCache && jetzt < badgeCache.bis) return badgeCache.wert;
+  const wert = baueVorschlaege(db, 7).length;
+  badgeCache = { wert, bis: jetzt + 30000 };
+  return wert;
+}
+/** Cache verwerfen (nach Annehmen/Ablehnen, damit das Badge sofort stimmt). */
+export function badgeCacheLeeren(): void { badgeCache = null; }
+
 /** Nimmt einen Vorschlag an — die EINZIGE Stelle, an der etwas geändert wird,
  * und nur, weil der Nutzer getippt hat. Liefert einen DB-Mutator (oder nichts,
  * wenn der Vorschlag nur zum Ansehen ist, z. B. eine Waise). */

@@ -8,6 +8,19 @@
 
 ## Kurzfassung
 
+> **Batch (nur Branch, kein main — Nutzer-Regel): 🔔 Pflege-Badge · #9 Kantendicke · #96 Teilen.**
+> 🔔 **Pflege-Badge:** der Denk-Netz-Nav-Eintrag zeigt jetzt live die Anzahl offener
+> Graph-Pflege-Vorschläge (`offeneVorschlaegeGecacht`, 30-s-Cache — Badges laufen bei
+> jedem Render; Cache wird beim Annehmen/Ablehnen geleert). Weiterhin NUR Vorschläge.
+> 🧵 **#9 Kantendicke = wie oft zusammen geöffnet:** Sprünge Notiz→Notiz zählen als Paar
+> (`merkePaar`/`lesePaare` in NotizBesuche.ts, localStorage, nie DB/Cloud, Kappe 400) —
+> der Graph zeichnet die [[Link]]-Kante zwischen oft zusammen geöffneten Notizen dicker.
+> 📤 **#96 Notiz teilen:** Teilen-Button an der Notiz — am Handy übers System-Menü
+> (Web-Share-API), ohne Share-Unterstützung ehrlicher Fallback auf den .md-Export.
+> **Test:** `tools/e2e/test-batch10.mjs` (Paar gezählt, Web-Share gestubbt + aufgerufen,
+> Badge sichtbar, Graph + mobil 390px, keine Exceptions) 🟢 · Smoke 38 Tabs grün ·
+> `sw.js` → **v151**.
+
 > **Erweiterung (SYNAPSE-ERWEITERUNG-DATAVIEW): Graph als Dashboard + Wartungs-Agent.**
 > Neuer Tab **🩺 Graph-Pflege** (`knowledge/pflege`, in der Denk-Netz-Gruppe).
 > **Teil 1 — Dataview-Abfragen** (`GraphPflegeService.ts`, stützt sich auf vorhandene

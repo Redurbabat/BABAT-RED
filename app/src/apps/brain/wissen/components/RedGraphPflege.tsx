@@ -6,6 +6,7 @@ import type { WissenNotiz } from "../../../../database/schema";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { leseRedOs, parseTags } from "../services/WissenService";
 import {
+  badgeCacheLeeren,
   baueVorschlaege, dashboardZahlen, dieseWoche, lehneVorschlagAb, luecken,
   markiereImGraph, meistverlinkt, ungelinkteErwaehnungen, vorschlagAnnehmen,
   wachsendeCluster, waisen, wiederkehrendeThemen, zuLangeIsoliert,
@@ -22,7 +23,7 @@ export function RedGraphPflege({ showToast, onNavigate }: {
   // direkt (die Abfragen sind günstig) und lösen bei Annehmen/Ablehnen ein
   // Re-Render aus (setTick). Der Zähler-Wert selbst wird nicht gelesen.
   const [, setTick] = useState(0);
-  const neuScan = () => setTick((t) => t + 1);
+  const neuScan = () => { badgeCacheLeeren(); setTick((t) => t + 1); };
   const zahlen = dashboardZahlen(db);
   const vorschlaege = baueVorschlaege(db, 6);
   const wocheN = dieseWoche(db);
