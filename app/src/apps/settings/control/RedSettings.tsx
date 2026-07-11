@@ -4,6 +4,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { Toggle } from "../../../components/wow/WowBits";
 import { RED_VERSION } from "../../../app/version";
 import type { TabId } from "../../../app/redOsSpaces";
+import type { DB, Theme } from "../../../database/schema";
 import {
   useRedLook, setLook, DEFAULT_LOOK,
   ANIM_LEVELS, THREE_LEVELS, ECKEN_STILE, NAV_STILE, EFFEKT_META, DESIGN_MODES,
@@ -20,7 +21,7 @@ import { ladeJsonHerunter, liesDateiAlsText } from "../../../utils/portabel";
 import { toastPosition, setzeToastPosition } from "../../../settings/toastPosition";
 import {
   alleProfile, speichereAktuelles, loescheProfil, wendeProfilAn, profilAktiv,
-  baueBundle, importiereBundle,
+  baueBundle, importiereBundle, parseBundle, type SettingsBundle,
 } from "./services/SettingsProfilService";
 import { protokolliere, leseSettingsLog, leereSettingsLog } from "./services/SettingsLogService";
 import { empfehlung } from "./services/GeraetEmpfehlung";
@@ -68,6 +69,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
   const log = (text: string) => { protokolliere(text); refresh(); };
   const [logOffen, setLogOffen] = useState(false);
   const [empfOffen, setEmpfOffen] = useState(true);
+  const [importVorschau, setImportVorschau] = useState<{ text: string; bundle: SettingsBundle } | null>(null); // #27
   const [favs, setFavs] = useState<string[]>(() => leseFavs());   // #10
   const [katOrder, setKatOrder] = useState<string[] | null>(() => leseKatOrder()); // #28
   const [anordnen, setAnordnen] = useState(false);
@@ -123,10 +125,8 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
               </span> },
           ] },
           { titel: "Farben & Kanten", rows: [
-            { ico: "🎭", label: "Farb-Theme", sub: "Gradient & Akzent der App", kw: "farbe theme akzent gradient palette ozean natur nacht",
-              node: <span className="wow-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
-                {Object.keys(THEMES).map((k) => chip(false, THEME_LABELS[k] ?? k, () => update(applyPresetTheme(k)), k, { borderColor: THEMES[k].accent }))}
-              </span> },
+            { ico: "🎭", label: "Farb-Theme", sub: "Antippen = Vorschau, dann übernehmen oder zurück", kw: "farbe theme akzent gradient palette ozean natur nacht vorschau",
+              node: <ThemeVorschau db={db} update={update} log={log} /> },
             { ico: "🟦", label: "Ecken-Stil", sub: "Rundung von Karten & Chips", kw: "ecken rund eckig modern radius kanten",
               node: <span className="wow-row-right">
                 {ECKEN_STILE.map((e) => chip(look.ecken === e.id, e.label, () => setLook({ ecken: e.id as EckenStil }), e.id))}
@@ -334,7 +334,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
             { ico: "🔴", label: "Version", sub: `${RED_VERSION} · Daten-Schema v4`, kw: "version über changelog release",
               node: <span className="wow-row-right" style={{ opacity: 0.7, fontSize: 12.5 }}>{RED_VERSION}</span> },
             { ico: "🧰", label: "System-Diagnose", sub: "FPS, Modul-Ampel, Fehler-Log", kw: "system diagnose fps speicher fehler ampel monitor",
-              node: <button className="wow-chip" onClick={() => navigate?.("system")}>Öffnen →</button> },
+              node: <button className="wow-chip" onClick={() => navigate?.("diagnose")}>Öffnen →</button> },
             { ico: "🛠", label: "Klassische Einstellungen", sub: "Die alte, ausführliche Ansicht", kw: "klassisch alt einstellungen developer erweitert",
               node: <button className="wow-chip" onClick={() => navigate?.("einstellungen")}>Öffnen →</button> },
           ] },
@@ -358,9 +358,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
       if (!f) return;
       try {
         const text = await liesDateiAlsText(f);
-        update(importiereBundle(text));
-        log("Einstellungen aus Datei importiert");
-        showToast("✅ Einstellungen übernommen");
+        setImportVorschau({ text, bundle: parseBundle(text) }); // #27: erst Vorschau, dann übernehmen
       } catch (e) {
         showToast("⚠️ " + (e instanceof Error ? e.message : "Import fehlgeschlagen"));
       }
@@ -442,6 +440,27 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
             onClick={() => { setLook(empf.look); log(`Geräte-Empfehlung „${empf.titel}" übernommen`); showToast(`✅ „${empf.titel}" übernommen`); }}>
             Übernehmen
           </button>
+        </div>
+      )}
+
+      {/* #27 Import-Vorschau */}
+      {importVorschau && (
+        <div className="wow-card" data-e2e="import-vorschau" style={{ padding: 14, marginBottom: 12, borderLeft: "3px solid #22c55e" }}>
+          <b style={{ fontSize: 13 }}>📥 Import-Vorschau — das wird übernommen</b>
+          <div style={{ marginTop: 8, fontSize: 12.5, opacity: 0.85, display: "flex", flexDirection: "column", gap: 3 }}>
+            <div>🎭 Theme-Akzent: <b>{importVorschau.bundle.theme.accent}</b> · Modus: <b>{importVorschau.bundle.mode}</b></div>
+            <div>🌀 Look: <b>{importVorschau.bundle.look.mode}</b> · Animation <b>{importVorschau.bundle.look.anim}</b> · 3D <b>{importVorschau.bundle.look.three}</b></div>
+            <div>🔤 Schriftgröße: <b>{importVorschau.bundle.settings.fontSize ?? "—"}</b> · Sprache: <b>{importVorschau.bundle.settings.lang ?? "—"}</b></div>
+            <div>🎚 Enthaltene Profile: <b>{importVorschau.bundle.profile?.length ?? 0}</b> · exportiert {new Date(importVorschau.bundle.exportiert).toLocaleString("de-CH")}</div>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+            <button className="wow-btn primary" data-e2e="import-uebernehmen" onClick={() => {
+              try { update(importiereBundle(importVorschau.text)); log("Einstellungen aus Datei importiert"); showToast("✅ Einstellungen übernommen"); }
+              catch (e) { showToast("⚠️ " + (e instanceof Error ? e.message : "Import fehlgeschlagen")); }
+              setImportVorschau(null); refresh();
+            }}>✓ Übernehmen</button>
+            <button className="wow-chip" data-e2e="import-abbrechen" onClick={() => { setImportVorschau(null); showToast("Import abgebrochen"); }}>Abbrechen</button>
+          </div>
         </div>
       )}
 
@@ -576,7 +595,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
             <div>Kerne: {navigator.hardwareConcurrency ?? "?"} · localStorage-Keys: {(() => { try { return localStorage.length; } catch { return "?"; } })()}</div>
           </div>
           <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
-            <button className="wow-chip" onClick={() => navigate?.("system")}>🧰 System-Diagnose</button>
+            <button className="wow-chip" onClick={() => navigate?.("diagnose")}>🧰 System-Diagnose</button>
             <button className="wow-chip" onClick={() => navigate?.("einstellungen")}>🛠 Klassisches Developer-Panel</button>
             <button className="wow-chip" onClick={() => { setDevAn(false); setDevTaps(0); }}>Schließen</button>
           </div>
@@ -591,6 +610,52 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
         BABAT RED · <strong>{RED_VERSION}</strong> · Team Control ⚙️
       </button>
     </div>
+  );
+}
+
+/** #13 Theme-Vorschau: antippen zeigt das Theme sofort, eine schwebende Leiste
+ * bietet „Übernehmen" oder „Zurück" (stellt das vorherige Theme wieder her). */
+function ThemeVorschau({ db, update, log }: { db: DB; update: (m: (d: DB) => void) => void; log: (t: string) => void }) {
+  const [vorher, setVorher] = useState<Theme | null>(null);
+  const [aktiv, setAktiv] = useState<string | null>(null);
+  const [zuletzt, setZuletzt] = useState<string | null>(null); // #14: vorher gezeigtes Theme (für A/B)
+
+  const zeige = (k: string) => {
+    if (!vorher) setVorher({ ...db.theme });   // Original nur beim ersten Antippen sichern
+    if (aktiv && aktiv !== k) setZuletzt(aktiv); // das bisher gezeigte wird zum Vergleichspartner
+    setAktiv(k);
+    update(applyPresetTheme(k));
+  };
+  const tausche = () => { // #14: zwischen den letzten zwei Themes hin- und herschalten
+    if (!zuletzt || !aktiv) return;
+    const neu = zuletzt; setZuletzt(aktiv); setAktiv(neu); update(applyPresetTheme(neu));
+  };
+  const uebernehmen = () => { if (aktiv) log(`Theme „${THEME_LABELS[aktiv] ?? aktiv}" übernommen`); setVorher(null); setAktiv(null); setZuletzt(null); };
+  const zurueck = () => { if (vorher) { const v = vorher; update((d) => { Object.assign(d.theme, v); }); } setVorher(null); setAktiv(null); setZuletzt(null); };
+
+  return (
+    <span className="wow-row-right" style={{ flexWrap: "wrap", justifyContent: "flex-end" }} data-e2e="theme-vorschau">
+      {Object.keys(THEMES).map((k) => (
+        <button key={k} className={`wow-chip${aktiv === k ? " active" : ""}`} style={{ borderColor: THEMES[k].accent }}
+          onClick={() => zeige(k)}>{THEME_LABELS[k] ?? k}</button>
+      ))}
+      {vorher && (
+        <span data-e2e="vorschau-leiste" style={{
+          position: "fixed", left: "50%", bottom: "calc(env(safe-area-inset-bottom, 0px) + 16px)", transform: "translateX(-50%)",
+          zIndex: 9998, display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 14, flexWrap: "wrap", justifyContent: "center", maxWidth: "94vw",
+          background: "rgba(15,18,26,0.92)", border: "1px solid var(--wow-stroke)", backdropFilter: "blur(6px)", boxShadow: "0 8px 30px rgba(0,0,0,0.4)",
+        }}>
+          <span style={{ fontSize: 12.5 }}>🔍 <b>{aktiv ? THEME_LABELS[aktiv] ?? aktiv : ""}</b></span>
+          {zuletzt && zuletzt !== aktiv && (
+            <button className="wow-chip" data-e2e="vorschau-ab" onClick={tausche} title={`Vergleich mit ${THEME_LABELS[zuletzt] ?? zuletzt}`}>
+              ⟷ {THEME_LABELS[zuletzt] ?? zuletzt}
+            </button>
+          )}
+          <button className="wow-btn primary" style={{ padding: "6px 12px" }} data-e2e="vorschau-uebernehmen" onClick={uebernehmen}>✓ Übernehmen</button>
+          <button className="wow-chip" data-e2e="vorschau-zurueck" onClick={zurueck}>↩ Zurück</button>
+        </span>
+      )}
+    </span>
   );
 }
 

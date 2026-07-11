@@ -5,6 +5,7 @@ import './wow.css'
 import './settings/redLook.css'
 import { applyLook } from './settings/redLook'
 import { installiereFehlerFang } from './apps/settings/fehlerlog/services/FehlerLogService'
+import { starteCrashWacht } from './app/crashWacht'
 import { starteAdaptiveUi } from './settings/adaptiveUi'
 import { immersionStufe, setzeImmersionStufe } from './settings/immersion'
 import { sichereHeuteAutomatisch } from './settings/autoBackup'
@@ -15,6 +16,7 @@ import App from './app/App.tsx'
 applyLook() // gespeicherten RED-Look sofort am <html> setzen (vor erstem Paint)
 
 installiereFehlerFang()
+starteCrashWacht() // 🛟 #53: Heartbeat VOR dem Render — Absturz-Flag steht, wenn RedSystem es liest
 starteAdaptiveUi()
 if (immersionStufe() >= 3) setzeImmersionStufe(immersionStufe())
 void sichereHeuteAutomatisch()

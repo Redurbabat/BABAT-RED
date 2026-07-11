@@ -9,6 +9,8 @@ import {
 } from "../fehlerlog/services/FehlerLogService";
 import { leseZuletztTabs, tabNutzungDieseWoche } from "../../../app/zuletztTabs";
 import { leseTabPerf } from "../../../app/tabPerf";
+import { warAbsturz, quittiereAbsturz } from "../../../app/crashWacht";
+import { logEreignis, leseEreignisse, leereEreignisse, type SystemEreignis } from "./services/systemEreignisse";
 import { alleTabsMitMeta, DOMAINS } from "../../../registry/navigationRegistry";
 import { soundStatus, subscribe as subscribeSound, type SoundStatus } from "../../home/music/services/SoundEngine";
 import { fpsOverlayAn, setzeFpsOverlay } from "./services/fpsOverlay";
@@ -18,7 +20,7 @@ import {
 } from "./services/SicherheitService";
 import {
   leseSpeicher, leseLadeZeiten, leseNetz, leseAkku, leseGeraet, leseCaches, leereCaches,
-  modulAmpeln, pruefeIntegritaet, systemCheck, baueReport,
+  modulAmpeln, pruefeIntegritaet, repariereIntegritaet, systemCheck, baueReport,
   merkeCheck, leseCheckVerlauf, probeSpeicher, wachstumKB, reportUebersicht,
   type SpeicherInfo, type AkkuInfo, type NetzInfo, type Ampel, type SystemBericht,
   type CheckVerlaufEintrag, type SpeicherProbe,
@@ -62,8 +64,9 @@ function useFps() {
 }
 
 export function RedSystem({ showToast, navigate }: { showToast: (m: string) => void; navigate?: (t: TabId) => void }) {
-  const [db] = useDB();
+  const [db, update] = useDB();
   const { fps, history, jank } = useFps();
+  const [repArm, setRepArm] = useState(false); // #54: 2-Klick-Bestätigung für Reparatur
 
   const [speicher, setSpeicher] = useState<SpeicherInfo | null>(null);
   const [akku, setAkku] = useState<AkkuInfo | null>(null);
@@ -81,6 +84,9 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
   const [apiStatus, setApiStatus] = useState<Record<string, Erreichbar>>({});
   const [hilfeOffen, setHilfeOffen] = useState(() => { try { return localStorage.getItem("redOs.systemHilfe") !== "0"; } catch { return true; } });
   const [wartungWeg, setWartungWeg] = useState(() => { try { return sessionStorage.getItem("redOs.wartungWeg") === "1"; } catch { return false; } });
+  const [absturz, setAbsturz] = useState<string | null>(() => warAbsturz()); // #53
+  const [ereignisse, setEreignisse] = useState<SystemEreignis[]>(() => leseEreignisse()); // #73
+  const merkeEreignis = (t: string) => { logEreignis(t); setEreignisse(leseEreignisse()); };
 
   const geraet = useMemo(() => leseGeraet(), []);
   const ladezeit = useMemo(() => leseLadeZeiten(), []);
@@ -112,6 +118,13 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
     leseAkku().then((a) => aktiv && setAkku(a));
     leseCaches().then((c) => aktiv && setCaches(c));
     setWachstum(probeSpeicher()); // #63: heutige DB-Größe als Tagesprobe festhalten
+    // #73: unerwartetes Ende einmalig als Ereignis vermerken (Session-Guard)
+    try {
+      if (warAbsturz() && sessionStorage.getItem("redOs.crashLogged") !== "1") {
+        sessionStorage.setItem("redOs.crashLogged", "1");
+        merkeEreignis("🛟 Unerwartetes Ende der vorigen Sitzung erkannt");
+      }
+    } catch { /* egal */ }
     const onNetz = () => setNetz(leseNetz());
     window.addEventListener("online", onNetz);
     window.addEventListener("offline", onNetz);
@@ -130,7 +143,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
     setBericht(b);
     setVerlauf(merkeCheck(b));
     setPruefe(false);
-    if (!still) showToast(`✅ Systemcheck: ${b.kurz}`);
+    if (!still) { merkeEreignis(`Systemcheck: ${b.kurz} (Score ${b.score})`); showToast(`✅ Systemcheck: ${b.kurz}`); }
   }
 
   // #55: beim Öffnen einmal still prüfen, damit der Health-Score sofort steht.
@@ -164,6 +177,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
   async function cacheLeeren() {
     const n = await leereCaches();
     setCaches(await leseCaches());
+    merkeEreignis(`Cache geleert (${n})`);
     showToast(n ? `🧹 ${n} Cache(s) geleert — Seite neu laden` : "Kein Cache zu leeren");
   }
 
@@ -183,9 +197,32 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
     .sort((a, b) => b[1] - a[1]).slice(0, 5)
     .map(([tab, n]) => ({ tab, n, label: meta[tab as TabId]?.label ?? tab, ico: meta[tab as TabId]?.icon ?? "•" }));
   const scoreFarbe = (v: number) => (v >= 80 ? "#34d399" : v >= 55 ? "#fbbf24" : "#f87171");
+  // #64 Sitzungsdauer seit Seitenaufruf (performance.now = ms seit Load) — via 5-s-Refresh live
+  const sitzungMin = Math.floor(performance.now() / 60000);
+  const sitzungStr = sitzungMin >= 60 ? `${Math.floor(sitzungMin / 60)} h ${sitzungMin % 60} min` : `${sitzungMin} min`;
+  // #82 Fehler-Häufigkeit der letzten 7 Tage (lokale Tagesgrenze) aus dem Fehler-Log
+  const fehlerTrend = (() => {
+    const tage: { tag: string; n: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86_400_000);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      tage.push({ tag: key, n: 0 });
+    }
+    const idx = new Map(tage.map((t, i) => [t.tag, i] as const));
+    for (const f of fehler) {
+      const d = new Date(f.zeit);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const i = idx.get(key); if (i !== undefined) tage[i].n++;
+    }
+    return tage;
+  })();
   // #79/#80 Tages-/Wochen-Report
   const report = reportUebersicht(verlauf);
   const gewachsen = wachstumKB(wachstum);
+  // #52 Leak-Frühwarnung: die letzten 3 Tagesproben streng steigend + spürbares Plus
+  const stetigSteigend = wachstum.length >= 3
+    && wachstum.slice(-3).every((p, i, a) => i === 0 || p.dbKB > a[i - 1].dbKB)
+    && (wachstum[wachstum.length - 1].dbKB - wachstum[wachstum.length - 3].dbKB) > 150;
   // #77 selten genutzte, sichtbare Module (diese Woche 0 Aufrufe) — via 5-s-Refresh aktuell
   const nutzWoche = tabNutzungDieseWoche();
   const inaktiv = DOMAINS.flatMap((d) => d.module.filter((m) => !m.versteckt)).filter((m) => !nutzWoche[m.tab]).slice(0, 8);
@@ -234,6 +271,16 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
           </button>
         </div>
 
+        {/* #53 Crash-Recovery-Hinweis — ruhig, beruhigend (local-first) */}
+        {absturz && (
+          <div className="wow-card" data-e2e="crash-hinweis" style={{ padding: "10px 12px", marginBottom: 12, borderLeft: "3px solid #38bdf8", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span style={{ fontSize: 12.5 }}>
+              🛟 Die App wurde zuletzt unerwartet beendet ({new Date(absturz).toLocaleString("de-CH")}). <b>Deine Daten sind sicher</b> — RED speichert lokal nach jeder Änderung.
+            </span>
+            <button className="wow-chip" data-e2e="crash-quittieren" onClick={() => { quittiereAbsturz(); setAbsturz(null); }}>Alles klar</button>
+          </div>
+        )}
+
         {/* #74 Wartungs-Erinnerung */}
         {wartungNoetig && (
           <div className="wow-card" data-e2e="wartung-banner" style={{ padding: "10px 12px", marginBottom: 12, borderLeft: "3px solid #fbbf24", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -241,7 +288,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
               🛟 <b>Wartung fällig:</b> {dbKritisch ? "Datenbank fast voll." : !Number.isFinite(lbAlter) ? "Noch nie gesichert." : `Letztes Backup vor ${Math.round(lbAlter)} Tagen.`} Jetzt ein Backup machen.
             </span>
             <span style={{ display: "flex", gap: 6 }}>
-              <button className="wow-chip" onClick={() => { try { sessionStorage.setItem("redSettings.jumpKat", "daten"); } catch { /* egal */ } navigate?.("settings"); }}>💾 Sichern →</button>
+              <button className="wow-chip" onClick={() => { try { sessionStorage.setItem("redSettings.jumpKat", "daten"); } catch { /* egal */ } navigate?.("kontrolle"); }}>💾 Sichern →</button>
               <button className="wow-chip" onClick={() => { try { sessionStorage.setItem("redOs.wartungWeg", "1"); } catch { /* egal */ } setWartungWeg(true); }}>Später</button>
             </span>
           </div>
@@ -292,6 +339,12 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
                 </div>
               ))}
             </div>
+            {/* #96/#95: beruhigender „Alles ok"-Zustand — nur Lob, keine Alarm-Flut */}
+            {bericht.rot === 0 && bericht.gelb === 0 && (
+              <div data-e2e="alles-ok" style={{ marginTop: 10, padding: "8px 10px", borderRadius: 10, background: "rgba(52,211,153,0.10)", fontSize: 12.5, textAlign: "center" }}>
+                ✨ Alles im grünen Bereich — dein System läuft rund. Nichts zu tun.
+              </div>
+            )}
           </div>
         )}
 
@@ -373,6 +426,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
                   </b>
                 </div>
                 {gewachsen > 800 && <div style={{ fontSize: 11.5, color: "#fbbf24", marginTop: 4 }}>⚠️ Starkes Wachstum — Backup + große Bereiche prüfen.</div>}
+                {stetigSteigend && <div data-e2e="leak-warnung" style={{ fontSize: 11.5, color: "#fbbf24", marginTop: 4 }}>📈 Stetig steigend (3 Tage) — im Blick behalten, evtl. sammelt sich etwas an.</div>}
               </>
             )}
           </div>
@@ -396,6 +450,11 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
         {langsam.length > 0 && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="umschaltzeit">
             <b style={{ fontSize: 13 }}>⏱ Umschaltzeit je Bereich <span style={{ opacity: 0.5, fontWeight: 400 }}>(Ø, langsamste zuerst)</span></b>
+            {langsam[0] && langsam[0].ms > 180 && (
+              <div data-e2e="langsamste-seite" style={{ marginTop: 6, fontSize: 12.5, color: langsam[0].ms > 400 ? "#f87171" : "#fbbf24" }}>
+                🐌 Langsamste Seite: <b>{langsam[0].ico} {langsam[0].label}</b> ({Math.round(langsam[0].ms)} ms Ø)
+              </div>
+            )}
             <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 4 }}>
               {langsam.map((m) => {
                 const farbe = m.ms > 400 ? "#f87171" : m.ms > 180 ? "#fbbf24" : "#34d399";
@@ -422,6 +481,8 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
             <Zeile label="🤖 KI-Aufrufe (Ops)" wert={ops?.log?.length ? `${ops.log.length} protokolliert` : "keine"} />
             <Zeile label="🔁 Conductor" wert={letzterTick ? `letzter Lauf: ${new Date(letzterTick.zeit).toLocaleString("de-CH")}` : "noch kein Lauf"} />
             {letzterTick && <Zeile label="   ↳ Aufgaben" wert={`${letzterTick.aufgaben.filter((a) => a.ok).length}/${letzterTick.aufgaben.length} ok`} />}
+            <Zeile label="🕐 Sitzungsdauer" wert={sitzungStr} />
+            <Zeile label="📟 FPS-Overlay" wert={overlay ? "an" : "aus"} />
             <div style={{ marginTop: 4, opacity: 0.75 }}>
               <small>Zuletzt geöffnet: {letzteTabs.length ? letzteTabs.join(" · ") : "–"}</small>
             </div>
@@ -469,6 +530,19 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
             <input type="checkbox" checked={konsole} onChange={(e) => { setzeKonsolenFang(e.target.checked); setKonsole(e.target.checked); }} />
             Konsolen-Warnungen (console.error/warn) mitschneiden
           </label>
+          {fehler.length > 0 && (
+            <div data-e2e="fehler-trend" style={{ marginTop: 10, display: "flex", alignItems: "flex-end", gap: 4, height: 34 }}>
+              {fehlerTrend.map((t) => {
+                const max = Math.max(1, ...fehlerTrend.map((x) => x.n));
+                return (
+                  <div key={t.tag} title={`${t.tag}: ${t.n}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+                    <span style={{ width: "100%", height: `${(t.n / max) * 26}px`, minHeight: t.n ? 2 : 0, background: t.n ? "#f87171" : "transparent", borderRadius: 2 }} />
+                    <span style={{ fontSize: 9, opacity: 0.4 }}>{t.tag.slice(8)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 5, maxHeight: 220, overflowY: "auto" }}>
             {fehler.length === 0 && <div style={{ fontSize: 12.5, opacity: 0.6 }}>🟢 Keine Fehler protokolliert — sauber.</div>}
             {fehler.slice(0, 12).map((f, i) => (
@@ -487,9 +561,25 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
             {integritaet.length === 0
               ? <span style={{ opacity: 0.75 }}>🟢 Keine Duplikate oder verwaisten Einträge gefunden.</span>
               : <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  {integritaet.map((f, i) => <div key={i}>🟡 {f.text}: <b>{f.anzahl}</b></div>)}
+                  {integritaet.map((f, i) => (
+                    <div key={i}>{f.reparierbar ? "🟡" : "🔵"} {f.text}: <b>{f.anzahl}</b>{!f.reparierbar && <span style={{ opacity: 0.5 }}> (manuell prüfen)</span>}</div>
+                  ))}
                 </div>}
           </div>
+          {/* #54 Auto-Reparatur: nur für sicher reparierbare Funde (Doppel-IDs / verwaiste Konto-Refs) */}
+          {integritaet.some((f) => f.reparierbar) && (
+            <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <button className="wow-chip" data-e2e="integritaet-reparieren"
+                style={repArm ? { borderColor: "#fbbf24", color: "#fbbf24" } : undefined}
+                onClick={() => {
+                  if (repArm) { update(repariereIntegritaet()); setRepArm(false); merkeEreignis("Auto-Reparatur angewendet"); showToast("🔧 Reparatur angewendet — Doppel-IDs entfernt, verwaiste Buchungen konto-los"); }
+                  else { setRepArm(true); setTimeout(() => setRepArm(false), 4000); }
+                }}>
+                {repArm ? "Wirklich reparieren? Nochmal tippen" : "🔧 Auto-Reparatur anwenden"}
+              </button>
+              <span style={{ fontSize: 11, opacity: 0.55 }}>Löscht nur echte Duplikate (behält den ersten); Buchungen bleiben erhalten.</span>
+            </div>
+          )}
         </div>
 
         {/* #85 Sicherheits-Check */}
@@ -550,6 +640,23 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
           )}
         </div>
 
+        {/* #73 System-Meldungen-Verlauf */}
+        <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="ereignisse">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <b style={{ fontSize: 13 }}>🗒 System-Ereignisse <span style={{ opacity: 0.55, fontWeight: 400 }}>({ereignisse.length})</span></b>
+            {ereignisse.length > 0 && <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => { leereEreignisse(); setEreignisse([]); }}>🧹 Leeren</button>}
+          </div>
+          <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 3, maxHeight: 180, overflowY: "auto" }}>
+            {ereignisse.length === 0 && <div style={{ fontSize: 12, opacity: 0.55 }}>Noch keine Ereignisse — führe z. B. einen Systemcheck aus.</div>}
+            {ereignisse.map((e, i) => (
+              <div key={i} style={{ fontSize: 12, display: "flex", justifyContent: "space-between", gap: 8 }}>
+                <span style={{ opacity: 0.85 }}>{e.text}</span>
+                <span style={{ opacity: 0.5, whiteSpace: "nowrap" }}>{new Date(e.zeit).toLocaleString("de-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
           <b style={{ fontSize: 13 }}>🧰 Werkzeuge</b>
           <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -567,7 +674,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
             <button className="wow-chip" onClick={() => navigate?.("leistung")}>📉 Leistung &amp; Speicher</button>
             <button className="wow-chip" onClick={() => navigate?.("module")}>🎚 Module</button>
             <button className="wow-chip" onClick={() => navigate?.("papierkorb")}>🗑 Papierkorb</button>
-            <button className="wow-chip" onClick={() => navigate?.("settings")}>⚙️ Einstellungen</button>
+            <button className="wow-chip" onClick={() => navigate?.("kontrolle")}>⚙️ Einstellungen</button>
           </div>
         </div>
 

@@ -142,7 +142,7 @@ export function modulAmpeln(db: DB): ModulStatus[] {
 }
 
 /* ---------- Daten-Integrität ---------- */
-export interface IntegritaetsFund { art: string; text: string; anzahl: number }
+export interface IntegritaetsFund { art: string; text: string; anzahl: number; reparierbar: boolean }
 
 export function pruefeIntegritaet(db: DB): IntegritaetsFund[] {
   const funde: IntegritaetsFund[] = [];
@@ -150,7 +150,7 @@ export function pruefeIntegritaet(db: DB): IntegritaetsFund[] {
     if (!Array.isArray(arr)) return;
     const seen = new Set<string>(); let dup = 0;
     for (const x of arr) { if (!x?.id) continue; if (seen.has(x.id)) dup++; else seen.add(x.id); }
-    if (dup > 0) funde.push({ art: "duplikat", text: `${label}: doppelte IDs`, anzahl: dup });
+    if (dup > 0) funde.push({ art: "duplikat", text: `${label}: doppelte IDs`, anzahl: dup, reparierbar: true });
   };
   dupById(db.finanzen?.eintraege, "Finanzen");
   dupById(db.ziele, "Ziele");
@@ -161,10 +161,11 @@ export function pruefeIntegritaet(db: DB): IntegritaetsFund[] {
   try {
     const konten = new Set((db.finanzen?.konten || []).map((k) => k.id));
     const verwaist = (db.finanzen?.eintraege || []).filter((e) => e.kontoId && !konten.has(e.kontoId)).length;
-    if (verwaist > 0) funde.push({ art: "verwaist", text: "Buchungen mit unbekanntem Konto", anzahl: verwaist });
+    if (verwaist > 0) funde.push({ art: "verwaist", text: "Buchungen mit unbekanntem Konto", anzahl: verwaist, reparierbar: true });
   } catch { /* egal */ }
 
-  // Doppelte Flashcards (gleiche Vorderseite, konservativ).
+  // Doppelte Flashcards (gleiche Vorderseite, konservativ) — NICHT auto-reparierbar
+  // (welche Karte behalten ist Nutzer-Entscheidung; nur als Hinweis).
   try {
     const seen = new Set<string>(); let dup = 0;
     for (const c of db.flashcards || []) {
@@ -172,10 +173,32 @@ export function pruefeIntegritaet(db: DB): IntegritaetsFund[] {
       if (!key) continue;
       if (seen.has(key)) dup++; else seen.add(key);
     }
-    if (dup > 0) funde.push({ art: "duplikat", text: "Flashcards: gleiche Vorderseite", anzahl: dup });
+    if (dup > 0) funde.push({ art: "duplikat", text: "Flashcards: gleiche Vorderseite", anzahl: dup, reparierbar: false });
   } catch { /* egal */ }
 
   return funde;
+}
+
+/** #54 Auto-Reparatur: entfernt echte Doppel-IDs (behält den ERSTEN Eintrag) und
+ * macht verwaiste Buchungen konto-los (Buchung bleibt erhalten). Löscht NIE
+ * inhaltlich verschiedene Daten. Gibt einen DB-Mutator zurück. */
+export function repariereIntegritaet(): (db: DB) => void {
+  const dedupe = <T extends { id?: string }>(arr: T[] | undefined): T[] | undefined => {
+    if (!Array.isArray(arr)) return arr;
+    const seen = new Set<string>();
+    return arr.filter((x) => { if (!x?.id) return true; if (seen.has(x.id)) return false; seen.add(x.id); return true; });
+  };
+  return (db: DB) => {
+    if (db.finanzen?.eintraege) db.finanzen.eintraege = dedupe(db.finanzen.eintraege)!;
+    if (db.ziele) db.ziele = dedupe(db.ziele)!;
+    if (db.kalender) db.kalender = dedupe(db.kalender)!;
+    if (db.redOs?.notizen) db.redOs.notizen = dedupe(db.redOs.notizen)!;
+    // verwaiste kontoId leeren (Buchung bleibt, wird nur konto-los)
+    if (db.finanzen?.eintraege && db.finanzen?.konten) {
+      const konten = new Set(db.finanzen.konten.map((k) => k.id));
+      for (const e of db.finanzen.eintraege) if (e.kontoId && !konten.has(e.kontoId)) e.kontoId = undefined;
+    }
+  };
 }
 
 /* ---------- Ein-Klick-Systemcheck ---------- */

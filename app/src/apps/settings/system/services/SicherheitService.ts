@@ -20,7 +20,7 @@ export function sicherheitsCheck(db: DB): SicherheitsPunkt[] {
   const lock = db.settings?.autoLockMin ?? 0;
   punkte.push(lock > 0
     ? { label: "Auto-Sperre", ampel: "gruen", tipp: `Sperrt nach ${lock} Min Inaktivität.` }
-    : { label: "Auto-Sperre", ampel: "gelb", tipp: "Aus — für unterwegs eine Auto-Sperre setzen.", tab: "settings", jumpKat: "sicherheit" });
+    : { label: "Auto-Sperre", ampel: "gelb", tipp: "Aus — für unterwegs eine Auto-Sperre setzen.", tab: "kontrolle", jumpKat: "sicherheit" });
 
   // Passwort-Tresor eingerichtet?
   const tresor = !!db.settings?.passwordVault;
@@ -32,15 +32,15 @@ export function sicherheitsCheck(db: DB): SicherheitsPunkt[] {
   const lb = db.settings?.lastBackup;
   const alter = lb ? (Date.now() - Date.parse(lb)) / 86_400_000 : Infinity;
   punkte.push(!Number.isFinite(alter)
-    ? { label: "Backup", ampel: "rot", tipp: "Noch nie gesichert — jetzt ein Backup machen.", tab: "settings", jumpKat: "daten" }
+    ? { label: "Backup", ampel: "rot", tipp: "Noch nie gesichert — jetzt ein Backup machen.", tab: "kontrolle", jumpKat: "daten" }
     : alter >= 7
-      ? { label: "Backup", ampel: "gelb", tipp: `Letztes Backup vor ${Math.round(alter)} Tagen.`, tab: "settings", jumpKat: "daten" }
+      ? { label: "Backup", ampel: "gelb", tipp: `Letztes Backup vor ${Math.round(alter)} Tagen.`, tab: "kontrolle", jumpKat: "daten" }
       : { label: "Backup", ampel: "gruen", tipp: "Aktuell (jünger als 7 Tage)." });
 
   // Externer KI-Zugriff (Consent)
   const aiExtern = db.redOs?.consent?.aiExtern === true;
   punkte.push(aiExtern
-    ? { label: "Externe KI", ampel: "gelb", tipp: "Cloud-KI ist erlaubt — Tresor/Tagebuch/Intima bleiben trotzdem privat.", tab: "settings", jumpKat: "ai" }
+    ? { label: "Externe KI", ampel: "gelb", tipp: "Cloud-KI ist erlaubt — Tresor/Tagebuch/Intima bleiben trotzdem privat.", tab: "kontrolle", jumpKat: "ai" }
     : { label: "Externe KI", ampel: "gruen", tipp: "Kein externer KI-Zugriff freigegeben." });
 
   return punkte;
