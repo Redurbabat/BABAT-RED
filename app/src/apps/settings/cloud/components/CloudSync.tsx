@@ -15,8 +15,11 @@ import {
   neuerBackupSchluessel,
   restoreDb,
   setCloudAuto,
+  angewendetMs,
+  markiereAngewendet,
 } from "../services/CloudService";
 import { holeCloudSchluessel, loescheCloudSchluessel, setzeCloudSchluessel } from "../services/cloudSchluessel";
+import { sichereSnapshotJetzt } from "../../../../settings/autoBackup";
 
 const hint: React.CSSProperties = { fontSize: 12, color: "var(--muted-c)" };
 
@@ -78,14 +81,30 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
         const r = await decryptBackup(cloudRow.payload, backupPw);
         setKey(r.key); setSalt(r.saltB64);
         setzeCloudSchluessel(r.key, r.saltB64, backupPw);
+        pwRef.current = backupPw;
+        setBackupPw("");
+        // ☁️➡️📱 Geräte-Abgleich: ist der Cloud-Stand NEUER als der zuletzt auf
+        // diesem Gerät angewendete, automatisch laden — vorher Sicherheits-
+        // Schnappschuss (reversibel), dann neu laden. So hast du überall dieselben
+        // Daten, ohne je etwas unwiederbringlich zu überschreiben.
+        const cloudMs = Date.parse(cloudRow.updated_at);
+        if (Number.isFinite(cloudMs) && cloudMs > angewendetMs()) {
+          showToast("☁️ Neuerer Cloud-Stand gefunden — wird geladen (Sicherheits-Schnappschuss angelegt)…");
+          await sichereSnapshotJetzt(`vor-cloud-${new Date().toISOString().slice(0, 16)}`);
+          markiereAngewendet(cloudRow.updated_at);
+          restoreDb(r.dbJson);
+          setTimeout(() => window.location.reload(), 1200); // Toast kurz sichtbar lassen
+          return;
+        }
+        showToast("🔓 Backup entsperrt — dein Gerät ist auf dem neuesten Stand.");
       } else {
         const r = await neuerBackupSchluessel(backupPw);
         setKey(r.key); setSalt(r.saltB64);
         setzeCloudSchluessel(r.key, r.saltB64, backupPw);
+        pwRef.current = backupPw;
+        setBackupPw("");
+        showToast("🔑 Backup-Passwort festgelegt.");
       }
-      pwRef.current = backupPw;
-      setBackupPw("");
-      showToast(cloudRow ? "🔓 Backup entsperrt." : "🔑 Backup-Passwort festgelegt.");
     } catch (e) { fehler(e); } finally { setBusy(false); }
   };
 
@@ -94,9 +113,9 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
     if (!leise) setBusy(true);
     try {
       const payload = await encryptDb(dbStore.getSnapshot(), key, salt);
-      await uploadBackup(session, payload);
+      const updated_at = await uploadBackup(session, payload); // markiert intern „hier angewendet"
       setLastSync(new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
-      setCloudRow({ payload, updated_at: new Date().toISOString() });
+      setCloudRow({ payload, updated_at });
       if (!leise) showToast("☁️ Verschlüsselt in die Cloud gesichert.");
     } catch (e) { if (!leise) fehler(e); } finally { if (!leise) setBusy(false); }
   };
@@ -110,6 +129,8 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
       // Salt kann sich geändert haben (anderes Gerät) → mit gemerktem Passwort neu ableiten
       const r = await decryptBackup(row.payload, pwRef.current);
       if (!window.confirm("Lokale Daten durch das Cloud-Backup ersetzen? (Die Seite lädt danach neu.)")) return;
+      await sichereSnapshotJetzt(`vor-cloud-${new Date().toISOString().slice(0, 16)}`);
+      markiereAngewendet(row.updated_at);
       restoreDb(r.dbJson);
       window.location.reload();
     } catch (e) { fehler(e); } finally { setBusy(false); }
