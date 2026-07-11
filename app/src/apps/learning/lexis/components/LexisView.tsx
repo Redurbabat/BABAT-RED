@@ -84,6 +84,14 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const [neuAussprache, setNeuAussprache] = useState(""); // 500er #59
   const [bulkModus, setBulkModus] = useState(false); // 500er #56
   const [bulkThema, setBulkThema] = useState("");
+  // TL-Feature: echte Mehrfachauswahl — leer = alle gefilterten (Alt-Verhalten),
+  // sonst genau die angehakten Wörter (die Bulk-Services nehmen beliebige id-Listen).
+  const [auswahl, setAuswahl] = useState<Set<string>>(new Set());
+  const toggleAuswahl = (id: string) => setAuswahl((s) => {
+    const n = new Set(s);
+    if (n.has(id)) n.delete(id); else n.add(id);
+    return n;
+  });
   const [themaUmbenennen, setThemaUmbenennen] = useState(""); // 500er #55
 
   // 📚 Basis-Lexikon-Ladezustand — PROMINENT sichtbar (Nutzer-Feedback:
@@ -437,31 +445,44 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
               </div>
             );
           })()}
-          {/* 500er #56: Bulk-Aktion auf alle gefilterten Wörter */}
-          {gefiltert.length > 1 && (
+          {/* 500er #56 + TL-Feature: Bulk-Aktion auf die AUSGEWÄHLTEN Wörter
+              (leer = alle gefilterten, rückwärtskompatibel). */}
+          {gefiltert.length > 1 && (() => {
+            const zielIds = auswahl.size > 0 ? gefiltert.filter((w) => auswahl.has(w.id)).map((w) => w.id) : gefiltert.map((w) => w.id);
+            const zielN = zielIds.length;
+            const wort = (n: number) => (n === 1 ? "Wort" : "Wörter");
+            return (
             <div className="wow-card" style={{ padding: 10, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} data-e2e="bulk">
-              <button className="wow-chip" aria-pressed={bulkModus} onClick={() => setBulkModus(!bulkModus)}
+              <button className="wow-chip" aria-pressed={bulkModus} onClick={() => { setBulkModus(!bulkModus); if (bulkModus) setAuswahl(new Set()); }}
                 style={{ cursor: "pointer", fontSize: 12 }}>⚙️ Bulk ({gefiltert.length})</button>
               {bulkModus && <>
+                <span style={{ fontSize: 11.5, opacity: 0.7 }} data-e2e="bulk-auswahl">
+                  {auswahl.size > 0 ? `${auswahl.size} ausgewählt` : "keine Auswahl → alle gefilterten"}
+                </span>
+                <button className="wow-chip" style={{ fontSize: 11, cursor: "pointer" }} data-e2e="bulk-alle"
+                  onClick={() => setAuswahl(new Set(gefiltert.map((w) => w.id)))}>☑ Alle</button>
+                <button className="wow-chip" style={{ fontSize: 11, cursor: "pointer" }} data-e2e="bulk-keine"
+                  onClick={() => setAuswahl(new Set())}>☐ Keine</button>
                 <button className="wow-btn" style={{ fontSize: 11.5 }} data-e2e="bulk-favorit" onClick={() => {
-                  update(setzeFavoritFuerWoerter(gefiltert.map((w) => w.id), true));
-                  showToast(`⭐ ${gefiltert.length} Wörter favorisiert`);
-                }}>⭐ Alle favorisieren</button>
+                  update(setzeFavoritFuerWoerter(zielIds, true));
+                  showToast(`⭐ ${zielN} ${wort(zielN)} favorisiert`);
+                }}>⭐ Favorit ({zielN})</button>
                 <button className="wow-btn" style={{ fontSize: 11.5 }} data-e2e="bulk-unfavorit" onClick={() => {
-                  update(setzeFavoritFuerWoerter(gefiltert.map((w) => w.id), false));
-                  showToast(`☆ Favorit bei ${gefiltert.length} Wörtern entfernt`);
+                  update(setzeFavoritFuerWoerter(zielIds, false));
+                  showToast(`☆ Favorit bei ${zielN} ${wort(zielN)} entfernt`);
                 }}>☆ Entfernen</button>
                 <input value={bulkThema} onChange={(e) => setBulkThema(e.target.value)} placeholder="Thema setzen …"
                   aria-label="Bulk-Thema" style={{ fontSize: 12, width: 140 }} />
                 <button className="wow-btn" style={{ fontSize: 11.5 }} data-e2e="bulk-thema" onClick={() => {
                   if (!bulkThema.trim()) { showToast("Thema-Namen eingeben."); return; }
-                  update(setzeThemaFuerWoerter(gefiltert.map((w) => w.id), bulkThema));
-                  showToast(`🏷 ${gefiltert.length} Wörter → Thema „${bulkThema.trim()}"`);
+                  update(setzeThemaFuerWoerter(zielIds, bulkThema));
+                  showToast(`🏷 ${zielN} ${wort(zielN)} → Thema „${bulkThema.trim()}"`);
                   setBulkThema("");
-                }}>🏷 Thema zuweisen</button>
+                }}>🏷 Thema zuweisen ({zielN})</button>
               </>}
             </div>
-          )}
+            );
+          })()}
           {woerter.length === 0 ? (
             /* 🧭 LX-083: geführter 3-Schritte-Start statt leerem Hinweis */
             <div className="wow-card" style={{ padding: 20, display: "grid", gap: 10 }} data-e2e="onboarding">
@@ -479,19 +500,28 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           ) : (
             <div style={{ display: "grid", gap: 6 }}>
               {gefiltert.slice(0, LISTE_KAPPE).map((w) => (
-                <button key={w.id} className="wow-card"
-                  onClick={() => setGewaehlt(w)}
-                  style={{ padding: "10px 14px", textAlign: "left", cursor: "pointer", display: "flex", gap: 10, alignItems: "center" }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <strong>{w.emoji ? w.emoji + " " : ""}<span lang={aktivLang}>{w.wort}</span></strong>
-                    <span style={{ opacity: 0.65 }}> — {w.uebers}</span>
-                  </div>
-                  {/* 🗣 LX-065: Soranî-Variante direkt in der Liste */}
-                  {istKurmanci && w.dialekt?.sorani && <span style={{ fontSize: 10.5, opacity: 0.5 }} title="Soranî-Variante">so. {w.dialekt.sorani}</span>}
-                  <span style={{ fontSize: 11, opacity: 0.55 }}>{w.niveau}</span>
-                  {w.favorit && <span>⭐</span>}
-                  {w.srsWdh !== undefined && <span style={{ fontSize: 11, color: "#34d399" }}>✓</span>}
-                </button>
+                <div key={w.id} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  {/* TL-Feature: Auswahl-Häkchen nur im Bulk-Modus (Sibling, nicht im Button) */}
+                  {bulkModus && (
+                    <input type="checkbox" checked={auswahl.has(w.id)} onChange={() => toggleAuswahl(w.id)}
+                      aria-label={`„${w.wort}" auswählen`} data-e2e="bulk-check"
+                      style={{ width: 18, height: 18, flexShrink: 0, cursor: "pointer" }} />
+                  )}
+                  <button className="wow-card"
+                    onClick={() => setGewaehlt(w)}
+                    style={{ flex: 1, minWidth: 0, padding: "10px 14px", textAlign: "left", cursor: "pointer", display: "flex", gap: 10, alignItems: "center",
+                      ...(bulkModus && auswahl.has(w.id) ? { outline: "2px solid #f59e0b" } : {}) }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <strong>{w.emoji ? w.emoji + " " : ""}<span lang={aktivLang}>{w.wort}</span></strong>
+                      <span style={{ opacity: 0.65 }}> — {w.uebers}</span>
+                    </div>
+                    {/* 🗣 LX-065: Soranî-Variante direkt in der Liste */}
+                    {istKurmanci && w.dialekt?.sorani && <span style={{ fontSize: 10.5, opacity: 0.5 }} title="Soranî-Variante">so. {w.dialekt.sorani}</span>}
+                    <span style={{ fontSize: 11, opacity: 0.55 }}>{w.niveau}</span>
+                    {w.favorit && <span>⭐</span>}
+                    {w.srsWdh !== undefined && <span style={{ fontSize: 11, color: "#34d399" }}>✓</span>}
+                  </button>
+                </div>
               ))}
               {gefiltert.length > LISTE_KAPPE && (
                 <p style={{ fontSize: 12, opacity: 0.6, textAlign: "center" }}>

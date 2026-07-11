@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 226
+## Zähler: 227
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -231,3 +231,4 @@
 224. TL-W50 · ROBUSTHEIT · SchuleNoten: Noteneingabe akzeptierte jeden Zahlenwert → Fehleingabe („55" statt „5.5") verfälschte dauerhaft den Fach-Schnitt; jetzt Bereichsprüfung 1–6 (Toast) + min/max am Feld
 225. TL-W51 · ROBUSTHEIT · SchuleNoten: negative Gewichtung rutschte durch (|| 1 fängt nur 0/NaN) und verzerrte den gewichteten Schnitt → Prüfung < 0 mit Toast + min="0" am Feld
 226. TL-W52 · ROBUSTHEIT · Elektro-Berechnungen: geteiltes Feld-Eingabeelement (Spannung/Strom/Widerstand/Länge/Querschnitt) bekam min="0" → keine physikalisch unsinnigen Negativwerte mehr in den Rechnern
+227. TL-W53 · FEATURE · LexisView: echte Mehrfachauswahl im Wörterbuch — pro Wort ein Häkchen (Bulk-Modus), Auswahl-Zähler, „☑ Alle"/„☐ Keine", und ⭐Favorit/🏷Thema wirken jetzt auf GENAU die angehakten Wörter (leer = alle gefilterten, rückwärtskompatibel). Nutzt die vorhandenen Bulk-Services (setzeFavoritFuerWoerter/setzeThemaFuerWoerter, die schon beliebige id-Listen nahmen) — nichts gedoppelt. E2E: 303 Wörter importiert → 1 angehakt → Favorit trifft genau 1 (nicht alle), verifiziert.
