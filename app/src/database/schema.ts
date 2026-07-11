@@ -463,6 +463,27 @@ export interface MusicState {
   /* 🎵 Welle 3 (additiv): */
   klangNutzung?: Record<string, number>; // #83: Klang-Id → Anzahl Starts (Höranalyse)
   klangVerlauf?: { klang: string; zeit: string }[]; // #15: „Gerade eben gespielt" (Kappe 10)
+  /* 🎵 MEGA-500 (team/musik, additiv): */
+  hoerVerlauf?: { titel: string; quelle: "lokal" | "youtube"; zeit: string }[]; // K1 #15: letzte Titel (Kappe 20)
+  /** Block D — Telegram-Bot: Token/Chat NUR lokal (redOs = Datenpaket-tabu, nie ins Repo). */
+  telegram?: { token?: string; chatId?: string; whitelist?: string; aktiv?: boolean };
+  /** Block E — Vogel-/Klang-Funde („Lebensliste", Kappe 100). Rein lokal erhoben. */
+  vogelFunde?: { zeit: string; typ: string; tipp?: string; konfidenz: number; notiz?: string }[];
+  /** K7 #151–#175 — Playlists über beide Quellen (lokal-Refs + YouTube-IDs). */
+  playlists?: MusikPlaylistEintrag[];
+  /** K13 #319 — Hörziel in Minuten/Tag (0/undefined = kein Ziel). */
+  hoerZiel?: number;
+  /** K11 #266 — Daumen je lokalem Titel (Ref → 1 = 👍, -1 = 👎). */
+  daumen?: Record<string, 1 | -1>;
+  /** K15 #361 — Nachtruhe: ab 23 Uhr startet der Klang mit Sleep-Timer (Opt-in). */
+  nachtRuhe?: boolean;
+}
+
+export interface MusikPlaylistEintrag {
+  id: string;
+  name: string;
+  favorit?: boolean;
+  items: { typ: "lokal" | "youtube"; ref: string; titel: string }[];
 }
 
 /** 🗂 500er #337 (team/apps): Kanban-Karte für das RED Projekte-Board. */

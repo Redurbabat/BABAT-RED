@@ -78,3 +78,59 @@ export function setzeNachtLeiser(an: boolean) {
 export function nachtFaktor(stunde: number): number {
   return stunde >= 21 || stunde < 7 ? 0.7 : 1;
 }
+
+/* ===== MEGA-500 Block E — Vogel-Fundliste (#110, Kappe 100) ===== */
+export function addVogelFund(typ: string, konfidenz: number, tipp?: string, notiz?: string) {
+  return (db: DB) => {
+    const m = musicState(db);
+    if (!m.vogelFunde) m.vogelFunde = [];
+    m.vogelFunde.unshift({ zeit: new Date().toISOString(), typ, konfidenz: Math.round(konfidenz * 100) / 100, tipp, notiz });
+    if (m.vogelFunde.length > 100) m.vogelFunde.length = 100;
+  };
+}
+export function loescheVogelFund(zeit: string) {
+  return (db: DB) => {
+    const m = musicState(db);
+    m.vogelFunde = (m.vogelFunde ?? []).filter((f) => f.zeit !== zeit);
+  };
+}
+
+/** K18 #435/#325: Hördaten löschen (Verlauf + Zähler) — Nutzer-Kontrolle. */
+export function loescheHoerdaten() {
+  return (db: DB) => {
+    const m = musicState(db);
+    m.hoerVerlauf = [];
+    m.klangVerlauf = [];
+    m.klangNutzung = {};
+    m.fokusMinuten = {};
+  };
+}
+
+/** K15 #361: Nachtruhe — ab 23 Uhr startet der Klang mit Sleep-Timer (Opt-in). */
+export function setzeNachtRuhe(an: boolean) {
+  return (db: DB) => {
+    musicState(db).nachtRuhe = an;
+  };
+}
+/** #361: gilt die Nachtruhe für diese Stunde? (23–5 Uhr) */
+export function istNachtRuheZeit(stunde: number): boolean {
+  return stunde >= 23 || stunde < 5;
+}
+
+/** K13 #319: Hörziel in Minuten/Tag (0 = kein Ziel). */
+export function setzeHoerZiel(minuten: number) {
+  return (db: DB) => {
+    musicState(db).hoerZiel = Math.max(0, Math.min(600, Math.round(minuten)));
+  };
+}
+
+/** K13 #310: Quellen-Split aus Verlauf + Klang-Starts (rein abgeleitet). */
+export function quellenSplit(db: DB): { lokal: number; youtube: number; klangwelten: number } {
+  const m = leseMusic(db);
+  const v = m.hoerVerlauf ?? [];
+  return {
+    lokal: v.filter((x) => x.quelle === "lokal").length,
+    youtube: v.filter((x) => x.quelle === "youtube").length,
+    klangwelten: Object.values(m.klangNutzung ?? {}).reduce((s, n) => s + n, 0),
+  };
+}
