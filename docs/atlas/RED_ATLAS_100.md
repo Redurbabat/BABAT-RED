@@ -127,9 +127,12 @@
   `useHauptstadtWetter`); ehrlicher Fallback „Live-Daten einschalten" / „nicht erreichbar".
 - AT-099 ✅ W31 · Zeitzonen-Uhr: live tickende Ortszeit (HH:MM, ~15 s) an der Hauptstadt-
   Länge in den Land-Fakten (`ortsZeit`/`zeitzoneOffset`, Näherung aus dem Längengrad).
-- AT-081…096/100 ▢ · Daten/Verbindung (Rest): Zusatzfakten (Vorwahl), Wahrzeichen (Text),
-  Universum-Knoten je Land, Länder im Volltext-Memory, Reise-Kalendereinträge,
-  Lexis-Brücke (Land→Sprache).
+- AT-093 ✅ W35 · Universum-Knoten je gelerntem Land: `land:`-Sterne (Flagge+Name) am
+  Atlas-Hub der Wissens-Galaxie, Regions-Ketten (Muster Wörter-Themen-Kette), Klick
+  öffnet den Atlas; in QUER_TYPEN → „Verwandt"-Panel der Notizen findet Länder
+  (Kappe 24, WeltService bleibt im Lazy-Chunk).
+- AT-081…092/094…096/100 ▢ · Daten/Verbindung (Rest): Zusatzfakten (Vorwahl), Wahrzeichen
+  (Text), Länder im Volltext-Memory, Reise-Kalendereinträge, Lexis-Brücke (Land→Sprache).
 
 ## Boden (gilt immer)
 - Kein externer Tile-Server / kein API-Key — Geodaten lokal (Natural Earth PD, ÖV lokal).
