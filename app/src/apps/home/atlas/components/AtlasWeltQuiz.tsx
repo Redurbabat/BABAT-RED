@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { AtlasQuizRunner } from "./AtlasQuizRunner";
 import { AtlasZeitQuiz } from "./AtlasZeitQuiz";
+import { AtlasDuell } from "./AtlasDuell";
 import { AtlasUmriss } from "./AtlasUmriss";
 import { alleLaender, baueFehlerQuiz, baueLaenderQuiz, laenderNachKontinent, leseWelt, loescheFehler, merkeFehler, speichereQuizErgebnis, type QuizArt } from "../services/WeltService";
 
@@ -25,6 +26,7 @@ export function AtlasWeltQuiz({ showToast }: { showToast: (msg: string) => void 
   const [laenge, setLaenge] = useState(10);
   const [art, setArt] = useState<QuizArt | "gemischt">("gemischt");
   const [zeit, setZeit] = useState(false);
+  const [duell, setDuell] = useState(false);
   const [fehlerModus, setFehlerModus] = useState(false);
   const [runId, setRunId] = useState(0); // erzwingt frischen Runner bei „Neues Quiz"
   const kontinente = useMemo(() => Object.keys(laenderNachKontinent()).sort(), []);
@@ -40,6 +42,8 @@ export function AtlasWeltQuiz({ showToast }: { showToast: (msg: string) => void 
   const quiz = useMemo(() => baueLaenderQuiz(laenge, pool, 1000 + runId * 97 + laenge, art === "gemischt" ? undefined : art), [pool, laenge, runId, art]);
   // Zeit-Modus braucht viele Fragen (60 s) — grosser Pool, gleiche Determinismus-Logik
   const zeitQuiz = useMemo(() => baueLaenderQuiz(50, pool, 5000 + runId * 97, art === "gemischt" ? undefined : art), [pool, runId, art]);
+  // Duell: gerade Fragenzahl (jeder Spieler gleich oft dran)
+  const duellQuiz = useMemo(() => baueLaenderQuiz(10, pool, 7000 + runId * 53, art === "gemischt" ? undefined : art), [pool, runId, art]);
 
   const gesamtRichtig = Object.values(welt.quiz).reduce((n, q) => n + q.richtig, 0);
 
@@ -61,7 +65,8 @@ export function AtlasWeltQuiz({ showToast }: { showToast: (msg: string) => void 
           {[5, 10, 20].map((n) => (
             <button key={n} className={`atlas-chip${!zeit && laenge === n ? " active" : ""}`} disabled={zeit} onClick={() => { setLaenge(n); setRunId((r) => r + 1); }}>{n} Fragen</button>
           ))}
-          <button className={`atlas-chip${zeit ? " active" : ""}`} aria-pressed={zeit} disabled={fehlerModus} data-e2e="atlas-zeit-modus" onClick={() => { setZeit((z) => !z); setRunId((r) => r + 1); }}>⏱️ Zeit-Modus</button>
+          <button className={`atlas-chip${zeit ? " active" : ""}`} aria-pressed={zeit} disabled={fehlerModus || duell} data-e2e="atlas-zeit-modus" onClick={() => { setZeit((z) => !z); setRunId((r) => r + 1); }}>⏱️ Zeit-Modus</button>
+          <button className={`atlas-chip${duell ? " active" : ""}`} aria-pressed={duell} disabled={fehlerModus || zeit} data-e2e="atlas-duell-modus" onClick={() => { setDuell((d) => !d); setRunId((r) => r + 1); }}>👥 Duell</button>
           {welt.fehler.length > 0 && (
             <button className={`atlas-chip${fehlerModus ? " active" : ""}`} aria-pressed={fehlerModus} data-e2e="atlas-fehler-modus" onClick={() => { setFehlerModus((f) => !f); setZeit(false); setRunId((r) => r + 1); }}>❌ Fehler üben ({welt.fehler.length})</button>
           )}
@@ -74,7 +79,9 @@ export function AtlasWeltQuiz({ showToast }: { showToast: (msg: string) => void 
         </div>
       </div>
 
-      {fehlerModus ? (
+      {duell ? (
+        <AtlasDuell key={"duell-" + runId} quiz={duellQuiz} />
+      ) : fehlerModus ? (
         fehlerQuiz.length > 0 ? (
           <AtlasQuizRunner
             key={"fehler-" + runId}

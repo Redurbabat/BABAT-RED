@@ -1566,6 +1566,7 @@ export interface AtlasState {
   weltVerlauf?: string[]; // ISO3 der zuletzt geöffneten Länder (neueste zuerst, Kappe 12)
   weltAktivTage?: string[]; // lokale ISO-Tage mit Lernaktivität (Streak/Wochenziel, Kappe 400)
   weltFehler?: string[]; // ISO3 falsch beantworteter Länder (Fehler-Wiederholung, Kappe 60)
+  weltWochenziel?: number; // Ziel aktiver Lern-Tage pro Woche (1–7, Standard 5)
 }
 
 export interface DB {

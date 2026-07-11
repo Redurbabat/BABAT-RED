@@ -2997,6 +2997,10 @@ html {
 .atlas-region-label { font-size: 13px; font-weight: 600; white-space: nowrap; }
 .atlas-region-fortschritt .atlas-lernpfad-bar { flex: 1; min-width: 120px; }
 .atlas-region-fertig { font-size: 12px; color: #3fb950; font-weight: 700; }
+.atlas-duell-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.atlas-duell-p { font-size: 14px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.atlas-duell-p.dran { background: rgba(56,189,248,0.18); color: #38bdf8; }
+.atlas-duell-dran { text-align: center; font-weight: 700; margin: 4px 0 10px; }
 
 .atlas-land { display: flex; flex-direction: column; gap: 16px; }
 .atlas-land-kopf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

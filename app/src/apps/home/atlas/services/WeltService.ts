@@ -313,6 +313,14 @@ export function wochenAktiv(db: DB, heute = new Date()): number {
   for (let i = 0; i < 7; i++) { if (tage.has(iso(d))) n++; d.setDate(d.getDate() - 1); }
   return n;
 }
+/** Wochenziel (aktive Lern-Tage/Woche): lesen (Standard 5) + setzen (1–7). AT-065. */
+export function leseWochenziel(db: DB): number {
+  const z = db.atlas?.weltWochenziel;
+  return z && z >= 1 && z <= 7 ? z : 5;
+}
+export function setzeWochenziel(n: number) {
+  return (db: DB) => { ensure(db).weltWochenziel = Math.min(7, Math.max(1, Math.round(n))); };
+}
 
 /* ---- Statistik (rein abgeleitet, AT-071) ---- */
 export interface WeltStatistik {

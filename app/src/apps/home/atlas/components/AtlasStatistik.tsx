@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { ladeJsonHerunter, liesDateiAlsText } from "../../../../utils/portabel";
-import { exportLernstand, importLernstand, lernStreak, weltStatistik, wochenAktiv, type LernstandExport } from "../services/WeltService";
+import { exportLernstand, importLernstand, leseWochenziel, lernStreak, setzeWochenziel, weltStatistik, wochenAktiv, type LernstandExport } from "../services/WeltService";
 
 /* ============================================================
  * RED Atlas — Lernstand-Statistik (AT-071) + Export/Import (AT-070).
@@ -14,6 +14,8 @@ export function AtlasStatistik({ showToast }: { showToast: (msg: string) => void
   const stat = weltStatistik(db);
   const streak = lernStreak(db);
   const woche = wochenAktiv(db);
+  const ziel = leseWochenziel(db);
+  const zielErreicht = woche >= ziel;
   const dateiRef = useRef<HTMLInputElement>(null);
 
   async function importieren(file: File | undefined) {
@@ -51,6 +53,17 @@ export function AtlasStatistik({ showToast }: { showToast: (msg: string) => void
           <span className="atlas-woche-punkte" aria-hidden="true">{Array.from({ length: 7 }, (_, i) => <i key={i} className={i < woche ? "an" : ""} />)}</span>
         </div>
       </div>
+
+      {/* Wochenziel (AT-065): aktive Lern-Tage pro Woche */}
+      <section className="atlas-land-block" data-e2e="atlas-wochenziel">
+        <h3>🎯 Wochenziel {zielErreicht && <span className="atlas-region-fertig">— erreicht! 🎉</span>}</h3>
+        <p className="red-muted" style={{ marginTop: 0 }}>{woche}/{ziel} aktive Lern-Tage diese Woche</p>
+        <div className="atlas-land-nachbarn">
+          {[3, 5, 7].map((n) => (
+            <button key={n} className={`atlas-chip${ziel === n ? " active" : ""}`} data-e2e={`atlas-wochenziel-${n}`} onClick={() => { update(setzeWochenziel(n)); showToast(`🎯 Wochenziel: ${n} Tage`); }}>{n} Tage</button>
+          ))}
+        </div>
+      </section>
 
       <div className="atlas-land-fakten" data-e2e="atlas-stat-karten">
         {KARTEN.map((k) => (

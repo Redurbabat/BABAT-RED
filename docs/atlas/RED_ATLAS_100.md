@@ -106,8 +106,11 @@
   beantwortet → aus der Liste raus (onAntwort am Quiz-Runner, Snapshot je Lauf).
 - AT-064 ✅ W31 · Regionen-Fortschritt in der Land-Detailseite (X/Y der Subregion gelernt +
   Balken + „✅ Region gemeistert" bei 100 %; rein abgeleitet).
-- AT-065…068/073…080 ▢ · Lernen (Rest): Wochenziel-Vorgabe, gemischtes Prüfungsformat,
-  Duell/Familienquiz.
+- AT-065 ✅ W32 · Wochenziel (aktive Lern-Tage/Woche, 3/5/7 wählbar; Fortschritt + „erreicht!"
+  im Statistik-Panel; Schema additiv weltWochenziel).
+- AT-068 ✅ W32 · Duell / Familien-Quiz (Pass-and-Play für 2 Spieler am selben Gerät,
+  abwechselnd, Sieger-Anzeige; deterministische Fragen, kein Speicher).
+- AT-066/067/073…080 ▢ · Lernen (Rest): Wochenziel-Erinnerung, gemischtes Prüfungsformat.
 - AT-097 ✅ W29 · Atlas-Mission im OS-Missionskatalog: „🌍 Im RED Atlas ein Land lernen"
   erscheint in RED Missionen, sobald der Atlas genutzt wird (gelernt/besucht/Fehler);
   erfüllt bei heutiger Lernaktivität (weltAktivTage), speist XP/Streak/Realm-Quests.

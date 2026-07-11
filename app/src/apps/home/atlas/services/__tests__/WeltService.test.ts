@@ -21,6 +21,8 @@ import {
   importLernstand,
   lernStreak,
   wochenAktiv,
+  leseWochenziel,
+  setzeWochenziel,
   merkeFehler,
   loescheFehler,
   baueFehlerQuiz,
@@ -341,6 +343,17 @@ describe("WeltService — Statistik & Lernstand-Export (AT-070/071)", () => {
     db.atlas!.weltAktivTage = [isoLokal(vg), isoLokal(g), ...db.atlas!.weltAktivTage!];
     expect(lernStreak(db)).toBe(3);
     expect(wochenAktiv(db)).toBe(3);
+  });
+
+  it("Wochenziel (AT-065): Standard 5, setzen wird auf 1–7 begrenzt", () => {
+    const db = leereDB();
+    expect(leseWochenziel(db)).toBe(5);
+    setzeWochenziel(3)(db);
+    expect(leseWochenziel(db)).toBe(3);
+    setzeWochenziel(99)(db);
+    expect(leseWochenziel(db)).toBe(7);
+    setzeWochenziel(0)(db);
+    expect(leseWochenziel(db)).toBe(1);
   });
 
   it("lernStreak ist 0 ohne Aktivität und bleibt tolerant (gestern zählt)", () => {
