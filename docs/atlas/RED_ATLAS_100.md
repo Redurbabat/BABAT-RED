@@ -106,11 +106,12 @@
   beantwortet → aus der Liste raus (onAntwort am Quiz-Runner, Snapshot je Lauf).
 - AT-064…068/073…080 ▢ · Lernen (Rest): Regionen-Missionen, Wochenziel-Vorgabe,
   gemischtes Prüfungsformat, Duell/Familienquiz.
-- AT-081…100 ▢ · Daten/Verbindung: kuratierte Zusatzfakten (Sprache/Währung/Vorwahl/
-  Zeitzone), Landesflaggen-Beschreibung, bekannte Wahrzeichen (Text), OS-Anbindung
-  (Notiz/Universum-Knoten je Land), Atlas-Missionen im Missionskatalog, Länder im
-  Volltext-Memory, Reise-Kalendereinträge, Wetter je Hauptstadt (open-meteo, wenn 📡),
-  Zeitzonen-Uhr, Sprachlern-Brücke (Lexis: Land→Sprache).
+- AT-097 ✅ W29 · Atlas-Mission im OS-Missionskatalog: „🌍 Im RED Atlas ein Land lernen"
+  erscheint in RED Missionen, sobald der Atlas genutzt wird (gelernt/besucht/Fehler);
+  erfüllt bei heutiger Lernaktivität (weltAktivTage), speist XP/Streak/Realm-Quests.
+- AT-081…096/098…100 ▢ · Daten/Verbindung (Rest): Zusatzfakten (Vorwahl), Wahrzeichen
+  (Text), Universum-Knoten je Land, Länder im Volltext-Memory, Reise-Kalendereinträge,
+  Wetter je Hauptstadt (open-meteo, wenn 📡), Zeitzonen-Uhr, Lexis-Brücke (Land→Sprache).
 
 ## Boden (gilt immer)
 - Kein externer Tile-Server / kein API-Key — Geodaten lokal (Natural Earth PD, ÖV lokal).
