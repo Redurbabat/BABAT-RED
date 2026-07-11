@@ -63,7 +63,15 @@ Status: leer = offen · ✅ = gebaut (Welle N).
 49. 🎓 Electric: 3 neue Lernpunkte (Quarz/Transistor/Display) ✅ W9
 50. 🎓 Panel zeigt Schicht-Kontext des Bauteils ✅ W13
 51. 🖼 Bauteil des Tages im Bild markiert (goldener Ring) ✅ W13
-52–60. Weitere Fakten/Detailtiefe je Welt (offen).
+52. 🎓 Garage: 2. Fakt je Bauteil ✅ W14
+53. 🎓 Workshop: 2. Fakt je Bauteil ✅ W14
+54. 🎓 Home: 2. Fakt je Bauteil ✅ W14
+55. 🎓 Robotics: 2. Fakt je Bauteil ✅ W14
+56. 🎓 Drone: 2. Fakt je Bauteil ✅ W14
+57. 🎓 Engineer: 2. Fakt je Bauteil ✅ W14
+58. 🎓 Electric: 2. Fakt je Bauteil ✅ W14
+59. 🎓 Lab: 2. Fakt je Bauteil ✅ W14
+60. 🎓 Builder: 2. Fakt je Bauteil ✅ W14
 
 ## E. Tools-Domäne allgemein (Sidecars/RedCode/Research/Docs/WebAgent/Audio)
 61–80. Statusanzeigen, „nicht verbunden"-Hilfen, kleine UX-Fixes, Export.
