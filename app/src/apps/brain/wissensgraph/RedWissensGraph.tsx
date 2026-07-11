@@ -13,6 +13,8 @@ import { leseBesuche, maxBesuch, type Besuche } from "../wissen/services/NotizBe
 import { GRAPH_MARKIERE_KEY } from "../wissen/services/GraphPflegeService";
 import { BrainGraphCockpit } from "./BrainGraphCockpit";
 import { analyzeGraph } from "./GraphInsights";
+import { SynapseLab } from "./SynapseLab";
+import type { GraphWorkspace } from "./GraphWorkspaceService";
 
 /* ============================================================
  * 🌌 RED Universum-Graph — das zweite Gehirn in echtem 3D.
@@ -250,8 +252,23 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const [weltOffen, setWeltOffen] = useState(false);
   // 🔍 Suche: Treffer leuchten, Rest dimmt; Enter = Fokus-Flug zum besten Treffer
   const [suche, setSuche] = useState("");
+  const sucheInputRef = useRef<HTMLInputElement>(null);
   const sucheRef = useRef("");
   sucheRef.current = suche;
+  useEffect(() => {
+    const onShortcut = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable;
+      if (event.key === "/" && !typing) { event.preventDefault(); sucheInputRef.current?.focus(); }
+      if (typing) return;
+      if (event.key === "0") steuerRef.current?.zentrieren();
+      if (event.key === " ") { event.preventDefault(); setPausiert((value) => !value); }
+      if (event.key.toLowerCase() === "f") vollbildWechseln();
+      if (["1", "2", "3"].includes(event.key)) setFokusTiefe(Number(event.key));
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, []);
   // ⭐ Nur Favoriten hervorheben (Notizen mit favorit=true)
   const [nurFav, setNurFav] = useState(false);
   const favRef = useRef(false);
@@ -1674,6 +1691,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         {/* 🔍 Suche + ⭐ Favoriten + 📈 Stats + ⏳ Zeitreise (HUD rechts) */}
         <div style={{ position: "absolute", top: 12, right: 14, zIndex: 3, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end", maxWidth: "55%" }}>
           <input
+            ref={sucheInputRef}
             value={suche}
             onChange={(e) => setSuche(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") sucheAbschicken(); }}
@@ -1781,6 +1799,24 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           );
         })()}
       </div>
+
+      <SynapseLab
+        insights={insights}
+        style={stil}
+        palette={palette}
+        motion={bewegung}
+        focusDepth={fokusTiefe}
+        hiddenRelations={relationAus}
+        onFocusNode={(node) => steuerRef.current?.fliegeZu(node.id)}
+        onApplyWorkspace={(workspace: GraphWorkspace) => {
+          stilWechseln(workspace.style);
+          paletteWechseln(workspace.palette);
+          bewegungWechseln(workspace.motion);
+          setFokusTiefe(workspace.focusDepth);
+          setRelationAus(new Set(workspace.hiddenRelations));
+          showToast(`Ansicht „${workspace.name}" aktiviert.`);
+        }}
+      />
 
       {/* 🗺 Welt-Wechsler (Wissenswelt): 10 Welten + Gargantua-Kino + Palette */}
       <div style={{ marginTop: 12 }}>
