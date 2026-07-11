@@ -135,7 +135,7 @@ export function Feld({ id, label, value, onChange }: { id: string; label: string
   return (
     <div style={{ marginBottom: 6 }}>
       <label htmlFor={id} style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>{label}</label>
-      <input id={id} type="number" value={value} onChange={(e) => onChange(e.target.value)} placeholder="?" aria-label={label} />
+      <input id={id} type="number" min="0" value={value} onChange={(e) => onChange(e.target.value)} placeholder="?" aria-label={label} />
     </div>
   );
 }

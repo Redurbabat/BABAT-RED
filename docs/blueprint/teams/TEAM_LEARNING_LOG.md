@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 225
+## Zähler: 226
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -230,3 +230,4 @@
 223. TL-W49 · A11Y · RedReader: kompletter Lesetext-Container + Vorschau-Wort-Chips mit lang={richtung} (ku/de) → Screenreader/Vorlese-Funktion sprechen den Lesetext in der richtigen Sprache
 224. TL-W50 · ROBUSTHEIT · SchuleNoten: Noteneingabe akzeptierte jeden Zahlenwert → Fehleingabe („55" statt „5.5") verfälschte dauerhaft den Fach-Schnitt; jetzt Bereichsprüfung 1–6 (Toast) + min/max am Feld
 225. TL-W51 · ROBUSTHEIT · SchuleNoten: negative Gewichtung rutschte durch (|| 1 fängt nur 0/NaN) und verzerrte den gewichteten Schnitt → Prüfung < 0 mit Toast + min="0" am Feld
+226. TL-W52 · ROBUSTHEIT · Elektro-Berechnungen: geteiltes Feld-Eingabeelement (Spannung/Strom/Widerstand/Länge/Querschnitt) bekam min="0" → keine physikalisch unsinnigen Negativwerte mehr in den Rechnern
