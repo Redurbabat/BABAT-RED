@@ -26,10 +26,14 @@ export interface RouterEntscheid {
 /** Signale, bei denen die Aufgabe das Gerät nicht verlassen darf. */
 const PRIVAT_MUSTER = /(privat|persönlich|gesundheit|tagebuch|finanz|geld|lohn|arzt|diagnose)/i;
 
-/* Erreichbarkeits-Cache (60 s) — nicht jeden Zyklus 4-s-Timeouts riskieren. */
+/* Erreichbarkeits-Cache — nicht jeden Zyklus 4-s-Timeouts riskieren.
+ * Positiv 60 s, negativ nur 10 s (Review-Fix W7): wer Ollama gerade
+ * gestartet/repariert hat, soll nicht eine Minute lang fälschlich
+ * „nicht erreichbar" sehen (bei privaten Aufgaben = harter Stopp). */
 let lokalCache: { wert: boolean; zeit: number } | null = null;
 async function lokalErreichbar(db: DB): Promise<boolean> {
-  if (lokalCache && Date.now() - lokalCache.zeit < 60_000) return lokalCache.wert;
+  const ttl = lokalCache?.wert ? 60_000 : 10_000;
+  if (lokalCache && Date.now() - lokalCache.zeit < ttl) return lokalCache.wert;
   const wert = await kiErreichbar(mitProvider(db, "ollama")).catch(() => false);
   lokalCache = { wert, zeit: Date.now() };
   return wert;

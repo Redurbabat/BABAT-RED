@@ -5,7 +5,7 @@ import { baueRoute } from "../apps/home/lifegps/services/LifeGpsService";
 import { anstehendePruefungen } from "../apps/learning/lernen/services/LernenService";
 import { fsrsFaellige } from "../apps/learning/recall/services/FsrsService";
 import { leseRedOs } from "../apps/brain/wissen/services/WissenService";
-import { leseLoop } from "../apps/ai/loop/services/LoopEngineService";
+import { leseLoop } from "../apps/ai/loop/services/LoopLeser";
 import { iso } from "../utils/date";
 
 /* ============================================================

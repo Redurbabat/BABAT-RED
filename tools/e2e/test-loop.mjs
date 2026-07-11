@@ -65,7 +65,7 @@ async function main() {
     } else if (/Text: Notizen der Woche sichten/.test(user)) {
       content = "Gesichtet: 3 Notizen zu Lernen und Projekt Synapse aus dieser Woche.";
     } else {
-      content = "Wochen-Zusammenfassung: Lernen lief gut, Projekt Synapse ist vorangekommen.\n- Prüfung vorbereiten\n- Ordner aufräumen\n- Prüfung anmelden @2026-07-20";
+      content = "Wochen-Zusammenfassung: Lernen lief gut, Projekt Synapse ist vorangekommen.\n- Prüfung vorbereiten\n- Ordner aufräumen\n- Alte Dateien löschen\n- Prüfung anmelden @2026-07-20";
     }
     route.fulfill({ json: { message: { role: "assistant", content }, prompt_eval_count: 100, eval_count: 40 } });
   });
@@ -118,9 +118,11 @@ async function main() {
   await pg.waitForTimeout(500);
   const db1b = await pg.evaluate(() => JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}"));
   check((db1b.todos || []).some((t) => t.text === "Prüfung vorbereiten") && (db1b.todos || []).some((t) => t.text === "Ordner aufräumen"), "2 Aktionen als To-Dos übernommen (RED Fokus)");
+  check(!(db1b.todos || []).some((t) => /löschen/i.test(t.text)), "Kritische Zeile (löschen) wurde NICHT als To-Do materialisiert (Gate-Pflicht)");
   check(!(await pg.isVisible('[data-e2e="aktionen-uebernehmen"]')), "Übernehmen-Knopf verschwindet (nur 1×)");
   s = await state();
-  check(s.trace.some((t) => /Aktionen als Aufgaben übernommen/.test(t.text)), "Trace protokolliert die Aufgaben-Übernahme");
+  check(s.trace.some((t) => /als Aufgaben.*übernommen|Aufgaben \(RED Fokus\)/.test(t.text)), "Trace protokolliert die Aufgaben-Übernahme");
+  check(s.trace.some((t) => /kritische Zeile.*übersprungen/.test(t.text)), "Trace nennt die übersprungene kritische Zeile");
   check(!(db1b.todos || []).some((t) => /anmelden/.test(t.text)), "@Datum-Zeile wurde NICHT als To-Do doppelt erfasst");
 
   /* ===== 2c) Werkzeug „Erinnerungen": @Datum-Zeilen → Erinnerungen (Welle 3) ===== */
@@ -139,6 +141,8 @@ async function main() {
   const kalEintrag = (db1d.kalender || []).find((e) => e.title === "Prüfung anmelden");
   check(!!kalEintrag && kalEintrag.date === "2026-07-20" && /RED Loop/.test(kalEintrag.note || ""), "Echter Kalender-Termin am 2026-07-20 angelegt (Notiz nennt den Loop)");
   check(!(await pg.isVisible('[data-e2e="termine-uebernehmen"]')), "Kalender-Knopf verschwindet (nur 1×)");
+  const ledgerNachButtons = db1d.redOs?.trust?.aktionen?.["loop:zusammenfassen"];
+  check(ledgerNachButtons?.laeufe === 1, `Übernahme-Buttons blähen das Trust-Ledger NICHT auf (laeufe bleibt ${ledgerNachButtons?.laeufe})`);
 
   /* ===== 3) Kritischer Schritt („löschen") hält IMMER am Gate ===== */
   await pg.evaluate(() => window.__redLoop.starte("Notizen aufräumen"));

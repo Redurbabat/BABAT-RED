@@ -449,7 +449,11 @@ export interface LoopGateAnfrage {
   id: string;
   aufgabeId: string;
   zeit: string;
-  grund: string; // warum das Gate greift (kritisch / Tier watch/queue)
+  /** Gate-Art trägt die Steuerung (Review-Fix W7): "schritt" = kritischer
+   * Plan-Schritt VOR der Ausführung, "ergebnis" = Übernahme am Lauf-Ende.
+   * Optional nur für Altbestand — neuer Code setzt sie immer. */
+  typ?: "schritt" | "ergebnis";
+  grund: string; // warum das Gate greift (kritisch / Tier watch/queue) — NUR Anzeige
   vorschlag: string; // was der Loop tun/übernehmen möchte
   status: "offen" | "ja" | "nein";
   /** 🧠 RED-CEO-Rat zum Vorschlag (ATLAS/VAULT/ORION) — rein beratend,

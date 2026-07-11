@@ -8,7 +8,7 @@ import { zitatDesTages } from "../apps/home/home/services/HomeService";
 import { leseRedOs } from "../apps/brain/wissen/services/WissenService";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { leseZuletztTabs } from "./zuletztTabs";
-import { leseLoop } from "../apps/ai/loop/services/LoopEngineService";
+import { leseLoop } from "../apps/ai/loop/services/LoopLeser";
 import { iso, fmtDate } from "../utils/date";
 
 /* ============================================================

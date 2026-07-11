@@ -139,6 +139,58 @@ Smoke-Suite 38 Tabs + 4 Flows ✅ (inkl. neuem Tab `council/loop`).
 - Vitest 99/99 (2 neue kostenProTag-Tests); E2E **50 Checks** (Heute-Widget-Zeile
   bei offenem Gate, Chart-SVG in Ops); Smoke 38 Tabs grün; sw.js v155.
 
+## Welle 7 (gleiche Session) — Qualitäts-Pass (adversariales Review, 8 Winkel)
+
+8 unabhängige Review-Winkel über den kompletten Branch-Diff; die bestätigten
+Funde wurden gefixt:
+
+**Governance-Bugs (die wichtigsten):**
+- 🐛 **Ledger-Inflation**: die Übernahme-Buttons (Aufgaben/Erinnerungen/Kalender)
+  buchten je eine eigene `loop:<typ>`-Ledger-Aktion → 1 Lauf + 3 Klicks = 4
+  „erfolgreiche Läufe" → `auto`-Tier nach ~3 statt 10 echten Läufen. FIX:
+  Übernahmen sind Nutzer-Aktionen und buchen NICHT mehr ins Ledger (nur Trace).
+- 🐛 **Gate-Umgehung über Werkzeuge**: kritische Zeilen („- Alte Dateien löschen")
+  konnten als To-Do/Erinnerung/Termin materialisiert werden, ohne je ein Gate zu
+  sehen. FIX: das EINE Übernahme-Skelett überspringt kritische Zeilen immer
+  (Trace nennt sie). E2E beweist beides.
+- 🐛 **Sammel-Typ konnte autonom werden**: `allgemein` bündelt beliebige Absichten,
+  10 harmlose Läufe hätten ALLE unerkannten Aufgaben von der Gate-Pflicht befreit
+  (inkl. fremdsprachig-kritischer, die KRITISCH_MUSTER nicht fängt). FIX:
+  `kritisch` UND `allgemein` bleiben immer watch — autonom wird nur ein
+  ERKANNTER, spezifischer Typ.
+- 🐛 **Autonomie ohne Ledger**: im auto-Pfad ohne Notiz-Berechtigung wurde gar
+  nicht gebucht. FIX: bucht jetzt als „nicht ok".
+
+**Robustheit:**
+- Gate-Routing hing am deutschen Anzeige-Text (`grund.startsWith("Ergebnis")`) →
+  neues Feld `LoopGateAnfrage.typ: "schritt"|"ergebnis"` trägt die Steuerung.
+- `leseLoop` heilt jetzt auch beim LESEN (teil-defektes `redOs.loop` konnte
+  Dashboard-Widgets crashen).
+- Router-Fehler (kein Cloud-Key, Ollama down, Budget) stoppen SOFORT mit dem
+  echten Grund statt 3 Zyklen zu verbrennen und „3 Fehler in Folge" zu melden.
+- Duplikat-Validator: Abschnitts-Gleichheit statt Substring (legitimer Teil-Text
+  eines früheren Schritts scheitert nicht mehr).
+- UTC→lokale Tagesgrenze in `legeFaelligeAufgabenAn` (`iso()` aus utils/date —
+  bekannter Projekt-Bugklasse).
+- Erreichbarkeits-Cache: negativ nur noch 10 s (frisch gestartetes Ollama wird
+  schnell erkannt — wichtig bei privaten Aufgaben mit Lokal-Pflicht).
+
+**Struktur (500-Zeilen-Regel, REGEL 33):** `LoopEngineService.ts` (595 Zeilen)
+gesplittet: `LoopKernService` (State/Queue/Gate/Stopps/Validator, 311) ·
+`LoopEngineService` (nur der async-Runner, 112) · `LoopWerkzeugeService`
+(Übernahmen mit EINEM Skelett + Statistik + Wiederkehrend, 200) · `LoopLeser`
+(29, leichter Lese-Pfad — Dashboard-Widgets ziehen den KI-Graphen nicht mehr in
+den eager Chunk; Conductor lädt nur noch den leichten Werkzeug-Pfad).
+
+**Bewusst NICHT umgesetzt** (dokumentierte Review-Funde ohne Fix): ModulKopf-
+Umbau des Headers (Churn > Nutzen, später mit Design-Pass), Lauf-Kosten aus dem
+Ops-Log statt eigener Schätzung (Ops-Log hat keine Lauf-Id — Schätzung ist als
+solche kommentiert), BM25/SystemPrompt-Memoisierung je Zyklus (von der
+KI-Latenz dominiert), gemeinsamer @Datum-Parser mit Future Memory (Kandidat
+für einen eigenen kleinen Konsolidierungs-PR).
+
+Vitest 100/100 · E2E **54 Checks** · Smoke 38 Tabs · sw.js v156.
+
 ## Ehrlich offen / bewusst nicht gebaut
 
 - Kein Wall-Clock-Daemon (browser-unmöglich, tab-gebunden — gleiches Muster wie Conductor/RED MAX). Wiederkehrende Aufgaben laufen deshalb über den Conductor-Tick (App-Start 1×/Tag bzw. „Jetzt ticken") und werden dort nur ANGELEGT.

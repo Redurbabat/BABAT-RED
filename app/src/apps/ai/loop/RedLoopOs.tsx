@@ -6,9 +6,10 @@ import type { LoopAufgabe, LoopModellWahl } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   leseLoop, addAufgabe, beantworteGate, setzeNotAus, findeAufgabe,
-  fuehreAufgabeAus, aufgabenTier, starteAufgabe, naechsteOffene,
-  ziehAktionen, uebernehmeAktionen, ziehTermine, uebernehmeErinnerungen, uebernehmeTermine, setzeGateRat,
-} from "./services/LoopEngineService";
+  aufgabenTier, starteAufgabe, naechsteOffene, setzeGateRat,
+} from "./services/LoopKernService";
+import { fuehreAufgabeAus } from "./services/LoopEngineService";
+import { ziehAktionen, ziehTermine, uebernehmeAktionen, uebernehmeErinnerungen, uebernehmeTermine } from "./services/LoopWerkzeugeService";
 import { holeRatFuerText } from "../redmax/services/RedCeoService";
 import { loopAgenten, darfWerkzeug } from "./services/LoopAgentsService";
 import { LOOP_VORLAGEN } from "./data/loopVorlagen";
@@ -235,7 +236,17 @@ export function RedLoopOs({ showToast, onNavigate }: {
             <div style={{ fontSize: 12.5, opacity: 0.55 }}>Leer — gib oben eine Aufgabe ein. Der Loop erfindet nie eigene Aufgaben.</div>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-            {l.aufgaben.slice(0, 14).map((a) => (
+            {l.aufgaben.slice(0, 14).map((a) => {
+              // 1× je Zeile parsen (Review-Fix W7) — vorher lief zieh* bis zu 6× je Render.
+              const fertig = a.status === "fertig" && !!a.ergebnis;
+              const aktionen = fertig ? ziehAktionen(a.ergebnis || "") : [];
+              const termine = fertig ? ziehTermine(a.ergebnis || "") : [];
+              const uebernahmen = fertig ? [
+                { key: "aktionen", zeige: !a.aktionenUebernommen && darfWerkzeug(a.agent, "aufgabe") && aktionen.length > 0, e2e: "aktionen-uebernehmen", label: `📋 ${aktionen.length} Aktionen als Aufgaben übernehmen`, toast: "📋 Aktionen als Aufgaben übernommen.", mutator: uebernehmeAktionen },
+                { key: "erinnerungen", zeige: !a.erinnerungenUebernommen && darfWerkzeug(a.agent, "erinnerung") && termine.length > 0, e2e: "erinnerungen-uebernehmen", label: `⏰ ${termine.length} Termine als Erinnerungen übernehmen`, toast: "⏰ Termine als Erinnerungen übernommen.", mutator: uebernehmeErinnerungen },
+                { key: "termine", zeige: !a.termineUebernommen && darfWerkzeug(a.agent, "termin") && termine.length > 0, e2e: "termine-uebernehmen", label: `📅 ${termine.length} in den Kalender eintragen`, toast: "📅 In den Kalender eingetragen.", mutator: uebernehmeTermine },
+              ].filter((u) => u.zeige) : [];
+              return (
               <div key={a.id} style={{ padding: "7px 10px", borderRadius: 10, background: "rgba(255,255,255,0.04)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                   <span style={{ fontSize: 13, fontWeight: 600, overflowWrap: "anywhere" }}>{a.ziel}</span>
@@ -251,26 +262,15 @@ export function RedLoopOs({ showToast, onNavigate }: {
                 <div style={{ fontSize: 11, opacity: 0.55, marginTop: 2 }}>
                   {a.zyklen} Zyklen · ${a.kosten.toFixed(4)}{a.stoppGrund ? ` · ${a.stoppGrund}` : ""}
                 </div>
-                {a.status === "fertig" && !a.aktionenUebernommen && darfWerkzeug(a.agent, "aufgabe") && ziehAktionen(a.ergebnis || "").length > 0 && (
-                  <button className="wow-chip" data-e2e="aktionen-uebernehmen" style={{ fontSize: 11.5, cursor: "pointer", marginTop: 4 }}
-                    onClick={() => { update(uebernehmeAktionen(a.id)); showToast("📋 Aktionen als Aufgaben übernommen."); }}>
-                    📋 {ziehAktionen(a.ergebnis || "").length} Aktionen als Aufgaben übernehmen
+                {uebernahmen.map((u) => (
+                  <button key={u.key} className="wow-chip" data-e2e={u.e2e} style={{ fontSize: 11.5, cursor: "pointer", marginTop: 4, marginRight: 6 }}
+                    onClick={() => { update(u.mutator(a.id)); showToast(u.toast); }}>
+                    {u.label}
                   </button>
-                )}
-                {a.status === "fertig" && !a.erinnerungenUebernommen && darfWerkzeug(a.agent, "erinnerung") && ziehTermine(a.ergebnis || "").length > 0 && (
-                  <button className="wow-chip" data-e2e="erinnerungen-uebernehmen" style={{ fontSize: 11.5, cursor: "pointer", marginTop: 4, marginLeft: 6 }}
-                    onClick={() => { update(uebernehmeErinnerungen(a.id)); showToast("⏰ Termine als Erinnerungen übernommen."); }}>
-                    ⏰ {ziehTermine(a.ergebnis || "").length} Termine als Erinnerungen übernehmen
-                  </button>
-                )}
-                {a.status === "fertig" && !a.termineUebernommen && darfWerkzeug(a.agent, "termin") && ziehTermine(a.ergebnis || "").length > 0 && (
-                  <button className="wow-chip" data-e2e="termine-uebernehmen" style={{ fontSize: 11.5, cursor: "pointer", marginTop: 4, marginLeft: 6 }}
-                    onClick={() => { update(uebernehmeTermine(a.id)); showToast("📅 In den Kalender eingetragen."); }}>
-                    📅 {ziehTermine(a.ergebnis || "").length} in den Kalender eintragen
-                  </button>
-                )}
+                ))}
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

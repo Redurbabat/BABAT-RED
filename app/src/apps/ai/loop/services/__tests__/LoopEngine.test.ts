@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { ziehSchritte, istKritisch, aufgabenTyp, validiereSchritt, ziehAktionen, ziehTermine, loopStatistik, REGELN_DEFAULT } from "../LoopEngineService";
+import { ziehSchritte, istKritisch, aufgabenTyp, validiereSchritt, REGELN_DEFAULT } from "../LoopKernService";
+import { ziehAktionen, ziehTermine, loopStatistik } from "../LoopWerkzeugeService";
 import type { LoopAufgabe } from "../../../../../database/schema";
 import { istSchwereAufgabe } from "../LoopRouterService";
 import { darfWerkzeug } from "../LoopAgentsService";
@@ -65,6 +66,10 @@ describe("validiereSchritt (Validator vor jeder Übernahme)", () => {
   });
   it("akzeptiert eine plausible neue Antwort", () => {
     expect(validiereSchritt("Eine ordentliche, neue Antwort mit Substanz.", "### Schritt 1\nWas anderes").ok).toBe(true);
+  });
+  it("Teil-Text eines früheren Abschnitts ist KEIN Duplikat (Review-Fix W7)", () => {
+    const bisher = "### Schritt 1\nDie Woche lief gut. Projekt Synapse ist vorangekommen und die Prüfung naht.";
+    expect(validiereSchritt("Projekt Synapse ist vorangekommen und die Prüfung naht.", bisher).ok).toBe(true);
   });
 });
 

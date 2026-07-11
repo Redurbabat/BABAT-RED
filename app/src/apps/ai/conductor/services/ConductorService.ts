@@ -5,7 +5,7 @@ import { baueMorningBrief, schreibeMorningBrief, vaultDiagnose } from "../../../
 import { baueEntdeckungen } from "../../../home/discover/services/DiscoverService";
 import { fsrsFaellige } from "../../../learning/recall/services/FsrsService";
 import { autopilotBefunde } from "../../autopilot/AutopilotService";
-import { legeFaelligeAufgabenAn } from "../../loop/services/LoopEngineService";
+import { legeFaelligeAufgabenAn } from "../../loop/services/LoopWerkzeugeService";
 import { mitVerifizierung, verbucheAktion } from "../../trust/services/TrustService";
 
 export type { ConductorState, ConductorAufgabe };

@@ -622,7 +622,15 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   **Welle 6 (OS-Integration):** 👉 Heute-Widget zeigt offene Gates als Warn-Zeile
   (RED Path bewusst NICHT — reine Lern-Session) · 📈 RED Ops Kosten-Verlauf
   14 Tage (`kostenProTag` pure + Recharts/chartTheme, REGEL 35).
-  Vitest 99/99, E2E 50 Checks; sw.js v155.
+  **Welle 7 (Review-Pass, 8 Winkel):** Governance-Fixes — Übernahme-Buttons
+  buchen NICHT mehr ins Ledger (Tier-Inflation), kritische Zeilen werden bei
+  Übernahmen IMMER übersprungen, `allgemein`+`kritisch` bleiben immer watch,
+  Gate-Routing über Feld `typ` statt Anzeige-Text, leseLoop heilt beim Lesen,
+  Router-Fehler stoppen sofort mit echtem Grund, Duplikat = Abschnitts-
+  Gleichheit, `iso()` statt UTC in legeFaellige. Datei-Split (REGEL 33):
+  LoopKernService(311)/LoopEngineService(112, nur Runner)/LoopWerkzeuge-
+  Service(200, EIN Übernahme-Skelett)/LoopLeser(29, leichter Widget-Pfad).
+  Vitest 100/100, E2E 54 Checks; sw.js v156.
   ⚠️ Muster-Lehre:
   Plan steht in jedem Handeln-Prompt — E2E-KI-Mocks auf die Schritt-Zeile
   (`Text: <schritt>`) matchen, nicht auf Schritt-Titel irgendwo im Prompt.
