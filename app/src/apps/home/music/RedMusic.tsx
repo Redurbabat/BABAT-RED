@@ -18,14 +18,16 @@ import { YouTubePanel } from "./components/YouTubePanel";
 import { TelegramPanel } from "./components/TelegramPanel";
 import { AudioKiPanel } from "./components/AudioKiPanel";
 import { GrenzenPanel } from "./components/GrenzenPanel";
+import { StatistikPanel } from "./components/StatistikPanel";
 
 /** MEGA-500: Bereichs-Tabs im Musik-Modul (view-intern, kein Router-Tab). */
-type MusikBereich = "klang" | "player" | "youtube" | "audioki" | "telegram" | "grenzen";
+type MusikBereich = "klang" | "player" | "youtube" | "audioki" | "statistik" | "telegram" | "grenzen";
 const BEREICHE: { id: MusikBereich; label: string }[] = [
   { id: "klang", label: "🎧 Klangwelten" },
   { id: "player", label: "📚 Player & Bibliothek" },
   { id: "youtube", label: "▶ YouTube" },
   { id: "audioki", label: "🐦 Audio-KI" },
+  { id: "statistik", label: "📊 Statistik" },
   { id: "telegram", label: "🤖 Telegram" },
   { id: "grenzen", label: "ℹ️ Grenzen" },
 ];
@@ -167,6 +169,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
         {bereich === "telegram" && <TelegramPanel akzent={akzent} showToast={showToast} />}
         {bereich === "audioki" && <AudioKiPanel akzent={akzent} showToast={showToast} />}
         {bereich === "grenzen" && <GrenzenPanel showToast={showToast} />}
+        {bereich === "statistik" && <StatistikPanel akzent={akzent} showToast={showToast} />}
 
         {bereich === "klang" && <>
         {/* 🎧 Klangwelten (#43) — spielen JETZT, ohne Keys */}

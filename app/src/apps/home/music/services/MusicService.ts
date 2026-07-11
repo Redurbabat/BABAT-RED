@@ -106,6 +106,13 @@ export function loescheHoerdaten() {
   };
 }
 
+/** K13 #319: Hörziel in Minuten/Tag (0 = kein Ziel). */
+export function setzeHoerZiel(minuten: number) {
+  return (db: DB) => {
+    musicState(db).hoerZiel = Math.max(0, Math.min(600, Math.round(minuten)));
+  };
+}
+
 /** K13 #310: Quellen-Split aus Verlauf + Klang-Starts (rein abgeleitet). */
 export function quellenSplit(db: DB): { lokal: number; youtube: number; klangwelten: number } {
   const m = leseMusic(db);
