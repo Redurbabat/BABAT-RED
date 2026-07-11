@@ -5,6 +5,7 @@ import { uid } from "../../../../database/store";
 import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
 import { sucheRelevant } from "../../../../utils/textRelevanz";
+import { regexEscape } from "../../../../utils/text";
 
 /* ============================================================
  * RED OS — Wissen (Knowledge Space)
@@ -115,7 +116,9 @@ export function setzeFrontmatterFeld(inhalt: string, key: string, wert: string):
   const feld = `${key}: ${wert}`;
   if (!m) return `---\n${feld}\n---\n\n${inhalt}`;
   const block = m[1];
-  const re = new RegExp(`^${key}[ \\t]*:.*$`, "mi");
+  // key defensiv escapen: die Funktion ist exportiert, ein Feldname mit Regex-
+  // Sonderzeichen (z. B. „a(b") würde new RegExp sonst zum Absturz bringen.
+  const re = new RegExp(`^${regexEscape(key)}[ \\t]*:.*$`, "mi");
   const neu = re.test(block) ? block.replace(re, feld) : `${block}\n${feld}`;
   return inhalt.slice(0, m.index) + `---\n${neu}\n---\n` + inhalt.slice(m.index! + m[0].length);
 }
