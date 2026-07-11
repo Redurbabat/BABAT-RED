@@ -58,6 +58,7 @@ export function LexisTraining({ startWortId, onFertig }: {
   const [gemeldet, setGemeldet] = useState<string[]>([]); // 500er #91
   const [geloggt, setGeloggt] = useState(false); // 500er #96
   const [start, setStart] = useState(() => Date.now()); // LX-079: Sitzungs-Timer
+  const [fokus, setFokus] = useState(false); // TL-Feature: ablenkungsfreier Vollbild-Fokus (SM-2 bleibt)
   const dauerMin = () => Math.max(1, Math.round((Date.now() - start) / 60_000));
 
   const l = db.redOs?.lexis;
@@ -188,7 +189,46 @@ export function LexisTraining({ startWortId, onFertig }: {
     <div style={{ display: "grid", gap: 12 }}>
       {/* LX-019: Tastatur — Space/Enter deckt auf, 1–4 bewertet (bewusst ohne
        * Dep-Array: Handler sieht so immer den frischen Karten-Zustand). */}
-      <TastaturKuerzel offen={offen} aufdecken={aufdecken} antworten={antworten} />
+      <TastaturKuerzel offen={offen} aufdecken={aufdecken} antworten={antworten} onEsc={() => setFokus(false)} />
+      {/* TL-Feature: ablenkungsfreier Vollbild-Fokus — reuse derselben SM-2-Logik
+          (front/back/offen/aufdecken/antworten), nur andere Präsentation. */}
+      {fokus && (
+        <div data-e2e="lexis-fokus-overlay" role="dialog" aria-label="Fokus-Training"
+          style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#0b0d12",
+            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "24px 16px" }}>
+          <button onClick={() => setFokus(false)} aria-label="Fokus verlassen (Esc)" data-e2e="lexis-fokus-exit"
+            style={{ position: "absolute", top: 16, right: 16, background: "none", border: "1px solid rgba(255,255,255,0.2)", color: "inherit", borderRadius: 10, padding: "6px 12px", cursor: "pointer", fontSize: 13 }}>✕ Esc</button>
+          <div style={{ position: "absolute", top: 20, left: 0, right: 0, textAlign: "center", fontSize: 12.5, opacity: 0.7 }}>
+            Karte {idx + 1} / {reihe.length} · {vorwaerts ? "Kurmancî → Deutsch" : "Deutsch → Kurmancî"}
+          </div>
+          <div className="wow-card" onClick={aufdecken}
+            style={{ width: "min(640px, 92vw)", minHeight: 220, padding: "32px 28px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", cursor: "pointer" }}>
+            <div lang={vorwaerts ? "ku" : "de"} style={{ fontSize: 30, fontWeight: 800 }}>{aktuelles.emoji ? aktuelles.emoji + " " : ""}{front}</div>
+            {offen && (
+              <div style={{ marginTop: 18, paddingTop: 16, borderTop: "1px solid rgba(255,255,255,0.12)" }}>
+                <div lang={vorwaerts ? "de" : "ku"} style={{ fontSize: 24, color: "#a78bfa" }}>{back}</div>
+                {aktuelles.bsp && <div lang="ku" style={{ fontSize: 14, opacity: 0.7, marginTop: 10, fontStyle: "italic" }}>„{aktuelles.bsp}“</div>}
+              </div>
+            )}
+          </div>
+          <div style={{ marginTop: 22, width: "min(640px, 92vw)" }}>
+            {!offen ? (
+              <button onClick={aufdecken} data-e2e="lexis-fokus-aufdecken" style={{ width: "100%", padding: "14px 0", fontWeight: 700, fontSize: 15 }}>
+                Aufdecken <span style={{ opacity: 0.55, fontWeight: 400, fontSize: 12.5 }}>(Leertaste)</span>
+              </button>
+            ) : (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+                {BEWERTUNGEN.map((x, i) => (
+                  <button key={x.b} onClick={() => antworten(x.b)} data-e2e="lexis-fokus-bewerte"
+                    style={{ padding: "14px 4px", fontWeight: 600, fontSize: 13, borderColor: x.farbe, color: x.farbe }}>
+                    <span style={{ opacity: 0.5, fontSize: 11 }}>{i + 1}</span><br />{x.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       <div style={{ fontSize: 12, opacity: 0.65, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <span>Karte {idx + 1} / {reihe.length} · {vorwaerts ? "Kurmancî → Deutsch" : "Deutsch → Kurmancî"}</span>
         {/* 500er #90: Richtung direkt in der Session wechseln */}
@@ -198,6 +238,10 @@ export function LexisTraining({ startWortId, onFertig }: {
           🔄 {richtungOverride === "cfg" ? "wie eingestellt" : richtungOverride === "de-ku" ? "DE→KU" : "KU→DE"}
         </button>
         <span style={{ opacity: 0.7 }}>⌨️ Space = aufdecken · 1–4 = bewerten</span>
+        {/* TL-Feature: ablenkungsfreier Vollbild-Fokus (reuse derselben Logik) */}
+        <button className="wow-chip" data-e2e="lexis-fokus-start" style={{ fontSize: 11, cursor: "pointer", borderColor: "#a78bfa", color: "#a78bfa" }}
+          title="Ablenkungsfrei im Vollbild — Space aufdecken, 1–4 bewerten, Esc verlassen"
+          onClick={() => setFokus(true)}>🎯 Fokus</button>
         {/* 500er #80: Audio-first-Toggle */}
         <button className="wow-chip" data-e2e="audio-first" aria-pressed={audioFirst} style={{ fontSize: 11, cursor: "pointer" }}
           title="Beim Aufdecken automatisch vorlesen"
@@ -261,15 +305,17 @@ export function LexisTraining({ startWortId, onFertig }: {
 
 /** LX-019: globale Tastatur-Kürzel — nur solange das Training gemountet ist,
  * Eingabefelder bleiben unberührt. */
-function TastaturKuerzel({ offen, aufdecken, antworten }: {
+function TastaturKuerzel({ offen, aufdecken, antworten, onEsc }: {
   offen: boolean;
   aufdecken: () => void;
   antworten: (b: SrsBewertung) => void;
+  onEsc?: () => void;
 }) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (e.key === "Escape") { onEsc?.(); return; }
       if (e.key === " " || e.key === "Enter") { e.preventDefault(); aufdecken(); return; }
       if (offen && ["1", "2", "3", "4"].includes(e.key)) antworten((Number(e.key) - 1) as SrsBewertung);
     };
