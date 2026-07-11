@@ -465,6 +465,14 @@ export interface MusicState {
   klangVerlauf?: { klang: string; zeit: string }[]; // #15: „Gerade eben gespielt" (Kappe 10)
 }
 
+/** 🗂 500er #337 (team/apps): Kanban-Karte für das RED Projekte-Board. */
+export interface BoardKarte {
+  id: string;
+  titel: string;
+  spalte: "idee" | "laufend" | "wartet" | "fertig";
+  notiz?: string;
+}
+
 export interface RedOs {
   notizen: WissenNotiz[];
   chats: AgentChat[];
@@ -643,6 +651,9 @@ export interface RedOs {
   /** 🎥 RED Creator (Blueprint SPC-014) — Content-Ideen + Plan.
    * Additiv/optional; selbstheilend im CreatorService. */
   contentIdeen?: ContentIdee[];
+  /** 🗂 RED Board (500er #337, team/apps) — Kanban für private Vorhaben.
+   * Additiv/optional; selbstheilend im BoardService. */
+  projektBoard?: BoardKarte[];
   /** 📓 RED Trading-Journal (Blueprint SPC-012) — Trades mit Lektion.
    * Additiv/optional; selbstheilend im TradingJournalService. */
   trades?: TradeEintrag[];

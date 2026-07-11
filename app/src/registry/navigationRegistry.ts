@@ -144,6 +144,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "ziele", label: "Ziele", icon: "🎯" , versteckt: true },
       { tab: "inventar", label: "Inventar", icon: "📦" , versteckt: true },
       { tab: "business", label: "Business", icon: "💼" , versteckt: true },
+      { tab: "board", label: "Projekte-Board", icon: "🗂" },
       { tab: "contentplan", label: "Content-Plan", icon: "🎥" , versteckt: true },
       { tab: "kalender", label: "Kalender", icon: "📅" , versteckt: true },
       { tab: "baustelle", label: "Baustelle", icon: "🏗" , versteckt: true },
