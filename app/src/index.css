@@ -3001,6 +3001,9 @@ html {
 .atlas-duell-p { font-size: 14px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
 .atlas-duell-p.dran { background: rgba(56,189,248,0.18); color: #38bdf8; }
 .atlas-duell-dran { text-align: center; font-weight: 700; margin: 4px 0 10px; }
+.atlas-pruef-ergebnis { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 18px; border-radius: 16px; background: rgba(224,49,49,0.12); margin: 12px 0; }
+.atlas-pruef-ergebnis.bestanden { background: rgba(63,185,80,0.14); }
+.atlas-pruef-prozent { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
 .atlas-land { display: flex; flex-direction: column; gap: 16px; }
 .atlas-land-kopf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

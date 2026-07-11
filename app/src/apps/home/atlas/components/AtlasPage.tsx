@@ -9,6 +9,7 @@ import { AtlasWeltQuiz } from "./AtlasWeltQuiz";
 import { AtlasEntdecken } from "./AtlasEntdecken";
 import { AtlasVergleich } from "./AtlasVergleich";
 import { AtlasStatistik } from "./AtlasStatistik";
+import { AtlasPruefung } from "./AtlasPruefung";
 import { AtlasNaehe } from "./AtlasNaehe";
 import { AtlasDashboard } from "./AtlasDashboard";
 import { AtlasMap } from "./AtlasMap";
@@ -27,7 +28,7 @@ import { AtlasTransit } from "./AtlasTransit";
  * "atlas", die Feinnavigation lebt hier im Modul.
  * ============================================================ */
 
-export type AtlasBereich = "dashboard" | "welt" | "land" | "weltquiz" | "entdecken" | "vergleich" | "statistik" | "karte" | "naehe" | "transit" | "station" | "linie" | "route" | "routen" | "orte" | "laeden" | "schweiz";
+export type AtlasBereich = "dashboard" | "welt" | "land" | "weltquiz" | "entdecken" | "vergleich" | "statistik" | "pruefung" | "karte" | "naehe" | "transit" | "station" | "linie" | "route" | "routen" | "orte" | "laeden" | "schweiz";
 
 const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "dashboard", label: "Übersicht", ico: "🧭" },
@@ -36,6 +37,7 @@ const BEREICHE: { id: AtlasBereich; label: string; ico: string }[] = [
   { id: "entdecken", label: "Entdecken", ico: "🏆" },
   { id: "vergleich", label: "Vergleich", ico: "⚖️" },
   { id: "statistik", label: "Statistik", ico: "📊" },
+  { id: "pruefung", label: "Prüfung", ico: "🎓" },
   { id: "naehe", label: "In der Nähe", ico: "📍" },
   { id: "karte", label: "Karte", ico: "🗺️" },
   { id: "transit", label: "ÖV & Linien", ico: "🚊" },
@@ -144,6 +146,7 @@ export function AtlasPage({ showToast }: { showToast: (msg: string) => void }) {
         {bereich === "entdecken" && <AtlasEntdecken onLand={openLand} showToast={showToast} />}
         {bereich === "vergleich" && <AtlasVergleich onLand={openLand} />}
         {bereich === "statistik" && <AtlasStatistik showToast={showToast} />}
+        {bereich === "pruefung" && <AtlasPruefung showToast={showToast} />}
         {bereich === "naehe" && <AtlasNaehe onLiveStation={openLiveStation} onRoute={openRouteVon} showToast={showToast} />}
         {bereich === "karte" && <AtlasMap onStation={openStation} healthRouteId={healthRouteId} />}
         {bereich === "transit" && <AtlasTransit onStation={openStation} onLiveStation={openLiveStation} onLinie={openLinie} />}

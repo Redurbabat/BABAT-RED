@@ -110,7 +110,10 @@
   im Statistik-Panel; Schema additiv weltWochenziel).
 - AT-068 ✅ W32 · Duell / Familien-Quiz (Pass-and-Play für 2 Spieler am selben Gerät,
   abwechselnd, Sieger-Anzeige; deterministische Fragen, kein Speicher).
-- AT-066/067/073…080 ▢ · Lernen (Rest): Wochenziel-Erinnerung, gemischtes Prüfungsformat.
+- AT-067 ✅ W33 · Länder-Prüfung (formales Format, 20 Fragen, KEIN Zwischen-Feedback,
+  Bestehen ab 70 % → „Weltbürger-Diplom"; eigener „🎓 Prüfung"-Tab; klar als Übung
+  gekennzeichnet, keine offizielle Zertifizierung).
+- AT-066/073…080 ▢ · Lernen (Rest): Wochenziel-Erinnerung, weitere Formate.
 - AT-097 ✅ W29 · Atlas-Mission im OS-Missionskatalog: „🌍 Im RED Atlas ein Land lernen"
   erscheint in RED Missionen, sobald der Atlas genutzt wird (gelernt/besucht/Fehler);
   erfüllt bei heutiger Lernaktivität (weltAktivTage), speist XP/Streak/Realm-Quests.
