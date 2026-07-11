@@ -693,6 +693,76 @@ export interface RedOs {
    * Schaltungen, eigene Editor-Schaltungen, Fehlersuche-Fortschritt und
    * Spiel-Bestwerte. Additiv/optional; selbstheilend im SchaltSimService. */
   schaltsim?: SchaltSimState;
+  /** 🎬 RED Media Studio (Team Comfy) — KI-Medienstudio über eine austauschbare
+   * MediaEngine (erste Engine: ComfyUI als Sidecar, offizielle API, kein Code kopiert).
+   * Nur Metadaten hier — Bilder liegen als Blob in IndexedDB `redOsStudioMedia`.
+   * Additiv/optional; selbstheilend im StudioService. */
+  mediaStudio?: MediaStudioState;
+}
+
+/* ===== 🎬 RED Media Studio (Team Comfy) ===== */
+export type StudioJobStatus = "wartet" | "laeuft" | "fertig" | "fehler" | "abgebrochen";
+
+/** Ein Generierungs-Job. `id` = prompt_id der Engine; Bilder referenzieren
+ * Schlüssel in der IndexedDB `redOsStudioMedia` (nie localStorage — zu groß). */
+export interface StudioJob {
+  id: string;
+  zeit: string;              // ISO-Start
+  status: StudioJobStatus;
+  engine: string;            // z. B. "comfyui"
+  workflow: string;          // Template-Id (txt2img/img2img/upscale/inpaint/eigene:<id>)
+  preset?: string;           // Stil-Preset-Id (Portrait/Anime/…)
+  prompt: string;
+  negativ?: string;
+  seed: number;
+  steps: number;
+  cfg: number;
+  breite: number;
+  hoehe: number;
+  modell?: string;           // Checkpoint-Name der Engine
+  lora?: string;
+  loraStaerke?: number;
+  sampler?: string;
+  scheduler?: string;
+  denoise?: number;          // img2img/inpaint
+  fortschritt?: number;      // 0–100 (WS/Poll, best effort)
+  bilder?: string[];         // Keys in redOsStudioMedia
+  fehler?: string;
+  dauerMs?: number;
+}
+
+/** Gespeicherter Prompt in der Prompt-Bibliothek. */
+export interface StudioPrompt {
+  id: string;
+  name: string;
+  prompt: string;
+  negativ?: string;
+  tags?: string[];
+  favorit?: boolean;
+}
+
+/** Vom Nutzer importierter eigener ComfyUI-Workflow (API-Format-JSON).
+ * Klein halten (Cap im Service) — localStorage! */
+export interface StudioEigenerWorkflow {
+  id: string;
+  name: string;
+  json: string;
+}
+
+export interface MediaStudioState {
+  jobs: StudioJob[];                       // rollierend, Cap im Service
+  prompts: StudioPrompt[];
+  eigeneWorkflows?: StudioEigenerWorkflow[];
+  defaults?: {
+    modell?: string;
+    steps?: number;
+    cfg?: number;
+    breite?: number;
+    hoehe?: number;
+    sampler?: string;
+    scheduler?: string;
+    negativ?: string;
+  };
 }
 
 /* ===== ⚡ RED Schalt-Sim ===== */

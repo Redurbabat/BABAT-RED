@@ -70,6 +70,7 @@ const VALID_SPACES: SpaceId[] = [
 
 const VALID_TABS: TabId[] = [
   "studio",
+  "mediastudio",
   "home",
   "dashboard",
   "learning",

@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+/* ============================================================
+ * 🎬 TEAM COMFY — E2E: RED Media Studio gegen einen GEMOCKTEN
+ * ComfyUI-Server (offizielle API-Formen). Prüft den ECHTEN Fluss:
+ * Setup-Hinweis → Sidecar verbinden → Modelle laden → Preset →
+ * Generieren → POST /prompt (Graph-Assertions) → History → /view →
+ * Bild in IndexedDB → Verlauf zeigt ✅ + <img>. Dazu Prompt-Bibliothek
+ * und Workflow-Import-Validierung.
+ *   1) cd app && npx vite build
+ *   2) node tools/e2e/test-mediastudio.mjs
+ * ============================================================ */
+import { createServer } from "node:http";
+import { readFileSync, existsSync, globSync } from "node:fs";
+import { extname, join, resolve, dirname } from "node:path";
+import { pathToFileURL, fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const PORT = 8951;
+const COMFY_PORT = 8952;
+
+function findeChromium() {
+  return [process.env.CHROME_PATH, ...globSync("/opt/pw-browsers/chromium-*/chrome-linux/chrome"), "/usr/bin/chromium", "/usr/bin/chromium-browser"].filter(Boolean).find((p) => existsSync(p));
+}
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+function starteStatic() {
+  return new Promise((res) => {
+    const srv = createServer((req, resp) => {
+      let p = decodeURIComponent((req.url ?? "/").split("?")[0].split("#")[0]);
+      if (p.endsWith("/")) p += "index.html";
+      try { const c = readFileSync(join(ROOT, p)); resp.setHeader("Content-Type", MIME[extname(join(ROOT, p))] ?? "application/octet-stream"); resp.end(c); }
+      catch { resp.statusCode = 404; resp.end("nf"); }
+    });
+    srv.listen(PORT, () => res(srv));
+  });
+}
+
+/* ---------- Mock-ComfyUI (nur offizielle API-Formen) ---------- */
+// 1×1-PNG (rot)
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+const empfangen = { prompts: [] };
+let historyAbrufe = 0;
+
+function nodeInfo(node, feld, werte) {
+  return { [node]: { input: { required: { [feld]: [werte] } } } };
+}
+
+function starteMockComfy() {
+  return new Promise((res) => {
+    const srv = createServer((req, resp) => {
+      const url = (req.url ?? "/").split("?")[0];
+      // CORS — die App läuft auf einem anderen Port.
+      resp.setHeader("Access-Control-Allow-Origin", "*");
+      resp.setHeader("Access-Control-Allow-Headers", "*");
+      resp.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+      if (req.method === "OPTIONS") { resp.statusCode = 204; return resp.end(); }
+      const json = (o) => { resp.setHeader("Content-Type", "application/json"); resp.end(JSON.stringify(o)); };
+
+      if (url === "/system_stats") {
+        return json({ system: { os: "posix", comfyui_version: "0.3.99-mock", python_version: "3.11.9", ram_total: 16 * 1024 ** 3, ram_free: 9 * 1024 ** 3 }, devices: [{ name: "Mock RTX", type: "cuda", vram_total: 8 * 1024 ** 3, vram_free: 6 * 1024 ** 3 }] });
+      }
+      if (url === "/object_info/CheckpointLoaderSimple") return json(nodeInfo("CheckpointLoaderSimple", "ckpt_name", ["mock-sd15.safetensors", "mock-xl.safetensors"]));
+      if (url === "/object_info/LoraLoader") return json(nodeInfo("LoraLoader", "lora_name", ["mock-lora.safetensors"]));
+      if (url === "/object_info/VAELoader") return json(nodeInfo("VAELoader", "vae_name", ["mock-vae.pt"]));
+      if (url === "/object_info/UpscaleModelLoader") return json(nodeInfo("UpscaleModelLoader", "model_name", ["mock-esrgan.pth"]));
+      if (url === "/object_info/ControlNetLoader") return json(nodeInfo("ControlNetLoader", "control_net_name", []));
+      if (url === "/object_info/KSampler") return json({ KSampler: { input: { required: { sampler_name: [["euler", "dpmpp_2m"]], scheduler: [["normal", "karras"]] } } } });
+      if (url === "/embeddings") return json(["mock-embedding"]);
+      if (url === "/queue") return json({ queue_running: [], queue_pending: [] });
+      if (url === "/prompt" && req.method === "POST") {
+        let body = "";
+        req.on("data", (c) => { body += c; });
+        req.on("end", () => {
+          empfangen.prompts.push(JSON.parse(body));
+          json({ prompt_id: `mockjob-${empfangen.prompts.length}` });
+        });
+        return;
+      }
+      if (url.startsWith("/history/")) {
+        historyAbrufe++;
+        const id = url.split("/").pop();
+        // Erst „läuft noch" (leer), ab dem 2. Abruf fertig mit einem Bild.
+        if (historyAbrufe < 2) return json({});
+        return json({ [id]: { status: { completed: true, status_str: "success" }, outputs: { 9: { images: [{ filename: "red-mock.png", subfolder: "", type: "output" }] } } } });
+      }
+      if (url === "/view") { resp.setHeader("Content-Type", "image/png"); return resp.end(PNG); }
+      if (url === "/interrupt" && req.method === "POST") return json({});
+      resp.statusCode = 404; resp.end("nf");
+    });
+    srv.listen(COMFY_PORT, () => res(srv));
+  });
+}
+
+async function main() {
+  if (!existsSync(join(ROOT, "react", "index.html"))) { console.error("❌ react/ fehlt — erst bauen: cd app && npx vite build"); process.exit(2); }
+  const chrome = findeChromium();
+  if (!chrome) { console.error("❌ Kein Chromium"); process.exit(2); }
+  const pwPfad = join(ROOT, "app", "node_modules", "playwright-core", "index.mjs");
+  const { chromium } = existsSync(pwPfad) ? await import(pathToFileURL(pwPfad).href) : await import("playwright-core");
+  const srv = await starteStatic();
+  const mock = await starteMockComfy();
+  const browser = await chromium.launch({ executablePath: chrome, args: ["--no-sandbox"] });
+  const pg = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+  const fehler = [];
+  pg.on("pageerror", (e) => fehler.push(e.message.slice(0, 160)));
+  let fails = 0;
+  const check = (ok, text) => { console.log(`${ok ? "✅" : "❌"} ${text}`); if (!ok) fails++; };
+
+  // 1) Ohne Verbindung → ehrlicher Setup-Hinweis
+  await pg.goto(`http://localhost:${PORT}/react/#/council/mediastudio`, { waitUntil: "load" });
+  await pg.waitForTimeout(1600);
+  check(await pg.locator("text=ComfyUI ist noch nicht verbunden").isVisible(), "Setup-Hinweis ohne Verbindung");
+  check(await pg.locator("text=tools/comfyui/install.sh").isVisible(), "Installer-Anleitung sichtbar");
+
+  // 2) Sidecar verbinden (wie das Sidecars-Panel es täte) + neu laden
+  await pg.evaluate((port) => {
+    const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+    db.redOs = db.redOs || {};
+    db.redOs.sidecars = { comfyui: { url: `http://localhost:${port}` } };
+    localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+  }, COMFY_PORT);
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(2000);
+  check(await pg.locator('[data-start="1"]').isVisible(), "Generator sichtbar nach Verbindung");
+  check(await pg.locator('[data-modell="1"] option[value="mock-sd15.safetensors"]').count() === 1, "Model Manager: Checkpoints aus /object_info geladen");
+
+  // 3) Preset wählen → Prompt-Gerüst gefüllt
+  await pg.locator("button", { hasText: "👤 Portrait" }).first().click();
+  const promptWert = await pg.locator("textarea").first().inputValue();
+  check(promptWert.includes("portrait photo"), "Stil-Preset füllt den Prompt");
+
+  // 4) Motiv setzen + Generieren → Job läuft komplett durch
+  await pg.locator('input[placeholder*="Oldtimer"]').fill("a friendly robot");
+  await pg.locator('[data-start="1"]').click();
+  await pg.waitForTimeout(500);
+  check(empfangen.prompts.length === 1, "POST /prompt kam an");
+  const graph = empfangen.prompts[0]?.prompt ?? {};
+  const nodes = Object.values(graph).map((n) => n.class_type);
+  check(nodes.includes("KSampler") && nodes.includes("CheckpointLoaderSimple") && nodes.includes("SaveImage"), "Graph enthält KSampler/Checkpoint/SaveImage");
+  check(JSON.stringify(graph).includes("a friendly robot"), "Motiv steht im gesendeten Prompt");
+  check(graph["4"]?.inputs?.ckpt_name === "mock-sd15.safetensors", "gewähltes Modell im Graph");
+
+  // Wechsel zur Queue passiert automatisch; Poll (1,5 s) + Bild-Abruf abwarten.
+  await pg.waitForTimeout(4500);
+  check(await pg.locator("text=✅ fertig").first().isVisible(), "Job im Verlauf ✅ fertig");
+  const bildSrc = await pg.locator('[data-jobs] img').first().getAttribute("src").catch(() => null);
+  check(!!bildSrc && bildSrc.startsWith("blob:"), "Bild aus IndexedDB (blob:) angezeigt");
+
+  // 5) System-Tab: GPU/Version aus /system_stats
+  await pg.locator("button", { hasText: "🖥 Modelle & GPU" }).click();
+  await pg.waitForTimeout(1200);
+  check(await pg.locator("text=Mock RTX").isVisible(), "GPU-Monitor zeigt Gerät");
+  check(await pg.locator("text=0.3.99-mock").isVisible(), "Engine-Version sichtbar");
+
+  // 6) Prompts & Workflows: speichern + Import-Validierung
+  await pg.locator("button", { hasText: "📚 Prompts & Workflows" }).click();
+  await pg.locator('input[placeholder="Name"]').first().fill("Testprompt");
+  await pg.locator('input[placeholder="Prompt"]').fill("epic castle at night");
+  await pg.locator("button", { hasText: "＋ Speichern" }).click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator("text=epic castle at night").isVisible(), "Prompt-Bibliothek speichert");
+  await pg.locator('[data-wfjson="1"]').fill('{"nodes":[],"links":[]}');
+  await pg.locator('[data-wfimport="1"]').click();
+  check(await pg.locator("text=Kein gültiges ComfyUI-API-Format").isVisible(), "Workflow-Import weist UI-Format ab");
+  await pg.locator('[data-wfjson="1"]').fill('{"3":{"class_type":"KSampler","inputs":{"seed":1}},"9":{"class_type":"SaveImage","inputs":{}}}');
+  await pg.locator('[data-wfimport="1"]').click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator("button", { hasText: "▶ Starten" }).first().isVisible(), "Eigener Workflow importiert");
+
+  // 7) Persistenz: Reload → Job-Verlauf bleibt (Metadaten in redOs.mediaStudio)
+  await pg.reload({ waitUntil: "load" });
+  await pg.waitForTimeout(1800);
+  await pg.locator("button", { hasText: "📋 Warteschlange & Verlauf" }).click();
+  await pg.waitForTimeout(400);
+  check(await pg.locator("text=✅ fertig").first().isVisible(), "Verlauf überlebt Reload");
+
+  check(fehler.length === 0, `keine JS-Exceptions (${fehler.length}${fehler.length ? ": " + fehler[0] : ""})`);
+
+  await browser.close();
+  srv.close(); mock.close();
+  console.log(fails ? `\n❌ ${fails} Checks rot` : "\n🎬 Team Comfy E2E: alles grün");
+  process.exit(fails ? 1 : 0);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

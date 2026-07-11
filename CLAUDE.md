@@ -933,6 +933,34 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   — Navigation über Zurück-Buttons testen; auf 390px liegt Inhalt unterm
   Fold → `locator.click({position})` statt `mouse.click`.
 
+- **Session 2026-07-11 „Team Comfy: RED Media Studio" (Branch
+  `claude/comfyui-babat-red-integration-7ohjbt`):** ComfyUI-Integration als
+  KI-Medienstudio, Doku **`docs/RED_STUDIO_COMFYUI.md`** (zuerst lesen bei
+  Media-Arbeit!). Kern-Entscheid: RED ist KEINE „ComfyUI-App", sondern hat eine
+  **MediaEngine-Abstraktion** (`apps/ai/mediastudio/services/MediaEngine.ts` —
+  Engine austauschbar: Forge/A1111 später, UI bleibt); ComfyUI läuft als
+  **Sidecar** beim Nutzer (Katalog-Eintrag `comfyui`, GPL-3.0 → NIE Code
+  kopieren, nur offizielle API: /prompt /history /queue /interrupt /view
+  /object_info /system_stats /upload/image /embeddings + WS /ws). Neuer Bereich
+  🎬 **RED Media Studio** (ai-Domäne, Tab `mediastudio` — Tab `studio` war
+  schon vergeben!): Generator (4 Graph-Builder txt2img/img2img/upscale/inpaint
+  SELBST gebaut in `data/comfyWorkflows.ts` + 12 Stil-Presets + LoRA-Kette),
+  Job-Queue (Poll 1,5 s + WS-Fortschritt best-effort, Abbrechen/Erneut/Cap 100,
+  überlebt Reload via `setzeVerfolgungFort`), Model-Manager+GPU-Monitor
+  (lesend), Prompt-Bibliothek, **eigene Workflows als API-JSON-Import** (deckt
+  Video/ControlNet/IP-Adapter ohne feste Builder), AI Director über
+  `ollamaEinzelAnfrage` (JSON+Reparatur, rein beratend). Bilder als Blob in
+  IndexedDB `redOsStudioMedia` (Metadaten in `redOs.mediaStudio`, additiv,
+  Datenpaket-tabu). Browser-Unmögliches ehrlich als Repo-Skripte:
+  `tools/comfyui/install.sh|.ps1` (CUDA/ROCm/MPS/CPU-Erkennung, idempotent) +
+  `supervisor.mjs` (Watchdog: Health-Poll, Auto-Restart mit Backoff, Tageslogs,
+  startet mit `--enable-cors-header` — OHNE den blockt der Browser!). Tests:
+  7 Vitest (Graph-Builder/Import-Validierung/Presets) + E2E
+  `tools/e2e/test-mediastudio.mjs` 18/18 gegen Mock-ComfyUI (echter
+  Durchlauf bis zum blob:-Bild) + Smoke 39 Tabs grün; sw v158. ⚠️ Muster:
+  Mock-Sidecar-Server im E2E braucht CORS-Header + OPTIONS-Preflight, sonst
+  scheitert `sidecarFetch` still.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
