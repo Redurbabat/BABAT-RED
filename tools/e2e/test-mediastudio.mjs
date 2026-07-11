@@ -130,6 +130,7 @@ async function main() {
   await pg.waitForTimeout(600);
   check(await pg.locator('[data-start="1"]').isVisible(), "Generator sichtbar");
   check(await pg.locator('[data-modell="1"] option[value="mock-sd15.safetensors"]').count() === 1, "Model Manager: Checkpoints aus /object_info geladen");
+  check(await pg.locator('[data-enhance="1"]').count() === 1, "KI-Prompt-Verbessern-Button verdrahtet");
   await pg.locator("button", { hasText: "👤 Portrait" }).first().click();
   const promptWert = await pg.locator("textarea").first().inputValue();
   check(promptWert.includes("portrait photo"), "Stil-Preset füllt den Prompt");
@@ -216,6 +217,17 @@ async function main() {
   await pg.locator('[data-retry="1"]').first().click();
   await pg.waitForTimeout(800);
   check(empfangen.prompts.length === vorRetry + 1, "Wiederholen reiht den Job neu ein");
+
+  // 4f) Storyboard-Batch (Welle 4): 3 Zeilen → 3 Jobs mit verschiedenen Prompts
+  await pg.locator("button", { hasText: "🎬 Storyboard" }).click();
+  await pg.waitForTimeout(500);
+  await pg.locator('[data-scenes="1"]').fill("a hero overlooks a ruined city\nclose up of determined eyes\nwide landscape at sunrise");
+  const vorSb = empfangen.prompts.length;
+  await pg.locator('[data-batchstart="1"]').click();
+  await pg.waitForTimeout(1200);
+  check(empfangen.prompts.length === vorSb + 3, `Storyboard reihte 3 Szenen ein (${empfangen.prompts.length - vorSb})`);
+  const sbPrompts = empfangen.prompts.slice(vorSb).map((p) => JSON.stringify(p.prompt));
+  check(sbPrompts.some((x) => x.includes("ruined city")) && sbPrompts.some((x) => x.includes("sunrise")), "Storyboard-Zeilen wurden zu eigenen Prompts");
 
   // 5) System-Tab: GPU/Version aus /system_stats
   await pg.locator("button", { hasText: "🖥 Modelle & GPU" }).click();

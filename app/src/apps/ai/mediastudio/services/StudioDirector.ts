@@ -65,6 +65,22 @@ function ziehJson(text: string): DirectorVorschlag | null {
   }
 }
 
+/** Groben Prompt zu einem dichten englischen SD-Prompt ausbauen (über kiChat).
+ * Gibt bei Fehlern eine verständliche Meldung. Rein additiv — der Nutzer sieht
+ * das Ergebnis im Feld und kann es überschreiben. */
+export async function verbesserePrompt(db: DB, roh: string): Promise<string> {
+  const sys = [
+    "Du verbesserst Prompts für Stable-Diffusion-Bildgeneratoren.",
+    "Nimm die (evtl. deutsche, grobe) Eingabe und gib EINEN dichten, englischen Prompt zurück:",
+    "konkretes Motiv, Stil, Licht, Kamera/Objektiv, Stimmung, Qualitätsbegriffe.",
+    "Antworte NUR mit dem Prompt-Text — keine Anführungszeichen, keine Erklärung, keine Zeilenumbrüche.",
+  ].join("\n");
+  const antwort = await ollamaEinzelAnfrage(db, sys, roh);
+  const sauber = antwort.replace(/```/g, "").replace(/^["'\s]+|["'\s]+$/g, "").split("\n")[0].trim();
+  if (!sauber) throw new Error("Die KI hat keinen Prompt geliefert — bitte nochmal versuchen.");
+  return sauber;
+}
+
 /** Ziel → Vorschlag. Wirft mit verständlicher Meldung, wenn keine KI erreichbar ist. */
 export async function direktorVorschlag(db: DB, ziel: string, checkpoints: string[]): Promise<DirectorVorschlag> {
   const sys = systemPrompt(checkpoints);

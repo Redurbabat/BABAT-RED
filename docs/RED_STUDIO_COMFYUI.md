@@ -50,9 +50,9 @@ Warum so — und nicht anders:
 | Dateiverwaltung (Prompts, Seeds, Workflow, Bilder, Metadaten) | ✅ jeder Job speichert Prompt/Negativ/Seed/Steps/CFG/Größe/Modell/LoRA/Sampler/Dauer; Bilder als PNG-Download. |
 | Suche | ✅ Prompt-Bibliothek durchsuchbar; Verlauf zeigt alle Metadaten. |
 | Prompt-Bibliothek (speichern, Favoriten, Tags) | ✅ `redOs.mediaStudio.prompts`. |
-| AI Director (Workflow/Modell/Auflösung/CFG/Steps automatisch) | ✅ `StudioDirector.ts` über den EINEN `kiChat`-Choke-Point (Ops-Trace greift), JSON mit Reparatur-Runde; rein beratend — Start bleibt beim Nutzer. |
+| AI Director (Workflow/Modell/Auflösung/CFG/Steps automatisch) | ✅ `StudioDirector.ts` über den EINEN `kiChat`-Choke-Point (Ops-Trace greift), JSON mit Reparatur-Runde; rein beratend — Start bleibt beim Nutzer. **✨ Prompt-Verbesserer** (`verbesserePrompt`) baut einen groben/deutschen Prompt zu einem dichten englischen SD-Prompt aus. |
 | Automation (Ordner überwachen, Zeitpläne, Webhooks, API) | 🔮 Zukunft: RED hat `AutomationService`/Conductor als Andockpunkte; Ordner-Watch ist browser-unmöglich (→ Supervisor-Erweiterung). |
-| Creator Studio / Movie Studio | Teilweise: die Format-Presets (Thumbnail/Instagram/Poster/Storyboard) decken die Bild-Seite; Video-Pipeline = Zukunft (siehe Video). RED hat bereits `ai/creator` für Content-Planung. |
+| Creator Studio / Movie Studio | ✅ Bild-Seite: 🎬 **Storyboard/Serien-Batch** (eine Szene pro Zeile → je ein Job, gemeinsamer Stil/Preset/Zusatz — für Storyboards, Film-Frames, Produktserien, Social-Batches) + Format-Presets (Thumbnail/Instagram/Poster/Storyboard). Video-Pipeline = Zukunft (siehe Video). RED hat zusätzlich `ai/creator` für Content-Planung. |
 | REST API / WebSocket / Streaming | Nicht nötig als Eigenbau: die ComfyUI-API **ist** die API; RED konsumiert sie inkl. WS-Live-Progress. RED selbst betreibt keine Server (Local-First-Boden). |
 | Sicherheit (Sandbox, Keys, Rate Limits, Logs) | ✅ Sidecar-Gateway: Kill-Switch, optionales Token, Audit-Log (Cap 50), nur 127.0.0.1 gebunden; CORS auf Wunsch per `--origin` auf die RED-URL beschränkt. `redOs` = Datenpaket-tabu. |
 | Performance (Caching, Lazy, Async, Multi-GPU-Vorbereitung) | ✅ Modul lazy geladen; ComfyUI cached Modelle selbst; Multi-GPU zeigt `/system_stats` bereits als Geräteliste. |

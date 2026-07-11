@@ -974,6 +974,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `ControlNetApplyAdvanced`, gated auf vorhandenes ControlNet-Modell; Depth/Pose
   = eigene Workflows), **Prompt-Wildcards** `{a|b|c}` (`expandiereWildcards`,
   pro Job aufgelöst → echte Variationen). 16 Vitest + E2E 31/31; sw v160.
+  **Welle 4** (Movie Studio + KI): 🎬 **Storyboard/Serien-Batch**-Tab (eine
+  Szene pro Zeile → je ein Job mit gemeinsamem Stil/Preset/Zusatz; Film-Frames/
+  Produktserien/Social-Batches) + ✨ **KI-Prompt-Verbesserer** im Generator
+  (`verbesserePrompt` über kiChat baut groben/deutschen Prompt zu dichtem
+  englischen SD-Prompt aus). E2E 34/34 (Storyboard 3 Zeilen→3 Jobs voll
+  getestet; KI-Enhancer per Verdrahtung, externe KI = Regel 5); sw v161.
 
 ## graphify
 

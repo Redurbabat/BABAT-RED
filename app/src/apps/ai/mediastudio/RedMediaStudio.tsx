@@ -7,6 +7,7 @@ import { setzeVerfolgungFort } from "./services/StudioService";
 import type { StudioJob } from "../../../database/schema";
 import { StudioUebersicht } from "./components/StudioUebersicht";
 import { StudioGenerator } from "./components/StudioGenerator";
+import { StudioStoryboard } from "./components/StudioStoryboard";
 import { StudioJobs } from "./components/StudioJobs";
 import { StudioGalerie } from "./components/StudioGalerie";
 import { StudioSystem } from "./components/StudioSystem";
@@ -20,7 +21,7 @@ import { StudioPrompts } from "./components/StudioPrompts";
  * ============================================================ */
 
 const AKZENT = "#e879f9";
-type StudioTab = "uebersicht" | "generator" | "jobs" | "galerie" | "system" | "prompts";
+type StudioTab = "uebersicht" | "generator" | "storyboard" | "jobs" | "galerie" | "system" | "prompts";
 
 export function RedMediaStudio({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db] = useDB();
@@ -43,6 +44,7 @@ export function RedMediaStudio({ showToast, onNavigate }: { showToast: (m: strin
   const TABS: { id: StudioTab; label: string }[] = [
     { id: "uebersicht", label: "📊 Übersicht" },
     { id: "generator", label: "🎨 Generator" },
+    { id: "storyboard", label: "🎬 Storyboard" },
     { id: "jobs", label: "📋 Warteschlange & Verlauf" },
     { id: "galerie", label: "🖼 Galerie" },
     { id: "system", label: "🖥 Modelle & GPU" },
@@ -82,6 +84,7 @@ export function RedMediaStudio({ showToast, onNavigate }: { showToast: (m: strin
             </div>
             {tab === "uebersicht" && <StudioUebersicht showToast={showToast} aufGenerator={() => setTab("generator")} />}
             {tab === "generator" && <StudioGenerator showToast={showToast} vorlage={vorlage} vorlageVerbraucht={() => setVorlage(null)} zurQueue={() => setTab("jobs")} />}
+            {tab === "storyboard" && <StudioStoryboard showToast={showToast} zurQueue={() => setTab("jobs")} />}
             {tab === "jobs" && <StudioJobs showToast={showToast} onErneut={erneut} />}
             {tab === "galerie" && <StudioGalerie showToast={showToast} />}
             {tab === "system" && <StudioSystem />}

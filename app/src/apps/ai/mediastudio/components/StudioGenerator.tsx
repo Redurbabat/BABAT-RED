@@ -4,7 +4,7 @@ import { dbStore } from "../../../../database/store";
 import type { StudioJob } from "../../../../database/schema";
 import { aktiveEngine, type EngineModelle } from "../services/MediaEngine";
 import { starteGenerierung, starteVariationen, zufallsSeed, leseStudio, setzeStudioDefaults, addStudioPrompt } from "../services/StudioService";
-import { direktorVorschlag } from "../services/StudioDirector";
+import { direktorVorschlag, verbesserePrompt } from "../services/StudioDirector";
 import { WORKFLOWS, workflowInfo } from "../data/comfyWorkflows";
 import { STIL_PRESETS, stilPreset, presetPrompt } from "../data/stilPresets";
 
@@ -48,6 +48,7 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
   const [ziel, setZiel] = useState("");
   const [busy, setBusy] = useState(false);
   const [direktorBusy, setDirektorBusy] = useState(false);
+  const [enhanceBusy, setEnhanceBusy] = useState(false);
   const [hinweis, setHinweis] = useState("");
 
   useEffect(() => {
@@ -103,6 +104,19 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
       setHinweis(`⚠️ ${e instanceof Error ? e.message : "Director-Fehler"}`);
     } finally {
       setDirektorBusy(false);
+    }
+  };
+
+  const verbessern = async () => {
+    if (!prompt.trim()) return;
+    setEnhanceBusy(true); setHinweis("");
+    try {
+      setPrompt(await verbesserePrompt(dbStore.getSnapshot(), prompt.trim()));
+      setHinweis("✨ Prompt verbessert — prüfen & starten.");
+    } catch (e) {
+      setHinweis(`⚠️ ${e instanceof Error ? e.message : "Fehler"}`);
+    } finally {
+      setEnhanceBusy(false);
     }
   };
 
@@ -184,7 +198,11 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
             <label style={FELD}>Motiv (füllt das Preset)
               <input value={motiv} onChange={(e) => { setMotiv(e.target.value); const p = stilPreset(preset); if (p) setPrompt(presetPrompt(p, e.target.value)); }} placeholder="z. B. ein roter Oldtimer im Regen" />
             </label>
-            <label style={FELD}>Prompt <span style={{ opacity: 0.5, fontWeight: 400 }}>· Wildcards: {"{rot|grün|blau}"} = je Bild eine zufällige Option</span>
+            <label style={FELD}>
+              <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                Prompt <span style={{ opacity: 0.5, fontWeight: 400 }}>· Wildcards: {"{rot|grün|blau}"} = je Bild eine zufällige Option</span>
+                <button type="button" className="wow-chip" style={{ fontSize: 10.5, marginLeft: "auto" }} onClick={verbessern} disabled={enhanceBusy || !prompt.trim()} data-enhance="1">{enhanceBusy ? "✨ …" : "✨ KI verbessern"}</button>
+              </span>
               <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} placeholder="Englischer Prompt — oder Preset + Motiv nutzen" />
             </label>
             <label style={FELD}>Negativ-Prompt
