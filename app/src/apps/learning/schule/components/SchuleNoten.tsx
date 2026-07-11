@@ -185,7 +185,14 @@ export function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast:
       showToast("Note muss zwischen 1 und 6 liegen.");
       return;
     }
-    update(addNote(fach.id, v, parseFloat(gewichtung) || 1, titel, datum));
+    // Gewichtung muss positiv sein — eine negative Zahl würde den gewichteten
+    // Schnitt verzerren (|| 1 fängt nur 0/NaN, nicht negativ).
+    const g = parseFloat(gewichtung);
+    if (!isNaN(g) && g < 0) {
+      showToast("Gewichtung darf nicht negativ sein.");
+      return;
+    }
+    update(addNote(fach.id, v, g > 0 ? g : 1, titel, datum));
     setWert("");
     setTitel("");
   }
@@ -206,7 +213,7 @@ export function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast:
         <h4 style={{ marginTop: 0 }}>Note eintragen</h4>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input type="number" step="0.1" min="1" max="6" placeholder="Note" value={wert} onChange={(e) => setWert(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") handleAddNote(); }} style={{ width: 80 }} aria-label="Note (1–6)" />
-          <input type="number" step="0.1" placeholder="Gewichtung" value={gewichtung} onChange={(e) => setGewichtung(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") handleAddNote(); }} style={{ width: 100 }} aria-label="Gewichtung" />
+          <input type="number" step="0.1" min="0" placeholder="Gewichtung" value={gewichtung} onChange={(e) => setGewichtung(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") handleAddNote(); }} style={{ width: 100 }} aria-label="Gewichtung" />
           <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") handleAddNote(); }} aria-label="Titel" />
           <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Datum" />
           <button onClick={handleAddNote}>＋ Eintragen</button>
