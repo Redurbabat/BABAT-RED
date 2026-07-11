@@ -3,6 +3,7 @@ import { GesundheitWoche } from "./GesundheitWoche";
 import { SymptomTagebuch } from "./SymptomTagebuch";
 import { ArztTermineKarte } from "./ArztTermineKarte";
 import { DehnpausenTimer } from "./DehnpausenTimer";
+import { SchlafScoreKorrelation } from "./SchlafScoreKorrelation";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import {
@@ -348,6 +349,8 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         <ArztTermineKarte showToast={showToast} />
         <DehnpausenTimer />
       </div>
+
+      <SchlafScoreKorrelation db={db} />
 
       <GesundheitWoche db={db} />
     </div>

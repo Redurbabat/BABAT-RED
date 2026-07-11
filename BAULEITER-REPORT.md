@@ -122,6 +122,58 @@ schon vollständig live. Nichts zu tun.
 
 ---
 
+## Schritt 7 — Gesamt-Branch-Survey („schau alle Branchen ob noch etwas gibt")
+
+Methode: für **alle ~200 Remote-Branches** die netto-neuen Quelldateien
+(`app/src/**/*.ts(x)`, `js/**/*.js`) gegen den aktuellen `main`-Dateibestand
+verglichen (nicht Commit-Ahead, sondern echter Datei-Inhalt).
+
+**Befund:**
+- **~180 Branches** sind entweder schon in `main` gemergt ODER veralteter
+  Vor-Umbau-Code mit `app/src/features/`-Altpfaden (die Struktur heißt heute
+  `app/src/apps/<domäne>/`). Ihre „neuen" Dateien sind in Wahrheit die
+  gelöschten Alt-Versionen → ein Merge würde Live-Inhalt zurücksetzen. **Nicht
+  angefasst.**
+- Echte, in `main` fehlende Module (0-Treffer-geprüft) stecken in **3 Branch-
+  Familien**: `team/apps` (23 Module), `night-shift-1` (8 Atlas-Dateien),
+  `claude/lexis-wire-batch2` (9 Lexis-Dateien).
+
+### ✅ Integriert aus `team/apps` (5 Wellen, alle additiv, tsc/oxlint/build/smoke/Playwright grün)
+| Welle | Modul | Verdrahtung |
+|---|---|---|
+| 1 | 🤒 Symptom-Tagebuch · 🩺 Arzttermine · 🧘 Dehnpausen-Timer | Schema `SymptomEintrag`/`ArztTermin` + Panels in GesundheitView |
+| 2 | 🗂 **RED Board** (Kanban, eigener Tab) | Schema `BoardKarte` + `redOs.projektBoard` + 6-Punkt-Tab |
+| 3 | ✅ Survival-Checklisten · 🔧 Auto-Service-Zeitachse | in RedSurvival / AutoView |
+| 4 | 💵 Bargeld-Zähler · 📅 Jahres-Poster | in FinanzenView / RedErfolge |
+| 5 | 😴 Schlaf-Score-Korrelation | in GesundheitView |
+
+### 🚫 Aus `team/apps` bewusst NICHT integriert (mit Grund)
+- **Medikamente / Blutdruck-Verlauf**: `main` hat eigene Versionen (500er #280) →
+  wäre Doppel.
+- **MissionenExtras** (XP-Herkunft/Quartals-Saison): braucht 7 Funktionen aus
+  team/apps' **divergiertem** MissionService (Belohnungs-/Saison-Subsystem) →
+  Regressionsrisiko.
+- **BaustelleMaterial · IceKarte**: brauchen neue Service-Funktionen
+  (`BaustelleService.material`, `NotfallService.setzeNotfallInfo`) + Schema —
+  machbar, aber eigene kleine Wellen nötig.
+- **InvestitionenPanel · ReiseWetter · DashboardAlltagWidgets**: machbar, aber je
+  eigene Verdrahtung (Investitionen-Service / externe Wetter-API + `live`-Flag /
+  Widget-Registry).
+
+### ⏳ Noch offen (auf Wunsch, je eigene Welle)
+- **`night-shift-1` — 8 Atlas-Dateien** (Länder-Statistik, Zeit-Quiz, Ländergrenzen,
+  Hauptstadt-Wetter, Sonnenstand): hängen an `WeltService`-Funktionen — erst
+  Kompatibilität mit `main`s Atlas prüfen.
+- **`claude/lexis-wire-batch2` — 9 Lexis-Dateien** (Kollokationen, Lernpfad,
+  Sammlungen, Sprech-Übung, Ziele): brauchen Schema + Kompatibilität mit `main`s
+  Lexis-Service.
+- **`redai/welle38`**: Vitest-Testdateien → braucht die vitest-Dependency
+  (eigener Entscheid).
+- Rest team/apps (Baustelle-Material, ICE-Karte, Investitionen, Reise-Wetter,
+  Alltag-Widgets).
+
+---
+
 ## ⛔ Betreiber-Entscheidung (bitte du)
 
 **Live-Gang:** Der Integrationsstand liegt auf `claude/babat-worktree-setup-ra5u4v`
