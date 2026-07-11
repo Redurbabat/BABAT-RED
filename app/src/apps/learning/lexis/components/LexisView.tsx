@@ -32,6 +32,7 @@ import { LexisReader } from "./LexisReader";
 import { LexisStatsPanel } from "./LexisStatsPanel";
 import { LexisPruefung } from "./LexisPruefung";
 import { LexisAudio } from "./LexisAudio";
+import { langCode } from "../services/AudioService";
 import { WissensKarte } from "./WissensKarte";
 /* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
 const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
@@ -128,6 +129,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
   const istKurmanci = lexis.aktiv === "kurmanci";
   // 🇹🇷 Türkisch hat ein eigenes Basis-Lexikon (TR→DE) — gleiche Zwei-Schichten-UI
   const istTuerkisch = lexis.aktiv === "tr";
+  const aktivLang = langCode(lexis.aktiv); // A11y: Wortliste in der Lernsprache auszeichnen
   const basisRichtung: LexikonRichtung = istTuerkisch ? "tr" : richtung;
   const plan = heutePlan(db);
   const themen = [...new Set(woerter.map((w) => w.thema))];
@@ -481,7 +483,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
                   onClick={() => setGewaehlt(w)}
                   style={{ padding: "10px 14px", textAlign: "left", cursor: "pointer", display: "flex", gap: 10, alignItems: "center" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <strong>{w.emoji ? w.emoji + " " : ""}{w.wort}</strong>
+                    <strong>{w.emoji ? w.emoji + " " : ""}<span lang={aktivLang}>{w.wort}</span></strong>
                     <span style={{ opacity: 0.65 }}> — {w.uebers}</span>
                   </div>
                   {/* 🗣 LX-065: Soranî-Variante direkt in der Liste */}

@@ -79,7 +79,7 @@ export function BasisTreffer({ suche, richtung, onWaehle }: {
           style={{ padding: "8px 12px", textAlign: "left", cursor: "pointer", display: "flex", gap: 8, alignItems: "center" }}>
           <span style={{ fontSize: 12, opacity: 0.5 }}>📚</span>
           <div style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            <strong>{e.gen ? `${GEN_LABEL[e.gen] ?? ""} ` : ""}{e.w}</strong>
+            <strong>{e.gen ? `${GEN_LABEL[e.gen] ?? ""} ` : ""}<span lang={richtung}>{e.w}</span></strong>
             <span style={{ opacity: 0.65 }}> — {e.ue.slice(0, 3).join(", ") || (e.en ? `(en) ${e.en.slice(0, 2).join(", ")}` : "")}</span>
           </div>
           {/* 📊 LX-067: Häufigkeits-Chip — nur für wirklich häufige Wörter (Top 3000) */}
@@ -145,7 +145,7 @@ export function BasisWortSeite({ eintrag, richtung, onZurueck, onGelernt, onWaeh
       <div style={{ display: "flex", gap: 10, alignItems: "flex-start", flexWrap: "wrap" }}>
         <div style={{ flex: 1, minWidth: 200 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <h2 style={{ margin: 0 }}>{eintrag.gen ? `${GEN_LABEL[eintrag.gen] ?? ""} ` : ""}{eintrag.w}</h2>
+            <h2 style={{ margin: 0 }}>{eintrag.gen ? `${GEN_LABEL[eintrag.gen] ?? ""} ` : ""}<span lang={richtung}>{eintrag.w}</span></h2>
             {eintrag.niveau && <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(245,158,11,0.16)", color: "#f59e0b" }}>{eintrag.niveau}</span>}
             <span style={{ fontSize: 12, opacity: 0.6 }}>
               📚 Basis-Lexikon{eintrag.art ? ` · ${eintrag.art}` : ""}{eintrag.thema ? ` · ${eintrag.thema}` : ""}
