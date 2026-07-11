@@ -14,11 +14,32 @@ Die zentrale Design-Palette ist **WCAG-2.1-AA-konform**:
 | Sekundärtext `muted-c` auf `bg` | 6.02:1 | ✅ AA |
 | Sekundärtext `muted-c` auf `panel` | 5.61:1 | ✅ AA |
 | Sekundärtext `muted-c` auf `panel-2` | 5.17:1 | ✅ AA |
+| Tertiärtext `muted-2` auf `bg` | 5.36:1 | ✅ AA |
+| Tertiärtext `muted-2` auf `panel` | 5.00:1 | ✅ AA |
+| Tertiärtext `muted-2` auf `panel-2` | 4.60:1 | ✅ AA |
 | Akzent `accent-c` als **kleiner** Text auf `bg` | 4.16:1 | ⚠️ nur große Schrift |
 
-Der Wächter erzwingt die ersten vier (Pflicht) und meldet das Akzent-Paar nur als
-Hinweis — Akzentfarbe wird fast ausschließlich großflächig oder auf Buttons mit
-eigener Fläche eingesetzt, nicht als kleiner Fließtext.
+Der Wächter erzwingt die Pflicht-Paare (Primär/Sekundär/Tertiär auf allen drei
+Flächen) und meldet das Akzent-Paar nur als Hinweis — Akzentfarbe wird fast
+ausschließlich großflächig oder auf Buttons mit eigener Fläche eingesetzt, nicht
+als kleiner Fließtext.
+
+## Neu: `--muted-2` — accessible Tertiär-Stufe (Adoptionspfad)
+
+`--muted-2: #82868e` (+ Utility-Klasse `.muted-2`) ist jetzt in `:root`. Sie ist
+**dimmer als `muted-c`, bleibt aber auf allen drei Standard-Flächen AA** (bg 5.4 ·
+panel 5.0 · panel-2 4.6) — der Wächter garantiert das. Damit gibt es endlich die
+richtige Stufe für „tertiären", bewusst zurückgenommenen Text.
+
+**Adoption (schrittweise, wo Text sonst per `opacity` gedimmt würde):**
+```
+- <span style={{ opacity: 0.6 }}>…</span>        // fällt auf ~2.8:1
++ <span className="muted-2">…</span>              // 4.6–5.4:1, sichtbar dim
+```
+Bewusst NICHT als Massen-Sweep umgesetzt (Hunderte Inline-`opacity`, viele auf
+Deko/Icons wo Kontrast irrelevant ist) — die Migration echter Textstellen ist eine
+Design-Owner-Entscheidung. Das Token + der Wächter stellen die accessible Grundlage
+bereit; die Umstellung kann inkrementell und geprüft erfolgen.
 
 ## Watch-Items (bewusst NICHT blanket-gefixt)
 
@@ -27,9 +48,9 @@ eigener Fläche eingesetzt, nicht als kleiner Fließtext.
    (unter AA). Ein pauschales Anheben aller Inline-`opacity`-Stellen (Hunderte,
    quer durch alle Domänen, teils auf Deko/Icons wo Kontrast irrelevant ist) würde
    die bewusst „ruhige, minimale" Design-Hierarchie verändern — das ist eine
-   Design-Owner-Entscheidung, kein stiller Umbau. Empfohlene saubere Richtung:
-   für echten Text nicht per `opacity` dimmen, sondern eine dedizierte, AA-geprüfte
-   Token-Stufe (z. B. `--muted-2`) einführen und schrittweise migrieren.
+   Design-Owner-Entscheidung, kein stiller Umbau. Der saubere Weg steht jetzt
+   bereit: die AA-geprüfte Stufe **`--muted-2`** (siehe unten) statt `opacity`
+   verwenden. Migration echter Textstellen schrittweise/geprüft.
 2. **`accent-c` als kleiner Text (4.16:1).** Wo Akzentfarbe doch als kleiner
    Fließtext/Link auftaucht, knapp unter AA. Punktuell prüfen; Token nicht global
    ändern (Markenfarbe).

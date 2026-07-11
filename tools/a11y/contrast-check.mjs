@@ -32,7 +32,7 @@ const tok = (name) => rootBlock.match(new RegExp(`--${name}\\s*:\\s*(#[0-9a-fA-F
 
 const T = {
   bg: tok("bg"), panel: tok("panel"), "panel-2": tok("panel-2"),
-  "text-c": tok("text-c"), "muted-c": tok("muted-c"), "accent-c": tok("accent-c"),
+  "text-c": tok("text-c"), "muted-c": tok("muted-c"), "muted-2": tok("muted-2"), "accent-c": tok("accent-c"),
 };
 
 const hex = (h) => {
@@ -53,6 +53,9 @@ const PAARE = [
   ["Sekundärtext auf bg", "muted-c", "bg", true],
   ["Sekundärtext auf panel", "muted-c", "panel", true],
   ["Sekundärtext auf panel-2", "muted-c", "panel-2", true],
+  ["Tertiärtext (muted-2) auf bg", "muted-2", "bg", true],
+  ["Tertiärtext (muted-2) auf panel", "muted-2", "panel", true],
+  ["Tertiärtext (muted-2) auf panel-2", "muted-2", "panel-2", true],
   ["Akzent als kleiner Text auf bg", "accent-c", "bg", false],
 ];
 const AA = 4.5;

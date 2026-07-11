@@ -26,6 +26,11 @@
   --border-c: rgba(255, 255, 255, 0.08);
   --text-c: #e6e7eb;
   --muted-c: #8a8f98;
+  /* a11y: dimmere Sekundär-Stufe für „tertiären" Text, die aber WCAG AA bleibt
+   * (bg 5.4:1 · panel 5.0:1 · panel-2 4.6:1). Ersetzt schrittweise das Dimmen
+   * per opacity:0.5/0.6 auf muted-Text (das fällt auf ~2.3-2.8:1, unter AA).
+   * Nutzung: color:var(--muted-2) bzw. class="muted-2" statt opacity auf Text. */
+  --muted-2: #82868e;
   --accent-c: #5e6ad2;
   --red-deep-space: #050609;
   --red-graphite: #11141a;
@@ -2795,6 +2800,10 @@ button, .wow-chip, .wow-btn, .red-section-item, a[role="button"], [data-e2e] {
     font-size: 16px;
   }
 }
+
+/* a11y: Utility für tertiären Text — dim, aber WCAG-AA-konform (siehe --muted-2).
+ * Bewusst statt `opacity` auf muted-Text verwenden. */
+.muted-2 { color: var(--muted-2); }
 
 /* neu #44: der programmatische Fokus-Ziel (Hauptinhalt) zeigt keinen Ring —
  * er ist tabIndex=-1 (nur per Skript fokussiert, nicht per Tab erreichbar). */
