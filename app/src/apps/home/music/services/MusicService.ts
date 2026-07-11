@@ -94,3 +94,25 @@ export function loescheVogelFund(zeit: string) {
     m.vogelFunde = (m.vogelFunde ?? []).filter((f) => f.zeit !== zeit);
   };
 }
+
+/** K18 #435/#325: Hördaten löschen (Verlauf + Zähler) — Nutzer-Kontrolle. */
+export function loescheHoerdaten() {
+  return (db: DB) => {
+    const m = musicState(db);
+    m.hoerVerlauf = [];
+    m.klangVerlauf = [];
+    m.klangNutzung = {};
+    m.fokusMinuten = {};
+  };
+}
+
+/** K13 #310: Quellen-Split aus Verlauf + Klang-Starts (rein abgeleitet). */
+export function quellenSplit(db: DB): { lokal: number; youtube: number; klangwelten: number } {
+  const m = leseMusic(db);
+  const v = m.hoerVerlauf ?? [];
+  return {
+    lokal: v.filter((x) => x.quelle === "lokal").length,
+    youtube: v.filter((x) => x.quelle === "youtube").length,
+    klangwelten: Object.values(m.klangNutzung ?? {}).reduce((s, n) => s + n, 0),
+  };
+}

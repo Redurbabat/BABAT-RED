@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { leseMusic, setzeLautstaerkeDb, setzeKlangDb, setzeAutoPauseKarten, setzeNachtLeiser, nachtFaktor } from "./services/MusicService";
+import { leseMusic, setzeLautstaerkeDb, setzeKlangDb, setzeAutoPauseKarten, setzeNachtLeiser, nachtFaktor, quellenSplit } from "./services/MusicService";
+import { playerStatus, playerPause, playerWeiter } from "./services/PlayerEngine";
 import {
   KLANGWELTEN, spiele, pausiere, weiter, stoppe, setzeSleep, setzeLautstaerke, starteZyklus,
   subscribe, type SoundStatus, type KlangId,
@@ -16,15 +17,17 @@ import { LokalPanel } from "./components/LokalPanel";
 import { YouTubePanel } from "./components/YouTubePanel";
 import { TelegramPanel } from "./components/TelegramPanel";
 import { AudioKiPanel } from "./components/AudioKiPanel";
+import { GrenzenPanel } from "./components/GrenzenPanel";
 
 /** MEGA-500: Bereichs-Tabs im Musik-Modul (view-intern, kein Router-Tab). */
-type MusikBereich = "klang" | "player" | "youtube" | "audioki" | "telegram";
+type MusikBereich = "klang" | "player" | "youtube" | "audioki" | "telegram" | "grenzen";
 const BEREICHE: { id: MusikBereich; label: string }[] = [
   { id: "klang", label: "🎧 Klangwelten" },
   { id: "player", label: "📚 Player & Bibliothek" },
   { id: "youtube", label: "▶ YouTube" },
   { id: "audioki", label: "🐦 Audio-KI" },
   { id: "telegram", label: "🤖 Telegram" },
+  { id: "grenzen", label: "ℹ️ Grenzen" },
 ];
 
 const AKZENT = "#1ed760"; // eigenes RED-Grün (nahe Spotify, aber eigenständig)
@@ -58,9 +61,17 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
       const t = e.target as HTMLElement | null;
       if (t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
       const st = s;
-      if (!st?.klang) return;
-      e.preventDefault();
-      if (st.spielt) pausiere(); else weiter();
+      if (st?.klang) {
+        e.preventDefault();
+        if (st.spielt) pausiere(); else weiter();
+        return;
+      }
+      // K1 #17: Space steuert auch den Titel-Player (wenn keine Klangwelt läuft)
+      const p = playerStatus();
+      if (p.index >= 0) {
+        e.preventDefault();
+        if (p.spielt) playerPause(); else playerWeiter();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -155,6 +166,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
         {bereich === "youtube" && <YouTubePanel akzent={akzent} showToast={showToast} />}
         {bereich === "telegram" && <TelegramPanel akzent={akzent} showToast={showToast} />}
         {bereich === "audioki" && <AudioKiPanel akzent={akzent} showToast={showToast} />}
+        {bereich === "grenzen" && <GrenzenPanel showToast={showToast} />}
 
         {bereich === "klang" && <>
         {/* 🎧 Klangwelten (#43) — spielen JETZT, ohne Keys */}
@@ -283,6 +295,12 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
                   🏆 Bester Tag: {analyse.besterTag.minuten} Min
                 </span>
               )}
+              {/* K13 #310: Quellen-Split (rein abgeleitet) */}
+              {(() => { const q = quellenSplit(db); const ges = q.lokal + q.youtube + q.klangwelten; return ges > 0 ? (
+                <span className="wow-chip" style={{ fontSize: 11 }} data-e2e="quellen-split" title="Aus welchen Quellen du hörst">
+                  📊 🎧{q.klangwelten} · 📚{q.lokal} · ▶{q.youtube}
+                </span>
+              ) : null; })()}
             </div>
             {verlauf.length > 0 && (
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>

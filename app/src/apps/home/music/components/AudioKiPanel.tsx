@@ -35,7 +35,10 @@ export function AudioKiPanel({ akzent, showToast }: { akzent: string; showToast:
 
   useEffect(() => subscribe((s) => setMikro(s.mikro)), []);
   // Mikro + Aufnahme beim Modul-Verlassen sicher beenden.
-  useEffect(() => () => { recRef.current?.state === "recording" && recRef.current.stop(); mikrofonAus(); }, []);
+  useEffect(() => () => {
+    if (recRef.current?.state === "recording") recRef.current.stop();
+    mikrofonAus();
+  }, []);
 
   // Analyse-Loop: Merkmale sammeln → klassifizieren + Spektrogramm zeichnen.
   useEffect(() => {
