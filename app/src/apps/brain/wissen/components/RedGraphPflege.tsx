@@ -10,7 +10,7 @@ import {
   aktivitaetJeTag,
   badgeCacheLeeren,
   baueVorschlaege, dashboardZahlen, dieseWoche, lehneVorschlagAb, luecken,
-  markiereImGraph, meistverlinkt, ungelinkteErwaehnungen, vorschlagAnnehmen,
+  markiereImGraph, meistverlinkt, toteLinks, ungelinkteErwaehnungen, verbindungsStatistik, vorschlagAnnehmen,
   wachsendeCluster, waisen, wiederkehrendeThemen, zuLangeIsoliert,
   type PflegeVorschlag,
 } from "../services/GraphPflegeService";
@@ -37,6 +37,8 @@ export function RedGraphPflege({ showToast, onNavigate }: {
   const lueckenN = luecken(db).map((l) => ({ tag: l.tag, info: `${l.notizen} Notizen · ${l.links} Links` }));
   const erwaehnungenN = ungelinkteErwaehnungen(db, 12);
   const aktivitaet = aktivitaetJeTag(db, 30); // #64: Notiz-Aktivität je Tag
+  const verbStats = verbindungsStatistik(db); // #65: Kennzahlen des Link-Netzes
+  const tote = toteLinks(db, 10); // #70: Ghost-Links (Ziele ohne Notiz)
 
   const imGraphZeigen = (ids: string[], label: string) => {
     if (!ids.length) { showToast("Nichts zu zeigen."); return; }
@@ -152,6 +154,28 @@ export function RedGraphPflege({ showToast, onNavigate }: {
         <FrageTag titel="📈 Wachsende Cluster" eintraege={clusterN} idsMitTag={idsMitTag} onGraph={imGraphZeigen} />
         <FrageTag titel="🧭 Lücken (dünn vernetzt)" eintraege={lueckenN} idsMitTag={idsMitTag} onGraph={imGraphZeigen} />
         <FrageErwaehnung eintraege={erwaehnungenN} onGraph={imGraphZeigen} />
+        {/* 🔢 #65 Verbindungs-Statistik + 👻 #70 tote Links */}
+        <Karte titel="🔢 Verbindungs-Statistik" anzahl={verbStats.linksGesamt}>
+          <div style={{ fontSize: 12.5, lineHeight: 1.7 }} data-e2e="verb-statistik">
+            <div>🔗 <b>{verbStats.linksGesamt}</b> Links gesamt · Ø <b>{verbStats.oJeNotiz}</b> je Notiz</div>
+            <div>🕸 <b>{verbStats.mitLinks}</b> von {verbStats.notizen} Notizen sind vernetzt</div>
+            <div style={{ color: verbStats.tote ? "#fbbf24" : "inherit" }}>👻 <b>{verbStats.tote}</b> tote Links (Ziel-Notiz fehlt)</div>
+          </div>
+        </Karte>
+        <Karte titel="👻 Tote Links (Ziel fehlt)" anzahl={tote.length}>
+          {tote.length === 0 ? <div style={{ fontSize: 12.5, color: "var(--muted-c)" }}>Keine toten Links — jedes [[Ziel]] existiert. 🎉</div> : (
+            <>
+              {tote.map((t, i) => (
+                <div key={i} style={{ fontSize: 12.5, lineHeight: 1.5 }} data-e2e="toter-link">
+                  <b>{t.notizTitel}</b> <span style={{ color: "var(--muted-c)" }}>→ [[{t.ziel}]] fehlt</span>
+                </div>
+              ))}
+              <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginTop: 6 }}>
+                💡 Ein Klick auf den [[Link]] in der Notiz legt die fehlende Notiz an — oder korrigiere den Titel.
+              </div>
+            </>
+          )}
+        </Karte>
       </div>
     </div>
   );

@@ -8,6 +8,16 @@
 
 ## Kurzfassung
 
+> **Batch (nur Branch): #49 Duplizieren · #65 Verbindungs-Statistik · #70 tote Links.**
+> 📑 **#49:** Duplizieren-Button im Notiz-Kopf — Kopie mit gleichem Inhalt/Ordner,
+> Titel „… (Kopie)", öffnet direkt im Editor. 🔢 **#65:** Karte in der Graph-Pflege —
+> Links gesamt, Ø je Notiz, vernetzte Notizen, tote Links. 👻 **#70:** Karte listet
+> [[Ziele]], zu denen keine Notiz existiert (dieselben wie die 👻-Ghost-Knoten im Graph),
+> mit Hinweis zum Anlegen/Korrigieren.
+> **Test:** `tools/e2e/test-batch14.mjs` 🟢 (⚠️ Lehre: Playwright-`hasText` ist
+> case-insensitiv — „Tote Links" traf auch „tote Links" in der Nachbar-Karte; Selektoren
+> mit eindeutigem Titel-Zusatz) · Smoke 38 Tabs grün · `sw.js` → **v155**.
+
 > **Batch (nur Branch): #63 Sprung-Historie · #17 Knoten-Icons.**
 > 🧭 **#63:** ◀/▶ im Wissen-Kopf — vor/zurück durch die zuletzt geöffneten Notizen
 > (Session-intern, max 20; erscheint erst, wenn es Historie gibt). 🔤 **#17:** Schalter

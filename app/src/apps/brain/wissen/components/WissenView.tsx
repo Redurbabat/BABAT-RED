@@ -443,6 +443,14 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
                   setBearbeiten(true);
                   showToast("📐 Neue Notiz aus Vorlage erstellt.");
                 }}
+                onDuplizieren={() => {
+                  // SYNAPSE #49: Kopie mit gleichem Inhalt/Ordner, eindeutiger Titel
+                  const { notiz, mutator } = neueNotiz(`${aktiv.titel} (Kopie)`, aktiv.ordner, aktiv.inhalt);
+                  update(mutator);
+                  setAktivId(notiz.id);
+                  setBearbeiten(true);
+                  showToast(`📑 „${aktiv.titel}" dupliziert.`);
+                }}
                 showToast={showToast}
                 onTag={(t) => { setTagFilter(t); setAktivId(null); }}
                 titelVorschlaege={titelNachRang}
@@ -501,7 +509,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 }
 
 function NotizEditor({ onNavigate,
-  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, showToast, onTag, titelVorschlaege, onMerge, onDailySprung,
+  notiz, alle, bearbeiten, setBearbeiten, onWikilink, onUpdate, onArchiv, onOpen, onAusVorlage, onDuplizieren, showToast, onTag, titelVorschlaege, onMerge, onDailySprung,
 }: {
   notiz: WissenNotiz;
   alle: WissenNotiz[];
@@ -512,6 +520,7 @@ function NotizEditor({ onNavigate,
   onArchiv: () => void;
   onOpen: (id: string) => void;
   onAusVorlage: () => void;
+  onDuplizieren: () => void;
   showToast: (m: string) => void;
   onNavigate?: (tab: TabId) => void;
   onTag?: (tag: string) => void;
@@ -632,6 +641,11 @@ function NotizEditor({ onNavigate,
               exportiereNotizMd(notiz);
               showToast("⬇️ Teilen nicht verfügbar — Notiz als .md exportiert.");
             }}>📤</button>
+        )}
+        {/* SYNAPSE #49: Notiz duplizieren */}
+        {!notiz.vorlage && (
+          <button onClick={onDuplizieren} aria-label="Notiz duplizieren" data-e2e="notiz-duplizieren"
+            title="Kopie dieser Notiz anlegen">📑</button>
         )}
         <button onClick={onArchiv} aria-label="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
       </div>

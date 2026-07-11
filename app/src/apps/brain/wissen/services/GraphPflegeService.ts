@@ -126,6 +126,44 @@ export function ungelinkteErwaehnungen(db: DB, max = 40): UngelinkteErwaehnung[]
   return out;
 }
 
+/* #70 Tote Links: [[Ziele]], zu denen es KEINE Notiz gibt (Ghost-Links) —
+ * dieselben erscheinen im Graph als 👻-Knoten. */
+export interface ToterLink { notizId: string; notizTitel: string; ziel: string }
+export function toteLinks(db: DB, max = 30): ToterLink[] {
+  const alle = echte(db);
+  const titelSet = new Set(alle.map((n) => n.titel.trim().toLowerCase()));
+  const out: ToterLink[] = [];
+  for (const n of alle) {
+    for (const l of parseWikilinks(n.inhalt)) {
+      if (!titelSet.has(l.trim().toLowerCase())) {
+        out.push({ notizId: n.id, notizTitel: n.titel, ziel: l });
+        if (out.length >= max) return out;
+      }
+    }
+  }
+  return out;
+}
+
+/** #65 Verbindungs-Statistik: Kennzahlen über das ganze Link-Netz (rein abgeleitet). */
+export function verbindungsStatistik(db: DB): {
+  notizen: number; linksGesamt: number; oJeNotiz: number; mitLinks: number; tote: number;
+} {
+  const alle = echte(db);
+  let linksGesamt = 0, mitLinks = 0;
+  for (const n of alle) {
+    const l = parseWikilinks(n.inhalt).length;
+    linksGesamt += l;
+    if (l > 0 || backlinks(alle, n.titel).length > 0) mitLinks++;
+  }
+  return {
+    notizen: alle.length,
+    linksGesamt,
+    oJeNotiz: alle.length ? Math.round((linksGesamt / alle.length) * 10) / 10 : 0,
+    mitLinks,
+    tote: toteLinks(db, 100).length,
+  };
+}
+
 /** #64 Aktivität je Tag: wie viele Notizen pro Tag erstellt/überarbeitet wurden
  * (letzte `tage` Tage, LOKALE Tagesgrenze) — rein abgeleitet, kein Speicher. */
 export function aktivitaetJeTag(db: DB, tage = 30): { iso: string; neu: number; geaendert: number }[] {
