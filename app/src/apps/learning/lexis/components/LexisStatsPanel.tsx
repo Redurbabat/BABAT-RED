@@ -22,8 +22,8 @@ export function LexisStatsPanel() {
   const tage: { iso: string; label: string; n: number }[] = [];
   for (let i = 29; i >= 0; i--) {
     const d = new Date(Date.now() - i * 86400000);
-    const iso = d.toISOString().slice(0, 10);
-    tage.push({ iso, label: d.toLocaleDateString("de-CH", { day: "2-digit", month: "2-digit" }), n: sprache?.lernVerlauf?.[iso] ?? 0 });
+    const tagIso = iso(d); // LOKALE Tagesgrenze — lernVerlauf wird lokal geschrieben (nicht UTC)
+    tage.push({ iso: tagIso, label: d.toLocaleDateString("de-CH", { day: "2-digit", month: "2-digit" }), n: sprache?.lernVerlauf?.[tagIso] ?? 0 });
   }
   const maxTag = Math.max(1, ...tage.map((t) => t.n));
   const aktiveTage30 = tage.filter((t) => t.n > 0).length;

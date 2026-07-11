@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 208
+## Zähler: 210
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -213,3 +213,5 @@
 206. TL-W39 · EMPTY-STATE (REGEL 36.3) · RedLexisGraph: Filter/Suche ohne Treffer bei vorhandenen Knoten rendert blank → „Keine Treffer"-Karte mit „Filter zurücksetzen"-Button
 207. TL-W39 · EMPTY-STATE (REGEL 36.3) · SchuleListen/Bericht: „Noch keine Noten erfasst." ohne Aktion → „🏆 Zu den Noten"-Button (springt in den Noten-Tab, via onNoten aus SchuleView)
 208. TL-W40 · BUG · ElektrikerService: verzerrte Prüfungs-Mischung via .sort(()=>Math.random()-0.5) (nicht gleichverteilt, in manchen Engines instabiler Vergleich) an 3 Stellen → eine gleichverteilte Fisher-Yates-mischen()-Hilfe
+209. TL-W41 · BUG · LexisStatsPanel: 30-Tage-Aktivitätschart keyte lernVerlauf per UTC (lokale Variable `iso` überschattete sogar die importierte iso()-Funktion) → nachts 0-Balken/Label off-by-one; jetzt iso(d), Shadowing aufgelöst
+210. TL-W41 · BUG · LernEinstellungen: 7-Tage-Lern-Coach-Balken keyten lernVerlauf per UTC → „heute"-Balken nachts leer/verschoben; jetzt iso() (lokal)
