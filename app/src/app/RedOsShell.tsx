@@ -182,7 +182,13 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       )}
       <aside className="red-sidebar" aria-label="RED OS Spaces">
         <div className="red-brand">
-          <button className="red-mobile-trigger" onClick={() => setMobileOpen((open) => !open)} aria-label="Navigation öffnen">
+          <button
+            className="red-mobile-trigger"
+            onClick={() => setMobileOpen((open) => !open)}
+            aria-label={mobileOpen ? "Navigation schließen" : "Navigation öffnen"}
+            aria-expanded={mobileOpen}
+            aria-controls="red-space-navigation"
+          >
             ☰
           </button>
           <div className="red-brand-mark">R</div>
@@ -199,12 +205,18 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           >
             🔍
           </button>
-          <button className="red-collapse" onClick={() => setCollapsed((value) => !value)} aria-label="Sidebar einklappen">
+          <button
+            className="red-collapse"
+            onClick={() => setCollapsed((value) => !value)}
+            aria-label={collapsed ? "Sidebar ausklappen" : "Sidebar einklappen"}
+            aria-expanded={!collapsed}
+            title={collapsed ? "Sidebar ausklappen" : "Sidebar einklappen"}
+          >
             {collapsed ? ">" : "<"}
           </button>
         </div>
 
-        <div className={`red-space-nav${mobileOpen ? " mobile-open" : ""}`}>
+        <div id="red-space-navigation" className={`red-space-nav${mobileOpen ? " mobile-open" : ""}`}>
           {DOMAINS.map((item) => (
             <button
               key={item.id}

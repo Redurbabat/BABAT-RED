@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -19,6 +19,11 @@
     <script>
       window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
     </script>
-    <script defer src="/_vercel/speed-insights/script.js"></script>
+    <script>
+      const speedInsights = document.createElement("script");
+      speedInsights.defer = true;
+      speedInsights.src = "/_vercel/speed-insights/script.js";
+      document.head.appendChild(speedInsights);
+    </script>
   </body>
 </html>
