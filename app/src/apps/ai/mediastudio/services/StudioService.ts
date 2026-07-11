@@ -3,6 +3,7 @@ import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
 import { dbStore } from "../../../../database/store";
 import { aktiveEngine, type MedienAuftrag } from "./MediaEngine";
 import { speichereStudioBild, loescheStudioBilder } from "./studioMedia";
+import { expandiereWildcards } from "../data/comfyWorkflows";
 
 /* ============================================================
  * 🎬 StudioService — State + Job-Queue des RED Media Studios (Team Comfy).
@@ -199,9 +200,12 @@ export function verfolgeJob(jobId: string) {
   aktiveWatcher.set(jobId, { timer, wsWeg });
 }
 
-/** Auftrag einreihen: Engine-Start + Job-Metadaten + Watcher. Wirft bei Ablehnung. */
-export async function starteGenerierung(auftrag: MedienAuftrag, meta?: { preset?: string; eigeneId?: string }): Promise<string> {
+/** Auftrag einreihen: Engine-Start + Job-Metadaten + Watcher. Wirft bei Ablehnung.
+ * Prompt-Wildcards `{a|b}` werden HIER pro Job ausgewertet (so variieren
+ * Variationen wirklich) — der gespeicherte Job zeigt den echten Prompt. */
+export async function starteGenerierung(roh: MedienAuftrag, meta?: { preset?: string; eigeneId?: string }): Promise<string> {
   const engine = aktiveEngine();
+  const auftrag: MedienAuftrag = { ...roh, prompt: expandiereWildcards(roh.prompt), negativ: roh.negativ ? expandiereWildcards(roh.negativ) : roh.negativ };
   const jobId = await engine.starte(dbStore.getSnapshot(), auftrag);
   dbStore.update(addJob({
     id: jobId,

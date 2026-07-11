@@ -5,6 +5,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseSidecars } from "../../tools/sidecars/services/SidecarService";
 import { setzeVerfolgungFort } from "./services/StudioService";
 import type { StudioJob } from "../../../database/schema";
+import { StudioUebersicht } from "./components/StudioUebersicht";
 import { StudioGenerator } from "./components/StudioGenerator";
 import { StudioJobs } from "./components/StudioJobs";
 import { StudioGalerie } from "./components/StudioGalerie";
@@ -19,11 +20,11 @@ import { StudioPrompts } from "./components/StudioPrompts";
  * ============================================================ */
 
 const AKZENT = "#e879f9";
-type StudioTab = "generator" | "jobs" | "galerie" | "system" | "prompts";
+type StudioTab = "uebersicht" | "generator" | "jobs" | "galerie" | "system" | "prompts";
 
 export function RedMediaStudio({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db] = useDB();
-  const [tab, setTab] = useState<StudioTab>("generator");
+  const [tab, setTab] = useState<StudioTab>("uebersicht");
   const [vorlage, setVorlage] = useState<StudioJob | null>(null);
   const verbunden = !!leseSidecars(db).dienste.comfyui?.url;
 
@@ -40,6 +41,7 @@ export function RedMediaStudio({ showToast, onNavigate }: { showToast: (m: strin
   };
 
   const TABS: { id: StudioTab; label: string }[] = [
+    { id: "uebersicht", label: "📊 Übersicht" },
     { id: "generator", label: "🎨 Generator" },
     { id: "jobs", label: "📋 Warteschlange & Verlauf" },
     { id: "galerie", label: "🖼 Galerie" },
@@ -78,6 +80,7 @@ export function RedMediaStudio({ showToast, onNavigate }: { showToast: (m: strin
                 </button>
               ))}
             </div>
+            {tab === "uebersicht" && <StudioUebersicht showToast={showToast} aufGenerator={() => setTab("generator")} />}
             {tab === "generator" && <StudioGenerator showToast={showToast} vorlage={vorlage} vorlageVerbraucht={() => setVorlage(null)} zurQueue={() => setTab("jobs")} />}
             {tab === "jobs" && <StudioJobs showToast={showToast} onErneut={erneut} />}
             {tab === "galerie" && <StudioGalerie showToast={showToast} />}

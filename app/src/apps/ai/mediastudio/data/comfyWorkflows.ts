@@ -27,7 +27,18 @@ export const WORKFLOWS: WorkflowInfo[] = [
   { id: "img2img", name: "Bild → Bild", emoji: "🖼", hinweis: "Ein Quellbild wird per Prompt umgestaltet (Denoise = Stärke).", brauchtBild: true },
   { id: "upscale", name: "Upscaling", emoji: "🔍", hinweis: "Quellbild mit einem Upscale-Modell vergrößern (kein Sampling).", brauchtBild: true },
   { id: "inpaint", name: "Inpainting", emoji: "🩹", hinweis: "Maskierten Bereich neu generieren (Maske im ComfyUI-Upload-Bild, z. B. per Alpha).", brauchtBild: true },
+  { id: "controlnet", name: "ControlNet (Canny)", emoji: "🕹", hinweis: "Komposition eines Quellbilds per Canny-Kanten steuern (native Nodes, braucht ein ControlNet-Modell).", brauchtBild: true },
 ];
+
+/** Prompt-Wildcards `{rot|grün|blau}` → EINE zufällige Option je Aufruf.
+ * `{motiv}`-Platzhalter (ohne `|`) bleibt unangetastet. Wird pro Job
+ * ausgewertet, damit Variationen echt variieren. */
+export function expandiereWildcards(text: string, zufall: () => number = Math.random): string {
+  return text.replace(/\{([^{}]*\|[^{}]*)\}/g, (_ganz, grp: string) => {
+    const opt = grp.split("|").map((s) => s.trim()).filter(Boolean);
+    return opt.length ? opt[Math.floor(zufall() * opt.length)] : "";
+  });
+}
 
 export function workflowInfo(id: string): WorkflowInfo | undefined {
   return WORKFLOWS.find((w) => w.id === id);
@@ -109,6 +120,35 @@ export function bauInpaint(a: MedienAuftrag): ComfyGraph {
   return g;
 }
 
+/** ControlNet über native Nodes (Canny-Kantenerkennung → ControlNetApplyAdvanced).
+ * Depth/Pose/Segmentation brauchen Zusatz-Nodes (comfyui_controlnet_aux) → über
+ * eigene Workflows (API-JSON-Import). Braucht ein ControlNet-Modell (a.controlnet). */
+export function bauControlNet(a: MedienAuftrag): ComfyGraph {
+  const g: ComfyGraph = {};
+  const { model, clip, vae } = modellKette(g, a);
+  prompts(g, a, clip);
+  g["10"] = { class_type: "LoadImage", inputs: { image: a.quellBild || "" } };
+  g["14"] = { class_type: "Canny", inputs: { image: ["10", 0], low_threshold: 0.4, high_threshold: 0.8 } };
+  g["15"] = { class_type: "ControlNetLoader", inputs: { control_net_name: a.controlnet || "" } };
+  g["16"] = {
+    class_type: "ControlNetApplyAdvanced",
+    inputs: {
+      positive: ["6", 0], negative: ["7", 0], control_net: ["15", 0], image: ["14", 0],
+      strength: a.controlnetStaerke ?? 0.8, start_percent: 0, end_percent: 1,
+    },
+  };
+  g["5"] = { class_type: "EmptyLatentImage", inputs: { width: a.breite, height: a.hoehe, batch_size: a.batch ?? 1 } };
+  g["3"] = {
+    class_type: "KSampler",
+    inputs: {
+      seed: a.seed, steps: a.steps, cfg: a.cfg, sampler_name: a.sampler || "euler", scheduler: a.scheduler || "normal", denoise: 1,
+      model, positive: ["16", 0], negative: ["16", 1], latent_image: ["5", 0],
+    },
+  };
+  ausgabe(g, vae);
+  return g;
+}
+
 /** Upscaling ohne Sampling — braucht nur Upscale-Modell + Quellbild.
  * a.modell trägt hier den Namen des Upscale-Modells. */
 export function bauUpscale(a: MedienAuftrag): ComfyGraph {
@@ -134,6 +174,7 @@ export function bauGraph(a: MedienAuftrag): ComfyGraph {
     case "img2img": return bauImg2Img(a);
     case "inpaint": return bauInpaint(a);
     case "upscale": return bauUpscale(a);
+    case "controlnet": return bauControlNet(a);
     default: return bauTxt2Img(a);
   }
 }

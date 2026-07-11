@@ -36,8 +36,10 @@ Warum so — und nicht anders:
 |---|---|
 | Installation automatisieren (git, venv, deps, CUDA/ROCm/CPU, Updates) | ✅ `tools/comfyui/install.sh` (Linux/macOS, erkennt CUDA→cu124, ROCm→rocm6.2, MPS, CPU-Fallback; idempotent = Update) + `install.ps1` (Windows, CUDA/CPU; ROCm gibt es unter Windows nicht → ehrlicher Hinweis). |
 | Startup, Überwachung, Neustart, Logs, Health | ✅ `tools/comfyui/supervisor.mjs`: Start aus venv **mit `--enable-cors-header`** (sonst blockt der Browser!), Health-Poll `/system_stats` alle 10 s (3 Fehlschläge → Kill+Neustart), Crash-Backoff 5→60 s, Tageslogs in `<ziel>/red-logs/`, sauberes Ctrl+C. |
-| Workflow-Engine Text→Bild, Bild→Bild, Upscaling, Inpainting, LoRA | ✅ eigene Graph-Builder (`data/comfyWorkflows.ts`, API-Format selbst gebaut). |
-| Video, ControlNet, IP-Adapter, Depth/Pose/Segmentation, Animation, Face Restore, BG-Removal | 🔌 über **eigene Workflows** (API-JSON-Import, §1) sofort nutzbar; feste Builder = Zukunft (brauchen Custom-Nodes/Modelle beim Nutzer). |
+| Workflow-Engine Text→Bild, Bild→Bild, Upscaling, Inpainting, LoRA, **ControlNet** | ✅ eigene Graph-Builder (`data/comfyWorkflows.ts`, API-Format selbst gebaut). ControlNet über native Nodes (Canny→ControlNetApplyAdvanced), braucht ein ControlNet-Modell. |
+| Video, IP-Adapter, Depth/Pose/Segmentation, Animation, Face Restore, BG-Removal | 🔌 über **eigene Workflows** (API-JSON-Import, §1) sofort nutzbar; feste Builder = Zukunft (Depth/Pose brauchen `comfyui_controlnet_aux`-Nodes beim Nutzer). |
+| Prompt-Wildcards | ✅ `{rot|grün|blau}` wird pro Job zu EINER zufälligen Option aufgelöst (`expandiereWildcards`) — echte Vielfalt mit „Variationen". |
+| Dashboard / Übersicht | ✅ 📊 Übersicht-Tab (Landing): Engine-Kurzstatus, Kennzahlen (Bilder/Jobs/Favoriten/Prompts), letzte Bilder, ⚡ Schnell-Start. |
 | Batch Rendering | ✅ `batch_size` 1–8 (ein Job) **+ Variationen** 1–8 (mehrere Jobs, je eigener Seed). |
 | Workflow-Bibliothek (Portrait/Anime/Realistisch/Produktfoto/Werbung/Thumbnail/Instagram/Poster/Storyboard/Logo/Wallpaper/Album-Cover) | ✅ 12 Stil-Presets (`data/stilPresets.ts`, modell-neutral, `{motiv}`-Platzhalter). TikTok-Video/Film = Video → siehe oben. |
 | Model Manager (erkennen, Versionen, LoRA/ControlNet/VAE/Embeddings, Speicher) | ✅ lesend über `/object_info` + `/embeddings` (Checkpoints/LoRAs/VAEs/Upscaler/ControlNets/Embeddings) + VRAM/RAM-Anzeige. **Downloads macht RED bewusst nicht** (Browser kann nicht auf die Modell-Ordner schreiben) — Ordner-Anleitung in §4. |

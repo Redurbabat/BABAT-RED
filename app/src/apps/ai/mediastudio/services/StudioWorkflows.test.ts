@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bauGraph, bauTxt2Img, bauUpscale } from "../data/comfyWorkflows";
+import { bauGraph, bauTxt2Img, bauUpscale, bauControlNet, expandiereWildcards } from "../data/comfyWorkflows";
 import { istApiWorkflow, jobZuAuftrag, toggleFavorit, istFavorit, loescheJob, studioState } from "./StudioService";
 import { presetPrompt, STIL_PRESETS, stilPreset } from "../data/stilPresets";
 import type { MedienAuftrag } from "./MediaEngine";
@@ -46,11 +46,36 @@ describe("comfyWorkflows", () => {
     expect(up["13"].class_type).toBe("ImageUpscaleWithModel");
   });
 
+  it("controlnet: Canny → ControlNetApplyAdvanced → Sampler", () => {
+    const g = bauControlNet({ ...BASIS, workflow: "controlnet", quellBild: "in.png", controlnet: "canny-sdxl.safetensors", controlnetStaerke: 0.7 });
+    expect(g["14"].class_type).toBe("Canny");
+    expect(g["14"].inputs.image).toEqual(["10", 0]);
+    expect(g["15"].inputs.control_net_name).toBe("canny-sdxl.safetensors");
+    expect(g["16"].class_type).toBe("ControlNetApplyAdvanced");
+    expect(g["16"].inputs.strength).toBe(0.7);
+    expect(g["3"].inputs.positive).toEqual(["16", 0]);
+    expect(g["3"].inputs.negative).toEqual(["16", 1]);
+  });
+
   it("eigenes JSON wird durchgereicht, nur Seeds neu gewürfelt", () => {
     const eigen = JSON.stringify({ "1": { class_type: "KSampler", inputs: { seed: 1, steps: 5 } }, "2": { class_type: "SaveImage", inputs: { images: ["1", 0] } } });
     const g = bauGraph({ ...BASIS, eigenesJson: eigen, seed: 999 });
     expect(g["1"].inputs.seed).toBe(999);
     expect(g["1"].inputs.steps).toBe(5);
+  });
+});
+
+describe("expandiereWildcards", () => {
+  it("wählt eine Option je Gruppe (deterministisch mit Fake-Zufall)", () => {
+    // zufall()=0 → immer erste Option
+    expect(expandiereWildcards("ein {rot|grün|blau} Auto", () => 0)).toBe("ein rot Auto");
+    expect(expandiereWildcards("{a|b} und {c|d}", () => 0.99)).toBe("b und d");
+  });
+  it("lässt Nicht-Wildcards ({motiv}) unangetastet", () => {
+    expect(expandiereWildcards("photo of {motiv}", () => 0)).toBe("photo of {motiv}");
+  });
+  it("ohne Wildcards unverändert", () => {
+    expect(expandiereWildcards("a red car", () => 0)).toBe("a red car");
   });
 });
 

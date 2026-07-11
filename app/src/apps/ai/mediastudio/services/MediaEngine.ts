@@ -25,8 +25,11 @@ export interface MedienAuftrag {
   sampler?: string;
   scheduler?: string;
   denoise?: number;
-  /** Quellbild (img2img/upscale/inpaint) — bereits zur Engine hochgeladen (Dateiname). */
+  /** Quellbild (img2img/upscale/inpaint/controlnet) — bereits zur Engine hochgeladen (Dateiname). */
   quellBild?: string;
+  /** ControlNet-Modellname (nur workflow "controlnet"). */
+  controlnet?: string;
+  controlnetStaerke?: number;
   /** Roh-JSON eines eigenen Workflows (API-Format) — Engine-spezifisch. */
   eigenesJson?: string;
   batch?: number;

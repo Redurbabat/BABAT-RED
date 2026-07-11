@@ -31,6 +31,7 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
   const [negativ, setNegativ] = useState(defaults?.negativ ?? "");
   const [modell, setModell] = useState(defaults?.modell ?? "");
   const [lora, setLora] = useState("");
+  const [controlnet, setControlnet] = useState("");
   const [samplerName, setSamplerName] = useState(defaults?.sampler ?? "euler");
   const [steps, setSteps] = useState(defaults?.steps ?? 28);
   const [cfg, setCfg] = useState(defaults?.cfg ?? 6);
@@ -107,6 +108,13 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
 
   const brauchtBild = !!workflowInfo(workflow)?.brauchtBild;
   const istUpscale = workflow === "upscale";
+  const istControlnet = workflow === "controlnet";
+
+  // ControlNet-Modell vorbelegen, sobald die Liste da ist.
+  useEffect(() => {
+    if (istControlnet && !controlnet && modelle?.controlnets[0]) setControlnet(modelle.controlnets[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [istControlnet, modelle]);
 
   const starten = async () => {
     if (!prompt.trim() && !istUpscale) { setHinweis("⚠️ Prompt fehlt."); return; }
@@ -119,12 +127,14 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
       }
       const benutzterSeed = seedFest ? seed : zufallsSeed();
       setSeed(benutzterSeed);
+      if (istControlnet && !controlnet) throw new Error("ControlNet braucht ein ControlNet-Modell (in ComfyUI models/controlnet ablegen).");
       const auftrag = {
         workflow, prompt: prompt.trim(), negativ: negativ.trim() || undefined,
         seed: benutzterSeed, steps, cfg, breite, hoehe,
         modell: istUpscale ? (modelle?.upscaler[0] ?? modell) : modell,
         lora: lora || undefined, loraStaerke: lora ? 0.8 : undefined,
-        sampler: samplerName, denoise: brauchtBild ? denoise : undefined,
+        controlnet: istControlnet ? controlnet : undefined, controlnetStaerke: istControlnet ? 0.8 : undefined,
+        sampler: samplerName, denoise: brauchtBild && !istControlnet ? denoise : undefined,
         quellBild, batch,
       };
       const meta = { preset: preset || undefined };
@@ -174,7 +184,7 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
             <label style={FELD}>Motiv (füllt das Preset)
               <input value={motiv} onChange={(e) => { setMotiv(e.target.value); const p = stilPreset(preset); if (p) setPrompt(presetPrompt(p, e.target.value)); }} placeholder="z. B. ein roter Oldtimer im Regen" />
             </label>
-            <label style={FELD}>Prompt
+            <label style={FELD}>Prompt <span style={{ opacity: 0.5, fontWeight: 400 }}>· Wildcards: {"{rot|grün|blau}"} = je Bild eine zufällige Option</span>
               <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} placeholder="Englischer Prompt — oder Preset + Motiv nutzen" />
             </label>
             <label style={FELD}>Negativ-Prompt
@@ -185,9 +195,10 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
         {brauchtBild && (
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 12 }}>
             <input ref={dateiRef} type="file" accept="image/*" data-quellbild="1" onChange={(e) => setQuellDatei(e.target.files?.[0] ?? null)} />
-            {workflow !== "upscale" && (
+            {!istUpscale && !istControlnet && (
               <label>Denoise {denoise.toFixed(2)} <input type="range" min={0.1} max={1} step={0.05} value={denoise} onChange={(e) => setDenoise(Number(e.target.value))} /></label>
             )}
+            {istControlnet && <span style={{ fontSize: 11.5, opacity: 0.6 }}>Quellbild liefert die Canny-Kanten für die Komposition.</span>}
           </div>
         )}
 
@@ -216,6 +227,14 @@ export function StudioGenerator({ showToast, vorlage, vorlageVerbraucht, zurQueu
                   {modelle?.loras.map((l) => <option key={l} value={l}>{l}</option>)}
                 </select>
               </label>
+              {istControlnet && (
+                <label style={FELD}>ControlNet-Modell
+                  <select value={controlnet} onChange={(e) => setControlnet(e.target.value)} data-controlnet="1">
+                    {!modelle?.controlnets.length && <option value="">(keins gefunden)</option>}
+                    {modelle?.controlnets.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </label>
+              )}
               <label style={FELD}>Sampler
                 <select value={samplerName} onChange={(e) => setSamplerName(e.target.value)}>
                   {(modelle?.sampler.length ? modelle.sampler : ["euler"]).map((s) => <option key={s} value={s}>{s}</option>)}

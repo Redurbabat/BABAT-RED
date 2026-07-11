@@ -968,6 +968,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Workflows), **Seed-Variationen** 1–8 (`starteVariationen` reiht N Jobs mit
   eigenen Seeds ein). 12 Vitest (Favoriten-Eviction-Schutz + jobZuAuftrag) +
   E2E 25/25; sw v159.
+  **Welle 3** (Workflows + Übersicht): 📊 Übersicht-Tab als Landing (Master-
+  Prompt „Dashboard" — Engine-Status/Kennzahlen/letzte Bilder/⚡Schnell-Start,
+  reine Komposition), 🕹 **ControlNet-Builder** (native `Canny`→
+  `ControlNetApplyAdvanced`, gated auf vorhandenes ControlNet-Modell; Depth/Pose
+  = eigene Workflows), **Prompt-Wildcards** `{a|b|c}` (`expandiereWildcards`,
+  pro Job aufgelöst → echte Variationen). 16 Vitest + E2E 31/31; sw v160.
 
 ## graphify
 

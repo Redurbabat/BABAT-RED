@@ -62,7 +62,7 @@ function starteMockComfy() {
       if (url === "/object_info/LoraLoader") return json(nodeInfo("LoraLoader", "lora_name", ["mock-lora.safetensors"]));
       if (url === "/object_info/VAELoader") return json(nodeInfo("VAELoader", "vae_name", ["mock-vae.pt"]));
       if (url === "/object_info/UpscaleModelLoader") return json(nodeInfo("UpscaleModelLoader", "model_name", ["mock-esrgan.pth"]));
-      if (url === "/object_info/ControlNetLoader") return json(nodeInfo("ControlNetLoader", "control_net_name", []));
+      if (url === "/object_info/ControlNetLoader") return json(nodeInfo("ControlNetLoader", "control_net_name", ["canny-sdxl.safetensors"]));
       if (url === "/object_info/KSampler") return json({ KSampler: { input: { required: { sampler_name: [["euler", "dpmpp_2m"]], scheduler: [["normal", "karras"]] } } } });
       if (url === "/embeddings") return json(["mock-embedding"]);
       if (url === "/queue") return json({ queue_running: [], queue_pending: [] });
@@ -83,6 +83,7 @@ function starteMockComfy() {
         return json({ [id]: { status: { completed: true, status_str: "success" }, outputs: { 9: { images: [{ filename: "red-mock.png", subfolder: "", type: "output" }] } } } });
       }
       if (url === "/view") { resp.setHeader("Content-Type", "image/png"); return resp.end(PNG); }
+      if (url === "/upload/image" && req.method === "POST") { let b = ""; req.on("data", (c) => b += c); req.on("end", () => json({ name: "quelle.png", subfolder: "" })); return; }
       if (url === "/interrupt" && req.method === "POST") return json({});
       resp.statusCode = 404; resp.end("nf");
     });
@@ -119,11 +120,16 @@ async function main() {
     localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
   }, COMFY_PORT);
   await pg.reload({ waitUntil: "load" });
-  await pg.waitForTimeout(2000);
-  check(await pg.locator('[data-start="1"]').isVisible(), "Generator sichtbar nach Verbindung");
-  check(await pg.locator('[data-modell="1"] option[value="mock-sd15.safetensors"]').count() === 1, "Model Manager: Checkpoints aus /object_info geladen");
+  await pg.waitForTimeout(2200);
+  // Landing-Tab = Übersicht (Master-Prompt „Dashboard")
+  check(await pg.locator('[data-uebersicht="1"]').isVisible(), "Übersicht-Tab ist Landing");
+  check(await pg.locator("text=🟢 Engine bereit").isVisible(), "Übersicht zeigt Engine bereit");
 
-  // 3) Preset wählen → Prompt-Gerüst gefüllt
+  // 3) Zum Generator, Preset wählen → Prompt-Gerüst gefüllt
+  await pg.locator("button", { hasText: "🎨 Generator" }).click();
+  await pg.waitForTimeout(600);
+  check(await pg.locator('[data-start="1"]').isVisible(), "Generator sichtbar");
+  check(await pg.locator('[data-modell="1"] option[value="mock-sd15.safetensors"]').count() === 1, "Model Manager: Checkpoints aus /object_info geladen");
   await pg.locator("button", { hasText: "👤 Portrait" }).first().click();
   const promptWert = await pg.locator("textarea").first().inputValue();
   check(promptWert.includes("portrait photo"), "Stil-Preset füllt den Prompt");
@@ -168,7 +174,34 @@ async function main() {
   const seeds = empfangen.prompts.slice(vorher).map((p) => Object.values(p.prompt).find((n) => typeof n.inputs?.seed === "number")?.inputs?.seed);
   check(seeds[0] !== seeds[1], "Variationen nutzen unterschiedliche Seeds");
 
-  // 4d) Retik: fehlgeschlagenen Job seeden → Wiederholen reiht neu ein
+  // 4c2) Wildcards (Welle 3): {a|b} wird pro Job aufgelöst
+  await pg.locator("button", { hasText: "🎨 Generator" }).click(); // nach Variationen ist die Queue offen
+  await pg.waitForTimeout(400);
+  await pg.locator("textarea").first().fill("a {crimson|azure} sports car");
+  await pg.locator('[data-variationen="1"]').fill("1");
+  const vorWc = empfangen.prompts.length;
+  await pg.locator('[data-start="1"]').click();
+  await pg.waitForTimeout(700);
+  const wcPrompt = JSON.stringify(empfangen.prompts[vorWc]?.prompt ?? {});
+  check(!wcPrompt.includes("|") && /crimson|azure/.test(wcPrompt), "Wildcard {a|b} wurde zu einer Option aufgelöst");
+
+  // 4d0) ControlNet (Welle 3): native Canny → ControlNetApplyAdvanced
+  await pg.locator("button", { hasText: "🎨 Generator" }).click(); // nach Wildcard-Start ist die Queue offen
+  await pg.waitForTimeout(400);
+  await pg.locator("button", { hasText: "🕹 ControlNet" }).first().click();
+  await pg.waitForTimeout(300);
+  check(await pg.locator('[data-controlnet="1"] option[value="canny-sdxl.safetensors"]').count() === 1, "ControlNet-Modell aus /object_info geladen");
+  await pg.locator('[data-quellbild="1"]').setInputFiles({ name: "src.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
+  await pg.locator("textarea").first().fill("a medieval castle");
+  const vorCn = empfangen.prompts.length;
+  await pg.locator('[data-start="1"]').click();
+  await pg.waitForTimeout(900);
+  check(empfangen.prompts.length === vorCn + 1, "ControlNet-Job eingereiht");
+  const cnGraph = empfangen.prompts[vorCn]?.prompt ?? {};
+  const cnTypes = Object.values(cnGraph).map((n) => n.class_type);
+  check(cnTypes.includes("Canny") && cnTypes.includes("ControlNetApplyAdvanced"), "ControlNet-Graph hat Canny + Apply");
+
+  // 4d) Retry: fehlgeschlagenen Job seeden → Wiederholen reiht neu ein
   await pg.evaluate(() => {
     const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
     db.redOs.mediaStudio.jobs.unshift({ id: "fail-1", zeit: new Date().toISOString(), status: "fehler", engine: "comfyui", workflow: "txt2img", prompt: "broken job", seed: 5, steps: 20, cfg: 6, breite: 512, hoehe: 512, modell: "mock-sd15.safetensors", fehler: "Testfehler" });
