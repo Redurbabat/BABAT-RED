@@ -8,6 +8,24 @@
 
 ## Kurzfassung
 
+> **Erweiterung (SYNAPSE-ERWEITERUNG-DATAVIEW): Graph als Dashboard + Wartungs-Agent.**
+> Neuer Tab **🩺 Graph-Pflege** (`knowledge/pflege`, in der Denk-Netz-Gruppe).
+> **Teil 1 — Dataview-Abfragen** (`GraphPflegeService.ts`, stützt sich auf vorhandene
+> Primitive): Diese Woche · Waisen · zu lange isoliert · meistverlinkt · wiederkehrende
+> Themen · wachsende Cluster · Lücken · ungelinkte Erwähnungen — jede Karte mit Zähler +
+> „🕸 Im Graph zeigen" (Handoff markiert die Knoten cyan im 3D-Graph). Live-Zähler oben
+> („6 Waisen · 2 wachsende Cluster · …").
+> **Teil 2 — Wartungs-Agent mit HARTEN Grenzen** (der Kern): **vorschlagen statt
+> umschreiben** · **markieren statt entscheiden** · **nur Graph-Pflege** · **wenige gute
+> Vorschläge (Kappe 6)** · **Mensch im Kreis** (jeder Vorschlag: ✓ Annehmen / ✕ Ablehnen;
+> Abgelehntes kommt nie wieder). Der Agent ändert NICHTS von selbst — erst dein Tap auf
+> „Annehmen" führt die EINE konkrete Aktion aus (Link setzen / Übersichtsnotiz anlegen).
+> **Teil 3 — Warnungen beachtet:** reiner Vorschlags-Modus, keine Auto-Änderungen, Schema
+> simpel. **Test:** `tools/e2e/test-pflege.mjs` (Zähler, Vorschlag annehmen → Link wirklich
+> eingefügt, ablehnen → gemerkt, „im Graph zeigen" → Markierung, mobil 390px) 🟢 · Smoke
+> 37 Tabs grün · `sw.js` → **v142**.
+
+
 Das Brain hat jetzt eine **neue Graph-Welt „Neuronal"** — ein lebendes Neuronen-Netz,
 dessen **Synapsen feuern** (Lichtimpulse wandern die Kanten entlang) und dessen Neuronen
 **sanft pulsieren wie ein echtes Gehirn**. Dazu die drei fest gewünschten Regler:
