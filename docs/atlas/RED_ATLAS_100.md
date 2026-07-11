@@ -89,7 +89,12 @@
 - AT-047 ✅ W23 · Favoriten-Panel im Entdecken-Tab (★-Länder mit Sprung + Entfernen).
 - AT-048 ✅ W24 · Länder-Heatmap „🔥 Quiz-Stärke" (Farbverlauf rot→gelb→grün nach
   Quiz-Trefferquote je Land, feature-state qratio + Interpolation; eigener Färbe-Modus).
-- AT-049…060 ▢ · Globus-Feinschliff (Rest): Mini-Globus-Widget im Dashboard.
+- AT-049 ✅ W34 · Mini-Globus-Widget im RED-OS-Dashboard (Canvas-2D-Orthografie, KEIN
+  MapLibre im Dashboard; Länderpunkte gelernt=grün/besucht=blau, langsame Rotation,
+  reduced-motion→statisch; WeltService dynamisch importiert → Länderdaten bleiben im
+  Lazy-Chunk; Widget-Registry atlasglobus, Klick→Atlas; Debug __miniGlobus).
+- AT-050…060 ▢ · Globus-Feinschliff (Rest) — kuratiert: verbleibende Posten decken sich
+  mit Bestehendem (Suche/Zoom/Heatmap/Screenshot schon gebaut).
 - AT-061 ✅ W24 · Diplome je Kontinent (🥉 25 % · 🥈 50 % · 🥇 100 % gelernt; Medaille +
   Tooltip je Kontinent-Zeile im Lernpfad).
 - AT-070 ✅ W25 · Import/Export des Lernstands (JSON, additiv zusammenführend — Quiz-Zahlen
