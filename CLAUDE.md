@@ -646,6 +646,11 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   die Routing-Invarianten fest: „privat geht NIE in die Cloud" (3 Szenarien),
   Budget-Stopp, Hand-Übersteuerung, schwer→Cloud/leicht→lokal/Fallback/kein-KI,
   Cache-TTL. Reine Testdatei (kein Rebuild/SW-Bump). Vitest 115/115.
+  **Welle 10 (Engine-Kontrollfluss-Tests):** `LoopEngineRunner.test.ts` (6 Tests)
+  treibt die async-Engine `fuehreAufgabeAus` mit einer In-Memory-DB (injizierbare
+  LoopDeps — kein Singleton-Store) deterministisch: Happy-Path→Gate, maxZyklen-
+  Stopp, Router-Fehler-Sofortstopp (0 Zyklen), kritischer Schritt→Gate, 3-Fehler-
+  Folge, Not-Aus. `kiErreichbar`+`baueSystemPrompt` gemockt. Vitest 121/121.
   ⚠️ Muster-Lehre:
   Plan steht in jedem Handeln-Prompt — E2E-KI-Mocks auf die Schritt-Zeile
   (`Text: <schritt>`) matchen, nicht auf Schritt-Titel irgendwo im Prompt.

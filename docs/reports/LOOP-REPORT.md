@@ -243,6 +243,23 @@ Neu: `LoopRouter.test.ts` — 13 Tests, die die Routing-Invarianten festnageln
 Reine Testdatei — keine Quelltext-Änderung, kein `react/`-Rebuild, kein SW-Bump.
 Vitest **115/115** (12 Dateien) · tsc/oxlint sauber.
 
+## Welle 10 (gleiche Session) — Engine-Kontrollfluss-Tests
+
+Die async-Engine (`fuehreAufgabeAus`) war bisher nur per Browser-E2E gedeckt.
+Dank injizierbarer `LoopDeps` (`holeDb`/`update`/`ki`) treibt `LoopEngineRunner.test.ts`
+sie mit einer **In-Memory-DB** deterministisch am Unit-Level (kein Singleton-Store,
+keine Fragilität, schnell). 6 Tests über den Kern-Kontrollfluss:
+
+- Happy-Path: Plan → Handeln → schließt am Ergebnis-Gate (typ „ergebnis", watch-Tier).
+- Harte Stopp-Bedingung: `maxZyklen` greift → „gestoppt".
+- Router-Fehler stoppt SOFORT mit echtem Grund (0 Zyklen verbrannt) — der W7-Fix.
+- Kritischer Plan-Schritt hält VOR der Ausführung am Gate (typ „schritt").
+- 3 Fehler in Folge (Validator lehnt jede Antwort ab) → Status „fehler".
+- Not-Aus hält den Lauf sofort an.
+
+`kiErreichbar` + `baueSystemPrompt` gemockt (Kontrollfluss zählt, nicht der
+Prompt-Inhalt). Reine Testdatei. Vitest **121/121** (13 Dateien).
+
 ## Ehrlich offen / bewusst nicht gebaut
 
 - Kein Wall-Clock-Daemon (browser-unmöglich, tab-gebunden — gleiches Muster wie Conductor/RED MAX). Wiederkehrende Aufgaben laufen deshalb über den Conductor-Tick (App-Start 1×/Tag bzw. „Jetzt ticken") und werden dort nur ANGELEGT.
