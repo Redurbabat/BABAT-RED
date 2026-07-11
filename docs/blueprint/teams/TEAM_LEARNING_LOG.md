@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 213
+## Zähler: 215
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -218,3 +218,5 @@
 211. TL-W42 · UX · LexisNeuesWort: Enter in Wort- oder Übersetzungsfeld speichert jetzt (schnelle Vokabeleingabe per Tastatur) — vorher nur per Maus auf „Speichern"
 212. TL-W42 · UX · FlashcardsView: Enter im Vorderseite-Feld legt die Karte an (preventDefault, Textarea bleibt für Zeilenumbruch)
 213. TL-W42 · UX · SchuleNoten: Enter in Note/Gewichtung/Titel trägt die Note ein — schnellere Noteneingabe per Tastatur
+214. TL-W43 · DATENSICHERHEIT · SchuleNoten: Note löschen war ein Hart-Delete ohne Papierkorb/Rückfrage → Fehlklick verlor unwiederbringlich eine Note; jetzt window.confirm mit Note+Titel (Todos/Hausaufgaben bewusst OHNE Rückfrage — transient/Schnell-Löschen)
+215. TL-W43 · DATENSICHERHEIT · SchuleNoten: Absenz löschen (Hart-Delete echter Anwesenheitsdaten) jetzt mit window.confirm inkl. Datum

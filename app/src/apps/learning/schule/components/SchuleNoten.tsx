@@ -212,7 +212,7 @@ export function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast:
             <span>{n.titel}</span>
             <span style={{ opacity: 0.7 }} title={`Diese Note zählt ${n.gewichtung}-fach im Schnitt`}>×{n.gewichtung}</span>
             <span style={{ opacity: 0.7 }}>{fmtDate(n.datum)}</span>
-            <button onClick={() => update(deleteNote(fach.id, n.id))} aria-label={`Note ${n.wert} löschen`}>✕</button>
+            <button onClick={() => { if (window.confirm(`Note ${n.wert} (${n.titel || "ohne Titel"}) wirklich löschen? Das lässt sich nicht rückgängig machen.`)) update(deleteNote(fach.id, n.id)); }} aria-label={`Note ${n.wert} löschen`}>✕</button>
           </div>
         ))}
         <NotenImport fach={fach} showToast={showToast} />
@@ -305,7 +305,7 @@ function Absenzen({ fach }: { fach: Fach }) {
             <div key={a.id} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, padding: "6px 8px", borderRadius: 8, background: "var(--panel-2)" }}>
               <span>{fmtDate(a.datum)}</span>
               <span style={{ flex: 1, opacity: 0.7 }}>{a.grund ?? "—"}</span>
-              <button onClick={() => update(deleteAbsenz(fach.id, a.id))} aria-label="Absenz entfernen" style={{ opacity: 0.6 }}>✕</button>
+              <button onClick={() => { if (window.confirm(`Absenz vom ${fmtDate(a.datum)} wirklich löschen?`)) update(deleteAbsenz(fach.id, a.id)); }} aria-label="Absenz entfernen" style={{ opacity: 0.6 }}>✕</button>
             </div>
           ))}
           <p style={{ fontSize: 11.5, opacity: 0.55, margin: "4px 0 0" }}>Verpassten Stoff nachholen — Tipp: Lernkarten des Fachs wiederholen.</p>
