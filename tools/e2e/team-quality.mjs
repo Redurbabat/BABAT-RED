@@ -1116,6 +1116,37 @@ async function main() {
     await pg.setViewportSize({ width: 1280, height: 900 });
   }
 
+  /* ===== TQ-N-W29: Invalid-Date-Härtung (Regression) ===== */
+  // Eine Notiz mit korruptem Datum (z. B. aus beschädigtem Import) darf NIRGENDS
+  // "NaN-NaN-NaN" / "Invalid Date" / "NaN Monate" rendern. Sichert iso()/weekday()
+  // (utils/date) + ContradictionService.monateDiff ab.
+  {
+    await pg.setViewportSize({ width: 1280, height: 900 });
+    await pg.evaluate(() => {
+      const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+      db.redOs = db.redOs || {};
+      db.redOs.notizen = [
+        { id: "kaputt1", titel: "Korruptes Datum", inhalt: "#test aber immer nicht", ordner: "inbox", favorit: false, vorlage: false, erstellt: "kaputt", geaendert: "kaputt" },
+        { id: "kaputt2", titel: "Nur Jahr", inhalt: "#test aber immer doch", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026", geaendert: "2026" },
+        { id: "gueltig1", titel: "Gültig", inhalt: "#test normale Notiz", ordner: "inbox", favorit: false, vorlage: false, erstellt: "2026-01-01T10:00:00Z", geaendert: "2026-01-01T10:00:00Z" },
+      ];
+      localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+    });
+    let nanGefunden = "";
+    for (const tab of ["dashboard/dashboard", "knowledge/wissen", "home/zeitmaschine", "brain/widerspruch"]) {
+      await pg.goto(`${base}#/${tab}`, { waitUntil: "load" });
+      await pg.waitForTimeout(900);
+      const txt = await pg.evaluate(() => document.getElementById("root")?.textContent ?? "");
+      for (const boese of ["NaN-NaN-NaN", "Invalid Date", "NaN Monate", "NaN-NaN", "undefined-undefined"]) {
+        if (txt.includes(boese)) { nanGefunden = `${tab}: „${boese}"`; break; }
+      }
+      if (nanGefunden) break;
+    }
+    check(!nanGefunden, nanGefunden
+      ? `N-W29: korruptes Datum rendert ${nanGefunden}`
+      : "N-W29: korruptes Datum rendert nirgends NaN/Invalid Date (iso/weekday/monateDiff gehärtet)");
+  }
+
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
 
   await browser.close();
