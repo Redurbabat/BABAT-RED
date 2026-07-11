@@ -84,7 +84,9 @@ async function main() {
   let a = s.aufgaben[0];
   check(a.plan?.length === 2, `Plan-Phase: 2 Schritte geplant (${(a.plan || []).join(" → ")})`);
   check(a.zyklen >= 3 && a.zyklen <= 10, `Kontrollierte Zyklen (${a.zyklen}) innerhalb der Stopp-Grenzen`);
-  check(a.kosten > 0, `Kosten-Tracking pro Lauf ($${a.kosten.toFixed(5)})`);
+  // Fix W8: lokale (Ollama) Läufe sind kostenlos → 0 (kein Sterben am USD-Budget).
+  // Der Mock antwortet als Ollama-Provider, also MUSS die Lauf-Kostenschätzung 0 sein.
+  check(a.kosten === 0, `Lokaler Lauf ist kostenlos (Ollama → $${a.kosten.toFixed(5)}, kein USD-Budget-Verbrauch)`);
   const phasen = new Set(s.trace.filter((t) => t.aufgabeId === a.id).map((t) => t.phase));
   check(["plan", "handeln", "validieren", "gate"].every((p) => phasen.has(p)), `Trace vollständig (${[...phasen].join(", ")})`);
   check(s.trace.some((t) => t.model?.includes("ollama")), "Model Router: lokal (ollama) gewählt + im Trace sichtbar");

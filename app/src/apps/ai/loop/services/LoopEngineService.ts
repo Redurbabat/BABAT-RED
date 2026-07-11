@@ -3,7 +3,7 @@ import { leseRedOs, sucheNotizen } from "../../../brain/wissen/services/WissenSe
 import { leseOps, schaetzeTokens, kostenFuer } from "../../ops/services/OpsService";
 import { ollamaEinzelAnfrage, baueSystemPrompt } from "../../agenten/services/OllamaService";
 import { loopAgent } from "./LoopAgentsService";
-import { routeFuerAufgabe, BUDGET_STOPP } from "./LoopRouterService";
+import { routeFuerAufgabe, BUDGET_STOPP, type RouterEntscheid } from "./LoopRouterService";
 import {
   findeAufgabe, pruefeStopp, leseRegeln, starteAufgabe, stoppeAufgabe,
   setzePlan, verbucheZyklus, verbucheFehler, erstelleGate, schliesseLauf,
@@ -43,11 +43,13 @@ function handelnPrompt(db: DB, a: LoopAufgabe, schritt: string): string {
   ].filter(Boolean).join("\n\n");
 }
 
-/* Grobe Lauf-Kostenschätzung (chars/4 × Ops-Preise) für das harte
- * Budget-Limit je Lauf. ⚠️ Bewusst eine SCHÄTZUNG mit den globalen
- * Ops-Preisen — die exakte Buchung macht weiterhin kiChat→RED Ops;
+/* Grobe Lauf-Kostenschätzung für das harte Budget-Limit je Lauf.
+ * Lokal (Ollama) ist kostenlos → 0 (Review-Fix W8: ein rein lokaler Loop
+ * darf nicht am USD-Budget sterben). Cloud: chars/4 × globale Ops-Preise
+ * (bewusst grob). Die exakte Buchung macht weiterhin kiChat→RED Ops;
  * die Grenze greift immer erst NACH dem laufenden Zyklus. */
-function kostenSchaetzung(db: DB, prompt: string, antwort: string): number {
+function kostenSchaetzung(db: DB, provider: RouterEntscheid["provider"], prompt: string, antwort: string): number {
+  if (provider === "ollama") return 0;
   const o = leseOps(db);
   return kostenFuer(schaetzeTokens(prompt), schaetzeTokens(antwort), o.preisIn, o.preisOut);
 }
@@ -84,7 +86,7 @@ export async function fuehreAufgabeAus(deps: LoopDeps, aufgabeId: string): Promi
         const sys = baueSystemPrompt(agent, db, a.ziel);
         const prompt = PLAN_PROMPT(a.ziel);
         const antwort = await ki(route.dbView, sys, prompt);
-        deps.update(setzePlan(aufgabeId, ziehSchritte(antwort, a.ziel), route.label, kostenSchaetzung(db, sys + prompt, antwort), a.agent));
+        deps.update(setzePlan(aufgabeId, ziehSchritte(antwort, a.ziel), route.label, kostenSchaetzung(db, route.provider, sys + prompt, antwort), a.agent));
       } catch (e) {
         deps.update(verbucheFehler(aufgabeId, "plan", `Plan fehlgeschlagen: ${e instanceof Error ? e.message : e}`));
       }
@@ -104,7 +106,7 @@ export async function fuehreAufgabeAus(deps: LoopDeps, aufgabeId: string): Promi
       const prompt = handelnPrompt(db, a, schritt);
       const antwort = await ki(route.dbView, sys, prompt);
       const erg = validiereSchritt(antwort, a.ergebnis);
-      deps.update(verbucheZyklus(aufgabeId, schritt, antwort, erg.ok, erg.gruende, route.label, kostenSchaetzung(db, sys + prompt, antwort), a.agent));
+      deps.update(verbucheZyklus(aufgabeId, schritt, antwort, erg.ok, erg.gruende, route.label, kostenSchaetzung(db, route.provider, sys + prompt, antwort), a.agent));
     } catch (e) {
       deps.update(verbucheFehler(aufgabeId, "handeln", `KI-Fehler: ${e instanceof Error ? e.message : e}`));
     }

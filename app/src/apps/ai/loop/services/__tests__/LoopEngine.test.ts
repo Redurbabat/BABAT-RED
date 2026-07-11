@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { ziehSchritte, istKritisch, aufgabenTyp, validiereSchritt, REGELN_DEFAULT } from "../LoopKernService";
+import { ziehSchritte, istKritisch, aufgabenTyp, validiereSchritt, aufgabenTier, REGELN_DEFAULT } from "../LoopKernService";
+import type { DB } from "../../../../../database/schema";
 import { ziehAktionen, ziehTermine, loopStatistik } from "../LoopWerkzeugeService";
 import type { LoopAufgabe } from "../../../../../database/schema";
 import { istSchwereAufgabe } from "../LoopRouterService";
@@ -147,6 +148,20 @@ describe("kostenProTag (Ops-Verlauf, pure)", () => {
     const tage = kostenProTag([], 14);
     expect(tage).toHaveLength(14);
     expect(tage.every((t) => t.kosten === 0)).toBe(true);
+  });
+});
+
+describe("aufgabenTier (Crash-Guard, Review-Fix W8)", () => {
+  it("Sammel-Typen bleiben immer watch", () => {
+    const db = {} as DB;
+    expect(aufgabenTier(db, "kritisch")).toBe("watch");
+    expect(aufgabenTier(db, "allgemein")).toBe("watch");
+  });
+  it("partielles trust-Objekt (trust ohne .aktionen) crasht NICHT → watch", () => {
+    // Szenario aus altem Backup/Fremd-Write: trust da, aber aktionen fehlt.
+    const db = { redOs: { trust: { ereignisse: [] } } } as unknown as DB;
+    expect(() => aufgabenTier(db, "zusammenfassen")).not.toThrow();
+    expect(aufgabenTier(db, "zusammenfassen")).toBe("watch");
   });
 });
 

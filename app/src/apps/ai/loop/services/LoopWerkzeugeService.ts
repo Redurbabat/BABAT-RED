@@ -1,6 +1,6 @@
 import type { DB, LoopAufgabe, LoopWiederkehrend } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
-import { iso } from "../../../../utils/date";
+import { iso, DATUM_MARKER_SRC, findeDatumInZeile } from "../../../../utils/date";
 import { verifiziere } from "../../trust/services/TrustService";
 import { neuesTodo } from "../../../projects/fokus/services/FokusService";
 import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
@@ -16,13 +16,16 @@ import { leseLoop } from "./LoopLeser";
  *
  * EIN Übernahme-Skelett für alle Werkzeuge (Review-Fix W7):
  * nur bei Status „fertig", nur 1× je Lauf, Berechtigungs-Check,
- * Verifier je Zeile, kritische Zeilen bleiben IMMER draußen
- * (Gate-Pflicht gilt auch hier), alles im Trace. ⚠️ KEINE
- * Ledger-Buchung: die Buttons sind NUTZER-Aktionen — sie dürfen
- * die Trust-Stufe (die Autonomie freischaltet) nicht aufblähen.
+ * Verifier je Zeile. ⚠️ Kritische Zeilen (löschen/zahlen/…) werden
+ * NIE automatisch materialisiert — sie bleiben in der Ergebnis-Notiz
+ * und der Nutzer behandelt sie dort (Review-Fix W8: ehrlich benannt,
+ * es entsteht KEIN eigenes Gate). ⚠️ KEINE Ledger-Buchung: die Buttons
+ * sind NUTZER-Aktionen — sie dürfen die Trust-Stufe nicht aufblähen.
  * ============================================================ */
 
-const DATUM_MARKER = /@(\d{4}-\d{2}-\d{2})/;
+// Nicht-global (per-Zeile) — .replace bleibt zustandslos. Muster aus der
+// EINEN Quelle (utils/date) — kein Drift mit Future Memory.
+const DATUM_MARKER = new RegExp(DATUM_MARKER_SRC);
 
 /** Deterministisch: Aktions-Zeilen aus einem Lauf-Ergebnis ziehen
  * („- …", „1. …", „TODO: …"), Kappe 8 — keine KI, kein Ratespiel.
@@ -31,7 +34,7 @@ export function ziehAktionen(ergebnis: string): string[] {
   const out: string[] = [];
   for (const roh of (ergebnis || "").split("\n")) {
     const m = roh.trim().match(/^(?:[-*•]|\d+[.)]|todo:?)\s+(.{3,140})$/i);
-    if (m && !DATUM_MARKER.test(m[1])) out.push(m[1].trim());
+    if (m && !findeDatumInZeile(m[1])) out.push(m[1].trim()); // @Datum → Termin, kein To-Do
     if (out.length >= 8) break;
   }
   return out;
@@ -74,17 +77,22 @@ function uebernehmeMit<T>(aufgabeId: string, cfg: UebernahmeConfig<T>) {
     }
     const items = cfg.zieh(a.ergebnis);
     if (!items.length) return;
-    let ok = 0, kritischRaus = 0;
+    let ok = 0, kritischRaus = 0, verifyRaus = 0;
     for (const item of items) {
       const text = cfg.textVon(item);
-      // Gate-Pflicht gilt auch hier (Review-Fix W7): kritische Zeilen
-      // („löschen/zahlen/…") werden NIE ohne Gate materialisiert.
+      // Kritische Zeilen werden NIE automatisch materialisiert (bleiben in der
+      // Notiz); Verifier-Fehlschläge (z. B. Leak) ebenso — beide gezählt und
+      // im Trace genannt, damit nichts still verschwindet (Review-Fix W8).
       if (istKritisch(text)) { kritischRaus += 1; continue; }
       if (verifiziere("text", { text }).ok) { cfg.wende(db, a, item); ok += 1; }
+      else verifyRaus += 1;
     }
     a[cfg.flag] = true;
-    const zusatz = kritischRaus ? ` · ${kritischRaus} kritische Zeile${kritischRaus === 1 ? "" : "n"} übersprungen (Gate-Pflicht)` : "";
-    loopTrace(l, { aufgabeId, zyklus: a.zyklen, phase: "gate", agent: a.agent, text: `→ ${ok}/${items.length} als ${cfg.zielName} übernommen${zusatz}`, ok: ok > 0 });
+    const zusatz = [
+      kritischRaus ? `${kritischRaus} kritische Zeile${kritischRaus === 1 ? "" : "n"} übersprungen (bleiben in der Notiz)` : "",
+      verifyRaus ? `${verifyRaus} vom Verifier abgelehnt` : "",
+    ].filter(Boolean).join(" · ");
+    loopTrace(l, { aufgabeId, zyklus: a.zyklen, phase: "gate", agent: a.agent, text: `→ ${ok}/${items.length} als ${cfg.zielName} übernommen${zusatz ? " · " + zusatz : ""}`, ok: ok > 0 });
   };
 }
 

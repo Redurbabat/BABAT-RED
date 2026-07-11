@@ -6,7 +6,7 @@ import type { LoopAufgabe, LoopModellWahl } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   leseLoop, addAufgabe, beantworteGate, setzeNotAus, findeAufgabe,
-  aufgabenTier, starteAufgabe, naechsteOffene, setzeGateRat,
+  aufgabenTier, starteAufgabe, naechsteOffene, setzeGateRat, istKritisch,
 } from "./services/LoopKernService";
 import { fuehreAufgabeAus } from "./services/LoopEngineService";
 import { ziehAktionen, ziehTermine, uebernehmeAktionen, uebernehmeErinnerungen, uebernehmeTermine } from "./services/LoopWerkzeugeService";
@@ -211,7 +211,7 @@ export function RedLoopOs({ showToast, onNavigate }: {
                     <button className="wow-btn primary" data-e2e="gate-ja" style={{ fontSize: 12.5 }} onClick={() => antworteGate(g.id, true)}>✅ Ja, freigeben</button>
                     <button className="wow-btn" data-e2e="gate-nein" style={{ fontSize: 12.5 }} onClick={() => antworteGate(g.id, false)}>❌ Nein</button>
                     {!g.rat && (
-                      <button className="wow-btn" data-e2e="gate-rat-holen" style={{ fontSize: 12.5 }} disabled={ratLaeuft === g.id} onClick={() => void holeRat(g.id)}>
+                      <button className="wow-btn" data-e2e="gate-rat-holen" style={{ fontSize: 12.5 }} disabled={!!ratLaeuft} onClick={() => void holeRat(g.id)}>
                         {ratLaeuft === g.id ? "🧠 Rat berät…" : "🧠 RED CEO: Rat einholen"}
                       </button>
                     )}
@@ -238,13 +238,19 @@ export function RedLoopOs({ showToast, onNavigate }: {
           <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
             {l.aufgaben.slice(0, 14).map((a) => {
               // 1× je Zeile parsen (Review-Fix W7) — vorher lief zieh* bis zu 6× je Render.
+              // Nur ANWENDBARE (nicht-kritische) Zeilen zählen fürs Label/den Button
+              // (Review-Fix W8: sonst verspricht „N Aktionen" mehr, als übernommen wird —
+              // kritische Zeilen bleiben bewusst in der Notiz). Toast nennt die Übersprungenen.
               const fertig = a.status === "fertig" && !!a.ergebnis;
-              const aktionen = fertig ? ziehAktionen(a.ergebnis || "") : [];
-              const termine = fertig ? ziehTermine(a.ergebnis || "") : [];
+              const aktionen = (fertig ? ziehAktionen(a.ergebnis || "") : []).filter((t) => !istKritisch(t));
+              const termineRoh = fertig ? ziehTermine(a.ergebnis || "") : [];
+              const termine = termineRoh.filter((t) => !istKritisch(t.text));
+              const kritN = fertig ? ziehAktionen(a.ergebnis || "").filter(istKritisch).length + termineRoh.filter((t) => istKritisch(t.text)).length : 0;
+              const kritHinweis = kritN > 0 ? ` (${kritN} kritische Zeile${kritN === 1 ? "" : "n"} bleiben in der Notiz)` : "";
               const uebernahmen = fertig ? [
-                { key: "aktionen", zeige: !a.aktionenUebernommen && darfWerkzeug(a.agent, "aufgabe") && aktionen.length > 0, e2e: "aktionen-uebernehmen", label: `📋 ${aktionen.length} Aktionen als Aufgaben übernehmen`, toast: "📋 Aktionen als Aufgaben übernommen.", mutator: uebernehmeAktionen },
-                { key: "erinnerungen", zeige: !a.erinnerungenUebernommen && darfWerkzeug(a.agent, "erinnerung") && termine.length > 0, e2e: "erinnerungen-uebernehmen", label: `⏰ ${termine.length} Termine als Erinnerungen übernehmen`, toast: "⏰ Termine als Erinnerungen übernommen.", mutator: uebernehmeErinnerungen },
-                { key: "termine", zeige: !a.termineUebernommen && darfWerkzeug(a.agent, "termin") && termine.length > 0, e2e: "termine-uebernehmen", label: `📅 ${termine.length} in den Kalender eintragen`, toast: "📅 In den Kalender eingetragen.", mutator: uebernehmeTermine },
+                { key: "aktionen", zeige: !a.aktionenUebernommen && darfWerkzeug(a.agent, "aufgabe") && aktionen.length > 0, e2e: "aktionen-uebernehmen", label: `📋 ${aktionen.length} Aktionen als Aufgaben übernehmen`, toast: `📋 Aktionen als Aufgaben übernommen.${kritHinweis}`, mutator: uebernehmeAktionen },
+                { key: "erinnerungen", zeige: !a.erinnerungenUebernommen && darfWerkzeug(a.agent, "erinnerung") && termine.length > 0, e2e: "erinnerungen-uebernehmen", label: `⏰ ${termine.length} Termine als Erinnerungen übernehmen`, toast: `⏰ Termine als Erinnerungen übernommen.${kritHinweis}`, mutator: uebernehmeErinnerungen },
+                { key: "termine", zeige: !a.termineUebernommen && darfWerkzeug(a.agent, "termin") && termine.length > 0, e2e: "termine-uebernehmen", label: `📅 ${termine.length} in den Kalender eintragen`, toast: `📅 In den Kalender eingetragen.${kritHinweis}`, mutator: uebernehmeTermine },
               ].filter((u) => u.zeige) : [];
               return (
               <div key={a.id} style={{ padding: "7px 10px", borderRadius: 10, background: "rgba(255,255,255,0.04)" }}>

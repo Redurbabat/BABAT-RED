@@ -191,6 +191,37 @@ für einen eigenen kleinen Konsolidierungs-PR).
 
 Vitest 100/100 · E2E **54 Checks** · Smoke 38 Tabs · sw.js v156.
 
+## Welle 8 (gleiche Session) — Refactor-Verifikation + offene Review-Fixes
+
+Ein Multi-Agent-Workflow (4 Untersuchungs-Winkel → adversariale Verifikation)
+über den kompletten Branch. Ergebnis: **der Welle-7-Datei-Split ist verhaltensgleich**
+(Äquivalenz-Agent fand nichts, kein Regress). 4 bestätigte Funde (alle „niedrig",
+alle gefixt) + der in W7 offen gelassene @Datum-Parser:
+
+- 🐛 **Crash-Guard `aufgabenTier`**: `leseTrust(db).aktionen[...]` crashte bei
+  partiellem trust-Objekt (trust da, `.aktionen` fehlt — genau die Klasse, gegen
+  die LoopLeser existiert; `vervollstaendigeInPlace` heilt nur Top-Level-Keys).
+  FIX: Optional-Chaining. Unit-Test sichert es ab.
+- 🐛 **Kritische Übernahme-Zeilen verschwanden still**: das Label versprach „N
+  Aktionen", der Klick materialisierte aber nur die nicht-kritischen; kritische
+  wurden übersprungen und der Button verschwand. FIX: das Label zählt jetzt nur
+  ANWENDBARE (nicht-kritische) Zeilen, der Toast nennt die in der Notiz
+  verbleibenden, der Trace zählt auch Verifier-Fehlschläge, und der irreführende
+  „Gate-Pflicht"-Kommentar (es entsteht kein Gate) ist korrigiert.
+- 🐛 **CEO-Rat-Button bei mehreren Gates**: nur der aktive Button war disabled →
+  Klick an einem zweiten Gate verpuffte still. FIX: `disabled={!!ratLaeuft}` global.
+- ⚙️ **Lokale Läufe starben am USD-Budget**: `kostenSchaetzung` rechnete Ollama
+  (lokal, real 0 $) mit Cloud-Preisen und trippte `maxKostenUsd`. FIX (Option C
+  aus dem Design-Agenten): Provider aus dem Router durchreichen, `ollama → 0`.
+  Die exakte Buchung macht weiter kiChat→RED Ops. Option A (runId durch den
+  Choke-Point) wurde als zu invasiv verworfen.
+- ♻️ **@Datum-Parser konsolidiert**: eine Muster-Quelle `DATUM_MARKER_SRC` +
+  `findeDatumInZeile` in `utils/date.ts`; Loop UND Future Memory ziehen daraus
+  (verhaltensgleich, je eigene Flags g/nicht-g). Kein Drift mehr.
+
+Vitest 102/102 · E2E **54 Checks** (Kosten-Check auf „lokal = 0" umgestellt) ·
+Smoke 38 Tabs · alle Loop-Dateien < 500 Zeilen · sw.js v157.
+
 ## Ehrlich offen / bewusst nicht gebaut
 
 - Kein Wall-Clock-Daemon (browser-unmöglich, tab-gebunden — gleiches Muster wie Conductor/RED MAX). Wiederkehrende Aufgaben laufen deshalb über den Conductor-Tick (App-Start 1×/Tag bzw. „Jetzt ticken") und werden dort nur ANGELEGT.

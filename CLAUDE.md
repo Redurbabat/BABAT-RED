@@ -631,6 +631,16 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   LoopKernService(311)/LoopEngineService(112, nur Runner)/LoopWerkzeuge-
   Service(200, EIN Übernahme-Skelett)/LoopLeser(29, leichter Widget-Pfad).
   Vitest 100/100, E2E 54 Checks; sw.js v156.
+  **Welle 8 (Refactor-Verifikation via Multi-Agent-Workflow, 4 Winkel + Verify):**
+  W7-Split verhaltensgleich bestätigt (kein Regress). Fixes: `aufgabenTier`
+  Optional-Chaining-Crash-Guard (partielles trust-Objekt); kritische Übernahme-
+  Zeilen werden ehrlich gezählt (Label nur anwendbare, Toast/Trace nennen die in
+  der Notiz verbleibenden — vorher stiller Verlust); CEO-Rat-Button global
+  `disabled={!!ratLaeuft}`; `kostenSchaetzung` provider-bewusst (Ollama lokal → 0,
+  kein USD-Budget-Tod); @Datum-Parser konsolidiert (`DATUM_MARKER_SRC`/
+  `findeDatumInZeile` in utils/date, Loop + Future Memory driftfrei). Option A
+  (runId durch kiChat-Choke-Point) als zu invasiv verworfen. Vitest 102/102,
+  E2E 54 Checks; sw.js v157.
   ⚠️ Muster-Lehre:
   Plan steht in jedem Handeln-Prompt — E2E-KI-Mocks auf die Schritt-Zeile
   (`Text: <schritt>`) matchen, nicht auf Schritt-Titel irgendwo im Prompt.

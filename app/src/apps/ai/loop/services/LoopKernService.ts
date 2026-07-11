@@ -87,7 +87,10 @@ export function naechsteOffene(db: DB): LoopAufgabe | undefined {
  * als dass 10 Läufe echtes Vertrauen für ALLE künftigen Aufgaben begründen. */
 export function aufgabenTier(db: DB, typ: string): TrustTier {
   if (typ === "kritisch" || typ === "allgemein") return "watch";
-  const a = leseTrust(db).aktionen[`loop:${typ}`];
+  // Optional-Chaining (Review-Fix W8): ein partielles trust-Objekt (altes
+  // Backup/Fremd-Write mit trust aber ohne .aktionen) darf den Render nicht
+  // crashen — leseTrust heilt nur den ganz-fehlenden Fall.
+  const a = leseTrust(db).aktionen?.[`loop:${typ}`];
   return a ? berechneTier(a.laeufe, a.ok) : "watch";
 }
 
