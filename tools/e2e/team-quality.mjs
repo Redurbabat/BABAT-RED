@@ -1068,6 +1068,54 @@ async function main() {
     check(tokens.join(",") === "4px,8px,12px,16px", "N-W26 #79: Spacing-Skala-Tokens --sp-1..4 definiert (4/8/12/16)");
   }
 
+  /* ===== TQ-N-W28: Bottom-Sheet mobil ===== */
+  // #69 Der Graph-Detail-Panel klebt auf Mobile als volle Bottom-Sheet am Rand.
+  // Fokus wird auf Desktop-Breite gesetzt (dort ist das Such-HUD sichtbar),
+  // dann auf Handy verkleinert — dasselbe Panel muss zur Bottom-Sheet werden.
+  {
+    await pg.setViewportSize({ width: 1280, height: 900 });
+    await pg.evaluate(() => {
+      const db = JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}");
+      db.redOs = db.redOs || {};
+      db.redOs.notizen = Array.from({ length: 5 }, (_, i) => ({
+        id: `bs${i}`, titel: `Sheet ${i}`, inhalt: `#thema [[Sheet ${(i + 1) % 5}]]`,
+        ordner: "inbox", favorit: false, vorlage: false,
+        erstellt: "2026-02-01T10:00:00Z", geaendert: "2026-02-01T10:00:00Z",
+      }));
+      localStorage.setItem("meinOrganizer_v4", JSON.stringify(db));
+    });
+    await pg.goto(`${base}#/knowledge/wissensgraph`, { waitUntil: "load" });
+    await pg.reload({ waitUntil: "load" });
+    await pg.waitForTimeout(2600);
+    // einen Knoten anfliegen (über die Suche + Enter), damit das Detail-Panel erscheint
+    const gsuche = pg.locator('input[aria-label="Wissenswelt durchsuchen"]');
+    await gsuche.fill("Sheet");
+    await pg.waitForTimeout(300);
+    await gsuche.press("Enter");
+    await pg.waitForTimeout(900);
+    const daDesktop = await pg.locator(".red-bottom-sheet").count();
+    // jetzt auf Handy verkleinern — dasselbe Panel wird zur Bottom-Sheet
+    await pg.setViewportSize({ width: 390, height: 844 });
+    await pg.waitForTimeout(500);
+    const sheet = await pg.evaluate(() => {
+      const el = document.querySelector(".red-bottom-sheet");
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const parent = el.offsetParent?.getBoundingClientRect();
+      return {
+        abs: cs.position === "absolute",
+        // volle Breite des Bühnen-Containers + bündig an dessen unterem Rand
+        breit: parent ? r.width >= parent.width - 2 : false,
+        unten: parent ? Math.abs(r.bottom - parent.bottom) < 2 : false,
+        rund: cs.borderTopLeftRadius === "16px",
+      };
+    });
+    check(daDesktop === 1 && !!sheet && sheet.abs && sheet.breit && sheet.unten && sheet.rund,
+      "N-W28 #69: Detail-Panel wird auf Mobile zur vollen Bottom-Sheet (absolute, volle Container-Breite, unten, runde Ecken)");
+    await pg.setViewportSize({ width: 1280, height: 900 });
+  }
+
   check(fehler.length === 0, fehler.length ? `JS-Exceptions: ${[...new Set(fehler)].join(" | ")}` : "keine JS-Exceptions");
 
   await browser.close();

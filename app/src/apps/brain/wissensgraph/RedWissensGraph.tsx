@@ -1267,7 +1267,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           const info = (hoverInfo ?? fokusInfo)!;
           const istFokus = fokusInfo?.id === info.id;
           return (
-            <div className="wow-card" style={{
+            <div className="wow-card red-bottom-sheet" style={{
               position: "absolute", left: 14, bottom: 14, zIndex: 3, padding: "10px 14px",
               maxWidth: 340, pointerEvents: "none",
             }}>

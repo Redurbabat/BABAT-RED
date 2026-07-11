@@ -2701,6 +2701,31 @@ html {
   .red-section-item { min-height: 36px; }
 }
 
+/* neu #69: Detail-Panels als Bottom-Sheet auf schmalen Geräten. Ein Panel mit
+ * .red-bottom-sheet klebt am unteren Rand über die volle Breite (statt schmal
+ * in einer Ecke, wo es auf dem Handy leicht abgeschnitten wird), mit runden
+ * oberen Ecken, Safe-Area-Polster und einem sanften Hochgleiten + Zieh-Griff. */
+@media (max-width: 640px) {
+  .red-bottom-sheet {
+    /* absolute (nicht fixed): der Graph-Bühne-Container ist transformiert, ein
+     * fixed-Element würde sich an ihm statt am Viewport ausrichten und landet
+     * daneben. Absolut am unteren Rand des Bühnen-Containers ist genau richtig. */
+    position: absolute !important;
+    left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
+    max-width: none !important; width: 100% !important;
+    border-radius: 16px 16px 0 0 !important;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.45) !important;
+    animation: red-sheet-hoch 0.22s var(--fx-ease, ease) both;
+  }
+  .red-bottom-sheet::before {
+    content: ""; position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    width: 36px; height: 4px; border-radius: 2px; background: var(--border-c, rgba(255,255,255,0.25));
+  }
+}
+@keyframes red-sheet-hoch { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .red-bottom-sheet { animation: none !important; } }
+
 /* 500er #488: Fokus-Modus — nur der Inhalt, Chrome ausgeblendet. */
 .red-fokus-knopf {
   background: transparent; border: 1px solid var(--border-c, rgba(255,255,255,.14));

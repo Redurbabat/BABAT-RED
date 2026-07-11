@@ -89,7 +89,7 @@
 66. ⚡ Mobile-Schriftgröße min 14px ✅ TQ-N-W23 (Formular-Felder @≤640px auf 16px — lesbar + unterbindet iOS-Auto-Zoom; Fließtext bleibt design-bestimmt)
 67. ⚡ user-scalable=yes (A11y-Zoom) ✅ TQ-N-W10 existiert (Viewport ohne user-scalable=no → Zoom erlaubt; per E2E abgesichert)
 68. ⚡ Mobile-Nav: aktiver Tab sichtbar (Auto-Scroll) ✅ TQ-N-W16 (aktiver Sektions-Nav-Eintrag scrollIntoView bei Tab-Wechsel; Bottom-Nav ist feste 6er-Reihe)
-69. 🏗 Detail-Panels als Bottom-Sheet mobil
+69. 🏗 Detail-Panels als Bottom-Sheet mobil ✅ TQ-N-W28 (Graph-Detail-Panel wird @≤640px zur vollen Bottom-Sheet: runde obere Ecken, Zieh-Griff, Hochgleiten; position:absolute wegen transformiertem Bühnen-Container)
 70. ⚡ Doppel-Tap-Zoom unterdrücken wo störend (touch-action) ✅ TQ-N-W10 (touch-action: manipulation auf Bedien-Elementen; Pinch-Zoom bleibt)
 
 ## H · Design-Feinschliff [71–80]
