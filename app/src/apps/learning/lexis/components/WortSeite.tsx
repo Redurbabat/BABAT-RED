@@ -9,6 +9,7 @@ import { WortUniversum } from "./WortUniversum";
 import type { OrbitWort } from "./WortUniversum";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
 import { etymologieVon, ladeEtymologie } from "../services/EtymologieService";
+import { langCode } from "../services/AudioService";
 
 /* 📖 Die Wissensseite eines Wortes: Bedeutung, Beispiel, Aussprache,
  * Dialekt-Varianten, Herkunft, verwandte Wörter, Favorit & eigene Notiz.
@@ -49,6 +50,9 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
   const geuebt = wort.srsWdh !== undefined;
   const labor = wortLabor(wort);
   const findeWort = (name: string) => alleWoerter.find((w) => w.wort.toLowerCase() === name.toLowerCase());
+  // A11y: fremdsprachiges Wort/Beispiel als solches auszeichnen, damit Screenreader
+  // es korrekt aussprechen (Seitensprache ist Deutsch). Basis = aktive Lernsprache.
+  const wlang = langCode(leseLexis(db).aktiv);
   // 🪐 Orbit fürs Wortuniversum: Synonyme/Antonyme (aus dem Labor) zuerst,
   // dann Thema- und Wortart-Nachbarn — jede Beziehung farbcodiert.
   const orbit: OrbitWort[] = [
@@ -63,7 +67,7 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
       <div style={{ display: "flex", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
         <div style={{ flex: 1, minWidth: 200 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <h2 style={{ margin: 0 }}>{wort.wort}</h2>
+            <h2 lang={wlang} style={{ margin: 0 }}>{wort.wort}</h2>
             <span style={{
               fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999,
               background: NIVEAU_FARBE[wort.niveau] + "26", color: NIVEAU_FARBE[wort.niveau],
@@ -113,7 +117,7 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
 
       {wort.bsp && (
         <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
-          <div style={{ fontStyle: "italic" }}>„{wort.bsp}“</div>
+          <div lang={wlang} style={{ fontStyle: "italic" }}>„{wort.bsp}“</div>
           <div style={{ fontSize: 13, opacity: 0.7, marginTop: 2 }}>{wort.bspUebers}</div>
           {/* 500er #60: Beispielsatz in großer Lese-Ansicht */}
           <button className="wow-chip" data-e2e="satz-lesen" style={{ marginTop: 8, fontSize: 12, cursor: "pointer" }}
@@ -122,8 +126,8 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
       )}
       {leseAnsicht && wort.bsp && (
         <div className="wow-card" data-e2e="lese-ansicht" style={{ marginTop: 10, padding: "24px 20px", fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 22, lineHeight: 1.7, textAlign: "center" }}>
-          „{wort.bsp}“
-          <div style={{ fontSize: 15, opacity: 0.6, marginTop: 10, fontStyle: "italic" }}>{wort.bspUebers}</div>
+          <span lang={wlang}>„{wort.bsp}“</span>
+          <div lang="de" style={{ fontSize: 15, opacity: 0.6, marginTop: 10, fontStyle: "italic" }}>{wort.bspUebers}</div>
         </div>
       )}
 

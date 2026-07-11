@@ -12,6 +12,13 @@ const SPRACH_CODE: Record<string, string> = {
   en: "en-US",
 };
 
+/** BCP-47-Sprachcode für ein lang-Attribut (A11y: Screenreader/TTS sprechen
+ * fremdsprachige Wörter dann korrekt aus statt mit der Seitensprache Deutsch).
+ * Nutzt dieselbe Quelle wie die TTS-Ausgabe — keine zweite Zuordnung. */
+export function langCode(sprache: string): string {
+  return SPRACH_CODE[sprache] ?? sprache;
+}
+
 export function ttsVerfuegbar(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }

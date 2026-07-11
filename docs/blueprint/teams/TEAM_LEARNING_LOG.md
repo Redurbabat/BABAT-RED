@@ -3,7 +3,7 @@
 > 1 Zeile pro Verbesserung. Format: `NNN. TL-W<Welle> · <Idee#|kuratiert> · <was>`
 > Branch: `team/learning`. Revier: `app/src/apps/learning/` + zugehörige Daten/Services.
 
-## Zähler: 217
+## Zähler: 218
 
 1. TL-W1 · #101 · Lern-Graph: Ref-Knoten springen zur Wortseite/GrammatikStudio (Deep-Link `redOs.lexisSprung`, LexisView-Empfänger)
 2. TL-W1 · #102 · Lern-Graph: ℹ️ Kanten-Legende einblendbar (alle 8 Relationen erklärt)
@@ -222,3 +222,4 @@
 215. TL-W43 · DATENSICHERHEIT · SchuleNoten: Absenz löschen (Hart-Delete echter Anwesenheitsdaten) jetzt mit window.confirm inkl. Datum
 216. TL-W44 · UX · RedLexisGraph: Knoten-Anlegen-Logik aus dem Button extrahiert (knotenAnlegen) → Enter im Titelfeld legt den Knoten an (Duplikat-Warnung bleibt); schnelleres Graph-Befüllen
 217. TL-W45 · DATENSICHERHEIT · LexisReader: Buch löschen entfernte Buch + importierten Text aus IndexedDB ohne Rückfrage (kein Papierkorb, unwiederbringlich) → window.confirm mit Buchtitel
+218. TL-W46 · A11Y · WortSeite: fremdsprachiges Wort + Beispielsätze bekommen ein lang-Attribut (aktive Lernsprache über neuen langCode()-Helfer aus AudioService, gleiche Quelle wie TTS) → Screenreader sprechen Kurmancî/Türkisch korrekt statt mit deutscher Stimme; deutsche Übersetzung explizit lang="de"
