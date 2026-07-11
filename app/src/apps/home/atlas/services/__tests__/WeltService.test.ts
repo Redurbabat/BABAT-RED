@@ -64,6 +64,18 @@ describe("WeltService — Fakten & Flaggen", () => {
     expect(ch!.hauptstadt).toBe("Bern");
   });
 
+  it("Hauptstadt-Datenfix W36: nur Admin-0-Hauptstädte (nie Bundesstaats-Städte)", () => {
+    // Regression: der alte Substring-Match lieferte Denver/Kyoto/Ürümqi/Monterrey.
+    expect(findeLand("USA")!.hauptstadt).toBe("Washington, D.C.");
+    expect(findeLand("JPN")!.hauptstadt).toBe("Tokyo");
+    expect(findeLand("CHN")!.hauptstadt).toBe("Beijing");
+    expect(findeLand("MEX")!.hauptstadt).toBe("Mexico City");
+    // Offizielle Hauptstädte bleiben erzwungen (CAP_OFFIZIELL im Generator):
+    expect(findeLand("TZA")!.hauptstadt).toBe("Dodoma");
+    expect(findeLand("BEN")!.hauptstadt).toBe("Porto-Novo");
+    expect(findeLand("LKA")!.hauptstadt).toBe("Sri Jayawardenepura Kotte");
+  });
+
   it("formatEinwohner rundet lesbar", () => {
     expect(formatEinwohner(8_500_000)).toMatch(/Mio\./);
     expect(formatEinwohner(1_400_000_000)).toMatch(/Mrd\./);

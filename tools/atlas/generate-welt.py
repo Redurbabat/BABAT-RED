@@ -46,14 +46,35 @@ def bbox_center(g):
 countries = json.load(open(SRC_C, encoding="utf-8"))
 places = json.load(open(SRC_P, encoding="utf-8"))
 
-# Hauptstädte nach Land-A3
+# Hauptstädte nach Land-A3.
+# ⚠️ NUR Landes-Hauptstädte: FEATURECLA "Admin-0 capital" (offiziell) vor
+# "Admin-0 capital alt" (z. B. Regierungssitz). Der frühere Substring-Match
+# ("capital" in FEATURECLA) erwischte auch "Admin-1 capital" (Bundesstaats-
+# Hauptstädte) → USA wurde "Denver", Japan "Kyoto". Datenfix W36.
+CAP_PRIO = {"admin-0 capital": 0, "admin-0 capital alt": 1}
+def _ort(pr):
+    return {"name": " ".join(str(pr.get("NAME", "")).split()),  # NE hat z. T. Doppel-Spaces ("Washington,  D.C.")
+            "lat": round(pr.get("LATITUDE"), 4), "lon": round(pr.get("LONGITUDE"), 4)}
 caps = {}
+orte_je_land = {}
 for f in places["features"]:
     pr = f["properties"]
-    if "capital" not in str(pr.get("FEATURECLA","")).lower(): continue
     a3 = pr.get("ADM0_A3")
-    if not a3 or a3 in caps: continue
-    caps[a3] = {"name": pr.get("NAME"), "lat": round(pr.get("LATITUDE"),4), "lon": round(pr.get("LONGITUDE"),4)}
+    if not a3: continue
+    o = _ort(pr)
+    orte_je_land[(a3, o["name"])] = o
+    fc = str(pr.get("FEATURECLA", "")).strip().lower()
+    if fc not in CAP_PRIO: continue
+    alt = caps.get(a3)
+    if alt is not None and alt["_prio"] <= CAP_PRIO[fc]: continue
+    caps[a3] = {**o, "_prio": CAP_PRIO[fc]}
+for c in caps.values(): c.pop("_prio", None)
+# Offizielle Hauptstadt erzwingen, wo NE die De-facto-Stadt führt (Lern-Korrektheit):
+# Tansania→Dodoma, Benin→Porto-Novo, Sri Lanka→Kotte (Quiz soll die offizielle Antwort lehren).
+CAP_OFFIZIELL = {"TZA": "Dodoma", "BEN": "Porto-Novo", "LKA": "Sri Jayawardenepura Kotte"}
+for a3, nm in CAP_OFFIZIELL.items():
+    hit = orte_je_land.get((a3, nm))
+    if hit: caps[a3] = dict(hit)
 
 geo_features = []
 facts = []

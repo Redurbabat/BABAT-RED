@@ -131,8 +131,16 @@
   Atlas-Hub der Wissens-Galaxie, Regions-Ketten (Muster Wörter-Themen-Kette), Klick
   öffnet den Atlas; in QUER_TYPEN → „Verwandt"-Panel der Notizen findet Länder
   (Kappe 24, WeltService bleibt im Lazy-Chunk).
-- AT-081…092/094…096/100 ▢ · Daten/Verbindung (Rest): Zusatzfakten (Vorwahl), Wahrzeichen
-  (Text), Länder im Volltext-Memory, Reise-Kalendereinträge, Lexis-Brücke (Land→Sprache).
+- AT-094 ✅ W36 · Länder im Volltext-Memory: gelernte Länder erscheinen in der globalen
+  RED-Memory-Suche (Name/Hauptstadt/Kontinent/Sprache/Währung durchsuchbar, Sprung→Atlas;
+  bewusst NUR gelernte — kein Welt-Dump).
+- ⚠️ Hauptstadt-DATENFIX (W36, kritisch): der Generator matchte „capital" als Substring
+  und erwischte Admin-1-Städte — USA=„Denver", Japan=„Kyoto", China=„Ürümqi", Mexiko=
+  „Monterrey", Philippinen=„Baguio" u. a. (10 Länder). Jetzt: FEATURECLA-Priorität
+  Admin-0 capital → alt, CAP_OFFIZIELL erzwingt Dodoma/Porto-Novo/Kotte, Whitespace-Fix.
+  Regressionstest deckt die 7 heikelsten Hauptstädte ab.
+- AT-081…092/095/096/100 ▢ · Daten/Verbindung (Rest): Zusatzfakten (Vorwahl), Wahrzeichen
+  (Text), Reise-Kalendereinträge, Lexis-Brücke (Land→Sprache).
 
 ## Boden (gilt immer)
 - Kein externer Tile-Server / kein API-Key — Geodaten lokal (Natural Earth PD, ÖV lokal).
