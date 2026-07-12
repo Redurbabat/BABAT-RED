@@ -97,3 +97,6 @@ je getestet + committet. Zählung fortlaufend.
 
 ### W21 — Sprach-Pakete: Verb-Konjugationen
 57. Sprach-Pakete: 🔤 Verben-Tab — 91 Verb-Paradigmen (8 Sprachen) aus PolyWorld, mit Aussprache (ETL erweitert)
+
+### W22 — Sprach-Pakete: Themen-Wortschatz
+58. Sprach-Pakete: 🗂 Themen-Tab — 105 thematische Wortsammlungen (sprachübergreifend, aus concept_id aufgelöst) mit TTS + Merken; Verben/Themen nach InhaltPanels ausgelagert (REGEL 10, <500 Zeilen)

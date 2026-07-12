@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
-  ladeSprachen, ladePaket, ladeGrammatik, ladeTexte, ladeKonjugationen, sucheWoerter,
-  type SprachInfo, type PaketAsset, type PaketWort, type Grammatik, type LeseText, type Konjugation,
+  ladeSprachen, ladePaket, ladeGrammatik, ladeTexte, ladeKonjugationen, ladeThemen, sucheWoerter,
+  type SprachInfo, type PaketAsset, type PaketWort, type Grammatik, type LeseText, type Konjugation, type Thema,
 } from "./services/SprachpaketeService";
 import { ladeCsvHerunter } from "../../../utils/portabel";
 import { merkListe, toggleMerk, baueQuiz, wortDesTages, sortiere, cefrVerteilung, zufallWort, bestWert, setzeBestWert, type QuizFrage, type QuizRichtung } from "./services/LernwerkzeugService";
 import { sprich, sprichAbsaetze, ttsVerfuegbar } from "../lexis/services/AudioService";
 import { KartenModus } from "./components/KartenModus";
+import { VerbenPanel, ThemenPanel } from "./components/InhaltPanels";
 
 /* ============================================================
  * 🌍 RED Sprach-Pakete — Wörterbuch, Grammatik & Lesetexte in 9 Sprachen.
@@ -18,7 +19,7 @@ import { KartenModus } from "./components/KartenModus";
 
 const AKZENT = "#7dd3fc";
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
-type Unter = "woerter" | "karten" | "quiz" | "grammatik" | "verben" | "texte" | "stats";
+type Unter = "woerter" | "karten" | "quiz" | "themen" | "grammatik" | "verben" | "texte" | "stats";
 
 export function RedSprachpakete({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -35,6 +36,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
   const [grammatik, setGrammatik] = useState<Grammatik[]>([]);
   const [texte, setTexte] = useState<LeseText[]>([]);
   const [konjugationen, setKonjugationen] = useState<Konjugation[]>([]);
+  const [themen, setThemen] = useState<Thema[]>([]);
   const [offenerText, setOffenerText] = useState<string | null>(null);
 
   const [merk, setMerk] = useState<string[]>([]);
@@ -58,6 +60,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
     ladeGrammatik().then(setGrammatik);
     ladeTexte().then(setTexte);
     ladeKonjugationen().then(setKonjugationen);
+    ladeThemen().then(setThemen);
   }, []);
 
   useEffect(() => {
@@ -141,6 +144,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
   }, [grammatik, code, gramSuche]);
   const texteFuer = useMemo(() => texte.filter((t) => t.sprache === code), [texte, code]);
   const konjFuer = useMemo(() => konjugationen.filter((k) => k.sprache === code), [konjugationen, code]);
+  const themenFuer = useMemo(() => themen.filter((t) => (t.woerter[code]?.length ?? 0) > 0), [themen, code]);
 
   if (ladend) return <div style={{ padding: 24, opacity: 0.7 }}>Lade Sprach-Pakete …</div>;
   if (!sprachen.length) return (
@@ -172,7 +176,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
 
         {/* Unter-Tabs */}
         <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap", alignItems: "center" }}>
-          {([["woerter", "📖 Wörterbuch"], ["karten", "🃏 Karten"], ["quiz", "🎯 Quiz"], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["verben", `🔤 Verben (${konjFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`], ["stats", "📊 Statistik"]] as const).map(([id, label]) => (
+          {([["woerter", "📖 Wörterbuch"], ["karten", "🃏 Karten"], ["quiz", "🎯 Quiz"], ["themen", `🗂 Themen (${themenFuer.length})`], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["verben", `🔤 Verben (${konjFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`], ["stats", "📊 Statistik"]] as const).map(([id, label]) => (
             <button key={id} onClick={() => setUnter(id as Unter)} className="wow-chip"
               style={{ cursor: "pointer", background: unter === id ? `${AKZENT}22` : undefined, fontWeight: unter === id ? 700 : 400 }}>
               {label}
@@ -350,30 +354,9 @@ export function RedSprachpakete({ showToast, onNavigate }: {
           </div>
         )}
 
-        {/* Verben */}
-        {unter === "verben" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {konjFuer.length === 0 && <div className="wow-card" style={{ padding: 16, opacity: 0.65 }}>Keine Verb-Konjugationen für diese Sprache.</div>}
-            {konjFuer.map((k) => (
-              <div key={k.lemma} className="wow-card" style={{ padding: 16 }}>
-                <div style={{ fontWeight: 700, marginBottom: 6, display: "flex", alignItems: "center", gap: 8 }}>
-                  {k.lemma}
-                  {ttsVerfuegbar() && <button onClick={() => sprechen(k.lemma)} style={miniBtn} aria-label="vorlesen">🔊</button>}
-                </div>
-                {Object.entries(k.paradigm).map(([tempus, formen]) => (
-                  <div key={tempus} style={{ marginBottom: 8 }}>
-                    <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.6, textTransform: "capitalize" }}>{tempus}</div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 4, marginTop: 3 }}>
-                      {Object.entries(formen).map(([person, form]) => (
-                        <div key={person} style={{ fontSize: 12.5 }}><span style={{ opacity: 0.55 }}>{person}</span> <b>{form}</b></div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
+        {/* Themen & Verben (ausgelagert nach InhaltPanels) */}
+        {unter === "themen" && <ThemenPanel themenFuer={themenFuer} code={code} sprechen={sprechen} merk={merk} umschaltenMerk={umschaltenMerk} />}
+        {unter === "verben" && <VerbenPanel konjFuer={konjFuer} sprechen={sprechen} />}
 
         {/* Texte */}
         {unter === "texte" && (

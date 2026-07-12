@@ -16,6 +16,7 @@ export interface PaketManifest { erzeugt: string; quelle: string; woerterGesamt:
 export interface Grammatik { id: string; sprache: string; cefr: string; kategorie: string; titel: string; md: string; tabellen: { title?: string; header: string[]; rows: string[][] }[]; ausnahmen: string[] }
 export interface LeseText { id: string; sprache: string; basis: string; cefr: string; genre: string; titel: string; saetze: { text: string; translation: string }[] }
 export interface Konjugation { sprache: string; lemma: string; paradigm: Record<string, Record<string, string>> }
+export interface Thema { key: string; titel: string; titles: Record<string, string>; woerter: Record<string, PaketWort[]> }
 
 let manifestCache: PaketManifest | null = null;
 const paketCache: Record<string, PaketAsset> = {};
@@ -68,6 +69,13 @@ export async function ladeKonjugationen(): Promise<Konjugation[]> {
   if (konjCache) return konjCache;
   konjCache = (await holen<Konjugation[]>("konjugationen.json")) ?? [];
   return konjCache;
+}
+
+let themenCache: Thema[] | null = null;
+export async function ladeThemen(): Promise<Thema[]> {
+  if (themenCache) return themenCache;
+  themenCache = (await holen<Thema[]>("themen.json")) ?? [];
+  return themenCache;
 }
 
 /** Wörterbuch-Suche: Lemma ODER deutsche Bedeutung, optional CEFR-Filter. */

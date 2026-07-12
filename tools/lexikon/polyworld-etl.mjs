@@ -113,9 +113,27 @@ const konj = (existsSync(join(SEED, "conjugations.json")) ? lies("conjugations.j
   .filter(Boolean);
 writeFileSync(join(OUT, "konjugationen.json"), JSON.stringify(konj));
 
+// 8) Themen-Wortschatz (Concept-Listen → aufgelöste Wörter je Sprache)
+const wortVonKonzept = {};
+for (const w of woerter) { (wortVonKonzept[w.language_code] ??= {})[w.concept_id] = w; }
+const themen = (existsSync(join(SEED, "vocab_themes.json")) ? lies("vocab_themes.json") : []).map((t) => {
+  const perSprache = {};
+  for (const code of aktiv) {
+    const list = [];
+    for (const cn of t.concepts) {
+      const w = wortVonKonzept[code]?.["concept:" + cn];
+      if (w) list.push({ w: w.lemma, ue: [uebersetzung(w)] });
+    }
+    if (list.length) perSprache[code] = list;
+  }
+  return { key: t.key, titel: t.titles?.de || t.key, titles: t.titles || {}, woerter: perSprache };
+}).filter((t) => Object.keys(t.woerter).length);
+writeFileSync(join(OUT, "themen.json"), JSON.stringify(themen));
+
 manifest.grammatik = grammar.length;
 manifest.texte = texte.length;
 manifest.konjugationen = konj.length;
+manifest.themen = themen.length;
 manifest.woerterGesamt = gesamt;
 writeFileSync(join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2));
 
