@@ -28,9 +28,14 @@ export function RedWeltkarte({ showToast }: {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [status, setStatus] = useState<"laden" | "bereit" | "fehler">("laden");
   const [neuLaden, setNeuLaden] = useState(0);
-  const [layerAn, setLayerAn] = useState<Record<string, boolean>>({ clouds: true });
+  const [layerAn, setLayerAn] = useState<Record<string, boolean>>({ clouds: true, cities: true, borders: true });
   const [suchtext, setSuchtext] = useState("");
   const [dunkler, setDunkler] = useState(false); // Nachtmodus: dimmt den Globus per CSS-Filter (nicht-invasiv)
+  const [spaziert, setSpaziert] = useState(false);
+  const [wetter, setWetter] = useState(true);   // liveWeatherCb ist per Default an
+  const [kontrast, setKontrast] = useState(false);
+  const [jahreszeit, setJahreszeit] = useState("auto");
+  const [qualitaet, setQualitaet] = useState("high");
 
   // Basis-Pfad respektiert vite `base` (/react/) → /react/welt-karte/index.html.
   const basis = `${import.meta.env.BASE_URL}welt-karte/index.html`;
@@ -46,6 +51,8 @@ export function RedWeltkarte({ showToast }: {
   const sendeSprache = useCallback(() => sendeAnKarte({ type: "red:setLang", lang: karteSprache() }), [sendeAnKarte]);
   function springeZu(q: string) { sendeAnKarte({ type: "red:suche", q }); }
   function toggleLayer(l: string) { const on = !layerAn[l]; setLayerAn((p) => ({ ...p, [l]: on })); sendeAnKarte({ type: "red:layer", layer: l, on }); }
+  const aktion = (id: string) => sendeAnKarte({ type: "red:aktion", id });
+  const schalter = (id: string, on: boolean) => sendeAnKarte({ type: "red:schalter", id, on });
 
   // Nachrichten der eingebetteten Karte (red:ready) → Ladezustand + Sprach-/Theme-Sync.
   useEffect(() => {
@@ -134,7 +141,7 @@ export function RedWeltkarte({ showToast }: {
           ))}
           <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8, width: "100%" }} />
           <span style={{ fontSize: 11.5, opacity: 0.55 }}>Ebenen:</span>
-          {[["pois", "Stätten"], ["languages", "Sprachen"], ["flights", "Flüge"], ["traderoutes", "Handelsrouten"], ["kurdistanCultural", "Kulturregion"], ["kri", "Autonome Region"], ["clouds", "Wolken"]].map(([l, label]) => (
+          {[["pois", "Stätten"], ["cities", "Städte"], ["languages", "Sprachen"], ["borders", "Grenzen"], ["flights", "Flüge"], ["traderoutes", "Handelsrouten"], ["kurdistanCultural", "Kulturregion"], ["kri", "Autonome Region"], ["clouds", "Wolken"]].map(([l, label]) => (
             <button key={l} onClick={() => toggleLayer(l)} className="wow-chip"
               style={{ cursor: "pointer", fontSize: 11, background: layerAn[l] ? `${AKZENT}33` : undefined }}>{label}</button>
           ))}
@@ -145,6 +152,43 @@ export function RedWeltkarte({ showToast }: {
           <span style={{ fontSize: 11.5, opacity: 0.55 }}>⏳ Zeitreise:</span>
           {[["off", "Aus"], ["medes", "Mederreich"], ["principalities", "Fürstentümer"], ["mahabad", "Mahabad 1946"], ["kri-today", "KRI heute"]].map(([p, label]) => (
             <button key={p} onClick={() => sendeAnKarte({ type: "red:history", periode: p })} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>{label}</button>
+          ))}
+
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8, width: "100%" }} />
+          <span style={{ fontSize: 11.5, opacity: 0.55 }}>Ansicht:</span>
+          <button onClick={() => aktion("reset")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Kamera zurücksetzen">⟲ Zurücksetzen</button>
+          <button onClick={() => { const on = !spaziert; setSpaziert(on); aktion(on ? "walk" : "exitwalk"); }} className="wow-chip"
+            style={{ cursor: "pointer", fontSize: 11, background: spaziert ? `${AKZENT}33` : undefined }} title="Spaziermodus am Boden">🚶 {spaziert ? "Spaziergang beenden" : "Spaziermodus"}</button>
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 6 }}>Reise:</span>
+          {[["boat", "🚤 Boot"], ["vehicle", "🚗 Fahrzeug"], ["drone", "🛸 Drohne"]].map(([id, label]) => (
+            <button key={id} onClick={() => aktion(id)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>{label}</button>
+          ))}
+
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8, width: "100%" }} />
+          <span style={{ fontSize: 11.5, opacity: 0.55 }}>🕑 Tageszeit:</span>
+          {[["Morgen", 7], ["Mittag", 12], ["Abend", 19], ["Nacht", 23]].map(([label, wert]) => (
+            <button key={label} onClick={() => sendeAnKarte({ type: "red:regler", id: "time", wert })} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>{label}</button>
+          ))}
+          <button onClick={() => schalter("timeauto", true)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Automatischer Tag-/Nachtverlauf">⏱ Auto</button>
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 6 }}>🍂 Jahreszeit:</span>
+          {[["auto", "Auto"], ["spring", "Frühling"], ["summer", "Sommer"], ["autumn", "Herbst"], ["winter", "Winter"]].map(([id, label]) => (
+            <button key={id} onClick={() => { setJahreszeit(id); sendeAnKarte({ type: "red:wahl", id: "season", wert: id }); }} className="wow-chip"
+              style={{ cursor: "pointer", fontSize: 11, background: jahreszeit === id ? `${AKZENT}33` : undefined }}>{label}</button>
+          ))}
+
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8, width: "100%" }} />
+          <span style={{ fontSize: 11.5, opacity: 0.55 }}>Extras:</span>
+          <button onClick={() => aktion("measure")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Entfernung messen">📏 Messen</button>
+          <button onClick={() => aktion("readaloud")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Ort-Infos vorlesen">🔊 Vorlesen</button>
+          <button onClick={() => aktion("culturequiz")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Kultur-Quiz">🧩 Kultur-Quiz</button>
+          <button onClick={() => { const on = !wetter; setWetter(on); schalter("weather", on); }} className="wow-chip"
+            style={{ cursor: "pointer", fontSize: 11, background: wetter ? `${AKZENT}33` : undefined }} title="Live-Wetter (braucht Internet)">🌦 Live-Wetter</button>
+          <button onClick={() => { const on = !kontrast; setKontrast(on); schalter("contrast", on); }} className="wow-chip"
+            style={{ cursor: "pointer", fontSize: 11, background: kontrast ? `${AKZENT}33` : undefined }} title="Hoher Kontrast (Barrierefreiheit)">◐ Kontrast</button>
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 6 }}>Qualität:</span>
+          {[["low", "Niedrig"], ["medium", "Mittel"], ["high", "Hoch"]].map(([id, label]) => (
+            <button key={id} onClick={() => { setQualitaet(id); sendeAnKarte({ type: "red:wahl", id: "quality", wert: id }); }} className="wow-chip"
+              style={{ cursor: "pointer", fontSize: 11, background: qualitaet === id ? `${AKZENT}33` : undefined }}>{label}</button>
           ))}
         </div>
       )}

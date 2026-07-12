@@ -1,7 +1,28 @@
-# 🔧 Integrator — 100 Verbesserungen (Tracker)
+# 🔧 Integrator — Verbesserungen (Tracker)
 
 Selbständige Vertiefung der 4 integrierten Bereiche (Welt-karte · Zweitgehirn · Musik · Sprach-Pakete),
 je getestet + committet. Zählung fortlaufend.
+
+**Runde 1: 100/100 erreicht ✅** (W1–W38, Punkte 1–100).
+**Runde 2 läuft** (Nutzer-Auftrag „Weiter, ohne Pause bis 100 beste Verbesserungen") — Punkte 101+.
+
+## Runde 2
+
+### W39 — Welt-karte: großes Steuerpult (Brücke generisch erweitert)
+Brücke `red-bridge.js` um whitelisted Generik-Befehle ergänzt (red:aktion/schalter/wahl/regler),
+SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
+101. Welt-karte: ⟲ Ansicht zurücksetzen (btnReset)
+102. Welt-karte: 🚶 Spaziermodus starten/beenden (btnWalk/btnExitWalk)
+103. Welt-karte: Reisemodus Boot/Fahrzeug/Drohne (btnBoat/btnVehicle/btnDrone)
+104. Welt-karte: 🕑 Tageszeit-Voreinstellungen Morgen/Mittag/Abend/Nacht + ⏱ Auto (timeSlider/timeAuto)
+105. Welt-karte: 🍂 Jahreszeit wählbar (Auto/Frühling/Sommer/Herbst/Winter, seasonSelect)
+106. Welt-karte: 🌦 Live-Wetter an/aus (liveWeatherCb)
+107. Welt-karte: 📏 Entfernung messen (btnMeasure)
+108. Welt-karte: 🔊 Ort-Infos vorlesen (btnReadAloud)
+109. Welt-karte: 🧩 Kultur-Quiz starten (btnCultureQuiz)
+110. Welt-karte: ◐ Hoher Kontrast (Barrierefreiheit, contrastCb)
+111. Welt-karte: Grafikqualität Niedrig/Mittel/Hoch (qualitySelect)
+112. Welt-karte: zwei weitere Ebenen (Städte · Grenzen)
 
 ## Erledigt
 

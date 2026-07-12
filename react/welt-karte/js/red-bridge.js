@@ -11,6 +11,12 @@
  * Nachrichten vom Parent → hier:
  *   { type: "red:setLang", lang: "de" | "kmr" | "ckb" | "en" | "ar" | "tr" | "fa" }
  *   { type: "red:setTheme", theme: "dark" | "light" }
+ *   { type: "red:suche", q } | { type: "red:tour" } | { type: "red:layer", layer, on }
+ *   { type: "red:history", periode }
+ *   { type: "red:aktion", id }   → vorhandenen Knopf klicken (Whitelist ERLAUBTE_BTN)
+ *   { type: "red:schalter", id, on } → Checkbox setzen (ERLAUBTE_CB)
+ *   { type: "red:wahl", id, wert }   → <select> setzen (ERLAUBTE_SELECT)
+ *   { type: "red:regler", id, wert } → Schieberegler setzen (ERLAUBTE_RANGE)
  *   { type: "red:ping" }
  * Nachrichten hier → Parent:
  *   { source: "welt-karte", type: "red:ready" }
@@ -23,6 +29,20 @@
   if (window.top === window.self) return;
 
   var pendingLang = null;
+
+  // Whitelists: RED darf NUR diese bereits vorhandenen Bedienelemente auslösen.
+  var ERLAUBTE_BTN = {
+    reset: "btnReset", walk: "btnWalk", exitwalk: "btnExitWalk",
+    boat: "btnBoat", vehicle: "btnVehicle", drone: "btnDrone",
+    measure: "btnMeasure", readaloud: "btnReadAloud", culturequiz: "btnCultureQuiz",
+    route: "btnRoute", sources: "btnSources", photo: "btnPhoto",
+  };
+  var ERLAUBTE_CB = {
+    weather: "liveWeatherCb", contrast: "contrastCb", sound: "soundCb",
+    timeauto: "timeAuto", online: "onlineCb",
+  };
+  var ERLAUBTE_SELECT = { season: "seasonSelect", quality: "qualitySelect" };
+  var ERLAUBTE_RANGE = { time: "timeSlider", font: "fontRange" };
 
   function post(type, extra) {
     try {
@@ -79,6 +99,22 @@
       // Zeitreise-Ebene setzen (off / medes / principalities / mahabad / kri-today).
       var hs = document.getElementById("historySelect");
       if (hs) { hs.value = d.periode; hs.dispatchEvent(new Event("change", { bubbles: true })); }
+    } else if (d.type === "red:aktion" && typeof d.id === "string") {
+      // Vorhandenen Knopf auslösen (nur Whitelist — keine beliebigen Klicks).
+      var btnId = ERLAUBTE_BTN[d.id];
+      if (btnId) { var b = document.getElementById(btnId); if (b) b.click(); }
+    } else if (d.type === "red:schalter" && typeof d.id === "string") {
+      // Vorhandene Checkbox setzen (Whitelist).
+      var cbId = ERLAUBTE_CB[d.id];
+      if (cbId) { var e2 = document.getElementById(cbId); if (e2) { e2.checked = d.on !== false; e2.dispatchEvent(new Event("change", { bubbles: true })); } }
+    } else if (d.type === "red:wahl" && typeof d.id === "string") {
+      // Vorhandenes <select> setzen (Whitelist).
+      var selId = ERLAUBTE_SELECT[d.id];
+      if (selId) { var s2 = document.getElementById(selId); if (s2) { s2.value = String(d.wert); s2.dispatchEvent(new Event("change", { bubbles: true })); } }
+    } else if (d.type === "red:regler" && typeof d.id === "string") {
+      // Vorhandenen Schieberegler setzen (Whitelist) — z. B. Tageszeit (0–24).
+      var rngId = ERLAUBTE_RANGE[d.id];
+      if (rngId) { var r2 = document.getElementById(rngId); if (r2) { r2.value = String(d.wert); r2.dispatchEvent(new Event("input", { bubbles: true })); } }
     } else if (d.type === "red:ping") {
       post("red:pong");
     }
