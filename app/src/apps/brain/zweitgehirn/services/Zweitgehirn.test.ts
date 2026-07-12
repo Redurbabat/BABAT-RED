@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { neutralisiereQuelle, validiereZitate } from "./ZweitgehirnService";
-import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage } from "./HybridSucheService";
+import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -126,5 +126,20 @@ describe("filtereNachAnfrage", () => {
   });
   it("ohne Operatoren → unverändert", () => {
     expect(filtereNachAnfrage(menge, parseSuchAnfrage("hallo")).length).toBe(3);
+  });
+});
+
+describe("zusammenfassung", () => {
+  it("kurzer Text (≤ maxSaetze) bleibt vollständig", () => {
+    expect(zusammenfassung("Ein Satz. Zwei Sätze.", 3)).toBe("Ein Satz. Zwei Sätze.");
+  });
+  it("wählt bis zu maxSaetze Sätze in Originalreihenfolge", () => {
+    const text = "Der Garten braucht Wasser. Wasser ist wichtig für den Garten. Heute ist Montag. Der Garten blüht im Frühling.";
+    const z = zusammenfassung(text, 2);
+    expect(z.split(/(?<=[.!?])\s/).length).toBeLessThanOrEqual(2);
+    expect(z.toLowerCase()).toContain("garten"); // häufigstes Thema enthalten
+  });
+  it("entfernt Wikilink-Klammern", () => {
+    expect(zusammenfassung("Siehe [[Notiz A]] hier.", 3)).not.toContain("[[");
   });
 });

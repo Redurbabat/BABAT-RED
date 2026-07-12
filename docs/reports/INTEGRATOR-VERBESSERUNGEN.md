@@ -61,6 +61,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 138. Themen: Themen-Fortschritt in % je Thema (`themaFortschritt`) + Vitest
 139. Sprach-Pakete: Tagesziel im Statistik-Tab setzbar (Wörter/Tag)
 
+### W45 — Zweitgehirn: Zusammenfassung, Zuletzt, Sortierung, Neu
+140. HybridSuche: extraktive `zusammenfassung` (Satz-Scoring nach Wortfrequenz) + 3 Vitests
+141. Zweitgehirn: 🕘 „Zuletzt bearbeitet"-Notizen, wenn die Suche leer ist
+142. Zweitgehirn: Treffer-Sortierung Relevanz ↔ Neueste umschaltbar
+143. Zweitgehirn: 🔄 Antwort neu erzeugen
+144. Zweitgehirn: 📄 Suchtreffer kurz zusammenfassen (inline, aus `zusammenfassung`)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

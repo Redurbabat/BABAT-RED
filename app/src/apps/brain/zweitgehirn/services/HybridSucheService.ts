@@ -96,6 +96,27 @@ export function hybridSuche(notizen: WissenNotiz[], frage: string, limit = 20): 
   return treffer.slice(0, limit);
 }
 
+/**
+ * Extraktive Kurzfassung eines Textes (reine Funktion, testbar): bewertet Sätze
+ * nach der Häufigkeit ihrer (nicht-trivialen) Wörter und liefert die besten
+ * `maxSaetze` in ursprünglicher Reihenfolge. Kein Modell, deterministisch.
+ */
+export function zusammenfassung(text: string, maxSaetze = 3): string {
+  const roh = (text || "").replace(/\[\[([^\]|#]+?)(?:\|[^\]]*)?\]\]/g, "$1");
+  const saetze = roh.split(/(?<=[.!?…])\s+|\n+/).map((s) => s.trim()).filter((s) => s.length > 0);
+  if (saetze.length <= maxSaetze) return saetze.join(" ");
+  // Wort-Häufigkeiten über den ganzen Text (Tokens ≥ 3 Zeichen).
+  const freq = new Map<string, number>();
+  for (const t of tokenisiere(roh)) if (t.length >= 3) freq.set(t, (freq.get(t) ?? 0) + 1);
+  const bewertet = saetze.map((s, i) => {
+    const toks = tokenisiere(s);
+    const score = toks.reduce((sum, t) => sum + (freq.get(t) ?? 0), 0) / Math.max(1, toks.length);
+    return { s, i, score };
+  });
+  const top = [...bewertet].sort((a, b) => b.score - a.score).slice(0, maxSaetze);
+  return top.sort((a, b) => a.i - b.i).map((x) => x.s).join(" ");
+}
+
 export interface SuchAnfrage { text: string; tags: string[]; ordner: string | null; phrasen: string[] }
 
 /**
