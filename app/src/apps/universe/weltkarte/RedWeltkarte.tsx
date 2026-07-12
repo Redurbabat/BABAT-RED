@@ -28,6 +28,7 @@ export function RedWeltkarte({ showToast }: {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [status, setStatus] = useState<"laden" | "bereit" | "fehler">("laden");
   const [neuLaden, setNeuLaden] = useState(0);
+  const [layerAn, setLayerAn] = useState<Record<string, boolean>>({});
 
   // Basis-Pfad respektiert vite `base` (/react/) → /react/welt-karte/index.html.
   const basis = `${import.meta.env.BASE_URL}welt-karte/index.html`;
@@ -42,6 +43,7 @@ export function RedWeltkarte({ showToast }: {
 
   const sendeSprache = useCallback(() => sendeAnKarte({ type: "red:setLang", lang: karteSprache() }), [sendeAnKarte]);
   function springeZu(q: string) { sendeAnKarte({ type: "red:suche", q }); }
+  function toggleLayer(l: string) { const on = !layerAn[l]; setLayerAn((p) => ({ ...p, [l]: on })); sendeAnKarte({ type: "red:layer", layer: l, on }); }
 
   // Nachrichten der eingebetteten Karte (red:ready) → Ladezustand + Sprach-/Theme-Sync.
   useEffect(() => {
@@ -120,6 +122,13 @@ export function RedWeltkarte({ showToast }: {
           {[["de", "DE"], ["kmr", "KMR"], ["ckb", "CKB"], ["en", "EN"], ["tr", "TR"], ["ar", "AR"], ["fa", "FA"]].map(([lc, label]) => (
             <button key={lc} onClick={() => sendeAnKarte({ type: "red:setLang", lang: lc })} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>{label}</button>
           ))}
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8, width: "100%" }} />
+          <span style={{ fontSize: 11.5, opacity: 0.55 }}>Ebenen:</span>
+          {[["pois", "Stätten"], ["languages", "Sprachen"], ["flights", "Flüge"], ["traderoutes", "Handelsrouten"], ["kurdistanCultural", "Kulturregion"]].map(([l, label]) => (
+            <button key={l} onClick={() => toggleLayer(l)} className="wow-chip"
+              style={{ cursor: "pointer", fontSize: 11, background: layerAn[l] ? `${AKZENT}33` : undefined }}>{label}</button>
+          ))}
+          <button onClick={() => sendeAnKarte({ type: "red:tour" })} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>🎬 Tour</button>
         </div>
       )}
 

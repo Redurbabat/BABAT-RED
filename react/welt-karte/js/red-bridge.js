@@ -67,6 +67,14 @@
           if (first) first.click();
         }, 90);
       }
+    } else if (d.type === "red:tour") {
+      // Geführte Tour „Kurdistan" starten.
+      var bt = document.getElementById("btnTour");
+      if (bt) bt.click();
+    } else if (d.type === "red:layer" && typeof d.layer === "string") {
+      // Karten-Ebene an/aus schalten.
+      var cb = document.getElementById("layer-" + d.layer);
+      if (cb) { cb.checked = d.on !== false; cb.dispatchEvent(new Event("change", { bubbles: true })); }
     } else if (d.type === "red:ping") {
       post("red:pong");
     }

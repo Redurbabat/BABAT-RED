@@ -124,3 +124,7 @@ je getestet + committet. Zählung fortlaufend.
 ### W27 — Sprach-Pakete: Themen-basiertes Üben
 71. Sprach-Pakete: 🎯 Quiz aus einem Thema starten
 72. Sprach-Pakete: 🃏 Karteikarten aus einem Thema starten
+
+### W28 — Welt-karte: Ebenen & Tour steuern
+73. Welt-karte: Ebenen aus RED schalten (Stätten/Sprachen/Flüge/Handelsrouten/Kulturregion, Brücke red:layer)
+74. Welt-karte: 🎬 Geführte Tour aus RED starten (Brücke red:tour)
