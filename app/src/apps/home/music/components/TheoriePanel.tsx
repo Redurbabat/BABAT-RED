@@ -139,8 +139,25 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
       {/* Töne als Chips */}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 12 }} data-e2e="theorie-toene">
         {toene.map((t, i) => (
-          <span key={i} className="wow-chip" style={{ background: `${akzent}22`, fontWeight: 600 }}>{t}</span>
+          <button key={i} onClick={() => spiele([t], false)} className="wow-chip" style={{ cursor: "pointer", background: `${akzent}22`, fontWeight: 600 }}>{t}</button>
         ))}
+      </div>
+
+      {/* Mini-Klaviatur */}
+      <div style={{ display: "flex", gap: 2, marginTop: 10, alignItems: "flex-start" }} data-e2e="klaviatur">
+        {NOTEN.map((n) => {
+          const sharp = n.includes("#");
+          const aktiv = aktivIdx.has(noteIndex(n));
+          return (
+            <button key={n} onClick={() => spiele([n], false)} title={n}
+              style={{
+                flex: sharp ? 0.7 : 1, height: sharp ? 34 : 50,
+                background: aktiv ? akzent : sharp ? "#1c1c22" : "#e6e6ea",
+                color: aktiv ? "#04120a" : sharp ? "#bbb" : "#333",
+                border: "1px solid #333", borderRadius: 4, cursor: "pointer", fontSize: 9, fontWeight: 700,
+              }}>{aktiv ? n : ""}</button>
+          );
+        })}
       </div>
 
       {/* Stufenakkorde (nur bei 7-Ton-Skalen) */}

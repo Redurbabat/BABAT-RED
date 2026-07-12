@@ -88,14 +88,24 @@ export function erkenneFrequenz(signal: Float32Array, sampleRate: number): numbe
   return sampleRate / lag;
 }
 
+let glattFreq = 0;
+let leerFrames = 0;
+
 function schleife() {
   if (!analyser || !buf) return;
   analyser.getFloatTimeDomainData(buf);
   const f = erkenneFrequenz(buf, ctx!.sampleRate);
   if (f > 0) {
-    const { note, oktave, cents } = freqZuNote(f, status.a4);
-    status = { ...status, freq: Math.round(f * 10) / 10, note, oktave, cents };
+    // Exponentielle Glättung → ruhigere Nadel; Ausreißer werden gedämpft.
+    glattFreq = glattFreq > 0 ? glattFreq * 0.65 + f * 0.35 : f;
+    leerFrames = 0;
+    const { note, oktave, cents } = freqZuNote(glattFreq, status.a4);
+    status = { ...status, freq: Math.round(glattFreq * 10) / 10, note, oktave, cents };
+  } else if (glattFreq > 0 && leerFrames < 8) {
+    // Kurzes Halten, damit die Anzeige bei kleinen Lücken nicht flackert.
+    leerFrames++;
   } else {
+    glattFreq = 0;
     status = { ...status, freq: null, note: null, cents: 0 };
   }
   melde();
@@ -118,6 +128,7 @@ export async function stimmStart(): Promise<void> {
 }
 
 export function stimmStopp() {
+  glattFreq = 0; leerFrames = 0;
   if (raf != null) { cancelAnimationFrame(raf); raf = null; }
   quelle?.disconnect();
   stream?.getTracks().forEach((t) => t.stop()); // Mikrofon freigeben

@@ -44,3 +44,8 @@ je getestet + committet. Zählung fortlaufend.
 26. Sprach-Pakete: Wort im Lesetext antippen → Bedeutung (Wort-Index)
 27. Sprach-Pakete: ganzen Lesetext vorlesen (🔊, SpeechSynthesis)
 28. Sprach-Pakete: gemerkte Wörter als CSV exportieren
+
+### W10 — Musik: ruhiger Tuner + Klaviatur
+29. Stimmgerät: exponentielle Glättung + kurzes Halten (ruhigere Nadel, kein Flackern)
+30. Musiktheorie: Ton-Chips klickbar (einzeln anhören)
+31. Musiktheorie: Mini-Klaviatur (Skalen-/Akkordtöne hervorgehoben, klickbar)
