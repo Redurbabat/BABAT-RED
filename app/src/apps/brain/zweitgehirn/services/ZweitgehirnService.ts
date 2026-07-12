@@ -29,7 +29,7 @@ const ROLE_PREFIX = /\b(system|assistant|user|tool)\s*:/gi;
 
 export function neutralisiereQuelle(text: string): string {
   return (text || "")
-    .replace(/\u0000/g, "")
+    .split(String.fromCharCode(0)).join("")
     // Control-Tokens (<|im_start|>, [INST], <<SYS>>, <quelle …>) entschärfen: die
     // Klammern durch typografisch ähnliche, ungefährliche Zeichen ersetzen, damit
     // Quelltext keine gefälschten Blockgrenzen/Rollen einschmuggeln kann. (Robuster

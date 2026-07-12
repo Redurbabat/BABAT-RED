@@ -3,7 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, neueNotiz } from "../wissen/services/WissenService";
-import { hybridSuche } from "./services/HybridSucheService";
+import { hybridSuche, verwandteNotizen } from "./services/HybridSucheService";
 import { frageAntwort, type ZgAntwort } from "./services/ZweitgehirnService";
 
 /* ============================================================
@@ -33,6 +33,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
 
   const [sucheQ, setSucheQ] = useState("");
   const treffer = useMemo(() => hybridSuche(notizen, sucheQ, 12), [notizen, sucheQ]);
+  const verwandt = useMemo(() => verwandteNotizen(notizen, treffer, 6), [notizen, treffer]);
 
   async function fragen() {
     const q = frage.trim();
@@ -143,6 +144,16 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
               </div>
             ))}
           </div>
+          {verwandt.length > 0 && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6, marginBottom: 6 }}>🔗 VERWANDT (über [[Links]])</div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {verwandt.map((n) => (
+                  <span key={n.id} className="wow-chip" style={{ fontSize: 12 }}>{n.titel}</span>
+                ))}
+              </div>
+            </div>
+          )}
           {onNavigate && (
             <button onClick={() => onNavigate("notizen")} className="wow-chip" style={{ cursor: "pointer", marginTop: 10 }}>📝 Zu den Notizen</button>
           )}

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { neutralisiereQuelle, validiereZitate } from "./ZweitgehirnService";
-import { hybridSuche } from "./HybridSucheService";
+import { hybridSuche, verwandteNotizen } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -73,5 +73,23 @@ describe("hybridSuche (RRF)", () => {
     const t = hybridSuche(notizen, "Schuppen");
     expect(t[0].notiz.id).toBe("c");
     expect(t[0].beleg.toLowerCase()).toContain("schuppen");
+  });
+});
+
+describe("verwandteNotizen (Graph über [[Links]])", () => {
+  const notizen = [
+    notiz({ id: "a", titel: "Garten", inhalt: "Der [[Werkzeug]] liegt hier. Garten Garten." }),
+    notiz({ id: "b", titel: "Werkzeug", inhalt: "Ein Spaten und eine Harke." }),
+    notiz({ id: "c", titel: "Schuppen", inhalt: "Im [[Garten]] ist es schön." }),
+    notiz({ id: "d", titel: "Kochen", inhalt: "Nudeln mit Tomaten." }),
+  ];
+  it("findet über Links verbundene Notizen der Treffer", () => {
+    const t = hybridSuche(notizen, "Garten");
+    const v = verwandteNotizen(notizen, t).map((n) => n.id);
+    expect(v).toContain("b");     // a verlinkt [[Werkzeug]]
+    expect(v).not.toContain("d"); // unverbunden
+  });
+  it("leere Treffer → keine Verwandten", () => {
+    expect(verwandteNotizen(notizen, [])).toEqual([]);
   });
 });

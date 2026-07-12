@@ -1,5 +1,5 @@
 import type { WissenNotiz } from "../../../../database/schema";
-import { parseTags } from "../../wissen/services/WissenService";
+import { parseTags, parseWikilinks } from "../../wissen/services/WissenService";
 import { sucheRelevant, tokenisiere } from "../../../../utils/textRelevanz";
 
 /* ============================================================
@@ -94,4 +94,43 @@ export function hybridSuche(notizen: WissenNotiz[], frage: string, limit = 20): 
   }
   treffer.sort((a, b) => b.score - a.score);
   return treffer.slice(0, limit);
+}
+
+const normTitel = (t: string) => t.trim().toLowerCase();
+
+/**
+ * Graph-Signal (secondbrain-ai-Idee): zu den Text-Treffern die per [[Wikilinks]]
+ * VERBUNDENEN Notizen finden (aus- UND eingehend), nach Verbindungsdichte sortiert.
+ * Bewusst GETRENNT von hybridSuche — surft verwandten Kontext, ohne die Evidenz
+ * der Frage-Antwort zu verwässern (die bleibt rein text-belegt).
+ */
+export function verwandteNotizen(notizen: WissenNotiz[], ankerTreffer: HybridTreffer[], max = 6): WissenNotiz[] {
+  if (!ankerTreffer.length) return [];
+  const anker = ankerTreffer.slice(0, 8).map((t) => t.notiz);
+  const ankerIds = new Set(anker.map((n) => n.id));
+  const ankerTitel = new Set(anker.map((n) => normTitel(n.titel)));
+  const byTitel = new Map(notizen.map((n) => [normTitel(n.titel), n]));
+  const punkte = new Map<string, number>();
+
+  // ausgehend: Anker verlinkt eine andere Notiz
+  for (const a of anker) {
+    for (const l of parseWikilinks(a.inhalt)) {
+      const ziel = byTitel.get(normTitel(l));
+      if (ziel && !ankerIds.has(ziel.id)) punkte.set(ziel.id, (punkte.get(ziel.id) ?? 0) + 1);
+    }
+  }
+  // eingehend: eine Notiz verlinkt einen Anker
+  for (const n of notizen) {
+    if (ankerIds.has(n.id)) continue;
+    for (const l of parseWikilinks(n.inhalt)) {
+      if (ankerTitel.has(normTitel(l))) { punkte.set(n.id, (punkte.get(n.id) ?? 0) + 1); break; }
+    }
+  }
+
+  const byId = new Map(notizen.map((n) => [n.id, n]));
+  return [...punkte.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, max)
+    .map(([id]) => byId.get(id)!)
+    .filter(Boolean);
 }
