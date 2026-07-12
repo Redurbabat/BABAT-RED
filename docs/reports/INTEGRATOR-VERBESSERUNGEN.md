@@ -85,3 +85,6 @@ je getestet + committet. Zählung fortlaufend.
 ### W18 — Sprach-Pakete: Highlight & Karten-Fortschritt
 50. Sprach-Pakete: Suchtreffer-Hervorhebung (Wort + Bedeutung farbig markiert)
 51. Sprach-Pakete: Karten „✓ Kann ich" + gelernt-Zähler (Fortschritt je Sprache)
+
+### W19 — Zweitgehirn: Folgefragen
+52. Zweitgehirn: kontextbewusste Folgefragen (↪ nutzt vorige Antwort als Kontext, Vorfrage-Begriffe fürs Retrieval)

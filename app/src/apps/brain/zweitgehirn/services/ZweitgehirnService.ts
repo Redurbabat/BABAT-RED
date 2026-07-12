@@ -94,17 +94,22 @@ function systemPrompt(): string {
   ].join("\n");
 }
 
-function userPrompt(frage: string, treffer: HybridTreffer[]): string {
+export interface Vorkontext { frage: string; antwort: string }
+
+function userPrompt(frage: string, treffer: HybridTreffer[], vk?: Vorkontext): string {
   const bloecke = treffer
     .map((t, i) => `<quelle nr="${i + 1}" titel="${neutralisiereQuelle(t.notiz.titel).replace(/"/g, "'")}">\n${neutralisiereQuelle(t.notiz.inhalt)}\n</quelle>`)
     .join("\n\n");
-  return `Frage: ${frage}\n\nQuellen:\n${bloecke}`;
+  const kontext = vk ? `Vorherige Frage: ${vk.frage}\nVorherige Antwort: ${vk.antwort}\n\n` : "";
+  return `${kontext}Frage: ${frage}\n\nQuellen:\n${bloecke}`;
 }
 
-/** Kernfunktion: Frage → belegte Antwort (KI / extraktiv / keine Evidenz). */
-export async function frageAntwort(db: DB, frage: string, onToken?: (bisher: string) => void): Promise<ZgAntwort> {
+/** Kernfunktion: Frage → belegte Antwort (KI / extraktiv / keine Evidenz). Optional mit Vorkontext (Folgefrage). */
+export async function frageAntwort(db: DB, frage: string, onToken?: (bisher: string) => void, vorkontext?: Vorkontext): Promise<ZgAntwort> {
   const notizen = leseRedOs(db).notizen;
-  const treffer = hybridSuche(notizen, frage, TOP_K);
+  // Folgefrage: mit den Begriffen der Vorfrage suchen (Pronomen-Auflösung), aber die Folgefrage beantworten.
+  const sucheQuery = vorkontext ? `${vorkontext.frage} ${frage}` : frage;
+  const treffer = hybridSuche(notizen, sucheQuery, TOP_K);
 
   // Evidenz-Gate: nur echte BM25-Treffer zählen. Keine → nie generieren.
   if (!treffer.length) {
@@ -120,7 +125,7 @@ export async function frageAntwort(db: DB, frage: string, onToken?: (bisher: str
 
   const messages: ChatMessage[] = [
     { role: "system", content: systemPrompt() },
-    { role: "user", content: userPrompt(frage, treffer) },
+    { role: "user", content: userPrompt(frage, treffer, vorkontext) },
   ];
 
   let roh: string;

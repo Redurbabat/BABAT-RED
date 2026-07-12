@@ -33,6 +33,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   const [stream, setStream] = useState("");
   const [erg, setErg] = useState<ZgAntwort | null>(null);
   const [verlauf, setVerlauf] = useState<string[]>([]);
+  const [nachfrage, setNachfrage] = useState("");
   const vorschl = useMemo(() => vorschlaege(notizen, 5), [notizen]);
   useEffect(() => { setVerlauf(frageVerlauf()); }, []);
 
@@ -65,6 +66,18 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
     const inhalt = `# ${erg.frage}\n\n${erg.antwort}\n\n---\n**Quellen:**\n${quellenMd || "—"}\n\n#zweitgehirn`;
     update(neueNotiz(`Frage: ${erg.frage}`.slice(0, 80), "inbox", inhalt).mutator);
     showToast("Als Notiz gespeichert");
+  }
+
+  async function nachfragen() {
+    const q = nachfrage.trim();
+    if (!q || lauft || !erg) return;
+    const vk = { frage: erg.frage, antwort: erg.antwort };
+    setNachfrage(""); setLauft(true); setStream("");
+    try {
+      const antwort = await frageAntwort(db, q, (b) => setStream(b), vk);
+      setErg(antwort); setVerlauf(merkeFrage(q));
+    } catch { showToast("Nachfrage fehlgeschlagen"); }
+    finally { setLauft(false); setStream(""); }
   }
 
   function exportMd() {
@@ -163,6 +176,15 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+              {erg.modus !== "keine-evidenz" && (
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
+                  <input value={nachfrage} onChange={(e) => setNachfrage(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") nachfragen(); }}
+                    placeholder="Nachfragen (nutzt die vorige Antwort als Kontext) …"
+                    aria-label="Nachfrage" style={inputStil} />
+                  <button onClick={nachfragen} disabled={!nachfrage.trim()} className="wow-btn" style={btnStil}>↪ Nachfragen</button>
                 </div>
               )}
             </div>
