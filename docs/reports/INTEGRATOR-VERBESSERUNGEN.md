@@ -100,3 +100,8 @@ je getestet + committet. Zählung fortlaufend.
 
 ### W22 — Sprach-Pakete: Themen-Wortschatz
 58. Sprach-Pakete: 🗂 Themen-Tab — 105 thematische Wortsammlungen (sprachübergreifend, aus concept_id aufgelöst) mit TTS + Merken; Verben/Themen nach InhaltPanels ausgelagert (REGEL 10, <500 Zeilen)
+
+### W23 — Zweitgehirn + Tuner
+59. Zweitgehirn: Verwandt-Chips klickbar (→ dazu fragen)
+60. Zweitgehirn: Notiz-Statistik im Kopf (Notizen · Tags · Ordner)
+61. Stimmgerät: Ziel-Frequenz-Anzeige (Hz der nächsten Saite)

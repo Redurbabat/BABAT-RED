@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { leseRedOs, neueNotiz, ORDNER } from "../wissen/services/WissenService";
+import { leseRedOs, neueNotiz, ORDNER, alleTags } from "../wissen/services/WissenService";
 import { ladeHerunter } from "../../../utils/portabel";
 import { hybridSuche, verwandteNotizen } from "./services/HybridSucheService";
 import { frageAntwort, type ZgAntwort } from "./services/ZweitgehirnService";
@@ -96,6 +96,9 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
           <h1 style={{ margin: 0, fontSize: 24 }}>🧠 RED Zweitgehirn</h1>
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>
             Frag deine {notizen.length} Notizen — Antworten NUR aus deinen Quellen, mit Beleg. Tresor/Tagebuch bleiben tabu.
+          </div>
+          <div style={{ fontSize: 11, opacity: 0.45, marginTop: 2 }}>
+            {notizen.length} Notizen · {alleTags(notizen).length} Tags · {new Set(notizen.map((n) => n.ordner)).size} Ordner
           </div>
         </div>
 
@@ -227,7 +230,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
               <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6, marginBottom: 6 }}>🔗 VERWANDT (über [[Links]])</div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 {verwandt.map((n) => (
-                  <span key={n.id} className="wow-chip" style={{ fontSize: 12 }}>{n.titel}</span>
+                  <button key={n.id} onClick={() => fragen(`Was steht in „${n.titel}"?`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} title="Dazu fragen">{n.titel}</button>
                 ))}
               </div>
             </div>

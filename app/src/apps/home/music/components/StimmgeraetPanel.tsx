@@ -86,7 +86,7 @@ export function StimmgeraetPanel({ akzent, showToast }: { akzent: string; showTo
           {note && <span style={{ fontSize: 22, opacity: 0.6 }}>{oktave}</span>}
         </div>
         <div style={{ fontSize: 12, opacity: 0.65, marginTop: 4 }}>
-          {s?.freq ? `${s.freq} Hz · ${cents > 0 ? "+" : ""}${cents} Cent${ziel ? " zur Saite" : ""}` : s?.laeuft ? "Spiele/singe einen Ton …" : "Gestoppt"}
+          {s?.freq ? `${s.freq} Hz · ${cents > 0 ? "+" : ""}${cents} Cent${ziel ? ` · Ziel ${Math.round(noteZuFreq(ziel.saite.note, ziel.saite.oktave, s.a4))} Hz` : ""}` : s?.laeuft ? "Spiele/singe einen Ton …" : "Gestoppt"}
         </div>
         {ziel && s?.freq && <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{gestimmt ? "✓ gestimmt" : cents < 0 ? "↑ höher stimmen" : "↓ tiefer stimmen"}</div>}
       </div>
