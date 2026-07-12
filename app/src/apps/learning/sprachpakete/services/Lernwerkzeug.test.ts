@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -115,5 +115,30 @@ describe("baueLueckentext", () => {
   });
   it("Ein-Zeichen-Wort bleibt unverändert", () => {
     expect(baueLueckentext("a").maske).toBe("a");
+  });
+});
+
+describe("themaFortschritt", () => {
+  it("Anteil gelernter Themen-Wörter", () => {
+    const w: PaketWort[] = [{ w: "a", ue: ["A"] }, { w: "b", ue: ["B"] }, { w: "c", ue: ["C"] }, { w: "d", ue: ["D"] }];
+    expect(themaFortschritt(w, new Set(["a", "b"]))).toBe(0.5);
+    expect(themaFortschritt([], new Set())).toBe(0);
+  });
+});
+
+describe("Tagesziel & heute gelernt", () => {
+  beforeEach(() => localStorage.clear());
+  it("Standard-Ziel 10, setzbar und geklemmt", () => {
+    expect(tagesZiel()).toBe(10);
+    expect(setzeTagesZiel(25)).toBe(25);
+    expect(tagesZiel()).toBe(25);
+    expect(setzeTagesZiel(999)).toBe(200);
+  });
+  it("verbucht heute, springt am nächsten Tag auf 0", () => {
+    expect(heuteGelernt("2026-07-12")).toBe(0);
+    expect(verbucheGelernt("2026-07-12")).toBe(1);
+    expect(verbucheGelernt("2026-07-12")).toBe(2);
+    expect(heuteGelernt("2026-07-12")).toBe(2);
+    expect(heuteGelernt("2026-07-13")).toBe(0); // neuer Tag
   });
 });

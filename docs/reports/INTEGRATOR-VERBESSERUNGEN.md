@@ -54,6 +54,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 133. Musiktheorie: `erkenneTonart` (Tonart aus Akkord-Grundtönen) + 3 Vitests, im Baukasten angezeigt
 134. Metronom: 🎷 Swing-Feel (`swingOffset`, verzögert die Off-Beat-Achtel) + 2 Vitests
 
+### W44 — Sprach-Pakete: Tagesziel & Themen-Fortschritt
+135. Lernwerkzeug: Tagesziel + heute-gelernt-Zähler (datumsgestempelt) + 2 Vitests
+136. Sprach-Karten: 🎯 Tagesziel-Fortschrittsbalken (heute X/Ziel, „erreicht")
+137. Sprach-Karten: „Kann ich" verbucht ein heute-gelerntes Wort
+138. Themen: Themen-Fortschritt in % je Thema (`themaFortschritt`) + Vitest
+139. Sprach-Pakete: Tagesziel im Statistik-Tab setzbar (Wörter/Tag)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

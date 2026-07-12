@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
 import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
-import { gelerntSet, markiereGelernt, schwerSet, toggleSchwer } from "../services/LernwerkzeugService";
+import { gelerntSet, markiereGelernt, schwerSet, toggleSchwer, heuteGelernt, verbucheGelernt, tagesZiel } from "../services/LernwerkzeugService";
 
 /* ============================================================
  * 🃏 Karteikarten-Modus für Sprach-Pakete — umdrehen, weiter, mischen.
@@ -16,6 +16,8 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
   const [autoTts, setAutoTts] = useState(false);
   const [nurNeu, setNurNeu] = useState(false);
   const [schwer, setSchwer] = useState(() => schwerSet(code).size);
+  const [heute, setHeute] = useState(() => heuteGelernt());
+  const ziel = tagesZiel();
 
   const gemischt = useMemo(() => {
     void seed; void schwer;
@@ -74,6 +76,14 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
         </div>
       </div>
 
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }} data-e2e="tagesziel">
+        <span style={{ fontSize: 11, opacity: 0.6, whiteSpace: "nowrap" }}>🎯 Heute {heute}/{ziel}</span>
+        <div style={{ flex: 1, height: 5, borderRadius: 3, background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
+          <div style={{ width: `${Math.min(100, (heute / ziel) * 100)}%`, height: "100%", background: heute >= ziel ? "#22c55e" : akzent, transition: "width 200ms" }} />
+        </div>
+        {heute >= ziel && <span style={{ fontSize: 11, color: "#22c55e" }}>✓ erreicht</span>}
+      </div>
+
       <button onClick={() => setOffen((o) => !o)} data-e2e="karte"
         style={{ width: "100%", minHeight: 150, borderRadius: 14, border: `1px solid ${akzent}44`, background: `${akzent}12`, color: "inherit", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, padding: 16 }}>
         <span style={{ fontSize: 26, fontWeight: 800 }}>{front}</span>
@@ -89,7 +99,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
         <button className="wow-chip" style={{ cursor: "pointer", color: "#f87171" }} data-e2e="karte-schwer"
           onClick={() => { toggleSchwer(code, karte.w); setSchwer(schwerSet(code).size); weiter(); }} title="Als schwierig markieren (kommt zuerst)">✗ Nochmal</button>
         <button className="wow-chip" style={{ cursor: "pointer" }} data-e2e="karte-gelernt"
-          onClick={() => { setGelernt(markiereGelernt(code, karte.w)); weiter(); }}>✓ Kann ich</button>
+          onClick={() => { const neu = markiereGelernt(code, karte.w); if (neu > gelernt) setHeute(verbucheGelernt()); setGelernt(neu); weiter(); }}>✓ Kann ich</button>
         <button className="wow-btn" style={{ fontSize: 13, padding: "8px 20px" }} data-e2e="karte-weiter" onClick={weiter}>Weiter →</button>
       </div>
     </div>

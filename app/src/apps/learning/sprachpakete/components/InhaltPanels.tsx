@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Konjugation, Thema, PaketWort } from "../services/SprachpaketeService";
 import { ttsVerfuegbar } from "../../lexis/services/AudioService";
-import { baueLueckentext } from "../services/LernwerkzeugService";
+import { baueLueckentext, gelerntSet, themaFortschritt } from "../services/LernwerkzeugService";
 
 /* ============================================================
  * Verben- und Themen-Panels für Sprach-Pakete (aus RedSprachpakete ausgelagert,
@@ -80,17 +80,23 @@ export function ThemenPanel({ themenFuer, code, sprechen, merk, umschaltenMerk, 
   onQuiz?: (w: PaketWort[]) => void; onKarten?: (w: PaketWort[]) => void;
 }) {
   const [offen, setOffen] = useState<string | null>(null);
+  const gelernt = gelerntSet(code);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {themenFuer.length === 0 && <div className="wow-card" style={{ padding: 16, opacity: 0.65 }}>Keine Themen für diese Sprache.</div>}
       {themenFuer.map((t) => {
         const woerter = t.woerter[code] ?? [];
         const auf = offen === t.key;
+        const prozent = Math.round(themaFortschritt(woerter, gelernt) * 100);
         return (
           <div key={t.key} className="wow-card" style={{ padding: 12 }}>
             <button onClick={() => setOffen(auf ? null : t.key)}
-              style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontWeight: 600, fontSize: 14, textAlign: "left", width: "100%", display: "flex", justifyContent: "space-between" }}>
-              <span>{auf ? "▾" : "▸"} {t.titel}</span><span style={{ opacity: 0.5, fontSize: 12 }}>{woerter.length}</span>
+              style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontWeight: 600, fontSize: 14, textAlign: "left", width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <span>{auf ? "▾" : "▸"} {t.titel}</span>
+              <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                {prozent > 0 && <span style={{ fontSize: 10, opacity: 0.6, color: prozent === 100 ? "#22c55e" : undefined }}>{prozent}%</span>}
+                <span style={{ opacity: 0.5, fontSize: 12 }}>{woerter.length}</span>
+              </span>
             </button>
             {auf && (
               <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 4 }}>

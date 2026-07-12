@@ -1,4 +1,5 @@
 import type { PaketWort } from "./SprachpaketeService";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 🎯 Lernwerkzeug für Sprach-Pakete — Merkliste (Favoriten) + Mini-Quiz.
@@ -152,6 +153,42 @@ export function baueLueckentext(wort: string): { maske: string; loesung: string 
   const loesung = zeichen[i];
   zeichen[i] = "_";
   return { maske: zeichen.join(""), loesung };
+}
+
+/** Anteil der Themen-Wörter, die schon „gelernt" sind (0…1, reine Funktion). */
+export function themaFortschritt(woerter: PaketWort[], gelernt: Set<string>): number {
+  if (!woerter.length) return 0;
+  const treffer = woerter.filter((w) => gelernt.has(w.w)).length;
+  return treffer / woerter.length;
+}
+
+const ZIEL_KEY = "redOs.sprachpaketeTagesziel";
+const HEUTE_KEY = "redOs.sprachpaketeHeute";
+
+/** Tagesziel (Wörter/Tag), Standard 10. */
+export function tagesZiel(): number {
+  try { return Math.max(1, Number(localStorage.getItem(ZIEL_KEY)) || 10); } catch { return 10; }
+}
+export function setzeTagesZiel(n: number): number {
+  const z = Math.max(1, Math.min(200, Math.round(n)));
+  try { localStorage.setItem(ZIEL_KEY, String(z)); } catch { /* egal */ }
+  return z;
+}
+
+/** Heute gelernte Wörter (datumsgestempelt, springt bei Tageswechsel auf 0). */
+export function heuteGelernt(heute = iso(new Date())): number {
+  try {
+    const m = JSON.parse(localStorage.getItem(HEUTE_KEY) || "{}");
+    return m.datum === heute ? (Number(m.anzahl) || 0) : 0;
+  } catch { return 0; }
+}
+/** Zählt ein heute gelerntes Wort dazu; gibt den neuen Tageswert zurück. */
+export function verbucheGelernt(heute = iso(new Date())): number {
+  let m: { datum?: string; anzahl?: number } = {};
+  try { m = JSON.parse(localStorage.getItem(HEUTE_KEY) || "{}"); } catch { m = {}; }
+  const anzahl = (m.datum === heute ? (Number(m.anzahl) || 0) : 0) + 1;
+  try { localStorage.setItem(HEUTE_KEY, JSON.stringify({ datum: heute, anzahl })); } catch { /* egal */ }
+  return anzahl;
 }
 
 /** Sortiert Wörter (alphabetisch nach Lemma ODER nach CEFR-Stufe, dann Lemma). */
