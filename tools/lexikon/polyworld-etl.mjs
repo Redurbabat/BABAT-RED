@@ -106,8 +106,16 @@ const texte = lies("texts.json").map((t) => ({
 }));
 writeFileSync(join(OUT, "texte.json"), JSON.stringify(texte));
 
+// 7) Verb-Konjugationen (Join über die Wort-id → Lemma + Sprache)
+const wortById = new Map(woerter.map((w) => [w.id, w]));
+const konj = (existsSync(join(SEED, "conjugations.json")) ? lies("conjugations.json") : [])
+  .map((c) => { const w = wortById.get(c.entry_id); return w ? { sprache: w.language_code, lemma: w.lemma, paradigm: c.paradigm } : null; })
+  .filter(Boolean);
+writeFileSync(join(OUT, "konjugationen.json"), JSON.stringify(konj));
+
 manifest.grammatik = grammar.length;
 manifest.texte = texte.length;
+manifest.konjugationen = konj.length;
 manifest.woerterGesamt = gesamt;
 writeFileSync(join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2));
 

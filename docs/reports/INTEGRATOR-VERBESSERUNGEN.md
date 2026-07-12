@@ -94,3 +94,6 @@ je getestet + committet. Zählung fortlaufend.
 54. Sprach-Pakete: Aussprache-Tempo (🐢 langsam / 🐇 normal) für alle TTS
 55. Musiktheorie: relative Tonart anzeigen (unter der Auswahl)
 56. Zweitgehirn: Trefferzahl in der Suche (inkl. Ordner)
+
+### W21 — Sprach-Pakete: Verb-Konjugationen
+57. Sprach-Pakete: 🔤 Verben-Tab — 91 Verb-Paradigmen (8 Sprachen) aus PolyWorld, mit Aussprache (ETL erweitert)

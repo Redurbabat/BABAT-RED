@@ -15,6 +15,7 @@ export interface SprachInfo { code: string; name: string; anzahl: number }
 export interface PaketManifest { erzeugt: string; quelle: string; woerterGesamt: number; grammatik: number; texte: number; sprachen: Record<string, { name: string; anzahl: number }> }
 export interface Grammatik { id: string; sprache: string; cefr: string; kategorie: string; titel: string; md: string; tabellen: { title?: string; header: string[]; rows: string[][] }[]; ausnahmen: string[] }
 export interface LeseText { id: string; sprache: string; basis: string; cefr: string; genre: string; titel: string; saetze: { text: string; translation: string }[] }
+export interface Konjugation { sprache: string; lemma: string; paradigm: Record<string, Record<string, string>> }
 
 let manifestCache: PaketManifest | null = null;
 const paketCache: Record<string, PaketAsset> = {};
@@ -60,6 +61,13 @@ export async function ladeTexte(): Promise<LeseText[]> {
   if (texteCache) return texteCache;
   texteCache = (await holen<LeseText[]>("texte.json")) ?? [];
   return texteCache;
+}
+
+let konjCache: Konjugation[] | null = null;
+export async function ladeKonjugationen(): Promise<Konjugation[]> {
+  if (konjCache) return konjCache;
+  konjCache = (await holen<Konjugation[]>("konjugationen.json")) ?? [];
+  return konjCache;
 }
 
 /** Wörterbuch-Suche: Lemma ODER deutsche Bedeutung, optional CEFR-Filter. */
