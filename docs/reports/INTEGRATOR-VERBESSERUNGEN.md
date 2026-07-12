@@ -147,3 +147,8 @@ je getestet + committet. Zählung fortlaufend.
 
 ### W33 — Welt-karte: Zeitreise aus RED
 83. Welt-karte: Zeitreise-Ebenen aus RED (Mederreich/Fürstentümer/Mahabad 1946/KRI heute, Brücke red:history); SW v16→v17
+
+### W34 — IPA, Quiz-Balken, Arpeggio
+84. Sprach-Pakete: IPA-Anzeige im Wörterbuch (wo vorhanden)
+85. Sprach-Pakete: Quiz-Fortschrittsbalken
+86. Musiktheorie: Arpeggio/Block-Umschalter für Akkorde

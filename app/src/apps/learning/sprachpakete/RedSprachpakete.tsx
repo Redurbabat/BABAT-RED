@@ -253,7 +253,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                   <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 8px", borderRadius: 8, background: i % 2 ? "transparent" : "rgba(255,255,255,0.03)" }}>
                     <div style={{ fontWeight: 600, minWidth: 90 }}>{markiere(e.w, q, AKZENT)}{e.cefr && <span style={{ fontSize: 10, opacity: 0.5, marginLeft: 6 }}>{e.cefr}</span>}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5 }}>{markiere(e.ue.join(", "), q, AKZENT)} {e.pos && <span style={{ fontSize: 10, opacity: 0.45 }}>· {e.pos}</span>}</div>
+                      <div style={{ fontSize: 13.5 }}>{markiere(e.ue.join(", "), q, AKZENT)} {e.pos && <span style={{ fontSize: 10, opacity: 0.45 }}>· {e.pos}</span>}{e.ipa && <span style={{ fontSize: 11, opacity: 0.5, marginLeft: 6 }}>/{e.ipa.replace(/^\/|\/$/g, "")}/</span>}</div>
                       {e.bsp?.t && (
                         <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>
                           „{e.bsp.t}"{e.bsp.ue && ` — ${e.bsp.ue}`}
@@ -303,8 +303,11 @@ export function RedSprachpakete({ showToast, onNavigate }: {
             )}
             {quiz.length > 0 && qIdx < quiz.length && (
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6, marginBottom: 10 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6, marginBottom: 4 }}>
                   <span>Frage {qIdx + 1} / {quiz.length}</span><span>Punkte: {qScore}</span>
+                </div>
+                <div style={{ height: 4, borderRadius: 2, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginBottom: 10 }}>
+                  <div style={{ width: `${(qIdx / quiz.length) * 100}%`, height: "100%", background: AKZENT }} />
                 </div>
                 <div style={{ textAlign: "center", marginBottom: 4 }}>
                   <span style={{ fontSize: 30, fontWeight: 800 }}>{quiz[qIdx].prompt}</span>

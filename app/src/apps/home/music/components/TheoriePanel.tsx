@@ -104,6 +104,7 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
   const [earGewaehlt, setEarGewaehlt] = useState<number | null>(null);
   const [earOptionen, setEarOptionen] = useState<number[]>([]);
   const [drone, setDrone] = useState(false);
+  const [arpeggio, setArpeggio] = useState(false);
 
   useEffect(() => {
     if (drone) droneStart(noteZuFreq(grund, 3));
@@ -165,7 +166,10 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
           </select>
         )}
         <button className="wow-btn" style={{ fontSize: 12 }} data-e2e="theorie-play"
-          onClick={() => spiele(toene, modus === "skala")}>▶ Anhören</button>
+          onClick={() => spiele(toene, modus === "skala" || arpeggio)}>▶ Anhören</button>
+        {modus === "akkord" && (
+          <button className="wow-chip" onClick={() => setArpeggio((a) => !a)} style={{ cursor: "pointer", background: arpeggio ? `${akzent}33` : undefined }} title="Arpeggio statt Block">{arpeggio ? "🎵 Arpeggio" : "🎹 Block"}</button>
+        )}
         {modus === "skala" && (
           <button className="wow-chip" style={{ cursor: "pointer" }} title="Skala rauf und runter"
             onClick={() => spiele([...toene, ...[...toene].reverse().slice(1)], true)}>▶ ⤴⤵</button>
