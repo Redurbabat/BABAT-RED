@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -83,4 +83,37 @@ describe("sortiere", () => {
   ];
   it("alphabetisch", () => { expect(sortiere(mix, "alpha").map((w) => w.w)).toEqual(["apfel", "mango", "zebra"]); });
   it("nach CEFR", () => { expect(sortiere(mix, "cefr").map((w) => w.cefr)).toEqual(["A1", "B1", "C1"]); });
+});
+
+describe("schwerSet / toggleSchwer", () => {
+  beforeEach(() => localStorage.clear());
+  it("togglet schwere Wörter pro Sprache", () => {
+    expect(schwerSet("tr").size).toBe(0);
+    toggleSchwer("tr", "zor");
+    expect(schwerSet("tr").has("zor")).toBe(true);
+    expect(schwerSet("de").has("zor")).toBe(false);
+    toggleSchwer("tr", "zor");
+    expect(schwerSet("tr").has("zor")).toBe(false);
+  });
+});
+
+describe("lernAbdeckung", () => {
+  it("berechnet Prozent gelernt", () => {
+    expect(lernAbdeckung(100, 25, 10, 5).prozent).toBe(25);
+  });
+  it("gesamt 0 → 0 %", () => {
+    expect(lernAbdeckung(0, 0, 0, 0).prozent).toBe(0);
+  });
+});
+
+describe("baueLueckentext", () => {
+  it("verdeckt ein inneres Zeichen und liefert die Lösung", () => {
+    const r = baueLueckentext("haus");
+    expect(r.maske).toContain("_");
+    expect(r.maske.length).toBe(4);
+    expect(r.loesung.length).toBe(1);
+  });
+  it("Ein-Zeichen-Wort bleibt unverändert", () => {
+    expect(baueLueckentext("a").maske).toBe("a");
+  });
 });

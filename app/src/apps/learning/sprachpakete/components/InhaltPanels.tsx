@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Konjugation, Thema, PaketWort } from "../services/SprachpaketeService";
 import { ttsVerfuegbar } from "../../lexis/services/AudioService";
+import { baueLueckentext } from "../services/LernwerkzeugService";
 
 /* ============================================================
  * Verben- und Themen-Panels für Sprach-Pakete (aus RedSprachpakete ausgelagert,
@@ -11,10 +12,47 @@ const miniBtn: React.CSSProperties = {
   background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 15, padding: "2px 4px", lineHeight: 1,
 };
 
+/** Konjugations-Drill: eine zufällige Form abfragen, aufdecken, nächste. */
+function VerbDrill({ konjFuer }: { konjFuer: Konjugation[] }) {
+  const karten = useMemo(() => {
+    const out: { lemma: string; tempus: string; person: string; form: string }[] = [];
+    for (const k of konjFuer) {
+      for (const [tempus, formen] of Object.entries(k.paradigm)) {
+        for (const [person, form] of Object.entries(formen)) {
+          if (form && form.length > 1) out.push({ lemma: k.lemma, tempus, person, form });
+        }
+      }
+    }
+    return out;
+  }, [konjFuer]);
+  const [i, setI] = useState(0);
+  const [offen, setOffen] = useState(false);
+  if (karten.length < 4) return null;
+  const k = karten[i % karten.length];
+  const weiter = () => { setOffen(false); setI(() => Math.floor(Math.random() * karten.length)); };
+  return (
+    <div className="wow-card" style={{ padding: 16, marginBottom: 4 }} data-e2e="verb-drill">
+      <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6, marginBottom: 8 }}>🎯 KONJUGATIONS-DRILL</div>
+      <div style={{ textAlign: "center", padding: "6px 0" }}>
+        <div style={{ fontSize: 13, opacity: 0.7 }}><b>{k.lemma}</b> · <span style={{ textTransform: "capitalize" }}>{k.tempus}</span> · {k.person}</div>
+        <div style={{ fontSize: 26, fontWeight: 800, margin: "8px 0", color: offen ? "#22c55e" : "inherit", letterSpacing: offen ? 0 : 2 }}>
+          {offen ? k.form : baueLueckentext(k.form).maske}
+        </div>
+        <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+          {!offen
+            ? <button className="wow-btn" style={{ fontSize: 13, padding: "7px 18px" }} onClick={() => setOffen(true)} data-e2e="drill-aufdecken">Aufdecken</button>
+            : <button className="wow-btn" style={{ fontSize: 13, padding: "7px 18px" }} onClick={weiter} data-e2e="drill-weiter">Nächste →</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function VerbenPanel({ konjFuer, sprechen }: { konjFuer: Konjugation[]; sprechen: (t: string) => void }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       {konjFuer.length === 0 && <div className="wow-card" style={{ padding: 16, opacity: 0.65 }}>Keine Verb-Konjugationen für diese Sprache.</div>}
+      {konjFuer.length > 0 && <VerbDrill konjFuer={konjFuer} />}
       {konjFuer.map((k) => (
         <div key={k.lemma} className="wow-card" style={{ padding: 16 }}>
           <div style={{ fontWeight: 700, marginBottom: 6, display: "flex", alignItems: "center", gap: 8 }}>

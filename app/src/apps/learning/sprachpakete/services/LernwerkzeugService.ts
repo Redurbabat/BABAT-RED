@@ -118,6 +118,42 @@ export function markiereGelernt(code: string, lemma: string): number {
   return s.size;
 }
 
+const SCHWER_KEY = "redOs.sprachpaketeSchwer";
+/** „Schwierig"-markierte Wörter je Sprache (Lernkarten: ✗ Nochmal). */
+export function schwerSet(code: string): Set<string> {
+  try { return new Set<string>(JSON.parse(localStorage.getItem(SCHWER_KEY) || "{}")[code] || []); }
+  catch { return new Set(); }
+}
+/** Als schwierig markieren/entfernen; gibt das neue Set zurück. */
+export function toggleSchwer(code: string, lemma: string): Set<string> {
+  let m: Record<string, string[]> = {};
+  try { m = JSON.parse(localStorage.getItem(SCHWER_KEY) || "{}"); } catch { m = {}; }
+  const s = new Set<string>(m[code] || []);
+  if (s.has(lemma)) s.delete(lemma); else s.add(lemma);
+  m[code] = [...s];
+  try { localStorage.setItem(SCHWER_KEY, JSON.stringify(m)); } catch { /* egal */ }
+  return s;
+}
+
+export interface LernAbdeckung { gesamt: number; gelernt: number; gemerkt: number; schwer: number; prozent: number }
+/** Aggregierte Lern-Abdeckung eines Wortschatzes (reine Funktion, testbar). */
+export function lernAbdeckung(gesamt: number, gelernt: number, gemerkt: number, schwer: number): LernAbdeckung {
+  const prozent = gesamt > 0 ? Math.round((gelernt / gesamt) * 100) : 0;
+  return { gesamt, gelernt, gemerkt, schwer, prozent };
+}
+
+/** Baut einen Lückentext aus einem Wort: ein Zeichenbereich wird durch „_" ersetzt. */
+export function baueLueckentext(wort: string): { maske: string; loesung: string } {
+  const zeichen = [...wort];
+  if (zeichen.length < 2) return { maske: wort, loesung: wort };
+  // Ein „inneres" Zeichen verdecken (nicht das erste), deterministisch aus der Länge.
+  const pos = 1 + (wort.length % (zeichen.length - 1));
+  const i = Math.min(pos, zeichen.length - 1);
+  const loesung = zeichen[i];
+  zeichen[i] = "_";
+  return { maske: zeichen.join(""), loesung };
+}
+
 /** Sortiert Wörter (alphabetisch nach Lemma ODER nach CEFR-Stufe, dann Lemma). */
 export function sortiere(woerter: PaketWort[], modus: "alpha" | "cefr"): PaketWort[] {
   const rang: Record<string, number> = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4, C2: 5 };

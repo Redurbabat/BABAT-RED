@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
 import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
-import { gelerntSet, markiereGelernt } from "../services/LernwerkzeugService";
+import { gelerntSet, markiereGelernt, schwerSet, toggleSchwer } from "../services/LernwerkzeugService";
 
 /* ============================================================
  * 🃏 Karteikarten-Modus für Sprach-Pakete — umdrehen, weiter, mischen.
@@ -15,13 +15,18 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
   const [gelernt, setGelernt] = useState(() => gelerntSet(code).size);
   const [autoTts, setAutoTts] = useState(false);
   const [nurNeu, setNurNeu] = useState(false);
+  const [schwer, setSchwer] = useState(() => schwerSet(code).size);
 
   const gemischt = useMemo(() => {
-    void seed;
+    void seed; void schwer;
     const learned = nurNeu ? gelerntSet(code) : null;
     const basis = learned ? woerter.filter((w) => !learned.has(w.w)) : woerter;
-    return [...basis].sort(() => Math.random() - 0.5).slice(0, 40);
-  }, [woerter, seed, nurNeu, code]);
+    const schwierig = schwerSet(code);
+    // Schwere Wörter zuerst — der Rest gemischt.
+    return [...basis].sort(() => Math.random() - 0.5)
+      .sort((a, b) => Number(schwierig.has(b.w)) - Number(schwierig.has(a.w)))
+      .slice(0, 40);
+  }, [woerter, seed, nurNeu, code, schwer]);
 
   useEffect(() => {
     if (!autoTts || vorne !== "fremd" || gemischt.length === 0 || !ttsVerfuegbar()) return;
@@ -57,7 +62,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
   return (
     <div className="wow-card" style={{ padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-        <span style={{ fontSize: 12, opacity: 0.6 }}>Karte {(idx % gemischt.length) + 1} / {gemischt.length} · ✓ {gelernt} gelernt</span>
+        <span style={{ fontSize: 12, opacity: 0.6 }}>Karte {(idx % gemischt.length) + 1} / {gemischt.length} · ✓ {gelernt} gelernt{schwer > 0 ? ` · ✗ ${schwer} schwer` : ""}</span>
         <div style={{ flex: 1, minWidth: 60, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.08)", overflow: "hidden", maxWidth: 120 }}>
           <div style={{ width: `${Math.min(100, (gelernt / Math.max(1, woerter.length)) * 100)}%`, height: "100%", background: akzent }} />
         </div>
@@ -81,6 +86,8 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
 
       <div style={{ display: "flex", gap: 8, marginTop: 12, justifyContent: "center" }}>
         {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => sprich(karte.w, code)}>🔊 Aussprache</button>}
+        <button className="wow-chip" style={{ cursor: "pointer", color: "#f87171" }} data-e2e="karte-schwer"
+          onClick={() => { toggleSchwer(code, karte.w); setSchwer(schwerSet(code).size); weiter(); }} title="Als schwierig markieren (kommt zuerst)">✗ Nochmal</button>
         <button className="wow-chip" style={{ cursor: "pointer" }} data-e2e="karte-gelernt"
           onClick={() => { setGelernt(markiereGelernt(code, karte.w)); weiter(); }}>✓ Kann ich</button>
         <button className="wow-btn" style={{ fontSize: 13, padding: "8px 20px" }} data-e2e="karte-weiter" onClick={weiter}>Weiter →</button>

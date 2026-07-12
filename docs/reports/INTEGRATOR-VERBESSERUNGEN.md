@@ -31,6 +31,14 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 116. Metronom: Unterteilung Viertel/Achtel/Triole/Sechzehntel (Zwischen-Klicks) + Vitest
 117. Metronom: italienische Tempo-Bezeichnung (Largo…Prestissimo) + ±5-BPM-Knöpfe + Vitest
 
+### W41 — Sprach-Pakete: Schwer-Markierung, Verb-Drill, Abdeckung
+118. Lernwerkzeug: „schwer"-Markierung je Sprache (`schwerSet`/`toggleSchwer`) + Vitest
+119. Sprach-Karten: ✗ Nochmal markiert schwer, schwere Karten kommen zuerst + Zähler
+120. Lernwerkzeug: `lernAbdeckung` (gelernt/gemerkt/schwer/%) + Vitest
+121. Sprach-Pakete: Abdeckungs-Panel im Statistik-Tab (Fortschrittsbalken)
+122. Verben: 🎯 Konjugations-Drill (zufällige Form, Lückentext-Hinweis, aufdecken)
+123. Lernwerkzeug: `baueLueckentext` (deterministischer Lückentext) + Vitest
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
