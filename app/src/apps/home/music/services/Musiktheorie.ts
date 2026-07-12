@@ -78,3 +78,27 @@ export function freqZuNote(freq: number, a4 = 440): { note: Note; oktave: number
   const cents = Math.round((midiExakt - midi) * 100);
   return { note: NOTEN[((midi % 12) + 12) % 12], oktave: Math.floor(midi / 12) - 1, cents, midi };
 }
+
+/** Instrumenten-Stimmungen (Saite → Note+Oktave, tief → hoch). */
+export interface Saite { note: Note; oktave: number }
+export interface Stimmung { id: string; name: string; saiten: Saite[] }
+const s = (note: Note, oktave: number): Saite => ({ note, oktave });
+export const STIMMUNGEN: Stimmung[] = [
+  { id: "gitarre", name: "Gitarre (E-Standard)", saiten: [s("E", 2), s("A", 2), s("D", 3), s("G", 3), s("B", 3), s("E", 4)] },
+  { id: "gitarre-drop-d", name: "Gitarre (Drop D)", saiten: [s("D", 2), s("A", 2), s("D", 3), s("G", 3), s("B", 3), s("E", 4)] },
+  { id: "bass", name: "Bass (4-Saiter)", saiten: [s("E", 1), s("A", 1), s("D", 2), s("G", 2)] },
+  { id: "ukulele", name: "Ukulele (GCEA)", saiten: [s("G", 4), s("C", 4), s("E", 4), s("A", 4)] },
+  { id: "geige", name: "Geige (GDAE)", saiten: [s("G", 3), s("D", 4), s("A", 4), s("E", 5)] },
+  { id: "cello", name: "Cello (CGDA)", saiten: [s("C", 2), s("G", 2), s("D", 3), s("A", 3)] },
+];
+
+/** Zu einer erkannten Frequenz die nächstgelegene Ziel-Saite + Cent-Abweichung zu IHR. */
+export function naechsteSaite(freq: number, stimmung: Stimmung, a4 = 440): { index: number; saite: Saite; cents: number } {
+  let best = 0, bestDiff = Infinity, bestCents = 0;
+  stimmung.saiten.forEach((sa, i) => {
+    const ziel = noteZuFreq(sa.note, sa.oktave, a4);
+    const cents = 1200 * Math.log2(freq / ziel);
+    if (Math.abs(cents) < bestDiff) { bestDiff = Math.abs(cents); best = i; bestCents = cents; }
+  });
+  return { index: best, saite: stimmung.saiten[best], cents: Math.round(bestCents) };
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -48,5 +48,21 @@ describe("erkenneFrequenz (Autokorrelation)", () => {
   });
   it("Stille → -1 (kein Ton)", () => {
     expect(erkenneFrequenz(new Float32Array(2048), 44100)).toBe(-1);
+  });
+});
+
+describe("naechsteSaite (Instrumenten-Stimmung)", () => {
+  const gitarre = STIMMUNGEN.find((s) => s.id === "gitarre")!;
+  it("E2 (~82 Hz) → tiefste Saite, ~0 Cent", () => {
+    const r = naechsteSaite(noteZuFreq("E", 2), gitarre);
+    expect(r.index).toBe(0);
+    expect(r.saite.note).toBe("E");
+    expect(Math.abs(r.cents)).toBeLessThanOrEqual(1);
+  });
+  it("A2 (~110 Hz) → A-Saite (index 1)", () => {
+    expect(naechsteSaite(noteZuFreq("A", 2), gitarre).index).toBe(1);
+  });
+  it("leicht zu tief → negative Cent (höher stimmen)", () => {
+    expect(naechsteSaite(noteZuFreq("A", 2) - 3, gitarre).cents).toBeLessThan(0);
   });
 });
