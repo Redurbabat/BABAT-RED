@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   NOTEN, SKALEN, AKKORDE, QUINTENZIRKEL, toeneAus, noteZuFreq, noteIndex, diatonischeAkkorde,
-  relativeTonart, INTERVALLE, midiZuFreq, type Note,
+  relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, type Note,
 } from "../services/Musiktheorie";
 
 /* ============================================================
@@ -134,6 +134,8 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
         {modus === "skala" && (skalaId === "dur" || skalaId === "moll") && (
           <button className="wow-chip" onClick={relativeUmschalten} style={{ cursor: "pointer" }} title="Relative Dur-/Molltonart">↔ relativ</button>
         )}
+        <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 11) % 12])} style={{ cursor: "pointer" }} title="Halbton tiefer">−½</button>
+        <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 1) % 12])} style={{ cursor: "pointer" }} title="Halbton höher">+½</button>
       </div>
 
       {/* Töne als Chips */}
@@ -165,8 +167,13 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
         <div style={{ marginTop: 16 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
             <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6 }}>STUFENAKKORDE</div>
-            <button className="wow-chip" data-e2e="progression-play" style={{ cursor: "pointer" }}
-              onClick={() => spieleAkkorde([0, 4, 5, 3].map((i) => stufen[i].toene))}>▶ I–V–vi–IV</button>
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+              {PROGRESSIONEN.map((p) => (
+                <button key={p.id} data-e2e={p.id === "1-5-6-4" ? "progression-play" : `prog-${p.id}`} className="wow-chip"
+                  style={{ cursor: "pointer", fontSize: 11 }}
+                  onClick={() => spieleAkkorde(p.stufen.map((i) => stufen[i].toene), 0.6)}>▶ {p.name}</button>
+              ))}
+            </div>
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} data-e2e="stufen">
             {stufen.map((a) => (

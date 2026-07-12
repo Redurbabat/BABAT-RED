@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -65,6 +65,17 @@ describe("diatonischeAkkorde", () => {
   it("nur für 7-Ton-Skalen (Pentatonik → leer)", () => {
     const penta = SKALEN.find((s) => s.id === "pentatonik-dur")!;
     expect(diatonischeAkkorde("C", penta.schritte)).toEqual([]);
+  });
+});
+
+describe("Progressionen", () => {
+  it("verweisen auf gültige Stufen-Indizes (0–6)", () => {
+    expect(PROGRESSIONEN.length).toBeGreaterThanOrEqual(5);
+    for (const p of PROGRESSIONEN) {
+      expect(p.stufen.length).toBeGreaterThan(0);
+      expect(p.stufen.every((s) => s >= 0 && s <= 6)).toBe(true);
+    }
+    expect(PROGRESSIONEN.find((p) => p.id === "1-4-5")!.stufen).toEqual([0, 3, 4]);
   });
 });
 

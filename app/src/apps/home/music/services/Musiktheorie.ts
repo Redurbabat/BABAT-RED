@@ -79,6 +79,16 @@ export function freqZuNote(freq: number, a4 = 440): { note: Note; oktave: number
   return { note: NOTEN[((midi % 12) + 12) % 12], oktave: Math.floor(midi / 12) - 1, cents, midi };
 }
 
+export interface Progression { id: string; name: string; stufen: number[] }
+export const PROGRESSIONEN: Progression[] = [
+  { id: "1-4-5", name: "I–IV–V", stufen: [0, 3, 4] },
+  { id: "2-5-1", name: "ii–V–I", stufen: [1, 4, 0] },
+  { id: "1-5-6-4", name: "I–V–vi–IV (Pop)", stufen: [0, 4, 5, 3] },
+  { id: "1-6-4-5", name: "I–vi–IV–V (50er)", stufen: [0, 5, 3, 4] },
+  { id: "6-4-1-5", name: "vi–IV–I–V", stufen: [5, 3, 0, 4] },
+  { id: "blues", name: "12-Takt-Blues", stufen: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4] },
+];
+
 export interface Intervall { halbton: number; name: string; kurz: string }
 export const INTERVALLE: Intervall[] = [
   { halbton: 0, name: "Prime", kurz: "P1" },

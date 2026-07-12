@@ -62,3 +62,7 @@ je getestet + committet. Zählung fortlaufend.
 36. Zweitgehirn: Ordner-Filter in der Suche (PARA: Inbox/Projekte/Bereiche/Ressourcen/Archiv)
 37. Zweitgehirn: Antwort als Markdown exportieren (⤓ .md)
 38. Zweitgehirn: Frage-Verlauf löschen (🗑)
+
+### W14 — Musiktheorie: Akkordfolgen & Transponieren
+39. Musiktheorie: Akkordfolgen-Bibliothek (I–IV–V · ii–V–I · Pop · 50er · vi–IV–I–V · 12-Takt-Blues, abspielbar)
+40. Musiktheorie: Transponieren (±½ Halbton am Grundton)
