@@ -240,6 +240,8 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
                   style={{ cursor: "pointer", fontSize: 11 }}
                   onClick={() => spieleAkkorde(p.stufen.map((i) => stufen[i].toene), 0.6)}>▶ {p.name}</button>
               ))}
+              <button className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Alle Stufenakkorde nacheinander"
+                onClick={() => spieleAkkorde(stufen.map((a) => a.toene), 0.55)}>▶ alle</button>
             </div>
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} data-e2e="stufen">

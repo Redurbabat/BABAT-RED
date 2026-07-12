@@ -33,6 +33,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
 
   const [q, setQ] = useState("");
   const [cefr, setCefr] = useState("");
+  const [pos, setPos] = useState("");
   const [grammatik, setGrammatik] = useState<Grammatik[]>([]);
   const [texte, setTexte] = useState<LeseText[]>([]);
   const [konjugationen, setKonjugationen] = useState<Konjugation[]>([]);
@@ -75,9 +76,10 @@ export function RedSprachpakete({ showToast, onNavigate }: {
 
   const treffer = useMemo(() => {
     if (!paket) return [];
-    const gefiltert = nurGemerkt ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege;
+    let gefiltert = nurGemerkt ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege;
+    if (pos) gefiltert = gefiltert.filter((e) => e.pos === pos);
     return sucheWoerter(sortiere(gefiltert, sortModus), q, cefr);
-  }, [paket, q, cefr, nurGemerkt, merk, sortModus]);
+  }, [paket, q, cefr, pos, nurGemerkt, merk, sortModus]);
 
   const wdt = useMemo(() => (paket ? wortDesTages(paket.eintraege) : null), [paket]);
   const verteilung = useMemo(() => (paket ? cefrVerteilung(paket.eintraege) : null), [paket]);
@@ -235,10 +237,17 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                 <button onClick={exportiereFavoriten} className="wow-chip" style={{ cursor: "pointer" }} title="Gemerkte Wörter als CSV">⤓ CSV</button>
               )}
             </div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
+              <span style={{ fontSize: 11, opacity: 0.5, alignSelf: "center" }}>Wortart:</span>
+              {[["", "Alle"], ["noun", "Nomen"], ["verb", "Verb"], ["adj", "Adjektiv"], ["adv", "Adverb"]].map(([p, label]) => (
+                <button key={p} onClick={() => setPos(pos === p ? "" : p)} className="wow-chip"
+                  style={{ cursor: "pointer", fontSize: 11, background: pos === p || (!pos && p === "") ? `${AKZENT}22` : undefined }}>{label}</button>
+              ))}
+            </div>
             {!paket && <div style={{ opacity: 0.6 }}>Lade Wörterbuch …</div>}
             {paket && (
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <div style={{ fontSize: 11, opacity: 0.45 }}>{treffer.length}{q || cefr || nurGemerkt ? ` von ${paket.eintraege.length}` : ""} Wörter</div>
+                <div style={{ fontSize: 11, opacity: 0.45 }}>{treffer.length}{q || cefr || pos || nurGemerkt ? ` von ${paket.eintraege.length}` : ""} Wörter</div>
                 {treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer.</div>}
                 {treffer.map((e, i) => (
                   <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 8px", borderRadius: 8, background: i % 2 ? "transparent" : "rgba(255,255,255,0.03)" }}>

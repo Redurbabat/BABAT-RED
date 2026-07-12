@@ -131,3 +131,7 @@ je getestet + committet. Zählung fortlaufend.
 
 ### W29 — Sprach-Pakete: Fortschritts-Statistik
 75. Sprach-Pakete: Fortschritts-Tabelle je Sprache (★ gemerkt · ✓ gelernt · 🏅 Quiz-Bestwert)
+
+### W30 — Wortart-Filter & alle Stufenakkorde
+76. Sprach-Pakete: Wortart-Filter (Nomen/Verb/Adjektiv/Adverb)
+77. Musiktheorie: alle Stufenakkorde durchspielen (▶ alle)
