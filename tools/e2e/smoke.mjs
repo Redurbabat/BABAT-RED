@@ -67,6 +67,7 @@ const TABS = [
   "finance/finanzen", "finance/budget",
   "learning/lernheute", "learning/schuleelektro", "learning/sprachen", "learning/lernwerkstatt", "health/gym",
   "learning/schaltsim", "learning/voltarena", "dashboard/music", "weltkarte/weltkarte",
+  "knowledge/zweitgehirn",
 ];
 
 async function main() {

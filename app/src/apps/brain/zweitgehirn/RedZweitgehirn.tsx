@@ -1,0 +1,162 @@
+import { useMemo, useState } from "react";
+import { useDB } from "../../../hooks/useDB";
+import type { TabId } from "../../../app/redOsSpaces";
+import { AuroraBackground } from "../../../components/wow/AuroraBackground";
+import { leseRedOs, neueNotiz } from "../wissen/services/WissenService";
+import { hybridSuche } from "./services/HybridSucheService";
+import { frageAntwort, type ZgAntwort } from "./services/ZweitgehirnService";
+
+/* ============================================================
+ * 🧠 RED Zweitgehirn — frag deine eigenen Notizen (belegt) + Hybrid-Suche.
+ * Ideen aus secondbrain-ai (MIT), browser-only neu gebaut.
+ * ============================================================ */
+
+const AKZENT = "#a78bfa";
+
+const MODUS_META: Record<ZgAntwort["modus"], { label: string; farbe: string }> = {
+  ki: { label: "KI · quellenbelegt", farbe: "#22c55e" },
+  extraktiv: { label: "Extraktiv · nur Auszüge", farbe: "#eab308" },
+  "keine-evidenz": { label: "Keine Belege", farbe: "#f97316" },
+};
+
+export function RedZweitgehirn({ showToast, onNavigate }: {
+  showToast: (msg: string) => void;
+  onNavigate?: (tab: TabId) => void;
+}) {
+  const [db, update] = useDB();
+  const notizen = leseRedOs(db).notizen;
+
+  const [frage, setFrage] = useState("");
+  const [lauft, setLauft] = useState(false);
+  const [stream, setStream] = useState("");
+  const [erg, setErg] = useState<ZgAntwort | null>(null);
+
+  const [sucheQ, setSucheQ] = useState("");
+  const treffer = useMemo(() => hybridSuche(notizen, sucheQ, 12), [notizen, sucheQ]);
+
+  async function fragen() {
+    const q = frage.trim();
+    if (!q || lauft) return;
+    setLauft(true); setErg(null); setStream("");
+    try {
+      const antwort = await frageAntwort(db, q, (bisher) => setStream(bisher));
+      setErg(antwort);
+    } catch {
+      showToast("Frage fehlgeschlagen");
+    } finally {
+      setLauft(false); setStream("");
+    }
+  }
+
+  function alsNotiz() {
+    if (!erg) return;
+    const belegteQuellen = erg.quellen.filter((q) => q.verwendet);
+    const quellenMd = belegteQuellen.map((q) => `- [${q.nr}] [[${q.titel}]]`).join("\n");
+    const inhalt = `# ${erg.frage}\n\n${erg.antwort}\n\n---\n**Quellen:**\n${quellenMd || "—"}\n\n#zweitgehirn`;
+    update(neueNotiz(`Frage: ${erg.frage}`.slice(0, 80), "inbox", inhalt).mutator);
+    showToast("Als Notiz gespeichert");
+  }
+
+  return (
+    <div style={{ position: "relative", minHeight: "60vh" }}>
+      <AuroraBackground accent={AKZENT} />
+      <div style={{ position: "relative", maxWidth: 820, margin: "0 auto", padding: "4px 2px 24px" }}>
+        <div style={{ marginBottom: 14 }}>
+          <h1 style={{ margin: 0, fontSize: 24 }}>🧠 RED Zweitgehirn</h1>
+          <div style={{ fontSize: 12.5, opacity: 0.65 }}>
+            Frag deine {notizen.length} Notizen — Antworten NUR aus deinen Quellen, mit Beleg. Tresor/Tagebuch bleiben tabu.
+          </div>
+        </div>
+
+        {/* — Frage-Antwort — */}
+        <div className="wow-card" style={{ padding: 16, marginBottom: 18 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <input
+              value={frage}
+              onChange={(e) => setFrage(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") fragen(); }}
+              placeholder="Was möchtest du aus deinen Notizen wissen?"
+              aria-label="Frage an dein Zweitgehirn"
+              style={inputStil}
+            />
+            <button onClick={fragen} disabled={!frage.trim() || lauft} className="wow-btn" style={btnStil}>
+              {lauft ? "…" : "Fragen"}
+            </button>
+          </div>
+
+          {lauft && stream && (
+            <div style={{ marginTop: 12, whiteSpace: "pre-wrap", fontSize: 14, opacity: 0.85 }}>{stream}▍</div>
+          )}
+
+          {erg && !lauft && (
+            <div style={{ marginTop: 14 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+                <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 999, background: `${MODUS_META[erg.modus].farbe}22`, color: MODUS_META[erg.modus].farbe }}>
+                  {MODUS_META[erg.modus].label}
+                </span>
+                {erg.modus !== "keine-evidenz" && (
+                  <>
+                    <button onClick={() => { navigator.clipboard?.writeText(erg.antwort); showToast("Antwort kopiert"); }} className="wow-chip" style={{ cursor: "pointer" }}>📋 Kopieren</button>
+                    <button onClick={alsNotiz} className="wow-chip" style={{ cursor: "pointer" }}>📝 Als Notiz</button>
+                  </>
+                )}
+              </div>
+              {erg.hinweis && <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>{erg.hinweis}</div>}
+              <div style={{ whiteSpace: "pre-wrap", fontSize: 14.5, lineHeight: 1.5 }}>{erg.antwort}</div>
+
+              {erg.quellen.length > 0 && (
+                <div style={{ marginTop: 14 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6, marginBottom: 6 }}>QUELLEN</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    {erg.quellen.map((q) => (
+                      <div key={q.nr} className="wow-card" style={{ padding: "8px 10px", opacity: q.verwendet ? 1 : 0.55 }}>
+                        <div style={{ fontSize: 13, fontWeight: 600 }}>
+                          <span style={{ color: AKZENT }}>[{q.nr}]</span> {q.titel} {q.verwendet && <span style={{ fontSize: 10, color: "#22c55e" }}>✓ zitiert</span>}
+                        </div>
+                        <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{q.beleg}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* — Hybrid-Suche — */}
+        <div className="wow-card" style={{ padding: 16 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>🔎 Hybrid-Suche (RRF)</div>
+          <input
+            value={sucheQ}
+            onChange={(e) => setSucheQ(e.target.value)}
+            placeholder="Notizen durchsuchen (Volltext + Titel/Tags fusioniert) …"
+            aria-label="Notizen durchsuchen"
+            style={inputStil}
+          />
+          <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+            {!sucheQ.trim() && <div style={{ opacity: 0.6, fontSize: 13 }}>Tippe oben — RED fusioniert Volltext- und Titel-Relevanz per Reciprocal-Rank-Fusion.</div>}
+            {sucheQ.trim() && treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer für „{sucheQ}".</div>}
+            {treffer.map((t) => (
+              <div key={t.notiz.id} className="wow-card" style={{ padding: "8px 10px" }}>
+                <div style={{ fontSize: 13.5, fontWeight: 600 }}>{t.notiz.titel}</div>
+                <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{t.beleg}</div>
+              </div>
+            ))}
+          </div>
+          {onNavigate && (
+            <button onClick={() => onNavigate("notizen")} className="wow-chip" style={{ cursor: "pointer", marginTop: 10 }}>📝 Zu den Notizen</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const inputStil: React.CSSProperties = {
+  flex: "1 1 220px", minWidth: 0, fontSize: 14, padding: "9px 12px", borderRadius: 10,
+  border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.05)", color: "inherit", width: "100%",
+};
+const btnStil: React.CSSProperties = {
+  fontSize: 14, padding: "9px 18px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.14)",
+  background: "rgba(255,255,255,0.08)", color: "inherit", cursor: "pointer",
+};

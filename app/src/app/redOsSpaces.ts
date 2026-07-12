@@ -155,6 +155,7 @@ export type TabId =
   | "digitaltwin"
   | "weltkarte"
   | "reasoning"
+  | "zweitgehirn"
   | "memoryrank"
   | "dna"
   | "verbindungen"
@@ -428,6 +429,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   wiki: "knowledge",
   handbuch: "knowledge",
   mentor: "knowledge",
+  zweitgehirn: "knowledge",
   muster: "knowledge",
   lesestoff: "knowledge",
   gedankenkette: "knowledge",

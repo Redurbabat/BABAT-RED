@@ -11,9 +11,9 @@
 | App (Quell-Repo) | Stack | Backend nötig? | Lizenz | Methode | Status |
 |---|---|---|---|---|---|
 | **Welt-karte** | Vanilla + Three.js r147, PWA | **Nein** (rein statisch, offline) | keine (Eigen-Repo) | **A — iFrame, same-origin selbst gehostet** | ✅ **fertig gebaut & getestet** |
-| **musik-** (rhythmverse-3d) | Vanilla-TS + Vite + Three.js | Kern nein, Sync/Community opt-in | **AGPL-3.0** | offen (B oder A) | ⏸ **Entscheidung nötig (Lizenz)** |
-| **lerning-** (PolyWorld AI) | Vanilla-JS-Frontend an Python/FastAPI | **Ja, zwingend** | — | **B — Inhalte portieren** | ⏸ **Entscheidung nötig (Umfang)** |
-| **Kopf** (secondbrain-ai) | Next.js+React19 + FastAPI + Postgres | **Ja, zwingend** | MIT | **B — Ideen portieren** | ⏸ **Entscheidung nötig (Auswahl)** |
+| **musik-** (rhythmverse-3d) | Vanilla-TS + Vite + Three.js | Kern nein, Sync/Community opt-in | **AGPL-3.0** | **B — Features neu nachbauen** (Nutzer-Entscheid, kein AGPL-Code) | 🔧 in Arbeit |
+| **lerning-** (PolyWorld AI) | Vanilla-JS-Frontend an Python/FastAPI | **Ja, zwingend** | — | **B — alle 9 Sprachen als Inhalte** (Nutzer-Entscheid) | 🔧 geplant |
+| **Kopf** (secondbrain-ai) | Next.js+React19 + FastAPI + Postgres | **Ja, zwingend** | MIT | **B — als eigener Bereich „RED Zweitgehirn"** | ✅ **fertig gebaut & getestet** |
 
 **Kernerkenntnis der Analyse:** Nur die **Welt-karte** ist eine reine Browser-App und ließ sich sauber, vollständig
 und ohne Grundsatz-/Lizenzkonflikt integrieren. Die anderen drei sind **Full-Stack-Apps mit zwingendem Server**
@@ -126,6 +126,18 @@ Diese drei brauchen eine Nutzer-Entscheidung, bevor gebaut wird (RED_CONSTITUTIO
   (gefiltert, damit der 7,2-MB-Klotz die local-first-Größe nicht sprengt). Kein Backend, kein iFrame, keine SRS-Doppelung.
 - **Brain (Ideen):** selektive Portierung von 3 backend-freien Bausteinen (Notiz-SRS, RRF-Hybrid-Ranking,
   LLM-Zitat/Injection-Guard) ins bestehende Brain — **nicht** den Graphen (RED ist hier bereits stärker).
+
+### ✅ Brain FERTIG — neuer Bereich „RED Zweitgehirn" (Kopf → Brain)
+Eigener Brain-Tab `zweitgehirn` (in der Gruppe „Wissen & Coach"), browser-only, kein Server, MIT-konform.
+Bündelt die drei portablen Kopf-Ideen als EINEN kohärenten Bereich — dupliziert REDs 3D-Graph/MemoryRank NICHT:
+- **Hybrid-Suche (RRF, k=60):** fusioniert Volltext-BM25 + Titel/Tags-BM25 per Reciprocal-Rank-Fusion,
+  plus Frische-/Favorit-Gewichte (statt eines Vektorspeichers — Local-First-Boden). `HybridSucheService.ts`.
+- **Zitat-belegte Frage-Antwort über die eigenen Notizen** (`ZweitgehirnService.ts`): Prompt-Injection-
+  Neutralisierung (‹ › ⟦ ⟧ ∶), Zitat-Validierung `[n]` gegen echte Quellen, **extraktiver Fallback**
+  (keine KI/kein gültiges Zitat) + **„keine Evidenz"-Pfad** (nie geraten). Tresor/Tagebuch/Intima sind
+  keine `redOs.notizen` → automatisch tabu.
+- 🧪 **10/10 Vitest** (Guard-Neutralisierung, Zitat-Validierung, RRF-Ranking) + Smoke 40 Tabs grün,
+  `tsc`/`oxlint`/`build` grün. Screenshot zeigt den Extraktiv-Fallback mit zitierter Quelle.
 
 ---
 

@@ -170,6 +170,7 @@ const VALID_TABS: TabId[] = [
   "verbunden",
   "digitaltwin",
   "reasoning",
+  "zweitgehirn",
   "memoryrank",
   "dna",
   "verbindungen",
