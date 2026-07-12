@@ -34,3 +34,8 @@ je getestet + committet. Zählung fortlaufend.
 20. Zweitgehirn: 🕘 Frage-Verlauf (letzte 8, klickbar zum Wieder-Fragen)
 21. Zweitgehirn: 💡 Frage-Vorschläge (aus den häufigsten #tags)
 22. Zweitgehirn: Zitat-Hervorhebung ([n] farbig im Antworttext)
+
+### W8 — Sprach-Pakete: Karten & Lesen
+23. Sprach-Pakete: 🃏 Karteikarten-Modus (umdrehen, mischen, Richtung, TTS)
+24. Sprach-Pakete: Grammatik-Themen filtern/suchen
+25. Sprach-Pakete: Beispielsatz vorlesen (🔊)

@@ -1,0 +1,56 @@
+import { useMemo, useState } from "react";
+import type { PaketWort } from "../services/SprachpaketeService";
+import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
+
+/* ============================================================
+ * 🃏 Karteikarten-Modus für Sprach-Pakete — umdrehen, weiter, mischen.
+ * Rein lokal, keine SR-Persistenz (dafür ist RED Lexis/Recall da).
+ * ============================================================ */
+export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; code: string; akzent: string }) {
+  const [seed, setSeed] = useState(0);
+  const [idx, setIdx] = useState(0);
+  const [offen, setOffen] = useState(false);
+  const [vorne, setVorne] = useState<"fremd" | "de">("fremd");
+
+  const gemischt = useMemo(() => {
+    void seed;
+    return [...woerter].sort(() => Math.random() - 0.5).slice(0, 40);
+  }, [woerter, seed]);
+
+  if (gemischt.length === 0) {
+    return <div className="wow-card" style={{ padding: 16, opacity: 0.7 }}>Keine Wörter für Karten — merke dir welche oder wähle eine andere Sprache.</div>;
+  }
+
+  const karte = gemischt[idx % gemischt.length];
+  const front = vorne === "fremd" ? karte.w : karte.ue.join(", ");
+  const back = vorne === "fremd" ? karte.ue.join(", ") : karte.w;
+
+  function weiter() { setOffen(false); setIdx((i) => (i + 1) % gemischt.length); }
+
+  return (
+    <div className="wow-card" style={{ padding: 16 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+        <span style={{ fontSize: 12, opacity: 0.6 }}>Karte {(idx % gemischt.length) + 1} / {gemischt.length}</span>
+        <div style={{ display: "flex", gap: 6 }}>
+          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setVorne((v) => (v === "fremd" ? "de" : "fremd"))}>↔ {vorne === "fremd" ? "Fremd" : "Deutsch"} vorn</button>
+          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => { setSeed((s) => s + 1); setIdx(0); setOffen(false); }}>🔀 Mischen</button>
+        </div>
+      </div>
+
+      <button onClick={() => setOffen((o) => !o)} data-e2e="karte"
+        style={{ width: "100%", minHeight: 150, borderRadius: 14, border: `1px solid ${akzent}44`, background: `${akzent}12`, color: "inherit", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, padding: 16 }}>
+        <span style={{ fontSize: 26, fontWeight: 800 }}>{front}</span>
+        {karte.cefr && <span style={{ fontSize: 11, opacity: 0.5 }}>{karte.cefr}{karte.pos ? ` · ${karte.pos}` : ""}</span>}
+        {offen
+          ? <span style={{ fontSize: 18, color: akzent, marginTop: 4 }}>{back}</span>
+          : <span style={{ fontSize: 11, opacity: 0.5 }}>tippen zum Umdrehen</span>}
+        {offen && karte.bsp?.t && <span style={{ fontSize: 12, opacity: 0.65 }}>„{karte.bsp.t}"</span>}
+      </button>
+
+      <div style={{ display: "flex", gap: 8, marginTop: 12, justifyContent: "center" }}>
+        {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => sprich(karte.w, code)}>🔊 Aussprache</button>}
+        <button className="wow-btn" style={{ fontSize: 13, padding: "8px 20px" }} data-e2e="karte-weiter" onClick={weiter}>Weiter →</button>
+      </div>
+    </div>
+  );
+}

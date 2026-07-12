@@ -7,6 +7,7 @@ import {
 } from "./services/SprachpaketeService";
 import { merkListe, toggleMerk, baueQuiz, wortDesTages, sortiere, type QuizFrage, type QuizRichtung } from "./services/LernwerkzeugService";
 import { sprich, ttsVerfuegbar } from "../lexis/services/AudioService";
+import { KartenModus } from "./components/KartenModus";
 
 /* ============================================================
  * 🌍 RED Sprach-Pakete — Wörterbuch, Grammatik & Lesetexte in 9 Sprachen.
@@ -16,7 +17,7 @@ import { sprich, ttsVerfuegbar } from "../lexis/services/AudioService";
 
 const AKZENT = "#7dd3fc";
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
-type Unter = "woerter" | "quiz" | "grammatik" | "texte";
+type Unter = "woerter" | "karten" | "quiz" | "grammatik" | "texte";
 
 export function RedSprachpakete({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -98,7 +99,12 @@ export function RedSprachpakete({ showToast, onNavigate }: {
     if (i === quiz[qIdx].richtig) setQScore((s) => s + 1);
   }
   function quizWeiter() { setQGewaehlt(null); setQIdx((i) => i + 1); }
-  const gramFuer = useMemo(() => grammatik.filter((g) => g.sprache === code), [grammatik, code]);
+  const [gramSuche, setGramSuche] = useState("");
+  const gramFuer = useMemo(() => {
+    const alle = grammatik.filter((g) => g.sprache === code);
+    const q2 = gramSuche.trim().toLowerCase();
+    return q2 ? alle.filter((g) => (g.titel + " " + g.kategorie).toLowerCase().includes(q2)) : alle;
+  }, [grammatik, code, gramSuche]);
   const texteFuer = useMemo(() => texte.filter((t) => t.sprache === code), [texte, code]);
 
   if (ladend) return <div style={{ padding: 24, opacity: 0.7 }}>Lade Sprach-Pakete …</div>;
@@ -131,7 +137,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
 
         {/* Unter-Tabs */}
         <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
-          {([["woerter", "📖 Wörterbuch"], ["quiz", "🎯 Quiz"], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`]] as const).map(([id, label]) => (
+          {([["woerter", "📖 Wörterbuch"], ["karten", "🃏 Karten"], ["quiz", "🎯 Quiz"], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`]] as const).map(([id, label]) => (
             <button key={id} onClick={() => setUnter(id as Unter)} className="wow-chip"
               style={{ cursor: "pointer", background: unter === id ? `${AKZENT}22` : undefined, fontWeight: unter === id ? 700 : 400 }}>
               {label}
@@ -179,7 +185,12 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                     <div style={{ fontWeight: 600, minWidth: 90 }}>{e.w}{e.cefr && <span style={{ fontSize: 10, opacity: 0.5, marginLeft: 6 }}>{e.cefr}</span>}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13.5 }}>{e.ue.join(", ")} {e.pos && <span style={{ fontSize: 10, opacity: 0.45 }}>· {e.pos}</span>}</div>
-                      {e.bsp?.t && <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>„{e.bsp.t}"{e.bsp.ue && ` — ${e.bsp.ue}`}</div>}
+                      {e.bsp?.t && (
+                        <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>
+                          „{e.bsp.t}"{e.bsp.ue && ` — ${e.bsp.ue}`}
+                          {ttsVerfuegbar() && <button onClick={() => sprich(e.bsp!.t, code)} style={{ ...miniBtn, fontSize: 11, marginLeft: 4 }} aria-label="Satz vorlesen">🔊</button>}
+                        </div>
+                      )}
                     </div>
                     {ttsVerfuegbar() && (
                       <button onClick={() => sprich(e.w, code)} aria-label={`${e.w} vorlesen`} title="Aussprache"
@@ -195,6 +206,11 @@ export function RedSprachpakete({ showToast, onNavigate }: {
               </div>
             )}
           </div>
+        )}
+
+        {/* Karteikarten */}
+        {unter === "karten" && paket && (
+          <KartenModus woerter={merk.length >= 4 ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege} code={code} akzent={AKZENT} />
         )}
 
         {/* Quiz */}
@@ -259,7 +275,11 @@ export function RedSprachpakete({ showToast, onNavigate }: {
         {/* Grammatik */}
         {unter === "grammatik" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {gramFuer.length === 0 && <div className="wow-card" style={{ padding: 16, opacity: 0.65 }}>Keine Grammatik für diese Sprache.</div>}
+            {grammatik.filter((g) => g.sprache === code).length > 3 && (
+              <input value={gramSuche} onChange={(e) => setGramSuche(e.target.value)} placeholder="Grammatik-Themen filtern …"
+                aria-label="Grammatik filtern" style={inputStil} />
+            )}
+            {gramFuer.length === 0 && <div className="wow-card" style={{ padding: 16, opacity: 0.65 }}>{gramSuche ? "Kein Thema passt." : "Keine Grammatik für diese Sprache."}</div>}
             {gramFuer.map((g) => (
               <div key={g.id} className="wow-card" style={{ padding: 16 }}>
                 <div style={{ fontWeight: 700, marginBottom: 4 }}>{g.titel} <span style={{ fontSize: 11, opacity: 0.5 }}>{g.cefr}</span></div>
