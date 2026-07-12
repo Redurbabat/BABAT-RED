@@ -28,7 +28,7 @@ export function RedWeltkarte({ showToast }: {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [status, setStatus] = useState<"laden" | "bereit" | "fehler">("laden");
   const [neuLaden, setNeuLaden] = useState(0);
-  const [layerAn, setLayerAn] = useState<Record<string, boolean>>({});
+  const [layerAn, setLayerAn] = useState<Record<string, boolean>>({ clouds: true });
 
   // Basis-Pfad respektiert vite `base` (/react/) → /react/welt-karte/index.html.
   const basis = `${import.meta.env.BASE_URL}welt-karte/index.html`;
@@ -124,7 +124,7 @@ export function RedWeltkarte({ showToast }: {
           ))}
           <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8, width: "100%" }} />
           <span style={{ fontSize: 11.5, opacity: 0.55 }}>Ebenen:</span>
-          {[["pois", "Stätten"], ["languages", "Sprachen"], ["flights", "Flüge"], ["traderoutes", "Handelsrouten"], ["kurdistanCultural", "Kulturregion"]].map(([l, label]) => (
+          {[["pois", "Stätten"], ["languages", "Sprachen"], ["flights", "Flüge"], ["traderoutes", "Handelsrouten"], ["kurdistanCultural", "Kulturregion"], ["kri", "Autonome Region"], ["clouds", "Wolken"]].map(([l, label]) => (
             <button key={l} onClick={() => toggleLayer(l)} className="wow-chip"
               style={{ cursor: "pointer", fontSize: 11, background: layerAn[l] ? `${AKZENT}33` : undefined }}>{label}</button>
           ))}

@@ -184,7 +184,7 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
       </div>
       {modus === "skala" && SKALA_CHARAKTER[skalaId] && (
         <div style={{ fontSize: 11.5, opacity: 0.55, marginTop: 6 }}>
-          Charakter: {SKALA_CHARAKTER[skalaId]}
+          {toene.length} Töne · Charakter: {SKALA_CHARAKTER[skalaId]}
           {(skalaId === "dur" || skalaId === "moll") && <> · relative {skalaId === "dur" ? "Moll" : "Dur"}: {relativeTonart(grund, skalaId === "dur")}{skalaId === "dur" ? "-Moll" : "-Dur"}</>}
         </div>
       )}

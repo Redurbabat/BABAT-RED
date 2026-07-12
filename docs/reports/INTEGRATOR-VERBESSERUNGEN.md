@@ -157,3 +157,8 @@ je getestet + committet. Zählung fortlaufend.
 87. Zweitgehirn: gestellte Frage über der Antwort anzeigen
 88. Sprach-Pakete: „★ alle" — alle sichtbaren (gefilterten) Wörter merken
 89. Stimmgerät: Signalstärke-Balken (RMS)
+
+### W36 — Ebenen, Skalen-Charakter, Zufallsfrage
+90. Welt-karte: zwei weitere Ebenen (Autonome Region KRI · Wolken standardmässig an)
+91. Musiktheorie: Tonanzahl der Skala neben dem Charakter-Namen
+92. Zweitgehirn: 🎲 Zufallsfrage aus deinen Notizen-Vorschlägen

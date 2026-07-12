@@ -121,10 +121,12 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
           {!erg && !lauft && (vorschl.length > 0 || verlauf.length > 0) && (
             <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
               {vorschl.length > 0 && (
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                   {vorschl.map((v) => (
                     <button key={v} onClick={() => fragen(v)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }}>💡 {v}</button>
                   ))}
+                  <button onClick={() => fragen(vorschl[Math.floor(Math.random() * vorschl.length)])} className="wow-chip"
+                    style={{ cursor: "pointer", fontSize: 12 }} title="Zufällige Frage aus deinen Notizen">🎲 Zufall</button>
                 </div>
               )}
               {verlauf.length > 0 && (
