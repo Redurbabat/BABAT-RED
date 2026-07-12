@@ -131,6 +131,10 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
         )}
         <button className="wow-btn" style={{ fontSize: 12 }} data-e2e="theorie-play"
           onClick={() => spiele(toene, modus === "skala")}>▶ Anhören</button>
+        {modus === "skala" && (
+          <button className="wow-chip" style={{ cursor: "pointer" }} title="Skala rauf und runter"
+            onClick={() => spiele([...toene, ...[...toene].reverse().slice(1)], true)}>▶ ⤴⤵</button>
+        )}
         {modus === "skala" && (skalaId === "dur" || skalaId === "moll") && (
           <button className="wow-chip" onClick={relativeUmschalten} style={{ cursor: "pointer" }} title="Relative Dur-/Molltonart">↔ relativ</button>
         )}

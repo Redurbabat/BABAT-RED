@@ -139,6 +139,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                     <button onClick={exportMd} className="wow-chip" style={{ cursor: "pointer" }}>⤓ .md</button>
                   </>
                 )}
+                <button onClick={() => { setErg(null); setFrage(""); }} className="wow-chip" style={{ cursor: "pointer" }}>✏️ Neue Frage</button>
               </div>
               {erg.hinweis && <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>{erg.hinweis}</div>}
               <div style={{ whiteSpace: "pre-wrap", fontSize: 14.5, lineHeight: 1.5 }}>
@@ -189,9 +190,12 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
             {!sucheQ.trim() && <div style={{ opacity: 0.6, fontSize: 13 }}>Tippe oben — RED fusioniert Volltext- und Titel-Relevanz per Reciprocal-Rank-Fusion.</div>}
             {sucheQ.trim() && treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer für „{sucheQ}".</div>}
             {treffer.map((t) => (
-              <div key={t.notiz.id} className="wow-card" style={{ padding: "8px 10px" }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600 }}>{t.notiz.titel}</div>
-                <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{t.beleg}</div>
+              <div key={t.notiz.id} className="wow-card" style={{ padding: "8px 10px", display: "flex", gap: 8, alignItems: "flex-start" }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 600 }}>{t.notiz.titel}</div>
+                  <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{t.beleg}</div>
+                </div>
+                <button onClick={() => fragen(`Was steht in „${t.notiz.titel}"?`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Dazu fragen">❓</button>
               </div>
             ))}
           </div>

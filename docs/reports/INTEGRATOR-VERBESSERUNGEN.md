@@ -71,3 +71,9 @@ je getestet + committet. Zählung fortlaufend.
 41. Sprach-Pakete: 🎲 Zufalls-Wort (im Wort-Banner)
 42. Sprach-Pakete: gemerkte Wörter im Lesetext hervorgehoben
 43. Sprach-Pakete: 🏅 Quiz-Bestwert je Sprache (gespeichert + angezeigt)
+
+### W16 — Quer-Gewinne
+44. Welt-karte: Sprach-Schnellwahl im Rahmen (DE/KMR/CKB/EN/TR/AR/FA über die Brücke)
+45. Musiktheorie: Skala rauf & runter abspielen (⤴⤵)
+46. Zweitgehirn: „Neue Frage"-Reset
+47. Zweitgehirn: Suchtreffer „❓ Dazu fragen" (Treffer als Frage übernehmen)
