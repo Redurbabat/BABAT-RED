@@ -77,3 +77,7 @@ je getestet + committet. Zählung fortlaufend.
 45. Musiktheorie: Skala rauf & runter abspielen (⤴⤵)
 46. Zweitgehirn: „Neue Frage"-Reset
 47. Zweitgehirn: Suchtreffer „❓ Dazu fragen" (Treffer als Frage übernehmen)
+
+### W17 — Musiktheorie: Umkehrungen & Intervalle
+48. Musiktheorie: Akkord-Umkehrungen (anzeigen + abspielen)
+49. Musiktheorie: Intervall-Label (P1/g3/P5 …) an den Skalen-/Akkordtönen

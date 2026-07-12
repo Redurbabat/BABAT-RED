@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -65,6 +65,17 @@ describe("diatonischeAkkorde", () => {
   it("nur für 7-Ton-Skalen (Pentatonik → leer)", () => {
     const penta = SKALEN.find((s) => s.id === "pentatonik-dur")!;
     expect(diatonischeAkkorde("C", penta.schritte)).toEqual([]);
+  });
+});
+
+describe("Umkehrungen & Intervall-Label", () => {
+  it("umkehrungen rotiert die Töne", () => {
+    expect(umkehrungen(["C", "E", "G"])).toEqual([["C", "E", "G"], ["E", "G", "C"], ["G", "C", "E"]]);
+  });
+  it("intervallAb liefert Kurznamen", () => {
+    expect(intervallAb("C", "G")).toBe("P5");
+    expect(intervallAb("C", "E")).toBe("g3");
+    expect(intervallAb("C", "C")).toBe("P1");
   });
 });
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   NOTEN, SKALEN, AKKORDE, QUINTENZIRKEL, toeneAus, noteZuFreq, noteIndex, diatonischeAkkorde,
-  relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, type Note,
+  relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, umkehrungen, intervallAb, type Note,
 } from "../services/Musiktheorie";
 
 /* ============================================================
@@ -145,7 +145,11 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
       {/* Töne als Chips */}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 12 }} data-e2e="theorie-toene">
         {toene.map((t, i) => (
-          <button key={i} onClick={() => spiele([t], false)} className="wow-chip" style={{ cursor: "pointer", background: `${akzent}22`, fontWeight: 600 }}>{t}</button>
+          <button key={i} onClick={() => spiele([t], false)} className="wow-chip"
+            style={{ cursor: "pointer", background: `${akzent}22`, fontWeight: 600, display: "flex", flexDirection: "column", alignItems: "center", gap: 0, minWidth: 34 }}>
+            <span>{t}</span>
+            <span style={{ fontSize: 9, opacity: 0.55 }}>{intervallAb(grund, t)}</span>
+          </button>
         ))}
       </div>
 
@@ -165,6 +169,20 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
           );
         })}
       </div>
+
+      {/* Umkehrungen (nur im Akkord-Modus) */}
+      {modus === "akkord" && (
+        <div style={{ marginTop: 14 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6, marginBottom: 6 }}>UMKEHRUNGEN</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} data-e2e="umkehrungen">
+            {umkehrungen(toene).map((inv, i) => (
+              <button key={i} onClick={() => spiele(inv, false)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }}>
+                {i === 0 ? "Grund" : `${i}. Umk.`}: <b>{inv.join("–")}</b>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Stufenakkorde (nur bei 7-Ton-Skalen) */}
       {stufen.length > 0 && (

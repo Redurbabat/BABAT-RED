@@ -79,6 +79,19 @@ export function freqZuNote(freq: number, a4 = 440): { note: Note; oktave: number
   return { note: NOTEN[((midi % 12) + 12) % 12], oktave: Math.floor(midi / 12) - 1, cents, midi };
 }
 
+/** Akkord-Umkehrungen: Grundstellung + jede Umkehrung (unterster Ton nach oben). */
+export function umkehrungen(toene: Note[]): Note[][] {
+  const out: Note[][] = [];
+  for (let i = 0; i < toene.length; i++) out.push([...toene.slice(i), ...toene.slice(0, i)]);
+  return out;
+}
+
+/** Kurzname des Intervalls einer Note über dem Grundton (P1, g3, P5 …). */
+export function intervallAb(grundton: string, note: string): string {
+  const ht = ((noteIndex(note) - noteIndex(grundton)) % 12 + 12) % 12;
+  return INTERVALLE.find((iv) => iv.halbton === ht)?.kurz ?? "";
+}
+
 export interface Progression { id: string; name: string; stufen: number[] }
 export const PROGRESSIONEN: Progression[] = [
   { id: "1-4-5", name: "I–IV–V", stufen: [0, 3, 4] },
