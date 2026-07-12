@@ -12,7 +12,7 @@
 |---|---|---|---|---|---|
 | **Welt-karte** | Vanilla + Three.js r147, PWA | **Nein** (rein statisch, offline) | keine (Eigen-Repo) | **A — iFrame, same-origin selbst gehostet** | ✅ **fertig gebaut & getestet** |
 | **musik-** (rhythmverse-3d) | Vanilla-TS + Vite + Three.js | Kern nein, Sync/Community opt-in | **AGPL-3.0** | **B — Features neu nachbauen** (kein AGPL-Code) | ✅ **fertig gebaut & getestet** |
-| **lerning-** (PolyWorld AI) | Vanilla-JS-Frontend an Python/FastAPI | **Ja, zwingend** | — | **B — alle 9 Sprachen als Inhalte** (Nutzer-Entscheid) | 🔧 geplant |
+| **lerning-** (PolyWorld AI) | Vanilla-JS-Frontend an Python/FastAPI | **Ja, zwingend** | — | **B — alle 9 Sprachen als Inhalte** (Nutzer-Entscheid) | ✅ **fertig gebaut & getestet** |
 | **Kopf** (secondbrain-ai) | Next.js+React19 + FastAPI + Postgres | **Ja, zwingend** | MIT | **B — als eigener Bereich „RED Zweitgehirn"** | ✅ **fertig gebaut & getestet** |
 
 **Kernerkenntnis der Analyse:** Nur die **Welt-karte** ist eine reine Browser-App und ließ sich sauber, vollständig
@@ -136,6 +136,18 @@ fehlenden Übe-Werkzeuge aus rhythmverse-3d — komplett clean-room aus allgemei
   `tsc`/`oxlint`/`build` grün.
 - **Learning (Inhalte):** **ETL** der Kurdisch/Deutsch-Inhalte aus `data/seed/*.json` in RED Lexis + Karteikarten
   (gefiltert, damit der 7,2-MB-Klotz die local-first-Größe nicht sprengt). Kein Backend, kein iFrame, keine SRS-Doppelung.
+
+### ✅ Learning FERTIG — Sprach-Pakete (alle 9 Sprachen)
+Nutzer-Entscheid = alle 9 Sprachen. Reproduzierbare ETL-Pipeline `tools/lexikon/polyworld-etl.mjs` extrahiert die
+PolyWorld-**Inhalte** (kein Code) und bringt sie ins RED-Basis-Lexikon-Format:
+- **9 Sprachen · 8.478 Wörter · 37 Grammatik-Themen · 47 Lesetexte → nur 764 KB** (statt 10,4 MB; die generierte,
+  redundante 7,34-MB-Datei `lessons_wave1.json` bewusst ausgelassen). Deutsche Übersetzung je Fremdwort per
+  `concept_id`-Brücke (99,4 % Abdeckung). Statische Assets `app/public/lexikon/polyworld/*` (Zwei-Schichten-Regel:
+  NIE in localStorage) + LICENSE/manifest.
+- Neuer Bereich **🌍 Sprach-Pakete** in der „Sprachen"-Gruppe (`apps/learning/sprachpakete/`): Sprachwahl (9),
+  Wörterbuch mit Suche (Lemma ODER dt. Bedeutung) + CEFR-Filter, Grammatik-Themen (Markdown + Tabellen), Lesetexte
+  (Satz + Übersetzung). Fetch + Modul-Cache, nur lesend. RED Lexis (Kurmancî-Kern + SM-2/FSRS) **unberührt**.
+- 🧪 **5/5 Vitest** (Suche über Lemma/Bedeutung + CEFR-Filter) + Smoke 41 Tabs grün, `tsc`/`oxlint`/`build` grün.
 - **Brain (Ideen):** selektive Portierung von 3 backend-freien Bausteinen (Notiz-SRS, RRF-Hybrid-Ranking,
   LLM-Zitat/Injection-Guard) ins bestehende Brain — **nicht** den Graphen (RED ist hier bereits stärker).
 
