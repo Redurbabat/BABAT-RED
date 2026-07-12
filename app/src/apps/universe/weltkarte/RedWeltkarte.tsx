@@ -112,6 +112,10 @@ export function RedWeltkarte({ showToast }: {
           ))}
           <button onClick={() => { const orte = ["Hewlêr", "Amed", "Silêmanî", "Wan", "Kobanê", "Mahabad", "Zürich", "Tokyo", "Kairo", "Rio", "Reykjavik"]; springeZu(orte[Math.floor(Math.random() * orte.length)]); }}
             className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} title="Zufälliger Ort">🎲</button>
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8 }}>Stätten:</span>
+          {["Göbekli Tepe", "Lalisch", "Bisotun", "Shanidar", "Halabdscha"].map((o) => (
+            <button key={o} onClick={() => springeZu(o)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }}>{o}</button>
+          ))}
           <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8 }}>Sprache:</span>
           {[["de", "DE"], ["kmr", "KMR"], ["ckb", "CKB"], ["en", "EN"], ["tr", "TR"], ["ar", "AR"], ["fa", "FA"]].map(([lc, label]) => (
             <button key={lc} onClick={() => sendeAnKarte({ type: "red:setLang", lang: lc })} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>{label}</button>

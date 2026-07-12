@@ -105,3 +105,8 @@ je getestet + committet. Zählung fortlaufend.
 59. Zweitgehirn: Verwandt-Chips klickbar (→ dazu fragen)
 60. Zweitgehirn: Notiz-Statistik im Kopf (Notizen · Tags · Ordner)
 61. Stimmgerät: Ziel-Frequenz-Anzeige (Hz der nächsten Saite)
+
+### W24 — Kulturstätten, Skalen-Charakter, Wort-Zähler
+62. Welt-karte: Kulturstätten-Sprünge (Göbekli Tepe, Lalisch, Bisotun, Shanidar, Halabdscha)
+63. Musiktheorie: Skalen-Charakter-Anzeige (hell/dunkel/modal …)
+64. Sprach-Pakete: Wort-Zähler im Wörterbuch (X von Y)

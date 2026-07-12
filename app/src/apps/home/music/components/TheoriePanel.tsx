@@ -67,6 +67,15 @@ function spieleFreqFolge(freqs: number[], proTon = 0.7) {
 // Gehörbildung: Intervalle zum Raten (ohne Prime, mit Oktave).
 const EAR_INTERVALLE = INTERVALLE.filter((iv) => iv.halbton > 0);
 
+const SKALA_CHARAKTER: Record<string, string> = {
+  dur: "hell, fröhlich", moll: "dunkel, melancholisch",
+  "harmonisch-moll": "orientalisch, dramatisch", "melodisch-moll": "jazzig, fließend",
+  dorisch: "cool, modal (Jazz/Folk)", phrygisch: "spanisch, spannungsvoll",
+  lydisch: "schwebend, träumerisch", mixolydisch: "bluesig, dominantisch",
+  "pentatonik-dur": "offen, volkstümlich", "pentatonik-moll": "bluesig, rockig",
+  blues: "rau, ausdrucksstark", chromatisch: "alle 12 Töne",
+};
+
 export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string) => void }) {
   const [modus, setModus] = useState<"skala" | "akkord">("skala");
   const [grund, setGrund] = useState<Note>("C");
@@ -141,9 +150,10 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
         <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 11) % 12])} style={{ cursor: "pointer" }} title="Halbton tiefer">−½</button>
         <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 1) % 12])} style={{ cursor: "pointer" }} title="Halbton höher">+½</button>
       </div>
-      {modus === "skala" && (skalaId === "dur" || skalaId === "moll") && (
+      {modus === "skala" && SKALA_CHARAKTER[skalaId] && (
         <div style={{ fontSize: 11.5, opacity: 0.55, marginTop: 6 }}>
-          Relative {skalaId === "dur" ? "Molltonart" : "Durtonart"}: {relativeTonart(grund, skalaId === "dur")}{skalaId === "dur" ? "-Moll" : "-Dur"}
+          Charakter: {SKALA_CHARAKTER[skalaId]}
+          {(skalaId === "dur" || skalaId === "moll") && <> · relative {skalaId === "dur" ? "Moll" : "Dur"}: {relativeTonart(grund, skalaId === "dur")}{skalaId === "dur" ? "-Moll" : "-Dur"}</>}
         </div>
       )}
 

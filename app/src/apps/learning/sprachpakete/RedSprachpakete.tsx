@@ -229,6 +229,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
             {!paket && <div style={{ opacity: 0.6 }}>Lade Wörterbuch …</div>}
             {paket && (
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                <div style={{ fontSize: 11, opacity: 0.45 }}>{treffer.length}{q || cefr || nurGemerkt ? ` von ${paket.eintraege.length}` : ""} Wörter</div>
                 {treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer.</div>}
                 {treffer.map((e, i) => (
                   <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 8px", borderRadius: 8, background: i % 2 ? "transparent" : "rgba(255,255,255,0.03)" }}>
