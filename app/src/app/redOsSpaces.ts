@@ -61,6 +61,7 @@ export type SpaceId =
   | "survival"
   | "verbunden"
   | "digitaltwin"
+  | "weltkarte"
   | "studio";
 
 export type TabId =
@@ -152,6 +153,7 @@ export type TabId =
   | "survival"
   | "verbunden"
   | "digitaltwin"
+  | "weltkarte"
   | "reasoning"
   | "memoryrank"
   | "dna"
@@ -394,6 +396,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   anatomy: "anatomy",
   space: "space",
   earth: "earth",
+  weltkarte: "weltkarte",
   ocean: "ocean",
   galerie: "galerie",
   city: "city",

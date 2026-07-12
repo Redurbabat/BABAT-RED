@@ -207,6 +207,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "realm", label: "Realm", icon: "🏰" , versteckt: true },
       { tab: "welten", label: "Welten", icon: "🏙" },
       { tab: "naturwelten", label: "Natur", icon: "🌍" },
+      { tab: "weltkarte", label: "Welt-Karte 3D", icon: "🗺" },
       { tab: "universe", label: "Universum", icon: "🌌" , versteckt: true },
       { tab: "verbunden", label: "Verbunden", icon: "🌌" , versteckt: true },
       { tab: "digitaltwin", label: "Digital Twin", icon: "🪞" , versteckt: true },

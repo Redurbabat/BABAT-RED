@@ -1,0 +1,70 @@
+/* ============================================================
+ * 🔗 RED-Bridge — verbindet die eingebettete Welt-Karte mit der BABAT-RED-Shell.
+ *
+ * Nicht-invasiv: verändert KEINEN Bestandscode der Welt-Karte. Die Sprache wird
+ * über das vorhandene #langSelect-Dropdown + das bereits registrierte
+ * "change"-Event gesetzt (app.js reagiert darauf mit applyI18n inkl. RTL).
+ *
+ * Kommunikation ausschließlich same-origin (Parent liegt unter derselben Origin
+ * wie diese eingebettete Kopie: /react/welt-karte/…). event.origin wird geprüft.
+ *
+ * Nachrichten vom Parent → hier:
+ *   { type: "red:setLang", lang: "de" | "kmr" | "ckb" | "en" | "ar" | "tr" | "fa" }
+ *   { type: "red:setTheme", theme: "dark" | "light" }
+ *   { type: "red:ping" }
+ * Nachrichten hier → Parent:
+ *   { source: "welt-karte", type: "red:ready" }
+ *   { source: "welt-karte", type: "red:pong" }
+ * ============================================================ */
+(function () {
+  "use strict";
+
+  // Nur im eingebetteten Zustand aktiv — als Vollseite tut die Brücke nichts.
+  if (window.top === window.self) return;
+
+  var pendingLang = null;
+
+  function post(type, extra) {
+    try {
+      var msg = { source: "welt-karte", type: type };
+      if (extra) { for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) msg[k] = extra[k]; } }
+      window.parent.postMessage(msg, location.origin);
+    } catch (e) { /* Parent evtl. nicht erreichbar — ignorieren */ }
+  }
+
+  function applyLang(code) {
+    var sel = document.getElementById("langSelect");
+    if (!sel || !sel.options || sel.options.length === 0) { pendingLang = code; return false; }
+    var supported = Array.prototype.some.call(sel.options, function (o) { return o.value === code; });
+    if (!supported) { pendingLang = null; return false; }
+    pendingLang = null;
+    if (sel.value === code) return true;
+    sel.value = code;
+    sel.dispatchEvent(new Event("change"));
+    return true;
+  }
+
+  window.addEventListener("message", function (ev) {
+    // Sicherheit: nur Nachrichten von derselben Origin akzeptieren.
+    if (ev.origin !== location.origin) return;
+    var d = ev.data;
+    if (!d || typeof d !== "object") return;
+    if (d.type === "red:setLang" && typeof d.lang === "string") {
+      applyLang(d.lang);
+    } else if (d.type === "red:setTheme" && typeof d.theme === "string") {
+      // Best-effort-Haken: die Welt-Karte hat eine eigene, kohärente dunkle
+      // Optik; das Attribut steht für optionale Feinabstimmung bereit.
+      document.documentElement.setAttribute("data-red-theme", d.theme);
+    } else if (d.type === "red:ping") {
+      post("red:pong");
+    }
+  });
+
+  function announceReady() {
+    if (pendingLang) applyLang(pendingLang);
+    post("red:ready");
+  }
+
+  if (document.readyState === "complete") announceReady();
+  else window.addEventListener("load", announceReady);
+})();

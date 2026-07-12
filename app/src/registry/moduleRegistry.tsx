@@ -118,6 +118,7 @@ const RedWochenplan = lazy(() => import("../apps/projects/wochenplan/RedWochenpl
 const RedHuman = lazy(() => import("../apps/health/anatomy/RedHuman").then((m) => ({ default: m.RedHuman })));
 const RedSpace = lazy(() => import("../apps/universe/space/RedSpace").then((m) => ({ default: m.RedSpace })));
 const RedEarth = lazy(() => import("../apps/universe/earth/RedEarth").then((m) => ({ default: m.RedEarth })));
+const RedWeltkarte = lazy(() => import("../apps/universe/weltkarte/RedWeltkarte").then((m) => ({ default: m.RedWeltkarte })));
 const RedOcean = lazy(() => import("../apps/universe/ocean/RedOcean").then((m) => ({ default: m.RedOcean })));
 const RedGalerie = lazy(() => import("../apps/universe/galerie/RedGalerie").then((m) => ({ default: m.RedGalerie })));
 const RedCity = lazy(() => import("../apps/universe/city/RedCity").then((m) => ({ default: m.RedCity })));
@@ -249,6 +250,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   anatomy: (c) => <RedHuman showToast={c.showToast} onNavigate={c.navigate} />,
   space: (c) => <RedSpace showToast={c.showToast} onNavigate={c.navigate} />,
   earth: (c) => <RedEarth showToast={c.showToast} onNavigate={c.navigate} />,
+  weltkarte: (c) => <RedWeltkarte showToast={c.showToast} onNavigate={c.navigate} />,
   ocean: (c) => <RedOcean showToast={c.showToast} onNavigate={c.navigate} />,
   galerie: (c) => <RedGalerie showToast={c.showToast} onNavigate={c.navigate} />,
   city: (c) => <RedCity showToast={c.showToast} onNavigate={c.navigate} />,

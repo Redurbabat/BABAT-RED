@@ -1,0 +1,169 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { TabId } from "../../../app/redOsSpaces";
+import { sprache } from "../../../settings/i18n";
+
+/* ============================================================
+ * 🌍 RED Welt-Karte 3D — begehbarer 3D-Globus (Team Integrator).
+ *
+ * Integration der eigenständigen Vanilla/Three.js-PWA „Welt-karte" (7 Sprachen,
+ * Zeitreise-Ebenen, Spaziermodus, Wetter). Methode: iFrame-Kapselung, aber
+ * SAME-ORIGIN selbst gehostet — die App liegt als statisches Asset unter
+ * `public/welt-karte/` und wird beim Build nach `react/welt-karte/` kopiert.
+ * Vorteile ggü. externem iFrame: funktioniert offline (eigener Service-Worker),
+ * kein zweites Deployment, keine CORS-Hürden, Sprache/Theme per postMessage
+ * (siehe `public/welt-karte/js/red-bridge.js`, nicht-invasiv).
+ * ============================================================ */
+
+const AKZENT = "#38bdf8";
+
+/** RED-Sprachcode → Welt-Karte-Sprachcode. */
+function karteSprache(): string {
+  return sprache() === "ku" ? "kmr" : "de";
+}
+
+export function RedWeltkarte({ showToast }: {
+  showToast: (msg: string) => void;
+  onNavigate?: (tab: TabId) => void;
+}) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [status, setStatus] = useState<"laden" | "bereit" | "fehler">("laden");
+  const [neuLaden, setNeuLaden] = useState(0);
+
+  // Basis-Pfad respektiert vite `base` (/react/) → /react/welt-karte/index.html.
+  const basis = `${import.meta.env.BASE_URL}welt-karte/index.html`;
+  const src = `${basis}#l=${karteSprache()}`;
+
+  const sendeSprache = useCallback(() => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage({ type: "red:setLang", lang: karteSprache() }, window.location.origin);
+    } catch { /* Frame evtl. noch nicht bereit — Brücke sendet red:ready erneut */ }
+  }, []);
+
+  // Nachrichten der eingebetteten Karte (red:ready) → Ladezustand + Sprach-Sync.
+  useEffect(() => {
+    function onMessage(ev: MessageEvent) {
+      if (ev.origin !== window.location.origin) return;
+      const d = ev.data as { source?: string; type?: string } | null;
+      if (!d || d.source !== "welt-karte") return;
+      if (d.type === "red:ready") {
+        setStatus("bereit");
+        sendeSprache();
+      }
+    }
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [sendeSprache]);
+
+  // RED-Sprachwechsel live an die Karte spiegeln.
+  useEffect(() => {
+    function onLang() { sendeSprache(); }
+    window.addEventListener("red-i18n", onLang);
+    return () => window.removeEventListener("red-i18n", onLang);
+  }, [sendeSprache]);
+
+  // Fallback: wenn nach 18 s kein red:ready kam, Fehlerkarte anbieten.
+  useEffect(() => {
+    setStatus("laden");
+    const t = window.setTimeout(() => {
+      setStatus((s) => (s === "bereit" ? s : "fehler"));
+    }, 18000);
+    return () => window.clearTimeout(t);
+  }, [neuLaden]);
+
+  function vollbild() {
+    const el = iframeRef.current;
+    if (el?.requestFullscreen) el.requestFullscreen().catch(() => showToast("Vollbild nicht möglich"));
+  }
+
+  function nochmal() {
+    setNeuLaden((n) => n + 1);
+    setStatus("laden");
+  }
+
+  return (
+    <div style={{ position: "relative", display: "flex", flexDirection: "column", minHeight: "60vh" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10, padding: "2px 2px 0" }}>
+        <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+          <h1 style={{ margin: 0, fontSize: 22, display: "flex", alignItems: "center", gap: 8 }}>
+            🌍 Welt-Karte 3D
+          </h1>
+          <div style={{ fontSize: 12.5, opacity: 0.65 }}>
+            Begehbarer 3D-Globus · 7 Sprachen · Zeitreise · Spaziermodus · offline-fähig
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button onClick={vollbild} className="wow-btn" style={btnStil}>⛶ Vollbild</button>
+          <a href={basis} target="_blank" rel="noopener" className="wow-btn" style={{ ...btnStil, textDecoration: "none" }}>
+            ↗ Neuer Tab
+          </a>
+        </div>
+      </div>
+
+      <div style={{
+        position: "relative",
+        borderRadius: 16,
+        overflow: "hidden",
+        border: `1px solid ${AKZENT}33`,
+        background: "#060a12",
+        height: "clamp(440px, calc(100dvh - 168px), 1100px)",
+      }}>
+        <iframe
+          key={neuLaden}
+          ref={iframeRef}
+          src={src}
+          title="Welt-Karte 3D"
+          onLoad={() => setStatus((s) => (s === "fehler" ? s : "bereit"))}
+          onError={() => setStatus("fehler")}
+          allow="fullscreen; microphone; autoplay; clipboard-write; accelerometer; gyroscope"
+          style={{ width: "100%", height: "100%", border: 0, display: "block" }}
+        />
+
+        {status === "laden" && (
+          <div style={overlayStil}>
+            <div style={{ textAlign: "center" }}>
+              <div style={{ fontSize: 30, marginBottom: 8 }}>🌍</div>
+              <div style={{ opacity: 0.8 }}>Welt wird geladen …</div>
+            </div>
+          </div>
+        )}
+
+        {status === "fehler" && (
+          <div style={overlayStil}>
+            <div style={{ textAlign: "center", maxWidth: 380, padding: 16 }}>
+              <div style={{ fontSize: 30, marginBottom: 8 }}>🛰</div>
+              <div style={{ fontWeight: 600, marginBottom: 6 }}>Karte lädt langsam oder ist offline</div>
+              <div style={{ fontSize: 13, opacity: 0.7, marginBottom: 14 }}>
+                Der Globus wird lokal ausgeliefert und funktioniert offline. Falls er hängt,
+                lade neu oder öffne ihn in einem eigenen Tab.
+              </div>
+              <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+                <button onClick={nochmal} className="wow-btn" style={btnStil}>↻ Erneut versuchen</button>
+                <a href={basis} target="_blank" rel="noopener" className="wow-btn" style={{ ...btnStil, textDecoration: "none" }}>
+                  ↗ Neuer Tab
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div style={{ fontSize: 11.5, opacity: 0.5, marginTop: 8, padding: "0 2px" }}>
+        Eigenständige App, same-origin eingebettet. Steuerung: ziehen = drehen, Mausrad/Pinch = zoomen,
+        Klick = Ort. Externe Ebenen (Wetter/Gelände) brauchen Internet; der Globus selbst läuft offline.
+      </div>
+    </div>
+  );
+}
+
+const btnStil: React.CSSProperties = {
+  fontSize: 13, padding: "7px 12px", borderRadius: 10,
+  border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.06)",
+  color: "inherit", cursor: "pointer",
+};
+
+const overlayStil: React.CSSProperties = {
+  position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center",
+  background: "rgba(6,10,18,0.86)", backdropFilter: "blur(2px)", zIndex: 2,
+};
