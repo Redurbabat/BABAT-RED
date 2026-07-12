@@ -91,6 +91,11 @@ export function StimmgeraetPanel({ akzent, showToast }: { akzent: string; showTo
         {ziel && s?.freq && <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{gestimmt ? "✓ gestimmt" : cents < 0 ? "↑ höher stimmen" : "↓ tiefer stimmen"}</div>}
       </div>
 
+      {/* Signalstärke */}
+      <div style={{ height: 3, borderRadius: 2, background: "rgba(255,255,255,0.06)", overflow: "hidden", margin: "0 4px 8px", maxWidth: 240 }}>
+        <div style={{ width: `${(s?.staerke ?? 0) * 100}%`, height: "100%", background: (s?.staerke ?? 0) > 0.05 ? akzent : "#555", transition: "width 80ms" }} />
+      </div>
+
       {/* Cent-Nadel */}
       <div style={{ position: "relative", height: 34, margin: "6px 4px 2px", borderRadius: 8, background: "rgba(255,255,255,0.05)", overflow: "hidden" }}>
         <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, background: "rgba(255,255,255,0.35)" }} />

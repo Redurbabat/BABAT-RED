@@ -152,3 +152,8 @@ je getestet + committet. Zählung fortlaufend.
 84. Sprach-Pakete: IPA-Anzeige im Wörterbuch (wo vorhanden)
 85. Sprach-Pakete: Quiz-Fortschrittsbalken
 86. Musiktheorie: Arpeggio/Block-Umschalter für Akkorde
+
+### W35 — Frage-Kontext, Bulk-Merken, Signalstärke
+87. Zweitgehirn: gestellte Frage über der Antwort anzeigen
+88. Sprach-Pakete: „★ alle" — alle sichtbaren (gefilterten) Wörter merken
+89. Stimmgerät: Signalstärke-Balken (RMS)

@@ -144,6 +144,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
 
           {erg && !lauft && (
             <div style={{ marginTop: 14 }}>
+              <div style={{ fontSize: 12.5, opacity: 0.55, marginBottom: 8, fontStyle: "italic" }}>❯ {erg.frage}</div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
                 <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 999, background: `${MODUS_META[erg.modus].farbe}22`, color: MODUS_META[erg.modus].farbe }}>
                   {MODUS_META[erg.modus].label}

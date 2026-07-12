@@ -16,6 +16,7 @@ export interface StimmStatus {
   oktave: number;
   cents: number;         // -50 … +50 Abweichung zur nächsten Note
   a4: number;            // Referenz-Kammerton
+  staerke: number;       // 0 … 1 Signalstärke (RMS-basiert)
 }
 
 type Listener = (s: StimmStatus) => void;
@@ -26,7 +27,7 @@ let quelle: MediaStreamAudioSourceNode | null = null;
 let analyser: AnalyserNode | null = null;
 let raf: number | null = null;
 let buf: Float32Array<ArrayBuffer> | null = null;
-let status: StimmStatus = { laeuft: false, freq: null, note: null, oktave: 0, cents: 0, a4: 440 };
+let status: StimmStatus = { laeuft: false, freq: null, note: null, oktave: 0, cents: 0, a4: 440, staerke: 0 };
 const listeners = new Set<Listener>();
 
 function melde() { const s = { ...status }; listeners.forEach((l) => l(s)); }
@@ -94,19 +95,23 @@ let leerFrames = 0;
 function schleife() {
   if (!analyser || !buf) return;
   analyser.getFloatTimeDomainData(buf);
+  let rms = 0;
+  for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+  const staerke = Math.min(1, Math.sqrt(rms / buf.length) * 6);
   const f = erkenneFrequenz(buf, ctx!.sampleRate);
   if (f > 0) {
     // Exponentielle Glättung → ruhigere Nadel; Ausreißer werden gedämpft.
     glattFreq = glattFreq > 0 ? glattFreq * 0.65 + f * 0.35 : f;
     leerFrames = 0;
     const { note, oktave, cents } = freqZuNote(glattFreq, status.a4);
-    status = { ...status, freq: Math.round(glattFreq * 10) / 10, note, oktave, cents };
+    status = { ...status, freq: Math.round(glattFreq * 10) / 10, note, oktave, cents, staerke };
   } else if (glattFreq > 0 && leerFrames < 8) {
     // Kurzes Halten, damit die Anzeige bei kleinen Lücken nicht flackert.
     leerFrames++;
+    status = { ...status, staerke };
   } else {
     glattFreq = 0;
-    status = { ...status, freq: null, note: null, cents: 0 };
+    status = { ...status, freq: null, note: null, cents: 0, staerke };
   }
   melde();
   raf = requestAnimationFrame(schleife);

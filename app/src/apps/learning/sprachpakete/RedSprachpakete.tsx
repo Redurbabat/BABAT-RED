@@ -112,6 +112,14 @@ export function RedSprachpakete({ showToast, onNavigate }: {
   }
 
   function umschaltenMerk(lemma: string) { setMerk(toggleMerk(code, lemma)); }
+  function merkeAlle() {
+    const neu = treffer.filter((e) => !merk.includes(e.w)).map((e) => e.w);
+    if (!neu.length) { showToast("Alles schon gemerkt"); return; }
+    let list = merk;
+    for (const w of neu) list = toggleMerk(code, w);
+    setMerk(list);
+    showToast(`${neu.length} gemerkt`);
+  }
 
   function starteQuiz() {
     if (!paket) return;
@@ -235,6 +243,9 @@ export function RedSprachpakete({ showToast, onNavigate }: {
               </button>
               {merk.length > 0 && (
                 <button onClick={exportiereFavoriten} className="wow-chip" style={{ cursor: "pointer" }} title="Gemerkte Wörter als CSV">⤓ CSV</button>
+              )}
+              {(q || cefr || pos) && treffer.length > 0 && treffer.length <= 50 && (
+                <button onClick={merkeAlle} className="wow-chip" style={{ cursor: "pointer" }} title="Alle sichtbaren merken">★ alle</button>
               )}
             </div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
