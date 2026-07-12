@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { tapTempo, tapGenauigkeit, metronomTaktart, metronomUnterteilung, klemmUnterteilung, tempoName, metronomStatus } from "../Metronom";
+import { tapTempo, tapGenauigkeit, metronomTaktart, metronomUnterteilung, klemmUnterteilung, tempoName, swingOffset, metronomStatus } from "../Metronom";
 
 describe("tapTempo", () => {
   it("gleichmäßige Taps alle 500 ms → 120 BPM", () => {
@@ -60,5 +60,17 @@ describe("tempoName", () => {
     expect(tempoName(140)).toBe("Allegro");
     expect(tempoName(180)).toBe("Presto");
     expect(tempoName(210)).toBe("Prestissimo");
+  });
+});
+
+describe("swingOffset", () => {
+  it("verzögert nur die Off-Beat-Achtel", () => {
+    // proSchlag = 0.5s, swing 0.4 → Off-Beat (u=1) verschoben
+    expect(swingOffset(1, 2, 0.5, 0.4)).toBeCloseTo(0.1, 5); // (0.5/2)*0.4
+    expect(swingOffset(0, 2, 0.5, 0.4)).toBe(0); // On-Beat unverändert
+  });
+  it("kein Swing bei Nicht-Achtel-Unterteilung oder swing=0", () => {
+    expect(swingOffset(1, 3, 0.5, 0.4)).toBe(0); // Triole
+    expect(swingOffset(1, 2, 0.5, 0)).toBe(0);
   });
 });

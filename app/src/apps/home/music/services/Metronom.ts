@@ -11,6 +11,14 @@ export interface MetronomStatus {
   schlag: number;       // 0..(taktart-1) für die UI-Anzeige
   taktart: number;      // Schläge pro Takt (Akzent auf der 1) — 2/3/4/6
   unterteilung: number; // Klicks pro Schlag: 1=Viertel, 2=Achtel, 3=Triole, 4=Sechzehntel
+  swing: number;        // 0…0.6 Swing-Anteil (verzögert die „und"-Achtel)
+}
+
+/** Swing-Offset (Sekunden) für den u-ten Sub-Klick eines Schlags (rein, testbar). */
+export function swingOffset(u: number, unterteilung: number, proSchlag: number, swing: number): number {
+  // Swing verzögert nur die geraden Achtel (Off-Beat bei Achtel-Unterteilung).
+  if (unterteilung !== 2 || u % 2 === 0 || swing <= 0) return 0;
+  return (proSchlag / 2) * Math.min(0.6, swing);
 }
 
 /** Anzahl Sub-Klicks je Schlag, klemmt auf 1–4. */
@@ -24,7 +32,7 @@ let ctx: AudioContext | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 let naechsterSchlagZeit = 0; // AudioContext-Zeit
 let schlagNr = 0;
-let status: MetronomStatus = { laeuft: false, bpm: 100, schlag: 0, taktart: 4, unterteilung: 1 };
+let status: MetronomStatus = { laeuft: false, bpm: 100, schlag: 0, taktart: 4, unterteilung: 1, swing: 0 };
 const listeners = new Set<Listener>();
 /** Beat-Zeitstempel (performance.now, letzte 16) — fürs Tap-Spiel. */
 const beatZeiten: number[] = [];
@@ -81,9 +89,9 @@ function plane() {
   while (naechsterSchlagZeit < ctx.currentTime + 0.2) {
     const akzent = schlagNr % takt === 0;
     klick(naechsterSchlagZeit, akzent);
-    // Zwischen-Klicks (Achtel/Triolen/Sechzehntel) — leiser, kein Akzent.
+    // Zwischen-Klicks (Achtel/Triolen/Sechzehntel) — leiser, kein Akzent, mit Swing.
     for (let u = 1; u < unter; u++) {
-      const subZeit = naechsterSchlagZeit + (proSchlag * u) / unter;
+      const subZeit = naechsterSchlagZeit + (proSchlag * u) / unter + swingOffset(u, unter, proSchlag, status.swing);
       if (subZeit < ctx.currentTime + 0.2) subKlick(subZeit);
     }
     // performance.now-Zeitstempel des Schlags (fürs Tap-Spiel)
@@ -133,6 +141,12 @@ export function metronomTaktart(n: number) {
 /** Unterteilung setzen (1=Viertel, 2=Achtel, 3=Triole, 4=Sechzehntel). */
 export function metronomUnterteilung(n: number) {
   status = { ...status, unterteilung: klemmUnterteilung(n) };
+  melde();
+}
+
+/** Swing-Anteil setzen (0…0.6). Wirkt auf die Achtel-Unterteilung. */
+export function metronomSwing(n: number) {
+  status = { ...status, swing: Math.max(0, Math.min(0.6, n)) };
   melde();
 }
 

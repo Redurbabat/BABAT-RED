@@ -24,9 +24,10 @@ import { SpielePanel } from "./components/SpielePanel";
 import { StimmgeraetPanel } from "./components/StimmgeraetPanel";
 import { TheoriePanel } from "./components/TheoriePanel";
 import { RhythmusPanel } from "./components/RhythmusPanel";
+import { AkkordfolgePanel } from "./components/AkkordfolgePanel";
 
 /** MEGA-500: Bereichs-Tabs im Musik-Modul (view-intern, kein Router-Tab). */
-type MusikBereich = "klang" | "player" | "youtube" | "audioki" | "statistik" | "spiele" | "rhythmus" | "stimmgeraet" | "theorie" | "telegram" | "grenzen";
+type MusikBereich = "klang" | "player" | "youtube" | "audioki" | "statistik" | "spiele" | "rhythmus" | "stimmgeraet" | "theorie" | "akkordfolge" | "telegram" | "grenzen";
 const BEREICHE: { id: MusikBereich; label: string }[] = [
   { id: "klang", label: "🎧 Klangwelten" },
   { id: "player", label: "📚 Player & Bibliothek" },
@@ -37,6 +38,7 @@ const BEREICHE: { id: MusikBereich; label: string }[] = [
   { id: "rhythmus", label: "🥁 Rhythmus" },
   { id: "stimmgeraet", label: "🎤 Stimmgerät" },
   { id: "theorie", label: "🎼 Theorie" },
+  { id: "akkordfolge", label: "🎹 Akkordfolge" },
   { id: "telegram", label: "🤖 Telegram" },
   { id: "grenzen", label: "ℹ️ Grenzen" },
 ];
@@ -195,6 +197,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
         {bereich === "rhythmus" && <RhythmusPanel akzent={akzent} />}
         {bereich === "stimmgeraet" && <StimmgeraetPanel akzent={akzent} showToast={showToast} />}
         {bereich === "theorie" && <TheoriePanel akzent={akzent} showToast={showToast} />}
+        {bereich === "akkordfolge" && <AkkordfolgePanel akzent={akzent} />}
 
         {bereich === "klang" && <>
         {/* 🎧 Klangwelten (#43) — spielen JETZT, ohne Keys */}

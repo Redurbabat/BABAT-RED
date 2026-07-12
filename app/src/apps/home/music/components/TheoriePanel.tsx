@@ -3,68 +3,16 @@ import {
   NOTEN, SKALEN, AKKORDE, QUINTENZIRKEL, toeneAus, noteZuFreq, noteIndex, diatonischeAkkorde,
   relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, umkehrungen, intervallAb, erkenneAkkord, transponiere, type Note,
 } from "../services/Musiktheorie";
+import { spieleNoten as spiele, spieleAkkorde, spieleFreqFolge } from "../services/Klang";
 
 /* ============================================================
  * 🎼 Theorie-Panel — Skalen, Akkorde, Quintenzirkel + Anhören.
  * Feature-Idee aus rhythmverse-3d, clean-room neu (kein Fremdcode).
+ * Wiedergabe über services/Klang (gemeinsame Ton-Engine).
  * ============================================================ */
 
-let ctx: AudioContext | null = null;
-function spiele(toene: Note[], arpeggio: boolean) {
-  ctx = ctx ?? new AudioContext();
-  const start = ctx.currentTime + 0.02;
-  const dauer = arpeggio ? 0.28 : 0.9;
-  toene.forEach((t, i) => {
-    const osc = ctx!.createOscillator();
-    const gain = ctx!.createGain();
-    osc.type = "triangle";
-    osc.frequency.value = noteZuFreq(t, 4);
-    const t0 = arpeggio ? start + i * dauer : start;
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer);
-    osc.connect(gain); gain.connect(ctx!.destination);
-    osc.start(t0); osc.stop(t0 + dauer + 0.05);
-  });
-}
-
-function spieleAkkorde(liste: Note[][], proAkkord = 0.85) {
-  ctx = ctx ?? new AudioContext();
-  const start = ctx.currentTime + 0.05;
-  liste.forEach((toene, ci) => {
-    toene.forEach((t) => {
-      const osc = ctx!.createOscillator();
-      const gain = ctx!.createGain();
-      osc.type = "triangle";
-      osc.frequency.value = noteZuFreq(t, 4);
-      const t0 = start + ci * proAkkord;
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(0.15, t0 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + proAkkord * 0.95);
-      osc.connect(gain); gain.connect(ctx!.destination);
-      osc.start(t0); osc.stop(t0 + proAkkord);
-    });
-  });
-}
-
-function spieleFreqFolge(freqs: number[], proTon = 0.7) {
-  ctx = ctx ?? new AudioContext();
-  const start = ctx.currentTime + 0.05;
-  freqs.forEach((f, i) => {
-    const osc = ctx!.createOscillator();
-    const gain = ctx!.createGain();
-    osc.type = "triangle";
-    osc.frequency.value = f;
-    const t0 = start + i * proTon;
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + proTon);
-    osc.connect(gain); gain.connect(ctx!.destination);
-    osc.start(t0); osc.stop(t0 + proTon + 0.05);
-  });
-}
-
 // Dauerton (Drone) — kontinuierlicher Referenzton zum Üben.
+let ctx: AudioContext | null = null;
 let droneOsc: OscillatorNode | null = null;
 let droneGain: GainNode | null = null;
 function droneStop() {

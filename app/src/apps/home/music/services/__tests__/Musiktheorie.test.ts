@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, erkenneAkkord } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, erkenneAkkord, erkenneTonart } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -145,5 +145,20 @@ describe("erkenneAkkord", () => {
   });
   it("nur ein Ton → kein Treffer", () => {
     expect(erkenneAkkord(["C"])).toEqual([]);
+  });
+});
+
+describe("erkenneTonart", () => {
+  it("I–IV–V–vi in C → C-Dur", () => {
+    const t = erkenneTonart(["C", "F", "G", "A"]);
+    expect(t?.dur).toBe("C");
+    expect(t?.moll).toBe("A");
+    expect(t?.treffer).toBe(4);
+  });
+  it("G–C–F# → G-Dur (C schließt D-Dur aus, F# schließt C-Dur aus)", () => {
+    expect(erkenneTonart(["G", "C", "F#"])?.dur).toBe("G");
+  });
+  it("leere Eingabe → null", () => {
+    expect(erkenneTonart([])).toBeNull();
   });
 });

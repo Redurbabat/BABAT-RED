@@ -48,6 +48,12 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 129. Zweitgehirn: Antwort als „Stichpunkte" (4. Detailgrad → Listen-Prompt)
 130. Zweitgehirn: reiner-Operator-Suche (nur `tag:`/`ordner:` ohne Freitext liefert die gefilterten Notizen)
 
+### W43 — Musik: Akkordfolge-Baukasten, Tonart-Erkennung, Swing
+131. Klang.ts: gemeinsame Ton-Engine (Refactor — TheoriePanel nutzt sie, keine Duplikate)
+132. Musik: 🎹 Akkordfolge-Baukasten (neuer Bereich) — Stufenakkorde zusammenklicken, abspielen, Schleife, Tempo
+133. Musiktheorie: `erkenneTonart` (Tonart aus Akkord-Grundtönen) + 3 Vitests, im Baukasten angezeigt
+134. Metronom: 🎷 Swing-Feel (`swingOffset`, verzögert die Off-Beat-Achtel) + 2 Vitests
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

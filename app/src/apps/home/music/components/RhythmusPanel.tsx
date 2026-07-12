@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  metronomSubscribe, metronomStart, metronomStopp, metronomBpm, metronomTaktart, metronomUnterteilung,
+  metronomSubscribe, metronomStart, metronomStopp, metronomBpm, metronomTaktart, metronomUnterteilung, metronomSwing,
   tapTempo, tapGenauigkeit, letzteBeatZeiten, tempoName, type MetronomStatus,
 } from "../services/Metronom";
 
@@ -83,6 +83,11 @@ export function RhythmusPanel({ akzent }: { akzent: string }) {
             {sym}
           </button>
         ))}
+        <button className="wow-chip" data-e2e="swing" title="Swing-Feel (Achtel) — für Jazz/Blues; wirkt bei Achtel-Unterteilung"
+          onClick={() => metronomSwing((m?.swing ?? 0) > 0 ? 0 : 0.33)}
+          style={{ cursor: "pointer", fontSize: 11, marginLeft: 6, background: (m?.swing ?? 0) > 0 ? `${akzent}33` : undefined }}>
+          🎷 Swing {(m?.swing ?? 0) > 0 ? "an" : ""}
+        </button>
       </div>
       {m?.laeuft && (
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 10 }}>

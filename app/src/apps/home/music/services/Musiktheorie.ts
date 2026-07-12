@@ -167,6 +167,24 @@ export function relativeTonart(grundton: string, istDur: boolean): Note {
   return NOTEN[((idx + (istDur ? -3 : 3)) % 12 + 12) % 12];
 }
 
+/**
+ * Errät die wahrscheinlichste Tonart zu einer Menge von Akkord-Grundtönen:
+ * zählt, wie viele Grundtöne diatonisch in jeder Dur-Tonart liegen (reine
+ * Funktion, testbar). Gibt die Dur-Tonart + relative Molltonart + Trefferzahl.
+ */
+export function erkenneTonart(grundtoene: string[]): { dur: Note; moll: Note; treffer: number } | null {
+  const idxe = [...new Set(grundtoene.map(noteIndex))];
+  if (!idxe.length) return null;
+  const durSchritte = SKALEN.find((s) => s.id === "dur")!.schritte;
+  let best = -1, bestKey = 0;
+  for (let key = 0; key < 12; key++) {
+    const diat = new Set(durSchritte.map((s) => (key + s) % 12));
+    const treffer = idxe.filter((i) => diat.has(i)).length;
+    if (treffer > best) { best = treffer; bestKey = key; }
+  }
+  return { dur: NOTEN[bestKey], moll: relativeTonart(NOTEN[bestKey], true), treffer: best };
+}
+
 export interface StufenAkkord { stufe: number; symbol: string; typ: "dur" | "moll" | "dim" | "aug" | "?"; toene: Note[] }
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
