@@ -5,7 +5,7 @@ import {
   ladeSprachen, ladePaket, ladeGrammatik, ladeTexte, sucheWoerter,
   type SprachInfo, type PaketAsset, type Grammatik, type LeseText,
 } from "./services/SprachpaketeService";
-import { merkListe, toggleMerk, baueQuiz, type QuizFrage } from "./services/LernwerkzeugService";
+import { merkListe, toggleMerk, baueQuiz, wortDesTages, sortiere, type QuizFrage, type QuizRichtung } from "./services/LernwerkzeugService";
 import { sprich, ttsVerfuegbar } from "../lexis/services/AudioService";
 
 /* ============================================================
@@ -18,7 +18,7 @@ const AKZENT = "#7dd3fc";
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
 type Unter = "woerter" | "quiz" | "grammatik" | "texte";
 
-export function RedSprachpakete({ onNavigate }: {
+export function RedSprachpakete({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
   onNavigate?: (tab: TabId) => void;
 }) {
@@ -36,10 +36,12 @@ export function RedSprachpakete({ onNavigate }: {
 
   const [merk, setMerk] = useState<string[]>([]);
   const [nurGemerkt, setNurGemerkt] = useState(false);
+  const [sortModus, setSortModus] = useState<"alpha" | "cefr">("cefr");
   const [quiz, setQuiz] = useState<QuizFrage[]>([]);
   const [qIdx, setQIdx] = useState(0);
   const [qGewaehlt, setQGewaehlt] = useState<number | null>(null);
   const [qScore, setQScore] = useState(0);
+  const [quizRichtung, setQuizRichtung] = useState<QuizRichtung>("fremdZuDe");
 
   useEffect(() => {
     ladeSprachen().then((s) => {
@@ -61,17 +63,35 @@ export function RedSprachpakete({ onNavigate }: {
 
   const treffer = useMemo(() => {
     if (!paket) return [];
-    const basis = nurGemerkt ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege;
-    return sucheWoerter(basis, q, cefr);
-  }, [paket, q, cefr, nurGemerkt, merk]);
+    const gefiltert = nurGemerkt ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege;
+    return sucheWoerter(sortiere(gefiltert, sortModus), q, cefr);
+  }, [paket, q, cefr, nurGemerkt, merk, sortModus]);
+
+  const wdt = useMemo(() => (paket ? wortDesTages(paket.eintraege) : null), [paket]);
 
   function umschaltenMerk(lemma: string) { setMerk(toggleMerk(code, lemma)); }
 
   function starteQuiz() {
     if (!paket) return;
     const basis = merk.length >= 4 ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege;
-    setQuiz(baueQuiz(basis, 10)); setQIdx(0); setQGewaehlt(null); setQScore(0);
+    setQuiz(baueQuiz(basis, 10, quizRichtung)); setQIdx(0); setQGewaehlt(null); setQScore(0);
   }
+
+  // Tastatur im Quiz: 1–4 wählt eine Option, Enter/→ geht weiter.
+  useEffect(() => {
+    if (unter !== "quiz" || !quiz.length || qIdx >= quiz.length) return;
+    function onKey(e: KeyboardEvent) {
+      const f = quiz[qIdx];
+      if (qGewaehlt == null && e.key >= "1" && e.key <= "4") {
+        const i = Number(e.key) - 1;
+        if (i < f.optionen.length) { setQGewaehlt(i); if (i === f.richtig) setQScore((s) => s + 1); }
+      } else if (qGewaehlt != null && (e.key === "Enter" || e.key === "ArrowRight")) {
+        setQGewaehlt(null); setQIdx((x) => x + 1);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [unter, quiz, qIdx, qGewaehlt]);
   function quizAntwort(i: number) {
     if (qGewaehlt != null) return;
     setQGewaehlt(i);
@@ -122,6 +142,17 @@ export function RedSprachpakete({ onNavigate }: {
         {/* Wörterbuch */}
         {unter === "woerter" && (
           <div className="wow-card" style={{ padding: 16 }}>
+            {wdt && !q && !nurGemerkt && (
+              <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", marginBottom: 10, borderRadius: 10, background: `${AKZENT}14`, border: `1px solid ${AKZENT}33` }}>
+                <span style={{ fontSize: 18 }}>📅</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 10, opacity: 0.6, textTransform: "uppercase", letterSpacing: 0.5 }}>Wort des Tages</div>
+                  <div style={{ fontSize: 14 }}><b>{wdt.w}</b> — {wdt.ue.join(", ")}</div>
+                </div>
+                {ttsVerfuegbar() && <button onClick={() => sprich(wdt.w, code)} style={miniBtn} aria-label="vorlesen">🔊</button>}
+                <button onClick={() => umschaltenMerk(wdt.w)} style={{ ...miniBtn, color: merk.includes(wdt.w) ? "#eab308" : undefined }} aria-label="Merken">{merk.includes(wdt.w) ? "★" : "☆"}</button>
+              </div>
+            )}
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Wort oder deutsche Bedeutung suchen …"
               aria-label="Wörterbuch durchsuchen" style={inputStil} />
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "10px 0" }}>
@@ -130,8 +161,12 @@ export function RedSprachpakete({ onNavigate }: {
                 <button key={c} onClick={() => setCefr(cefr === c ? "" : c)} className="wow-chip"
                   style={{ cursor: "pointer", background: cefr === c ? `${AKZENT}22` : undefined }}>{c}</button>
               ))}
+              <button onClick={() => setSortModus((m) => (m === "cefr" ? "alpha" : "cefr"))} className="wow-chip"
+                style={{ cursor: "pointer", marginLeft: "auto" }} title="Sortierung">
+                ⇅ {sortModus === "cefr" ? "CEFR" : "A–Z"}
+              </button>
               <button onClick={() => setNurGemerkt((v) => !v)} className="wow-chip"
-                style={{ cursor: "pointer", marginLeft: "auto", background: nurGemerkt ? "#eab30833" : undefined, color: nurGemerkt ? "#eab308" : undefined }}>
+                style={{ cursor: "pointer", background: nurGemerkt ? "#eab30833" : undefined, color: nurGemerkt ? "#eab308" : undefined }}>
                 ★ Gemerkt ({merk.length})
               </button>
             </div>
@@ -152,6 +187,8 @@ export function RedSprachpakete({ onNavigate }: {
                     )}
                     <button onClick={() => umschaltenMerk(e.w)} aria-label={merk.includes(e.w) ? "Aus Merkliste" : "Merken"} title="Merken"
                       style={{ ...miniBtn, color: merk.includes(e.w) ? "#eab308" : undefined }}>{merk.includes(e.w) ? "★" : "☆"}</button>
+                    <button onClick={() => { navigator.clipboard?.writeText(`${e.w} — ${e.ue.join(", ")}`); showToast("Kopiert"); }}
+                      aria-label="Kopieren" title="Kopieren" style={miniBtn}>📋</button>
                   </div>
                 ))}
                 {treffer.length >= 200 && <div style={{ opacity: 0.5, fontSize: 12, marginTop: 6 }}>… erste 200 — Suche eingrenzen.</div>}
@@ -169,6 +206,12 @@ export function RedSprachpakete({ onNavigate }: {
                   Multiple-Choice: Fremdwort → richtige deutsche Bedeutung.
                   {merk.length >= 4 ? ` Aus deinen ${merk.length} gemerkten Wörtern.` : " Aus dem ganzen Wortschatz (merke ≥4 Wörter für ein gezieltes Quiz)."}
                 </div>
+                <div style={{ display: "flex", gap: 6, justifyContent: "center", marginBottom: 12 }}>
+                  {([["fremdZuDe", "Fremd → Deutsch"], ["deZuFremd", "Deutsch → Fremd"]] as const).map(([r, label]) => (
+                    <button key={r} onClick={() => setQuizRichtung(r)} className="wow-chip"
+                      style={{ cursor: "pointer", background: quizRichtung === r ? `${AKZENT}22` : undefined, fontWeight: quizRichtung === r ? 700 : 400 }}>{label}</button>
+                  ))}
+                </div>
                 <button onClick={starteQuiz} className="wow-btn" style={{ fontSize: 14, padding: "9px 20px" }} data-e2e="quiz-start">🎯 Quiz starten</button>
               </div>
             )}
@@ -178,10 +221,10 @@ export function RedSprachpakete({ onNavigate }: {
                   <span>Frage {qIdx + 1} / {quiz.length}</span><span>Punkte: {qScore}</span>
                 </div>
                 <div style={{ textAlign: "center", marginBottom: 4 }}>
-                  <span style={{ fontSize: 30, fontWeight: 800 }}>{quiz[qIdx].wort}</span>
-                  {ttsVerfuegbar() && <button onClick={() => sprich(quiz[qIdx].wort, code)} style={{ ...miniBtn, fontSize: 18, marginLeft: 8 }} aria-label="vorlesen">🔊</button>}
+                  <span style={{ fontSize: 30, fontWeight: 800 }}>{quiz[qIdx].prompt}</span>
+                  {quiz[qIdx].sprich && ttsVerfuegbar() && <button onClick={() => sprich(quiz[qIdx].sprich!, code)} style={{ ...miniBtn, fontSize: 18, marginLeft: 8 }} aria-label="vorlesen">🔊</button>}
                 </div>
-                <div style={{ fontSize: 12, opacity: 0.55, textAlign: "center", marginBottom: 14 }}>Was bedeutet das?</div>
+                <div style={{ fontSize: 12, opacity: 0.55, textAlign: "center", marginBottom: 14 }}>{quizRichtung === "fremdZuDe" ? "Was bedeutet das?" : "Wie heißt das?"}</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {quiz[qIdx].optionen.map((opt, oi) => {
                     const richtig = oi === quiz[qIdx].richtig;

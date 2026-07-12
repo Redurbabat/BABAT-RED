@@ -1,0 +1,25 @@
+# 🔧 Integrator — 100 Verbesserungen (Tracker)
+
+Selbständige Vertiefung der 4 integrierten Bereiche (Welt-karte · Zweitgehirn · Musik · Sprach-Pakete),
+je getestet + committet. Zählung fortlaufend.
+
+## Erledigt
+
+### Vor-Wellen (W1–W4)
+1. Sprach-Pakete: 🔊 Aussprache (sprachbewusste TTS)
+2. Sprach-Pakete: ★ Merken (Favoriten je Sprache)
+3. Sprach-Pakete: „nur Gemerkt"-Filter
+4. Sprach-Pakete: 🎯 Multiple-Choice-Quiz
+5. Stimmgerät: Instrumenten-Stimmungen (Gitarre/Bass/Ukulele/Geige/Cello)
+6. Stimmgerät: saiten-relative Cent-Führung (höher/tiefer/gestimmt)
+7. Zweitgehirn: Verwandte Notizen über [[Wikilinks]]
+8. Musiktheorie: diatonische Stufenakkorde (I–vii°)
+9. Musiktheorie: Progression „I–V–vi–IV" abspielen
+10. Zweitgehirn: null-byte-Strip ohne Control-Regex (Lint-Hygiene)
+
+### W5 — Sprach-Pakete-Vertiefung
+11. Sprach-Pakete: 📅 Wort des Tages (deterministisch pro Tag & Sprache)
+12. Sprach-Pakete: Sortierung ⇅ (CEFR / A–Z)
+13. Sprach-Pakete: 📋 Wort + Bedeutung kopieren
+14. Sprach-Pakete: Quiz-Richtung Fremd→Deutsch / Deutsch→Fremd
+15. Sprach-Pakete: Quiz-Tastatursteuerung (1–4 wählen, Enter/→ weiter)

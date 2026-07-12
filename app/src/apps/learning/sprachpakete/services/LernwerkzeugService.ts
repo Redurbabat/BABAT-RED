@@ -33,26 +33,55 @@ export function toggleMerk(code: string, lemma: string): string[] {
   return m[code];
 }
 
-export interface QuizFrage { wort: string; frageUe: string; optionen: string[]; richtig: number }
+export type QuizRichtung = "fremdZuDe" | "deZuFremd";
+export interface QuizFrage { prompt: string; sprich?: string; optionen: string[]; richtig: number }
 
-/** Baut ein Multiple-Choice-Quiz (Fremdwort → richtige dt. Bedeutung unter 4 Optionen). */
-export function baueQuiz(woerter: PaketWort[], anzahl = 10): QuizFrage[] {
-  const brauchbar = woerter.filter((w) => w.ue[0] && w.ue[0].length > 0);
+/** Baut ein Multiple-Choice-Quiz. `fremdZuDe`: Fremdwort → dt. Bedeutung; `deZuFremd` umgekehrt. */
+export function baueQuiz(woerter: PaketWort[], anzahl = 10, richtung: QuizRichtung = "fremdZuDe"): QuizFrage[] {
+  const brauchbar = woerter.filter((w) => w.ue[0] && w.ue[0].length > 0 && w.w);
   if (brauchbar.length < 4) return [];
   const gemischt = [...brauchbar].sort(() => Math.random() - 0.5);
   const auswahl = gemischt.slice(0, Math.min(anzahl, gemischt.length));
-  const alleUe = brauchbar.map((w) => w.ue[0]);
+
+  const antwortVon = (w: PaketWort) => (richtung === "fremdZuDe" ? w.ue[0] : w.w);
+  const alleAntworten = brauchbar.map(antwortVon);
 
   return auswahl.map((w) => {
-    const richtige = w.ue[0];
+    const richtige = antwortVon(w);
     const distraktoren = new Set<string>();
     let versuche = 0;
-    while (distraktoren.size < 3 && versuche < 50) {
-      const kand = alleUe[Math.floor(Math.random() * alleUe.length)];
+    while (distraktoren.size < 3 && versuche < 60) {
+      const kand = alleAntworten[Math.floor(Math.random() * alleAntworten.length)];
       if (kand !== richtige) distraktoren.add(kand);
       versuche++;
     }
     const optionen = [richtige, ...distraktoren].sort(() => Math.random() - 0.5);
-    return { wort: w.w, frageUe: richtige, optionen, richtig: optionen.indexOf(richtige) };
+    return {
+      prompt: richtung === "fremdZuDe" ? w.w : w.ue[0],
+      sprich: richtung === "fremdZuDe" ? w.w : undefined, // Fremdwort vorlesen
+      optionen, richtig: optionen.indexOf(richtige),
+    };
   });
+}
+
+/** Tag-des-Jahres (lokal) — für deterministische Tagesauswahl. */
+export function tagIndex(datum = new Date()): number {
+  const start = new Date(datum.getFullYear(), 0, 0);
+  return Math.floor((datum.getTime() - start.getTime()) / 86_400_000);
+}
+
+/** Wort des Tages: deterministisch pro Tag & Sprache (rotiert über den Wortschatz). */
+export function wortDesTages(woerter: PaketWort[], datum = new Date()): PaketWort | null {
+  if (!woerter.length) return null;
+  return woerter[tagIndex(datum) % woerter.length];
+}
+
+/** Sortiert Wörter (alphabetisch nach Lemma ODER nach CEFR-Stufe, dann Lemma). */
+export function sortiere(woerter: PaketWort[], modus: "alpha" | "cefr"): PaketWort[] {
+  const rang: Record<string, number> = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4, C2: 5 };
+  return [...woerter].sort((a, b) =>
+    modus === "alpha"
+      ? a.w.localeCompare(b.w)
+      : (rang[a.cefr ?? ""] ?? 9) - (rang[b.cefr ?? ""] ?? 9) || a.w.localeCompare(b.w),
+  );
 }
