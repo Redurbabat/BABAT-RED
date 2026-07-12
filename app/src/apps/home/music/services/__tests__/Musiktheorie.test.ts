@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -48,6 +48,23 @@ describe("erkenneFrequenz (Autokorrelation)", () => {
   });
   it("Stille → -1 (kein Ton)", () => {
     expect(erkenneFrequenz(new Float32Array(2048), 44100)).toBe(-1);
+  });
+});
+
+describe("diatonischeAkkorde", () => {
+  const dur = SKALEN.find((s) => s.id === "dur")!;
+  it("C-Dur liefert I ii iii IV V vi vii°", () => {
+    const st = diatonischeAkkorde("C", dur.schritte);
+    expect(st.map((a) => a.symbol)).toEqual(["I", "ii", "iii", "IV", "V", "vi", "vii°"]);
+    expect(st[0].typ).toBe("dur");
+    expect(st[1].typ).toBe("moll");
+    expect(st[6].typ).toBe("dim");
+    expect(st[0].toene).toEqual(["C", "E", "G"]);
+    expect(st[4].toene).toEqual(["G", "B", "D"]);
+  });
+  it("nur für 7-Ton-Skalen (Pentatonik → leer)", () => {
+    const penta = SKALEN.find((s) => s.id === "pentatonik-dur")!;
+    expect(diatonischeAkkorde("C", penta.schritte)).toEqual([]);
   });
 });
 

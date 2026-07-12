@@ -79,6 +79,27 @@ export function freqZuNote(freq: number, a4 = 440): { note: Note; oktave: number
   return { note: NOTEN[((midi % 12) + 12) % 12], oktave: Math.floor(midi / 12) - 1, cents, midi };
 }
 
+export interface StufenAkkord { stufe: number; symbol: string; typ: "dur" | "moll" | "dim" | "aug" | "?"; toene: Note[] }
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+
+/** Diatonische Stufenakkorde einer 7-Ton-Skala (Terzschichtung) mit Stufensymbol. */
+export function diatonischeAkkorde(grundton: string, schritte: number[]): StufenAkkord[] {
+  if (schritte.length !== 7) return []; // nur 7-Ton-Skalen (Dur/Moll/Modi)
+  const basis = noteIndex(grundton);
+  const noten = schritte.map((s) => (basis + s) % 12);
+  return schritte.map((_, i) => {
+    const t1 = noten[i], t2 = noten[(i + 2) % 7], t3 = noten[(i + 4) % 7];
+    const terz = (t2 - t1 + 12) % 12;
+    const quinte = (t3 - t1 + 12) % 12;
+    let typ: StufenAkkord["typ"] = "?", symbol = ROMAN[i];
+    if (terz === 4 && quinte === 7) { typ = "dur"; symbol = ROMAN[i]; }
+    else if (terz === 3 && quinte === 7) { typ = "moll"; symbol = ROMAN[i].toLowerCase(); }
+    else if (terz === 3 && quinte === 6) { typ = "dim"; symbol = ROMAN[i].toLowerCase() + "°"; }
+    else if (terz === 4 && quinte === 8) { typ = "aug"; symbol = ROMAN[i] + "+"; }
+    return { stufe: i + 1, symbol, typ, toene: [NOTEN[t1], NOTEN[t2], NOTEN[t3]] };
+  });
+}
+
 /** Instrumenten-Stimmungen (Saite → Note+Oktave, tief → hoch). */
 export interface Saite { note: Note; oktave: number }
 export interface Stimmung { id: string; name: string; saiten: Saite[] }

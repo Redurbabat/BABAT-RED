@@ -168,6 +168,18 @@ Bündelt die drei portablen Kopf-Ideen als EINEN kohärenten Bereich — duplizi
 
 ---
 
+## Verbesserungs-Wellen (nach der Integration, selbständig)
+Nach dem Integrations-Kern die vier Bereiche vertieft — jede Welle getestet + committet:
+- **W1 · Sprach-Pakete → Lernwerkzeug:** 🔊 Aussprache (sprachbewusste SpeechSynthesis), ★ Merken (Favoriten je
+  Sprache + „nur Gemerkt"-Filter), 🎯 Multiple-Choice-Quiz (aus Favoriten/Wortschatz, mit Wertung).
+- **W2 · Stimmgerät → Instrumenten-Stimmungen:** Gitarre/Drop-D/Bass/Ukulele/Geige/Cello — Ziel-Saite markiert,
+  saiten-relative Cent-Führung (höher/tiefer/gestimmt); „Frei (chromatisch)" bleibt Standard.
+- **W3 · Zweitgehirn → Verwandte Notizen:** Graph-Signal über [[Wikilinks]] (aus-/eingehend) neben den Suchtreffern —
+  bewusst getrennt von der Q&A-Evidenz (Antworten bleiben rein text-belegt).
+- **W4 · Musiktheorie → Stufenakkorde:** diatonische Akkorde jeder 7-Ton-Skala (I ii iii IV V vi vii°) mit
+  Anhören + Progression „I–V–vi–IV".
+- Gesamt: **volle Vitest-Suite 239/239 grün**, Smoke 41 Tabs grün, `tsc`/`oxlint`/`build` durchgehend sauber.
+
 ## Offene Punkte / Hinweise
 - **Struktur-Validator** meldet Root-Reports (BAULEITER/MERGE/SYNAPSE/NIGHT-REPORT.md **+ dieser hier**) — das ist
   die bestehende Team-Report-Konvention am Root; die Meldung ist vorbestehend, nicht durch diesen Diff neu.

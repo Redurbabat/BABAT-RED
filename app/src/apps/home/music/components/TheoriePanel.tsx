@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  NOTEN, SKALEN, AKKORDE, QUINTENZIRKEL, toeneAus, noteZuFreq, noteIndex, type Note,
+  NOTEN, SKALEN, AKKORDE, QUINTENZIRKEL, toeneAus, noteZuFreq, noteIndex, diatonischeAkkorde, type Note,
 } from "../services/Musiktheorie";
 
 /* ============================================================
@@ -27,6 +27,25 @@ function spiele(toene: Note[], arpeggio: boolean) {
   });
 }
 
+function spieleAkkorde(liste: Note[][], proAkkord = 0.85) {
+  ctx = ctx ?? new AudioContext();
+  const start = ctx.currentTime + 0.05;
+  liste.forEach((toene, ci) => {
+    toene.forEach((t) => {
+      const osc = ctx!.createOscillator();
+      const gain = ctx!.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = noteZuFreq(t, 4);
+      const t0 = start + ci * proAkkord;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.15, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + proAkkord * 0.95);
+      osc.connect(gain); gain.connect(ctx!.destination);
+      osc.start(t0); osc.stop(t0 + proAkkord);
+    });
+  });
+}
+
 export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string) => void }) {
   const [modus, setModus] = useState<"skala" | "akkord">("skala");
   const [grund, setGrund] = useState<Note>("C");
@@ -39,6 +58,10 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
   }, [modus, grund, skalaId, akkordId]);
 
   const aktivIdx = useMemo(() => new Set(toene.map((t) => noteIndex(t))), [toene]);
+  const stufen = useMemo(
+    () => (modus === "skala" ? diatonischeAkkorde(grund, SKALEN.find((s) => s.id === skalaId)!.schritte) : []),
+    [modus, grund, skalaId],
+  );
 
   return (
     <div className="wow-card" style={{ padding: 16 }}>
@@ -74,6 +97,26 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
           <span key={i} className="wow-chip" style={{ background: `${akzent}22`, fontWeight: 600 }}>{t}</span>
         ))}
       </div>
+
+      {/* Stufenakkorde (nur bei 7-Ton-Skalen) */}
+      {stufen.length > 0 && (
+        <div style={{ marginTop: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6 }}>STUFENAKKORDE</div>
+            <button className="wow-chip" data-e2e="progression-play" style={{ cursor: "pointer" }}
+              onClick={() => spieleAkkorde([0, 4, 5, 3].map((i) => stufen[i].toene))}>▶ I–V–vi–IV</button>
+          </div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} data-e2e="stufen">
+            {stufen.map((a) => (
+              <button key={a.stufe} onClick={() => spieleAkkorde([a.toene])} className="wow-chip"
+                style={{ cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 1, minWidth: 46 }}>
+                <span style={{ fontSize: 11, opacity: 0.6 }}>{a.symbol}</span>
+                <b>{a.toene[0]}{a.typ === "moll" ? "m" : a.typ === "dim" ? "°" : a.typ === "aug" ? "+" : ""}</b>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Quintenzirkel */}
       <div style={{ marginTop: 16 }}>
