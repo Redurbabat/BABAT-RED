@@ -4,6 +4,8 @@ import {
   relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, umkehrungen, intervallAb, erkenneAkkord, transponiere, type Note,
 } from "../services/Musiktheorie";
 import { spieleNoten as spiele, spieleAkkorde, spieleFreqFolge } from "../services/Klang";
+import { Griffbrett } from "./Griffbrett";
+import { favoriten, istFavorit, toggleFavorit } from "../services/MusikFavoriten";
 
 /* ============================================================
  * 🎼 Theorie-Panel — Skalen, Akkorde, Quintenzirkel + Anhören.
@@ -34,6 +36,15 @@ function droneStart(freq: number) {
 // Gehörbildung: Intervalle zum Raten (ohne Prime, mit Oktave).
 const EAR_INTERVALLE = INTERVALLE.filter((iv) => iv.halbton > 0);
 
+// Gehörbildung: Akkord-Qualitäten zum Raten.
+const QUALITAETEN: { id: string; name: string; schritte: number[] }[] = [
+  { id: "Dur", name: "Dur", schritte: [0, 4, 7] },
+  { id: "Moll", name: "Moll", schritte: [0, 3, 7] },
+  { id: "Vermindert", name: "Vermindert", schritte: [0, 3, 6] },
+  { id: "Übermäßig", name: "Übermäßig", schritte: [0, 4, 8] },
+  { id: "Dom7", name: "Dominant 7", schritte: [0, 4, 7, 10] },
+];
+
 const SKALA_CHARAKTER: Record<string, string> = {
   dur: "hell, fröhlich", moll: "dunkel, melancholisch",
   "harmonisch-moll": "orientalisch, dramatisch", "melodisch-moll": "jazzig, fließend",
@@ -56,8 +67,12 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
   const [earOptionen, setEarOptionen] = useState<number[]>([]);
   const [drone, setDrone] = useState(false);
   const [arpeggio, setArpeggio] = useState(false);
+  const [qAkkord, setQAkkord] = useState<{ id: string; toene: Note[] } | null>(null);
+  const [qGewaehlt, setQGewaehlt] = useState<string | null>(null);
   const [finder, setFinder] = useState<Note[]>([]);
   const finderTreffer = useMemo(() => erkenneAkkord(finder), [finder]);
+  const [favs, setFavs] = useState(() => favoriten());
+  const favEintrag = useMemo(() => ({ art: modus === "skala" ? "skala" as const : "akkord" as const, grund, id: modus === "skala" ? skalaId : akkordId }), [modus, grund, skalaId, akkordId]);
 
   useEffect(() => {
     if (drone) droneStart(noteZuFreq(grund, 3));
@@ -73,6 +88,13 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
   function spielEar(halbton: number) {
     const rootMidi = 12 * 5 + noteIndex(grund); // C4-Bereich
     spieleFreqFolge([midiZuFreq(rootMidi), midiZuFreq(rootMidi + halbton)]);
+  }
+  function neuerQAkkord() {
+    const q = QUALITAETEN[Math.floor(Math.random() * QUALITAETEN.length)];
+    const root = NOTEN[Math.floor(Math.random() * 12)];
+    const toene = toeneAus(root, q.schritte);
+    setQAkkord({ id: q.id, toene }); setQGewaehlt(null);
+    spiele(toene, false);
   }
   function neuesIntervall() {
     const ziel = EAR_INTERVALLE[Math.floor(Math.random() * EAR_INTERVALLE.length)].halbton;
@@ -136,7 +158,22 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
           style={{ cursor: "pointer", background: drone ? `${akzent}33` : undefined }}>{drone ? "🔊 Drone an" : "🔈 Drone"}</button>
         <button className="wow-chip" onClick={() => { navigator.clipboard?.writeText(`${grund} ${modus === "skala" ? SKALEN.find((s) => s.id === skalaId)?.name : AKKORDE.find((a) => a.id === akkordId)?.name}: ${toene.join(" – ")}`); showToast("Töne kopiert"); }}
           style={{ cursor: "pointer" }} title="Töne in die Zwischenablage">📋 Töne</button>
+        <button className="wow-chip" onClick={() => setFavs(toggleFavorit(favEintrag))} title="Als Favorit merken"
+          style={{ cursor: "pointer", color: istFavorit(favEintrag) ? "#eab308" : undefined }}>{istFavorit(favEintrag) ? "★" : "☆"}</button>
       </div>
+      {favs.length > 0 && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8, alignItems: "center" }}>
+          <span style={{ fontSize: 11, opacity: 0.5 }}>⭐ Favoriten:</span>
+          {favs.map((f, i) => {
+            const name = f.art === "skala" ? SKALEN.find((s) => s.id === f.id)?.name : AKKORDE.find((a) => a.id === f.id)?.name;
+            if (!name) return null;
+            return (
+              <button key={i} onClick={() => { setModus(f.art); setGrund(f.grund as Note); if (f.art === "skala") setSkalaId(f.id); else setAkkordId(f.id); }}
+                className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>{f.grund} {name}</button>
+            );
+          })}
+        </div>
+      )}
       {modus === "skala" && SKALA_CHARAKTER[skalaId] && (
         <div style={{ fontSize: 11.5, opacity: 0.55, marginTop: 6 }}>
           {toene.length} Töne · Charakter: {SKALA_CHARAKTER[skalaId]}
@@ -173,6 +210,9 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
           );
         })}
       </div>
+
+      {/* Griffbrett-Notenkarte */}
+      <Griffbrett aktiv={aktivIdx} grund={grund} akzent={akzent} />
 
       {/* Umkehrungen (nur im Akkord-Modus) */}
       {modus === "akkord" && (
@@ -285,6 +325,36 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
                   <button key={oi} disabled={zeigen} onClick={() => setEarGewaehlt(oi)} className="wow-chip"
                     style={{ cursor: zeigen ? "default" : "pointer", background: bg }}>
                     {iv.name} {zeigen && richtig && "✓"}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Gehörbildung — Akkord-Qualität raten */}
+      <div style={{ marginTop: 16 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6 }}>GEHÖRBILDUNG · AKKORD-QUALITÄT</div>
+          <button className="wow-chip" onClick={neuerQAkkord} style={{ cursor: "pointer" }} data-e2e="qear-neu">▶ Neuer Akkord</button>
+        </div>
+        {!qAkkord ? (
+          <div style={{ fontSize: 12.5, opacity: 0.6 }}>Ein Akkord erklingt — errate die Qualität (Dur/Moll/vermindert/übermäßig/Dom7).</div>
+        ) : (
+          <div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
+              <button className="wow-chip" onClick={() => spiele(qAkkord.toene, false)} style={{ cursor: "pointer" }}>🔁 Nochmal hören</button>
+            </div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} data-e2e="qear-optionen">
+              {QUALITAETEN.map((q) => {
+                const zeigen = qGewaehlt != null;
+                const richtig = q.id === qAkkord.id;
+                const bg = zeigen ? (richtig ? "#22c55e33" : q.id === qGewaehlt ? "#ef444433" : undefined) : undefined;
+                return (
+                  <button key={q.id} disabled={zeigen} onClick={() => setQGewaehlt(q.id)} className="wow-chip"
+                    style={{ cursor: zeigen ? "default" : "pointer", background: bg }}>
+                    {q.name} {zeigen && richtig && "✓"}
                   </button>
                 );
               })}

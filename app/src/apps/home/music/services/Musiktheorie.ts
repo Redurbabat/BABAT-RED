@@ -219,6 +219,11 @@ export const STIMMUNGEN: Stimmung[] = [
   { id: "cello", name: "Cello (CGDA)", saiten: [s("C", 2), s("G", 2), s("D", 3), s("A", 3)] },
 ];
 
+/** Notenname am `bund`-ten Bund einer Saite (0 = Leersaite). Reine Funktion. */
+export function noteAmBund(saite: Saite, bund: number): Note {
+  return NOTEN[(noteIndex(saite.note) + bund) % 12];
+}
+
 /** Zu einer erkannten Frequenz die nächstgelegene Ziel-Saite + Cent-Abweichung zu IHR. */
 export function naechsteSaite(freq: number, stimmung: Stimmung, a4 = 440): { index: number; saite: Saite; cents: number } {
   let best = 0, bestDiff = Infinity, bestCents = 0;

@@ -76,6 +76,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 149. Welt-karte: 🔉 Umgebungston an/aus (soundCb)
 150. Welt-karte: 🔤 Schriftgröße A− / A+ (fontRange 90–135 %)
 
+### W47 — Musik: Griffbrett, Favoriten, Akkord-Gehörbildung
+151. Musiktheorie: `noteAmBund` (Ton am Bund einer Saite) + 3 Vitests
+152. Musik: 🎸 Griffbrett-Notenkarte — Skala/Akkord-Töne auf der Gitarre, Klick spielt Ton
+153. MusikFavoriten.ts: Lieblings-Skalen/Akkorde (localStorage) + 3 Vitests
+154. Musiktheorie/Panel: ⭐ Skala/Akkord als Favorit merken + Schnellzugriff-Reihe
+155. TheoriePanel: Gehörbildung Akkord-Qualität (Dur/Moll/vermindert/übermäßig/Dom7 raten)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

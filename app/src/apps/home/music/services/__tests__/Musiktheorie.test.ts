@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, erkenneAkkord, erkenneTonart } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, erkenneAkkord, erkenneTonart, noteAmBund } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -160,5 +160,17 @@ describe("erkenneTonart", () => {
   });
   it("leere Eingabe → null", () => {
     expect(erkenneTonart([])).toBeNull();
+  });
+});
+
+describe("noteAmBund", () => {
+  it("Leersaite (Bund 0) = Saitennote", () => {
+    expect(noteAmBund({ note: "E", oktave: 2 }, 0)).toBe("E");
+  });
+  it("E-Saite, 5. Bund = A", () => {
+    expect(noteAmBund({ note: "E", oktave: 2 }, 5)).toBe("A");
+  });
+  it("wrappt um die Oktave (E + 12 = E)", () => {
+    expect(noteAmBund({ note: "E", oktave: 2 }, 12)).toBe("E");
   });
 });
