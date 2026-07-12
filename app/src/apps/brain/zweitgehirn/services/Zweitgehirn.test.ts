@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { neutralisiereQuelle, validiereZitate } from "./ZweitgehirnService";
-import { hybridSuche, verwandteNotizen } from "./HybridSucheService";
+import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -91,5 +91,40 @@ describe("verwandteNotizen (Graph über [[Links]])", () => {
   });
   it("leere Treffer → keine Verwandten", () => {
     expect(verwandteNotizen(notizen, [])).toEqual([]);
+  });
+});
+
+describe("parseSuchAnfrage", () => {
+  it("trennt tag:/ordner:/\"Phrase\" vom Freitext", () => {
+    const a = parseSuchAnfrage('tag:idee ordner:projekte "genau so" mein rest');
+    expect(a.tags).toEqual(["idee"]);
+    expect(a.ordner).toBe("projekte");
+    expect(a.phrasen).toEqual(["genau so"]);
+    expect(a.text).toBe("mein rest");
+  });
+  it("ohne Operatoren bleibt alles Freitext", () => {
+    const a = parseSuchAnfrage("nur normaler text");
+    expect(a.tags).toEqual([]);
+    expect(a.ordner).toBeNull();
+    expect(a.text).toBe("nur normaler text");
+  });
+});
+
+describe("filtereNachAnfrage", () => {
+  const menge = [
+    notiz({ id: "a", titel: "Alpha", inhalt: "#idee erste sache", ordner: "projects" }),
+    notiz({ id: "b", titel: "Beta", inhalt: "#idee zweite", ordner: "inbox" }),
+    notiz({ id: "c", titel: "Gamma", inhalt: "ohne tag", ordner: "projects" }),
+  ];
+  it("filtert nach Tag", () => {
+    const r = filtereNachAnfrage(menge, parseSuchAnfrage("tag:idee"));
+    expect(r.map((n) => n.id).sort()).toEqual(["a", "b"]);
+  });
+  it("filtert nach Ordner + Tag kombiniert", () => {
+    const r = filtereNachAnfrage(menge, parseSuchAnfrage("tag:idee ordner:projects"));
+    expect(r.map((n) => n.id)).toEqual(["a"]);
+  });
+  it("ohne Operatoren → unverändert", () => {
+    expect(filtereNachAnfrage(menge, parseSuchAnfrage("hallo")).length).toBe(3);
   });
 });

@@ -80,10 +80,11 @@ function baueQuellen(treffer: HybridTreffer[], verwendet: Set<number>): ZgQuelle
   }));
 }
 
-export type Detailgrad = "kurz" | "normal" | "ausfuehrlich";
+export type Detailgrad = "kurz" | "normal" | "ausfuehrlich" | "stichpunkte";
 function laengeRegel(detail: Detailgrad, zielsprache: string): string {
   if (detail === "kurz") return `6. Antworte in 1–2 Sätzen, knapp und auf ${zielsprache}.`;
   if (detail === "ausfuehrlich") return `6. Antworte ausführlich und gründlich (mehrere Absätze), aber weiterhin nur belegt, auf ${zielsprache}.`;
+  if (detail === "stichpunkte") return `6. Antworte als kurze Stichpunkt-Liste (je Zeile mit „- " beginnen), jeder Punkt belegt, auf ${zielsprache}.`;
   return `6. Antworte kompakt (wenige Sätze) und auf ${zielsprache}.`;
 }
 

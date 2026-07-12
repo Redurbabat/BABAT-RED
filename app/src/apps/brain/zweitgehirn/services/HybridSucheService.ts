@@ -96,6 +96,41 @@ export function hybridSuche(notizen: WissenNotiz[], frage: string, limit = 20): 
   return treffer.slice(0, limit);
 }
 
+export interface SuchAnfrage { text: string; tags: string[]; ordner: string | null; phrasen: string[] }
+
+/**
+ * Zerlegt eine Suchanfrage in Operatoren + Freitext (reine Funktion, testbar):
+ *   `tag:idee ordner:projekte "genau so" rest` → { tags:["idee"], ordner:"projekte",
+ *    phrasen:["genau so"], text:"rest" }.
+ */
+export function parseSuchAnfrage(q: string): SuchAnfrage {
+  const tags: string[] = [];
+  let ordner: string | null = null;
+  const phrasen: string[] = [];
+  let rest = q || "";
+  rest = rest.replace(/"([^"]+)"/g, (_m, p) => { phrasen.push(String(p).trim().toLowerCase()); return " "; });
+  rest = rest.replace(/\btag:(\S+)/gi, (_m, t) => { tags.push(String(t).toLowerCase().replace(/^#/, "")); return " "; });
+  rest = rest.replace(/\bordner:(\S+)/gi, (_m, o) => { ordner = String(o).toLowerCase(); return " "; });
+  return { text: rest.trim().replace(/\s+/g, " "), tags, ordner, phrasen };
+}
+
+/** Wendet die geparsten Operatoren als Filter auf die Notizmenge an (reine Funktion). */
+export function filtereNachAnfrage(notizen: WissenNotiz[], a: SuchAnfrage): WissenNotiz[] {
+  if (!a.tags.length && !a.ordner && !a.phrasen.length) return notizen;
+  return notizen.filter((n) => {
+    if (a.ordner && (n.ordner || "").toLowerCase() !== a.ordner) return false;
+    if (a.tags.length) {
+      const nt = new Set(parseTags(n.inhalt).map((t) => t.toLowerCase()));
+      if (!a.tags.every((t) => nt.has(t))) return false;
+    }
+    if (a.phrasen.length) {
+      const hay = `${n.titel} ${n.inhalt}`.toLowerCase();
+      if (!a.phrasen.every((p) => hay.includes(p))) return false;
+    }
+    return true;
+  });
+}
+
 const normTitel = (t: string) => t.trim().toLowerCase();
 
 /**

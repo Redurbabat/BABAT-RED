@@ -4,11 +4,12 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, neueNotiz, ORDNER, alleTags } from "../wissen/services/WissenService";
 import { ladeHerunter } from "../../../utils/portabel";
-import { hybridSuche, verwandteNotizen } from "./services/HybridSucheService";
+import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage } from "./services/HybridSucheService";
 import { frageAntwort, type ZgAntwort, type Detailgrad } from "./services/ZweitgehirnService";
-import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf } from "./services/ZweitgehirnVerlaufService";
+import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin } from "./services/ZweitgehirnVerlaufService";
 import { sprich, ttsVerfuegbar } from "../../learning/lexis/services/AudioService";
 import { sprache } from "../../../settings/i18n";
+import { regexEscape } from "../../../utils/text";
 
 /* ============================================================
  * 🧠 RED Zweitgehirn — frag deine eigenen Notizen (belegt) + Hybrid-Suche.
@@ -37,14 +38,27 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   const [verlauf, setVerlauf] = useState<string[]>([]);
   const [nachfrage, setNachfrage] = useState("");
   const [detail, setDetail] = useState<Detailgrad>("normal");
+  const [pins, setPins] = useState<string[]>([]);
   const vorschl = useMemo(() => vorschlaege(notizen, 5), [notizen]);
-  useEffect(() => { setVerlauf(frageVerlauf()); }, []);
+  useEffect(() => { setVerlauf(frageVerlauf()); setPins(gepinnteFragen()); }, []);
 
   const [sucheQ, setSucheQ] = useState("");
   const [sucheOrdner, setSucheOrdner] = useState("");
-  const suchNotizen = useMemo(() => (sucheOrdner ? notizen.filter((n) => n.ordner === sucheOrdner) : notizen), [notizen, sucheOrdner]);
-  const treffer = useMemo(() => hybridSuche(suchNotizen, sucheQ, 12), [suchNotizen, sucheQ]);
+  const anfrage = useMemo(() => parseSuchAnfrage(sucheQ), [sucheQ]);
+  const suchNotizen = useMemo(() => {
+    const base = sucheOrdner ? notizen.filter((n) => n.ordner === sucheOrdner) : notizen;
+    return filtereNachAnfrage(base, anfrage);
+  }, [notizen, sucheOrdner, anfrage]);
+  const treffer = useMemo(() => {
+    if (anfrage.text.trim()) return hybridSuche(suchNotizen, anfrage.text, 12);
+    // Nur Operatoren (tag:/ordner:/"…") ohne Freitext → gefilterte Notizen direkt zeigen.
+    if (anfrage.tags.length || anfrage.ordner || anfrage.phrasen.length) {
+      return suchNotizen.slice(0, 12).map((n) => ({ notiz: n, score: 0, beleg: besterBeleg(n, anfrage.phrasen[0] || n.titel) }));
+    }
+    return [];
+  }, [suchNotizen, anfrage]);
   const verwandt = useMemo(() => verwandteNotizen(notizen, treffer, 6), [notizen, treffer]);
+  const suchBegriffe = useMemo(() => [...anfrage.text.split(/\s+/), ...anfrage.phrasen].map((s) => s.trim()).filter((s) => s.length > 1), [anfrage]);
 
   async function fragen(override?: string) {
     const q = (override ?? frage).trim();
@@ -122,14 +136,24 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
           </div>
           <div style={{ display: "flex", gap: 6, marginTop: 8, alignItems: "center" }}>
             <span style={{ fontSize: 11, opacity: 0.5 }}>Antwortlänge:</span>
-            {([["kurz", "Kurz"], ["normal", "Normal"], ["ausfuehrlich", "Ausführlich"]] as const).map(([d, label]) => (
+            {([["kurz", "Kurz"], ["normal", "Normal"], ["ausfuehrlich", "Ausführlich"], ["stichpunkte", "Stichpunkte"]] as const).map(([d, label]) => (
               <button key={d} onClick={() => setDetail(d)} className="wow-chip"
                 style={{ cursor: "pointer", fontSize: 11, background: detail === d ? `${AKZENT}22` : undefined, fontWeight: detail === d ? 700 : 400 }}>{label}</button>
             ))}
           </div>
 
-          {!erg && !lauft && (vorschl.length > 0 || verlauf.length > 0) && (
+          {!erg && !lauft && (vorschl.length > 0 || verlauf.length > 0 || pins.length > 0) && (
             <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+              {pins.length > 0 && (
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                  {pins.map((v) => (
+                    <span key={v} className="wow-chip" style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12 }}>
+                      <button onClick={() => fragen(v)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit" }}>📌 {v}</button>
+                      <button onClick={() => setPins(togglePin(v))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} title="Pin lösen">✕</button>
+                    </span>
+                  ))}
+                </div>
+              )}
               {vorschl.length > 0 && (
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                   {vorschl.map((v) => (
@@ -171,6 +195,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                     <button onClick={() => { navigator.clipboard?.writeText(erg.quellen.filter((x) => x.verwendet).map((x) => `[[${x.titel}]]`).join(" ")); showToast("Quellen kopiert"); }} className="wow-chip" style={{ cursor: "pointer" }}>📎 Quellen</button>
                   </>
                 )}
+                <button onClick={() => setPins(togglePin(erg.frage))} className="wow-chip" style={{ cursor: "pointer", color: pins.includes(erg.frage) ? "#eab308" : undefined }} title="Frage anpinnen">{pins.includes(erg.frage) ? "📌 Gepinnt" : "📍 Anpinnen"}</button>
                 <button onClick={() => { setErg(null); setFrage(""); }} className="wow-chip" style={{ cursor: "pointer" }}>✏️ Neue Frage</button>
               </div>
               {erg.hinweis && <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>{erg.hinweis}</div>}
@@ -218,7 +243,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
           <input
             value={sucheQ}
             onChange={(e) => setSucheQ(e.target.value)}
-            placeholder="Notizen durchsuchen (Volltext + Titel/Tags fusioniert) …"
+            placeholder={'Suchen … Operatoren: tag:idee · ordner:projekte · "genaue Phrase"'}
             aria-label="Notizen durchsuchen"
             style={inputStil}
           />
@@ -246,7 +271,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                   <div style={{ fontSize: 13.5, fontWeight: 600 }}>{t.notiz.titel}
                     <span style={{ fontSize: 10, opacity: 0.4, fontWeight: 400, marginLeft: 6 }}>{ORDNER.find((o) => o.id === t.notiz.ordner)?.ico} {t.notiz.geaendert?.slice(0, 10)}</span>
                   </div>
-                  <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{t.beleg}</div>
+                  <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{hebeHervor(t.beleg, suchBegriffe)}</div>
                 </div>
                 <button onClick={() => fragen(`Was steht in „${t.notiz.titel}"?`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Dazu fragen">❓</button>
               </div>
@@ -268,6 +293,18 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Hebt Suchbegriffe im Text hervor (mehrere Begriffe, case-insensitiv). */
+function hebeHervor(text: string, begriffe: string[]): React.ReactNode {
+  const gute = begriffe.filter((b) => b.length > 1).map(regexEscape);
+  if (!gute.length) return text;
+  const teile = text.split(new RegExp(`(${gute.join("|")})`, "gi"));
+  return teile.map((teil, i) =>
+    gute.some((g) => new RegExp(`^${g}$`, "i").test(teil))
+      ? <mark key={i} style={{ background: `${AKZENT}44`, color: "inherit", borderRadius: 2 }}>{teil}</mark>
+      : teil,
   );
 }
 

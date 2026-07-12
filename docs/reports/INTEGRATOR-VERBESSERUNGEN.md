@@ -39,6 +39,15 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 122. Verben: 🎯 Konjugations-Drill (zufällige Form, Lückentext-Hinweis, aufdecken)
 123. Lernwerkzeug: `baueLueckentext` (deterministischer Lückentext) + Vitest
 
+### W42 — Zweitgehirn: Such-Operatoren, Pins, Stichpunkte
+124. HybridSuche: Such-Operatoren `tag:` `ordner:` `"Phrase"` (`parseSuchAnfrage`/`filtereNachAnfrage`) + 5 Vitests
+125. Zweitgehirn: Operatoren wirken in der Suche (Filter + reiner-Operator-Modus zeigt Notizen) + Placeholder-Hinweis
+126. Zweitgehirn: Suchbegriffe in Trefferausschnitten hervorheben (mehrfach, case-insensitiv)
+127. Verlauf: angepinnte Lieblingsfragen (`gepinnteFragen`/`togglePin`) + 2 Vitests
+128. Zweitgehirn: 📌 Pin-Reihe + „Anpinnen" an der Antwort
+129. Zweitgehirn: Antwort als „Stichpunkte" (4. Detailgrad → Listen-Prompt)
+130. Zweitgehirn: reiner-Operator-Suche (nur `tag:`/`ordner:` ohne Freitext liefert die gefilterten Notizen)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

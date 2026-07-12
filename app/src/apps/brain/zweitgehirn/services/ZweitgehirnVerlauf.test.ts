@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { frageVerlauf, merkeFrage, loescheVerlauf, vorschlaege } from "./ZweitgehirnVerlaufService";
+import { frageVerlauf, merkeFrage, loescheVerlauf, vorschlaege, gepinnteFragen, togglePin } from "./ZweitgehirnVerlaufService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function n(id: string, inhalt: string): WissenNotiz {
@@ -29,5 +29,20 @@ describe("vorschlaege", () => {
     const v = vorschlaege(notizen, 3);
     expect(v[0]).toContain("garten"); // häufigster Tag zuerst
     expect(v.every((s) => s.startsWith("Was habe ich über "))).toBe(true);
+  });
+});
+
+describe("gepinnte Fragen", () => {
+  beforeEach(() => localStorage.clear());
+  it("pinnt an, dedupliziert, löst wieder", () => {
+    expect(gepinnteFragen()).toEqual([]);
+    togglePin("Wichtige Frage?");
+    expect(gepinnteFragen()).toContain("Wichtige Frage?");
+    togglePin("Wichtige Frage?"); // dasselbe → lösen
+    expect(gepinnteFragen()).not.toContain("Wichtige Frage?");
+  });
+  it("neueste zuerst", () => {
+    togglePin("A"); togglePin("B");
+    expect(gepinnteFragen()[0]).toBe("B");
   });
 });
