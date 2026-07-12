@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Konjugation, Thema } from "../services/SprachpaketeService";
+import type { Konjugation, Thema, PaketWort } from "../services/SprachpaketeService";
 import { ttsVerfuegbar } from "../../lexis/services/AudioService";
 
 /* ============================================================
@@ -37,8 +37,9 @@ export function VerbenPanel({ konjFuer, sprechen }: { konjFuer: Konjugation[]; s
   );
 }
 
-export function ThemenPanel({ themenFuer, code, sprechen, merk, umschaltenMerk }: {
+export function ThemenPanel({ themenFuer, code, sprechen, merk, umschaltenMerk, onQuiz, onKarten }: {
   themenFuer: Thema[]; code: string; sprechen: (t: string) => void; merk: string[]; umschaltenMerk: (w: string) => void;
+  onQuiz?: (w: PaketWort[]) => void; onKarten?: (w: PaketWort[]) => void;
 }) {
   const [offen, setOffen] = useState<string | null>(null);
   return (
@@ -55,6 +56,12 @@ export function ThemenPanel({ themenFuer, code, sprechen, merk, umschaltenMerk }
             </button>
             {auf && (
               <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 4 }}>
+                {(onQuiz || onKarten) && woerter.length >= 4 && (
+                  <div style={{ display: "flex", gap: 6, marginBottom: 4 }}>
+                    {onKarten && <button className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} onClick={() => onKarten(woerter)}>🃏 Karten</button>}
+                    {onQuiz && <button className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} onClick={() => onQuiz(woerter)}>🎯 Quiz</button>}
+                  </div>
+                )}
                 {woerter.map((w, i) => (
                   <div key={i} style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <b style={{ minWidth: 80 }}>{w.w}</b>

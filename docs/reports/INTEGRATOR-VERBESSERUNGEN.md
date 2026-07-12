@@ -120,3 +120,7 @@ je getestet + committet. Zählung fortlaufend.
 68. Musiktheorie: Dauerton (Drone) für den Grundton — kontinuierlicher Referenzton
 69. Sprach-Pakete: Karten-Fortschrittsbalken (gelernt/gesamt)
 70. Zweitgehirn: Antwort-Kennzahlen (Wörter · Quellen)
+
+### W27 — Sprach-Pakete: Themen-basiertes Üben
+71. Sprach-Pakete: 🎯 Quiz aus einem Thema starten
+72. Sprach-Pakete: 🃏 Karteikarten aus einem Thema starten

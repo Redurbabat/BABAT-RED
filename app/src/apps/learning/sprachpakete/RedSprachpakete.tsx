@@ -50,6 +50,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
   const [qGewaehlt, setQGewaehlt] = useState<number | null>(null);
   const [qScore, setQScore] = useState(0);
   const [quizRichtung, setQuizRichtung] = useState<QuizRichtung>("fremdZuDe");
+  const [themaWoerter, setThemaWoerter] = useState<PaketWort[] | null>(null);
 
   useEffect(() => {
     ladeSprachen().then((s) => {
@@ -68,6 +69,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
     setPaket(null);
     setMerk(merkListe(code));
     setQuiz([]); setQIdx(0); setQGewaehlt(null); setQScore(0);
+    setThemaWoerter(null);
     ladePaket(code).then(setPaket);
   }, [code]);
 
@@ -111,9 +113,16 @@ export function RedSprachpakete({ showToast, onNavigate }: {
 
   function starteQuiz() {
     if (!paket) return;
+    setThemaWoerter(null);
     const basis = merk.length >= 4 ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege;
     setQuiz(baueQuiz(basis, 10, quizRichtung)); setQIdx(0); setQGewaehlt(null); setQScore(0);
   }
+  function starteThemaQuiz(w: PaketWort[]) {
+    setThemaWoerter(w);
+    setQuiz(baueQuiz(w, Math.min(10, w.length), quizRichtung)); setQIdx(0); setQGewaehlt(null); setQScore(0);
+    setUnter("quiz");
+  }
+  function starteThemaKarten(w: PaketWort[]) { setThemaWoerter(w); setUnter("karten"); }
 
   // Tastatur im Quiz: 1–4 wählt eine Option, Enter/→ geht weiter.
   useEffect(() => {
@@ -177,7 +186,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
         {/* Unter-Tabs */}
         <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap", alignItems: "center" }}>
           {([["woerter", "📖 Wörterbuch"], ["karten", "🃏 Karten"], ["quiz", "🎯 Quiz"], ["themen", `🗂 Themen (${themenFuer.length})`], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["verben", `🔤 Verben (${konjFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`], ["stats", "📊 Statistik"]] as const).map(([id, label]) => (
-            <button key={id} onClick={() => setUnter(id as Unter)} className="wow-chip"
+            <button key={id} onClick={() => { setThemaWoerter(null); setUnter(id as Unter); }} className="wow-chip"
               style={{ cursor: "pointer", background: unter === id ? `${AKZENT}22` : undefined, fontWeight: unter === id ? 700 : 400 }}>
               {label}
             </button>
@@ -261,7 +270,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
 
         {/* Karteikarten */}
         {unter === "karten" && paket && (
-          <KartenModus woerter={merk.length >= 4 ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege} code={code} akzent={AKZENT} />
+          <KartenModus woerter={themaWoerter ?? (merk.length >= 4 ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege)} code={code} akzent={AKZENT} />
         )}
 
         {/* Quiz */}
@@ -356,7 +365,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
         )}
 
         {/* Themen & Verben (ausgelagert nach InhaltPanels) */}
-        {unter === "themen" && <ThemenPanel themenFuer={themenFuer} code={code} sprechen={sprechen} merk={merk} umschaltenMerk={umschaltenMerk} />}
+        {unter === "themen" && <ThemenPanel themenFuer={themenFuer} code={code} sprechen={sprechen} merk={merk} umschaltenMerk={umschaltenMerk} onQuiz={starteThemaQuiz} onKarten={starteThemaKarten} />}
         {unter === "verben" && <VerbenPanel konjFuer={konjFuer} sprechen={sprechen} />}
 
         {/* Texte */}
