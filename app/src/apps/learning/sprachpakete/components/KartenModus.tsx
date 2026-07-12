@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
 import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
+import { gelerntSet, markiereGelernt } from "../services/LernwerkzeugService";
 
 /* ============================================================
  * 🃏 Karteikarten-Modus für Sprach-Pakete — umdrehen, weiter, mischen.
@@ -11,6 +12,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
   const [idx, setIdx] = useState(0);
   const [offen, setOffen] = useState(false);
   const [vorne, setVorne] = useState<"fremd" | "de">("fremd");
+  const [gelernt, setGelernt] = useState(() => gelerntSet(code).size);
 
   const gemischt = useMemo(() => {
     void seed;
@@ -30,7 +32,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
   return (
     <div className="wow-card" style={{ padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-        <span style={{ fontSize: 12, opacity: 0.6 }}>Karte {(idx % gemischt.length) + 1} / {gemischt.length}</span>
+        <span style={{ fontSize: 12, opacity: 0.6 }}>Karte {(idx % gemischt.length) + 1} / {gemischt.length} · ✓ {gelernt} gelernt</span>
         <div style={{ display: "flex", gap: 6 }}>
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setVorne((v) => (v === "fremd" ? "de" : "fremd"))}>↔ {vorne === "fremd" ? "Fremd" : "Deutsch"} vorn</button>
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => { setSeed((s) => s + 1); setIdx(0); setOffen(false); }}>🔀 Mischen</button>
@@ -49,6 +51,8 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
 
       <div style={{ display: "flex", gap: 8, marginTop: 12, justifyContent: "center" }}>
         {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => sprich(karte.w, code)}>🔊 Aussprache</button>}
+        <button className="wow-chip" style={{ cursor: "pointer" }} data-e2e="karte-gelernt"
+          onClick={() => { setGelernt(markiereGelernt(code, karte.w)); weiter(); }}>✓ Kann ich</button>
         <button className="wow-btn" style={{ fontSize: 13, padding: "8px 20px" }} data-e2e="karte-weiter" onClick={weiter}>Weiter →</button>
       </div>
     </div>

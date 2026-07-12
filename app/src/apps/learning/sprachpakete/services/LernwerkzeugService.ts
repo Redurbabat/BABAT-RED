@@ -102,6 +102,22 @@ export function setzeBestWert(code: string, score: number): number {
   } catch { return score; }
 }
 
+const GELERNT_KEY = "redOs.sprachpaketeGelernt";
+/** „Kann ich"-Wörter je Sprache (Karteikarten-Fortschritt). */
+export function gelerntSet(code: string): Set<string> {
+  try { return new Set<string>(JSON.parse(localStorage.getItem(GELERNT_KEY) || "{}")[code] || []); }
+  catch { return new Set(); }
+}
+export function markiereGelernt(code: string, lemma: string): number {
+  let m: Record<string, string[]> = {};
+  try { m = JSON.parse(localStorage.getItem(GELERNT_KEY) || "{}"); } catch { m = {}; }
+  const s = new Set<string>(m[code] || []);
+  s.add(lemma);
+  m[code] = [...s];
+  try { localStorage.setItem(GELERNT_KEY, JSON.stringify(m)); } catch { /* egal */ }
+  return s.size;
+}
+
 /** Sortiert Wörter (alphabetisch nach Lemma ODER nach CEFR-Stufe, dann Lemma). */
 export function sortiere(woerter: PaketWort[], modus: "alpha" | "cefr"): PaketWort[] {
   const rang: Record<string, number> = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4, C2: 5 };

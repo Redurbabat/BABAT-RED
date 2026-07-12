@@ -219,9 +219,9 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                 {treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer.</div>}
                 {treffer.map((e, i) => (
                   <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 8px", borderRadius: 8, background: i % 2 ? "transparent" : "rgba(255,255,255,0.03)" }}>
-                    <div style={{ fontWeight: 600, minWidth: 90 }}>{e.w}{e.cefr && <span style={{ fontSize: 10, opacity: 0.5, marginLeft: 6 }}>{e.cefr}</span>}</div>
+                    <div style={{ fontWeight: 600, minWidth: 90 }}>{markiere(e.w, q, AKZENT)}{e.cefr && <span style={{ fontSize: 10, opacity: 0.5, marginLeft: 6 }}>{e.cefr}</span>}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5 }}>{e.ue.join(", ")} {e.pos && <span style={{ fontSize: 10, opacity: 0.45 }}>· {e.pos}</span>}</div>
+                      <div style={{ fontSize: 13.5 }}>{markiere(e.ue.join(", "), q, AKZENT)} {e.pos && <span style={{ fontSize: 10, opacity: 0.45 }}>· {e.pos}</span>}</div>
                       {e.bsp?.t && (
                         <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>
                           „{e.bsp.t}"{e.bsp.ue && ` — ${e.bsp.ue}`}
@@ -420,6 +420,16 @@ const inputStil: React.CSSProperties = {
   fontSize: 14, padding: "9px 12px", borderRadius: 10, width: "100%",
   border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.05)", color: "inherit",
 };
+function markiere(text: string, q: string, akzent: string): React.ReactNode {
+  const norm = q.trim();
+  if (!norm) return text;
+  const idx = text.toLowerCase().indexOf(norm.toLowerCase());
+  if (idx < 0) return text;
+  return (
+    <>{text.slice(0, idx)}<mark style={{ background: `${akzent}55`, color: "inherit", borderRadius: 2 }}>{text.slice(idx, idx + norm.length)}</mark>{text.slice(idx + norm.length)}</>
+  );
+}
+
 const miniBtn: React.CSSProperties = {
   background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 15, padding: "2px 4px", lineHeight: 1,
 };

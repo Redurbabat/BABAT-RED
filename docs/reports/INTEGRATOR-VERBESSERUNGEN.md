@@ -81,3 +81,7 @@ je getestet + committet. Zählung fortlaufend.
 ### W17 — Musiktheorie: Umkehrungen & Intervalle
 48. Musiktheorie: Akkord-Umkehrungen (anzeigen + abspielen)
 49. Musiktheorie: Intervall-Label (P1/g3/P5 …) an den Skalen-/Akkordtönen
+
+### W18 — Sprach-Pakete: Highlight & Karten-Fortschritt
+50. Sprach-Pakete: Suchtreffer-Hervorhebung (Wort + Bedeutung farbig markiert)
+51. Sprach-Pakete: Karten „✓ Kann ich" + gelernt-Zähler (Fortschritt je Sprache)
