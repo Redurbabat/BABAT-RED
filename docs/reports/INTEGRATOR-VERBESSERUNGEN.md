@@ -39,3 +39,8 @@ je getestet + committet. Zählung fortlaufend.
 23. Sprach-Pakete: 🃏 Karteikarten-Modus (umdrehen, mischen, Richtung, TTS)
 24. Sprach-Pakete: Grammatik-Themen filtern/suchen
 25. Sprach-Pakete: Beispielsatz vorlesen (🔊)
+
+### W9 — Sprach-Pakete: interaktives Lesen
+26. Sprach-Pakete: Wort im Lesetext antippen → Bedeutung (Wort-Index)
+27. Sprach-Pakete: ganzen Lesetext vorlesen (🔊, SpeechSynthesis)
+28. Sprach-Pakete: gemerkte Wörter als CSV exportieren

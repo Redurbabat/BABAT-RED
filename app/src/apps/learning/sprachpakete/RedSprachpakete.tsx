@@ -3,10 +3,11 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   ladeSprachen, ladePaket, ladeGrammatik, ladeTexte, sucheWoerter,
-  type SprachInfo, type PaketAsset, type Grammatik, type LeseText,
+  type SprachInfo, type PaketAsset, type PaketWort, type Grammatik, type LeseText,
 } from "./services/SprachpaketeService";
+import { ladeCsvHerunter } from "../../../utils/portabel";
 import { merkListe, toggleMerk, baueQuiz, wortDesTages, sortiere, type QuizFrage, type QuizRichtung } from "./services/LernwerkzeugService";
-import { sprich, ttsVerfuegbar } from "../lexis/services/AudioService";
+import { sprich, sprichAbsaetze, ttsVerfuegbar } from "../lexis/services/AudioService";
 import { KartenModus } from "./components/KartenModus";
 
 /* ============================================================
@@ -69,6 +70,27 @@ export function RedSprachpakete({ showToast, onNavigate }: {
   }, [paket, q, cefr, nurGemerkt, merk, sortModus]);
 
   const wdt = useMemo(() => (paket ? wortDesTages(paket.eintraege) : null), [paket]);
+  const wortIndex = useMemo(() => {
+    const m = new Map<string, PaketWort>();
+    if (paket) for (const e of paket.eintraege) { const k = e.w.toLowerCase(); if (!m.has(k)) m.set(k, e); }
+    return m;
+  }, [paket]);
+
+  function leseWort(tok: string) {
+    const clean = tok.replace(/[.,!?;:„""»«()\d]/g, "").toLowerCase().trim();
+    if (!clean) return;
+    const e = wortIndex.get(clean);
+    showToast(e ? `${clean} → ${e.ue.join(", ")}` : `„${clean}" nicht im Wörterbuch`);
+  }
+
+  function exportiereFavoriten() {
+    if (!paket) return;
+    const eintr = paket.eintraege.filter((e) => merk.includes(e.w));
+    if (!eintr.length) { showToast("Keine gemerkten Wörter"); return; }
+    ladeCsvHerunter(`favoriten-${code}.csv`, ["Wort", "Bedeutung", "CEFR", "Wortart"],
+      eintr.map((e) => [e.w, e.ue.join("; "), e.cefr ?? "", e.pos ?? ""]));
+    showToast(`${eintr.length} Wörter exportiert`);
+  }
 
   function umschaltenMerk(lemma: string) { setMerk(toggleMerk(code, lemma)); }
 
@@ -175,6 +197,9 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                 style={{ cursor: "pointer", background: nurGemerkt ? "#eab30833" : undefined, color: nurGemerkt ? "#eab308" : undefined }}>
                 ★ Gemerkt ({merk.length})
               </button>
+              {merk.length > 0 && (
+                <button onClick={exportiereFavoriten} className="wow-chip" style={{ cursor: "pointer" }} title="Gemerkte Wörter als CSV">⤓ CSV</button>
+              )}
             </div>
             {!paket && <div style={{ opacity: 0.6 }}>Lade Wörterbuch …</div>}
             {paket && (
@@ -309,15 +334,25 @@ export function RedSprachpakete({ showToast, onNavigate }: {
             {texteFuer.length === 0 && <div className="wow-card" style={{ padding: 16, opacity: 0.65 }}>Keine Lesetexte für diese Sprache.</div>}
             {texteFuer.map((t) => (
               <div key={t.id} className="wow-card" style={{ padding: 16 }}>
-                <button onClick={() => setOffenerText(offenerText === t.id ? null : t.id)}
-                  style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontWeight: 700, fontSize: 15, padding: 0, textAlign: "left" }}>
-                  {offenerText === t.id ? "▾" : "▸"} {t.titel} <span style={{ fontSize: 11, opacity: 0.5 }}>{t.cefr} · {t.genre}</span>
-                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <button onClick={() => setOffenerText(offenerText === t.id ? null : t.id)}
+                    style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontWeight: 700, fontSize: 15, padding: 0, textAlign: "left", flex: 1 }}>
+                    {offenerText === t.id ? "▾" : "▸"} {t.titel} <span style={{ fontSize: 11, opacity: 0.5 }}>{t.cefr} · {t.genre}</span>
+                  </button>
+                  {offenerText === t.id && ttsVerfuegbar() && (
+                    <button onClick={() => sprichAbsaetze(t.saetze.map((s) => s.text), code)} style={miniBtn} aria-label="Text vorlesen" title="Ganzen Text vorlesen">🔊</button>
+                  )}
+                </div>
                 {offenerText === t.id && (
                   <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
+                    <div style={{ fontSize: 11, opacity: 0.5 }}>Tippe ein Wort für die Bedeutung.</div>
                     {t.saetze.map((s, si) => (
                       <div key={si}>
-                        <div style={{ fontSize: 14 }}>{s.text}</div>
+                        <div style={{ fontSize: 14 }}>
+                          {s.text.split(/(\s+)/).map((tok, ti) => (/\S/.test(tok)
+                            ? <button key={ti} onClick={() => leseWort(tok)} style={wortBtn}>{tok}</button>
+                            : tok))}
+                        </div>
                         <div style={{ fontSize: 12.5, opacity: 0.6 }}>{s.translation}</div>
                       </div>
                     ))}
@@ -342,6 +377,10 @@ const inputStil: React.CSSProperties = {
 };
 const miniBtn: React.CSSProperties = {
   background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 15, padding: "2px 4px", lineHeight: 1,
+};
+const wortBtn: React.CSSProperties = {
+  background: "none", border: "none", borderBottom: "1px dotted rgba(255,255,255,0.22)", color: "inherit",
+  cursor: "pointer", font: "inherit", padding: 0,
 };
 const thStil: React.CSSProperties = { textAlign: "left", padding: "4px 8px", borderBottom: "1px solid rgba(255,255,255,0.15)", opacity: 0.7 };
 const tdStil: React.CSSProperties = { padding: "4px 8px", borderBottom: "1px solid rgba(255,255,255,0.06)" };
