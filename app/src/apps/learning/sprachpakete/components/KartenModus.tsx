@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
 import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
 import { gelerntSet, markiereGelernt } from "../services/LernwerkzeugService";
@@ -13,11 +13,17 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
   const [offen, setOffen] = useState(false);
   const [vorne, setVorne] = useState<"fremd" | "de">("fremd");
   const [gelernt, setGelernt] = useState(() => gelerntSet(code).size);
+  const [autoTts, setAutoTts] = useState(false);
 
   const gemischt = useMemo(() => {
     void seed;
     return [...woerter].sort(() => Math.random() - 0.5).slice(0, 40);
   }, [woerter, seed]);
+
+  useEffect(() => {
+    if (!autoTts || vorne !== "fremd" || gemischt.length === 0 || !ttsVerfuegbar()) return;
+    sprich(gemischt[idx % gemischt.length].w, code);
+  }, [idx, autoTts, vorne, gemischt, code]);
 
   if (gemischt.length === 0) {
     return <div className="wow-card" style={{ padding: 16, opacity: 0.7 }}>Keine Wörter für Karten — merke dir welche oder wähle eine andere Sprache.</div>;
@@ -39,6 +45,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
         <div style={{ display: "flex", gap: 6 }}>
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setVorne((v) => (v === "fremd" ? "de" : "fremd"))}>↔ {vorne === "fremd" ? "Fremd" : "Deutsch"} vorn</button>
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => { setSeed((s) => s + 1); setIdx(0); setOffen(false); }}>🔀 Mischen</button>
+          {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer", background: autoTts ? `${akzent}33` : undefined }} onClick={() => setAutoTts((v) => !v)} title="Automatisch vorlesen">🔊 auto</button>}
         </div>
       </div>
 

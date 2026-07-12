@@ -140,3 +140,7 @@ je getestet + committet. Zählung fortlaufend.
 78. Zweitgehirn: Suchtreffer zeigen Ordner-Icon + Änderungsdatum
 79. Zweitgehirn: Tag-Chips in der leeren Suche (Klick setzt die Suche)
 80. Zweitgehirn: Quellen als [[Wikilinks]] kopieren
+
+### W32 — Rhythmus-Bereich & Auto-Aussprache
+81. Musik: 🥁 Rhythmus/Metronom als eigener sichtbarer Bereich
+82. Sprach-Pakete: Karten — Auto-Aussprache beim Kartenwechsel
