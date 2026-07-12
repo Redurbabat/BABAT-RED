@@ -144,3 +144,6 @@ je getestet + committet. Zählung fortlaufend.
 ### W32 — Rhythmus-Bereich & Auto-Aussprache
 81. Musik: 🥁 Rhythmus/Metronom als eigener sichtbarer Bereich
 82. Sprach-Pakete: Karten — Auto-Aussprache beim Kartenwechsel
+
+### W33 — Welt-karte: Zeitreise aus RED
+83. Welt-karte: Zeitreise-Ebenen aus RED (Mederreich/Fürstentümer/Mahabad 1946/KRI heute, Brücke red:history); SW v16→v17

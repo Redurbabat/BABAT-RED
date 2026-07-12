@@ -129,6 +129,11 @@ export function RedWeltkarte({ showToast }: {
               style={{ cursor: "pointer", fontSize: 11, background: layerAn[l] ? `${AKZENT}33` : undefined }}>{label}</button>
           ))}
           <button onClick={() => sendeAnKarte({ type: "red:tour" })} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>🎬 Tour</button>
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8, width: "100%" }} />
+          <span style={{ fontSize: 11.5, opacity: 0.55 }}>⏳ Zeitreise:</span>
+          {[["off", "Aus"], ["medes", "Mederreich"], ["principalities", "Fürstentümer"], ["mahabad", "Mahabad 1946"], ["kri-today", "KRI heute"]].map(([p, label]) => (
+            <button key={p} onClick={() => sendeAnKarte({ type: "red:history", periode: p })} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>{label}</button>
+          ))}
         </div>
       )}
 

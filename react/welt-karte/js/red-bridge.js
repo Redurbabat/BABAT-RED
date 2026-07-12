@@ -75,6 +75,10 @@
       // Karten-Ebene an/aus schalten.
       var cb = document.getElementById("layer-" + d.layer);
       if (cb) { cb.checked = d.on !== false; cb.dispatchEvent(new Event("change", { bubbles: true })); }
+    } else if (d.type === "red:history" && typeof d.periode === "string") {
+      // Zeitreise-Ebene setzen (off / medes / principalities / mahabad / kri-today).
+      var hs = document.getElementById("historySelect");
+      if (hs) { hs.value = d.periode; hs.dispatchEvent(new Event("change", { bubbles: true })); }
     } else if (d.type === "red:ping") {
       post("red:pong");
     }
