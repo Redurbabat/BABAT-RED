@@ -135,3 +135,8 @@ je getestet + committet. Zählung fortlaufend.
 ### W30 — Wortart-Filter & alle Stufenakkorde
 76. Sprach-Pakete: Wortart-Filter (Nomen/Verb/Adjektiv/Adverb)
 77. Musiktheorie: alle Stufenakkorde durchspielen (▶ alle)
+
+### W31 — Zweitgehirn: Suche & Quellen
+78. Zweitgehirn: Suchtreffer zeigen Ordner-Icon + Änderungsdatum
+79. Zweitgehirn: Tag-Chips in der leeren Suche (Klick setzt die Suche)
+80. Zweitgehirn: Quellen als [[Wikilinks]] kopieren

@@ -154,6 +154,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                     <button onClick={() => { navigator.clipboard?.writeText(erg.antwort); showToast("Antwort kopiert"); }} className="wow-chip" style={{ cursor: "pointer" }}>📋 Kopieren</button>
                     <button onClick={alsNotiz} className="wow-chip" style={{ cursor: "pointer" }}>📝 Als Notiz</button>
                     <button onClick={exportMd} className="wow-chip" style={{ cursor: "pointer" }}>⤓ .md</button>
+                    <button onClick={() => { navigator.clipboard?.writeText(erg.quellen.filter((x) => x.verwendet).map((x) => `[[${x.titel}]]`).join(" ")); showToast("Quellen kopiert"); }} className="wow-chip" style={{ cursor: "pointer" }}>📎 Quellen</button>
                   </>
                 )}
                 <button onClick={() => { setErg(null); setFrage(""); }} className="wow-chip" style={{ cursor: "pointer" }}>✏️ Neue Frage</button>
@@ -216,12 +217,21 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
           </div>
           <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
             {!sucheQ.trim() && <div style={{ opacity: 0.6, fontSize: 13 }}>Tippe oben — RED fusioniert Volltext- und Titel-Relevanz per Reciprocal-Rank-Fusion.</div>}
+            {!sucheQ.trim() && alleTags(notizen).length > 0 && (
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+                {alleTags(notizen).slice(0, 12).map((t) => (
+                  <button key={t.tag} onClick={() => setSucheQ(t.tag)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>#{t.tag} <span style={{ opacity: 0.5 }}>{t.anzahl}</span></button>
+                ))}
+              </div>
+            )}
             {sucheQ.trim() && treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer für „{sucheQ}".</div>}
             {sucheQ.trim() && treffer.length > 0 && <div style={{ opacity: 0.5, fontSize: 11 }}>{treffer.length} Treffer{sucheOrdner ? ` in ${ORDNER.find((o) => o.id === sucheOrdner)?.name}` : ""}</div>}
             {treffer.map((t) => (
               <div key={t.notiz.id} className="wow-card" style={{ padding: "8px 10px", display: "flex", gap: 8, alignItems: "flex-start" }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 600 }}>{t.notiz.titel}</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 600 }}>{t.notiz.titel}
+                    <span style={{ fontSize: 10, opacity: 0.4, fontWeight: 400, marginLeft: 6 }}>{ORDNER.find((o) => o.id === t.notiz.ordner)?.ico} {t.notiz.geaendert?.slice(0, 10)}</span>
+                  </div>
                   <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{t.beleg}</div>
                 </div>
                 <button onClick={() => fragen(`Was steht in „${t.notiz.titel}"?`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Dazu fragen">❓</button>
