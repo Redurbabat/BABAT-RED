@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { leseRedOs, neueNotiz } from "../wissen/services/WissenService";
+import { leseRedOs, neueNotiz, ORDNER } from "../wissen/services/WissenService";
+import { ladeHerunter } from "../../../utils/portabel";
 import { hybridSuche, verwandteNotizen } from "./services/HybridSucheService";
 import { frageAntwort, type ZgAntwort } from "./services/ZweitgehirnService";
-import { frageVerlauf, merkeFrage, vorschlaege } from "./services/ZweitgehirnVerlaufService";
+import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf } from "./services/ZweitgehirnVerlaufService";
 
 /* ============================================================
  * 🧠 RED Zweitgehirn — frag deine eigenen Notizen (belegt) + Hybrid-Suche.
@@ -36,7 +37,9 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   useEffect(() => { setVerlauf(frageVerlauf()); }, []);
 
   const [sucheQ, setSucheQ] = useState("");
-  const treffer = useMemo(() => hybridSuche(notizen, sucheQ, 12), [notizen, sucheQ]);
+  const [sucheOrdner, setSucheOrdner] = useState("");
+  const suchNotizen = useMemo(() => (sucheOrdner ? notizen.filter((n) => n.ordner === sucheOrdner) : notizen), [notizen, sucheOrdner]);
+  const treffer = useMemo(() => hybridSuche(suchNotizen, sucheQ, 12), [suchNotizen, sucheQ]);
   const verwandt = useMemo(() => verwandteNotizen(notizen, treffer, 6), [notizen, treffer]);
 
   async function fragen(override?: string) {
@@ -62,6 +65,14 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
     const inhalt = `# ${erg.frage}\n\n${erg.antwort}\n\n---\n**Quellen:**\n${quellenMd || "—"}\n\n#zweitgehirn`;
     update(neueNotiz(`Frage: ${erg.frage}`.slice(0, 80), "inbox", inhalt).mutator);
     showToast("Als Notiz gespeichert");
+  }
+
+  function exportMd() {
+    if (!erg) return;
+    const quellenMd = erg.quellen.filter((qq) => qq.verwendet).map((qq) => `- [${qq.nr}] ${qq.titel}`).join("\n");
+    const slug = erg.frage.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "frage";
+    ladeHerunter(`zweitgehirn-${slug}.md`, `# ${erg.frage}\n\n${erg.antwort}\n\n## Quellen\n${quellenMd || "—"}\n`, "text/markdown");
+    showToast("Als Markdown exportiert");
   }
 
   return (
@@ -105,6 +116,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                   {verlauf.map((v) => (
                     <button key={v} onClick={() => fragen(v)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12, opacity: 0.75 }}>🕘 {v}</button>
                   ))}
+                  <button onClick={() => { loescheVerlauf(); setVerlauf([]); }} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, opacity: 0.5 }} title="Verlauf löschen">🗑</button>
                 </div>
               )}
             </div>
@@ -124,6 +136,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                   <>
                     <button onClick={() => { navigator.clipboard?.writeText(erg.antwort); showToast("Antwort kopiert"); }} className="wow-chip" style={{ cursor: "pointer" }}>📋 Kopieren</button>
                     <button onClick={alsNotiz} className="wow-chip" style={{ cursor: "pointer" }}>📝 Als Notiz</button>
+                    <button onClick={exportMd} className="wow-chip" style={{ cursor: "pointer" }}>⤓ .md</button>
                   </>
                 )}
               </div>
@@ -165,6 +178,13 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
             aria-label="Notizen durchsuchen"
             style={inputStil}
           />
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+            <button onClick={() => setSucheOrdner("")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11.5, background: !sucheOrdner ? `${AKZENT}22` : undefined }}>Alle</button>
+            {ORDNER.map((o) => (
+              <button key={o.id} onClick={() => setSucheOrdner(sucheOrdner === o.id ? "" : o.id)} className="wow-chip"
+                style={{ cursor: "pointer", fontSize: 11.5, background: sucheOrdner === o.id ? `${AKZENT}22` : undefined }}>{o.ico} {o.name}</button>
+            ))}
+          </div>
           <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
             {!sucheQ.trim() && <div style={{ opacity: 0.6, fontSize: 13 }}>Tippe oben — RED fusioniert Volltext- und Titel-Relevanz per Reciprocal-Rank-Fusion.</div>}
             {sucheQ.trim() && treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer für „{sucheQ}".</div>}

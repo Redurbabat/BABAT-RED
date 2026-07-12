@@ -57,3 +57,8 @@ je getestet + committet. Zählung fortlaufend.
 ### W12 — Sprach-Pakete: Statistik
 34. Sprach-Pakete: 📊 CEFR-Verteilung des Pakets (Balken)
 35. Sprach-Pakete: 📊 gemerkte Wörter je Sprache (Überblick)
+
+### W13 — Zweitgehirn: Filter & Export
+36. Zweitgehirn: Ordner-Filter in der Suche (PARA: Inbox/Projekte/Bereiche/Ressourcen/Archiv)
+37. Zweitgehirn: Antwort als Markdown exportieren (⤓ .md)
+38. Zweitgehirn: Frage-Verlauf löschen (🗑)
