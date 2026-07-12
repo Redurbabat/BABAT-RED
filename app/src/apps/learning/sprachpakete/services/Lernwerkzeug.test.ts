@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -50,6 +50,20 @@ describe("wortDesTages", () => {
     expect(wortDesTages(woerter, t1)).not.toBe(wortDesTages(woerter, t2));
   });
   it("leere Liste → null", () => { expect(wortDesTages([])).toBeNull(); });
+});
+
+describe("Quiz-Bestwert", () => {
+  beforeEach(() => localStorage.clear());
+  it("speichert nur höhere Werte, je Sprache getrennt", () => {
+    expect(bestWert("tr")).toBe(0);
+    setzeBestWert("tr", 5);
+    expect(bestWert("tr")).toBe(5);
+    setzeBestWert("tr", 3); // niedriger → bleibt 5
+    expect(bestWert("tr")).toBe(5);
+    setzeBestWert("tr", 8);
+    expect(bestWert("tr")).toBe(8);
+    expect(bestWert("fr")).toBe(0);
+  });
 });
 
 describe("cefrVerteilung", () => {

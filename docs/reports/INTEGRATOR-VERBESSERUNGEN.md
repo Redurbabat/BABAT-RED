@@ -66,3 +66,8 @@ je getestet + committet. Zählung fortlaufend.
 ### W14 — Musiktheorie: Akkordfolgen & Transponieren
 39. Musiktheorie: Akkordfolgen-Bibliothek (I–IV–V · ii–V–I · Pop · 50er · vi–IV–I–V · 12-Takt-Blues, abspielbar)
 40. Musiktheorie: Transponieren (±½ Halbton am Grundton)
+
+### W15 — Sprach-Pakete: Zufall, Marker, Bestwert
+41. Sprach-Pakete: 🎲 Zufalls-Wort (im Wort-Banner)
+42. Sprach-Pakete: gemerkte Wörter im Lesetext hervorgehoben
+43. Sprach-Pakete: 🏅 Quiz-Bestwert je Sprache (gespeichert + angezeigt)

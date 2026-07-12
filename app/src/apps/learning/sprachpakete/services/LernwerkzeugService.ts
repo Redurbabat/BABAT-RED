@@ -84,6 +84,24 @@ export function wortDesTages(woerter: PaketWort[], datum = new Date()): PaketWor
   return woerter[tagIndex(datum) % woerter.length];
 }
 
+/** Zufälliges Wort aus dem Wortschatz. */
+export function zufallWort(woerter: PaketWort[]): PaketWort | null {
+  return woerter.length ? woerter[Math.floor(Math.random() * woerter.length)] : null;
+}
+
+const BEST_KEY = "redOs.sprachpaketeQuizBest";
+/** Quiz-Bestwert (richtige Antworten) je Sprache. */
+export function bestWert(code: string): number {
+  try { return (JSON.parse(localStorage.getItem(BEST_KEY) || "{}")[code] as number) ?? 0; } catch { return 0; }
+}
+export function setzeBestWert(code: string, score: number): number {
+  try {
+    const m = JSON.parse(localStorage.getItem(BEST_KEY) || "{}");
+    if (score > (m[code] ?? 0)) { m[code] = score; localStorage.setItem(BEST_KEY, JSON.stringify(m)); }
+    return m[code] ?? score;
+  } catch { return score; }
+}
+
 /** Sortiert Wörter (alphabetisch nach Lemma ODER nach CEFR-Stufe, dann Lemma). */
 export function sortiere(woerter: PaketWort[], modus: "alpha" | "cefr"): PaketWort[] {
   const rang: Record<string, number> = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4, C2: 5 };

@@ -6,7 +6,7 @@ import {
   type SprachInfo, type PaketAsset, type PaketWort, type Grammatik, type LeseText,
 } from "./services/SprachpaketeService";
 import { ladeCsvHerunter } from "../../../utils/portabel";
-import { merkListe, toggleMerk, baueQuiz, wortDesTages, sortiere, cefrVerteilung, type QuizFrage, type QuizRichtung } from "./services/LernwerkzeugService";
+import { merkListe, toggleMerk, baueQuiz, wortDesTages, sortiere, cefrVerteilung, zufallWort, bestWert, setzeBestWert, type QuizFrage, type QuizRichtung } from "./services/LernwerkzeugService";
 import { sprich, sprichAbsaetze, ttsVerfuegbar } from "../lexis/services/AudioService";
 import { KartenModus } from "./components/KartenModus";
 
@@ -38,6 +38,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
 
   const [merk, setMerk] = useState<string[]>([]);
   const [nurGemerkt, setNurGemerkt] = useState(false);
+  const [zufall, setZufall] = useState<PaketWort | null>(null);
   const [sortModus, setSortModus] = useState<"alpha" | "cefr">("cefr");
   const [quiz, setQuiz] = useState<QuizFrage[]>([]);
   const [qIdx, setQIdx] = useState(0);
@@ -71,6 +72,12 @@ export function RedSprachpakete({ showToast, onNavigate }: {
 
   const wdt = useMemo(() => (paket ? wortDesTages(paket.eintraege) : null), [paket]);
   const verteilung = useMemo(() => (paket ? cefrVerteilung(paket.eintraege) : null), [paket]);
+  const merkLower = useMemo(() => new Set(merk.map((m) => m.toLowerCase())), [merk]);
+
+  // Quiz-Bestwert am Ende sichern.
+  useEffect(() => {
+    if (quiz.length && qIdx >= quiz.length && code) setzeBestWert(code, qScore);
+  }, [qIdx, quiz.length, qScore, code]);
   const wortIndex = useMemo(() => {
     const m = new Map<string, PaketWort>();
     if (paket) for (const e of paket.eintraege) { const k = e.w.toLowerCase(); if (!m.has(k)) m.set(k, e); }
@@ -171,17 +178,21 @@ export function RedSprachpakete({ showToast, onNavigate }: {
         {/* Wörterbuch */}
         {unter === "woerter" && (
           <div className="wow-card" style={{ padding: 16 }}>
-            {wdt && !q && !nurGemerkt && (
-              <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", marginBottom: 10, borderRadius: 10, background: `${AKZENT}14`, border: `1px solid ${AKZENT}33` }}>
-                <span style={{ fontSize: 18 }}>📅</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 10, opacity: 0.6, textTransform: "uppercase", letterSpacing: 0.5 }}>Wort des Tages</div>
-                  <div style={{ fontSize: 14 }}><b>{wdt.w}</b> — {wdt.ue.join(", ")}</div>
+            {(zufall ?? wdt) && !q && !nurGemerkt && (() => {
+              const zeig = zufall ?? wdt!;
+              return (
+                <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", marginBottom: 10, borderRadius: 10, background: `${AKZENT}14`, border: `1px solid ${AKZENT}33` }}>
+                  <span style={{ fontSize: 18 }}>{zufall ? "🎲" : "📅"}</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 10, opacity: 0.6, textTransform: "uppercase", letterSpacing: 0.5 }}>{zufall ? "Zufalls-Wort" : "Wort des Tages"}</div>
+                    <div style={{ fontSize: 14 }}><b>{zeig.w}</b> — {zeig.ue.join(", ")}{zeig.cefr ? ` · ${zeig.cefr}` : ""}</div>
+                  </div>
+                  <button onClick={() => setZufall(zufallWort(paket?.eintraege ?? []))} style={miniBtn} aria-label="Zufallswort" title="Zufalls-Wort">🎲</button>
+                  {ttsVerfuegbar() && <button onClick={() => sprich(zeig.w, code)} style={miniBtn} aria-label="vorlesen">🔊</button>}
+                  <button onClick={() => umschaltenMerk(zeig.w)} style={{ ...miniBtn, color: merk.includes(zeig.w) ? "#eab308" : undefined }} aria-label="Merken">{merk.includes(zeig.w) ? "★" : "☆"}</button>
                 </div>
-                {ttsVerfuegbar() && <button onClick={() => sprich(wdt.w, code)} style={miniBtn} aria-label="vorlesen">🔊</button>}
-                <button onClick={() => umschaltenMerk(wdt.w)} style={{ ...miniBtn, color: merk.includes(wdt.w) ? "#eab308" : undefined }} aria-label="Merken">{merk.includes(wdt.w) ? "★" : "☆"}</button>
-              </div>
-            )}
+              );
+            })()}
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Wort oder deutsche Bedeutung suchen …"
               aria-label="Wörterbuch durchsuchen" style={inputStil} />
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "10px 0" }}>
@@ -254,6 +265,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                       style={{ cursor: "pointer", background: quizRichtung === r ? `${AKZENT}22` : undefined, fontWeight: quizRichtung === r ? 700 : 400 }}>{label}</button>
                   ))}
                 </div>
+                {bestWert(code) > 0 && <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 8 }}>🏅 Bestwert: {bestWert(code)}</div>}
                 <button onClick={starteQuiz} className="wow-btn" style={{ fontSize: 14, padding: "9px 20px" }} data-e2e="quiz-start">🎯 Quiz starten</button>
               </div>
             )}
@@ -350,9 +362,11 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                     {t.saetze.map((s, si) => (
                       <div key={si}>
                         <div style={{ fontSize: 14 }}>
-                          {s.text.split(/(\s+)/).map((tok, ti) => (/\S/.test(tok)
-                            ? <button key={ti} onClick={() => leseWort(tok)} style={wortBtn}>{tok}</button>
-                            : tok))}
+                          {s.text.split(/(\s+)/).map((tok, ti) => {
+                            if (!/\S/.test(tok)) return tok;
+                            const gemerkt = merkLower.has(tok.replace(/[.,!?;:„""»«()\d]/g, "").toLowerCase());
+                            return <button key={ti} onClick={() => leseWort(tok)} style={{ ...wortBtn, color: gemerkt ? "#eab308" : undefined, fontWeight: gemerkt ? 700 : undefined }}>{tok}</button>;
+                          })}
                         </div>
                         <div style={{ fontSize: 12.5, opacity: 0.6 }}>{s.translation}</div>
                       </div>
