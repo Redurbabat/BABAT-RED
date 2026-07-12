@@ -18,9 +18,11 @@
 **Kernerkenntnis der Analyse:** Nur die **Welt-karte** ist eine reine Browser-App und ließ sich sauber, vollständig
 und ohne Grundsatz-/Lizenzkonflikt integrieren. Die anderen drei sind **Full-Stack-Apps mit zwingendem Server**
 (bzw. AGPL-lizenziert). Ein direkter iFrame-Einbau würde entweder den „kein Server / local-first"-Boden von BABAT RED
-brechen oder es gibt (noch) keine öffentliche URL. Für diese drei ist der Wert = **selektive Portierung** von
-Inhalten/Ideen ins jeweils schon vorhandene RED-Modul (Bauleiter-Prinzip: zusammenführen, nicht doppeln) — das sind
-aber Entscheidungen mit Lizenz-/Architektur-Tragweite, die dem Nutzer vorgelegt werden.
+brechen oder es gibt (noch) keine öffentliche URL. Für diese drei wurde der Wert = **selektiv zusammengeführt** in
+das jeweils schon vorhandene RED-Modul (Bauleiter-Prinzip: zusammenführen, nicht doppeln) — nach Nutzer-Entscheid
+für die drei Grundsatz-/Lizenz-Fragen. **Ergebnis: alle 4 Apps integriert.**
+
+**Stand:** 4 Commits auf `team-integrieren` · volle Vitest-Suite **229/229** grün · Smoke **41 Tabs** grün · kein PR (nur auf Wunsch).
 
 ---
 
@@ -115,9 +117,10 @@ liegt die App als **statisches Asset im Repo** und wird beim Build mit ausgelief
 
 ---
 
-## SCHRITT 2–4 — Musik / Learning / Brain: Entscheidungen offen ⏸
+## SCHRITT 2–4 — Musik / Learning / Brain: ERLEDIGT ✅
 
-Diese drei brauchen eine Nutzer-Entscheidung, bevor gebaut wird (RED_CONSTITUTION: Lizenz-/Architektur-Tragweite):
+Nach Nutzer-Entscheid (Musik = neu nachbauen · Learning = alle 9 Sprachen · Brain = eigener Bereich) alle drei
+gebaut, getestet und committet. Details je Bereich in den ✅-Blöcken unten. Ursprüngliche Optionen zur Einordnung:
 
 - **Musik (AGPL):** (a) **Neu-Nachbau** gewünschter Features in RED (kein Code-Lift, keine AGPL-Pflicht) —
   empfohlen; oder (b) **AGPL für BABAT RED akzeptieren** und Module portieren; oder (c) **iFrame** einer separat
