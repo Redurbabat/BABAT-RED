@@ -1,6 +1,6 @@
 // Service Worker: Offline-Modus (Funktion 91) – alle Anwendungsdateien werden
 // beim ersten Besuch zwischengespeichert; danach läuft die App ohne Internet.
-const CACHE = "welt-karte-v14";
+const CACHE = "welt-karte-v15";
 const ASSETS = [
   ".", "index.html", "manifest.webmanifest", "icon.svg",
   "css/style.css",

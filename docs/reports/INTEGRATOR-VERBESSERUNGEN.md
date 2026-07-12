@@ -49,3 +49,7 @@ je getestet + committet. Zählung fortlaufend.
 29. Stimmgerät: exponentielle Glättung + kurzes Halten (ruhigere Nadel, kein Flackern)
 30. Musiktheorie: Ton-Chips klickbar (einzeln anhören)
 31. Musiktheorie: Mini-Klaviatur (Skalen-/Akkordtöne hervorgehoben, klickbar)
+
+### W11 — Welt-karte: Brücke ausgebaut
+32. Welt-karte: Theme-Sync (RED-Dark → Karte per red:setTheme)
+33. Welt-karte: Orts-Sprung-Chips (Hewlêr/Amed/Silêmanî/… über die Karten-Suche, neuer Brücken-Typ red:suche)

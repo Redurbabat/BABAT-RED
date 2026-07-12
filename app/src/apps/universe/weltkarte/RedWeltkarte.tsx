@@ -33,15 +33,17 @@ export function RedWeltkarte({ showToast }: {
   const basis = `${import.meta.env.BASE_URL}welt-karte/index.html`;
   const src = `${basis}#l=${karteSprache()}`;
 
-  const sendeSprache = useCallback(() => {
+  const sendeAnKarte = useCallback((msg: Record<string, unknown>) => {
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
-    try {
-      win.postMessage({ type: "red:setLang", lang: karteSprache() }, window.location.origin);
-    } catch { /* Frame evtl. noch nicht bereit — Brücke sendet red:ready erneut */ }
+    try { win.postMessage(msg, window.location.origin); }
+    catch { /* Frame evtl. noch nicht bereit — Brücke sendet red:ready erneut */ }
   }, []);
 
-  // Nachrichten der eingebetteten Karte (red:ready) → Ladezustand + Sprach-Sync.
+  const sendeSprache = useCallback(() => sendeAnKarte({ type: "red:setLang", lang: karteSprache() }), [sendeAnKarte]);
+  function springeZu(q: string) { sendeAnKarte({ type: "red:suche", q }); }
+
+  // Nachrichten der eingebetteten Karte (red:ready) → Ladezustand + Sprach-/Theme-Sync.
   useEffect(() => {
     function onMessage(ev: MessageEvent) {
       if (ev.origin !== window.location.origin) return;
@@ -50,11 +52,12 @@ export function RedWeltkarte({ showToast }: {
       if (d.type === "red:ready") {
         setStatus("bereit");
         sendeSprache();
+        sendeAnKarte({ type: "red:setTheme", theme: "dark" });
       }
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [sendeSprache]);
+  }, [sendeSprache, sendeAnKarte]);
 
   // RED-Sprachwechsel live an die Karte spiegeln.
   useEffect(() => {
@@ -100,6 +103,15 @@ export function RedWeltkarte({ showToast }: {
           </a>
         </div>
       </div>
+
+      {status === "bereit" && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
+          <span style={{ fontSize: 11.5, opacity: 0.55 }}>Sprung zu:</span>
+          {["Hewlêr", "Amed", "Silêmanî", "Wan", "Kobanê", "Mahabad", "Zürich"].map((o) => (
+            <button key={o} onClick={() => springeZu(o)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }}>{o}</button>
+          ))}
+        </div>
+      )}
 
       <div style={{
         position: "relative",

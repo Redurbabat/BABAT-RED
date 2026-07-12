@@ -55,6 +55,18 @@
       // Best-effort-Haken: die Welt-Karte hat eine eigene, kohärente dunkle
       // Optik; das Attribut steht für optionale Feinabstimmung bereit.
       document.documentElement.setAttribute("data-red-theme", d.theme);
+    } else if (d.type === "red:suche" && typeof d.q === "string") {
+      // Orts-Sprung: die vorhandene Suche füttern + ersten Treffer wählen.
+      var inp = document.getElementById("searchInput");
+      var res = document.getElementById("searchResults");
+      if (inp) {
+        inp.value = d.q;
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        setTimeout(function () {
+          var first = res && res.querySelector(".result");
+          if (first) first.click();
+        }, 90);
+      }
     } else if (d.type === "red:ping") {
       post("red:pong");
     }
