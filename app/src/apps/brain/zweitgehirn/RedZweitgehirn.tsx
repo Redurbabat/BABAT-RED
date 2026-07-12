@@ -211,6 +211,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
           <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
             {!sucheQ.trim() && <div style={{ opacity: 0.6, fontSize: 13 }}>Tippe oben — RED fusioniert Volltext- und Titel-Relevanz per Reciprocal-Rank-Fusion.</div>}
             {sucheQ.trim() && treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer für „{sucheQ}".</div>}
+            {sucheQ.trim() && treffer.length > 0 && <div style={{ opacity: 0.5, fontSize: 11 }}>{treffer.length} Treffer{sucheOrdner ? ` in ${ORDNER.find((o) => o.id === sucheOrdner)?.name}` : ""}</div>}
             {treffer.map((t) => (
               <div key={t.notiz.id} className="wow-card" style={{ padding: "8px 10px", display: "flex", gap: 8, alignItems: "flex-start" }}>
                 <div style={{ flex: 1, minWidth: 0 }}>

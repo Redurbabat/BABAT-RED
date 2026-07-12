@@ -141,6 +141,11 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
         <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 11) % 12])} style={{ cursor: "pointer" }} title="Halbton tiefer">−½</button>
         <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 1) % 12])} style={{ cursor: "pointer" }} title="Halbton höher">+½</button>
       </div>
+      {modus === "skala" && (skalaId === "dur" || skalaId === "moll") && (
+        <div style={{ fontSize: 11.5, opacity: 0.55, marginTop: 6 }}>
+          Relative {skalaId === "dur" ? "Molltonart" : "Durtonart"}: {relativeTonart(grund, skalaId === "dur")}{skalaId === "dur" ? "-Moll" : "-Dur"}
+        </div>
+      )}
 
       {/* Töne als Chips */}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 12 }} data-e2e="theorie-toene">

@@ -88,3 +88,9 @@ je getestet + committet. Zählung fortlaufend.
 
 ### W19 — Zweitgehirn: Folgefragen
 52. Zweitgehirn: kontextbewusste Folgefragen (↪ nutzt vorige Antwort als Kontext, Vorfrage-Begriffe fürs Retrieval)
+
+### W20 — Quer-Batch
+53. Welt-karte: 🎲 Zufälliger Ort (Sprung)
+54. Sprach-Pakete: Aussprache-Tempo (🐢 langsam / 🐇 normal) für alle TTS
+55. Musiktheorie: relative Tonart anzeigen (unter der Auswahl)
+56. Zweitgehirn: Trefferzahl in der Suche (inkl. Ordner)

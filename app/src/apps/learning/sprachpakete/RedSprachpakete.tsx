@@ -39,6 +39,8 @@ export function RedSprachpakete({ showToast, onNavigate }: {
   const [merk, setMerk] = useState<string[]>([]);
   const [nurGemerkt, setNurGemerkt] = useState(false);
   const [zufall, setZufall] = useState<PaketWort | null>(null);
+  const [langsam, setLangsam] = useState(false);
+  const sprechen = (t: string) => sprich(t, code, langsam ? 0.7 : 1);
   const [sortModus, setSortModus] = useState<"alpha" | "cefr">("cefr");
   const [quiz, setQuiz] = useState<QuizFrage[]>([]);
   const [qIdx, setQIdx] = useState(0);
@@ -166,13 +168,17 @@ export function RedSprachpakete({ showToast, onNavigate }: {
         </div>
 
         {/* Unter-Tabs */}
-        <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap", alignItems: "center" }}>
           {([["woerter", "📖 Wörterbuch"], ["karten", "🃏 Karten"], ["quiz", "🎯 Quiz"], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`], ["stats", "📊 Statistik"]] as const).map(([id, label]) => (
             <button key={id} onClick={() => setUnter(id as Unter)} className="wow-chip"
               style={{ cursor: "pointer", background: unter === id ? `${AKZENT}22` : undefined, fontWeight: unter === id ? 700 : 400 }}>
               {label}
             </button>
           ))}
+          {ttsVerfuegbar() && (
+            <button onClick={() => setLangsam((v) => !v)} className="wow-chip" title="Aussprache-Tempo"
+              style={{ cursor: "pointer", marginLeft: "auto", background: langsam ? `${AKZENT}22` : undefined }}>{langsam ? "🐢 langsam" : "🐇 normal"}</button>
+          )}
         </div>
 
         {/* Wörterbuch */}
@@ -188,7 +194,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                     <div style={{ fontSize: 14 }}><b>{zeig.w}</b> — {zeig.ue.join(", ")}{zeig.cefr ? ` · ${zeig.cefr}` : ""}</div>
                   </div>
                   <button onClick={() => setZufall(zufallWort(paket?.eintraege ?? []))} style={miniBtn} aria-label="Zufallswort" title="Zufalls-Wort">🎲</button>
-                  {ttsVerfuegbar() && <button onClick={() => sprich(zeig.w, code)} style={miniBtn} aria-label="vorlesen">🔊</button>}
+                  {ttsVerfuegbar() && <button onClick={() => sprechen(zeig.w)} style={miniBtn} aria-label="vorlesen">🔊</button>}
                   <button onClick={() => umschaltenMerk(zeig.w)} style={{ ...miniBtn, color: merk.includes(zeig.w) ? "#eab308" : undefined }} aria-label="Merken">{merk.includes(zeig.w) ? "★" : "☆"}</button>
                 </div>
               );
@@ -225,12 +231,12 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                       {e.bsp?.t && (
                         <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>
                           „{e.bsp.t}"{e.bsp.ue && ` — ${e.bsp.ue}`}
-                          {ttsVerfuegbar() && <button onClick={() => sprich(e.bsp!.t, code)} style={{ ...miniBtn, fontSize: 11, marginLeft: 4 }} aria-label="Satz vorlesen">🔊</button>}
+                          {ttsVerfuegbar() && <button onClick={() => sprechen(e.bsp!.t)} style={{ ...miniBtn, fontSize: 11, marginLeft: 4 }} aria-label="Satz vorlesen">🔊</button>}
                         </div>
                       )}
                     </div>
                     {ttsVerfuegbar() && (
-                      <button onClick={() => sprich(e.w, code)} aria-label={`${e.w} vorlesen`} title="Aussprache"
+                      <button onClick={() => sprechen(e.w)} aria-label={`${e.w} vorlesen`} title="Aussprache"
                         style={miniBtn}>🔊</button>
                     )}
                     <button onClick={() => umschaltenMerk(e.w)} aria-label={merk.includes(e.w) ? "Aus Merkliste" : "Merken"} title="Merken"
@@ -276,7 +282,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                 </div>
                 <div style={{ textAlign: "center", marginBottom: 4 }}>
                   <span style={{ fontSize: 30, fontWeight: 800 }}>{quiz[qIdx].prompt}</span>
-                  {quiz[qIdx].sprich && ttsVerfuegbar() && <button onClick={() => sprich(quiz[qIdx].sprich!, code)} style={{ ...miniBtn, fontSize: 18, marginLeft: 8 }} aria-label="vorlesen">🔊</button>}
+                  {quiz[qIdx].sprich && ttsVerfuegbar() && <button onClick={() => sprechen(quiz[qIdx].sprich!)} style={{ ...miniBtn, fontSize: 18, marginLeft: 8 }} aria-label="vorlesen">🔊</button>}
                 </div>
                 <div style={{ fontSize: 12, opacity: 0.55, textAlign: "center", marginBottom: 14 }}>{quizRichtung === "fremdZuDe" ? "Was bedeutet das?" : "Wie heißt das?"}</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
