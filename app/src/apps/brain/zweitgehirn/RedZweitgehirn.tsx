@@ -171,12 +171,14 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                   <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6, marginBottom: 6 }}>QUELLEN</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {erg.quellen.map((q) => (
-                      <div key={q.nr} className="wow-card" style={{ padding: "8px 10px", opacity: q.verwendet ? 1 : 0.55 }}>
+                      <button key={q.nr} onClick={() => fragen(`Was steht in „${q.titel}"?`)} className="wow-card"
+                        style={{ padding: "8px 10px", opacity: q.verwendet ? 1 : 0.55, cursor: "pointer", textAlign: "left", border: "1px solid rgba(255,255,255,0.08)", width: "100%" }}
+                        title="Dazu fragen">
                         <div style={{ fontSize: 13, fontWeight: 600 }}>
                           <span style={{ color: AKZENT }}>[{q.nr}]</span> {q.titel} {q.verwendet && <span style={{ fontSize: 10, color: "#22c55e" }}>✓ zitiert</span>}
                         </div>
                         <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{q.beleg}</div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>

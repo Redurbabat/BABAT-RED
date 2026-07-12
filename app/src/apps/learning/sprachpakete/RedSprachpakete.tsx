@@ -334,7 +334,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
             {gramFuer.length === 0 && <div className="wow-card" style={{ padding: 16, opacity: 0.65 }}>{gramSuche ? "Kein Thema passt." : "Keine Grammatik für diese Sprache."}</div>}
             {gramFuer.map((g) => (
               <div key={g.id} className="wow-card" style={{ padding: 16 }}>
-                <div style={{ fontWeight: 700, marginBottom: 4 }}>{g.titel} <span style={{ fontSize: 11, opacity: 0.5 }}>{g.cefr}</span></div>
+                <div style={{ fontWeight: 700, marginBottom: 4 }}>{g.titel} <span style={{ fontSize: 11, opacity: 0.5 }}>{g.cefr}</span>{g.kategorie && <span style={{ fontSize: 10, opacity: 0.4, marginLeft: 6 }}>· {g.kategorie}</span>}</div>
                 <div style={{ fontSize: 13.5, opacity: 0.85, whiteSpace: "pre-wrap" }}>{g.md}</div>
                 {g.tabellen.map((tab, ti) => (
                   <div key={ti} style={{ overflowX: "auto", marginTop: 10 }}>

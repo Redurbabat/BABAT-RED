@@ -110,3 +110,8 @@ je getestet + committet. Zählung fortlaufend.
 62. Welt-karte: Kulturstätten-Sprünge (Göbekli Tepe, Lalisch, Bisotun, Shanidar, Halabdscha)
 63. Musiktheorie: Skalen-Charakter-Anzeige (hell/dunkel/modal …)
 64. Sprach-Pakete: Wort-Zähler im Wörterbuch (X von Y)
+
+### W25 — Quellen, Frequenz, Kategorie
+65. Zweitgehirn: Quellen-Karten klickbar (→ dazu fragen)
+66. Musiktheorie: Grundton-Frequenz-Anzeige (≈ Hz)
+67. Sprach-Pakete: Grammatik-Kategorie-Chip

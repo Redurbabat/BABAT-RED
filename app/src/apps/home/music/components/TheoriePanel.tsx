@@ -157,6 +157,8 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
         </div>
       )}
 
+      <div style={{ fontSize: 11, opacity: 0.5, marginTop: 4 }}>Grundton {grund}4 ≈ {noteZuFreq(grund, 4).toFixed(1)} Hz</div>
+
       {/* Töne als Chips */}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 12 }} data-e2e="theorie-toene">
         {toene.map((t, i) => (
