@@ -162,3 +162,9 @@ je getestet + committet. Zählung fortlaufend.
 90. Welt-karte: zwei weitere Ebenen (Autonome Region KRI · Wolken standardmässig an)
 91. Musiktheorie: Tonanzahl der Skala neben dem Charakter-Namen
 92. Zweitgehirn: 🎲 Zufallsfrage aus deinen Notizen-Vorschlägen
+
+### W37 — Karten-Suche, Taktart, Karten-Tastatur, Töne kopieren
+93. Welt-karte: Freitext-Suchfeld (Enter → Ortssprung über die Brücke)
+94. Metronom: wählbare Taktart 2/3/4/6 (Akzent auf der 1, dynamische Taktanzeige) + Vitest
+95. Sprach-Karten: Tastatursteuerung (Leertaste umdrehen · → weiter · Enter „Kann ich")
+96. Musiktheorie: aktuelle Skala/Akkord-Töne in die Zwischenablage kopieren

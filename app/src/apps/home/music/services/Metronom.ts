@@ -8,7 +8,8 @@
 export interface MetronomStatus {
   laeuft: boolean;
   bpm: number;
-  schlag: number; // 0..3 (für die UI-Anzeige)
+  schlag: number;  // 0..(taktart-1) für die UI-Anzeige
+  taktart: number; // Schläge pro Takt (Akzent auf der 1) — 2/3/4/6
 }
 
 type Listener = (s: MetronomStatus) => void;
@@ -17,7 +18,7 @@ let ctx: AudioContext | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 let naechsterSchlagZeit = 0; // AudioContext-Zeit
 let schlagNr = 0;
-let status: MetronomStatus = { laeuft: false, bpm: 100, schlag: 0 };
+let status: MetronomStatus = { laeuft: false, bpm: 100, schlag: 0, taktart: 4 };
 const listeners = new Set<Listener>();
 /** Beat-Zeitstempel (performance.now, letzte 16) — fürs Tap-Spiel. */
 const beatZeiten: number[] = [];
@@ -55,14 +56,15 @@ function klick(zeit: number, akzent: boolean) {
 function plane() {
   if (!ctx) return;
   const proSchlag = 60 / status.bpm;
+  const takt = status.taktart;
   while (naechsterSchlagZeit < ctx.currentTime + 0.2) {
-    const akzent = schlagNr % 4 === 0;
+    const akzent = schlagNr % takt === 0;
     klick(naechsterSchlagZeit, akzent);
     // performance.now-Zeitstempel des Schlags (fürs Tap-Spiel)
     const deltaMs = (naechsterSchlagZeit - ctx.currentTime) * 1000;
     beatZeiten.push(performance.now() + deltaMs);
     if (beatZeiten.length > 16) beatZeiten.shift();
-    const nr = schlagNr % 4;
+    const nr = schlagNr % takt;
     const anzeige = setTimeout(() => { status = { ...status, schlag: nr }; melde(); }, Math.max(0, deltaMs));
     void anzeige;
     schlagNr++;
@@ -91,6 +93,14 @@ export function metronomStopp() {
 
 export function metronomBpm(bpm: number) {
   status = { ...status, bpm: klemmBpm(bpm) };
+  melde();
+}
+
+/** Taktart setzen (Schläge pro Takt, 2–12). Der laufende Zähler wird neu ausgerichtet. */
+export function metronomTaktart(n: number) {
+  const takt = Math.max(2, Math.min(12, Math.round(n)));
+  schlagNr = 0; // die nächste 1 fällt auf den Akzent
+  status = { ...status, taktart: takt, schlag: 0 };
   melde();
 }
 

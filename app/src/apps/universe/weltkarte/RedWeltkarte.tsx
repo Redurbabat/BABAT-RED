@@ -29,6 +29,7 @@ export function RedWeltkarte({ showToast }: {
   const [status, setStatus] = useState<"laden" | "bereit" | "fehler">("laden");
   const [neuLaden, setNeuLaden] = useState(0);
   const [layerAn, setLayerAn] = useState<Record<string, boolean>>({ clouds: true });
+  const [suchtext, setSuchtext] = useState("");
 
   // Basis-Pfad respektiert vite `base` (/react/) → /react/welt-karte/index.html.
   const basis = `${import.meta.env.BASE_URL}welt-karte/index.html`;
@@ -108,6 +109,14 @@ export function RedWeltkarte({ showToast }: {
 
       {status === "bereit" && (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
+          <form onSubmit={(e) => { e.preventDefault(); const q = suchtext.trim(); if (q) springeZu(q); }}
+            style={{ display: "flex", gap: 6, flex: "1 1 240px", minWidth: 0 }}>
+            <input value={suchtext} onChange={(e) => setSuchtext(e.target.value)}
+              placeholder="Ort suchen (z. B. Diyarbakır, Erbil, Rojava) …" aria-label="Ort auf der Karte suchen"
+              style={{ flex: 1, minWidth: 0, fontSize: 12.5, padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.05)", color: "inherit" }} />
+            <button type="submit" className="wow-btn" style={{ fontSize: 12, padding: "6px 12px" }}>🔍</button>
+          </form>
+          <span style={{ fontSize: 11.5, opacity: 0.55, width: "100%" }} />
           <span style={{ fontSize: 11.5, opacity: 0.55 }}>Sprung zu:</span>
           {["Hewlêr", "Amed", "Silêmanî", "Wan", "Kobanê", "Mahabad", "Zürich"].map((o) => (
             <button key={o} onClick={() => springeZu(o)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }}>{o}</button>

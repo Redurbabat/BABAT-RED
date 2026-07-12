@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { tapTempo, tapGenauigkeit } from "../Metronom";
+import { tapTempo, tapGenauigkeit, metronomTaktart, metronomStatus } from "../Metronom";
 
 describe("tapTempo", () => {
   it("gleichmäßige Taps alle 500 ms → 120 BPM", () => {
@@ -24,5 +24,19 @@ describe("tapGenauigkeit", () => {
   });
   it("ohne Beats → null", () => {
     expect(tapGenauigkeit(100, [])).toBeNull();
+  });
+});
+
+describe("metronomTaktart", () => {
+  it("setzt die Taktart und den Schlagzähler zurück", () => {
+    metronomTaktart(3);
+    expect(metronomStatus().taktart).toBe(3);
+    expect(metronomStatus().schlag).toBe(0);
+  });
+  it("klemmt auf 2–12 Schläge", () => {
+    metronomTaktart(1);
+    expect(metronomStatus().taktart).toBe(2);
+    metronomTaktart(99);
+    expect(metronomStatus().taktart).toBe(12);
   });
 });

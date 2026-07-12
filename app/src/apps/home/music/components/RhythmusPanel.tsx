@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  metronomSubscribe, metronomStart, metronomStopp, metronomBpm, tapTempo, tapGenauigkeit, letzteBeatZeiten,
+  metronomSubscribe, metronomStart, metronomStopp, metronomBpm, metronomTaktart, tapTempo, tapGenauigkeit, letzteBeatZeiten,
   type MetronomStatus,
 } from "../services/Metronom";
 
@@ -50,12 +50,21 @@ export function RhythmusPanel({ akzent }: { akzent: string }) {
           <b data-e2e="metronom-bpm">{m?.bpm ?? 100} BPM</b>
         </label>
         <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={tap} title="Tempo klopfen (min. 3×)">👆 Tap-Tempo</button>
+        <span style={{ display: "flex", gap: 4, alignItems: "center", fontSize: 11 }}>
+          <span style={{ opacity: 0.55 }}>Takt:</span>
+          {[2, 3, 4, 6].map((t) => (
+            <button key={t} className="wow-chip" data-e2e={`taktart-${t}`} onClick={() => metronomTaktart(t)}
+              style={{ cursor: "pointer", fontSize: 10.5, padding: "3px 7px", background: (m?.taktart ?? 4) === t ? `${akzent}33` : undefined, fontWeight: (m?.taktart ?? 4) === t ? 700 : 400 }}>
+              {t}/4
+            </button>
+          ))}
+        </span>
         {m?.laeuft && (
           <span style={{ display: "flex", gap: 4 }} aria-label="Taktanzeige">
-            {[0, 1, 2, 3].map((i) => (
+            {Array.from({ length: m.taktart }, (_, i) => (
               <span key={i} style={{
                 width: 10, height: 10, borderRadius: "50%",
-                background: m.schlag === i ? akzent : "rgba(255,255,255,.15)",
+                background: m.schlag === i ? (i === 0 ? "#eab308" : akzent) : "rgba(255,255,255,.15)",
               }} />
             ))}
           </span>

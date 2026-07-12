@@ -95,7 +95,7 @@ const SKALA_CHARAKTER: Record<string, string> = {
   blues: "rau, ausdrucksstark", chromatisch: "alle 12 Töne",
 };
 
-export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string) => void }) {
+export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast: (m: string) => void }) {
   const [modus, setModus] = useState<"skala" | "akkord">("skala");
   const [grund, setGrund] = useState<Note>("C");
   const [skalaId, setSkalaId] = useState("dur");
@@ -181,6 +181,8 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
         <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 1) % 12])} style={{ cursor: "pointer" }} title="Halbton höher">+½</button>
         <button className="wow-chip" onClick={() => setDrone((d) => !d)} title="Dauerton (Drone)"
           style={{ cursor: "pointer", background: drone ? `${akzent}33` : undefined }}>{drone ? "🔊 Drone an" : "🔈 Drone"}</button>
+        <button className="wow-chip" onClick={() => { navigator.clipboard?.writeText(`${grund} ${modus === "skala" ? SKALEN.find((s) => s.id === skalaId)?.name : AKKORDE.find((a) => a.id === akkordId)?.name}: ${toene.join(" – ")}`); showToast("Töne kopiert"); }}
+          style={{ cursor: "pointer" }} title="Töne in die Zwischenablage">📋 Töne</button>
       </div>
       {modus === "skala" && SKALA_CHARAKTER[skalaId] && (
         <div style={{ fontSize: 11.5, opacity: 0.55, marginTop: 6 }}>

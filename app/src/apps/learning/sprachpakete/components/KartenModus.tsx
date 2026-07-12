@@ -25,6 +25,22 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
     sprich(gemischt[idx % gemischt.length].w, code);
   }, [idx, autoTts, vorne, gemischt, code]);
 
+  // Tastatursteuerung: Leertaste = umdrehen, → = weiter, Enter = „Kann ich".
+  // Vor dem Early-Return, damit die Hook-Reihenfolge stabil bleibt (rules-of-hooks).
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (gemischt.length === 0) return;
+      const t = e.target as HTMLElement | null;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      const aktuelle = gemischt[idx % gemischt.length];
+      if (e.key === " ") { e.preventDefault(); setOffen((o) => !o); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); setOffen(false); setIdx((i) => (i + 1) % gemischt.length); }
+      else if (e.key === "Enter") { e.preventDefault(); setGelernt(markiereGelernt(code, aktuelle.w)); setOffen(false); setIdx((i) => (i + 1) % gemischt.length); }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [gemischt, idx, code]);
+
   if (gemischt.length === 0) {
     return <div className="wow-card" style={{ padding: 16, opacity: 0.7 }}>Keine Wörter für Karten — merke dir welche oder wähle eine andere Sprache.</div>;
   }
