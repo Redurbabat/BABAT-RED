@@ -24,6 +24,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 111. Welt-karte: Grafikqualität Niedrig/Mittel/Hoch (qualitySelect)
 112. Welt-karte: zwei weitere Ebenen (Städte · Grenzen)
 
+### W40 — Musik: Theorie- & Metronom-Ausbau
+113. Musiktheorie: 6 weitere Skalen (Lokrisch, Harmonisch Dur, Ungarisch Moll, Doppelt-harmonisch, Neapolitanisch Moll, Ganzton) mit Charakter
+114. Musiktheorie: 7 weitere Akkorde (Powerchord 5, 6, m6, add9, 9, maj9, 7sus4)
+115. Musiktheorie: 🔎 Akkord-Finder — Töne anklicken → erkannter Akkord (`erkenneAkkord` + `transponiere`) + 7 Vitests
+116. Metronom: Unterteilung Viertel/Achtel/Triole/Sechzehntel (Zwischen-Klicks) + Vitest
+117. Metronom: italienische Tempo-Bezeichnung (Largo…Prestissimo) + ±5-BPM-Knöpfe + Vitest
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

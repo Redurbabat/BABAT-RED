@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  metronomSubscribe, metronomStart, metronomStopp, metronomBpm, metronomTaktart, tapTempo, tapGenauigkeit, letzteBeatZeiten,
-  type MetronomStatus,
+  metronomSubscribe, metronomStart, metronomStopp, metronomBpm, metronomTaktart, metronomUnterteilung,
+  tapTempo, tapGenauigkeit, letzteBeatZeiten, tempoName, type MetronomStatus,
 } from "../services/Metronom";
+
+const UNTERTEILUNGEN: [number, string, string][] = [[1, "♩", "Viertel"], [2, "♫", "Achtel"], [3, "³", "Triole"], [4, "♬", "Sechzehntel"]];
 
 /* ============================================================
  * 🥁 Rhythmus-Werkzeuge (MEGA-500 K12 #283 · K19 #453/#454):
@@ -44,11 +46,14 @@ export function RhythmusPanel({ akzent }: { akzent: string }) {
           onClick={() => (m?.laeuft ? metronomStopp() : metronomStart())}>
           {m?.laeuft ? "⏹ Stopp" : "▶ Start"}
         </button>
+        <button className="wow-chip" style={{ fontSize: 12, padding: "3px 8px" }} title="−5 BPM" onClick={() => metronomBpm((m?.bpm ?? 100) - 5)}>−</button>
         <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5 }}>
           <input type="range" min={40} max={220} value={m?.bpm ?? 100} style={{ width: 110 }} aria-label="BPM"
             onChange={(e) => metronomBpm(Number(e.target.value))} />
           <b data-e2e="metronom-bpm">{m?.bpm ?? 100} BPM</b>
+          <span style={{ opacity: 0.55, fontStyle: "italic" }}>{tempoName(m?.bpm ?? 100)}</span>
         </label>
+        <button className="wow-chip" style={{ fontSize: 12, padding: "3px 8px" }} title="+5 BPM" onClick={() => metronomBpm((m?.bpm ?? 100) + 5)}>+</button>
         <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={tap} title="Tempo klopfen (min. 3×)">👆 Tap-Tempo</button>
         <span style={{ display: "flex", gap: 4, alignItems: "center", fontSize: 11 }}>
           <span style={{ opacity: 0.55 }}>Takt:</span>
@@ -69,6 +74,15 @@ export function RhythmusPanel({ akzent }: { akzent: string }) {
             ))}
           </span>
         )}
+      </div>
+      <div style={{ display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap", marginTop: 8, fontSize: 11 }}>
+        <span style={{ opacity: 0.55 }}>Unterteilung:</span>
+        {UNTERTEILUNGEN.map(([n, sym, titel]) => (
+          <button key={n} className="wow-chip" data-e2e={`unterteilung-${n}`} title={titel} onClick={() => metronomUnterteilung(n)}
+            style={{ cursor: "pointer", fontSize: 12, padding: "3px 9px", background: (m?.unterteilung ?? 1) === n ? `${akzent}33` : undefined, fontWeight: (m?.unterteilung ?? 1) === n ? 700 : 400 }}>
+            {sym}
+          </button>
+        ))}
       </div>
       {m?.laeuft && (
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 10 }}>

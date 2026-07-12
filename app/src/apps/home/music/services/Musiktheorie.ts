@@ -21,6 +21,12 @@ export const SKALEN: Skala[] = [
   { id: "mixolydisch", name: "Mixolydisch", schritte: [0, 2, 4, 5, 7, 9, 10] },
   { id: "pentatonik-dur", name: "Pentatonik Dur", schritte: [0, 2, 4, 7, 9] },
   { id: "pentatonik-moll", name: "Pentatonik Moll", schritte: [0, 3, 5, 7, 10] },
+  { id: "lokrisch", name: "Lokrisch", schritte: [0, 1, 3, 5, 6, 8, 10] },
+  { id: "harmonisch-dur", name: "Harmonisch Dur", schritte: [0, 2, 4, 5, 7, 8, 11] },
+  { id: "ungarisch-moll", name: "Ungarisch Moll (Zigeuner)", schritte: [0, 2, 3, 6, 7, 8, 11] },
+  { id: "doppelt-harmonisch", name: "Doppelt Harmonisch (arabisch)", schritte: [0, 1, 4, 5, 7, 8, 11] },
+  { id: "neapolitanisch-moll", name: "Neapolitanisch Moll", schritte: [0, 1, 3, 5, 7, 8, 11] },
+  { id: "ganzton", name: "Ganzton", schritte: [0, 2, 4, 6, 8, 10] },
   { id: "blues", name: "Blues", schritte: [0, 3, 5, 6, 7, 10] },
   { id: "chromatisch", name: "Chromatisch", schritte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
 ];
@@ -38,6 +44,13 @@ export const AKKORDE: Akkord[] = [
   { id: "dom7", name: "Dominant 7", kurz: "7", schritte: [0, 4, 7, 10] },
   { id: "min7b5", name: "Halbvermindert", kurz: "m7♭5", schritte: [0, 3, 6, 10] },
   { id: "dim7", name: "Vermindert 7", kurz: "dim7", schritte: [0, 3, 6, 9] },
+  { id: "power", name: "Powerchord (5)", kurz: "5", schritte: [0, 7] },
+  { id: "dur6", name: "Sixte (6)", kurz: "6", schritte: [0, 4, 7, 9] },
+  { id: "moll6", name: "Moll 6", kurz: "m6", schritte: [0, 3, 7, 9] },
+  { id: "add9", name: "Add 9", kurz: "add9", schritte: [0, 4, 7, 14] },
+  { id: "dom9", name: "Dominant 9", kurz: "9", schritte: [0, 4, 7, 10, 14] },
+  { id: "maj9", name: "Major 9", kurz: "maj9", schritte: [0, 4, 7, 11, 14] },
+  { id: "dom7sus4", name: "7 Sus4", kurz: "7sus4", schritte: [0, 5, 7, 10] },
 ];
 
 /** Quintenzirkel (im Uhrzeigersinn, Dur-Tonarten). */
@@ -90,6 +103,35 @@ export function umkehrungen(toene: Note[]): Note[][] {
 export function intervallAb(grundton: string, note: string): string {
   const ht = ((noteIndex(note) - noteIndex(grundton)) % 12 + 12) % 12;
   return INTERVALLE.find((iv) => iv.halbton === ht)?.kurz ?? "";
+}
+
+/** Transponiert eine Notenfolge um `halbtoene` (auf-/abwärts, wrappt im Oktavraum). */
+export function transponiere(toene: Note[], halbtoene: number): Note[] {
+  return toene.map((t) => NOTEN[((noteIndex(t) + halbtoene) % 12 + 12) % 12]);
+}
+
+/** Halbton-Klassen einer Notenmenge relativ zu einem Grundton (sortiert, dedupliziert). */
+function klassenAb(grund: number, noten: number[]): number[] {
+  return [...new Set(noten.map((n) => ((n - grund) % 12 + 12) % 12))].sort((a, b) => a - b);
+}
+
+/**
+ * Akkord-Erkennung: welche Akkorde passen zu einer gespielten Notenmenge?
+ * Probiert jeden Ton als möglichen Grundton und vergleicht die Intervall-Klassen
+ * mit den bekannten Akkordtypen. Reine Funktion, deterministisch (testbar).
+ */
+export function erkenneAkkord(noten: string[]): { grund: Note; name: string; kurz: string }[] {
+  const idxe = [...new Set(noten.map(noteIndex))];
+  if (idxe.length < 2) return [];
+  const treffer: { grund: Note; name: string; kurz: string }[] = [];
+  for (const grund of idxe) {
+    const klassen = klassenAb(grund, idxe).join(",");
+    for (const a of AKKORDE) {
+      const soll = [...new Set(a.schritte.map((x) => x % 12))].sort((x, y) => x - y).join(",");
+      if (soll === klassen) treffer.push({ grund: NOTEN[grund], name: a.name, kurz: NOTEN[grund] + a.kurz });
+    }
+  }
+  return treffer;
 }
 
 export interface Progression { id: string; name: string; stufen: number[] }

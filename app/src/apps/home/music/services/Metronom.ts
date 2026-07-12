@@ -8,8 +8,14 @@
 export interface MetronomStatus {
   laeuft: boolean;
   bpm: number;
-  schlag: number;  // 0..(taktart-1) für die UI-Anzeige
-  taktart: number; // Schläge pro Takt (Akzent auf der 1) — 2/3/4/6
+  schlag: number;       // 0..(taktart-1) für die UI-Anzeige
+  taktart: number;      // Schläge pro Takt (Akzent auf der 1) — 2/3/4/6
+  unterteilung: number; // Klicks pro Schlag: 1=Viertel, 2=Achtel, 3=Triole, 4=Sechzehntel
+}
+
+/** Anzahl Sub-Klicks je Schlag, klemmt auf 1–4. */
+export function klemmUnterteilung(n: number): number {
+  return Math.max(1, Math.min(4, Math.round(n)));
 }
 
 type Listener = (s: MetronomStatus) => void;
@@ -18,7 +24,7 @@ let ctx: AudioContext | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 let naechsterSchlagZeit = 0; // AudioContext-Zeit
 let schlagNr = 0;
-let status: MetronomStatus = { laeuft: false, bpm: 100, schlag: 0, taktart: 4 };
+let status: MetronomStatus = { laeuft: false, bpm: 100, schlag: 0, taktart: 4, unterteilung: 1 };
 const listeners = new Set<Listener>();
 /** Beat-Zeitstempel (performance.now, letzte 16) — fürs Tap-Spiel. */
 const beatZeiten: number[] = [];
@@ -52,14 +58,34 @@ function klick(zeit: number, akzent: boolean) {
   osc.stop(zeit + 0.06);
 }
 
+/** Leiser, höher liegender Zwischen-Klick für Unterteilungen (Achtel/Triolen …). */
+function subKlick(zeit: number) {
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.frequency.value = 2000;
+  gain.gain.setValueAtTime(0.14, zeit);
+  gain.gain.exponentialRampToValueAtTime(0.001, zeit + 0.03);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(zeit);
+  osc.stop(zeit + 0.04);
+}
+
 /** Lookahead-Scheduler (klassisches Web-Audio-Muster): plant 0,2 s voraus. */
 function plane() {
   if (!ctx) return;
   const proSchlag = 60 / status.bpm;
   const takt = status.taktart;
+  const unter = status.unterteilung;
   while (naechsterSchlagZeit < ctx.currentTime + 0.2) {
     const akzent = schlagNr % takt === 0;
     klick(naechsterSchlagZeit, akzent);
+    // Zwischen-Klicks (Achtel/Triolen/Sechzehntel) — leiser, kein Akzent.
+    for (let u = 1; u < unter; u++) {
+      const subZeit = naechsterSchlagZeit + (proSchlag * u) / unter;
+      if (subZeit < ctx.currentTime + 0.2) subKlick(subZeit);
+    }
     // performance.now-Zeitstempel des Schlags (fürs Tap-Spiel)
     const deltaMs = (naechsterSchlagZeit - ctx.currentTime) * 1000;
     beatZeiten.push(performance.now() + deltaMs);
@@ -104,8 +130,25 @@ export function metronomTaktart(n: number) {
   melde();
 }
 
+/** Unterteilung setzen (1=Viertel, 2=Achtel, 3=Triole, 4=Sechzehntel). */
+export function metronomUnterteilung(n: number) {
+  status = { ...status, unterteilung: klemmUnterteilung(n) };
+  melde();
+}
+
 function klemmBpm(bpm: number): number {
   return Math.max(40, Math.min(220, Math.round(bpm)));
+}
+
+/** Italienische Tempo-Bezeichnung zu einem BPM-Wert (reine Funktion, testbar). */
+export function tempoName(bpm: number): string {
+  if (bpm < 60) return "Largo";
+  if (bpm < 76) return "Adagio";
+  if (bpm < 108) return "Andante";
+  if (bpm < 120) return "Moderato";
+  if (bpm < 168) return "Allegro";
+  if (bpm < 200) return "Presto";
+  return "Prestissimo";
 }
 
 /** Tap-Tempo (reine Funktion, testbar): Zeitstempel (ms) → BPM oder null. */

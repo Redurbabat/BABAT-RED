@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   NOTEN, SKALEN, AKKORDE, QUINTENZIRKEL, toeneAus, noteZuFreq, noteIndex, diatonischeAkkorde,
-  relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, umkehrungen, intervallAb, type Note,
+  relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, umkehrungen, intervallAb, erkenneAkkord, transponiere, type Note,
 } from "../services/Musiktheorie";
 
 /* ============================================================
@@ -93,6 +93,9 @@ const SKALA_CHARAKTER: Record<string, string> = {
   lydisch: "schwebend, träumerisch", mixolydisch: "bluesig, dominantisch",
   "pentatonik-dur": "offen, volkstümlich", "pentatonik-moll": "bluesig, rockig",
   blues: "rau, ausdrucksstark", chromatisch: "alle 12 Töne",
+  lokrisch: "instabil, düster", "harmonisch-dur": "feierlich, exotisch",
+  "ungarisch-moll": "ungarisch, dramatisch", "doppelt-harmonisch": "orientalisch, mystisch",
+  "neapolitanisch-moll": "spanisch-klassisch, gespannt", ganzton: "schwebend, traumhaft (Debussy)",
 };
 
 export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast: (m: string) => void }) {
@@ -105,6 +108,8 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
   const [earOptionen, setEarOptionen] = useState<number[]>([]);
   const [drone, setDrone] = useState(false);
   const [arpeggio, setArpeggio] = useState(false);
+  const [finder, setFinder] = useState<Note[]>([]);
+  const finderTreffer = useMemo(() => erkenneAkkord(finder), [finder]);
 
   useEffect(() => {
     if (drone) droneStart(noteZuFreq(grund, 3));
@@ -281,6 +286,32 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
             );
           })}
         </svg>
+      </div>
+
+      {/* Akkord-Finder — Töne anklicken, Akkord erkennen (nutzt erkenneAkkord) */}
+      <div style={{ marginTop: 16 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6 }}>🔎 AKKORD-FINDER</div>
+          <div style={{ display: "flex", gap: 4 }}>
+            {finder.length > 0 && <button className="wow-chip" onClick={() => spiele(finder, arpeggio)} style={{ cursor: "pointer", fontSize: 11 }}>▶ Anhören</button>}
+            {finder.length > 0 && <button className="wow-chip" onClick={() => setFinder((f) => transponiere(f, 1))} style={{ cursor: "pointer", fontSize: 11 }} title="Auswahl einen Halbton höher">+½</button>}
+            {finder.length > 0 && <button className="wow-chip" onClick={() => setFinder([])} style={{ cursor: "pointer", fontSize: 11 }}>✕ Leeren</button>}
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }} data-e2e="akkord-finder">
+          {NOTEN.map((n) => {
+            const an = finder.includes(n);
+            return (
+              <button key={n} onClick={() => setFinder((f) => an ? f.filter((x) => x !== n) : [...f, n])} className="wow-chip"
+                style={{ cursor: "pointer", fontSize: 12, minWidth: 30, background: an ? `${akzent}44` : undefined, fontWeight: an ? 700 : 400 }}>{n}</button>
+            );
+          })}
+        </div>
+        <div style={{ fontSize: 12.5, marginTop: 8, minHeight: 20 }}>
+          {finder.length < 2 ? <span style={{ opacity: 0.5 }}>Wähle mindestens 2 Töne …</span>
+            : finderTreffer.length === 0 ? <span style={{ opacity: 0.6 }}>Kein bekannter Akkord — {finder.join(" ")}</span>
+            : <span>Passt zu: {finderTreffer.map((t) => <b key={t.kurz} style={{ marginRight: 8, color: akzent }}>{t.kurz}</b>)}</span>}
+        </div>
       </div>
 
       {/* Gehörbildung — Intervalle raten */}

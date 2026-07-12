@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { tapTempo, tapGenauigkeit, metronomTaktart, metronomStatus } from "../Metronom";
+import { tapTempo, tapGenauigkeit, metronomTaktart, metronomUnterteilung, klemmUnterteilung, tempoName, metronomStatus } from "../Metronom";
 
 describe("tapTempo", () => {
   it("gleichmäßige Taps alle 500 ms → 120 BPM", () => {
@@ -38,5 +38,27 @@ describe("metronomTaktart", () => {
     expect(metronomStatus().taktart).toBe(2);
     metronomTaktart(99);
     expect(metronomStatus().taktart).toBe(12);
+  });
+});
+
+describe("metronomUnterteilung", () => {
+  it("klemmUnterteilung auf 1–4", () => {
+    expect(klemmUnterteilung(0)).toBe(1);
+    expect(klemmUnterteilung(3)).toBe(3);
+    expect(klemmUnterteilung(9)).toBe(4);
+  });
+  it("setzt den Status", () => {
+    metronomUnterteilung(2);
+    expect(metronomStatus().unterteilung).toBe(2);
+  });
+});
+
+describe("tempoName", () => {
+  it("ordnet BPM den italienischen Bezeichnungen zu", () => {
+    expect(tempoName(50)).toBe("Largo");
+    expect(tempoName(90)).toBe("Andante");
+    expect(tempoName(140)).toBe("Allegro");
+    expect(tempoName(180)).toBe("Presto");
+    expect(tempoName(210)).toBe("Prestissimo");
   });
 });

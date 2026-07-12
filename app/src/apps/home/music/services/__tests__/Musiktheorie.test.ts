@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, erkenneAkkord } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -116,5 +116,34 @@ describe("naechsteSaite (Instrumenten-Stimmung)", () => {
   });
   it("leicht zu tief → negative Cent (höher stimmen)", () => {
     expect(naechsteSaite(noteZuFreq("A", 2) - 3, gitarre).cents).toBeLessThan(0);
+  });
+});
+
+describe("transponiere", () => {
+  it("C-Dur +2 Halbtöne → D-Dur", () => {
+    expect(transponiere(["C", "E", "G"], 2)).toEqual(["D", "F#", "A"]);
+  });
+  it("wrappt im Oktavraum (B +1 → C)", () => {
+    expect(transponiere(["B"], 1)).toEqual(["C"]);
+  });
+  it("abwärts (C −1 → B)", () => {
+    expect(transponiere(["C"], -1)).toEqual(["B"]);
+  });
+});
+
+describe("erkenneAkkord", () => {
+  it("C E G → C-Dur (unter den Treffern)", () => {
+    const t = erkenneAkkord(["C", "E", "G"]);
+    expect(t.some((x) => x.kurz === "C" && x.name === "Dur")).toBe(true);
+  });
+  it("A C E → A-Moll", () => {
+    const t = erkenneAkkord(["A", "C", "E"]);
+    expect(t.some((x) => x.kurz === "Am")).toBe(true);
+  });
+  it("reihenfolge-unabhängig (G C E → C-Dur)", () => {
+    expect(erkenneAkkord(["G", "C", "E"]).some((x) => x.kurz === "C")).toBe(true);
+  });
+  it("nur ein Ton → kein Treffer", () => {
+    expect(erkenneAkkord(["C"])).toEqual([]);
   });
 });
