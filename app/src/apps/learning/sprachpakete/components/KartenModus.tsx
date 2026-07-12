@@ -33,6 +33,9 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
     <div className="wow-card" style={{ padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
         <span style={{ fontSize: 12, opacity: 0.6 }}>Karte {(idx % gemischt.length) + 1} / {gemischt.length} · ✓ {gelernt} gelernt</span>
+        <div style={{ flex: 1, minWidth: 60, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.08)", overflow: "hidden", maxWidth: 120 }}>
+          <div style={{ width: `${Math.min(100, (gelernt / Math.max(1, woerter.length)) * 100)}%`, height: "100%", background: akzent }} />
+        </div>
         <div style={{ display: "flex", gap: 6 }}>
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setVorne((v) => (v === "fremd" ? "de" : "fremd"))}>↔ {vorne === "fremd" ? "Fremd" : "Deutsch"} vorn</button>
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => { setSeed((s) => s + 1); setIdx(0); setOffen(false); }}>🔀 Mischen</button>

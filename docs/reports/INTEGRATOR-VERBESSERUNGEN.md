@@ -115,3 +115,8 @@ je getestet + committet. Zählung fortlaufend.
 65. Zweitgehirn: Quellen-Karten klickbar (→ dazu fragen)
 66. Musiktheorie: Grundton-Frequenz-Anzeige (≈ Hz)
 67. Sprach-Pakete: Grammatik-Kategorie-Chip
+
+### W26 — Drone, Karten-Balken, Antwort-Kennzahlen
+68. Musiktheorie: Dauerton (Drone) für den Grundton — kontinuierlicher Referenzton
+69. Sprach-Pakete: Karten-Fortschrittsbalken (gelernt/gesamt)
+70. Zweitgehirn: Antwort-Kennzahlen (Wörter · Quellen)

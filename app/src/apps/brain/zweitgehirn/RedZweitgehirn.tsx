@@ -148,6 +148,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                 <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 999, background: `${MODUS_META[erg.modus].farbe}22`, color: MODUS_META[erg.modus].farbe }}>
                   {MODUS_META[erg.modus].label}
                 </span>
+                {erg.modus !== "keine-evidenz" && <span style={{ fontSize: 10, opacity: 0.4 }}>{erg.antwort.trim().split(/\s+/).filter(Boolean).length} Wörter · {erg.quellen.filter((x) => x.verwendet).length} Quellen</span>}
                 {erg.modus !== "keine-evidenz" && (
                   <>
                     <button onClick={() => { navigator.clipboard?.writeText(erg.antwort); showToast("Antwort kopiert"); }} className="wow-chip" style={{ cursor: "pointer" }}>📋 Kopieren</button>

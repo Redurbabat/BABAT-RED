@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   NOTEN, SKALEN, AKKORDE, QUINTENZIRKEL, toeneAus, noteZuFreq, noteIndex, diatonischeAkkorde,
   relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, umkehrungen, intervallAb, type Note,
@@ -64,6 +64,25 @@ function spieleFreqFolge(freqs: number[], proTon = 0.7) {
   });
 }
 
+// Dauerton (Drone) — kontinuierlicher Referenzton zum Üben.
+let droneOsc: OscillatorNode | null = null;
+let droneGain: GainNode | null = null;
+function droneStop() {
+  if (droneOsc) { try { droneOsc.stop(); } catch { /* schon gestoppt */ } droneOsc.disconnect(); droneOsc = null; }
+  if (droneGain) { droneGain.disconnect(); droneGain = null; }
+}
+function droneStart(freq: number) {
+  droneStop();
+  ctx = ctx ?? new AudioContext();
+  droneOsc = ctx.createOscillator();
+  droneGain = ctx.createGain();
+  droneOsc.type = "sine";
+  droneOsc.frequency.value = freq;
+  droneGain.gain.value = 0.12;
+  droneOsc.connect(droneGain); droneGain.connect(ctx.destination);
+  droneOsc.start();
+}
+
 // Gehörbildung: Intervalle zum Raten (ohne Prime, mit Oktave).
 const EAR_INTERVALLE = INTERVALLE.filter((iv) => iv.halbton > 0);
 
@@ -84,6 +103,13 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
   const [earHalbton, setEarHalbton] = useState<number | null>(null);
   const [earGewaehlt, setEarGewaehlt] = useState<number | null>(null);
   const [earOptionen, setEarOptionen] = useState<number[]>([]);
+  const [drone, setDrone] = useState(false);
+
+  useEffect(() => {
+    if (drone) droneStart(noteZuFreq(grund, 3));
+    else droneStop();
+  }, [drone, grund]);
+  useEffect(() => droneStop, []); // Aufräumen beim Verlassen
 
   function relativeUmschalten() {
     const istDur = skalaId === "dur";
@@ -149,6 +175,8 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
         )}
         <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 11) % 12])} style={{ cursor: "pointer" }} title="Halbton tiefer">−½</button>
         <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 1) % 12])} style={{ cursor: "pointer" }} title="Halbton höher">+½</button>
+        <button className="wow-chip" onClick={() => setDrone((d) => !d)} title="Dauerton (Drone)"
+          style={{ cursor: "pointer", background: drone ? `${akzent}33` : undefined }}>{drone ? "🔊 Drone an" : "🔈 Drone"}</button>
       </div>
       {modus === "skala" && SKALA_CHARAKTER[skalaId] && (
         <div style={{ fontSize: 11.5, opacity: 0.55, marginTop: 6 }}>
