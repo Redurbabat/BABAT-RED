@@ -128,3 +128,6 @@ je getestet + committet. Zählung fortlaufend.
 ### W28 — Welt-karte: Ebenen & Tour steuern
 73. Welt-karte: Ebenen aus RED schalten (Stätten/Sprachen/Flüge/Handelsrouten/Kulturregion, Brücke red:layer)
 74. Welt-karte: 🎬 Geführte Tour aus RED starten (Brücke red:tour)
+
+### W29 — Sprach-Pakete: Fortschritts-Statistik
+75. Sprach-Pakete: Fortschritts-Tabelle je Sprache (★ gemerkt · ✓ gelernt · 🏅 Quiz-Bestwert)

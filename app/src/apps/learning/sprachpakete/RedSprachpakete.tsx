@@ -6,7 +6,7 @@ import {
   type SprachInfo, type PaketAsset, type PaketWort, type Grammatik, type LeseText, type Konjugation, type Thema,
 } from "./services/SprachpaketeService";
 import { ladeCsvHerunter } from "../../../utils/portabel";
-import { merkListe, toggleMerk, baueQuiz, wortDesTages, sortiere, cefrVerteilung, zufallWort, bestWert, setzeBestWert, type QuizFrage, type QuizRichtung } from "./services/LernwerkzeugService";
+import { merkListe, toggleMerk, baueQuiz, wortDesTages, sortiere, cefrVerteilung, zufallWort, bestWert, setzeBestWert, gelerntSet, type QuizFrage, type QuizRichtung } from "./services/LernwerkzeugService";
 import { sprich, sprichAbsaetze, ttsVerfuegbar } from "../lexis/services/AudioService";
 import { KartenModus } from "./components/KartenModus";
 import { VerbenPanel, ThemenPanel } from "./components/InhaltPanels";
@@ -421,17 +421,21 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                 </div>
               );
             })}
-            <div style={{ fontSize: 13, fontWeight: 700, margin: "16px 0 8px" }}>★ Gemerkte Wörter je Sprache</div>
-            {sprachen.every((sp) => merkListe(sp.code).length === 0)
-              ? <div style={{ opacity: 0.6, fontSize: 13 }}>Noch nichts gemerkt — tippe ★ an Wörtern.</div>
-              : sprachen.map((sp) => {
-                  const n = merkListe(sp.code).length;
-                  return n > 0 ? (
-                    <div key={sp.code} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "2px 0" }}>
-                      <span>{sp.name}</span><b>{n}</b>
+            <div style={{ fontSize: 13, fontWeight: 700, margin: "16px 0 8px" }}>Fortschritt je Sprache</div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, opacity: 0.5, padding: "0 0 4px" }}>
+              <span>Sprache</span><span style={{ display: "flex", gap: 16 }}><span>★ gemerkt</span><span>✓ gelernt</span><span>🏅 Best</span></span>
+            </div>
+            {(() => {
+              const zeilen = sprachen.map((sp) => ({ sp, m: merkListe(sp.code).length, g: gelerntSet(sp.code).size, b: bestWert(sp.code) })).filter((z) => z.m || z.g || z.b);
+              return zeilen.length === 0
+                ? <div style={{ opacity: 0.6, fontSize: 13 }}>Noch kein Fortschritt — merke Wörter (★), übe Karten (✓) oder mach ein Quiz (🏅).</div>
+                : zeilen.map((z) => (
+                    <div key={z.sp.code} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "2px 0" }}>
+                      <span>{z.sp.name}</span>
+                      <span style={{ display: "flex", gap: 16 }}><b style={{ width: 24, textAlign: "right" }}>{z.m}</b><b style={{ width: 24, textAlign: "right" }}>{z.g}</b><b style={{ width: 24, textAlign: "right" }}>{z.b}</b></span>
                     </div>
-                  ) : null;
-                })}
+                  ));
+            })()}
           </div>
         )}
 
