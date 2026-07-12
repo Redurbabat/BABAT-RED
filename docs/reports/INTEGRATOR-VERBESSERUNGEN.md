@@ -168,3 +168,9 @@ je getestet + committet. Zählung fortlaufend.
 94. Metronom: wählbare Taktart 2/3/4/6 (Akzent auf der 1, dynamische Taktanzeige) + Vitest
 95. Sprach-Karten: Tastatursteuerung (Leertaste umdrehen · → weiter · Enter „Kann ich")
 96. Musiktheorie: aktuelle Skala/Akkord-Töne in die Zwischenablage kopieren
+
+### W38 — Nachtmodus, nur-neue, Antwortlänge, Vorlesen (→ 100 erreicht ✅)
+97. Welt-karte: 🌙 Nachtmodus (dimmt den Globus per CSS-Filter, nicht-invasiv)
+98. Sprach-Karten: 🆕 „nur neue" — Karten ohne bereits gelernte Wörter
+99. Zweitgehirn: Antwortlänge wählbar (Kurz/Normal/Ausführlich → System-Prompt)
+100. Zweitgehirn: 🔊 Antwort vorlesen (TTS, Zitatmarken entfernt)

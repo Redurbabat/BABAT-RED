@@ -14,11 +14,14 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
   const [vorne, setVorne] = useState<"fremd" | "de">("fremd");
   const [gelernt, setGelernt] = useState(() => gelerntSet(code).size);
   const [autoTts, setAutoTts] = useState(false);
+  const [nurNeu, setNurNeu] = useState(false);
 
   const gemischt = useMemo(() => {
     void seed;
-    return [...woerter].sort(() => Math.random() - 0.5).slice(0, 40);
-  }, [woerter, seed]);
+    const learned = nurNeu ? gelerntSet(code) : null;
+    const basis = learned ? woerter.filter((w) => !learned.has(w.w)) : woerter;
+    return [...basis].sort(() => Math.random() - 0.5).slice(0, 40);
+  }, [woerter, seed, nurNeu, code]);
 
   useEffect(() => {
     if (!autoTts || vorne !== "fremd" || gemischt.length === 0 || !ttsVerfuegbar()) return;
@@ -61,6 +64,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
         <div style={{ display: "flex", gap: 6 }}>
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setVorne((v) => (v === "fremd" ? "de" : "fremd"))}>↔ {vorne === "fremd" ? "Fremd" : "Deutsch"} vorn</button>
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => { setSeed((s) => s + 1); setIdx(0); setOffen(false); }}>🔀 Mischen</button>
+          <button className="wow-chip" style={{ cursor: "pointer", background: nurNeu ? `${akzent}33` : undefined }} onClick={() => { setNurNeu((v) => !v); setIdx(0); setOffen(false); }} title="Nur noch nicht gelernte Wörter">🆕 nur neue</button>
           {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer", background: autoTts ? `${akzent}33` : undefined }} onClick={() => setAutoTts((v) => !v)} title="Automatisch vorlesen">🔊 auto</button>}
         </div>
       </div>

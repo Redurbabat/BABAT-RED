@@ -5,8 +5,10 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, neueNotiz, ORDNER, alleTags } from "../wissen/services/WissenService";
 import { ladeHerunter } from "../../../utils/portabel";
 import { hybridSuche, verwandteNotizen } from "./services/HybridSucheService";
-import { frageAntwort, type ZgAntwort } from "./services/ZweitgehirnService";
+import { frageAntwort, type ZgAntwort, type Detailgrad } from "./services/ZweitgehirnService";
 import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf } from "./services/ZweitgehirnVerlaufService";
+import { sprich, ttsVerfuegbar } from "../../learning/lexis/services/AudioService";
+import { sprache } from "../../../settings/i18n";
 
 /* ============================================================
  * 🧠 RED Zweitgehirn — frag deine eigenen Notizen (belegt) + Hybrid-Suche.
@@ -34,6 +36,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   const [erg, setErg] = useState<ZgAntwort | null>(null);
   const [verlauf, setVerlauf] = useState<string[]>([]);
   const [nachfrage, setNachfrage] = useState("");
+  const [detail, setDetail] = useState<Detailgrad>("normal");
   const vorschl = useMemo(() => vorschlaege(notizen, 5), [notizen]);
   useEffect(() => { setVerlauf(frageVerlauf()); }, []);
 
@@ -49,7 +52,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
     if (override) setFrage(override);
     setLauft(true); setErg(null); setStream("");
     try {
-      const antwort = await frageAntwort(db, q, (bisher) => setStream(bisher));
+      const antwort = await frageAntwort(db, q, (bisher) => setStream(bisher), undefined, detail);
       setErg(antwort);
       setVerlauf(merkeFrage(q));
     } catch {
@@ -74,7 +77,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
     const vk = { frage: erg.frage, antwort: erg.antwort };
     setNachfrage(""); setLauft(true); setStream("");
     try {
-      const antwort = await frageAntwort(db, q, (b) => setStream(b), vk);
+      const antwort = await frageAntwort(db, q, (b) => setStream(b), vk, detail);
       setErg(antwort); setVerlauf(merkeFrage(q));
     } catch { showToast("Nachfrage fehlgeschlagen"); }
     finally { setLauft(false); setStream(""); }
@@ -117,6 +120,13 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
               {lauft ? "…" : "Fragen"}
             </button>
           </div>
+          <div style={{ display: "flex", gap: 6, marginTop: 8, alignItems: "center" }}>
+            <span style={{ fontSize: 11, opacity: 0.5 }}>Antwortlänge:</span>
+            {([["kurz", "Kurz"], ["normal", "Normal"], ["ausfuehrlich", "Ausführlich"]] as const).map(([d, label]) => (
+              <button key={d} onClick={() => setDetail(d)} className="wow-chip"
+                style={{ cursor: "pointer", fontSize: 11, background: detail === d ? `${AKZENT}22` : undefined, fontWeight: detail === d ? 700 : 400 }}>{label}</button>
+            ))}
+          </div>
 
           {!erg && !lauft && (vorschl.length > 0 || verlauf.length > 0) && (
             <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
@@ -155,6 +165,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                 {erg.modus !== "keine-evidenz" && (
                   <>
                     <button onClick={() => { navigator.clipboard?.writeText(erg.antwort); showToast("Antwort kopiert"); }} className="wow-chip" style={{ cursor: "pointer" }}>📋 Kopieren</button>
+                    {ttsVerfuegbar() && <button onClick={() => sprich(erg.antwort.replace(/\[\d{1,3}\]/g, ""), sprache() === "ku" ? "kurmanci" : "de")} className="wow-chip" style={{ cursor: "pointer" }} title="Antwort vorlesen">🔊 Vorlesen</button>}
                     <button onClick={alsNotiz} className="wow-chip" style={{ cursor: "pointer" }}>📝 Als Notiz</button>
                     <button onClick={exportMd} className="wow-chip" style={{ cursor: "pointer" }}>⤓ .md</button>
                     <button onClick={() => { navigator.clipboard?.writeText(erg.quellen.filter((x) => x.verwendet).map((x) => `[[${x.titel}]]`).join(" ")); showToast("Quellen kopiert"); }} className="wow-chip" style={{ cursor: "pointer" }}>📎 Quellen</button>

@@ -30,6 +30,7 @@ export function RedWeltkarte({ showToast }: {
   const [neuLaden, setNeuLaden] = useState(0);
   const [layerAn, setLayerAn] = useState<Record<string, boolean>>({ clouds: true });
   const [suchtext, setSuchtext] = useState("");
+  const [dunkler, setDunkler] = useState(false); // Nachtmodus: dimmt den Globus per CSS-Filter (nicht-invasiv)
 
   // Basis-Pfad respektiert vite `base` (/react/) → /react/welt-karte/index.html.
   const basis = `${import.meta.env.BASE_URL}welt-karte/index.html`;
@@ -138,6 +139,8 @@ export function RedWeltkarte({ showToast }: {
               style={{ cursor: "pointer", fontSize: 11, background: layerAn[l] ? `${AKZENT}33` : undefined }}>{label}</button>
           ))}
           <button onClick={() => sendeAnKarte({ type: "red:tour" })} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>🎬 Tour</button>
+          <button onClick={() => setDunkler((d) => !d)} className="wow-chip"
+            style={{ cursor: "pointer", fontSize: 11, background: dunkler ? `${AKZENT}33` : undefined }} title="Nachtmodus — Globus abdunkeln">{dunkler ? "🌙 Nacht an" : "🌙 Nachtmodus"}</button>
           <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8, width: "100%" }} />
           <span style={{ fontSize: 11.5, opacity: 0.55 }}>⏳ Zeitreise:</span>
           {[["off", "Aus"], ["medes", "Mederreich"], ["principalities", "Fürstentümer"], ["mahabad", "Mahabad 1946"], ["kri-today", "KRI heute"]].map(([p, label]) => (
@@ -162,7 +165,7 @@ export function RedWeltkarte({ showToast }: {
           onLoad={() => setStatus((s) => (s === "fehler" ? s : "bereit"))}
           onError={() => setStatus("fehler")}
           allow="fullscreen; microphone; autoplay; clipboard-write; accelerometer; gyroscope"
-          style={{ width: "100%", height: "100%", border: 0, display: "block" }}
+          style={{ width: "100%", height: "100%", border: 0, display: "block", filter: dunkler ? "brightness(0.62) saturate(0.9)" : undefined, transition: "filter 300ms" }}
         />
 
         {status === "laden" && (
