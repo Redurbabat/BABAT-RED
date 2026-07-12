@@ -29,3 +29,8 @@ je getestet + committet. Zählung fortlaufend.
 17. Stimmgerät: A4-Quick-Presets (432/440/442 Hz)
 18. Musiktheorie: ↔ relative Dur-/Molltonart-Umschalter
 19. Musiktheorie: Gehörbildung — Intervalle hören & raten (13 Intervalle)
+
+### W7 — Zweitgehirn-Vertiefung
+20. Zweitgehirn: 🕘 Frage-Verlauf (letzte 8, klickbar zum Wieder-Fragen)
+21. Zweitgehirn: 💡 Frage-Vorschläge (aus den häufigsten #tags)
+22. Zweitgehirn: Zitat-Hervorhebung ([n] farbig im Antworttext)

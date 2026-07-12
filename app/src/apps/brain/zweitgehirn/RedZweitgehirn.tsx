@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, neueNotiz } from "../wissen/services/WissenService";
 import { hybridSuche, verwandteNotizen } from "./services/HybridSucheService";
 import { frageAntwort, type ZgAntwort } from "./services/ZweitgehirnService";
+import { frageVerlauf, merkeFrage, vorschlaege } from "./services/ZweitgehirnVerlaufService";
 
 /* ============================================================
  * 🧠 RED Zweitgehirn — frag deine eigenen Notizen (belegt) + Hybrid-Suche.
@@ -30,18 +31,23 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   const [lauft, setLauft] = useState(false);
   const [stream, setStream] = useState("");
   const [erg, setErg] = useState<ZgAntwort | null>(null);
+  const [verlauf, setVerlauf] = useState<string[]>([]);
+  const vorschl = useMemo(() => vorschlaege(notizen, 5), [notizen]);
+  useEffect(() => { setVerlauf(frageVerlauf()); }, []);
 
   const [sucheQ, setSucheQ] = useState("");
   const treffer = useMemo(() => hybridSuche(notizen, sucheQ, 12), [notizen, sucheQ]);
   const verwandt = useMemo(() => verwandteNotizen(notizen, treffer, 6), [notizen, treffer]);
 
-  async function fragen() {
-    const q = frage.trim();
+  async function fragen(override?: string) {
+    const q = (override ?? frage).trim();
     if (!q || lauft) return;
+    if (override) setFrage(override);
     setLauft(true); setErg(null); setStream("");
     try {
       const antwort = await frageAntwort(db, q, (bisher) => setStream(bisher));
       setErg(antwort);
+      setVerlauf(merkeFrage(q));
     } catch {
       showToast("Frage fehlgeschlagen");
     } finally {
@@ -80,10 +86,29 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
               aria-label="Frage an dein Zweitgehirn"
               style={inputStil}
             />
-            <button onClick={fragen} disabled={!frage.trim() || lauft} className="wow-btn" style={btnStil}>
+            <button onClick={() => fragen()} disabled={!frage.trim() || lauft} className="wow-btn" style={btnStil}>
               {lauft ? "…" : "Fragen"}
             </button>
           </div>
+
+          {!erg && !lauft && (vorschl.length > 0 || verlauf.length > 0) && (
+            <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+              {vorschl.length > 0 && (
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {vorschl.map((v) => (
+                    <button key={v} onClick={() => fragen(v)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }}>💡 {v}</button>
+                  ))}
+                </div>
+              )}
+              {verlauf.length > 0 && (
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {verlauf.map((v) => (
+                    <button key={v} onClick={() => fragen(v)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12, opacity: 0.75 }}>🕘 {v}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {lauft && stream && (
             <div style={{ marginTop: 12, whiteSpace: "pre-wrap", fontSize: 14, opacity: 0.85 }}>{stream}▍</div>
@@ -103,7 +128,13 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                 )}
               </div>
               {erg.hinweis && <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>{erg.hinweis}</div>}
-              <div style={{ whiteSpace: "pre-wrap", fontSize: 14.5, lineHeight: 1.5 }}>{erg.antwort}</div>
+              <div style={{ whiteSpace: "pre-wrap", fontSize: 14.5, lineHeight: 1.5 }}>
+                {erg.antwort.split(/(\[\d{1,3}\])/g).map((teil, i) =>
+                  /^\[\d{1,3}\]$/.test(teil)
+                    ? <span key={i} style={{ color: AKZENT, fontWeight: 700 }}>{teil}</span>
+                    : teil,
+                )}
+              </div>
 
               {erg.quellen.length > 0 && (
                 <div style={{ marginTop: 14 }}>
