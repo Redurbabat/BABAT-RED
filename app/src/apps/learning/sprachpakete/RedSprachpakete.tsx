@@ -5,6 +5,8 @@ import {
   ladeSprachen, ladePaket, ladeGrammatik, ladeTexte, sucheWoerter,
   type SprachInfo, type PaketAsset, type Grammatik, type LeseText,
 } from "./services/SprachpaketeService";
+import { merkListe, toggleMerk, baueQuiz, type QuizFrage } from "./services/LernwerkzeugService";
+import { sprich, ttsVerfuegbar } from "../lexis/services/AudioService";
 
 /* ============================================================
  * 🌍 RED Sprach-Pakete — Wörterbuch, Grammatik & Lesetexte in 9 Sprachen.
@@ -14,7 +16,7 @@ import {
 
 const AKZENT = "#7dd3fc";
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
-type Unter = "woerter" | "grammatik" | "texte";
+type Unter = "woerter" | "quiz" | "grammatik" | "texte";
 
 export function RedSprachpakete({ onNavigate }: {
   showToast: (msg: string) => void;
@@ -32,6 +34,13 @@ export function RedSprachpakete({ onNavigate }: {
   const [texte, setTexte] = useState<LeseText[]>([]);
   const [offenerText, setOffenerText] = useState<string | null>(null);
 
+  const [merk, setMerk] = useState<string[]>([]);
+  const [nurGemerkt, setNurGemerkt] = useState(false);
+  const [quiz, setQuiz] = useState<QuizFrage[]>([]);
+  const [qIdx, setQIdx] = useState(0);
+  const [qGewaehlt, setQGewaehlt] = useState<number | null>(null);
+  const [qScore, setQScore] = useState(0);
+
   useEffect(() => {
     ladeSprachen().then((s) => {
       setSprachen(s);
@@ -45,10 +54,30 @@ export function RedSprachpakete({ onNavigate }: {
   useEffect(() => {
     if (!code) return;
     setPaket(null);
+    setMerk(merkListe(code));
+    setQuiz([]); setQIdx(0); setQGewaehlt(null); setQScore(0);
     ladePaket(code).then(setPaket);
   }, [code]);
 
-  const treffer = useMemo(() => (paket ? sucheWoerter(paket.eintraege, q, cefr) : []), [paket, q, cefr]);
+  const treffer = useMemo(() => {
+    if (!paket) return [];
+    const basis = nurGemerkt ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege;
+    return sucheWoerter(basis, q, cefr);
+  }, [paket, q, cefr, nurGemerkt, merk]);
+
+  function umschaltenMerk(lemma: string) { setMerk(toggleMerk(code, lemma)); }
+
+  function starteQuiz() {
+    if (!paket) return;
+    const basis = merk.length >= 4 ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege;
+    setQuiz(baueQuiz(basis, 10)); setQIdx(0); setQGewaehlt(null); setQScore(0);
+  }
+  function quizAntwort(i: number) {
+    if (qGewaehlt != null) return;
+    setQGewaehlt(i);
+    if (i === quiz[qIdx].richtig) setQScore((s) => s + 1);
+  }
+  function quizWeiter() { setQGewaehlt(null); setQIdx((i) => i + 1); }
   const gramFuer = useMemo(() => grammatik.filter((g) => g.sprache === code), [grammatik, code]);
   const texteFuer = useMemo(() => texte.filter((t) => t.sprache === code), [texte, code]);
 
@@ -82,7 +111,7 @@ export function RedSprachpakete({ onNavigate }: {
 
         {/* Unter-Tabs */}
         <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
-          {([["woerter", "📖 Wörterbuch"], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`]] as const).map(([id, label]) => (
+          {([["woerter", "📖 Wörterbuch"], ["quiz", "🎯 Quiz"], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`]] as const).map(([id, label]) => (
             <button key={id} onClick={() => setUnter(id as Unter)} className="wow-chip"
               style={{ cursor: "pointer", background: unter === id ? `${AKZENT}22` : undefined, fontWeight: unter === id ? 700 : 400 }}>
               {label}
@@ -101,21 +130,84 @@ export function RedSprachpakete({ onNavigate }: {
                 <button key={c} onClick={() => setCefr(cefr === c ? "" : c)} className="wow-chip"
                   style={{ cursor: "pointer", background: cefr === c ? `${AKZENT}22` : undefined }}>{c}</button>
               ))}
+              <button onClick={() => setNurGemerkt((v) => !v)} className="wow-chip"
+                style={{ cursor: "pointer", marginLeft: "auto", background: nurGemerkt ? "#eab30833" : undefined, color: nurGemerkt ? "#eab308" : undefined }}>
+                ★ Gemerkt ({merk.length})
+              </button>
             </div>
             {!paket && <div style={{ opacity: 0.6 }}>Lade Wörterbuch …</div>}
             {paket && (
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 {treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer.</div>}
                 {treffer.map((e, i) => (
-                  <div key={i} style={{ display: "flex", gap: 10, alignItems: "baseline", padding: "6px 8px", borderRadius: 8, background: i % 2 ? "transparent" : "rgba(255,255,255,0.03)" }}>
+                  <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 8px", borderRadius: 8, background: i % 2 ? "transparent" : "rgba(255,255,255,0.03)" }}>
                     <div style={{ fontWeight: 600, minWidth: 90 }}>{e.w}{e.cefr && <span style={{ fontSize: 10, opacity: 0.5, marginLeft: 6 }}>{e.cefr}</span>}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13.5 }}>{e.ue.join(", ")} {e.pos && <span style={{ fontSize: 10, opacity: 0.45 }}>· {e.pos}</span>}</div>
                       {e.bsp?.t && <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>„{e.bsp.t}"{e.bsp.ue && ` — ${e.bsp.ue}`}</div>}
                     </div>
+                    {ttsVerfuegbar() && (
+                      <button onClick={() => sprich(e.w, code)} aria-label={`${e.w} vorlesen`} title="Aussprache"
+                        style={miniBtn}>🔊</button>
+                    )}
+                    <button onClick={() => umschaltenMerk(e.w)} aria-label={merk.includes(e.w) ? "Aus Merkliste" : "Merken"} title="Merken"
+                      style={{ ...miniBtn, color: merk.includes(e.w) ? "#eab308" : undefined }}>{merk.includes(e.w) ? "★" : "☆"}</button>
                   </div>
                 ))}
                 {treffer.length >= 200 && <div style={{ opacity: 0.5, fontSize: 12, marginTop: 6 }}>… erste 200 — Suche eingrenzen.</div>}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Quiz */}
+        {unter === "quiz" && (
+          <div className="wow-card" style={{ padding: 16 }}>
+            {quiz.length === 0 && (
+              <div style={{ textAlign: "center" }}>
+                <div style={{ fontSize: 13.5, opacity: 0.75, marginBottom: 12 }}>
+                  Multiple-Choice: Fremdwort → richtige deutsche Bedeutung.
+                  {merk.length >= 4 ? ` Aus deinen ${merk.length} gemerkten Wörtern.` : " Aus dem ganzen Wortschatz (merke ≥4 Wörter für ein gezieltes Quiz)."}
+                </div>
+                <button onClick={starteQuiz} className="wow-btn" style={{ fontSize: 14, padding: "9px 20px" }} data-e2e="quiz-start">🎯 Quiz starten</button>
+              </div>
+            )}
+            {quiz.length > 0 && qIdx < quiz.length && (
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6, marginBottom: 10 }}>
+                  <span>Frage {qIdx + 1} / {quiz.length}</span><span>Punkte: {qScore}</span>
+                </div>
+                <div style={{ textAlign: "center", marginBottom: 4 }}>
+                  <span style={{ fontSize: 30, fontWeight: 800 }}>{quiz[qIdx].wort}</span>
+                  {ttsVerfuegbar() && <button onClick={() => sprich(quiz[qIdx].wort, code)} style={{ ...miniBtn, fontSize: 18, marginLeft: 8 }} aria-label="vorlesen">🔊</button>}
+                </div>
+                <div style={{ fontSize: 12, opacity: 0.55, textAlign: "center", marginBottom: 14 }}>Was bedeutet das?</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {quiz[qIdx].optionen.map((opt, oi) => {
+                    const richtig = oi === quiz[qIdx].richtig;
+                    const zeigen = qGewaehlt != null;
+                    const bg = zeigen ? (richtig ? "#22c55e33" : oi === qGewaehlt ? "#ef444433" : undefined) : undefined;
+                    return (
+                      <button key={oi} onClick={() => quizAntwort(oi)} disabled={zeigen} className="wow-card"
+                        data-e2e={`quiz-opt-${oi}`}
+                        style={{ padding: "10px 14px", textAlign: "left", cursor: zeigen ? "default" : "pointer", background: bg, border: "1px solid rgba(255,255,255,0.1)" }}>
+                        {opt} {zeigen && richtig && "✓"} {zeigen && oi === qGewaehlt && !richtig && "✗"}
+                      </button>
+                    );
+                  })}
+                </div>
+                {qGewaehlt != null && (
+                  <button onClick={quizWeiter} className="wow-btn" style={{ fontSize: 13, padding: "8px 18px", marginTop: 14 }} data-e2e="quiz-weiter">
+                    {qIdx + 1 < quiz.length ? "Weiter →" : "Ergebnis"}
+                  </button>
+                )}
+              </div>
+            )}
+            {quiz.length > 0 && qIdx >= quiz.length && (
+              <div style={{ textAlign: "center" }}>
+                <div style={{ fontSize: 40, marginBottom: 6 }}>{qScore === quiz.length ? "🏆" : qScore >= quiz.length * 0.7 ? "🎉" : "💪"}</div>
+                <div style={{ fontSize: 18, fontWeight: 700 }}>{qScore} / {quiz.length} richtig</div>
+                <button onClick={starteQuiz} className="wow-btn" style={{ fontSize: 14, padding: "9px 20px", marginTop: 14 }}>↻ Nochmal</button>
               </div>
             )}
           </div>
@@ -184,6 +276,9 @@ export function RedSprachpakete({ onNavigate }: {
 const inputStil: React.CSSProperties = {
   fontSize: 14, padding: "9px 12px", borderRadius: 10, width: "100%",
   border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.05)", color: "inherit",
+};
+const miniBtn: React.CSSProperties = {
+  background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 15, padding: "2px 4px", lineHeight: 1,
 };
 const thStil: React.CSSProperties = { textAlign: "left", padding: "4px 8px", borderBottom: "1px solid rgba(255,255,255,0.15)", opacity: 0.7 };
 const tdStil: React.CSSProperties = { padding: "4px 8px", borderBottom: "1px solid rgba(255,255,255,0.06)" };
