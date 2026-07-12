@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -50,6 +50,16 @@ describe("wortDesTages", () => {
     expect(wortDesTages(woerter, t1)).not.toBe(wortDesTages(woerter, t2));
   });
   it("leere Liste → null", () => { expect(wortDesTages([])).toBeNull(); });
+});
+
+describe("cefrVerteilung", () => {
+  it("zählt je Stufe, Unbekanntes als ?", () => {
+    const v = cefrVerteilung([
+      { w: "a", ue: ["a"], cefr: "A1" }, { w: "b", ue: ["b"], cefr: "A1" },
+      { w: "c", ue: ["c"], cefr: "B2" }, { w: "d", ue: ["d"] },
+    ]);
+    expect(v.A1).toBe(2); expect(v.B2).toBe(1); expect(v["?"]).toBe(1); expect(v.C1).toBe(0);
+  });
 });
 
 describe("sortiere", () => {

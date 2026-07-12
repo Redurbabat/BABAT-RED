@@ -53,3 +53,7 @@ je getestet + committet. Zählung fortlaufend.
 ### W11 — Welt-karte: Brücke ausgebaut
 32. Welt-karte: Theme-Sync (RED-Dark → Karte per red:setTheme)
 33. Welt-karte: Orts-Sprung-Chips (Hewlêr/Amed/Silêmanî/… über die Karten-Suche, neuer Brücken-Typ red:suche)
+
+### W12 — Sprach-Pakete: Statistik
+34. Sprach-Pakete: 📊 CEFR-Verteilung des Pakets (Balken)
+35. Sprach-Pakete: 📊 gemerkte Wörter je Sprache (Überblick)

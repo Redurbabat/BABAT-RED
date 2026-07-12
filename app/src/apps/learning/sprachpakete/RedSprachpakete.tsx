@@ -6,7 +6,7 @@ import {
   type SprachInfo, type PaketAsset, type PaketWort, type Grammatik, type LeseText,
 } from "./services/SprachpaketeService";
 import { ladeCsvHerunter } from "../../../utils/portabel";
-import { merkListe, toggleMerk, baueQuiz, wortDesTages, sortiere, type QuizFrage, type QuizRichtung } from "./services/LernwerkzeugService";
+import { merkListe, toggleMerk, baueQuiz, wortDesTages, sortiere, cefrVerteilung, type QuizFrage, type QuizRichtung } from "./services/LernwerkzeugService";
 import { sprich, sprichAbsaetze, ttsVerfuegbar } from "../lexis/services/AudioService";
 import { KartenModus } from "./components/KartenModus";
 
@@ -18,7 +18,7 @@ import { KartenModus } from "./components/KartenModus";
 
 const AKZENT = "#7dd3fc";
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
-type Unter = "woerter" | "karten" | "quiz" | "grammatik" | "texte";
+type Unter = "woerter" | "karten" | "quiz" | "grammatik" | "texte" | "stats";
 
 export function RedSprachpakete({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -70,6 +70,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
   }, [paket, q, cefr, nurGemerkt, merk, sortModus]);
 
   const wdt = useMemo(() => (paket ? wortDesTages(paket.eintraege) : null), [paket]);
+  const verteilung = useMemo(() => (paket ? cefrVerteilung(paket.eintraege) : null), [paket]);
   const wortIndex = useMemo(() => {
     const m = new Map<string, PaketWort>();
     if (paket) for (const e of paket.eintraege) { const k = e.w.toLowerCase(); if (!m.has(k)) m.set(k, e); }
@@ -159,7 +160,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
 
         {/* Unter-Tabs */}
         <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
-          {([["woerter", "📖 Wörterbuch"], ["karten", "🃏 Karten"], ["quiz", "🎯 Quiz"], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`]] as const).map(([id, label]) => (
+          {([["woerter", "📖 Wörterbuch"], ["karten", "🃏 Karten"], ["quiz", "🎯 Quiz"], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`], ["stats", "📊 Statistik"]] as const).map(([id, label]) => (
             <button key={id} onClick={() => setUnter(id as Unter)} className="wow-chip"
               style={{ cursor: "pointer", background: unter === id ? `${AKZENT}22` : undefined, fontWeight: unter === id ? 700 : 400 }}>
               {label}
@@ -360,6 +361,36 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                 )}
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Statistik */}
+        {unter === "stats" && paket && verteilung && (
+          <div className="wow-card" style={{ padding: 16 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>CEFR-Verteilung · {paket.meta.name} ({paket.eintraege.length} Wörter)</div>
+            {["A1", "A2", "B1", "B2", "C1", "C2", "?"].map((st) => {
+              const max = Math.max(...Object.values(verteilung), 1);
+              return (
+                <div key={st} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                  <span style={{ width: 24, fontSize: 12, opacity: 0.7 }}>{st}</span>
+                  <div style={{ flex: 1, height: 14, background: "rgba(255,255,255,0.05)", borderRadius: 4, overflow: "hidden" }}>
+                    <div style={{ width: `${(verteilung[st] / max) * 100}%`, height: "100%", background: AKZENT, opacity: 0.7 }} />
+                  </div>
+                  <span style={{ width: 44, fontSize: 11, textAlign: "right", opacity: 0.7 }}>{verteilung[st]}</span>
+                </div>
+              );
+            })}
+            <div style={{ fontSize: 13, fontWeight: 700, margin: "16px 0 8px" }}>★ Gemerkte Wörter je Sprache</div>
+            {sprachen.every((sp) => merkListe(sp.code).length === 0)
+              ? <div style={{ opacity: 0.6, fontSize: 13 }}>Noch nichts gemerkt — tippe ★ an Wörtern.</div>
+              : sprachen.map((sp) => {
+                  const n = merkListe(sp.code).length;
+                  return n > 0 ? (
+                    <div key={sp.code} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "2px 0" }}>
+                      <span>{sp.name}</span><b>{n}</b>
+                    </div>
+                  ) : null;
+                })}
           </div>
         )}
 

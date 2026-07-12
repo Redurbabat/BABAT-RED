@@ -64,6 +64,14 @@ export function baueQuiz(woerter: PaketWort[], anzahl = 10, richtung: QuizRichtu
   });
 }
 
+/** CEFR-Verteilung eines Wortschatzes (Anzahl je Stufe A1–C2, plus „?"). */
+export function cefrVerteilung(woerter: PaketWort[]): Record<string, number> {
+  const stufen = ["A1", "A2", "B1", "B2", "C1", "C2"];
+  const out: Record<string, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0, "?": 0 };
+  for (const w of woerter) out[stufen.includes(w.cefr ?? "") ? w.cefr! : "?"]++;
+  return out;
+}
+
 /** Tag-des-Jahres (lokal) — für deterministische Tagesauswahl. */
 export function tagIndex(datum = new Date()): number {
   const start = new Date(datum.getFullYear(), 0, 0);
