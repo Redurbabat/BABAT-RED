@@ -36,6 +36,8 @@ export function RedWeltkarte({ showToast }: {
   const [kontrast, setKontrast] = useState(false);
   const [jahreszeit, setJahreszeit] = useState("auto");
   const [qualitaet, setQualitaet] = useState("high");
+  const [ton, setTon] = useState(false);
+  const [schrift, setSchrift] = useState(100);
 
   // Basis-Pfad respektiert vite `base` (/react/) → /react/welt-karte/index.html.
   const basis = `${import.meta.env.BASE_URL}welt-karte/index.html`;
@@ -190,6 +192,18 @@ export function RedWeltkarte({ showToast }: {
             <button key={id} onClick={() => { setQualitaet(id); sendeAnKarte({ type: "red:wahl", id: "quality", wert: id }); }} className="wow-chip"
               style={{ cursor: "pointer", fontSize: 11, background: qualitaet === id ? `${AKZENT}33` : undefined }}>{label}</button>
           ))}
+
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8, width: "100%" }} />
+          <span style={{ fontSize: 11.5, opacity: 0.55 }}>Werkzeuge:</span>
+          <button onClick={() => aktion("route")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Route zwischen zwei Orten planen">🧭 Route</button>
+          <button onClick={() => aktion("photo")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Foto/Screenshot der Ansicht">📷 Foto</button>
+          <button onClick={() => aktion("sources")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Quellen &amp; Daten">📚 Quellen</button>
+          <button onClick={() => aktion("third")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Kamera aus der dritten Person">🎥 3. Person</button>
+          <button onClick={() => { const on = !ton; setTon(on); schalter("sound", on); }} className="wow-chip"
+            style={{ cursor: "pointer", fontSize: 11, background: ton ? `${AKZENT}33` : undefined }} title="Umgebungston an/aus">🔉 Ton</button>
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 6 }}>🔤 Schrift:</span>
+          <button onClick={() => { const w = Math.max(90, schrift - 10); setSchrift(w); sendeAnKarte({ type: "red:regler", id: "font", wert: w }); }} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Kleiner">A−</button>
+          <button onClick={() => { const w = Math.min(135, schrift + 10); setSchrift(w); sendeAnKarte({ type: "red:regler", id: "font", wert: w }); }} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Größer">A+</button>
         </div>
       )}
 

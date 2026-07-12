@@ -35,7 +35,7 @@
     reset: "btnReset", walk: "btnWalk", exitwalk: "btnExitWalk",
     boat: "btnBoat", vehicle: "btnVehicle", drone: "btnDrone",
     measure: "btnMeasure", readaloud: "btnReadAloud", culturequiz: "btnCultureQuiz",
-    route: "btnRoute", sources: "btnSources", photo: "btnPhoto",
+    route: "btnRoute", sources: "btnSources", photo: "btnPhoto", third: "btnThird",
   };
   var ERLAUBTE_CB = {
     weather: "liveWeatherCb", contrast: "contrastCb", sound: "soundCb",

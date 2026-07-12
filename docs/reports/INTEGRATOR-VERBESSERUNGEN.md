@@ -68,6 +68,14 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 143. Zweitgehirn: 🔄 Antwort neu erzeugen
 144. Zweitgehirn: 📄 Suchtreffer kurz zusammenfassen (inline, aus `zusammenfassung`)
 
+### W46 — Welt-karte: Werkzeuge (Runde 2) — SW welt-karte v18→v19
+145. Welt-karte: 🧭 Route planen (btnRoute)
+146. Welt-karte: 📷 Foto/Screenshot (btnPhoto)
+147. Welt-karte: 📚 Quellen &amp; Daten (btnSources)
+148. Welt-karte: 🎥 Kamera aus der 3. Person (btnThird, neu in Whitelist)
+149. Welt-karte: 🔉 Umgebungston an/aus (soundCb)
+150. Welt-karte: 🔤 Schriftgröße A− / A+ (fontRange 90–135 %)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
