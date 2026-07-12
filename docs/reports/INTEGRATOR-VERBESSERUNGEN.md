@@ -23,3 +23,9 @@ je getestet + committet. Zählung fortlaufend.
 13. Sprach-Pakete: 📋 Wort + Bedeutung kopieren
 14. Sprach-Pakete: Quiz-Richtung Fremd→Deutsch / Deutsch→Fremd
 15. Sprach-Pakete: Quiz-Tastatursteuerung (1–4 wählen, Enter/→ weiter)
+
+### W6 — Musik-Vertiefung
+16. Stimmgerät: 🔊 Referenzton (Saiten-Chips klickbar zum Stimmen nach Gehör)
+17. Stimmgerät: A4-Quick-Presets (432/440/442 Hz)
+18. Musiktheorie: ↔ relative Dur-/Molltonart-Umschalter
+19. Musiktheorie: Gehörbildung — Intervalle hören & raten (13 Intervalle)

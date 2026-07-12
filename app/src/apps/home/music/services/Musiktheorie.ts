@@ -79,6 +79,29 @@ export function freqZuNote(freq: number, a4 = 440): { note: Note; oktave: number
   return { note: NOTEN[((midi % 12) + 12) % 12], oktave: Math.floor(midi / 12) - 1, cents, midi };
 }
 
+export interface Intervall { halbton: number; name: string; kurz: string }
+export const INTERVALLE: Intervall[] = [
+  { halbton: 0, name: "Prime", kurz: "P1" },
+  { halbton: 1, name: "kleine Sekunde", kurz: "k2" },
+  { halbton: 2, name: "große Sekunde", kurz: "g2" },
+  { halbton: 3, name: "kleine Terz", kurz: "k3" },
+  { halbton: 4, name: "große Terz", kurz: "g3" },
+  { halbton: 5, name: "Quarte", kurz: "P4" },
+  { halbton: 6, name: "Tritonus", kurz: "TT" },
+  { halbton: 7, name: "Quinte", kurz: "P5" },
+  { halbton: 8, name: "kleine Sexte", kurz: "k6" },
+  { halbton: 9, name: "große Sexte", kurz: "g6" },
+  { halbton: 10, name: "kleine Septime", kurz: "k7" },
+  { halbton: 11, name: "große Septime", kurz: "g7" },
+  { halbton: 12, name: "Oktave", kurz: "P8" },
+];
+
+/** Relative Tonart: Dur → parallele Molltonart (−3 Halbtöne) bzw. umgekehrt (+3). */
+export function relativeTonart(grundton: string, istDur: boolean): Note {
+  const idx = noteIndex(grundton);
+  return NOTEN[((idx + (istDur ? -3 : 3)) % 12 + 12) % 12];
+}
+
 export interface StufenAkkord { stufe: number; symbol: string; typ: "dur" | "moll" | "dim" | "aug" | "?"; toene: Note[] }
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 

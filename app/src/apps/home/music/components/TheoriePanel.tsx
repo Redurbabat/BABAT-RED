@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import {
-  NOTEN, SKALEN, AKKORDE, QUINTENZIRKEL, toeneAus, noteZuFreq, noteIndex, diatonischeAkkorde, type Note,
+  NOTEN, SKALEN, AKKORDE, QUINTENZIRKEL, toeneAus, noteZuFreq, noteIndex, diatonischeAkkorde,
+  relativeTonart, INTERVALLE, midiZuFreq, type Note,
 } from "../services/Musiktheorie";
 
 /* ============================================================
@@ -46,11 +47,52 @@ function spieleAkkorde(liste: Note[][], proAkkord = 0.85) {
   });
 }
 
+function spieleFreqFolge(freqs: number[], proTon = 0.7) {
+  ctx = ctx ?? new AudioContext();
+  const start = ctx.currentTime + 0.05;
+  freqs.forEach((f, i) => {
+    const osc = ctx!.createOscillator();
+    const gain = ctx!.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = f;
+    const t0 = start + i * proTon;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + proTon);
+    osc.connect(gain); gain.connect(ctx!.destination);
+    osc.start(t0); osc.stop(t0 + proTon + 0.05);
+  });
+}
+
+// Gehörbildung: Intervalle zum Raten (ohne Prime, mit Oktave).
+const EAR_INTERVALLE = INTERVALLE.filter((iv) => iv.halbton > 0);
+
 export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string) => void }) {
   const [modus, setModus] = useState<"skala" | "akkord">("skala");
   const [grund, setGrund] = useState<Note>("C");
   const [skalaId, setSkalaId] = useState("dur");
   const [akkordId, setAkkordId] = useState("dur");
+  const [earHalbton, setEarHalbton] = useState<number | null>(null);
+  const [earGewaehlt, setEarGewaehlt] = useState<number | null>(null);
+  const [earOptionen, setEarOptionen] = useState<number[]>([]);
+
+  function relativeUmschalten() {
+    const istDur = skalaId === "dur";
+    setGrund(relativeTonart(grund, istDur));
+    setSkalaId(istDur ? "moll" : "dur");
+  }
+  function spielEar(halbton: number) {
+    const rootMidi = 12 * 5 + noteIndex(grund); // C4-Bereich
+    spieleFreqFolge([midiZuFreq(rootMidi), midiZuFreq(rootMidi + halbton)]);
+  }
+  function neuesIntervall() {
+    const ziel = EAR_INTERVALLE[Math.floor(Math.random() * EAR_INTERVALLE.length)].halbton;
+    const opts = new Set<number>([ziel]);
+    while (opts.size < 4) opts.add(EAR_INTERVALLE[Math.floor(Math.random() * EAR_INTERVALLE.length)].halbton);
+    setEarHalbton(ziel); setEarGewaehlt(null);
+    setEarOptionen([...opts].sort(() => Math.random() - 0.5));
+    spielEar(ziel);
+  }
 
   const toene = useMemo(() => {
     if (modus === "skala") return toeneAus(grund, SKALEN.find((s) => s.id === skalaId)!.schritte);
@@ -89,6 +131,9 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
         )}
         <button className="wow-btn" style={{ fontSize: 12 }} data-e2e="theorie-play"
           onClick={() => spiele(toene, modus === "skala")}>▶ Anhören</button>
+        {modus === "skala" && (skalaId === "dur" || skalaId === "moll") && (
+          <button className="wow-chip" onClick={relativeUmschalten} style={{ cursor: "pointer" }} title="Relative Dur-/Molltonart">↔ relativ</button>
+        )}
       </div>
 
       {/* Töne als Chips */}
@@ -137,6 +182,37 @@ export function TheoriePanel({ akzent }: { akzent: string; showToast: (m: string
             );
           })}
         </svg>
+      </div>
+
+      {/* Gehörbildung — Intervalle raten */}
+      <div style={{ marginTop: 16 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6 }}>GEHÖRBILDUNG · INTERVALLE</div>
+          <button className="wow-chip" onClick={neuesIntervall} style={{ cursor: "pointer" }} data-e2e="ear-neu">▶ Neues Intervall</button>
+        </div>
+        {earHalbton == null ? (
+          <div style={{ fontSize: 12.5, opacity: 0.6 }}>Zwei Töne erklingen ab dem Grundton {grund} — errate das Intervall.</div>
+        ) : (
+          <div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
+              <button className="wow-chip" onClick={() => spielEar(earHalbton)} style={{ cursor: "pointer" }}>🔁 Nochmal hören</button>
+            </div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} data-e2e="ear-optionen">
+              {earOptionen.map((ht, oi) => {
+                const iv = INTERVALLE.find((x) => x.halbton === ht)!;
+                const zeigen = earGewaehlt != null;
+                const richtig = ht === earHalbton;
+                const bg = zeigen ? (richtig ? "#22c55e33" : ht === earOptionen[earGewaehlt] ? "#ef444433" : undefined) : undefined;
+                return (
+                  <button key={oi} disabled={zeigen} onClick={() => setEarGewaehlt(oi)} className="wow-chip"
+                    style={{ cursor: zeigen ? "default" : "pointer", background: bg }}>
+                    {iv.name} {zeigen && richtig && "✓"}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

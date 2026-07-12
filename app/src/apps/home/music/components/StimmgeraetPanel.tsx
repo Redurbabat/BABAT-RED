@@ -1,12 +1,28 @@
 import { useEffect, useState } from "react";
 import { stimmSubscribe, stimmStart, stimmStopp, setzeA4, type StimmStatus } from "../services/Stimmgeraet";
-import { STIMMUNGEN, naechsteSaite } from "../services/Musiktheorie";
+import { STIMMUNGEN, naechsteSaite, noteZuFreq } from "../services/Musiktheorie";
 
 /* ============================================================
  * 🎤 Stimmgerät-Panel — erkannte Note + Cent-Abweichung, optional mit
  * Instrumenten-Stimmung (Ziel-Saite + saiten-relative Führung).
  * Feature-Idee aus rhythmverse-3d, clean-room neu (kein Fremdcode).
  * ============================================================ */
+
+let toneCtx: AudioContext | null = null;
+/** Kurzer Referenzton (zum Stimmen nach Gehör). */
+function spieleTon(freq: number, dauer = 1.3) {
+  toneCtx = toneCtx ?? new AudioContext();
+  const osc = toneCtx.createOscillator();
+  const gain = toneCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  const t0 = toneCtx.currentTime + 0.02;
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.exponentialRampToValueAtTime(0.2, t0 + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer);
+  osc.connect(gain); gain.connect(toneCtx.destination);
+  osc.start(t0); osc.stop(t0 + dauer + 0.05);
+}
 export function StimmgeraetPanel({ akzent, showToast }: { akzent: string; showToast: (m: string) => void }) {
   const [s, setS] = useState<StimmStatus | null>(null);
   const [stimmungId, setStimmungId] = useState("gitarre");
@@ -53,10 +69,11 @@ export function StimmgeraetPanel({ akzent, showToast }: { akzent: string; showTo
           {stimmung.saiten.map((sa, i) => {
             const aktiv = ziel?.index === i;
             return (
-              <span key={i} className="wow-chip" data-e2e={`saite-${i}`}
-                style={{ fontWeight: aktiv ? 700 : 400, background: aktiv ? (gestimmt ? "#22c55e33" : `${akzent}33`) : undefined, border: aktiv ? `1px solid ${gestimmt ? "#22c55e" : akzent}` : undefined }}>
-                {sa.note}{sa.oktave}
-              </span>
+              <button key={i} className="wow-chip" data-e2e={`saite-${i}`} title="Referenzton anhören"
+                onClick={() => spieleTon(noteZuFreq(sa.note, sa.oktave, s?.a4 ?? 440))}
+                style={{ cursor: "pointer", fontWeight: aktiv ? 700 : 400, background: aktiv ? (gestimmt ? "#22c55e33" : `${akzent}33`) : undefined, border: aktiv ? `1px solid ${gestimmt ? "#22c55e" : akzent}` : undefined }}>
+                {sa.note}{sa.oktave} ♪
+              </button>
             );
           })}
         </div>
@@ -96,6 +113,12 @@ export function StimmgeraetPanel({ akzent, showToast }: { akzent: string; showTo
         <span style={{ opacity: 0.7 }}>Kammerton A4:</span>
         <input type="range" min={430} max={446} value={s?.a4 ?? 440} onChange={(e) => setzeA4(Number(e.target.value))} style={{ flex: 1 }} />
         <b>{s?.a4 ?? 440} Hz</b>
+      </div>
+      <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+        {[432, 440, 442].map((hz) => (
+          <button key={hz} className="wow-chip" onClick={() => setzeA4(hz)}
+            style={{ cursor: "pointer", fontSize: 11, background: (s?.a4 ?? 440) === hz ? `${akzent}22` : undefined }}>{hz}</button>
+        ))}
       </div>
       <div style={{ fontSize: 11, opacity: 0.5, marginTop: 8 }}>
         Das Mikrofon geht nur in die lokale Analyse — nichts wird aufgenommen oder gesendet.
