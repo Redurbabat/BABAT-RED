@@ -39,10 +39,10 @@ export function VaultOrdnerSync({ notizen, showToast }: { notizen: WissenNotiz[]
     if (!handle) return;
     setBusy(true);
     try {
-      const n = await synchronisiereOrdner(handle, notizen);
+      const report = await synchronisiereOrdner(handle, notizen);
       const zeit = new Date();
       setZuletzt(`${String(zeit.getHours()).padStart(2, "0")}:${String(zeit.getMinutes()).padStart(2, "0")}`);
-      showToast(`📁 ${n} Dateien in „${handle.name}" geschrieben.`);
+      showToast(`📁 ${report.geschrieben} Dateien synchronisiert${report.konflikte ? ` · ${report.konflikte} Konflikte sicher übersprungen` : ""}.`);
     } catch (e) {
       showToast(e instanceof Error ? e.message : "Sync fehlgeschlagen.");
     } finally {

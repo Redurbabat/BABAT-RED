@@ -5,6 +5,7 @@ import { alleTags, dailyStreakInfo, leseRedOs, neueNotiz, offeneAufgaben, parseW
 import { baueUniversum } from "../wissensgraph/UniversumGraph";
 import { analyzeGraph } from "../wissensgraph/GraphInsights";
 import { BrainPulseMap } from "./BrainPulseMap";
+import { BrainVaultConnection } from "./BrainVaultConnection";
 
 type Props = { onNavigate: (tab: TabId) => void; showToast: (message: string) => void };
 
@@ -78,6 +79,8 @@ export function BrainOsOverview({ onNavigate, showToast }: Props) {
         <Metric value={insights.score} suffix="%" label="Graph Health" detail={`${insights.components} Wissensinseln`} accent />
         <Metric value={tasks.length} label="Open Loops" detail={`${streak} Tage Daily Streak`} warning={tasks.length > 0} />
       </section>
+
+      <BrainVaultConnection notes={redOs.notizen} showToast={showToast} />
 
       <section className="brain-os-main-grid">
         <BrainPulseMap nodes={graph.knoten} edges={graph.kanten} onOpen={() => onNavigate("wissensgraph")} />

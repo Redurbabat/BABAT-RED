@@ -3479,6 +3479,28 @@ html {
 .brain-os-metrics small { margin-top: 3px; color: #596477; font-size: 8px; }
 .brain-os-metrics .accent strong { color: #bcaeff; }
 .brain-os-metrics .warning strong { color: #edc37b; }
+.brain-vault-link { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 18px; min-height: 68px; padding: 10px 13px; border: 1px solid rgba(148,163,184,.11); border-radius: 8px; background: linear-gradient(90deg,rgba(109,92,200,.055),rgba(6,9,16,.76) 38%); }
+.brain-vault-identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brain-vault-identity > i { width: 9px; height: 9px; border: 1px solid #8274d4; border-radius: 2px; transform: rotate(45deg); box-shadow: 0 0 12px rgba(130,116,212,.42); }
+.brain-vault-link.ok .brain-vault-identity > i { border-color: #52d39e; box-shadow: 0 0 12px rgba(82,211,158,.5); }
+.brain-vault-link.attention .brain-vault-identity > i { border-color: #edc37b; box-shadow: 0 0 12px rgba(237,195,123,.48); }
+.brain-vault-link.syncing .brain-vault-identity > i { animation: brainVaultSpin 1.3s linear infinite; }
+@keyframes brainVaultSpin { to { transform: rotate(405deg); } }
+.brain-vault-identity span { display: grid; min-width: 0; gap: 2px; }
+.brain-vault-identity b { color: #cbd0dc; font-size: 10px; font-weight: 580; }
+.brain-vault-identity small { overflow: hidden; color: #626e80; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.brain-vault-stats { display: flex; gap: 18px; }
+.brain-vault-stats span { display: grid; gap: 2px; text-align: right; }
+.brain-vault-stats b { color: #c8cdda; font: 11px ui-monospace,monospace; }
+.brain-vault-stats small,.brain-vault-time { color: #566274; font-size: 8px; }
+.brain-vault-actions { display: flex; gap: 5px; }
+.brain-vault-actions button,.brain-vault-connect { min-height: 29px; padding: 5px 9px; border: 1px solid rgba(148,163,184,.12); border-radius: 6px; background: rgba(9,13,22,.75); color: #7b8799; font-size: 8px; cursor: pointer; }
+.brain-vault-actions button.active { border-color: rgba(82,211,158,.24); color: #8fdcbd; background: rgba(82,211,158,.055); }
+.brain-vault-actions button:disabled { opacity: .45; cursor: default; }
+.brain-vault-connect { justify-self: end; border-color: rgba(158,139,244,.28); color: #b4a8f3; }
+.brain-vault-link.unsupported { grid-template-columns: auto 1fr; }
+.brain-vault-link.unsupported > span { color: #8f82d6; font: 700 9px ui-monospace,monospace; }
+.brain-vault-link.unsupported p { margin: 0; color: #697587; font-size: 9px; }
 .brain-os-main-grid { display: grid; grid-template-columns: 1.55fr .75fr; gap: 12px; min-height: 330px; }
 .brain-pulse-map { position: relative; min-height: 330px; padding: 0; overflow: hidden; border: 1px solid rgba(128,113,218,.18); border-radius: 8px; background: radial-gradient(ellipse at center,rgba(39,32,76,.2),rgba(4,7,14,.95) 68%); color: inherit; cursor: pointer; }
 .brain-pulse-map::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(148,163,184,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.02) 1px,transparent 1px); background-size: 28px 28px; }
@@ -3538,6 +3560,11 @@ html {
   .brain-os-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .brain-os-main-grid,.brain-os-lower-grid { grid-template-columns: 1fr; }
   .brain-module-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .brain-vault-link { grid-template-columns: 1fr auto; gap: 10px; }
+  .brain-vault-stats { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  .brain-vault-stats span { text-align: left; }
+  .brain-vault-actions { grid-column: 1 / -1; grid-row: 3; }
+  .brain-vault-time { grid-column: 2; grid-row: 1; text-align: right; }
 }
 @media (max-width: 480px) {
   .brain-os-command h1 { font-size: 30px; }
@@ -3548,6 +3575,7 @@ html {
 }
 @media (prefers-reduced-motion: reduce) {
   .brain-module-grid > button { transition: none !important; }
+  .brain-vault-link.syncing .brain-vault-identity > i { animation: none !important; }
 }
 .gym-live-log { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
 .gym-live-log label { display: grid; gap: 5px; color: var(--muted-c); font-size: 11px; }

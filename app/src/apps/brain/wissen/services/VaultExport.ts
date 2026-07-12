@@ -48,6 +48,7 @@ export function notizAlsMarkdown(notiz: WissenNotiz, alle: WissenNotiz[]): strin
   const fm: string[] = [
     "---",
     `titel: "${notiz.titel.replace(/"/g, "'")}"`,
+    `red-id: ${notiz.id}`,
     props.typ ? `typ: ${props.typ}` : "",
     props.status ? `status: ${props.status}` : "",
     props.projekt ? `projekt: ${props.projekt}` : "",
@@ -55,6 +56,7 @@ export function notizAlsMarkdown(notiz: WissenNotiz, alle: WissenNotiz[]): strin
     `ordner: "${ordnerName(notiz.ordner)}"`,
     notiz.favorit ? "favorit: true" : "",
     notiz.vorlage ? "vorlage: true" : "",
+    "red-managed: true",
     `erstellt: ${notiz.erstellt}`,
     `geaendert: ${notiz.geaendert}`,
     tags.length ? `tags:${yamlListe(tags)}` : "",
