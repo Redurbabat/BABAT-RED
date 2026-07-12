@@ -11,7 +11,7 @@
 | App (Quell-Repo) | Stack | Backend nötig? | Lizenz | Methode | Status |
 |---|---|---|---|---|---|
 | **Welt-karte** | Vanilla + Three.js r147, PWA | **Nein** (rein statisch, offline) | keine (Eigen-Repo) | **A — iFrame, same-origin selbst gehostet** | ✅ **fertig gebaut & getestet** |
-| **musik-** (rhythmverse-3d) | Vanilla-TS + Vite + Three.js | Kern nein, Sync/Community opt-in | **AGPL-3.0** | **B — Features neu nachbauen** (Nutzer-Entscheid, kein AGPL-Code) | 🔧 in Arbeit |
+| **musik-** (rhythmverse-3d) | Vanilla-TS + Vite + Three.js | Kern nein, Sync/Community opt-in | **AGPL-3.0** | **B — Features neu nachbauen** (kein AGPL-Code) | ✅ **fertig gebaut & getestet** |
 | **lerning-** (PolyWorld AI) | Vanilla-JS-Frontend an Python/FastAPI | **Ja, zwingend** | — | **B — alle 9 Sprachen als Inhalte** (Nutzer-Entscheid) | 🔧 geplant |
 | **Kopf** (secondbrain-ai) | Next.js+React19 + FastAPI + Postgres | **Ja, zwingend** | MIT | **B — als eigener Bereich „RED Zweitgehirn"** | ✅ **fertig gebaut & getestet** |
 
@@ -122,6 +122,18 @@ Diese drei brauchen eine Nutzer-Entscheidung, bevor gebaut wird (RED_CONSTITUTIO
 - **Musik (AGPL):** (a) **Neu-Nachbau** gewünschter Features in RED (kein Code-Lift, keine AGPL-Pflicht) —
   empfohlen; oder (b) **AGPL für BABAT RED akzeptieren** und Module portieren; oder (c) **iFrame** einer separat
   gehosteten Instanz (widerspricht „kein Server"). Das RED-Music-Modul (`apps/home/music`) existiert bereits als Basis.
+
+### ✅ Musik FERTIG — Stimmgerät + Theorie (clean-room, kein AGPL-Code)
+Nutzer-Entscheid = Features NEU nachbauen. RED Music hatte schon Metronom/DJ/Klangwelten; ergänzt wurden die zwei
+fehlenden Übe-Werkzeuge aus rhythmverse-3d — komplett clean-room aus allgemeinem Wissen, KEIN Fremdcode:
+- **🎤 Stimmgerät** (`Stimmgeraet.ts` + Panel): Tonhöhenerkennung per **Autokorrelation** (rohe ACF → Grundton
+  statt Oktavfehler, Parabel-Interpolation), Note + Cent-Nadel, A4-Referenz 430–446 Hz. Mikrofon geht NUR in den
+  lokalen Analyser — nie Ausgabe/Aufnahme/Netz; `stopp()` gibt das Mikro frei.
+- **🎼 Theorie** (`Musiktheorie.ts` + Panel): 12 Skalen, 11 Akkordtypen, Ton↔Frequenz, **Quintenzirkel** (SVG,
+  Skalen-Töne hervorgehoben), Töne anhören (Oszillator). Als zwei neue view-interne Bereiche im Musik-Modul
+  (kein Registry-Eingriff nötig).
+- 🧪 **9/9 Vitest** (Skalen/Akkorde/Ton↔Frequenz + Autokorrelation auf 440/220 Hz + Stille) + Smoke 40 Tabs,
+  `tsc`/`oxlint`/`build` grün.
 - **Learning (Inhalte):** **ETL** der Kurdisch/Deutsch-Inhalte aus `data/seed/*.json` in RED Lexis + Karteikarten
   (gefiltert, damit der 7,2-MB-Klotz die local-first-Größe nicht sprengt). Kein Backend, kein iFrame, keine SRS-Doppelung.
 - **Brain (Ideen):** selektive Portierung von 3 backend-freien Bausteinen (Notiz-SRS, RRF-Hybrid-Ranking,

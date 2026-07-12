@@ -1,0 +1,80 @@
+/* ============================================================
+ * 🎼 Musiktheorie — Skalen, Akkorde, Quintenzirkel, Ton↔Frequenz.
+ *
+ * Clean-room aus allgemeinem Musiktheorie-Wissen neu geschrieben (Feature-Idee
+ * inspiriert von rhythmverse-3d, aber KEIN Fremdcode — jene App ist AGPL).
+ * Reine Funktionen/Daten, deterministisch, kein Audio (das macht die View).
+ * ============================================================ */
+
+export const NOTEN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
+export type Note = (typeof NOTEN)[number];
+
+export interface Skala { id: string; name: string; schritte: number[] }
+export const SKALEN: Skala[] = [
+  { id: "dur", name: "Dur (Ionisch)", schritte: [0, 2, 4, 5, 7, 9, 11] },
+  { id: "moll", name: "Natürlich Moll (Äolisch)", schritte: [0, 2, 3, 5, 7, 8, 10] },
+  { id: "harmonisch-moll", name: "Harmonisch Moll", schritte: [0, 2, 3, 5, 7, 8, 11] },
+  { id: "melodisch-moll", name: "Melodisch Moll", schritte: [0, 2, 3, 5, 7, 9, 11] },
+  { id: "dorisch", name: "Dorisch", schritte: [0, 2, 3, 5, 7, 9, 10] },
+  { id: "phrygisch", name: "Phrygisch", schritte: [0, 1, 3, 5, 7, 8, 10] },
+  { id: "lydisch", name: "Lydisch", schritte: [0, 2, 4, 6, 7, 9, 11] },
+  { id: "mixolydisch", name: "Mixolydisch", schritte: [0, 2, 4, 5, 7, 9, 10] },
+  { id: "pentatonik-dur", name: "Pentatonik Dur", schritte: [0, 2, 4, 7, 9] },
+  { id: "pentatonik-moll", name: "Pentatonik Moll", schritte: [0, 3, 5, 7, 10] },
+  { id: "blues", name: "Blues", schritte: [0, 3, 5, 6, 7, 10] },
+  { id: "chromatisch", name: "Chromatisch", schritte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+];
+
+export interface Akkord { id: string; name: string; kurz: string; schritte: number[] }
+export const AKKORDE: Akkord[] = [
+  { id: "dur", name: "Dur", kurz: "", schritte: [0, 4, 7] },
+  { id: "moll", name: "Moll", kurz: "m", schritte: [0, 3, 7] },
+  { id: "dim", name: "Vermindert", kurz: "dim", schritte: [0, 3, 6] },
+  { id: "aug", name: "Übermäßig", kurz: "aug", schritte: [0, 4, 8] },
+  { id: "sus2", name: "Sus2", kurz: "sus2", schritte: [0, 2, 7] },
+  { id: "sus4", name: "Sus4", kurz: "sus4", schritte: [0, 5, 7] },
+  { id: "maj7", name: "Major 7", kurz: "maj7", schritte: [0, 4, 7, 11] },
+  { id: "min7", name: "Moll 7", kurz: "m7", schritte: [0, 3, 7, 10] },
+  { id: "dom7", name: "Dominant 7", kurz: "7", schritte: [0, 4, 7, 10] },
+  { id: "min7b5", name: "Halbvermindert", kurz: "m7♭5", schritte: [0, 3, 6, 10] },
+  { id: "dim7", name: "Vermindert 7", kurz: "dim7", schritte: [0, 3, 6, 9] },
+];
+
+/** Quintenzirkel (im Uhrzeigersinn, Dur-Tonarten). */
+export const QUINTENZIRKEL: Note[] = ["C", "G", "D", "A", "E", "B", "F#", "C#", "G#", "D#", "A#", "F"];
+
+/** Index einer Note (0–11), robust gegen Enharmonik (Db→C# etc.). */
+export function noteIndex(note: string): number {
+  const map: Record<string, number> = {
+    "C": 0, "C#": 1, "DB": 1, "D": 2, "D#": 3, "EB": 3, "E": 4, "FB": 4,
+    "F": 5, "E#": 5, "F#": 6, "GB": 6, "G": 7, "G#": 8, "AB": 8, "A": 9,
+    "A#": 10, "BB": 10, "B": 11, "CB": 11,
+  };
+  const k = note.trim().toUpperCase().replace("♯", "#").replace("♭", "B");
+  return map[k] ?? 0;
+}
+
+/** Töne einer Skala/Akkords ab einem Grundton (als Notennamen). */
+export function toeneAus(grundton: string, schritte: number[]): Note[] {
+  const basis = noteIndex(grundton);
+  return schritte.map((s) => NOTEN[(basis + s) % 12]);
+}
+
+/** MIDI-Notennummer → Frequenz (gleichstufig, A4 = 440 Hz bei MIDI 69). */
+export function midiZuFreq(midi: number, a4 = 440): number {
+  return a4 * Math.pow(2, (midi - 69) / 12);
+}
+
+/** Note + Oktave → Frequenz (C4 = mittleres C, MIDI 60). */
+export function noteZuFreq(note: string, oktave = 4, a4 = 440): number {
+  const midi = 12 * (oktave + 1) + noteIndex(note);
+  return midiZuFreq(midi, a4);
+}
+
+/** Frequenz → nächste Note + Cent-Abweichung (für das Stimmgerät). */
+export function freqZuNote(freq: number, a4 = 440): { note: Note; oktave: number; cents: number; midi: number } {
+  const midiExakt = 69 + 12 * Math.log2(freq / a4);
+  const midi = Math.round(midiExakt);
+  const cents = Math.round((midiExakt - midi) * 100);
+  return { note: NOTEN[((midi % 12) + 12) % 12], oktave: Math.floor(midi / 12) - 1, cents, midi };
+}
