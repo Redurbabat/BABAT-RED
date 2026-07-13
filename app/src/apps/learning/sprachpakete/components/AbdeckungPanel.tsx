@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
-import { gelerntSet, schwerSet, merkListe, lernAbdeckung, tagesZiel, setzeTagesZiel, heuteGelernt, baueStudienblatt, posVerteilung, leitnerVerteilung, faelligeAnzahl } from "../services/LernwerkzeugService";
+import { gelerntSet, schwerSet, merkListe, lernAbdeckung, tagesZiel, setzeTagesZiel, heuteGelernt, baueStudienblatt, posVerteilung, leitnerVerteilung, faelligeAnzahl, verlaufHeatmap, gesamtGelernt, lernVerlauf } from "../services/LernwerkzeugService";
 import { ladeHerunter } from "../../../../utils/portabel";
 
 /* ============================================================
@@ -8,7 +8,7 @@ import { ladeHerunter } from "../../../../utils/portabel";
  * + Tagesziel (Wörter/Tag) mit Heute-Fortschritt.
  * Reine Anzeige (aggregiert vorhandene localStorage-Zähler), kein neuer Speicher.
  * ============================================================ */
-export function AbdeckungPanel({ gesamt, code, akzent, woerter }: { gesamt: number; code: string; akzent: string; woerter: PaketWort[] }) {
+export function AbdeckungPanel({ gesamt, code, akzent, woerter, alleCodes = [] }: { gesamt: number; code: string; akzent: string; woerter: PaketWort[]; alleCodes?: string[] }) {
   const a = lernAbdeckung(gesamt, gelerntSet(code).size, merkListe(code).length, schwerSet(code).size);
   const [ziel, setZiel] = useState(() => tagesZiel());
   const heute = heuteGelernt();
@@ -74,6 +74,24 @@ export function AbdeckungPanel({ gesamt, code, akzent, woerter }: { gesamt: numb
           </div>
         ) : null;
       })()}
+      {(() => {
+        const hm = verlaufHeatmap(lernVerlauf(), undefined, 30);
+        const max = Math.max(1, ...hm.map((d) => d.anzahl));
+        const aktiv = hm.filter((d) => d.anzahl > 0).length;
+        return aktiv > 0 ? (
+          <div style={{ marginTop: 12 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.7, marginBottom: 6 }}>Aktivität (30 Tage · {aktiv} aktive)</div>
+            <div style={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
+              {hm.map((d) => (
+                <div key={d.datum} title={`${d.datum}: ${d.anzahl}`} style={{ width: 11, height: 11, borderRadius: 2, background: d.anzahl === 0 ? "rgba(255,255,255,0.06)" : akzent, opacity: d.anzahl === 0 ? 1 : 0.35 + (d.anzahl / max) * 0.65 }} />
+              ))}
+            </div>
+          </div>
+        ) : null;
+      })()}
+      {alleCodes.length > 0 && gesamtGelernt(alleCodes) > 0 && (
+        <div style={{ fontSize: 12, opacity: 0.7, marginTop: 10 }}>🌍 Insgesamt <b>{gesamtGelernt(alleCodes)}</b> Wörter über alle Sprachen gelernt.</div>
+      )}
       <button onClick={exportBlatt} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, marginTop: 10 }} title="Gemerkte (oder erste 100) Wörter als Markdown-Lernblatt">📄 Lernblatt exportieren</button>
     </div>
   );

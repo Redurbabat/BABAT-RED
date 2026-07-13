@@ -433,7 +433,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
         {/* Statistik */}
         {unter === "stats" && paket && verteilung && (
           <div className="wow-card" style={{ padding: 16 }}>
-            <AbdeckungPanel gesamt={paket.eintraege.length} code={code} akzent={AKZENT} woerter={paket.eintraege} />
+            <AbdeckungPanel gesamt={paket.eintraege.length} code={code} akzent={AKZENT} woerter={paket.eintraege} alleCodes={sprachen.map((sp) => sp.code)} />
             <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>CEFR-Verteilung · {paket.meta.name} ({paket.eintraege.length} Wörter)</div>
             {["A1", "A2", "B1", "B2", "C1", "C2", "?"].map((st) => {
               const max = Math.max(...Object.values(verteilung), 1);

@@ -279,6 +279,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 289. Rhythmus: Preset per ✕ löschen
 290. Metronom: `wendePresetAn` klemmt alle Parameter + Vitest
 
+### W75 — Sprach-Pakete: Aktivitäts-Heatmap & Gesamt-Statistik
+291. Lernwerkzeug: `verlaufHeatmap` (30-Tage-Aktivität) + Vitest
+292. Sprach-Pakete: 30-Tage-Lern-Heatmap im Statistik-Tab
+293. Lernwerkzeug: `gesamtGelernt` (über alle Sprachen) + Vitest
+294. Sprach-Pakete: „Insgesamt N Wörter über alle Sprachen gelernt"
+295. Statistik: aktive-Tage-Zähler an der Heatmap
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

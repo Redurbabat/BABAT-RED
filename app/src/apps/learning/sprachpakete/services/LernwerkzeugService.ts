@@ -278,6 +278,23 @@ export function lernVerlauf(): Record<string, number> {
   try { return JSON.parse(localStorage.getItem(HIST_KEY) || "{}"); } catch { return {}; }
 }
 
+/** Aktivitäts-Heatmap der letzten `tage` Tage (Datum + Anzahl, älteste zuerst). Reine Funktion. */
+export function verlaufHeatmap(verlauf: Record<string, number>, heute = iso(new Date()), tage = 30): { datum: string; anzahl: number }[] {
+  const out: { datum: string; anzahl: number }[] = [];
+  const d = new Date(heute + "T12:00:00");
+  for (let i = tage - 1; i >= 0; i--) {
+    const t = new Date(d); t.setDate(d.getDate() - i);
+    const key = iso(t);
+    out.push({ datum: key, anzahl: verlauf[key] ?? 0 });
+  }
+  return out;
+}
+
+/** Gesamt gelernte Wörter über mehrere Sprachen (reine Aggregation). */
+export function gesamtGelernt(codes: string[]): number {
+  return codes.reduce((sum, c) => sum + gelerntSet(c).size, 0);
+}
+
 /** Aktuelle Tage-Streak: aufeinanderfolgende Tage mit ≥1 gelerntem Wort (reine Funktion). */
 export function lernStreak(verlauf: Record<string, number>, heute = iso(new Date())): number {
   let streak = 0;

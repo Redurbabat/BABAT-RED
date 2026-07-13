@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp, baueClozeSatz, posVerteilung, wortBox, leitnerPromote, leitnerReset, leitnerVerteilung, sortiereLeitner, leitnerBoxen, faelligeAnzahl, eigeneWoerter, addEigenesWort, loescheEigenesWort } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp, baueClozeSatz, posVerteilung, wortBox, leitnerPromote, leitnerReset, leitnerVerteilung, sortiereLeitner, leitnerBoxen, faelligeAnzahl, eigeneWoerter, addEigenesWort, loescheEigenesWort, verlaufHeatmap, gesamtGelernt, markiereGelernt } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -192,6 +192,26 @@ describe("Leitner-Boxen", () => {
     leitnerPromote("de", "c"); leitnerPromote("de", "c"); leitnerPromote("de", "c"); // Box 3 → nicht fällig
     expect(leitnerBoxen("de").a).toBe(1);
     expect(faelligeAnzahl("de")).toBe(2);
+  });
+});
+
+describe("verlaufHeatmap", () => {
+  it("liefert `tage` Einträge, älteste zuerst, mit Zählern", () => {
+    const v = { "2026-07-13": 3, "2026-07-11": 1 };
+    const hm = verlaufHeatmap(v, "2026-07-13", 3);
+    expect(hm.map((d) => d.datum)).toEqual(["2026-07-11", "2026-07-12", "2026-07-13"]);
+    expect(hm[0].anzahl).toBe(1);
+    expect(hm[1].anzahl).toBe(0);
+    expect(hm[2].anzahl).toBe(3);
+  });
+});
+
+describe("gesamtGelernt", () => {
+  beforeEach(() => localStorage.clear());
+  it("summiert gelernte Wörter über Sprachen", () => {
+    markiereGelernt("tr", "a"); markiereGelernt("tr", "b");
+    markiereGelernt("de", "c");
+    expect(gesamtGelernt(["tr", "de"])).toBe(3);
   });
 });
 
