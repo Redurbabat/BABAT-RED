@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { motion, useReducedMotion } from "motion/react";
+import { Bell, CalendarPlus, Clock3, Copy, FileText, MapPin, Repeat2, Save, X } from "lucide-react";
 import type { DB, KalenderEvent } from "../../../../database/schema";
 import type { NeuesEvent } from "../services/KalenderService";
 import { previewNextOccurrences } from "../services/RecurrencePreviewService";
@@ -8,11 +11,11 @@ import { useDB } from "../../../../hooks/useDB";
 import { fmtDate, iso } from "../../../../utils/date";
 
 const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
-  none: "Keine",
+  none: "Keine Wiederholung",
   daily: "Täglich",
   weekly: "Wöchentlich",
   monthly: "Monatlich",
-  yearly: "Jährlich 🎂",
+  yearly: "Jährlich",
 };
 
 interface EventFormProps {
@@ -26,116 +29,179 @@ interface EventFormProps {
 }
 
 export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDuplicate }: EventFormProps) {
+  const reduceMotion = useReducedMotion();
   const [, update] = useDB();
-  // 500er #314: Erinnerung X Minuten vor dem Termin (0 = keine)
-  const [erinnerungMin, setErinnerungMin] = useState(0);
+  const [reminderMinutes, setReminderMinutes] = useState(0);
 
-  const speichern = () => {
-    if (erinnerungMin > 0 && form.title.trim() && form.date) {
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onCancel();
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [onCancel]);
+
+  const save = () => {
+    if (reminderMinutes > 0 && form.title.trim() && form.date) {
       const start = new Date(`${form.date}T${form.time || "09:00"}`);
-      start.setMinutes(start.getMinutes() - erinnerungMin);
-      const zeit = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")}`;
-      update(addErinnerung(`📅 ${form.title.trim()}${form.time ? ` um ${form.time}` : ""}`, iso(start), zeit, "einmal"));
+      start.setMinutes(start.getMinutes() - reminderMinutes);
+      const time = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")}`;
+      update(addErinnerung(`${form.title.trim()}${form.time ? ` um ${form.time}` : ""}`, iso(start), time, "einmal"));
     }
-    setErinnerungMin(0);
+    setReminderMinutes(0);
     onSave();
   };
 
-  // 500er #323: Termin ↔ Notiz (Vorbereitung/Protokoll) — duplikatsicher über den Titel
-  const notizTitel = `Termin: ${form.title.trim()}${form.date ? ` (${fmtDate(form.date)})` : ""}`;
-  const notizDa = !!findeNotiz(leseRedOs(db).notizen, notizTitel);
-  const notizErstellen = () => {
-    if (!form.title.trim() || notizDa) return;
-    const { mutator } = neueNotiz(notizTitel, "projects",
-      `#termin\n\n## Vorbereitung\n- [ ] \n\n## Protokoll\n\n${form.ort ? `Ort: ${form.ort}\n` : ""}`);
+  const noteTitle = `Termin: ${form.title.trim()}${form.date ? ` (${fmtDate(form.date)})` : ""}`;
+  const noteExists = !!findeNotiz(leseRedOs(db).notizen, noteTitle);
+  const createNote = () => {
+    if (!form.title.trim() || noteExists) return;
+    const { mutator } = neueNotiz(
+      noteTitle,
+      "projects",
+      `#termin\n\n## Vorbereitung\n- [ ] \n\n## Protokoll\n\n${form.ort ? `Ort: ${form.ort}\n` : ""}`,
+    );
     update(mutator);
   };
 
-  return (
-    <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-      <h3 style={{ marginTop: 0 }}>{editId ? "✏️ Eintrag bearbeiten" : "＋ Neuer Eintrag"}</h3>
-      <input
-        placeholder="Titel (Was)"
-        value={form.title}
-        onChange={(e) => onChange({ ...form, title: e.target.value })}
-        style={{ width: "100%", marginBottom: 8 }}
-        autoFocus
-      />
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-        <input type="date" value={form.date} onChange={(e) => onChange({ ...form, date: e.target.value })} />
-        <input type="date" value={form.endDate} onChange={(e) => onChange({ ...form, endDate: e.target.value })} placeholder="Bis (optional)" />
-        <input type="time" value={form.time} onChange={(e) => onChange({ ...form, time: e.target.value })} />
-        <input type="time" value={form.endTime} onChange={(e) => onChange({ ...form, endTime: e.target.value })} />
-        {/* 500er #310: Termin schnell um 1 h verschieben */}
-        {form.time && (
-          <button type="button" data-e2e="plus-1h" title="Start (und Ende) um 1 Stunde verschieben"
-            onClick={() => {
-              const plus1 = (t: string) => {
-                const [h, m] = t.split(":").map(Number);
-                return `${String((h + 1) % 24).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-              };
-              onChange({ ...form, time: plus1(form.time), ...(form.endTime ? { endTime: plus1(form.endTime) } : {}) });
-            }}>+1 h</button>
-        )}
-      </div>
-      <input
-        placeholder="Ort"
-        value={form.ort}
-        onChange={(e) => onChange({ ...form, ort: e.target.value })}
-        style={{ width: "100%", marginBottom: 8 }}
-      />
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-        <select value={form.catId} onChange={(e) => onChange({ ...form, catId: e.target.value })}>
-          {db.kategorien.map((k) => (
-            <option key={k.id} value={k.id}>
-              {k.name}
-            </option>
-          ))}
-        </select>
-        <select value={form.recur} onChange={(e) => onChange({ ...form, recur: e.target.value as KalenderEvent["recur"] })}>
-          {Object.entries(RECUR_LABELS).map(([v, l]) => (
-            <option key={v} value={v}>
-              {l}
-            </option>
-          ))}
-        </select>
-        {form.recur !== "none" && (
-          <input type="date" value={form.recurUntil} onChange={(e) => onChange({ ...form, recurUntil: e.target.value })} placeholder="Wiederholen bis" />
-        )}
-      </div>
-      {form.recur !== "none" && form.date && (
-        <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>
-          Nächste Termine: {previewNextOccurrences({ date: form.date, recur: form.recur, recurUntil: form.recurUntil }, 4).map(fmtDate).join(" · ")}
+  const shiftOneHour = () => {
+    const plusOne = (time: string) => {
+      const [hours, minutes] = time.split(":").map(Number);
+      return `${String((hours + 1) % 24).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+    };
+    onChange({ ...form, time: plusOne(form.time), ...(form.endTime ? { endTime: plusOne(form.endTime) } : {}) });
+  };
+
+  return createPortal((
+    <motion.div
+      className="calendar-modal-backdrop"
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onCancel();
+      }}
+    >
+      <motion.form
+        className="calendar-event-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="calendar-event-dialog-title"
+        initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 16, scale: 0.99 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          save();
+        }}
+      >
+        <header className="calendar-dialog-header">
+          <div>
+            <span>{editId ? "Termin bearbeiten" : "Neuer Fixpunkt"}</span>
+            <h2 id="calendar-event-dialog-title">{editId ? form.title || "Termin" : "Zeit reservieren"}</h2>
+          </div>
+          <button type="button" className="calendar-icon-action" onClick={onCancel} aria-label="Dialog schließen" title="Schließen"><X size={17} /></button>
+        </header>
+
+        <div className="calendar-dialog-body">
+          <label className="calendar-field calendar-field-wide">
+            <span>Titel</span>
+            <input value={form.title} onChange={(event) => onChange({ ...form, title: event.target.value })} placeholder="Was ist geplant?" autoFocus />
+          </label>
+
+          <div className="calendar-form-grid">
+            <label className="calendar-field">
+              <span><CalendarPlus size={13} /> Startdatum</span>
+              <input type="date" value={form.date} onChange={(event) => onChange({ ...form, date: event.target.value })} />
+            </label>
+            <label className="calendar-field">
+              <span><CalendarPlus size={13} /> Enddatum</span>
+              <input type="date" value={form.endDate} onChange={(event) => onChange({ ...form, endDate: event.target.value })} />
+            </label>
+            <label className="calendar-field">
+              <span><Clock3 size={13} /> Beginn</span>
+              <input type="time" value={form.time} onChange={(event) => onChange({ ...form, time: event.target.value })} />
+            </label>
+            <label className="calendar-field">
+              <span><Clock3 size={13} /> Ende</span>
+              <div className="calendar-time-field">
+                <input type="time" value={form.endTime} onChange={(event) => onChange({ ...form, endTime: event.target.value })} />
+                {form.time && <button type="button" onClick={shiftOneHour} title="Start und Ende um eine Stunde verschieben">+1 h</button>}
+              </div>
+            </label>
+          </div>
+
+          <label className="calendar-field calendar-field-wide">
+            <span><MapPin size={13} /> Ort</span>
+            <input value={form.ort} onChange={(event) => onChange({ ...form, ort: event.target.value })} placeholder="Ort oder Raum" />
+          </label>
+
+          <div className="calendar-form-grid calendar-form-grid-three">
+            <label className="calendar-field">
+              <span>Kategorie</span>
+              <select value={form.catId} onChange={(event) => onChange({ ...form, catId: event.target.value })}>
+                {db.kategorien.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </select>
+            </label>
+            <label className="calendar-field">
+              <span><Repeat2 size={13} /> Rhythmus</span>
+              <select value={form.recur} onChange={(event) => onChange({ ...form, recur: event.target.value as KalenderEvent["recur"] })}>
+                {Object.entries(RECUR_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+            <label className="calendar-field">
+              <span><Bell size={13} /> Erinnerung</span>
+              <select value={reminderMinutes} onChange={(event) => setReminderMinutes(Number(event.target.value))} aria-label="Erinnerung vor dem Termin">
+                <option value={0}>Keine</option>
+                <option value={15}>15 Minuten vorher</option>
+                <option value={30}>30 Minuten vorher</option>
+                <option value={60}>1 Stunde vorher</option>
+                <option value={1440}>1 Tag vorher</option>
+              </select>
+            </label>
+          </div>
+
+          {form.recur !== "none" && (
+            <div className="calendar-recurrence-row">
+              <label className="calendar-field">
+                <span>Wiederholen bis</span>
+                <input type="date" value={form.recurUntil} onChange={(event) => onChange({ ...form, recurUntil: event.target.value })} />
+              </label>
+              {form.date && (
+                <p>Nächste Termine: {previewNextOccurrences({ date: form.date, recur: form.recur, recurUntil: form.recurUntil }, 4).map(fmtDate).join(" · ")}</p>
+              )}
+            </div>
+          )}
+
+          <label className="calendar-field calendar-field-wide">
+            <span><FileText size={13} /> Notiz</span>
+            <textarea value={form.note} onChange={(event) => onChange({ ...form, note: event.target.value })} placeholder="Vorbereitung, Kontext oder Ergebnis" rows={4} />
+          </label>
         </div>
-      )}
-      <textarea
-        placeholder="Notiz"
-        value={form.note}
-        onChange={(e) => onChange({ ...form, note: e.target.value })}
-        style={{ width: "100%", marginBottom: 8 }}
-      />
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        {/* 500er #314: Erinnerung vor dem Termin (nutzt das Erinnerungs-System) */}
-        <select value={erinnerungMin} onChange={(e) => setErinnerungMin(parseInt(e.target.value, 10))} aria-label="Erinnerung vor dem Termin" data-e2e="erinnerung-vorher">
-          <option value={0}>⏰ keine Erinnerung</option>
-          <option value={15}>⏰ 15 min vorher</option>
-          <option value={30}>⏰ 30 min vorher</option>
-          <option value={60}>⏰ 1 h vorher</option>
-          <option value={1440}>⏰ 1 Tag vorher</option>
-        </select>
-        <button onClick={speichern}>💾 Speichern</button>
-        {/* 500er #323: Vorbereitungs-/Protokoll-Notiz zum Termin */}
-        {form.title.trim() && (
-          <button type="button" onClick={notizErstellen} disabled={notizDa} data-e2e="termin-notiz"
-            title={notizDa ? "Notiz zu diesem Termin existiert schon (Wissen-Bereich)" : "Vorbereitungs-/Protokoll-Notiz im Wissen-Bereich anlegen"}>
-            🧠 {notizDa ? "Notiz vorhanden" : "Notiz anlegen"}
-          </button>
-        )}
-        {editId && onDuplicate && <button onClick={onDuplicate}>⧉ Duplizieren</button>}
-        {editId && <button onClick={onCancel}>Abbrechen</button>}
-      </div>
-    </div>
-  );
+
+        <footer className="calendar-dialog-footer">
+          <div>
+            {form.title.trim() && (
+              <button type="button" onClick={createNote} disabled={noteExists} title="Vorbereitungs- und Protokollnotiz im Brain anlegen">
+                <FileText size={14} /> {noteExists ? "Notiz vorhanden" : "Brain-Notiz"}
+              </button>
+            )}
+            {editId && onDuplicate && <button type="button" onClick={onDuplicate}><Copy size={14} /> Duplizieren</button>}
+          </div>
+          <div>
+            <button type="button" onClick={onCancel}>Abbrechen</button>
+            <button type="submit" className="calendar-primary-action"><Save size={14} /> Speichern</button>
+          </div>
+        </footer>
+      </motion.form>
+    </motion.div>
+  ), document.body);
 }
 
 export { RECUR_LABELS };

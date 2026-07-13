@@ -1,4 +1,21 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentType } from "react";
+import {
+  BarChart3,
+  CalendarCheck2,
+  CalendarDays,
+  CalendarRange,
+  ChevronLeft,
+  ChevronRight,
+  Columns3,
+  Download,
+  LayoutDashboard,
+  Link2,
+  ListTodo,
+  Plus,
+  Printer,
+  Search,
+  Upload,
+} from "lucide-react";
 import type { Kategorie } from "../../../../database/schema";
 import { CategoryFilterBar } from "./CategoryFilterBar";
 import { leseWochenstart, setzeWochenstart } from "../services/KalenderGridService";
@@ -15,14 +32,29 @@ interface KalenderToolbarProps {
   onExportCsv: () => void;
   onImportFile: (file: File) => void;
   onPrint: () => void;
-  kategorien: Kategorie[];
-  aktiveCatIds: Set<string>;
-  onToggleCat: (catId: string) => void;
-  onAlleCat: () => void;
-  onKeineCat: () => void;
-  /** 500er #322: Eltern-View nach Wochenstart-Wechsel neu rendern. */
-  onWochenstart?: () => void;
+  categories: Kategorie[];
+  activeCategoryIds: Set<string>;
+  onToggleCategory: (catId: string) => void;
+  onAllCategories: () => void;
+  onNoCategories: () => void;
+  query: string;
+  onQueryChange: (query: string) => void;
+  showConnected: boolean;
+  onToggleConnected: () => void;
+  onWeekStart?: () => void;
 }
+
+type CalendarIcon = ComponentType<{ size?: number; strokeWidth?: number; "aria-hidden"?: boolean }>;
+
+const VIEW_ICONS: Record<ViewMode, CalendarIcon> = {
+  cockpit: LayoutDashboard,
+  tag: CalendarCheck2,
+  woche: Columns3,
+  monat: CalendarDays,
+  jahr: CalendarRange,
+  agenda: ListTodo,
+  statistik: BarChart3,
+};
 
 export function KalenderToolbar({
   view,
@@ -35,87 +67,100 @@ export function KalenderToolbar({
   onExportCsv,
   onImportFile,
   onPrint,
-  kategorien,
-  aktiveCatIds,
-  onToggleCat,
-  onAlleCat,
-  onKeineCat,
-  onWochenstart,
+  categories,
+  activeCategoryIds,
+  onToggleCategory,
+  onAllCategories,
+  onNoCategories,
+  query,
+  onQueryChange,
+  showConnected,
+  onToggleConnected,
+  onWeekStart,
 }: KalenderToolbarProps) {
   const fileRef = useRef<HTMLInputElement>(null);
-  // 500er #322: Wochenstart Mo/So — Umschalten rendert den Kalender neu
-  const [wochenstart, setWochenstartState] = useState(leseWochenstart());
-  const wochenstartWechseln = () => {
-    const neu = wochenstart === "mo" ? "so" : "mo";
-    setzeWochenstart(neu);
-    setWochenstartState(neu);
-    onWochenstart?.();
+  const [weekStart, setWeekStart] = useState(leseWochenstart());
+
+  const toggleWeekStart = () => {
+    const next = weekStart === "mo" ? "so" : "mo";
+    setzeWochenstart(next);
+    setWeekStart(next);
+    onWeekStart?.();
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <div style={{ display: "flex", gap: 4 }}>
-          {view !== "agenda" && view !== "statistik" && (
-            <>
-              <button onClick={() => onNavigate(-1)}>◀</button>
-              <button onClick={onToday}>Heute</button>
-              <button onClick={() => onNavigate(1)}>▶</button>
-            </>
+    <div className="calendar-toolbar">
+      <div className="calendar-toolbar-primary">
+        <div className="calendar-period-controls">
+          {view !== "cockpit" && view !== "agenda" && (
+            <button className="calendar-icon-action" onClick={() => onNavigate(-1)} aria-label="Vorheriger Zeitraum" title="Vorheriger Zeitraum"><ChevronLeft size={16} /></button>
           )}
+          <button onClick={onToday}>Heute</button>
+          {view !== "cockpit" && view !== "agenda" && (
+            <button className="calendar-icon-action" onClick={() => onNavigate(1)} aria-label="Nächster Zeitraum" title="Nächster Zeitraum"><ChevronRight size={16} /></button>
+          )}
+          <strong>{headerLabel}</strong>
         </div>
-        <strong style={{ flex: 1 }}>{headerLabel}</strong>
-        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-          {(Object.keys(VIEW_LABELS) as ViewMode[]).map((v) => (
-            <button
-              key={v}
-              onClick={() => onViewChange(v)}
-              style={{ fontWeight: view === v ? 800 : 400, opacity: view === v ? 1 : 0.7 }}
-            >
-              {VIEW_LABELS[v]}
-            </button>
-          ))}
+
+        <div className="calendar-view-switcher" role="tablist" aria-label="Kalenderansicht">
+          {(Object.keys(VIEW_LABELS) as ViewMode[]).map((mode) => {
+            const Icon = VIEW_ICONS[mode];
+            return (
+              <button
+                key={mode}
+                role="tab"
+                aria-selected={view === mode}
+                className={view === mode ? "active" : ""}
+                onClick={() => onViewChange(mode)}
+                title={VIEW_LABELS[mode]}
+              >
+                <Icon aria-hidden size={14} strokeWidth={1.7} />
+                <span>{VIEW_LABELS[mode]}</span>
+              </button>
+            );
+          })}
         </div>
-        <button onClick={onNew}>＋ Neuer Termin</button>
+
+        <button className="calendar-primary-action" onClick={onNew}><Plus size={15} /> Neuer Termin</button>
       </div>
 
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", fontSize: 12 }}>
-        <button onClick={onExportIcs} title="Alle Termine als .ics exportieren">
-          📤 ICS
+      <div className="calendar-toolbar-secondary">
+        <label className="calendar-search-field">
+          <Search size={15} aria-hidden />
+          <input value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder="Termine, Orte, Notizen durchsuchen" aria-label="Kalender durchsuchen" />
+        </label>
+
+        <button className={showConnected ? "calendar-connected-toggle active" : "calendar-connected-toggle"} onClick={onToggleConnected} aria-pressed={showConnected}>
+          <Link2 size={14} /> RED-Verbindungen
         </button>
-        <button onClick={onExportCsv} title="Alle Termine als .csv exportieren">
-          📤 CSV
-        </button>
-        <button onClick={() => fileRef.current?.click()} title="Termine aus .ics oder .csv importieren">
-          📥 Import
-        </button>
+
+        <div className="calendar-tool-actions" aria-label="Kalenderwerkzeuge">
+          <button onClick={onExportIcs} title="Als ICS exportieren" aria-label="Als ICS exportieren"><Download size={14} /><span>ICS</span></button>
+          <button onClick={onExportCsv} title="Als CSV exportieren" aria-label="Als CSV exportieren"><Download size={14} /><span>CSV</span></button>
+          <button onClick={() => fileRef.current?.click()} title="ICS oder CSV importieren"><Upload size={14} /><span>Import</span></button>
+          <button onClick={onPrint} title="Aktuelle Ansicht drucken"><Printer size={14} /><span>Drucken</span></button>
+          <button onClick={toggleWeekStart} aria-pressed={weekStart === "so"} title="Ersten Wochentag wechseln"><CalendarDays size={14} /><span>Ab {weekStart === "mo" ? "Mo" : "So"}</span></button>
+        </div>
+
         <input
           ref={fileRef}
           type="file"
           accept=".ics,.csv,text/calendar,text/csv"
-          style={{ display: "none" }}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
             if (file) onImportFile(file);
-            e.target.value = "";
+            event.target.value = "";
           }}
         />
-        <button onClick={onPrint} title="Aktuelle Ansicht drucken">
-          🖨️ Drucken
-        </button>
-        {/* 500er #322: Wochenstart umschalten (geräte-lokal) */}
-        <button onClick={wochenstartWechseln} data-e2e="wochenstart" aria-pressed={wochenstart === "so"}
-          title="Erster Wochentag im Monats-/Wochen-Raster">
-          🗓 Woche ab {wochenstart === "mo" ? "Mo" : "So"}
-        </button>
       </div>
 
       <CategoryFilterBar
-        kategorien={kategorien}
-        aktiveIds={aktiveCatIds}
-        onToggle={onToggleCat}
-        onAlle={onAlleCat}
-        onKeine={onKeineCat}
+        categories={categories}
+        activeIds={activeCategoryIds}
+        onToggle={onToggleCategory}
+        onAll={onAllCategories}
+        onNone={onNoCategories}
       />
     </div>
   );

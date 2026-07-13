@@ -6,37 +6,40 @@
    Inspiration: Linear / Notion.
    ============================================================ */
 @theme {
-  --color-bg: #0b0c0f;
-  --color-panel: #141519;
-  --color-panel-2: #1c1d23;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-text: #e6e7eb;
-  --color-muted: #8a8f98;
-  --color-accent: #5e6ad2;
-  --color-accent-hover: #6e79df;
+  --color-bg: #080909;
+  --color-panel: #111214;
+  --color-panel-2: #191a1d;
+  --color-border: rgba(218, 202, 169, 0.11);
+  --color-text: #ece9e1;
+  --color-muted: #838685;
+  --color-accent: #c9a76a;
+  --color-accent-hover: #dcc28b;
   --color-danger: #e5534b;
   --color-ok: #3fb950;
 }
 
 /* Vars auch für Inline-Styles in den Feature-Views verfügbar */
 :root {
-  --bg: #0b0c0f;
-  --panel: #141519;
-  --panel-2: #1c1d23;
-  --border-c: rgba(255, 255, 255, 0.08);
-  --text-c: #e6e7eb;
-  --muted-c: #8a8f98;
-  --accent-c: #5e6ad2;
-  --red-deep-space: #050609;
-  --red-graphite: #11141a;
-  --red-graphite-2: #181c24;
-  --red-cold-blue: #7dd3fc;
-  --red-off-white: #f8fafc;
-  --red-warm-gold: #e8b339;
-  --red-panel: linear-gradient(155deg, rgba(17, 20, 26, 0.92), rgba(10, 12, 18, 0.82));
-  --red-glass: rgba(255, 255, 255, 0.055);
-  --red-border: rgba(255, 255, 255, 0.105);
-  --red-glow: 0 0 42px rgba(125, 211, 252, 0.12);
+  --bg: #080909;
+  --panel: #111214;
+  --panel-2: #191a1d;
+  --border-c: rgba(218, 202, 169, 0.11);
+  --text-c: #ece9e1;
+  --muted-c: #838685;
+  --accent-c: #c9a76a;
+  --red-deep-space: #050606;
+  --red-graphite: #111214;
+  --red-graphite-2: #191a1d;
+  --red-cold-blue: #8fa5ae;
+  --red-off-white: #ece9e1;
+  --red-warm-gold: #c9a76a;
+  --red-champagne: #e2c892;
+  --red-brass: #8d6c3c;
+  --red-silver: #a9aeac;
+  --red-panel: linear-gradient(155deg, rgba(20, 20, 19, 0.94), rgba(9, 10, 10, 0.86));
+  --red-glass: rgba(226, 216, 194, 0.045);
+  --red-border: rgba(218, 202, 169, 0.12);
+  --red-glow: 0 0 36px rgba(201, 167, 106, 0.1);
   color-scheme: dark;
 }
 
@@ -71,7 +74,7 @@
     cursor: pointer;
     transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
   }
-  button:hover { background: rgba(255, 255, 255, 0.085); border-color: rgba(255, 255, 255, 0.18); }
+  button:hover { background: rgba(226, 216, 194, 0.075); border-color: rgba(218, 202, 169, 0.22); }
   button:active { transform: scale(0.98); }
   button:disabled { opacity: 0.45; cursor: default; }
   button:focus-visible { outline: 2px solid var(--accent-c); outline-offset: 2px; }
@@ -90,7 +93,7 @@
   input::placeholder, textarea::placeholder { color: #5b606a; }
   input:focus, select:focus, textarea:focus {
     border-color: var(--accent-c);
-    box-shadow: 0 0 0 3px rgba(94, 106, 210, 0.18);
+    box-shadow: 0 0 0 3px rgba(201, 167, 106, 0.16);
   }
   input[type="checkbox"] { accent-color: var(--accent-c); width: 15px; height: 15px; }
   input[type="color"] { padding: 2px; height: 32px; width: 44px; cursor: pointer; }
@@ -100,10 +103,10 @@
   th { text-align: left; color: var(--muted-c); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 10px; border-bottom: 1px solid var(--border-c); }
   td { padding: 8px 10px; border-bottom: 1px solid var(--border-c); }
 
-  ::selection { background: rgba(94, 106, 210, 0.35); }
-  * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.14) transparent; }
+  ::selection { color: #fffaf0; background: rgba(201, 167, 106, 0.34); }
+  * { scrollbar-width: thin; scrollbar-color: rgba(201, 167, 106, 0.22) transparent; }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb { background: rgba(201, 167, 106, 0.22); border-radius: 99px; }
   ::-webkit-scrollbar-track { background: transparent; }
 }
 

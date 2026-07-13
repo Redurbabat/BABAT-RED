@@ -1,3 +1,4 @@
+import { AlertTriangle, Link2, ShieldCheck, Trash2 } from "lucide-react";
 import type { KalenderEvent } from "../../../../database/schema";
 import type { EventKonflikt } from "../services/ConflictService";
 import type { DuplikatPaar } from "../services/DuplicateFinderService";
@@ -11,8 +12,8 @@ interface InsightsPanelProps {
   conflicts: EventKonflikt[];
   duplicates: DuplikatPaar[];
   onDeleteDuplicate: (id: string) => void;
-  zeigeVerbunden: boolean;
-  onToggleVerbunden: () => void;
+  showConnected: boolean;
+  onToggleConnected: () => void;
 }
 
 export function InsightsPanel({
@@ -22,41 +23,46 @@ export function InsightsPanel({
   conflicts,
   duplicates,
   onDeleteDuplicate,
-  zeigeVerbunden,
-  onToggleVerbunden,
+  showConnected,
+  onToggleConnected,
 }: InsightsPanelProps) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+    <div className="calendar-insights">
       <CountdownWidget events={countdownEvents} today={today} onEventClick={onEventClick} />
 
-      <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, opacity: 0.8, cursor: "pointer" }}>
-        <input type="checkbox" checked={zeigeVerbunden} onChange={onToggleVerbunden} />
-        🔗 Verbundene Termine anzeigen (Geburtstage, Ziel-Fristen, Erinnerungen, Kreditraten, Abos)
-      </label>
+      <section className="calendar-insight-panel">
+        <header><Link2 size={15} /><div><span>RED-Verbindungen</span><strong>{showConnected ? "Aktiv" : "Pausiert"}</strong></div></header>
+        <p>Learning, Health, Ziele, Erinnerungen und Finance erscheinen als schreibgeschützte Signale.</p>
+        <button className={showConnected ? "active" : ""} onClick={onToggleConnected} aria-pressed={showConnected}>{showConnected ? "Verbindungen ausblenden" : "Verbindungen einblenden"}</button>
+      </section>
 
-      {conflicts.length > 0 && (
-        <div style={{ border: "1px solid #f59e0b", borderRadius: 12, padding: 10, background: "rgba(245,158,11,0.08)" }}>
-          <strong style={{ fontSize: 13 }}>⚠️ {conflicts.length} Terminkonflikt(e)</strong>
-          {conflicts.slice(0, 5).map((c, i) => (
-            <div key={i} style={{ fontSize: 12, marginTop: 4 }}>
-              {fmtDate(c.a.date)}: „{c.a.title}" ({c.a.time}) überschneidet sich mit „{c.b.title}" ({c.b.time})
-            </div>
-          ))}
-        </div>
-      )}
+      <section className={`calendar-insight-panel${conflicts.length ? " warning" : " success"}`}>
+        <header>{conflicts.length ? <AlertTriangle size={15} /> : <ShieldCheck size={15} />}<div><span>Zeitprüfung</span><strong>{conflicts.length ? `${conflicts.length} Konflikte` : "Keine Konflikte"}</strong></div></header>
+        {conflicts.length > 0 ? (
+          <div className="calendar-conflict-list">
+            {conflicts.slice(0, 5).map((conflict, index) => (
+              <div key={`${conflict.a.id}-${conflict.b.id}-${index}`}>
+                <span>{fmtDate(conflict.a.date)}</span>
+                <strong>{conflict.a.title}</strong>
+                <em>überschneidet sich mit {conflict.b.title}</em>
+              </div>
+            ))}
+          </div>
+        ) : <p>Alle terminierten Blöcke sind zeitlich sauber getrennt.</p>}
+      </section>
 
       {duplicates.length > 0 && (
-        <div style={{ border: "1px solid #e5e4e7", borderRadius: 12, padding: 10 }}>
-          <strong style={{ fontSize: 13 }}>🧹 {duplicates.length} mögliche Duplikat(e)</strong>
-          {duplicates.slice(0, 5).map((d, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, marginTop: 4 }}>
-              <span style={{ flex: 1 }}>
-                „{d.a.title}" · {fmtDate(d.a.date)} — {d.grund}
-              </span>
-              <button onClick={() => onDeleteDuplicate(d.b.id)}>Duplikat löschen</button>
-            </div>
-          ))}
-        </div>
+        <section className="calendar-insight-panel">
+          <header><AlertTriangle size={15} /><div><span>Datenpflege</span><strong>{duplicates.length} mögliche Duplikate</strong></div></header>
+          <div className="calendar-duplicate-list">
+            {duplicates.slice(0, 5).map((duplicate, index) => (
+              <div key={`${duplicate.a.id}-${duplicate.b.id}-${index}`}>
+                <span><strong>{duplicate.a.title}</strong><em>{fmtDate(duplicate.a.date)} · {duplicate.grund}</em></span>
+                <button className="calendar-icon-action danger" onClick={() => onDeleteDuplicate(duplicate.b.id)} aria-label={`Duplikat ${duplicate.b.title} löschen`}><Trash2 size={13} /></button>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

@@ -334,7 +334,13 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
 
   projects: (c) => <ProjectsSpaceDashboard onNavigate={c.navigate} />,
   ziele: (c) => <ZieleView showToast={c.showToast} />,
-  kalender: (c) => <KalenderView showToast={c.showToast} />,
+  kalender: (c) => <KalenderView showToast={c.showToast} initialView="cockpit" onNavigate={c.navigate} />,
+  kalenderheute: (c) => <KalenderView showToast={c.showToast} initialView="tag" onNavigate={c.navigate} />,
+  kalenderwoche: (c) => <KalenderView showToast={c.showToast} initialView="woche" onNavigate={c.navigate} />,
+  kalendermonat: (c) => <KalenderView showToast={c.showToast} initialView="monat" onNavigate={c.navigate} />,
+  kalenderagenda: (c) => <KalenderView showToast={c.showToast} initialView="agenda" onNavigate={c.navigate} />,
+  kalenderjahr: (c) => <KalenderView showToast={c.showToast} initialView="jahr" onNavigate={c.navigate} />,
+  kalenderanalyse: (c) => <KalenderView showToast={c.showToast} initialView="statistik" onNavigate={c.navigate} />,
   baustelle: (c) => <BaustelleView showToast={c.showToast} />,
 
   health: (c) => <HealthSpaceDashboard onNavigate={c.navigate} showToast={c.showToast} />,
@@ -657,6 +663,12 @@ const PRELOAD: Partial<Record<TabId, () => Promise<unknown>>> = {
   lexis: ladeLexis,
   flashcards: ladeFlashcards,
   kalender: ladeKalender,
+  kalenderheute: ladeKalender,
+  kalenderwoche: ladeKalender,
+  kalendermonat: ladeKalender,
+  kalenderagenda: ladeKalender,
+  kalenderjahr: ladeKalender,
+  kalenderanalyse: ladeKalender,
   atlas: ladeAtlas,
   // … und die konsolidierten Nav-Gruppen (Lexis/Flashcards/Kalender sind dort
   // der Standard-Untertab, also lohnt das Vorladen beim Hover über die Gruppe).

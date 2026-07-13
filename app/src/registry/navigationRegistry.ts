@@ -34,7 +34,7 @@ export interface NavDomain {
 
 export const DOMAINS: NavDomain[] = [
   {
-    id: "home", label: "Home", shortLabel: "Home", icon: "🏠", accent: "#f472b6", tone: "Dein Start",
+    id: "home", label: "Home", shortLabel: "Home", icon: "🏠", accent: "#c9a76a", tone: "Dein Start",
     module: [
       { tab: "dashboard", label: "Dashboard", icon: "🏠" },
       { tab: "rueckblick", label: "Rückblick", icon: "🏆" },
@@ -61,7 +61,19 @@ export const DOMAINS: NavDomain[] = [
     ],
   },
   {
-    id: "learning", label: "Learning", shortLabel: "Learning", icon: "🎓", accent: "#7dd3fc", tone: "Lernen & Wissen",
+    id: "calendar", label: "Calendar", shortLabel: "Calendar", icon: "CAL", accent: "#c9a76a", tone: "Zeit & Fokus",
+    module: [
+      { tab: "kalender", label: "Cockpit", icon: "CAL" },
+      { tab: "kalenderheute", label: "Heute", icon: "DAY" },
+      { tab: "kalenderwoche", label: "Woche", icon: "WK" },
+      { tab: "kalendermonat", label: "Monat", icon: "MO" },
+      { tab: "kalenderagenda", label: "Agenda", icon: "LIST" },
+      { tab: "kalenderjahr", label: "Jahr", icon: "YR" },
+      { tab: "kalenderanalyse", label: "Analyse", icon: "STAT" },
+    ],
+  },
+  {
+    id: "learning", label: "Learning", shortLabel: "Learning", icon: "🎓", accent: "#8faab5", tone: "Lernen & Wissen",
     /* Nachtschicht Block 3 (A3: max. 4 Unterseiten): sichtbar sind App-Home +
      * 4 Gruppen; alle alten Tabs bleiben GÜLTIG (versteckt) — sie rendern in den
      * Gruppen als Unteransichten und funktionieren weiter als Direkt-Links. */
@@ -101,7 +113,7 @@ export const DOMAINS: NavDomain[] = [
     ],
   },
   {
-    id: "brain", label: "Brain", shortLabel: "Brain", icon: "🧠", accent: "#a78bfa", tone: "Zweites Gehirn",
+    id: "brain", label: "Brain", shortLabel: "Brain", icon: "🧠", accent: "#aa9ab8", tone: "Zweites Gehirn",
     module: [
       { tab: "knowledge", label: "Übersicht", icon: "⌂" },
       { tab: "zwilling", label: "RED Twin", icon: "🪞" },
@@ -136,7 +148,7 @@ export const DOMAINS: NavDomain[] = [
     ],
   },
   {
-    id: "projects", label: "Projects", shortLabel: "Projects", icon: "📌", accent: "#f59e0b", tone: "Alltag & Vorhaben",
+    id: "projects", label: "Projects", shortLabel: "Projects", icon: "📌", accent: "#a88b5b", tone: "Alltag & Vorhaben",
     module: [
       { tab: "projects", label: "Übersicht", icon: "📌" },
       { tab: "planung", label: "Planung", icon: "📅" },
@@ -148,7 +160,6 @@ export const DOMAINS: NavDomain[] = [
       { tab: "business", label: "Business", icon: "💼" , versteckt: true },
       { tab: "board", label: "Projekte-Board", icon: "🗂" },
       { tab: "contentplan", label: "Content-Plan", icon: "🎥" , versteckt: true },
-      { tab: "kalender", label: "Kalender", icon: "📅" , versteckt: true },
       { tab: "baustelle", label: "Baustelle", icon: "🏗" , versteckt: true },
       { tab: "erinnerungen", label: "Erinnerungen", icon: "⏰" , versteckt: true },
       { tab: "wochenplan", label: "Wochenplan", icon: "🗓" , versteckt: true },
@@ -165,7 +176,7 @@ export const DOMAINS: NavDomain[] = [
     ],
   },
   {
-    id: "finance", label: "Finance", shortLabel: "Finance", icon: "💰", accent: "#22c55e", tone: "Geld & Investment",
+    id: "finance", label: "Finance", shortLabel: "Finance", icon: "💰", accent: "#8eaa8d", tone: "Geld & Investment",
     module: [
       { tab: "finance", label: "Übersicht", icon: "💰" },
       { tab: "finanzen", label: "Finanzen", icon: "💵" },
@@ -177,7 +188,7 @@ export const DOMAINS: NavDomain[] = [
     ],
   },
   {
-    id: "health", label: "Health", shortLabel: "Health", icon: "❤️", accent: "#ef4444", tone: "Körper & Wohl",
+    id: "health", label: "Health", shortLabel: "Health", icon: "❤️", accent: "#a87b72", tone: "Körper & Wohl",
     module: [
       { tab: "health", label: "Übersicht", icon: "❤️" },
       { tab: "koerper", label: "Körper", icon: "🩺" },
@@ -193,7 +204,7 @@ export const DOMAINS: NavDomain[] = [
     ],
   },
   {
-    id: "documents", label: "Documents", shortLabel: "Docs", icon: "📄", accent: "#38bdf8", tone: "Dateien & Datenschutz",
+    id: "documents", label: "Documents", shortLabel: "Docs", icon: "📄", accent: "#c6c1b7", tone: "Dateien & Datenschutz",
     module: [
       { tab: "documents", label: "Übersicht", icon: "📄" },
       { tab: "dokumente", label: "Dokumente", icon: "🗂" },
@@ -202,7 +213,7 @@ export const DOMAINS: NavDomain[] = [
     ],
   },
   {
-    id: "universe", label: "Universe", shortLabel: "Universe", icon: "🌌", accent: "#8b5cf6", tone: "Erkundbare Welten",
+    id: "universe", label: "Universe", shortLabel: "Universe", icon: "🌌", accent: "#8798aa", tone: "Erkundbare Welten",
     module: [
       { tab: "universum", label: "Universum", icon: "🌌" },
       { tab: "realm", label: "Realm", icon: "🏰" , versteckt: true },
@@ -222,7 +233,7 @@ export const DOMAINS: NavDomain[] = [
     ],
   },
   {
-    id: "ai", label: "AI Council", shortLabel: "AI", icon: "🤖", accent: "#22d3ee", tone: "Agenten & Reasoning",
+    id: "ai", label: "AI Council", shortLabel: "AI", icon: "🤖", accent: "#8da7ae", tone: "Agenten & Reasoning",
     module: [
       { tab: "redos", label: "RED OS", icon: "🖥" , versteckt: true },
       { tab: "aichat", label: "Chat & Rat", icon: "💬" },
@@ -247,7 +258,7 @@ export const DOMAINS: NavDomain[] = [
     ],
   },
   {
-    id: "tools", label: "Tools", shortLabel: "Tools", icon: "🔧", accent: "#fb923c", tone: "Werkzeug & Technik",
+    id: "tools", label: "Tools", shortLabel: "Tools", icon: "🔧", accent: "#b18b61", tone: "Werkzeug & Technik",
     module: [
       { tab: "werkstaetten", label: "Werkstätten", icon: "🔧" },
       { tab: "workshop", label: "Workshop", icon: "🔧" , versteckt: true },
@@ -270,7 +281,7 @@ export const DOMAINS: NavDomain[] = [
     ],
   },
   {
-    id: "settings", label: "Settings", shortLabel: "Settings", icon: "⚙️", accent: "#94a3b8", tone: "System & Look",
+    id: "settings", label: "Settings", shortLabel: "Settings", icon: "⚙️", accent: "#969895", tone: "System & Look",
     module: [
       // 💾 Badge (500er #426): 1 = Backup fehlt oder ist ≥7 Tage alt.
       { tab: "settings", label: "Einstellungen", icon: "⚙️", badge: (db) => {

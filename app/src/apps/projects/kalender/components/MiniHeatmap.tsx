@@ -5,82 +5,45 @@ interface HeatmapTag {
 }
 
 interface MiniHeatmapProps {
-  tage: HeatmapTag[]; // one entry per day of a year, in chronological order
+  tage: HeatmapTag[];
   onDayClick?: (date: string) => void;
 }
 
-const FARBEN: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: "var(--panel-2)",
-  1: "rgba(56,189,248,0.3)",
-  2: "rgba(56,189,248,0.5)",
-  3: "rgba(56,189,248,0.75)",
-  4: "rgba(56,189,248,1)",
-};
-
-function gruppiereWochen(tage: HeatmapTag[]): (HeatmapTag | null)[][] {
-  if (tage.length === 0) return [];
-  const wochen: (HeatmapTag | null)[][] = [];
-  let woche: (HeatmapTag | null)[] = [];
-
-  // Montag-first: JS getDay() gibt 0=So..6=Sa, wir wollen 0=Mo..6=So
-  const ersterTag = new Date(tage[0].date);
-  const jsWochentag = ersterTag.getDay();
-  const montagIndex = (jsWochentag + 6) % 7;
-  for (let i = 0; i < montagIndex; i++) {
-    woche.push(null);
-  }
-
-  for (const tag of tage) {
-    woche.push(tag);
-    if (woche.length === 7) {
-      wochen.push(woche);
-      woche = [];
+function groupWeeks(days: HeatmapTag[]): (HeatmapTag | null)[][] {
+  if (days.length === 0) return [];
+  const weeks: (HeatmapTag | null)[][] = [];
+  let week: (HeatmapTag | null)[] = [];
+  const firstDay = new Date(`${days[0].date}T12:00:00`);
+  const mondayIndex = (firstDay.getDay() + 6) % 7;
+  for (let index = 0; index < mondayIndex; index++) week.push(null);
+  for (const day of days) {
+    week.push(day);
+    if (week.length === 7) {
+      weeks.push(week);
+      week = [];
     }
   }
-  if (woche.length > 0) {
-    while (woche.length < 7) woche.push(null);
-    wochen.push(woche);
+  if (week.length > 0) {
+    while (week.length < 7) week.push(null);
+    weeks.push(week);
   }
-  return wochen;
+  return weeks;
 }
 
 export function MiniHeatmap({ tage, onDayClick }: MiniHeatmapProps) {
-  const wochen = gruppiereWochen(tage);
-
+  const weeks = groupWeeks(tage);
   return (
-    <div style={{ overflowX: "auto", padding: "4px 0" }}>
-      <div
-        style={{
-          display: "grid",
-          gridAutoFlow: "column",
-          gridTemplateRows: "repeat(7, 1fr)",
-          gap: 2,
-          width: "max-content",
-        }}
-      >
-        {wochen.map((woche, wi) =>
-          woche.map((tag, ti) => {
-            if (!tag) {
-              return <span key={`${wi}-${ti}`} style={{ width: 10, height: 10 }} />;
-            }
-            return (
-              <button
-                key={tag.date}
-                onClick={() => onDayClick?.(tag.date)}
-                title={`${tag.date}: ${tag.count}`}
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 2,
-                  border: "none",
-                  padding: 0,
-                  background: FARBEN[tag.level],
-                  cursor: onDayClick ? "pointer" : "default",
-                }}
-              />
-            );
-          }),
-        )}
+    <div className="calendar-heatmap-scroll">
+      <div className="calendar-heatmap" role="grid" aria-label="Kalenderaktivität im Jahr">
+        {weeks.map((week, weekIndex) => week.map((day, dayIndex) => day ? (
+          <button
+            key={day.date}
+            className={`level-${day.level}`}
+            onClick={() => onDayClick?.(day.date)}
+            title={`${day.date}: ${day.count} Termine`}
+            aria-label={`${day.date}: ${day.count} Termine`}
+          />
+        ) : <span key={`${weekIndex}-${dayIndex}`} />))}
       </div>
     </div>
   );

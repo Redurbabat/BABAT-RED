@@ -78,6 +78,12 @@ export type TabId =
   | "auto"
   | "erinnerungen"
   | "kalender"
+  | "kalenderheute"
+  | "kalenderwoche"
+  | "kalendermonat"
+  | "kalenderagenda"
+  | "kalenderjahr"
+  | "kalenderanalyse"
   | "baustelle"
   | "schule"
   | "sprachen"
@@ -298,6 +304,12 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   documents: "documents",
   ziele: "projects",
   kalender: "projects",
+  kalenderheute: "projects",
+  kalenderwoche: "projects",
+  kalendermonat: "projects",
+  kalenderagenda: "projects",
+  kalenderjahr: "projects",
+  kalenderanalyse: "projects",
   baustelle: "projects",
   health: "health",
   gesundheit: "health",

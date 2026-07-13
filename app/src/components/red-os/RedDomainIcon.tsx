@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import {
   Bot,
   BrainCircuit,
+  CalendarDays,
   Files,
   FolderKanban,
   GraduationCap,
@@ -22,6 +23,7 @@ type IconProps = {
 
 const DOMAIN_ICONS: Record<string, ComponentType<IconProps>> = {
   home: House,
+  calendar: CalendarDays,
   learning: GraduationCap,
   brain: BrainCircuit,
   projects: FolderKanban,

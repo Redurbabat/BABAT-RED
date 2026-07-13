@@ -5,7 +5,7 @@ import { Focus, Grid3X3, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Search,
 import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";
 import type { SpaceId, TabId } from "./redOsSpaces";
-import { getSpace, SIGNATUR_ART } from "./redOsSpaces";
+import { SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
 import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
 import { preloadTab } from "../registry/moduleRegistry";
@@ -114,7 +114,6 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
-  const space = getSpace(activeSpace); // Visuals: Akzent/Signatur/Hintergrund
   const reduceMotion = useReducedMotion();
   const look = useRedLook();
   const medien = useSpaceMedien();
@@ -155,7 +154,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const shellStyle = { "--active-accent": space.accent } as React.CSSProperties;
+  const shellStyle = { "--active-accent": domain.accent } as React.CSSProperties;
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
 
   return (
@@ -179,13 +178,13 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       {medium ? (
         <SpaceHintergrund medium={medium} bewegt={!reduceMotion && look.anim !== "off"} />
       ) : gargantuaAn(look) ? (
-        <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={space.accent} />
+        <Gargantua bewegt={!reduceMotion && look.anim !== "off"} akzent={domain.accent} />
       ) : (
-        <AuroraBackground accent={space.accent} />
+        <AuroraBackground accent={domain.accent} />
       )}
       <div className="red-background" aria-hidden="true" />
       {!reduceMotion && signaturAn(look, activeSpace) && SIGNATUR_ART[activeSpace] && (
-        <SpaceSignatur art={SIGNATUR_ART[activeSpace]!} akzent={space.accent} />
+        <SpaceSignatur art={SIGNATUR_ART[activeSpace]!} akzent={domain.accent} />
       )}
       <aside className="red-sidebar" aria-label="RED OS Spaces">
         <div className="red-brand">
@@ -451,7 +450,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </nav>
       )}
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
-        {DOMAINS.filter((item) => ["home", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => {
+        {DOMAINS.filter((item) => ["home", "calendar", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => {
           const anz = item.module.reduce((s, m) => s + (m.badge?.(db) ?? 0), 0); // LX-016 (mobil: Summe der Domäne)
           return (
             <button
