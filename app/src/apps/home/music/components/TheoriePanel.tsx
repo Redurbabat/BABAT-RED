@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   NOTEN, SKALEN, AKKORDE, QUINTENZIRKEL, toeneAus, noteZuFreq, noteIndex, diatonischeAkkorde,
-  relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, umkehrungen, intervallAb, erkenneAkkord, transponiere, solfege, type Note,
+  relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, umkehrungen, intervallAb, erkenneAkkord, transponiere, solfege,
+  tonartVorzeichen, vorzeichenText, skalenVergleich, type Note,
 } from "../services/Musiktheorie";
 import { spieleNoten as spiele, spieleAkkorde, spieleFreqFolge } from "../services/Klang";
 import { Griffbrett } from "./Griffbrett";
@@ -177,11 +178,21 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
       {modus === "skala" && SKALA_CHARAKTER[skalaId] && (
         <div style={{ fontSize: 11.5, opacity: 0.55, marginTop: 6 }}>
           {toene.length} Töne · Charakter: {SKALA_CHARAKTER[skalaId]}
-          {(skalaId === "dur" || skalaId === "moll") && <> · relative {skalaId === "dur" ? "Moll" : "Dur"}: {relativeTonart(grund, skalaId === "dur")}{skalaId === "dur" ? "-Moll" : "-Dur"}</>}
+          {(skalaId === "dur" || skalaId === "moll") && <> · relative {skalaId === "dur" ? "Moll" : "Dur"}: {relativeTonart(grund, skalaId === "dur")}{skalaId === "dur" ? "-Moll" : "-Dur"} · Vorzeichen: {vorzeichenText(tonartVorzeichen(grund, skalaId === "dur"))}</>}
         </div>
       )}
 
       <div style={{ fontSize: 11, opacity: 0.5, marginTop: 4 }}>Grundton {grund}4 ≈ {noteZuFreq(grund, 4).toFixed(1)} Hz</div>
+      {modus === "skala" && skalaId !== "dur" && skalaId !== "chromatisch" && (() => {
+        const v = skalenVergleich(SKALEN.find((s) => s.id === skalaId)!.schritte, SKALEN.find((s) => s.id === "dur")!.schritte);
+        const basis = noteIndex(grund);
+        const chips = (arr: number[]) => arr.map((h) => NOTEN[(basis + h) % 12]).join(" ");
+        return (
+          <div style={{ fontSize: 11, opacity: 0.6, marginTop: 4 }}>
+            ggü. Dur: {v.nurA.length ? <>+ <b style={{ color: akzent }}>{chips(v.nurA)}</b></> : "keine neuen Töne"}{v.nurB.length ? <> · fehlt {chips(v.nurB)}</> : ""}
+          </div>
+        );
+      })()}
 
       {/* Töne als Chips */}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 12 }} data-e2e="theorie-toene">
@@ -257,7 +268,7 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
 
       {/* Quintenzirkel */}
       <div style={{ marginTop: 16 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6, marginBottom: 6 }}>QUINTENZIRKEL</div>
+        <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6, marginBottom: 6 }}>QUINTENZIRKEL <span style={{ fontWeight: 400, opacity: 0.6 }}>· klick setzt den Grundton</span></div>
         <svg viewBox="0 0 220 220" style={{ width: "100%", maxWidth: 260, display: "block", margin: "0 auto" }}>
           <circle cx="110" cy="110" r="92" fill="none" stroke="rgba(255,255,255,0.1)" />
           {QUINTENZIRKEL.map((n, i) => {
@@ -267,7 +278,7 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
             const aktiv = aktivIdx.has(noteIndex(n));
             const grundton = noteIndex(n) === noteIndex(grund);
             return (
-              <g key={n}>
+              <g key={n} onClick={() => setGrund(n)} style={{ cursor: "pointer" }}>
                 <circle cx={x} cy={y} r="17" fill={grundton ? akzent : aktiv ? `${akzent}55` : "rgba(255,255,255,0.06)"} stroke={aktiv ? akzent : "transparent"} />
                 <text x={x} y={y + 4} textAnchor="middle" fontSize="12" fontWeight={aktiv ? 700 : 400} fill={grundton ? "#04120a" : "#fff"}>{n}</text>
               </g>

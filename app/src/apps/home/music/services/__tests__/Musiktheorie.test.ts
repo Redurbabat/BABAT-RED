@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, transponiereAkkordText, erkenneAkkord, erkenneTonart, noteAmBund, solfege, tastaturZuNote, akkordToene, notenPosition, enharmonName, transponierStimmung } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, transponiereAkkordText, erkenneAkkord, erkenneTonart, noteAmBund, solfege, tastaturZuNote, akkordToene, notenPosition, enharmonName, transponierStimmung, tonartVorzeichen, vorzeichenText, skalenVergleich } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -200,6 +200,36 @@ describe("notenPosition", () => {
   it("Bassschlüssel: G2 = unterste Linie (0)", () => {
     expect(notenPosition("G", 2, "bass")).toBe(0);
     expect(notenPosition("A", 2, "bass")).toBe(1);
+  });
+});
+
+describe("tonartVorzeichen / vorzeichenText", () => {
+  it("Dur-Vorzeichen (C=0, G=1♯, F=1♭, E=4♯)", () => {
+    expect(tonartVorzeichen("C", true)).toBe(0);
+    expect(tonartVorzeichen("G", true)).toBe(1);
+    expect(tonartVorzeichen("F", true)).toBe(-1);
+    expect(tonartVorzeichen("E", true)).toBe(4);
+  });
+  it("Moll nutzt die relative Dur-Tonart (Am = 0, Em = 1♯)", () => {
+    expect(tonartVorzeichen("A", false)).toBe(0);
+    expect(tonartVorzeichen("E", false)).toBe(1);
+  });
+  it("vorzeichenText", () => {
+    expect(vorzeichenText(0)).toBe("keine Vorzeichen");
+    expect(vorzeichenText(2)).toBe("2 ♯");
+    expect(vorzeichenText(-3)).toBe("3 ♭");
+  });
+});
+
+describe("skalenVergleich", () => {
+  it("Moll ggü. Dur: b3 b6 b7 neu, 3 6 7 fehlen", () => {
+    const dur = SKALEN.find((s) => s.id === "dur")!.schritte;
+    const moll = SKALEN.find((s) => s.id === "moll")!.schritte;
+    const v = skalenVergleich(moll, dur);
+    expect(v.nurA).toEqual([3, 8, 10]); // b3, b6, b7
+    expect(v.nurB).toEqual([4, 9, 11]); // 3, 6, 7
+    expect(v.gemeinsam).toContain(0);
+    expect(v.gemeinsam).toContain(7);
   });
 });
 

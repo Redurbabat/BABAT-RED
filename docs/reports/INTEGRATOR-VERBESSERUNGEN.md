@@ -244,6 +244,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 264. Zweitgehirn: 📚 Notiz-Index als Markdown exportieren
 265. Zweitgehirn: Klick auf dünnes Thema öffnet es in der Suche
 
+### W70 — Musik: Tonart-Vorzeichen & Quintenzirkel interaktiv
+266. Musiktheorie: `tonartVorzeichen` + `vorzeichenText` (♯/♭ der Tonart) + 3 Vitests
+267. TheoriePanel: Vorzeichen-Anzeige in der Tonart-Zeile
+268. TheoriePanel: Quintenzirkel klickbar (setzt den Grundton)
+269. Musiktheorie: `skalenVergleich` (gemeinsame/eigene Töne zweier Skalen) + Vitest
+270. TheoriePanel: „ggü. Dur"-Vergleich (Farbtöne der aktuellen Skala)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

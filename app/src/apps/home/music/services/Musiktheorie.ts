@@ -254,6 +254,29 @@ export function erkenneTonart(grundtoene: string[]): { dur: Note; moll: Note; tr
   return { dur: NOTEN[bestKey], moll: relativeTonart(NOTEN[bestKey], true), treffer: best };
 }
 
+// Vorzeichen je Dur-Tonart (positiv = Kreuze ♯, negativ = Bes ♭), nach Notenindex.
+const DUR_VORZEICHEN: Record<number, number> = { 0: 0, 1: -5, 2: 2, 3: -3, 4: 4, 5: -1, 6: 6, 7: 1, 8: -4, 9: 3, 10: -2, 11: 5 };
+/** Vorzeichen der Tonart: >0 Anzahl ♯, <0 Anzahl ♭, 0 = keine. Reine Funktion. */
+export function tonartVorzeichen(grundton: string, istDur = true): number {
+  const idx = istDur ? noteIndex(grundton) : (noteIndex(grundton) + 3) % 12; // Moll → relative Dur
+  return DUR_VORZEICHEN[idx] ?? 0;
+}
+/** Menschlich lesbar: „2 ♯", „3 ♭", „keine Vorzeichen". */
+export function vorzeichenText(anzahl: number): string {
+  if (anzahl === 0) return "keine Vorzeichen";
+  return `${Math.abs(anzahl)} ${anzahl > 0 ? "♯" : "♭"}`;
+}
+
+/** Vergleicht zwei Skalen (Schrittlisten ab gleichem Grundton): gemeinsame/eigene Halbtöne. */
+export function skalenVergleich(schritteA: number[], schritteB: number[]): { gemeinsam: number[]; nurA: number[]; nurB: number[] } {
+  const a = new Set(schritteA.map((s) => s % 12));
+  const b = new Set(schritteB.map((s) => s % 12));
+  const gemeinsam = [...a].filter((x) => b.has(x)).sort((x, y) => x - y);
+  const nurA = [...a].filter((x) => !b.has(x)).sort((x, y) => x - y);
+  const nurB = [...b].filter((x) => !a.has(x)).sort((x, y) => x - y);
+  return { gemeinsam, nurA, nurB };
+}
+
 export interface StufenAkkord { stufe: number; symbol: string; typ: "dur" | "moll" | "dim" | "aug" | "?"; toene: Note[] }
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
