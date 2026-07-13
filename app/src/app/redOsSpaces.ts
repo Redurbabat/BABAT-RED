@@ -61,6 +61,7 @@ export type SpaceId =
   | "survival"
   | "verbunden"
   | "digitaltwin"
+  | "weltkarte"
   | "studio";
 
 export type TabId =
@@ -152,7 +153,9 @@ export type TabId =
   | "survival"
   | "verbunden"
   | "digitaltwin"
+  | "weltkarte"
   | "reasoning"
+  | "zweitgehirn"
   | "memoryrank"
   | "dna"
   | "verbindungen"
@@ -243,6 +246,7 @@ export type TabId =
   | "diagnose"
   | "board"
   | "reader"
+  | "sprachpakete"
   | "audionotiz"
   | "schaltsim"
   | "voltarena"
@@ -394,6 +398,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   anatomy: "anatomy",
   space: "space",
   earth: "earth",
+  weltkarte: "weltkarte",
   ocean: "ocean",
   galerie: "galerie",
   city: "city",
@@ -425,6 +430,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   wiki: "knowledge",
   handbuch: "knowledge",
   mentor: "knowledge",
+  zweitgehirn: "knowledge",
   muster: "knowledge",
   lesestoff: "knowledge",
   gedankenkette: "knowledge",
@@ -453,6 +459,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   kontrolle: "settings",
   diagnose: "settings",
   reader: "learning",
+  sprachpakete: "learning",
   music: "dashboard",
   audionotiz: "workshop",
   entscheidung: "council",

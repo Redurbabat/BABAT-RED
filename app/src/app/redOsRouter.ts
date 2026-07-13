@@ -66,6 +66,7 @@ const VALID_SPACES: SpaceId[] = [
   "survival",
   "verbunden",
   "digitaltwin",
+  "weltkarte",
 ];
 
 const VALID_TABS: TabId[] = [
@@ -169,6 +170,7 @@ const VALID_TABS: TabId[] = [
   "verbunden",
   "digitaltwin",
   "reasoning",
+  "zweitgehirn",
   "memoryrank",
   "dna",
   "verbindungen",
@@ -261,8 +263,10 @@ const VALID_TABS: TabId[] = [
   "diagnose",
   "board",
   "reader",
+  "sprachpakete",
   "audionotiz",
   "music",
+  "weltkarte",
 ];
 
 function isSpaceId(value: string | undefined): value is SpaceId {

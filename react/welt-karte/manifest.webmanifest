@@ -1,0 +1,12 @@
+{
+  "name": "Welt-Karte 3D",
+  "short_name": "Welt-Karte",
+  "description": "Interaktive 3D-Weltplattform mit mehrsprachiger Oberfläche und quellenbasierter Darstellung der Region Kurdistan.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#060a12",
+  "theme_color": "#060a12",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
