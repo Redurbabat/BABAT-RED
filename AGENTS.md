@@ -9,15 +9,17 @@ Before any AI assistant changes this project, read these files in this order:
 3. `AGENTS.md`
 4. `CLAUDE.md`
 5. `docs/vision/VISION.md`
-6. `docs/roadmap/ROADMAP.md`
-7. `docs/RED_OS_NEXT_EXPANSION_PLAN.md`
-8. Relevant feature files under `app/src/features/` and `app/src/app/`
+6. `docs/design/RED_VISUAL_STANDARD.md` (binding visual standard for every AI)
+7. `docs/roadmap/ROADMAP.md`
+8. `docs/RED_OS_NEXT_EXPANSION_PLAN.md`
+9. Relevant module files under `app/src/apps/`, `app/src/components/`, and `app/src/registry/`
 
 Rules:
 - GitHub `main` is the source of truth.
 - Do not push old local branches over `main`.
 - Work additively; do not delete features or user data.
 - Keep the current RED OS navigation and design structure stable unless the user explicitly asks for a redesign.
+- Every UI change must follow `docs/design/RED_VISUAL_STANDARD.md`. This applies equally to Codex, Claude Code, Claude, Gemini, Cursor, Copilot, RED agents, and human contributors. The classic graphite/ivory/gold visual language is the default; older Aurora/Neon/Maximal-Wow notes are historical or optional modes, not the baseline.
 - For sensitive data such as finance, health, passwords, taxes, private chats, and personal documents, ask before indexing, uploading, or sending to any external AI/API.
 - Mark uncertain facts with `(?)`.
 - Answer the user in German unless they ask otherwise.

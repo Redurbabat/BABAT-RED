@@ -3,7 +3,7 @@
 Diese Datei ist der Einstieg fuer jede KI, die an BABAT RED weiterarbeitet.
 Wenn du eine andere KI nutzt, gib ihr zuerst:
 
-> Lies `AI_START_HERE.md`, `RED_CONSTITUTION.md`, `AGENTS.md`, `CLAUDE.md`, `docs/vision/VISION.md` und `docs/roadmap/ROADMAP.md`. Arbeite danach nach der RED Engineering Constitution: nur additiv, teste alles und loesche nichts ohne Freigabe.
+> Lies `AI_START_HERE.md`, `RED_CONSTITUTION.md`, `AGENTS.md`, `CLAUDE.md`, `docs/vision/VISION.md`, `docs/design/RED_VISUAL_STANDARD.md` und `docs/roadmap/ROADMAP.md`. Arbeite danach nach der RED Engineering Constitution und dem RED Visual Standard: nur additiv, teste alles und loesche nichts ohne Freigabe.
 
 ## 0a. RED Qualitäts-Gehirn (Standing Instructions, zuerst!)
 
@@ -47,8 +47,8 @@ Aktuelle Haupt-App:
 Vor jeder Code-Aenderung:
 1. `AGENTS.md` lesen.
 2. `CLAUDE.md` lesen.
-3. `docs/vision/VISION.md` und `docs/roadmap/ROADMAP.md` lesen.
-4. Relevante Feature-Dateien lesen.
+3. `docs/vision/VISION.md`, `docs/design/RED_VISUAL_STANDARD.md` und `docs/roadmap/ROADMAP.md` lesen.
+4. Relevante Modul-Dateien lesen.
 5. Kurz erklaeren, was geaendert wird.
 
 Bei der Umsetzung:
@@ -66,14 +66,17 @@ Nach der Umsetzung:
 
 ## 4. Design-Regeln
 
-BABAT RED soll sich anfuehlen wie ein persoenliches OS:
-- dunkel, premium, ruhig, modern
-- Apple / Linear / Obsidian / ChatGPT-inspiriert
-- hochwertige Motion, aber kein billiges Neon
-- `prefers-reduced-motion` immer respektieren
-- mobile Ansicht immer mitdenken
+Die vollstaendige und verbindliche Quelle ist `docs/design/RED_VISUAL_STANDARD.md`.
+Sie gilt fuer Codex, Claude Code, Claude, Gemini, Cursor, Copilot, alle RED-Agenten
+und menschliche Mitwirkende.
 
-Keine grossen visuellen Experimente, wenn sie nicht zur vorhandenen RED-OS-Struktur passen.
+Kurzfassung:
+- klassisches Graphit, warmes Elfenbein und sparsames Wolfram-Gold
+- ruhig, filmisch, praezise und hochwertig; Inspiration statt Produktkopie
+- Animation und 3D muessen Zustand, Daten oder Orientierung erklaeren
+- keine globale Aurora-, Neon-, Blob- oder Effektfeuerwerk-Sprache
+- `prefers-reduced-motion`, Performance, Mobile und Barrierefreiheit sind Pflicht
+- angefasste Altbereiche schrittweise angleichen, keine unkontrollierte Massenmigration
 
 ## 5. Aktive Haupt-Spaces
 
@@ -119,5 +122,5 @@ Dann soll sie stoppen und kurz fragen:
 ## 9. Kurzprompt fuer neue KI-Sitzungen
 
 ```text
-Du arbeitest an BABAT RED. Lies zuerst AI_START_HERE.md, AGENTS.md, CLAUDE.md, docs/vision/VISION.md und docs/roadmap/ROADMAP.md. GitHub main ist die Wahrheit. Arbeite additiv, loesche nichts, erfinde keine privaten Daten, teste nach Aenderungen und halte Design/Navigation stabil. Antworte auf Deutsch.
+Du arbeitest an BABAT RED. Lies zuerst AI_START_HERE.md, RED_CONSTITUTION.md, AGENTS.md, CLAUDE.md, docs/vision/VISION.md, docs/design/RED_VISUAL_STANDARD.md und docs/roadmap/ROADMAP.md. GitHub main ist die Wahrheit. Arbeite additiv, loesche nichts, erfinde keine privaten Daten, teste nach Aenderungen und halte Design/Navigation stabil. Der klassische Graphit-Elfenbein-Gold-Stil ist der verbindliche Standard. Antworte auf Deutsch.
 ```
