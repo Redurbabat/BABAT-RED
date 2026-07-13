@@ -31,6 +31,31 @@ export function toggleLesezeichen(ort: string): string[] {
 
 export function letzteOrte(): string[] { return lese(LETZTE_KEY); }
 
+const EBENEN_KEY = "redOs.weltkarteEbenen";
+/** Gespeicherter Ebenen-Zustand (Ebene → an/aus). */
+export function leseEbenen(fallback: Record<string, boolean>): Record<string, boolean> {
+  try { const v = JSON.parse(localStorage.getItem(EBENEN_KEY) || "null"); return v && typeof v === "object" ? v : fallback; }
+  catch { return fallback; }
+}
+export function speichereEbenen(ebenen: Record<string, boolean>) {
+  try { localStorage.setItem(EBENEN_KEY, JSON.stringify(ebenen)); } catch { /* egal */ }
+}
+
+/** Lesezeichen als portable JSON-Zeichenkette. */
+export function exportLesezeichen(): string {
+  return JSON.stringify({ lesezeichen: lese(LZ_KEY) });
+}
+/** Lesezeichen aus JSON übernehmen (additiv, dedupliziert); gibt die neue Liste zurück. */
+export function importLesezeichen(json: string): string[] {
+  try {
+    const daten = JSON.parse(json);
+    const neu: string[] = Array.isArray(daten?.lesezeichen) ? daten.lesezeichen.filter((x: unknown) => typeof x === "string") : [];
+    const liste = [...new Set([...lese(LZ_KEY), ...neu])].slice(0, LZ_CAP);
+    schreibe(LZ_KEY, liste);
+    return liste;
+  } catch { return lese(LZ_KEY); }
+}
+
 /** Merkt einen gerade angesprungenen Ort (neueste zuerst, dedupliziert). */
 export function merkeSprung(ort: string): string[] {
   const o = ort.trim();

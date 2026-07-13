@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TabId } from "../../../app/redOsSpaces";
 import { sprache } from "../../../settings/i18n";
-import { lesezeichen, istLesezeichen, toggleLesezeichen, letzteOrte, merkeSprung } from "./services/OrteService";
+import { lesezeichen, istLesezeichen, toggleLesezeichen, letzteOrte, merkeSprung, leseEbenen, speichereEbenen, exportLesezeichen, importLesezeichen } from "./services/OrteService";
+import { ladeHerunter } from "../../../utils/portabel";
 import { tippDesTages } from "./services/KartenTipps";
 
 /* ============================================================
@@ -17,6 +18,8 @@ import { tippDesTages } from "./services/KartenTipps";
  * ============================================================ */
 
 const AKZENT = "#38bdf8";
+// Ebenen, die die Welt-Karte standardmäßig anzeigt (an); beim Wiederherstellen nur Abweichungen senden.
+const KARTEN_STANDARD: Record<string, boolean> = { cities: true, borders: true, clouds: true };
 
 /** RED-Sprachcode → Welt-Karte-Sprachcode. */
 function karteSprache(): string {
@@ -30,7 +33,7 @@ export function RedWeltkarte({ showToast }: {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [status, setStatus] = useState<"laden" | "bereit" | "fehler">("laden");
   const [neuLaden, setNeuLaden] = useState(0);
-  const [layerAn, setLayerAn] = useState<Record<string, boolean>>({ clouds: true, cities: true, borders: true });
+  const [layerAn, setLayerAn] = useState<Record<string, boolean>>(() => leseEbenen({ clouds: true, cities: true, borders: true }));
   const [suchtext, setSuchtext] = useState("");
   const [dunkler, setDunkler] = useState(false); // Nachtmodus: dimmt den Globus per CSS-Filter (nicht-invasiv)
   const [spaziert, setSpaziert] = useState(false);
@@ -57,9 +60,11 @@ export function RedWeltkarte({ showToast }: {
     catch { /* Frame evtl. noch nicht bereit — Brücke sendet red:ready erneut */ }
   }, []);
 
+  const layerRef = useRef(layerAn);
+  layerRef.current = layerAn;
   const sendeSprache = useCallback(() => sendeAnKarte({ type: "red:setLang", lang: karteSprache() }), [sendeAnKarte]);
   function springeZu(q: string) { sendeAnKarte({ type: "red:suche", q }); setLetzte(merkeSprung(q)); }
-  function toggleLayer(l: string) { const on = !layerAn[l]; setLayerAn((p) => ({ ...p, [l]: on })); sendeAnKarte({ type: "red:layer", layer: l, on }); }
+  function toggleLayer(l: string) { const on = !layerAn[l]; setLayerAn((p) => { const n = { ...p, [l]: on }; speichereEbenen(n); return n; }); sendeAnKarte({ type: "red:layer", layer: l, on }); }
   const aktion = (id: string) => sendeAnKarte({ type: "red:aktion", id });
   const schalter = (id: string, on: boolean) => sendeAnKarte({ type: "red:schalter", id, on });
 
@@ -73,6 +78,10 @@ export function RedWeltkarte({ showToast }: {
         setStatus("bereit");
         sendeSprache();
         sendeAnKarte({ type: "red:setTheme", theme: "dark" });
+        // Gespeicherten Ebenen-Zustand wiederherstellen (nur Abweichungen vom Standard).
+        for (const [l, on] of Object.entries(layerRef.current)) {
+          if ((KARTEN_STANDARD[l] ?? false) !== on) sendeAnKarte({ type: "red:layer", layer: l, on });
+        }
       }
     }
     window.addEventListener("message", onMessage);
@@ -193,6 +202,8 @@ export function RedWeltkarte({ showToast }: {
             <button key={l} onClick={() => toggleLayer(l)} className="wow-chip"
               style={{ cursor: "pointer", fontSize: 11, background: layerAn[l] ? `${AKZENT}33` : undefined }}>{label}</button>
           ))}
+          <button onClick={() => { const ids = ["pois", "cities", "languages", "borders", "flights", "traderoutes", "kurdistanCultural", "kri", "clouds"]; for (const l of ids) if (layerAn[l]) toggleLayer(l); }}
+            className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Alle Ebenen ausblenden">🚫 alle aus</button>
           <button onClick={() => sendeAnKarte({ type: "red:tour" })} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>🎬 Tour</button>
           <button onClick={() => setDunkler((d) => !d)} className="wow-chip"
             style={{ cursor: "pointer", fontSize: 11, background: dunkler ? `${AKZENT}33` : undefined }} title="Nachtmodus — Globus abdunkeln">{dunkler ? "🌙 Nacht an" : "🌙 Nachtmodus"}</button>
@@ -226,6 +237,10 @@ export function RedWeltkarte({ showToast }: {
 
           <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8, width: "100%" }} />
           <span style={{ fontSize: 11.5, opacity: 0.55 }}>Extras:</span>
+          <button onClick={() => { ladeHerunter("welt-karte-lesezeichen.json", exportLesezeichen(), "application/json"); }} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Lesezeichen als JSON">⤓ Lesez.</button>
+          <label className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Lesezeichen importieren">⤒ Import
+            <input type="file" accept="application/json" style={{ display: "none" }} onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { setLz(importLesezeichen(String(r.result))); showToast("Lesezeichen importiert"); }; r.readAsText(f); e.target.value = ""; }} />
+          </label>
           <button onClick={() => aktion("measure")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Entfernung messen">📏 Messen</button>
           <button onClick={() => aktion("readaloud")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Ort-Infos vorlesen">🔊 Vorlesen</button>
           <button onClick={() => aktion("culturequiz")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Kultur-Quiz">🧩 Kultur-Quiz</button>

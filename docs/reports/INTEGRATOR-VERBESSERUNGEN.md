@@ -251,6 +251,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 269. Musiktheorie: `skalenVergleich` (gemeinsame/eigene Töne zweier Skalen) + Vitest
 270. TheoriePanel: „ggü. Dur"-Vergleich (Farbtöne der aktuellen Skala)
 
+### W71 — Welt-karte: Ebenen-Persistenz & Lesezeichen-Export
+271. OrteService: Ebenen-Zustand speichern/laden (`leseEbenen`/`speichereEbenen`) + Vitest
+272. Welt-karte: Ebenen bleiben nach Modul-Wechsel erhalten (wiederhergestellt bei red:ready)
+273. Welt-karte: 🚫 „alle Ebenen aus"-Sammelknopf
+274. OrteService: Lesezeichen JSON-Export/Import (additiv, dedupliziert) + 2 Vitests
+275. Welt-karte: ⤓/⤒ Lesezeichen exportieren & importieren
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
