@@ -185,6 +185,25 @@ export function notizStatistik(notizen: WissenNotiz[]): NotizStatistik {
   };
 }
 
+/** „Dünne" Themen: #tags, die in genau EINER Notiz vorkommen (Ausbau-Kandidaten). */
+export function duenneThemen(notizen: WissenNotiz[], max = 12): string[] {
+  const zaehler = new Map<string, number>();
+  for (const n of notizen) for (const t of new Set(parseTags(n.inhalt).map((x) => x.toLowerCase()))) zaehler.set(t, (zaehler.get(t) ?? 0) + 1);
+  return [...zaehler.entries()].filter(([, n]) => n === 1).map(([t]) => t).slice(0, max);
+}
+
+/** Markdown-Index aller Notizen (Titel + Datum), nach Ordner gruppiert. Reine Funktion. */
+export function notizIndexMd(notizen: WissenNotiz[]): string {
+  const nachOrdner = new Map<string, WissenNotiz[]>();
+  for (const n of notizen) { const k = n.ordner || "—"; (nachOrdner.get(k) ?? nachOrdner.set(k, []).get(k)!).push(n); }
+  let md = `# Notiz-Index (${notizen.length})\n`;
+  for (const [ordner, liste] of nachOrdner) {
+    md += `\n## ${ordner}\n`;
+    for (const n of [...liste].sort((a, b) => a.titel.localeCompare(b.titel))) md += `- ${n.titel}${n.geaendert ? ` _(${n.geaendert.slice(0, 10)})_` : ""}\n`;
+  }
+  return md;
+}
+
 /** Häufigste Themen (#tags) mit Gewicht 1…5 für eine Themen-Wolke (reine Funktion). */
 export function themenGewichte(notizen: WissenNotiz[], max = 20): { tag: string; anzahl: number; gewicht: number }[] {
   const zaehler = new Map<string, number>();

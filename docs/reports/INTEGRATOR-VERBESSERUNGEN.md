@@ -237,6 +237,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 259. Sprach-Pakete: „N fällig"-Hinweis an der Leitner-Verteilung
 260. Sprach-Karten: sortiereLeitner in die Karten-Reihenfolge integriert
 
+### W69 — Zweitgehirn: dünne Themen & Index-Export
+261. HybridSuche: `duenneThemen` (Tags mit nur 1 Notiz) + Vitest
+262. Zweitgehirn: 🌱 dünne Themen als Ausbau-Anstupser
+263. HybridSuche: `notizIndexMd` (Markdown-Index nach Ordner) + Vitest
+264. Zweitgehirn: 📚 Notiz-Index als Markdown exportieren
+265. Zweitgehirn: Klick auf dünnes Thema öffnet es in der Suche
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

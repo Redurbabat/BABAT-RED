@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { neutralisiereQuelle, validiereZitate, verlaesslichkeit } from "./ZweitgehirnService";
-import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, notizAehnlichkeit, findeAehnliche } from "./HybridSucheService";
+import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, notizAehnlichkeit, findeAehnliche, duenneThemen, notizIndexMd } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -225,6 +225,29 @@ describe("wissensSnapshot", () => {
     expect(s.neueste).toBe("2026-07-10");
     expect(s.aelteste).toBe("2026-07-01");
     expect(s.topThemen[0]).toBe("x");
+  });
+});
+
+describe("duenneThemen", () => {
+  it("liefert Tags mit genau einer Notiz", () => {
+    const menge = [
+      notiz({ id: "a", inhalt: "#haeufig #selten" }),
+      notiz({ id: "b", inhalt: "#haeufig" }),
+    ];
+    expect(duenneThemen(menge)).toEqual(["selten"]);
+  });
+});
+
+describe("notizIndexMd", () => {
+  it("gruppiert nach Ordner mit Titeln", () => {
+    const menge = [
+      notiz({ id: "a", titel: "Zebra", ordner: "inbox" }),
+      notiz({ id: "b", titel: "Apfel", ordner: "inbox" }),
+    ];
+    const md = notizIndexMd(menge);
+    expect(md).toContain("# Notiz-Index (2)");
+    expect(md).toContain("## inbox");
+    expect(md.indexOf("Apfel")).toBeLessThan(md.indexOf("Zebra")); // alphabetisch
   });
 });
 
