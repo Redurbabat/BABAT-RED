@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp, baueClozeSatz, posVerteilung } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -161,6 +161,31 @@ describe("baueStudienblatt", () => {
     expect(md).toContain("# Test");
     expect(md).toContain("| Wort | Bedeutung | Niveau |");
     expect(md).toContain("| su | Wasser | A1 |");
+  });
+});
+
+describe("baueClozeSatz", () => {
+  it("verdeckt das Wort im eigenen Beispielsatz", () => {
+    const r = baueClozeSatz({ w: "av", ue: ["Wasser"], bsp: { t: "Ez av vedixwim", ue: "Ich trinke Wasser" } });
+    expect(r?.satz).toBe("Ez ____ vedixwim");
+    expect(r?.loesung).toBe("av");
+  });
+  it("ohne passenden Satz → null", () => {
+    expect(baueClozeSatz({ w: "xyz", ue: ["x"], bsp: { t: "kein Treffer hier", ue: "" } })).toBeNull();
+    expect(baueClozeSatz({ w: "a", ue: ["a"] })).toBeNull();
+  });
+});
+
+describe("posVerteilung", () => {
+  it("zählt Wortarten", () => {
+    const w: PaketWort[] = [
+      { w: "a", ue: ["A"], pos: "noun" }, { w: "b", ue: ["B"], pos: "verb" },
+      { w: "c", ue: ["C"], pos: "noun" }, { w: "d", ue: ["D"] },
+    ];
+    const pv = posVerteilung(w);
+    expect(pv.noun).toBe(2);
+    expect(pv.verb).toBe(1);
+    expect(pv.sonstige).toBe(1);
   });
 });
 

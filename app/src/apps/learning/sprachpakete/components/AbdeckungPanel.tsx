@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
-import { gelerntSet, schwerSet, merkListe, lernAbdeckung, tagesZiel, setzeTagesZiel, heuteGelernt, baueStudienblatt } from "../services/LernwerkzeugService";
+import { gelerntSet, schwerSet, merkListe, lernAbdeckung, tagesZiel, setzeTagesZiel, heuteGelernt, baueStudienblatt, posVerteilung } from "../services/LernwerkzeugService";
 import { ladeHerunter } from "../../../../utils/portabel";
 
 /* ============================================================
@@ -35,6 +35,25 @@ export function AbdeckungPanel({ gesamt, code, akzent, woerter }: { gesamt: numb
           aria-label="Tagesziel" style={{ width: 62, fontSize: 12, padding: "4px 6px", borderRadius: 6, border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.05)", color: "inherit" }} />
         <span style={{ opacity: 0.7 }}>Wörter/Tag · heute {heute}/{ziel}{heute >= ziel ? " ✓" : ""}</span>
       </div>
+      {(() => {
+        const pv = posVerteilung(woerter);
+        const labels: [string, string][] = [["noun", "Nomen"], ["verb", "Verben"], ["adj", "Adjektive"], ["adv", "Adverbien"], ["sonstige", "Sonstige"]];
+        const gesamt = Object.values(pv).reduce((a, b) => a + b, 0) || 1;
+        return (
+          <div style={{ marginTop: 12 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.7, marginBottom: 6 }}>Wortarten</div>
+            {labels.filter(([k]) => pv[k] > 0).map(([k, label]) => (
+              <div key={k} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
+                <span style={{ width: 70, fontSize: 11, opacity: 0.7 }}>{label}</span>
+                <div style={{ flex: 1, height: 10, background: "rgba(255,255,255,0.05)", borderRadius: 4, overflow: "hidden" }}>
+                  <div style={{ width: `${(pv[k] / gesamt) * 100}%`, height: "100%", background: akzent, opacity: 0.6 }} />
+                </div>
+                <span style={{ width: 40, fontSize: 11, textAlign: "right", opacity: 0.7 }}>{pv[k]}</span>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
       <button onClick={exportBlatt} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, marginTop: 10 }} title="Gemerkte (oder erste 100) Wörter als Markdown-Lernblatt">📄 Lernblatt exportieren</button>
     </div>
   );

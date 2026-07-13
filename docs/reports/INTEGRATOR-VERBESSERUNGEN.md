@@ -188,6 +188,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 224. Noten-Leser: Violin-/Bassschlüssel-Umschalter + Hilfslinien
 225. Noten-Leser: Punktestand (richtig/gesamt)
 
+### W62 — Sprach-Pakete: Lückentext & Wortarten-Statistik
+226. Lernwerkzeug: `baueClozeSatz` (Wort im Beispielsatz verdecken) + 2 Vitests
+227. Sprach-Spiele: 📝 Lücke (Cloze-Modus, tolerant geprüft via pruefeTipp)
+228. Lernwerkzeug: `posVerteilung` (Wortart-Verteilung) + Vitest
+229. Sprach-Pakete: Wortart-Verteilung im Statistik-Tab (Balken)
+230. Sprach-Spiele: 6 Übungs-Modi
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

@@ -247,6 +247,26 @@ export function baueStudienblatt(woerter: PaketWort[], titel = "Lernblatt"): str
   return `# ${titel}\n\n| Wort | Bedeutung | Niveau |\n| --- | --- | --- |\n${zeilen.join("\n")}\n`;
 }
 
+/** Baut einen Lückensatz: das Wort im eigenen Beispielsatz wird verdeckt. null, wenn es nicht vorkommt. */
+export function baueClozeSatz(wort: PaketWort): { satz: string; loesung: string } | null {
+  const bsp = wort.bsp?.t;
+  if (!bsp || !wort.w) return null;
+  const re = new RegExp(`\\b${wort.w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+  if (!re.test(bsp)) return null;
+  return { satz: bsp.replace(re, "____"), loesung: wort.w };
+}
+
+/** Wortart-Verteilung (Nomen/Verb/Adjektiv/Adverb/sonstige). Reine Funktion. */
+export function posVerteilung(woerter: PaketWort[]): Record<string, number> {
+  const out: Record<string, number> = { noun: 0, verb: 0, adj: 0, adv: 0, sonstige: 0 };
+  for (const w of woerter) {
+    const p = (w.pos || "").toLowerCase();
+    if (p === "noun" || p === "verb" || p === "adj" || p === "adv") out[p]++;
+    else out.sonstige++;
+  }
+  return out;
+}
+
 export interface MemoryKarte { pairId: number; text: string; typ: "w" | "ue" }
 /** Baut gemischte Memory-Karten (Wort ↔ Bedeutung) aus bis zu `paare` Wörtern. */
 export function baueMemoryKarten(woerter: PaketWort[], paare = 6): MemoryKarte[] {
