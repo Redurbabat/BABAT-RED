@@ -24,6 +24,8 @@ const AlltagSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").th
 const DocumentsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.DocumentsSpaceDashboard })));
 const HealthSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.HealthSpaceDashboard })));
 const ProjectsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.ProjectsSpaceDashboard })));
+const ToolsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.ToolsSpaceDashboard })));
+const UniverseSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.UniverseSpaceDashboard })));
 const BrainOsOverview = lazy(() => import("../apps/brain/overview/BrainOsOverview").then((m) => ({ default: m.BrainOsOverview })));
 const RedStudio = lazy(() => import("../app/RedStudio").then((m) => ({ default: m.RedStudio })));
 
@@ -347,8 +349,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   council: (c) => <CouncilOverview onNavigate={c.navigate} />,
   redai: (c) => <RedAiView showToast={c.showToast} onNavigate={c.navigate} />,
 
-  settings: (c) => <WowEinstellungen showToast={c.showToast} />,
-  einstellungen: (c) => <WowEinstellungen showToast={c.showToast} />,
+  settings: (c) => <WowEinstellungen showToast={c.showToast} onNavigate={c.navigate} />,
+  einstellungen: (c) => <WowEinstellungen showToast={c.showToast} onNavigate={c.navigate} />,
   kontrolle: (c) => <RedSettings showToast={c.showToast} navigate={c.navigate} />,
   diagnose: (c) => <RedSystemDiag showToast={c.showToast} navigate={c.navigate} />,
   passwort: (c) => <PasswortView showToast={c.showToast} />,
@@ -531,15 +533,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
 
   // 🔧 Tools-Gruppen (Phase 2)
-  werkstaetten: (c) => (
-    <LernGruppe titel="Werkstätten" icon="🔧" ctx={c} merkKey="werkstaetten" tabs={[
-      { tab: "workshop", label: "Workshop", icon: "🔧" },
-      { tab: "garage", label: "Garage", icon: "🚗" },
-      { tab: "engineer", label: "Engineer", icon: "⚙️" },
-      { tab: "electric", label: "Electric", icon: "⚡" },
-      { tab: "labor", label: "Labor", icon: "🧪" },
-    ]} />
-  ),
+  werkstaetten: (c) => <ToolsSpaceDashboard onNavigate={c.navigate} />,
   techlabs: (c) => (
     <LernGruppe titel="Tech-Labs" icon="🤖" ctx={c} merkKey="techlabs" tabs={[
       { tab: "robotics", label: "Robotics", icon: "🤖" },
@@ -558,14 +552,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
 
   // 🌌 Universe-Gruppen (Phase 2)
-  universum: (c) => (
-    <LernGruppe titel="Universum" icon="🌌" ctx={c} merkKey="universum" tabs={[
-      { tab: "universe", label: "Universe", icon: "🌌" },
-      { tab: "verbunden", label: "Verbunden", icon: "🔗" },
-      { tab: "digitaltwin", label: "Digital Twin", icon: "🪞" },
-      { tab: "singularity", label: "Singularity", icon: "🧠" },
-    ]} />
-  ),
+  universum: (c) => <UniverseSpaceDashboard onNavigate={c.navigate} />,
   welten: (c) => (
     <LernGruppe titel="Welten" icon="🏙" ctx={c} merkKey="welten" tabs={[
       { tab: "realm", label: "Realm", icon: "🏙" },

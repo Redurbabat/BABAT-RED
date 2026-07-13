@@ -104,14 +104,14 @@ async function main() {
   }
   check(true, `${TABS.length} Tabs geprüft`);
 
-  /* — 2) Kern-Flow: Schnellerfassung → Aufgabe existiert — */
-  await pg.goto(`http://localhost:${PORT}/react/#/dashboard`, { waitUntil: "load" });
+  /* — 2) Kern-Flow: Brain Quick Capture → lokale Notiz existiert — */
+  await pg.goto(`http://localhost:${PORT}/react/#/knowledge`, { waitUntil: "load" });
   await pg.waitForTimeout(2500);
-  await pg.fill('input[aria-label="Schnelle Aufgabe"]', "E2E-Aufgabe");
-  await pg.press('input[aria-label="Schnelle Aufgabe"]', "Enter");
+  await pg.fill('input[aria-label="Schnelle Notiz erfassen"]', "E2E-Brain-Capture");
+  await pg.press('input[aria-label="Schnelle Notiz erfassen"]', "Enter");
   await pg.waitForTimeout(500);
-  const todoDa = await pg.evaluate(() => (JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}").todos ?? []).some((t) => t.text === "E2E-Aufgabe"));
-  check(todoDa, "Schnellerfassung → Aufgabe gespeichert");
+  const brainCaptureDa = await pg.evaluate(() => (JSON.parse(localStorage.getItem("meinOrganizer_v4") ?? "{}").redOs?.notizen ?? []).some((note) => note.titel === "E2E-Brain-Capture"));
+  check(brainCaptureDa, "Brain Quick Capture → Notiz lokal gespeichert");
 
   /* — 3) Kern-Flow: Inventar-CRUD — */
   await pg.goto(`http://localhost:${PORT}/react/#/projects/inventar`, { waitUntil: "load" });

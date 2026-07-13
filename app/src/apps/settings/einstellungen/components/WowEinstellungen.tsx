@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { CloudSync } from "../../cloud/components/CloudSync";
 import { DatenpaketExport } from "./DatenpaketExport";
-import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { Toggle, WowSection, WowRow } from "../../../../components/wow/WowBits";
+import { WowOverview } from "../../../../components/wow/WowOverview";
 import { KiPersoenlichkeitSektion } from "./KiPersoenlichkeitSektion";
 import { RedLookPanel } from "../../ecosystem/components/RedLookPanel";
 import { MedienHintergruende } from "./MedienHintergruende";
@@ -15,11 +15,21 @@ import {
 } from "../services/EinstellungenService";
 import { FREIGABEN, hatFreigabe, setzeFreigabe } from "../../../../core/kernel";
 import { setzeToastPosition, toastPosition } from "../../../../settings/toastPosition";
+import type { TabId } from "../../../../app/redOsSpaces";
+import {
+  DatabaseBackup,
+  Gauge,
+  LockKeyhole,
+  Palette,
+  Settings2,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
 
 /* ⚙️ Einstellungen im Instagram-Stil (Pilot): großer Profil-Hero mit
  * Gradient-Ring, dann gruppierte Sektionen mit Icon-Zeilen, iOS-Toggles
  * und Chips. Gleiche Logik wie zuvor (EinstellungenService). */
-export function WowEinstellungen({ showToast }: { showToast: (msg: string) => void }) {
+export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: string) => void; onNavigate?: (tab: TabId) => void }) {
   const [db, update] = useDB();
   const s = db.settings;
   const t = db.theme;
@@ -34,13 +44,39 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
   const notizen = db.redOs?.notizen?.length ?? 0;
   const ziele = (db.ziele || []).length;
   const streak = db.elektriker?.streak ?? 0;
+  const freigabenAktiv = FREIGABEN.filter((freigabe) => hatFreigabe(db, freigabe.id)).length;
+  const backupLabel = s.lastBackup ? "Aktuell" : "Offen";
 
   return (
-    <div className="wow-view">
-      <AuroraBackground accent={t.accent || "#7dd3fc"} />
+    <WowOverview
+      eyebrow="RED SETTINGS"
+      title="System Control"
+      subtitle="Profil, Darstellung, Datenschutz und Leistung an einem nachvollziehbaren Ort steuern."
+      accent={t.accent || "#94a3b8"}
+      domainId="settings"
+      statusText={`${freigabenAktiv} von ${FREIGABEN.length} Freigaben aktiv`}
+      onNavigate={(tab) => onNavigate?.(tab as TabId)}
+      actions={[
+        { label: "Look anpassen", tab: "look", primary: true, icon: Palette },
+        { label: "Systemstatus", tab: "system", icon: Gauge },
+        { label: "Daten & Schutz", tab: "schutz", icon: ShieldCheck },
+      ]}
+      stats={[
+        { label: "Darstellung", value: t.mode, detail: `Schrift ${fontSize}`, accent: t.accent || "#94a3b8", icon: Palette, tab: "look" },
+        { label: "Freigaben", value: `${freigabenAktiv}/${FREIGABEN.length}`, detail: "KI und Automationen", accent: "#34d399", icon: LockKeyhole, tab: "kontrolle" },
+        { label: "Backup", value: backupLabel, detail: s.lastBackup ? "lokales Backup vorhanden" : "Backup jetzt einrichten", accent: s.lastBackup ? "#67e8f9" : "#fbbf24", icon: DatabaseBackup, tab: "schutz" },
+      ]}
+      modules={[
+        { label: "Look", detail: "Theme, 3D und Animation", tab: "look", accent: t.accent || "#94a3b8", icon: Palette },
+        { label: "System", detail: "Diagnose, Module und Leistung", tab: "system", accent: "#67e8f9", icon: Gauge },
+        { label: "Kontrolle", detail: "Profil und Geräteeinstellungen", tab: "kontrolle", accent: "#fbbf24", icon: SlidersHorizontal },
+        { label: "Daten & Schutz", detail: "Freigaben und lokale Sicherheit", tab: "schutz", accent: "#34d399", icon: ShieldCheck },
+        { label: "Tresor", detail: "Sensible Informationen schützen", tab: "passwort", accent: "#fb7185", icon: LockKeyhole },
+        { label: "Ecosystem", detail: "Verbundene RED-Dienste", tab: "ecosystem", accent: "#a78bfa", icon: Settings2 },
+      ]}
+    >
 
-      {/* Instagram-Profil-Hero */}
-      <div className="wow-profile-hero">
+      <div className="wow-profile-hero settings-profile-console">
         <div className="wow-avatar-ring"><span>{db.profil.emoji || "🙂"}</span></div>
         <div className="wow-profile-meta">
           <h2>{db.profil.name || "Dein Profil"}</h2>
@@ -196,7 +232,7 @@ export function WowEinstellungen({ showToast }: { showToast: (msg: string) => vo
       <div style={{ textAlign: "center", padding: "18px 0 8px", opacity: 0.5, fontSize: 12 }}>
         BABAT RED · <strong>{RED_VERSION}</strong> · Personal OS · Daten-Schema v4
       </div>
-    </div>
+    </WowOverview>
   );
 }
 

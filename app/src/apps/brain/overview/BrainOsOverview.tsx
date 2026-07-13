@@ -6,22 +6,38 @@ import { baueUniversum } from "../wissensgraph/UniversumGraph";
 import { analyzeGraph } from "../wissensgraph/GraphInsights";
 import { BrainPulseMap } from "./BrainPulseMap";
 import { BrainVaultConnection } from "./BrainVaultConnection";
+import {
+  BookMarked,
+  BookOpenText,
+  BrainCircuit,
+  ChevronRight,
+  Dna,
+  Library,
+  Link2,
+  Network,
+  Scale,
+  SearchX,
+  TrendingUp,
+  Trophy,
+  Waypoints,
+  type LucideIcon,
+} from "lucide-react";
 
 type Props = { onNavigate: (tab: TabId) => void; showToast: (message: string) => void };
 
-const MODULES: { tab: TabId; label: string; description: string; icon: string; tone: string }[] = [
-  { tab: "wissen", label: "Notes", description: "Markdown, Wikilinks und PARA", icon: "N", tone: "Capture" },
-  { tab: "wissensgraph", label: "Graph", description: "Verbindungen räumlich erkunden", icon: "G", tone: "Explore" },
-  { tab: "pflege", label: "Graph Care", description: "Lücken und Waisen reparieren", icon: "C", tone: "Maintain" },
-  { tab: "memoryrank", label: "Memory Rank", description: "Wichtiges Wissen priorisieren", icon: "R", tone: "Rank" },
-  { tab: "dna", label: "Knowledge DNA", description: "Muster im Denken erkennen", icon: "D", tone: "Understand" },
-  { tab: "verbindungen", label: "Connections", description: "Neue Beziehungen entdecken", icon: "L", tone: "Link" },
-  { tab: "luecken", label: "Missing Knowledge", description: "Fehlendes Wissen sichtbar machen", icon: "?", tone: "Discover" },
-  { tab: "widerspruch", label: "Contradictions", description: "Widersprüche systematisch prüfen", icon: "!", tone: "Verify" },
-  { tab: "reasoning", label: "Reasoning", description: "Gedanken und Entscheidungen ordnen", icon: "R", tone: "Think" },
-  { tab: "wiki", label: "Personal Wiki", description: "Begriffe als Wissenssystem", icon: "W", tone: "Define" },
-  { tab: "zins", label: "Knowledge Growth", description: "Wissen mit Langzeitwirkung", icon: "+", tone: "Compound" },
-  { tab: "handbuch", label: "Brain Manual", description: "Dein persönliches Betriebshandbuch", icon: "M", tone: "Operate" },
+const MODULES: { tab: TabId; label: string; description: string; icon: LucideIcon; tone: string }[] = [
+  { tab: "wissen", label: "Notes", description: "Markdown, Wikilinks und PARA", icon: BookOpenText, tone: "Capture" },
+  { tab: "wissensgraph", label: "Graph", description: "Verbindungen räumlich erkunden", icon: Network, tone: "Explore" },
+  { tab: "pflege", label: "Graph Care", description: "Lücken und Waisen reparieren", icon: Waypoints, tone: "Maintain" },
+  { tab: "memoryrank", label: "Memory Rank", description: "Wichtiges Wissen priorisieren", icon: Trophy, tone: "Rank" },
+  { tab: "dna", label: "Knowledge DNA", description: "Muster im Denken erkennen", icon: Dna, tone: "Understand" },
+  { tab: "verbindungen", label: "Connections", description: "Neue Beziehungen entdecken", icon: Link2, tone: "Link" },
+  { tab: "luecken", label: "Missing Knowledge", description: "Fehlendes Wissen sichtbar machen", icon: SearchX, tone: "Discover" },
+  { tab: "widerspruch", label: "Contradictions", description: "Widersprüche systematisch prüfen", icon: Scale, tone: "Verify" },
+  { tab: "reasoning", label: "Reasoning", description: "Gedanken und Entscheidungen ordnen", icon: BrainCircuit, tone: "Think" },
+  { tab: "wiki", label: "Personal Wiki", description: "Begriffe als Wissenssystem", icon: Library, tone: "Define" },
+  { tab: "zins", label: "Knowledge Growth", description: "Wissen mit Langzeitwirkung", icon: TrendingUp, tone: "Compound" },
+  { tab: "handbuch", label: "Brain Manual", description: "Dein persönliches Betriebshandbuch", icon: BookMarked, tone: "Operate" },
 ];
 
 export function BrainOsOverview({ onNavigate, showToast }: Props) {
@@ -97,11 +113,14 @@ export function BrainOsOverview({ onNavigate, showToast }: Props) {
       <section className="brain-os-workspace">
         <div className="brain-os-section-head"><div><span className="brain-kicker">WORKSPACES</span><h2>Brain Modules</h2></div><input value={moduleQuery} onChange={(event) => setModuleQuery(event.target.value)} placeholder="Module filtern" aria-label="Brain Module filtern" /></div>
         <div className="brain-module-grid">
-          {filteredModules.map((module) => (
-            <button key={module.tab} onClick={() => onNavigate(module.tab)}>
-              <span>{module.icon}</span><small>{module.tone}</small><b>{module.label}</b><p>{module.description}</p><em>→</em>
-            </button>
-          ))}
+          {filteredModules.map((module) => {
+            const ModuleIcon = module.icon;
+            return (
+              <button key={module.tab} onClick={() => onNavigate(module.tab)}>
+                <span><ModuleIcon size={14} /></span><small>{module.tone}</small><b>{module.label}</b><p>{module.description}</p><em><ChevronRight size={13} /></em>
+              </button>
+            );
+          })}
         </div>
       </section>
 

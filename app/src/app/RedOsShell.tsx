@@ -26,6 +26,7 @@ import { useSpaceMedien } from "../settings/spaceMedia";
 import { MiniPlayer } from "../apps/home/music/components/MiniPlayer";
 import { FpsOverlay } from "../apps/settings/system/FpsOverlay";
 import { RedDomainIcon } from "../components/red-os/RedDomainIcon";
+import { RedModuleIcon } from "../components/red-os/RedModuleIcon";
 import "../components/red-os/RedOsShellV2.css";
 
 type RedOsShellProps = {
@@ -328,7 +329,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                       }}
                       onDragEnd={() => setDragFav(null)}
                       style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "3px 7px", cursor: "pointer", fontSize: 13, color: "inherit", opacity: dragFav === tab ? 0.4 : 1 }}>
-                      {meta.icon}
+                      <RedModuleIcon tab={tab} domainId={domainVonTab(tab).id} size={14} />
                     </button>
                   ) : null;
                 })}
@@ -347,7 +348,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                   onFocus={() => preloadTab(item.tab)}
                   title={anz > 0 ? `${item.label} — ${anz} fällig` : neuHier ? `${item.label} — noch nie geöffnet` : item.label}
                 >
-                  <span>{item.icon}</span>
+                  <span><RedModuleIcon tab={item.tab} domainId={domain.id} size={15} /></span>
                   <strong>{immersionsTabLabel(item.tab, item.label)}</strong>
                   {anz > 0 ? (
                     <span data-e2e="nav-badge" style={{ marginLeft: "auto", fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "rgba(244,114,182,0.25)", color: "#f9a8d4" }}>{anz}</span>
@@ -372,8 +373,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             {(() => {
               const modul = domain.module.find((m) => m.tab === activeTab);
               return modul && modul.tab !== "dashboard" ? (
-                <div style={{ fontSize: 11.5, opacity: 0.55, padding: "2px 2px 8px" }} aria-label="Pfad">
-                  <RedDomainIcon domainId={domain.id} size={12} /> {domain.label} <span aria-hidden="true">›</span> {modul.icon} {immersionsTabLabel(modul.tab, modul.label)}
+                <div className="red-shell-breadcrumb" aria-label="Pfad">
+                  <RedDomainIcon domainId={domain.id} size={12} /> {domain.label} <span aria-hidden="true">›</span> <RedModuleIcon tab={modul.tab} domainId={domain.id} size={12} /> {immersionsTabLabel(modul.tab, modul.label)}
                 </div>
               ) : null;
             })()}
