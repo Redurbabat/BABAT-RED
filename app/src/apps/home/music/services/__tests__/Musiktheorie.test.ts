@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, transponiereAkkordText, erkenneAkkord, erkenneTonart, noteAmBund, solfege, tastaturZuNote, akkordToene, notenPosition, enharmonName } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, transponiereAkkordText, erkenneAkkord, erkenneTonart, noteAmBund, solfege, tastaturZuNote, akkordToene, notenPosition, enharmonName, transponierStimmung } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -200,6 +200,19 @@ describe("notenPosition", () => {
   it("Bassschlüssel: G2 = unterste Linie (0)", () => {
     expect(notenPosition("G", 2, "bass")).toBe(0);
     expect(notenPosition("A", 2, "bass")).toBe(1);
+  });
+});
+
+describe("transponierStimmung", () => {
+  const gitarre = STIMMUNGEN.find((s) => s.id === "gitarre")!;
+  it("Kapo 2. Bund: E2 → F#2, hohe E4 → F#4", () => {
+    const t = transponierStimmung(gitarre, 2);
+    expect(t.saiten[0]).toEqual({ note: "F#", oktave: 2 });
+    expect(t.saiten[5]).toEqual({ note: "F#", oktave: 4 });
+  });
+  it("Oktav-Übertritt: A2 +3 → C3", () => {
+    const t = transponierStimmung(gitarre, 3);
+    expect(t.saiten[1]).toEqual({ note: "C", oktave: 3 });
   });
 });
 

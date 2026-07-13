@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { stimmSubscribe, stimmStart, stimmStopp, setzeA4, type StimmStatus } from "../services/Stimmgeraet";
-import { STIMMUNGEN, naechsteSaite, noteZuFreq } from "../services/Musiktheorie";
+import { STIMMUNGEN, naechsteSaite, noteZuFreq, transponierStimmung } from "../services/Musiktheorie";
 
 /* ============================================================
  * 🎤 Stimmgerät-Panel — erkannte Note + Cent-Abweichung, optional mit
@@ -26,6 +26,7 @@ function spieleTon(freq: number, dauer = 1.3) {
 export function StimmgeraetPanel({ akzent, showToast }: { akzent: string; showToast: (m: string) => void }) {
   const [s, setS] = useState<StimmStatus | null>(null);
   const [stimmungId, setStimmungId] = useState("gitarre");
+  const [kapo, setKapo] = useState(0);
   useEffect(() => stimmSubscribe(setS), []);
   useEffect(() => () => stimmStopp(), []); // Panel/Modul verlassen = Mikrofon frei
 
@@ -35,8 +36,14 @@ export function StimmgeraetPanel({ akzent, showToast }: { akzent: string; showTo
     catch { showToast("Mikrofon nicht verfügbar oder abgelehnt"); }
   }
 
-  const stimmung = STIMMUNGEN.find((x) => x.id === stimmungId) || null;
+  const basis = STIMMUNGEN.find((x) => x.id === stimmungId) || null;
+  const stimmung = basis ? (kapo !== 0 ? transponierStimmung(basis, kapo) : basis) : null;
   const ziel = stimmung && s?.freq ? naechsteSaite(s.freq, stimmung, s.a4) : null;
+
+  function spieleAlle() {
+    if (!stimmung) return;
+    stimmung.saiten.forEach((sa, i) => window.setTimeout(() => spieleTon(noteZuFreq(sa.note, sa.oktave, s?.a4 ?? 440), 1.0), i * 700));
+  }
 
   const note = ziel ? ziel.saite.note : s?.note ?? null;
   const oktave = ziel ? ziel.saite.oktave : s?.oktave ?? 0;
@@ -61,7 +68,16 @@ export function StimmgeraetPanel({ akzent, showToast }: { akzent: string; showTo
           <option value="">Frei (chromatisch)</option>
           {STIMMUNGEN.map((st) => <option key={st.id} value={st.id}>{st.name}</option>)}
         </select>
+        {basis && <button className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} onClick={spieleAlle} title="Alle Saiten der Reihe nach">▶ Alle Saiten</button>}
       </div>
+      {basis && (
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontSize: 12 }}>
+          <span style={{ opacity: 0.7 }}>🎸 Kapodaster:</span>
+          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setKapo((k) => Math.max(0, k - 1))}>−</button>
+          <b>{kapo === 0 ? "aus" : `${kapo}. Bund`}</b>
+          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setKapo((k) => Math.min(7, k + 1))}>+</button>
+        </div>
+      )}
 
       {/* Saiten-Chips */}
       {stimmung && (

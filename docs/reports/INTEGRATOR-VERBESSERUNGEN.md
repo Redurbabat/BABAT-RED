@@ -223,6 +223,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 249. Zweitgehirn: Ähnlichkeits-Score in % je Vorschlag
 250. Zweitgehirn: Klick auf ähnliche Notiz öffnet sie in der Suche
 
+### W67 — Musik: Stimmgerät — Kapodaster & Referenz
+251. Musiktheorie: `transponierStimmung` (ganze Stimmung transponieren) + 2 Vitests
+252. Stimmgerät: 🎸 Kapodaster-Offset (0–7 Bünde) — Zieltöne verschieben mit
+253. Stimmgerät: ▶ Alle Saiten der Reihe nach als Referenzton
+254. Stimmgerät: transponierte Stimmung fließt in die Saiten-Führung + Cent-Ziel
+255. Stimmgerät: Kapo-Anzeige (aus / N. Bund)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

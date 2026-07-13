@@ -293,6 +293,15 @@ export function noteAmBund(saite: Saite, bund: number): Note {
   return NOTEN[(noteIndex(saite.note) + bund) % 12];
 }
 
+/** Transponiert eine ganze Stimmung um `halbtoene` (z. B. Kapodaster). Reine Funktion. */
+export function transponierStimmung(stimmung: Stimmung, halbtoene: number): Stimmung {
+  const saiten = stimmung.saiten.map((sa) => {
+    const midi = 12 * (sa.oktave + 1) + noteIndex(sa.note) + halbtoene;
+    return { note: NOTEN[((midi % 12) + 12) % 12], oktave: Math.floor(midi / 12) - 1 };
+  });
+  return { id: stimmung.id + "+" + halbtoene, name: `${stimmung.name} ${halbtoene >= 0 ? "+" : ""}${halbtoene}`, saiten };
+}
+
 /** Zu einer erkannten Frequenz die nächstgelegene Ziel-Saite + Cent-Abweichung zu IHR. */
 export function naechsteSaite(freq: number, stimmung: Stimmung, a4 = 440): { index: number; saite: Saite; cents: number } {
   let best = 0, bestDiff = Infinity, bestCents = 0;
