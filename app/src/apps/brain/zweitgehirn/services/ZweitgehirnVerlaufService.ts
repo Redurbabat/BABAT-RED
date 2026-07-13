@@ -45,6 +45,30 @@ export function togglePin(frage: string): string[] {
   return liste;
 }
 
+const LOG_KEY = "redOs.zweitgehirnAntworten";
+const LOG_CAP = 15;
+export interface AntwortLogEintrag { frage: string; auszug: string; modus: string }
+
+/** Beantwortete Fragen mit Antwort-Auszug (localStorage, gekappt). */
+export function antwortLog(): AntwortLogEintrag[] {
+  try { const v = JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch { return []; }
+}
+
+/** Legt eine beantwortete Frage im Log ab (neueste zuerst, dedupliziert nach Frage). */
+export function merkeAntwort(frage: string, antwort: string, modus: string): AntwortLogEintrag[] {
+  const f = frage.trim();
+  if (!f) return antwortLog();
+  const eintrag: AntwortLogEintrag = { frage: f, auszug: antwort.replace(/\[\d{1,3}\]/g, "").trim().slice(0, 160), modus };
+  const liste = [eintrag, ...antwortLog().filter((x) => x.frage !== f)].slice(0, LOG_CAP);
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(liste)); } catch { /* egal */ }
+  return liste;
+}
+
+export function loescheAntwortLog(): void {
+  try { localStorage.removeItem(LOG_KEY); } catch { /* egal */ }
+}
+
 /** Frage-Vorschläge aus den häufigsten #tags der Notizen. */
 export function vorschlaege(notizen: WissenNotiz[], max = 5): string[] {
   return alleTags(notizen)

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { frageVerlauf, merkeFrage, loescheVerlauf, vorschlaege, gepinnteFragen, togglePin } from "./ZweitgehirnVerlaufService";
+import { frageVerlauf, merkeFrage, loescheVerlauf, vorschlaege, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog } from "./ZweitgehirnVerlaufService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function n(id: string, inhalt: string): WissenNotiz {
@@ -44,5 +44,24 @@ describe("gepinnte Fragen", () => {
   it("neueste zuerst", () => {
     togglePin("A"); togglePin("B");
     expect(gepinnteFragen()[0]).toBe("B");
+  });
+});
+
+describe("Antwort-Log", () => {
+  beforeEach(() => localStorage.clear());
+  it("merkt beantwortete Fragen mit gekürztem Auszug, Zitatmarken raus", () => {
+    merkeAntwort("Was ist X?", "X ist [1] eine Sache.", "ki");
+    const log = antwortLog();
+    expect(log[0].frage).toBe("Was ist X?");
+    expect(log[0].auszug).toBe("X ist  eine Sache.");
+    expect(log[0].modus).toBe("ki");
+  });
+  it("dedupliziert nach Frage, neueste zuerst, löschbar", () => {
+    merkeAntwort("A", "a1", "ki");
+    merkeAntwort("B", "b1", "ki");
+    merkeAntwort("A", "a2", "ki"); // rückt nach vorn, kein Duplikat
+    expect(antwortLog().map((e) => e.frage)).toEqual(["A", "B"]);
+    loescheAntwortLog();
+    expect(antwortLog()).toEqual([]);
   });
 });

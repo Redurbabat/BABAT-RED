@@ -185,6 +185,16 @@ export function notizStatistik(notizen: WissenNotiz[]): NotizStatistik {
   };
 }
 
+/** Notizen nach Monat (YYYY-MM) gruppiert, neueste zuerst (reine Funktion). */
+export function notizZeitachse(notizen: WissenNotiz[], max = 12): { monat: string; anzahl: number }[] {
+  const zaehler = new Map<string, number>();
+  for (const n of notizen) {
+    const d = (n.geaendert || n.erstellt || "").slice(0, 7);
+    if (/^\d{4}-\d{2}$/.test(d)) zaehler.set(d, (zaehler.get(d) ?? 0) + 1);
+  }
+  return [...zaehler.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, max).map(([monat, anzahl]) => ({ monat, anzahl }));
+}
+
 /** Tags, die häufig GEMEINSAM mit `tag` in Notizen vorkommen (Co-Occurrence). */
 export function verwandteTags(notizen: WissenNotiz[], tag: string, max = 8): { tag: string; anzahl: number }[] {
   const ziel = tag.toLowerCase().replace(/^#/, "");

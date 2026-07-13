@@ -4,9 +4,9 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, neueNotiz, ORDNER, alleTags } from "../wissen/services/WissenService";
 import { ladeHerunter } from "../../../utils/portabel";
-import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik } from "./services/HybridSucheService";
-import { frageAntwort, type ZgAntwort, type Detailgrad } from "./services/ZweitgehirnService";
-import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin } from "./services/ZweitgehirnVerlaufService";
+import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse } from "./services/HybridSucheService";
+import { frageAntwort, verlaesslichkeit, type ZgAntwort, type Detailgrad } from "./services/ZweitgehirnService";
+import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog, type AntwortLogEintrag } from "./services/ZweitgehirnVerlaufService";
 import { sprich, ttsVerfuegbar } from "../../learning/lexis/services/AudioService";
 import { sprache } from "../../../settings/i18n";
 import { regexEscape } from "../../../utils/text";
@@ -46,10 +46,12 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   const [nachfrage, setNachfrage] = useState("");
   const [detail, setDetail] = useState<Detailgrad>("normal");
   const [pins, setPins] = useState<string[]>([]);
+  const [log, setLog] = useState<AntwortLogEintrag[]>([]);
   const vorschl = useMemo(() => vorschlaege(notizen, 5), [notizen]);
   const stat = useMemo(() => notizStatistik(notizen), [notizen]);
   const verwaist = useMemo(() => verwaisteNotizen(notizen).slice(0, 6), [notizen]);
-  useEffect(() => { setVerlauf(frageVerlauf()); setPins(gepinnteFragen()); }, []);
+  const zeitachse = useMemo(() => notizZeitachse(notizen, 8), [notizen]);
+  useEffect(() => { setVerlauf(frageVerlauf()); setPins(gepinnteFragen()); setLog(antwortLog()); }, []);
 
   const [sucheQ, setSucheQ] = useState("");
   const [sucheOrdner, setSucheOrdner] = useState("");
@@ -93,6 +95,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
       const antwort = await frageAntwort(db, q, (bisher) => setStream(bisher), undefined, detail);
       setErg(antwort);
       setVerlauf(merkeFrage(q));
+      if (antwort.modus !== "keine-evidenz") setLog(merkeAntwort(q, antwort.antwort, antwort.modus));
     } catch {
       showToast("Frage fehlgeschlagen");
     } finally {
@@ -117,6 +120,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
     try {
       const antwort = await frageAntwort(db, q, (b) => setStream(b), vk, detail);
       setErg(antwort); setVerlauf(merkeFrage(q));
+      if (antwort.modus !== "keine-evidenz") setLog(merkeAntwort(q, antwort.antwort, antwort.modus));
     } catch { showToast("Nachfrage fehlgeschlagen"); }
     finally { setLauft(false); setStream(""); }
   }
@@ -215,6 +219,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                   {MODUS_META[erg.modus].label}
                 </span>
                 {erg.modus !== "keine-evidenz" && <span style={{ fontSize: 10, opacity: 0.4 }}>{erg.antwort.trim().split(/\s+/).filter(Boolean).length} Wörter · {erg.quellen.filter((x) => x.verwendet).length} Quellen</span>}
+                {(() => { const v = verlaesslichkeit(erg.modus, erg.quellen.filter((x) => x.verwendet).length); const farbe = v.stufe === "hoch" ? "#22c55e" : v.stufe === "mittel" ? "#eab308" : "#f97316"; return <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 999, background: `${farbe}22`, color: farbe }} title="Verlässlichkeit der Antwort">◆ {v.label}</span>; })()}
                 {erg.modus !== "keine-evidenz" && (
                   <>
                     <button onClick={() => { navigator.clipboard?.writeText(erg.antwort); showToast("Antwort kopiert"); }} className="wow-chip" style={{ cursor: "pointer" }}>📋 Kopieren</button>
@@ -320,6 +325,38 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {verwaist.map((n) => (
                     <button key={n.id} onClick={() => fragen(`Was steht in „${n.titel}"?`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12, opacity: 0.75 }} title="Noch ohne Verbindung · dazu fragen">{n.titel}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {!sucheQ.trim() && zeitachse.length > 0 && (
+              <div style={{ marginTop: 4 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, opacity: 0.5, marginBottom: 4 }}>📅 ZEITACHSE</div>
+                <div style={{ display: "flex", gap: 8, alignItems: "flex-end", height: 40 }}>
+                  {[...zeitachse].reverse().map((m) => {
+                    const max = Math.max(...zeitachse.map((x) => x.anzahl), 1);
+                    return (
+                      <div key={m.monat} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }} title={`${m.monat}: ${m.anzahl} Notizen`}>
+                        <div style={{ width: 14, height: `${Math.max(3, (m.anzahl / max) * 30)}px`, background: AKZENT, opacity: 0.7, borderRadius: 2 }} />
+                        <span style={{ fontSize: 8, opacity: 0.4 }}>{m.monat.slice(5)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {!sucheQ.trim() && log.length > 0 && (
+              <div style={{ marginTop: 4 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.5 }}>📜 BEANTWORTET</span>
+                  <button onClick={() => { loescheAntwortLog(); setLog([]); }} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", opacity: 0.4, fontSize: 11 }} title="Log löschen">🗑</button>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  {log.slice(0, 5).map((e, i) => (
+                    <button key={i} onClick={() => fragen(e.frage)} className="wow-card" style={{ padding: "6px 9px", textAlign: "left", cursor: "pointer", border: "1px solid rgba(255,255,255,0.06)" }} title="Nochmal fragen">
+                      <div style={{ fontSize: 12.5, fontWeight: 600 }}>{e.frage}</div>
+                      <div style={{ fontSize: 11, opacity: 0.6, marginTop: 1 }}>{e.auszug}…</div>
+                    </button>
                   ))}
                 </div>
               </div>

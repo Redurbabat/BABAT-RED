@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { neutralisiereQuelle, validiereZitate } from "./ZweitgehirnService";
-import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik } from "./HybridSucheService";
+import { neutralisiereQuelle, validiereZitate, verlaesslichkeit } from "./ZweitgehirnService";
+import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -172,6 +172,28 @@ describe("notizStatistik", () => {
     expect(s.tags).toBe(2);
     expect(s.verwaist).toBe(0); // A→B, B←A
     expect(s.woerterSchnitt).toBeGreaterThan(0);
+  });
+});
+
+describe("notizZeitachse", () => {
+  it("gruppiert nach Monat, neueste zuerst", () => {
+    const menge = [
+      notiz({ id: "a", geaendert: "2026-07-05T00:00:00Z" }),
+      notiz({ id: "b", geaendert: "2026-07-20T00:00:00Z" }),
+      notiz({ id: "c", geaendert: "2026-06-01T00:00:00Z" }),
+    ];
+    const z = notizZeitachse(menge);
+    expect(z[0]).toEqual({ monat: "2026-07", anzahl: 2 });
+    expect(z[1]).toEqual({ monat: "2026-06", anzahl: 1 });
+  });
+});
+
+describe("verlaesslichkeit", () => {
+  it("KI mit ≥3 Quellen → hoch, keine Evidenz → niedrig", () => {
+    expect(verlaesslichkeit("ki", 3).stufe).toBe("hoch");
+    expect(verlaesslichkeit("ki", 1).stufe).toBe("mittel");
+    expect(verlaesslichkeit("extraktiv", 2).stufe).toBe("mittel");
+    expect(verlaesslichkeit("keine-evidenz", 0).stufe).toBe("niedrig");
   });
 });
 

@@ -4,7 +4,7 @@ Selbständige Vertiefung der 4 integrierten Bereiche (Welt-karte · Zweitgehirn 
 je getestet + committet. Zählung fortlaufend.
 
 **Runde 1: 100/100 erreicht ✅** (W1–W38, Punkte 1–100).
-**Runde 2 läuft** (Nutzer-Auftrag „Weiter, ohne Pause bis 100 beste Verbesserungen") — Punkte 101+.
+**Runde 2: 100/100 erreicht ✅** (W39–W56, Punkte 101–200).
 
 ## Runde 2
 
@@ -138,6 +138,18 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 193. Sprach-Karten: Sitzungszähler (gesehen · gelernt diese Sitzung)
 194. Sprach-Spiele: Hör-Quiz-Bestwert je Sprache (🏅, localStorage)
 195. Sprach-Spiele: Satz-Puzzle-Zähler (gelöste Sätze diese Sitzung)
+
+### W56 — Zweitgehirn: Antwort-Log, Zeitachse, Verlässlichkeit (→ Runde 2 100/100 ✅)
+196. Verlauf: 📜 Antwort-Log (beantwortete Fragen mit Auszug, dedupliziert) + 2 Vitests
+197. Zweitgehirn: Antwort-Log wird bei jeder Antwort gepflegt + Wiederaufruf per Klick
+198. HybridSuche: `notizZeitachse` (Notizen nach Monat) + Vitest
+199. Zweitgehirn: 📅 Notiz-Zeitachse (Monatsbalken) im leeren Zustand
+200. Zweitgehirn: ◆ Verlässlichkeits-Badge der Antwort (`verlaesslichkeit`, hoch/mittel/niedrig) + Vitest
+
+---
+
+**Runde 2: 100/100 erreicht ✅** (W39–W56, Punkte 101–200). Gesamt **200 Verbesserungen**.
+Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 
 ## Erledigt
 

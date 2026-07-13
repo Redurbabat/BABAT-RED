@@ -51,6 +51,17 @@ export function validiereZitate(antwort: string, quellenAnzahl: number): { berei
   return { bereinigt: bereinigt.replace(/[ \t]{2,}/g, " ").trim(), verwendet: [...used].sort((a, b) => a - b) };
 }
 
+/**
+ * Verlässlichkeit einer Antwort (reine Funktion): mehr belegende Quellen +
+ * KI-Modus → höher. Für ein kleines Vertrauens-Badge in der UI.
+ */
+export function verlaesslichkeit(modus: string, quellenVerwendet: number): { stufe: "hoch" | "mittel" | "niedrig"; label: string } {
+  if (modus === "keine-evidenz") return { stufe: "niedrig", label: "keine Belege" };
+  if (modus === "ki" && quellenVerwendet >= 3) return { stufe: "hoch", label: `${quellenVerwendet} Quellen belegt` };
+  if (modus === "ki" && quellenVerwendet >= 1) return { stufe: "mittel", label: `${quellenVerwendet} Quelle(n) belegt` };
+  return { stufe: "mittel", label: "nur Auszüge" };
+}
+
 export type AntwortModus = "ki" | "extraktiv" | "keine-evidenz";
 export interface ZgQuelle { nr: number; notizId: string; titel: string; beleg: string; verwendet: boolean; }
 export interface ZgAntwort { modus: AntwortModus; hinweis?: string; antwort: string; quellen: ZgQuelle[]; frage: string; }
