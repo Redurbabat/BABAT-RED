@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, transponiereAkkordText, erkenneAkkord, erkenneTonart, noteAmBund, solfege, tastaturZuNote, akkordToene } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, transponiereAkkordText, erkenneAkkord, erkenneTonart, noteAmBund, solfege, tastaturZuNote, akkordToene, notenPosition, enharmonName } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -188,6 +188,26 @@ describe("tastaturZuNote", () => {
   });
   it("unbelegte Taste → null", () => {
     expect(tastaturZuNote("z")).toBeNull();
+  });
+});
+
+describe("notenPosition", () => {
+  it("Violinschlüssel: E4 = unterste Linie (0), F4 = 1, C4 = −2", () => {
+    expect(notenPosition("E", 4, "violin")).toBe(0);
+    expect(notenPosition("F", 4, "violin")).toBe(1);
+    expect(notenPosition("C", 4, "violin")).toBe(-2);
+  });
+  it("Bassschlüssel: G2 = unterste Linie (0)", () => {
+    expect(notenPosition("G", 2, "bass")).toBe(0);
+    expect(notenPosition("A", 2, "bass")).toBe(1);
+  });
+});
+
+describe("enharmonName", () => {
+  it("C# → Db, unveränderte Stammtöne bleiben", () => {
+    expect(enharmonName("C#")).toBe("Db");
+    expect(enharmonName("A#")).toBe("Bb");
+    expect(enharmonName("C")).toBe("C");
   });
 });
 

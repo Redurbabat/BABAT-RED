@@ -181,6 +181,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 219. Welt-karte: Tastatur-Kürzel t=Tour · r=Reset · n=Nachtmodus (zusätzlich zu „/")
 220. Welt-karte: Kürzel-Hinweis in der Fußzeile
 
+### W61 — Musik: Noten-Lese-Trainer
+221. Musiktheorie: `notenPosition` (Position im Notensystem, Violin/Bass) + 2 Vitests
+222. Musiktheorie: `enharmonName` (C# → Db) + Vitest
+223. Musik: 🎼 Noten-Lese-Trainer (neuer Bereich) — SVG-Notensystem, Notenname raten, spielt den Ton
+224. Noten-Leser: Violin-/Bassschlüssel-Umschalter + Hilfslinien
+225. Noten-Leser: Punktestand (richtig/gesamt)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

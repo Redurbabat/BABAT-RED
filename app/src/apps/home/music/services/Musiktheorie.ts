@@ -99,6 +99,25 @@ export function umkehrungen(toene: Note[]): Note[][] {
   return out;
 }
 
+const LETTER_INDEX: Record<string, number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+/**
+ * Position einer Note im Notensystem (reine Funktion): Ganzzahl, 0 = unterste
+ * Linie. Violinschlüssel unterste Linie = E4, Bassschlüssel = G2. Jede Stufe =
+ * ein halber Zeilenabstand (Linie/Zwischenraum). Für den Noten-Lese-Trainer.
+ */
+export function notenPosition(note: string, oktave: number, schluessel: "violin" | "bass" = "violin"): number {
+  const letter = note.trim().charAt(0).toUpperCase();
+  const dia = (LETTER_INDEX[letter] ?? 0) + oktave * 7;
+  const basis = schluessel === "violin" ? 2 + 4 * 7 : 4 + 2 * 7; // E4 bzw. G2
+  return dia - basis;
+}
+
+/** Enharmonische b-Schreibweise einer #-Note (C# → Db …); sonst unverändert. */
+const ENHARM_B: Record<string, string> = { "C#": "Db", "D#": "Eb", "F#": "Gb", "G#": "Ab", "A#": "Bb" };
+export function enharmonName(note: string): string {
+  return ENHARM_B[note] ?? note;
+}
+
 /** Computertaste → Halbton über dem Grund-C (0…12), sonst null. Für ein Klavier. */
 const TASTEN: Record<string, number> = {
   a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12,
