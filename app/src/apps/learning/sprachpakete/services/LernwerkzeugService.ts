@@ -120,6 +120,45 @@ export function markiereGelernt(code: string, lemma: string): number {
   return s.size;
 }
 
+const LEITNER_KEY = "redOs.sprachpaketeLeitner";
+type LeitnerMap = Record<string, Record<string, number>>;
+function leseLeitner(): LeitnerMap {
+  try { return JSON.parse(localStorage.getItem(LEITNER_KEY) || "{}"); } catch { return {}; }
+}
+function schreibeLeitner(m: LeitnerMap) { try { localStorage.setItem(LEITNER_KEY, JSON.stringify(m)); } catch { /* egal */ } }
+
+/** Leitner-Box eines Worts (0 = noch nie gesehen, 1…5 = Wiederholungsstufe). */
+export function wortBox(code: string, lemma: string): number {
+  return leseLeitner()[code]?.[lemma] ?? 0;
+}
+/** Richtig beantwortet → eine Box höher (max 5). */
+export function leitnerPromote(code: string, lemma: string): number {
+  const m = leseLeitner();
+  const box = Math.min(5, (m[code]?.[lemma] ?? 0) + 1);
+  (m[code] ??= {})[lemma] = box;
+  schreibeLeitner(m);
+  return box;
+}
+/** Falsch → zurück auf Box 1. */
+export function leitnerReset(code: string, lemma: string): number {
+  const m = leseLeitner();
+  (m[code] ??= {})[lemma] = 1;
+  schreibeLeitner(m);
+  return 1;
+}
+/** Verteilung der Wörter auf Box 1…5 (reine Funktion über die gespeicherten Boxen). */
+export function leitnerVerteilung(code: string): Record<number, number> {
+  const boxen = leseLeitner()[code] ?? {};
+  const out: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  for (const b of Object.values(boxen)) if (b >= 1 && b <= 5) out[b]++;
+  return out;
+}
+/** Sortiert Wörter fürs Wiederholen: niedrige Box zuerst, Ungesehene in der Mitte (reine Funktion). */
+export function sortiereLeitner(woerter: PaketWort[], boxen: Record<string, number>): PaketWort[] {
+  const prio = (w: PaketWort) => { const b = boxen[w.w] ?? 0; return b === 0 ? 2.5 : b; };
+  return [...woerter].sort((a, b) => prio(a) - prio(b));
+}
+
 const SCHWER_KEY = "redOs.sprachpaketeSchwer";
 /** „Schwierig"-markierte Wörter je Sprache (Lernkarten: ✗ Nochmal). */
 export function schwerSet(code: string): Set<string> {

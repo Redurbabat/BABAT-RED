@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
 import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
-import { gelerntSet, markiereGelernt, schwerSet, toggleSchwer, heuteGelernt, verbucheGelernt, tagesZiel, lernStreak, lernVerlauf } from "../services/LernwerkzeugService";
+import { gelerntSet, markiereGelernt, schwerSet, toggleSchwer, heuteGelernt, verbucheGelernt, tagesZiel, lernStreak, lernVerlauf, wortBox, leitnerPromote, leitnerReset } from "../services/LernwerkzeugService";
 
 /* ============================================================
  * 🃏 Karteikarten-Modus für Sprach-Pakete — umdrehen, weiter, mischen.
@@ -90,6 +90,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
       <button onClick={() => setOffen((o) => !o)} data-e2e="karte"
         style={{ width: "100%", minHeight: 150, borderRadius: 14, border: `1px solid ${akzent}44`, background: `${akzent}12`, color: "inherit", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, padding: 16 }}>
         <span style={{ fontSize: 26, fontWeight: 800 }}>{front}</span>
+        {(() => { const b = wortBox(code, karte.w); return b > 0 ? <span style={{ fontSize: 10, opacity: 0.55 }} title="Leitner-Box">{"●".repeat(b)}{"○".repeat(5 - b)}</span> : null; })()}
         {karte.cefr && <span style={{ fontSize: 11, opacity: 0.5 }}>{karte.cefr}{karte.pos ? ` · ${karte.pos}` : ""}</span>}
         {offen
           ? <span style={{ fontSize: 18, color: akzent, marginTop: 4 }}>{back}</span>
@@ -100,9 +101,9 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
       <div style={{ display: "flex", gap: 8, marginTop: 12, justifyContent: "center" }}>
         {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => sprich(karte.w, code)}>🔊 Aussprache</button>}
         <button className="wow-chip" style={{ cursor: "pointer", color: "#f87171" }} data-e2e="karte-schwer"
-          onClick={() => { toggleSchwer(code, karte.w); setSchwer(schwerSet(code).size); weiter(); }} title="Als schwierig markieren (kommt zuerst)">✗ Nochmal</button>
+          onClick={() => { toggleSchwer(code, karte.w); leitnerReset(code, karte.w); setSchwer(schwerSet(code).size); weiter(); }} title="Als schwierig markieren (Box 1, kommt zuerst)">✗ Nochmal</button>
         <button className="wow-chip" style={{ cursor: "pointer" }} data-e2e="karte-gelernt"
-          onClick={() => { const neu = markiereGelernt(code, karte.w); if (neu > gelernt) { setHeute(verbucheGelernt()); setSitzung((s) => ({ ...s, gelernt: s.gelernt + 1 })); } setGelernt(neu); weiter(); }}>✓ Kann ich</button>
+          onClick={() => { leitnerPromote(code, karte.w); const neu = markiereGelernt(code, karte.w); if (neu > gelernt) { setHeute(verbucheGelernt()); setSitzung((s) => ({ ...s, gelernt: s.gelernt + 1 })); } setGelernt(neu); weiter(); }}>✓ Kann ich</button>
         <button className="wow-btn" style={{ fontSize: 13, padding: "8px 20px" }} data-e2e="karte-weiter" onClick={weiter}>Weiter →</button>
       </div>
     </div>

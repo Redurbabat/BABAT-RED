@@ -209,6 +209,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 239. Griffe: Klick spielt den Akkord (Töne aus noteAmBund)
 240. Verifikations-Test: jeder Griff klingt als sein Akkord (11 Vitests, noteAmBund × akkordToene)
 
+### W65 — Sprach-Pakete: Leitner-Wiederholung (Spaced Repetition)
+241. Lernwerkzeug: Leitner-Boxen (`wortBox`/`leitnerPromote`/`leitnerReset`) + Vitest
+242. Sprach-Karten: ✓ promotet Box, ✗ setzt auf Box 1 (Leitner-Logik)
+243. Lernwerkzeug: `sortiereLeitner` (niedrige Box zuerst) + `leitnerVerteilung` + 2 Vitests
+244. Sprach-Karten: Box-Anzeige (●○○○○) je Karte
+245. Sprach-Pakete: Leitner-Box-Verteilung im Statistik-Tab
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

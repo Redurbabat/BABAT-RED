@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp, baueClozeSatz, posVerteilung } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp, baueClozeSatz, posVerteilung, wortBox, leitnerPromote, leitnerReset, leitnerVerteilung, sortiereLeitner } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -161,6 +161,30 @@ describe("baueStudienblatt", () => {
     expect(md).toContain("# Test");
     expect(md).toContain("| Wort | Bedeutung | Niveau |");
     expect(md).toContain("| su | Wasser | A1 |");
+  });
+});
+
+describe("Leitner-Boxen", () => {
+  beforeEach(() => localStorage.clear());
+  it("promotet bis 5, Reset auf 1", () => {
+    expect(wortBox("tr", "su")).toBe(0);
+    expect(leitnerPromote("tr", "su")).toBe(1);
+    expect(leitnerPromote("tr", "su")).toBe(2);
+    for (let i = 0; i < 10; i++) leitnerPromote("tr", "su");
+    expect(wortBox("tr", "su")).toBe(5); // Deckel
+    expect(leitnerReset("tr", "su")).toBe(1);
+  });
+  it("Verteilung zählt je Box", () => {
+    leitnerPromote("tr", "a"); // Box 1
+    leitnerPromote("tr", "b"); leitnerPromote("tr", "b"); // Box 2
+    const v = leitnerVerteilung("tr");
+    expect(v[1]).toBe(1);
+    expect(v[2]).toBe(1);
+  });
+  it("sortiereLeitner: niedrige Box zuerst, Ungesehene in der Mitte", () => {
+    const w: PaketWort[] = [{ w: "hoch", ue: ["h"] }, { w: "neu", ue: ["n"] }, { w: "tief", ue: ["t"] }];
+    const boxen = { hoch: 5, tief: 1 }; // neu = 0 (ungesehen)
+    expect(sortiereLeitner(w, boxen).map((x) => x.w)).toEqual(["tief", "neu", "hoch"]);
   });
 });
 
