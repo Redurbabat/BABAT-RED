@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { TabId } from "../../../app/redOsSpaces";
 import { sprache } from "../../../settings/i18n";
 import { lesezeichen, istLesezeichen, toggleLesezeichen, letzteOrte, merkeSprung } from "./services/OrteService";
+import { tippDesTages } from "./services/KartenTipps";
 
 /* ============================================================
  * 🌍 RED Welt-Karte 3D — begehbarer 3D-Globus (Team Integrator).
@@ -42,6 +43,7 @@ export function RedWeltkarte({ showToast }: {
   const [lz, setLz] = useState<string[]>([]);
   const [letzte, setLetzte] = useState<string[]>([]);
   const sucheRef = useRef<HTMLInputElement>(null);
+  const [tippNr, setTippNr] = useState(() => Math.floor(Date.now() / 86_400_000));
   useEffect(() => { setLz(lesezeichen()); setLetzte(letzteOrte()); }, []);
 
   // Basis-Pfad respektiert vite `base` (/react/) → /react/welt-karte/index.html.
@@ -84,17 +86,19 @@ export function RedWeltkarte({ showToast }: {
     return () => window.removeEventListener("red-i18n", onLang);
   }, [sendeSprache]);
 
-  // Tastatur: „/" fokussiert das Ort-Suchfeld (wenn nicht schon in einem Feld).
+  // Tastatur-Kürzel: „/" Suche · t Tour · r Reset · n Nachtmodus (nicht in Feldern).
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement | null;
-      if (e.key === "/" && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) {
-        e.preventDefault(); sucheRef.current?.focus();
-      }
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      if (e.key === "/") { e.preventDefault(); sucheRef.current?.focus(); }
+      else if (e.key === "t") sendeAnKarte({ type: "red:tour" });
+      else if (e.key === "r") sendeAnKarte({ type: "red:aktion", id: "reset" });
+      else if (e.key === "n") setDunkler((d) => !d);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [sendeAnKarte]);
 
   // Fallback: wenn nach 18 s kein red:ready kam, Fehlerkarte anbieten.
   useEffect(() => {
@@ -173,6 +177,10 @@ export function RedWeltkarte({ showToast }: {
             className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} title="Zufälliger Ort">🎲</button>
           <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8 }}>Stätten:</span>
           {["Göbekli Tepe", "Lalisch", "Bisotun", "Shanidar", "Halabdscha"].map((o) => (
+            <button key={o} onClick={() => springeZu(o)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }}>{o}</button>
+          ))}
+          <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8 }}>Weltstädte:</span>
+          {["London", "Tokyo", "Kairo", "New York", "Istanbul", "Rio"].map((o) => (
             <button key={o} onClick={() => springeZu(o)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }}>{o}</button>
           ))}
           <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8 }}>Sprache:</span>
@@ -293,9 +301,14 @@ export function RedWeltkarte({ showToast }: {
         )}
       </div>
 
+      <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, opacity: 0.75, marginTop: 8, padding: "8px 10px", borderRadius: 10, background: `${AKZENT}12`, border: `1px solid ${AKZENT}22` }}>
+        <span>💡</span>
+        <span style={{ flex: 1 }}>{tippDesTages(tippNr)}</span>
+        <button onClick={() => setTippNr((n) => n + 1)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Nächster Tipp">🔀</button>
+      </div>
       <div style={{ fontSize: 11.5, opacity: 0.5, marginTop: 8, padding: "0 2px" }}>
-        Eigenständige App, same-origin eingebettet. Steuerung: ziehen = drehen, Mausrad/Pinch = zoomen,
-        Klick = Ort. Externe Ebenen (Wetter/Gelände) brauchen Internet; der Globus selbst läuft offline.
+        Eigenständige App, same-origin eingebettet. Kürzel: „/" Suche · t Tour · r Zurücksetzen · n Nachtmodus.
+        Externe Ebenen (Wetter/Gelände) brauchen Internet; der Globus selbst läuft offline.
       </div>
     </div>
   );

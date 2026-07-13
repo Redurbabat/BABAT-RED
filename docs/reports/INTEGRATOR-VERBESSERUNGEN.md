@@ -174,6 +174,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 214. HybridSuche: `themenGewichte` (gewichtete Tag-Wolke) + Vitest
 215. Zweitgehirn: gewichtete Themen-Wolke (Größe = Häufigkeit) statt flacher Tag-Liste
 
+### W60 — Welt-karte: Tipps, Weltstädte, Tastatur-Kürzel
+216. KartenTipps: `tippDesTages` (rotierende Bedien-Tipps) + 2 Vitests
+217. Welt-karte: 💡 Tipp des Tages + 🔀 nächster Tipp
+218. Welt-karte: Weltstädte-Sprungreihe (London/Tokyo/Kairo/New York/Istanbul/Rio)
+219. Welt-karte: Tastatur-Kürzel t=Tour · r=Reset · n=Nachtmodus (zusätzlich zu „/")
+220. Welt-karte: Kürzel-Hinweis in der Fußzeile
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
