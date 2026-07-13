@@ -195,6 +195,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 229. Sprach-Pakete: Wortart-Verteilung im Statistik-Tab (Balken)
 230. Sprach-Spiele: 6 Übungs-Modi
 
+### W63 — Zweitgehirn: Lesezeit & Wissens-Snapshot
+231. HybridSuche: `leseZeit` (Lesezeit-Schätzung) + Vitest
+232. Zweitgehirn: ⏱ Lesezeit an den Suchtreffern
+233. HybridSuche: `wissensSnapshot` (Digest: Zahlen/Zeitraum/Top-Themen) + Vitest
+234. Zweitgehirn: 📸 Wissens-Snapshot als Markdown exportieren
+235. Zweitgehirn: Snapshot-Button in der Kopfzeile
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

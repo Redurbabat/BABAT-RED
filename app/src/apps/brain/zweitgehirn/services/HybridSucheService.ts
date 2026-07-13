@@ -194,6 +194,24 @@ export function themenGewichte(notizen: WissenNotiz[], max = 20): { tag: string;
   return eintraege.map(([tag, anzahl]) => ({ tag, anzahl, gewicht: 1 + Math.round((anzahl / maxN) * 4) }));
 }
 
+/** Grobe Lesezeit in Minuten (≈200 Wörter/Min, min. 1). Reine Funktion. */
+export function leseZeit(text: string): number {
+  const woerter = (text || "").trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(woerter / 200));
+}
+
+export interface WissensSnapshot { notizen: number; tags: number; verwaist: number; woerter: number; neueste: string; aelteste: string; topThemen: string[] }
+/** Momentaufnahme der Notizsammlung (reine Funktion) — für einen Digest-Export. */
+export function wissensSnapshot(notizen: WissenNotiz[]): WissensSnapshot {
+  const stat = notizStatistik(notizen);
+  const daten = notizen.map((n) => (n.geaendert || n.erstellt || "").slice(0, 10)).filter(Boolean).sort();
+  return {
+    notizen: stat.gesamt, tags: stat.tags, verwaist: stat.verwaist, woerter: stat.woerterGesamt,
+    neueste: daten[daten.length - 1] || "—", aelteste: daten[0] || "—",
+    topThemen: themenGewichte(notizen, 8).map((t) => t.tag),
+  };
+}
+
 /** Notizen nach Monat (YYYY-MM) gruppiert, neueste zuerst (reine Funktion). */
 export function notizZeitachse(notizen: WissenNotiz[], max = 12): { monat: string; anzahl: number }[] {
   const zaehler = new Map<string, number>();

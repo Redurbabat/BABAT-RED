@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, neueNotiz, ORDNER } from "../wissen/services/WissenService";
 import { ladeHerunter } from "../../../utils/portabel";
-import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte } from "./services/HybridSucheService";
+import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot } from "./services/HybridSucheService";
 import { frageAntwort, verlaesslichkeit, type ZgAntwort, type Detailgrad } from "./services/ZweitgehirnService";
 import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog, gespeicherteSuchen, toggleSuche, type AntwortLogEintrag } from "./services/ZweitgehirnVerlaufService";
 import { sprich, ttsVerfuegbar } from "../../learning/lexis/services/AudioService";
@@ -98,6 +98,13 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
     showToast(`${treffer.length} Treffer exportiert`);
   }
 
+  function exportSnapshot() {
+    const s = wissensSnapshot(notizen);
+    const md = `# Wissens-Snapshot\n\n- Notizen: ${s.notizen}\n- Tags: ${s.tags}\n- Unverlinkt: ${s.verwaist}\n- Wörter gesamt: ${s.woerter}\n- Zeitraum: ${s.aelteste} … ${s.neueste}\n- Top-Themen: ${s.topThemen.map((t) => "#" + t).join(", ") || "—"}\n`;
+    ladeHerunter(`zweitgehirn-snapshot.md`, md, "text/markdown");
+    showToast("Snapshot exportiert");
+  }
+
   async function fragen(override?: string) {
     const q = (override ?? frage).trim();
     if (!q || lauft) return;
@@ -154,8 +161,9 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>
             Frag deine {notizen.length} Notizen — Antworten NUR aus deinen Quellen, mit Beleg. Tresor/Tagebuch bleiben tabu.
           </div>
-          <div style={{ fontSize: 11, opacity: 0.45, marginTop: 2 }}>
-            {stat.gesamt} Notizen · {stat.tags} Tags · {new Set(notizen.map((n) => n.ordner)).size} Ordner · Ø {stat.woerterSchnitt} Wörter{stat.verwaist > 0 ? ` · ${stat.verwaist} unverlinkt` : ""}
+          <div style={{ fontSize: 11, opacity: 0.45, marginTop: 2, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span>{stat.gesamt} Notizen · {stat.tags} Tags · {new Set(notizen.map((n) => n.ordner)).size} Ordner · Ø {stat.woerterSchnitt} Wörter{stat.verwaist > 0 ? ` · ${stat.verwaist} unverlinkt` : ""}</span>
+            {stat.gesamt > 0 && <button onClick={exportSnapshot} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", opacity: 0.7, fontSize: 11 }} title="Wissens-Snapshot als Markdown">📸 Snapshot</button>}
           </div>
         </div>
 
@@ -401,7 +409,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
               <div key={t.notiz.id} className="wow-card" style={{ padding: "8px 10px", display: "flex", gap: 8, alignItems: "flex-start" }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13.5, fontWeight: 600 }}>{t.notiz.titel}
-                    <span style={{ fontSize: 10, opacity: 0.4, fontWeight: 400, marginLeft: 6 }}>{ORDNER.find((o) => o.id === t.notiz.ordner)?.ico} {t.notiz.geaendert?.slice(0, 10)}</span>
+                    <span style={{ fontSize: 10, opacity: 0.4, fontWeight: 400, marginLeft: 6 }}>{ORDNER.find((o) => o.id === t.notiz.ordner)?.ico} {t.notiz.geaendert?.slice(0, 10)} · ⏱ {leseZeit(t.notiz.inhalt)} min</span>
                   </div>
                   <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{hebeHervor(t.beleg, suchBegriffe)}</div>
                   {zusammen[t.notiz.id] && <div style={{ fontSize: 12, opacity: 0.85, marginTop: 4, padding: "6px 8px", borderRadius: 6, background: `${AKZENT}12` }}>📄 {zusammen[t.notiz.id]}</div>}

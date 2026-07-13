@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { neutralisiereQuelle, validiereZitate, verlaesslichkeit } from "./ZweitgehirnService";
-import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte } from "./HybridSucheService";
+import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -185,6 +185,29 @@ describe("notizZeitachse", () => {
     const z = notizZeitachse(menge);
     expect(z[0]).toEqual({ monat: "2026-07", anzahl: 2 });
     expect(z[1]).toEqual({ monat: "2026-06", anzahl: 1 });
+  });
+});
+
+describe("leseZeit", () => {
+  it("≈200 Wörter/Minute, mindestens 1", () => {
+    expect(leseZeit("ein zwei drei")).toBe(1);
+    expect(leseZeit(Array(400).fill("wort").join(" "))).toBe(2);
+    expect(leseZeit("")).toBe(1);
+  });
+});
+
+describe("wissensSnapshot", () => {
+  it("fasst die Sammlung zusammen", () => {
+    const menge = [
+      notiz({ id: "a", inhalt: "#x eins zwei", geaendert: "2026-07-01T00:00:00Z" }),
+      notiz({ id: "b", inhalt: "#x #y drei", geaendert: "2026-07-10T00:00:00Z" }),
+    ];
+    const s = wissensSnapshot(menge);
+    expect(s.notizen).toBe(2);
+    expect(s.tags).toBe(2);
+    expect(s.neueste).toBe("2026-07-10");
+    expect(s.aelteste).toBe("2026-07-01");
+    expect(s.topThemen[0]).toBe("x");
   });
 });
 
