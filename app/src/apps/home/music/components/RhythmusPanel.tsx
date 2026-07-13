@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   metronomSubscribe, metronomStart, metronomStopp, metronomBpm, metronomTaktart, metronomUnterteilung, metronomSwing,
-  metronomGroove, GROOVES, metronomAkzent, metronomLautstaerke, tapTempo, tapGenauigkeit, letzteBeatZeiten, tempoName, type MetronomStatus,
+  metronomGroove, GROOVES, metronomAkzent, metronomLautstaerke, metronomPresets, speicherePreset, loeschePreset, wendePresetAn,
+  tapTempo, tapGenauigkeit, letzteBeatZeiten, tempoName, type MetronomStatus, type MetronomPreset,
 } from "../services/Metronom";
 
 const UNTERTEILUNGEN: [number, string, string][] = [[1, "♩", "Viertel"], [2, "♫", "Achtel"], [3, "³", "Triole"], [4, "♬", "Sechzehntel"]];
@@ -14,6 +15,7 @@ const UNTERTEILUNGEN: [number, string, string][] = [[1, "♩", "Viertel"], [2, "
 export function RhythmusPanel({ akzent }: { akzent: string }) {
   const [m, setM] = useState<MetronomStatus | null>(null);
   const [offsets, setOffsets] = useState<number[]>([]);
+  const [presets, setPresets] = useState<MetronomPreset[]>(() => metronomPresets());
   const tapsRef = useRef<number[]>([]);
   useEffect(() => metronomSubscribe(setM), []);
   useEffect(() => () => metronomStopp(), []); // Modul verlassen = Stille
@@ -99,6 +101,17 @@ export function RhythmusPanel({ akzent }: { akzent: string }) {
           <input type="range" min={0} max={100} value={Math.round((m?.lautstaerke ?? 1) * 100)} style={{ width: 80 }} aria-label="Lautstärke"
             onChange={(e) => metronomLautstaerke(Number(e.target.value) / 100)} />
         </label>
+      </div>
+      <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginTop: 8, fontSize: 11 }}>
+        <span style={{ opacity: 0.55 }}>Presets:</span>
+        {presets.map((p) => (
+          <span key={p.name} className="wow-chip" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10.5 }}>
+            <button onClick={() => wendePresetAn(p)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit" }} title={`${p.bpm} BPM · ${p.taktart}/4`}>{p.name}</button>
+            <button onClick={() => setPresets(loeschePreset(p.name))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} title="Löschen">✕</button>
+          </span>
+        ))}
+        <button className="wow-chip" style={{ cursor: "pointer", fontSize: 10.5 }} data-e2e="preset-save"
+          onClick={() => { const n = prompt("Preset-Name?"); if (n) setPresets(speicherePreset(n)); }} title="Aktuelle Einstellung speichern">💾 speichern</button>
       </div>
       <div style={{ display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap", marginTop: 8, fontSize: 11 }}>
         <span style={{ opacity: 0.55 }}>Groove:</span>

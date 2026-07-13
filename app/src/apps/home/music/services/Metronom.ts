@@ -174,6 +174,35 @@ export function metronomLautstaerke(v: number) {
   melde();
 }
 
+export interface MetronomPreset { name: string; bpm: number; taktart: number; unterteilung: number; swing: number }
+const PRESET_KEY = "redOs.metronomPresets";
+
+/** Gespeicherte eigene Metronom-Presets (localStorage). */
+export function metronomPresets(): MetronomPreset[] {
+  try { const v = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch { return []; }
+}
+/** Aktuelle Einstellung als Preset speichern (Name dedupliziert); gibt die neue Liste zurück. */
+export function speicherePreset(name: string): MetronomPreset[] {
+  const n = name.trim();
+  if (!n) return metronomPresets();
+  const p: MetronomPreset = { name: n, bpm: status.bpm, taktart: status.taktart, unterteilung: status.unterteilung, swing: status.swing };
+  const liste = [p, ...metronomPresets().filter((x) => x.name !== n)].slice(0, 12);
+  try { localStorage.setItem(PRESET_KEY, JSON.stringify(liste)); } catch { /* egal */ }
+  return liste;
+}
+export function loeschePreset(name: string): MetronomPreset[] {
+  const liste = metronomPresets().filter((x) => x.name !== name);
+  try { localStorage.setItem(PRESET_KEY, JSON.stringify(liste)); } catch { /* egal */ }
+  return liste;
+}
+/** Ein Preset anwenden (alle Parameter setzen). */
+export function wendePresetAn(p: MetronomPreset) {
+  schlagNr = 0;
+  status = { ...status, bpm: klemmBpm(p.bpm), taktart: Math.max(2, Math.min(12, p.taktart)), unterteilung: klemmUnterteilung(p.unterteilung), swing: Math.max(0, Math.min(0.6, p.swing)), schlag: 0 };
+  melde();
+}
+
 /** Groove-Preset anwenden (Taktart + Unterteilung + Swing gemeinsam). */
 export function metronomGroove(id: string) {
   const g = GROOVES.find((x) => x.id === id);

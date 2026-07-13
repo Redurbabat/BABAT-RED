@@ -272,6 +272,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 284. Zweitgehirn: Notiz-Vorschau als Tooltip an Suchtreffern
 285. Zweitgehirn: Ordner-Klick setzt den Ordner-Filter
 
+### W74 — Musik: Metronom-Presets
+286. Metronom: eigene Presets (`metronomPresets`/`speicherePreset`/`loeschePreset`/`wendePresetAn`) + Vitest
+287. Rhythmus: 💾 aktuelle Einstellung als Preset speichern
+288. Rhythmus: Preset-Chips laden (BPM/Takt/Unterteilung/Swing gemeinsam)
+289. Rhythmus: Preset per ✕ löschen
+290. Metronom: `wendePresetAn` klemmt alle Parameter + Vitest
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { tapTempo, tapGenauigkeit, metronomTaktart, metronomUnterteilung, klemmUnterteilung, tempoName, swingOffset, metronomAkzent, metronomLautstaerke, metronomGroove, metronomStatus } from "../Metronom";
+import { describe, it, expect, beforeEach } from "vitest";
+import { tapTempo, tapGenauigkeit, metronomTaktart, metronomUnterteilung, klemmUnterteilung, tempoName, swingOffset, metronomAkzent, metronomLautstaerke, metronomGroove, metronomBpm, metronomPresets, speicherePreset, loeschePreset, wendePresetAn, metronomStatus } from "../Metronom";
 
 describe("tapTempo", () => {
   it("gleichmäßige Taps alle 500 ms → 120 BPM", () => {
@@ -81,6 +81,22 @@ describe("Akzent, Lautstärke & Groove", () => {
     expect(metronomStatus().taktart).toBe(4);
     expect(metronomStatus().unterteilung).toBe(2);
     expect(metronomStatus().swing).toBeGreaterThan(0);
+  });
+});
+
+describe("Metronom-Presets", () => {
+  beforeEach(() => localStorage.clear());
+  it("speichert aktuelle Einstellung, wendet an, löscht", () => {
+    metronomBpm(140); metronomTaktart(3);
+    speicherePreset("Walzer schnell");
+    const p = metronomPresets()[0];
+    expect(p.name).toBe("Walzer schnell");
+    expect(p.bpm).toBe(140);
+    expect(p.taktart).toBe(3);
+    metronomBpm(90); // ändern
+    wendePresetAn(p);
+    expect(metronomStatus().bpm).toBe(140);
+    expect(loeschePreset("Walzer schnell")).toEqual([]);
   });
 });
 
