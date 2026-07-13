@@ -151,6 +151,15 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 **Runde 2: 100/100 erreicht ✅** (W39–W56, Punkte 101–200). Gesamt **200 Verbesserungen**.
 Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 
+## Runde 3
+
+### W57 — Musik: spielbares Klavier + Akkord-Speller
+201. Musiktheorie: `tastaturZuNote` (Computertasten → Klaviernote) + 3 Vitests
+202. Musik: 🎹 Klavier (neuer Bereich) — spielbares 2-Oktaven-Keyboard (Maus + Tastatur a-k/w-u)
+203. Musiktheorie: `akkordToene` (Akkordsymbol → Notenmenge) + 3 Vitests
+204. Klavier: Akkord-Speller (Symbol z. B. Am7 → Töne, auf der Klaviatur hervorgehoben, abspielbar)
+205. Klavier: Oktav-Wahl (2–6)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

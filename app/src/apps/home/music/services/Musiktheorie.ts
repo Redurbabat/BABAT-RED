@@ -99,6 +99,36 @@ export function umkehrungen(toene: Note[]): Note[][] {
   return out;
 }
 
+/** Computertaste → Halbton über dem Grund-C (0…12), sonst null. Für ein Klavier. */
+const TASTEN: Record<string, number> = {
+  a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12,
+};
+export function tastaturZuNote(key: string): number | null {
+  const v = TASTEN[key.toLowerCase()];
+  return v === undefined ? null : v;
+}
+
+/**
+ * Akkordsymbol → Notenmenge (reine Funktion): „Am7" → [A, C, E, G]. Erkennt
+ * Grundton A–G (#/b) + gängige Suffixe; unbekannt → []. Nutzt die AKKORDE-Tabelle.
+ */
+export function akkordToene(symbol: string): Note[] {
+  const m = /^([A-G][#b♯♭]?)(.*)$/.exec((symbol || "").trim());
+  if (!m) return [];
+  const root = m[1].replace("♯", "#").replace("♭", "b");
+  const suffix = m[2].trim().toLowerCase();
+  const map: Record<string, string> = {
+    "": "dur", "maj": "dur", "m": "moll", "min": "moll", "dim": "dim", "°": "dim",
+    "aug": "aug", "+": "aug", "sus2": "sus2", "sus4": "sus4", "maj7": "maj7",
+    "m7": "min7", "min7": "min7", "7": "dom7", "dom7": "dom7", "m7b5": "min7b5",
+    "dim7": "dim7", "6": "dur6", "m6": "moll6", "add9": "add9", "9": "dom9",
+    "maj9": "maj9", "7sus4": "dom7sus4", "5": "power",
+  };
+  const id = map[suffix];
+  const akk = AKKORDE.find((a) => a.id === id);
+  return akk ? toeneAus(root, akk.schritte) : [];
+}
+
 /** Solfège-Silben (bewegliches Do) je chromatischem Halbton über dem Grundton. */
 const SOLFEGE = ["Do", "Ra", "Re", "Me", "Mi", "Fa", "Fi", "Sol", "Le", "La", "Te", "Ti"];
 /** Solfège-Silbe für eine Note relativ zum Grundton (bewegliches Do). Reine Funktion. */

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, transponiereAkkordText, erkenneAkkord, erkenneTonart, noteAmBund, solfege } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, transponiereAkkordText, erkenneAkkord, erkenneTonart, noteAmBund, solfege, tastaturZuNote, akkordToene } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -173,6 +173,36 @@ describe("erkenneTonart", () => {
   });
   it("leere Eingabe → null", () => {
     expect(erkenneTonart([])).toBeNull();
+  });
+});
+
+describe("tastaturZuNote", () => {
+  it("weiße Tasten a s d f g h j k → C D E F G A B C", () => {
+    expect(tastaturZuNote("a")).toBe(0);
+    expect(tastaturZuNote("s")).toBe(2);
+    expect(tastaturZuNote("k")).toBe(12);
+  });
+  it("schwarze Tasten w e t y u", () => {
+    expect(tastaturZuNote("w")).toBe(1);
+    expect(tastaturZuNote("u")).toBe(10);
+  });
+  it("unbelegte Taste → null", () => {
+    expect(tastaturZuNote("z")).toBeNull();
+  });
+});
+
+describe("akkordToene", () => {
+  it("C → C E G, Am → A C E", () => {
+    expect(akkordToene("C")).toEqual(["C", "E", "G"]);
+    expect(akkordToene("Am")).toEqual(["A", "C", "E"]);
+  });
+  it("G7 → G B D F, Fmaj7 → F A C E", () => {
+    expect(akkordToene("G7")).toEqual(["G", "B", "D", "F"]);
+    expect(akkordToene("Fmaj7")).toEqual(["F", "A", "C", "E"]);
+  });
+  it("unbekannt → []", () => {
+    expect(akkordToene("Xyz")).toEqual([]);
+    expect(akkordToene("")).toEqual([]);
   });
 });
 
