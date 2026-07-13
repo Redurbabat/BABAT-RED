@@ -16,7 +16,7 @@ export interface ModuleCtx {
 }
 
 // — Space-/Dashboard-Übersichten (liegen unter app/) —
-const WowDashboard = lazy(() => import("../app/WowDashboard").then((m) => ({ default: m.WowDashboard })));
+const NexusDashboard = lazy(() => import("../apps/home/nexus/NexusDashboard").then((m) => ({ default: m.NexusDashboard })));
 const CouncilOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.CouncilOverview })));
 const FinanceOsOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.FinanceOsOverview })));
 const LearningOsOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.LearningOsOverview })));
@@ -192,7 +192,7 @@ const RedSkills = lazy(() => import("../apps/ai/skills/RedSkills").then((m) => (
 
 /** tab → Render-Thunk. Props je Modul exakt wie zuvor in App.tsx. */
 export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
-  dashboard: (c) => <WowDashboard onNavigate={c.navigate} onSpace={c.changeSpace} />,
+  dashboard: (c) => <NexusDashboard onNavigate={c.navigate} onSpace={c.changeSpace} />,
   universe: (c) => <RedUniverse onNavigate={c.navigate} onClose={() => c.navigate("dashboard")} />,
   singularity: (c) => <RedSingularity onNavigate={c.navigate} />,
   simulator: (c) => <RedSimulator showToast={c.showToast} onNavigate={c.navigate} />,

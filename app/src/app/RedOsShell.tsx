@@ -1,6 +1,7 @@
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Focus, Grid3X3, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { useDB } from "../hooks/useDB";
 import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/EinstellungenService";
 import type { SpaceId, TabId } from "./redOsSpaces";
@@ -24,6 +25,8 @@ import { spieleWechsel } from "../settings/redSound";
 import { useSpaceMedien } from "../settings/spaceMedia";
 import { MiniPlayer } from "../apps/home/music/components/MiniPlayer";
 import { FpsOverlay } from "../apps/settings/system/FpsOverlay";
+import { RedDomainIcon } from "../components/red-os/RedDomainIcon";
+import "../components/red-os/RedOsShellV2.css";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -46,7 +49,10 @@ function leseSektionZu(): Record<string, boolean> {
 }
 
 export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, children }: RedOsShellProps) {
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === "1");
+  const [collapsed, setCollapsed] = useState(() => {
+    const saved = localStorage.getItem(COLLAPSE_KEY);
+    return saved === null ? true : saved === "1";
+  });
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -152,7 +158,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
 
   return (
-    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined}>
+    <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-shell-version="2">
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
       <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
       <RedBoot anAus={!reduceMotion && look.anim !== "off"} name={db.profil.name}
@@ -189,7 +195,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             aria-expanded={mobileOpen}
             aria-controls="red-space-navigation"
           >
-            ☰
+            {mobileOpen ? <X size={17} /> : <Menu size={17} />}
           </button>
           <div className="red-brand-mark">R</div>
           <div className="red-brand-copy">
@@ -201,9 +207,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             onClick={() => setCommandOpen(true)}
             aria-label="Globale Suche öffnen"
             title="Suche (Strg/⌘ K)"
-            style={{ fontSize: 16, padding: "4px 8px", marginLeft: "auto" }}
           >
-            🔍
+            <Search size={16} />
           </button>
           <button
             className="red-collapse"
@@ -212,7 +217,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             aria-expanded={!collapsed}
             title={collapsed ? "Sidebar ausklappen" : "Sidebar einklappen"}
           >
-            {collapsed ? ">" : "<"}
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
         </div>
 
@@ -229,7 +234,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               }}
               title={item.label}
             >
-              <span className="red-space-icon">{item.icon}</span>
+              <span className="red-space-icon"><RedDomainIcon domainId={item.id} size={16} /></span>
               <span className="red-space-label">{immersionsDomainLabel(item.id, item.label)}</span>
             </button>
           ))}
@@ -268,23 +273,29 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </div>
       </aside>
 
-      <section className="red-main-frame">
+      <section className="red-main-frame" data-active-tab={activeTab}>
         <header className="red-topbar">
-          <div>
-            <span>{domain.tone}</span>
-            <strong>{domain.label}</strong>
+          <div className="red-topbar-context">
+            <span><RedDomainIcon domainId={domain.id} size={16} /></span>
+            <div>
+              <strong>{domain.label}</strong>
+              <small>{domain.tone}</small>
+            </div>
           </div>
           <button className="red-command-search" onClick={() => setCommandOpen(true)}>
-            <span>⌘</span>
+            <span><Search size={15} /></span>
             {t("shell.suche", "Search RED OS")}
             <kbd>Ctrl K</kbd>
           </button>
-          {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
-          <button className="red-fokus-knopf" onClick={() => setFokus(true)}
-            aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)">◱</button>
+          <div className="red-topbar-actions">
+            <span className="red-local-status">Lokal bereit</span>
+            {/* 500er #488: Fokus-Modus — Nav/Chrome ausblenden, nur der Inhalt */}
+            <button className="red-fokus-knopf" onClick={() => setFokus(true)}
+              aria-label="Fokus-Modus" title="Fokus-Modus: nur der Inhalt (Esc oder Klick beendet)"><Focus size={16} /></button>
+          </div>
         </header>
 
-        <div className="red-workspace">
+        <div className="red-workspace" data-active-tab={activeTab}>
           <nav className="red-section-sidebar" aria-label={`${domain.label} Navigation`}>
             <button
               type="button"
@@ -297,7 +308,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                 try { localStorage.setItem(SEKTION_KEY, JSON.stringify(neu)); } catch { /* egal */ }
               }}
             >
-              <span>{domain.icon}</span>
+              <span><RedDomainIcon domainId={domain.id} size={15} /></span>
               <strong>{domain.shortLabel}</strong>
               <span className="red-section-chevron" aria-hidden="true">{sektionZu[domain.id] ? "▸" : "▾"}</span>
             </button>
@@ -351,6 +362,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           <motion.main
             id="red-hauptinhalt" tabIndex={-1}
             className="red-main-content"
+            data-active-tab={activeTab}
             key={`${activeSpace}-${activeTab}`}
             initial={reduceMotion || look.anim === "off" || !look.effekte.uebergang ? false : { opacity: 0, y: 10 }}
             animate={reduceMotion || look.anim === "off" || !look.effekte.uebergang ? undefined : { opacity: 1, y: 0 }}
@@ -361,7 +373,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               const modul = domain.module.find((m) => m.tab === activeTab);
               return modul && modul.tab !== "dashboard" ? (
                 <div style={{ fontSize: 11.5, opacity: 0.55, padding: "2px 2px 8px" }} aria-label="Pfad">
-                  {domain.icon} {domain.label} <span aria-hidden="true">›</span> {modul.icon} {immersionsTabLabel(modul.tab, modul.label)}
+                  <RedDomainIcon domainId={domain.id} size={12} /> {domain.label} <span aria-hidden="true">›</span> {modul.icon} {immersionsTabLabel(modul.tab, modul.label)}
                 </div>
               ) : null;
             })()}
@@ -377,7 +389,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       {/* 500er #488: Fokus-Modus verlassen */}
       {fokus && (
         <button className="red-fokus-verlassen" onClick={() => setFokus(false)}
-          aria-label="Fokus-Modus verlassen" title="Fokus-Modus verlassen (Esc)">◲ Fokus aus</button>
+          aria-label="Fokus-Modus verlassen" title="Fokus-Modus verlassen (Esc)"><Minimize2 size={14} /> Fokus aus</button>
       )}
       {look.nav === "grid" && (
         <>
@@ -387,11 +399,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             title="Alle Bereiche (App-Grid)"
             onClick={() => setGridOpen(true)}
           >
-            ⊞
+            <Grid3X3 size={20} />
           </button>
           {gridOpen && (
             <div className="red-appgrid" role="dialog" aria-label="RED OS App-Grid" onClick={() => setGridOpen(false)}>
-              <button className="red-appgrid-zu" aria-label="App-Grid schließen" onClick={() => setGridOpen(false)}>✕</button>
+              <button className="red-appgrid-zu" aria-label="App-Grid schließen" onClick={() => setGridOpen(false)}><X size={18} /></button>
               <div className="red-appgrid-titel">
                 <strong>RED OS</strong>
                 <small>Wähle einen Bereich</small>
@@ -407,7 +419,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                       setGridOpen(false);
                     }}
                   >
-                    <span className="red-appgrid-ico">{item.icon}</span>
+                    <span className="red-appgrid-ico"><RedDomainIcon domainId={item.id} size={24} /></span>
                     <strong>{item.shortLabel}</strong>
                     <small>{item.tone}</small>
                   </button>
@@ -428,12 +440,12 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               title={item.label}
               onClick={() => oeffne(domainHome(item))}
             >
-              <span>{item.icon}</span>
+              <span><RedDomainIcon domainId={item.id} size={20} /></span>
             </button>
           ))}
           <span className="red-dock-trenner" aria-hidden="true" />
           <button aria-label="Globale Suche öffnen" title="Suche (Strg/⌘ K)" onClick={() => setCommandOpen(true)}>
-            <span>🔍</span>
+            <span><Search size={19} /></span>
           </button>
         </nav>
       )}
@@ -448,7 +460,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               aria-label={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
               style={{ position: "relative" }}
             >
-              <span>{item.icon}</span>
+              <span><RedDomainIcon domainId={item.id} size={18} /></span>
               <small>{item.shortLabel}</small>
               {anz > 0 && (
                 <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "rgba(244,114,182,0.9)", color: "#1a1a2e" }}>{anz}</span>
@@ -547,7 +559,7 @@ function ProfilePopover({
           <strong>Profil</strong>
           <small>Direkt bearbeiten</small>
         </div>
-        <button onClick={onClose} aria-label="Profil schließen">×</button>
+        <button onClick={onClose} aria-label="Profil schließen"><X size={16} /></button>
       </div>
       <label>
         Profilbild / Emoji
