@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -161,6 +161,34 @@ describe("baueStudienblatt", () => {
     expect(md).toContain("# Test");
     expect(md).toContain("| Wort | Bedeutung | Niveau |");
     expect(md).toContain("| su | Wasser | A1 |");
+  });
+});
+
+describe("baueMemoryKarten", () => {
+  const w: PaketWort[] = [
+    { w: "su", ue: ["Wasser"] }, { w: "ekmek", ue: ["Brot"] }, { w: "ev", ue: ["Haus"] }, { w: "yol", ue: ["Weg"] },
+  ];
+  it("erzeugt 2 Karten je Paar mit passender pairId", () => {
+    const k = baueMemoryKarten(w, 3);
+    expect(k.length).toBe(6);
+    for (let id = 0; id < 3; id++) expect(k.filter((x) => x.pairId === id).length).toBe(2);
+    expect(k.some((x) => x.typ === "w")).toBe(true);
+    expect(k.some((x) => x.typ === "ue")).toBe(true);
+  });
+});
+
+describe("pruefeTipp", () => {
+  it("exakt (nach Normalisierung) → korrekt", () => {
+    expect(pruefeTipp("  Wasser ", "wasser").korrekt).toBe(true);
+  });
+  it("kleiner Tippfehler bei langem Wort → toleriert", () => {
+    expect(pruefeTipp("schmetterlnig", "schmetterling").korrekt).toBe(true);
+  });
+  it("kurzes Wort verlangt exakt", () => {
+    expect(pruefeTipp("hst", "haus").korrekt).toBe(false);
+  });
+  it("leere Eingabe → falsch", () => {
+    expect(pruefeTipp("", "haus").korrekt).toBe(false);
   });
 });
 

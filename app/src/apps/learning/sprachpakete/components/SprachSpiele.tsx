@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
-import { baueQuiz, baueSatzPuzzle, schaetzeNiveau, type NiveauAntwort } from "../services/LernwerkzeugService";
+import { baueQuiz, baueSatzPuzzle, schaetzeNiveau, baueMemoryKarten, pruefeTipp, type NiveauAntwort } from "../services/LernwerkzeugService";
 import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
 
 /* ============================================================
@@ -9,11 +9,11 @@ import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
  * Nutzt vorhandene Bausteine (baueQuiz, baueSatzPuzzle, AudioService).
  * ============================================================ */
 export function SprachSpiele({ woerter, code, akzent }: { woerter: PaketWort[]; code: string; akzent: string }) {
-  const [modus, setModus] = useState<"hoeren" | "satz" | "niveau">("hoeren");
+  const [modus, setModus] = useState<"hoeren" | "satz" | "niveau" | "memory" | "tippen">("hoeren");
   return (
     <div className="wow-card" style={{ padding: 16 }}>
       <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
-        {([["hoeren", "🎧 Hör-Quiz"], ["satz", "🧩 Satz-Puzzle"], ["niveau", "🎓 Einstufung"]] as const).map(([m, label]) => (
+        {([["hoeren", "🎧 Hör-Quiz"], ["satz", "🧩 Satz-Puzzle"], ["memory", "🃏 Memory"], ["tippen", "⌨️ Tippen"], ["niveau", "🎓 Einstufung"]] as const).map(([m, label]) => (
           <button key={m} className="wow-chip" onClick={() => setModus(m)}
             style={{ cursor: "pointer", background: modus === m ? `${akzent}33` : undefined, fontWeight: modus === m ? 700 : 400 }}>{label}</button>
         ))}
@@ -21,6 +21,104 @@ export function SprachSpiele({ woerter, code, akzent }: { woerter: PaketWort[]; 
       {modus === "hoeren" && <HoerQuiz woerter={woerter} code={code} akzent={akzent} />}
       {modus === "satz" && <SatzPuzzle woerter={woerter} code={code} akzent={akzent} />}
       {modus === "niveau" && <NiveauTest woerter={woerter} akzent={akzent} />}
+      {modus === "memory" && <MemorySpiel woerter={woerter} akzent={akzent} />}
+      {modus === "tippen" && <TippSpiel woerter={woerter} code={code} akzent={akzent} />}
+    </div>
+  );
+}
+
+function MemorySpiel({ woerter, akzent }: { woerter: PaketWort[]; akzent: string }) {
+  const [runde, setRunde] = useState(0);
+  const karten = useMemo(() => { void runde; return baueMemoryKarten(woerter, 6); }, [woerter, runde]);
+  const [offen, setOffen] = useState<number[]>([]);
+  const [gefunden, setGefunden] = useState<Set<number>>(new Set());
+  const [zuege, setZuege] = useState(0);
+
+  if (karten.length < 4) return <div style={{ opacity: 0.7, fontSize: 13 }}>Zu wenige Wörter für Memory.</div>;
+  const fertig = gefunden.size === karten.length / 2;
+
+  function tippe(i: number) {
+    if (offen.includes(i) || gefunden.has(karten[i].pairId) || offen.length === 2) return;
+    const neu = [...offen, i];
+    setOffen(neu);
+    if (neu.length === 2) {
+      setZuege((z) => z + 1);
+      const [a, b] = neu;
+      if (karten[a].pairId === karten[b].pairId) {
+        setGefunden((g) => new Set(g).add(karten[a].pairId));
+        setOffen([]);
+      } else {
+        window.setTimeout(() => setOffen([]), 850);
+      }
+    }
+  }
+
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6, marginBottom: 10 }}>
+        <span>🃏 Finde die Paare (Wort ↔ Bedeutung)</span><span>{gefunden.size}/{karten.length / 2} · {zuege} Züge</span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(90px, 1fr))", gap: 8 }} data-e2e="memory-grid">
+        {karten.map((k, i) => {
+          const sichtbar = offen.includes(i) || gefunden.has(k.pairId);
+          return (
+            <button key={i} onClick={() => tippe(i)} disabled={gefunden.has(k.pairId)}
+              style={{ minHeight: 54, borderRadius: 10, cursor: "pointer", fontSize: 12.5, fontWeight: 600, padding: 6,
+                background: gefunden.has(k.pairId) ? "#22c55e22" : sichtbar ? `${akzent}22` : "rgba(255,255,255,0.05)",
+                border: sichtbar ? `1px solid ${akzent}66` : "1px solid rgba(255,255,255,0.1)", color: "inherit" }}>
+              {sichtbar ? k.text : "?"}
+            </button>
+          );
+        })}
+      </div>
+      {fertig && (
+        <div style={{ textAlign: "center", marginTop: 14 }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: "#22c55e" }}>🎉 Alle Paare in {zuege} Zügen!</div>
+          <button className="wow-btn" style={{ fontSize: 14, padding: "9px 20px", marginTop: 10 }} onClick={() => { setGefunden(new Set()); setOffen([]); setZuege(0); setRunde((r) => r + 1); }}>↻ Nochmal</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TippSpiel({ woerter, code, akzent }: { woerter: PaketWort[]; code: string; akzent: string }) {
+  const brauchbar = useMemo(() => woerter.filter((w) => w.w && w.ue[0]), [woerter]);
+  const [runde, setRunde] = useState(0);
+  const wort = useMemo(() => { void runde; return brauchbar.length ? brauchbar[Math.floor(Math.random() * brauchbar.length)] : null; }, [brauchbar, runde]);
+  const [eingabe, setEingabe] = useState("");
+  const [geprueft, setGeprueft] = useState<{ korrekt: boolean } | null>(null);
+  const [score, setScore] = useState({ richtig: 0, gesamt: 0 });
+
+  if (!wort) return <div style={{ opacity: 0.7, fontSize: 13 }}>Zu wenige Wörter zum Tippen.</div>;
+
+  function pruefe() {
+    if (geprueft) return;
+    const r = pruefeTipp(eingabe, wort!.w);
+    setGeprueft(r);
+    setScore((s) => ({ richtig: s.richtig + (r.korrekt ? 1 : 0), gesamt: s.gesamt + 1 }));
+  }
+  function weiter() { setEingabe(""); setGeprueft(null); setRunde((r) => r + 1); }
+
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6, marginBottom: 10 }}>
+        <span>⌨️ Tippe das Fremdwort für die Bedeutung</span><span>{score.richtig}/{score.gesamt}</span>
+      </div>
+      <div style={{ textAlign: "center", fontSize: 24, fontWeight: 800, marginBottom: 12 }}>{wort.ue.join(", ")}</div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <input value={eingabe} onChange={(e) => setEingabe(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { if (geprueft) weiter(); else pruefe(); } }}
+          disabled={geprueft != null} placeholder="Wort eingeben …" aria-label="Antwort"
+          style={{ flex: 1, minWidth: 160, fontSize: 15, padding: "9px 12px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.05)", color: "inherit" }} />
+        {!geprueft
+          ? <button className="wow-btn" style={{ fontSize: 14, padding: "9px 18px" }} onClick={pruefe} disabled={!eingabe.trim()} data-e2e="tipp-pruefen">Prüfen</button>
+          : <button className="wow-btn" style={{ fontSize: 14, padding: "9px 18px" }} onClick={weiter}>Weiter →</button>}
+      </div>
+      {geprueft && (
+        <div style={{ marginTop: 12, fontSize: 14, fontWeight: 700, color: geprueft.korrekt ? "#22c55e" : "#f87171" }}>
+          {geprueft.korrekt ? "✓ Richtig!" : `✗ Richtig wäre: ${wort.w}`}
+          {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer", marginLeft: 8, color: akzent }} onClick={() => sprich(wort.w, code)}>🔊</button>}
+        </div>
+      )}
     </div>
   );
 }

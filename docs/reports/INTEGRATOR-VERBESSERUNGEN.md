@@ -160,6 +160,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 204. Klavier: Akkord-Speller (Symbol z. B. Am7 → Töne, auf der Klaviatur hervorgehoben, abspielbar)
 205. Klavier: Oktav-Wahl (2–6)
 
+### W58 — Sprach-Pakete: Memory & Tipp-Spiel
+206. Lernwerkzeug: `baueMemoryKarten` (Wort↔Bedeutung-Paare, gemischt) + Vitest
+207. Sprach-Spiele: 🃏 Memory (Paare finden, Züge-Zähler)
+208. Lernwerkzeug: `pruefeTipp` (tolerante Antwortprüfung via editDistance) + 4 Vitests
+209. Sprach-Spiele: ⌨️ Tippen (Fremdwort tippen, tolerant geprüft, TTS bei Fehler)
+210. Sprach-Spiele: 5 Spiel-Modi im Üben-Bereich
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

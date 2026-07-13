@@ -1,5 +1,6 @@
 import type { PaketWort } from "./SprachpaketeService";
 import { iso } from "../../../../utils/date";
+import { editDistance, normAntwort } from "../../../../utils/text";
 
 /* ============================================================
  * 🎯 Lernwerkzeug für Sprach-Pakete — Merkliste (Favoriten) + Mini-Quiz.
@@ -244,6 +245,28 @@ export function schaetzeNiveau(antworten: NiveauAntwort[]): string {
 export function baueStudienblatt(woerter: PaketWort[], titel = "Lernblatt"): string {
   const zeilen = woerter.map((w) => `| ${w.w} | ${w.ue.join(", ")} | ${w.cefr ?? ""} |`);
   return `# ${titel}\n\n| Wort | Bedeutung | Niveau |\n| --- | --- | --- |\n${zeilen.join("\n")}\n`;
+}
+
+export interface MemoryKarte { pairId: number; text: string; typ: "w" | "ue" }
+/** Baut gemischte Memory-Karten (Wort ↔ Bedeutung) aus bis zu `paare` Wörtern. */
+export function baueMemoryKarten(woerter: PaketWort[], paare = 6): MemoryKarte[] {
+  const brauchbar = woerter.filter((w) => w.w && w.ue[0]);
+  const auswahl = [...brauchbar].sort(() => Math.random() - 0.5).slice(0, paare);
+  const karten: MemoryKarte[] = [];
+  auswahl.forEach((w, i) => {
+    karten.push({ pairId: i, text: w.w, typ: "w" });
+    karten.push({ pairId: i, text: w.ue[0], typ: "ue" });
+  });
+  return karten.sort(() => Math.random() - 0.5);
+}
+
+/** Prüft eine getippte Antwort tolerant (reine Funktion): Normalisierung + kleine Tippfehler. */
+export function pruefeTipp(eingabe: string, loesung: string): { korrekt: boolean; distanz: number } {
+  const a = normAntwort(eingabe), b = normAntwort(loesung);
+  if (!a) return { korrekt: false, distanz: b.length };
+  const distanz = editDistance(a, b);
+  const toleranz = b.length <= 4 ? 0 : b.length <= 8 ? 1 : 2;
+  return { korrekt: distanz <= toleranz, distanz };
 }
 
 /** Zerlegt einen Satz in Wörter und mischt sie (für ein Satzbau-Puzzle). */
