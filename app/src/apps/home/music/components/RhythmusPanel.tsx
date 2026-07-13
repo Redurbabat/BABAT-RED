@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   metronomSubscribe, metronomStart, metronomStopp, metronomBpm, metronomTaktart, metronomUnterteilung, metronomSwing,
-  tapTempo, tapGenauigkeit, letzteBeatZeiten, tempoName, type MetronomStatus,
+  metronomGroove, GROOVES, tapTempo, tapGenauigkeit, letzteBeatZeiten, tempoName, type MetronomStatus,
 } from "../services/Metronom";
 
 const UNTERTEILUNGEN: [number, string, string][] = [[1, "♩", "Viertel"], [2, "♫", "Achtel"], [3, "³", "Triole"], [4, "♬", "Sechzehntel"]];
@@ -88,6 +88,15 @@ export function RhythmusPanel({ akzent }: { akzent: string }) {
           style={{ cursor: "pointer", fontSize: 11, marginLeft: 6, background: (m?.swing ?? 0) > 0 ? `${akzent}33` : undefined }}>
           🎷 Swing {(m?.swing ?? 0) > 0 ? "an" : ""}
         </button>
+      </div>
+      <div style={{ display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap", marginTop: 8, fontSize: 11 }}>
+        <span style={{ opacity: 0.55 }}>Groove:</span>
+        {GROOVES.map((g) => (
+          <button key={g.id} className="wow-chip" data-e2e={`groove-${g.id}`} onClick={() => metronomGroove(g.id)}
+            style={{ cursor: "pointer", fontSize: 10.5, padding: "3px 8px" }} title={`${g.taktart}/4 · ${g.unterteilung === 1 ? "Viertel" : "Achtel"}${g.swing ? " · Swing" : ""}`}>
+            {g.name}
+          </button>
+        ))}
       </div>
       {m?.laeuft && (
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 10 }}>

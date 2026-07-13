@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, erkenneAkkord, erkenneTonart, noteAmBund } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, transponiereAkkordText, erkenneAkkord, erkenneTonart, noteAmBund } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -116,6 +116,19 @@ describe("naechsteSaite (Instrumenten-Stimmung)", () => {
   });
   it("leicht zu tief → negative Cent (höher stimmen)", () => {
     expect(naechsteSaite(noteZuFreq("A", 2) - 3, gitarre).cents).toBeLessThan(0);
+  });
+});
+
+describe("transponiereAkkordText", () => {
+  it("C G Am F +2 → D A Bm G", () => {
+    expect(transponiereAkkordText("C G Am F", 2)).toBe("D A Bm G");
+  });
+  it("erhält Suffixe (maj7, sus4, /E)", () => {
+    expect(transponiereAkkordText("Cmaj7 G7 C/E", 0)).toBe("Cmaj7 G7 C/E");
+    expect(transponiereAkkordText("Cmaj7", 2)).toBe("Dmaj7");
+  });
+  it("transponiert #/b-Grundtöne", () => {
+    expect(transponiereAkkordText("F#m", 1)).toBe("Gm");
   });
 });
 

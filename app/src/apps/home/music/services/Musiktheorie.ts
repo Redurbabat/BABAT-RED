@@ -110,6 +110,18 @@ export function transponiere(toene: Note[], halbtoene: number): Note[] {
   return toene.map((t) => NOTEN[((noteIndex(t) + halbtoene) % 12 + 12) % 12]);
 }
 
+/**
+ * Transponiert Akkord-SYMBOLE in einem Text um `halbtoene` (z. B. „C G Am F"
+ * → „D A Bm G"). Erkennt Grundton A–G mit optionalem #/♯/b/♭, lässt Suffixe
+ * (m, maj7, sus4, /E …) unverändert. Reine Funktion, testbar.
+ */
+export function transponiereAkkordText(text: string, halbtoene: number): string {
+  return (text || "").replace(/([A-G])([#b♯♭]?)/g, (_m, letter: string, acc: string) => {
+    const norm = acc === "b" || acc === "♭" ? "b" : acc === "#" || acc === "♯" ? "#" : "";
+    return NOTEN[((noteIndex(letter + norm) + halbtoene) % 12 + 12) % 12];
+  });
+}
+
 /** Halbton-Klassen einer Notenmenge relativ zu einem Grundton (sortiert, dedupliziert). */
 function klassenAb(grund: number, noten: number[]): number[] {
   return [...new Set(noten.map((n) => ((n - grund) % 12 + 12) % 12))].sort((a, b) => a - b);

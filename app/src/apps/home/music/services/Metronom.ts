@@ -150,6 +150,25 @@ export function metronomSwing(n: number) {
   melde();
 }
 
+export interface Groove { id: string; name: string; taktart: number; unterteilung: number; swing: number }
+export const GROOVES: Groove[] = [
+  { id: "gerade", name: "Gerade 4/4", taktart: 4, unterteilung: 1, swing: 0 },
+  { id: "rock", name: "Rock (Achtel)", taktart: 4, unterteilung: 2, swing: 0 },
+  { id: "shuffle", name: "Shuffle (Swing)", taktart: 4, unterteilung: 2, swing: 0.35 },
+  { id: "walzer", name: "Walzer 3/4", taktart: 3, unterteilung: 1, swing: 0 },
+  { id: "marsch", name: "Marsch 2/4", taktart: 2, unterteilung: 2, swing: 0 },
+  { id: "sechs", name: "6/8", taktart: 6, unterteilung: 1, swing: 0 },
+];
+
+/** Groove-Preset anwenden (Taktart + Unterteilung + Swing gemeinsam). */
+export function metronomGroove(id: string) {
+  const g = GROOVES.find((x) => x.id === id);
+  if (!g) return;
+  schlagNr = 0;
+  status = { ...status, taktart: g.taktart, unterteilung: g.unterteilung, swing: g.swing, schlag: 0 };
+  melde();
+}
+
 function klemmBpm(bpm: number): number {
   return Math.max(40, Math.min(220, Math.round(bpm)));
 }

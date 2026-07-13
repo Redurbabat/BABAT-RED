@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { NOTEN, SKALEN, diatonischeAkkorde, erkenneTonart, type Note } from "../services/Musiktheorie";
+import { NOTEN, SKALEN, diatonischeAkkorde, erkenneTonart, transponiereAkkordText, type Note } from "../services/Musiktheorie";
 import { spieleAkkorde } from "../services/Klang";
 
 /* ============================================================
@@ -14,6 +14,8 @@ export function AkkordfolgePanel({ akzent }: { akzent: string }) {
   const [bpm, setBpm] = useState(100);
   const [loop, setLoop] = useState(false);
   const loopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [transText, setTransText] = useState("C G Am F");
+  const [transN, setTransN] = useState(0);
 
   const stufen = useMemo(
     () => diatonischeAkkorde(grund, SKALEN.find((s) => s.id === tonart)!.schritte),
@@ -90,6 +92,27 @@ export function AkkordfolgePanel({ akzent }: { akzent: string }) {
           <input type="range" min={50} max={180} value={bpm} onChange={(e) => setBpm(Number(e.target.value))} style={{ width: 90 }} aria-label="Tempo" />
           <b>{bpm} BPM</b>
         </label>
+      </div>
+
+      {/* Akkord-Transponierer */}
+      <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid rgba(255,255,255,0.08)" }} data-e2e="transponierer">
+        <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6, marginBottom: 6 }}>🎼 AKKORDE TRANSPONIEREN</div>
+        <input value={transText} onChange={(e) => setTransText(e.target.value)} placeholder="z. B. C G Am F"
+          aria-label="Akkorde eingeben" style={{ ...selStil, width: "100%", boxSizing: "border-box", marginBottom: 8 }} />
+        <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setTransN((n) => n - 1)}>−½</button>
+          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setTransN((n) => n + 1)}>+½</button>
+          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setTransN(0)}>0</button>
+          <span style={{ fontSize: 12, opacity: 0.6 }}>{transN >= 0 ? "+" : ""}{transN} Halbtöne</span>
+        </div>
+        <div style={{ fontSize: 16, fontWeight: 700, marginTop: 8 }} data-e2e="trans-ergebnis">{transponiereAkkordText(transText, transN)}</div>
+        {transN > 0 && (
+          <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 4 }}>
+            🎸 Capo {transN}. Bund: greife die Originalakkorde „{transText}" und es klingt {transN} Halbtöne höher.
+          </div>
+        )}
+        <button className="wow-chip" style={{ cursor: "pointer", marginTop: 8, fontSize: 11 }}
+          onClick={() => navigator.clipboard?.writeText(transponiereAkkordText(transText, transN))}>📋 Kopieren</button>
       </div>
     </div>
   );

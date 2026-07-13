@@ -97,6 +97,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 164. Zweitgehirn: Suchergebnisse als Markdown exportieren (⤓ .md)
 165. Zweitgehirn: Hilfe/Placeholder nennt auch `-tag:` (Negation)
 
+### W50 — Musik: Akkord-Transponierer, Capo, Groove-Presets
+166. Musiktheorie: `transponiereAkkordText` (Akkord-Symbole transponieren) + 3 Vitests
+167. Musik: 🎼 Akkord-Transponierer im Akkordfolge-Bereich (Eingabe + ± + Kopieren)
+168. Musik: 🎸 Capo-Hinweis nach Transposition (Originalgriffe, klingt höher)
+169. Rhythmus: Groove-Presets (Gerade/Rock/Shuffle/Walzer/Marsch/6-8 → Takt+Unterteilung+Swing)
+170. Musik: Akkordfolge/Transponierer in die Zwischenablage kopieren
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
