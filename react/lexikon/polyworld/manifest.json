@@ -1,0 +1,47 @@
+{
+  "erzeugt": "2026-07-12",
+  "quelle": "PolyWorld AI (Repo lerning-, Eigen-Repo)",
+  "sprachen": {
+    "ku-kmr": {
+      "name": "Kurmancî",
+      "anzahl": 944
+    },
+    "ku-ckb": {
+      "name": "Soranî",
+      "anzahl": 932
+    },
+    "de": {
+      "name": "Deutsch",
+      "anzahl": 956
+    },
+    "en": {
+      "name": "English",
+      "anzahl": 958
+    },
+    "fr": {
+      "name": "Français",
+      "anzahl": 939
+    },
+    "es": {
+      "name": "Español",
+      "anzahl": 938
+    },
+    "it": {
+      "name": "Italiano",
+      "anzahl": 937
+    },
+    "nl": {
+      "name": "Nederlands",
+      "anzahl": 936
+    },
+    "tr": {
+      "name": "Türkçe",
+      "anzahl": 938
+    }
+  },
+  "grammatik": 37,
+  "texte": 47,
+  "konjugationen": 91,
+  "themen": 105,
+  "woerterGesamt": 8478
+}

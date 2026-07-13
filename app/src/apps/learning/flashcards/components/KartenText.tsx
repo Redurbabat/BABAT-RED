@@ -25,5 +25,9 @@ export function KartenText({ text, clozeVerdeckt }: { text: string; clozeVerdeck
   html = html.replace(/\{\{([^}]+)\}\}/g, clozeVerdeckt
     ? '<span style="border-bottom:2px dashed currentColor;opacity:.55;padding:0 6px">[ … ]</span>'
     : '<span style="color:#3fb950;font-weight:700">$1</span>');
+  /* ⚠️ Bewusst OHNE sanitizeHtml: die Eingabe ist oben ZUERST komplett
+   * escapeHtml-escaped (kein Roh-HTML kommt durch) und das Markup hier ist
+   * selbst erzeugt (b/br/span mit style für Cloze) — die enge Sanitizer-
+   * Allowlist (keine Attribute) würde die Cloze-Färbung zerstören. */
   return <span dangerouslySetInnerHTML={{ __html: html }} />;
 }

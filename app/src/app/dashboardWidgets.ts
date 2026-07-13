@@ -9,7 +9,7 @@ import type { DB } from "../database/schema";
  * App-Update kann das Dashboard des Nutzers nie kaputt machen.
  * ============================================================ */
 
-export type WidgetId = "heute" | "schnell" | "backup" | "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele" | "recall" | "arena" | "lifescore" | "wortdestages" | "finanzen" | "path" | "countdown" | "zitat" | "zuletzt" | "entscheidungen" | "wasser" | "loop";
+export type WidgetId = "heute" | "schnell" | "backup" | "stats" | "universum" | "aufgaben" | "termine" | "ceo" | "spaces" | "wetter" | "gewohnheiten" | "ziele" | "recall" | "arena" | "lifescore" | "wortdestages" | "finanzen" | "path" | "countdown" | "zitat" | "zuletzt" | "entscheidungen" | "wasser" | "loop" | "atlasglobus";
 export type WidgetGroesse = "halb" | "voll";
 export type WidgetConfig = { id: WidgetId; an: boolean; groesse: WidgetGroesse };
 
@@ -38,6 +38,7 @@ export const WIDGET_META: Record<WidgetId, { label: string; ico: string }> = {
   entscheidungen: { label: "Offene Entscheidungen", ico: "⚖️" },
   wasser: { label: "Wasser heute", ico: "💧" },
   loop: { label: "Loop OS", ico: "🔄" },
+  atlasglobus: { label: "Mini-Globus (Atlas)", ico: "🌍" },
 };
 
 const STANDARD: WidgetConfig[] = [
@@ -63,6 +64,7 @@ const STANDARD: WidgetConfig[] = [
   { id: "entscheidungen", an: false, groesse: "halb" },
   { id: "wasser", an: true, groesse: "halb" },
   { id: "loop", an: true, groesse: "halb" },
+  { id: "atlasglobus", an: true, groesse: "halb" },
   { id: "ceo", an: true, groesse: "voll" },
   { id: "spaces", an: true, groesse: "voll" },
 ];

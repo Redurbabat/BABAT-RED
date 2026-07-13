@@ -544,6 +544,19 @@ export const SPACES: SpaceDefinition[] = [
     ],
   },
   {
+    id: "weltkarte",
+    label: "Welt-Karte 3D",
+    shortLabel: "Welt-Karte",
+    icon: "🗺",
+    accent: "#38bdf8",
+    tone: "Begehbarer 3D-Globus",
+    summary: "Echter 3D-Globus: 7 Sprachen, Zeitreise-Ebenen, Spaziermodus, Wetter — offline-fähig.",
+    tab: "weltkarte",
+    nav: [
+      { id: "overview", label: "Globus", icon: "🗺", tab: "weltkarte", description: "3D-Weltkarte" },
+    ],
+  },
+  {
     id: "ocean",
     label: "RED Ocean",
     shortLabel: "Ocean",

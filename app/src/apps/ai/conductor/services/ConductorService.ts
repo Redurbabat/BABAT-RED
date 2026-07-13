@@ -120,7 +120,10 @@ export function tick(opts?: { erzwinge?: boolean; ausBoot?: boolean }) {
     for (const wf of WORKFLOWS) {
       if (s.config?.[wf.id] === false) continue;
       try { aufgaben.push(wf.lauf(db)); }
-      catch { aufgaben.push({ name: wf.name, ok: false, detail: "Fehler" }); }
+      catch (e) {
+        // Fehlermeldung mitnehmen — „Fehler" allein sagt dem Nutzer nicht, WELCHER Workflow warum brach.
+        aufgaben.push({ name: wf.name, ok: false, detail: `Fehler: ${e instanceof Error ? e.message.slice(0, 120) : "unbekannt"}` });
+      }
     }
 
     s.letzterTag = heute;

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
+import { BaustelleMaterial } from "./BaustelleMaterial";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import type { BaustelleEintrag } from "../../../../database/schema";
@@ -232,6 +233,9 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
       )}
 
       {eintraege.length === 0 && <p>🚧 Noch keine Einträge.</p>}
+
+      {/* team/apps-Integration (500er #343): Material-Liste je Baustelle */}
+      <BaustelleMaterial showToast={showToast} />
     </div>
   );
 }

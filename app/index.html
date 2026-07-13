@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -14,5 +14,16 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- 📊 Vercel Speed Insights — gleiche Domain, Script kommt von Vercel
+         unter /_vercel/…; lokal lädt es schlicht nicht (defer + 404 = harmlos). -->
+    <script>
+      window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    </script>
+    <script>
+      const speedInsights = document.createElement("script");
+      speedInsights.defer = true;
+      speedInsights.src = "/_vercel/speed-insights/script.js";
+      document.head.appendChild(speedInsights);
+    </script>
   </body>
 </html>

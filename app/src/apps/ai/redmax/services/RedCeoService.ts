@@ -80,11 +80,15 @@ export function ampelAus(antwort: string): "gruen" | "gelb" | "rot" {
   return "gruen";
 }
 
-/** Ein Rats-Agent prüft den Plan. Robust: Fehler → „gelb: nicht erreichbar". */
+/** Ein Rats-Agent prüft den Plan. Robust: Fehler → „gelb: nicht erreichbar".
+ * `einwaende` (optional): Blocker-Urteil(e) aus einer 1. Runde — wenn gesetzt, ist dies
+ * die 2. Runde, und die Rolle muss dazu explizit Stellung nehmen (widersprechen oder
+ * bestätigen), statt den Plan blind erneut zu bewerten. */
 async function frageRolle(
   db: DB,
   rolle: { agent: string; label: string; icon: string; fokus: string },
   planText: string,
+  einwaende?: string,
 ): Promise<RedMaxRatUrteil> {
   try {
     const agent = findAgent(rolle.agent);
@@ -92,11 +96,14 @@ async function frageRolle(
     const system = [
       persona,
       "",
-      "AUFGABE ALS RAT-MITGLIED (RED CEO): Prüfe den folgenden Bau-Plan KURZ aus deinem Blickwinkel.",
+      einwaende
+        ? "AUFGABE ALS RAT-MITGLIED (RED CEO), 2. RUNDE: Ein anderes Rats-Mitglied hat in der 1. Runde gestoppt. Prüfe den Plan ERNEUT aus deinem Blickwinkel und nimm EXPLIZIT Stellung zum Einwand — teilst du ihn (bleib bei/wechsle zu STOP) oder widersprichst du begründet (OK/VORSICHT)?"
+        : "AUFGABE ALS RAT-MITGLIED (RED CEO): Prüfe den folgenden Bau-Plan KURZ aus deinem Blickwinkel.",
       rolle.fokus,
+      einwaende ? `Einwand/Einwände aus der 1. Runde:\n${einwaende}` : "",
       "Antworte in HÖCHSTENS 2 Sätzen, auf Deutsch. Beginne mit einer klaren Bewertung — genau einem Wort:",
       "OK (unbedenklich), VORSICHT (Vorbehalt, bitte nachbessern) oder STOP (echter Blocker).",
-    ].join("\n");
+    ].filter(Boolean).join("\n");
     const antwort = (await ollamaEinzelAnfrage(db, system, planText)).trim();
     return {
       agent: rolle.agent,
@@ -104,6 +111,7 @@ async function frageRolle(
       icon: rolle.icon,
       ampel: ampelAus(antwort),
       urteil: antwort.slice(0, 300) || "Keine Antwort.",
+      revidiert: !!einwaende,
     };
   } catch {
     return {
@@ -112,15 +120,23 @@ async function frageRolle(
       icon: rolle.icon,
       ampel: "gelb",
       urteil: "Nicht erreichbar — KI-Anbieter prüfen (RED AI).",
+      revidiert: !!einwaende,
     };
   }
 }
 
 /** Den Rat einholen: alle Rollen GLEICHZEITIG (Promise.all) über denselben Plan.
- * Bricht nie ab — jede Rolle liefert immer ein Urteil (ggf. „gelb: nicht erreichbar"). */
+ * Bricht nie ab — jede Rolle liefert immer ein Urteil (ggf. „gelb: nicht erreichbar").
+ * Meldet die 1. Runde mindestens einen Blocker (🔴), folgt eine 2. Runde: ALLE Rollen
+ * sehen den Einwand im Wortlaut und müssen explizit widersprechen oder bestätigen —
+ * echte Selbstkorrektur statt nur eine einmalige Ampel-Anzeige. */
 export async function holeRat(db: DB, plan: RedMaxPlan): Promise<RedMaxRatUrteil[]> {
   const planText = planAlsText(plan);
-  return Promise.all(CEO_RAT.map((r) => frageRolle(db, r, planText)));
+  const erste = await Promise.all(CEO_RAT.map((r) => frageRolle(db, r, planText)));
+  const blocker = erste.filter((u) => u.ampel === "rot");
+  if (!blocker.length) return erste;
+  const einwaende = blocker.map((b) => `${b.icon} ${b.label}: „${b.urteil}"`).join("\n");
+  return Promise.all(CEO_RAT.map((r) => frageRolle(db, r, planText, einwaende)));
 }
 
 /** Generischer Rat über einen freien Text (z. B. ein RED-Loop-Ergebnis am

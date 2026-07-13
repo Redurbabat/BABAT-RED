@@ -3,6 +3,7 @@ import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import { addNotfall, deleteNotfall } from "../services/NotfallService";
+import { IceKarte } from "./IceKarte";
 
 interface NotfallViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -71,6 +72,11 @@ export function NotfallView({ showToast }: NotfallViewProps) {
       </div>
 
       {db.notfallKontakte.length === 0 && <p>🚨 Noch keine Notfall-Kontakte hinterlegt.</p>}
+
+      {/* team/apps-Integration (500er #287): ICE-Notfallkarte (Vollbild) */}
+      <div style={{ marginTop: 16 }}>
+        <IceKarte />
+      </div>
     </div>
   );
 }

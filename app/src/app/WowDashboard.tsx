@@ -10,6 +10,7 @@ import { sprache } from "../settings/i18n";
 import { RED_VERSION } from "./version";
 import { GewohnheitenWidget, WetterWidget, ZieleWidget, RecallWidget, ArenaWidget, LifeScoreWidget, WortDesTagesWidget, FinanzenWidget, WasserWidget } from "./DashboardExtraWidgets";
 import { PathWidget, ZuletztWidget, CountdownWidget, ZitatWidget, EntscheidungenWidget, LoopWidget } from "./DashboardNeueWidgets";
+import { AtlasGlobusWidget } from "../apps/home/atlas/components/AtlasGlobusWidget";
 import { useDB } from "../hooks/useDB";
 import { fmtDate, fmtDateKu, iso } from "../utils/date";
 import { gradeColor } from "../apps/learning/schule/services/SchuleService";
@@ -327,6 +328,8 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
         return <WasserWidget onNavigate={onNavigate} />;
       case "loop":
         return <LoopWidget onNavigate={onNavigate} />;
+      case "atlasglobus":
+        return <AtlasGlobusWidget onNavigate={onNavigate} />;
       case "spaces":
         return (
           <>

@@ -160,17 +160,65 @@ verglichen (nicht Commit-Ahead, sondern echter Datei-Inhalt).
   eigene Verdrahtung (Investitionen-Service / externe Wetter-API + `live`-Flag /
   Widget-Registry).
 
-### ⏳ Noch offen (auf Wunsch, je eigene Welle)
+### ✅ Nachgezogen nach dem ersten Live-Gang
+- **team/apps Welle 6**: 📈 Investitionen-Panel · 🧱 Baustelle-Material
+  (Typ MaterialPosten + `db.baustellenMaterial`) · 🆘 ICE-Notfallkarte
+  (`db.notfallInfo` + setzeNotfallInfo).
+- **`claude/lexis-wire-batch2` Welle 7 — alle 9 Dateien integriert**:
+  🔗 Kollokationen · 🪜 Lernpfad (`lexisNiveauLeiter`) · 🗂 Sammlungen
+  (`LexisWort.sammlungen`) · 🎙 Sprechen (RecordingService + IndexedDB,
+  `LexisAufnahme`) · 🎯 Ziele (`LexisZiel`) — als 5 neue Tabs in LexisView.
+
+### ⏳ Noch offen (bewusst, braucht eigene dedizierte Welle)
 - **`night-shift-1` — 8 Atlas-Dateien** (Länder-Statistik, Zeit-Quiz, Ländergrenzen,
-  Hauptstadt-Wetter, Sonnenstand): hängen an `WeltService`-Funktionen — erst
-  Kompatibilität mit `main`s Atlas prüfen.
-- **`claude/lexis-wire-batch2` — 9 Lexis-Dateien** (Kollokationen, Lernpfad,
-  Sammlungen, Sprech-Übung, Ziele): brauchen Schema + Kompatibilität mit `main`s
-  Lexis-Service.
+  Hauptstadt-Wetter, Sonnenstand): brauchen **5 divergierte `WeltService`-Funktionen**
+  (exportLernstand/lernStreak/weltStatistik/wochenAktiv + `punktWetter`), die es in
+  `main` nicht gibt, plus Verdrahtung in den divergierten `AtlasLand` → echtes
+  Regressionsrisiko, darum NICHT im Schnelldurchlauf. Bei Bedarf als eigene Welle.
 - **`redai/welle38`**: Vitest-Testdateien → braucht die vitest-Dependency
   (eigener Entscheid).
-- Rest team/apps (Baustelle-Material, ICE-Karte, Investitionen, Reise-Wetter,
-  Alltag-Widgets).
+- team/apps Reste (Reise-Wetter = externe API + `live`-Flag; Alltag-Widgets =
+  Widget-Registry; MissionenExtras = divergierter MissionService).
+
+---
+
+## Schritt 8 — INTEGRATION (Prinzip „verweben statt löschen", TEAM-BAULEITER-INTEGRATION.md)
+
+Kursänderung: **kein Auto-Merge in main** (Human Gate), alle Teams sichten,
+Überschneidungen verweben, nichts verwerfen. Stand: alles auf
+`claude/babat-worktree-setup-ra5u4v`, PR **#394 offen (NICHT gemergt)**.
+
+### ✅ Verwoben/integriert auf der Branch (tsc/oxlint/build/E2E je grün)
+| Team | Was | Wie verwoben |
+|---|---|---|
+| control | RED Settings + System-Diagnose | additive Tabs; main #390 (tabPerf/FpsOverlay) sauber dazugemergt |
+| learning | +200 Karten · Türkisch-Seed · Cloze · Reader-Stats | in bestehende Views/Graph |
+| quality | ci.yml | additiv |
+| synapse | Brain/Graph-Pflege | via main (#388/#393) eingemergt |
+| **musik** | **MEGA-500: 19 Komponenten + 21 Services** (DJ, Playlists, YouTube, BPM, Metronom, Gym, PlayerEngine, 3D-Visualizer …) | mega saß sauber auf main → music/-Ordner als **Superset** übernommen; Schema-Felder additiv verwoben (nicht wholesale, damit Board/Lexis/apps-Felder bleiben) |
+| apps | RED Board (Kanban) · Gesundheit-Vorsorge (4) · Auto-Zeitachse · Bargeld · Jahres-Poster · Survival · Investitionen · Baustelle-Material · ICE-Karte | je Schema-Feld + Verdrahtung |
+| apps/lexis-batch2 | 5 Lexis-Bereiche (Kollokationen/Lernpfad/Sammlungen/Sprechen/Ziele) | 5 Tabs in LexisView |
+| core/volt/forge/scout(Basis) | — | bereits vollständig in main (0 Inhalts-Diff) |
+
+**Keine echten Duplikate gefunden** → nichts nach `/legacy/` verschoben (ehrlicher
+Bericht statt Schein-Aufräumen). Karten/Quiz duplikatsicher beim Import.
+
+### ⛔ Zur Betreiber-Entscheidung (spec: „Dependency/unklar → vorlegen, nicht raten")
+1. **team-scout — 4 Utils, ALLE mit neuer Dependency:**
+   `sanitize.ts` (**dompurify**), `htmlZuMarkdown.ts` (**turndown**),
+   `webVitals.ts` (**web-vitals**), `validate.ts` (**zod**). `sanitize` ist ein
+   echter Sicherheitsgewinn (EIN Sanitizer für alle `dangerouslySetInnerHTML`-
+   Pfade — KI/Crawler/Import), verlangt aber die Dependency **und** das Verweben
+   in 6 divergierte Render-Dateien. RED hat bisher bewusst KEINE solchen Deps
+   (eigener ZIP-Reader/BM25/Edit-Distance statt jszip/Vektor-DB). → **Deine
+   Freigabe nötig:** dompurify (empfohlen, Security) · turndown/web-vitals/zod
+   (optional).
+2. **Atlas (night-shift-1) — 8 Dateien:** brauchen 5 divergierte
+   `WeltService`-Funktionen + Verdrahtung im divergierten `AtlasLand` →
+   Regressionsrisiko, eigene Welle nötig.
+3. **redai/welle38:** Vitest-Testdateien → braucht die **vitest**-Dependency.
+4. **team/apps-Reste:** Reise-Wetter (externe API), Alltag-Widgets (Widget-
+   Registry), MissionenExtras (divergierter MissionService).
 
 ---
 

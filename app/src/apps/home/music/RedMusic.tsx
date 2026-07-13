@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { leseMusic, setzeLautstaerkeDb, setzeKlangDb, setzeAutoPauseKarten, setzeNachtLeiser, nachtFaktor } from "./services/MusicService";
+import { leseMusic, setzeLautstaerkeDb, setzeKlangDb, setzeAutoPauseKarten, setzeNachtLeiser, nachtFaktor, quellenSplit, setzeNachtRuhe, istNachtRuheZeit } from "./services/MusicService";
+import { playerStatus, playerPause, playerWeiter } from "./services/PlayerEngine";
+import { tageszeitVorschlag } from "./services/DjService";
 import {
   KLANGWELTEN, spiele, pausiere, weiter, stoppe, setzeSleep, setzeLautstaerke, starteZyklus,
   subscribe, type SoundStatus, type KlangId,
@@ -12,6 +14,40 @@ import { SoundVisualizer } from "./components/SoundVisualizer";
 import { PulsAmbient } from "./components/PulsAmbient";
 import { QuellenKarten } from "./components/QuellenKarten";
 import { GestenPanel } from "./components/GestenPanel";
+import { LokalPanel } from "./components/LokalPanel";
+import { YouTubePanel } from "./components/YouTubePanel";
+import { TelegramPanel } from "./components/TelegramPanel";
+import { AudioKiPanel } from "./components/AudioKiPanel";
+import { GrenzenPanel } from "./components/GrenzenPanel";
+import { StatistikPanel } from "./components/StatistikPanel";
+import { SpielePanel } from "./components/SpielePanel";
+import { StimmgeraetPanel } from "./components/StimmgeraetPanel";
+import { TheoriePanel } from "./components/TheoriePanel";
+import { RhythmusPanel } from "./components/RhythmusPanel";
+import { AkkordfolgePanel } from "./components/AkkordfolgePanel";
+import { KlavierPanel } from "./components/KlavierPanel";
+import { NotenLeser } from "./components/NotenLeser";
+import { GriffLibrary } from "./components/GriffLibrary";
+
+/** MEGA-500: Bereichs-Tabs im Musik-Modul (view-intern, kein Router-Tab). */
+type MusikBereich = "klang" | "player" | "youtube" | "audioki" | "statistik" | "spiele" | "rhythmus" | "stimmgeraet" | "theorie" | "akkordfolge" | "klavier" | "noten" | "griffe" | "telegram" | "grenzen";
+const BEREICHE: { id: MusikBereich; label: string }[] = [
+  { id: "klang", label: "🎧 Klangwelten" },
+  { id: "player", label: "📚 Player & Bibliothek" },
+  { id: "youtube", label: "▶ YouTube" },
+  { id: "audioki", label: "🐦 Audio-KI" },
+  { id: "statistik", label: "📊 Statistik" },
+  { id: "spiele", label: "🎮 Spiele" },
+  { id: "rhythmus", label: "🥁 Rhythmus" },
+  { id: "stimmgeraet", label: "🎤 Stimmgerät" },
+  { id: "theorie", label: "🎼 Theorie" },
+  { id: "akkordfolge", label: "🎹 Akkordfolge" },
+  { id: "klavier", label: "🎹 Klavier" },
+  { id: "noten", label: "🎼 Noten lesen" },
+  { id: "griffe", label: "🎸 Griffe" },
+  { id: "telegram", label: "🤖 Telegram" },
+  { id: "grenzen", label: "ℹ️ Grenzen" },
+];
 
 const AKZENT = "#1ed760"; // eigenes RED-Grün (nahe Spotify, aber eigenständig)
 
@@ -27,7 +63,15 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
   const [db, update] = useDB();
   const m = leseMusic(db);
   const [s, setS] = useState<SoundStatus | null>(null);
+  const [bereich, setBereich] = useState<MusikBereich>("klang");
   useEffect(() => subscribe(setS), []);
+
+  // K9 #216: Ablenkungs-Warnung (Engine zählt, die View spricht)
+  useEffect(() => {
+    const warne = () => showToast("🌀 5 Skips in 10 Minuten — vielleicht lieber einen ruhigen Klang statt Suchen?");
+    window.addEventListener("red-musik-ablenkung", warne);
+    return () => window.removeEventListener("red-musik-ablenkung", warne);
+  }, [showToast]);
 
   // Persistierte Lautstärke beim ersten Öffnen an die Engine geben.
   useEffect(() => {
@@ -43,9 +87,17 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
       const t = e.target as HTMLElement | null;
       if (t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
       const st = s;
-      if (!st?.klang) return;
-      e.preventDefault();
-      if (st.spielt) pausiere(); else weiter();
+      if (st?.klang) {
+        e.preventDefault();
+        if (st.spielt) pausiere(); else weiter();
+        return;
+      }
+      // K1 #17: Space steuert auch den Titel-Player (wenn keine Klangwelt läuft)
+      const p = playerStatus();
+      if (p.index >= 0) {
+        e.preventDefault();
+        if (p.spielt) playerPause(); else playerWeiter();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -61,6 +113,11 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
     }
     update(setzeKlangDb(id));
     update(verbucheKlangStart(id)); // #83/#15: Höranalyse + Verlauf
+    // K15 #361: Nachtruhe — spät gestartet = automatisch mit 30-Min-Sleep
+    if (m.nachtRuhe && istNachtRuheZeit(new Date().getHours())) {
+      setzeSleep(30);
+      showToast("🌙 Nachtruhe: stoppt in 30 Min (blendet aus)");
+    }
   };
 
   // #41 Lern-Modus: Klang + Timer zusammen; am Ende blendet die Musik aus (#47 = Signal).
@@ -125,6 +182,33 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
           </button>
         </div>
 
+        {/* MEGA-500: Bereichs-Tabs */}
+        <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
+          {BEREICHE.map((b) => (
+            <button key={b.id} className="wow-chip" data-bereich={b.id}
+              style={{ fontSize: 11, background: bereich === b.id ? `${akzent}2e` : undefined }}
+              onClick={() => setBereich(b.id)}>
+              {b.label}
+            </button>
+          ))}
+        </div>
+
+        {bereich === "player" && <LokalPanel akzent={akzent} showToast={showToast} />}
+        {bereich === "youtube" && <YouTubePanel akzent={akzent} showToast={showToast} />}
+        {bereich === "telegram" && <TelegramPanel akzent={akzent} showToast={showToast} />}
+        {bereich === "audioki" && <AudioKiPanel akzent={akzent} showToast={showToast} />}
+        {bereich === "grenzen" && <GrenzenPanel showToast={showToast} />}
+        {bereich === "statistik" && <StatistikPanel akzent={akzent} showToast={showToast} />}
+        {bereich === "spiele" && <SpielePanel akzent={akzent} showToast={showToast} />}
+        {bereich === "rhythmus" && <RhythmusPanel akzent={akzent} />}
+        {bereich === "stimmgeraet" && <StimmgeraetPanel akzent={akzent} showToast={showToast} />}
+        {bereich === "theorie" && <TheoriePanel akzent={akzent} showToast={showToast} />}
+        {bereich === "akkordfolge" && <AkkordfolgePanel akzent={akzent} />}
+        {bereich === "klavier" && <KlavierPanel akzent={akzent} />}
+        {bereich === "noten" && <NotenLeser akzent={akzent} />}
+        {bereich === "griffe" && <GriffLibrary akzent={akzent} />}
+
+        {bereich === "klang" && <>
         {/* 🎧 Klangwelten (#43) — spielen JETZT, ohne Keys */}
         <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
@@ -134,6 +218,21 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
               <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 10.5 }} onClick={() => stoppe()}>⏹ Stopp</button>
             )}
           </div>
+          {/* K11 #252/#265: Tageszeit-Vorschlag (erklärbar) + K19 #463 Erster-Klang-Ritual */}
+          {!s?.klang && (() => {
+            const v = tageszeitVorschlag(new Date().getHours());
+            const kw = KLANGWELTEN.find((k) => k.id === v.klang);
+            const ersterHeute = verlauf.find((x) => x.zeit.slice(0, 10) === new Date().toISOString().slice(0, 10));
+            return (
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+                <button className="wow-chip" data-e2e="tageszeit-tipp" style={{ fontSize: 11, border: `1px solid ${kw?.farbe ?? akzent}55` }}
+                  onClick={() => starteKlang(v.klang)} title={v.grund}>
+                  🤖 Jetzt passt: {kw?.icon} {kw?.name} — {v.grund}
+                </button>
+                {!ersterHeute && <span className="wow-chip" style={{ fontSize: 10.5, opacity: 0.7 }}>🌅 Noch kein Klang heute — starte dein Tages-Ritual</span>}
+              </div>
+            );
+          })()}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
             {KLANGWELTEN.map((k) => {
               const aktiv = s?.klang === k.id;
@@ -179,8 +278,8 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
           </div>
         </div>
 
-        {/* 🎇 Visualizer (#56/#57) — nur sinnvoll, wenn etwas spielt */}
-        {s?.klang && <div style={{ marginBottom: 12 }}><SoundVisualizer akzent={akzent} showToast={showToast} /></div>}
+        {/* 🎇 Visualizer (#56/#57) — mit Musik live, ohne Musik Demo-Modus (#150) */}
+        <div style={{ marginBottom: 12 }}><SoundVisualizer akzent={akzent} showToast={showToast} /></div>
 
         {/* 📚 Lern-Modus (#41/#42) — das Alleinstellungsmerkmal */}
         {!minimal && <div className="wow-card" style={{ padding: 14, marginBottom: 12 }}>
@@ -213,6 +312,10 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
           <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, marginTop: 6, cursor: "pointer" }}>
             <input type="checkbox" data-e2e="nacht-leiser" checked={!!m.nachtLeiser} onChange={(e) => update(setzeNachtLeiser(e.target.checked))} />
             🌙 Abends automatisch leiser starten (21–7 Uhr: 70 % der Lautstärke)
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, marginTop: 6, cursor: "pointer" }}>
+            <input type="checkbox" data-e2e="nacht-ruhe" checked={!!m.nachtRuhe} onChange={(e) => update(setzeNachtRuhe(e.target.checked))} />
+            😴 Nachtruhe: zwischen 23 und 5 Uhr startet der Klang automatisch mit 30-Min-Sleep-Timer
           </label>
         </div>}
 
@@ -251,6 +354,12 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
                   🏆 Bester Tag: {analyse.besterTag.minuten} Min
                 </span>
               )}
+              {/* K13 #310: Quellen-Split (rein abgeleitet) */}
+              {(() => { const q = quellenSplit(db); const ges = q.lokal + q.youtube + q.klangwelten; return ges > 0 ? (
+                <span className="wow-chip" style={{ fontSize: 11 }} data-e2e="quellen-split" title="Aus welchen Quellen du hörst">
+                  📊 🎧{q.klangwelten} · 📚{q.lokal} · ▶{q.youtube}
+                </span>
+              ) : null; })()}
             </div>
             {verlauf.length > 0 && (
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
@@ -267,6 +376,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
 
         {/* 🔗 Externe Quellen (Block 1 — Login/Playback folgen in Block 2/3) */}
         {!minimal && <QuellenKarten db={db} update={update} showToast={showToast} akzent={AKZENT} />}
+        </>}
 
         <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 8 }}>
           Klangwelten: im Browser erzeugt (keine Samples, keine Lizenzfrage) · Spotify/YouTube: nur offizielle APIs,

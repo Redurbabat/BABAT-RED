@@ -5,6 +5,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { FinanzUebersicht } from "./FinanzUebersicht";
 import { VermoegenPanel } from "./VermoegenPanel";
 import { BargeldZaehler } from "./BargeldZaehler";
+import { InvestitionenPanel } from "./InvestitionenPanel";
 import { FinanzAnalyse } from "./FinanzAnalyse";
 import { FinanzStatistik } from "./FinanzStatistik";
 import { FinanzAiAnalyse } from "./FinanzAiAnalyse";
@@ -90,6 +91,7 @@ export function FinanzenView() {
       {bereich === "vermoegen" && (
         <>
           <VermoegenPanel />
+          <InvestitionenPanel />
           <BargeldZaehler />
           <KontenManager showToast={showToast} />
           <WaehrungsRechner />

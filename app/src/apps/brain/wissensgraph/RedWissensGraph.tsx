@@ -10,6 +10,9 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { ladeBlobHerunter, ladeCsvHerunter } from "../../../utils/portabel";
 import { CountUp } from "../../../components/CountUp";
 import { leseBesuche, maxBesuch, type Besuche } from "../wissen/services/NotizBesuche";
+import { GRAPH_MARKIERE_KEY } from "../wissen/services/GraphPflegeService";
+import { BrainGraphCockpit } from "./BrainGraphCockpit";
+import { analyzeGraph } from "./GraphInsights";
 
 /* ============================================================
  * 🌌 RED Universum-Graph — das zweite Gehirn in echtem 3D.
@@ -58,6 +61,12 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   };
   const { knoten, kanten, gekappt } = useMemo(() => baueUniversum(db, kappeFaktor), [db, kappeFaktor]);
   const [aus, setAus] = useState<Set<UniTyp>>(new Set());
+  const [relationAus, setRelationAus] = useState<Set<UniKante["art"]>>(new Set());
+  const relationAusRef = useRef(relationAus);
+  relationAusRef.current = relationAus;
+  const [fokusTiefe, setFokusTiefe] = useState(2);
+  const fokusTiefeRef = useRef(fokusTiefe);
+  fokusTiefeRef.current = fokusTiefe;
   const [hoverInfo, setHoverInfo] = useState<UniKnoten | null>(null);
   const [fokusInfo, setFokusInfo] = useState<UniKnoten | null>(null);
   // ⏸ HUD-Steuerung (wie in der Referenz: PAUSE / CENTER)
@@ -221,6 +230,20 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const [nurBereich, setNurBereich] = useState("");
   const nurBereichRef = useRef(nurBereich);
   nurBereichRef.current = nurBereich;
+  // 🩺 Graph-Pflege-Handoff: markierte Knoten (z. B. „alle Waisen im Graph zeigen")
+  const [markierIds, setMarkierIds] = useState<Set<string>>(new Set());
+  const markierRef = useRef(markierIds);
+  markierRef.current = markierIds;
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(GRAPH_MARKIERE_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) setMarkierIds(new Set(arr as string[]));
+        sessionStorage.removeItem(GRAPH_MARKIERE_KEY);
+      }
+    } catch { /* egal */ }
+  }, []);
   // ℹ️ „Was ist was"-Panel (Typ-Beschreibungen) auf-/zugeklappt
   const [wasistwasOffen, setWasistwasOffen] = useState(false);
   // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
@@ -745,9 +768,22 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     };
 
     const nachbarn = (id: string) => {
-      const s = new Set<string>();
-      for (const e of kanten) { if (e.von === id) s.add(e.zu); if (e.zu === id) s.add(e.von); }
-      return s;
+      const besucht = new Set<string>([id]);
+      let front = [id];
+      for (let ebene = 0; ebene < fokusTiefeRef.current; ebene++) {
+        const naechste: string[] = [];
+        for (const aktuell of front) {
+          for (const e of kanten) {
+            if (relationAusRef.current.has(e.art)) continue;
+            const ziel = e.von === aktuell ? e.zu : e.zu === aktuell ? e.von : null;
+            if (ziel && !besucht.has(ziel)) { besucht.add(ziel); naechste.push(ziel); }
+          }
+        }
+        front = naechste;
+        if (!front.length) break;
+      }
+      besucht.delete(id);
+      return besucht;
     };
 
     /* 🕳️ Mini-Gargantua als Galaxie-Zentrum: Aura, gekippte Akkretions-
@@ -1040,6 +1076,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       for (const p of pulse) {
         if (t < p.start) continue;
         const e = kanten[p.kante];
+        if (relationAusRef.current.has(e.art)) continue;
         const a = projMap.get(e.von), b = projMap.get(e.zu);
         if (!a || !b) continue;
         const u0 = (t - p.start) / p.dauer;
@@ -1062,6 +1099,21 @@ export function RedWissensGraph({ showToast, onNavigate }: {
 
     const zeichne = (t: number) => {
       ctx.clearRect(0, 0, w, h);
+      const hintergrund = ctx.createRadialGradient(w * 0.5, h * 0.48, 0, w * 0.5, h * 0.48, Math.max(w, h) * 0.72);
+      hintergrund.addColorStop(0, "rgba(38,30,75,0.16)");
+      hintergrund.addColorStop(0.48, "rgba(8,12,28,0.05)");
+      hintergrund.addColorStop(1, "rgba(0,0,0,0.34)");
+      ctx.fillStyle = hintergrund;
+      ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      ctx.strokeStyle = "rgba(167,139,250,0.055)";
+      ctx.lineWidth = 1;
+      for (let ring = 1; ring <= 4; ring++) {
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h / 2, ring * Math.min(w, h) * 0.105, ring * Math.min(w, h) * 0.055, -0.24, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
       const projMap = new Map(projekte.map((p) => [p.k.id, p]));
       const hover = hoverRef.current;
       const anker = hover ?? fokus; // Hover ODER fokussierter Knoten hebt sein Netz hervor
@@ -1082,6 +1134,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       ctx.shadowBlur = baseBlur;
       const pfadAn = pfadAktivRef.current;
       kanten.forEach((e, i) => {
+        if (relationAusRef.current.has(e.art)) return;
         const a = projMap.get(e.von), b = projMap.get(e.zu);
         if (!a || !b) return;
         const aktiv = anker && (e.von === anker.id || e.zu === anker.id);
@@ -1132,7 +1185,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
       for (const pr of projekte) {
         const { k, sx, sy, depth, scale } = pr;
         const dim0 = (anker && anker.id !== k.id && !nb!.has(k.id)) || !passt(k)
-          || (pfadNodeAn && k.typ !== "zentrum" && !pfadIdsRef.current.has(k.id));
+          || (pfadNodeAn && k.typ !== "zentrum" && !pfadIdsRef.current.has(k.id))
+          || (markierRef.current.size > 0 && k.typ !== "zentrum" && !markierRef.current.has(k.id));
         if (k.typ === "zentrum") {
           // Das Zentrum ist ein schwarzes Loch — außer Sonnensystem (Sonne) / Neuronal (Neuro-Kern)
           if (stil === "sonnensystem") zeichneSonne(sx, sy, 13 * scale, t, !!dim0);
@@ -1167,6 +1221,19 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           ctx.strokeStyle = "#fbbf24";
           ctx.lineWidth = 2;
           ctx.shadowColor = "#fbbf24";
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(sx, sy, r + 5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = 1;
+        }
+        // 🩺 Graph-Pflege-Markierung: cyaner Ring um die aus dem Dashboard gezeigten Knoten
+        if (markierRef.current.size > 0 && markierRef.current.has(k.id)) {
+          ctx.globalAlpha = 0.95;
+          ctx.strokeStyle = "#22d3ee";
+          ctx.lineWidth = 2;
+          ctx.shadowColor = "#22d3ee";
           ctx.shadowBlur = 8;
           ctx.beginPath();
           ctx.arc(sx, sy, r + 5, 0, Math.PI * 2);
@@ -1432,6 +1499,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   }, [knoten, kanten, positionen, stil, reduce, onNavigate, showToast]);
 
   const datenKnoten = knoten.filter((k) => k.typ !== "hub" && k.typ !== "zentrum");
+  const insights = useMemo(() => analyzeGraph(knoten, kanten), [knoten, kanten]);
   const typenImGraph = [...new Set(datenKnoten.map((k) => k.typ))]
     .filter((t): t is UniTyp => t in UNI_TYP_LABEL || t === "ghost");
 
@@ -1531,11 +1599,28 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         </div>
       </section>
 
+      <BrainGraphCockpit
+        insights={insights}
+        hiddenRelations={relationAus}
+        focusDepth={fokusTiefe}
+        onToggleRelation={(relation) => setRelationAus((current) => {
+          const next = new Set(current);
+          if (next.has(relation)) next.delete(relation); else next.add(relation);
+          return next;
+        })}
+        onFocusDepth={setFokusTiefe}
+        onFocusNode={(node) => steuerRef.current?.fliegeZu(node.id)}
+        onOpenMaintenance={() => onNavigate("pflege")}
+      />
+
       <div ref={wrapRef} className="uni-scene" data-vollbild={vollbild ? "1" : undefined}
         style={vollbild
           ? { position: "fixed", inset: 0, zIndex: 60, margin: 0, padding: 8, background: "#05070f" }
           : { marginTop: 18, position: "relative" }}>
         <div className="uni-stars" aria-hidden="true" />
+        <div className="uni-stars uni-stars-2" aria-hidden="true" />
+        <div className="brain-orbit brain-orbit-a" aria-hidden="true" />
+        <div className="brain-orbit brain-orbit-b" aria-hidden="true" />
         {/* HUD wie in der Referenz: PAUSE · CENTER · Zoom-Hinweis */}
         {/* maxWidth 42 %: die Chip-Zeile bricht um, statt unter das rechte HUD (Suche) zu geraten */}
         <div style={{ position: "absolute", top: 12, left: 14, zIndex: 4, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", maxWidth: "42%" }}>
@@ -1543,6 +1628,11 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             {pausiert ? "▶ Weiter" : "⏸ Pause"}
           </button>
           <button className="wow-chip" onClick={() => steuerRef.current?.zentrieren()}>◎ Zentrieren</button>
+          {markierIds.size > 0 && (
+            <button className="wow-chip active" data-e2e="markierung-loeschen" style={{ borderColor: "#22d3ee" }}
+              title="Graph-Pflege-Markierung aufheben"
+              onClick={() => setMarkierIds(new Set())}>✕ Markierung ({markierIds.size})</button>
+          )}
           {histLen > 0 && (
             <button className="wow-chip" onClick={fokusZurueck} title="Zum vorherigen Fokus zurückfliegen" data-e2e="fokus-zurueck">↩ Zurück</button>
           )}

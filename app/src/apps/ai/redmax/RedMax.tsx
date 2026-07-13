@@ -23,6 +23,7 @@ import {
   redmaxTier,
   leseVorlagen,
   neueVorlage,
+  vorlagenVoll,
   loescheVorlage,
   leseQueue,
   addAufgabe,
@@ -198,8 +199,12 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
   const verwerfen = async () => {
     if (!run) return;
     if (root) {
-      const n = await rollbackRun(root, run.schritte);
-      showToast(n ? `↩️ ${n} Datei(en) zurückgesetzt` : "Verworfen");
+      const erg = await rollbackRun(root, run.schritte);
+      if (erg.fehlgeschlagen.length) {
+        showToast(`⚠️ ${erg.zurueckgesetzt} zurückgesetzt, Rollback fehlgeschlagen bei: ${erg.fehlgeschlagen.join(", ")}`);
+      } else {
+        showToast(erg.zurueckgesetzt ? `↩️ ${erg.zurueckgesetzt} Datei(en) zurückgesetzt` : "Verworfen");
+      }
     }
     update(verwerfeRun(run.id));
   };
@@ -306,7 +311,11 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                 <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => { update(addAufgabe(ziel.trim(), "heute")); showToast("📌 In Queue (Heute)"); }}>＋ In Queue</button>
                 <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => {
                   const name = window.prompt("Als Skill/Vorlage speichern — Name:", ziel.trim().slice(0, 40));
-                  if (name && name.trim()) { update(neueVorlage(name.trim(), ziel.trim())); showToast("🧩 Als Skill gespeichert"); }
+                  if (name && name.trim()) {
+                    const voll = vorlagenVoll(dbStore.getSnapshot());
+                    update(neueVorlage(name.trim(), ziel.trim()));
+                    showToast(voll ? "🧩 Gespeichert — Kappe erreicht, älteste Vorlage wurde entfernt" : "🧩 Als Skill gespeichert");
+                  }
                 }}>🧩 Als Skill speichern</button>
               </>
             )}
@@ -657,6 +666,7 @@ function RatUrteilZeile({ u }: { u: RedMaxRatUrteil }) {
         <span style={{ fontSize: 13 }}>{ampel}</span>
         <span style={{ fontSize: 12 }}>{u.icon}</span>
         <b style={{ fontSize: 12 }}>{u.label}</b>
+        {u.revidiert && <span style={{ fontSize: 10, opacity: 0.6 }} title="Ein anderes Rats-Mitglied stoppte in Runde 1 — alle Rollen haben erneut Stellung genommen">🔁 2. Runde</span>}
       </div>
       <div style={{ fontSize: 11.5, opacity: 0.85, lineHeight: 1.45 }}>{u.urteil}</div>
     </div>

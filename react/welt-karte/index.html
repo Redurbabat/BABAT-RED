@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Welt-Karte 3D</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#060a12">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="loading"><div class="spinner"></div><p data-i18n="loading">Welt wird geladen …</p></div>
+
+  <div id="globeContainer"></div>
+  <div id="labels"></div>
+
+  <header class="topbar">
+    <button id="btnMenu" class="icon menu" aria-label="Menü">☰</button>
+    <div class="brand">
+      <span class="logo">🌍</span>
+      <h1 data-i18n="appTitle">Welt-Karte 3D</h1>
+      <span class="badge" data-i18n="prototypeBadge">Prototyp · Phase 2</span>
+    </div>
+    <div class="search">
+      <input id="searchInput" type="text" autocomplete="off" data-i18n-ph="searchPlaceholder" placeholder="Land, Stadt oder Ort suchen …" aria-label="Suche">
+      <button id="btnMic" class="icon mic" data-i18n-title="voiceSearch" aria-label="Sprachsuche">🎤</button>
+      <div id="searchResults" class="search-results" hidden></div>
+    </div>
+    <div class="lang">
+      <label for="langSelect" data-i18n="language">Sprache</label>
+      <select id="langSelect" aria-label="Sprache"></select>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <section>
+      <h2 data-i18n="layers">Ebenen</h2>
+      <label class="check"><input type="checkbox" id="layer-borders" checked><span data-i18n="layerBorders"></span></label>
+      <label class="check"><input type="checkbox" id="layer-kurdistanCultural"><span data-i18n="layerKurdCultural"></span></label>
+      <label class="check"><input type="checkbox" id="layer-kri"><span data-i18n="layerKRI"></span></label>
+      <label class="check"><input type="checkbox" id="layer-cities" checked><span data-i18n="layerCities"></span></label>
+      <label class="check"><input type="checkbox" id="layer-pois"><span data-i18n="layerPois"></span></label>
+      <label class="check"><input type="checkbox" id="layer-flights"><span data-i18n="layerFlights"></span></label>
+      <label class="check"><input type="checkbox" id="layer-traderoutes"><span data-i18n="layerTradeRoutes"></span></label>
+      <label class="check"><input type="checkbox" id="layer-languages"><span data-i18n="layerLanguages"></span></label>
+      <label class="check"><input type="checkbox" id="layer-clouds" checked><span data-i18n="layerClouds"></span></label>
+    </section>
+
+    <section>
+      <h2 data-i18n="historyLayer">Historische Ebene</h2>
+      <select id="historySelect" class="wide" aria-label="Historische Ebene"></select>
+      <input type="range" id="yearSlider" min="-700" max="2026" step="1" value="2026" aria-label="Jahr">
+      <span id="yearValue" class="muted"></span>
+    </section>
+
+    <section>
+      <h2 data-i18n="time">Tageszeit</h2>
+      <input type="range" id="timeSlider" min="0" max="24" step="0.25" value="12" aria-label="Tageszeit">
+      <label class="check"><input type="checkbox" id="timeAuto" checked><span data-i18n="timeAuto">Echtzeit</span></label>
+      <span id="timeValue" class="muted"></span>
+      <div class="row">
+        <label for="seasonSelect" class="muted" data-i18n="season">Jahreszeit</label>
+        <select id="seasonSelect" aria-label="Jahreszeit"></select>
+      </div>
+      <div class="row">
+        <label for="weatherSelect" class="muted" data-i18n="weather">Wetter</label>
+        <select id="weatherSelect" aria-label="Wetter"></select>
+      </div>
+      <label class="check"><input type="checkbox" id="liveWeatherCb" checked><span data-i18n="liveWeather"></span></label>
+    </section>
+
+    <section class="buttons">
+      <button id="btnWalk" class="primary" data-i18n="walkMode">Spaziermodus</button>
+      <button id="btnReset" data-i18n="resetView">Ansicht zurücksetzen</button>
+    </section>
+
+    <details>
+      <summary data-i18n="tools">Werkzeuge</summary>
+      <div class="buttons">
+        <button id="btnMeasure" data-i18n="measure">Entfernung messen</button>
+        <div id="measureInfo" hidden></div>
+        <button id="btnRoute" data-i18n="planRoute">Straßenroute planen</button>
+        <div id="routeInfo" hidden></div>
+        <button id="btnTour" data-i18n="guidedTour">Geführte Tour: Kurdistan</button>
+        <button id="btnPhoto" data-i18n="photoMode">Foto aufnehmen</button>
+        <button id="btnRecord" data-i18n="recordVideo">Video aufnehmen</button>
+        <button id="btnShare" data-i18n="shareLink">Link kopieren</button>
+        <button id="btnQuiz" data-i18n="quiz">Geografie-Quiz</button>
+        <button id="btnCultureQuiz" data-i18n="cultureQuiz">Wissensquiz Kurdistan</button>
+      </div>
+    </details>
+
+    <details>
+      <summary data-i18n="favorites">Favoriten</summary>
+      <div id="favList"></div>
+      <div id="routeList"></div>
+    </details>
+
+    <details>
+      <summary data-i18n="settings">Einstellungen</summary>
+      <div class="settings">
+        <div class="row"><label for="fontRange" class="muted" data-i18n="fontSize">Schriftgröße</label>
+          <input type="range" id="fontRange" min="90" max="135" value="100"></div>
+        <label class="check"><input type="checkbox" id="contrastCb"><span data-i18n="highContrast">Hoher Kontrast</span></label>
+        <div class="row"><label for="qualitySelect" class="muted" data-i18n="quality">Grafikqualität</label>
+          <select id="qualitySelect"></select></div>
+        <label class="check"><input type="checkbox" id="soundCb"><span data-i18n="sound">Umgebungsgeräusche</span></label>
+        <label class="check"><input type="checkbox" id="onlineCb" checked><span data-i18n="onlineData">Online-Geodaten</span></label>
+        <div class="legend-note" data-i18n="keyboardHint"></div>
+      </div>
+    </details>
+
+    <section class="buttons">
+      <button id="btnSources" data-i18n="sources">Quellen &amp; Hinweise</button>
+    </section>
+
+    <div id="legend" hidden></div>
+  </aside>
+
+  <aside id="infoPanel" class="info-panel" hidden>
+    <div class="info-head">
+      <h2 id="infoTitle"></h2>
+      <div class="info-actions">
+        <button id="btnReadAloud" class="icon" data-i18n-title="readAloud" aria-label="Vorlesen">🔈</button>
+        <button id="btnCloseInfo" class="icon" aria-label="Schließen">×</button>
+      </div>
+    </div>
+    <div id="infoBody"></div>
+  </aside>
+
+  <div id="tourPanel" class="quiz-panel" hidden>
+    <div class="info-head">
+      <h2 id="tourTitle"></h2>
+      <button id="btnTourClose" class="icon" data-i18n-title="endTour" aria-label="Schließen">×</button>
+    </div>
+    <div class="tour-controls">
+      <button id="btnTourPrev" class="icon" aria-label="Zurück">⏮</button>
+      <button id="btnTourPlay" class="icon" aria-label="Abspielen/Pause">⏸</button>
+      <button id="btnTourNext" class="icon" aria-label="Weiter">⏭</button>
+      <span id="tourStatus"></span>
+      <label class="check inline"><input type="checkbox" id="tourVoiceCb" checked><span data-i18n="tourVoice">Erzählerstimme</span></label>
+    </div>
+  </div>
+
+  <div id="quizPanel" class="quiz-panel" hidden>
+    <div class="info-head">
+      <h2 data-i18n="quiz">Geografie-Quiz</h2>
+      <button id="btnQuizClose" class="icon" aria-label="Schließen">×</button>
+    </div>
+    <div id="quizPrompt"></div>
+    <div id="quizResult"></div>
+  </div>
+
+  <div id="walkHud" hidden>
+    <div class="walk-top">
+      <b id="walkPlace"></b>
+      <span id="compass"></span><span id="walkAlt" class="muted"></span><span id="walkTemp" class="muted"></span>
+      <button id="btnDrone" data-i18n="droneMode">Flugmodus</button>
+      <button id="btnVehicle" data-i18n="vehicleMode">Fahrzeugmodus</button>
+      <button id="btnBoat" data-i18n="boatMode">Bootsmodus</button>
+      <button id="btnTrain" data-i18n="trainMode" hidden>Zugfahrt</button>
+      <button id="btnThird" data-i18n="thirdPerson">Third-Person</button>
+      <button id="btnSoundHud" class="icon" aria-label="Ton">🔇</button>
+      <button id="btnWalkPhoto" class="icon" aria-label="Foto">📷</button>
+      <button id="btnExitWalk" data-i18n="exitWalk">Zurück zum Globus</button>
+    </div>
+    <p class="walk-hint" id="walkHint"></p>
+    <canvas id="elevCanvas" width="220" height="46" aria-label="Höhenprofil"></canvas>
+    <div class="crosshair">+</div>
+  </div>
+
+  <footer class="statusbar">
+    <span id="status"></span>
+    <span class="hint" data-i18n="clickHint"></span>
+  </footer>
+
+  <div id="toast" role="status"></div>
+
+  <div id="sourcesModal" class="modal" hidden>
+    <div class="modal-box">
+      <div class="info-head">
+        <h2 data-i18n="sources">Quellen &amp; Hinweise</h2>
+        <button id="btnCloseModal" class="icon" aria-label="Schließen">×</button>
+      </div>
+      <div class="modal-body">
+        <p data-i18n="neutralityNote"></p>
+        <ul>
+          <li><b>Länder- und Küstenumrisse:</b> Natural Earth (gemeinfrei) über <code>world-atlas</code> 2.0.2, Auflösung 1:110 Mio.</li>
+          <li><b>Staatsgrenzen:</b> international anerkannte Grenzen gemäß Natural-Earth-Datensatz (de-facto-Darstellung, Stand des Datensatzes).</li>
+          <li><b>Kurdische Sprach- und Kulturregion:</b> ungefährer, manuell generalisierter Umriss, angelehnt an publizierte Karten kurdisch besiedelter Gebiete (u. a. CIA 1992/2002, Ethnologue, Encyclopædia Iranica). Kulturell-sprachliche Kennzeichnung – <em>keine politische Grenzaussage</em>. Stand: 2026-07.</li>
+          <li><b>Autonome Region Kurdistan (Irak):</b> ungefährer Umriss der KRG-verwalteten Gouvernements; Autonomie verankert in Art. 117 der irakischen Verfassung (2005). Umstrittene Gebiete nach Art. 140 sind nicht enthalten und werden gesondert gekennzeichnet. Stand: 2026-07.</li>
+          <li><b>Historische Ebenen</b> (Mederreich, kurdische Fürstentümer, Republik Mahabad): stark generalisierte, illustrative Näherungen von Einflussräumen mit Quellen je Ebene (u. a. Encyclopædia Iranica; van Bruinessen 1992; McDowall 2004; Eagleton 1963). Historische Reiche hatten keine modernen Grenzen.</li>
+          <li><b>Kulturstätten &amp; Denkmäler:</b> Auswahl mit Einzelquellen (UNESCO-Listen, Fachliteratur) im jeweiligen Infopanel.</li>
+          <li><b>Umstrittene / gemischte Orte</b> (z. B. Kirkuk, Urmia) sind mit ⚠ neutral gekennzeichnet.</li>
+          <li><b>Städtedaten:</b> gerundete Schätzwerte aus öffentlich zugänglichen Statistiken (Stadt bzw. Agglomeration).</li>
+          <li><b>Flugverbindungen:</b> illustrative Simulation, keine Echtzeitdaten.</li>
+          <li><b>Gelände im Spaziermodus:</b> bei aktivierten Online-Geodaten reale Höhendaten aus <em>Terrain Tiles on AWS</em> (Mapzen/Amazon Open Data; enthält u. a. SRTM/USGS-Quellen); sonst prozedural erzeugt.</li>
+          <li><b>Gebäude im Stadtspaziergang:</b> bei aktivierten Online-Geodaten reale Grundrisse © OpenStreetMap-Mitwirkende (ODbL, via Overpass API); sonst prozedural.</li>
+          <li><b>Live-Wetter:</b> Open-Meteo.com (CC BY 4.0).</li>
+          <li><b>Straßen-Routenplanung:</b> OSRM-Demoserver auf Basis von OpenStreetMap-Daten (© OSM-Mitwirkende, ODbL); Demonstrationszwecke.</li>
+          <li><b>Texturen &amp; Geräusche:</b> vollständig prozedural erzeugt; keine Medien Dritter enthalten.</li>
+        </ul>
+        <p><b>Meldungen:</b> Fehlerhafte oder sensible Darstellungen bitte als Issue im Projekt-Repository melden (Meldesystem, Funktion 100 der Projektbeschreibung).</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/topojson-client.min.js"></script>
+  <script src="data/world-topo.js"></script>
+  <script src="data/i18n.js"></script>
+  <script src="data/cities.js"></script>
+  <script src="data/regions.js"></script>
+  <script src="data/pois.js"></script>
+  <script src="data/history.js"></script>
+  <script src="data/routes.js"></script>
+  <script src="data/traderoutes.js"></script>
+  <script src="data/languages.js"></script>
+  <script src="data/quizdata.js"></script>
+  <script src="data/tour.js"></script>
+  <script src="js/texture.js"></script>
+  <script src="js/geodata.js"></script>
+  <script src="js/globe.js"></script>
+  <script src="js/walk.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/tools.js"></script>
+  <script src="js/tour.js"></script>
+  <script src="js/app.js"></script>
+  <!-- RED-Integration: Brücke zur BABAT-RED-Shell (nur aktiv im iFrame, sonst No-Op). -->
+  <script src="js/red-bridge.js"></script>
+</body>
+</html>

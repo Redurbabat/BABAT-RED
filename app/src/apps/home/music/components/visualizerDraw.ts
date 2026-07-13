@@ -1,13 +1,18 @@
 import { useEffect } from "react";
 import type { RefObject } from "react";
 import { analyser } from "../services/SoundEngine";
+import { playerAnalyser } from "../services/PlayerEngine";
+import { neuerVis3dState, maleLinien3d, maleLandschaft, maleTunnel, maleSterne } from "./visualizerDraw3d";
 
 /* ============================================================
  * 🎇 EINE Zeichen-Engine für alle Visualizer-Flächen (#56/#57/#64):
  * Modul-Panel, Vollbild (#63) und Screensaver (#75) nutzen denselben Loop —
  * keine Doppel-Implementierung. Canvas 2D, reduced-motion = Standbild.
+ * MEGA-500 Block F: 4 pseudo-3D-Modi (visualizerDraw3d.ts), Quelle =
+ * Klangwelt ODER Titel-Player, Demo-Modus ohne Musik (#150).
  * ============================================================ */
-export type VisModus = "kugel" | "balken" | "eq" | "kassette" | "vinyl" | "welle" | "partikel";
+export type VisModus = "kugel" | "balken" | "eq" | "kassette" | "vinyl" | "welle" | "partikel"
+  | "linien3d" | "landschaft" | "tunnel" | "sterne";
 
 export function useVisualizerCanvas(canvasRef: RefObject<HTMLCanvasElement | null>, modus: VisModus, akzent: string, uhr = false) {
   useEffect(() => {
@@ -24,22 +29,38 @@ export function useVisualizerCanvas(canvasRef: RefObject<HTMLCanvasElement | nul
     const peaks = new Array(10).fill(0); // #64: Peak-Hold je Band
     // #61: Partikel-Feld (Position, Geschwindigkeit, Leben)
     const partikel: { x: number; y: number; vx: number; vy: number; leben: number }[] = [];
+    const st3d = neuerVis3dState(); // Block F: Zustand der 3D-Modi
 
     const male = () => {
       const w = canvas.width;
       const h = canvas.height;
       g.clearRect(0, 0, w, h);
-      const a = analyser();
+      // Quelle: Klangwelt-Analyser, sonst Titel-Player; ganz ohne Musik → Demo (#150)
+      const a = analyser() ?? playerAnalyser();
       let amp = 0.15;
       if (a) {
         a.getByteFrequencyData(daten);
         let sum = 0;
         for (let i = 0; i < daten.length; i++) sum += daten[i];
         amp = sum / daten.length / 255;
+      } else {
+        const t = performance.now() / 1000;
+        for (let i = 0; i < daten.length; i++) {
+          daten[i] = Math.round((Math.sin(t * 2 + i * 0.22) * 0.5 + 0.5) * (1 - i / daten.length) * 150);
+        }
+        amp = 0.25 + Math.sin(t * 1.7) * 0.12;
       }
       glatt += (amp - glatt) * 0.12;
 
-      if (modus === "balken") {
+      if (modus === "linien3d") {
+        maleLinien3d(g, w, h, akzent, daten, st3d);
+      } else if (modus === "landschaft") {
+        maleLandschaft(g, w, h, akzent, daten, st3d);
+      } else if (modus === "tunnel") {
+        maleTunnel(g, w, h, akzent, daten, st3d);
+      } else if (modus === "sterne") {
+        maleSterne(g, w, h, akzent, daten, st3d);
+      } else if (modus === "balken") {
         const n = 48;
         const bw = w / n;
         for (let i = 0; i < n; i++) {

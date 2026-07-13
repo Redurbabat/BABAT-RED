@@ -105,14 +105,18 @@ function fuehreAktionAus(db: DB, regel: AutoRegel, info: string) {
       const paare = notizPaare(notizen);
       if (!paare.length) break;
       if (!db.flashcards) db.flashcards = [];
-      if (!(db.faecher || []).some((f) => f.id === AUTO_FACH_ID)) {
-        db.faecher = [...(db.faecher || []), { id: AUTO_FACH_ID, name: "Auto (aus Notizen)", color: "#22c55e", semesterId: "", noten: [], summary: "", wunschnote: "", zeugnisziel: "", zeugnisAnzahl: 0 }];
+      // Kollisions-Schutz: belegt ein FREMDES Nutzer-Fach zufällig die id "auto"
+      // (z. B. aus einem Import), NICHT hineinschreiben, sondern eine eigene id nutzen.
+      const belegt = (db.faecher || []).find((f) => f.id === AUTO_FACH_ID);
+      const fachId = belegt && belegt.name !== "Auto (aus Notizen)" ? AUTO_FACH_ID + "-notizen" : AUTO_FACH_ID;
+      if (!(db.faecher || []).some((f) => f.id === fachId)) {
+        db.faecher = [...(db.faecher || []), { id: fachId, name: "Auto (aus Notizen)", color: "#22c55e", semesterId: "", noten: [], summary: "", wunschnote: "", zeugnisziel: "", zeugnisAnzahl: 0 }];
       }
       let neu = 0;
       const zusatz: Flashcard[] = [];
       for (const p of paare) {
         const exists = db.flashcards.some((k) => k.front === p.frage && k.back === p.antwort);
-        if (!exists) { zusatz.push({ id: uid(), fachId: AUTO_FACH_ID, front: p.frage, back: p.antwort }); neu++; }
+        if (!exists) { zusatz.push({ id: uid(), fachId, front: p.frage, back: p.antwort }); neu++; }
       }
       if (neu) { db.flashcards = [...db.flashcards, ...zusatz]; log(db, `🃏 ${neu} neue Karte(n) aus Notizen erzeugt (Fach „Auto“).`); }
       break;

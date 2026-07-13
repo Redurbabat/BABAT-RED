@@ -37,11 +37,17 @@ export function sucheRelevant<T>(items: T[], q: string, getText: (item: T) => st
   const laengen = dokTokens.map((t) => t.length);
   const avgLen = laengen.reduce((a, b) => a + b, 0) / n || 1;
 
+  /* Substring statt exakte Token-Gleichheit: Deutsch ist stark kompositions-/flexionsfreudig
+   * ("auto" soll "automatisch"/"Automobil" weiter treffen, wie es die alte includes()-Suche
+   * auch tat) — ein exakter Token-Vergleich hätte hier gegenüber der alten Substring-Suche
+   * einen echten Recall-Verlust bedeutet, nicht nur eine Verbesserung. */
+  const treffer = (tok: string, begriff: string) => tok.includes(begriff);
+
   // Dokumentfrequenz je Anfrage-Begriff (in wie vielen Dokumenten kommt der Begriff vor).
   const df = new Map<string, number>();
   for (const begriff of new Set(anfrage)) {
     let count = 0;
-    for (const toks of dokTokens) if (toks.includes(begriff)) count++;
+    for (const toks of dokTokens) if (toks.some((t) => treffer(t, begriff))) count++;
     df.set(begriff, count);
   }
 
@@ -50,7 +56,7 @@ export function sucheRelevant<T>(items: T[], q: string, getText: (item: T) => st
     const laenge = laengen[i];
     let score = 0;
     for (const begriff of anfrage) {
-      const freq = toks.filter((t) => t === begriff).length;
+      const freq = toks.filter((t) => treffer(t, begriff)).length;
       if (!freq) continue;
       const doku = df.get(begriff) || 0;
       const idf = Math.log(1 + (n - doku + 0.5) / (doku + 0.5));

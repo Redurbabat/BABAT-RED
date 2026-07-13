@@ -3,6 +3,7 @@ import type React from "react";
 import { useEffect } from "react";
 import type { WissenNotiz } from "../../../../database/schema";
 import { regexEscape } from "../../../../utils/text";
+import { htmlZuMarkdown, siehtNachHtmlAus } from "../../../../utils/htmlZuMarkdown";
 import { fmtDate } from "../../../../utils/date";
 import { dailyStreakInfo } from "../services/WissenService";
 import { useFocusTrap } from "../../../../hooks/useFocusTrap";
@@ -157,6 +158,15 @@ export function NotizTextarea({ value, onChange, titelVorschlaege, ...rest }: {
       <textarea
         ref={ref} value={value}
         onChange={(e) => { onChange(e.target.value); pruefe(e.target); }}
+        /* Scout TOP 5 #2: HTML aus der Zwischenablage (Web/Word) wird beim
+         * Einfügen zu sauberem Markdown — einfacher Text bleibt Standard-Paste. */
+        onPaste={(e) => {
+          const html = e.clipboardData?.getData("text/html");
+          if (!html || !siehtNachHtmlAus(html)) return;
+          e.preventDefault();
+          const md = htmlZuMarkdown(html);
+          anCursor(e.currentTarget, md, md.length);
+        }}
         onClick={(e) => pruefe(e.currentTarget)}
         onKeyUp={(e) => { if (!["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) pruefe(e.currentTarget); }}
         onKeyDown={(e) => {

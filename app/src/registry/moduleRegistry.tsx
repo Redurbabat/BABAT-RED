@@ -74,6 +74,7 @@ const RedMissionen = lazy(() => import("../apps/home/missionen/RedMissionen").th
 const RedRat = lazy(() => import("../apps/ai/rat/RedRat").then((m) => ({ default: m.RedRat })));
 const RedAutopilot = lazy(() => import("../apps/ai/autopilot/RedAutopilot").then((m) => ({ default: m.RedAutopilot })));
 const RedWissensGraph = lazy(() => import("../apps/brain/wissensgraph/RedWissensGraph").then((m) => ({ default: m.RedWissensGraph })));
+const RedGraphPflege = lazy(() => import("../apps/brain/wissen/components/RedGraphPflege").then((m) => ({ default: m.RedGraphPflege })));
 const RedGargantua = lazy(() => import("../apps/brain/wissensgraph/RedGargantua").then((m) => ({ default: m.RedGargantua })));
 const RedAutoKarten = lazy(() => import("../apps/learning/autokarten/RedAutoKarten").then((m) => ({ default: m.RedAutoKarten })));
 const RedZeitkapsel = lazy(() => import("../apps/home/zeitkapsel/RedZeitkapsel").then((m) => ({ default: m.RedZeitkapsel })));
@@ -117,6 +118,8 @@ const RedWochenplan = lazy(() => import("../apps/projects/wochenplan/RedWochenpl
 const RedHuman = lazy(() => import("../apps/health/anatomy/RedHuman").then((m) => ({ default: m.RedHuman })));
 const RedSpace = lazy(() => import("../apps/universe/space/RedSpace").then((m) => ({ default: m.RedSpace })));
 const RedEarth = lazy(() => import("../apps/universe/earth/RedEarth").then((m) => ({ default: m.RedEarth })));
+const RedWeltkarte = lazy(() => import("../apps/universe/weltkarte/RedWeltkarte").then((m) => ({ default: m.RedWeltkarte })));
+const RedZweitgehirn = lazy(() => import("../apps/brain/zweitgehirn/RedZweitgehirn").then((m) => ({ default: m.RedZweitgehirn })));
 const RedOcean = lazy(() => import("../apps/universe/ocean/RedOcean").then((m) => ({ default: m.RedOcean })));
 const RedGalerie = lazy(() => import("../apps/universe/galerie/RedGalerie").then((m) => ({ default: m.RedGalerie })));
 const RedCity = lazy(() => import("../apps/universe/city/RedCity").then((m) => ({ default: m.RedCity })));
@@ -170,6 +173,7 @@ const RedLeistung = lazy(() => import("../apps/settings/leistung/RedLeistung").t
 const RedTradingJournal = lazy(() => import("../apps/finance/journal/RedTradingJournal").then((m) => ({ default: m.RedTradingJournal })));
 const RedPapierkorb = lazy(() => import("../apps/settings/papierkorb/RedPapierkorb").then((m) => ({ default: m.RedPapierkorb })));
 const RedReader = lazy(() => import("../apps/learning/reader/RedReader").then((m) => ({ default: m.RedReader })));
+const RedSprachpakete = lazy(() => import("../apps/learning/sprachpakete/RedSprachpakete").then((m) => ({ default: m.RedSprachpakete })));
 const RedAudioNotiz = lazy(() => import("../apps/tools/sidecars/RedAudioNotiz").then((m) => ({ default: m.RedAudioNotiz })));
 const RedMentor = lazy(() => import("../apps/brain/mentor/RedMentor").then((m) => ({ default: m.RedMentor })));
 const RedShadow = lazy(() => import("../apps/brain/muster/RedShadow").then((m) => ({ default: m.RedShadow })));
@@ -200,6 +204,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   rat: (c) => <RedRat showToast={c.showToast} />,
   autopilot: (c) => <RedAutopilot showToast={c.showToast} onNavigate={c.navigate} />,
   wissensgraph: (c) => <RedWissensGraph showToast={c.showToast} onNavigate={c.navigate} />,
+  pflege: (c) => <RedGraphPflege showToast={c.showToast} onNavigate={c.navigate} />,
   gargantua: (c) => <RedGargantua showToast={c.showToast} onNavigate={c.navigate} />,
   autokarten: (c) => <RedAutoKarten showToast={c.showToast} onNavigate={c.navigate} />,
   zeitkapsel: (c) => <RedZeitkapsel showToast={c.showToast} />,
@@ -248,6 +253,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   anatomy: (c) => <RedHuman showToast={c.showToast} onNavigate={c.navigate} />,
   space: (c) => <RedSpace showToast={c.showToast} onNavigate={c.navigate} />,
   earth: (c) => <RedEarth showToast={c.showToast} onNavigate={c.navigate} />,
+  weltkarte: (c) => <RedWeltkarte showToast={c.showToast} onNavigate={c.navigate} />,
+  zweitgehirn: (c) => <RedZweitgehirn showToast={c.showToast} onNavigate={c.navigate} />,
   ocean: (c) => <RedOcean showToast={c.showToast} onNavigate={c.navigate} />,
   galerie: (c) => <RedGalerie showToast={c.showToast} onNavigate={c.navigate} />,
   city: (c) => <RedCity showToast={c.showToast} onNavigate={c.navigate} />,
@@ -307,6 +314,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   tradingjournal: (c) => <RedTradingJournal showToast={c.showToast} />,
   papierkorb: (c) => <RedPapierkorb showToast={c.showToast} />,
   reader: (c) => <RedReader showToast={c.showToast} />,
+  sprachpakete: (c) => <RedSprachpakete showToast={c.showToast} onNavigate={c.navigate} />,
   audionotiz: (c) => <RedAudioNotiz showToast={c.showToast} onNavigate={c.navigate} />,
   mentor: (c) => <RedMentor showToast={c.showToast} onNavigate={c.navigate} />,
   muster: (c) => <RedShadow showToast={c.showToast} onNavigate={c.navigate} />,
@@ -334,7 +342,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   kalender: (c) => <KalenderView showToast={c.showToast} />,
   baustelle: (c) => <BaustelleView showToast={c.showToast} />,
 
-  health: (c) => <HealthSpaceDashboard onNavigate={c.navigate} />,
+  health: (c) => <HealthSpaceDashboard onNavigate={c.navigate} showToast={c.showToast} />,
   gesundheit: (c) => <GesundheitView showToast={c.showToast} />,
   gewohnheiten: (c) => <GewohnheitenView showToast={c.showToast} />,
   tagebuch: (c) => <TagebuchView showToast={c.showToast} />,
@@ -430,6 +438,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   denknetz: (c) => (
     <LernGruppe titel="Denk-Netz" icon="🕸" ctx={c} merkKey="denknetz" tabs={[
       { tab: "wissensgraph", label: "Universum", icon: "🌌" },
+      { tab: "pflege", label: "Graph-Pflege", icon: "🩺" },
       { tab: "verbindungen", label: "Verbindungen", icon: "🔗" },
       { tab: "gedankenkette", label: "Gedankenketten", icon: "🧩" },
       { tab: "puzzle", label: "Puzzle", icon: "🧩" },
@@ -453,6 +462,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
       { tab: "wiki", label: "Wikipedia", icon: "📖" },
       { tab: "handbuch", label: "Handbuch", icon: "📘" },
       { tab: "mentor", label: "Mentor", icon: "🧑‍🏫" },
+      { tab: "zweitgehirn", label: "Zweitgehirn", icon: "🧠" },
       { tab: "lesestoff", label: "Bücher-Netz", icon: "📚" },
       { tab: "reasoning", label: "Reasoning", icon: "🔁" },
       { tab: "memory", label: "Memory", icon: "🧠" },
@@ -644,6 +654,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
       { tab: "lexis", label: "Lexis", icon: "🗣" },
       { tab: "lexisgraph", label: "Lern-Graph", icon: "🕸" },
       { tab: "reader", label: "Reader", icon: "📖" },
+      { tab: "sprachpakete", label: "Sprach-Pakete", icon: "🌍" },
       { tab: "wordgalaxy", label: "Word-Galaxy", icon: "🌌" },
       { tab: "sprachlabor", label: "Sprachlabor", icon: "🧪" },
       { tab: "lexisstats", label: "Statistik", icon: "📊" },
