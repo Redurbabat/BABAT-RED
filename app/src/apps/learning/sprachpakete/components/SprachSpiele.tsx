@@ -86,6 +86,7 @@ function HoerQuiz({ woerter, code, akzent }: { woerter: PaketWort[]; code: strin
   const [runde, setRunde] = useState(0);
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   const [score, setScore] = useState({ richtig: 0, gesamt: 0 });
+  const [best, setBest] = useState(() => { try { return Number(localStorage.getItem(`redOs.hoerBest.${code}`)) || 0; } catch { return 0; } });
   const fragen = useMemo(() => { void runde; return baueQuiz(woerter, 10, "fremdZuDe"); }, [woerter, runde]);
   const f = fragen[0];
 
@@ -95,13 +96,17 @@ function HoerQuiz({ woerter, code, akzent }: { woerter: PaketWort[]; code: strin
   function antwort(i: number) {
     if (gewaehlt != null) return;
     setGewaehlt(i);
-    setScore((s) => ({ richtig: s.richtig + (i === f!.richtig ? 1 : 0), gesamt: s.gesamt + 1 }));
+    setScore((s) => {
+      const richtig = s.richtig + (i === f!.richtig ? 1 : 0);
+      if (richtig > best) { setBest(richtig); try { localStorage.setItem(`redOs.hoerBest.${code}`, String(richtig)); } catch { /* egal */ } }
+      return { richtig, gesamt: s.gesamt + 1 };
+    });
   }
 
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6, marginBottom: 10 }}>
-        <span>🎧 Höre das Wort und wähle die Bedeutung</span><span>{score.richtig}/{score.gesamt}</span>
+        <span>🎧 Höre das Wort und wähle die Bedeutung</span><span>{score.richtig}/{score.gesamt}{best > 0 ? ` · 🏅 ${best}` : ""}</span>
       </div>
       <div style={{ textAlign: "center", marginBottom: 14 }}>
         <button className="wow-btn" style={{ fontSize: 20, padding: "12px 24px" }} data-e2e="hoer-play" onClick={() => sprich(f.sprich || f.prompt, code)}>🔊 Abspielen</button>
@@ -136,6 +141,7 @@ function SatzPuzzle({ woerter, code, akzent }: { woerter: PaketWort[]; code: str
   const eintrag = useMemo(() => { void runde; return mitSatz.length ? mitSatz[Math.floor(Math.random() * mitSatz.length)] : null; }, [mitSatz, runde]);
   const puzzle = useMemo(() => eintrag ? baueSatzPuzzle(eintrag.bsp!.t) : null, [eintrag]);
   const [gebaut, setGebaut] = useState<number[]>([]);
+  const [geloest, setGeloest] = useState(0);
 
   if (!eintrag || !puzzle) return <div style={{ opacity: 0.7, fontSize: 13 }}>Keine Beispielsätze für diese Sprache.</div>;
 
@@ -145,7 +151,9 @@ function SatzPuzzle({ woerter, code, akzent }: { woerter: PaketWort[]; code: str
 
   return (
     <div>
-      <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 8 }}>🧩 Bringe die Wörter in die richtige Reihenfolge:</div>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6, marginBottom: 8 }}>
+        <span>🧩 Bringe die Wörter in die richtige Reihenfolge:</span>{geloest > 0 && <span>✓ {geloest} gelöst</span>}
+      </div>
       <div style={{ fontSize: 12.5, opacity: 0.7, marginBottom: 8 }}>Übersetzung: {eintrag.bsp!.ue || "—"}</div>
       <div style={{ minHeight: 40, display: "flex", gap: 6, flexWrap: "wrap", padding: "8px 10px", borderRadius: 10, background: "rgba(255,255,255,0.04)", marginBottom: 10 }} data-e2e="puzzle-bau">
         {gebaut.length === 0
@@ -170,7 +178,7 @@ function SatzPuzzle({ woerter, code, akzent }: { woerter: PaketWort[]; code: str
       <div style={{ display: "flex", gap: 8 }}>
         {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => sprich(eintrag.bsp!.t, code)}>🔊 Original hören</button>}
         <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setGebaut([])}>↺ Zurücksetzen</button>
-        <button className="wow-btn" style={{ fontSize: 13, padding: "7px 16px", marginLeft: "auto" }} onClick={() => { setGebaut([]); setRunde((r) => r + 1); }}>Nächster Satz →</button>
+        <button className="wow-btn" style={{ fontSize: 13, padding: "7px 16px", marginLeft: "auto" }} onClick={() => { if (korrekt) setGeloest((g) => g + 1); setGebaut([]); setRunde((r) => r + 1); }}>Nächster Satz →</button>
       </div>
     </div>
   );

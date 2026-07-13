@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -152,6 +152,15 @@ describe("baueSatzPuzzle", () => {
   });
   it("normalisiert Mehrfach-Leerzeichen", () => {
     expect(baueSatzPuzzle("  a   b ").woerter).toEqual(["a", "b"]);
+  });
+});
+
+describe("baueStudienblatt", () => {
+  it("erzeugt eine Markdown-Tabelle mit Kopf und Zeilen", () => {
+    const md = baueStudienblatt([{ w: "su", ue: ["Wasser"], cefr: "A1" }], "Test");
+    expect(md).toContain("# Test");
+    expect(md).toContain("| Wort | Bedeutung | Niveau |");
+    expect(md).toContain("| su | Wasser | A1 |");
   });
 });
 

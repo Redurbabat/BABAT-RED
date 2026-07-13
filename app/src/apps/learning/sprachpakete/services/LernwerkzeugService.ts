@@ -240,6 +240,12 @@ export function schaetzeNiveau(antworten: NiveauAntwort[]): string {
   return ergebnis;
 }
 
+/** Baut ein Markdown-Lernblatt aus Wörtern (Tabelle Wort/Bedeutung/CEFR). Reine Funktion. */
+export function baueStudienblatt(woerter: PaketWort[], titel = "Lernblatt"): string {
+  const zeilen = woerter.map((w) => `| ${w.w} | ${w.ue.join(", ")} | ${w.cefr ?? ""} |`);
+  return `# ${titel}\n\n| Wort | Bedeutung | Niveau |\n| --- | --- | --- |\n${zeilen.join("\n")}\n`;
+}
+
 /** Zerlegt einen Satz in Wörter und mischt sie (für ein Satzbau-Puzzle). */
 export function baueSatzPuzzle(satz: string): { woerter: string[]; gemischt: string[] } {
   const woerter = satz.trim().replace(/\s+/g, " ").split(" ").filter(Boolean);

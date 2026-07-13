@@ -1,15 +1,22 @@
 import { useState } from "react";
-import { gelerntSet, schwerSet, merkListe, lernAbdeckung, tagesZiel, setzeTagesZiel, heuteGelernt } from "../services/LernwerkzeugService";
+import type { PaketWort } from "../services/SprachpaketeService";
+import { gelerntSet, schwerSet, merkListe, lernAbdeckung, tagesZiel, setzeTagesZiel, heuteGelernt, baueStudienblatt } from "../services/LernwerkzeugService";
+import { ladeHerunter } from "../../../../utils/portabel";
 
 /* ============================================================
  * 📈 Lern-Abdeckung eines Sprachpakets — gelernt/gemerkt/schwer + Fortschrittsbalken
  * + Tagesziel (Wörter/Tag) mit Heute-Fortschritt.
  * Reine Anzeige (aggregiert vorhandene localStorage-Zähler), kein neuer Speicher.
  * ============================================================ */
-export function AbdeckungPanel({ gesamt, code, akzent }: { gesamt: number; code: string; akzent: string }) {
+export function AbdeckungPanel({ gesamt, code, akzent, woerter }: { gesamt: number; code: string; akzent: string; woerter: PaketWort[] }) {
   const a = lernAbdeckung(gesamt, gelerntSet(code).size, merkListe(code).length, schwerSet(code).size);
   const [ziel, setZiel] = useState(() => tagesZiel());
   const heute = heuteGelernt();
+  function exportBlatt() {
+    const merk = new Set(merkListe(code));
+    const auswahl = merk.size ? woerter.filter((w) => merk.has(w.w)) : woerter.slice(0, 100);
+    ladeHerunter(`lernblatt-${code}.md`, baueStudienblatt(auswahl, `Lernblatt ${code}`), "text/markdown");
+  }
   return (
     <div style={{ marginBottom: 14 }} data-e2e="abdeckung">
       <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Lern-Abdeckung</div>
@@ -28,6 +35,7 @@ export function AbdeckungPanel({ gesamt, code, akzent }: { gesamt: number; code:
           aria-label="Tagesziel" style={{ width: 62, fontSize: 12, padding: "4px 6px", borderRadius: 6, border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.05)", color: "inherit" }} />
         <span style={{ opacity: 0.7 }}>Wörter/Tag · heute {heute}/{ziel}{heute >= ziel ? " ✓" : ""}</span>
       </div>
+      <button onClick={exportBlatt} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, marginTop: 10 }} title="Gemerkte (oder erste 100) Wörter als Markdown-Lernblatt">📄 Lernblatt exportieren</button>
     </div>
   );
 }

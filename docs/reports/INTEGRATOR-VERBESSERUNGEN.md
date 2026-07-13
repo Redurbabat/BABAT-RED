@@ -132,6 +132,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 189. Metronom: Lautstärke-Regler (`metronomLautstaerke`, wirkt auf alle Klicks) + Vitest
 190. Rhythmus: Akzent-Umschalter + Lautstärke-UI im Panel
 
+### W55 — Sprach-Pakete: Lernblatt, Sitzungs- & Spielstatistik
+191. Lernwerkzeug: `baueStudienblatt` (Markdown-Lernblatt) + Vitest
+192. Sprach-Pakete: 📄 Lernblatt exportieren (gemerkte/erste 100 Wörter) im Statistik-Tab
+193. Sprach-Karten: Sitzungszähler (gesehen · gelernt diese Sitzung)
+194. Sprach-Spiele: Hör-Quiz-Bestwert je Sprache (🏅, localStorage)
+195. Sprach-Spiele: Satz-Puzzle-Zähler (gelöste Sätze diese Sitzung)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
