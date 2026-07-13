@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TabId } from "../../../app/redOsSpaces";
 import { sprache } from "../../../settings/i18n";
+import { lesezeichen, istLesezeichen, toggleLesezeichen, letzteOrte, merkeSprung } from "./services/OrteService";
 
 /* ============================================================
  * 🌍 RED Welt-Karte 3D — begehbarer 3D-Globus (Team Integrator).
@@ -38,6 +39,10 @@ export function RedWeltkarte({ showToast }: {
   const [qualitaet, setQualitaet] = useState("high");
   const [ton, setTon] = useState(false);
   const [schrift, setSchrift] = useState(100);
+  const [lz, setLz] = useState<string[]>([]);
+  const [letzte, setLetzte] = useState<string[]>([]);
+  const sucheRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { setLz(lesezeichen()); setLetzte(letzteOrte()); }, []);
 
   // Basis-Pfad respektiert vite `base` (/react/) → /react/welt-karte/index.html.
   const basis = `${import.meta.env.BASE_URL}welt-karte/index.html`;
@@ -51,7 +56,7 @@ export function RedWeltkarte({ showToast }: {
   }, []);
 
   const sendeSprache = useCallback(() => sendeAnKarte({ type: "red:setLang", lang: karteSprache() }), [sendeAnKarte]);
-  function springeZu(q: string) { sendeAnKarte({ type: "red:suche", q }); }
+  function springeZu(q: string) { sendeAnKarte({ type: "red:suche", q }); setLetzte(merkeSprung(q)); }
   function toggleLayer(l: string) { const on = !layerAn[l]; setLayerAn((p) => ({ ...p, [l]: on })); sendeAnKarte({ type: "red:layer", layer: l, on }); }
   const aktion = (id: string) => sendeAnKarte({ type: "red:aktion", id });
   const schalter = (id: string, on: boolean) => sendeAnKarte({ type: "red:schalter", id, on });
@@ -78,6 +83,18 @@ export function RedWeltkarte({ showToast }: {
     window.addEventListener("red-i18n", onLang);
     return () => window.removeEventListener("red-i18n", onLang);
   }, [sendeSprache]);
+
+  // Tastatur: „/" fokussiert das Ort-Suchfeld (wenn nicht schon in einem Feld).
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const t = e.target as HTMLElement | null;
+      if (e.key === "/" && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) {
+        e.preventDefault(); sucheRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Fallback: wenn nach 18 s kein red:ready kam, Fehlerkarte anbieten.
   useEffect(() => {
@@ -121,12 +138,33 @@ export function RedWeltkarte({ showToast }: {
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
           <form onSubmit={(e) => { e.preventDefault(); const q = suchtext.trim(); if (q) springeZu(q); }}
             style={{ display: "flex", gap: 6, flex: "1 1 240px", minWidth: 0 }}>
-            <input value={suchtext} onChange={(e) => setSuchtext(e.target.value)}
-              placeholder="Ort suchen (z. B. Diyarbakır, Erbil, Rojava) …" aria-label="Ort auf der Karte suchen"
+            <input ref={sucheRef} value={suchtext} onChange={(e) => setSuchtext(e.target.value)}
+              placeholder='Ort suchen („/" fokussiert) …' aria-label="Ort auf der Karte suchen"
               style={{ flex: 1, minWidth: 0, fontSize: 12.5, padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.05)", color: "inherit" }} />
             <button type="submit" className="wow-btn" style={{ fontSize: 12, padding: "6px 12px" }}>🔍</button>
+            {suchtext.trim() && (
+              <button type="button" onClick={() => setLz(toggleLesezeichen(suchtext))} className="wow-chip"
+                style={{ cursor: "pointer", fontSize: 12, color: istLesezeichen(suchtext) ? "#eab308" : undefined }} title="Ort als Lesezeichen">{istLesezeichen(suchtext) ? "★" : "☆"}</button>
+            )}
           </form>
           <span style={{ fontSize: 11.5, opacity: 0.55, width: "100%" }} />
+          {lz.length > 0 && (<>
+            <span style={{ fontSize: 11.5, opacity: 0.55 }}>★ Lesezeichen:</span>
+            {lz.map((o) => (
+              <span key={o} className="wow-chip" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 12 }}>
+                <button onClick={() => springeZu(o)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit" }}>{o}</button>
+                <button onClick={() => setLz(toggleLesezeichen(o))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} title="Lesezeichen entfernen">✕</button>
+              </span>
+            ))}
+            <span style={{ fontSize: 11.5, opacity: 0.55, width: "100%" }} />
+          </>)}
+          {letzte.length > 0 && (<>
+            <span style={{ fontSize: 11.5, opacity: 0.55 }}>🕘 Zuletzt:</span>
+            {letzte.map((o) => (
+              <button key={o} onClick={() => springeZu(o)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12, opacity: 0.8 }}>{o}</button>
+            ))}
+            <span style={{ fontSize: 11.5, opacity: 0.55, width: "100%" }} />
+          </>)}
           <span style={{ fontSize: 11.5, opacity: 0.55 }}>Sprung zu:</span>
           {["Hewlêr", "Amed", "Silêmanî", "Wan", "Kobanê", "Mahabad", "Zürich"].map((o) => (
             <button key={o} onClick={() => springeZu(o)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }}>{o}</button>

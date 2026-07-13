@@ -118,6 +118,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 179. Zweitgehirn: Kennzahlen in der Kopfzeile (Ø Wörter · unverlinkt)
 180. Zweitgehirn: 📝 Frage-Vorlagen (4 Starter zum Vervollständigen)
 
+### W53 — Welt-karte: Lesezeichen, zuletzt besucht, Tastatur
+181. OrteService: Orts-Lesezeichen + zuletzt-besucht (localStorage) + 3 Vitests
+182. Welt-karte: ★ aktuellen Such-Ort als Lesezeichen + Lesezeichen-Chips
+183. Welt-karte: 🕘 zuletzt besuchte Orte als Schnellsprung
+184. Welt-karte: Sprünge werden gemerkt (springeZu → merkeSprung)
+185. Welt-karte: „/" fokussiert das Ort-Suchfeld (Tastatur)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
