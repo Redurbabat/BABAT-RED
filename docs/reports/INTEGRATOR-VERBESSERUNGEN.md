@@ -83,6 +83,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 154. Musiktheorie/Panel: ⭐ Skala/Akkord als Favorit merken + Schnellzugriff-Reihe
 155. TheoriePanel: Gehörbildung Akkord-Qualität (Dur/Moll/vermindert/übermäßig/Dom7 raten)
 
+### W48 — Sprach-Pakete: Üben-Bereich (Hör-Quiz + Satz-Puzzle)
+156. Lernwerkzeug: `baueSatzPuzzle` (Satz mischen) + 2 Vitests
+157. Sprach-Pakete: neuer Tab 🎮 Üben mit Modus-Umschalter
+158. Sprach-Spiele: 🎧 Hör-Quiz (TTS spielt das Wort → Bedeutung raten, Punktestand)
+159. Sprach-Spiele: 🧩 Satz-Puzzle (Beispielsatz aus gemischten Wörtern zusammensetzen, Prüfung)
+160. Sprach-Spiele: Original hören + Zurücksetzen + nächster Satz/Wort
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

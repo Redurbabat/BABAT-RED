@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -140,5 +140,17 @@ describe("Tagesziel & heute gelernt", () => {
     expect(verbucheGelernt("2026-07-12")).toBe(2);
     expect(heuteGelernt("2026-07-12")).toBe(2);
     expect(heuteGelernt("2026-07-13")).toBe(0); // neuer Tag
+  });
+});
+
+describe("baueSatzPuzzle", () => {
+  it("gemischt ist eine Permutation der Originalwörter", () => {
+    const r = baueSatzPuzzle("ich gehe nach Hause");
+    expect(r.woerter).toEqual(["ich", "gehe", "nach", "Hause"]);
+    expect([...r.gemischt].sort()).toEqual([...r.woerter].sort());
+    expect(r.gemischt.length).toBe(4);
+  });
+  it("normalisiert Mehrfach-Leerzeichen", () => {
+    expect(baueSatzPuzzle("  a   b ").woerter).toEqual(["a", "b"]);
   });
 });

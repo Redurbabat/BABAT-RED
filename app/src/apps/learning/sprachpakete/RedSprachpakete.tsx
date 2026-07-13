@@ -11,6 +11,7 @@ import { sprich, sprichAbsaetze, ttsVerfuegbar } from "../lexis/services/AudioSe
 import { KartenModus } from "./components/KartenModus";
 import { VerbenPanel, ThemenPanel } from "./components/InhaltPanels";
 import { AbdeckungPanel } from "./components/AbdeckungPanel";
+import { SprachSpiele } from "./components/SprachSpiele";
 
 /* ============================================================
  * 🌍 RED Sprach-Pakete — Wörterbuch, Grammatik & Lesetexte in 9 Sprachen.
@@ -20,7 +21,7 @@ import { AbdeckungPanel } from "./components/AbdeckungPanel";
 
 const AKZENT = "#7dd3fc";
 const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
-type Unter = "woerter" | "karten" | "quiz" | "themen" | "grammatik" | "verben" | "texte" | "stats";
+type Unter = "woerter" | "karten" | "quiz" | "spiele" | "themen" | "grammatik" | "verben" | "texte" | "stats";
 
 export function RedSprachpakete({ showToast, onNavigate }: {
   showToast: (msg: string) => void;
@@ -196,7 +197,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
 
         {/* Unter-Tabs */}
         <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap", alignItems: "center" }}>
-          {([["woerter", "📖 Wörterbuch"], ["karten", "🃏 Karten"], ["quiz", "🎯 Quiz"], ["themen", `🗂 Themen (${themenFuer.length})`], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["verben", `🔤 Verben (${konjFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`], ["stats", "📊 Statistik"]] as const).map(([id, label]) => (
+          {([["woerter", "📖 Wörterbuch"], ["karten", "🃏 Karten"], ["quiz", "🎯 Quiz"], ["spiele", "🎮 Üben"], ["themen", `🗂 Themen (${themenFuer.length})`], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["verben", `🔤 Verben (${konjFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`], ["stats", "📊 Statistik"]] as const).map(([id, label]) => (
             <button key={id} onClick={() => { setThemaWoerter(null); setUnter(id as Unter); }} className="wow-chip"
               style={{ cursor: "pointer", background: unter === id ? `${AKZENT}22` : undefined, fontWeight: unter === id ? 700 : 400 }}>
               {label}
@@ -289,6 +290,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
           </div>
         )}
 
+        {unter === "spiele" && paket && <SprachSpiele woerter={paket.eintraege} code={code} akzent={AKZENT} />}
         {/* Karteikarten */}
         {unter === "karten" && paket && (
           <KartenModus woerter={themaWoerter ?? (merk.length >= 4 ? paket.eintraege.filter((e) => merk.includes(e.w)) : paket.eintraege)} code={code} akzent={AKZENT} />

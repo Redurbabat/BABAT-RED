@@ -191,6 +191,18 @@ export function verbucheGelernt(heute = iso(new Date())): number {
   return anzahl;
 }
 
+/** Zerlegt einen Satz in Wörter und mischt sie (für ein Satzbau-Puzzle). */
+export function baueSatzPuzzle(satz: string): { woerter: string[]; gemischt: string[] } {
+  const woerter = satz.trim().replace(/\s+/g, " ").split(" ").filter(Boolean);
+  const gemischt = [...woerter];
+  // Fisher-Yates; bei ≥2 unterschiedlichen Wörtern erneut mischen, falls Zufall = Original.
+  for (let i = gemischt.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [gemischt[i], gemischt[j]] = [gemischt[j], gemischt[i]];
+  }
+  return { woerter, gemischt };
+}
+
 /** Sortiert Wörter (alphabetisch nach Lemma ODER nach CEFR-Stufe, dann Lemma). */
 export function sortiere(woerter: PaketWort[], modus: "alpha" | "cefr"): PaketWort[] {
   const rang: Record<string, number> = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4, C2: 5 };
