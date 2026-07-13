@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
-import { baueQuiz, baueSatzPuzzle } from "../services/LernwerkzeugService";
+import { baueQuiz, baueSatzPuzzle, schaetzeNiveau, type NiveauAntwort } from "../services/LernwerkzeugService";
 import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
 
 /* ============================================================
@@ -9,16 +9,75 @@ import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
  * Nutzt vorhandene Bausteine (baueQuiz, baueSatzPuzzle, AudioService).
  * ============================================================ */
 export function SprachSpiele({ woerter, code, akzent }: { woerter: PaketWort[]; code: string; akzent: string }) {
-  const [modus, setModus] = useState<"hoeren" | "satz">("hoeren");
+  const [modus, setModus] = useState<"hoeren" | "satz" | "niveau">("hoeren");
   return (
     <div className="wow-card" style={{ padding: 16 }}>
-      <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
-        {([["hoeren", "🎧 Hör-Quiz"], ["satz", "🧩 Satz-Puzzle"]] as const).map(([m, label]) => (
+      <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
+        {([["hoeren", "🎧 Hör-Quiz"], ["satz", "🧩 Satz-Puzzle"], ["niveau", "🎓 Einstufung"]] as const).map(([m, label]) => (
           <button key={m} className="wow-chip" onClick={() => setModus(m)}
             style={{ cursor: "pointer", background: modus === m ? `${akzent}33` : undefined, fontWeight: modus === m ? 700 : 400 }}>{label}</button>
         ))}
       </div>
-      {modus === "hoeren" ? <HoerQuiz woerter={woerter} code={code} akzent={akzent} /> : <SatzPuzzle woerter={woerter} code={code} akzent={akzent} />}
+      {modus === "hoeren" && <HoerQuiz woerter={woerter} code={code} akzent={akzent} />}
+      {modus === "satz" && <SatzPuzzle woerter={woerter} code={code} akzent={akzent} />}
+      {modus === "niveau" && <NiveauTest woerter={woerter} akzent={akzent} />}
+    </div>
+  );
+}
+
+function NiveauTest({ woerter, akzent }: { woerter: PaketWort[]; akzent: string }) {
+  const fragen = useMemo(() => baueQuiz(woerter.filter((w) => w.cefr), 12, "fremdZuDe"), [woerter]);
+  const cefrs = useMemo(() => {
+    const byWort = new Map(woerter.map((w) => [w.w, w.cefr]));
+    return fragen.map((f) => byWort.get(f.prompt) ?? "");
+  }, [fragen, woerter]);
+  const [i, setI] = useState(0);
+  const [antworten, setAntworten] = useState<NiveauAntwort[]>([]);
+  const [gewaehlt, setGewaehlt] = useState<number | null>(null);
+
+  if (fragen.length < 4) return <div style={{ opacity: 0.7, fontSize: 13 }}>Zu wenige eingestufte Wörter für einen Test.</div>;
+  if (i >= fragen.length) {
+    const niveau = schaetzeNiveau(antworten);
+    const richtig = antworten.filter((a) => a.richtig).length;
+    return (
+      <div style={{ textAlign: "center" }}>
+        <div style={{ fontSize: 13, opacity: 0.7 }}>Dein geschätztes Niveau</div>
+        <div style={{ fontSize: 44, fontWeight: 800, color: akzent, margin: "6px 0" }} data-e2e="niveau-ergebnis">{niveau}</div>
+        <div style={{ fontSize: 13, opacity: 0.7 }}>{richtig}/{antworten.length} richtig · keine offizielle Zertifizierung</div>
+        <button className="wow-btn" style={{ fontSize: 14, padding: "9px 20px", marginTop: 14 }} onClick={() => { setI(0); setAntworten([]); setGewaehlt(null); }}>↻ Nochmal</button>
+      </div>
+    );
+  }
+  const f = fragen[i];
+  function antwort(oi: number) {
+    if (gewaehlt != null) return;
+    setGewaehlt(oi);
+    setAntworten((a) => [...a, { cefr: cefrs[i], richtig: oi === f.richtig }]);
+  }
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6, marginBottom: 4 }}>
+        <span>Frage {i + 1} / {fragen.length}</span><span>{cefrs[i]}</span>
+      </div>
+      <div style={{ height: 4, borderRadius: 2, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginBottom: 10 }}>
+        <div style={{ width: `${(i / fragen.length) * 100}%`, height: "100%", background: akzent }} />
+      </div>
+      <div style={{ textAlign: "center", fontSize: 26, fontWeight: 800, marginBottom: 12 }}>{f.prompt}</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {f.optionen.map((opt, oi) => {
+          const zeigen = gewaehlt != null;
+          const bg = zeigen ? (oi === f.richtig ? "#22c55e33" : oi === gewaehlt ? "#ef444433" : undefined) : undefined;
+          return (
+            <button key={oi} onClick={() => antwort(oi)} disabled={zeigen} className="wow-card"
+              style={{ padding: "10px 14px", textAlign: "left", cursor: zeigen ? "default" : "pointer", background: bg, border: "1px solid rgba(255,255,255,0.1)" }}>{opt}</button>
+          );
+        })}
+      </div>
+      {gewaehlt != null && (
+        <button className="wow-btn" style={{ fontSize: 13, padding: "8px 18px", marginTop: 12 }} onClick={() => { setGewaehlt(null); setI((x) => x + 1); }}>
+          {i + 1 < fragen.length ? "Weiter →" : "Auswertung"}
+        </button>
+      )}
     </div>
   );
 }

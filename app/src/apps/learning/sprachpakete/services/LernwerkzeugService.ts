@@ -175,6 +175,8 @@ export function setzeTagesZiel(n: number): number {
   return z;
 }
 
+const HIST_KEY = "redOs.sprachpaketeVerlauf";
+
 /** Heute gelernte Wörter (datumsgestempelt, springt bei Tageswechsel auf 0). */
 export function heuteGelernt(heute = iso(new Date())): number {
   try {
@@ -188,7 +190,54 @@ export function verbucheGelernt(heute = iso(new Date())): number {
   try { m = JSON.parse(localStorage.getItem(HEUTE_KEY) || "{}"); } catch { m = {}; }
   const anzahl = (m.datum === heute ? (Number(m.anzahl) || 0) : 0) + 1;
   try { localStorage.setItem(HEUTE_KEY, JSON.stringify({ datum: heute, anzahl })); } catch { /* egal */ }
+  // Verlauf (Datum→Anzahl, gekappt) für die Streak-Berechnung.
+  try {
+    const h: Record<string, number> = JSON.parse(localStorage.getItem(HIST_KEY) || "{}");
+    h[heute] = (h[heute] || 0) + 1;
+    const eintraege = Object.entries(h).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 90);
+    localStorage.setItem(HIST_KEY, JSON.stringify(Object.fromEntries(eintraege)));
+  } catch { /* egal */ }
   return anzahl;
+}
+
+/** Lern-Verlauf (Datum→Anzahl) für die Streak-Anzeige. */
+export function lernVerlauf(): Record<string, number> {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY) || "{}"); } catch { return {}; }
+}
+
+/** Aktuelle Tage-Streak: aufeinanderfolgende Tage mit ≥1 gelerntem Wort (reine Funktion). */
+export function lernStreak(verlauf: Record<string, number>, heute = iso(new Date())): number {
+  let streak = 0;
+  const tag = new Date(heute + "T12:00:00");
+  // Wenn heute noch nichts gelernt wurde, zählt die Streak ab gestern (fair).
+  if (!verlauf[iso(tag)]) tag.setDate(tag.getDate() - 1);
+  for (;;) {
+    if (!verlauf[iso(tag)]) break;
+    streak++;
+    tag.setDate(tag.getDate() - 1);
+  }
+  return streak;
+}
+
+export interface NiveauAntwort { cefr: string; richtig: boolean }
+/**
+ * Schätzt das CEFR-Niveau aus Quiz-Antworten (reine Funktion): das höchste Niveau,
+ * auf dem ≥60 % richtig sind (bei mind. 2 Fragen je Stufe). Fällt auf „A1" zurück.
+ */
+export function schaetzeNiveau(antworten: NiveauAntwort[]): string {
+  const stufen = ["A1", "A2", "B1", "B2", "C1", "C2"];
+  const stat: Record<string, { r: number; g: number }> = {};
+  for (const a of antworten) {
+    if (!stufen.includes(a.cefr)) continue;
+    (stat[a.cefr] ??= { r: 0, g: 0 }).g++;
+    if (a.richtig) stat[a.cefr].r++;
+  }
+  let ergebnis = "A1";
+  for (const s of stufen) {
+    const st = stat[s];
+    if (st && st.g >= 2 && st.r / st.g >= 0.6) ergebnis = s;
+  }
+  return ergebnis;
 }
 
 /** Zerlegt einen Satz in Wörter und mischt sie (für ein Satzbau-Puzzle). */

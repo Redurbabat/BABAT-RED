@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -152,5 +152,33 @@ describe("baueSatzPuzzle", () => {
   });
   it("normalisiert Mehrfach-Leerzeichen", () => {
     expect(baueSatzPuzzle("  a   b ").woerter).toEqual(["a", "b"]);
+  });
+});
+
+describe("schaetzeNiveau", () => {
+  it("höchstes Niveau mit ≥60 % (≥2 Fragen) gewinnt", () => {
+    const a = [
+      { cefr: "A1", richtig: true }, { cefr: "A1", richtig: true },
+      { cefr: "B1", richtig: true }, { cefr: "B1", richtig: true },
+      { cefr: "C1", richtig: false }, { cefr: "C1", richtig: false },
+    ];
+    expect(schaetzeNiveau(a)).toBe("B1");
+  });
+  it("keine Daten → A1", () => {
+    expect(schaetzeNiveau([])).toBe("A1");
+  });
+});
+
+describe("lernStreak", () => {
+  it("zählt aufeinanderfolgende Tage ab heute", () => {
+    const v = { "2026-07-13": 3, "2026-07-12": 1, "2026-07-11": 2, "2026-07-09": 5 };
+    expect(lernStreak(v, "2026-07-13")).toBe(3); // 13,12,11 — Lücke am 10.
+  });
+  it("heute leer → zählt ab gestern", () => {
+    const v = { "2026-07-12": 1, "2026-07-11": 1 };
+    expect(lernStreak(v, "2026-07-13")).toBe(2);
+  });
+  it("keine Historie → 0", () => {
+    expect(lernStreak({}, "2026-07-13")).toBe(0);
   });
 });

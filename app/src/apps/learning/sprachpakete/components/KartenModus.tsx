@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
 import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
-import { gelerntSet, markiereGelernt, schwerSet, toggleSchwer, heuteGelernt, verbucheGelernt, tagesZiel } from "../services/LernwerkzeugService";
+import { gelerntSet, markiereGelernt, schwerSet, toggleSchwer, heuteGelernt, verbucheGelernt, tagesZiel, lernStreak, lernVerlauf } from "../services/LernwerkzeugService";
 
 /* ============================================================
  * 🃏 Karteikarten-Modus für Sprach-Pakete — umdrehen, weiter, mischen.
@@ -78,6 +78,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
 
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }} data-e2e="tagesziel">
         <span style={{ fontSize: 11, opacity: 0.6, whiteSpace: "nowrap" }}>🎯 Heute {heute}/{ziel}</span>
+        {lernStreak(lernVerlauf()) > 0 && <span style={{ fontSize: 11, whiteSpace: "nowrap" }} title="Tage in Folge gelernt">🔥 {lernStreak(lernVerlauf())}</span>}
         <div style={{ flex: 1, height: 5, borderRadius: 3, background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
           <div style={{ width: `${Math.min(100, (heute / ziel) * 100)}%`, height: "100%", background: heute >= ziel ? "#22c55e" : akzent, transition: "width 200ms" }} />
         </div>

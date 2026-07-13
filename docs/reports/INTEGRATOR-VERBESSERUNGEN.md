@@ -104,6 +104,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 169. Rhythmus: Groove-Presets (Gerade/Rock/Shuffle/Walzer/Marsch/6-8 → Takt+Unterteilung+Swing)
 170. Musik: Akkordfolge/Transponierer in die Zwischenablage kopieren
 
+### W51 — Sprach-Pakete: Einstufungstest & Lern-Streak
+171. Lernwerkzeug: `schaetzeNiveau` (CEFR-Einstufung aus Quiz-Antworten) + 2 Vitests
+172. Sprach-Spiele: 🎓 Einstufungstest (gemischter Test → geschätztes Niveau, klar „keine Zertifizierung")
+173. Lernwerkzeug: Lern-Verlauf (Datum→Anzahl, gekappt 90 Tage) + `lernStreak` + 3 Vitests
+174. Sprach-Karten: 🔥 Lern-Streak-Anzeige (Tage in Folge)
+175. Lernwerkzeug: `verbucheGelernt` pflegt den Verlauf für die Streak
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
