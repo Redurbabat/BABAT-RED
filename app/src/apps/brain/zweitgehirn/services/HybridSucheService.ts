@@ -239,6 +239,21 @@ export function findeAehnliche(notiz: WissenNotiz, alle: WissenNotiz[], max = 4)
     .slice(0, max);
 }
 
+/** Anzahl Notizen je Ordner (reine Funktion). */
+export function ordnerVerteilung(notizen: WissenNotiz[]): { ordner: string; anzahl: number }[] {
+  const zaehler = new Map<string, number>();
+  for (const n of notizen) { const o = n.ordner || "—"; zaehler.set(o, (zaehler.get(o) ?? 0) + 1); }
+  return [...zaehler.entries()].sort((a, b) => b[1] - a[1]).map(([ordner, anzahl]) => ({ ordner, anzahl }));
+}
+
+/** Erste `maxZeilen` nicht-leere Zeilen einer Notiz (ohne Wikilink-Klammern) als Vorschau. */
+export function notizVorschau(inhalt: string, maxZeilen = 3): string {
+  return (inhalt || "")
+    .replace(/\[\[([^\]|#]+?)(?:\|[^\]]*)?\]\]/g, "$1")
+    .split(/\n+/).map((z) => z.trim()).filter(Boolean)
+    .slice(0, maxZeilen).join("\n");
+}
+
 /** Grobe Lesezeit in Minuten (≈200 Wörter/Min, min. 1). Reine Funktion. */
 export function leseZeit(text: string): number {
   const woerter = (text || "").trim().split(/\s+/).filter(Boolean).length;

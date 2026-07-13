@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, neueNotiz, ORDNER } from "../wissen/services/WissenService";
 import { ladeHerunter } from "../../../utils/portabel";
-import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, findeAehnliche, duenneThemen, notizIndexMd } from "./services/HybridSucheService";
+import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, findeAehnliche, duenneThemen, notizIndexMd, ordnerVerteilung, notizVorschau } from "./services/HybridSucheService";
 import { frageAntwort, verlaesslichkeit, type ZgAntwort, type Detailgrad } from "./services/ZweitgehirnService";
 import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog, gespeicherteSuchen, toggleSuche, type AntwortLogEintrag } from "./services/ZweitgehirnVerlaufService";
 import { sprich, ttsVerfuegbar } from "../../learning/lexis/services/AudioService";
@@ -52,6 +52,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   const verwaist = useMemo(() => verwaisteNotizen(notizen).slice(0, 6), [notizen]);
   const zeitachse = useMemo(() => notizZeitachse(notizen, 8), [notizen]);
   const duenn = useMemo(() => duenneThemen(notizen, 10), [notizen]);
+  const ordnerVert = useMemo(() => ordnerVerteilung(notizen), [notizen]);
   useEffect(() => { setVerlauf(frageVerlauf()); setPins(gepinnteFragen()); setLog(antwortLog()); setSuchen(gespeicherteSuchen()); }, []);
   // Tastatur „/" fokussiert das Notizsuchfeld.
   useEffect(() => {
@@ -384,6 +385,17 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                 </div>
               </div>
             )}
+            {!sucheQ.trim() && ordnerVert.length > 1 && (
+              <div style={{ marginTop: 4 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, opacity: 0.5, marginBottom: 4 }}>📂 ORDNER</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {ordnerVert.map((o) => (
+                    <button key={o.ordner} onClick={() => setSucheOrdner(sucheOrdner === o.ordner ? "" : o.ordner)} className="wow-chip"
+                      style={{ cursor: "pointer", fontSize: 11, background: sucheOrdner === o.ordner ? `${AKZENT}22` : undefined }}>{ORDNER.find((x) => x.id === o.ordner)?.ico ?? "📁"} {ORDNER.find((x) => x.id === o.ordner)?.name ?? o.ordner} <span style={{ opacity: 0.5 }}>{o.anzahl}</span></button>
+                  ))}
+                </div>
+              </div>
+            )}
             {!sucheQ.trim() && zeitachse.length > 0 && (
               <div style={{ marginTop: 4 }}>
                 <div style={{ fontSize: 11, fontWeight: 700, opacity: 0.5, marginBottom: 4 }}>📅 ZEITACHSE</div>
@@ -427,7 +439,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
               <div key={t.notiz.id} className="wow-card" style={{ padding: "8px 10px" }}>
                 <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 600 }}>{t.notiz.titel}
+                    <div style={{ fontSize: 13.5, fontWeight: 600 }} title={notizVorschau(t.notiz.inhalt, 4)}>{t.notiz.titel}
                       <span style={{ fontSize: 10, opacity: 0.4, fontWeight: 400, marginLeft: 6 }}>{ORDNER.find((o) => o.id === t.notiz.ordner)?.ico} {t.notiz.geaendert?.slice(0, 10)} · ⏱ {leseZeit(t.notiz.inhalt)} min</span>
                     </div>
                     <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{hebeHervor(t.beleg, suchBegriffe)}</div>

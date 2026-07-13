@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { neutralisiereQuelle, validiereZitate, verlaesslichkeit } from "./ZweitgehirnService";
-import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, notizAehnlichkeit, findeAehnliche, duenneThemen, notizIndexMd } from "./HybridSucheService";
+import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, notizAehnlichkeit, findeAehnliche, duenneThemen, notizIndexMd, ordnerVerteilung, notizVorschau } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -225,6 +225,24 @@ describe("wissensSnapshot", () => {
     expect(s.neueste).toBe("2026-07-10");
     expect(s.aelteste).toBe("2026-07-01");
     expect(s.topThemen[0]).toBe("x");
+  });
+});
+
+describe("ordnerVerteilung", () => {
+  it("zählt Notizen je Ordner, häufigste zuerst", () => {
+    const menge = [
+      notiz({ id: "a", ordner: "inbox" }), notiz({ id: "b", ordner: "inbox" }), notiz({ id: "c", ordner: "projects" }),
+    ];
+    const v = ordnerVerteilung(menge);
+    expect(v[0]).toEqual({ ordner: "inbox", anzahl: 2 });
+    expect(v[1]).toEqual({ ordner: "projects", anzahl: 1 });
+  });
+});
+
+describe("notizVorschau", () => {
+  it("erste N nicht-leere Zeilen, ohne [[Klammern]]", () => {
+    const p = notizVorschau("Zeile 1\n\nSiehe [[Notiz B]]\n\nZeile 3\nZeile 4", 3);
+    expect(p).toBe("Zeile 1\nSiehe Notiz B\nZeile 3");
   });
 });
 

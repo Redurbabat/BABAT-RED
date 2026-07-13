@@ -265,6 +265,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 279. Eigene: 🃏 Üben (eigene Wörter über KartenModus, eigener Leitner-Kanal)
 280. Eigene: ⤓ CSV-Export der eigenen Wörter
 
+### W73 — Zweitgehirn: Ordner-Verteilung & Notiz-Vorschau
+281. HybridSuche: `ordnerVerteilung` (Notizen je Ordner) + Vitest
+282. Zweitgehirn: 📂 Ordner-Verteilung im leeren Zustand (klickbar → filtert)
+283. HybridSuche: `notizVorschau` (erste N Zeilen, ohne [[Klammern]]) + Vitest
+284. Zweitgehirn: Notiz-Vorschau als Tooltip an Suchtreffern
+285. Zweitgehirn: Ordner-Klick setzt den Ordner-Filter
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
