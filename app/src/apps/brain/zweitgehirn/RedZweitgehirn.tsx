@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, neueNotiz, ORDNER } from "../wissen/services/WissenService";
 import { ladeHerunter } from "../../../utils/portabel";
-import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot } from "./services/HybridSucheService";
+import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, findeAehnliche } from "./services/HybridSucheService";
 import { frageAntwort, verlaesslichkeit, type ZgAntwort, type Detailgrad } from "./services/ZweitgehirnService";
 import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog, gespeicherteSuchen, toggleSuche, type AntwortLogEintrag } from "./services/ZweitgehirnVerlaufService";
 import { sprich, ttsVerfuegbar } from "../../learning/lexis/services/AudioService";
@@ -66,6 +66,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   const [sucheOrdner, setSucheOrdner] = useState("");
   const [sortDatum, setSortDatum] = useState(false);
   const [zusammen, setZusammen] = useState<Record<string, string>>({});
+  const [aehnlich, setAehnlich] = useState<string | null>(null);
   const [suchen, setSuchen] = useState<string[]>([]);
   const sucheRef = useRef<HTMLInputElement>(null);
   const anfrage = useMemo(() => parseSuchAnfrage(sucheQ), [sucheQ]);
@@ -406,17 +407,35 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
               </div>
             )}
             {treffer.map((t) => (
-              <div key={t.notiz.id} className="wow-card" style={{ padding: "8px 10px", display: "flex", gap: 8, alignItems: "flex-start" }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 600 }}>{t.notiz.titel}
-                    <span style={{ fontSize: 10, opacity: 0.4, fontWeight: 400, marginLeft: 6 }}>{ORDNER.find((o) => o.id === t.notiz.ordner)?.ico} {t.notiz.geaendert?.slice(0, 10)} · ⏱ {leseZeit(t.notiz.inhalt)} min</span>
+              <div key={t.notiz.id} className="wow-card" style={{ padding: "8px 10px" }}>
+                <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13.5, fontWeight: 600 }}>{t.notiz.titel}
+                      <span style={{ fontSize: 10, opacity: 0.4, fontWeight: 400, marginLeft: 6 }}>{ORDNER.find((o) => o.id === t.notiz.ordner)?.ico} {t.notiz.geaendert?.slice(0, 10)} · ⏱ {leseZeit(t.notiz.inhalt)} min</span>
+                    </div>
+                    <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{hebeHervor(t.beleg, suchBegriffe)}</div>
+                    {zusammen[t.notiz.id] && <div style={{ fontSize: 12, opacity: 0.85, marginTop: 4, padding: "6px 8px", borderRadius: 6, background: `${AKZENT}12` }}>📄 {zusammen[t.notiz.id]}</div>}
                   </div>
-                  <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{hebeHervor(t.beleg, suchBegriffe)}</div>
-                  {zusammen[t.notiz.id] && <div style={{ fontSize: 12, opacity: 0.85, marginTop: 4, padding: "6px 8px", borderRadius: 6, background: `${AKZENT}12` }}>📄 {zusammen[t.notiz.id]}</div>}
+                  <button onClick={() => setZusammen((z) => z[t.notiz.id] ? (() => { const n = { ...z }; delete n[t.notiz.id]; return n; })() : { ...z, [t.notiz.id]: zusammenfassung(t.notiz.inhalt, 3) })}
+                    className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Kurz zusammenfassen">📄</button>
+                  <button onClick={() => setAehnlich((a) => a === t.notiz.id ? null : t.notiz.id)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, background: aehnlich === t.notiz.id ? `${AKZENT}22` : undefined }} title="Ähnliche Notizen">🔍</button>
+                  <button onClick={() => fragen(`Was steht in „${t.notiz.titel}"?`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Dazu fragen">❓</button>
                 </div>
-                <button onClick={() => setZusammen((z) => z[t.notiz.id] ? (() => { const n = { ...z }; delete n[t.notiz.id]; return n; })() : { ...z, [t.notiz.id]: zusammenfassung(t.notiz.inhalt, 3) })}
-                  className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Kurz zusammenfassen">📄</button>
-                <button onClick={() => fragen(`Was steht in „${t.notiz.titel}"?`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Dazu fragen">❓</button>
+                {aehnlich === t.notiz.id && (() => {
+                  const sim = findeAehnliche(t.notiz, notizen, 4);
+                  return (
+                    <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+                      <div style={{ fontSize: 10.5, fontWeight: 700, opacity: 0.5, marginBottom: 4 }}>🔍 ÄHNLICH</div>
+                      {sim.length === 0 ? <div style={{ fontSize: 12, opacity: 0.5 }}>Keine ähnlichen Notizen.</div> : (
+                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          {sim.map((s) => (
+                            <button key={s.notiz.id} onClick={() => setSucheQ(s.notiz.titel)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11.5 }} title={`${Math.round(s.score * 100)}% Überschneidung`}>{s.notiz.titel} <span style={{ opacity: 0.5 }}>{Math.round(s.score * 100)}%</span></button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             ))}
           </div>

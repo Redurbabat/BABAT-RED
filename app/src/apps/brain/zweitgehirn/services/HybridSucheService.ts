@@ -194,6 +194,32 @@ export function themenGewichte(notizen: WissenNotiz[], max = 20): { tag: string;
   return eintraege.map(([tag, anzahl]) => ({ tag, anzahl, gewicht: 1 + Math.round((anzahl / maxN) * 4) }));
 }
 
+function tokenSet(n: WissenNotiz): Set<string> {
+  const s = new Set<string>();
+  for (const t of tokenisiere(`${n.titel} ${n.inhalt}`)) if (t.length >= 3) s.add(t);
+  for (const t of parseTags(n.inhalt)) s.add("#" + t.toLowerCase());
+  return s;
+}
+
+/** Jaccard-Ähnlichkeit zweier Notizen über Tokens + #tags (0…1, reine Funktion). */
+export function notizAehnlichkeit(a: WissenNotiz, b: WissenNotiz): number {
+  const sa = tokenSet(a), sb = tokenSet(b);
+  if (!sa.size || !sb.size) return 0;
+  let schnitt = 0;
+  for (const t of sa) if (sb.has(t)) schnitt++;
+  return schnitt / (sa.size + sb.size - schnitt);
+}
+
+/** Die ähnlichsten Notizen zu einer gegebenen (reine Funktion). */
+export function findeAehnliche(notiz: WissenNotiz, alle: WissenNotiz[], max = 4): { notiz: WissenNotiz; score: number }[] {
+  return alle
+    .filter((n) => n.id !== notiz.id)
+    .map((n) => ({ notiz: n, score: notizAehnlichkeit(notiz, n) }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, max);
+}
+
 /** Grobe Lesezeit in Minuten (≈200 Wörter/Min, min. 1). Reine Funktion. */
 export function leseZeit(text: string): number {
   const woerter = (text || "").trim().split(/\s+/).filter(Boolean).length;

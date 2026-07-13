@@ -216,6 +216,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 244. Sprach-Karten: Box-Anzeige (●○○○○) je Karte
 245. Sprach-Pakete: Leitner-Box-Verteilung im Statistik-Tab
 
+### W66 — Zweitgehirn: Ähnliche Notizen
+246. HybridSuche: `notizAehnlichkeit` (Jaccard über Tokens + #tags) + 2 Vitests
+247. HybridSuche: `findeAehnliche` (ähnlichste Notizen zu einer) + Vitest
+248. Zweitgehirn: 🔍 „Ähnlich"-Knopf je Suchtreffer (klappt ähnliche Notizen auf)
+249. Zweitgehirn: Ähnlichkeits-Score in % je Vorschlag
+250. Zweitgehirn: Klick auf ähnliche Notiz öffnet sie in der Suche
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

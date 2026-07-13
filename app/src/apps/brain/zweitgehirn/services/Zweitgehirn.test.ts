@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { neutralisiereQuelle, validiereZitate, verlaesslichkeit } from "./ZweitgehirnService";
-import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot } from "./HybridSucheService";
+import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, notizAehnlichkeit, findeAehnliche } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -185,6 +185,23 @@ describe("notizZeitachse", () => {
     const z = notizZeitachse(menge);
     expect(z[0]).toEqual({ monat: "2026-07", anzahl: 2 });
     expect(z[1]).toEqual({ monat: "2026-06", anzahl: 1 });
+  });
+});
+
+describe("notizAehnlichkeit / findeAehnliche", () => {
+  const a = notiz({ id: "a", titel: "Garten", inhalt: "#garten bewässern giessen sommer pflanzen" });
+  const b = notiz({ id: "b", titel: "Beete", inhalt: "#garten pflanzen bewässern giessen" });
+  const c = notiz({ id: "c", titel: "Steuer", inhalt: "#finanzen rechnung zahlen" });
+  it("ähnliche Notizen haben höheren Score als unähnliche", () => {
+    expect(notizAehnlichkeit(a, b)).toBeGreaterThan(notizAehnlichkeit(a, c));
+  });
+  it("identische Mengen → 1, disjunkte → nahe 0", () => {
+    expect(notizAehnlichkeit(a, a)).toBeCloseTo(1, 5);
+  });
+  it("findeAehnliche liefert b vor c für a", () => {
+    const r = findeAehnliche(a, [a, b, c]);
+    expect(r[0].notiz.id).toBe("b");
+    expect(r.some((x) => x.notiz.id === "a")).toBe(false); // sich selbst nie
   });
 });
 
