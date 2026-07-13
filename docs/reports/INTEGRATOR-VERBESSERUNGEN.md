@@ -202,6 +202,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 234. Zweitgehirn: 📸 Wissens-Snapshot als Markdown exportieren
 235. Zweitgehirn: Snapshot-Button in der Kopfzeile
 
+### W64 — Musik: Gitarrengriff-Bibliothek
+236. Daten: `GITARRE_GRIFFE` (10 gängige offene Akkorde mit Fingersatz)
+237. Musik: 🎸 Griff-Bibliothek (neuer Bereich) mit SVG-Griffdiagrammen
+238. Griffe: X/O-Marker, Barré, Bundpunkte je Saite
+239. Griffe: Klick spielt den Akkord (Töne aus noteAmBund)
+240. Verifikations-Test: jeder Griff klingt als sein Akkord (11 Vitests, noteAmBund × akkordToene)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

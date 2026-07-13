@@ -27,9 +27,10 @@ import { RhythmusPanel } from "./components/RhythmusPanel";
 import { AkkordfolgePanel } from "./components/AkkordfolgePanel";
 import { KlavierPanel } from "./components/KlavierPanel";
 import { NotenLeser } from "./components/NotenLeser";
+import { GriffLibrary } from "./components/GriffLibrary";
 
 /** MEGA-500: Bereichs-Tabs im Musik-Modul (view-intern, kein Router-Tab). */
-type MusikBereich = "klang" | "player" | "youtube" | "audioki" | "statistik" | "spiele" | "rhythmus" | "stimmgeraet" | "theorie" | "akkordfolge" | "klavier" | "noten" | "telegram" | "grenzen";
+type MusikBereich = "klang" | "player" | "youtube" | "audioki" | "statistik" | "spiele" | "rhythmus" | "stimmgeraet" | "theorie" | "akkordfolge" | "klavier" | "noten" | "griffe" | "telegram" | "grenzen";
 const BEREICHE: { id: MusikBereich; label: string }[] = [
   { id: "klang", label: "🎧 Klangwelten" },
   { id: "player", label: "📚 Player & Bibliothek" },
@@ -43,6 +44,7 @@ const BEREICHE: { id: MusikBereich; label: string }[] = [
   { id: "akkordfolge", label: "🎹 Akkordfolge" },
   { id: "klavier", label: "🎹 Klavier" },
   { id: "noten", label: "🎼 Noten lesen" },
+  { id: "griffe", label: "🎸 Griffe" },
   { id: "telegram", label: "🤖 Telegram" },
   { id: "grenzen", label: "ℹ️ Grenzen" },
 ];
@@ -204,6 +206,7 @@ export function RedMusic({ showToast, onNavigate }: { showToast: (m: string) => 
         {bereich === "akkordfolge" && <AkkordfolgePanel akzent={akzent} />}
         {bereich === "klavier" && <KlavierPanel akzent={akzent} />}
         {bereich === "noten" && <NotenLeser akzent={akzent} />}
+        {bereich === "griffe" && <GriffLibrary akzent={akzent} />}
 
         {bereich === "klang" && <>
         {/* 🎧 Klangwelten (#43) — spielen JETZT, ohne Keys */}
