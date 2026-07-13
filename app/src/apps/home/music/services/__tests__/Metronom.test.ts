@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { tapTempo, tapGenauigkeit, metronomTaktart, metronomUnterteilung, klemmUnterteilung, tempoName, swingOffset, metronomStatus } from "../Metronom";
+import { tapTempo, tapGenauigkeit, metronomTaktart, metronomUnterteilung, klemmUnterteilung, tempoName, swingOffset, metronomAkzent, metronomLautstaerke, metronomGroove, metronomStatus } from "../Metronom";
 
 describe("tapTempo", () => {
   it("gleichmäßige Taps alle 500 ms → 120 BPM", () => {
@@ -60,6 +60,27 @@ describe("tempoName", () => {
     expect(tempoName(140)).toBe("Allegro");
     expect(tempoName(180)).toBe("Presto");
     expect(tempoName(210)).toBe("Prestissimo");
+  });
+});
+
+describe("Akzent, Lautstärke & Groove", () => {
+  it("Akzent an/aus setzt den Status", () => {
+    metronomAkzent(false);
+    expect(metronomStatus().akzent).toBe(false);
+    metronomAkzent(true);
+    expect(metronomStatus().akzent).toBe(true);
+  });
+  it("Lautstärke wird auf 0…1 geklemmt", () => {
+    metronomLautstaerke(2);
+    expect(metronomStatus().lautstaerke).toBe(1);
+    metronomLautstaerke(-1);
+    expect(metronomStatus().lautstaerke).toBe(0);
+  });
+  it("Groove-Preset setzt Taktart/Unterteilung/Swing", () => {
+    metronomGroove("shuffle");
+    expect(metronomStatus().taktart).toBe(4);
+    expect(metronomStatus().unterteilung).toBe(2);
+    expect(metronomStatus().swing).toBeGreaterThan(0);
   });
 });
 

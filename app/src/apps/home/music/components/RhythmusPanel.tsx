@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   metronomSubscribe, metronomStart, metronomStopp, metronomBpm, metronomTaktart, metronomUnterteilung, metronomSwing,
-  metronomGroove, GROOVES, tapTempo, tapGenauigkeit, letzteBeatZeiten, tempoName, type MetronomStatus,
+  metronomGroove, GROOVES, metronomAkzent, metronomLautstaerke, tapTempo, tapGenauigkeit, letzteBeatZeiten, tempoName, type MetronomStatus,
 } from "../services/Metronom";
 
 const UNTERTEILUNGEN: [number, string, string][] = [[1, "♩", "Viertel"], [2, "♫", "Achtel"], [3, "³", "Triole"], [4, "♬", "Sechzehntel"]];
@@ -88,6 +88,17 @@ export function RhythmusPanel({ akzent }: { akzent: string }) {
           style={{ cursor: "pointer", fontSize: 11, marginLeft: 6, background: (m?.swing ?? 0) > 0 ? `${akzent}33` : undefined }}>
           🎷 Swing {(m?.swing ?? 0) > 0 ? "an" : ""}
         </button>
+      </div>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 8, fontSize: 11 }}>
+        <button className="wow-chip" data-e2e="akzent" onClick={() => metronomAkzent(!(m?.akzent ?? true))}
+          style={{ cursor: "pointer", fontSize: 10.5, background: (m?.akzent ?? true) ? `${akzent}33` : undefined }} title="Erste Zählzeit betonen">
+          {(m?.akzent ?? true) ? "◉ Akzent an" : "○ Akzent aus"}
+        </button>
+        <label style={{ display: "flex", alignItems: "center", gap: 5 }}>
+          <span style={{ opacity: 0.55 }}>🔊</span>
+          <input type="range" min={0} max={100} value={Math.round((m?.lautstaerke ?? 1) * 100)} style={{ width: 80 }} aria-label="Lautstärke"
+            onChange={(e) => metronomLautstaerke(Number(e.target.value) / 100)} />
+        </label>
       </div>
       <div style={{ display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap", marginTop: 8, fontSize: 11 }}>
         <span style={{ opacity: 0.55 }}>Groove:</span>

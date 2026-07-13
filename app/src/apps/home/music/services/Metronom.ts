@@ -12,6 +12,8 @@ export interface MetronomStatus {
   taktart: number;      // Schläge pro Takt (Akzent auf der 1) — 2/3/4/6
   unterteilung: number; // Klicks pro Schlag: 1=Viertel, 2=Achtel, 3=Triole, 4=Sechzehntel
   swing: number;        // 0…0.6 Swing-Anteil (verzögert die „und"-Achtel)
+  akzent: boolean;      // erste Zählzeit betonen?
+  lautstaerke: number;  // 0…1 Gesamtlautstärke
 }
 
 /** Swing-Offset (Sekunden) für den u-ten Sub-Klick eines Schlags (rein, testbar). */
@@ -32,7 +34,7 @@ let ctx: AudioContext | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 let naechsterSchlagZeit = 0; // AudioContext-Zeit
 let schlagNr = 0;
-let status: MetronomStatus = { laeuft: false, bpm: 100, schlag: 0, taktart: 4, unterteilung: 1, swing: 0 };
+let status: MetronomStatus = { laeuft: false, bpm: 100, schlag: 0, taktart: 4, unterteilung: 1, swing: 0, akzent: true, lautstaerke: 1 };
 const listeners = new Set<Listener>();
 /** Beat-Zeitstempel (performance.now, letzte 16) — fürs Tap-Spiel. */
 const beatZeiten: number[] = [];
@@ -55,10 +57,11 @@ export function letzteBeatZeiten(): number[] {
 
 function klick(zeit: number, akzent: boolean) {
   if (!ctx) return;
+  const betont = akzent && status.akzent;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
-  osc.frequency.value = akzent ? 1600 : 1000;
-  gain.gain.setValueAtTime(akzent ? 0.5 : 0.3, zeit);
+  osc.frequency.value = betont ? 1600 : 1000;
+  gain.gain.setValueAtTime((betont ? 0.5 : 0.3) * status.lautstaerke, zeit);
   gain.gain.exponentialRampToValueAtTime(0.001, zeit + 0.05);
   osc.connect(gain);
   gain.connect(ctx.destination);
@@ -72,7 +75,7 @@ function subKlick(zeit: number) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.frequency.value = 2000;
-  gain.gain.setValueAtTime(0.14, zeit);
+  gain.gain.setValueAtTime(0.14 * status.lautstaerke, zeit);
   gain.gain.exponentialRampToValueAtTime(0.001, zeit + 0.03);
   osc.connect(gain);
   gain.connect(ctx.destination);
@@ -159,6 +162,17 @@ export const GROOVES: Groove[] = [
   { id: "marsch", name: "Marsch 2/4", taktart: 2, unterteilung: 2, swing: 0 },
   { id: "sechs", name: "6/8", taktart: 6, unterteilung: 1, swing: 0 },
 ];
+
+/** Akzent auf der ersten Zählzeit an-/ausschalten. */
+export function metronomAkzent(an: boolean) {
+  status = { ...status, akzent: an };
+  melde();
+}
+/** Gesamtlautstärke setzen (0…1). */
+export function metronomLautstaerke(v: number) {
+  status = { ...status, lautstaerke: Math.max(0, Math.min(1, v)) };
+  melde();
+}
 
 /** Groove-Preset anwenden (Taktart + Unterteilung + Swing gemeinsam). */
 export function metronomGroove(id: string) {

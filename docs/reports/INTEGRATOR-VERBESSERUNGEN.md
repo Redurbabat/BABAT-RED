@@ -125,6 +125,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 184. Welt-karte: Sprünge werden gemerkt (springeZu → merkeSprung)
 185. Welt-karte: „/" fokussiert das Ort-Suchfeld (Tastatur)
 
+### W54 — Musik: Solfège & Metronom-Feinsteuerung
+186. Musiktheorie: `solfege` (bewegliches Do) + 2 Vitests
+187. TheoriePanel: Solfège-Silben (Do Re Mi …) auf den Skalentönen
+188. Metronom: Akzent an/aus (`metronomAkzent`) + Vitest
+189. Metronom: Lautstärke-Regler (`metronomLautstaerke`, wirkt auf alle Klicks) + Vitest
+190. Rhythmus: Akzent-Umschalter + Lautstärke-UI im Panel
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

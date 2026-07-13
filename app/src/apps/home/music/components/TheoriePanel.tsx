@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   NOTEN, SKALEN, AKKORDE, QUINTENZIRKEL, toeneAus, noteZuFreq, noteIndex, diatonischeAkkorde,
-  relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, umkehrungen, intervallAb, erkenneAkkord, transponiere, type Note,
+  relativeTonart, INTERVALLE, midiZuFreq, PROGRESSIONEN, umkehrungen, intervallAb, erkenneAkkord, transponiere, solfege, type Note,
 } from "../services/Musiktheorie";
 import { spieleNoten as spiele, spieleAkkorde, spieleFreqFolge } from "../services/Klang";
 import { Griffbrett } from "./Griffbrett";
@@ -189,7 +189,7 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
           <button key={i} onClick={() => spiele([t], false)} className="wow-chip"
             style={{ cursor: "pointer", background: `${akzent}22`, fontWeight: 600, display: "flex", flexDirection: "column", alignItems: "center", gap: 0, minWidth: 34 }}>
             <span>{t}</span>
-            <span style={{ fontSize: 9, opacity: 0.55 }}>{intervallAb(grund, t)}</span>
+            <span style={{ fontSize: 9, opacity: 0.55 }}>{intervallAb(grund, t)}{modus === "skala" ? ` · ${solfege(grund, t)}` : ""}</span>
           </button>
         ))}
       </div>

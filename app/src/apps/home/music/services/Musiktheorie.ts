@@ -99,6 +99,14 @@ export function umkehrungen(toene: Note[]): Note[][] {
   return out;
 }
 
+/** Solfège-Silben (bewegliches Do) je chromatischem Halbton über dem Grundton. */
+const SOLFEGE = ["Do", "Ra", "Re", "Me", "Mi", "Fa", "Fi", "Sol", "Le", "La", "Te", "Ti"];
+/** Solfège-Silbe für eine Note relativ zum Grundton (bewegliches Do). Reine Funktion. */
+export function solfege(grundton: string, note: string): string {
+  const ht = ((noteIndex(note) - noteIndex(grundton)) % 12 + 12) % 12;
+  return SOLFEGE[ht];
+}
+
 /** Kurzname des Intervalls einer Note über dem Grundton (P1, g3, P5 …). */
 export function intervallAb(grundton: string, note: string): string {
   const ht = ((noteIndex(note) - noteIndex(grundton)) % 12 + 12) % 12;

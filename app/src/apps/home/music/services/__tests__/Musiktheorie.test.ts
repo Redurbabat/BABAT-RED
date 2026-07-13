@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, transponiereAkkordText, erkenneAkkord, erkenneTonart, noteAmBund } from "../Musiktheorie";
+import { toeneAus, SKALEN, AKKORDE, noteZuFreq, freqZuNote, midiZuFreq, noteIndex, STIMMUNGEN, naechsteSaite, diatonischeAkkorde, INTERVALLE, relativeTonart, PROGRESSIONEN, umkehrungen, intervallAb, transponiere, transponiereAkkordText, erkenneAkkord, erkenneTonart, noteAmBund, solfege } from "../Musiktheorie";
 import { erkenneFrequenz } from "../Stimmgeraet";
 
 describe("Musiktheorie", () => {
@@ -173,6 +173,18 @@ describe("erkenneTonart", () => {
   });
   it("leere Eingabe → null", () => {
     expect(erkenneTonart([])).toBeNull();
+  });
+});
+
+describe("solfege", () => {
+  it("Grundton = Do, Quinte = Sol", () => {
+    expect(solfege("C", "C")).toBe("Do");
+    expect(solfege("C", "G")).toBe("Sol");
+    expect(solfege("C", "E")).toBe("Mi");
+  });
+  it("bewegliches Do (G-Grundton, D = Sol)", () => {
+    expect(solfege("G", "G")).toBe("Do");
+    expect(solfege("G", "D")).toBe("Sol");
   });
 });
 
