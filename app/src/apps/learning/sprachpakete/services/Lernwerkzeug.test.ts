@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp, baueClozeSatz, posVerteilung, wortBox, leitnerPromote, leitnerReset, leitnerVerteilung, sortiereLeitner, leitnerBoxen, faelligeAnzahl } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp, baueClozeSatz, posVerteilung, wortBox, leitnerPromote, leitnerReset, leitnerVerteilung, sortiereLeitner, leitnerBoxen, faelligeAnzahl, eigeneWoerter, addEigenesWort, loescheEigenesWort } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -192,6 +192,24 @@ describe("Leitner-Boxen", () => {
     leitnerPromote("de", "c"); leitnerPromote("de", "c"); leitnerPromote("de", "c"); // Box 3 → nicht fällig
     expect(leitnerBoxen("de").a).toBe(1);
     expect(faelligeAnzahl("de")).toBe(2);
+  });
+});
+
+describe("eigene Vokabeln", () => {
+  beforeEach(() => localStorage.clear());
+  it("hinzufügen (neueste zuerst, duplikatsicher) und löschen", () => {
+    expect(eigeneWoerter("tr")).toEqual([]);
+    addEigenesWort("tr", { w: "kitap", ue: ["Buch"] });
+    addEigenesWort("tr", { w: "ev", ue: ["Haus"] });
+    expect(eigeneWoerter("tr")[0].w).toBe("ev");
+    addEigenesWort("tr", { w: "KITAP", ue: ["Buch neu"] }); // Duplikat (case-insensitiv)
+    expect(eigeneWoerter("tr").filter((x) => x.w.toLowerCase() === "kitap").length).toBe(1);
+    loescheEigenesWort("tr", "ev");
+    expect(eigeneWoerter("tr").some((x) => x.w === "ev")).toBe(false);
+  });
+  it("setzt Standard-CEFR auf eigen", () => {
+    addEigenesWort("de", { w: "test", ue: ["Test"] });
+    expect(eigeneWoerter("de")[0].cefr).toBe("eigen");
   });
 });
 

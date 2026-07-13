@@ -120,6 +120,30 @@ export function markiereGelernt(code: string, lemma: string): number {
   return s.size;
 }
 
+const EIGEN_KEY = "redOs.sprachpaketeEigen";
+type EigenMap = Record<string, PaketWort[]>;
+/** Eigene Vokabeln je Sprache (localStorage). */
+export function eigeneWoerter(code: string): PaketWort[] {
+  try { return (JSON.parse(localStorage.getItem(EIGEN_KEY) || "{}") as EigenMap)[code] ?? []; } catch { return []; }
+}
+/** Eigenes Wort hinzufügen (duplikatsicher nach Lemma); gibt die neue Liste zurück. */
+export function addEigenesWort(code: string, wort: PaketWort): PaketWort[] {
+  let m: EigenMap = {};
+  try { m = JSON.parse(localStorage.getItem(EIGEN_KEY) || "{}"); } catch { m = {}; }
+  const liste = (m[code] ?? []).filter((w) => w.w.toLowerCase() !== wort.w.toLowerCase());
+  m[code] = [{ ...wort, cefr: wort.cefr ?? "eigen" }, ...liste].slice(0, 500);
+  try { localStorage.setItem(EIGEN_KEY, JSON.stringify(m)); } catch { /* egal */ }
+  return m[code];
+}
+/** Eigenes Wort löschen; gibt die neue Liste zurück. */
+export function loescheEigenesWort(code: string, lemma: string): PaketWort[] {
+  let m: EigenMap = {};
+  try { m = JSON.parse(localStorage.getItem(EIGEN_KEY) || "{}"); } catch { m = {}; }
+  m[code] = (m[code] ?? []).filter((w) => w.w !== lemma);
+  try { localStorage.setItem(EIGEN_KEY, JSON.stringify(m)); } catch { /* egal */ }
+  return m[code];
+}
+
 const LEITNER_KEY = "redOs.sprachpaketeLeitner";
 type LeitnerMap = Record<string, Record<string, number>>;
 function leseLeitner(): LeitnerMap {

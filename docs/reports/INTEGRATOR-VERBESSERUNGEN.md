@@ -258,6 +258,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 274. OrteService: Lesezeichen JSON-Export/Import (additiv, dedupliziert) + 2 Vitests
 275. Welt-karte: ⤓/⤒ Lesezeichen exportieren & importieren
 
+### W72 — Sprach-Pakete: Eigene Vokabeln
+276. Lernwerkzeug: eigene Vokabeln CRUD (`eigeneWoerter`/`addEigenesWort`/`loescheEigenesWort`) + 2 Vitests
+277. Sprach-Pakete: neuer Tab ➕ Eigene (Wort/Bedeutung/Beispiel erfassen)
+278. Eigene: Liste mit Vorlesen + Löschen
+279. Eigene: 🃏 Üben (eigene Wörter über KartenModus, eigener Leitner-Kanal)
+280. Eigene: ⤓ CSV-Export der eigenen Wörter
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
