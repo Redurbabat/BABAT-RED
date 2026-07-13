@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
 import { sprich, ttsVerfuegbar } from "../../lexis/services/AudioService";
-import { gelerntSet, markiereGelernt, schwerSet, toggleSchwer, heuteGelernt, verbucheGelernt, tagesZiel, lernStreak, lernVerlauf, wortBox, leitnerPromote, leitnerReset } from "../services/LernwerkzeugService";
+import { gelerntSet, markiereGelernt, schwerSet, toggleSchwer, heuteGelernt, verbucheGelernt, tagesZiel, lernStreak, lernVerlauf, wortBox, leitnerPromote, leitnerReset, leitnerBoxen, faelligeAnzahl, sortiereLeitner } from "../services/LernwerkzeugService";
 
 /* ============================================================
  * 🃏 Karteikarten-Modus für Sprach-Pakete — umdrehen, weiter, mischen.
@@ -15,21 +15,29 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
   const [gelernt, setGelernt] = useState(() => gelerntSet(code).size);
   const [autoTts, setAutoTts] = useState(false);
   const [nurNeu, setNurNeu] = useState(false);
+  const [wiederholen, setWiederholen] = useState(false);
   const [schwer, setSchwer] = useState(() => schwerSet(code).size);
   const [heute, setHeute] = useState(() => heuteGelernt());
   const [sitzung, setSitzung] = useState({ gesehen: 0, gelernt: 0 });
   const ziel = tagesZiel();
+  const faellig = faelligeAnzahl(code);
 
   const gemischt = useMemo(() => {
     void seed; void schwer;
     const learned = nurNeu ? gelerntSet(code) : null;
     const basis = learned ? woerter.filter((w) => !learned.has(w.w)) : woerter;
+    if (wiederholen) {
+      // Leitner-Reihenfolge: fällige/niedrige Box zuerst (nur bereits gesehene Wörter).
+      const boxen = leitnerBoxen(code);
+      const gesehen = basis.filter((w) => boxen[w.w]);
+      return sortiereLeitner(gesehen.length ? gesehen : basis, boxen).slice(0, 40);
+    }
     const schwierig = schwerSet(code);
     // Schwere Wörter zuerst — der Rest gemischt.
     return [...basis].sort(() => Math.random() - 0.5)
       .sort((a, b) => Number(schwierig.has(b.w)) - Number(schwierig.has(a.w)))
       .slice(0, 40);
-  }, [woerter, seed, nurNeu, code, schwer]);
+  }, [woerter, seed, nurNeu, code, schwer, wiederholen]);
 
   useEffect(() => {
     if (!autoTts || vorne !== "fremd" || gemischt.length === 0 || !ttsVerfuegbar()) return;
@@ -73,6 +81,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setVorne((v) => (v === "fremd" ? "de" : "fremd"))}>↔ {vorne === "fremd" ? "Fremd" : "Deutsch"} vorn</button>
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => { setSeed((s) => s + 1); setIdx(0); setOffen(false); }}>🔀 Mischen</button>
           <button className="wow-chip" style={{ cursor: "pointer", background: nurNeu ? `${akzent}33` : undefined }} onClick={() => { setNurNeu((v) => !v); setIdx(0); setOffen(false); }} title="Nur noch nicht gelernte Wörter">🆕 nur neue</button>
+          <button className="wow-chip" style={{ cursor: "pointer", background: wiederholen ? `${akzent}33` : undefined }} onClick={() => { setWiederholen((v) => !v); setIdx(0); setOffen(false); }} title="Fällige Wörter zuerst (Leitner)">📦 wiederholen{faellig > 0 ? ` (${faellig})` : ""}</button>
           {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer", background: autoTts ? `${akzent}33` : undefined }} onClick={() => setAutoTts((v) => !v)} title="Automatisch vorlesen">🔊 auto</button>}
         </div>
       </div>

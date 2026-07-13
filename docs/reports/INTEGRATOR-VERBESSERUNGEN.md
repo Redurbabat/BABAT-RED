@@ -230,6 +230,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 254. Stimmgerät: transponierte Stimmung fließt in die Saiten-Führung + Cent-Ziel
 255. Stimmgerät: Kapo-Anzeige (aus / N. Bund)
 
+### W68 — Sprach-Pakete: Leitner-Wiederholmodus
+256. Lernwerkzeug: `leitnerBoxen` + `faelligeAnzahl` (Box 1–2) + Vitest
+257. Sprach-Karten: 📦 Wiederholen-Modus (fällige/niedrige Box zuerst)
+258. Sprach-Karten: fällig-Zähler am Wiederholen-Knopf
+259. Sprach-Pakete: „N fällig"-Hinweis an der Leitner-Verteilung
+260. Sprach-Karten: sortiereLeitner in die Karten-Reihenfolge integriert
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

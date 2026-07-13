@@ -153,6 +153,15 @@ export function leitnerVerteilung(code: string): Record<number, number> {
   for (const b of Object.values(boxen)) if (b >= 1 && b <= 5) out[b]++;
   return out;
 }
+/** Box-Zuordnung einer Sprache (Lemma → Box). */
+export function leitnerBoxen(code: string): Record<string, number> {
+  return leseLeitner()[code] ?? {};
+}
+/** Anzahl fälliger Wörter (Box 1–2 = brauchen bald Wiederholung). */
+export function faelligeAnzahl(code: string): number {
+  return Object.values(leseLeitner()[code] ?? {}).filter((b) => b >= 1 && b <= 2).length;
+}
+
 /** Sortiert Wörter fürs Wiederholen: niedrige Box zuerst, Ungesehene in der Mitte (reine Funktion). */
 export function sortiereLeitner(woerter: PaketWort[], boxen: Record<string, number>): PaketWort[] {
   const prio = (w: PaketWort) => { const b = boxen[w.w] ?? 0; return b === 0 ? 2.5 : b; };

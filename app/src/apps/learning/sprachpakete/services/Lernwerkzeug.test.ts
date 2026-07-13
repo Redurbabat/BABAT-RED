@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp, baueClozeSatz, posVerteilung, wortBox, leitnerPromote, leitnerReset, leitnerVerteilung, sortiereLeitner } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp, baueClozeSatz, posVerteilung, wortBox, leitnerPromote, leitnerReset, leitnerVerteilung, sortiereLeitner, leitnerBoxen, faelligeAnzahl } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -185,6 +185,13 @@ describe("Leitner-Boxen", () => {
     const w: PaketWort[] = [{ w: "hoch", ue: ["h"] }, { w: "neu", ue: ["n"] }, { w: "tief", ue: ["t"] }];
     const boxen = { hoch: 5, tief: 1 }; // neu = 0 (ungesehen)
     expect(sortiereLeitner(w, boxen).map((x) => x.w)).toEqual(["tief", "neu", "hoch"]);
+  });
+  it("leitnerBoxen + faelligeAnzahl (Box 1–2)", () => {
+    leitnerPromote("de", "a"); // Box 1 → fällig
+    leitnerPromote("de", "b"); leitnerPromote("de", "b"); // Box 2 → fällig
+    leitnerPromote("de", "c"); leitnerPromote("de", "c"); leitnerPromote("de", "c"); // Box 3 → nicht fällig
+    expect(leitnerBoxen("de").a).toBe(1);
+    expect(faelligeAnzahl("de")).toBe(2);
   });
 });
 

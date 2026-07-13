@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PaketWort } from "../services/SprachpaketeService";
-import { gelerntSet, schwerSet, merkListe, lernAbdeckung, tagesZiel, setzeTagesZiel, heuteGelernt, baueStudienblatt, posVerteilung, leitnerVerteilung } from "../services/LernwerkzeugService";
+import { gelerntSet, schwerSet, merkListe, lernAbdeckung, tagesZiel, setzeTagesZiel, heuteGelernt, baueStudienblatt, posVerteilung, leitnerVerteilung, faelligeAnzahl } from "../services/LernwerkzeugService";
 import { ladeHerunter } from "../../../../utils/portabel";
 
 /* ============================================================
@@ -59,7 +59,7 @@ export function AbdeckungPanel({ gesamt, code, akzent, woerter }: { gesamt: numb
         const gesamt = Object.values(lv).reduce((a, b) => a + b, 0);
         return gesamt > 0 ? (
           <div style={{ marginTop: 12 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.7, marginBottom: 6 }}>Leitner-Boxen (Wiederholungsstufe)</div>
+            <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.7, marginBottom: 6 }}>Leitner-Boxen (Wiederholungsstufe){faelligeAnzahl(code) > 0 ? ` · ${faelligeAnzahl(code)} fällig` : ""}</div>
             <div style={{ display: "flex", gap: 4, alignItems: "flex-end", height: 40 }}>
               {[1, 2, 3, 4, 5].map((b) => {
                 const max = Math.max(...Object.values(lv), 1);
