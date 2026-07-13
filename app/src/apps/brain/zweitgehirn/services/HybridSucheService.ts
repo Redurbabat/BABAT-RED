@@ -185,6 +185,15 @@ export function notizStatistik(notizen: WissenNotiz[]): NotizStatistik {
   };
 }
 
+/** Häufigste Themen (#tags) mit Gewicht 1…5 für eine Themen-Wolke (reine Funktion). */
+export function themenGewichte(notizen: WissenNotiz[], max = 20): { tag: string; anzahl: number; gewicht: number }[] {
+  const zaehler = new Map<string, number>();
+  for (const n of notizen) for (const t of new Set(parseTags(n.inhalt).map((x) => x.toLowerCase()))) zaehler.set(t, (zaehler.get(t) ?? 0) + 1);
+  const eintraege = [...zaehler.entries()].sort((a, b) => b[1] - a[1]).slice(0, max);
+  const maxN = Math.max(1, ...eintraege.map(([, n]) => n));
+  return eintraege.map(([tag, anzahl]) => ({ tag, anzahl, gewicht: 1 + Math.round((anzahl / maxN) * 4) }));
+}
+
 /** Notizen nach Monat (YYYY-MM) gruppiert, neueste zuerst (reine Funktion). */
 export function notizZeitachse(notizen: WissenNotiz[], max = 12): { monat: string; anzahl: number }[] {
   const zaehler = new Map<string, number>();

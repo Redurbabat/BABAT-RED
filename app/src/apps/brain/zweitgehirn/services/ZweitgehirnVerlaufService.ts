@@ -69,6 +69,25 @@ export function loescheAntwortLog(): void {
   try { localStorage.removeItem(LOG_KEY); } catch { /* egal */ }
 }
 
+const SUCHE_KEY = "redOs.zweitgehirnSuchen";
+const SUCHE_CAP = 12;
+
+/** Gespeicherte Suchanfragen (localStorage). */
+export function gespeicherteSuchen(): string[] {
+  try { const v = JSON.parse(localStorage.getItem(SUCHE_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch { return []; }
+}
+
+/** Suche speichern/entfernen (Toggle); gibt die neue Liste zurück. */
+export function toggleSuche(q: string): string[] {
+  const s = q.trim();
+  if (!s) return gespeicherteSuchen();
+  const v = gespeicherteSuchen();
+  const liste = v.includes(s) ? v.filter((x) => x !== s) : [s, ...v].slice(0, SUCHE_CAP);
+  try { localStorage.setItem(SUCHE_KEY, JSON.stringify(liste)); } catch { /* egal */ }
+  return liste;
+}
+
 /** Frage-Vorschläge aus den häufigsten #tags der Notizen. */
 export function vorschlaege(notizen: WissenNotiz[], max = 5): string[] {
   return alleTags(notizen)

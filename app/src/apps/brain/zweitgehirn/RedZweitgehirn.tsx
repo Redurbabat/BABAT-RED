@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
-import { leseRedOs, neueNotiz, ORDNER, alleTags } from "../wissen/services/WissenService";
+import { leseRedOs, neueNotiz, ORDNER } from "../wissen/services/WissenService";
 import { ladeHerunter } from "../../../utils/portabel";
-import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse } from "./services/HybridSucheService";
+import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte } from "./services/HybridSucheService";
 import { frageAntwort, verlaesslichkeit, type ZgAntwort, type Detailgrad } from "./services/ZweitgehirnService";
-import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog, type AntwortLogEintrag } from "./services/ZweitgehirnVerlaufService";
+import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog, gespeicherteSuchen, toggleSuche, type AntwortLogEintrag } from "./services/ZweitgehirnVerlaufService";
 import { sprich, ttsVerfuegbar } from "../../learning/lexis/services/AudioService";
 import { sprache } from "../../../settings/i18n";
 import { regexEscape } from "../../../utils/text";
@@ -51,13 +51,25 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   const stat = useMemo(() => notizStatistik(notizen), [notizen]);
   const verwaist = useMemo(() => verwaisteNotizen(notizen).slice(0, 6), [notizen]);
   const zeitachse = useMemo(() => notizZeitachse(notizen, 8), [notizen]);
-  useEffect(() => { setVerlauf(frageVerlauf()); setPins(gepinnteFragen()); setLog(antwortLog()); }, []);
+  useEffect(() => { setVerlauf(frageVerlauf()); setPins(gepinnteFragen()); setLog(antwortLog()); setSuchen(gespeicherteSuchen()); }, []);
+  // Tastatur „/" fokussiert das Notizsuchfeld.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const t = e.target as HTMLElement | null;
+      if (e.key === "/" && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) { e.preventDefault(); sucheRef.current?.focus(); }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const [sucheQ, setSucheQ] = useState("");
   const [sucheOrdner, setSucheOrdner] = useState("");
   const [sortDatum, setSortDatum] = useState(false);
   const [zusammen, setZusammen] = useState<Record<string, string>>({});
+  const [suchen, setSuchen] = useState<string[]>([]);
+  const sucheRef = useRef<HTMLInputElement>(null);
   const anfrage = useMemo(() => parseSuchAnfrage(sucheQ), [sucheQ]);
+  const themen = useMemo(() => themenGewichte(notizen, 18), [notizen]);
   const suchNotizen = useMemo(() => {
     const base = sucheOrdner ? notizen.filter((n) => n.ordner === sucheOrdner) : notizen;
     return filtereNachAnfrage(base, anfrage);
@@ -276,12 +288,27 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
         <div className="wow-card" style={{ padding: 16 }}>
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>🔎 Hybrid-Suche (RRF)</div>
           <input
+            ref={sucheRef}
             value={sucheQ}
             onChange={(e) => setSucheQ(e.target.value)}
-            placeholder={'Suchen … tag:idee · -tag:alt · ordner:projekte · "genaue Phrase"'}
+            placeholder={'Suchen („/") … tag:idee · -tag:alt · ordner:projekte · "Phrase"'}
             aria-label="Notizen durchsuchen"
             style={inputStil}
           />
+          {sucheQ.trim() && (
+            <button onClick={() => setSuchen(toggleSuche(sucheQ))} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, marginTop: 6, color: suchen.includes(sucheQ.trim()) ? "#eab308" : undefined }} title="Suche speichern">{suchen.includes(sucheQ.trim()) ? "★ gespeichert" : "☆ Suche speichern"}</button>
+          )}
+          {!sucheQ.trim() && suchen.length > 0 && (
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8, alignItems: "center" }}>
+              <span style={{ fontSize: 11, opacity: 0.5 }}>💾 Gespeichert:</span>
+              {suchen.map((s) => (
+                <span key={s} className="wow-chip" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 11 }}>
+                  <button onClick={() => setSucheQ(s)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit" }}>{s}</button>
+                  <button onClick={() => setSuchen(toggleSuche(s))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} title="Entfernen">✕</button>
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
             <button onClick={() => setSucheOrdner("")} className="wow-chip" style={{ cursor: "pointer", fontSize: 11.5, background: !sucheOrdner ? `${AKZENT}22` : undefined }}>Alle</button>
             {ORDNER.map((o) => (
@@ -302,10 +329,12 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
           )}
           <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
             {!sucheQ.trim() && <div style={{ opacity: 0.6, fontSize: 13 }}>Tippe oben — RED fusioniert Volltext- und Titel-Relevanz per Reciprocal-Rank-Fusion.</div>}
-            {!sucheQ.trim() && alleTags(notizen).length > 0 && (
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
-                {alleTags(notizen).slice(0, 12).map((t) => (
-                  <button key={t.tag} onClick={() => setSucheQ(t.tag)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>#{t.tag} <span style={{ opacity: 0.5 }}>{t.anzahl}</span></button>
+            {!sucheQ.trim() && themen.length > 0 && (
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 4, alignItems: "baseline" }} title="Themen-Wolke — Größe = Häufigkeit">
+                {themen.map((t) => (
+                  <button key={t.tag} onClick={() => setSucheQ(`tag:${t.tag}`)}
+                    style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: "inherit", fontSize: 10 + t.gewicht * 2.5, opacity: 0.4 + t.gewicht * 0.12, fontWeight: t.gewicht >= 4 ? 700 : 400 }}
+                    title={`${t.anzahl} Notizen`}>#{t.tag}</button>
                 ))}
               </div>
             )}

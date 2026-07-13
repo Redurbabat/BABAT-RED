@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { neutralisiereQuelle, validiereZitate, verlaesslichkeit } from "./ZweitgehirnService";
-import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse } from "./HybridSucheService";
+import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -185,6 +185,20 @@ describe("notizZeitachse", () => {
     const z = notizZeitachse(menge);
     expect(z[0]).toEqual({ monat: "2026-07", anzahl: 2 });
     expect(z[1]).toEqual({ monat: "2026-06", anzahl: 1 });
+  });
+});
+
+describe("themenGewichte", () => {
+  it("häufigste Tags zuerst, Gewicht 1…5", () => {
+    const menge = [
+      notiz({ id: "a", inhalt: "#x #y" }), notiz({ id: "b", inhalt: "#x #y" }),
+      notiz({ id: "c", inhalt: "#x" }), notiz({ id: "d", inhalt: "#z" }),
+    ];
+    const t = themenGewichte(menge);
+    expect(t[0].tag).toBe("x");
+    expect(t[0].anzahl).toBe(3);
+    expect(t[0].gewicht).toBe(5); // häufigster → Maximalgewicht
+    expect(t.every((e) => e.gewicht >= 1 && e.gewicht <= 5)).toBe(true);
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { frageVerlauf, merkeFrage, loescheVerlauf, vorschlaege, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog } from "./ZweitgehirnVerlaufService";
+import { frageVerlauf, merkeFrage, loescheVerlauf, vorschlaege, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog, gespeicherteSuchen, toggleSuche } from "./ZweitgehirnVerlaufService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function n(id: string, inhalt: string): WissenNotiz {
@@ -63,5 +63,17 @@ describe("Antwort-Log", () => {
     expect(antwortLog().map((e) => e.frage)).toEqual(["A", "B"]);
     loescheAntwortLog();
     expect(antwortLog()).toEqual([]);
+  });
+});
+
+describe("gespeicherte Suchen", () => {
+  beforeEach(() => localStorage.clear());
+  it("speichert/entfernt (Toggle), neueste zuerst", () => {
+    expect(gespeicherteSuchen()).toEqual([]);
+    toggleSuche("tag:idee");
+    toggleSuche("ordner:projects");
+    expect(gespeicherteSuchen()[0]).toBe("ordner:projects");
+    toggleSuche("tag:idee"); // entfernen
+    expect(gespeicherteSuchen()).toEqual(["ordner:projects"]);
   });
 });

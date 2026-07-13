@@ -167,6 +167,13 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 209. Sprach-Spiele: ⌨️ Tippen (Fremdwort tippen, tolerant geprüft, TTS bei Fehler)
 210. Sprach-Spiele: 5 Spiel-Modi im Üben-Bereich
 
+### W59 — Zweitgehirn: gespeicherte Suchen, Themen-Wolke, Tastatur
+211. Verlauf: gespeicherte Suchen (`gespeicherteSuchen`/`toggleSuche`) + Vitest
+212. Zweitgehirn: 💾 Suche speichern + gespeicherte-Suchen-Chips
+213. Zweitgehirn: „/" fokussiert das Notizsuchfeld (Tastatur)
+214. HybridSuche: `themenGewichte` (gewichtete Tag-Wolke) + Vitest
+215. Zweitgehirn: gewichtete Themen-Wolke (Größe = Häufigkeit) statt flacher Tag-Liste
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
