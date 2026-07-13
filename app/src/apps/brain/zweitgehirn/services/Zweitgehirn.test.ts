@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { neutralisiereQuelle, validiereZitate } from "./ZweitgehirnService";
-import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags } from "./HybridSucheService";
+import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -146,6 +146,32 @@ describe("verwandteTags", () => {
     expect(r[0].anzahl).toBe(2);
     expect(r.map((x) => x.tag)).not.toContain("garten"); // sich selbst nie
     expect(r.map((x) => x.tag)).not.toContain("kochen"); // nie gemeinsam
+  });
+});
+
+describe("verwaisteNotizen", () => {
+  it("findet Notizen ohne aus- und eingehende [[Links]]", () => {
+    const menge = [
+      notiz({ id: "a", titel: "A", inhalt: "verweist auf [[B]]" }),
+      notiz({ id: "b", titel: "B", inhalt: "wird von A verlinkt" }),
+      notiz({ id: "c", titel: "C", inhalt: "steht ganz allein" }),
+    ];
+    const v = verwaisteNotizen(menge).map((n) => n.id);
+    expect(v).toEqual(["c"]); // A hat Ausgang, B hat Eingang, C nichts
+  });
+});
+
+describe("notizStatistik", () => {
+  it("zählt Notizen, Tags, verwaiste und Ø Wörter", () => {
+    const menge = [
+      notiz({ id: "a", titel: "A", inhalt: "#x eins zwei [[B]]" }),
+      notiz({ id: "b", titel: "B", inhalt: "#y drei vier fünf" }),
+    ];
+    const s = notizStatistik(menge);
+    expect(s.gesamt).toBe(2);
+    expect(s.tags).toBe(2);
+    expect(s.verwaist).toBe(0); // A→B, B←A
+    expect(s.woerterSchnitt).toBeGreaterThan(0);
   });
 });
 

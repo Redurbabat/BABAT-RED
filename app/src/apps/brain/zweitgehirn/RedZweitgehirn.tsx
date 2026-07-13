@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, neueNotiz, ORDNER, alleTags } from "../wissen/services/WissenService";
 import { ladeHerunter } from "../../../utils/portabel";
-import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags } from "./services/HybridSucheService";
+import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik } from "./services/HybridSucheService";
 import { frageAntwort, type ZgAntwort, type Detailgrad } from "./services/ZweitgehirnService";
 import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin } from "./services/ZweitgehirnVerlaufService";
 import { sprich, ttsVerfuegbar } from "../../learning/lexis/services/AudioService";
@@ -17,6 +17,13 @@ import { regexEscape } from "../../../utils/text";
  * ============================================================ */
 
 const AKZENT = "#a78bfa";
+
+const VORLAGEN = [
+  "Fasse zusammen, was ich über … notiert habe.",
+  "Welche offenen Fragen habe ich zu …?",
+  "Was sind die wichtigsten Punkte zu …?",
+  "Vergleiche meine Notizen zu … und …",
+];
 
 const MODUS_META: Record<ZgAntwort["modus"], { label: string; farbe: string }> = {
   ki: { label: "KI · quellenbelegt", farbe: "#22c55e" },
@@ -40,6 +47,8 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   const [detail, setDetail] = useState<Detailgrad>("normal");
   const [pins, setPins] = useState<string[]>([]);
   const vorschl = useMemo(() => vorschlaege(notizen, 5), [notizen]);
+  const stat = useMemo(() => notizStatistik(notizen), [notizen]);
+  const verwaist = useMemo(() => verwaisteNotizen(notizen).slice(0, 6), [notizen]);
   useEffect(() => { setVerlauf(frageVerlauf()); setPins(gepinnteFragen()); }, []);
 
   const [sucheQ, setSucheQ] = useState("");
@@ -130,7 +139,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
             Frag deine {notizen.length} Notizen — Antworten NUR aus deinen Quellen, mit Beleg. Tresor/Tagebuch bleiben tabu.
           </div>
           <div style={{ fontSize: 11, opacity: 0.45, marginTop: 2 }}>
-            {notizen.length} Notizen · {alleTags(notizen).length} Tags · {new Set(notizen.map((n) => n.ordner)).size} Ordner
+            {stat.gesamt} Notizen · {stat.tags} Tags · {new Set(notizen.map((n) => n.ordner)).size} Ordner · Ø {stat.woerterSchnitt} Wörter{stat.verwaist > 0 ? ` · ${stat.verwaist} unverlinkt` : ""}
           </div>
         </div>
 
@@ -178,6 +187,11 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                     style={{ cursor: "pointer", fontSize: 12 }} title="Zufällige Frage aus deinen Notizen">🎲 Zufall</button>
                 </div>
               )}
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {VORLAGEN.map((v) => (
+                  <button key={v} onClick={() => { setFrage(v); }} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, opacity: 0.7 }} title="Vorlage einsetzen und vervollständigen">📝 {v}</button>
+                ))}
+              </div>
               {verlauf.length > 0 && (
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {verlauf.map((v) => (
@@ -296,6 +310,16 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {zuletzt.map((n) => (
                     <button key={n.id} onClick={() => fragen(`Was steht in „${n.titel}"?`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} title={`${n.geaendert?.slice(0, 10) ?? ""} · dazu fragen`}>{n.titel}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {!sucheQ.trim() && verwaist.length > 0 && (
+              <div style={{ marginTop: 4 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, opacity: 0.5, marginBottom: 4 }} title="Notizen ohne [[Verbindungen]] — verlinke sie, damit sie im Netz auffindbar bleiben">🔗 UNVERLINKT ({stat.verwaist})</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {verwaist.map((n) => (
+                    <button key={n.id} onClick={() => fragen(`Was steht in „${n.titel}"?`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12, opacity: 0.75 }} title="Noch ohne Verbindung · dazu fragen">{n.titel}</button>
                   ))}
                 </div>
               </div>

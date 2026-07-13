@@ -111,6 +111,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 174. Sprach-Karten: 🔥 Lern-Streak-Anzeige (Tage in Folge)
 175. Lernwerkzeug: `verbucheGelernt` pflegt den Verlauf für die Streak
 
+### W52 — Zweitgehirn: verwaiste Notizen, Statistik, Vorlagen
+176. HybridSuche: `verwaisteNotizen` (Notizen ohne [[Links]]) + Vitest
+177. Zweitgehirn: 🔗 „Unverlinkt"-Anstupser (verwaiste Notizen, wenn Suche leer)
+178. HybridSuche: `notizStatistik` (Anzahl/Tags/verwaist/Ø Wörter) + Vitest
+179. Zweitgehirn: Kennzahlen in der Kopfzeile (Ø Wörter · unverlinkt)
+180. Zweitgehirn: 📝 Frage-Vorlagen (4 Starter zum Vervollständigen)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

@@ -153,6 +153,38 @@ export function filtereNachAnfrage(notizen: WissenNotiz[], a: SuchAnfrage): Wiss
   });
 }
 
+/**
+ * Verwaiste Notizen: keine ausgehenden UND keine eingehenden [[Wikilinks]]
+ * (reine Funktion). Anstupser, sie ins Wissensnetz einzubinden.
+ */
+export function verwaisteNotizen(notizen: WissenNotiz[]): WissenNotiz[] {
+  const verlinkt = new Set<string>(); // Titel (normalisiert), die von irgendwo verlinkt werden
+  for (const n of notizen) for (const l of parseWikilinks(n.inhalt)) verlinkt.add(normTitel(l));
+  return notizen.filter((n) => {
+    const hatAusgang = parseWikilinks(n.inhalt).length > 0;
+    const hatEingang = verlinkt.has(normTitel(n.titel));
+    return !hatAusgang && !hatEingang;
+  });
+}
+
+export interface NotizStatistik { gesamt: number; verwaist: number; tags: number; woerterGesamt: number; woerterSchnitt: number }
+/** Kennzahlen über die Notizsammlung (reine Funktion). */
+export function notizStatistik(notizen: WissenNotiz[]): NotizStatistik {
+  const tags = new Set<string>();
+  let woerter = 0;
+  for (const n of notizen) {
+    for (const t of parseTags(n.inhalt)) tags.add(t.toLowerCase());
+    woerter += (n.inhalt || "").trim().split(/\s+/).filter(Boolean).length;
+  }
+  return {
+    gesamt: notizen.length,
+    verwaist: verwaisteNotizen(notizen).length,
+    tags: tags.size,
+    woerterGesamt: woerter,
+    woerterSchnitt: notizen.length ? Math.round(woerter / notizen.length) : 0,
+  };
+}
+
 /** Tags, die häufig GEMEINSAM mit `tag` in Notizen vorkommen (Co-Occurrence). */
 export function verwandteTags(notizen: WissenNotiz[], tag: string, max = 8): { tag: string; anzahl: number }[] {
   const ziel = tag.toLowerCase().replace(/^#/, "");
