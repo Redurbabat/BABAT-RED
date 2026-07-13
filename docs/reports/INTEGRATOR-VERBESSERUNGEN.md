@@ -90,6 +90,13 @@ SW welt-karte v17→v18. RED-Wrapper: neue Steuerreihen.
 159. Sprach-Spiele: 🧩 Satz-Puzzle (Beispielsatz aus gemischten Wörtern zusammensetzen, Prüfung)
 160. Sprach-Spiele: Original hören + Zurücksetzen + nächster Satz/Wort
 
+### W49 — Zweitgehirn: Negation, verwandte Tags, Export
+161. HybridSuche: Negations-Operator `-tag:` (Notizen ausschließen) + Vitest
+162. HybridSuche: `verwandteTags` (Tag-Co-Occurrence) + Vitest
+163. Zweitgehirn: „oft zusammen mit"-Tags bei Suche nach einem #tag (Klick kombiniert)
+164. Zweitgehirn: Suchergebnisse als Markdown exportieren (⤓ .md)
+165. Zweitgehirn: Hilfe/Placeholder nennt auch `-tag:` (Negation)
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)

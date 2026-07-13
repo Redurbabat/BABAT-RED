@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, neueNotiz, ORDNER, alleTags } from "../wissen/services/WissenService";
 import { ladeHerunter } from "../../../utils/portabel";
-import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung } from "./services/HybridSucheService";
+import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags } from "./services/HybridSucheService";
 import { frageAntwort, type ZgAntwort, type Detailgrad } from "./services/ZweitgehirnService";
 import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin } from "./services/ZweitgehirnVerlaufService";
 import { sprich, ttsVerfuegbar } from "../../learning/lexis/services/AudioService";
@@ -65,6 +65,15 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   const zuletzt = useMemo(() => [...notizen].sort((a, b) => (b.geaendert || "").localeCompare(a.geaendert || "")).slice(0, 6), [notizen]);
   const verwandt = useMemo(() => verwandteNotizen(notizen, treffer, 6), [notizen, treffer]);
   const suchBegriffe = useMemo(() => [...anfrage.text.split(/\s+/), ...anfrage.phrasen].map((s) => s.trim()).filter((s) => s.length > 1), [anfrage]);
+  // Verwandte Tags, wenn genau nach EINEM #tag gesucht wird (ohne Freitext).
+  const coTags = useMemo(() => (anfrage.tags.length === 1 && !anfrage.text) ? verwandteTags(notizen, anfrage.tags[0], 8) : [], [notizen, anfrage]);
+
+  function exportTreffer() {
+    if (!treffer.length) return;
+    const md = `# Suche: ${sucheQ}\n\n${treffer.map((t) => `- **${t.notiz.titel}** — ${t.beleg}`).join("\n")}\n`;
+    ladeHerunter(`zweitgehirn-suche.md`, md, "text/markdown");
+    showToast(`${treffer.length} Treffer exportiert`);
+  }
 
   async function fragen(override?: string) {
     const q = (override ?? frage).trim();
@@ -250,7 +259,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
           <input
             value={sucheQ}
             onChange={(e) => setSucheQ(e.target.value)}
-            placeholder={'Suchen … Operatoren: tag:idee · ordner:projekte · "genaue Phrase"'}
+            placeholder={'Suchen … tag:idee · -tag:alt · ordner:projekte · "genaue Phrase"'}
             aria-label="Notizen durchsuchen"
             style={inputStil}
           />
@@ -264,6 +273,14 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
               ⇅ {sortDatum ? "Neueste" : "Relevanz"}
             </button>
           </div>
+          {coTags.length > 0 && (
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8, alignItems: "center" }}>
+              <span style={{ fontSize: 11, opacity: 0.5 }}>oft zusammen mit:</span>
+              {coTags.map((t) => (
+                <button key={t.tag} onClick={() => setSucheQ(`tag:${anfrage.tags[0]} tag:${t.tag}`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }}>#{t.tag} <span style={{ opacity: 0.5 }}>{t.anzahl}</span></button>
+              ))}
+            </div>
+          )}
           <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
             {!sucheQ.trim() && <div style={{ opacity: 0.6, fontSize: 13 }}>Tippe oben — RED fusioniert Volltext- und Titel-Relevanz per Reciprocal-Rank-Fusion.</div>}
             {!sucheQ.trim() && alleTags(notizen).length > 0 && (
@@ -284,7 +301,12 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
               </div>
             )}
             {sucheQ.trim() && treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer für „{sucheQ}".</div>}
-            {sucheQ.trim() && treffer.length > 0 && <div style={{ opacity: 0.5, fontSize: 11 }}>{treffer.length} Treffer{sucheOrdner ? ` in ${ORDNER.find((o) => o.id === sucheOrdner)?.name}` : ""}</div>}
+            {sucheQ.trim() && treffer.length > 0 && (
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ opacity: 0.5, fontSize: 11 }}>{treffer.length} Treffer{sucheOrdner ? ` in ${ORDNER.find((o) => o.id === sucheOrdner)?.name}` : ""}</span>
+                <button onClick={exportTreffer} className="wow-chip" style={{ cursor: "pointer", fontSize: 10.5, marginLeft: "auto" }} title="Treffer als Markdown">⤓ .md</button>
+              </div>
+            )}
             {treffer.map((t) => (
               <div key={t.notiz.id} className="wow-card" style={{ padding: "8px 10px", display: "flex", gap: 8, alignItems: "flex-start" }}>
                 <div style={{ flex: 1, minWidth: 0 }}>

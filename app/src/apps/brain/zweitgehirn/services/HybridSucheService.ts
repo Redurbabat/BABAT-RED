@@ -117,39 +117,52 @@ export function zusammenfassung(text: string, maxSaetze = 3): string {
   return top.sort((a, b) => a.i - b.i).map((x) => x.s).join(" ");
 }
 
-export interface SuchAnfrage { text: string; tags: string[]; ordner: string | null; phrasen: string[] }
+export interface SuchAnfrage { text: string; tags: string[]; ordner: string | null; phrasen: string[]; exklTags: string[] }
 
 /**
  * Zerlegt eine Suchanfrage in Operatoren + Freitext (reine Funktion, testbar):
- *   `tag:idee ordner:projekte "genau so" rest` → { tags:["idee"], ordner:"projekte",
- *    phrasen:["genau so"], text:"rest" }.
+ *   `tag:idee ordner:projekte "genau so" -tag:alt rest` → { tags:["idee"],
+ *    ordner:"projekte", phrasen:["genau so"], exklTags:["alt"], text:"rest" }.
  */
 export function parseSuchAnfrage(q: string): SuchAnfrage {
   const tags: string[] = [];
+  const exklTags: string[] = [];
   let ordner: string | null = null;
   const phrasen: string[] = [];
   let rest = q || "";
   rest = rest.replace(/"([^"]+)"/g, (_m, p) => { phrasen.push(String(p).trim().toLowerCase()); return " "; });
+  rest = rest.replace(/-tag:(\S+)/gi, (_m, t) => { exklTags.push(String(t).toLowerCase().replace(/^#/, "")); return " "; });
   rest = rest.replace(/\btag:(\S+)/gi, (_m, t) => { tags.push(String(t).toLowerCase().replace(/^#/, "")); return " "; });
   rest = rest.replace(/\bordner:(\S+)/gi, (_m, o) => { ordner = String(o).toLowerCase(); return " "; });
-  return { text: rest.trim().replace(/\s+/g, " "), tags, ordner, phrasen };
+  return { text: rest.trim().replace(/\s+/g, " "), tags, ordner, phrasen, exklTags };
 }
 
 /** Wendet die geparsten Operatoren als Filter auf die Notizmenge an (reine Funktion). */
 export function filtereNachAnfrage(notizen: WissenNotiz[], a: SuchAnfrage): WissenNotiz[] {
-  if (!a.tags.length && !a.ordner && !a.phrasen.length) return notizen;
+  if (!a.tags.length && !a.ordner && !a.phrasen.length && !a.exklTags.length) return notizen;
   return notizen.filter((n) => {
     if (a.ordner && (n.ordner || "").toLowerCase() !== a.ordner) return false;
-    if (a.tags.length) {
-      const nt = new Set(parseTags(n.inhalt).map((t) => t.toLowerCase()));
-      if (!a.tags.every((t) => nt.has(t))) return false;
-    }
+    const nt = (a.tags.length || a.exklTags.length) ? new Set(parseTags(n.inhalt).map((t) => t.toLowerCase())) : null;
+    if (nt && a.tags.length && !a.tags.every((t) => nt.has(t))) return false;
+    if (nt && a.exklTags.length && a.exklTags.some((t) => nt.has(t))) return false;
     if (a.phrasen.length) {
       const hay = `${n.titel} ${n.inhalt}`.toLowerCase();
       if (!a.phrasen.every((p) => hay.includes(p))) return false;
     }
     return true;
   });
+}
+
+/** Tags, die häufig GEMEINSAM mit `tag` in Notizen vorkommen (Co-Occurrence). */
+export function verwandteTags(notizen: WissenNotiz[], tag: string, max = 8): { tag: string; anzahl: number }[] {
+  const ziel = tag.toLowerCase().replace(/^#/, "");
+  const zaehler = new Map<string, number>();
+  for (const n of notizen) {
+    const tags = parseTags(n.inhalt).map((t) => t.toLowerCase());
+    if (!tags.includes(ziel)) continue;
+    for (const t of new Set(tags)) if (t !== ziel) zaehler.set(t, (zaehler.get(t) ?? 0) + 1);
+  }
+  return [...zaehler.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(([t, anzahl]) => ({ tag: t, anzahl }));
 }
 
 const normTitel = (t: string) => t.trim().toLowerCase();

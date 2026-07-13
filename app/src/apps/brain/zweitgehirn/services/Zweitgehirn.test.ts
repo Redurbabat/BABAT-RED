@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { neutralisiereQuelle, validiereZitate } from "./ZweitgehirnService";
-import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung } from "./HybridSucheService";
+import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -126,6 +126,26 @@ describe("filtereNachAnfrage", () => {
   });
   it("ohne Operatoren → unverändert", () => {
     expect(filtereNachAnfrage(menge, parseSuchAnfrage("hallo")).length).toBe(3);
+  });
+  it("Negation -tag: schließt aus", () => {
+    const r = filtereNachAnfrage(menge, parseSuchAnfrage("-tag:idee"));
+    expect(r.map((n) => n.id)).toEqual(["c"]); // nur die ohne #idee
+  });
+});
+
+describe("verwandteTags", () => {
+  const menge = [
+    notiz({ id: "a", inhalt: "#garten #werkzeug #sommer" }),
+    notiz({ id: "b", inhalt: "#garten #werkzeug" }),
+    notiz({ id: "c", inhalt: "#garten #blumen" }),
+    notiz({ id: "d", inhalt: "#kochen" }),
+  ];
+  it("findet häufige Begleiter-Tags, nach Häufigkeit sortiert", () => {
+    const r = verwandteTags(menge, "garten");
+    expect(r[0].tag).toBe("werkzeug");
+    expect(r[0].anzahl).toBe(2);
+    expect(r.map((x) => x.tag)).not.toContain("garten"); // sich selbst nie
+    expect(r.map((x) => x.tag)).not.toContain("kochen"); // nie gemeinsam
   });
 });
 
