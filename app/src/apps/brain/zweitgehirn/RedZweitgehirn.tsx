@@ -4,9 +4,9 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseRedOs, neueNotiz, ORDNER } from "../wissen/services/WissenService";
 import { ladeHerunter } from "../../../utils/portabel";
-import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, findeAehnliche, duenneThemen, notizIndexMd, ordnerVerteilung, notizVorschau } from "./services/HybridSucheService";
+import { hybridSuche, verwandteNotizen, besterBeleg, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, findeAehnliche, duenneThemen, notizIndexMd, ordnerVerteilung, notizVorschau, wortHaeufigkeit } from "./services/HybridSucheService";
 import { frageAntwort, verlaesslichkeit, type ZgAntwort, type Detailgrad } from "./services/ZweitgehirnService";
-import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog, gespeicherteSuchen, toggleSuche, type AntwortLogEintrag } from "./services/ZweitgehirnVerlaufService";
+import { frageVerlauf, merkeFrage, vorschlaege, loescheVerlauf, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog, gespeicherteSuchen, toggleSuche, frageDesTages, type AntwortLogEintrag } from "./services/ZweitgehirnVerlaufService";
 import { sprich, ttsVerfuegbar } from "../../learning/lexis/services/AudioService";
 import { sprache } from "../../../settings/i18n";
 import { regexEscape } from "../../../utils/text";
@@ -53,6 +53,8 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
   const zeitachse = useMemo(() => notizZeitachse(notizen, 8), [notizen]);
   const duenn = useMemo(() => duenneThemen(notizen, 10), [notizen]);
   const ordnerVert = useMemo(() => ordnerVerteilung(notizen), [notizen]);
+  const haeufig = useMemo(() => wortHaeufigkeit(notizen, 24), [notizen]);
+  const tagesfrage = useMemo(() => frageDesTages(notizen, Math.floor(Date.now() / 86_400_000)), [notizen]);
   useEffect(() => { setVerlauf(frageVerlauf()); setPins(gepinnteFragen()); setLog(antwortLog()); setSuchen(gespeicherteSuchen()); }, []);
   // Tastatur „/" fokussiert das Notizsuchfeld.
   useEffect(() => {
@@ -210,6 +212,9 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                     </span>
                   ))}
                 </div>
+              )}
+              {tagesfrage && (
+                <button onClick={() => fragen(tagesfrage)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12, background: `${AKZENT}18`, alignSelf: "flex-start" }} title="Frage des Tages">🌅 {tagesfrage}</button>
               )}
               {vorschl.length > 0 && (
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
@@ -381,6 +386,16 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {duenn.map((t) => (
                     <button key={t} onClick={() => setSucheQ(`tag:${t}`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, opacity: 0.7 }}>#{t}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {!sucheQ.trim() && haeufig.length > 0 && (
+              <div style={{ marginTop: 4 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, opacity: 0.5, marginBottom: 4 }}>🔤 HÄUFIGE BEGRIFFE</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {haeufig.map((w) => (
+                    <button key={w.wort} onClick={() => setSucheQ(w.wort)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title={`${w.anzahl}×`}>{w.wort}</button>
                   ))}
                 </div>
               </div>

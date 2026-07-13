@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { neutralisiereQuelle, validiereZitate, verlaesslichkeit } from "./ZweitgehirnService";
-import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, notizAehnlichkeit, findeAehnliche, duenneThemen, notizIndexMd, ordnerVerteilung, notizVorschau } from "./HybridSucheService";
+import { hybridSuche, verwandteNotizen, parseSuchAnfrage, filtereNachAnfrage, zusammenfassung, verwandteTags, verwaisteNotizen, notizStatistik, notizZeitachse, themenGewichte, leseZeit, wissensSnapshot, notizAehnlichkeit, findeAehnliche, duenneThemen, notizIndexMd, ordnerVerteilung, notizVorschau, wortHaeufigkeit } from "./HybridSucheService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function notiz(p: Partial<WissenNotiz>): WissenNotiz {
@@ -225,6 +225,19 @@ describe("wissensSnapshot", () => {
     expect(s.neueste).toBe("2026-07-10");
     expect(s.aelteste).toBe("2026-07-01");
     expect(s.topThemen[0]).toBe("x");
+  });
+});
+
+describe("wortHaeufigkeit", () => {
+  it("häufige bedeutungstragende Wörter, Stoppwörter raus", () => {
+    const menge = [
+      notiz({ id: "a", inhalt: "garten garten wasser oder aber" }),
+      notiz({ id: "b", inhalt: "garten wasser dass" }),
+    ];
+    const h = wortHaeufigkeit(menge);
+    expect(h[0].wort).toBe("garten");
+    expect(h.map((x) => x.wort)).not.toContain("oder"); // Stoppwort
+    expect(h.map((x) => x.wort)).not.toContain("aber"); // nur 1× + Stoppwort
   });
 });
 

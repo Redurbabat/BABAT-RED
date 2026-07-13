@@ -239,6 +239,14 @@ export function findeAehnliche(notiz: WissenNotiz, alle: WissenNotiz[], max = 4)
     .slice(0, max);
 }
 
+const STOPPWOERTER = new Set(["oder", "aber", "auch", "eine", "einen", "einem", "eines", "dass", "sich", "nicht", "sind", "wird", "werden", "haben", "diese", "dieser", "dieses", "mehr", "sehr", "noch", "über", "unter", "wenn", "dann", "weil", "also", "beim", "vom", "zum", "zur", "kann", "muss", "soll", "wie", "was", "wer", "wo", "the", "and", "for", "with"]);
+/** Häufigste bedeutungstragende Wörter über alle Notizen (reine Funktion). */
+export function wortHaeufigkeit(notizen: WissenNotiz[], max = 24): { wort: string; anzahl: number }[] {
+  const zaehler = new Map<string, number>();
+  for (const n of notizen) for (const t of tokenisiere(n.inhalt)) if (t.length >= 4 && !STOPPWOERTER.has(t)) zaehler.set(t, (zaehler.get(t) ?? 0) + 1);
+  return [...zaehler.entries()].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, max).map(([wort, anzahl]) => ({ wort, anzahl }));
+}
+
 /** Anzahl Notizen je Ordner (reine Funktion). */
 export function ordnerVerteilung(notizen: WissenNotiz[]): { ordner: string; anzahl: number }[] {
   const zaehler = new Map<string, number>();

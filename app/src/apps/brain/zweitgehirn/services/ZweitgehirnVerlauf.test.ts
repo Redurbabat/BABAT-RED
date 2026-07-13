@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { frageVerlauf, merkeFrage, loescheVerlauf, vorschlaege, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog, gespeicherteSuchen, toggleSuche } from "./ZweitgehirnVerlaufService";
+import { frageVerlauf, merkeFrage, loescheVerlauf, vorschlaege, gepinnteFragen, togglePin, antwortLog, merkeAntwort, loescheAntwortLog, gespeicherteSuchen, toggleSuche, frageDesTages } from "./ZweitgehirnVerlaufService";
 import type { WissenNotiz } from "../../../../database/schema";
 
 function n(id: string, inhalt: string): WissenNotiz {
@@ -63,6 +63,18 @@ describe("Antwort-Log", () => {
     expect(antwortLog().map((e) => e.frage)).toEqual(["A", "B"]);
     loescheAntwortLog();
     expect(antwortLog()).toEqual([]);
+  });
+});
+
+describe("frageDesTages", () => {
+  it("deterministisch pro Tagesindex, aus einem Tag gebildet", () => {
+    const notizen = [n("a", "#garten"), n("b", "#kochen")];
+    const f0 = frageDesTages(notizen, 0);
+    expect(f0).toBe(frageDesTages(notizen, 0)); // deterministisch
+    expect(f0).toMatch(/garten|kochen/);
+  });
+  it("ohne Tags → null", () => {
+    expect(frageDesTages([n("a", "kein tag")], 0)).toBeNull();
   });
 });
 

@@ -94,3 +94,11 @@ export function vorschlaege(notizen: WissenNotiz[], max = 5): string[] {
     .slice(0, max)
     .map((t) => `Was habe ich über ${t.tag} notiert?`);
 }
+
+/** Deterministische „Frage des Tages" aus den Tags (rotiert per Tagesindex). Reine Funktion. */
+export function frageDesTages(notizen: WissenNotiz[], tagIndex: number): string | null {
+  const tags = alleTags(notizen);
+  if (!tags.length) return null;
+  const t = tags[((tagIndex % tags.length) + tags.length) % tags.length];
+  return `Was weiß ich über ${t.tag}? Fasse meine Notizen zusammen.`;
+}

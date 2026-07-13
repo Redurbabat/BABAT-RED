@@ -286,6 +286,18 @@ Voll-Vitest 322/322 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber.
 294. Sprach-Pakete: „Insgesamt N Wörter über alle Sprachen gelernt"
 295. Statistik: aktive-Tage-Zähler an der Heatmap
 
+### W76 — Zweitgehirn: Frage des Tages & häufige Begriffe (→ Runde 3 100/100 ✅)
+296. HybridSuche: `wortHaeufigkeit` (häufigste Begriffe, Stoppwörter raus) + Vitest
+297. Zweitgehirn: 🔤 häufige Begriffe (Wort-Wolke, klickbar) im leeren Zustand
+298. Verlauf: `frageDesTages` (deterministische Tagesfrage aus Tags) + 2 Vitests
+299. Zweitgehirn: 🌅 Frage des Tages
+300. Zweitgehirn: Klick auf häufigen Begriff sucht danach
+
+---
+
+**Runde 3: 100/100 erreicht ✅** (W57–W76, Punkte 201–300). Gesamt **300 Verbesserungen**.
+Voll-Vitest 385/385 · E2E-Smoke 41 Tabs grün · tsc/oxlint sauber · sw.js v200.
+
 ## Erledigt
 
 ### Vor-Wellen (W1–W4)
