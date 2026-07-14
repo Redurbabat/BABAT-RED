@@ -112,9 +112,36 @@ export async function schreibeVault(dir: FSDirHandle, dateien: VaultDatei[]): Pr
 }
 
 /** Kompletter Sync: Notizen → Vault-Dateien → in den lokalen Ordner schreiben. */
-export async function synchronisiereOrdner(handle: FSDirHandle, notizen: WissenNotiz[]): Promise<number> {
+export interface VaultSyncReport {
+  geschrieben: number;
+  unveraendert: number;
+  konflikte: number;
+  dateien: number;
+}
+
+function redVerwaltet(inhalt: string): boolean {
+  return /(?:^|\n)red-managed:\s*true\s*(?:\n|$)/i.test(inhalt)
+    || /(?:^|\n)quelle:\s*RED OS[^\n]*(?:\n|$)/i.test(inhalt);
+}
+
+/** Konfliktsicherer Sync: RED aktualisiert nur eigene/markierte Dateien.
+ * Fremde Obsidian-Dateien werden weder gelöscht noch überschrieben. */
+export async function synchronisiereOrdner(handle: FSDirHandle, notizen: WissenNotiz[]): Promise<VaultSyncReport> {
   if (!(await stelleRechteSicher(handle))) throw new Error("Kein Schreibrecht für den Ordner. Bitte Ordner neu wählen.");
-  return schreibeVault(handle, baueVault(notizen));
+  const vorhanden = new Map((await leseVaultOrdner(handle)).map((datei) => [datei.name.replace(/\\/g, "/"), datei.text]));
+  const alle = baueVault(notizen);
+  const schreiben: VaultDatei[] = [];
+  let unveraendert = 0;
+  let konflikte = 0;
+  for (const datei of alle) {
+    const alt = vorhanden.get(datei.pfad);
+    if (alt === undefined) { schreiben.push(datei); continue; }
+    if (alt === datei.inhalt) { unveraendert++; continue; }
+    if (redVerwaltet(alt)) schreiben.push(datei);
+    else konflikte++;
+  }
+  const geschrieben = schreiben.length ? await schreibeVault(handle, schreiben) : 0;
+  return { geschrieben, unveraendert, konflikte, dateien: alle.length };
 }
 
 /* ===== Lesen (direkte Obsidian-Verbindung) ===== */

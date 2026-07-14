@@ -100,14 +100,14 @@ export function holidaysForYear(y: number): Feiertag[] {
   const e = easter(y);
   return [
     { title: "Neujahr", date: `${y}-01-01` },
+    { title: "Berchtoldstag", date: `${y}-01-02` },
     { title: "Karfreitag", date: iso(addDays(e, -2)) },
     { title: "Ostermontag", date: iso(addDays(e, 1)) },
-    { title: "Tag der Arbeit", date: `${y}-05-01` },
-    { title: "Christi Himmelfahrt", date: iso(addDays(e, 39)) },
+    { title: "Auffahrt", date: iso(addDays(e, 39)) },
     { title: "Pfingstmontag", date: iso(addDays(e, 50)) },
-    { title: "Tag der dt. Einheit", date: `${y}-10-03` },
-    { title: "1. Weihnachtstag", date: `${y}-12-25` },
-    { title: "2. Weihnachtstag", date: `${y}-12-26` },
+    { title: "Bundesfeier", date: `${y}-08-01` },
+    { title: "Weihnachten", date: `${y}-12-25` },
+    { title: "Stephanstag", date: `${y}-12-26` },
   ].map((h) => ({ ...h, id: "hol_" + h.date }));
 }
 

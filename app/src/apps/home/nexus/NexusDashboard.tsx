@@ -1,0 +1,318 @@
+import type React from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  ArrowDown,
+  ArrowRight,
+  BookOpenCheck,
+  BrainCircuit,
+  CalendarClock,
+  ChevronRight,
+  Clock3,
+  Command,
+  Gauge,
+  Landmark,
+  Network,
+  Orbit,
+  Play,
+  Search,
+  ShieldCheck,
+  Target,
+} from "lucide-react";
+import type { SpaceId, TabId } from "../../../app/redOsSpaces";
+import { spaceLiveStatusAlle } from "../../../app/spaceLiveStatus";
+import { leseZuletztTabs } from "../../../app/zuletztTabs";
+import { RedDomainIcon } from "../../../components/red-os/RedDomainIcon";
+import { useDB } from "../../../hooks/useDB";
+import { alleTabsMitMeta, DOMAINS, domainHome } from "../../../registry/navigationRegistry";
+import { useRedLook } from "../../../settings/redLook";
+import { AGENTS } from "../../ai/agenten/data/agents";
+import { buildNexusSnapshot } from "./services/NexusDashboardService";
+import type { NexusSpaceSceneItem } from "./NexusUniverse";
+import "./NexusDashboard.css";
+
+const NexusUniverse = lazy(() => import("./NexusUniverse"));
+
+type DashboardProps = {
+  onNavigate: (tab: TabId) => void;
+  onSpace: (space: SpaceId) => void;
+};
+
+const SCENE_DOMAIN_IDS = new Set([
+  "learning",
+  "brain",
+  "projects",
+  "finance",
+  "health",
+  "documents",
+  "universe",
+  "ai",
+  "tools",
+]);
+
+const STATUS_SPACE: Partial<Record<string, SpaceId>> = {
+  home: "dashboard",
+  learning: "learning",
+  brain: "knowledge",
+  projects: "projects",
+  finance: "finance",
+  health: "health",
+  documents: "documents",
+  universe: "atlas",
+  ai: "council",
+  settings: "settings",
+};
+
+function greeting(now: Date): string {
+  const hour = now.getHours();
+  if (hour < 5) return "Gute Nacht";
+  if (hour < 11) return "Guten Morgen";
+  if (hour < 18) return "Guten Tag";
+  return "Guten Abend";
+}
+
+function useMinuteClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}
+
+export function NexusDashboard({ onNavigate }: DashboardProps) {
+  const [db] = useDB();
+  const now = useMinuteClock();
+  const look = useRedLook();
+  const reduceMotion = useReducedMotion();
+  const snapshot = useMemo(() => buildNexusSnapshot(db, now), [db, now]);
+  const liveStatus = useMemo(() => spaceLiveStatusAlle(db), [db]);
+  const [activeDomainId, setActiveDomainId] = useState("learning");
+
+  const sceneSpaces = useMemo<NexusSpaceSceneItem[]>(
+    () => DOMAINS.filter((domain) => SCENE_DOMAIN_IDS.has(domain.id)).map((domain) => ({
+      id: domain.id,
+      label: domain.shortLabel,
+      accent: domain.accent,
+    })),
+    [],
+  );
+
+  const selectedDomain = DOMAINS.find((domain) => domain.id === activeDomainId) ?? DOMAINS[1]!;
+  const selectedStatusId = STATUS_SPACE[selectedDomain.id];
+  const selectedStatus = selectedStatusId ? liveStatus[selectedStatusId] : selectedDomain.tone;
+  const recent = leseZuletztTabs()
+    .map((tab) => ({ tab, meta: alleTabsMitMeta()[tab] }))
+    .filter((item) => item.meta)
+    .slice(0, 3);
+  const dateLabel = new Intl.DateTimeFormat("de-CH", {
+    weekday: "short",
+    day: "2-digit",
+    month: "long",
+  }).format(now);
+  const timeLabel = new Intl.DateTimeFormat("de-CH", { hour: "2-digit", minute: "2-digit" }).format(now);
+  const operatorName = db.profil.name && db.profil.name !== "Ich" ? db.profil.name : "Operator";
+  const showThree = look.three !== "off" && look.mode !== "lowPower" && look.mode !== "performance";
+
+  const openDomain = (domainId: string) => {
+    const domain = DOMAINS.find((item) => item.id === domainId);
+    if (domain) onNavigate(domainHome(domain));
+  };
+
+  return (
+    <div className="nexus-dashboard">
+      <section className="nexus-stage" aria-labelledby="nexus-title">
+        <div className="nexus-scene" aria-hidden={!showThree}>
+          {showThree ? (
+            <Suspense fallback={<div className="nexus-scene-loader"><span />3D-System wird initialisiert</div>}>
+              <NexusUniverse
+                spaces={sceneSpaces}
+                activeId={activeDomainId}
+                onActivate={(id) => id && setActiveDomainId(id)}
+                onSelect={openDomain}
+              />
+            </Suspense>
+          ) : (
+            <div className="nexus-static-core"><span>R</span><i /><i /><i /></div>
+          )}
+        </div>
+        <div className="nexus-stage-wash" aria-hidden="true" />
+
+        <header className="nexus-stage-header">
+          <div className="nexus-identity">
+            <span>R</span>
+            <div><strong>RED NEXUS</strong><small>Mission Control</small></div>
+          </div>
+          <div className="nexus-system-state">
+            <span><i /> SYSTEM ONLINE</span>
+            <span><ShieldCheck size={13} /> LOCAL-FIRST</span>
+            <time>{timeLabel}</time>
+          </div>
+        </header>
+
+        <div className="nexus-intro">
+          <p className="nexus-eyebrow">{dateLabel} / Tageslage</p>
+          <h1 id="nexus-title">Dein Tag.<br />Ein System.</h1>
+          <p>{greeting(now)}, {operatorName}. RED verbindet deine wichtigsten Bereiche und zeigt zuerst, was jetzt wirklich zählt.</p>
+          <div className="nexus-primary-actions">
+            <button className="nexus-primary-button" onClick={() => onNavigate(snapshot.mission.tab)}>
+              <Play size={17} fill="currentColor" />
+              {snapshot.mission.action}
+              <ArrowRight size={17} />
+            </button>
+            <button className="nexus-icon-button" title="RED durchsuchen" aria-label="RED durchsuchen" onClick={() => onNavigate("suche")}>
+              <Search size={18} />
+            </button>
+            <button className="nexus-icon-button" title="Universe öffnen" aria-label="Universe öffnen" onClick={() => onNavigate("universe")}>
+              <Orbit size={18} />
+            </button>
+            <button className="nexus-icon-button" title="AI Council öffnen" aria-label="AI Council öffnen" onClick={() => onNavigate("council")}>
+              <Command size={18} />
+            </button>
+          </div>
+        </div>
+
+        <aside className="nexus-space-readout" style={{ "--nexus-accent": selectedDomain.accent } as React.CSSProperties}>
+          <span className="nexus-readout-icon"><RedDomainIcon domainId={selectedDomain.id} size={20} /></span>
+          <div>
+            <small>AKTIVER SPACE</small>
+            <strong>{selectedDomain.label}</strong>
+            <p>{selectedStatus}</p>
+          </div>
+          <button title={`${selectedDomain.label} öffnen`} aria-label={`${selectedDomain.label} öffnen`} onClick={() => openDomain(selectedDomain.id)}>
+            <ArrowRight size={16} />
+          </button>
+        </aside>
+
+        <nav className="nexus-space-dock" aria-label="RED Spaces in der 3D-Karte">
+          {sceneSpaces.map((item) => (
+            <button
+              key={item.id}
+              className={activeDomainId === item.id ? "active" : ""}
+              style={{ "--nexus-accent": item.accent } as React.CSSProperties}
+              onMouseEnter={() => setActiveDomainId(item.id)}
+              onFocus={() => setActiveDomainId(item.id)}
+              onClick={() => openDomain(item.id)}
+              title={item.label}
+              aria-label={`${item.label} öffnen`}
+            >
+              <RedDomainIcon domainId={item.id} size={17} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <span className="nexus-scroll-cue" aria-hidden="true"><ArrowDown size={15} /> Lagebild</span>
+      </section>
+
+      <div className="nexus-content">
+        <section className="nexus-signal-section" aria-labelledby="nexus-signals-title">
+          <header className="nexus-section-head">
+            <div><span>LIVE SIGNALS</span><h2 id="nexus-signals-title">Das System auf einen Blick</h2></div>
+            <p>Echte lokale Daten, keine erfundenen Kennzahlen.</p>
+          </header>
+          <div className="nexus-signal-grid">
+            <SignalCard icon={<BookOpenCheck />} label="Learning" value={snapshot.gradeAverage ? `${snapshot.gradeAverage.toFixed(2)} / 6` : "Start"} detail={`${snapshot.metrics.dueCards} Karten fällig`} accent="#74c7d5" tab="learning" onNavigate={onNavigate} reduceMotion={!!reduceMotion} />
+            <SignalCard icon={<BrainCircuit />} label="Brain" value={String(snapshot.noteCount)} detail={`${snapshot.notesChangedToday} heute bearbeitet`} accent="#a99fd0" tab="knowledge" onNavigate={onNavigate} reduceMotion={!!reduceMotion} />
+            <SignalCard icon={<Landmark />} label="Finance" value={`${snapshot.monthlyBalance >= 0 ? "+" : ""}${snapshot.monthlyBalance.toFixed(0)} CHF`} detail="Monatsbilanz" accent="#c7a96b" tab="finance" onNavigate={onNavigate} reduceMotion={!!reduceMotion} />
+            <SignalCard icon={<Network />} label="Council" value={String(AGENTS.length)} detail="Agenten im System" accent="#d78996" tab="council" onNavigate={onNavigate} reduceMotion={!!reduceMotion} />
+          </div>
+        </section>
+
+        <section className="nexus-operations" aria-label="Heutige Mission und Zeitlinie">
+          <article className="nexus-mission-board">
+            <header><span><Target size={15} /> MISSION / JETZT</span><small>{snapshot.mission.kind}</small></header>
+            <div className="nexus-mission-copy">
+              <p>{snapshot.mission.eyebrow}</p>
+              <h2>{snapshot.mission.title}</h2>
+              <span>{snapshot.mission.detail}</span>
+            </div>
+            <div className="nexus-mission-footer">
+              <button onClick={() => onNavigate(snapshot.mission.tab)}>{snapshot.mission.action}<ArrowRight size={16} /></button>
+              <div><strong>{snapshot.lifeScore ?? 0}</strong><span>Life Score<br />{snapshot.activeLifeAreas}/{snapshot.totalLifeAreas} aktiv</span></div>
+            </div>
+          </article>
+
+          <aside className="nexus-timeline-panel">
+            <header><span><CalendarClock size={15} /> NÄCHSTE IMPULSE</span><button title="Kalender öffnen" aria-label="Kalender öffnen" onClick={() => onNavigate("kalender")}><ArrowRight size={15} /></button></header>
+            {snapshot.upcoming.length ? snapshot.upcoming.map((entry, index) => (
+              <button key={`${entry.date}-${entry.text}-${index}`} onClick={() => onNavigate(entry.tab as TabId)}>
+                <time>{new Intl.DateTimeFormat("de-CH", { day: "2-digit", month: "2-digit" }).format(new Date(`${entry.date}T12:00:00`))}</time>
+                <span><strong>{entry.text}</strong><small>{entry.sub || "Geplant"}</small></span>
+                <ChevronRight size={15} />
+              </button>
+            )) : (
+              <div className="nexus-empty-state"><Clock3 size={22} /><strong>Zeitfenster frei</strong><span>Keine nahen Termine oder Fristen.</span><button onClick={() => onNavigate("planung")}>Fokus planen</button></div>
+            )}
+          </aside>
+        </section>
+
+        <section className="nexus-space-library" aria-labelledby="nexus-library-title">
+          <header className="nexus-section-head">
+            <div><span>RED OS APPS</span><h2 id="nexus-library-title">Jeder Space ist eine eigene App</h2></div>
+            <p>Ein System, klare Zuständigkeiten.</p>
+          </header>
+          <div className="nexus-domain-grid">
+            {DOMAINS.map((domain) => {
+              const statusId = STATUS_SPACE[domain.id];
+              const status = statusId ? liveStatus[statusId] : domain.tone;
+              return (
+                <button key={domain.id} style={{ "--nexus-accent": domain.accent } as React.CSSProperties} onClick={() => onNavigate(domainHome(domain))}>
+                  <span><RedDomainIcon domainId={domain.id} size={19} /></span>
+                  <div><strong>{domain.label}</strong><small>{status}</small></div>
+                  <ChevronRight size={16} />
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <footer className="nexus-resume">
+          <div><Gauge size={16} /><span><strong>Weiterarbeiten</strong><small>Deine zuletzt geöffneten Module</small></span></div>
+          <nav aria-label="Zuletzt besuchte Module">
+            {recent.length ? recent.map(({ tab, meta }) => (
+              <button key={tab} onClick={() => onNavigate(tab)}>{meta!.label}<ArrowRight size={14} /></button>
+            )) : <button onClick={() => onNavigate("knowledge")}>Brain starten<ArrowRight size={14} /></button>}
+          </nav>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+function SignalCard({
+  icon,
+  label,
+  value,
+  detail,
+  accent,
+  tab,
+  onNavigate,
+  reduceMotion,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  detail: string;
+  accent: string;
+  tab: TabId;
+  onNavigate: (tab: TabId) => void;
+  reduceMotion: boolean;
+}) {
+  return (
+    <motion.button
+      style={{ "--nexus-accent": accent } as React.CSSProperties}
+      onClick={() => onNavigate(tab)}
+      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      whileHover={reduceMotion ? undefined : { y: -3 }}
+      viewport={{ once: true, amount: 0.4 }}
+    >
+      <span>{icon}</span>
+      <small>{label}</small>
+      <strong>{value}</strong>
+      <p>{detail}</p>
+      <ArrowRight size={15} />
+    </motion.button>
+  );
+}

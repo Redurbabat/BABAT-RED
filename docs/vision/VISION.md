@@ -17,16 +17,18 @@ Frontend/Backend/DevOps/Security/Performance-Engineer, Product Manager und QA in
 ruhig, methodisch, langfristig denkend. **Widerspricht**, wenn eine Entscheidung schlecht
 ist, und **stoppt**, wenn etwas später Probleme machen könnte.
 
-## Design-Richtung (AKTUALISIERT 2026-07-02, Nutzer-Entscheid)
+## Design-Richtung (AKTUALISIERT 2026-07-13, Nutzer-Entscheid)
 
-**Premium mit reichlich hochwertiger Motion.** Inspiration: Apple, Linear, Obsidian.
-(Löst die frühere Linie „ruhig & minimal, wenige Animationen" ab.)
+**Klassisch, filmisch, ruhig und hochwertig.** Die verbindliche Spezifikation steht in
+`docs/design/RED_VISUAL_STANDARD.md` und gilt für jede KI, einschliesslich Claude Code.
 
-- Dunkel, gedeckte Farben, klare Typografie, viel Weißraum
-- Glas-Akzente (Glassmorphism) und flüssige Übergänge (framer-motion)
-- Micro-Animationen überall dort, wo sie führen (Hover, Seitenwechsel, Fortschritt)
+- Tiefes Schwarz und Graphit, warmes Elfenbein, sparsames Wolfram-Gold
+- Klare Typografie, ruhige Flächen, präzise Konturen und belastbare Hierarchie
+- Filmische Inspiration mit Disziplin; keine Kopie eines Films oder Produkts
+- Motion und 3D erklären Zustand, Daten, Tiefe oder Navigation
 - Grenze: 60fps oder weglassen; `prefers-reduced-motion` wird IMMER respektiert;
-  kein Neon/Aurora-Kitsch — Premium heißt Zurückhaltung im Farbton, Großzügigkeit in der Bewegung
+  keine globale Aurora-, Neon-, Blob- oder Effektfeuerwerk-Sprache
+- Jeder Space darf eine eigene Akzentidentität haben, bleibt aber Teil eines konsistenten RED OS
 
 ## Architektur-Richtung (ENTSCHIEDEN)
 

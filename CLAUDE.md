@@ -3,6 +3,8 @@
 > Diese Datei liest Claude Code beim Start **automatisch**. Sie hält fest, **was schon
 > gemacht wurde** und **welche Regeln gelten**. Ergänzt `docs/architecture/ARCHITECTURE.md` (Vanilla-Schichten)
 > und `app/README.md` (React-App). Bei Widerspruch gilt: diese Datei zuerst lesen, dann handeln.
+> Für jede UI-Arbeit ist zusätzlich `docs/design/RED_VISUAL_STANDARD.md` verbindlich.
+> Dessen aktueller Standard ersetzt ältere Aurora-, Neon- und „Maximal-Wow"-Vorgaben.
 
 ---
 
@@ -39,7 +41,7 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 0. **AI-Handoff zuerst:** Wenn eine neue KI oder neue Session an BABAT RED arbeitet,
    zuerst `AI_START_HERE.md`, **`RED_CONSTITUTION.md` (31 bindende Engineering-Regeln,
    Nutzer-Auftrag 2026-07-06 — gilt für JEDE KI)**, `AGENTS.md`, diese Datei,
-   `docs/vision/VISION.md` und `docs/roadmap/ROADMAP.md` lesen. Für Health/Learning/Brain-Ausbau zusätzlich
+   `docs/vision/VISION.md`, `docs/design/RED_VISUAL_STANDARD.md` und `docs/roadmap/ROADMAP.md` lesen. Für Health/Learning/Brain-Ausbau zusätzlich
    `docs/RED_OS_NEXT_EXPANSION_PLAN.md` und `docs/RED_HEALTH_OS_BLUEPRINT.md`.
 1. **Nie die Vanilla-App kaputt machen.** Änderungen dort möglichst **additiv** und **lokal**.
    Faustregel aus docs/architecture/ARCHITECTURE.md: *Eine Änderung = eine Datei.*
@@ -83,6 +85,12 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
       Lexikon). **Jede Datei hat eine Aufgabe** (REGEL 10) — Riesendateien splitten.
     - **Keine neuen Root-Dokus**: Dokumentation gehört in den passenden `docs/`-Unterordner
       (nur die 5 Handoff-Dateien bleiben am Root). Check: `node tools/validators/check-structure.mjs`.
+11. **Visueller Standard (Nutzer-Auftrag 2026-07-13, bindend für Claude Code):**
+    Jede neue oder angefasste UI folgt `docs/design/RED_VISUAL_STANDARD.md`. Standard ist
+    klassisches Graphit, warmes Elfenbein und sparsames Wolfram-Gold, mit funktionaler
+    Motion und bedeutungsvoller 3D-Darstellung. Ältere Aurora-/Neon-/„Maximal-Wow"-Notizen
+    in der Chronik sind kein globaler Standard mehr. Claude Code darf nicht still eine
+    zweite Designsprache einführen.
 
 ## 5. Wichtige technische Fakten
 
@@ -148,12 +156,17 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
 - **Sprachen „KI-Schreiben"** (`renderSpWriting`) fehlt auf `main` (nur alter Arbeits-Branch) —
   vom Nutzer NICHT zur Wiederherstellung ausgewählt. Hängt an externer KI-API.
 
-## 8. Vision & Design-Richtung (NEU — bindend)
+## 8. Vision & Design-Richtung (Chronik und aktueller Standard)
+
+- **AKTUELL UND BINDEND SEIT 2026-07-13:** `docs/design/RED_VISUAL_STANDARD.md`.
+  Dieser Standard gilt für alle KI-Agenten und hat Vorrang vor älteren Einträgen in
+  dieser Chronik. Grundsprache: klassisches Graphit, warmes Elfenbein, sparsames Gold,
+  klare Hierarchie, funktionale Motion und 3D mit echtem Informationswert.
 
 - **Ausnahme 2026-07-04 (ausdrücklicher Nutzer-Auftrag):** Neuer Space **RED Atlas**
   (`app/src/features/atlas/`, Karte/ÖV/Routen/Orte, Doku: `docs/RED_ATLAS.md`).
   Die Einfrierung unten gilt unverändert für alle bestehenden Spaces.
-- **🎨 DESIGN-RICHTUNG AKTUALISIERT (Nutzer-Entscheid 2026-07-04): „Maximal-Wow" 3D.**
+- **HISTORISCHER PILOT (Nutzer-Entscheid 2026-07-04): „Maximal-Wow" 3D.**
   Die frühere Einfrierung vom 2026-07-03 ist **AUFGEHOBEN**. Neues Ziel: das premium
   **Wow-3D-Design** (Aurora-Hintergrund, Glas, Tiefe, Glow, Tilt), zuerst als Pilot in
   `WowDashboard.tsx` + `WowEinstellungen.tsx` (PR #73). **Wiederverwendbarer Baukasten:**
@@ -162,6 +175,8 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   `wow-chip`, `wow-btn`, `wow-grid`, `wow-space-card` …). Weitere Views schrittweise in diesen
   Look bringen — mit diesem Baukasten, nicht mit eigenen Ad-hoc-Effekten. Struktur (Spaces/
   Navigation) bleibt bestehen; Bereiche dürfen jetzt aber premium überarbeitet werden.
+  Dieser Pilot bleibt als Technik- und Chronikreferenz erhalten, definiert seit
+  2026-07-13 aber nicht mehr die globale visuelle Baseline.
 - **⚠️ Zwei-Sessions-Koordination:** Es laufen zeitweise ZWEI Claude-Sessions parallel auf
   `main`. Das teilt den gebauten `react/`-Ordner → Merge-Konflikte. Regel: Vor JEDEM Feature
   `git fetch origin main` + Branch von `origin/main`; nach Konflikten Quellcode übernehmen und

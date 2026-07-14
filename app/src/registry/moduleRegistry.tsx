@@ -16,7 +16,7 @@ export interface ModuleCtx {
 }
 
 // — Space-/Dashboard-Übersichten (liegen unter app/) —
-const WowDashboard = lazy(() => import("../app/WowDashboard").then((m) => ({ default: m.WowDashboard })));
+const NexusDashboard = lazy(() => import("../apps/home/nexus/NexusDashboard").then((m) => ({ default: m.NexusDashboard })));
 const CouncilOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.CouncilOverview })));
 const FinanceOsOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.FinanceOsOverview })));
 const LearningOsOverview = lazy(() => import("../app/RedOsDashboard").then((m) => ({ default: m.LearningOsOverview })));
@@ -24,6 +24,9 @@ const AlltagSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").th
 const DocumentsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.DocumentsSpaceDashboard })));
 const HealthSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.HealthSpaceDashboard })));
 const ProjectsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.ProjectsSpaceDashboard })));
+const ToolsSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.ToolsSpaceDashboard })));
+const UniverseSpaceDashboard = lazy(() => import("../app/RedOsSpaceDashboards").then((m) => ({ default: m.UniverseSpaceDashboard })));
+const BrainOsOverview = lazy(() => import("../apps/brain/overview/BrainOsOverview").then((m) => ({ default: m.BrainOsOverview })));
 const RedStudio = lazy(() => import("../app/RedStudio").then((m) => ({ default: m.RedStudio })));
 
 // — Feature-Views —
@@ -195,7 +198,7 @@ const RedSkills = lazy(() => import("../apps/ai/skills/RedSkills").then((m) => (
 
 /** tab → Render-Thunk. Props je Modul exakt wie zuvor in App.tsx. */
 export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
-  dashboard: (c) => <WowDashboard onNavigate={c.navigate} onSpace={c.changeSpace} />,
+  dashboard: (c) => <NexusDashboard onNavigate={c.navigate} onSpace={c.changeSpace} />,
   universe: (c) => <RedUniverse onNavigate={c.navigate} onClose={() => c.navigate("dashboard")} />,
   singularity: (c) => <RedSingularity onNavigate={c.navigate} />,
   simulator: (c) => <RedSimulator showToast={c.showToast} onNavigate={c.navigate} />,
@@ -275,7 +278,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   finanzen: () => <FinanzenView />,
   investai: (c) => <InvestAiView showToast={c.showToast} />,
 
-  knowledge: (c) => <WissenView showToast={c.showToast} onNavigate={c.navigate} />,
+  knowledge: (c) => <BrainOsOverview showToast={c.showToast} onNavigate={c.navigate} />,
   wissen: (c) => <WissenView showToast={c.showToast} onNavigate={c.navigate} />,
   reasoning: (c) => <RedReasoning showToast={c.showToast} onNavigate={c.navigate} />,
   memoryrank: (c) => <RedMemoryRank showToast={c.showToast} onNavigate={c.navigate} />,
@@ -339,7 +342,13 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
 
   projects: (c) => <ProjectsSpaceDashboard onNavigate={c.navigate} />,
   ziele: (c) => <ZieleView showToast={c.showToast} />,
-  kalender: (c) => <KalenderView showToast={c.showToast} />,
+  kalender: (c) => <KalenderView showToast={c.showToast} initialView="cockpit" onNavigate={c.navigate} />,
+  kalenderheute: (c) => <KalenderView showToast={c.showToast} initialView="tag" onNavigate={c.navigate} />,
+  kalenderwoche: (c) => <KalenderView showToast={c.showToast} initialView="woche" onNavigate={c.navigate} />,
+  kalendermonat: (c) => <KalenderView showToast={c.showToast} initialView="monat" onNavigate={c.navigate} />,
+  kalenderagenda: (c) => <KalenderView showToast={c.showToast} initialView="agenda" onNavigate={c.navigate} />,
+  kalenderjahr: (c) => <KalenderView showToast={c.showToast} initialView="jahr" onNavigate={c.navigate} />,
+  kalenderanalyse: (c) => <KalenderView showToast={c.showToast} initialView="statistik" onNavigate={c.navigate} />,
   baustelle: (c) => <BaustelleView showToast={c.showToast} />,
 
   health: (c) => <HealthSpaceDashboard onNavigate={c.navigate} showToast={c.showToast} />,
@@ -354,8 +363,8 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   council: (c) => <CouncilOverview onNavigate={c.navigate} />,
   redai: (c) => <RedAiView showToast={c.showToast} onNavigate={c.navigate} />,
 
-  settings: (c) => <WowEinstellungen showToast={c.showToast} />,
-  einstellungen: (c) => <WowEinstellungen showToast={c.showToast} />,
+  settings: (c) => <WowEinstellungen showToast={c.showToast} onNavigate={c.navigate} />,
+  einstellungen: (c) => <WowEinstellungen showToast={c.showToast} onNavigate={c.navigate} />,
   kontrolle: (c) => <RedSettings showToast={c.showToast} navigate={c.navigate} />,
   diagnose: (c) => <RedSystemDiag showToast={c.showToast} navigate={c.navigate} />,
   passwort: (c) => <PasswortView showToast={c.showToast} />,
@@ -540,15 +549,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
 
   // 🔧 Tools-Gruppen (Phase 2)
-  werkstaetten: (c) => (
-    <LernGruppe titel="Werkstätten" icon="🔧" ctx={c} merkKey="werkstaetten" tabs={[
-      { tab: "workshop", label: "Workshop", icon: "🔧" },
-      { tab: "garage", label: "Garage", icon: "🚗" },
-      { tab: "engineer", label: "Engineer", icon: "⚙️" },
-      { tab: "electric", label: "Electric", icon: "⚡" },
-      { tab: "labor", label: "Labor", icon: "🧪" },
-    ]} />
-  ),
+  werkstaetten: (c) => <ToolsSpaceDashboard onNavigate={c.navigate} />,
   techlabs: (c) => (
     <LernGruppe titel="Tech-Labs" icon="🤖" ctx={c} merkKey="techlabs" tabs={[
       { tab: "robotics", label: "Robotics", icon: "🤖" },
@@ -567,14 +568,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   ),
 
   // 🌌 Universe-Gruppen (Phase 2)
-  universum: (c) => (
-    <LernGruppe titel="Universum" icon="🌌" ctx={c} merkKey="universum" tabs={[
-      { tab: "universe", label: "Universe", icon: "🌌" },
-      { tab: "verbunden", label: "Verbunden", icon: "🔗" },
-      { tab: "digitaltwin", label: "Digital Twin", icon: "🪞" },
-      { tab: "singularity", label: "Singularity", icon: "🧠" },
-    ]} />
-  ),
+  universum: (c) => <UniverseSpaceDashboard onNavigate={c.navigate} />,
   welten: (c) => (
     <LernGruppe titel="Welten" icon="🏙" ctx={c} merkKey="welten" tabs={[
       { tab: "realm", label: "Realm", icon: "🏙" },
@@ -680,6 +674,12 @@ const PRELOAD: Partial<Record<TabId, () => Promise<unknown>>> = {
   lexis: ladeLexis,
   flashcards: ladeFlashcards,
   kalender: ladeKalender,
+  kalenderheute: ladeKalender,
+  kalenderwoche: ladeKalender,
+  kalendermonat: ladeKalender,
+  kalenderagenda: ladeKalender,
+  kalenderjahr: ladeKalender,
+  kalenderanalyse: ladeKalender,
   atlas: ladeAtlas,
   // … und die konsolidierten Nav-Gruppen (Lexis/Flashcards/Kalender sind dort
   // der Standard-Untertab, also lohnt das Vorladen beim Hover über die Gruppe).
