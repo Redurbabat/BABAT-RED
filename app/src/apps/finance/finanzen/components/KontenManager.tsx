@@ -49,7 +49,7 @@ export function KontenManager({ showToast }: KontenManagerProps) {
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           🏦 Konten
         </div>
-        <button onClick={() => setOffen(!offen)}>{offen ? "Schließen" : "Öffnen"}</button>
+        <button onClick={() => setOffen(!offen)} aria-expanded={offen}>{offen ? "Schließen" : "Öffnen"}</button>
       </div>
 
       {offen && (

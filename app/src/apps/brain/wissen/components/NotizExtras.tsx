@@ -227,7 +227,7 @@ export function NotizMerge({ aktuell, alle, onMerge }: {
 
   return (
     <div style={{ marginBottom: 6 }} data-e2e="notiz-merge">
-      <button onClick={() => setOffen((v) => !v)} style={{ fontSize: 12 }}>🔗 Zusammenführen {offen ? "▴" : "▾"}</button>
+      <button onClick={() => setOffen((v) => !v)} aria-expanded={offen} style={{ fontSize: 12 }}>🔗 Zusammenführen {offen ? "▴" : "▾"}</button>
       {offen && (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 6 }}>
           <select value={wahl} onChange={(e) => setWahl(e.target.value)} aria-label="Notiz zum Zusammenführen wählen" style={{ fontSize: 12, maxWidth: 220 }}>

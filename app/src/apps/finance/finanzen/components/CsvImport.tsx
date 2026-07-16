@@ -53,7 +53,7 @@ export function CsvImport({ showToast }: { showToast: ReturnType<typeof useToast
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           📥 CSV-Import
         </div>
-        <button onClick={() => { setOffen(!offen); setVorschau([]); }}>{offen ? "Schließen" : "Öffnen"}</button>
+        <button onClick={() => { setOffen(!offen); setVorschau([]); }} aria-expanded={offen}>{offen ? "Schließen" : "Öffnen"}</button>
       </div>
 
       {offen && (

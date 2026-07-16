@@ -40,7 +40,7 @@ export function VorschlaegePanel({ db, update, showToast }: {
   const vorschlaege = offen ? kantenVorschlaege(db, 5) : [];
   return (
     <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="vorschlaege">
-      <button onClick={() => setOffen(!offen)} data-e2e="vorschlaege-toggle"
+      <button onClick={() => setOffen(!offen)} aria-expanded={offen} data-e2e="vorschlaege-toggle"
         style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit", fontWeight: 600, fontSize: 12.5 }}>
         🔗 Kanten-Vorschläge {offen ? "▾" : "▸"}
       </button>

@@ -53,7 +53,7 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
           🔁 Wiederkehrende Buchungen
           {faellige.length > 0 && <span style={{ color: "#e8b339", marginLeft: 8 }}>⏰ {faellige.length} fällig</span>}
         </div>
-        <button onClick={() => setOffen(!offen)}>{offen ? "Schließen" : "Öffnen"}</button>
+        <button onClick={() => setOffen(!offen)} aria-expanded={offen}>{offen ? "Schließen" : "Öffnen"}</button>
       </div>
 
       {offen && (

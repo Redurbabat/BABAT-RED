@@ -20,7 +20,7 @@ export function AutoFahrten({ showToast }: { showToast: (m: string) => void }) {
       <div style={{ padding: "8px 10px", borderRadius: 8, background: "rgba(255,255,255,0.04)", fontSize: 12.5, marginBottom: 8 }}>
         🔧 {waechter.hinweis}
       </div>
-      <button onClick={() => setOffen(!offen)} style={{ fontSize: 12.5 }} aria-label="Fahrtenbuch">
+      <button onClick={() => setOffen(!offen)} aria-expanded={offen} style={{ fontSize: 12.5 }} aria-label="Fahrtenbuch">
         🚗 Fahrtenbuch ({stats.anzahl}) {offen ? "▴" : "▾"}
       </button>
       {offen && (

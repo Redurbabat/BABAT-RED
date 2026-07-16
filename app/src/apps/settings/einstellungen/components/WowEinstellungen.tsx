@@ -242,7 +242,7 @@ function DevAufklappbar() {
   const [offen, setOffen] = useState(false);
   return (
     <div>
-      <button className="wow-chip" onClick={() => setOffen((v) => !v)}>
+      <button className="wow-chip" onClick={() => setOffen((v) => !v)} aria-expanded={offen}>
         {offen ? "▲ Developer-Panel schließen" : "▼ Developer-Panel öffnen (FPS, Speicher, DB-Inspektor)"}
       </button>
       {offen && <div style={{ marginTop: 12 }}><DeveloperPanel /></div>}
