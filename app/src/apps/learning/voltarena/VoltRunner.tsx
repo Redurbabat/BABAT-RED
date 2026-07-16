@@ -282,6 +282,7 @@ export function VoltRunner({ onZurueck, showToast }: { onZurueck: () => void; sh
           width={W}
           height={H}
           data-e2e="runner-canvas"
+          aria-label="Volt Runner: Spielfeld mit Quiz-Toren"
           style={{ width: "100%", borderRadius: 12, border: "1px solid var(--border-c)", touchAction: "none", display: "block" }}
           onPointerDown={(e) => {
             if (phaseRef.current !== "laeuft") return;

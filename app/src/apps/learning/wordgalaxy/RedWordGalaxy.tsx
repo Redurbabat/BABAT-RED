@@ -122,6 +122,7 @@ export function RedWordGalaxy({ onNavigate }: { onNavigate: (t: TabId) => void }
         ) : (
           <div style={{ position: "relative" }}>
             <canvas ref={canvasRef} data-wordgalaxy="1" onMouseMove={onMove} onMouseLeave={() => setTip(null)}
+              role="img" aria-label="Wort-Galaxie: deine Wörter als Sterne, Themen als Spiralarme"
               style={{ width: "100%", display: "block", borderRadius: 14, background: "radial-gradient(ellipse at center, #101426 0%, #05070f 100%)", cursor: "crosshair" }} />
             {tip && (
               <div style={{ position: "absolute", left: tip.x + 12, top: tip.y - 8, background: "rgba(10,12,24,0.92)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8, padding: "6px 10px", fontSize: 12, pointerEvents: "none", zIndex: 2 }}>

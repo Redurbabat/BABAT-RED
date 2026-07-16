@@ -74,7 +74,7 @@ export function SoundVisualizer({ akzent, showToast }: { akzent: string; showToa
 function PanelCanvas({ modus, akzent }: { modus: VisModus; akzent: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useVisualizerCanvas(ref, modus, akzent);
-  return <canvas ref={ref} width={640} height={180} data-visualizer="1" style={{ width: "100%", height: 150, display: "block", borderRadius: 8 }} />;
+  return <canvas ref={ref} width={640} height={180} data-visualizer="1" aria-hidden="true" style={{ width: "100%", height: 150, display: "block", borderRadius: 8 }} />;
 }
 
 /** #63/#75: bildschirmfüllendes Overlay (Fullscreen-API, mit Fallback auf
@@ -111,7 +111,7 @@ function VollbildVisualizer({ modus, akzent, uhr, onClose }: { modus: VisModus; 
   return (
     <div ref={wrapRef} data-e2e="vis-overlay" onClick={onClose} role="dialog" aria-label="Visualizer Vollbild"
       style={{ position: "fixed", inset: 0, zIndex: 5000, background: "#04060b", cursor: "none" }}>
-      <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+      <canvas ref={canvasRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       <div style={{ position: "absolute", bottom: 14, width: "100%", textAlign: "center", fontSize: 11, color: "rgba(255,255,255,.35)" }}>
         Esc oder Klick zum Schließen
       </div>

@@ -170,7 +170,7 @@ export function AudioKiPanel({ akzent, showToast }: { akzent: string; showToast:
           </div>
         )}
 
-        {mikro && <canvas ref={canvasRef} width={640} height={120} data-e2e="audioki-spektro"
+        {mikro && <canvas ref={canvasRef} width={640} height={120} data-e2e="audioki-spektro" aria-hidden="true"
           style={{ width: "100%", height: 100, display: "block", borderRadius: 8, background: "#0a0c14" }} />}
 
         {vogelAktiv && (

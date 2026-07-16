@@ -83,7 +83,7 @@ export function AtlasUmriss() {
         <h3>🗺️ Umriss-Rätsel — welches Land?</h3>
         <span className="red-muted">Runde {runde} · {treffer} richtig</span>
       </div>
-      <canvas ref={canvas} width={320} height={220} className="atlas-umriss-canvas" data-e2e="atlas-umriss-canvas" />
+      <canvas ref={canvas} width={320} height={220} className="atlas-umriss-canvas" data-e2e="atlas-umriss-canvas" role="img" aria-label="Länderumriss zum Erraten" />
       <div className="atlas-quiz-optionen">
         {optionen.map((iso3) => {
           const l = findeLand(iso3);
