@@ -38,7 +38,7 @@ export function RedTrust({ onNavigate }: {
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
             <Stat label="Aktionen" wert={String(u.aktionen.length)} />
             <Stat label="Läufe gesamt" wert={String(u.gesamtLaeufe)} />
-            <Stat label="Trefferquote" wert={`${Math.round(u.okRate * 100)} %`} farbe={u.okRate >= 0.9 ? "#4ade80" : u.okRate >= 0.7 ? "#fbbf24" : "#f472b6"} />
+            <Stat label="Trefferquote" wert={`${Math.round(u.okRate * 100)} %`} farbe={u.okRate >= 0.9 ? "#4ade80" : u.okRate >= 0.7 ? "#fbbf24" : "#c9a76a"} />
             <Stat label="👀 Watch" wert={String(u.proTier.watch)} />
             <Stat label="📋 Queue" wert={String(u.proTier.queue)} />
             <Stat label="⚡ Auto" wert={String(u.proTier.auto)} farbe={TIER_FARBE.auto} />

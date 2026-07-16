@@ -16,7 +16,7 @@ import { leseArena, spielKarten, beendeSpiel, type ArenaFrage } from "./services
  * Klont das RedRealm-Engine-Skelett (Canvas-useEffect + Refs + dt-Bewegung).
  * ============================================================ */
 
-const AKZENT = "#f43f5e";
+const AKZENT = "#8faab5";
 
 type Phase = "bereit" | "laeuft" | "tor" | "aus";
 type Schwierigkeit = "leicht" | "normal" | "hart";

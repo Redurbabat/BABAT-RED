@@ -10,7 +10,7 @@ import {
   mehrpfadigeHealth,
 } from "./services/SidecarInstallerService";
 
-const AKZENT = "#fb923c";
+const AKZENT = "#b18b61";
 
 /* Farbe + Text je UI-Status (7 Zustände aus dem Auftrag). */
 const STATUS_UI: Record<InstallStatus, { farbe: string; text: string }> = {

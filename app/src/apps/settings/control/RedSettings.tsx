@@ -432,7 +432,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
 
       {/* #17 Empfohlene Einstellungen fürs Gerät */}
       {empfOffen && !empfAktiv && (
-        <div className="wow-card" data-e2e="empfehlung" style={{ padding: 12, marginBottom: 12, borderLeft: "3px solid #7dd3fc" }}>
+        <div className="wow-card" data-e2e="empfehlung" style={{ padding: 12, marginBottom: 12, borderLeft: "3px solid #c9a76a" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <b style={{ fontSize: 13 }}>🎯 Für dein Gerät empfohlen: „{empf.titel}"</b>
             <button onClick={() => setEmpfOffen(false)} title="Ausblenden" aria-label="Ausblenden" style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer", fontSize: 16 }}>✕</button>
@@ -619,7 +619,7 @@ function QuickTile({ ico, label, an, onClick }: { ico: string; label: string; an
     <button onClick={onClick} className="wow-card" data-e2e={`quick-${label}`}
       style={{
         padding: "12px 8px", display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
-        cursor: "pointer", border: an ? "1px solid var(--accent-c, #7dd3fc)" : "1px solid var(--wow-stroke)",
+        cursor: "pointer", border: an ? "1px solid var(--accent-c, #c9a76a)" : "1px solid var(--wow-stroke)",
         opacity: an ? 1 : 0.55, transition: "opacity .2s, border-color .2s",
       }}>
       <span style={{ fontSize: 20 }}>{ico}</span>

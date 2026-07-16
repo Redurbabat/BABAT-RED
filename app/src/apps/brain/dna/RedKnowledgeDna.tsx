@@ -13,7 +13,7 @@ import { sanitizeHtml } from "../../../utils/sanitize";
 
 const AKZENT = "#c9a76a";
 const TREND_ICON: Record<Trend, string> = { wachsend: "📈", stabil: "▬", abklingend: "📉" };
-const TREND_FARBE: Record<Trend, string> = { wachsend: "#4ade80", stabil: "#94a3b8", abklingend: "#f472b6" };
+const TREND_FARBE: Record<Trend, string> = { wachsend: "#4ade80", stabil: "#94a3b8", abklingend: "#c9a76a" };
 
 export function RedKnowledgeDna({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

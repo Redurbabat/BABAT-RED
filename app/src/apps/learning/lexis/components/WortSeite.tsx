@@ -21,7 +21,7 @@ const ART_LABEL: Record<LexisWort["art"], string> = {
 };
 
 const NIVEAU_FARBE: Record<string, string> = {
-  A1: "#34d399", A2: "#4ade80", B1: "#fbbf24", B2: "#f59e0b", C1: "#fb923c", C2: "#f472b6",
+  A1: "#34d399", A2: "#4ade80", B1: "#fbbf24", B2: "#f59e0b", C1: "#fb923c", C2: "#8d6c3c",
 };
 
 export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {

@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueWiki } from "./services/WikiService";
 
-const AKZENT = "#38bdf8";
+const AKZENT = "#aa9ab8";
 
 export function RedWiki({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db] = useDB();

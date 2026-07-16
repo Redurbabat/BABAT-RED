@@ -81,7 +81,7 @@ export function RedDecisionSim({ showToast, onNavigate }: {
                     <div style={{ fontSize: 18, fontWeight: 800, color: AKZENT }}>{a.score}</div>
                   </div>
                   <div role="progressbar" aria-valuenow={Math.round(a.score)} aria-valuemin={0} aria-valuemax={100} aria-label="Options-Bewertung" style={{ height: 5, borderRadius: 3, margin: "8px 0", background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
-                    <div style={{ height: "100%", width: `${a.score}%`, background: `linear-gradient(90deg, ${AKZENT}, #a78bfa)` }} />
+                    <div style={{ height: "100%", width: `${a.score}%`, background: `linear-gradient(90deg, ${AKZENT}, #c9a76a)` }} />
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {a.dafuer.map((d, k) => <span key={"d" + k} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 7, background: "rgba(74,222,128,0.12)", color: "#8ef0b0" }}>✓ {d}</span>)}

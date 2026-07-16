@@ -4,9 +4,9 @@ import { graphDaten, layoutGraph } from "../services/WissenService";
 
 const ORDNER_FARBEN: Record<string, string> = {
   inbox: "#e8b339",
-  projects: "#5e6ad2",
+  projects: "#8d6c3c",
   areas: "#3fb950",
-  resources: "#38bdf8",
+  resources: "#8fa5ae",
   archive: "#6b7280",
   ghost: "#4b5563",
 };

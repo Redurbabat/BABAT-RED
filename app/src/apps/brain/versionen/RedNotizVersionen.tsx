@@ -5,7 +5,7 @@ import { leseRedOs, updateNotiz } from "../wissen/services/WissenService";
 import { zeilenDiff } from "../../tools/redcode/services/diff";
 import { notizenMitVersionen, leseNotizVersionen, loescheNotizVersionen } from "./services/NotizVersionenService";
 
-const AKZENT = "#38bdf8";
+const AKZENT = "#aa9ab8";
 
 export function RedNotizVersionen({ showToast }: { showToast: (m: string) => void }) {
   const [db, update] = useDB();

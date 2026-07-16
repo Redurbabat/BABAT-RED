@@ -9,7 +9,7 @@ import {
   QUELLEN, type QuelleTyp, fasseZusammen, transkribiereFoto, macheKarten, alsNotiz, istVisionFaehig,
 } from "./services/LernstoffService";
 
-const AKZENT = "#7dd3fc";
+const AKZENT = "#8faab5";
 
 /* 📥 RED Lernstoff: beliebige Quelle → KI-Zusammenfassung → Notiz + Karten. */
 export function RedLernstoff({ showToast, onNavigate }: {

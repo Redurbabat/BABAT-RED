@@ -6,7 +6,7 @@ import {
   fuegeKarteHinzu, schiebeKarte, setzeKartenNotiz, loescheKarte,
 } from "./services/BoardService";
 
-const AKZENT = "#38bdf8";
+const AKZENT = "#a88b5b";
 
 /** 🗂 RED Projekte-Board (500er #337) — Kanban für private Vorhaben. */
 export function RedBoard({ showToast }: { showToast: (m: string) => void }) {

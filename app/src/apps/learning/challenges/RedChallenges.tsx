@@ -6,7 +6,7 @@ import {
   beendeChallenge, loescheChallenge, type ChallengeStatus,
 } from "./services/ChallengeService";
 
-const AKZENT = "#7dd3fc";
+const AKZENT = "#8faab5";
 
 function Balken({ pct }: { pct: number }) {
   return (

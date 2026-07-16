@@ -19,7 +19,7 @@ import {
  * pro Lektion in redOs.tutor. Additiv, local-first.
  * ============================================================ */
 
-const AKZENT = "#38bdf8";
+const AKZENT = "#8faab5";
 
 export function RedTutor({ onNavigate }: {
   showToast: (msg: string) => void;
@@ -155,7 +155,7 @@ function QuizBlock({ lektion, block }: { lektion: Lektion; block: Extract<Lektio
     if (i === block.richtig) update(markiereErledigt(lektion.id, block.id));
   };
   return (
-    <div className="wow-card" style={{ padding: 16, borderLeft: "3px solid #a78bfa" }}>
+    <div className="wow-card" style={{ padding: 16, borderLeft: "3px solid #c9a76a" }}>
       <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 6 }}>❓ Quiz {erledigt ? "· ✓ gelöst" : ""}</div>
       <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 8 }}>{block.frage}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

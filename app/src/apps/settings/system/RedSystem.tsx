@@ -436,7 +436,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
                     <div key={m.tab} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
                       <span style={{ width: 118, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.ico} {m.label}</span>
                       <span style={{ flex: 1, height: 6, borderRadius: 3, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
-                        <span style={{ display: "block", height: "100%", width: `${(m.n / max) * 100}%`, background: "#38bdf8" }} />
+                        <span style={{ display: "block", height: "100%", width: `${(m.n / max) * 100}%`, background: "#8fa5ae" }} />
                       </span>
                       <span style={{ opacity: 0.6, width: 22, textAlign: "right" }}>{m.n}×</span>
                     </div>
@@ -513,7 +513,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
         <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="datenschutz">
           <b style={{ fontSize: 13 }}>🔐 Datenschutz-Status <span style={{ opacity: 0.55, fontWeight: 400 }}>— wo deine Daten liegen</span></b>
           <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 10 }}>
-            {([["📍 Nur lokal", datenschutz.lokal, "#34d399"], ["💾 Im Backup", datenschutz.backup, "#38bdf8"], ["🚫 Immer privat", datenschutz.privat, "#f472b6"]] as const).map(([titel, zeilen, farbe]) => (
+            {([["📍 Nur lokal", datenschutz.lokal, "#34d399"], ["💾 Im Backup", datenschutz.backup, "#8fa5ae"], ["🚫 Immer privat", datenschutz.privat, "#b5675f"]] as const).map(([titel, zeilen, farbe]) => (
               <div key={titel} style={{ borderLeft: `3px solid ${farbe}`, paddingLeft: 10 }}>
                 <b style={{ fontSize: 12.5 }}>{titel}</b>
                 <ul style={{ margin: "6px 0 0", paddingLeft: 16, fontSize: 11.8, opacity: 0.82, display: "flex", flexDirection: "column", gap: 3 }}>
@@ -606,7 +606,7 @@ function WachstumGraph({ proben }: { proben: SpeicherProbe[] }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ width: "100%", height: H, marginTop: 8, display: "block" }} aria-hidden="true">
       <polyline points={`0,${H} ${pts} ${W},${H}`} fill="rgba(56,189,248,0.12)" stroke="none" />
-      <polyline points={pts} fill="none" stroke="#38bdf8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <polyline points={pts} fill="none" stroke="#8fa5ae" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -619,7 +619,7 @@ function ScoreVerlauf({ verlauf }: { verlauf: CheckVerlaufEintrag[] }) {
   const pts = werte.map((s, i) => `${(i * step).toFixed(1)},${(H - (s / 100) * H).toFixed(1)}`).join(" ");
   return (
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ width: 140, height: H, marginTop: 6, display: "block", opacity: 0.85 }} aria-hidden="true">
-      <polyline points={pts} fill="none" stroke="#38bdf8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <polyline points={pts} fill="none" stroke="#8fa5ae" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -633,7 +633,7 @@ function FpsGraph({ history }: { history: number[] }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ width: "100%", height: H, marginTop: 8, display: "block" }} aria-hidden="true">
       <line x1="0" y1={H - 60 / MAX * H} x2={W} y2={H - 60 / MAX * H} stroke="rgba(255,255,255,0.12)" strokeWidth="0.5" />
-      <polyline points={pts} fill="none" stroke="#38bdf8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <polyline points={pts} fill="none" stroke="#8fa5ae" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

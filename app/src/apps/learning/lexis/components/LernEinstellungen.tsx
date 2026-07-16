@@ -74,7 +74,7 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
             return (
               <div key={tag} title={`${tag}: ${n}`} style={{
                 flex: 1, height: `${Math.max(4, Math.min(100, (n / max) * 100))}%`,
-                background: n > 0 ? "#a78bfa" : "rgba(148,163,184,0.25)", borderRadius: 3, minHeight: 4,
+                background: n > 0 ? "#c9a76a" : "rgba(148,163,184,0.25)", borderRadius: 3, minHeight: 4,
               }} />
             );
           })}
@@ -82,7 +82,7 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ fontSize: 12.5, flex: 1, minWidth: 200, opacity: 0.85 }}>{coach.grund}</span>
           {coach.empfehlung !== coach.tagesziel && (
-            <button style={{ fontSize: 12.5, fontWeight: 600, borderColor: "#a78bfa" }}
+            <button style={{ fontSize: 12.5, fontWeight: 600, borderColor: "#c9a76a" }}
               onClick={() => {
                 update(setzeTagesziel(coach.empfehlung));
                 showToast(`🎯 Tagesziel auf ${coach.empfehlung} angepasst — ${coach.empfehlung > coach.tagesziel ? "mehr Schwung!" : "besser durchzuhalten."}`);

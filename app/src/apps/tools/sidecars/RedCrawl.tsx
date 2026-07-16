@@ -7,7 +7,7 @@ import { leseSidecars } from "./services/SidecarService";
 import { crawlSeite, type CrawlMode, type CrawlResponse } from "./services/CrawlService";
 import { neueNotiz } from "../../brain/wissen/services/WissenService";
 
-const AKZENT = "#38bdf8";
+const AKZENT = "#b18b61";
 
 export function RedCrawl({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db, update] = useDB();
