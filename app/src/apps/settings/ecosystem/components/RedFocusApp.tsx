@@ -65,7 +65,7 @@ export function RedFocusApp({ spaceId, onBack }: { spaceId: string; onBack: () =
           <div style={{ fontSize: 64, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: farbe, letterSpacing: 2 }}>
             {mm}:{ss}
           </div>
-          <div style={{ width: 240, height: 6, borderRadius: 3, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
+          <div role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Fokus-Fortschritt" style={{ width: 240, height: 6, borderRadius: 3, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
             <div style={{ width: `${pct}%`, height: "100%", background: farbe, transition: "width 1s linear" }} />
           </div>
           <div style={{ display: "flex", gap: 10 }}>

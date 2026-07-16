@@ -82,7 +82,7 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
           {pfad.kontinente.map((k) => (
             <div key={k.kontinent} className="atlas-lernpfad-zeile">
               <span className="atlas-lernpfad-name" title={diplomTitel(k.prozent)}>{diplomMedaille(k.prozent)} {k.kontinent}</span>
-              <span className="atlas-lernpfad-bar"><i style={{ width: `${k.prozent}%` }} /></span>
+              <span className="atlas-lernpfad-bar" role="progressbar" aria-valuenow={Math.round(k.prozent)} aria-valuemin={0} aria-valuemax={100} aria-label="Lernpfad-Fortschritt"><i style={{ width: `${k.prozent}%` }} /></span>
               <span className="atlas-lernpfad-wert">{k.gelernt}/{k.gesamt}</span>
             </div>
           ))}

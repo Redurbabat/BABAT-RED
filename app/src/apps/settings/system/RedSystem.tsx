@@ -592,7 +592,7 @@ function Zeile({ label, wert }: { label: string; wert: string }) {
   return <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span style={{ opacity: 0.7 }}>{label}</span><span style={{ fontWeight: 600, textAlign: "right" }}>{wert}</span></div>;
 }
 function Balken({ anteil, farbe }: { anteil: number; farbe: string }) {
-  return <div style={{ height: 7, borderRadius: 4, background: "rgba(255,255,255,0.09)", overflow: "hidden" }}><div style={{ height: "100%", width: `${anteil}%`, background: farbe, transition: "width .3s" }} /></div>;
+  return <div role="progressbar" aria-valuenow={Math.round(anteil)} aria-valuemin={0} aria-valuemax={100} aria-label="Anteil" style={{ height: 7, borderRadius: 4, background: "rgba(255,255,255,0.09)", overflow: "hidden" }}><div style={{ height: "100%", width: `${anteil}%`, background: farbe, transition: "width .3s" }} /></div>;
 }
 function Laden() { return <div style={{ fontSize: 12, opacity: 0.5 }}>Messe…</div>; }
 

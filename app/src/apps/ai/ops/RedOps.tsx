@@ -53,7 +53,7 @@ export function RedOps({ showToast, onNavigate }: {
               <span>Budget-Tier: <b>{tier.label}</b> ({usd(tier.monat)}/Monat)</span>
               <span style={{ opacity: 0.6 }}>{Math.round(monatPct)} % genutzt</span>
             </div>
-            <div style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
+            <div role="progressbar" aria-valuenow={Math.round(monatPct)} aria-valuemin={0} aria-valuemax={100} aria-label="Monatsbudget verbraucht" style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
               <div style={{ height: "100%", width: `${monatPct}%`, background: monatPct > 90 ? "#f472b6" : `linear-gradient(90deg, ${AKZENT}, #a78bfa)` }} />
             </div>
             <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
