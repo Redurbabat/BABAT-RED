@@ -284,7 +284,7 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
             <span>{n.titel}</span>
             <span style={{ opacity: 0.7 }}>×{n.gewichtung}</span>
             <span style={{ opacity: 0.7 }}>{fmtDate(n.datum)}</span>
-            <button onClick={() => update(deleteNote(fach.id, n.id))}>✕</button>
+            <button onClick={() => update(deleteNote(fach.id, n.id))} aria-label="Note löschen" title="Note löschen">✕</button>
           </div>
         ))}
       </div>
@@ -396,7 +396,7 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
                 <span style={{ opacity: 0.7 }}>{s.raum}</span>
                 <span style={{ opacity: 0.7 }}>{s.lehrer}</span>
                 {istHeute && s.stunde === stundeJetzt && <span data-e2e="jetzt-marker" style={{ color: "var(--accent-c, #4f5bd5)", fontWeight: 800, fontSize: 12 }}>◀ jetzt ≈</span>}
-                <button onClick={() => update(deleteStundenplanEintrag(s.tag, s.stunde))}>✕</button>
+                <button onClick={() => update(deleteStundenplanEintrag(s.tag, s.stunde))} aria-label="Eintrag löschen" title="Eintrag löschen">✕</button>
               </div>
             ))}
           </div>
@@ -464,7 +464,7 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
               <strong>{h.titel}</strong>
               <span style={{ opacity: 0.7 }}>{fachName(h.fachId)}</span>
               <span style={{ opacity: 0.7, color: ueberfaellig ? "#dc2626" : undefined }}>{fmtDate(h.faellig)}</span>
-              <button onClick={() => update(deleteHausaufgabe(h.id))}>✕</button>
+              <button onClick={() => update(deleteHausaufgabe(h.id))} aria-label="Hausaufgabe löschen" title="Hausaufgabe löschen">✕</button>
             </div>
           );
         })}
@@ -478,7 +478,7 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
             <input type="checkbox" checked={h.done} onChange={() => update(toggleHausaufgabe(h.id))} />
             <strong style={{ textDecoration: "line-through" }}>{h.titel}</strong>
             <span>{fachName(h.fachId)}</span>
-            <button onClick={() => update(deleteHausaufgabe(h.id))}>✕</button>
+            <button onClick={() => update(deleteHausaufgabe(h.id))} aria-label="Hausaufgabe löschen" title="Hausaufgabe löschen">✕</button>
           </div>
         ))}
       </div>
@@ -525,7 +525,7 @@ function Todos({ showToast }: { showToast: SchuleViewProps["showToast"] }) {
             <input type="checkbox" checked={t.done} onChange={() => update(toggleTodo(t.id))} />
             <span style={{ textDecoration: t.done ? "line-through" : undefined }}>{t.text}</span>
             <button onClick={() => update(cyclePrio(t.id))}>{t.prio === "hoch" ? "🔴 Hoch" : t.prio === "mittel" ? "🟡 Mittel" : "🟢 Niedrig"}</button>
-            <button onClick={() => update(deleteTodo(t.id))}>✕</button>
+            <button onClick={() => update(deleteTodo(t.id))} aria-label="To-Do löschen" title="To-Do löschen">✕</button>
           </div>
         ))}
       </div>
@@ -632,6 +632,8 @@ function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToas
             <span style={{ opacity: 0.7 }}>{fachName(p.fachId)}</span>
             <span style={{ opacity: 0.7 }}>{fmtDate(p.date)}</span>
             <button
+              aria-label="Prüfung löschen"
+              title="Prüfung löschen"
               onClick={() => {
                 if (window.confirm("Prüfung löschen?")) update(deletePruefung(p.id));
               }}
@@ -651,6 +653,8 @@ function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToas
             <span>{fachName(p.fachId)}</span>
             <span>{fmtDate(p.date)}</span>
             <button
+              aria-label="Prüfung löschen"
+              title="Prüfung löschen"
               onClick={() => {
                 if (window.confirm("Prüfung löschen?")) update(deletePruefung(p.id));
               }}

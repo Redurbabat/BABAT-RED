@@ -245,7 +245,7 @@ export function SchaltEditor({ onZurueck, showToast }: { onZurueck: () => void; 
               <div key={e.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <span style={{ flex: 1, minWidth: 120 }}>{e.name} <span style={{ color: "var(--muted-c)", fontSize: 12 }}>({e.datum})</span></span>
                 <button onClick={() => ladeEigene(e.id)}>📂 Laden</button>
-                <button onClick={() => {
+                <button aria-label="Löschen" title="Löschen" onClick={() => {
                   if (window.confirm(`«${e.name}» wirklich löschen?`)) { update(loescheEigene(e.id)); showToast("Gelöscht."); }
                 }}>🗑️</button>
               </div>
