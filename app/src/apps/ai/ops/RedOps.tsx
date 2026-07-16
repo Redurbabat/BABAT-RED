@@ -13,7 +13,7 @@ import { werteOpsAus, leseOps, setzeTier, kostenProTag, BUDGET_TIERS } from "./s
  * gewählten Budget-Tier und die Kosten je Provider/Agent. Alles lokal.
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 const usd = (n: number) => "$" + n.toFixed(n < 1 ? 3 : 2);
 
 export function RedOps({ showToast, onNavigate }: {
@@ -54,7 +54,7 @@ export function RedOps({ showToast, onNavigate }: {
               <span style={{ opacity: 0.6 }}>{Math.round(monatPct)} % genutzt</span>
             </div>
             <div role="progressbar" aria-valuenow={Math.round(monatPct)} aria-valuemin={0} aria-valuemax={100} aria-label="Monatsbudget verbraucht" style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${monatPct}%`, background: monatPct > 90 ? "#f472b6" : `linear-gradient(90deg, ${AKZENT}, #a78bfa)` }} />
+              <div style={{ height: "100%", width: `${monatPct}%`, background: monatPct > 90 ? "#e8b339" : AKZENT }} />
             </div>
             <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
               {(Object.keys(BUDGET_TIERS) as BudgetTier[]).map((t) => (

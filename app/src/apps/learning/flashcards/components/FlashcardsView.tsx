@@ -94,7 +94,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
 
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <AuroraBackground accent="#67e8f9" />
+      <AuroraBackground accent="#8fa5ae" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">Learning</p>

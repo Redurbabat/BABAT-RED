@@ -7,7 +7,7 @@ import { leseSidecars } from "./services/SidecarService";
 import { webAufgabe, type WebResult } from "./services/BrowserUseService";
 import { neueNotiz } from "../../brain/wissen/services/WissenService";
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#c9a76a";
 
 export function RedWebAgent({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db, update] = useDB();

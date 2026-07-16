@@ -13,7 +13,7 @@ import {
  * die KI (Agenten) kann die Ergebnisse zusätzlich veredeln.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#c9a76a";
 
 export function RedReasoning({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

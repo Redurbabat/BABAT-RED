@@ -150,7 +150,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#a78bfa" />
+      <AuroraBackground accent="#c9a76a" />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
         <h1 style={{ margin: 0 }}>🧠 Wissen</h1>
         <div style={{ display: "flex", gap: 8 }}>

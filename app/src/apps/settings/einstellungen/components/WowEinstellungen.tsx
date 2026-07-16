@@ -52,7 +52,7 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
       eyebrow="RED SETTINGS"
       title="System Control"
       subtitle="Profil, Darstellung, Datenschutz und Leistung an einem nachvollziehbaren Ort steuern."
-      accent={t.accent || "#94a3b8"}
+      accent={t.accent || "#c9a76a"}
       domainId="settings"
       statusText={`${freigabenAktiv} von ${FREIGABEN.length} Freigaben aktiv`}
       onNavigate={(tab) => onNavigate?.(tab as TabId)}
@@ -62,17 +62,17 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
         { label: "Daten & Schutz", tab: "schutz", icon: ShieldCheck },
       ]}
       stats={[
-        { label: "Darstellung", value: t.mode, detail: `Schrift ${fontSize}`, accent: t.accent || "#94a3b8", icon: Palette, tab: "look" },
+        { label: "Darstellung", value: t.mode, detail: `Schrift ${fontSize}`, accent: t.accent || "#c9a76a", icon: Palette, tab: "look" },
         { label: "Freigaben", value: `${freigabenAktiv}/${FREIGABEN.length}`, detail: "KI und Automationen", accent: "#34d399", icon: LockKeyhole, tab: "kontrolle" },
-        { label: "Backup", value: backupLabel, detail: s.lastBackup ? "lokales Backup vorhanden" : "Backup jetzt einrichten", accent: s.lastBackup ? "#67e8f9" : "#fbbf24", icon: DatabaseBackup, tab: "schutz" },
+        { label: "Backup", value: backupLabel, detail: s.lastBackup ? "lokales Backup vorhanden" : "Backup jetzt einrichten", accent: s.lastBackup ? "#8fa5ae" : "#fbbf24", icon: DatabaseBackup, tab: "schutz" },
       ]}
       modules={[
-        { label: "Look", detail: "Theme, 3D und Animation", tab: "look", accent: t.accent || "#94a3b8", icon: Palette },
-        { label: "System", detail: "Diagnose, Module und Leistung", tab: "system", accent: "#67e8f9", icon: Gauge },
+        { label: "Look", detail: "Theme, 3D und Animation", tab: "look", accent: t.accent || "#c9a76a", icon: Palette },
+        { label: "System", detail: "Diagnose, Module und Leistung", tab: "system", accent: "#8fa5ae", icon: Gauge },
         { label: "Kontrolle", detail: "Profil und Geräteeinstellungen", tab: "kontrolle", accent: "#fbbf24", icon: SlidersHorizontal },
         { label: "Daten & Schutz", detail: "Freigaben und lokale Sicherheit", tab: "schutz", accent: "#34d399", icon: ShieldCheck },
-        { label: "Tresor", detail: "Sensible Informationen schützen", tab: "passwort", accent: "#fb7185", icon: LockKeyhole },
-        { label: "Ecosystem", detail: "Verbundene RED-Dienste", tab: "ecosystem", accent: "#a78bfa", icon: Settings2 },
+        { label: "Tresor", detail: "Sensible Informationen schützen", tab: "passwort", accent: "#8d6c3c", icon: LockKeyhole },
+        { label: "Ecosystem", detail: "Verbundene RED-Dienste", tab: "ecosystem", accent: "#e2c892", icon: Settings2 },
       ]}
     >
 

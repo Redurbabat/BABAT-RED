@@ -96,7 +96,7 @@ export function BackupWidget({ onNavigate }: { onNavigate: (t: TabId) => void })
         </label>
       </div>
       {probe && (
-        <div data-e2e="backup-probe" style={{ fontSize: 11.5, marginTop: 6, color: probe.ok ? "#34d399" : "#fb7185" }}>
+        <div data-e2e="backup-probe" style={{ fontSize: 11.5, marginTop: 6, color: probe.ok ? "#34d399" : "#b5675f" }}>
           {probe.text}
         </div>
       )}

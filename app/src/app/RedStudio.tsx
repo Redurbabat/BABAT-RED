@@ -23,10 +23,10 @@ export function RedStudio({ showToast }: { showToast: ReturnType<typeof useToast
 
   return (
     <div className="wow-view" style={{ display: "grid", gap: 14 }}>
-      <AuroraBackground accent="#a78bfa" />
+      <AuroraBackground accent="#c9a76a" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🎛 RED STUDIO</p>
+          <p className="wow-hero-eyebrow" style={{ color: "#c9a76a" }}>🎛 RED STUDIO</p>
           <h1 style={{ margin: 0 }}>Deine Navigation, deine Regeln</h1>
           <p style={{ margin: "6px 0 0" }}>
             Bereiche ein-/ausblenden, umbenennen und sortieren — wirkt sofort in

@@ -39,7 +39,7 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
   if (spiel === "boss") {
     return (
       <div className="wow-view">
-        <AuroraBackground accent="#a78bfa" />
+        <AuroraBackground accent="#c9a76a" />
         <BossRush showToast={showToast} onZurueck={() => setSpiel("menue")} />
       </div>
     );

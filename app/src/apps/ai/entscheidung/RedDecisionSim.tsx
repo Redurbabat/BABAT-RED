@@ -10,7 +10,7 @@ import { simuliereEntscheidung, type Simulation } from "./services/DecisionSimSe
  * dann optional in den AI Council. Ehrlicher Daten-Abgleich, keine Vorhersage.
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 
 export function RedDecisionSim({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

@@ -9,7 +9,7 @@ import { LookPortabel } from "./LookPortabel";
  * 🎨 RED Palette — Akzentfarben wählen (Presets + eigener Picker).
  * ============================================================ */
 
-const AKZENT = "#f0abfc";
+const AKZENT = "#c9a76a";
 
 export function RedPalette({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

@@ -67,7 +67,7 @@ export function RedSimulator({ showToast }: { showToast: (m: string) => void; on
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#a78bfa" />
+      <AuroraBackground accent="#c9a76a" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow" style={{ color: "#a78bfa" }}>🔮 WAS-WÄRE-WENN</p>

@@ -9,7 +9,7 @@ import { findeVerbindungen, verbinde, type Verbindung } from "./services/Connect
  * (noch) nicht verlinkt sind. Ein Klick macht daraus eine echte [[Verbindung]].
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#c9a76a";
 
 export function RedConnectionFinder({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

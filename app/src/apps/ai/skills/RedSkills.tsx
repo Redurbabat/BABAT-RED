@@ -11,7 +11,7 @@ import { SKILL_KATEGORIEN } from "./data/skills";
  * kopiert (zum Einfügen in RED AI). Eigene Skills additiv unter redOs.skills.
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 
 export function RedSkills({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

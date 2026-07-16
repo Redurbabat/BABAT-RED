@@ -12,7 +12,7 @@ import { leseConductor, tick } from "../conductor/services/ConductorService";
  * AI-Domäne. Rein lokal, verlinkt in die Detail-Bereiche.
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 const usd = (n: number) => "$" + n.toFixed(n < 1 ? 3 : 2);
 
 export function RedOsCockpit({ showToast, onNavigate }: {

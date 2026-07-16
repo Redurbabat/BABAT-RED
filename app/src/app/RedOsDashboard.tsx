@@ -85,28 +85,28 @@ export function RedOsDashboard({ onNavigate, onSpace }: DashboardProps) {
       label: "Schule Fortschritt",
       value: avg ? avg.toFixed(2) : "Noch offen",
       detail: avg ? "Aktueller Notenschnitt" : "Fächer und Noten erfassen",
-      accent: avg ? gradeColor(avg) : "#67e8f9",
+      accent: avg ? gradeColor(avg) : "#8fa5ae",
       tab: "learning" as TabId,
     },
     {
       label: "Finance Überblick",
       value: `${home.monat.bilanz >= 0 ? "+" : ""}${home.monat.bilanz.toFixed(0)} CHF`,
       detail: "Monatsbilanz",
-      accent: home.monat.bilanz >= 0 ? "#34d399" : "#fb7185",
+      accent: home.monat.bilanz >= 0 ? "#34d399" : "#e5534b",
       tab: "finance" as TabId,
     },
     {
       label: "Knowledge Updates",
       value: `${db.redOs?.notizen?.length ?? 0}`,
       detail: "Notizen im Brain",
-      accent: "#a78bfa",
+      accent: "#c9a76a",
       tab: "knowledge" as TabId,
     },
     {
       label: "RED Council Status",
       value: `${AGENTS.length}`,
       detail: "Agenten bereit",
-      accent: "#fb7185",
+      accent: "#c9a76a",
       tab: "council" as TabId,
     },
   ];
@@ -341,10 +341,10 @@ function InsightsWidget({ onNavigate }: { onNavigate: (tab: TabId) => void }) {
             key={i}
             className="red-list-row"
             onClick={() => onNavigate(v.tab as TabId)}
-            style={v.dringlich ? { borderColor: "#fb7185" } : undefined}
+            style={v.dringlich ? { borderColor: "#e5534b" } : undefined}
           >
             <span>{v.icon}</span>
-            <strong style={v.dringlich ? { color: "#fb7185" } : undefined}>{v.text}</strong>
+            <strong style={v.dringlich ? { color: "#e5534b" } : undefined}>{v.text}</strong>
           </button>
         ))}
       </div>
@@ -376,15 +376,15 @@ export function LearningOsOverview({ onNavigate }: { onNavigate: (tab: TabId) =>
       stats={[
         { label: "Notenziel 6", value: avg ? `${avg.toFixed(2)} / 6` : "Start", detail: "Alle Fächer Richtung 6", accent: "#f59f00", icon: GraduationCap, tab: "schule" },
         { label: "Elektrotechnik", value: `${electric.themenGelernt}/${electric.themenGesamt}`, detail: "Themen gelernt", accent: "#3fb950", icon: Zap, tab: "elektriker" },
-        { label: "XP / Streak", value: `${db.elektriker?.xp ?? 0} XP`, detail: `${db.elektriker?.streak ?? 0} Tage Streak`, accent: "#67e8f9", icon: Trophy, tab: "lernen" },
+        { label: "XP / Streak", value: `${db.elektriker?.xp ?? 0} XP`, detail: `${db.elektriker?.streak ?? 0} Tage Streak`, accent: "#8fa5ae", icon: Trophy, tab: "lernen" },
       ]}
       modules={[
-        { label: "Heute", detail: "Fällige Karten und Tagesplan", tab: "lernheute", accent: "#67e8f9", icon: Target },
+        { label: "Heute", detail: "Fällige Karten und Tagesplan", tab: "lernheute", accent: "#8fa5ae", icon: Target },
         { label: "Schule", detail: "Fächer, Noten und Prüfungen", tab: "schule", accent: "#f59f00", icon: GraduationCap },
         { label: "Elektrotechnik", detail: "Formeln, Normen und Simulation", tab: "elektriker", accent: "#3fb950", icon: Zap },
-        { label: "RED Recall", detail: "Wiederholen mit FSRS", tab: "recall", accent: "#a78bfa", icon: RefreshCw },
-        { label: "Lernpfad", detail: "Nächster sinnvoller Schritt", tab: "path", accent: "#f0abfc", icon: Route },
-        { label: "KI-Tutor", detail: "Erklären, prüfen, verbessern", tab: "tutor", accent: "#38bdf8", icon: BrainCircuit },
+        { label: "RED Recall", detail: "Wiederholen mit FSRS", tab: "recall", accent: "#c9a76a", icon: RefreshCw },
+        { label: "Lernpfad", detail: "Nächster sinnvoller Schritt", tab: "path", accent: "#e2c892", icon: Route },
+        { label: "KI-Tutor", detail: "Erklären, prüfen, verbessern", tab: "tutor", accent: "#8fa5ae", icon: BrainCircuit },
       ]}
     >
       <LernHeatmap db={db} />
@@ -412,15 +412,15 @@ export function FinanceOsOverview({ onNavigate }: { onNavigate: (tab: TabId) => 
         { label: "Budget prüfen", tab: "budget", icon: CircleDollarSign },
       ]}
       stats={[
-        { label: "Bilanz", value: `${home.monat.bilanz.toFixed(0)} CHF`, detail: "Aktueller Monat", accent: home.monat.bilanz >= 0 ? "#34d399" : "#fb7185", icon: Landmark, tab: "finanzen" },
-        { label: "Einnahmen", value: `${income.toFixed(0)} CHF`, detail: "Erfasste Einnahmen", accent: "#67e8f9", icon: ChartNoAxesCombined, tab: "finanzen" },
+        { label: "Bilanz", value: `${home.monat.bilanz.toFixed(0)} CHF`, detail: "Aktueller Monat", accent: home.monat.bilanz >= 0 ? "#34d399" : "#e5534b", icon: Landmark, tab: "finanzen" },
+        { label: "Einnahmen", value: `${income.toFixed(0)} CHF`, detail: "Erfasste Einnahmen", accent: "#8fa5ae", icon: ChartNoAxesCombined, tab: "finanzen" },
         { label: "Ausgaben", value: `${expenses.toFixed(0)} CHF`, detail: "Erfasste Ausgaben", accent: "#fbbf24", icon: CircleDollarSign, tab: "finanzen" },
       ]}
       modules={[
         { label: "Finanzen", detail: "Konten, Cashflow und Buchungen", tab: "finanzen", accent: "#34d399", icon: WalletCards },
         { label: "Budget", detail: "Limits und Monatsplanung", tab: "budget", accent: "#fbbf24", icon: CircleDollarSign },
-        { label: "Invest AI", detail: "Portfolio und Szenarien", tab: "investai", accent: "#67e8f9", icon: ChartNoAxesCombined },
-        { label: "Trading Journal", detail: "Entscheidungen nachvollziehen", tab: "tradingjournal", accent: "#f0abfc", icon: NotebookTabs },
+        { label: "Invest AI", detail: "Portfolio und Szenarien", tab: "investai", accent: "#8fa5ae", icon: ChartNoAxesCombined },
+        { label: "Trading Journal", detail: "Entscheidungen nachvollziehen", tab: "tradingjournal", accent: "#e2c892", icon: NotebookTabs },
       ]}
     >
       <SchnellAusgabe />
@@ -440,7 +440,7 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
       eyebrow="RED COUNCIL"
       title="Agent Command"
       subtitle={`${AGENTS.length} spezialisierte RED-Agenten koordinieren Empfehlungen, Risiken und nächste Schritte über alle Spaces.`}
-      accent="#22d3ee"
+      accent="#8fa5ae"
       domainId="ai"
       statusText={dringend.length ? `${dringend.length} Signale brauchen Aufmerksamkeit` : "Council nominal"}
       onNavigate={(tab) => onNavigate(tab as TabId)}
@@ -450,14 +450,14 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
         { label: "RED MAX", tab: "redmax", icon: BrainCircuit },
       ]}
       stats={[
-        { label: "Agenten", value: `${AGENTS.length}`, detail: "spezialisierte Rollen", accent: "#22d3ee", icon: Bot, tab: "redai" },
-        { label: "Aufmerksamkeit", value: `${dringend.length}`, detail: dringend.length ? "heute priorisieren" : "keine kritischen Signale", accent: dringend.length ? "#fb7185" : "#34d399", icon: ShieldCheck, tab: "rat" },
+        { label: "Agenten", value: `${AGENTS.length}`, detail: "spezialisierte Rollen", accent: "#8fa5ae", icon: Bot, tab: "redai" },
+        { label: "Aufmerksamkeit", value: `${dringend.length}`, detail: dringend.length ? "heute priorisieren" : "keine kritischen Signale", accent: dringend.length ? "#b5675f" : "#34d399", icon: ShieldCheck, tab: "rat" },
         { label: "Analysen", value: `${analysiert}`, detail: "aktuelle Council-Befunde", accent: "#c4a46b", icon: Network, tab: "redmax" },
       ]}
       modules={[
-        { label: "RED AI", detail: "Mit spezialisierten Agenten arbeiten", tab: "redai", accent: "#22d3ee", icon: MessageSquare },
-        { label: "RED Rat", detail: "Mehrere Perspektiven abgleichen", tab: "rat", accent: "#a78bfa", icon: Network },
-        { label: "RED MAX", detail: "Forschung und autonome Arbeit", tab: "redmax", accent: "#fb7185", icon: BrainCircuit },
+        { label: "RED AI", detail: "Mit spezialisierten Agenten arbeiten", tab: "redai", accent: "#8fa5ae", icon: MessageSquare },
+        { label: "RED Rat", detail: "Mehrere Perspektiven abgleichen", tab: "rat", accent: "#c9a76a", icon: Network },
+        { label: "RED MAX", detail: "Forschung und autonome Arbeit", tab: "redmax", accent: "#c9a76a", icon: BrainCircuit },
         { label: "Conductor", detail: "Agenten und Aufgaben koordinieren", tab: "conductor", accent: "#fbbf24", icon: Bot },
         { label: "Trust", detail: "Freigaben und Nachvollziehbarkeit", tab: "trust", accent: "#34d399", icon: ShieldCheck },
       ]}
@@ -505,11 +505,11 @@ export function CouncilOverview({ onNavigate }: { onNavigate: (tab: TabId) => vo
                 <TiltCard
                   key={agent.id}
                   className="wow-stat"
-                  style={{ ["--wow-card-accent" as string]: b?.dringlich ? "#fb7185" : agent.farbe } as React.CSSProperties}
+                  style={{ ["--wow-card-accent" as string]: b?.dringlich ? "#b5675f" : agent.farbe } as React.CSSProperties}
                   onClick={() => onNavigate("redai")}
                 >
                   <span className="wow-stat-spark" aria-hidden="true">{agent.emoji}</span>
-                  <span className="wow-stat-label" style={{ color: b?.dringlich ? "#fb7185" : agent.farbe }}>
+                  <span className="wow-stat-label" style={{ color: b?.dringlich ? "#b5675f" : agent.farbe }}>
                     {b?.dringlich ? "⚠️ " : ""}{agent.name}
                   </span>
                   <span className="wow-stat-detail" style={{ marginTop: 6 }}>{b ? b.text : agent.rolle.split(".")[0] + "."}</span>
