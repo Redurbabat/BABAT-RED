@@ -319,7 +319,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6, marginBottom: 4 }}>
                   <span>Frage {qIdx + 1} / {quiz.length}</span><span>Punkte: {qScore}</span>
                 </div>
-                <div style={{ height: 4, borderRadius: 2, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginBottom: 10 }}>
+                <div role="progressbar" aria-valuenow={Math.round((qIdx / quiz.length) * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Quiz-Fortschritt" style={{ height: 4, borderRadius: 2, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginBottom: 10 }}>
                   <div style={{ width: `${(qIdx / quiz.length) * 100}%`, height: "100%", background: AKZENT }} />
                 </div>
                 <div style={{ textAlign: "center", marginBottom: 4 }}>

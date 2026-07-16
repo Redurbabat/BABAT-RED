@@ -101,7 +101,7 @@ export function SynapseLab({
               </div>
               <div className="bridge-title"><b>{bridge.from.title}</b><span>↔</span><b>{bridge.to.title}</b></div>
               <p>{bridge.label}</p>
-              <div className="bridge-meter"><i style={{ width: `${bridge.strength}%` }} /></div>
+              <div className="bridge-meter" role="progressbar" aria-valuenow={Math.round(bridge.strength)} aria-valuemin={0} aria-valuemax={100} aria-label="Brücken-Stärke"><i style={{ width: `${bridge.strength}%` }} /></div>
               <small>{bridge.strength}% Verbindungspotenzial</small>
             </article>
           )) : <div className="synapse-empty">Sobald mehrere Spaces Daten enthalten, erkennt RED hier neue Brücken.</div>}

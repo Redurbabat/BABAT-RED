@@ -79,7 +79,7 @@ export function RedSprachreport({ onNavigate }: {
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 3 }}>
                       <span>{t.thema}</span><span style={{ opacity: 0.7 }}>{t.gelernt}/{t.anzahl}</span>
                     </div>
-                    <div style={{ height: 7, borderRadius: 999, background: "var(--panel-2)", overflow: "hidden" }}>
+                    <div role="progressbar" aria-valuenow={Math.round(p)} aria-valuemin={0} aria-valuemax={100} aria-label="Fortschritt" style={{ height: 7, borderRadius: 999, background: "var(--panel-2)", overflow: "hidden" }}>
                       <div style={{ height: "100%", width: `${p}%`, background: AKZENT }} />
                     </div>
                   </div>

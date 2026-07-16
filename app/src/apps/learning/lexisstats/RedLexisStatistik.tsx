@@ -115,7 +115,7 @@ export function RedLexisStatistik({ onNavigate, showToast }: { onNavigate: (t: T
           <span style={{ fontSize: 12, opacity: 0.7 }}>Wörter/Woche</span>
           {(leseLernConfig(db).proWoche ?? 0) > 0 && (
             <div style={{ flex: 1, minWidth: 160, display: "flex", alignItems: "center", gap: 8 }}>
-              <div style={{ flex: 1, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+              <div role="progressbar" aria-valuenow={Math.round(Math.min(100, (s.woche / (leseLernConfig(db).proWoche || 1)) * 100))} aria-valuemin={0} aria-valuemax={100} aria-label="Wochenziel" style={{ flex: 1, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
                 <div style={{ height: "100%", width: `${Math.min(100, (s.woche / (leseLernConfig(db).proWoche || 1)) * 100)}%`, background: s.woche >= (leseLernConfig(db).proWoche ?? 0) ? "#34d399" : AKZENT }} />
               </div>
               <span style={{ fontSize: 12, opacity: 0.7 }}>{s.woche}/{leseLernConfig(db).proWoche}{s.woche >= (leseLernConfig(db).proWoche ?? 0) ? " ✅" : ""}</span>
