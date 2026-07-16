@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { baueBuchBezuege } from "./services/BookLinkService";
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 
 export function RedBookLink({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db] = useDB();

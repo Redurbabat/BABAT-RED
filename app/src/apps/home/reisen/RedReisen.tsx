@@ -6,7 +6,7 @@ import {
   fuegeAusgabeHinzu, fuegeJournalHinzu, loescheReise, PACKLISTEN_VORLAGEN, type ReiseStatus,
 } from "./services/ReisenService";
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 const LEER = { titel: "", ziel: "", von: "", bis: "", budget: 0 };
 
 function ReiseKarte({ s, update, showToast }: {

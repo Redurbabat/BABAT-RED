@@ -77,7 +77,7 @@ export function RedExam({
   if (!blueprint.questions.length) {
     return (
       <div className="wow-view">
-        <AuroraBackground accent="#67e8f9" />
+        <AuroraBackground accent="#8fa5ae" />
         <section className="wow-hero wow-scene">
           <div className="wow-hero-copy">
             <p className="wow-hero-eyebrow">RED Exam</p>

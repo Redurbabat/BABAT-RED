@@ -33,7 +33,7 @@ export function ElektrikerView({ showToast, onNavigate }: {
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#67e8f9" />
+      <AuroraBackground accent="#8fa5ae" />
       {mode === "dashboard" && (
         <>
           <Dashboard onGo={setMode} />

@@ -12,7 +12,7 @@ import { baueDiagnose } from "./services/PuzzleService";
  * mit Sprung dorthin, wo man ihn beheben kann. Reine Ableitung.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#c9a76a";
 
 const FARBE: Record<number, string> = { 1: "#7dd3fc", 2: "#e8b339", 3: "#f87171" };
 

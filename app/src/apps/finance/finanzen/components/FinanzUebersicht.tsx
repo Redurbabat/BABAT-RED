@@ -133,7 +133,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div
         style={{
-          background: "linear-gradient(135deg,#962fbf,#4f5bd5)",
+          background: "linear-gradient(135deg,#2a251c,#1c1f27)",
           borderRadius: 20,
           padding: 20,
           color: "#fff",

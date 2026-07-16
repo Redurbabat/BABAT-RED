@@ -9,7 +9,7 @@ import { leseConductor, tick, WORKFLOWS, workflowAktiv, setzeWorkflow, setzeAuto
  * jeden Lauf. „Jetzt ticken" oder automatisch beim App-Start (1×/Tag).
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 
 export function RedConductor({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

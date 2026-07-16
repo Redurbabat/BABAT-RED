@@ -58,7 +58,7 @@ export function LernenView({ showToast, onNavigate }: { showToast: (msg: string)
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#67e8f9" />
+      <AuroraBackground accent="#8fa5ae" />
 
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">

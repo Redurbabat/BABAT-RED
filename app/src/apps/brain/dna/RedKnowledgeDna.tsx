@@ -11,7 +11,7 @@ import { sanitizeHtml } from "../../../utils/sanitize";
  * Grundstein für den Digital Twin. Alles lokal aus deinen Notizen abgeleitet.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#c9a76a";
 const TREND_ICON: Record<Trend, string> = { wachsend: "📈", stabil: "▬", abklingend: "📉" };
 const TREND_FARBE: Record<Trend, string> = { wachsend: "#4ade80", stabil: "#94a3b8", abklingend: "#f472b6" };
 
@@ -58,7 +58,7 @@ export function RedKnowledgeDna({ showToast, onNavigate }: {
                       <span style={{ opacity: 0.55 }}>{t.anzahl}</span>
                     </div>
                     <div style={{ height: 6, borderRadius: 4, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${Math.max(6, (t.gewicht / maxThema) * 100)}%`, background: `linear-gradient(90deg, ${AKZENT}, #f472b6)` }} />
+                      <div style={{ height: "100%", width: `${Math.max(6, (t.gewicht / maxThema) * 100)}%`, background: AKZENT }} />
                     </div>
                   </div>
                 ))}

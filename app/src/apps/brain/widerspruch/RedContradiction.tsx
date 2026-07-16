@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { findeWidersprueche } from "./services/ContradictionService";
 
-const AKZENT = "#f472b6";
+const AKZENT = "#c9a76a";
 
 export function RedContradiction({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db] = useDB();

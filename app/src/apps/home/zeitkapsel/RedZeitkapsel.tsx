@@ -32,7 +32,7 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#f0abfc" />
+      <AuroraBackground accent="#e2c892" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow" style={{ color: "#f0abfc" }}>🕰 ZEITKAPSEL</p>

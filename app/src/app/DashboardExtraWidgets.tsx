@@ -95,7 +95,7 @@ export function ZieleWidget({ onNavigate }: { onNavigate: (t: TabId) => void }) 
           <div style={{ height: 6, borderRadius: 4, background: "rgba(148,163,184,0.2)", marginTop: 5 }} aria-hidden="true">
             <div style={{
               width: `${Math.min(100, Math.max(0, z.pct))}%`, height: "100%", borderRadius: 4,
-              background: z.pct >= 100 ? "#34d399" : "linear-gradient(90deg, #38bdf8, #a78bfa)",
+              background: z.pct >= 100 ? "#34d399" : "linear-gradient(90deg, #8d6c3c, #c9a76a)",
             }} />
           </div>
         </button>

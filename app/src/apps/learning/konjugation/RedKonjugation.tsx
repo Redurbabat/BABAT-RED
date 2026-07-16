@@ -11,7 +11,7 @@ import { lexisBonusXp } from "../lexis/services/LexisService";
  * gibt LEXIS-XP. Rein aus dem kuratierten Verb-Set.
  * ============================================================ */
 
-const AKZENT = "#f472b6";
+const AKZENT = "#c9a76a";
 
 function mische<T>(a: T[]): T[] {
   const b = [...a];

@@ -12,7 +12,7 @@ import { trustUebersicht, TIER_LABEL } from "./services/TrustService";
  * verifizierten Ereignisse. Alles lokal.
  * ============================================================ */
 
-const AKZENT = "#22d3ee";
+const AKZENT = "#8fa5ae";
 const TIER_FARBE: Record<TrustTier, string> = { watch: "#94a3b8", queue: "#fbbf24", auto: "#4ade80" };
 
 export function RedTrust({ onNavigate }: {

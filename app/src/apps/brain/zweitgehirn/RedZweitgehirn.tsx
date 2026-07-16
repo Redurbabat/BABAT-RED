@@ -16,7 +16,7 @@ import { regexEscape } from "../../../utils/text";
  * Ideen aus secondbrain-ai (MIT), browser-only neu gebaut.
  * ============================================================ */
 
-const AKZENT = "#a78bfa";
+const AKZENT = "#c9a76a";
 
 const VORLAGEN = [
   "Fasse zusammen, was ich über … notiert habe.",

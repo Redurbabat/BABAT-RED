@@ -58,10 +58,10 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
   const life = berechneLifeScore(db);
 
   const stats: { label: string; value: string; detail: string; accent: string; tab: TabId; ico: string }[] = [
-    { label: "Schule", value: avg ? avg.toFixed(2) : "—", detail: avg ? "Notenschnitt" : "Noten erfassen", accent: avg ? gradeColor(avg) : "#67e8f9", tab: "learning", ico: "🎓" },
-    { label: "Finance", value: `${home.monat.bilanz >= 0 ? "+" : ""}${home.monat.bilanz.toFixed(0)}`, detail: "Monatsbilanz CHF", accent: home.monat.bilanz >= 0 ? "#34d399" : "#fb7185", tab: "finance", ico: "💰" },
-    { label: "Brain", value: `${db.redOs?.notizen?.length ?? 0}`, detail: "Notizen vernetzt", accent: "#a78bfa", tab: "knowledge", ico: "🧠" },
-    { label: "Council", value: `${AGENTS.length}`, detail: "Agenten bereit", accent: "#fb7185", tab: "council", ico: "🤖" },
+    { label: "Schule", value: avg ? avg.toFixed(2) : "—", detail: avg ? "Notenschnitt" : "Noten erfassen", accent: avg ? gradeColor(avg) : "#8fa5ae", tab: "learning", ico: "🎓" },
+    { label: "Finance", value: `${home.monat.bilanz >= 0 ? "+" : ""}${home.monat.bilanz.toFixed(0)}`, detail: "Monatsbilanz CHF", accent: home.monat.bilanz >= 0 ? "#34d399" : "#b5675f", tab: "finance", ico: "💰" },
+    { label: "Brain", value: `${db.redOs?.notizen?.length ?? 0}`, detail: "Notizen vernetzt", accent: "#aa9ab8", tab: "knowledge", ico: "🧠" },
+    { label: "Council", value: `${AGENTS.length}`, detail: "Agenten bereit", accent: "#8da7ae", tab: "council", ico: "🤖" },
   ];
 
   const favIds: SpaceId[] = ["learning", "finance", "knowledge", "council", "health", "atlas"];
