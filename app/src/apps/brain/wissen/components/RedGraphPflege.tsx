@@ -177,7 +177,7 @@ function FrageTag({ titel, eintraege, idsMitTag, onGraph }: { titel: string; ein
         eintraege.map((e) => (
           <div key={e.tag} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, lineHeight: 1.7 }}>
             <b>#{e.tag}</b> <span style={{ color: "var(--muted-c)" }}>{e.info}</span>
-            <button className="wow-chip" style={{ marginLeft: "auto", padding: "2px 8px", fontSize: 11 }} onClick={() => onGraph(idsMitTag(e.tag), `#${e.tag}`)}>🕸</button>
+            <button className="wow-chip" style={{ marginLeft: "auto", padding: "2px 8px", fontSize: 11 }} onClick={() => onGraph(idsMitTag(e.tag), `#${e.tag}`)} aria-label="Graph anzeigen" title="Graph anzeigen">🕸</button>
           </div>
         ))
       )}

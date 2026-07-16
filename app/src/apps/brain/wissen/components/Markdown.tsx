@@ -260,7 +260,7 @@ function CodeBlock({ code }: { code: string }) {
   return (
     <div style={{ position: "relative" }}>
       <button
-        aria-label="Code kopieren"
+        aria-label="Code kopieren" title="Code kopieren"
         onClick={() => {
           void navigator.clipboard?.writeText(code);
           setKopiert(true);

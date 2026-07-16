@@ -119,7 +119,7 @@ export function SynapseLab({
             {workspaces.length ? workspaces.map((workspace) => (
               <div className="workspace-row" key={workspace.id}>
                 <WorkspaceButton workspace={workspace} onApply={onApplyWorkspace} />
-                <button className="workspace-delete" aria-label={`${workspace.name} löschen`} onClick={() => setWorkspaces(deleteGraphWorkspace(workspace.id))}>×</button>
+                <button className="workspace-delete" aria-label={`${workspace.name} löschen`} title={`${workspace.name} löschen`} onClick={() => setWorkspaces(deleteGraphWorkspace(workspace.id))}>×</button>
               </div>
             )) : <p className="synapse-empty">Noch keine persönliche Ansicht gespeichert.</p>}
           </div>

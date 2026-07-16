@@ -72,7 +72,7 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
             {past.slice(0, 12).map((event) => (
               <div key={event.id} style={{ "--event-color": categoryColor(event.catId) } as CSSProperties}>
                 <i /><span>{event.title}</span><time>{fmtDate(event.date)}</time>
-                <button className="calendar-icon-action danger" onClick={() => onDelete(event.id)} aria-label={`${event.title} löschen`}><Trash2 size={13} /></button>
+                <button className="calendar-icon-action danger" onClick={() => onDelete(event.id)} aria-label={`${event.title} löschen`} title="Termin löschen"><Trash2 size={13} /></button>
               </div>
             ))}
           </div>

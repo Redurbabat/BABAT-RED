@@ -54,7 +54,7 @@ export function LeseModus({ notiz, onClose, onWikilink }: {
       <div style={{ maxWidth: 700, margin: "0 auto", fontSize: 15.5, lineHeight: 1.75 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 18 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>{notiz.titel}</h1>
-          <button onClick={onClose} aria-label="Lesemodus schließen" style={{ fontSize: 14 }}>✕</button>
+          <button onClick={onClose} aria-label="Lesemodus schließen" title="Lesemodus schließen" style={{ fontSize: 14 }}>✕</button>
         </div>
         {/* neu #4: Aufgaben-Fortschritt der Notiz */}
         {total > 0 && (
@@ -308,7 +308,7 @@ export function WochenReview({ onFertig, onSchliessen }: {
       <div className="wow-card" style={{ padding: 22, maxWidth: 480, width: "100%" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
           <strong>Wochen-Review · {i + 1}/{REVIEW_FRAGEN.length}</strong>
-          <button onClick={onSchliessen} aria-label="Schließen" style={{ fontSize: 13 }}>✕</button>
+          <button onClick={onSchliessen} aria-label="Schließen" title="Schließen" style={{ fontSize: 13 }}>✕</button>
         </div>
         <div style={{ height: 4, borderRadius: 2, background: "var(--panel-2)", marginBottom: 14 }}>
           <div style={{ height: "100%", width: `${((i + 1) / REVIEW_FRAGEN.length) * 100}%`, background: "var(--accent-c)", borderRadius: 2, transition: "width .2s" }} />

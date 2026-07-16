@@ -127,6 +127,7 @@ export function RedLernstoff({ showToast, onNavigate }: {
           </div>
         ) : null}
         <textarea
+          aria-label="Lernstoff-Text"
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={quelle === "foto" ? "Erkannter Text erscheint hier — oder direkt einfügen…" : "Lernstoff hier einfügen…"}

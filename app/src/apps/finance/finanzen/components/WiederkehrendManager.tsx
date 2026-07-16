@@ -111,7 +111,7 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
                 {aktiveKonten.map((k) => <option key={k.id} value={k.id}>{KONTO_ICONS[k.typ]} {k.name}</option>)}
               </select>
             )}
-            <button onClick={handleAdd}>＋</button>
+            <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
           </div>
         </div>
       )}

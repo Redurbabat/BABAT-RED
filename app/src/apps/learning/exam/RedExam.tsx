@@ -163,6 +163,7 @@ export function RedExam({
           </div>
           <h2 style={{ margin: "0 0 12px" }}>{current.prompt}</h2>
           <textarea
+            aria-label="Deine Antwort"
             value={answer}
             onChange={(event) => setAnswers((prev) => ({ ...prev, [current.id]: event.target.value }))}
             rows={7}

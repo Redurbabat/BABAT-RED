@@ -93,7 +93,7 @@ export function LexisAudio({ showToast, sprache }: Props) {
 
       <div className="wow-card" style={{ padding: 20, display: "grid", gap: 14, textAlign: "center" }}>
         <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
-          <button onClick={() => vorlesen(false)} style={{ fontSize: 22 }} aria-label="Wort vorlesen">🔊</button>
+          <button onClick={() => vorlesen(false)} style={{ fontSize: 22 }} aria-label="Wort vorlesen" title="Wort vorlesen">🔊</button>
           {wort?.bsp && <button onClick={() => vorlesen(true)} style={{ fontSize: 13 }}>📜 Satz vorlesen</button>}
         </div>
         <label style={{ fontSize: 12, opacity: 0.75 }}>

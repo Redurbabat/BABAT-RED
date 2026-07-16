@@ -1671,11 +1671,11 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             showToast(`⬇️ ${datenKnoten.length} Knoten als CSV exportiert.`);
           }} aria-label="Knoten als CSV" title="Knoten-Liste als CSV herunterladen">⬇ CSV</button>
           <button className={`wow-chip${legendeAn ? " active" : ""}`} aria-pressed={legendeAn}
-            onClick={legendeWechseln} title="Farb-Legende (Typ-Filter) ein-/ausblenden">🏷</button>
+            onClick={legendeWechseln} aria-label="Legende" title="Farb-Legende (Typ-Filter) ein-/ausblenden">🏷</button>
           {/* 🗺 #13 Mini-Map an/aus */}
           <button className={`wow-chip${minimapAn ? " active" : ""}`} aria-pressed={minimapAn}
             data-e2e="minimap-toggle" onClick={minimapWechseln}
-            title="Mini-Karte (Draufsicht) in der Ecke ein-/ausblenden">🗺</button>
+            aria-label="Mini-Karte" title="Mini-Karte (Draufsicht) in der Ecke ein-/ausblenden">🗺</button>
           {/* ⛶ #24 Vollbild-Graph */}
           <button className={`wow-chip${vollbild ? " active" : ""}`} aria-pressed={vollbild}
             data-e2e="vollbild-toggle" onClick={vollbildWechseln}
@@ -1704,12 +1704,12 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             }}
           />
           <button className={`wow-chip${nurFav ? " active" : ""}`} aria-pressed={nurFav}
-            title="Nur Favoriten-Notizen hervorheben" onClick={() => setNurFav((v) => !v)}>⭐</button>
+            aria-label="Favoriten hervorheben" title="Nur Favoriten-Notizen hervorheben" onClick={() => setNurFav((v) => !v)}>⭐</button>
           <button className={`wow-chip${statsOffen ? " active" : ""}`} aria-pressed={statsOffen}
-            title="Live-Statistik" onClick={() => setStatsOffen((v) => !v)}>📈</button>
+            aria-label="Statistik" title="Live-Statistik" onClick={() => setStatsOffen((v) => !v)}>📈</button>
           {zeitSpanne && (
             <button className={`wow-chip${zeitAktiv ? " active" : ""}`} aria-pressed={zeitAktiv}
-              title="Zeitreise: das Netz wachsen sehen" onClick={() => setZeitAktiv((v) => !v)}>⏳</button>
+              aria-label="Zeitreise" title="Zeitreise: das Netz wachsen sehen" onClick={() => setZeitAktiv((v) => !v)}>⏳</button>
           )}
         </div>
         {/* 500er #247: Treffer-Liste seitlich — Klick fliegt hin */}
@@ -1928,7 +1928,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
                 style={{ flex: "1 1 160px", minWidth: 120, padding: "6px 11px", borderRadius: 999, fontSize: 12, border: "1px solid rgba(148,163,184,0.35)", background: "rgba(8,12,24,0.6)", color: "#e6eaf5", outline: "none" }} />
               <button className="wow-chip" onClick={findePfad} data-e2e="pfad-finden">🧭 Weg finden</button>
               {pfadInfo && "titel" in pfadInfo && (
-                <button className="wow-chip" onClick={pfadLoeschen} data-e2e="pfad-loeschen" title="Pfad-Hervorhebung entfernen">✕</button>
+                <button className="wow-chip" onClick={pfadLoeschen} data-e2e="pfad-loeschen" aria-label="Pfad löschen" title="Pfad-Hervorhebung entfernen">✕</button>
               )}
             </div>
             {pfadInfo && (

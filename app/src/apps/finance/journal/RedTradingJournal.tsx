@@ -76,7 +76,7 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
                     </div>
                     <div style={{ display: "flex", gap: 6 }}>
                       {t.ausstieg === null && <button className="wow-btn" onClick={() => setSchliessen({ id: t.id, preis: "", lektion: "" })}>✅ Schließen</button>}
-                      <button className="wow-btn" aria-label="Löschen" onClick={() => { if (confirm(`Trade ${t.symbol} löschen?`)) { update(loescheTrade(t.id)); showToast("Gelöscht"); } }}>🗑</button>
+                      <button className="wow-btn" aria-label="Löschen" title="Löschen" onClick={() => { if (confirm(`Trade ${t.symbol} löschen?`)) { update(loescheTrade(t.id)); showToast("Gelöscht"); } }}>🗑</button>
                     </div>
                   </div>
                   {schliessen?.id === t.id && (
@@ -87,7 +87,7 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
                         if (!Number(schliessen.preis)) { showToast("Preis fehlt"); return; }
                         update(schliesseTrade(t.id, Number(schliessen.preis), schliessen.lektion));
                         showToast("Trade geschlossen ✅"); setSchliessen(null);
-                      }}>💾</button>
+                      }} aria-label="Speichern" title="Speichern">💾</button>
                     </div>
                   )}
                 </div>

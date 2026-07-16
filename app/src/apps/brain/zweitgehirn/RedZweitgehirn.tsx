@@ -208,7 +208,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                   {pins.map((v) => (
                     <span key={v} className="wow-chip" style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12 }}>
                       <button onClick={() => fragen(v)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit" }}>📌 {v}</button>
-                      <button onClick={() => setPins(togglePin(v))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} title="Pin lösen">✕</button>
+                      <button onClick={() => setPins(togglePin(v))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} aria-label="Pin lösen" title="Pin lösen">✕</button>
                     </span>
                   ))}
                 </div>
@@ -235,7 +235,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                   {verlauf.map((v) => (
                     <button key={v} onClick={() => fragen(v)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12, opacity: 0.75 }}>🕘 {v}</button>
                   ))}
-                  <button onClick={() => { loescheVerlauf(); setVerlauf([]); }} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, opacity: 0.5 }} title="Verlauf löschen">🗑</button>
+                  <button onClick={() => { loescheVerlauf(); setVerlauf([]); }} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, opacity: 0.5 }} aria-label="Verlauf löschen" title="Verlauf löschen">🗑</button>
                 </div>
               )}
             </div>
@@ -326,7 +326,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
               {suchen.map((s) => (
                 <span key={s} className="wow-chip" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 11 }}>
                   <button onClick={() => setSucheQ(s)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit" }}>{s}</button>
-                  <button onClick={() => setSuchen(toggleSuche(s))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} title="Entfernen">✕</button>
+                  <button onClick={() => setSuchen(toggleSuche(s))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} aria-label="Entfernen" title="Entfernen">✕</button>
                 </span>
               ))}
             </div>
@@ -431,7 +431,7 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
               <div style={{ marginTop: 4 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
                   <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.5 }}>📜 BEANTWORTET</span>
-                  <button onClick={() => { loescheAntwortLog(); setLog([]); }} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", opacity: 0.4, fontSize: 11 }} title="Log löschen">🗑</button>
+                  <button onClick={() => { loescheAntwortLog(); setLog([]); }} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", opacity: 0.4, fontSize: 11 }} aria-label="Log löschen" title="Log löschen">🗑</button>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   {log.slice(0, 5).map((e, i) => (
@@ -461,9 +461,9 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                     {zusammen[t.notiz.id] && <div style={{ fontSize: 12, opacity: 0.85, marginTop: 4, padding: "6px 8px", borderRadius: 6, background: `${AKZENT}12` }}>📄 {zusammen[t.notiz.id]}</div>}
                   </div>
                   <button onClick={() => setZusammen((z) => z[t.notiz.id] ? (() => { const n = { ...z }; delete n[t.notiz.id]; return n; })() : { ...z, [t.notiz.id]: zusammenfassung(t.notiz.inhalt, 3) })}
-                    className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Kurz zusammenfassen">📄</button>
-                  <button onClick={() => setAehnlich((a) => a === t.notiz.id ? null : t.notiz.id)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, background: aehnlich === t.notiz.id ? `${AKZENT}22` : undefined }} title="Ähnliche Notizen">🔍</button>
-                  <button onClick={() => fragen(`Was steht in „${t.notiz.titel}"?`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Dazu fragen">❓</button>
+                    className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} aria-label="Kurz zusammenfassen" title="Kurz zusammenfassen">📄</button>
+                  <button onClick={() => setAehnlich((a) => a === t.notiz.id ? null : t.notiz.id)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11, background: aehnlich === t.notiz.id ? `${AKZENT}22` : undefined }} aria-label="Ähnliche Notizen" title="Ähnliche Notizen">🔍</button>
+                  <button onClick={() => fragen(`Was steht in „${t.notiz.titel}"?`)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} aria-label="Dazu fragen" title="Dazu fragen">❓</button>
                 </div>
                 {aehnlich === t.notiz.id && (() => {
                   const sim = findeAehnliche(t.notiz, notizen, 4);

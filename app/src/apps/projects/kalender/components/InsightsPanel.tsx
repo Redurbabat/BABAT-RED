@@ -58,7 +58,7 @@ export function InsightsPanel({
             {duplicates.slice(0, 5).map((duplicate, index) => (
               <div key={`${duplicate.a.id}-${duplicate.b.id}-${index}`}>
                 <span><strong>{duplicate.a.title}</strong><em>{fmtDate(duplicate.a.date)} · {duplicate.grund}</em></span>
-                <button className="calendar-icon-action danger" onClick={() => onDeleteDuplicate(duplicate.b.id)} aria-label={`Duplikat ${duplicate.b.title} löschen`}><Trash2 size={13} /></button>
+                <button className="calendar-icon-action danger" onClick={() => onDeleteDuplicate(duplicate.b.id)} aria-label={`Duplikat ${duplicate.b.title} löschen`} title="Duplikat löschen"><Trash2 size={13} /></button>
               </div>
             ))}
           </div>

@@ -102,7 +102,7 @@ export function BrainVaultConnection({ notes, showToast }: { notes: WissenNotiz[
           <div className="brain-vault-actions">
             <button className={auto ? "active" : ""} onClick={toggleAuto} aria-pressed={auto}>{auto ? "Auto-Sync an" : "Auto-Sync aus"}</button>
             <button onClick={() => void sync(true)} disabled={state === "syncing"}>{state === "syncing" ? "Synchronisiert …" : "Jetzt synchronisieren"}</button>
-            <button onClick={connect} aria-label="Anderen Obsidian Vault verbinden">···</button>
+            <button onClick={connect} aria-label="Anderen Obsidian Vault verbinden" title="Anderen Obsidian Vault verbinden">···</button>
           </div>
           <small className="brain-vault-time">{lastSync ? `Zuletzt ${lastSync}` : "Bereit"}</small>
         </>
