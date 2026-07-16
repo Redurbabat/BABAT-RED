@@ -58,6 +58,7 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
         <input
           placeholder="Person"
+          aria-label="Person"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -65,6 +66,7 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
           type="number"
           step="0.01"
           placeholder="Betrag CHF"
+          aria-label="Betrag"
           value={betrag}
           onChange={(e) => setBetrag(e.target.value)}
         />

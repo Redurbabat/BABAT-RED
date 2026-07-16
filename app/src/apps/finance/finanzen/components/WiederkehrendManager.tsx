@@ -93,8 +93,8 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
           })}
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-            <input placeholder="Name (z.B. Miete)" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 130 }} />
-            <input type="number" step="0.01" placeholder="Betrag CHF" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 110 }} />
+            <input placeholder="Name (z.B. Miete)" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 130 }} />
+            <input type="number" step="0.01" placeholder="Betrag CHF" aria-label="Betrag" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 110 }} />
             <select value={typ} onChange={(e) => setTyp(e.target.value as "ein" | "aus")} aria-label="Einnahme oder Ausgabe">
               <option value="aus">💸 Ausgabe</option>
               <option value="ein">💰 Einnahme</option>

@@ -168,7 +168,7 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
           <div style={panelTitle}>📝 Schnell-Notiz</div>
           <textarea
             defaultValue={db.schnellNotiz || ""}
-            placeholder="Gedanken, Ideen, To-Do…"
+            placeholder="Gedanken, Ideen, To-Do…" aria-label="Schnell-Notiz"
             style={{ width: "100%", minHeight: 84, resize: "vertical" }}
             onBlur={(e) => update(saveSchnellNotiz(e.target.value))}
           />

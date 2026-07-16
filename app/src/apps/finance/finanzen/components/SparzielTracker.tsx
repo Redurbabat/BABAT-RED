@@ -112,18 +112,21 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input
           placeholder="z.B. Urlaub, iPhone…"
+          aria-label="Name"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <input
           type="number"
           placeholder="CHF Ziel"
+          aria-label="Ziel"
           value={ziel}
           onChange={(e) => setZiel(e.target.value)}
         />
         <input
           type="number"
           placeholder="CHF/Monat (optional)"
+          aria-label="Monatlicher Betrag"
           value={monatlich}
           onChange={(e) => setMonatlich(e.target.value)}
           style={{ width: 150 }}

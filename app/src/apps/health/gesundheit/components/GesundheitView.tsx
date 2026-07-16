@@ -184,8 +184,8 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>🧮 BMI-Rechner</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" placeholder="Größe (cm)" value={groesse} onChange={(e) => setGroesse(e.target.value)} />
-          <input type="number" step="0.1" placeholder="Gewicht (kg)" value={bmiGewicht} onChange={(e) => setBmiGewicht(e.target.value)} />
+          <input type="number" placeholder="Größe (cm)" aria-label="Größe in cm" value={groesse} onChange={(e) => setGroesse(e.target.value)} />
+          <input type="number" step="0.1" placeholder="Gewicht (kg)" aria-label="Gewicht in kg" value={bmiGewicht} onChange={(e) => setBmiGewicht(e.target.value)} />
         </div>
         {bmi && (
           <div style={{ fontWeight: 700 }}>
@@ -198,7 +198,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         <h3 style={{ marginTop: 0 }}>⚖️ Gewicht</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="date" value={gewDate} onChange={(e) => setGewDate(e.target.value)} aria-label="Datum (Gewicht)" />
-          <input type="number" step="0.1" placeholder="72.5" value={gewVal} onChange={(e) => setGewVal(e.target.value)} />
+          <input type="number" step="0.1" placeholder="72.5" aria-label="Gewicht" value={gewVal} onChange={(e) => setGewVal(e.target.value)} />
           <button onClick={handleAddGewicht}>＋ Eintragen</button>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8, flexWrap: "wrap" }}>
@@ -207,6 +207,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
             type="number"
             step="0.5"
             placeholder="Ziel kg"
+            aria-label="Zielgewicht"
             value={zielInput}
             onChange={(e) => {
               setZielInput(e.target.value);
@@ -274,9 +275,9 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         <h3 style={{ marginTop: 0 }}>❤️ Blutdruck</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="date" value={bpDate} onChange={(e) => setBpDate(e.target.value)} aria-label="Datum (Blutdruck)" />
-          <input type="number" placeholder="Systolisch" value={bpSys} onChange={(e) => setBpSys(e.target.value)} />
-          <input type="number" placeholder="Diastolisch" value={bpDia} onChange={(e) => setBpDia(e.target.value)} />
-          <input type="number" placeholder="Puls" value={bpPuls} onChange={(e) => setBpPuls(e.target.value)} />
+          <input type="number" placeholder="Systolisch" aria-label="Systolisch" value={bpSys} onChange={(e) => setBpSys(e.target.value)} />
+          <input type="number" placeholder="Diastolisch" aria-label="Diastolisch" value={bpDia} onChange={(e) => setBpDia(e.target.value)} />
+          <input type="number" placeholder="Puls" aria-label="Puls" value={bpPuls} onChange={(e) => setBpPuls(e.target.value)} />
           <button onClick={handleAddBlutdruck}>＋ Eintragen</button>
         </div>
         {letzterBP.length === 0 && <p>Noch keine Einträge.</p>}
@@ -302,8 +303,8 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }} data-e2e="medi-karte">
         <h3 style={{ marginTop: 0 }}>💊 Medikamente</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input placeholder="Name" value={mediName} onChange={(e) => setMediName(e.target.value)} style={{ width: 140 }} />
-          <input placeholder="Dosis (z. B. 1-0-1)" value={mediDosis} onChange={(e) => setMediDosis(e.target.value)} style={{ width: 130 }} />
+          <input placeholder="Name" aria-label="Name" value={mediName} onChange={(e) => setMediName(e.target.value)} style={{ width: 140 }} />
+          <input placeholder="Dosis (z. B. 1-0-1)" aria-label="Dosis" value={mediDosis} onChange={(e) => setMediDosis(e.target.value)} style={{ width: 130 }} />
           <input type="number" placeholder="Vorrat (Stück)" value={mediVorrat} onChange={(e) => setMediVorrat(e.target.value)} style={{ width: 120 }} aria-label="Vorrat" />
           <input type="number" step="0.5" placeholder="pro Tag" value={mediProTag} onChange={(e) => setMediProTag(e.target.value)} style={{ width: 90 }} aria-label="Verbrauch pro Tag" />
           <button

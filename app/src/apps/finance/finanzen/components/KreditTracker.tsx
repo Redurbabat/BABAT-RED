@@ -117,10 +117,10 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
           )}
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-            <input placeholder="Name (z.B. Autokredit)" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 140 }} />
-            <input type="number" step="0.01" placeholder="Kreditsumme CHF" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 130 }} />
-            <input type="number" step="0.01" placeholder="Zins % p.a." value={zins} onChange={(e) => setZins(e.target.value)} style={{ width: 100 }} />
-            <input type="number" placeholder="Laufzeit (Monate)" value={laufzeit} onChange={(e) => setLaufzeit(e.target.value)} style={{ width: 130 }} />
+            <input placeholder="Name (z.B. Autokredit)" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 140 }} />
+            <input type="number" step="0.01" placeholder="Kreditsumme CHF" aria-label="Kreditsumme" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 130 }} />
+            <input type="number" step="0.01" placeholder="Zins % p.a." aria-label="Zinssatz" value={zins} onChange={(e) => setZins(e.target.value)} style={{ width: 100 }} />
+            <input type="number" placeholder="Laufzeit (Monate)" aria-label="Laufzeit in Monaten" value={laufzeit} onChange={(e) => setLaufzeit(e.target.value)} style={{ width: 130 }} />
             <input type="date" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Startdatum" />
             <button onClick={handleAdd}>＋ Kredit</button>
           </div>

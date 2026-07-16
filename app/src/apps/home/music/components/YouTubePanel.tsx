@@ -120,7 +120,7 @@ export function YouTubePanel({ akzent, showToast }: { akzent: string; showToast:
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           <input value={link} onChange={(e) => setLink(e.target.value)} data-e2e="yt-link"
-            placeholder="YouTube-Link einfügen (Video, Short, Playlist, auch mit ?t=…)"
+            placeholder="YouTube-Link einfügen (Video, Short, Playlist, auch mit ?t=…)" aria-label="YouTube-Link einfügen"
             onKeyDown={(e) => e.key === "Enter" && spieleLink()}
             style={{ flex: 1, minWidth: 220, fontSize: 12, padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,.14)", background: "rgba(0,0,0,.25)", color: "inherit" }} />
           <button className="wow-btn" style={{ fontSize: 11.5 }} data-e2e="yt-play" onClick={spieleLink}>▶ Abspielen</button>
@@ -169,7 +169,7 @@ export function YouTubePanel({ akzent, showToast }: { akzent: string; showToast:
         {ytKeyVorhanden() ? (
           <>
             <div style={{ display: "flex", gap: 6 }}>
-              <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Titel, Interpret …"
+              <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Titel, Interpret …" aria-label="YouTube-Suche"
                 onKeyDown={(e) => e.key === "Enter" && void sucheStarten()}
                 style={{ flex: 1, fontSize: 12, padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,.14)", background: "rgba(0,0,0,.25)", color: "inherit" }} />
               <button className="wow-btn" style={{ fontSize: 11.5 }} onClick={() => void sucheStarten()} disabled={laed}>{laed ? "…" : "Suchen"}</button>

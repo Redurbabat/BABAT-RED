@@ -55,7 +55,7 @@ function ReiseKarte({ s, update, showToast }: {
             </label>
           ))}
           <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-            <input placeholder="Neuer Punkt …" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} />
+            <input placeholder="Neuer Punkt …" aria-label="Neuer Punkt" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} />
             <button className="wow-btn" aria-label="Hinzufügen" title="Hinzufügen" onClick={() => { if (neu.trim()) { update(fuegeCheckHinzu(r.id, neu)); setNeu(""); } }}>＋</button>
           </div>
           {/* 500er #335: Packlisten-Vorlagen (duplikatsicher) */}
@@ -80,8 +80,8 @@ function ReiseKarte({ s, update, showToast }: {
           ))}
           {r.ausgaben.length === 0 && <div style={{ fontSize: 12, opacity: 0.55 }}>Noch keine Ausgaben.</div>}
           <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-            <input placeholder="Was?" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} />
-            <input type="number" placeholder="CHF" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 90 }} />
+            <input placeholder="Was?" aria-label="Ausgabe" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} />
+            <input type="number" placeholder="CHF" aria-label="Betrag" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 90 }} />
             <button className="wow-btn" aria-label="Hinzufügen" title="Hinzufügen" onClick={() => {
               if (neu.trim() && Number(betrag)) { update(fuegeAusgabeHinzu(r.id, neu, Number(betrag))); setNeu(""); setBetrag(""); }
             }}>＋</button>
@@ -92,7 +92,7 @@ function ReiseKarte({ s, update, showToast }: {
       {tab === "journal" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <div style={{ display: "flex", gap: 6 }}>
-            <input placeholder="Was ist heute passiert?" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} />
+            <input placeholder="Was ist heute passiert?" aria-label="Journal-Eintrag" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} />
             <button className="wow-btn" aria-label="Hinzufügen" title="Hinzufügen" onClick={() => { if (neu.trim()) { update(fuegeJournalHinzu(r.id, neu)); setNeu(""); } }}>＋</button>
           </div>
           {r.journal.map((j, i) => (
@@ -125,11 +125,11 @@ export function RedReisen({ showToast }: { showToast: (m: string) => void }) {
 
         {form && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
-            <input placeholder="Titel" value={form.titel} onChange={(e) => setForm({ ...form, titel: e.target.value })} />
-            <input placeholder="Ziel (Ort/Land) *" value={form.ziel} onChange={(e) => setForm({ ...form, ziel: e.target.value })} />
+            <input placeholder="Titel" aria-label="Titel" value={form.titel} onChange={(e) => setForm({ ...form, titel: e.target.value })} />
+            <input placeholder="Ziel (Ort/Land) *" aria-label="Ziel" value={form.ziel} onChange={(e) => setForm({ ...form, ziel: e.target.value })} />
             <input type="date" title="Von" value={form.von} onChange={(e) => setForm({ ...form, von: e.target.value })} aria-label="Von" />
             <input type="date" title="Bis" value={form.bis} onChange={(e) => setForm({ ...form, bis: e.target.value })} aria-label="Bis" />
-            <input type="number" placeholder="Budget CHF" value={form.budget || ""} onChange={(e) => setForm({ ...form, budget: Number(e.target.value) || 0 })} />
+            <input type="number" placeholder="Budget CHF" aria-label="Budget CHF" value={form.budget || ""} onChange={(e) => setForm({ ...form, budget: Number(e.target.value) || 0 })} />
             <div style={{ display: "flex", gap: 8 }}>
               <button className="wow-btn" onClick={() => {
                 if (!form.ziel.trim() && !form.titel.trim()) { showToast("Ziel fehlt"); return; }

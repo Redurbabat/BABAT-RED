@@ -53,6 +53,7 @@ export function KategorieRegeln({ showToast }: KategorieRegelnProps) {
             </select>
             <input
               placeholder="Text (z. B. Migros)"
+              aria-label="Text"
               value={wert}
               onChange={(e) => setWert(e.target.value)}
               style={{ maxWidth: 180 }}

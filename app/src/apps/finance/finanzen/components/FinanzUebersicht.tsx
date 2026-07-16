@@ -157,6 +157,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             min="0"
             step="0.01"
             placeholder="Betrag (CHF)"
+            aria-label="Betrag"
             value={betrag}
             onChange={(e) => setBetragInput(e.target.value)}
           />
@@ -174,6 +175,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Datum" />
           <input
             placeholder="Notiz"
+            aria-label="Notiz"
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />

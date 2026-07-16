@@ -60,7 +60,7 @@ export function AtlasPlaces({ showToast, onRoute }: { showToast: (m: string) => 
                         showToast("📝 Notiz gespeichert.");
                       }
                     }}
-                    placeholder="Notiz zu diesem Ort…"
+                    placeholder="Notiz zu diesem Ort…" aria-label="Notiz zu diesem Ort"
                     style={{ flex: 1 }}
                   />
                   <RedButton onClick={() => { update(setOrtNotiz(o.id, notizText.trim())); setNotizFuer(null); showToast("📝 Notiz gespeichert."); }}>OK</RedButton>

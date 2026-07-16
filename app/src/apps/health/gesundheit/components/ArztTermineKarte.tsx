@@ -50,9 +50,9 @@ export function ArztTermineKarte({ showToast }: { showToast: (msg: string) => vo
         );
       })}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-        <input placeholder="Art (z. B. Zahnarzt)" value={art} onChange={(e) => setArt(e.target.value)} style={{ minWidth: 140 }} />
+        <input placeholder="Art (z. B. Zahnarzt)" aria-label="Art" value={art} onChange={(e) => setArt(e.target.value)} style={{ minWidth: 140 }} />
         <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Termindatum" />
-        <input placeholder="Notiz (optional)" value={notiz} onChange={(e) => setNotiz(e.target.value)} style={{ minWidth: 120 }} />
+        <input placeholder="Notiz (optional)" aria-label="Notiz" value={notiz} onChange={(e) => setNotiz(e.target.value)} style={{ minWidth: 120 }} />
         <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
       </div>
     </div>

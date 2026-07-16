@@ -69,7 +69,7 @@ export function PlaylistPanel({ akzent, showToast }: { akzent: string; showToast
         <span style={{ fontSize: 10.5, opacity: 0.55 }}>lokal + YouTube vereint — Tokens/Dateien bleiben auf dem Gerät</span>
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: playlists.length ? 10 : 0 }}>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name (optional)"
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name (optional)" aria-label="Playlist-Name"
           style={{ flex: 1, minWidth: 140, fontSize: 12, padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,.14)", background: "rgba(0,0,0,.25)", color: "inherit" }} />
         <button className="wow-chip" style={{ fontSize: 10.5 }} data-e2e="pl-aus-queue" onClick={ausQueue}
           title="Schnell-Playlist aus der aktuellen Player-Warteschlange">➕ aus Warteschlange</button>
