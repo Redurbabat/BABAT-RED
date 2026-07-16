@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useFocusTrap } from "../../../hooks/useFocusTrap";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   fsUnterstuetzt,
@@ -621,9 +622,15 @@ function formatMini(b: number) {
 
 /* ===== Modale ===== */
 function Modal({ children, onSchliessen }: { children: ReactNode; onSchliessen: () => void }) {
+  const trapRef = useFocusTrap<HTMLDivElement>(true);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onSchliessen(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onSchliessen]);
   return (
     <div onClick={onSchliessen} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 999 }}>
-      <div role="dialog" aria-modal="true" aria-label="Dialog" onClick={(e) => e.stopPropagation()} className="wow-card" style={{ padding: 20, maxWidth: 460, width: "90%" }}>{children}</div>
+      <div ref={trapRef} role="dialog" aria-modal="true" aria-label="Dialog" onClick={(e) => e.stopPropagation()} className="wow-card" style={{ padding: 20, maxWidth: 460, width: "90%" }}>{children}</div>
     </div>
   );
 }

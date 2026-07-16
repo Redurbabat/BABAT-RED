@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useFocusTrap } from "../../../../hooks/useFocusTrap";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
@@ -18,6 +19,14 @@ export function RezepteView({ showToast }: RezepteViewProps) {
   const [zutaten, setZutaten] = useState("");
   const [anleitung, setAnleitung] = useState("");
   const [detail, setDetail] = useState<Rezept | null>(null);
+  // ♿ Fokus-Falle + Esc für den Rezept-Detail-Dialog.
+  const detailRef = useFocusTrap<HTMLDivElement>(!!detail);
+  useEffect(() => {
+    if (!detail) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDetail(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [detail]);
 
   function handleAdd() {
     if (!name) {
@@ -96,7 +105,7 @@ export function RezepteView({ showToast }: RezepteViewProps) {
           style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center" }}
           onClick={() => setDetail(null)}
         >
-          <div role="dialog" aria-modal="true" aria-label={`Rezept ${detail.name}`} style={{ background: "var(--panel)", borderRadius: 16, padding: 20, maxWidth: 480, width: "90%", maxHeight: "80vh", overflow: "auto" }} onClick={(e) => e.stopPropagation()}>
+          <div ref={detailRef} role="dialog" aria-modal="true" aria-label={`Rezept ${detail.name}`} style={{ background: "var(--panel)", borderRadius: 16, padding: 20, maxWidth: 480, width: "90%", maxHeight: "80vh", overflow: "auto" }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h2 style={{ margin: 0 }}>🍳 {detail.name}</h2>
               <button onClick={() => setDetail(null)} aria-label="Schließen" title="Schließen">✕</button>
