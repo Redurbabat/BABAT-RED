@@ -30,8 +30,8 @@ export function AutoFahrten({ showToast }: { showToast: (m: string) => void }) {
             {stats.kmEntschaedigung > 0 ? ` · Entschädigung ${stats.kmEntschaedigung.toLocaleString("de-CH")} CHF (${db.settings.kmRate} CHF/km)` : ""}
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-            <input type="number" placeholder="km *" value={form.km} onChange={(e) => setForm({ ...form, km: e.target.value })} style={{ width: 80 }} />
-            <input placeholder="Zweck (z. B. Baustelle Basel)" value={form.zweck} onChange={(e) => setForm({ ...form, zweck: e.target.value })} style={{ flex: 1, minWidth: 140 }} />
+            <input type="number" placeholder="km *" aria-label="Kilometer" value={form.km} onChange={(e) => setForm({ ...form, km: e.target.value })} style={{ width: 80 }} />
+            <input placeholder="Zweck (z. B. Baustelle Basel)" aria-label="Zweck" value={form.zweck} onChange={(e) => setForm({ ...form, zweck: e.target.value })} style={{ flex: 1, minWidth: 140 }} />
             <label style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12 }}>
               <input type="checkbox" checked={form.privat} onChange={(e) => setForm({ ...form, privat: e.target.checked })} /> privat
             </label>

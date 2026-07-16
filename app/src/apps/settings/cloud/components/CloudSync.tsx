@@ -160,8 +160,8 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
             auf diesem Gerät verschlüsselt — die Cloud sieht nur Datensalat.
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            <input type="email" placeholder="E-Mail" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <input type="password" placeholder="Passwort" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && anmelden()} />
+            <input type="email" placeholder="E-Mail" aria-label="E-Mail" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input type="password" placeholder="Passwort" aria-label="Passwort" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && anmelden()} />
             <button onClick={anmelden} disabled={busy} style={{ background: "var(--accent-c)", color: "#fff" }}>
               {busy ? "⏳ …" : "Anmelden"}
             </button>
@@ -186,7 +186,7 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 <input
                   type="password"
-                  placeholder="Backup-Passwort"
+                  placeholder="Backup-Passwort" aria-label="Backup-Passwort"
                   autoComplete="off"
                   spellCheck={false}
                   value={backupPw}

@@ -40,9 +40,9 @@ export function BaustelleMaterial({ showToast }: { showToast: (m: string) => voi
         </div>
       ))}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-        <input placeholder="Material (z. B. Kabel NYM)" value={name} onChange={(e) => setName(e.target.value)} style={{ flex: 1, minWidth: 140 }}
+        <input placeholder="Material (z. B. Kabel NYM)" aria-label="Material" value={name} onChange={(e) => setName(e.target.value)} style={{ flex: 1, minWidth: 140 }}
           onKeyDown={(e) => e.key === "Enter" && handleAdd()} />
-        <input placeholder="Menge (z. B. 50 m)" value={menge} onChange={(e) => setMenge(e.target.value)} style={{ width: 110 }} />
+        <input placeholder="Menge (z. B. 50 m)" aria-label="Menge" value={menge} onChange={(e) => setMenge(e.target.value)} style={{ width: 110 }} />
         <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
       </div>
     </div>

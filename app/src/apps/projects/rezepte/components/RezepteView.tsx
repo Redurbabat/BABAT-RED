@@ -60,12 +60,12 @@ export function RezepteView({ showToast }: RezepteViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Neues Rezept</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input placeholder="z.B. Pasta Bolognese" value={name} onChange={(e) => setName(e.target.value)} />
-          <input placeholder="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 140 }} />
+          <input placeholder="z.B. Pasta Bolognese" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input placeholder="Kategorie" aria-label="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 140 }} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" placeholder="Portionen" value={port} onChange={(e) => setPort(e.target.value)} style={{ maxWidth: 120 }} />
-          <input type="number" placeholder="Zeit (Min)" value={zeit} onChange={(e) => setZeit(e.target.value)} style={{ maxWidth: 130 }} />
+          <input type="number" placeholder="Portionen" aria-label="Portionen" value={port} onChange={(e) => setPort(e.target.value)} style={{ maxWidth: 120 }} />
+          <input type="number" placeholder="Zeit (Min)" aria-label="Zeit in Minuten" value={zeit} onChange={(e) => setZeit(e.target.value)} style={{ maxWidth: 130 }} />
         </div>
         <textarea
           aria-label="Zutaten"

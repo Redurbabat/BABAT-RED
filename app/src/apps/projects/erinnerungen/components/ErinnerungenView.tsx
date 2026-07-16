@@ -45,6 +45,7 @@ export function ErinnerungenView({ showToast }: ErinnerungenViewProps) {
         <h3 style={{ marginTop: 0 }}>＋ Neue Erinnerung</h3>
         <input
           placeholder="z.B. Arzttermin anrufen"
+          aria-label="Erinnerung"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAdd()}

@@ -27,7 +27,7 @@ export function RedBoard({ showToast }: { showToast: (m: string) => void }) {
         </div>
 
         <div className="wow-card" style={{ padding: 12, marginBottom: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Neues Vorhaben (z. B. Keller ausmisten) …" value={titel}
+          <input placeholder="Neues Vorhaben (z. B. Keller ausmisten) …" aria-label="Neues Vorhaben" value={titel}
             onChange={(e) => setTitel(e.target.value)} style={{ flex: 1, minWidth: 180 }}
             onKeyDown={(e) => { if (e.key === "Enter" && titel.trim()) { update(fuegeKarteHinzu(titel)); setTitel(""); } }} />
           <button className="wow-btn" onClick={() => {

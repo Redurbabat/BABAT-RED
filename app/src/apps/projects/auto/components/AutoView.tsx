@@ -99,12 +99,12 @@ export function AutoView({ showToast }: AutoViewProps) {
           <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Datum" />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" placeholder={String(fz.km)} value={km} onChange={(e) => setKm(e.target.value)} />
-          <input type="number" step="0.01" placeholder="Kosten (€)" value={kosten} onChange={(e) => setKosten(e.target.value)} />
+          <input type="number" placeholder={String(fz.km)} aria-label="Kilometerstand" value={km} onChange={(e) => setKm(e.target.value)} />
+          <input type="number" step="0.01" placeholder="Kosten (€)" aria-label="Kosten" value={kosten} onChange={(e) => setKosten(e.target.value)} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" step="0.01" placeholder="Liter (bei Tanken)" value={liter} onChange={(e) => setLiter(e.target.value)} />
-          <input placeholder="Notiz" value={notiz} onChange={(e) => setNotiz(e.target.value)} />
+          <input type="number" step="0.01" placeholder="Liter (bei Tanken)" aria-label="Liter" value={liter} onChange={(e) => setLiter(e.target.value)} />
+          <input placeholder="Notiz" aria-label="Notiz" value={notiz} onChange={(e) => setNotiz(e.target.value)} />
         </div>
         <button onClick={handleAdd}>＋ Speichern</button>
       </div>

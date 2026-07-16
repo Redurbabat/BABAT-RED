@@ -74,16 +74,16 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
 
         {form && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 8 }}>
-            <input placeholder="Name *" {...inp("name")} />
+            <input placeholder="Name *" aria-label="Name" {...inp("name")} />
             <select {...inp("kategorie")} aria-label="Kategorie">{INVENTAR_KATEGORIEN.map((k) => <option key={k}>{k}</option>)}</select>
-            <input placeholder="Ort (z. B. Keller)" {...inp("ort")} />
-            <input type="number" placeholder="Wert CHF" {...inp("wert")} />
+            <input placeholder="Ort (z. B. Keller)" aria-label="Ort" {...inp("ort")} />
+            <input type="number" placeholder="Wert CHF" aria-label="Wert" {...inp("wert")} />
             <input type="date" title="Gekauft am" {...inp("gekauft")} aria-label="Gekauft am" />
             <input type="date" title="Garantie bis" {...inp("garantieBis")} aria-label="Garantie bis" />
-            <input placeholder="Seriennummer" {...inp("seriennummer")} />
-            <input placeholder="Notiz" {...inp("notiz")} />
+            <input placeholder="Seriennummer" aria-label="Seriennummer" {...inp("seriennummer")} />
+            <input placeholder="Notiz" aria-label="Notiz" {...inp("notiz")} />
             {/* 500er #326: Foto nur als Link — kein Upload */}
-            <input placeholder="Foto-URL (https://…)" {...inp("fotoUrl")} data-e2e="foto-url" />
+            <input placeholder="Foto-URL (https://…)" aria-label="Foto-URL" {...inp("fotoUrl")} data-e2e="foto-url" />
             <div style={{ display: "flex", gap: 8 }}>
               <button className="wow-btn" onClick={speichern}>💾 Speichern</button>
               <button className="wow-btn" onClick={() => { setForm(null); setEditId(null); }}>Abbrechen</button>
