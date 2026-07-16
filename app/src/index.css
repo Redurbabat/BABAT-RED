@@ -159,7 +159,7 @@
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
   background:
-    radial-gradient(circle at 22% 8%, color-mix(in srgb, var(--active-accent, #7dd3fc) 20%, transparent), transparent 28%),
+    radial-gradient(circle at 22% 8%, color-mix(in srgb, var(--active-accent, #c9a76a) 20%, transparent), transparent 28%),
     linear-gradient(145deg, #050609 0%, #0a0d13 46%, #050609 100%);
   color: var(--red-off-white);
   overflow-x: hidden;
@@ -1387,8 +1387,8 @@
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #7dd3fc;
-  box-shadow: 0 0 18px rgba(125, 211, 252, 0.85);
+  background: #c9a76a;
+  box-shadow: 0 0 18px rgba(201, 167, 106, 0.85);
 }
 .motion-os-grid {
   display: grid;
@@ -1407,18 +1407,18 @@
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.11);
   background:
-    radial-gradient(circle at 20% 15%, rgba(125, 211, 252, 0.14), transparent 34%),
+    radial-gradient(circle at 20% 15%, rgba(143, 165, 174, 0.14), transparent 34%),
     linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(20, 21, 25, 0.96));
   transform-style: preserve-3d;
 }
 .motion-showcase-card.learning {
   background:
-    radial-gradient(circle at 16% 18%, rgba(45, 212, 191, 0.16), transparent 34%),
+    radial-gradient(circle at 16% 18%, rgba(143, 165, 174, 0.16), transparent 34%),
     linear-gradient(135deg, rgba(7, 18, 24, 0.95), rgba(20, 21, 25, 0.96));
 }
 .motion-showcase-card.finance {
   background:
-    radial-gradient(circle at 82% 18%, rgba(94, 106, 210, 0.2), transparent 32%),
+    radial-gradient(circle at 82% 18%, rgba(141, 108, 60, 0.2), transparent 32%),
     linear-gradient(135deg, rgba(12, 18, 32, 0.96), rgba(20, 21, 25, 0.96));
 }
 .motion-showcase-card::after {
@@ -1438,7 +1438,7 @@
   max-width: 210px;
 }
 .motion-showcase-copy span {
-  color: #7dd3fc;
+  color: #8fa5ae;
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.08em;
@@ -1463,10 +1463,10 @@
 }
 .motion-circuit path {
   fill: none;
-  stroke: #67e8f9;
+  stroke: #8fa5ae;
   stroke-width: 2.5;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 8px rgba(103, 232, 249, 0.45));
+  filter: drop-shadow(0 0 8px rgba(143, 165, 174, 0.45));
 }
 .finance-orbit {
   position: absolute;
@@ -1474,7 +1474,7 @@
   top: 18px;
   width: 64px;
   height: 64px;
-  border: 1px solid rgba(125, 211, 252, 0.26);
+  border: 1px solid rgba(143, 165, 174, 0.26);
   border-radius: 50%;
 }
 .finance-orbit span {
@@ -1482,11 +1482,11 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #a78bfa;
-  box-shadow: 0 0 16px rgba(167, 139, 250, 0.75);
+  background: #c9a76a;
+  box-shadow: 0 0 16px rgba(201, 167, 106, 0.75);
 }
 .finance-orbit span:nth-child(1) { left: 10px; top: 12px; }
-.finance-orbit span:nth-child(2) { right: 8px; top: 28px; background: #67e8f9; }
+.finance-orbit span:nth-child(2) { right: 8px; top: 28px; background: #8fa5ae; }
 .finance-orbit span:nth-child(3) { left: 30px; bottom: 8px; background: #34d399; }
 .learning-grid {
   position: absolute;
@@ -1500,10 +1500,10 @@
   display: grid;
   place-items: center;
   height: 34px;
-  border: 1px solid rgba(45, 212, 191, 0.22);
+  border: 1px solid rgba(143, 165, 174, 0.22);
   border-radius: 8px;
   background: rgba(15, 23, 42, 0.72);
-  color: #ccfbf1;
+  color: #d6dee2;
   font-size: 11px;
   font-style: normal;
   font-weight: 750;
@@ -2480,8 +2480,8 @@
 .red-boot-ring {
   position: absolute; inset: 0; border-radius: 50%;
   border: 2px solid transparent;
-  border-top-color: #7dd3fc;
-  border-right-color: rgba(125, 211, 252, 0.25);
+  border-top-color: #c9a76a;
+  border-right-color: rgba(201, 167, 106, 0.25);
   animation: red-boot-dreh 0.9s linear infinite;
 }
 .red-boot strong { color: #f5f7ff; font-size: 22px; letter-spacing: 0.14em; }
@@ -2537,8 +2537,8 @@
   width: 5px;
   height: 5px;
   border-radius: 3px;
-  background: var(--space-accent, #7dd3fc);
-  box-shadow: 0 0 8px var(--space-accent, #7dd3fc);
+  background: var(--space-accent, #c9a76a);
+  box-shadow: 0 0 8px var(--space-accent, #c9a76a);
 }
 .red-dock-trenner { width: 1px; height: 30px; margin: 0 4px; background: rgba(255, 255, 255, 0.14); align-self: center; }
 @media (prefers-reduced-motion: reduce) { .red-dock button:hover { transform: none; } }
@@ -2728,7 +2728,7 @@ html[data-ecken="eckig"] .red-space-item { border-radius: 6px; }
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #67e8f9;
+  background: #c9a76a;
   box-shadow: 0 0 6px rgba(103, 232, 249, 0.8);
   flex: none;
 }
@@ -2806,13 +2806,13 @@ html[data-ecken="eckig"] .red-space-item { border-radius: 6px; }
   transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
 }
 .red-appgrid-kachel:hover { transform: translateY(-4px) scale(1.04); background: rgba(255, 255, 255, 0.09); }
-.red-appgrid-kachel.active { border-color: var(--space-accent, #7dd3fc); box-shadow: 0 0 22px -8px var(--space-accent, #7dd3fc); }
+.red-appgrid-kachel.active { border-color: var(--space-accent, #c9a76a); box-shadow: 0 0 22px -8px var(--space-accent, #c9a76a); }
 .red-appgrid-ico {
   width: 52px; height: 52px; display: grid; place-items: center;
   font-size: 24px; font-weight: 800; border-radius: 16px;
   color: var(--space-accent, #cfd6e4);
-  background: color-mix(in srgb, var(--space-accent, #7dd3fc) 14%, rgba(255, 255, 255, 0.04));
-  border: 1px solid color-mix(in srgb, var(--space-accent, #7dd3fc) 35%, transparent);
+  background: color-mix(in srgb, var(--space-accent, #c9a76a) 14%, rgba(255, 255, 255, 0.04));
+  border: 1px solid color-mix(in srgb, var(--space-accent, #c9a76a) 35%, transparent);
 }
 .red-appgrid-kachel strong { font-size: 13px; }
 .red-appgrid-kachel small { font-size: 10.5px; color: #8f99ac; }
@@ -3338,7 +3338,7 @@ html {
 .brain-cockpit-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .brain-cockpit-head h2 { margin: 4px 0 0; font-size: 20px; font-weight: 620; letter-spacing: 0; color: #f4f1ff; }
 .brain-kicker,
-.brain-control-label { display: block; color: #a99afa; font: 700 10px/1.2 ui-monospace, SFMono-Regular, monospace; letter-spacing: .12em; text-transform: uppercase; }
+.brain-control-label { display: block; color: #aa9ab8; font: 700 10px/1.2 ui-monospace, SFMono-Regular, monospace; letter-spacing: .12em; text-transform: uppercase; }
 .brain-health { display: flex; align-items: center; gap: 10px; min-width: 166px; }
 .brain-health-ring { --score: 0deg; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: conic-gradient(#9b8cff var(--score), rgba(148,163,184,.12) 0); position: relative; }
 .brain-health-ring::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #090d18; }
