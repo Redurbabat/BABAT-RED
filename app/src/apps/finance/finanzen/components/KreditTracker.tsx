@@ -88,7 +88,7 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
                   <div style={{ fontSize: 11, color: "var(--muted-c)" }}>
                     {bezahlteMonate} von {k.laufzeitMonate} Monaten abbezahlt ({pct}%)
                   </div>
-                  <button onClick={() => setPlanOffen(zeigePlan ? null : k.id)} style={{ fontSize: 12, marginTop: 6 }}>
+                  <button onClick={() => setPlanOffen(zeigePlan ? null : k.id)} aria-expanded={zeigePlan} style={{ fontSize: 12, marginTop: 6 }}>
                     {zeigePlan ? "▾" : "▸"} Tilgungsplan
                   </button>
                   {zeigePlan && (

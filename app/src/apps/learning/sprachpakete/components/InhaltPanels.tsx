@@ -90,7 +90,7 @@ export function ThemenPanel({ themenFuer, code, sprechen, merk, umschaltenMerk, 
         const prozent = Math.round(themaFortschritt(woerter, gelernt) * 100);
         return (
           <div key={t.key} className="wow-card" style={{ padding: 12 }}>
-            <button onClick={() => setOffen(auf ? null : t.key)}
+            <button onClick={() => setOffen(auf ? null : t.key)} aria-expanded={auf}
               style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontWeight: 600, fontSize: 14, textAlign: "left", width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
               <span>{auf ? "▾" : "▸"} {t.titel}</span>
               <span style={{ display: "flex", alignItems: "center", gap: 6 }}>

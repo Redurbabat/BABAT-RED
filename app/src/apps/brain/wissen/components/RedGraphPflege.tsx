@@ -126,7 +126,7 @@ function Karte({ titel, anzahl, children }: { titel: string; anzahl: number; chi
   const [auf, setAuf] = useState(false);
   return (
     <div className="wow-card" style={{ padding: "12px 14px" }} data-e2e="frage-karte">
-      <button onClick={() => setAuf((v) => !v)} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "transparent", border: "none", color: "inherit", cursor: "pointer", fontSize: 14, fontWeight: 600, padding: 0 }}>
+      <button onClick={() => setAuf((v) => !v)} aria-expanded={auf} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "transparent", border: "none", color: "inherit", cursor: "pointer", fontSize: 14, fontWeight: 600, padding: 0 }}>
         {titel}
         <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--muted-c)" }} data-e2e="frage-zahl">{anzahl} {auf ? "▲" : "▼"}</span>
       </button>

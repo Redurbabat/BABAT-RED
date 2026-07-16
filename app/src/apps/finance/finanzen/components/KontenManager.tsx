@@ -92,7 +92,7 @@ export function KontenManager({ showToast }: KontenManagerProps) {
 
           {archivierte.length > 0 && (
             <div style={{ marginTop: 8 }}>
-              <button onClick={() => setZeigeArchiviert(!zeigeArchiviert)} style={{ fontSize: 12, color: "var(--muted-c)" }}>
+              <button onClick={() => setZeigeArchiviert(!zeigeArchiviert)} aria-expanded={zeigeArchiviert} style={{ fontSize: 12, color: "var(--muted-c)" }}>
                 {zeigeArchiviert ? "▾" : "▸"} {archivierte.length} archiviert
               </button>
               {zeigeArchiviert && archivierte.map(({ konto, saldo }) => (

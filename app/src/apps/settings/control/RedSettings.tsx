@@ -481,7 +481,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
       {/* 🕘 Änderungs-Verlauf (#9/#11) */}
       <div className="wow-card" style={{ padding: "10px 12px", marginBottom: 12 }} data-e2e="aenderungs-log">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-          <button onClick={() => setLogOffen((v) => !v)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 13, fontWeight: 700, padding: 0 }}>
+          <button onClick={() => setLogOffen((v) => !v)} aria-expanded={logOffen} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 13, fontWeight: 700, padding: 0 }}>
             🕘 Zuletzt geändert <span style={{ opacity: 0.5, fontWeight: 400 }}>({leseSettingsLog().length})</span> {logOffen ? "▲" : "▼"}
           </button>
           {logOffen && leseSettingsLog().length > 0 && (

@@ -602,7 +602,7 @@ function VersionenPanel({ liste, onSchliessen, onWieder, aktuell }: { liste: Ver
       {liste.map((v) => (
         <div key={v.id} style={{ borderBottom: "1px solid rgba(255,255,255,.06)", padding: "4px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <button className="wow-chip" style={{ fontSize: 11 }} aria-label="Ein-/Ausklappen" title="Ein-/Ausklappen" onClick={() => oeffne(v)}>{offen === v.id ? "▾" : "▸"}</button>
+            <button className="wow-chip" style={{ fontSize: 11 }} aria-label="Ein-/Ausklappen" title="Ein-/Ausklappen" aria-expanded={offen === v.id} onClick={() => oeffne(v)}>{offen === v.id ? "▾" : "▸"}</button>
             <span style={{ fontSize: 11.5, opacity: 0.8 }}>{new Date(v.ts).toLocaleString("de-CH")}</span>
             {v.art === "geloescht" && <span style={{ fontSize: 10, opacity: 0.6 }}>🗑</span>}
             <span style={{ fontSize: 10.5, opacity: 0.5 }}>{formatMini(v.groesse)}</span>

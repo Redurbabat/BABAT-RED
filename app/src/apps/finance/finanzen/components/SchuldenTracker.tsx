@@ -96,7 +96,7 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
 
       {bezahlt.length > 0 && (
         <div style={{ marginTop: 10 }}>
-          <button onClick={() => setZeigeBezahlt(!zeigeBezahlt)} style={{ fontSize: 12, color: "var(--muted-c)" }}>
+          <button onClick={() => setZeigeBezahlt(!zeigeBezahlt)} aria-expanded={zeigeBezahlt} style={{ fontSize: 12, color: "var(--muted-c)" }}>
             {zeigeBezahlt ? "▾" : "▸"} {bezahlt.length} bezahlt
           </button>
           {zeigeBezahlt && bezahlt.map((x) => (

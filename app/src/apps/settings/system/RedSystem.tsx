@@ -249,7 +249,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
 
         {/* #99 Onboarding-Legende */}
         <div className="wow-card" style={{ padding: "10px 12px", marginBottom: 12 }} data-e2e="hilfe-legende">
-          <button onClick={() => { const v = !hilfeOffen; setHilfeOffen(v); try { localStorage.setItem("redOs.systemHilfe", v ? "1" : "0"); } catch { /* egal */ } }}
+          <button aria-expanded={hilfeOffen} onClick={() => { const v = !hilfeOffen; setHilfeOffen(v); try { localStorage.setItem("redOs.systemHilfe", v ? "1" : "0"); } catch { /* egal */ } }}
             style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 13, fontWeight: 700, padding: 0 }}>
             ❔ So liest du dein System {hilfeOffen ? "▲" : "▼"}
           </button>
