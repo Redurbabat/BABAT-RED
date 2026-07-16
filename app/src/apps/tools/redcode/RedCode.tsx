@@ -397,7 +397,7 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                 <button className="wow-chip" style={agent ? { background: "rgba(245,158,11,.22)" } : undefined} onClick={() => { setAgent((a) => !a); setAnalyse(false); }}>🤖 Agent</button>
                 <button className="wow-chip" onClick={neueDatei}>＋ Neue Datei</button>
                 <button className="wow-chip" onClick={zeigePapierkorb}>🗑 Papierkorb</button>
-                <button className="wow-chip" onClick={() => ladeBaum(handle)} disabled={busy}>{busy ? "…" : "↻"}</button>
+                <button className="wow-chip" aria-label="Aktualisieren" title="Aktualisieren" onClick={() => ladeBaum(handle)} disabled={busy}>{busy ? "…" : "↻"}</button>
                 <button className="wow-chip" onClick={waehlen}>Wechseln</button>
                 <button className="wow-chip" onClick={trennen}>Trennen</button>
               </div>
@@ -425,7 +425,7 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                 style={{ flex: 1 }}
               />
               <button className="wow-btn" onClick={suchen} disabled={suchBusy || !suche.trim()}>{suchBusy ? "Sucht…" : "Suchen"}</button>
-              {treffer && <button className="wow-chip" onClick={() => setTreffer(null)}>✕</button>}
+              {treffer && <button className="wow-chip" aria-label="Schließen" title="Schließen" onClick={() => setTreffer(null)}>✕</button>}
             </div>
             {/* 🕘 500er #405: Zuletzt-geöffnet-Leiste */}
             {zuletzt.length > 0 && (
@@ -503,8 +503,8 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                       {modus === "diff" && <button className="wow-chip" onClick={() => setModus("bearbeiten")}>← Editor</button>}
                       {!inhaltBinaer && (
                         <>
-                          <button className="wow-chip" onClick={umbenennen} aria-label="Datei umbenennen">🔀</button>
-                          <button className="wow-chip" onClick={loeschen} aria-label="Datei löschen">🗑</button>
+                          <button className="wow-chip" onClick={umbenennen} aria-label="Datei umbenennen" title="Datei umbenennen">🔀</button>
+                          <button className="wow-chip" onClick={loeschen} aria-label="Datei löschen" title="Datei löschen">🗑</button>
                         </>
                       )}
                     </div>
@@ -528,6 +528,7 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                       <textarea
                         value={entwurf}
                         onChange={(e) => setEntwurf(e.target.value)}
+                        aria-label="Code-Editor"
                         spellCheck={false}
                         style={{ width: "100%", minHeight: "58vh", fontSize: 12.5, lineHeight: 1.5, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", resize: "vertical", background: "rgba(0,0,0,.25)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, padding: 10 }}
                       />
@@ -600,7 +601,7 @@ function VersionenPanel({ liste, onSchliessen, onWieder, aktuell }: { liste: Ver
       {liste.map((v) => (
         <div key={v.id} style={{ borderBottom: "1px solid rgba(255,255,255,.06)", padding: "4px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => oeffne(v)}>{offen === v.id ? "▾" : "▸"}</button>
+            <button className="wow-chip" style={{ fontSize: 11 }} aria-label="Ein-/Ausklappen" title="Ein-/Ausklappen" onClick={() => oeffne(v)}>{offen === v.id ? "▾" : "▸"}</button>
             <span style={{ fontSize: 11.5, opacity: 0.8 }}>{new Date(v.ts).toLocaleString("de-CH")}</span>
             {v.art === "geloescht" && <span style={{ fontSize: 10, opacity: 0.6 }}>🗑</span>}
             <span style={{ fontSize: 10.5, opacity: 0.5 }}>{formatMini(v.groesse)}</span>

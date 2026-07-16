@@ -100,9 +100,9 @@ export function AkkordfolgePanel({ akzent }: { akzent: string }) {
         <input value={transText} onChange={(e) => setTransText(e.target.value)} placeholder="z. B. C G Am F"
           aria-label="Akkorde eingeben" style={{ ...selStil, width: "100%", boxSizing: "border-box", marginBottom: 8 }} />
         <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setTransN((n) => n - 1)}>−½</button>
-          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setTransN((n) => n + 1)}>+½</button>
-          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setTransN(0)}>0</button>
+          <button className="wow-chip" style={{ cursor: "pointer" }} aria-label="Halbton tiefer" title="Halbton tiefer" onClick={() => setTransN((n) => n - 1)}>−½</button>
+          <button className="wow-chip" style={{ cursor: "pointer" }} aria-label="Halbton höher" title="Halbton höher" onClick={() => setTransN((n) => n + 1)}>+½</button>
+          <button className="wow-chip" style={{ cursor: "pointer" }} aria-label="Zurücksetzen" title="Zurücksetzen" onClick={() => setTransN(0)}>0</button>
           <span style={{ fontSize: 12, opacity: 0.6 }}>{transN >= 0 ? "+" : ""}{transN} Halbtöne</span>
         </div>
         <div style={{ fontSize: 16, fontWeight: 700, marginTop: 8 }} data-e2e="trans-ergebnis">{transponiereAkkordText(transText, transN)}</div>

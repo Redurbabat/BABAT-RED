@@ -73,9 +73,9 @@ export function StimmgeraetPanel({ akzent, showToast }: { akzent: string; showTo
       {basis && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontSize: 12 }}>
           <span style={{ opacity: 0.7 }}>🎸 Kapodaster:</span>
-          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setKapo((k) => Math.max(0, k - 1))}>−</button>
+          <button className="wow-chip" style={{ cursor: "pointer" }} aria-label="Kapodaster verringern" title="Kapodaster verringern" onClick={() => setKapo((k) => Math.max(0, k - 1))}>−</button>
           <b>{kapo === 0 ? "aus" : `${kapo}. Bund`}</b>
-          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setKapo((k) => Math.min(7, k + 1))}>+</button>
+          <button className="wow-chip" style={{ cursor: "pointer" }} aria-label="Kapodaster erhöhen" title="Kapodaster erhöhen" onClick={() => setKapo((k) => Math.min(7, k + 1))}>+</button>
         </div>
       )}
 

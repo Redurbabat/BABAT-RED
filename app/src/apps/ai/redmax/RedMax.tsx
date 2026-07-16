@@ -277,7 +277,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
             {leseVorlagen(db).map((v) => (
               <span key={v.id} className="wow-chip" style={{ fontSize: 11.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
                 <button onClick={() => setZiel(v.ziel)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", font: "inherit", padding: 0 }} title={v.ziel}>{v.icon} {v.name}</button>
-                {v.eigen && <button onClick={() => update(loescheVorlage(v.id))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", opacity: 0.5, padding: 0 }} title="Vorlage löschen">✕</button>}
+                {v.eigen && <button onClick={() => update(loescheVorlage(v.id))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", opacity: 0.5, padding: 0 }} title="Vorlage löschen" aria-label="Vorlage löschen">✕</button>}
               </span>
             ))}
           </div>
@@ -295,6 +295,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
           <textarea
             value={ziel}
             onChange={(e) => setZiel(e.target.value)}
+            aria-label="Ziel"
             placeholder="Ziel eingeben — z. B. Mach RED Lexis zur besten Sprachlern-App / Verbessere das gesamte Projekt"
             rows={2}
             style={{ width: "100%", resize: "vertical", background: "rgba(0,0,0,.25)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, padding: 10, fontSize: 13.5 }}
@@ -337,11 +338,11 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                       <div key={a.id} className="wow-card" style={{ padding: 6, marginBottom: 5 }}>
                         <div style={{ fontSize: 11.5, marginBottom: 4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{a.ziel}</div>
                         <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                          {sp.status !== "fertig" && sp.status !== "review" && <button className="wow-chip" style={{ fontSize: 9.5 }} title="Aufgabe starten" onClick={() => starteAusQueue(a.id, a.ziel)} disabled={busy}>▶</button>}
+                          {sp.status !== "fertig" && sp.status !== "review" && <button className="wow-chip" style={{ fontSize: 9.5 }} title="Aufgabe starten" aria-label="Aufgabe starten" onClick={() => starteAusQueue(a.id, a.ziel)} disabled={busy}>▶</button>}
                           <select value={a.status} onChange={(e) => update(setzeAufgabeStatus(a.id, e.target.value as typeof a.status))} aria-label="Status" style={{ fontSize: 9.5, background: "rgba(0,0,0,.3)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 4 }}>
                             {QUEUE_SPALTEN.map((s) => <option key={s.status} value={s.status}>{s.label}</option>)}
                           </select>
-                          <button className="wow-chip" style={{ fontSize: 9.5, marginLeft: "auto" }} title="Aufgabe entfernen" onClick={() => update(loescheAufgabe(a.id))}>✕</button>
+                          <button className="wow-chip" style={{ fontSize: 9.5, marginLeft: "auto" }} title="Aufgabe entfernen" aria-label="Aufgabe entfernen" onClick={() => update(loescheAufgabe(a.id))}>✕</button>
                         </div>
                       </div>
                     ))}
@@ -495,7 +496,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                           <button className="wow-btn" onClick={gitPR} disabled={gitBusy}>{gitBusy ? "Erstellt PR…" : "🔀 Branch/Commit/PR erstellen"}</button>
                           <span style={{ fontSize: 10.5, opacity: 0.55 }}>echt über die GitHub-API · {gitConfig(db).owner}/{gitConfig(db).repo} · nur nach Bestätigung</span>
-                          <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setGitForm((v) => !v)}>⚙</button>
+                          <button className="wow-chip" style={{ fontSize: 10.5 }} aria-label="Einstellungen" title="Einstellungen" onClick={() => setGitForm((v) => !v)}>⚙</button>
                         </div>
                       ) : (
                         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -530,7 +531,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                 <span style={{ fontSize: 12.5, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.ziel}</span>
                 <span className="wow-chip" style={{ fontSize: 10 }}>{statusLabel(r)}</span>
                 <span style={{ fontSize: 10.5, opacity: 0.5 }}>{new Date(r.zeit).toLocaleDateString("de-CH")}</span>
-                <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => update(loescheRun(r.id))}>✕</button>
+                <button className="wow-chip" style={{ fontSize: 10 }} aria-label="Löschen" title="Löschen" onClick={() => update(loescheRun(r.id))}>✕</button>
               </div>
             ))}
           </div>

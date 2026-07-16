@@ -55,7 +55,7 @@ export function RedPrompts({ showToast }: { showToast: (m: string) => void }) {
         {form && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 14, display: "flex", flexDirection: "column", gap: 8 }}>
             <input placeholder="Titel *" value={form.titel} onChange={(e) => setForm({ ...form, titel: e.target.value })} />
-            <textarea placeholder="Prompt-Text *" rows={5} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} />
+            <textarea placeholder="Prompt-Text *" aria-label="Prompt-Text" rows={5} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} />
             <input placeholder="Tags (Komma-getrennt)" value={form.tagsRoh} onChange={(e) => setForm({ ...form, tagsRoh: e.target.value })} />
             <div style={{ display: "flex", gap: 8 }}>
               <button className="wow-btn" onClick={speichern}>💾 Speichern</button>
@@ -83,9 +83,9 @@ export function RedPrompts({ showToast }: { showToast: (m: string) => void }) {
                   <div style={{ display: "flex", gap: 6 }}>
                     <button className="wow-btn" data-e2e="prompt-kopieren"
                       onClick={() => { update(zaehlePromptNutzung(p.id)); void kopieren(p.text); }}>📋 Kopieren</button>
-                    <button className="wow-btn" onClick={() => update(aktualisierePrompt(p.id, { favorit: !p.favorit }))}>{p.favorit ? "☆" : "⭐"}</button>
-                    <button className="wow-btn" onClick={() => { setEditId(p.id); setForm({ titel: p.titel, text: p.text, tagsRoh: p.tags.join(", ") }); }}>✏️</button>
-                    <button className="wow-btn" onClick={() => { if (confirm(`„${p.titel}" löschen?`)) { update(loeschePrompt(p.id)); showToast("Gelöscht"); } }}>🗑</button>
+                    <button className="wow-btn" aria-label="Favorit" title="Favorit" onClick={() => update(aktualisierePrompt(p.id, { favorit: !p.favorit }))}>{p.favorit ? "☆" : "⭐"}</button>
+                    <button className="wow-btn" aria-label="Bearbeiten" title="Bearbeiten" onClick={() => { setEditId(p.id); setForm({ titel: p.titel, text: p.text, tagsRoh: p.tags.join(", ") }); }}>✏️</button>
+                    <button className="wow-btn" aria-label="Löschen" title="Löschen" onClick={() => { if (confirm(`„${p.titel}" löschen?`)) { update(loeschePrompt(p.id)); showToast("Gelöscht"); } }}>🗑</button>
                   </div>
                 </div>
                 <div style={{ fontSize: 12, opacity: 0.7, marginTop: 6, whiteSpace: "pre-wrap", maxHeight: 72, overflow: "hidden" }}>{p.text}</div>
