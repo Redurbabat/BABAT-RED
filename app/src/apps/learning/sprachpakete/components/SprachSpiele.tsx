@@ -200,7 +200,7 @@ function NiveauTest({ woerter, akzent }: { woerter: PaketWort[]; akzent: string 
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6, marginBottom: 4 }}>
         <span>Frage {i + 1} / {fragen.length}</span><span>{cefrs[i]}</span>
       </div>
-      <div style={{ height: 4, borderRadius: 2, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginBottom: 10 }}>
+      <div role="progressbar" aria-valuenow={Math.round((i / fragen.length) * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Quiz-Fortschritt" style={{ height: 4, borderRadius: 2, background: "rgba(255,255,255,0.08)", overflow: "hidden", marginBottom: 10 }}>
         <div style={{ width: `${(i / fragen.length) * 100}%`, height: "100%", background: akzent }} />
       </div>
       <div style={{ textAlign: "center", fontSize: 26, fontWeight: 800, marginBottom: 12 }}>{f.prompt}</div>

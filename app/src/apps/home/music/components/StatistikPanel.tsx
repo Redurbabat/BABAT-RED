@@ -63,7 +63,7 @@ export function StatistikPanel({ akzent, showToast }: { akzent: string; showToas
           </div>
           {ziel > 0 && (
             <div style={{ marginTop: 8 }} data-e2e="ziel-fortschritt">
-              <div style={{ height: 8, borderRadius: 4, background: "rgba(255,255,255,.08)", overflow: "hidden" }}>
+              <div role="progressbar" aria-valuenow={Math.round(Math.min(100, (heute / ziel) * 100))} aria-valuemin={0} aria-valuemax={100} aria-label="Tagesziel" style={{ height: 8, borderRadius: 4, background: "rgba(255,255,255,.08)", overflow: "hidden" }}>
                 <div style={{ height: "100%", width: `${Math.min(100, (heute / ziel) * 100)}%`, background: akzent, transition: "width .3s" }} />
               </div>
               <div style={{ fontSize: 10.5, opacity: 0.6, marginTop: 3 }}>

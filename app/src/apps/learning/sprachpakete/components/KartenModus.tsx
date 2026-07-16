@@ -74,7 +74,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
     <div className="wow-card" style={{ padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
         <span style={{ fontSize: 12, opacity: 0.6 }}>Karte {(idx % gemischt.length) + 1} / {gemischt.length} · ✓ {gelernt} gelernt{schwer > 0 ? ` · ✗ ${schwer} schwer` : ""}</span>
-        <div style={{ flex: 1, minWidth: 60, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.08)", overflow: "hidden", maxWidth: 120 }}>
+        <div role="progressbar" aria-valuenow={Math.round(Math.min(100, (gelernt / Math.max(1, woerter.length)) * 100))} aria-valuemin={0} aria-valuemax={100} aria-label="Gelernt" style={{ flex: 1, minWidth: 60, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.08)", overflow: "hidden", maxWidth: 120 }}>
           <div style={{ width: `${Math.min(100, (gelernt / Math.max(1, woerter.length)) * 100)}%`, height: "100%", background: akzent }} />
         </div>
         <div style={{ display: "flex", gap: 6 }}>
@@ -90,7 +90,7 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
         <span style={{ fontSize: 11, opacity: 0.6, whiteSpace: "nowrap" }}>🎯 Heute {heute}/{ziel}</span>
         {lernStreak(lernVerlauf()) > 0 && <span style={{ fontSize: 11, whiteSpace: "nowrap" }} title="Tage in Folge gelernt">🔥 {lernStreak(lernVerlauf())}</span>}
         {sitzung.gesehen > 0 && <span style={{ fontSize: 11, opacity: 0.55, whiteSpace: "nowrap", marginLeft: "auto" }} title="Diese Sitzung">Sitzung: {sitzung.gesehen} gesehen · {sitzung.gelernt} ✓</span>}
-        <div style={{ flex: 1, height: 5, borderRadius: 3, background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
+        <div role="progressbar" aria-valuenow={Math.round(Math.min(100, (heute / ziel) * 100))} aria-valuemin={0} aria-valuemax={100} aria-label="Tagesziel" style={{ flex: 1, height: 5, borderRadius: 3, background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
           <div style={{ width: `${Math.min(100, (heute / ziel) * 100)}%`, height: "100%", background: heute >= ziel ? "#22c55e" : akzent, transition: "width 200ms" }} />
         </div>
         {heute >= ziel && <span style={{ fontSize: 11, color: "#22c55e" }}>✓ erreicht</span>}

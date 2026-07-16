@@ -1059,6 +1059,27 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Edit-Sweeps explizit „selbst editieren, keine Sub-Agenten" vorgeben und
   domänen-getrennt partitionieren (kein Datei-Konflikt), Zwischenstände laufend
   committen. Farb-Migration weiterhin bewusst NICHT (Ansicht bleibt).
+  **Runden 3–15 (Nutzer „weiter ohne pause", mehrfach):** die A11y-Fläche
+  systematisch bis zur Sättigung ausgebaut, alles additiv/ansichtserhaltend,
+  jeder Batch tsc+oxlint=0 + E2E-Smoke 48 Tabs grün, SW-Cache v3→v15.
+  R3: `<th scope="col">` (15 Tabellen), `role=progressbar`+aria-valuenow (Start),
+  `autoComplete` (Name/E-Mail). R4: Canvas-Grafiken `role=img`/`aria-hidden`
+  (Daten vs. Deko). R5–6: weitere `role=progressbar` (null-sicher, Math.round).
+  R7–8: Modal-Dialog-Semantik + **Fokus-Falle (useFocusTrap) + Esc** (geteiltes
+  `shared/ui`-Modal, RED-Code, Rezept-Detail; Esc-Schließen live per Playwright
+  verifiziert). R9: `aria-expanded` an Chevron-Togglern. R10: `aria-label` an
+  eigenständigen Suchfeldern. R11: `role=status` an dynamischen Suchzählern/
+  Leerzuständen. R12–13: `aria-expanded`/`aria-pressed` an Panel-/Toggle-Buttons
+  (inkl. Passwort-Anzeige). **R14: ~158 Formularfelder** bekamen ein
+  programmatisches `aria-label` (statt nur Placeholder) — zwei domänen-getrennte
+  Sweep-Agenten (Set A 117 / Set B 41); Duplikat-`aria-label` (AtlasGlobus)
+  bereinigt. R15: totes `app/src/app/RedBoot.tsx` entfernt (0 Importe) +
+  restliche Ziel-Fortschrittsbalken. **Live:** PR #407 (Nutzer) + #408 (Nachzug)
+  gemergt → `main` deployt via Vercel. ⚠️ Lehre: general-purpose-Sweep-Agenten
+  können (a) still Sub-Agenten spawnen — explizit „selbst editieren, keine
+  Sub-Agenten" vorgeben; (b) bei mehrzeiligen `<input>` ein zweites `aria-label`
+  auf der Folgezeile übersehen → TS17001-Duplikate, danach `tsc` prüfen.
+  Off-Palette-Farbmigration bleibt bewusst offen (ändert die Ansicht).
 
 ## graphify
 
