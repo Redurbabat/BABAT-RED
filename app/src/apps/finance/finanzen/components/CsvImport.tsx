@@ -101,7 +101,7 @@ export function CsvImport({ showToast }: { showToast: ReturnType<typeof useToast
               <div style={{ maxHeight: 260, overflowY: "auto", border: "1px solid var(--border-c)", borderRadius: 8 }}>
                 <table>
                   <thead>
-                    <tr><th>Datum</th><th>Typ</th><th>Betrag</th><th>Notiz</th><th>Kategorie</th></tr>
+                    <tr><th scope="col">Datum</th><th scope="col">Typ</th><th scope="col">Betrag</th><th scope="col">Notiz</th><th scope="col">Kategorie</th></tr>
                   </thead>
                   <tbody>
                     {vorschau.slice(0, 200).map((z, i) => (

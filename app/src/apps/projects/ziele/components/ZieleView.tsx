@@ -170,7 +170,7 @@ function ZielCard({
         <span>Fortschritt</span>
         <span style={{ fontWeight: 700 }}>{pctVal}%</span>
       </div>
-      <div style={{ background: "#e5e4e7", borderRadius: 99, height: 10 }}>
+      <div role="progressbar" aria-valuenow={pctVal} aria-valuemin={0} aria-valuemax={100} aria-label="Ziel-Fortschritt" style={{ background: "#e5e4e7", borderRadius: 99, height: 10 }}>
         <div style={{ background: pctVal >= 100 ? "#22c55e" : "#962fbf", width: `${pctVal}%`, height: 10, borderRadius: 99 }} />
       </div>
       {(z.milestones ?? []).length > 0 && (

@@ -100,7 +100,7 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
             <label className="wow-field"><span>Emoji / Avatar</span>
               <input value={emoji} maxLength={4} onChange={(e) => setEmoji(e.target.value)} style={{ width: 90 }} /></label>
             <label className="wow-field"><span>E-Mail</span>
-              <input type="email" value={email} placeholder="deine@email.ch" onChange={(e) => setEmail(e.target.value)} /></label>
+              <input type="email" value={email} placeholder="deine@email.ch" autoComplete="email" onChange={(e) => setEmail(e.target.value)} /></label>
             <button className="wow-btn primary" style={{ justifySelf: "start" }}
               onClick={() => { update(saveProfil(name, emoji, email)); setEditProfil(false); showToast("✅ Profil gespeichert!"); }}>
               💾 Speichern

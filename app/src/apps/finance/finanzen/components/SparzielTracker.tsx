@@ -76,7 +76,7 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
                 {faellig && <strong style={{ color: "#e8b339", marginLeft: 6 }}>⏰ Rate für diesen Monat offen</strong>}
               </div>
             )}
-            <div style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>
+            <div role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Sparziel-Fortschritt" style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>
               <div
                 style={{
                   background: pct >= 100 ? "#22c55e" : "#962fbf",

@@ -53,7 +53,7 @@ export function RedErfolge({ onNavigate }: {
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 2 }}>
                   <span>{t.ico} {t.label}</span><span style={{ opacity: 0.7 }}>{t.wert}</span>
                 </div>
-                <div style={{ height: 6, borderRadius: 999, background: "var(--panel-2)", overflow: "hidden" }}>
+                <div role="progressbar" aria-valuenow={t.wert ?? 0} aria-valuemin={0} aria-valuemax={100} aria-label={t.label} style={{ height: 6, borderRadius: 999, background: "var(--panel-2)", overflow: "hidden" }}>
                   <div style={{ height: "100%", width: `${t.wert}%`, background: AKZENT }} />
                 </div>
               </div>
@@ -77,7 +77,7 @@ export function RedErfolge({ onNavigate }: {
                     <span style={{ fontSize: 20 }}>{b.ico}</span>
                     <span style={{ flex: 1 }}>
                       <strong>Noch {b.ziel - b.ist}</strong> bis „{b.titel}"
-                      <span style={{ display: "block", height: 5, borderRadius: 999, background: "var(--panel-2)", marginTop: 4, overflow: "hidden" }}>
+                      <span role="progressbar" aria-valuenow={Math.min(99, Math.round((b.ist / b.ziel) * 100))} aria-valuemin={0} aria-valuemax={100} aria-label={b.titel} style={{ display: "block", height: 5, borderRadius: 999, background: "var(--panel-2)", marginTop: 4, overflow: "hidden" }}>
                         <span style={{ display: "block", height: "100%", width: `${Math.min(99, Math.round((b.ist / b.ziel) * 100))}%`, background: AKZENT }} />
                       </span>
                     </span>

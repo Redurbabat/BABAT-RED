@@ -256,7 +256,7 @@ function VaultUnlocked({
           )}
           <table>
             <thead>
-              <tr><th>Dienst</th><th>Benutzer</th><th>Passwort</th><th></th></tr>
+              <tr><th scope="col">Dienst</th><th scope="col">Benutzer</th><th scope="col">Passwort</th><th scope="col"></th></tr>
             </thead>
             <tbody>
               {eintraege.map((p) => (

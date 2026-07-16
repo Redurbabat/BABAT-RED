@@ -82,7 +82,7 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
                     {" · "}Rate {formatCHF(rate)}/Monat{" · "}{k.zinssatzProzent}% Zins
                     {" · "}Zinskosten gesamt {formatCHF(gesamtzinsen(k))}
                   </div>
-                  <div style={{ background: "#e5e4e7", borderRadius: 99, height: 8, marginBottom: 6 }}>
+                  <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Kredit abbezahlt" style={{ background: "#e5e4e7", borderRadius: 99, height: 8, marginBottom: 6 }}>
                     <div style={{ background: pct >= 100 ? "#22c55e" : "#962fbf", width: `${pct}%`, height: 8, borderRadius: 99 }} />
                   </div>
                   <div style={{ fontSize: 11, color: "var(--muted-c)" }}>
@@ -95,7 +95,7 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
                     <div style={{ maxHeight: 220, overflowY: "auto", border: "1px solid var(--border-c)", borderRadius: 8, marginTop: 6 }}>
                       <table style={{ width: "100%", fontSize: 12 }}>
                         <thead>
-                          <tr><th>Monat</th><th>Zins</th><th>Tilgung</th><th>Rate</th><th>Restschuld</th></tr>
+                          <tr><th scope="col">Monat</th><th scope="col">Zins</th><th scope="col">Tilgung</th><th scope="col">Rate</th><th scope="col">Restschuld</th></tr>
                         </thead>
                         <tbody>
                           {plan.map((z) => (

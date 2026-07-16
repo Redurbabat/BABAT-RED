@@ -374,7 +374,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                   <div key={ti} style={{ overflowX: "auto", marginTop: 10 }}>
                     {tab.title && <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.7, marginBottom: 4 }}>{tab.title}</div>}
                     <table style={{ fontSize: 12.5, borderCollapse: "collapse", width: "100%" }}>
-                      <thead><tr>{tab.header.map((h, hi) => <th key={hi} style={thStil}>{h}</th>)}</tr></thead>
+                      <thead><tr>{tab.header.map((h, hi) => <th key={hi} scope="col" style={thStil}>{h}</th>)}</tr></thead>
                       <tbody>{tab.rows.map((r, ri) => <tr key={ri}>{r.map((c, ci) => <td key={ci} style={tdStil}>{c}</td>)}</tr>)}</tbody>
                     </table>
                   </div>

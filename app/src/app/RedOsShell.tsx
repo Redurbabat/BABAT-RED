@@ -567,7 +567,7 @@ function ProfilePopover({
       </label>
       <label>
         Name
-        <input value={draftName} onChange={(event) => setDraftName(event.target.value)} />
+        <input value={draftName} autoComplete="name" onChange={(event) => setDraftName(event.target.value)} />
       </label>
       <label>
         Rolle / Ziel
@@ -575,7 +575,7 @@ function ProfilePopover({
       </label>
       <label>
         E-Mail
-        <input type="email" value={draftEmail} onChange={(event) => setDraftEmail(event.target.value)} />
+        <input type="email" value={draftEmail} autoComplete="email" onChange={(event) => setDraftEmail(event.target.value)} />
       </label>
       <div className="red-profile-actions">
         <button onClick={() => onSave(draftName, draftEmoji, draftEmail, role)}>Speichern</button>

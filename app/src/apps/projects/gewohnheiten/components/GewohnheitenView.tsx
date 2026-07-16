@@ -97,7 +97,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
           </strong>
           <span>{pct}%</span>
         </div>
-        <div style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>
+        <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Gewohnheiten-Fortschritt" style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>
           <div style={{ background: "#962fbf", width: `${pct}%`, height: 8, borderRadius: 99 }} />
         </div>
         {pct === 100 && gwh.length > 0 && (
