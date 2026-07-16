@@ -58,16 +58,16 @@ export function KontakteView({ showToast }: KontakteViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>＋ Kontakt hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
-          <input placeholder="Emoji" value={ico} onChange={(e) => setIco(e.target.value)} style={{ maxWidth: 70 }} />
+          <input placeholder="Name" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input placeholder="Emoji" aria-label="Emoji" value={ico} onChange={(e) => setIco(e.target.value)} style={{ maxWidth: 70 }} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input placeholder="Telefon" value={tel} onChange={(e) => setTel(e.target.value)} />
-          <input placeholder="E-Mail" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input placeholder="Telefon" aria-label="Telefon" value={tel} onChange={(e) => setTel(e.target.value)} />
+          <input placeholder="E-Mail" aria-label="E-Mail" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="date" placeholder="Geburtstag" value={geb} onChange={(e) => setGeb(e.target.value)} aria-label="Geburtstag" />
-          <input placeholder="Gruppe" value={gruppe} onChange={(e) => setGruppe(e.target.value)} />
+          <input placeholder="Gruppe" aria-label="Gruppe" value={gruppe} onChange={(e) => setGruppe(e.target.value)} />
         </div>
         <textarea
           aria-label="Notiz"

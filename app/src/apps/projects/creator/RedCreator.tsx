@@ -33,7 +33,7 @@ export function RedCreator({ showToast }: { showToast: (m: string) => void }) {
         </div>
 
         <div className="wow-card" style={{ padding: 12, marginBottom: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Neue Content-Idee …" value={titel} onChange={(e) => setTitel(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+          <input placeholder="Neue Content-Idee …" aria-label="Neue Content-Idee" value={titel} onChange={(e) => setTitel(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
           <select value={plattform} onChange={(e) => setPlattform(e.target.value)} aria-label="Plattform">
             {PLATTFORMEN.map((pf) => <option key={pf}>{pf}</option>)}
           </select>

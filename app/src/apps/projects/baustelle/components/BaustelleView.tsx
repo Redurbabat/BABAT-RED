@@ -177,12 +177,12 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="time" value={start} onChange={(e) => setStart(e.target.value)} placeholder="Start" aria-label="Startzeit" />
           <input type="time" value={ende} onChange={(e) => setEnde(e.target.value)} placeholder="Ende" aria-label="Endzeit" />
-          <input type="number" placeholder="Pause (Min)" value={pause} onChange={(e) => setPause(e.target.value)} />
+          <input type="number" placeholder="Pause (Min)" aria-label="Pause in Minuten" value={pause} onChange={(e) => setPause(e.target.value)} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" step="0.1" placeholder="Kilometer" value={km} onChange={(e) => setKm(e.target.value)} />
-          <input type="number" step="0.01" placeholder="Spesen (€)" value={spesen} onChange={(e) => setSpesen(e.target.value)} />
-          <input placeholder="Wetter" value={wetter} onChange={(e) => setWetter(e.target.value)} />
+          <input type="number" step="0.1" placeholder="Kilometer" aria-label="Kilometer" value={km} onChange={(e) => setKm(e.target.value)} />
+          <input type="number" step="0.01" placeholder="Spesen (€)" aria-label="Spesen" value={spesen} onChange={(e) => setSpesen(e.target.value)} />
+          <input placeholder="Wetter" aria-label="Wetter" value={wetter} onChange={(e) => setWetter(e.target.value)} />
         </div>
         <textarea
           aria-label="Tätigkeit"
@@ -204,7 +204,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
           </div>
         ))}
         <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-          <input placeholder="Neue Baustelle" value={newSite} onChange={(e) => setNewSite(e.target.value)} />
+          <input placeholder="Neue Baustelle" aria-label="Neue Baustelle" value={newSite} onChange={(e) => setNewSite(e.target.value)} />
           <button onClick={handleAddSite} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
         </div>
       </div>

@@ -467,7 +467,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
         </div>
         {profilOffen && (
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-            <input value={profilName} onChange={(e) => setProfilName(e.target.value)} placeholder="Profil-Name (z. B. Reise)"
+            <input value={profilName} onChange={(e) => setProfilName(e.target.value)} placeholder="Profil-Name (z. B. Reise)" aria-label="Profil-Name"
               style={feldStil} />
             <button className="wow-btn primary" onClick={() => {
               const p = speichereAktuelles(profilName || "Mein Setup", "⭐", db);

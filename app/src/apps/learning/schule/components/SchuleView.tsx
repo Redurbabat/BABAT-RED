@@ -121,8 +121,8 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Semester</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Semestername" value={semName} onChange={(e) => setSemName(e.target.value)} />
-          <input placeholder="Klasse" value={semKlasse} onChange={(e) => setSemKlasse(e.target.value)} />
+          <input placeholder="Semestername" aria-label="Semestername" value={semName} onChange={(e) => setSemName(e.target.value)} />
+          <input placeholder="Klasse" aria-label="Klasse" value={semKlasse} onChange={(e) => setSemKlasse(e.target.value)} />
           <button onClick={handleAddSemester}>＋ Semester</button>
         </div>
         {db.semester.length === 0 && <p>Noch keine Semester.</p>}
@@ -136,7 +136,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Fach hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Fachname" value={name} onChange={(e) => setName(e.target.value)} />
+          <input placeholder="Fachname" aria-label="Fachname" value={name} onChange={(e) => setName(e.target.value)} />
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
           <select value={icon} onChange={(e) => setIcon(e.target.value)} aria-label="Fach-Icon" data-e2e="fach-icon-wahl">
             <option value="">Ohne Icon</option>
@@ -271,9 +271,9 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h4 style={{ marginTop: 0 }}>Note eintragen</h4>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input type="number" step="0.1" placeholder="Note" value={wert} onChange={(e) => setWert(e.target.value)} style={{ width: 80 }} />
-          <input type="number" step="0.1" placeholder="Gewichtung" value={gewichtung} onChange={(e) => setGewichtung(e.target.value)} style={{ width: 100 }} />
-          <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
+          <input type="number" step="0.1" placeholder="Note" aria-label="Note" value={wert} onChange={(e) => setWert(e.target.value)} style={{ width: 80 }} />
+          <input type="number" step="0.1" placeholder="Gewichtung" aria-label="Gewichtung" value={gewichtung} onChange={(e) => setGewichtung(e.target.value)} style={{ width: 100 }} />
+          <input placeholder="Titel" aria-label="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
           <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Datum" />
           <button onClick={handleAddNote}>＋ Eintragen</button>
         </div>
@@ -292,8 +292,8 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h4 style={{ marginTop: 0 }}>🎯 Wunschnoten-Rechner</h4>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" step="0.1" placeholder="Wunschnote" value={wunsch} onChange={(e) => { setWunsch(e.target.value); update(updateWunsch(fach.id, e.target.value)); }} style={{ width: 100 }} />
-          <input type="number" step="0.1" placeholder="Gewichtung nächste Note" value={nextWeight} onChange={(e) => setNextWeight(e.target.value)} style={{ width: 160 }} />
+          <input type="number" step="0.1" placeholder="Wunschnote" aria-label="Wunschnote" value={wunsch} onChange={(e) => { setWunsch(e.target.value); update(updateWunsch(fach.id, e.target.value)); }} style={{ width: 100 }} />
+          <input type="number" step="0.1" placeholder="Gewichtung nächste Note" aria-label="Gewichtung nächste Note" value={nextWeight} onChange={(e) => setNextWeight(e.target.value)} style={{ width: 160 }} />
         </div>
         {wunsch && <div>{wunschText(fach, parseFloat(wunsch), parseFloat(nextWeight) || 1)}</div>}
       </div>
@@ -301,8 +301,8 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h4 style={{ marginTop: 0 }}>📜 Zeugnis-Ziel</h4>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" step="0.1" placeholder="Zeugnisziel" value={zielText} onChange={(e) => setZielText(e.target.value)} style={{ width: 100 }} />
-          <input type="number" placeholder="Anzahl Noten" value={zielAnzahl} onChange={(e) => setZielAnzahl(e.target.value)} style={{ width: 120 }} />
+          <input type="number" step="0.1" placeholder="Zeugnisziel" aria-label="Zeugnisziel" value={zielText} onChange={(e) => setZielText(e.target.value)} style={{ width: 100 }} />
+          <input type="number" placeholder="Anzahl Noten" aria-label="Anzahl Noten" value={zielAnzahl} onChange={(e) => setZielAnzahl(e.target.value)} style={{ width: 120 }} />
           <button onClick={() => update(updateZeugnis(fach.id, zielText, parseInt(zielAnzahl) || 3))}>Speichern</button>
         </div>
         {fach.zeugnisziel && <div>{zeugnisText(fach)}</div>}
@@ -366,9 +366,9 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
               </option>
             ))}
           </select>
-          <input placeholder="Fach" value={name} onChange={(e) => setName(e.target.value)} />
-          <input placeholder="Raum" value={raum} onChange={(e) => setRaum(e.target.value)} />
-          <input placeholder="Lehrer" value={lehrer} onChange={(e) => setLehrer(e.target.value)} />
+          <input placeholder="Fach" aria-label="Fach" value={name} onChange={(e) => setName(e.target.value)} />
+          <input placeholder="Raum" aria-label="Raum" value={raum} onChange={(e) => setRaum(e.target.value)} />
+          <input placeholder="Lehrer" aria-label="Lehrer" value={lehrer} onChange={(e) => setLehrer(e.target.value)} />
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
           <button onClick={handleAdd}>＋ Eintragen</button>
         </div>
@@ -434,7 +434,7 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Hausaufgabe hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
+          <input placeholder="Titel" aria-label="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
           <select value={fachId} onChange={(e) => setFachId(e.target.value)} aria-label="Fach">
             <option value="">Kein Fach</option>
             {db.faecher.map((f) => (
@@ -508,7 +508,7 @@ function Todos({ showToast }: { showToast: SchuleViewProps["showToast"] }) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>To-Do hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Text" value={text} onChange={(e) => setText(e.target.value)} />
+          <input placeholder="Text" aria-label="Text" value={text} onChange={(e) => setText(e.target.value)} />
           <select value={prio} onChange={(e) => setPrio(e.target.value as typeof prio)} aria-label="Priorität">
             <option value="hoch">Hoch</option>
             <option value="mittel">Mittel</option>
@@ -605,9 +605,9 @@ function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToas
               </option>
             ))}
           </select>
-          <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
+          <input placeholder="Titel" aria-label="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Datum" />
-          <input type="number" step="0.1" placeholder="Gewichtung" value={gew} onChange={(e) => setGew(e.target.value)} style={{ width: 100 }} />
+          <input type="number" step="0.1" placeholder="Gewichtung" aria-label="Gewichtung" value={gew} onChange={(e) => setGew(e.target.value)} style={{ width: 100 }} />
           <button onClick={handleAdd}>＋ Hinzufügen</button>
         </div>
       </div>

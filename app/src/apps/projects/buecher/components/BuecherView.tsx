@@ -92,14 +92,14 @@ export function BuecherView({ showToast }: BuecherViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>＋ Buch hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
-          <input placeholder="Autor" value={autor} onChange={(e) => setAutor(e.target.value)} />
+          <input placeholder="Titel" aria-label="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
+          <input placeholder="Autor" aria-label="Autor" value={autor} onChange={(e) => setAutor(e.target.value)} />
           <select value={status} onChange={(e) => setStatus(e.target.value as Buch["status"])} aria-label="Status">
             <option value="liste">📋 Leseliste</option>
             <option value="lesen">📖 Lese gerade</option>
             <option value="gelesen">✅ Gelesen</option>
           </select>
-          <input type="number" placeholder="Seiten" value={seiten} onChange={(e) => setSeiten(e.target.value)} style={{ maxWidth: 90 }} />
+          <input type="number" placeholder="Seiten" aria-label="Seiten" value={seiten} onChange={(e) => setSeiten(e.target.value)} style={{ maxWidth: 90 }} />
           <select value={bew} onChange={(e) => setBew(e.target.value)} aria-label="Bewertung" style={{ maxWidth: 110 }}>
             <option value="0">–</option>
             <option value="5">⭐⭐⭐⭐⭐</option>

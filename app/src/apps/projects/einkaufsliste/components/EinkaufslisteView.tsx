@@ -71,12 +71,13 @@ export function EinkaufslisteView({ showToast }: EinkaufslisteViewProps) {
         <div style={{ display: "flex", gap: 8 }}>
           <input
             placeholder="z.B. Milch, Brot…"
+            aria-label="Artikel"
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
           />
-          <input placeholder="Menge (optional)" value={menge} onChange={(e) => setMenge(e.target.value)} style={{ maxWidth: 120 }} />
-          <input placeholder="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 130 }} />
+          <input placeholder="Menge (optional)" aria-label="Menge" value={menge} onChange={(e) => setMenge(e.target.value)} style={{ maxWidth: 120 }} />
+          <input placeholder="Kategorie" aria-label="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 130 }} />
           <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
         </div>
       </div>

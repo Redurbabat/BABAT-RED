@@ -155,11 +155,12 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
         <div style={{ display: "flex", gap: 8 }}>
           <input
             placeholder="z.B. Sport, Wasser trinken"
+            aria-label="Gewohnheit"
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
           />
-          <input placeholder="🏃" maxLength={4} value={ico} onChange={(e) => setIco(e.target.value)} style={{ maxWidth: 60 }} />
+          <input placeholder="🏃" aria-label="Emoji" maxLength={4} value={ico} onChange={(e) => setIco(e.target.value)} style={{ maxWidth: 60 }} />
           <button onClick={handleAdd}>＋ Hinzufügen</button>
         </div>
         {/* 500er #352: aktive Wochentage — alle an = tägliche Gewohnheit */}

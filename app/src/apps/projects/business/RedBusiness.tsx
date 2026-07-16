@@ -69,14 +69,14 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
 
         {form && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 8 }}>
-            <input placeholder="Name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            <input placeholder="Firma" value={form.firma} onChange={(e) => setForm({ ...form, firma: e.target.value })} />
-            <input placeholder="E-Mail" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            <input placeholder="Telefon" value={form.tel} onChange={(e) => setForm({ ...form, tel: e.target.value })} />
+            <input placeholder="Name *" aria-label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <input placeholder="Firma" aria-label="Firma" value={form.firma} onChange={(e) => setForm({ ...form, firma: e.target.value })} />
+            <input placeholder="E-Mail" aria-label="E-Mail" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <input placeholder="Telefon" aria-label="Telefon" value={form.tel} onChange={(e) => setForm({ ...form, tel: e.target.value })} />
             <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Kunde["status"] })} aria-label="Status">
               {KUNDE_STATUS.map((st) => <option key={st} value={st}>{STATUS_LABEL[st]}</option>)}
             </select>
-            <input placeholder="Notiz" value={form.notiz} onChange={(e) => setForm({ ...form, notiz: e.target.value })} />
+            <input placeholder="Notiz" aria-label="Notiz" value={form.notiz} onChange={(e) => setForm({ ...form, notiz: e.target.value })} />
             <div style={{ display: "flex", gap: 8 }}>
               <button className="wow-btn" onClick={speichern}>💾 Speichern</button>
               <button className="wow-btn" onClick={() => { setForm(null); setEditId(null); }}>Abbrechen</button>
@@ -122,8 +122,8 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
                       </div>
                     ))}
                     <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-                      <input placeholder="Angebot …" value={angTitel} onChange={(e) => setAngTitel(e.target.value)} style={{ flex: 1 }} />
-                      <input type="number" placeholder="CHF" value={angBetrag} onChange={(e) => setAngBetrag(e.target.value)} style={{ width: 90 }} />
+                      <input placeholder="Angebot …" aria-label="Angebot" value={angTitel} onChange={(e) => setAngTitel(e.target.value)} style={{ flex: 1 }} />
+                      <input type="number" placeholder="CHF" aria-label="Betrag" value={angBetrag} onChange={(e) => setAngBetrag(e.target.value)} style={{ width: 90 }} />
                       <button className="wow-btn" onClick={() => {
                         if (angTitel.trim() && Number(angBetrag)) { update(fuegeAngebotHinzu(k.id, angTitel, Number(angBetrag))); setAngTitel(""); setAngBetrag(""); }
                       }} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
