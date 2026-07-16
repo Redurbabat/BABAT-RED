@@ -10,7 +10,7 @@ import { ros, leseRedOs } from "../../brain/wissen/services/WissenService";
 export interface Palette { accent: string; accent2: string; accent3: string }
 
 export const PALETTEN: { id: string; name: string; p: Palette }[] = [
-  { id: "rot", name: "RED (Standard)", p: { accent: "#d62976", accent2: "#962fbf", accent3: "#4f5bd5" } },
+  { id: "rot", name: "RED (Standard)", p: { accent: "#c9a76a", accent2: "#8d6c3c", accent3: "#e2c892" } },
   { id: "ozean", name: "Ozean", p: { accent: "#22d3ee", accent2: "#3b82f6", accent3: "#6366f1" } },
   { id: "wald", name: "Wald", p: { accent: "#34d399", accent2: "#10b981", accent3: "#059669" } },
   { id: "sonne", name: "Sonne", p: { accent: "#f59e0b", accent2: "#f97316", accent3: "#ef4444" } },
