@@ -141,7 +141,7 @@ export function RedWeltkarte({ showToast }: {
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button onClick={vollbild} className="wow-btn" style={btnStil}>⛶ Vollbild</button>
-          <a href={basis} target="_blank" rel="noopener" className="wow-btn" style={{ ...btnStil, textDecoration: "none" }}>
+          <a href={basis} target="_blank" rel="noopener noreferrer" className="wow-btn" style={{ ...btnStil, textDecoration: "none" }}>
             ↗ Neuer Tab
           </a>
         </div>
@@ -307,7 +307,7 @@ export function RedWeltkarte({ showToast }: {
               </div>
               <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
                 <button onClick={nochmal} className="wow-btn" style={btnStil}>↻ Erneut versuchen</button>
-                <a href={basis} target="_blank" rel="noopener" className="wow-btn" style={{ ...btnStil, textDecoration: "none" }}>
+                <a href={basis} target="_blank" rel="noopener noreferrer" className="wow-btn" style={{ ...btnStil, textDecoration: "none" }}>
                   ↗ Neuer Tab
                 </a>
               </div>

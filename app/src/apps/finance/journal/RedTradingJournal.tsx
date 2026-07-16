@@ -31,7 +31,7 @@ export function RedTradingJournal({ showToast }: { showToast: (m: string) => voi
         {form && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
             <input placeholder="Symbol * (z. B. BTC)" value={form.symbol} onChange={(e) => setForm({ ...form, symbol: e.target.value.toUpperCase() })} />
-            <select value={form.richtung} onChange={(e) => setForm({ ...form, richtung: e.target.value as "long" | "short" })}>
+            <select value={form.richtung} onChange={(e) => setForm({ ...form, richtung: e.target.value as "long" | "short" })} aria-label="Richtung (Long oder Short)">
               <option value="long">📈 Long</option><option value="short">📉 Short</option>
             </select>
             <input type="number" placeholder="Einstieg *" value={form.einstieg} onChange={(e) => setForm({ ...form, einstieg: e.target.value })} />

@@ -68,7 +68,7 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
           value={betrag}
           onChange={(e) => setBetrag(e.target.value)}
         />
-        <select value={typ} onChange={(e) => setTyp(e.target.value as "ich" | "mir")}>
+        <select value={typ} onChange={(e) => setTyp(e.target.value as "ich" | "mir")} aria-label="Schuldrichtung">
           <option value="ich">Ich schulde</option>
           <option value="mir">Mir geschuldet</option>
         </select>

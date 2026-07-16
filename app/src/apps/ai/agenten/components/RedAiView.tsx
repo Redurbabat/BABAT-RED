@@ -89,6 +89,10 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
                   key={a.id}
                   className="glass"
                   onClick={() => setAgentId(a.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setAgentId(a.id); } }}
+                  aria-label={`Agent ${a.name} öffnen`}
                   style={{ ...panel, cursor: "pointer", borderTop: `2px solid ${a.farbe}` }}
                 >
                   <div style={{ fontSize: 22 }}>{a.emoji}</div>

@@ -108,7 +108,7 @@ export function KontenManager({ showToast }: KontenManagerProps) {
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
             <input placeholder="Kontoname" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 120 }} />
-            <select value={typ} onChange={(e) => setTyp(e.target.value as FinKontoTyp)} style={{ width: "auto" }}>
+            <select value={typ} onChange={(e) => setTyp(e.target.value as FinKontoTyp)} style={{ width: "auto" }} aria-label="Kontotyp">
               {TYPEN.map((t) => <option key={t} value={t}>{KONTO_ICONS[t]} {KONTO_LABELS[t]}</option>)}
             </select>
             <input type="number" step="0.01" placeholder="Startsaldo CHF" value={startsaldo} onChange={(e) => setStartsaldo(e.target.value)} style={{ width: 130 }} />

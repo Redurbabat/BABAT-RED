@@ -40,7 +40,7 @@ export function FinanzAnalyse() {
             return (
               <>
                 <button onClick={() => geh(1)} disabled={i < 0 || i >= liste.length - 1} aria-label="Vormonat" data-e2e="monat-zurueck">←</button>
-                <select value={monat} onChange={(e) => setMonat(e.target.value)} style={{ width: "auto" }}>
+                <select value={monat} onChange={(e) => setMonat(e.target.value)} style={{ width: "auto" }} aria-label="Monat">
                   {liste.map((m) => (
                     <option key={m} value={m}>{monatLabel(m)}</option>
                   ))}

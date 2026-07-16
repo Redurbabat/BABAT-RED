@@ -350,7 +350,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                   <span><RedModuleIcon tab={item.tab} domainId={domain.id} size={15} /></span>
                   <strong>{immersionsTabLabel(item.tab, item.label)}</strong>
                   {anz > 0 ? (
-                    <span data-e2e="nav-badge" style={{ marginLeft: "auto", fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "rgba(244,114,182,0.25)", color: "#f9a8d4" }}>{anz}</span>
+                    <span data-e2e="nav-badge" style={{ marginLeft: "auto", fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "rgba(201,167,106,0.22)", color: "#e2c892" }}>{anz}</span>
                   ) : neuHier ? (
                     <span className="red-neu-punkt" data-e2e="neu-punkt" aria-hidden="true" />
                   ) : null}
@@ -463,7 +463,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               <span><RedDomainIcon domainId={item.id} size={18} /></span>
               <small>{item.shortLabel}</small>
               {anz > 0 && (
-                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "rgba(244,114,182,0.9)", color: "#1a1a2e" }}>{anz}</span>
+                <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "#c9a76a", color: "#0a0a0a" }}>{anz}</span>
               )}
             </button>
           );

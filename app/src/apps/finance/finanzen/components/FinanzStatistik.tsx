@@ -87,7 +87,7 @@ export function FinanzStatistik() {
           {" — "}{formatCHF(summeAktuell)}{hatVorjahr ? ` vs. ${formatCHF(summeVorjahr)}` : ""}
         </div>
         {jahre.length > 1 && (
-          <select value={jahr} onChange={(e) => setJahr(parseInt(e.target.value, 10))} style={{ width: "auto" }}>
+          <select value={jahr} onChange={(e) => setJahr(parseInt(e.target.value, 10))} style={{ width: "auto" }} aria-label="Jahr">
             {jahre.map((j) => <option key={j} value={j}>{j}</option>)}
           </select>
         )}

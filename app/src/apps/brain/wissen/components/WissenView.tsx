@@ -285,6 +285,11 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               <div
                 key={n.id}
                 onClick={() => { setAktivId(n.id); setBearbeiten(false); }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setAktivId(n.id); setBearbeiten(false); } }}
+                aria-label={`Notiz ${n.titel} öffnen`}
+                aria-current={aktivId === n.id ? "true" : undefined}
                 style={{
                   padding: "8px 9px", borderRadius: 8, cursor: "pointer", marginBottom: 2,
                   background: aktivId === n.id ? "var(--panel-2)" : "transparent",
@@ -490,7 +495,7 @@ function NotizEditor({ onNavigate,
           </h2>
         )}
         <button onClick={() => onUpdate({ favorit: !notiz.favorit })} aria-label="Favorit">{notiz.favorit ? "⭐" : "☆"}</button>
-        <select value={notiz.ordner} onChange={(e) => onUpdate({ ordner: e.target.value as WissenOrdner })} style={{ width: "auto" }}>
+        <select value={notiz.ordner} onChange={(e) => onUpdate({ ordner: e.target.value as WissenOrdner })} style={{ width: "auto" }} aria-label="Ordner">
           {ORDNER.map((o) => <option key={o.id} value={o.id}>{o.ico} {o.name}</option>)}
         </select>
         {notiz.ordner === "inbox" && !notiz.vorlage && (

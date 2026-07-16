@@ -47,7 +47,7 @@ export function KategorieRegeln({ showToast }: KategorieRegelnProps) {
             Gelten für manuelle Erfassung UND CSV-Import.
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
-            <select value={operator} onChange={(e) => setOperator(e.target.value as FinRegel["operator"])} style={{ width: "auto" }}>
+            <select value={operator} onChange={(e) => setOperator(e.target.value as FinRegel["operator"])} style={{ width: "auto" }} aria-label="Operator">
               <option value="enthaelt">enthält</option>
               <option value="beginnt">beginnt mit</option>
             </select>
@@ -58,7 +58,7 @@ export function KategorieRegeln({ showToast }: KategorieRegelnProps) {
               style={{ maxWidth: 180 }}
             />
             <span style={{ fontSize: 12, color: "var(--muted-c)" }}>→</span>
-            <select value={kategorie} onChange={(e) => setKategorie(e.target.value)} style={{ width: "auto" }}>
+            <select value={kategorie} onChange={(e) => setKategorie(e.target.value)} style={{ width: "auto" }} aria-label="Zielkategorie">
               {(db.finanzen.kategorien || []).map((k) => <option key={k}>{k}</option>)}
             </select>
             <button onClick={handleAdd}>＋ Regel</button>

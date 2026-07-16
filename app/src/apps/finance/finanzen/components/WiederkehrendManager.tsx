@@ -95,18 +95,18 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
             <input placeholder="Name (z.B. Miete)" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 130 }} />
             <input type="number" step="0.01" placeholder="Betrag CHF" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 110 }} />
-            <select value={typ} onChange={(e) => setTyp(e.target.value as "ein" | "aus")}>
+            <select value={typ} onChange={(e) => setTyp(e.target.value as "ein" | "aus")} aria-label="Einnahme oder Ausgabe">
               <option value="aus">💸 Ausgabe</option>
               <option value="ein">💰 Einnahme</option>
             </select>
-            <select value={kat} onChange={(e) => setKat(e.target.value)} style={{ width: "auto" }}>
+            <select value={kat} onChange={(e) => setKat(e.target.value)} style={{ width: "auto" }} aria-label="Kategorie">
               {db.finanzen.kategorien.map((k) => <option key={k}>{k}</option>)}
             </select>
             <label style={{ fontSize: 12, color: "var(--muted-c)", display: "flex", alignItems: "center", gap: 4 }}>
               am <input type="number" min="1" max="31" value={tag} onChange={(e) => setTag(e.target.value)} style={{ width: 55 }} />.
             </label>
             {aktiveKonten.length > 0 && (
-              <select value={kontoId} onChange={(e) => setKontoId(e.target.value)} style={{ width: "auto" }}>
+              <select value={kontoId} onChange={(e) => setKontoId(e.target.value)} style={{ width: "auto" }} aria-label="Konto">
                 <option value="">Kein Konto</option>
                 {aktiveKonten.map((k) => <option key={k.id} value={k.id}>{KONTO_ICONS[k.typ]} {k.name}</option>)}
               </select>

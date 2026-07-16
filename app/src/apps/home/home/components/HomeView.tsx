@@ -86,6 +86,10 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
               <div
                 key={i}
                 onClick={() => onNavigate("kalender")}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate("kalender"); } }}
+                aria-label={`${e.title} — im Kalender öffnen`}
                 style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.upcoming.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
               >
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.title}</span>
@@ -105,6 +109,10 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
               <div
                 key={ha.id}
                 onClick={() => onNavigate("schule")}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate("schule"); } }}
+                aria-label={`Hausaufgabe ${ha.titel} — in Schule öffnen`}
                 style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.hausaufgaben.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
               >
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -128,6 +136,10 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
               <div
                 key={p.id}
                 onClick={() => onNavigate("schule")}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate("schule"); } }}
+                aria-label={`Prüfung ${p.titel} — in Schule öffnen`}
                 style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderBottom: i < h.pruefungen.length - 1 ? "1px solid var(--border-c)" : "none", cursor: "pointer" }}
               >
                 <span>{p.titel} <span style={{ color: "var(--muted-c)", fontSize: 12 }}>· {p.fachName}</span></span>
@@ -209,6 +221,10 @@ function TimelineWidget({
                 <div
                   key={i}
                   onClick={() => onNavigate(it.tab)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onNavigate(it.tab); } }}
+                  aria-label={`${it.text} öffnen`}
                   style={{ display: "flex", gap: 8, alignItems: "baseline", cursor: "pointer", fontSize: 13 }}
                 >
                   <span style={{ flexShrink: 0 }}>{it.icon}</span>

@@ -160,25 +160,25 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             value={betrag}
             onChange={(e) => setBetragInput(e.target.value)}
           />
-          <select value={typ} onChange={(e) => wechsleTyp(e.target.value as "ein" | "aus")}>
+          <select value={typ} onChange={(e) => wechsleTyp(e.target.value as "ein" | "aus")} aria-label="Einnahme oder Ausgabe">
             <option value="aus">💸 Ausgabe</option>
             <option value="ein">💰 Einnahme</option>
           </select>
           {/* 500er #252: Icon je Kategorie im Dropdown */}
-          <select value={kat} onChange={(e) => setKat(e.target.value)} data-e2e="kat-select">
+          <select value={kat} onChange={(e) => setKat(e.target.value)} data-e2e="kat-select" aria-label="Kategorie">
             {katListe.map((k) => (
               <option key={k} value={k}>{katIcon(k)} {k}</option>
             ))}
             {!katListe.includes(kat) && <option value={kat}>{katIcon(kat)} {kat}</option>}
           </select>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Datum" />
           <input
             placeholder="Notiz"
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
           {aktiveKonten.length > 0 && (
-            <select value={kontoId} onChange={(e) => setKontoId(e.target.value)}>
+            <select value={kontoId} onChange={(e) => setKontoId(e.target.value)} aria-label="Konto">
               <option value="">Kein Konto</option>
               {aktiveKonten.map((k) => (
                 <option key={k.id} value={k.id}>{KONTO_ICONS[k.typ]} {k.name}</option>
@@ -224,7 +224,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
           <input value={suche} onChange={(e) => setSuche(e.target.value)} data-e2e="buchung-suche"
             placeholder="🔍 Text, Kategorie oder Betrag" aria-label="Buchungen durchsuchen" style={{ width: 200 }} />
           {aktiveKonten.length > 0 && (
-            <select value={kontoFilter} onChange={(e) => setKontoFilter(e.target.value)} style={{ width: "auto" }}>
+            <select value={kontoFilter} onChange={(e) => setKontoFilter(e.target.value)} style={{ width: "auto" }} aria-label="Nach Konto filtern">
               <option value="">Alle Konten</option>
               {aktiveKonten.map((k) => (
                 <option key={k.id} value={k.id}>{KONTO_ICONS[k.typ]} {k.name}</option>

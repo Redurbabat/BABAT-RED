@@ -156,7 +156,7 @@ export function NotizTextarea({ value, onChange, titelVorschlaege, ...rest }: {
   return (
     <div style={{ position: "relative" }}>
       <textarea
-        ref={ref} value={value}
+        ref={ref} value={value} aria-label="Notiz-Inhalt"
         onChange={(e) => { onChange(e.target.value); pruefe(e.target); }}
         /* Scout TOP 5 #2: HTML aus der Zwischenablage (Web/Word) wird beim
          * Einfügen zu sauberem Markdown — einfacher Text bleibt Standard-Paste. */

@@ -6,7 +6,6 @@ import { Toast } from "../components/Toast";
 import { OfflineBanner } from "../components/OfflineBanner";
 import { MotionPage } from "../components/motion/MotionShell";
 import { RedOsShell } from "./RedOsShell";
-import { RedBoot } from "./RedBoot";
 import { emit } from "../core/kernel";
 import { starteAutomation } from "../apps/ai/autopilot/RegelService";
 import type { SpaceId, TabId } from "./redOsSpaces";
@@ -149,7 +148,6 @@ function App() {
 
   return (
     <>
-    <RedBoot />
     <RedOsShell activeSpace={space} activeTab={tab} onSpaceChange={changeSpace} onNavigate={navigate}>
       <MotionPage motionKey={tab}>
         <ViewErrorBoundary key={tab} onReset={() => navigate("dashboard" as TabId)}>

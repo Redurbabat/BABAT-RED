@@ -223,6 +223,11 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
           <div
             onClick={() => setFlipped(!flipped)}
+            role="button"
+            tabIndex={0}
+            aria-pressed={flipped}
+            aria-label="Karte umdrehen"
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped(!flipped); } }}
             style={{
               minHeight: 140,
               borderRadius: 18,

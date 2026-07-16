@@ -74,7 +74,7 @@ export function CsvImport({ showToast }: { showToast: ReturnType<typeof useToast
               style={{ maxWidth: 260 }}
             />
             <label style={{ fontSize: 12, color: "var(--muted-c)" }}>Fallback-Kategorie:</label>
-            <select value={kat} onChange={(e) => setKat(e.target.value)} style={{ width: "auto" }}>
+            <select value={kat} onChange={(e) => setKat(e.target.value)} style={{ width: "auto" }} aria-label="Fallback-Kategorie">
               {(db.finanzen.kategorien || []).map((k) => <option key={k}>{k}</option>)}
             </select>
           </div>
