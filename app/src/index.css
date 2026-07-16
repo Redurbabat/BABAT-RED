@@ -55,6 +55,30 @@
   }
 }
 
+/* ♿ Windows „Hoher Kontrast" / Forced Colors: sichtbare Fokus-Umrisse und
+   Panel-Konturen über System-Farben. Additiv — nur aktiv, wenn das
+   Betriebssystem Forced-Colors erzwingt; sonst keine Wirkung. */
+@media (forced-colors: active) {
+  button:focus-visible, input:focus-visible, select:focus-visible,
+  textarea:focus-visible, a:focus-visible, [role="button"]:focus-visible {
+    outline: 2px solid ButtonText;
+    outline-offset: 2px;
+  }
+  .wow-card, .panel, .red-section-item, .red-space-item, .red-appgrid {
+    border: 1px solid ButtonBorder;
+  }
+}
+
+/* ♿ Reduzierte Transparenz (System-Einstellung „prefers-reduced-transparency"):
+   Glas-/Blur-Flächen werden solide, damit Text auf schwachem Untergrund lesbar
+   bleibt. Additiv — greift nur bei entsprechender Nutzer-Einstellung. */
+@media (prefers-reduced-transparency: reduce) {
+  .wow-card, .glass, .red-command-palette, .red-profile-popover, .red-appgrid {
+    backdrop-filter: none !important;
+    background: var(--red-graphite) !important;
+  }
+}
+
 /* ---------- Basis (gilt für alle 22 Module) ---------- */
 @layer base {
   html { scroll-behavior: smooth; }
@@ -102,6 +126,7 @@
     outline: none;
     transition: border-color 0.12s ease, box-shadow 0.12s ease;
   }
+  select { cursor: pointer; }
   input::placeholder, textarea::placeholder { color: #5b606a; }
   input:focus, select:focus, textarea:focus {
     border-color: var(--accent-c);
@@ -110,6 +135,8 @@
   input[type="checkbox"] { accent-color: var(--accent-c); width: 15px; height: 15px; }
   input[type="color"] { padding: 2px; height: 32px; width: 44px; cursor: pointer; }
   input[type="range"] { accent-color: var(--accent-c); }
+  /* Deaktivierte Eingabefelder sichtbar machen (Pflicht-Zustand laut Visual Standard §6). */
+  input:disabled, select:disabled, textarea:disabled { opacity: 0.5; cursor: not-allowed; }
 
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th { text-align: left; color: var(--muted-c); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 10px; border-bottom: 1px solid var(--border-c); }
