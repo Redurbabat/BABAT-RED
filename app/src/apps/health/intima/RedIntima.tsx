@@ -302,7 +302,7 @@ function Glossar() {
             <div style={{ fontSize: 13.5, opacity: 0.8 }}>{g.erklaerung}</div>
           </div>
         ))}
-        {treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer.</div>}
+        {treffer.length === 0 && <div role="status" style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer.</div>}
       </div>
     </div>
   );

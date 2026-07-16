@@ -443,10 +443,10 @@ export function RedZweitgehirn({ showToast, onNavigate }: {
                 </div>
               </div>
             )}
-            {sucheQ.trim() && treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer für „{sucheQ}".</div>}
+            {sucheQ.trim() && treffer.length === 0 && <div role="status" style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer für „{sucheQ}".</div>}
             {sucheQ.trim() && treffer.length > 0 && (
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ opacity: 0.5, fontSize: 11 }}>{treffer.length} Treffer{sucheOrdner ? ` in ${ORDNER.find((o) => o.id === sucheOrdner)?.name}` : ""}</span>
+                <span role="status" style={{ opacity: 0.5, fontSize: 11 }}>{treffer.length} Treffer{sucheOrdner ? ` in ${ORDNER.find((o) => o.id === sucheOrdner)?.name}` : ""}</span>
                 <button onClick={exportTreffer} className="wow-chip" style={{ cursor: "pointer", fontSize: 10.5, marginLeft: "auto" }} title="Treffer als Markdown">⤓ .md</button>
               </div>
             )}

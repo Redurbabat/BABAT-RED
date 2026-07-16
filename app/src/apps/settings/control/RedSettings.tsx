@@ -517,7 +517,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
       <div style={{ position: "relative", marginBottom: 12 }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Einstellung suchen…" aria-label="Einstellung suchen"
           data-e2e="settings-suche" style={{ ...feldStil, width: "100%", padding: "12px 14px", fontSize: 15 }} />
-        {suche && <div style={{ fontSize: 12, opacity: 0.6, marginTop: 4 }}>{treffer} Treffer für „{q}"</div>}
+        {suche && <div role="status" style={{ fontSize: 12, opacity: 0.6, marginTop: 4 }}>{treffer} Treffer für „{q}"</div>}
       </div>
 
       {/* Kategorie-Leiste (nur wenn keine Suche) */}

@@ -233,7 +233,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             </select>
           )}
         </div>
-        {sichtbar.length === 0 && <p>📭 Keine Einträge{suche.trim() ? ` für „${suche}"` : ""}.</p>}
+        {sichtbar.length === 0 && <p role="status">📭 Keine Einträge{suche.trim() ? ` für „${suche}"` : ""}.</p>}
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <tbody>
             {[...sichtbar]

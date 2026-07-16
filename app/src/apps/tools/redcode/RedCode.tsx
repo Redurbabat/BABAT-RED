@@ -463,7 +463,7 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                   </div>
                 ) : treffer ? (
                   <div>
-                    <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 6 }}>{treffer.length} Treffer</div>
+                    <div role="status" style={{ fontSize: 12, opacity: 0.6, marginBottom: 6 }}>{treffer.length} Treffer</div>
                     {treffer.length === 0 && <div style={{ fontSize: 12, opacity: 0.6 }}>Nichts gefunden.</div>}
                     {treffer.map((t, i) => (
                       <button key={i} onClick={() => oeffneDatei(t.pfad)} style={trefferBtn}>
