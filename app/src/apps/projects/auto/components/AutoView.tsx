@@ -70,7 +70,7 @@ export function AutoView({ showToast }: AutoViewProps) {
         </div>
       </section>
 
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, background: "linear-gradient(135deg,#d62976,#4f5bd5)", color: "#fff" }}>
+      <div style={{ border: "1px solid var(--border-c)", borderRadius: 16, padding: 16, background: "linear-gradient(135deg,#2a251c,#1c1f27)", color: "#fff" }}>
         <div style={{ fontSize: 32 }}>🚗</div>
         <div style={{ fontSize: 22, fontWeight: 800 }}>{fz.name}</div>
         {fz.kennzeichen && <div style={{ opacity: 0.8 }}>{fz.kennzeichen}</div>}

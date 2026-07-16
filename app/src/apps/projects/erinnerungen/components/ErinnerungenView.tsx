@@ -74,7 +74,7 @@ export function ErinnerungenView({ showToast }: ErinnerungenViewProps) {
             return (
               <div
                 key={e.id}
-                style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 8, borderLeft: `4px solid ${ueberfaellig ? "#dc2626" : "#d62976"}` }}
+                style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, borderRadius: 12, background: "var(--panel-2)", marginBottom: 8, borderLeft: `4px solid ${ueberfaellig ? "#dc2626" : "#c9a76a"}` }}
               >
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 700 }}>{e.text}</div>

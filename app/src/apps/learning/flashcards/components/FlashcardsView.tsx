@@ -239,7 +239,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
               fontSize: 18,
               fontWeight: 700,
               cursor: "pointer",
-              background: flipped ? "linear-gradient(135deg,#d62976,#4f5bd5)" : "var(--panel-2)",
+              background: flipped ? "linear-gradient(135deg,#2a251c,#1c1f27)" : "var(--panel-2)",
               color: flipped ? "#fff" : "var(--text-c)",
             }}
           >
