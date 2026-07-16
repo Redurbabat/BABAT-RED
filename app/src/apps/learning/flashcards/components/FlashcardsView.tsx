@@ -207,14 +207,14 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Neue Karte</h3>
-        <input placeholder="Vorderseite (Frage)" value={front} onChange={(e) => { setFront(e.target.value); setDupOk(false); }} style={{ width: "100%", marginBottom: 8 }} />
+        <input placeholder="Vorderseite (Frage)" aria-label="Vorderseite (Frage)" value={front} onChange={(e) => { setFront(e.target.value); setDupOk(false); }} style={{ width: "100%", marginBottom: 8 }} />
         <textarea placeholder="Rückseite (Antwort)" aria-label="Rückseite (Antwort)" value={back} onChange={(e) => setBack(e.target.value)} style={{ minHeight: 60, width: "100%", marginBottom: 8 }} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <select value={emoji} onChange={(e) => setEmoji(e.target.value)} aria-label="Bild-Emoji" data-e2e="karte-emoji-wahl">
             <option value="">Ohne Emoji</option>
             {KARTEN_EMOJIS.map((em) => <option key={em} value={em}>{em}</option>)}
           </select>
-          <input placeholder="Tags (Komma-getrennt)" value={tagsText} onChange={(e) => setTagsText(e.target.value)} data-e2e="karte-tags-input" />
+          <input placeholder="Tags (Komma-getrennt)" aria-label="Tags" value={tagsText} onChange={(e) => setTagsText(e.target.value)} data-e2e="karte-tags-input" />
         </div>
         <button onClick={handleAdd}>＋ Karte hinzufügen</button>
       </div>
@@ -284,7 +284,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
               {editTags?.id === c.id && (
                 <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                   <input value={editTags.text} onChange={(e) => setEditTags({ id: c.id, text: e.target.value })}
-                    placeholder="Tags (Komma-getrennt)" style={{ flex: 1 }} data-e2e="karte-tags-eingabe" />
+                    placeholder="Tags (Komma-getrennt)" aria-label="Tags" style={{ flex: 1 }} data-e2e="karte-tags-eingabe" />
                   <button onClick={() => { update(setzeKartenTags(c.id, editTags.text.split(","))); setEditTags(null); }} data-e2e="karte-tags-speichern" aria-label="Tags speichern" title="Tags speichern">✓</button>
                 </div>
               )}

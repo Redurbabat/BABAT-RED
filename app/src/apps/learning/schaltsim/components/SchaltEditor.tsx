@@ -225,6 +225,7 @@ export function SchaltEditor({ onZurueck, showToast }: { onZurueck: () => void; 
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Name der Schaltung"
+          aria-label="Name der Schaltung"
           style={{ flex: "1 1 160px", minWidth: 140 }}
           data-e2e="ed-name"
         />

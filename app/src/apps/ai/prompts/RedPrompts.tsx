@@ -54,9 +54,9 @@ export function RedPrompts({ showToast }: { showToast: (m: string) => void }) {
 
         {form && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 14, display: "flex", flexDirection: "column", gap: 8 }}>
-            <input placeholder="Titel *" value={form.titel} onChange={(e) => setForm({ ...form, titel: e.target.value })} />
+            <input placeholder="Titel *" aria-label="Titel" value={form.titel} onChange={(e) => setForm({ ...form, titel: e.target.value })} />
             <textarea placeholder="Prompt-Text *" aria-label="Prompt-Text" rows={5} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} />
-            <input placeholder="Tags (Komma-getrennt)" value={form.tagsRoh} onChange={(e) => setForm({ ...form, tagsRoh: e.target.value })} />
+            <input placeholder="Tags (Komma-getrennt)" aria-label="Tags" value={form.tagsRoh} onChange={(e) => setForm({ ...form, tagsRoh: e.target.value })} />
             <div style={{ display: "flex", gap: 8 }}>
               <button className="wow-btn" onClick={speichern}>💾 Speichern</button>
               <button className="wow-btn" onClick={() => { setForm(null); setEditId(null); }}>Abbrechen</button>

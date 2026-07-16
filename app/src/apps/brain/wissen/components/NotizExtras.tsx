@@ -316,7 +316,7 @@ export function WochenReview({ onFertig, onSchliessen }: {
         <label style={{ fontSize: 14, fontWeight: 600, display: "block", marginBottom: 8 }}>{frage.q}</label>
         <textarea autoFocus value={antworten[frage.key] ?? ""}
           onChange={(e) => setAntworten((a) => ({ ...a, [frage.key]: e.target.value }))}
-          placeholder="Deine Antwort… (darf leer bleiben)"
+          placeholder="Deine Antwort… (darf leer bleiben)" aria-label="Deine Antwort"
           style={{ width: "100%", minHeight: 90, resize: "vertical", fontSize: 13 }} />
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12 }}>
           <button onClick={() => setI((v) => Math.max(0, v - 1))} disabled={i === 0} style={{ fontSize: 13 }}>← Zurück</button>

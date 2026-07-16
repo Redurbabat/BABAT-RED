@@ -54,7 +54,7 @@ export function LexisKollokationen({ sprache }: { sprache: string }) {
       </div>
 
       <input value={suche} onChange={(e) => setSuche(e.target.value)}
-        placeholder="Im Beispielsatz suchen …" style={{ width: "100%" }} />
+        placeholder="Im Beispielsatz suchen …" aria-label="Im Beispielsatz suchen" style={{ width: "100%" }} />
 
       {mitBeispiel.length === 0 && (
         <p style={{ fontSize: 13, opacity: 0.65 }}>

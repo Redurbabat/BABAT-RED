@@ -196,7 +196,7 @@ function Gedaechtnis({ showToast }: { showToast: (m: string) => void }) {
         <div style={{ fontSize: 13, color: "var(--muted-c)", marginBottom: 8 }}>Dauerhafte Wahrheiten, die jeder Agent kennt (z.B. „Zahltag am 25.").</div>
       )}
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-        <input placeholder="Neuen Fakt merken…" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} onKeyDown={(e) => { if (e.key === "Enter" && neu.trim()) { update(addFakt(neu)); setNeu(""); } }} />
+        <input placeholder="Neuen Fakt merken…" aria-label="Neuen Fakt merken" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} onKeyDown={(e) => { if (e.key === "Enter" && neu.trim()) { update(addFakt(neu)); setNeu(""); } }} />
         <button onClick={() => { if (neu.trim()) { update(addFakt(neu)); setNeu(""); } }} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
       </div>
       {m.mittelfristig[0] && (
@@ -698,7 +698,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           🎤
         </button>
         <input
-          placeholder={hoert ? "Ich höre zu…" : `${agent.name} fragen…`}
+          placeholder={hoert ? "Ich höre zu…" : `${agent.name} fragen…`} aria-label="Nachricht an den Agenten"
           value={frage}
           onChange={(e) => setFrage(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && senden()}

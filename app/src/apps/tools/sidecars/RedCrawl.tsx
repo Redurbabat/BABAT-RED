@@ -58,7 +58,7 @@ export function RedCrawl({ showToast, onNavigate }: { showToast: (m: string) => 
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div className="wow-card" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
-              <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" onKeyDown={(e) => e.key === "Enter" && abrufen()} style={{ width: "100%" }} />
+              <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" aria-label="URL" onKeyDown={(e) => e.key === "Enter" && abrufen()} style={{ width: "100%" }} />
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <select value={mode} onChange={(e) => setMode(e.target.value as CrawlMode)} aria-label="Crawl-Modus">
                   <option value="markdown">Markdown</option>

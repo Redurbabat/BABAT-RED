@@ -322,7 +322,7 @@ function LernplanForm({ faecher, onAdd }: { faecher: { id: string; name: string 
       <select value={fachId} onChange={(e) => setFachId(e.target.value)} style={{ width: "auto" }} aria-label="Fach">
         {faecher.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
       </select>
-      <input placeholder="Thema (z.B. Bruchrechnen)" value={thema} onChange={(e) => setThema(e.target.value)} style={{ flex: 1, minWidth: 150 }} />
+      <input placeholder="Thema (z.B. Bruchrechnen)" aria-label="Thema" value={thema} onChange={(e) => setThema(e.target.value)} style={{ flex: 1, minWidth: 150 }} />
       <select value={tag} onChange={(e) => setTag(parseInt(e.target.value))} style={{ width: "auto" }} aria-label="Wochentag">
         {[1, 2, 3, 4, 5, 6, 0].map((t) => <option key={t} value={t}>{WOCHENTAGE[t]}</option>)}
       </select>
@@ -351,7 +351,7 @@ function ZielPlanForm({ update, showToast }: { update: (m: (db: DB) => void) => 
   };
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 10 }}>
-      <input placeholder="🎯 Ziel (z.B. In 4 Wochen fit für die Mathe-Prüfung)" value={ziel}
+      <input placeholder="🎯 Ziel (z.B. In 4 Wochen fit für die Mathe-Prüfung)" aria-label="Ziel" value={ziel}
         onChange={(e) => setZiel(e.target.value)} style={{ flex: 1, minWidth: 220 }} />
       <button onClick={generieren} disabled={busy || ziel.trim().length < 4} style={{ background: "var(--accent-c)", color: "#fff" }}>
         {busy ? "… KI plant" : "🎯 KI-Plan erstellen"}

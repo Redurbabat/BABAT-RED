@@ -422,7 +422,7 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                   try { localStorage.setItem("redCode.suche", e.target.value); } catch { /* egal */ } // 500er #404
                 }}
                 onKeyDown={(e) => e.key === "Enter" && suchen()}
-                placeholder="🔎 Im ganzen Projekt suchen…"
+                placeholder="🔎 Im ganzen Projekt suchen…" aria-label="Im ganzen Projekt suchen"
                 style={{ flex: 1 }}
               />
               <button className="wow-btn" onClick={suchen} disabled={suchBusy || !suche.trim()}>{suchBusy ? "Sucht…" : "Suchen"}</button>
@@ -640,7 +640,7 @@ function EingabeModal({ eingabe, onSchliessen }: { eingabe: NonNullable<Eingabe>
   return (
     <Modal onSchliessen={onSchliessen}>
       <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>{eingabe.titel}</div>
-      <input autoFocus value={wert} onChange={(e) => setWert(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ok()} placeholder={eingabe.platzhalter} style={{ width: "100%", marginBottom: 14 }} />
+      <input autoFocus value={wert} onChange={(e) => setWert(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ok()} placeholder={eingabe.platzhalter} aria-label="Eingabe" style={{ width: "100%", marginBottom: 14 }} />
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
         <button className="wow-chip" onClick={onSchliessen}>Abbrechen</button>
         <button className="wow-btn" onClick={ok}>OK</button>

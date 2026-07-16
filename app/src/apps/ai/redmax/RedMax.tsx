@@ -506,10 +506,10 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                       )}
                       {gitForm && (
                         <div className="wow-card" style={{ padding: 10, marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px,1fr))", gap: 6 }}>
-                          <input placeholder="GitHub-Token (nur lokal)" type="password" defaultValue={gitConfig(db).token || ""} onBlur={(e) => update(setzeGit({ token: e.target.value.trim() }))} style={inp} />
-                          <input placeholder="owner" defaultValue={gitConfig(db).owner || ""} onBlur={(e) => update(setzeGit({ owner: e.target.value.trim() }))} style={inp} />
-                          <input placeholder="repo" defaultValue={gitConfig(db).repo || ""} onBlur={(e) => update(setzeGit({ repo: e.target.value.trim() }))} style={inp} />
-                          <input placeholder="base (Standard main)" defaultValue={gitConfig(db).base || ""} onBlur={(e) => update(setzeGit({ base: e.target.value.trim() }))} style={inp} />
+                          <input placeholder="GitHub-Token (nur lokal)" aria-label="GitHub-Token" type="password" defaultValue={gitConfig(db).token || ""} onBlur={(e) => update(setzeGit({ token: e.target.value.trim() }))} style={inp} />
+                          <input placeholder="owner" aria-label="Owner" defaultValue={gitConfig(db).owner || ""} onBlur={(e) => update(setzeGit({ owner: e.target.value.trim() }))} style={inp} />
+                          <input placeholder="repo" aria-label="Repo" defaultValue={gitConfig(db).repo || ""} onBlur={(e) => update(setzeGit({ repo: e.target.value.trim() }))} style={inp} />
+                          <input placeholder="base (Standard main)" aria-label="Base-Branch" defaultValue={gitConfig(db).base || ""} onBlur={(e) => update(setzeGit({ base: e.target.value.trim() }))} style={inp} />
                           <div style={{ gridColumn: "1 / -1", fontSize: 10, opacity: 0.5 }}>Fine-grained PAT mit „Contents: Read/Write" + „Pull requests: Read/Write". Token bleibt nur lokal (Datenpaket-tabu).</div>
                         </div>
                       )}

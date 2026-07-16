@@ -302,7 +302,7 @@ export function AtlasGlobus({
         <input
           className="atlas-globus-suchfeld"
           type="search"
-          placeholder="🔎 Land oder Hauptstadt …" aria-label="Land oder Hauptstadt suchen"
+          placeholder="🔎 Land oder Hauptstadt …"
           value={suche}
           onChange={(e) => setSuche(e.target.value)}
           onKeyDown={(e) => {

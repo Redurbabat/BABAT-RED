@@ -42,7 +42,7 @@ export function LexisSammlungen({ showToast, sprache }: LexisSammlungenProps) {
         </p>
         <div style={{ display: "flex", gap: 6 }}>
           <input value={neuerName} onChange={(e) => setNeuerName(e.target.value)}
-            placeholder="Neue Sammlung anlegen …"
+            placeholder="Neue Sammlung anlegen …" aria-label="Neue Sammlung anlegen"
             onKeyDown={(e) => { if (e.key === "Enter") anlegen(neuerName); }}
             style={{ flex: 1 }} />
           <button onClick={() => anlegen(neuerName)} disabled={!neuerName.trim()}>+ Anlegen</button>
@@ -111,7 +111,7 @@ export function LexisSammlungen({ showToast, sprache }: LexisSammlungenProps) {
 
       <div style={{ display: "grid", gap: 6 }}>
         <input value={suche} onChange={(e) => setSuche(e.target.value)}
-          placeholder="+ Wort hinzufügen — Wort oder Übersetzung suchen …" />
+          placeholder="+ Wort hinzufügen — Wort oder Übersetzung suchen …" aria-label="Wort hinzufügen" />
         {gefundeneZumHinzufuegen.length > 0 && (
           <div style={{ display: "grid", gap: 4 }}>
             {gefundeneZumHinzufuegen.map((w) => (

@@ -157,7 +157,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
 
         {neuOffen && (
           <div className="wow-card" style={{ padding: 12, marginBottom: 12, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-            <input value={nTitel} onChange={(e) => setNTitel(e.target.value)} placeholder="Titel des Micro-Topics"
+            <input value={nTitel} onChange={(e) => setNTitel(e.target.value)} placeholder="Titel des Micro-Topics" aria-label="Titel des Micro-Topics"
               style={{ flex: 1, minWidth: 160, padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", background: "rgba(0,0,0,0.25)", color: "inherit" }} />
             <select value={nTyp} onChange={(e) => setNTyp(e.target.value as LexisGraphNodeTyp)} aria-label="Knoten-Typ"
               style={{ padding: "8px 10px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)" }}>
