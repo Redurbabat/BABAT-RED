@@ -60,13 +60,13 @@ export function TelegramPanel({ akzent, showToast }: { akzent: string; showToast
 
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
         <input value={token} onChange={(e) => setToken(e.target.value)} type="password" autoComplete="off"
-          placeholder="Bot-Token (123456:ABC-…)" style={inputStil} data-e2e="tg-token" />
+          placeholder="Bot-Token (123456:ABC-…)" aria-label="Bot-Token" style={inputStil} data-e2e="tg-token" />
         <input value={chatId} onChange={(e) => setChatId(e.target.value)} autoComplete="off"
-          placeholder="Chat-ID (z. B. 123456789)" style={{ ...inputStil, maxWidth: 170 }} data-e2e="tg-chatid" />
+          placeholder="Chat-ID (z. B. 123456789)" aria-label="Chat-ID" style={{ ...inputStil, maxWidth: 170 }} data-e2e="tg-chatid" />
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
         <input value={whitelist} onChange={(e) => setWhitelist(e.target.value)} autoComplete="off"
-          placeholder="Weitere erlaubte Chat-IDs (kommagetrennt, optional)" style={inputStil}
+          placeholder="Weitere erlaubte Chat-IDs (kommagetrennt, optional)" aria-label="Weitere erlaubte Chat-IDs" style={inputStil}
           title="Befehle werden NUR aus diesen Chats angenommen (Whitelist)" />
         <button className="wow-btn" style={{ fontSize: 11 }} onClick={speichern} data-e2e="tg-speichern">💾 Speichern</button>
         <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => void teste()}>🔌 Testen</button>

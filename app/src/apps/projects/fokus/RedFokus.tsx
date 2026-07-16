@@ -58,7 +58,7 @@ export function RedFokus({ showToast, onNavigate }: {
               <div key={p.id} className="wow-card" style={{ padding: 12, display: "flex", alignItems: "center", gap: 12,
                 borderLeft: `3px solid ${p.ueberfaellig ? "#f87171" : "var(--panel-2)"}` }}>
                 {p.toggelbar ? (
-                  <button onClick={() => update(toggleTodo(p.id.slice(5)))} aria-label="Erledigt"
+                  <button onClick={() => update(toggleTodo(p.id.slice(5)))} aria-label="Erledigt" title="Erledigt"
                     style={{ width: 22, height: 22, borderRadius: 6, border: "2px solid var(--muted-c)", background: "transparent", cursor: "pointer", flexShrink: 0 }} />
                 ) : (
                   <span style={{ fontSize: 18 }}>{ICON[p.quelle]}</span>

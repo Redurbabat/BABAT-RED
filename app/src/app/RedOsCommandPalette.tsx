@@ -219,6 +219,11 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
               }}
               placeholder="Space, Modul, Aktion oder Inhalt suchen…"
               aria-label="Command Palette Suche"
+              role="combobox"
+              aria-expanded
+              aria-controls="red-command-listbox"
+              aria-autocomplete="list"
+              aria-activedescendant={filtered[activeIndex] ? `red-cmd-opt-${activeIndex}` : undefined}
             />
             <RedBadge>Ctrl K</RedBadge>
           </div>
@@ -233,22 +238,25 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
               ))}
             </div>
           )}
-          <div className="red-command-results">
+          <div className="red-command-results" id="red-command-listbox" role="listbox" aria-label="Ergebnisse">
             {filtered.length ? (
               filtered.map((command, index) => (
                 <button
                   key={command.id}
+                  id={`red-cmd-opt-${index}`}
+                  role="option"
+                  aria-selected={activeIndex === index}
                   className={`red-command-result${activeIndex === index ? " active" : ""}`}
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => runCommand(command)}
                 >
-                  <span>{command.icon}</span>
+                  <span aria-hidden="true">{command.icon}</span>
                   <strong>{command.label}</strong>
                   <small>{command.detail}</small>
                 </button>
               ))
             ) : (
-              <div className="red-command-empty">Keine Aktion gefunden.</div>
+              <div className="red-command-empty" role="status">Keine Aktion gefunden.</div>
             )}
           </div>
         </motion.div>

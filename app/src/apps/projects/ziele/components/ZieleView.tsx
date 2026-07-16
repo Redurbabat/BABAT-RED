@@ -58,7 +58,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input placeholder="z.B. 10 kg abnehmen" value={txt} onChange={(e) => setTxt(e.target.value)} />
           <input placeholder="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 150 }} />
-          <input type="date" value={frist} onChange={(e) => setFrist(e.target.value)} />
+          <input type="date" value={frist} onChange={(e) => setFrist(e.target.value)} aria-label="Frist" />
           <input
             type="number"
             min={0}
@@ -69,6 +69,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
           />
         </div>
         <textarea
+          aria-label="Meilensteine"
           placeholder="Meilensteine (einer pro Zeile)"
           value={milestonesText}
           onChange={(e) => setMilestonesText(e.target.value)}
@@ -154,22 +155,22 @@ function ZielCard({
         </div>
         <div style={{ display: "flex", gap: 5 }}>
           <button onClick={() => update(updateZielPct(z.id, Math.min(100, pctVal + 10)))}>+10%</button>
-          {!z.done && <button onClick={() => update(markZielDone(z.id))}>✅</button>}
+          {!z.done && <button onClick={() => update(markZielDone(z.id))} aria-label="Als erledigt markieren" title="Als erledigt markieren">✅</button>}
           {/* 500er #375: archivieren mit Abschluss-Notiz statt löschen */}
-          <button data-e2e="ziel-archivieren" title="Archivieren mit Abschluss-Notiz (Learnings)"
+          <button data-e2e="ziel-archivieren" aria-label="Archivieren mit Abschluss-Notiz (Learnings)" title="Archivieren mit Abschluss-Notiz (Learnings)"
             onClick={() => {
               const n = window.prompt("Abschluss-Notiz / Learnings (optional):", z.abschlussNotiz ?? "");
               if (n === null) return;
               update(archiviereZiel(z.id, n));
             }}>🗄</button>
-          <button onClick={() => onDelete(z.id)}>✕</button>
+          <button onClick={() => onDelete(z.id)} aria-label="Löschen" title="Löschen">✕</button>
         </div>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
         <span>Fortschritt</span>
         <span style={{ fontWeight: 700 }}>{pctVal}%</span>
       </div>
-      <div style={{ background: "#e5e4e7", borderRadius: 99, height: 10 }}>
+      <div role="progressbar" aria-valuenow={pctVal} aria-valuemin={0} aria-valuemax={100} aria-label="Ziel-Fortschritt" style={{ background: "#e5e4e7", borderRadius: 99, height: 10 }}>
         <div style={{ background: pctVal >= 100 ? "#22c55e" : "#962fbf", width: `${pctVal}%`, height: 10, borderRadius: 99 }} />
       </div>
       {(z.milestones ?? []).length > 0 && (

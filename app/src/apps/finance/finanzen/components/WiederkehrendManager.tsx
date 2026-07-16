@@ -53,7 +53,7 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
           🔁 Wiederkehrende Buchungen
           {faellige.length > 0 && <span style={{ color: "#e8b339", marginLeft: 8 }}>⏰ {faellige.length} fällig</span>}
         </div>
-        <button onClick={() => setOffen(!offen)}>{offen ? "Schließen" : "Öffnen"}</button>
+        <button onClick={() => setOffen(!offen)} aria-expanded={offen}>{offen ? "Schließen" : "Öffnen"}</button>
       </div>
 
       {offen && (
@@ -86,32 +86,32 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
                   {faellig && <strong style={{ color: "#e8b339", marginLeft: 6, fontSize: 12 }}>⏰ fällig</strong>}
                 </div>
                 {faellig && <button onClick={() => handleBuchen(w.id, w.name)} style={{ fontWeight: 700 }}>Jetzt buchen</button>}
-                <button onClick={() => update(toggleWiederkehrend(w.id))} title={w.aktiv ? "Pausieren" : "Aktivieren"}>{w.aktiv ? "⏸" : "▶"}</button>
-                <button onClick={() => { if (window.confirm(`"${w.name}" löschen? Bereits verbuchte Einträge bleiben.`)) update(deleteWiederkehrend(w.id)); }}>✕</button>
+                <button onClick={() => update(toggleWiederkehrend(w.id))} title={w.aktiv ? "Pausieren" : "Aktivieren"} aria-label={w.aktiv ? "Pausieren" : "Aktivieren"}>{w.aktiv ? "⏸" : "▶"}</button>
+                <button onClick={() => { if (window.confirm(`"${w.name}" löschen? Bereits verbuchte Einträge bleiben.`)) update(deleteWiederkehrend(w.id)); }} aria-label="Löschen" title="Löschen">✕</button>
               </div>
             );
           })}
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-            <input placeholder="Name (z.B. Miete)" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 130 }} />
-            <input type="number" step="0.01" placeholder="Betrag CHF" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 110 }} />
-            <select value={typ} onChange={(e) => setTyp(e.target.value as "ein" | "aus")}>
+            <input placeholder="Name (z.B. Miete)" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} style={{ minWidth: 130 }} />
+            <input type="number" step="0.01" placeholder="Betrag CHF" aria-label="Betrag" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 110 }} />
+            <select value={typ} onChange={(e) => setTyp(e.target.value as "ein" | "aus")} aria-label="Einnahme oder Ausgabe">
               <option value="aus">💸 Ausgabe</option>
               <option value="ein">💰 Einnahme</option>
             </select>
-            <select value={kat} onChange={(e) => setKat(e.target.value)} style={{ width: "auto" }}>
+            <select value={kat} onChange={(e) => setKat(e.target.value)} style={{ width: "auto" }} aria-label="Kategorie">
               {db.finanzen.kategorien.map((k) => <option key={k}>{k}</option>)}
             </select>
             <label style={{ fontSize: 12, color: "var(--muted-c)", display: "flex", alignItems: "center", gap: 4 }}>
               am <input type="number" min="1" max="31" value={tag} onChange={(e) => setTag(e.target.value)} style={{ width: 55 }} />.
             </label>
             {aktiveKonten.length > 0 && (
-              <select value={kontoId} onChange={(e) => setKontoId(e.target.value)} style={{ width: "auto" }}>
+              <select value={kontoId} onChange={(e) => setKontoId(e.target.value)} style={{ width: "auto" }} aria-label="Konto">
                 <option value="">Kein Konto</option>
                 {aktiveKonten.map((k) => <option key={k.id} value={k.id}>{KONTO_ICONS[k.typ]} {k.name}</option>)}
               </select>
             )}
-            <button onClick={handleAdd}>＋</button>
+            <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
           </div>
         </div>
       )}

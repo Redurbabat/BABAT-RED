@@ -67,7 +67,7 @@ export function RedNotizVersionen({ showToast }: { showToast: (m: string) => voi
               <b style={{ fontSize: 14 }}>{notiz?.titel ?? "(gelöschte Notiz)"}</b>
               <div style={{ display: "flex", gap: 6 }}>
                 {notiz && version && <button className="wow-btn" onClick={wiederherstellen}>↩️ Wiederherstellen</button>}
-                <button className="wow-btn" onClick={() => { if (confirm("Alle Versionen dieser Notiz löschen?")) { loescheNotizVersionen(aktiv); setAktiv(null); setStand((s) => s + 1); } }}>🗑</button>
+                <button className="wow-btn" onClick={() => { if (confirm("Alle Versionen dieser Notiz löschen?")) { loescheNotizVersionen(aktiv); setAktiv(null); setStand((s) => s + 1); } }} aria-label="Versionen löschen" title="Versionen löschen">🗑</button>
               </div>
             </div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>

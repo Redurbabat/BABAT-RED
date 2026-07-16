@@ -59,12 +59,12 @@ export function BuecherView({ showToast }: BuecherViewProps) {
                 {b.bew > 0 && <div>{"⭐".repeat(b.bew)}</div>}
               </div>
               <div style={{ display: "flex", gap: 6 }}>
-                <select value={b.status} onChange={(e) => update(updateBuchStatus(b.id, e.target.value as Buch["status"]))}>
+                <select value={b.status} onChange={(e) => update(updateBuchStatus(b.id, e.target.value as Buch["status"]))} aria-label="Status">
                   <option value="liste">📋</option>
                   <option value="lesen">📖</option>
                   <option value="gelesen">✅</option>
                 </select>
-                <button onClick={() => handleDelete(b.id)}>✕</button>
+                <button onClick={() => handleDelete(b.id)} aria-label="Löschen" title="Löschen">✕</button>
               </div>
             </div>
             {b.notiz && (
@@ -94,13 +94,13 @@ export function BuecherView({ showToast }: BuecherViewProps) {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
           <input placeholder="Autor" value={autor} onChange={(e) => setAutor(e.target.value)} />
-          <select value={status} onChange={(e) => setStatus(e.target.value as Buch["status"])}>
+          <select value={status} onChange={(e) => setStatus(e.target.value as Buch["status"])} aria-label="Status">
             <option value="liste">📋 Leseliste</option>
             <option value="lesen">📖 Lese gerade</option>
             <option value="gelesen">✅ Gelesen</option>
           </select>
           <input type="number" placeholder="Seiten" value={seiten} onChange={(e) => setSeiten(e.target.value)} style={{ maxWidth: 90 }} />
-          <select value={bew} onChange={(e) => setBew(e.target.value)} style={{ maxWidth: 110 }}>
+          <select value={bew} onChange={(e) => setBew(e.target.value)} aria-label="Bewertung" style={{ maxWidth: 110 }}>
             <option value="0">–</option>
             <option value="5">⭐⭐⭐⭐⭐</option>
             <option value="4">⭐⭐⭐⭐</option>
@@ -110,6 +110,7 @@ export function BuecherView({ showToast }: BuecherViewProps) {
           </select>
         </div>
         <textarea
+          aria-label="Notizen / Zitate"
           placeholder="Notizen / Zitate"
           value={notiz}
           onChange={(e) => setNotiz(e.target.value)}

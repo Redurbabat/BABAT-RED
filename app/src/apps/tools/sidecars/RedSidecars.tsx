@@ -146,7 +146,7 @@ function DienstKarte({ info, showToast, container, bridgeOk, dockerOk, onChanged
             {inst.powershell.map((c, i) => (
               <div key={i} style={{ display: "flex", gap: 6, alignItems: "flex-start", marginBottom: 4 }}>
                 <pre style={{ flex: 1, fontSize: 10.5, whiteSpace: "pre-wrap", background: "rgba(255,255,255,.05)", borderRadius: 6, padding: 6, margin: 0 }}>{c}</pre>
-                <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => kopiere(c)}>📋</button>
+                <button className="wow-chip" style={{ fontSize: 10 }} aria-label="Kopieren" title="Kopieren" onClick={() => kopiere(c)}>📋</button>
               </div>
             ))}
           </div>

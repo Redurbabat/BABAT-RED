@@ -58,13 +58,13 @@ export function LoopWiederkehrendPanel({ db, update }: { db: DB; update: (m: (db
               <span className="wow-chip" style={{ fontSize: 11 }}>{w.agent}</span>
               <span className="wow-chip" style={{ fontSize: 11 }}>alle {w.tage} Tag{w.tage === 1 ? "" : "e"}</span>
               {w.letzter && <span style={{ fontSize: 11, opacity: 0.5 }}>zuletzt {w.letzter}</span>}
-              <button className="wow-chip" aria-label={`${w.ziel} entfernen`} style={{ fontSize: 11.5, cursor: "pointer" }} onClick={() => update(delWiederkehrend(w.id))}>✕</button>
+              <button className="wow-chip" aria-label={`${w.ziel} entfernen`} title={`${w.ziel} entfernen`} style={{ fontSize: 11.5, cursor: "pointer" }} onClick={() => update(delWiederkehrend(w.id))}>✕</button>
             </span>
           </div>
         ))}
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        <input value={ziel} onChange={(e) => setZiel(e.target.value)} placeholder="z. B. Fasse meine Woche zusammen" data-e2e="wdk-ziel" autoComplete="off"
+        <input value={ziel} onChange={(e) => setZiel(e.target.value)} placeholder="z. B. Fasse meine Woche zusammen" aria-label="Ziel" data-e2e="wdk-ziel" autoComplete="off"
           style={{ ...inp, flex: "1 1 220px" }} />
         <select value={agent} onChange={(e) => setAgent(e.target.value)} aria-label="Agent" style={inp}>
           {agenten.map((e) => <option key={e.agent.id} value={e.agent.id}>{e.agent.emoji} {e.agent.name}</option>)}

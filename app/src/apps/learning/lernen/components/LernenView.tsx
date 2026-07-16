@@ -110,7 +110,7 @@ export function LernenView({ showToast, onNavigate }: { showToast: (msg: string)
         <div style={panel}>
           <div style={panelTitle}>❓ Quiz</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-            <select value={quizFach} onChange={(e) => setQuizFach(e.target.value)} style={{ width: "auto", flex: 1, minWidth: 130 }}>
+            <select value={quizFach} onChange={(e) => setQuizFach(e.target.value)} style={{ width: "auto", flex: 1, minWidth: 130 }} aria-label="Fach (Quiz)">
               <option value="">Alle Fächer</option>
               {(db.faecher || []).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
@@ -188,7 +188,7 @@ export function LernenView({ showToast, onNavigate }: { showToast: (msg: string)
                     {eintraege.map((e) => (
                       <span key={e.id} style={{ marginRight: 6 }}>
                         {fachName(e.fachId)}: {e.thema} ({e.minuten}′)
-                        <button onClick={() => update(delLernplan(e.id))} style={{ border: "none", background: "transparent", color: "var(--muted-c)", padding: "0 2px", fontSize: 11 }} aria-label="Entfernen">✕</button>
+                        <button onClick={() => update(delLernplan(e.id))} style={{ border: "none", background: "transparent", color: "var(--muted-c)", padding: "0 2px", fontSize: 11 }} aria-label="Entfernen" title="Entfernen">✕</button>
                       </span>
                     ))}
                   </div>
@@ -272,11 +272,11 @@ function TeacherKarten({ showToast }: { showToast: (m: string) => void }) {
       ) : (
         <>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-            <select value={notizId} onChange={(e) => setNotizId(e.target.value)} style={{ flex: 1, minWidth: 160 }}>
+            <select value={notizId} onChange={(e) => setNotizId(e.target.value)} style={{ flex: 1, minWidth: 160 }} aria-label="Notiz">
               {notizen.map((n) => <option key={n.id} value={n.id}>📄 {n.titel}</option>)}
             </select>
             <span style={{ fontSize: 12, color: "var(--muted-c)" }}>→ Fach:</span>
-            <select value={fachId} onChange={(e) => setFachId(e.target.value)} style={{ width: "auto" }}>
+            <select value={fachId} onChange={(e) => setFachId(e.target.value)} style={{ width: "auto" }} aria-label="Fach">
               {faecher.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
             <button onClick={holen} disabled={laedt} style={{ background: "var(--accent-c)", color: "#fff" }}>
@@ -319,15 +319,15 @@ function LernplanForm({ faecher, onAdd }: { faecher: { id: string; name: string 
   if (!faecher.length) return <div style={{ fontSize: 13, color: "var(--muted-c)" }}>Zuerst Fächer im Bereich 🎓 Schule anlegen.</div>;
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-      <select value={fachId} onChange={(e) => setFachId(e.target.value)} style={{ width: "auto" }}>
+      <select value={fachId} onChange={(e) => setFachId(e.target.value)} style={{ width: "auto" }} aria-label="Fach">
         {faecher.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
       </select>
-      <input placeholder="Thema (z.B. Bruchrechnen)" value={thema} onChange={(e) => setThema(e.target.value)} style={{ flex: 1, minWidth: 150 }} />
-      <select value={tag} onChange={(e) => setTag(parseInt(e.target.value))} style={{ width: "auto" }}>
+      <input placeholder="Thema (z.B. Bruchrechnen)" aria-label="Thema" value={thema} onChange={(e) => setThema(e.target.value)} style={{ flex: 1, minWidth: 150 }} />
+      <select value={tag} onChange={(e) => setTag(parseInt(e.target.value))} style={{ width: "auto" }} aria-label="Wochentag">
         {[1, 2, 3, 4, 5, 6, 0].map((t) => <option key={t} value={t}>{WOCHENTAGE[t]}</option>)}
       </select>
       <input type="number" min={5} step={5} value={minuten} onChange={(e) => setMinuten(parseInt(e.target.value) || 30)} style={{ width: 70 }} aria-label="Minuten" />
-      <button onClick={() => { if (fachId && thema.trim()) { onAdd(fachId, thema.trim(), tag, minuten); setThema(""); } }} style={{ background: "var(--accent-c)", color: "#fff" }}>＋</button>
+      <button onClick={() => { if (fachId && thema.trim()) { onAdd(fachId, thema.trim(), tag, minuten); setThema(""); } }} style={{ background: "var(--accent-c)", color: "#fff" }} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
     </div>
   );
 }
@@ -351,7 +351,7 @@ function ZielPlanForm({ update, showToast }: { update: (m: (db: DB) => void) => 
   };
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 10 }}>
-      <input placeholder="🎯 Ziel (z.B. In 4 Wochen fit für die Mathe-Prüfung)" value={ziel}
+      <input placeholder="🎯 Ziel (z.B. In 4 Wochen fit für die Mathe-Prüfung)" aria-label="Ziel" value={ziel}
         onChange={(e) => setZiel(e.target.value)} style={{ flex: 1, minWidth: 220 }} />
       <button onClick={generieren} disabled={busy || ziel.trim().length < 4} style={{ background: "var(--accent-c)", color: "#fff" }}>
         {busy ? "… KI plant" : "🎯 KI-Plan erstellen"}

@@ -31,7 +31,7 @@ export function GraphQuiz({ nodes, onSchliessen }: { nodes: LexisGraphNode[]; on
     return (
       <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="graphquiz">
         <span style={{ fontSize: 12.5, opacity: 0.7 }}>Zu wenige beschriebene Knoten im Filter — mindestens 4 mit Beschreibung nötig.</span>
-        <button className="wow-chip" onClick={onSchliessen} aria-label="Quiz schließen" style={{ cursor: "pointer", marginLeft: 8 }}>✕</button>
+        <button className="wow-chip" onClick={onSchliessen} aria-label="Quiz schließen" title="Quiz schließen" style={{ cursor: "pointer", marginLeft: 8 }}>✕</button>
       </div>
     );
   }

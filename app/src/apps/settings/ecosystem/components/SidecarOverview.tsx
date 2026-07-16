@@ -145,6 +145,7 @@ function CorsAndLocalhostGuide() {
     <div className="mt-8 p-6 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50">
       <button
         onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
         className="w-full flex items-center justify-between text-lg font-bold text-slate-900 dark:text-slate-100"
       >
         <span>📖 CORS & Localhost — Leitfaden</span>

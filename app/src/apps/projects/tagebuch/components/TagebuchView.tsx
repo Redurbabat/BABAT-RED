@@ -51,7 +51,7 @@ export function TagebuchView({ showToast }: TagebuchViewProps) {
           {MOODS.map((m) => (
             <button
               key={m}
-              onClick={() => setMood(m)}
+              onClick={() => setMood(m)} aria-label={`Stimmung ${m}`} title={`Stimmung ${m}`}
               style={{ fontSize: 22, opacity: mood === m ? 1 : 0.4, border: mood === m ? "2px solid #d62976" : "1px solid #e5e4e7" }}
             >
               {m}

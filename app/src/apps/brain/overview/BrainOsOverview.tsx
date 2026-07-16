@@ -85,7 +85,7 @@ export function BrainOsOverview({ onNavigate, showToast }: Props) {
         </div>
         <div className="brain-capture">
           <input value={capture} onChange={(event) => setCapture(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") quickCapture(); }} placeholder="Gedanke, Idee oder Notiz erfassen …" aria-label="Schnelle Notiz erfassen" />
-          <button onClick={quickCapture} disabled={!capture.trim()} aria-label="Notiz in Inbox speichern">+</button>
+          <button onClick={quickCapture} disabled={!capture.trim()} aria-label="Notiz in Inbox speichern" title="Notiz in Inbox speichern">+</button>
         </div>
       </section>
 

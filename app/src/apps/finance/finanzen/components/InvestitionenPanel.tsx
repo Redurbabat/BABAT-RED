@@ -26,7 +26,7 @@ export function InvestitionenPanel() {
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           📈 Investitionen nachführen
         </div>
-        <button onClick={() => setOffen(!offen)}>{offen ? "Schließen" : "Öffnen"}</button>
+        <button onClick={() => setOffen(!offen)} aria-expanded={offen}>{offen ? "Schließen" : "Öffnen"}</button>
       </div>
 
       {offen && (
@@ -74,8 +74,8 @@ export function InvestitionenPanel() {
                     <button onClick={() => {
                       update(setzeAktuellenPreis(z.art, z.index, parseFloat(preis) || null));
                       setEdit(null);
-                    }}>✓</button>
-                    <button onClick={() => setEdit(null)}>✕</button>
+                    }} aria-label="Speichern" title="Speichern">✓</button>
+                    <button onClick={() => setEdit(null)} aria-label="Abbrechen" title="Abbrechen">✕</button>
                   </span>
                 ) : (
                   <button

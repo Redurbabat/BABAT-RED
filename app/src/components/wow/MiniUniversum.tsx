@@ -139,6 +139,7 @@ export function MiniUniversum({ onOeffnen }: { onOeffnen: () => void }) {
     <button
       onClick={onOeffnen}
       aria-label="Universum-Graph öffnen"
+      title="Universum-Graph öffnen"
       style={{
         position: "relative", display: "block", width: "100%", padding: 0,
         border: "1px solid var(--wow-stroke, rgba(255,255,255,0.1))", borderRadius: 18,

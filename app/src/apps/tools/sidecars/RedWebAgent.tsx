@@ -58,7 +58,7 @@ export function RedWebAgent({ showToast, onNavigate }: { showToast: (m: string) 
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div className="wow-card" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
-              <textarea value={task} onChange={(e) => setTask(e.target.value)} rows={3} placeholder="z.B. Finde die Öffnungszeiten von … und fasse sie zusammen." style={{ width: "100%", resize: "vertical" }} />
+              <textarea value={task} onChange={(e) => setTask(e.target.value)} rows={3} placeholder="z.B. Finde die Öffnungszeiten von … und fasse sie zusammen." aria-label="Aufgabe" style={{ width: "100%", resize: "vertical" }} />
               <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
                 <label style={{ fontSize: 12, display: "flex", gap: 5, alignItems: "center" }}>
                   <input type="checkbox" checked={allowInternet} onChange={(e) => setAllowInternet(e.target.checked)} /> Internet erlauben

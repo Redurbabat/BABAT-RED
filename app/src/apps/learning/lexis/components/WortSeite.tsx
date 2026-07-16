@@ -81,6 +81,7 @@ export function WortSeite({ wort, alleWoerter, onWaehle, onUeben, onZurueck }: {
         </div>
         <button onClick={() => update(toggleFavorit(wort.id))}
           aria-pressed={wort.favorit}
+          aria-label={wort.favorit ? "Aus Favoriten entfernen" : "Zu Favoriten"}
           title={wort.favorit ? "Aus Favoriten entfernen" : "Zu Favoriten"}
           style={{ fontSize: 18, background: "none", border: "none", cursor: "pointer", opacity: wort.favorit ? 1 : 0.4 }}>
           ⭐

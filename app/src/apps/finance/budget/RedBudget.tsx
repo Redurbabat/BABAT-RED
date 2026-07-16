@@ -82,7 +82,7 @@ export function RedBudget({ showToast, onNavigate }: {
                       <span>{z.kat}</span>
                       <span style={{ opacity: 0.75 }}>{z.ausgegeben}{z.budget > 0 ? ` / ${z.budget}` : ""} CHF{z.budget > 0 ? ` · ${z.prozent}%` : ""}</span>
                     </div>
-                    <div style={{ height: 8, borderRadius: 999, background: "var(--panel-2)", overflow: "hidden" }}>
+                    <div role="progressbar" aria-valuenow={z.budget > 0 ? Math.min(100, z.prozent) : 0} aria-valuemin={0} aria-valuemax={100} aria-label={`Budget ${z.kat}`} style={{ height: 8, borderRadius: 999, background: "var(--panel-2)", overflow: "hidden" }}>
                       <div style={{ height: "100%", width: `${z.budget > 0 ? Math.min(100, z.prozent) : 0}%`, background: z.prozent > 100 ? "#f87171" : z.prozent > 80 ? "#e8b339" : "#4ade80" }} />
                     </div>
                   </div>

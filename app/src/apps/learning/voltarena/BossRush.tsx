@@ -219,7 +219,7 @@ export function BossRush({ onZurueck, showToast }: { onZurueck: () => void; show
 
       {/* Boss-Bühne */}
       <div className={anim} style={{ position: "relative", height: 150, display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid var(--border-c)", borderRadius: 12, marginBottom: 8, overflow: "hidden" }}>
-        <canvas ref={canvasRef} width={300} height={150} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+        <canvas ref={canvasRef} width={300} height={150} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
         <div style={{ position: "relative", textAlign: "center" }}>
           <div style={{ fontSize: 52, filter: `drop-shadow(0 0 14px ${boss.farbe})` }}>{boss.ico}</div>
           <div style={{ fontWeight: 700, color: boss.farbe }}>{boss.titel}</div>

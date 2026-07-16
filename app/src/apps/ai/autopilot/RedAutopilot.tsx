@@ -134,7 +134,7 @@ function RegelSektion({ showToast }: { showToast: (m: string) => void }) {
                     <small>→ {aktionsLabel(r.dannAktion)}</small>
                   </span>
                   <Toggle on={r.aktiv} label="Regel aktiv" onChange={() => update(toggleRegel(r.id))} />
-                  <button onClick={() => { update(delRegel(r.id)); showToast("Regel gelöscht."); }} aria-label="Regel löschen" style={{ fontSize: 12 }}>✕</button>
+                  <button onClick={() => { update(delRegel(r.id)); showToast("Regel gelöscht."); }} aria-label="Regel löschen" title="Regel löschen" style={{ fontSize: 12 }}>✕</button>
                 </div>
               ))}
             </div>

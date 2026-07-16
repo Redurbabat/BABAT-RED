@@ -123,7 +123,7 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
 
       {/* Suche + Tag-Filter */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 12 }}>
-        <input placeholder="🔍 Suchen (Name, Tag, Notiz)…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
+        <input placeholder="🔍 Suchen (Name, Tag, Notiz)…" aria-label="Dokumente durchsuchen" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
         {tags.map((t) => (
           <button
             key={t}
@@ -150,8 +150,8 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
                 </div>
               </div>
               <button onClick={() => oeffnen(d.id, d.name)}>Öffnen</button>
-              <button onClick={() => herunterladen(d.id, d.name)} aria-label="Herunterladen">⬇</button>
-              <button onClick={() => loeschen(d.id, d.name)} aria-label="Löschen">✕</button>
+              <button onClick={() => herunterladen(d.id, d.name)} aria-label="Herunterladen" title="Herunterladen">⬇</button>
+              <button onClick={() => loeschen(d.id, d.name)} aria-label="Löschen" title="Löschen">✕</button>
             </div>
           ))}
         </div>

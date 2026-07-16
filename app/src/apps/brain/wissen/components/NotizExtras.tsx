@@ -54,7 +54,7 @@ export function LeseModus({ notiz, onClose, onWikilink }: {
       <div style={{ maxWidth: 700, margin: "0 auto", fontSize: 15.5, lineHeight: 1.75 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 18 }}>
           <h1 style={{ margin: 0, fontSize: 24 }}>{notiz.titel}</h1>
-          <button onClick={onClose} aria-label="Lesemodus schließen" style={{ fontSize: 14 }}>✕</button>
+          <button onClick={onClose} aria-label="Lesemodus schließen" title="Lesemodus schließen" style={{ fontSize: 14 }}>✕</button>
         </div>
         {/* neu #4: Aufgaben-Fortschritt der Notiz */}
         {total > 0 && (
@@ -156,7 +156,7 @@ export function NotizTextarea({ value, onChange, titelVorschlaege, ...rest }: {
   return (
     <div style={{ position: "relative" }}>
       <textarea
-        ref={ref} value={value}
+        ref={ref} value={value} aria-label="Notiz-Inhalt"
         onChange={(e) => { onChange(e.target.value); pruefe(e.target); }}
         /* Scout TOP 5 #2: HTML aus der Zwischenablage (Web/Word) wird beim
          * Einfügen zu sauberem Markdown — einfacher Text bleibt Standard-Paste. */
@@ -227,7 +227,7 @@ export function NotizMerge({ aktuell, alle, onMerge }: {
 
   return (
     <div style={{ marginBottom: 6 }} data-e2e="notiz-merge">
-      <button onClick={() => setOffen((v) => !v)} style={{ fontSize: 12 }}>🔗 Zusammenführen {offen ? "▴" : "▾"}</button>
+      <button onClick={() => setOffen((v) => !v)} aria-expanded={offen} style={{ fontSize: 12 }}>🔗 Zusammenführen {offen ? "▴" : "▾"}</button>
       {offen && (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 6 }}>
           <select value={wahl} onChange={(e) => setWahl(e.target.value)} aria-label="Notiz zum Zusammenführen wählen" style={{ fontSize: 12, maxWidth: 220 }}>
@@ -308,7 +308,7 @@ export function WochenReview({ onFertig, onSchliessen }: {
       <div className="wow-card" style={{ padding: 22, maxWidth: 480, width: "100%" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
           <strong>Wochen-Review · {i + 1}/{REVIEW_FRAGEN.length}</strong>
-          <button onClick={onSchliessen} aria-label="Schließen" style={{ fontSize: 13 }}>✕</button>
+          <button onClick={onSchliessen} aria-label="Schließen" title="Schließen" style={{ fontSize: 13 }}>✕</button>
         </div>
         <div style={{ height: 4, borderRadius: 2, background: "var(--panel-2)", marginBottom: 14 }}>
           <div style={{ height: "100%", width: `${((i + 1) / REVIEW_FRAGEN.length) * 100}%`, background: "var(--accent-c)", borderRadius: 2, transition: "width .2s" }} />
@@ -316,7 +316,7 @@ export function WochenReview({ onFertig, onSchliessen }: {
         <label style={{ fontSize: 14, fontWeight: 600, display: "block", marginBottom: 8 }}>{frage.q}</label>
         <textarea autoFocus value={antworten[frage.key] ?? ""}
           onChange={(e) => setAntworten((a) => ({ ...a, [frage.key]: e.target.value }))}
-          placeholder="Deine Antwort… (darf leer bleiben)"
+          placeholder="Deine Antwort… (darf leer bleiben)" aria-label="Deine Antwort"
           style={{ width: "100%", minHeight: 90, resize: "vertical", fontSize: 13 }} />
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12 }}>
           <button onClick={() => setI((v) => Math.max(0, v - 1))} disabled={i === 0} style={{ fontSize: 13 }}>← Zurück</button>

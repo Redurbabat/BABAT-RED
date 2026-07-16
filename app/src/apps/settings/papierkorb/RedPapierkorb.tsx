@@ -43,7 +43,7 @@ export function RedPapierkorb({ showToast }: { showToast: (m: string) => void })
                     setStand((s) => s + 1);
                     showToast(`„${e.titel}" wiederhergestellt ↩️`);
                   }}>↩️ Wiederherstellen</button>
-                  <button className="wow-btn" aria-label="Endgültig löschen" onClick={() => { entferneAusKorb(i); setStand((s) => s + 1); }}>✖</button>
+                  <button className="wow-btn" aria-label="Endgültig löschen" title="Endgültig löschen" onClick={() => { entferneAusKorb(i); setStand((s) => s + 1); }}>✖</button>
                 </div>
               </div>
             ))}

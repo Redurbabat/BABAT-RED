@@ -165,7 +165,7 @@ export function RedLoopOs({ showToast, onNavigate }: {
             ))}
           </div>
           <input value={ziel} onChange={(e) => setZiel(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") starteAusFeld(); }}
-            placeholder="z. B. Fasse meine Woche zusammen" data-e2e="loop-ziel" autoComplete="off"
+            placeholder="z. B. Fasse meine Woche zusammen" aria-label="Ziel" data-e2e="loop-ziel" autoComplete="off"
             style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 10, color: "inherit", padding: "10px 12px", fontSize: 14 }} />
           <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
             <select value={agentWahl} onChange={(e) => setAgentWahl(e.target.value)} aria-label="Agent"

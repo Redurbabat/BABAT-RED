@@ -209,7 +209,7 @@ export function Markdown({ text, onWikilink, onToggleCheckbox }: Props) {
           <table className="md-tabelle" style={{ borderCollapse: "collapse", fontSize: 13 }}>
             {kopf && (
               <thead>
-                <tr>{kopf.map((c, ci) => <th key={ci} style={{ border: "1px solid var(--border-c)", padding: "4px 10px", textAlign: "left" }}>{inline(c, onWikilink)}</th>)}</tr>
+                <tr>{kopf.map((c, ci) => <th key={ci} scope="col" style={{ border: "1px solid var(--border-c)", padding: "4px 10px", textAlign: "left" }}>{inline(c, onWikilink)}</th>)}</tr>
               </thead>
             )}
             <tbody>
@@ -260,7 +260,7 @@ function CodeBlock({ code }: { code: string }) {
   return (
     <div style={{ position: "relative" }}>
       <button
-        aria-label="Code kopieren"
+        aria-label="Code kopieren" title="Code kopieren"
         onClick={() => {
           void navigator.clipboard?.writeText(code);
           setKopiert(true);

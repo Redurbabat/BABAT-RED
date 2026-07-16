@@ -213,7 +213,7 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
         )}
 
         {!text ? (
-          <textarea rows={10} placeholder="Text hier einfügen (Artikel, Liedtext, Kapitel …) — oder oben eine .txt/.md-Datei laden."
+          <textarea rows={10} aria-label="Text zum Lesen einfügen" placeholder="Text hier einfügen (Artikel, Liedtext, Kapitel …) — oder oben eine .txt/.md-Datei laden."
             style={{ width: "100%" }}
             onChange={(e) => speichereText(e.target.value)} />
         ) : (

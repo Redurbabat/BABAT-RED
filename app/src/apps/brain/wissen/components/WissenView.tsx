@@ -261,7 +261,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           <div className="panel" style={{ padding: 10, maxHeight: 560, overflowY: "auto" }}>
             {/* 500er #212: Daily-Serie + Mini-Kalender */}
             <DailyStreakKalender notizen={alle} onTag={(t) => { const d = findeNotiz(alle, `Daily ${t}`); if (d) { setAktivId(d.id); setBearbeiten(false); } }} />
-            <input placeholder="🔍 Suchen…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 6 }} />
+            <input placeholder="🔍 Suchen…" aria-label="Notizen durchsuchen" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 6 }} />
             {/* neu #13: Sortierung wählbar */}
             <select value={sortModus} onChange={(e) => setSortModus(e.target.value as typeof sortModus)}
               aria-label="Notizen sortieren" data-e2e="sort-modus"
@@ -285,6 +285,11 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
               <div
                 key={n.id}
                 onClick={() => { setAktivId(n.id); setBearbeiten(false); }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setAktivId(n.id); setBearbeiten(false); } }}
+                aria-label={`Notiz ${n.titel} öffnen`}
+                aria-current={aktivId === n.id ? "true" : undefined}
                 style={{
                   padding: "8px 9px", borderRadius: 8, cursor: "pointer", marginBottom: 2,
                   background: aktivId === n.id ? "var(--panel-2)" : "transparent",
@@ -489,8 +494,8 @@ function NotizEditor({ onNavigate,
             )}
           </h2>
         )}
-        <button onClick={() => onUpdate({ favorit: !notiz.favorit })} aria-label="Favorit">{notiz.favorit ? "⭐" : "☆"}</button>
-        <select value={notiz.ordner} onChange={(e) => onUpdate({ ordner: e.target.value as WissenOrdner })} style={{ width: "auto" }}>
+        <button onClick={() => onUpdate({ favorit: !notiz.favorit })} aria-label="Favorit" title="Favorit">{notiz.favorit ? "⭐" : "☆"}</button>
+        <select value={notiz.ordner} onChange={(e) => onUpdate({ ordner: e.target.value as WissenOrdner })} style={{ width: "auto" }} aria-label="Ordner">
           {ORDNER.map((o) => <option key={o.id} value={o.id}>{o.ico} {o.name}</option>)}
         </select>
         {notiz.ordner === "inbox" && !notiz.vorlage && (
@@ -515,7 +520,7 @@ function NotizEditor({ onNavigate,
           <button onClick={() => { exportiereNotizMd(notiz); showToast("⬇️ Notiz als .md exportiert."); }}
             aria-label="Als Markdown exportieren" title="Als .md mit Frontmatter exportieren" data-e2e="notiz-md-export">⬇️</button>
         )}
-        <button onClick={onArchiv} aria-label="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
+        <button onClick={onArchiv} aria-label="Löschen" title="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
       </div>
 
       {lesemodus && <LeseModus notiz={notiz} onClose={() => setLesemodus(false)} onWikilink={onWikilink} />}
@@ -712,9 +717,9 @@ function EditorToolbar({ notiz, alle, onUpdate, showToast }: {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 6 }} data-e2e="suchen-ersetzen">
         <span style={{ fontSize: 11, opacity: 0.55 }}>↔</span>
         <input placeholder="Suchen…" value={seSuchen} onChange={(e) => setSeSuchen(e.target.value)}
-          style={{ fontSize: 12, width: 130 }} data-e2e="se-suchen" />
+          aria-label="In der Notiz suchen" style={{ fontSize: 12, width: 130 }} data-e2e="se-suchen" />
         <input placeholder="Ersetzen durch…" value={seErsetzen} onChange={(e) => setSeErsetzen(e.target.value)}
-          style={{ fontSize: 12, width: 130 }} data-e2e="se-ersetzen" />
+          aria-label="Ersetzen durch" style={{ fontSize: 12, width: 130 }} data-e2e="se-ersetzen" />
         <button type="button" onClick={ersetzeAlle} disabled={!seTreffer}
           style={{ fontSize: 11.5, padding: "3px 8px" }} data-e2e="se-los">
           Ersetzen{seSuchen ? ` (${seTreffer})` : ""}

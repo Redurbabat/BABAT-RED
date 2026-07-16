@@ -147,19 +147,19 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
           <button className="wow-chip" onClick={() => setArpeggio((a) => !a)} style={{ cursor: "pointer", background: arpeggio ? `${akzent}33` : undefined }} title="Arpeggio statt Block">{arpeggio ? "🎵 Arpeggio" : "🎹 Block"}</button>
         )}
         {modus === "skala" && (
-          <button className="wow-chip" style={{ cursor: "pointer" }} title="Skala rauf und runter"
+          <button className="wow-chip" style={{ cursor: "pointer" }} aria-label="Skala rauf und runter" title="Skala rauf und runter"
             onClick={() => spiele([...toene, ...[...toene].reverse().slice(1)], true)}>▶ ⤴⤵</button>
         )}
         {modus === "skala" && (skalaId === "dur" || skalaId === "moll") && (
           <button className="wow-chip" onClick={relativeUmschalten} style={{ cursor: "pointer" }} title="Relative Dur-/Molltonart">↔ relativ</button>
         )}
-        <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 11) % 12])} style={{ cursor: "pointer" }} title="Halbton tiefer">−½</button>
-        <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 1) % 12])} style={{ cursor: "pointer" }} title="Halbton höher">+½</button>
+        <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 11) % 12])} style={{ cursor: "pointer" }} aria-label="Halbton tiefer" title="Halbton tiefer">−½</button>
+        <button className="wow-chip" onClick={() => setGrund(NOTEN[(noteIndex(grund) + 1) % 12])} style={{ cursor: "pointer" }} aria-label="Halbton höher" title="Halbton höher">+½</button>
         <button className="wow-chip" onClick={() => setDrone((d) => !d)} title="Dauerton (Drone)"
           style={{ cursor: "pointer", background: drone ? `${akzent}33` : undefined }}>{drone ? "🔊 Drone an" : "🔈 Drone"}</button>
         <button className="wow-chip" onClick={() => { navigator.clipboard?.writeText(`${grund} ${modus === "skala" ? SKALEN.find((s) => s.id === skalaId)?.name : AKKORDE.find((a) => a.id === akkordId)?.name}: ${toene.join(" – ")}`); showToast("Töne kopiert"); }}
           style={{ cursor: "pointer" }} title="Töne in die Zwischenablage">📋 Töne</button>
-        <button className="wow-chip" onClick={() => setFavs(toggleFavorit(favEintrag))} title="Als Favorit merken"
+        <button className="wow-chip" onClick={() => setFavs(toggleFavorit(favEintrag))} aria-label="Als Favorit merken" title="Als Favorit merken"
           style={{ cursor: "pointer", color: istFavorit(favEintrag) ? "#eab308" : undefined }}>{istFavorit(favEintrag) ? "★" : "☆"}</button>
       </div>
       {favs.length > 0 && (
@@ -293,7 +293,7 @@ export function TheoriePanel({ akzent, showToast }: { akzent: string; showToast:
           <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.6 }}>🔎 AKKORD-FINDER</div>
           <div style={{ display: "flex", gap: 4 }}>
             {finder.length > 0 && <button className="wow-chip" onClick={() => spiele(finder, arpeggio)} style={{ cursor: "pointer", fontSize: 11 }}>▶ Anhören</button>}
-            {finder.length > 0 && <button className="wow-chip" onClick={() => setFinder((f) => transponiere(f, 1))} style={{ cursor: "pointer", fontSize: 11 }} title="Auswahl einen Halbton höher">+½</button>}
+            {finder.length > 0 && <button className="wow-chip" onClick={() => setFinder((f) => transponiere(f, 1))} style={{ cursor: "pointer", fontSize: 11 }} aria-label="Auswahl einen Halbton höher" title="Auswahl einen Halbton höher">+½</button>}
             {finder.length > 0 && <button className="wow-chip" onClick={() => setFinder([])} style={{ cursor: "pointer", fontSize: 11 }}>✕ Leeren</button>}
           </div>
         </div>

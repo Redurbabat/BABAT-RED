@@ -92,7 +92,7 @@ export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (
 
         {titel.length > 3 && (
           <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap", alignItems: "center" }}>
-            <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔍 Suchen…" data-e2e="lokal-suche"
+            <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔍 Suchen…" aria-label="Songs durchsuchen" data-e2e="lokal-suche"
               style={{ flex: 1, minWidth: 120, fontSize: 11.5, padding: "5px 9px", borderRadius: 8, border: "1px solid rgba(255,255,255,.12)", background: "rgba(0,0,0,.25)", color: "inherit" }} />
             <select value={sortierung} onChange={(e) => setSortierung(e.target.value as Sortierung)} aria-label="Sortierung" style={{ fontSize: 11 }}>
               <option value="neu">Neueste</option>
@@ -116,13 +116,13 @@ export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (
           <div style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 260, overflowY: "auto" }}>
             {gefiltert.map((t, i) => (
               <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 6px", borderRadius: 8, background: "rgba(255,255,255,.04)" }}>
-                <button className="wow-chip" style={{ fontSize: 10.5 }} data-e2e={`lokal-play-${i}`} title="Ab diesem Titel spielen (Liste = Warteschlange)"
+                <button className="wow-chip" style={{ fontSize: 10.5 }} data-e2e={`lokal-play-${i}`} aria-label="Ab diesem Titel spielen" title="Ab diesem Titel spielen (Liste = Warteschlange)"
                   onClick={() => spieleQueue(gefiltert.map((x) => ({ id: x.id, titel: x.name })), i)}>▶</button>
                 <span style={{ flex: 1, fontSize: 11.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.name}</span>
                 <span style={{ fontSize: 9.5, opacity: 0.5 }}>{mb(t.groesse)} MB</span>
-                <button className="wow-chip" style={{ fontSize: 9.5 }} title="Als Nächstes" onClick={() => { inQueue({ id: t.id, titel: t.name }, true); showToast("⏭ als Nächstes eingereiht"); }}>⏭</button>
-                <button className="wow-chip" style={{ fontSize: 9.5 }} title="Ans Ende der Warteschlange" onClick={() => { inQueue({ id: t.id, titel: t.name }); showToast("➕ eingereiht"); }}>➕</button>
-                <button className="wow-chip" style={{ fontSize: 9.5, opacity: 0.7 }} title="Löschen (nur von diesem Gerät)"
+                <button className="wow-chip" style={{ fontSize: 9.5 }} aria-label="Als Nächstes" title="Als Nächstes" onClick={() => { inQueue({ id: t.id, titel: t.name }, true); showToast("⏭ als Nächstes eingereiht"); }}>⏭</button>
+                <button className="wow-chip" style={{ fontSize: 9.5 }} aria-label="Ans Ende der Warteschlange" title="Ans Ende der Warteschlange" onClick={() => { inQueue({ id: t.id, titel: t.name }); showToast("➕ eingereiht"); }}>➕</button>
+                <button className="wow-chip" style={{ fontSize: 9.5, opacity: 0.7 }} aria-label="Löschen" title="Löschen (nur von diesem Gerät)"
                   onClick={() => { if (confirm(`„${t.name}" löschen?`)) void loescheTitel(t.id).then(lade); }}>🗑</button>
               </div>
             ))}
@@ -140,7 +140,7 @@ export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (
       {/* K1 #6/#7: Warteschlange sichtbar + sortierbar */}
       {s && s.queue.length > 0 && (
         <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="queue-panel">
-          <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => setZeigeQueue((v) => !v)}>
+          <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => setZeigeQueue((v) => !v)} aria-expanded={zeigeQueue}>
             📜 Warteschlange ({s.queue.length}) {zeigeQueue ? "▴" : "▾"}
           </button>
           {zeigeQueue && (
@@ -155,9 +155,9 @@ export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (
                     title="Diesen Titel spielen" onClick={() => spieleIndex(i)}>
                     {i === s.index ? "▶ " : ""}{t.titel}
                   </button>
-                  <button className="wow-chip" style={{ fontSize: 9 }} title="nach oben" disabled={i === 0} onClick={() => sortiereQueue(i, i - 1)}>↑</button>
-                  <button className="wow-chip" style={{ fontSize: 9 }} title="nach unten" disabled={i === s.queue.length - 1} onClick={() => sortiereQueue(i, i + 1)}>↓</button>
-                  <button className="wow-chip" style={{ fontSize: 9, opacity: 0.7 }} title="entfernen" onClick={() => entferneAusQueue(i)}>✕</button>
+                  <button className="wow-chip" style={{ fontSize: 9 }} aria-label="Nach oben" title="nach oben" disabled={i === 0} onClick={() => sortiereQueue(i, i - 1)}>↑</button>
+                  <button className="wow-chip" style={{ fontSize: 9 }} aria-label="Nach unten" title="nach unten" disabled={i === s.queue.length - 1} onClick={() => sortiereQueue(i, i + 1)}>↓</button>
+                  <button className="wow-chip" style={{ fontSize: 9, opacity: 0.7 }} aria-label="Entfernen" title="entfernen" onClick={() => entferneAusQueue(i)}>✕</button>
                 </div>
               ))}
             </div>

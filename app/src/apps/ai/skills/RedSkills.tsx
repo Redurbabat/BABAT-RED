@@ -76,7 +76,7 @@ export function RedSkills({ showToast, onNavigate }: {
                 <button className="wow-btn" style={{ fontSize: 12, fontWeight: 600 }} onClick={() => anwenden(s.id)}>
                   {s.typ === "notiz" ? "Als Notiz anlegen" : "Prompt kopieren"}
                 </button>
-                {s.eigen && <button className="wow-chip" style={{ fontSize: 12 }} onClick={() => { update(loescheSkill(s.id)); showToast("Skill gelöscht."); }}>🗑</button>}
+                {s.eigen && <button className="wow-chip" style={{ fontSize: 12 }} aria-label="Löschen" title="Löschen" onClick={() => { update(loescheSkill(s.id)); showToast("Skill gelöscht."); }}>🗑</button>}
               </div>
             </div>
           ))}

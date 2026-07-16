@@ -249,7 +249,7 @@ export function RedSystem({ showToast, navigate }: { showToast: (m: string) => v
 
         {/* #99 Onboarding-Legende */}
         <div className="wow-card" style={{ padding: "10px 12px", marginBottom: 12 }} data-e2e="hilfe-legende">
-          <button onClick={() => { const v = !hilfeOffen; setHilfeOffen(v); try { localStorage.setItem("redOs.systemHilfe", v ? "1" : "0"); } catch { /* egal */ } }}
+          <button aria-expanded={hilfeOffen} onClick={() => { const v = !hilfeOffen; setHilfeOffen(v); try { localStorage.setItem("redOs.systemHilfe", v ? "1" : "0"); } catch { /* egal */ } }}
             style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 13, fontWeight: 700, padding: 0 }}>
             ❔ So liest du dein System {hilfeOffen ? "▲" : "▼"}
           </button>
@@ -592,7 +592,7 @@ function Zeile({ label, wert }: { label: string; wert: string }) {
   return <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}><span style={{ opacity: 0.7 }}>{label}</span><span style={{ fontWeight: 600, textAlign: "right" }}>{wert}</span></div>;
 }
 function Balken({ anteil, farbe }: { anteil: number; farbe: string }) {
-  return <div style={{ height: 7, borderRadius: 4, background: "rgba(255,255,255,0.09)", overflow: "hidden" }}><div style={{ height: "100%", width: `${anteil}%`, background: farbe, transition: "width .3s" }} /></div>;
+  return <div role="progressbar" aria-valuenow={Math.round(anteil)} aria-valuemin={0} aria-valuemax={100} aria-label="Anteil" style={{ height: 7, borderRadius: 4, background: "rgba(255,255,255,0.09)", overflow: "hidden" }}><div style={{ height: "100%", width: `${anteil}%`, background: farbe, transition: "width .3s" }} /></div>;
 }
 function Laden() { return <div style={{ fontSize: 12, opacity: 0.5 }}>Messe…</div>; }
 

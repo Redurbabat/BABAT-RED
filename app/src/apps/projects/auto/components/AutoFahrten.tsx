@@ -20,7 +20,7 @@ export function AutoFahrten({ showToast }: { showToast: (m: string) => void }) {
       <div style={{ padding: "8px 10px", borderRadius: 8, background: "rgba(255,255,255,0.04)", fontSize: 12.5, marginBottom: 8 }}>
         🔧 {waechter.hinweis}
       </div>
-      <button onClick={() => setOffen(!offen)} style={{ fontSize: 12.5 }} aria-label="Fahrtenbuch">
+      <button onClick={() => setOffen(!offen)} aria-expanded={offen} style={{ fontSize: 12.5 }} aria-label="Fahrtenbuch">
         🚗 Fahrtenbuch ({stats.anzahl}) {offen ? "▴" : "▾"}
       </button>
       {offen && (
@@ -40,12 +40,12 @@ export function AutoFahrten({ showToast }: { showToast: (m: string) => void }) {
               update(fuegeFahrtHinzu({ datum: new Date().toISOString().slice(0, 10), km: Number(form.km), zweck: form.zweck.trim(), privat: form.privat }));
               setForm({ km: "", zweck: "", privat: false });
               showToast("Fahrt eingetragen 🚗");
-            }}>＋</button>
+            }} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
           </div>
           {fahrten.slice(0, 20).map((f) => (
             <div key={f.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", gap: 8 }}>
               <span>{f.datum} · {f.km} km{f.zweck ? ` · ${f.zweck}` : ""}{f.privat ? " · privat" : ""}</span>
-              <button aria-label="Fahrt löschen" style={{ fontSize: 10.5 }} onClick={() => { update(loescheFahrt(f.id)); }}>🗑</button>
+              <button aria-label="Fahrt löschen" title="Fahrt löschen" style={{ fontSize: 10.5 }} onClick={() => { update(loescheFahrt(f.id)); }}>🗑</button>
             </div>
           ))}
         </div>

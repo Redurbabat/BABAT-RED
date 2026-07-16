@@ -38,7 +38,7 @@ export function ErsteSchritte({ onNavigate }: { onNavigate: (tab: TabId) => void
         </button>
       </div>
 
-      <div style={{ height: 6, borderRadius: 999, background: "var(--panel-2)", marginBottom: 12, overflow: "hidden" }}>
+      <div role="progressbar" aria-valuenow={Math.round(fp.prozent)} aria-valuemin={0} aria-valuemax={100} aria-label="Onboarding-Fortschritt" style={{ height: 6, borderRadius: 999, background: "var(--panel-2)", marginBottom: 12, overflow: "hidden" }}>
         <div style={{ height: "100%", width: `${fp.prozent}%`, background: AKZENT, transition: "width .3s" }} />
       </div>
 

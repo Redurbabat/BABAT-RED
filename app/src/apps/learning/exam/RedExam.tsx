@@ -106,7 +106,7 @@ export function RedExam({
           </p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
             {faecher.length > 0 && (
-              <select value={blueprint.fachId} onChange={(event) => { setFachId(event.target.value); reset(); }} style={{ width: "auto" }}>
+              <select value={blueprint.fachId} onChange={(event) => { setFachId(event.target.value); reset(); }} style={{ width: "auto" }} aria-label="Fach">
                 {faecher.map((fach) => <option key={fach.id} value={fach.id}>{fach.name}</option>)}
               </select>
             )}
@@ -163,6 +163,7 @@ export function RedExam({
           </div>
           <h2 style={{ margin: "0 0 12px" }}>{current.prompt}</h2>
           <textarea
+            aria-label="Deine Antwort"
             value={answer}
             onChange={(event) => setAnswers((prev) => ({ ...prev, [current.id]: event.target.value }))}
             rows={7}

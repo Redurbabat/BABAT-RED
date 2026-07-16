@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useFocusTrap } from "../../../hooks/useFocusTrap";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   fsUnterstuetzt,
@@ -397,7 +398,7 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                 <button className="wow-chip" style={agent ? { background: "rgba(245,158,11,.22)" } : undefined} onClick={() => { setAgent((a) => !a); setAnalyse(false); }}>🤖 Agent</button>
                 <button className="wow-chip" onClick={neueDatei}>＋ Neue Datei</button>
                 <button className="wow-chip" onClick={zeigePapierkorb}>🗑 Papierkorb</button>
-                <button className="wow-chip" onClick={() => ladeBaum(handle)} disabled={busy}>{busy ? "…" : "↻"}</button>
+                <button className="wow-chip" aria-label="Aktualisieren" title="Aktualisieren" onClick={() => ladeBaum(handle)} disabled={busy}>{busy ? "…" : "↻"}</button>
                 <button className="wow-chip" onClick={waehlen}>Wechseln</button>
                 <button className="wow-chip" onClick={trennen}>Trennen</button>
               </div>
@@ -421,11 +422,11 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                   try { localStorage.setItem("redCode.suche", e.target.value); } catch { /* egal */ } // 500er #404
                 }}
                 onKeyDown={(e) => e.key === "Enter" && suchen()}
-                placeholder="🔎 Im ganzen Projekt suchen…"
+                placeholder="🔎 Im ganzen Projekt suchen…" aria-label="Im ganzen Projekt suchen"
                 style={{ flex: 1 }}
               />
               <button className="wow-btn" onClick={suchen} disabled={suchBusy || !suche.trim()}>{suchBusy ? "Sucht…" : "Suchen"}</button>
-              {treffer && <button className="wow-chip" onClick={() => setTreffer(null)}>✕</button>}
+              {treffer && <button className="wow-chip" aria-label="Schließen" title="Schließen" onClick={() => setTreffer(null)}>✕</button>}
             </div>
             {/* 🕘 500er #405: Zuletzt-geöffnet-Leiste */}
             {zuletzt.length > 0 && (
@@ -462,7 +463,7 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                   </div>
                 ) : treffer ? (
                   <div>
-                    <div style={{ fontSize: 12, opacity: 0.6, marginBottom: 6 }}>{treffer.length} Treffer</div>
+                    <div role="status" style={{ fontSize: 12, opacity: 0.6, marginBottom: 6 }}>{treffer.length} Treffer</div>
                     {treffer.length === 0 && <div style={{ fontSize: 12, opacity: 0.6 }}>Nichts gefunden.</div>}
                     {treffer.map((t, i) => (
                       <button key={i} onClick={() => oeffneDatei(t.pfad)} style={trefferBtn}>
@@ -503,8 +504,8 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                       {modus === "diff" && <button className="wow-chip" onClick={() => setModus("bearbeiten")}>← Editor</button>}
                       {!inhaltBinaer && (
                         <>
-                          <button className="wow-chip" onClick={umbenennen} aria-label="Datei umbenennen">🔀</button>
-                          <button className="wow-chip" onClick={loeschen} aria-label="Datei löschen">🗑</button>
+                          <button className="wow-chip" onClick={umbenennen} aria-label="Datei umbenennen" title="Datei umbenennen">🔀</button>
+                          <button className="wow-chip" onClick={loeschen} aria-label="Datei löschen" title="Datei löschen">🗑</button>
                         </>
                       )}
                     </div>
@@ -528,6 +529,7 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
                       <textarea
                         value={entwurf}
                         onChange={(e) => setEntwurf(e.target.value)}
+                        aria-label="Code-Editor"
                         spellCheck={false}
                         style={{ width: "100%", minHeight: "58vh", fontSize: 12.5, lineHeight: 1.5, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", resize: "vertical", background: "rgba(0,0,0,.25)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, padding: 10 }}
                       />
@@ -600,7 +602,7 @@ function VersionenPanel({ liste, onSchliessen, onWieder, aktuell }: { liste: Ver
       {liste.map((v) => (
         <div key={v.id} style={{ borderBottom: "1px solid rgba(255,255,255,.06)", padding: "4px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => oeffne(v)}>{offen === v.id ? "▾" : "▸"}</button>
+            <button className="wow-chip" style={{ fontSize: 11 }} aria-label="Ein-/Ausklappen" title="Ein-/Ausklappen" aria-expanded={offen === v.id} onClick={() => oeffne(v)}>{offen === v.id ? "▾" : "▸"}</button>
             <span style={{ fontSize: 11.5, opacity: 0.8 }}>{new Date(v.ts).toLocaleString("de-CH")}</span>
             {v.art === "geloescht" && <span style={{ fontSize: 10, opacity: 0.6 }}>🗑</span>}
             <span style={{ fontSize: 10.5, opacity: 0.5 }}>{formatMini(v.groesse)}</span>
@@ -620,9 +622,15 @@ function formatMini(b: number) {
 
 /* ===== Modale ===== */
 function Modal({ children, onSchliessen }: { children: ReactNode; onSchliessen: () => void }) {
+  const trapRef = useFocusTrap<HTMLDivElement>(true);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onSchliessen(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onSchliessen]);
   return (
     <div onClick={onSchliessen} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 999 }}>
-      <div onClick={(e) => e.stopPropagation()} className="wow-card" style={{ padding: 20, maxWidth: 460, width: "90%" }}>{children}</div>
+      <div ref={trapRef} role="dialog" aria-modal="true" aria-label="Dialog" onClick={(e) => e.stopPropagation()} className="wow-card" style={{ padding: 20, maxWidth: 460, width: "90%" }}>{children}</div>
     </div>
   );
 }
@@ -632,7 +640,7 @@ function EingabeModal({ eingabe, onSchliessen }: { eingabe: NonNullable<Eingabe>
   return (
     <Modal onSchliessen={onSchliessen}>
       <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>{eingabe.titel}</div>
-      <input autoFocus value={wert} onChange={(e) => setWert(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ok()} placeholder={eingabe.platzhalter} style={{ width: "100%", marginBottom: 14 }} />
+      <input autoFocus value={wert} onChange={(e) => setWert(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ok()} placeholder={eingabe.platzhalter} aria-label="Eingabe" style={{ width: "100%", marginBottom: 14 }} />
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
         <button className="wow-chip" onClick={onSchliessen}>Abbrechen</button>
         <button className="wow-btn" onClick={ok}>OK</button>

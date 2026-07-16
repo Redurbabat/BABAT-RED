@@ -20,7 +20,7 @@ export function AbdeckungPanel({ gesamt, code, akzent, woerter, alleCodes = [] }
   return (
     <div style={{ marginBottom: 14 }} data-e2e="abdeckung">
       <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Lern-Abdeckung</div>
-      <div style={{ height: 10, borderRadius: 5, background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
+      <div role="progressbar" aria-valuenow={Math.round(a.prozent)} aria-valuemin={0} aria-valuemax={100} aria-label="Abdeckung" style={{ height: 10, borderRadius: 5, background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
         <div style={{ width: `${a.prozent}%`, height: "100%", background: akzent }} />
       </div>
       <div style={{ display: "flex", gap: 14, fontSize: 12, opacity: 0.75, marginTop: 6, flexWrap: "wrap" }}>

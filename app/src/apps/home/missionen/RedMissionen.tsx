@@ -85,7 +85,7 @@ export function RedMissionen({ showToast }: { showToast: (m: string) => void }) 
                 </div>
                 <span style={{ fontWeight: 800, color: "#f59f00", whiteSpace: "nowrap" }}>+{m.xp} XP</span>
               </div>
-              <div style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.08)", marginTop: 12, overflow: "hidden" }}>
+              <div role="progressbar" aria-valuenow={Math.min(100, pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`Mission: ${m.titel}`} style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.08)", marginTop: 12, overflow: "hidden" }}>
                 <div style={{ width: `${Math.min(100, pct)}%`, height: "100%", background: m.erfuellt ? "#37b24d" : "linear-gradient(90deg,#f59f00,#fbbf24)" }} />
               </div>
               <div style={{ marginTop: 10 }}>

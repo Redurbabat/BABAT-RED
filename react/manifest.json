@@ -8,8 +8,8 @@
   "scope": "/react/",
   "id": "/react/",
   "display": "standalone",
-  "background_color": "#0b0b12",
-  "theme_color": "#0b0b12",
+  "background_color": "#080909",
+  "theme_color": "#080909",
   "orientation": "portrait",
   "categories": ["productivity", "lifestyle", "education"],
   "icons": [

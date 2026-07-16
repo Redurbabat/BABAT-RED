@@ -127,6 +127,7 @@ export function RedLernstoff({ showToast, onNavigate }: {
           </div>
         ) : null}
         <textarea
+          aria-label="Lernstoff-Text"
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={quelle === "foto" ? "Erkannter Text erscheint hier — oder direkt einfügen…" : "Lernstoff hier einfügen…"}
@@ -143,7 +144,7 @@ export function RedLernstoff({ showToast, onNavigate }: {
 
       {summary && (
         <TiltCard intensity={3} glow style={{ ["--wow-card-accent" as string]: AKZENT, marginTop: 14 }}>
-          <input value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="Titel der Notiz"
+          <input value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="Titel der Notiz" aria-label="Titel der Notiz"
             style={{ width: "100%", fontSize: 15, fontWeight: 600, marginBottom: 8 }} />
           <pre style={{ whiteSpace: "pre-wrap", fontSize: 13.5, lineHeight: 1.5, margin: 0, fontFamily: "inherit" }}>{summary}</pre>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>

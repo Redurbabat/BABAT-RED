@@ -80,7 +80,7 @@ export function RedDecisionSim({ showToast, onNavigate }: {
                     <div style={{ fontWeight: 700 }}>{i === 0 ? "🏆 " : ""}{a.option}</div>
                     <div style={{ fontSize: 18, fontWeight: 800, color: AKZENT }}>{a.score}</div>
                   </div>
-                  <div style={{ height: 5, borderRadius: 3, margin: "8px 0", background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
+                  <div role="progressbar" aria-valuenow={Math.round(a.score)} aria-valuemin={0} aria-valuemax={100} aria-label="Options-Bewertung" style={{ height: 5, borderRadius: 3, margin: "8px 0", background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
                     <div style={{ height: "100%", width: `${a.score}%`, background: `linear-gradient(90deg, ${AKZENT}, #a78bfa)` }} />
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>

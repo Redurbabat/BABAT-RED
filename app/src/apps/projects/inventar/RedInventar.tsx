@@ -75,11 +75,11 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
         {form && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 8 }}>
             <input placeholder="Name *" {...inp("name")} />
-            <select {...inp("kategorie")}>{INVENTAR_KATEGORIEN.map((k) => <option key={k}>{k}</option>)}</select>
+            <select {...inp("kategorie")} aria-label="Kategorie">{INVENTAR_KATEGORIEN.map((k) => <option key={k}>{k}</option>)}</select>
             <input placeholder="Ort (z. B. Keller)" {...inp("ort")} />
             <input type="number" placeholder="Wert CHF" {...inp("wert")} />
-            <input type="date" title="Gekauft am" {...inp("gekauft")} />
-            <input type="date" title="Garantie bis" {...inp("garantieBis")} />
+            <input type="date" title="Gekauft am" {...inp("gekauft")} aria-label="Gekauft am" />
+            <input type="date" title="Garantie bis" {...inp("garantieBis")} aria-label="Garantie bis" />
             <input placeholder="Seriennummer" {...inp("seriennummer")} />
             <input placeholder="Notiz" {...inp("notiz")} />
             {/* 500er #326: Foto nur als Link — kein Upload */}
@@ -92,7 +92,7 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
         )}
 
         <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center" }}>
-          <input placeholder="🔎 Suchen (Name, Ort, Seriennummer …)" value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }} />
+          <input placeholder="🔎 Suchen (Name, Ort, Seriennummer …)" aria-label="Inventar durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }} />
           <button className={`wow-chip${nurGarantie ? " active" : ""}`} aria-pressed={nurGarantie}
             onClick={() => setNurGarantie((v) => !v)} data-e2e="filter-garantie" style={{ whiteSpace: "nowrap" }}>
             🛡 mit Garantie
@@ -125,8 +125,8 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
                     {st !== "ohne" && <div style={{ fontSize: 11.5, marginTop: 2 }}>{STATUS_LABEL[st]}{it.garantieBis ? ` (bis ${it.garantieBis})` : ""}</div>}
                   </div>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <button className="wow-btn" onClick={() => bearbeiten(it)}>✏️</button>
-                    <button className="wow-btn" onClick={() => { if (confirm(`„${it.name}" wirklich löschen?`)) { update(loescheItem(it.id)); showToast("Gelöscht"); } }}>🗑</button>
+                    <button className="wow-btn" onClick={() => bearbeiten(it)} aria-label="Bearbeiten" title="Bearbeiten">✏️</button>
+                    <button className="wow-btn" onClick={() => { if (confirm(`„${it.name}" wirklich löschen?`)) { update(loescheItem(it.id)); showToast("Gelöscht"); } }} aria-label="Löschen" title="Löschen">🗑</button>
                   </div>
                 </div>
               );

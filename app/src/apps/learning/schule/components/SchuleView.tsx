@@ -146,7 +146,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
               </option>
             ))}
           </select>
-          <select value={semesterId} onChange={(e) => setSemesterId(e.target.value)}>
+          <select value={semesterId} onChange={(e) => setSemesterId(e.target.value)} aria-label="Semester">
             <option value="">Kein Semester</option>
             {db.semester.map((s) => (
               <option key={s.id} value={s.id}>
@@ -170,6 +170,10 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
               <div
                 key={fach.id}
                 onClick={() => onOpen(fach.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(fach.id); } }}
+                aria-label={`Fach ${fach.name} öffnen`}
                 style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", padding: 12, borderRadius: 10, background: "var(--panel-2)", borderLeft: `6px solid ${fach.color}`, cursor: "pointer" }}
               >
                 <strong>{fach.icon ? `${fach.icon} ` : ""}{fach.name}</strong>
@@ -270,7 +274,7 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
           <input type="number" step="0.1" placeholder="Note" value={wert} onChange={(e) => setWert(e.target.value)} style={{ width: 80 }} />
           <input type="number" step="0.1" placeholder="Gewichtung" value={gewichtung} onChange={(e) => setGewichtung(e.target.value)} style={{ width: 100 }} />
           <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
-          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} />
+          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Datum" />
           <button onClick={handleAddNote}>＋ Eintragen</button>
         </div>
         {fach.noten.length === 0 && <p>Noch keine Noten.</p>}
@@ -280,7 +284,7 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
             <span>{n.titel}</span>
             <span style={{ opacity: 0.7 }}>×{n.gewichtung}</span>
             <span style={{ opacity: 0.7 }}>{fmtDate(n.datum)}</span>
-            <button onClick={() => update(deleteNote(fach.id, n.id))}>✕</button>
+            <button onClick={() => update(deleteNote(fach.id, n.id))} aria-label="Note löschen" title="Note löschen">✕</button>
           </div>
         ))}
       </div>
@@ -306,7 +310,7 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h4 style={{ marginTop: 0 }}>Zusammenfassung</h4>
-        <textarea value={summary} onChange={(e) => { setSummary(e.target.value); update(saveSummary(fach.id, e.target.value)); }} rows={3} style={{ width: "100%" }} />
+        <textarea value={summary} onChange={(e) => { setSummary(e.target.value); update(saveSummary(fach.id, e.target.value)); }} rows={3} style={{ width: "100%" }} aria-label="Zusammenfassung" />
       </div>
 
       <button
@@ -348,14 +352,14 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Eintrag hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <select value={tag} onChange={(e) => setTag(parseInt(e.target.value))}>
+          <select value={tag} onChange={(e) => setTag(parseInt(e.target.value))} aria-label="Wochentag">
             {TAGE.map((t, i) => (
               <option key={t} value={i}>
                 {t}
               </option>
             ))}
           </select>
-          <select value={stunde} onChange={(e) => setStunde(parseInt(e.target.value))}>
+          <select value={stunde} onChange={(e) => setStunde(parseInt(e.target.value))} aria-label="Stunde">
             {STUNDEN.map((s) => (
               <option key={s} value={s}>
                 {s}. Stunde
@@ -392,7 +396,7 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
                 <span style={{ opacity: 0.7 }}>{s.raum}</span>
                 <span style={{ opacity: 0.7 }}>{s.lehrer}</span>
                 {istHeute && s.stunde === stundeJetzt && <span data-e2e="jetzt-marker" style={{ color: "var(--accent-c, #4f5bd5)", fontWeight: 800, fontSize: 12 }}>◀ jetzt ≈</span>}
-                <button onClick={() => update(deleteStundenplanEintrag(s.tag, s.stunde))}>✕</button>
+                <button onClick={() => update(deleteStundenplanEintrag(s.tag, s.stunde))} aria-label="Eintrag löschen" title="Eintrag löschen">✕</button>
               </div>
             ))}
           </div>
@@ -431,7 +435,7 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
         <h3 style={{ marginTop: 0 }}>Hausaufgabe hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
-          <select value={fachId} onChange={(e) => setFachId(e.target.value)}>
+          <select value={fachId} onChange={(e) => setFachId(e.target.value)} aria-label="Fach">
             <option value="">Kein Fach</option>
             {db.faecher.map((f) => (
               <option key={f.id} value={f.id}>
@@ -439,7 +443,7 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
               </option>
             ))}
           </select>
-          <input type="date" value={faellig} onChange={(e) => setFaellig(e.target.value)} />
+          <input type="date" value={faellig} onChange={(e) => setFaellig(e.target.value)} aria-label="Fällig am" />
           <button onClick={handleAdd}>＋ Eintragen</button>
         </div>
         {db.hausaufgaben.length > 0 && (
@@ -460,7 +464,7 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
               <strong>{h.titel}</strong>
               <span style={{ opacity: 0.7 }}>{fachName(h.fachId)}</span>
               <span style={{ opacity: 0.7, color: ueberfaellig ? "#dc2626" : undefined }}>{fmtDate(h.faellig)}</span>
-              <button onClick={() => update(deleteHausaufgabe(h.id))}>✕</button>
+              <button onClick={() => update(deleteHausaufgabe(h.id))} aria-label="Hausaufgabe löschen" title="Hausaufgabe löschen">✕</button>
             </div>
           );
         })}
@@ -474,7 +478,7 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
             <input type="checkbox" checked={h.done} onChange={() => update(toggleHausaufgabe(h.id))} />
             <strong style={{ textDecoration: "line-through" }}>{h.titel}</strong>
             <span>{fachName(h.fachId)}</span>
-            <button onClick={() => update(deleteHausaufgabe(h.id))}>✕</button>
+            <button onClick={() => update(deleteHausaufgabe(h.id))} aria-label="Hausaufgabe löschen" title="Hausaufgabe löschen">✕</button>
           </div>
         ))}
       </div>
@@ -505,7 +509,7 @@ function Todos({ showToast }: { showToast: SchuleViewProps["showToast"] }) {
         <h3 style={{ marginTop: 0 }}>To-Do hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input placeholder="Text" value={text} onChange={(e) => setText(e.target.value)} />
-          <select value={prio} onChange={(e) => setPrio(e.target.value as typeof prio)}>
+          <select value={prio} onChange={(e) => setPrio(e.target.value as typeof prio)} aria-label="Priorität">
             <option value="hoch">Hoch</option>
             <option value="mittel">Mittel</option>
             <option value="niedrig">Niedrig</option>
@@ -521,7 +525,7 @@ function Todos({ showToast }: { showToast: SchuleViewProps["showToast"] }) {
             <input type="checkbox" checked={t.done} onChange={() => update(toggleTodo(t.id))} />
             <span style={{ textDecoration: t.done ? "line-through" : undefined }}>{t.text}</span>
             <button onClick={() => update(cyclePrio(t.id))}>{t.prio === "hoch" ? "🔴 Hoch" : t.prio === "mittel" ? "🟡 Mittel" : "🟢 Niedrig"}</button>
-            <button onClick={() => update(deleteTodo(t.id))}>✕</button>
+            <button onClick={() => update(deleteTodo(t.id))} aria-label="To-Do löschen" title="To-Do löschen">✕</button>
           </div>
         ))}
       </div>
@@ -593,7 +597,7 @@ function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToas
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Prüfung hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <select value={fachId} onChange={(e) => setFachId(e.target.value)}>
+          <select value={fachId} onChange={(e) => setFachId(e.target.value)} aria-label="Fach">
             <option value="">Kein Fach</option>
             {db.faecher.map((f) => (
               <option key={f.id} value={f.id}>
@@ -602,7 +606,7 @@ function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToas
             ))}
           </select>
           <input placeholder="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Datum" />
           <input type="number" step="0.1" placeholder="Gewichtung" value={gew} onChange={(e) => setGew(e.target.value)} style={{ width: 100 }} />
           <button onClick={handleAdd}>＋ Hinzufügen</button>
         </div>
@@ -628,6 +632,8 @@ function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToas
             <span style={{ opacity: 0.7 }}>{fachName(p.fachId)}</span>
             <span style={{ opacity: 0.7 }}>{fmtDate(p.date)}</span>
             <button
+              aria-label="Prüfung löschen"
+              title="Prüfung löschen"
               onClick={() => {
                 if (window.confirm("Prüfung löschen?")) update(deletePruefung(p.id));
               }}
@@ -647,6 +653,8 @@ function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToas
             <span>{fachName(p.fachId)}</span>
             <span>{fmtDate(p.date)}</span>
             <button
+              aria-label="Prüfung löschen"
+              title="Prüfung löschen"
               onClick={() => {
                 if (window.confirm("Prüfung löschen?")) update(deletePruefung(p.id));
               }}

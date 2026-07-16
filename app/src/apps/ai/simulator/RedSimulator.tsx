@@ -92,7 +92,7 @@ export function RedSimulator({ showToast }: { showToast: (m: string) => void; on
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
                 <strong style={{ flex: 1 }}>Option {i + 1}</strong>
                 {builder.length > 2 && (
-                  <button className="wow-chip" onClick={() => setBuilder((c) => c.filter((x) => x.id !== b.id))}>✕</button>
+                  <button className="wow-chip" aria-label="Entfernen" title="Entfernen" onClick={() => setBuilder((c) => c.filter((x) => x.id !== b.id))}>✕</button>
                 )}
               </div>
               <label className="wow-field" style={{ marginBottom: 10 }}>
@@ -139,7 +139,7 @@ export function RedSimulator({ showToast }: { showToast: (m: string) => void; on
                 <button className="wow-btn" onClick={() => analyse(e)} disabled={analysiere === e.id}>
                   {analysiere === e.id ? "🤖 …" : e.empfehlung ? "↻ Szenarien" : "🤖 Szenarien mit KI"}
                 </button>
-                <button className="wow-chip" onClick={() => update(entferneEntscheidung(e.id))}>✕</button>
+                <button className="wow-chip" aria-label="Entfernen" title="Entfernen" onClick={() => update(entferneEntscheidung(e.id))}>✕</button>
               </div>
 
               <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>

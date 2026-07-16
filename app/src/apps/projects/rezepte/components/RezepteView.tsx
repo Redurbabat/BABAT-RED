@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useFocusTrap } from "../../../../hooks/useFocusTrap";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
@@ -18,6 +19,14 @@ export function RezepteView({ showToast }: RezepteViewProps) {
   const [zutaten, setZutaten] = useState("");
   const [anleitung, setAnleitung] = useState("");
   const [detail, setDetail] = useState<Rezept | null>(null);
+  // ♿ Fokus-Falle + Esc für den Rezept-Detail-Dialog.
+  const detailRef = useFocusTrap<HTMLDivElement>(!!detail);
+  useEffect(() => {
+    if (!detail) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDetail(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [detail]);
 
   function handleAdd() {
     if (!name) {
@@ -59,12 +68,14 @@ export function RezepteView({ showToast }: RezepteViewProps) {
           <input type="number" placeholder="Zeit (Min)" value={zeit} onChange={(e) => setZeit(e.target.value)} style={{ maxWidth: 130 }} />
         </div>
         <textarea
+          aria-label="Zutaten"
           placeholder="Zutaten (eine pro Zeile)"
           value={zutaten}
           onChange={(e) => setZutaten(e.target.value)}
           style={{ minHeight: 60, width: "100%", marginBottom: 8 }}
         />
         <textarea
+          aria-label="Zubereitung"
           placeholder="Zubereitung"
           value={anleitung}
           onChange={(e) => setAnleitung(e.target.value)}
@@ -82,7 +93,7 @@ export function RezepteView({ showToast }: RezepteViewProps) {
               {r.port && <span>{r.port} Port. </span>}
               {r.zeit && <span>⏱️ {r.zeit}min</span>}
             </div>
-            <button onClick={(e) => { e.stopPropagation(); handleDelete(r.id); }}>🗑️</button>
+            <button onClick={(e) => { e.stopPropagation(); handleDelete(r.id); }} aria-label="Löschen" title="Löschen">🗑️</button>
           </div>
         ))}
       </div>
@@ -94,10 +105,10 @@ export function RezepteView({ showToast }: RezepteViewProps) {
           style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center" }}
           onClick={() => setDetail(null)}
         >
-          <div style={{ background: "var(--panel)", borderRadius: 16, padding: 20, maxWidth: 480, width: "90%", maxHeight: "80vh", overflow: "auto" }} onClick={(e) => e.stopPropagation()}>
+          <div ref={detailRef} role="dialog" aria-modal="true" aria-label={`Rezept ${detail.name}`} style={{ background: "var(--panel)", borderRadius: 16, padding: 20, maxWidth: 480, width: "90%", maxHeight: "80vh", overflow: "auto" }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h2 style={{ margin: 0 }}>🍳 {detail.name}</h2>
-              <button onClick={() => setDetail(null)}>✕</button>
+              <button onClick={() => setDetail(null)} aria-label="Schließen" title="Schließen">✕</button>
             </div>
             <div style={{ fontSize: 12, opacity: 0.7, margin: "6px 0" }}>
               {detail.kat && <span>{detail.kat} </span>}

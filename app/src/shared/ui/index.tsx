@@ -1,6 +1,8 @@
 import type React from "react";
+import { useEffect } from "react";
 import { RedButton, RedIconButton, RedPanel, RedBadge, RedSearchInput, RedTabs } from "../../components/red-os/RedOsUi";
 import { CountUp } from "../../components/CountUp";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 
 /* ============================================================
  * 🎨 shared/ui — die EINE Quelle für wiederverwendbare UI-Primitive.
@@ -82,11 +84,20 @@ export function Modal({ offen, titel, onClose, children }: {
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  // ♿ Fokus-Falle + Esc-zum-Schließen (Dialog-Pflicht). Hooks laufen
+  // unbedingt vor dem frühen return; useFocusTrap ist inaktiv, wenn !offen.
+  const trapRef = useFocusTrap<HTMLDivElement>(offen);
+  useEffect(() => {
+    if (!offen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [offen, onClose]);
   if (!offen) return null;
   return (
-    <div role="dialog" aria-modal="true" onClick={onClose}
+    <div role="dialog" aria-modal="true" aria-label={titel} onClick={onClose}
       style={{ position: "fixed", inset: 0, background: "rgba(4,4,10,0.6)", display: "grid", placeItems: "center", zIndex: 1000, padding: 16 }}>
-      <div className="wow-card" onClick={(e) => e.stopPropagation()}
+      <div ref={trapRef} className="wow-card" onClick={(e) => e.stopPropagation()}
         style={{ padding: 20, maxWidth: 560, width: "100%", maxHeight: "85vh", overflow: "auto" }}>
         {titel && (
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>

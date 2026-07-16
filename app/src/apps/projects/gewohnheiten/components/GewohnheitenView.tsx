@@ -97,7 +97,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
           </strong>
           <span>{pct}%</span>
         </div>
-        <div style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>
+        <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Gewohnheiten-Fortschritt" style={{ background: "#e5e4e7", borderRadius: 99, height: 8 }}>
           <div style={{ background: "#962fbf", width: `${pct}%`, height: 8, borderRadius: 99 }} />
         </div>
         {pct === 100 && gwh.length > 0 && (
@@ -231,7 +231,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                 {istGeskippt(g, today) && (
                   <div style={{ fontSize: 10, opacity: 0.75 }} data-e2e="skip-label">
                     übersprungen ({g.skips?.find((s) => s.datum === today)?.grund})
-                    <button style={{ fontSize: 9, marginLeft: 4 }} aria-label="Skip zurücknehmen"
+                    <button style={{ fontSize: 9, marginLeft: 4 }} aria-label="Skip zurücknehmen" title="Skip zurücknehmen"
                       onClick={(e) => { e.stopPropagation(); update(entferneSkip(g.id, today)); }}>↩</button>
                   </div>
                 )}
@@ -243,11 +243,11 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                 {lastCheck && <div style={{ fontSize: 9 }}>📅 {fmtDate(lastCheck)}</div>}
                 <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 6 }}>
                   {/* 500er #370: Reihenfolge (stabile Sortierung — wirkt innerhalb offen/erledigt) */}
-                  <button aria-label="Nach vorn" data-e2e="gwh-hoch"
+                  <button aria-label="Nach vorn" title="Nach vorn" data-e2e="gwh-hoch"
                     onClick={(e) => { e.stopPropagation(); update(verschiebeGewohnheit(g.id, -1)); }}>↑</button>
-                  <button aria-label="Nach hinten"
+                  <button aria-label="Nach hinten" title="Nach hinten"
                     onClick={(e) => { e.stopPropagation(); update(verschiebeGewohnheit(g.id, 1)); }}>↓</button>
-                  <button
+                  <button aria-label="Umbenennen" title="Umbenennen"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleRename(g.id, g.name);
@@ -255,7 +255,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                   >
                     ✏️
                   </button>
-                  <button
+                  <button aria-label="Löschen" title="Löschen"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDelete(g.id);

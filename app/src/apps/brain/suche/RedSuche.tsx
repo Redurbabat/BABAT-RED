@@ -52,7 +52,7 @@ export function RedSuche({ onNavigate }: {
         <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} autoFocus placeholder="Suchen … (Notizen, Karten, Ziele, Kontakte, Rezepte …)"
             aria-label="Suche" style={{ flex: 1, fontSize: 15, padding: "11px 14px" }} />
-          <button className="wow-chip" disabled={!q.trim()} onClick={() => update(speichereSuche(q))} title="Suche speichern">💾</button>
+          <button className="wow-chip" disabled={!q.trim()} onClick={() => update(speichereSuche(q))} aria-label="Suche speichern" title="Suche speichern">💾</button>
         </div>
 
         {gespeichert.length > 0 && (
@@ -60,7 +60,7 @@ export function RedSuche({ onNavigate }: {
             {gespeichert.map((s) => (
               <span key={s} className="wow-chip" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }} onClick={() => setQ(s)}>
                 🔖 {s}
-                <button onClick={(e) => { e.stopPropagation(); update(loescheSuche(s)); }} aria-label={`Suche ${s} löschen`}
+                <button onClick={(e) => { e.stopPropagation(); update(loescheSuche(s)); }} aria-label={`Suche ${s} löschen`} title={`Suche ${s} löschen`}
                   style={{ background: "none", border: "none", cursor: "pointer", opacity: 0.6, padding: 0 }}>×</button>
               </span>
             ))}

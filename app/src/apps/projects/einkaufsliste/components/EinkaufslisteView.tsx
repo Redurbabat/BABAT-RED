@@ -45,13 +45,13 @@ export function EinkaufslisteView({ showToast }: EinkaufslisteViewProps) {
         {/* 500er #329: Mengen-Stepper */}
         {!i.done && (
           <>
-            <button aria-label="Menge verringern" data-e2e="menge-minus" style={{ fontSize: 12, padding: "2px 8px" }}
+            <button aria-label="Menge verringern" title="Menge verringern" data-e2e="menge-minus" style={{ fontSize: 12, padding: "2px 8px" }}
               onClick={() => update(stepMenge(i.id, -1))}>−</button>
-            <button aria-label="Menge erhöhen" data-e2e="menge-plus" style={{ fontSize: 12, padding: "2px 8px" }}
+            <button aria-label="Menge erhöhen" title="Menge erhöhen" data-e2e="menge-plus" style={{ fontSize: 12, padding: "2px 8px" }}
               onClick={() => update(stepMenge(i.id, 1))}>＋</button>
           </>
         )}
-        <button onClick={() => update(deleteEinkauf(i.id))} aria-label="Eintrag löschen">✕</button>
+        <button onClick={() => update(deleteEinkauf(i.id))} aria-label="Eintrag löschen" title="Eintrag löschen">✕</button>
       </div>
     );
   }
@@ -77,7 +77,7 @@ export function EinkaufslisteView({ showToast }: EinkaufslisteViewProps) {
           />
           <input placeholder="Menge (optional)" value={menge} onChange={(e) => setMenge(e.target.value)} style={{ maxWidth: 120 }} />
           <input placeholder="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 130 }} />
-          <button onClick={handleAdd}>＋</button>
+          <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
         </div>
       </div>
 

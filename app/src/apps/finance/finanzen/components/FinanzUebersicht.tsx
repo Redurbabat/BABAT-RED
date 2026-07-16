@@ -157,28 +157,30 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             min="0"
             step="0.01"
             placeholder="Betrag (CHF)"
+            aria-label="Betrag"
             value={betrag}
             onChange={(e) => setBetragInput(e.target.value)}
           />
-          <select value={typ} onChange={(e) => wechsleTyp(e.target.value as "ein" | "aus")}>
+          <select value={typ} onChange={(e) => wechsleTyp(e.target.value as "ein" | "aus")} aria-label="Einnahme oder Ausgabe">
             <option value="aus">💸 Ausgabe</option>
             <option value="ein">💰 Einnahme</option>
           </select>
           {/* 500er #252: Icon je Kategorie im Dropdown */}
-          <select value={kat} onChange={(e) => setKat(e.target.value)} data-e2e="kat-select">
+          <select value={kat} onChange={(e) => setKat(e.target.value)} data-e2e="kat-select" aria-label="Kategorie">
             {katListe.map((k) => (
               <option key={k} value={k}>{katIcon(k)} {k}</option>
             ))}
             {!katListe.includes(kat) && <option value={kat}>{katIcon(kat)} {kat}</option>}
           </select>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Datum" />
           <input
             placeholder="Notiz"
+            aria-label="Notiz"
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
           {aktiveKonten.length > 0 && (
-            <select value={kontoId} onChange={(e) => setKontoId(e.target.value)}>
+            <select value={kontoId} onChange={(e) => setKontoId(e.target.value)} aria-label="Konto">
               <option value="">Kein Konto</option>
               {aktiveKonten.map((k) => (
                 <option key={k.id} value={k.id}>{KONTO_ICONS[k.typ]} {k.name}</option>
@@ -224,7 +226,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
           <input value={suche} onChange={(e) => setSuche(e.target.value)} data-e2e="buchung-suche"
             placeholder="🔍 Text, Kategorie oder Betrag" aria-label="Buchungen durchsuchen" style={{ width: 200 }} />
           {aktiveKonten.length > 0 && (
-            <select value={kontoFilter} onChange={(e) => setKontoFilter(e.target.value)} style={{ width: "auto" }}>
+            <select value={kontoFilter} onChange={(e) => setKontoFilter(e.target.value)} style={{ width: "auto" }} aria-label="Nach Konto filtern">
               <option value="">Alle Konten</option>
               {aktiveKonten.map((k) => (
                 <option key={k.id} value={k.id}>{KONTO_ICONS[k.typ]} {k.name}</option>
@@ -233,7 +235,7 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
             </select>
           )}
         </div>
-        {sichtbar.length === 0 && <p>📭 Keine Einträge{suche.trim() ? ` für „${suche}"` : ""}.</p>}
+        {sichtbar.length === 0 && <p role="status">📭 Keine Einträge{suche.trim() ? ` für „${suche}"` : ""}.</p>}
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <tbody>
             {[...sichtbar]
@@ -251,8 +253,8 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
                     {e.kontoId ? aktiveKonten.find((k) => k.id === e.kontoId)?.name ?? "" : ""}
                   </td>
                   <td>
-                    <button onClick={() => handleEdit(e.id)} title="Bearbeiten">✎</button>{" "}
-                    <button onClick={() => handleDelete(e.id)}>✕</button>
+                    <button onClick={() => handleEdit(e.id)} title="Bearbeiten" aria-label="Bearbeiten">✎</button>{" "}
+                    <button onClick={() => handleDelete(e.id)} aria-label="Löschen" title="Löschen">✕</button>
                   </td>
                 </tr>
               ))}

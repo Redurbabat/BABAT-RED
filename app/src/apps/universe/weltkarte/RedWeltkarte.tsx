@@ -141,7 +141,7 @@ export function RedWeltkarte({ showToast }: {
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button onClick={vollbild} className="wow-btn" style={btnStil}>⛶ Vollbild</button>
-          <a href={basis} target="_blank" rel="noopener" className="wow-btn" style={{ ...btnStil, textDecoration: "none" }}>
+          <a href={basis} target="_blank" rel="noopener noreferrer" className="wow-btn" style={{ ...btnStil, textDecoration: "none" }}>
             ↗ Neuer Tab
           </a>
         </div>
@@ -154,10 +154,10 @@ export function RedWeltkarte({ showToast }: {
             <input ref={sucheRef} value={suchtext} onChange={(e) => setSuchtext(e.target.value)}
               placeholder='Ort suchen („/" fokussiert) …' aria-label="Ort auf der Karte suchen"
               style={{ flex: 1, minWidth: 0, fontSize: 12.5, padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.05)", color: "inherit" }} />
-            <button type="submit" className="wow-btn" style={{ fontSize: 12, padding: "6px 12px" }}>🔍</button>
+            <button type="submit" className="wow-btn" aria-label="Suchen" title="Suchen" style={{ fontSize: 12, padding: "6px 12px" }}>🔍</button>
             {suchtext.trim() && (
               <button type="button" onClick={() => setLz(toggleLesezeichen(suchtext))} className="wow-chip"
-                style={{ cursor: "pointer", fontSize: 12, color: istLesezeichen(suchtext) ? "#eab308" : undefined }} title="Ort als Lesezeichen">{istLesezeichen(suchtext) ? "★" : "☆"}</button>
+                style={{ cursor: "pointer", fontSize: 12, color: istLesezeichen(suchtext) ? "#eab308" : undefined }} title="Ort als Lesezeichen" aria-label="Ort als Lesezeichen">{istLesezeichen(suchtext) ? "★" : "☆"}</button>
             )}
           </form>
           <span style={{ fontSize: 11.5, opacity: 0.55, width: "100%" }} />
@@ -166,7 +166,7 @@ export function RedWeltkarte({ showToast }: {
             {lz.map((o) => (
               <span key={o} className="wow-chip" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 12 }}>
                 <button onClick={() => springeZu(o)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit" }}>{o}</button>
-                <button onClick={() => setLz(toggleLesezeichen(o))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} title="Lesezeichen entfernen">✕</button>
+                <button onClick={() => setLz(toggleLesezeichen(o))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} title="Lesezeichen entfernen" aria-label="Lesezeichen entfernen">✕</button>
               </span>
             ))}
             <span style={{ fontSize: 11.5, opacity: 0.55, width: "100%" }} />
@@ -183,7 +183,7 @@ export function RedWeltkarte({ showToast }: {
             <button key={o} onClick={() => springeZu(o)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }}>{o}</button>
           ))}
           <button onClick={() => { const orte = ["Hewlêr", "Amed", "Silêmanî", "Wan", "Kobanê", "Mahabad", "Zürich", "Tokyo", "Kairo", "Rio", "Reykjavik"]; springeZu(orte[Math.floor(Math.random() * orte.length)]); }}
-            className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} title="Zufälliger Ort">🎲</button>
+            className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }} title="Zufälliger Ort" aria-label="Zufälliger Ort">🎲</button>
           <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 8 }}>Stätten:</span>
           {["Göbekli Tepe", "Lalisch", "Bisotun", "Shanidar", "Halabdscha"].map((o) => (
             <button key={o} onClick={() => springeZu(o)} className="wow-chip" style={{ cursor: "pointer", fontSize: 12 }}>{o}</button>
@@ -263,8 +263,8 @@ export function RedWeltkarte({ showToast }: {
           <button onClick={() => { const on = !ton; setTon(on); schalter("sound", on); }} className="wow-chip"
             style={{ cursor: "pointer", fontSize: 11, background: ton ? `${AKZENT}33` : undefined }} title="Umgebungston an/aus">🔉 Ton</button>
           <span style={{ fontSize: 11.5, opacity: 0.55, marginLeft: 6 }}>🔤 Schrift:</span>
-          <button onClick={() => { const w = Math.max(90, schrift - 10); setSchrift(w); sendeAnKarte({ type: "red:regler", id: "font", wert: w }); }} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Kleiner">A−</button>
-          <button onClick={() => { const w = Math.min(135, schrift + 10); setSchrift(w); sendeAnKarte({ type: "red:regler", id: "font", wert: w }); }} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Größer">A+</button>
+          <button onClick={() => { const w = Math.max(90, schrift - 10); setSchrift(w); sendeAnKarte({ type: "red:regler", id: "font", wert: w }); }} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Kleiner" aria-label="Kleiner">A−</button>
+          <button onClick={() => { const w = Math.min(135, schrift + 10); setSchrift(w); sendeAnKarte({ type: "red:regler", id: "font", wert: w }); }} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Größer" aria-label="Größer">A+</button>
         </div>
       )}
 
@@ -307,7 +307,7 @@ export function RedWeltkarte({ showToast }: {
               </div>
               <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
                 <button onClick={nochmal} className="wow-btn" style={btnStil}>↻ Erneut versuchen</button>
-                <a href={basis} target="_blank" rel="noopener" className="wow-btn" style={{ ...btnStil, textDecoration: "none" }}>
+                <a href={basis} target="_blank" rel="noopener noreferrer" className="wow-btn" style={{ ...btnStil, textDecoration: "none" }}>
                   ↗ Neuer Tab
                 </a>
               </div>
@@ -319,7 +319,7 @@ export function RedWeltkarte({ showToast }: {
       <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, opacity: 0.75, marginTop: 8, padding: "8px 10px", borderRadius: 10, background: `${AKZENT}12`, border: `1px solid ${AKZENT}22` }}>
         <span>💡</span>
         <span style={{ flex: 1 }}>{tippDesTages(tippNr)}</span>
-        <button onClick={() => setTippNr((n) => n + 1)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Nächster Tipp">🔀</button>
+        <button onClick={() => setTippNr((n) => n + 1)} className="wow-chip" style={{ cursor: "pointer", fontSize: 11 }} title="Nächster Tipp" aria-label="Nächster Tipp">🔀</button>
       </div>
       <div style={{ fontSize: 11.5, opacity: 0.5, marginTop: 8, padding: "0 2px" }}>
         Eigenständige App, same-origin eingebettet. Kürzel: „/" Suche · t Tour · r Zurücksetzen · n Nachtmodus.

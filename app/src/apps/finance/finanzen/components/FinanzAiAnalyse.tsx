@@ -39,7 +39,7 @@ export function FinanzAiAnalyse({ showToast }: FinanzAiAnalyseProps) {
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           {mint?.emoji ?? "🧠"} KI-Finanzanalyse {mint?.name ? `(${mint.name})` : ""}
         </div>
-        <button onClick={() => setOffen(!offen)}>{offen ? "Schließen" : "Öffnen"}</button>
+        <button onClick={() => setOffen(!offen)} aria-expanded={offen}>{offen ? "Schließen" : "Öffnen"}</button>
       </div>
 
       {offen && (
@@ -52,7 +52,7 @@ export function FinanzAiAnalyse({ showToast }: FinanzAiAnalyseProps) {
 
           <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
             <button onClick={erstellen} disabled={laedt}>{laedt ? "Analysiere…" : "🧠 Analyse erstellen"}</button>
-            <button onClick={() => setZeigeKontext(!zeigeKontext)} style={{ fontSize: 12 }}>
+            <button onClick={() => setZeigeKontext(!zeigeKontext)} aria-expanded={zeigeKontext} style={{ fontSize: 12 }}>
               {zeigeKontext ? "Datengrundlage verbergen" : "Datengrundlage anzeigen"}
             </button>
           </div>

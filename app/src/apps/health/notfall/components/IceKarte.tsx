@@ -51,18 +51,21 @@ export function IceKarte() {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
         <input
           placeholder="🩸 Blutgruppe (z. B. A+)"
+          aria-label="Blutgruppe"
           defaultValue={info.blutgruppe ?? ""}
           onBlur={(e) => update(setzeNotfallInfo({ blutgruppe: e.target.value.trim() }))}
           style={{ width: 150 }}
         />
         <input
           placeholder="⚠️ Allergien (z. B. Penicillin)"
+          aria-label="Allergien"
           defaultValue={info.allergien ?? ""}
           onBlur={(e) => update(setzeNotfallInfo({ allergien: e.target.value.trim() }))}
           style={{ minWidth: 180 }}
         />
         <input
           placeholder="Hinweise (z. B. Diabetes)"
+          aria-label="Hinweise"
           defaultValue={info.hinweise ?? ""}
           onBlur={(e) => update(setzeNotfallInfo({ hinweise: e.target.value.trim() }))}
           style={{ minWidth: 160 }}

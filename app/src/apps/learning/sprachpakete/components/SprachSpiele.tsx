@@ -159,7 +159,7 @@ function TippSpiel({ woerter, code, akzent }: { woerter: PaketWort[]; code: stri
       {geprueft && (
         <div style={{ marginTop: 12, fontSize: 14, fontWeight: 700, color: geprueft.korrekt ? "#22c55e" : "#f87171" }}>
           {geprueft.korrekt ? "✓ Richtig!" : `✗ Richtig wäre: ${wort.w}`}
-          {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer", marginLeft: 8, color: akzent }} onClick={() => sprich(wort.w, code)}>🔊</button>}
+          {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer", marginLeft: 8, color: akzent }} onClick={() => sprich(wort.w, code)} aria-label="Vorlesen" title="Vorlesen">🔊</button>}
         </div>
       )}
     </div>

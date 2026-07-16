@@ -46,12 +46,12 @@ export function NotfallView({ showToast }: NotfallViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Kontakt hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
-          <input placeholder="Telefon" value={tel} onChange={(e) => setTel(e.target.value)} />
+          <input placeholder="Name" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input placeholder="Telefon" aria-label="Telefon" value={tel} onChange={(e) => setTel(e.target.value)} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input placeholder="Beziehung" value={rel} onChange={(e) => setRel(e.target.value)} />
-          <input placeholder="Notiz" value={note} onChange={(e) => setNote(e.target.value)} />
+          <input placeholder="Beziehung" aria-label="Beziehung" value={rel} onChange={(e) => setRel(e.target.value)} />
+          <input placeholder="Notiz" aria-label="Notiz" value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
         <button onClick={handleAdd}>＋ Hinzufügen</button>
       </div>
@@ -66,7 +66,7 @@ export function NotfallView({ showToast }: NotfallViewProps) {
               <button type="button" style={{ marginTop: 8, fontWeight: 700 }}>📞 {k.tel}</button>
             </a>
             {k.note && <p style={{ fontSize: 12, fontStyle: "italic" }}>{k.note}</p>}
-            <button onClick={() => handleDelete(k.id)} style={{ marginTop: 8 }}>✕</button>
+            <button onClick={() => handleDelete(k.id)} style={{ marginTop: 8 }} aria-label="Löschen" title="Löschen">✕</button>
           </div>
         ))}
       </div>

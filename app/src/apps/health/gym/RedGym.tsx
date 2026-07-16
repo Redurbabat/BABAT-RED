@@ -280,7 +280,7 @@ function TrainingsLog({ showToast, initialExerciseId }: { showToast: (m: string)
                 <strong>{name(l.uebungId)}</strong> · {l.gewicht > 0 ? `${l.gewicht} kg × ` : ""}{l.wdh} Wdh × {l.saetze} Sätze
                 <span style={{ opacity: 0.55 }}> · ≈1RM {epley1RM(l.gewicht, l.wdh)} kg</span>
               </span>
-              <button aria-label="Eintrag löschen" style={{ fontSize: 12 }}
+              <button aria-label="Eintrag löschen" title="Eintrag löschen" style={{ fontSize: 12 }}
                 onClick={() => { if (confirm("Diesen Log-Eintrag löschen?")) update(loescheGymLog(l.id)); }}>🗑</button>
             </div>
           ))}

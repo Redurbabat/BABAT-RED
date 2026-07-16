@@ -89,6 +89,10 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
                   key={a.id}
                   className="glass"
                   onClick={() => setAgentId(a.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setAgentId(a.id); } }}
+                  aria-label={`Agent ${a.name} öffnen`}
                   style={{ ...panel, cursor: "pointer", borderTop: `2px solid ${a.farbe}` }}
                 >
                   <div style={{ fontSize: 22 }}>{a.emoji}</div>
@@ -186,14 +190,14 @@ function Gedaechtnis({ showToast }: { showToast: (m: string) => void }) {
       {m.langzeit.length ? m.langzeit.map((f) => (
         <div key={f.id} style={{ display: "flex", gap: 8, alignItems: "center", padding: "4px 0", fontSize: 12.5 }}>
           <span style={{ flex: 1 }}>{f.text}</span>
-          <button onClick={() => update(delFakt(f.id))} style={{ fontSize: 11, padding: "2px 7px" }} aria-label="Fakt löschen">✕</button>
+          <button onClick={() => update(delFakt(f.id))} style={{ fontSize: 11, padding: "2px 7px" }} aria-label="Fakt löschen" title="Fakt löschen">✕</button>
         </div>
       )) : (
         <div style={{ fontSize: 13, color: "var(--muted-c)", marginBottom: 8 }}>Dauerhafte Wahrheiten, die jeder Agent kennt (z.B. „Zahltag am 25.").</div>
       )}
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-        <input placeholder="Neuen Fakt merken…" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} onKeyDown={(e) => { if (e.key === "Enter" && neu.trim()) { update(addFakt(neu)); setNeu(""); } }} />
-        <button onClick={() => { if (neu.trim()) { update(addFakt(neu)); setNeu(""); } }}>＋</button>
+        <input placeholder="Neuen Fakt merken…" aria-label="Neuen Fakt merken" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} onKeyDown={(e) => { if (e.key === "Enter" && neu.trim()) { update(addFakt(neu)); setNeu(""); } }} />
+        <button onClick={() => { if (neu.trim()) { update(addFakt(neu)); setNeu(""); } }} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
       </div>
       {m.mittelfristig[0] && (
         <div style={{ fontSize: 11.5, color: "var(--muted-c)", marginTop: 10, borderTop: "1px solid var(--border-c)", paddingTop: 8 }}>
@@ -563,7 +567,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
   return (
     <div style={{ maxWidth: 760, margin: "0 auto" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-        <button onClick={onZurueck} aria-label="Zurück">←</button>
+        <button onClick={onZurueck} aria-label="Zurück" title="Zurück">←</button>
         <div style={{ fontSize: 22 }}>{agent.emoji}</div>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 650 }}>{agent.name}</div>
@@ -694,7 +698,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           🎤
         </button>
         <input
-          placeholder={hoert ? "Ich höre zu…" : `${agent.name} fragen…`}
+          placeholder={hoert ? "Ich höre zu…" : `${agent.name} fragen…`} aria-label="Nachricht an den Agenten"
           value={frage}
           onChange={(e) => setFrage(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && senden()}

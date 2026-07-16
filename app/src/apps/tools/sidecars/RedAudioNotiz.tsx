@@ -126,7 +126,7 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
               <div className="wow-card" style={{ padding: 14 }}>
                 <b style={{ fontSize: 12.5 }}>📝 Transkript ({quelle})</b>
                 <textarea rows={8} value={transkript} onChange={(e) => setTranskript(e.target.value)}
-                  style={{ width: "100%", marginTop: 8 }} />
+                  aria-label="Transkript" style={{ width: "100%", marginTop: 8 }} />
                 <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                   <button className="wow-btn" onClick={speichern}>🧠 Als Notiz speichern</button>
                   <button className="wow-btn" onClick={() => { setTranskript(""); setQuelle(""); }}>Verwerfen</button>
