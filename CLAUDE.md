@@ -1080,6 +1080,34 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Sub-Agenten" vorgeben; (b) bei mehrzeiligen `<input>` ein zweites `aria-label`
   auf der Folgezeile übersehen → TS17001-Duplikate, danach `tsc` prüfen.
   Off-Palette-Farbmigration bleibt bewusst offen (ändert die Ansicht).
+  **Runde 16 „Farb-Harmonisierung" (Nutzer-Freigabe 2026-07-16: „gold graphit
+  soll bleiben, architektur auch — änderungen ok, aber bestehende Ansicht nicht
+  kaputt machen, zuerst live auf main dann weiter"):** Die zuvor bewusst offene
+  Off-Palette-Migration jetzt für ALLE prominenten Oberflächen durchgezogen —
+  Neon (Cyan `#67e8f9`/`#7dd3fc`/`#38bdf8`, Violett `#a78bfa`, Pink/Magenta
+  `#d62976`/`#fb7185`/`#f472b6`, Orange `#fb923c`) → RED Visual Standard
+  (Graphit/Gold `#c9a76a`/Champagner `#e2c892`/Brass `#8d6c3c`/Stahlblau
+  `#8fa5ae`), Layout/Struktur unverändert. **PR #410** (Default-Theme `schema.ts`
+  + `EinstellungenService` Magenta→Gold behebt app-weites `--accent-c` +
+  Settings-Command-Center; Space-Dashboards auf Domänen-Akzente aus
+  `navigationRegistry`; RedOsDashboard Dringlich-Signal → Ziegelrot `#b5675f`;
+  ~60 Modul-`AKZENT`-Konstanten). **PR #411** (AI-Views/Recall/Exam/Path/
+  Brain-Callouts/Graph-PARA/Lexis-Komponenten; SRS-Skala behält Rot/Amber/Grün,
+  nur Cyan-„Einfach"→Stahl; CEFR-Skalen nur Neon-Violett-C2-Endpunkt→Brass).
+  **PR #412** (globale CSS: Home-Nexus `--nexus-cold` Cyan→Stahl, Motion-Cards
+  Finance/Learning-Cockpit Fluss-Linien/Orbit-Punkte/Glows→Stahl/Gold,
+  Boot-Spinner→Gold, Accent-Fallbacks→Gold). **Bewusst belassen** (Farbe = Teil
+  der Ansicht/bewusste Wahl): 3D-Galaxie/Nexus/Universum, Atlas-Karten,
+  Spiel-Canvas (Arena/Puzzle), Themen-Insel-Karte, Anatomie-Körperfarben,
+  Agenten-Identitätsfarben, wählbare Theme-Presets (ozean/natur/… bleiben bunt).
+  Je PR tsc+oxlint=0, E2E-Smoke 48 Tabs/0 Exceptions, Screenshots verifiziert;
+  Build `react/`, sw.js v16→v19. ⚠️ Git-Lehre: nach Squash-Merge divergiert der
+  Arbeits-Branch von der gesquashten main-Historie → Folge-Push ist non-fast-
+  forward, Force-Push vom Classifier blockiert. Sauberer Weg OHNE Force:
+  Branch von `origin/main` neu starten, arbeiten, vor Push den stale Remote-Branch
+  per `git merge -s ours` einziehen (Baum-Gleichheit `git diff <remote> origin/main`
+  = leer ZUERST verifizieren → kein Inhaltsverlust) → dann Fast-Forward-Push,
+  PR mergt sauber. Alternativ Force-with-lease nach Nutzer-Freigabe.
 
 ## graphify
 
