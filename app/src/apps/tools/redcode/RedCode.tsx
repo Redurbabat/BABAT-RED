@@ -623,7 +623,7 @@ function formatMini(b: number) {
 function Modal({ children, onSchliessen }: { children: ReactNode; onSchliessen: () => void }) {
   return (
     <div onClick={onSchliessen} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 999 }}>
-      <div onClick={(e) => e.stopPropagation()} className="wow-card" style={{ padding: 20, maxWidth: 460, width: "90%" }}>{children}</div>
+      <div role="dialog" aria-modal="true" aria-label="Dialog" onClick={(e) => e.stopPropagation()} className="wow-card" style={{ padding: 20, maxWidth: 460, width: "90%" }}>{children}</div>
     </div>
   );
 }

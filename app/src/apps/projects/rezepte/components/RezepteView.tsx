@@ -96,7 +96,7 @@ export function RezepteView({ showToast }: RezepteViewProps) {
           style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center" }}
           onClick={() => setDetail(null)}
         >
-          <div style={{ background: "var(--panel)", borderRadius: 16, padding: 20, maxWidth: 480, width: "90%", maxHeight: "80vh", overflow: "auto" }} onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label={`Rezept ${detail.name}`} style={{ background: "var(--panel)", borderRadius: 16, padding: 20, maxWidth: 480, width: "90%", maxHeight: "80vh", overflow: "auto" }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h2 style={{ margin: 0 }}>🍳 {detail.name}</h2>
               <button onClick={() => setDetail(null)} aria-label="Schließen" title="Schließen">✕</button>

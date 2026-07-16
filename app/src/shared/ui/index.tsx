@@ -84,7 +84,7 @@ export function Modal({ offen, titel, onClose, children }: {
 }) {
   if (!offen) return null;
   return (
-    <div role="dialog" aria-modal="true" onClick={onClose}
+    <div role="dialog" aria-modal="true" aria-label={titel} onClick={onClose}
       style={{ position: "fixed", inset: 0, background: "rgba(4,4,10,0.6)", display: "grid", placeItems: "center", zIndex: 1000, padding: 16 }}>
       <div className="wow-card" onClick={(e) => e.stopPropagation()}
         style={{ padding: 20, maxWidth: 560, width: "100%", maxHeight: "85vh", overflow: "auto" }}>
