@@ -8,7 +8,7 @@ import { zutatenListe, zutatenAufListe, kommendeGeburtstage } from "./services/A
  * 🧺 RED Alltag-Helfer — Rezept→Einkauf + Geburtstage.
  * ============================================================ */
 
-const AKZENT = "#fb923c";
+const AKZENT = "#c9a76a";
 type Modus = "kochen" | "geburtstage";
 
 export function RedAlltag({ showToast, onNavigate }: {

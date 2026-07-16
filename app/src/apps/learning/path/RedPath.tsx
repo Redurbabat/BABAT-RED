@@ -46,7 +46,7 @@ export function RedPath({ onNavigate }: {
       <AuroraBackground accent="#8fa5ae" />
       <div style={{ position: "relative", maxWidth: 720, margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
-          <GlowRing value={Math.min(100, status.schritte * 25)} size={54} color="#67e8f9" />
+          <GlowRing value={Math.min(100, status.schritte * 25)} size={54} color="#8fa5ae" />
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🧭 RED Path</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>

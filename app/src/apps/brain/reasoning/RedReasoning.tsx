@@ -113,7 +113,7 @@ function Karte({ icon, titel, text, children }: { icon: string; titel: string; t
 function Zahl({ label, wert }: { label: string; wert: number }) {
   return (
     <div className="wow-chip" style={{ fontSize: 12.5 }}>
-      {label}: <b style={{ color: wert ? "#f472b6" : "#4ade80" }}>{wert}</b>
+      {label}: <b style={{ color: wert ? "#c9a76a" : "#4ade80" }}>{wert}</b>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { GlowRing } from "../../../components/wow/WowBits";
 import { coachPruefungen } from "./PruefungsCoachService";
 import type { TabId } from "../../../app/redOsSpaces";
 
-const FARBE = { rot: "#fb7185", gelb: "#f59f00", gruen: "#37b24d" } as const;
+const FARBE = { rot: "#c9a76a", gelb: "#f59f00", gruen: "#37b24d" } as const;
 
 /* 🧑‍🏫 RED Prüfungs-Coach — Countdown + adaptiver Lernplan je Prüfung. */
 export function RedPruefungsCoach({ onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {

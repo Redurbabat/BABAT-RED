@@ -18,7 +18,7 @@ import {
  * (redOs → KI-tabu). Alters-Gate wie der Tresor-Guard.
  * ============================================================ */
 
-const AKZENT = "#fb7185";
+const AKZENT = "#a87b72";
 const GATE_KEY = "redOs.intima.unlocked"; // pro Session
 
 type Ansicht = "themen" | "quiz" | "kompass" | "glossar" | "faq";

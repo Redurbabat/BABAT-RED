@@ -10,7 +10,7 @@ import { lexisStats, heutePlan, leseLexis } from "../lexis/services/LexisService
  * Rein abgeleitet (lexisStats + heutePlan). Fortschritt, Themen, Ziel.
  * ============================================================ */
 
-const AKZENT = "#2dd4bf";
+const AKZENT = "#8fa5ae";
 
 export function RedSprachreport({ onNavigate }: {
   showToast: (msg: string) => void;
@@ -47,12 +47,12 @@ export function RedSprachreport({ onNavigate }: {
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10, marginBottom: 16 }}>
-          {kachel("📚", stats.gelernt, "gelernt", "#67e8f9")}
+          {kachel("📚", stats.gelernt, "gelernt", "#8fa5ae")}
           {kachel("💪", stats.aktiv, "sitzt gut", "#4ade80")}
           {kachel("⏰", stats.faellig, "fällig", "#e8b339")}
-          {kachel("⭐", stats.favoriten, "Favoriten", "#facc15")}
-          {kachel("🔥", stats.streak, "Streak", "#fb923c")}
-          {kachel("✨", stats.xp, "LEXIS-XP", "#a78bfa")}
+          {kachel("⭐", stats.favoriten, "Favoriten", "#e2c892")}
+          {kachel("🔥", stats.streak, "Streak", "#c9a76a")}
+          {kachel("✨", stats.xp, "LEXIS-XP", "#8d6c3c")}
         </div>
 
         <div className="wow-card" style={{ padding: 16, marginBottom: 14 }}>

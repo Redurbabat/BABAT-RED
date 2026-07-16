@@ -38,7 +38,7 @@ const BEWERTUNGEN: { b: RecallBewertung; label: string; farbe: string }[] = [
   { b: 0, label: "✖ Nochmal", farbe: "#e5534b" },
   { b: 1, label: "😅 Schwer", farbe: "#e8b339" },
   { b: 2, label: "👍 Gut", farbe: "#3fb950" },
-  { b: 3, label: "⚡ Einfach", farbe: "#38bdf8" },
+  { b: 3, label: "⚡ Einfach", farbe: "#8fa5ae" },
 ];
 
 function Kennzahl({ wert, label, sub, farbe }: { wert: string; label: string; sub?: string; farbe: string }) {
@@ -143,7 +143,7 @@ export function RedRecall({ showToast, onNavigate }: {
       <AuroraBackground />
       <div style={{ position: "relative", maxWidth: 780, margin: "0 auto", padding: "4px 2px 24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
-          <GlowRing value={stat.masteryProzent} size={54} color="#a78bfa" />
+          <GlowRing value={stat.masteryProzent} size={54} color="#c9a76a" />
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>🧠 RED Recall</h1>
             <div style={{ fontSize: 12.5, opacity: 0.65 }}>
@@ -161,9 +161,9 @@ export function RedRecall({ showToast, onNavigate }: {
               <div style={{ fontSize: 12, opacity: 0.75, marginTop: 4 }}>heute geschafft</div>
             </div>
           </div>
-          <Kennzahl wert={String(stat.faellig)} label="heute fällig" sub={`von ${stat.gesamt} Karten`} farbe="#38bdf8" />
+          <Kennzahl wert={String(stat.faellig)} label="heute fällig" sub={`von ${stat.gesamt} Karten`} farbe="#8fa5ae" />
           <Kennzahl wert={`${stat.masteryProzent} %`} label="gefestigt" sub="Stabilität ≥ 21 Tage" farbe="#3fb950" />
-          <Kennzahl wert={`${stat.oRecall} %`} label="Ø Recall-Stärke" sub={`${stat.geuebt} geübt`} farbe="#a78bfa" />
+          <Kennzahl wert={`${stat.oRecall} %`} label="Ø Recall-Stärke" sub={`${stat.geuebt} geübt`} farbe="#c9a76a" />
           <Kennzahl wert={`${gami.streak}🔥`} label="Lern-Streak" sub={`Level ${gami.level} · ${gami.titel}`} farbe="#e8b339" />
         </div>
 
@@ -202,14 +202,14 @@ export function RedRecall({ showToast, onNavigate }: {
               {[[20, "20 Karten"], [50, "50 Karten"], [0, "Alle"]].map(([n, l]) => (
                 <button key={n} className="wow-chip" aria-pressed={limit === n} data-e2e={`limit-${n}`}
                   onClick={() => setLimit(n as number)}
-                  style={{ cursor: "pointer", ...(limit === n ? { outline: "2px solid #a78bfa", fontWeight: 700 } : {}) }}>
+                  style={{ cursor: "pointer", ...(limit === n ? { outline: "2px solid #c9a76a", fontWeight: 700 } : {}) }}>
                   {l}
                 </button>
               ))}
               {/* 500er #195: Reihenfolge mischen */}
               <button className="wow-chip" aria-pressed={zufall} data-e2e="zufall-toggle"
                 onClick={() => { setZufall((v) => !v); setZeigeAntwort(false); }}
-                style={{ cursor: "pointer", ...(zufall ? { outline: "2px solid #a78bfa", fontWeight: 700 } : {}) }}>
+                style={{ cursor: "pointer", ...(zufall ? { outline: "2px solid #c9a76a", fontWeight: 700 } : {}) }}>
                 🔀 Zufall
               </button>
             </div>
@@ -253,7 +253,7 @@ export function RedRecall({ showToast, onNavigate }: {
                   <div>
                     <div>{karte.front}</div>
                     {zeigeAntwort && (
-                      <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--border-c)", color: "var(--accent-c, #38bdf8)", fontWeight: 600 }}>
+                      <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--border-c)", color: "var(--accent-c, #c9a76a)", fontWeight: 600 }}>
                         {karte.back}
                       </div>
                     )}

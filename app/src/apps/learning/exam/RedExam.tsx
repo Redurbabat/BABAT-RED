@@ -95,7 +95,7 @@ export function RedExam({
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent={summary.passed ? "#37b24d" : "#67e8f9"} />
+      <AuroraBackground accent={summary.passed ? "#37b24d" : "#8fa5ae"} />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">RED Exam</p>
@@ -119,7 +119,7 @@ export function RedExam({
         </div>
         <div className="wow-scene">
           <div className="wow-card" style={{ width: 190, minHeight: 190, display: "grid", placeItems: "center" }}>
-            <GlowRing value={summary.average} size={148} color={summary.passed ? "#37b24d" : "#67e8f9"} label={`${summary.average}%`} sub={summary.label} />
+            <GlowRing value={summary.average} size={148} color={summary.passed ? "#37b24d" : "#8fa5ae"} label={`${summary.average}%`} sub={summary.label} />
           </div>
         </div>
       </section>

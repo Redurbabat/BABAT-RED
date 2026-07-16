@@ -491,7 +491,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                     {/* 🔀 RED Git — echtes Branch/Commit/PR */}
                     <div style={{ marginTop: 12, borderTop: "1px solid rgba(255,255,255,.08)", paddingTop: 10 }}>
                       {run.prUrl ? (
-                        <div style={{ fontSize: 12.5 }}>🔀 Pull Request erstellt: <a href={run.prUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{run.prUrl}</a></div>
+                        <div style={{ fontSize: 12.5 }}>🔀 Pull Request erstellt: <a href={run.prUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#8fa5ae" }}>{run.prUrl}</a></div>
                       ) : gitKonfiguriert(db) ? (
                         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                           <button className="wow-btn" onClick={gitPR} disabled={gitBusy}>{gitBusy ? "Erstellt PR…" : "🔀 Branch/Commit/PR erstellen"}</button>

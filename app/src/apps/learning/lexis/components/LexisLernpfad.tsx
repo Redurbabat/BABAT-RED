@@ -3,7 +3,7 @@ import { lexisNiveauLeiter } from "../services/LexisService";
 import type { LexisNiveau } from "../../../../database/schema";
 
 const NIVEAU_FARBE: Record<LexisNiveau, string> = {
-  A1: "#34d399", A2: "#4ade80", B1: "#f59e0b", B2: "#fb923c", C1: "#f87171", C2: "#c084fc",
+  A1: "#34d399", A2: "#4ade80", B1: "#f59e0b", B2: "#fb923c", C1: "#f87171", C2: "#8d6c3c",
 };
 
 // Motivations-Schwelle: 70 % der Wörter des Vorgänger-Niveaus gelernt. Das ist

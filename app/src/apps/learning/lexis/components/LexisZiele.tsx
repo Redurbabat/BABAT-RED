@@ -64,7 +64,7 @@ export function LexisZiele({ showToast, sprache }: LexisZieleProps) {
               onChange={(e) => setMenge(Math.max(1, Number(e.target.value)))}
               style={{ width: 80 }} />
           </label>
-          <button onClick={anlegen} style={{ fontSize: 12.5, fontWeight: 600, borderColor: "#a78bfa" }}>
+          <button onClick={anlegen} style={{ fontSize: 12.5, fontWeight: 600, borderColor: "#c9a76a" }}>
             Ziel starten
           </button>
         </div>
@@ -99,7 +99,7 @@ export function LexisZiele({ showToast, sprache }: LexisZieleProps) {
                 <div style={{ height: 6, borderRadius: 4, background: "rgba(148,163,184,0.2)", overflow: "hidden" }}>
                   <div style={{
                     height: "100%", width: `${fs.prozent}%`, borderRadius: 4,
-                    background: fs.erreicht ? "#34d399" : ueberfaellig ? "#f87171" : "#a78bfa",
+                    background: fs.erreicht ? "#34d399" : ueberfaellig ? "#f87171" : "#c9a76a",
                   }} />
                 </div>
               </div>

@@ -10,7 +10,7 @@ import { sucheAlles, MEM_LABEL, type MemTyp } from "./services/MemorySucheServic
  * Eine Suche über alle Bereiche (Tresor & Tagebuch bleiben privat).
  * ============================================================ */
 
-const AKZENT = "#38bdf8";
+const AKZENT = "#aa9ab8";
 
 export function RedMemory({ onNavigate }: {
   showToast: (msg: string) => void;

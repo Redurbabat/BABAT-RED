@@ -9,7 +9,7 @@ import { baueReplay } from "./services/LifeReplayService";
  * aus allen nicht-privaten Daten. Tagebuch/Tresor/Intima bleiben unsichtbar.
  * ============================================================ */
 
-const AKZENT = "#7dd3fc";
+const AKZENT = "#c9a76a";
 
 export function RedZeitmaschine({ showToast, onNavigate }: {
   showToast: (msg: string) => void;

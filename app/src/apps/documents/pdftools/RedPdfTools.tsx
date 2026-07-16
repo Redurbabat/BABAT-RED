@@ -6,7 +6,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseSidecars } from "../../tools/sidecars/services/SidecarService";
 import { PDF_OPS, pdfOp, stirlingOp } from "./services/StirlingService";
 
-const AKZENT = "#38bdf8";
+const AKZENT = "#c6c1b7";
 
 export function RedPdfTools({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
   const [db] = useDB();

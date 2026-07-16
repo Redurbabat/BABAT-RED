@@ -14,7 +14,7 @@ import { baueDiagnose } from "./services/PuzzleService";
 
 const AKZENT = "#c9a76a";
 
-const FARBE: Record<number, string> = { 1: "#7dd3fc", 2: "#e8b339", 3: "#f87171" };
+const FARBE: Record<number, string> = { 1: "#8fa5ae", 2: "#e8b339", 3: "#f87171" };
 
 export function RedPuzzle({ onNavigate }: {
   showToast: (msg: string) => void;

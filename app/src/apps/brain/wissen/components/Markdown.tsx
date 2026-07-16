@@ -119,8 +119,8 @@ function ListenEbene({ items, pos, baseIndent, onWikilink, onToggleCheckbox }: {
 }
 
 const CALLOUT: Record<string, { ico: string; farbe: string; label: string }> = {
-  info: { ico: "ℹ️", farbe: "#38bdf8", label: "Info" },
-  note: { ico: "📝", farbe: "#a78bfa", label: "Notiz" },
+  info: { ico: "ℹ️", farbe: "#8fa5ae", label: "Info" },
+  note: { ico: "📝", farbe: "#c9a76a", label: "Notiz" },
   tip: { ico: "💡", farbe: "#34d399", label: "Tipp" },
   warn: { ico: "⚠️", farbe: "#fbbf24", label: "Achtung" },
   warning: { ico: "⚠️", farbe: "#fbbf24", label: "Achtung" },

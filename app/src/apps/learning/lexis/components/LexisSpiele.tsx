@@ -256,7 +256,7 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
   return (
     <div style={{ display: "grid", gap: 10 }} data-e2e="duell">
       <div style={{ fontSize: 12, opacity: 0.65 }}>
-        🤝 Frage {idx + 1}/{fragen.length} · <b style={{ color: spieler === 0 ? "#38bdf8" : "#f472b6" }}>Spieler {spieler === 0 ? "A" : "B"}</b> ist dran · Stand {punkte[0]} : {punkte[1]}
+        🤝 Frage {idx + 1}/{fragen.length} · <b style={{ color: spieler === 0 ? "#8fa5ae" : "#c9a76a" }}>Spieler {spieler === 0 ? "A" : "B"}</b> ist dran · Stand {punkte[0]} : {punkte[1]}
       </div>
       <div className="wow-card" style={{ padding: 18, textAlign: "center" }}>
         <div style={{ fontSize: 13, opacity: 0.6 }}>Was heißt …</div>

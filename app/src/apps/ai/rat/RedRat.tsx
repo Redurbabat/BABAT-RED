@@ -36,10 +36,10 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#fb7185" />
+      <AuroraBackground accent="#c9a76a" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
-          <p className="wow-hero-eyebrow" style={{ color: "#fb7185" }}>🤝 RED RAT</p>
+          <p className="wow-hero-eyebrow" style={{ color: "#c9a76a" }}>🤝 RED RAT</p>
           <h1>Frag dein ganzes Team</h1>
           <p>Stell eine Frage — mehrere Agenten antworten aus ihrer Rolle, und der Commander fasst alles zu EINER Empfehlung zusammen.</p>
         </div>

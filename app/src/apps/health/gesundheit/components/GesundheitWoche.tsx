@@ -56,11 +56,11 @@ export function GesundheitWoche({ db }: { db: DB }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, marginTop: 10 }}>
         <div>
           <div style={{ fontSize: 11.5, opacity: 0.65, marginBottom: 4 }}>💧 Wasser — Ø {wasserSchnitt.toFixed(1)} L/Tag</div>
-          <Balken werte={daten.wasser} farbe="#38bdf8" einheit="L" ziel={2} />
+          <Balken werte={daten.wasser} farbe="#8fa5ae" einheit="L" ziel={2} />
         </div>
         <div>
           <div style={{ fontSize: 11.5, opacity: 0.65, marginBottom: 4 }}>😴 Schlaf — Ø {schlafSchnitt.toFixed(1)} h {schlafSchnitt > 0 && schlafSchnitt < 7 ? "⚠️" : ""}</div>
-          <Balken werte={daten.schlaf} farbe="#a78bfa" einheit="h" ziel={8} />
+          <Balken werte={daten.schlaf} farbe="#c9a76a" einheit="h" ziel={8} />
         </div>
         {daten.letztes?.kg && (
           <div style={{ fontSize: 12.5, alignSelf: "center" }}>

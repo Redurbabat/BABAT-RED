@@ -58,7 +58,7 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
 
   return (
     <div className="wow-view">
-      <AuroraBackground accent="#fb7185" />
+      <AuroraBackground accent="#c9a76a" />
       <section className="wow-hero wow-scene">
         <div className="wow-hero-copy">
           <p className="wow-hero-eyebrow">AI · RED Council</p>

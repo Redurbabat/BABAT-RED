@@ -15,7 +15,7 @@ export function RedAutopilot({ showToast, onNavigate }: { showToast: (m: string)
   const befunde = autopilotBefunde(db);
   const score = sauberkeitsScore(befunde);
   const aktionen = befunde.filter((b) => b.aktion);
-  const ringFarbe = score >= 80 ? "#37b24d" : score >= 55 ? "#f59f00" : "#fb7185";
+  const ringFarbe = score >= 80 ? "#37b24d" : score >= 55 ? "#f59f00" : "#b5675f";
 
   const allesSichere = () => {
     if (!aktionen.length) return;
@@ -56,7 +56,7 @@ export function RedAutopilot({ showToast, onNavigate }: { showToast: (m: string)
       <div className="wow-grid cols-2 wow-scene">
         {befunde.map((b) => (
           <TiltCard key={b.id} intensity={6} glow={false}
-            style={{ ["--wow-card-accent" as string]: b.ton === "aktion" ? "#f59f00" : "#7dd3fc" }}>
+            style={{ ["--wow-card-accent" as string]: b.ton === "aktion" ? "#f59f00" : "#8fa5ae" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <span style={{ fontSize: 26 }}>{b.ico}</span>
               <div style={{ flex: 1 }}>
