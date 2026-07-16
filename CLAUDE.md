@@ -1044,6 +1044,21 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   Build `react/` neu, sw.js SHELL/ASSETS v1→v2. Off-Palette-Restliste
   (violett/cyan/pink-Akzente in Dashboards/Home-Apps) bleibt als spätere
   gezielte Migration offen.
+  **Runde 2 (Nutzer „weiter bis 100"):** zweite additive Welle, ~250 echte
+  Verbesserungen. Domänen-getrennte Sweep-Agenten (Set A ai/tools/universe/
+  documents/settings/components selbst editiert; Set B home/health/finance/
+  brain/projects/learning) ergänzten **`aria-label` + `title` an allen Icon-only-
+  Buttons** (Löschen/Schließen/Favorit/Vorlesen/…), Tooltips (RED Visual Standard
+  §6) und **`aria-label` an ~20 unbeschrifteten Textareas**. Label-umschlossene
+  Elemente + Buttons mit sichtbarem Text bewusst ausgelassen (kein Doppel-Label).
+  Dazu 6 CSS/Meta-A11y: `@media (forced-colors: active)` (Windows Hoher Kontrast),
+  `@media (prefers-reduced-transparency: reduce)`, `input/select/textarea:disabled`
+  sichtbar, `select{cursor:pointer}`, `<meta mobile-web-app-capable>`. Jeder Batch
+  einzeln tsc+oxlint=0; E2E-Smoke 48 Tabs grün; Build `react/`, sw.js v2→v3.
+  ⚠️ Lehre: general-purpose-Agenten können still Sub-Agenten spawnen — für reine
+  Edit-Sweeps explizit „selbst editieren, keine Sub-Agenten" vorgeben und
+  domänen-getrennt partitionieren (kein Datei-Konflikt), Zwischenstände laufend
+  committen. Farb-Migration weiterhin bewusst NICHT (Ansicht bleibt).
 
 ## graphify
 
