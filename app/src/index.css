@@ -43,6 +43,18 @@
   color-scheme: dark;
 }
 
+/* ♿ Höherer Kontrast (System-Einstellung „prefers-contrast: more"):
+   die bewusst zarten Gold-Konturen und der gedimmte Text werden kräftiger.
+   Rein additiv — greift nur, wenn der Nutzer mehr Kontrast verlangt; die
+   normale Ansicht bleibt unverändert. */
+@media (prefers-contrast: more) {
+  :root {
+    --border-c: rgba(226, 200, 146, 0.34);
+    --red-border: rgba(226, 200, 146, 0.34);
+    --muted-c: #a9adab;
+  }
+}
+
 /* ---------- Basis (gilt für alle 22 Module) ---------- */
 @layer base {
   html { scroll-behavior: smooth; }
