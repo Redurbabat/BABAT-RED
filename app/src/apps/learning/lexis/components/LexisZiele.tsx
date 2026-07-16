@@ -91,6 +91,7 @@ export function LexisZiele({ showToast, sprache }: LexisZieleProps) {
                     </span>
                   )}
                   <button style={{ fontSize: 11, marginLeft: "auto", opacity: 0.6 }}
+                    aria-label="Ziel löschen" title="Ziel löschen"
                     onClick={() => { update(loescheZiel(z.id)); showToast("Ziel gelöscht."); }}>
                     ✕
                   </button>
