@@ -74,6 +74,7 @@ export function MedienHintergruende({ showToast }: { showToast: (msg: string) =>
                 <button
                   className="wow-chip"
                   aria-label={`Hintergrund von ${s.label} entfernen`}
+                  title={`Hintergrund von ${s.label} entfernen`}
                   onClick={() => void entferneSpaceMedium(s.id).then(() => showToast("🗑️ Hintergrund entfernt"))}
                 >
                   ✕

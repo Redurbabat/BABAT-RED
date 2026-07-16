@@ -306,7 +306,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           <div className="wow-card" style={{ padding: 14, marginBottom: 12 }} data-e2e="detail">
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
               <b style={{ fontSize: 15 }}>{TYP_ICON[aktiv.type]} {aktiv.title}</b>
-              <button className="wow-chip" onClick={() => setAktivId(null)} style={{ cursor: "pointer" }}>✕</button>
+              <button className="wow-chip" onClick={() => setAktivId(null)} aria-label="Schließen" title="Schließen" style={{ cursor: "pointer" }}>✕</button>
             </div>
             <div style={{ fontSize: 12.5, opacity: 0.8, margin: "6px 0" }}>{aktiv.description || "—"}</div>
             <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 8 }}>
@@ -375,7 +375,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
                         {edge.explanation} ✏️
                       </button>
                     )}
-                    <button aria-label="Kante lösen" onClick={() => update(removeEdge(edge.id))} style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer" }}>🗑</button>
+                    <button aria-label="Kante lösen" title="Kante lösen" onClick={() => update(removeEdge(edge.id))} style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer" }}>🗑</button>
                   </div>
                 ))}
               </div>

@@ -188,7 +188,7 @@ export function LernenView({ showToast, onNavigate }: { showToast: (msg: string)
                     {eintraege.map((e) => (
                       <span key={e.id} style={{ marginRight: 6 }}>
                         {fachName(e.fachId)}: {e.thema} ({e.minuten}′)
-                        <button onClick={() => update(delLernplan(e.id))} style={{ border: "none", background: "transparent", color: "var(--muted-c)", padding: "0 2px", fontSize: 11 }} aria-label="Entfernen">✕</button>
+                        <button onClick={() => update(delLernplan(e.id))} style={{ border: "none", background: "transparent", color: "var(--muted-c)", padding: "0 2px", fontSize: 11 }} aria-label="Entfernen" title="Entfernen">✕</button>
                       </span>
                     ))}
                   </div>
@@ -327,7 +327,7 @@ function LernplanForm({ faecher, onAdd }: { faecher: { id: string; name: string 
         {[1, 2, 3, 4, 5, 6, 0].map((t) => <option key={t} value={t}>{WOCHENTAGE[t]}</option>)}
       </select>
       <input type="number" min={5} step={5} value={minuten} onChange={(e) => setMinuten(parseInt(e.target.value) || 30)} style={{ width: 70 }} aria-label="Minuten" />
-      <button onClick={() => { if (fachId && thema.trim()) { onAdd(fachId, thema.trim(), tag, minuten); setThema(""); } }} style={{ background: "var(--accent-c)", color: "#fff" }}>＋</button>
+      <button onClick={() => { if (fachId && thema.trim()) { onAdd(fachId, thema.trim(), tag, minuten); setThema(""); } }} style={{ background: "var(--accent-c)", color: "#fff" }} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
     </div>
   );
 }

@@ -223,8 +223,8 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                     <div style={{ fontSize: 14 }}><b>{zeig.w}</b> — {zeig.ue.join(", ")}{zeig.cefr ? ` · ${zeig.cefr}` : ""}</div>
                   </div>
                   <button onClick={() => setZufall(zufallWort(paket?.eintraege ?? []))} style={miniBtn} aria-label="Zufallswort" title="Zufalls-Wort">🎲</button>
-                  {ttsVerfuegbar() && <button onClick={() => sprechen(zeig.w)} style={miniBtn} aria-label="vorlesen">🔊</button>}
-                  <button onClick={() => umschaltenMerk(zeig.w)} style={{ ...miniBtn, color: merk.includes(zeig.w) ? "#eab308" : undefined }} aria-label="Merken">{merk.includes(zeig.w) ? "★" : "☆"}</button>
+                  {ttsVerfuegbar() && <button onClick={() => sprechen(zeig.w)} style={miniBtn} aria-label="vorlesen" title="vorlesen">🔊</button>}
+                  <button onClick={() => umschaltenMerk(zeig.w)} style={{ ...miniBtn, color: merk.includes(zeig.w) ? "#eab308" : undefined }} aria-label="Merken" title="Merken">{merk.includes(zeig.w) ? "★" : "☆"}</button>
                 </div>
               );
             })()}
@@ -271,7 +271,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                       {e.bsp?.t && (
                         <div style={{ fontSize: 12, opacity: 0.6, marginTop: 2 }}>
                           „{e.bsp.t}"{e.bsp.ue && ` — ${e.bsp.ue}`}
-                          {ttsVerfuegbar() && <button onClick={() => sprechen(e.bsp!.t)} style={{ ...miniBtn, fontSize: 11, marginLeft: 4 }} aria-label="Satz vorlesen">🔊</button>}
+                          {ttsVerfuegbar() && <button onClick={() => sprechen(e.bsp!.t)} style={{ ...miniBtn, fontSize: 11, marginLeft: 4 }} aria-label="Satz vorlesen" title="Satz vorlesen">🔊</button>}
                         </div>
                       )}
                     </div>
@@ -324,7 +324,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                 </div>
                 <div style={{ textAlign: "center", marginBottom: 4 }}>
                   <span style={{ fontSize: 30, fontWeight: 800 }}>{quiz[qIdx].prompt}</span>
-                  {quiz[qIdx].sprich && ttsVerfuegbar() && <button onClick={() => sprechen(quiz[qIdx].sprich!)} style={{ ...miniBtn, fontSize: 18, marginLeft: 8 }} aria-label="vorlesen">🔊</button>}
+                  {quiz[qIdx].sprich && ttsVerfuegbar() && <button onClick={() => sprechen(quiz[qIdx].sprich!)} style={{ ...miniBtn, fontSize: 18, marginLeft: 8 }} aria-label="vorlesen" title="vorlesen">🔊</button>}
                 </div>
                 <div style={{ fontSize: 12, opacity: 0.55, textAlign: "center", marginBottom: 14 }}>{quizRichtung === "fremdZuDe" ? "Was bedeutet das?" : "Wie heißt das?"}</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

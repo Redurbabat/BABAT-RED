@@ -69,6 +69,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
           />
         </div>
         <textarea
+          aria-label="Meilensteine"
           placeholder="Meilensteine (einer pro Zeile)"
           value={milestonesText}
           onChange={(e) => setMilestonesText(e.target.value)}
@@ -154,15 +155,15 @@ function ZielCard({
         </div>
         <div style={{ display: "flex", gap: 5 }}>
           <button onClick={() => update(updateZielPct(z.id, Math.min(100, pctVal + 10)))}>+10%</button>
-          {!z.done && <button onClick={() => update(markZielDone(z.id))}>✅</button>}
+          {!z.done && <button onClick={() => update(markZielDone(z.id))} aria-label="Als erledigt markieren" title="Als erledigt markieren">✅</button>}
           {/* 500er #375: archivieren mit Abschluss-Notiz statt löschen */}
-          <button data-e2e="ziel-archivieren" title="Archivieren mit Abschluss-Notiz (Learnings)"
+          <button data-e2e="ziel-archivieren" aria-label="Archivieren mit Abschluss-Notiz (Learnings)" title="Archivieren mit Abschluss-Notiz (Learnings)"
             onClick={() => {
               const n = window.prompt("Abschluss-Notiz / Learnings (optional):", z.abschlussNotiz ?? "");
               if (n === null) return;
               update(archiviereZiel(z.id, n));
             }}>🗄</button>
-          <button onClick={() => onDelete(z.id)}>✕</button>
+          <button onClick={() => onDelete(z.id)} aria-label="Löschen" title="Löschen">✕</button>
         </div>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>

@@ -100,6 +100,7 @@ export function RedMusicApp({ spaceId, onBack }: { spaceId: string; onBack: () =
               <button
                 onClick={() => { removePlaylist(p.id); if (view === p.id) setView("all"); }}
                 aria-label={`Playlist ${p.name} löschen`}
+                title={`Playlist ${p.name} löschen`}
                 style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer", marginLeft: -4 }}
               >✕</button>
             </span>
@@ -167,6 +168,7 @@ function SongRow({
         <button
           onClick={onPlay}
           aria-label="Abspielen"
+          title="Abspielen"
           style={{ width: 34, height: 34, borderRadius: "50%", flexShrink: 0, cursor: "pointer", border: `1.5px solid ${farbe}`, background: isNow ? farbe : "transparent", color: isNow ? "#05060a" : farbe, fontSize: 14 }}
         >▶</button>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -174,16 +176,16 @@ function SongRow({
           {song.artist && <span style={{ opacity: 0.6, fontSize: 13 }}> — {song.artist}</span>}
           {yt && <span style={{ fontSize: 11, opacity: 0.5, marginLeft: 6 }}>▶ YouTube</span>}
         </div>
-        <button onClick={() => toggleFav(song.id)} aria-label="Favorit" style={{ background: "none", border: "none", cursor: "pointer", fontSize: 16, color: song.fav ? "#fb7185" : "#4b5563" }}>♥</button>
+        <button onClick={() => toggleFav(song.id)} aria-label="Favorit" title="Favorit" style={{ background: "none", border: "none", cursor: "pointer", fontSize: 16, color: song.fav ? "#fb7185" : "#4b5563" }}>♥</button>
         <span aria-label="Bewertung" style={{ letterSpacing: 0 }}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} onClick={() => setRating(song.id, song.rating === n ? 0 : n)} aria-label={`${n} Sterne`} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 13, color: n <= song.rating ? farbe : "#4b5563" }}>★</button>
+            <button key={n} onClick={() => setRating(song.id, song.rating === n ? 0 : n)} aria-label={`${n} Sterne`} title={`${n} Sterne`} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 13, color: n <= song.rating ? farbe : "#4b5563" }}>★</button>
           ))}
         </span>
         {playlists.length > 0 && (
-          <button className="wow-chip" style={{ fontSize: 12 }} onClick={() => setMenu((m) => !m)} aria-label="Zu Playlist">＋</button>
+          <button className="wow-chip" style={{ fontSize: 12 }} onClick={() => setMenu((m) => !m)} aria-label="Zu Playlist" title="Zu Playlist">＋</button>
         )}
-        <button onClick={() => removeSong(song.id)} aria-label="Löschen" style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer", fontSize: 15 }}>✕</button>
+        <button onClick={() => removeSong(song.id)} aria-label="Löschen" title="Löschen" style={{ background: "none", border: "none", color: "#fb7185", cursor: "pointer", fontSize: 15 }}>✕</button>
       </div>
       {menu && playlists.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, paddingLeft: 44 }}>

@@ -67,7 +67,7 @@ export function FinanzStatistik() {
         <div style={{ marginBottom: 16, padding: 10, borderRadius: 10, background: "var(--panel-2)" }} data-e2e="heatmap-tag">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12.5 }}>
             <b>📅 {fmtDate(tagOffen)} — {tagesBuchungen.length} Ausgabe{tagesBuchungen.length === 1 ? "" : "n"}</b>
-            <button onClick={() => setTagOffen(null)} aria-label="Tages-Detail schließen" style={{ fontSize: 11 }}>✕</button>
+            <button onClick={() => setTagOffen(null)} aria-label="Tages-Detail schließen" title="Tages-Detail schließen" style={{ fontSize: 11 }}>✕</button>
           </div>
           {tagesBuchungen.length === 0 && <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 4 }}>Keine Ausgaben an diesem Tag.</div>}
           {tagesBuchungen.map((e) => (

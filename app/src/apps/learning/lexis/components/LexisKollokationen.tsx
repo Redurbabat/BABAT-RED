@@ -76,7 +76,7 @@ export function LexisKollokationen({ sprache }: { sprache: string }) {
           <div style={{ padding: 12, borderRadius: 12, background: "var(--panel-2)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <strong>{gewaehlt.wort}</strong>
-              <button onClick={() => setGewaehlt(null)} style={{ fontSize: 12 }}>✕</button>
+              <button onClick={() => setGewaehlt(null)} style={{ fontSize: 12 }} aria-label="Schließen" title="Schließen">✕</button>
             </div>
             <p style={{ margin: "4px 0 10px", fontSize: 13, opacity: 0.75 }}>{gewaehlt.uebers}</p>
 

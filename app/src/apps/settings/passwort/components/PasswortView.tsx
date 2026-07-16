@@ -231,7 +231,7 @@ function VaultUnlocked({
       </div>
       <div style={{ marginBottom: 6, display: "flex", gap: 8 }}>
         <input type={showPw ? "text" : "password"} placeholder="Passwort" value={pw} onChange={(e) => setPw(e.target.value)} />
-        <button aria-label="Passwort anzeigen" onClick={() => setShowPw((s) => !s)}>👁️</button>
+        <button aria-label="Passwort anzeigen" title="Passwort anzeigen" onClick={() => setShowPw((s) => !s)}>👁️</button>
         <button onClick={() => { setPw(generatePassword(16)); setShowPw(true); }}>🎲 Generieren</button>
       </div>
       <div style={{ marginBottom: 6 }}>
@@ -268,10 +268,10 @@ function VaultUnlocked({
                   <td>{p.usr || ""}</td>
                   <td>
                     <span style={{ fontFamily: "monospace" }}>{revealed[p.id] ?? "••••••••"}</span>{" "}
-                    <button aria-label="Passwort anzeigen" onClick={() => reveal(p)}>{revealed[p.id] ? "🙈" : "👁️"}</button>{" "}
-                    <button aria-label="Passwort kopieren" onClick={() => copy(p)}>📋</button>
+                    <button aria-label="Passwort anzeigen" title="Passwort anzeigen" onClick={() => reveal(p)}>{revealed[p.id] ? "🙈" : "👁️"}</button>{" "}
+                    <button aria-label="Passwort kopieren" title="Passwort kopieren" onClick={() => copy(p)}>📋</button>
                   </td>
-                  <td><button aria-label="Zugang löschen" onClick={() => loeschen(p.id)}>✕</button></td>
+                  <td><button aria-label="Zugang löschen" title="Zugang löschen" onClick={() => loeschen(p.id)}>✕</button></td>
                 </tr>
               ))}
             </tbody>

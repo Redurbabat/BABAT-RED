@@ -103,7 +103,7 @@ export function RedZeitkapsel({ showToast }: { showToast: (m: string) => void })
                     </p>
                     <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{k.text}</p>
                   </div>
-                  <button className="wow-chip" onClick={() => update(entferneKapsel(k.id))}>✕</button>
+                  <button className="wow-chip" aria-label="Entfernen" title="Entfernen" onClick={() => update(entferneKapsel(k.id))}>✕</button>
                 </div>
               </TiltCard>
             ))}

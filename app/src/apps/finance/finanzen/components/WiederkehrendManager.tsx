@@ -86,8 +86,8 @@ export function WiederkehrendManager({ showToast }: WiederkehrendManagerProps) {
                   {faellig && <strong style={{ color: "#e8b339", marginLeft: 6, fontSize: 12 }}>⏰ fällig</strong>}
                 </div>
                 {faellig && <button onClick={() => handleBuchen(w.id, w.name)} style={{ fontWeight: 700 }}>Jetzt buchen</button>}
-                <button onClick={() => update(toggleWiederkehrend(w.id))} title={w.aktiv ? "Pausieren" : "Aktivieren"}>{w.aktiv ? "⏸" : "▶"}</button>
-                <button onClick={() => { if (window.confirm(`"${w.name}" löschen? Bereits verbuchte Einträge bleiben.`)) update(deleteWiederkehrend(w.id)); }}>✕</button>
+                <button onClick={() => update(toggleWiederkehrend(w.id))} title={w.aktiv ? "Pausieren" : "Aktivieren"} aria-label={w.aktiv ? "Pausieren" : "Aktivieren"}>{w.aktiv ? "⏸" : "▶"}</button>
+                <button onClick={() => { if (window.confirm(`"${w.name}" löschen? Bereits verbuchte Einträge bleiben.`)) update(deleteWiederkehrend(w.id)); }} aria-label="Löschen" title="Löschen">✕</button>
               </div>
             );
           })}

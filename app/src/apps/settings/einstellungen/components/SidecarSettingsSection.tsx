@@ -58,6 +58,8 @@ export function SidecarSettingsSection() {
           <button
             onClick={checkAll}
             disabled={loading}
+            aria-label="Aktualisieren"
+            title="Aktualisieren"
             className="px-3 py-1 rounded bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-50 text-sm font-medium"
           >
             {loading ? '⏳' : '🔄'}

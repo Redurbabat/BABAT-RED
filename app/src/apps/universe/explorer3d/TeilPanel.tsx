@@ -45,7 +45,7 @@ export function TeilPanel({ teil, akzent, db, onClose, onNavigate, schichtLabel 
         <span style={{ width: 12, height: 12, borderRadius: 999, background: teil.farbe, display: "inline-block" }} />
         <h2 style={{ margin: 0, fontSize: 18 }}>{teil.label}</h2>
         {schichtLabel && <span className="wow-chip" style={{ fontSize: 10.5, opacity: 0.8, padding: "2px 7px" }}>{schichtLabel}</span>}
-        <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 13 }} onClick={merken} title="Merken" data-e2e="teil-merken" aria-pressed={gemerkt}>{gemerkt ? "⭐" : "☆"}</button>
+        <button className="wow-chip" style={{ marginLeft: "auto", fontSize: 13 }} onClick={merken} title="Merken" aria-label="Merken" data-e2e="teil-merken" aria-pressed={gemerkt}>{gemerkt ? "⭐" : "☆"}</button>
         <button className="wow-chip" style={{ fontSize: 12 }} onClick={onClose}>schliessen</button>
       </div>
       {inhalt?.text && <p style={{ fontSize: 14, opacity: 0.85, whiteSpace: "pre-wrap" }}>{inhalt.text}</p>}

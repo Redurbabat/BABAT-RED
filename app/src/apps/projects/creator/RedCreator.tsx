@@ -66,10 +66,10 @@ export function RedCreator({ showToast }: { showToast: (m: string) => void }) {
                     <div style={{ fontWeight: 600 }}>{i.titel}</div>
                     <div style={{ fontSize: 10.5, opacity: 0.6, margin: "2px 0 6px" }}>{i.plattform}{i.datum ? ` · 📅 ${i.datum}` : ""}</div>
                     <div style={{ display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap" }}>
-                      {st !== "idee" && <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeIdee(i.id, -1))}>←</button>}
-                      {st !== "veroeffentlicht" && <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeIdee(i.id, 1))}>→</button>}
+                      {st !== "idee" && <button className="wow-btn" aria-label="Zurück" title="Zurück" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeIdee(i.id, -1))}>←</button>}
+                      {st !== "veroeffentlicht" && <button className="wow-btn" aria-label="Weiter" title="Weiter" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeIdee(i.id, 1))}>→</button>}
                       <input type="date" value={i.datum} onChange={(e) => update(setzeIdeeDatum(i.id, e.target.value))} aria-label="Datum" style={{ fontSize: 10, flex: 1, minWidth: 90 }} />
-                      <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => { if (confirm(`„${i.titel}" löschen?`)) update(loescheIdee(i.id)); }}>🗑</button>
+                      <button className="wow-btn" aria-label="Löschen" title="Löschen" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => { if (confirm(`„${i.titel}" löschen?`)) update(loescheIdee(i.id)); }}>🗑</button>
                     </div>
                   </div>
                 ))}

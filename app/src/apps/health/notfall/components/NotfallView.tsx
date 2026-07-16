@@ -66,7 +66,7 @@ export function NotfallView({ showToast }: NotfallViewProps) {
               <button type="button" style={{ marginTop: 8, fontWeight: 700 }}>📞 {k.tel}</button>
             </a>
             {k.note && <p style={{ fontSize: 12, fontStyle: "italic" }}>{k.note}</p>}
-            <button onClick={() => handleDelete(k.id)} style={{ marginTop: 8 }}>✕</button>
+            <button onClick={() => handleDelete(k.id)} style={{ marginTop: 8 }} aria-label="Löschen" title="Löschen">✕</button>
           </div>
         ))}
       </div>

@@ -69,7 +69,7 @@ export function AtlasLand({
   return (
     <div className="atlas-land">
       <div className="atlas-land-kopf">
-        <button className="red-btn" onClick={onZurueck} aria-label="Zurück zum Globus">←</button>
+        <button className="red-btn" onClick={onZurueck} aria-label="Zurück zum Globus" title="Zurück zum Globus">←</button>
         <span className="atlas-land-flagge" aria-hidden="true">{flaggeEmoji(land.iso2)}</span>
         <div style={{ flex: 1 }}>
           <h2 className="atlas-land-name">{land.name}</h2>

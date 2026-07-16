@@ -389,7 +389,7 @@ export function AtlasGlobus({
               <p className="atlas-globus-land">{sel.name}</p>
               {sel.hauptstadt && <p className="red-muted" style={{ margin: 0, fontSize: 13 }}>🏛️ Hauptstadt: <strong>{sel.hauptstadt}</strong></p>}
             </div>
-            <button className="atlas-globus-x" onClick={() => { setSel(null); if (karte.current) { karte.current.setFeatureState({ source: "welt", id: sel.iso3 }, { sel: false }); for (const nid of nachbarIds.current) karte.current.setFeatureState({ source: "welt", id: nid }, { nachbar: false }); nachbarIds.current = []; } capMarker.current?.remove(); }} aria-label="Schließen">✕</button>
+            <button className="atlas-globus-x" onClick={() => { setSel(null); if (karte.current) { karte.current.setFeatureState({ source: "welt", id: sel.iso3 }, { sel: false }); for (const nid of nachbarIds.current) karte.current.setFeatureState({ source: "welt", id: nid }, { nachbar: false }); nachbarIds.current = []; } capMarker.current?.remove(); }} aria-label="Schließen" title="Schließen">✕</button>
           </div>
           <div className="atlas-globus-fakten">
             <span>🌍 {sel.kontinent}</span>

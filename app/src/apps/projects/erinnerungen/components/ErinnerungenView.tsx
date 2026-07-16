@@ -84,8 +84,8 @@ export function ErinnerungenView({ showToast }: ErinnerungenViewProps) {
                     {e.repeat !== "einmal" ? ` · ${e.repeat}` : ""}
                   </div>
                 </div>
-                <button onClick={() => update(erledigtErinnerung(e.id))}>✅</button>
-                <button onClick={() => update(deleteErinnerung(e.id))}>✕</button>
+                <button onClick={() => update(erledigtErinnerung(e.id))} aria-label="Erledigt" title="Erledigt">✅</button>
+                <button onClick={() => update(deleteErinnerung(e.id))} aria-label="Löschen" title="Löschen">✕</button>
               </div>
             );
           })}
@@ -98,7 +98,7 @@ export function ErinnerungenView({ showToast }: ErinnerungenViewProps) {
           {erledigt.slice(0, 5).map((e) => (
             <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
               <div style={{ flex: 1, textDecoration: "line-through" }}>{e.text}</div>
-              <button onClick={() => update(deleteErinnerung(e.id))}>✕</button>
+              <button onClick={() => update(deleteErinnerung(e.id))} aria-label="Löschen" title="Löschen">✕</button>
             </div>
           ))}
         </div>

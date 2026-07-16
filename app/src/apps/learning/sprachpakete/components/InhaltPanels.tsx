@@ -57,7 +57,7 @@ export function VerbenPanel({ konjFuer, sprechen }: { konjFuer: Konjugation[]; s
         <div key={k.lemma} className="wow-card" style={{ padding: 16 }}>
           <div style={{ fontWeight: 700, marginBottom: 6, display: "flex", alignItems: "center", gap: 8 }}>
             {k.lemma}
-            {ttsVerfuegbar() && <button onClick={() => sprechen(k.lemma)} style={miniBtn} aria-label="vorlesen">🔊</button>}
+            {ttsVerfuegbar() && <button onClick={() => sprechen(k.lemma)} style={miniBtn} aria-label="vorlesen" title="vorlesen">🔊</button>}
           </div>
           {Object.entries(k.paradigm).map(([tempus, formen]) => (
             <div key={tempus} style={{ marginBottom: 8 }}>
@@ -110,8 +110,8 @@ export function ThemenPanel({ themenFuer, code, sprechen, merk, umschaltenMerk, 
                   <div key={i} style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <b style={{ minWidth: 80 }}>{w.w}</b>
                     <span style={{ flex: 1, fontSize: 13 }}>{w.ue.join(", ")}</span>
-                    {ttsVerfuegbar() && <button onClick={() => sprechen(w.w)} style={miniBtn} aria-label="vorlesen">🔊</button>}
-                    <button onClick={() => umschaltenMerk(w.w)} style={{ ...miniBtn, color: merk.includes(w.w) ? "#eab308" : undefined }} aria-label="Merken">{merk.includes(w.w) ? "★" : "☆"}</button>
+                    {ttsVerfuegbar() && <button onClick={() => sprechen(w.w)} style={miniBtn} aria-label="vorlesen" title="vorlesen">🔊</button>}
+                    <button onClick={() => umschaltenMerk(w.w)} style={{ ...miniBtn, color: merk.includes(w.w) ? "#eab308" : undefined }} aria-label="Merken" title="Merken">{merk.includes(w.w) ? "★" : "☆"}</button>
                   </div>
                 ))}
               </div>

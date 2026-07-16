@@ -51,8 +51,8 @@ export function SoundVisualizer({ akzent, showToast }: { akzent: string; showToa
           <button className="wow-chip" data-e2e="vis-mikro" onClick={mikroToggle}
             title="Mikrofon-Ambient: Visualizer reagiert auf den Raum — nur lokal, keine Aufnahme"
             style={{ fontSize: 10.5, background: mikro ? "rgba(239,68,68,.22)" : undefined }}>🎙{mikro ? " an" : ""}</button>
-          <button className="wow-chip" style={{ fontSize: 10.5 }} title="Vollbild" data-e2e="vis-vollbild" onClick={() => setOverlay("vollbild")}>⛶</button>
-          <button className="wow-chip" style={{ fontSize: 10.5 }} title="Screensaver (mit Uhr)" data-e2e="vis-screensaver" onClick={() => setOverlay("screensaver")}>🌙</button>
+          <button className="wow-chip" style={{ fontSize: 10.5 }} aria-label="Vollbild" title="Vollbild" data-e2e="vis-vollbild" onClick={() => setOverlay("vollbild")}>⛶</button>
+          <button className="wow-chip" style={{ fontSize: 10.5 }} aria-label="Screensaver" title="Screensaver (mit Uhr)" data-e2e="vis-screensaver" onClick={() => setOverlay("screensaver")}>🌙</button>
         </span>
       </div>
       {sparmodus && !sparTrotzdem ? (

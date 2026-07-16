@@ -251,8 +251,8 @@ export function FinanzUebersicht({ showToast }: FinanzUebersichtProps) {
                     {e.kontoId ? aktiveKonten.find((k) => k.id === e.kontoId)?.name ?? "" : ""}
                   </td>
                   <td>
-                    <button onClick={() => handleEdit(e.id)} title="Bearbeiten">✎</button>{" "}
-                    <button onClick={() => handleDelete(e.id)}>✕</button>
+                    <button onClick={() => handleEdit(e.id)} title="Bearbeiten" aria-label="Bearbeiten">✎</button>{" "}
+                    <button onClick={() => handleDelete(e.id)} aria-label="Löschen" title="Löschen">✕</button>
                   </td>
                 </tr>
               ))}

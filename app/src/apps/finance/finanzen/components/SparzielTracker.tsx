@@ -128,7 +128,7 @@ export function SparzielTracker({ showToast }: SparzielTrackerProps) {
           onChange={(e) => setMonatlich(e.target.value)}
           style={{ width: 150 }}
         />
-        <button onClick={handleAdd}>＋</button>
+        <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
       </div>
     </div>
   );

@@ -237,7 +237,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
           <div key={e.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
             <strong>{e.kg} kg</strong>
             <span style={{ opacity: 0.7 }}>{fmtDate(e.date)}</span>
-            <button onClick={() => update(deleteGewicht(e.id))}>✕</button>
+            <button onClick={() => update(deleteGewicht(e.id))} aria-label="Löschen" title="Löschen">✕</button>
           </div>
         ))}
       </div>
@@ -265,7 +265,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
             </span>
             <span style={{ fontWeight: 700 }}>{schlafStunden(s).toFixed(1)} h</span>
             <span style={{ opacity: 0.7 }}>{fmtDate(s.date)}</span>
-            <button onClick={() => update(deleteSchlaf(s.id))}>✕</button>
+            <button onClick={() => update(deleteSchlaf(s.id))} aria-label="Löschen" title="Löschen">✕</button>
           </div>
         ))}
       </div>
@@ -292,7 +292,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
               {b.puls ? <span>{b.puls} bpm</span> : <span />}
               <span>{kat}</span>
               <span style={{ opacity: 0.7 }}>{fmtDate(b.date)}</span>
-              <button onClick={() => update(deleteBlutdruck(b.id))}>✕</button>
+              <button onClick={() => update(deleteBlutdruck(b.id))} aria-label="Löschen" title="Löschen">✕</button>
             </div>
           );
         })}
@@ -337,7 +337,7 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
               </div>
               <button onClick={() => update(aenderMedikamentVorrat(m.id, -1))} aria-label="Eine Einnahme abziehen" data-e2e="medi-minus">−1</button>
               <button onClick={() => update(aenderMedikamentVorrat(m.id, 30))} aria-label="30 Stück nachfüllen">+30</button>
-              <button onClick={() => { if (window.confirm(`„${m.name}" löschen?`)) update(deleteMedikament(m.id)); }} aria-label="Medikament löschen">✕</button>
+              <button onClick={() => { if (window.confirm(`„${m.name}" löschen?`)) update(deleteMedikament(m.id)); }} aria-label="Medikament löschen" title="Medikament löschen">✕</button>
             </div>
           );
         })}

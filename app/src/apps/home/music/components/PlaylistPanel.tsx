@@ -90,12 +90,12 @@ export function PlaylistPanel({ akzent, showToast }: { akzent: string; showToast
                   onClick={() => setOffen(offen === pl.id ? null : pl.id)}>
                   {pl.name} <span style={{ opacity: 0.5, fontWeight: 400 }}>({pl.items.length})</span> {offen === pl.id ? "▴" : "▾"}
                 </button>
-                <button className="wow-btn" style={{ fontSize: 10.5, padding: "4px 10px" }} data-e2e="pl-play" onClick={() => spielen(pl.id)}>▶</button>
-                <button className="wow-chip" style={{ fontSize: 9.5 }} title="Umbenennen"
+                <button className="wow-btn" style={{ fontSize: 10.5, padding: "4px 10px" }} aria-label="Abspielen" title="Abspielen" data-e2e="pl-play" onClick={() => spielen(pl.id)}>▶</button>
+                <button className="wow-chip" style={{ fontSize: 9.5 }} aria-label="Umbenennen" title="Umbenennen"
                   onClick={() => { const n = prompt("Neuer Name:", pl.name); if (n) update(umbenennePlaylist(pl.id, n)); }}>✏️</button>
-                <button className="wow-chip" style={{ fontSize: 9.5 }} title="Als Text exportieren"
+                <button className="wow-chip" style={{ fontSize: 9.5 }} aria-label="Als Text exportieren" title="Als Text exportieren"
                   onClick={() => { ladeHerunter(`${pl.name}.txt`, playlistAlsText(pl), "text/plain"); showToast("📄 Playlist als Text exportiert"); }}>📄</button>
-                <button className="wow-chip" style={{ fontSize: 9.5, opacity: 0.7 }} title="Löschen"
+                <button className="wow-chip" style={{ fontSize: 9.5, opacity: 0.7 }} aria-label="Löschen" title="Löschen"
                   onClick={() => { if (confirm(`Playlist „${pl.name}" löschen? (Dateien bleiben)`)) update(loeschePlaylist(pl.id)); }}>🗑</button>
               </div>
               {offen === pl.id && (
@@ -106,7 +106,7 @@ export function PlaylistPanel({ akzent, showToast }: { akzent: string; showToast
                       <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {i.typ === "youtube" ? "▶ " : "🎵 "}{i.titel}
                       </span>
-                      <button className="wow-chip" style={{ fontSize: 9, opacity: 0.7 }} onClick={() => update(entferneAusPlaylist(pl.id, idx))}>✕</button>
+                      <button className="wow-chip" style={{ fontSize: 9, opacity: 0.7 }} aria-label="Entfernen" title="Entfernen" onClick={() => update(entferneAusPlaylist(pl.id, idx))}>✕</button>
                     </div>
                   ))}
                   {pl.items.length === 0 && <div style={{ fontSize: 10.5, opacity: 0.5 }}>leer</div>}

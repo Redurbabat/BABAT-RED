@@ -435,7 +435,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
         <div className="wow-card" data-e2e="empfehlung" style={{ padding: 12, marginBottom: 12, borderLeft: "3px solid #7dd3fc" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <b style={{ fontSize: 13 }}>🎯 Für dein Gerät empfohlen: „{empf.titel}"</b>
-            <button onClick={() => setEmpfOffen(false)} title="Ausblenden" style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer", fontSize: 16 }}>✕</button>
+            <button onClick={() => setEmpfOffen(false)} title="Ausblenden" aria-label="Ausblenden" style={{ background: "none", border: "none", color: "inherit", opacity: 0.5, cursor: "pointer", fontSize: 16 }}>✕</button>
           </div>
           <div style={{ fontSize: 12.5, opacity: 0.8, margin: "4px 0 8px" }}>{empf.begruendung}</div>
           <button className="wow-btn primary" data-e2e="empfehlung-uebernehmen"
@@ -459,7 +459,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
                 {p.ico} {p.name}
               </button>
               {!p.builtin && (
-                <button className="wow-chip" title="Profil löschen" style={{ padding: "4px 7px", opacity: 0.6 }}
+                <button className="wow-chip" title="Profil löschen" aria-label="Profil löschen" style={{ padding: "4px 7px", opacity: 0.6 }}
                   onClick={() => { loescheProfil(p.id); refresh(); showToast("Profil gelöscht"); }}>✕</button>
               )}
             </span>
@@ -531,10 +531,10 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
           <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 8 }} data-e2e="kat-leiste">
             {geordnet.map((k, i) => (
               <span key={k.id} style={{ display: "inline-flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
-                {anordnen && <button className="wow-chip" style={{ padding: "4px 6px" }} disabled={i === 0} onClick={() => verschiebeKat(k.id, -1)}>◀</button>}
+                {anordnen && <button className="wow-chip" aria-label="Nach links" title="Nach links" style={{ padding: "4px 6px" }} disabled={i === 0} onClick={() => verschiebeKat(k.id, -1)}>◀</button>}
                 <button className={`wow-chip${aktivKat === k.id ? " active" : ""}`}
                   style={{ whiteSpace: "nowrap" }} onClick={() => setAktivKat(k.id)}>{k.ico} {k.label}</button>
-                {anordnen && <button className="wow-chip" style={{ padding: "4px 6px" }} disabled={i === geordnet.length - 1} onClick={() => verschiebeKat(k.id, 1)}>▶</button>}
+                {anordnen && <button className="wow-chip" aria-label="Nach rechts" title="Nach rechts" style={{ padding: "4px 6px" }} disabled={i === geordnet.length - 1} onClick={() => verschiebeKat(k.id, 1)}>▶</button>}
               </span>
             ))}
           </div>
@@ -598,7 +598,7 @@ export function RedSettings({ showToast, navigate }: CtxProps) {
 function SettingRow({ katId, r, fav, onFav }: { katId: string; r: SRow; fav: boolean; onFav: (key: string) => void }) {
   return (
     <div className="wow-row" style={{ flexWrap: "wrap" }}>
-      <button onClick={() => onFav(`${katId}::${r.label}`)} title={fav ? "Favorit entfernen" : "Als Favorit anheften"}
+      <button onClick={() => onFav(`${katId}::${r.label}`)} title={fav ? "Favorit entfernen" : "Als Favorit anheften"} aria-label={fav ? "Favorit entfernen" : "Als Favorit anheften"}
         style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, opacity: fav ? 1 : 0.35, padding: "0 2px", lineHeight: 1 }}>
         {fav ? "⭐" : "☆"}
       </button>

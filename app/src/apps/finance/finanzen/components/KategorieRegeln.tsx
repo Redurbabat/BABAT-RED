@@ -73,8 +73,8 @@ export function KategorieRegeln({ showToast }: KategorieRegelnProps) {
                   <div style={{ flex: 1, fontSize: 13 }}>
                     {r.operator === "enthaelt" ? "enthält" : "beginnt mit"} <strong>„{r.wert}"</strong> → {r.kategorie}
                   </div>
-                  <button onClick={() => update(toggleRegel(r.id))}>{r.aktiv ? "⏸" : "▶"}</button>
-                  <button onClick={() => update(deleteRegel(r.id))}>✕</button>
+                  <button onClick={() => update(toggleRegel(r.id))} aria-label={r.aktiv ? "Pausieren" : "Aktivieren"} title={r.aktiv ? "Pausieren" : "Aktivieren"}>{r.aktiv ? "⏸" : "▶"}</button>
+                  <button onClick={() => update(deleteRegel(r.id))} aria-label="Löschen" title="Löschen">✕</button>
                 </div>
               ))}
             </div>

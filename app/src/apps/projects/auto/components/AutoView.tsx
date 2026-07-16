@@ -127,7 +127,7 @@ export function AutoView({ showToast }: AutoViewProps) {
                 </div>
               </div>
               <div style={{ fontWeight: 700 }}>{e.kosten ? e.kosten.toFixed(2) + " €" : ""}</div>
-              <button onClick={() => update(deleteAutoEintrag(e.id))}>✕</button>
+              <button onClick={() => update(deleteAutoEintrag(e.id))} aria-label="Löschen" title="Löschen">✕</button>
             </div>
           ))}
         </div>

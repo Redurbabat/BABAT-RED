@@ -36,7 +36,7 @@ export function GymModus({ akzent, onClose }: { akzent: string; onClose: () => v
         <span style={{ flex: 1, fontSize: 13, opacity: 0.7, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {track ? `🎵 ${track.titel}` : "kein Titel geladen — erst in 📚 Bibliothek starten"}
         </span>
-        <button onClick={onClose} aria-label="Schließen" data-e2e="gym-zu"
+        <button onClick={onClose} aria-label="Schließen" title="Schließen" data-e2e="gym-zu"
           style={{ background: "none", border: "none", color: "inherit", fontSize: 26, cursor: "pointer", padding: "4px 10px" }}>✕</button>
       </div>
 

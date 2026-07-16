@@ -118,7 +118,7 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
             {favLaender.map((l) => l && (
               <span key={l.iso3} className="atlas-wunsch-chip">
                 <button className="atlas-chip" onClick={() => onLand(l.iso3)}>{flaggeEmoji(l.iso2)} {l.name}</button>
-                <button className="atlas-wunsch-x" onClick={() => { update(toggleWeltFavorit(l.iso3)); showToast(`${l.name} aus Favoriten entfernt`); }} aria-label="Aus Favoriten entfernen">✕</button>
+                <button className="atlas-wunsch-x" onClick={() => { update(toggleWeltFavorit(l.iso3)); showToast(`${l.name} aus Favoriten entfernt`); }} aria-label="Aus Favoriten entfernen" title="Aus Favoriten entfernen">✕</button>
               </span>
             ))}
           </div>
@@ -134,7 +134,7 @@ export function AtlasEntdecken({ onLand, showToast }: { onLand: (iso3: string) =
             {wunschLaender.map((l) => l && (
               <span key={l.iso3} className="atlas-wunsch-chip">
                 <button className="atlas-chip" onClick={() => onLand(l.iso3)}>{flaggeEmoji(l.iso2)} {l.name}</button>
-                <button className="atlas-wunsch-x" onClick={() => { update(toggleWunsch(l.iso3)); showToast(`${l.name} von der Wunschliste entfernt`); }} aria-label="Entfernen">✕</button>
+                <button className="atlas-wunsch-x" onClick={() => { update(toggleWunsch(l.iso3)); showToast(`${l.name} von der Wunschliste entfernt`); }} aria-label="Entfernen" title="Entfernen">✕</button>
               </span>
             ))}
           </div>

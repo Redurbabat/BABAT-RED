@@ -42,10 +42,10 @@ export function ArztTermineKarte({ showToast }: { showToast: (msg: string) => vo
                 {fmtDate(t.datum)}{ueberfaellig ? " · ⚠️ überfällig" : ""}{t.notiz ? ` · ${t.notiz}` : ""}
               </div>
             </div>
-            <button onClick={() => update(toggleArztTermin(t.id))} title={t.erledigt ? "Als offen markieren" : "Als erledigt abhaken"}>
+            <button onClick={() => update(toggleArztTermin(t.id))} aria-label={t.erledigt ? "Als offen markieren" : "Als erledigt abhaken"} title={t.erledigt ? "Als offen markieren" : "Als erledigt abhaken"}>
               {t.erledigt ? "↩" : "✓"}
             </button>
-            <button onClick={() => { if (window.confirm(`"${t.art}" löschen?`)) update(deleteArztTermin(t.id)); }}>✕</button>
+            <button onClick={() => { if (window.confirm(`"${t.art}" löschen?`)) update(deleteArztTermin(t.id)); }} aria-label="Löschen" title="Löschen">✕</button>
           </div>
         );
       })}
@@ -53,7 +53,7 @@ export function ArztTermineKarte({ showToast }: { showToast: (msg: string) => vo
         <input placeholder="Art (z. B. Zahnarzt)" value={art} onChange={(e) => setArt(e.target.value)} style={{ minWidth: 140 }} />
         <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Termindatum" />
         <input placeholder="Notiz (optional)" value={notiz} onChange={(e) => setNotiz(e.target.value)} style={{ minWidth: 120 }} />
-        <button onClick={handleAdd}>＋</button>
+        <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
       </div>
     </div>
   );

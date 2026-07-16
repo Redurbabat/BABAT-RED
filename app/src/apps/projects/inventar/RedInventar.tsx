@@ -125,8 +125,8 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
                     {st !== "ohne" && <div style={{ fontSize: 11.5, marginTop: 2 }}>{STATUS_LABEL[st]}{it.garantieBis ? ` (bis ${it.garantieBis})` : ""}</div>}
                   </div>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <button className="wow-btn" onClick={() => bearbeiten(it)}>✏️</button>
-                    <button className="wow-btn" onClick={() => { if (confirm(`„${it.name}" wirklich löschen?`)) { update(loescheItem(it.id)); showToast("Gelöscht"); } }}>🗑</button>
+                    <button className="wow-btn" onClick={() => bearbeiten(it)} aria-label="Bearbeiten" title="Bearbeiten">✏️</button>
+                    <button className="wow-btn" onClick={() => { if (confirm(`„${it.name}" wirklich löschen?`)) { update(loescheItem(it.id)); showToast("Gelöscht"); } }} aria-label="Löschen" title="Löschen">🗑</button>
                   </div>
                 </div>
               );

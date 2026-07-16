@@ -72,7 +72,7 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
           <option value="ich">Ich schulde</option>
           <option value="mir">Mir geschuldet</option>
         </select>
-        <button onClick={handleAdd}>＋</button>
+        <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
       </div>
       {offen.length === 0 && bezahlt.length === 0 && (
         <div style={{ color: "var(--muted-c)", fontSize: 13 }}>📭 Keine Einträge.</div>
@@ -90,7 +90,7 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
             </span>
           </div>
           <button onClick={() => handleBezahlt(x.id)} title="Als bezahlt markieren">✓ bezahlt</button>
-          <button onClick={() => handleDelete(x.id)} title="Endgültig löschen">✕</button>
+          <button onClick={() => handleDelete(x.id)} title="Endgültig löschen" aria-label="Endgültig löschen">✕</button>
         </div>
       ))}
 
@@ -109,7 +109,7 @@ export function SchuldenTracker({ showToast }: SchuldenTrackerProps) {
                 <span>{formatCHF(x.betrag)}</span>
                 {x.bezahltAm && <span style={{ fontSize: 11, marginLeft: 6 }}>· bezahlt am {fmtDate(x.bezahltAm)}</span>}
               </div>
-              <button onClick={() => handleDelete(x.id)} title="Endgültig löschen">✕</button>
+              <button onClick={() => handleDelete(x.id)} title="Endgültig löschen" aria-label="Endgültig löschen">✕</button>
             </div>
           ))}
         </div>

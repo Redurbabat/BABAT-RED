@@ -150,8 +150,8 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
                 </div>
               </div>
               <button onClick={() => oeffnen(d.id, d.name)}>Öffnen</button>
-              <button onClick={() => herunterladen(d.id, d.name)} aria-label="Herunterladen">⬇</button>
-              <button onClick={() => loeschen(d.id, d.name)} aria-label="Löschen">✕</button>
+              <button onClick={() => herunterladen(d.id, d.name)} aria-label="Herunterladen" title="Herunterladen">⬇</button>
+              <button onClick={() => loeschen(d.id, d.name)} aria-label="Löschen" title="Löschen">✕</button>
             </div>
           ))}
         </div>

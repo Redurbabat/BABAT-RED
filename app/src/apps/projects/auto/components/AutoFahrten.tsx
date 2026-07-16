@@ -40,12 +40,12 @@ export function AutoFahrten({ showToast }: { showToast: (m: string) => void }) {
               update(fuegeFahrtHinzu({ datum: new Date().toISOString().slice(0, 10), km: Number(form.km), zweck: form.zweck.trim(), privat: form.privat }));
               setForm({ km: "", zweck: "", privat: false });
               showToast("Fahrt eingetragen 🚗");
-            }}>＋</button>
+            }} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
           </div>
           {fahrten.slice(0, 20).map((f) => (
             <div key={f.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", gap: 8 }}>
               <span>{f.datum} · {f.km} km{f.zweck ? ` · ${f.zweck}` : ""}{f.privat ? " · privat" : ""}</span>
-              <button aria-label="Fahrt löschen" style={{ fontSize: 10.5 }} onClick={() => { update(loescheFahrt(f.id)); }}>🗑</button>
+              <button aria-label="Fahrt löschen" title="Fahrt löschen" style={{ fontSize: 10.5 }} onClick={() => { update(loescheFahrt(f.id)); }}>🗑</button>
             </div>
           ))}
         </div>

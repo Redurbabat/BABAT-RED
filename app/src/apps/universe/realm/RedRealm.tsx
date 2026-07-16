@@ -469,6 +469,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
           {([["auto", "🕐"], ["tag", "☀️"], ["nacht", "🌙"]] as const).map(([m, ico]) => (
             <button key={m} className="wow-chip" aria-pressed={zeitModus === m} data-e2e={`realm-zeit-${m}`}
               title={m === "auto" ? "Tag/Nacht folgt der Uhrzeit" : `Immer ${m === "tag" ? "Tag" : "Nacht"}`}
+              aria-label={m === "auto" ? "Tag/Nacht folgt der Uhrzeit" : `Immer ${m === "tag" ? "Tag" : "Nacht"}`}
               onClick={() => zeitWechseln(m)}
               style={{ fontSize: 12, ...(zeitModus === m ? { outline: "2px solid #e8b339" } : {}) }}>
               {ico}
@@ -509,7 +510,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
           <div className="wow-card" style={{ position: "absolute", top: 54, right: 12, zIndex: 4, width: 320, maxHeight: "75%", overflowY: "auto", padding: 16 }}>
             <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
               <h3 style={{ margin: 0, flex: 1 }}>{offen.ico} {offen.name}</h3>
-              <button onClick={() => setOffen(null)} style={{ fontSize: 12 }}>✕</button>
+              <button onClick={() => setOffen(null)} style={{ fontSize: 12 }} aria-label="Schließen" title="Schließen">✕</button>
             </div>
             <p style={{ fontSize: 12.5, opacity: 0.75, margin: "6px 0 10px" }}>{offen.beschreibung}</p>
             {offen.id === "ceo:turm" && home ? (
@@ -547,7 +548,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
           <div className="wow-card" style={{ position: "absolute", top: 54, right: 12, zIndex: 4, width: 320, maxHeight: "75%", overflowY: "auto", padding: 16 }}>
             <div style={{ display: "flex", gap: 8 }}>
               <h3 style={{ margin: 0, flex: 1 }}>⚔️ Quest-Log</h3>
-              <button onClick={() => setQuestsOffen(false)} style={{ fontSize: 12 }}>✕</button>
+              <button onClick={() => setQuestsOffen(false)} style={{ fontSize: 12 }} aria-label="Schließen" title="Schließen">✕</button>
             </div>
             <p style={{ fontSize: 11.5, opacity: 0.6, margin: "4px 0 10px" }}>Echte Tages-Missionen — Einsammeln gibt echtes XP.</p>
             <div style={{ display: "grid", gap: 8 }}>
@@ -582,7 +583,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
                 <strong style={{ color: npc.farbe }}>{npc.name}</strong>
                 <div style={{ fontSize: 11.5, opacity: 0.7 }}>{npc.rolle.slice(0, 80)}…</div>
               </div>
-              <button onClick={() => setNpc(null)} style={{ fontSize: 12 }}>✕</button>
+              <button onClick={() => setNpc(null)} style={{ fontSize: 12 }} aria-label="Schließen" title="Schließen">✕</button>
             </div>
             <button onClick={() => onNavigate(npc.agentId === "reber" ? "lexis" : "redai")}
               style={{ marginTop: 10, width: "100%", fontWeight: 600 }}>

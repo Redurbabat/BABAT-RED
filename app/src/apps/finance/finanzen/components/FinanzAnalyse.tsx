@@ -39,13 +39,13 @@ export function FinanzAnalyse() {
             // verfuegbareMonate ist absteigend sortiert → „älter" = Index+1, „neuer" = Index−1
             return (
               <>
-                <button onClick={() => geh(1)} disabled={i < 0 || i >= liste.length - 1} aria-label="Vormonat" data-e2e="monat-zurueck">←</button>
+                <button onClick={() => geh(1)} disabled={i < 0 || i >= liste.length - 1} aria-label="Vormonat" title="Vormonat" data-e2e="monat-zurueck">←</button>
                 <select value={monat} onChange={(e) => setMonat(e.target.value)} style={{ width: "auto" }} aria-label="Monat">
                   {liste.map((m) => (
                     <option key={m} value={m}>{monatLabel(m)}</option>
                   ))}
                 </select>
-                <button onClick={() => geh(-1)} disabled={i <= 0} aria-label="Folgemonat" data-e2e="monat-vor">→</button>
+                <button onClick={() => geh(-1)} disabled={i <= 0} aria-label="Folgemonat" title="Folgemonat" data-e2e="monat-vor">→</button>
               </>
             );
           })()}
@@ -112,7 +112,7 @@ export function FinanzAnalyse() {
                 <span>
                   <button
                     onClick={() => update(toggleKategorieFix(k.kat))}
-                    title={fixKats[k.kat] ? "Fixkosten-Markierung entfernen" : "Als Fixkosten markieren"}
+                    title={fixKats[k.kat] ? "Fixkosten-Markierung entfernen" : "Als Fixkosten markieren"} aria-label={fixKats[k.kat] ? "Fixkosten-Markierung entfernen" : "Als Fixkosten markieren"}
                     style={{ border: "none", background: "none", cursor: "pointer", padding: 0, marginRight: 4, opacity: fixKats[k.kat] ? 1 : 0.3 }}
                   >📌</button>
                   {k.kat}

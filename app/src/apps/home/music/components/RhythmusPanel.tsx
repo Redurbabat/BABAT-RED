@@ -48,14 +48,14 @@ export function RhythmusPanel({ akzent }: { akzent: string }) {
           onClick={() => (m?.laeuft ? metronomStopp() : metronomStart())}>
           {m?.laeuft ? "⏹ Stopp" : "▶ Start"}
         </button>
-        <button className="wow-chip" style={{ fontSize: 12, padding: "3px 8px" }} title="−5 BPM" onClick={() => metronomBpm((m?.bpm ?? 100) - 5)}>−</button>
+        <button className="wow-chip" style={{ fontSize: 12, padding: "3px 8px" }} aria-label="5 BPM langsamer" title="−5 BPM" onClick={() => metronomBpm((m?.bpm ?? 100) - 5)}>−</button>
         <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5 }}>
           <input type="range" min={40} max={220} value={m?.bpm ?? 100} style={{ width: 110 }} aria-label="BPM"
             onChange={(e) => metronomBpm(Number(e.target.value))} />
           <b data-e2e="metronom-bpm">{m?.bpm ?? 100} BPM</b>
           <span style={{ opacity: 0.55, fontStyle: "italic" }}>{tempoName(m?.bpm ?? 100)}</span>
         </label>
-        <button className="wow-chip" style={{ fontSize: 12, padding: "3px 8px" }} title="+5 BPM" onClick={() => metronomBpm((m?.bpm ?? 100) + 5)}>+</button>
+        <button className="wow-chip" style={{ fontSize: 12, padding: "3px 8px" }} aria-label="5 BPM schneller" title="+5 BPM" onClick={() => metronomBpm((m?.bpm ?? 100) + 5)}>+</button>
         <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={tap} title="Tempo klopfen (min. 3×)">👆 Tap-Tempo</button>
         <span style={{ display: "flex", gap: 4, alignItems: "center", fontSize: 11 }}>
           <span style={{ opacity: 0.55 }}>Takt:</span>
@@ -107,7 +107,7 @@ export function RhythmusPanel({ akzent }: { akzent: string }) {
         {presets.map((p) => (
           <span key={p.name} className="wow-chip" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10.5 }}>
             <button onClick={() => wendePresetAn(p)} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, font: "inherit" }} title={`${p.bpm} BPM · ${p.taktart}/4`}>{p.name}</button>
-            <button onClick={() => setPresets(loeschePreset(p.name))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} title="Löschen">✕</button>
+            <button onClick={() => setPresets(loeschePreset(p.name))} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, opacity: 0.5 }} aria-label="Löschen" title="Löschen">✕</button>
           </span>
         ))}
         <button className="wow-chip" style={{ cursor: "pointer", fontSize: 10.5 }} data-e2e="preset-save"

@@ -74,8 +74,8 @@ export function InvestitionenPanel() {
                     <button onClick={() => {
                       update(setzeAktuellenPreis(z.art, z.index, parseFloat(preis) || null));
                       setEdit(null);
-                    }}>✓</button>
-                    <button onClick={() => setEdit(null)}>✕</button>
+                    }} aria-label="Speichern" title="Speichern">✓</button>
+                    <button onClick={() => setEdit(null)} aria-label="Abbrechen" title="Abbrechen">✕</button>
                   </span>
                 ) : (
                   <button

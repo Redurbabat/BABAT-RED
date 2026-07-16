@@ -77,9 +77,9 @@ export function KontenManager({ showToast }: KontenManagerProps) {
               <button onClick={() => {
                 const neu = window.prompt(`Kontoname für "${konto.name}"`, konto.name);
                 if (neu && neu.trim() && neu.trim() !== konto.name) update(updateKonto(konto.id, { name: neu.trim() }));
-              }} title="Umbenennen">✎</button>
-              <button onClick={() => update(toggleArchiviert(konto.id))} title="Archivieren">📥</button>
-              <button onClick={() => handleDelete(konto.id, konto.name)} title="Löschen">✕</button>
+              }} title="Umbenennen" aria-label="Umbenennen">✎</button>
+              <button onClick={() => update(toggleArchiviert(konto.id))} title="Archivieren" aria-label="Archivieren">📥</button>
+              <button onClick={() => handleDelete(konto.id, konto.name)} title="Löschen" aria-label="Löschen">✕</button>
             </div>
           ))}
 
@@ -99,8 +99,8 @@ export function KontenManager({ showToast }: KontenManagerProps) {
                 <div key={konto.id} style={{ display: "flex", gap: 10, padding: 8, alignItems: "center", opacity: 0.55 }}>
                   <div style={{ flex: 1 }}>{KONTO_ICONS[konto.typ]} {konto.name}</div>
                   <span>{formatCHF(saldo)}</span>
-                  <button onClick={() => update(toggleArchiviert(konto.id))} title="Reaktivieren">📤</button>
-                  <button onClick={() => handleDelete(konto.id, konto.name)} title="Löschen">✕</button>
+                  <button onClick={() => update(toggleArchiviert(konto.id))} title="Reaktivieren" aria-label="Reaktivieren">📤</button>
+                  <button onClick={() => handleDelete(konto.id, konto.name)} title="Löschen" aria-label="Löschen">✕</button>
                 </div>
               ))}
             </div>

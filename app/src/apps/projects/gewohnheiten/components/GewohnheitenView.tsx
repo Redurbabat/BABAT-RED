@@ -231,7 +231,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                 {istGeskippt(g, today) && (
                   <div style={{ fontSize: 10, opacity: 0.75 }} data-e2e="skip-label">
                     übersprungen ({g.skips?.find((s) => s.datum === today)?.grund})
-                    <button style={{ fontSize: 9, marginLeft: 4 }} aria-label="Skip zurücknehmen"
+                    <button style={{ fontSize: 9, marginLeft: 4 }} aria-label="Skip zurücknehmen" title="Skip zurücknehmen"
                       onClick={(e) => { e.stopPropagation(); update(entferneSkip(g.id, today)); }}>↩</button>
                   </div>
                 )}
@@ -243,11 +243,11 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                 {lastCheck && <div style={{ fontSize: 9 }}>📅 {fmtDate(lastCheck)}</div>}
                 <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 6 }}>
                   {/* 500er #370: Reihenfolge (stabile Sortierung — wirkt innerhalb offen/erledigt) */}
-                  <button aria-label="Nach vorn" data-e2e="gwh-hoch"
+                  <button aria-label="Nach vorn" title="Nach vorn" data-e2e="gwh-hoch"
                     onClick={(e) => { e.stopPropagation(); update(verschiebeGewohnheit(g.id, -1)); }}>↑</button>
-                  <button aria-label="Nach hinten"
+                  <button aria-label="Nach hinten" title="Nach hinten"
                     onClick={(e) => { e.stopPropagation(); update(verschiebeGewohnheit(g.id, 1)); }}>↓</button>
-                  <button
+                  <button aria-label="Umbenennen" title="Umbenennen"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleRename(g.id, g.name);
@@ -255,7 +255,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
                   >
                     ✏️
                   </button>
-                  <button
+                  <button aria-label="Löschen" title="Löschen"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDelete(g.id);

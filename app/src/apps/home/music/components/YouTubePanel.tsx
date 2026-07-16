@@ -132,13 +132,13 @@ export function YouTubePanel({ akzent, showToast }: { akzent: string; showToast:
           <div style={{ marginTop: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
               <span style={{ fontSize: 11.5, fontWeight: 600, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} data-e2e="yt-titel">{aktivTitel}</span>
-              <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => befehl("playVideo")}>▶</button>
-              <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => befehl("pauseVideo")}>⏸</button>
+              <button className="wow-chip" style={{ fontSize: 10 }} aria-label="Abspielen" title="Abspielen" onClick={() => befehl("playVideo")}>▶</button>
+              <button className="wow-chip" style={{ fontSize: 10 }} aria-label="Pause" title="Pause" onClick={() => befehl("pauseVideo")}>⏸</button>
               {queue.length > 0 && <button className="wow-chip" style={{ fontSize: 10 }} data-e2e="yt-next" onClick={naechstes}>⏭ ({queue.length})</button>}
               <button className="wow-chip" style={{ fontSize: 10, background: nurAudio ? `${akzent}2e` : undefined }}
                 title="Nur-Audio-ANSICHT: Video wird klein, spielt aber regelkonform weiter"
                 onClick={() => setNurAudio((v) => !v)}>🎧 Nur-Audio</button>
-              <button className="wow-chip" style={{ fontSize: 10, opacity: 0.7 }} onClick={() => { setAktiv(null); setAktivTitel(""); }}>✕</button>
+              <button className="wow-chip" style={{ fontSize: 10, opacity: 0.7 }} aria-label="Schließen" title="Schließen" onClick={() => { setAktiv(null); setAktivTitel(""); }}>✕</button>
             </div>
             <div style={{ position: "relative", width: "100%", height: nurAudio ? 56 : "min(52vw, 380px)", transition: "height .25s", overflow: "hidden", borderRadius: 10 }}>
               <iframe ref={iframeRef} src={embedUrl(aktiv)} onLoad={beiIframeLoad} data-e2e="yt-iframe"
@@ -179,8 +179,8 @@ export function YouTubePanel({ akzent, showToast }: { akzent: string; showToast:
                 <div key={t.videoId} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 6px", borderRadius: 8, background: "rgba(255,255,255,.04)" }}>
                   {t.thumb && <img src={t.thumb} alt="" width={44} height={33} style={{ borderRadius: 4, objectFit: "cover" }} />}
                   <span style={{ flex: 1, fontSize: 11.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={t.titel}>{t.titel} <span style={{ opacity: 0.5 }}>· {t.kanal}</span></span>
-                  <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => spieleVideo(t.videoId, t.titel)}>▶</button>
-                  <button className="wow-chip" style={{ fontSize: 10 }} onClick={() => { speichereQueue([...queue, { videoId: t.videoId, titel: t.titel }]); showToast("➕ eingereiht"); }}>➕</button>
+                  <button className="wow-chip" style={{ fontSize: 10 }} aria-label="Abspielen" title="Abspielen" onClick={() => spieleVideo(t.videoId, t.titel)}>▶</button>
+                  <button className="wow-chip" style={{ fontSize: 10 }} aria-label="Einreihen" title="Einreihen" onClick={() => { speichereQueue([...queue, { videoId: t.videoId, titel: t.titel }]); showToast("➕ eingereiht"); }}>➕</button>
                 </div>
               ))}
             </div>
@@ -207,8 +207,8 @@ export function YouTubePanel({ akzent, showToast }: { akzent: string; showToast:
               <div key={`${q.videoId}_${i}`} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, padding: "3px 6px", borderRadius: 6, background: "rgba(255,255,255,.03)" }}>
                 <span style={{ opacity: 0.5, minWidth: 18 }}>{i + 1}.</span>
                 <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{q.titel}</span>
-                <button className="wow-chip" style={{ fontSize: 9 }} onClick={() => { const rest = queue.filter((_, x) => x !== i); speichereQueue(rest); spieleVideo(q.videoId, q.titel); }}>▶</button>
-                <button className="wow-chip" style={{ fontSize: 9, opacity: 0.7 }} onClick={() => speichereQueue(queue.filter((_, x) => x !== i))}>✕</button>
+                <button className="wow-chip" style={{ fontSize: 9 }} aria-label="Abspielen" title="Abspielen" onClick={() => { const rest = queue.filter((_, x) => x !== i); speichereQueue(rest); spieleVideo(q.videoId, q.titel); }}>▶</button>
+                <button className="wow-chip" style={{ fontSize: 9, opacity: 0.7 }} aria-label="Entfernen" title="Entfernen" onClick={() => speichereQueue(queue.filter((_, x) => x !== i))}>✕</button>
               </div>
             ))}
           </div>

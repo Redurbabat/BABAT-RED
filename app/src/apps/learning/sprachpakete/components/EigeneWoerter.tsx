@@ -57,7 +57,7 @@ export function EigeneWoerter({ code, akzent }: { code: string; akzent: string }
           <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", padding: "5px 8px", borderRadius: 8, background: i % 2 ? "transparent" : "rgba(255,255,255,0.03)" }}>
             <b style={{ minWidth: 90 }}>{x.w}</b>
             <span style={{ flex: 1, fontSize: 13 }}>{x.ue.join(", ")}{x.bsp?.t ? <span style={{ opacity: 0.55 }}> · „{x.bsp.t}"</span> : null}</span>
-            {ttsVerfuegbar() && <button onClick={() => sprich(x.w, code)} style={miniBtn} aria-label="vorlesen">🔊</button>}
+            {ttsVerfuegbar() && <button onClick={() => sprich(x.w, code)} style={miniBtn} aria-label="vorlesen" title="vorlesen">🔊</button>}
             <button onClick={() => setListe(loescheEigenesWort(code, x.w))} style={miniBtn} aria-label="löschen" title="Löschen">🗑</button>
           </div>
         ))}

@@ -36,14 +36,14 @@ export function BaustelleMaterial({ showToast }: { showToast: (m: string) => voi
           <span style={{ flex: 1, textDecoration: m.erledigt ? "line-through" : "none" }}>
             {m.name}{m.menge ? ` · ${m.menge}` : ""}
           </span>
-          <button onClick={() => update(deleteMaterial(m.id))} aria-label="Material löschen">✕</button>
+          <button onClick={() => update(deleteMaterial(m.id))} aria-label="Material löschen" title="Material löschen">✕</button>
         </div>
       ))}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
         <input placeholder="Material (z. B. Kabel NYM)" value={name} onChange={(e) => setName(e.target.value)} style={{ flex: 1, minWidth: 140 }}
           onKeyDown={(e) => e.key === "Enter" && handleAdd()} />
         <input placeholder="Menge (z. B. 50 m)" value={menge} onChange={(e) => setMenge(e.target.value)} style={{ width: 110 }} />
-        <button onClick={handleAdd}>＋</button>
+        <button onClick={handleAdd} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
       </div>
     </div>
   );

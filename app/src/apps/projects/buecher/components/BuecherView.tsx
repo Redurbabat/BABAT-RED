@@ -64,7 +64,7 @@ export function BuecherView({ showToast }: BuecherViewProps) {
                   <option value="lesen">📖</option>
                   <option value="gelesen">✅</option>
                 </select>
-                <button onClick={() => handleDelete(b.id)}>✕</button>
+                <button onClick={() => handleDelete(b.id)} aria-label="Löschen" title="Löschen">✕</button>
               </div>
             </div>
             {b.notiz && (
@@ -110,6 +110,7 @@ export function BuecherView({ showToast }: BuecherViewProps) {
           </select>
         </div>
         <textarea
+          aria-label="Notizen / Zitate"
           placeholder="Notizen / Zitate"
           value={notiz}
           onChange={(e) => setNotiz(e.target.value)}

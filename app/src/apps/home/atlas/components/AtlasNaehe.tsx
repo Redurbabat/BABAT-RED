@@ -71,7 +71,7 @@ export function AtlasNaehe({ onLiveStation, onRoute, showToast }: { onLiveStatio
           {favs.map((n) => (
             <span key={n} className="atlas-wunsch-chip">
               <button className="atlas-chip" onClick={() => oeffneName(n)} data-e2e="atlas-fav-station">🚉 {n}</button>
-              <button className="atlas-wunsch-x" onClick={() => update(toggleFavStation(n))} aria-label={`${n} aus Favoriten entfernen`}>✕</button>
+              <button className="atlas-wunsch-x" onClick={() => update(toggleFavStation(n))} title="Aus Favoriten entfernen" aria-label={`${n} aus Favoriten entfernen`}>✕</button>
             </span>
           ))}
         </div>

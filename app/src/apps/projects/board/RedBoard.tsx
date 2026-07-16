@@ -46,14 +46,14 @@ export function RedBoard({ showToast }: { showToast: (m: string) => void }) {
                     <div style={{ fontWeight: 600 }}>{k.titel}</div>
                     {k.notiz && <div style={{ fontSize: 10.5, opacity: 0.65, margin: "2px 0" }}>{k.notiz}</div>}
                     <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
-                      {sp !== "idee" && <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeKarte(k.id, -1))} aria-label="Zurück">←</button>}
-                      {sp !== "fertig" && <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeKarte(k.id, 1))} aria-label="Weiter">→</button>}
-                      <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} title="Notiz"
+                      {sp !== "idee" && <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeKarte(k.id, -1))} aria-label="Zurück" title="Zurück">←</button>}
+                      {sp !== "fertig" && <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={() => update(schiebeKarte(k.id, 1))} aria-label="Weiter" title="Weiter">→</button>}
+                      <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} aria-label="Notiz" title="Notiz"
                         onClick={() => {
                           const n = window.prompt(`Notiz zu „${k.titel}":`, k.notiz || "");
                           if (n !== null) update(setzeKartenNotiz(k.id, n));
                         }}>📝</button>
-                      <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} aria-label="Löschen"
+                      <button className="wow-btn" style={{ fontSize: 10, padding: "2px 6px" }} aria-label="Löschen" title="Löschen"
                         onClick={() => { if (confirm(`„${k.titel}" löschen?`)) update(loescheKarte(k.id)); }}>🗑</button>
                     </div>
                   </div>

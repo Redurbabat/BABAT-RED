@@ -73,8 +73,8 @@ export function KreditTracker({ showToast }: KreditTrackerProps) {
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
                     <strong>{k.name}</strong>
                     <span style={{ display: "flex", gap: 8 }}>
-                      <button onClick={() => update(toggleArchiviert(k.id))} title="Archivieren">📥</button>
-                      <button onClick={() => handleDelete(k.id)} title="Löschen">✕</button>
+                      <button onClick={() => update(toggleArchiviert(k.id))} title="Archivieren" aria-label="Archivieren">📥</button>
+                      <button onClick={() => handleDelete(k.id)} title="Löschen" aria-label="Löschen">✕</button>
                     </span>
                   </div>
                   <div style={{ fontSize: 12, color: "var(--muted-c)", marginBottom: 6 }}>

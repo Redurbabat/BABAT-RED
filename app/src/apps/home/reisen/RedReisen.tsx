@@ -30,7 +30,7 @@ function ReiseKarte({ s, update, showToast }: {
             {r.budget > 0 ? ` · 💰 ${s.ausgegeben.toLocaleString("de-CH")}/${r.budget.toLocaleString("de-CH")} CHF (${s.budgetPct} %)` : ""}
           </div>
         </div>
-        <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }}
+        <button className="wow-btn" style={{ fontSize: 10.5, padding: "2px 8px" }} aria-label="Reise löschen" title="Reise löschen"
           onClick={() => { if (confirm(`Reise „${r.titel}" löschen?`)) { update(loescheReise(r.id)); showToast("Gelöscht"); } }}>🗑</button>
       </div>
       {r.budget > 0 && (
@@ -56,7 +56,7 @@ function ReiseKarte({ s, update, showToast }: {
           ))}
           <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
             <input placeholder="Neuer Punkt …" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} />
-            <button className="wow-btn" onClick={() => { if (neu.trim()) { update(fuegeCheckHinzu(r.id, neu)); setNeu(""); } }}>＋</button>
+            <button className="wow-btn" aria-label="Hinzufügen" title="Hinzufügen" onClick={() => { if (neu.trim()) { update(fuegeCheckHinzu(r.id, neu)); setNeu(""); } }}>＋</button>
           </div>
           {/* 500er #335: Packlisten-Vorlagen (duplikatsicher) */}
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6, alignItems: "center", fontSize: 11.5 }}>
@@ -82,7 +82,7 @@ function ReiseKarte({ s, update, showToast }: {
           <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
             <input placeholder="Was?" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} />
             <input type="number" placeholder="CHF" value={betrag} onChange={(e) => setBetrag(e.target.value)} style={{ width: 90 }} />
-            <button className="wow-btn" onClick={() => {
+            <button className="wow-btn" aria-label="Hinzufügen" title="Hinzufügen" onClick={() => {
               if (neu.trim() && Number(betrag)) { update(fuegeAusgabeHinzu(r.id, neu, Number(betrag))); setNeu(""); setBetrag(""); }
             }}>＋</button>
           </div>
@@ -93,7 +93,7 @@ function ReiseKarte({ s, update, showToast }: {
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <div style={{ display: "flex", gap: 6 }}>
             <input placeholder="Was ist heute passiert?" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} />
-            <button className="wow-btn" onClick={() => { if (neu.trim()) { update(fuegeJournalHinzu(r.id, neu)); setNeu(""); } }}>＋</button>
+            <button className="wow-btn" aria-label="Hinzufügen" title="Hinzufügen" onClick={() => { if (neu.trim()) { update(fuegeJournalHinzu(r.id, neu)); setNeu(""); } }}>＋</button>
           </div>
           {r.journal.map((j, i) => (
             <div key={i} style={{ fontSize: 12.5 }}>

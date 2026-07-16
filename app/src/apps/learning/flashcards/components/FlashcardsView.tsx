@@ -208,7 +208,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>Neue Karte</h3>
         <input placeholder="Vorderseite (Frage)" value={front} onChange={(e) => { setFront(e.target.value); setDupOk(false); }} style={{ width: "100%", marginBottom: 8 }} />
-        <textarea placeholder="Rückseite (Antwort)" value={back} onChange={(e) => setBack(e.target.value)} style={{ minHeight: 60, width: "100%", marginBottom: 8 }} />
+        <textarea placeholder="Rückseite (Antwort)" aria-label="Rückseite (Antwort)" value={back} onChange={(e) => setBack(e.target.value)} style={{ minHeight: 60, width: "100%", marginBottom: 8 }} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <select value={emoji} onChange={(e) => setEmoji(e.target.value)} aria-label="Bild-Emoji" data-e2e="karte-emoji-wahl">
             <option value="">Ohne Emoji</option>
@@ -253,7 +253,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
             <button onClick={() => { setIdx(Math.max(0, idx - 1)); setFlipped(false); }}>◀ Zurück</button>
             <span>{idx + 1} / {cards.length}</span>
             <button onClick={() => { setIdx(Math.min(cards.length - 1, idx + 1)); setFlipped(false); }}>Weiter ▶</button>
-            <button onClick={() => { setIdx(Math.floor(Math.random() * cards.length)); setFlipped(false); }}>🔀</button>
+            <button onClick={() => { setIdx(Math.floor(Math.random() * cards.length)); setFlipped(false); }} aria-label="Zufällige Karte" title="Zufällige Karte">🔀</button>
           </div>
         </div>
       )}
@@ -279,13 +279,13 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
                   aria-label="Tags bearbeiten" title="Tags bearbeiten" data-e2e="karte-tags-edit">🏷</button>
                 <button onClick={() => { update(tauscheFlashcard(c.id)); setFlipped(false); }}
                   aria-label="Vorder- und Rückseite tauschen" title="Vorder- und Rückseite tauschen" data-e2e="karte-tauschen">⇄</button>
-                <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen">✕</button>
+                <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen" title="Karte löschen">✕</button>
               </div>
               {editTags?.id === c.id && (
                 <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                   <input value={editTags.text} onChange={(e) => setEditTags({ id: c.id, text: e.target.value })}
                     placeholder="Tags (Komma-getrennt)" style={{ flex: 1 }} data-e2e="karte-tags-eingabe" />
-                  <button onClick={() => { update(setzeKartenTags(c.id, editTags.text.split(","))); setEditTags(null); }} data-e2e="karte-tags-speichern">✓</button>
+                  <button onClick={() => { update(setzeKartenTags(c.id, editTags.text.split(","))); setEditTags(null); }} data-e2e="karte-tags-speichern" aria-label="Tags speichern" title="Tags speichern">✓</button>
                 </div>
               )}
             </div>
@@ -304,7 +304,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
                   <div style={{ fontWeight: 600 }}>{c.emoji ? `${c.emoji} ` : ""}{c.front}</div>
                   <div style={{ fontSize: 12, opacity: 0.7 }}>S {Math.round(c.fsrsS ?? c.srsIntervall ?? 0)} Tage</div>
                 </div>
-                <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen">✕</button>
+                <button onClick={() => handleDelete(c.id)} aria-label="Karte löschen" title="Karte löschen">✕</button>
               </div>
             ))}
           </div>

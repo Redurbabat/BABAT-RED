@@ -70,6 +70,7 @@ export function KontakteView({ showToast }: KontakteViewProps) {
           <input placeholder="Gruppe" value={gruppe} onChange={(e) => setGruppe(e.target.value)} />
         </div>
         <textarea
+          aria-label="Notiz"
           placeholder="Notiz"
           value={notiz}
           onChange={(e) => setNotiz(e.target.value)}
@@ -117,13 +118,13 @@ export function KontakteView({ showToast }: KontakteViewProps) {
                   </div>
                 )}
               </div>
-              {k.tel && <a href={`tel:${k.tel}`}><button type="button">📞</button></a>}
+              {k.tel && <a href={`tel:${k.tel}`}><button type="button" aria-label="Anrufen" title="Anrufen">📞</button></a>}
               {/* 500er #338: heute gemeldet + „mal wieder melden"-Erinnerung in 30 Tagen */}
-              <button type="button" data-e2e="gemeldet-heute" title="Heute gemeldet — Datum merken"
+              <button type="button" data-e2e="gemeldet-heute" aria-label="Heute gemeldet — Datum merken" title="Heute gemeldet — Datum merken"
                 onClick={() => { update((d) => { const kk = d.kontakte.find((x) => x.id === k.id); if (kk) kk.zuletztGemeldet = iso(new Date()); }); }}>
                 🗨
               </button>
-              <button type="button" data-e2e="melde-erinnerung" title="In 30 Tagen erinnern, sich mal wieder zu melden"
+              <button type="button" data-e2e="melde-erinnerung" aria-label="In 30 Tagen erinnern, sich mal wieder zu melden" title="In 30 Tagen erinnern, sich mal wieder zu melden"
                 onClick={() => {
                   if (db.erinnerungen.some((e) => !e.erledigt && e.text.includes(`melden: ${k.name}`))) { showToast("🔔 Erinnerung existiert schon."); return; }
                   const in30 = new Date(); in30.setDate(in30.getDate() + 30);
@@ -132,7 +133,7 @@ export function KontakteView({ showToast }: KontakteViewProps) {
                 }}>
                 🔔
               </button>
-              <button onClick={() => handleDelete(k.id)}>✕</button>
+              <button onClick={() => handleDelete(k.id)} aria-label="Löschen" title="Löschen">✕</button>
             </div>
           ))}
         </div>

@@ -157,14 +157,14 @@ export function LexisSprechen({ showToast, sprache }: Props) {
       ) : (
         <div className="wow-card" style={{ padding: 20, display: "grid", gap: 12, textAlign: "center" }}>
           <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-            <button onClick={vorlesen} disabled={!ttsVerfuegbar()} style={{ fontSize: 22 }} aria-label="TTS-Referenz anhören">
+            <button onClick={vorlesen} disabled={!ttsVerfuegbar()} style={{ fontSize: 22 }} aria-label="TTS-Referenz anhören" title="TTS-Referenz anhören">
               🔊
             </button>
             {!nimmtAuf ? (
-              <button onClick={() => void aufnahmeStarten()} style={{ fontSize: 22 }} aria-label="Aufnahme starten">🎙</button>
+              <button onClick={() => void aufnahmeStarten()} style={{ fontSize: 22 }} aria-label="Aufnahme starten" title="Aufnahme starten">🎙</button>
             ) : (
               <>
-                <button onClick={() => void aufnahmeStoppen()} style={{ fontSize: 22, color: "#ef4444" }} aria-label="Aufnahme stoppen">⏹</button>
+                <button onClick={() => void aufnahmeStoppen()} style={{ fontSize: 22, color: "#ef4444" }} aria-label="Aufnahme stoppen" title="Aufnahme stoppen">⏹</button>
                 <button onClick={aufnahmeAbbrechen} style={{ fontSize: 13 }}>Abbrechen</button>
               </>
             )}
@@ -188,8 +188,8 @@ export function LexisSprechen({ showToast, sprache }: Props) {
               {aufnahmen.map((a) => (
                 <div key={a.id} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12.5 }}>
                   <span style={{ opacity: 0.7, flex: 1 }}>{new Date(a.erstellt).toLocaleString("de-CH")}</span>
-                  <button onClick={() => void abspielen(a.id)} aria-label="Abspielen">▶</button>
-                  <button onClick={() => loeschen(a.id)} aria-label="Löschen">🗑</button>
+                  <button onClick={() => void abspielen(a.id)} aria-label="Abspielen" title="Abspielen">▶</button>
+                  <button onClick={() => loeschen(a.id)} aria-label="Löschen" title="Löschen">🗑</button>
                 </div>
               ))}
             </div>

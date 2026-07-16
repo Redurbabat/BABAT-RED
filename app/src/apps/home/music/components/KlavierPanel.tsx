@@ -45,9 +45,9 @@ export function KlavierPanel({ akzent }: { akzent: string }) {
         <b style={{ fontSize: 14 }}>🎹 Klavier</b>
         <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12 }}>
           <span style={{ opacity: 0.6 }}>Oktave:</span>
-          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setOktave((o) => Math.max(2, o - 1))}>−</button>
+          <button className="wow-chip" style={{ cursor: "pointer" }} aria-label="Oktave tiefer" title="Oktave tiefer" onClick={() => setOktave((o) => Math.max(2, o - 1))}>−</button>
           <b>{oktave}</b>
-          <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setOktave((o) => Math.min(6, o + 1))}>+</button>
+          <button className="wow-chip" style={{ cursor: "pointer" }} aria-label="Oktave höher" title="Oktave höher" onClick={() => setOktave((o) => Math.min(6, o + 1))}>+</button>
         </div>
       </div>
 
