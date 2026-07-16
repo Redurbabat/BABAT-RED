@@ -261,7 +261,7 @@ export function WissenView({ showToast, onNavigate }: { showToast: (msg: string)
           <div className="panel" style={{ padding: 10, maxHeight: 560, overflowY: "auto" }}>
             {/* 500er #212: Daily-Serie + Mini-Kalender */}
             <DailyStreakKalender notizen={alle} onTag={(t) => { const d = findeNotiz(alle, `Daily ${t}`); if (d) { setAktivId(d.id); setBearbeiten(false); } }} />
-            <input placeholder="🔍 Suchen…" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 6 }} />
+            <input placeholder="🔍 Suchen…" aria-label="Notizen durchsuchen" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ width: "100%", marginBottom: 6 }} />
             {/* neu #13: Sortierung wählbar */}
             <select value={sortModus} onChange={(e) => setSortModus(e.target.value as typeof sortModus)}
               aria-label="Notizen sortieren" data-e2e="sort-modus"
@@ -717,9 +717,9 @@ function EditorToolbar({ notiz, alle, onUpdate, showToast }: {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 6 }} data-e2e="suchen-ersetzen">
         <span style={{ fontSize: 11, opacity: 0.55 }}>↔</span>
         <input placeholder="Suchen…" value={seSuchen} onChange={(e) => setSeSuchen(e.target.value)}
-          style={{ fontSize: 12, width: 130 }} data-e2e="se-suchen" />
+          aria-label="In der Notiz suchen" style={{ fontSize: 12, width: 130 }} data-e2e="se-suchen" />
         <input placeholder="Ersetzen durch…" value={seErsetzen} onChange={(e) => setSeErsetzen(e.target.value)}
-          style={{ fontSize: 12, width: 130 }} data-e2e="se-ersetzen" />
+          aria-label="Ersetzen durch" style={{ fontSize: 12, width: 130 }} data-e2e="se-ersetzen" />
         <button type="button" onClick={ersetzeAlle} disabled={!seTreffer}
           style={{ fontSize: 11.5, padding: "3px 8px" }} data-e2e="se-los">
           Ersetzen{seSuchen ? ` (${seTreffer})` : ""}

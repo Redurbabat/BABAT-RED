@@ -92,7 +92,7 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
         )}
 
         <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center" }}>
-          <input placeholder="🔎 Suchen (Name, Ort, Seriennummer …)" value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }} />
+          <input placeholder="🔎 Suchen (Name, Ort, Seriennummer …)" aria-label="Inventar durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }} />
           <button className={`wow-chip${nurGarantie ? " active" : ""}`} aria-pressed={nurGarantie}
             onClick={() => setNurGarantie((v) => !v)} data-e2e="filter-garantie" style={{ whiteSpace: "nowrap" }}>
             🛡 mit Garantie

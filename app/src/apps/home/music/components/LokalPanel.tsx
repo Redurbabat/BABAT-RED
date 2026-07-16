@@ -92,7 +92,7 @@ export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (
 
         {titel.length > 3 && (
           <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap", alignItems: "center" }}>
-            <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔍 Suchen…" data-e2e="lokal-suche"
+            <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔍 Suchen…" aria-label="Songs durchsuchen" data-e2e="lokal-suche"
               style={{ flex: 1, minWidth: 120, fontSize: 11.5, padding: "5px 9px", borderRadius: 8, border: "1px solid rgba(255,255,255,.12)", background: "rgba(0,0,0,.25)", color: "inherit" }} />
             <select value={sortierung} onChange={(e) => setSortierung(e.target.value as Sortierung)} aria-label="Sortierung" style={{ fontSize: 11 }}>
               <option value="neu">Neueste</option>

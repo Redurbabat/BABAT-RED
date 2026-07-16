@@ -84,7 +84,7 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
           </div>
         )}
 
-        <input placeholder="🔎 Suchen …" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: "100%", marginBottom: 10 }} />
+        <input placeholder="🔎 Suchen …" aria-label="Kunden durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: "100%", marginBottom: 10 }} />
 
         {kunden.length === 0 ? (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>

@@ -24,7 +24,7 @@ export function RedWiki({ showToast, onNavigate }: { showToast: (m: string) => v
           <div style={{ fontSize: 12.5, opacity: 0.65 }}>RED verwandelt deine wiederkehrenden Themen in Artikel — Definition, verwandte Notizen und Verweise. Automatisch aus deinen Notizen.</div>
         </div>
         {alle.length > 0 && (
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Artikel durchsuchen…" className="wow-card" style={{ width: "100%", padding: "10px 13px", marginBottom: 12, border: "none", outline: "none", fontSize: 14, color: "inherit", background: "rgba(255,255,255,.05)" }} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Artikel durchsuchen…" aria-label="Artikel durchsuchen" className="wow-card" style={{ width: "100%", padding: "10px 13px", marginBottom: 12, border: "none", outline: "none", fontSize: 14, color: "inherit", background: "rgba(255,255,255,.05)" }} />
         )}
         {artikel.length === 0 ? (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>

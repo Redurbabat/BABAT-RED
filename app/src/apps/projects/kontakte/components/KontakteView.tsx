@@ -80,7 +80,7 @@ export function KontakteView({ showToast }: KontakteViewProps) {
       </div>
 
       {db.kontakte.length > 0 && (
-        <input placeholder="🔍 Suche..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <input placeholder="🔍 Suche..." aria-label="Kontakte durchsuchen" value={q} onChange={(e) => setQ(e.target.value)} />
       )}
 
       {gruppenNamen.map((g) => (

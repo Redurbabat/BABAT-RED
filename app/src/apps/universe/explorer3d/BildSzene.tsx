@@ -186,7 +186,7 @@ export function BildSzene({ modell, showToast, onNavigate, onModus }: {
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={ueberrasch} data-e2e="szene-random">🎲 Überrasch mich</button>
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={vollbild} data-e2e="szene-vollbild" aria-label="Vollbild" title="Vollbild">⛶</button>
         <button className="wow-chip" style={{ fontSize: 11.5 }} onClick={speicherePng} data-e2e="szene-png" aria-label="Als Bild speichern" title="Als Bild speichern">📷</button>
-        <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔎 Teil suchen…" data-e2e="szene-suche"
+        <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔎 Teil suchen…" aria-label="Teil suchen" data-e2e="szene-suche"
           style={{ fontSize: 11.5, padding: "3px 8px", borderRadius: 999, border: `1px solid ${akzent}55`, background: "transparent", color: "inherit", width: 130 }} />
       </div>
 
