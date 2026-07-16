@@ -127,8 +127,8 @@ export function RedReisen({ showToast }: { showToast: (m: string) => void }) {
           <div className="wow-card" style={{ padding: 14, marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
             <input placeholder="Titel" value={form.titel} onChange={(e) => setForm({ ...form, titel: e.target.value })} />
             <input placeholder="Ziel (Ort/Land) *" value={form.ziel} onChange={(e) => setForm({ ...form, ziel: e.target.value })} />
-            <input type="date" title="Von" value={form.von} onChange={(e) => setForm({ ...form, von: e.target.value })} />
-            <input type="date" title="Bis" value={form.bis} onChange={(e) => setForm({ ...form, bis: e.target.value })} />
+            <input type="date" title="Von" value={form.von} onChange={(e) => setForm({ ...form, von: e.target.value })} aria-label="Von" />
+            <input type="date" title="Bis" value={form.bis} onChange={(e) => setForm({ ...form, bis: e.target.value })} aria-label="Bis" />
             <input type="number" placeholder="Budget CHF" value={form.budget || ""} onChange={(e) => setForm({ ...form, budget: Number(e.target.value) || 0 })} />
             <div style={{ display: "flex", gap: 8 }}>
               <button className="wow-btn" onClick={() => {

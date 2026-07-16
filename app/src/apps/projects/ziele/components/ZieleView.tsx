@@ -58,7 +58,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input placeholder="z.B. 10 kg abnehmen" value={txt} onChange={(e) => setTxt(e.target.value)} />
           <input placeholder="Kategorie" value={kat} onChange={(e) => setKat(e.target.value)} style={{ maxWidth: 150 }} />
-          <input type="date" value={frist} onChange={(e) => setFrist(e.target.value)} />
+          <input type="date" value={frist} onChange={(e) => setFrist(e.target.value)} aria-label="Frist" />
           <input
             type="number"
             min={0}

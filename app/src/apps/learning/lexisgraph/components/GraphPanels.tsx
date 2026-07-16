@@ -71,7 +71,7 @@ export function PruefungPanel({ db, zielId, update, showToast }: {
   if (pruefungen.length === 0) return null;
   return (
     <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
-      <select value={wahl} onChange={(e) => setWahl(e.target.value)} data-e2e="pruefung-wahl"
+      <select value={wahl} onChange={(e) => setWahl(e.target.value)} data-e2e="pruefung-wahl" aria-label="Prüfung verknüpfen"
         style={{ padding: "6px 10px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12, maxWidth: 240 }}>
         <option value="">🧪 Prüfung verknüpfen …</option>
         {pruefungen.map((p) => <option key={p.id} value={p.id}>{p.titel} ({p.date.slice(0, 10)})</option>)}

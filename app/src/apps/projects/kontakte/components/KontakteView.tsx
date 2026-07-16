@@ -66,7 +66,7 @@ export function KontakteView({ showToast }: KontakteViewProps) {
           <input placeholder="E-Mail" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="date" placeholder="Geburtstag" value={geb} onChange={(e) => setGeb(e.target.value)} />
+          <input type="date" placeholder="Geburtstag" value={geb} onChange={(e) => setGeb(e.target.value)} aria-label="Geburtstag" />
           <input placeholder="Gruppe" value={gruppe} onChange={(e) => setGruppe(e.target.value)} />
         </div>
         <textarea

@@ -73,7 +73,7 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
             <input placeholder="Firma" value={form.firma} onChange={(e) => setForm({ ...form, firma: e.target.value })} />
             <input placeholder="E-Mail" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             <input placeholder="Telefon" value={form.tel} onChange={(e) => setForm({ ...form, tel: e.target.value })} />
-            <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Kunde["status"] })}>
+            <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Kunde["status"] })} aria-label="Status">
               {KUNDE_STATUS.map((st) => <option key={st} value={st}>{STATUS_LABEL[st]}</option>)}
             </select>
             <input placeholder="Notiz" value={form.notiz} onChange={(e) => setForm({ ...form, notiz: e.target.value })} />

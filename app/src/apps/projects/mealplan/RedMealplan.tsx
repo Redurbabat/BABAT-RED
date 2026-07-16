@@ -36,7 +36,7 @@ export function RedMealplan({ showToast, onNavigate }: { showToast: (m: string) 
               return (
                 <div key={t.datum} className="wow-card" style={{ padding: 12, borderLeft: t.istHeute ? `3px solid ${AKZENT}` : undefined }}>
                   <b style={{ fontSize: 13 }}>{t.istHeute ? "📍 " : ""}{t.label}</b>
-                  <select value={rezeptId} style={{ width: "100%", marginTop: 8 }}
+                  <select value={rezeptId} aria-label="Gericht" style={{ width: "100%", marginTop: 8 }}
                     onChange={(e) => update(setzeMahlzeit(t.datum, e.target.value || null))}>
                     <option value="">— kein Gericht —</option>
                     {/* 500er #345: Restessen als Marker (Sentinel im selben Feld, kein Schema-Umbau) */}

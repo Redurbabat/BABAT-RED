@@ -78,7 +78,7 @@ export function RedChallenges({ showToast }: { showToast: (m: string) => void })
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <input placeholder="Eigene Challenge …" value={titel} onChange={(e) => setTitel(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
-            <select value={tage} onChange={(e) => setTage(Number(e.target.value))}>
+            <select value={tage} onChange={(e) => setTage(Number(e.target.value))} aria-label="Dauer">
               {[30, 60, 100].map((n) => <option key={n} value={n}>{n} Tage</option>)}
             </select>
             <button className="wow-btn" onClick={() => titel.trim() ? starten(titel, "🏁", tage) : showToast("Titel fehlt")}>▶ Starten</button>

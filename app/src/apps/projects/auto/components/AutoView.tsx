@@ -90,13 +90,13 @@ export function AutoView({ showToast }: AutoViewProps) {
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>＋ Eintrag hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <select value={typ} onChange={(e) => setTyp(e.target.value as AutoEintrag["typ"])}>
+          <select value={typ} onChange={(e) => setTyp(e.target.value as AutoEintrag["typ"])} aria-label="Art">
             <option value="tanken">⛽ Tanken</option>
             <option value="service">🔧 Werkstatt</option>
             <option value="versicherung">🛡️ Versicherung</option>
             <option value="sonstiges">📋 Sonstiges</option>
           </select>
-          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} />
+          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Datum" />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
           <input type="number" placeholder={String(fz.km)} value={km} onChange={(e) => setKm(e.target.value)} />

@@ -338,7 +338,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                         <div style={{ fontSize: 11.5, marginBottom: 4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{a.ziel}</div>
                         <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                           {sp.status !== "fertig" && sp.status !== "review" && <button className="wow-chip" style={{ fontSize: 9.5 }} title="Aufgabe starten" onClick={() => starteAusQueue(a.id, a.ziel)} disabled={busy}>▶</button>}
-                          <select value={a.status} onChange={(e) => update(setzeAufgabeStatus(a.id, e.target.value as typeof a.status))} style={{ fontSize: 9.5, background: "rgba(0,0,0,.3)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 4 }}>
+                          <select value={a.status} onChange={(e) => update(setzeAufgabeStatus(a.id, e.target.value as typeof a.status))} aria-label="Status" style={{ fontSize: 9.5, background: "rgba(0,0,0,.3)", color: "inherit", border: "1px solid rgba(255,255,255,.12)", borderRadius: 4 }}>
                             {QUEUE_SPALTEN.map((s) => <option key={s.status} value={s.status}>{s.label}</option>)}
                           </select>
                           <button className="wow-chip" style={{ fontSize: 9.5, marginLeft: "auto" }} title="Aufgabe entfernen" onClick={() => update(loescheAufgabe(a.id))}>✕</button>

@@ -159,7 +159,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
           <div className="wow-card" style={{ padding: 12, marginBottom: 12, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
             <input value={nTitel} onChange={(e) => setNTitel(e.target.value)} placeholder="Titel des Micro-Topics"
               style={{ flex: 1, minWidth: 160, padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", background: "rgba(0,0,0,0.25)", color: "inherit" }} />
-            <select value={nTyp} onChange={(e) => setNTyp(e.target.value as LexisGraphNodeTyp)}
+            <select value={nTyp} onChange={(e) => setNTyp(e.target.value as LexisGraphNodeTyp)} aria-label="Knoten-Typ"
               style={{ padding: "8px 10px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)" }}>
               {Object.keys(TYP_ICON).map((t) => <option key={t} value={t}>{TYP_ICON[t as LexisGraphNodeTyp]} {t}</option>)}
             </select>
@@ -226,7 +226,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             placeholder="🔍 Knoten suchen (Titel, Tag) …" aria-label="Knoten suchen"
             style={{ flex: 1, minWidth: 180, padding: "6px 12px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12.5 }} />
           {[["Sprache", fSprache, setFSprache, sprachen], ["Level", fLevel, setFLevel, levels], ["Typ", fTyp, setFTyp, Object.keys(TYP_ICON)]].map(([label, wert, setz, opts]) => (
-            <select key={label as string} value={wert as string} onChange={(e) => (setz as (v: string) => void)(e.target.value)}
+            <select key={label as string} value={wert as string} onChange={(e) => (setz as (v: string) => void)(e.target.value)} aria-label={label as string}
               style={{ padding: "6px 10px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12 }}>
               <option value="">{label as string}: alle</option>
               {(opts as string[]).map((o) => <option key={o} value={o}>{o}</option>)}
@@ -335,7 +335,7 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             </div>
             <PruefungPanel db={db} zielId={aktiv.id} update={update} showToast={showToast} />
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
-              <select value={prereqWahl} onChange={(e) => setPrereqWahl(e.target.value)}
+              <select value={prereqWahl} onChange={(e) => setPrereqWahl(e.target.value)} aria-label="Voraussetzung wählen"
                 style={{ padding: "6px 10px", borderRadius: 8, background: "rgba(0,0,0,0.25)", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", fontSize: 12, maxWidth: 240 }}>
                 <option value="">＋ Voraussetzung wählen …</option>
                 {nodes.filter((n) => n.id !== aktiv.id).map((n) => <option key={n.id} value={n.id}>{n.title}</option>)}
