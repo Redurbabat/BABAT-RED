@@ -362,7 +362,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
                 <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{run.ziel}</div>
                 <PhasenStepper phase={run.phase} />
                 <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
-                  <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setZeigeLog((v) => !v)}>📜 Log</button>
+                  <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setZeigeLog((v) => !v)} aria-expanded={zeigeLog}>📜 Log</button>
                   <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={exportiereRun}>⬇ Export</button>
                   {run.status === "laufend" && !run.plan && !busy && (
                     <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => { update(verwerfeRun(run.id)); showToast("Abgebrochen"); }}>⚠ Abbrechen</button>

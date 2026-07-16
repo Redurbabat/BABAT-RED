@@ -52,7 +52,7 @@ export function FinanzAiAnalyse({ showToast }: FinanzAiAnalyseProps) {
 
           <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
             <button onClick={erstellen} disabled={laedt}>{laedt ? "Analysiere…" : "🧠 Analyse erstellen"}</button>
-            <button onClick={() => setZeigeKontext(!zeigeKontext)} style={{ fontSize: 12 }}>
+            <button onClick={() => setZeigeKontext(!zeigeKontext)} aria-expanded={zeigeKontext} style={{ fontSize: 12 }}>
               {zeigeKontext ? "Datengrundlage verbergen" : "Datengrundlage anzeigen"}
             </button>
           </div>

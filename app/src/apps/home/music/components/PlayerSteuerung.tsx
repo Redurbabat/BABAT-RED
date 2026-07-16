@@ -88,7 +88,7 @@ export function PlayerSteuerung({ akzent }: { akzent: string }) {
           onClick={() => toggleAbLoop()} title="A-B-Loop: 1. Klick = A jetzt, 2. Klick = B jetzt, 3. Klick = aus (Übungsstelle wiederholen)">🔁 A-B</button>
         <button className="wow-chip" style={{ fontSize: 10.5 }} data-e2e="gym-auf" onClick={() => setGym(true)}
           aria-label="Gym-Modus" title="Gym-Modus: riesige Buttons + Lautstärke-Boost">🏋️</button>
-        <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setMehr((v) => !v)} aria-label="Weitere Einstellungen" title="Tempo, Balance, Mono">⚙ {mehr ? "▴" : "▾"}</button>
+        <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={() => setMehr((v) => !v)} aria-expanded={mehr} aria-label="Weitere Einstellungen" title="Tempo, Balance, Mono">⚙ {mehr ? "▴" : "▾"}</button>
       </div>
       {gym && <GymModus akzent={akzent} onClose={() => setGym(false)} />}
 

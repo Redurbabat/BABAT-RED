@@ -140,7 +140,7 @@ export function LokalPanel({ akzent, showToast }: { akzent: string; showToast: (
       {/* K1 #6/#7: Warteschlange sichtbar + sortierbar */}
       {s && s.queue.length > 0 && (
         <div className="wow-card" style={{ padding: 12, marginBottom: 12 }} data-e2e="queue-panel">
-          <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => setZeigeQueue((v) => !v)}>
+          <button className="wow-chip" style={{ fontSize: 11 }} onClick={() => setZeigeQueue((v) => !v)} aria-expanded={zeigeQueue}>
             📜 Warteschlange ({s.queue.length}) {zeigeQueue ? "▴" : "▾"}
           </button>
           {zeigeQueue && (
