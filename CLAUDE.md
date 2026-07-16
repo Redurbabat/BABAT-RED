@@ -1014,6 +1014,37 @@ Supabase-Cloud-Sync. Daten liegen in `localStorage` (Key `meinOrganizer_v4`).
   — Navigation über Zurück-Buttons testen; auf 390px liegt Inhalt unterm
   Fold → `locator.click({position})` statt `mouse.click`.
 
+- **Session 2026-07-16 „Website-Ansicht: A11y & Politur" (Branch
+  `claude/website-view-improvements-nl6rqn`, Nutzer-Auftrag „~100 Verbesserungen,
+  Ansicht bleibt"):** ~100 rein ADDITIVE Verbesserungen an der bestehenden
+  RED-OS-Ansicht — kein Redesign, RED Visual Standard eingehalten, Layout/Look
+  unverändert. Vorgehen: erst 3 Explore-Agenten für eine ehrliche Fundliste
+  (Ergebnis: Codebase außergewöhnlich sauber — 0 vergessene console.logs, alle
+  Formular-Buttons typisiert, alle Zahlenfelder korrekt, alle map-Keys da, alle
+  Blank-Links mit rel). Kern: **Barrierefreiheit**. (1) Befehlspalette (⌘K):
+  volle Combobox/Listbox-Semantik (role=combobox/listbox/option,
+  aria-activedescendant, aria-selected, Leerzustand role=status). (2) ~66
+  unbeschriftete Bedienelemente (date/time/select/textarea) in Finanzen, Schule,
+  Lernen, Gesundheit, Prüfung, Brain, Projekte mit aria-label — label-umschlossene
+  bewusst ausgelassen (kein Doppel-Label). (3) ~13 klickbare `<div onClick>`
+  (Home-Karten, Fach/Notiz/Agent/Flip-Karten, Elektrik-Thema, RED Code)
+  tastaturbedienbar: role=button + tabIndex + Enter/Space + aria-label; **bewusst
+  übersprungen** wo verschachtelte Buttons/Selects drin sind (GewohnheitenView,
+  RezepteView) oder 48 Tab-Stopps drohten (Simulator-Raster). (4) `wow.css`:
+  Fokus-Ring auch für `[role="button"]`; `index.css`: `@media (prefers-contrast:
+  more)` verstärkt zarte Gold-Konturen/Text. **Standard-Konformität:** Neon-Pink
+  Nav-Badges → Palette-Gold; `theme-color`/manifest von bläulich `#0b0b12` auf
+  Graphit `#080909`; `<meta description>` + `<noscript>` + `color-scheme` in
+  index.html. **Bugfix:** doppelter Boot-Screen (Regression aus dem
+  team-codex-Merge) entfernt — App-Ebene raus, reicher Shell-Boot bleibt.
+  ⚠️ Bewusst NICHT gemacht (Ansicht bleibt): das globale Sky-Blue `--wow-accent`
+  (`#7dd3fc`) NICHT auf Gold gezogen (zu weitreichend); flächige Dashboard-Akzente
+  (`#a78bfa` u.a.) unangetastet. Verifikation: `tsc -b` + `oxlint` = 0 Fehler,
+  E2E-Smoke 48 Tabs grün + 0 JS-Exceptions, Dashboard+Palette-Screenshots.
+  Build `react/` neu, sw.js SHELL/ASSETS v1→v2. Off-Palette-Restliste
+  (violett/cyan/pink-Akzente in Dashboards/Home-Apps) bleibt als spätere
+  gezielte Migration offen.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
