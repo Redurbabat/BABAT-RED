@@ -132,7 +132,7 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
               <button key={k} className="wow-chip" style={{ borderColor: THEMES[k].accent }}
                 onClick={() => update(applyPresetTheme(k))}>{THEME_LABELS[k]}</button>
             ))}
-            <button className="wow-chip" onClick={() => update(resetTheme())}>↺</button>
+            <button className="wow-chip" aria-label="Zurücksetzen" title="Zurücksetzen" onClick={() => update(resetTheme())}>↺</button>
           </span>
         </div>
         {/* 500er #489: Toast-Position wählbar */}
