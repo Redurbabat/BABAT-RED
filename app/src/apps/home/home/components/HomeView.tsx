@@ -157,7 +157,7 @@ export function HomeView({ onNavigate }: { onNavigate: (tab: string) => void }) 
           <div style={{ fontSize: 26, fontWeight: 650 }}>
             {h.produktiv.score} <span style={{ color: "var(--muted-c)", fontSize: 15, fontWeight: 500 }}>/ 100</span> {h.produktiv.emoji}
           </div>
-          <div style={{ height: 6, background: "var(--panel-2)", borderRadius: 99, marginTop: 10 }}>
+          <div role="progressbar" aria-valuenow={Math.round(h.produktiv.score)} aria-valuemin={0} aria-valuemax={100} aria-label="Produktivität" style={{ height: 6, background: "var(--panel-2)", borderRadius: 99, marginTop: 10 }}>
             <div style={{ height: 6, width: `${h.produktiv.score}%`, background: "var(--accent-c)", borderRadius: 99, transition: "width .4s ease" }} />
           </div>
           <div style={{ fontSize: 12, color: "var(--muted-c)", marginTop: 8 }}>{h.habitsDone}/{h.habitsTotal} Gewohnheiten heute</div>

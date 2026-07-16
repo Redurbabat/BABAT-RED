@@ -80,7 +80,7 @@ export function RedMemoryRank({ showToast, onNavigate }: {
                       ))}
                     </div>
                     {/* Score-Balken */}
-                    <div style={{ height: 4, borderRadius: 3, marginTop: 6, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
+                    <div role="progressbar" aria-valuenow={Math.round(e.score)} aria-valuemin={0} aria-valuemax={100} aria-label="Relevanz" style={{ height: 4, borderRadius: 3, marginTop: 6, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
                       <div style={{ height: "100%", width: `${e.score}%`, background: `linear-gradient(90deg, ${AKZENT}, #f472b6)` }} />
                     </div>
                   </div>

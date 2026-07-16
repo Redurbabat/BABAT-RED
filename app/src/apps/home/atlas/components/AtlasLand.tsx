@@ -118,7 +118,7 @@ export function AtlasLand({
       {region && region.gesamt > 1 && (
         <div className="atlas-region-fortschritt" data-e2e="atlas-region">
           <span className="atlas-region-label">🧭 {land.subregion}: {region.gelernt}/{region.gesamt} gelernt</span>
-          <span className="atlas-lernpfad-bar"><i style={{ width: `${region.prozent}%` }} /></span>
+          <span className="atlas-lernpfad-bar" role="progressbar" aria-valuenow={Math.round(region.prozent)} aria-valuemin={0} aria-valuemax={100} aria-label="Lernpfad-Fortschritt"><i style={{ width: `${region.prozent}%` }} /></span>
           {region.prozent === 100 && <span className="atlas-region-fertig">✅ Region gemeistert!</span>}
         </div>
       )}

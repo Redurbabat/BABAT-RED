@@ -34,7 +34,7 @@ function ReiseKarte({ s, update, showToast }: {
           onClick={() => { if (confirm(`Reise „${r.titel}" löschen?`)) { update(loescheReise(r.id)); showToast("Gelöscht"); } }}>🗑</button>
       </div>
       {r.budget > 0 && (
-        <div style={{ height: 6, borderRadius: 3, background: "rgba(255,255,255,0.09)", overflow: "hidden", margin: "8px 0" }}>
+        <div role="progressbar" aria-valuenow={Math.round(Math.min(100, s.budgetPct))} aria-valuemin={0} aria-valuemax={100} aria-label="Reisebudget verbraucht" style={{ height: 6, borderRadius: 3, background: "rgba(255,255,255,0.09)", overflow: "hidden", margin: "8px 0" }}>
           <div style={{ height: "100%", width: `${Math.min(100, s.budgetPct)}%`, background: s.budgetPct > 100 ? "#f87171" : AKZENT }} />
         </div>
       )}

@@ -79,7 +79,7 @@ export function RedKnowledgeDna({ showToast, onNavigate }: {
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 3 }}>
                         <span>{s.label}</span><span style={{ opacity: 0.6 }}>{s.anteil} %</span>
                       </div>
-                      <div style={{ height: 6, borderRadius: 4, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
+                      <div role="progressbar" aria-valuenow={Math.round(s.anteil)} aria-valuemin={0} aria-valuemax={100} aria-label="Themen-Anteil" style={{ height: 6, borderRadius: 4, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
                         <div style={{ height: "100%", width: `${s.anteil}%`, background: AKZENT }} />
                       </div>
                     </div>
