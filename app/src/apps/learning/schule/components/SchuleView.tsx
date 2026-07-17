@@ -36,6 +36,7 @@ import { HausaufgabenTabelle } from "./HausaufgabenTabelle";
 import { PruefungenBoard } from "./PruefungenBoard";
 import { NotenAnalyseKarte } from "./NotenAnalyseKarte";
 import { StundenplanUebersicht } from "./StundenplanUebersicht";
+import { AbsenzenPanel } from "./AbsenzenPanel";
 
 interface SchuleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -545,6 +546,7 @@ function Bericht() {
       </div>
 
       <NotenAnalyseKarte />
+      <AbsenzenPanel />
       <ZeugnisSimulator />
       <SemesterVergleich />
     </div>

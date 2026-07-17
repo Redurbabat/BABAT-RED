@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 118 / 500**
+**Erledigt: 125 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -181,3 +181,12 @@ Auswertungen über dem Stundenplan (SchuleService kann nur add/delete).
 - [x] `besteLeseWoche` — Rekordwoche
 - [x] persistente Lese-Statistik-Chips im Reader (Woche/Gesamt/Rekord)
 - [x] 3 neue Vitest-Fälle (LeseStatService.test.ts erweitert), tsc/oxlint grün
+
+### Welle 16 — Absenzen-Verwaltung (dormantes Schema-Feld ausgebaut)
+Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature vervollständigt.
+- [x] `addAbsenz` / `deleteAbsenz` — Mutatoren (Liste selbstheilend)
+- [x] `alleAbsenzen` / `absenzenGesamt` — flach + Zähler
+- [x] `absenzenProFach` / `absenzenProMonat` — Auswertungen
+- [x] `letzteAbsenzen` — jüngste Absenzen
+- [x] `AbsenzenPanel.tsx` — Erfassen/Übersicht/Liste, im Bericht eingebunden
+- [x] 8 Vitest-Fälle, tsc/oxlint grün
