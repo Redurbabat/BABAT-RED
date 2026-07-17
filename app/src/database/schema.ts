@@ -345,6 +345,22 @@ export interface TrustState {
   ereignisse: TrustEreignis[];
 }
 
+/* 🎛 RED Tool-Calling — echtes JSON-Schema-Function-Calling (toolcall/). Der
+ * Schalter (`aktiv`, Standard AUS) plus ein kleiner Ausführungs-Verlauf für
+ * Transparenz. Rein lokal, Datenpaket-tabu. */
+export interface ToolCallVerlaufEintrag {
+  id: string;
+  zeit: string;
+  toolId: string;
+  label: string;
+  ok: boolean;
+  grund: string;
+}
+export interface ToolCallState {
+  aktiv?: boolean;
+  verlauf?: ToolCallVerlaufEintrag[];
+}
+
 /* 🧩 RED Skills — wiederverwendbare Vorlagen (Report „anthropics/skills"). */
 export type SkillTyp = "notiz" | "prompt";
 export interface RedSkill {
@@ -666,6 +682,10 @@ export interface RedOs {
   git?: RedGitConfig;
   /** 🧩 RED Skills (Report „anthropics/skills"): eigene wiederverwendbare Vorlagen. Additiv. */
   skills?: { eigene: RedSkill[] };
+  /** 🎛 RED Tool-Calling (echtes JSON-Schema-Function-Calling): der Schalter
+   * (`aktiv`, Standard AUS) + ein kleiner Ausführungs-Verlauf. Additiv/selbstheilend
+   * (ToolCallSettings). Rein lokal, Datenpaket-tabu (liegt unter redOs). */
+  toolcall?: ToolCallState;
   /** 🏆 Missionen/Gamification: XP, eingesammelte Missionen, Streak,
    * letzter Sammel-Tag und XP-Verlauf (für Seasons). Additiv/optional. */
   gamification?: {

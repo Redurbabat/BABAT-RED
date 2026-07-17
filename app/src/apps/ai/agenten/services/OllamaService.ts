@@ -39,8 +39,10 @@ export interface ChatMessage {
   content: string | ContentPart[];
 }
 
-/** Ollama erwartet content:string + images:[base64]. Wandelt Array-Inhalte um. */
-function fuerOllama(messages: ChatMessage[]): unknown[] {
+/** Ollama erwartet content:string + images:[base64]. Wandelt Array-Inhalte um.
+ * Exportiert, damit die additive Tool-Calling-Schicht (toolcall/ToolChat) dieselbe
+ * Nachrichten-Konvertierung nutzt statt sie zu duplizieren (REGEL 6). */
+export function fuerOllama(messages: ChatMessage[]): unknown[] {
   return messages.map((m) => {
     if (typeof m.content === "string") return m;
     const text = m.content.filter((p): p is Extract<ContentPart, { type: "text" }> => p.type === "text").map((p) => p.text).join("\n");
@@ -72,8 +74,9 @@ export function baueSystemPrompt(agent: RedAgent, db: DB, frage?: string): strin
   ].filter(Boolean).join("\n\n");
 }
 
-/** Header für Ollama/Bridge — fügt das optionale Bridge-Secret hinzu. */
-function ollamaHeaders(secret?: string, json = false): Record<string, string> {
+/** Header für Ollama/Bridge — fügt das optionale Bridge-Secret hinzu.
+ * Exportiert für die additive Tool-Calling-Schicht (toolcall/ToolChat). */
+export function ollamaHeaders(secret?: string, json = false): Record<string, string> {
   const h: Record<string, string> = {};
   if (json) h["Content-Type"] = "application/json";
   if (secret) h["x-red-secret"] = secret;
@@ -280,7 +283,7 @@ export async function openaiChatStream(url: string, key: string, model: string, 
  * ============================================================ */
 const ANTHROPIC_VERSION = "2023-06-01";
 
-function anthropicHeaders(key: string): Record<string, string> {
+export function anthropicHeaders(key: string): Record<string, string> {
   return {
     "Content-Type": "application/json",
     "x-api-key": key,
@@ -289,8 +292,9 @@ function anthropicHeaders(key: string): Record<string, string> {
   };
 }
 
-/** Wandelt ChatMessage[] ins Anthropic-Format: system extrahiert, Bilder als base64-Blöcke. */
-function fuerAnthropic(messages: ChatMessage[]): { system: string; messages: { role: "user" | "assistant"; content: unknown }[] } {
+/** Wandelt ChatMessage[] ins Anthropic-Format: system extrahiert, Bilder als base64-Blöcke.
+ * Exportiert für die additive Tool-Calling-Schicht (toolcall/ToolChat). */
+export function fuerAnthropic(messages: ChatMessage[]): { system: string; messages: { role: "user" | "assistant"; content: unknown }[] } {
   const sys: string[] = [];
   const out: { role: "user" | "assistant"; content: unknown }[] = [];
   for (const m of messages) {

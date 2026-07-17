@@ -189,6 +189,7 @@ export type TabId =
   | "redos"
   | "redmax"
   | "skills"
+  | "toolcall"
   | "realm"
   | "autokarten"
   | "zeitkapsel"
@@ -482,6 +483,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   redos: "council",
   redmax: "council",
   skills: "council",
+  toolcall: "council",
 };
 
 /** ✨ Visuelle Handschrift pro Space (gezeichnet von SpaceSignatur.tsx).

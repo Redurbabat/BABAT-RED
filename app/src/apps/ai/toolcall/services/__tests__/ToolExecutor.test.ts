@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { planeToolAktion, pruefeToolAktion, fuehreToolAktionAus, fuehreLeseWerkzeug } from "../ToolExecutor";
+import { dbStore } from "../../../../../database/store";
+import type { RedToolCall } from "../ToolSchema";
+
+/* Tests für den Werkzeug-Ausführer: Planung (Argument→Aktion), das Verify-Gate
+ * (Leak blockiert, gültige Aktion angewendet) und das Lese-Werkzeug. */
+
+const call = (name: string, args: Record<string, unknown>): RedToolCall => ({ id: "t1", name, args });
+
+describe("planeToolAktion", () => {
+  it("baut aus notiz_anlegen eine additive Notiz-Aktion", () => {
+    const a = planeToolAktion(call("notiz_anlegen", { titel: "Idee", inhalt: "Text" }));
+    expect(a).not.toBeNull();
+    expect(a!.toolId).toBe("notiz.anlegen");
+    expect(a!.kind).toBe("notiz");
+    expect(a!.schreibt).toBe(true);
+    expect(a!.fehler).toBeUndefined();
+  });
+
+  it("markiert eine Buchung mit ungültigem Betrag als blockiert", () => {
+    const a = planeToolAktion(call("buchung_erfassen", { betrag: -5, typ: "aus", kategorie: "X" }));
+    expect(a!.fehler).toMatch(/Betrag/);
+  });
+
+  it("liefert null für ein Lese-Werkzeug und für Unbekanntes", () => {
+    expect(planeToolAktion(call("notiz_suchen", { suche: "x" }))).toBeNull();
+    expect(planeToolAktion(call("gibt_es_nicht", {}))).toBeNull();
+  });
+
+  it("normalisiert fehlende Datums-/Zeit-Argumente auf sinnvolle Standards", () => {
+    const a = planeToolAktion(call("termin_anlegen", { titel: "Meeting" }));
+    expect(a!.detail).toMatch(/09:00–10:00/);
+  });
+});
+
+describe("Verify-Gate (pruefeToolAktion / fuehreToolAktionAus)", () => {
+  it("blockiert einen Privat-Leak (Passwort im Inhalt) VOR dem Anwenden", () => {
+    const a = planeToolAktion(call("notiz_anlegen", { titel: "Zugang", inhalt: "mein passwort: 1234" }))!;
+    const erg = pruefeToolAktion(a);
+    expect(erg.ok).toBe(false);
+    expect(erg.gruende.join(" ")).toMatch(/Leak/i);
+  });
+
+  it("wendet eine gültige Notiz-Aktion durchs Gate an (Notiz landet im Store)", () => {
+    const titel = `MaschinenraumTest ${Math.round(performance.now())}`;
+    const a = planeToolAktion(call("notiz_anlegen", { titel, inhalt: "sicherer Inhalt" }))!;
+    const erg = fuehreToolAktionAus(a);
+    expect(erg.ok).toBe(true);
+    const notizen = dbStore.getSnapshot().redOs?.notizen ?? [];
+    expect(notizen.some((n) => n.titel === titel)).toBe(true);
+  });
+
+  it("wendet eine Leak-Aktion NICHT an (Store bleibt unberührt)", () => {
+    const titel = `LeakTest ${Math.round(performance.now())}`;
+    const a = planeToolAktion(call("notiz_anlegen", { titel, inhalt: "api_key = sk-geheimnisvollundlang123" }))!;
+    const erg = fuehreToolAktionAus(a);
+    expect(erg.ok).toBe(false);
+    const notizen = dbStore.getSnapshot().redOs?.notizen ?? [];
+    expect(notizen.some((n) => n.titel === titel)).toBe(false);
+  });
+
+  it("protokolliert jede Ausführung im toolcall-Verlauf", () => {
+    const a = planeToolAktion(call("todo_anlegen", { text: "Verlaufstest" }))!;
+    fuehreToolAktionAus(a);
+    const verlauf = dbStore.getSnapshot().redOs?.toolcall?.verlauf ?? [];
+    expect(verlauf.length).toBeGreaterThan(0);
+    expect(verlauf[0].toolId).toBe("todo.anlegen");
+  });
+});
+
+describe("fuehreLeseWerkzeug", () => {
+  it("notiz_suchen liefert einen Text (kein Absturz bei leerer Suche)", () => {
+    const r = fuehreLeseWerkzeug(dbStore.getSnapshot(), call("notiz_suchen", { suche: "" }));
+    expect(typeof r).toBe("string");
+    expect(r).toMatch(/Suchbegriff/);
+  });
+});

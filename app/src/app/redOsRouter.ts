@@ -204,6 +204,7 @@ const VALID_TABS: TabId[] = [
   "redos",
   "redmax",
   "skills",
+  "toolcall",
   "realm",
   "autokarten",
   "zeitkapsel",
