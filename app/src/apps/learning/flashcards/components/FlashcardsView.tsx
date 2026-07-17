@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Flashcard } from "../../../../database/schema";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
@@ -10,6 +11,7 @@ import {
 import { KARTEN_PAKETE as KARTEN_PAKETE_V1 } from "../data/kartenBibliothek";
 import { KARTEN_PAKETE_V2 } from "../data/kartenBibliothekV2";
 import { KartenText } from "./KartenText";
+import { KartenTabelle } from "./KartenTabelle";
 import { liesDateiAlsText } from "../../../../utils/portabel";
 
 /* Team-Learning-Integration (500er #188): v1 + v2 zusammengeführt — gleiche
@@ -37,6 +39,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
   const [tagsText, setTagsText] = useState(""); // 500er #193
   const [tagFilter, setTagFilter] = useState(""); // 500er #193
   const [editTags, setEditTags] = useState<{ id: string; text: string } | null>(null);
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle">("karten"); // additive Notion-artige Tabellen-Ansicht
 
   // Bewusst ohne useMemo: der DB-Store mutiert Arrays in place,
   // Referenz-Abhängigkeiten würden veraltete Werte liefern.
@@ -92,6 +95,21 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
     setFlipped(false);
   }
 
+  // Aus der Tabelle in den klassischen Kartenstapel springen (vorhandener Weg):
+  // Fach-Filter setzen und zur Karte blättern. Gemeisterte liegen im Archiv →
+  // dort gibt es keinen Stapel-Sprung (die Tabelle blendet den Button dafür aus).
+  function oeffneImStapel(k: Flashcard) {
+    if (istGemeistert(k)) return;
+    const filter = k.fachId ? k.fachId : "alle";
+    const liste = (filter === "alle" ? db.flashcards : db.flashcards.filter((c) => c.fachId === filter)).filter((c) => !istGemeistert(c));
+    const i = liste.findIndex((c) => c.id === k.id);
+    setFachFilter(filter);
+    setTagFilter("");
+    setIdx(i < 0 ? 0 : i);
+    setFlipped(false);
+    setAnsicht("karten");
+  }
+
   return (
     <div className="wow-view" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <AuroraBackground accent="#8fa5ae" />
@@ -105,6 +123,18 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         </div>
       </section>
 
+      {/* Ansicht-Umschalter (additiv): klassischer Kartenstapel ⇄ Notion-artige Tabelle */}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} role="group" aria-label="Ansicht wählen">
+        <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"}
+          onClick={() => setAnsicht("karten")}>🃏 Karten</button>
+        <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"}
+          onClick={() => setAnsicht("tabelle")}>▤ Tabelle</button>
+      </div>
+
+      {ansicht === "tabelle" ? (
+        <KartenTabelle onKarteOeffnen={oeffneImStapel} />
+      ) : (
+      <>
       {/* 📚 Karten-Bibliothek: fertige Pakete pro Lernbereich importieren */}
       <div style={{ border: "1px solid var(--wow-stroke, #e5e4e7)", borderRadius: 16, padding: 16 }}>
         <button onClick={() => setBibOffen((v) => !v)}
@@ -312,6 +342,8 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
       )}
 
       {cards.length === 0 && <p>🃏 Noch keine Lernkarten. Erstelle deine erste Karte oben!</p>}
+      </>
+      )}
     </div>
   );
 }
