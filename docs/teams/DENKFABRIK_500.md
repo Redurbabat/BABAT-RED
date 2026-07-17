@@ -21,6 +21,12 @@
 | 2 | Vitest für Knowledge DNA + Contradiction Finder | 15–25 | ✅ |
 | 3 | Vitest für Compound Interest + Opportunity Engine + Thinking Graph | 26–36 | ✅ |
 | 4 | Vitest für Missing Knowledge + Mentor + Shadow | 37–46 | ✅ |
+| 5 | Vitest für Personal Wiki + Book Integration | 47–53 | ✅ |
+
+### Welle 5 — Details (Posten 47–53)
+Wiki & Bücher-Netz abgesichert (518 Tests): 47. Wiki leer ohne Notizen. 48. Tag-Artikel + Definition aus ältester Notiz.
+49. Titel-Artikel aus stark verlinkten Titeln. 50. minAnzahl-Schwelle. 51. BookLink leer ohne Bücher.
+52. Buch↔überlappende Notizen + Themen. 53. Bücher ohne verwandte Notiz weggelassen.
 
 ### Welle 4 — Details (Posten 37–46)
 Wissenslücken/Mentor/Muster abgesichert (511 Tests): 37. Lücken-Leerzustand. 38. Ghost-Links/dünne Themen/offene Fragen/Inseln.
