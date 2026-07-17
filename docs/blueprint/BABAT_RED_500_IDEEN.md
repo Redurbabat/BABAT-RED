@@ -98,7 +98,7 @@
 83. 🏗 Schwierigkeits-Mix: 70 % fällig, 20 % schwach, 10 % Zufall (konfigurierbar)
 84. ⚡ Hör-Quiz: Wiedergabe-Tempo-Chip (0.75×/1×) je Frage ✅ TL-W10 · W25
 85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema ✅ TL-W11
-86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein)
+86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein) ✅ W1-500
 87. ⚡ Quiz: Erklär-Zeile nach Antwort (Beispielsatz des Worts) ✅ existiert (Beispiel beim Aufdecken)
 88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken 🔮 bleibt (Netz-Empfehlung am Ende = braucht Navigate-Prop im Training)
 89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout" 🔮 bleibt (Kombi-Tages-Workout = groessere Orchestrierung)
@@ -112,7 +112,7 @@
 97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar)
 98. 🔮 Live-Transkription beim Sprechtrainer vergleichen (Whisper-Sidecar)
 99. ⚡ „Härtefall-Stapel": manuell Wörter für Extra-Drill markieren ✅ TL-W11
-100. 🏗 Wochen-Rückblick-Karte So-Abend: beste/schwerste Wörter der Woche
+100. 🏗 Wochen-Rückblick-Karte So-Abend: beste/schwerste Wörter der Woche ✅ W1-500
 
 ## E · Lern-Graph (101–125)
 101. ⚡ Knoten-Detail: Sprung zur Wortseite/GrammatikStudio bei ref (heute nur Anzeige) ✅ TL-W1
@@ -252,13 +252,13 @@
 ## J · Universum & Welten (226–250)
 226. ⚡ Legende ein/aus im Universum (Farbtypen) ✅ TQ-W2 · existiert (Filter-Chips unterm Graph = Legende mit Ein/Aus)
 227. ⚡ Fokus-Historie: zurück-Knopf nach Fokus-Flug ✅ TQ-W2 · W20
-228. 🏗 Zeitreise-Slider prominenter + Play-Knopf (existiert → UI-Politur)
+228. 🏗 Zeitreise-Slider prominenter + Play-Knopf (existiert → UI-Politur) ✅ existiert
 229. ⚡ lernknoten-Klick öffnet Graph-Detail direkt (Tab-Sprung mit Knoten-Fokus) ✅ (sessionStorage-Handoff → RedLexisGraph fokussiert Knoten)
 230. 🏗 Welt „Neuronales Netz" (Knoten pulsierend nach Aktivität heute)
 231. ⚡ Screenshot-Knopf (Canvas → PNG-Download) ✅ TQ-W2 (+ ladeBlobHerunter in utils/portabel) · W20
 232. ⚡ Knoten-Anzahl-Kappe einstellbar (Performance-Regler) ✅ TQ-W6 (Dichte wenig/normal/dicht, gemerkt)
 233. 🏗 Cluster-Beschriftung (Hub-Namen im Raum schweben) ✅ existiert (Hub-Labels + KNOTEN/AKTIVITÄT werden gezeichnet)
-234. ⚡ Realm: Minimap-Ecke
+234. ⚡ Realm: Minimap-Ecke ✅ W1-500
 235. ⚡ Realm: Tag/Nacht manuell übersteuern ✅ TQ-W6 (🕐/☀️/🌙-Chips, gemerkt)
 236. 🏗 Realm: NPC-Sprechblasen aus echten Daten (nächste Prüfung als „Aushang")
 237. ⚡ Metro: Linien nach Domänen-Farben ✅ TQ-W2 (Akzent aus spaceRegistry, EINE Farbquelle)
@@ -268,7 +268,7 @@
 241. ⚡ Singularity: Warnhinweis was es ist (Erklär-Karte) ✅ TQ-W2
 242. 🏗 Welten-Hub-Karte: alle Welten mit Vorschau-Kachel + „Was zeigt mir das?"
 243. ⚡ Reduced-Motion respektieren in ALLEN Welten (Audit) ✅ TQ-W2 (Metro war die Lücke — jetzt statisch bei reduced-motion)
-244. ⚡ FPS-Schutz: Auto-Downgrade bei <30 fps (redPerformance anbinden)
+244. ⚡ FPS-Schutz: Auto-Downgrade bei <30 fps (redPerformance anbinden) ✅ W1-500
 245. 🏗 Universum: Kantenstärke = Beziehungsstärke (MemoryRank-Gewicht)
 246. ⚡ Doppelklick = Fokus + Öffnen in einem ✅ TQ-W2 · W20
 247. ⚡ Suche im Universum: Treffer-Liste seitlich statt nur Flug ✅ TQ-W2
@@ -412,11 +412,11 @@
 375. ⚡ Ziele archivieren mit Abschluss-Notiz (Learnings) ✅ TA-W8 · W35
 
 ## P · KI & Agenten (376–400)
-376. ⚡ Kontext-Vorschau vor JEDEM KI-Call („das geht raus") einheitlich
+376. ⚡ Kontext-Vorschau vor JEDEM KI-Call („das geht raus") einheitlich ✅ W1-500
 377. ⚡ Agenten-Antworten: Kopieren+In-Notiz-Knopf überall ✅ W15
 378. 🏗 RAG: BM25 (existiert) + Universum-Nachbarn kombinieren (Hybrid-Retrieval)
 379. ⚡ Prompt-Bibliothek: Nutzungszähler + Favoriten ✅ W36 (Favoriten existierten; Zähler + Sortierung neu) · TC-W4
-380. ⚡ KI-Ausfall-Fallback einheitlich (Vorlagen-Modus-Hinweis überall gleich)
+380. ⚡ KI-Ausfall-Fallback einheitlich (Vorlagen-Modus-Hinweis überall gleich) ✅ W1-500
 381. 🏗 Agenten-Gedächtnis-Editor: Fakten einsehen/löschen (Transparenz) ✅teilweise → UI
 382. ⚡ Token/Kosten-Badge live neben Senden-Knopf (Ops-Schätzung) ✅ TC-W8
 383. ⚡ Chat-Export als Markdown ✅ W15
@@ -426,9 +426,9 @@
 387. ⚡ Modell-Wechsler im Chat-Kopf (kiConfig existiert → sichtbar) ✅ W15
 388. ⚡ System-Prompt-Vorschau je Agent (was weiß er über mich?) ✅ W15
 389. 🏗 Council: 2-Runden-Debatte (These→Kritik→Synthese) als Vorlage
-390. ⚡ KI-Antworten als „Entwurf" markiert bis Nutzer übernimmt (Notiz-Flows)
+390. ⚡ KI-Antworten als „Entwurf" markiert bis Nutzer übernimmt (Notiz-Flows) ✅ W1-500
 391. 🏗 Batch-Karten-Generator: Notiz → 10 Karten-VORSCHLÄGE mit Einzel-Übernahme
-392. ⚡ Stopp-Knopf beim Streaming prominent
+392. ⚡ Stopp-Knopf beim Streaming prominent ✅ W1-500
 393. ⚡ Fehler-Antworten (API down) mit Retry-Knopf ✅ TC-W4
 394. 🏗 Lexis-KI: Satz-Korrektur-Modus mit Diff-Anzeige (rot/grün)
 395. ⚡ Trust-Ledger: letzte 10 Läufe als Mini-Log im Panel ✅prüfen
@@ -537,7 +537,7 @@
 490. 🏗 Onboarding-Tour: 5-Schritte-Overlay beim Erststart (überspringbar)
 491. ⚡ Sprachmix-Anzeige: KU-Labels konsequent wenn Immersion an (Audit)
 492. ⚡ Zahlen-Animationen (CountUp) bei Statistiken — dezent, reduced-motion-safe ✅ TQ-W8 (components/CountUp, StatCard + Universum-Hero)
-493. 🏗 Wochenfilm: Titelbild-Generator (Canvas-Poster der Woche)
+493. 🏗 Wochenfilm: Titelbild-Generator (Canvas-Poster der Woche) ✅ W1-500
 494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅ TQ-W4 (TiltCard: hover+fine-pointer-Guard — Touch bekam klebende Kipp-Zustände)
 495. ⚡ Konsistenz-Pass: EIN Datumsformat überall (dd.mm.yyyy) ✅ TQ-W10 (de-DE-Ausreißer in Erinnerungen auf de-CH; Rest nutzt bereits fmtDate/de-CH)
 496. 🏗 Bereichs-Cover: jedes Modul optional mit Farbverlauf-Header
