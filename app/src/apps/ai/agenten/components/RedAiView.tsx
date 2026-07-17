@@ -15,6 +15,7 @@ import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWo
 import { leseRedOs, neueNotiz, ros, offeneAufgaben } from "../../../brain/wissen/services/WissenService";
 import { ladeHerunter } from "../../../../utils/portabel";
 import { uebernimmAufgabe } from "../services/AutomationService";
+import { neuesTodo } from "../../../projects/fokus/services/FokusService";
 import { Markdown } from "../../../brain/wissen/components/Markdown";
 import { AuroraBackground } from "../../../../components/wow/AuroraBackground";
 import type { DB } from "../../../../database/schema";
@@ -31,6 +32,24 @@ interface SpeechRec {
   onend: () => void; onerror: () => void; start: () => void; stop: () => void;
 }
 type SpeechCtor = new () => SpeechRec;
+
+/* Aufgaben aus einer KI-Antwort ziehen: Aufzählungs-/Nummern-/Checkbox-Zeilen
+ * (- , * , •, 1. , - [ ]) → saubere To-Do-Texte. Rein deterministisch, max. 12. */
+export function extrahiereAufgaben(text: string): string[] {
+  const out: string[] = [];
+  for (const zeile of text.split(/\r?\n/)) {
+    const m = zeile.match(/^\s*(?:[-*•]|\d+[.)])\s+(.+)$/);
+    if (!m) continue;
+    const t = m[1]
+      .replace(/^\[[ xX]?\]\s*/, "") // Checkbox-Marker
+      .replace(/[*_`#]/g, "") // Markdown-Betonung
+      .replace(/\s+/g, " ")
+      .trim();
+    if (t.length >= 3 && t.length <= 160) out.push(t);
+    if (out.length >= 12) break;
+  }
+  return out;
+}
 
 const panel: React.CSSProperties = { background: "var(--panel)", border: "1px solid var(--border-c)", borderRadius: 10, padding: 16 };
 const panelTitle: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 };
@@ -726,6 +745,19 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
                     setUebernommen((s) => new Set(s).add(key));
                     showToast("🧠 Als Notiz übernommen (Inbox).");
                   }}>🧠→</button>
+                {/* ✅ Automatisch: Aufzählungs-/Schritt-Zeilen der Antwort → echte To-Dos in RED Fokus. */}
+                {(() => {
+                  const aufgaben = extrahiereAufgaben(n.text);
+                  if (!aufgaben.length) return null;
+                  return (
+                    <button aria-label={`${aufgaben.length} Aufgaben übernehmen`} title={`${aufgaben.length} Schritte als To-Dos in RED Fokus anlegen`}
+                      style={{ fontSize: 11, padding: "2px 7px", opacity: 0.65 }}
+                      onClick={() => {
+                        update((d) => { for (const t of aufgaben) neuesTodo(t, "mittel")(d); });
+                        showToast(`✅ ${aufgaben.length} Aufgabe${aufgaben.length === 1 ? "" : "n"} in RED Fokus angelegt.`);
+                      }}>✅→ {aufgaben.length}</button>
+                  );
+                })()}
               </div>
               );
             })()}
