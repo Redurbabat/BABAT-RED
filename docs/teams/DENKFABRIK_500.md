@@ -36,6 +36,12 @@
 | 17 | Vitest für Graph-Pflege (Wartungs-Agent) + Notiz-Besuche | 151–158 | ✅ |
 | 18 | Vitest für baueUniversum (zentrale Graph-Pipeline) + Verwandte | 159–162 | ✅ |
 | 19 | Editor-Feature: blanke URLs im Fließtext automatisch verlinken | 163–166 | ✅ |
+| 20 | Vitest für Vault-Export (Frontmatter-Merge, ZIP-Writer) | 167–172 | ✅ |
+
+### Welle 20 — Details (Posten 167–172)
+Obsidian-Vault-Export abgesichert (628 Tests): 167. sichererDateiname (unzulässige Zeichen, .md). 168. EIN zusammengeführtes Frontmatter (kein Doppel), Body erhalten.
+169. Backlinks im Frontmatter. 170. baueVault beginnt mit README. 171. Ordner-Zuordnung (00 Inbox/01 Wissen/08 Vorlagen).
+172. exportiereVault liefert eine echte ZIP-Datei (PK-Signatur `50 4b 03 04`).
 
 ### Welle 19 — Details (Posten 163–166)
 Editor-Komfort (Feature, 623 Tests): 163. Blanke `https://…`-URLs im Fließtext werden automatisch klickbar (target=_blank, rel=noopener).
