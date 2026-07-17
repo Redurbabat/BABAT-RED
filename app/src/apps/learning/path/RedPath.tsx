@@ -23,7 +23,8 @@ function SchrittKarte({ s, onNavigate }: { s: PathSchritt; onNavigate: (t: TabId
         <div style={{ fontWeight: 700, fontSize: 15.5 }}>{s.titel}</div>
         <div style={{ fontSize: 12, opacity: 0.65, marginTop: 2 }}>🔎 {s.grund}</div>
       </div>
-      <button onClick={() => onNavigate(s.zielTab as TabId)} style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+      <button onClick={() => onNavigate(s.zielTab as TabId)} style={{ fontWeight: 600, whiteSpace: "nowrap" }}
+        aria-label={`${s.titel} öffnen`} title={`${s.titel} öffnen`}>
         Los →
       </button>
     </div>
@@ -70,7 +71,8 @@ export function RedPath({ onNavigate }: {
         ) : (
           <>
             <p style={{ fontSize: 13, opacity: 0.7, margin: "14px 0 12px" }}>
-              {status.schritte} Schritt{status.schritte === 1 ? "" : "e"} für heute — von oben nach unten,
+              {status.schritte} Schritt{status.schritte === 1 ? "" : "e"} für heute
+              {status.faelligGesamt > 0 && <> · ca. <strong>{status.faelligGesamt}</strong> fällige Aufgaben</>} — von oben nach unten,
               das Dringendste zuerst.
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
