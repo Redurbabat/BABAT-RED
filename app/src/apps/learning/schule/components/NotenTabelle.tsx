@@ -426,6 +426,26 @@ export function NotenTabelle() {
                 </tr>
               ))}
           </tbody>
+          {/* 🧮 Notion-„Calculate"-Fußzeile: Anzahl · gewichteter Ø · Min · Max der aktuellen Auswahl. */}
+          {(() => {
+            const aktiv = gefiltert.filter((n) => !n.dispensiert);
+            if (!aktiv.length) return null;
+            const werte = aktiv.map((n) => n.wert);
+            const min = Math.min(...werte), max = Math.max(...werte);
+            return (
+              <tfoot>
+                <tr style={{ borderTop: "2px solid var(--border-c)", background: "rgba(255,255,255,0.03)" }}>
+                  <td style={{ ...zelleStil, fontWeight: 700 }} colSpan={3}>Σ {aktiv.length} Noten</td>
+                  <td style={{ ...zelleStil, textAlign: "right", fontWeight: 700 }} title="Gewichteter Durchschnitt">
+                    {schnitt !== null && <span style={{ color: gradeColor(schnitt) }}>Ø {schnitt.toFixed(2)}</span>}
+                  </td>
+                  <td style={{ ...zelleStil, textAlign: "right", fontSize: 11.5, opacity: 0.8 }} colSpan={2} title="Tiefste / höchste Note">
+                    ▼ <span style={{ color: gradeColor(min) }}>{min.toFixed(1)}</span> · ▲ <span style={{ color: gradeColor(max) }}>{max.toFixed(1)}</span>
+                  </td>
+                </tr>
+              </tfoot>
+            );
+          })()}
         </table>
       </div>
     </div>
