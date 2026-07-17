@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 223 / 500**
+**Erledigt: 231 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -280,3 +280,8 @@ Neben den Rechenfunktionen (W8) waren Mutatoren/Quiz/Statistik ungetestet.
 
 ### Welle 36 — RED Exam: Mock-Exam-Verlauf
 - [x] Vergangene Mock Exams des Fachs (Datum + %) aus quizVerlauf sichtbar (waren nur gespeichert)
+
+### Welle 37 — Formeltrainer noch tiefer (+8 Themen, jetzt 18 Zusatz)
+- [x] Kondensator-Reihe/-Parallel, kapazitiver/induktiver Blindwiderstand
+- [x] Sternschaltung (Strangspannung), Wärmemenge, Blindleistung, Wirkungsgrad-Kette
+- [x] alle 18 Zusatz-Generatoren liefern prüfbare Lösungen (Tests grün)

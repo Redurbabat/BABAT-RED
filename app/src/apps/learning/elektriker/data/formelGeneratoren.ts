@@ -63,4 +63,43 @@ export const FORMEL_GENERATOREN_PLUS: (() => FormelAufgabe)[] = [
     const f = 1 / T;
     return { thema: "Frequenz", frage: `Eine Schwingung hat die Periodendauer T = ${T} s. Wie gross ist die Frequenz f?`, einheit: "Hz", loesung: f, weg: `f = 1 ÷ T = 1 ÷ ${T} = ${f.toFixed(0)} Hz` };
   },
+  () => { // Kondensatoren in Reihe
+    const c1 = pick([10, 22, 47]), c2 = pick([10, 33, 100]);
+    const c = 1 / (1 / c1 + 1 / c2);
+    return { thema: "Kondensator-Reihe", frage: `Zwei Kondensatoren ${c1} µF und ${c2} µF in Reihe. Gesamtkapazität?`, einheit: "µF", loesung: c, weg: `1/C = 1/${c1} + 1/${c2} → C = ${c.toFixed(2)} µF` };
+  },
+  () => { // Kondensatoren parallel
+    const c1 = pick([10, 22, 47]), c2 = pick([10, 33, 100]);
+    return { thema: "Kondensator-Parallel", frage: `Zwei Kondensatoren ${c1} µF und ${c2} µF parallel. Gesamtkapazität?`, einheit: "µF", loesung: c1 + c2, weg: `C = C1 + C2 = ${c1} + ${c2} = ${c1 + c2} µF` };
+  },
+  () => { // Kapazitiver Blindwiderstand
+    const c = pick([4.7, 10, 22]);
+    const xc = 1 / (2 * Math.PI * 50 * c * 1e-6);
+    return { thema: "Kapazitiver Blindwiderstand", frage: `Kondensator ${c} µF an 50 Hz. Wie gross ist der Blindwiderstand XC?`, einheit: "Ω", loesung: xc, weg: `XC = 1 ÷ (2·π·f·C) = 1 ÷ (2·π·50·${c}·10⁻⁶) = ${xc.toFixed(1)} Ω` };
+  },
+  () => { // Induktiver Blindwiderstand
+    const l = pick([50, 100, 200]);
+    const xl = 2 * Math.PI * 50 * l * 1e-3;
+    return { thema: "Induktiver Blindwiderstand", frage: `Spule ${l} mH an 50 Hz. Wie gross ist der Blindwiderstand XL?`, einheit: "Ω", loesung: xl, weg: `XL = 2·π·f·L = 2·π·50·${l}·10⁻³ = ${xl.toFixed(1)} Ω` };
+  },
+  () => { // Sternschaltung: Strangspannung
+    const ul = pick([400, 230]);
+    const uph = ul / Math.sqrt(3);
+    return { thema: "Sternschaltung", frage: `Aussenleiterspannung ${ul} V. Wie gross ist die Strangspannung im Stern?`, einheit: "V", loesung: uph, weg: `U_strang = U_L ÷ √3 = ${ul} ÷ 1.732 = ${uph.toFixed(1)} V` };
+  },
+  () => { // Wärmemenge Wasser
+    const m = pick([1, 2, 5]), dT = pick([20, 40, 60]);
+    const q = m * 4.187 * dT;
+    return { thema: "Wärmemenge", frage: `${m} kg Wasser (c = 4.187 kJ/(kg·K)) um ${dT} K erwärmen. Welche Wärmemenge Q (in kJ)?`, einheit: "kJ", loesung: q, weg: `Q = m·c·ΔT = ${m}·4.187·${dT} = ${q.toFixed(1)} kJ` };
+  },
+  () => { // Blindleistung aus S und P (3-4-5-Muster)
+    const p = pick([600, 800, 1200]), s = p * 1.25;
+    const qBlind = Math.sqrt(s * s - p * p);
+    return { thema: "Blindleistung", frage: `Wirkleistung ${p} W, Scheinleistung ${s} VA. Wie gross ist die Blindleistung Q?`, einheit: "var", loesung: qBlind, weg: `Q = √(S² − P²) = √(${s}² − ${p}²) = ${qBlind.toFixed(0)} var` };
+  },
+  () => { // Wirkungsgrad-Kette
+    const p1 = pick([80, 90, 95]), p2 = pick([70, 85, 90]);
+    const eta = (p1 * p2) / 100;
+    return { thema: "Wirkungsgrad-Kette", frage: `Zwei Stufen mit η1 = ${p1}% und η2 = ${p2}%. Wie gross ist der Gesamtwirkungsgrad (in %)?`, einheit: "%", loesung: eta, weg: `η_ges = η1·η2 = ${p1}%·${p2}% = ${eta.toFixed(1)} %` };
+  },
 ];

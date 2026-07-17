@@ -3,8 +3,8 @@ import { FORMEL_GENERATOREN_PLUS } from "./formelGeneratoren";
 import { pruefeFormelAntwort } from "../services/ElektrikerService";
 
 describe("FORMEL_GENERATOREN_PLUS", () => {
-  it("liefert 10 vertiefende Themen", () => {
-    expect(FORMEL_GENERATOREN_PLUS.length).toBe(10);
+  it("liefert 18 vertiefende Themen", () => {
+    expect(FORMEL_GENERATOREN_PLUS.length).toBe(18);
   });
 
   it("jeder Generator erzeugt über viele Läufe valide Aufgaben mit prüfbarer Lösung", () => {
@@ -24,8 +24,13 @@ describe("FORMEL_GENERATOREN_PLUS", () => {
   });
 
   it("deckt die erwarteten Themen ab", () => {
-    const themen = new Set(Array.from({ length: 300 }, (_, i) => FORMEL_GENERATOREN_PLUS[i % 10]().thema));
-    for (const t of ["Stromkosten", "Wirkungsgrad", "Transformator", "Spannungsteiler", "Scheinleistung", "Leistungsfaktor", "Leiterwiderstand", "Ladung", "Kondensator", "Frequenz"]) {
+    const themen = new Set(Array.from({ length: 540 }, (_, i) => FORMEL_GENERATOREN_PLUS[i % FORMEL_GENERATOREN_PLUS.length]().thema));
+    for (const t of [
+      "Stromkosten", "Wirkungsgrad", "Transformator", "Spannungsteiler", "Scheinleistung",
+      "Leistungsfaktor", "Leiterwiderstand", "Ladung", "Kondensator", "Frequenz",
+      "Kondensator-Reihe", "Kondensator-Parallel", "Kapazitiver Blindwiderstand",
+      "Induktiver Blindwiderstand", "Sternschaltung", "Wärmemenge", "Blindleistung", "Wirkungsgrad-Kette",
+    ]) {
       expect(themen.has(t)).toBe(true);
     }
   });
