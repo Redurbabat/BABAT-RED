@@ -3,7 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
 import { MicButton } from "../voice/MicButton";
-import { frageRat, frageDebatte, ratsfaehigeAgenten, STANDARD_RAT, type RatErgebnis, type DebatteErgebnis, type RatStimme } from "./RatService";
+import { frageRat, frageDebatte, ratsfaehigeAgenten, STANDARD_RAT, syntheseAusStimmen, AMPEL_EMOJI, AMPEL_FARBE, AMPEL_WORT, type RatErgebnis, type DebatteErgebnis, type RatStimme, type RatSynthese } from "./RatService";
 import { KiOfflineHinweis } from "../agenten/components/KiOfflineHinweis";
 
 /* 🤝 RED Rat — der Nutzer stellt eine Frage, die gewählten Agenten
@@ -122,6 +122,9 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
               </TiltCard>
             ))}
           </div>
+
+          {/* 🧭 Synthese-Stufe (additiv): Ampel-Tendenzen + abgewogene Gesamt-Empfehlung. */}
+          <SyntheseBlock frage={ergebnis.frage} stimmen={ergebnis.stimmen} showToast={showToast} />
         </>
       )}
 
@@ -149,9 +152,95 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
           <div className="wow-grid cols-2 wow-scene">
             {debatte.kritik.map((s) => <StimmeKarte key={s.agentId} s={s} />)}
           </div>
+
+          {/* 🧭 Synthese aus den geschärften Positionen (Runde 2). */}
+          <SyntheseBlock frage={debatte.frage} stimmen={debatte.kritik} showToast={showToast} />
         </>
       )}
     </div>
+  );
+}
+
+/** 🧭 Synthese-Stufe (additiv, auf Knopfdruck): leitet je Stimme eine Tendenz-Ampel
+ * ab, zeigt Mehrheit/Konflikt und verdichtet die vorhandenen Stimmen zu EINER
+ * abgewogenen Empfehlung. Ändert die bestehende Anzeige nicht — sie steht darunter. */
+function SyntheseBlock({ frage, stimmen, showToast }: {
+  frage: string; stimmen: RatStimme[]; showToast: (m: string) => void;
+}) {
+  const [db] = useDB();
+  const [syn, setSyn] = useState<RatSynthese | null>(null);
+  const [laeuft, setLaeuft] = useState(false);
+
+  const run = async () => {
+    setLaeuft(true);
+    try {
+      const r = await syntheseAusStimmen(db, frage, stimmen);
+      setSyn(r);
+      showToast(r.echteKi ? "🧭 Synthese aus den Stimmen erstellt." : "🧭 Synthese (Mehrheits-Auswertung, kein KI-Anbieter).");
+    } catch (e) {
+      showToast(`⚠️ ${e instanceof Error ? e.message : "Synthese fehlgeschlagen"}`);
+    } finally {
+      setLaeuft(false);
+    }
+  };
+
+  return (
+    <TiltCard intensity={5} glow={false} style={{ marginTop: 20, ["--wow-card-accent" as string]: "#8fa5ae" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
+        <span style={{ fontSize: 24 }}>🧭</span>
+        <div style={{ flex: 1, minWidth: 180 }}>
+          <p className="wow-hero-eyebrow" style={{ color: "#8fa5ae", margin: 0 }}>SYNTHESE AUS DEN STIMMEN</p>
+          <strong>Abgewogene Gesamt-Empfehlung</strong>
+        </div>
+        {!syn && (
+          <button className="wow-btn" onClick={run} disabled={laeuft}>
+            {laeuft ? "🧭 Wird verdichtet…" : "🧭 Synthese"}
+          </button>
+        )}
+      </div>
+
+      {!syn && (
+        <p style={{ fontSize: 12, color: "var(--muted-c)", margin: 0, lineHeight: 1.5 }}>
+          Leitet je Stimme eine Tendenz-Ampel ab (Heuristik: 🟢 dafür · 🟡 Vorbehalt · 🔴 dagegen),
+          erkennt Konflikte und verdichtet die vorhandenen Stimmen zu einer begründeten Empfehlung.
+          Keine neue Beratungsrunde.
+        </p>
+      )}
+
+      {syn && (
+        <>
+          {/* Ampel-Tendenzen je Rolle */}
+          <div className="atlas-layerbar" style={{ marginBottom: 12, gap: 6, flexWrap: "wrap" }}>
+            {syn.tendenzen.map((t) => (
+              <span key={t.agentId} className="wow-chip"
+                style={{ borderColor: AMPEL_FARBE[t.ampel], color: AMPEL_FARBE[t.ampel] }}>
+                {AMPEL_EMOJI[t.ampel]} {t.name}
+              </span>
+            ))}
+          </div>
+
+          {/* Mehrheit / Konflikt */}
+          <p style={{ margin: "0 0 10px", fontSize: 13 }}>
+            {syn.konflikt
+              ? <span style={{ color: "#b5675f", fontWeight: 600 }}>⚖️ Konflikt — grüne und rote Stimmen. Abwägung nötig.</span>
+              : <span style={{ color: AMPEL_FARBE[syn.mehrheit] }}>Mehrheit: {AMPEL_EMOJI[syn.mehrheit]} {AMPEL_WORT[syn.mehrheit]}</span>}
+          </p>
+
+          <p style={{ lineHeight: 1.6, margin: "0 0 8px" }}>{syn.empfehlung}</p>
+
+          {syn.roteSorgen.length > 0 && (
+            <div style={{ marginTop: 8 }}>
+              <p className="wow-hero-eyebrow" style={{ color: "#b5675f", margin: "0 0 4px" }}>🔴 Entscheidende Sorgen</p>
+              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.5 }}>
+                {syn.roteSorgen.map((s, i) => <li key={i} style={{ fontSize: 13 }}>{s}</li>)}
+              </ul>
+            </div>
+          )}
+
+          {!syn.echteKi && <KiOfflineHinweis />}
+        </>
+      )}
+    </TiltCard>
   );
 }
 

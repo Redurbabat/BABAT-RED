@@ -182,3 +182,152 @@ function deterministischeSynthese(stimmen: RatStimme[]): string {
     `dann fasst der Commander alles zu einer klaren Empfehlung zusammen. Die Entscheidung bleibt bei dir.`
   );
 }
+
+/* ============================================================
+ * 🧭 Synthese aus den Stimmen (additiv) — macht den Rat INTELLIGENTER.
+ *
+ * NACHDEM die Rollen abgestimmt haben (RatStimme[] aus frageRat ODER die
+ * Thesen-/Kritik-Runde aus frageDebatte), leitet dies je Stimme eine TENDENZ-
+ * Ampel ab (🟢 dafür/klar · 🟡 mit Vorbehalt · 🔴 dagegen/Warnung), zählt die
+ * Mehrheit und erkennt Konflikte (🟢 UND 🔴). Ein kiChat-Schritt verdichtet die
+ * Stimmen dann zu EINER klaren Empfehlung mit kurzer Begründung — bei Konflikt
+ * wird die Abwägung explizit und die entscheidende Sorge benannt.
+ *
+ * ⚠️ Ehrlich: Das ist eine SYNTHESE der VORHANDENEN Stimmen, KEINE neue
+ * Beratungsrunde und kein Tool-Calling. Die Ampel ist eine Heuristik über den
+ * Freitext (klar gelabelt). Ohne KI-Anbieter: deterministischer Fallback
+ * (Mehrheits-Ampel + Auflistung der roten Sorgen). frageRat/frageDebatte bleiben
+ * unangetastet — dies operiert nur auf deren Ergebnis, über denselben
+ * Choke-Point (ollamaEinzelAnfrage) und dieselbe CEO-Persona wie die Synthese oben.
+ * ============================================================ */
+
+export type RatAmpel = "gruen" | "gelb" | "rot";
+
+/** Die aus einer Stimme abgeleitete Tendenz (Rolle + Ampel). */
+export interface RatTendenz {
+  agentId: string;
+  name: string;
+  emoji: string;
+  farbe: string;
+  ampel: RatAmpel;
+}
+
+/** Ergebnis der Synthese-Stufe. `echteKi` = der Verdichtungs-kiChat lief wirklich. */
+export interface RatSynthese {
+  frage: string;
+  tendenzen: RatTendenz[];
+  mehrheit: RatAmpel;
+  /** true, sobald mind. eine 🟢 UND eine 🔴 vorliegt — echte Abwägung nötig. */
+  konflikt: boolean;
+  /** Kernaussage je 🔴-Stimme (die entscheidenden Sorgen). */
+  roteSorgen: string[];
+  /** Verdichtete Gesamt-Empfehlung (KI) oder der deterministische Fallback-Text. */
+  empfehlung: string;
+  echteKi: boolean;
+}
+
+export const AMPEL_EMOJI: Record<RatAmpel, string> = { gruen: "🟢", gelb: "🟡", rot: "🔴" };
+/** Gold-Graphit-Palette (kein Neon): grün #3fb950 · gelb Gold #c9a76a · rot Warnung #b5675f. */
+export const AMPEL_FARBE: Record<RatAmpel, string> = { gruen: "#3fb950", gelb: "#c9a76a", rot: "#b5675f" };
+export const AMPEL_WORT: Record<RatAmpel, string> = {
+  gruen: "überwiegend dafür", gelb: "mit Vorbehalt", rot: "überwiegend dagegen",
+};
+
+/** Tendenz-Ampel aus dem Freitext einer Stimme (Heuristik, klar als solche gelabelt).
+ * 🔴 = klare Ablehnung/Warnung, 🟡 = Vorbehalt/Bedingung, 🟢 = Zustimmung/Klarheit,
+ * ohne Signal → 🟡 (unentschieden, ehrlich neutral). Rot vor Gelb vor Grün (Vorsicht
+ * dominiert). Bewusst KEINE Kopplung an RedCeoService.ampelAus — die dortigen Urteile
+ * beginnen mit einem OK/VORSICHT/STOP-Protokoll, unsere Stimmen sind freie Perspektiven. */
+export function ampelAusStimme(text: string): RatAmpel {
+  const t = " " + text.trim().toLowerCase() + " ";
+  const rot = /\b(abraten|davon ab|dagegen|keinesfalls|niemals|gefährlich|gefahr|kritisch|blocker|blockiert|ablehnen|schlechte idee|nicht ratsam|nicht empfehlenswert|lass die finger|verzichte)\b/;
+  const gelb = /\b(vorsicht|achtung|aber|jedoch|allerdings|abwäg|risiko|riskant|unsicher|unklar|bedenken|vorbehalt|kommt darauf an|nur wenn|nur falls|könnte|koennte|eventuell|prüf|pruef)\b/;
+  const gruen = /\b(empfehle|empfehlenswert|klar dafür|sinnvoll|lohnt sich|gute idee|priorisier|solltest|ich rate zu|geh für|gehe für|auf jeden fall|unbedingt)\b/;
+  if (rot.test(t)) return "rot";
+  if (gelb.test(t)) return "gelb";
+  if (gruen.test(t)) return "gruen";
+  return "gelb";
+}
+
+/** Erster vollständiger Satz einer Stimme (für die Sorgen-Liste), gekappt. */
+function ersterSatz(text: string): string {
+  const clean = text.trim();
+  const m = clean.match(/^(.+?[.!?])(\s|$)/);
+  return (m ? m[1] : clean).slice(0, 160);
+}
+
+function deterministischeEmpfehlung(
+  zaehl: Record<RatAmpel, number>, mehrheit: RatAmpel, konflikt: boolean, roteSorgen: string[],
+): string {
+  const bilanz = `🟢 ${zaehl.gruen} · 🟡 ${zaehl.gelb} · 🔴 ${zaehl.rot}`;
+  const kern = konflikt
+    ? `Die Stimmen sind uneinig (${bilanz}) — echte Abwägung nötig.`
+    : `Tendenz: ${AMPEL_WORT[mehrheit]} (${bilanz}).`;
+  const sorgen = roteSorgen.length ? ` Die roten Sorgen: ${roteSorgen.join(" · ")}.` : "";
+  return (
+    `${kern}${sorgen} Ohne KI-Anbieter ist dies nur die Mehrheits-Auswertung — richte im RED-AI-Panel ` +
+    `einen Anbieter ein (z. B. Groq, kostenlos), dann verdichtet der Commander die Stimmen zu EINER ` +
+    `begründeten Empfehlung. Die Entscheidung bleibt bei dir.`
+  );
+}
+
+/** Reine Verdichtung OHNE KI: Tendenzen, Mehrheit, Konflikt, rote Sorgen und ein
+ * deterministischer Empfehlungstext. Basis für den KI-Schritt UND den Fallback. */
+export function synthetisiereRoh(frage: string, stimmen: RatStimme[]): RatSynthese {
+  const tendenzen: RatTendenz[] = stimmen.map((s) => ({
+    agentId: s.agentId, name: s.name, emoji: s.emoji, farbe: s.farbe, ampel: ampelAusStimme(s.text),
+  }));
+  const zaehl: Record<RatAmpel, number> = { gruen: 0, gelb: 0, rot: 0 };
+  tendenzen.forEach((t) => { zaehl[t.ampel]++; });
+  // Mehrheit = häufigste Ampel; bei Gleichstand die vorsichtigere (rot > gelb > grün).
+  const mehrheit: RatAmpel =
+    zaehl.rot >= zaehl.gelb && zaehl.rot >= zaehl.gruen ? "rot"
+    : zaehl.gelb >= zaehl.gruen ? "gelb"
+    : "gruen";
+  const konflikt = zaehl.gruen > 0 && zaehl.rot > 0;
+  const roteSorgen = tendenzen
+    .filter((t) => t.ampel === "rot")
+    .map((t) => {
+      const s = stimmen.find((x) => x.agentId === t.agentId);
+      return `${t.name}: ${ersterSatz(s?.text ?? "")}`;
+    });
+  const empfehlung = deterministischeEmpfehlung(zaehl, mehrheit, konflikt, roteSorgen);
+  return { frage, tendenzen, mehrheit, konflikt, roteSorgen, empfehlung, echteKi: false };
+}
+
+/** Die Synthese-Stufe: reine Verdichtung + EIN kiChat-Schritt (CEO-Persona über
+ * ollamaEinzelAnfrage — derselbe Choke-Point wie oben). Ohne KI-Anbieter oder bei
+ * Fehler bleibt der deterministische Fallback (Mehrheits-Ampel + rote Sorgen). */
+export async function syntheseAusStimmen(db: DB, frage: string, stimmen: RatStimme[]): Promise<RatSynthese> {
+  const roh = synthetisiereRoh(frage, stimmen);
+  if (!stimmen.length) return roh;
+
+  const echteKi = await kiErreichbar(db);
+  const ceo = findAgent("ceo");
+  if (!echteKi || !ceo) return roh; // deterministischer Fallback
+
+  const stimmenText = roh.tendenzen
+    .map((t) => {
+      const s = stimmen.find((x) => x.agentId === t.agentId);
+      return `${AMPEL_EMOJI[t.ampel]} ${t.name}: ${s?.text ?? ""}`;
+    })
+    .join("\n\n");
+  const konfliktHinweis = roh.konflikt
+    ? "\n\nACHTUNG KONFLIKT: Es gibt grüne UND rote Stimmen. Mache die Abwägung EXPLIZIT und benenne die eine entscheidende Sorge, die den Ausschlag gibt."
+    : "";
+  const prompt =
+    `Zur Frage „${frage}" haben die Ratsmitglieder abgestimmt. Ihre Tendenz ` +
+    `(🟢 dafür/klar · 🟡 mit Vorbehalt · 🔴 dagegen/Warnung) und Kernaussage:\n\n${stimmenText}` +
+    konfliktHinweis +
+    `\n\nDeine Aufgabe: Verdichte die VORHANDENEN Stimmen als RED Commander zu EINER klaren Empfehlung ` +
+    `mit kurzer Begründung (max. 4 Sätze). Das ist eine SYNTHESE der Stimmen, KEINE neue Beratungsrunde — ` +
+    `bring nichts Neues ein. Beginne mit deiner Empfehlung, dann die wichtigste Begründung. ` +
+    `Die Charta gilt — der Nutzer entscheidet.`;
+
+  try {
+    const empfehlung = (await ollamaEinzelAnfrage(db, baueSystemPrompt(ceo, db), prompt)).trim();
+    return { ...roh, empfehlung: empfehlung || roh.empfehlung, echteKi: true };
+  } catch {
+    return roh; // Fallback bleibt der deterministische Text
+  }
+}
