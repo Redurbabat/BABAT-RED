@@ -1,0 +1,42 @@
+# Team Lernwerk — 500 Verbesserungen im Learning-Space
+
+> Revier: `app/src/apps/learning/` — Schule/Noten, Flashcards, Recall, Lexis,
+> Elektriker, Schaltsim, Exam, Path, Kartenwerkstatt, Autokarten, Challenges,
+> Wordgalaxy, Lexisgraph u.v.m. Additiv, getestet, Gold-Graphit-Palette.
+>
+> Vorgehen: Wellen à 5–10 Posten → `npx tsc -b` + `npx oxlint src` + `npm run test:unit`
+> grün → committen + pushen. Kein PR auf main (Integration macht der Betreiber).
+> Branch: `claude/lernwerk-learning-renovation-2532fd`.
+>
+> Grundsatz: erst prüfen ob etwas schon existiert (Regel 6), dann bauen. Jede neue
+> Funktion bekommt Tests (Regel 14). Nichts Bestehendes entfernen (Regel 29).
+
+## Fortschritt
+
+**Erledigt: 12 / 500**
+
+> Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
+> (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
+> vorbestehenden flaky AI-Timing-Test (`KiChatIntegration.test.ts`, isoliert grün) —
+> nicht im Learning-Revier.
+
+---
+
+## Wellen
+
+<!-- Format je Welle: Nummer, Titel, Posten-Liste mit [x], Commit-Hash -->
+
+### Welle 1 — Noten-Analyse-Engine (`schule/services/NotenAnalyse.ts` + Tests)
+Reine, getestete Rollups über Fächer & Noten; baut auf `fachSchnitt`/`fachTrend` auf.
+- [x] `rundeHalb` / `rundeZehntel` — Schweizer Zeugnis-/Semesterrundung
+- [x] `median` — Median-Helfer
+- [x] `gesamtSchnitt` — ungewichteter Zeugnis-Gesamtschnitt über Fächer
+- [x] `notenVerteilung` — Histogramm 1…6
+- [x] `besteUndSchwaechste` — stärkstes/schwächstes Fach
+- [x] `notenProTyp` — Rollup je Noten-Art (Prüfung/Test/…)
+- [x] `notenProMonat` — Verlauf nach Monat
+- [x] `szenario` — Was-wäre-wenn mit hypothetischer Note
+- [x] `prognoseNaechste` — Trend-Prognose der nächsten Note
+- [x] `risikoFaecher` / `ungenuegendAnzahl` / `bestandenQuote` — Risiko & Quoten
+- [x] `notenSpanne` — min/max je Fach
+- [x] 21 Vitest-Fälle (`NotenAnalyse.test.ts`), alle grün
