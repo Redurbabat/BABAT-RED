@@ -89,3 +89,29 @@ ausgenommen, siehe unten), plus ein 56-Punkte-Audit (Explore-Agent) in Batches A
   Fehler im EIGENEN Repo des Nutzers mit SEINEM Token; Kürzung nähme Diagnose-Wert.
 - **Autopilot-Einzeldurchlauf-Refactor** (Audit #51): Perf-Optimierung ohne gemessenes
   Problem — erst messen, dann refaktorieren.
+
+## Welle 39–41 (Website-View-Session, auf main) — erledigt
+
+Drei additive Wellen im Rahmen des „Website-Ansicht + 500 Verbesserungen"-Auftrags,
+Fokus: RED AI intelligenter, automatischer, mehr Inhalt. Ansicht/Architektur/Gold-Graphit
+unverändert; je Welle `tsc`+`oxlint`=0, Vitest grün, E2E-Smoke 48 Tabs grün, gemergt.
+
+- **RED Rat: Synthese-Stufe** (`apps/ai/rat`) — verdichtet die Rollen-Stimmen auf Knopfdruck
+  zu EINER abgewogenen Empfehlung (Tendenz-Ampeln 🟢/🟡/🔴, Mehrheits-/Konflikt-Erkennung,
+  rote Sorgen), ein `kiChat`-Schritt mit CEO-Persona + deterministischer Fallback. PR #425.
+- **Conductor + Autopilot: sichere Vorschläge auf einen Klick** — „RED denkt mit"-Zähler im
+  Conductor + „N sichere übernehmen"-Knopf (nur idempotente Tag-Ergänzungen, nichts
+  Destruktives). PR #425/#426.
+- **RED denkt mit: 2 neue proaktive Vorschlags-Typen** (`VorschlagService`) — offene
+  `- [ ]`-Aufgabe → To-Do in RED Fokus; verwandte Notizen (≥2 gemeinsame Tags, nicht
+  verlinkt) → `[[Verknüpfung]]`. Graph-/tag-basiert, additiv, idempotent. PR #426.
+- **RAG-geerdeter Chat** (`chatMitAgent` + `RedAiView`) — relevante Wissens-Notizen
+  (BM25 + Graph-Nachbarn über `hybridKontext`) fließen als optionaler Zusatz-Kontext in
+  jede Chat-Antwort, per Umschalter „🔗 Mein Wissen einbeziehen" (Standard AN) steuerbar,
+  Transparenz-Hinweis „N Notizen als Kontext genutzt". Nur `redOs.notizen` (Tresor/
+  Tagebuch/Intima sind eigene Speicher → nie enthalten). `chatMitAgent` bekam einen
+  additiven optionalen Parameter `zusatzKontext` (rückwärtskompatibel); +2 Vitest-Tests.
+- **Mehr Inhalt**: Lernkarten-Bibliothek um mehrere Fach-Pakete erweitert (Finanz-ABC,
+  Lernen lernen, Elektro-NIN, ABU, Deutsch, Mathe, Erste Hilfe, Geo/Geschichte, Physik,
+  Informatik, Englisch A1); RED Prompt-Bibliothek um 9 Vorlagen (Elektro/NIN, Finanzen,
+  Reflexion, Wochenplanung).
