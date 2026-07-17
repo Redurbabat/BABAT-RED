@@ -13,6 +13,24 @@ export interface NeuesEvent {
   recur: KalenderEvent["recur"];
   recurUntil: string;
   note: string;
+  prio?: KalenderEvent["prio"];
+  erledigt?: boolean;
+}
+
+/** Notion-Prioritäts-Optionen (Select) + Anzeige-Meta — zentrale Quelle. */
+export const EVENT_PRIOS: { id: NonNullable<KalenderEvent["prio"]>; label: string; farbe: string }[] = [
+  { id: "", label: "—", farbe: "transparent" },
+  { id: "hoch", label: "Hoch", farbe: "#b5675f" },
+  { id: "mittel", label: "Mittel", farbe: "#c9a76a" },
+  { id: "niedrig", label: "Niedrig", farbe: "#8fa5ae" },
+];
+
+/** Termin als erledigt/offen umschalten (Notion-Checkbox). */
+export function toggleEventErledigt(id: string) {
+  return (db: DB) => {
+    const e = db.kalender.find((x) => x.id === id);
+    if (e) e.erledigt = !e.erledigt;
+  };
 }
 
 export function addEvent(input: NeuesEvent) {

@@ -2,6 +2,8 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowDownUp, CalendarDays, Clock3, Layers, MapPin, Pencil, Repeat2, Trash2 } from "lucide-react";
 import type { DB, KalenderEvent } from "../../../../../database/schema";
 import type { Feiertag } from "../../services/KalenderService";
+import { EVENT_PRIOS, toggleEventErledigt } from "../../services/KalenderService";
+import { useDB } from "../../../../../hooks/useDB";
 import { fmtDate } from "../../../../../utils/date";
 
 const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
@@ -57,6 +59,7 @@ interface AgendaViewProps {
 }
 
 export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: AgendaViewProps) {
+  const [, update] = useDB();
   const [sort, setSort] = useState<AgendaSort>(() => readPref(SORT_KEY, ["datum", "kategorie"] as const, "datum"));
   const [group, setGroup] = useState<AgendaGroup>(() => readPref(GROUP_KEY, ["keine", "tag", "kategorie", "monat"] as const, "keine"));
 
@@ -121,7 +124,15 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
         <i />
         <time dateTime={event.date}><strong>{event.date.slice(8, 10)}</strong><span>{new Date(`${event.date}T12:00:00`).toLocaleDateString("de-CH", { month: "short" })}</span></time>
         <div className="calendar-agenda-copy">
-          <h3>{event.title}</h3>
+          <h3 style={{ display: "flex", alignItems: "center", gap: 7 }}>
+            <input type="checkbox" checked={!!event.erledigt} onChange={() => update(toggleEventErledigt(event.id))}
+              aria-label={event.erledigt ? "Als offen markieren" : "Als erledigt markieren"} title="Erledigt" style={{ cursor: "pointer", flexShrink: 0 }} />
+            {event.prio && (
+              <span title={`Priorität: ${EVENT_PRIOS.find((p) => p.id === event.prio)?.label}`}
+                style={{ width: 8, height: 8, borderRadius: 999, flexShrink: 0, background: EVENT_PRIOS.find((p) => p.id === event.prio)?.farbe || "transparent" }} />
+            )}
+            <span style={event.erledigt ? { textDecoration: "line-through", opacity: 0.55 } : undefined}>{event.title}</span>
+          </h3>
           <div>
             {event.time && <span><Clock3 size={12} />{event.time}{event.endTime ? `–${event.endTime}` : ""}</span>}
             {event.ort && <span><MapPin size={12} />{event.ort}</span>}

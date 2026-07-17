@@ -1334,6 +1334,8 @@ export interface KalenderEvent {
   recur: "none" | "daily" | "weekly" | "monthly" | "yearly";
   recurUntil: string;
   note: string;
+  prio?: "hoch" | "mittel" | "niedrig" | ""; // Notion-Select-Eigenschaft (optional, additiv)
+  erledigt?: boolean; // Notion-Checkbox-Eigenschaft (optional, additiv)
 }
 
 export interface BaustelleEintrag {
