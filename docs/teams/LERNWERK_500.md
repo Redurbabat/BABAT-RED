@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 12 / 500**
+**Erledigt: 23 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -40,3 +40,16 @@ Reine, getestete Rollups über Fächer & Noten; baut auf `fachSchnitt`/`fachTren
 - [x] `risikoFaecher` / `ungenuegendAnzahl` / `bestandenQuote` — Risiko & Quoten
 - [x] `notenSpanne` — min/max je Fach
 - [x] 21 Vitest-Fälle (`NotenAnalyse.test.ts`), alle grün
+
+### Welle 2 — Aufgaben-Ansicht-Helfer (`schule/services/AufgabenAnsicht.ts` + Tests)
+Fundament für Notion-Hausaufgaben-Tabelle & Prüfungen-Board (Helfer fehlten bisher).
+- [x] `tageZwischen` / `tageBis` — TZ-sichere Tagesdifferenz
+- [x] `hausaufgabeStatus` — Ampel erledigt/überfällig/heute/offen
+- [x] `sortiereHausaufgaben` — nach Fälligkeit/Titel/Fach/Status, mutationsfrei
+- [x] `filtereHausaufgaben` — Fach/Status/Suche/nur-offen
+- [x] `gruppiereHausaufgabenNachFach`
+- [x] `hausaufgabenKennzahlen` — Zähler + Erledigt-Quote
+- [x] `pruefungBucket` / `pruefungenBoard` — Kanban-Spalten nach Zeit-Horizont
+- [x] `naechstePruefung`
+- [x] `wochenlast` — Prüfungslast-Vorschau je Woche
+- [x] 21 Vitest-Fälle (`AufgabenAnsicht.test.ts`), alle grün
