@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 221 / 500**
+**Erledigt: 223 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -277,3 +277,6 @@ Neben den Rechenfunktionen (W8) waren Mutatoren/Quiz/Statistik ungetestet.
 - [x] themaKarten/neueThemaKarten/fuegeThemaKartenHinzu (Dedup)
 - [x] pruefungAbschliessen/statistik/tippDesTages
 - [x] 16 Vitest-Fälle, tsc/oxlint grün
+
+### Welle 36 — RED Exam: Mock-Exam-Verlauf
+- [x] Vergangene Mock Exams des Fachs (Datum + %) aus quizVerlauf sichtbar (waren nur gespeichert)

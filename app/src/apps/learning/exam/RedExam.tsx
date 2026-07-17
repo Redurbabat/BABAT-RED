@@ -4,6 +4,8 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { speichereQuizErgebnis } from "../lernen/services/LernenService";
+import { leseRedOs } from "../../brain/wissen/services/WissenService";
+import { fmtDate } from "../../../utils/date";
 import {
   buildExamBlueprint,
   evaluateExamAnswer,
@@ -29,6 +31,11 @@ export function RedExam({
   const [remaining, setRemaining] = useState<number | null>(null); // Sekunden; null = ohne Limit
 
   const blueprint = useMemo(() => buildExamBlueprint(db, fachId), [db, fachId]);
+  // Vergangene Mock Exams dieses Fachs (aus den gespeicherten Quiz-Ergebnissen).
+  const examVerlauf = useMemo(() => {
+    const key = `exam:${blueprint.fachId || "alle"}`;
+    return (leseRedOs(db).quizVerlauf || []).filter((q) => q.fachId === key).slice(0, 5);
+  }, [db, blueprint.fachId]);
   const current = blueprint.questions[index];
   const resultList = blueprint.questions.map((question) => evaluations[question.id]).filter(Boolean);
   const summary = summarizeExam(resultList);
@@ -138,6 +145,23 @@ export function RedExam({
           <div style={{ fontSize: 12, opacity: 0.7 }}>bewertet</div>
         </div>
       </div>
+
+      {!started && examVerlauf.length > 0 && (
+        <div className="wow-card" style={{ padding: 14, marginBottom: 14 }}>
+          <strong style={{ fontSize: 14 }}>📊 Vergangene Mock Exams</strong>
+          <div style={{ display: "flex", flexDirection: "column", gap: 5, marginTop: 8 }}>
+            {examVerlauf.map((q) => {
+              const pct = q.gesamt ? Math.round((q.richtig / q.gesamt) * 100) : 0;
+              return (
+                <div key={q.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, padding: "5px 8px", borderRadius: 8, background: "var(--panel-2)" }}>
+                  <span style={{ opacity: 0.75 }}>{fmtDate(q.datum)}</span>
+                  <span style={{ fontWeight: 700, color: pct >= 70 ? "#3fb950" : pct >= 50 ? "#c9a76a" : "#b5675f" }}>{pct}%</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {!started ? (
         <div className="wow-card" style={{ padding: 18 }}>
