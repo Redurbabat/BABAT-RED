@@ -8,7 +8,7 @@ import { computeHome } from "../../home/home/services/HomeService";
 import { istEingesammelt, sammleEin } from "../../home/missionen/MissionService";
 import type { Mission } from "../../home/missionen/MissionService";
 import {
-  baueRealm, leseRealmZustand, markiereBesucht, REALM_SKINS, setzeAvatar, setzeSkin,
+  baueRealm, baueSprechblasen, leseRealmZustand, markiereBesucht, REALM_SKINS, setzeAvatar, setzeSkin,
 } from "./RealmService";
 import type { RealmBewohner, RealmGebaeude, RealmSkin } from "./RealmService";
 
@@ -41,6 +41,10 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
   const [db, update] = useDB();
   const reduce = useReducedMotion();
   const welt = useMemo(() => baueRealm(db), [db]);
+  // 🗨 500er #236: echte, abgeleitete NPC-Sprechblasen (via Ref im Zeichen-Loop gelesen)
+  const sprechblasen = useMemo(() => baueSprechblasen(db), [db]);
+  const blasenRef = useRef(sprechblasen);
+  blasenRef.current = sprechblasen;
   const zustand = leseRealmZustand(db);
   const [skin, setSkinState] = useState<RealmSkin>(zustand.skin);
   const skinRef = useRef(skin);
@@ -203,6 +207,36 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
       }
     };
 
+    // 🗨 500er #236: dezente Sprechblase über einem Bewohner (Gold-Graphit-Chrome).
+    const zeichneBlase = (cx: number, spitzeY: number, text: string, alpha: number) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = "600 10px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      const tw = Math.min(196, ctx.measureText(text).width);
+      const bw = tw + 16, bh = 20;
+      const bx = cx - bw / 2, by = spitzeY - bh - 6;
+      // Panel: Graphit-Grund + Gold-Kontur (#c9a76a)
+      ctx.fillStyle = "rgba(9,11,14,0.92)";
+      ctx.strokeStyle = "rgba(201,167,106,0.55)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 7);
+      ctx.fill();
+      ctx.stroke();
+      // Zeiger nach unten zur Figur (bleibt im Graphit-Ton)
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, by + bh);
+      ctx.lineTo(cx + 5, by + bh);
+      ctx.lineTo(cx, by + bh + 6);
+      ctx.closePath();
+      ctx.fill();
+      // Text: Champagner-Gold (#e2c892)
+      ctx.fillStyle = "#e2c892";
+      ctx.fillText(text, cx, by + 14, tw);
+      ctx.restore();
+    };
+
     const zeichne = (t: number) => {
       const pal = PALETTEN[skinRef.current];
       const stunde = new Date().getHours();
@@ -310,6 +344,18 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
         },
       });
       dinge.sort((a, b) => a.y - b.y).forEach((x) => x.malen());
+      // 🗨 500er #236: NPC-Sprechblasen aus echten Daten — nur Bewohner in
+      // Reichweite des Avatars „sprechen" (nahe & dezent, ohne die Welt zu
+      // überladen). Blasen liegen über allen Figuren/Gebäuden → gut lesbar.
+      const R_BLASE = 340;
+      for (const b of welt.bewohner) {
+        const txt = blasenRef.current[b.agentId];
+        if (!txt) continue;
+        const dist = Math.hypot(b.x - av.x, b.y - av.y);
+        if (dist > R_BLASE) continue;
+        const alpha = Math.max(0.3, Math.min(0.9, 1 - dist / R_BLASE));
+        zeichneBlase(b.x - cam.x, b.y - cam.y - 28, txt, alpha);
+      }
       // Laufziel-Marker
       if (ziel) {
         ctx.strokeStyle = "#e8b339";

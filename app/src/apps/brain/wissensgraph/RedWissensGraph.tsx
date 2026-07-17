@@ -348,6 +348,56 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const zeitRef = useRef(Number.POSITIVE_INFINITY);
   zeitRef.current = zeitCutoff;
 
+  // 🎥 500er #248: „Meine Woche"-Kamera-Tour — die Kamera fliegt nacheinander zu
+  // den Knoten der letzten 7 Tage (nur Notizen tragen ein Datum → nichts Privates,
+  // dieselbe Quelle wie die Zeitreise). Stoppbar; reduced-motion → sofort zum
+  // neuesten Knoten statt animierter Flug-Reihe.
+  const wochenKnoten = useMemo(() => {
+    const jetzt = Date.now();
+    const grenze = jetzt - 7 * 86400000;
+    return knoten
+      .map((k) => ({ k, ms: k.zeit ? Date.parse(k.zeit) : NaN }))
+      .filter((x) => Number.isFinite(x.ms) && x.ms >= grenze && x.ms <= jetzt)
+      .sort((a, b) => a.ms - b.ms)
+      .map((x) => x.k);
+  }, [knoten]);
+  const wochenKnotenRef = useRef(wochenKnoten);
+  wochenKnotenRef.current = wochenKnoten;
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
+  const [tourAktiv, setTourAktiv] = useState(false);
+  const tourWoche = () => {
+    if (tourAktiv) { setTourAktiv(false); return; }
+    if (!wochenKnotenRef.current.length) { showToast("🎥 Keine Knoten aus den letzten 7 Tagen — schreib ein paar Notizen."); return; }
+    setTourAktiv(true);
+  };
+  useEffect(() => {
+    if (!tourAktiv) return;
+    const ziele = wochenKnotenRef.current;
+    if (!ziele.length) { setTourAktiv(false); return; }
+    // reduced-motion: kein animierter Rundflug — direkt zum neuesten Knoten
+    if (reduce) {
+      steuerRef.current?.fliegeZu(ziele[ziele.length - 1].id);
+      showToastRef.current(`🎥 Meine Woche: ${ziele.length} Knoten (Bewegung reduziert → direkt zum neuesten).`);
+      setTourAktiv(false);
+      return;
+    }
+    steuerRef.current?.fliegeZu(ziele[0].id);
+    showToastRef.current(`🎥 Meine Woche: fliege zu ${ziele.length} Knoten der letzten 7 Tage…`);
+    let i = 0;
+    const id = window.setInterval(() => {
+      i += 1;
+      if (i >= ziele.length) {
+        window.clearInterval(id);
+        setTourAktiv(false);
+        showToastRef.current("🎥 Wochen-Tour beendet.");
+        return;
+      }
+      steuerRef.current?.fliegeZu(ziele[i].id);
+    }, 2600);
+    return () => window.clearInterval(id);
+  }, [tourAktiv, reduce]);
+
   /* ---------- Layout: Cluster-Kugeln + Kräfte-Entspannung (einmalig) ----------
    * Stil-Varianten: galaxy (Kräfte), scheibe (galaxy, flachgedrückt wie eine
    * Akkretionsscheibe), kugel (alle Daten auf einer Fibonacci-Sphäre),
@@ -1730,6 +1780,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
           {/* neu #11: Zoom-Buttons */}
           <button className="wow-chip" onClick={() => steuerRef.current?.zoomen(1.2)} aria-label="Vergrößern" title="Vergrößern">➕</button>
           <button className="wow-chip" onClick={() => steuerRef.current?.zoomen(1 / 1.2)} aria-label="Verkleinern" title="Verkleinern">➖</button>
+          {/* 🎥 500er #248: „Meine Woche"-Kamera-Tour (nur wenn Knoten aus den letzten 7 Tagen existieren) */}
+          {wochenKnoten.length > 0 && (
+            <button className={`wow-chip${tourAktiv ? " active" : ""}`} aria-pressed={tourAktiv}
+              data-e2e="woche-tour" onClick={tourWoche}
+              style={tourAktiv ? { borderColor: "#c9a76a", color: "#e2c892" } : undefined}
+              title={`Kamera-Tour zu den ${wochenKnoten.length} Knoten der letzten 7 Tage`}
+              aria-label="Meine Woche — Kamera-Tour der letzten 7 Tage">
+              {tourAktiv ? "⏹ Woche" : "🎥 Woche"}
+            </button>
+          )}
           {/* neu #20: Zufalls-Knoten */}
           <button className="wow-chip" data-e2e="zufalls-knoten" onClick={() => {
             if (!datenKnoten.length) return;
