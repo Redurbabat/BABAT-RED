@@ -35,6 +35,7 @@ import { ZeugnisSimulator } from "./ZeugnisSimulator";
 import { HausaufgabenTabelle } from "./HausaufgabenTabelle";
 import { PruefungenBoard } from "./PruefungenBoard";
 import { NotenAnalyseKarte } from "./NotenAnalyseKarte";
+import { StundenplanUebersicht } from "./StundenplanUebersicht";
 
 interface SchuleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -437,6 +438,8 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
           <button onClick={handleAdd}>＋ Eintragen</button>
         </div>
       </div>
+
+      <StundenplanUebersicht />
 
       {TAGE.map((t, ti) => {
         const einträge = db.stundenplan.filter((s) => s.tag === ti).sort((a, b) => a.stunde - b.stunde);
