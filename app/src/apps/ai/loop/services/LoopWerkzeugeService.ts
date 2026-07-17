@@ -42,13 +42,21 @@ export function ziehAktionen(ergebnis: string): string[] {
 
 /** Deterministisch: Aktions-Zeilen MIT @YYYY-MM-DD-Marker (OS-Muster aus
  * Future Memory) → Termin-Kandidaten für Erinnerungen/Kalender. Kappe 8. */
+/** Ist `s` ein ECHTES Kalenderdatum (YYYY-MM-DD)? Fängt @2026-06-31 / @2026-13-45 ab,
+ * die sonst als Erinnerung/Termin mit ungültigem Datum materialisiert würden. */
+function istGueltigesDatum(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const dt = new Date(s + "T12:00:00");
+  return !Number.isNaN(dt.getTime()) && iso(dt) === s;
+}
+
 export function ziehTermine(ergebnis: string): { text: string; datum: string }[] {
   const out: { text: string; datum: string }[] = [];
   for (const roh of (ergebnis || "").split("\n")) {
     const m = roh.trim().match(/^(?:[-*•]|\d+[.)]|todo:?)\s+(.+)$/i);
     if (!m) continue;
     const d = m[1].match(DATUM_MARKER);
-    if (!d) continue;
+    if (!d || !istGueltigesDatum(d[1])) continue; // syntaktisch ok, aber kalendarisch ungültig → überspringen
     const text = m[1].replace(DATUM_MARKER, "").replace(/\s{2,}/g, " ").trim();
     if (text.length >= 3) out.push({ text: text.slice(0, 140), datum: d[1] });
     if (out.length >= 8) break;
@@ -195,7 +203,10 @@ export function legeFaelligeAufgabenAn(db: DB): number {
   let n = 0;
   for (const w of l.wiederkehrend ?? []) {
     if (w.letzter === heute) continue;
-    const faellig = !w.letzter || (Date.now() - new Date(w.letzter).getTime()) / 86_400_000 >= w.tage;
+    // `w.letzter` und `heute` sind LOKALE iso()-Datumsstrings — beide Enden lokal am
+    // Mittag vergleichen (nie `new Date("YYYY-MM-DD")` = UTC-Mitternacht gegen Date.now()
+    // rechnen: das driftete je Zeitzone um einen Tag).
+    const faellig = !w.letzter || (new Date(heute + "T12:00").getTime() - new Date(w.letzter + "T12:00").getTime()) / 86_400_000 >= w.tage;
     if (!faellig) continue;
     const offenSchon = l.aufgaben.some((a) => a.ziel === w.ziel && (a.status === "offen" || a.status === "laufend" || a.status === "warte_gate"));
     if (offenSchon) { w.letzter = heute; continue; }

@@ -106,6 +106,12 @@ describe("ziehTermine (Werkzeug Erinnerungen, @Datum-Marker)", () => {
     expect(ziehTermine("Am @2026-07-20 passiert etwas.")).toEqual([]);
     expect(ziehTermine("- @2026-07-20")).toEqual([]);
   });
+  it("kalendarisch ungültige @Daten (2026-06-31, 2026-13-45) werden übersprungen", () => {
+    expect(ziehTermine("- Termin X @2026-06-31")).toEqual([]);
+    expect(ziehTermine("- Termin Y @2026-13-45")).toEqual([]);
+    // gültiger Nachbar bleibt erhalten
+    expect(ziehTermine("- Ungültig @2026-02-30\n- Gültig @2026-02-28")).toEqual([{ text: "Gültig", datum: "2026-02-28" }]);
+  });
 });
 
 describe("loopStatistik (reine Ableitung fürs Governance-Panel)", () => {

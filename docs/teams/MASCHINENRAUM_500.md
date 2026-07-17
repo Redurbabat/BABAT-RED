@@ -121,6 +121,14 @@ Alle vier in MEINEM eigenen Code, adversarial verifiziert (CONFIRMED + safe):
 
 **Verifikation Welle 9:** tsc 0 · oxlint 0 Fehler · vitest **530/530** grün (+7).
 
+### Welle 10 — RED Loop Bug-Fixes (aus Audit) ✅
+- [x] 41. **Router-Crash-Guard** (`routeFuerAufgabe`): ein partieller `redOs.ops` ohne `tier` ließ `BUDGET_TIERS[undefined].monat` mit TypeError abstürzen → Fallback auf hobby.
+- [x] 42. **UTC/lokal-Mix behoben** (`legeFaelligeAufgabenAn`): Fälligkeit rechnete `Date.now()` (UTC) gegen `new Date(w.letzter)` (UTC-Mitternacht eines LOKALEN Datums) — driftete je Zeitzone um einen Tag. Jetzt beide Enden lokal am Mittag.
+- [x] 43. **Kalender-Validität** (`ziehTermine`): syntaktisch gültige, kalendarisch UNGÜLTIGE @Daten (2026-06-31, 2026-13-45) werden nicht mehr als Erinnerung/Termin materialisiert.
+- [x] 44. Vitest (+2): Router-Fallback (kein TypeError), ziehTermine verwirft ungültige Daten (gültiger Nachbar bleibt).
+
+**Verifikation Welle 10:** tsc 0 · oxlint 0 Fehler · vitest **532/532** grün (+2).
+
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
 Kern (W1) · agentische Schleife + Lese-Tools (W2) · kernel-Anbindung/Agent-Scoping (W3) ·

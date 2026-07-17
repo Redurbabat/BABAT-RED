@@ -66,9 +66,12 @@ export function istSchwereAufgabe(ziel: string): boolean {
 export async function routeFuerAufgabe(db: DB, a: LoopAufgabe): Promise<RouterEntscheid> {
   // 0) Monats-Budget (RED Ops Tier) — harter Stopp, nie heimlich weiter zahlen.
   const ops = leseOps(db);
-  const budget = BUDGET_TIERS[ops.tier].monat;
+  // Guard: ein unbekanntes/fehlendes Tier (partieller ops-State) würde sonst mit
+  // TypeError abstürzen (BUDGET_TIERS[undefined].monat) — Fallback auf hobby.
+  const tier = BUDGET_TIERS[ops.tier] ? ops.tier : "hobby";
+  const budget = BUDGET_TIERS[tier].monat;
   if (werteOpsAus(db).monatKosten >= budget) {
-    throw new Error(`${BUDGET_STOPP} Monats-Budget erschöpft ($${budget}, Tier ${ops.tier}) — Loop stoppt statt weiter zu zahlen.`);
+    throw new Error(`${BUDGET_STOPP} Monats-Budget erschöpft ($${budget}, Tier ${tier}) — Loop stoppt statt weiter zu zahlen.`);
   }
   const privat = PRIVAT_MUSTER.test(a.ziel);
   const cloud = cloudProvider(db);

@@ -35,6 +35,14 @@ describe("Budget-Stopp (nie heimlich weiter zahlen)", () => {
     setLokal(true);
     await expect(routeFuerAufgabe(db, auf("egal"))).rejects.toThrow(BUDGET_STOPP);
   });
+
+  it("fehlendes ops.tier stürzt NICHT ab (Fallback hobby, kein TypeError)", async () => {
+    setLokal(true);
+    // ops existiert, aber ohne `tier` (partieller State) — vorher: BUDGET_TIERS[undefined].monat crash.
+    const db = dbMit({ ops: { preisIn: 10, preisOut: 50, log: [] } });
+    const r = await routeFuerAufgabe(db, auf("kurze notiz"));
+    expect(r.provider).toBe("ollama");
+  });
 });
 
 describe("PRIVAT geht NIE in die Cloud (die harte Regel)", () => {
