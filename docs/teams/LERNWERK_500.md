@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 97 / 500**
+**Erledigt: 113 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -160,3 +160,17 @@ Auswertungen über dem Stundenplan (SchuleService kann nur add/delete).
 - [x] `freieStunden` — Lücken zwischen erster und letzter Lektion
 - [x] `belegteStundenGesamt` / `tagesRahmen`
 - [x] 11 Vitest-Fälle, alle grün
+
+### Welle 13 — Stundenplan-Übersicht (UI, surft W12)
+- [x] `StundenplanUebersicht.tsx` — nächste Lektion heute (Wochenende-Fall)
+- [x] Freistunden heute
+- [x] Lektionen/Woche gesamt
+- [x] Wochenstunden je Fach als Chips
+- [x] additiv über dem Wochenraster, tsc/oxlint grün
+
+### Welle 14 — Test-Abdeckung 4 Services (parallel via Subagenten)
+- [x] ChallengeService (17 Tests) — Status/Streak, alleStatus, Mutatoren, Papierkorb
+- [x] PruefungsCoachService (14) — coachPruefungen: Filter/Sortierung/inTagen/Plan
+- [x] TutorService (13) — Fortschritt, Blöcke, findeKarte, uebeTutorKarte
+- [x] LexisStatistikService (10) — baueLexisStatistik: Reifegrade/Verlauf/Themen
+- [x] 54 neue Tests; Voll-tsc grün; 248 Learning-Tests grün
