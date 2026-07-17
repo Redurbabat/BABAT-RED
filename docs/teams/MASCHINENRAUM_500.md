@@ -66,6 +66,23 @@ Tool-Calling anschließen" statt entfernen). Das bisher importeurlose kernel-Ger
 
 **Verifikation Welle 3:** tsc 0 · oxlint 0 Fehler · vitest **500/500** grün (+7).
 
+### Welle 4 — Feature-Reife: Doku, Leerzustand, Sicherheits-Tests ✅
+- [x] 18. `docs/ai/RED_TOOL_CALLING.md` — Feature-Doku (REGEL 14): Architektur-Tabelle, Provider-Protokolle, Sicherheits-Boden, Erweitern-Anleitung, Test-Übersicht.
+- [x] 19. UI-Leerzustand (REGEL 36.3): wenn Tool-Calling aus ist, klare Erklärung „Was Tool-Calling macht" + 4-Punkt-Sicherheits-Boden + 1-Klick-Aktion „einschalten".
+- [x] 20. Export-tabu verifiziert: `redOs.toolcall` wird vom RED-Datenpaket nicht exportiert (nur eine Lexis-Graph-Projektion aus redOs) — dokumentiert.
+- [x] 21. Vitest (+4): ToolCallSettings selbstheilend, Toggle, Lese-Kopie unverändert, Verlauf-Cap 40 (neuester zuerst).
+
+**Verifikation Welle 4:** tsc 0 · oxlint 0 Fehler · vitest **504/504** grün (+4).
+
+---
+
+## Stand
+Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
+Kern (W1) · agentische Schleife + Lese-Tools (W2) · kernel-Anbindung/Agent-Scoping (W3) ·
+Doku + Reife (W4). 21 Punkte, 39 neue Vitest-Tests, gesamt 504/504 grün.
+Nächste Wellen: Renovierung (Ops/Trust-Feinschliff, Sidecars, Fehlertaxonomie-Ausbau) +
+tiefere Anbindung an RED MAX/Loop (der Chat bleibt bewusst unangetastet: 897 Z., geteilt).
+
 Verifikation je Welle: tsc 0 · oxlint 0 Fehler · vitest grün.
 </content>
 </invoke>

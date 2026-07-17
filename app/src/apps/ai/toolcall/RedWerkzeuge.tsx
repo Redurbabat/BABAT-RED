@@ -79,6 +79,24 @@ export function RedWerkzeuge({ showToast, onNavigate }: {
           </div>
         </div>
 
+        {/* Leerzustand + Sicherheits-Boden (wenn aus) */}
+        {!aktiv && (
+          <div style={{ ...karte, borderColor: "rgba(143,165,174,0.3)" }}>
+            <h3 style={ueberschrift}>Was Tool-Calling macht</h3>
+            <p style={{ fontSize: 13.5, opacity: 0.85, marginTop: 0 }}>
+              Die KI kann Aktionen <em>vorschlagen</em> — Notiz, Aufgabe, Erinnerung, Termin oder
+              Buchung anlegen. Du bestätigst jede einzeln, dann läuft sie durch den Verify-Wächter.
+            </p>
+            <ul style={{ fontSize: 13, opacity: 0.8, margin: "8px 0 12px", paddingLeft: 18, lineHeight: 1.7 }}>
+              <li>🔒 Private Speicher (Tresor, Tagebuch, Intima, Keys) sind nie ein Werkzeug — hart blockiert.</li>
+              <li>✋ Nichts passiert automatisch: jede Aktion braucht deinen Klick.</li>
+              <li>🛡 Ein Leak-Wächter blockiert alles, was nach Passwort/Schlüssel aussieht.</li>
+              <li>➕ Nur additiv: kein Löschen, kein Überschreiben.</li>
+            </ul>
+            <button type="button" onClick={() => update(setzeToolcallAktiv(true))} style={knopf}>Tool-Calling einschalten</button>
+          </div>
+        )}
+
         {/* Test-Konsole */}
         <div style={karte}>
           <h3 style={ueberschrift}>Anfrage testen</h3>
