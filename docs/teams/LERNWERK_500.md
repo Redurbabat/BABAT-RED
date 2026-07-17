@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 190 / 500**
+**Erledigt: 192 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -250,3 +250,7 @@ Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature verv
 
 ### Welle 29 — Anki-TXT-Export für Lernkarten
 - [x] Karten-Tabelle exportiert die aktuelle Auswahl als Anki-TXT (Round-Trip zum Anki-Import)
+
+### Welle 30 — Recall: Lernpensum-Empfehlung
+- [x] `empfohleneTagesmenge` — empfohlene Karten/Tag zum gleichmäßigen Abarbeiten (+2 Tests)
+- [x] im Recall-Analyse-Panel als 🎯-Chip sichtbar

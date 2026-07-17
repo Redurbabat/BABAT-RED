@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   workloadVorschau, masteryStufe, masteryVerteilung, recallProFach,
-  oRecallAn, prognoseRetention, vergessenskurve, schwacheKarten,
+  oRecallAn, prognoseRetention, vergessenskurve, schwacheKarten, empfohleneTagesmenge,
 } from "./RecallAnalytik";
 import type { Flashcard } from "../../../../database/schema";
 
@@ -24,6 +24,21 @@ describe("workloadVorschau", () => {
     expect(wl[0]).toEqual({ datum: "2026-07-17", faellig: 2 });
     expect(wl[2]).toEqual({ datum: "2026-07-19", faellig: 1 });
     expect(wl.reduce((s, d) => s + d.faellig, 0)).toBe(3); // 25.07 außerhalb
+  });
+});
+
+describe("empfohleneTagesmenge", () => {
+  it("verteilt Rückstand + Fällige gleichmäßig (Aufrundung)", () => {
+    const karten = [
+      karte({ fsrsFaellig: "2026-07-10", fsrsS: 5, fsrsWdh: 1 }), // überfällig → Tag 0
+      karte({ fsrsFaellig: "2026-07-19", fsrsS: 5, fsrsWdh: 1 }),
+      karte({ fsrsFaellig: "2026-07-20", fsrsS: 5, fsrsWdh: 1 }),
+    ];
+    // 3 Karten im 7-Tage-Horizont → ceil(3/7) = 1
+    expect(empfohleneTagesmenge(karten, "2026-07-17", 7)).toBe(1);
+  });
+  it("keine fälligen → 0", () => {
+    expect(empfohleneTagesmenge([karte({ fsrsFaellig: "2026-09-01", fsrsS: 5, fsrsWdh: 1 })], "2026-07-17", 7)).toBe(0);
   });
 });
 

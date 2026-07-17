@@ -4,7 +4,7 @@ import type { Flashcard } from "../../../database/schema";
 import { chartAchse, chartGitter, chartTooltip } from "../../../components/standard/chartTheme";
 import {
   workloadVorschau, masteryVerteilung, prognoseRetention, recallProFach,
-  MASTERY_LABEL, type MasteryStufe,
+  empfohleneTagesmenge, MASTERY_LABEL, type MasteryStufe,
 } from "./services/RecallAnalytik";
 
 /* ============================================================
@@ -30,14 +30,23 @@ export function RecallAnalytikPanel({ karten, fachName }: { karten: Flashcard[];
   }, [karten]);
   const prognose = useMemo(() => prognoseRetention(karten, new Date(), 7), [karten]);
   const proFach = useMemo(() => recallProFach(karten, new Date()).slice(0, 6), [karten]);
+  const pensum = useMemo(() => empfohleneTagesmenge(karten, undefined, 7), [karten]);
 
   const workloadMax = Math.max(1, ...workload.map((w) => w.faellig));
 
   return (
     <div className="wow-card" style={{ padding: 16, marginTop: 16, display: "flex", flexDirection: "column", gap: 18 }} data-e2e="recall-analytik">
-      <div>
-        <strong style={{ fontSize: 14 }}>📊 Recall-Analyse</strong>
-        <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 2 }}>Deine Erinnerungs-Gesundheit auf einen Blick — abgeleitet aus der FSRS-Schicht.</div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, flexWrap: "wrap" }}>
+        <div>
+          <strong style={{ fontSize: 14 }}>📊 Recall-Analyse</strong>
+          <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 2 }}>Deine Erinnerungs-Gesundheit auf einen Blick — abgeleitet aus der FSRS-Schicht.</div>
+        </div>
+        {pensum > 0 && (
+          <span style={{ fontSize: 12, padding: "4px 10px", borderRadius: 999, background: "rgba(201,167,106,0.12)", border: "1px solid var(--border-c)", whiteSpace: "nowrap" }}
+            title="Empfohlene Karten pro Tag, um die nächsten 7 Tage gleichmäßig abzuarbeiten">
+            🎯 {pensum} Karten/Tag
+          </span>
+        )}
       </div>
 
       {/* Retentions-Prognose */}

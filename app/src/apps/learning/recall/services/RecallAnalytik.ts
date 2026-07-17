@@ -39,6 +39,13 @@ export function workloadVorschau(karten: Flashcard[], heute = iso(new Date()), t
   return out;
 }
 
+/** Empfohlene Karten/Tag, um Rückstand + Fällige der nächsten `tage` Tage
+ * gleichmäßig abzuarbeiten (Rundung auf, mind. 0). */
+export function empfohleneTagesmenge(karten: Flashcard[], heute = iso(new Date()), tage = 7): number {
+  const gesamt = workloadVorschau(karten, heute, tage).reduce((s, d) => s + d.faellig, 0);
+  return Math.ceil(gesamt / Math.max(1, tage));
+}
+
 /* ---------- Mastery-Verteilung ---------- */
 
 export type MasteryStufe = "neu" | "lernend" | "jung" | "reif" | "gefestigt";
