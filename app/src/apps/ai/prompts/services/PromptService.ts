@@ -9,10 +9,36 @@ import { leseRedOs, ros } from "../../../brain/wissen/services/WissenService";
  * ============================================================ */
 
 export const PROMPT_STARTER: Omit<PromptVorlage, "id">[] = [
+  // Schreiben & Kommunikation
   { titel: "Zusammenfassen", text: "Fasse den folgenden Text in 5 Kernpunkten zusammen. Deutsch, präzise, keine Floskeln:\n\n", tags: ["schreiben"], favorit: false },
+  { titel: "Kürzen auf die Hälfte", text: "Kürze den folgenden Text auf die Hälfte, ohne Kernaussagen zu verlieren. Gleicher Ton:\n\n", tags: ["schreiben"], favorit: false },
+  { titel: "E-Mail formulieren", text: "Formuliere aus diesen Stichpunkten eine klare, höfliche E-Mail auf Deutsch (Betreff + Text):\n\n", tags: ["schreiben"], favorit: false },
+  { titel: "Ton anpassen", text: "Schreibe den folgenden Text freundlicher und selbstbewusster um, ohne den Inhalt zu ändern:\n\n", tags: ["schreiben"], favorit: false },
+  { titel: "Korrektur lesen", text: "Korrigiere Rechtschreibung, Grammatik und Stil im folgenden Text. Zeige nur die verbesserte Fassung:\n\n", tags: ["schreiben"], favorit: false },
+  // Lernen & Verstehen
   { titel: "Erklär es einfach", text: "Erkläre das folgende Thema so, dass es ein Lehrling versteht. Nutze ein Alltagsbeispiel:\n\n", tags: ["lernen"], favorit: false },
-  { titel: "Code-Review", text: "Prüfe diesen Code auf Bugs, Lesbarkeit und Vereinfachung. Nenne konkrete Zeilen:\n\n", tags: ["code"], favorit: false },
+  { titel: "Karteikarten erzeugen", text: "Erstelle aus dem folgenden Stoff 10 Karteikarten im Format 'Frage — Antwort', je eine pro Zeile:\n\n", tags: ["lernen"], favorit: false },
+  { titel: "Prüfungsfragen", text: "Erzeuge 8 mögliche Prüfungsfragen zu diesem Thema, gemischt (Wissen, Verständnis, Anwendung):\n\n", tags: ["lernen"], favorit: false },
+  { titel: "Eselsbrücke", text: "Gib mir eine einprägsame Eselsbrücke oder ein Merkbild für Folgendes:\n\n", tags: ["lernen"], favorit: false },
+  { titel: "Analogie finden", text: "Erkläre das folgende Konzept mit einer treffenden Analogie aus dem Alltag:\n\n", tags: ["lernen"], favorit: false },
+  // Denken & Entscheiden
   { titel: "Entscheidungshilfe", text: "Ich stehe vor dieser Entscheidung: … Liste Pro/Contra je Option und gib eine begründete Empfehlung.", tags: ["denken"], favorit: false },
+  { titel: "Advocatus Diaboli", text: "Widersprich meiner folgenden These so scharf und fair wie möglich. Nenne die 3 stärksten Gegenargumente:\n\n", tags: ["denken"], favorit: false },
+  { titel: "5-mal Warum", text: "Wende die '5-mal-Warum'-Methode auf folgendes Problem an, um die Ursache zu finden:\n\n", tags: ["denken"], favorit: false },
+  { titel: "Zweite Meinung", text: "Was übersehe ich hier? Nenne blinde Flecken, Risiken und offene Fragen zu folgendem Vorhaben:\n\n", tags: ["denken"], favorit: false },
+  // Planen & Produktivität
+  { titel: "Aufgabe zerlegen", text: "Zerlege das folgende Ziel in konkrete, kleine erste Schritte (max. 30 Min pro Schritt):\n\n", tags: ["planen"], favorit: false },
+  { titel: "Wochenplan", text: "Erstelle aus diesen Aufgaben einen realistischen Wochenplan mit Prioritäten (wichtig/dringend):\n\n", tags: ["planen"], favorit: false },
+  { titel: "Meeting vorbereiten", text: "Erstelle eine kurze Agenda + 3 Leitfragen für ein Meeting zu folgendem Thema:\n\n", tags: ["planen"], favorit: false },
+  // Code & Technik
+  { titel: "Code-Review", text: "Prüfe diesen Code auf Bugs, Lesbarkeit und Vereinfachung. Nenne konkrete Zeilen:\n\n", tags: ["code"], favorit: false },
+  { titel: "Code erklären", text: "Erkläre Schritt für Schritt, was der folgende Code tut, und wo Fallstricke lauern:\n\n", tags: ["code"], favorit: false },
+  { titel: "Fehler suchen", text: "Ich bekomme diesen Fehler: … Nenne die wahrscheinlichsten Ursachen und wie ich sie prüfe.", tags: ["code"], favorit: false },
+  { titel: "Refactor-Vorschlag", text: "Schlage eine sauberere, einfachere Struktur für den folgenden Code vor (mit Begründung):\n\n", tags: ["code"], favorit: false },
+  // Kreativ & Elektro (RED-Kontext)
+  { titel: "Ideen brainstormen", text: "Gib mir 15 unterschiedliche Ideen zu folgendem Thema — von naheliegend bis ungewöhnlich:\n\n", tags: ["kreativ"], favorit: false },
+  { titel: "Schaltung erklären (CH)", text: "Erkläre die folgende Elektro-Schaltung im Schweizer NIN-Kontext verständlich, mit Sicherheitshinweis:\n\n", tags: ["elektro"], favorit: false },
+  { titel: "Kurmancî üben", text: "Stelle mir 5 einfache Sätze auf Kurmancî (Hawar) mit deutscher Übersetzung zum Nachsprechen:\n\n", tags: ["sprache"], favorit: false },
 ];
 
 /** Lesen (Render): niemals schreiben — leseRedOs liefert eine Kopie. */

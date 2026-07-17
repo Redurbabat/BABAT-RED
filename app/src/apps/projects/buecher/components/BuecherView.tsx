@@ -4,6 +4,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import type { Buch } from "../../../../database/schema";
 import { addBuch, deleteBuch, updateBuchStatus } from "../services/BuecherService";
+import { BuecherTabelle } from "../BuecherTabelle";
 
 interface BuecherViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -17,6 +18,7 @@ export function BuecherView({ showToast }: BuecherViewProps) {
   const [seiten, setSeiten] = useState("");
   const [bew, setBew] = useState("0");
   const [notiz, setNotiz] = useState("");
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle">("karten");
 
   const buecher = db.buecher;
   const lesen = buecher.filter((b) => b.status === "lesen");
@@ -119,15 +121,31 @@ export function BuecherView({ showToast }: BuecherViewProps) {
         <button onClick={handleAdd}>＋ Hinzufügen</button>
       </div>
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <span>📖 {lesen.length} aktiv</span>
         <span>✅ {gelesen.length} gelesen</span>
         <span>📋 {liste.length} geplant</span>
+        {buecher.length > 0 && (
+          <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
+            <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"} onClick={() => setAnsicht("karten")} title="Karten-Ansicht">🗂 Karten</button>
+            <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"} onClick={() => setAnsicht("tabelle")} title="Tabellen-Ansicht">▤ Tabelle</button>
+          </div>
+        )}
       </div>
 
-      {renderGroup("📖 Lese gerade", lesen)}
-      {renderGroup("✅ Gelesen", gelesen)}
-      {renderGroup("📋 Leseliste", liste)}
+      {ansicht === "tabelle" ? (
+        <BuecherTabelle
+          buecher={buecher}
+          onStatusChange={(id, s) => update(updateBuchStatus(id, s))}
+          onDelete={handleDelete}
+        />
+      ) : (
+        <>
+          {renderGroup("📖 Lese gerade", lesen)}
+          {renderGroup("✅ Gelesen", gelesen)}
+          {renderGroup("📋 Leseliste", liste)}
+        </>
+      )}
       {buecher.length === 0 && <p>Noch keine Bücher. Tracke was du liest, gelesen hast oder lesen möchtest.</p>}
     </div>
   );

@@ -5,6 +5,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import type { Rezept } from "../../../../database/schema";
 import { addRezept, deleteRezept } from "../services/RezepteService";
+import { RezepteTabelle } from "./RezepteTabelle";
 
 interface RezepteViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -19,6 +20,7 @@ export function RezepteView({ showToast }: RezepteViewProps) {
   const [zutaten, setZutaten] = useState("");
   const [anleitung, setAnleitung] = useState("");
   const [detail, setDetail] = useState<Rezept | null>(null);
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle">("karten");
   // ♿ Fokus-Falle + Esc für den Rezept-Detail-Dialog.
   const detailRef = useFocusTrap<HTMLDivElement>(!!detail);
   useEffect(() => {
@@ -84,19 +86,30 @@ export function RezepteView({ showToast }: RezepteViewProps) {
         <button onClick={handleAdd}>＋ Rezept speichern</button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
-        {db.rezepte.map((r) => (
-          <div key={r.id} style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, cursor: "pointer" }} onClick={() => setDetail(r)}>
-            <h3 style={{ marginTop: 0 }}>🍳 {r.name}</h3>
-            <div style={{ fontSize: 12, opacity: 0.7 }}>
-              {r.kat && <span>{r.kat} </span>}
-              {r.port && <span>{r.port} Port. </span>}
-              {r.zeit && <span>⏱️ {r.zeit}min</span>}
+      {db.rezepte.length > 0 && (
+        <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+          <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"} onClick={() => setAnsicht("karten")} title="Karten-Ansicht">🗂 Karten</button>
+          <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"} onClick={() => setAnsicht("tabelle")} title="Tabellen-Ansicht">▤ Tabelle</button>
+        </div>
+      )}
+
+      {ansicht === "tabelle" ? (
+        <RezepteTabelle rezepte={db.rezepte} onOpen={setDetail} onDelete={handleDelete} />
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
+          {db.rezepte.map((r) => (
+            <div key={r.id} style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, cursor: "pointer" }} onClick={() => setDetail(r)}>
+              <h3 style={{ marginTop: 0 }}>🍳 {r.name}</h3>
+              <div style={{ fontSize: 12, opacity: 0.7 }}>
+                {r.kat && <span>{r.kat} </span>}
+                {r.port && <span>{r.port} Port. </span>}
+                {r.zeit && <span>⏱️ {r.zeit}min</span>}
+              </div>
+              <button onClick={(e) => { e.stopPropagation(); handleDelete(r.id); }} aria-label="Löschen" title="Löschen">🗑️</button>
             </div>
-            <button onClick={(e) => { e.stopPropagation(); handleDelete(r.id); }} aria-label="Löschen" title="Löschen">🗑️</button>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {db.rezepte.length === 0 && <p>🍳 Noch keine Rezepte.</p>}
 

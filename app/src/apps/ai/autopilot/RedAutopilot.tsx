@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
 import { GlowRing, Toggle } from "../../../components/wow/WowBits";
 import { autopilotBefunde, sauberkeitsScore } from "./AutopilotService";
 import { AKTIONEN, addRegel, delRegel, leseRegeln, toggleRegel } from "./RegelService";
+import { baueVorschlaege, type RedVorschlag } from "./VorschlagService";
 import { KERNEL_EVENTS, letzteEvents, type KernelEventName } from "../../../core/kernel";
 import type { TabId } from "../../../app/redOsSpaces";
 
@@ -78,8 +79,93 @@ export function RedAutopilot({ showToast, onNavigate }: { showToast: (m: string)
         ))}
       </div>
 
+      <DenktMitSektion showToast={showToast} onNavigate={onNavigate} />
+
       <RegelSektion showToast={showToast} />
     </div>
+  );
+}
+
+/* 🤖 RED denkt mit — proaktive Vorschläge (Tags/Termine/Ausbauen), 1-Klick-Übernahme.
+ * Rein aus redOs.notizen abgeleitet; nichts wird automatisch verändert. */
+const DISMISS_KEY = "autopilot.denktMit.dismiss";
+
+function ladeDismiss(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DISMISS_KEY);
+    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+const VORSCHLAG_AKZENT: Record<RedVorschlag["typ"], string> = {
+  tag: "#c9a76a", // Gold — Übernehmen
+  termin: "#8fa5ae", // Stahlblau — Übernehmen
+  ausbauen: "#8d6c3c", // Brass — nur Hinweis/Sprung
+};
+
+function DenktMitSektion({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate: (t: TabId) => void }) {
+  const [db, update] = useDB();
+  const [dismiss, setDismiss] = useState<Set<string>>(ladeDismiss);
+
+  const alle = useMemo(() => baueVorschlaege(db), [db]);
+  const vorschlaege = alle.filter((v) => !dismiss.has(v.id));
+
+  const ausblenden = (id: string) => {
+    setDismiss((prev) => {
+      const next = new Set(prev).add(id);
+      try {
+        localStorage.setItem(DISMISS_KEY, JSON.stringify([...next]));
+      } catch {
+        /* Speicher voll — Ausblenden bleibt dann nur für diese Sitzung. */
+      }
+      return next;
+    });
+  };
+
+  const uebernehmen = (v: RedVorschlag) => {
+    if (!v.aktion) return;
+    update(v.aktion);
+    showToast(`🤖 ${v.titel} — übernommen.`);
+  };
+
+  return (
+    <>
+      <h3 className="wow-section-title" style={{ marginTop: 28 }}>🤖 RED denkt mit · {vorschlaege.length}</h3>
+      {!vorschlaege.length ? (
+        <p style={{ color: "var(--wow-muted)" }}>
+          Keine offenen Punkte — RED findet gerade nichts zum Vorschlagen. Notizen mit Tags,
+          Datums-Markern (@JJJJ-MM-TT) und Verknüpfungen halten den Kopf frei.
+        </p>
+      ) : (
+        <div className="wow-grid cols-2 wow-scene">
+          {vorschlaege.map((v) => (
+            <TiltCard key={v.id} intensity={6} glow={false}
+              style={{ ["--wow-card-accent" as string]: VORSCHLAG_AKZENT[v.typ] }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span style={{ fontSize: 26 }}>{v.ico}</span>
+                <div style={{ flex: 1 }}>
+                  <strong style={{ fontSize: 15 }}>{v.titel}</strong>
+                  <p style={{ color: "var(--wow-muted)", fontSize: 12, margin: "2px 0 0" }}>{v.detail}</p>
+                </div>
+              </div>
+              <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {v.aktion ? (
+                  <button className="wow-btn primary" onClick={() => uebernehmen(v)}>✓ Übernehmen</button>
+                ) : (
+                  <button className="wow-btn" onClick={() => onNavigate(v.tab)}>🌱 Ausbauen →</button>
+                )}
+                {v.aktion && (
+                  <button className="wow-btn" onClick={() => onNavigate(v.tab)} aria-label="Notiz ansehen" title="Notiz ansehen">Ansehen →</button>
+                )}
+                <button className="wow-btn" onClick={() => ausblenden(v.id)} aria-label="Vorschlag ausblenden" title="Vorschlag ausblenden">Später</button>
+              </div>
+            </TiltCard>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
