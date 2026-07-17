@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { GesundheitWoche } from "./GesundheitWoche";
+import { GesundheitTabelle } from "./GesundheitTabelle";
 import { SymptomTagebuch } from "./SymptomTagebuch";
 import { ArztTermineKarte } from "./ArztTermineKarte";
 import { DehnpausenTimer } from "./DehnpausenTimer";
@@ -42,6 +43,8 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
   const [db, update] = useDB();
   const today = iso(new Date());
   const g = db.gesundheit;
+  // Additive Notion-Ansicht: Erfassen (bestehend) ⇆ Tabelle (neu, rein lesend).
+  const [ansicht, setAnsicht] = useState<"erfassen" | "tabelle">("erfassen");
 
   const [groesse, setGroesse] = useState(String(g.groesse || ""));
   const [bmiGewicht, setBmiGewicht] = useState("");
@@ -116,6 +119,24 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
         </div>
       </section>
 
+      {/* Ansichts-Umschalter: Erfassen (bestehend) ⇆ Tabelle (Notion-artig, neu) */}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {(["erfassen", "tabelle"] as const).map((m) => (
+          <button
+            key={m}
+            onClick={() => setAnsicht(m)}
+            aria-pressed={ansicht === m}
+            style={{ fontWeight: ansicht === m ? 800 : 400 }}
+          >
+            {m === "erfassen" ? "✍️ Erfassen" : "📋 Tabelle"}
+          </button>
+        ))}
+      </div>
+
+      {ansicht === "tabelle" && <GesundheitTabelle />}
+
+      {ansicht === "erfassen" && (
+      <>
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
         <h3 style={{ marginTop: 0 }}>
           💧 Wasser heute — {wasserHeute} ml / {WASSER_ZIEL} ml ({Math.round(wpct)}%)
@@ -354,6 +375,8 @@ export function GesundheitView({ showToast }: GesundheitViewProps) {
       <SchlafScoreKorrelation db={db} />
 
       <GesundheitWoche db={db} />
+      </>
+      )}
     </div>
   );
 }
