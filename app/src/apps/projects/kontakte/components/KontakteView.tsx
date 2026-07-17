@@ -5,6 +5,7 @@ import { useToast } from "../../../../hooks/useToast";
 import { addKontakt, deleteKontakt, filterKontakte, groupKontakte } from "../services/KontakteService";
 import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
 import { fmtDate, iso } from "../../../../utils/date";
+import { KontakteTabelle } from "../KontakteTabelle";
 
 interface KontakteViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -20,6 +21,7 @@ export function KontakteView({ showToast }: KontakteViewProps) {
   const [gruppe, setGruppe] = useState("");
   const [notiz, setNotiz] = useState("");
   const [q, setQ] = useState("");
+  const [ansicht, setAnsicht] = useState<"liste" | "tabelle">("liste");
 
   function handleAdd() {
     if (!name) {
@@ -80,10 +82,21 @@ export function KontakteView({ showToast }: KontakteViewProps) {
       </div>
 
       {db.kontakte.length > 0 && (
-        <input placeholder="🔍 Suche..." aria-label="Kontakte durchsuchen" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+          <button className={`wow-chip${ansicht === "liste" ? " active" : ""}`} aria-pressed={ansicht === "liste"} onClick={() => setAnsicht("liste")} title="Gruppen-Ansicht">🗂 Gruppen</button>
+          <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"} onClick={() => setAnsicht("tabelle")} title="Tabellen-Ansicht">▤ Tabelle</button>
+        </div>
       )}
 
-      {gruppenNamen.map((g) => (
+      {ansicht === "tabelle" ? (
+        <KontakteTabelle kontakte={db.kontakte} onDelete={(k) => handleDelete(k.id)} />
+      ) : (
+        <>
+          {db.kontakte.length > 0 && (
+            <input placeholder="🔍 Suche..." aria-label="Kontakte durchsuchen" value={q} onChange={(e) => setQ(e.target.value)} />
+          )}
+
+          {gruppenNamen.map((g) => (
         <div key={g} style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
           <h3 style={{ marginTop: 0 }}>{g}</h3>
           {gruppen[g].map((k) => (
@@ -137,9 +150,11 @@ export function KontakteView({ showToast }: KontakteViewProps) {
             </div>
           ))}
         </div>
-      ))}
+          ))}
 
-      {db.kontakte.length === 0 && <p>👥 Noch keine Kontakte. Füge deinen ersten Kontakt hinzu!</p>}
+          {db.kontakte.length === 0 && <p>👥 Noch keine Kontakte. Füge deinen ersten Kontakt hinzu!</p>}
+        </>
+      )}
     </div>
   );
 }
