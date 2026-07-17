@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   rundeHalb, rundeZehntel, median, benoteteFaecher, gesamtSchnitt, notenVerteilung,
   besteUndSchwaechste, notenProTyp, notenProMonat, szenario, prognoseNaechste,
-  risikoFaecher, ungenuegendAnzahl, bestandenQuote, notenSpanne,
+  risikoFaecher, ungenuegendAnzahl, bestandenQuote, notenSpanne, gesamtNotenProMonat,
 } from "./NotenAnalyse";
 import type { Fach, NoteEintrag } from "../../../../database/schema";
 
@@ -144,6 +144,22 @@ describe("risikoFaecher / ungenuegendAnzahl / bestandenQuote", () => {
   it("Bestanden-Quote in Prozent", () => {
     const faecher = [fach("A", [note(4)]), fach("B", [note(3)]), fach("C", [note(6)]), fach("D", [])];
     expect(bestandenQuote(faecher)).toBe(67); // 2 von 3 benoteten
+  });
+});
+
+describe("gesamtNotenProMonat", () => {
+  it("aggregiert alle Fächer je Monat, chronologisch", () => {
+    const faecher = [
+      fach("A", [note(6, 1, { datum: "2026-03-10" }), note(4, 1, { datum: "2026-01-05" })]),
+      fach("B", [note(2, 1, { datum: "2026-03-20" })]),
+    ];
+    const r = gesamtNotenProMonat(faecher);
+    expect(r.map((x) => x.monat)).toEqual(["2026-01", "2026-03"]);
+    expect(r[1].schnitt).toBe(4); // (6+2)/2
+    expect(r[1].anzahl).toBe(2);
+  });
+  it("leer → []", () => {
+    expect(gesamtNotenProMonat([fach("X", [])])).toEqual([]);
   });
 });
 

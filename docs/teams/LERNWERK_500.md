@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 148 / 500**
+**Erledigt: 131 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -203,3 +203,9 @@ Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature verv
 - [x] SchaltSimEngine (11) — Stromfluss, FI/LS-Auslösung, Selbsthaltung, Drehfeld, Erd-/Kurzschluss
 - [x] LexisGraphService (19) — Kahn-Topologie, Zyklus-Schutz, Mastery-Ableitung, CRUD, Empfehlungen
 - [x] 82 neue Tests; Voll-tsc grün; 350 Learning-Tests grün
+
+### Welle 19 — Noten-Analyse verfeinert (Semester-Filter + Verlaufskurve)
+- [x] `gesamtNotenProMonat` — aggregierter Schnitt-Verlauf über ALLE Fächer (+2 Tests)
+- [x] Semester-Filter in der Noten-Analyse-Karte (mischt nicht mehr alte/neue Semester)
+- [x] Monats-Verlaufskurve (Recharts LineChart, Skala 1–6)
+- [x] tsc/oxlint grün

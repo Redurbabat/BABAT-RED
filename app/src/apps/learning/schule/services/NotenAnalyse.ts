@@ -94,6 +94,13 @@ export function notenProMonat(f: { noten: NoteEintrag[] }): { monat: string; sch
     .map(([monat, ns]) => ({ monat, schnitt: fachSchnitt({ noten: ns }), anzahl: ns.length }));
 }
 
+/** Aggregierter Noten-Verlauf über ALLE Fächer nach Monat (YYYY-MM), chronologisch.
+ * Gewichteter Monatsschnitt über alle nicht-dispensierten Noten. */
+export function gesamtNotenProMonat(faecher: Fach[]): { monat: string; schnitt: number; anzahl: number }[] {
+  const alle: NoteEintrag[] = faecher.flatMap((f) => f.noten);
+  return notenProMonat({ noten: alle });
+}
+
 /** Was-wäre-wenn: Fach-Schnitt, falls eine weitere Note (wert × gewichtung) dazukäme. */
 export function szenario(f: { noten: NoteEintrag[] }, wert: number, gewichtung: number): number {
   let sw = 0;

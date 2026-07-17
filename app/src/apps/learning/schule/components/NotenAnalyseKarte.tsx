@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
-import { Bar, BarChart, Cell, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, Cell, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useDB } from "../../../../hooks/useDB";
 import { chartAchse, chartGitter, chartTooltip } from "../../../../components/standard/chartTheme";
 import { fachSchnitt } from "../services/SchuleService";
 import {
   gesamtSchnitt, rundeZehntel, notenVerteilung, besteUndSchwaechste,
-  risikoFaecher, bestandenQuote, szenario,
+  risikoFaecher, bestandenQuote, szenario, gesamtNotenProMonat,
 } from "../services/NotenAnalyse";
 
 /* ============================================================
@@ -22,8 +22,13 @@ function balkenFarbe(bucket: number): string {
 
 export function NotenAnalyseKarte() {
   const [db] = useDB();
-  const faecher = db.faecher;
+  const [semFilter, setSemFilter] = useState("");
+  const faecher = useMemo(
+    () => (semFilter ? db.faecher.filter((f) => f.semesterId === semFilter) : db.faecher),
+    [db.faecher, semFilter],
+  );
 
+  const verlauf = useMemo(() => gesamtNotenProMonat(faecher), [faecher]);
   const gesamt = useMemo(() => gesamtSchnitt(faecher), [faecher]);
   const quote = useMemo(() => bestandenQuote(faecher), [faecher]);
   const risiko = useMemo(() => risikoFaecher(faecher), [faecher]);
@@ -52,7 +57,15 @@ export function NotenAnalyseKarte() {
 
   return (
     <div style={{ border: "1px solid var(--border-c)", borderRadius: 12, padding: 16, display: "flex", flexDirection: "column", gap: 16 }}>
-      <strong style={{ fontSize: 15 }}>📊 Noten-Analyse</strong>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <strong style={{ fontSize: 15 }}>📊 Noten-Analyse</strong>
+        {db.semester.length > 1 && (
+          <select value={semFilter} onChange={(e) => setSemFilter(e.target.value)} aria-label="Semester filtern" style={{ fontSize: 12.5 }}>
+            <option value="">Alle Semester</option>
+            {db.semester.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        )}
+      </div>
 
       {/* Kennzahlen */}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -93,6 +106,24 @@ export function NotenAnalyseKarte() {
           </ResponsiveContainer>
         </div>
       </div>
+
+      {/* Monats-Verlauf (Gesamtschnitt über die Zeit) */}
+      {verlauf.length >= 2 && (
+        <div>
+          <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>Schnitt-Verlauf (alle Fächer)</div>
+          <div style={{ width: "100%", height: 150 }}>
+            <ResponsiveContainer>
+              <LineChart data={verlauf} margin={{ top: 6, right: 8, bottom: 0, left: -24 }}>
+                <CartesianGrid {...chartGitter} />
+                <XAxis dataKey="monat" {...chartAchse} />
+                <YAxis {...chartAchse} domain={[1, 6]} ticks={[1, 2, 3, 4, 5, 6]} />
+                <Tooltip {...chartTooltip} formatter={(v) => [`Ø ${Number(v).toFixed(2)}`, ""]} />
+                <Line type="monotone" dataKey="schnitt" stroke="#c9a76a" strokeWidth={2} dot={{ r: 3, fill: "#c9a76a", strokeWidth: 0 }} activeDot={{ r: 5 }} isAnimationActive={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
 
       {/* Risiko-Fächer */}
       {risiko.length > 0 && (
