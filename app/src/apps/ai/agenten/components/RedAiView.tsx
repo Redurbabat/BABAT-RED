@@ -7,6 +7,8 @@ import { leseAgenten, mitAnpassung } from "../services/AgentConfigService";
 import { KlappGruppe } from "../../../../components/standard/KlappGruppe";
 import { baueSystemPrompt, chatMitAgent, istAbbruch, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
 import { KiOfflineHinweis } from "./KiOfflineHinweis";
+import { BatchKartenGenerator } from "./BatchKartenGenerator";
+import { WochenReport } from "./WochenReport";
 import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
 import { leseRedOs, neueNotiz, ros, offeneAufgaben } from "../../../brain/wissen/services/WissenService";
 import { ladeHerunter } from "../../../../utils/portabel";
@@ -139,6 +141,12 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
             <div style={{ fontSize: 13, color: "var(--muted-c)" }}>Aufgaben in Notizen schreibst du als <code>- [ ] Text</code>.</div>
           )}
         </div>
+
+        {/* 🎴 500er #391: Batch-Karten-Generator (Notiz → Karten-Vorschläge) */}
+        <BatchKartenGenerator showToast={showToast} />
+
+        {/* 📊 500er #398: Wochen-KI-Report (opt-in) */}
+        <WochenReport showToast={showToast} />
 
         {/* Gedächtnis */}
         <Gedaechtnis showToast={showToast} />
