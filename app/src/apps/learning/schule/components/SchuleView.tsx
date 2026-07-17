@@ -37,6 +37,7 @@ import type { Fach } from "../../../../database/schema";
 import { NotenTabelle } from "./NotenTabelle";
 import { NotenKalender } from "./NotenKalender";
 import { SemesterVergleich } from "./SemesterVergleich";
+import { ZeugnisSimulator } from "./ZeugnisSimulator";
 
 interface SchuleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -623,6 +624,7 @@ function Bericht() {
         ))}
       </div>
 
+      <ZeugnisSimulator />
       <SemesterVergleich />
     </div>
   );
