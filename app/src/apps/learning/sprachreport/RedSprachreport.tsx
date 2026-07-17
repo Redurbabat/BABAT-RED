@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
+import type { LexisWort } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { lexisStats, heutePlan, leseLexis } from "../lexis/services/LexisService";
@@ -23,6 +24,37 @@ export function RedSprachreport({ onNavigate }: {
   const prozent = stats.gesamt ? Math.round((stats.gelernt / stats.gesamt) * 100) : 0;
   const topThemen = [...stats.jeThema].sort((a, b) => b.gelernt - a.gelernt).slice(0, 6);
   const heuteOffen = plan.neu.length + plan.wdh.length;
+
+  // 500er #100: Wochen-Rückblick — REIN aus den vorhandenen Lexis-Daten abgeleitet
+  // (kein neuer Speicher). Schwerste = datierter Fehler-Log der letzten 7 Tage;
+  // Sicherste = höchster SM-2-Ease-Factor unter geübten Wörtern.
+  const rueckblick = useMemo(() => {
+    const lx = leseLexis(db);
+    const sp = lx.sprachen[lx.aktiv];
+    const woerter = sp?.woerter ?? [];
+    const byId = new Map(woerter.map((w) => [w.id, w] as const));
+    const grenze = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+    const zaehler = new Map<string, number>();
+    for (const fe of sp?.fehler ?? []) {
+      if (fe.datum >= grenze) zaehler.set(fe.wortId, (zaehler.get(fe.wortId) ?? 0) + 1);
+    }
+    const schwerste = [...zaehler.entries()]
+      .map(([id, n]) => ({ wort: byId.get(id), n }))
+      .filter((x): x is { wort: LexisWort; n: number } => !!x.wort)
+      .sort((a, b) => b.n - a.n)
+      .slice(0, 5);
+    const schwerIds = new Set(schwerste.map((x) => x.wort.id));
+    const beste = woerter
+      .filter((w) => (w.srsWdh ?? 0) >= 1 && !schwerIds.has(w.id))
+      .sort((a, b) => (b.srsEf ?? 2.5) - (a.srsEf ?? 2.5))
+      .slice(0, 5);
+    let wocheAktiv = 0;
+    const verlauf = sp?.lernVerlauf ?? {};
+    for (let i = 0; i < 7; i++) {
+      wocheAktiv += verlauf[new Date(Date.now() - i * 86400000).toISOString().slice(0, 10)] ?? 0;
+    }
+    return { schwerste, beste, wocheAktiv, hatWoerter: woerter.length > 0 };
+  }, [db]);
 
   const kachel = (icon: string, wert: string | number, label: string, farbe: string) => (
     <div className="wow-card" style={{ padding: 14, textAlign: "center", borderTop: `3px solid ${farbe}` }}>
@@ -64,6 +96,57 @@ export function RedSprachreport({ onNavigate }: {
             </div>
             <button className="wow-btn" style={{ fontWeight: 600 }} onClick={() => onNavigate("lexis")}>Üben →</button>
           </div>
+        </div>
+
+        {/* 500er #100: Wochen-Rückblick — rein abgeleitet, kein neuer Speicher */}
+        <div className="wow-card" style={{ padding: 16, marginBottom: 14 }} data-e2e="wochenrueckblick">
+          <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+            <div style={{ fontWeight: 700 }}>🗓 Diese Woche</div>
+            <div style={{ fontSize: 12, opacity: 0.6 }}>
+              {rueckblick.wocheAktiv > 0 ? `${rueckblick.wocheAktiv} Bewertungen in 7 Tagen` : "noch nicht geübt"}
+            </div>
+          </div>
+          <div style={{ fontSize: 11, opacity: 0.5, margin: "3px 0 10px" }}>
+            Schwerste aus den Fehlern der letzten 7 Tage · sicherste nach Lernstand (SM-2)
+          </div>
+          {!rueckblick.hatWoerter ? (
+            <div style={{ opacity: 0.65, fontSize: 13 }}>
+              Noch keine Wörter — <button className="wow-chip" onClick={() => onNavigate("lexis")}>starte in RED Lexis →</button>
+            </div>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
+              <div>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: "#8fa5ae", marginBottom: 6 }}>💪 Sitzt am sichersten</div>
+                {rueckblick.beste.length === 0 ? (
+                  <div style={{ fontSize: 12, opacity: 0.55 }}>Noch keine geübten Wörter.</div>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    {rueckblick.beste.map((w) => (
+                      <div key={w.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12.5 }}>
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{w.emoji ? w.emoji + " " : ""}{w.wort}</span>
+                        <span style={{ opacity: 0.6, whiteSpace: "nowrap" }}>{w.uebers}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: "#b5675f", marginBottom: 6 }}>🧗 Schwerste (7 Tage)</div>
+                {rueckblick.schwerste.length === 0 ? (
+                  <div style={{ fontSize: 12, opacity: 0.55 }}>Keine Fehler diese Woche 🎉</div>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    {rueckblick.schwerste.map(({ wort, n }) => (
+                      <div key={wort.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12.5 }}>
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{wort.emoji ? wort.emoji + " " : ""}{wort.wort}</span>
+                        <span style={{ opacity: 0.6, whiteSpace: "nowrap" }}>{wort.uebers}{n > 1 ? ` · ${n}×` : ""}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="wow-card" style={{ padding: 16 }}>
