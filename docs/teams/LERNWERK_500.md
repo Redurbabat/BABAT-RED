@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 77 / 500**
+**Erledigt: 84 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -131,3 +131,13 @@ Bestehender Trainer hatte 9 Generatoren; +10 prüfungsnahe Themen additiv.
 - [x] Kondensator-Ladung Q = C·U
 - [x] Frequenz f = 1/T
 - [x] in `neueFormelAufgabe` gemerged, 3 Vitest-Fälle (30 Läufe/Generator) grün
+
+### Welle 10 — Tests: Lexis-CSV/Anki-Import + Lese-Statistik
+Lexis-Modul war ganz ohne Tests.
+- [x] `ankiFeld` — sound/Cloze/HTML/Entities säubern
+- [x] `istAnkiTxt` — Anki-TXT-Erkennung
+- [x] `importiereCsv` — Kopf überspringen, leere Zeilen filtern, Fehlerfälle
+- [x] `importiereAnkiTxt` — TSV-Parsing, Feld-Säuberung, Fehlerfälle
+- [x] `leseWoche` — ISO-KW (Mo/So gleiche Woche, KW1-Grenze)
+- [x] `verbucheGelesen` / `gelesenDieseWoche` — Wortzählung/Akkumulation
+- [x] 20 Vitest-Fälle (2 Dateien), alle grün
