@@ -34,6 +34,12 @@
 | 15 | Vitest für Wissen-Export (Auto-MOC) + Denkpartner-Helfer | 138–143 | ✅ |
 | 16 | Vitest für Universe Digital-Twin + Graph-Workspaces | 144–150 | ✅ |
 | 17 | Vitest für Graph-Pflege (Wartungs-Agent) + Notiz-Besuche | 151–158 | ✅ |
+| 18 | Vitest für baueUniversum (zentrale Graph-Pipeline) + Verwandte | 159–162 | ✅ |
+
+### Welle 18 — Details (Posten 159–162)
+Die zentrale Wissenswelt-Pipeline abgesichert (620 Tests): 159. Zentrum + Space-Hubs immer da + Struktur-Kanten.
+160. DB→Knoten/Kanten (Notizen/Ziele/Tags/Gewohnheiten, Notiz→Tag, Cross-Space Tag↔Ziel-Titel, keine Selbstkanten).
+161. verwandteAusAnderenBereichen über gemeinsame Tags. 162. leere Liste für unbekannte Notiz-ID.
 
 ### Welle 17 — Details (Posten 151–158)
 Wartungs-Agent + Heatmap abgesichert (616 Tests): 151. ungelinkte Erwähnungen. 152. meistverlinkte Notizen (grad).
