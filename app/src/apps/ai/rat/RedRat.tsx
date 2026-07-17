@@ -4,6 +4,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
 import { MicButton } from "../voice/MicButton";
 import { frageRat, ratsfaehigeAgenten, STANDARD_RAT, type RatErgebnis } from "./RatService";
+import { KiOfflineHinweis } from "../agenten/components/KiOfflineHinweis";
 
 /* 🤝 RED Rat — der Nutzer stellt eine Frage, die gewählten Agenten
  * antworten aus ihrer Rolle, der Commander verdichtet. Wow-Look. */
@@ -82,7 +83,7 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
               </div>
             </div>
             <p style={{ lineHeight: 1.6 }}>{ergebnis.synthese}</p>
-            {!ergebnis.echteKi && <p style={{ color: "var(--wow-muted)", fontSize: 12 }}>Vorlagen-Modus — für echte Verdichtung einen KI-Anbieter im RED-AI-Panel einrichten.</p>}
+            {!ergebnis.echteKi && <KiOfflineHinweis />}
           </TiltCard>
 
           <h3 className="wow-section-title" style={{ marginTop: 24 }}>🗣 Die Stimmen · {ergebnis.stimmen.length}</h3>
