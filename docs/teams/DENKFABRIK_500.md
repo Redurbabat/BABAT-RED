@@ -24,6 +24,13 @@
 | 5 | Vitest für Personal Wiki + Book Integration | 47–53 | ✅ |
 | 6 | Vitest für Universe: Metro + Museum + Realm | 54–65 | ✅ |
 | 7 | Vitest für Markdown-Renderer + toggleCheckboxInText | 66–75 | ✅ |
+| 8 | Vitest für GraphInsights (Graph-Algorithmen) + graphLayouts | 76–83 | ✅ |
+
+### Welle 8 — Details (Posten 76–83)
+Graph-Analysekern + 3D-Layouts abgesichert (548 Tests): 76. GraphInsights: leerer Graph → fragil/Null.
+77. Kanten-Mix + Waisen + Artikulationsknoten (Tarjan a–b–c). 78. Cross-Space-Kanten + Hub-Verteilung + Brücken.
+79. Ghost-Zählung + getrennte Komponenten (BFS). 80. Health-Labels. 81. graphLayouts: bestehende Welten → null.
+82. alle 14 neuen Welten positionieren jeden Knoten endlich. 83. Layout-Determinismus.
 
 ### Welle 7 — Details (Posten 66–75)
 Komplexer, bisher untesteter Markdown-Renderer via `renderToStaticMarkup` abgesichert (540 Tests, ohne DOM-Bibliothek/JSX):
