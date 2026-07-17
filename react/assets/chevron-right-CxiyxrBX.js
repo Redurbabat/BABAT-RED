@@ -1,0 +1,1 @@
+import{lr as e}from"./index-Dyx3tyth.js";var t=e(`ChevronRight`,[[`path`,{d:`m9 18 6-6-6-6`,key:`mthhwq`}]]);export{t};
