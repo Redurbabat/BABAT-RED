@@ -17,6 +17,7 @@ import {
   warumJetzt,
   type RecallBewertung,
 } from "./services/FsrsService";
+import { mischeSchwierigkeit } from "./services/QueueMixService";
 
 /* ============================================================
  * RED Recall — der Review-Kern des Learning Space.
@@ -96,11 +97,28 @@ export function RedRecall({ showToast, onNavigate }: {
   // 500er #195: Zufalls-Reihenfolge (Session-fest über einen simplen id-Hash)
   const [zufall, setZufall] = useState(false);
   const [zufallSeed] = useState(() => Math.floor(Math.random() * 1e9));
+  // 500er #83: Schwierigkeits-Mix (70 % fällig · 20 % schwach · 10 % Zufall) —
+  // reine Auswahl-Reihenfolge, gemerkt geräte-lokal. Standard = aus (bisheriges Verhalten).
+  const [mixAn, setMixAn] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.recallMix") === "1"; } catch { return false; }
+  });
+  const toggleMix = () => {
+    setMixAn((v) => {
+      const n = !v;
+      try { localStorage.setItem("redOs.recallMix", n ? "1" : "0"); } catch { /* egal */ }
+      return n;
+    });
+    setZeigeAntwort(false);
+  };
   const misch = (arr: Flashcard[]) => zufall
     ? [...arr].sort((a, b) => hashId(a.id + zufallSeed) - hashId(b.id + zufallSeed))
     : arr;
   // 500er #198: „später"-Karten ans Session-Ende schieben; #184: Session-Limit.
-  const sortiert = [...misch(faelligRoh.filter((k) => !spaeter.includes(k.id))), ...faelligRoh.filter((k) => spaeter.includes(k.id))];
+  const nichtSpaeter = faelligRoh.filter((k) => !spaeter.includes(k.id));
+  const spaeterKarten = faelligRoh.filter((k) => spaeter.includes(k.id));
+  // Mix hat Vorrang vor der einfachen Zufalls-Mischung, wenn aktiv.
+  const basisOrdnung = mixAn ? mischeSchwierigkeit(nichtSpaeter, zufallSeed) : misch(nichtSpaeter);
+  const sortiert = [...basisOrdnung, ...spaeterKarten];
   const faellig = limit > 0 ? sortiert.slice(0, limit) : sortiert;
   const karte: Flashcard | undefined = faellig[0];
 
@@ -212,6 +230,18 @@ export function RedRecall({ showToast, onNavigate }: {
                 style={{ cursor: "pointer", ...(zufall ? { outline: "2px solid #c9a76a", fontWeight: 700 } : {}) }}>
                 🔀 Zufall
               </button>
+              {/* 500er #83: Schwierigkeits-Mix */}
+              <button className="wow-chip" aria-pressed={mixAn} data-e2e="mix-toggle"
+                onClick={toggleMix}
+                title="Fällige Karten so ordnen, dass schwache und zufällige Karten früher drankommen (≈ 70 % fällig · 20 % schwach · 10 % Zufall). Ändert nur die Reihenfolge, nicht die Bewertung."
+                style={{ cursor: "pointer", ...(mixAn ? { outline: "2px solid #c9a76a", fontWeight: 700 } : {}) }}>
+                🎚 Mix
+              </button>
+              {mixAn && (
+                <span style={{ opacity: 0.55, fontSize: 11.5 }}>
+                  70 % fällig · 20 % schwach · 10 % Zufall
+                </span>
+              )}
             </div>
 
             {!karte ? (
