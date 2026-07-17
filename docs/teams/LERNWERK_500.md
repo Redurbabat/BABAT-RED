@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 128 / 500**
+**Erledigt: 148 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -196,3 +196,10 @@ Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature verv
 - [x] Präteritum — Ergativ (transitiv) vs. Vokal/Konsonant-Endungen (intransitiv)
 - [x] Robustheit — case/trim, unbekannt→null, alle 18 Verben vollständig
 - [x] 9 Vitest-Fälle, oxlint grün
+
+### Welle 18 — Test-Abdeckung 4 Kern-Services (2. Parallel-Batch)
+- [x] FlashcardsService (28) — istGemeistert, Duplikat-Schutz, Paket-/Anki-Import, Tags/Emoji
+- [x] LernenService non-sm2 (24) — anstehendePruefungen, noteSechsFortschritt, notizPaare, Quiz-Invarianten
+- [x] SchaltSimEngine (11) — Stromfluss, FI/LS-Auslösung, Selbsthaltung, Drehfeld, Erd-/Kurzschluss
+- [x] LexisGraphService (19) — Kahn-Topologie, Zyklus-Schutz, Mastery-Ableitung, CRUD, Empfehlungen
+- [x] 82 neue Tests; Voll-tsc grün; 350 Learning-Tests grün
