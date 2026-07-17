@@ -55,6 +55,16 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
     setZeitModus(v);
     try { localStorage.setItem("redOs.realmZeit", v); } catch { /* Session-only */ }
   };
+  // 500er #234: Minikarte-Ecke (Distrikte + Avatar), abschaltbar, gemerkt
+  const [minimapAn, setMinimapAn] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.realmMinimap") !== "0"; } catch { return true; }
+  });
+  const minimapRef = useRef(minimapAn);
+  minimapRef.current = minimapAn;
+  const minimapWechseln = () => setMinimapAn((v) => {
+    try { localStorage.setItem("redOs.realmMinimap", v ? "0" : "1"); } catch { /* Session-only */ }
+    return !v;
+  });
   const [nahe, setNahe] = useState<RealmGebaeude | null>(null);
   const [offen, setOffen] = useState<RealmGebaeude | null>(null);
   const [npc, setNpc] = useState<RealmBewohner | null>(null);
@@ -308,6 +318,56 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
         ctx.arc(ziel.x - cam.x, ziel.y - cam.y, 8 + (reduce ? 0 : Math.sin(t * 0.008) * 3), 0, Math.PI * 2);
         ctx.stroke();
       }
+      // 🗺 500er #234: Minikarte-Ecke — Distrikte + Avatar + Sichtfeld kompakt
+      // (unten links). UI-Chrome Graphit/Gold; Distrikt-Punkte behalten ihre
+      // Welt-Farben. Auf sehr schmalen Screens ausgeblendet.
+      if (minimapRef.current && w > 440) {
+        const mmW = Math.min(150, w * 0.3);
+        const mmH = mmW * (welt.hoehe / welt.breite);
+        const pad = 12;
+        const ox = pad, oy = h - mmH - pad;
+        const sX = mmW / welt.breite, sY = mmH / welt.hoehe;
+        ctx.save();
+        // Panel: Graphit-Grund + Gold-Kontur
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = "rgba(9,11,14,0.9)";
+        ctx.strokeStyle = "rgba(201,167,106,0.5)"; // Gold #c9a76a
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(ox, oy, mmW, mmH, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        // Distrikt-Punkte (Welt-Farben bleiben bunt)
+        for (const d of welt.distrikte) {
+          ctx.fillStyle = d.farbe;
+          ctx.globalAlpha = d.id === "ceo" ? 1 : 0.85;
+          ctx.beginPath();
+          ctx.arc(ox + d.x * sX, oy + d.y * sY, d.id === "ceo" ? 3.4 : 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        // Sichtfeld (aktueller Kamera-Ausschnitt) — Stahlblau
+        ctx.strokeStyle = "rgba(143,165,174,0.6)"; // #8fa5ae
+        ctx.lineWidth = 1;
+        ctx.strokeRect(ox + cam.x * sX, oy + cam.y * sY, w * sX, h * sY);
+        // Avatar (Gold, dunkel umrandet)
+        ctx.fillStyle = "#e8b339";
+        ctx.beginPath();
+        ctx.arc(ox + av.x * sX, oy + av.y * sY, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(9,11,14,0.9)";
+        ctx.stroke();
+        // Label
+        ctx.globalAlpha = 0.6;
+        ctx.fillStyle = "#c9a76a";
+        ctx.font = "8px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText("MINIKARTE", ox + 6, oy + 11);
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
       // Debug-/Test-Handle
       (window as unknown as { __redRealm?: unknown }).__redRealm = {
         avatar: { x: Math.round(av.x), y: Math.round(av.y) },
@@ -475,6 +535,14 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
               {ico}
             </button>
           ))}
+          {/* 500er #234: Minikarte an/aus */}
+          <button className="wow-chip" aria-pressed={minimapAn} data-e2e="realm-minimap"
+            title="Minikarte (Distrikte + deine Position) ein-/ausblenden"
+            aria-label="Minikarte ein- oder ausblenden"
+            onClick={minimapWechseln}
+            style={{ fontSize: 12, ...(minimapAn ? { outline: "2px solid #e8b339" } : {}) }}>
+            🗺
+          </button>
           <span style={{ flex: 1 }} />
           {/* neu #30: Uhrzeit-Anzeige (Tag/Nacht-Kontext) */}
           {(() => {

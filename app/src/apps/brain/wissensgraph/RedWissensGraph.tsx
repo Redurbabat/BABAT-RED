@@ -203,6 +203,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     try { localStorage.setItem("redOs.graphMinimap", v ? "0" : "1"); } catch { /* Session-only */ }
     return !v;
   });
+  // #244 FPS-Wächter: fällt die Bildrate einige Sekunden unter ~30 fps, drosselt der
+  // Loop automatisch die Effekt-Dichte (weniger Pulse/Partikel) — reversibel. Dieses
+  // Flag treibt nur den ehrlichen Hinweis; die eigentliche Drosselung lebt im Loop.
+  const [gedrosselt, setGedrosselt] = useState(false);
   // ⛶ #24 Vollbild-Graph-Modus (CSS-fixed, überall inkl. Handy) + ESC zum Schließen
   const [vollbild, setVollbild] = useState(false);
   const vollbildRef = useRef(vollbild);
@@ -653,6 +657,10 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    // #244: Drossel-Hinweis beim (Neu-)Start konsistent zurücksetzen (z. B. Welt-Wechsel),
+    // damit der Loop-lokale Zustand und das React-Flag nicht auseinanderlaufen.
+    setGedrosselt(false);
+
     let w = 0, h = 0;
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -671,6 +679,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     let yaw = yaw0, pitch = pitch0, zoom = 1;
     // Sim-Zeit: friert bei ⏸ ein (Kamera/Hover laufen weiter)
     let simT = 0, letztesT = 0;
+    // #244 FPS-Wächter: gleitende Bildrate + Drossel-Faktor (1 = volle Dichte,
+    // <1 = weniger Pulse/Partikel). Rein visuell, verändert die Struktur nicht.
+    let fps = 60, fpsUnter = 0, fpsUeber = 0, fpsFaktor = 1, fpsGedrosselt = false;
     const knotenJeHub = new Map<string, number>();
     for (const k of knoten) {
       if (k.typ !== "hub" && k.typ !== "zentrum") knotenJeHub.set(k.hub, (knotenJeHub.get(k.hub) || 0) + 1);
@@ -1052,8 +1063,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     type Puls = { kante: number; start: number; dauer: number };
     let pulse: Puls[] = [];
     const fuellePulse = (t: number) => {
-      // Ambient-Fluss skaliert mit der Bewegungs-Intensität (TEAM SYNAPSE)
-      const ziel = Math.min(30, Math.ceil((kanten.length / 3) * bewegungRef.current));
+      // Ambient-Fluss skaliert mit der Bewegungs-Intensität (TEAM SYNAPSE);
+      // #244: FPS-Drossel reduziert die Pulszahl zusätzlich, wenn die Bildrate einbricht.
+      const ziel = Math.max(0, Math.min(30, Math.ceil((kanten.length / 3) * bewegungRef.current * fpsFaktor)));
       while (pulse.length < ziel) {
         pulse.push({ kante: Math.floor(pulsRnd() * kanten.length), start: t + pulsRnd() * 1200, dauer: 1300 + pulsRnd() * 1800 });
       }
@@ -1174,8 +1186,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         ctx.stroke();
         if (aufPfad) ctx.shadowBlur = baseBlur;
         // Partikel-Faser (Referenz: Ströme aus Lichtpünktchen statt Volltonlinie)
+        // #244: FPS-Drossel dünnt die Partikel je Faser aus, wenn die Bildrate einbricht.
         const d = Math.hypot(b.sx - a.sx, b.sy - a.sy);
-        const n = Math.min(14, Math.floor(d / 22));
+        const n = Math.min(14, Math.floor((d / 22) * fpsFaktor));
         if (n > 1 && !flachRef.current && ks.fluss && (!pfadAn || aufPfad)) {
           ctx.fillStyle = farbe;
           for (let sIdx = 1; sIdx < n; sIdx++) {
@@ -1380,6 +1393,17 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     const loop = (t: number) => {
       const dt = letztesT ? Math.min(250, t - letztesT) : 16; // 250: auch bei <10fps läuft die Sim in Echtzeit
       letztesT = t;
+      // #244 FPS-Wächter: gleitende Bildrate (EMA) über alle echten Frames; ein einzelner
+      // Ruckler (z. B. Tab-Rückkehr) wird durch EMA + 2,5s-Schwelle nicht zur Fehlauslösung.
+      // Bleibt sie ~2,5s unter 30 fps → drosseln, erholt sie sich ~4s über 45 fps → zurück.
+      if (dt > 0) {
+        fps += (1000 / dt - fps) * 0.1;
+        if (fps < 30) { fpsUnter += dt; fpsUeber = 0; }
+        else if (fps > 45) { fpsUeber += dt; fpsUnter = 0; }
+        else { fpsUnter = 0; fpsUeber = 0; }
+        if (!fpsGedrosselt && fpsUnter > 2500) { fpsGedrosselt = true; fpsFaktor = 0.4; setGedrosselt(true); }
+        else if (fpsGedrosselt && fpsUeber > 4000) { fpsGedrosselt = false; fpsFaktor = 1; setGedrosselt(false); }
+      }
       if (!pauseRef.current) simT += dt; // ⏸ friert Drift/Fasern/Pulse ein
       if (!dragging) {
         yaw += yawVel; pitch += pitchVel;
@@ -1638,6 +1662,16 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         <div className="uni-stars uni-stars-2" aria-hidden="true" />
         <div className="brain-orbit brain-orbit-a" aria-hidden="true" />
         <div className="brain-orbit brain-orbit-b" aria-hidden="true" />
+        {/* #244: ehrlicher Hinweis, wenn der FPS-Wächter die Effekt-Dichte gedrosselt hat */}
+        {gedrosselt && (
+          <div data-e2e="graph-autospar" role="status" style={{
+            position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", zIndex: 5,
+            padding: "4px 10px", borderRadius: 999, fontSize: 11, fontFamily: "ui-monospace, monospace",
+            background: "rgba(9,11,14,0.85)", color: "#c9a76a", border: "1px solid rgba(201,167,106,0.5)",
+          }} title="Niedrige Bildrate erkannt — Effekt-Dichte automatisch reduziert. Erholt sich die Rate, kehren die Effekte zurück.">
+            ⚡ Auto-Sparmodus
+          </div>
+        )}
         {/* HUD wie in der Referenz: PAUSE · CENTER · Zoom-Hinweis */}
         {/* maxWidth 42 %: die Chip-Zeile bricht um, statt unter das rechte HUD (Suche) zu geraten */}
         <div style={{ position: "absolute", top: 12, left: 14, zIndex: 4, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", maxWidth: "42%" }}>
