@@ -5,7 +5,10 @@ import {
   findeDuplikate, isolierteNotizen, findeVeraltete,
 } from "../../wissen/services/WissenService";
 import { baueEntdeckungen } from "../../../home/discover/services/DiscoverService";
-import { baueWochenZusammenfassung } from "../../../ai/agenten/services/MemoryService";
+import { berechneGami } from "../../../learning/lernen/services/GamificationService";
+import { noteSechsFortschritt } from "../../../learning/lernen/services/LernenService";
+import { fsrsFaellige } from "../../../learning/recall/services/FsrsService";
+import { iso } from "../../../../utils/date";
 
 /* ============================================================
  * 🔁 RED Reasoning — die „Rückkopplungsschleife" aus dem PDF: RED liest Notizen/
@@ -53,10 +56,64 @@ export function schreibeMorningBrief() {
   };
 }
 
-/* ===== Weekly Review → Weekly-Notiz ===== */
+/* ===== Weekly Review → Weekly-Notiz =====
+ * Strukturierter, deterministischer Wochenrückblick aus echten App-Daten
+ * (Lernen · Noten · Finanzen · Gewohnheiten · Wissen). Ersetzt die frühere
+ * Einzeiler-Zusammenfassung in der Weekly-Notiz; das Kurz-Memo bleibt separat. */
+export function baueWeeklyReviewDetail(db: DB, heute = iso(new Date())): string {
+  const z: string[] = [];
+
+  // 📚 Lernen
+  const gami = berechneGami(db);
+  const faellig = fsrsFaellige(db.flashcards || [], heute).length;
+  z.push("### 📚 Lernen");
+  z.push(`- Streak: ${gami.streak} Tag${gami.streak === 1 ? "" : "e"} · Level ${gami.level} (${gami.titel}) · ${gami.xp} XP`);
+  z.push(`- Karten heute fällig: ${faellig}`);
+
+  // 🎯 Noten
+  const faecher = noteSechsFortschritt(db).filter((f) => f.schnitt > 0);
+  if (faecher.length) {
+    const nachSchnitt = [...faecher].sort((a, b) => b.schnitt - a.schnitt);
+    const best = nachSchnitt[0];
+    const schwach = nachSchnitt[nachSchnitt.length - 1];
+    const avg = faecher.reduce((s, f) => s + f.schnitt, 0) / faecher.length;
+    z.push("", "### 🎯 Noten");
+    z.push(`- Schnitt über ${faecher.length} Fach${faecher.length === 1 ? "" : "Fächer"}: ${avg.toFixed(2)}`);
+    z.push(`- Stärkstes Fach: ${best.name} (${best.schnitt.toFixed(2)})`);
+    if (schwach.fachId !== best.fachId) z.push(`- Fokus-Fach: ${schwach.name} (${schwach.schnitt.toFixed(2)}, Lücke ${schwach.luecke.toFixed(2)} zur 6)`);
+  }
+
+  // 💰 Finanzen (laufender Monat)
+  const monat = heute.slice(0, 7);
+  const eintraege = (db.finanzen?.eintraege || []).filter((e) => e.date?.startsWith(monat));
+  if (eintraege.length) {
+    const ein = eintraege.filter((e) => e.typ === "ein").reduce((s, e) => s + e.betrag, 0);
+    const aus = eintraege.filter((e) => e.typ === "aus").reduce((s, e) => s + e.betrag, 0);
+    z.push("", "### 💰 Finanzen (Monat)");
+    z.push(`- Einnahmen ${Math.round(ein)} · Ausgaben ${Math.round(aus)} · Saldo ${Math.round(ein - aus)} CHF`);
+  }
+
+  // ✅ Gewohnheiten heute
+  const gwh = db.gewohnheiten || [];
+  if (gwh.length) {
+    const erledigt = gwh.filter((g) => (g.checks || []).includes(heute)).length;
+    z.push("", "### ✅ Gewohnheiten heute");
+    z.push(`- ${erledigt}/${gwh.length} erledigt (${Math.round((erledigt / gwh.length) * 100)} %)`);
+  }
+
+  // 🧠 Wissen
+  const notizen = leseRedOs(db).notizen.filter((n) => !n.vorlage);
+  const offeneHa = (db.hausaufgaben || []).filter((h) => !h.done).length;
+  z.push("", "### 🧠 Wissen & Aufgaben");
+  z.push(`- Wissens-Notizen: ${notizen.length} · offene Hausaufgaben: ${offeneHa}`);
+
+  z.push("", "*Automatisch von RED Reasoning erzeugt — reine Ableitung aus deinen Daten.*");
+  return z.join("\n");
+}
+
 export function schreibeWeeklyReview() {
   return (db: DB) => {
-    const text = baueWochenZusammenfassung(db);
+    const text = baueWeeklyReviewDetail(db);
     const { id, mutator } = holeOderErstelleWeekly(db);
     mutator?.(db);
     const notiz = leseRedOs(db).notizen.find((n) => n.id === id);
