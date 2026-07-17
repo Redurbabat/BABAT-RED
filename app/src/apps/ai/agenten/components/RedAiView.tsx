@@ -451,7 +451,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
   const [wissenKontext, setWissenKontext] = useState<boolean>(() => {
     try { return localStorage.getItem("redAi.wissenKontext") !== "0"; } catch { return true; }
   });
-  const [letzteQuellen, setLetzteQuellen] = useState(0); // wie viele Notizen zuletzt als Kontext dienten
+  const [letzteQuellen, setLetzteQuellen] = useState<string[]>([]); // Titel der zuletzt als Kontext genutzten Notizen
   const wissenKontextUmschalten = () => setWissenKontext((v) => {
     const n = !v;
     try { localStorage.setItem("redAi.wissenKontext", n ? "1" : "0"); } catch { /* Speicher voll */ }
@@ -552,10 +552,10 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
       let zusatz = "";
       if (wissenKontext && text) {
         const quellen = hybridKontext(dbStore.getSnapshot(), text, 4);
-        setLetzteQuellen(quellen.length);
+        setLetzteQuellen(quellen.map((q) => q.notiz.titel));
         zusatz = quellen.length ? quellenText(quellen) : "";
       } else {
-        setLetzteQuellen(0);
+        setLetzteQuellen([]);
       }
       const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => { letzterStream = bisher; setLaufend(bisher); }, gesendetesBild ? [gesendetesBild] : undefined, controller.signal, zusatz);
       setOffline(!echteKi); // 500er #380: einheitlicher Hinweis, wenn im Vorlagen-Modus geantwortet wurde
@@ -720,7 +720,9 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
                   style={{ fontSize: 11, padding: "2px 7px", opacity: 0.65 }}
                   onClick={() => {
                     const titel = `${agent.name}: ${(n.text.split("\n")[0] || "Antwort").replace(/[#*`]/g, "").slice(0, 40)}`;
-                    update(neueNotiz(titel, "inbox", `${n.text}\n\n#ki`).mutator);
+                    // Automatisch verschlagworten: #ki + Agenten-Tag → Antworten je Agent auffindbar.
+                    const agentTag = agent.name.toLowerCase().replace(/[^a-z0-9äöü]+/g, "-").replace(/^-|-$/g, "");
+                    update(neueNotiz(titel, "inbox", `${n.text}\n\n#ki${agentTag ? ` #${agentTag}` : ""}`).mutator);
                     setUebernommen((s) => new Set(s).add(key));
                     showToast("🧠 Als Notiz übernommen (Inbox).");
                   }}>🧠→</button>
@@ -808,9 +810,12 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           title="Passende Notizen aus deinem Wissen (BM25 + verbundene [[Notizen]]) als Kontext an die KI mitgeben. Nur nicht-private Notizen.">
           🔗 Mein Wissen einbeziehen
         </button>
-        {wissenKontext && letzteQuellen > 0 && (
-          <span style={{ fontSize: 11, opacity: 0.6 }} role="status">
-            {letzteQuellen} {letzteQuellen === 1 ? "Notiz" : "Notizen"} als Kontext genutzt
+        {wissenKontext && letzteQuellen.length > 0 && (
+          <span style={{ fontSize: 11, opacity: 0.6, display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap" }} role="status">
+            📎 {letzteQuellen.length} {letzteQuellen.length === 1 ? "Notiz" : "Notizen"} genutzt:
+            {letzteQuellen.map((titel) => (
+              <span key={titel} style={{ padding: "1px 6px", borderRadius: 6, background: "rgba(201,167,106,0.12)", border: "1px solid rgba(201,167,106,0.28)", whiteSpace: "nowrap" }}>{titel}</span>
+            ))}
           </span>
         )}
       </div>
@@ -833,6 +838,21 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
             ["🧒 Einfacher bitte", "Erkläre es einfacher, mit einem Alltagsbeispiel."],
             ["🔁 Noch ein Beispiel", "Gib mir bitte noch ein Beispiel dazu — mit kurdischem Satz und deutscher Übersetzung."],
             ["❓ Frag mich ab", "Stell mir jetzt 3 kurze Fragen, um zu prüfen, ob ich es verstanden habe."],
+          ].map(([label, text]) => (
+            <button key={label} className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => senden(text)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {/* 💬 Generische Nachfrage-Chips für alle übrigen Agenten (nach einer Antwort). */}
+      {agent.id !== "reber" && nachrichten.length > 0 && !laedt && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+          {[
+            ["🔎 Kürzer fassen", "Fasse deine letzte Antwort in maximal 3 Sätzen zusammen."],
+            ["➕ Mehr Details", "Geh bei deiner letzten Antwort mehr in die Tiefe und ergänze konkrete Details."],
+            ["💡 Beispiel", "Gib mir ein konkretes Beispiel aus dem Alltag zu deiner letzten Antwort."],
+            ["✅ In Schritte zerlegen", "Zerlege deine letzte Antwort in konkrete, umsetzbare Schritte."],
           ].map(([label, text]) => (
             <button key={label} className="wow-chip" style={{ fontSize: 11.5 }} onClick={() => senden(text)}>
               {label}
