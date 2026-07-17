@@ -31,6 +31,12 @@
 | 12 | Vitest für RED Reasoning (setzeAbschnitt-Idempotenz u. a.) | 114–119 | ✅ |
 | 13 | Vitest für Cognitive Twin (Flaggschiff) + Personal Manual | 120–129 | ✅ |
 | 14 | Vitest für RED Nexus (Consent-Guard) + Notiz-Versionen | 130–137 | ✅ |
+| 15 | Vitest für Wissen-Export (Auto-MOC) + Denkpartner-Helfer | 138–143 | ✅ |
+
+### Welle 15 — Details (Posten 138–143)
+Export & Denkpartner-Logik abgesichert (601 Tests): 138. mocKandidaten (≥3 Notizen, keine bestehende MOC).
+139. MOC mit vorhandener Notiz ausgeschlossen. 140. baueMoc mit [[Wikilinks]] nur auf getaggte Notizen.
+141. paraVorschlag (projects/areas/resources + „kein Signal"). 142. Rückblick „vor einem Jahr" (heute injizierbar). 143. relevanteWissensNotizen (BM25-Retrieval).
 
 ### Welle 14 — Details (Posten 130–137)
 Briefing-Datenschutz + Versionierung abgesichert (595 Tests): 130. Morgenbriefing wohlgeformt + Fazit.
