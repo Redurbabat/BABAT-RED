@@ -99,6 +99,25 @@ export function fachSchnitt(f: { noten: NoteEintrag[] }): number {
   return w ? sw / w : 0;
 }
 
+/** Notion-artiger Rollup: Trend eines Fachs (frühere vs. spätere Noten, nach Datum).
+ * „auf" = Verbesserung (Schweizer Noten: höher = besser). werte = chronologische
+ * Notenreihe für eine Mini-Sparkline. null, wenn zu wenige Noten. */
+export function fachTrend(f: { noten: NoteEintrag[] }): { richtung: "auf" | "ab" | "gleich"; delta: number; werte: number[] } | null {
+  const sortiert = f.noten
+    .filter((n) => !n.dispensiert)
+    .slice()
+    .sort((a, b) => (a.datum || "").localeCompare(b.datum || ""));
+  if (sortiert.length < 2) return null;
+  const werte = sortiert.map((n) => n.wert);
+  const halb = Math.max(1, Math.floor(werte.length / 2));
+  const frueh = werte.slice(0, halb);
+  const spaet = werte.slice(werte.length - halb);
+  const avg = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
+  const delta = avg(spaet) - avg(frueh);
+  const richtung = Math.abs(delta) < 0.15 ? "gleich" : delta > 0 ? "auf" : "ab";
+  return { richtung, delta, werte };
+}
+
 export function neededGrade(f: Fach, wunsch: number, nextWeight: number): number | null {
   const sw = f.noten.filter((n) => !n.dispensiert).reduce((s, n) => s + n.wert * n.gewichtung, 0);
   const w = f.noten.filter((n) => !n.dispensiert).reduce((s, n) => s + n.gewichtung, 0);

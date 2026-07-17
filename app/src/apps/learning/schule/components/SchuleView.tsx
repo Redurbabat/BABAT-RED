@@ -13,6 +13,7 @@ import {
   NOTEN_TYPEN,
   deleteNote,
   fachSchnitt,
+  fachTrend,
   wunschText,
   zeugnisText,
   gradeColor,
@@ -45,6 +46,23 @@ const TAGE = ["Mo", "Di", "Mi", "Do", "Fr"];
 const STUNDEN = [1, 2, 3, 4, 5, 6, 7, 8];
 /* 500er #170: kuratierte Fach-Icons (Emoji, optional). */
 const FACH_ICONS = ["📐", "📖", "🧪", "🌍", "⚡", "💻", "🏃", "🎨", "🎵", "🛠"];
+
+/* 📈 Mini-Sparkline der Notenreihe (Notion-Rollup). Werte chronologisch. */
+function NotenSparkline({ werte, farbe }: { werte: number[]; farbe: string }) {
+  if (werte.length < 2) return null;
+  const w = 56, h = 18, min = Math.min(...werte), max = Math.max(...werte);
+  const spanne = max - min || 1;
+  const punkte = werte.map((v, i) => {
+    const x = (i / (werte.length - 1)) * (w - 2) + 1;
+    const y = h - 1 - ((v - min) / spanne) * (h - 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  return (
+    <svg width={w} height={h} aria-hidden="true" style={{ verticalAlign: "middle" }}>
+      <polyline points={punkte} fill="none" stroke={farbe} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export function SchuleView({ showToast }: SchuleViewProps) {
   const [db] = useDB();
@@ -169,6 +187,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
             // 500er #152: Soll (Wunschnote) vs Ist farbig; #163: Karten je Fach
             const ziel = parseFloat(fach.wunschnote) || null;
             const karten = db.flashcards.filter((c) => c.fachId === fach.id).length;
+            const trend = fachTrend(fach); // Notion-Rollup: Trend + Sparkline
             return (
               <div
                 key={fach.id}
@@ -180,7 +199,14 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
                 style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", padding: 12, borderRadius: 10, background: "var(--panel-2)", borderLeft: `6px solid ${fach.color}`, cursor: "pointer" }}
               >
                 <strong>{fach.icon ? `${fach.icon} ` : ""}{fach.name}</strong>
-                <span style={{ fontSize: 13 }}>
+                <span style={{ fontSize: 13, display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  {trend && <NotenSparkline werte={trend.werte} farbe={fach.color} />}
+                  {trend && (
+                    <span title={`Trend: ${trend.richtung === "auf" ? "besser" : trend.richtung === "ab" ? "schlechter" : "stabil"} (${trend.delta >= 0 ? "+" : ""}${trend.delta.toFixed(2)})`}
+                      style={{ color: trend.richtung === "auf" ? "#3fb950" : trend.richtung === "ab" ? "#e5534b" : "var(--muted-c)", fontWeight: 700 }}>
+                      {trend.richtung === "auf" ? "↗" : trend.richtung === "ab" ? "↘" : "→"}
+                    </span>
+                  )}
                   {fach.noten.length > 0 ? `Ø ${avg.toFixed(2)} (${fach.noten.length} Noten)` : "Keine Noten"}
                   {ziel !== null && fach.noten.length > 0 && (
                     <span style={{ color: avg >= ziel ? "#3fb950" : "#f87171", fontWeight: 700 }} data-e2e="fach-ziel">
