@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 33 / 500**
+**Erledigt: 41 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -66,3 +66,13 @@ Ersetzen die einfachen Inline-Listen in `SchuleView` (−108 Z.); nutzen W2-Helf
 - [x] Nächste-Prüfung-Banner + Wochenlast-Balken (4 Wochen, Überlast rot)
 - [x] ICS-Export erhalten, Erinnerung-am-Folgetag erhalten
 - [x] `SchuleView` verschlankt & Imports bereinigt (tsc/oxlint grün)
+
+### Welle 4 — Recall-Analytik (`recall/services/RecallAnalytik.ts` + Tests)
+Auswertung über der FSRS-Schicht (kein Duplikat der Scheduler-Logik).
+- [x] `workloadVorschau` — fällige Karten je Tag (Horizont), Überfällige auf Tag 0
+- [x] `masteryStufe` / `masteryVerteilung` — Reifegrade neu/lernend/jung/reif/gefestigt
+- [x] `recallProFach` — gesamt/fällig/Ø-Recall je Fach
+- [x] `oRecallAn` / `prognoseRetention` — Retention jetzt vs. in N Tagen (Verfall)
+- [x] `vergessenskurve` — Recall-% über die nächsten Tage (Chart-Datenpunkte)
+- [x] `schwacheKarten` — geübte Karten unter Schwelle, dringlichste zuerst
+- [x] 8 Vitest-Fälle (`RecallAnalytik.test.ts`), alle grün
