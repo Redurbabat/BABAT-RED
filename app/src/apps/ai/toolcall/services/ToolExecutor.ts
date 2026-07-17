@@ -10,7 +10,7 @@ import { neueNotiz, sucheNotizen, leseRedOs } from "../../../brain/wissen/servic
 import { neuesTodo } from "../../../projects/fokus/services/FokusService";
 import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
 import { addEvent } from "../../../projects/kalender/services/KalenderService";
-import { addEintrag } from "../../../finance/finanzen/services/FinanzenService";
+import { addEintrag, monatsBericht } from "../../../finance/finanzen/services/FinanzenService";
 
 /* ============================================================
  * 🎛 RED Tool-Calling — Ausführer mit Verify-Gate.
@@ -192,6 +192,17 @@ export function fuehreLeseWerkzeug(db: DB, call: RedToolCall): string {
     const treffer = sucheNotizen(leseRedOs(db).notizen, q).slice(0, 5);
     if (!treffer.length) return `🔍 Keine Notiz zu „${q}" gefunden.`;
     return `🔍 ${treffer.length} Treffer zu „${q}":\n` + treffer.map((n) => `- ${n.titel}`).join("\n");
+  }
+  if (call.name === "finanz_lesen") {
+    const monat = /^\d{4}-\d{2}$/.test(str(call.args.monat)) ? str(call.args.monat) : iso(new Date()).slice(0, 7);
+    const b = monatsBericht(db.finanzen?.eintraege ?? [], monat);
+    const top = b.topKategorien.slice(0, 3).map((k) => `${k.kat} CHF ${k.summe.toFixed(0)}`).join(", ");
+    return `💰 Finanzen ${monat}: Einnahmen CHF ${b.einnahmen.toFixed(0)}, Ausgaben CHF ${b.ausgaben.toFixed(0)}, Bilanz CHF ${b.bilanz.toFixed(0)} (${b.anzahl} Buchungen).${top ? " Top-Ausgaben: " + top + "." : ""}`;
+  }
+  if (call.name === "todo_lesen") {
+    const offen = (db.todos ?? []).filter((t) => !t.done);
+    if (!offen.length) return "✅ Keine offenen Aufgaben.";
+    return `✅ ${offen.length} offene Aufgabe(n):\n` + offen.slice(0, 10).map((t) => `- ${t.text} (${t.prio})`).join("\n");
   }
   return "Unbekanntes Lese-Werkzeug.";
 }

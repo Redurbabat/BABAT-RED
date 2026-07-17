@@ -42,6 +42,17 @@ Verhaltensänderung, damit die neue Schicht die Konvertierung/Header wiederverwe
 ⚠️ Der Struktur-Validator meldet 5 vorbestehende Root-Reports anderer Teams (BAULEITER/
 INTEGRATOR/MERGE/NIGHT/SYNAPSE) — nicht von uns, nicht unser Revier.
 
+### Welle 2 — Agentische Such-dann-Handeln-Schleife + Lese-Tools ✅
+Vertieft den Kern zu einem echten Werkzeug-Agenten (im eigenen Modul, RedAiView
+bewusst NICHT rewired — 897 Z., geteilt, riskant).
+
+- [x] 9. 2 neue LESE-Tools: `finanz_lesen` (Monats-Aggregat via `monatsBericht` — nur Summen, keine Einzelbuchung), `todo_lesen` (offene Aufgaben). Nicht-privat, kein Datenrisiko.
+- [x] 10. `laufeWerkzeugSchleife` (Runner): Lese-Tools werden SOFORT ausgeführt + dem Modell zurückgespeist → es wählt fundiert das nächste Werkzeug. Schreibende Tools STOPPEN die Schleife (Bestätigung nötig). **Harter Rundenstopp** (`SCHLEIFE_MAX_RUNDEN=3`) gegen Endlosschleifen.
+- [x] 11. UI nutzt jetzt die Schleife (Such-dann-Handeln im Test-Panel).
+- [x] 12. Vitest (+7): Lese→Rückspeisung→Schreib-Vorschlag, Sofort-Stopp ohne Tool, Rundenlimit, Fehler-Robustheit; finanz_lesen/todo_lesen-Ausgabe.
+
+**Verifikation Welle 2:** tsc 0 · oxlint 0 Fehler · vitest **493/493** grün (+7).
+
 Verifikation je Welle: tsc 0 · oxlint 0 Fehler · vitest grün.
 </content>
 </invoke>

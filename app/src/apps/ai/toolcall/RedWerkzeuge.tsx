@@ -5,7 +5,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { Toggle } from "../../../components/wow/WowBits";
 import { WERKZEUGE } from "./services/ToolSchema";
 import { istToolcallAktiv, setzeToolcallAktiv, leseToolcall } from "./services/ToolCallSettings";
-import { laufeWerkzeugAnfrage, type ToolLaufErgebnis } from "./services/ToolCallRunner";
+import { laufeWerkzeugSchleife, type ToolLaufErgebnis } from "./services/ToolCallRunner";
 import { fuehreToolAktionAus, type ToolAktion } from "./services/ToolExecutor";
 
 /* ============================================================
@@ -41,7 +41,7 @@ export function RedWerkzeuge({ showToast, onNavigate }: {
     setErgebnis(null);
     setStatus({});
     abortRef.current = new AbortController();
-    const erg = await laufeWerkzeugAnfrage(db, frage.trim(), abortRef.current.signal);
+    const erg = await laufeWerkzeugSchleife(db, frage.trim(), abortRef.current.signal);
     setErgebnis(erg);
     setLaeuft(false);
     if (erg.fehler) showToast(`⚠️ ${erg.fehler}`);

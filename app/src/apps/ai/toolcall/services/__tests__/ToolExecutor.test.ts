@@ -75,4 +75,20 @@ describe("fuehreLeseWerkzeug", () => {
     expect(typeof r).toBe("string");
     expect(r).toMatch(/Suchbegriff/);
   });
+
+  it("finanz_lesen liefert eine Monats-Zusammenfassung (Aggregat, keine Einzelbuchung)", () => {
+    const r = fuehreLeseWerkzeug(dbStore.getSnapshot(), call("finanz_lesen", {}));
+    expect(r).toMatch(/Finanzen/);
+    expect(r).toMatch(/Bilanz/);
+  });
+
+  it("todo_lesen liefert die offenen Aufgaben (oder Leerhinweis)", () => {
+    const r = fuehreLeseWerkzeug(dbStore.getSnapshot(), call("todo_lesen", {}));
+    expect(typeof r).toBe("string");
+    expect(r).toMatch(/Aufgabe/);
+  });
+
+  it("unbekanntes Lese-Werkzeug bricht nicht ab", () => {
+    expect(fuehreLeseWerkzeug(dbStore.getSnapshot(), call("gibt_es_nicht", {}))).toMatch(/Unbekannt/);
+  });
 });

@@ -58,3 +58,55 @@ export async function laufeWerkzeugAnfrage(db: DB, frage: string, signal?: Abort
     return { text: "", aktionen: [], leseErgebnisse: [], echteKi: false, fehler: e instanceof Error ? e.message : "Unbekannter Fehler" };
   }
 }
+
+/** Maximale Runden der Such-dann-Handeln-Schleife (harter Stopp gegen Endlosschleifen). */
+export const SCHLEIFE_MAX_RUNDEN = 3;
+
+/**
+ * Agentische Schleife (Such-dann-Handeln): Lesende Werkzeuge (notiz_suchen,
+ * finanz_lesen, todo_lesen) werden SOFORT ausgeführt und ihr Ergebnis dem Modell
+ * zurückgespeist, sodass es fundiert das nächste Werkzeug wählen kann. Schreibende
+ * Werkzeuge STOPPEN die Schleife und werden als Vorschläge zurückgegeben (Bestätigung
+ * durch den Nutzer nötig — nichts wird automatisch geschrieben). Harter Rundenstopp.
+ *
+ * Bewusst ein SIMPLIFIZIERTES Feedback (Lese-Ergebnis als Folgenachricht) statt der
+ * nativen tool_result-Blöcke — provider-agnostisch, robust, und für ein
+ * bestätigungspflichtiges Browser-Tool-System ausreichend. Der Choke-Point bleibt kiChat.
+ */
+export async function laufeWerkzeugSchleife(db: DB, frage: string, signal?: AbortSignal, maxRunden = SCHLEIFE_MAX_RUNDEN): Promise<ToolLaufErgebnis> {
+  const messages: ChatMessage[] = [
+    { role: "system", content: TOOL_SYSTEM_PROMPT },
+    { role: "user", content: frage },
+  ];
+  const leseErgebnisse: { name: string; ergebnis: string }[] = [];
+  let letzterText = "";
+  try {
+    for (let runde = 1; runde <= maxRunden; runde++) {
+      const { text, toolCalls } = await kiChatMitWerkzeugen(db, messages, WERKZEUGE, signal);
+      letzterText = text || letzterText;
+
+      const aktionen: ToolAktion[] = [];
+      const rundenLese: { name: string; ergebnis: string }[] = [];
+      for (const call of toolCalls) {
+        const aktion = planeToolAktion(call);
+        if (aktion) aktionen.push(aktion);
+        else if (WERKZEUG_BY_NAME[call.name] && !WERKZEUG_BY_NAME[call.name].schreibt) {
+          rundenLese.push({ name: call.name, ergebnis: fuehreLeseWerkzeug(db, call) });
+        }
+      }
+      leseErgebnisse.push(...rundenLese);
+
+      // Schreibende Vorschläge → Schleife anhalten, Nutzer bestätigt.
+      if (aktionen.length) return { text, aktionen, leseErgebnisse, echteKi: true };
+      // Keine Lese-Werkzeuge mehr → das Modell hat geantwortet, fertig.
+      if (!rundenLese.length) return { text, aktionen: [], leseErgebnisse, echteKi: true };
+      // Nur Lese-Werkzeuge → Ergebnisse zurückspeisen und weiter.
+      messages.push({ role: "assistant", content: text || "(rufe Werkzeuge auf)" });
+      messages.push({ role: "user", content: "Werkzeug-Ergebnisse:\n" + rundenLese.map((e) => `- ${e.name}: ${e.ergebnis}`).join("\n") + "\n\nNutze diese Information: rufe bei Bedarf das nächste Werkzeug auf oder antworte." });
+    }
+    // Rundenlimit erreicht — ehrlich als Endzustand melden.
+    return { text: letzterText, aktionen: [], leseErgebnisse, echteKi: true };
+  } catch (e) {
+    return { text: letzterText, aktionen: [], leseErgebnisse, echteKi: false, fehler: e instanceof Error ? e.message : "Unbekannter Fehler" };
+  }
+}

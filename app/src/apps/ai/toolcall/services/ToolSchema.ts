@@ -76,6 +76,29 @@ export const WERKZEUG_NOTIZ_SUCHEN: RedToolDef = {
   scopes: ["notizen"],
 };
 
+export const WERKZEUG_FINANZ_LESEN: RedToolDef = {
+  id: "finanz.lesen",
+  name: "finanz_lesen",
+  beschreibung: "Liefert eine Monats-Zusammenfassung der Finanzen (Einnahmen, Ausgaben, Bilanz, Top-Kategorien) — nur Aggregate, keine Einzelbuchungen. Nutze es, bevor du zu Ausgaben berätst.",
+  parameters: {
+    type: "object",
+    properties: {
+      monat: { type: "string", description: "Monat YYYY-MM (Standard: aktueller Monat).", format: "month" },
+    },
+  },
+  schreibt: false,
+  scopes: ["finanzen"],
+};
+
+export const WERKZEUG_TODO_LESEN: RedToolDef = {
+  id: "todo.lesen",
+  name: "todo_lesen",
+  beschreibung: "Liefert die offenen Aufgaben aus RED Fokus. Nutze es, um den aktuellen Aufgabenstand zu kennen, bevor du neue anlegst.",
+  parameters: { type: "object", properties: {} },
+  schreibt: false,
+  scopes: ["notizen"],
+};
+
 export const WERKZEUG_NOTIZ_ANLEGEN: RedToolDef = {
   id: "notiz.anlegen",
   name: "notiz_anlegen",
@@ -166,12 +189,17 @@ export const WERKZEUG_BUCHUNG_ERFASSEN: RedToolDef = {
 /** Der aktive Werkzeug-Katalog (Wave 1). Reihenfolge = Anzeige-Reihenfolge. */
 export const WERKZEUGE: RedToolDef[] = [
   WERKZEUG_NOTIZ_SUCHEN,
+  WERKZEUG_FINANZ_LESEN,
+  WERKZEUG_TODO_LESEN,
   WERKZEUG_NOTIZ_ANLEGEN,
   WERKZEUG_TODO_ANLEGEN,
   WERKZEUG_ERINNERUNG_ANLEGEN,
   WERKZEUG_TERMIN_ANLEGEN,
   WERKZEUG_BUCHUNG_ERFASSEN,
 ];
+
+/** Nur lesende Werkzeuge (dürfen ohne Bestätigung sofort ausgeführt werden). */
+export const LESENDE_WERKZEUGE = WERKZEUGE.filter((w) => !w.schreibt);
 
 export const WERKZEUG_BY_NAME: Record<string, RedToolDef> = Object.fromEntries(WERKZEUGE.map((w) => [w.name, w]));
 
