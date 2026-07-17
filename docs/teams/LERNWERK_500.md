@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 59 / 500**
+**Erledigt: 67 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -106,3 +106,14 @@ Surft W1 im Bericht — vorher nur Gesamtschnitt + Fächerliste.
 - [x] Risiko-Fächer-Warnung (< 4)
 - [x] Interaktiver Was-wäre-wenn-Rechner (Fach × Note × Gewicht → neuer Schnitt)
 - [x] additiv im Bericht eingebunden, tsc/oxlint grün
+
+### Welle 8 — Test-Abdeckung ElektrikerService (Rechenkern)
+Die reinen Rechen-/Prüfungsfunktionen waren ungetestet.
+- [x] `calcOhm` / `calcLeistung` — Formel-Umstellungen
+- [x] `calcSpfall` — Spannungsfall %, ok-Flag, Querschnitt-Empfehlung
+- [x] `calcKabel` — Standard-Querschnitt ≥ berechnet
+- [x] `calcSicherung` — LS-Wahl ≥ 1.25·I, Querschnitt
+- [x] `calcReihe` — Reihe/Parallel + Teilwerte
+- [x] `neueFormelAufgabe` / `pruefeFormelAntwort` — Toleranz, NaN, Lösung 0
+- [x] `simValidate` — leer/FI-fehlt/vollständig
+- [x] 24 Vitest-Fälle (`ElektrikerBerechnung.test.ts`), alle grün
