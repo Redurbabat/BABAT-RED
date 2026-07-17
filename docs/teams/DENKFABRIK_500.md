@@ -26,6 +26,12 @@
 | 7 | Vitest für Markdown-Renderer + toggleCheckboxInText | 66–75 | ✅ |
 | 8 | Vitest für GraphInsights (Graph-Algorithmen) + graphLayouts | 76–83 | ✅ |
 | 9 | Mentor ausgebaut: Widerspruchs- & Chancen-Fragen (Feature + Tests) | 84–88 | ✅ |
+| 10 | Vitest für RED Memory (Privat-Leak-Wächter Tresor/Tagebuch + Suche) | 89–93 | ✅ |
+
+### Welle 10 — Details (Posten 89–93)
+Sicherheitskritischer Datenschutz-Test verankert (555 Tests): 89. Geheimwort nur in Tagebuch/Tresor → NIE gefunden (`gesamtDurchsucht` zählt sie nicht).
+90. dasselbe Wort in normaler Notiz → gefunden. 91. AND-Semantik (jedes Suchwort muss vorkommen).
+92. Typ-Zählung unabhängig vom aktiven Typ-Filter. 93. BM25-Ranking (relevantere Treffer vorn).
 
 ### Welle 9 — Details (Posten 84–88)
 Der AI Mentor zieht jetzt aus MEHR Analysen sokratische Fragen (Feature, 550 Tests):
