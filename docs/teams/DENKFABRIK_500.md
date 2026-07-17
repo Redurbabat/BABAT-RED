@@ -23,6 +23,15 @@
 | 4 | Vitest für Missing Knowledge + Mentor + Shadow | 37–46 | ✅ |
 | 5 | Vitest für Personal Wiki + Book Integration | 47–53 | ✅ |
 | 6 | Vitest für Universe: Metro + Museum + Realm | 54–65 | ✅ |
+| 7 | Vitest für Markdown-Renderer + toggleCheckboxInText | 66–75 | ✅ |
+
+### Welle 7 — Details (Posten 66–75)
+Komplexer, bisher untesteter Markdown-Renderer via `renderToStaticMarkup` abgesichert (540 Tests, ohne DOM-Bibliothek/JSX):
+66. Überschriften-Ebenen (##→h3). 67. Checkboxen als Inputs. 68. Pipe-Tabellen mit Kopf. 69. Callout-Blöcke.
+70. Wikilinks als Anker. 71. #tags + Inline (fett/kursiv/durchgestrichen). 72. Bilder per URL. 73. Checkbox umschalten.
+74. ungültiger Zeilenindex unverändert. 75. nur Zielzeile geändert.
+**Technik-Merke:** React-Komponenten sind ohne @testing-library testbar — `renderToStaticMarkup(createElement(...))`.
+Vitest-`include` matcht nur `*.test.ts` (nicht `.tsx`) → `createElement` statt JSX nutzen.
 
 ### Welle 6 — Details (Posten 54–65)
 Universe-Aggregatoren abgesichert (530 Tests): 54. Metro: 3 Linien mit Stationen.

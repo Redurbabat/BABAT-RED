@@ -1,0 +1,66 @@
+import { describe, it, expect } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Markdown, toggleCheckboxInText } from "./Markdown";
+
+/* Der eigene Mini-Markdown-Renderer ist komplex (Tabellen, Callouts,
+ * verschachtelte Listen, Inline-Formatierung), war aber ungetestet. Wir
+ * rendern statisch nach HTML und prüfen die Kern-Blöcke — ohne DOM-Bibliothek
+ * und ohne JSX (die Vitest-include-Regel matcht nur *.test.ts). */
+
+const html = (text: string) => renderToStaticMarkup(createElement(Markdown, { text }));
+
+describe("Markdown-Renderer", () => {
+  it("wandelt Überschriften in verschobene h-Ebenen (## → h3)", () => {
+    expect(html("## Titel")).toContain("<h3>Titel</h3>");
+    expect(html("# Gross")).toContain("<h2>Gross</h2>");
+  });
+
+  it("rendert Checkboxen als echte Inputs", () => {
+    const out = html("- [ ] offen\n- [x] erledigt");
+    expect(out).toContain('type="checkbox"');
+    expect((out.match(/type="checkbox"/g) || []).length).toBe(2);
+  });
+
+  it("rendert Pipe-Tabellen mit Kopfzeile", () => {
+    const out = html("| A | B |\n| --- | --- |\n| 1 | 2 |");
+    expect(out).toContain("<table");
+    expect(out).toContain("<th");
+    expect(out).toContain("<td");
+  });
+
+  it("rendert Callout-Blöcke", () => {
+    expect(html("> [!warn] Achtung\n> Passt auf")).toContain("md-callout");
+  });
+
+  it("rendert Wikilinks als anklickbare Anker", () => {
+    const out = html("Siehe [[Zielnotiz]] dazu.");
+    expect(out).toContain('class="wikilink"');
+    expect(out).toContain("Zielnotiz");
+  });
+
+  it("hebt #tags hervor und rendert Inline-Formatierung", () => {
+    expect(html("Ein #thema hier")).toContain("md-tag");
+    expect(html("**fett** und *kursiv* und ~~weg~~")).toMatch(/<strong>[\s\S]*<em>[\s\S]*<del>/);
+  });
+
+  it("rendert Bilder per URL (lazy, no-referrer)", () => {
+    const out = html("![Alt](https://example.com/bild.png)");
+    expect(out).toContain("<img");
+    expect(out).toContain("https://example.com/bild.png");
+  });
+});
+
+describe("toggleCheckboxInText", () => {
+  it("schaltet eine Checkbox-Zeile um", () => {
+    expect(toggleCheckboxInText("- [ ] Task", 0, true)).toBe("- [x] Task");
+    expect(toggleCheckboxInText("- [x] Task", 0, false)).toBe("- [ ] Task");
+  });
+  it("lässt den Text bei ungültigem Zeilenindex unverändert", () => {
+    expect(toggleCheckboxInText("- [ ] Task", 5, true)).toBe("- [ ] Task");
+  });
+  it("ändert nur die Zielzeile", () => {
+    const t = "Zeile 0\n- [ ] Zeile 1\n- [ ] Zeile 2";
+    expect(toggleCheckboxInText(t, 1, true)).toBe("Zeile 0\n- [x] Zeile 1\n- [ ] Zeile 2");
+  });
+});
