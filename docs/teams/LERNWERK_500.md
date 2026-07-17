@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 209 / 500**
+**Erledigt: 211 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -264,3 +264,7 @@ Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature verv
 ### Welle 33 — Test-Abdeckung LexisService + LexisReaderService
 - [x] LexisService (51) + LexisReaderService (17) = 68 Tests; 677 Learning-Tests grün
 - ⚠️ Fund (Fix-Welle): FSRS wirft bei Gut/Einfach zweimal am selben Tag (Invalid delta_t)
+
+### Welle 34 — Fix: FSRS-Crash bei Re-Rating am selben Tag
+- [x] `zuFsrsKarte` klemmt das rekonstruierte letzte Review auf ≤ heute (verhindert negatives delta_t)
+- [x] Behebt Crash bei „Gut/Einfach" zweimal am selben Tag (Recall UND Lexis) + 2 Regressionstests
