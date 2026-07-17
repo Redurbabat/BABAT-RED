@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
-import { CalendarDays, Clock3, MapPin, Pencil, Repeat2, Trash2 } from "lucide-react";
+import { useMemo, useState, type CSSProperties } from "react";
+import { ArrowDownUp, CalendarDays, Clock3, Layers, MapPin, Pencil, Repeat2, Trash2 } from "lucide-react";
 import type { DB, KalenderEvent } from "../../../../../database/schema";
 import type { Feiertag } from "../../services/KalenderService";
 import { fmtDate } from "../../../../../utils/date";
@@ -14,6 +14,39 @@ const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
 
 const CONNECTED_PREFIXES = ["geb_", "ziel_", "erin_", "kreditrate_", "abo_", "wdk_", "pruefung_", "hausaufgabe_", "arzt_"];
 
+type AgendaSort = "datum" | "kategorie";
+type AgendaGroup = "keine" | "tag" | "kategorie" | "monat";
+
+const SORT_KEY = "redOs.calendarAgendaSort";
+const GROUP_KEY = "redOs.calendarAgendaGroup";
+
+const SORT_OPTIONS: { id: AgendaSort; label: string }[] = [
+  { id: "datum", label: "Datum" },
+  { id: "kategorie", label: "Kategorie" },
+];
+const GROUP_OPTIONS: { id: AgendaGroup; label: string }[] = [
+  { id: "keine", label: "Keine" },
+  { id: "tag", label: "Tag" },
+  { id: "kategorie", label: "Kategorie" },
+  { id: "monat", label: "Monat" },
+];
+
+function readPref<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw && (allowed as readonly string[]).includes(raw) ? (raw as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+interface AgendaGroupBucket {
+  key: string;
+  label: string;
+  color: string;
+  events: KalenderEvent[];
+}
+
 interface AgendaViewProps {
   db: DB;
   upcoming: KalenderEvent[];
@@ -24,33 +57,129 @@ interface AgendaViewProps {
 }
 
 export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: AgendaViewProps) {
+  const [sort, setSort] = useState<AgendaSort>(() => readPref(SORT_KEY, ["datum", "kategorie"] as const, "datum"));
+  const [group, setGroup] = useState<AgendaGroup>(() => readPref(GROUP_KEY, ["keine", "tag", "kategorie", "monat"] as const, "keine"));
+
   const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#c9a76a";
   const categoryName = (id: string) => db.kategorien.find((category) => category.id === id)?.name || "Verbunden";
   const isConnected = (id: string) => CONNECTED_PREFIXES.some((prefix) => id.startsWith(prefix));
+
+  function chooseSort(next: AgendaSort) {
+    setSort(next);
+    try { localStorage.setItem(SORT_KEY, next); } catch { /* local preference only */ }
+  }
+  function chooseGroup(next: AgendaGroup) {
+    setGroup(next);
+    try { localStorage.setItem(GROUP_KEY, next); } catch { /* local preference only */ }
+  }
+
+  const buckets = useMemo<AgendaGroupBucket[]>(() => {
+    const byDate = (a: KalenderEvent, b: KalenderEvent) => `${a.date}${a.time || ""}`.localeCompare(`${b.date}${b.time || ""}`);
+    const sorted = [...upcoming].sort(
+      sort === "kategorie"
+        ? (a, b) => categoryName(a.catId).localeCompare(categoryName(b.catId)) || byDate(a, b)
+        : byDate,
+    );
+
+    if (group === "keine") {
+      return [{ key: "all", label: "", color: "", events: sorted }];
+    }
+
+    const groupKey = (event: KalenderEvent) =>
+      group === "tag" ? event.date : group === "monat" ? event.date.slice(0, 7) : event.catId;
+
+    const map = new Map<string, KalenderEvent[]>();
+    sorted.forEach((event) => {
+      const key = groupKey(event);
+      const list = map.get(key) ?? [];
+      list.push(event);
+      map.set(key, list);
+    });
+
+    const list: AgendaGroupBucket[] = [...map.entries()].map(([key, events]) => {
+      if (group === "tag") {
+        const label = new Date(`${key}T12:00:00`).toLocaleDateString("de-CH", { weekday: "long", day: "2-digit", month: "long" });
+        return { key, label, color: "", events };
+      }
+      if (group === "monat") {
+        const label = new Date(`${key}-01T12:00:00`).toLocaleDateString("de-CH", { month: "long", year: "numeric" });
+        return { key, label, color: "", events };
+      }
+      return { key, label: categoryName(key), color: categoryColor(key), events };
+    });
+
+    if (group === "kategorie") list.sort((a, b) => a.label.localeCompare(b.label));
+    else list.sort((a, b) => a.key.localeCompare(b.key));
+    return list;
+    // categoryName/categoryColor sind stabile Closures über db.kategorien.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [upcoming, sort, group, db.kategorien]);
+
+  function renderEvent(event: KalenderEvent) {
+    return (
+      <article key={`${event.id}-${event.date}`} style={{ "--event-color": categoryColor(event.catId) } as CSSProperties}>
+        <i />
+        <time dateTime={event.date}><strong>{event.date.slice(8, 10)}</strong><span>{new Date(`${event.date}T12:00:00`).toLocaleDateString("de-CH", { month: "short" })}</span></time>
+        <div className="calendar-agenda-copy">
+          <h3>{event.title}</h3>
+          <div>
+            {event.time && <span><Clock3 size={12} />{event.time}{event.endTime ? `–${event.endTime}` : ""}</span>}
+            {event.ort && <span><MapPin size={12} />{event.ort}</span>}
+            <span>{categoryName(event.catId)}</span>
+            {event.recur !== "none" && <span><Repeat2 size={12} />{RECUR_LABELS[event.recur]}</span>}
+          </div>
+        </div>
+        <div className="calendar-agenda-actions">
+          <button className="calendar-icon-action" onClick={() => onEdit(event)} aria-label={`${event.title} öffnen`} title="Termin öffnen"><Pencil size={14} /></button>
+          {!isConnected(event.id) && <button className="calendar-icon-action danger" onClick={() => onDelete(event.id)} aria-label={`${event.title} löschen`} title="Termin löschen"><Trash2 size={14} /></button>}
+        </div>
+      </article>
+    );
+  }
 
   return (
     <div className="calendar-agenda">
       <section className="calendar-agenda-section">
         <header><div><span>Nächste 365 Tage</span><h2>Anstehend</h2></div><strong>{upcoming.length}</strong></header>
+
+        <div className="calendar-agenda-controls" role="group" aria-label="Agenda sortieren und gruppieren">
+          <span className="calendar-agenda-control-label"><ArrowDownUp size={12} /> Sortieren</span>
+          {SORT_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              className={sort === option.id ? "calendar-agenda-chip active" : "calendar-agenda-chip"}
+              onClick={() => chooseSort(option.id)}
+              aria-pressed={sort === option.id}
+            >
+              {option.label}
+            </button>
+          ))}
+          <span className="calendar-agenda-control-divider" aria-hidden="true" />
+          <span className="calendar-agenda-control-label"><Layers size={12} /> Gruppieren</span>
+          {GROUP_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              className={group === option.id ? "calendar-agenda-chip active" : "calendar-agenda-chip"}
+              onClick={() => chooseGroup(option.id)}
+              aria-pressed={group === option.id}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
         <div className="calendar-agenda-list">
-          {upcoming.map((event) => (
-            <article key={`${event.id}-${event.date}`} style={{ "--event-color": categoryColor(event.catId) } as CSSProperties}>
-              <i />
-              <time dateTime={event.date}><strong>{event.date.slice(8, 10)}</strong><span>{new Date(`${event.date}T12:00:00`).toLocaleDateString("de-CH", { month: "short" })}</span></time>
-              <div className="calendar-agenda-copy">
-                <h3>{event.title}</h3>
-                <div>
-                  {event.time && <span><Clock3 size={12} />{event.time}{event.endTime ? `–${event.endTime}` : ""}</span>}
-                  {event.ort && <span><MapPin size={12} />{event.ort}</span>}
-                  <span>{categoryName(event.catId)}</span>
-                  {event.recur !== "none" && <span><Repeat2 size={12} />{RECUR_LABELS[event.recur]}</span>}
+          {buckets.map((bucket) => (
+            <div key={bucket.key} className="calendar-agenda-bucket">
+              {bucket.label && (
+                <div className="calendar-agenda-group-head" style={{ "--event-color": bucket.color || "#8fa5ae" } as CSSProperties}>
+                  {bucket.color && <i />}
+                  <span>{bucket.label}</span>
+                  <strong>{bucket.events.length}</strong>
                 </div>
-              </div>
-              <div className="calendar-agenda-actions">
-                <button className="calendar-icon-action" onClick={() => onEdit(event)} aria-label={`${event.title} öffnen`} title="Termin öffnen"><Pencil size={14} /></button>
-                {!isConnected(event.id) && <button className="calendar-icon-action danger" onClick={() => onDelete(event.id)} aria-label={`${event.title} löschen`} title="Termin löschen"><Trash2 size={14} /></button>}
-              </div>
-            </article>
+              )}
+              {bucket.events.map(renderEvent)}
+            </div>
           ))}
           {upcoming.length === 0 && holidays.length === 0 && <div className="calendar-empty-state">Keine anstehenden Termine.</div>}
         </div>

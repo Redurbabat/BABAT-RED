@@ -10,6 +10,7 @@ import {
   updateWunsch,
   updateZeugnis,
   addNote,
+  NOTEN_TYPEN,
   deleteNote,
   fachSchnitt,
   wunschText,
@@ -32,12 +33,13 @@ import { addErinnerung } from "../../../projects/erinnerungen/services/Erinnerun
 import { ladeIcsHerunter } from "../../../../utils/portabel";
 import { iso, fmtDate } from "../../../../utils/date";
 import type { Fach } from "../../../../database/schema";
+import { NotenTabelle } from "./NotenTabelle";
 
 interface SchuleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
 }
 
-type Mode = "faecher" | "stundenplan" | "hausaufgaben" | "todos" | "bericht" | "pruefungen";
+type Mode = "faecher" | "notentabelle" | "stundenplan" | "hausaufgaben" | "todos" | "bericht" | "pruefungen";
 
 const TAGE = ["Mo", "Di", "Mi", "Do", "Fr"];
 const STUNDEN = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -63,7 +65,7 @@ export function SchuleView({ showToast }: SchuleViewProps) {
         </div>
       </section>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {(["faecher", "stundenplan", "hausaufgaben", "todos", "bericht", "pruefungen"] as Mode[]).map((m) => (
+        {(["faecher", "notentabelle", "stundenplan", "hausaufgaben", "todos", "bericht", "pruefungen"] as Mode[]).map((m) => (
           <button
             key={m}
             onClick={() => {
@@ -72,13 +74,14 @@ export function SchuleView({ showToast }: SchuleViewProps) {
             }}
             style={{ fontWeight: mode === m ? 800 : 400 }}
           >
-            {m === "faecher" ? "🏆 Noten" : m === "stundenplan" ? "🕐 Stundenplan" : m === "hausaufgaben" ? "📚 Hausaufgaben" : m === "todos" ? "✅ To-Do" : m === "bericht" ? "📊 Bericht" : "✏️ Prüfungen"}
+            {m === "faecher" ? "🏆 Noten" : m === "notentabelle" ? "📋 Tabelle" : m === "stundenplan" ? "🕐 Stundenplan" : m === "hausaufgaben" ? "📚 Hausaufgaben" : m === "todos" ? "✅ To-Do" : m === "bericht" ? "📊 Bericht" : "✏️ Prüfungen"}
           </button>
         ))}
       </div>
 
       {mode === "faecher" && !f && <FaecherListe showToast={showToast} onOpen={setOpenFach} />}
       {mode === "faecher" && f && <FachDetail fach={f} showToast={showToast} onBack={() => setOpenFach(null)} />}
+      {mode === "notentabelle" && <NotenTabelle />}
       {mode === "stundenplan" && <Stundenplan showToast={showToast} />}
       {mode === "hausaufgaben" && <Hausaufgaben showToast={showToast} today={today} />}
       {mode === "todos" && <Todos showToast={showToast} />}
@@ -225,6 +228,7 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
   const [gewichtung, setGewichtung] = useState("1");
   const [titel, setTitel] = useState("");
   const [datum, setDatum] = useState(iso(new Date()));
+  const [typ, setTyp] = useState("");
   const [wunsch, setWunsch] = useState(fach.wunschnote || "");
   const [nextWeight, setNextWeight] = useState("1");
   const [zielText, setZielText] = useState(fach.zeugnisziel || "");
@@ -239,7 +243,7 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
       showToast("Bitte Note eingeben.");
       return;
     }
-    update(addNote(fach.id, v, parseFloat(gewichtung) || 1, titel, datum));
+    update(addNote(fach.id, v, parseFloat(gewichtung) || 1, titel, datum, typ));
     setWert("");
     setTitel("");
   }
@@ -274,6 +278,10 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
           <input type="number" step="0.1" placeholder="Note" aria-label="Note" value={wert} onChange={(e) => setWert(e.target.value)} style={{ width: 80 }} />
           <input type="number" step="0.1" placeholder="Gewichtung" aria-label="Gewichtung" value={gewichtung} onChange={(e) => setGewichtung(e.target.value)} style={{ width: 100 }} />
           <input placeholder="Titel" aria-label="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
+          <select value={typ} onChange={(e) => setTyp(e.target.value)} aria-label="Art der Note" style={{ width: "auto" }}>
+            <option value="">Art …</option>
+            {NOTEN_TYPEN.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
           <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} aria-label="Datum" />
           <button onClick={handleAddNote}>＋ Eintragen</button>
         </div>

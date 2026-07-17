@@ -726,3 +726,190 @@
   .calendar-app *::before,
   .calendar-app *::after { scroll-behavior: auto !important; }
 }
+
+/* ── Agenda: Sortieren & Gruppieren ─────────────────────────────── */
+.calendar-agenda-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--calendar-border);
+  background: rgba(13, 14, 15, 0.6);
+}
+.calendar-agenda-control-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 2px;
+  color: var(--calendar-muted);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.calendar-agenda-control-divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 4px;
+  background: var(--calendar-border);
+}
+.calendar-agenda-chip {
+  min-height: 27px !important;
+  padding: 3px 10px !important;
+  font-size: 10px !important;
+  opacity: 0.62;
+}
+.calendar-agenda-chip.active {
+  color: var(--calendar-gold-bright);
+  background: rgba(201, 167, 106, 0.11);
+  box-shadow: inset 0 0 0 1px rgba(201, 167, 106, 0.28);
+  opacity: 1;
+}
+.calendar-agenda-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px 6px;
+  color: #b9b5aa;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.calendar-agenda-group-head > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--event-color);
+}
+.calendar-agenda-group-head > strong {
+  margin-left: auto;
+  color: var(--calendar-gold);
+  font: 500 13px Georgia, serif;
+}
+
+/* ── Board-Ansicht (Kanban je Kategorie) ────────────────────────── */
+.calendar-board {
+  min-width: 0;
+  border: 1px solid var(--calendar-border);
+  border-radius: 8px;
+  background: rgba(11, 12, 13, 0.82);
+}
+.calendar-board-scroll {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.calendar-board-column {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 250px;
+  max-width: 250px;
+  border: 1px solid var(--calendar-border);
+  border-radius: 8px;
+  background: var(--calendar-panel-soft);
+}
+.calendar-board-column-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--calendar-border);
+}
+.calendar-board-column-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--calendar-ivory);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendar-board-column-title > i {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--category-color);
+}
+.calendar-board-column-count {
+  margin-left: auto;
+  color: var(--calendar-gold);
+  font: 500 13px Georgia, serif;
+}
+.calendar-board-add {
+  width: 24px;
+  height: 24px;
+  min-height: 24px !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.calendar-board-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  max-height: 62vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.calendar-board-card {
+  display: block;
+  min-height: auto !important;
+  padding: 9px 10px !important;
+  border-left: 3px solid var(--event-color) !important;
+  text-align: left;
+  cursor: pointer;
+}
+.calendar-board-card > strong {
+  display: block;
+  overflow: hidden;
+  color: var(--calendar-ivory);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendar-board-card-date {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--calendar-gold);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.calendar-board-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 5px;
+  color: var(--calendar-muted);
+}
+.calendar-board-card-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9px;
+}
+.calendar-board-empty {
+  margin: 4px 2px;
+  color: #5f6464;
+  font-size: 10px;
+  font-style: italic;
+}
+
+@media (max-width: 760px) {
+  .calendar-board-column { flex-basis: 78vw; max-width: 78vw; }
+  .calendar-agenda-controls { padding-inline: 10px; }
+}

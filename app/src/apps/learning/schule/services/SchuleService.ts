@@ -69,13 +69,16 @@ export function updateZeugnis(fachId: string, zeugnisziel: string, zeugnisAnzahl
   };
 }
 
-export function addNote(fachId: string, wert: number, gewichtung: number, titel: string, datum: string) {
+export function addNote(fachId: string, wert: number, gewichtung: number, titel: string, datum: string, typ = "") {
   return (db: DB) => {
     const f = db.faecher.find((x) => x.id === fachId);
     if (!f) return;
-    f.noten.push({ id: uid(), wert, gewichtung, titel, datum });
+    f.noten.push({ id: uid(), wert, gewichtung, titel, datum, ...(typ ? { typ } : {}) });
   };
 }
+
+/** Notion-Select-Optionen für die Noten-Art (Prüfung/Test/…) — zentrale Quelle. */
+export const NOTEN_TYPEN = ["Prüfung", "Test", "mündlich", "Projekt", "Hausaufgabe", "Sonstiges"];
 
 export function deleteNote(fachId: string, noteId: string) {
   return (db: DB) => {

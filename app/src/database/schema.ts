@@ -1560,6 +1560,7 @@ export interface NoteEintrag {
   titel: string;
   datum: string;
   dispensiert?: boolean;
+  typ?: string; // Notion-Select-Eigenschaft: Prüfung/Test/mündlich/Projekt/… (optional, additiv)
 }
 
 export interface Fach {
