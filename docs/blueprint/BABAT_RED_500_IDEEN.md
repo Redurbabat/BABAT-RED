@@ -95,7 +95,7 @@
 80. 🏗 Audio-first-Modus: Karte spricht automatisch beim Aufdecken (Toggle) ✅ TL-W10
 81. ⚡ Diktat: Groß/Klein-Fehler nur als Hinweis, nicht als Fehler werten ✅ TL-W10 · W25
 82. ⚡ Satz-Puzzle: Timer-Modus optional (Gamification) ✅ TL-W11
-83. 🏗 Schwierigkeits-Mix: 70 % fällig, 20 % schwach, 10 % Zufall (konfigurierbar)
+83. 🏗 Schwierigkeits-Mix: 70 % fällig, 20 % schwach, 10 % Zufall (konfigurierbar) ✅ W2-500
 84. ⚡ Hör-Quiz: Wiedergabe-Tempo-Chip (0.75×/1×) je Frage ✅ TL-W10 · W25
 85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema ✅ TL-W11
 86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein) ✅ W1-500
@@ -266,10 +266,10 @@
 239. ⚡ Galerie: Bilder = Notiz-Cover? (nur URL-basiert)
 240. 🔮 Anatomy: Körpersysteme mit Health-Daten verknüpfen (Puls → Herz pulsiert)
 241. ⚡ Singularity: Warnhinweis was es ist (Erklär-Karte) ✅ TQ-W2
-242. 🏗 Welten-Hub-Karte: alle Welten mit Vorschau-Kachel + „Was zeigt mir das?"
+242. 🏗 Welten-Hub-Karte: alle Welten mit Vorschau-Kachel + „Was zeigt mir das?" ✅ W2-500
 243. ⚡ Reduced-Motion respektieren in ALLEN Welten (Audit) ✅ TQ-W2 (Metro war die Lücke — jetzt statisch bei reduced-motion)
 244. ⚡ FPS-Schutz: Auto-Downgrade bei <30 fps (redPerformance anbinden) ✅ W1-500
-245. 🏗 Universum: Kantenstärke = Beziehungsstärke (MemoryRank-Gewicht)
+245. 🏗 Universum: Kantenstärke = Beziehungsstärke (MemoryRank-Gewicht) ✅ W2-500
 246. ⚡ Doppelklick = Fokus + Öffnen in einem ✅ TQ-W2 · W20
 247. ⚡ Suche im Universum: Treffer-Liste seitlich statt nur Flug ✅ TQ-W2
 248. 🏗 „Meine Woche"-Kamera-Tour (auto-Flug über 7-Tage-Knoten)
@@ -396,7 +396,7 @@
 359. 🏗 Season-System: Quartals-„Season" mit Abschlussbericht ✅ TA-W16 (Quartals-Season + Bericht als Notiz)
 360. ⚡ Erfolge: fast-erreicht-Sektion („noch 2 bis …") ✅ W12
 361. ⚡ Missionen: tägliche Auswahl 3 aus 6 (Wahlfreiheit) ✅ TA-W16 (⭐ Tagesfokus 3 aus 6 — Einsammeln bleibt frei)
-362. 🏗 Arena: neue Minispiele (Zahlen-Blitz, Wort-Sprint) — 2 kleine
+362. 🏗 Arena: neue Minispiele (Zahlen-Blitz, Wort-Sprint) — 2 kleine ✅ W2-500
 363. ⚡ LifeScore: Erklär-Karte „so setzt er sich zusammen" ✅ W12
 364. ⚡ Challenge: Team-Modus lokal (2 Namen, gemeinsamer Kalender)
 365. 🏗 Belohnungs-Regal: selbst definierte Belohnungen für XP einlösen ✅ TA-W16 (XP-Guthaben, Level bleibt)
@@ -427,14 +427,14 @@
 388. ⚡ System-Prompt-Vorschau je Agent (was weiß er über mich?) ✅ W15
 389. 🏗 Council: 2-Runden-Debatte (These→Kritik→Synthese) als Vorlage
 390. ⚡ KI-Antworten als „Entwurf" markiert bis Nutzer übernimmt (Notiz-Flows) ✅ W1-500
-391. 🏗 Batch-Karten-Generator: Notiz → 10 Karten-VORSCHLÄGE mit Einzel-Übernahme
+391. 🏗 Batch-Karten-Generator: Notiz → 10 Karten-VORSCHLÄGE mit Einzel-Übernahme ✅ W2-500
 392. ⚡ Stopp-Knopf beim Streaming prominent ✅ W1-500
 393. ⚡ Fehler-Antworten (API down) mit Retry-Knopf ✅ TC-W4
 394. 🏗 Lexis-KI: Satz-Korrektur-Modus mit Diff-Anzeige (rot/grün)
 395. ⚡ Trust-Ledger: letzte 10 Läufe als Mini-Log im Panel ✅prüfen
 396. 🔮 Lokales Embedding-Modell (transformers.js) — Dependency-Entscheid
 397. ⚡ „Privates gesendet?"-Selbsttest-Knopf (Datenpaket-Simulation) ✅ TC-W9
-398. 🏗 Wochen-KI-Report opt-in: 1 Absatz aus Wochenfilm-Daten
+398. 🏗 Wochen-KI-Report opt-in: 1 Absatz aus Wochenfilm-Daten ✅ W2-500
 399. ⚡ Agenten-Avatare (Emoji-Wahl) im Chat konsistent ✅ W36 · TC-W8
 400. ⚡ KI-Einstellungen: Verbindungstest mit Latenz-Anzeige ✅prüfen
 
@@ -450,7 +450,7 @@
 409. 🏗 Mehr-Dateien-Refactor-Plan (Liste der Edits vor Anwenden, je File Haken)
 410. ⚡ Sidecar-Status-Widget (grün/rot je konfiguriertem Dienst)
 411. ⚡ Sidecar-Logs: Filter nach Dienst ✅ TC-W8
-412. 🏗 Crawl→Reader-Brücke: gecrawlten Artikel direkt als Lesetext speichern
+412. 🏗 Crawl→Reader-Brücke: gecrawlten Artikel direkt als Lesetext speichern ✅ W2-500
 413. ⚡ Whisper: Sprachwahl-Feld (ku/de/tr) im Audio-Panel ✅ TC-W8
 414. 🏗 OpenHands-Worker: Test-Ergebnis-Parser (rot/grün je Test hübsch)
 415. ⚡ RED Git: Branch-Namens-Vorschlag aus Ziel-Text ✅ TC-W9
