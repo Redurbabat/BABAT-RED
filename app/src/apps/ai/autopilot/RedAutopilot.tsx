@@ -132,9 +132,26 @@ function DenktMitSektion({ showToast, onNavigate }: { showToast: (m: string) => 
     showToast(`🤖 ${v.titel} — übernommen.`);
   };
 
+  // „alles automatische machen": nur die sicheren Tag-Vorschläge auf einen Klick,
+  // in EINEM update-Schritt (idempotent, additiv — kein Termin/kein Löschen).
+  const sichere = vorschlaege.filter((v) => v.typ === "tag" && v.aktion);
+  const alleSicherenUebernehmen = () => {
+    if (!sichere.length) return;
+    update((d) => { for (const v of sichere) v.aktion?.(d); });
+    showToast(`🤖 ${sichere.length} sichere Vorschläge übernommen.`);
+  };
+
   return (
     <>
-      <h3 className="wow-section-title" style={{ marginTop: 28 }}>🤖 RED denkt mit · {vorschlaege.length}</h3>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 28, flexWrap: "wrap" }}>
+        <h3 className="wow-section-title" style={{ margin: 0 }}>🤖 RED denkt mit · {vorschlaege.length}</h3>
+        {sichere.length > 0 && (
+          <button className="wow-btn primary" onClick={alleSicherenUebernehmen}
+            title="Alle sicheren Tag-Vorschläge auf einmal übernehmen">
+            ✓ {sichere.length} sichere übernehmen
+          </button>
+        )}
+      </div>
       {!vorschlaege.length ? (
         <p style={{ color: "var(--wow-muted)" }}>
           Keine offenen Punkte — RED findet gerade nichts zum Vorschlagen. Notizen mit Tags,
