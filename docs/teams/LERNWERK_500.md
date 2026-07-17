@@ -13,12 +13,37 @@
 
 ## Fortschritt
 
-**Erledigt: 231 / 500**
+**Erledigt: 231 / 500** (37 Wellen, alle committet + gepusht, jede tsc/oxlint/vitest grün)
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
 > vorbestehenden flaky AI-Timing-Test (`KiChatIntegration.test.ts`, isoliert grün) —
 > nicht im Learning-Revier.
+
+### Zusammenfassung nach Kategorie (Stand W37)
+
+- **Analyse-Engines (getestet):** NotenAnalyse (Gesamtschnitt/Verteilung/Trend-Prognose/
+  Was-wäre-wenn/Risiko/Monats-Verlauf), Aufgaben-Ansicht (Hausaufgaben/Prüfungen),
+  Recall-Analytik (Workload/Mastery/Retention/Vergessenskurve/Pensum), Stundenplan-Helfer,
+  Absenzen-Auswertung.
+- **Notion-DB-Ansichten (UI):** Hausaufgaben-Tabelle (sortier-/filter-/gruppierbar, CSV+ICS),
+  Prüfungen-Board (Kanban+Countdown+Wochenlast), Fächer-Tabelle, Reife-Filter für Karten,
+  Recall-Analytics-Panel (Recharts), Noten-Analyse-Karte (Recharts), Stundenplan-Übersicht,
+  Mock-Exam-Verlauf.
+- **Lernen/Prüfung vertieft:** Formeltrainer +18 Themen (getestet), Anki-TXT-Export für Karten,
+  Lese-Verlauf im Reader, Lernpensum-Empfehlung.
+- **Barrierefreiheit:** aria-sort + Tastatur für 3 Sort-Tabellen, aria-labels an mehrdeutigen Buttons.
+- **Bugfixes:** SchaltSim `blitzBest`-Projektion, `addKartenAusVorschlaegen` Dedup,
+  **FSRS-Crash bei Re-Rating am selben Tag** (Recall + Lexis).
+- **Vitest-Abdeckung:** ~50 Service-/Daten-Dateien getestet (~770 Learning-Tests, 46 Dateien),
+  darunter Schule, Elektriker (Rechnen + Mutatoren), Exam, Path, Recall/FSRS, alle Lexis-Services,
+  Flashcards, Lernen, Challenges, Tutor, Puzzle, SchaltSim(Engine+State), Arena, Werkstatt,
+  Konjugation u.v.m.
+
+### Offen (gleiche Kadenz fortsetzbar)
+Weitere Feature-Politur (Wordgalaxy/Lexisgraph-Visuals, Tutor-Overview, mehr Notion-Views),
+verifizierbare Lerninhalte, Komponenten-Render-Tests (bräuchten @testing-library/react = neue Dep).
+Nicht sinnvoll unit-testbar: AudioService/RecordingService (Browser-Audio), Etymologie/LernstoffService (fetch/KI).
 
 ---
 
