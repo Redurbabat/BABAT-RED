@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Columns3,
   Download,
+  GanttChart,
   LayoutDashboard,
   Link2,
   ListTodo,
@@ -55,6 +56,7 @@ const VIEW_ICONS: Record<ViewMode, CalendarIcon> = {
   jahr: CalendarRange,
   agenda: ListTodo,
   board: SquareKanban,
+  timeline: GanttChart,
   statistik: BarChart3,
 };
 
@@ -94,11 +96,11 @@ export function KalenderToolbar({
     <div className="calendar-toolbar">
       <div className="calendar-toolbar-primary">
         <div className="calendar-period-controls">
-          {view !== "cockpit" && view !== "agenda" && view !== "board" && (
+          {view !== "cockpit" && view !== "agenda" && view !== "board" && view !== "timeline" && (
             <button className="calendar-icon-action" onClick={() => onNavigate(-1)} aria-label="Vorheriger Zeitraum" title="Vorheriger Zeitraum"><ChevronLeft size={16} /></button>
           )}
           <button onClick={onToday}>Heute</button>
-          {view !== "cockpit" && view !== "agenda" && view !== "board" && (
+          {view !== "cockpit" && view !== "agenda" && view !== "board" && view !== "timeline" && (
             <button className="calendar-icon-action" onClick={() => onNavigate(1)} aria-label="Nächster Zeitraum" title="Nächster Zeitraum"><ChevronRight size={16} /></button>
           )}
           <strong>{headerLabel}</strong>

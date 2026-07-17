@@ -1,4 +1,4 @@
-export type ViewMode = "cockpit" | "tag" | "woche" | "monat" | "jahr" | "agenda" | "board" | "statistik";
+export type ViewMode = "cockpit" | "tag" | "woche" | "monat" | "jahr" | "agenda" | "board" | "timeline" | "statistik";
 
 export const VIEW_LABELS: Record<ViewMode, string> = {
   cockpit: "Cockpit",
@@ -8,5 +8,6 @@ export const VIEW_LABELS: Record<ViewMode, string> = {
   jahr: "Jahr",
   agenda: "Agenda",
   board: "Board",
+  timeline: "Timeline",
   statistik: "Statistik",
 };
