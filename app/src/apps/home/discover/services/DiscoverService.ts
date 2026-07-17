@@ -4,6 +4,7 @@ import { anstehendePruefungen, noteSechsFortschritt } from "../../../learning/le
 import { fsrsFaellige } from "../../../learning/recall/services/FsrsService";
 import { heutePlan } from "../../../learning/lexis/services/LexisService";
 import { berechneGami } from "../../../learning/lernen/services/GamificationService";
+import { baueUebersicht } from "../../../projects/inventar/services/InventarService";
 import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import type { TabId } from "../../../../app/redOsSpaces";
 
@@ -26,9 +27,32 @@ export interface Entdeckung {
   prio: number; // kleiner = wichtiger
 }
 
+/** Lokales Folge-Datum (YYYY-MM-DD → +1 Tag) ohne UTC-Drift — Muster utils/date.iso(). */
+function plusTag(isoDatum: string): string {
+  const [y, m, d] = isoDatum.split("-").map(Number);
+  return iso(new Date(y, m - 1, d + 1));
+}
+
 export function baueEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] {
   const out: Entdeckung[] = [];
   const karten = db.flashcards || [];
+
+  // Termine heute (nicht erledigt) — höchste Alltags-Priorität
+  const kalender = db.kalender || [];
+  const heuteTermine = kalender.filter((e) => e.date === heute && !e.erledigt);
+  if (heuteTermine.length) {
+    const erst = [...heuteTermine].sort((a, b) => (a.time || "99").localeCompare(b.time || "99"))[0];
+    out.push({ typ: "faellig", icon: "📅", titel: `${heuteTermine.length} Termin${heuteTermine.length === 1 ? "" : "e"} heute`,
+      detail: `${erst.time ? `${erst.time} · ` : ""}${erst.title}${heuteTermine.length > 1 ? ` (+${heuteTermine.length - 1})` : ""}`,
+      zielTab: "kalender", prio: 0 });
+  }
+  // Termine morgen — Vorbereitungs-Hinweis
+  const morgen = plusTag(heute);
+  const morgenTermine = kalender.filter((e) => e.date === morgen && !e.erledigt);
+  if (morgenTermine.length) {
+    out.push({ typ: "faellig", icon: "🗓", titel: `${morgenTermine.length} Termin${morgenTermine.length === 1 ? "" : "e"} morgen`,
+      detail: morgenTermine.map((e) => e.title).slice(0, 3).join(" · "), zielTab: "kalender", prio: 4 });
+  }
 
   // Nahe Prüfung
   const pr = anstehendePruefungen(db, heute)[0];
@@ -63,6 +87,13 @@ export function baueEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] 
   const notizen = leseRedOs(db).notizen || [];
   const lose = notizen.filter((n) => !n.vorlage && !/\[\[.+?\]\]/.test(n.inhalt)).length;
   if (lose >= 3) out.push({ typ: "luecke", icon: "🕸", titel: `${lose} Notizen ohne Verknüpfung`, detail: "Verbinde sie im Brain zu einem Netz", zielTab: "wissen", prio: 7 });
+
+  // Inventar: Garantie läuft bald ab (≤60 Tage) — nutzt die bestehende InventarService-Logik.
+  const garantie = baueUebersicht(db, new Date(`${heute}T00:00:00`)).garantieWarnungen;
+  if (garantie.length) {
+    out.push({ typ: "faellig", icon: "🛡", titel: `Garantie läuft bald ab: ${garantie.length} Gerät${garantie.length === 1 ? "" : "e"}`,
+      detail: garantie.map((g) => `${g.name} (bis ${g.garantieBis})`).slice(0, 2).join(" · "), zielTab: "inventar", prio: 6 });
+  }
 
   // Statistik: Streak/Level
   const gami = berechneGami(db);
