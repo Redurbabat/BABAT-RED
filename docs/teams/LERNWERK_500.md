@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 84 / 500**
+**Erledigt: 90 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -141,3 +141,12 @@ Lexis-Modul war ganz ohne Tests.
 - [x] `leseWoche` — ISO-KW (Mo/So gleiche Woche, KW1-Grenze)
 - [x] `verbucheGelesen` / `gelesenDieseWoche` — Wortzählung/Akkumulation
 - [x] 20 Vitest-Fälle (2 Dateien), alle grün
+
+### Welle 11 — Tests: ExamService + PathService
+Prüfungs-Bewertung und Tages-Session-Ableitung waren ungetestet.
+- [x] `evaluateExamAnswer` — Term-Deckung, Labels, fehlende Begriffe, leer
+- [x] `summarizeExam` — Durchschnitt, bestanden-Schwelle, Labels
+- [x] `buildExamBlueprint` — Fragen aus Karten, Fokus, Limit
+- [x] `pathStatus` — Schritte/Anzahl-Summe
+- [x] `baueTagesplan` — Recall-Schritt aus fälligen Karten, Prio-Sortierung
+- [x] 13 Vitest-Fälle (2 Dateien), alle grün
