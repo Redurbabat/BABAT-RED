@@ -50,6 +50,7 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
 
   const [fachFilter, setFachFilter] = useState("");
   const [tagFilter, setTagFilter] = useState("");
+  const [reifeFilter, setReifeFilter] = useState<KartenReifeStatus | "">("");
   const [suche, setSuche] = useState("");
   const [sortFeld, setSortFeld] = useState<SortFeld>("faellig");
   const [sortRichtung, setSortRichtung] = useState<SortRichtung>("asc");
@@ -93,6 +94,7 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
     let r = alleZeilen;
     if (fachFilter) r = r.filter((z) => (fachFilter === "__ohne" ? !z.fachId : z.fachId === fachFilter));
     if (tagFilter) r = r.filter((z) => z.tags.includes(tagFilter));
+    if (reifeFilter) r = r.filter((z) => z.status === reifeFilter);
     if (q) r = r.filter((z) => z.front.toLowerCase().includes(q) || z.back.toLowerCase().includes(q));
     const richtung = sortRichtung === "asc" ? 1 : -1;
     const faelligKey = (z: Zeile) => z.faellig || "9999-12-31"; // ungeplante ans Ende
@@ -108,7 +110,7 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
       }
       return v * richtung;
     });
-  }, [alleZeilen, fachFilter, tagFilter, suche, sortFeld, sortRichtung]);
+  }, [alleZeilen, fachFilter, tagFilter, reifeFilter, suche, sortFeld, sortRichtung]);
 
   const faelligAnzahl = useMemo(
     () => gefiltert.filter((z) => z.faellig && z.faellig <= heute).length,
@@ -270,6 +272,12 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
             {alleTags.map((t) => <option key={t} value={t}>#{t}</option>)}
           </select>
         )}
+        <select value={reifeFilter} onChange={(e) => setReifeFilter(e.target.value as KartenReifeStatus | "")} aria-label="Nach Reife filtern" style={{ width: "auto" }}>
+          <option value="">Alle Reifegrade</option>
+          {(["neu", "lernen", "reif", "gemeistert"] as KartenReifeStatus[]).map((s) => (
+            <option key={s} value={s}>{STATUS_META[s].label}</option>
+          ))}
+        </select>
         <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔎 Vorder-/Rückseite durchsuchen" aria-label="Karten durchsuchen" style={{ width: "auto", flex: "1 1 160px", minWidth: 140 }} />
         <div style={{ display: "flex", gap: 4 }} role="group" aria-label="Gruppierung">
           <button className={gruppierung === "keine" ? "" : "ghost"} aria-pressed={gruppierung === "keine"} onClick={() => setGruppierung("keine")} title="Keine Gruppierung">▤ Liste</button>
