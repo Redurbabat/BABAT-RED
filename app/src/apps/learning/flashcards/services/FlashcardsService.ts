@@ -82,6 +82,16 @@ export function kartenStatus(k: Flashcard): KartenReifeStatus {
   return reifeTage(k) >= 21 ? "reif" : "lernen";
 }
 
+/** Anzeige-Meta je Reife-Status (Label + Palette-Farbe): EINE Quelle für
+ * Tabelle/Galerie/Board — Gold-Graphit (Stahl · Gold · Brass · Grün),
+ * kein Neon. Rein Darstellung, keine Logik. */
+export const KARTEN_STATUS_META: Record<KartenReifeStatus, { label: string; farbe: string }> = {
+  neu: { label: "Neu", farbe: "#8fa5ae" },
+  lernen: { label: "Am Lernen", farbe: "#c9a76a" },
+  reif: { label: "Reif", farbe: "#8d6c3c" },
+  gemeistert: { label: "Gemeistert", farbe: "#3fb950" },
+};
+
 /* ---------- 🃏 Anki-TXT-Import (500er #189) ----------
  * Gleicher Weg wie der Lexis-Import (LX-075): Anki → Exportieren →
  * „Notizen im Klartext (.txt)". Duplikatsicher über die Vorderseite. */

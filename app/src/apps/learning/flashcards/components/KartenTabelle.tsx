@@ -5,7 +5,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { fmtDate, iso } from "../../../../utils/date";
 import { ladeCsvHerunter } from "../../../../utils/portabel";
 import type { KartenReifeStatus } from "../services/FlashcardsService";
-import { kartenFaellig, kartenStatus, reifeTage } from "../services/FlashcardsService";
+import { KARTEN_STATUS_META as STATUS_META, kartenFaellig, kartenStatus, reifeTage } from "../services/FlashcardsService";
 
 /* ============================================================
  * 📋 Karten-Tabelle (Notion-artige Datenbank-Ansicht):
@@ -18,15 +18,6 @@ import { kartenFaellig, kartenStatus, reifeTage } from "../services/FlashcardsSe
 
 const GOLD = "#c9a76a";
 const STAHL = "#8fa5ae";
-const BRASS = "#8d6c3c";
-const GRUEN = "#3fb950";
-
-const STATUS_META: Record<KartenReifeStatus, { label: string; farbe: string }> = {
-  neu: { label: "Neu", farbe: STAHL },
-  lernen: { label: "Am Lernen", farbe: GOLD },
-  reif: { label: "Reif", farbe: BRASS },
-  gemeistert: { label: "Gemeistert", farbe: GRUEN },
-};
 
 type SortFeld = "fach" | "front" | "back" | "tags" | "reife" | "faellig";
 type SortRichtung = "asc" | "desc";
