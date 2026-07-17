@@ -33,6 +33,12 @@
 | 14 | Vitest für RED Nexus (Consent-Guard) + Notiz-Versionen | 130–137 | ✅ |
 | 15 | Vitest für Wissen-Export (Auto-MOC) + Denkpartner-Helfer | 138–143 | ✅ |
 | 16 | Vitest für Universe Digital-Twin + Graph-Workspaces | 144–150 | ✅ |
+| 17 | Vitest für Graph-Pflege (Wartungs-Agent) + Notiz-Besuche | 151–158 | ✅ |
+
+### Welle 17 — Details (Posten 151–158)
+Wartungs-Agent + Heatmap abgesichert (616 Tests): 151. ungelinkte Erwähnungen. 152. meistverlinkte Notizen (grad).
+153. Dashboard-Zahlen. 154. Link-Vorschlag annehmen schreibt [[Link]]. 155. Abgelehntes kommt nie wieder.
+156. Besuche hochzählen. 157. leere IDs ignoriert. 158. maxBesuch für Normierung.
 
 ### Welle 16 — Details (Posten 144–150)
 Digital-Twin-Objekte + Graph-Workspaces abgesichert (608 Tests): 144. Twin startet leer + deterministische Objekt-Position.
