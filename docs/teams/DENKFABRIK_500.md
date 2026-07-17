@@ -32,6 +32,12 @@
 | 13 | Vitest für Cognitive Twin (Flaggschiff) + Personal Manual | 120–129 | ✅ |
 | 14 | Vitest für RED Nexus (Consent-Guard) + Notiz-Versionen | 130–137 | ✅ |
 | 15 | Vitest für Wissen-Export (Auto-MOC) + Denkpartner-Helfer | 138–143 | ✅ |
+| 16 | Vitest für Universe Digital-Twin + Graph-Workspaces | 144–150 | ✅ |
+
+### Welle 16 — Details (Posten 144–150)
+Digital-Twin-Objekte + Graph-Workspaces abgesichert (608 Tests): 144. Twin startet leer + deterministische Objekt-Position.
+145. mehrere Objekte unterschiedlich gestreut. 146. Info/Verknüpfung/Löschen. 147. Workspaces leer. 148. speichern (id+createdAt) + laden.
+149. Cap 6 (neueste vorne). 150. Löschen per id.
 
 ### Welle 15 — Details (Posten 138–143)
 Export & Denkpartner-Logik abgesichert (601 Tests): 138. mocKandidaten (≥3 Notizen, keine bestehende MOC).
