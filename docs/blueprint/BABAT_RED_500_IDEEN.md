@@ -104,10 +104,10 @@
 89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout" 🔮 bleibt (Kombi-Tages-Workout = groessere Orchestrierung)
 90. ⚡ Lernrichtungs-Chip direkt im Training (ku→de/de→ku Wechsel) ✅ W4
 91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix ✅ TL-W10 · W21
-92. 🏗 Eingabe-Trainer für Zahlen (hört Zahl, tippt Ziffern)
+92. 🏗 Eingabe-Trainer für Zahlen (hört Zahl, tippt Ziffern) ✅ W3-500
 93. ⚡ Pausen-Hinweis nach 20 min („Kurz strecken 🧘") ✅ W4
 94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar) ✅ TL-W10 · W25
-95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in)
+95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in) ✅ W3-500
 96. ⚡ Trainings-Verlauf: letzte 10 Sessions als Mini-Liste (Quote je Session) ✅ TL-W11
 97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar)
 98. 🔮 Live-Transkription beim Sprechtrainer vergleichen (Whisper-Sidecar)
@@ -260,7 +260,7 @@
 233. 🏗 Cluster-Beschriftung (Hub-Namen im Raum schweben) ✅ existiert (Hub-Labels + KNOTEN/AKTIVITÄT werden gezeichnet)
 234. ⚡ Realm: Minimap-Ecke ✅ W1-500
 235. ⚡ Realm: Tag/Nacht manuell übersteuern ✅ TQ-W6 (🕐/☀️/🌙-Chips, gemerkt)
-236. 🏗 Realm: NPC-Sprechblasen aus echten Daten (nächste Prüfung als „Aushang")
+236. 🏗 Realm: NPC-Sprechblasen aus echten Daten (nächste Prüfung als „Aushang") ✅ W3-500
 237. ⚡ Metro: Linien nach Domänen-Farben ✅ TQ-W2 (Akzent aus spaceRegistry, EINE Farbquelle)
 238. 🏗 Earth/Ocean/City: Datenpunkte verlinken (Orte aus Atlas echt anfliegen)
 239. ⚡ Galerie: Bilder = Notiz-Cover? (nur URL-basiert)
@@ -272,7 +272,7 @@
 245. 🏗 Universum: Kantenstärke = Beziehungsstärke (MemoryRank-Gewicht) ✅ W2-500
 246. ⚡ Doppelklick = Fokus + Öffnen in einem ✅ TQ-W2 · W20
 247. ⚡ Suche im Universum: Treffer-Liste seitlich statt nur Flug ✅ TQ-W2
-248. 🏗 „Meine Woche"-Kamera-Tour (auto-Flug über 7-Tage-Knoten)
+248. 🏗 „Meine Woche"-Kamera-Tour (auto-Flug über 7-Tage-Knoten) ✅ W3-500
 249. 🔮 VR-Ansicht (WebXR) — Future, erst bei echtem Bedarf
 250. ⚡ Welten merken letzten Stil/Palette pro Welt (heute global) ✅ TQ-W6 (Palette je Welt in redOs.graphPaletteJeStil)
 
@@ -422,10 +422,10 @@
 383. ⚡ Chat-Export als Markdown ✅ W15
 384. 🏗 Auto-Titel für Chats (erste Frage kürzen) ✅ TC-W4
 385. ⚡ Reber: „Erkläre langsamer"-Schnellchips im Chat ✅ W36 · TC-W4
-386. 🏗 Wissens-Q&A: Antwort MIT Quellen-Notiz-Links (RAG zeigt Fundstellen)
+386. 🏗 Wissens-Q&A: Antwort MIT Quellen-Notiz-Links (RAG zeigt Fundstellen) ✅ W3-500
 387. ⚡ Modell-Wechsler im Chat-Kopf (kiConfig existiert → sichtbar) ✅ W15
 388. ⚡ System-Prompt-Vorschau je Agent (was weiß er über mich?) ✅ W15
-389. 🏗 Council: 2-Runden-Debatte (These→Kritik→Synthese) als Vorlage
+389. 🏗 Council: 2-Runden-Debatte (These→Kritik→Synthese) als Vorlage ✅ W3-500
 390. ⚡ KI-Antworten als „Entwurf" markiert bis Nutzer übernimmt (Notiz-Flows) ✅ W1-500
 391. 🏗 Batch-Karten-Generator: Notiz → 10 Karten-VORSCHLÄGE mit Einzel-Übernahme ✅ W2-500
 392. ⚡ Stopp-Knopf beim Streaming prominent ✅ W1-500
@@ -522,7 +522,7 @@
 ## T · Design, Wow & Personalisierung (476–500)
 476. ⚡ Themen-Vorschau live beim Hover über Presets ✅ TQ-W4 (Palette: Hover/Fokus = Vorschau, Klick speichert)
 477. ⚡ Eigene Akzentfarbe per Farbwähler (eine Variable) ✅ W18
-478. 🏗 Saisonale Presets (Newroz-Theme im März, dezent)
+478. 🏗 Saisonale Presets (Newroz-Theme im März, dezent) ✅ W3-500
 479. ⚡ Karten-Ecken/Radius global einstellbar ✅ (ecken existiert — Feinstufen)
 480. ⚡ Schriftgrößen-Stufe global (90/100/110 %) ✅ W18
 481. 🏗 Hintergrund-Playlist: mehrere eigene BGs rotierend (spaceMedia erweitert)
