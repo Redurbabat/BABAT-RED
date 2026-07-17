@@ -252,6 +252,7 @@ export type TabId =
   | "kontrolle"
   | "diagnose"
   | "board"
+  | "datenbank"
   | "reader"
   | "sprachpakete"
   | "audionotiz"
@@ -463,6 +464,7 @@ export const LEGACY_TAB_TO_SPACE: Partial<Record<TabId, SpaceId>> = {
   reisen: "atlas",
   business: "projects",
   board: "projects",
+  datenbank: "projects",
   wordgalaxy: "learning",
   mealplan: "alltag",
   contentplan: "projects",
