@@ -27,6 +27,13 @@
 | 8 | Vitest für GraphInsights (Graph-Algorithmen) + graphLayouts | 76–83 | ✅ |
 | 9 | Mentor ausgebaut: Widerspruchs- & Chancen-Fragen (Feature + Tests) | 84–88 | ✅ |
 | 10 | Vitest für RED Memory (Privat-Leak-Wächter Tresor/Tagebuch + Suche) | 89–93 | ✅ |
+| 11 | Vitest für WissenService-Kern (Editor-Fundament, 20 Tests) | 94–113 | ✅ |
+
+### Welle 11 — Details (Posten 94–113)
+Das Editor-Fundament abgesichert (575 Tests): parseWikilinks (Dedupe/Alias), parseTags (Zeilenanfang/Klammern/keine Überschriften/klein),
+parseFrontmatter (Props↔Body), notizTyp (nur gültige Typen), setzeFrontmatterFeld (anlegen/ersetzen/ergänzen, Body erhalten),
+alleTags, findeNotiz (case-insensitiv), backlinks, kalenderwoche (ISO-Woche), fuelleVorlagenVariablen ({{datum/woche/zeit}} auch groß),
+findeDuplikate, offeneAufgaben, isolierteNotizen, findeVeraltete (>90 T ohne Archiv/Vorlagen, fixe Systemzeit), dailyStreakInfo (Streak-Rückwärtszählung).
 
 ### Welle 10 — Details (Posten 89–93)
 Sicherheitskritischer Datenschutz-Test verankert (555 Tests): 89. Geheimwort nur in Tagebuch/Tresor → NIE gefunden (`gesamtDurchsucht` zählt sie nicht).
