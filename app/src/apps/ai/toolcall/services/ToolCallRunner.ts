@@ -1,7 +1,7 @@
 import type { DB } from "../../../../database/schema";
 import type { ChatMessage } from "../../agenten/services/OllamaService";
 import { kiChatMitWerkzeugen } from "./ToolChat";
-import { WERKZEUGE, WERKZEUG_BY_NAME } from "./ToolSchema";
+import { WERKZEUGE, WERKZEUG_BY_NAME, type RedToolDef } from "./ToolSchema";
 import { planeToolAktion, fuehreLeseWerkzeug, type ToolAktion } from "./ToolExecutor";
 
 /* ============================================================
@@ -35,13 +35,13 @@ export interface ToolLaufErgebnis {
   fehler?: string;
 }
 
-export async function laufeWerkzeugAnfrage(db: DB, frage: string, signal?: AbortSignal): Promise<ToolLaufErgebnis> {
+export async function laufeWerkzeugAnfrage(db: DB, frage: string, signal?: AbortSignal, werkzeuge: RedToolDef[] = WERKZEUGE): Promise<ToolLaufErgebnis> {
   const messages: ChatMessage[] = [
     { role: "system", content: TOOL_SYSTEM_PROMPT },
     { role: "user", content: frage },
   ];
   try {
-    const { text, toolCalls } = await kiChatMitWerkzeugen(db, messages, WERKZEUGE, signal);
+    const { text, toolCalls } = await kiChatMitWerkzeugen(db, messages, werkzeuge, signal);
     const aktionen: ToolAktion[] = [];
     const leseErgebnisse: { name: string; ergebnis: string }[] = [];
     for (const call of toolCalls) {
@@ -73,7 +73,7 @@ export const SCHLEIFE_MAX_RUNDEN = 3;
  * nativen tool_result-Blöcke — provider-agnostisch, robust, und für ein
  * bestätigungspflichtiges Browser-Tool-System ausreichend. Der Choke-Point bleibt kiChat.
  */
-export async function laufeWerkzeugSchleife(db: DB, frage: string, signal?: AbortSignal, maxRunden = SCHLEIFE_MAX_RUNDEN): Promise<ToolLaufErgebnis> {
+export async function laufeWerkzeugSchleife(db: DB, frage: string, signal?: AbortSignal, maxRunden = SCHLEIFE_MAX_RUNDEN, werkzeuge: RedToolDef[] = WERKZEUGE): Promise<ToolLaufErgebnis> {
   const messages: ChatMessage[] = [
     { role: "system", content: TOOL_SYSTEM_PROMPT },
     { role: "user", content: frage },
@@ -82,7 +82,7 @@ export async function laufeWerkzeugSchleife(db: DB, frage: string, signal?: Abor
   let letzterText = "";
   try {
     for (let runde = 1; runde <= maxRunden; runde++) {
-      const { text, toolCalls } = await kiChatMitWerkzeugen(db, messages, WERKZEUGE, signal);
+      const { text, toolCalls } = await kiChatMitWerkzeugen(db, messages, werkzeuge, signal);
       letzterText = text || letzterText;
 
       const aktionen: ToolAktion[] = [];

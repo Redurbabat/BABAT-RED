@@ -53,6 +53,19 @@ bewusst NICHT rewired — 897 Z., geteilt, riskant).
 
 **Verifikation Welle 2:** tsc 0 · oxlint 0 Fehler · vitest **493/493** grün (+7).
 
+### Welle 3 — Anbindung: kernel Capability-Manifest/Policy an Tool-Calling ✅
+Löst die im Phasenplan explizit offene Architektur-Entscheidung (Option A: „ans
+Tool-Calling anschließen" statt entfernen). Das bisher importeurlose kernel-Gerüst
+(ToolRegistry/CapabilityManifest/ToolPolicy) wird jetzt GENUTZT.
+
+- [x] 13. ToolRegistry additiv um 3 Werkzeuge ergänzt (`todo.anlegen`/`todo.lesen`/`erinnerung.anlegen`), damit die Manifeste alle Function-Calling-Tools referenzieren.
+- [x] 14. `ToolAgentBridge.ts`: `werkzeugeFuerAgent(agentId)` begrenzt die Werkzeuge je Agent aus dem Capability-Manifest (kleinere, verlässlichere Tool-Sets); `toolFreigabe`/`darfAgentToolAutonom` bewerten schreibende Tools über das bestehende Trust-Ledger.
+- [x] 15. Runner (`laufeWerkzeugAnfrage`/`laufeWerkzeugSchleife`) nimmt optional ein gescoptes Werkzeug-Set (Standard = alle) — rückwärtskompatibel.
+- [x] 16. Vitest (+7): mint→Finanz-Tools/keine Notiz-Tools, echo→Notiz/Aufgaben, forge→keine, Fallback-Manifest; Trust-Freigabe (lesend autonom, schreibend Freigabe nötig, außerhalb Manifest verboten).
+- [x] 17. Phasenplan-Doku: beide zuvor offenen Punkte (Tool-Calling + kernel-Anbindung) als erledigt markiert.
+
+**Verifikation Welle 3:** tsc 0 · oxlint 0 Fehler · vitest **500/500** grün (+7).
+
 Verifikation je Welle: tsc 0 · oxlint 0 Fehler · vitest grün.
 </content>
 </invoke>
