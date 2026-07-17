@@ -20,8 +20,18 @@ import {
   weekStats,
 } from "../services/GewohnheitenService";
 import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
+import { SammlungAnsicht } from "../../datenbank/SammlungAnsicht";
+import { findeSammlung } from "../../datenbank/services/collections";
 
 const TAGE_KURZ = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+
+// 🗃 Additiver Ansichts-Umschalter: Kacheln (zum Abhaken) bleibt Standard,
+// Tabelle gibt den Streak-Überblick über alle Gewohnheiten.
+type GwhAnsicht = "kacheln" | "tabelle";
+const GWH_ANSICHT_KEY = "redOs.gewohnheitenAnsicht";
+function ladeGwhAnsicht(): GwhAnsicht {
+  try { return localStorage.getItem(GWH_ANSICHT_KEY) === "tabelle" ? "tabelle" : "kacheln"; } catch { return "kacheln"; }
+}
 
 interface GewohnheitenViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -32,6 +42,12 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
   const [name, setName] = useState("");
   const [ico, setIco] = useState("");
   const [tage, setTage] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]); // 500er #352
+  const [ansicht, setAnsicht] = useState<GwhAnsicht>(ladeGwhAnsicht);
+  const gwhSammlung = findeSammlung("gewohnheiten");
+  const waehleAnsicht = (a: GwhAnsicht) => {
+    setAnsicht(a);
+    try { localStorage.setItem(GWH_ANSICHT_KEY, a); } catch { /* ignorieren */ }
+  };
 
   // Altdaten-Schutz: fehlt checks, mit leerem Array anzeigen (Mutationen laufen
   // ohnehin per id über den Service, der die echte DB heilt).
@@ -177,6 +193,18 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
         </div>
       </div>
 
+      {/* 🗃 Ansichts-Umschalter (additiv) — Kacheln bleibt Standard */}
+      {gwh.length > 0 && (
+        <div style={{ display: "flex", gap: 4 }} role="group" aria-label="Ansicht wählen">
+          <button className={`wow-chip${ansicht === "kacheln" ? " active" : ""}`} aria-pressed={ansicht === "kacheln"} onClick={() => waehleAnsicht("kacheln")} data-e2e="gwh-ansicht-kacheln">🔲 Kacheln</button>
+          <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"} onClick={() => waehleAnsicht("tabelle")} data-e2e="gwh-ansicht-tabelle">▦ Tabelle</button>
+        </div>
+      )}
+
+      {ansicht === "tabelle" && gwhSammlung && <SammlungAnsicht sammlung={gwhSammlung} showToast={showToast} />}
+
+      {ansicht === "kacheln" && (
+      <>
       {gwh.length === 0 && <p>Noch keine Gewohnheiten. Starte mit einer kleinen Gewohnheit.</p>}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
@@ -269,6 +297,8 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
             );
           })}
       </div>
+      </>
+      )}
     </div>
   );
 }

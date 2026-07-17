@@ -1,4 +1,4 @@
-import type { Buch, DB, InventarItem, Kontakt, Kunde, Reise, Ziel } from "../../../../database/schema";
+import type { Buch, DB, Gewohnheit, InventarItem, Kontakt, Kunde, Reise, Ziel } from "../../../../database/schema";
 import type { ContentIdee } from "../../../../database/schema";
 import { ros } from "../../../brain/wissen/services/WissenService";
 import { DB_AMBER, DB_GOLD, DB_GRUEN, DB_ROT, DB_STAHL, type DbSammlung, type DbSpalte } from "./dbTypes";
@@ -10,6 +10,7 @@ import { fuegeKundeHinzu, leseKunden, loescheKunde } from "../../business/servic
 import { addZiel, deleteZiel } from "../../ziele/services/ZieleService";
 import { CONTENT_STATUS, PLATTFORMEN, fuegeIdeeHinzu, leseIdeen, loescheIdee } from "../../creator/services/CreatorService";
 import { leseReisen, loescheReise, neueReise, reiseStatus } from "../../../home/reisen/services/ReisenService";
+import { addGewohnheit, bestStreak, calcStreak, deleteGewohnheit, istAktivAm, rate30 } from "../../gewohnheiten/services/GewohnheitenService";
 
 /* ============================================================
  * 🗃 collections — die Alltag-Datentypen als Notion-Datenbanken.
@@ -188,14 +189,33 @@ const reisen: DbSammlung<Reise> = {
   loeschen: loescheReise,
 };
 
+const gewohnheiten: DbSammlung<Gewohnheit> = {
+  id: "gewohnheiten", label: "Gewohnheiten", icon: "✅", idKey: "id", titelKey: "name",
+  modulTab: "gewohnheiten",
+  hinweis: "Alle Gewohnheiten mit Streak, Bestwert und 30-Tage-Quote im Überblick.",
+  rows: (db) => db.gewohnheiten ?? [],
+  spalten: [
+    { key: "ico", label: "Icon", typ: "text", editKey: "ico" },
+    { key: "name", label: "Gewohnheit", typ: "text", editKey: "name" },
+    { key: "streak", label: "Streak", typ: "zahl", align: "right", wert: (g) => calcStreak(g), suffix: "Tage" },
+    { key: "best", label: "Bestwert", typ: "zahl", align: "right", wert: (g) => bestStreak(g) },
+    { key: "rate30", label: "30-Tage-Quote", typ: "fortschritt", wert: (g) => rate30(g) },
+    { key: "heute", label: "Heute aktiv", typ: "checkbox", wert: (g) => istAktivAm(g) },
+    { key: "erledigt", label: "Erledigt (Tage)", typ: "zahl", align: "right", wert: (g) => (g.checks ?? []).length, tabelle: false },
+  ],
+  neu: (t) => addGewohnheit(t, "✅"),
+  patch: patchIn((db) => db.gewohnheiten ?? []),
+  loeschen: deleteGewohnheit,
+};
+
 /** Registry aller Alltag-Sammlungen (Reihenfolge = Anzeige im Hub). */
 export const COLLECTIONS: DbSammlung<Record<string, unknown>>[] = [
-  inventar, ziele, content, business, kontakte, buecher, reisen,
+  inventar, ziele, content, business, kontakte, buecher, reisen, gewohnheiten,
 ].map((c) => c as unknown as DbSammlung<Record<string, unknown>>);
 
-/** Anzahl-Kennzahl je Sammlung (für die Hub-Auswahl). */
-export function sammlungAnzahl(db: DB, sp: DbSammlung<Record<string, unknown>>): number {
-  return sp.rows(db).length;
+/** Eine Sammlung nach id (für Modul-Renovierungen, die genau eine Sammlung einbetten). */
+export function findeSammlung(id: string): DbSammlung<Record<string, unknown>> | undefined {
+  return COLLECTIONS.find((c) => c.id === id);
 }
 
 export type { DbSpalte };

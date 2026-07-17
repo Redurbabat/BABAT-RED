@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { ModulKopf } from "../../../components/standard/ModulStandard";
-import { DbAnsicht } from "./components/DbAnsicht";
+import { SammlungAnsicht } from "./SammlungAnsicht";
 import { COLLECTIONS } from "./services/collections";
 
 /* ============================================================
@@ -19,7 +19,7 @@ export function RedDatenbank({ showToast, onNavigate }: {
   showToast: (m: string) => void;
   onNavigate: (tab: TabId) => void;
 }) {
-  const [db, update] = useDB();
+  const [db] = useDB();
   const [aktivId, setAktivId] = useState<string>(() => {
     try {
       const v = localStorage.getItem(AKTIV_KEY);
@@ -34,10 +34,6 @@ export function RedDatenbank({ showToast, onNavigate }: {
   };
 
   const sammlung = COLLECTIONS.find((c) => c.id === aktivId) ?? COLLECTIONS[0];
-  // .slice() erzwingt eine NEUE Array-Referenz bei jeder db-Änderung: der Store
-  // mutiert verschachtelte Arrays in-place (RED-500-Lehre) — ohne neue Referenz
-  // würde das Filter-/Sortier-Memo in DbAnsicht nach Anlegen/Edit nicht neu rechnen.
-  const rows = useMemo(() => sammlung.rows(db).slice(), [db, sammlung]);
   const anzahlen = useMemo(
     () => Object.fromEntries(COLLECTIONS.map((c) => [c.id, c.rows(db).length])),
     [db],
@@ -61,22 +57,11 @@ export function RedDatenbank({ showToast, onNavigate }: {
         ))}
       </div>
 
-      <DbAnsicht
+      <SammlungAnsicht
         key={sammlung.id}
-        sammlungId={sammlung.id}
-        rows={rows}
-        spalten={sammlung.spalten}
-        idOf={(row) => String(row[sammlung.idKey])}
-        titelKey={sammlung.titelKey}
-        statusKey={sammlung.statusKey}
-        datumKey={sammlung.datumKey}
-        csvName={`red-${sammlung.id}.csv`}
-        leerHinweis={sammlung.hinweis}
-        onNeu={sammlung.neu ? (t) => { update(sammlung.neu!(t)); showToast(`${sammlung.label}: angelegt`); } : undefined}
-        onPatch={sammlung.patch ? (id, patch) => update(sammlung.patch!(id, patch)) : undefined}
-        onLoeschen={sammlung.loeschen ? (id) => { update(sammlung.loeschen!(id)); showToast("Gelöscht"); } : undefined}
+        sammlung={sammlung}
+        showToast={showToast}
         onModul={sammlung.modulTab ? () => onNavigate(sammlung.modulTab!) : undefined}
-        modulLabel={`${sammlung.label} im Modul`}
       />
     </div>
   );
