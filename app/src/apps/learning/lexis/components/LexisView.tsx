@@ -21,6 +21,7 @@ import { FamilienQuiz, HoerQuiz, LexisMemory, LexisQuiz, LexisUebungsStudio } fr
 import { HawarLeiste, SatzTraining, SatzbauPuzzle, SchreibDiktat } from "./LexisSchreiben";
 import { VerbKonjugator } from "./VerbKonjugator";
 import { MinimalPaare } from "./MinimalPaare";
+import { ZahlenTrainer } from "./ZahlenTrainer";
 import { FALSCHE_FREUNDE } from "../data/falscheFreunde";
 import { StimmenWahl } from "../../../ai/voice/StimmenWahl";
 import { ReberChat } from "./ReberChat";
@@ -50,7 +51,7 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
 type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "sprechen" | "sammlungen" | "lernpfad" | "ziele" | "kollokationen" | "neu";
-type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell" | "puzzle";
+type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell" | "puzzle" | "zahlen";
 
 interface LexisViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -510,7 +511,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         <div style={{ display: "grid", gap: 12 }}>
           <LernEinstellungen showToast={showToast} />
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"], ["schreiben", "✍️ Diktat"], ["satz", "📝 Sätze"], ["hoeren", "🔊 Hören"], ["duell", "🤝 Duell"], ["puzzle", "🧩 Satzbau"]] as [TrainModus, string][]).map(([m, label]) => (
+            {([["karten", "🎴 Karten (SM-2)"], ["quiz", "❓ Quiz"], ["memory", "🃏 Memory"], ["schreiben", "✍️ Diktat"], ["satz", "📝 Sätze"], ["hoeren", "🔊 Hören"], ["zahlen", "🔢 Zahlen"], ["duell", "🤝 Duell"], ["puzzle", "🧩 Satzbau"]] as [TrainModus, string][]).map(([m, label]) => (
               <button key={m} aria-pressed={trainModus === m}
                 onClick={() => setTrainModus(m)}
                 style={{ fontSize: 13, ...(trainModus === m ? { outline: "2px solid #f59e0b" } : {}) }}>
@@ -530,6 +531,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           {trainModus === "schreiben" && <SchreibDiktat onFertig={() => setTrainModus("karten")} />}
           {trainModus === "satz" && <SatzTraining onFertig={() => setTrainModus("karten")} />}
           {trainModus === "hoeren" && <HoerQuiz onFertig={() => setTrainModus("karten")} />}
+          {trainModus === "zahlen" && <ZahlenTrainer onFertig={() => setTrainModus("karten")} />}
           {trainModus === "duell" && <FamilienQuiz onFertig={() => setTrainModus("karten")} />}
           {trainModus === "puzzle" && <SatzbauPuzzle onFertig={() => setTrainModus("karten")} />}
           <LexisUebungsStudio />
