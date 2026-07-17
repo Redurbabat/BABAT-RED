@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 90 / 500**
+**Erledigt: 97 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -150,3 +150,13 @@ Prüfungs-Bewertung und Tages-Session-Ableitung waren ungetestet.
 - [x] `pathStatus` — Schritte/Anzahl-Summe
 - [x] `baueTagesplan` — Recall-Schritt aus fälligen Karten, Prio-Sortierung
 - [x] 13 Vitest-Fälle (2 Dateien), alle grün
+
+### Welle 12 — Stundenplan-Helfer (`schule/services/StundenplanHelfer.ts` + Tests)
+Auswertungen über dem Stundenplan (SchuleService kann nur add/delete).
+- [x] `stundenplanFuerTag` — Tag filtern & nach Stunde sortieren
+- [x] `tagIndexHeute` — Datum → Mo=0…Fr=4, Wochenende null
+- [x] `naechsteStunde` — nächste Lektion ab Stunde
+- [x] `wochenstundenProFach` — Lektionen je Fach, absteigend
+- [x] `freieStunden` — Lücken zwischen erster und letzter Lektion
+- [x] `belegteStundenGesamt` / `tagesRahmen`
+- [x] 11 Vitest-Fälle, alle grün
