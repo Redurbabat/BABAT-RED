@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 187 / 500**
+**Erledigt: 189 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -243,3 +243,7 @@ Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature verv
 - [x] Lernen: KartenVorschlag, LernAktivitaet; Lernlabor
 - [x] 147 neue Tests; Voll-tsc grün; 606 Learning-Tests grün (44 Dateien)
 - Fund (für Fix-Welle): addKartenAusVorschlaegen ist NICHT duplikatsicher
+
+### Welle 28 — Fix: addKartenAusVorschlaegen duplikatsicher
+- [x] Karten-Vorschläge werden beim Übernehmen nach front+back dedupliziert (vorher Duplikate)
+- [x] Test angepasst (Dedup + case-insensitiv), 10/10 grün

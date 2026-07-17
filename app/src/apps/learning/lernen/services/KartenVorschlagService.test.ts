@@ -108,14 +108,17 @@ describe("addKartenAusVorschlaegen", () => {
     expect(d.flashcards).toHaveLength(1);
   });
 
-  it("prueft NICHT auf Duplikate: zweimaliges Anwenden erzeugt zwei Karten", () => {
+  it("ist duplikatsicher: zweimaliges Anwenden legt die Karte nur einmal an", () => {
     const d: DB = createDefaultDB();
     const mut = addKartenAusVorschlaegen("f1", [{ front: "Gleich", back: "Inhalt" }]);
     mut(d);
     mut(d);
-    expect(d.flashcards).toHaveLength(2);
-    expect(d.flashcards.every((k) => k.front === "Gleich" && k.back === "Inhalt")).toBe(true);
-    // trotz gleichen Inhalts unterschiedliche ids
-    expect(d.flashcards[0].id).not.toBe(d.flashcards[1].id);
+    expect(d.flashcards).toHaveLength(1); // W28-Fix: Dedup nach front+back
+  });
+  it("Dedup ist case-insensitiv und ignoriert nur den doppelten Vorschlag", () => {
+    const d: DB = createDefaultDB();
+    addKartenAusVorschlaegen("f1", [{ front: "Alpha", back: "eins" }])(d);
+    addKartenAusVorschlaegen("f1", [{ front: "ALPHA", back: " eins " }, { front: "Beta", back: "zwei" }])(d);
+    expect(d.flashcards.map((k) => k.front)).toEqual(["Alpha", "Beta"]);
   });
 });
