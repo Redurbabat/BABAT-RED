@@ -200,6 +200,18 @@ export function NotenTabelle() {
 
   const zelleStil: CSSProperties = { padding: "7px 10px", fontSize: 13 };
   const kopfStil: CSSProperties = { ...zelleStil, cursor: "pointer", fontWeight: 700, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted-c)", userSelect: "none" };
+  const ariaSort = (feld: SortFeld): "ascending" | "descending" | "none" =>
+    feld === sortFeld ? (sortRichtung === "asc" ? "ascending" : "descending") : "none";
+  // Barrierefreier, tastaturbedienbarer Sort-Kopf (aria-sort + Enter/Space).
+  const sortKopf = (feld: SortFeld, label: string, rechts = false) => (
+    <th scope="col" aria-sort={ariaSort(feld)} tabIndex={0}
+      style={rechts ? { ...kopfStil, textAlign: "right" } : kopfStil}
+      onClick={() => sortieren(feld)}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortieren(feld); } }}
+      title={`Nach ${label} sortieren`}>
+      {label}{pfeil(feld)}
+    </th>
+  );
 
   const noteZelle = (n: FlacheNote) => (
     <span style={{ fontWeight: 700, color: gradeColor(n.wert), opacity: n.dispensiert ? 0.4 : 1 }}>
@@ -381,12 +393,12 @@ export function NotenTabelle() {
           {!gruppiert && (
             <thead>
               <tr style={{ borderBottom: "1px solid var(--border-c)" }}>
-                <th scope="col" style={kopfStil} onClick={() => sortieren("fach")}>Fach{pfeil("fach")}</th>
-                <th scope="col" style={kopfStil} onClick={() => sortieren("titel")}>Titel{pfeil("titel")}</th>
-                <th scope="col" style={kopfStil} onClick={() => sortieren("typ")}>Art{pfeil("typ")}</th>
-                <th scope="col" style={{ ...kopfStil, textAlign: "right" }} onClick={() => sortieren("wert")}>Note{pfeil("wert")}</th>
-                <th scope="col" style={{ ...kopfStil, textAlign: "right" }} onClick={() => sortieren("gewichtung")}>Gew.{pfeil("gewichtung")}</th>
-                <th scope="col" style={kopfStil} onClick={() => sortieren("datum")}>Datum{pfeil("datum")}</th>
+                {sortKopf("fach", "Fach")}
+                {sortKopf("titel", "Titel")}
+                {sortKopf("typ", "Art")}
+                {sortKopf("wert", "Note", true)}
+                {sortKopf("gewichtung", "Gew.", true)}
+                {sortKopf("datum", "Datum")}
               </tr>
             </thead>
           )}

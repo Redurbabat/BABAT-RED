@@ -160,6 +160,17 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
 
   const zelleStil: CSSProperties = { padding: "7px 10px", fontSize: 13, verticalAlign: "top" };
   const kopfStil: CSSProperties = { ...zelleStil, cursor: "pointer", fontWeight: 700, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted-c)", userSelect: "none", textAlign: "left" };
+  const ariaSort = (feld: SortFeld): "ascending" | "descending" | "none" =>
+    feld === sortFeld ? (sortRichtung === "asc" ? "ascending" : "descending") : "none";
+  // Barrierefreier, tastaturbedienbarer Sort-Kopf (aria-sort + Enter/Space).
+  const sortKopf = (feld: SortFeld, label: string) => (
+    <th scope="col" aria-sort={ariaSort(feld)} style={kopfStil} tabIndex={0}
+      onClick={() => sortieren(feld)}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortieren(feld); } }}
+      title={`Nach ${label} sortieren`}>
+      {label}{pfeil(feld)}
+    </th>
+  );
   const labelStil: CSSProperties = { fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted-c)" };
 
   const fachZelle = (z: Zeile) => (
@@ -277,12 +288,12 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 640 }}>
           <thead>
             <tr style={{ borderBottom: "1px solid var(--border-c)" }}>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("fach")}>Fach{pfeil("fach")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("front")}>Vorderseite{pfeil("front")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("back")}>Rückseite{pfeil("back")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("tags")}>Tags{pfeil("tags")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("reife")}>Reife{pfeil("reife")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("faellig")}>Fällig{pfeil("faellig")}</th>
+              {sortKopf("fach", "Fach")}
+              {sortKopf("front", "Vorderseite")}
+              {sortKopf("back", "Rückseite")}
+              {sortKopf("tags", "Tags")}
+              {sortKopf("reife", "Reife")}
+              {sortKopf("faellig", "Fällig")}
             </tr>
           </thead>
           <tbody>
