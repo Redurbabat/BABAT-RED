@@ -6,6 +6,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseSidecars } from "./services/SidecarService";
 import { crawlSeite, type CrawlMode, type CrawlResponse } from "./services/CrawlService";
 import { neueNotiz } from "../../brain/wissen/services/WissenService";
+import { entschaerfe } from "../../ai/kernel/security/UntrustedContent";
 
 const AKZENT = "#b18b61";
 
@@ -35,7 +36,11 @@ export function RedCrawl({ showToast, onNavigate }: { showToast: (m: string) => 
   const alsNotiz = () => {
     if (!erg) return;
     const titel = String(erg.meta.title || erg.url).slice(0, 120);
-    const inhalt = `Quelle: ${erg.url}\nAbgerufen: ${new Date().toLocaleString("de-CH")} (Crawl4AI)\n\n${erg.markdown || "(kein Markdown)"}\n${erg.links.length ? `\n\n## Links\n${erg.links.slice(0, 40).map((l) => `- ${l}`).join("\n")}` : ""}`;
+    // Gecrawlte Web-Inhalte sind UNTRUSTED: Geheimnisse strippen + Prompt-Injection
+    // neutralisieren, bevor sie in eine Notiz wandern (die später der KI vorliegen kann).
+    const sicheresMd = entschaerfe(erg.markdown || "(kein Markdown)").text;
+    const sichereLinks = erg.links.slice(0, 40).map((l) => entschaerfe(l).text);
+    const inhalt = `Quelle: ${erg.url}\nAbgerufen: ${new Date().toLocaleString("de-CH")} (Crawl4AI)\n\n${sicheresMd}\n${sichereLinks.length ? `\n\n## Links\n${sichereLinks.map((l) => `- ${l}`).join("\n")}` : ""}`;
     const { mutator } = neueNotiz(titel, "inbox", inhalt);
     update(mutator);
     showToast("📝 Als Notiz gespeichert (Inbox)");
@@ -46,7 +51,7 @@ export function RedCrawl({ showToast, onNavigate }: { showToast: (m: string) => 
   const alsLesetext = () => {
     if (!erg?.markdown) { showToast("Kein Text zum Lesen vorhanden."); return; }
     const titel = String(erg.meta.title || erg.url).slice(0, 120);
-    const inhalt = `#lesetext\nQuelle: ${erg.url}\n\n${erg.markdown}`;
+    const inhalt = `#lesetext\nQuelle: ${erg.url}\n\n${entschaerfe(erg.markdown).text}`;
     const { mutator } = neueNotiz(titel, "inbox", inhalt);
     update(mutator);
     showToast("📖 Als Lesetext gespeichert — im Reader auswählbar.");

@@ -89,6 +89,20 @@ Tool-Calling anschließen" statt entfernen). Das bisher importeurlose kernel-Ger
 
 **Verifikation Welle 6:** tsc 0 · oxlint 0 Fehler · vitest **512/512** grün (+2). Lese-Tools jetzt: notiz_suchen · finanz_lesen · todo_lesen · kalender_lesen.
 
+### Multi-Agent-Audit (Ultracode) — verifizierter Backlog
+7 parallele Finder über `app/src/apps/ai` + `app/src/apps/tools`, jede Erkenntnis
+**adversarial verifiziert** (28 Agenten): **17 CONFIRMED + safe**, 2 REFUTED. Abarbeitung
+in Wellen 7+ (Sicherheit → Bugs → Robustheit).
+
+### Welle 7 — Sicherheits-Fixes (aus Audit) ✅
+- [x] 27. **RED Trust Leak-Wächter** erkennt jetzt Anthropic-Keys `sk-ant-…` (der generische `sk-[a-z0-9]{20}`-Zweig verpasste sie wegen des Bindestrichs) — die EINZIGE Leak-Wand vor jedem KI-Schreibvorgang (RedMaxBuild/Loop). **high**.
+- [x] 28. **RED Trust** scannt jetzt auch `payload.ziel` auf Leaks (galt „IMMER", scannte es aber nicht). **medium**.
+- [x] 29. **Sidecar Kill-Switch** gilt auch für Health-Checks: `sidecarHealth` sendet keinen Bearer-Token mehr an einen ausgeschalteten Dienst. **low-sec**.
+- [x] 30. **RED Crawl**: gecrawlte Web-Inhalte (Markdown+Links) werden vor dem Schreiben in Notizen/Lesetexte `entschaerfe()` (Geheimnisse strippen + Prompt-Injection neutralisieren). **medium-sec**.
+- [x] 31. Vitest (+2): sk-ant-Block + kein False-Positive auf „risk-…", Leak im Ziel-Feld blockiert.
+
+**Verifikation Welle 7:** tsc 0 · oxlint 0 Fehler · vitest **514/514** grün (+2).
+
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
 Kern (W1) · agentische Schleife + Lese-Tools (W2) · kernel-Anbindung/Agent-Scoping (W3) ·
