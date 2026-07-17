@@ -4,6 +4,7 @@ import { iso } from "../../../../utils/date";
 import { mitVerifizierung, verifiziere, type VerifyErgebnis } from "../../trust/services/TrustService";
 import { verbucheToolVerlauf } from "./ToolCallSettings";
 import { WERKZEUG_BY_NAME, type RedToolCall } from "./ToolSchema";
+import { validiereArgs } from "./ToolValidation";
 // Fremd-Domänen NUR lesend importiert (ihre Mutatoren aufrufen — Muster wie
 // LoopWerkzeugeService; wir editieren diese Dateien nicht):
 import { neueNotiz, sucheNotizen, leseRedOs } from "../../../brain/wissen/services/WissenService";
@@ -78,6 +79,9 @@ export function planeToolAktion(call: RedToolCall): ToolAktion | null {
   const def = WERKZEUG_BY_NAME[call.name];
   if (!def || !def.schreibt) return null;
   const a = call.args || {};
+  // Schema-Validierung (enum/Zahl/Pflichtfeld) als Verteidigung in der Tiefe — fängt
+  // z. B. einen ungültigen Buchungs-`typ` ab, statt ihn still zu „aus" zu verstümmeln.
+  const schemaFehler = validiereArgs(def, a).join(" · ") || undefined;
   const basis = {
     callId: call.id || "",
     toolId: def.id,
@@ -97,7 +101,7 @@ export function planeToolAktion(call: RedToolCall): ToolAktion | null {
         detail: inhalt ? inhalt.slice(0, 400) : "(kein Inhalt)",
         payload: { titel, text: inhalt },
         mutator: (db) => neueNotiz(titel, "inbox", inhalt).mutator(db),
-        fehler,
+        fehler: fehler ?? schemaFehler,
       };
     }
     case "todo_anlegen": {
@@ -109,7 +113,7 @@ export function planeToolAktion(call: RedToolCall): ToolAktion | null {
         detail: `Priorität: ${prio}`,
         payload: { text },
         mutator: (db) => neuesTodo(text, prio)(db),
-        fehler: text ? undefined : "Aufgaben-Text fehlt.",
+        fehler: (text ? undefined : "Aufgaben-Text fehlt.") ?? schemaFehler,
       };
     }
     case "erinnerung_anlegen": {
@@ -122,7 +126,7 @@ export function planeToolAktion(call: RedToolCall): ToolAktion | null {
         detail: `${d} um ${t}`,
         payload: { text },
         mutator: (db) => addErinnerung(text, d, t, "einmal")(db),
-        fehler: text ? undefined : "Erinnerungs-Text fehlt.",
+        fehler: (text ? undefined : "Erinnerungs-Text fehlt.") ?? schemaFehler,
       };
     }
     case "termin_anlegen": {
@@ -137,7 +141,7 @@ export function planeToolAktion(call: RedToolCall): ToolAktion | null {
         detail: `${d} ${start}–${ende}${ort ? " · " + ort : ""}`,
         payload: { text: titel },
         mutator: (db) => addEvent({ title: titel, date: d, endDate: d, time: start, endTime: ende, ort, catId: "k1", recur: "none", recurUntil: "", note: "Von RED Werkzeugen angelegt" })(db),
-        fehler: titel ? undefined : "Termin-Titel fehlt.",
+        fehler: (titel ? undefined : "Termin-Titel fehlt.") ?? schemaFehler,
       };
     }
     case "buchung_erfassen": {
@@ -146,7 +150,9 @@ export function planeToolAktion(call: RedToolCall): ToolAktion | null {
       const kat = str(a.kategorie) || "Sonstiges";
       const d = datum(a.datum);
       const notiz = str(a.notiz);
-      const fehler = !Number.isFinite(betrag) || betrag <= 0 ? "Betrag ungültig (muss > 0 sein)." : undefined;
+      // Betrag-Prüfung zuerst; sonst der Schema-Fehler (fängt u. a. ein ungültiges `typ` ab,
+      // das sonst still als Ausgabe verbucht würde).
+      const fehler = (!Number.isFinite(betrag) || betrag <= 0 ? "Betrag ungültig (muss > 0 sein)." : undefined) ?? schemaFehler;
       return {
         ...basis, kind: "text",
         label: `${typ === "ein" ? "💰 Einnahme" : "💸 Ausgabe"}: CHF ${Number.isFinite(betrag) ? betrag.toFixed(2) : "?"} · ${kat}`,

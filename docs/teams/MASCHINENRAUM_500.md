@@ -76,6 +76,13 @@ Tool-Calling anschließen" statt entfernen). Das bisher importeurlose kernel-Ger
 
 ---
 
+### Welle 5 — Schema-getriebene Argument-Validierung (Härtung) ✅
+- [x] 22. `ToolValidation.ts` — `validiereArgs(def, args)` prüft Pflichtfelder, enum-Werte und Zahlenfelder gegen das JSON-Schema (pure, dependency-frei).
+- [x] 23. In `planeToolAktion` eingehängt: fängt u. a. ein **ungültiges Buchungs-`typ`** ab (wurde vorher still zu „aus" verstümmelt → hätte eine Einnahme als Ausgabe verbucht). Spezifische Meldung hat Vorrang, sonst der Schema-Fehler.
+- [x] 24. Vitest (+6): Pflichtfeld/enum/Zahl-Prüfung, Buchung mit ungültigem typ blockiert, gültige Buchung durchgelassen.
+
+**Verifikation Welle 5:** tsc 0 · oxlint 0 Fehler · vitest **510/510** grün (+6).
+
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
 Kern (W1) · agentische Schleife + Lese-Tools (W2) · kernel-Anbindung/Agent-Scoping (W3) ·
