@@ -9,6 +9,7 @@ import {
   fuegeItemHinzu, aktualisiereItem, loescheItem, type GarantieStatus,
   importiereInventarJson,
 } from "./services/InventarService";
+import { InventarTabelle } from "./InventarTabelle";
 
 const AKZENT = "#f59e0b";
 const STATUS_LABEL: Record<GarantieStatus, string> = {
@@ -24,6 +25,11 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
   const [form, setForm] = useState<typeof LEER | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [nurGarantie, setNurGarantie] = useState(false); // 500er #326
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle">("karten");
+
+  const loeschen = (it: InventarItem) => {
+    if (confirm(`„${it.name}" wirklich löschen?`)) { update(loescheItem(it.id)); showToast("Gelöscht"); }
+  };
 
   const uebersicht = useMemo(() => baueUebersicht(db), [db]);
   const alleItems = useMemo(() => sucheInventar(db, query), [db, query]);
@@ -97,12 +103,16 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
             onClick={() => setNurGarantie((v) => !v)} data-e2e="filter-garantie" style={{ whiteSpace: "nowrap" }}>
             🛡 mit Garantie
           </button>
+          <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"} onClick={() => setAnsicht("karten")} title="Karten-Ansicht">🗂 Karten</button>
+          <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"} onClick={() => setAnsicht("tabelle")} title="Tabellen-Ansicht">▤ Tabelle</button>
         </div>
 
         {items.length === 0 ? (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
             Noch nichts erfasst. Lege deinen ersten Gegenstand an — mit Garantie-Datum warnt RED automatisch 60 Tage vorher.
           </div>
+        ) : ansicht === "tabelle" ? (
+          <InventarTabelle items={items} onEdit={bearbeiten} onDelete={loeschen} />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {items.map((it) => {
