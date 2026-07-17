@@ -71,6 +71,17 @@ export function HausaufgabenTabelle({ showToast }: { showToast: ReturnType<typeo
 
   const zelleStil: CSSProperties = { padding: "8px 10px", fontSize: 13 };
   const kopfStil: CSSProperties = { ...zelleStil, cursor: "pointer", fontWeight: 700, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted-c)", userSelect: "none", textAlign: "left" };
+  const ariaSort = (feld: HaFeld): "ascending" | "descending" | "none" =>
+    feld === sortFeld ? (sortRichtung === "auf" ? "ascending" : "descending") : "none";
+  // Barrierefreier, tastaturbedienbarer Sort-Kopf (aria-sort + Enter/Space).
+  const sortKopf = (feld: HaFeld, label: string) => (
+    <th scope="col" aria-sort={ariaSort(feld)} style={kopfStil} tabIndex={0}
+      onClick={() => sortieren(feld)}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortieren(feld); } }}
+      title={`Nach ${label} sortieren`}>
+      {label}{pfeil(feld)}
+    </th>
+  );
   const kennKachel = (wert: number, label: string, farbe: string) => (
     <div style={{ minWidth: 74, padding: "8px 12px", borderRadius: 8, background: "var(--panel-2)", borderLeft: `3px solid ${farbe}` }}>
       <div style={{ fontSize: 20, fontWeight: 800, color: farbe }}>{wert}</div>
@@ -157,10 +168,10 @@ export function HausaufgabenTabelle({ showToast }: { showToast: ReturnType<typeo
             <thead>
               <tr>
                 <th scope="col" style={{ ...kopfStil, cursor: "default" }} aria-hidden="true"></th>
-                <th scope="col" style={kopfStil} onClick={() => sortieren("titel")}>Titel{pfeil("titel")}</th>
-                <th scope="col" style={kopfStil} onClick={() => sortieren("fach")}>Fach{pfeil("fach")}</th>
-                <th scope="col" style={kopfStil} onClick={() => sortieren("faellig")}>Fällig{pfeil("faellig")}</th>
-                <th scope="col" style={kopfStil} onClick={() => sortieren("status")}>Status{pfeil("status")}</th>
+                {sortKopf("titel", "Titel")}
+                {sortKopf("fach", "Fach")}
+                {sortKopf("faellig", "Fällig")}
+                {sortKopf("status", "Status")}
                 <th scope="col" style={{ ...kopfStil, cursor: "default", textAlign: "right" }}></th>
               </tr>
             </thead>

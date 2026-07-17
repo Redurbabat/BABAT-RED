@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 157 / 500**
+**Erledigt: 160 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -221,3 +221,8 @@ Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature verv
 ### Welle 22 — Test-Abdeckung 5 Services (3. Parallel-Batch)
 - [x] LexikonService (24) · SchaltSimService (23) · PuzzleService (17) · QueueMixService (11) · GamificationService (10)
 - [x] 85 neue Tests; Voll-tsc grün; 458 Learning-Tests grün
+
+### Welle 23 — A11y sortierbare Tabellen + SchaltSim-Fix
+- [x] Hausaufgaben-Tabelle: sortierbare Header mit `aria-sort` + Tastatur (Enter/Space, tabIndex)
+- [x] Fix: `leseSchaltSim` projiziert jetzt `blitzBest` (wurde geschrieben, nie zurückgelesen) + Test
+- [x] tsc/oxlint grün, SchaltSim-Tests 24/24

@@ -257,3 +257,11 @@ describe("fortschritt", () => {
     expect(f.gesamt).toBe(ALLE_SCHALTUNGEN.length);
   });
 });
+
+describe("leseSchaltSim projiziert blitzBest (Lernwerk-Fix)", () => {
+  it("ein via merkeBestwert gesetzter blitzBest wird zurückgelesen", () => {
+    const db = createDefaultDB();
+    merkeBestwert("blitzBest", 42)(db);
+    expect(leseSchaltSim(db).blitzBest).toBe(42);
+  });
+});
