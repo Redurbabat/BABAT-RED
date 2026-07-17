@@ -12,6 +12,8 @@ import { KARTEN_PAKETE as KARTEN_PAKETE_V1 } from "../data/kartenBibliothek";
 import { KARTEN_PAKETE_V2 } from "../data/kartenBibliothekV2";
 import { KartenText } from "./KartenText";
 import { KartenTabelle } from "./KartenTabelle";
+import { KartenGalerie } from "./KartenGalerie";
+import { KartenBoard } from "./KartenBoard";
 import { liesDateiAlsText } from "../../../../utils/portabel";
 
 /* Team-Learning-Integration (500er #188): v1 + v2 zusammengeführt — gleiche
@@ -39,7 +41,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
   const [tagsText, setTagsText] = useState(""); // 500er #193
   const [tagFilter, setTagFilter] = useState(""); // 500er #193
   const [editTags, setEditTags] = useState<{ id: string; text: string } | null>(null);
-  const [ansicht, setAnsicht] = useState<"karten" | "tabelle">("karten"); // additive Notion-artige Tabellen-Ansicht
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle" | "galerie" | "board">("karten"); // additive Notion-artige Ansichten (Tabelle/Galerie/Board)
 
   // Bewusst ohne useMemo: der DB-Store mutiert Arrays in place,
   // Referenz-Abhängigkeiten würden veraltete Werte liefern.
@@ -123,16 +125,24 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         </div>
       </section>
 
-      {/* Ansicht-Umschalter (additiv): klassischer Kartenstapel ⇄ Notion-artige Tabelle */}
+      {/* Ansicht-Umschalter (additiv): klassischer Kartenstapel ⇄ Notion-artige Ansichten */}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} role="group" aria-label="Ansicht wählen">
         <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"}
           onClick={() => setAnsicht("karten")}>🃏 Karten</button>
         <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"}
           onClick={() => setAnsicht("tabelle")}>▤ Tabelle</button>
+        <button className={`wow-chip${ansicht === "galerie" ? " active" : ""}`} aria-pressed={ansicht === "galerie"}
+          onClick={() => setAnsicht("galerie")}>🖼 Galerie</button>
+        <button className={`wow-chip${ansicht === "board" ? " active" : ""}`} aria-pressed={ansicht === "board"}
+          onClick={() => setAnsicht("board")}>📋 Board</button>
       </div>
 
       {ansicht === "tabelle" ? (
         <KartenTabelle onKarteOeffnen={oeffneImStapel} />
+      ) : ansicht === "galerie" ? (
+        <KartenGalerie onKarteOeffnen={oeffneImStapel} />
+      ) : ansicht === "board" ? (
+        <KartenBoard onKarteOeffnen={oeffneImStapel} />
       ) : (
       <>
       {/* 📚 Karten-Bibliothek: fertige Pakete pro Lernbereich importieren */}

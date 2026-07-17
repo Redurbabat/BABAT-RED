@@ -35,12 +35,14 @@ import { DayView } from "./views/DayView";
 import { YearView } from "./views/YearView";
 import { AgendaView } from "./views/AgendaView";
 import { BoardView } from "./views/BoardView";
+import { TimelineView } from "./views/TimelineView";
 import { StatsView } from "./StatsView";
 import { EventForm } from "./EventForm";
 import { InsightsPanel } from "./InsightsPanel";
 import { QuickAddBar } from "./QuickAddBar";
 import { KalenderToolbar } from "./KalenderToolbar";
 import { CalendarOverview } from "./CalendarOverview";
+import { VorlagenLeiste } from "./VorlagenLeiste";
 import type { ViewMode } from "../services/ViewMode";
 import { iso } from "../../../../utils/date";
 import "./CalendarApp.css";
@@ -54,8 +56,8 @@ interface KalenderViewProps {
 const CALENDAR_ANCHOR_KEY = "redOs.calendarAnchor";
 const CATEGORY_FILTER_KEY = "redOs.calendarCategoryFilter";
 
-// "board" ist ein reiner In-View-Modus (keine eigene Route) — teilt die Agenda-TabId,
-// changeView navigiert aber bewusst NICHT dorthin (siehe unten).
+// "board" und "timeline" sind reine In-View-Modi (keine eigene Route) — sie teilen
+// die Agenda-TabId, changeView navigiert aber bewusst NICHT dorthin (siehe unten).
 const VIEW_TAB: Record<ViewMode, TabId> = {
   cockpit: "kalender",
   tag: "kalenderheute",
@@ -63,6 +65,7 @@ const VIEW_TAB: Record<ViewMode, TabId> = {
   monat: "kalendermonat",
   agenda: "kalenderagenda",
   board: "kalenderagenda",
+  timeline: "kalenderagenda",
   jahr: "kalenderjahr",
   statistik: "kalenderanalyse",
 };
@@ -175,6 +178,7 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
     if (view === "jahr" || view === "statistik") return { from: `${year}-01-01`, to: `${year}-12-31` };
     if (view === "agenda") return { from: today, to: addDaysToDate(today, 365) };
     if (view === "board") return { from: today, to: addDaysToDate(today, 90) };
+    if (view === "timeline") return { from: today, to: addDaysToDate(today, 60) };
     const grid = monthMatrix(year, month, [], []);
     return { from: grid[0][0].date, to: grid[5][6].date };
   }
@@ -208,8 +212,8 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
   function changeView(next: ViewMode, date?: string) {
     if (date) setAnchor(date);
     setView(next);
-    // Board hat keine eigene Route — nicht navigieren, sonst würde initialView zurückwechseln.
-    if (next !== "board") onNavigate?.(VIEW_TAB[next]);
+    // Board/Timeline haben keine eigene Route — nicht navigieren, sonst würde initialView zurückwechseln.
+    if (next !== "board" && next !== "timeline") onNavigate?.(VIEW_TAB[next]);
   }
 
   function openNew(date?: string, time?: string, preset?: Partial<NeuesEvent>) {
@@ -281,6 +285,11 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
   function handleQuickAdd(title: string, dateIso: string) {
     update(addEvent({ ...emptyEvent(dateIso), title }));
     showToast(`„${title}“ am ${dateIso} gespeichert.`);
+  }
+
+  function handleVorlageEvent(neu: NeuesEvent) {
+    update(addEvent(neu));
+    showToast(`„${neu.title}“ am ${neu.date} aus Vorlage angelegt.`);
   }
 
   function navigate(delta: number) {
@@ -412,7 +421,9 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
             ? "Nächste 365 Tage"
             : view === "board"
               ? "Board · nächste 90 Tage"
-              : anchorDate.toLocaleDateString("de-CH", { day: "2-digit", month: "long", year: "numeric" });
+              : view === "timeline"
+                ? "Timeline · nächste 60 Tage"
+                : anchorDate.toLocaleDateString("de-CH", { day: "2-digit", month: "long", year: "numeric" });
 
   return (
     <div className="calendar-app">
@@ -474,18 +485,26 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         >
           {view === "cockpit" ? (
-            <CalendarOverview
-              db={db}
-              today={today}
-              events={visibleEvents}
-              conflicts={conflicts}
-              connectedCount={connectedEvents.length}
-              onOpenView={changeView}
-              onEventClick={openEditGuarded}
-              onNew={() => openNew(today)}
-              onFocusBlock={openFocusBlock}
-              onCopyDay={copyDayPlan}
-            />
+            <>
+              <VorlagenLeiste
+                categories={db.kategorien}
+                today={today}
+                onAdd={handleVorlageEvent}
+                showToast={showToast}
+              />
+              <CalendarOverview
+                db={db}
+                today={today}
+                events={visibleEvents}
+                conflicts={conflicts}
+                connectedCount={connectedEvents.length}
+                onOpenView={changeView}
+                onEventClick={openEditGuarded}
+                onNew={() => openNew(today)}
+                onFocusBlock={openFocusBlock}
+                onCopyDay={copyDayPlan}
+              />
+            </>
           ) : view === "board" ? (
             <BoardView
               db={db}
@@ -493,6 +512,15 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
               today={today}
               onEventClick={openEditGuarded}
               onNewInCategory={(catId) => openNew(today, "", { catId })}
+            />
+          ) : view === "timeline" ? (
+            <TimelineView
+              db={db}
+              events={visibleEvents}
+              today={today}
+              from={from}
+              to={to}
+              onEventClick={openEditGuarded}
             />
           ) : (
             <div className="calendar-workbench">
