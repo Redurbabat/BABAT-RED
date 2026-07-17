@@ -30,6 +30,12 @@
 | 11 | Vitest für WissenService-Kern (Editor-Fundament, 20 Tests) | 94–113 | ✅ |
 | 12 | Vitest für RED Reasoning (setzeAbschnitt-Idempotenz u. a.) | 114–119 | ✅ |
 | 13 | Vitest für Cognitive Twin (Flaggschiff) + Personal Manual | 120–129 | ✅ |
+| 14 | Vitest für RED Nexus (Consent-Guard) + Notiz-Versionen | 130–137 | ✅ |
+
+### Welle 14 — Details (Posten 130–137)
+Briefing-Datenschutz + Versionierung abgesichert (595 Tests): 130. Morgenbriefing wohlgeformt + Fazit.
+131. Monats-Bilanz NUR mit Finanzen-Consent (Datenschutz-Guard). 132. verbindungen ≤6, dringliche zuerst.
+133. Version sichern+lesen. 134. identische Fassungen überspringen. 135. neueste zuerst. 136. Cap 10/Notiz. 137. auflisten + löschen.
 
 ### Welle 13 — Details (Posten 120–129)
 Twin & Handbuch abgesichert (587 Tests): 120. Twin-Leerzustand (ruhiger Hebel/Philosophie). 121. Ziel-Gravitation (#21) aus ausgerichteten Gewohnheiten/Notizen.
