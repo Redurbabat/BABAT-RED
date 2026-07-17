@@ -35,6 +35,7 @@ import { ladeIcsHerunter } from "../../../../utils/portabel";
 import { iso, fmtDate } from "../../../../utils/date";
 import type { Fach } from "../../../../database/schema";
 import { NotenTabelle } from "./NotenTabelle";
+import { FaecherBoard } from "./FaecherBoard";
 import { NotenKalender } from "./NotenKalender";
 import { SemesterVergleich } from "./SemesterVergleich";
 import { ZeugnisSimulator } from "./ZeugnisSimulator";
@@ -43,7 +44,7 @@ interface SchuleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
 }
 
-type Mode = "faecher" | "notentabelle" | "kalender" | "stundenplan" | "hausaufgaben" | "todos" | "bericht" | "pruefungen";
+type Mode = "faecher" | "notentabelle" | "board" | "kalender" | "stundenplan" | "hausaufgaben" | "todos" | "bericht" | "pruefungen";
 
 const TAGE = ["Mo", "Di", "Mi", "Do", "Fr"];
 const STUNDEN = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -86,7 +87,7 @@ export function SchuleView({ showToast }: SchuleViewProps) {
         </div>
       </section>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {(["faecher", "notentabelle", "kalender", "stundenplan", "hausaufgaben", "todos", "bericht", "pruefungen"] as Mode[]).map((m) => (
+        {(["faecher", "notentabelle", "board", "kalender", "stundenplan", "hausaufgaben", "todos", "bericht", "pruefungen"] as Mode[]).map((m) => (
           <button
             key={m}
             onClick={() => {
@@ -95,7 +96,7 @@ export function SchuleView({ showToast }: SchuleViewProps) {
             }}
             style={{ fontWeight: mode === m ? 800 : 400 }}
           >
-            {m === "faecher" ? "🏆 Noten" : m === "notentabelle" ? "📋 Tabelle" : m === "kalender" ? "📅 Kalender" : m === "stundenplan" ? "🕐 Stundenplan" : m === "hausaufgaben" ? "📚 Hausaufgaben" : m === "todos" ? "✅ To-Do" : m === "bericht" ? "📊 Bericht" : "✏️ Prüfungen"}
+            {m === "faecher" ? "🏆 Noten" : m === "notentabelle" ? "📋 Tabelle" : m === "board" ? "🗂 Board" : m === "kalender" ? "📅 Kalender" : m === "stundenplan" ? "🕐 Stundenplan" : m === "hausaufgaben" ? "📚 Hausaufgaben" : m === "todos" ? "✅ To-Do" : m === "bericht" ? "📊 Bericht" : "✏️ Prüfungen"}
           </button>
         ))}
       </div>
@@ -103,6 +104,7 @@ export function SchuleView({ showToast }: SchuleViewProps) {
       {mode === "faecher" && !f && <FaecherListe showToast={showToast} onOpen={setOpenFach} />}
       {mode === "faecher" && f && <FachDetail fach={f} showToast={showToast} onBack={() => setOpenFach(null)} />}
       {mode === "notentabelle" && <NotenTabelle />}
+      {mode === "board" && <FaecherBoard />}
       {mode === "kalender" && <NotenKalender />}
       {mode === "stundenplan" && <Stundenplan showToast={showToast} />}
       {mode === "hausaufgaben" && <Hausaufgaben showToast={showToast} today={today} />}
