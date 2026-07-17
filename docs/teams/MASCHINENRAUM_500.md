@@ -83,6 +83,12 @@ Tool-Calling anschließen" statt entfernen). Das bisher importeurlose kernel-Ger
 
 **Verifikation Welle 5:** tsc 0 · oxlint 0 Fehler · vitest **510/510** grün (+6).
 
+### Welle 6 — Lese-Tool `kalender_lesen` (stärkere Such-dann-Handeln-Schleife) ✅
+- [x] 25. `kalender_lesen` (nicht-privat): kommende Termine ab heute (Fenster `tage`, Standard 14, Kappe 8), damit die KI den Terminplan kennt, bevor sie einen neuen Termin vorschlägt.
+- [x] 26. Vitest (+2): Leerhinweis + zukünftiger Termin wird angezeigt.
+
+**Verifikation Welle 6:** tsc 0 · oxlint 0 Fehler · vitest **512/512** grün (+2). Lese-Tools jetzt: notiz_suchen · finanz_lesen · todo_lesen · kalender_lesen.
+
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
 Kern (W1) · agentische Schleife + Lese-Tools (W2) · kernel-Anbindung/Agent-Scoping (W3) ·

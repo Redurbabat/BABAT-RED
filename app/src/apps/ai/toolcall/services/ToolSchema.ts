@@ -99,6 +99,20 @@ export const WERKZEUG_TODO_LESEN: RedToolDef = {
   scopes: ["notizen"],
 };
 
+export const WERKZEUG_KALENDER_LESEN: RedToolDef = {
+  id: "kalender.lesen",
+  name: "kalender_lesen",
+  beschreibung: "Liefert die kommenden Kalender-Termine (ab heute). Nutze es, um den Terminplan zu kennen, bevor du einen neuen Termin vorschlägst.",
+  parameters: {
+    type: "object",
+    properties: {
+      tage: { type: "integer", description: "Wie viele Tage voraus (Standard 14)." },
+    },
+  },
+  schreibt: false,
+  scopes: ["kalender"],
+};
+
 export const WERKZEUG_NOTIZ_ANLEGEN: RedToolDef = {
   id: "notiz.anlegen",
   name: "notiz_anlegen",
@@ -191,6 +205,7 @@ export const WERKZEUGE: RedToolDef[] = [
   WERKZEUG_NOTIZ_SUCHEN,
   WERKZEUG_FINANZ_LESEN,
   WERKZEUG_TODO_LESEN,
+  WERKZEUG_KALENDER_LESEN,
   WERKZEUG_NOTIZ_ANLEGEN,
   WERKZEUG_TODO_ANLEGEN,
   WERKZEUG_ERINNERUNG_ANLEGEN,

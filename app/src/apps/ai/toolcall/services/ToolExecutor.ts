@@ -210,5 +210,16 @@ export function fuehreLeseWerkzeug(db: DB, call: RedToolCall): string {
     if (!offen.length) return "✅ Keine offenen Aufgaben.";
     return `✅ ${offen.length} offene Aufgabe(n):\n` + offen.slice(0, 10).map((t) => `- ${t.text} (${t.prio})`).join("\n");
   }
+  if (call.name === "kalender_lesen") {
+    const heute = iso(new Date());
+    const tage = Number.isFinite(num(call.args.tage)) ? Math.max(1, Math.min(365, Math.round(num(call.args.tage)))) : 14;
+    const grenze = iso(new Date(Date.now() + tage * 86_400_000));
+    const kommend = (db.kalender ?? [])
+      .filter((e) => e.date && e.date >= heute && e.date <= grenze)
+      .sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")))
+      .slice(0, 8);
+    if (!kommend.length) return `📅 Keine Termine in den nächsten ${tage} Tagen.`;
+    return `📅 ${kommend.length} kommende Termine:\n` + kommend.map((e) => `- ${e.date}${e.time ? " " + e.time : ""}: ${e.title}${e.ort ? " @ " + e.ort : ""}`).join("\n");
+  }
   return "Unbekanntes Lese-Werkzeug.";
 }

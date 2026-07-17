@@ -88,6 +88,21 @@ describe("fuehreLeseWerkzeug", () => {
     expect(r).toMatch(/Aufgabe/);
   });
 
+  it("kalender_lesen liefert kommende Termine (oder Leerhinweis)", () => {
+    const r = fuehreLeseWerkzeug(dbStore.getSnapshot(), call("kalender_lesen", { tage: 30 }));
+    expect(typeof r).toBe("string");
+    expect(r).toMatch(/Termine|Termin/);
+  });
+
+  it("kalender_lesen zeigt einen zukünftigen Termin an", () => {
+    const morgen = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+    dbStore.update((db) => {
+      db.kalender = [...(db.kalender ?? []), { id: `k_test_${morgen}`, title: "MaschinenraumTermin", date: morgen, endDate: morgen, time: "10:00", endTime: "11:00", ort: "Büro", catId: "k1", recur: "none", recurUntil: "", note: "" }];
+    });
+    const r = fuehreLeseWerkzeug(dbStore.getSnapshot(), call("kalender_lesen", { tage: 14 }));
+    expect(r).toMatch(/MaschinenraumTermin/);
+  });
+
   it("unbekanntes Lese-Werkzeug bricht nicht ab", () => {
     expect(fuehreLeseWerkzeug(dbStore.getSnapshot(), call("gibt_es_nicht", {}))).toMatch(/Unbekannt/);
   });
