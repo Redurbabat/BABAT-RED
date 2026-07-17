@@ -1,0 +1,35 @@
+# Team „Denkfabrik" — 500 Verbesserungen (brain/ + universe/)
+
+> Revier: **NUR** `app/src/apps/brain/` und `app/src/apps/universe/`.
+> Art: **Renovierung** (reifer Bereich — polieren, Lücken schließen, Analysen schärfen & testen).
+> Branch: `claude/denkfabrik-brain-universe-q8gxau`. Kein PR auf `main`.
+> Regel je Welle: bauen → `cd app && npx tsc -b` + `npx oxlint src` + `npm run test:unit` alles grün → commit + push.
+> Additiv, nichts entfernen. Gold-Graphit, kein Neon. Privat-Leak-Wächter: Tresor/Tagebuch/Intima nie in Ableitungen.
+
+## Baseline (Sessionstart)
+- tsc -b: grün · oxlint src: grün (nur Alt-Warnungen außerhalb des Reviers) · Vitest: **50 Dateien / 465 Tests grün**.
+- Beobachtung: Fast alle Intelligence-Services in `brain/` hatten **keine Unit-Tests** → große, risikofreie Verbesserungs-Ader
+  (Analysen festnageln, dabei Schärfungen finden). Editor (Markdown) bereits reich: Tabellen, Callouts, Bilder, ~~strike~~, ==mark==,
+  verschachtelte Listen, Checkboxen, Code-Copy.
+
+## Fortschritt
+
+| Welle | Thema | Posten | Status |
+|------|-------|--------|--------|
+| — | Baseline & Territorien-Analyse | — | ✅ |
+| 1 | Vitest für MemoryRank + Connection Finder (Analysen festgenagelt) | 1–14 | ✅ |
+
+### Welle 1 — Details (Posten 1–14)
+Zwei bisher untestete Flaggschiff-Intelligence-Services abgesichert (479 statt 465 Tests):
+1. MemoryRank: leeres Ergebnis ohne Notizen. 2. MemoryRank: Vorlagen ignoriert.
+3. MemoryRank: oft verlinkte Hub-Notiz → Score 100 & korrekte Backlink-Zahl.
+4. MemoryRank: Typ-Gewicht (Decision > Daily). 5. MemoryRank: Favorit-Bonus + Begründung.
+6. MemoryRank: Frische-Zerfall (neu > alt) + Begründung. 7. MemoryRank: Themen-Heatmap aus Tags.
+8. MemoryRank: Determinismus. 9. Verbindungen: <2 Notizen → leer.
+10. Verbindungen: geteilter Tag = versteckte Verbindung (Stärke 100). 11. Verbindungen: bereits Verlinktes ausgeschlossen.
+12. Verbindungen: Tag-Gewicht > Titel-Begriff-Gewicht. 13. Verbindungen: Limit respektiert.
+14. `verbinde`: additiv genau ein [[Link]] unter ## Verwandt, idempotent.
+
+## Ideen-Backlog
+(wird laufend aus der Territorien-Analyse gefüllt und je Welle abgearbeitet)
+</content>
