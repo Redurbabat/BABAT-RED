@@ -113,6 +113,14 @@ Alle vier in MEINEM eigenen Code, adversarial verifiziert (CONFIRMED + safe):
 
 **Verifikation Welle 8:** tsc 0 · oxlint 0 Fehler · vitest **523/523** grün (+9).
 
+### Welle 9 — RED MAX Bug-Fixes (aus Audit) ✅
+- [x] 37. **Rollback-Datenverlust behoben** (`rollbackRun`): ein „create"-Schritt, der eine VORBESTEHENDE Datei überschrieb, löschte sie beim Verwerfen (statt den Snapshot zu restaurieren). Jetzt entscheidet die Reihenfolge am realen FS-Effekt: `versionId` vorhanden → restaurieren; nur wirklich NEUE Dateien (`erstellt`/create ohne Snapshot) löschen. Schema additiv `RedMaxSchritt.erstellt`, in `setzeSchrittErgebnis` persistiert (`fuehreSchritt` liefert es bereits). **medium/Datenverlust**.
+- [x] 38. **Trust-Tier-Inflation behoben** (`redmaxTier`): verworfene (zurückgerollte) Runs zählen nicht mehr als Erfolg — der Tier klettert nicht mehr auf „auto", obwohl der Nutzer die Ergebnisse ablehnte.
+- [x] 39. **`researchMoeglich`** meldet nur noch bei Browser-Use „möglich" — crawl4ai allein scheiterte immer (`fuehreResearch` wirft dafür), die UI zeigte aber „verfügbar".
+- [x] 40. Vitest (+7): redmaxTier (verworfen zählt nicht / fertig→auto / gemischt), researchMoeglich (browseruse/crawl4ai/leer/Kill-Switch).
+
+**Verifikation Welle 9:** tsc 0 · oxlint 0 Fehler · vitest **530/530** grün (+7).
+
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
 Kern (W1) · agentische Schleife + Lese-Tools (W2) · kernel-Anbindung/Agent-Scoping (W3) ·

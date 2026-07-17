@@ -407,6 +407,10 @@ export interface RedMaxSchritt {
   detail?: string;
   versionId?: string; // Backup-Snapshot für Rollback (Teil 3)
   dauerMs?: number; // ⏱ 500er #401: Dauer des Schritts (Transparenz)
+  /** true = dieser Schritt hat die Datei NEU angelegt (existierte vorher nicht).
+   * Rollback nutzt es, um NUR wirklich neue Dateien zu löschen — bearbeitete
+   * (mit versionId) werden restauriert, nie gelöscht. Additiv. */
+  erstellt?: boolean;
 }
 export interface RedMaxQuelle { quelle: string; text: string }
 /** 🧠 RED CEO — Urteil eines Rats-Agenten zum Plan (Multi-Agent-Supervisor, Teil 11).
