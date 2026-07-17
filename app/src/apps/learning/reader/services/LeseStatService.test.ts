@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { leseWoche, verbucheGelesen, gelesenDieseWoche } from "./LeseStatService";
+import { leseWoche, verbucheGelesen, gelesenDieseWoche, leseVerlauf, leseGesamt, besteLeseWoche } from "./LeseStatService";
 
 describe("leseWoche (ISO-Kalenderwoche)", () => {
   it("liefert das YYYY-Www-Format", () => {
@@ -36,5 +36,27 @@ describe("verbucheGelesen / gelesenDieseWoche", () => {
   it("zählt Wörter mit Bindestrich/Apostroph als eins", () => {
     verbucheGelesen("Schutz-Leiter L'énergie");
     expect(gelesenDieseWoche()).toBe(2);
+  });
+});
+
+describe("leseVerlauf / leseGesamt / besteLeseWoche", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("leer → leerer Verlauf, Gesamt 0, keine beste Woche", () => {
+    expect(leseVerlauf()).toEqual([]);
+    expect(leseGesamt()).toBe(0);
+    expect(besteLeseWoche()).toBeNull();
+  });
+
+  it("Verlauf chronologisch, Gesamt summiert, beste Woche = Maximum", () => {
+    localStorage.setItem("redOs.leseWoerter", JSON.stringify({ "2026-W03": 40, "2026-W01": 10, "2026-W02": 25 }));
+    expect(leseVerlauf().map((w) => w.woche)).toEqual(["2026-W01", "2026-W02", "2026-W03"]);
+    expect(leseGesamt()).toBe(75);
+    expect(besteLeseWoche()).toEqual({ woche: "2026-W03", anzahl: 40 });
+  });
+
+  it("verbucheGelesen fließt in Gesamt ein", () => {
+    verbucheGelesen("eins zwei drei");
+    expect(leseGesamt()).toBe(3);
   });
 });

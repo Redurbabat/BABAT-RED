@@ -12,7 +12,7 @@ import {
 import { leseRedOs, neueNotiz } from "../../brain/wissen/services/WissenService";
 import { leseLexis } from "../lexis/services/LexisService";
 import { verbucheLesung } from "../lexisgraph/services/LexisGraphService";
-import { verbucheGelesen, gelesenDieseWoche } from "./services/LeseStatService";
+import { verbucheGelesen, gelesenDieseWoche, leseGesamt, besteLeseWoche } from "./services/LeseStatService";
 
 /* ============================================================
  * 📖 RED Reader light (Blueprint LEX-009) — eigenen Text lesen,
@@ -194,6 +194,17 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
           )}
           {text && <button className="wow-btn" onClick={() => { speichereText(""); setAktivWort(null); stummSchalten(); setLiest(false); }}>✖ Text leeren</button>}
         </ModulKopf>
+
+        {leseGesamt() > 0 && (() => {
+          const beste = besteLeseWoche();
+          return (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10, fontSize: 12 }} data-e2e="lese-statistik">
+              <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>📖 {gelesenDieseWoche()} Wörter diese Woche</span>
+              <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>Σ {leseGesamt().toLocaleString("de-CH")} gesamt</span>
+              {beste && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(63,185,80,0.10)", border: "1px solid var(--border-c)" }}>🏅 Beste Woche: {beste.anzahl}</span>}
+            </div>
+          );
+        })()}
 
         {quote && (
           <div className="wow-card" style={{ padding: "8px 14px", marginBottom: 10, fontSize: 12.5, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} data-e2e="bekannt-quote">

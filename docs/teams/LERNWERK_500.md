@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 113 / 500**
+**Erledigt: 118 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -174,3 +174,10 @@ Auswertungen über dem Stundenplan (SchuleService kann nur add/delete).
 - [x] TutorService (13) — Fortschritt, Blöcke, findeKarte, uebeTutorKarte
 - [x] LexisStatistikService (10) — baueLexisStatistik: Reifegrade/Verlauf/Themen
 - [x] 54 neue Tests; Voll-tsc grün; 248 Learning-Tests grün
+
+### Welle 15 — Lese-Verlauf (Reader)
+- [x] `leseVerlauf` — Wochen chronologisch (Trend)
+- [x] `leseGesamt` — Summe aller gelesenen Wörter
+- [x] `besteLeseWoche` — Rekordwoche
+- [x] persistente Lese-Statistik-Chips im Reader (Woche/Gesamt/Rekord)
+- [x] 3 neue Vitest-Fälle (LeseStatService.test.ts erweitert), tsc/oxlint grün
