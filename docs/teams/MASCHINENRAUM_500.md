@@ -139,6 +139,19 @@ unverhältnismäßig).
 
 **Verifikation Welle 11:** tsc 0 · oxlint 0 Fehler · vitest **532/532** grün (keine Regression).
 
+### Welle 12 — kleinere Robustheits-Fixes (aus Audit) ✅
+- [x] 48. **Intent-Schlüssel „erk"** wortgebunden (Space-Padding nutzt das bestehende space-umrandete Matching): feuert nicht mehr als 3-Zeichen-Teilstring auf „Werk/merken/Verkehr/stärker".
+- [x] 49. **Decision-Sim-Guard** an den Service angeglichen (Optionen ≥ 2 Zeichen) — 1-Zeichen-Optionen ergaben sonst eine leere Simulation trotz bestandenem UI-Check.
+- [x] 50. **RED Ops Budget-Balken** nutzt jetzt das rollende 30-Tage-Fenster (`tage30Kosten`) statt des Kalendermonats (der am Monatsanfang ~0 zeigte) — ehrlich als „letzte 30 T" beschriftet (Text + aria-label).
+- [x] 51. Vitest (+2): routeIntent feuert nicht auf „erk"-Teilstring, aber auf standalone „erk".
+
+**Verifikation Welle 12:** tsc 0 · oxlint 0 Fehler · vitest **534/534** grün (+2).
+
+### Bewusst NICHT umgesetzt (aus Audit, mit Grund)
+- **2 REFUTED** Findings (adversarial widerlegt) — nicht angefasst.
+- **Tote Dateien** `kernel/agents/AgentOutcome.ts` + `kernel/context/ContextCompactor.ts` (importeurlos): NICHT gelöscht — die Verfassung verbietet Löschen ohne Nutzer-Freigabe (Weg: Liste → Nutzer wählt → eigener Aufräum-PR).
+- **OllamaService modul-globales `letzteNutzung`** (nebenläufige kiChat-Aufrufe teilen den Slot → ungenaue Token-Attribution bei RED CEO/Rat `Promise.all`): eigene Welle 13 (invasiv über 5 Adapter am Choke-Point — verdient Sorgfalt).
+
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
 Kern (W1) · agentische Schleife + Lese-Tools (W2) · kernel-Anbindung/Agent-Scoping (W3) ·
