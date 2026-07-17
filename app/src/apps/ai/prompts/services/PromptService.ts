@@ -38,7 +38,16 @@ export const PROMPT_STARTER: Omit<PromptVorlage, "id">[] = [
   // Kreativ & Elektro (RED-Kontext)
   { titel: "Ideen brainstormen", text: "Gib mir 15 unterschiedliche Ideen zu folgendem Thema — von naheliegend bis ungewöhnlich:\n\n", tags: ["kreativ"], favorit: false },
   { titel: "Schaltung erklären (CH)", text: "Erkläre die folgende Elektro-Schaltung im Schweizer NIN-Kontext verständlich, mit Sicherheitshinweis:\n\n", tags: ["elektro"], favorit: false },
+  { titel: "NIN-Frage beantworten", text: "Beantworte diese Frage nach der Schweizer Niederspannungs-Installationsnorm (NIN), mit kurzer Begründung und Praxisbezug:\n\n", tags: ["elektro"], favorit: false },
+  { titel: "Fehlersuche Schaltung", text: "Diese Schaltung funktioniert nicht wie erwartet: … Nenne die wahrscheinlichsten Fehlerursachen und die Prüfreihenfolge (Sicherheit zuerst).", tags: ["elektro"], favorit: false },
   { titel: "Kurmancî üben", text: "Stelle mir 5 einfache Sätze auf Kurmancî (Hawar) mit deutscher Übersetzung zum Nachsprechen:\n\n", tags: ["sprache"], favorit: false },
+  // Finanzen & Alltag
+  { titel: "Budget prüfen", text: "Hier sind meine monatlichen Einnahmen und Ausgaben: … Wo kann ich realistisch sparen, ohne stark zu verzichten? Nenne 3 konkrete Hebel.", tags: ["finanzen"], favorit: false },
+  { titel: "Grosse Anschaffung", text: "Ich überlege, Folgendes zu kaufen: … Hilf mir zu entscheiden: brauche ich es, was kostet es über ein Jahr, welche Alternativen gibt es?", tags: ["finanzen"], favorit: false },
+  // Reflexion & Gewohnheiten
+  { titel: "Tagesreflexion", text: "Stell mir 3 kurze Fragen zur Reflexion meines Tages (was lief gut, was lernte ich, was mache ich morgen anders).", tags: ["reflexion"], favorit: false },
+  { titel: "Gewohnheit aufbauen", text: "Ich möchte diese Gewohnheit aufbauen: … Gib mir einen winzigen ersten Schritt, einen Auslöser und eine Belohnung (Habit-Loop).", tags: ["reflexion"], favorit: false },
+  { titel: "Woche planen", text: "Das sind meine Ziele und Termine dieser Woche: … Schlage einen fokussierten Wochenplan mit maximal 3 Prioritäten pro Tag vor.", tags: ["planen"], favorit: false },
 ];
 
 /** Lesen (Render): niemals schreiben — leseRedOs liefert eine Kopie. */

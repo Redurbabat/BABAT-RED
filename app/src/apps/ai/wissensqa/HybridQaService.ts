@@ -67,7 +67,7 @@ function echoPersona(): { name: string; emoji: string } {
 }
 
 /** Kompakter Erdungs-Block aus den ausgewählten Notizen (verbundene sind markiert). */
-function quellenText(quellen: HybridQuelle[]): string {
+export function quellenText(quellen: HybridQuelle[]): string {
   return quellen
     .map((q) => `## ${q.notiz.titel}${q.graph ? " (verbunden)" : ""}\n${q.notiz.inhalt.replace(/\s+/g, " ").slice(0, 400)}`)
     .join("\n\n");
