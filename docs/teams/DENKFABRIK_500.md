@@ -20,6 +20,13 @@
 | 1 | Vitest für MemoryRank + Connection Finder (Analysen festgenagelt) | 1–14 | ✅ |
 | 2 | Vitest für Knowledge DNA + Contradiction Finder | 15–25 | ✅ |
 | 3 | Vitest für Compound Interest + Opportunity Engine + Thinking Graph | 26–36 | ✅ |
+| 4 | Vitest für Missing Knowledge + Mentor + Shadow | 37–46 | ✅ |
+
+### Welle 4 — Details (Posten 37–46)
+Wissenslücken/Mentor/Muster abgesichert (511 Tests): 37. Lücken-Leerzustand. 38. Ghost-Links/dünne Themen/offene Fragen/Inseln.
+39. verstaubt = hoher Rang + ≥90 Tage. 40. fuelleGhost legt Ghost-Notiz an. 41. Mentor: leer ohne Notizen/Ziele.
+42. Mentor: Vertiefen/Lücke/Ziel-Fragen aus Anlässen. 43. Mentor-Limit. 44. Mentor-Icons. 45. Shadow: <3 Notizen → leer.
+46. Shadow: Signatur-Wörter + Längen-Tendenz + Favoriten.
 
 ### Welle 3 — Details (Posten 26–36)
 Drei weitere Intelligence-Analysen abgesichert (501 Tests): 26. Zins: leer ohne Notizen.
