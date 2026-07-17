@@ -26,9 +26,32 @@ export interface Entdeckung {
   prio: number; // kleiner = wichtiger
 }
 
+/** Lokales Folge-Datum (YYYY-MM-DD → +1 Tag) ohne UTC-Drift — Muster utils/date.iso(). */
+function plusTag(isoDatum: string): string {
+  const [y, m, d] = isoDatum.split("-").map(Number);
+  return iso(new Date(y, m - 1, d + 1));
+}
+
 export function baueEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] {
   const out: Entdeckung[] = [];
   const karten = db.flashcards || [];
+
+  // Termine heute (nicht erledigt) — höchste Alltags-Priorität
+  const kalender = db.kalender || [];
+  const heuteTermine = kalender.filter((e) => e.date === heute && !e.erledigt);
+  if (heuteTermine.length) {
+    const erst = [...heuteTermine].sort((a, b) => (a.time || "99").localeCompare(b.time || "99"))[0];
+    out.push({ typ: "faellig", icon: "📅", titel: `${heuteTermine.length} Termin${heuteTermine.length === 1 ? "" : "e"} heute`,
+      detail: `${erst.time ? `${erst.time} · ` : ""}${erst.title}${heuteTermine.length > 1 ? ` (+${heuteTermine.length - 1})` : ""}`,
+      zielTab: "kalender", prio: 0 });
+  }
+  // Termine morgen — Vorbereitungs-Hinweis
+  const morgen = plusTag(heute);
+  const morgenTermine = kalender.filter((e) => e.date === morgen && !e.erledigt);
+  if (morgenTermine.length) {
+    out.push({ typ: "faellig", icon: "🗓", titel: `${morgenTermine.length} Termin${morgenTermine.length === 1 ? "" : "e"} morgen`,
+      detail: morgenTermine.map((e) => e.title).slice(0, 3).join(" · "), zielTab: "kalender", prio: 4 });
+  }
 
   // Nahe Prüfung
   const pr = anstehendePruefungen(db, heute)[0];
