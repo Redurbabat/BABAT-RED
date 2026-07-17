@@ -18,6 +18,14 @@
 |------|-------|--------|--------|
 | — | Baseline & Territorien-Analyse | — | ✅ |
 | 1 | Vitest für MemoryRank + Connection Finder (Analysen festgenagelt) | 1–14 | ✅ |
+| 2 | Vitest für Knowledge DNA + Contradiction Finder | 15–25 | ✅ |
+
+### Welle 2 — Details (Posten 15–25)
+DNA & Widerspruch abgesichert (490 Tests): 15. DNA-Leerzustand. 16. echte Verbindungszählung + Dichte.
+17. Themen-Trend jung↔alt (wachsend/abklingend). 18. Denkstil-Verteilung (Decision dominiert, Anteil).
+19. Bücher/Personen nach Typ. 20. „So denkst du"-Zusammenfassung. 21. Polarität = Pos−Neg-Signalwörter.
+22. Polarität 0 ohne Haltung. 23. Widerspruch: gegensätzliches Paar zum Tag + Monatsabstand.
+24. haltungslose Notizen ignoriert. 25. gleichgerichtete Notizen nicht als Widerspruch.
 
 ### Welle 1 — Details (Posten 1–14)
 Zwei bisher untestete Flaggschiff-Intelligence-Services abgesichert (479 statt 465 Tests):
