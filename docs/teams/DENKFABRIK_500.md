@@ -28,6 +28,12 @@
 | 9 | Mentor ausgebaut: Widerspruchs- & Chancen-Fragen (Feature + Tests) | 84–88 | ✅ |
 | 10 | Vitest für RED Memory (Privat-Leak-Wächter Tresor/Tagebuch + Suche) | 89–93 | ✅ |
 | 11 | Vitest für WissenService-Kern (Editor-Fundament, 20 Tests) | 94–113 | ✅ |
+| 12 | Vitest für RED Reasoning (setzeAbschnitt-Idempotenz u. a.) | 114–119 | ✅ |
+
+### Welle 12 — Details (Posten 114–119)
+Rückkopplungsschleife abgesichert (581 Tests): 114. setzeAbschnitt hängt an. 115. idempotente Ersetzung (kein Duplikat).
+116. Abschnitt ersetzen, folgenden ## unberührt lassen. 117. Morning Brief mit Kernabschnitten + offenen Aufgaben.
+118. Vault-Diagnose (Ghosts/Duplikate/Waisen). 119. neueDecision legt Decision-Notiz mit Frontmatter an.
 
 ### Welle 11 — Details (Posten 94–113)
 Das Editor-Fundament abgesichert (575 Tests): parseWikilinks (Dedupe/Alias), parseTags (Zeilenanfang/Klammern/keine Überschriften/klein),
