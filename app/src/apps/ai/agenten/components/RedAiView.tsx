@@ -565,6 +565,16 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
       if (!c) { c = { agentId: agent.id, nachrichten: [] }; r.chats = [...r.chats, c]; }
       c.nachrichten = [...c.nachrichten, { rolle: "user", text: anzeige + (gesendetesBild && text ? " 📷" : ""), zeit: new Date().toISOString() }];
     });
+    // Nimmt die soeben optimistisch angehängte User-Nachricht wieder zurück, wenn die Frage
+    // zum erneuten Senden ins Eingabefeld zurückgelegt wird — sonst dupliziert das Re-Senden
+    // die User-Nachricht (Guard: nur eine User-Nachricht am Ende entfernen, nie eine Agent-Antwort).
+    const frageZuruecklegen = () => {
+      update((d: DB) => {
+        const c = ros(d).chats.find((x) => x.agentId === agent.id);
+        if (c && c.nachrichten.at(-1)?.rolle === "user") c.nachrichten = c.nachrichten.slice(0, -1);
+      });
+      setFrage(text); setBild(gesendetesBild);
+    };
     try {
       const verlauf: ChatMessage[] = nachrichten.map((n) => ({ role: n.rolle === "user" ? "user" : "assistant", content: n.text }));
       // 🔗 RAG: passende Notizen (BM25 + Graph-Nachbarn) als Zusatz-Kontext erden — nur bei Textfrage & aktiviert.
@@ -599,15 +609,14 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
             c.nachrichten = [...c.nachrichten, { rolle: "agent", text: teil + "\n\n_⏹ Antwort gestoppt._", zeit: new Date().toISOString() }];
           });
         } else {
-          setFrage(text); setBild(gesendetesBild);
+          frageZuruecklegen();
         }
         showToast("⏹ Antwort gestoppt.");
         return;
       }
       // ❌→🔁 500er #393: Fehler sichtbar machen + 1-Klick-Retry (Frage bleibt erhalten)
       console.error("KI-Antwort fehlgeschlagen", e);
-      setFrage(text);
-      setBild(gesendetesBild);
+      frageZuruecklegen();
       setSendeFehler(e instanceof Error ? e.message : String(e));
     } finally {
       abbruchRef.current = null;

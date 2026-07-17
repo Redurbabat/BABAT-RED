@@ -129,6 +129,16 @@ Alle vier in MEINEM eigenen Code, adversarial verifiziert (CONFIRMED + safe):
 
 **Verifikation Welle 10:** tsc 0 · oxlint 0 Fehler · vitest **532/532** grün (+2).
 
+### Welle 11 — Tools + Automationen + Chat (aus Audit) ✅
+Integrationsnahe Fixes (FileSystem/Automation-Runner/React-Streaming) — adversarial
+verifiziert, über tsc/oxlint + bestehende Tests abgesichert (brittle Unit-Tests
+unverhältnismäßig).
+- [x] 45. **RED Code `wiederherstelleVersion`**: Zielversion ZUERST holen + prüfen, DANN den Vorher-Snapshot — sonst konnte der Snapshot am Retention-Rand (Cap 20) genau die wiederherzustellende Version verdrängen (Datenverlust). **medium**.
+- [x] 46. **Karten-Automation `karten-erzeugen`**: duplikatsicher auch INNERHALB eines Laufs (gesehen-Set über die Karten-Signatur inkl. der soeben erzeugten) — identische Notiz-Paare legten vorher Duplikate an. **medium**.
+- [x] 47. **RED AI Chat**: nach Abbruch-ohne-Teilantwort bzw. Fehler wird die optimistisch angehängte User-Nachricht zurückgenommen, bevor die Frage neu ins Eingabefeld gelegt wird — sonst dupliziert Re-Senden die User-Nachricht (und schickt sie doppelt ans Modell). **medium**.
+
+**Verifikation Welle 11:** tsc 0 · oxlint 0 Fehler · vitest **532/532** grün (keine Regression).
+
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
 Kern (W1) · agentische Schleife + Lese-Tools (W2) · kernel-Anbindung/Agent-Scoping (W3) ·
