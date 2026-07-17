@@ -34,6 +34,7 @@ import { SemesterVergleich } from "./SemesterVergleich";
 import { ZeugnisSimulator } from "./ZeugnisSimulator";
 import { HausaufgabenTabelle } from "./HausaufgabenTabelle";
 import { PruefungenBoard } from "./PruefungenBoard";
+import { NotenAnalyseKarte } from "./NotenAnalyseKarte";
 
 interface SchuleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -64,7 +65,7 @@ function NotenSparkline({ werte, farbe }: { werte: number[]; farbe: string }) {
 }
 
 export function SchuleView({ showToast }: SchuleViewProps) {
-  const [db] = useDB();
+  const [db] = useDB();
   const [mode, setMode] = useState<Mode>("faecher");
   const [openFach, setOpenFach] = useState<string | null>(null);
 
@@ -540,6 +541,7 @@ function Bericht() {
         ))}
       </div>
 
+      <NotenAnalyseKarte />
       <ZeugnisSimulator />
       <SemesterVergleich />
     </div>

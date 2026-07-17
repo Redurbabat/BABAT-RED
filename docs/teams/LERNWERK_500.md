@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 53 / 500**
+**Erledigt: 59 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -97,3 +97,12 @@ verworfen: physik/mathe/abu/nin sind in der Bibliothek bereits abgedeckt — kei
 - [x] Mutatoren addSemester/addFach/addNote/deleteNote/updateZeugnis
 - [x] Mutatoren Hausaufgaben & Prüfungen (anlegen/umschalten/löschen)
 - [x] 16 Vitest-Fälle (`SchuleService.test.ts`), alle grün
+
+### Welle 7 — Noten-Analyse sichtbar (Schule-Bericht, Recharts)
+Surft W1 im Bericht — vorher nur Gesamtschnitt + Fächerliste.
+- [x] `NotenAnalyseKarte.tsx` — Kennzahlen Gesamtschnitt/Quote/Risiko
+- [x] Stärkstes/schwächstes Fach
+- [x] Notenverteilungs-Balkendiagramm (Recharts, farbcodiert 1–6)
+- [x] Risiko-Fächer-Warnung (< 4)
+- [x] Interaktiver Was-wäre-wenn-Rechner (Fach × Note × Gewicht → neuer Schnitt)
+- [x] additiv im Bericht eingebunden, tsc/oxlint grün
