@@ -2,6 +2,7 @@ import type { DB } from "../../../database/schema";
 import type { TabId } from "../../../app/redOsSpaces";
 import { iso, findeDatumInZeile } from "../../../utils/date";
 import { addEvent } from "../../projects/kalender/services/KalenderService";
+import { neuesTodo } from "../../projects/fokus/services/FokusService";
 import {
   leseRedOs,
   updateNotiz,
@@ -21,15 +22,17 @@ import {
  * jeder Vorschlag hat einen expliziten „Übernehmen"-Klick, und jede Aktion
  * ist additiv (Tag anhängen / Termin anlegen), niemals löschend.
  *
- * Drei Vorschlags-Typen:
- *  1. „tag"      Notiz ohne #tags, aber mit bekanntem Thema → Tag anhängen.
- *  2. „termin"   @YYYY-MM-DD-Marker ohne Kalendereintrag → Termin anlegen.
- *  3. „ausbauen" sehr dünne Notiz oder [[Ghost-Link]] → sanfter Hinweis (nur Sprung).
+ * Fünf Vorschlags-Typen:
+ *  1. „tag"        Notiz ohne #tags, aber mit bekanntem Thema → Tag anhängen.
+ *  2. „termin"     @YYYY-MM-DD-Marker ohne Kalendereintrag → Termin anlegen.
+ *  3. „todo"       offene „- [ ]"-Aufgabenzeile ohne Datum → echtes To-Do in RED Fokus.
+ *  4. „verknuepfen" zwei Notizen teilen ≥2 Themen, sind aber nicht verlinkt → [[Verwandt]].
+ *  5. „ausbauen"   sehr dünne Notiz oder [[Ghost-Link]] → sanfter Hinweis (nur Sprung).
  * ============================================================ */
 
 export interface RedVorschlag {
   id: string; // stabile ID (Dedupe + „Ausblenden" via localStorage)
-  typ: "tag" | "termin" | "ausbauen";
+  typ: "tag" | "termin" | "todo" | "verknuepfen" | "ausbauen";
   ico: string;
   titel: string;
   detail: string;
@@ -168,7 +171,94 @@ function terminVorschlaege(db: DB): RedVorschlag[] {
   return out;
 }
 
-/* ---------- 3. Verwaiste / dünne Notizen (nur Hinweis) ---------- */
+/* ---------- 3. Offene Aufgaben-Zeile → echtes To-Do ---------- */
+/** Erkennt undatierte „- [ ] …"-Markdown-Aufgaben in Notizen und schlägt vor,
+ * sie als echtes To-Do in RED Fokus anzulegen. Datierte Aufgaben behandelt
+ * terminVorschlaege (Kalender) — hier bewusst übersprungen (keine Doppelung). */
+function todoTextAusZeile(zeile: string): string {
+  return zeile
+    .replace(/^\s*[-*+]\s*\[[ ]\]\s*/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function todoVorhanden(db: DB, text: string): boolean {
+  const norm = text.toLowerCase();
+  return (db.todos || []).some((t) => t.text.trim().toLowerCase() === norm);
+}
+function todoVorschlaege(db: DB): RedVorschlag[] {
+  const out: RedVorschlag[] = [];
+  for (const n of echteNotizen(db)) {
+    for (const zeile of n.inhalt.split(/\r?\n/)) {
+      if (!/^\s*[-*+]\s*\[ \]\s*\S/.test(zeile)) continue; // nur offene Checkboxen mit Inhalt
+      if (findeDatumInZeile(zeile)) continue; // datierte → terminVorschlaege
+      const text = todoTextAusZeile(zeile);
+      if (text.length < 3 || todoVorhanden(db, text)) continue;
+      out.push({
+        id: `todo:${n.id}:${text.toLowerCase()}`,
+        typ: "todo",
+        ico: "✅",
+        titel: "Aufgabe übernehmen",
+        detail: `„${text}" aus Notiz „${n.titel}" als To-Do in RED Fokus anlegen?`,
+        notizId: n.id,
+        notizTitel: n.titel,
+        tab: "fokus",
+        aktion: (d: DB) => {
+          if (todoVorhanden(d, text)) return; // idempotent
+          neuesTodo(text, "mittel")(d);
+        },
+      });
+      if (out.length >= 6) return out;
+    }
+  }
+  return out;
+}
+
+/* ---------- 4. Verwandte Notizen verknüpfen ---------- */
+/** Zwei echte Notizen teilen ≥2 gemeinsame Tags, sind aber (in eine Richtung)
+ * nicht per [[Wikilink]] verbunden → schlägt eine „Verwandt: [[B]]"-Zeile in A vor.
+ * Nur A→B je Paar (A steht vor B in der Liste) — keine symmetrischen Duplikate. */
+function verknuepfVorschlaege(db: DB): RedVorschlag[] {
+  const notizen = echteNotizen(db);
+  const mitTags = notizen
+    .map((n) => ({ n, tags: new Set(parseTags(n.inhalt)), links: parseWikilinks(n.inhalt).map((l) => l.toLowerCase()) }))
+    .filter((x) => x.tags.size >= 2);
+  const out: RedVorschlag[] = [];
+  for (let i = 0; i < mitTags.length; i++) {
+    const a = mitTags[i];
+    for (let j = i + 1; j < mitTags.length; j++) {
+      const b = mitTags[j];
+      // gemeinsame Tags zählen
+      let gemeinsam = 0;
+      for (const t of a.tags) if (b.tags.has(t)) gemeinsam++;
+      if (gemeinsam < 2) continue;
+      if (a.links.includes(b.n.titel.toLowerCase()) || b.links.includes(a.n.titel.toLowerCase())) continue; // schon verbunden
+      const zielId = a.n.id;
+      const zielTitel = b.n.titel;
+      out.push({
+        id: `link:${a.n.id}:${b.n.id}`,
+        typ: "verknuepfen",
+        ico: "🔗",
+        titel: `„${a.n.titel}" ↔ „${zielTitel}" verknüpfen`,
+        detail: `Beide Notizen teilen ${gemeinsam} Themen, sind aber nicht verlinkt. [[${zielTitel}]] anhängen?`,
+        notizId: a.n.id,
+        notizTitel: a.n.titel,
+        tab: "wissen",
+        aktion: (d: DB) => {
+          const akt = leseRedOs(d).notizen.find((x) => x.id === zielId);
+          if (!akt) return;
+          if (parseWikilinks(akt.inhalt).map((l) => l.toLowerCase()).includes(zielTitel.toLowerCase())) return; // idempotent
+          const neu = `${akt.inhalt.replace(/\s*$/, "")}\n\nVerwandt: [[${zielTitel}]]\n`;
+          updateNotiz(zielId, { inhalt: neu })(d);
+        },
+      });
+      if (out.length >= 4) return out;
+      break; // pro Quell-Notiz nur EIN Verknüpfungs-Vorschlag
+    }
+  }
+  return out;
+}
+
+/* ---------- 5. Verwaiste / dünne Notizen (nur Hinweis) ---------- */
 function ausbauVorschlaege(db: DB): RedVorschlag[] {
   const notizen = echteNotizen(db);
   const out: RedVorschlag[] = [];
@@ -216,5 +306,11 @@ function ausbauVorschlaege(db: DB): RedVorschlag[] {
 
 /** Alle proaktiven Vorschläge, rein aus redOs.notizen abgeleitet. */
 export function baueVorschlaege(db: DB): RedVorschlag[] {
-  return [...tagVorschlaege(db), ...terminVorschlaege(db), ...ausbauVorschlaege(db)];
+  return [
+    ...tagVorschlaege(db),
+    ...terminVorschlaege(db),
+    ...todoVorschlaege(db),
+    ...verknuepfVorschlaege(db),
+    ...ausbauVorschlaege(db),
+  ];
 }

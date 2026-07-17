@@ -102,6 +102,8 @@ function ladeDismiss(): Set<string> {
 const VORSCHLAG_AKZENT: Record<RedVorschlag["typ"], string> = {
   tag: "#c9a76a", // Gold — Übernehmen
   termin: "#8fa5ae", // Stahlblau — Übernehmen
+  todo: "#c9a76a", // Gold — Übernehmen (Aufgabe)
+  verknuepfen: "#e2c892", // Champagner — Übernehmen (Verknüpfung)
   ausbauen: "#8d6c3c", // Brass — nur Hinweis/Sprung
 };
 
