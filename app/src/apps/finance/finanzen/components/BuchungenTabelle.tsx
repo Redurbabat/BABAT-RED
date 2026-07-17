@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { FinanzEintrag } from "../../../../database/schema";
 import { fmtDate } from "../../../../utils/date";
@@ -22,6 +22,7 @@ export function BuchungenTabelle() {
   const [katFilter, setKatFilter] = useState("");
   const [sortFeld, setSortFeld] = useState<SortFeld>("date");
   const [asc, setAsc] = useState(false);
+  const [gruppiert, setGruppiert] = useState(false); // Notion „Group by Kategorie"
 
   const kategorien = useMemo(() => [...new Set(eintraege.map((e) => e.kat).filter(Boolean))].sort(), [eintraege]);
 
@@ -48,6 +49,23 @@ export function BuchungenTabelle() {
     const aus = gefiltert.filter((e) => e.typ === "aus").reduce((s, e) => s + e.betrag, 0);
     return { ein, aus, saldo: ein - aus };
   }, [gefiltert]);
+
+  // Notion „Group by Kategorie" — Gruppen mit Zwischensumme, größte Ausgaben zuerst.
+  const gruppen = useMemo(() => {
+    if (!gruppiert) return null;
+    const map = new Map<string, FinanzEintrag[]>();
+    for (const e of gefiltert) {
+      const key = e.kat || "—";
+      (map.get(key) || map.set(key, []).get(key)!).push(e);
+    }
+    return [...map.entries()]
+      .map(([kat, eintr]) => {
+        const ein = eintr.filter((e) => e.typ === "ein").reduce((s, e) => s + e.betrag, 0);
+        const aus = eintr.filter((e) => e.typ === "aus").reduce((s, e) => s + e.betrag, 0);
+        return { kat, eintr, ein, aus, saldo: ein - aus };
+      })
+      .sort((a, b) => b.aus - a.aus || b.ein - a.ein);
+  }, [gefiltert, gruppiert]);
 
   const sortieren = (f: SortFeld) => { if (f === sortFeld) setAsc((a) => !a); else { setSortFeld(f); setAsc(f === "date" ? false : true); } };
   const pfeil = (f: SortFeld) => (f === sortFeld ? (asc ? " ▲" : " ▼") : "");
@@ -78,6 +96,7 @@ export function BuchungenTabelle() {
           </select>
         )}
         <span style={{ fontSize: 13, color: "var(--muted-c)" }} role="status">{gefiltert.length} Buchungen</span>
+        <button className={`wow-chip${gruppiert ? " active" : ""}`} aria-pressed={gruppiert} onClick={() => setGruppiert((v) => !v)} title="Nach Kategorie gruppieren">🗂 Gruppieren</button>
         <button className="wow-chip" onClick={exportCsv} title="Als CSV exportieren">⬇ CSV</button>
       </div>
       <div className="wow-card" style={{ padding: 0, overflowX: "auto" }}>
@@ -91,16 +110,35 @@ export function BuchungenTabelle() {
             </tr>
           </thead>
           <tbody>
-            {gefiltert.map((e) => (
-              <tr key={e.id} style={{ borderBottom: "1px solid var(--border-c)" }}>
-                <td style={{ ...z, opacity: 0.8, whiteSpace: "nowrap" }}>{e.date ? fmtDate(e.date) : "—"}</td>
-                <td style={z}>{e.kat || "—"}{e.note ? <span style={{ opacity: 0.5, fontSize: 11 }}> · {e.note}</span> : null}</td>
-                <td style={z}>{e.typ === "ein" ? "➕ Einnahme" : "➖ Ausgabe"}</td>
-                <td style={{ ...z, textAlign: "right", fontWeight: 600, color: e.typ === "ein" ? "#3fb950" : "#b5675f", whiteSpace: "nowrap" }}>
-                  {e.typ === "ein" ? "+" : "−"}{chf(e.betrag)}
-                </td>
-              </tr>
-            ))}
+            {gruppen
+              ? gruppen.map((g) => (
+                <Fragment key={g.kat}>
+                  <tr style={{ background: "rgba(255,255,255,0.03)" }}>
+                    <td colSpan={3} style={{ ...z, fontWeight: 700 }}>🗂 {g.kat} <span style={{ opacity: 0.55, fontWeight: 400 }}>· {g.eintr.length}</span></td>
+                    <td style={{ ...z, textAlign: "right", fontWeight: 700, whiteSpace: "nowrap", color: g.saldo >= 0 ? "#3fb950" : "#b5675f" }}>{chf(g.saldo)}</td>
+                  </tr>
+                  {g.eintr.map((e) => (
+                    <tr key={e.id} style={{ borderBottom: "1px solid var(--border-c)" }}>
+                      <td style={{ ...z, opacity: 0.8, whiteSpace: "nowrap", paddingLeft: 22 }}>{e.date ? fmtDate(e.date) : "—"}</td>
+                      <td style={z}>{e.note || "—"}</td>
+                      <td style={z}>{e.typ === "ein" ? "➕ Einnahme" : "➖ Ausgabe"}</td>
+                      <td style={{ ...z, textAlign: "right", fontWeight: 600, color: e.typ === "ein" ? "#3fb950" : "#b5675f", whiteSpace: "nowrap" }}>
+                        {e.typ === "ein" ? "+" : "−"}{chf(e.betrag)}
+                      </td>
+                    </tr>
+                  ))}
+                </Fragment>
+              ))
+              : gefiltert.map((e) => (
+                <tr key={e.id} style={{ borderBottom: "1px solid var(--border-c)" }}>
+                  <td style={{ ...z, opacity: 0.8, whiteSpace: "nowrap" }}>{e.date ? fmtDate(e.date) : "—"}</td>
+                  <td style={z}>{e.kat || "—"}{e.note ? <span style={{ opacity: 0.5, fontSize: 11 }}> · {e.note}</span> : null}</td>
+                  <td style={z}>{e.typ === "ein" ? "➕ Einnahme" : "➖ Ausgabe"}</td>
+                  <td style={{ ...z, textAlign: "right", fontWeight: 600, color: e.typ === "ein" ? "#3fb950" : "#b5675f", whiteSpace: "nowrap" }}>
+                    {e.typ === "ein" ? "+" : "−"}{chf(e.betrag)}
+                  </td>
+                </tr>
+              ))}
             {!gefiltert.length && <tr><td colSpan={4} style={{ ...z, textAlign: "center", opacity: 0.6 }}>Keine Buchungen für diese Auswahl.</td></tr>}
           </tbody>
           {gefiltert.length > 0 && (
