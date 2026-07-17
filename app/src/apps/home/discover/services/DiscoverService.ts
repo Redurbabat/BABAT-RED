@@ -5,6 +5,7 @@ import { fsrsFaellige } from "../../../learning/recall/services/FsrsService";
 import { heutePlan } from "../../../learning/lexis/services/LexisService";
 import { berechneGami } from "../../../learning/lernen/services/GamificationService";
 import { baueUebersicht } from "../../../projects/inventar/services/InventarService";
+import { budgetUebersicht } from "../../../finance/budget/services/BudgetService";
 import { leseRedOs } from "../../../brain/wissen/services/WissenService";
 import type { TabId } from "../../../../app/redOsSpaces";
 
@@ -87,6 +88,18 @@ export function baueEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] 
   const notizen = leseRedOs(db).notizen || [];
   const lose = notizen.filter((n) => !n.vorlage && !/\[\[.+?\]\]/.test(n.inhalt)).length;
   if (lose >= 3) out.push({ typ: "luecke", icon: "🕸", titel: `${lose} Notizen ohne Verknüpfung`, detail: "Verbinde sie im Brain zu einem Netz", zielTab: "wissen", prio: 7 });
+
+  // Budget: überschrittene/knappe Kategorien im laufenden Monat — nur wenn der Nutzer Budgets gesetzt hat.
+  const budgetZeilen = budgetUebersicht(db, heute.slice(0, 7)).filter((z) => z.budget > 0);
+  const ueber = budgetZeilen.filter((z) => z.prozent >= 100);
+  const knapp = budgetZeilen.filter((z) => z.prozent >= 80 && z.prozent < 100);
+  if (ueber.length) {
+    out.push({ typ: "luecke", icon: "💸", titel: `Budget überschritten: ${ueber.length} Kategorie${ueber.length === 1 ? "" : "n"}`,
+      detail: ueber.map((z) => `${z.kat} ${z.prozent} %`).slice(0, 3).join(" · "), zielTab: "budget", prio: 2 });
+  } else if (knapp.length) {
+    out.push({ typ: "luecke", icon: "⚠️", titel: `Budget fast erreicht: ${knapp.length} Kategorie${knapp.length === 1 ? "" : "n"}`,
+      detail: knapp.map((z) => `${z.kat} ${z.prozent} %`).slice(0, 3).join(" · "), zielTab: "budget", prio: 5 });
+  }
 
   // Inventar: Garantie läuft bald ab (≤60 Tage) — nutzt die bestehende InventarService-Logik.
   const garantie = baueUebersicht(db, new Date(`${heute}T00:00:00`)).garantieWarnungen;
