@@ -150,7 +150,18 @@ unverhältnismäßig).
 ### Bewusst NICHT umgesetzt (aus Audit, mit Grund)
 - **2 REFUTED** Findings (adversarial widerlegt) — nicht angefasst.
 - **Tote Dateien** `kernel/agents/AgentOutcome.ts` + `kernel/context/ContextCompactor.ts` (importeurlos): NICHT gelöscht — die Verfassung verbietet Löschen ohne Nutzer-Freigabe (Weg: Liste → Nutzer wählt → eigener Aufräum-PR).
-- **OllamaService modul-globales `letzteNutzung`** (nebenläufige kiChat-Aufrufe teilen den Slot → ungenaue Token-Attribution bei RED CEO/Rat `Promise.all`): eigene Welle 13 (invasiv über 5 Adapter am Choke-Point — verdient Sorgfalt).
+### Welle 13 — Nebenläufigkeits-Fix am kiChat-Choke-Point (aus Audit) ✅
+- [x] 52. **Modul-globales `letzteNutzung` entfernt**: es wurde von nebenläufigen `kiChat`-Aufrufen (RED CEO/Rat via `Promise.all`) überschrieben → falsche Token-Attribution im Ops-Trace. Jetzt meldet jeder der 5 Provider-Adapter (ollamaChat/openaiChat/openaiChatStream/anthropicChat/anthropicChatStream) seine Usage über einen optionalen `onUsage`-Callback, den `kiChat` **pro Aufruf lokal** bindet (Holder-Objekt, race-frei). Voll gekapselt (keine externen Adapter-Aufrufer). Rückwärtskompatibel (Param optional). **low, aber am Choke-Point**.
+- [x] 53. Vitest (+1): zwei nebenläufige `kiChat`-Aufrufe mit unterschiedlicher Usage (100/10 vs 5/2) — beide werden korrekt und getrennt im Ops-Log attribuiert.
+
+**Verifikation Welle 13:** tsc 0 · oxlint 0 Fehler · vitest **535/535** grün (+1).
+
+---
+
+## Audit-Backlog: Stand
+Alle **17 CONFIRMED + safe** Findings aus dem Multi-Agent-Audit sind umgesetzt (Wellen 7–13).
+2 REFUTED bewusst nicht angefasst; 2 tote kernel-Dateien nicht gelöscht (Verfassung: keine
+Löschung ohne Nutzer-Freigabe → Aufräum-PR nach Auswahl).
 
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:

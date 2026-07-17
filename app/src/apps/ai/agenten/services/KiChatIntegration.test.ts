@@ -12,6 +12,12 @@ const ollamaAntwort = (text: string) =>
     headers: { "Content-Type": "application/json" },
   });
 
+const ollamaAntwortUsage = (text: string, pin: number, pout: number) =>
+  new Response(JSON.stringify({ message: { content: text }, prompt_eval_count: pin, eval_count: pout }), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -53,6 +59,33 @@ describe("kiChat (Integration, gemockter fetch)", () => {
     expect(fehler).toBeInstanceOf(KiFehler);
     expect((fehler as KiFehler).art).toBe("leer");
     expect((fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1);
+  });
+
+  it("attributes token usage PER CALL under concurrency (no shared global slot)", async () => {
+    // Erster Aufruf antwortet langsam mit Usage 100/10, zweiter schnell mit 5/2.
+    // Mit dem früheren Modul-globalen Slot konnten sich nebenläufige Aufrufe die Usage
+    // gegenseitig überschreiben; jetzt bindet jeder kiChat-Aufruf seinen eigenen Slot.
+    let i = 0;
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => {
+      const k = i++;
+      if (k === 0) { await new Promise((r) => setTimeout(r, 40)); return ollamaAntwortUsage("A", 100, 10); }
+      return ollamaAntwortUsage("B", 5, 2);
+    }));
+    const db = dbStore.getSnapshot();
+    const vorher = db.redOs?.ops?.log?.length ?? 0;
+
+    const [a, b] = await Promise.all([
+      kiChat(db, [{ role: "user", content: "AAAA" }]),
+      kiChat(db, [{ role: "user", content: "BBBB" }]),
+    ]);
+    expect(a).toBe("A");
+    expect(b).toBe("B");
+
+    await new Promise((r) => setTimeout(r, 40));
+    const log = dbStore.getSnapshot().redOs?.ops?.log ?? [];
+    const neu = log.slice(0, log.length - vorher).map((e) => `${e.tokensIn}/${e.tokensOut}`);
+    expect(neu).toContain("100/10");
+    expect(neu).toContain("5/2");
   });
 
   it("logs a failed call to the ops trace as ok:false", async () => {

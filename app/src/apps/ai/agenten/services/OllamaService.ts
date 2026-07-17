@@ -160,13 +160,14 @@ export async function ollamaChatStream(
   return text;
 }
 
-/* RED Ops: echte Token-Nutzung des letzten Aufrufs (falls der Provider sie liefert).
- * kiChat liest & resettet sie; sonst Fallback auf die chars/4-Schätzung. */
-let letzteNutzung: { in: number; out: number } | null = null;
-const setzeNutzung = (n: { in: number; out: number } | null) => { letzteNutzung = n; };
-const holeNutzung = (): { in: number; out: number } | null => letzteNutzung;
+/* RED Ops: echte Token-Nutzung eines Aufrufs (falls der Provider sie liefert).
+ * FRÜHER ein Modul-globaler Einzel-Slot (`letzteNutzung`) — der wurde von NEBENLÄUFIGEN
+ * kiChat-Aufrufen (z. B. RED CEO/Rat via Promise.all) überschrieben → falsche Token-
+ * Attribution. Jetzt: jeder Adapter meldet seine Usage über einen optionalen `onUsage`-
+ * Callback, den der jeweilige Aufrufer (kiChat) pro Aufruf lokal bindet (race-frei). */
+export type UsageCb = (u: { in: number; out: number }) => void;
 
-export async function ollamaChat(url: string, model: string, messages: ChatMessage[], secret?: string, signal?: AbortSignal): Promise<string> {
+export async function ollamaChat(url: string, model: string, messages: ChatMessage[], secret?: string, signal?: AbortSignal, onUsage?: UsageCb): Promise<string> {
   let res: Response;
   try {
     res = await fetch(`${url.replace(/\/$/, "")}/api/chat`, {
@@ -191,7 +192,7 @@ export async function ollamaChat(url: string, model: string, messages: ChatMessa
   const antwort = json.message?.content?.trim();
   if (!antwort) throw new KiFehler("leer", "Leere Antwort vom Modell.");
   if (typeof json.prompt_eval_count === "number" || typeof json.eval_count === "number") {
-    setzeNutzung({ in: json.prompt_eval_count || 0, out: json.eval_count || 0 });
+    onUsage?.({ in: json.prompt_eval_count || 0, out: json.eval_count || 0 });
   }
   return antwort;
 }
@@ -201,7 +202,7 @@ export async function ollamaChat(url: string, model: string, messages: ChatMessa
  * LM Studio …). Ein Adapter deckt alle Dienste ab, die den
  * /chat/completions-Standard sprechen. Schlüssel bleibt lokal.
  * ============================================================ */
-export async function openaiChat(url: string, key: string, model: string, messages: ChatMessage[], signal?: AbortSignal): Promise<string> {
+export async function openaiChat(url: string, key: string, model: string, messages: ChatMessage[], signal?: AbortSignal, onUsage?: UsageCb): Promise<string> {
   let res: Response;
   try {
     res = await fetch(`${url.replace(/\/$/, "")}/chat/completions`, {
@@ -222,11 +223,11 @@ export async function openaiChat(url: string, key: string, model: string, messag
   const json = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
   const a = json.choices?.[0]?.message?.content?.trim();
   if (!a) throw new KiFehler("leer", "Leere Antwort vom Modell.");
-  if (json.usage) setzeNutzung({ in: json.usage.prompt_tokens || 0, out: json.usage.completion_tokens || 0 });
+  if (json.usage) onUsage?.({ in: json.usage.prompt_tokens || 0, out: json.usage.completion_tokens || 0 });
   return a;
 }
 
-export async function openaiChatStream(url: string, key: string, model: string, messages: ChatMessage[], onToken: (bisher: string) => void, signal?: AbortSignal): Promise<string> {
+export async function openaiChatStream(url: string, key: string, model: string, messages: ChatMessage[], onToken: (bisher: string) => void, signal?: AbortSignal, onUsage?: UsageCb): Promise<string> {
   let res: Response;
   try {
     res = await fetch(`${url.replace(/\/$/, "")}/chat/completions`, {
@@ -262,7 +263,7 @@ export async function openaiChatStream(url: string, key: string, model: string, 
         const j = JSON.parse(d) as { choices?: { delta?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
         const c = j.choices?.[0]?.delta?.content;
         if (c) { text += c; onToken(text); }
-        if (j.usage) setzeNutzung({ in: j.usage.prompt_tokens || 0, out: j.usage.completion_tokens || 0 });
+        if (j.usage) onUsage?.({ in: j.usage.prompt_tokens || 0, out: j.usage.completion_tokens || 0 });
       } catch {
         /* halbe SSE-Zeile — kommt mit dem nächsten Chunk */
       }
@@ -317,7 +318,7 @@ export function fuerAnthropic(messages: ChatMessage[]): { system: string; messag
 
 const ANTHROPIC_MAX_TOKENS = 4096;
 
-export async function anthropicChat(url: string, key: string, model: string, messages: ChatMessage[], signal?: AbortSignal): Promise<string> {
+export async function anthropicChat(url: string, key: string, model: string, messages: ChatMessage[], signal?: AbortSignal, onUsage?: UsageCb): Promise<string> {
   const { system, messages: msgs } = fuerAnthropic(messages);
   let res: Response;
   try {
@@ -339,11 +340,11 @@ export async function anthropicChat(url: string, key: string, model: string, mes
   const json = (await res.json()) as { content?: { type?: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } };
   const a = (json.content || []).filter((b) => b.type === "text").map((b) => b.text || "").join("").trim();
   if (!a) throw new KiFehler("leer", "Leere Antwort vom Modell.");
-  if (json.usage) setzeNutzung({ in: json.usage.input_tokens || 0, out: json.usage.output_tokens || 0 });
+  if (json.usage) onUsage?.({ in: json.usage.input_tokens || 0, out: json.usage.output_tokens || 0 });
   return a;
 }
 
-export async function anthropicChatStream(url: string, key: string, model: string, messages: ChatMessage[], onToken: (bisher: string) => void, signal?: AbortSignal): Promise<string> {
+export async function anthropicChatStream(url: string, key: string, model: string, messages: ChatMessage[], onToken: (bisher: string) => void, signal?: AbortSignal, onUsage?: UsageCb): Promise<string> {
   const { system, messages: msgs } = fuerAnthropic(messages);
   let res: Response;
   try {
@@ -395,7 +396,7 @@ export async function anthropicChatStream(url: string, key: string, model: strin
     }
   }
   if (!text.trim()) throw new KiFehler("leer", "Leere Antwort vom Modell.");
-  if (tokIn || tokOut) setzeNutzung({ in: tokIn, out: tokOut });
+  if (tokIn || tokOut) onUsage?.({ in: tokIn, out: tokOut });
   return text;
 }
 
@@ -463,19 +464,22 @@ export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: strin
   const c = kiConfig(db);
   const start = Date.now();
   const inText = messages.map((m) => m.content).join(" ");
-  setzeNutzung(null); // echte Provider-Usage dieses Aufrufs (falls geliefert)
+  // Per-Aufruf-Usage-Slot (kein Modul-Global) — race-frei bei nebenläufigen Aufrufen.
+  // Holder-Objekt statt `let`, damit TS die Closure-Zuweisung nicht wegnarrowt.
+  const usage: { wert: { in: number; out: number } | null } = { wert: null };
+  const onUsage: UsageCb = (u) => { usage.wert = u; };
   let gestreamt = false;
   const gewrapptesOnToken = onToken ? (bisher: string) => { gestreamt = true; onToken(bisher); } : undefined;
   const roh = (): Promise<string> => {
     if (c.provider === "anthropic") {
       if (!c.key) throw new KiFehler("auth", "Claude (Anthropic): API-Schlüssel fehlt (RED AI → KI-Anbieter).");
-      return gewrapptesOnToken ? anthropicChatStream(c.url, c.key, c.model, messages, gewrapptesOnToken, signal) : anthropicChat(c.url, c.key, c.model, messages, signal);
+      return gewrapptesOnToken ? anthropicChatStream(c.url, c.key, c.model, messages, gewrapptesOnToken, signal, onUsage) : anthropicChat(c.url, c.key, c.model, messages, signal, onUsage);
     }
     if (c.provider === "openai") {
       if (!c.url || !c.key) throw new KiFehler("auth", "Cloud-KI: Basis-URL und API-Schlüssel fehlen (RED AI → KI-Anbieter).");
-      return gewrapptesOnToken ? openaiChatStream(c.url, c.key, c.model, messages, gewrapptesOnToken, signal) : openaiChat(c.url, c.key, c.model, messages, signal);
+      return gewrapptesOnToken ? openaiChatStream(c.url, c.key, c.model, messages, gewrapptesOnToken, signal, onUsage) : openaiChat(c.url, c.key, c.model, messages, signal, onUsage);
     }
-    return gewrapptesOnToken ? ollamaChatStream(c.url, c.model, messages, gewrapptesOnToken, c.secret, signal) : ollamaChat(c.url, c.model, messages, c.secret, signal);
+    return gewrapptesOnToken ? ollamaChatStream(c.url, c.model, messages, gewrapptesOnToken, c.secret, signal) : ollamaChat(c.url, c.model, messages, c.secret, signal, onUsage);
   };
   return (async () => {
     let ok = true;
@@ -488,7 +492,7 @@ export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: strin
       throw e;
     } finally {
       const tok = (s: string) => Math.max(0, Math.ceil((s || "").length / 4));
-      const nutzung = holeNutzung();
+      const nutzung = usage.wert;
       void protokolliereOps({
         provider: c.provider, model: c.model || "?",
         tokensIn: nutzung?.in ?? tok(inText),
