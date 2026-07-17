@@ -20,6 +20,8 @@ export const PALETTEN: { id: string; name: string; p: Palette }[] = [
   { id: "eis", name: "Eis", p: { accent: "#7dd3fc", accent2: "#a5b4fc", accent3: "#c7d2fe" } },
   { id: "lava", name: "Lava", p: { accent: "#f43f5e", accent2: "#fb7185", accent3: "#f59e0b" } },
   { id: "mono", name: "Graphit", p: { accent: "#94a3b8", accent2: "#64748b", accent3: "#475569" } },
+  // #478 saisonaler Akzent, dezent: Newroz (Frühling/März) — Gold + frisches Grün + Brass.
+  { id: "newroz", name: "🌱 Newroz", p: { accent: "#c9a76a", accent2: "#6ea36a", accent3: "#8d6c3c" } },
 ];
 
 export function lesePalette(db: DB): Palette | null {
