@@ -720,7 +720,9 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
                   style={{ fontSize: 11, padding: "2px 7px", opacity: 0.65 }}
                   onClick={() => {
                     const titel = `${agent.name}: ${(n.text.split("\n")[0] || "Antwort").replace(/[#*`]/g, "").slice(0, 40)}`;
-                    update(neueNotiz(titel, "inbox", `${n.text}\n\n#ki`).mutator);
+                    // Automatisch verschlagworten: #ki + Agenten-Tag → Antworten je Agent auffindbar.
+                    const agentTag = agent.name.toLowerCase().replace(/[^a-z0-9äöü]+/g, "-").replace(/^-|-$/g, "");
+                    update(neueNotiz(titel, "inbox", `${n.text}\n\n#ki${agentTag ? ` #${agentTag}` : ""}`).mutator);
                     setUebernommen((s) => new Set(s).add(key));
                     showToast("🧠 Als Notiz übernommen (Inbox).");
                   }}>🧠→</button>
