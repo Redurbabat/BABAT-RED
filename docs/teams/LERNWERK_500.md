@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 192 / 500**
+**Erledigt: 195 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -254,3 +254,7 @@ Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature verv
 ### Welle 30 — Recall: Lernpensum-Empfehlung
 - [x] `empfohleneTagesmenge` — empfohlene Karten/Tag zum gleichmäßigen Abarbeiten (+2 Tests)
 - [x] im Recall-Analyse-Panel als 🎯-Chip sichtbar
+
+### Welle 31 — Fächer-Tabelle (Notion-DB-Ansicht)
+- [x] `FaecherTabelle.tsx` — sortierbarer Fächer-Vergleich (Schnitt/Trend/Noten/Prognose/Wunsch)
+- [x] barrierefreie Sort-Header, im Bericht eingebunden; ergänzt Board + Noten-Tabelle

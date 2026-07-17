@@ -37,6 +37,7 @@ import { PruefungenBoard } from "./PruefungenBoard";
 import { NotenAnalyseKarte } from "./NotenAnalyseKarte";
 import { StundenplanUebersicht } from "./StundenplanUebersicht";
 import { AbsenzenPanel } from "./AbsenzenPanel";
+import { FaecherTabelle } from "./FaecherTabelle";
 
 interface SchuleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -545,6 +546,7 @@ function Bericht() {
         ))}
       </div>
 
+      <FaecherTabelle />
       <NotenAnalyseKarte />
       <AbsenzenPanel />
       <ZeugnisSimulator />
