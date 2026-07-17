@@ -27,6 +27,7 @@ import { MiniPlayer } from "../apps/home/music/components/MiniPlayer";
 import { FpsOverlay } from "../apps/settings/system/FpsOverlay";
 import { RedDomainIcon } from "../components/red-os/RedDomainIcon";
 import { RedModuleIcon } from "../components/red-os/RedModuleIcon";
+import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
 import "../components/red-os/RedOsShellV2.css";
 
 type RedOsShellProps = {
@@ -127,6 +128,12 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   useEffect(() => {
     localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
   }, [collapsed]);
+
+  // 🌈 Gemischt-Modus (RED Palette): jeder Bereich seine eigene Farbe — beim
+  // Domänen-Wechsel die passenden Akzent-Variablen setzen. Kein Effekt, wenn Mix aus.
+  useEffect(() => {
+    wendeDomaenenMix(domain.id);
+  }, [domain.id]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

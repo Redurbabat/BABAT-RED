@@ -163,9 +163,15 @@ export function applyLook(look: RedLook = current) {
   el.dataset.fxHover = look.effekte.hover ? "1" : "0";
   el.dataset.fxGlow = look.effekte.glow ? "1" : "0";
   el.dataset.fxUebergang = look.effekte.uebergang ? "1" : "0";
-  // 500er #477: eigene Akzentfarbe als CSS-Variable (leer = Theme-Standard)
-  if (look.akzent) el.style.setProperty("--accent-c", look.akzent);
-  else el.style.removeProperty("--accent-c");
+  // 500er #477: eigene Akzentfarbe als CSS-Variable (leer = Theme-Standard).
+  // 🌈 Gemischt-Modus (RED Palette): dort steuert die aktive Domäne --accent-c selbst
+  // → hier nicht anfassen, sonst würde der RedLook-Akzent die Bereichsfarbe überschreiben.
+  let mixAktiv = false;
+  try { mixAktiv = typeof localStorage !== "undefined" && localStorage.getItem("redOs.paletteMix") === "1"; } catch { /* ignore */ }
+  if (!mixAktiv) {
+    if (look.akzent) el.style.setProperty("--accent-c", look.akzent);
+    else el.style.removeProperty("--accent-c");
+  }
   // 500er #480: globale Größen-Stufe (zoom skaliert auch px-Layouts)
   el.style.setProperty("zoom", look.schrift && look.schrift !== 100 ? String(look.schrift / 100) : "");
   // 500er #482: Glas-Reduktion (CSS in redLook.css)
