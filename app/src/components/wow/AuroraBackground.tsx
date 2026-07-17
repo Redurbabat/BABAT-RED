@@ -8,7 +8,7 @@ import { auroraBewegt, useRedLook } from "../../settings/redLook";
  * reduzierter Bewegung stehen die Blobs still.
  * Adaptiv: der warme Blob folgt der TAGESZEIT (morgens warm → nachts tief),
  * sodass sich die ganze App über den Tag hinweg subtil verfärbt. */
-export function AuroraBackground({ accent = "#7dd3fc", zeitAkzent }: { accent?: string; zeitAkzent?: string }) {
+export function AuroraBackground({ accent = "#c9a76a", zeitAkzent }: { accent?: string; zeitAkzent?: string }) {
   const reduce = useReducedMotion();
   const look = useRedLook();
   const still = reduce || !auroraBewegt(look);

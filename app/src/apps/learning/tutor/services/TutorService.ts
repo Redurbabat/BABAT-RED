@@ -97,7 +97,7 @@ export function uebeTutorKarte(
     if (!(db.faecher || []).some((f) => f.id === TUTOR_FACH_ID)) {
       db.faecher = [
         ...(db.faecher || []),
-        { id: TUTOR_FACH_ID, name: "RED Tutor", color: "#38bdf8", semesterId: "", noten: [], summary: "", wunschnote: "", zeugnisziel: "", zeugnisAnzahl: 0 },
+        { id: TUTOR_FACH_ID, name: "RED Tutor", color: "#8fa5ae", semesterId: "", noten: [], summary: "", wunschnote: "", zeugnisziel: "", zeugnisAnzahl: 0 },
       ];
     }
     let karte = db.flashcards.find((k) => k.front === block.front && k.back === block.back);

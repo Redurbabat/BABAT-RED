@@ -16,14 +16,14 @@ export interface WidgetQuelle { id: string; label: string; ico: string; accent: 
 
 export const QUELLEN: WidgetQuelle[] = [
   { id: "lifescore", label: "Life Score", ico: "🏆", accent: "#37b24d" },
-  { id: "todos", label: "Offene To-Dos", ico: "✅", accent: "#7dd3fc" },
-  { id: "hausaufgaben", label: "Überfällige Hausaufgaben", ico: "📚", accent: "#fb7185" },
+  { id: "todos", label: "Offene To-Dos", ico: "✅", accent: "#8fa5ae" },
+  { id: "hausaufgaben", label: "Überfällige Hausaufgaben", ico: "📚", accent: "#b5675f" },
   { id: "streak", label: "Lern-Streak", ico: "🔥", accent: "#f59f00" },
   { id: "bilanz", label: "Monatsbilanz", ico: "💰", accent: "#34d399" },
-  { id: "notizen", label: "Notizen im Brain", ico: "🧠", accent: "#a78bfa" },
-  { id: "termin", label: "Nächster Termin", ico: "📅", accent: "#f0abfc" },
-  { id: "gewohnheiten", label: "Gewohnheiten heute", ico: "🏅", accent: "#67e8f9" },
-  { id: "ziele", label: "Aktive Ziele", ico: "🎯", accent: "#7dd3fc" },
+  { id: "notizen", label: "Notizen im Brain", ico: "🧠", accent: "#aa9ab8" },
+  { id: "termin", label: "Nächster Termin", ico: "📅", accent: "#e2c892" },
+  { id: "gewohnheiten", label: "Gewohnheiten heute", ico: "🏅", accent: "#8d6c3c" },
+  { id: "ziele", label: "Aktive Ziele", ico: "🎯", accent: "#c9a76a" },
 ];
 
 export function widgetWert(db: DB, quelle: string): { value: string; detail: string } {
