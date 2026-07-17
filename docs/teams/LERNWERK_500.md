@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 131 / 500**
+**Erledigt: 137 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -209,3 +209,8 @@ Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature verv
 - [x] Semester-Filter in der Noten-Analyse-Karte (mischt nicht mehr alte/neue Semester)
 - [x] Monats-Verlaufskurve (Recharts LineChart, Skala 1–6)
 - [x] tsc/oxlint grün
+
+### Welle 20 — Tests: ArenaService + WerkstattService (selbst)
+- [x] ArenaService (4) — Selbstheilung, spielKarten ≥4 valide, beendeSpiel Highscore/XP
+- [x] WerkstattService (7) — parseBulk 4 Formate, parseCloze, duplikatsicherer Import, Werkstatt-Fach
+- [x] 11 Vitest-Fälle, tsc/oxlint grün
