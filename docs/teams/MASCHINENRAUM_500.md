@@ -103,6 +103,16 @@ in Wellen 7+ (Sicherheit → Bugs → Robustheit).
 
 **Verifikation Welle 7:** tsc 0 · oxlint 0 Fehler · vitest **514/514** grün (+2).
 
+### Welle 8 — Tool-Calling Selbstreview-Fixes (aus Audit) ✅
+Alle vier in MEINEM eigenen Code, adversarial verifiziert (CONFIRMED + safe):
+- [x] 32. **Robuster Zahlen-Parser** `normalisiereZahl` (EINE Quelle in ToolValidation, von `num` + Schema-Validierung genutzt): verkraftet Schweizer Apostroph-Tausender (1'234.50), deutsches Format (1.234,56), Währungssymbole. Vorher: `parseFloat(replace(",","."))` verstümmelte gruppierte Beträge still.
+- [x] 33. **enum nur für Pflichtfelder hart**: ein ungültiger OPTIONALER enum-Wert (z. B. `prio`) verwirft nicht mehr die ganze Aktion (der Executor defaultet ihn sicher).
+- [x] 34. **Echte Datums-Validierung** (`istEchtesDatum`): 2026-06-31 / 2026-13-45 werden nicht mehr gespeichert (Fallback heute).
+- [x] 35. **`plusEineStunde` ohne Mitternachts-Wrap**: 23:30 → Ende 23:59 (statt rückwärts laufender 00:30).
+- [x] 36. Vitest (+9): 5× normalisiereZahl (CH/DE/Komma/Währung/NaN), optionales enum durchgelassen, ungültiges Datum verworfen, Mitternachts-Clamp, Schweizer Betrag.
+
+**Verifikation Welle 8:** tsc 0 · oxlint 0 Fehler · vitest **523/523** grün (+9).
+
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
 Kern (W1) · agentische Schleife + Lese-Tools (W2) · kernel-Anbindung/Agent-Scoping (W3) ·

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validiereArgs } from "../ToolValidation";
+import { validiereArgs, normalisiereZahl } from "../ToolValidation";
 import { WERKZEUG_BUCHUNG_ERFASSEN, WERKZEUG_TODO_ANLEGEN } from "../ToolSchema";
 import { planeToolAktion } from "../ToolExecutor";
 import type { RedToolCall } from "../ToolSchema";
@@ -24,6 +24,30 @@ describe("validiereArgs (schema-getrieben)", () => {
   it("meldet nicht-numerische Zahlenfelder", () => {
     const p = validiereArgs(WERKZEUG_BUCHUNG_ERFASSEN, { betrag: "abc", typ: "aus", kategorie: "X" });
     expect(p.join(" ")).toMatch(/Zahl/);
+  });
+
+  it("blockiert KEIN ungültiges OPTIONALES enum (prio) — Executor defaultet es sicher", () => {
+    const p = validiereArgs(WERKZEUG_TODO_ANLEGEN, { text: "x", prio: "urgent" });
+    expect(p).toEqual([]);
+  });
+});
+
+describe("normalisiereZahl (robuster Zahlen-Parser)", () => {
+  it("Schweizer Apostroph-Tausender + Punkt-Dezimal", () => {
+    expect(normalisiereZahl("1'234.50")).toBe(1234.5);
+  });
+  it("Deutsches Format (Punkt-Tausender, Komma-Dezimal)", () => {
+    expect(normalisiereZahl("1.234,56")).toBe(1234.56);
+  });
+  it("einfaches Komma-Dezimal", () => {
+    expect(normalisiereZahl("1,5")).toBe(1.5);
+  });
+  it("Währungssymbol/Text wird ignoriert", () => {
+    expect(normalisiereZahl("CHF 12.90")).toBe(12.9);
+  });
+  it("Zahl bleibt Zahl, Unsinn wird NaN", () => {
+    expect(normalisiereZahl(42)).toBe(42);
+    expect(Number.isNaN(normalisiereZahl("abc"))).toBe(true);
   });
 });
 

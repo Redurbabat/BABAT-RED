@@ -32,6 +32,22 @@ describe("planeToolAktion", () => {
     const a = planeToolAktion(call("termin_anlegen", { titel: "Meeting" }));
     expect(a!.detail).toMatch(/09:00–10:00/);
   });
+
+  it("verwirft ein kalendarisch ungültiges Datum (2026-13-45) und nimmt heute", () => {
+    const a = planeToolAktion(call("termin_anlegen", { titel: "X", datum: "2026-13-45" }));
+    expect(a!.detail).not.toMatch(/2026-13-45/);
+  });
+
+  it("plusEineStunde wickelt NICHT über Mitternacht (23:30 → Ende 23:59)", () => {
+    const a = planeToolAktion(call("termin_anlegen", { titel: "Spät", datum: "2026-06-30", startzeit: "23:30" }));
+    expect(a!.detail).toMatch(/23:30–23:59/);
+  });
+
+  it("akzeptiert einen Schweizer Betrag mit Apostroph (1'234.50)", () => {
+    const a = planeToolAktion(call("buchung_erfassen", { betrag: "1'234.50", typ: "aus", kategorie: "Miete" }));
+    expect(a!.fehler).toBeUndefined();
+    expect(a!.label).toMatch(/1234\.50/);
+  });
 });
 
 describe("Verify-Gate (pruefeToolAktion / fuehreToolAktionAus)", () => {

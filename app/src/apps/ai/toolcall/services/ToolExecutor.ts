@@ -4,7 +4,7 @@ import { iso } from "../../../../utils/date";
 import { mitVerifizierung, verifiziere, type VerifyErgebnis } from "../../trust/services/TrustService";
 import { verbucheToolVerlauf } from "./ToolCallSettings";
 import { WERKZEUG_BY_NAME, type RedToolCall } from "./ToolSchema";
-import { validiereArgs } from "./ToolValidation";
+import { validiereArgs, normalisiereZahl } from "./ToolValidation";
 // Fremd-Domänen NUR lesend importiert (ihre Mutatoren aufrufen — Muster wie
 // LoopWerkzeugeService; wir editieren diese Dateien nicht):
 import { neueNotiz, sucheNotizen, leseRedOs } from "../../../brain/wissen/services/WissenService";
@@ -50,27 +50,32 @@ export interface ToolAktion {
 function str(v: unknown): string {
   return v === undefined || v === null ? "" : String(v).trim();
 }
-function num(v: unknown): number {
-  if (typeof v === "number") return v;
-  const n = parseFloat(String(v ?? "").replace(",", "."));
-  return Number.isFinite(n) ? n : NaN;
+// Robuster Zahlen-Parser (Schweizer Apostroph-Tausender/Komma-Dezimal) — EINE Quelle
+// in ToolValidation, damit Gate und Validierung dieselbe Zahl sehen (kein Drift).
+const num = normalisiereZahl;
+/** Ist `s` ein ECHTES Kalenderdatum (YYYY-MM-DD)? Fängt 2026-06-31 / 2026-13-45 ab. */
+function istEchtesDatum(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + "T12:00:00");
+  return !Number.isNaN(d.getTime()) && iso(d) === s;
 }
-/** Datum normalisieren: leer → heute; sonst YYYY-MM-DD wenn plausibel. */
+/** Datum normalisieren: echtes YYYY-MM-DD → unverändert; sonst (leer/ungültig) → heute. */
 function datum(v: unknown): string {
   const s = str(v);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  return iso(new Date());
+  return istEchtesDatum(s) ? s : iso(new Date());
 }
 /** Uhrzeit normalisieren: HH:MM, sonst Fallback. */
 function zeit(v: unknown, fallback: string): string {
   const s = str(v);
   return /^\d{1,2}:\d{2}$/.test(s) ? s.padStart(5, "0") : fallback;
 }
-/** +1h auf eine HH:MM-Zeit (für den Standard-Termin-Endpunkt). */
+/** +1h auf eine HH:MM-Zeit (für den Standard-Termin-Endpunkt). Wickelt NICHT über
+ * Mitternacht (der Termin liegt am selben Tag → eine rückwärts laufende Endzeit wäre
+ * ungültig): ab 23:xx wird auf 23:59 desselben Tages gekappt. */
 function plusEineStunde(hhmm: string): string {
   const [h, m] = hhmm.split(":").map((x) => parseInt(x, 10));
-  const nh = (h + 1) % 24;
-  return `${String(nh).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  if (h >= 23) return "23:59";
+  return `${String(h + 1).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
 /** Plant eine schreibende Aktion aus einem Werkzeug-Aufruf (ohne sie anzuwenden).
