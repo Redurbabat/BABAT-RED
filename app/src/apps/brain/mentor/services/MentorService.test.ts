@@ -59,5 +59,24 @@ describe("baueMentorFragen", () => {
   it("liefert für jede Frage-Art ein Icon", () => {
     expect(mentorIcon("ziel")).toBe("🎯");
     expect(mentorIcon("luecke")).toBe("🕳");
+    expect(mentorIcon("widerspruch")).toBe("⚖️");
+    expect(mentorIcon("chance")).toBe("💡");
+  });
+
+  it("fordert bei einem inneren Widerspruch zum Nachdenken auf", () => {
+    const fragen = baueMentorFragen(db([
+      notiz({ id: "a", titel: "Für Remote", inhalt: "#remote Das ist gut, sinnvoll, dafür." }),
+      notiz({ id: "b", titel: "Gegen Remote", inhalt: "#remote Das ist schlecht, riskant, dagegen." }),
+      notiz({ id: "c", titel: "Füllnotiz", inhalt: "#anderes neutraler Text" }),
+    ]), HEUTE);
+    expect(fragen.some((f) => f.art === "widerspruch" && f.frage.includes("remote"))).toBe(true);
+  });
+
+  it("regt aus einer Projekt-Combo eine Chancen-Frage an", () => {
+    const fragen = baueMentorFragen(db([
+      notiz({ id: "a", titel: "Solar Projekt", inhalt: "---\ntyp: project\n---\n\nphotovoltaik batterie speicher" }),
+      notiz({ id: "b", titel: "Speicher Ausbau", inhalt: "---\ntyp: project\n---\n\nbatterie speicher photovoltaik" }),
+    ]), HEUTE);
+    expect(fragen.some((f) => f.art === "chance")).toBe(true);
   });
 });

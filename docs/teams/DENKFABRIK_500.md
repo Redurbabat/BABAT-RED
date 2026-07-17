@@ -25,6 +25,14 @@
 | 6 | Vitest für Universe: Metro + Museum + Realm | 54–65 | ✅ |
 | 7 | Vitest für Markdown-Renderer + toggleCheckboxInText | 66–75 | ✅ |
 | 8 | Vitest für GraphInsights (Graph-Algorithmen) + graphLayouts | 76–83 | ✅ |
+| 9 | Mentor ausgebaut: Widerspruchs- & Chancen-Fragen (Feature + Tests) | 84–88 | ✅ |
+
+### Welle 9 — Details (Posten 84–88)
+Der AI Mentor zieht jetzt aus MEHR Analysen sokratische Fragen (Feature, 550 Tests):
+84. Neue Frage-Art `widerspruch` (aus dem Contradiction Finder) + Icon ⚖️.
+85. Neue Frage-Art `chance` (aus der Opportunity Engine, Projekt-Combos) + Icon 💡.
+86. Test: innerer Widerspruch → Nachdenk-Frage. 87. Test: Projekt-Combo → Chancen-Frage. 88. Test: neue Icons.
+Zusammenspiel-Prinzip (REGEL 5/31): Mentor komponiert bestehende Primitive, doppelt nichts.
 
 ### Welle 8 — Details (Posten 76–83)
 Graph-Analysekern + 3D-Layouts abgesichert (548 Tests): 76. GraphInsights: leerer Graph → fragil/Null.
