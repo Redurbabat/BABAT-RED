@@ -40,6 +40,7 @@ import { LexisLernpfad } from "./LexisLernpfad";
 import { LexisZiele } from "./LexisZiele";
 import { LexisKollokationen } from "./LexisKollokationen";
 import { WissensKarte } from "./WissensKarte";
+import { VokabelTabelle } from "./VokabelTabelle";
 /* Grammatik-Studio lazy: die GRAMM-Daten bleiben aus dem LexisView-Chunk (Audit D3) */
 const GrammatikStudio = lazy(() => import("./GrammatikStudio").then((m) => ({ default: m.GrammatikStudio })));
 import { basisLexikonSync, importiereEigeneListe, ladeBasisLexikon, parseEigeneListe } from "../services/LexikonService";
@@ -50,7 +51,7 @@ import type { LexikonEintrag, LexikonRichtung } from "../services/LexikonService
  * Wörter — sprachagnostisch (Registry), Kurmancî als erste Sprache.
  * Stufe 2 bringt den RED-Lexis-Assistenten, Wörter im Universum-Graph, Quiz & Missionen. */
 
-type LexisTab = "woerterbuch" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "sprechen" | "sammlungen" | "lernpfad" | "ziele" | "kollokationen" | "neu";
+type LexisTab = "woerterbuch" | "tabelle" | "karte" | "grammatik" | "alphabet" | "verben" | "training" | "reber" | "kultur" | "reader" | "statistik" | "pruefung" | "audio" | "sprechen" | "sammlungen" | "lernpfad" | "ziele" | "kollokationen" | "neu";
 type TrainModus = "karten" | "quiz" | "memory" | "schreiben" | "satz" | "hoeren" | "duell" | "puzzle" | "zahlen";
 
 interface LexisViewProps {
@@ -240,6 +241,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {([
           ["woerterbuch", "📖 Wörterbuch"],
+          ["tabelle", "📋 Tabelle"],
           ["karte", "🗺 Karte"],
           ...(lexis.aktiv === "de" ? [["grammatik", "📐 Grammatik"]] : []),
           ...(istKurmanci ? [["alphabet", "🔤 Alphabet"], ["verben", "🔀 Verben"]] : []),
@@ -288,6 +290,12 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
         <WissensKarte woerter={woerter} mitBasis={istKurmanci}
           onWort={(w) => { setGewaehlt(w); setBasisGewaehlt(null); setTab("woerterbuch"); }}
           onBasisWort={(e) => { setBasisGewaehlt(e); setGewaehlt(null); setTab("woerterbuch"); }} />
+      )}
+
+      {/* 📋 Vokabel-Tabelle (Notion-artige Datenbank-Ansicht der persönlichen Wörter) */}
+      {tab === "tabelle" && (
+        <VokabelTabelle sprache={lexis.aktiv}
+          onWortOeffnen={(w) => { setGewaehlt(w); setBasisGewaehlt(null); setTab("woerterbuch"); }} />
       )}
 
       {tab === "woerterbuch" && !basisGewaehlt && (gewaehlt ? (
