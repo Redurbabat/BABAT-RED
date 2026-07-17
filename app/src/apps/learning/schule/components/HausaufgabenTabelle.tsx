@@ -7,7 +7,7 @@ import {
   hausaufgabenKennzahlen, type HaFeld, type HausaufgabeStatus,
 } from "../services/AufgabenAnsicht";
 import { iso, fmtDate } from "../../../../utils/date";
-import { ladeCsvHerunter } from "../../../../utils/portabel";
+import { ladeCsvHerunter, ladeIcsHerunter } from "../../../../utils/portabel";
 import type { HausaufgabeEintrag } from "../../../../database/schema";
 
 /* ============================================================
@@ -67,6 +67,13 @@ export function HausaufgabenTabelle({ showToast }: { showToast: ReturnType<typeo
     "red-hausaufgaben.csv",
     ["Titel", "Fach", "Fällig", "Status"],
     gefiltert.map((h) => [h.titel, fachName(h.fachId), h.faellig, STATUS_META[hausaufgabeStatus(h, heute)].label]),
+  );
+
+  // Offene, mit Fälligkeit versehene Hausaufgaben als Kalenderdatei (all-day).
+  const mitFrist = gefiltert.filter((h) => !h.done && h.faellig);
+  const exportIcs = () => ladeIcsHerunter(
+    "hausaufgaben.ics",
+    mitFrist.map((h) => ({ title: `📚 ${h.titel} · ${fachName(h.fachId)}`, date: h.faellig })),
   );
 
   const zelleStil: CSSProperties = { padding: "8px 10px", fontSize: 13 };
@@ -153,6 +160,7 @@ export function HausaufgabenTabelle({ showToast }: { showToast: ReturnType<typeo
         </select>
         <button className={gruppiert ? "" : "ghost"} aria-pressed={gruppiert} onClick={() => setGruppiert((g) => !g)} title="Nach Fach gruppieren">🗂 Gruppieren</button>
         <button className="ghost" onClick={exportCsv} disabled={!gefiltert.length} title="Als CSV exportieren" aria-label="Als CSV exportieren">⬇️ CSV</button>
+        <button className="ghost" onClick={exportIcs} disabled={!mitFrist.length} title="Offene Hausaufgaben als Kalenderdatei (.ics)" aria-label="Als ICS-Kalender exportieren">📅 .ics</button>
       </div>
 
       {/* Tabelle */}

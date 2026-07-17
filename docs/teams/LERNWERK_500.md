@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 164 / 500**
+**Erledigt: 165 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -231,3 +231,7 @@ Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature verv
 - [x] NotenTabelle: 6 Sort-Header mit `aria-sort` + Tastatur (Enter/Space, tabIndex)
 - [x] KartenTabelle (Flashcards): 6 Sort-Header ebenso barrierefrei
 - [x] tsc/oxlint grün
+
+### Welle 25 — Hausaufgaben als Kalender (.ics) exportieren
+- [x] ICS-Export offener Hausaufgaben (Fälligkeit → all-day-Termin), Parität zu Prüfungen
+- [x] Button in der Hausaufgaben-Tabelle, tsc/oxlint grün
