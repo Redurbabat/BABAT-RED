@@ -16,7 +16,7 @@ const RECUR_LABELS: Record<KalenderEvent["recur"], string> = {
 
 const CONNECTED_PREFIXES = ["geb_", "ziel_", "erin_", "kreditrate_", "abo_", "wdk_", "pruefung_", "hausaufgabe_", "arzt_"];
 
-type AgendaSort = "datum" | "kategorie";
+type AgendaSort = "datum" | "kategorie" | "prio";
 type AgendaGroup = "keine" | "tag" | "kategorie" | "monat";
 
 const SORT_KEY = "redOs.calendarAgendaSort";
@@ -25,7 +25,10 @@ const GROUP_KEY = "redOs.calendarAgendaGroup";
 const SORT_OPTIONS: { id: AgendaSort; label: string }[] = [
   { id: "datum", label: "Datum" },
   { id: "kategorie", label: "Kategorie" },
+  { id: "prio", label: "Priorität" },
 ];
+/** Prioritäts-Rang für die Sortierung (hoch zuerst; ohne Priorität ans Ende). */
+const PRIO_RANG: Record<string, number> = { hoch: 0, mittel: 1, niedrig: 2, "": 3 };
 const GROUP_OPTIONS: { id: AgendaGroup; label: string }[] = [
   { id: "keine", label: "Keine" },
   { id: "tag", label: "Tag" },
@@ -60,7 +63,7 @@ interface AgendaViewProps {
 
 export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: AgendaViewProps) {
   const [, update] = useDB();
-  const [sort, setSort] = useState<AgendaSort>(() => readPref(SORT_KEY, ["datum", "kategorie"] as const, "datum"));
+  const [sort, setSort] = useState<AgendaSort>(() => readPref(SORT_KEY, ["datum", "kategorie", "prio"] as const, "datum"));
   const [group, setGroup] = useState<AgendaGroup>(() => readPref(GROUP_KEY, ["keine", "tag", "kategorie", "monat"] as const, "keine"));
   const [nurOffen, setNurOffen] = useState(() => { try { return localStorage.getItem("redOs.calendarAgendaNurOffen") === "1"; } catch { return false; } });
 
@@ -80,9 +83,13 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
   const buckets = useMemo<AgendaGroupBucket[]>(() => {
     const byDate = (a: KalenderEvent, b: KalenderEvent) => `${a.date}${a.time || ""}`.localeCompare(`${b.date}${b.time || ""}`);
     const basis = nurOffen ? upcoming.filter((event) => !event.erledigt) : upcoming;
+    const byPrio = (a: KalenderEvent, b: KalenderEvent) =>
+      (PRIO_RANG[a.prio || ""] ?? 3) - (PRIO_RANG[b.prio || ""] ?? 3) || byDate(a, b);
     const sorted = [...basis].sort(
       sort === "kategorie"
         ? (a, b) => categoryName(a.catId).localeCompare(categoryName(b.catId)) || byDate(a, b)
+        : sort === "prio"
+        ? byPrio
         : byDate,
     );
 
