@@ -29,6 +29,12 @@
 | 10 | Vitest für RED Memory (Privat-Leak-Wächter Tresor/Tagebuch + Suche) | 89–93 | ✅ |
 | 11 | Vitest für WissenService-Kern (Editor-Fundament, 20 Tests) | 94–113 | ✅ |
 | 12 | Vitest für RED Reasoning (setzeAbschnitt-Idempotenz u. a.) | 114–119 | ✅ |
+| 13 | Vitest für Cognitive Twin (Flaggschiff) + Personal Manual | 120–129 | ✅ |
+
+### Welle 13 — Details (Posten 120–129)
+Twin & Handbuch abgesichert (587 Tests): 120. Twin-Leerzustand (ruhiger Hebel/Philosophie). 121. Ziel-Gravitation (#21) aus ausgerichteten Gewohnheiten/Notizen.
+122. Risiko: Ziel ohne ausgerichtete Aktion. 123. offene Entscheidungen + Hebel-Kappe 3. 124. Handbuch-Leerzustand.
+125. Kernabschnitte gebaut. 126. „So denke ich" vorhanden. 127. nur offene Ziele gelistet. 128. erledigte Ziele weggelassen. 129. Einleitung mit korrekten Zahlen.
 
 ### Welle 12 — Details (Posten 114–119)
 Rückkopplungsschleife abgesichert (581 Tests): 114. setzeAbschnitt hängt an. 115. idempotente Ersetzung (kein Duplikat).
