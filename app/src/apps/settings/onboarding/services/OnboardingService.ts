@@ -106,7 +106,7 @@ export function beispieleAnlegen() {
     // Karte
     if (!(db.flashcards || []).some((k) => k.front === "Was ist RED?")) {
       if (!(db.faecher || []).some((f) => f.id === "start")) {
-        db.faecher = [...(db.faecher || []), { id: "start", name: "Start", color: "#38bdf8", semesterId: "", noten: [], summary: "", wunschnote: "", zeugnisziel: "", zeugnisAnzahl: 0 }];
+        db.faecher = [...(db.faecher || []), { id: "start", name: "Start", color: "#8fa5ae", semesterId: "", noten: [], summary: "", wunschnote: "", zeugnisziel: "", zeugnisAnzahl: 0 }];
       }
       const karte: Flashcard = { id: uid(), fachId: "start", front: "Was ist RED?", back: "Mein persönliches digitales Betriebssystem — lokal & sicher." };
       db.flashcards = [...(db.flashcards || []), karte];

@@ -22,10 +22,14 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
   const [tagsInput, setTagsInput] = useState("");
   const [notizInput, setNotizInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sortierung, setSortierung] = useState<"datum" | "name" | "groesse">("datum");
 
   const docs = db.dokumente || [];
   const tags = alleTags(docs);
-  const gefiltert = filterDokumente(docs, suche, tagFilter).sort((a, b) => b.datum.localeCompare(a.datum));
+  const gefiltert = filterDokumente(docs, suche, tagFilter).sort((a, b) =>
+    sortierung === "name" ? a.name.localeCompare(b.name)
+      : sortierung === "groesse" ? b.size - a.size
+        : b.datum.localeCompare(a.datum));
 
   const hochladen = async (files: FileList | null) => {
     if (!files || !files.length) return;
@@ -124,6 +128,11 @@ export function DokumenteView({ showToast }: { showToast: (msg: string) => void 
       {/* Suche + Tag-Filter */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 12 }}>
         <input placeholder="🔍 Suchen (Name, Tag, Notiz)…" aria-label="Dokumente durchsuchen" value={suche} onChange={(e) => setSuche(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
+        <select aria-label="Sortierung" value={sortierung} onChange={(e) => setSortierung(e.target.value as "datum" | "name" | "groesse")} style={{ width: "auto" }} title="Sortieren nach">
+          <option value="datum">⌚ Neueste zuerst</option>
+          <option value="name">🔤 Name (A–Z)</option>
+          <option value="groesse">⬍ Größe (groß zuerst)</option>
+        </select>
         {tags.map((t) => (
           <button
             key={t}

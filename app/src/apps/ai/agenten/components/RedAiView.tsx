@@ -5,7 +5,8 @@ import { dbStore } from "../../../../database/store";
 import { AGENTS, findAgent, gruppiereAgenten, type RedAgent } from "../data/agents";
 import { leseAgenten, mitAnpassung } from "../services/AgentConfigService";
 import { KlappGruppe } from "../../../../components/standard/KlappGruppe";
-import { baueSystemPrompt, chatMitAgent, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
+import { baueSystemPrompt, chatMitAgent, istAbbruch, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
+import { KiOfflineHinweis } from "./KiOfflineHinweis";
 import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
 import { leseRedOs, neueNotiz, ros, offeneAufgaben } from "../../../brain/wissen/services/WissenService";
 import { ladeHerunter } from "../../../../utils/portabel";
@@ -430,9 +431,12 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
   const [bild, setBild] = useState<string | null>(null); // data:-URL des angehängten Fotos
   const [hoert, setHoert] = useState(false); // Spracheingabe aktiv
   const [sendeFehler, setSendeFehler] = useState<string | null>(null); // 500er #393
+  const [uebernommen, setUebernommen] = useState<Set<string>>(new Set()); // 500er #390: als Notiz übernommene Antworten
+  const [offline, setOffline] = useState(false); // 500er #380: letzte Antwort kam aus dem Vorlagen-Modus
   const endeRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const erkennungRef = useRef<SpeechRec | null>(null);
+  const abbruchRef = useRef<AbortController | null>(null); // 500er #392: laufenden Stream stoppen
 
   const chat = leseRedOs(db).chats.find((c) => c.agentId === agent.id);
   const nachrichten = chat?.nachrichten || [];
@@ -508,6 +512,10 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
     const anzeige = text || (gesendetesBild ? "📷 Bild zur Analyse" : "");
     setFrage(""); setBild(null); setSendeFehler(null);
     setLaedt(true);
+    // ⏹ 500er #392: eigener AbortController je Anfrage — der Stopp-Knopf bricht ihn ab.
+    const controller = new AbortController();
+    abbruchRef.current = controller;
+    let letzterStream = ""; // zuletzt gestreamter Text (für „Teilantwort behalten" beim Stopp)
     update((d: DB) => {
       const r = ros(d);
       let c = r.chats.find((x) => x.agentId === agent.id);
@@ -516,7 +524,8 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
     });
     try {
       const verlauf: ChatMessage[] = nachrichten.map((n) => ({ role: n.rolle === "user" ? "user" : "assistant", content: n.text }));
-      const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => setLaufend(bisher), gesendetesBild ? [gesendetesBild] : undefined);
+      const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => { letzterStream = bisher; setLaufend(bisher); }, gesendetesBild ? [gesendetesBild] : undefined, controller.signal);
+      setOffline(!echteKi); // 500er #380: einheitlicher Hinweis, wenn im Vorlagen-Modus geantwortet wurde
       update((d: DB) => {
         const r = ros(d);
         // Guard: „Leeren" kann den Chat während des await entfernt haben
@@ -526,12 +535,30 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
         merkeEreignis(`Chat mit ${agent.name}${echteKi ? "" : " (Vorlagen-Modus)"}: ${text.slice(0, 60)}`, "agenten")(d);
       });
     } catch (e) {
+      // ⏹ 500er #392: bewusster Nutzer-Abbruch — kein Fehler. Bereits gestreamten Teil behalten,
+      // sonst die Frage zurücklegen, damit man neu senden kann.
+      if (istAbbruch(e)) {
+        const teil = letzterStream.trim();
+        if (teil) {
+          update((d: DB) => {
+            const r = ros(d);
+            let c = r.chats.find((x) => x.agentId === agent.id);
+            if (!c) { c = { agentId: agent.id, nachrichten: [] }; r.chats = [...r.chats, c]; }
+            c.nachrichten = [...c.nachrichten, { rolle: "agent", text: teil + "\n\n_⏹ Antwort gestoppt._", zeit: new Date().toISOString() }];
+          });
+        } else {
+          setFrage(text); setBild(gesendetesBild);
+        }
+        showToast("⏹ Antwort gestoppt.");
+        return;
+      }
       // ❌→🔁 500er #393: Fehler sichtbar machen + 1-Klick-Retry (Frage bleibt erhalten)
       console.error("KI-Antwort fehlgeschlagen", e);
       setFrage(text);
       setBild(gesendetesBild);
       setSendeFehler(e instanceof Error ? e.message : String(e));
     } finally {
+      abbruchRef.current = null;
       setLaedt(false);
       setLaufend("");
     }
@@ -602,14 +629,19 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
         {nachrichten.length > 0 && <button onClick={leeren} disabled={laedt} style={{ fontSize: 12 }}>🧹 Leeren</button>}
       </div>
 
-      {/* 500er #388: transparente System-Prompt-Vorschau — was geht mit jeder Frage raus? */}
+      {/* 500er #388/#376: transparente Vorschau — GENAU das geht mit jeder Frage an die KI. */}
       <details style={{ marginBottom: 10, fontSize: 12 }} data-e2e="prompt-vorschau"
         onToggle={(e) => setPromptOffen((e.target as HTMLDetailsElement).open)}>
-        <summary style={{ cursor: "pointer", opacity: 0.7 }}>👁 Was weiß {agent.name} über dich? (System-Prompt)</summary>
+        <summary style={{ cursor: "pointer", opacity: 0.7 }}>➜ Das geht an die KI: Kontext &amp; Gedächtnis von {agent.name} anzeigen</summary>
         {promptOffen && (
-          <pre style={{ whiteSpace: "pre-wrap", fontSize: 11, maxHeight: 220, overflowY: "auto", background: "var(--panel-2)", borderRadius: 8, padding: 10, marginTop: 6 }}>
-            {baueSystemPrompt(agent, db)}
-          </pre>
+          <>
+            <div style={{ fontSize: 11, color: "var(--muted-c)", margin: "6px 0 0", lineHeight: 1.5 }}>
+              Diesen Kontext schickt RED mit jeder Frage mit. Tresor, Tagebuch und Intima sind nie enthalten.
+            </div>
+            <pre style={{ whiteSpace: "pre-wrap", fontSize: 11, maxHeight: 220, overflowY: "auto", background: "var(--panel-2)", borderRadius: 8, padding: 10, marginTop: 6 }}>
+              {baueSystemPrompt(agent, db)}
+            </pre>
+          </>
         )}
       </details>
 
@@ -633,21 +665,35 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
             >
               {n.rolle === "agent" ? <Markdown text={n.text} /> : n.text}
             </div>
-            {/* 500er #377: Antwort kopieren / als Notiz sichern */}
-            {n.rolle === "agent" && (
-              <div style={{ display: "flex", gap: 4, marginTop: 3 }}>
+            {/* 500er #377: Antwort kopieren / als Notiz sichern · #390: Entwurf-Status */}
+            {n.rolle === "agent" && (() => {
+              const key = n.zeit || `i${i}`;
+              const gesichert = uebernommen.has(key);
+              return (
+              <div style={{ display: "flex", gap: 6, marginTop: 3, alignItems: "center", flexWrap: "wrap" }}>
+                {/* 500er #390: KI-Ausgabe bleibt „Entwurf", bis sie aktiv als Notiz übernommen wird. */}
+                <span data-e2e="entwurf-badge"
+                  title={gesichert ? "Als Notiz übernommen" : "Noch nicht übernommen — mit 🧠→ als Notiz sichern"}
+                  style={{ fontSize: 10.5, padding: "1px 8px", borderRadius: 999, whiteSpace: "nowrap",
+                    border: `1px solid ${gesichert ? "rgba(201,167,106,0.5)" : "var(--border-c)"}`,
+                    background: gesichert ? "rgba(201,167,106,0.12)" : "transparent",
+                    color: gesichert ? "#c9a76a" : "var(--muted-c)" }}>
+                  {gesichert ? "✓ übernommen" : "✎ Entwurf – noch nicht übernommen"}
+                </span>
                 <button aria-label="Antwort kopieren" data-e2e="antwort-kopieren" title="Antwort kopieren"
                   style={{ fontSize: 11, padding: "2px 7px", opacity: 0.65 }}
                   onClick={() => { void navigator.clipboard?.writeText(n.text).then(() => showToast("📋 Kopiert.")); }}>📋</button>
-                <button aria-label="Als Notiz speichern" data-e2e="antwort-notiz" title="Als Notiz ins Brain"
+                <button aria-label="Als Notiz übernehmen" data-e2e="antwort-notiz" title="Als Notiz ins Brain übernehmen"
                   style={{ fontSize: 11, padding: "2px 7px", opacity: 0.65 }}
                   onClick={() => {
                     const titel = `${agent.name}: ${(n.text.split("\n")[0] || "Antwort").replace(/[#*`]/g, "").slice(0, 40)}`;
                     update(neueNotiz(titel, "inbox", `${n.text}\n\n#ki`).mutator);
-                    showToast("🧠 Als Notiz gespeichert (Inbox).");
+                    setUebernommen((s) => new Set(s).add(key));
+                    showToast("🧠 Als Notiz übernommen (Inbox).");
                   }}>🧠→</button>
               </div>
-            )}
+              );
+            })()}
           </div>
         ))}
         {laedt && (
@@ -708,6 +754,14 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
         <button onClick={() => senden()} disabled={laedt || (!frage.trim() && !bild)} style={{ background: "var(--accent-c)", color: "#fff" }}>
           Senden
         </button>
+        {/* ⏹ 500er #392: prominenter Stopp-Knopf — bricht den laufenden Stream sofort ab. */}
+        {laedt && (
+          <button onClick={() => abbruchRef.current?.abort()} data-e2e="stopp"
+            title="Antwort stoppen" aria-label="Antwort stoppen"
+            style={{ background: "#b5675f", color: "#fff", fontWeight: 650, whiteSpace: "nowrap" }}>
+            ⏹ Stopp
+          </button>
+        )}
         {/* 🎫 500er #382: grobe Token-Schätzung (Ops-Formel: Zeichen/4) */}
         <span data-e2e="token-badge" title="Grobe Schätzung: (Verlauf + Frage) ÷ 4 Zeichen je Token — gleiche Formel wie RED Ops"
           style={{ fontSize: 10.5, opacity: 0.5, alignSelf: "center", whiteSpace: "nowrap" }}>
@@ -720,6 +774,10 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           <span style={{ flex: 1 }}>❌ Antwort fehlgeschlagen: {sendeFehler.slice(0, 120)}</span>
           <button onClick={() => senden()} disabled={laedt} style={{ whiteSpace: "nowrap" }}>🔁 Nochmal senden</button>
         </div>
+      )}
+      {/* 🔌 500er #380: einheitlicher „KI nicht verbunden"-Hinweis + 1-Klick zurück zur KI-Einrichtung */}
+      {offline && !laedt && !sendeFehler && (
+        <KiOfflineHinweis aktion={onZurueck} label="← Zur KI-Einrichtung" kompakt />
       )}
       {/* 🐢 500er #385: Reber-Schnellchips — Lern-Nachfragen mit einem Tipp */}
       {agent.id === "reber" && nachrichten.length > 0 && !laedt && (

@@ -10,13 +10,14 @@ import {
   leseEntscheidungen, optionScore, speichereKiAnalyse, waehleOption,
 } from "./SimulatorService";
 import type { TabId } from "../../../app/redOsSpaces";
+import { KiOfflineHinweis } from "../agenten/components/KiOfflineHinweis";
 
 type Builder = { id: string; text: string; proText: string; contraText: string; gewicht: number };
 const leererBuilder = (): Builder => ({ id: Math.random().toString(36).slice(2), text: "", proText: "", contraText: "", gewicht: 3 });
 
 /* 🔮 RED Was-wäre-wenn-Simulator: Entscheidung + Optionen eingeben, RED ordnet
  * ein (deterministischer Score + optional KI-Szenarien), Nutzer wählt. Archiv. */
-export function RedSimulator({ showToast }: { showToast: (m: string) => void; onNavigate?: (t: TabId) => void }) {
+export function RedSimulator({ showToast, onNavigate }: { showToast: (m: string) => void; onNavigate?: (t: TabId) => void }) {
   const [db, update] = useDB();
   const entscheidungen = leseEntscheidungen(db);
 
@@ -75,6 +76,11 @@ export function RedSimulator({ showToast }: { showToast: (m: string) => void; on
           <p>Gib eine Entscheidung und ihre Optionen ein. RED vergleicht sie im Kontext deiner Ziele — mit Score und Szenarien. Entscheiden tust du.</p>
         </div>
       </section>
+
+      {/* 🔌 500er #380: einheitlicher Hinweis, wenn kein KI-Anbieter eingerichtet ist (Score läuft trotzdem). */}
+      {!kiVerfuegbar(db) && (
+        <KiOfflineHinweis aktion={onNavigate ? () => onNavigate("redai") : undefined} />
+      )}
 
       {/* Neue Entscheidung */}
       <TiltCard intensity={5} glow={false} style={{ marginTop: 20 }}>
