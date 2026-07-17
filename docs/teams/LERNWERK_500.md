@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 67 / 500**
+**Erledigt: 77 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -117,3 +117,17 @@ Die reinen Rechen-/Prüfungsfunktionen waren ungetestet.
 - [x] `neueFormelAufgabe` / `pruefeFormelAntwort` — Toleranz, NaN, Lösung 0
 - [x] `simValidate` — leer/FI-fehlt/vollständig
 - [x] 24 Vitest-Fälle (`ElektrikerBerechnung.test.ts`), alle grün
+
+### Welle 9 — Formeltrainer vertiefen (+10 Themen)
+Bestehender Trainer hatte 9 Generatoren; +10 prüfungsnahe Themen additiv.
+- [x] Stromkosten (kWh × Preis)
+- [x] Wirkungsgrad η
+- [x] Transformator-Übersetzung U2
+- [x] Spannungsteiler (unbelastet)
+- [x] Scheinleistung S
+- [x] Leistungsfaktor cosφ
+- [x] Leiterwiderstand R = ρ·l/A
+- [x] Ladung Q = I·t
+- [x] Kondensator-Ladung Q = C·U
+- [x] Frequenz f = 1/T
+- [x] in `neueFormelAufgabe` gemerged, 3 Vitest-Fälle (30 Läufe/Generator) grün

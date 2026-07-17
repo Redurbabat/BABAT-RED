@@ -3,6 +3,7 @@ import { uid } from "../../../../database/store";
 import { iso } from "../../../../utils/date";
 import { EL_EXTRA_UEBUNGEN, EL_SIM_COMPS, EL_THEMEN } from "../data/elektrikerData";
 import { ELEKTRO_QUIZ } from "../data/elektroQuiz";
+import { FORMEL_GENERATOREN_PLUS } from "../data/formelGeneratoren";
 
 export function elDB(db: DB): Elektriker {
   if (!db.elektriker) {
@@ -315,7 +316,9 @@ const FORMEL_GENERATOREN: (() => FormelAufgabe)[] = [
 ];
 
 export function neueFormelAufgabe(): FormelAufgabe {
-  return FORMEL_GENERATOREN[Math.floor(Math.random() * FORMEL_GENERATOREN.length)]();
+  // Team Lernwerk: bestehender Pool + 10 vertiefende Themen (formelGeneratoren.ts).
+  const pool = [...FORMEL_GENERATOREN, ...FORMEL_GENERATOREN_PLUS];
+  return pool[Math.floor(Math.random() * pool.length)]();
 }
 
 /** Antwort prüfen: 1 % relative Toleranz (Rundungen beim Kopfrechnen). */
