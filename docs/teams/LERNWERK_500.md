@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 47 / 500**
+**Erledigt: 53 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -85,3 +85,15 @@ Surft die W4-Analytik unter RED Recall (aufklappbar, Regel 35 + Palette).
 - [x] Mastery-Verteilung-Balken (Recharts) — Reifegrade farbcodiert
 - [x] Recall-je-Fach-Tabelle mit Fortschrittsbalken (a11y progressbar)
 - [x] Aufklapp-Toggle in RedRecall (nur wenn geübte Karten da), tsc/oxlint grün
+
+### Welle 6 — Test-Abdeckung SchuleService (Fundament)
+Der Grade-Math-Kern (Basis für W1/W3) war ungetestet. (Geplante Karten-Pakete
+verworfen: physik/mathe/abu/nin sind in der Bibliothek bereits abgedeckt — kein Duplikat.)
+- [x] `fachSchnitt` — gewichtet, dispensiert ausgenommen, leer→0
+- [x] `fachTrend` — <2 Noten→null, auf/ab/gleich, chronologische Werte
+- [x] `neededGrade` / `wunschText` — nötige Note, nicht-erreichbar/erreicht/konkret
+- [x] `zeugnisText` — ohne/mit Ziel
+- [x] `gradeColor` — Bereichsfarben
+- [x] Mutatoren addSemester/addFach/addNote/deleteNote/updateZeugnis
+- [x] Mutatoren Hausaufgaben & Prüfungen (anlegen/umschalten/löschen)
+- [x] 16 Vitest-Fälle (`SchuleService.test.ts`), alle grün
