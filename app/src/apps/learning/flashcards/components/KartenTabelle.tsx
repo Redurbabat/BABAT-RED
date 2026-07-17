@@ -3,7 +3,7 @@ import { Fragment, useMemo, useState } from "react";
 import type { Flashcard } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
 import { fmtDate, iso } from "../../../../utils/date";
-import { ladeCsvHerunter } from "../../../../utils/portabel";
+import { ladeCsvHerunter, ladeHerunter } from "../../../../utils/portabel";
 import type { KartenReifeStatus } from "../services/FlashcardsService";
 import { KARTEN_STATUS_META as STATUS_META, kartenFaellig, kartenStatus, reifeTage } from "../services/FlashcardsService";
 
@@ -160,6 +160,13 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
     );
   };
 
+  // Anki-TXT-Export (Round-Trip zum Anki-Import): Tab-getrennt front\tback.
+  const exportAnki = () => {
+    const tab = (s: string) => s.replace(/[\t\n]/g, " ");
+    const zeilen = gefiltert.map((z) => `${tab(z.front)}\t${tab(z.back)}`);
+    ladeHerunter("red-lernkarten-anki.txt", `#separator:tab\n#html:false\n${zeilen.join("\n")}\n`, "text/plain");
+  };
+
   const zelleStil: CSSProperties = { padding: "7px 10px", fontSize: 13, verticalAlign: "top" };
   const kopfStil: CSSProperties = { ...zelleStil, cursor: "pointer", fontWeight: 700, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted-c)", userSelect: "none", textAlign: "left" };
   const ariaSort = (feld: SortFeld): "ascending" | "descending" | "none" =>
@@ -289,6 +296,7 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
           {faelligAnzahl > 0 && <> · <strong style={{ color: GOLD }}>{faelligAnzahl} fällig</strong></>}
         </span>
         <button className="ghost" onClick={exportCsv} title="Aktuelle Auswahl als CSV exportieren">⬇ CSV</button>
+        <button className="ghost" onClick={exportAnki} disabled={!gefiltert.length} title="Aktuelle Auswahl als Anki-TXT exportieren (Round-Trip zum Import)" aria-label="Als Anki-TXT exportieren">⬇ Anki</button>
       </div>
 
       {/* Tabelle */}
