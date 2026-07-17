@@ -104,7 +104,7 @@ export function SchuleView({ showToast }: SchuleViewProps) {
       {mode === "faecher" && !f && <FaecherListe showToast={showToast} onOpen={setOpenFach} />}
       {mode === "faecher" && f && <FachDetail fach={f} showToast={showToast} onBack={() => setOpenFach(null)} />}
       {mode === "notentabelle" && <NotenTabelle />}
-      {mode === "board" && <FaecherBoard />}
+      {mode === "board" && <FaecherBoard onOpen={(id) => { setMode("faecher"); setOpenFach(id); }} />}
       {mode === "kalender" && <NotenKalender />}
       {mode === "stundenplan" && <Stundenplan showToast={showToast} />}
       {mode === "hausaufgaben" && <Hausaufgaben showToast={showToast} today={today} />}

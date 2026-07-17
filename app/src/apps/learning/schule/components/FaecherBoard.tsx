@@ -30,7 +30,7 @@ const SPALTEN: Spalte[] = [
 
 const TREND_PFEIL: Record<"auf" | "ab" | "gleich", string> = { auf: "↗", ab: "↘", gleich: "→" };
 
-export function FaecherBoard() {
+export function FaecherBoard({ onOpen }: { onOpen?: (fachId: string) => void } = {}) {
   const [db] = useDB();
   const faecher = (db.faecher || []).filter((f) => !f.archiviert);
   const semester = db.semester || [];
@@ -86,8 +86,14 @@ export function FaecherBoard() {
                   <span style={{ fontSize: 11.5, opacity: 0.5 }}>—</span>
                 ) : eintraege.map(({ fach, schnitt }) => {
                   const t = fachTrend(fach);
+                  const klickbar = !!onOpen;
                   return (
-                    <div key={fach.id} style={karte}>
+                    <div key={fach.id} style={{ ...karte, cursor: klickbar ? "pointer" : "default" }}
+                      onClick={klickbar ? () => onOpen!(fach.id) : undefined}
+                      role={klickbar ? "button" : undefined}
+                      tabIndex={klickbar ? 0 : undefined}
+                      aria-label={klickbar ? `Fach ${fach.name} öffnen` : undefined}
+                      onKeyDown={klickbar ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen!(fach.id); } } : undefined}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
                         <span style={{ fontSize: 13, fontWeight: 550, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {fach.icon ? `${fach.icon} ` : ""}{fach.name}
