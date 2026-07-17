@@ -4,9 +4,28 @@ import { useDB } from "../../../../hooks/useDB";
 import { useToast } from "../../../../hooks/useToast";
 import { fmtDate } from "../../../../utils/date";
 import { addZiel, archiviereZiel, deleteZiel, markZielDone, toggleMilestone, updateZielPct } from "../services/ZieleService";
+import { ZieleBoard } from "./ZieleBoard";
+import { ZieleTabelle } from "./ZieleTabelle";
 
 interface ZieleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
+}
+
+// 🗂 Notion-artiger Ansichts-Umschalter (additiv): Standard = klassische Liste.
+type ZieleAnsicht = "liste" | "board" | "tabelle";
+const ANSICHT_KEY = "redOs.zieleAnsicht";
+const ANSICHTEN: { id: ZieleAnsicht; label: string; titel: string }[] = [
+  { id: "liste", label: "📋 Liste", titel: "Klassische Liste" },
+  { id: "board", label: "🗂 Board", titel: "Kanban nach Status" },
+  { id: "tabelle", label: "▦ Tabelle", titel: "Datenbank-Tabelle" },
+];
+
+function ladeAnsicht(): ZieleAnsicht {
+  try {
+    const v = localStorage.getItem(ANSICHT_KEY);
+    if (v === "board" || v === "tabelle" || v === "liste") return v;
+  } catch { /* localStorage nicht verfügbar */ }
+  return "liste";
 }
 
 export function ZieleView({ showToast }: ZieleViewProps) {
@@ -17,6 +36,12 @@ export function ZieleView({ showToast }: ZieleViewProps) {
   const [pct, setPct] = useState("0");
   const [milestonesText, setMilestonesText] = useState("");
   const [warum, setWarum] = useState(""); // 500er #357
+  const [ansicht, setAnsicht] = useState<ZieleAnsicht>(ladeAnsicht);
+
+  function waehleAnsicht(a: ZieleAnsicht) {
+    setAnsicht(a);
+    try { localStorage.setItem(ANSICHT_KEY, a); } catch { /* ignorieren */ }
+  }
 
   const ziele = db.ziele;
   // 500er #375: archivierte Ziele aus den Alltagslisten raus
@@ -85,7 +110,26 @@ export function ZieleView({ showToast }: ZieleViewProps) {
         <button onClick={handleAdd}>🎯 Ziel setzen</button>
       </div>
 
-      {aktiv.length > 0 && (
+      {/* 🗂 Ansichts-Umschalter (additiv, Notion-artig) — Standard = Liste */}
+      <div style={{ display: "flex", gap: 4 }} role="group" aria-label="Ansicht wählen">
+        {ANSICHTEN.map((a) => (
+          <button
+            key={a.id}
+            className={ansicht === a.id ? "" : "ghost"}
+            aria-pressed={ansicht === a.id}
+            title={a.titel}
+            onClick={() => waehleAnsicht(a.id)}
+            data-e2e={`ziele-ansicht-${a.id}`}
+          >
+            {a.label}
+          </button>
+        ))}
+      </div>
+
+      {ansicht === "board" && <ZieleBoard />}
+      {ansicht === "tabelle" && <ZieleTabelle />}
+
+      {ansicht === "liste" && aktiv.length > 0 && (
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
           <h3 style={{ marginTop: 0 }}>🚀 Aktive Ziele ({aktiv.length})</h3>
           {aktiv.map((z) => (
@@ -94,7 +138,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
         </div>
       )}
 
-      {done.length > 0 && (
+      {ansicht === "liste" && done.length > 0 && (
         <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16, opacity: 0.8 }}>
           <h3 style={{ marginTop: 0 }}>🏆 Erreicht ({done.length})</h3>
           {done.map((z) => (
@@ -104,7 +148,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
       )}
 
       {/* 🗄 500er #375: Archiv mit Learnings */}
-      {archiv.length > 0 && (
+      {ansicht === "liste" && archiv.length > 0 && (
         <details style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: "12px 16px" }} data-e2e="ziel-archiv">
           <summary style={{ cursor: "pointer", fontWeight: 700 }}>🗄 Archiv ({archiv.length})</summary>
           <div style={{ marginTop: 8 }}>
@@ -118,7 +162,7 @@ export function ZieleView({ showToast }: ZieleViewProps) {
         </details>
       )}
 
-      {ziele.length === 0 && <p>Noch keine Jahresziele. Setze dir Ziele für dieses Jahr.</p>}
+      {ansicht === "liste" && ziele.length === 0 && <p>Noch keine Jahresziele. Setze dir Ziele für dieses Jahr.</p>}
     </div>
   );
 }
