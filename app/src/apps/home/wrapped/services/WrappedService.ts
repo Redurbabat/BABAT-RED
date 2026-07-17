@@ -46,15 +46,15 @@ export function baueWrapped(db: DB, zeitraum: Zeitraum = "jahr", heute = new Dat
   const habitChecks = (db.gewohnheiten || []).reduce((s, g) => s + (g.checks || []).filter((d) => imZeitraum(d, zeitraum, heute)).length, 0);
 
   const karten2: WrappedKarte[] = [
-    { icon: "🧠", wert: String(notizen), label: "neue Notizen", farbe: "#a78bfa" },
-    { icon: "🎴", wert: String(karten), label: "Karteikarten gesamt", farbe: "#38bdf8" },
-    { icon: "📚", wert: String(lernTage), label: "Lern-Tage", farbe: "#67e8f9" },
+    { icon: "🧠", wert: String(notizen), label: "neue Notizen", farbe: "#aa9ab8" },
+    { icon: "🎴", wert: String(karten), label: "Karteikarten gesamt", farbe: "#8fa5ae" },
+    { icon: "📚", wert: String(lernTage), label: "Lern-Tage", farbe: "#8d6c3c" },
     { icon: "✅", wert: String(richtig), label: "richtige Antworten", farbe: "#4ade80" },
-    { icon: "🔥", wert: String(gami.streak), label: "Tage Streak (aktuell)", farbe: "#fb923c" },
+    { icon: "🔥", wert: String(gami.streak), label: "Tage Streak (aktuell)", farbe: "#c9a76a" },
     { icon: "⭐", wert: `Lvl ${gami.level}`, label: gami.titel, farbe: "#e8b339" },
     { icon: "✓", wert: String(habitChecks), label: "Gewohnheits-Haken", farbe: "#22c55e" },
     { icon: "💰", wert: `${bilanz >= 0 ? "+" : ""}${bilanz}`, label: "Finanz-Bilanz (CHF)", farbe: bilanz >= 0 ? "#4ade80" : "#f87171" },
-    { icon: "🎮", wert: String(arena.highscore), label: "Arena-Highscore", farbe: "#f43f5e" },
+    { icon: "🎮", wert: String(arena.highscore), label: "Arena-Highscore", farbe: "#b5675f" },
   ];
   return karten2.filter((k) => k.wert !== "0" || k.label.includes("Bilanz"));
 }
