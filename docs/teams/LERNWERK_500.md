@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 125 / 500**
+**Erledigt: 128 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -190,3 +190,9 @@ Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature verv
 - [x] `letzteAbsenzen` — jüngste Absenzen
 - [x] `AbsenzenPanel.tsx` — Erfassen/Übersicht/Liste, im Bericht eingebunden
 - [x] 8 Vitest-Fälle, tsc/oxlint grün
+
+### Welle 17 — Test: Kurmancî-Konjugations-Engine
+- [x] `konjugiere` Präsens — di-+Stamm+Endung, Präfix-Verben, Override (hatin→têm)
+- [x] Präteritum — Ergativ (transitiv) vs. Vokal/Konsonant-Endungen (intransitiv)
+- [x] Robustheit — case/trim, unbekannt→null, alle 18 Verben vollständig
+- [x] 9 Vitest-Fälle, oxlint grün
