@@ -62,6 +62,7 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
   const [, update] = useDB();
   const [sort, setSort] = useState<AgendaSort>(() => readPref(SORT_KEY, ["datum", "kategorie"] as const, "datum"));
   const [group, setGroup] = useState<AgendaGroup>(() => readPref(GROUP_KEY, ["keine", "tag", "kategorie", "monat"] as const, "keine"));
+  const [nurOffen, setNurOffen] = useState(() => { try { return localStorage.getItem("redOs.calendarAgendaNurOffen") === "1"; } catch { return false; } });
 
   const categoryColor = (id: string) => db.kategorien.find((category) => category.id === id)?.color || "#c9a76a";
   const categoryName = (id: string) => db.kategorien.find((category) => category.id === id)?.name || "Verbunden";
@@ -78,7 +79,8 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
 
   const buckets = useMemo<AgendaGroupBucket[]>(() => {
     const byDate = (a: KalenderEvent, b: KalenderEvent) => `${a.date}${a.time || ""}`.localeCompare(`${b.date}${b.time || ""}`);
-    const sorted = [...upcoming].sort(
+    const basis = nurOffen ? upcoming.filter((event) => !event.erledigt) : upcoming;
+    const sorted = [...basis].sort(
       sort === "kategorie"
         ? (a, b) => categoryName(a.catId).localeCompare(categoryName(b.catId)) || byDate(a, b)
         : byDate,
@@ -116,7 +118,7 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
     return list;
     // categoryName/categoryColor sind stabile Closures über db.kategorien.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [upcoming, sort, group, db.kategorien]);
+  }, [upcoming, sort, group, nurOffen, db.kategorien]);
 
   function renderEvent(event: KalenderEvent) {
     return (
@@ -190,6 +192,15 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
               {option.label}
             </button>
           ))}
+          <span className="calendar-agenda-control-divider" aria-hidden="true" />
+          <button
+            className={nurOffen ? "calendar-agenda-chip active" : "calendar-agenda-chip"}
+            onClick={() => { const n = !nurOffen; setNurOffen(n); try { localStorage.setItem("redOs.calendarAgendaNurOffen", n ? "1" : "0"); } catch { /* local */ } }}
+            aria-pressed={nurOffen}
+            title="Erledigte Termine ausblenden"
+          >
+            Nur offene
+          </button>
         </div>
 
         <div className="calendar-agenda-list">
