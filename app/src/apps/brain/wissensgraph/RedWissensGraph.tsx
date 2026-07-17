@@ -15,6 +15,8 @@ import { BrainGraphCockpit } from "./BrainGraphCockpit";
 import { analyzeGraph } from "./GraphInsights";
 import { SynapseLab } from "./SynapseLab";
 import type { GraphWorkspace } from "./GraphWorkspaceService";
+import { WeltenHub } from "./WeltenHub";
+import { berechneMemoryRank } from "../memoryrank/services/MemoryRankService";
 
 /* ============================================================
  * 🌌 RED Universum-Graph — das zweite Gehirn in echtem 3D.
@@ -62,6 +64,33 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     try { localStorage.setItem("redOs.graphKappe", String(v)); } catch { /* Session-only */ }
   };
   const { knoten, kanten, gekappt } = useMemo(() => baueUniversum(db, kappeFaktor), [db, kappeFaktor]);
+  // #245 Kantenstärke = Beziehungsstärke: je Kante ein Gewicht 0..1 aus bereits
+  // vorhandenen Signalen — bevorzugt der MemoryRank-Score der verbundenen Notiz
+  // (dieselbe Engine wie das Brain-MemoryRank-Modul), sonst der schon in
+  // baueUniversum gezählte Knotengrad (Anzahl Verbindungen = Backlinks/Tags).
+  // Rein visuell: skaliert Linienbreite, Deckkraft und Pulsstärke — kein Neu-Layout.
+  const kantenGewicht = useMemo(() => {
+    const rangScore = new Map<string, number>();
+    try {
+      for (const e of berechneMemoryRank(db).eintraege) rangScore.set(e.notiz.id, e.score / 100);
+    } catch { /* MemoryRank optional → Fallback Knotengrad */ }
+    const gradMax = Math.max(1, ...knoten.map((k) => k.grad));
+    const gradVon = new Map(knoten.map((k) => [k.id, k.grad / gradMax] as const));
+    const wert = (id: string) => rangScore.get(id) ?? gradVon.get(id) ?? 0;
+    return kanten.map((e) => Math.max(0, Math.min(1, Math.max(wert(e.von), wert(e.zu)))));
+  }, [db, knoten, kanten]);
+  const gewichtRef = useRef<number[]>(kantenGewicht);
+  gewichtRef.current = kantenGewicht;
+  // #245 Umschalter: Beziehungsstärke sichtbar machen (Standard an, umkehrbar → Kern-Ansicht bleibt wählbar)
+  const [kantenGewichtAn, setKantenGewichtAn] = useState<boolean>(() => {
+    try { return localStorage.getItem("redOs.graphKantenGewicht") !== "0"; } catch { return true; }
+  });
+  const kantenGewichtRef = useRef(kantenGewichtAn);
+  kantenGewichtRef.current = kantenGewichtAn;
+  const kantenGewichtWechseln = () => setKantenGewichtAn((v) => {
+    try { localStorage.setItem("redOs.graphKantenGewicht", v ? "0" : "1"); } catch { /* Session-only */ }
+    return !v;
+  });
   const [aus, setAus] = useState<Set<UniTyp>>(new Set());
   const [relationAus, setRelationAus] = useState<Set<UniKante["art"]>>(new Set());
   const relationAusRef = useRef(relationAus);
@@ -254,6 +283,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const [wasistwasOffen, setWasistwasOffen] = useState(false);
   // 🗺 Welt-Wechsler-Panel auf-/zugeklappt
   const [weltOffen, setWeltOffen] = useState(false);
+  // 🗂 #242 Welten-Hub-Karte (kategorisierte Gesamtsicht) auf-/zugeklappt
+  const [hubOffen, setHubOffen] = useState(false);
   // 🔍 Suche: Treffer leuchten, Rest dimmt; Enter = Fokus-Flug zum besten Treffer
   const [suche, setSuche] = useState("");
   const sucheInputRef = useRef<HTMLInputElement>(null);
@@ -1114,10 +1145,12 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         const x = pkt.x, y = pkt.y;
         const tiefe = a.depth + (b.depth - a.depth) * u;
         const farbe = farbeVon(b.k);
-        ctx.globalAlpha = (hoverAktiv ? 0.25 : 0.75) * (0.35 + Math.max(0, tiefe) * 0.65) * Math.sin(Math.PI * Math.min(1, u0));
+        // #245 Pulsintensität nach Beziehungsstärke (neutral 1.0 bei ausgeschaltetem Regler)
+        const pG = kantenGewichtRef.current ? 0.6 + (gewichtRef.current[p.kante] ?? 0.5) * 0.8 : 1;
+        ctx.globalAlpha = Math.min(1, (hoverAktiv ? 0.25 : 0.75) * (0.35 + Math.max(0, tiefe) * 0.65) * Math.sin(Math.PI * Math.min(1, u0)) * pG);
         ctx.fillStyle = farbe;
         ctx.shadowColor = farbe;
-        ctx.shadowBlur = 9;
+        ctx.shadowBlur = 9 * pG;
         ctx.beginPath();
         ctx.arc(x, y, 1.9, 0, Math.PI * 2);
         ctx.fill();
@@ -1170,16 +1203,22 @@ export function RedWissensGraph({ showToast, onNavigate }: {
         // 🧭 #11 Pfad: die Kanten des kürzesten Pfads leuchten golden, der Rest dimmt
         const aufPfad = pfadAn && pfadKantenRef.current.has(i);
         const tiefe = (a.depth + b.depth) / 2;
+        // #245 Beziehungsstärke → dünner/blasser bei schwacher, kräftiger bei starker
+        // Verbindung (Gewicht 0..1). Nur auf die Grund-Kante; aktive/Pfad-Kanten
+        // behalten ihre Hervorhebung. Bei ausgeschaltetem Regler neutral (1.0).
+        const gFaktor = kantenGewichtRef.current ? 0.55 + (gewichtRef.current[i] ?? 0.5) * 0.8 : 1;
+        const basisAlpha = aktiv ? 0.8 : Math.max(0.035, 0.055 + tiefe * 0.1) * (anker ? 0.3 : 1);
         const alpha = pfadAn
           ? (aufPfad ? 0.98 : 0.03)
-          : aktiv ? 0.8 : Math.max(0.035, 0.055 + tiefe * 0.1) * (anker ? 0.3 : 1);
+          : basisAlpha * (aktiv ? 1 : gFaktor);
         const farbe = aufPfad ? "#fbbf24" : kantenFarbe(e.art);
         const c = kurvenPunkt(a, b, i, 0.5);
         ctx.strokeStyle = hexA(farbe, alpha * (e.art === "struktur" ? 0.65 : 1));
         if (beam || ks.glow > 0 || aufPfad) ctx.shadowColor = farbe;
         if (aufPfad) ctx.shadowBlur = Math.max(baseBlur, 10);
-        // 🧵 Stärke einstellbar; Beam etwas dicker; aktive/Pfad-Kante hervorgehoben
-        ctx.lineWidth = (aufPfad ? 2.4 : aktiv ? 1.4 : 0.7) * ks.staerke * (beam ? 1.6 : 1);
+        // 🧵 Stärke einstellbar; Beam etwas dicker; aktive/Pfad-Kante hervorgehoben;
+        // #245: Grund-Kante zusätzlich mit der Beziehungsstärke skaliert.
+        ctx.lineWidth = (aufPfad ? 2.4 : aktiv ? 1.4 : 0.7 * gFaktor) * ks.staerke * (beam ? 1.6 : 1);
         ctx.beginPath();
         ctx.moveTo(a.sx, a.sy);
         ctx.quadraticCurveTo(c.cx, c.cy, b.sx, b.sy);
@@ -1860,6 +1899,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             onClick={() => setWeltOffen((v) => !v)}>
             🗺 Welt wechseln · {GRAPH_STILE.find((s) => s.id === stil)?.ico} {GRAPH_STILE.find((s) => s.id === stil)?.label}
           </button>
+          {/* 🗂 #242 Welten-Hub: alle Welten kategorisiert mit Vorschau übersichtlich wählen */}
+          <button className={`wow-chip${hubOffen ? " active" : ""}`}
+            aria-expanded={hubOffen} data-e2e="welten-hub-toggle"
+            title="Welten-Hub: alle Welten gruppiert mit Form-Vorschau — übersichtlich auswählen"
+            onClick={() => setHubOffen((v) => !v)}>
+            🗂 Welten-Hub
+          </button>
           {/* 🎲 Zufalls-Welt: überrasch mich mit einer der 25 Welten */}
           <button className="wow-chip" data-e2e="zufalls-welt"
             title="Zufällige Welt (eine der 25)"
@@ -1913,6 +1959,13 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             title="Linien (Kanten) selbst einstellen: Stärke, Kurve, Fluss, Glow, Strichart"
             onClick={() => setKantenOffen((v) => !v)}>
             🧵 Linien
+          </button>
+          {/* 🕸 #245 Kantenstärke = Beziehungsstärke (MemoryRank/Backlinks) sichtbar machen */}
+          <button className={`wow-chip${kantenGewichtAn ? " active" : ""}`} aria-pressed={kantenGewichtAn}
+            data-e2e="kanten-gewicht"
+            title="Kantenstärke = Beziehungsstärke: stark vernetzte Verbindungen (MemoryRank bzw. gemeinsame Tags/Backlinks) erscheinen kräftiger, schwache blasser"
+            onClick={kantenGewichtWechseln}>
+            🕸 Beziehungsstärke
           </button>
           {/* ℹ️ Was ist was — Daten-Typen erklärt */}
           <button className={`wow-chip${wasistwasOffen ? " active" : ""}`} aria-pressed={wasistwasOffen}
@@ -2063,6 +2116,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
             </button>
           </div>
         )}
+        {/* 🗂 #242 Welten-Hub-Karte: kategorisierte Gesamtsicht mit Vorschau (additiv zum Schnell-Wechsler) */}
+        {hubOffen && <WeltenHub current={stil} onWaehle={(s) => stilWechseln(s)} />}
       </div>
 
       {/* Filter-Chips = Farb-Legende (500er #226: per 🏷 ein-/ausblendbar) */}

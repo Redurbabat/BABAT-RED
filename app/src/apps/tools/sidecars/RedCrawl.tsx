@@ -41,6 +41,17 @@ export function RedCrawl({ showToast, onNavigate }: { showToast: (m: string) => 
     showToast("📝 Als Notiz gespeichert (Inbox)");
   };
 
+  // #412 Crawl→Reader-Brücke: gecrawlten Artikel direkt als Lesetext (#lesetext-Notiz,
+  // die der Reader auflistet) speichern — nur der reine Markdown-Text, ohne Link-Anhang.
+  const alsLesetext = () => {
+    if (!erg?.markdown) { showToast("Kein Text zum Lesen vorhanden."); return; }
+    const titel = String(erg.meta.title || erg.url).slice(0, 120);
+    const inhalt = `#lesetext\nQuelle: ${erg.url}\n\n${erg.markdown}`;
+    const { mutator } = neueNotiz(titel, "inbox", inhalt);
+    update(mutator);
+    showToast("📖 Als Lesetext gespeichert — im Reader auswählbar.");
+  };
+
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
       <AuroraBackground accent={AKZENT} />
@@ -69,13 +80,14 @@ export function RedCrawl({ showToast, onNavigate }: { showToast: (m: string) => 
               </div>
             </div>
 
-            {fehler && <div className="wow-card" style={{ padding: 12, color: "#f7a8cf" }}>⚠️ {fehler}</div>}
+            {fehler && <div className="wow-card" style={{ padding: 12, color: "#d99a8f" }}>⚠️ {fehler}</div>}
 
             {erg && (
               <div className="wow-card" style={{ padding: 14 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                   <b style={{ fontSize: 13.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{String(erg.meta.title || erg.url)}</b>
                   <button className="wow-chip" style={{ marginLeft: "auto" }} onClick={alsNotiz}>📝 Als Notiz speichern</button>
+                  {mode !== "links" && erg.markdown && <button className="wow-chip" onClick={alsLesetext} title="Als Lesetext für den Reader speichern">📖 Als Lesetext</button>}
                 </div>
                 {mode !== "links" && (
                   <pre style={{ fontSize: 12, whiteSpace: "pre-wrap", maxHeight: 340, overflow: "auto", opacity: 0.9, margin: 0 }}>{erg.markdown.slice(0, 6000) || "(kein Markdown)"}</pre>

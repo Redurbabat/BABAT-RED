@@ -7,7 +7,8 @@ import { leseSchaltSim } from "../schaltsim/services/SchaltSimService";
 import { VoltRunner } from "./VoltRunner";
 import { BossRush } from "./BossRush";
 import { BlitzQuiz } from "./BlitzQuiz";
-import { arenaGenauigkeit, leseArenaVerlauf, tagesBonusOffen } from "./services/ArenaVerlauf";
+import { Reaktion } from "./Reaktion";
+import { arenaGenauigkeit, leseArenaVerlauf, leseReaktionBest, tagesBonusOffen } from "./services/ArenaVerlauf";
 
 /* ============================================================
  * 🕹 VOLT ARENA — drei Elektro-Lernspiele (Arena-Ausbau 2026-07-10):
@@ -18,9 +19,9 @@ import { arenaGenauigkeit, leseArenaVerlauf, tagesBonusOffen } from "./services/
  * geräte-lokal. Bewusst Canvas 2D statt three.js — keine Dependency.
  * ============================================================ */
 
-type Spiel = "menue" | "runner" | "boss" | "blitz";
+type Spiel = "menue" | "runner" | "boss" | "blitz" | "reaktion";
 
-const MODUS_ICO: Record<string, string> = { runner: "⚡", boss: "👾", blitz: "🕐" };
+const MODUS_ICO: Record<string, string> = { runner: "⚡", boss: "👾", blitz: "🕐", reaktion: "🎯" };
 
 export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
   const [db] = useDB();
@@ -49,6 +50,14 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
       <div className="wow-view">
         <AuroraBackground accent="#fbbf24" />
         <BlitzQuiz showToast={showToast} onZurueck={() => setSpiel("menue")} />
+      </div>
+    );
+  }
+  if (spiel === "reaktion") {
+    return (
+      <div className="wow-view">
+        <AuroraBackground accent="#c9a76a" />
+        <Reaktion showToast={showToast} onZurueck={() => setSpiel("menue")} />
       </div>
     );
   }
@@ -94,6 +103,16 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
           </div>
           <div style={{ fontSize: 12, color: "#fbbf24", marginTop: 6 }}>
             🏆 Bestwert: {s.blitzBest ?? "—"}
+          </div>
+        </button>
+        <button onClick={() => setSpiel("reaktion")} style={{ textAlign: "left", padding: 14 }} data-e2e="arena-reaktion">
+          <div style={{ fontSize: 17, fontWeight: 700 }}>🎯 Reaktion</div>
+          <div style={{ fontSize: 13, color: "var(--muted-c)", marginTop: 4 }}>
+            Überlebens-Blitz: jede Frage hat ihre eigene 5-Sekunden-Uhr. Je schneller die richtige
+            Antwort, desto mehr Punkte. Timeout oder Fehler kostet ein Leben — 3 Leben.
+          </div>
+          <div style={{ fontSize: 12, color: "#c9a76a", marginTop: 6 }}>
+            🏆 Bestwert: {leseReaktionBest() || "—"}
           </div>
         </button>
       </div>
