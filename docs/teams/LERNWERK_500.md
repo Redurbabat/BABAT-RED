@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 41 / 500**
+**Erledigt: 47 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -76,3 +76,12 @@ Auswertung über der FSRS-Schicht (kein Duplikat der Scheduler-Logik).
 - [x] `vergessenskurve` — Recall-% über die nächsten Tage (Chart-Datenpunkte)
 - [x] `schwacheKarten` — geübte Karten unter Schwelle, dringlichste zuerst
 - [x] 8 Vitest-Fälle (`RecallAnalytik.test.ts`), alle grün
+
+### Welle 5 — Recall-Analytics-Panel (UI, Recharts)
+Surft die W4-Analytik unter RED Recall (aufklappbar, Regel 35 + Palette).
+- [x] `RecallAnalytikPanel.tsx` — eigene Komponente (RedRecall bleibt schlank)
+- [x] Retentions-Prognose „jetzt → in 7 Tagen ohne Üben" mit Verlust-Hinweis
+- [x] Workload-Balkendiagramm (Recharts) — fällige Karten nächste 7 Tage
+- [x] Mastery-Verteilung-Balken (Recharts) — Reifegrade farbcodiert
+- [x] Recall-je-Fach-Tabelle mit Fortschrittsbalken (a11y progressbar)
+- [x] Aufklapp-Toggle in RedRecall (nur wenn geübte Karten da), tsc/oxlint grün

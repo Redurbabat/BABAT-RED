@@ -18,6 +18,7 @@ import {
   type RecallBewertung,
 } from "./services/FsrsService";
 import { mischeSchwierigkeit } from "./services/QueueMixService";
+import { RecallAnalytikPanel } from "./RecallAnalytikPanel";
 
 /* ============================================================
  * RED Recall — der Review-Kern des Learning Space.
@@ -62,6 +63,7 @@ export function RedRecall({ showToast, onNavigate }: {
   const [gelernt, setGelernt] = useState(0);
   const [limit, setLimit] = useState(0); // 500er #184: 0 = alle
   const [spaeter, setSpaeter] = useState<string[]>([]); // 500er #198
+  const [zeigeAnalyse, setZeigeAnalyse] = useState(false); // Lernwerk W5: Analyse-Panel
 
   const alleKarten: Flashcard[] = db.flashcards || [];
   const faecher = db.faecher || [];
@@ -332,6 +334,16 @@ export function RedRecall({ showToast, onNavigate }: {
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+            {/* Lernwerk W5: aufklappbare Recall-Analyse (Workload, Mastery, Prognose) */}
+            {stat.geuebt > 0 && (
+              <div style={{ marginTop: 16 }}>
+                <button className="wow-chip" aria-expanded={zeigeAnalyse} data-e2e="analyse-toggle"
+                  onClick={() => setZeigeAnalyse((v) => !v)} style={{ fontSize: 12.5 }}>
+                  📊 Recall-Analyse {zeigeAnalyse ? "ausblenden" : "anzeigen"}
+                </button>
+                {zeigeAnalyse && <RecallAnalytikPanel karten={alleKarten} fachName={fachName} />}
               </div>
             )}
           </>
