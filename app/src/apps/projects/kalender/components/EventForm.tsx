@@ -33,6 +33,15 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
   const reduceMotion = useReducedMotion();
   const [, update] = useDB();
   const [reminderMinutes, setReminderMinutes] = useState(0);
+  const [neuItem, setNeuItem] = useState("");
+
+  const checklist = form.checklist ?? [];
+  const setChecklist = (next: NonNullable<NeuesEvent["checklist"]>) => onChange({ ...form, checklist: next });
+  const addChecklistItem = () => {
+    if (!neuItem.trim()) return;
+    setChecklist([...checklist, { id: Math.random().toString(36).slice(2), text: neuItem.trim(), done: false }]);
+    setNeuItem("");
+  };
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -197,6 +206,25 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
             <span><FileText size={13} /> Notiz</span>
             <textarea value={form.note} onChange={(event) => onChange({ ...form, note: event.target.value })} placeholder="Vorbereitung, Kontext oder Ergebnis" rows={4} />
           </label>
+
+          <div className="calendar-field calendar-field-wide">
+            <span>✓ Checkliste{checklist.length > 0 ? ` (${checklist.filter((c) => c.done).length}/${checklist.length})` : ""}</span>
+            {checklist.map((item) => (
+              <div key={item.id} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                <input type="checkbox" checked={item.done} aria-label="Erledigt"
+                  onChange={() => setChecklist(checklist.map((c) => (c.id === item.id ? { ...c, done: !c.done } : c)))} />
+                <input value={item.text} aria-label="Punkt-Text"
+                  onChange={(event) => setChecklist(checklist.map((c) => (c.id === item.id ? { ...c, text: event.target.value } : c)))}
+                  style={{ flex: 1, textDecoration: item.done ? "line-through" : undefined, opacity: item.done ? 0.6 : 1 }} />
+                <button type="button" className="calendar-icon-action" onClick={() => setChecklist(checklist.filter((c) => c.id !== item.id))} aria-label="Punkt löschen" title="Löschen"><X size={14} /></button>
+              </div>
+            ))}
+            <div style={{ display: "flex", gap: 8 }}>
+              <input value={neuItem} onChange={(event) => setNeuItem(event.target.value)} placeholder="Neuer Punkt…" aria-label="Neuer Checklisten-Punkt"
+                onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addChecklistItem(); } }} style={{ flex: 1 }} />
+              <button type="button" onClick={addChecklistItem} title="Punkt hinzufügen">＋</button>
+            </div>
+          </div>
         </div>
 
         <footer className="calendar-dialog-footer">

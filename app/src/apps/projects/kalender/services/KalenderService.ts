@@ -15,6 +15,17 @@ export interface NeuesEvent {
   note: string;
   prio?: KalenderEvent["prio"];
   erledigt?: boolean;
+  checklist?: KalenderEvent["checklist"];
+}
+
+/** Ein Subtask-Element eines Termins umschalten (Notion-Checkliste). */
+export function toggleChecklistItem(eventId: string, itemId: string) {
+  return (db: DB) => {
+    const e = db.kalender.find((x) => x.id === eventId);
+    if (!e?.checklist) return;
+    const it = e.checklist.find((c) => c.id === itemId);
+    if (it) it.done = !it.done;
+  };
 }
 
 /** Notion-Prioritäts-Optionen (Select) + Anzeige-Meta — zentrale Quelle. */

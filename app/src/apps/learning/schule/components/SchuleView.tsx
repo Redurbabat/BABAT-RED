@@ -14,7 +14,7 @@ import {
   deleteNote,
   fachSchnitt,
   fachTrend,
-  wunschText,
+  neededGrade,
   zeugnisText,
   gradeColor,
   addStundenplanEintrag,
@@ -327,12 +327,41 @@ function FachDetail({ fach, showToast, onBack }: { fach: Fach; showToast: Schule
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h4 style={{ marginTop: 0 }}>🎯 Wunschnoten-Rechner</h4>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-          <input type="number" step="0.1" placeholder="Wunschnote" aria-label="Wunschnote" value={wunsch} onChange={(e) => { setWunsch(e.target.value); update(updateWunsch(fach.id, e.target.value)); }} style={{ width: 100 }} />
-          <input type="number" step="0.1" placeholder="Gewichtung nächste Note" aria-label="Gewichtung nächste Note" value={nextWeight} onChange={(e) => setNextWeight(e.target.value)} style={{ width: 160 }} />
+        <h4 style={{ marginTop: 0 }}>🎯 Ziel-Rechner</h4>
+        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 12 }}>
+          <label style={{ fontSize: 13, display: "flex", flexDirection: "column", gap: 4 }}>
+            Zielnote (Schnitt)
+            <input type="number" step="0.1" min="1" max="6" placeholder="z. B. 5" aria-label="Zielnote (Schnitt)" value={wunsch} onChange={(e) => { setWunsch(e.target.value); update(updateWunsch(fach.id, e.target.value)); }} style={{ width: 100 }} />
+          </label>
+          <label style={{ fontSize: 13, display: "flex", flexDirection: "column", gap: 4, flex: "1 1 220px", minWidth: 200 }}>
+            Gewicht der nächsten Note: <strong>×{parseFloat(nextWeight) || 1}</strong>
+            <input type="range" min="0.5" max="3" step="0.5" value={nextWeight} onChange={(e) => setNextWeight(e.target.value)} aria-label="Gewichtung der nächsten Note" style={{ width: "100%", accentColor: "#c9a76a" }} />
+          </label>
         </div>
-        {wunsch && <div>{wunschText(fach, parseFloat(wunsch), parseFloat(nextWeight) || 1)}</div>}
+        {wunsch.trim() !== "" && (() => {
+          const ziel = parseFloat(wunsch);
+          const gew = parseFloat(nextWeight) || 1;
+          if (!isFinite(ziel)) return null;
+          const n = neededGrade(fach, ziel, gew);
+          if (n === null) return null;
+          const erreicht = n < 1;
+          const unmoeglich = n > 6;
+          const farbe = erreicht ? "#3fb950" : unmoeglich ? "#b5675f" : "#c9a76a";
+          return (
+            <div data-e2e="ziel-rechner" style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 14px", borderRadius: 12, background: "var(--panel-2)", borderLeft: `4px solid ${farbe}` }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: farbe, lineHeight: 1, minWidth: 52, textAlign: "center" }} data-e2e="ziel-rechner-note">
+                {erreicht ? "✓" : unmoeglich ? "✕" : n.toFixed(2)}
+              </div>
+              <div style={{ fontSize: 13.5 }}>
+                {erreicht
+                  ? `Ziel ${ziel.toFixed(1)} ist bereits erreicht — schon eine minimale nächste Note (Gewicht ×${gew}) hält den Schnitt.`
+                  : unmoeglich
+                    ? `Ziel ${ziel.toFixed(1)} ist mit einer Note (Gewicht ×${gew}) nicht mehr erreichbar. Erhöhe das Gewicht oder plane mehrere Noten ein.`
+                    : `Du brauchst mindestens eine ${n.toFixed(2)} in der nächsten Prüfung (Gewicht ×${gew}), um den Schnitt ${ziel.toFixed(1)} zu erreichen.`}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>

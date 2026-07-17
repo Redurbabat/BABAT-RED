@@ -2,8 +2,9 @@ import type { CSSProperties } from "react";
 import { Fragment, useMemo, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { fmtDate } from "../../../../utils/date";
-import { ladeCsvHerunter } from "../../../../utils/portabel";
-import { gradeColor } from "../services/SchuleService";
+import { ladeCsvHerunter, parseCsv, liesDateiAlsText } from "../../../../utils/portabel";
+import { addNote, gradeColor } from "../services/SchuleService";
+import type { Fach } from "../../../../database/schema";
 
 /* ============================================================
  * 📋 Noten-Gesamttabelle (Notion-artige Datenbank-Ansicht):
@@ -30,8 +31,71 @@ interface FlacheNote {
   dispensiert?: boolean;
 }
 
+/* ============================================================
+ * ⬆ Noten-CSV-Import (Gegenstück zum CSV-Export oben):
+ * Format Fach,Titel,Art,Note,Gewicht,Datum (wie der Export). Zeilen
+ * werden dem Fach per Namen zugeordnet — unbekannte Fächer werden
+ * bewusst ÜBERSPRUNGEN (kein Fach wird automatisch angelegt).
+ * Duplikat = gleicher Titel+Datum+Note im selben Fach → übersprungen.
+ * ============================================================ */
+type ImportStatus = "neu" | "duplikat" | "unbekannt";
+
+interface ImportZeile {
+  fachName: string;
+  fachId: string | null;
+  titel: string;
+  typ: string;
+  wert: number;
+  gewichtung: number;
+  datum: string;
+  status: ImportStatus;
+}
+
+/** Duplikat-Schlüssel: gleiches Fach + Titel + Datum + Note (tolerant). */
+const dupSchluessel = (fachId: string, titel: string, datum: string, wert: number) =>
+  `${fachId}|${titel.trim().toLowerCase()}|${datum}|${wert}`;
+
+/** Parst die CSV und klassifiziert jede Zeile (neu/duplikat/unbekannt).
+ * Bereits vorhandene Noten UND schon akzeptierte Zeilen zählen als
+ * Duplikat (auch datei-interne Wiederholungen werden übersprungen). */
+function baueImportVorschau(text: string, faecher: Fach[]): ImportZeile[] {
+  const rows = parseCsv(text);
+  const gesehen = new Set<string>();
+  for (const f of faecher) {
+    for (const n of f.noten || []) {
+      gesehen.add(dupSchluessel(f.id, n.titel || "", n.datum || "", n.wert));
+    }
+  }
+  const zeilen: ImportZeile[] = [];
+  for (const r of rows) {
+    if (r.length < 4) continue;
+    const wert = parseFloat(String(r[3] ?? "").replace(",", "."));
+    if (!isFinite(wert)) continue; // überspringt Kopfzeile + ungültige Zeilen
+    const fachName = String(r[0] ?? "").trim();
+    const titel = String(r[1] ?? "").trim();
+    const typ = String(r[2] ?? "").trim();
+    const gewichtung = parseFloat(String(r[4] ?? "").replace(",", ".")) || 1;
+    const datum = String(r[5] ?? "").trim();
+    const fach = faecher.find((f) => f.name.trim().toLowerCase() === fachName.toLowerCase());
+    let status: ImportStatus;
+    if (!fach) {
+      status = "unbekannt";
+    } else {
+      const key = dupSchluessel(fach.id, titel, datum, wert);
+      if (gesehen.has(key)) {
+        status = "duplikat";
+      } else {
+        gesehen.add(key);
+        status = "neu";
+      }
+    }
+    zeilen.push({ fachName, fachId: fach?.id ?? null, titel, typ, wert, gewichtung, datum, status });
+  }
+  return zeilen;
+}
+
 export function NotenTabelle() {
-  const [db] = useDB();
+  const [db, update] = useDB();
   const faecher = db.faecher || [];
   const semester = db.semester || [];
 
@@ -41,6 +105,14 @@ export function NotenTabelle() {
   const [sortFeld, setSortFeld] = useState<SortFeld>("datum");
   const [sortRichtung, setSortRichtung] = useState<SortRichtung>("desc");
   const [gruppiert, setGruppiert] = useState(false);
+  // CSV-Import (self-contained im selben Panel)
+  const [importOffen, setImportOffen] = useState(false);
+  const [vorschau, setVorschau] = useState<ImportZeile[]>([]);
+  const [importErgebnis, setImportErgebnis] = useState("");
+  // Der Store kopiert nur die oberste DB-Ebene flach — db.faecher behält seine
+  // Referenz, deshalb würde das [faecher]-Memo nach einem In-place-Import nicht
+  // neu rechnen. Dieser Zähler erzwingt die Neuberechnung nach dem Import.
+  const [importRefresh, setImportRefresh] = useState(0);
 
   const alle: FlacheNote[] = useMemo(
     () =>
@@ -59,7 +131,8 @@ export function NotenTabelle() {
           dispensiert: n.dispensiert,
         })),
       ),
-    [faecher],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [faecher, importRefresh],
   );
 
   const gefiltert = useMemo(() => {
@@ -137,10 +210,134 @@ export function NotenTabelle() {
     ? <span style={{ fontSize: 11, padding: "2px 7px", borderRadius: 999, border: "1px solid var(--border-c)", background: "rgba(201,167,106,0.12)", color: "var(--muted-c)", whiteSpace: "nowrap" }}>{t}</span>
     : <span style={{ opacity: 0.35 }}>—</span>;
 
+  // --- CSV-Import: Datei lesen, Vorschau, Bestätigen ---
+  const impKopf: CSSProperties = { ...zelleStil, fontWeight: 700, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted-c)" };
+  const zumImportieren = vorschau.filter((z) => z.status === "neu");
+  const dupAnzahl = vorschau.filter((z) => z.status === "duplikat").length;
+  const unbekanntAnzahl = vorschau.filter((z) => z.status === "unbekannt").length;
+
+  const importStatusBadge = (s: ImportStatus) => {
+    const map: Record<ImportStatus, [string, string]> = {
+      neu: ["#3fb950", "neu"],
+      duplikat: ["#8fa5ae", "Duplikat"],
+      unbekannt: ["#b5675f", "kein Fach"],
+    };
+    const [farbe, label] = map[s];
+    return <span style={{ fontSize: 11, padding: "2px 7px", borderRadius: 999, border: `1px solid ${farbe}`, color: farbe, whiteSpace: "nowrap" }}>{label}</span>;
+  };
+
+  const dateiWaehlen = async (file: File | undefined) => {
+    if (!file) return;
+    setImportErgebnis("");
+    try {
+      const zeilen = baueImportVorschau(await liesDateiAlsText(file), faecher);
+      if (!zeilen.length) {
+        setVorschau([]);
+        setImportErgebnis("Keine gültigen Zeilen gefunden (erwartet: Fach,Titel,Art,Note,Gewicht,Datum).");
+        return;
+      }
+      setVorschau(zeilen);
+    } catch (e) {
+      setVorschau([]);
+      setImportErgebnis(`Import fehlgeschlagen: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+
+  const importieren = () => {
+    const neu = zumImportieren.filter((z) => z.fachId);
+    if (!neu.length) return;
+    update((d) => {
+      for (const z of neu) addNote(z.fachId as string, z.wert, z.gewichtung, z.titel, z.datum, z.typ)(d);
+    });
+    setImportErgebnis(
+      `✅ ${neu.length} Note${neu.length === 1 ? "" : "n"} importiert` +
+      (dupAnzahl ? `, ${dupAnzahl} Duplikat${dupAnzahl === 1 ? "" : "e"} übersprungen` : "") +
+      (unbekanntAnzahl ? `, ${unbekanntAnzahl} unbekannte Fächer übersprungen` : "") + ".",
+    );
+    setVorschau([]);
+    setImportRefresh((n) => n + 1);
+  };
+
+  const importBlock = faecher.length === 0 ? null : (
+    <div className="panel" style={{ padding: 14 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: "var(--muted-c)", textTransform: "uppercase", letterSpacing: "0.05em" }}>⬆ Noten-CSV-Import</div>
+        <button className="ghost" aria-expanded={importOffen} onClick={() => { setImportOffen((o) => !o); setVorschau([]); setImportErgebnis(""); }}>
+          {importOffen ? "Schließen" : "Öffnen"}
+        </button>
+      </div>
+      {importOffen && (
+        <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ fontSize: 12.5, color: "var(--muted-c)" }}>
+            CSV im Format <code>Fach,Titel,Art,Note,Gewicht,Datum</code> (wie der Export oben). Zeilen werden dem Fach per
+            Namen zugeordnet — <strong>unbekannte Fächer werden übersprungen</strong> (kein Fach wird automatisch angelegt).
+            Bereits vorhandene Noten (gleicher Titel, gleiches Datum, gleiche Note im Fach) gelten als Duplikat und werden übersprungen.
+          </div>
+          <input
+            type="file"
+            accept=".csv,.txt"
+            aria-label="Noten-CSV wählen"
+            onChange={(e) => { void dateiWaehlen(e.target.files?.[0]); e.target.value = ""; }}
+            style={{ maxWidth: 280 }}
+          />
+          {importErgebnis && <div role="status" style={{ fontSize: 13, color: "var(--muted-c)" }}>{importErgebnis}</div>}
+          {vorschau.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div role="status" style={{ fontSize: 12.5, color: "var(--muted-c)", display: "flex", gap: 12, flexWrap: "wrap" }}>
+                <span><strong style={{ color: "#3fb950" }}>{zumImportieren.length}</strong> neu</span>
+                {dupAnzahl > 0 && <span>{dupAnzahl} Duplikat{dupAnzahl === 1 ? "" : "e"} übersprungen</span>}
+                {unbekanntAnzahl > 0 && <span style={{ color: "#b5675f" }}>{unbekanntAnzahl} unbekannte{unbekanntAnzahl === 1 ? "s Fach" : " Fächer"} übersprungen</span>}
+              </div>
+              <div style={{ maxHeight: 240, overflowY: "auto", border: "1px solid var(--border-c)", borderRadius: 8 }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 460 }}>
+                  <thead>
+                    <tr style={{ borderBottom: "1px solid var(--border-c)" }}>
+                      <th scope="col" style={impKopf}>Fach</th>
+                      <th scope="col" style={impKopf}>Titel</th>
+                      <th scope="col" style={impKopf}>Art</th>
+                      <th scope="col" style={{ ...impKopf, textAlign: "right" }}>Note</th>
+                      <th scope="col" style={{ ...impKopf, textAlign: "right" }}>Gew.</th>
+                      <th scope="col" style={impKopf}>Datum</th>
+                      <th scope="col" style={impKopf}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {vorschau.slice(0, 200).map((z, i) => (
+                      <tr key={i} style={{ borderBottom: "1px solid var(--border-c)", opacity: z.status === "neu" ? 1 : 0.5 }}>
+                        <td style={zelleStil}>{z.fachName || "—"}</td>
+                        <td style={zelleStil}>{z.titel || "—"}</td>
+                        <td style={zelleStil}>{typBadge(z.typ)}</td>
+                        <td style={{ ...zelleStil, textAlign: "right", fontWeight: 700, color: gradeColor(z.wert) }}>{z.wert.toFixed(z.wert % 1 === 0 ? 0 : 2)}</td>
+                        <td style={{ ...zelleStil, textAlign: "right", opacity: 0.7 }}>×{z.gewichtung}</td>
+                        <td style={{ ...zelleStil, opacity: 0.7 }}>{z.datum ? fmtDate(z.datum) : "—"}</td>
+                        <td style={zelleStil}>{importStatusBadge(z.status)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <button
+                onClick={importieren}
+                disabled={zumImportieren.length === 0}
+                style={{ alignSelf: "flex-start", background: zumImportieren.length ? "#3fb950" : undefined, borderColor: "transparent", color: zumImportieren.length ? "#08210f" : undefined }}
+              >
+                ＋ {zumImportieren.length} Note{zumImportieren.length === 1 ? "" : "n"} importieren
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   if (!alle.length) {
     return (
-      <div className="panel" style={{ textAlign: "center", color: "var(--muted-c)", padding: "28px 0" }}>
-        Noch keine Noten erfasst. Lege in „🏆 Noten" ein Fach an und trage Noten ein — sie erscheinen dann hier als Tabelle.
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {importBlock}
+        <div className="panel" style={{ textAlign: "center", color: "var(--muted-c)", padding: "28px 0" }}>
+          Noch keine Noten erfasst. Lege in „🏆 Noten" ein Fach an und trage Noten ein — sie erscheinen dann hier als Tabelle.
+          {faecher.length > 0 && " Oder importiere Noten oben per CSV."}
+        </div>
       </div>
     );
   }
@@ -174,6 +371,9 @@ export function NotenTabelle() {
         </span>
         <button className="ghost" onClick={exportCsv} title="Als CSV exportieren">⬇ CSV</button>
       </div>
+
+      {/* ⬆ CSV-Import (Gegenstück zum Export) */}
+      {importBlock}
 
       {/* Tabelle */}
       <div className="panel" style={{ padding: 0, overflowX: "auto" }}>
