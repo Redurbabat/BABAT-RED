@@ -34,6 +34,7 @@ import { WeekView } from "./views/WeekView";
 import { DayView } from "./views/DayView";
 import { YearView } from "./views/YearView";
 import { AgendaView } from "./views/AgendaView";
+import { BoardView } from "./views/BoardView";
 import { StatsView } from "./StatsView";
 import { EventForm } from "./EventForm";
 import { InsightsPanel } from "./InsightsPanel";
@@ -51,16 +52,33 @@ interface KalenderViewProps {
 }
 
 const CALENDAR_ANCHOR_KEY = "redOs.calendarAnchor";
+const CATEGORY_FILTER_KEY = "redOs.calendarCategoryFilter";
 
+// "board" ist ein reiner In-View-Modus (keine eigene Route) — teilt die Agenda-TabId,
+// changeView navigiert aber bewusst NICHT dorthin (siehe unten).
 const VIEW_TAB: Record<ViewMode, TabId> = {
   cockpit: "kalender",
   tag: "kalenderheute",
   woche: "kalenderwoche",
   monat: "kalendermonat",
   agenda: "kalenderagenda",
+  board: "kalenderagenda",
   jahr: "kalenderjahr",
   statistik: "kalenderanalyse",
 };
+
+/** Kategorie-Filter aus localStorage laden. null = alle Kategorien sichtbar,
+ *  leeres Set = keine sichtbar (bewusst unterscheidbar). */
+function initialCategoryFilter(): Set<string> | null {
+  try {
+    const raw = localStorage.getItem(CATEGORY_FILTER_KEY);
+    if (raw === null) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set<string>(parsed) : null;
+  } catch {
+    return null;
+  }
+}
 
 function initialAnchor(): string {
   try {
@@ -126,7 +144,7 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
   const [showForm, setShowForm] = useState(false);
   const [query, setQuery] = useState("");
   const [, setWeekStartTick] = useState(0);
-  const [activeCategoryIds, setActiveCategoryIds] = useState<Set<string> | null>(null);
+  const [activeCategoryIds, setActiveCategoryIds] = useState<Set<string> | null>(initialCategoryFilter);
   const [showConnected, setShowConnected] = useState(true);
 
   const anchorDate = new Date(`${anchor}T12:00:00`);
@@ -140,6 +158,13 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
     try { localStorage.setItem(CALENDAR_ANCHOR_KEY, anchor); } catch { /* local preference only */ }
   }, [anchor]);
 
+  useEffect(() => {
+    try {
+      if (activeCategoryIds === null) localStorage.removeItem(CATEGORY_FILTER_KEY);
+      else localStorage.setItem(CATEGORY_FILTER_KEY, JSON.stringify([...activeCategoryIds]));
+    } catch { /* local preference only */ }
+  }, [activeCategoryIds]);
+
   function rangeForView(): { from: string; to: string } {
     if (view === "cockpit") return { from: today, to: addDaysToDate(today, 42) };
     if (view === "tag") return { from: anchor, to: anchor };
@@ -149,6 +174,7 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
     }
     if (view === "jahr" || view === "statistik") return { from: `${year}-01-01`, to: `${year}-12-31` };
     if (view === "agenda") return { from: today, to: addDaysToDate(today, 365) };
+    if (view === "board") return { from: today, to: addDaysToDate(today, 90) };
     const grid = monthMatrix(year, month, [], []);
     return { from: grid[0][0].date, to: grid[5][6].date };
   }
@@ -182,7 +208,8 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
   function changeView(next: ViewMode, date?: string) {
     if (date) setAnchor(date);
     setView(next);
-    onNavigate?.(VIEW_TAB[next]);
+    // Board hat keine eigene Route — nicht navigieren, sonst würde initialView zurückwechseln.
+    if (next !== "board") onNavigate?.(VIEW_TAB[next]);
   }
 
   function openNew(date?: string, time?: string, preset?: Partial<NeuesEvent>) {
@@ -383,7 +410,9 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
           ? anchorDate.toLocaleDateString("de-CH", { month: "long", year: "numeric" })
           : view === "agenda"
             ? "Nächste 365 Tage"
-            : anchorDate.toLocaleDateString("de-CH", { day: "2-digit", month: "long", year: "numeric" });
+            : view === "board"
+              ? "Board · nächste 90 Tage"
+              : anchorDate.toLocaleDateString("de-CH", { day: "2-digit", month: "long", year: "numeric" });
 
   return (
     <div className="calendar-app">
@@ -456,6 +485,14 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
               onNew={() => openNew(today)}
               onFocusBlock={openFocusBlock}
               onCopyDay={copyDayPlan}
+            />
+          ) : view === "board" ? (
+            <BoardView
+              db={db}
+              events={visibleEvents}
+              today={today}
+              onEventClick={openEditGuarded}
+              onNewInCategory={(catId) => openNew(today, "", { catId })}
             />
           ) : (
             <div className="calendar-workbench">
