@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { Bell, CalendarPlus, Clock3, Copy, FileText, MapPin, Repeat2, Save, X } from "lucide-react";
 import type { DB, KalenderEvent } from "../../../../database/schema";
 import type { NeuesEvent } from "../services/KalenderService";
+import { EVENT_PRIOS } from "../services/KalenderService";
 import { previewNextOccurrences } from "../services/RecurrencePreviewService";
 import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
 import { neueNotiz, findeNotiz, leseRedOs } from "../../../brain/wissen/services/WissenService";
@@ -178,6 +179,19 @@ export function EventForm({ db, form, editId, onChange, onSave, onCancel, onDupl
               )}
             </div>
           )}
+
+          <div className="calendar-form-grid">
+            <label className="calendar-field">
+              <span>Priorität</span>
+              <select value={form.prio ?? ""} onChange={(event) => onChange({ ...form, prio: event.target.value as KalenderEvent["prio"] })}>
+                {EVENT_PRIOS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+              </select>
+            </label>
+            <label className="calendar-field" style={{ flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "end", paddingBottom: 6 }}>
+              <input type="checkbox" checked={!!form.erledigt} onChange={(event) => onChange({ ...form, erledigt: event.target.checked })} />
+              <span style={{ margin: 0 }}>Erledigt</span>
+            </label>
+          </div>
 
           <label className="calendar-field calendar-field-wide">
             <span><FileText size={13} /> Notiz</span>
