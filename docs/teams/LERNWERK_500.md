@@ -53,3 +53,16 @@ Fundament für Notion-Hausaufgaben-Tabelle & Prüfungen-Board (Helfer fehlten bi
 - [x] `naechstePruefung`
 - [x] `wochenlast` — Prüfungslast-Vorschau je Woche
 - [x] 21 Vitest-Fälle (`AufgabenAnsicht.test.ts`), alle grün
+
+### Welle 3 — Notion-Views: Hausaufgaben-Tabelle + Prüfungen-Board (UI)
+Ersetzen die einfachen Inline-Listen in `SchuleView` (−108 Z.); nutzen W2-Helfer.
+- [x] `HausaufgabenTabelle.tsx` — sortierbare Spalten (Titel/Fach/Fällig/Status)
+- [x] Filter: Fach, Status, Volltext-Suche; „nur offen"
+- [x] Gruppierung nach Fach (Notion „Group by")
+- [x] Kennzahlen-Kopf (überfällig/heute/offen/erledigt) + Erledigt-Quote-Balken
+- [x] CSV-Export der gefilterten Ansicht + Leer-/Kein-Treffer-Zustände + a11y
+- [x] `PruefungenBoard.tsx` — Kanban nach Zeit-Horizont (Heute/Woche/2 Wochen/Später/Vorbei)
+- [x] Countdown je Karte (heute/morgen/in N Tagen)
+- [x] Nächste-Prüfung-Banner + Wochenlast-Balken (4 Wochen, Überlast rot)
+- [x] ICS-Export erhalten, Erinnerung-am-Folgetag erhalten
+- [x] `SchuleView` verschlankt & Imports bereinigt (tsc/oxlint grün)

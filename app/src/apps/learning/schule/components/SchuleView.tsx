@@ -19,19 +19,12 @@ import {
   gradeColor,
   addStundenplanEintrag,
   deleteStundenplanEintrag,
-  addHausaufgabe,
-  toggleHausaufgabe,
-  deleteHausaufgabe,
   addTodo,
   cyclePrio,
   toggleTodo,
   deleteTodo,
-  addPruefung,
-  deletePruefung,
   setzeFachIcon,
 } from "../services/SchuleService";
-import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
-import { ladeIcsHerunter } from "../../../../utils/portabel";
 import { iso, fmtDate } from "../../../../utils/date";
 import type { Fach } from "../../../../database/schema";
 import { NotenTabelle } from "./NotenTabelle";
@@ -39,6 +32,8 @@ import { FaecherBoard } from "./FaecherBoard";
 import { NotenKalender } from "./NotenKalender";
 import { SemesterVergleich } from "./SemesterVergleich";
 import { ZeugnisSimulator } from "./ZeugnisSimulator";
+import { HausaufgabenTabelle } from "./HausaufgabenTabelle";
+import { PruefungenBoard } from "./PruefungenBoard";
 
 interface SchuleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -69,8 +64,7 @@ function NotenSparkline({ werte, farbe }: { werte: number[]; farbe: string }) {
 }
 
 export function SchuleView({ showToast }: SchuleViewProps) {
-  const [db] = useDB();
-  const today = iso(new Date());
+  const [db] = useDB();
   const [mode, setMode] = useState<Mode>("faecher");
   const [openFach, setOpenFach] = useState<string | null>(null);
 
@@ -107,10 +101,10 @@ export function SchuleView({ showToast }: SchuleViewProps) {
       {mode === "board" && <FaecherBoard onOpen={(id) => { setMode("faecher"); setOpenFach(id); }} />}
       {mode === "kalender" && <NotenKalender />}
       {mode === "stundenplan" && <Stundenplan showToast={showToast} />}
-      {mode === "hausaufgaben" && <Hausaufgaben showToast={showToast} today={today} />}
+      {mode === "hausaufgaben" && <HausaufgabenTabelle showToast={showToast} />}
       {mode === "todos" && <Todos showToast={showToast} />}
       {mode === "bericht" && <Bericht />}
-      {mode === "pruefungen" && <Pruefungen showToast={showToast} today={today} />}
+      {mode === "pruefungen" && <PruefungenBoard showToast={showToast} />}
     </div>
   );
 }
@@ -475,86 +469,6 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
   );
 }
 
-function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showToast"]; today: string }) {
-  const [db, update] = useDB();
-  const [titel, setTitel] = useState("");
-  const [fachId, setFachId] = useState(db.faecher[0]?.id || "");
-  const [faellig, setFaellig] = useState(today);
-
-  function handleAdd() {
-    if (!titel.trim()) {
-      showToast("Bitte Titel eingeben.");
-      return;
-    }
-    update(addHausaufgabe(titel.trim(), fachId, faellig));
-    setTitel("");
-  }
-
-  function fachName(id: string) {
-    return db.faecher.find((f) => f.id === id)?.name || "—";
-  }
-
-  const offen = db.hausaufgaben.filter((h) => !h.done);
-  const erledigt = db.hausaufgaben.filter((h) => h.done);
-  const pct = db.hausaufgaben.length ? Math.round((erledigt.length / db.hausaufgaben.length) * 100) : 0;
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Hausaufgabe hinzufügen</h3>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Titel" aria-label="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
-          <select value={fachId} onChange={(e) => setFachId(e.target.value)} aria-label="Fach">
-            <option value="">Kein Fach</option>
-            {db.faecher.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-          </select>
-          <input type="date" value={faellig} onChange={(e) => setFaellig(e.target.value)} aria-label="Fällig am" />
-          <button onClick={handleAdd}>＋ Eintragen</button>
-        </div>
-        {db.hausaufgaben.length > 0 && (
-          <div style={{ height: 10, borderRadius: 99, background: "var(--panel-2)", marginTop: 10 }}>
-            <div style={{ height: "100%", width: `${pct}%`, borderRadius: 99, background: "#22c55e" }} />
-          </div>
-        )}
-      </div>
-
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h4 style={{ marginTop: 0 }}>Offen</h4>
-        {offen.length === 0 && <p>Keine offenen Hausaufgaben.</p>}
-        {offen.map((h) => {
-          const ueberfaellig = h.faellig && h.faellig < today;
-          return (
-            <div key={h.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: ueberfaellig ? "rgba(229,83,75,.18)" : "var(--panel-2)", marginBottom: 6 }}>
-              <input type="checkbox" checked={h.done} onChange={() => update(toggleHausaufgabe(h.id))} />
-              <strong>{h.titel}</strong>
-              <span style={{ opacity: 0.7 }}>{fachName(h.fachId)}</span>
-              <span style={{ opacity: 0.7, color: ueberfaellig ? "#dc2626" : undefined }}>{fmtDate(h.faellig)}</span>
-              <button onClick={() => update(deleteHausaufgabe(h.id))} aria-label="Hausaufgabe löschen" title="Hausaufgabe löschen">✕</button>
-            </div>
-          );
-        })}
-      </div>
-
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h4 style={{ marginTop: 0 }}>Erledigt</h4>
-        {erledigt.length === 0 && <p>Noch nichts erledigt.</p>}
-        {erledigt.map((h) => (
-          <div key={h.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6, opacity: 0.6 }}>
-            <input type="checkbox" checked={h.done} onChange={() => update(toggleHausaufgabe(h.id))} />
-            <strong style={{ textDecoration: "line-through" }}>{h.titel}</strong>
-            <span>{fachName(h.fachId)}</span>
-            <button onClick={() => update(deleteHausaufgabe(h.id))} aria-label="Hausaufgabe löschen" title="Hausaufgabe löschen">✕</button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function Todos({ showToast }: { showToast: SchuleViewProps["showToast"] }) {
   const [db, update] = useDB();
   const [text, setText] = useState("");
@@ -632,110 +546,3 @@ function Bericht() {
   );
 }
 
-function Pruefungen({ showToast, today }: { showToast: SchuleViewProps["showToast"]; today: string }) {
-  const [db, update] = useDB();
-  const [fachId, setFachId] = useState(db.faecher[0]?.id || "");
-  const [titel, setTitel] = useState("");
-  const [date, setDate] = useState(today);
-  const [gew, setGew] = useState("1");
-
-  function handleAdd() {
-    if (!date) {
-      showToast("Bitte Datum wählen.");
-      return;
-    }
-    update(addPruefung(fachId, titel.trim(), date, parseFloat(gew) || 1));
-    // 500er #161: automatisch ans Ergebnis-Nachtragen erinnern (Folgetag 18:00).
-    if (date >= today) {
-      const plus1 = new Date(`${date}T12:00`);
-      plus1.setDate(plus1.getDate() + 1);
-      update(addErinnerung(`🎓 Prüfungs-Ergebnis nachtragen: ${titel.trim() || fachName(fachId)}`, iso(plus1), "18:00", "einmal"));
-      showToast("Prüfung angelegt — Erinnerung fürs Ergebnis am Folgetag gesetzt.");
-    } else {
-      showToast("Prüfung angelegt.");
-    }
-    setTitel("");
-  }
-
-  function fachName(id: string) {
-    return db.faecher.find((f) => f.id === id)?.name || "—";
-  }
-
-  const up = [...db.pruefungen].filter((p) => p.date >= today).sort((a, b) => a.date.localeCompare(b.date));
-  const past = [...db.pruefungen].filter((p) => p.date < today).sort((a, b) => b.date.localeCompare(a.date));
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Prüfung hinzufügen</h3>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <select value={fachId} onChange={(e) => setFachId(e.target.value)} aria-label="Fach">
-            <option value="">Kein Fach</option>
-            {db.faecher.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-          </select>
-          <input placeholder="Titel" aria-label="Titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Datum" />
-          <input type="number" step="0.1" placeholder="Gewichtung" aria-label="Gewichtung" value={gew} onChange={(e) => setGew(e.target.value)} style={{ width: 100 }} />
-          <button onClick={handleAdd}>＋ Hinzufügen</button>
-        </div>
-      </div>
-
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <h4 style={{ margin: 0 }}>Anstehend</h4>
-          {/* 500er #164: Prüfungen als .ics in den Handy-/PC-Kalender */}
-          {up.length > 0 && (
-            <button
-              data-e2e="pruefung-ics"
-              onClick={() => ladeIcsHerunter("pruefungen.ics", up.map((p) => ({ title: `🎓 ${p.titel || "Prüfung"} · ${fachName(p.fachId)}`, date: p.date })))}
-            >
-              ⬇️ .ics
-            </button>
-          )}
-        </div>
-        {up.length === 0 && <p>Keine anstehenden Prüfungen.</p>}
-        {up.map((p) => (
-          <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6 }}>
-            <strong>{p.titel || "Prüfung"}</strong>
-            <span style={{ opacity: 0.7 }}>{fachName(p.fachId)}</span>
-            <span style={{ opacity: 0.7 }}>{fmtDate(p.date)}</span>
-            <button
-              aria-label="Prüfung löschen"
-              title="Prüfung löschen"
-              onClick={() => {
-                if (window.confirm("Prüfung löschen?")) update(deletePruefung(p.id));
-              }}
-            >
-              ✕
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h4 style={{ marginTop: 0 }}>Vergangen</h4>
-        {past.length === 0 && <p>Keine vergangenen Prüfungen.</p>}
-        {past.map((p) => (
-          <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", marginBottom: 6, opacity: 0.7 }}>
-            <strong>{p.titel || "Prüfung"}</strong>
-            <span>{fachName(p.fachId)}</span>
-            <span>{fmtDate(p.date)}</span>
-            <button
-              aria-label="Prüfung löschen"
-              title="Prüfung löschen"
-              onClick={() => {
-                if (window.confirm("Prüfung löschen?")) update(deletePruefung(p.id));
-              }}
-            >
-              ✕
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
