@@ -8,6 +8,7 @@ import { KlappGruppe } from "../../../../components/standard/KlappGruppe";
 import { baueSystemPrompt, chatMitAgent, istAbbruch, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
 import { KiOfflineHinweis } from "./KiOfflineHinweis";
 import { BatchKartenGenerator } from "./BatchKartenGenerator";
+import { WissensQaPanel } from "../../wissensqa/WissensQaPanel";
 import { WochenReport } from "./WochenReport";
 import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
 import { leseRedOs, neueNotiz, ros, offeneAufgaben } from "../../../brain/wissen/services/WissenService";
@@ -71,6 +72,9 @@ export function RedAiView({ showToast, onNavigate }: { showToast: (msg: string) 
           </p>
         </div>
       </section>
+
+      {/* 🔎 500er #386: Frag dein Wissen — Q&A geerdet auf die eigenen Notizen, mit Quellen-Chips. */}
+      <WissensQaPanel showToast={showToast} onNavigate={onNavigate} />
 
       {/* Agenten-Raster — gruppiert (Apple/Notion-Prinzip): Kern immer offen,
           Fachgruppen zeigen 2–3, Rest hinter „Weitere…". Skaliert auf 50+. */}

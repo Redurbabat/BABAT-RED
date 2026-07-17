@@ -3,7 +3,7 @@ import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { TiltCard } from "../../../components/wow/TiltCard";
 import { MicButton } from "../voice/MicButton";
-import { frageRat, ratsfaehigeAgenten, STANDARD_RAT, type RatErgebnis } from "./RatService";
+import { frageRat, frageDebatte, ratsfaehigeAgenten, STANDARD_RAT, type RatErgebnis, type DebatteErgebnis, type RatStimme } from "./RatService";
 import { KiOfflineHinweis } from "../agenten/components/KiOfflineHinweis";
 
 /* 🤝 RED Rat — der Nutzer stellt eine Frage, die gewählten Agenten
@@ -15,6 +15,8 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
   const [gewaehlt, setGewaehlt] = useState<Set<string>>(new Set(STANDARD_RAT));
   const [laufend, setLaufend] = useState(false);
   const [ergebnis, setErgebnis] = useState<RatErgebnis | null>(null);
+  const [modus, setModus] = useState<"rat" | "debatte">("rat");
+  const [debatte, setDebatte] = useState<DebatteErgebnis | null>(null);
 
   const toggle = (id: string) =>
     setGewaehlt((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -24,12 +26,19 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
     if (!gewaehlt.size) { showToast("Wähle mindestens einen Agenten."); return; }
     setLaufend(true);
     setErgebnis(null);
+    setDebatte(null);
     try {
-      const res = await frageRat(db, frage.trim(), [...gewaehlt]);
-      setErgebnis(res);
-      showToast(res.echteKi ? "🤝 Der Rat hat getagt." : "🤝 Rat im Vorlagen-Modus (kein KI-Anbieter).");
+      if (modus === "debatte") {
+        const res = await frageDebatte(db, frage.trim(), [...gewaehlt]);
+        setDebatte(res);
+        showToast(res.echteKi ? "🗣 Die Debatte ist gelaufen." : "🗣 Debatte im Vorlagen-Modus (kein KI-Anbieter).");
+      } else {
+        const res = await frageRat(db, frage.trim(), [...gewaehlt]);
+        setErgebnis(res);
+        showToast(res.echteKi ? "🤝 Der Rat hat getagt." : "🤝 Rat im Vorlagen-Modus (kein KI-Anbieter).");
+      }
     } catch (e) {
-      showToast(`⚠️ ${e instanceof Error ? e.message : "Rat fehlgeschlagen"}`);
+      showToast(`⚠️ ${e instanceof Error ? e.message : "Fehlgeschlagen"}`);
     } finally {
       setLaufend(false);
     }
@@ -57,6 +66,19 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
             <MicButton onText={setFrage} titel="Frage sprechen" />
           </div>
         </label>
+        <p className="wow-hero-eyebrow" style={{ margin: "0 0 8px" }}>Modus</p>
+        <div className="atlas-layerbar" style={{ marginBottom: 12 }}>
+          <button className={`wow-chip${modus === "rat" ? " active" : ""}`} onClick={() => setModus("rat")}
+            title="Eine Runde: jeder Agent antwortet aus seiner Rolle, der Commander verdichtet.">🤝 Rat · 1 Runde</button>
+          <button className={`wow-chip${modus === "debatte" ? " active" : ""}`} onClick={() => setModus("debatte")}
+            title="Zwei Runden: Thesen → gegenseitige Kritik → Synthese.">🗣 Debatte · 2 Runden</button>
+        </div>
+        {modus === "debatte" && (
+          <p style={{ fontSize: 12, color: "var(--muted-c)", margin: "0 0 12px", lineHeight: 1.5 }}>
+            Runde 1 (Thesen) → Runde 2 (gegenseitige Kritik) → Synthese. Läuft kooperativ nebenläufig je Runde,
+            die Runden nacheinander — je nach Anzahl Agenten etwas länger.
+          </p>
+        )}
         <p className="wow-hero-eyebrow" style={{ margin: "0 0 8px" }}>Wer sitzt im Rat? · {gewaehlt.size}</p>
         <div className="atlas-layerbar" style={{ marginBottom: 12 }}>
           {alle.map((a) => (
@@ -66,7 +88,9 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
           ))}
         </div>
         <button className="wow-btn primary" onClick={einberufen} disabled={laufend}>
-          {laufend ? "🤝 Der Rat tagt…" : "🤝 Rat einberufen"}
+          {laufend
+            ? (modus === "debatte" ? "🗣 Die Debatte läuft…" : "🤝 Der Rat tagt…")
+            : (modus === "debatte" ? "🗣 Debatte starten" : "🤝 Rat einberufen")}
         </button>
       </TiltCard>
 
@@ -100,6 +124,47 @@ export function RedRat({ showToast }: { showToast: (m: string) => void }) {
           </div>
         </>
       )}
+
+      {/* 🗣 Debatte-Ergebnis (#389): Synthese zuerst, dann Runde 1 (Thesen) + Runde 2 (Kritik). */}
+      {debatte && (
+        <>
+          <TiltCard intensity={5} glow={false} style={{ marginTop: 20, ["--wow-card-accent" as string]: "#e8b339" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+              <span style={{ fontSize: 26 }}>👑</span>
+              <div>
+                <p className="wow-hero-eyebrow" style={{ color: "#e8b339", margin: 0 }}>RED COMMANDER · SYNTHESE</p>
+                <strong>Ergebnis der Debatte</strong>
+              </div>
+            </div>
+            <p style={{ lineHeight: 1.6 }}>{debatte.synthese}</p>
+            {!debatte.echteKi && <KiOfflineHinweis />}
+          </TiltCard>
+
+          <h3 className="wow-section-title" style={{ marginTop: 24 }}>1️⃣ Thesen · Runde 1 · {debatte.thesen.length}</h3>
+          <div className="wow-grid cols-2 wow-scene">
+            {debatte.thesen.map((s) => <StimmeKarte key={s.agentId} s={s} />)}
+          </div>
+
+          <h3 className="wow-section-title" style={{ marginTop: 24 }}>2️⃣ Kritik · Runde 2 · {debatte.kritik.length}</h3>
+          <div className="wow-grid cols-2 wow-scene">
+            {debatte.kritik.map((s) => <StimmeKarte key={s.agentId} s={s} />)}
+          </div>
+        </>
+      )}
     </div>
+  );
+}
+
+/** Eine Agenten-Stimme als Karte (in der Debatte für Thesen und Kritik genutzt). */
+function StimmeKarte({ s }: { s: RatStimme }) {
+  return (
+    <TiltCard intensity={6} glow={false} style={{ ["--wow-card-accent" as string]: s.farbe }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+        <span style={{ fontSize: 22 }}>{s.emoji}</span>
+        <strong style={{ color: s.farbe }}>{s.name}</strong>
+        {s.fehler && <span style={{ fontSize: 11, color: "var(--muted-c)" }}>· Vorlagen-Modus</span>}
+      </div>
+      <p style={{ lineHeight: 1.55, margin: 0 }}>{s.text}</p>
+    </TiltCard>
   );
 }
