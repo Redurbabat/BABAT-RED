@@ -9,6 +9,7 @@ import { baueSystemPrompt, chatMitAgent, istAbbruch, kiErreichbar, kiModelle, ol
 import { KiOfflineHinweis } from "./KiOfflineHinweis";
 import { BatchKartenGenerator } from "./BatchKartenGenerator";
 import { WissensQaPanel } from "../../wissensqa/WissensQaPanel";
+import { hybridKontext, quellenText } from "../../wissensqa/HybridQaService";
 import { WochenReport } from "./WochenReport";
 import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
 import { leseRedOs, neueNotiz, ros, offeneAufgaben } from "../../../brain/wissen/services/WissenService";
@@ -445,6 +446,17 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
   const [sendeFehler, setSendeFehler] = useState<string | null>(null); // 500er #393
   const [uebernommen, setUebernommen] = useState<Set<string>>(new Set()); // 500er #390: als Notiz übernommene Antworten
   const [offline, setOffline] = useState(false); // 500er #380: letzte Antwort kam aus dem Vorlagen-Modus
+  // 🔗 RAG: relevante Wissens-Notizen als Kontext in den Chat einspeisen (Standard AN).
+  // Nur redOs.notizen (Tagebuch/Tresor/Intima sind eigene Speicher → nie enthalten).
+  const [wissenKontext, setWissenKontext] = useState<boolean>(() => {
+    try { return localStorage.getItem("redAi.wissenKontext") !== "0"; } catch { return true; }
+  });
+  const [letzteQuellen, setLetzteQuellen] = useState(0); // wie viele Notizen zuletzt als Kontext dienten
+  const wissenKontextUmschalten = () => setWissenKontext((v) => {
+    const n = !v;
+    try { localStorage.setItem("redAi.wissenKontext", n ? "1" : "0"); } catch { /* Speicher voll */ }
+    return n;
+  });
   const endeRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const erkennungRef = useRef<SpeechRec | null>(null);
@@ -536,7 +548,16 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
     });
     try {
       const verlauf: ChatMessage[] = nachrichten.map((n) => ({ role: n.rolle === "user" ? "user" : "assistant", content: n.text }));
-      const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => { letzterStream = bisher; setLaufend(bisher); }, gesendetesBild ? [gesendetesBild] : undefined, controller.signal);
+      // 🔗 RAG: passende Notizen (BM25 + Graph-Nachbarn) als Zusatz-Kontext erden — nur bei Textfrage & aktiviert.
+      let zusatz = "";
+      if (wissenKontext && text) {
+        const quellen = hybridKontext(dbStore.getSnapshot(), text, 4);
+        setLetzteQuellen(quellen.length);
+        zusatz = quellen.length ? quellenText(quellen) : "";
+      } else {
+        setLetzteQuellen(0);
+      }
+      const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => { letzterStream = bisher; setLaufend(bisher); }, gesendetesBild ? [gesendetesBild] : undefined, controller.signal, zusatz);
       setOffline(!echteKi); // 500er #380: einheitlicher Hinweis, wenn im Vorlagen-Modus geantwortet wurde
       update((d: DB) => {
         const r = ros(d);
@@ -779,6 +800,19 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           style={{ fontSize: 10.5, opacity: 0.5, alignSelf: "center", whiteSpace: "nowrap" }}>
           ~{Math.ceil((nachrichten.reduce((s, n) => s + n.text.length, 0) + frage.length) / 4)} Tok
         </span>
+      </div>
+      {/* 🔗 RAG-Umschalter: relevante Wissens-Notizen als Kontext einbeziehen (Standard AN). */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
+        <button className={`wow-chip${wissenKontext ? " active" : ""}`} onClick={wissenKontextUmschalten}
+          aria-pressed={wissenKontext} data-e2e="wissen-kontext"
+          title="Passende Notizen aus deinem Wissen (BM25 + verbundene [[Notizen]]) als Kontext an die KI mitgeben. Nur nicht-private Notizen.">
+          🔗 Mein Wissen einbeziehen
+        </button>
+        {wissenKontext && letzteQuellen > 0 && (
+          <span style={{ fontSize: 11, opacity: 0.6 }} role="status">
+            {letzteQuellen} {letzteQuellen === 1 ? "Notiz" : "Notizen"} als Kontext genutzt
+          </span>
+        )}
       </div>
       {/* ❌→🔁 500er #393: sichtbarer Fehler + 1-Klick-Retry */}
       {sendeFehler && (

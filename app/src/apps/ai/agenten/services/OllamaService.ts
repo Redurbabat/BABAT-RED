@@ -579,13 +579,21 @@ export async function chatMitAgent(
   frage: string,
   onToken?: (bisher: string) => void,
   bilder?: string[],
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  /** Optionaler Zusatz-Kontext (z. B. relevante Wissens-Notizen, RAG). Additiv:
+   * fehlt er, verhält sich der Chat wie zuvor. Wird als eigene System-Nachricht
+   * unmittelbar nach dem Agenten-System-Prompt eingespeist. Nur nicht-privates
+   * Wissen — der Aufrufer stellt das sicher (redOs.notizen). */
+  zusatzKontext?: string
 ): Promise<{ text: string; echteKi: boolean }> {
   const userContent: string | ContentPart[] = bilder && bilder.length
     ? [{ type: "text", text: frage || "Bitte analysiere dieses Bild." }, ...bilder.map((url) => ({ type: "image_url" as const, image_url: { url } }))]
     : frage;
   const messages: ChatMessage[] = [
     { role: "system", content: baueSystemPrompt(agent, db, frage) },
+    ...(zusatzKontext && zusatzKontext.trim()
+      ? [{ role: "system" as const, content: `--- RELEVANTES WISSEN (aus deinen Notizen) ---\n${zusatzKontext.trim()}\n\nNutze dieses Wissen, wenn es zur Frage passt; erfinde nichts dazu.` }]
+      : []),
     ...verlauf.slice(-12),
     { role: "user", content: userContent },
   ];
