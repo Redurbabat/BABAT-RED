@@ -22,6 +22,14 @@
 | 3 | Vitest für Compound Interest + Opportunity Engine + Thinking Graph | 26–36 | ✅ |
 | 4 | Vitest für Missing Knowledge + Mentor + Shadow | 37–46 | ✅ |
 | 5 | Vitest für Personal Wiki + Book Integration | 47–53 | ✅ |
+| 6 | Vitest für Universe: Metro + Museum + Realm | 54–65 | ✅ |
+
+### Welle 6 — Details (Posten 54–65)
+Universe-Aggregatoren abgesichert (530 Tests): 54. Metro: 3 Linien mit Stationen.
+55. Metro-Konsistenz-Wächter (jede Station hat einen Aktivitätswert). 56. Metro: Notiz-Anzahl in Brain/Realm.
+57. Metro: Dashboard-Grundaktivität. 58. Museum: saubere Trophäenhalle (nur Wert>0). 59. Museum: erreichte Ziele + Punkte-Wachstum.
+60. Realm: CEO-Turm/Sternwarte/Weltmaße immer da. 61. Realm: Brain-Viertel aus Notizen. 62. Realm-Zustand-Vorgaben.
+63. Realm: Avatar-Rundung + Skin. 64. Realm: duplikatfreie Besuche. 65. Realm: vier Skins.
 
 ### Welle 5 — Details (Posten 47–53)
 Wiki & Bücher-Netz abgesichert (518 Tests): 47. Wiki leer ohne Notizen. 48. Tag-Artikel + Definition aus ältester Notiz.
