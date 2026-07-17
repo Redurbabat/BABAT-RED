@@ -49,6 +49,26 @@ describe("Markdown-Renderer", () => {
     expect(out).toContain("<img");
     expect(out).toContain("https://example.com/bild.png");
   });
+
+  it("verlinkt blanke URLs im Fließtext automatisch", () => {
+    const out = html("Besuch https://example.com heute");
+    expect(out).toContain('href="https://example.com"');
+    expect(out).toContain('target="_blank"');
+  });
+
+  it("lässt Satzzeichen nicht Teil der auto-verlinkten URL werden", () => {
+    const out = html("Siehe https://example.com/pfad. Ende");
+    expect(out).toContain('href="https://example.com/pfad"');
+    expect(out).not.toContain('href="https://example.com/pfad."');
+  });
+
+  it("verlinkt einen Markdown-Link NICHT doppelt (Anzeigetext bleibt)", () => {
+    const out = html("[RED Docs](https://example.com/docs)");
+    expect(out).toContain('href="https://example.com/docs"');
+    expect(out).toContain(">RED Docs<");
+    // die URL erscheint nur einmal als href, nicht zusätzlich als Roh-Autolink
+    expect((out.match(/https:\/\/example\.com\/docs/g) || []).length).toBe(1);
+  });
 });
 
 describe("toggleCheckboxInText", () => {

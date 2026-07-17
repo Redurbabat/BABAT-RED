@@ -35,6 +35,12 @@
 | 16 | Vitest für Universe Digital-Twin + Graph-Workspaces | 144–150 | ✅ |
 | 17 | Vitest für Graph-Pflege (Wartungs-Agent) + Notiz-Besuche | 151–158 | ✅ |
 | 18 | Vitest für baueUniversum (zentrale Graph-Pipeline) + Verwandte | 159–162 | ✅ |
+| 19 | Editor-Feature: blanke URLs im Fließtext automatisch verlinken | 163–166 | ✅ |
+
+### Welle 19 — Details (Posten 163–166)
+Editor-Komfort (Feature, 623 Tests): 163. Blanke `https://…`-URLs im Fließtext werden automatisch klickbar (target=_blank, rel=noopener).
+164. Satzzeichen am Ende gehören nicht zur URL. 165. Regression: Markdown-Links `[Text](url)` werden NICHT doppelt verlinkt.
+166. Bilder `![alt](url)` weiterhin korrekt (unberührt). Kernänderung minimal im `inline`-Parser, mit Regressions-Tests abgesichert.
 
 ### Welle 18 — Details (Posten 159–162)
 Die zentrale Wissenswelt-Pipeline abgesichert (620 Tests): 159. Zentrum + Space-Hubs immer da + Struktur-Kanten.

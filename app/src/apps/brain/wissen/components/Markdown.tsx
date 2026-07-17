@@ -16,9 +16,10 @@ interface Props {
 
 function inline(text: string, onWikilink?: (t: string) => void): React.ReactNode[] {
   const out: React.ReactNode[] = [];
-  // Reihenfolge: Wikilink | Code | Bold | Italic | ~~Strike~~ | ==Highlight== | Bild | Link | Tag
-  // (Bild VOR Link, sonst frisst die Link-Regex das ![alt](url) ab dem `[`.)
-  const re = /\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*|~~([^~]+)~~|==([^=]+)==|!\[([^\]]*)\]\((https?:[^)]+)\)|\[([^\]]+)\]\((https?:[^)]+)\)|(^|[\s(])#([\p{L}\p{N}_/-]+)/gu;
+  // Reihenfolge: Wikilink | Code | Bold | Italic | ~~Strike~~ | ==Highlight== | Bild | Link | Tag | blanke URL
+  // (Bild VOR Link, sonst frisst die Link-Regex das ![alt](url) ab dem `[`.
+  //  Blanke URL zuletzt — Markdown-Links/Bilder werden vorher konsumiert, also nie doppelt verlinkt.)
+  const re = /\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*|~~([^~]+)~~|==([^=]+)==|!\[([^\]]*)\]\((https?:[^)]+)\)|\[([^\]]+)\]\((https?:[^)]+)\)|(^|[\s(])#([\p{L}\p{N}_/-]+)|(https?:\/\/[^\s<>()[\]]+)/gu;
   let last = 0;
   let m: RegExpExecArray | null;
   let key = 0;
@@ -57,6 +58,14 @@ function inline(text: string, onWikilink?: (t: string) => void): React.ReactNode
     } else if (m[13] !== undefined) {
       out.push(m[12]);
       out.push(<span key={key++} className="md-tag">#{m[13]}</span>);
+    } else if (m[14] !== undefined) {
+      // Blanke URL im Fließtext automatisch klickbar machen (Editor-Komfort).
+      // Satzzeichen am Ende (. , ; : ! ?) gehören nicht zur URL.
+      let url = m[14];
+      const schwanz = url.match(/[.,;:!?]+$/)?.[0] ?? "";
+      if (schwanz) url = url.slice(0, url.length - schwanz.length);
+      out.push(<a key={key++} href={url} target="_blank" rel="noopener noreferrer">{url}</a>);
+      if (schwanz) out.push(schwanz);
     }
     last = m.index + m[0].length;
   }
