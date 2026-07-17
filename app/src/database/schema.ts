@@ -1336,6 +1336,7 @@ export interface KalenderEvent {
   note: string;
   prio?: "hoch" | "mittel" | "niedrig" | ""; // Notion-Select-Eigenschaft (optional, additiv)
   erledigt?: boolean; // Notion-Checkbox-Eigenschaft (optional, additiv)
+  checklist?: { id: string; text: string; done: boolean }[]; // Notion-Subtasks (optional, additiv)
 }
 
 export interface BaustelleEintrag {

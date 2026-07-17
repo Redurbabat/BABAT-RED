@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowDownUp, CalendarDays, Clock3, Layers, MapPin, Pencil, Repeat2, Trash2 } from "lucide-react";
 import type { DB, KalenderEvent } from "../../../../../database/schema";
 import type { Feiertag } from "../../services/KalenderService";
-import { EVENT_PRIOS, toggleEventErledigt } from "../../services/KalenderService";
+import { EVENT_PRIOS, toggleEventErledigt, toggleChecklistItem } from "../../services/KalenderService";
 import { useDB } from "../../../../../hooks/useDB";
 import { fmtDate } from "../../../../../utils/date";
 
@@ -137,8 +137,21 @@ export function AgendaView({ db, upcoming, past, holidays, onEdit, onDelete }: A
             {event.time && <span><Clock3 size={12} />{event.time}{event.endTime ? `–${event.endTime}` : ""}</span>}
             {event.ort && <span><MapPin size={12} />{event.ort}</span>}
             <span>{categoryName(event.catId)}</span>
+            {event.checklist && event.checklist.length > 0 && (
+              <span title="Checkliste">✓ {event.checklist.filter((c) => c.done).length}/{event.checklist.length}</span>
+            )}
             {event.recur !== "none" && <span><Repeat2 size={12} />{RECUR_LABELS[event.recur]}</span>}
           </div>
+          {event.checklist && event.checklist.length > 0 && (
+            <ul style={{ listStyle: "none", margin: "6px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+              {event.checklist.map((item) => (
+                <li key={item.id} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5 }}>
+                  <input type="checkbox" checked={item.done} onChange={() => update(toggleChecklistItem(event.id, item.id))} aria-label={item.text} style={{ cursor: "pointer", flexShrink: 0 }} />
+                  <span style={item.done ? { textDecoration: "line-through", opacity: 0.55 } : undefined}>{item.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="calendar-agenda-actions">
           <button className="calendar-icon-action" onClick={() => onEdit(event)} aria-label={`${event.title} öffnen`} title="Termin öffnen"><Pencil size={14} /></button>
