@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 23 / 500**
+**Erledigt: 33 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
