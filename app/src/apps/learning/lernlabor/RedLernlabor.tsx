@@ -9,8 +9,8 @@ import { aktivitaetsHeatmap, heatmapStufe, schwaechenRadar, leitnerBoxen } from 
  * Rein abgeleitete Visualisierungen deiner Lerndaten (nichts wird gespeichert).
  * ============================================================ */
 
-const AKZENT = "#818cf8";
-const HEAT = ["rgba(255,255,255,0.06)", "#4338ca", "#6366f1", "#818cf8", "#c7d2fe"];
+const AKZENT = "#8fa5ae";
+const HEAT = ["rgba(255,255,255,0.06)", "#3a3222", "#6b5836", "#a8894f", "#e2c892"];
 
 export function RedLernlabor({ onNavigate }: {
   showToast: (msg: string) => void;

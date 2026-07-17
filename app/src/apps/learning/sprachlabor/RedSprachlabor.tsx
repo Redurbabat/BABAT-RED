@@ -14,7 +14,7 @@ import { regexEscape } from "../../../utils/text";
  * (sprachbewusstes TTS — Kurmancî nicht mit deutscher Stimme vorlesen).
  * ============================================================ */
 
-const AKZENT = "#2dd4bf";
+const AKZENT = "#8fa5ae";
 type Modus = "hoeren" | "satz";
 
 function mische<T>(a: T[]): T[] {

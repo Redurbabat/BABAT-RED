@@ -78,12 +78,12 @@ export function LernenView({ showToast, onNavigate }: { showToast: (msg: string)
           <span className="wow-stat-value" style={{ ["--wow-card-accent" as string]: stat.heuteFaellig ? "#e8b339" : "#3fb950" } as React.CSSProperties}>{stat.heuteFaellig}</span>
           <span className="wow-stat-detail">Karten heute fällig</span>
         </TiltCard>
-        <TiltCard className="wow-stat" style={{ ["--wow-card-accent" as string]: "#67e8f9" } as React.CSSProperties}>
+        <TiltCard className="wow-stat" style={{ ["--wow-card-accent" as string]: "#8fa5ae" } as React.CSSProperties}>
           <span className="wow-stat-spark" aria-hidden="true">🃏</span>
           <span className="wow-stat-value">{stat.kartenGelernt}/{stat.kartenGesamt}</span>
           <span className="wow-stat-detail">Karten im Training</span>
         </TiltCard>
-        <TiltCard className="wow-stat" style={{ ["--wow-card-accent" as string]: "#a78bfa" } as React.CSSProperties}>
+        <TiltCard className="wow-stat" style={{ ["--wow-card-accent" as string]: "#c9a76a" } as React.CSSProperties}>
           <span className="wow-stat-spark" aria-hidden="true">❓</span>
           <span className="wow-stat-value">{stat.quizSchnitt}%</span>
           <span className="wow-stat-detail">Quiz-Schnitt (letzte 10)</span>
@@ -411,7 +411,7 @@ function Wiederholen({ onFertig, showToast }: { onFertig: () => void; showToast:
             <button onClick={() => bewerte(0)} style={{ borderColor: "#e5534b", color: "#e5534b" }}>✖ Nochmal</button>
             <button onClick={() => bewerte(1)} style={{ color: "#e8b339" }}>😅 Schwer</button>
             <button onClick={() => bewerte(2)} style={{ color: "#3fb950" }}>👍 Gut</button>
-            <button onClick={() => bewerte(3)} style={{ color: "#38bdf8" }}>⚡ Einfach</button>
+            <button onClick={() => bewerte(3)} style={{ color: "#8fa5ae" }}>⚡ Einfach</button>
           </>
         )}
       </div>
@@ -515,7 +515,7 @@ function GamiLeiste({ db }: { db: DB }) {
         <div style={{ display: "grid", placeItems: "center", padding: 6 }}>
           <GlowRing
             value={g.note6Prozent}
-            color={g.avg && g.avg >= 5.5 ? "#3fb950" : g.avg && g.avg >= 4.5 ? "#e8b339" : "#67e8f9"}
+            color={g.avg && g.avg >= 5.5 ? "#3fb950" : g.avg && g.avg >= 4.5 ? "#e8b339" : "#8fa5ae"}
             size={140}
             label={g.avg ? g.avg.toFixed(2) : "—"}
             sub="Richtung Note 6"
@@ -530,7 +530,7 @@ function GamiLeiste({ db }: { db: DB }) {
         </div>
         {/* XP-Balken bis zum nächsten Level */}
         <div style={{ height: 10, background: "var(--panel-2)", borderRadius: 99, overflow: "hidden" }}>
-          <div style={{ height: 10, width: `${g.levelProzent}%`, background: "linear-gradient(90deg,#67e8f9,#a78bfa)", borderRadius: 99, transition: "width .5s ease" }} />
+          <div style={{ height: 10, width: `${g.levelProzent}%`, background: "linear-gradient(90deg,#8fa5ae,#c9a76a)", borderRadius: 99, transition: "width .5s ease" }} />
         </div>
         <div style={{ fontSize: 12, color: "var(--wow-muted, var(--muted-c))", marginTop: 4 }}>
           {g.xpImLevel} / {g.xpProLevel} XP bis Level {g.level + 1} · gesamt {g.xp} XP
