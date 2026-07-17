@@ -19,6 +19,14 @@
 | — | Baseline & Territorien-Analyse | — | ✅ |
 | 1 | Vitest für MemoryRank + Connection Finder (Analysen festgenagelt) | 1–14 | ✅ |
 | 2 | Vitest für Knowledge DNA + Contradiction Finder | 15–25 | ✅ |
+| 3 | Vitest für Compound Interest + Opportunity Engine + Thinking Graph | 26–36 | ✅ |
+
+### Welle 3 — Details (Posten 26–36)
+Drei weitere Intelligence-Analysen abgesichert (501 Tests): 26. Zins: leer ohne Notizen.
+27. Zins: später vs. früher (erzeugt vs. gesamt) + Formel erzeugt×2+gesamt. 28. Zins: nur Backlink-Notizen, sortiert.
+29. Chancen: leer ohne Ziele/Notizen. 30. Chancen: Ziel↔passende Notiz. 31. Chancen: Ziel↔Person.
+32. Chancen: Projekt-Combo (≥2 gemeinsame Begriffe). 33. Chancen: erledigte Ziele ignoriert.
+34. Gedankenkette: leer ohne Notizen. 35. Gedankenkette: chronologische Kette A→B→C. 36. Gedankenkette: Zyklus-sicher.
 
 ### Welle 2 — Details (Posten 15–25)
 DNA & Widerspruch abgesichert (490 Tests): 15. DNA-Leerzustand. 16. echte Verbindungszählung + Dichte.
