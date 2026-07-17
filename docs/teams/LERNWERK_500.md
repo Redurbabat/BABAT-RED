@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 165 / 500**
+**Erledigt: 187 / 500**
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -235,3 +235,11 @@ Fach.absenzen (500er #159) war definiert, aber nirgends genutzt → Feature verv
 ### Welle 25 — Hausaufgaben als Kalender (.ics) exportieren
 - [x] ICS-Export offener Hausaufgaben (Fälligkeit → all-day-Termin), Parität zu Prüfungen
 - [x] Button in der Hausaufgaben-Tabelle, tsc/oxlint grün
+
+### Welle 26 — Reife-Filter in der Karten-Tabelle
+- [x] Filter nach Reifegrad (neu/lernen/reif/gemeistert) neben Fach/Tag/Suche
+### Welle 27 — Test-Abdeckung 10 Services (4. Parallel-Batch)
+- [x] Lexis: Zahlen, Ziele, Pruefung, Kollokationen, Writing, Sammlungen, AdaptiveRate
+- [x] Lernen: KartenVorschlag, LernAktivitaet; Lernlabor
+- [x] 147 neue Tests; Voll-tsc grün; 606 Learning-Tests grün (44 Dateien)
+- Fund (für Fix-Welle): addKartenAusVorschlaegen ist NICHT duplikatsicher
