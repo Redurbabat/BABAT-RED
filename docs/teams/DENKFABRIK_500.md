@@ -43,6 +43,12 @@
 | 24 | Vitest für RED Singularity (Aggregations-Invarianten) | 188–191 | ✅ |
 | 25 | Editor-Feature: mehr Obsidian-Callout-Typen (+ dt. Aliasse) | 192–196 | ✅ |
 | 26 | Korrektheit: `[[Notiz#Abschnitt]]`-Wikilinks für Backlinks/Graph sichtbar | 197–200 | ✅ |
+| 27 | Vitest (Render) für Tabelle + Kanban-Status-Gruppierung + Leerzustände | 201–204 | ✅ |
+
+### Welle 27 — Details (Posten 201–204)
+Komponenten-Render-Tests via `renderToStaticMarkup` (646 Tests): 201. Tabelle rendert Titel + Status.
+202. Tabellen-Leerzustand („Keine Notizen."). 203. Kanban gruppiert nach status-Frontmatter (Default offen) mit korrekten Spalten-Zählern.
+204. Notizen erscheinen in der richtigen Spalte.
 
 ### Welle 26 — Details (Posten 197–200)
 Echte Korrektheits-Lücke geschlossen (644 Tests, alle Graph/Backlink/MemoryRank-Tests weiter grün → regressionsfrei):
