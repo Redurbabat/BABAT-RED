@@ -48,7 +48,11 @@ export function LexisSprechen({ showToast, sprache }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sprache]);
 
-  useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
+  useEffect(() => () => {
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+    rekorderRef.current?.abbrechen(); // Unmount während Aufnahme: Mikro nicht heiß lassen
+    rekorderRef.current = null;
+  }, []);
 
   const bezug = wort ? wort.wort : freitext.trim();
   const aufnahmen = leseAufnahmen(db).filter((a) => a.bezug === bezug);
@@ -87,15 +91,19 @@ export function LexisSprechen({ showToast, sprache }: Props) {
     const blob = await rek.stop();
     rekorderRef.current = null;
     if (blob.size === 0) { showToast("Aufnahme war leer."); return; }
-    const id = neueAufnahmeId();
-    await speichereAufnahme(id, blob);
-    update(merkeAufnahme(id, bezug));
-    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
-    const url = URL.createObjectURL(blob);
-    urlRef.current = url;
-    setAktuelleUrl(url);
-    setAktuelleId(id);
-    showToast("🎙 Aufnahme gespeichert — jetzt abspielen und vergleichen.");
+    try {
+      const id = neueAufnahmeId();
+      await speichereAufnahme(id, blob);
+      update(merkeAufnahme(id, bezug));
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+      const url = URL.createObjectURL(blob);
+      urlRef.current = url;
+      setAktuelleUrl(url);
+      setAktuelleId(id);
+      showToast("🎙 Aufnahme gespeichert — jetzt abspielen und vergleichen.");
+    } catch {
+      showToast("⚠️ Aufnahme konnte nicht gespeichert werden (Speicher voll?).");
+    }
   };
 
   const aufnahmeAbbrechen = () => {

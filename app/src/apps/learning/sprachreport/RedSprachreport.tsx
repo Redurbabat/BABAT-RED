@@ -6,7 +6,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { lexisStats, heutePlan, leseLexis } from "../lexis/services/LexisService";
 import { wochenBericht, naechsteWiederholung } from "./services/sprachreportHelfer";
-import { fmtDate } from "../../../utils/date";
+import { fmtDate, iso } from "../../../utils/date";
 
 /* ============================================================
  * 📊 RED Sprachreport — Wochenüberblick der LEXIS-Sprache.
@@ -35,7 +35,7 @@ export function RedSprachreport({ onNavigate }: {
     const sp = lx.sprachen[lx.aktiv];
     const woerter = sp?.woerter ?? [];
     const byId = new Map(woerter.map((w) => [w.id, w] as const));
-    const grenze = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+    const grenze = iso(new Date(Date.now() - 6 * 86400000));
     const zaehler = new Map<string, number>();
     for (const fe of sp?.fehler ?? []) {
       if (fe.datum >= grenze) zaehler.set(fe.wortId, (zaehler.get(fe.wortId) ?? 0) + 1);
@@ -53,7 +53,7 @@ export function RedSprachreport({ onNavigate }: {
     let wocheAktiv = 0;
     const verlauf = sp?.lernVerlauf ?? {};
     for (let i = 0; i < 7; i++) {
-      wocheAktiv += verlauf[new Date(Date.now() - i * 86400000).toISOString().slice(0, 10)] ?? 0;
+      wocheAktiv += verlauf[iso(new Date(Date.now() - i * 86400000))] ?? 0;
     }
     return { schwerste, beste, wocheAktiv, hatWoerter: woerter.length > 0 };
   }, [db]);

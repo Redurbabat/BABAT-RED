@@ -94,7 +94,7 @@ export function RezepteView({ showToast }: RezepteViewProps) {
       )}
 
       {ansicht === "tabelle" ? (
-        <RezepteTabelle rezepte={db.rezepte} onOpen={setDetail} onDelete={handleDelete} />
+        <RezepteTabelle rezepte={[...db.rezepte]} /* frische Identität: Store mutiert in place */ onOpen={setDetail} onDelete={handleDelete} />
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
           {db.rezepte.map((r) => (

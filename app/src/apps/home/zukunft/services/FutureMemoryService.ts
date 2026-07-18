@@ -1,6 +1,6 @@
 import type { DB, WissenNotiz } from "../../../../database/schema";
 import { leseRedOs } from "../../../brain/wissen/services/WissenService";
-import { DATUM_MARKER_SRC } from "../../../../utils/date";
+import { DATUM_MARKER_SRC, iso } from "../../../../utils/date";
 
 /* ============================================================
  * 🔮 Future Memory (Vision #7) — Nachrichten an dein zukünftiges Ich.
@@ -21,7 +21,7 @@ export interface Zukunftsnachricht {
   text: string;         // Kern der Notiz ohne Marker
 }
 
-const heuteIso = (h: Date) => h.toISOString().slice(0, 10);
+const heuteIso = (h: Date) => iso(h); /* Tagesgrenze LOKAL — wie Loop (Review-Fix W7) */
 function tageDiff(a: string, b: string): number {
   const da = Date.parse(a + "T00:00:00Z");
   const db = Date.parse(b + "T00:00:00Z");

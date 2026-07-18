@@ -33,11 +33,13 @@ export function AudioKiPanel({ akzent, showToast }: { akzent: string; showToast:
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const recRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const bpmTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => subscribe((s) => setMikro(s.mikro)), []);
   // Mikro + Aufnahme beim Modul-Verlassen sicher beenden.
   useEffect(() => () => {
     if (recRef.current?.state === "recording") recRef.current.stop();
+    if (bpmTimerRef.current) clearInterval(bpmTimerRef.current); // BPM-Messung nicht weiterlaufen lassen
     mikrofonAus();
   }, []);
 
@@ -125,11 +127,13 @@ export function AudioKiPanel({ akzent, showToast }: { akzent: string; showToast:
       huelle.push(s / 16 / 255);
       if (huelle.length >= fps * 8) {
         clearInterval(timer);
+        bpmTimerRef.current = null;
         setBpmLaeuft(false);
         const e = schaetzeBpm(huelle, fps);
         setBpm(e ? `≈ ${e.bpm} BPM` : "kein gleichmäßiger Beat erkennbar");
       }
     }, 1000 / fps);
+    bpmTimerRef.current = timer;
   };
 
   const vogelAktiv = erg && erg.typ === "vogel" && erg.konfidenz * 100 >= schwelle;

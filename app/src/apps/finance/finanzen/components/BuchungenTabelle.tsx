@@ -24,7 +24,7 @@ export function BuchungenTabelle() {
   const [asc, setAsc] = useState(false);
   const [gruppiert, setGruppiert] = useState(false); // Notion „Group by Kategorie"
 
-  const kategorien = useMemo(() => [...new Set(eintraege.map((e) => e.kat).filter(Boolean))].sort(), [eintraege]);
+  const kategorien = useMemo(() => [...new Set(eintraege.map((e) => e.kat).filter(Boolean))].sort(), [db]);
 
   const gefiltert = useMemo(() => {
     const suche = q.trim().toLowerCase();
@@ -42,7 +42,7 @@ export function BuchungenTabelle() {
       return v * dir;
     });
     return r;
-  }, [eintraege, q, typFilter, katFilter, sortFeld, asc]);
+  }, [db, q, typFilter, katFilter, sortFeld, asc]);
 
   const summe = useMemo(() => {
     const ein = gefiltert.filter((e) => e.typ === "ein").reduce((s, e) => s + e.betrag, 0);
