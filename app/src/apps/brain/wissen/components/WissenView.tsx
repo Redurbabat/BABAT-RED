@@ -511,15 +511,10 @@ function NotizEditor({ onNavigate,
         )}
         {/* 500er #219: einzelne Notiz als .md herunterladen */}
         <button onClick={() => { exportiereNotizMd(notiz); showToast("⬇️ Notiz als .md exportiert."); }}
-          aria-label="Als Markdown exportieren" title="Diese Notiz als .md-Datei herunterladen">⬇️ .md</button>
+          aria-label="Als Markdown exportieren" title="Diese Notiz als .md-Datei herunterladen" data-e2e="notiz-md-export">⬇️ .md</button>
         <button onClick={() => setBearbeiten(!bearbeiten)} style={bearbeiten ? { background: "var(--accent-c)", color: "#fff" } : undefined}>
           {bearbeiten ? "✓ Fertig" : "✏️ Bearbeiten"}
         </button>
-        {/* 500er #219: einzelne Notiz als .md mit Frontmatter */}
-        {!notiz.vorlage && (
-          <button onClick={() => { exportiereNotizMd(notiz); showToast("⬇️ Notiz als .md exportiert."); }}
-            aria-label="Als Markdown exportieren" title="Als .md mit Frontmatter exportieren" data-e2e="notiz-md-export">⬇️</button>
-        )}
         <button onClick={onArchiv} aria-label="Löschen" title="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
       </div>
 
