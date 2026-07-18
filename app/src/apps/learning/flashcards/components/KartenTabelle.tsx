@@ -119,7 +119,7 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
     [gefiltert, heute],
   );
   // Deck-Gesundheit über ALLE Karten (Leeches = oft geübt, aber instabil).
-  const deckHealth = useMemo(() => deckKennzahlen(db.flashcards), [db.flashcards]);
+  const deckHealth = useMemo(() => deckKennzahlen(db.flashcards), [db]);
 
   // Notion „Group by": nach Fach ODER nach Tag (Karte kann in mehreren
   // Tag-Gruppen erscheinen — wie in Notion bei Mehrfach-Auswahl).

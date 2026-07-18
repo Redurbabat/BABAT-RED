@@ -91,7 +91,7 @@ export function RedRecall({ showToast, onNavigate }: {
     };
   }, []);
 
-  const stat = useMemo(() => recallStatistik(db.flashcards || []), [db.flashcards]);
+  const stat = useMemo(() => recallStatistik(db.flashcards || []), [db]);
   const gami = useMemo(() => berechneGami(db), [db]);
 
   // Fächer, die überhaupt Karten haben (für die Filter-Chips)
@@ -99,13 +99,13 @@ export function RedRecall({ showToast, onNavigate }: {
     const map = new Map<string, number>();
     for (const k of db.flashcards || []) map.set(k.fachId, (map.get(k.fachId) ?? 0) + 1);
     return [...map.entries()].map(([id, n]) => ({ id, n })).sort((a, b) => b.n - a.n);
-  }, [db.flashcards]);
+  }, [db]);
 
   // Lernwerk: fällige Karten je Reifegrad (für die Filter-Chips), fach-abhängig.
   const reifeCounts = useMemo(() => {
     const basis = fachFilter ? (db.flashcards || []).filter((k) => k.fachId === fachFilter) : (db.flashcards || []);
     return zaehleReifeGruppen(fsrsFaellige(basis));
-  }, [db.flashcards, fachFilter]);
+  }, [db, fachFilter]);
   const zeigeReifeFilter = [reifeCounts.neu, reifeCounts.lernend, reifeCounts.gefestigt].filter((n) => n > 0).length > 1;
 
   const gefiltert = fachFilter ? alleKarten.filter((k) => k.fachId === fachFilter) : alleKarten;

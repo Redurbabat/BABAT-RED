@@ -148,7 +148,7 @@ function PruefungsPanel({ db, showToast, onNavigate }: PanelProps) {
   const [niveau, setNiveau] = useState<QuizNiveau>(2); // startet mittel, passt sich an
   const [serie, setSerie] = useState(0);
 
-  const pool = useMemo(() => (db.flashcards || []).filter((k) => !fachId || k.fachId === fachId), [db.flashcards, fachId]);
+  const pool = useMemo(() => (db.flashcards || []).filter((k) => !fachId || k.fachId === fachId), [db, fachId]);
 
   const starten = () => {
     const erste = baueFrage(pool, 2);

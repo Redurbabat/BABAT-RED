@@ -186,7 +186,7 @@ export function KalenderView({ showToast, initialView = "cockpit", onNavigate }:
   const { from, to } = rangeForView();
   const visibleCategory = (catId: string) => !catId || !activeCategoryIds || activeCategoryIds.has(catId);
 
-  const expandedOwnEvents = useMemo(() => expandEvents(db.kalender, from, to), [db.kalender, from, to]);
+  const expandedOwnEvents = useMemo(() => expandEvents(db.kalender, from, to), [db, from, to]);
   const connectedEvents = useMemo(() => {
     if (!showConnected) return [];
     return [

@@ -55,7 +55,7 @@ export function BoardView({ db, events, today, onEventClick, onNewInCategory }: 
       cols.push({ id: WEITERE_ID, name: "Verbunden", color: "#8fa5ae", events: weitere });
     }
     return cols;
-  }, [db.kategorien, events, today]);
+  }, [db, events, today]);
 
   const total = columns.reduce((sum, column) => sum + column.events.length, 0);
 
