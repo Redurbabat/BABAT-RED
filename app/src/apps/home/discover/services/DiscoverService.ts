@@ -7,7 +7,9 @@ import { berechneGami } from "../../../learning/lernen/services/GamificationServ
 import { baueUebersicht } from "../../../projects/inventar/services/InventarService";
 import { budgetUebersicht } from "../../../finance/budget/services/BudgetService";
 import { leseRedOs } from "../../../brain/wissen/services/WissenService";
-import type { TabId } from "../../../../app/redOsSpaces";
+import { istAktivAm } from "../../../projects/gewohnheiten/services/GewohnheitenService";
+import { alltagEntdeckungen } from "./AlltagInsights";
+import type { Entdeckung } from "./entdeckungTypes";
 
 /* ============================================================
  * ✨ RED Discover — „Jeden Tag entdeckt RED etwas Neues".
@@ -17,16 +19,7 @@ import type { TabId } from "../../../../app/redOsSpaces";
  * Statistiken. Nutzt die bestehenden Services wieder — keine Doppelung.
  * ============================================================ */
 
-export type EntdeckungTyp = "faellig" | "luecke" | "ziel" | "statistik";
-
-export interface Entdeckung {
-  typ: EntdeckungTyp;
-  icon: string;
-  titel: string;
-  detail: string;
-  zielTab: TabId;
-  prio: number; // kleiner = wichtiger
-}
+export type { Entdeckung, EntdeckungTyp } from "./entdeckungTypes";
 
 /** Lokales Folge-Datum (YYYY-MM-DD → +1 Tag) ohne UTC-Drift — Muster utils/date.iso(). */
 function plusTag(isoDatum: string): string {
@@ -80,8 +73,10 @@ export function baueEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] 
   const ueberfaellig = (db.ziele || []).filter((z) => !z.done && z.frist && z.frist < heute).length;
   if (ueberfaellig > 0) out.push({ typ: "ziel", icon: "◎", titel: `${ueberfaellig} überfällige${ueberfaellig === 1 ? "s Ziel" : " Ziele"}`, detail: "Frist überschritten — dranbleiben oder anpassen", zielTab: "ziele", prio: 2 });
 
-  // Gewohnheiten heute offen
-  const offen = (db.gewohnheiten || []).filter((g) => !(g.checks || []).includes(heute)).length;
+  // Gewohnheiten heute offen — nur HEUTE aktive zählen (istAktivAm), sonst
+  // meldet RED an Wochentagen, an denen die Gewohnheit gar nicht ansteht.
+  const heuteDatum = new Date(heute + "T00:00:00");
+  const offen = (db.gewohnheiten || []).filter((g) => istAktivAm(g, heuteDatum) && !(g.checks || []).includes(heute)).length;
   if (offen > 0) out.push({ typ: "ziel", icon: "✓", titel: `${offen} Gewohnheit${offen === 1 ? "" : "en"} heute offen`, detail: "Kleiner Haken, große Wirkung", zielTab: "gewohnheiten", prio: 6 });
 
   // Lose Notizen (ohne [[Verknüpfung]])
@@ -111,6 +106,9 @@ export function baueEntdeckungen(db: DB, heute = iso(new Date())): Entdeckung[] 
   // Statistik: Streak/Level
   const gami = berechneGami(db);
   if (gami.streak > 0 || gami.xp > 0) out.push({ typ: "statistik", icon: "🔥", titel: `${gami.streak} Tage Lern-Streak · Level ${gami.level}`, detail: `${gami.xp} XP — ${gami.titel}`, zielTab: "learning", prio: 8 });
+
+  // 🗓 Alltag-Quellen: Geburtstage, Reisen, Business, Content, Zukunft, Streak-Gefahr, Reconnect.
+  out.push(...alltagEntdeckungen(db, heute));
 
   return out.sort((a, b) => a.prio - b.prio);
 }

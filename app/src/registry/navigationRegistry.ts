@@ -153,6 +153,7 @@ export const DOMAINS: NavDomain[] = [
     id: "projects", label: "Projects", shortLabel: "Projects", icon: "📌", accent: "#a88b5b", tone: "Alltag & Vorhaben",
     module: [
       { tab: "projects", label: "Übersicht", icon: "📌" },
+      { tab: "datenbank", label: "Datenbank", icon: "🗃" },
       { tab: "planung", label: "Planung", icon: "📅" },
       { tab: "vorhaben", label: "Vorhaben", icon: "🏗" },
       { tab: "haushalt", label: "Haushalt", icon: "🍽" },

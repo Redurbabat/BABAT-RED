@@ -10,6 +10,8 @@ import {
   importiereInventarJson,
 } from "./services/InventarService";
 import { InventarTabelle } from "./InventarTabelle";
+import { SammlungAnsicht } from "../datenbank/SammlungAnsicht";
+import { findeSammlung } from "../datenbank/services/collections";
 
 const AKZENT = "#f59e0b";
 const STATUS_LABEL: Record<GarantieStatus, string> = {
@@ -25,7 +27,8 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
   const [form, setForm] = useState<typeof LEER | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [nurGarantie, setNurGarantie] = useState(false); // 500er #326
-  const [ansicht, setAnsicht] = useState<"karten" | "tabelle">("karten");
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle" | "datenbank">("karten");
+  const invSammlung = findeSammlung("inventar");
 
   const loeschen = (it: InventarItem) => {
     if (confirm(`„${it.name}" wirklich löschen?`)) { update(loescheItem(it.id)); showToast("Gelöscht"); }
@@ -97,17 +100,26 @@ export function RedInventar({ showToast }: { showToast: (m: string) => void }) {
           </div>
         )}
 
-        <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center" }}>
-          <input placeholder="🔎 Suchen (Name, Ort, Seriennummer …)" aria-label="Inventar durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1 }} />
-          <button className={`wow-chip${nurGarantie ? " active" : ""}`} aria-pressed={nurGarantie}
-            onClick={() => setNurGarantie((v) => !v)} data-e2e="filter-garantie" style={{ whiteSpace: "nowrap" }}>
-            🛡 mit Garantie
-          </button>
-          <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"} onClick={() => setAnsicht("karten")} title="Karten-Ansicht">🗂 Karten</button>
-          <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"} onClick={() => setAnsicht("tabelle")} title="Tabellen-Ansicht">▤ Tabelle</button>
+        <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center", flexWrap: "wrap" }}>
+          {ansicht !== "datenbank" && (
+            <>
+              <input placeholder="🔎 Suchen (Name, Ort, Seriennummer …)" aria-label="Inventar durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1, minWidth: 160 }} />
+              <button className={`wow-chip${nurGarantie ? " active" : ""}`} aria-pressed={nurGarantie}
+                onClick={() => setNurGarantie((v) => !v)} data-e2e="filter-garantie" style={{ whiteSpace: "nowrap" }}>
+                🛡 mit Garantie
+              </button>
+            </>
+          )}
+          <div style={{ display: "flex", gap: 6, marginLeft: ansicht === "datenbank" ? 0 : "auto" }} role="group" aria-label="Ansicht wählen">
+            <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"} onClick={() => setAnsicht("karten")} title="Karten-Ansicht">🗂 Karten</button>
+            <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"} onClick={() => setAnsicht("tabelle")} title="Tabellen-Ansicht">▤ Tabelle</button>
+            <button className={`wow-chip${ansicht === "datenbank" ? " active" : ""}`} aria-pressed={ansicht === "datenbank"} onClick={() => setAnsicht("datenbank")} title="Datenbank-Ansicht (Board, Kalender, Filter)" data-e2e="inv-ansicht-datenbank">🗃 Datenbank</button>
+          </div>
         </div>
 
-        {items.length === 0 ? (
+        {ansicht === "datenbank" && invSammlung ? (
+          <SammlungAnsicht sammlung={invSammlung} showToast={showToast} />
+        ) : items.length === 0 ? (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
             Noch nichts erfasst. Lege deinen ersten Gegenstand an — mit Garantie-Datum warnt RED automatisch 60 Tage vorher.
           </div>

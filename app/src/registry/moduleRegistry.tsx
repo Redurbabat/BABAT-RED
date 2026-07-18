@@ -157,6 +157,7 @@ const RedCode = lazy(() => import("../apps/tools/redcode/RedCode").then((m) => (
 const RedFutureMemory = lazy(() => import("../apps/home/zukunft/RedFutureMemory").then((m) => ({ default: m.RedFutureMemory })));
 const RedInventar = lazy(() => import("../apps/projects/inventar/RedInventar").then((m) => ({ default: m.RedInventar })));
 const RedBoard = lazy(() => import("../apps/projects/board/RedBoard").then((m) => ({ default: m.RedBoard })));
+const RedDatenbank = lazy(() => import("../apps/projects/datenbank/RedDatenbank").then((m) => ({ default: m.RedDatenbank })));
 const RedChallenges = lazy(() => import("../apps/learning/challenges/RedChallenges").then((m) => ({ default: m.RedChallenges })));
 const RedLifeGps = lazy(() => import("../apps/home/lifegps/RedLifeGps").then((m) => ({ default: m.RedLifeGps })));
 const RedLexisStatistik = lazy(() => import("../apps/learning/lexisstats/RedLexisStatistik").then((m) => ({ default: m.RedLexisStatistik })));
@@ -298,6 +299,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   zukunft: (c) => <RedFutureMemory showToast={c.showToast} onNavigate={c.navigate} />,
   inventar: (c) => <RedInventar showToast={c.showToast} />,
   board: (c) => <RedBoard showToast={c.showToast} />,
+  datenbank: (c) => <RedDatenbank showToast={c.showToast} onNavigate={c.navigate} />,
   challenges: (c) => <RedChallenges showToast={c.showToast} />,
   lifegps: (c) => <RedLifeGps onNavigate={c.navigate} />,
   lexisstats: (c) => <RedLexisStatistik onNavigate={c.navigate} showToast={c.showToast} />,

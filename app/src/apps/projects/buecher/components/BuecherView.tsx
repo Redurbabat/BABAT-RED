@@ -5,6 +5,8 @@ import { useToast } from "../../../../hooks/useToast";
 import type { Buch } from "../../../../database/schema";
 import { addBuch, deleteBuch, updateBuchStatus } from "../services/BuecherService";
 import { BuecherTabelle } from "../BuecherTabelle";
+import { SammlungAnsicht } from "../../datenbank/SammlungAnsicht";
+import { findeSammlung } from "../../datenbank/services/collections";
 
 interface BuecherViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -18,7 +20,8 @@ export function BuecherView({ showToast }: BuecherViewProps) {
   const [seiten, setSeiten] = useState("");
   const [bew, setBew] = useState("0");
   const [notiz, setNotiz] = useState("");
-  const [ansicht, setAnsicht] = useState<"karten" | "tabelle">("karten");
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle" | "datenbank">("karten");
+  const buchSammlung = findeSammlung("buecher");
 
   const buecher = db.buecher;
   const lesen = buecher.filter((b) => b.status === "lesen");
@@ -129,11 +132,14 @@ export function BuecherView({ showToast }: BuecherViewProps) {
           <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
             <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"} onClick={() => setAnsicht("karten")} title="Karten-Ansicht">🗂 Karten</button>
             <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"} onClick={() => setAnsicht("tabelle")} title="Tabellen-Ansicht">▤ Tabelle</button>
+            <button className={`wow-chip${ansicht === "datenbank" ? " active" : ""}`} aria-pressed={ansicht === "datenbank"} onClick={() => setAnsicht("datenbank")} title="Datenbank-Ansicht (Board, Kalender, Filter)" data-e2e="buch-ansicht-datenbank">🗃 Datenbank</button>
           </div>
         )}
       </div>
 
-      {ansicht === "tabelle" ? (
+      {ansicht === "datenbank" && buchSammlung ? (
+        <SammlungAnsicht sammlung={buchSammlung} showToast={showToast} />
+      ) : ansicht === "tabelle" ? (
         <BuecherTabelle
           buecher={buecher}
           onStatusChange={(id, s) => update(updateBuchStatus(id, s))}
@@ -146,7 +152,7 @@ export function BuecherView({ showToast }: BuecherViewProps) {
           {renderGroup("📋 Leseliste", liste)}
         </>
       )}
-      {buecher.length === 0 && <p>Noch keine Bücher. Tracke was du liest, gelesen hast oder lesen möchtest.</p>}
+      {ansicht !== "datenbank" && buecher.length === 0 && <p>Noch keine Bücher. Tracke was du liest, gelesen hast oder lesen möchtest.</p>}
     </div>
   );
 }

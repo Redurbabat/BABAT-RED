@@ -9,9 +9,18 @@ import {
   fuegeKundeHinzu, aktualisiereKunde, loescheKunde, fuegeAngebotHinzu, setzeAngebotStatus,
   importiereKundenJson, leseKunden,
 } from "./services/BusinessService";
+import { SammlungAnsicht } from "../datenbank/SammlungAnsicht";
+import { findeSammlung } from "../datenbank/services/collections";
 
 const AKZENT = "#fbbf24";
 const LEER = { name: "", firma: "", email: "", tel: "", status: "lead" as Kunde["status"], notiz: "" };
+
+// 🗃 Additiver Ansichts-Umschalter (Notion-artig): Liste bleibt Standard.
+type BizAnsicht = "liste" | "datenbank";
+const ANSICHT_KEY = "redOs.businessAnsicht";
+function ladeBizAnsicht(): BizAnsicht {
+  try { return localStorage.getItem(ANSICHT_KEY) === "datenbank" ? "datenbank" : "liste"; } catch { return "liste"; }
+}
 
 function Kpi({ label, wert }: { label: string; wert: string | number }) {
   return (
@@ -30,6 +39,13 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
   const [offenKunde, setOffenKunde] = useState<string | null>(null);
   const [angTitel, setAngTitel] = useState("");
   const [angBetrag, setAngBetrag] = useState("");
+  const [ansicht, setAnsicht] = useState<BizAnsicht>(ladeBizAnsicht);
+  const bizSammlung = findeSammlung("business");
+
+  const waehleAnsicht = (a: BizAnsicht) => {
+    setAnsicht(a);
+    try { localStorage.setItem(ANSICHT_KEY, a); } catch { /* ignorieren */ }
+  };
 
   const kpi = useMemo(() => baueKpi(db), [db]);
   const kunden = useMemo(() => sucheKunden(db, query), [db, query]);
@@ -67,7 +83,13 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
           <Kpi label="Quote" wert={`${kpi.quote} %`} />
         </div>
 
-        {form && (
+        {/* 🗃 Ansichts-Umschalter (additiv) — Liste bleibt Standard */}
+        <div style={{ display: "flex", gap: 4, marginBottom: 12 }} role="group" aria-label="Ansicht wählen">
+          <button className={`wow-chip${ansicht === "liste" ? " active" : ""}`} aria-pressed={ansicht === "liste"} onClick={() => waehleAnsicht("liste")} data-e2e="biz-ansicht-liste">📋 Liste</button>
+          <button className={`wow-chip${ansicht === "datenbank" ? " active" : ""}`} aria-pressed={ansicht === "datenbank"} onClick={() => waehleAnsicht("datenbank")} data-e2e="biz-ansicht-datenbank">🗃 Datenbank</button>
+        </div>
+
+        {ansicht === "liste" && form && (
           <div className="wow-card" style={{ padding: 14, marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 8 }}>
             <input placeholder="Name *" aria-label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             <input placeholder="Firma" aria-label="Firma" value={form.firma} onChange={(e) => setForm({ ...form, firma: e.target.value })} />
@@ -84,9 +106,11 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
           </div>
         )}
 
-        <input placeholder="🔎 Suchen …" aria-label="Kunden durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: "100%", marginBottom: 10 }} />
+        {ansicht === "datenbank" && bizSammlung && <SammlungAnsicht sammlung={bizSammlung} showToast={showToast} />}
 
-        {kunden.length === 0 ? (
+        {ansicht === "liste" && <input placeholder="🔎 Suchen …" aria-label="Kunden durchsuchen" value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: "100%", marginBottom: 10 }} />}
+
+        {ansicht === "liste" && (kunden.length === 0 ? (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72 }}>
             Noch keine Kunden — lege deinen ersten Lead an.
           </div>
@@ -133,7 +157,7 @@ export function RedBusiness({ showToast }: { showToast: (m: string) => void }) {
               </div>
             ))}
           </div>
-        )}
+        ))}
       </div>
     </div>
   );

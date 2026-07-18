@@ -28,6 +28,7 @@ import { alleTabsMitMeta, DOMAINS, domainHome } from "../../../registry/navigati
 import { useRedLook } from "../../../settings/redLook";
 import { AGENTS } from "../../ai/agenten/data/agents";
 import { buildNexusSnapshot } from "./services/NexusDashboardService";
+import { baueEntdeckungen } from "../discover/services/DiscoverService";
 import type { NexusSpaceSceneItem } from "./NexusUniverse";
 import "./NexusDashboard.css";
 
@@ -86,6 +87,7 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
   const look = useRedLook();
   const reduceMotion = useReducedMotion();
   const snapshot = useMemo(() => buildNexusSnapshot(db, now), [db, now]);
+  const entdeckungen = useMemo(() => baueEntdeckungen(db), [db]);
   const liveStatus = useMemo(() => spaceLiveStatusAlle(db), [db]);
   const [activeDomainId, setActiveDomainId] = useState("learning");
 
@@ -218,6 +220,31 @@ export function NexusDashboard({ onNavigate }: DashboardProps) {
             <SignalCard icon={<Network />} label="Council" value={String(AGENTS.length)} detail="Agenten im System" accent="#d78996" tab="council" onNavigate={onNavigate} reduceMotion={!!reduceMotion} />
           </div>
         </section>
+
+        {entdeckungen.length > 0 && (
+          <section aria-labelledby="nexus-discover-title" style={{ marginTop: 4 }}>
+            <header className="nexus-section-head">
+              <div><span>HEUTE ENTDECKT</span><h2 id="nexus-discover-title">Was RED heute in deinen Daten fand</h2></div>
+              <button type="button" onClick={() => onNavigate("discover")}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "none", color: "var(--muted-c)", cursor: "pointer", fontSize: 13 }}>
+                Alle {entdeckungen.length} <ArrowRight size={15} />
+              </button>
+            </header>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 10 }}>
+              {entdeckungen.slice(0, 6).map((e, i) => (
+                <button key={`${e.typ}-${i}`} type="button" onClick={() => onNavigate(e.zielTab)}
+                  style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "12px 14px", borderRadius: 8, border: "1px solid var(--red-border, rgba(218,202,169,0.12))", borderLeft: "2px solid var(--red-warm-gold, #c9a76a)", background: "var(--red-graphite, #111214)", color: "inherit", cursor: "pointer" }}>
+                  <span style={{ fontSize: 22, lineHeight: 1, flex: "none" }}>{e.icon}</span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <strong style={{ display: "block", fontSize: 13.5 }}>{e.titel}</strong>
+                    <small style={{ color: "var(--muted-c)", fontSize: 11.5 }}>{e.detail}</small>
+                  </span>
+                  <ChevronRight size={15} style={{ flex: "none", opacity: 0.6 }} />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="nexus-operations" aria-label="Heutige Mission und Zeitlinie">
           <article className="nexus-mission-board">
