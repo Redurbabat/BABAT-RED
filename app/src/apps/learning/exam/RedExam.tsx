@@ -12,6 +12,7 @@ import {
   summarizeExam,
   type ExamEvaluation,
 } from "./ExamService";
+import { examVerlaufFuer, examProzent, examTrend, examBestwert } from "./ExamAnalyse";
 
 export function RedExam({
   showToast,
@@ -32,10 +33,10 @@ export function RedExam({
 
   const blueprint = useMemo(() => buildExamBlueprint(db, fachId), [db, fachId]);
   // Vergangene Mock Exams dieses Fachs (aus den gespeicherten Quiz-Ergebnissen).
-  const examVerlauf = useMemo(() => {
-    const key = `exam:${blueprint.fachId || "alle"}`;
-    return (leseRedOs(db).quizVerlauf || []).filter((q) => q.fachId === key).slice(0, 5);
-  }, [db, blueprint.fachId]);
+  const examAlle = useMemo(() => examVerlaufFuer(leseRedOs(db).quizVerlauf || [], blueprint.fachId), [db, blueprint.fachId]);
+  const examVerlauf = examAlle.slice(0, 5);
+  const examTr = examTrend(examAlle);
+  const examBest = examBestwert(examAlle);
   const current = blueprint.questions[index];
   const resultList = blueprint.questions.map((question) => evaluations[question.id]).filter(Boolean);
   const summary = summarizeExam(resultList);
@@ -148,10 +149,20 @@ export function RedExam({
 
       {!started && examVerlauf.length > 0 && (
         <div className="wow-card" style={{ padding: 14, marginBottom: 14 }}>
-          <strong style={{ fontSize: 14 }}>📊 Vergangene Mock Exams</strong>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+            <strong style={{ fontSize: 14 }}>📊 Vergangene Mock Exams</strong>
+            <span style={{ fontSize: 12.5, display: "flex", gap: 10, alignItems: "baseline" }}>
+              <span style={{ opacity: 0.8 }}>🏅 Bestwert {examBest}%</span>
+              {examTr && (
+                <span style={{ color: examTr.richtung === "auf" ? "#3fb950" : examTr.richtung === "ab" ? "#b5675f" : "#8fa5ae", fontWeight: 600 }}>
+                  {examTr.richtung === "auf" ? "▲" : examTr.richtung === "ab" ? "▼" : "▬"} {examTr.richtung === "gleich" ? "stabil" : `${examTr.delta > 0 ? "+" : ""}${examTr.delta}%`}
+                </span>
+              )}
+            </span>
+          </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 5, marginTop: 8 }}>
             {examVerlauf.map((q) => {
-              const pct = q.gesamt ? Math.round((q.richtig / q.gesamt) * 100) : 0;
+              const pct = examProzent(q);
               return (
                 <div key={q.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, padding: "5px 8px", borderRadius: 8, background: "var(--panel-2)" }}>
                   <span style={{ opacity: 0.75 }}>{fmtDate(q.datum)}</span>
