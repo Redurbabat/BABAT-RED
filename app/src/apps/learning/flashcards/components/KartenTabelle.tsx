@@ -6,6 +6,7 @@ import { fmtDate, iso } from "../../../../utils/date";
 import { ladeCsvHerunter, ladeHerunter } from "../../../../utils/portabel";
 import type { KartenReifeStatus } from "../services/FlashcardsService";
 import { KARTEN_STATUS_META as STATUS_META, kartenFaellig, kartenStatus, reifeTage } from "../services/FlashcardsService";
+import { deckKennzahlen } from "../services/DeckAnalyse";
 
 /* ============================================================
  * 📋 Karten-Tabelle (Notion-artige Datenbank-Ansicht):
@@ -116,6 +117,8 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
     () => gefiltert.filter((z) => z.faellig && z.faellig <= heute).length,
     [gefiltert, heute],
   );
+  // Deck-Gesundheit über ALLE Karten (Leeches = oft geübt, aber instabil).
+  const deckHealth = useMemo(() => deckKennzahlen(db.flashcards), [db.flashcards]);
 
   // Notion „Group by": nach Fach ODER nach Tag (Karte kann in mehreren
   // Tag-Gruppen erscheinen — wie in Notion bei Mehrfach-Auswahl).
@@ -294,6 +297,8 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
         <span style={{ marginLeft: "auto", fontSize: 13, color: "var(--muted-c)" }} role="status">
           {gefiltert.length} Karte{gefiltert.length === 1 ? "" : "n"}
           {faelligAnzahl > 0 && <> · <strong style={{ color: GOLD }}>{faelligAnzahl} fällig</strong></>}
+          {deckHealth.leeches > 0 && <> · <span title="Oft geübt, aber Stabilität bleibt niedrig — gezielt neu formulieren/aufteilen." style={{ color: "#b5675f" }}>🩺 {deckHealth.leeches} Problemkarten</span></>}
+          {deckHealth.ohneTags > 0 && <> · <span style={{ opacity: 0.7 }}>{deckHealth.ohneTags} ohne Tag</span></>}
         </span>
         <button className="ghost" onClick={exportCsv} title="Aktuelle Auswahl als CSV exportieren">⬇ CSV</button>
         <button className="ghost" onClick={exportAnki} disabled={!gefiltert.length} title="Aktuelle Auswahl als Anki-TXT exportieren (Round-Trip zum Import)" aria-label="Als Anki-TXT exportieren">⬇ Anki</button>

@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 231 / 500** (37 Wellen, alle committet + gepusht, jede tsc/oxlint/vitest grün)
+**Erledigt: 236 / 500** (37 Wellen, alle committet + gepusht, jede tsc/oxlint/vitest grün)
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -310,3 +310,7 @@ Neben den Rechenfunktionen (W8) waren Mutatoren/Quiz/Statistik ungetestet.
 - [x] Kondensator-Reihe/-Parallel, kapazitiver/induktiver Blindwiderstand
 - [x] Sternschaltung (Strangspannung), Wärmemenge, Blindleistung, Wirkungsgrad-Kette
 - [x] alle 18 Zusatz-Generatoren liefern prüfbare Lösungen (Tests grün)
+
+### Welle 38 — Deck-Analyse (Leech-Erkennung)
+- [x] `DeckAnalyse.ts` — leechKarten (oft geübt, aber instabil), tagAbdeckung, deckKennzahlen (+5 Tests)
+- [x] Deck-Gesundheit in der Karten-Tabelle: Problemkarten + ohne-Tag sichtbar
