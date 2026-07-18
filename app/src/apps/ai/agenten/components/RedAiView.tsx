@@ -5,7 +5,8 @@ import { dbStore } from "../../../../database/store";
 import { AGENTS, findAgent, gruppiereAgenten, type RedAgent } from "../data/agents";
 import { leseAgenten, mitAnpassung } from "../services/AgentConfigService";
 import { KlappGruppe } from "../../../../components/standard/KlappGruppe";
-import { baueSystemPrompt, chatMitAgent, istAbbruch, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
+import { baueSystemPrompt, chatMitAgent, istAbbruch, kiChatMitTools, kiErreichbar, kiModelle, ollamaEinzelAnfrage, type ChatMessage } from "../services/OllamaService";
+import { findeTool, toolsFuerProvider } from "../services/redTools";
 import { KiOfflineHinweis } from "./KiOfflineHinweis";
 import { BatchKartenGenerator } from "./BatchKartenGenerator";
 import { WissensQaPanel } from "../../wissensqa/WissensQaPanel";
@@ -14,6 +15,7 @@ import { WochenReport } from "./WochenReport";
 import { addFakt, delFakt, merkeEreignis, baueWochenZusammenfassung, speichereWochenZusammenfassung } from "../services/MemoryService";
 import { leseRedOs, neueNotiz, ros, offeneAufgaben } from "../../../brain/wissen/services/WissenService";
 import { ladeHerunter } from "../../../../utils/portabel";
+import { iso } from "../../../../utils/date";
 import { uebernimmAufgabe } from "../services/AutomationService";
 import { neuesTodo } from "../../../projects/fokus/services/FokusService";
 import { Markdown } from "../../../brain/wissen/components/Markdown";
@@ -476,6 +478,24 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
     try { localStorage.setItem("redAi.wissenKontext", n ? "1" : "0"); } catch { /* Speicher voll */ }
     return n;
   });
+  // 🛠 Function-Calling: RED darf Aktionen VORSCHLAGEN (Notiz/Termin/To-Do/Ausgabe).
+  // Ausgeführt wird nichts automatisch — jede Aktion braucht eine Bestätigung. Standard AUS.
+  const [handeln, setHandeln] = useState<boolean>(() => {
+    try { return localStorage.getItem("redAi.handeln") === "1"; } catch { return false; }
+  });
+  const handelnUmschalten = () => setHandeln((v) => {
+    const n = !v;
+    try { localStorage.setItem("redAi.handeln", n ? "1" : "0"); } catch { /* Speicher voll */ }
+    return n;
+  });
+  // Offene Aktions-Vorschläge (Bestätigungskarten).
+  const [toolVorschlaege, setToolVorschlaege] = useState<{ id: string; ico: string; text: string; mutator: (db: DB) => void }[]>([]);
+  const toolUebernehmen = (v: { id: string; text: string; mutator: (db: DB) => void }) => {
+    update(v.mutator);
+    setToolVorschlaege((prev) => prev.filter((x) => x.id !== v.id));
+    showToast(`✓ ${v.text}`);
+  };
+  const toolVerwerfen = (id: string) => setToolVorschlaege((prev) => prev.filter((x) => x.id !== id));
   const endeRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const erkennungRef = useRef<SpeechRec | null>(null);
@@ -576,6 +596,28 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
       } else {
         setLetzteQuellen([]);
       }
+      if (handeln && text && !gesendetesBild) {
+        // 🛠 Tool-Modus: KI schlägt Aktionen vor (nicht gestreamt). Nichts wird automatisch ausgeführt.
+        const snap = dbStore.getSnapshot();
+        const provider = (leseRedOs(snap).kiProvider ?? "ollama") as "ollama" | "openai" | "anthropic";
+        const sys = `${baueSystemPrompt(agent, snap, text)}${zusatz ? `\n\n--- RELEVANTES WISSEN ---\n${zusatz}` : ""}\n\n--- WERKZEUGE ---\nHeute ist ${iso(new Date())}. Du kannst Aktionen VORSCHLAGEN (Notiz/Termin/To-Do/Ausgabe anlegen) über die bereitgestellten Werkzeuge. Nutze sie NUR, wenn der Nutzer klar darum bittet — sonst antworte normal in Text. Termine als YYYY-MM-DD.`;
+        const msgs: ChatMessage[] = [{ role: "system", content: sys }, ...verlauf, { role: "user", content: text }];
+        const { text: antwort, toolCalls } = await kiChatMitTools(snap, msgs, toolsFuerProvider(provider), controller.signal);
+        setOffline(false);
+        const plaene = toolCalls.map((tc) => {
+          const def = findeTool(tc.name); const plan = def?.plane(tc.args);
+          return plan && plan.ok && plan.mutator ? { id: `${tc.name}:${tc.id || Math.round((tc.name.length + antwort.length))}:${plan.zusammenfassung.length}`, ico: def!.ico, text: plan.zusammenfassung, mutator: plan.mutator } : null;
+        }).filter(Boolean) as typeof toolVorschlaege;
+        const antwortText = antwort || (plaene.length ? `Ich schlage ${plaene.length} Aktion${plaene.length === 1 ? "" : "en"} vor — bitte unten bestätigen.` : "Dazu habe ich keine passende Aktion gefunden.");
+        if (plaene.length) setToolVorschlaege((prev) => [...prev, ...plaene]);
+        update((d: DB) => {
+          const r = ros(d);
+          let c = r.chats.find((x) => x.agentId === agent.id);
+          if (!c) { c = { agentId: agent.id, nachrichten: [] }; r.chats = [...r.chats, c]; }
+          c.nachrichten = [...c.nachrichten, { rolle: "agent", text: antwortText, zeit: new Date().toISOString() }];
+          merkeEreignis(`Handeln-Chat mit ${agent.name}: ${text.slice(0, 60)}`, "agenten")(d);
+        });
+      } else {
       const { text: antwort, echteKi } = await chatMitAgent(dbStore.getSnapshot(), agent, verlauf, text, (bisher) => { letzterStream = bisher; setLaufend(bisher); }, gesendetesBild ? [gesendetesBild] : undefined, controller.signal, zusatz);
       setOffline(!echteKi); // 500er #380: einheitlicher Hinweis, wenn im Vorlagen-Modus geantwortet wurde
       update((d: DB) => {
@@ -586,6 +628,7 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
         c.nachrichten = [...c.nachrichten, { rolle: "agent", text: antwort, zeit: new Date().toISOString() }];
         merkeEreignis(`Chat mit ${agent.name}${echteKi ? "" : " (Vorlagen-Modus)"}: ${text.slice(0, 60)}`, "agenten")(d);
       });
+      }
     } catch (e) {
       // ⏹ 500er #392: bewusster Nutzer-Abbruch — kein Fehler. Bereits gestreamten Teil behalten,
       // sonst die Frage zurücklegen, damit man neu senden kann.
@@ -842,6 +885,12 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           title="Passende Notizen aus deinem Wissen (BM25 + verbundene [[Notizen]]) als Kontext an die KI mitgeben. Nur nicht-private Notizen.">
           🔗 Mein Wissen einbeziehen
         </button>
+        {/* 🛠 Handeln-Umschalter: RED darf Aktionen VORSCHLAGEN (mit Bestätigung). */}
+        <button className={`wow-chip${handeln ? " active" : ""}`} onClick={handelnUmschalten}
+          aria-pressed={handeln} data-e2e="handeln"
+          title="RED darf Notizen/Termine/To-Dos/Ausgaben ANLEGEN — aber erst nach deiner Bestätigung. Nichts wird automatisch ausgeführt.">
+          🛠 RED darf handeln
+        </button>
         {wissenKontext && letzteQuellen.length > 0 && (
           <span style={{ fontSize: 11, opacity: 0.6, display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap" }} role="status">
             📎 {letzteQuellen.length} {letzteQuellen.length === 1 ? "Notiz" : "Notizen"} genutzt:
@@ -851,6 +900,19 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           </span>
         )}
       </div>
+      {/* 🛠 Aktions-Vorschläge (Function-Calling) — Ausführung NUR nach Bestätigung. */}
+      {toolVorschlaege.length > 0 && (
+        <div data-e2e="tool-vorschlaege" style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
+          {toolVorschlaege.map((v) => (
+            <div key={v.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(201,167,106,0.4)", background: "rgba(201,167,106,0.08)", flexWrap: "wrap" }}>
+              <span style={{ fontSize: 18 }}>{v.ico}</span>
+              <span style={{ flex: 1, fontSize: 13, minWidth: 160 }}>RED möchte: <b>{v.text}</b></span>
+              <button className="wow-btn primary" data-e2e="tool-ok" onClick={() => toolUebernehmen(v)}>✓ Übernehmen</button>
+              <button className="wow-btn" onClick={() => toolVerwerfen(v.id)}>Verwerfen</button>
+            </div>
+          ))}
+        </div>
+      )}
       {/* ❌→🔁 500er #393: sichtbarer Fehler + 1-Klick-Retry */}
       {sendeFehler && (
         <div data-e2e="sende-fehler" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(248,113,113,0.45)", background: "rgba(248,113,113,0.08)", fontSize: 12.5 }}>
