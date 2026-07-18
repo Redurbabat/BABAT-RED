@@ -53,7 +53,8 @@ function spracheVon(name: string): string {
 }
 
 /** kleiner, schneller Inhalts-Hash (djb2) für Duplikat-Erkennung. */
-function hash(text: string): string {
+/** djb2-Hash (für Duplikat-Erkennung) — exportiert für Tests, verhaltensneutral. */
+export function hash(text: string): string {
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
@@ -86,7 +87,9 @@ function sammle(re: RegExp, text: string, gruppen: number[]): string[] {
   return out;
 }
 
-function analysiereDatei(pfad: string, text: string): DateiIndex {
+/** Datei heuristisch analysieren (Regex): Exporte/Importe/Funktionen/Klassen.
+ * Exportiert für Tests, verhaltensneutral. */
+export function analysiereDatei(pfad: string, text: string): DateiIndex {
   const sprache = spracheVon(pfad);
   const jsLike = /TypeScript|JavaScript/.test(sprache);
   const py = sprache === "Python";

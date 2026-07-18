@@ -190,9 +190,26 @@ Löschung ohne Nutzer-Freigabe → Aufräum-PR nach Auswahl).
 
 **Verifikation Welle 16:** tsc 0 · oxlint 0 Fehler · vitest **550/550** grün (+4).
 
+### Welle 17 — Test-Abdeckung riskanter, ungetesteter Logik (Audit R2 Test-Gaps) ✅
+- [x] 65. **`analysiereDatei` + `hash`** (Code-Parser, exportiert): TS-Exporte/Importe/Funktionen/Klassen, Python def/import, Hash-Determinismus.
+- [x] 66. **`legeFaelligeAufgabenAn`** (der in W10 gefixte Scheduler): fällig→offene Aufgabe, nicht-fällig→nichts, Not-Aus stoppt. Nagelt die lokale/driftfreie Fälligkeit fest.
+- [x] 67. **`ConductorService.tick`** (1×/Tag-Autonomie-Scheduler): frischer Tick setzt letzterTag+1 Tick, zweiter am selben Tag = No-op, erzwinge läuft trotzdem, ausBoot+autoStart:false = No-op.
+- [x] 68. Vitest (+10): analysiereDatei/hash (3), legeFaellige (3), Conductor.tick (4). diff.ts-Test-Gap war schon in W14 gedeckt.
+
+**Verifikation Welle 17:** tsc 0 · oxlint 0 Fehler · vitest **560/560** grün (+10).
+
 ## Audit-Backlog Runde 2: Stand
-8 von 9 CONFIRMED umgesetzt (Wellen 14–16); 1 (RedPdfTools) liegt außerhalb des Reviers.
-Zusätzliche Test-Gap-Funde aus R2 (ConductorService.tick u. a.) folgen in weiteren Test-Wellen.
+Alle **9 CONFIRMED** umgesetzt (Wellen 14–16, 1 out-of-revier) + alle Test-Gap-Funde
+gedeckt (Welle 17). Beide Audit-Runden vollständig abgearbeitet.
+
+---
+
+## Gesamt-Stand
+**17 Wellen**, 68 dokumentierte Verbesserungspunkte, **560 Vitest-Tests** (Start: 465),
+alles auf `team/maschinenraum-ai` gepusht, je Welle tsc 0 · oxlint 0 Fehler · vitest grün.
+- **W1–6:** Echtes JSON-Schema-Function-Calling (Kern + agentische Schleife + Lese/Schreib-Tools + kernel-Anbindung + Doku + Validierung).
+- **W7–13:** Alle 17 adversarial-verifizierten Funde aus Audit-Runde 1 (Sicherheit/RED MAX/Loop/Tools/Chat/Robustheit/Nebenläufigkeit).
+- **W14–17:** Alle Funde aus Audit-Runde 2 (RED-Code-Korruption/OOM, Perf/I-O, Robustheit, Test-Abdeckung).
 
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
