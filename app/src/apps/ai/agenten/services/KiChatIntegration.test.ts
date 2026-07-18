@@ -22,6 +22,18 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+type OpsLog = NonNullable<NonNullable<ReturnType<typeof dbStore.getSnapshot>["redOs"]>["ops"]>["log"];
+/** Ops-Logging läuft fire-and-forget (dynamischer Import im finally). Statt eines festen
+ * Sleeps (unter paralleler Last flaky) pollen wir, bis der Trace da ist — deterministisch. */
+async function warteAufOps(pruef: (log: OpsLog) => boolean, timeoutMs = 3000): Promise<void> {
+  const start = Date.now();
+  for (;;) {
+    if (pruef(dbStore.getSnapshot().redOs?.ops?.log ?? [])) return;
+    if (Date.now() - start > timeoutMs) return; // Timeout → die folgende Assertion schlägt fehl (aussagekräftiger als hier zu werfen)
+    await new Promise((r) => setTimeout(r, 10));
+  }
+}
+
 describe("kiChat (Integration, gemockter fetch)", () => {
   it("returns the model text on success and records real token usage in the ops log", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(ollamaAntwort("Silav!")));
@@ -31,8 +43,8 @@ describe("kiChat (Integration, gemockter fetch)", () => {
     const text = await kiChat(db, [{ role: "user", content: "Hallo" }]);
     expect(text).toBe("Silav!");
 
-    // Ops-Trace läuft über einen dynamischen Import im finally — kurz nachgeben.
-    await new Promise((r) => setTimeout(r, 50));
+    // Ops-Trace läuft über einen dynamischen Import im finally — bis er da ist pollen.
+    await warteAufOps((l) => l.length > vorher);
     const log = dbStore.getSnapshot().redOs?.ops?.log ?? [];
     expect(log.length).toBeGreaterThan(vorher);
     expect(log[0].ok).toBe(true);
@@ -81,7 +93,11 @@ describe("kiChat (Integration, gemockter fetch)", () => {
     expect(a).toBe("A");
     expect(b).toBe("B");
 
-    await new Promise((r) => setTimeout(r, 40));
+    const beide = (l: OpsLog) => {
+      const neu = l.slice(0, l.length - vorher).map((e) => `${e.tokensIn}/${e.tokensOut}`);
+      return neu.includes("100/10") && neu.includes("5/2");
+    };
+    await warteAufOps(beide);
     const log = dbStore.getSnapshot().redOs?.ops?.log ?? [];
     const neu = log.slice(0, log.length - vorher).map((e) => `${e.tokensIn}/${e.tokensOut}`);
     expect(neu).toContain("100/10");
@@ -143,7 +159,7 @@ describe("kiChat (Integration, gemockter fetch)", () => {
     const vorher = db.redOs?.ops?.log?.length ?? 0;
 
     await expect(kiChat(db, [{ role: "user", content: "Hallo" }])).rejects.toThrow();
-    await new Promise((r) => setTimeout(r, 50));
+    await warteAufOps((l) => l.length > vorher);
     const log = dbStore.getSnapshot().redOs?.ops?.log ?? [];
     expect(log.length).toBeGreaterThan(vorher);
     expect(log[0].ok).toBe(false);
@@ -154,8 +170,9 @@ describe("kiChat (Integration, gemockter fetch)", () => {
   it("records the failure reason (fehlerArt) for a network error", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
     const db = dbStore.getSnapshot();
+    const vorher = db.redOs?.ops?.log?.length ?? 0;
     await kiChat(db, [{ role: "user", content: "Hallo" }]).catch(() => {});
-    await new Promise((r) => setTimeout(r, 50));
+    await warteAufOps((l) => l.length > vorher && l[0]?.fehlerArt === "netzwerk");
     expect((dbStore.getSnapshot().redOs?.ops?.log ?? [])[0]?.fehlerArt).toBe("netzwerk");
   }, 15000);
 });

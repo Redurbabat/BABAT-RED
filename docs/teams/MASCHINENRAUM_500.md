@@ -241,8 +241,14 @@ Fußabdruck in der großen, geteilten Chat-View (1 Import + 1 JSX-Zeile).
 
 **Verifikation Welle 22:** tsc 0 · oxlint 0 Fehler · vitest **574/574** grün (+7).
 
+### Welle 23 — Test-Robustheit: Ops-Log-Flake beseitigt ✅
+- [x] 84. In W20 einen echten Flake beobachtet (timing-abhängige Ops-Log-Assertions unter paralleler Volllast). Ops-Logging ist fire-and-forget (dynamischer Import im finally) — die 5 Prüfungen nutzten einen fixen `sleep(40/50ms)`. Neu: Helfer `warteAufOps(pruef)` **pollt**, bis der Trace da ist (Timeout 3 s), deterministisch statt zeitkritisch.
+- [x] 85. Verifiziert: KiChatIntegration 3× isoliert + volle Suite 2× je 574 grün, kein Flake mehr.
+
+**Verifikation Welle 23:** tsc 0 · oxlint 0 Fehler · vitest **574/574** grün (stabil).
+
 ## Gesamt-Stand
-**22 Wellen**, 83 dokumentierte Verbesserungspunkte, **574 Vitest-Tests** (Start: 465),
+**23 Wellen**, 85 dokumentierte Verbesserungspunkte, **574 Vitest-Tests** (Start: 465),
 alles auf `team/maschinenraum-ai` gepusht, je Welle tsc 0 · oxlint 0 Fehler · vitest grün.
 - **W1–6:** Echtes JSON-Schema-Function-Calling (Kern + agentische Schleife + Lese/Schreib-Tools + kernel-Anbindung + Doku + Validierung).
 - **W7–13:** Alle 17 adversarial-verifizierten Funde aus Audit-Runde 1 (Sicherheit/RED MAX/Loop/Tools/Chat/Robustheit/Nebenläufigkeit).
