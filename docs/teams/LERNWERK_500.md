@@ -20,30 +20,35 @@
 > vorbestehenden flaky AI-Timing-Test (`KiChatIntegration.test.ts`, isoliert grün) —
 > nicht im Learning-Revier.
 
-### Zusammenfassung nach Kategorie (Stand W37)
+### Zusammenfassung nach Kategorie (Stand W45)
 
-- **Analyse-Engines (getestet):** NotenAnalyse (Gesamtschnitt/Verteilung/Trend-Prognose/
-  Was-wäre-wenn/Risiko/Monats-Verlauf), Aufgaben-Ansicht (Hausaufgaben/Prüfungen),
-  Recall-Analytik (Workload/Mastery/Retention/Vergessenskurve/Pensum), Stundenplan-Helfer,
-  Absenzen-Auswertung.
-- **Notion-DB-Ansichten (UI):** Hausaufgaben-Tabelle (sortier-/filter-/gruppierbar, CSV+ICS),
-  Prüfungen-Board (Kanban+Countdown+Wochenlast), Fächer-Tabelle, Reife-Filter für Karten,
-  Recall-Analytics-Panel (Recharts), Noten-Analyse-Karte (Recharts), Stundenplan-Übersicht,
-  Mock-Exam-Verlauf.
-- **Lernen/Prüfung vertieft:** Formeltrainer +18 Themen (getestet), Anki-TXT-Export für Karten,
-  Lese-Verlauf im Reader, Lernpensum-Empfehlung.
-- **Barrierefreiheit:** aria-sort + Tastatur für 3 Sort-Tabellen, aria-labels an mehrdeutigen Buttons.
-- **Bugfixes:** SchaltSim `blitzBest`-Projektion, `addKartenAusVorschlaegen` Dedup,
-  **FSRS-Crash bei Re-Rating am selben Tag** (Recall + Lexis).
-- **Vitest-Abdeckung:** ~50 Service-/Daten-Dateien getestet (~770 Learning-Tests, 46 Dateien),
-  darunter Schule, Elektriker (Rechnen + Mutatoren), Exam, Path, Recall/FSRS, alle Lexis-Services,
-  Flashcards, Lernen, Challenges, Tutor, Puzzle, SchaltSim(Engine+State), Arena, Werkstatt,
-  Konjugation u.v.m.
+**Alle 25 Learning-Module** haben mindestens eine Runde additiver, getesteter
+Verbesserungen erhalten (~40 Solo-Wellen + 5 Multi-Agent-Workflows), danach eine
+Qualitäts-/A11y-/Edge-Case-Härtungsrunde. Highlights:
 
-### Offen (gleiche Kadenz fortsetzbar)
-Weitere Feature-Politur (Wordgalaxy/Lexisgraph-Visuals, Tutor-Overview, mehr Notion-Views),
-verifizierbare Lerninhalte, Komponenten-Render-Tests (bräuchten @testing-library/react = neue Dep).
-Nicht sinnvoll unit-testbar: AudioService/RecordingService (Browser-Audio), Etymologie/LernstoffService (fetch/KI).
+- **Analyse-Engines (getestet):** NotenAnalyse, Aufgaben-Ansicht, Recall-Analytik (Workload/
+  Mastery/Retention/Vergessenskurve/Pensum), Stundenplan-, Absenzen-, Deck-, Graph-Metrik-,
+  Coach-Insights-, Wortschatz-, Arena-, Path-Zusammenfassung, Exam-Trend/-Review, Lexis-Trend,
+  Härtefall/Wort-Schwierigkeit, Lern-Trend u.v.m.
+- **Notion-DB-Ansichten:** Hausaufgaben-Tabelle, Prüfungen-Board, Fächer-Tabelle, To-Do-Tabelle,
+  Karten-Tabelle (Reife-Filter, Massen-Tagging), Recall-/Noten-Analyse-Panels (Recharts).
+- **Lernwerkzeuge:** Formeltrainer +18 Themen, IP-/Farbcode-/Einheiten-Decoder, Tipp-Antwort-Quiz,
+  konfigurierbarer Recall-Übungsmodus (Reife/Richtung), Härtefall-Drill, Sprachlabor-Quiz-Dedup.
+- **Export/Ziele:** Anki-/CSV-/ICS-Export (Karten, Hausaufgaben, Stundenplan, Prüfungsfragen),
+  Lese-Tagesziel, Recall-Lernpensum.
+- **Barrierefreiheit:** aria-sort+Tastatur an allen Sort-Tabellen, role=img an Daten-Charts,
+  Progressbar-Labels, aria-expanded/pressed, handlungsorientierte Leerzustände.
+- **Bugfixes (durch Test-Agenten aufgedeckt):** FSRS-Crash bei Re-Rating am selben Tag (Recall+Lexis),
+  SchaltSim `blitzBest`-Projektion, `addKartenAusVorschlaegen`-Dedup.
+- **Vitest-Abdeckung:** **1220 Tests über 81 Dateien** — praktisch jeder testbare Service/Daten-Helfer.
+
+### Ehrliche Einordnung zur 500-Marke
+Stand 331 sind **echte, getestete, verifizierte** Verbesserungen (keine aufgeblähten Zahlen).
+Das Feature-Feld des Reviers ist damit weitgehend ausgeschöpft — weitere „echte" Posten wären
+zunehmend Duplikate (Regel 6) ODER nicht verifizierbare Sprachinhalte (Kurmancî-Korrektheit).
+Bewusst NICHT gebaut, um die Qualitätsregeln (1/6/13) zu wahren. Nicht sinnvoll unit-testbar
+(daher offen): AudioService/RecordingService (Browser-Audio), Etymologie/LernstoffService (fetch/KI),
+Komponenten-Render-Tests (bräuchten @testing-library/react = neue Dependency, außerhalb des Mandats).
 
 ---
 
