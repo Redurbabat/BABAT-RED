@@ -7,6 +7,7 @@ import { ladeCsvHerunter, ladeHerunter } from "../../../../utils/portabel";
 import type { KartenReifeStatus } from "../services/FlashcardsService";
 import { KARTEN_STATUS_META as STATUS_META, kartenFaellig, kartenStatus, reifeTage } from "../services/FlashcardsService";
 import { deckKennzahlen } from "../services/DeckAnalyse";
+import { MassenTagLeiste } from "./MassenTagLeiste";
 
 /* ============================================================
  * 📋 Karten-Tabelle (Notion-artige Datenbank-Ansicht):
@@ -303,6 +304,9 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
         <button className="ghost" onClick={exportCsv} title="Aktuelle Auswahl als CSV exportieren">⬇ CSV</button>
         <button className="ghost" onClick={exportAnki} disabled={!gefiltert.length} title="Aktuelle Auswahl als Anki-TXT exportieren (Round-Trip zum Import)" aria-label="Als Anki-TXT exportieren">⬇ Anki</button>
       </div>
+
+      {/* 🏷 Massen-Tagging auf der gefilterten Menge (additiv, Notion „Edit property") */}
+      <MassenTagLeiste karten={gefiltert.map((z) => z.karte)} />
 
       {/* Tabelle */}
       <div className="panel" style={{ padding: 0, overflowX: "auto" }}>

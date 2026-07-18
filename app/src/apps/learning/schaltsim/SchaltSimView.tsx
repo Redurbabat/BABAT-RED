@@ -8,6 +8,7 @@ import { SchaltungDetail } from "./components/SchaltungDetail";
 import { SchaltEditor } from "./components/SchaltEditor";
 import { FehlersucheView } from "./components/FehlersucheView";
 import { ZeichenTrainer } from "./components/ZeichenTrainer";
+import { PruefungsPanel } from "./components/PruefungsPanel";
 
 /* ============================================================
  * ⚡ RED Schalt-Sim (Team VOLT) — Elektro-Schaltungssimulator.
@@ -16,7 +17,7 @@ import { ZeichenTrainer } from "./components/ZeichenTrainer";
  * View-interner Router (Muster ElektrikerView) — EIN Tab `schaltsim`.
  * ============================================================ */
 
-type Mode = "liste" | "detail" | "editor" | "fehlersuche" | "zeichen";
+type Mode = "liste" | "detail" | "editor" | "fehlersuche" | "zeichen" | "auswertung";
 
 const GRUPPEN: { id: SchaltungDef["gruppe"]; titel: string }[] = [
   { id: "basis", titel: "💡 Basis — Lichtschaltungen & Schutz" },
@@ -74,6 +75,17 @@ export function SchaltSimView({ showToast }: { showToast: (msg: string) => void 
       </div>
     );
   }
+  if (mode === "auswertung") {
+    return (
+      <div className="wow-view">
+        <AuroraBackground accent="#fbbf24" />
+        <PruefungsPanel
+          onZurueck={() => setMode("liste")}
+          onOeffnen={(id) => { setAktivId(id); setMode("detail"); }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="wow-view">
@@ -84,6 +96,7 @@ export function SchaltSimView({ showToast }: { showToast: (msg: string) => void 
       </div>
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
+        <button onClick={() => setMode("auswertung")} data-e2e="sim-auswertung">📊 Fortschritt & Prüfungsreife</button>
         <button onClick={() => setMode("editor")} data-e2e="sim-editor">🛠️ Editor — eigene Schaltung bauen</button>
         <button onClick={() => setMode("fehlersuche")} data-e2e="sim-fehlersuche">🔧 Fehlersuche-Modus</button>
         <button onClick={() => setMode("zeichen")} data-e2e="sim-zeichen">🔤 Schaltzeichen & Aderfarben</button>

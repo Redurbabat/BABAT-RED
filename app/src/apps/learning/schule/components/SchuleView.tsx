@@ -32,6 +32,7 @@ import { HausaufgabenTabelle } from "./HausaufgabenTabelle";
 import { PruefungenBoard } from "./PruefungenBoard";
 import { NotenAnalyseKarte } from "./NotenAnalyseKarte";
 import { StundenplanUebersicht } from "./StundenplanUebersicht";
+import { StundenplanExportLeiste } from "./StundenplanExportLeiste";
 import { AbsenzenPanel } from "./AbsenzenPanel";
 import { FaecherTabelle } from "./FaecherTabelle";
 import { TodoTabelle } from "./TodoTabelle";
@@ -439,6 +440,7 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
       </div>
 
       <StundenplanUebersicht />
+      <StundenplanExportLeiste />
 
       {TAGE.map((t, ti) => {
         const einträge = db.stundenplan.filter((s) => s.tag === ti).sort((a, b) => a.stunde - b.stunde);

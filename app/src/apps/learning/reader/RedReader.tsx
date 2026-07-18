@@ -14,6 +14,8 @@ import { leseLexis } from "../lexis/services/LexisService";
 import { verbucheLesung } from "../lexisgraph/services/LexisGraphService";
 import { verbucheGelesen, gelesenDieseWoche, leseGesamt, besteLeseWoche, leseVerlauf } from "./services/LeseStatService";
 import { textStatistik, leseStreakWochen } from "./services/LeseAnalyse";
+import { verbucheTagesWoerter, gelesenHeute } from "./services/LeseZiel";
+import { LeseTagesziel } from "./components/LeseTagesziel";
 import { leseZeit } from "../../brain/zweitgehirn/services/HybridSucheService";
 
 /* ============================================================
@@ -178,7 +180,8 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
                 const titel = "Lesetext: " + (text.trim().split("\n")[0] ?? "").slice(0, 40);
                 update(verbucheLesung(titel, richtung === "ku" ? "kurmanci" : "de"));
                 verbucheGelesen(text); // 500er #137: Wörter dieser Woche mitzählen (geräte-lokal)
-                showToast(`🕸 Verbucht · 📊 ${gelesenDieseWoche()} Wörter diese Woche`);
+                verbucheTagesWoerter(text); // 🎯 Tagesziel: Wörter auch dem heutigen Tag zubuchen
+                showToast(`🕸 Verbucht · 📊 ${gelesenDieseWoche()} Wörter diese Woche · 🎯 ${gelesenHeute()} heute`);
               }}>🕸 Gelesen</button>
           )}
           {/* 500er #133: absatzweise vorlesen (Sprache folgt der Richtung) */}
@@ -206,6 +209,9 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
           )}
           {text && <button className="wow-btn" onClick={() => { speichereText(""); setAktivWort(null); stummSchalten(); setLiest(false); }}>✖ Text leeren</button>}
         </ModulKopf>
+
+        {/* 🎯 Lese-Tagesziel: heutiger Fortschritt gegen ein geräte-lokales Ziel */}
+        {(text || gelesenHeute() > 0) && <LeseTagesziel />}
 
         {leseGesamt() > 0 && (() => {
           const beste = besteLeseWoche();

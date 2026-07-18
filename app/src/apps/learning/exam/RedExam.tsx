@@ -15,6 +15,7 @@ import {
 } from "./ExamService";
 import { examVerlaufFuer, examProzent, examTrend, examBestwert } from "./ExamAnalyse";
 import { schwaechsteFragen, skillVerteilung, haeufigeLuecken, wiederholungsBlueprint } from "./ExamReview";
+import { ExamExportButtons } from "./ExamExportButtons";
 
 export function RedExam({
   showToast,
@@ -168,6 +169,8 @@ export function RedExam({
           <div style={{ fontSize: 12, opacity: 0.7 }}>bewertet</div>
         </div>
       </div>
+
+      {!started && <ExamExportButtons blueprint={blueprint} showToast={showToast} />}
 
       {!started && examVerlauf.length > 0 && (
         <div className="wow-card" style={{ padding: 14, marginBottom: 14 }}>
