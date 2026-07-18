@@ -104,3 +104,16 @@ describe("mischeSchwierigkeit — kurze Listen unveraendert", () => {
     expect(sortiert(erg)).toEqual(["a", "b", "c"]);
   });
 });
+
+describe("mischeSchwierigkeit — nur neue (ungeuebte) Karten", () => {
+  it("bleibt eine gueltige Permutation, wenn keine Karte 'schwach' ist", () => {
+    // Keine Karte ist geuebt → schwach-Sicht hat keinen Vorrang, darf aber
+    // weder Karten verlieren noch doppeln.
+    const neu = [karte("a"), karte("b"), karte("c"), karte("d")];
+    const erg = mischeSchwierigkeit(neu, 5);
+    expect(erg).toHaveLength(4);
+    expect(sortiert(erg)).toEqual(["a", "b", "c", "d"]);
+    expect(new Set(ids(erg)).size).toBe(4);
+    expect(erg[0].id).toBe("a"); // Muster startet mit 'f' → erste faellige Karte
+  });
+});

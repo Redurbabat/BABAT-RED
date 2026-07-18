@@ -170,4 +170,41 @@ describe("notenSpanne", () => {
   it("ohne Noten → null", () => {
     expect(notenSpanne(fach("A", []))).toBeNull();
   });
+  it("ausschließlich dispensierte Noten → null", () => {
+    expect(notenSpanne(fach("A", [note(3, 1, { dispensiert: true })]))).toBeNull();
+  });
+});
+
+describe("Edge-Cases (Härtung)", () => {
+  it("notenVerteilung klemmt Werte außerhalb 1…6 in die Randeimer", () => {
+    // 0.5 → Math.floor 0 → geklemmt auf 1; 7 → geklemmt auf 6 (6 inklusiv).
+    const v = notenVerteilung([fach("A", [note(0.5), note(7)])]);
+    expect(v[1]).toBe(1);
+    expect(v[6]).toBe(1);
+    expect(v[2] + v[3] + v[4] + v[5]).toBe(0);
+  });
+  it("prognoseNaechste klemmt einen fallenden Trend nach unten auf 1", () => {
+    const f = fach("A", [
+      note(3, 1, { datum: "2026-01-01" }),
+      note(2, 1, { datum: "2026-02-01" }),
+      note(1, 1, { datum: "2026-03-01" }),
+    ]);
+    expect(prognoseNaechste(f)).toBeGreaterThanOrEqual(1);
+  });
+  it("bestandenQuote / risikoFaecher / ungenuegendAnzahl respektieren eine eigene Grenze", () => {
+    const faecher = [fach("A", [note(4.5)]), fach("B", [note(5.5)])];
+    expect(bestandenQuote(faecher, 5)).toBe(50);                       // nur B ≥ 5
+    expect(risikoFaecher(faecher, 5).map((f) => f.name)).toEqual(["A"]);
+    expect(ungenuegendAnzahl(fach("C", [note(4.5), note(5.5)]), 5)).toBe(1); // nur 4.5 < 5
+  });
+  it("szenario: leeres Fach ergibt die hypothetische Note; Gewicht 0 auf leerem Fach → 0", () => {
+    expect(szenario(fach("A", []), 5, 2)).toBe(5);
+    expect(szenario(fach("A", []), 5, 0)).toBe(0);
+  });
+  it("notenProTyp lässt dispensierte Noten unberücksichtigt", () => {
+    const f = fach("A", [note(6, 1, { typ: "Prüfung" }), note(2, 1, { typ: "Prüfung", dispensiert: true })]);
+    const pr = notenProTyp(f).find((x) => x.typ === "Prüfung")!;
+    expect(pr.anzahl).toBe(1);
+    expect(pr.schnitt).toBe(6);
+  });
 });

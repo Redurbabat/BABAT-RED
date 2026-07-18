@@ -65,6 +65,10 @@ describe("konvertiere — ungültige Eingaben", () => {
   it("NaN-Wert → null", () => {
     expect(konvertiere("strom", NaN, "A", "mA")).toBeNull();
   });
+  it("nicht-endlicher Wert (Infinity) → null", () => {
+    expect(konvertiere("strom", Infinity, "A", "mA")).toBeNull();
+    expect(konvertiere("strom", -Infinity, "A", "mA")).toBeNull();
+  });
   it("gleiche Einheit ergibt den Wert selbst", () => {
     expect(konvertiere("strom", 42, "A", "A")).toBeCloseTo(42, 9);
   });
@@ -115,10 +119,17 @@ describe("naechsterQuerschnitt", () => {
     expect(r.aufrunden).toBe(300);
     expect(r.ueberMax).toBe(true);
   });
+  it("exakt der größte Normwert (300 mm²) ist Norm, nicht ueberMax", () => {
+    const r = naechsterQuerschnitt(300)!;
+    expect(r.aufrunden).toBe(300);
+    expect(r.istNorm).toBe(true);
+    expect(r.ueberMax).toBe(false);
+  });
   it("nicht-positive/ungültige Werte → null", () => {
     expect(naechsterQuerschnitt(0)).toBeNull();
     expect(naechsterQuerschnitt(-2)).toBeNull();
     expect(naechsterQuerschnitt(NaN)).toBeNull();
+    expect(naechsterQuerschnitt(Infinity)).toBeNull();
   });
 });
 

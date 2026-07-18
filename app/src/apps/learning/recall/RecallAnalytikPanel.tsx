@@ -34,6 +34,12 @@ export function RecallAnalytikPanel({ karten, fachName }: { karten: Flashcard[];
 
   const workloadMax = Math.max(1, ...workload.map((w) => w.faellig));
 
+  // A11y: die recharts-SVGs haben ohne Text-Alternative keinen Sinn für
+  // Screenreader — knappe, aber datenvollständige Beschriftung (Muster: Daten-
+  // grafiken als role="img" mit aria-label, wie im übrigen RED OS).
+  const workloadLabel = `Balkendiagramm — fällige Karten je Tag: ${workload.map((w) => `${w.tag} ${w.faellig}`).join(", ")}`;
+  const masteryLabel = `Balkendiagramm — Reifegrad der Karten: ${mastery.map((m) => `${m.label} ${m.anzahl}`).join(", ")}`;
+
   return (
     <div className="wow-card" style={{ padding: 16, marginTop: 16, display: "flex", flexDirection: "column", gap: 18 }} data-e2e="recall-analytik">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, flexWrap: "wrap" }}>
@@ -70,7 +76,7 @@ export function RecallAnalytikPanel({ karten, fachName }: { karten: Flashcard[];
       {/* Workload-Vorschau */}
       <div>
         <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>Fällige Karten — nächste 7 Tage</div>
-        <div style={{ width: "100%", height: 150 }}>
+        <div style={{ width: "100%", height: 150 }} role="img" aria-label={workloadLabel}>
           <ResponsiveContainer>
             <BarChart data={workload} margin={{ top: 6, right: 8, bottom: 0, left: -22 }}>
               <CartesianGrid {...chartGitter} />
@@ -90,7 +96,7 @@ export function RecallAnalytikPanel({ karten, fachName }: { karten: Flashcard[];
       {/* Mastery-Verteilung */}
       <div>
         <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>Reifegrad deiner Karten</div>
-        <div style={{ width: "100%", height: 150 }}>
+        <div style={{ width: "100%", height: 150 }} role="img" aria-label={masteryLabel}>
           <ResponsiveContainer>
             <BarChart data={mastery} margin={{ top: 6, right: 8, bottom: 0, left: -22 }}>
               <CartesianGrid {...chartGitter} />

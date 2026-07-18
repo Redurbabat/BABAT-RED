@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, KeyboardEvent } from "react";
 import { Fragment, useMemo, useState } from "react";
 import type { LexisWort } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
@@ -146,6 +146,12 @@ export function VokabelTabelle({ sprache, onWortOeffnen }: {
     else { setSortFeld(feld); setSortRichtung(feld === "reife" ? "desc" : "asc"); }
   };
   const pfeil = (feld: SortFeld) => (feld === sortFeld ? (sortRichtung === "asc" ? " ▲" : " ▼") : "");
+  // A11y: sortierbare Spaltenköpfe als columnheader mit aria-sort + Tastatur.
+  const ariaSort = (feld: SortFeld): "ascending" | "descending" | "none" =>
+    feld === sortFeld ? (sortRichtung === "asc" ? "ascending" : "descending") : "none";
+  const kopfTaste = (feld: SortFeld) => (e: KeyboardEvent<HTMLTableCellElement>) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortieren(feld); }
+  };
 
   const exportCsv = () => {
     ladeCsvHerunter(
@@ -245,12 +251,24 @@ export function VokabelTabelle({ sprache, onWortOeffnen }: {
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 620 }}>
           <thead>
             <tr style={{ borderBottom: "1px solid var(--border-c)" }}>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("wort")}>Wort{pfeil("wort")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("uebers")}>Übersetzung{pfeil("uebers")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("thema")}>Thema{pfeil("thema")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("niveau")}>Niveau{pfeil("niveau")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("art")}>Wortart{pfeil("art")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("reife")}>Status{pfeil("reife")}</th>
+              <th scope="col" style={kopfStil} aria-sort={ariaSort("wort")} tabIndex={0}
+                onClick={() => sortieren("wort")} onKeyDown={kopfTaste("wort")}
+                aria-label="Nach Wort sortieren">Wort{pfeil("wort")}</th>
+              <th scope="col" style={kopfStil} aria-sort={ariaSort("uebers")} tabIndex={0}
+                onClick={() => sortieren("uebers")} onKeyDown={kopfTaste("uebers")}
+                aria-label="Nach Übersetzung sortieren">Übersetzung{pfeil("uebers")}</th>
+              <th scope="col" style={kopfStil} aria-sort={ariaSort("thema")} tabIndex={0}
+                onClick={() => sortieren("thema")} onKeyDown={kopfTaste("thema")}
+                aria-label="Nach Thema sortieren">Thema{pfeil("thema")}</th>
+              <th scope="col" style={kopfStil} aria-sort={ariaSort("niveau")} tabIndex={0}
+                onClick={() => sortieren("niveau")} onKeyDown={kopfTaste("niveau")}
+                aria-label="Nach Niveau sortieren">Niveau{pfeil("niveau")}</th>
+              <th scope="col" style={kopfStil} aria-sort={ariaSort("art")} tabIndex={0}
+                onClick={() => sortieren("art")} onKeyDown={kopfTaste("art")}
+                aria-label="Nach Wortart sortieren">Wortart{pfeil("art")}</th>
+              <th scope="col" style={kopfStil} aria-sort={ariaSort("reife")} tabIndex={0}
+                onClick={() => sortieren("reife")} onKeyDown={kopfTaste("reife")}
+                aria-label="Nach Status sortieren">Status{pfeil("reife")}</th>
             </tr>
           </thead>
           <tbody>

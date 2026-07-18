@@ -50,3 +50,39 @@ describe("konjugiere — Robustheit", () => {
     }
   });
 });
+
+describe("konjugiere — Randfälle", () => {
+  it("leerer und reiner Whitespace-String → null (kein Wurf)", () => {
+    expect(konjugiere("")).toBeNull();
+    expect(konjugiere("   ")).toBeNull();
+    expect(() => konjugiere("")).not.toThrow();
+  });
+
+  it("unregelmäßiges hatin nutzt den Präsens-Override über ALLE sechs Formen", () => {
+    expect(konjugiere("hatin")!.praesens.map((p) => p.form))
+      .toEqual(["têm", "têyî", "tê", "tên", "tên", "tên"]);
+  });
+
+  it("Präfix-Verb vexwarin bildet ALLE sechs Präsensformen mit di- hinter dem Präfix", () => {
+    expect(konjugiere("vexwarin")!.praesens.map((p) => p.form))
+      .toEqual(["vedixwim", "vedixwî", "vedixwe", "vedixwin", "vedixwin", "vedixwin"]);
+  });
+
+  it("transitives Verb → Ergativ über ALLE sechs Obliquus-Pronomen, Form je „… Stamm“", () => {
+    const t = konjugiere("kirin")!; // vStamm „kir“
+    expect(t.praeteritum.map((p) => p.pronomen)).toEqual(ERGATIV_PRONOMEN);
+    expect(t.praeteritum.every((p) => p.form === "… kir")).toBe(true);
+  });
+
+  it("intransitives Verb mit Vokal-Stamm (man → ma) nimmt die Vokal-Endungen", () => {
+    // vStamm „ma“ endet auf Vokal → -m/-yî/–/-n
+    expect(konjugiere("man")!.praeteritum.map((p) => p.form))
+      .toEqual(["mam", "mayî", "ma", "man", "man", "man"]);
+  });
+
+  it("ist rein: zwei Aufrufe sind gleich und die Quell-Tabelle bleibt unberührt", () => {
+    const vorher = JSON.stringify(KONJUGATIONEN);
+    expect(konjugiere("dîtin")).toEqual(konjugiere("dîtin"));
+    expect(JSON.stringify(KONJUGATIONEN)).toBe(vorher);
+  });
+});

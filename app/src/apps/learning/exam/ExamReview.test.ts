@@ -34,6 +34,11 @@ describe("schwaechsteFragen", () => {
     const evs = { q1: ev(40), q2: ev(30), q3: ev(20) };
     expect(schwaechsteFragen(Q, evs, 70, 2).length).toBe(2);
   });
+  it("hält bei Punktgleichstand die Eingabereihenfolge (stabile Sortierung)", () => {
+    const evs = { q1: ev(30), q2: ev(30), q3: ev(90) };
+    const r = schwaechsteFragen(Q, evs);
+    expect(r.map((x) => x.frage.id)).toEqual(["q1", "q2"]);
+  });
 });
 
 describe("skillVerteilung", () => {
@@ -64,6 +69,11 @@ describe("haeufigeLuecken", () => {
   });
   it("leer bei keinen Luecken", () => {
     expect(haeufigeLuecken([ev(100)])).toEqual([]);
+  });
+  it("respektiert das Maximum und sortiert bei Gleichstand alphabetisch", () => {
+    const r = haeufigeLuecken([ev(0, ["c", "a", "b", "f", "e", "d", "h", "g"])], 3);
+    expect(r.length).toBe(3);
+    expect(r.map((x) => x.term)).toEqual(["a", "b", "c"]);
   });
 });
 

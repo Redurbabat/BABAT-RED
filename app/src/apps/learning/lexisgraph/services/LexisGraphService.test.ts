@@ -12,9 +12,14 @@ import {
   masteryVon,
   wuerdeZyklusErzeugen,
   getPrerequisites,
+  getUnlockedBy,
   getLearningPath,
   getWeakNodes,
   getNextRecommendedNodes,
+  pfadMinuten,
+  kantenVorschlaege,
+  hatVerfallKandidaten,
+  wendeVerfallAn,
 } from "./LexisGraphService";
 import { SEED_NODES, SEED_EDGES } from "../data/seedKurmanci";
 import { createDefaultDB } from "../../../../database/schema";
@@ -336,5 +341,144 @@ describe("Zyklus-Schutz (prerequisite_of)", () => {
     seedPaket([mkNode("A"), mkNode("B")], [mkEdge("eab", "A", "B")])(db); // A prereq B
     addEdge({ from: "B", to: "A", relation: "related_to", strength: "soft", explanation: "" })(db);
     expect(getEdges(db).length).toBe(2); // related_to B→A ist erlaubt
+  });
+});
+
+/* ============================================================ */
+describe("pfadMinuten (Restaufwand-Schätzung)", () => {
+  it("leerer Pfad ergibt 0 Minuten", () => {
+    const db = createDefaultDB();
+    expect(pfadMinuten(db, [])).toBe(0);
+  });
+
+  it("summiert nur nicht-gemeisterte Knoten nach Typ-Gewicht (gemeisterte fallen raus)", () => {
+    const db = createDefaultDB();
+    // konzept 10 + vokabel 3 + grammatik 15; der gemeisterte konzept zählt nicht
+    const pfad = [
+      mkNode("k1", { type: "konzept", mastery: 0 }),
+      mkNode("v1", { type: "vokabel", mastery: 20 }),
+      mkNode("g1", { type: "grammatik", mastery: 60 }),
+      mkNode("fertig", { type: "lernziel", mastery: 100 }), // ≥80 → ausgeblendet
+    ];
+    expect(pfadMinuten(db, pfad)).toBe(10 + 3 + 15);
+  });
+
+  it("ein vollständig gemeisterter Pfad kostet 0 Minuten", () => {
+    const db = createDefaultDB();
+    const pfad = [mkNode("a", { mastery: 80 }), mkNode("b", { mastery: 100 })];
+    expect(pfadMinuten(db, pfad)).toBe(0);
+  });
+});
+
+/* ============================================================ */
+describe("kantenVorschlaege (deterministisch, aus gemeinsamen Tags)", () => {
+  it("schlägt nur gleichsprachige Paare mit gemeinsamem Tag vor", () => {
+    const db = createDefaultDB();
+    seedPaket([
+      mkNode("de1", { language: "de", tags: ["gruss"] }),
+      mkNode("de2", { language: "de", tags: ["gruss", "extra"] }),
+      mkNode("en1", { language: "en", tags: ["gruss"] }), // andere Sprache → kein Vorschlag
+      mkNode("de3", { language: "de", tags: ["allein"] }), // kein geteilter Tag
+    ], [])(db);
+    const v = kantenVorschlaege(db);
+    expect(v.length).toBe(1);
+    expect([v[0].von.id, v[0].zu.id].sort()).toEqual(["de1", "de2"]);
+    expect(v[0].grund).toContain("gruss");
+  });
+
+  it("schließt bereits (in beliebiger Richtung) verbundene Paare aus", () => {
+    const db = createDefaultDB();
+    seedPaket(
+      [mkNode("a", { language: "de", tags: ["t"] }), mkNode("b", { language: "de", tags: ["t"] })],
+      [mkEdge("e", "b", "a", "related_to", "soft")], // b↔a schon verbunden
+    )(db);
+    expect(kantenVorschlaege(db)).toEqual([]);
+  });
+
+  it("respektiert das max-Limit", () => {
+    const db = createDefaultDB();
+    seedPaket([
+      mkNode("a", { language: "de", tags: ["t"] }),
+      mkNode("b", { language: "de", tags: ["t"] }),
+      mkNode("c", { language: "de", tags: ["t"] }),
+    ], [])(db);
+    expect(kantenVorschlaege(db, 1).length).toBe(1);
+  });
+});
+
+/* ============================================================ */
+describe("getUnlockedBy (Spiegel von getPrerequisites)", () => {
+  it("liefert die Knoten, für die dieser Knoten Voraussetzung ist — nur prerequisite_of", () => {
+    const db = createDefaultDB();
+    seedPaket(
+      [mkNode("basis"), mkNode("z1"), mkNode("z2"), mkNode("rel")],
+      [
+        mkEdge("e1", "basis", "z1", "prerequisite_of", "hard"),
+        mkEdge("e2", "basis", "z2", "prerequisite_of", "soft"),
+        mkEdge("e3", "basis", "rel", "related_to", "soft"), // zählt NICHT als freigeschaltet
+      ],
+    )(db);
+    expect(getUnlockedBy(db, "basis").map((x) => x.node.id).sort()).toEqual(["z1", "z2"]);
+    expect(getUnlockedBy(db, "z1")).toEqual([]); // Blatt schaltet nichts frei
+  });
+});
+
+/* ============================================================ */
+describe("getLearningPath (Randfälle)", () => {
+  it("Ziel ohne Voraussetzungen ergibt genau [Ziel]", () => {
+    const db = createDefaultDB();
+    seedPaket([mkNode("solo")], [])(db);
+    expect(getLearningPath(db, "solo").map((n) => n.id)).toEqual(["solo"]);
+  });
+
+  it("unbekannte Ziel-Id ergibt einen leeren Pfad (kein Knoten gefunden)", () => {
+    const db = createDefaultDB();
+    seedPaket([mkNode("a")], [])(db);
+    expect(getLearningPath(db, "gibtsnicht")).toEqual([]);
+  });
+
+  it("Diamant A→B, A→C, B→D, C→D: A zuerst, D zuletzt, Topologie hält", () => {
+    const db = createDefaultDB();
+    const edges = [mkEdge("e1", "A", "B"), mkEdge("e2", "A", "C"), mkEdge("e3", "B", "D"), mkEdge("e4", "C", "D")];
+    seedPaket([mkNode("A"), mkNode("B"), mkNode("C"), mkNode("D")], edges)(db);
+    const pfad = getLearningPath(db, "D");
+    expect(pfad.map((n) => n.id)).toEqual(["A", "B", "C", "D"]);
+    pruefeTopologie(pfad, edges);
+  });
+});
+
+/* ============================================================ */
+describe("Mastery-Verfall (hatVerfallKandidaten / wendeVerfallAn)", () => {
+  const STICHTAG = new Date("2020-03-15T00:00:00.000Z").getTime(); // ~74 Tage nach T
+  const IN_30_TAGEN = new Date("2020-01-20T00:00:00.000Z").getTime(); // 19 Tage nach T
+
+  it("erkennt veraltete Nicht-Ref-Knoten mit mastery > 0 als Kandidaten", () => {
+    const db = createDefaultDB();
+    seedPaket([mkNode("alt", { mastery: 50 })], [])(db);
+    expect(hatVerfallKandidaten(db, STICHTAG)).toBe(true);
+    expect(hatVerfallKandidaten(db, IN_30_TAGEN)).toBe(false); // noch keine 30 Tage vergangen
+  });
+
+  it("mastery-0-Knoten und Wort-Ref-Knoten sind NIE Verfall-Kandidaten", () => {
+    const db = createDefaultDB();
+    seedPaket([
+      mkNode("null", { mastery: 0 }),
+      mkNode("wort", { ref: { art: "wort", refId: "w" }, mastery: 90 }),
+    ], [])(db);
+    expect(hatVerfallKandidaten(db, STICHTAG)).toBe(false);
+  });
+
+  it("zieht 10 Punkte ab, stempelt updatedAt neu und ist danach idempotent (Floor bei 0)", () => {
+    const db = createDefaultDB();
+    seedPaket([mkNode("alt", { mastery: 5 }), mkNode("frisch", { mastery: 40, updatedAt: new Date(STICHTAG).toISOString() })], [])(db);
+    wendeVerfallAn(STICHTAG)(db);
+    const byId = (id: string) => getNodes(db).find((n) => n.id === id)!;
+    expect(byId("alt").mastery).toBe(0);      // 5 - 10 → auf 0 geklemmt
+    expect(byId("alt").updatedAt).toBe(new Date(STICHTAG).toISOString());
+    expect(byId("frisch").mastery).toBe(40);  // am Stichtag angefasst → kein Verfall
+    // zweiter Lauf am selben Stichtag: nichts mehr fällig
+    expect(hatVerfallKandidaten(db, STICHTAG)).toBe(false);
+    wendeVerfallAn(STICHTAG)(db);
+    expect(byId("alt").mastery).toBe(0);
   });
 });

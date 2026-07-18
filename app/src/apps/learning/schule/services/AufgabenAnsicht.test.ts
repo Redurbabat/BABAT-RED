@@ -119,3 +119,18 @@ describe("naechstePruefung / wochenlast", () => {
     expect(wl.map((x) => x.anzahl)).toEqual([2, 1, 0, 1]);
   });
 });
+
+describe("Edge-Cases", () => {
+  it("sortiereHausaufgaben nach Fach nutzt die fachNamen-Zuordnung", () => {
+    // Gleiche Fälligkeit → nur die Fach-Namen entscheiden die Reihenfolge.
+    const list = [ha("A", "2026-07-20", false, "m"), ha("B", "2026-07-20", false, "d")];
+    const namen = { m: "Mathe", d: "Deutsch" };
+    expect(sortiereHausaufgaben(list, "fach", "auf", HEUTE, namen).map((h) => h.titel)).toEqual(["B", "A"]);
+    expect(sortiereHausaufgaben(list, "fach", "ab", HEUTE, namen).map((h) => h.titel)).toEqual(["A", "B"]);
+  });
+  it("pruefungenBoard mit leerer Liste → alle 5 Spalten, leer", () => {
+    const board = pruefungenBoard([], HEUTE);
+    expect(board.map((b) => b.bucket)).toEqual(["heute", "woche", "kommende", "spaeter", "vorbei"]);
+    expect(board.every((b) => b.eintraege.length === 0)).toBe(true);
+  });
+});

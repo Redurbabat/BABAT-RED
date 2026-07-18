@@ -41,6 +41,21 @@ describe("farbcodeDecode (5 Ringe)", () => {
   });
 });
 
+describe("farbcodeDecode (Gold/Silber als Multiplikator, kleine Werte)", () => {
+  it("braun-schwarz-gold-gold → 1 Ω ±5% (×0.1)", () => {
+    const r = farbcodeDecode(["braun", "schwarz", "gold", "gold"])!;
+    expect(r.ohm).toBeCloseTo(1, 9);
+    expect(r.toleranz).toBe(5);
+    expect(r.anzeige).toBe("1 Ω ±5%");
+  });
+  it("rot-schwarz-silber-silber → 0.2 Ω ±10% (×0.01)", () => {
+    const r = farbcodeDecode(["rot", "schwarz", "silber", "silber"])!;
+    expect(r.ohm).toBeCloseTo(0.2, 9);
+    expect(r.toleranz).toBe(10);
+    expect(r.anzeige).toBe("0.2 Ω ±10%");
+  });
+});
+
 describe("farbcodeDecode ungültig", () => {
   it("falsche Ring-Anzahl → null", () => {
     expect(farbcodeDecode(["rot", "rot"])).toBeNull();
@@ -81,6 +96,8 @@ describe("naechsterE12", () => {
   it("nicht-positive/ungültige Werte → null", () => {
     expect(naechsterE12(0)).toBeNull();
     expect(naechsterE12(-3)).toBeNull();
+    expect(naechsterE12(NaN)).toBeNull();
+    expect(naechsterE12(Infinity)).toBeNull();
   });
 });
 

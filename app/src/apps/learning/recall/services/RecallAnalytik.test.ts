@@ -25,6 +25,10 @@ describe("workloadVorschau", () => {
     expect(wl[2]).toEqual({ datum: "2026-07-19", faellig: 1 });
     expect(wl.reduce((s, d) => s + d.faellig, 0)).toBe(3); // 25.07 außerhalb
   });
+  it("Horizont 0 wird auf mindestens einen Tag geklammert (leere Eingabe)", () => {
+    const wl = workloadVorschau([], "2026-07-17", 0);
+    expect(wl).toEqual([{ datum: "2026-07-17", faellig: 0 }]);
+  });
 });
 
 describe("empfohleneTagesmenge", () => {
@@ -54,6 +58,17 @@ describe("masteryStufe / masteryVerteilung", () => {
     const v = masteryVerteilung([karte({}), karte({ fsrsS: 3, fsrsWdh: 1 }), karte({ fsrsS: 200, fsrsWdh: 1 })]);
     expect(v.neu).toBe(1); expect(v.lernend).toBe(1); expect(v.gefestigt).toBe(1); expect(v.reif).toBe(0);
   });
+  it("trifft die exakten Stabilitäts-Grenzen (7 / 21 / 100)", () => {
+    expect(masteryStufe(karte({ fsrsS: 6.99, fsrsWdh: 1 }))).toBe("lernend"); // < 7
+    expect(masteryStufe(karte({ fsrsS: 7, fsrsWdh: 1 }))).toBe("jung");       // Grenze 7 → jung
+    expect(masteryStufe(karte({ fsrsS: 21, fsrsWdh: 1 }))).toBe("reif");      // Grenze 21 → reif
+    expect(masteryStufe(karte({ fsrsS: 100, fsrsWdh: 1 }))).toBe("gefestigt"); // Grenze 100 → gefestigt
+  });
+  it("stuft reine SM-2-Karten über das SM-2-Intervall ein (nicht als neu)", () => {
+    // fsrs-Felder fehlen, aber srsWdh > 0 → effektiveStabilitaet = srsIntervall.
+    expect(masteryStufe(karte({ srsWdh: 2, srsIntervall: 50 }))).toBe("reif");
+    expect(masteryStufe(karte({ srsWdh: 1, srsIntervall: 4 }))).toBe("lernend");
+  });
 });
 
 describe("recallProFach", () => {
@@ -68,6 +83,9 @@ describe("recallProFach", () => {
     expect(r.find((x) => x.fachId === "m")!.gesamt).toBe(2);
     expect(r.find((x) => x.fachId === "m")!.faellig).toBe(1);
     expect(r.every((x) => x.oRecall >= 0 && x.oRecall <= 100)).toBe(true);
+  });
+  it("leere Karten-Liste ergibt keine Fächer", () => {
+    expect(recallProFach([], HEUTE)).toEqual([]);
   });
 });
 

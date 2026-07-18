@@ -71,3 +71,14 @@ describe("belegteStundenGesamt / tagesRahmen", () => {
     expect(tagesRahmen(plan, 4)).toBeNull();
   });
 });
+
+describe("Edge-Cases", () => {
+  it("freieStunden: lückenlose Lektionen → keine Freistunden", () => {
+    const p = [e(3, 1, "A"), e(3, 2, "B")]; // Stunden 1,2 direkt hintereinander
+    expect(freieStunden(p, 3)).toEqual([]);
+  });
+  it("wochenstundenProFach überspringt leere/Whitespace-Fachnamen", () => {
+    const p = [e(0, 1, "   "), e(0, 2, "Mathe"), e(0, 3, "Mathe")];
+    expect(wochenstundenProFach(p)).toEqual([{ name: "Mathe", anzahl: 2 }]);
+  });
+});

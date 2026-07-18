@@ -90,6 +90,7 @@ export function SchuleView({ showToast }: SchuleViewProps) {
               setMode(m);
               setOpenFach(null);
             }}
+            aria-pressed={mode === m}
             style={{ fontWeight: mode === m ? 800 : 400 }}
           >
             {m === "faecher" ? "🏆 Noten" : m === "notentabelle" ? "📋 Tabelle" : m === "board" ? "🗂 Board" : m === "kalender" ? "📅 Kalender" : m === "stundenplan" ? "🕐 Stundenplan" : m === "hausaufgaben" ? "📚 Hausaufgaben" : m === "todos" ? "✅ To-Do" : m === "bericht" ? "📊 Bericht" : "✏️ Prüfungen"}
@@ -160,7 +161,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
         <h3 style={{ marginTop: 0 }}>Fach hinzufügen</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input placeholder="Fachname" aria-label="Fachname" value={name} onChange={(e) => setName(e.target.value)} />
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
+          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Fachfarbe" />
           <select value={icon} onChange={(e) => setIcon(e.target.value)} aria-label="Fach-Icon" data-e2e="fach-icon-wahl">
             <option value="">Ohne Icon</option>
             {FACH_ICONS.map((ic) => (
@@ -182,7 +183,7 @@ function FaecherListe({ showToast, onOpen }: { showToast: SchuleViewProps["showT
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {db.faecher.length === 0 && <p>Noch keine Fächer.</p>}
+        {db.faecher.length === 0 && <p style={{ opacity: 0.7 }}>Noch keine Fächer. Lege oben dein erstes Fach an — Schnitt, Ziele und Trends erscheinen dann automatisch.</p>}
         {(() => {
           const fachKachel = (fach: Fach) => {
             const avg = fachSchnitt(fach);
@@ -434,7 +435,7 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
           <input placeholder="Fach" aria-label="Fach" value={name} onChange={(e) => setName(e.target.value)} />
           <input placeholder="Raum" aria-label="Raum" value={raum} onChange={(e) => setRaum(e.target.value)} />
           <input placeholder="Lehrer" aria-label="Lehrer" value={lehrer} onChange={(e) => setLehrer(e.target.value)} />
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
+          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Farbe der Lektion" />
           <button onClick={handleAdd}>＋ Eintragen</button>
         </div>
       </div>

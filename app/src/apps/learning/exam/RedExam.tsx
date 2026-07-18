@@ -232,7 +232,7 @@ export function RedExam({
             style={{ width: "100%", resize: "vertical", opacity: timeUp ? 0.6 : 1 }}
           />
           {evaluations[current.id] && (
-            <div className="wow-card" style={{ marginTop: 12, padding: 14, borderColor: evaluations[current.id].score >= 70 ? "#37b24d" : "#f59f00" }}>
+            <div role="status" className="wow-card" style={{ marginTop: 12, padding: 14, borderColor: evaluations[current.id].score >= 70 ? "#37b24d" : "#f59f00" }}>
               <strong>{evaluations[current.id].label} · {evaluations[current.id].score}%</strong>
               <p style={{ color: "var(--wow-muted)", fontSize: 13, margin: "6px 0" }}>{evaluations[current.id].feedback}</p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

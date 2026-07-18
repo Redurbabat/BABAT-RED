@@ -70,7 +70,20 @@ describe("calcReihe", () => {
     expect(r.Rges).toBeCloseTo(5, 5);
     expect(r.Iges).toBeNull();
   });
+  it("Parallel mit U → Teilströme je Zweig", () => {
+    const r = calcReihe("20, 20", 12, "parallel")!;
+    expect(r.Rges).toBeCloseTo(10, 5);
+    expect(r.Iges).toBeCloseTo(1.2, 5);
+    expect(r.teilWerte).toContain("I1");
+  });
+  it("filtert 0 und negative Widerstände heraus", () => {
+    const r = calcReihe("0, -5, 10", N, "reihe")!;
+    expect(r.Rges).toBe(10); // nur der gültige 10-Ω-Wert bleibt
+  });
   it("keine Zahlen → null", () => { expect(calcReihe("abc", 12, "reihe")).toBeNull(); });
+  it("nur ungültige/nicht-positive Werte → null", () => {
+    expect(calcReihe("0, -3", 12, "reihe")).toBeNull();
+  });
 });
 
 describe("Formeltrainer", () => {
@@ -111,5 +124,23 @@ describe("simValidate", () => {
     const r = simValidate({ 0: "ls", 1: "fi", 2: "leitung", 3: "schalter", 4: "lampe" });
     expect(r.ok).toBe(true);
     expect(r.tipps.length).toBe(0);
+  });
+  it("Lampe mit FI aber ohne Schalter → Schalter-Tipp", () => {
+    const r = simValidate({ 0: "ls", 1: "fi", 2: "lampe", 3: "leitung" });
+    expect(r.ok).toBe(false);
+    expect(r.tipps.some((t) => t.includes("Schalter"))).toBe(true);
+  });
+  it("fehlende Leitung → Verbindungs-Tipp", () => {
+    const r = simValidate({ 0: "ls", 1: "fi", 2: "lampe", 3: "schalter" });
+    expect(r.tipps.some((t) => t.includes("Leitungen"))).toBe(true);
+  });
+  it("Steckdose ohne FI → Personenschutz-Tipp (nicht nur Lampe löst aus)", () => {
+    const r = simValidate({ 0: "ls", 1: "leitung", 2: "steckdose" });
+    expect(r.tipps.some((t) => t.includes("FI"))).toBe(true);
+  });
+  it("zählt nur eindeutige Bauteil-Arten in der Auflistung", () => {
+    const r = simValidate({ 0: "leitung", 1: "leitung", 2: "ls" });
+    expect(r.count).toBe(3); // 3 Zellen belegt …
+    expect(r.bauteile.split(", ").length).toBe(2); // … aber 2 Arten
   });
 });

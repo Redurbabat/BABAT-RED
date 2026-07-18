@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   fachSchnitt, fachTrend, neededGrade, wunschText, zeugnisText, gradeColor,
   addSemester, addFach, addNote, deleteNote, addHausaufgabe, toggleHausaufgabe,
-  deleteHausaufgabe, addPruefung, deletePruefung, updateZeugnis,
+  deleteHausaufgabe, addPruefung, deletePruefung, updateZeugnis, cyclePrio,
+  addStundenplanEintrag,
 } from "./SchuleService";
 import { createDefaultDB, type Fach, type NoteEintrag } from "../../../../database/schema";
 
@@ -120,5 +121,47 @@ describe("Mutatoren (auf frischer DB)", () => {
     expect(db.pruefungen[0].gew).toBe(2);
     deletePruefung(db.pruefungen[0].id)(db);
     expect(db.pruefungen.length).toBe(0);
+  });
+});
+
+describe("fachTrend — Abwärtstrend (Edge-Case)", () => {
+  it("erkennt fallende Noten chronologisch (Schweizer: tiefer = schlechter)", () => {
+    const t = fachTrend({ noten: [note(6, 1, { datum: "2026-01-01" }), note(4, 1, { datum: "2026-02-01" })] });
+    expect(t?.richtung).toBe("ab");
+    expect(t?.werte).toEqual([6, 4]); // chronologisch, nicht nach Wert
+    expect(t?.delta).toBeLessThan(0);
+  });
+});
+
+describe("zeugnisText (weitere Zweige)", () => {
+  it("meldet unerreichbar bzw. bereits erreicht", () => {
+    expect(zeugnisText(fach([note(2)], { zeugnisziel: "6", zeugnisAnzahl: 1 }))).toContain("nicht mehr erreichbar");
+    expect(zeugnisText(fach([note(6)], { zeugnisziel: "3", zeugnisAnzahl: 1 }))).toContain("bereits erreicht");
+  });
+});
+
+describe("addStundenplanEintrag (Edge-Case)", () => {
+  it("ersetzt einen bestehenden Eintrag derselben Tag/Stunde statt zu duplizieren", () => {
+    const db = createDefaultDB();
+    addStundenplanEintrag(0, 1, "Mathe", "A1", "K", "#111")(db);
+    addStundenplanEintrag(0, 1, "Deutsch", "B2", "L", "#222")(db);
+    const slot = db.stundenplan.filter((s) => s.tag === 0 && s.stunde === 1);
+    expect(slot.length).toBe(1);
+    expect(slot[0].name).toBe("Deutsch");
+  });
+});
+
+describe("cyclePrio (Edge-Case)", () => {
+  it("Wraparound hoch → niedrig → mittel → hoch; unbekannte id ist ein No-Op", () => {
+    const db = createDefaultDB();
+    db.todos.push({ id: "t1", text: "x", done: false, prio: "hoch" });
+    cyclePrio("t1")(db);
+    expect(db.todos[0].prio).toBe("niedrig");
+    cyclePrio("t1")(db);
+    expect(db.todos[0].prio).toBe("mittel");
+    cyclePrio("t1")(db);
+    expect(db.todos[0].prio).toBe("hoch");
+    expect(() => cyclePrio("fehlt")(db)).not.toThrow();
+    expect(db.todos[0].prio).toBe("hoch"); // unverändert
   });
 });

@@ -96,7 +96,9 @@ export function LexisZiele({ showToast, sprache }: LexisZieleProps) {
                     ✕
                   </button>
                 </div>
-                <div style={{ height: 6, borderRadius: 4, background: "rgba(148,163,184,0.2)", overflow: "hidden" }}>
+                <div role="progressbar" aria-valuenow={fs.prozent} aria-valuemin={0} aria-valuemax={100}
+                  aria-label={`Fortschritt: ${fs.gelernt} von ${z.zielWoerter} Wörtern (${fs.prozent} %)`}
+                  style={{ height: 6, borderRadius: 4, background: "rgba(148,163,184,0.2)", overflow: "hidden" }}>
                   <div style={{
                     height: "100%", width: `${fs.prozent}%`, borderRadius: 4,
                     background: fs.erreicht ? "#34d399" : ueberfaellig ? "#f87171" : "#c9a76a",

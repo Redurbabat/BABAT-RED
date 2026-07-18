@@ -37,6 +37,13 @@ describe("examTrend", () => {
     const v = [erg("exam:m", 8, 10), erg("exam:m", 8, 10)];
     expect(examTrend(v)!.richtung).toBe("gleich");
   });
+  it("erkennt Verschlechterung (chronologisch fallend)", () => {
+    // chronologisch 80% → 60% → 40% ⇒ gespeichert newest-first [40,60,80]
+    const v = [erg("exam:m", 4, 10), erg("exam:m", 6, 10), erg("exam:m", 8, 10)];
+    const t = examTrend(v)!;
+    expect(t.richtung).toBe("ab");
+    expect(t.delta).toBeLessThan(0);
+  });
 });
 
 describe("examBestwert / examSchnitt", () => {

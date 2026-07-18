@@ -32,6 +32,19 @@ describe("evaluateExamAnswer", () => {
     expect(r.missingTerms).toContain("widerstand");
     expect(r.missingTerms).toContain("leistung");
   });
+  it("nicht-leere, aber komplett falsche Antwort → Mindestwert 5 / Unsicher (nicht 0/Leer)", () => {
+    const r = evaluateExamAnswer("xyz abc", "Spannung Widerstand Strom");
+    expect(r.score).toBe(5); // max(5, …) greift, damit sich „falsch" von „leer" (0) unterscheidet
+    expect(r.label).toBe("Unsicher");
+    expect(r.matchedTerms).toEqual([]);
+  });
+  it("Längen-Bonus hebt den Score über die reine Deckung", () => {
+    const kurz = evaluateExamAnswer("alpha gamma", "alpha beta gamma delta"); // 50 % Deckung, < 40 Zeichen
+    const lang = evaluateExamAnswer("alpha gamma sowieso vollstaendig ausformuliert", "alpha beta gamma delta"); // 50 % Deckung, ≥ 40 Zeichen
+    expect(kurz.score).toBe(50);
+    expect(lang.score).toBe(62); // 50 % Deckung + 12 % Längen-Bonus
+    expect(lang.score).toBeGreaterThan(kurz.score);
+  });
 });
 
 describe("summarizeExam", () => {
@@ -52,6 +65,12 @@ describe("summarizeExam", () => {
     expect(r.passed).toBe(false);
     expect(r.label).toBe("Nacharbeiten");
   });
+  it("Durchschnitt < 50 → Grundlagen festigen, nicht bestanden", () => {
+    const r = summarizeExam([ev(20), ev(30)]);
+    expect(r.average).toBe(25);
+    expect(r.passed).toBe(false);
+    expect(r.label).toBe("Grundlagen festigen");
+  });
 });
 
 describe("buildExamBlueprint", () => {
@@ -71,5 +90,25 @@ describe("buildExamBlueprint", () => {
     db.faecher = [fach("m", "Mathe")];
     db.flashcards = Array.from({ length: 12 }, (_, i) => card("c" + i, "m", "F" + i, "B" + i));
     expect(buildExamBlueprint(db, "m", 5).questions.length).toBe(5);
+  });
+  it("überspringt leere Karten und filtert nach Fach", () => {
+    const db = createDefaultDB();
+    db.faecher = [fach("m", "Mathe"), fach("p", "Physik")];
+    db.flashcards = [
+      card("c1", "m", "  ", "back"), // leere Vorderseite → raus
+      card("c2", "m", "front", "   "), // leere Rückseite → raus
+      card("c3", "m", "Was ist Ohm?", "U=R·I"), // gültig
+      card("c4", "p", "Physik-Frage", "Physik-Antwort"), // anderes Fach → raus
+    ];
+    const bp = buildExamBlueprint(db, "m", 8);
+    expect(bp.questions.length).toBe(1);
+    expect(bp.questions[0].prompt).toBe("Erklaere: Was ist Ohm?");
+  });
+  it("leere DB → keine Fragen, sinnvolle Rückfallwerte statt Crash", () => {
+    const bp = buildExamBlueprint(createDefaultDB());
+    expect(bp.questions).toEqual([]);
+    expect(bp.fachName).toBe("Alle Faecher");
+    expect(bp.minutes).toBe(10); // Untergrenze greift trotz 0 Fragen
+    expect(bp.focus).toContain("Noch wenig Kartenmaterial");
   });
 });

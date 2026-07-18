@@ -14,6 +14,10 @@ import {
   zaehlePaketStatus,
   importiereAnkiKarten,
   istAnkiTxt,
+  reifeTage,
+  kartenFaellig,
+  jeGelernt,
+  kartenStatus,
 } from "./FlashcardsService";
 
 /* Deterministische Unit-Tests der reinen/mutierenden Flashcards-Funktionen.
@@ -288,5 +292,46 @@ describe("istAnkiTxt", () => {
 
   it("lehnt Text ohne Tab ab", () => {
     expect(istAnkiTxt("Kein Tab in dieser Zeile")).toBe(false);
+  });
+});
+
+/* ---- Abgeleitete Reife-/Fälligkeits-Felder (rein lesend, bisher ungetestet) ---- */
+
+describe("reifeTage", () => {
+  it("nimmt das Maximum aus FSRS-Stabilität und SM-2-Intervall; 0 wenn beide fehlen", () => {
+    expect(reifeTage({} as Flashcard)).toBe(0);
+    expect(reifeTage({ fsrsS: 10 } as Flashcard)).toBe(10);
+    expect(reifeTage({ srsIntervall: 15 } as Flashcard)).toBe(15);
+    expect(reifeTage({ fsrsS: 10, srsIntervall: 15 } as Flashcard)).toBe(15);
+  });
+});
+
+describe("kartenFaellig", () => {
+  it("liefert '' ohne Termine und sonst den frühesten der beiden Termine", () => {
+    expect(kartenFaellig({} as Flashcard)).toBe("");
+    expect(kartenFaellig({ srsFaellig: "2026-01-10" } as Flashcard)).toBe("2026-01-10");
+    // beide gesetzt → früherer gewinnt (ISO-Strings sind lexikografisch sortierbar)
+    expect(kartenFaellig({ srsFaellig: "2026-01-10", fsrsFaellig: "2026-01-05" } as Flashcard)).toBe("2026-01-05");
+  });
+});
+
+describe("jeGelernt", () => {
+  it("ist true bei irgendeinem gesetzten SR-Feld und false für eine frische Karte", () => {
+    expect(jeGelernt({} as Flashcard)).toBe(false);
+    expect(jeGelernt({ srsWdh: 1 } as Flashcard)).toBe(true);
+    expect(jeGelernt({ fsrsS: 5 } as Flashcard)).toBe(true);
+    // 0-Werte sind falsy → gelten als noch nicht gelernt
+    expect(jeGelernt({ srsWdh: 0, srsIntervall: 0, fsrsS: 0 } as Flashcard)).toBe(false);
+  });
+});
+
+describe("kartenStatus", () => {
+  it("stuft neu → lernen → reif → gemeistert an den Grenzen 21/60", () => {
+    expect(kartenStatus({} as Flashcard)).toBe("neu");
+    expect(kartenStatus({ fsrsS: 10, fsrsWdh: 2 } as Flashcard)).toBe("lernen"); // gelernt, < 21
+    expect(kartenStatus({ fsrsS: 21, fsrsWdh: 1 } as Flashcard)).toBe("reif");    // genau 21
+    expect(kartenStatus({ srsIntervall: 25, srsWdh: 4 } as Flashcard)).toBe("reif");
+    expect(kartenStatus({ fsrsS: 60 } as Flashcard)).toBe("gemeistert");           // genau 60
+    expect(kartenStatus({ srsIntervall: 90, srsWdh: 3 } as Flashcard)).toBe("gemeistert");
   });
 });

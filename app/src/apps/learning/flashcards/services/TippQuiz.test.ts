@@ -72,6 +72,17 @@ describe("waehleTippKarten", () => {
     expect(waehleTippKarten([a, b, c], { limit: 2 }).map((t) => t.karte.id)).toEqual([a.id, b.id]);
     expect(waehleTippKarten([a, b, c], { limit: 0 })).toHaveLength(0);
   });
+
+  it("respektiert ein eigenes maxLen (kürzere Grenze schließt mittellange Antworten aus)", () => {
+    const kurz = karte({ back: "Ohm" });            // 3 Zeichen
+    const mittel = karte({ back: "x".repeat(20) });  // 20 Zeichen
+    expect(waehleTippKarten([kurz, mittel], { maxLen: 10 }).map((t) => t.karte.id)).toEqual([kurz.id]);
+    expect(waehleTippKarten([kurz, mittel], { maxLen: 25 })).toHaveLength(2);
+  });
+
+  it("liefert für ein leeres Kartendeck eine leere Auswahl", () => {
+    expect(waehleTippKarten([])).toEqual([]);
+  });
 });
 
 describe("bewerteTipp", () => {
@@ -96,6 +107,16 @@ describe("bewerteTipp", () => {
 
   it("wertet leere Eingabe als falsch mit voller Distanz", () => {
     expect(bewerteTipp("   ", "Paris")).toEqual({ korrekt: false, distanz: 5, fastRichtig: false });
+  });
+
+  it("erlaubt bei langen Lösungen (> 8 Zeichen) zwei Tippfehler (Toleranz 2)", () => {
+    // b.length 10 > 8 -> Toleranz 2; zwei Substitutionen am Ende = Distanz 2 -> korrekt
+    expect(bewerteTipp("abcdefghkl", "abcdefghij")).toEqual({ korrekt: true, distanz: 2, fastRichtig: false });
+  });
+
+  it("markiert bei langen Lösungen drei Fehler als knapp daneben (fastRichtig)", () => {
+    // drei Substitutionen = Distanz 3, Toleranz 2 -> falsch, aber distanz <= toleranz+1 -> fastRichtig
+    expect(bewerteTipp("abcdefgklm", "abcdefghij")).toEqual({ korrekt: false, distanz: 3, fastRichtig: true });
   });
 });
 

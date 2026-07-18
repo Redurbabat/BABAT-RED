@@ -34,7 +34,8 @@ function MasteryBalken({ wert }: { wert: number }) {
   const farbe = wert >= MEISTER_SCHWELLE ? "#34d399" : wert >= 50 ? "#fbbf24" : "#f87171";
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 90 }}>
-      <div style={{ flex: 1, height: 6, borderRadius: 3, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
+      <div role="progressbar" aria-valuenow={wert} aria-valuemin={0} aria-valuemax={100} aria-label="Lernfortschritt"
+        style={{ flex: 1, height: 6, borderRadius: 3, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
         <div style={{ height: "100%", width: `${wert}%`, background: farbe }} />
       </div>
       <span style={{ fontSize: 10.5, opacity: 0.6, width: 30, textAlign: "right" }}>{wert}%</span>
@@ -422,6 +423,15 @@ export function RedLexisGraph({ onNavigate, showToast }: { onNavigate: (t: TabId
             );
           })}
         </div>
+
+        {/* Regel 36: Kein-Treffer-Zustand — Filter/Suche schlucken alle Knoten (eine Aktion statt stiller Leere) */}
+        {nodes.length > 0 && gefiltert.length === 0 && (
+          <div className="wow-card" data-e2e="keine-treffer" style={{ padding: 18, textAlign: "center", opacity: 0.75, marginTop: 4 }}>
+            Keine Knoten passen zu Suche und Filter.
+            <button className="wow-chip" onClick={() => { setSuche(""); setFSprache(""); setFLevel(""); setFTyp(""); setArchiv(false); setNurHaengend(false); }}
+              style={{ marginLeft: 8, cursor: "pointer" }}>Filter zurücksetzen</button>
+          </div>
+        )}
 
         {nodes.length === 0 && (
           <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.72, marginTop: 4 }}>

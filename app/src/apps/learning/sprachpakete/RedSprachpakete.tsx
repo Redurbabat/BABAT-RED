@@ -200,7 +200,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
         {/* Sprachwahl */}
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
           {sprachen.map((s) => (
-            <button key={s.code} onClick={() => { setCode(s.code); setOffenerText(null); }} className="wow-chip"
+            <button key={s.code} onClick={() => { setCode(s.code); setOffenerText(null); }} className="wow-chip" aria-pressed={code === s.code}
               style={{ cursor: "pointer", background: code === s.code ? `${AKZENT}33` : undefined, fontWeight: code === s.code ? 700 : 400 }}>
               {s.name} <span style={{ opacity: 0.55, fontSize: 11 }}>{s.anzahl}</span>
             </button>
@@ -210,13 +210,13 @@ export function RedSprachpakete({ showToast, onNavigate }: {
         {/* Unter-Tabs */}
         <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap", alignItems: "center" }}>
           {([["woerter", "📖 Wörterbuch"], ["karten", "🃏 Karten"], ["quiz", "🎯 Quiz"], ["spiele", "🎮 Üben"], ["eigene", "➕ Eigene"], ["themen", `🗂 Themen (${themenFuer.length})`], ["grammatik", `🧩 Grammatik (${gramFuer.length})`], ["verben", `🔤 Verben (${konjFuer.length})`], ["texte", `📚 Texte (${texteFuer.length})`], ["stats", "📊 Statistik"]] as const).map(([id, label]) => (
-            <button key={id} onClick={() => { setThemaWoerter(null); setUnter(id as Unter); }} className="wow-chip"
+            <button key={id} onClick={() => { setThemaWoerter(null); setUnter(id as Unter); }} className="wow-chip" aria-pressed={unter === id}
               style={{ cursor: "pointer", background: unter === id ? `${AKZENT}22` : undefined, fontWeight: unter === id ? 700 : 400 }}>
               {label}
             </button>
           ))}
           {ttsVerfuegbar() && (
-            <button onClick={() => setLangsam((v) => !v)} className="wow-chip" title="Aussprache-Tempo"
+            <button onClick={() => setLangsam((v) => !v)} className="wow-chip" title="Aussprache-Tempo" aria-pressed={langsam}
               style={{ cursor: "pointer", marginLeft: "auto", background: langsam ? `${AKZENT}22` : undefined }}>{langsam ? "🐢 langsam" : "🐇 normal"}</button>
           )}
         </div>
@@ -242,16 +242,16 @@ export function RedSprachpakete({ showToast, onNavigate }: {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Wort oder deutsche Bedeutung suchen …"
               aria-label="Wörterbuch durchsuchen" style={inputStil} />
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "10px 0" }}>
-              <button onClick={() => setCefr("")} className="wow-chip" style={{ cursor: "pointer", background: !cefr ? `${AKZENT}22` : undefined }}>Alle</button>
+              <button onClick={() => setCefr("")} className="wow-chip" aria-pressed={!cefr} style={{ cursor: "pointer", background: !cefr ? `${AKZENT}22` : undefined }}>Alle</button>
               {CEFR.map((c) => (
-                <button key={c} onClick={() => setCefr(cefr === c ? "" : c)} className="wow-chip"
+                <button key={c} onClick={() => setCefr(cefr === c ? "" : c)} className="wow-chip" aria-pressed={cefr === c}
                   style={{ cursor: "pointer", background: cefr === c ? `${AKZENT}22` : undefined }}>{c}</button>
               ))}
               <button onClick={() => setSortModus((m) => (m === "cefr" ? "alpha" : "cefr"))} className="wow-chip"
                 style={{ cursor: "pointer", marginLeft: "auto" }} title="Sortierung">
                 ⇅ {sortModus === "cefr" ? "CEFR" : "A–Z"}
               </button>
-              <button onClick={() => setNurGemerkt((v) => !v)} className="wow-chip"
+              <button onClick={() => setNurGemerkt((v) => !v)} className="wow-chip" aria-pressed={nurGemerkt}
                 style={{ cursor: "pointer", background: nurGemerkt ? "#eab30833" : undefined, color: nurGemerkt ? "#eab308" : undefined }}>
                 ★ Gemerkt ({merk.length})
               </button>
@@ -265,7 +265,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
               <span style={{ fontSize: 11, opacity: 0.5, alignSelf: "center" }}>Wortart:</span>
               {[["", "Alle"], ["noun", "Nomen"], ["verb", "Verb"], ["adj", "Adjektiv"], ["adv", "Adverb"]].map(([p, label]) => (
-                <button key={p} onClick={() => setPos(pos === p ? "" : p)} className="wow-chip"
+                <button key={p} onClick={() => setPos(pos === p ? "" : p)} className="wow-chip" aria-pressed={pos === p || (!pos && p === "")}
                   style={{ cursor: "pointer", fontSize: 11, background: pos === p || (!pos && p === "") ? `${AKZENT}22` : undefined }}>{label}</button>
               ))}
             </div>
@@ -273,7 +273,17 @@ export function RedSprachpakete({ showToast, onNavigate }: {
             {paket && (
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <div style={{ fontSize: 11, opacity: 0.45 }}>{treffer.length}{q || cefr || pos || nurGemerkt ? ` von ${paket.eintraege.length}` : ""} Wörter</div>
-                {treffer.length === 0 && <div style={{ opacity: 0.6, fontSize: 13 }}>Kein Treffer.</div>}
+                {treffer.length === 0 && (
+                  <div style={{ opacity: 0.7, fontSize: 13, padding: "4px 0", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    {q || cefr || pos || nurGemerkt ? (
+                      <>
+                        <span>Kein Treffer.</span>
+                        <button onClick={() => { setQ(""); setCefr(""); setPos(""); setNurGemerkt(false); }} className="wow-chip"
+                          style={{ cursor: "pointer", fontSize: 12 }}>↺ Filter zurücksetzen</button>
+                      </>
+                    ) : <span>Kein Wort in diesem Paket.</span>}
+                  </div>
+                )}
                 {treffer.map((e, i) => (
                   <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 8px", borderRadius: 8, background: i % 2 ? "transparent" : "rgba(255,255,255,0.03)" }}>
                     <div style={{ fontWeight: 600, minWidth: 90 }}>{markiere(e.w, q, AKZENT)}{e.cefr && <span style={{ fontSize: 10, opacity: 0.5, marginLeft: 6 }}>{e.cefr}</span>}</div>
@@ -317,7 +327,7 @@ export function RedSprachpakete({ showToast, onNavigate }: {
                 </div>
                 <div style={{ display: "flex", gap: 6, justifyContent: "center", marginBottom: 12 }}>
                   {([["fremdZuDe", "Fremd → Deutsch"], ["deZuFremd", "Deutsch → Fremd"]] as const).map(([r, label]) => (
-                    <button key={r} onClick={() => setQuizRichtung(r)} className="wow-chip"
+                    <button key={r} onClick={() => setQuizRichtung(r)} className="wow-chip" aria-pressed={quizRichtung === r}
                       style={{ cursor: "pointer", background: quizRichtung === r ? `${AKZENT}22` : undefined, fontWeight: quizRichtung === r ? 700 : 400 }}>{label}</button>
                   ))}
                 </div>

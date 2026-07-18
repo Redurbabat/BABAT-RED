@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp, baueClozeSatz, posVerteilung, wortBox, leitnerPromote, leitnerReset, leitnerVerteilung, sortiereLeitner, leitnerBoxen, faelligeAnzahl, eigeneWoerter, addEigenesWort, loescheEigenesWort, verlaufHeatmap, gesamtGelernt, markiereGelernt } from "./LernwerkzeugService";
+import { merkListe, toggleMerk, istGemerkt, baueQuiz, wortDesTages, zufallWort, sortiere, cefrVerteilung, bestWert, setzeBestWert, schwerSet, toggleSchwer, lernAbdeckung, baueLueckentext, themaFortschritt, tagesZiel, setzeTagesZiel, heuteGelernt, verbucheGelernt, baueSatzPuzzle, schaetzeNiveau, lernStreak, baueStudienblatt, baueMemoryKarten, pruefeTipp, baueClozeSatz, posVerteilung, wortBox, leitnerPromote, leitnerReset, leitnerVerteilung, sortiereLeitner, leitnerBoxen, faelligeAnzahl, eigeneWoerter, addEigenesWort, loescheEigenesWort, verlaufHeatmap, gesamtGelernt, markiereGelernt, gelerntSet } from "./LernwerkzeugService";
 import type { PaketWort } from "./SprachpaketeService";
 
 const woerter: PaketWort[] = [
@@ -311,5 +311,84 @@ describe("lernStreak", () => {
   });
   it("keine Historie → 0", () => {
     expect(lernStreak({}, "2026-07-13")).toBe(0);
+  });
+});
+
+// ── Edge-Case-Härtung (ergänzt gezielt untergetestete reine Funktionen) ──
+
+describe("zufallWort", () => {
+  it("leere Liste → null, sonst ein Element aus der Liste", () => {
+    expect(zufallWort([])).toBeNull();
+    expect(woerter).toContain(zufallWort(woerter));
+  });
+});
+
+describe("setzeTagesZiel — untere Grenze", () => {
+  beforeEach(() => localStorage.clear());
+  it("klemmt Werte unter 1 auf 1", () => {
+    expect(setzeTagesZiel(0)).toBe(1);
+    expect(setzeTagesZiel(-5)).toBe(1);
+  });
+  it("rundet Kommazahlen", () => {
+    expect(setzeTagesZiel(12.4)).toBe(12);
+  });
+});
+
+describe("sortiere — CEFR-Feinheiten", () => {
+  it("gleiche Stufe → alphabetischer Tiebreak, unbekannte Stufe zuletzt", () => {
+    const w: PaketWort[] = [
+      { w: "zorro", ue: ["z"], cefr: "A1" },
+      { w: "apfel", ue: ["a"], cefr: "A1" },
+      { w: "ohne", ue: ["o"] },              // keine Stufe → ganz hinten
+      { w: "mango", ue: ["m"], cefr: "A1" },
+    ];
+    expect(sortiere(w, "cefr").map((x) => x.w)).toEqual(["apfel", "mango", "zorro", "ohne"]);
+  });
+});
+
+describe("baueSatzPuzzle — Grenzfälle", () => {
+  it("einzelnes Wort bleibt einzeln", () => {
+    const r = baueSatzPuzzle("Haus");
+    expect(r.woerter).toEqual(["Haus"]);
+    expect(r.gemischt).toEqual(["Haus"]);
+  });
+  it("leerer/whitespace-Satz → leere Listen", () => {
+    expect(baueSatzPuzzle("   ").woerter).toEqual([]);
+    expect(baueSatzPuzzle("").gemischt).toEqual([]);
+  });
+});
+
+describe("schaetzeNiveau — Grenzfälle", () => {
+  it("Stufe mit nur 1 Antwort zählt nicht (mind. 2 nötig)", () => {
+    const a = [
+      { cefr: "A1", richtig: true }, { cefr: "A1", richtig: true },
+      { cefr: "C1", richtig: true }, // nur 1 Frage auf C1 → ignoriert
+    ];
+    expect(schaetzeNiveau(a)).toBe("A1");
+  });
+  it("überall unter 60 % → A1", () => {
+    const a = [
+      { cefr: "A1", richtig: false }, { cefr: "A1", richtig: false },
+      { cefr: "B1", richtig: true }, { cefr: "B1", richtig: false }, // 50 % < 60 %
+    ];
+    expect(schaetzeNiveau(a)).toBe("A1");
+  });
+});
+
+describe("baueClozeSatz — nur erstes Vorkommen", () => {
+  it("verdeckt nur das erste Vorkommen des Worts", () => {
+    const r = baueClozeSatz({ w: "av", ue: ["Wasser"], bsp: { t: "av û av", ue: "" } });
+    expect(r?.satz).toBe("____ û av");
+    expect(r?.loesung).toBe("av");
+  });
+});
+
+describe("markiereGelernt — Idempotenz", () => {
+  beforeEach(() => localStorage.clear());
+  it("dasselbe Wort erhöht die Zahl nicht doppelt", () => {
+    expect(markiereGelernt("tr", "su")).toBe(1);
+    expect(markiereGelernt("tr", "su")).toBe(1); // schon drin
+    expect(markiereGelernt("tr", "ev")).toBe(2);
+    expect(gelerntSet("tr").has("su")).toBe(true);
   });
 });

@@ -14,7 +14,7 @@ export function SprachSpiele({ woerter, code, akzent }: { woerter: PaketWort[]; 
     <div className="wow-card" style={{ padding: 16 }}>
       <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
         {([["hoeren", "🎧 Hör-Quiz"], ["satz", "🧩 Satz-Puzzle"], ["cloze", "📝 Lücke"], ["memory", "🃏 Memory"], ["tippen", "⌨️ Tippen"], ["niveau", "🎓 Einstufung"]] as const).map(([m, label]) => (
-          <button key={m} className="wow-chip" onClick={() => setModus(m)}
+          <button key={m} className="wow-chip" aria-pressed={modus === m} onClick={() => setModus(m)}
             style={{ cursor: "pointer", background: modus === m ? `${akzent}33` : undefined, fontWeight: modus === m ? 700 : 400 }}>{label}</button>
         ))}
       </div>

@@ -138,7 +138,7 @@ export function HausaufgabenTabelle({ showToast }: { showToast: ReturnType<typeo
         {kennKachel(kennzahlen.erledigt, "Erledigt", "#3fb950")}
         <div style={{ flex: 1, minWidth: 120, alignSelf: "stretch", display: "flex", flexDirection: "column", justifyContent: "center", gap: 4 }}>
           <div style={{ fontSize: 11, color: "var(--muted-c)" }}>Erledigt-Quote {kennzahlen.quote}%</div>
-          <div role="progressbar" aria-valuenow={kennzahlen.quote} aria-valuemin={0} aria-valuemax={100} style={{ height: 8, borderRadius: 99, background: "var(--panel-2)" }}>
+          <div role="progressbar" aria-label="Erledigt-Quote" aria-valuenow={kennzahlen.quote} aria-valuemin={0} aria-valuemax={100} style={{ height: 8, borderRadius: 99, background: "var(--panel-2)" }}>
             <div style={{ height: "100%", width: `${kennzahlen.quote}%`, borderRadius: 99, background: "#3fb950" }} />
           </div>
         </div>

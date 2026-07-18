@@ -37,7 +37,7 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
       <h2>🧮 Berechnungen</h2>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
         {modes.map((m) => (
-          <button key={m.id} onClick={() => setMode(m.id)} style={{ fontWeight: calcMode === m.id ? 800 : 400 }}>
+          <button key={m.id} onClick={() => setMode(m.id)} aria-pressed={calcMode === m.id} style={{ fontWeight: calcMode === m.id ? 800 : 400 }}>
             {m.lbl}
           </button>
         ))}
@@ -145,7 +145,10 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
 
       {calcMode === "einheiten" && <EinheitenUmrechner />}
 
-      {res && <pre style={{ whiteSpace: "pre-wrap", marginTop: 12, fontWeight: 600 }}>{res}</pre>}
+      {/* Ergebnis-/Fehlermeldung wird für Screenreader angesagt (aria-live). */}
+      <div role="status" aria-live="polite" aria-atomic="true">
+        {res && <pre style={{ whiteSpace: "pre-wrap", marginTop: 12, fontWeight: 600 }}>{res}</pre>}
+      </div>
     </div>
   );
 }
@@ -153,7 +156,7 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
 export function Feld({ id, label, def }: { id: string; label: string; def?: string }) {
   return (
     <div style={{ marginBottom: 6 }}>
-      <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>{label}</label>
+      <label htmlFor={id} style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>{label}</label>
       <input id={id} type="number" defaultValue={def} placeholder="?" />
     </div>
   );
@@ -164,15 +167,15 @@ export function ReiheParallel({ onResult, onBump }: { onResult: (s: string) => v
   return (
     <div>
       <div style={{ marginBottom: 6 }}>
-        <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Widerstände (kommagetrennt, Ω)</label>
+        <label htmlFor="el_rpR" style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Widerstände (kommagetrennt, Ω)</label>
         <input id="el_rpR" placeholder="z.B. 10, 20, 30" />
       </div>
       <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
-        <button onClick={() => setRpMode("reihe")} style={{ fontWeight: rpMode === "reihe" ? 800 : 400 }}>Reihenschaltung</button>
-        <button onClick={() => setRpMode("parallel")} style={{ fontWeight: rpMode === "parallel" ? 800 : 400 }}>Parallelschaltung</button>
+        <button onClick={() => setRpMode("reihe")} aria-pressed={rpMode === "reihe"} style={{ fontWeight: rpMode === "reihe" ? 800 : 400 }}>Reihenschaltung</button>
+        <button onClick={() => setRpMode("parallel")} aria-pressed={rpMode === "parallel"} style={{ fontWeight: rpMode === "parallel" ? 800 : 400 }}>Parallelschaltung</button>
       </div>
       <div style={{ marginBottom: 6 }}>
-        <label style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Betriebsspannung U (V) — optional</label>
+        <label htmlFor="el_rpU" style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>Betriebsspannung U (V) — optional</label>
         <input id="el_rpU" type="number" placeholder="230" />
       </div>
       <button

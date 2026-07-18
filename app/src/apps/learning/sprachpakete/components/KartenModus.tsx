@@ -80,9 +80,9 @@ export function KartenModus({ woerter, code, akzent }: { woerter: PaketWort[]; c
         <div style={{ display: "flex", gap: 6 }}>
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => setVorne((v) => (v === "fremd" ? "de" : "fremd"))}>↔ {vorne === "fremd" ? "Fremd" : "Deutsch"} vorn</button>
           <button className="wow-chip" style={{ cursor: "pointer" }} onClick={() => { setSeed((s) => s + 1); setIdx(0); setOffen(false); }}>🔀 Mischen</button>
-          <button className="wow-chip" style={{ cursor: "pointer", background: nurNeu ? `${akzent}33` : undefined }} onClick={() => { setNurNeu((v) => !v); setIdx(0); setOffen(false); }} title="Nur noch nicht gelernte Wörter">🆕 nur neue</button>
-          <button className="wow-chip" style={{ cursor: "pointer", background: wiederholen ? `${akzent}33` : undefined }} onClick={() => { setWiederholen((v) => !v); setIdx(0); setOffen(false); }} title="Fällige Wörter zuerst (Leitner)">📦 wiederholen{faellig > 0 ? ` (${faellig})` : ""}</button>
-          {ttsVerfuegbar() && <button className="wow-chip" style={{ cursor: "pointer", background: autoTts ? `${akzent}33` : undefined }} onClick={() => setAutoTts((v) => !v)} title="Automatisch vorlesen">🔊 auto</button>}
+          <button className="wow-chip" aria-pressed={nurNeu} style={{ cursor: "pointer", background: nurNeu ? `${akzent}33` : undefined }} onClick={() => { setNurNeu((v) => !v); setIdx(0); setOffen(false); }} title="Nur noch nicht gelernte Wörter">🆕 nur neue</button>
+          <button className="wow-chip" aria-pressed={wiederholen} style={{ cursor: "pointer", background: wiederholen ? `${akzent}33` : undefined }} onClick={() => { setWiederholen((v) => !v); setIdx(0); setOffen(false); }} title="Fällige Wörter zuerst (Leitner)">📦 wiederholen{faellig > 0 ? ` (${faellig})` : ""}</button>
+          {ttsVerfuegbar() && <button className="wow-chip" aria-pressed={autoTts} style={{ cursor: "pointer", background: autoTts ? `${akzent}33` : undefined }} onClick={() => setAutoTts((v) => !v)} title="Automatisch vorlesen">🔊 auto</button>}
         </div>
       </div>
 

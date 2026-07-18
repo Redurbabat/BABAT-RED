@@ -49,6 +49,18 @@ describe("filtereNachReife", () => {
     filtereNachReife(ALLE, "gefestigt");
     expect(ids(ALLE)).toEqual(vorher);
   });
+  it("leere Eingabe ergibt fuer jede Sach-Gruppe eine leere Liste", () => {
+    expect(filtereNachReife([], "neu")).toEqual([]);
+    expect(filtereNachReife([], "lernend")).toEqual([]);
+    expect(filtereNachReife([], "gefestigt")).toEqual([]);
+  });
+  it("stuft reine SM-2-Karten ueber ihr Intervall ein (nicht als neu)", () => {
+    // fsrs-Felder fehlen, aber srsWdh > 0 → masteryStufe nutzt srsIntervall.
+    const sm = karte("sm", { srsWdh: 2, srsIntervall: 50 }); // S=50 → reif → Gruppe gefestigt
+    expect(ids(filtereNachReife([sm], "gefestigt"))).toEqual(["sm"]);
+    expect(filtereNachReife([sm], "neu")).toEqual([]);
+    expect(filtereNachReife([sm], "lernend")).toEqual([]);
+  });
 });
 
 describe("zaehleReifeGruppen", () => {
