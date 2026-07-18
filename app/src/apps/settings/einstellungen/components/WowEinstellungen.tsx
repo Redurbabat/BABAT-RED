@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { CloudSync } from "../../cloud/components/CloudSync";
+import { AutoSicherungPanel } from "../../cloud/components/AutoSicherungPanel";
 import { DatenpaketExport } from "./DatenpaketExport";
 import { Toggle, WowSection, WowRow } from "../../../../components/wow/WowBits";
 import { WowOverview } from "../../../../components/wow/WowOverview";
@@ -224,6 +225,7 @@ export function WowEinstellungen({ showToast, onNavigate }: { showToast: (msg: s
       <WowSection title="Cloud & Daten" icon="☁️">
         <div style={{ padding: 16 }}>
           <CloudSync showToast={showToast} />
+          <AutoSicherungPanel showToast={showToast} />
           <DatenpaketExport showToast={showToast} />
         </div>
       </WowSection>

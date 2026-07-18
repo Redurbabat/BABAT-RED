@@ -1,5 +1,5 @@
 import type { DB } from "../../../../database/schema";
-import { STORAGE_KEY } from "../../../../database/store";
+import { STORAGE_KEY, meldeExternenRestore } from "../../../../database/store";
 import {
   vaultDerive,
   vaultEncrypt,
@@ -210,6 +210,7 @@ export function restoreDb(dbJson: string): void {
     throw new Error("Kein gültiges BABAT-RED-Backup.");
   }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+  meldeExternenRestore(); // andere Tabs laden frisch; dieser Tab schreibt bis zum Reload nicht mehr
 }
 
 /* ===== DB-Mutator: Auto-Sync-Schalter ===== */
