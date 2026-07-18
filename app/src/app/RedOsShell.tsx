@@ -505,10 +505,20 @@ function RedBoot({ anAus, name, teaser }: { anAus: boolean; name?: string; tease
 
   if (!sichtbar) return null;
   return (
-    <div className="red-boot" onClick={() => setSichtbar(false)} role="presentation">
+    <div
+      className="red-boot"
+      onClick={() => setSichtbar(false)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") setSichtbar(false);
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label="Startanimation überspringen"
+    >
+      <span className="red-boot-kicker">PERSONAL INTELLIGENCE SYSTEM</span>
       <div className="red-boot-kern">
         <span className="red-boot-ring" aria-hidden="true" />
-        <span className="red-boot-logo">R</span>
+        <span className="red-boot-logo">RED</span>
       </div>
       <strong>RED OS</strong>
       {/* 500er #485: persönlicher Boot — Begrüßung nach Tageszeit + Tagesziel-Teaser */}
@@ -520,6 +530,8 @@ function RedBoot({ anAus, name, teaser }: { anAus: boolean; name?: string; tease
         })()}
         {teaser ? <><br />{teaser}</> : <><br />Dein persönliches Betriebssystem startet …</>}
       </small>
+      <span className="red-boot-progress" aria-hidden="true"><i /></span>
+      <span className="red-boot-meta">LOCAL-FIRST / CORE 01</span>
     </div>
   );
 }

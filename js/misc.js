@@ -2546,6 +2546,11 @@ window.runGlobalSearch=function(){
 /* Auto-Backup Erinnerung täglich */
 (()=>{
   function checkAutoBackup(){
+    const app=document.getElementById("app");
+    if(!app||app.classList.contains("hidden")){
+      setTimeout(checkAutoBackup,30000);
+      return;
+    }
     const lastDate=DB.settings.lastBackupReminder;
     const today=iso(new Date());
     if(lastDate===today)return;

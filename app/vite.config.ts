@@ -12,6 +12,9 @@ const LAZY_CHUNK_BUDGET_KB = 1050
 // base '/react/' + Ausgabe nach Repo-Root /react, damit die React-App
 // parallel zur unveränderten Vanilla-App (Root /) ausgeliefert werden kann.
 export default defineConfig({
+  // Explizit statt process.cwd(): Windows-Worktrees hinter einer Junction
+  // behalten so denselben kanonischen Pfad für HTML-Einstieg und Build-Ausgabe.
+  root: __dirname,
   plugins: [react(), tailwindcss()],
   base: '/react/',
   build: {

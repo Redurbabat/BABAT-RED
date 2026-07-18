@@ -50,6 +50,17 @@ function toggleGateMode(){
   document.getElementById("gateErr").textContent="";
 }
 
+function toggleGatePassword(){
+  const input=document.getElementById("sbPass");
+  const button=document.getElementById("gatePasswordToggle");
+  if(!input||!button)return;
+  const sichtbar=input.type==="password";
+  input.type=sichtbar?"text":"password";
+  button.textContent=sichtbar?"Verbergen":"Anzeigen";
+  button.setAttribute("aria-label",sichtbar?"Passwort verbergen":"Passwort anzeigen");
+  button.setAttribute("aria-pressed",String(sichtbar));
+}
+
 function startOfflineMode(){
   const err=document.getElementById("gateErr");
   const name=(document.getElementById("sbName")?.value||"").trim();
@@ -219,6 +230,9 @@ function lock(){
   document.getElementById("app").classList.add("hidden");
   document.getElementById("sbEmail").value="";
   document.getElementById("sbPass").value="";
+  document.getElementById("sbPass").type="password";
+  const passwordToggle=document.getElementById("gatePasswordToggle");
+  if(passwordToggle){passwordToggle.textContent="Anzeigen";passwordToggle.setAttribute("aria-pressed","false");}
   document.getElementById("gateErr").textContent="";
 }
 
@@ -239,6 +253,7 @@ function confirmLogout(){
 async function forgotPasswordSB(){
   const email=(document.getElementById("sbEmail")?.value||"").trim();
   if(!email){document.getElementById("gateErr").textContent="❌ Bitte zuerst E-Mail eingeben.";return;}
+  if(!sb){document.getElementById("gateErr").textContent="Cloud-Verbindung ist gerade nicht verfügbar. Du kannst RED offline starten.";return;}
   const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
   if(error)document.getElementById("gateErr").textContent="❌ "+error.message;
   else{document.getElementById("gateErr").style.color="var(--accent2)";document.getElementById("gateErr").textContent="✅ Reset-Link an "+email+" gesendet!";}

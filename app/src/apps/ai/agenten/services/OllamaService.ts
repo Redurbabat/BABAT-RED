@@ -684,36 +684,38 @@ export function kiChatMitTools(db: DB, messages: ChatMessage[], tools: unknown[]
   const c = kiConfig(db);
   const start = Date.now();
   const inText = messages.map((m) => m.content).join(" ");
-  setzeNutzung(null);
+  const usage: { wert: { in: number; out: number } | null } = { wert: null };
+  const onUsage: UsageCb = (u) => { usage.wert = u; };
   const roh = (): Promise<ToolAntwort> => {
     if (c.provider === "anthropic") {
       if (!c.key) throw new KiFehler("auth", "Claude (Anthropic): API-Schlüssel fehlt (RED AI → KI-Anbieter).");
-      return anthropicChatTools(c.url, c.key, c.model, messages, tools, signal);
+      return anthropicChatTools(c.url, c.key, c.model, messages, tools, signal, onUsage);
     }
     if (c.provider === "openai") {
       if (!c.url || !c.key) throw new KiFehler("auth", "Cloud-KI: Basis-URL und API-Schlüssel fehlen (RED AI → KI-Anbieter).");
-      return openaiChatTools(c.url, c.key, c.model, messages, tools, signal);
+      return openaiChatTools(c.url, c.key, c.model, messages, tools, signal, onUsage);
     }
-    return ollamaChatTools(c.url, c.model, messages, tools, c.secret, signal);
+    return ollamaChatTools(c.url, c.model, messages, tools, c.secret, signal, onUsage);
   };
   return (async () => {
     let ok = true;
     let out: ToolAntwort = { text: "", toolCalls: [] };
+    let fehlerArt: string | undefined;
     try { out = await mitRetry(roh, () => false); return out; }
-    catch (e) { ok = false; throw e; }
+    catch (e) { ok = false; fehlerArt = e instanceof KiFehler ? e.art : "unbekannt"; throw e; }
     finally {
       const tok = (s: string) => Math.max(0, Math.ceil((s || "").length / 4));
-      const nutzung = holeNutzung();
+      const nutzung = usage.wert;
       void protokolliereOps({
         provider: c.provider, model: c.model || "?",
         tokensIn: nutzung?.in ?? tok(inText), tokensOut: nutzung?.out ?? tok(out.text),
-        geschaetzt: !nutzung, ms: Date.now() - start, ok,
+        geschaetzt: !nutzung, ms: Date.now() - start, ok, fehlerArt,
       });
     }
   })();
 }
 
-async function openaiChatTools(url: string, key: string, model: string, messages: ChatMessage[], tools: unknown[], signal?: AbortSignal): Promise<ToolAntwort> {
+async function openaiChatTools(url: string, key: string, model: string, messages: ChatMessage[], tools: unknown[], signal?: AbortSignal, onUsage?: UsageCb): Promise<ToolAntwort> {
   let res: Response;
   try {
     res = await fetch(`${url.replace(/\/$/, "")}/chat/completions`, {
@@ -736,11 +738,11 @@ async function openaiChatTools(url: string, key: string, model: string, messages
   const text = (msg?.content || "").trim();
   const toolCalls = (msg?.tool_calls || []).map((tc) => ({ id: tc.id, name: tc.function?.name || "", args: parseArgs(tc.function?.arguments) })).filter((t) => t.name);
   if (!text && !toolCalls.length) throw new KiFehler("leer", "Leere Antwort vom Modell.");
-  if (json.usage) setzeNutzung({ in: json.usage.prompt_tokens || 0, out: json.usage.completion_tokens || 0 });
+  if (json.usage) onUsage?.({ in: json.usage.prompt_tokens || 0, out: json.usage.completion_tokens || 0 });
   return { text, toolCalls };
 }
 
-async function anthropicChatTools(url: string, key: string, model: string, messages: ChatMessage[], tools: unknown[], signal?: AbortSignal): Promise<ToolAntwort> {
+async function anthropicChatTools(url: string, key: string, model: string, messages: ChatMessage[], tools: unknown[], signal?: AbortSignal, onUsage?: UsageCb): Promise<ToolAntwort> {
   const { system, messages: msgs } = fuerAnthropic(messages);
   let res: Response;
   try {
@@ -763,11 +765,11 @@ async function anthropicChatTools(url: string, key: string, model: string, messa
   const text = (json.content || []).filter((b) => b.type === "text").map((b) => b.text || "").join("").trim();
   const toolCalls = (json.content || []).filter((b) => b.type === "tool_use").map((b) => ({ name: b.name || "", args: parseArgs(b.input) })).filter((t) => t.name);
   if (!text && !toolCalls.length) throw new KiFehler("leer", "Leere Antwort vom Modell.");
-  if (json.usage) setzeNutzung({ in: json.usage.input_tokens || 0, out: json.usage.output_tokens || 0 });
+  if (json.usage) onUsage?.({ in: json.usage.input_tokens || 0, out: json.usage.output_tokens || 0 });
   return { text, toolCalls };
 }
 
-async function ollamaChatTools(url: string, model: string, messages: ChatMessage[], tools: unknown[], secret?: string, signal?: AbortSignal): Promise<ToolAntwort> {
+async function ollamaChatTools(url: string, model: string, messages: ChatMessage[], tools: unknown[], secret?: string, signal?: AbortSignal, onUsage?: UsageCb): Promise<ToolAntwort> {
   let res: Response;
   try {
     res = await fetch(`${url.replace(/\/$/, "")}/api/chat`, {
@@ -789,6 +791,6 @@ async function ollamaChatTools(url: string, model: string, messages: ChatMessage
   const text = (json.message?.content || "").trim();
   const toolCalls = (json.message?.tool_calls || []).map((tc) => ({ name: tc.function?.name || "", args: parseArgs(tc.function?.arguments) })).filter((t) => t.name);
   if (!text && !toolCalls.length) throw new KiFehler("leer", "Leere Antwort vom Modell.");
-  if (json.prompt_eval_count || json.eval_count) setzeNutzung({ in: json.prompt_eval_count || 0, out: json.eval_count || 0 });
+  if (json.prompt_eval_count || json.eval_count) onUsage?.({ in: json.prompt_eval_count || 0, out: json.eval_count || 0 });
   return { text, toolCalls };
 }
