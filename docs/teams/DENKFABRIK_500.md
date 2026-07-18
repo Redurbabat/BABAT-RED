@@ -40,6 +40,11 @@
 | 21 | Metro-Polish: Umsteige-Knoten (Feature + UI + Tests) | 173–177 | ✅ |
 | 22 | Realm-Polish: Erkundungs-Fortschritt (Feature + UI + Tests) | 178–182 | ✅ |
 | 23 | Vitest für Vault-Sync (konfliktsicher, In-Memory-FS-Fake) | 183–187 | ✅ |
+| 24 | Vitest für RED Singularity (Aggregations-Invarianten) | 188–191 | ✅ |
+
+### Welle 24 — Details (Posten 188–191)
+Der „verbindende Intelligenz"-Aggregator abgesichert (640 Tests): 188. wohlgeformte Lage ohne Crash.
+189. Vorschläge-Kappe 5 + prio-Sortierung. 190. immer ≥1 Vorschlag (Fallback). 191. `dringend` = Zahl dringlicher Status.
 
 ### Welle 23 — Details (Posten 183–187)
 Datenintegrität des Ordner-Syncs abgesichert (636 Tests) — mit In-Memory-Fake der File System Access API:
