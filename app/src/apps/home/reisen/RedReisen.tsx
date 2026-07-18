@@ -55,7 +55,7 @@ function ReiseKarte({ s, update, showToast }: {
             </label>
           ))}
           <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-            <input placeholder="Neuer Punkt …" aria-label="Neuer Punkt" value={neu} onChange={(e) => setNeu(e.target.value)} style={{ flex: 1 }} />
+            <input placeholder="Neuer Punkt …" aria-label="Neuer Punkt" value={neu} onChange={(e) => setNeu(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (() => { if (neu.trim()) { update(fuegeCheckHinzu(r.id, neu)); setNeu(""); } })()} style={{ flex: 1 }} />
             <button className="wow-btn" aria-label="Hinzufügen" title="Hinzufügen" onClick={() => { if (neu.trim()) { update(fuegeCheckHinzu(r.id, neu)); setNeu(""); } }}>＋</button>
           </div>
           {/* 500er #335: Packlisten-Vorlagen (duplikatsicher) */}

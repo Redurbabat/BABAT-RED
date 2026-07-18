@@ -204,7 +204,7 @@ export function BaustelleView({ showToast }: BaustelleViewProps) {
           </div>
         ))}
         <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-          <input placeholder="Neue Baustelle" aria-label="Neue Baustelle" value={newSite} onChange={(e) => setNewSite(e.target.value)} />
+          <input placeholder="Neue Baustelle" aria-label="Neue Baustelle" value={newSite} onChange={(e) => setNewSite(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleAddSite()} />
           <button onClick={handleAddSite} aria-label="Hinzufügen" title="Hinzufügen">＋</button>
         </div>
       </div>
