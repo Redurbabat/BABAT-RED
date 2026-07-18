@@ -202,6 +202,9 @@ export async function mehrpfadigeHealth(db: DB, id: string): Promise<boolean> {
   const cfg = sidecarConfig(db, id);
   const info = SIDECAR_INSTALL[id];
   if (!cfg.url || !info) return false;
+  // Kill-Switch gilt auch für den mehrpfadigen Health-Check: kein Fetch, kein Token
+  // an einen ausgeschalteten Dienst (Konsistenz mit sidecarFetch/sidecarHealth, Welle 7).
+  if (cfg.enabled === false) return false;
   const base = cfg.url.replace(/\/$/, "");
   for (const pfad of info.healthPfade) {
     try {

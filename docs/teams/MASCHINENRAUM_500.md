@@ -158,10 +158,21 @@ unverhältnismäßig).
 
 ---
 
-## Audit-Backlog: Stand
+## Audit-Backlog Runde 1: Stand
 Alle **17 CONFIRMED + safe** Findings aus dem Multi-Agent-Audit sind umgesetzt (Wellen 7–13).
 2 REFUTED bewusst nicht angefasst; 2 tote kernel-Dateien nicht gelöscht (Verfassung: keine
 Löschung ohne Nutzer-Freigabe → Aufräum-PR nach Auswahl).
+
+## Audit-Backlog Runde 2 (loop-until-dry, fokussiert auf tools/redcode + Test-Lücken)
+9 CONFIRMED + safe (1 REFUTED). Abarbeitung ab Welle 14.
+
+### Welle 14 — RED Code Korrektheit/Sicherheit (Audit R2) ✅
+- [x] 54. **Stille Datei-Korruption behoben** (`entwicklerAktion`/`extrahiereCode`): enthält die QUELLDATEI selbst ```-Zäune (Markdown/Template-Strings), schließt das erste innere ``` den extrahierten Block vorzeitig → eine abgeschnittene Datei würde still übernommen. Jetzt: bei ```-Zäunen im Quelltext KEINE Auto-Übernahme (neuerCode=null + ehrlicher Hinweis, manuell übernehmen). **medium**.
+- [x] 55. **Diff-OOM-Schranke** (`zeilenDiff`): die volle (n+1)×(m+1)-LCS-Matrix fror bei großen Dateien den Editor ein / OOM. Ab `MAX_LCS_ZELLEN` (≈2000×2000) greift ein leichter O(n+m)-Fallback (`grossDiff`: gemeinsamer Präfix/Suffix, Mitte weg+hinzu). **medium**.
+- [x] 56. **`mehrpfadigeHealth` Kill-Switch**: sendet keinen Fetch/Token mehr an einen ausgeschalteten Dienst (analog `sidecarHealth`, Welle 7). **medium-sec**.
+- [x] 57. Vitest (+6): diff-Fallback (schnell, findet Änderung, Anhang, identisch), mehrpfadigeHealth (Kill-Switch ohne Fetch, ohne URL).
+
+**Verifikation Welle 14:** tsc 0 · oxlint 0 Fehler · vitest **541/541** grün (+6).
 
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
