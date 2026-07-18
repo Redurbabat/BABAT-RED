@@ -68,7 +68,7 @@ export function DeveloperPanel() {
 
   // DB-Inspektor: Top-Level-Bereiche read-only als gekürztes JSON.
   // Sensible Bereiche sind KOMPLETT ausgeschlossen.
-  const GESPERRT = new Set(["passwoerter", "tagebuch", "pwHash"]);
+  const GESPERRT = new Set(["passwoerter", "tagebuch", "pwHash", "pinHash"]);
   const bereiche = Object.keys(db as unknown as Record<string, unknown>)
     .filter((k) => !GESPERRT.has(k))
     .sort();
@@ -76,11 +76,23 @@ export function DeveloperPanel() {
     if (!inspektor) return "";
     try {
       const wert = (db as unknown as Record<string, unknown>)[inspektor];
-      // Geheimnisse maskieren, falls im redOs-Objekt
-      const sicher = inspektor === "redOs"
-        ? { ...(wert as Record<string, unknown>), openaiKey: "•••", ollamaSecret: "•••" }
-        : wert;
-      const text = JSON.stringify(sicher, null, 1) ?? "undefined";
+      // Rekursive Redaktion statt Einzel-Allowlist: JEDES Feld, dessen Name nach
+      // Geheimnis riecht (key/token/secret/hash/passwort), wird maskiert — auch tief
+      // verschachtelt (anthropicKey, git.token, sidecars, music). Private Bereiche
+      // (intima) werden komplett ausgeblendet. „Zeigt NIE Schlüssel" gilt damit echt.
+      const GEHEIM = /key|token|secret|hash|passwor/i;
+      const PRIVAT = new Set(["intima", "tagebuch", "passwoerter"]);
+      const redigiere = (v: unknown): unknown => {
+        if (v === null || typeof v !== "object") return v;
+        if (Array.isArray(v)) return v.map(redigiere);
+        const out: Record<string, unknown> = {};
+        for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+          if (PRIVAT.has(k)) { out[k] = "(privat — ausgeblendet)"; continue; }
+          out[k] = GEHEIM.test(k) && x != null && typeof x !== "object" ? "•••" : redigiere(x);
+        }
+        return out;
+      };
+      const text = JSON.stringify(redigiere(wert), null, 1) ?? "undefined";
       return text.length > 4000 ? text.slice(0, 4000) + "\n… (gekürzt)" : text;
     } catch {
       return "(nicht lesbar)";
