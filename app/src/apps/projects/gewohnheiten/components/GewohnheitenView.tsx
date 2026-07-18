@@ -20,6 +20,7 @@ import {
   weekStats,
 } from "../services/GewohnheitenService";
 import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
+import { GewohnheitenTabelle } from "./GewohnheitenTabelle";
 
 const TAGE_KURZ = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 
@@ -32,6 +33,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
   const [name, setName] = useState("");
   const [ico, setIco] = useState("");
   const [tage, setTage] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]); // 500er #352
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle">("karten");
 
   // Altdaten-Schutz: fehlt checks, mit leerem Array anzeigen (Mutationen laufen
   // ohnehin per id über den Service, der die echte DB heilt).
@@ -179,6 +181,16 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
 
       {gwh.length === 0 && <p>Noch keine Gewohnheiten. Starte mit einer kleinen Gewohnheit.</p>}
 
+      {gwh.length > 0 && (
+        <div style={{ display: "flex", gap: 6, marginBottom: 2 }}>
+          <button className={`wow-chip${ansicht === "karten" ? " active" : ""}`} aria-pressed={ansicht === "karten"} onClick={() => setAnsicht("karten")} title="Karten-Ansicht">🗂 Karten</button>
+          <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"} onClick={() => setAnsicht("tabelle")} title="Tabellen-Ansicht (Streaks &amp; Quote)">▤ Tabelle</button>
+        </div>
+      )}
+
+      {ansicht === "tabelle" ? (
+        <GewohnheitenTabelle gwh={gwh} heute={today} />
+      ) : (
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12 }}>
         {[...gwh]
           .sort((a, b) => {
@@ -269,6 +281,7 @@ export function GewohnheitenView({ showToast }: GewohnheitenViewProps) {
             );
           })}
       </div>
+      )}
     </div>
   );
 }
