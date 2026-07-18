@@ -4,8 +4,10 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   PALETTEN, BILDWELT_PALETTEN, lesePalette, setzePalette, loeschePalette,
-  wendePaletteAn, istMix, setzeMix, wendeDomaenenMix, type Palette,
+  wendePaletteAn, istMix, setzeMix, wendeDomaenenMix, setzeDomainFarbe,
+  domaenenPalette, type Palette,
 } from "./PaletteService";
+import { DOMAINS } from "../../../registry/navigationRegistry";
 import { setLook } from "../../../settings/redLook";
 import { LookPortabel } from "./LookPortabel";
 
@@ -25,6 +27,14 @@ export function RedPalette({ showToast, onNavigate }: {
   const aktuell = lesePalette(db);
   const [eigen, setEigen] = useState<string>(aktuell?.accent ?? "#c9a76a");
   const [mix, setMix] = useState<boolean>(istMix());
+  const [mixTick, setMixTick] = useState(0); // Re-Render nach Bereichsfarben-Änderung (localStorage)
+
+  // Eine Bereichsfarbe im Gemischt-Modus setzen (live, wenn man den Bereich gerade sieht — hier: settings).
+  const setzeBereich = (domainId: string, hex: string | null) => {
+    setzeDomainFarbe(domainId, hex);
+    setMixTick((t) => t + 1);
+    if (domainId === "settings") wendeDomaenenMix("settings");
+  };
 
   // Eine Farbe für die GANZE App: RedLook-Akzent (--accent-c) + --wow-accent* + speichern.
   const waehle = (p: Palette) => {
@@ -97,6 +107,30 @@ export function RedPalette({ showToast, onNavigate }: {
             {mix ? "✓ Gemischt an" : "Gemischt einschalten"}
           </button>
         </div>
+
+        {/* Bereichsfarben frei wählen (nur im Gemischt-Modus) */}
+        {mix && (
+          <div className="wow-card" style={{ padding: 16, marginBottom: 14 }} data-mix-tick={mixTick}>
+            <div style={{ fontWeight: 700, marginBottom: 4 }}>Farbe je Bereich</div>
+            <div style={{ fontSize: 11.5, opacity: 0.55, marginBottom: 10 }}>Tippe eine Farbe an — sie gilt für diesen Bereich, sobald du ihn öffnest.</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 8 }}>
+              {DOMAINS.map((d) => {
+                const p = domaenenPalette(d.id);
+                return (
+                  <label key={d.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 10, border: "1px solid var(--panel-2)" }}>
+                    <input type="color" value={p.accent} aria-label={`Farbe für ${d.label}`}
+                      onChange={(e) => setzeBereich(d.id, e.target.value)}
+                      style={{ width: 30, height: 26, border: "none", background: "none", cursor: "pointer", flex: "0 0 auto" }} />
+                    <span style={{ fontSize: 12.5, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.label}</span>
+                    <button className="wow-chip" onClick={(e) => { e.preventDefault(); setzeBereich(d.id, null); }}
+                      title="Auf Vorgabe zurück" aria-label={`${d.label} auf Vorgabe zurücksetzen`}
+                      style={{ marginLeft: "auto", fontSize: 11, padding: "1px 6px" }}>↺</button>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* 30 Farbwelten aus der Bildwelt */}
         <div className="wow-card" style={{ padding: 16, marginBottom: 14, opacity: mix ? 0.55 : 1 }}>
