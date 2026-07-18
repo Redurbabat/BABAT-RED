@@ -1,6 +1,5 @@
-import type { DB, RedOs, WissenNotiz, WissenOrdner } from "../../../../database/schema";
+import type { DB, WissenNotiz, WissenOrdner } from "../../../../database/schema";
 import { sichereNotizVersion } from "../../versionen/services/NotizVersionenService";
-import { createDefaultRedOs } from "../../../../database/schema";
 import { uid } from "../../../../database/store";
 import { emit } from "../../../../core/kernel";
 import { iso } from "../../../../utils/date";
@@ -23,31 +22,12 @@ export const ORDNER: { id: WissenOrdner; name: string; ico: string }[] = [
   { id: "archive", name: "Archiv", ico: "🗄️" },
 ];
 
-/** Fehlende Felder IN-PLACE auffüllen — alte Backups können ein Teil-redOs
- * enthalten. Wichtig: Objekt-Identität bleibt erhalten (Mutatoren!). */
-function vervollstaendigeInPlace(r: Partial<RedOs>): RedOs {
-  const d = createDefaultRedOs();
-  for (const k of Object.keys(d) as (keyof RedOs)[]) {
-    if (r[k] === undefined) (r as Record<string, unknown>)[k] = d[k];
-  }
-  const m = r.memory as Partial<RedOs["memory"]>;
-  if (m.kurzzeit === undefined) m.kurzzeit = [];
-  if (m.mittelfristig === undefined) m.mittelfristig = [];
-  if (m.langzeit === undefined) m.langzeit = [];
-  return r as RedOs;
-}
-
-/** RedOs-Zustand lesen, ohne die DB zu verändern (für Komponenten). */
-export function leseRedOs(db: DB): RedOs {
-  if (!db.redOs) return createDefaultRedOs();
-  return vervollstaendigeInPlace({ ...db.redOs, memory: { ...db.redOs.memory } });
-}
-
-/** RedOs-Zustand in einem Mutator sicherstellen (selbstheilend, in-place). */
-export function ros(db: DB): RedOs {
-  if (!db.redOs) db.redOs = createDefaultRedOs();
-  return vervollstaendigeInPlace(db.redOs);
-}
+/* ros()/leseRedOs()/vervollstaendigeInPlace leben jetzt in database/redOsState
+ * (Perf: winzige Primitive, die eager Nutzer wie PaletteService sonst den
+ * ganzen Notizen-Service in den Boot-Pfad ziehen ließen). Re-Export hält
+ * alle bestehenden Importe gültig — EINE Quelle bleibt EINE Quelle. */
+import { leseRedOs, ros } from "../../../../database/redOsState";
+export { leseRedOs, ros };
 
 function jetzt(): string {
   return new Date().toISOString();

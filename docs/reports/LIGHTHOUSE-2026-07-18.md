@@ -36,3 +36,16 @@
   a) index-Chunk weiter splitten (Shell vs. Dashboard-Route),
   b) CSS je Domäne aufteilen,
   c) `modulepreload`-Liste kuratieren (Kalender-/Gewohnheiten-Service laden früh).
+
+## Nachtrag (gleiche Session, Welle P8 — Boot-Pfad-Diät umgesetzt)
+
+Die „unused JavaScript"-Chance wurde direkt angegangen:
+- `database/redOsState.ts` NEU: ros()/leseRedOs() aus dem großen WissenService
+  extrahiert (WissenService re-exportiert — alle ~120 Importe unverändert).
+  Eager-Nutzer (PaletteService, Musik-Engines, core/consent) hängen jetzt am
+  Mini-Modul statt am Notizen-Service.
+- App.tsx lädt CreatorService (eigenes Theme) und RegelService (Automation)
+  jetzt dynamisch; die Befehlspaletten-Notiz lädt WissenService erst beim Klick.
+- Messwerte: index-Chunk 311 → 237 KB (−74 KB); KalenderService,
+  GewohnheitenService, HomeService und WissenService sind komplett aus der
+  modulepreload-Liste verschwunden (vorher 9 Einträge, jetzt 6 kleine).

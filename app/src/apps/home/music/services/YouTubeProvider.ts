@@ -1,5 +1,5 @@
 import type { DB } from "../../../../database/schema";
-import { ros, leseRedOs } from "../../../brain/wissen/services/WissenService";
+import { ros, leseRedOs } from "../../../../database/redOsState";
 import type { MusicProvider } from "./MusicProvider";
 import { musicEnv } from "./MusicProvider";
 import type { MusicTrack, MusicPlaylist, NowPlaying } from "./types";

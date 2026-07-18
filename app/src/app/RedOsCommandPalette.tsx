@@ -9,7 +9,6 @@ import { SPACES } from "./redOsSpaces";
 import { sucheInhalte } from "../core/module";
 import { leseZuletztTabs } from "./zuletztTabs";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
-import { neueNotiz } from "../apps/brain/wissen/services/WissenService";
 import { ladeJsonHerunter } from "../utils/portabel";
 import { iso } from "../utils/date";
 
@@ -133,7 +132,8 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
         id: "action:neue-notiz", label: "Neue Notiz anlegen", detail: "Aktion · legt an und öffnet das Brain", icon: "＋",
         keywords: "neue notiz anlegen schreiben aktion erstellen",
         run: () => {
-          update(neueNotiz("Neue Notiz", "inbox").mutator);
+          // Perf: WissenService nicht im Boot-Pfad — erst beim Klick laden.
+          void import("../apps/brain/wissen/services/WissenService").then((m) => update(m.neueNotiz("Neue Notiz", "inbox").mutator));
           onNavigate("wissen");
         },
       },
