@@ -8,8 +8,8 @@
  *  - /react/assets/* (content-gehasht, unveränderlich): CACHE-FIRST.
  *  - Alles andere (Lexikon-Dumps, externe APIs): unberührt durchreichen.
  * ============================================================ */
-const SHELL = "red-os-shell-v45";
-const ASSETS = "red-os-assets-v45";
+const SHELL = "red-os-shell-v46";
+const ASSETS = "red-os-assets-v46";
 const START = "/react/";
 
 self.addEventListener("install", (e) => {
