@@ -80,6 +80,9 @@ export interface OpsAuswertung {
   proProvider: { name: string; kosten: number; anzahl: number }[];
   proAgent: { name: string; kosten: number; anzahl: number }[];
   fehler: number;
+  /** Fehlgeschlagene Aufrufe nach Art (netzwerk/auth/ratelimit/…) — macht das Log
+   * diagnostisch. Nur Einträge mit gesetzter fehlerArt; ältere Logs ohne Feld → „?". */
+  fehlerNachArt: { art: string; anzahl: number }[];
 }
 
 /** 📈 Kosten je Tag (letzte `tage` Tage) für den Verlaufs-Chart — pure über
@@ -109,12 +112,13 @@ export function werteOpsAus(db: DB, heute: Date = new Date()): OpsAuswertung {
   let heuteKosten = 0, monatKosten = 0, tage30Kosten = 0, monatTokens = 0, fehler = 0;
   const prov = new Map<string, { kosten: number; anzahl: number }>();
   const ag = new Map<string, { kosten: number; anzahl: number }>();
+  const fehlerArt = new Map<string, number>();
   for (const e of o.log) {
     const tag = (e.zeit || "").slice(0, 10);
     if (tag === heuteStr) heuteKosten += e.kosten;
     if (tag.slice(0, 7) === monatStr) { monatKosten += e.kosten; monatTokens += e.tokensIn + e.tokensOut; }
     if (tag >= vor30) tage30Kosten += e.kosten;
-    if (!e.ok) fehler += 1;
+    if (!e.ok) { fehler += 1; const art = e.fehlerArt || "?"; fehlerArt.set(art, (fehlerArt.get(art) ?? 0) + 1); }
     const p = prov.get(e.provider) || { kosten: 0, anzahl: 0 }; p.kosten += e.kosten; p.anzahl += 1; prov.set(e.provider, p);
     const aName = e.agent || "—"; const a = ag.get(aName) || { kosten: 0, anzahl: 0 }; a.kosten += e.kosten; a.anzahl += 1; ag.set(aName, a);
   }
@@ -122,5 +126,6 @@ export function werteOpsAus(db: DB, heute: Date = new Date()): OpsAuswertung {
     gesamt: o.log.length, heuteKosten, monatKosten, tage30Kosten, monatTokens, fehler,
     proProvider: [...prov.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.kosten - a.kosten),
     proAgent: [...ag.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.kosten - a.kosten),
+    fehlerNachArt: [...fehlerArt.entries()].map(([art, anzahl]) => ({ art, anzahl })).sort((a, b) => b.anzahl - a.anzahl),
   };
 }

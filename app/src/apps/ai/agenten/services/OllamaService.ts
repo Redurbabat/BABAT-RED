@@ -523,11 +523,13 @@ export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: strin
   return (async () => {
     let ok = true;
     let out = "";
+    let fehlerArt: string | undefined;
     try {
       out = await mitRetry(roh, () => gestreamt);
       return out;
     } catch (e) {
       ok = false;
+      fehlerArt = e instanceof KiFehler ? e.art : "unbekannt";
       throw e;
     } finally {
       const tok = (s: string) => Math.max(0, Math.ceil((s || "").length / 4));
@@ -537,14 +539,14 @@ export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: strin
         tokensIn: nutzung?.in ?? tok(inText),
         tokensOut: nutzung?.out ?? tok(out),
         geschaetzt: !nutzung,
-        ms: Date.now() - start, ok,
+        ms: Date.now() - start, ok, fehlerArt,
       });
     }
   })();
 }
 
 /** Trace-Logger (dynamischer Import, damit OllamaService leichtgewichtig bleibt). */
-async function protokolliereOps(e: { provider: string; model: string; tokensIn: number; tokensOut: number; ms: number; ok: boolean; geschaetzt: boolean }) {
+async function protokolliereOps(e: { provider: string; model: string; tokensIn: number; tokensOut: number; ms: number; ok: boolean; geschaetzt: boolean; fehlerArt?: string }) {
   try {
     const [{ protokolliereKiAufruf }, { dbStore }] = await Promise.all([
       import("../../ops/services/OpsService"),

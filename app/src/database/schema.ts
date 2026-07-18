@@ -314,6 +314,9 @@ export interface OpsEintrag {
   ms: number;
   ok: boolean;
   geschaetzt?: boolean; // true = Token per chars/4 geschätzt, false = echte Provider-usage
+  /** Bei ok:false die Fehler-Art (netzwerk/auth/modell/leer/ratelimit/unbekannt) —
+   * macht das Ops-Log diagnostisch: „warum" schlug der Aufruf fehl? Additiv/optional. */
+  fehlerArt?: string;
 }
 export interface OpsState {
   preisIn: number;

@@ -147,5 +147,15 @@ describe("kiChat (Integration, gemockter fetch)", () => {
     const log = dbStore.getSnapshot().redOs?.ops?.log ?? [];
     expect(log.length).toBeGreaterThan(vorher);
     expect(log[0].ok).toBe(false);
+    // Diagnose: die Fehler-Art landet im Trace (500 → „unbekannt").
+    expect(log[0].fehlerArt).toBe("unbekannt");
   });
+
+  it("records the failure reason (fehlerArt) for a network error", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    const db = dbStore.getSnapshot();
+    await kiChat(db, [{ role: "user", content: "Hallo" }]).catch(() => {});
+    await new Promise((r) => setTimeout(r, 50));
+    expect((dbStore.getSnapshot().redOs?.ops?.log ?? [])[0]?.fehlerArt).toBe("netzwerk");
+  }, 15000);
 });

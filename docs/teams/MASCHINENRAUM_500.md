@@ -234,8 +234,15 @@ Fußabdruck in der großen, geteilten Chat-View (1 Import + 1 JSX-Zeile).
 
 **Verifikation Welle 21:** tsc 0 · oxlint 0 Fehler · vitest **569/569** grün (+2).
 
+### Welle 22 — Ops-Feinschliff: Fehler-Grund im Trace ✅
+- [x] 81. Das Ops-Log wusste bei Fehlern nur `ok:false`, nicht **warum**. Jetzt trägt jeder Trace die `fehlerArt` (netzwerk/auth/ratelimit/modell/leer/unbekannt) — an beiden Choke-Points (kiChat + kiChatMitWerkzeugen). Schema additiv `OpsEintrag.fehlerArt`.
+- [x] 82. `werteOpsAus.fehlerNachArt` gruppiert Fehler nach Art; RED Ops zeigt eine Klartext-Aufschlüsselung (🌐 Netzwerk · 🔑 Auth · ⏳ Rate-Limit …) — macht das Dashboard diagnostisch.
+- [x] 83. Vitest (+7): fehlerArt im Trace (500→unbekannt, Netzfehler→netzwerk), fehlerNachArt-Gruppierung (Altdaten→„?", keine Fehler→leer), kostenProTag.
+
+**Verifikation Welle 22:** tsc 0 · oxlint 0 Fehler · vitest **574/574** grün (+7).
+
 ## Gesamt-Stand
-**21 Wellen**, 80 dokumentierte Verbesserungspunkte, **569 Vitest-Tests** (Start: 465),
+**22 Wellen**, 83 dokumentierte Verbesserungspunkte, **574 Vitest-Tests** (Start: 465),
 alles auf `team/maschinenraum-ai` gepusht, je Welle tsc 0 · oxlint 0 Fehler · vitest grün.
 - **W1–6:** Echtes JSON-Schema-Function-Calling (Kern + agentische Schleife + Lese/Schreib-Tools + kernel-Anbindung + Doku + Validierung).
 - **W7–13:** Alle 17 adversarial-verifizierten Funde aus Audit-Runde 1 (Sicherheit/RED MAX/Loop/Tools/Chat/Robustheit/Nebenläufigkeit).

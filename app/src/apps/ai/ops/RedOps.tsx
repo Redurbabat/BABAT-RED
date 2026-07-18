@@ -14,6 +14,15 @@ import { werteOpsAus, leseOps, setzeTier, kostenProTag, BUDGET_TIERS } from "./s
  * ============================================================ */
 
 const AKZENT = "#8fa5ae";
+/** Klartext-Labels für die Fehler-Arten aus dem KI-Trace (KiFehlerArt). */
+const FEHLER_LABEL: Record<string, string> = {
+  netzwerk: "🌐 Netzwerk",
+  auth: "🔑 Auth",
+  ratelimit: "⏳ Rate-Limit",
+  modell: "📦 Modell",
+  leer: "␀ Leer",
+  unbekannt: "❓ Unbekannt",
+};
 const usd = (n: number) => "$" + n.toFixed(n < 1 ? 3 : 2);
 
 export function RedOps({ showToast, onNavigate }: {
@@ -50,6 +59,16 @@ export function RedOps({ showToast, onNavigate }: {
             <Stat label="Aufrufe" wert={String(a.gesamt)} />
             <Stat label="Fehler" wert={String(a.fehler)} farbe={a.fehler ? "#c9a76a" : "#4ade80"} />
           </div>
+          {a.fehlerNachArt.length > 0 && (
+            <div style={{ marginTop: 8, fontSize: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} role="status">
+              <span style={{ opacity: 0.55 }}>Fehler nach Art:</span>
+              {a.fehlerNachArt.map((f) => (
+                <span key={f.art} style={{ padding: "1px 7px", borderRadius: 6, background: "rgba(201,167,106,0.12)", border: "1px solid rgba(201,167,106,0.28)", whiteSpace: "nowrap" }}>
+                  {FEHLER_LABEL[f.art] ?? f.art}: {f.anzahl}
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ marginTop: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
               <span>Budget-Tier: <b>{tier.label}</b> ({usd(tier.monat)}/Monat)</span>

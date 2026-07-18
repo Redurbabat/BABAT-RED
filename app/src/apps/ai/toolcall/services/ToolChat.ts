@@ -147,6 +147,7 @@ export function kiChatMitWerkzeugen(db: DB, messages: ChatMessage[], defs: RedTo
   const inText = messages.map((m) => (typeof m.content === "string" ? m.content : "")).join(" ");
   return (async () => {
     let ok = true;
+    let fehlerArt: string | undefined;
     let erg: RohErgebnis = { text: "", toolCalls: [], usage: null };
     try {
       // Nicht-streamend → warGestreamt bleibt false, Retry greift bei „netzwerk".
@@ -154,6 +155,7 @@ export function kiChatMitWerkzeugen(db: DB, messages: ChatMessage[], defs: RedTo
       return { text: erg.text, toolCalls: erg.toolCalls };
     } catch (e) {
       ok = false;
+      fehlerArt = e instanceof KiFehler ? e.art : "unbekannt";
       throw e;
     } finally {
       const tok = (s: string) => Math.max(0, Math.ceil((s || "").length / 4));
@@ -163,13 +165,13 @@ export function kiChatMitWerkzeugen(db: DB, messages: ChatMessage[], defs: RedTo
         tokensIn: erg.usage?.in ?? tok(inText),
         tokensOut: erg.usage?.out ?? tok(antwortText),
         geschaetzt: !erg.usage,
-        ms: Date.now() - start, ok,
+        ms: Date.now() - start, ok, fehlerArt,
       });
     }
   })();
 }
 
-async function protokolliereOpsTool(e: { provider: string; model: string; agent: string; tokensIn: number; tokensOut: number; ms: number; ok: boolean; geschaetzt: boolean }) {
+async function protokolliereOpsTool(e: { provider: string; model: string; agent: string; tokensIn: number; tokensOut: number; ms: number; ok: boolean; geschaetzt: boolean; fehlerArt?: string }) {
   try {
     dbStore.update(protokolliereKiAufruf({ ...e, zeit: new Date().toISOString() }));
   } catch { /* Ops-Logging darf einen KI-Aufruf nie brechen */ }
