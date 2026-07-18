@@ -290,6 +290,13 @@ export function WochenReview({ onFertig, onSchliessen }: {
   const [i, setI] = useState(0);
   const [antworten, setAntworten] = useState<Record<string, string>>({});
   const trapRef = useFocusTrap<HTMLDivElement>(true); // neu #31: Focus-Trap
+  // ⎋ 500er #43: Escape schließt das Review (der Trap fängt nur Tab)
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape") onSchliessen(); };
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const frage = REVIEW_FRAGEN[i];
   const letzte = i === REVIEW_FRAGEN.length - 1;
 

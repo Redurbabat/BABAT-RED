@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { setzeNotfallInfo } from "../services/NotfallService";
 
@@ -10,6 +10,13 @@ import { setzeNotfallInfo } from "../services/NotfallService";
 export function IceKarte() {
   const [db, update] = useDB();
   const [vollbild, setVollbild] = useState(false);
+  // ⎋ 500er #43: Escape verlässt die Vollbild-Notfallkarte (zusätzlich zum Tap)
+  useEffect(() => {
+    if (!vollbild) return;
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape") setVollbild(false); };
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, [vollbild]);
   const info = db.notfallInfo || {};
   const name = db.profil?.name || "";
 
