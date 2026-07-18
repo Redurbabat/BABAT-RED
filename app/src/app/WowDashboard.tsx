@@ -202,7 +202,7 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
                   {/* Als Funktionsaufruf, NICHT als <WidgetInhalt/>: eine im Render-Body
                       definierte Komponente bekäme je Render einen neuen Typ → React
                       remountet alle Widgets und lokale Widget-States gehen verloren. */}
-                  {WidgetInhalt({ id: w.id })}
+                  {widgetInhalt({ id: w.id })}
                 </WidgetSchutz>
               )}
             </section>
@@ -216,7 +216,7 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
   );
 
   /* ---------- Inhalt der einzelnen Widgets ---------- */
-  function WidgetInhalt({ id }: { id: WidgetId }) {
+  function widgetInhalt({ id }: { id: WidgetId }) {
     // (Widgets werfen selten — aber WENN, fängt WidgetSchutz (#10) den Fehler je Kachel.)
     switch (id) {
       case "stats":

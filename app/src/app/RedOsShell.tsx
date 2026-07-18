@@ -90,7 +90,8 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     window.addEventListener("red-module-flags", f);
     window.addEventListener("red-immersion", f);
     window.addEventListener("red-favoriten", f);
-    return () => { window.removeEventListener("red-module-flags", f); window.removeEventListener("red-immersion", f); window.removeEventListener("red-favoriten", f); };
+    window.addEventListener("red-badges", f); // lazy nachgeladene Badge-Rechner sichtbar machen
+    return () => { window.removeEventListener("red-module-flags", f); window.removeEventListener("red-immersion", f); window.removeEventListener("red-favoriten", f); window.removeEventListener("red-badges", f); };
   }, []);
   const [gridOpen, setGridOpen] = useState(false);
   // 📁 Einklappbare Modul-Sektion je Domäne (500er #30), Zustand gemerkt.

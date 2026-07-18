@@ -1,8 +1,20 @@
 import type { TabId } from "../app/redOsSpaces";
 import type { DB } from "../database/schema";
-import { heutePlan } from "../apps/learning/lexis/services/LexisService";
-import { budgetUebersicht } from "../apps/finance/budget/services/BudgetService";
 import { iso } from "../utils/date";
+
+/* 🔢 Badge-Rechner LAZY (Boot-Pfad-Regel aus core/module.ts): heutePlan/
+ * budgetUebersicht kommen per dynamischem import() aus navigationBadges.ts —
+ * bis dahin zeigen die zwei Badges 0. Nach dem Laden stößt "red-badges" die
+ * Shell an (gleiches Muster wie red-module-flags). */
+const badgeFns: {
+  heutePlan?: typeof import("./navigationBadges").heutePlan;
+  budgetUebersicht?: typeof import("./navigationBadges").budgetUebersicht;
+} = {};
+void import("./navigationBadges").then((m) => {
+  badgeFns.heutePlan = m.heutePlan;
+  badgeFns.budgetUebersicht = m.budgetUebersicht;
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("red-badges"));
+}).catch(() => { /* Badges sind Komfort — die Nav läuft auch ohne */ });
 
 /* ============================================================
  * 🧭 Navigations-Registry — die 11 Haupt-Domänen der obersten Ebene.
@@ -79,7 +91,7 @@ export const DOMAINS: NavDomain[] = [
      * Gruppen als Unteransichten und funktionieren weiter als Direkt-Links. */
     module: [
       { tab: "learning", label: "Übersicht", icon: "🎓" },
-      { tab: "lernheute", label: "Heute", icon: "🌅", badge: (db) => heutePlan(db).wdh.length },
+      { tab: "lernheute", label: "Heute", icon: "🌅", badge: (db) => badgeFns.heutePlan?.(db).wdh.length ?? 0 },
       { tab: "schuleelektro", label: "Schule & Elektro", icon: "🏫",
         /* 500er #172: fällige, offene Hausaufgaben als Badge (lokale Tagesgrenze) */
         badge: (db) => (db.hausaufgaben || []).filter((h) => !h.done && h.faellig && h.faellig <= iso(new Date())).length },
@@ -187,7 +199,7 @@ export const DOMAINS: NavDomain[] = [
       { tab: "tradingjournal", label: "Trading-Journal", icon: "📓" },
       { tab: "budget", label: "Budget", icon: "🧧",
         /* 500er #266: Ampel — Anzahl Kategorien über 100 % des Monats-Budgets */
-        badge: (db) => budgetUebersicht(db).filter((z) => z.budget > 0 && z.prozent >= 100).length },
+        badge: (db) => badgeFns.budgetUebersicht?.(db).filter((z) => z.budget > 0 && z.prozent >= 100).length ?? 0 },
     ],
   },
   {
