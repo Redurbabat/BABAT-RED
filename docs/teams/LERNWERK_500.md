@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 274 / 500** (41 Wellen, alle committet + gepusht; 846 Learning-Tests über 60 Dateien grün)
+**Erledigt: 292 / 500** (42 Wellen, alle committet + gepusht; 959 Learning-Tests über 69 Dateien grün)
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -339,3 +339,15 @@ Parallel (10 Agenten, je 1 Modul, konfliktfrei), global verifiziert (tsc 0, oxli
 
 ### Welle 38 — Deck-Analyse (Flashcards): leechKarten/tagAbdeckung/deckKennzahlen (+5 Tests) + UI
 ### Welle 39 — IP-Schutzart-Decoder (Elektriker): ipDecode + Referenz + Berechnungen-Modus (+5 Tests)
+### Welle 42 — Multi-Agent-Workflow 2: additive Verbesserungen über 9 frische Module
+Parallel (9 Agenten, je 1 Modul, konfliktfrei), global verifiziert (tsc 0, oxlint 0,
+959 Tests grün, kein neues Neon). Je Modul neuer getesteter Ableitungs-Service + additive UI:
+- [x] sprachlabor — sprachlaborHelfer (tolerante Bewertung, dedup Quiz-Optionen) + Fast-richtig (14 Tests)
+- [x] sprachreport — sprachreportHelfer (7-Tage-Wochenbericht + nächste Wiederholung) (7 Tests)
+- [x] voltarena — ArenaAuswertung (Modus-Bilanz) + Stats-Panel (10 Tests)
+- [x] arena — ArenaAuswertung (Rang-System + Rundenbewertung) (14 Tests)
+- [x] path — PathZusammenfassung (Zeitschätzung + Motivation) + Session-Banner
+- [x] reader — LeseAnalyse (Textstatistik + Lese-Streak) + UI
+- [x] schaltsim — SchaltKatalog (nach Kategorie/Schwierigkeit) + UI
+- [x] lexisstats — LexisTrendService (Lern-Trend/Wochenvergleich) + UI
+- [x] lexis — ThemenEmpfehlungService (Wort-Schwierigkeit, Themen-Priorität) + Panel
