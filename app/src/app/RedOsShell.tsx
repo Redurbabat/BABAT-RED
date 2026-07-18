@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Focus, Grid3X3, Menu, Minimize2, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { useDB } from "../hooks/useDB";
@@ -115,6 +115,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
+  const wischRef = useRef<{ x: number; y: number } | null>(null); // #31 Edge-Wisch
   const sectionCompact = !!sektionZu[domain.id];
   const activeModule = domain.module.find((item) => item.tab === activeTab);
   const activeModuleLabel = activeModule ? immersionsTabLabel(activeModule.tab, activeModule.label) : domain.shortLabel;
@@ -290,7 +291,24 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         </div>
       </aside>
 
-      <section className="red-main-frame" data-active-tab={activeTab}>
+      <section className="red-main-frame" data-active-tab={activeTab}
+        /* 👉 500er #31: Edge-Wisch (von ganz links nach rechts, nur Touch) führt
+         * vom Modul zurück zum Domänen-Home. Start MUSS am linken Rand (<24 px)
+         * liegen, damit Canvas-Module (Graph/Spiele) nicht gestört werden. */
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          wischRef.current = t && t.clientX < 24 ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          const start = wischRef.current;
+          wischRef.current = null;
+          if (!start) return;
+          const t = e.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - start.x, dy = Math.abs(t.clientY - start.y);
+          const home = domainHome(domain);
+          if (dx > 70 && dy < 60 && activeTab !== home) oeffne(home);
+        }}>
         <header className="red-topbar">
           <div className="red-topbar-context">
             <span><RedDomainIcon domainId={domain.id} size={16} /></span>
