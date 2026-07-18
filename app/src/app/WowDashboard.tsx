@@ -199,7 +199,10 @@ export function WowDashboard({ onNavigate }: { onNavigate: (tab: TabId) => void;
               {/* 500er #10: kaputtes Widget reißt nie das Dashboard mit */}
               {w.an && (
                 <WidgetSchutz label={meta.label}>
-                  <WidgetInhalt id={w.id} />
+                  {/* Als Funktionsaufruf, NICHT als <WidgetInhalt/>: eine im Render-Body
+                      definierte Komponente bekäme je Render einen neuen Typ → React
+                      remountet alle Widgets und lokale Widget-States gehen verloren. */}
+                  {WidgetInhalt({ id: w.id })}
                 </WidgetSchutz>
               )}
             </section>
