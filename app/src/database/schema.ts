@@ -1774,6 +1774,8 @@ export interface AtlasState {
 }
 
 export interface DB {
+  /** Version of the persisted local database. Missing in legacy data means v0. */
+  schemaVersion?: number;
   pwHash: string | null;
   pinHash: string | null;
   profil: Profil;
@@ -1851,6 +1853,7 @@ export function createDefaultRedOs(): RedOs {
 
 export function createDefaultDB(): DB {
   return {
+    schemaVersion: 1,
     pwHash: null,
     pinHash: null,
     profil: { name: "Ich", emoji: "🙂", email: "" },

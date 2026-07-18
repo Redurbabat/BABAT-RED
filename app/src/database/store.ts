@@ -1,4 +1,5 @@
 import { createDefaultDB, type DB } from "./schema";
+import { migratePersistedDb, preserveMigrationBackup } from "./migrations";
 
 export const STORAGE_KEY = "meinOrganizer_v4";
 
@@ -22,6 +23,17 @@ export function deepMerge<T>(base: T, add: unknown): T {
 export function heileListen(db: DB): void {
   (db.faecher ?? []).forEach((f) => { if (!Array.isArray(f.noten)) f.noten = []; });
   (db.gewohnheiten ?? []).forEach((g) => { if (!Array.isArray(g.checks)) g.checks = []; });
+}
+
+export function readStoredDb(raw: string, storage: Pick<Storage, "getItem" | "setItem"> = localStorage): DB {
+  const migration = migratePersistedDb(JSON.parse(raw));
+  if (migration.changed) {
+    try { preserveMigrationBackup(storage, raw, migration.fromVersion, migration.toVersion); }
+    catch (e) { console.warn("Migrations-Sicherung konnte nicht angelegt werden:", e); }
+  }
+  const db = deepMerge(createDefaultDB(), migration.data);
+  heileListen(db);
+  return db;
 }
 
 export function uid(): string {
@@ -53,9 +65,7 @@ class DBStore {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     try {
-      const frisch = deepMerge(createDefaultDB(), JSON.parse(raw));
-      heileListen(frisch);
-      this.state = frisch;
+      this.state = readStoredDb(raw);
       this.listeners.forEach((l) => l());
     } catch (e) {
       console.error("Tab-Sync: Daten beschädigt:", e);
@@ -66,8 +76,7 @@ class DBStore {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     try {
-      this.state = deepMerge(this.state, JSON.parse(raw));
-      heileListen(this.state);
+      this.state = readStoredDb(raw);
     } catch (e) {
       console.error("Daten beschädigt beim Laden:", e);
     }
