@@ -1,7 +1,9 @@
-import { describe, it, expect } from "vitest";
-import { ziehSchritte, istKritisch, aufgabenTyp, validiereSchritt, aufgabenTier, REGELN_DEFAULT } from "../LoopKernService";
+import { afterEach, describe, it, expect } from "vitest";
+import { ziehSchritte, istKritisch, aufgabenTyp, validiereSchritt, aufgabenTier, REGELN_DEFAULT, loopState } from "../LoopKernService";
 import type { DB } from "../../../../../database/schema";
-import { ziehAktionen, ziehTermine, loopStatistik } from "../LoopWerkzeugeService";
+import { ziehAktionen, ziehTermine, loopStatistik, legeFaelligeAufgabenAn } from "../LoopWerkzeugeService";
+import { dbStore } from "../../../../../database/store";
+import { iso } from "../../../../../utils/date";
 import type { LoopAufgabe } from "../../../../../database/schema";
 import { istSchwereAufgabe } from "../LoopRouterService";
 import { darfWerkzeug } from "../LoopAgentsService";
@@ -105,6 +107,47 @@ describe("ziehTermine (Werkzeug Erinnerungen, @Datum-Marker)", () => {
   it("Nicht-Listen-Zeilen und leere Texte fallen raus", () => {
     expect(ziehTermine("Am @2026-07-20 passiert etwas.")).toEqual([]);
     expect(ziehTermine("- @2026-07-20")).toEqual([]);
+  });
+  it("kalendarisch ungültige @Daten (2026-06-31, 2026-13-45) werden übersprungen", () => {
+    expect(ziehTermine("- Termin X @2026-06-31")).toEqual([]);
+    expect(ziehTermine("- Termin Y @2026-13-45")).toEqual([]);
+    // gültiger Nachbar bleibt erhalten
+    expect(ziehTermine("- Ungültig @2026-02-30\n- Gültig @2026-02-28")).toEqual([{ text: "Gültig", datum: "2026-02-28" }]);
+  });
+});
+
+describe("legeFaelligeAufgabenAn (Fälligkeit, lokal/driftfrei)", () => {
+  const vorTagen = (t: number) => iso(new Date(Date.now() - t * 86_400_000));
+  const setWdk = (letzter: string | undefined, tage = 7) => dbStore.update((db) => {
+    const l = loopState(db);
+    l.aufgaben = [];
+    l.notAus = false;
+    l.wiederkehrend = [{ id: "w1", ziel: "Woche zusammenfassen", agent: "pm", tage, letzter }];
+  });
+  afterEach(() => dbStore.update((db) => { const l = loopState(db); l.wiederkehrend = []; l.aufgaben = []; }));
+
+  it("fällig (letzter ≥ tage her) → legt genau eine OFFENE Aufgabe an", () => {
+    setWdk(vorTagen(8), 7);
+    let n = 0;
+    dbStore.update((db) => { n = legeFaelligeAufgabenAn(db); });
+    expect(n).toBe(1);
+    const auf = dbStore.getSnapshot().redOs?.loop?.aufgaben ?? [];
+    expect(auf.some((a) => a.ziel === "Woche zusammenfassen" && a.status === "offen")).toBe(true);
+  });
+
+  it("NICHT fällig (letzter < tage her) → keine Aufgabe", () => {
+    setWdk(vorTagen(3), 7);
+    let n = -1;
+    dbStore.update((db) => { n = legeFaelligeAufgabenAn(db); });
+    expect(n).toBe(0);
+  });
+
+  it("Not-Aus stoppt das Anlegen komplett", () => {
+    setWdk(vorTagen(30), 7);
+    dbStore.update((db) => { loopState(db).notAus = true; });
+    let n = -1;
+    dbStore.update((db) => { n = legeFaelligeAufgabenAn(db); });
+    expect(n).toBe(0);
   });
 });
 

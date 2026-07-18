@@ -51,9 +51,11 @@ function alsBlob(data: string | Blob): Blob {
 
 /* Aufbewahrungs-Politik (Muster settings/papierkorb): OHNE Kappe wächst redCodeBackup
  * für immer — jeder RED-MAX-Build-Schritt und jeder Editor-Save legt einen Snapshot an.
- * Pro Datei bleiben die letzten VERSIONEN_JE_PFAD Snapshots; Papierkorb-Einträge
- * („geloescht") sind davon ausgenommen, die räumt nur der Nutzer. */
+ * Pro Datei bleiben die letzten VERSIONEN_JE_PFAD Snapshots; auch Papierkorb-Einträge
+ * („geloescht") werden je Pfad gekappt (PAPIERKORB_JE_PFAD), damit wiederholtes
+ * Löschen/Neuanlegen derselben Datei den Speicher nicht unbegrenzt aufbläht. */
 const VERSIONEN_JE_PFAD = 20;
+const PAPIERKORB_JE_PFAD = 10;
 
 /** Snapshot ablegen. `art:"geloescht"` markiert einen Papierkorb-Eintrag. */
 export async function schnappschuss(pfad: string, data: string | Blob, art: VersionArt = "snapshot"): Promise<void> {
@@ -67,10 +69,11 @@ export async function schnappschuss(pfad: string, data: string | Blob, art: Vers
     // Aufbewahrung direkt in derselben Transaktion: überzählige alte Snapshots des Pfads löschen.
     const req = store.index("pfad").getAll(pfad);
     req.onsuccess = () => {
-      const alle = ((req.result as VersionRow[]) || [])
-        .filter((r) => r.art === "snapshot")
-        .sort((a, b) => b.ts - a.ts);
-      for (const alt of alle.slice(VERSIONEN_JE_PFAD)) store.delete(alt.id);
+      const rows = (req.result as VersionRow[]) || [];
+      const snapshots = rows.filter((r) => r.art === "snapshot").sort((a, b) => b.ts - a.ts);
+      for (const alt of snapshots.slice(VERSIONEN_JE_PFAD)) store.delete(alt.id);
+      const papierkorb = rows.filter((r) => r.art === "geloescht").sort((a, b) => b.ts - a.ts);
+      for (const alt of papierkorb.slice(PAPIERKORB_JE_PFAD)) store.delete(alt.id);
     };
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);

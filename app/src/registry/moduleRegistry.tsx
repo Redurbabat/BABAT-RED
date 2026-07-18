@@ -196,6 +196,7 @@ const RedConductor = lazy(() => import("../apps/ai/conductor/RedConductor").then
 const RedLoopOs = lazy(() => import("../apps/ai/loop/RedLoopOs").then((m) => ({ default: m.RedLoopOs })));
 const RedOsCockpit = lazy(() => import("../apps/ai/cockpit/RedOsCockpit").then((m) => ({ default: m.RedOsCockpit })));
 const RedSkills = lazy(() => import("../apps/ai/skills/RedSkills").then((m) => ({ default: m.RedSkills })));
+const RedWerkzeuge = lazy(() => import("../apps/ai/toolcall/RedWerkzeuge").then((m) => ({ default: m.RedWerkzeuge })));
 
 /** tab → Render-Thunk. Props je Modul exakt wie zuvor in App.tsx. */
 export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
@@ -333,6 +334,7 @@ export const MODULES: Partial<Record<TabId, (c: ModuleCtx) => ReactNode>> = {
   loop: (c) => <RedLoopOs showToast={c.showToast} onNavigate={c.navigate} />,
   redos: (c) => <RedOsCockpit showToast={c.showToast} onNavigate={c.navigate} />,
   skills: (c) => <RedSkills showToast={c.showToast} onNavigate={c.navigate} />,
+  toolcall: (c) => <RedWerkzeuge showToast={c.showToast} onNavigate={c.navigate} />,
   essenz: (c) => <RedMemoryCompression showToast={c.showToast} onNavigate={c.navigate} />,
   zwilling: (c) => <RedTwin showToast={c.showToast} onNavigate={c.navigate} />,
   zeitmaschine: (c) => <RedZeitmaschine showToast={c.showToast} onNavigate={c.navigate} />,

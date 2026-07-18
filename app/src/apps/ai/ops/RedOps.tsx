@@ -14,6 +14,15 @@ import { werteOpsAus, leseOps, setzeTier, kostenProTag, BUDGET_TIERS } from "./s
  * ============================================================ */
 
 const AKZENT = "#8fa5ae";
+/** Klartext-Labels für die Fehler-Arten aus dem KI-Trace (KiFehlerArt). */
+const FEHLER_LABEL: Record<string, string> = {
+  netzwerk: "🌐 Netzwerk",
+  auth: "🔑 Auth",
+  ratelimit: "⏳ Rate-Limit",
+  modell: "📦 Modell",
+  leer: "␀ Leer",
+  unbekannt: "❓ Unbekannt",
+};
 const usd = (n: number) => "$" + n.toFixed(n < 1 ? 3 : 2);
 
 export function RedOps({ showToast, onNavigate }: {
@@ -26,7 +35,9 @@ export function RedOps({ showToast, onNavigate }: {
   const verlauf = useMemo(() => kostenProTag(ops.log).map((t) => ({ ...t, label: t.tag.slice(8) + "." + t.tag.slice(5, 7) })), [ops.log]);
   const verlaufHatDaten = verlauf.some((t) => t.kosten > 0);
   const tier = BUDGET_TIERS[ops.tier];
-  const monatPct = Math.min(100, tier.monat ? (a.monatKosten / tier.monat) * 100 : 0);
+  // Budget-Auslastung gegen das ROLLENDE 30-Tage-Fenster statt des Kalendermonats: am
+  // Monatsanfang zeigte monatKosten sonst ~0, obwohl die 30-Tage-Rate hoch ist (echte Rate).
+  const monatPct = Math.min(100, tier.monat ? (a.tage30Kosten / tier.monat) * 100 : 0);
 
   return (
     <div style={{ position: "relative", minHeight: "60vh" }}>
@@ -48,12 +59,22 @@ export function RedOps({ showToast, onNavigate }: {
             <Stat label="Aufrufe" wert={String(a.gesamt)} />
             <Stat label="Fehler" wert={String(a.fehler)} farbe={a.fehler ? "#c9a76a" : "#4ade80"} />
           </div>
+          {a.fehlerNachArt.length > 0 && (
+            <div style={{ marginTop: 8, fontSize: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} role="status">
+              <span style={{ opacity: 0.55 }}>Fehler nach Art:</span>
+              {a.fehlerNachArt.map((f) => (
+                <span key={f.art} style={{ padding: "1px 7px", borderRadius: 6, background: "rgba(201,167,106,0.12)", border: "1px solid rgba(201,167,106,0.28)", whiteSpace: "nowrap" }}>
+                  {FEHLER_LABEL[f.art] ?? f.art}: {f.anzahl}
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ marginTop: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
               <span>Budget-Tier: <b>{tier.label}</b> ({usd(tier.monat)}/Monat)</span>
-              <span style={{ opacity: 0.6 }}>{Math.round(monatPct)} % genutzt</span>
+              <span style={{ opacity: 0.6 }}>{Math.round(monatPct)} % (letzte 30 T)</span>
             </div>
-            <div role="progressbar" aria-valuenow={Math.round(monatPct)} aria-valuemin={0} aria-valuemax={100} aria-label="Monatsbudget verbraucht" style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
+            <div role="progressbar" aria-valuenow={Math.round(monatPct)} aria-valuemin={0} aria-valuemax={100} aria-label="Budget-Auslastung letzte 30 Tage" style={{ height: 8, borderRadius: 5, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
               <div style={{ height: "100%", width: `${monatPct}%`, background: monatPct > 90 ? "#e8b339" : AKZENT }} />
             </div>
             <div style={{ display: "flex", gap: 6, marginTop: 10 }}>

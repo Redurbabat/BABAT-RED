@@ -85,7 +85,11 @@ export async function baueScan(root: FsDirHandle, baum: BaumKnoten[]): Promise<S
   const todos: TodoBefund[] = [];
   for (let start = 0; start < index.dateien.length && todos.length < TODO_MAX; start += LESE_BLOCK) {
     const block = index.dateien.slice(start, start + LESE_BLOCK);
-    const texte = await Promise.all(block.map((d) => leseDatei(root, d.pfad).catch(() => null)));
+    // Bereits von baueIndex gelesene Texte wiederverwenden (kein 3. FS-Lesevorgang);
+    // Fallback aufs Lesen nur, falls der Index sie nicht mitliefert.
+    const texte = index.texte
+      ? block.map((d) => index.texte!.get(d.pfad) ?? null)
+      : await Promise.all(block.map((d) => leseDatei(root, d.pfad).catch(() => null)));
     for (let bi = 0; bi < block.length && todos.length < TODO_MAX; bi++) {
       const text = texte[bi];
       if (text === null) continue;

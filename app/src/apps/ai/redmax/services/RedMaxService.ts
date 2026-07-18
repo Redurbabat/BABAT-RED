@@ -169,7 +169,7 @@ export function genehmigePlan(id: string) {
 }
 
 /** Ergebnis eines ausgeführten Schritts festhalten + ins Trust-Ledger verbuchen (Teil 3). */
-export function setzeSchrittErgebnis(runId: string, index: number, erg: { status: "ok" | "fehler" | "uebersprungen"; detail: string; versionId?: string; dauerMs?: number }) {
+export function setzeSchrittErgebnis(runId: string, index: number, erg: { status: "ok" | "fehler" | "uebersprungen"; detail: string; versionId?: string; dauerMs?: number; erstellt?: boolean }) {
   return (db: DB) => {
     const run = findeRun(redmaxState(db), runId);
     if (!run || !run.schritte[index]) return;
@@ -178,6 +178,7 @@ export function setzeSchrittErgebnis(runId: string, index: number, erg: { status
     s.detail = erg.detail;
     if (erg.versionId) s.versionId = erg.versionId;
     if (erg.dauerMs !== undefined) s.dauerMs = erg.dauerMs; // ⏱ 500er #401
+    if (erg.erstellt !== undefined) s.erstellt = erg.erstellt; // für korrekten Rollback (nur echt Neue löschen)
     // Trust-Ledger: jeder Bau-Schritt wird verbucht (watch→queue→auto).
     verbucheAktion(db, `redmax:${s.werkzeug || "schritt"}`, `🔨 ${s.titel}`, erg.status !== "fehler", [erg.detail]);
     protokoll(run, `Schritt „${s.titel}": ${erg.status} — ${erg.detail}`);
@@ -366,10 +367,15 @@ export function redmaxTier(db: DB): TrustTier {
   const runs = leseRedMax(db).runs;
   let laeufe = 0;
   let ok = 0;
-  for (const r of runs) for (const s of r.schritte) {
-    if (s.status === "ok" || s.status === "fehler") {
-      laeufe++;
-      if (s.status === "ok") ok++;
+  for (const r of runs) {
+    // Verworfene (zurückgerollte) Runs zählen NICHT als Erfolg — sonst klettert der
+    // Trust-Tier auf „auto", obwohl der Nutzer die Ergebnisse abgelehnt hat.
+    if (r.status === "verworfen") continue;
+    for (const s of r.schritte) {
+      if (s.status === "ok" || s.status === "fehler") {
+        laeufe++;
+        if (s.status === "ok") ok++;
+      }
     }
   }
   return berechneTier(laeufe, ok);

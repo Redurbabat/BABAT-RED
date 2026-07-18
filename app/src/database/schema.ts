@@ -314,6 +314,9 @@ export interface OpsEintrag {
   ms: number;
   ok: boolean;
   geschaetzt?: boolean; // true = Token per chars/4 geschätzt, false = echte Provider-usage
+  /** Bei ok:false die Fehler-Art (netzwerk/auth/modell/leer/ratelimit/unbekannt) —
+   * macht das Ops-Log diagnostisch: „warum" schlug der Aufruf fehl? Additiv/optional. */
+  fehlerArt?: string;
 }
 export interface OpsState {
   preisIn: number;
@@ -343,6 +346,22 @@ export interface TrustEreignis {
 export interface TrustState {
   aktionen: Record<string, TrustAktion>;
   ereignisse: TrustEreignis[];
+}
+
+/* 🎛 RED Tool-Calling — echtes JSON-Schema-Function-Calling (toolcall/). Der
+ * Schalter (`aktiv`, Standard AUS) plus ein kleiner Ausführungs-Verlauf für
+ * Transparenz. Rein lokal, Datenpaket-tabu. */
+export interface ToolCallVerlaufEintrag {
+  id: string;
+  zeit: string;
+  toolId: string;
+  label: string;
+  ok: boolean;
+  grund: string;
+}
+export interface ToolCallState {
+  aktiv?: boolean;
+  verlauf?: ToolCallVerlaufEintrag[];
 }
 
 /* 🧩 RED Skills — wiederverwendbare Vorlagen (Report „anthropics/skills"). */
@@ -391,6 +410,10 @@ export interface RedMaxSchritt {
   detail?: string;
   versionId?: string; // Backup-Snapshot für Rollback (Teil 3)
   dauerMs?: number; // ⏱ 500er #401: Dauer des Schritts (Transparenz)
+  /** true = dieser Schritt hat die Datei NEU angelegt (existierte vorher nicht).
+   * Rollback nutzt es, um NUR wirklich neue Dateien zu löschen — bearbeitete
+   * (mit versionId) werden restauriert, nie gelöscht. Additiv. */
+  erstellt?: boolean;
 }
 export interface RedMaxQuelle { quelle: string; text: string }
 /** 🧠 RED CEO — Urteil eines Rats-Agenten zum Plan (Multi-Agent-Supervisor, Teil 11).
@@ -666,6 +689,10 @@ export interface RedOs {
   git?: RedGitConfig;
   /** 🧩 RED Skills (Report „anthropics/skills"): eigene wiederverwendbare Vorlagen. Additiv. */
   skills?: { eigene: RedSkill[] };
+  /** 🎛 RED Tool-Calling (echtes JSON-Schema-Function-Calling): der Schalter
+   * (`aktiv`, Standard AUS) + ein kleiner Ausführungs-Verlauf. Additiv/selbstheilend
+   * (ToolCallSettings). Rein lokal, Datenpaket-tabu (liegt unter redOs). */
+  toolcall?: ToolCallState;
   /** 🏆 Missionen/Gamification: XP, eingesammelte Missionen, Streak,
    * letzter Sammel-Tag und XP-Verlauf (für Seasons). Additiv/optional. */
   gamification?: {

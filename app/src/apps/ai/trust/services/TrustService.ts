@@ -19,12 +19,17 @@ const iso = () => new Date().toISOString();
 export interface VerifyErgebnis { ok: boolean; gruende: string[] }
 
 // Muster, die in einer KI-/Automations-Ausgabe NICHTS verloren haben (Privat-Leak-Wächter).
-const LEAK_MUSTER = /(passwort\s*[:=]|api[_-]?key|secret\s*[:=]|BABAT_RED_VAULT|-----BEGIN|sk-[a-z0-9]{20})/i;
+// Der `sk-ant-`-Zweig fängt Anthropic/Claude-Keys (z. B. sk-ant-api03-…), die der generische
+// `sk-[a-z0-9]{20}`-Zweig verpasst (der Bindestrich nach „sk-ant" bricht den 20er-Lauf).
+const LEAK_MUSTER = /(passwort\s*[:=]|api[_-]?key|secret\s*[:=]|BABAT_RED_VAULT|-----BEGIN|sk-[a-z0-9]{20}|sk-ant-[a-z0-9_-]{10,})/i;
 
 export function verifiziere(kind: string, payload: { titel?: string; text?: string; ziel?: string }): VerifyErgebnis {
   const gruende: string[] = [];
   let ok = true;
+  // Leerheits-Prüfung nutzt Titel+Text; der Leak-Wächter scannt ZUSÄTZLICH `ziel`
+  // (er soll „IMMER" gelten — ein Leak im Ziel darf nicht durchrutschen).
   const text = `${payload.titel || ""} ${payload.text || ""}`.trim();
+  const leakText = [payload.titel, payload.text, payload.ziel].filter(Boolean).join(" ");
 
   if (kind === "notiz" || kind === "text") {
     if (!text) { ok = false; gruende.push("leerer Inhalt — nichts zu schreiben"); }
@@ -32,8 +37,8 @@ export function verifiziere(kind: string, payload: { titel?: string; text?: stri
   if (kind === "ziel") {
     if (!payload.ziel || payload.ziel.trim().length < 3) { ok = false; gruende.push("ungültiges/leeres Ziel"); }
   }
-  // Privat-Leak-Wächter gilt IMMER
-  if (LEAK_MUSTER.test(text)) { ok = false; gruende.push("Privat-Leak erkannt (Passwort/Key/Tresor) — blockiert"); }
+  // Privat-Leak-Wächter gilt IMMER (inkl. Ziel-Feld)
+  if (LEAK_MUSTER.test(leakText)) { ok = false; gruende.push("Privat-Leak erkannt (Passwort/Key/Tresor) — blockiert"); }
 
   if (ok && !gruende.length) gruende.push("Prüfungen bestanden");
   return { ok, gruende };

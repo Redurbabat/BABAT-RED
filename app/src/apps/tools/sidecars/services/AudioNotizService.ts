@@ -10,6 +10,16 @@ import { dbStore } from "../../../../database/store";
  * nie Cloud-KI. Muster: CrawlService (sidecarFetch + Audit-Log).
  * ============================================================ */
 
+/** Transkript aus einer Whisper-Antwort ziehen — rein & testbar. `??` griffe nur bei
+ * null/undefined, daher darf ein LEERER `data.text` nicht den Segment-Fallback aushebeln;
+ * zusätzlich robust gegen nicht-string-Felder (die Whisper-Antwort ist untrusted). */
+export function extrahiereTranskript(data: { text?: unknown; segments?: { text?: unknown }[] }): string {
+  const text = typeof data.text === "string" && data.text.trim()
+    ? data.text
+    : (data.segments ?? []).map((s) => (typeof s?.text === "string" ? s.text : "")).join(" ");
+  return text.trim();
+}
+
 export async function transkribiere(db: DB, audio: Blob, dateiname = "aufnahme.webm", sprache = ""): Promise<string> {
   const cfg = sidecarConfig(db, "whisper");
   const start = Date.now();
@@ -24,10 +34,10 @@ export async function transkribiere(db: DB, audio: Blob, dateiname = "aufnahme.w
       body: form,
       timeoutMs: 120_000, // Transkription kann bei langen Aufnahmen dauern
     });
-    const data = (await res.json()) as { text?: string; segments?: { text?: string }[] };
-    const text = data.text ?? (data.segments ?? []).map((s) => s.text ?? "").join(" ");
-    if (!text.trim()) throw new Error("Whisper lieferte keinen Text");
-    return text.trim();
+    const data = (await res.json()) as { text?: unknown; segments?: { text?: unknown }[] };
+    const text = extrahiereTranskript(data);
+    if (!text) throw new Error("Whisper lieferte keinen Text");
+    return text;
   } catch (e) {
     ok = false;
     throw e;

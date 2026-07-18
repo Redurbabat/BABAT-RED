@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
-import { ziehPlan } from "./RedMaxService";
+import { afterEach, describe, expect, it } from "vitest";
+import { ziehPlan, redmaxTier } from "./RedMaxService";
+import { dbStore } from "../../../../database/store";
+import { ros } from "../../../brain/wissen/services/WissenService";
+import type { RedMaxRun, RedMaxSchritt } from "../../../../database/schema";
 
 describe("ziehPlan", () => {
   const ziel = "Lexis verbessern";
@@ -44,5 +47,30 @@ describe("ziehPlan", () => {
     const antwort = JSON.stringify({ ziel, module: [], vorhanden: "", fehlt: "", risiken: [], schritte });
     const plan = ziehPlan(antwort, ziel);
     expect(plan.schritte).toHaveLength(8);
+  });
+});
+
+describe("redmaxTier (verworfene Runs zählen nicht)", () => {
+  const okSteps = (n: number): RedMaxSchritt[] => Array.from({ length: n }, () => ({ titel: "s", status: "ok" as const }));
+  const run = (status: RedMaxRun["status"], schritte: RedMaxSchritt[]): RedMaxRun =>
+    ({ id: "r" + Math.round(performance.now() * 1000) + schritte.length, ziel: "z", status, phase: "bericht", schritte, log: [], zeit: "" });
+  const setRuns = (runs: RedMaxRun[]) => dbStore.update((db) => { ros(db).redmax = { runs }; });
+
+  afterEach(() => dbStore.update((db) => { ros(db).redmax = { runs: [] }; }));
+
+  it("ein verworfener Run mit 12 ok-Schritten treibt den Tier NICHT auf auto", () => {
+    setRuns([run("verworfen", okSteps(12))]);
+    expect(redmaxTier(dbStore.getSnapshot())).toBe("watch");
+  });
+
+  it("ein fertiger Run mit 12 ok-Schritten treibt den Tier auf auto", () => {
+    setRuns([run("fertig", okSteps(12))]);
+    expect(redmaxTier(dbStore.getSnapshot())).toBe("auto");
+  });
+
+  it("verworfene Schritte werden aus der Zählbasis genommen (bleibt watch trotz fertigem Mini-Run)", () => {
+    setRuns([run("fertig", okSteps(2)), run("verworfen", okSteps(50))]);
+    // nur 2 gezählte Läufe -> unter der queue-Schwelle -> watch
+    expect(redmaxTier(dbStore.getSnapshot())).toBe("watch");
   });
 });

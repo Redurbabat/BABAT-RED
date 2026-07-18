@@ -59,6 +59,11 @@ export async function sichereVerschiebe(root: FsDirHandle, altPfad: string, neuP
 
 /** Eine gespeicherte Version wieder aktiv schreiben (aktuellen Stand vorher sichern). */
 export async function wiederherstelleVersion(root: FsDirHandle, versionId: string, pfad: string): Promise<void> {
+  // Zielversion ZUERST holen und prüfen — erst danach den Vorher-Snapshot anlegen.
+  // Sonst könnte der neue Snapshot (Retention-Cap) genau die Version verdrängen, die
+  // wir wiederherstellen wollen (Datenverlust am Retention-Rand).
+  const blob = await versionBlob(versionId);
+  if (!blob) throw new Error("Version nicht gefunden.");
   if (await existiertDatei(root, pfad)) {
     try {
       const jetzt = await leseDateiBlob(root, pfad);
@@ -67,8 +72,6 @@ export async function wiederherstelleVersion(root: FsDirHandle, versionId: strin
       /* best effort */
     }
   }
-  const blob = await versionBlob(versionId);
-  if (!blob) throw new Error("Version nicht gefunden.");
   await schreibeDatei(root, pfad, blob);
 }
 

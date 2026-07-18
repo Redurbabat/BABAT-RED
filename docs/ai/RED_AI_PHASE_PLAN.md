@@ -75,13 +75,21 @@ ausgenommen, siehe unten), plus ein 56-Punkte-Audit (Explore-Agent) in Batches A
   TeamAnalyse-Tests. **Test-Fund:** Agent `reber` hatte keinen Council-Befund (leer im
   Council) — behoben.
 
+## Team Maschinenraum (Branch `team/maschinenraum-ai`) — Tool-Calling gebaut
+
+- ✅ **Echtes JSON-Schema-Tool-Calling** (der zuvor größte offene Baustein): neuer Ordner
+  `app/src/apps/ai/toolcall/`. `kiChatMitWerkzeugen` schickt Werkzeuge als NATIVEN
+  `tools`-Parameter an alle 3 Adapter (OpenAI/Anthropic/Ollama), rückwärtskompatibel
+  (`kiChat` unverändert), hinter einem Schalter (`redOs.toolcall.aktiv`, Standard AUS),
+  jede schreibende Aktion durch das RED-Trust-Verify-Gate + Nutzer-Bestätigung, Ops-Trace.
+  Agentische Such-dann-Handeln-Schleife (Lese-Tools werden zurückgespeist). Tab 🎛 RED Werkzeuge.
+- ✅ **`kernel/`-Scaffolding — Option A umgesetzt**: ToolRegistry/CapabilityManifest/ToolPolicy
+  sind jetzt ANGEBUNDEN (`toolcall/ToolAgentBridge.ts` → `werkzeugeFuerAgent`/`toolFreigabe`):
+  Werkzeuge werden je Agent aus dem Manifest begrenzt, schreibende Tools über das Trust-Ledger
+  bewertet. Nicht mehr importeurlos.
+
 ## Bewusst NICHT gemacht (mit Grund)
 
-- **Echtes JSON-Schema-Tool-Calling** (Provider-`tools`-Parameter): invasiv über alle 3
-  Adapter, verdient eine eigene Welle mit Design-Review — der größte offene Baustein.
-- **`kernel/`-Scaffolding** (ToolRegistry/ToolPolicy/ContextCompactor sind laut Audit ohne
-  Importeure): NICHT gelöscht (Regel 5 / Parallel-Session-Arbeit PR #293) — Entscheid nötig:
-  ans Tool-Calling anschließen (Option A, empfohlen) oder entfernen (Option B).
 - **Generischer `selfHeal`-Helper** (~6 fast identische `xState`-Implementierungen): die
   Implementierungen heilen unterschiedliche Felder individuell — ein generischer Helper
   deckte nur die erste Zeile ab; Nutzen zu klein fürs Regressionsrisiko.

@@ -6,6 +6,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { leseSidecars } from "./services/SidecarService";
 import { crawlSeite, type CrawlMode, type CrawlResponse } from "./services/CrawlService";
 import { neueNotiz } from "../../brain/wissen/services/WissenService";
+import { entschaerfe } from "../../ai/kernel/security/UntrustedContent";
 
 const AKZENT = "#b18b61";
 
@@ -34,8 +35,12 @@ export function RedCrawl({ showToast, onNavigate }: { showToast: (m: string) => 
 
   const alsNotiz = () => {
     if (!erg) return;
-    const titel = String(erg.meta.title || erg.url).slice(0, 120);
-    const inhalt = `Quelle: ${erg.url}\nAbgerufen: ${new Date().toLocaleString("de-CH")} (Crawl4AI)\n\n${erg.markdown || "(kein Markdown)"}\n${erg.links.length ? `\n\n## Links\n${erg.links.slice(0, 40).map((l) => `- ${l}`).join("\n")}` : ""}`;
+    const titel = (typeof erg.meta.title === "string" && erg.meta.title ? erg.meta.title : erg.url).slice(0, 120);
+    // Gecrawlte Web-Inhalte sind UNTRUSTED: Geheimnisse strippen + Prompt-Injection
+    // neutralisieren, bevor sie in eine Notiz wandern (die später der KI vorliegen kann).
+    const sicheresMd = entschaerfe(erg.markdown || "(kein Markdown)").text;
+    const sichereLinks = erg.links.slice(0, 40).map((l) => entschaerfe(l).text);
+    const inhalt = `Quelle: ${erg.url}\nAbgerufen: ${new Date().toLocaleString("de-CH")} (Crawl4AI)\n\n${sicheresMd}\n${sichereLinks.length ? `\n\n## Links\n${sichereLinks.map((l) => `- ${l}`).join("\n")}` : ""}`;
     const { mutator } = neueNotiz(titel, "inbox", inhalt);
     update(mutator);
     showToast("📝 Als Notiz gespeichert (Inbox)");
@@ -45,8 +50,8 @@ export function RedCrawl({ showToast, onNavigate }: { showToast: (m: string) => 
   // die der Reader auflistet) speichern — nur der reine Markdown-Text, ohne Link-Anhang.
   const alsLesetext = () => {
     if (!erg?.markdown) { showToast("Kein Text zum Lesen vorhanden."); return; }
-    const titel = String(erg.meta.title || erg.url).slice(0, 120);
-    const inhalt = `#lesetext\nQuelle: ${erg.url}\n\n${erg.markdown}`;
+    const titel = (typeof erg.meta.title === "string" && erg.meta.title ? erg.meta.title : erg.url).slice(0, 120);
+    const inhalt = `#lesetext\nQuelle: ${erg.url}\n\n${entschaerfe(erg.markdown).text}`;
     const { mutator } = neueNotiz(titel, "inbox", inhalt);
     update(mutator);
     showToast("📖 Als Lesetext gespeichert — im Reader auswählbar.");
@@ -85,7 +90,7 @@ export function RedCrawl({ showToast, onNavigate }: { showToast: (m: string) => 
             {erg && (
               <div className="wow-card" style={{ padding: 14 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                  <b style={{ fontSize: 13.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{String(erg.meta.title || erg.url)}</b>
+                  <b style={{ fontSize: 13.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{typeof erg.meta.title === "string" && erg.meta.title ? erg.meta.title : erg.url}</b>
                   <button className="wow-chip" style={{ marginLeft: "auto" }} onClick={alsNotiz}>📝 Als Notiz speichern</button>
                   {mode !== "links" && erg.markdown && <button className="wow-chip" onClick={alsLesetext} title="Als Lesetext für den Reader speichern">📖 Als Lesetext</button>}
                 </div>

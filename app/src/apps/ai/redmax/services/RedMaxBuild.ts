@@ -129,11 +129,15 @@ export async function rollbackRun(root: FsDirHandle, schritte: RedMaxSchritt[]):
   for (const s of schritte) {
     if (s.status !== "ok" || !s.pfad) continue;
     try {
-      if (s.werkzeug === "create") {
-        await sichereLoesche(root, s.pfad);
-        n++;
-      } else if (s.versionId) {
+      // Am REALEN FS-Effekt entscheiden, nicht am Planner-Feld `werkzeug`:
+      // Gibt es einen Snapshot (versionId), existierte die Datei vorher → RESTAURIEREN
+      // (nie löschen, sonst Datenverlust bei „create über bestehende Datei"). Nur eine
+      // wirklich NEU angelegte Datei (erstellt || create ohne Snapshot) wird gelöscht.
+      if (s.versionId) {
         await wiederherstelleVersion(root, s.versionId, s.pfad);
+        n++;
+      } else if (s.erstellt || s.werkzeug === "create") {
+        await sichereLoesche(root, s.pfad);
         n++;
       }
     } catch {

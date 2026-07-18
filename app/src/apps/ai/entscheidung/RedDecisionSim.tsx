@@ -24,8 +24,10 @@ export function RedDecisionSim({ showToast, onNavigate }: {
   const setOpt = (i: number, v: string) => setOptionen((o) => o.map((x, k) => (k === i ? v : x)));
   const addOpt = () => setOptionen((o) => (o.length >= 4 ? o : [...o, ""]));
   const simulieren = () => {
-    const gefuellt = optionen.filter((o) => o.trim());
-    if (!frage.trim() || gefuellt.length < 2) { showToast("Frage + mindestens 2 Optionen eingeben."); return; }
+    // Guard an den Service angleichen: der filtert Optionen < 2 Zeichen heraus — ein
+    // 1-Zeichen-„Optionen" ergäbe sonst eine leere Simulation trotz bestandenem UI-Check.
+    const gefuellt = optionen.filter((o) => o.trim().length >= 2);
+    if (!frage.trim() || gefuellt.length < 2) { showToast("Frage + mindestens 2 Optionen (je ≥ 2 Zeichen) eingeben."); return; }
     setSim(simuliereEntscheidung(db, frage, optionen));
   };
 
