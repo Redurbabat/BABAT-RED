@@ -461,8 +461,9 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
         av.x = Math.max(40, Math.min(welt.breite - 40, av.x));
         av.y = Math.max(40, Math.min(welt.hoehe - 40, av.y));
       }
-      // Kamera folgt weich (zeitbasiert)
-      const glatt = glaettung(dt, 0.9);
+      // Kamera folgt weich (zeitbasiert); #459: unter reduced-motion ohne
+      // Schwenk-Drift — sie springt direkt ans Ziel (Bewegung nur bei Eingabe).
+      const glatt = reduce ? 1 : glaettung(dt, 0.9);
       cam.x += (av.x - w / 2 - cam.x) * glatt;
       cam.y += (av.y - h / 2 - cam.y) * glatt;
       cam.x = Math.max(0, Math.min(welt.breite - w, cam.x));

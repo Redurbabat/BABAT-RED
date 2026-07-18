@@ -39,7 +39,7 @@
 28. ⚡ ⌘K: Aktionen („Neue Notiz", „Backup jetzt") zusätzlich zu Tabs ✅ W16
 29. ⚡ Breadcrumb Domäne › Modul im Kopf ✅ W2
 30. ⚡ Sidebar-Sektionen einklappbar, Zustand gemerkt ✅ TC-W2
-31. ⚡ Mobile: Wisch-Geste zwischen Domänen-Home und Modul zurück
+31. ⚡ Mobile: Wisch-Geste zwischen Domänen-Home und Modul zurück ✅ W-P5 (Edge-Wisch <24 px Start, >70 px nach rechts → Domänen-Home; Canvas-sicher)
 32. 🏗 Nav-Badges generisch: auch Recall-fällig, Erinnerungen-heute (badge?-Feld existiert) ✅ Muster
 33. ⚡ „Neu hier?"-Punkt an Modulen, die der Nutzer noch nie öffnete ✅ TC-W2
 34. ⚡ Suchfeld merkt letzte 5 Suchen (Chips) ✅ W16
@@ -51,14 +51,14 @@
 40. 🏗 Modul-Manager: Nutzung-Statistik je Tab (öffnungen/Woche) als Ausblende-Hilfe ✅ TC-W7
 41. ⚡ 404-Tab-Fallback: freundliche „Gibt's nicht mehr"-Karte + Home-Link ✅ W2
 42. ⚡ Fenstertitel je Tab („RED · Lexis") ✅ W2
-43. ⚡ Escape schließt oberstes Panel/Detail konsistent überall
+43. ⚡ Escape schließt oberstes Panel/Detail konsistent überall ✅ W-P5 (Audit: 12 Dialoge hatten Esc, 3 nachgezogen — Atlas-Länderkarte, Wochen-Review, ICE-Vollbild)
 44. 🏗 Kontext-Sidebar rechts: „Verwandt hier" (Universum-Quellen) je aktivem Tab
 45. ⚡ Externe Links: einheitliches ↗-Icon + rel=noopener-Audit ✅ Audit TC-W7 (alle target=_blank haben rel=noopener)
 46. ⚡ Lange Listen: „Nach oben"-Knopf ab 2 Bildschirmen ✅ W2
 47. 🏗 Globale Undo-Snackbar für die 7 Papierkorb-Typen („Rückgängig" 5 s)
 48. ⚡ Domänen-Home: Kacheln zeigen Live-Zahl (7 Notizen heute …) ✅ existiert (Phase 6: spaceLiveStatus + Overview-Stats)
 49. 🔮 Befehls-Makros: eigene ⌘K-Ketten („Morgenroutine öffnet 3 Tabs")
-50. ⚡ Shell-Fokusring-Audit (alle interaktiven Elemente erreichbar)
+50. ⚡ Shell-Fokusring-Audit (alle interaktiven Elemente erreichbar) ✅ existiert (A11y-Runden R1–R15: focus-visible-Ring inkl. [role=button], Fokus-Fallen in Modals)
 
 ## C · Lexis Wortschatz (51–75)
 51. ⚡ Lexikon-Duplikate bereinigt (Groß/Klein + Leerzeichen) + Pipeline-Dedupe ✅ diese Runde
@@ -501,7 +501,7 @@
 456. ⚡ Canvas devicePixelRatio-Audit (alle Welten scharf auf Retina) ✅teilweise
 457. ⚡ Chunk-Analyse-Skript in tools/ (größte Module listen) ✅ TQ-W3 (tools/perf/chunk-analyse.mjs)
 458. 🏗 Route-Preload: Hover über Nav lädt lazy-Chunk vor ✅ TQ-W10 (preloadTab für die schwersten Chunks Lexis/Flashcards/Kalender/Atlas, onMouseEnter/onFocus)
-459. ⚡ prefers-reduced-motion: Audit-Liste abarbeiten (alle Animationen)
+459. ⚡ prefers-reduced-motion: Audit-Liste abarbeiten (alle Animationen) ✅ W-P5 (Voll-Audit: ~30 Stellen bereits gegated; 3 Lücken gefixt — Loader-Spinner animation:none, Realm-Kamera snappt, Szene3D-Leerlauf-Loop übersprungen)
 460. ⚡ Kontrast-Audit der Chips (WCAG AA) — 3 schwächste fixen ✅ TQ-W8 (--wow-muted angehoben + prefers-contrast-Boost)
 461. 🏗 Vollständige Tastatur-Bedienung im Lern-Graph (Pfeile zwischen Knoten) ✅ TQ-W9 (Pfeiltasten-Roving im Knoten-Raster)
 462. ⚡ Touch-Ziele ≥44px-Audit mobile (schlimmste 5 fixen) ✅ TQ-W8 (Chips/Buttons min-height 44px auf coarse-pointer)
@@ -514,7 +514,7 @@
 469. ⚡ Doppel-Render-Audit: React.StrictMode lokal aktivieren + Effekte prüfen (dev-only) ✅ existiert (main.tsx rendert schon in <StrictMode>)
 470. 🏗 Bild-Sprites für Emoji-lastige Canvas-Welten (weniger Text-Rendering)
 471. ⚡ Safe-Area-Audit unten (Home-Indicator überlappt nichts) ✅ TQ-W3 (Toast auf safe-area-inset-bottom; Nav-Leiste hatte es schon)
-472. ⚡ Formular-Enter-Verhalten konsistent (submit vs Zeile)
+472. ⚡ Formular-Enter-Verhalten konsistent (submit vs Zeile) ✅ W-P5 (Audit: 0 Reload-Gefahren; 5 Enter-Lücken gefixt — Baustelle/Creator/Reisen/Lern-Graph/Noten)
 473. 🏗 E2E: Mobile-Viewport-Durchlauf (390px) für Top-10-Tabs ✅ TQ-W3 (in tools/e2e/team-quality.mjs, prüft Überlauf)
 474. ⚡ Lighthouse-Lauf dokumentieren + 3 schnellste Gewinne umsetzen
 475. ⚡ Version+Build-Datum im Fußbereich der Einstellungen ✅prüfen/ausbauen

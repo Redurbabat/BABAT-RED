@@ -530,7 +530,9 @@
   to { transform: rotate(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .red-view-loader-ring { animation-duration: 1.6s; }
+  /* #459: Dauerrotation stoppen (Konvention wie .red-skeleton/nexus-loader) —
+   * der Ring bleibt als statischer Lade-Hinweis sichtbar. */
+  .red-view-loader-ring { animation: none; }
 }
 /* 💀 Skeleton-Zeile (Nachtschicht Block 1/4): sanft schimmernder Platzhalter */
 .red-skeleton {
