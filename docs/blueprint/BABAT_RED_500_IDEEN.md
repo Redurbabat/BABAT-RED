@@ -319,7 +319,7 @@
 288. ⚡ Survival: Checklisten abhakbar (heute statisch?) ✅ TA-W7
 289. ⚡ Wochenbericht Health in den Wochenfilm einspeisen ✅ TA-W6
 290. 🏗 Energie-Korrelation: Schlaf vs LifeScore-Tageswert (Scatter light) ✅ TA-W6
-291. ⚡ Intima: Zugriffs-Log nur lokal anzeigen (wann geöffnet)
+291. ⚡ Intima: Zugriffs-Log nur lokal anzeigen (wann geöffnet) ✅ W-P1 (localStorage Cap 20, 🕘-Knopf im Kopf)
 292. ⚡ Gesundheitsziele mit Zielen-Modul verknüpfen (ein Klick erstellt Ziel) ✅ TA-W6 · W32
 293. 🏗 Ernährungs-Notiz an Mealplan-Tag (kcal grob, manuell) ✅ TA-W7
 294. ⚡ Arzt-Fragen-Merkzettel (Notiz-Vorlage #arzt) ✅ W11
@@ -481,7 +481,7 @@
 438. ⚡ Tresor: Suchfeld ✅ TC-W3
 439. ⚡ Zwischenablage-Autoclear-Hinweis nach Passwort-Kopie (10 s) ✅ TC-W3
 440. 🏗 Duplikat-Wächter global: gleicher Titel in Bereich X → Hinweis (generischer Helfer)
-441. ⚡ Panik-Taste: Intima+Tagebuch sofort sperren (ein Klick)
+441. ⚡ Panik-Taste: Intima+Tagebuch sofort sperren (ein Klick) ✅ W-P1 (settings/panik.ts + ⌘K-Befehl „🚨 Panik"; Tresor-Key fällt, Intima-Gate greift; Tagebuch hat kein eigenes Gate — Navigation weg deckt es)
 442. ⚡ Cloud-Sync-Status: letzter Push/Pull-Zeitstempel sichtbar ✅prüfen
 443. 🏗 Konflikt-Strategie-Anzeige beim Cloud-Sync (wer gewann)
 444. ⚡ Gerät-Name für Sync-Logs (frei benennbar) ✅ TC-W7

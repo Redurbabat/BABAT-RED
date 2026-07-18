@@ -1,4 +1,5 @@
 import type React from "react";
+import { panikSperren } from "../settings/panik";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { RedBadge, RedSearchInput } from "../components/red-os/RedOsUi";
@@ -103,6 +104,15 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
         icon: "⌂",
         keywords: "home dashboard start zurück",
         run: () => onSpaceChange("dashboard"),
+      },
+      {
+        // 🚨 500er #441: Panik-Taste — Privates sofort sperren + weg vom Bereich.
+        id: "action:panik",
+        label: "Panik: Privates sofort sperren",
+        detail: "Tresor-Schlüssel fallen lassen, Intima sperren, zum Dashboard",
+        icon: "🚨",
+        keywords: "panik sperren lock privat tresor intima notfall",
+        run: () => { panikSperren(); onSpaceChange("dashboard"); },
       },
       {
         id: "action:profile",
