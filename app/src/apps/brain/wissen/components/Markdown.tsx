@@ -230,18 +230,25 @@ export function Markdown({ text, onWikilink, onToggleCheckbox }: Props) {
       const zellen = (r: string) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
       const istTrenner = (r: string) => zellen(r).every((c) => /^:?-{2,}:?$/.test(c));
       const kopf = rohZeilen.length > 1 && istTrenner(rohZeilen[1]) ? zellen(rohZeilen[0]) : null;
+      // Spalten-Ausrichtung aus der Trennzeile: :--- links, ---: rechts, :---: zentriert.
+      const ausricht: (React.CSSProperties["textAlign"])[] = kopf
+        ? zellen(rohZeilen[1]).map((s) => {
+            const l = s.startsWith(":"), r = s.endsWith(":");
+            return l && r ? "center" : r ? "right" : l ? "left" : undefined;
+          })
+        : [];
       const koerper = (kopf ? rohZeilen.slice(2) : rohZeilen).filter((r) => !istTrenner(r)).map(zellen);
       bloecke.push(
         <div key={key++} style={{ overflowX: "auto", margin: "8px 0" }}>
           <table className="md-tabelle" style={{ borderCollapse: "collapse", fontSize: 13 }}>
             {kopf && (
               <thead>
-                <tr>{kopf.map((c, ci) => <th key={ci} scope="col" style={{ border: "1px solid var(--border-c)", padding: "4px 10px", textAlign: "left" }}>{inline(c, onWikilink)}</th>)}</tr>
+                <tr>{kopf.map((c, ci) => <th key={ci} scope="col" style={{ border: "1px solid var(--border-c)", padding: "4px 10px", textAlign: ausricht[ci] ?? "left" }}>{inline(c, onWikilink)}</th>)}</tr>
               </thead>
             )}
             <tbody>
               {koerper.map((r, ri) => (
-                <tr key={ri}>{r.map((c, ci) => <td key={ci} style={{ border: "1px solid var(--border-c)", padding: "4px 10px" }}>{inline(c, onWikilink)}</td>)}</tr>
+                <tr key={ri}>{r.map((c, ci) => <td key={ci} style={{ border: "1px solid var(--border-c)", padding: "4px 10px", textAlign: ausricht[ci] }}>{inline(c, onWikilink)}</td>)}</tr>
               ))}
             </tbody>
           </table>

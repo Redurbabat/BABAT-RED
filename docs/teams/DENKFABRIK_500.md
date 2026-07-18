@@ -45,6 +45,11 @@
 | 26 | Korrektheit: `[[Notiz#Abschnitt]]`-Wikilinks für Backlinks/Graph sichtbar | 197–200 | ✅ |
 | 27 | Vitest (Render) für Tabelle + Kanban-Status-Gruppierung + Leerzustände | 201–204 | ✅ |
 | 28 | Vitest (Render) für Vorlagen-Galerie + Daily-Streak-Kalender | 205–208 | ✅ |
+| 29 | Editor-Feature: Tabellen-Spalten-Ausrichtung (`:---`/`---:`/`:---:`) | 209–210 | ✅ |
+
+### Welle 29 — Details (Posten 209–210)
+Editor-Komfort (651 Tests): 209. Pipe-Tabellen übernehmen jetzt die Spalten-Ausrichtung aus der Trennzeile
+(`:---` links, `---:` rechts, `:---:` zentriert) — vorher ignoriert. 210. Render-Test dafür. Additiv, keine Regression an bestehenden Tabellen.
 
 ### Welle 28 — Details (Posten 205–208)
 Editor-Präsentationskomponenten abgesichert (650 Tests): 205. Vorlagen-Galerie gibt bei leer nichts aus.

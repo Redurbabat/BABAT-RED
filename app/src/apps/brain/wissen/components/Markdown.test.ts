@@ -29,6 +29,12 @@ describe("Markdown-Renderer", () => {
     expect(out).toContain("<td");
   });
 
+  it("übernimmt die Spalten-Ausrichtung aus der Trennzeile", () => {
+    const out = html("| L | R | C |\n|:---|---:|:---:|\n| a | b | c |");
+    expect(out).toContain("text-align:right");
+    expect(out).toContain("text-align:center");
+  });
+
   it("rendert Callout-Blöcke", () => {
     expect(html("> [!warn] Achtung\n> Passt auf")).toContain("md-callout");
   });
