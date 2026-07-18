@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 236 / 500** (37 Wellen, alle committet + gepusht, jede tsc/oxlint/vitest grün)
+**Erledigt: 240 / 500** (37 Wellen, alle committet + gepusht, jede tsc/oxlint/vitest grün)
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -314,3 +314,7 @@ Neben den Rechenfunktionen (W8) waren Mutatoren/Quiz/Statistik ungetestet.
 ### Welle 38 — Deck-Analyse (Leech-Erkennung)
 - [x] `DeckAnalyse.ts` — leechKarten (oft geübt, aber instabil), tagAbdeckung, deckKennzahlen (+5 Tests)
 - [x] Deck-Gesundheit in der Karten-Tabelle: Problemkarten + ohne-Tag sichtbar
+
+### Welle 39 — IP-Schutzart-Decoder (Elektriker)
+- [x] `ipDecode` (IEC 60529) + IP_ERSTE/IP_ZWEITE-Tabellen + IP_BEISPIELE (+5 Tests)
+- [x] neuer „🛡 IP-Schutzart"-Modus in der Berechnungen-Ansicht (Nachschlagen + Beispiele)

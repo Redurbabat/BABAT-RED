@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useDB } from "../../../../../hooks/useDB";
 import { calcOhm, calcLeistung, calcSpfall, calcKabel, calcSicherung, calcReihe, bumpBerechnung } from "../../services/ElektrikerService";
+import { ipDecode, IP_BEISPIELE } from "../../data/ipSchutz";
 
-type CalcMode = "ohm" | "leistung" | "spfall" | "kabel" | "sicherung" | "reihe_par";
+type CalcMode = "ohm" | "leistung" | "spfall" | "kabel" | "sicherung" | "reihe_par" | "ip";
 
 export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
   const [, update] = useDB();
@@ -16,6 +17,7 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
     { id: "kabel", lbl: "🔌 Kabelquerschnitt" },
     { id: "sicherung", lbl: "⚡ Sicherung" },
     { id: "reihe_par", lbl: "⇉ Reihe / Parallel" },
+    { id: "ip", lbl: "🛡 IP-Schutzart" },
   ];
 
   const num = (id: string): number => parseFloat((document.getElementById(id) as HTMLInputElement)?.value ?? "");
@@ -115,6 +117,25 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
       )}
 
       {calcMode === "reihe_par" && <ReiheParallel onResult={setRes} onBump={() => update(bumpBerechnung())} />}
+
+      {calcMode === "ip" && (
+        <div>
+          <div style={{ fontWeight: 700 }}>IP-Schutzart nachschlagen (IEC 60529)</div>
+          <div style={{ marginBottom: 6 }}>
+            <label htmlFor="el_ip" style={{ fontSize: 12, color: "var(--muted-c)", marginRight: 6 }}>IP-Code (z.B. IP44)</label>
+            <input id="el_ip" placeholder="IP44" />
+          </div>
+          <button onClick={() => {
+            const r = ipDecode((document.getElementById("el_ip") as HTMLInputElement)?.value ?? "");
+            setRes(r
+              ? `1. Ziffer (${r.erste}): ${r.fremdkoerper}\n2. Ziffer (${r.zweite}): ${r.wasser}`
+              : "Ungültiger IP-Code — erwartet z.B. IP44.");
+          }}>Nachschlagen</button>
+          <div style={{ marginTop: 10, fontSize: 12.5, color: "var(--muted-c)" }}>
+            {IP_BEISPIELE.map((b) => <div key={b.code}><strong style={{ color: "var(--red-off-white, inherit)" }}>{b.code}</strong> — {b.einsatz}</div>)}
+          </div>
+        </div>
+      )}
 
       {res && <pre style={{ whiteSpace: "pre-wrap", marginTop: 12, fontWeight: 600 }}>{res}</pre>}
     </div>
