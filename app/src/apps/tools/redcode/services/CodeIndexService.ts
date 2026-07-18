@@ -36,6 +36,9 @@ export interface ProjektIndex {
   ungenutzteExporte: VerdaechtigerExport[];
   topImporte: { modul: string; anzahl: number }[];
   summe: { dateien: number; zeilen: number; funktionen: number; klassen: number; exporte: number };
+  /** Bereits gelesene Datei-Texte (pfad→text). Additiv/optional — erlaubt Konsumenten
+   * (ScanService), die Dateien NICHT ein weiteres Mal über die langsame FS-API zu lesen. */
+  texte?: Map<string, string>;
 }
 
 const CODE_EXT: Record<string, string> = {
@@ -136,9 +139,13 @@ export async function baueIndex(
     .slice(0, MAX_DATEIEN);
 
   const dateien: DateiIndex[] = [];
+  // Texte EINMAL lesen und behalten — findeUngenutzteExporte und ScanService nutzen sie
+  // wieder, statt jede Datei erneut über die langsame FS-Access-API zu lesen (vorher 3×).
+  const texte = new Map<string, string>();
   for (let i = 0; i < kandidaten.length; i++) {
     try {
       const text = await leseDatei(root, kandidaten[i].pfad);
+      texte.set(kandidaten[i].pfad, text);
       dateien.push(analysiereDatei(kandidaten[i].pfad, text));
     } catch {
       /* überspringen */
@@ -162,7 +169,7 @@ export async function baueIndex(
   const topImporte = [...importZahl.entries()].map(([modul, anzahl]) => ({ modul, anzahl })).sort((a, b) => b.anzahl - a.anzahl).slice(0, 20);
 
   // Verdächtige (ungenutzte) Exporte — Heuristik: Name taucht in keiner ANDEREN Datei auf.
-  const ungenutzteExporte = await findeUngenutzteExporte(root, dateien);
+  const ungenutzteExporte = findeUngenutzteExporte(dateien, texte);
 
   const summe = dateien.reduce(
     (a, d) => ({
@@ -177,29 +184,31 @@ export async function baueIndex(
 
   const grosse = dateien.filter((d) => d.zeilen >= GROSS_ZEILEN).sort((a, b) => b.zeilen - a.zeilen).slice(0, 30);
 
-  return { dateien: dateien.sort((a, b) => a.pfad.localeCompare(b.pfad)), grosse, duplikate, ungenutzteExporte, topImporte, summe };
+  return { dateien: dateien.sort((a, b) => a.pfad.localeCompare(b.pfad)), grosse, duplikate, ungenutzteExporte, topImporte, summe, texte };
 }
 
-/** Namens-Vorkommen über alle Dateien (außer der Definitionsdatei) — grobe „unused"-Heuristik. */
-async function findeUngenutzteExporte(root: FsDirHandle, dateien: DateiIndex[]): Promise<VerdaechtigerExport[]> {
-  // Gesamttext je Datei einmalig lesen (für Vorkommens-Check).
-  const texte = new Map<string, string>();
+/** Namens-Vorkommen über alle Dateien (außer der Definitionsdatei) — grobe „unused"-Heuristik.
+ * Nutzt die bereits gelesenen `texte` (kein erneutes FS-Lesen) und tokenisiert jede Datei
+ * EINMAL in ein Set<string>; der Export-Check ist dann ein O(1)-Set-Lookup statt eines
+ * Volltext-Regex je Export×Datei (vorher O(Exporte·Dateien·Textlänge)). Rein/synchron. */
+export function findeUngenutzteExporte(dateien: DateiIndex[], texte: Map<string, string>): VerdaechtigerExport[] {
+  // Wort-Tokens (Identifier) je Datei einmalig extrahieren.
+  const tokensProDatei = new Map<string, Set<string>>();
   for (const d of dateien) {
-    try {
-      texte.set(d.pfad, await leseDatei(root, d.pfad));
-    } catch {
-      texte.set(d.pfad, "");
-    }
+    const set = new Set<string>();
+    for (const m of (texte.get(d.pfad) ?? "").matchAll(/[A-Za-z_$][A-Za-z0-9_$]*/g)) set.add(m[0]);
+    tokensProDatei.set(d.pfad, set);
   }
-  const alleTexte = [...texte.entries()];
   const verdaechtig: VerdaechtigerExport[] = [];
   for (const d of dateien) {
     // Barrel/Entry-Dateien überspringen (re-exportieren viel).
     if (/(?:^|\/)(index|main)\.[tj]sx?$/.test(d.pfad)) continue;
     for (const name of d.exporte) {
       if (name.length < 3) continue;
-      const re = new RegExp(`\\b${name.replace(/[$]/g, "\\$")}\\b`);
-      const woanders = alleTexte.some(([pfad, text]) => pfad !== d.pfad && re.test(text));
+      let woanders = false;
+      for (const [pfad, set] of tokensProDatei) {
+        if (pfad !== d.pfad && set.has(name)) { woanders = true; break; }
+      }
       if (!woanders) verdaechtig.push({ pfad: d.pfad, name });
     }
   }

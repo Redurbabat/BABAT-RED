@@ -174,6 +174,13 @@ Löschung ohne Nutzer-Freigabe → Aufräum-PR nach Auswahl).
 
 **Verifikation Welle 14:** tsc 0 · oxlint 0 Fehler · vitest **541/541** grün (+6).
 
+### Welle 15 — RED Code Performance/I-O (Audit R2) ✅
+- [x] 58. **`findeUngenutzteExporte`** hielt ALLE Dateitexte gleichzeitig + fuhr O(Exporte×Dateien) Volltext-Regex → Tab-Freeze/OOM bei großen Projekten. Jetzt: jede Datei EINMAL in ein `Set<string>` (Identifier-Tokens), Export-Check = O(1)-Set-Lookup. Verhaltensgleich (wortgenaue Vorkommen). **medium**.
+- [x] 59. **`baueIndex` I/O-Verdreifachung** behoben: die gelesenen Texte werden EINMAL in `Map<pfad,text>` behalten und (a) an `findeUngenutzteExporte` durchgereicht (statt Re-Read) und (b) additiv als `ProjektIndex.texte` exponiert — `ScanService.baueScan` nutzt sie im TODO-Loop statt eines 3. FS-Lesevorgangs. 3 Reads → 1 je Datei. **medium**.
+- [x] 60. Vitest (+5): findeUngenutzteExporte (flaggt/flaggt-nicht/Barrel-skip/kurze-Namen/Token-Grenze).
+
+**Verifikation Welle 15:** tsc 0 · oxlint 0 Fehler · vitest **546/546** grün (+5).
+
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
 Kern (W1) · agentische Schleife + Lese-Tools (W2) · kernel-Anbindung/Agent-Scoping (W3) ·
