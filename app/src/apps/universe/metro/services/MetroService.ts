@@ -55,6 +55,25 @@ export const LINIEN: MetroLinie[] = [
   },
 ];
 
+/** Alle Linien, die durch eine Station (Tab) verlaufen — für Umsteige-Hinweise. */
+export function stationLinien(tab: TabId): MetroLinie[] {
+  return LINIEN.filter((l) => l.stationen.some((s) => s.tab === tab));
+}
+
+/** 🔀 Umsteige-Stationen: Tabs auf ≥2 Linien (Knotenpunkte im Netz), meist
+ * verbunden zuerst. Rein aus dem statischen Liniennetz abgeleitet. */
+export function umsteigeStationen(): { tab: TabId; label: string; linien: number }[] {
+  const zaehler = new Map<string, { label: string; linien: number }>();
+  for (const l of LINIEN) for (const s of l.stationen) {
+    const e = zaehler.get(s.tab) ?? { label: s.label, linien: 0 };
+    e.linien++; zaehler.set(s.tab, e);
+  }
+  return [...zaehler.entries()]
+    .filter(([, e]) => e.linien >= 2)
+    .map(([tab, e]) => ({ tab: tab as TabId, label: e.label, linien: e.linien }))
+    .sort((a, b) => b.linien - a.linien);
+}
+
 /** Grobe Aktivität je Station (Datenmenge) — bestimmt die Stationsgröße. */
 export function metroAktivitaet(db: DB): Record<string, number> {
   const r = leseRedOs(db);

@@ -16,17 +16,20 @@ interface Props {
 
 function inline(text: string, onWikilink?: (t: string) => void): React.ReactNode[] {
   const out: React.ReactNode[] = [];
-  // Reihenfolge: Wikilink | Code | Bold | Italic | ~~Strike~~ | ==Highlight== | Bild | Link | Tag
-  // (Bild VOR Link, sonst frisst die Link-Regex das ![alt](url) ab dem `[`.)
-  const re = /\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*|~~([^~]+)~~|==([^=]+)==|!\[([^\]]*)\]\((https?:[^)]+)\)|\[([^\]]+)\]\((https?:[^)]+)\)|(^|[\s(])#([\p{L}\p{N}_/-]+)/gu;
+  // Reihenfolge: Wikilink | Code | Bold | Italic | ~~Strike~~ | ==Highlight== | Bild | Link | Tag | blanke URL
+  // (Bild VOR Link, sonst frisst die Link-Regex das ![alt](url) ab dem `[`.
+  //  Blanke URL zuletzt — Markdown-Links/Bilder werden vorher konsumiert, also nie doppelt verlinkt.)
+  const re = /\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*|~~([^~]+)~~|==([^=]+)==|!\[([^\]]*)\]\((https?:[^)]+)\)|\[([^\]]+)\]\((https?:[^)]+)\)|(^|[\s(])#([\p{L}\p{N}_/-]+)|(https?:\/\/[^\s<>()[\]]+)/gu;
   let last = 0;
   let m: RegExpExecArray | null;
   let key = 0;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1] !== undefined) {
-      const titel = m[1].trim();
-      const anzeige = (m[2] ?? titel).trim() || titel;
+      // Abschnitts-Anker (#Heading) vom Titel trennen: Navigation zielt auf die Notiz.
+      const roh = m[1].trim();
+      const titel = roh.split("#")[0].trim() || roh;
+      const anzeige = (m[2] ?? roh).trim() || titel;
       out.push(
         <a key={key++} className="wikilink" onClick={(e) => { e.preventDefault(); onWikilink?.(titel); }} href="#">
           {anzeige}
@@ -57,6 +60,14 @@ function inline(text: string, onWikilink?: (t: string) => void): React.ReactNode
     } else if (m[13] !== undefined) {
       out.push(m[12]);
       out.push(<span key={key++} className="md-tag">#{m[13]}</span>);
+    } else if (m[14] !== undefined) {
+      // Blanke URL im Fließtext automatisch klickbar machen (Editor-Komfort).
+      // Satzzeichen am Ende (. , ; : ! ?) gehören nicht zur URL.
+      let url = m[14];
+      const schwanz = url.match(/[.,;:!?]+$/)?.[0] ?? "";
+      if (schwanz) url = url.slice(0, url.length - schwanz.length);
+      out.push(<a key={key++} href={url} target="_blank" rel="noopener noreferrer">{url}</a>);
+      if (schwanz) out.push(schwanz);
     }
     last = m.index + m[0].length;
   }
@@ -119,12 +130,28 @@ function ListenEbene({ items, pos, baseIndent, onWikilink, onToggleCheckbox }: {
 }
 
 const CALLOUT: Record<string, { ico: string; farbe: string; label: string }> = {
+  // Basis-Palette: Stahl/Gold für neutrale Hinweise, Statusfarben (grün/amber/rot)
+  // behalten ihre semantische Bedeutung (RED Visual Standard §3).
   info: { ico: "ℹ️", farbe: "#8fa5ae", label: "Info" },
   note: { ico: "📝", farbe: "#c9a76a", label: "Notiz" },
   tip: { ico: "💡", farbe: "#34d399", label: "Tipp" },
   warn: { ico: "⚠️", farbe: "#fbbf24", label: "Achtung" },
   warning: { ico: "⚠️", farbe: "#fbbf24", label: "Achtung" },
   danger: { ico: "🛑", farbe: "#f87171", label: "Gefahr" },
+  // Weitere Obsidian-Typen (+ deutsche Aliasse) — additiv, Unbekanntes fällt auf „note".
+  quote: { ico: "❝", farbe: "#8fa5ae", label: "Zitat" },
+  zitat: { ico: "❝", farbe: "#8fa5ae", label: "Zitat" },
+  question: { ico: "❓", farbe: "#c9a76a", label: "Frage" },
+  frage: { ico: "❓", farbe: "#c9a76a", label: "Frage" },
+  success: { ico: "✅", farbe: "#34d399", label: "Erfolg" },
+  erfolg: { ico: "✅", farbe: "#34d399", label: "Erfolg" },
+  fail: { ico: "❌", farbe: "#f87171", label: "Fehler" },
+  error: { ico: "❌", farbe: "#f87171", label: "Fehler" },
+  fehler: { ico: "❌", farbe: "#f87171", label: "Fehler" },
+  example: { ico: "📋", farbe: "#8fa5ae", label: "Beispiel" },
+  beispiel: { ico: "📋", farbe: "#8fa5ae", label: "Beispiel" },
+  todo: { ico: "☑️", farbe: "#c9a76a", label: "To-do" },
+  abstract: { ico: "📄", farbe: "#8fa5ae", label: "Zusammenfassung" },
 };
 
 export function Markdown({ text, onWikilink, onToggleCheckbox }: Props) {
@@ -203,18 +230,25 @@ export function Markdown({ text, onWikilink, onToggleCheckbox }: Props) {
       const zellen = (r: string) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
       const istTrenner = (r: string) => zellen(r).every((c) => /^:?-{2,}:?$/.test(c));
       const kopf = rohZeilen.length > 1 && istTrenner(rohZeilen[1]) ? zellen(rohZeilen[0]) : null;
+      // Spalten-Ausrichtung aus der Trennzeile: :--- links, ---: rechts, :---: zentriert.
+      const ausricht: (React.CSSProperties["textAlign"])[] = kopf
+        ? zellen(rohZeilen[1]).map((s) => {
+            const l = s.startsWith(":"), r = s.endsWith(":");
+            return l && r ? "center" : r ? "right" : l ? "left" : undefined;
+          })
+        : [];
       const koerper = (kopf ? rohZeilen.slice(2) : rohZeilen).filter((r) => !istTrenner(r)).map(zellen);
       bloecke.push(
         <div key={key++} style={{ overflowX: "auto", margin: "8px 0" }}>
           <table className="md-tabelle" style={{ borderCollapse: "collapse", fontSize: 13 }}>
             {kopf && (
               <thead>
-                <tr>{kopf.map((c, ci) => <th key={ci} scope="col" style={{ border: "1px solid var(--border-c)", padding: "4px 10px", textAlign: "left" }}>{inline(c, onWikilink)}</th>)}</tr>
+                <tr>{kopf.map((c, ci) => <th key={ci} scope="col" style={{ border: "1px solid var(--border-c)", padding: "4px 10px", textAlign: ausricht[ci] ?? "left" }}>{inline(c, onWikilink)}</th>)}</tr>
               </thead>
             )}
             <tbody>
               {koerper.map((r, ri) => (
-                <tr key={ri}>{r.map((c, ci) => <td key={ci} style={{ border: "1px solid var(--border-c)", padding: "4px 10px" }}>{inline(c, onWikilink)}</td>)}</tr>
+                <tr key={ri}>{r.map((c, ci) => <td key={ci} style={{ border: "1px solid var(--border-c)", padding: "4px 10px", textAlign: ausricht[ci] }}>{inline(c, onWikilink)}</td>)}</tr>
               ))}
             </tbody>
           </table>

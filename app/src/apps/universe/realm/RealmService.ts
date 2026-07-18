@@ -377,3 +377,14 @@ export function markiereBesucht(gebaeudeId: string) {
     if (!z.besucht.includes(gebaeudeId)) z.besucht = [...z.besucht, gebaeudeId].slice(-100);
   };
 }
+
+/** 🧭 Erkundungs-Fortschritt: wie viele der AKTUELL existierenden Gebäude der
+ * Avatar schon besucht hat. Verwaiste Besuch-IDs (Gebäude, die es nicht mehr
+ * gibt) zählen nicht mit — rein abgeleitet. */
+export function realmFortschritt(db: DB): { besucht: number; gesamt: number; prozent: number } {
+  const gebaeude = baueRealm(db).gebaeude;
+  const ids = new Set(gebaeude.map((g) => g.id));
+  const besucht = leseRealmZustand(db).besucht.filter((id) => ids.has(id)).length;
+  const gesamt = gebaeude.length;
+  return { besucht, gesamt, prozent: gesamt ? Math.round((besucht / gesamt) * 100) : 0 };
+}
