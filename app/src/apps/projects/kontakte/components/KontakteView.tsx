@@ -6,6 +6,8 @@ import { addKontakt, deleteKontakt, filterKontakte, groupKontakte } from "../ser
 import { addErinnerung } from "../../erinnerungen/services/ErinnerungenService";
 import { fmtDate, iso } from "../../../../utils/date";
 import { KontakteTabelle } from "../KontakteTabelle";
+import { SammlungAnsicht } from "../../datenbank/SammlungAnsicht";
+import { findeSammlung } from "../../datenbank/services/collections";
 
 interface KontakteViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -21,7 +23,8 @@ export function KontakteView({ showToast }: KontakteViewProps) {
   const [gruppe, setGruppe] = useState("");
   const [notiz, setNotiz] = useState("");
   const [q, setQ] = useState("");
-  const [ansicht, setAnsicht] = useState<"liste" | "tabelle">("liste");
+  const [ansicht, setAnsicht] = useState<"liste" | "tabelle" | "datenbank">("liste");
+  const kontaktSammlung = findeSammlung("kontakte");
 
   function handleAdd() {
     if (!name) {
@@ -85,10 +88,13 @@ export function KontakteView({ showToast }: KontakteViewProps) {
         <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
           <button className={`wow-chip${ansicht === "liste" ? " active" : ""}`} aria-pressed={ansicht === "liste"} onClick={() => setAnsicht("liste")} title="Gruppen-Ansicht">🗂 Gruppen</button>
           <button className={`wow-chip${ansicht === "tabelle" ? " active" : ""}`} aria-pressed={ansicht === "tabelle"} onClick={() => setAnsicht("tabelle")} title="Tabellen-Ansicht">▤ Tabelle</button>
+          <button className={`wow-chip${ansicht === "datenbank" ? " active" : ""}`} aria-pressed={ansicht === "datenbank"} onClick={() => setAnsicht("datenbank")} title="Datenbank-Ansicht (Board, Kalender, Filter)" data-e2e="kontakt-ansicht-datenbank">🗃 Datenbank</button>
         </div>
       )}
 
-      {ansicht === "tabelle" ? (
+      {ansicht === "datenbank" && kontaktSammlung ? (
+        <SammlungAnsicht sammlung={kontaktSammlung} showToast={showToast} />
+      ) : ansicht === "tabelle" ? (
         <KontakteTabelle kontakte={db.kontakte} onDelete={(k) => handleDelete(k.id)} />
       ) : (
         <>
