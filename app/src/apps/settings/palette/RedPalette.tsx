@@ -67,6 +67,13 @@ export function RedPalette({ showToast, onNavigate }: {
     }
   };
 
+  // 🎲 Zufallsfarbe: eine der Bildwelt-/Klassik-Paletten zufällig wählen.
+  const zufall = () => {
+    const alle = [...BILDWELT_PALETTEN, ...PALETTEN];
+    const p = alle[Math.floor(Math.random() * alle.length)];
+    waehle(p.p); showToast(`🎲 ${p.name}`);
+  };
+
   const Swatch = ({ pal }: { pal: { id: string; name: string; p: Palette } }) => {
     const aktiv = !mix && !!aktuell && aktuell.accent === pal.p.accent && aktuell.accent2 === pal.p.accent2;
     return (
@@ -160,6 +167,7 @@ export function RedPalette({ showToast, onNavigate }: {
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button className="wow-chip" onClick={zufall}>🎲 Zufallsfarbe</button>
           <button className="wow-chip" onClick={zuruecksetzen}>↺ Standard (Graphit/Gold)</button>
           <button className="wow-chip" onClick={() => onNavigate("dashboard")}>Zum Dashboard</button>
         </div>

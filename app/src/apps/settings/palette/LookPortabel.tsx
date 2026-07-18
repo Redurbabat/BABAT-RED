@@ -5,7 +5,7 @@ import { ladeJsonHerunter } from "../../../utils/portabel";
 import { getLook, setLook, type RedLook } from "../../../settings/redLook";
 import { adaptiveUiAn, setzeAdaptiveUi } from "../../../settings/adaptiveUi";
 import { IMMERSION_STUFEN, immersionStufe, setzeImmersionStufe } from "../../../settings/immersion";
-import { lesePalette, setzePalette, wendePaletteAn, type Palette } from "./PaletteService";
+import { lesePalette, setzePalette, wendePaletteAn, istMix, setzeMix, leseDomainFarben, setzeDomainFarbe, type Palette } from "./PaletteService";
 
 /* ============================================================
  * 🎛 Look-Portabilität (Blueprint UI-012) + Adaptive UI (UI-007).
@@ -22,7 +22,10 @@ export function LookPortabel({ db, update, showToast }: {
   const [immersion, setImmersion] = useState(immersionStufe());
 
   const exportieren = () => {
-    ladeJsonHerunter("red-look.json", { redLook: getLook(), palette: lesePalette(db) });
+    ladeJsonHerunter("red-look.json", {
+      redLook: getLook(), palette: lesePalette(db),
+      gemischt: istMix(), bereichsfarben: leseDomainFarben(),
+    });
     showToast("Look als JSON exportiert 🎛");
   };
   const importieren = (text: string): string => {
@@ -33,8 +36,15 @@ export function LookPortabel({ db, update, showToast }: {
       update(setzePalette(roh.palette as Palette));
       wendePaletteAn(roh.palette as Palette);
     }
-    if (!roh.redLook && !roh.palette) throw new Error("Weder redLook noch palette enthalten");
-    return "Look übernommen ✓";
+    // 🌈 Gemischt-Modus + eigene Bereichsfarben mit übernehmen (nur Look, keine Daten).
+    if (roh.bereichsfarben && typeof roh.bereichsfarben === "object") {
+      for (const [id, hex] of Object.entries(roh.bereichsfarben)) {
+        if (typeof hex === "string" && /^#[0-9a-fA-F]{6}$/.test(hex)) setzeDomainFarbe(id, hex);
+      }
+    }
+    if (typeof roh.gemischt === "boolean") setzeMix(roh.gemischt);
+    if (!roh.redLook && !roh.palette && !roh.bereichsfarben) throw new Error("Weder redLook noch palette enthalten");
+    return "Look übernommen ✓ (Seite neu laden für den Gemischt-Modus)";
   };
 
   return (
