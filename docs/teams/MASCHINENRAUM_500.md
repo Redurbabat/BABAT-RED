@@ -181,6 +181,19 @@ Löschung ohne Nutzer-Freigabe → Aufräum-PR nach Auswahl).
 
 **Verifikation Welle 15:** tsc 0 · oxlint 0 Fehler · vitest **546/546** grün (+5).
 
+### Welle 16 — kleinere Robustheits-Fixes (Audit R2) ✅
+- [x] 61. **Backup-Papierkorb-Kappe** (`schnappschuss`): `geloescht`-Einträge werden je Pfad auf `PAPIERKORB_JE_PFAD=10` gekappt — wiederholtes Löschen/Neuanlegen derselben Datei bläht `redCodeBackup` nicht mehr unbegrenzt auf.
+- [x] 62. **RED Crawl Titel-Typprüfung** (3 Stellen): `erg.meta.title` ist untrusted `unknown` — `typeof … === "string"` statt `String()` (sonst würde ein Objekt-Titel zu „[object Object]").
+- [x] 63. **AudioNotiz Transkript** (`extrahiereTranskript`, neu ausgelagert + testbar): ein LEERER `data.text` hebelt nicht mehr per `??` den Segment-Fallback aus; robust gegen nicht-string-Felder (untrusted Whisper-JSON).
+- [x] 64. Vitest (+4): extrahiereTranskript (text/leer→Segmente/non-string/leer).
+- **Übersprungen (out of revier):** RedPdfTools-Blob-Download-Fund liegt in `apps/documents/` (anderes Team).
+
+**Verifikation Welle 16:** tsc 0 · oxlint 0 Fehler · vitest **550/550** grün (+4).
+
+## Audit-Backlog Runde 2: Stand
+8 von 9 CONFIRMED umgesetzt (Wellen 14–16); 1 (RedPdfTools) liegt außerhalb des Reviers.
+Zusätzliche Test-Gap-Funde aus R2 (ConductorService.tick u. a.) folgen in weiteren Test-Wellen.
+
 ## Stand
 Kernauftrag (echtes JSON-Schema-Function-Calling) **vollständig gebaut, getestet, gepusht**:
 Kern (W1) · agentische Schleife + Lese-Tools (W2) · kernel-Anbindung/Agent-Scoping (W3) ·
