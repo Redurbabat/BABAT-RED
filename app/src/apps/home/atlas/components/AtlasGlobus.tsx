@@ -228,7 +228,7 @@ export function AtlasGlobus({
     };
     raf = requestAnimationFrame(dreh);
     return () => { aktiv = false; cancelAnimationFrame(raf); };
-  }, [spin, bereit]);
+  }, [spin, bereit, reduziert]);
 
   function waehle(map: MlMap, iso3: string) {
     const land = findeLand(iso3);
