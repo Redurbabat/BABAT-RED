@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { KiFehler, kiChat } from "./OllamaService";
+import { KiFehler, kiChat, istRatelimitStatus, istWiederholbar } from "./OllamaService";
 import { dbStore } from "../../../../database/store";
 
 /* Integrations-Test am Choke-Point: kiChat mit gemocktem fetch (Standard-Provider
@@ -86,6 +86,36 @@ describe("kiChat (Integration, gemockter fetch)", () => {
     const neu = log.slice(0, log.length - vorher).map((e) => `${e.tokensIn}/${e.tokensOut}`);
     expect(neu).toContain("100/10");
     expect(neu).toContain("5/2");
+  });
+
+  it("classifies 429/503/529 as retryable rate-limit, others not", () => {
+    expect(istRatelimitStatus(429)).toBe(true);
+    expect(istRatelimitStatus(503)).toBe(true);
+    expect(istRatelimitStatus(529)).toBe(true);
+    expect(istRatelimitStatus(400)).toBe(false);
+    expect(istRatelimitStatus(401)).toBe(false);
+    expect(istWiederholbar(new KiFehler("ratelimit", "x"))).toBe(true);
+    expect(istWiederholbar(new KiFehler("netzwerk", "x"))).toBe(true);
+    expect(istWiederholbar(new KiFehler("auth", "x"))).toBe(false);
+    expect(istWiederholbar(new KiFehler("leer", "x"))).toBe(false);
+  });
+
+  it("retries a 429 rate-limit and succeeds on the next attempt", async () => {
+    let n = 0;
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () =>
+      n++ === 0 ? new Response("rate limited", { status: 429 }) : ollamaAntwort("ok nach retry")));
+    const db = dbStore.getSnapshot();
+    const text = await kiChat(db, [{ role: "user", content: "Hi" }]);
+    expect(text).toBe("ok nach retry");
+    expect((fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2);
+  }, 10000);
+
+  it("does NOT retry a 401 auth error", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("nope", { status: 401 })));
+    const db = dbStore.getSnapshot();
+    // Standard-Provider ollama liefert bei 401 „unbekannt"; auf openai wäre es „auth".
+    await expect(kiChat(db, [{ role: "user", content: "Hi" }])).rejects.toBeInstanceOf(KiFehler);
+    expect((fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1);
   });
 
   it("logs a failed call to the ops trace as ok:false", async () => {

@@ -220,8 +220,15 @@ Fußabdruck in der großen, geteilten Chat-View (1 Import + 1 JSX-Zeile).
 
 **Verifikation Welle 19:** tsc 0 · oxlint 0 Fehler · vitest **564/564** grün (+4).
 
+### Welle 20 — Fehlertaxonomie: Rate-Limit/Überlast-Retry am Choke-Point ✅
+- [x] 75. Neue Fehlerart **`ratelimit`** (429/503/529): wurde bisher als „unbekannt" behandelt und NICHT wiederholt — obwohl transient. Jetzt in allen 5 Adaptern (OllamaService) + der Tool-Calling-Netzwerkschicht (ToolChat) erkannt (`istRatelimitStatus`).
+- [x] 76. **`mitRetry` wiederholt jetzt auch Rate-Limits** (`istWiederholbar` = netzwerk ∨ ratelimit) — mit etwas längerem Backoff (1,5 s → 4 s), da Überlast mehr Luft braucht. 401/leer/Modell bleiben nicht-wiederholbar (deterministisch falsch).
+- [x] 77. Vitest (+3): istRatelimitStatus/istWiederholbar-Klassifikation, 429→Retry→Erfolg (2 Aufrufe), 401→kein Retry.
+
+**Verifikation Welle 20:** tsc 0 · oxlint 0 Fehler · vitest **567/567** grün (+3; ein Last-Timing-Flake im W13-Nebenläufigkeitstest, isoliert 3/3 stabil).
+
 ## Gesamt-Stand
-**19 Wellen**, 74 dokumentierte Verbesserungspunkte, **564 Vitest-Tests** (Start: 465),
+**20 Wellen**, 77 dokumentierte Verbesserungspunkte, **567 Vitest-Tests** (Start: 465),
 alles auf `team/maschinenraum-ai` gepusht, je Welle tsc 0 · oxlint 0 Fehler · vitest grün.
 - **W1–6:** Echtes JSON-Schema-Function-Calling (Kern + agentische Schleife + Lese/Schreib-Tools + kernel-Anbindung + Doku + Validierung).
 - **W7–13:** Alle 17 adversarial-verifizierten Funde aus Audit-Runde 1 (Sicherheit/RED MAX/Loop/Tools/Chat/Robustheit/Nebenläufigkeit).
