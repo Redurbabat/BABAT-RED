@@ -494,7 +494,9 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
     return db.faecher.find((f) => f.id === id)?.name || "—";
   }
 
-  const offen = db.hausaufgaben.filter((h) => !h.done);
+  // Offene Hausaufgaben nach Fälligkeit sortiert (dringendste zuerst; ohne Datum ans Ende).
+  const offen = db.hausaufgaben.filter((h) => !h.done)
+    .sort((a, b) => (a.faellig || "9999").localeCompare(b.faellig || "9999"));
   const erledigt = db.hausaufgaben.filter((h) => h.done);
   const pct = db.hausaufgaben.length ? Math.round((erledigt.length / db.hausaufgaben.length) * 100) : 0;
 
@@ -527,12 +529,16 @@ function Hausaufgaben({ showToast, today }: { showToast: SchuleViewProps["showTo
         {offen.length === 0 && <p>Keine offenen Hausaufgaben.</p>}
         {offen.map((h) => {
           const ueberfaellig = h.faellig && h.faellig < today;
+          // Relativer Fälligkeits-Hinweis (heute/morgen/in N Tagen/überfällig).
+          const tage = h.faellig ? Math.round((new Date(`${h.faellig}T00:00`).getTime() - new Date(`${today}T00:00`).getTime()) / 86400000) : null;
+          const relText = tage === null ? "" : tage < 0 ? "überfällig" : tage === 0 ? "heute" : tage === 1 ? "morgen" : `in ${tage} T`;
           return (
-            <div key={h.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: ueberfaellig ? "rgba(229,83,75,.18)" : "var(--panel-2)", marginBottom: 6 }}>
+            <div key={h.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: 8, borderRadius: 10, background: ueberfaellig ? "rgba(229,83,75,.18)" : "var(--panel-2)", marginBottom: 6 }}>
               <input type="checkbox" checked={h.done} onChange={() => update(toggleHausaufgabe(h.id))} />
-              <strong>{h.titel}</strong>
+              <strong style={{ flex: 1 }}>{h.titel}</strong>
               <span style={{ opacity: 0.7 }}>{fachName(h.fachId)}</span>
-              <span style={{ opacity: 0.7, color: ueberfaellig ? "#dc2626" : undefined }}>{fmtDate(h.faellig)}</span>
+              {relText && <span style={{ fontSize: 11, padding: "1px 7px", borderRadius: 99, whiteSpace: "nowrap", background: ueberfaellig ? "rgba(181,103,95,.22)" : tage === 0 ? "rgba(201,167,106,.2)" : "var(--panel)", color: ueberfaellig ? "#b5675f" : tage === 0 ? "#c9a76a" : "var(--muted-c)", fontWeight: 600 }}>{relText}</span>}
+              <span style={{ opacity: 0.7, color: ueberfaellig ? "#b5675f" : undefined }}>{fmtDate(h.faellig)}</span>
               <button onClick={() => update(deleteHausaufgabe(h.id))} aria-label="Hausaufgabe löschen" title="Hausaufgabe löschen">✕</button>
             </div>
           );
