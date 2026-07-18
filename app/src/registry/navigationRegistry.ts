@@ -310,9 +310,10 @@ export const DOMAINS: NavDomain[] = [
   },
 ];
 
-/** Erster Tab einer Domäne — geöffnet, wenn man die Domänen-Kachel klickt. */
+/** Erster SICHTBARER Tab einer Domäne — geöffnet, wenn man die Domänen-Kachel klickt.
+ * Versteckte Module (z. B. ai→redos) würden sonst ohne aktiven Sub-Nav-Eintrag landen. */
 export function domainHome(d: NavDomain): TabId {
-  return d.module[0].tab;
+  return (d.module.find((m) => !m.versteckt) ?? d.module[0]).tab;
 }
 
 /** Domäne, die den aktiven Tab enthält (für Highlight + Sub-Nav). */

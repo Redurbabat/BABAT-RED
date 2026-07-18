@@ -198,13 +198,19 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
 
   const verwerfen = async () => {
     if (!run) return;
-    if (root) {
-      const erg = await rollbackRun(root, run.schritte);
+    // Nach einem Seiten-Reload ist root null — Handle nachladen (Muster ausfuehren/gitPR),
+    // sonst würde still verworfen, OHNE die geschriebenen Dateien zurückzusetzen.
+    let handle = root;
+    if (!handle) { handle = await projektOrdner(false); if (handle) setRoot(handle); }
+    if (handle) {
+      const erg = await rollbackRun(handle, run.schritte);
       if (erg.fehlgeschlagen.length) {
         showToast(`⚠️ ${erg.zurueckgesetzt} zurückgesetzt, Rollback fehlgeschlagen bei: ${erg.fehlgeschlagen.join(", ")}`);
       } else {
         showToast(erg.zurueckgesetzt ? `↩️ ${erg.zurueckgesetzt} Datei(en) zurückgesetzt` : "Verworfen");
       }
+    } else {
+      showToast("⚠️ Kein Projektordner — geschriebene Dateien wurden NICHT zurückgesetzt.");
     }
     update(verwerfeRun(run.id));
   };
