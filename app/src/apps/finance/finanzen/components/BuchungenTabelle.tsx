@@ -16,7 +16,6 @@ type SortFeld = "date" | "kat" | "typ" | "betrag";
 
 export function BuchungenTabelle() {
   const [db] = useDB();
-  const eintraege: FinanzEintrag[] = db.finanzen?.eintraege || [];
   const [q, setQ] = useState("");
   const [typFilter, setTypFilter] = useState<"" | "ein" | "aus">("");
   const [katFilter, setKatFilter] = useState("");
@@ -24,11 +23,13 @@ export function BuchungenTabelle() {
   const [asc, setAsc] = useState(false);
   const [gruppiert, setGruppiert] = useState(false); // Notion „Group by Kategorie"
 
-  const kategorien = useMemo(() => [...new Set(eintraege.map((e) => e.kat).filter(Boolean))].sort(), [db]);
+  // Deps auf [db]: der Store mutiert eintraege in place — die Array-Referenz taugt
+  // nicht als Dep. Zugriff deshalb IM Memo über db (lint-konform + nie stale).
+  const kategorien = useMemo(() => [...new Set((db.finanzen?.eintraege || []).map((e) => e.kat).filter(Boolean))].sort(), [db]);
 
   const gefiltert = useMemo(() => {
     const suche = q.trim().toLowerCase();
-    let r = eintraege.filter((e) =>
+    let r = (db.finanzen?.eintraege || []).filter((e) =>
       (!typFilter || e.typ === typFilter) &&
       (!katFilter || e.kat === katFilter) &&
       (!suche || `${e.kat} ${e.note} ${e.betrag}`.toLowerCase().includes(suche)));

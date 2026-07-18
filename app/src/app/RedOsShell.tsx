@@ -165,6 +165,13 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
   const shellStyle = { "--active-accent": domain.accent } as React.CSSProperties;
   const initials = useMemo(() => (db.profil.name || "RED").slice(0, 2).toUpperCase(), [db.profil.name]);
+  // Perf: Badge-Funktionen (heutePlan, budgetUebersicht …) einmal je db-Update
+  // rechnen statt bei JEDEM Render — die Mobile-Nav ist auch auf Desktop gemountet.
+  const badgeSummen = useMemo(() => {
+    const summen: Record<string, number> = {};
+    for (const d of DOMAINS) summen[d.id] = d.module.reduce((s, m) => s + (m.badge?.(db) ?? 0), 0);
+    return summen;
+  }, [db]);
 
   return (
     <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-shell-version="2">
@@ -409,7 +416,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
       )}
       <nav className="red-mobile-nav" aria-label="Mobile RED OS Navigation">
         {DOMAINS.filter((item) => ["home", "calendar", "learning", "brain", "finance", "health", "ai"].includes(item.id)).map((item) => {
-          const anz = item.module.reduce((s, m) => s + (m.badge?.(db) ?? 0), 0); // LX-016 (mobil: Summe der Domäne)
+          const anz = badgeSummen[item.id] ?? 0; // LX-016 (mobil: Summe der Domäne)
           return (
             <button
               key={item.id}

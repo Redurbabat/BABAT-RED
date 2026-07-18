@@ -44,6 +44,12 @@ export function sichereNotizVersion(notizId: string, titel: string, inhalt: stri
   const sp = lese();
   const arr = sp[notizId] ?? [];
   if (arr[0]?.inhalt === inhalt) return; // identisch — nichts zu sichern
+  // Zeit-Drossel: beim Tippen ruft updateNotiz pro Tastendruck hier an — ohne
+  // Drossel wäre jede Version nur 1 Zeichen entfernt und die Historie wertlos
+  // (dazu ein voller JSON-Roundtrip je Tastendruck). Innerhalb von 5 Minuten
+  // wird die jüngste Version deshalb als "aktuelle Schreibsitzung" beibehalten.
+  const jungsteMs = arr[0] ? Date.parse(arr[0].zeit) : 0;
+  if (arr.length > 0 && Number.isFinite(jungsteMs) && Date.now() - jungsteMs < 5 * 60_000) return;
   arr.unshift({ zeit: new Date().toISOString(), titel, inhalt });
   sp[notizId] = arr.slice(0, CAP_PRO_NOTIZ);
   const ids = Object.keys(sp);

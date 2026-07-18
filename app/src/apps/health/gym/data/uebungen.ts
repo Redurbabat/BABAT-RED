@@ -476,7 +476,7 @@ const CORE_UEBUNGEN: GymUebung[] = [
   },
 ];
 
-const AURA_ID_ALIASES: Record<string, string> = {
+export const AURA_ID_ALIASES: Record<string, string> = {
   ch1: "bankdruecken",
   ch2: "schraegbank",
   ch6: "liegestuetz",
@@ -503,13 +503,13 @@ const AURA_ID_ALIASES: Record<string, string> = {
   sh4: "frontheben",
   sh5: "reverse_fly",
   ar2: "bizepscurl",
-  ar3: "hammer_curl",
+  ar3: "hammercurl",
   ar4: "preacher_curl",
   ar5: "concentration_curl",
   ar8: "trizepsdruecken",
   co3: "plank",
   co6: "ab_rollout",
-  co8: "sideplank",
+  co8: "seitplank",
   fu2: "kbswing",
   fu3: "burpees",
 };

@@ -65,7 +65,20 @@ export function preserveMigrationBackup(
   toVersion: number,
 ): string | null {
   if (fromVersion >= toVersion) return null;
+  // Größen-Guard: das Backup verdoppelt den kompletten DB-Payload in localStorage
+  // (~5-MB-Quota geteilt mit der Live-DB). Große Bestände würden die Quota sprengen
+  // bzw. dauerhaft belegen — dann ehrlich überspringen; die täglichen IndexedDB-
+  // Auto-Snapshots (settings/autoBackup) decken die Sicherung separat ab.
+  if (raw.length > 1_500_000) {
+    console.warn(`Migrations-Backup übersprungen (${Math.round(raw.length / 1024)} KB > 1.5 MB) — IndexedDB-Auto-Snapshot übernimmt.`);
+    return null;
+  }
   const key = migrationBackupKey(fromVersion, toVersion);
-  if (storage.getItem(key) === null) storage.setItem(key, raw);
+  try {
+    if (storage.getItem(key) === null) storage.setItem(key, raw);
+  } catch (e) {
+    console.warn("Migrations-Backup fehlgeschlagen (Speicher voll?)", e);
+    return null;
+  }
   return key;
 }

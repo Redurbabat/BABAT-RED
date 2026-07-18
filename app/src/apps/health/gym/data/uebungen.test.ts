@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXERCISES as AURA_EXERCISES } from "./auraExercises";
-import { GYM_UEBUNGEN } from "./uebungen";
+import { AURA_ID_ALIASES, GYM_UEBUNGEN } from "./uebungen";
 import { TRAININGSPLAENE } from "./trainingsplaene";
 
 describe("RED Gym exercise catalog", () => {
@@ -24,6 +24,13 @@ describe("RED Gym exercise catalog", () => {
       expect(exercise.muskeln.length).toBeGreaterThan(0);
       expect(exercise.animationType ?? "push").toMatch(/^(push|pull|squat|hinge|press|curl|crunch|plank|raise|lunges)$/);
     }
+  });
+
+  it("maps every Aura alias onto an existing core exercise id", () => {
+    // Wächter gegen Tipp-Aliase (ar3→hammer_curl statt hammercurl): ein Alias,
+    // der ins Leere zeigt, spaltet den Trainingsverlauf der Übung.
+    const ids = new Set(GYM_UEBUNGEN.map((exercise) => exercise.id));
+    for (const ziel of Object.values(AURA_ID_ALIASES)) expect(ids.has(ziel)).toBe(true);
   });
 
   it("resolves every existing training plan exercise", () => {
