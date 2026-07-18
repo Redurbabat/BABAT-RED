@@ -152,7 +152,7 @@
 133. ⚡ Vorlese-Modus: Text absatzweise vorlesen (bestehendes TTS) ✅ W14
 134. ⚡ Wortdichte-Anzeige: neue Wörter im Text farblich hinterlegen (Toggle) ✅ W14
 135. 🏗 Paralleltext-Ansicht: KU-Text + eigene Übersetzungszeile erfassbar 🔮 bleibt (Paralleltext-Erfassung = groesseres UI)
-136. ⚡ EPUB: Kapitel-Auswahl statt Ganztext bei >5 Kapiteln 🔮 bleibt (EPUB-Kapitel = Kapitel-Parser noetig, minimaler ZIP-Reader liefert nur Volltext)
+136. ⚡ EPUB: Kapitel-Auswahl statt Ganztext bei >5 Kapiteln ✅ W-P7 (epubKapitel() auf dem eigenen ZIP-Leser: Titel aus <title>/<h1–3>; Reader zeigt Kapitel-Chips)
 137. ⚡ Reader-Statistik: gelesene Wörter/Woche in Lexis-Statistik einblenden ✅ TL-W13
 138. 🏗 Lesetext → Lückentext-Generator (jedes 7. bekannte Wort) ✅ TL-W12
 139. ⚡ Text teilen als .md-Download ✅ W14
@@ -516,7 +516,7 @@
 471. ⚡ Safe-Area-Audit unten (Home-Indicator überlappt nichts) ✅ TQ-W3 (Toast auf safe-area-inset-bottom; Nav-Leiste hatte es schon)
 472. ⚡ Formular-Enter-Verhalten konsistent (submit vs Zeile) ✅ W-P5 (Audit: 0 Reload-Gefahren; 5 Enter-Lücken gefixt — Baustelle/Creator/Reisen/Lern-Graph/Noten)
 473. 🏗 E2E: Mobile-Viewport-Durchlauf (390px) für Top-10-Tabs ✅ TQ-W3 (in tools/e2e/team-quality.mjs, prüft Überlauf)
-474. ⚡ Lighthouse-Lauf dokumentieren + 3 schnellste Gewinne umsetzen
+474. ⚡ Lighthouse-Lauf dokumentieren + 3 schnellste Gewinne umsetzen ✅ W-P7 (docs/reports/LIGHTHOUSE-2026-07-18.md: A11y 95 · BP 96; größter JS-Gewinn — Badge-Lazy ~100 KB — bereits umgesetzt; CSS-Split + Chunk-Split ehrlich als Vorschläge)
 475. ⚡ Version+Build-Datum im Fußbereich der Einstellungen ✅prüfen/ausbauen
 
 ## T · Design, Wow & Personalisierung (476–500)

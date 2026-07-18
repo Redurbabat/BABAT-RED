@@ -68,6 +68,26 @@ function htmlZuText(html: string): string {
     .trim();
 }
 
+/** 500er #136: EPUB → Kapitel-Liste (Titel aus <title>/<h1–3>, sonst Dateiname).
+ * Gleiche ehrliche Grenzen wie epubZuText: nur Text, Archiv-Reihenfolge. */
+export async function epubKapitel(buf: ArrayBuffer): Promise<{ titel: string; text: string }[]> {
+  const eintraege = leseCentralDirectory(buf)
+    .filter((e) => /\.(x?html?)$/i.test(e.name) && !/(toc|nav|cover)\.x?html?$/i.test(e.name));
+  const dec = new TextDecoder();
+  const out: { titel: string; text: string }[] = [];
+  for (const e of eintraege) {
+    if (out.length >= 200) break;
+    const html = dec.decode(await entpacke(buf, e));
+    const text = htmlZuText(html);
+    if (!text) continue;
+    const roh = html.match(/<title[^>]*>([^<]{1,120})<\/title>/i)?.[1]
+      ?? html.match(/<h[1-3][^>]*>([^<]{1,120})<\/h[1-3]>/i)?.[1]
+      ?? e.name.replace(/^.*\//, "").replace(/\.x?html?$/i, "");
+    out.push({ titel: htmlZuText(roh).slice(0, 80) || e.name, text: text.slice(0, TEXT_KAPPE) });
+  }
+  return out;
+}
+
 /** EPUB-Datei → reiner Lesetext (Kapitel in Archiv-Reihenfolge, Kappe 200k). */
 export async function epubZuText(buf: ArrayBuffer): Promise<string> {
   const kapitel = leseCentralDirectory(buf)
