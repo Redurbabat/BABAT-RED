@@ -12,6 +12,7 @@ import { neuesTodo } from "../../../projects/fokus/services/FokusService";
 import { addErinnerung } from "../../../projects/erinnerungen/services/ErinnerungenService";
 import { addEvent } from "../../../projects/kalender/services/KalenderService";
 import { addEintrag, monatsBericht } from "../../../finance/finanzen/services/FinanzenService";
+import { addZiel } from "../../../projects/ziele/services/ZieleService";
 
 /* ============================================================
  * 🎛 RED Tool-Calling — Ausführer mit Verify-Gate.
@@ -149,6 +150,20 @@ export function planeToolAktion(call: RedToolCall): ToolAktion | null {
         fehler: (titel ? undefined : "Termin-Titel fehlt.") ?? schemaFehler,
       };
     }
+    case "ziel_anlegen": {
+      const titel = str(a.titel);
+      const kat = str(a.kategorie) || "Allgemein";
+      const frist = /^\d{4}-\d{2}-\d{2}$/.test(str(a.frist)) && istEchtesDatum(str(a.frist)) ? str(a.frist) : "";
+      const warum = str(a.warum);
+      return {
+        ...basis, kind: "text",
+        label: `🎯 Ziel anlegen: „${titel.slice(0, 60)}"`,
+        detail: `${kat}${frist ? " · bis " + frist : ""}${warum ? " · warum: " + warum.slice(0, 60) : ""}`,
+        payload: { text: `${titel} ${warum}`.trim() },
+        mutator: (db) => addZiel({ txt: titel, kat, frist, pct: 0, milestonesText: "", warum: warum || undefined })(db),
+        fehler: (titel ? undefined : "Ziel-Titel fehlt.") ?? schemaFehler,
+      };
+    }
     case "buchung_erfassen": {
       const betrag = num(a.betrag);
       const typ = str(a.typ) === "ein" ? "ein" : "aus";
@@ -214,6 +229,13 @@ export function fuehreLeseWerkzeug(db: DB, call: RedToolCall): string {
     const offen = (db.todos ?? []).filter((t) => !t.done);
     if (!offen.length) return "✅ Keine offenen Aufgaben.";
     return `✅ ${offen.length} offene Aufgabe(n):\n` + offen.slice(0, 10).map((t) => `- ${t.text} (${t.prio})`).join("\n");
+  }
+  if (call.name === "gewohnheit_lesen") {
+    const heute = iso(new Date());
+    const gew = db.gewohnheiten ?? [];
+    if (!gew.length) return "🔁 Keine Gewohnheiten angelegt.";
+    const zeilen = gew.slice(0, 12).map((g) => `- ${g.ico || "•"} ${g.name}: ${(g.checks ?? []).includes(heute) ? "✓ heute erledigt" : "offen"}`);
+    return `🔁 Gewohnheiten heute:\n` + zeilen.join("\n");
   }
   if (call.name === "kalender_lesen") {
     const heute = iso(new Date());

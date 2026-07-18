@@ -43,6 +43,8 @@ export const TOOLS: RedTool[] = [
   { id: "todo.anlegen", name: "Aufgabe anlegen", beschreibung: "Neues To-Do in RED Fokus", domain: "wissen", scopes: ["notizen"], schreibt: true, tab: "fokus" },
   { id: "todo.lesen", name: "Aufgaben lesen", beschreibung: "Offene To-Dos aus RED Fokus", domain: "wissen", scopes: ["notizen"], schreibt: false, tab: "fokus" },
   { id: "erinnerung.anlegen", name: "Erinnerung anlegen", beschreibung: "Einmalige Erinnerung mit Datum/Zeit", domain: "kalender", scopes: ["kalender"], schreibt: true, tab: "erinnerungen" },
+  { id: "gewohnheit.lesen", name: "Gewohnheiten lesen", beschreibung: "Stand der täglichen Routinen", domain: "wissen", scopes: ["notizen"], schreibt: false, tab: "gewohnheiten" },
+  { id: "ziel.anlegen", name: "Ziel anlegen", beschreibung: "Neues persönliches Ziel", domain: "wissen", scopes: ["notizen"], schreibt: true, tab: "ziele" },
   { id: "karte.erstellen", name: "Karteikarten erzeugen", beschreibung: "Lernkarten aus Text/Thema", domain: "lernen", scopes: ["lernen"], schreibt: true, tab: "flashcards" },
   { id: "quiz.starten", name: "Quiz starten", beschreibung: "Quiz aus Karten/Notizen", domain: "lernen", scopes: ["lernen"], schreibt: false, tab: "lernen" },
   { id: "lexikon.suchen", name: "Lexikon durchsuchen", beschreibung: "Wort im RED-Lexis-Wörterbuch", domain: "lernen", scopes: ["lernen"], schreibt: false, tab: "lexis" },

@@ -212,8 +212,16 @@ Fußabdruck in der großen, geteilten Chat-View (1 Import + 1 JSX-Zeile).
 
 **Verifikation Welle 18:** tsc 0 · oxlint 0 Fehler · vitest **560/560** grün (keine Regression).
 
+### Welle 19 — Werkzeug-Katalog erweitert ✅
+- [x] 71. **`ziel_anlegen`** (schreibend, additiv): legt ein persönliches Ziel an (Titel/Kategorie/Frist/Warum, echte Datums-Validierung) — durchs Verify-Gate.
+- [x] 72. **`gewohnheit_lesen`** (lesend, nicht-sensibel): Stand der täglichen Routinen (heute erledigt/offen) — stärkt die Such-dann-Handeln-Schleife.
+- [x] 73. Beide in ToolRegistry gespiegelt (Agent-Scoping via Manifest). Katalog jetzt **10 Werkzeuge** (5 lesend, 5 schreibend).
+- [x] 74. Vitest (+4): ziel_anlegen (mit/ohne Titel), gewohnheit_lesen (Leerhinweis + heute-erledigt).
+
+**Verifikation Welle 19:** tsc 0 · oxlint 0 Fehler · vitest **564/564** grün (+4).
+
 ## Gesamt-Stand
-**18 Wellen**, 70 dokumentierte Verbesserungspunkte, **560 Vitest-Tests** (Start: 465),
+**19 Wellen**, 74 dokumentierte Verbesserungspunkte, **564 Vitest-Tests** (Start: 465),
 alles auf `team/maschinenraum-ai` gepusht, je Welle tsc 0 · oxlint 0 Fehler · vitest grün.
 - **W1–6:** Echtes JSON-Schema-Function-Calling (Kern + agentische Schleife + Lese/Schreib-Tools + kernel-Anbindung + Doku + Validierung).
 - **W7–13:** Alle 17 adversarial-verifizierten Funde aus Audit-Runde 1 (Sicherheit/RED MAX/Loop/Tools/Chat/Robustheit/Nebenläufigkeit).

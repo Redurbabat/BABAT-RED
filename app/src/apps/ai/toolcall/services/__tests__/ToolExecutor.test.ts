@@ -28,6 +28,18 @@ describe("planeToolAktion", () => {
     expect(planeToolAktion(call("gibt_es_nicht", {}))).toBeNull();
   });
 
+  it("baut aus ziel_anlegen eine additive Ziel-Aktion (mit optionaler Frist)", () => {
+    const a = planeToolAktion(call("ziel_anlegen", { titel: "10k laufen", kategorie: "Gesundheit", frist: "2026-12-31", warum: "fit werden" }));
+    expect(a).not.toBeNull();
+    expect(a!.toolId).toBe("ziel.anlegen");
+    expect(a!.detail).toMatch(/2026-12-31/);
+    expect(a!.fehler).toBeUndefined();
+  });
+
+  it("blockiert ziel_anlegen ohne Titel", () => {
+    expect(planeToolAktion(call("ziel_anlegen", { kategorie: "X" }))!.fehler).toMatch(/Titel/);
+  });
+
   it("normalisiert fehlende Datums-/Zeit-Argumente auf sinnvolle Standards", () => {
     const a = planeToolAktion(call("termin_anlegen", { titel: "Meeting" }));
     expect(a!.detail).toMatch(/09:00–10:00/);
@@ -117,6 +129,22 @@ describe("fuehreLeseWerkzeug", () => {
     });
     const r = fuehreLeseWerkzeug(dbStore.getSnapshot(), call("kalender_lesen", { tage: 14 }));
     expect(r).toMatch(/MaschinenraumTermin/);
+  });
+
+  it("gewohnheit_lesen liefert den Stand der Routinen (oder Leerhinweis)", () => {
+    const r = fuehreLeseWerkzeug(dbStore.getSnapshot(), call("gewohnheit_lesen", {}));
+    expect(typeof r).toBe("string");
+    expect(r).toMatch(/Gewohnheit/);
+  });
+
+  it("gewohnheit_lesen zeigt eine heute abgehakte Gewohnheit als erledigt", () => {
+    const heute = new Date().toISOString().slice(0, 10);
+    dbStore.update((db) => {
+      db.gewohnheiten = [...(db.gewohnheiten ?? []), { id: `g_test_${heute}`, name: "MaschinenraumRoutine", ico: "💧", checks: [heute] }];
+    });
+    const r = fuehreLeseWerkzeug(dbStore.getSnapshot(), call("gewohnheit_lesen", {}));
+    expect(r).toMatch(/MaschinenraumRoutine/);
+    expect(r).toMatch(/erledigt/);
   });
 
   it("unbekanntes Lese-Werkzeug bricht nicht ab", () => {

@@ -99,6 +99,15 @@ export const WERKZEUG_TODO_LESEN: RedToolDef = {
   scopes: ["notizen"],
 };
 
+export const WERKZEUG_GEWOHNHEIT_LESEN: RedToolDef = {
+  id: "gewohnheit.lesen",
+  name: "gewohnheit_lesen",
+  beschreibung: "Liefert die Gewohnheiten und ob sie heute schon abgehakt sind. Nutze es für den Stand der täglichen Routinen.",
+  parameters: { type: "object", properties: {} },
+  schreibt: false,
+  scopes: ["notizen"],
+};
+
 export const WERKZEUG_KALENDER_LESEN: RedToolDef = {
   id: "kalender.lesen",
   name: "kalender_lesen",
@@ -181,6 +190,24 @@ export const WERKZEUG_TERMIN_ANLEGEN: RedToolDef = {
   scopes: ["kalender"],
 };
 
+export const WERKZEUG_ZIEL_ANLEGEN: RedToolDef = {
+  id: "ziel.anlegen",
+  name: "ziel_anlegen",
+  beschreibung: "Legt ein neues persönliches Ziel an (mit optionaler Frist und Begründung). Nutze es, wenn der Nutzer sich etwas vornimmt.",
+  parameters: {
+    type: "object",
+    properties: {
+      titel: { type: "string", description: "Das Ziel, kurz und klar." },
+      kategorie: { type: "string", description: "Kategorie, z. B. Gesundheit, Beruf, Lernen." },
+      frist: { type: "string", description: "Ziel-Datum YYYY-MM-DD (optional).", format: "date" },
+      warum: { type: "string", description: "Warum dieses Ziel wichtig ist (optional, motiviert)." },
+    },
+    required: ["titel"],
+  },
+  schreibt: true,
+  scopes: ["notizen"],
+};
+
 export const WERKZEUG_BUCHUNG_ERFASSEN: RedToolDef = {
   id: "finanz.buchen",
   name: "buchung_erfassen",
@@ -206,11 +233,13 @@ export const WERKZEUGE: RedToolDef[] = [
   WERKZEUG_FINANZ_LESEN,
   WERKZEUG_TODO_LESEN,
   WERKZEUG_KALENDER_LESEN,
+  WERKZEUG_GEWOHNHEIT_LESEN,
   WERKZEUG_NOTIZ_ANLEGEN,
   WERKZEUG_TODO_ANLEGEN,
   WERKZEUG_ERINNERUNG_ANLEGEN,
   WERKZEUG_TERMIN_ANLEGEN,
   WERKZEUG_BUCHUNG_ERFASSEN,
+  WERKZEUG_ZIEL_ANLEGEN,
 ];
 
 /** Nur lesende Werkzeuge (dürfen ohne Bestätigung sofort ausgeführt werden). */
