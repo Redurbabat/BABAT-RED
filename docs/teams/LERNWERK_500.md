@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 240 / 500** (37 Wellen, alle committet + gepusht, jede tsc/oxlint/vitest grün)
+**Erledigt: 274 / 500** (41 Wellen, alle committet + gepusht; 846 Learning-Tests über 60 Dateien grün)
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -318,3 +318,24 @@ Neben den Rechenfunktionen (W8) waren Mutatoren/Quiz/Statistik ungetestet.
 ### Welle 39 — IP-Schutzart-Decoder (Elektriker)
 - [x] `ipDecode` (IEC 60529) + IP_ERSTE/IP_ZWEITE-Tabellen + IP_BEISPIELE (+5 Tests)
 - [x] neuer „🛡 IP-Schutzart"-Modus in der Berechnungen-Ansicht (Nachschlagen + Beispiele)
+
+### Welle 40 — RED Exam Trend-Analyse
+- [x] `ExamAnalyse.ts` — examProzent/examVerlaufFuer/examTrend/examBestwert/examSchnitt (+11 Tests)
+- [x] RedExam zeigt Bestwert + Trend (▲/▼/stabil) über die Mock-Exam-Versuche
+
+### Welle 41 — Multi-Agent-Workflow: additive Verbesserungen über 10 Module
+Parallel (10 Agenten, je 1 Modul, konfliktfrei), global verifiziert (tsc 0, oxlint 0,
+846 Tests grün). Je Modul neuer getesteter Ableitungs-Service + additive UI:
+- [x] wordgalaxy — wordGalaxyStats (Themen-/Festigkeitsverteilung) + Filter/Suche/Legende (12 Tests)
+- [x] lexisgraph — GraphMetrikService (Netz-Struktur-Kennzahlen) + Kennzahlen-Panel (18 Tests)
+- [x] tutor — TutorUebersicht (Fortschritt/Filter/Empfehlung) + Übersicht (18 Tests)
+- [x] pruefungscoach — CoachInsights (Tageslast/proTag-Balken/Bereitschaft/Ampel-Legende) (14 Tests)
+- [x] challenges — ChallengeStatistik + Stats-Ansicht
+- [x] kartenwerkstatt — KartenFormate (weitere Import-Parser) + Vorschau
+- [x] sprachpakete — WortschatzAnalyse + additive UI
+- [x] autokarten — AutoKartenFilterService (Filter/Quellen) + UI
+- [x] konjugation — Konjugations-Übungs-/Quiz-Helfer + Übungsmodus
+- [x] lernlabor — LernTrendService (Momentum/Trend) + Widget
+
+### Welle 38 — Deck-Analyse (Flashcards): leechKarten/tagAbdeckung/deckKennzahlen (+5 Tests) + UI
+### Welle 39 — IP-Schutzart-Decoder (Elektriker): ipDecode + Referenz + Berechnungen-Modus (+5 Tests)
