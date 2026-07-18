@@ -442,7 +442,7 @@ export interface RedMaxRun {
 }
 /** 🔀 RED Git — Konfiguration für echtes Branch→Commit→PR über die GitHub-API
  * (Token nur lokal, Datenpaket-tabu wie anthropicKey). */
-export interface RedGitConfig { token?: string; owner?: string; repo?: string; base?: string }
+export interface RedGitConfig { token?: string; owner?: string; repo?: string; base?: string; letzterPr?: { url: string; zeit: string } }
 export interface RedMaxVorlage { id: string; name: string; icon: string; ziel: string; eigen?: boolean }
 export type RedMaxAufgabeStatus = "heute" | "morgen" | "blockiert" | "review" | "fertig";
 export interface RedMaxAufgabe { id: string; ziel: string; status: RedMaxAufgabeStatus; zeit: string }

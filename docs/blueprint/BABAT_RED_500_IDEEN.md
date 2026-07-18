@@ -448,22 +448,22 @@
 407. ⚡ Backup-Browser: Größe je Snapshot anzeigen ✅ TC-W5
 408. ⚡ Scan-Ergebnisse: Datei-Sprunglinks ✅ existiert (alle Scan-Zeilen sind onOeffne-Sprunglinks)
 409. 🏗 Mehr-Dateien-Refactor-Plan (Liste der Edits vor Anwenden, je File Haken)
-410. ⚡ Sidecar-Status-Widget (grün/rot je konfiguriertem Dienst)
+410. ⚡ Sidecar-Status-Widget (grün/rot je konfiguriertem Dienst) ✅ W-P2 (StatusLeiste im Sidecars-Kopf, pingt konfigurierte Dienste parallel)
 411. ⚡ Sidecar-Logs: Filter nach Dienst ✅ TC-W8
 412. 🏗 Crawl→Reader-Brücke: gecrawlten Artikel direkt als Lesetext speichern ✅ W2-500
 413. ⚡ Whisper: Sprachwahl-Feld (ku/de/tr) im Audio-Panel ✅ TC-W8
 414. 🏗 OpenHands-Worker: Test-Ergebnis-Parser (rot/grün je Test hübsch)
 415. ⚡ RED Git: Branch-Namens-Vorschlag aus Ziel-Text ✅ TC-W9
-416. ⚡ RED Git: letzter PR-Link merken + Status-Check-Knopf
+416. ⚡ RED Git: letzter PR-Link merken + Status-Check-Knopf ✅ W-P2 (git.letzterPr additiv + 🔎 Status via GitHub-API)
 417. 🏗 Ops: Kosten-Budget-Warnbanner bei 80 %
 418. ⚡ Conductor: nächster geplanter Tick sichtbar ✅ TC-W5
-419. ⚡ Kernel-Events: Live-Ticker-Panel (Debug light)
+419. ⚡ Kernel-Events: Live-Ticker-Panel (Debug light) ✅ W-P2 (Developer-Panel, on("*")-Abo + Ring-Puffer)
 420. 🏗 RED-MAX-Skill „Lexikon-Pipeline aktualisieren" (führt Wiktionary-Lauf via Worker aus)
 421. ⚡ Sidecar-Setup: Copy-Paste-Docker-Befehle je Dienst ✅prüfen
 422. 🔮 Browser-Use: Screenshot-Vorschau des Ergebnisses (Sidecar liefert Bild?)
-423. ⚡ RedCode: .gitignore respektieren-Toggle beim Baum
+423. ⚡ RedCode: .gitignore respektieren-Toggle beim Baum ✅ W-P2 (konservative Muster-Teilmenge, ohne !-Negation; Toggle geräte-lokal)
 424. 🏗 Autopilot: Wochenplan der Automationen (welche liefen wann) als Kalenderchen
-425. ⚡ Alle Sidecar-Panels: „Nicht verbunden"-Zustand mit 1-Klick zur Einrichtung
+425. ⚡ Alle Sidecar-Panels: „Nicht verbunden"-Zustand mit 1-Klick zur Einrichtung ✅ existiert (Crawl/WebAgent/AudioNotiz/PdfTools haben den CTA bereits)
 
 ## R · Daten, Backup, Sync & Sicherheit (426–450)
 426. ⚡ Backup-Erinnerung: 7-Tage-Banner auch als Nav-Badge auf Settings ✅ TC-W3

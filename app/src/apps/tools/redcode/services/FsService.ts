@@ -137,15 +137,16 @@ export function istBinaer(name: string): boolean {
   return BINAER_EXT.has(ext);
 }
 
-async function leseOrdner(dir: FsDirHandle, basis: string, zaehler: { n: number }): Promise<BaumKnoten[]> {
+async function leseOrdner(dir: FsDirHandle, basis: string, zaehler: { n: number }, gitignore: RegExp[] = []): Promise<BaumKnoten[]> {
   const knoten: BaumKnoten[] = [];
   for await (const eintrag of dir.values()) {
     if (zaehler.n >= MAX_KNOTEN) break;
     const pfad = basis ? `${basis}/${eintrag.name}` : eintrag.name;
+    if (gitignore.length && gitignore.some((r) => r.test(pfad))) continue; // #423
     if (eintrag.kind === "directory") {
       if (IGNORIEREN.has(eintrag.name)) continue;
       zaehler.n++;
-      const kinder = await leseOrdner(eintrag, pfad, zaehler);
+      const kinder = await leseOrdner(eintrag, pfad, zaehler, gitignore);
       knoten.push({ name: eintrag.name, pfad, art: "directory", kinder });
     } else {
       zaehler.n++;
@@ -162,8 +163,38 @@ async function leseOrdner(dir: FsDirHandle, basis: string, zaehler: { n: number 
   return knoten;
 }
 
-export async function leseBaum(root: FsDirHandle): Promise<BaumKnoten[]> {
-  return await leseOrdner(root, "", { n: 0 });
+/* 🙈 500er #423: .gitignore-Muster (konservative Teilmenge — Kommentare, leere
+ * Zeilen und !-Negationen werden übersprungen; * und ** wie üblich, führendes /
+ * verankert am Projekt-Root, abschließendes / meint Ordner wie Git auch). */
+function parseGitignore(text: string): RegExp[] {
+  const regs: RegExp[] = [];
+  for (const roh of text.split("\n")) {
+    const z = roh.trim();
+    if (!z || z.startsWith("#") || z.startsWith("!")) continue;
+    let m = z.replace(/\/+$/, "");
+    const verankert = m.startsWith("/");
+    if (verankert) m = m.slice(1);
+    if (!m) continue;
+    const esc = m
+      .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+      .replace(/\*\*/g, "§§")
+      .replace(/\*/g, "[^/]*")
+      .replace(/§§/g, ".*")
+      .replace(/\?/g, "[^/]");
+    try { regs.push(new RegExp(verankert ? `^${esc}(/|$)` : `(^|/)${esc}(/|$)`)); } catch { /* kaputtes Muster überspringen */ }
+  }
+  return regs;
+}
+
+export async function leseBaum(root: FsDirHandle, opts?: { gitignore?: boolean }): Promise<BaumKnoten[]> {
+  let regs: RegExp[] = [];
+  if (opts?.gitignore) {
+    try {
+      const fh = await root.getFileHandle(".gitignore");
+      regs = parseGitignore(await (await fh.getFile()).text());
+    } catch { /* keine .gitignore — nichts zu filtern */ }
+  }
+  return await leseOrdner(root, "", { n: 0 }, regs);
 }
 
 /** Alle Datei-Knoten flach (Tiefensuche) aus einem Baum ziehen. */

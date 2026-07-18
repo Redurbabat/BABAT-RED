@@ -42,7 +42,7 @@ import { holeRat, ratHatBlocker } from "./services/RedCeoService";
 import type { RedMaxRatUrteil } from "../../../database/schema";
 import { researchMoeglich, fuehreResearch } from "./services/RedMaxResearch";
 import { projektOrdner, fuehreSchritt, verifySignale, rollbackRun, type SchrittErgebnis } from "./services/RedMaxBuild";
-import { gitKonfiguriert, setzeGit, eroeffnePR, gitConfig } from "./services/RedGitService";
+import { gitKonfiguriert, setzeGit, eroeffnePR, gitConfig, merkeLetztenPr, prStatusPruefen } from "./services/RedGitService";
 import { workerVerbunden, starteUndWarte, type WorkerErgebnis } from "./services/RedWorkerService";
 import type { ScanBefund } from "../../tools/redcode/services/ScanService";
 import type { FsDirHandle } from "../../tools/redcode/services/FsService";
@@ -131,6 +131,7 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
     try {
       const erg = await eroeffnePR(dbStore.getSnapshot(), handle, run);
       update(setzePrUrl(run.id, erg.prUrl));
+      update(merkeLetztenPr(erg.prUrl)); // #416: überlebt auch verworfene Runs
       showToast(`🔀 PR erstellt (${erg.dateien} Datei[en])`);
     } catch (e) {
       showToast(e instanceof Error ? e.message : "RED Git fehlgeschlagen");
@@ -496,6 +497,17 @@ export function RedMax({ showToast, onNavigate }: { showToast: (m: string) => vo
 
                     {/* 🔀 RED Git — echtes Branch/Commit/PR */}
                     <div style={{ marginTop: 12, borderTop: "1px solid rgba(255,255,255,.08)", paddingTop: 10 }}>
+                      {/* 🔗 500er #416: letzter PR — gemerkt über Runs hinweg, mit Status-Check */}
+                      {gitConfig(db).letzterPr && !run.prUrl && (
+                        <div style={{ fontSize: 11.5, opacity: 0.8, marginBottom: 6, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                          <span>🔗 Letzter PR:</span>
+                          <a href={gitConfig(db).letzterPr!.url} target="_blank" rel="noopener noreferrer" style={{ color: "#8fa5ae" }}>{gitConfig(db).letzterPr!.url.replace("https://github.com/", "")}</a>
+                          <button className="wow-chip" style={{ fontSize: 10.5 }} onClick={async () => {
+                            try { showToast(await prStatusPruefen(dbStore.getSnapshot(), gitConfig(db).letzterPr!.url)); }
+                            catch (e) { showToast(e instanceof Error ? e.message : "Status nicht abrufbar"); }
+                          }}>🔎 Status</button>
+                        </div>
+                      )}
                       {run.prUrl ? (
                         <div style={{ fontSize: 12.5 }}>🔀 Pull Request erstellt: <a href={run.prUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#8fa5ae" }}>{run.prUrl}</a></div>
                       ) : gitKonfiguriert(db) ? (

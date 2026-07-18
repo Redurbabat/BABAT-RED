@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import { useRedLook } from "../../../../settings/redLook";
+import { KERNEL_EVENTS, letzteEvents, on, type KernelEvent } from "../../../../core/kernel";
 
 /* ============================================================
  * 🛠️ Developer-Panel (RED OS Control Center, S10) — read-only:
@@ -99,6 +100,10 @@ export function DeveloperPanel() {
     }
   }, [inspektor, db]);
 
+  // 📟 500er #419: Kernel-Event-Live-Ticker (Debug light) — Ring-Puffer + Live-Abo.
+  const [events, setEvents] = useState<KernelEvent[]>(() => letzteEvents());
+  useEffect(() => on("*", () => setEvents([...letzteEvents()])), []);
+
   const laufzeit = Math.round((performance.now() - startZeit.current) / 1000);
   const zeile = { display: "flex", justifyContent: "space-between", gap: 10, padding: "5px 0", fontSize: 13, borderBottom: "1px solid rgba(148,163,184,0.12)" } as const;
 
@@ -110,6 +115,24 @@ export function DeveloperPanel() {
         <span className="wow-chip">⏱ Session {laufzeit}s</span>
         <span className="wow-chip">🖥 {window.innerWidth}×{window.innerHeight} @{Math.round((window.devicePixelRatio || 1) * 100) / 100}x</span>
         <span className="wow-chip">🎨 {look.mode} · anim {look.anim} · 3D {look.three} · {look.nav}</span>
+      </div>
+
+      {/* 📟 500er #419: Kernel-Event-Live-Ticker — was die Module gerade melden */}
+      <div>
+        <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.7, marginBottom: 6 }}>📟 Kernel-Ereignisse (live, nur Speicher)</div>
+        {events.length === 0 ? (
+          <div style={{ fontSize: 12, opacity: 0.55 }}>Noch keine Ereignisse in dieser Session — Module melden hier z. B. notiz.neu oder buchung.neu.</div>
+        ) : (
+          <div style={{ display: "grid", gap: 3, maxHeight: 180, overflowY: "auto" }} data-e2e="kernel-ticker">
+            {[...events].reverse().slice(0, 15).map((ev, i) => (
+              <div key={`${ev.zeit}-${i}`} style={{ fontSize: 11.5, display: "flex", gap: 8, alignItems: "baseline" }}>
+                <span style={{ opacity: 0.45, minWidth: 56 }}>{ev.zeit.slice(11, 19)}</span>
+                <span>{KERNEL_EVENTS[ev.name]?.ico ?? "•"} {KERNEL_EVENTS[ev.name]?.label ?? ev.name}</span>
+                {ev.detail && <span style={{ opacity: 0.55, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ev.detail}</span>}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Speicher */}
