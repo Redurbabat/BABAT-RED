@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { LINIEN, metroAktivitaet } from "./MetroService";
+import { LINIEN, metroAktivitaet, stationLinien, umsteigeStationen } from "./MetroService";
 import { createDefaultDB, createDefaultRedOs } from "../../../../database/schema";
 import type { WissenNotiz } from "../../../../database/schema";
 
@@ -42,5 +42,22 @@ describe("metroAktivitaet", () => {
 
   it("gibt dem Dashboard immer die Grundaktivität 1", () => {
     expect(metroAktivitaet(createDefaultDB()).dashboard).toBe(1);
+  });
+});
+
+describe("Umsteige-Stationen", () => {
+  it("nennt alle Linien, die durch eine Station verlaufen", () => {
+    expect(stationLinien("dashboard").map((l) => l.id).sort()).toEqual(["leben", "lernen", "wissen"]);
+    expect(stationLinien("recall").map((l) => l.id)).toEqual(["lernen"]);
+  });
+
+  it("erkennt Knotenpunkte (Tabs auf ≥2 Linien), meistverbunden zuerst", () => {
+    const um = umsteigeStationen();
+    const dash = um.find((s) => s.tab === "dashboard")!;
+    expect(dash).toBeTruthy();
+    expect(dash.linien).toBe(3);
+    expect(um[0].tab).toBe("dashboard"); // meistverbunden zuerst
+    // eine Station auf nur einer Linie ist kein Knotenpunkt
+    expect(um.some((s) => s.tab === "recall")).toBe(false);
   });
 });

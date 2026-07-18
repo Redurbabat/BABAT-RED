@@ -37,6 +37,12 @@
 | 18 | Vitest für baueUniversum (zentrale Graph-Pipeline) + Verwandte | 159–162 | ✅ |
 | 19 | Editor-Feature: blanke URLs im Fließtext automatisch verlinken | 163–166 | ✅ |
 | 20 | Vitest für Vault-Export (Frontmatter-Merge, ZIP-Writer) | 167–172 | ✅ |
+| 21 | Metro-Polish: Umsteige-Knoten (Feature + UI + Tests) | 173–177 | ✅ |
+
+### Welle 21 — Details (Posten 173–177)
+Metro-Netz-Feature (630 Tests): 173. `stationLinien(tab)` — welche Linien durch eine Station laufen.
+174. `umsteigeStationen()` — Knotenpunkte (Tabs auf ≥2 Linien), meistverbunden zuerst. 175. Tests dafür.
+176. UI: klickbare „🔀 Umsteigen"-Chip-Reihe in RedMetro (kein Neon, gleiche wow-chip-Optik). 177. Funktion ist verdrahtet (keine tote Funktion, REGEL 7).
 
 ### Welle 20 — Details (Posten 167–172)
 Obsidian-Vault-Export abgesichert (628 Tests): 167. sichererDateiname (unzulässige Zeichen, .md). 168. EIN zusammengeführtes Frontmatter (kein Doppel), Body erhalten.
