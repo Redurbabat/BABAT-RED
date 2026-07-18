@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useDB } from "../../../../../hooks/useDB";
 import { calcOhm, calcLeistung, calcSpfall, calcKabel, calcSicherung, calcReihe, bumpBerechnung } from "../../services/ElektrikerService";
 import { ipDecode, IP_BEISPIELE } from "../../data/ipSchutz";
+import { FarbcodeDecoder } from "./Farbcode";
 
-type CalcMode = "ohm" | "leistung" | "spfall" | "kabel" | "sicherung" | "reihe_par" | "ip";
+type CalcMode = "ohm" | "leistung" | "spfall" | "kabel" | "sicherung" | "reihe_par" | "ip" | "farbcode";
 
 export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
   const [, update] = useDB();
@@ -18,6 +19,7 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
     { id: "sicherung", lbl: "⚡ Sicherung" },
     { id: "reihe_par", lbl: "⇉ Reihe / Parallel" },
     { id: "ip", lbl: "🛡 IP-Schutzart" },
+    { id: "farbcode", lbl: "🎨 Farbcode" },
   ];
 
   const num = (id: string): number => parseFloat((document.getElementById(id) as HTMLInputElement)?.value ?? "");
@@ -136,6 +138,8 @@ export function Berechnungen({ onZurueck }: { onZurueck: () => void }) {
           </div>
         </div>
       )}
+
+      {calcMode === "farbcode" && <FarbcodeDecoder />}
 
       {res && <pre style={{ whiteSpace: "pre-wrap", marginTop: 12, fontWeight: 600 }}>{res}</pre>}
     </div>

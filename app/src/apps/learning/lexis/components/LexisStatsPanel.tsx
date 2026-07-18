@@ -2,6 +2,7 @@ import { useDB } from "../../../../hooks/useDB";
 import { GlowRing } from "../../../../components/wow/WowBits";
 import { leseLexis, lexisCoach, lexisStats, setzeTagesziel, leseLernConfig, setzeLernConfig } from "../services/LexisService";
 import { analysiereThemen, empfiehlThema } from "../services/ThemenEmpfehlungService";
+import { LexisHaertefaelle } from "./LexisHaertefaelle";
 import { iso as isoLokal } from "../../../../utils/date";
 
 const NIVEAU_FARBE: Record<string, string> = {
@@ -97,6 +98,10 @@ export function LexisStatsPanel() {
           )}
         </div>
       )}
+
+      {/* 🔥 Härtefälle: fächerübergreifend die am schwersten sitzenden Wörter
+          (reine Ableitung aus den SM-2-Feldern) mit Kompakt-Drill. */}
+      <LexisHaertefaelle />
 
       <div className="wow-card" style={{ padding: 16 }}>
         <strong style={{ fontSize: 14 }}>📈 Lernaktivität — letzte 30 Tage</strong>

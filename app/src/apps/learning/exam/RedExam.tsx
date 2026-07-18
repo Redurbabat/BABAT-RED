@@ -10,9 +10,11 @@ import {
   buildExamBlueprint,
   evaluateExamAnswer,
   summarizeExam,
+  type ExamBlueprint,
   type ExamEvaluation,
 } from "./ExamService";
 import { examVerlaufFuer, examProzent, examTrend, examBestwert } from "./ExamAnalyse";
+import { schwaechsteFragen, skillVerteilung, haeufigeLuecken, wiederholungsBlueprint } from "./ExamReview";
 
 export function RedExam({
   showToast,
@@ -30,8 +32,10 @@ export function RedExam({
   const [evaluations, setEvaluations] = useState<Record<string, ExamEvaluation>>({});
   const [mitZeit, setMitZeit] = useState(true);
   const [remaining, setRemaining] = useState<number | null>(null); // Sekunden; null = ohne Limit
+  const [wiederholung, setWiederholung] = useState<ExamBlueprint | null>(null); // Repeat-Modus: nur schwache Fragen
 
-  const blueprint = useMemo(() => buildExamBlueprint(db, fachId), [db, fachId]);
+  const baseBlueprint = useMemo(() => buildExamBlueprint(db, fachId), [db, fachId]);
+  const blueprint = wiederholung ?? baseBlueprint;
   // Vergangene Mock Exams dieses Fachs (aus den gespeicherten Quiz-Ergebnissen).
   const examAlle = useMemo(() => examVerlaufFuer(leseRedOs(db).quizVerlauf || [], blueprint.fachId), [db, blueprint.fachId]);
   const examVerlauf = examAlle.slice(0, 5);
@@ -41,6 +45,10 @@ export function RedExam({
   const resultList = blueprint.questions.map((question) => evaluations[question.id]).filter(Boolean);
   const summary = summarizeExam(resultList);
   const isComplete = blueprint.questions.length > 0 && resultList.length === blueprint.questions.length;
+  // Reine Ableitung dieser Session (kein neuer Speicher): Skill-Bilanz + schwache Fragen.
+  const skills = skillVerteilung(blueprint.questions, evaluations);
+  const schwach = schwaechsteFragen(blueprint.questions, evaluations);
+  const luecken = haeufigeLuecken(resultList);
 
   const answer = current ? answers[current.id] || "" : "";
   const timeUp = remaining === 0;
@@ -80,6 +88,20 @@ export function RedExam({
     setAnswers({});
     setEvaluations({});
     setRemaining(null);
+    setWiederholung(null);
+  };
+
+  // Repeat-Modus: nur die schwach beantworteten Fragen dieses Versuchs erneut.
+  const startWiederholung = () => {
+    const wdh = wiederholungsBlueprint(blueprint, evaluations);
+    if (!wdh.questions.length) return;
+    setWiederholung(wdh);
+    setAnswers({});
+    setEvaluations({});
+    setIndex(0);
+    setStarted(true);
+    setRemaining(mitZeit ? wdh.minutes * 60 : null);
+    showToast(`Wiederholung: ${wdh.questions.length} schwache Frage${wdh.questions.length === 1 ? "" : "n"}.`);
   };
 
   if (!blueprint.questions.length) {
@@ -233,8 +255,62 @@ export function RedExam({
             Durchschnitt {summary.average}%. Speichere den Versuch, wiederhole schwache Karten in RED Recall
             und nutze den Pruefungs-Coach fuer den Tagesplan.
           </p>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+
+          {skills.length > 0 && (
+            <div style={{ marginTop: 14 }}>
+              <strong style={{ fontSize: 13.5 }}>🧠 Skill-Bilanz</strong>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
+                {skills.map((s) => {
+                  const farbe = s.schnitt >= 70 ? "#3fb950" : s.schnitt >= 50 ? "#c9a76a" : "#b5675f";
+                  return (
+                    <div key={s.skill}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 3 }}>
+                        <span>{s.skill === "Recall" ? "Recall (Karten)" : s.skill === "Verstehen" ? "Verstehen (Notizen)" : s.skill} · {s.bewertet}/{s.anzahl}</span>
+                        <span style={{ fontWeight: 700, color: farbe }}>{s.schnitt}%</span>
+                      </div>
+                      <div role="progressbar" aria-valuenow={s.schnitt} aria-valuemin={0} aria-valuemax={100} aria-label={`${s.skill}: ${s.schnitt} Prozent`} style={{ height: 7, borderRadius: 6, background: "var(--panel-2)", overflow: "hidden" }}>
+                        <div style={{ width: `${s.schnitt}%`, height: "100%", background: farbe, borderRadius: 6 }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {schwach.length > 0 && (
+            <div style={{ marginTop: 16 }}>
+              <strong style={{ fontSize: 13.5, color: "#b5675f" }}>🔁 Schwaechste Fragen</strong>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
+                {schwach.map((w) => (
+                  <div key={w.frage.id} style={{ padding: "7px 10px", borderRadius: 8, background: "var(--panel-2)", fontSize: 12.5 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
+                      <span style={{ opacity: 0.85 }}>{w.frage.prompt}</span>
+                      <span style={{ fontWeight: 700, color: "#b5675f", fontVariantNumeric: "tabular-nums" }}>{w.score}%</span>
+                    </div>
+                    {w.fehlBegriffe.length > 0 && (
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 5 }}>
+                        {w.fehlBegriffe.slice(0, 4).map((t) => <span key={t} className="wow-chip" style={{ fontSize: 11 }}>fehlt: {t}</span>)}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {luecken.length > 0 && (
+                <p style={{ fontSize: 12.5, color: "var(--wow-muted)", marginTop: 8 }}>
+                  Haeufigste Luecken: {luecken.map((l) => `${l.term}${l.anzahl > 1 ? ` (${l.anzahl}×)` : ""}`).join(", ")}
+                </p>
+              )}
+            </div>
+          )}
+
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
             <button className="wow-btn primary" onClick={saveAttempt}>Versuch speichern</button>
+            {schwach.length > 0 && (
+              <button className="wow-btn" onClick={startWiederholung} style={{ borderColor: "#b5675f" }}>
+                🔁 Nur schwache Fragen wiederholen ({schwach.length})
+              </button>
+            )}
             <button className="wow-btn" onClick={() => onNavigate("recall")}>RED Recall</button>
             <button className="wow-btn" onClick={() => onNavigate("path")}>RED Path</button>
           </div>

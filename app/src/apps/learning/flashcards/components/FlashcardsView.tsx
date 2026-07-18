@@ -14,6 +14,7 @@ import { KartenText } from "./KartenText";
 import { KartenTabelle } from "./KartenTabelle";
 import { KartenGalerie } from "./KartenGalerie";
 import { KartenBoard } from "./KartenBoard";
+import { KartenTippQuiz } from "./KartenTippQuiz";
 import { liesDateiAlsText } from "../../../../utils/portabel";
 
 /* Team-Learning-Integration (500er #188): v1 + v2 zusammengeführt — gleiche
@@ -41,7 +42,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
   const [tagsText, setTagsText] = useState(""); // 500er #193
   const [tagFilter, setTagFilter] = useState(""); // 500er #193
   const [editTags, setEditTags] = useState<{ id: string; text: string } | null>(null);
-  const [ansicht, setAnsicht] = useState<"karten" | "tabelle" | "galerie" | "board">("karten"); // additive Notion-artige Ansichten (Tabelle/Galerie/Board)
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle" | "galerie" | "board" | "quiz">("karten"); // additive Notion-artige Ansichten (Tabelle/Galerie/Board) + Tipp-Quiz
 
   // Bewusst ohne useMemo: der DB-Store mutiert Arrays in place,
   // Referenz-Abhängigkeiten würden veraltete Werte liefern.
@@ -135,6 +136,8 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
           onClick={() => setAnsicht("galerie")}>🖼 Galerie</button>
         <button className={`wow-chip${ansicht === "board" ? " active" : ""}`} aria-pressed={ansicht === "board"}
           onClick={() => setAnsicht("board")}>📋 Board</button>
+        <button className={`wow-chip${ansicht === "quiz" ? " active" : ""}`} aria-pressed={ansicht === "quiz"}
+          onClick={() => setAnsicht("quiz")}>⌨️ Tipp-Quiz</button>
       </div>
 
       {ansicht === "tabelle" ? (
@@ -143,6 +146,8 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         <KartenGalerie onKarteOeffnen={oeffneImStapel} />
       ) : ansicht === "board" ? (
         <KartenBoard onKarteOeffnen={oeffneImStapel} />
+      ) : ansicht === "quiz" ? (
+        <KartenTippQuiz karten={cards} />
       ) : (
       <>
       {/* 📚 Karten-Bibliothek: fertige Pakete pro Lernbereich importieren */}

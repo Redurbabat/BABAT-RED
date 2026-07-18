@@ -19,10 +19,6 @@ import {
   gradeColor,
   addStundenplanEintrag,
   deleteStundenplanEintrag,
-  addTodo,
-  cyclePrio,
-  toggleTodo,
-  deleteTodo,
   setzeFachIcon,
 } from "../services/SchuleService";
 import { iso, fmtDate } from "../../../../utils/date";
@@ -38,6 +34,7 @@ import { NotenAnalyseKarte } from "./NotenAnalyseKarte";
 import { StundenplanUebersicht } from "./StundenplanUebersicht";
 import { AbsenzenPanel } from "./AbsenzenPanel";
 import { FaecherTabelle } from "./FaecherTabelle";
+import { TodoTabelle } from "./TodoTabelle";
 
 interface SchuleViewProps {
   showToast: ReturnType<typeof useToast>["showToast"];
@@ -106,7 +103,7 @@ export function SchuleView({ showToast }: SchuleViewProps) {
       {mode === "kalender" && <NotenKalender />}
       {mode === "stundenplan" && <Stundenplan showToast={showToast} />}
       {mode === "hausaufgaben" && <HausaufgabenTabelle showToast={showToast} />}
-      {mode === "todos" && <Todos showToast={showToast} />}
+      {mode === "todos" && <TodoTabelle showToast={showToast} />}
       {mode === "bericht" && <Bericht />}
       {mode === "pruefungen" && <PruefungenBoard showToast={showToast} />}
     </div>
@@ -471,53 +468,6 @@ function Stundenplan({ showToast }: { showToast: SchuleViewProps["showToast"] })
           </div>
         );
       })}
-    </div>
-  );
-}
-
-function Todos({ showToast }: { showToast: SchuleViewProps["showToast"] }) {
-  const [db, update] = useDB();
-  const [text, setText] = useState("");
-  const [prio, setPrio] = useState<"hoch" | "mittel" | "niedrig">("mittel");
-
-  function handleAdd() {
-    if (!text.trim()) {
-      showToast("Bitte Text eingeben.");
-      return;
-    }
-    update(addTodo(text.trim(), prio));
-    setText("");
-  }
-
-  const prioOrder = { hoch: 0, mittel: 1, niedrig: 2 };
-  const sorted = [...db.todos].sort((a, b) => prioOrder[a.prio] - prioOrder[b.prio]);
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ border: "1px solid #e5e4e7", borderRadius: 16, padding: 16 }}>
-        <h3 style={{ marginTop: 0 }}>To-Do hinzufügen</h3>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input placeholder="Text" aria-label="Text" value={text} onChange={(e) => setText(e.target.value)} />
-          <select value={prio} onChange={(e) => setPrio(e.target.value as typeof prio)} aria-label="Priorität">
-            <option value="hoch">Hoch</option>
-            <option value="mittel">Mittel</option>
-            <option value="niedrig">Niedrig</option>
-          </select>
-          <button onClick={handleAdd}>＋ Eintragen</button>
-        </div>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        {sorted.length === 0 && <p>Noch keine To-Dos.</p>}
-        {sorted.map((t) => (
-          <div key={t.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 8, borderRadius: 10, background: "var(--panel-2)", opacity: t.done ? 0.6 : 1 }}>
-            <input type="checkbox" checked={t.done} onChange={() => update(toggleTodo(t.id))} />
-            <span style={{ textDecoration: t.done ? "line-through" : undefined }}>{t.text}</span>
-            <button onClick={() => update(cyclePrio(t.id))}>{t.prio === "hoch" ? "🔴 Hoch" : t.prio === "mittel" ? "🟡 Mittel" : "🟢 Niedrig"}</button>
-            <button onClick={() => update(deleteTodo(t.id))} aria-label="To-Do löschen" title="To-Do löschen">✕</button>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
