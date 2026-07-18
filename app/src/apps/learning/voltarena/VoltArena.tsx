@@ -9,6 +9,7 @@ import { BossRush } from "./BossRush";
 import { BlitzQuiz } from "./BlitzQuiz";
 import { Reaktion } from "./Reaktion";
 import { arenaGenauigkeit, leseArenaVerlauf, leseReaktionBest, tagesBonusOffen } from "./services/ArenaVerlauf";
+import { arenaProModus, besterLauf, lieblingsModus } from "./services/ArenaAuswertung";
 
 /* ============================================================
  * 🕹 VOLT ARENA — drei Elektro-Lernspiele (Arena-Ausbau 2026-07-10):
@@ -22,6 +23,12 @@ import { arenaGenauigkeit, leseArenaVerlauf, leseReaktionBest, tagesBonusOffen }
 type Spiel = "menue" | "runner" | "boss" | "blitz" | "reaktion";
 
 const MODUS_ICO: Record<string, string> = { runner: "⚡", boss: "👾", blitz: "🕐", reaktion: "🎯" };
+const MODUS_LABEL: Record<string, string> = { runner: "Volt Runner", boss: "Boss-Rush", blitz: "Blitz-Modus", reaktion: "Reaktion" };
+
+/* Gold-Graphit-Palette (RED Visual Standard) — konsistent mit Reaktion.tsx im selben Modul. */
+const GOLD = "#c9a76a";
+const CHAMPAGNER = "#e2c892";
+const GRUEN = "#3fb950";
 
 export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
   const [db] = useDB();
@@ -65,6 +72,9 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
   const verlauf = leseArenaVerlauf();
   const quote = arenaGenauigkeit();
   const bonusOffen = tagesBonusOffen();
+  const proModus = arenaProModus(verlauf);
+  const best = besterLauf(verlauf);
+  const favorit = lieblingsModus(verlauf);
 
   return (
     <div className="wow-view">
@@ -123,6 +133,33 @@ export function VoltArena({ showToast }: { showToast: (msg: string) => void }) {
         {quote !== null && <span>🎯 Trefferquote (letzte Läufe): {quote} %</span>}
         <span>{bonusOffen ? "🏁 Tages-Bonus: offen" : "🏁 Tages-Bonus: heute abgeholt ✓"}</span>
       </div>
+
+      {/* 📊 Modus-Bilanz (reine Ableitung aus dem Verlauf, ArenaAuswertung) */}
+      {proModus.length > 0 && (
+        <div style={{ marginTop: 12 }} data-e2e="arena-modusbilanz">
+          <div style={{ fontSize: 12, fontWeight: 700, opacity: 0.65, marginBottom: 6 }}>📊 Modus-Bilanz (letzte Läufe)</div>
+          {best && (
+            <div style={{ fontSize: 12.5, color: "var(--muted-c)", marginBottom: 6 }}>
+              🏅 Bester Lauf: <span style={{ color: CHAMPAGNER, fontWeight: 700 }}>{best.punkte} P.</span>{" "}
+              in {MODUS_ICO[best.modus] ?? "🕹"} {MODUS_LABEL[best.modus] ?? best.modus}
+              {favorit && <> · 💛 Lieblingsmodus: {MODUS_ICO[favorit] ?? "🕹"} {MODUS_LABEL[favorit] ?? favorit}</>}
+            </div>
+          )}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
+            {proModus.map((m) => (
+              <div key={m.modus} style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid var(--border-c)", background: "rgba(148,163,184,.06)" }}
+                aria-label={`${MODUS_LABEL[m.modus] ?? m.modus}: ${m.laeufe} Läufe, Bestwert ${m.bestPunkte} Punkte${m.quote !== null ? `, Trefferquote ${m.quote} Prozent` : ""}`}>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: GOLD }}>{MODUS_ICO[m.modus] ?? "🕹"} {MODUS_LABEL[m.modus] ?? m.modus}</div>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", fontSize: 12, color: "var(--muted-c)", marginTop: 3 }}>
+                  <span>🎮 {m.laeufe}×</span>
+                  <span>🏆 {m.bestPunkte}</span>
+                  {m.quote !== null && <span style={{ color: m.quote >= 70 ? GRUEN : "var(--muted-c)" }}>🎯 {m.quote} %</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* 📜 Letzte Läufe */}
       {verlauf.length > 0 && (

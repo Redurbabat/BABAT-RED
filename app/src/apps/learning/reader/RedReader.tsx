@@ -12,7 +12,9 @@ import {
 import { leseRedOs, neueNotiz } from "../../brain/wissen/services/WissenService";
 import { leseLexis } from "../lexis/services/LexisService";
 import { verbucheLesung } from "../lexisgraph/services/LexisGraphService";
-import { verbucheGelesen, gelesenDieseWoche, leseGesamt, besteLeseWoche } from "./services/LeseStatService";
+import { verbucheGelesen, gelesenDieseWoche, leseGesamt, besteLeseWoche, leseVerlauf } from "./services/LeseStatService";
+import { textStatistik, leseStreakWochen } from "./services/LeseAnalyse";
+import { leseZeit } from "../../brain/zweitgehirn/services/HybridSucheService";
 
 /* ============================================================
  * 📖 RED Reader light (Blueprint LEX-009) — eigenen Text lesen,
@@ -81,6 +83,16 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
     const drin = tokens.filter((t) => bekanntSet.has(t)).length;
     return { gesamt: tokens.length, drin, prozent: Math.round((drin / tokens.length) * 100) };
   }, [text, bekanntSet]);
+
+  // 📝 Struktur-Kennzahlen (Länge/Satzbau) — unabhängig von der Vokabelkenntnis.
+  // Lesezeit kommt aus dem geteilten Brain-Helfer leseZeit() (keine eigene Formel).
+  const stat = useMemo(() => {
+    if (!text) return null;
+    return { ...textStatistik(text), lesezeitMin: leseZeit(text) };
+  }, [text]);
+
+  // 🔥 Lese-Streak in aufeinanderfolgenden Wochen (rein aus dem Verlauf abgeleitet).
+  const streakWochen = useMemo(() => leseStreakWochen(leseVerlauf()), [db]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 500er #133: absatzweise vorlesen (Browser-TTS, Sprache folgt der Richtung)
   const vorlesen = () => {
@@ -202,9 +214,21 @@ export function RedReader({ showToast }: { showToast: (m: string) => void }) {
               <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>📖 {gelesenDieseWoche()} Wörter diese Woche</span>
               <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>Σ {leseGesamt().toLocaleString("de-CH")} gesamt</span>
               {beste && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(63,185,80,0.10)", border: "1px solid var(--border-c)" }}>🏅 Beste Woche: {beste.anzahl}</span>}
+              {streakWochen >= 2 && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(63,185,80,0.10)", border: "1px solid var(--border-c)" }} data-e2e="lese-streak">🔥 Lese-Streak: {streakWochen} Wochen</span>}
             </div>
           );
         })()}
+
+        {/* 📝 Struktur-Kennzahlen des aktuellen Textes (Länge & Satzbau) */}
+        {stat && stat.woerter > 0 && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10, fontSize: 12 }} data-e2e="text-statistik">
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>📝 {stat.woerter.toLocaleString("de-CH")} Wörter</span>
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>❑ {stat.saetze} {stat.saetze === 1 ? "Satz" : "Sätze"}</span>
+            {stat.absaetze > 1 && <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }}>¶ {stat.absaetze} Absätze</span>}
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(201,167,106,0.10)", border: "1px solid var(--border-c)" }} title="Durchschnittliche Wörter pro Satz — je höher, desto komplexer der Satzbau">Ø {stat.oeWpS} Wörter/Satz</span>
+            <span style={{ padding: "3px 9px", borderRadius: 999, background: "rgba(143,165,174,0.12)", border: "1px solid var(--border-c)" }}>⏱ ~{stat.lesezeitMin} Min Lesezeit</span>
+          </div>
+        )}
 
         {quote && (
           <div className="wow-card" style={{ padding: "8px 14px", marginBottom: 10, fontSize: 12.5, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }} data-e2e="bekannt-quote">

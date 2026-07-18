@@ -5,6 +5,7 @@ import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { berechneGami } from "../lernen/services/GamificationService";
 import { baueTagesplan, pathStatus, type PathSchritt } from "./services/PathService";
+import { schaetzeDauerMin, formatiereDauer, pathMotivation } from "./services/PathZusammenfassung";
 
 /* ============================================================
  * RED Path — deine geführte Tages-Session.
@@ -38,6 +39,8 @@ export function RedPath({ onNavigate }: {
   const [db] = useDB();
   const plan = useMemo(() => baueTagesplan(db), [db]);
   const status = useMemo(() => pathStatus(plan), [plan]);
+  const dauerMin = useMemo(() => schaetzeDauerMin(plan), [plan]);
+  const motivation = useMemo(() => pathMotivation(plan), [plan]);
   const gami = useMemo(() => berechneGami(db), [db]);
 
   const heute = new Date().toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long" });
@@ -70,7 +73,29 @@ export function RedPath({ onNavigate }: {
           </div>
         ) : (
           <>
-            <p style={{ fontSize: 13, opacity: 0.7, margin: "14px 0 12px" }}>
+            <div
+              role="status"
+              className="wow-card"
+              style={{
+                marginTop: 14,
+                padding: "10px 14px",
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                borderColor: "rgba(143,165,174,0.35)",
+              }}
+            >
+              <div style={{ fontSize: 13.5, flex: 1, minWidth: 0 }}>{motivation}</div>
+              {dauerMin > 0 && (
+                <div
+                  style={{ fontSize: 12.5, fontWeight: 700, color: "#e2c892", whiteSpace: "nowrap" }}
+                  title="Grobe Zeitschätzung für die ganze Session"
+                >
+                  ⏱ ca. {formatiereDauer(dauerMin)}
+                </div>
+              )}
+            </div>
+            <p style={{ fontSize: 13, opacity: 0.7, margin: "12px 0 12px" }}>
               {status.schritte} Schritt{status.schritte === 1 ? "" : "e"} für heute
               {status.faelligGesamt > 0 && <> · ca. <strong>{status.faelligGesamt}</strong> fällige Aufgaben</>} — von oben nach unten,
               das Dringendste zuerst.
