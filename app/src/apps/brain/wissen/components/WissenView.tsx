@@ -39,6 +39,7 @@ import { exportiereVault } from "../services/VaultExport";
 import { exportiereNotizMd, mocKandidaten, baueMoc } from "../services/WissenExportService";
 import { inPapierkorb } from "../../../settings/papierkorb/services/PapierkorbService";
 import { addTodo } from "../../../learning/schule/services/SchuleService";
+import { addFlashcard } from "../../../learning/flashcards/services/FlashcardsService";
 import { VaultOrdnerSync } from "./VaultOrdnerSync";
 import { WissenWerkzeuge } from "./WissenWerkzeuge";
 import { WissenTabelle, WissenKanban } from "./WissenAnsichten";
@@ -568,6 +569,15 @@ function NotizEditor({ onNavigate,
           <NotizTextarea
             value={entwurfInhalt ?? notiz.inhalt}
             onChange={planeInhaltCommit}
+            /* 🃏 500er #183: Markierung → Lernkarte. „Begriff: Erklärung" wird
+             * gesplittet, sonst Vorderseite = Auswahl, Rückseite = Quell-Notiz. */
+            onAuswahlKarte={(text) => {
+              const m = text.match(/^([^:\n]{2,80}):\s*(.{2,})$/s);
+              const front = m ? m[1].trim() : text.slice(0, 160);
+              const back = m ? m[2].trim().slice(0, 400) : `Aus Notiz „${notiz.titel}" — Rückseite ergänzen`;
+              updateDb(addFlashcard(front, back, "", ["notiz"]));
+              showToast("🃏 Lernkarte angelegt (Fach: keins — in der Kartenwerkstatt zuordnen).");
+            }}
             titelVorschlaege={titelVorschlaege.filter((t) => t !== notiz.titel)}
             placeholder={"Markdown… \n[[Wikilink]] verbindet Notizen, #tag markiert Themen, - [ ] ist eine Aufgabe."}
             style={{ width: "100%", minHeight: 340, resize: "vertical", fontFamily: "ui-monospace, monospace", fontSize: 13, lineHeight: 1.6 }}

@@ -313,7 +313,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           <div className="red-topbar-context">
             <span><RedDomainIcon domainId={domain.id} size={16} /></span>
             <div>
-              <strong>{domain.label}</strong>
+              <strong>{immersionsDomainLabel(domain.id, domain.label)}</strong>
               <small>{domain.tone} · {activeModuleLabel}</small>
             </div>
           </div>
@@ -357,7 +357,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             {(() => {
               return activeModule && activeModule.tab !== "dashboard" ? (
                 <div className="red-shell-breadcrumb" aria-label="Pfad">
-                  <RedDomainIcon domainId={domain.id} size={12} /> {domain.label} <span aria-hidden="true">›</span> <RedModuleIcon tab={activeModule.tab} domainId={domain.id} size={12} /> {activeModuleLabel}
+                  <RedDomainIcon domainId={domain.id} size={12} /> {immersionsDomainLabel(domain.id, domain.label)} <span aria-hidden="true">›</span> <RedModuleIcon tab={activeModule.tab} domainId={domain.id} size={12} /> {activeModuleLabel}
                 </div>
               ) : null;
             })()}
@@ -404,7 +404,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
                     }}
                   >
                     <span className="red-appgrid-ico"><RedDomainIcon domainId={item.id} size={24} /></span>
-                    <strong>{item.shortLabel}</strong>
+                    <strong>{immersionsDomainLabel(item.id, item.shortLabel)}</strong>
                     <small>{item.tone}</small>
                   </button>
                 ))}
@@ -441,11 +441,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
               key={item.id}
               className={domain.id === item.id ? "active" : ""}
               onClick={() => oeffne(domainHome(item))}
-              aria-label={anz > 0 ? `${item.label} — ${anz} fällig` : item.label}
+              aria-label={anz > 0 ? `${immersionsDomainLabel(item.id, item.label)} — ${anz} fällig` : immersionsDomainLabel(item.id, item.label)}
               style={{ position: "relative" }}
             >
               <span><RedDomainIcon domainId={item.id} size={18} /></span>
-              <small>{item.shortLabel}</small>
+              <small>{immersionsDomainLabel(item.id, item.shortLabel)}</small>
               {anz > 0 && (
                 <span style={{ position: "absolute", top: 2, right: "50%", transform: "translateX(16px)", fontSize: 9.5, fontWeight: 700, padding: "0 5px", borderRadius: 999, background: "#c9a76a", color: "#0a0a0a" }}>{anz}</span>
               )}

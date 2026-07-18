@@ -15,7 +15,7 @@
 6. ⚡ Widget „Zuletzt besucht" (letzte 5 Tabs) ✅ W1
 7. ⚡ Uhr/Countdown-Widget zur nächsten Prüfung/Termin ✅ W1
 8. 🏗 Morgen-Vorschau: „So sieht morgen aus" (Termine+fällig) abends ab 18 Uhr ✅ TC-W6
-9. ⚡ Konfetti nur bei echten Meilensteinen (LifeScore-Stufe, 100-Wörter)
+9. ⚡ Konfetti nur bei echten Meilensteinen (LifeScore-Stufe, 100-Wörter) 🚫 entfällt (W-P6): es gibt gar kein Konfetti — ruhige Designsprache (RED Visual Standard), nichts einzuschränken
 10. ⚡ Widget-Fehlerrahmen: kaputtes Widget zeigt Fehlerkarte statt Leere (ErrorBoundary je Widget) ✅ W23 · TC-W1
 11. 🏗 „Wochen-Radar": 7-Tage-Balken je Lebensbereich (Lernen/Finanzen/Health)
 12. ⚡ Zitat-Widget aus Vanilla-ZITATE[] auch in React (Tag-des-Jahres) ✅ W1 (alle 72 Zitate)
@@ -203,7 +203,7 @@
 180. ⚡ Karten-Duplikatsprüfung beim Anlegen (front-Gleichheit) ✅ W10
 181. ⚡ „Heute geschafft"-Ring im Recall-Kopf ✅ W10
 182. 🏗 Lern-Heatmap auch für Recall (Muster LX-053) ✅ TL-W6
-183. ⚡ Karten aus Notiz-Auswahl: markierten Text → Karte (Kontextmenü) offen — Notiz-Editor/Kontextmenü liegt im Brain-Revier (Team Brain)
+183. ⚡ Karten aus Notiz-Auswahl: markierten Text → Karte (Kontextmenü) ✅ W-P6 (Auswahl-Chip „🃏 Karte aus Auswahl" in der Notiz-Textarea; „Begriff: Erklärung" wird gesplittet)
 184. ⚡ Session-Limit-Chip (20/50/alle) ✅ W10
 185. 🏗 Ton-Feedback optional (richtig/falsch, redSound existiert) ✅ TL-W6 (globaler redSound-Stil, Standard AUS)
 186. ⚡ FSRS-Parameter-Anzeige „ehrlich" (S/D je Karte im Detail) ✅ TL-W6 · W26
@@ -263,7 +263,7 @@
 236. 🏗 Realm: NPC-Sprechblasen aus echten Daten (nächste Prüfung als „Aushang") ✅ W3-500
 237. ⚡ Metro: Linien nach Domänen-Farben ✅ TQ-W2 (Akzent aus spaceRegistry, EINE Farbquelle)
 238. 🏗 Earth/Ocean/City: Datenpunkte verlinken (Orte aus Atlas echt anfliegen)
-239. ⚡ Galerie: Bilder = Notiz-Cover? (nur URL-basiert)
+239. ⚡ Galerie: Bilder = Notiz-Cover? (nur URL-basiert) ✅ W-P6 (DbGalerie: Bild-URL-Felder werden Karten-Cover, lazy, onError versteckt)
 240. 🔮 Anatomy: Körpersysteme mit Health-Daten verknüpfen (Puls → Herz pulsiert)
 241. ⚡ Singularity: Warnhinweis was es ist (Erklär-Karte) ✅ TQ-W2
 242. 🏗 Welten-Hub-Karte: alle Welten mit Vorschau-Kachel + „Was zeigt mir das?" ✅ W2-500
@@ -475,7 +475,7 @@
 432. ⚡ Schema-Version im Über-Dialog anzeigen ✅ W9 (Versions-Fuß)
 433. ⚡ Datenpaket: Bereichs-Checkliste mit Größen (KB je Datei) ✅ TC-W7
 434. 🏗 Verschlüsselter Voll-Export (Passwort → AES-GCM, wie Tresor-Muster) als EINE .redbackup-Datei
-435. ⚡ Import .redbackup mit Vorschau + Merge/Ersetzen-Wahl
+435. ⚡ Import .redbackup mit Vorschau + Merge/Ersetzen-Wahl ✅ existiert (DatenKontrolle hatte Vorschau+Modus-Wahl bereits) + W-P6: Auto-Snapshot VOR dem Ersetzen ergänzt
 436. ⚡ Tresor: Auto-Lock-Timer einstellbar ✅prüfen
 437. 🏗 Tresor: Passwort-Generator (Länge/Zeichen) lokal ✅ existiert (PasswordGenerator mit Länge im Tresor)
 438. ⚡ Tresor: Suchfeld ✅ TC-W3
@@ -535,7 +535,7 @@
 488. ⚡ Fokus-Modus: UI-Chrome ausblenden (nur Inhalt) je View ✅ TQ-W8 (Shell data-fokus, Esc/Knopf)
 489. ⚡ Toast-Position wählbar (oben/unten) ✅ TQ-W4 (Einstellungen → Darstellung, safe-area-bewusst)
 490. 🏗 Onboarding-Tour: 5-Schritte-Overlay beim Erststart (überspringbar)
-491. ⚡ Sprachmix-Anzeige: KU-Labels konsequent wenn Immersion an (Audit)
+491. ⚡ Sprachmix-Anzeige: KU-Labels konsequent wenn Immersion an (Audit) ✅ W-P6 (5 Shell-Stellen auf Immersion-Helfer: Topbar/Breadcrumb/App-Grid/Mobile-Nav/Section-Kopf; +30 KU-Einträge für die sichtbaren Gruppen-Tabs + domain.calendar; Befehlspalette bewusst offen)
 492. ⚡ Zahlen-Animationen (CountUp) bei Statistiken — dezent, reduced-motion-safe ✅ TQ-W8 (components/CountUp, StatCard + Universum-Hero)
 493. 🏗 Wochenfilm: Titelbild-Generator (Canvas-Poster der Woche) ✅ W1-500
 494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅ TQ-W4 (TiltCard: hover+fine-pointer-Guard — Touch bekam klebende Kipp-Zustände)

@@ -7,7 +7,7 @@ import { modulSichtbar } from "../../apps/settings/module/services/ModulFlagServ
 import { preloadTab } from "../../registry/moduleRegistry";
 import { alleTabsMitMeta, domainVonTab, type NavDomain } from "../../registry/navigationRegistry";
 import { leseFavoriten, ordneFavorit } from "../../settings/favoriten";
-import { immersionsTabLabel } from "../../settings/immersion";
+import { immersionsTabLabel, immersionsDomainLabel } from "../../settings/immersion";
 import { RedDomainIcon } from "./RedDomainIcon";
 import { RedModuleIcon } from "./RedModuleIcon";
 import "./RedSectionNavigation.css";
@@ -50,7 +50,7 @@ export function RedSectionNavigation({
         onClick={onToggleCompact}
       >
         <span>{compact ? <PanelLeftOpen size={15} /> : <RedDomainIcon domainId={domain.id} size={15} />}</span>
-        <strong>{domain.shortLabel}</strong>
+        <strong>{immersionsDomainLabel(domain.id, domain.shortLabel)}</strong>
         <span className="red-section-chevron" aria-hidden="true">
           <PanelLeftClose size={14} />
         </span>
