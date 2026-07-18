@@ -7,11 +7,7 @@ import { saveProfil, toggleDark } from "../apps/settings/einstellungen/services/
 import type { SpaceId, TabId } from "./redOsSpaces";
 import { SIGNATUR_ART } from "./redOsSpaces";
 import { DOMAINS, domainHome, domainVonTab } from "../registry/navigationRegistry";
-import { modulSichtbar } from "../apps/settings/module/services/ModulFlagService";
-import { preloadTab } from "../registry/moduleRegistry";
 import { immersionsTabLabel, immersionsDomainLabel } from "../settings/immersion";
-import { leseFavoriten, ordneFavorit } from "../settings/favoriten";
-import { wurdeBesucht } from "./zuletztTabs";
 import { alleTabsMitMeta } from "../registry/navigationRegistry";
 import { t } from "../settings/i18n";
 import { RedOsCommandPalette } from "./RedOsCommandPalette";
@@ -27,8 +23,13 @@ import { MiniPlayer } from "../apps/home/music/components/MiniPlayer";
 import { FpsOverlay } from "../apps/settings/system/FpsOverlay";
 import { RedDomainIcon } from "../components/red-os/RedDomainIcon";
 import { RedModuleIcon } from "../components/red-os/RedModuleIcon";
+import { RedBoot } from "../components/red-os/RedBoot";
+import { RedProfilePopover } from "../components/red-os/RedProfilePopover";
+import { RedScrollTopButton } from "../components/red-os/RedScrollTopButton";
+import { RedSectionNavigation } from "../components/red-os/RedSectionNavigation";
 import { wendeDomaenenMix } from "../apps/settings/palette/PaletteService";
 import "../components/red-os/RedOsShellV2.css";
+import "../components/red-os/RedOsShellMobile.css";
 
 type RedOsShellProps = {
   activeSpace: SpaceId;
@@ -94,8 +95,6 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
   const [gridOpen, setGridOpen] = useState(false);
   // 📁 Einklappbare Modul-Sektion je Domäne (500er #30), Zustand gemerkt.
   const [sektionZu, setSektionZu] = useState<Record<string, boolean>>(() => leseSektionZu());
-  // ⭐ Favoriten-Drag (500er #37).
-  const [dragFav, setDragFav] = useState<TabId | null>(null);
   const [fokus, setFokus] = useState(false); // 500er #488: Fokus-Modus (nur Inhalt)
   const [db, update] = useDB();
 
@@ -115,6 +114,9 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
 
   // 🧭 11 Haupt-Domänen (navigationRegistry) statt ~59 Top-Level-Spaces.
   const domain = domainVonTab(activeTab);
+  const sectionCompact = !!sektionZu[domain.id];
+  const activeModule = domain.module.find((item) => item.tab === activeTab);
+  const activeModuleLabel = activeModule ? immersionsTabLabel(activeModule.tab, activeModule.label) : domain.shortLabel;
   const reduceMotion = useReducedMotion();
   const look = useRedLook();
   const medien = useSpaceMedien();
@@ -168,7 +170,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
     <div className={`red-os-shell wow-shell${collapsed ? " is-collapsed" : ""}`} style={shellStyle} data-fokus={fokus ? "1" : undefined} data-shell-version="2">
       {/* neu #37: Skip-Link — erstes fokussierbares Element für Tastatur-Nutzer */}
       <a href="#red-hauptinhalt" className="red-skip-link" data-e2e="skip-link">Zum Inhalt springen</a>
-      <RedBoot anAus={!reduceMotion && look.anim !== "off"} name={db.profil.name}
+      <RedBoot enabled={!reduceMotion && look.anim !== "off"} name={db.profil.name}
         teaser={(() => {
           // 500er #485: Tagesziel-Teaser — heute anstehende Termine + offene Aufgaben
           const h = new Date();
@@ -257,11 +259,11 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </button>
           <AnimatePresence>
             {profileOpen && (
-              <ProfilePopover
+              <RedProfilePopover
                 name={db.profil.name}
                 emoji={db.profil.emoji}
                 email={db.profil.email}
-                rolle={db.profil.rolle || ""}
+                role={db.profil.rolle || ""}
                 onClose={() => setProfileOpen(false)}
                 onSave={(name, emoji, email, rolle) => update(saveProfil(name, emoji, email, rolle))}
                 onTheme={() => update(toggleDark())}
@@ -286,7 +288,7 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
             <span><RedDomainIcon domainId={domain.id} size={16} /></span>
             <div>
               <strong>{domain.label}</strong>
-              <small>{domain.tone}</small>
+              <small>{domain.tone} · {activeModuleLabel}</small>
             </div>
           </div>
           <button className="red-command-search" onClick={() => setCommandOpen(true)}>
@@ -302,69 +304,19 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           </div>
         </header>
 
-        <div className="red-workspace" data-active-tab={activeTab}>
-          <nav className="red-section-sidebar" aria-label={`${domain.label} Navigation`}>
-            <button
-              type="button"
-              className="red-section-title red-section-toggle"
-              aria-expanded={!sektionZu[domain.id]}
-              title={sektionZu[domain.id] ? "Sektion ausklappen" : "Sektion einklappen"}
-              onClick={() => {
-                const neu = { ...sektionZu, [domain.id]: !sektionZu[domain.id] };
-                setSektionZu(neu);
-                try { localStorage.setItem(SEKTION_KEY, JSON.stringify(neu)); } catch { /* egal */ }
-              }}
-            >
-              <span><RedDomainIcon domainId={domain.id} size={15} /></span>
-              <strong>{domain.shortLabel}</strong>
-              <span className="red-section-chevron" aria-hidden="true">{sektionZu[domain.id] ? "▸" : "▾"}</span>
-            </button>
-            {leseFavoriten().length > 0 && (
-              <div style={{ display: "flex", gap: 4, flexWrap: "wrap", padding: "2px 4px 8px" }} aria-label="Favoriten">
-                {leseFavoriten().map((tab) => {
-                  const meta = alleTabsMitMeta()[tab];
-                  return meta ? (
-                    <button key={tab} title={`${meta.label} — zum Sortieren ziehen`} aria-label={meta.label} onClick={() => onNavigate(tab)}
-                      draggable
-                      onDragStart={() => setDragFav(tab)}
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        if (dragFav && dragFav !== tab) ordneFavorit(dragFav, tab);
-                        setDragFav(null);
-                      }}
-                      onDragEnd={() => setDragFav(null)}
-                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "3px 7px", cursor: "pointer", fontSize: 13, color: "inherit", opacity: dragFav === tab ? 0.4 : 1 }}>
-                      <RedModuleIcon tab={tab} domainId={domainVonTab(tab).id} size={14} />
-                    </button>
-                  ) : null;
-                })}
-              </div>
-            )}
-            {!sektionZu[domain.id] && domain.module.filter((item) => modulSichtbar(item.tab) && !item.versteckt).map((item) => {
-              const anz = item.badge?.(db) ?? 0; // LX-016: Fällig-Zähler
-              const neuHier = item.tab !== activeTab && !wurdeBesucht(item.tab); // 500er #33
-              return (
-                <button
-                  key={item.tab}
-                  className={`red-section-item${item.tab === activeTab ? " active" : ""}`}
-                  aria-current={item.tab === activeTab ? "page" : undefined}
-                  onClick={() => onNavigate(item.tab)}
-                  onMouseEnter={() => preloadTab(item.tab)}
-                  onFocus={() => preloadTab(item.tab)}
-                  title={anz > 0 ? `${item.label} — ${anz} fällig` : neuHier ? `${item.label} — noch nie geöffnet` : item.label}
-                >
-                  <span><RedModuleIcon tab={item.tab} domainId={domain.id} size={15} /></span>
-                  <strong>{immersionsTabLabel(item.tab, item.label)}</strong>
-                  {anz > 0 ? (
-                    <span data-e2e="nav-badge" style={{ marginLeft: "auto", fontSize: 10.5, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: "rgba(201,167,106,0.22)", color: "#e2c892" }}>{anz}</span>
-                  ) : neuHier ? (
-                    <span className="red-neu-punkt" data-e2e="neu-punkt" aria-hidden="true" />
-                  ) : null}
-                </button>
-              );
-            })}
-          </nav>
+        <div className="red-workspace" data-active-tab={activeTab} data-section-compact={sectionCompact ? "1" : "0"}>
+          <RedSectionNavigation
+            domain={domain}
+            activeTab={activeTab}
+            db={db}
+            compact={sectionCompact}
+            onNavigate={onNavigate}
+            onToggleCompact={() => {
+              const next = { ...sektionZu, [domain.id]: !sectionCompact };
+              setSektionZu(next);
+              try { localStorage.setItem(SEKTION_KEY, JSON.stringify(next)); } catch { /* optional UI state */ }
+            }}
+          />
 
           <motion.main
             id="red-hauptinhalt" tabIndex={-1}
@@ -377,15 +329,14 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
           >
             {/* 🧭 Breadcrumb Domäne › Modul (500er #29) */}
             {(() => {
-              const modul = domain.module.find((m) => m.tab === activeTab);
-              return modul && modul.tab !== "dashboard" ? (
+              return activeModule && activeModule.tab !== "dashboard" ? (
                 <div className="red-shell-breadcrumb" aria-label="Pfad">
-                  <RedDomainIcon domainId={domain.id} size={12} /> {domain.label} <span aria-hidden="true">›</span> <RedModuleIcon tab={modul.tab} domainId={domain.id} size={12} /> {immersionsTabLabel(modul.tab, modul.label)}
+                  <RedDomainIcon domainId={domain.id} size={12} /> {domain.label} <span aria-hidden="true">›</span> <RedModuleIcon tab={activeModule.tab} domainId={domain.id} size={12} /> {activeModuleLabel}
                 </div>
               ) : null;
             })()}
             {children}
-            <NachObenKnopf />
+            <RedScrollTopButton />
           </motion.main>
         </div>
       </section>
@@ -483,150 +434,5 @@ export function RedOsShell({ activeSpace, activeTab, onSpaceChange, onNavigate, 
         onSpaceChange={onSpaceChange}
       />
     </div>
-  );
-}
-
-/* 🔴 RED-OS-Boot — kurzer System-Start beim ersten Laden der Session:
- * Logo, Ring, „RED OS wird gestartet". Klick überspringt; bei
- * „Animation aus" oder reduced-motion erscheint er gar nicht.
- * Merker in sessionStorage → nur einmal pro Sitzung, nie beim
- * Navigieren. Reines CSS (red-boot-* in index.css). */
-function RedBoot({ anAus, name, teaser }: { anAus: boolean; name?: string; teaser?: string }) {
-  const [sichtbar, setSichtbar] = useState(
-    () => anAus && sessionStorage.getItem("redOs.booted") !== "1",
-  );
-
-  useEffect(() => {
-    if (!sichtbar) return;
-    sessionStorage.setItem("redOs.booted", "1");
-    const t = setTimeout(() => setSichtbar(false), 1900);
-    return () => clearTimeout(t);
-  }, [sichtbar]);
-
-  if (!sichtbar) return null;
-  return (
-    <div
-      className="red-boot"
-      onClick={() => setSichtbar(false)}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") setSichtbar(false);
-      }}
-      role="button"
-      tabIndex={0}
-      aria-label="Startanimation überspringen"
-    >
-      <span className="red-boot-kicker">PERSONAL INTELLIGENCE SYSTEM</span>
-      <div className="red-boot-kern">
-        <span className="red-boot-ring" aria-hidden="true" />
-        <span className="red-boot-logo">RED</span>
-      </div>
-      <strong>RED OS</strong>
-      {/* 500er #485: persönlicher Boot — Begrüßung nach Tageszeit + Tagesziel-Teaser */}
-      <small data-e2e="boot-gruss">
-        {(() => {
-          const h = new Date().getHours();
-          const gruss = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 18 ? "Hallo" : "Guten Abend";
-          return name && name !== "Ich" ? `${gruss}, ${name}!` : `${gruss}!`;
-        })()}
-        {teaser ? <><br />{teaser}</> : <><br />Dein persönliches Betriebssystem startet …</>}
-      </small>
-      <span className="red-boot-progress" aria-hidden="true"><i /></span>
-      <span className="red-boot-meta">LOCAL-FIRST / CORE 01</span>
-    </div>
-  );
-}
-
-function ProfilePopover({
-  name,
-  emoji,
-  email,
-  rolle,
-  onSave,
-  onTheme,
-  onSettings,
-  onVault,
-  onClose,
-  reduceMotion,
-}: {
-  name: string;
-  emoji: string;
-  email: string;
-  rolle: string;
-  onSave: (name: string, emoji: string, email: string, rolle: string) => void;
-  onTheme: () => void;
-  onSettings: () => void;
-  onVault: () => void;
-  onClose: () => void;
-  reduceMotion: boolean;
-}) {
-  const [draftName, setDraftName] = useState(name || "");
-  const [draftEmoji, setDraftEmoji] = useState(emoji || "🙂");
-  const [draftEmail, setDraftEmail] = useState(email || "");
-  const [role, setRole] = useState(rolle);
-
-  return (
-    <motion.div
-      className="red-profile-popover"
-      initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.98 }}
-      animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-      exit={reduceMotion ? undefined : { opacity: 0, y: 8, scale: 0.98 }}
-      transition={{ duration: 0.18 }}
-    >
-      <div className="red-profile-head">
-        <span>{draftEmoji}</span>
-        <div>
-          <strong>Profil</strong>
-          <small>Direkt bearbeiten</small>
-        </div>
-        <button onClick={onClose} aria-label="Profil schließen"><X size={16} /></button>
-      </div>
-      <label>
-        Profilbild / Emoji
-        <input value={draftEmoji} maxLength={4} onChange={(event) => setDraftEmoji(event.target.value)} />
-      </label>
-      <label>
-        Name
-        <input value={draftName} autoComplete="name" onChange={(event) => setDraftName(event.target.value)} />
-      </label>
-      <label>
-        Rolle / Ziel
-        <input value={role} onChange={(event) => setRole(event.target.value)} />
-      </label>
-      <label>
-        E-Mail
-        <input type="email" value={draftEmail} autoComplete="email" onChange={(event) => setDraftEmail(event.target.value)} />
-      </label>
-      <div className="red-profile-actions">
-        <button onClick={() => onSave(draftName, draftEmoji, draftEmail, role)}>Speichern</button>
-        <button onClick={onTheme}>Theme wechseln</button>
-        <button onClick={onSettings}>Settings</button>
-        <button onClick={onVault}>Tresor</button>
-      </div>
-    </motion.div>
-  );
-}
-
-/* ⬆️ „Nach oben"-Knopf (500er #46) — erscheint ab ~2 Bildschirmhöhen Scroll. */
-function NachObenKnopf() {
-  const [sichtbar, setSichtbar] = useState(false);
-  const reduceMotion = useReducedMotion();
-  useEffect(() => {
-    const onScroll = () => setSichtbar(window.scrollY > window.innerHeight * 2);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  if (!sichtbar) return null;
-  return (
-    <button
-      aria-label="Nach oben"
-      title="Nach oben"
-      onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" })}
-      style={{
-        position: "fixed", right: 18, bottom: 84, zIndex: 40,
-        width: 40, height: 40, borderRadius: 999, cursor: "pointer",
-        background: "rgba(20,22,30,0.85)", border: "1px solid rgba(255,255,255,0.18)",
-        color: "inherit", fontSize: 17, backdropFilter: "blur(6px)",
-      }}
-    >↑</button>
   );
 }
