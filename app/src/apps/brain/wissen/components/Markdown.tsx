@@ -128,12 +128,28 @@ function ListenEbene({ items, pos, baseIndent, onWikilink, onToggleCheckbox }: {
 }
 
 const CALLOUT: Record<string, { ico: string; farbe: string; label: string }> = {
+  // Basis-Palette: Stahl/Gold für neutrale Hinweise, Statusfarben (grün/amber/rot)
+  // behalten ihre semantische Bedeutung (RED Visual Standard §3).
   info: { ico: "ℹ️", farbe: "#8fa5ae", label: "Info" },
   note: { ico: "📝", farbe: "#c9a76a", label: "Notiz" },
   tip: { ico: "💡", farbe: "#34d399", label: "Tipp" },
   warn: { ico: "⚠️", farbe: "#fbbf24", label: "Achtung" },
   warning: { ico: "⚠️", farbe: "#fbbf24", label: "Achtung" },
   danger: { ico: "🛑", farbe: "#f87171", label: "Gefahr" },
+  // Weitere Obsidian-Typen (+ deutsche Aliasse) — additiv, Unbekanntes fällt auf „note".
+  quote: { ico: "❝", farbe: "#8fa5ae", label: "Zitat" },
+  zitat: { ico: "❝", farbe: "#8fa5ae", label: "Zitat" },
+  question: { ico: "❓", farbe: "#c9a76a", label: "Frage" },
+  frage: { ico: "❓", farbe: "#c9a76a", label: "Frage" },
+  success: { ico: "✅", farbe: "#34d399", label: "Erfolg" },
+  erfolg: { ico: "✅", farbe: "#34d399", label: "Erfolg" },
+  fail: { ico: "❌", farbe: "#f87171", label: "Fehler" },
+  error: { ico: "❌", farbe: "#f87171", label: "Fehler" },
+  fehler: { ico: "❌", farbe: "#f87171", label: "Fehler" },
+  example: { ico: "📋", farbe: "#8fa5ae", label: "Beispiel" },
+  beispiel: { ico: "📋", farbe: "#8fa5ae", label: "Beispiel" },
+  todo: { ico: "☑️", farbe: "#c9a76a", label: "To-do" },
+  abstract: { ico: "📄", farbe: "#8fa5ae", label: "Zusammenfassung" },
 };
 
 export function Markdown({ text, onWikilink, onToggleCheckbox }: Props) {

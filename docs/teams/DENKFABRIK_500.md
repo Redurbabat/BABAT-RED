@@ -41,6 +41,12 @@
 | 22 | Realm-Polish: Erkundungs-Fortschritt (Feature + UI + Tests) | 178–182 | ✅ |
 | 23 | Vitest für Vault-Sync (konfliktsicher, In-Memory-FS-Fake) | 183–187 | ✅ |
 | 24 | Vitest für RED Singularity (Aggregations-Invarianten) | 188–191 | ✅ |
+| 25 | Editor-Feature: mehr Obsidian-Callout-Typen (+ dt. Aliasse) | 192–196 | ✅ |
+
+### Welle 25 — Details (Posten 192–196)
+Editor-Komfort (642 Tests): 192. Neue Callout-Typen `quote/question/success/fail/error/example/todo/abstract`.
+193. Deutsche Aliasse (`zitat/frage/erfolg/fehler/beispiel`). 194. RED-Palette (Stahl/Gold neutral, Statusfarben behalten Bedeutung).
+195. Test: neue Typen rendern. 196. Test: Unbekanntes fällt auf „Notiz" zurück (kein Crash).
 
 ### Welle 24 — Details (Posten 188–191)
 Der „verbindende Intelligenz"-Aggregator abgesichert (640 Tests): 188. wohlgeformte Lage ohne Crash.

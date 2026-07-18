@@ -33,6 +33,18 @@ describe("Markdown-Renderer", () => {
     expect(html("> [!warn] Achtung\n> Passt auf")).toContain("md-callout");
   });
 
+  it("kennt weitere Obsidian-Callout-Typen (+ deutsche Aliasse)", () => {
+    expect(html("> [!success] Geschafft")).toContain("Geschafft");
+    expect(html("> [!frage] Wieso?")).toContain("md-callout"); // deutscher Alias
+    expect(html("> [!quote] Zitat hier")).toContain("Zitat hier");
+  });
+
+  it("faellt bei unbekanntem Callout-Typ auf das Notiz-Label zurück (kein Crash)", () => {
+    const out = html("> [!unbekannt123]");
+    expect(out).toContain("md-callout");
+    expect(out).toContain("Notiz"); // note-Fallback-Label
+  });
+
   it("rendert Wikilinks als anklickbare Anker", () => {
     const out = html("Siehe [[Zielnotiz]] dazu.");
     expect(out).toContain('class="wikilink"');
