@@ -53,13 +53,14 @@ export function RedExam({
 
   const answer = current ? answers[current.id] || "" : "";
   const timeUp = remaining === 0;
+  const ohneLimit = remaining === null;
 
   // Live-Countdown im Prüfungsmodus (#25): tickt jede Sekunde, stoppt bei 0 / Ende.
   useEffect(() => {
-    if (!started || remaining === null || isComplete) return;
+    if (!started || ohneLimit || timeUp || isComplete) return;
     const t = setInterval(() => setRemaining((r) => (r === null || r <= 0 ? r : r - 1)), 1000);
     return () => clearInterval(t);
-  }, [started, isComplete, remaining === null]);
+  }, [started, isComplete, ohneLimit, timeUp]);
 
   const fmtZeit = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
