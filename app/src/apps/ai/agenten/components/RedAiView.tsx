@@ -24,6 +24,7 @@ import { contextBudget } from "../../kernel/context/ContextBudgetService";
 import { manifestFuer } from "../../kernel/agents/CapabilityManifest";
 import { capabilityHealth, statusLabel } from "../../kernel/health/HealthState";
 import type { TabId } from "../../../../app/redOsSpaces";
+import { ChatWerkzeuge } from "../../toolcall/ChatWerkzeuge";
 
 /* Minimale Typen für die Browser-Spracherkennung (Web Speech API). */
 interface SpeechRec {
@@ -860,6 +861,8 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           </span>
         )}
       </div>
+      {/* 🎛 Tool-Calling im Chat (nur wenn eingeschaltet + Agent hat Werkzeuge) — agent-gescopt, jede Aktion bestätigt. */}
+      <ChatWerkzeuge agentId={agent.id} frage={frage} showToast={showToast} />
       {/* ❌→🔁 500er #393: sichtbarer Fehler + 1-Klick-Retry */}
       {sendeFehler && (
         <div data-e2e="sende-fehler" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, padding: "8px 10px", borderRadius: 10, border: "1px solid rgba(248,113,113,0.45)", background: "rgba(248,113,113,0.08)", fontSize: 12.5 }}>

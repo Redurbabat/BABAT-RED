@@ -204,8 +204,16 @@ gedeckt (Welle 17). Beide Audit-Runden vollständig abgearbeitet.
 
 ---
 
+### Welle 18 — Anbindung: Tool-Calling im RED-AI-Chat ✅
+Erfüllt Auftragsteil (2) „anbinden" auf der wichtigsten Oberfläche — mit minimalem
+Fußabdruck in der großen, geteilten Chat-View (1 Import + 1 JSX-Zeile).
+- [x] 69. Neue Komponente `ChatWerkzeuge.tsx` (im toolcall-Modul): erscheint im RED-AI-Chat NUR, wenn Tool-Calling eingeschaltet ist UND der aktive Agent laut Capability-Manifest Werkzeuge hat. „🎛 Als Aktion prüfen" verwandelt die aktuelle Chat-Frage in **agent-gescopte** Aktionen (`werkzeugeFuerAgent`), jede einzeln bestätigt, durchs Verify-Gate. Reine Wiederverwendung getesteter Bausteine (Runner/Executor/Bridge/Settings).
+- [x] 70. RedAiView minimal berührt: 1 Import + 1 JSX-Zeile unter der Eingabeleiste (`agentId`/`frage`/`showToast` schon in Scope).
+
+**Verifikation Welle 18:** tsc 0 · oxlint 0 Fehler · vitest **560/560** grün (keine Regression).
+
 ## Gesamt-Stand
-**17 Wellen**, 68 dokumentierte Verbesserungspunkte, **560 Vitest-Tests** (Start: 465),
+**18 Wellen**, 70 dokumentierte Verbesserungspunkte, **560 Vitest-Tests** (Start: 465),
 alles auf `team/maschinenraum-ai` gepusht, je Welle tsc 0 · oxlint 0 Fehler · vitest grün.
 - **W1–6:** Echtes JSON-Schema-Function-Calling (Kern + agentische Schleife + Lese/Schreib-Tools + kernel-Anbindung + Doku + Validierung).
 - **W7–13:** Alle 17 adversarial-verifizierten Funde aus Audit-Runde 1 (Sicherheit/RED MAX/Loop/Tools/Chat/Robustheit/Nebenläufigkeit).

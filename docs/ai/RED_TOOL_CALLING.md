@@ -27,6 +27,7 @@ Alles ist **additiv**, **rückwärtskompatibel** und läuft **hinter einem Schal
 | `services/ToolAgentBridge.ts` | Anbindung an das kernel-Capability-Manifest/ToolPolicy: Werkzeuge **je Agent** begrenzen, Trust-Freigabe bewerten. |
 | `services/ToolCallSettings.ts` | Der **Schalter** `redOs.toolcall.aktiv` + Ausführungs-Verlauf (selbstheilend). |
 | `RedWerkzeuge.tsx` | UI-Tab: Schalter, Katalog, Test-Konsole, Verlauf. |
+| `ChatWerkzeuge.tsx` | **Anbindung an den RED-AI-Chat**: „🎛 Als Aktion prüfen" unter der Eingabe — nur wenn Schalter an + Agent hat Werkzeuge (agent-gescopt via `werkzeugeFuerAgent`). |
 
 ### Protokoll-Unterschiede der Provider (in `ToolProviderFormat.ts` gekapselt)
 
