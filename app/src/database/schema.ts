@@ -963,6 +963,9 @@ export interface LernChallenge {
   start: string;          // ISO-Datum des Starts
   checks: string[];       // abgehakte ISO-Tage
   beendet: boolean;
+  /** 🤝 500er #364: lokaler Team-Modus — zweiter Mitspieler auf DIESEM Gerät.
+   * checks bleibt Spieler A (kompatibel); checksB gehört Spieler B. */
+  team?: { nameA: string; nameB: string; checksB: string[] };
 }
 
 /** 🪞 Ein Objekt der Digital-Twin-Szene (selbst angelegt, privat). */

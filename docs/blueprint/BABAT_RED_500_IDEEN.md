@@ -100,7 +100,7 @@
 85. ⚡ Memory: Zeit+Züge-Bestenliste lokal je Thema ✅ TL-W11
 86. 🏗 Duell: Namen eingeben + Sieger-Historie (redOs.duellHistorie, klein) ✅ W1-500
 87. ⚡ Quiz: Erklär-Zeile nach Antwort (Beispielsatz des Worts) ✅ existiert (Beispiel beim Aufdecken)
-88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken 🔮 bleibt (Netz-Empfehlung am Ende = braucht Navigate-Prop im Training)
+88. ⚡ Trainings-Ende: „Nächster Baustein im Netz"-Empfehlung verlinken ✅ W-P4 (onZumNetz-Prop, getNextRecommendedNodes → Sprung zu lexisgraph)
 89. 🏗 Kombi-Session: 5 Karten + 3 Diktate + 1 Puzzle als „Tages-Workout" 🔮 bleibt (Kombi-Tages-Workout = groessere Orchestrierung)
 90. ⚡ Lernrichtungs-Chip direkt im Training (ku→de/de→ku Wechsel) ✅ W4
 91. ⚡ Karte melden: „Fehler in diesem Eintrag" → Notiz mit #lexis-fix ✅ TL-W10 · W21
@@ -109,7 +109,7 @@
 94. ⚡ FSRS-fällig-Zähler neben SM-2 in der Statistik (Vergleich sichtbar) ✅ TL-W10 · W25
 95. 🏗 Adaptive Neue-Wörter-Rate: senkt tagesziel automatisch bei <60 % Quote (Opt-in) ✅ W3-500
 96. ⚡ Trainings-Verlauf: letzte 10 Sessions als Mini-Liste (Quote je Session) ✅ TL-W11
-97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar)
+97. ⚡ Puzzle/Diktat in Duell-Modus (Spielart wählbar) ✅ W-P4 (Diktat-Duell: tippen + editDistance≤1; Puzzle-Variante bewusst offen — bräuchte Satz-Datenquelle)
 98. 🔮 Live-Transkription beim Sprechtrainer vergleichen (Whisper-Sidecar)
 99. ⚡ „Härtefall-Stapel": manuell Wörter für Extra-Drill markieren ✅ TL-W11
 100. 🏗 Wochen-Rückblick-Karte So-Abend: beste/schwerste Wörter der Woche ✅ W1-500
@@ -398,7 +398,7 @@
 361. ⚡ Missionen: tägliche Auswahl 3 aus 6 (Wahlfreiheit) ✅ TA-W16 (⭐ Tagesfokus 3 aus 6 — Einsammeln bleibt frei)
 362. 🏗 Arena: neue Minispiele (Zahlen-Blitz, Wort-Sprint) — 2 kleine ✅ W2-500
 363. ⚡ LifeScore: Erklär-Karte „so setzt er sich zusammen" ✅ W12
-364. ⚡ Challenge: Team-Modus lokal (2 Namen, gemeinsamer Kalender)
+364. ⚡ Challenge: Team-Modus lokal (2 Namen, gemeinsamer Kalender) ✅ W-P4 (team{nameA,nameB,checksB} additiv, 2 Tages-Haken, 14-Tage-Doppelzeilen-Kalender)
 365. 🏗 Belohnungs-Regal: selbst definierte Belohnungen für XP einlösen ✅ TA-W16 (XP-Guthaben, Level bleibt)
 366. ⚡ Streak-Gefahr-Hinweis abends (20 Uhr, opt-in): „Noch nichts gelernt" ✅ TA-W15 · W35
 367. ⚡ Wochenfilm: Gewohnheiten-Kapitel (beste/gerissene Serien) ✅ TA-W8
@@ -541,8 +541,8 @@
 494. ⚡ Karten-Hover: Tiefe nur auf Desktop (Touch ohne Tilt) ✅ TQ-W4 (TiltCard: hover+fine-pointer-Guard — Touch bekam klebende Kipp-Zustände)
 495. ⚡ Konsistenz-Pass: EIN Datumsformat überall (dd.mm.yyyy) ✅ TQ-W10 (de-DE-Ausreißer in Erinnerungen auf de-CH; Rest nutzt bereits fmtDate/de-CH)
 496. 🏗 Bereichs-Cover: jedes Modul optional mit Farbverlauf-Header
-497. ⚡ Dark/Light-Sync mit System optional (heute manuell?)
-498. ⚡ App-Icon-Varianten (PWA: 3 Icons zur Wahl, manifest-Alternativen)
+497. ⚡ Dark/Light-Sync mit System optional (heute manuell?) 🚫 entfällt (W-P3): es gibt bewusst KEIN Light-Theme — Graphit ist der RED Visual Standard; nichts zu syncen
+498. ⚡ App-Icon-Varianten (PWA: 3 Icons zur Wahl, manifest-Alternativen) 🔮 bleibt (W-P3): Manifest-Icons sind install-statisch, Varianten hießen mehrere Manifeste; dafür Root-Manifest-Icons von externem dicebear (Alt-Magenta!) auf lokales favicon.svg umgestellt
 499. 🔮 Community-Themes als JSON teilen (Look-Export existiert → Galerie-Doku)
 500. ⚡ „Was ist neu?"-Karte nach Update (CHANGELOG-Auszug im Dashboard, 1×) ✅ W18
 

@@ -3,6 +3,7 @@ import type { LexisWort } from "../../../../database/schema";
 import { dbStore } from "../../../../database/store";
 import { useDB } from "../../../../hooks/useDB";
 import { ollamaEinzelAnfrage } from "../../../ai/agenten/services/OllamaService";
+import { editDistance, normAntwort } from "../../../../utils/text";
 import { leseLexis, lexisBonusXp, lexisStats } from "../services/LexisService";
 import { SpeakButton } from "../../../ai/voice/SpeakButton";
 import { sprich } from "../services/AudioService";
@@ -281,6 +282,10 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
   const [nameB, setNameB] = useState("Spieler B");
   const [historie, setHistorie] = useState<DuellEintrag[]>(() => leseDuellHistorie());
   const [gespeichert, setGespeichert] = useState(false);
+  // ✍️ 500er #97: Spielart wählbar — Auswahl (klassisch) oder Diktat (tippen).
+  const [spielart, setSpielart] = useState<"quiz" | "diktat">("quiz");
+  const [tipp, setTipp] = useState("");
+  const [tippErgebnis, setTippErgebnis] = useState<"" | "richtig" | "falsch">("");
 
   const fertig = fragen.length >= 2 && idx >= fragen.length;
   const nA = nameA.trim() || "Spieler A";
@@ -321,6 +326,16 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
   const f = fragen[idx];
   return (
     <div style={{ display: "grid", gap: 10 }} data-e2e="duell">
+      {/* ✍️ 500er #97: Spielart — vor der ersten Frage wählbar */}
+      {idx === 0 && gewaehlt === null && tippErgebnis === "" && (
+        <div style={{ display: "flex", gap: 6, justifyContent: "center" }} data-e2e="duell-spielart">
+          {([["quiz", "🎯 Auswahl"], ["diktat", "⌨️ Diktat"]] as const).map(([id, label]) => (
+            <button key={id} className="wow-chip" aria-pressed={spielart === id}
+              onClick={() => setSpielart(id)}
+              style={spielart === id ? { background: "var(--accent-c)", color: "#111" } : undefined}>{label}</button>
+          ))}
+        </div>
+      )}
       {/* 500er #86: Namensfelder für die beiden Spieler (Standard „Spieler A/B") */}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input aria-label="Name Spieler A" value={nameA} onChange={(e) => setNameA(e.target.value)}
@@ -335,6 +350,28 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
         <div style={{ fontSize: 13, opacity: 0.6 }}>Was heißt …</div>
         <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4 }}>{f.wort.wort}</div>
       </div>
+      {spielart === "diktat" ? (
+        /* ⌨️ #97: Diktat-Duell — Antwort tippen, 1 Tippfehler ist verziehen (editDistance ≤ 1). */
+        <div style={{ display: "grid", gap: 8, justifyItems: "center" }} data-e2e="duell-diktat">
+          <input aria-label="Antwort tippen" value={tipp} autoFocus
+            disabled={tippErgebnis !== ""}
+            onChange={(e) => setTipp(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || tippErgebnis !== "" || !tipp.trim()) return;
+              const ok = editDistance(normAntwort(tipp), normAntwort(f.richtig)) <= 1;
+              setTippErgebnis(ok ? "richtig" : "falsch");
+              if (ok) setPunkte((p) => (spieler === 0 ? [p[0] + 1, p[1]] : [p[0], p[1] + 1]));
+              setTimeout(() => { setTipp(""); setTippErgebnis(""); setIdx((i) => i + 1); }, 1200);
+            }}
+            placeholder="Übersetzung tippen + Enter"
+            style={{ width: "min(360px, 90%)", padding: "10px 12px", fontSize: 15, textAlign: "center" }} />
+          {tippErgebnis !== "" && (
+            <div style={{ fontSize: 13, color: tippErgebnis === "richtig" ? "#34d399" : "#f87171" }}>
+              {tippErgebnis === "richtig" ? "✅ Richtig!" : `❌ Richtig wäre: ${f.richtig}`}
+            </div>
+          )}
+        </div>
+      ) : (
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
         {f.optionen.map((opt) => {
           const zustand = gewaehlt ? (opt === f.richtig ? "#34d399" : opt === gewaehlt ? "#f87171" : undefined) : undefined;
@@ -351,6 +388,7 @@ export function FamilienQuiz({ onFertig }: { onFertig: () => void }) {
           );
         })}
       </div>
+      )}
       <button onClick={onFertig} style={{ fontSize: 12, opacity: 0.6, justifySelf: "center" }}>Beenden</button>
     </div>
   );

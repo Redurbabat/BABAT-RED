@@ -3,8 +3,10 @@ import { useDB } from "../../../hooks/useDB";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
   CHALLENGE_VORLAGEN, alleStatus, starteChallenge, hakeHeuteAb,
+  aktiviereTeam, hakeHeuteAbB, challengeStatus,
   beendeChallenge, loescheChallenge, type ChallengeStatus,
 } from "./services/ChallengeService";
+import { iso } from "../../../utils/date";
 import {
   challengeStatistik, challengeAnalyse, type ChallengeGesamt,
 } from "./services/ChallengeStatistik";
@@ -43,11 +45,34 @@ function Balken({ pct }: { pct: number }) {
   );
 }
 
-function Karte({ s, onCheck, onEnd, onDelete }: {
-  s: ChallengeStatus; onCheck: () => void; onEnd: () => void; onDelete: () => void;
+/* 🤝 500er #364: gemeinsamer Mini-Kalender — letzte 14 Tage, eine Zeile je Spieler. */
+function TeamKalender({ c }: { c: ChallengeStatus["c"] }) {
+  if (!c.team) return null;
+  const tage = Array.from({ length: 14 }, (_, i) => iso(new Date(Date.now() - (13 - i) * 86_400_000)));
+  const zeile = (name: string, checks: string[], farbe: string) => (
+    <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
+      <span style={{ fontSize: 10, opacity: 0.6, width: 72, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
+      {tage.map((t) => (
+        <span key={t} title={t} style={{ width: 10, height: 10, borderRadius: 3, background: checks.includes(t) ? farbe : "rgba(255,255,255,0.10)" }} />
+      ))}
+    </div>
+  );
+  return (
+    <div style={{ display: "grid", gap: 3, marginTop: 8 }} data-e2e="team-kalender" aria-label="Gemeinsamer 14-Tage-Kalender">
+      {zeile(c.team.nameA, c.checks, "#8faab5")}
+      {zeile(c.team.nameB, c.team.checksB, "#c9a76a")}
+    </div>
+  );
+}
+
+function Karte({ s, onCheck, onCheckB, onTeam, onEnd, onDelete }: {
+  s: ChallengeStatus; onCheck: () => void; onCheckB: () => void; onTeam: () => void; onEnd: () => void; onDelete: () => void;
 }) {
   const { c } = s;
   const a = challengeAnalyse(s);
+  const heuteS = iso(new Date());
+  const bHeute = !!c.team?.checksB.includes(heuteS);
+  const bStatus = c.team ? challengeStatus({ ...c, checks: c.team.checksB }) : null;
   return (
     <div className="wow-card" style={{ padding: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -58,12 +83,28 @@ function Karte({ s, onCheck, onEnd, onDelete }: {
           </div>
         </div>
         {!s.vorbei && (
-          <button className="wow-btn" onClick={onCheck} style={s.heuteAbgehakt ? { opacity: 0.75 } : { borderColor: AKZENT }}>
-            {s.heuteAbgehakt ? "✅ Heute erledigt" : "⬜ Heute abhaken"}
-          </button>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <button className="wow-btn" onClick={onCheck} style={s.heuteAbgehakt ? { opacity: 0.75 } : { borderColor: AKZENT }}>
+              {s.heuteAbgehakt ? "✅" : "⬜"} {c.team ? c.team.nameA : s.heuteAbgehakt ? "Heute erledigt" : "Heute abhaken"}
+            </button>
+            {/* 🤝 #364: zweiter Haken für Spieler B bzw. Team aktivieren */}
+            {c.team ? (
+              <button className="wow-btn" onClick={onCheckB} style={bHeute ? { opacity: 0.75 } : { borderColor: GOLD }} data-e2e="team-check-b">
+                {bHeute ? "✅" : "⬜"} {c.team.nameB}
+              </button>
+            ) : (
+              <button className="wow-chip" onClick={onTeam} title="Team-Modus: zweite Person auf diesem Gerät hakt mit ab" style={{ fontSize: 11 }}>🤝 Team</button>
+            )}
+          </div>
         )}
       </div>
       <div style={{ margin: "10px 0 6px" }}><Balken pct={s.pct} /></div>
+      {bStatus && (
+        <div style={{ fontSize: 11, opacity: 0.65, marginBottom: 4 }}>
+          🤝 {c.team!.nameB}: {bStatus.erledigt} erledigt · 🔥 {bStatus.streak}
+        </div>
+      )}
+      <TeamKalender c={c} />
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", fontSize: 11, marginBottom: 4 }}>
         <span style={{ color: a.aufKurs ? GRUEN : ZIEGEL, fontWeight: 700 }}>
           {a.aufKurs ? "✓ Auf Kurs" : "○ Nachlegen"} · {a.konsistenz} % Konsistenz
@@ -138,6 +179,13 @@ export function RedChallenges({ showToast }: { showToast: (m: string) => void })
             {aktiv.map((s) => (
               <Karte key={s.c.id} s={s}
                 onCheck={() => update(hakeHeuteAb(s.c.id))}
+                onCheckB={() => update(hakeHeuteAbB(s.c.id))}
+                onTeam={() => {
+                  const a = prompt("Name Spieler A?", "Spieler A"); if (a === null) return;
+                  const b = prompt("Name Spieler B?", "Spieler B"); if (b === null) return;
+                  update(aktiviereTeam(s.c.id, a, b));
+                  showToast("🤝 Team-Modus an — zwei Haken pro Tag.");
+                }}
                 onEnd={() => { update(beendeChallenge(s.c.id)); showToast("Challenge beendet"); }}
                 onDelete={() => { if (confirm(`„${s.c.titel}" löschen?`)) { update(loescheChallenge(s.c.id)); showToast("Gelöscht"); } }}
               />
