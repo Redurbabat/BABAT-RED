@@ -614,3 +614,132 @@ export function ollamaEinzelAnfrage(db: DB, systemPrompt: string, frage: string)
     { role: "user", content: frage },
   ]);
 }
+
+/* ============================================================
+ * 🛠 Function-Calling (echtes Tool-Use, additiv & rückwärtskompatibel).
+ * Nicht gestreamt. Gibt Text UND vorgeschlagene Werkzeug-Aufrufe zurück —
+ * AUSGEFÜHRT WIRD NICHTS: die View zeigt Bestätigungskarten, erst ein Klick
+ * ruft den Mutator (redTools.ts). Provider-tools werden vom Aufrufer im
+ * passenden Format übergeben (toolsFuerProvider). Ops-Trace greift wie bei kiChat.
+ * ============================================================ */
+export interface ToolAufruf { id?: string; name: string; args: Record<string, unknown> }
+export interface ToolAntwort { text: string; toolCalls: ToolAufruf[] }
+
+function parseArgs(roh: unknown): Record<string, unknown> {
+  if (roh && typeof roh === "object") return roh as Record<string, unknown>;
+  if (typeof roh === "string") { try { const o = JSON.parse(roh); return o && typeof o === "object" ? o : {}; } catch { return {}; } }
+  return {};
+}
+
+export function kiChatMitTools(db: DB, messages: ChatMessage[], tools: unknown[], signal?: AbortSignal): Promise<ToolAntwort> {
+  const c = kiConfig(db);
+  const start = Date.now();
+  const inText = messages.map((m) => m.content).join(" ");
+  setzeNutzung(null);
+  const roh = (): Promise<ToolAntwort> => {
+    if (c.provider === "anthropic") {
+      if (!c.key) throw new KiFehler("auth", "Claude (Anthropic): API-Schlüssel fehlt (RED AI → KI-Anbieter).");
+      return anthropicChatTools(c.url, c.key, c.model, messages, tools, signal);
+    }
+    if (c.provider === "openai") {
+      if (!c.url || !c.key) throw new KiFehler("auth", "Cloud-KI: Basis-URL und API-Schlüssel fehlen (RED AI → KI-Anbieter).");
+      return openaiChatTools(c.url, c.key, c.model, messages, tools, signal);
+    }
+    return ollamaChatTools(c.url, c.model, messages, tools, c.secret, signal);
+  };
+  return (async () => {
+    let ok = true;
+    let out: ToolAntwort = { text: "", toolCalls: [] };
+    try { out = await mitRetry(roh, () => false); return out; }
+    catch (e) { ok = false; throw e; }
+    finally {
+      const tok = (s: string) => Math.max(0, Math.ceil((s || "").length / 4));
+      const nutzung = holeNutzung();
+      void protokolliereOps({
+        provider: c.provider, model: c.model || "?",
+        tokensIn: nutzung?.in ?? tok(inText), tokensOut: nutzung?.out ?? tok(out.text),
+        geschaetzt: !nutzung, ms: Date.now() - start, ok,
+      });
+    }
+  })();
+}
+
+async function openaiChatTools(url: string, key: string, model: string, messages: ChatMessage[], tools: unknown[], signal?: AbortSignal): Promise<ToolAntwort> {
+  let res: Response;
+  try {
+    res = await fetch(`${url.replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model, messages, tools, tool_choice: "auto", stream: false }),
+      signal,
+    });
+  } catch (e) {
+    if (istAbbruch(e)) throw e;
+    throw new KiFehler("netzwerk", "Cloud-KI nicht erreichbar (Internet/CORS?).");
+  }
+  if (!res.ok) {
+    const t = await res.text().catch(() => "");
+    if (res.status === 401) throw new KiFehler("auth", "API-Schlüssel ungültig (401).");
+    throw new KiFehler("unbekannt", `Cloud-KI-Fehler ${res.status}${t ? ": " + t.slice(0, 120) : ""}`);
+  }
+  const json = (await res.json()) as { choices?: { message?: { content?: string; tool_calls?: { id?: string; function?: { name?: string; arguments?: unknown } }[] } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
+  const msg = json.choices?.[0]?.message;
+  const text = (msg?.content || "").trim();
+  const toolCalls = (msg?.tool_calls || []).map((tc) => ({ id: tc.id, name: tc.function?.name || "", args: parseArgs(tc.function?.arguments) })).filter((t) => t.name);
+  if (!text && !toolCalls.length) throw new KiFehler("leer", "Leere Antwort vom Modell.");
+  if (json.usage) setzeNutzung({ in: json.usage.prompt_tokens || 0, out: json.usage.completion_tokens || 0 });
+  return { text, toolCalls };
+}
+
+async function anthropicChatTools(url: string, key: string, model: string, messages: ChatMessage[], tools: unknown[], signal?: AbortSignal): Promise<ToolAntwort> {
+  const { system, messages: msgs } = fuerAnthropic(messages);
+  let res: Response;
+  try {
+    res = await fetch(`${url.replace(/\/$/, "")}/v1/messages`, {
+      method: "POST",
+      headers: anthropicHeaders(key),
+      body: JSON.stringify({ model, max_tokens: ANTHROPIC_MAX_TOKENS, system: system || undefined, messages: msgs, tools, stream: false }),
+      signal,
+    });
+  } catch (e) {
+    if (istAbbruch(e)) throw e;
+    throw new KiFehler("netzwerk", "Claude (Anthropic) nicht erreichbar (Internet/CORS?).");
+  }
+  if (!res.ok) {
+    const t = await res.text().catch(() => "");
+    if (res.status === 401) throw new KiFehler("auth", "Anthropic-Schlüssel ungültig (401).");
+    throw new KiFehler("unbekannt", `Claude-Fehler ${res.status}${t ? ": " + t.slice(0, 140) : ""}`);
+  }
+  const json = (await res.json()) as { content?: { type?: string; text?: string; name?: string; input?: unknown }[]; usage?: { input_tokens?: number; output_tokens?: number } };
+  const text = (json.content || []).filter((b) => b.type === "text").map((b) => b.text || "").join("").trim();
+  const toolCalls = (json.content || []).filter((b) => b.type === "tool_use").map((b) => ({ name: b.name || "", args: parseArgs(b.input) })).filter((t) => t.name);
+  if (!text && !toolCalls.length) throw new KiFehler("leer", "Leere Antwort vom Modell.");
+  if (json.usage) setzeNutzung({ in: json.usage.input_tokens || 0, out: json.usage.output_tokens || 0 });
+  return { text, toolCalls };
+}
+
+async function ollamaChatTools(url: string, model: string, messages: ChatMessage[], tools: unknown[], secret?: string, signal?: AbortSignal): Promise<ToolAntwort> {
+  let res: Response;
+  try {
+    res = await fetch(`${url.replace(/\/$/, "")}/api/chat`, {
+      method: "POST",
+      headers: ollamaHeaders(secret, true),
+      body: JSON.stringify({ model, messages: fuerOllama(messages), tools, stream: false }),
+      signal,
+    });
+  } catch (e) {
+    if (istAbbruch(e)) throw e;
+    throw new KiFehler("netzwerk", "Ollama nicht erreichbar (CORS/OLLAMA_ORIGINS?).");
+  }
+  if (!res.ok) {
+    const t = await res.text().catch(() => "");
+    if (res.status === 404 && /model/i.test(t)) throw new KiFehler("modell", `Modell „${model}" fehlt — hole es mit: ollama pull ${model}`);
+    throw new KiFehler("unbekannt", `Ollama-Fehler ${res.status}`);
+  }
+  const json = (await res.json()) as { message?: { content?: string; tool_calls?: { function?: { name?: string; arguments?: unknown } }[] }; prompt_eval_count?: number; eval_count?: number };
+  const text = (json.message?.content || "").trim();
+  const toolCalls = (json.message?.tool_calls || []).map((tc) => ({ name: tc.function?.name || "", args: parseArgs(tc.function?.arguments) })).filter((t) => t.name);
+  if (!text && !toolCalls.length) throw new KiFehler("leer", "Leere Antwort vom Modell.");
+  if (json.prompt_eval_count || json.eval_count) setzeNutzung({ in: json.prompt_eval_count || 0, out: json.eval_count || 0 });
+  return { text, toolCalls };
+}
