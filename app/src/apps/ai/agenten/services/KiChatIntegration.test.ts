@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { KiFehler, kiChat, istRatelimitStatus, istWiederholbar } from "./OllamaService";
+import { KiFehler, kiChat, istRatelimitStatus, istWiederholbar, parseRetryAfter } from "./OllamaService";
 import { dbStore } from "../../../../database/store";
 
 /* Integrations-Test am Choke-Point: kiChat mit gemocktem fetch (Standard-Provider
@@ -109,6 +109,25 @@ describe("kiChat (Integration, gemockter fetch)", () => {
     expect(text).toBe("ok nach retry");
     expect((fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2);
   }, 10000);
+
+  it("parseRetryAfter reads seconds and HTTP-date; undefined when absent", () => {
+    expect(parseRetryAfter(new Response("", { headers: { "retry-after": "2" } }))).toBe(2000);
+    expect(parseRetryAfter(new Response(""))).toBeUndefined();
+    const inEinerSekunde = new Date(Date.now() + 1000).toUTCString();
+    const ms = parseRetryAfter(new Response("", { headers: { "retry-after": inEinerSekunde } }));
+    expect(ms).toBeGreaterThanOrEqual(0);
+    expect(ms).toBeLessThanOrEqual(2000);
+  });
+
+  it("honors Retry-After (0s) on a 429 → fast retry then success", async () => {
+    let n = 0;
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () =>
+      n++ === 0 ? new Response("slow down", { status: 429, headers: { "retry-after": "0" } }) : ollamaAntwort("ok")));
+    const db = dbStore.getSnapshot();
+    const text = await kiChat(db, [{ role: "user", content: "Hi" }]);
+    expect(text).toBe("ok");
+    expect((fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2);
+  });
 
   it("does NOT retry a 401 auth error", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("nope", { status: 401 })));

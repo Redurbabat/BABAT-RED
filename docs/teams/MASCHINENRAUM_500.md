@@ -227,8 +227,15 @@ Fußabdruck in der großen, geteilten Chat-View (1 Import + 1 JSX-Zeile).
 
 **Verifikation Welle 20:** tsc 0 · oxlint 0 Fehler · vitest **567/567** grün (+3; ein Last-Timing-Flake im W13-Nebenläufigkeitstest, isoliert 3/3 stabil).
 
+### Welle 21 — Rate-Limit korrekt: `Retry-After` honorieren ✅
+- [x] 78. `KiFehler` trägt jetzt `retryAfterMs`; `parseRetryAfter(res)` liest den `Retry-After`-Header (Sekunden ODER HTTP-Datum). Alle 9 Rate-Limit-Throws (6 OllamaService + 3 ToolChat) geben ihn mit.
+- [x] 79. `mitRetry` wartet den **vom Server empfohlenen** Retry-After (gekappt auf 15 s, damit der Browser-Tab nicht ewig hängt) statt eines festen Backoffs — so wie professionelle SDKs.
+- [x] 80. Vitest (+2): parseRetryAfter (Sekunden/HTTP-Datum/fehlend), 429 mit Retry-After:0 → schneller Retry+Erfolg.
+
+**Verifikation Welle 21:** tsc 0 · oxlint 0 Fehler · vitest **569/569** grün (+2).
+
 ## Gesamt-Stand
-**20 Wellen**, 77 dokumentierte Verbesserungspunkte, **567 Vitest-Tests** (Start: 465),
+**21 Wellen**, 80 dokumentierte Verbesserungspunkte, **569 Vitest-Tests** (Start: 465),
 alles auf `team/maschinenraum-ai` gepusht, je Welle tsc 0 · oxlint 0 Fehler · vitest grün.
 - **W1–6:** Echtes JSON-Schema-Function-Calling (Kern + agentische Schleife + Lese/Schreib-Tools + kernel-Anbindung + Doku + Validierung).
 - **W7–13:** Alle 17 adversarial-verifizierten Funde aus Audit-Runde 1 (Sicherheit/RED MAX/Loop/Tools/Chat/Robustheit/Nebenläufigkeit).

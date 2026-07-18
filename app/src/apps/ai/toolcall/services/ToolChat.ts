@@ -1,6 +1,6 @@
 import type { DB } from "../../../../database/schema";
 import {
-  kiConfig, KiFehler, mitRetry, istRatelimitStatus,
+  kiConfig, KiFehler, mitRetry, istRatelimitStatus, parseRetryAfter,
   fuerAnthropic, fuerOllama, anthropicHeaders, ollamaHeaders,
   type ChatMessage,
 } from "../../agenten/services/OllamaService";
@@ -69,7 +69,7 @@ async function rohMitTools(
     if (!res.ok) {
       const t = await res.text().catch(() => "");
       if (res.status === 401) throw new KiFehler("auth", "Anthropic-Schlüssel ungültig (401).");
-      if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Claude Rate-Limit/Überlast (${res.status}) — kurz warten.`);
+      if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Claude Rate-Limit/Überlast (${res.status}) — kurz warten.`, parseRetryAfter(res));
       throw new KiFehler("unbekannt", `Claude-Fehler ${res.status}${t ? ": " + t.slice(0, 140) : ""}`);
     }
     const json = (await res.json()) as Parameters<typeof parseAnthropicToolCalls>[0] & { usage?: { input_tokens?: number; output_tokens?: number } };
@@ -95,7 +95,7 @@ async function rohMitTools(
     if (!res.ok) {
       const t = await res.text().catch(() => "");
       if (res.status === 401) throw new KiFehler("auth", "API-Schlüssel ungültig (401).");
-      if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Cloud-KI Rate-Limit/Überlast (${res.status}) — kurz warten.`);
+      if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Cloud-KI Rate-Limit/Überlast (${res.status}) — kurz warten.`, parseRetryAfter(res));
       throw new KiFehler("unbekannt", `Cloud-KI-Fehler ${res.status}${t ? ": " + t.slice(0, 120) : ""}`);
     }
     const json = (await res.json()) as Parameters<typeof parseOpenAiToolCalls>[0] & { usage?: { prompt_tokens?: number; completion_tokens?: number } };
@@ -120,7 +120,7 @@ async function rohMitTools(
   if (!res.ok) {
     const t = await res.text().catch(() => "");
     if (res.status === 404 && /model/i.test(t)) throw new KiFehler("modell", `Modell „${c.model}" fehlt — hole es mit: ollama pull ${c.model}`);
-    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Ollama überlastet (${res.status}) — kurz warten.`);
+    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Ollama überlastet (${res.status}) — kurz warten.`, parseRetryAfter(res));
     throw new KiFehler("unbekannt", `Ollama-Fehler ${res.status}`);
   }
   const json = (await res.json()) as Parameters<typeof parseOllamaToolCalls>[0] & { prompt_eval_count?: number; eval_count?: number };

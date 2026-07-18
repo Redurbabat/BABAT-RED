@@ -11,10 +11,13 @@ import { baueKontext } from "./MemoryService";
 export type KiFehlerArt = "netzwerk" | "auth" | "modell" | "leer" | "ratelimit" | "unbekannt";
 export class KiFehler extends Error {
   readonly art: KiFehlerArt;
-  constructor(art: KiFehlerArt, message: string) {
+  /** Bei art==="ratelimit": vom Server empfohlene Wartezeit (ms, aus Retry-After). */
+  readonly retryAfterMs?: number;
+  constructor(art: KiFehlerArt, message: string, retryAfterMs?: number) {
     super(message);
     this.name = "KiFehler";
     this.art = art;
+    this.retryAfterMs = retryAfterMs;
   }
 }
 
@@ -22,6 +25,16 @@ export class KiFehler extends Error {
  * 429 (Too Many Requests), 503 (Service Unavailable), 529 (Anthropic overloaded). */
 export function istRatelimitStatus(status: number): boolean {
   return status === 429 || status === 503 || status === 529;
+}
+
+/** `Retry-After` (Sekunden ODER HTTP-Datum) → Millisekunden, sonst undefined. */
+export function parseRetryAfter(res: Response): number | undefined {
+  const h = res.headers.get("retry-after");
+  if (!h) return undefined;
+  const sek = Number(h.trim());
+  if (Number.isFinite(sek)) return Math.max(0, sek * 1000);
+  const ts = Date.parse(h);
+  return Number.isFinite(ts) ? Math.max(0, ts - Date.now()) : undefined;
 }
 
 /* ============================================================
@@ -137,7 +150,7 @@ export async function ollamaChatStream(
   if (!res.ok || !res.body) {
     const txt = await res.text().catch(() => "");
     if (res.status === 404 && /model/i.test(txt)) throw new KiFehler("modell", `Modell „${model}" fehlt — hole es mit: ollama pull ${model}`);
-    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Ollama überlastet (${res.status}) — kurz warten.`);
+    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Ollama überlastet (${res.status}) — kurz warten.`, parseRetryAfter(res));
     throw new KiFehler("unbekannt", `Ollama-Fehler ${res.status}`);
   }
   const reader = res.body.getReader();
@@ -193,7 +206,7 @@ export async function ollamaChat(url: string, model: string, messages: ChatMessa
   if (!res.ok) {
     const txt = await res.text().catch(() => "");
     if (res.status === 404 && /model/i.test(txt)) throw new KiFehler("modell", `Modell „${model}" fehlt — hole es mit: ollama pull ${model}`);
-    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Ollama überlastet (${res.status}) — kurz warten.`);
+    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Ollama überlastet (${res.status}) — kurz warten.`, parseRetryAfter(res));
     throw new KiFehler("unbekannt", `Ollama-Fehler ${res.status}`);
   }
   const json = (await res.json()) as { message?: { content?: string }; prompt_eval_count?: number; eval_count?: number };
@@ -226,7 +239,7 @@ export async function openaiChat(url: string, key: string, model: string, messag
   if (!res.ok) {
     const t = await res.text().catch(() => "");
     if (res.status === 401) throw new KiFehler("auth", "API-Schlüssel ungültig (401).");
-    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Cloud-KI Rate-Limit/Überlast (${res.status}) — kurz warten.`);
+    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Cloud-KI Rate-Limit/Überlast (${res.status}) — kurz warten.`, parseRetryAfter(res));
     throw new KiFehler("unbekannt", `Cloud-KI-Fehler ${res.status}${t ? ": " + t.slice(0, 120) : ""}`);
   }
   const json = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
@@ -252,7 +265,7 @@ export async function openaiChatStream(url: string, key: string, model: string, 
   if (!res.ok || !res.body) {
     const t = await res.text().catch(() => "");
     if (res.status === 401) throw new KiFehler("auth", "API-Schlüssel ungültig (401).");
-    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Cloud-KI Rate-Limit/Überlast (${res.status}) — kurz warten.`);
+    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Cloud-KI Rate-Limit/Überlast (${res.status}) — kurz warten.`, parseRetryAfter(res));
     throw new KiFehler("unbekannt", `Cloud-KI-Fehler ${res.status}${t ? ": " + t.slice(0, 120) : ""}`);
   }
   const reader = res.body.getReader();
@@ -345,7 +358,7 @@ export async function anthropicChat(url: string, key: string, model: string, mes
   if (!res.ok) {
     const t = await res.text().catch(() => "");
     if (res.status === 401) throw new KiFehler("auth", "Anthropic-Schlüssel ungültig (401).");
-    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Claude Rate-Limit/Überlast (${res.status}) — kurz warten.`);
+    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Claude Rate-Limit/Überlast (${res.status}) — kurz warten.`, parseRetryAfter(res));
     throw new KiFehler("unbekannt", `Claude-Fehler ${res.status}${t ? ": " + t.slice(0, 140) : ""}`);
   }
   const json = (await res.json()) as { content?: { type?: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } };
@@ -372,7 +385,7 @@ export async function anthropicChatStream(url: string, key: string, model: strin
   if (!res.ok || !res.body) {
     const t = await res.text().catch(() => "");
     if (res.status === 401) throw new KiFehler("auth", "Anthropic-Schlüssel ungültig (401).");
-    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Claude Rate-Limit/Überlast (${res.status}) — kurz warten.`);
+    if (istRatelimitStatus(res.status)) throw new KiFehler("ratelimit", `Claude Rate-Limit/Überlast (${res.status}) — kurz warten.`, parseRetryAfter(res));
     throw new KiFehler("unbekannt", `Claude-Fehler ${res.status}${t ? ": " + t.slice(0, 140) : ""}`);
   }
   const reader = res.body.getReader();
@@ -457,6 +470,8 @@ export function istAbbruch(e: unknown): boolean {
 }
 
 const wartezeit = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Obergrenze für einen honorierten Retry-After — ein Browser-Tab soll nicht ewig warten. */
+const RETRY_AFTER_MAX_MS = 15_000;
 
 /** Wiederholt eine transiente Netzwerk-Anfrage mit Backoff (0.5s/1.5s). Bricht sofort ab,
  * sobald `warGestreamt()` wahr wird — ein Retry darf einen bereits gestarteten Stream
@@ -467,9 +482,13 @@ export async function mitRetry<T>(versuch: () => Promise<T>, warGestreamt: () =>
       return await versuch();
     } catch (e) {
       if (warGestreamt() || i === maxVersuche || !istWiederholbar(e)) throw e;
-      // Rate-Limit/Überlast braucht etwas mehr Luft als ein Netz-Wackler.
-      const rl = e instanceof KiFehler && e.art === "ratelimit";
-      await wartezeit(rl ? (i === 1 ? 1500 : 4000) : (i === 1 ? 500 : 1500));
+      // Rate-Limit/Überlast: den vom Server empfohlenen Retry-After honorieren (gekappt,
+      // damit ein Browser-Tab nicht ewig hängt); sonst etwas mehr Luft als ein Netz-Wackler.
+      const rl = e instanceof KiFehler && e.art === "ratelimit" ? e : null;
+      const wartMs = rl?.retryAfterMs != null
+        ? Math.min(rl.retryAfterMs, RETRY_AFTER_MAX_MS)
+        : rl ? (i === 1 ? 1500 : 4000) : (i === 1 ? 500 : 1500);
+      await wartezeit(wartMs);
     }
   }
   throw new Error("unerreichbar"); // nie erreicht (Schleife wirft oder gibt zurück)
