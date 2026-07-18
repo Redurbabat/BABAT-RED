@@ -14,6 +14,7 @@ import { KartenText } from "./KartenText";
 import { KartenTabelle } from "./KartenTabelle";
 import { KartenGalerie } from "./KartenGalerie";
 import { KartenBoard } from "./KartenBoard";
+import { KartenTippQuiz } from "./KartenTippQuiz";
 import { liesDateiAlsText } from "../../../../utils/portabel";
 
 /* Team-Learning-Integration (500er #188): v1 + v2 zusammengeführt — gleiche
@@ -41,7 +42,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
   const [tagsText, setTagsText] = useState(""); // 500er #193
   const [tagFilter, setTagFilter] = useState(""); // 500er #193
   const [editTags, setEditTags] = useState<{ id: string; text: string } | null>(null);
-  const [ansicht, setAnsicht] = useState<"karten" | "tabelle" | "galerie" | "board">("karten"); // additive Notion-artige Ansichten (Tabelle/Galerie/Board)
+  const [ansicht, setAnsicht] = useState<"karten" | "tabelle" | "galerie" | "board" | "quiz">("karten"); // additive Notion-artige Ansichten (Tabelle/Galerie/Board) + Tipp-Quiz
 
   // Bewusst ohne useMemo: der DB-Store mutiert Arrays in place,
   // Referenz-Abhängigkeiten würden veraltete Werte liefern.
@@ -135,6 +136,8 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
           onClick={() => setAnsicht("galerie")}>🖼 Galerie</button>
         <button className={`wow-chip${ansicht === "board" ? " active" : ""}`} aria-pressed={ansicht === "board"}
           onClick={() => setAnsicht("board")}>📋 Board</button>
+        <button className={`wow-chip${ansicht === "quiz" ? " active" : ""}`} aria-pressed={ansicht === "quiz"}
+          onClick={() => setAnsicht("quiz")}>⌨️ Tipp-Quiz</button>
       </div>
 
       {ansicht === "tabelle" ? (
@@ -143,11 +146,13 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         <KartenGalerie onKarteOeffnen={oeffneImStapel} />
       ) : ansicht === "board" ? (
         <KartenBoard onKarteOeffnen={oeffneImStapel} />
+      ) : ansicht === "quiz" ? (
+        <KartenTippQuiz karten={cards} />
       ) : (
       <>
       {/* 📚 Karten-Bibliothek: fertige Pakete pro Lernbereich importieren */}
       <div style={{ border: "1px solid var(--wow-stroke, #e5e4e7)", borderRadius: 16, padding: 16 }}>
-        <button onClick={() => setBibOffen((v) => !v)}
+        <button onClick={() => setBibOffen((v) => !v)} aria-expanded={bibOffen}
           style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: "none", cursor: "pointer", color: "inherit", padding: 0, textAlign: "left" }}>
           <h3 style={{ margin: 0, flex: 1 }}>📚 Karten-Bibliothek ({bibliothekGesamt()} Karten, {KARTEN_PAKETE.length} Fächer)</h3>
           <span>{bibOffen ? "▲" : "▼"}</span>
@@ -218,12 +223,12 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
       {/* Fach-Filter */}
       {faecherMitKarten.length > 0 && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <button className={`wow-chip${fachFilter === "alle" ? " active" : ""}`}
+          <button className={`wow-chip${fachFilter === "alle" ? " active" : ""}`} aria-pressed={fachFilter === "alle"}
             onClick={() => { setFachFilter("alle"); setIdx(0); setFlipped(false); }}>
             Alle ({db.flashcards.length})
           </button>
           {faecherMitKarten.map((f) => (
-            <button key={f.id} className={`wow-chip${fachFilter === f.id ? " active" : ""}`}
+            <button key={f.id} className={`wow-chip${fachFilter === f.id ? " active" : ""}`} aria-pressed={fachFilter === f.id}
               style={{ borderColor: f.color }}
               onClick={() => { setFachFilter(f.id); setIdx(0); setFlipped(false); }}>
               {f.name} ({db.flashcards.filter((c) => c.fachId === f.id).length})
@@ -237,7 +242,7 @@ export function FlashcardsView({ showToast }: FlashcardsViewProps) {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }} data-e2e="tag-filter">
           <span style={{ fontSize: 12, opacity: 0.7 }}>🏷</span>
           {alleTags.map((t) => (
-            <button key={t} className={`wow-chip${tagFilter === t ? " active" : ""}`}
+            <button key={t} className={`wow-chip${tagFilter === t ? " active" : ""}`} aria-pressed={tagFilter === t}
               onClick={() => { setTagFilter(tagFilter === t ? "" : t); setIdx(0); setFlipped(false); }}>
               #{t}
             </button>

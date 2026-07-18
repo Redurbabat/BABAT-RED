@@ -50,7 +50,9 @@ export function LexisLernpfad({ sprache, onNiveauWaehlen }: LexisLernpfadProps) 
             >
               <span style={{ width: 30, fontWeight: 700, fontSize: 13, color: farbe }}>{stufe.niveau}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ background: "rgba(148,163,184,0.15)", borderRadius: 6, overflow: "hidden", height: 12 }}>
+                <div role="progressbar" aria-valuenow={stufe.prozent} aria-valuemin={0} aria-valuemax={100}
+                  aria-label={leer ? `${stufe.niveau}: noch keine Wörter` : `${stufe.niveau}: ${stufe.gelernt} von ${stufe.anzahl} gelernt (${stufe.prozent} %)`}
+                  style={{ background: "rgba(148,163,184,0.15)", borderRadius: 6, overflow: "hidden", height: 12 }}>
                   <div style={{
                     width: `${stufe.anzahl > 0 ? Math.max(4, stufe.prozent) : 0}%`,
                     height: "100%", background: farbe, transition: "width .3s",

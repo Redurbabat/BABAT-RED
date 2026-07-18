@@ -4,7 +4,7 @@ import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { Markdown } from "../../brain/wissen/components/Markdown";
-import { LEKTIONEN, findeLektion, type Lektion, type LektionBlock } from "./data/lektionen";
+import { findeLektion, type Lektion, type LektionBlock } from "./data/lektionen";
 import {
   lektionFortschritt,
   istErledigt,
@@ -12,6 +12,14 @@ import {
   uebeTutorKarte,
   tutorGesamt,
 } from "./services/TutorService";
+import {
+  alleThemen,
+  filtereLektionen,
+  naechsteEmpfohlene,
+  tutorKennzahlen,
+  lektionStatus,
+  type LektionStatus,
+} from "./services/TutorUebersicht";
 
 /* ============================================================
  * 🎓 RED Tutor — strukturierte Lektionen mit eingebetteten Karten & Quiz.
@@ -20,6 +28,15 @@ import {
  * ============================================================ */
 
 const AKZENT = "#8faab5";
+const GOLD = "#c9a76a";
+const GRUEN = "#3fb950";
+
+const STATUS_LABEL: Record<LektionStatus | "alle", string> = {
+  alle: "Alle",
+  offen: "Offen",
+  angefangen: "Angefangen",
+  fertig: "Fertig",
+};
 
 export function RedTutor({ onNavigate }: {
   showToast: (msg: string) => void;
@@ -54,14 +71,102 @@ export function RedTutor({ onNavigate }: {
   );
 }
 
+function FilterChip({ aktiv, label, onClick, ariaLabel }: {
+  aktiv: boolean; label: string; onClick: () => void; ariaLabel: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={aktiv}
+      aria-label={ariaLabel}
+      className="wow-chip"
+      style={{
+        fontSize: 12,
+        padding: "5px 11px",
+        cursor: "pointer",
+        border: `1px solid ${aktiv ? GOLD : "var(--panel-2)"}`,
+        background: aktiv ? "rgba(201,167,106,0.14)" : undefined,
+        color: aktiv ? GOLD : undefined,
+        fontWeight: aktiv ? 700 : 500,
+      }}
+    >
+      {label}
+    </button>
+  );
+}
+
 function LektionListe({ onOeffne }: { onOeffne: (id: string) => void; onNavigate: (t: TabId) => void }) {
   const [db] = useDB();
+  const [thema, setThema] = useState<string>("alle");
+  const [status, setStatus] = useState<LektionStatus | "alle">("alle");
+
+  const themen = useMemo(() => alleThemen(), []);
+  const kz = useMemo(() => tutorKennzahlen(db), [db]);
+  const empf = useMemo(() => naechsteEmpfohlene(db), [db]);
+  const liste = useMemo(() => filtereLektionen(db, { thema, status }), [db, thema, status]);
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      {LEKTIONEN.map((l) => {
+      {/* Kennzahlen */}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <Kennzahl wert={`${kz.uebungenErledigt}/${kz.uebungenGesamt}`} label="Übungen" farbe={AKZENT} />
+        <Kennzahl wert={String(kz.angefangene)} label="angefangen" farbe={GOLD} />
+        <Kennzahl wert={String(kz.fertige)} label="fertig" farbe={GRUEN} />
+      </div>
+
+      {/* Empfehlung: weiter lernen */}
+      {empf && (
+        <button
+          type="button"
+          onClick={() => onOeffne(empf.id)}
+          aria-label={`Empfohlene Lektion öffnen: ${empf.titel}`}
+          className="wow-card"
+          style={{
+            padding: 14, textAlign: "left", display: "flex", alignItems: "center", gap: 12,
+            cursor: "pointer", border: `1px solid ${GOLD}`, background: "rgba(201,167,106,0.08)",
+          }}
+        >
+          <div style={{ fontSize: 24 }}>{empf.icon}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: GOLD, letterSpacing: 0.3 }}>
+              {lektionStatus(db, empf) === "angefangen" ? "▸ WEITER LERNEN" : "▸ ALS NÄCHSTES"}
+            </div>
+            <div style={{ fontWeight: 700, fontSize: 14.5, marginTop: 1 }}>{empf.titel}</div>
+            <div style={{ fontSize: 11.5, opacity: 0.6 }}>{empf.thema} · ca. {empf.dauer} Min</div>
+          </div>
+          <div style={{ fontSize: 20, opacity: 0.7 }}>→</div>
+        </button>
+      )}
+
+      {/* Filter: Thema */}
+      <div role="group" aria-label="Nach Thema filtern" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <FilterChip aktiv={thema === "alle"} label="Alle Themen" ariaLabel="Alle Themen anzeigen" onClick={() => setThema("alle")} />
+        {themen.map((t) => (
+          <FilterChip key={t} aktiv={thema === t} label={t} ariaLabel={`Thema ${t} filtern`} onClick={() => setThema(t)} />
+        ))}
+      </div>
+
+      {/* Filter: Status */}
+      <div role="group" aria-label="Nach Status filtern" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {(["alle", "offen", "angefangen", "fertig"] as const).map((s) => (
+          <FilterChip key={s} aktiv={status === s} label={STATUS_LABEL[s]} ariaLabel={`Status ${STATUS_LABEL[s]} filtern`} onClick={() => setStatus(s)} />
+        ))}
+      </div>
+
+      {liste.length === 0 ? (
+        <div className="wow-card" style={{ padding: 20, textAlign: "center", opacity: 0.75 }}>
+          <div style={{ fontSize: 26 }}>🔍</div>
+          <div style={{ fontWeight: 700, marginTop: 4 }}>Keine Lektion in diesem Filter</div>
+          <div style={{ fontSize: 12.5, opacity: 0.7, marginTop: 2 }}>Wähle ein anderes Thema oder einen anderen Status.</div>
+          <button type="button" onClick={() => { setThema("alle"); setStatus("alle"); }} style={{ marginTop: 10, fontSize: 12.5 }}>
+            Filter zurücksetzen
+          </button>
+        </div>
+      ) : liste.map((l) => {
         const fp = lektionFortschritt(db, l);
         return (
-          <button key={l.id} onClick={() => onOeffne(l.id)} className="wow-card"
+          <button key={l.id} type="button" onClick={() => onOeffne(l.id)} className="wow-card"
             style={{ padding: 16, textAlign: "left", display: "flex", alignItems: "center", gap: 14, cursor: "pointer", border: "1px solid var(--panel-2)" }}>
             <div style={{ fontSize: 26 }}>{l.icon}</div>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -71,7 +176,7 @@ function LektionListe({ onOeffne }: { onOeffne: (id: string) => void; onNavigate
                 <div style={{ height: "100%", width: `${fp.prozent}%`, background: AKZENT }} />
               </div>
             </div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: fp.fertig ? "#4ade80" : AKZENT }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: fp.fertig ? GRUEN : AKZENT }}>
               {fp.fertig ? "✓ fertig" : `${fp.prozent}%`}
             </div>
           </button>
@@ -80,6 +185,15 @@ function LektionListe({ onOeffne }: { onOeffne: (id: string) => void; onNavigate
       <div style={{ fontSize: 11, opacity: 0.45, textAlign: "center", marginTop: 6 }}>
         Geübte Karten wandern ins echte RED-Recall-System — dort wiederholst du sie langfristig.
       </div>
+    </div>
+  );
+}
+
+function Kennzahl({ wert, label, farbe }: { wert: string; label: string; farbe: string }) {
+  return (
+    <div className="wow-card" style={{ padding: "8px 12px", display: "flex", flexDirection: "column", flex: 1, minWidth: 92 }}>
+      <div style={{ fontSize: 17, fontWeight: 800, color: farbe, lineHeight: 1.1 }}>{wert}</div>
+      <div style={{ fontSize: 11, opacity: 0.6 }}>{label}</div>
     </div>
   );
 }
@@ -98,7 +212,7 @@ function LektionAnsicht({ lektion, onZurueck }: { lektion: Lektion; onZurueck: (
         {lektion.bloecke.map((b) => <BlockView key={b.id} lektion={lektion} block={b} />)}
       </div>
       {fp.fertig && (
-        <div className="wow-card" style={{ padding: 18, marginTop: 16, textAlign: "center", borderColor: "#4ade80" }}>
+        <div className="wow-card" style={{ padding: 18, marginTop: 16, textAlign: "center", borderColor: GRUEN }}>
           <div style={{ fontSize: 30 }}>🎉</div>
           <div style={{ fontWeight: 700, marginTop: 4 }}>Lektion abgeschlossen!</div>
           <div style={{ fontSize: 12.5, opacity: 0.7 }}>Alle Übungen erledigt. Die Karten findest du in RED Recall wieder.</div>
@@ -164,11 +278,11 @@ function QuizBlock({ lektion, block }: { lektion: Lektion; block: Extract<Lektio
           const richtig = wahl !== null && i === block.richtig;
           const falsch = gewaehlt && i !== block.richtig;
           return (
-            <button key={i} onClick={() => waehle(i)} disabled={wahl !== null && wahl === block.richtig}
+            <button key={i} type="button" onClick={() => waehle(i)} disabled={wahl !== null && wahl === block.richtig}
               style={{
                 textAlign: "left", padding: "9px 12px",
-                borderColor: richtig ? "#4ade80" : falsch ? "#f87171" : undefined,
-                background: richtig ? "#4ade8022" : falsch ? "#f8717122" : undefined,
+                borderColor: richtig ? GRUEN : falsch ? "#b5675f" : undefined,
+                background: richtig ? "rgba(63,185,80,0.13)" : falsch ? "rgba(181,103,95,0.13)" : undefined,
               }}>
               {richtig ? "✓ " : falsch ? "✗ " : ""}{o}
             </button>

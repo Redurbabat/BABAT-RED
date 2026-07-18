@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { Konjugation, Thema, PaketWort } from "../services/SprachpaketeService";
 import { ttsVerfuegbar } from "../../lexis/services/AudioService";
 import { baueLueckentext, gelerntSet, themaFortschritt } from "../services/LernwerkzeugService";
+import { themenUebersicht } from "../services/WortschatzAnalyse";
 
 /* ============================================================
  * Verben- und Themen-Panels für Sprach-Pakete (aus RedSprachpakete ausgelagert,
@@ -84,6 +85,16 @@ export function ThemenPanel({ themenFuer, code, sprechen, merk, umschaltenMerk, 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {themenFuer.length === 0 && <div className="wow-card" style={{ padding: 16, opacity: 0.65 }}>Keine Themen für diese Sprache.</div>}
+      {themenFuer.length > 0 && (() => {
+        const u = themenUebersicht(themenFuer, code, gelernt);
+        return (
+          <div className="wow-card" style={{ padding: "8px 12px", display: "flex", flexWrap: "wrap", gap: 12, fontSize: 12, opacity: 0.85 }} data-e2e="themen-uebersicht">
+            <span>🗂 {u.abgeschlossen}/{u.anzahl} Themen fertig</span>
+            <span>✓ {u.gelernteWoerter}/{u.gesamtWoerter} Wörter ({u.prozent}%)</span>
+            {u.schwaechstes && <span style={{ opacity: 0.7 }}>Schwächstes: {u.schwaechstes.titel} ({u.schwaechstes.prozent}%)</span>}
+          </div>
+        );
+      })()}
       {themenFuer.map((t) => {
         const woerter = t.woerter[code] ?? [];
         const auf = offen === t.key;

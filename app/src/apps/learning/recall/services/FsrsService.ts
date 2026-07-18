@@ -53,6 +53,10 @@ export function zuFsrsKarte(karte: Flashcard, heute = new Date()): TsFsrsCard {
   const due = karte.fsrsFaellig ? new Date(karte.fsrsFaellig) : heute;
   const last = new Date(due);
   last.setDate(last.getDate() - Math.max(1, Math.round(karte.fsrsS)));
+  // Guard: das rekonstruierte letzte Review darf nie in der Zukunft liegen —
+  // sonst wirft ts-fsrs beim erneuten Bewerten am selben Tag (negatives delta_t),
+  // weil die Fälligkeit einer noch nicht fälligen Karte bereits in der Zukunft steht.
+  if (last.getTime() > heute.getTime()) last.setTime(heute.getTime());
   return {
     ...leer,
     due,

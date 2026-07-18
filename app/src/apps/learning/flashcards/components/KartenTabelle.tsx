@@ -3,9 +3,11 @@ import { Fragment, useMemo, useState } from "react";
 import type { Flashcard } from "../../../../database/schema";
 import { useDB } from "../../../../hooks/useDB";
 import { fmtDate, iso } from "../../../../utils/date";
-import { ladeCsvHerunter } from "../../../../utils/portabel";
+import { ladeCsvHerunter, ladeHerunter } from "../../../../utils/portabel";
 import type { KartenReifeStatus } from "../services/FlashcardsService";
 import { KARTEN_STATUS_META as STATUS_META, kartenFaellig, kartenStatus, reifeTage } from "../services/FlashcardsService";
+import { deckKennzahlen } from "../services/DeckAnalyse";
+import { MassenTagLeiste } from "./MassenTagLeiste";
 
 /* ============================================================
  * 📋 Karten-Tabelle (Notion-artige Datenbank-Ansicht):
@@ -50,6 +52,7 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
 
   const [fachFilter, setFachFilter] = useState("");
   const [tagFilter, setTagFilter] = useState("");
+  const [reifeFilter, setReifeFilter] = useState<KartenReifeStatus | "">("");
   const [suche, setSuche] = useState("");
   const [sortFeld, setSortFeld] = useState<SortFeld>("faellig");
   const [sortRichtung, setSortRichtung] = useState<SortRichtung>("asc");
@@ -93,6 +96,7 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
     let r = alleZeilen;
     if (fachFilter) r = r.filter((z) => (fachFilter === "__ohne" ? !z.fachId : z.fachId === fachFilter));
     if (tagFilter) r = r.filter((z) => z.tags.includes(tagFilter));
+    if (reifeFilter) r = r.filter((z) => z.status === reifeFilter);
     if (q) r = r.filter((z) => z.front.toLowerCase().includes(q) || z.back.toLowerCase().includes(q));
     const richtung = sortRichtung === "asc" ? 1 : -1;
     const faelligKey = (z: Zeile) => z.faellig || "9999-12-31"; // ungeplante ans Ende
@@ -108,12 +112,14 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
       }
       return v * richtung;
     });
-  }, [alleZeilen, fachFilter, tagFilter, suche, sortFeld, sortRichtung]);
+  }, [alleZeilen, fachFilter, tagFilter, reifeFilter, suche, sortFeld, sortRichtung]);
 
   const faelligAnzahl = useMemo(
     () => gefiltert.filter((z) => z.faellig && z.faellig <= heute).length,
     [gefiltert, heute],
   );
+  // Deck-Gesundheit über ALLE Karten (Leeches = oft geübt, aber instabil).
+  const deckHealth = useMemo(() => deckKennzahlen(db.flashcards), [db.flashcards]);
 
   // Notion „Group by": nach Fach ODER nach Tag (Karte kann in mehreren
   // Tag-Gruppen erscheinen — wie in Notion bei Mehrfach-Auswahl).
@@ -158,8 +164,26 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
     );
   };
 
+  // Anki-TXT-Export (Round-Trip zum Anki-Import): Tab-getrennt front\tback.
+  const exportAnki = () => {
+    const tab = (s: string) => s.replace(/[\t\n]/g, " ");
+    const zeilen = gefiltert.map((z) => `${tab(z.front)}\t${tab(z.back)}`);
+    ladeHerunter("red-lernkarten-anki.txt", `#separator:tab\n#html:false\n${zeilen.join("\n")}\n`, "text/plain");
+  };
+
   const zelleStil: CSSProperties = { padding: "7px 10px", fontSize: 13, verticalAlign: "top" };
   const kopfStil: CSSProperties = { ...zelleStil, cursor: "pointer", fontWeight: 700, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted-c)", userSelect: "none", textAlign: "left" };
+  const ariaSort = (feld: SortFeld): "ascending" | "descending" | "none" =>
+    feld === sortFeld ? (sortRichtung === "asc" ? "ascending" : "descending") : "none";
+  // Barrierefreier, tastaturbedienbarer Sort-Kopf (aria-sort + Enter/Space).
+  const sortKopf = (feld: SortFeld, label: string) => (
+    <th scope="col" aria-sort={ariaSort(feld)} style={kopfStil} tabIndex={0}
+      onClick={() => sortieren(feld)}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortieren(feld); } }}
+      title={`Nach ${label} sortieren`}>
+      {label}{pfeil(feld)}
+    </th>
+  );
   const labelStil: CSSProperties = { fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--muted-c)" };
 
   const fachZelle = (z: Zeile) => (
@@ -259,6 +283,12 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
             {alleTags.map((t) => <option key={t} value={t}>#{t}</option>)}
           </select>
         )}
+        <select value={reifeFilter} onChange={(e) => setReifeFilter(e.target.value as KartenReifeStatus | "")} aria-label="Nach Reife filtern" style={{ width: "auto" }}>
+          <option value="">Alle Reifegrade</option>
+          {(["neu", "lernen", "reif", "gemeistert"] as KartenReifeStatus[]).map((s) => (
+            <option key={s} value={s}>{STATUS_META[s].label}</option>
+          ))}
+        </select>
         <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="🔎 Vorder-/Rückseite durchsuchen" aria-label="Karten durchsuchen" style={{ width: "auto", flex: "1 1 160px", minWidth: 140 }} />
         <div style={{ display: "flex", gap: 4 }} role="group" aria-label="Gruppierung">
           <button className={gruppierung === "keine" ? "" : "ghost"} aria-pressed={gruppierung === "keine"} onClick={() => setGruppierung("keine")} title="Keine Gruppierung">▤ Liste</button>
@@ -268,21 +298,27 @@ export function KartenTabelle({ onKarteOeffnen }: { onKarteOeffnen?: (k: Flashca
         <span style={{ marginLeft: "auto", fontSize: 13, color: "var(--muted-c)" }} role="status">
           {gefiltert.length} Karte{gefiltert.length === 1 ? "" : "n"}
           {faelligAnzahl > 0 && <> · <strong style={{ color: GOLD }}>{faelligAnzahl} fällig</strong></>}
+          {deckHealth.leeches > 0 && <> · <span title="Oft geübt, aber Stabilität bleibt niedrig — gezielt neu formulieren/aufteilen." style={{ color: "#b5675f" }}>🩺 {deckHealth.leeches} Problemkarten</span></>}
+          {deckHealth.ohneTags > 0 && <> · <span style={{ opacity: 0.7 }}>{deckHealth.ohneTags} ohne Tag</span></>}
         </span>
         <button className="ghost" onClick={exportCsv} title="Aktuelle Auswahl als CSV exportieren">⬇ CSV</button>
+        <button className="ghost" onClick={exportAnki} disabled={!gefiltert.length} title="Aktuelle Auswahl als Anki-TXT exportieren (Round-Trip zum Import)" aria-label="Als Anki-TXT exportieren">⬇ Anki</button>
       </div>
+
+      {/* 🏷 Massen-Tagging auf der gefilterten Menge (additiv, Notion „Edit property") */}
+      <MassenTagLeiste karten={gefiltert.map((z) => z.karte)} />
 
       {/* Tabelle */}
       <div className="panel" style={{ padding: 0, overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 640 }}>
           <thead>
             <tr style={{ borderBottom: "1px solid var(--border-c)" }}>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("fach")}>Fach{pfeil("fach")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("front")}>Vorderseite{pfeil("front")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("back")}>Rückseite{pfeil("back")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("tags")}>Tags{pfeil("tags")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("reife")}>Reife{pfeil("reife")}</th>
-              <th scope="col" style={kopfStil} onClick={() => sortieren("faellig")}>Fällig{pfeil("faellig")}</th>
+              {sortKopf("fach", "Fach")}
+              {sortKopf("front", "Vorderseite")}
+              {sortKopf("back", "Rückseite")}
+              {sortKopf("tags", "Tags")}
+              {sortKopf("reife", "Reife")}
+              {sortKopf("faellig", "Fällig")}
             </tr>
           </thead>
           <tbody>

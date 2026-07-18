@@ -5,6 +5,8 @@ import type { LexisWort } from "../../../database/schema";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import { GlowRing } from "../../../components/wow/WowBits";
 import { lexisStats, heutePlan, leseLexis } from "../lexis/services/LexisService";
+import { wochenBericht, naechsteWiederholung } from "./services/sprachreportHelfer";
+import { fmtDate } from "../../../utils/date";
 
 /* ============================================================
  * 📊 RED Sprachreport — Wochenüberblick der LEXIS-Sprache.
@@ -56,6 +58,23 @@ export function RedSprachreport({ onNavigate }: {
     return { schwerste, beste, wocheAktiv, hatWoerter: woerter.length > 0 };
   }, [db]);
 
+  // 7-Tage-Verlauf + Vergleich zur Vorwoche (rein abgeleitet, kein neuer Speicher)
+  const woche = useMemo(() => {
+    const lx = leseLexis(db);
+    return wochenBericht(lx.sprachen[lx.aktiv], new Date());
+  }, [db]);
+  // Nächste ZUKÜNFTIGE Wiederholung (ergänzt „fällig heute" um einen Ausblick)
+  const naechste = useMemo(() => {
+    const lx = leseLexis(db);
+    return naechsteWiederholung(lx.sprachen[lx.aktiv]?.woerter ?? [], new Date());
+  }, [db]);
+  const trendFarbe = woche.richtung === "hoch" ? "#4ade80" : woche.richtung === "runter" ? "#b5675f" : "#8fa5ae";
+  const trendText = woche.richtung === "hoch"
+    ? `↑ +${woche.differenz} ggü. Vorwoche`
+    : woche.richtung === "runter"
+      ? `↓ ${woche.differenz} ggü. Vorwoche`
+      : "→ wie Vorwoche";
+
   const kachel = (icon: string, wert: string | number, label: string, farbe: string) => (
     <div className="wow-card" style={{ padding: 14, textAlign: "center", borderTop: `3px solid ${farbe}` }}>
       <div style={{ fontSize: 22 }}>{icon}</div>
@@ -93,9 +112,57 @@ export function RedSprachreport({ onNavigate }: {
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 700 }}>Heute noch offen: {heuteOffen} Wörter</div>
               <div style={{ fontSize: 12.5, opacity: 0.65 }}>{plan.wdh.length} Wiederholung · {plan.neu.length} neu</div>
+              {naechste && (
+                <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 2 }}>
+                  🔁 Nächste Wiederholung: {fmtDate(naechste.datum)} · {naechste.anzahl} {naechste.anzahl === 1 ? "Wort" : "Wörter"} (in {naechste.inTagen} {naechste.inTagen === 1 ? "Tag" : "Tagen"})
+                </div>
+              )}
             </div>
             <button className="wow-btn" style={{ fontWeight: 600 }} onClick={() => onNavigate("lexis")}>Üben →</button>
           </div>
+        </div>
+
+        {/* 7-Tage-Verlauf + Trend ggü. Vorwoche — rein abgeleitet aus lernVerlauf */}
+        <div className="wow-card" style={{ padding: 16, marginBottom: 14 }} data-e2e="wochenverlauf">
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+            <div style={{ fontWeight: 700 }}>📅 7-Tage-Verlauf</div>
+            {(woche.maxTag > 0 || woche.vorwoche > 0) && (
+              <div style={{ fontSize: 12, fontWeight: 700, color: trendFarbe }}>{trendText}</div>
+            )}
+          </div>
+          {woche.maxTag === 0 && woche.vorwoche === 0 ? (
+            <div style={{ opacity: 0.65, fontSize: 13, marginTop: 8 }}>
+              Noch keine Aktivität in den letzten 2 Wochen — <button className="wow-chip" aria-label="Zu RED Lexis wechseln und üben" onClick={() => onNavigate("lexis")}>jetzt üben →</button>
+            </div>
+          ) : (
+            <>
+              <div style={{ fontSize: 11.5, opacity: 0.6, margin: "4px 0 10px" }}>
+                {woche.aktiveTage}/7 Tagen aktiv{woche.besterTag ? ` · stärkster Tag ${woche.besterTag.kurz} (${woche.besterTag.anzahl})` : ""}
+              </div>
+              <div
+                role="img"
+                aria-label={`7-Tage-Verlauf der Bewertungen: ${woche.tage.map((t) => `${t.kurz} ${t.anzahl}`).join(", ")}`}
+                style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 52 }}
+              >
+                {woche.tage.map((t) => {
+                  const h = woche.maxTag > 0 ? Math.max(3, Math.round((t.anzahl / woche.maxTag) * 40)) : 3;
+                  return (
+                    <div key={t.datum} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+                      <div
+                        title={`${t.kurz}: ${t.anzahl} ${t.anzahl === 1 ? "Bewertung" : "Bewertungen"}`}
+                        style={{
+                          width: "100%", maxWidth: 26, height: h, borderRadius: 4,
+                          background: t.anzahl === 0 ? "var(--panel-2)" : t.istHeute ? "#c9a76a" : AKZENT,
+                          opacity: t.anzahl === 0 ? 0.5 : 1,
+                        }}
+                      />
+                      <div style={{ fontSize: 10, opacity: t.istHeute ? 0.9 : 0.55, fontWeight: t.istHeute ? 700 : 400 }}>{t.kurz}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
 
         {/* 500er #100: Wochen-Rückblick — rein abgeleitet, kein neuer Speicher */}
