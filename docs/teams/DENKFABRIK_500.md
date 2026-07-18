@@ -39,6 +39,12 @@
 | 20 | Vitest für Vault-Export (Frontmatter-Merge, ZIP-Writer) | 167–172 | ✅ |
 | 21 | Metro-Polish: Umsteige-Knoten (Feature + UI + Tests) | 173–177 | ✅ |
 | 22 | Realm-Polish: Erkundungs-Fortschritt (Feature + UI + Tests) | 178–182 | ✅ |
+| 23 | Vitest für Vault-Sync (konfliktsicher, In-Memory-FS-Fake) | 183–187 | ✅ |
+
+### Welle 23 — Details (Posten 183–187)
+Datenintegrität des Ordner-Syncs abgesichert (636 Tests) — mit In-Memory-Fake der File System Access API:
+183. fsUnterstuetzt erkennt die API. 184. erster Sync schreibt alle Dateien. 185. zweiter identischer Sync = alles unverändert.
+186. **FREMDE Obsidian-Dateien werden NIE überschrieben** (Konflikt statt Datenverlust) — Datei bleibt byte-genau. 187. `erasableSyntaxOnly`-konform (keine Parameter-Properties).
 
 ### Welle 22 — Details (Posten 178–182)
 Realm-Feature (632 Tests): 178. `realmFortschritt(db)` — besuchte/gesamt/Prozent der aktuellen Gebäude.
