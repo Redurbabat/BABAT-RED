@@ -1,54 +1,50 @@
-import { useMemo } from "react";
-import type { GymUebung } from "../data/uebungen";
+import { Activity, Orbit } from "lucide-react";
+import type { GymAnimation, GymUebung } from "../data/uebungen";
+import { GymMotionFigure } from "./GymMotionFigure";
 
-type MotionVisual = "push" | "pull" | "squat";
+const CUES: Record<GymAnimation, { phase: string; cue: string }> = {
+  push: { phase: "Drücken", cue: "Kontrolliert absenken und aus stabiler Schulterposition kraftvoll drücken." },
+  pull: { phase: "Ziehen", cue: "Die Schulterblätter führen, die Ellbogen folgen ohne Schwung." },
+  squat: { phase: "Kniebeuge", cue: "Rumpf stabil halten, Knie folgen der Fußlinie und Druck bleibt über dem ganzen Fuß." },
+  hinge: { phase: "Hüftscharnier", cue: "Die Hüfte bewegt sich nach hinten, während Wirbelsäule und Last stabil geführt werden." },
+  press: { phase: "Vertikales Drücken", cue: "Rippen unten halten und die Last über eine kontrollierte Linie nach oben führen." },
+  curl: { phase: "Armbeugung", cue: "Ellbogen fixieren, den Unterarm bewegen und die negative Phase langsam führen." },
+  crunch: { phase: "Rumpfbeugung", cue: "Aus der Bauchspannung arbeiten und Nacken sowie Hüftbeuger ruhig halten." },
+  plank: { phase: "Stabilisation", cue: "Kopf, Brustkorb und Becken bilden eine belastbare Linie bei ruhiger Atmung." },
+  raise: { phase: "Anheben", cue: "Den Bewegungsradius kontrollieren und Gelenke nie mit Schwung verriegeln." },
+  lunges: { phase: "Einbeinige Arbeit", cue: "Becken stabil halten und das vordere Knie sauber über dem Fuß führen." },
+};
 
-const PULL_IDS = ["klimmzug", "rudern_lh", "latzug", "facepull", "kabelrudern", "pullover", "reverse_fly"];
-const SQUAT_IDS = ["kniebeuge", "goblet", "beinpresse", "ausfallschritt", "bulgarian", "sissy_squat", "beincurl", "wadenheben"];
-
-function visualFor(exercise: GymUebung): MotionVisual {
-  if (PULL_IDS.includes(exercise.id) || exercise.muskeln.some((muscle) => /rücken|latissimus/i.test(muscle))) return "pull";
-  if (SQUAT_IDS.includes(exercise.id) || exercise.muskeln.some((muscle) => /quadrizeps|beine|gesäß/i.test(muscle))) return "squat";
+function inferAnimation(exercise: GymUebung): GymAnimation {
+  if (exercise.animationType) return exercise.animationType;
+  if (exercise.muskeln.some((muscle) => /rücken|latissimus|bizeps/i.test(muscle))) return "pull";
+  if (exercise.muskeln.some((muscle) => /quadrizeps|beine|gesäß|waden/i.test(muscle))) return "squat";
+  if (exercise.muskeln.some((muscle) => /core|bauch/i.test(muscle))) return "plank";
   return "push";
 }
 
-const visualAssets: Record<MotionVisual, { start: string; end: string; cue: string }> = {
-  push: {
-    start: "/react/assets/gym/bench-press-bottom.png",
-    end: "/react/assets/gym/bench-press-muscle-focus.png",
-    cue: "Kontrolliert absenken, dann kraftvoll drücken",
-  },
-  pull: {
-    start: "/react/assets/gym/cable-row-start.png",
-    end: "/react/assets/gym/cable-row-muscle-focus.png",
-    cue: "Schulterblätter führen die Zugbewegung",
-  },
-  squat: {
-    start: "/react/assets/gym/barbell-squat-top.png",
-    end: "/react/assets/gym/barbell-squat-muscle-focus.png",
-    cue: "Rumpf stabil, Knie folgen der Fußlinie",
-  },
-};
-
-export function GymExerciseScene({ exercise }: { exercise: GymUebung }) {
-  const visual = useMemo(() => visualFor(exercise), [exercise]);
-  const asset = visualAssets[visual];
+export function GymExerciseScene({ exercise, compact = false }: { exercise: GymUebung; compact?: boolean }) {
+  const animation = inferAnimation(exercise);
+  const cue = CUES[animation];
 
   return (
-    <section className={`gym-motion-atlas gym-motion-${visual}`} aria-label={`RED Motion Visual für ${exercise.name}`}>
-      <div className="gym-motion-frames" aria-hidden="true">
-        <img className="gym-motion-start" src={asset.start} alt="" />
-        <img className="gym-motion-end" src={asset.end} alt="" />
+    <section className={`gym-biomechanics ${compact ? "is-compact" : ""}`} aria-label={`Biomechanik für ${exercise.name}`}>
+      <div className="gym-biomechanics-stage">
+        <GymMotionFigure type={animation} isPlaying={!compact} />
+        <div className="gym-biomechanics-axis" aria-hidden="true"><i /><i /><i /></div>
       </div>
-      <div className="gym-motion-overlay">
-        <span className="gym-scene-live-dot" />
-        <strong>RED Motion</strong>
-        <span>Start</span><i aria-hidden="true" /><span>Ende</span>
+      <div className="gym-biomechanics-data">
+        <p className="red-kicker"><Orbit size={13} /> RED MOTION LAB</p>
+        <h3>{cue.phase}</h3>
+        <p>{cue.cue}</p>
+        <div className="gym-biomechanics-readout">
+          <span><Activity size={13} /> kontrollierter Zyklus</span>
+          <strong>{exercise.level ?? "Technik"}</strong>
+        </div>
+        <div className="gym-biomechanics-muscles">
+          {exercise.muskeln.slice(0, 4).map((muscle) => <span key={muscle}>{muscle}</span>)}
+        </div>
       </div>
-      <div className="gym-motion-muscles">
-        {exercise.muskeln.slice(0, 3).map((muscle) => <span key={muscle}>{muscle}</span>)}
-      </div>
-      <p>{asset.cue}</p>
     </section>
   );
 }
