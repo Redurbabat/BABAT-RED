@@ -13,7 +13,7 @@
 
 ## Fortschritt
 
-**Erledigt: 302 / 500** (43 Wellen, alle committet + gepusht; 1035 Learning-Tests über 75 Dateien grün)
+**Erledigt: 311 / 500** (44 Wellen, alle committet + gepusht; 1130 Learning-Tests über 81 Dateien grün)
 
 > Verifikations-Hinweis: `node_modules` wird per Junction aufs Hauptrepo geteilt
 > (fehlendes `lucide-react` dort nachinstalliert). Voll-Suite hat EINEN
@@ -359,3 +359,11 @@ Konkrete Lücken geschlossen, global verifiziert (tsc 0, oxlint 0, 1035 Tests gr
 - [x] recall — Übungs-Modus: Reifegrad-Filter + Abfrage-Richtung (12 Tests)
 - [x] lexis — Härtefall-Wörter (HaertefallService + Drill) (10 Tests)
 - [x] exam — Wiederholungs-/Skill-Analyse (ExamReview) + UI
+### Welle 44 — Multi-Agent-Workflow 4: 6 konkrete offene Lücken
+Global verifiziert (tsc 0, oxlint 0, 1130 Tests grün, kein neues Neon):
+- [x] schule — Stundenplan-Export CSV + ICS (7 Tests)
+- [x] elektriker — Einheiten-Umrechner + Querschnitt-Normreihe (30 Tests)
+- [x] flashcards — Massen-Tag-Verwaltung (22 Tests)
+- [x] reader — Lese-Tagesziel + Fortschritt (14 Tests)
+- [x] exam — Prüfungsfragen-Export (Markdown + CSV) (8 Tests)
+- [x] schaltsim — Fortschritts-/Prüfungs-Auswertung + Panel
