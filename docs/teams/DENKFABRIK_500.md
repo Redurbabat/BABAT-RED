@@ -38,6 +38,12 @@
 | 19 | Editor-Feature: blanke URLs im Fließtext automatisch verlinken | 163–166 | ✅ |
 | 20 | Vitest für Vault-Export (Frontmatter-Merge, ZIP-Writer) | 167–172 | ✅ |
 | 21 | Metro-Polish: Umsteige-Knoten (Feature + UI + Tests) | 173–177 | ✅ |
+| 22 | Realm-Polish: Erkundungs-Fortschritt (Feature + UI + Tests) | 178–182 | ✅ |
+
+### Welle 22 — Details (Posten 178–182)
+Realm-Feature (632 Tests): 178. `realmFortschritt(db)` — besuchte/gesamt/Prozent der aktuellen Gebäude.
+179. verwaiste Besuch-IDs zählen nicht. 180. Tests dafür. 181. UI: „🧭 X/Y Gebäude erkundet (Z %)" im Realm-Hero.
+182. Funktion verdrahtet (keine tote Funktion).
 
 ### Welle 21 — Details (Posten 173–177)
 Metro-Netz-Feature (630 Tests): 173. `stationLinien(tab)` — welche Linien durch eine Station laufen.

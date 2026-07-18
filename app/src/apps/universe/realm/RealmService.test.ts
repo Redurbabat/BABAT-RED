@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { baueRealm, leseRealmZustand, setzeAvatar, setzeSkin, markiereBesucht, REALM_SKINS } from "./RealmService";
+import { baueRealm, leseRealmZustand, setzeAvatar, setzeSkin, markiereBesucht, realmFortschritt, REALM_SKINS } from "./RealmService";
 import { createDefaultDB, createDefaultRedOs } from "../../../database/schema";
 import type { DB, WissenNotiz } from "../../../database/schema";
 
@@ -66,5 +66,26 @@ describe("Realm-Zustand", () => {
 
   it("bietet vier Skins", () => {
     expect(REALM_SKINS.map((s) => s.id)).toEqual(["city", "cyberpunk", "minimal", "nacht"]);
+  });
+});
+
+describe("realmFortschritt", () => {
+  it("startet bei 0 % und steigt mit besuchten Gebäuden", () => {
+    const d = createDefaultDB();
+    const leer = realmFortschritt(d);
+    expect(leer.gesamt).toBeGreaterThanOrEqual(2); // CEO-Turm + Planetarium immer da
+    expect(leer.besucht).toBe(0);
+    expect(leer.prozent).toBe(0);
+
+    markiereBesucht("ceo:turm")(d);
+    const nach = realmFortschritt(d);
+    expect(nach.besucht).toBe(1);
+    expect(nach.prozent).toBeGreaterThan(0);
+  });
+
+  it("zählt verwaiste Besuch-IDs (nicht existierende Gebäude) nicht mit", () => {
+    const d = createDefaultDB();
+    markiereBesucht("gibtsnicht:xyz")(d);
+    expect(realmFortschritt(d).besucht).toBe(0);
   });
 });

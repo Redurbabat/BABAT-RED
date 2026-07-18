@@ -8,7 +8,7 @@ import { computeHome } from "../../home/home/services/HomeService";
 import { istEingesammelt, sammleEin } from "../../home/missionen/MissionService";
 import type { Mission } from "../../home/missionen/MissionService";
 import {
-  baueRealm, baueSprechblasen, leseRealmZustand, markiereBesucht, REALM_SKINS, setzeAvatar, setzeSkin,
+  baueRealm, baueSprechblasen, leseRealmZustand, markiereBesucht, realmFortschritt, REALM_SKINS, setzeAvatar, setzeSkin,
 } from "./RealmService";
 import type { RealmBewohner, RealmGebaeude, RealmSkin } from "./RealmService";
 
@@ -555,6 +555,15 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
             {" "}{welt.bewohner.length} Bewohner · {offeneQuests.filter((q) => q.erfuellt).length} Quests bereit.
             Laufen: Pfeile/WASD oder tippen — ⏎ betritt das nächste Gebäude.
           </p>
+          {/* 🧭 Erkundungs-Fortschritt (Denkfabrik): wie viel der Welt du schon besucht hast. */}
+          {(() => {
+            const f = realmFortschritt(db);
+            return f.gesamt ? (
+              <p style={{ margin: "6px 0 0", fontSize: 12.5, opacity: 0.72 }} data-e2e="realm-fortschritt">
+                🧭 {f.besucht}/{f.gesamt} Gebäude erkundet ({f.prozent} %)
+              </p>
+            ) : null;
+          })()}
         </div>
       </section>
 
