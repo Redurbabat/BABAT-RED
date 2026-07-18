@@ -110,11 +110,47 @@ export function setzeMix(an: boolean) {
   try { if (an) localStorage.setItem(MIX_KEY, "1"); else localStorage.removeItem(MIX_KEY); } catch { /* Speicher voll */ }
 }
 
+/* Eigene Bereichsfarben im Gemischt-Modus (frei wählbar, überschreiben DOMAIN_MIX).
+ * Auch in localStorage, damit wendeDomaenenMix ohne DB auskommt. */
+const MIX_COLORS_KEY = "redOs.domainMixColors";
+export function leseDomainFarben(): Record<string, string> {
+  try { return JSON.parse(localStorage.getItem(MIX_COLORS_KEY) || "{}") as Record<string, string>; } catch { return {}; }
+}
+export function setzeDomainFarbe(domainId: string, hex: string | null) {
+  try {
+    const m = leseDomainFarben();
+    if (hex) m[domainId] = hex; else delete m[domainId];
+    localStorage.setItem(MIX_COLORS_KEY, JSON.stringify(m));
+  } catch { /* Speicher voll */ }
+}
+
+/** Hex heller/dunkler ziehen (lineare Mischung mit Weiss/Schwarz) — für accent2/accent3
+ * bei frei gewählten Bereichsfarben. */
+function mische(hex: string, ziel: number, f: number): string {
+  const h = hex.replace("#", "");
+  if (h.length !== 6) return hex;
+  const c = [0, 2, 4].map((i) => {
+    const v = parseInt(h.slice(i, i + 2), 16);
+    return Math.round(v + (ziel - v) * f);
+  });
+  return "#" + c.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")).join("");
+}
+/** Palette (accent/accent2/accent3) aus EINER Farbe ableiten. */
+export function ableiten(accent: string): Palette {
+  return { accent, accent2: mische(accent, 0, 0.3), accent3: mische(accent, 255, 0.32) };
+}
+
+/** Effektive Palette einer Domäne im Mix-Modus: eigene Farbe (falls gesetzt) sonst Vorgabe. */
+export function domaenenPalette(domainId: string): Palette {
+  const eigen = leseDomainFarben()[domainId];
+  return eigen ? ableiten(eigen) : (DOMAIN_MIX[domainId] ?? DOMAIN_MIX.home);
+}
+
 /** Setzt ALLE Akzent-Variablen (--accent-c + --wow-accent*) direkt — für den Mix-Modus,
  * der --accent-c bewusst selbst (pro Domäne) steuert statt über den RedLook-Akzent. */
 export function wendeDomaenenMix(domainId: string) {
   if (typeof document === "undefined" || !istMix()) return;
-  const p = DOMAIN_MIX[domainId] ?? DOMAIN_MIX.home;
+  const p = domaenenPalette(domainId);
   const s = document.documentElement.style;
   s.setProperty("--accent-c", p.accent);
   s.setProperty("--wow-accent", p.accent);
