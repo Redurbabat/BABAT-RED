@@ -48,6 +48,17 @@ type Listener = () => void;
  * Der Sender empfängt seine eigene Nachricht nicht — keine Schleife. */
 const tabKanal = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("babat-red-db") : null;
 
+/* Externe Restore-Pfade (Cloud-Backup, Auto-Snapshot) schreiben STORAGE_KEY direkt
+ * am Store vorbei. Dieser Helfer (a) meldet den Restore an andere Tabs, damit sie
+ * frisch laden statt ihn beim nächsten save() still zu überschreiben, und (b) friert
+ * die save()-Schreiber DIESES Tabs bis zum fälligen Reload ein — der In-Memory-State
+ * ist nach einem Restore veraltet und darf localStorage nicht mehr anfassen. */
+let externerRestoreAktiv = false;
+export function meldeExternenRestore(): void {
+  externerRestoreAktiv = true;
+  tabKanal?.postMessage("changed");
+}
+
 class DBStore {
   private state: DB;
   private listeners = new Set<Listener>();
@@ -90,6 +101,7 @@ class DBStore {
   };
 
   save() {
+    if (externerRestoreAktiv) return; // Restore angewendet → alter In-Memory-State darf nicht mehr schreiben
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
       tabKanal?.postMessage("changed");

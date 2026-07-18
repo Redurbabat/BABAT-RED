@@ -67,18 +67,20 @@ export function BatchKartenGenerator({ showToast }: { showToast: (m: string) => 
     }
   };
 
-  const uebernehmen = (i: number) =>
-    setVorschlaege((vs) => {
-      const v = vs[i];
-      if (!v || v.status !== "entwurf") return vs;
-      if (istKartenDuplikat(dbStore.getSnapshot(), v.front)) {
-        showToast("ℹ️ Diese Karte gibt es schon.");
-        return vs.map((x, j) => (j === i ? { ...x, status: "duplikat" } : x));
-      }
-      update(addFlashcard(v.front, v.back, "", ["ki"]));
-      showToast("✓ Karteikarte angelegt.");
-      return vs.map((x, j) => (j === i ? { ...x, status: "uebernommen" } : x));
-    });
+  // Seiteneffekte (update/Toast) bewusst VOR dem setState — Updater müssen pure
+  // bleiben, sonst legt der StrictMode-Doppelaufruf die Karte doppelt an.
+  const uebernehmen = (i: number) => {
+    const v = vorschlaege[i];
+    if (!v || v.status !== "entwurf") return;
+    if (istKartenDuplikat(dbStore.getSnapshot(), v.front)) {
+      showToast("ℹ️ Diese Karte gibt es schon.");
+      setVorschlaege((vs) => vs.map((x, j) => (j === i ? { ...x, status: "duplikat" } : x)));
+      return;
+    }
+    update(addFlashcard(v.front, v.back, "", ["ki"]));
+    showToast("✓ Karteikarte angelegt.");
+    setVorschlaege((vs) => vs.map((x, j) => (j === i ? { ...x, status: "uebernommen" } : x)));
+  };
 
   const verwerfen = (i: number) =>
     setVorschlaege((vs) => vs.map((x, j) => (j === i && x.status === "entwurf" ? { ...x, status: "verworfen" } : x)));

@@ -428,7 +428,7 @@ export function LexisView({ showToast, onNavigate }: LexisViewProps) {
           {thema !== "alle" && woerter.length > 0 && (() => {
             const imThema = woerter.filter((w) => w.thema === thema);
             const fest = imThema.filter((w) => (w.srsWdh ?? 0) >= 3).length;
-            const faellig = imThema.filter((w) => w.srsFaellig && w.srsFaellig <= new Date().toISOString().slice(0, 10)).length;
+            const faellig = imThema.filter((w) => w.srsFaellig && w.srsFaellig <= iso(new Date())).length;
             const mitBsp = imThema.filter((w) => w.bsp).length;
             return (
               <div className="wow-card" style={{ padding: 12, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }} data-e2e="dossier">

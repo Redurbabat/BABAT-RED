@@ -39,12 +39,12 @@ export function TodoTabelle({ showToast }: { showToast: ReturnType<typeof useToa
   const [sortRichtung, setSortRichtung] = useState<"auf" | "ab">("auf");
   const [gruppiert, setGruppiert] = useState(false);
 
-  const kennzahlen = useMemo(() => todoKennzahlen(db.todos), [db.todos]);
+  const kennzahlen = useMemo(() => todoKennzahlen(db.todos), [db]);
 
   const gefiltert = useMemo(() => {
     const f = filtereTodos(db.todos, { prio: prioFilter || undefined, status: statusFilter || undefined, suche });
     return sortiereTodos(f, sortFeld, sortRichtung);
-  }, [db.todos, prioFilter, statusFilter, suche, sortFeld, sortRichtung]);
+  }, [db, prioFilter, statusFilter, suche, sortFeld, sortRichtung]);
 
   const gruppen = useMemo(() => (gruppiert ? gruppiereTodosNachPrio(gefiltert) : null), [gruppiert, gefiltert]);
 

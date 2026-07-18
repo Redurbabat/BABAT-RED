@@ -76,7 +76,9 @@ export function RedSprachpakete({ showToast, onNavigate }: {
     setMerk(merkListe(code));
     setQuiz([]); setQIdx(0); setQGewaehlt(null); setQScore(0); setQAntworten([]);
     setThemaWoerter(null);
-    ladePaket(code).then(setPaket);
+    let aktiv = true; // Stale-Guard: verspätetes Paket einer alten Sprache nicht übernehmen
+    ladePaket(code).then((p) => { if (aktiv) setPaket(p); });
+    return () => { aktiv = false; };
   }, [code]);
 
   const treffer = useMemo(() => {

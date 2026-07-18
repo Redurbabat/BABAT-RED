@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDB } from "../../../../hooks/useDB";
 import type { WissenNotiz, WissenOrdner } from "../../../../database/schema";
 import { fmtDate } from "../../../../utils/date";
@@ -435,6 +435,26 @@ function NotizEditor({ onNavigate,
   const dailyMatch = notiz.titel.match(/^Daily (\d{4})-(\d{2})-(\d{2})$/);
   const rueckLinks = backlinks(alle, notiz.titel).filter((n) => n.id !== notiz.id);
   const [, updateDb] = useDB();
+  // ⌨️ Entprellter Inhalt: pro Tastendruck die GANZE DB zu serialisieren (update →
+  // save → JSON.stringify + localStorage) macht Tippen bei großen Beständen zäh.
+  // Der Text lebt deshalb kurz lokal und wird 800 ms nach dem letzten Tastendruck
+  // (bzw. bei Notiz-Wechsel/Unmount, via Effect-Cleanup) committed.
+  const [entwurfInhalt, setEntwurfInhalt] = useState<string | null>(null);
+  const commitRef = useRef<{ t: ReturnType<typeof setTimeout> | null; flush: (() => void) | null }>({ t: null, flush: null });
+  const planeInhaltCommit = (v: string) => {
+    setEntwurfInhalt(v);
+    const c = commitRef.current;
+    if (c.t) clearTimeout(c.t);
+    c.flush = () => { c.flush = null; onUpdate({ inhalt: v }); setEntwurfInhalt(null); };
+    c.t = setTimeout(() => { c.t = null; c.flush?.(); }, 800);
+  };
+  useEffect(() => () => {
+    // Cleanup läuft bei Notiz-Wechsel/Unmount mit dem ALTEN flush-Closure —
+    // der offene Entwurf landet garantiert noch in der richtigen Notiz.
+    const c = commitRef.current;
+    if (c.t) { clearTimeout(c.t); c.t = null; }
+    c.flush?.();
+  }, [notiz.id]);
   // 500er #221: Vollbild-Lesemodus
   const [lesemodus, setLesemodus] = useState(false);
 
@@ -511,15 +531,10 @@ function NotizEditor({ onNavigate,
         )}
         {/* 500er #219: einzelne Notiz als .md herunterladen */}
         <button onClick={() => { exportiereNotizMd(notiz); showToast("⬇️ Notiz als .md exportiert."); }}
-          aria-label="Als Markdown exportieren" title="Diese Notiz als .md-Datei herunterladen">⬇️ .md</button>
+          aria-label="Als Markdown exportieren" title="Diese Notiz als .md-Datei herunterladen" data-e2e="notiz-md-export">⬇️ .md</button>
         <button onClick={() => setBearbeiten(!bearbeiten)} style={bearbeiten ? { background: "var(--accent-c)", color: "#fff" } : undefined}>
           {bearbeiten ? "✓ Fertig" : "✏️ Bearbeiten"}
         </button>
-        {/* 500er #219: einzelne Notiz als .md mit Frontmatter */}
-        {!notiz.vorlage && (
-          <button onClick={() => { exportiereNotizMd(notiz); showToast("⬇️ Notiz als .md exportiert."); }}
-            aria-label="Als Markdown exportieren" title="Als .md mit Frontmatter exportieren" data-e2e="notiz-md-export">⬇️</button>
-        )}
         <button onClick={onArchiv} aria-label="Löschen" title="Löschen">{notiz.ordner === "archive" ? "🗑️" : "🗄️"}</button>
       </div>
 
@@ -551,16 +566,17 @@ function NotizEditor({ onNavigate,
           </div>
           {/* 500er #203: Textarea mit [[Wikilink]]-Autocomplete (nach Vernetzungsrang) */}
           <NotizTextarea
-            value={notiz.inhalt}
-            onChange={(v) => onUpdate({ inhalt: v })}
+            value={entwurfInhalt ?? notiz.inhalt}
+            onChange={planeInhaltCommit}
             titelVorschlaege={titelVorschlaege.filter((t) => t !== notiz.titel)}
             placeholder={"Markdown… \n[[Wikilink]] verbindet Notizen, #tag markiert Themen, - [ ] ist eine Aufgabe."}
             style={{ width: "100%", minHeight: 340, resize: "vertical", fontFamily: "ui-monospace, monospace", fontSize: 13, lineHeight: 1.6 }}
           />
           {/* neu #9: Live-Wortzähler im Bearbeiten-Modus */}
           {(() => {
-            const worte = (notiz.inhalt.match(/\S+/g) ?? []).length;
-            const zeichen = notiz.inhalt.length;
+            const live = entwurfInhalt ?? notiz.inhalt;
+            const worte = (live.match(/\S+/g) ?? []).length;
+            const zeichen = live.length;
             return (
               <div data-e2e="live-zaehler" style={{ fontSize: 11, color: "var(--muted-c)", textAlign: "right", marginTop: 4 }}>
                 {worte} Wörter · {zeichen} Zeichen · Tab rückt ein · ⌨️ [[ + ` paaren automatisch

@@ -5,6 +5,7 @@ import { mitVerifizierung, verifiziere, type VerifyErgebnis } from "../../trust/
 import { verbucheToolVerlauf } from "./ToolCallSettings";
 import { WERKZEUG_BY_NAME, type RedToolCall } from "./ToolSchema";
 import { validiereArgs, normalisiereZahl } from "./ToolValidation";
+import { hatFreigabe } from "../../../../core/kernel";
 // Fremd-Domänen NUR lesend importiert (ihre Mutatoren aufrufen — Muster wie
 // LoopWerkzeugeService; wir editieren diese Dateien nicht):
 import { neueNotiz, sucheNotizen, leseRedOs } from "../../../brain/wissen/services/WissenService";
@@ -220,6 +221,9 @@ export function fuehreLeseWerkzeug(db: DB, call: RedToolCall): string {
     return `🔍 ${treffer.length} Treffer zu „${q}":\n` + treffer.map((n) => `- ${n.titel}`).join("\n");
   }
   if (call.name === "finanz_lesen") {
+    // 🛡 Consent-Matrix: gleiche Freigabe wie der CoreSnapshot-Pfad — das Werkzeug
+    // darf die Matrix nicht umgehen (Einstellungen → Freigaben → ki.finanzen).
+    if (!hatFreigabe(db, "ki.finanzen")) return "💰 Finanz-Zugriff ist nicht freigegeben (Einstellungen → Freigaben).";
     const monat = /^\d{4}-\d{2}$/.test(str(call.args.monat)) ? str(call.args.monat) : iso(new Date()).slice(0, 7);
     const b = monatsBericht(db.finanzen?.eintraege ?? [], monat);
     const top = b.topKategorien.slice(0, 3).map((k) => `${k.kat} CHF ${k.summe.toFixed(0)}`).join(", ");

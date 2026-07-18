@@ -3,6 +3,7 @@ import type { RedAgent } from "../data/agents";
 import { CHARTA_KURZ, DOKTRIN } from "../data/doktrin";
 import { persoenlichkeitPrompt } from "./PersoenlichkeitService";
 import { baueKontext } from "./MemoryService";
+import { leseConsent } from "../../../documents/datenschutz/services/ConsentService";
 
 /** Fehler-Taxonomie am kiChat-Choke-Point: bisher waren alle Fehler generische `Error`s,
  * erkennbar nur am (deutschen) Nachrichtentext — brüchig, sobald Texte sich ändern oder
@@ -501,6 +502,11 @@ export async function mitRetry<T>(versuch: () => Promise<T>, warGestreamt: () =>
  * 2× mit Backoff wiederholt — ein einzelner Wackler killt nicht den ganzen Aufruf. */
 export function kiChat(db: DB, messages: ChatMessage[], onToken?: (bisher: string) => void, signal?: AbortSignal): Promise<string> {
   const c = kiConfig(db);
+  // 🛡 Datenschutz-Master-Schalter (aiExtern): "Ist er aus, verlässt gar nichts das
+  // Gerät für eine externe KI" (Datenschutz-Center). Lokales Ollama bleibt erlaubt.
+  if (c.provider !== "ollama" && !leseConsent(db).aiExtern) {
+    return Promise.reject(new KiFehler("auth", "Externe KI ist im Datenschutz-Center deaktiviert (Master-Schalter aiExtern). Lokale KI (Ollama) bleibt möglich."));
+  }
   const start = Date.now();
   const inText = messages.map((m) => m.content).join(" ");
   // Per-Aufruf-Usage-Slot (kein Modul-Global) — race-frei bei nebenläufigen Aufrufen.
@@ -682,6 +688,11 @@ function parseArgs(roh: unknown): Record<string, unknown> {
 
 export function kiChatMitTools(db: DB, messages: ChatMessage[], tools: unknown[], signal?: AbortSignal): Promise<ToolAntwort> {
   const c = kiConfig(db);
+  // 🛡 Datenschutz-Master-Schalter (aiExtern): "Ist er aus, verlässt gar nichts das
+  // Gerät für eine externe KI" (Datenschutz-Center). Lokales Ollama bleibt erlaubt.
+  if (c.provider !== "ollama" && !leseConsent(db).aiExtern) {
+    return Promise.reject(new KiFehler("auth", "Externe KI ist im Datenschutz-Center deaktiviert (Master-Schalter aiExtern). Lokale KI (Ollama) bleibt möglich."));
+  }
   const start = Date.now();
   const inText = messages.map((m) => m.content).join(" ");
   const usage: { wert: { in: number; out: number } | null } = { wert: null };

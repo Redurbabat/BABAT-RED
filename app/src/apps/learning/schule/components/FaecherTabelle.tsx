@@ -36,7 +36,7 @@ export function FaecherTabelle() {
       else v = fachSchnitt(a) - fachSchnitt(b);
       return v * faktor;
     });
-  }, [db.faecher, feld, richtung]);
+  }, [db, feld, richtung]);
 
   const sortieren = (f: Feld) => {
     if (f === feld) setRichtung((r) => (r === "auf" ? "ab" : "auf"));

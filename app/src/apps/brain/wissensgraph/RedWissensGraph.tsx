@@ -105,6 +105,11 @@ export function RedWissensGraph({ showToast, onNavigate }: {
   const pauseRef = useRef(false);
   pauseRef.current = pausiert;
   const steuerRef = useRef<{ zentrieren: () => void; fliegeZu: (id: string) => void; zoomen: (faktor: number) => void } | null>(null);
+  // 🎥 Kamera überlebt Engine-Neustarts: jedes db-Update gibt knoten/kanten neue
+  // Identität → der Engine-Effekt startet neu und riss die Kamera auf die
+  // Start-Position zurück. Muster avRef aus RED Realm; bei Stil-Wechsel bewusst
+  // frische Start-Kamera (DNA/Zeitachse haben eigene Blickwinkel).
+  const kameraRef = useRef<{ stil: string; yaw: number; pitch: number; zoom: number; blick: { x: number; y: number; z: number } } | null>(null);
   // 500er #227: Fokus-Historie — "" = Übersicht (kein Fokus), sonst Knoten-Id
   const historieRef = useRef<string[]>([]);
   const zurueckFlugRef = useRef(false);
@@ -757,7 +762,8 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     // DNA/Zeitachse liest man von der Seite → frontale Start-Kamera
     const seitlich = stil === "dna" || stil === "zeitachse";
     const yaw0 = seitlich ? 0.02 : 0.6, pitch0 = seitlich ? -0.1 : -0.28;
-    let yaw = yaw0, pitch = pitch0, zoom = 1;
+    const kameraMerk = kameraRef.current && kameraRef.current.stil === stil ? kameraRef.current : null;
+    let yaw = kameraMerk?.yaw ?? yaw0, pitch = kameraMerk?.pitch ?? pitch0, zoom = kameraMerk?.zoom ?? 1;
     // Sim-Zeit: friert bei ⏸ ein (Kamera/Hover laufen weiter)
     let simT = 0, letztesT = 0;
     // #244 FPS-Wächter: gleitende Bildrate + Drossel-Faktor (1 = volle Dichte,
@@ -795,9 +801,9 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     let mausX = -1, mausY = -1;
     // 🎯 Fokus-Flug: Kamera gleitet zu einem Knoten (Look-at + Zoom)
     let fokus: UniKnoten | null = null;
-    let blick = { x: 0, y: 0, z: 0 };
-    let blickZiel = { x: 0, y: 0, z: 0 };
-    let zoomZiel = 1;
+    let blick = kameraMerk ? { ...kameraMerk.blick } : { x: 0, y: 0, z: 0 };
+    let blickZiel = kameraMerk ? { ...kameraMerk.blick } : { x: 0, y: 0, z: 0 };
+    let zoomZiel = kameraMerk?.zoom ?? 1;
 
     // ⏳ Zeitreise: Notizen mit Datum jenseits des Cutoffs verschwinden
     const zeitMs = new Map(knoten.filter((k) => k.zeit).map((k) => [k.id, Date.parse(k.zeit!)]));
@@ -1616,6 +1622,7 @@ export function RedWissensGraph({ showToast, onNavigate }: {
     canvas.addEventListener("click", onClick);
 
     return () => {
+      kameraRef.current = { stil, yaw, pitch, zoom, blick: { ...blick } }; // Kamera für den Neustart merken
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("dblclick", onDblClick);

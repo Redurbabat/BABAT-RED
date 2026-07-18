@@ -55,6 +55,10 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
   const reduceMotion = useReducedMotion();
 
   const commands = useMemo<Command[]>(() => {
+    // Perf: Die Palette ist permanent gemountet — der globale Suchindex (alle
+    // Notizen/Karten/Lexis-Wörter via sucheInhalte) wird nur gebaut, wenn sie
+    // wirklich offen ist. Geschlossen kostete vorher JEDES db-Update den Voll-Scan.
+    if (!open) return [];
     // 500er #27: zuletzt besuchte Tabs zuerst
     const meta = alleTabsMitMeta();
     const zuletztCommands: Command[] = leseZuletztTabs().slice(0, 4).flatMap((tab) => {
@@ -145,7 +149,7 @@ export function RedOsCommandPalette({ open, onClose, onNavigate, onSpaceChange }
 
     // 500er #27: Zuletzt-Besuchtes ganz nach vorn
     return [...zuletztCommands, ...spaceCommands, ...navCommands, ...actionCommands, ...inhaltCommands];
-  }, [db, update, onNavigate, onSpaceChange]);
+  }, [open, db, update, onNavigate, onSpaceChange]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();

@@ -82,6 +82,7 @@ export function PruefungAktiv({ fragen, typ, sekProFrage, onFertig, onAbbruch }:
       } else {
         setCurrent((c) => c + 1);
         setGewaehlt(null);
+        setRestSek(sekProFrage ?? 0); // sofort zurücksetzen — sonst wertet der Ablauf-Effect die neue Frage als abgelaufen
       }
     }, 1200);
   };
@@ -90,19 +91,18 @@ export function PruefungAktiv({ fragen, typ, sekProFrage, onFertig, onAbbruch }:
     if (!sekProFrage || fertig || gewaehlt !== null) return;
     setRestSek(sekProFrage);
     const timer = setInterval(() => {
-      setRestSek((s) => {
-        if (s <= 1) {
-          clearInterval(timer);
-          antworten(-1);
-          return 0;
-        }
-        return s - 1;
-      });
+      setRestSek((s) => (s <= 1 ? 0 : s - 1)); // Updater bleibt pure (StrictMode-fest)
     }, 1000);
     return () => clearInterval(timer);
     // Neustart nur pro Frage / nach Antwort — antworten() ist stabil genug dafür.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, gewaehlt, fertig, sekProFrage]);
+
+  // Zeit abgelaufen → AUSSERHALB des Updaters antworten (Seiteneffekte gehören nicht hinein).
+  useEffect(() => {
+    if (sekProFrage && restSek === 0 && !fertig && gewaehlt === null) antworten(-1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restSek, sekProFrage, fertig, gewaehlt]);
 
   if (fertig) {
     const pct = Math.round((richtig / fragen.length) * 100);

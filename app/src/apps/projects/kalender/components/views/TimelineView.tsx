@@ -121,7 +121,7 @@ export function TimelineView({ db, events, today, from, to, onEventClick }: Time
     const weitere = byCat.get(WEITERE_ID);
     if (weitere && weitere.length) result.push(packLane(WEITERE_ID, "Verbunden", "#8fa5ae", weitere, from, totalDays));
     return result;
-  }, [db.kategorien, events, from, totalDays]);
+  }, [db, events, from, totalDays]);
 
   const total = lanes.reduce((sum, lane) => sum + lane.placed.length, 0);
 

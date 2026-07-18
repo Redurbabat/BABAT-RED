@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDB } from "../../../hooks/useDB";
 import type { TabId } from "../../../app/redOsSpaces";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
@@ -25,6 +25,17 @@ export function RedAudioNotiz({ showToast, onNavigate }: {
   const [quelle, setQuelle] = useState("");
   const recRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+
+  // Unmount-Wächter: laufende Aufnahme stoppen, sonst bleibt das Mikrofon heiß.
+  useEffect(() => () => {
+    const r = recRef.current;
+    if (r && r.state !== "inactive") {
+      r.ondataavailable = null;
+      r.onstop = null; // kein verarbeite()/setState nach Unmount
+      r.stream.getTracks().forEach((t) => t.stop());
+      try { r.stop(); } catch { /* schon gestoppt */ }
+    }
+  }, []);
   const verbunden = !!sidecarConfig(db, "whisper").url;
   // 🌍 500er #413: Sprachwahl (auto/ku/de/tr), geräte-lokal gemerkt.
   const [sprache, setSprache] = useState(() => localStorage.getItem("redOs.whisperSprache") ?? "auto");

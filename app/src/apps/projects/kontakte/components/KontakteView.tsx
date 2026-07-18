@@ -95,7 +95,7 @@ export function KontakteView({ showToast }: KontakteViewProps) {
       {ansicht === "datenbank" && kontaktSammlung ? (
         <SammlungAnsicht sammlung={kontaktSammlung} showToast={showToast} />
       ) : ansicht === "tabelle" ? (
-        <KontakteTabelle kontakte={db.kontakte} onDelete={(k) => handleDelete(k.id)} />
+        <KontakteTabelle kontakte={[...db.kontakte]} /* frische Identität: Store mutiert in place */ onDelete={(k) => handleDelete(k.id)} />
       ) : (
         <>
           {db.kontakte.length > 0 && (

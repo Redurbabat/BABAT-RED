@@ -1,5 +1,5 @@
 import type { DB } from "../database/schema";
-import { STORAGE_KEY } from "../database/store";
+import { STORAGE_KEY, meldeExternenRestore } from "../database/store";
 
 /* ============================================================
  * 🛟 Auto-Backup nach IndexedDB (PDF-Review: bester Punkt —
@@ -108,6 +108,7 @@ export async function stelleSnapshotWiederHer(datum: string): Promise<boolean> {
     db.close();
     JSON.parse(snap.daten) as DB; // Validierung: muss parsebar sein
     localStorage.setItem(STORAGE_KEY, snap.daten);
+    meldeExternenRestore(); // andere Tabs laden frisch; dieser Tab schreibt bis zum Reload nicht mehr
     return true;
   } catch {
     return false;

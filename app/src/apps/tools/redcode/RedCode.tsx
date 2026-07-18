@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFocusTrap } from "../../../hooks/useFocusTrap";
 import { AuroraBackground } from "../../../components/wow/AuroraBackground";
 import {
@@ -196,9 +196,12 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
     showToast("🧪 Testdatei erstellt: " + ziel);
   };
 
+  const oeffneAnfrageRef = useRef<string | null>(null);
+
   const oeffneDatei = async (pfad: string) => {
     if (!handle) return;
     if (dirty && !confirmVerwerfen()) return;
+    oeffneAnfrageRef.current = pfad; // Sequenz-Guard: nur der zuletzt geklickte Read gewinnt
     setAktivPfad(pfad);
     // 🕘 500er #405: in „Zuletzt geöffnet" einreihen
     setZuletzt((alt) => {
@@ -220,9 +223,11 @@ export function RedCode({ showToast, onNavigate }: { showToast: (m: string) => v
     setInhaltBinaer(false);
     try {
       const text = await leseDatei(handle, pfad);
+      if (oeffneAnfrageRef.current !== pfad) return; // veralteter Read — sonst landet fremder Inhalt im Editor
       setOriginal(text);
       setEntwurf(text);
     } catch (e) {
+      if (oeffneAnfrageRef.current !== pfad) return;
       setOriginal("");
       setEntwurf("");
       showToast(e instanceof Error ? e.message : "Datei konnte nicht gelesen werden.");

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { glaettung, hash } from "../../../utils/canvas";
+import { iso } from "../../../utils/date";
 import { useReducedMotion } from "motion/react";
 import { useDB } from "../../../hooks/useDB";
 import type { useToast } from "../../../hooks/useToast";
@@ -536,7 +537,7 @@ export function RedRealm({ showToast, onNavigate }: RedRealmProps) {
 
   /* ---------- CEO-Daten (für den Turm) ---------- */
   const home = offen?.id === "ceo:turm" ? computeHome(db) : null;
-  const heute = new Date().toISOString().slice(0, 10);
+  const heute = iso(new Date());
   const offeneQuests = welt.quests.filter((q) => !istEingesammelt(db, heute, q.id));
 
   const questEinsammeln = (m: Mission) => {

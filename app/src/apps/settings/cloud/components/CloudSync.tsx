@@ -91,8 +91,8 @@ export function CloudSync({ showToast }: { showToast: (msg: string) => void }) {
         if (Number.isFinite(cloudMs) && cloudMs > angewendetMs()) {
           showToast("☁️ Neuerer Cloud-Stand gefunden — wird geladen (Sicherheits-Schnappschuss angelegt)…");
           await sichereSnapshotJetzt(`vor-cloud-${new Date().toISOString().slice(0, 16)}`);
-          markiereAngewendet(cloudRow.updated_at);
-          restoreDb(r.dbJson);
+          restoreDb(r.dbJson); // friert save() bis zum Reload ein (meldeExternenRestore)
+          markiereAngewendet(cloudRow.updated_at); // erst NACH erfolgreichem Restore markieren
           setTimeout(() => window.location.reload(), 1200); // Toast kurz sichtbar lassen
           return;
         }

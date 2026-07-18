@@ -23,13 +23,27 @@ try{
 let _sbUser=null;
 let _gateMode="login"; // "login" | "register"
 
+/* Der Gate-Button ist zweiteilig (<span>Text</span><span>→</span>, flex space-between).
+ * textContent würde die Struktur zerstören (Pfeil weg, Layout kippt) — deshalb
+ * schreibt dieser Helfer nur den Text-Span und stellt den Pfeil notfalls wieder her. */
+function setGateBtnText(text){
+  const b=document.getElementById("gateBtn"); if(!b) return;
+  const s=b.querySelector("span");
+  if(s){ s.textContent=text; }
+  else {
+    b.textContent="";
+    const t1=document.createElement("span"); t1.textContent=text;
+    const p1=document.createElement("span"); p1.setAttribute("aria-hidden","true"); p1.textContent="→";
+    b.append(t1,p1);
+  }
+}
 function gateLang(l){
   DB.settings.lang=l; save(); applyLang(); renderGateLangBtns();
   // Update login screen text
   const isReg=_gateMode==="register";
   document.getElementById("gateTitle").textContent=isReg?t("registrieren"):t("willkommen");
   document.getElementById("gateHint").textContent=l==="ku"?(isReg?"Hesabê xwe çêke":"Têkeve bo domandina xwe"):l==="en"?(isReg?"Create your account":"Sign in to continue"):(isReg?"Erstelle dein kostenloses Konto":"Melde dich an um fortzufahren");
-  document.getElementById("gateBtn").textContent=isReg?t("registrieren"):t("anmelden");
+  setGateBtnText(isReg?t("registrieren"):t("anmelden"));
   document.getElementById("gateToggleBtn").textContent=isReg?(l==="ku"?"Hesabê te heye? Têkeve":l==="en"?"Already have an account? Sign In":"Schon ein Konto? Anmelden"):t("kein_konto");
   // Email/Password labels
   const labels=document.querySelectorAll("#gate label");
@@ -45,7 +59,7 @@ function toggleGateMode(){
   document.getElementById("gateHint").textContent=isReg?"Erstelle dein kostenloses Konto":"Melde dich an um fortzufahren";
   document.getElementById("sbPassConfirmField").classList.toggle("hidden",!isReg);
   document.getElementById("sbNameField").classList.toggle("hidden",!isReg);
-  document.getElementById("gateBtn").textContent=isReg?"Registrieren":"Anmelden";
+  setGateBtnText(isReg?"Registrieren":"Anmelden");
   document.getElementById("gateToggleBtn").textContent=isReg?"Schon ein Konto? Anmelden":"Noch kein Konto? Registrieren";
   document.getElementById("gateErr").textContent="";
 }
@@ -81,9 +95,9 @@ async function gateSubmit(){
   const btn=document.getElementById("gateBtn");
   const email=(document.getElementById("sbEmail")?.value||"").trim();
   const pass=document.getElementById("sbPass")?.value||"";
-  const resetBtn=()=>{btn.textContent=_gateMode==="login"?"Anmelden":"Registrieren";btn.disabled=false;};
+  const resetBtn=()=>{setGateBtnText(_gateMode==="login"?"Anmelden":"Registrieren");btn.disabled=false;};
   err.style.color="var(--danger)"; err.textContent="";
-  btn.textContent="⏳ Bitte warten…"; btn.disabled=true;
+  setGateBtnText("⏳ Bitte warten…"); btn.disabled=true;
   if(!email||!pass){err.textContent=errMsg("email_required");resetBtn();return;}
   try{
     if(_gateMode==="register"){

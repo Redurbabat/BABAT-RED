@@ -38,11 +38,11 @@ export function PruefungenBoard({ showToast }: { showToast: ReturnType<typeof us
 
   const fachName = (id: string) => db.faecher.find((f) => f.id === id)?.name || "— Kein Fach";
 
-  const board = useMemo(() => pruefungenBoard(db.pruefungen, heute), [db.pruefungen, heute]);
-  const naechste = useMemo(() => naechstePruefung(db.pruefungen, heute), [db.pruefungen, heute]);
-  const last = useMemo(() => wochenlast(db.pruefungen, heute, 4), [db.pruefungen, heute]);
+  const board = useMemo(() => pruefungenBoard(db.pruefungen, heute), [db, heute]);
+  const naechste = useMemo(() => naechstePruefung(db.pruefungen, heute), [db, heute]);
+  const last = useMemo(() => wochenlast(db.pruefungen, heute, 4), [db, heute]);
   const maxLast = Math.max(1, ...last.map((w) => w.anzahl));
-  const kommend = useMemo(() => db.pruefungen.filter((p) => p.date >= heute).sort((a, b) => a.date.localeCompare(b.date)), [db.pruefungen, heute]);
+  const kommend = useMemo(() => db.pruefungen.filter((p) => p.date >= heute).sort((a, b) => a.date.localeCompare(b.date)), [db, heute]);
 
   function handleAdd() {
     if (!date) { showToast("Bitte Datum wählen."); return; }

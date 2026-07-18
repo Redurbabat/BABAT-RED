@@ -606,7 +606,13 @@ function AgentChat({ agent, onZurueck, onWechsel, showToast, onNavigate }: { age
           agentWerkzeuge,
           systemKontext,
         );
-        if (ergebnis.fehler) throw new Error(ergebnis.fehler);
+        if (ergebnis.fehler) {
+          // ⏹ Stopp im Werkzeug-Modus: der Runner fängt den AbortError intern ab und gibt ihn
+          // nur als fehler-Text zurück — hier wieder als echten Abbruch werfen, damit unten
+          // der ⏹-Pfad greift (statt Fehler-Banner mit Retry; 500er #392).
+          if (controller.signal.aborted) throw new DOMException("Abgebrochen", "AbortError");
+          throw new Error(ergebnis.fehler);
+        }
         setOffline(false);
         const leseText = ergebnis.leseErgebnisse
           .map((eintrag) => `${eintrag.name}:\n${eintrag.ergebnis}`)

@@ -26,9 +26,9 @@
     }
   ],
   "shortcuts": [
-    {"name":"📚 Hausaufgabe","url":"/?ws=schule&tab=hausaufgaben","description":"Hausaufgabe hinzufügen"},
-    {"name":"🌍 Sprachen","url":"/?ws=lernen&tab=sprachen","description":"Deutsch lernen"},
-    {"name":"📅 Kalender","url":"/?ws=privat&tab=kalender","description":"Termine anzeigen"},
-    {"name":"✏️ Prüfung","url":"/?ws=schule&tab=pruefungen","description":"Prüfung eintragen"}
+    {"name":"📚 Hausaufgabe","url":"/react/#learning/schule","description":"Hausaufgabe hinzufügen"},
+    {"name":"🌍 Sprachen","url":"/react/#learning/lexis","description":"Sprachen lernen"},
+    {"name":"📅 Kalender","url":"/react/#projects/kalender","description":"Termine anzeigen"},
+    {"name":"✏️ Prüfung","url":"/react/#learning/exam","description":"Prüfung üben"}
   ]
 }

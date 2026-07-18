@@ -86,7 +86,7 @@ export function LernEinstellungen({ showToast }: { showToast: (m: string) => voi
         {/* 7-Tage-Aktivitätsbalken (echte Bewertungen/Tag) */}
         <div style={{ display: "flex", gap: 3, alignItems: "flex-end", height: 30 }}>
           {Array.from({ length: 7 }, (_, i) => {
-            const tag = new Date(Date.now() - (6 - i) * 86400000).toISOString().slice(0, 10);
+            const tag = iso(new Date(Date.now() - (6 - i) * 86400000));
             const n = (lexis.sprachen[lexis.aktiv]?.lernVerlauf ?? {})[tag] ?? 0;
             const max = Math.max(1, lexis.tagesziel);
             return (

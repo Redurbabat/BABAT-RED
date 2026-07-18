@@ -235,12 +235,17 @@ export function sortiereQueue(von: number, nach: number) {
   melde();
 }
 export function entferneAusQueue(i: number) {
+  const entferntAktuellen = i === status.index;
   const q = status.queue.filter((_, x) => x !== i);
   let index = status.index;
   if (i < index) index--;
   else if (i === index) index = Math.min(index, q.length - 1);
   status = { ...status, queue: q, index: q.length ? index : -1 };
   if (!q.length) playerStopp();
+  // Der GERADE SPIELENDE Titel wurde entfernt → Nachrücker wirklich starten,
+  // sonst zeigen UI/Queue den Nachfolger, während akustisch der alte weiterläuft
+  // (und beiEnde() würde den Nachrücker überspringen).
+  else if (entferntAktuellen) { speichereZustand(); void ladeUndSpiele(index); }
   else { speichereZustand(); melde(); }
 }
 export function spieleIndex(i: number) {

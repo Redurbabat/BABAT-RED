@@ -141,7 +141,7 @@ export function BuecherView({ showToast }: BuecherViewProps) {
         <SammlungAnsicht sammlung={buchSammlung} showToast={showToast} />
       ) : ansicht === "tabelle" ? (
         <BuecherTabelle
-          buecher={buecher}
+          buecher={[...buecher]} /* frische Identität: Store mutiert in place */
           onStatusChange={(id, s) => update(updateBuchStatus(id, s))}
           onDelete={handleDelete}
         />

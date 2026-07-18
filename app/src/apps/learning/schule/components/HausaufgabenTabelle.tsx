@@ -38,15 +38,15 @@ export function HausaufgabenTabelle({ showToast }: { showToast: ReturnType<typeo
   const [sortRichtung, setSortRichtung] = useState<"auf" | "ab">("auf");
   const [gruppiert, setGruppiert] = useState(false);
 
-  const fachNamen = useMemo(() => Object.fromEntries(db.faecher.map((f) => [f.id, f.name])), [db.faecher]);
+  const fachNamen = useMemo(() => Object.fromEntries(db.faecher.map((f) => [f.id, f.name])), [db]);
   const fachName = (id: string) => fachNamen[id] || "— Kein Fach";
 
-  const kennzahlen = useMemo(() => hausaufgabenKennzahlen(db.hausaufgaben, heute), [db.hausaufgaben, heute]);
+  const kennzahlen = useMemo(() => hausaufgabenKennzahlen(db.hausaufgaben, heute), [db, heute]);
 
   const gefiltert = useMemo(() => {
     const f = filtereHausaufgaben(db.hausaufgaben, { fachId: fachFilter || undefined, status: statusFilter || undefined, suche }, heute);
     return sortiereHausaufgaben(f, sortFeld, sortRichtung, heute, fachNamen);
-  }, [db.hausaufgaben, fachFilter, statusFilter, suche, sortFeld, sortRichtung, heute, fachNamen]);
+  }, [db, fachFilter, statusFilter, suche, sortFeld, sortRichtung, heute, fachNamen]);
 
   const gruppen = useMemo(() => (gruppiert ? gruppiereHausaufgabenNachFach(gefiltert) : null), [gruppiert, gefiltert]);
 

@@ -76,8 +76,11 @@ export function BrainPulseMap({ nodes, edges, onOpen }: { nodes: UniKnoten[]; ed
     };
 
     resize();
-    draw(0);
-    if (!reduced) frame = requestAnimationFrame(draw);
+    // GENAU EINE rAF-Kette: draw plant sich am Ende selbst weiter. Der frühere
+    // Doppelstart (draw(0) + zusätzliches rAF) erzeugte zwei parallele Ketten,
+    // von denen das Cleanup nur eine cancelte — verwaiste Endlos-Schleife.
+    if (reduced) draw(0);
+    else frame = requestAnimationFrame(draw);
     window.addEventListener("resize", resize);
     return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", resize); };
   }, [nodes, edges]);
