@@ -44,6 +44,12 @@
 | 25 | Editor-Feature: mehr Obsidian-Callout-Typen (+ dt. Aliasse) | 192–196 | ✅ |
 | 26 | Korrektheit: `[[Notiz#Abschnitt]]`-Wikilinks für Backlinks/Graph sichtbar | 197–200 | ✅ |
 | 27 | Vitest (Render) für Tabelle + Kanban-Status-Gruppierung + Leerzustände | 201–204 | ✅ |
+| 28 | Vitest (Render) für Vorlagen-Galerie + Daily-Streak-Kalender | 205–208 | ✅ |
+
+### Welle 28 — Details (Posten 205–208)
+Editor-Präsentationskomponenten abgesichert (650 Tests): 205. Vorlagen-Galerie gibt bei leer nichts aus.
+206. Prefix-Strip + Kappe 8. 207. Daily-Streak-Kalender: 35 Zellen + „noch keine Serie". 208. aktuelle Serie („2 Tage in Folge", fixe Zeit).
+**Merke:** deutsche „…"-Anführungszeichen in Testnamen NIE mit ASCII-`"` schließen (bricht den JS-String → Parse-Fehler).
 
 ### Welle 27 — Details (Posten 201–204)
 Komponenten-Render-Tests via `renderToStaticMarkup` (646 Tests): 201. Tabelle rendert Titel + Status.
